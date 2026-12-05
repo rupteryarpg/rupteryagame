@@ -1,0 +1,153 @@
+{
+ "DTYPE": {
+  "fisico": "Físico",
+  "arcano": "Arcano",
+  "sagrado": "Sagrado",
+  "necro": "Necro",
+  "fogo": "Fogo",
+  "gelo": "Gelo",
+  "natureza": "Natureza",
+  "raio": "Raio"
+ },
+ "RESIST_NAME": {
+  "fisico": "Defesa Física",
+  "arcano": "Resist. Arcana",
+  "sagrado": "Resist. Holy",
+  "necro": "Resist. Necro",
+  "fogo": "Resist. Fogo",
+  "gelo": "Resist. Gelo",
+  "natureza": "Resist. Natureza",
+  "raio": "Resist. Raio"
+ },
+ "SLOT_NAME": {
+  "arma": "Arma",
+  "escudo": "Escudo",
+  "municao": "Munição",
+  "cabeca": "Cabeça",
+  "peito": "Peitoral",
+  "maos": "Mãos",
+  "coxas": "Coxas",
+  "pernas": "Botas",
+  "manto": "Capa",
+  "amuleto": "Colar",
+  "anel": "Anel",
+  "anel1": "Anel I",
+  "anel2": "Anel II"
+ },
+ "WEAPON_TYPES": {
+  "SWORD": "Espada",
+  "AXE": "Machado",
+  "GREATAXE": "Machado de Duas Mãos",
+  "MACE": "Maça",
+  "HAMMER": "Martelo",
+  "DAGGER": "Adaga",
+  "FIST": "Manopla",
+  "KATANA": "Katana",
+  "WAKIZASHI": "Wakizashi",
+  "NODACHI": "Nodachi",
+  "STAFF": "Cajado",
+  "NECRO_STAFF": "Cajado Necromântico",
+  "WAND": "Varinha",
+  "ORB": "Orbe",
+  "BOOK": "Grimório",
+  "SYMBOL": "Símbolo",
+  "CATALYST": "Catalisador",
+  "NECRO_FOCUS": "Foco Necro",
+  "SPEAR": "Lança",
+  "HALBERD": "Alabarda",
+  "BOW": "Arco",
+  "ELVEN_BOW": "Arco Élfico",
+  "LONGBOW": "Arco Longo",
+  "CROSSBOW": "Balestra",
+  "PISTOL": "Pistola",
+  "SHOTGUN": "Escopeta de Cano Cerrado"
+ },
+ "ARMOR_TYPES": {
+  "CLOTH": "Tecido",
+  "LIGHT_LEATHER": "Couro leve",
+  "MEDIUM_LEATHER": "Couro médio",
+  "MAIL": "Malha",
+  "HEAVY": "Pesada"
+ },
+ "SHIELD_TYPES": {
+  "LIGHT": "Escudo leve",
+  "ROUND": "Escudo redondo",
+  "MEDIUM": "Escudo médio",
+  "HEAVY": "Escudo pesado"
+ },
+ "AMMO_TYPES": {
+  "ARROW": "Flecha",
+  "ELVEN_ARROW": "Flecha Élfica",
+  "LONG_ARROW": "Flecha longa",
+  "BOLT": "Virote",
+  "SHELL": "Cartucho",
+  "BULLET": "Munição de Pistola"
+ },
+ "MAGIC_TYPES": [
+  "arcano",
+  "sagrado",
+  "necro",
+  "fogo",
+  "gelo",
+  "natureza",
+  "raio"
+ ],
+ "ELEMENTS": [
+  "fogo",
+  "gelo",
+  "natureza",
+  "raio"
+ ],
+ "RESISTS": [
+  "fisico",
+  "arcano",
+  "sagrado",
+  "necro",
+  "fogo",
+  "gelo",
+  "natureza",
+  "raio"
+ ],
+ "ARMOR_SLOTS": [
+  "cabeca",
+  "peito",
+  "maos",
+  "coxas",
+  "pernas"
+ ],
+ "SLOTS": [
+  "amuleto",
+  "cabeca",
+  "manto",
+  "arma",
+  "peito",
+  "escudo",
+  "maos",
+  "coxas",
+  "municao",
+  "anel1",
+  "pernas",
+  "anel2"
+ ],
+ "FAMILY_NAME": {
+  "humano": "Humanoide",
+  "besta": "Besta",
+  "morto-vivo": "Morto-vivo",
+  "demonio": "Demônio",
+  "vampiro": "Vampiro",
+  "construto": "Construto",
+  "espirito": "Espírito",
+  "aberracao": "Aberração"
+ },
+ "MARK_LABEL": {
+  "riposte": "Contra-golpe",
+  "def": "Defesa+",
+  "power": "Dano+",
+  "guard": "Guarda",
+  "dodge": "Esquiva+",
+  "stun": "Atordoado",
+  "shield": "Escudo",
+  "poison": "Veneno",
+  "fraqueza": "Defesa−"
+ }
+}

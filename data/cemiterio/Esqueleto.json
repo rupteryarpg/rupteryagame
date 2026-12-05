@@ -1,0 +1,75 @@
+{
+  "name": "Esqueleto",
+  "tris": 3091,
+  "verts": 1823,
+  "bones": 24,
+  "height_m": 1.78,
+  "clips": {
+    "Rise": {
+      "frames": 90,
+      "seconds": 3.0,
+      "loop": false,
+      "hand_s": 0.98,
+      "climb_s": 1.34,
+      "out_s": 2.32,
+      "rise_out_m": 1.05,
+      "pit_m": [
+        0.68,
+        1.6,
+        1.4
+      ]
+    },
+    "Idle": {
+      "frames": 72,
+      "seconds": 2.4,
+      "loop": true
+    },
+    "Walk": {
+      "frames": 32,
+      "seconds": 1.0667,
+      "loop": true,
+      "speed_mps": 0.632
+    },
+    "Attack": {
+      "frames": 27,
+      "seconds": 0.9,
+      "loop": false,
+      "hit_s": 0.414,
+      "range_m": 1.6
+    },
+    "Hit": {
+      "frames": 14,
+      "seconds": 0.4667,
+      "loop": false
+    },
+    "Die": {
+      "frames": 45,
+      "seconds": 1.5,
+      "loop": false,
+      "skull_s": 0.75
+    }
+  },
+  "sockets": [
+    "WeaponTip",
+    "EyeSocket"
+  ],
+  "parts": {
+    "skull": 94,
+    "jaw": 16,
+    "face": 45,
+    "spine": 968,
+    "ribs": 404,
+    "clav": 40,
+    "scap": 16,
+    "pelvis": 22,
+    "arms": 200,
+    "hand": 346,
+    "legs": 288,
+    "feet": 200,
+    "loin": 60,
+    "rope": 132,
+    "pad": 74,
+    "strap": 28,
+    "sword": 158
+  }
+}

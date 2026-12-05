@@ -1,0 +1,97 @@
+{
+ "cabeca": [
+  "attr_INT",
+  "attr_SAB",
+  "resist_sagrado",
+  "resist_arcano",
+  "resist_necro",
+  "res",
+  "crit",
+  "magic"
+ ],
+ "peito": [
+  "hp",
+  "attr_CON",
+  "defesa",
+  "resist_fisico",
+  "resist_fogo",
+  "resist_gelo"
+ ],
+ "maos": [
+  "attr_FOR",
+  "attr_DES",
+  "attr_INT",
+  "crit",
+  "dmg",
+  "magic",
+  "phys"
+ ],
+ "coxas": [
+  "attr_CON",
+  "attr_DES",
+  "defesa",
+  "dodge",
+  "resist_fisico"
+ ],
+ "pernas": [
+  "attr_DES",
+  "dodge",
+  "hp",
+  "resist_natureza"
+ ],
+ "manto": [
+  "dodge",
+  "resist_necro",
+  "resist_sagrado",
+  "resist_arcano",
+  "attr_PRE",
+  "hp"
+ ],
+ "amuleto": [
+  "attr_INT",
+  "attr_SAB",
+  "attr_PRE",
+  "res",
+  "magic",
+  "resist_sagrado",
+  "resist_necro"
+ ],
+ "anel": [
+  "crit",
+  "dmg",
+  "hp",
+  "res",
+  "magic",
+  "phys",
+  "attr_FOR",
+  "attr_DES",
+  "attr_INT",
+  "attr_SAB",
+  "resist_fogo",
+  "resist_gelo",
+  "resist_raio",
+  "dodge"
+ ],
+ "arma": [
+  "dmg",
+  "attr_FOR",
+  "attr_DES",
+  "attr_INT",
+  "crit",
+  "phys",
+  "magic"
+ ],
+ "escudo": [
+  "defesa",
+  "attr_CON",
+  "hp",
+  "resist_fisico",
+  "resist_fogo",
+  "resist_sagrado",
+  "phys"
+ ],
+ "municao": [
+  "dmg",
+  "crit"
+ ]
+}

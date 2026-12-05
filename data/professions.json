@@ -1,0 +1,54 @@
+{
+ "ferreiro": {
+  "name": "Ferreiro",
+  "makes": "Espadas, machados, maças, martelos, armaduras metálicas e escudos"
+ },
+ "alquimista": {
+  "name": "Alquimista",
+  "makes": "Poções de vida, mana e Ki, antídotos, óleos e bombas"
+ },
+ "herbalista": {
+  "name": "Herbalista",
+  "makes": "Ervas, raízes, flores, cogumelos e materiais mágicos naturais"
+ },
+ "minerador": {
+  "name": "Minerador",
+  "makes": "Ferro, prata, ouro, cristais e minérios especiais"
+ },
+ "cacador": {
+  "name": "Caçador",
+  "makes": "Couro, dentes, garras, penas, ossos e partes raras"
+ },
+ "erudito": {
+  "name": "Erudito",
+  "makes": "Identifica relíquias, lê runas e avalia artefatos"
+ },
+ "encantador": {
+  "name": "Encantador",
+  "makes": "Adiciona propriedades elementais, respeitando a classe"
+ },
+ "joalheiro": {
+  "name": "Joalheiro",
+  "makes": "Anéis, colares, amuletos e pedras encaixáveis"
+ },
+ "curtidor": {
+  "name": "Curtidor",
+  "makes": "Couro, armaduras leves, luvas, botas e capas"
+ },
+ "cozinheiro": {
+  "name": "Cozinheiro",
+  "makes": "Refeições com bônus temporários"
+ },
+ "carpinteiro": {
+  "name": "Carpinteiro",
+  "makes": "Hastes, cabos e estruturas"
+ },
+ "arqueiro_artesao": {
+  "name": "Artesão de Arcos",
+  "makes": "Arcos, arcos longos e flechas especiais"
+ },
+ "balesteiro_artesao": {
+  "name": "Artesão de Balestras",
+  "makes": "Balestras, virotes e mecanismos"
+ }
+}

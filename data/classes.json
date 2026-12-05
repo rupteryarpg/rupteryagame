@@ -1,0 +1,2983 @@
+{
+ "lanceiro": {
+  "id": "lanceiro",
+  "name": "Lanceiro",
+  "kingdom": "eldravia",
+  "arch": "lance",
+  "res": "Vigor",
+  "role": "Alcance corpo a corpo e perfuração",
+  "speed": 0.98,
+  "hp": 8,
+  "r": 2,
+  "def": 3,
+  "min": 2,
+  "max": 4,
+  "dodge": 1,
+  "crit": 1,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "SPEAR",
+   "HALBERD"
+  ],
+  "armor": [
+   "LIGHT_LEATHER",
+   "MEDIUM_LEATHER",
+   "MAIL"
+  ],
+  "shields": [
+   "LIGHT",
+   "ROUND"
+  ],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Lanceiro — tradição de eldravia.",
+  "skills": [
+   {
+    "k": "Estocada Longa",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Empalar",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Muralha de Lanças",
+    "costPct": 0.12,
+    "cost": 10,
+    "buff": {
+     "id": "def",
+     "turns": 3,
+     "val": 6
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a Defesa por 3 turnos."
+   },
+   {
+    "k": "Dança das Lanças",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.82,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "guerreiro_escudo": {
+  "id": "guerreiro_escudo",
+  "name": "Guerreiro de Espada e Escudo",
+  "kingdom": "eldravia",
+  "arch": "tank",
+  "res": "Vigor",
+  "role": "Tank e dano físico médio",
+  "speed": 1,
+  "hp": 20,
+  "r": 0,
+  "def": 7,
+  "min": 2,
+  "max": 2,
+  "dodge": 0,
+  "crit": 0,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "SWORD"
+  ],
+  "armor": [
+   "MEDIUM_LEATHER",
+   "MAIL",
+   "HEAVY"
+  ],
+  "shields": [
+   "LIGHT",
+   "ROUND",
+   "MEDIUM",
+   "HEAVY"
+  ],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Guerreiro de Espada e Escudo — tradição de eldravia.",
+  "skills": [
+   {
+    "k": "Talho",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Investida",
+    "costPct": 0.2,
+    "cost": 16,
+    "mul": 1.45,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Muralha",
+    "costPct": 0.12,
+    "cost": 12,
+    "buff": {
+     "id": "guard",
+     "turns": 2,
+     "val": 50
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Reduz o dano recebido por 2 turnos."
+   },
+   {
+    "k": "Ceifa de Ardenor",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.8,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "arqueiro": {
+  "id": "arqueiro",
+  "name": "Arqueiro",
+  "kingdom": "eldravia",
+  "arch": "bow",
+  "res": "Foco",
+  "role": "Precisão, crítico e distância",
+  "speed": 1,
+  "hp": 2,
+  "r": 12,
+  "def": 1,
+  "min": 3,
+  "max": 4,
+  "dodge": 4,
+  "crit": 6,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "BOW"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "ARROW",
+  "classPassive": null,
+  "desc": "Arqueiro — tradição de eldravia.",
+  "skills": [
+   {
+    "k": "Tiro Certeiro",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Flecha Perfurante",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Reposicionar",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 18,
+    "buff": {
+     "id": "dodge",
+     "turns": 2,
+     "val": 35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a esquiva por 2 turnos."
+   },
+   {
+    "k": "Chuva de Flechas",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.78,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "mago_djin": {
+  "id": "mago_djin",
+  "name": "Mago Djin",
+  "kingdom": "neferash",
+  "arch": "mage",
+  "res": "Mana",
+  "role": "Dano mágico alto, corpo frágil",
+  "speed": 1,
+  "hp": -14,
+  "r": 24,
+  "def": -2,
+  "min": 1,
+  "max": 14,
+  "dodge": 0,
+  "crit": 2,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "STAFF",
+   "ORB",
+   "CATALYST"
+  ],
+  "armor": [
+   "CLOTH"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Mago Djin — tradição de neferash.",
+  "skills": [
+   {
+    "k": "Dardo Arcano",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "arcano",
+    "scaling": {
+     "INT": 0.018
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Lança de Areia",
+    "costPct": 0.2,
+    "cost": 18,
+    "mul": 1.5,
+    "dt": "arcano",
+    "scaling": {
+     "INT": 0.018
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Véu de Vidro",
+    "costPct": 0.2,
+    "cost": 14,
+    "shieldPct": 0.35,
+    "cast": 1,
+    "cd": 3,
+    "scaling": {
+     "INT": 0.008,
+     "SAB": 0.014
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Barreira que absorve dano.",
+    "dt": "arcano"
+   },
+   {
+    "k": "Tempestade Arcana",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.85,
+    "dt": "arcano",
+    "scaling": {
+     "INT": 0.018
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "duas_laminas": {
+  "id": "duas_laminas",
+  "name": "Guerreiro das Duas Lâminas",
+  "kingdom": "neferash",
+  "arch": "dual",
+  "res": "Vigor",
+  "role": "Duas armas, muitos golpes",
+  "speed": 1.08,
+  "hp": 6,
+  "r": 6,
+  "def": 2,
+  "min": 2,
+  "max": 3,
+  "dodge": 6,
+  "crit": 8,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "SWORD",
+   "DAGGER"
+  ],
+  "armor": [
+   "LIGHT_LEATHER",
+   "MEDIUM_LEATHER"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Guerreiro das Duas Lâminas — tradição de neferash.",
+  "skills": [
+   {
+    "k": "Corte Cruzado",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Tesoura de Aço",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 0.62,
+    "hits": 3,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Vários golpes rápidos."
+   },
+   {
+    "k": "Passo de Areia",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 14,
+    "buff": {
+     "id": "dodge",
+     "turns": 2,
+     "val": 30
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a esquiva por 2 turnos."
+   },
+   {
+    "k": "Redemoinho de Lâminas",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.72,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "ladino_areias": {
+  "id": "ladino_areias",
+  "name": "Ladino das Areias",
+  "kingdom": "neferash",
+  "arch": "rogue",
+  "res": "Energia",
+  "role": "Crítico e esquiva altos, vida baixa",
+  "speed": 1.12,
+  "hp": -6,
+  "r": 10,
+  "def": 0,
+  "min": 2,
+  "max": 3,
+  "dodge": 10,
+  "crit": 14,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "DAGGER",
+   "SWORD"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Ladino das Areias — tradição de neferash.",
+  "skills": [
+   {
+    "k": "Punhalada",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Rajada de Adagas",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 0.62,
+    "hits": 3,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Vários golpes rápidos."
+   },
+   {
+    "k": "Pó de Escorpião",
+    "costPct": 0.12,
+    "cost": 12,
+    "mul": 0.6,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "poison": {
+     "turns": 3,
+     "pct": 0.35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Aplica veneno por 3 turnos."
+   },
+   {
+    "k": "Simum",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.7,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "machadao": {
+  "id": "machadao",
+  "name": "Anão do Machadão",
+  "kingdom": "khardrun",
+  "arch": "great",
+  "res": "Fúria",
+  "role": "Dano e vida altos, defesa média",
+  "speed": 0.92,
+  "hp": 16,
+  "r": 2,
+  "def": 3,
+  "min": 3,
+  "max": 6,
+  "dodge": 0,
+  "crit": 2,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "GREATAXE",
+   "AXE"
+  ],
+  "armor": [
+   "LIGHT_LEATHER",
+   "MEDIUM_LEATHER",
+   "MAIL"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Anão do Machadão — tradição de khardrun.",
+  "skills": [
+   {
+    "k": "Machadada",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Rachadura",
+    "costPct": 0.2,
+    "cost": 16,
+    "mul": 1.6,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Fúria da Forja",
+    "costPct": 0.12,
+    "cost": 14,
+    "gain": 16,
+    "buff": {
+     "id": "power",
+     "turns": 3,
+     "val": 50
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta o dano por 3 turnos."
+   },
+   {
+    "k": "Terremoto",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.85,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "balesteiro": {
+  "id": "balesteiro",
+  "name": "Balesteiro de Dro Khar",
+  "kingdom": "khardrun",
+  "arch": "crossbow",
+  "res": "Foco",
+  "role": "Golpe pesado e penetração",
+  "speed": 0.66,
+  "hp": 4,
+  "r": 10,
+  "def": 2,
+  "min": 6,
+  "max": 10,
+  "dodge": 0,
+  "crit": 3,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "CROSSBOW"
+  ],
+  "armor": [
+   "LIGHT_LEATHER",
+   "MEDIUM_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "BOLT",
+  "classPassive": null,
+  "desc": "Balesteiro de Dro Khar — tradição de khardrun.",
+  "skills": [
+   {
+    "k": "Virote",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 6,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Tiro Perfurante",
+    "costPct": 0.2,
+    "cost": 15,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Recarregar",
+    "costPct": 0.12,
+    "cost": 0,
+    "gain": 24,
+    "buff": {
+     "id": "power",
+     "turns": 3,
+     "val": 35
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta o dano por 3 turnos."
+   },
+   {
+    "k": "Virote Explosivo",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.8,
+    "dt": "fogo",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "guardiao_escudo": {
+  "id": "guardiao_escudo",
+  "name": "Guardião de Escudo",
+  "kingdom": "khardrun",
+  "arch": "tank",
+  "res": "Vigor",
+  "role": "Tank e dano físico médio",
+  "speed": 1,
+  "hp": 30,
+  "r": 0,
+  "def": 10,
+  "min": 2,
+  "max": 2,
+  "dodge": 0,
+  "crit": 0,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "MACE",
+   "HAMMER",
+   "SWORD"
+  ],
+  "armor": [
+   "MEDIUM_LEATHER",
+   "MAIL",
+   "HEAVY"
+  ],
+  "shields": [
+   "MEDIUM",
+   "HEAVY",
+   "ROUND"
+  ],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Guardião de Escudo — tradição de khardrun.",
+  "skills": [
+   {
+    "k": "Golpe de Escudo",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Investida Blindada",
+    "costPct": 0.2,
+    "cost": 16,
+    "mul": 1.45,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Formação de Pedra",
+    "costPct": 0.12,
+    "cost": 12,
+    "buff": {
+     "id": "guard",
+     "turns": 2,
+     "val": 50
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Reduz o dano recebido por 2 turnos."
+   },
+   {
+    "k": "Rompe-Linhas",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.8,
+    "dt": "fisico",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "samurai": {
+  "id": "samurai",
+  "name": "Samurai",
+  "kingdom": "ryukazan",
+  "arch": "samurai",
+  "res": "Disciplina",
+  "role": "DPS físico técnico, contra-golpe e precisão",
+  "speed": 1.05,
+  "hp": 2,
+  "r": 70,
+  "def": 2,
+  "min": 1,
+  "max": 2,
+  "dodge": 6,
+  "crit": 5,
+  "combatResource": true,
+  "passive": {
+   "name": "Caminho da Lâmina",
+   "desc": "Cada golpe acertado sem sofrer dano dá 1 Concentração (máx. 3): +3%, +6% e +10% de crítico. Dano direto zera as cargas."
+  },
+  "weapons": [
+   "KATANA",
+   "WAKIZASHI",
+   "NODACHI"
+  ],
+  "armor": [
+   "LIGHT_LEATHER",
+   "MEDIUM_LEATHER"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Samurai — tradição de ryukazan.",
+  "skills": [
+   {
+    "k": "Corte Rápido",
+    "cost": 0,
+    "gain": 32,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.01,
+     "SAB": 0.008
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico de Katana. Gera 32 de Disciplina."
+   },
+   {
+    "k": "Iai",
+    "cost": 22,
+    "gain": 14,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.01,
+     "SAB": 0.008
+    },
+    "iai": true,
+    "cast": 1,
+    "cd": 1,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado. +40% se você não sofreu dano no turno anterior."
+   },
+   {
+    "k": "Postura da Garça",
+    "cost": 15,
+    "gain": 12,
+    "buff": {
+     "id": "dodge",
+     "turns": 2,
+     "val": 30
+    },
+    "riposte": true,
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "+30% de esquiva por 2 turnos e contra-golpe em cada esquiva."
+   },
+   {
+    "k": "Corte da Cerejeira",
+    "cost": 70,
+    "mul": 0.8,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.01,
+     "SAB": 0.008
+    },
+    "aoe": true,
+    "ultimate": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "desc": "Ultimate: 80% do dano em cada inimigo vivo, com rolagem e crítico próprios."
+   }
+  ]
+ },
+ "cacador_oni": {
+  "id": "cacador_oni",
+  "name": "Caçador de Oni",
+  "kingdom": "ryukazan",
+  "arch": "bow",
+  "res": "Foco",
+  "role": "Precisão, crítico e distância",
+  "speed": 0.72,
+  "hp": 2,
+  "r": 12,
+  "def": 1,
+  "min": 6,
+  "max": 10,
+  "dodge": 4,
+  "crit": 6,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "LONGBOW",
+   "BOW"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "LONG_ARROW",
+  "classPassive": null,
+  "desc": "Caçador de Oni — tradição de ryukazan.",
+  "skills": [
+   {
+    "k": "Tiro Pesado",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Flecha Exorcista",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Rastrear",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 18,
+    "buff": {
+     "id": "dodge",
+     "turns": 2,
+     "val": 35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a esquiva por 2 turnos."
+   },
+   {
+    "k": "Salva de Kagura",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.78,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "mago_draconico": {
+  "id": "mago_draconico",
+  "name": "Mago Dracônico",
+  "kingdom": "ryukazan",
+  "arch": "mage",
+  "res": "Mana",
+  "role": "Dano mágico alto, corpo frágil",
+  "speed": 1,
+  "hp": -14,
+  "r": 24,
+  "def": -2,
+  "min": 1,
+  "max": 14,
+  "dodge": 0,
+  "crit": 2,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "STAFF",
+   "ORB"
+  ],
+  "armor": [
+   "CLOTH"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Mago Dracônico — tradição de ryukazan.",
+  "skills": [
+   {
+    "k": "Fagulha",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "fogo",
+    "scaling": {
+     "INT": 0.018
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Sopro Dracônico",
+    "costPct": 0.2,
+    "cost": 18,
+    "mul": 1.5,
+    "dt": "fogo",
+    "scaling": {
+     "INT": 0.018
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Escamas de Fogo",
+    "costPct": 0.2,
+    "cost": 14,
+    "shieldPct": 0.35,
+    "cast": 1,
+    "cd": 3,
+    "scaling": {
+     "INT": 0.008,
+     "SAB": 0.014
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Barreira que absorve dano.",
+    "dt": "fogo"
+   },
+   {
+    "k": "Tempestade de Escamas",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.85,
+    "dt": "fogo",
+    "scaling": {
+     "INT": 0.018
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "monge_draconico": {
+  "id": "monge_draconico",
+  "name": "Monge Dracônico",
+  "kingdom": "ryukazan",
+  "arch": "monk",
+  "res": "Ki",
+  "role": "Corpo a corpo constante",
+  "speed": 1.1,
+  "hp": 6,
+  "r": 4,
+  "def": 2,
+  "min": 1,
+  "max": 1,
+  "dodge": 3,
+  "crit": 2,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "FIST",
+   "STAFF"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Monge Dracônico — tradição de ryukazan.",
+  "skills": [
+   {
+    "k": "Punho de Brasa",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 6,
+    "mul": 1,
+    "dt": "fogo",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Rajada Flamejante",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 0.62,
+    "hits": 3,
+    "dt": "fogo",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Vários golpes rápidos."
+   },
+   {
+    "k": "Pele de Dragão",
+    "costPct": 0.12,
+    "cost": 10,
+    "buff": {
+     "id": "def",
+     "turns": 3,
+     "val": 8
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a Defesa por 3 turnos.",
+    "dt": "fogo"
+   },
+   {
+    "k": "Sopro do Ancestral",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.75,
+    "dt": "fogo",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "monge_espiritual": {
+  "id": "monge_espiritual",
+  "name": "Monge Espiritual",
+  "kingdom": "ryukazan",
+  "arch": "monk",
+  "res": "Ki",
+  "role": "Corpo a corpo constante",
+  "speed": 1.1,
+  "hp": 6,
+  "r": 4,
+  "def": 2,
+  "min": 1,
+  "max": 1,
+  "dodge": 3,
+  "crit": 2,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "FIST",
+   "STAFF"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Monge Espiritual — tradição de ryukazan.",
+  "skills": [
+   {
+    "k": "Palma Serena",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 6,
+    "mul": 1,
+    "dt": "sagrado",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Rajada de Palmas",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 0.62,
+    "hits": 3,
+    "dt": "sagrado",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Vários golpes rápidos."
+   },
+   {
+    "k": "Postura da Montanha",
+    "costPct": 0.12,
+    "cost": 10,
+    "buff": {
+     "id": "def",
+     "turns": 3,
+     "val": 8
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a Defesa por 3 turnos.",
+    "dt": "sagrado"
+   },
+   {
+    "k": "Círculo Espiritual",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.75,
+    "dt": "sagrado",
+    "scaling": {
+     "FOR": 0.008,
+     "DES": 0.008
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "hemomante": {
+  "id": "hemomante",
+  "name": "Hemomante",
+  "kingdom": "fioravelle",
+  "arch": "necro",
+  "res": "Mana",
+  "role": "DPS mágico Necro, controle e invocação",
+  "speed": 1,
+  "hp": -14,
+  "r": 24,
+  "def": -2,
+  "min": 1,
+  "max": 13,
+  "dodge": 0,
+  "crit": 2,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "NECRO_STAFF",
+   "BOOK",
+   "NECRO_FOCUS"
+  ],
+  "armor": [
+   "CLOTH"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Hemomante — tradição de fioravelle.",
+  "skills": [
+   {
+    "k": "Sangria",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "necro",
+    "scaling": {
+     "INT": 0.018
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Marca Carmesim",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 0.55,
+    "dt": "necro",
+    "scaling": {
+     "INT": 0.018
+    },
+    "curse": {
+     "turns": 3,
+     "val": 25
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Reduz a resistência Necro do alvo e causa dano por 3 turnos."
+   },
+   {
+    "k": "Servo de Sangue",
+    "costPct": 0.12,
+    "cost": 16,
+    "mul": 0.6,
+    "dt": "necro",
+    "scaling": {
+     "INT": 0.018
+    },
+    "poison": {
+     "turns": 3,
+     "pct": 0.35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Aplica veneno por 3 turnos."
+   },
+   {
+    "k": "Maré Vermelha",
+    "costPct": 0.42,
+    "cost": 28,
+    "mul": 0.78,
+    "dt": "necro",
+    "scaling": {
+     "INT": 0.018
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "ilusionista": {
+  "id": "ilusionista",
+  "name": "Ilusionista",
+  "kingdom": "fioravelle",
+  "arch": "mage",
+  "res": "Mana",
+  "role": "Dano mágico alto, corpo frágil",
+  "speed": 1,
+  "hp": -14,
+  "r": 24,
+  "def": -2,
+  "min": 1,
+  "max": 14,
+  "dodge": 0,
+  "crit": 2,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "STAFF",
+   "WAND",
+   "BOOK"
+  ],
+  "armor": [
+   "CLOTH"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Ilusionista — tradição de fioravelle.",
+  "skills": [
+   {
+    "k": "Estilhaço Mental",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "arcano",
+    "scaling": {
+     "INT": 0.018
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Miragem Cortante",
+    "costPct": 0.2,
+    "cost": 18,
+    "mul": 1.5,
+    "dt": "arcano",
+    "scaling": {
+     "INT": 0.018
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Duplo Espelhado",
+    "costPct": 0.2,
+    "cost": 14,
+    "shieldPct": 0.35,
+    "cast": 1,
+    "cd": 3,
+    "scaling": {
+     "INT": 0.008,
+     "SAB": 0.014
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Barreira que absorve dano.",
+    "dt": "arcano"
+   },
+   {
+    "k": "Colapso de Imagens",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.85,
+    "dt": "arcano",
+    "scaling": {
+     "INT": 0.018
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "necromante": {
+  "id": "necromante",
+  "name": "Necromante",
+  "kingdom": "fioravelle",
+  "arch": "necro",
+  "res": "Mana",
+  "role": "DPS mágico Necro, controle e invocação",
+  "speed": 1,
+  "hp": -14,
+  "r": 24,
+  "def": -2,
+  "min": 1,
+  "max": 13,
+  "dodge": 0,
+  "crit": 2,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "NECRO_STAFF",
+   "BOOK",
+   "NECRO_FOCUS"
+  ],
+  "armor": [
+   "CLOTH"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": {
+   "name": "Mestre da Necromancia",
+   "desc": "+5% de Poder Mágico total.",
+   "magicPower": 1.05
+  },
+  "desc": "Necromante — tradição de fioravelle.",
+  "skills": [
+   {
+    "k": "Toque Fúnebre",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "necro",
+    "scaling": {
+     "INT": 0.018
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Maldição do Túmulo",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 0.55,
+    "dt": "necro",
+    "scaling": {
+     "INT": 0.018
+    },
+    "curse": {
+     "turns": 3,
+     "val": 25
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Reduz a resistência Necro do alvo e causa dano por 3 turnos."
+   },
+   {
+    "k": "Erguer Servo",
+    "costPct": 0.3,
+    "cost": 20,
+    "summon": true,
+    "cast": 2,
+    "cd": 3,
+    "scaling": {
+     "INT": 0.018
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Ergue um servo morto-vivo em um slot aliado livre. Limite de 1."
+   },
+   {
+    "k": "Réquiem dos Mortos",
+    "costPct": 0.42,
+    "cost": 28,
+    "mul": 0.78,
+    "dt": "necro",
+    "scaling": {
+     "INT": 0.018
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "arqueiro_elfico": {
+  "id": "arqueiro_elfico",
+  "name": "Arqueiro Élfico",
+  "kingdom": "amazrya",
+  "arch": "bow",
+  "res": "Foco",
+  "role": "Precisão, crítico e distância",
+  "speed": 1,
+  "hp": 2,
+  "r": 12,
+  "def": 1,
+  "min": 3,
+  "max": 4,
+  "dodge": 4,
+  "crit": 9,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "ELVEN_BOW",
+   "BOW"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "ELVEN_ARROW",
+  "classPassive": null,
+  "desc": "Arqueiro Élfico — tradição de amazrya.",
+  "skills": [
+   {
+    "k": "Tiro do Enclave",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Flecha Rúnica",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Passo de Folha",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 18,
+    "buff": {
+     "id": "dodge",
+     "turns": 2,
+     "val": 35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a esquiva por 2 turnos."
+   },
+   {
+    "k": "Salva do Enclave",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.78,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "arqueiro_floresta": {
+  "id": "arqueiro_floresta",
+  "name": "Arqueiro da Floresta",
+  "kingdom": "amazrya",
+  "arch": "bow",
+  "res": "Foco",
+  "role": "Precisão, crítico e distância",
+  "speed": 1,
+  "hp": 2,
+  "r": 12,
+  "def": 1,
+  "min": 3,
+  "max": 4,
+  "dodge": 4,
+  "crit": 6,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "BOW",
+   "ELVEN_BOW"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "ARROW",
+  "classPassive": null,
+  "desc": "Arqueiro da Floresta — tradição de amazrya.",
+  "skills": [
+   {
+    "k": "Tiro Silente",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "natureza",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Flecha de Espinhos",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 1.35,
+    "dt": "natureza",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Camuflagem",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 18,
+    "buff": {
+     "id": "dodge",
+     "turns": 2,
+     "val": 35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a esquiva por 2 turnos.",
+    "dt": "natureza"
+   },
+   {
+    "k": "Chuva de Espinhos",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.78,
+    "dt": "natureza",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "guardiao_fadas": {
+  "id": "guardiao_fadas",
+  "name": "Guardião das Fadas",
+  "kingdom": "amazrya",
+  "arch": "fae",
+  "res": "Mana",
+  "role": "Natureza, proteção e apoio",
+  "speed": 1,
+  "hp": -6,
+  "r": 20,
+  "def": 0,
+  "min": 0,
+  "max": 8,
+  "dodge": 6,
+  "crit": 3,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "STAFF",
+   "WAND",
+   "CATALYST"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [
+   "LIGHT"
+  ],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Guardião das Fadas — tradição de amazrya.",
+  "skills": [
+   {
+    "k": "Fagulha Feérica",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "natureza",
+    "scaling": {
+     "INT": 0.01,
+     "SAB": 0.01
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Lança de Espinhos",
+    "costPct": 0.2,
+    "cost": 16,
+    "mul": 1.35,
+    "dt": "natureza",
+    "scaling": {
+     "INT": 0.01,
+     "SAB": 0.01
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Orvalho Curativo",
+    "costPct": 0.2,
+    "cost": 12,
+    "healPct": 0.28,
+    "cast": 1,
+    "cd": 3,
+    "scaling": {
+     "SAB": 0.014,
+     "INT": 0.006
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Restaura vida."
+   },
+   {
+    "k": "Ira do Bosque",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.8,
+    "dt": "natureza",
+    "scaling": {
+     "INT": 0.01,
+     "SAB": 0.01
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "ladino_sombras": {
+  "id": "ladino_sombras",
+  "name": "Ladino das Sombras",
+  "kingdom": "corvheins",
+  "arch": "rogue",
+  "res": "Energia",
+  "role": "Crítico e esquiva altos, vida baixa",
+  "speed": 1.12,
+  "hp": -6,
+  "r": 10,
+  "def": 0,
+  "min": 2,
+  "max": 3,
+  "dodge": 10,
+  "crit": 14,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "DAGGER",
+   "SWORD"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Ladino das Sombras — tradição de corvheins.",
+  "skills": [
+   {
+    "k": "Punhalada",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Rajada de Adagas",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 0.62,
+    "hits": 3,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Vários golpes rápidos."
+   },
+   {
+    "k": "Lâmina Sombria",
+    "costPct": 0.12,
+    "cost": 12,
+    "mul": 0.6,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "poison": {
+     "turns": 3,
+     "pct": 0.35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Aplica veneno por 3 turnos."
+   },
+   {
+    "k": "Dança das Sombras",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.7,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "arqueiro_venenoso": {
+  "id": "arqueiro_venenoso",
+  "name": "Arqueiro Venenoso",
+  "kingdom": "corvheins",
+  "arch": "bow",
+  "res": "Foco",
+  "role": "Precisão, crítico e distância",
+  "speed": 1,
+  "hp": 2,
+  "r": 12,
+  "def": 1,
+  "min": 3,
+  "max": 4,
+  "dodge": 4,
+  "crit": 6,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "BOW",
+   "CROSSBOW"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "ARROW",
+  "classPassive": null,
+  "desc": "Arqueiro Venenoso — tradição de corvheins.",
+  "skills": [
+   {
+    "k": "Tiro Sujo",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso.",
+    "poison": {
+     "turns": 2,
+     "pct": 0.2
+    }
+   },
+   {
+    "k": "Flecha Envenenada",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Reposicionar",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 18,
+    "buff": {
+     "id": "dodge",
+     "turns": 2,
+     "val": 35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta a esquiva por 2 turnos."
+   },
+   {
+    "k": "Névoa Tóxica",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.78,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "ladino_venenoso": {
+  "id": "ladino_venenoso",
+  "name": "Ladino Venenoso",
+  "kingdom": "corvheins",
+  "arch": "rogue",
+  "res": "Energia",
+  "role": "Crítico e esquiva altos, vida baixa",
+  "speed": 1.12,
+  "hp": -6,
+  "r": 10,
+  "def": 0,
+  "min": 2,
+  "max": 3,
+  "dodge": 10,
+  "crit": 14,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "DAGGER"
+  ],
+  "armor": [
+   "CLOTH",
+   "LIGHT_LEATHER"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Ladino Venenoso — tradição de corvheins.",
+  "skills": [
+   {
+    "k": "Corte Sujo",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso.",
+    "poison": {
+     "turns": 2,
+     "pct": 0.2
+    }
+   },
+   {
+    "k": "Mil Cortes",
+    "costPct": 0.2,
+    "cost": 14,
+    "mul": 0.62,
+    "hits": 3,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Vários golpes rápidos."
+   },
+   {
+    "k": "Toxina de Corvhein",
+    "costPct": 0.12,
+    "cost": 12,
+    "mul": 0.6,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "poison": {
+     "turns": 3,
+     "pct": 0.35
+    },
+    "cast": 0,
+    "cd": 2,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Aplica veneno por 3 turnos."
+   },
+   {
+    "k": "Bruma Verde",
+    "costPct": 0.42,
+    "cost": 24,
+    "mul": 0.7,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "sacerdote": {
+  "id": "sacerdote",
+  "name": "Sacerdote",
+  "kingdom": "kadesh",
+  "arch": "healer",
+  "res": "Fé",
+  "role": "Cura, proteção e dano Sagrado",
+  "speed": 1,
+  "hp": 8,
+  "r": 18,
+  "def": 3,
+  "min": 0,
+  "max": 1,
+  "dodge": 0,
+  "crit": 1,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "SYMBOL",
+   "STAFF",
+   "BOOK"
+  ],
+  "armor": [
+   "CLOTH",
+   "MEDIUM_LEATHER"
+  ],
+  "shields": [],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Sacerdote — tradição de kadesh.",
+  "skills": [
+   {
+    "k": "Luz Menor",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "sagrado",
+    "scaling": {
+     "SAB": 0.014,
+     "INT": 0.006
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Julgamento",
+    "costPct": 0.2,
+    "cost": 18,
+    "mul": 1.4,
+    "dt": "sagrado",
+    "scaling": {
+     "SAB": 0.014,
+     "INT": 0.006
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Prece de Cura",
+    "costPct": 0.2,
+    "cost": 12,
+    "healPct": 0.32,
+    "cast": 1,
+    "cd": 3,
+    "scaling": {
+     "SAB": 0.014,
+     "INT": 0.006
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Restaura vida."
+   },
+   {
+    "k": "Manto de Ael",
+    "costPct": 0.2,
+    "cost": 16,
+    "shieldPct": 0.3,
+    "cast": 1,
+    "cd": 3,
+    "scaling": {
+     "INT": 0.008,
+     "SAB": 0.014
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Barreira que absorve dano."
+   }
+  ]
+ },
+ "clerigo": {
+  "id": "clerigo",
+  "name": "Clérigo",
+  "kingdom": "kadesh",
+  "arch": "healer",
+  "res": "Fé",
+  "role": "Cura, proteção e dano Sagrado",
+  "speed": 1,
+  "hp": 14,
+  "r": 18,
+  "def": 5,
+  "min": 0,
+  "max": 1,
+  "dodge": 0,
+  "crit": 1,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "MACE",
+   "SYMBOL",
+   "BOOK"
+  ],
+  "armor": [
+   "CLOTH",
+   "MEDIUM_LEATHER"
+  ],
+  "shields": [
+   "LIGHT"
+  ],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Clérigo — tradição de kadesh.",
+  "skills": [
+   {
+    "k": "Golpe Sagrado",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 8,
+    "mul": 1,
+    "dt": "sagrado",
+    "scaling": {
+     "SAB": 0.014,
+     "INT": 0.006
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Condenação",
+    "costPct": 0.2,
+    "cost": 18,
+    "mul": 1.4,
+    "dt": "sagrado",
+    "scaling": {
+     "SAB": 0.014,
+     "INT": 0.006
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Bênção",
+    "costPct": 0.2,
+    "cost": 12,
+    "healPct": 0.32,
+    "cast": 1,
+    "cd": 3,
+    "scaling": {
+     "SAB": 0.014,
+     "INT": 0.006
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Restaura vida."
+   },
+   {
+    "k": "Escudo da Fé",
+    "costPct": 0.2,
+    "cost": 16,
+    "shieldPct": 0.3,
+    "cast": 1,
+    "cd": 3,
+    "scaling": {
+     "INT": 0.008,
+     "SAB": 0.014
+    },
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SELF",
+    "desc": "Barreira que absorve dano."
+   }
+  ]
+ },
+ "paladino": {
+  "id": "paladino",
+  "name": "Paladino",
+  "kingdom": "kadesh",
+  "arch": "tank",
+  "res": "Vigor",
+  "role": "Tank e dano físico médio",
+  "speed": 1,
+  "hp": 20,
+  "r": 10,
+  "def": 7,
+  "min": 2,
+  "max": 2,
+  "dodge": 0,
+  "crit": 0,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "SWORD",
+   "MACE",
+   "HAMMER"
+  ],
+  "armor": [
+   "MEDIUM_LEATHER",
+   "MAIL",
+   "HEAVY"
+  ],
+  "shields": [
+   "MEDIUM",
+   "HEAVY",
+   "ROUND"
+  ],
+  "ammo": null,
+  "classPassive": null,
+  "desc": "Paladino — tradição de kadesh.",
+  "skills": [
+   {
+    "k": "Golpe Consagrado",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "sagrado",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Punição",
+    "costPct": 0.2,
+    "cost": 16,
+    "mul": 1.45,
+    "dt": "sagrado",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Golpe preparado de alto impacto."
+   },
+   {
+    "k": "Juramento de Ferro",
+    "costPct": 0.12,
+    "cost": 12,
+    "buff": {
+     "id": "guard",
+     "turns": 2,
+     "val": 50
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Reduz o dano recebido por 2 turnos.",
+    "dt": "sagrado"
+   },
+   {
+    "k": "Aurora",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.8,
+    "dt": "sagrado",
+    "scaling": {
+     "FOR": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "pistoleiro": {
+  "id": "pistoleiro",
+  "name": "Pistoleiro",
+  "kingdom": "dustfall",
+  "arch": "gun",
+  "res": "Foco",
+  "role": "Pólvora: dano alto e recarga",
+  "speed": 0.85,
+  "hp": 0,
+  "r": 10,
+  "def": 0,
+  "min": 5,
+  "max": 9,
+  "dodge": 3,
+  "crit": 6,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "PISTOL"
+  ],
+  "armor": [
+   "LIGHT_LEATHER",
+   "MEDIUM_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "BULLET",
+  "classPassive": null,
+  "desc": "Pistoleiro — tradição de dustfall.",
+  "skills": [
+   {
+    "k": "Disparo",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Tiro Certeiro",
+    "costPct": 0.2,
+    "cost": 15,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Engatilhar",
+    "costPct": 0.12,
+    "cost": 0,
+    "gain": 22,
+    "buff": {
+     "id": "power",
+     "turns": 3,
+     "val": 40
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta o dano por 3 turnos."
+   },
+   {
+    "k": "Leque de Balas",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.76,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "duas_pistolas": {
+  "id": "duas_pistolas",
+  "name": "Duas Pistolas",
+  "kingdom": "dustfall",
+  "arch": "gun",
+  "res": "Foco",
+  "role": "Pólvora: dano alto e recarga",
+  "speed": 1,
+  "hp": 0,
+  "r": 10,
+  "def": 0,
+  "min": 3,
+  "max": 6,
+  "dodge": 3,
+  "crit": 10,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "PISTOL"
+  ],
+  "armor": [
+   "LIGHT_LEATHER",
+   "MEDIUM_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "BULLET",
+  "classPassive": null,
+  "desc": "Duas Pistolas — tradição de dustfall.",
+  "skills": [
+   {
+    "k": "Fogo Cruzado",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Rajada Dupla",
+    "costPct": 0.2,
+    "cost": 15,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Recarga Rápida",
+    "costPct": 0.12,
+    "cost": 0,
+    "gain": 22,
+    "buff": {
+     "id": "power",
+     "turns": 3,
+     "val": 40
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta o dano por 3 turnos."
+   },
+   {
+    "k": "Chumbo Grosso",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.76,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ },
+ "escopeteiro": {
+  "id": "escopeteiro",
+  "name": "Escopeteiro de Cano Cerrado",
+  "kingdom": "dustfall",
+  "arch": "gun",
+  "res": "Foco",
+  "role": "Pólvora: dano alto e recarga",
+  "speed": 0.7,
+  "hp": 0,
+  "r": 10,
+  "def": 0,
+  "min": 8,
+  "max": 15,
+  "dodge": 3,
+  "crit": 6,
+  "combatResource": false,
+  "passive": null,
+  "weapons": [
+   "SHOTGUN"
+  ],
+  "armor": [
+   "LIGHT_LEATHER",
+   "MEDIUM_LEATHER"
+  ],
+  "shields": [],
+  "ammo": "SHELL",
+  "classPassive": null,
+  "desc": "Escopeteiro de Cano Cerrado — tradição de dustfall.",
+  "skills": [
+   {
+    "k": "Coice",
+    "costPct": 0,
+    "cost": 0,
+    "gain": 7,
+    "mul": 1,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "cast": 0,
+    "cd": 0,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ataque básico. Gera recurso."
+   },
+   {
+    "k": "Cano Cerrado",
+    "costPct": 0.2,
+    "cost": 15,
+    "mul": 1.35,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "pierce": true,
+    "cast": 1,
+    "cd": 2,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "SINGLE_ENEMY",
+    "desc": "Ignora a Defesa do alvo."
+   },
+   {
+    "k": "Recarregar",
+    "costPct": 0.12,
+    "cost": 0,
+    "gain": 22,
+    "buff": {
+     "id": "power",
+     "turns": 3,
+     "val": 40
+    },
+    "cast": 0,
+    "cd": 3,
+    "interruptible": false,
+    "telegraphed": false,
+    "target": "SELF",
+    "desc": "Aumenta o dano por 3 turnos."
+   },
+   {
+    "k": "Dispersão",
+    "costPct": 0.42,
+    "cost": 26,
+    "mul": 0.76,
+    "dt": "fisico",
+    "scaling": {
+     "DES": 0.015
+    },
+    "aoe": true,
+    "cast": 2,
+    "cd": 4,
+    "interruptible": true,
+    "telegraphed": true,
+    "target": "ALL_ENEMIES",
+    "ultimate": true,
+    "desc": "Ultimate: uma rolagem de D20 atinge todos os inimigos vivos."
+   }
+  ]
+ }
+}

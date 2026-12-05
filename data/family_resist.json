@@ -1,0 +1,25 @@
+{
+ "morto-vivo": {
+  "necro": 0.45,
+  "gelo": 0.2
+ },
+ "vampiro": {
+  "necro": 0.35
+ },
+ "demonio": {
+  "fogo": 0.35,
+  "necro": 0.15
+ },
+ "espirito": {
+  "fisico": 0.25
+ },
+ "construto": {
+  "necro": 0.3,
+  "fisico": 0.1
+ },
+ "aberracao": {
+  "arcano": 0.15
+ },
+ "besta": {},
+ "humano": {}
+}

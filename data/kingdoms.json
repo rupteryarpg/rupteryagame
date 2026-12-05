@@ -1,0 +1,1944 @@
+[
+ {
+  "id": "eldravia",
+  "name": "Eldravia",
+  "cap": "Ardenor",
+  "desc": "Reino das Espadas",
+  "ident": "Fauna física e fantasia medieval clássica. Dano físico é sempre seguro aqui; Sagrado rende pouco contra humanos.",
+  "city": "Ardenor",
+  "zones": [
+   {
+    "n": "Estrada Real",
+    "c": [
+     {
+      "n": "Salteadores da Estrada",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Bandido",
+       "Salteador"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "eldravia:0:0",
+      "kid": "eldravia",
+      "zone": "Estrada Real",
+      "city": "Ardenor",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Infestação Verde",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Goblin",
+       "Xamã Goblin"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "eldravia:0:1",
+      "kid": "eldravia",
+      "zone": "Estrada Real",
+      "city": "Ardenor",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Matilha Cinzenta",
+      "a": 3,
+      "b": 5,
+      "p": [
+       "Lobo"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "eldravia:0:2",
+      "kid": "eldravia",
+      "zone": "Estrada Real",
+      "city": "Ardenor",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Contrato de Sangue",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Mercenário",
+       "Bandido Veterano"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "eldravia:0:3",
+      "kid": "eldravia",
+      "zone": "Estrada Real",
+      "city": "Ardenor",
+      "fam": "humano",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Serras de Ardenor",
+    "c": [
+     {
+      "n": "O Labirinto",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Minotauro"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "id": "eldravia:1:0",
+      "kid": "eldravia",
+      "zone": "Serras de Ardenor",
+      "city": "Ardenor",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Ninhos nas Montanhas",
+      "a": 6,
+      "b": 9,
+      "p": [
+       "Grifo Jovem",
+       "Grifo"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "eldravia:1:1",
+      "kid": "eldravia",
+      "zone": "Serras de Ardenor",
+      "city": "Ardenor",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Passo do Gigante",
+      "a": 8,
+      "b": 10,
+      "p": [
+       "Gigante"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "sp": 1,
+      "h": 3,
+      "id": "eldravia:1:2",
+      "kid": "eldravia",
+      "zone": "Serras de Ardenor",
+      "city": "Ardenor",
+      "fam": "besta",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "O Cavaleiro Sem Cabeça",
+      "a": 9,
+      "b": 10,
+      "p": [
+       "Cavaleiro Amaldiçoado"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 3,
+      "id": "eldravia:1:3",
+      "kid": "eldravia",
+      "zone": "Serras de Ardenor",
+      "city": "Ardenor",
+      "fam": "morto-vivo",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "Grifo Real",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Grifo Real"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "sp": 1,
+      "h": 4,
+      "id": "eldravia:1:4",
+      "kid": "eldravia",
+      "zone": "Serras de Ardenor",
+      "city": "Ardenor",
+      "fam": "besta",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kadesh",
+  "name": "Kadesh-Ael",
+  "cap": "Cidade Sagrada",
+  "desc": "Reino da Fé",
+  "ident": "Começa humano e termina demoníaco. Sagrado é comum aqui e se torna decisivo nas caçadas altas.",
+  "city": "Cidade Sagrada",
+  "zones": [
+   {
+    "n": "Arredores da Sé",
+    "c": [
+     {
+      "n": "Estrada dos Peregrinos",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Bandido",
+       "Lobo"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "kadesh:0:0",
+      "kid": "kadesh",
+      "zone": "Arredores da Sé",
+      "city": "Cidade Sagrada",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Sombras na Capela",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Cultista"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "id": "kadesh:0:1",
+      "kid": "kadesh",
+      "zone": "Arredores da Sé",
+      "city": "Cidade Sagrada",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Vigília dos Mortos",
+      "a": 4,
+      "b": 6,
+      "p": [
+       "Aparição",
+       "Fanático"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "kadesh:0:2",
+      "kid": "kadesh",
+      "zone": "Arredores da Sé",
+      "city": "Cidade Sagrada",
+      "fam": "espirito",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Catacumbas",
+    "c": [
+     {
+      "n": "A Relíquia Perdida",
+      "a": 4,
+      "b": 6,
+      "p": [
+       "Possuído"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "kadesh:1:0",
+      "kid": "kadesh",
+      "zone": "Catacumbas",
+      "city": "Cidade Sagrada",
+      "fam": "demonio",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Círculo do Corruptor",
+      "a": 6,
+      "b": 8,
+      "p": [
+       "Corruptor",
+       "Cultista"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "kadesh:1:1",
+      "kid": "kadesh",
+      "zone": "Catacumbas",
+      "city": "Cidade Sagrada",
+      "fam": "demonio",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "Portal Menor",
+      "a": 7,
+      "b": 10,
+      "p": [
+       "Demônio Menor"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "kadesh:1:2",
+      "kid": "kadesh",
+      "zone": "Catacumbas",
+      "city": "Cidade Sagrada",
+      "fam": "demonio",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Arauto da Ruptura",
+      "a": 9,
+      "b": 10,
+      "p": [
+       "Arauto da Ruptura"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 3,
+      "id": "kadesh:1:3",
+      "kid": "kadesh",
+      "zone": "Catacumbas",
+      "city": "Cidade Sagrada",
+      "fam": "demonio",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "O Abade Corrompido",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Abade Corrompido"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "sp": 1,
+      "h": 4,
+      "id": "kadesh:1:4",
+      "kid": "kadesh",
+      "zone": "Catacumbas",
+      "city": "Cidade Sagrada",
+      "fam": "demonio",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "corvheins",
+  "name": "Corvheins",
+  "cap": "Corvhein",
+  "desc": "Reino dos Segredos",
+  "ident": "Inimigos difíceis de acertar. Esquiva, crítico e veneno pesam mais do que armadura.",
+  "city": "Corvhein",
+  "zones": [
+   {
+    "n": "Becos Baixos",
+    "c": [
+     {
+      "n": "Cobrança na Beira",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Ladrão Urbano",
+       "Bandido"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "corvheins:0:0",
+      "kid": "corvheins",
+      "zone": "Becos Baixos",
+      "city": "Corvhein",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "O Mensageiro Mudo",
+      "a": 3,
+      "b": 5,
+      "p": [
+       "Batedor Renegado",
+       "Espião"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "corvheins:0:1",
+      "kid": "corvheins",
+      "zone": "Becos Baixos",
+      "city": "Corvhein",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Cinzas no Beco",
+      "a": 4,
+      "b": 6,
+      "p": [
+       "Colhedor Cinzento"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "corvheins:0:2",
+      "kid": "corvheins",
+      "zone": "Becos Baixos",
+      "city": "Corvhein",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Casas Altas",
+    "c": [
+     {
+      "n": "Olhos no Espelho",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Doppelgänger"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "id": "corvheins:1:0",
+      "kid": "corvheins",
+      "zone": "Casas Altas",
+      "city": "Corvhein",
+      "fam": "aberracao",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Contrato Silencioso",
+      "a": 6,
+      "b": 8,
+      "p": [
+       "Assassino"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "corvheins:1:1",
+      "kid": "corvheins",
+      "zone": "Casas Altas",
+      "city": "Corvhein",
+      "fam": "humano",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "Rostos Emprestados",
+      "a": 7,
+      "b": 10,
+      "p": [
+       "Homem Sem Rosto"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "corvheins:1:2",
+      "kid": "corvheins",
+      "zone": "Casas Altas",
+      "city": "Corvhein",
+      "fam": "aberracao",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Sombras que Pensam",
+      "a": 8,
+      "b": 10,
+      "p": [
+       "Sombra Consciente"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "sp": 1,
+      "h": 3,
+      "id": "corvheins:1:3",
+      "kid": "corvheins",
+      "zone": "Casas Altas",
+      "city": "Corvhein",
+      "fam": "espirito",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "O Mestre das Sombras",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Mestre das Sombras"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 4,
+      "id": "corvheins:1:4",
+      "kid": "corvheins",
+      "zone": "Casas Altas",
+      "city": "Corvhein",
+      "fam": "humano",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "khardrun",
+  "name": "Khardrun",
+  "cap": "Dro Khar",
+  "desc": "Reino sob as Montanhas",
+  "ident": "Melhor região para minério, equipamento pesado e material de forja. Inimigos lentos e duros.",
+  "city": "Dro Khar",
+  "zones": [
+   {
+    "n": "Minas Rasas",
+    "c": [
+     {
+      "n": "Praga nos Túneis",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Rato das Minas"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "khardrun:0:0",
+      "kid": "khardrun",
+      "zone": "Minas Rasas",
+      "city": "Dro Khar",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Saque na Encosta",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Saqueador"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "khardrun:0:1",
+      "kid": "khardrun",
+      "zone": "Minas Rasas",
+      "city": "Dro Khar",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Ecos na Mina",
+      "a": 4,
+      "b": 6,
+      "p": [
+       "Espírito da Mina"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "khardrun:0:2",
+      "kid": "khardrun",
+      "zone": "Minas Rasas",
+      "city": "Dro Khar",
+      "fam": "espirito",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Profundezas",
+    "c": [
+     {
+      "n": "A Forja Silenciosa",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Golem"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "id": "khardrun:1:0",
+      "kid": "khardrun",
+      "zone": "Profundezas",
+      "city": "Dro Khar",
+      "fam": "construto",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Túnel Fundo",
+      "a": 6,
+      "b": 8,
+      "p": [
+       "Serpente Subterrânea"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "khardrun:1:1",
+      "kid": "khardrun",
+      "zone": "Profundezas",
+      "city": "Dro Khar",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Olho Único",
+      "a": 7,
+      "b": 9,
+      "p": [
+       "Ciclope Menor",
+       "Ciclope"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "khardrun:1:2",
+      "kid": "khardrun",
+      "zone": "Profundezas",
+      "city": "Dro Khar",
+      "fam": "besta",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "Passo dos Gigantes",
+      "a": 8,
+      "b": 10,
+      "p": [
+       "Gigante da Montanha"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "sp": 1,
+      "h": 3,
+      "id": "khardrun:1:3",
+      "kid": "khardrun",
+      "zone": "Profundezas",
+      "city": "Dro Khar",
+      "fam": "besta",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "Golem Primevo",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Golem Primevo"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 4,
+      "id": "khardrun:1:4",
+      "kid": "khardrun",
+      "zone": "Profundezas",
+      "city": "Dro Khar",
+      "fam": "construto",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ryukazan",
+  "name": "Ryukazan",
+  "cap": "Província Central",
+  "desc": "Reino dos Clãs",
+  "ident": "Fonte de equipamento de crítico, esquiva e técnica. Inimigos rápidos e precisos.",
+  "city": "Província Central",
+  "zones": [
+   {
+    "n": "Vales do Clã",
+    "c": [
+     {
+      "n": "Pedágio nas Pontes",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Ronin",
+       "Bandido"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "ryukazan:0:0",
+      "kid": "ryukazan",
+      "zone": "Vales do Clã",
+      "city": "Província Central",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Caça ao Javali",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Javali Selvagem"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "ryukazan:0:1",
+      "kid": "ryukazan",
+      "zone": "Vales do Clã",
+      "city": "Província Central",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Máscaras ao Luar",
+      "a": 4,
+      "b": 6,
+      "p": [
+       "Shinobi Renegado"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "ryukazan:0:2",
+      "kid": "ryukazan",
+      "zone": "Vales do Clã",
+      "city": "Província Central",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Floresta de Névoa",
+    "c": [
+     {
+      "n": "Névoa de Yokai",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Yokai",
+       "Tengu Menor"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "id": "ryukazan:1:0",
+      "kid": "ryukazan",
+      "zone": "Floresta de Névoa",
+      "city": "Província Central",
+      "fam": "espirito",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Tambor de Guerra",
+      "a": 6,
+      "b": 8,
+      "p": [
+       "Oni"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "ryukazan:1:1",
+      "kid": "ryukazan",
+      "zone": "Floresta de Névoa",
+      "city": "Província Central",
+      "fam": "demonio",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "Juramento Quebrado",
+      "a": 7,
+      "b": 10,
+      "p": [
+       "Guerreiro Amaldiçoado"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "ryukazan:1:2",
+      "kid": "ryukazan",
+      "zone": "Floresta de Névoa",
+      "city": "Província Central",
+      "fam": "morto-vivo",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Grande Yokai",
+      "a": 9,
+      "b": 10,
+      "p": [
+       "Grande Yokai"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 3,
+      "id": "ryukazan:1:3",
+      "kid": "ryukazan",
+      "zone": "Floresta de Névoa",
+      "city": "Província Central",
+      "fam": "espirito",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "Oni Ancião",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Oni Ancião"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "sp": 1,
+      "h": 4,
+      "id": "ryukazan:1:4",
+      "kid": "ryukazan",
+      "zone": "Floresta de Névoa",
+      "city": "Província Central",
+      "fam": "demonio",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "neferash",
+  "name": "Neferash",
+  "cap": "Kemerath",
+  "desc": "Reino das Areias Eternas",
+  "ident": "Mortos-vivos e guardiões dominam as faixas altas: Sagrado ganha muito espaço a partir do Nv.5.",
+  "city": "Kemerath",
+  "zones": [
+   {
+    "n": "Dunas de Kemerath",
+    "c": [
+     {
+      "n": "Areia Vermelha",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Bandido do Deserto"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "neferash:0:0",
+      "kid": "neferash",
+      "zone": "Dunas de Kemerath",
+      "city": "Kemerath",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Ferrões na Duna",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Escorpião Negro"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "neferash:0:1",
+      "kid": "neferash",
+      "zone": "Dunas de Kemerath",
+      "city": "Kemerath",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Ladrões de Tumba",
+      "a": 3,
+      "b": 5,
+      "p": [
+       "Saqueador de Tumbas"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "neferash:0:2",
+      "kid": "neferash",
+      "zone": "Dunas de Kemerath",
+      "city": "Kemerath",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Necrópole",
+    "c": [
+     {
+      "n": "Praga de Quitina",
+      "a": 4,
+      "b": 6,
+      "p": [
+       "Escaravelho Gigante"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "neferash:1:0",
+      "kid": "neferash",
+      "zone": "Necrópole",
+      "city": "Kemerath",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "A Tumba Aberta",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Múmia"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "neferash:1:1",
+      "kid": "neferash",
+      "zone": "Necrópole",
+      "city": "Kemerath",
+      "fam": "morto-vivo",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Guardiões Despertos",
+      "a": 6,
+      "b": 9,
+      "p": [
+       "Guardião Menor",
+       "Guardião de Tumba"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "neferash:1:2",
+      "kid": "neferash",
+      "zone": "Necrópole",
+      "city": "Kemerath",
+      "fam": "construto",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "Voz na Areia",
+      "a": 8,
+      "b": 10,
+      "p": [
+       "Djin Hostil",
+       "Sacerdote Ressuscitado"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "sp": 1,
+      "h": 3,
+      "id": "neferash:1:3",
+      "kid": "neferash",
+      "zone": "Necrópole",
+      "city": "Kemerath",
+      "fam": "demonio",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "O Faraó Desperto",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Faraó Desperto"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 4,
+      "id": "neferash:1:4",
+      "kid": "neferash",
+      "zone": "Necrópole",
+      "city": "Kemerath",
+      "fam": "morto-vivo",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "amazrya",
+  "name": "Amazrya",
+  "cap": "Enclave de Amazrya",
+  "desc": "Reino Élfico Escondido",
+  "ident": "Natureza e Arcano mandam aqui. Resistência mágica importa mais do que placa de ferro.",
+  "city": "Enclave de Amazrya",
+  "zones": [
+   {
+    "n": "Orla do Enclave",
+    "c": [
+     {
+      "n": "Espinhos Vivos",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Planta Agressiva"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "amazrya:0:0",
+      "kid": "amazrya",
+      "zone": "Orla do Enclave",
+      "city": "Enclave de Amazrya",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Fome na Trilha",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Fera Selvagem"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "amazrya:0:1",
+      "kid": "amazrya",
+      "zone": "Orla do Enclave",
+      "city": "Enclave de Amazrya",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Passagem Negada",
+      "a": 3,
+      "b": 5,
+      "p": [
+       "Pixie Hostil"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "amazrya:0:2",
+      "kid": "amazrya",
+      "zone": "Orla do Enclave",
+      "city": "Enclave de Amazrya",
+      "fam": "espirito",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Mata Profunda",
+    "c": [
+     {
+      "n": "Nomes Roubados",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Fera Encantada"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "amazrya:1:0",
+      "kid": "amazrya",
+      "zone": "Mata Profunda",
+      "city": "Enclave de Amazrya",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Raízes que Sussurram",
+      "a": 6,
+      "b": 8,
+      "p": [
+       "Espírito da Floresta"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "amazrya:1:1",
+      "kid": "amazrya",
+      "zone": "Mata Profunda",
+      "city": "Enclave de Amazrya",
+      "fam": "espirito",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "A Mancha Cinzenta",
+      "a": 6,
+      "b": 9,
+      "p": [
+       "Colhedor Cinzento",
+       "Ceifador de Zarna"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "id": "amazrya:1:2",
+      "kid": "amazrya",
+      "zone": "Mata Profunda",
+      "city": "Enclave de Amazrya",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Casca e Ódio",
+      "a": 8,
+      "b": 10,
+      "p": [
+       "Árvore Consciente",
+       "Ladrão de Memórias"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "sp": 1,
+      "h": 3,
+      "id": "amazrya:1:3",
+      "kid": "amazrya",
+      "zone": "Mata Profunda",
+      "city": "Enclave de Amazrya",
+      "fam": "besta",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "Ancião Corrompido",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Ancião Corrompido"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 4,
+      "id": "amazrya:1:4",
+      "kid": "amazrya",
+      "zone": "Mata Profunda",
+      "city": "Enclave de Amazrya",
+      "fam": "espirito",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fioravelle",
+  "name": "Fioravelle",
+  "cap": "Fioravelle",
+  "desc": "Cidade aristocrática vampírica",
+  "ident": "Sagrado não domina a cidade inteira: contra criminosos humanos rende pouco, contra vampiros explode.",
+  "city": "Fioravelle",
+  "zones": [
+   {
+    "n": "Bairro Baixo",
+    "c": [
+     {
+      "n": "Dívidas de Jogo",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Criminoso",
+       "Bandido"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "fioravelle:0:0",
+      "kid": "fioravelle",
+      "zone": "Bairro Baixo",
+      "city": "Fioravelle",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Uivos no Jardim",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Fera Noturna"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "fioravelle:0:1",
+      "kid": "fioravelle",
+      "zone": "Bairro Baixo",
+      "city": "Fioravelle",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Sangue sob as Rosas",
+      "a": 4,
+      "b": 6,
+      "p": [
+       "Servo Vampírico"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "fioravelle:0:2",
+      "kid": "fioravelle",
+      "zone": "Bairro Baixo",
+      "city": "Fioravelle",
+      "fam": "vampiro",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Colina dos Nobres",
+    "c": [
+     {
+      "n": "Casa Corrompida",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Humano Corrompido"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "id": "fioravelle:1:0",
+      "kid": "fioravelle",
+      "zone": "Colina dos Nobres",
+      "city": "Fioravelle",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Baile de Máscaras",
+      "a": 6,
+      "b": 8,
+      "p": [
+       "Vampiro"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "fioravelle:1:1",
+      "kid": "fioravelle",
+      "zone": "Colina dos Nobres",
+      "city": "Fioravelle",
+      "fam": "vampiro",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "Corte de Sangue",
+      "a": 7,
+      "b": 10,
+      "p": [
+       "Nobre Vampírico"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "fioravelle:1:2",
+      "kid": "fioravelle",
+      "zone": "Colina dos Nobres",
+      "city": "Fioravelle",
+      "fam": "vampiro",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Os Antigos",
+      "a": 9,
+      "b": 10,
+      "p": [
+       "Vampiro Antigo"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "sp": 1,
+      "h": 3,
+      "id": "fioravelle:1:3",
+      "kid": "fioravelle",
+      "zone": "Colina dos Nobres",
+      "city": "Fioravelle",
+      "fam": "vampiro",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "A Condessa",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Condessa de Fioravelle"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 4,
+      "id": "fioravelle:1:4",
+      "kid": "fioravelle",
+      "zone": "Colina dos Nobres",
+      "city": "Fioravelle",
+      "fam": "vampiro",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "dustfall",
+  "name": "Dustfall",
+  "cap": "Fenda Seca",
+  "desc": "Fronteira da pólvora",
+  "ident": "Terra de pólvora e ferro velho. Pistoleiros nascem aqui; construtos enferrujados infestam as minas secas.",
+  "city": "Fenda Seca",
+  "zones": [
+   {
+    "n": "Estrada Seca",
+    "c": [
+     {
+      "n": "Assalto ao Comboio",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Fora da Lei"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "dustfall:0:0",
+      "kid": "dustfall",
+      "zone": "Estrada Seca",
+      "city": "Fenda Seca",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Matilha de Cinzas",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Coiote das Cinzas"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "dustfall:0:1",
+      "kid": "dustfall",
+      "zone": "Estrada Seca",
+      "city": "Fenda Seca",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Duelo ao Meio-dia",
+      "a": 4,
+      "b": 6,
+      "p": [
+       "Pistoleiro Renegado"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "dustfall:0:2",
+      "kid": "dustfall",
+      "zone": "Estrada Seca",
+      "city": "Fenda Seca",
+      "fam": "humano",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Poço Fundo",
+    "c": [
+     {
+      "n": "Ferro Velho Andante",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Autômato Enferrujado"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "id": "dustfall:1:0",
+      "kid": "dustfall",
+      "zone": "Poço Fundo",
+      "city": "Fenda Seca",
+      "fam": "construto",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Lei Torta",
+      "a": 6,
+      "b": 8,
+      "p": [
+       "Xerife Corrompido"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "dustfall:1:1",
+      "kid": "dustfall",
+      "zone": "Poço Fundo",
+      "city": "Fenda Seca",
+      "fam": "humano",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "O Que Vive no Poço",
+      "a": 8,
+      "b": 10,
+      "p": [
+       "Coisa do Poço"
+      ],
+      "c": [
+       2,
+       2
+      ],
+      "sp": 1,
+      "h": 3,
+      "id": "dustfall:1:2",
+      "kid": "dustfall",
+      "zone": "Poço Fundo",
+      "city": "Fenda Seca",
+      "fam": "aberracao",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "O Último Duelo",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Xerife Corrompido"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "h": 4,
+      "id": "dustfall:1:3",
+      "kid": "dustfall",
+      "zone": "Poço Fundo",
+      "city": "Fenda Seca",
+      "fam": "humano",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 4,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "facenegra",
+  "name": "Facenegra",
+  "cap": "Sem capital",
+  "desc": "Terra sob a Névoa",
+  "ident": "Território mais hostil do mapa. Sagrado é quase obrigatório nas faixas altas, mas nada aqui perdoa erro.",
+  "city": "Posto da Névoa",
+  "zones": [
+   {
+    "n": "Borda da Névoa",
+    "c": [
+     {
+      "n": "Bichos Errados",
+      "a": 1,
+      "b": 3,
+      "p": [
+       "Animal Corrompido"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "facenegra:0:0",
+      "kid": "facenegra",
+      "zone": "Borda da Névoa",
+      "city": "Posto da Névoa",
+      "fam": "besta",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Vultos na Bruma",
+      "a": 2,
+      "b": 4,
+      "p": [
+       "Criatura da Névoa"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "facenegra:0:1",
+      "kid": "facenegra",
+      "zone": "Borda da Névoa",
+      "city": "Posto da Névoa",
+      "fam": "aberracao",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Ossos Frescos",
+      "a": 3,
+      "b": 5,
+      "p": [
+       "Morto-Vivo"
+      ],
+      "c": [
+       3,
+       4
+      ],
+      "id": "facenegra:0:2",
+      "kid": "facenegra",
+      "zone": "Borda da Névoa",
+      "city": "Posto da Névoa",
+      "fam": "morto-vivo",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     }
+    ]
+   },
+   {
+    "n": "Névoa Fechada",
+    "c": [
+     {
+      "n": "Banquete dos Necrófagos",
+      "a": 5,
+      "b": 7,
+      "p": [
+       "Necrófago"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "id": "facenegra:1:0",
+      "kid": "facenegra",
+      "zone": "Névoa Fechada",
+      "city": "Posto da Névoa",
+      "fam": "morto-vivo",
+      "xpMul": 1,
+      "goldMul": 1,
+      "hunter": 1,
+      "repeatable": true
+     },
+     {
+      "n": "Coisas sem Forma",
+      "a": 6,
+      "b": 8,
+      "p": [
+       "Sombra"
+      ],
+      "c": [
+       3,
+       3
+      ],
+      "sp": 1,
+      "h": 2,
+      "id": "facenegra:1:1",
+      "kid": "facenegra",
+      "zone": "Névoa Fechada",
+      "city": "Posto da Névoa",
+      "fam": "espirito",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 2,
+      "repeatable": true
+     },
+     {
+      "n": "O Que Rasteja",
+      "a": 7,
+      "b": 10,
+      "p": [
+       "Aberração"
+      ],
+      "c": [
+       2,
+       3
+      ],
+      "sp": 1,
+      "h": 3,
+      "id": "facenegra:1:2",
+      "kid": "facenegra",
+      "zone": "Névoa Fechada",
+      "city": "Posto da Névoa",
+      "fam": "aberracao",
+      "xpMul": 1.5,
+      "goldMul": 1.5,
+      "hunter": 3,
+      "repeatable": true
+     },
+     {
+      "n": "Horror de Facenegra",
+      "a": 10,
+      "b": 10,
+      "p": [
+       "Horror de Facenegra"
+      ],
+      "c": [
+       1,
+       1
+      ],
+      "bs": 1,
+      "sp": 1,
+      "h": 5,
+      "id": "facenegra:1:3",
+      "kid": "facenegra",
+      "zone": "Névoa Fechada",
+      "city": "Posto da Névoa",
+      "fam": "aberracao",
+      "xpMul": 2.2,
+      "goldMul": 2.4,
+      "hunter": 5,
+      "repeatable": true
+     }
+    ]
+   }
+  ]
+ }
+]

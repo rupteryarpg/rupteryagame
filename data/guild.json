@@ -1,0 +1,49 @@
+{
+ "perms": [
+  [
+   "inviteMembers",
+   "Convidar membros"
+  ],
+  [
+   "removeMembers",
+   "Remover membros"
+  ],
+  [
+   "promoteMembers",
+   "Promover membros"
+  ],
+  [
+   "manageGuild",
+   "Gerenciar guilda"
+  ],
+  [
+   "manageRoles",
+   "Gerenciar cargos"
+  ],
+  [
+   "createGuildParty",
+   "Criar grupo da guilda"
+  ],
+  [
+   "depositTreasury",
+   "Depositar no tesouro"
+  ],
+  [
+   "withdrawTreasury",
+   "Sacar do tesouro"
+  ],
+  [
+   "startGuildMission",
+   "Iniciar missão de guilda"
+  ]
+ ],
+ "xp": {
+  "comum": 1,
+  "especial": 2.5,
+  "boss": 6,
+  "dungeon": 4,
+  "missao": 8,
+  "evento": 5
+ },
+ "cost": 500
+}

@@ -1,0 +1,300 @@
+[
+ {
+  "id": "attr_FOR",
+  "group": "attr_FOR",
+  "stat": "FOR",
+  "kind": "attr",
+  "slots": null,
+  "isPercent": false,
+  "label": "Força"
+ },
+ {
+  "id": "attr_DES",
+  "group": "attr_DES",
+  "stat": "DES",
+  "kind": "attr",
+  "slots": null,
+  "isPercent": false,
+  "label": "Destreza"
+ },
+ {
+  "id": "attr_CON",
+  "group": "attr_CON",
+  "stat": "CON",
+  "kind": "attr",
+  "slots": null,
+  "isPercent": false,
+  "label": "Constituição"
+ },
+ {
+  "id": "attr_INT",
+  "group": "attr_INT",
+  "stat": "INT",
+  "kind": "attr",
+  "slots": null,
+  "isPercent": false,
+  "label": "Inteligência"
+ },
+ {
+  "id": "attr_SAB",
+  "group": "attr_SAB",
+  "stat": "SAB",
+  "kind": "attr",
+  "slots": null,
+  "isPercent": false,
+  "label": "Sabedoria"
+ },
+ {
+  "id": "attr_PRE",
+  "group": "attr_PRE",
+  "stat": "PRE",
+  "kind": "attr",
+  "slots": null,
+  "isPercent": false,
+  "label": "Presença"
+ },
+ {
+  "id": "hp",
+  "group": "hp",
+  "stat": "hp",
+  "kind": "hp",
+  "slots": [
+   "peito",
+   "coxas",
+   "pernas",
+   "anel",
+   "amuleto",
+   "manto",
+   "escudo",
+   "cabeca"
+  ],
+  "isPercent": false,
+  "label": "Vida"
+ },
+ {
+  "id": "defesa",
+  "group": "defesa",
+  "stat": "def",
+  "kind": "defesa",
+  "slots": [
+   "peito",
+   "escudo",
+   "cabeca",
+   "coxas",
+   "pernas"
+  ],
+  "isPercent": false,
+  "label": "Defesa"
+ },
+ {
+  "id": "dodge",
+  "group": "dodge",
+  "stat": "dodge",
+  "kind": "dodge",
+  "slots": [
+   "pernas",
+   "manto",
+   "coxas",
+   "maos",
+   "anel"
+  ],
+  "isPercent": true,
+  "label": "Esquiva"
+ },
+ {
+  "id": "crit",
+  "group": "crit",
+  "stat": "crit",
+  "kind": "crit",
+  "slots": [
+   "maos",
+   "arma",
+   "anel",
+   "cabeca"
+  ],
+  "isPercent": true,
+  "label": "Crítico"
+ },
+ {
+  "id": "dmg",
+  "group": "dmg",
+  "stat": "dmgFlat",
+  "kind": "dmg",
+  "slots": [
+   "arma",
+   "maos",
+   "anel",
+   "municao"
+  ],
+  "isPercent": false,
+  "label": "Dano"
+ },
+ {
+  "id": "res",
+  "group": "res",
+  "stat": "res",
+  "kind": "res",
+  "slots": [
+   "amuleto",
+   "cabeca",
+   "anel",
+   "manto"
+  ],
+  "isPercent": false,
+  "label": "Recurso"
+ },
+ {
+  "id": "magic",
+  "group": "power",
+  "stat": "magicPower",
+  "kind": "power",
+  "slots": [
+   "maos",
+   "amuleto",
+   "cabeca",
+   "arma",
+   "anel"
+  ],
+  "isPercent": true,
+  "label": "Poder Mágico"
+ },
+ {
+  "id": "phys",
+  "group": "power",
+  "stat": "physPower",
+  "kind": "power",
+  "slots": [
+   "maos",
+   "arma",
+   "anel",
+   "escudo"
+  ],
+  "isPercent": true,
+  "label": "Poder Físico"
+ },
+ {
+  "id": "resist_fisico",
+  "group": "resist_fisico",
+  "stat": "resist_fisico",
+  "kind": "resist",
+  "slots": [
+   "peito",
+   "escudo",
+   "coxas"
+  ],
+  "isPercent": true,
+  "label": "Defesa Física"
+ },
+ {
+  "id": "resist_arcano",
+  "group": "resist_arcano",
+  "stat": "resist_arcano",
+  "kind": "resist",
+  "slots": [
+   "cabeca",
+   "manto",
+   "amuleto",
+   "anel",
+   "peito",
+   "escudo"
+  ],
+  "isPercent": true,
+  "label": "Resist. Arcana"
+ },
+ {
+  "id": "resist_sagrado",
+  "group": "resist_sagrado",
+  "stat": "resist_sagrado",
+  "kind": "resist",
+  "slots": [
+   "cabeca",
+   "manto",
+   "amuleto",
+   "anel",
+   "peito",
+   "escudo"
+  ],
+  "isPercent": true,
+  "label": "Resist. Holy"
+ },
+ {
+  "id": "resist_necro",
+  "group": "resist_necro",
+  "stat": "resist_necro",
+  "kind": "resist",
+  "slots": [
+   "cabeca",
+   "manto",
+   "amuleto",
+   "anel",
+   "peito",
+   "escudo"
+  ],
+  "isPercent": true,
+  "label": "Resist. Necro"
+ },
+ {
+  "id": "resist_fogo",
+  "group": "resist_fogo",
+  "stat": "resist_fogo",
+  "kind": "resist",
+  "slots": [
+   "cabeca",
+   "manto",
+   "amuleto",
+   "anel",
+   "peito",
+   "escudo"
+  ],
+  "isPercent": true,
+  "label": "Resist. Fogo"
+ },
+ {
+  "id": "resist_gelo",
+  "group": "resist_gelo",
+  "stat": "resist_gelo",
+  "kind": "resist",
+  "slots": [
+   "cabeca",
+   "manto",
+   "amuleto",
+   "anel",
+   "peito",
+   "escudo"
+  ],
+  "isPercent": true,
+  "label": "Resist. Gelo"
+ },
+ {
+  "id": "resist_natureza",
+  "group": "resist_natureza",
+  "stat": "resist_natureza",
+  "kind": "resist",
+  "slots": [
+   "cabeca",
+   "manto",
+   "amuleto",
+   "anel",
+   "peito",
+   "escudo"
+  ],
+  "isPercent": true,
+  "label": "Resist. Natureza"
+ },
+ {
+  "id": "resist_raio",
+  "group": "resist_raio",
+  "stat": "resist_raio",
+  "kind": "resist",
+  "slots": [
+   "cabeca",
+   "manto",
+   "amuleto",
+   "anel",
+   "peito",
+   "escudo"
+  ],
+  "isPercent": true,
+  "label": "Resist. Raio"
+ }
+]

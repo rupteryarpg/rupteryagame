@@ -1,0 +1,465 @@
+{
+ "defs": [
+  {
+   "id": "rei_xama",
+   "fam": "humano",
+   "base": [
+    "Goblin",
+    "Xamã Goblin"
+   ],
+   "name": "Rei Xamã Goblin",
+   "role": "conjurador / suporte",
+   "kind": "arcano",
+   "skills": "xama",
+   "signature": "cajado_rei_xama",
+   "spawnWeight": 3
+  },
+  {
+   "id": "capitao_bandido",
+   "fam": "humano",
+   "base": [
+    "Bandido",
+    "Salteador",
+    "Fora da Lei",
+    "Bandido do Deserto",
+    "Criminoso"
+   ],
+   "name": "Capitão Bandido",
+   "role": "líder de bando",
+   "kind": "bruto",
+   "skills": "capitao",
+   "signature": "machado_capitao",
+   "spawnWeight": 3
+  },
+  {
+   "id": "mestre_sombra",
+   "fam": "humano",
+   "base": [
+    "Ladrão Urbano",
+    "Assassino",
+    "Espião",
+    "Batedor Renegado",
+    "Colhedor Cinzento"
+   ],
+   "name": "Mestre de Sombras",
+   "role": "executor",
+   "kind": "agil",
+   "skills": "capitao",
+   "signature": "manto_sombras",
+   "spawnWeight": 2
+  },
+  {
+   "id": "alfa",
+   "fam": "besta",
+   "base": null,
+   "name": "Alfa da Matilha",
+   "role": "fera dominante",
+   "kind": "bruto",
+   "skills": "bruto",
+   "signature": null,
+   "spawnWeight": 3
+  },
+  {
+   "id": "arauto",
+   "fam": "demonio",
+   "base": null,
+   "name": "Arauto Menor",
+   "role": "conjurador demoníaco",
+   "kind": "arcano",
+   "skills": "arcano",
+   "signature": "relicario_abade",
+   "spawnWeight": 2
+  },
+  {
+   "id": "sepulcro",
+   "fam": "morto-vivo",
+   "base": null,
+   "name": "Guardião do Sepulcro",
+   "role": "morto-vivo antigo",
+   "kind": "tanque",
+   "skills": "bruto",
+   "signature": "cranio_cripta",
+   "spawnWeight": 2
+  },
+  {
+   "id": "conde",
+   "fam": "vampiro",
+   "base": null,
+   "name": "Herdeiro Vampírico",
+   "role": "nobre menor",
+   "kind": "agil",
+   "skills": "arcano",
+   "signature": "manto_sombras",
+   "spawnWeight": 2
+  },
+  {
+   "id": "eco",
+   "fam": "espirito",
+   "base": null,
+   "name": "Eco Ancião",
+   "role": "espírito maior",
+   "kind": "arcano",
+   "skills": "arcano",
+   "signature": null,
+   "spawnWeight": 2
+  },
+  {
+   "id": "colosso",
+   "fam": "construto",
+   "base": null,
+   "name": "Colosso Enferrujado",
+   "role": "construto pesado",
+   "kind": "tanque",
+   "skills": "bruto",
+   "signature": null,
+   "spawnWeight": 2
+  },
+  {
+   "id": "horror",
+   "fam": "aberracao",
+   "base": null,
+   "name": "Horror Maior",
+   "role": "aberração superior",
+   "kind": "bruto",
+   "skills": "arcano",
+   "signature": null,
+   "spawnWeight": 2
+  }
+ ],
+ "skills": {
+  "xama": [
+   {
+    "k": "Rajada Xamânica",
+    "mul": 1.6,
+    "cast": 1,
+    "cd": 2,
+    "dt": "natureza"
+   },
+   {
+    "k": "Totem da Tribo",
+    "mul": 0,
+    "cast": 2,
+    "cd": 4,
+    "dt": "natureza",
+    "buffFoes": true
+   },
+   {
+    "k": "Maldição Verde",
+    "mul": 1.3,
+    "cast": 1,
+    "cd": 2,
+    "dt": "natureza"
+   },
+   {
+    "k": "Fúria do Rei",
+    "mul": 2.2,
+    "cast": 2,
+    "cd": 4,
+    "dt": "fisico"
+   }
+  ],
+  "capitao": [
+   {
+    "k": "Ordem de Ataque",
+    "mul": 1.5,
+    "cast": 1,
+    "cd": 2,
+    "dt": "fisico",
+    "buffFoes": true
+   },
+   {
+    "k": "Golpe de Misericórdia",
+    "mul": 2.1,
+    "cast": 2,
+    "cd": 3,
+    "dt": "fisico"
+   },
+   {
+    "k": "Estocada Suja",
+    "mul": 1.4,
+    "cast": 1,
+    "cd": 2,
+    "dt": "fisico"
+   }
+  ],
+  "arcano": [
+   {
+    "k": "Convergência",
+    "mul": 1.9,
+    "cast": 2,
+    "cd": 3,
+    "dt": "arcano"
+   },
+   {
+    "k": "Selo Rúnico",
+    "mul": 1.4,
+    "cast": 1,
+    "cd": 2,
+    "dt": "arcano"
+   },
+   {
+    "k": "Explosão Menor",
+    "mul": 1.6,
+    "cast": 1,
+    "cd": 3,
+    "dt": "fogo"
+   }
+  ],
+  "bruto": [
+   {
+    "k": "Esmagar",
+    "mul": 2,
+    "cast": 2,
+    "cd": 3,
+    "dt": "fisico"
+   },
+   {
+    "k": "Investida Cega",
+    "mul": 1.6,
+    "cast": 1,
+    "cd": 2,
+    "dt": "fisico"
+   },
+   {
+    "k": "Rugido",
+    "mul": 1.2,
+    "cast": 1,
+    "cd": 3,
+    "dt": "fisico"
+   }
+  ]
+ },
+ "signatures": {
+  "cajado_rei_xama": {
+   "name": "Cajado do Rei Xamã",
+   "tpl": "w_STAFF_3",
+   "rarity": "Lendário",
+   "affixes": [
+    {
+     "id": "attr_INT",
+     "stat": "INT",
+     "kind": "attr",
+     "tier": 5,
+     "value": 5,
+     "label": "Inteligência"
+    },
+    {
+     "id": "magic",
+     "stat": "magicPower",
+     "kind": "power",
+     "tier": 4,
+     "value": 8,
+     "isPercent": true,
+     "label": "Poder Mágico"
+    },
+    {
+     "id": "resist_natureza",
+     "stat": "resist_natureza",
+     "kind": "resist",
+     "tier": 5,
+     "value": 12,
+     "isPercent": true,
+     "label": "Resist. Natureza"
+    },
+    {
+     "id": "dmg",
+     "stat": "dmgFlat",
+     "kind": "dmg",
+     "tier": 4,
+     "value": 10,
+     "label": "Dano"
+    }
+   ],
+   "legendary": {
+    "id": "totem",
+    "name": "Herança do Totem",
+    "desc": "Magias de Natureza custam 15% menos recurso."
+   }
+  },
+  "machado_capitao": {
+   "name": "Machado do Capitão Bandido",
+   "tpl": "w_AXE_3",
+   "rarity": "Lendário",
+   "affixes": [
+    {
+     "id": "attr_FOR",
+     "stat": "FOR",
+     "kind": "attr",
+     "tier": 5,
+     "value": 5,
+     "label": "Força"
+    },
+    {
+     "id": "crit",
+     "stat": "crit",
+     "kind": "crit",
+     "tier": 4,
+     "value": 6,
+     "isPercent": true,
+     "label": "Crítico"
+    },
+    {
+     "id": "phys",
+     "stat": "physPower",
+     "kind": "power",
+     "tier": 4,
+     "value": 8,
+     "isPercent": true,
+     "label": "Poder Físico"
+    },
+    {
+     "id": "hp",
+     "stat": "hp",
+     "kind": "hp",
+     "tier": 4,
+     "value": 50,
+     "label": "Vida"
+    }
+   ],
+   "legendary": {
+    "id": "espolio",
+    "name": "Espólio de Guerra",
+    "desc": "Abates rendem +15% de ouro."
+   }
+  },
+  "manto_sombras": {
+   "name": "Manto do Mestre das Sombras",
+   "tpl": "g_manto_3",
+   "rarity": "Lendário",
+   "affixes": [
+    {
+     "id": "attr_DES",
+     "stat": "DES",
+     "kind": "attr",
+     "tier": 5,
+     "value": 5,
+     "label": "Destreza"
+    },
+    {
+     "id": "dodge",
+     "stat": "dodge",
+     "kind": "dodge",
+     "tier": 5,
+     "value": 6,
+     "isPercent": true,
+     "label": "Esquiva"
+    },
+    {
+     "id": "resist_necro",
+     "stat": "resist_necro",
+     "kind": "resist",
+     "tier": 4,
+     "value": 11,
+     "isPercent": true,
+     "label": "Resist. Necro"
+    },
+    {
+     "id": "crit",
+     "stat": "crit",
+     "kind": "crit",
+     "tier": 4,
+     "value": 6,
+     "isPercent": true,
+     "label": "Crítico"
+    }
+   ],
+   "legendary": {
+    "id": "sombra",
+    "name": "Passo de Sombra",
+    "desc": "Após esquivar, o próximo golpe causa +25%."
+   }
+  },
+  "relicario_abade": {
+   "name": "Relicário do Abade Corrompido",
+   "tpl": "g_amuleto_3",
+   "rarity": "Lendário",
+   "affixes": [
+    {
+     "id": "attr_SAB",
+     "stat": "SAB",
+     "kind": "attr",
+     "tier": 5,
+     "value": 5,
+     "label": "Sabedoria"
+    },
+    {
+     "id": "res",
+     "stat": "res",
+     "kind": "res",
+     "tier": 5,
+     "value": 60,
+     "label": "Recurso"
+    },
+    {
+     "id": "resist_sagrado",
+     "stat": "resist_sagrado",
+     "kind": "resist",
+     "tier": 5,
+     "value": 14,
+     "isPercent": true,
+     "label": "Resist. Holy"
+    },
+    {
+     "id": "magic",
+     "stat": "magicPower",
+     "kind": "power",
+     "tier": 4,
+     "value": 8,
+     "isPercent": true,
+     "label": "Poder Mágico"
+    }
+   ],
+   "legendary": {
+    "id": "vigilia",
+    "name": "Vigília do Abade",
+    "desc": "Escudos e curas duram um turno a mais."
+   }
+  },
+  "cranio_cripta": {
+   "name": "Crânio da Cripta",
+   "tpl": "w_NECRO_FOCUS_3",
+   "rarity": "Lendário",
+   "affixes": [
+    {
+     "id": "attr_INT",
+     "stat": "INT",
+     "kind": "attr",
+     "tier": 5,
+     "value": 5,
+     "label": "Inteligência"
+    },
+    {
+     "id": "resist_necro",
+     "stat": "resist_necro",
+     "kind": "resist",
+     "tier": 5,
+     "value": 14,
+     "isPercent": true,
+     "label": "Resist. Necro"
+    },
+    {
+     "id": "magic",
+     "stat": "magicPower",
+     "kind": "power",
+     "tier": 5,
+     "value": 10,
+     "isPercent": true,
+     "label": "Poder Mágico"
+    },
+    {
+     "id": "res",
+     "stat": "res",
+     "kind": "res",
+     "tier": 4,
+     "value": 45,
+     "label": "Recurso"
+    }
+   ],
+   "legendary": {
+    "id": "servo2",
+    "name": "Corte dos Mortos",
+    "desc": "O servo erguido nasce com 25% mais vida."
+   }
+  }
+ }
+}

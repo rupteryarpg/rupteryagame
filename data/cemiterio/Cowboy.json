@@ -1,0 +1,112 @@
+{
+  "name": "Cowboy",
+  "tris": 3730,
+  "verts": 2295,
+  "bones": 23,
+  "height_m": 1.85,
+  "clips": {
+    "Idle": {
+      "frames": 72,
+      "seconds": 2.4,
+      "loop": true
+    },
+    "Walk": {
+      "frames": 28,
+      "seconds": 0.9333,
+      "loop": true,
+      "speed_mps": 1.26
+    },
+    "Run": {
+      "frames": 16,
+      "seconds": 0.5333,
+      "loop": true,
+      "speed_mps": 3.49
+    },
+    "Aim": {
+      "frames": 48,
+      "seconds": 1.6,
+      "loop": true
+    },
+    "Shoot": {
+      "frames": 9,
+      "seconds": 0.3,
+      "loop": false,
+      "fire_s": 0.0
+    },
+    "Reload": {
+      "frames": 33,
+      "seconds": 1.1,
+      "loop": false,
+      "twirl_s": [
+        0.22,
+        0.858
+      ],
+      "ammo_s": 0.9
+    },
+    "Dodge": {
+      "frames": 22,
+      "seconds": 0.7333,
+      "loop": false,
+      "airborne_s": [
+        0.161,
+        0.513
+      ]
+    },
+    "Hit": {
+      "frames": 14,
+      "seconds": 0.4667,
+      "loop": false
+    },
+    "Die": {
+      "frames": 40,
+      "seconds": 1.3333,
+      "loop": false
+    },
+    "Throw": {
+      "frames": 27,
+      "seconds": 0.9,
+      "loop": false,
+      "grab_s": 0.144,
+      "release_s": 0.495
+    },
+    "DeadEye": {
+      "frames": 54,
+      "seconds": 1.8,
+      "loop": false,
+      "shots_s": [
+        0.432,
+        0.612,
+        0.792,
+        0.972,
+        1.152,
+        1.332
+      ]
+    }
+  },
+  "sockets": [
+    "MuzzleSocket"
+  ],
+  "parts": {
+    "torso": 236,
+    "neck": 32,
+    "vest": 364,
+    "bandana": 84,
+    "belt": 462,
+    "holster": 14,
+    "arm": 348,
+    "hand": 232,
+    "gun": 172,
+    "leg": 288,
+    "shoe": 216,
+    "sole": 184,
+    "spur": 240,
+    "head": 212,
+    "nose": 16,
+    "ears": 28,
+    "face": 46,
+    "brows": 132,
+    "beard": 136,
+    "hair": 60,
+    "hat": 228
+  }
+}

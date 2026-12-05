@@ -1,0 +1,44 @@
+{
+ "humano": {
+  "name": "Humano",
+  "short": "Aprendizado",
+  "racial": "HUMAN_XP",
+  "passive": "Aprendizado Humano",
+  "trait": "+5% de experiência total recebida."
+ },
+ "elfo": {
+  "name": "Elfo",
+  "short": "Precisão",
+  "racial": "ELF_CRIT",
+  "passive": "Precisão Élfica",
+  "trait": "+10% de chance de crítico."
+ },
+ "orc": {
+  "name": "Orc",
+  "short": "Fúria",
+  "racial": "ORC_FURY",
+  "passive": "Fúria Orc",
+  "trait": "Com 50% da vida ou menos, +20% de dano causado enquanto permanecer abaixo do limiar."
+ },
+ "feral": {
+  "name": "Feral",
+  "short": "Contra-ataque",
+  "racial": "FERAL_COUNTER",
+  "passive": "Contra-Ataque Instintivo",
+  "trait": "30% de chance de contra-atacar ao sofrer um ataque. Não encadeia."
+ },
+ "fada": {
+  "name": "Fada",
+  "short": "Magia",
+  "racial": "FAIRY_MAGIC",
+  "passive": "Essência Mágica",
+  "trait": "+5% de poder mágico total."
+ },
+ "djin": {
+  "name": "Djin",
+  "short": "Arcano",
+  "racial": "DJIN_ARCANE",
+  "passive": "Essência Arcana",
+  "trait": "+5% de poder Arcano total."
+ }
+}

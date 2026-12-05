@@ -1,0 +1,38 @@
+[
+ {
+  "id": "pot_hp",
+  "name": "Poção Menor",
+  "kind": "consumivel",
+  "eff": "hp",
+  "pct": 0.45,
+  "price": 28,
+  "desc": "Restaura 45% da vida."
+ },
+ {
+  "id": "pot_res",
+  "name": "Elixir de Essência",
+  "kind": "consumivel",
+  "eff": "res",
+  "pct": 0.5,
+  "price": 32,
+  "desc": "Restaura 50% do recurso."
+ },
+ {
+  "id": "pot_big",
+  "name": "Poção Maior",
+  "kind": "consumivel",
+  "eff": "hp",
+  "pct": 0.9,
+  "price": 70,
+  "desc": "Restaura 90% da vida."
+ },
+ {
+  "id": "pot_mor",
+  "name": "Vinho de Ardenor",
+  "kind": "consumivel",
+  "eff": "moral",
+  "val": 25,
+  "price": 24,
+  "desc": "+25 de Moral."
+ }
+]

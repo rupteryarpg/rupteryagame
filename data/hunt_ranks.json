@@ -1,0 +1,20 @@
+{
+ "names": [
+  "Aprendiz",
+  "Caçador I",
+  "Caçador II",
+  "Caçador III",
+  "Caçador IV",
+  "Caçador V",
+  "Mestre Caçador"
+ ],
+ "need": [
+  0,
+  4,
+  12,
+  26,
+  48,
+  80,
+  130
+ ]
+}

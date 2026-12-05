@@ -1,0 +1,90 @@
+{
+  "name": "Mago",
+  "tris": 4026,
+  "verts": 2430,
+  "bones": 23,
+  "height_m": 2.042,
+  "clips": {
+    "Idle": {
+      "frames": 72,
+      "seconds": 2.4,
+      "loop": true
+    },
+    "Walk": {
+      "frames": 28,
+      "seconds": 0.9333,
+      "loop": true,
+      "speed_mps": 1.166
+    },
+    "Run": {
+      "frames": 16,
+      "seconds": 0.5333,
+      "loop": true,
+      "speed_mps": 3.105
+    },
+    "Cast": {
+      "frames": 24,
+      "seconds": 0.8,
+      "loop": false,
+      "release_s": 0.36
+    },
+    "CastArea": {
+      "frames": 30,
+      "seconds": 1.0,
+      "loop": false,
+      "impact_s": 0.48
+    },
+    "Hit": {
+      "frames": 14,
+      "seconds": 0.4667,
+      "loop": false
+    },
+    "Die": {
+      "frames": 40,
+      "seconds": 1.3333,
+      "loop": false
+    },
+    "CastBuff": {
+      "frames": 36,
+      "seconds": 1.2,
+      "loop": false,
+      "buff_s": 0.504,
+      "buff_dur_s": 60
+    },
+    "CastUltimate": {
+      "frames": 66,
+      "seconds": 2.2,
+      "loop": false,
+      "channel_s": [
+        0.792,
+        1.606
+      ],
+      "impact_s": 1.76
+    }
+  },
+  "sockets": [
+    "OrbSocket"
+  ],
+  "parts": {
+    "torso": 236,
+    "neck": 32,
+    "robe": 520,
+    "belt": 48,
+    "cape": 176,
+    "arm": 332,
+    "hand": 232,
+    "staff": 300,
+    "orb": 80,
+    "leg": 256,
+    "shoe": 216,
+    "sole": 184,
+    "head": 212,
+    "nose": 20,
+    "ears": 28,
+    "face": 52,
+    "brows": 132,
+    "beard": 416,
+    "hair": 298,
+    "hat": 256
+  }
+}

@@ -1,0 +1,40 @@
+{
+ "elos": [
+  {
+   "min": 0,
+   "n": "Elo F",
+   "d": "Registrado"
+  },
+  {
+   "min": 520,
+   "n": "Elo E",
+   "d": "Batedor"
+  },
+  {
+   "min": 820,
+   "n": "Elo D",
+   "d": "Contratado"
+  },
+  {
+   "min": 1200,
+   "n": "Elo C",
+   "d": "Veterano"
+  },
+  {
+   "min": 1700,
+   "n": "Elo B",
+   "d": "Renomado"
+  },
+  {
+   "min": 2300,
+   "n": "Elo A",
+   "d": "Lendário"
+  },
+  {
+   "min": 3000,
+   "n": "Elo S",
+   "d": "Nome do Continente"
+  }
+ ],
+ "mesa": 10
+}

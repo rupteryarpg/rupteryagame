@@ -1,0 +1,4968 @@
+[
+ {
+  "id": "w_SWORD_1",
+  "name": "Espada Curta",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SWORD",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "duas_laminas",
+   "ladino_areias",
+   "guardiao_escudo",
+   "ladino_sombras",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 6
+  },
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SWORD_2",
+  "name": "Espada Longa",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SWORD",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "duas_laminas",
+   "ladino_areias",
+   "guardiao_escudo",
+   "ladino_sombras",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 9
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SWORD_3",
+  "name": "Lâmina de Ardenor",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SWORD",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "duas_laminas",
+   "ladino_areias",
+   "guardiao_escudo",
+   "ladino_sombras",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 13
+  },
+  "vendorPrice": 42,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_AXE_1",
+  "name": "Machado",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "AXE",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "machadao"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 8
+  },
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_AXE_2",
+  "name": "Machado de Guerra",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "AXE",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "machadao"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 12
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_AXE_3",
+  "name": "Machado Bárbaro",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "AXE",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "machadao"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 4,
+   "max": 17
+  },
+  "vendorPrice": 42,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_GREATAXE_1",
+  "name": "Machadão",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "GREATAXE",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "machadao"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 4,
+   "max": 11
+  },
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_GREATAXE_2",
+  "name": "Machadão de Khardrun",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "GREATAXE",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "machadao"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 17
+  },
+  "vendorPrice": 36,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_GREATAXE_3",
+  "name": "Rachador de Montanha",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "GREATAXE",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "machadao"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 8,
+   "max": 23
+  },
+  "vendorPrice": 52,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_MACE_1",
+  "name": "Maça",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "MACE",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guardiao_escudo",
+   "clerigo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 6
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_MACE_2",
+  "name": "Maça Sagrada",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "MACE",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guardiao_escudo",
+   "clerigo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 9
+  },
+  "vendorPrice": 27,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_MACE_3",
+  "name": "Clava de Ferro",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "MACE",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guardiao_escudo",
+   "clerigo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 13
+  },
+  "vendorPrice": 39,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_HAMMER_1",
+  "name": "Martelo",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "HAMMER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 9
+  },
+  "vendorPrice": 17,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_HAMMER_2",
+  "name": "Martelo de Guerra",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "HAMMER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 14
+  },
+  "vendorPrice": 31,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_HAMMER_3",
+  "name": "Malho de Dro Khar",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "HAMMER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 4,
+   "max": 19
+  },
+  "vendorPrice": 44,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_DAGGER_1",
+  "name": "Adaga",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "DAGGER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "duas_laminas",
+   "ladino_areias",
+   "ladino_sombras",
+   "ladino_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 4
+  },
+  "vendorPrice": 12,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_DAGGER_2",
+  "name": "Punhal Curvo",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "DAGGER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "duas_laminas",
+   "ladino_areias",
+   "ladino_sombras",
+   "ladino_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 6
+  },
+  "vendorPrice": 22,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_DAGGER_3",
+  "name": "Estilete de Corvhein",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "DAGGER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "duas_laminas",
+   "ladino_areias",
+   "ladino_sombras",
+   "ladino_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 4,
+   "max": 8
+  },
+  "vendorPrice": 31,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_FIST_1",
+  "name": "Manopla",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "FIST",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "monge_draconico",
+   "monge_espiritual"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 5
+  },
+  "vendorPrice": 12,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_FIST_2",
+  "name": "Manopla de Ferro",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "FIST",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "monge_draconico",
+   "monge_espiritual"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 8
+  },
+  "vendorPrice": 22,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_FIST_3",
+  "name": "Garras de Seda",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "FIST",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "monge_draconico",
+   "monge_espiritual"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 11
+  },
+  "vendorPrice": 31,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_KATANA_1",
+  "name": "Katana de Treino",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "KATANA",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 7
+  },
+  "vendorPrice": 17,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_KATANA_2",
+  "name": "Katana de Clã",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "KATANA",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 11
+  },
+  "vendorPrice": 31,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_KATANA_3",
+  "name": "Katana de Ryukazan",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "KATANA",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 15
+  },
+  "vendorPrice": 44,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_WAKIZASHI_1",
+  "name": "Wakizashi",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "WAKIZASHI",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 5
+  },
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_WAKIZASHI_2",
+  "name": "Wakizashi de Clã",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "WAKIZASHI",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 8
+  },
+  "vendorPrice": 25,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_WAKIZASHI_3",
+  "name": "Lâmina Curta de Ryukazan",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "WAKIZASHI",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 11
+  },
+  "vendorPrice": 36,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NODACHI_1",
+  "name": "Nodachi",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NODACHI",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 4,
+   "max": 10
+  },
+  "vendorPrice": 19,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NODACHI_2",
+  "name": "Nodachi de Guerra",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NODACHI",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 16
+  },
+  "vendorPrice": 34,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NODACHI_3",
+  "name": "Nodachi do Oni",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NODACHI",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "samurai"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 8,
+   "max": 21
+  },
+  "vendorPrice": 49,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_STAFF_1",
+  "name": "Cajado",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "STAFF",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "mago_djin",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "ilusionista",
+   "guardiao_fadas",
+   "sacerdote"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 5
+  },
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_STAFF_2",
+  "name": "Cajado Rúnico",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "STAFF",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "mago_djin",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "ilusionista",
+   "guardiao_fadas",
+   "sacerdote"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 8
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_STAFF_3",
+  "name": "Bordão do Enclave",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "STAFF",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "mago_djin",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "ilusionista",
+   "guardiao_fadas",
+   "sacerdote"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 11
+  },
+  "vendorPrice": 42,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NECRO_STAFF_1",
+  "name": "Cajado de Osso",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NECRO_STAFF",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "hemomante",
+   "necromante"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 6
+  },
+  "vendorPrice": 18,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NECRO_STAFF_2",
+  "name": "Cajado Necromântico",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NECRO_STAFF",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "hemomante",
+   "necromante"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 9
+  },
+  "vendorPrice": 32,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NECRO_STAFF_3",
+  "name": "Cajado da Cripta",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NECRO_STAFF",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "hemomante",
+   "necromante"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 13
+  },
+  "vendorPrice": 47,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_WAND_1",
+  "name": "Varinha",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "WAND",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "ilusionista",
+   "guardiao_fadas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 6
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_WAND_2",
+  "name": "Varinha de Osso",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "WAND",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "ilusionista",
+   "guardiao_fadas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 9
+  },
+  "vendorPrice": 27,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_WAND_3",
+  "name": "Vara Rúnica",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "WAND",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "ilusionista",
+   "guardiao_fadas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 13
+  },
+  "vendorPrice": 39,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_ORB_1",
+  "name": "Orbe",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "ORB",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "mago_djin",
+   "mago_draconico"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 6
+  },
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_ORB_2",
+  "name": "Orbe de Vidro",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "ORB",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "mago_djin",
+   "mago_draconico"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 9
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_ORB_3",
+  "name": "Esfera da Convergência",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "ORB",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "mago_djin",
+   "mago_draconico"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 13
+  },
+  "vendorPrice": 42,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_BOOK_1",
+  "name": "Grimório",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "BOOK",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 4
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_BOOK_2",
+  "name": "Grimório Selado",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "BOOK",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 6
+  },
+  "vendorPrice": 27,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_BOOK_3",
+  "name": "Códice Antigo",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "BOOK",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 8
+  },
+  "vendorPrice": 39,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SYMBOL_1",
+  "name": "Símbolo de Ael",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SYMBOL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 4
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SYMBOL_2",
+  "name": "Relicário",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SYMBOL",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 6
+  },
+  "vendorPrice": 27,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SYMBOL_3",
+  "name": "Ícone Sagrado",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SYMBOL",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 8
+  },
+  "vendorPrice": 39,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_CATALYST_1",
+  "name": "Catalisador",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "CATALYST",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "mago_djin",
+   "guardiao_fadas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 6
+  },
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_CATALYST_2",
+  "name": "Núcleo Elemental",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "CATALYST",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "mago_djin",
+   "guardiao_fadas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 9
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_CATALYST_3",
+  "name": "Prisma de Quatro Faces",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "CATALYST",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "mago_djin",
+   "guardiao_fadas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 13
+  },
+  "vendorPrice": 42,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NECRO_FOCUS_1",
+  "name": "Foco Necro",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NECRO_FOCUS",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "hemomante",
+   "necromante"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 5
+  },
+  "vendorPrice": 17,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NECRO_FOCUS_2",
+  "name": "Crânio Selado",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NECRO_FOCUS",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "hemomante",
+   "necromante"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 8
+  },
+  "vendorPrice": 31,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_NECRO_FOCUS_3",
+  "name": "Coração de Cripta",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "NECRO_FOCUS",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "hemomante",
+   "necromante"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 11
+  },
+  "vendorPrice": 44,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SPEAR_1",
+  "name": "Lança",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SPEAR",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 6
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SPEAR_2",
+  "name": "Lança de Ferro",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SPEAR",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 9
+  },
+  "vendorPrice": 27,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SPEAR_3",
+  "name": "Pique Longo",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SPEAR",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 13
+  },
+  "vendorPrice": 39,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_HALBERD_1",
+  "name": "Alabarda",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "HALBERD",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 8
+  },
+  "vendorPrice": 17,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_HALBERD_2",
+  "name": "Alabarda Pesada",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "HALBERD",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 12
+  },
+  "vendorPrice": 31,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_HALBERD_3",
+  "name": "Gadanho de Guerra",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "HALBERD",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 17
+  },
+  "vendorPrice": 44,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_BOW_1",
+  "name": "Arco Curto",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "BOW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro",
+   "cacador_oni",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 6
+  },
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_BOW_2",
+  "name": "Arco de Caça",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "BOW",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "arqueiro",
+   "cacador_oni",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 9
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_BOW_3",
+  "name": "Arco Recurvo",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "BOW",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "arqueiro",
+   "cacador_oni",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 13
+  },
+  "vendorPrice": 42,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_ELVEN_BOW_1",
+  "name": "Arco Élfico",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "ELVEN_BOW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro_elfico",
+   "arqueiro_floresta"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 7
+  },
+  "vendorPrice": 18,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_ELVEN_BOW_2",
+  "name": "Arco do Enclave",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "ELVEN_BOW",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "arqueiro_elfico",
+   "arqueiro_floresta"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 11
+  },
+  "vendorPrice": 32,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_ELVEN_BOW_3",
+  "name": "Arco de Amazrya",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "ELVEN_BOW",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "arqueiro_elfico",
+   "arqueiro_floresta"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 15
+  },
+  "vendorPrice": 47,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_LONGBOW_1",
+  "name": "Arco Longo",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "LONGBOW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "cacador_oni"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 4,
+   "max": 9
+  },
+  "vendorPrice": 19,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_LONGBOW_2",
+  "name": "Arco Longo de Guerra",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "LONGBOW",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "cacador_oni"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 14
+  },
+  "vendorPrice": 34,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_LONGBOW_3",
+  "name": "Arco de Ryukazan",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "LONGBOW",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "cacador_oni"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 8,
+   "max": 19
+  },
+  "vendorPrice": 49,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_CROSSBOW_1",
+  "name": "Balestra Leve",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "CROSSBOW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "balesteiro",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 9
+  },
+  "vendorPrice": 19,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_CROSSBOW_2",
+  "name": "Balestra Pesada",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "CROSSBOW",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "balesteiro",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 8,
+   "max": 14
+  },
+  "vendorPrice": 34,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_CROSSBOW_3",
+  "name": "Balestra de Cerco",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "CROSSBOW",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "balesteiro",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 11,
+   "max": 19
+  },
+  "vendorPrice": 49,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_PISTOL_1",
+  "name": "Pistola Gasta",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "PISTOL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "pistoleiro",
+   "duas_pistolas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 4,
+   "max": 8
+  },
+  "vendorPrice": 18,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_PISTOL_2",
+  "name": "Pistola de Dustfall",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "PISTOL",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "pistoleiro",
+   "duas_pistolas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 6,
+   "max": 12
+  },
+  "vendorPrice": 32,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_PISTOL_3",
+  "name": "Revólver do Xerife",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "PISTOL",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "pistoleiro",
+   "duas_pistolas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 8,
+   "max": 17
+  },
+  "vendorPrice": 47,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SHOTGUN_1",
+  "name": "Escopeta Serrada",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SHOTGUN",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 5,
+   "max": 12
+  },
+  "vendorPrice": 21,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SHOTGUN_2",
+  "name": "Cano Cerrado",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SHOTGUN",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 8,
+   "max": 19
+  },
+  "vendorPrice": 38,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "w_SHOTGUN_3",
+  "name": "Trovão de Fenda Seca",
+  "category": "weapon",
+  "slot": "arma",
+  "weaponType": "SHOTGUN",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 11,
+   "max": 25
+  },
+  "vendorPrice": 55,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_cabeca_1",
+  "name": "Elmo de Tecido",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "CLOTH",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 2,
+   "def": 1,
+   "res": 6,
+   "dodge": 0
+  },
+  "vendorPrice": 9,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_cabeca_2",
+  "name": "Capuz de Tecido",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "CLOTH",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 4,
+   "def": 1,
+   "res": 10,
+   "dodge": 0
+  },
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_cabeca_3",
+  "name": "Coroa de Tecido",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "CLOTH",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 5,
+   "def": 2,
+   "res": 13,
+   "dodge": 0
+  },
+  "vendorPrice": 23,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_peito_1",
+  "name": "Peitoral de Tecido",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "CLOTH",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 4,
+   "def": 1,
+   "res": 11,
+   "dodge": 0
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_peito_2",
+  "name": "Túnica de Tecido",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "CLOTH",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 7,
+   "def": 2,
+   "res": 17,
+   "dodge": 0
+  },
+  "vendorPrice": 28,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_peito_3",
+  "name": "Cota de Tecido",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "CLOTH",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 9,
+   "def": 3,
+   "res": 22,
+   "dodge": 0
+  },
+  "vendorPrice": 40,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_maos_1",
+  "name": "Luvas de Tecido",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "CLOTH",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 2,
+   "def": 1,
+   "res": 6,
+   "dodge": 0
+  },
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_maos_2",
+  "name": "Manoplas de Tecido",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "CLOTH",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 3,
+   "def": 1,
+   "res": 8,
+   "dodge": 0
+  },
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_maos_3",
+  "name": "Braçadeiras de Tecido",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "CLOTH",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 5,
+   "def": 2,
+   "res": 11,
+   "dodge": 0
+  },
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_coxas_1",
+  "name": "Coxotes de Tecido",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "CLOTH",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 3,
+   "def": 1,
+   "res": 7,
+   "dodge": 0
+  },
+  "vendorPrice": 10,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_coxas_2",
+  "name": "Perneiras de Tecido",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "CLOTH",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 4,
+   "def": 1,
+   "res": 11,
+   "dodge": 0
+  },
+  "vendorPrice": 18,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_coxas_3",
+  "name": "Faixas de Tecido",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "CLOTH",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 2,
+   "res": 14,
+   "dodge": 0
+  },
+  "vendorPrice": 26,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_pernas_1",
+  "name": "Botas de Tecido",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "CLOTH",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 2,
+   "def": 1,
+   "res": 6,
+   "dodge": 0
+  },
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_pernas_2",
+  "name": "Coturnos de Tecido",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "CLOTH",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 3,
+   "def": 1,
+   "res": 8,
+   "dodge": 0
+  },
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_CLOTH_pernas_3",
+  "name": "Sandálias de Tecido",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "CLOTH",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "arqueiro",
+   "mago_djin",
+   "ladino_areias",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 5,
+   "def": 2,
+   "res": 11,
+   "dodge": 0
+  },
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_cabeca_1",
+  "name": "Elmo de Couro leve",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 4,
+   "def": 2,
+   "res": 2,
+   "dodge": 2
+  },
+  "vendorPrice": 10,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_cabeca_2",
+  "name": "Capuz de Couro leve",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 3,
+   "res": 2,
+   "dodge": 2
+  },
+  "vendorPrice": 17,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_cabeca_3",
+  "name": "Coroa de Couro leve",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 9,
+   "def": 4,
+   "res": 3,
+   "dodge": 2
+  },
+  "vendorPrice": 25,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_peito_1",
+  "name": "Peitoral de Couro leve",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 7,
+   "def": 3,
+   "res": 3,
+   "dodge": 2
+  },
+  "vendorPrice": 17,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_peito_2",
+  "name": "Túnica de Couro leve",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 11,
+   "def": 4,
+   "res": 4,
+   "dodge": 2
+  },
+  "vendorPrice": 30,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_peito_3",
+  "name": "Cota de Couro leve",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 15,
+   "def": 6,
+   "res": 6,
+   "dodge": 2
+  },
+  "vendorPrice": 44,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_maos_1",
+  "name": "Luvas de Couro leve",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 4,
+   "def": 1,
+   "res": 1,
+   "dodge": 2
+  },
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_maos_2",
+  "name": "Manoplas de Couro leve",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 2,
+   "res": 2,
+   "dodge": 2
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_maos_3",
+  "name": "Braçadeiras de Couro leve",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 8,
+   "def": 3,
+   "res": 3,
+   "dodge": 2
+  },
+  "vendorPrice": 22,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_coxas_1",
+  "name": "Coxotes de Couro leve",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 5,
+   "def": 2,
+   "res": 2,
+   "dodge": 2
+  },
+  "vendorPrice": 11,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_coxas_2",
+  "name": "Perneiras de Couro leve",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 7,
+   "def": 3,
+   "res": 3,
+   "dodge": 2
+  },
+  "vendorPrice": 19,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_coxas_3",
+  "name": "Faixas de Couro leve",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 10,
+   "def": 4,
+   "res": 4,
+   "dodge": 2
+  },
+  "vendorPrice": 28,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_pernas_1",
+  "name": "Botas de Couro leve",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 4,
+   "def": 1,
+   "res": 1,
+   "dodge": 2
+  },
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_pernas_2",
+  "name": "Coturnos de Couro leve",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 2,
+   "res": 2,
+   "dodge": 2
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_LIGHT_LEATHER_pernas_3",
+  "name": "Sandálias de Couro leve",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "LIGHT_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "arqueiro",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "samurai",
+   "cacador_oni",
+   "monge_draconico",
+   "monge_espiritual",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 8,
+   "def": 3,
+   "res": 3,
+   "dodge": 2
+  },
+  "vendorPrice": 22,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_cabeca_1",
+  "name": "Elmo de Couro médio",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 2,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 11,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_cabeca_2",
+  "name": "Capuz de Couro médio",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 9,
+   "def": 4,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_cabeca_3",
+  "name": "Coroa de Couro médio",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 12,
+   "def": 5,
+   "res": 2,
+   "dodge": 1
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_peito_1",
+  "name": "Peitoral de Couro médio",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 10,
+   "def": 4,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_peito_2",
+  "name": "Túnica de Couro médio",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 16,
+   "def": 7,
+   "res": 2,
+   "dodge": 1
+  },
+  "vendorPrice": 35,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_peito_3",
+  "name": "Cota de Couro médio",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 22,
+   "def": 9,
+   "res": 3,
+   "dodge": 1
+  },
+  "vendorPrice": 51,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_maos_1",
+  "name": "Luvas de Couro médio",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 5,
+   "def": 2,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 10,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_maos_2",
+  "name": "Manoplas de Couro médio",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 8,
+   "def": 3,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 18,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_maos_3",
+  "name": "Braçadeiras de Couro médio",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 11,
+   "def": 5,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 25,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_coxas_1",
+  "name": "Coxotes de Couro médio",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 3,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 13,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_coxas_2",
+  "name": "Perneiras de Couro médio",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 10,
+   "def": 4,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 23,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_coxas_3",
+  "name": "Faixas de Couro médio",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 14,
+   "def": 6,
+   "res": 2,
+   "dodge": 1
+  },
+  "vendorPrice": 33,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_pernas_1",
+  "name": "Botas de Couro médio",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 5,
+   "def": 2,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 10,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_pernas_2",
+  "name": "Coturnos de Couro médio",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 8,
+   "def": 3,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 18,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MEDIUM_LEATHER_pernas_3",
+  "name": "Sandálias de Couro médio",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "MEDIUM_LEATHER",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "duas_laminas",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 11,
+   "def": 5,
+   "res": 1,
+   "dodge": 1
+  },
+  "vendorPrice": 25,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_cabeca_1",
+  "name": "Elmo de Malha",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "MAIL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 7,
+   "def": 4,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 13,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_cabeca_2",
+  "name": "Capuz de Malha",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "MAIL",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 12,
+   "def": 6,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 23,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_cabeca_3",
+  "name": "Coroa de Malha",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "MAIL",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 16,
+   "def": 9,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 33,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_peito_1",
+  "name": "Peitoral de Malha",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "MAIL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 13,
+   "def": 7,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 22,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_peito_2",
+  "name": "Túnica de Malha",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "MAIL",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 20,
+   "def": 11,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 40,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_peito_3",
+  "name": "Cota de Malha",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "MAIL",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 28,
+   "def": 15,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 58,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_maos_1",
+  "name": "Luvas de Malha",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "MAIL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 4,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 11,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_maos_2",
+  "name": "Manoplas de Malha",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "MAIL",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 10,
+   "def": 6,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_maos_3",
+  "name": "Braçadeiras de Malha",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "MAIL",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 14,
+   "def": 8,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_coxas_1",
+  "name": "Coxotes de Malha",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "MAIL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 8,
+   "def": 5,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_coxas_2",
+  "name": "Perneiras de Malha",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "MAIL",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 13,
+   "def": 7,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 26,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_coxas_3",
+  "name": "Faixas de Malha",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "MAIL",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 18,
+   "def": 10,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 37,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_pernas_1",
+  "name": "Botas de Malha",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "MAIL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 4,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 11,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_pernas_2",
+  "name": "Coturnos de Malha",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "MAIL",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 10,
+   "def": 6,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_MAIL_pernas_3",
+  "name": "Sandálias de Malha",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "MAIL",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "machadao",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 14,
+   "def": 8,
+   "res": 0,
+   "dodge": 0
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_cabeca_1",
+  "name": "Elmo de Pesada",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "HEAVY",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 9,
+   "def": 6,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 15,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_cabeca_2",
+  "name": "Capuz de Pesada",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "HEAVY",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 14,
+   "def": 9,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 27,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_cabeca_3",
+  "name": "Coroa de Pesada",
+  "category": "armor",
+  "slot": "cabeca",
+  "armorType": "HEAVY",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 19,
+   "def": 12,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 40,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_peito_1",
+  "name": "Peitoral de Pesada",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "HEAVY",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 15,
+   "def": 10,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 27,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_peito_2",
+  "name": "Túnica de Pesada",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "HEAVY",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 25,
+   "def": 16,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 48,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_peito_3",
+  "name": "Cota de Pesada",
+  "category": "armor",
+  "slot": "peito",
+  "armorType": "HEAVY",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 34,
+   "def": 22,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 69,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_maos_1",
+  "name": "Luvas de Pesada",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "HEAVY",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 8,
+   "def": 5,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 13,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_maos_2",
+  "name": "Manoplas de Pesada",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "HEAVY",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 12,
+   "def": 8,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 24,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_maos_3",
+  "name": "Braçadeiras de Pesada",
+  "category": "armor",
+  "slot": "maos",
+  "armorType": "HEAVY",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 17,
+   "def": 11,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 35,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_coxas_1",
+  "name": "Coxotes de Pesada",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "HEAVY",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 10,
+   "def": 6,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 17,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_coxas_2",
+  "name": "Perneiras de Pesada",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "HEAVY",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 16,
+   "def": 10,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 31,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_coxas_3",
+  "name": "Faixas de Pesada",
+  "category": "armor",
+  "slot": "coxas",
+  "armorType": "HEAVY",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 22,
+   "def": 14,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 44,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_pernas_1",
+  "name": "Botas de Pesada",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "HEAVY",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 8,
+   "def": 5,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 13,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_pernas_2",
+  "name": "Coturnos de Pesada",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "HEAVY",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 12,
+   "def": 8,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 24,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "a_HEAVY_pernas_3",
+  "name": "Sandálias de Pesada",
+  "category": "armor",
+  "slot": "pernas",
+  "armorType": "HEAVY",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 17,
+   "def": 11,
+   "res": 0,
+   "dodge": -2
+  },
+  "vendorPrice": 35,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_LIGHT_1",
+  "name": "Broquel",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "LIGHT",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "guardiao_fadas",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 6,
+   "def": 4,
+   "dodge": 0
+  },
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_LIGHT_2",
+  "name": "Broquel Reforçado",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "LIGHT",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "guardiao_fadas",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 10,
+   "def": 6,
+   "dodge": 0
+  },
+  "vendorPrice": 25,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_LIGHT_3",
+  "name": "Broquel de Guerra",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "LIGHT",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "guardiao_fadas",
+   "clerigo"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 13,
+   "def": 9,
+   "dodge": 0
+  },
+  "vendorPrice": 36,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_ROUND_1",
+  "name": "Escudo Redondo",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "ROUND",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 9,
+   "def": 5,
+   "dodge": 0
+  },
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_ROUND_2",
+  "name": "Escudo Redondo Reforçado",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "ROUND",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 14,
+   "def": 8,
+   "dodge": 0
+  },
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_ROUND_3",
+  "name": "Escudo Redondo de Guerra",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "ROUND",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 20,
+   "def": 11,
+   "dodge": 0
+  },
+  "vendorPrice": 42,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_MEDIUM_1",
+  "name": "Escudo de Armas",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "MEDIUM",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 12,
+   "def": 7,
+   "dodge": -1
+  },
+  "vendorPrice": 18,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_MEDIUM_2",
+  "name": "Escudo de Armas Reforçado",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "MEDIUM",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 19,
+   "def": 11,
+   "dodge": -1
+  },
+  "vendorPrice": 32,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_MEDIUM_3",
+  "name": "Escudo de Armas de Guerra",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "MEDIUM",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 26,
+   "def": 15,
+   "dodge": -1
+  },
+  "vendorPrice": 47,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_HEAVY_1",
+  "name": "Pavês",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "HEAVY",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 16,
+   "def": 10,
+   "dodge": -3
+  },
+  "vendorPrice": 21,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_HEAVY_2",
+  "name": "Pavês Reforçado",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "HEAVY",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 26,
+   "def": 16,
+   "dodge": -3
+  },
+  "vendorPrice": 38,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "s_HEAVY_3",
+  "name": "Pavês de Guerra",
+  "category": "shield",
+  "slot": "escudo",
+  "shieldType": "HEAVY",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "guerreiro_escudo",
+   "guardiao_escudo",
+   "paladino"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "hp": 35,
+   "def": 22,
+   "dodge": -3
+  },
+  "vendorPrice": 55,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_ARROW_0",
+  "name": "Flecha Comum",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "ARROW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro",
+   "arqueiro_floresta",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 2
+  },
+  "damageType": null,
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_ARROW_1",
+  "name": "Flecha Incendiária",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "ARROW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro",
+   "arqueiro_floresta",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 3
+  },
+  "damageType": "fogo",
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_ARROW_2",
+  "name": "Flecha Congelante",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "ARROW",
+  "requiredLevel": 5,
+  "allowedClasses": [
+   "arqueiro",
+   "arqueiro_floresta",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 1,
+   "max": 2
+  },
+  "damageType": "gelo",
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_ARROW_3",
+  "name": "Flecha Envenenada",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "ARROW",
+  "requiredLevel": 5,
+  "allowedClasses": [
+   "arqueiro",
+   "arqueiro_floresta",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 2
+  },
+  "damageType": null,
+  "vendorPrice": 26,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_ARROW_4",
+  "name": "Flecha Perfurante",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "ARROW",
+  "requiredLevel": 5,
+  "allowedClasses": [
+   "arqueiro",
+   "arqueiro_floresta",
+   "arqueiro_venenoso"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 3
+  },
+  "damageType": null,
+  "vendorPrice": 32,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_ELVEN_ARROW_0",
+  "name": "Flecha Élfica",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "ELVEN_ARROW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro_elfico"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 3
+  },
+  "damageType": null,
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_ELVEN_ARROW_1",
+  "name": "Flecha Rúnica",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "ELVEN_ARROW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "arqueiro_elfico"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 4
+  },
+  "damageType": "arcano",
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_LONG_ARROW_0",
+  "name": "Flecha Longa",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "LONG_ARROW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "cacador_oni"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 3
+  },
+  "damageType": null,
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_LONG_ARROW_1",
+  "name": "Flecha Perfurante Pesada",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "LONG_ARROW",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "cacador_oni"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 4
+  },
+  "damageType": null,
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_BOLT_0",
+  "name": "Virote",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "BOLT",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "balesteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 3
+  },
+  "damageType": null,
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_BOLT_1",
+  "name": "Virote Pesado",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "BOLT",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "balesteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 4
+  },
+  "damageType": null,
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_BOLT_2",
+  "name": "Virote Explosivo",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "BOLT",
+  "requiredLevel": 5,
+  "allowedClasses": [
+   "balesteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 5
+  },
+  "damageType": "fogo",
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_BOLT_3",
+  "name": "Virote Perfurante",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "BOLT",
+  "requiredLevel": 5,
+  "allowedClasses": [
+   "balesteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 3
+  },
+  "damageType": null,
+  "vendorPrice": 26,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_BULLET_0",
+  "name": "Munição de Pistola",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "BULLET",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "pistoleiro",
+   "duas_pistolas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 3
+  },
+  "damageType": null,
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_BULLET_1",
+  "name": "Bala de Prata",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "BULLET",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "pistoleiro",
+   "duas_pistolas"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 2,
+   "max": 4
+  },
+  "damageType": "sagrado",
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_SHELL_0",
+  "name": "Cartucho",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "SHELL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 3,
+   "max": 5
+  },
+  "damageType": null,
+  "vendorPrice": 8,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "m_SHELL_1",
+  "name": "Cartucho de Ferro Velho",
+  "category": "ammo",
+  "slot": "municao",
+  "ammoType": "SHELL",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {
+   "min": 4,
+   "max": 6
+  },
+  "damageType": null,
+  "vendorPrice": 14,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_anel_1",
+  "name": "Anel do Fôlego",
+  "category": "accessory",
+  "slot": "anel",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 16,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_anel_2",
+  "name": "Anel de Sangue",
+  "category": "accessory",
+  "slot": "anel",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 29,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_anel_3",
+  "name": "Aro Antigo",
+  "category": "accessory",
+  "slot": "anel",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 42,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_amuleto_1",
+  "name": "Amuleto de Osso",
+  "category": "accessory",
+  "slot": "amuleto",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 20,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_amuleto_2",
+  "name": "Talismã de Ael",
+  "category": "accessory",
+  "slot": "amuleto",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 36,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_amuleto_3",
+  "name": "Pingente Rúnico",
+  "category": "accessory",
+  "slot": "amuleto",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 52,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_manto_1",
+  "name": "Manto do Sol",
+  "category": "accessory",
+  "slot": "manto",
+  "requiredLevel": 1,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 18,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_manto_2",
+  "name": "Capa Esfarrapada",
+  "category": "accessory",
+  "slot": "manto",
+  "requiredLevel": 4,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 32,
+  "bindType": "UNBOUND",
+  "tradable": true
+ },
+ {
+  "id": "g_manto_3",
+  "name": "Mantilha de Fioravelle",
+  "category": "accessory",
+  "slot": "manto",
+  "requiredLevel": 7,
+  "allowedClasses": [
+   "lanceiro",
+   "guerreiro_escudo",
+   "arqueiro",
+   "mago_djin",
+   "duas_laminas",
+   "ladino_areias",
+   "machadao",
+   "balesteiro",
+   "guardiao_escudo",
+   "samurai",
+   "cacador_oni",
+   "mago_draconico",
+   "monge_draconico",
+   "monge_espiritual",
+   "hemomante",
+   "ilusionista",
+   "necromante",
+   "arqueiro_elfico",
+   "arqueiro_floresta",
+   "guardiao_fadas",
+   "ladino_sombras",
+   "arqueiro_venenoso",
+   "ladino_venenoso",
+   "sacerdote",
+   "clerigo",
+   "paladino",
+   "pistoleiro",
+   "duas_pistolas",
+   "escopeteiro"
+  ],
+  "allowedRaces": [],
+  "baseStats": {},
+  "vendorPrice": 47,
+  "bindType": "UNBOUND",
+  "tradable": true
+ }
+]

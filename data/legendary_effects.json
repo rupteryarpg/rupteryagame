@@ -1,0 +1,27 @@
+[
+ {
+  "id": "eco",
+  "name": "Eco da Lâmina",
+  "desc": "Golpes críticos devolvem 8 de recurso."
+ },
+ {
+  "id": "vigilia",
+  "name": "Vigília",
+  "desc": "Ao cair abaixo de 30% de vida, ganha +20% de esquiva por 2 turnos."
+ },
+ {
+  "id": "sanguessuga",
+  "name": "Sanguessuga",
+  "desc": "Recupera 8% do dano causado como vida."
+ },
+ {
+  "id": "presteza",
+  "name": "Presteza",
+  "desc": "A primeira habilidade preparada do combate custa 1 turno a menos."
+ },
+ {
+  "id": "ricochete",
+  "name": "Ricochete",
+  "desc": "Ataques básicos têm 20% de chance de atingir um segundo alvo."
+ }
+]
