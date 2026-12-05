@@ -1,7 +1,7 @@
 """Item kit in Blender: python3 itensbuild.py export | icons [names...] | portraits
 export    -> out/itens/ItensKit.{glb,fbx,blend}, ItensPalette.png, ItensKit.json, ItensKit_web.json
 icons     -> out/itens/icons/<name>.png (256 px, transparent, Synty-style 3/4 view) + out/itens/icons_sheet.png
-portraits -> out/itens/icons/Retrato_<Hero>.png (bust portraits of Mago, Cowboy, Monge)"""
+portraits [names] -> out/itens/icons/Retrato_<Nome>.png (bust portraits of Mago, Cowboy, Monge and the skeleton)"""
 import sys, os, json, math, base64
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
@@ -221,7 +221,11 @@ def contact(names, out, cols=8, t=160):
     print('SHEET', out, im.size)
 
 
-def portraits():
+# enquadramento de cada retrato: giro da câmera (graus), altura do alvo acima da cabeça e distância
+QUADRO = {'Mago': (26, 0.17, 1.75), 'Cowboy': (-22, 0.11, 1.5), 'Monge': (-24, 0.10, 1.38), 'Esqueleto': (18, 0.0, 1.12)}
+
+
+def portraits(names=None):
     sc = bc.reset_scene()
     cam = studio(sc, samples=int(os.environ.get('SAMPLES', 48)), size=256)
     fr = bpy.data.objects.new('front', bpy.data.lights.new('front', 'SUN'))
@@ -231,7 +235,8 @@ def portraits():
     cam.data.type = 'PERSP'
     cam.data.lens = 85
     EL = os.path.join(bc.OUT, 'elenco')
-    for name, frame_, az in (('Mago', 0, 26), ('Cowboy', 0, -22), ('Monge', 0, -24)):
+    for name in names or ('Mago', 'Cowboy', 'Monge', 'Esqueleto'):
+        frame_, (az, sobe, dist) = 0, QUADRO[name]
         for o in list(bpy.data.objects):
             if o.name not in ('cam', 'key', 'fill', 'rim', 'front'):
                 bpy.data.objects.remove(o, do_unlink=True)
@@ -256,10 +261,29 @@ def portraits():
         bpy.context.view_layer.update()
         hb = arm.pose.bones['Head']
         head = arm.matrix_world @ hb.head
-        tgt = head + Vector((0, -0.01, {'Mago': 0.17, 'Cowboy': 0.11, 'Monge': 0.1}[name]))
+        tgt = head + Vector((0, -0.01, sobe))
+        if name == 'Esqueleto':
+            # o crânio é grande e fica à frente do osso da cabeça: centra no próprio crânio (vértices acima do pescoço)
+            dg = bpy.context.evaluated_depsgraph_get()
+            pts = []
+            for o in sc.objects:
+                if o.type != 'MESH':
+                    continue
+                me = o.evaluated_get(dg).to_mesh()
+                for v in me.vertices:
+                    w = o.matrix_world @ v.co
+                    if w.z > head.z + 0.03 and abs(w.x - head.x) < 0.3 and abs(w.y - head.y) < 0.3:
+                        pts.append(w)
+                o.evaluated_get(dg).to_mesh_clear()
+            lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+            hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+            tgt = (lo + hi) / 2 + Vector((0, 0, -0.06))
+            fr.data.energy = 1.7
+        else:
+            fr.data.energy = 2.6
         a, e = math.radians(az), math.radians(6)
         d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
-        cam.location = tgt + d * {'Mago': 1.75, 'Cowboy': 1.5, 'Monge': 1.38}[name]
+        cam.location = tgt + d * dist
         cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()
         glow_boost(2.5)
         sc.render.filepath = os.path.join(ICONS, f'Retrato_{name}.png')
@@ -275,4 +299,4 @@ if __name__ == '__main__':
     elif mode == 'icons':
         icons(rest or None)
     elif mode == 'portraits':
-        portraits()
+        portraits(rest or None)

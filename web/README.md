@@ -21,7 +21,7 @@ npm run preview    # serve o dist/ para conferir
 | Tecla | O que faz |
 |---|---|
 | WASD, setas | anda (Shift anda devagar) |
-| clique, 1 | ataque básico |
+| clique, 1 | ataque básico (clicar num esqueleto também o fixa como alvo) |
 | botão direito, 2, 3, Q, 4, F | habilidades (a 4 é a suprema) |
 | H | troca de herói: Mago, Cowboy e Monge |
 | **T** | **modo automático liga e desliga** |
@@ -32,12 +32,31 @@ npm run preview    # serve o dist/ para conferir
 
 No celular, os botões ficam na tela e o cartão do herói tem os botões **Automático** e **Grupo**.
 
+## Esqueletos e alvo
+
+- Cada esqueleto tem **370 de vida** (70 + 300) e bate 14 por golpe. Os números ficam em `ESQ`, no começo da parte
+  "covas e esqueletos" de `src/main.js`.
+- O **alvo selecionado** aparece no alto da tela (abaixo do cartão do herói em telas estreitas): retrato da caveira,
+  vida, o que ele está fazendo (saindo da cova, andando, atacando, congelado, caído), ataque e distância. Um anel
+  vermelho no chão marca o esqueleto.
+- O alvo é, nesta ordem: o esqueleto que você clicou (fica **fixo**, com anel dourado, até cair), o alvo do modo
+  automático, o que está sob o mouse, o último que você acertou ou o mais perto. Clicar no chão vazio solta o alvo fixo.
+  No automático, o herói ataca o alvo fixo primeiro.
+
+## Colisão
+
+Só árvores, tocos, a cripta, a estátua do anjo, as pedras e a gaiola bloqueiam a passagem. Covas, lápides, cruzes,
+lajes, caixões, velas, crânios e lanternas são cenário: dá para passar por cima, e as covas continuam abrindo e
+soltando os esqueletos. A cerca é o limite do mapa. A regra está em `ferramentas/pipeline/mapa_cemiterio.py`
+(dicionário `RAIO` e caixa da cripta), então vale também quando o mapa for gerado de novo.
+
 ## Modo automático (idle)
 
 Liga no botão **Automático** ou na tecla T. O herói:
 
-- escolhe o esqueleto mais perto e usa as quatro habilidades quando compensa: gelo quando alguém encosta,
-  suprema quando há um grupo, dinamite onde os mortos se juntam, cem palmas quando dois ou mais estão na frente;
+- escolhe o esqueleto mais perto (ou o alvo fixo) e usa as quatro habilidades quando compensa: gelo quando alguém
+  encosta, suprema quando há um grupo, dinamite onde os mortos se juntam, cem palmas quando dois ou mais estão na frente;
+  o Monge usa o Corpo Dourado sempre que ele está pronto e há um esqueleto ao alcance, e enquanto está dourado não recua;
 - **faz kite**: o Mago e o Cowboy batem de longe e recuam quando os mortos chegam perto (o Cowboy dá o mortal
   para longe deles); o Monge entra, bate e sai do golpe quando vê o aviso vermelho do ataque;
 - desvia de lápides, árvores e paredes, e não se encurrala na borda;

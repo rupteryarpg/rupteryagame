@@ -27,3 +27,8 @@ habilidades só para Mago e Cowboy.
 - Uma paleta (rampa com 4 tons por cor, como os personagens) + materiais de brilho (verde fantasma, vela, lanterna).
 - Nomes no padrão Synty: SM_Env_*, SM_Prop_*, SM_Bld_*.
 - Covas animadas são tiles inteiros (com o buraco), com esqueleto de ossos rígidos e clipe "Open".
+
+## Colisão no jogo (regra fixa)
+Só árvores, tocos, cripta, estátua do anjo, pedras e gaiola têm colisor. Covas, lápides, cruzes, lajes, caixões, velas,
+crânios e lanternas são cenário (passa-se por cima); as covas só abrem e soltam esqueletos. A cerca é o limite do mapa.
+Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.

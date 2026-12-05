@@ -123,11 +123,10 @@ for k in range(26):
             break
     put('SM_Env_Tree_Dead_0%d' % (1 + k % 2), x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.9, 1.35), fora=1)
 
-# colliders: circles (x, z, radius) for props; boxes for the crypt
-RAIO = {'SM_Prop_Gravestone': 0.38, 'SM_Prop_Grave_Cross_Wood': 0.25, 'SM_Prop_Tomb_Ledger': 0.0, 'SM_Bld_Crypt': 0.0,
-        'SM_Prop_Statue_Angel': 0.55, 'SM_Prop_Lantern_Post': 0.22, 'SM_Prop_Skull_Pike': 0.15, 'SM_Prop_Cage_Gibbet': 0.25,
-        'SM_Env_Tree_Dead': 0.38, 'SM_Env_Tree_Stump': 0.42, 'SM_Env_Rocks': 0.55, 'SM_Prop_Coffin': 0.4, 'SM_Prop_Skull_Pile': 0.35,
-        'SM_Prop_Candles': 0.25}
+# colisão: só árvores e estruturas grandes (cripta, anjo, pedras, gaiola). Covas, lápides, cruzes, lajes, caixões,
+# velas, crânios e lanternas são cenário: dá para passar por cima, e as covas só servem para os esqueletos saírem.
+# A cerca não precisa de colisor: os limites do mapa (limites.x e limites.z) param todo mundo antes dela.
+RAIO = {'SM_Prop_Statue_Angel': 0.55, 'SM_Prop_Cage_Gibbet': 0.25, 'SM_Env_Tree_Dead': 0.38, 'SM_Env_Tree_Stump': 0.42, 'SM_Env_Rocks': 0.55}
 circ, boxes = [], [dict(x0=-1.9, x1=1.9, z0=-12.0, z1=-6.75)]
 for it in items:
     if it.get('fora') or it.get('crow'):
@@ -135,13 +134,6 @@ for it in items:
     for pre, r in RAIO.items():
         if it['p'].startswith(pre) and r > 0:
             circ.append([it['x'], it['z'], round(r * it.get('s', 1.0), 3)])
-    if it['p'] == 'SM_Prop_Tomb_Ledger_01':
-        boxes.append(dict(x0=it['x'] - 0.6, x1=it['x'] + 0.6, z0=it['z'] - 1.4, z1=it['z'] + 1.1))
-for g in rise:
-    boxes.append(dict(x0=g['x'] - 0.42, x1=g['x'] + 0.42, z0=g['z'] - 1.05, z1=g['z'] + 0.85, cova=g['id']))
-for (x, z), t in tiles.items():
-    if t['p'] == 'SM_Env_Grave_Open_01':
-        boxes.append(dict(x0=x - 0.45, x1=x + 0.45, z0=z - 1.0, z1=z + 0.85))
 
 mapa = dict(tile=2.0, limites=dict(x=14.3, z=12.3), portao=[0, 12.2], tiles=list(tiles.values()) + outside, itens=items, covas=rise,
             colisao=dict(circulos=circ, caixas=boxes))

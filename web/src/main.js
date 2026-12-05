@@ -812,7 +812,7 @@ function efeitosFogo() {
 }
 
 // ---------------------------------------------------------------- covas e esqueletos
-const ESQ = {vida:70, vel:1.15, alcance:1.5, leque:100, dano:14, cd:1.5, raio:.34};
+const ESQ = {vida:370, vel:1.15, alcance:1.5, leque:100, dano:14, cd:1.5, raio:.34}; // vida: 70 + 300
 const RISE = META.Esqueleto.clips.Rise;
 function abrirCova(c) {
   c.ac.paused = false; c.ac.reset(); c.ac.play(); c.estado = 'abrindo'; c.t0 = T;
@@ -860,7 +860,7 @@ class Esq {
   // bruto: o número já vem com o bônus de dano de quem bateu (dano mandado por quem está na dupla)
   dano(n, cabeca, fogo2, cor, mudo = false, bruto = false) {
     if (this.morto) return;
-    if (!bruto) n = Math.max(1, Math.round(n * (1 + EST.dano / 100)));
+    if (!bruto) { n = Math.max(1, Math.round(n * (1 + EST.dano / 100))); ALVO.ultimo = this; ALVO.ultimoT = T; }
     this.vida -= n; this.flash = .16;
     if (!mudo || this.vida <= 0) pop(cabeca ? n + '!' : String(n), this.g.position, cor || (cabeca ? '#ffcf4a' : fogo2 ? '#ff9a3a' : '#fff4d6'), cabeca || fogo2);
     if (this.boneco) {
@@ -1001,7 +1001,7 @@ canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const p = pontoChao(e.clientX, e.clientY); if (p) H.mira.copy(p); } });
 canvas.addEventListener('pointerdown', e => {
   canvas.focus(); esconderDica();
-  const p = pontoChao(e.clientX, e.clientY); if (p) H.mira.copy(p);
+  const p = pontoChao(e.clientX, e.clientY); if (p) { H.mira.copy(p); fixarAlvo(p); }
   if (e.pointerType !== 'mouse') { document.body.classList.add('toque'); usar(0); return; }
   if (e.button === 2) usar(1); else if (e.button === 0) { segurando = true; usar(0); }
 });
@@ -1165,6 +1165,7 @@ function icPos(nome) { const i = ATLAS.idx[nome] ?? 0, c = i % ATLAS.cols, r = M
 function ic(nome, cls = '') { return `<span class="ic ${cls}" style="background-position:${icPos(nome)}"></span>`; }
 async function carregarAtlas() {
   document.documentElement.style.setProperty('--atlas', `url(${urlIcones})`);
+  $('#alvoIc').style.backgroundPosition = icPos('Retrato_Esqueleto'); $('#alvoAtk').textContent = `Ataque ${ESQ.dano}`;
   for (const el of document.querySelectorAll('.ic[data-ic]')) el.style.backgroundPosition = icPos(el.dataset.ic);
 }
 // ---- atributos
@@ -1615,7 +1616,7 @@ async function sairDaSala(avisar = true) {
 }
 function limparEsqueletos() {
   for (const e of esqs) { scene.remove(e.g); e.mat.dispose(); e.barra.remove(); if (e.cova?.ocupante === e) e.cova.ocupante = null; }
-  esqs.length = 0; fila = 0; proxNoite = null; AUTO.alvo = null;
+  esqs.length = 0; fila = 0; proxNoite = null; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null;
   for (const m of marcas) m.el.remove(); marcas.length = 0;
   for (const c of covas) if (c.estado !== 'fechada') fecharCova(c);
 }
@@ -1912,7 +1913,7 @@ function atacarAuto(alvo, vivos) {
     if (d < 13) { mirar(p); usar(0); }
   } else {
     if (Mo.ocupado > T || Mo.salto) return;
-    if (prontaAuto(3) && !Mo.douradoOn && (H.vida < H.vidaMax * .55 || ate(3.4) >= 3)) { usar(3); return; }
+    if (prontaAuto(3) && !Mo.douradoOn && (ate(3.4) >= 1 || H.vida < H.vidaMax * .55)) { mirar(p); usar(3); return; }
     const f = frente(H.rot), naFrente = vivos.filter(e => { const v = vTmp.copy(e.g.position).sub(H.pos); v.y = 0; const dd = v.length(); return dd < 2.3 && (dd < .4 || v.normalize().dot(f) > .5); }).length;
     if (prontaAuto(1) && naFrente >= 2) { mirar(p); usar(1); return; }
     if (prontaAuto(2) && d > 3.2 && d < 6.4) { mirar(p); usar(2); return; }
@@ -1928,7 +1929,9 @@ function pensarAuto() {
     if (H.vida < H.vidaMax * .4 && temItem('pocao_vida')) { usarPocao('pocao_vida'); AUTO.proxPocao = T + 2.5; }
     else if (H.mana < H.manaMax * .18 && vivos.length && temItem('pocao_mana')) { usarPocao('pocao_mana'); AUTO.proxPocao = T + 2.5; }
   }
-  if (!AUTO.alvo || AUTO.alvo.morto || AUTO.alvo.quase || T > AUTO.proxAlvo) {
+  const fixo = ALVO.fixo && !ALVO.fixo.morto && ALVO.fixo.estado !== 'subindo' && !ALVO.fixo.quase && esqs.includes(ALVO.fixo) ? ALVO.fixo : null;
+  if (fixo) AUTO.alvo = fixo;
+  else if (!AUTO.alvo || AUTO.alvo.morto || AUTO.alvo.quase || T > AUTO.proxAlvo) {
     let m = null, md = 1e9;
     for (const e of vivos) { const d = d2(e.g.position, H.pos) - (e === AUTO.alvo ? 1.5 : 0); if (d < md) { md = d; m = e; } }
     AUTO.alvo = m; AUTO.proxAlvo = T + .6;
@@ -1946,7 +1949,7 @@ function pensarAuto() {
       else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .6; }
       else if (maisPerto < perf.ideal - .8) { desejo = fugaAuto(vivos); peso = 1.1; }
     } else {
-      if (golpe && T > AUTO.recuo + .3 && !(Mo.preso > T)) AUTO.recuo = T + .42;
+      if (golpe && !ouroAtivo() && T > AUTO.recuo + .3 && !(Mo.preso > T)) AUTO.recuo = T + .42; // dourado: aguenta o golpe e segue batendo
       if (T < AUTO.recuo) { desejo = fugaAuto(vivos); peso = 1.5; }
       else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .15; }
     }
@@ -1967,6 +1970,60 @@ function pensarAuto() {
   if (T < AUTO.desvio) desejo = AUTO.quer.set(desejo.z * AUTO.lado, 0, -desejo.x * AUTO.lado).add(desejo).normalize();
   if (T > AUTO.proxDir) { direcaoAuto(desejo, vivos, peso); AUTO.proxDir = T + .15; }
   return AUTO.dir;
+}
+
+// ---------------------------------------------------------------- alvo selecionado
+// o esqueleto fixado com um clique; senão o alvo do automático, o que está sob o mouse, o último atingido ou o mais perto
+const ALVO = {fixo:null, ultimo:null, ultimoT:-9, sel:null, morteT:0, proxPos:0};
+const anelAlvo = new THREE.Mesh(new THREE.RingGeometry(.5, .64, 40).rotateX(-Math.PI / 2), brilho('#ff4a3a', 1.6));
+anelAlvo.material.transparent = true; anelAlvo.material.depthWrite = false; anelAlvo.renderOrder = 3; anelAlvo.visible = false; scene.add(anelAlvo);
+const COR_ALVO = new THREE.Color('#ff4a3a').multiplyScalar(1.6), COR_FIXO = new THREE.Color('#ffcf4a').multiplyScalar(1.8);
+const alvoVivo = e => e && !e.morto && !e.sumir && esqs.includes(e);
+function fixarAlvo(p) {
+  let m = null, md = 1.4;
+  for (const e of esqs) { if (e.morto || e.sumir) continue; const d = d2(e.g.position, p); if (d < md) { md = d; m = e; } }
+  ALVO.fixo = m;
+  if (m && AUTO.on) AUTO.alvo = m;
+}
+function escolherAlvo() {
+  if (!alvoVivo(ALVO.fixo)) ALVO.fixo = null;
+  if (ALVO.fixo) return ALVO.fixo;
+  if (AUTO.on && alvoVivo(AUTO.alvo)) return AUTO.alvo;
+  const vivos = esqs.filter(e => !e.morto && !e.sumir && e.estado !== 'subindo');
+  let m = null, md = 1.6;
+  for (const e of vivos) { const d = d2(e.g.position, H.mira); if (d < md) { md = d; m = e; } }
+  if (m) return m;
+  if (alvoVivo(ALVO.ultimo) && T - ALVO.ultimoT < 6) return ALVO.ultimo;
+  md = 9;
+  for (const e of vivos) { const d = d2(e.g.position, H.pos); if (d < md) { md = d; m = e; } }
+  return m;
+}
+function hudAlvo() {
+  const antes = ALVO.sel;
+  let e;
+  if (antes?.morto && esqs.includes(antes) && (ALVO.morteT ? T - ALVO.morteT < 1.2 : (ALVO.morteT = T))) e = antes; // mostra a queda por um instante
+  else { ALVO.morteT = 0; e = escolherAlvo(); }
+  ALVO.sel = e;
+  const fixo = !!e && e === ALVO.fixo;
+  if (e && !e.morto) {
+    anelAlvo.visible = true; anelAlvo.position.set(e.g.position.x, .05, e.g.position.z); anelAlvo.rotation.y = T * .8;
+    anelAlvo.scale.setScalar(e.escala * (1 + .06 * Math.sin(T * 6))); anelAlvo.material.color.copy(fixo ? COR_FIXO : COR_ALVO);
+    anelAlvo.material.opacity = e.estado === 'subindo' ? .35 : .8;
+  } else anelAlvo.visible = false;
+  const box = $('#alvoBox');
+  if (!e) { if (!box.hidden) box.hidden = true; return; }
+  if (box.hidden) { box.hidden = false; ALVO.proxPos = 0; }
+  const vida = Math.max(0, Math.ceil(e.vida)), txt = `${vida} / ${e.max}`;
+  $('#alvoBar').style.width = Math.max(0, Math.min(1, e.vida / e.max)) * 100 + '%';
+  if ($('#alvoTxt').textContent !== txt) $('#alvoTxt').textContent = txt;
+  const [est, cls] = e.morto ? ['Caído', ''] : e.estado === 'subindo' ? ['Saindo da cova', 'sobe'] : e.at && !e.at.feito ? ['Atacando', 'ataca']
+    : e.lentoAte > T ? ['Congelado', 'lento'] : e.anim.loco === 'Walk' ? ['Andando', ''] : ['Parado', ''];
+  const ee = $('#alvoEstado'); if (ee.textContent !== est) { ee.textContent = est; ee.className = cls; }
+  const dt = `${d2(e.g.position, H.pos).toFixed(1).replace('.', ',')} m`; if ($('#alvoDist').textContent !== dt) $('#alvoDist').textContent = dt;
+  box.classList.toggle('morto', e.morto); box.classList.toggle('fixo', fixo); $('#alvoFixo').hidden = !fixo;
+  $('#alvoRet').classList.toggle('golpe', e.flash > 0);
+  // em telas estreitas o quadro fica logo abaixo do cartão do herói
+  if (T > ALVO.proxPos) { ALVO.proxPos = T + .3; box.style.top = innerWidth <= 1000 ? $('#card').getBoundingClientRect().bottom + 8 + 'px' : ''; }
 }
 
 // ---------------------------------------------------------------- laço
@@ -2055,7 +2112,7 @@ function atualizar(dt) {
   $('#vidaBar').style.width = H.vida / H.vidaMax * 100 + '%'; $('#manaBar').style.width = H.mana / H.manaMax * 100 + '%';
   const vt = `${Math.ceil(H.vida)} / ${H.vidaMax}`, mt = `${Math.floor(H.mana)} / ${H.manaMax}`;
   if ($('#vidaTxt').textContent !== vt) $('#vidaTxt').textContent = vt; if ($('#manaTxt').textContent !== mt) $('#manaTxt').textContent = mt;
-  hudHabs();
+  hudHabs(); hudAlvo();
   const ouroHud = heroi.nome === 'Monge' && Mo.dourado > T, bOn = (heroi.nome === 'Mago' && Mg.buff > T) || ouroHud;
   if ($('#buffBox').hidden === bOn) $('#buffBox').hidden = !bOn;
   if (bOn) {
@@ -2130,6 +2187,6 @@ function passo(dt, n = 1) { for (let i = 0; i < n; i++) { atualizar(dt); desenha
     inv:{save:() => SAVE, pegar, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
     olhoMorto, novaNoite, ferir, reviver, T:() => T, alternarPausa, setDist:d => dist = d, congelar:v => congelado = v, passo, semRecarga:v => semRecarga = v,
     renderer, scene, camera, noite:() => noite, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, nevoa, bloom},
-    auto:{AUTO, alternar:alternarAuto}, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};
+    auto:{AUTO, alternar:alternarAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};
 })();
 }

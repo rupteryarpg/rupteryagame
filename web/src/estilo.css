@@ -251,3 +251,20 @@ button.prim{background:var(--ouro);color:#20170a;border-color:var(--ouro)}button
 #pops b.nomeTag i{display:block;width:54px;height:5px;margin:2px auto 0;border-radius:3px;background:rgba(5,6,9,.75);overflow:hidden}
 #pops b.nomeTag i u{display:block;height:100%;background:#6fdc8c}
 @media(max-width:760px),(max-height:520px){#modos{margin-top:5px;gap:4px}#modos button{min-height:30px;padding:3px 4px;font-size:12.5px}#modos kbd{display:none}}
+/* alvo selecionado: retrato da caveira, vida e estado */
+#alvoBox{left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:11px;padding:8px 13px 8px 8px;width:min(320px,calc(100vw - 24px));border-color:rgba(224,72,74,.42)}
+#alvoBox[hidden]{display:none}#alvoBox.morto{opacity:.6}
+#alvoRet{position:relative;flex:none;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#3d3a44,#141016 72%);
+  box-shadow:0 0 0 2px #241414,0 0 0 4px #b3262a,0 4px 12px rgba(0,0,0,.6)}
+#alvoRet .ic{position:absolute;inset:2px;border-radius:50%}
+#alvoRet.golpe{box-shadow:0 0 0 2px #241414,0 0 0 4px #ff6a5a,0 0 16px rgba(255,90,70,.8)}
+#alvoBox.fixo #alvoRet{box-shadow:0 0 0 2px #2a2116,0 0 0 4px var(--ouro),0 4px 12px rgba(0,0,0,.6)}
+#alvoInfo{flex:1;min-width:0}
+#alvoTopo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
+#alvoNome{font:600 21px/1 "Grenze Gotisch",serif;color:#f1e6cf;white-space:nowrap}
+#alvoEstado{font-size:13px;font-weight:800;color:#a9a18e;white-space:nowrap}
+#alvoEstado.ataca{color:#ff8a7a}#alvoEstado.lento{color:#9fd0ff}#alvoEstado.sobe{color:var(--fantasma)}
+#alvoDados{display:flex;gap:10px;margin-top:5px;font-size:12.5px;color:#a9a18e;white-space:nowrap}
+#alvoFixo{color:var(--ouro);font-weight:800}#alvoFixo[hidden]{display:none}
+@media(max-width:1000px){#alvoBox{left:12px;transform:none;width:min(300px,calc(100vw - 24px))}}
+@media(max-width:760px),(max-height:520px){#alvoBox{width:206px;padding:6px 9px 6px 6px;gap:8px}#alvoRet{width:44px;height:44px}#alvoNome{font-size:17px}#alvoDados{display:none}}
