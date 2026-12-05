@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.vercel/
+.env*.local
+# GLB sem compressão exportados do Blender (entrada do "npm run modelos")
+modelos_fonte/
+# saídas do pipeline do Blender
+ferramentas/pipeline/out/
+ferramentas/pipeline/__pycache__/
+*.blend1

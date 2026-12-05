@@ -1,5 +1,9 @@
 # Rupterya MMORPG — projeto Godot 4.7.2
 
+> **Versão web (idle, online):** a pasta [`web/`](web/README.md) tem o jogo do cemitério que roda no navegador e é
+> publicado na Vercel, com modo automático e caçada em dupla por convite (Supabase Realtime). Ela é independente do
+> projeto Godot abaixo.
+
 O jogo abre na tela de título (`scenes/main/titulo.tscn`, fundo = render do mapa do cemitério): **JOGAR** vai direto ao Cemitério de Terror, **PERSONAGENS** abre as vagas/ficha.
 
 Porte das regras do protótipo HTML para GDScript, com os dados separados do código e um fluxo inicial jogável.

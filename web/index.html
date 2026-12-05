@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<link rel="icon" type="image/png" href="./favicon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rupterya · Cemitério dos Esqueletos</title>
+<meta name="description" content="Caçada idle no cemitério: Mago, Cowboy e Monge contra esqueletos, sozinho ou em dupla.">
+<meta name="theme-color" content="#0e1118">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="Cemitério 3D visto de cima: o herói contra esqueletos que saem das covas"></canvas>
+
+<div id="load"><div class="box"><h2>Abrindo as covas…</h2><div id="bar"><i></i></div><p id="loadtxt">0 KB</p></div></div>
+
+<header id="card" class="tag">
+  <div id="topo">
+    <div id="retrato" aria-hidden="true"><div class="face"><span class="ic" id="retratoIc"></span></div><b id="nivel" title="Nível">1</b></div>
+    <div id="info">
+      <h1 id="nome">Mago</h1>
+      <div class="barra vida" role="meter" aria-label="Vida"><i id="vidaBar"></i><span id="vidaTxt">100 / 100</span></div>
+      <div class="barra mana" role="meter" aria-label="Mana"><i id="manaBar"></i><span id="manaTxt">100 / 100</span></div>
+      <div class="barra xp" role="meter" aria-label="Experiência" title="Experiência"><i id="xpBar"></i></div>
+    </div>
+  </div>
+  <div id="linha"><span class="sub" id="sub">Fogo, gelo e meteoros</span><span id="balas" aria-label="Balas"></span></div>
+  <div id="buffBox" hidden><div class="buffbar" role="meter" aria-label="Tempo dos orbes de fogo"><i id="buffBar"></i></div><span id="buffTxt">Fogo ×2 · 60 s</span></div>
+  <div id="herois" role="group" aria-label="Herói (tecla H)"><button data-h="Mago" class="on">Mago</button><button data-h="Cowboy">Cowboy</button><button data-h="Monge">Monge</button></div>
+  <div id="modos"><button id="autoBtn" aria-pressed="false" title="O herói caça sozinho: anda, ataca e se afasta dos mortos (T)">Automático <kbd>T</kbd></button><button id="grupoBtn" title="Chamar alguém para caçar junto (G)">Grupo <kbd>G</kbd><b id="grupoN" hidden></b></button></div>
+</header>
+<button id="bolsaBtn" aria-label="Abrir mochila e equipamento (I)"><span class="ic" data-ic="SM_Icon_Backpack_01"></span><span>Mochila <kbd>I</kbd></span>
+  <span id="ouroHud"><span class="ic" data-ic="SM_Item_Coins_01"></span><b id="ouroN">0</b></span></button>
+<button id="montarBtn" hidden aria-label="Montar ou desmontar (M)"><span class="ic" data-ic="SM_Icon_Horseshoe_01"></span><span>Montar <kbd>M</kbd></span></button>
+<div id="inv" hidden><div class="janela" role="dialog" aria-modal="true" aria-label="Mochila e equipamento">
+  <nav id="abas" role="tablist">
+    <button role="tab" data-aba="mochila"><span class="ic" data-ic="SM_Icon_Backpack_01"></span><span>Mochila</span></button>
+    <button role="tab" data-aba="montaria"><span class="ic" data-ic="SM_Icon_Horseshoe_01"></span><span>Montaria e Pet</span></button>
+    <button role="tab" data-aba="habilidades"><span class="ic" data-ic="SM_Item_Grimoire_01"></span><span>Habilidades</span></button>
+    <button role="tab" data-aba="cacadas"><span class="ic" data-ic="SM_Icon_Scroll_01"></span><span>Caçadas</span></button>
+    <button role="tab" data-aba="perfil"><span class="ic" id="abaRetrato"></span><span>Perfil</span></button>
+    <button id="invFechar" aria-label="Fechar (Esc)">✕</button>
+  </nav>
+  <div id="invCorpo"></div>
+</div></div>
+<div id="grupo" hidden><div class="janela" role="dialog" aria-modal="true" aria-labelledby="grupoTitulo">
+  <header><h2 id="grupoTitulo">Caçar em dupla</h2><span id="redeEstado">Desconectado</span><button id="grupoFechar" aria-label="Fechar (Esc)">✕</button></header>
+  <div class="corpo">
+    <label class="campo"><span>Seu nome</span><input id="meuNome" maxlength="16" autocomplete="nickname" spellcheck="false"></label>
+    <section id="naSala" hidden>
+      <h3>Sua dupla <small id="salaCodigo"></small></h3><ul id="membros"></ul>
+      <div class="linha"><button id="copiarConvite" class="prim">Copiar convite</button><button id="sairSala">Sair da dupla</button></div>
+    </section>
+    <section id="foraSala">
+      <p class="dica">Mande o link para alguém ou convide quem está online. Quem cria a sala comanda os esqueletos; quem entra caça junto no mesmo cemitério.</p>
+      <div class="linha"><button id="criarSala" class="prim">Criar sala e copiar convite</button></div>
+      <div class="linha"><input id="codigoSala" placeholder="Código da sala" maxlength="6" autocapitalize="characters" spellcheck="false" aria-label="Código da sala"><button id="entrarCodigo">Entrar</button></div>
+    </section>
+    <h3>Online agora</h3><ul id="online"><li class="vazio">Ninguém online</li></ul>
+  </div>
+</div></div>
+<div id="convite" class="tag" hidden role="alertdialog" aria-labelledby="conviteTxt"><p id="conviteTxt"></p><div class="linha"><button id="aceitar" class="prim">Caçar junto</button><button id="recusar">Agora não</button></div></div>
+<div id="onda" class="tag" aria-live="polite"><b id="ondaN">Noite 1</b><span id="ondaTxt">Os mortos acordam</span></div>
+
+<div id="habs" class="tag" role="group" aria-label="Habilidades"></div>
+<details id="painel" class="tag"><summary>Testes</summary><div class="grade" role="group" aria-label="Testes">
+  <button id="bErguer">Erguer um</button><button id="bPausa" aria-pressed="false">Pausar mortos</button>
+  <button id="bRecarga" aria-pressed="false">Sem recarga</button><button id="bSombra" aria-pressed="false">Sombras</button>
+  <button id="bBrilho" aria-pressed="true" class="on">Brilho</button><button id="bNevoa" aria-pressed="true" class="on">Névoa</button>
+</div></details>
+<details id="teclas" class="tag"><summary>Teclas</summary><div id="help"></div></details>
+
+<div id="ceu"></div><div id="ceuTint"></div><div id="ouroFlash"></div><div id="olho"></div><div id="olhoTint"></div>
+<div id="ferida"></div>
+<div id="pops"></div>
+<div id="msg" aria-live="polite"></div>
+<div id="morto" class="tag"><h2>Você caiu</h2><p>Os mortos voltam para as covas. Enter também revive.</p><button id="bReviver">Reviver</button></div>
+
+<div id="touch"><div id="joy"><div id="knob"></div></div><button class="tb" id="t1">1</button><button class="tb" id="t2">2</button><button class="tb" id="t3">3</button><button class="tb" id="t4">4</button></div>
+
+<script>setTimeout(()=>{if(!window.__jogo){const h=document.querySelector('#load h2');if(h){h.textContent='Não carregou';document.querySelector('#loadtxt').textContent='O jogo não terminou de carregar. Recarregue a página.'}}},60000)</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

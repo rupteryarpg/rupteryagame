@@ -1,0 +1,150 @@
+"""Layout of the test cemetery, built only from kit pieces. Coordinates are three.js (Y up): x east, z south (toward the
+camera), rotation r about Y in radians. Writes out/cemiterio/mapa.json, read by the web page and by the Blender render.
+Tile centres sit on even coordinates; the walled area is x in [-15, 15], z in [-13, 13]."""
+import os, json, math, random
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', 'cemiterio')
+P2 = math.pi / 2
+rnd = random.Random(1313)
+items, tiles, rise = [], {}, []
+
+
+def put(p, x, z, r=0.0, s=1.0, **kw):
+    d = dict(p=p, x=round(x, 3), z=round(z, 3), r=round(r, 4))
+    if s != 1.0:
+        d['s'] = round(s, 3)
+    d.update(kw)
+    items.append(d)
+
+
+def tile(p, x, z, r=None):
+    tiles[(x, z)] = dict(p=p, x=x, z=z, r=round(rnd.choice([0, P2, math.pi, -P2]) if r is None else r, 4))
+
+
+# ---------------- paths: gate -> cross -> plaza in front of the crypt; east-west path at z = 0
+for z in (12, 10, 8, 6, 4, 2, -2):
+    tile('SM_Env_Path_Straight_01', 0, z, 0.0)
+tile('SM_Env_Path_Cross_01', 0, 0, 0.0)
+for x in (-8, -6, -4, -2, 2, 4, 6, 8):
+    tile('SM_Env_Path_Straight_01', x, 0, P2)
+tile('SM_Env_Path_End_01', -10, 0, P2)
+tile('SM_Env_Path_End_01', 10, 0, -P2)
+for x in (-2, 0, 2):
+    for z in (-4, -6):
+        tile('SM_Env_Path_Plaza_01', x, z, 0.0)
+
+# ---------------- grave rows: animated graves (skeletons rise) mixed with static ones
+RISE = [(-12, 4, 'Dirt'), (-8, 4, 'Tomb'), (-10, 8, 'Tomb'), (-6, 8, 'Dirt'), (8, 4, 'Dirt'), (12, 4, 'Tomb'), (6, 8, 'Tomb'),
+        (10, 8, 'Dirt'), (-12, -4, 'Dirt'), (-6, -4, 'Tomb'), (6, -4, 'Dirt'), (12, -4, 'Tomb'), (-4, 12, 'Dirt'), (4, 12, 'Dirt')]
+STATIC = [(-10, 4), (-6, 4), (-12, 8), (-8, 8), (6, 4), (10, 4), (8, 8), (12, 8), (-10, -4), (-8, -4), (8, -4), (10, -4),
+          (-12, 12), (-8, 12), (8, 12), (12, 12)]
+STONES = ['SM_Prop_Gravestone_Round_01', 'SM_Prop_Gravestone_Cross_01', 'SM_Prop_Gravestone_Broken_01', 'SM_Prop_Gravestone_Slab_01',
+          'SM_Prop_Gravestone_Obelisk_01', 'SM_Prop_Grave_Cross_Wood_01']
+for k, (x, z, kind) in enumerate(RISE):
+    tile(f'SM_Env_Grave_Rise_{kind}_01', x, z, 0.0)
+    rise.append(dict(id=k, p=f'SM_Env_Grave_Rise_{kind}_01', x=x, z=z, r=0.0))
+for k, (x, z) in enumerate(STATIC):
+    tile('SM_Env_Ground_Dirt_01', x, z)
+    if k % 5 == 3:
+        tile('SM_Env_Grave_Open_01', x, z, 0.0)
+        continue
+    if k % 4 == 1:
+        put('SM_Prop_Tomb_Ledger_01', x, z + 0.05, 0.0)
+        continue
+    put('SM_Prop_Grave_Mound_01', x, z + 0.15, rnd.uniform(-0.06, 0.06))
+    put(STONES[k % len(STONES)], x + rnd.uniform(-0.1, 0.1), z - 1.05, rnd.uniform(-0.12, 0.12))
+
+# ---------------- crypt, angel, lanterns
+put('SM_Bld_Crypt_01', 0, -9.3, 0.0)
+put('SM_Prop_Statue_Angel_01', -4.6, -6.2, 0.35)
+put('SM_Prop_Statue_Angel_01', 4.6, -6.2, -0.35)
+put('SM_Prop_Cobweb_01', -1.45, -7.55, 0.0)
+put('SM_Prop_Cobweb_01', 1.45, -7.55, math.pi, s=0.9)
+for x, z, r in ((-1.6, 9, 0.0), (1.6, 3, math.pi), (-1.6, -2.6, 0.0), (1.6, -2.6, math.pi), (-9.6, 1.6, P2), (9.6, -1.6, -P2)):
+    put('SM_Prop_Lantern_Post_01', x, z, r)
+put('SM_Prop_Candles_01', -2.6, -4.6, 0.0)
+put('SM_Prop_Skull_Pile_01', 2.7, -4.4, 0.4)
+
+# ---------------- north-west: ritual circle with skull pikes; north-east: gibbet, coffins, open grave
+put('SM_Prop_Ritual_Circle_01', -10, -9, 0.0)
+for a in range(4):
+    ang = a * P2 + 0.4
+    put('SM_Prop_Skull_Pike_01', -10 + 2.1 * math.cos(ang), -9 + 2.1 * math.sin(ang), -ang)
+put('SM_Prop_Cage_Gibbet_01', 9.6, -9.2, 0.3)
+put('SM_Prop_Coffin_Open_01', 7.2, -7.8, 0.9)
+put('SM_Prop_Coffin_01', 12.2, -7.4, -0.5)
+put('SM_Prop_Bones_01', 8.4, -10.6, 0.0)
+put('SM_Prop_Shovel_01', 11.4, -10.4, 0.6)
+put('SM_Prop_Bones_01', -6.5, -9.6, 1.4)
+
+# ---------------- trees, bushes, rocks, crows
+for x, z, k, r in ((-13.2, -11.2, 1, 0.3), (12.8, -11.6, 2, 2.1), (-13.4, 1.8, 2, 1.0), (13.0, 1.4, 1, 3.4), (-4.4, 9.6, 2, 0.4),
+                   (4.6, 6.0, 1, 2.8)):
+    put(f'SM_Env_Tree_Dead_0{k}', x, z, r)
+for x, z, r in ((-13.4, 10.8, 0.3), (13.2, -4.8, 1.1), (-4.6, -1.8, 2.0), (6.6, 10.8, 0.8)):
+    put('SM_Env_Tree_Stump_01', x, z, r)
+for x, z in ((-13.5, 6.2), (-7.6, 1.7), (7.4, -1.8), (13.4, 7.0), (-3.6, 4.4), (3.5, -2.2), (-11.4, -6.6), (11.0, -6.0), (-1.9, 11.2)):
+    put('SM_Env_Bush_Dead_01', x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.8, 1.15))
+for x, z in ((-7.2, -11.8), (6.0, -11.9), (13.6, 10.4), (-13.6, -6.0), (3.4, 9.6)):
+    put('SM_Env_Rocks_01', x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.7, 1.1))
+CROWS = [(-12.0, 7.0, 0.98, 0.2), (8.05, 6.95, 0.98, -0.4), (-6.0, -5.05, 0.83, 0.5), (11.6, -9.2, 3.08, 1.4), (-4.3, -6.2, 1.3, 0.2)]
+for x, z, y, r in CROWS:
+    put('SM_Prop_Crow_01', x, z, r, y=y, crow=1)
+
+# ---------------- walls: stone at the north, iron fence elsewhere, gate in the south middle
+for k, x in enumerate(range(-14, 15, 2)):
+    put('SM_Env_Wall_Stone_Broken_01' if k in (4, 11) else 'SM_Env_Wall_Stone_01', x, -13, 0.0)
+for x in (-15, -11, -7, -3, 3, 7, 11, 15):
+    put('SM_Env_Fence_Pillar_Skull_01' if x in (-15, 15) else 'SM_Env_Fence_Pillar_01', x, 13, 0.0)
+for k, x in enumerate([-14, -12, -10, -8, -6, -4, 4, 6, 8, 10, 12, 14]):
+    put('SM_Env_Fence_Iron_Broken_01' if k in (2, 9) else 'SM_Env_Fence_Iron_01', x, 13, math.pi)
+put('SM_Env_Gate_Iron_01', 0, 13, math.pi)
+for side in (-1, 1):
+    for k, z in enumerate(range(-12, 13, 2)):
+        put('SM_Env_Fence_Iron_Broken_01' if (k == 5 and side < 0) or (k == 9 and side > 0) else 'SM_Env_Fence_Iron_01', side * 15, z, side * P2)
+    for z in (-13, -9, -5, -1, 3, 7, 11):
+        put('SM_Env_Fence_Pillar_01', side * 15, z, 0.0)
+
+# ---------------- ground tiles everywhere else (grass inside, dark grass ring outside the walls)
+for x in range(-14, 15, 2):
+    for z in range(-12, 13, 2):
+        if (x, z) not in tiles:
+            tile('SM_Env_Ground_Grass_02' if rnd.random() < 0.3 else 'SM_Env_Ground_Grass_01', x, z)
+outside = []
+for x in range(-18, 19, 2):
+    for z in range(-16, 17, 2):
+        if -15 < x < 15 and -13 < z < 13:
+            continue
+        outside.append(dict(p='SM_Env_Ground_Grass_01' if (x + z) % 4 else 'SM_Env_Ground_Grass_02', x=x, z=z, r=round(rnd.choice([0, P2, math.pi, -P2]), 4)))
+for k in range(26):
+    while True:
+        x, z = rnd.uniform(-21, 21), rnd.uniform(-19, 19)
+        if abs(x) > 16.5 or abs(z) > 14.5:
+            break
+    put('SM_Env_Tree_Dead_0%d' % (1 + k % 2), x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.9, 1.35), fora=1)
+
+# colliders: circles (x, z, radius) for props; boxes for the crypt
+RAIO = {'SM_Prop_Gravestone': 0.38, 'SM_Prop_Grave_Cross_Wood': 0.25, 'SM_Prop_Tomb_Ledger': 0.0, 'SM_Bld_Crypt': 0.0,
+        'SM_Prop_Statue_Angel': 0.55, 'SM_Prop_Lantern_Post': 0.22, 'SM_Prop_Skull_Pike': 0.15, 'SM_Prop_Cage_Gibbet': 0.25,
+        'SM_Env_Tree_Dead': 0.38, 'SM_Env_Tree_Stump': 0.42, 'SM_Env_Rocks': 0.55, 'SM_Prop_Coffin': 0.4, 'SM_Prop_Skull_Pile': 0.35,
+        'SM_Prop_Candles': 0.25}
+circ, boxes = [], [dict(x0=-1.9, x1=1.9, z0=-12.0, z1=-6.75)]
+for it in items:
+    if it.get('fora') or it.get('crow'):
+        continue
+    for pre, r in RAIO.items():
+        if it['p'].startswith(pre) and r > 0:
+            circ.append([it['x'], it['z'], round(r * it.get('s', 1.0), 3)])
+    if it['p'] == 'SM_Prop_Tomb_Ledger_01':
+        boxes.append(dict(x0=it['x'] - 0.6, x1=it['x'] + 0.6, z0=it['z'] - 1.4, z1=it['z'] + 1.1))
+for g in rise:
+    boxes.append(dict(x0=g['x'] - 0.42, x1=g['x'] + 0.42, z0=g['z'] - 1.05, z1=g['z'] + 0.85, cova=g['id']))
+for (x, z), t in tiles.items():
+    if t['p'] == 'SM_Env_Grave_Open_01':
+        boxes.append(dict(x0=x - 0.45, x1=x + 0.45, z0=z - 1.0, z1=z + 0.85))
+
+mapa = dict(tile=2.0, limites=dict(x=14.3, z=12.3), portao=[0, 12.2], tiles=list(tiles.values()) + outside, itens=items, covas=rise,
+            colisao=dict(circulos=circ, caixas=boxes))
+os.makedirs(OUT, exist_ok=True)
+json.dump(mapa, open(os.path.join(OUT, 'mapa.json'), 'w'), separators=(',', ':'))
+print('mapa', len(mapa['tiles']), 'tiles', len(items), 'itens', len(rise), 'covas', len(circ), 'círculos', len(boxes), 'caixas')
