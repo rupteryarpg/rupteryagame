@@ -1,0 +1,213 @@
+# Rupterya na web
+
+Versão do jogo que roda no navegador e é publicada na Vercel. É um idle: o herói pode caçar sozinho
+(modo automático) e dá para chamar outra pessoa para caçar junto, cada um no próprio computador.
+O projeto Godot continua na raiz do repositório; esta pasta é independente dele.
+
+## Mapas e portais
+
+O jogo começa na **Cidade de Rupterya**: praça de pedra com chafariz, feira, poço, taverna, ferraria e casas de
+enxaimel, tudo no estilo Synty dos personagens. Na cidade não aparece monstro e a vida e a mana voltam rápido.
+Ao norte da praça ficam três portais, cada um com uma plaquinha com o destino:
+
+| Portal | Mapa | Monstros | Nível sugerido |
+|---|---|---|---|
+| verde-claro | **Cemitério dos Esqueletos** | esqueletos saem das covas, em noites | 1+ |
+| verde-folha | **Floresta dos Goblins** | goblins saem das tendas do acampamento, em ondas | 4+ |
+| lacrado | em breve | — | — |
+
+Basta andar até o vão do portal. Cada mapa de caça tem um portal de volta para a cidade, perto da entrada.
+A viagem mostra uma tela com o nome do mapa e baixa o cenário e os monstros dele só na primeira vez
+(o saque que estiver no chão vai para a mochila antes de atravessar). O jogo lembra o último mapa: ao abrir de novo,
+o herói continua onde estava.
+
+O modo automático nunca atravessa portal sozinho (e se afasta deles); quem troca de mapa é sempre o jogador.
+
+Regras dos mapas (valem para os próximos também):
+
+- **Sem neblina:** nenhum mapa tem neblina de distância nem névoa rasteira; o cenário fica limpo até a borda.
+- **Luzes:** casas, taverna, ferraria e muro não têm luz: as janelas são de vidro comum, sem brilho (só a brasa da forja
+  brilha). Iluminam os postes,
+  as fogueiras, as velas, os portais e as covas abertas. Só fogo e vela tremulam; lanternas ficam firmes.
+  O jogo acende no máximo 5 luzes de cada vez (as mais perto da câmera); quando uma troca por outra, a troca é suave,
+  sem acender e apagar de repente.
+
+### Floresta dos Goblins
+
+| Goblin | Vida | Golpe | Velocidade | Jeito |
+|---|---|---|---|---|
+| Goblin | 430 | 15 | corre (1,9 m/s) | o mais comum |
+| Goblin das Facas | 360 | 9 duas vezes (giro) | corre (2,3 m/s) | aparece mais a cada onda |
+| Goblin Bruto | 1700 | 30 em área, treme o chão | anda (1 m/s) | fecha toda 3ª onda; não se abala com pancada |
+
+Na floresta o ouro rende o dobro e cai mais equipamento (com mais chance de raro e épico); o Bruto solta saque três
+vezes. Há três caçadas novas: **Invasores da mata** (20 goblins), **Queda do Bruto** (3 Brutos) e
+**Fogueira apagada** (Onda 6). Os números ficam em `INIMIGOS`, em `src/main.js`.
+
+## Rodar
+
+Precisa do Node 20.19 ou mais novo.
+
+```bash
+cd web
+npm install
+npm run dev        # abre em http://localhost:5173
+npm run build      # gera dist/ (é o que a Vercel publica)
+npm run preview    # serve o dist/ para conferir
+```
+
+## Controles
+
+| Tecla | O que faz |
+|---|---|
+| WASD, setas | anda (Shift anda devagar) |
+| clique, 1 | ataque básico (clicar num monstro também o fixa como alvo) |
+| botão direito, 2, 3, Q, 4, F | habilidades (a 4 é a suprema) |
+| H | troca de herói: Mago, Cowboy e Monge |
+| **T** | **modo automático liga e desliga** |
+| **G** | **janela do grupo: convite e caçada em dupla** |
+| I ou B | mochila, equipamento e regras do automático (o jogo continua rodando) |
+| M | monta e desmonta |
+| 5 e 6 | poção de vida e de mana |
+
+No celular, os botões ficam na tela e o cartão do herói tem os botões **Automático** e **Grupo**.
+
+A câmera fica sempre de cima e de longe (estilo top-down, inclinada 60 graus). A roda do mouse só afasta ou aproxima
+dentro dessa faixa de longe, e a câmera para antes de mostrar além do chão do mapa.
+
+## Monstros e alvo
+
+- Cada esqueleto tem **370 de vida** (70 + 300) e bate 14 por golpe; os goblins estão na tabela acima. Os números
+  ficam em `INIMIGOS`, no começo da parte "inimigos" de `src/main.js`.
+- O **alvo selecionado** aparece no alto da tela (abaixo do cartão do herói em telas estreitas): retrato do monstro,
+  nome, vida, o que ele está fazendo (saindo da cova ou da tenda, andando, correndo, atacando, congelado, caído),
+  ataque e distância. Um anel vermelho no chão marca o alvo.
+- O alvo é, nesta ordem: o monstro que você clicou (fica **fixo**, com anel dourado, até cair), o alvo do modo
+  automático, o que está sob o mouse, o último que você acertou ou o mais perto. Clicar no chão vazio solta o alvo fixo.
+  No automático, o herói ataca o alvo fixo primeiro.
+
+## Colisão
+
+Só o que é grande bloqueia a passagem; o resto é cenário e dá para passar por cima.
+
+- **Cemitério:** árvores, tocos, a cripta, a estátua do anjo, as pedras e a gaiola. Covas, lápides, cruzes, lajes,
+  caixões, velas, crânios e lanternas são cenário; as covas continuam abrindo e soltando os esqueletos.
+- **Cidade:** casas, taverna, ferraria (e a bigorna, o rebolo e a tina da frente), chafariz, poço, barracas da feira,
+  carroças, árvores e o portal lacrado. Bancos, barris, caixas, postes, placas e canteiros são cenário.
+- **Floresta:** tendas, torre de vigia, fogueiras, caldeirão, espeto, totens, árvores, pedras, troncos e tocos.
+- **Portais:** só os pilares e os obeliscos; a plataforma é chão.
+
+Muros, cerca e paliçada são o limite do mapa. As regras estão nos scripts `mapa_*.py` de `ferramentas/pipeline`,
+então valem também quando os mapas forem gerados de novo.
+
+## Modo automático (idle)
+
+Liga no botão **Automático** ou na tecla T. O herói:
+
+- escolhe o monstro mais perto (ou o alvo fixo) e usa as quatro habilidades quando compensa: gelo quando alguém
+  encosta, suprema quando há um grupo, dinamite onde os mortos se juntam, cem palmas quando dois ou mais estão na frente;
+  o Monge usa o Corpo Dourado sempre que ele está pronto e há um esqueleto ao alcance, e enquanto está dourado não recua;
+- **faz kite**: o Mago e o Cowboy batem de longe e recuam quando os mortos chegam perto (o Cowboy dá o mortal
+  para longe deles); o Monge entra, bate e sai do golpe quando vê o aviso vermelho do ataque;
+- desvia de lápides, árvores e paredes, e não se encurrala na borda;
+- toma poção de vida abaixo de 40% e de mana quando falta, busca o saque quando não há perigo por perto;
+- se cair, levanta sozinho depois de 4 segundos.
+
+Andar com o teclado ou o joystick tem prioridade sobre o automático; ao soltar, ele volta a decidir sozinho.
+
+O jogo não pausa: com a mochila aberta a caçada segue atrás da janela, e com a aba minimizada ou em segundo plano
+um Worker mantém a simulação rodando (o navegador para de desenhar, mas o herói continua caçando).
+
+### Regras do automático (aba Automático da mochila)
+
+- **Poções:** a porcentagem de vida e de mana abaixo da qual o herói toma poção (0% = nunca). Uma opção liga a poção
+  automática também no modo manual.
+- **Habilidades:** para cada habilidade do herói atual, ligar ou desligar e o mínimo de monstros para usar
+  (encostando, à vista, juntos num ponto, à frente ou perto, conforme a habilidade). O ataque básico é sempre usado.
+- **Saque e venda automática:** para poções e elixires, materiais (ossos, velas, ectoplasma) e cada raridade de
+  equipamento (comum, incomum, raro, épico, lendário), escolha **Guardar**, **Vender** ou **Excluir**.
+  - **Vender:** o item cai e, quando o herói pega, vira ouro na hora, sem ocupar a mochila.
+  - **Excluir:** o item nem cai.
+  - Dois botões fazem o mesmo com o que já está na mochila: vender o que está em Vender e excluir o que está em Excluir.
+  - Preço de venda: comum 8, incomum 20, raro 50, épico 140, lendário 450; poção 6, elixir 90; osso 3, vela 4,
+    ectoplasma 30. A aba mostra quantos itens já foram vendidos e por quanto.
+
+As regras ficam salvas com o progresso. Na mochila, cada item mostra quanto vale; **Vender** troca por ouro (épico e
+lendário pedem um segundo clique) e **Excluir** apaga o item de vez (pede um segundo clique); ele não cai no chão.
+
+## Caçada em dupla
+
+Abra **Grupo** (tecla G):
+
+- **Criar sala e copiar convite** copia um link `.../?sala=CODIGO`. Quem abrir o link entra na sua caçada.
+- Em **Online agora** aparece quem está com o jogo aberto; **Convidar** manda o convite direto. Quem recebe vê
+  um aviso no alto da tela com **Caçar junto** e **Agora não**.
+- Também dá para digitar o código da sala.
+
+Quem cria a sala é o anfitrião: ele escolhe o mapa, e o jogo dele comanda os monstros e manda a posição deles
+algumas vezes por segundo. Quando o anfitrião atravessa um portal, quem entrou vai junto para o mesmo mapa
+(quem entrou não atravessa portal sozinho). Quem entrou vê os mesmos monstros, e o dano que causa é aplicado pelo
+anfitrião. Os monstros atacam o herói vivo mais perto, de qualquer um dos dois. Cada um ganha a experiência e o
+próprio saque de cada monstro que cai. Se o anfitrião sair, quem entrou volta a caçar sozinho no mapa em que está.
+
+A conexão usa a Supabase Realtime (só broadcast e presença; nada é gravado no banco). O plano grátis da Supabase
+tem limite de mensagens por mês: uma dupla jogando gasta em torno de 30 mensagens por segundo.
+
+Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: elas conversam entre si pelo navegador.
+
+## Supabase e Vercel
+
+- Supabase: projeto **rupteryagame** (região São Paulo). A URL e as chaves públicas ficam em `src/online/config.js`
+  e podem ser trocadas pelas variáveis `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `VITE_SUPABASE_ANON_KEY`.
+- Vercel: o projeto usa esta pasta como raiz (Root Directory = `web`). `vercel.json` define o build e o cache longo
+  dos arquivos em `assets/`. Commits que não mexem em `web/` não geram build novo.
+
+## Peso
+
+| Parte | Tamanho baixado |
+|---|---|
+| Código (three.js e o jogo) | cerca de 250 KB com gzip |
+| Ao abrir na cidade: heróis, itens, portais e o kit da cidade (GLB com meshopt) | 1,2 MB |
+| Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 610 KB |
+| Ao entrar na floresta pela primeira vez: kit da floresta e os três goblins | 530 KB |
+| Ícones dos itens e retratos | 320 KB |
+| Fontes | cerca de 70 KB |
+| Rede (só quando conecta) | 17 KB com gzip |
+
+## Estrutura
+
+```
+web/
+  index.html              HUD e janelas
+  src/main.js             o jogo (mapas e portais, heróis, monstros, mochila, modo automático, caçada em dupla)
+  src/estilo.css          visual da interface
+  src/vfx/meteoros.js     efeitos de fogo e meteoros
+  src/online/             rede: supabase.js (Realtime), local.js (teste entre abas), config.js
+  src/dados/              dados gerados pelo pipeline (clipes, paletas, mapas, atlas, tamanhos)
+  src/modelos/            modelos GLB comprimidos
+  scripts/modelos.mjs     comprime os GLB de modelos_fonte/ (npm run modelos)
+  ferramentas/pipeline/   scripts do Blender que geram personagens, kits de cenário, mapas, itens e ícones
+```
+
+## Mudar ou criar modelos
+
+Os modelos, os ícones e o mapa saem de scripts Python que rodam o Blender 5.3 como módulo (`pip install bpy==5.3.0`,
+com `numpy`, `scipy` e `pillow`). Na pasta `web/ferramentas/pipeline`:
+
+```bash
+python3 charbuild.py Mago Cowboy Monge Esqueleto   # personagens e animações -> out/elenco/ (os goblins também)
+python3 envbuild.py export                         # kit do cemitério -> out/cemiterio/
+python3 kitbuild.py cidadekit export               # kit da cidade -> out/cidade/
+python3 kitbuild.py florestakit export             # kit da floresta e do acampamento goblin -> out/floresta/
+python3 kitbuild.py comumkit export                # portais e a dinamite (todos os mapas) -> out/comum/
+python3 kitbuild.py cidadekit sheet                # folha de contato das peças (Cycles), para conferir
+python3 mapa_cemiterio.py && python3 mapa_cidade.py && python3 mapa_floresta.py   # layouts -> out/*/mapa.json
+python3 itensbuild.py export && python3 itensbuild.py icons && python3 itensbuild.py portraits
+python3 build_atlas.py                             # junta os ícones em src/icones.webp
+python3 exportar_web.py                            # leva tudo para web/modelos_fonte e src/dados
+cd ../.. && npm run modelos && npm run build
+```
+
+Os kits novos seguem as regras do cemitério: 1 unidade = 1 m, pisos de 2 x 2 m com topo em z = 0, frente das peças
+para -Y no Blender, uma paleta em rampa por kit e nomes no padrão Synty (`SM_Env_*`, `SM_Prop_*`, `SM_Bld_*`).
+O anel de fora de cada mapa usa um piso simples (`*_Far_01`), para o mapa pesar menos.

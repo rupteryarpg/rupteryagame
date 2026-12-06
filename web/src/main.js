@@ -1,0 +1,2615 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import '@fontsource/grenze-gotisch/latin-600.css';
+import '@fontsource/alegreya-sans/latin-500.css';
+import '@fontsource/alegreya-sans/latin-800.css';
+import './estilo.css';
+import { criarVFX } from './vfx/meteoros.js';
+import META from './dados/meta.json';
+import PAL from './dados/paletas.json';
+import ATLAS from './dados/atlas.json';
+import TAM from './dados/tamanhos.json';
+import urlIcones from './icones.webp';
+const URL_MODELO = Object.fromEntries(Object.entries(import.meta.glob('./modelos/*.glb', {query:'?url', import:'default', eager:true}))
+  .map(([k, v]) => [k.slice(10, -4), v]));
+{
+const $ = s => document.querySelector(s);
+const BASE = ['Mago', 'Cowboy', 'Monge', 'ItensKit', 'ComumKit']; // sempre; o resto vem com o mapa
+const DADOS_MAPA = {cidade:() => import('./dados/mapa_cidade.json'), cemiterio:() => import('./dados/mapa_cemiterio.json'),
+  floresta:() => import('./dados/mapa_floresta.json')};
+const TOQUE = matchMedia('(pointer: coarse)').matches;
+
+// ---------------------------------------------------------------- cena
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOQUE ? 1.5 : 1.75));
+renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const CEU = new THREE.Color('#0e121c'), CEU_SANGUE = new THREE.Color('#320a0e'), CEU_RAIO = new THREE.Color('#8fa2c8'); // o céu de cada mapa vem de MAPAS
+scene.background = CEU.clone(); // sem neblina: os mapas ficam limpos até a borda
+const camera = new THREE.PerspectiveCamera(42, 1, .1, 120);
+const HEMI = {cor:'#5d6ea2', forca:.62, heroi:1.4};
+const hemi = new THREE.HemisphereLight(HEMI.cor, '#1d1b15', HEMI.forca); scene.add(hemi);
+const lua = new THREE.DirectionalLight('#9fb4ff', .95);
+const luzHeroi = new THREE.PointLight('#ffd9b0', 1.4, 7, 1.5); scene.add(luzHeroi);
+lua.shadow.mapSize.set(2048, 2048); lua.shadow.bias = -.0004; lua.shadow.normalBias = .03;
+Object.assign(lua.shadow.camera, {left:-15, right:15, top:15, bottom:-15, near:1, far:70});
+scene.add(lua, lua.target);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .85, .55, .78);
+composer.addPass(bloom); composer.addPass(new OutputPass());
+bloom.enabled = !TOQUE;
+const vfx = criarVFX(THREE, scene, {linear:true, brilho:1.15, luzForca:.9, anel:.5, luzes:4});
+
+// ---------------------------------------------------------------- carregar
+const tpl = {}, baixando = {};
+// baixa o que falta de uma lista de modelos, avisando o progresso (KB baixados, KB no total)
+async function carregar(nomes, aviso) {
+  const falta = nomes.filter(n => !tpl[n]), total = falta.reduce((s, n) => s + (TAM[n] || 0), 0) || 1;
+  let feito = 0;
+  aviso?.(0, total);
+  await Promise.all(falta.map(n => baixando[n] ||= baixar(n, k => { feito += k; aviso?.(feito, total); }).finally(() => delete baixando[n])));
+}
+function progresso(feito, total) { $('#bar i').style.width = Math.min(100, feito / total * 100) + '%'; $('#loadtxt').textContent = `${Math.round(feito / 1024)} KB de ${Math.round(total / 1024)} KB`; }
+function textura(nome) {
+  const tex = new THREE.TextureLoader().load(PAL[nome]);
+  tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+  return tex;
+}
+const brilho = (cor, k) => new THREE.MeshBasicMaterial({color:new THREE.Color(cor).multiplyScalar(k), toneMapped:false});
+const MATS = {
+  M_FantasmaVerde: brilho('#7dffa8', 2.2), M_Chama: brilho('#ffb24a', 2.6), M_Lanterna: brilho('#ffd27a', 2.3), M_Ritual: brilho('#ff3b2a', 2.4),
+  M_OlhoFantasma: brilho('#7dffa8', 3.2), M_Orbe: brilho('#ffb347', 2.4),
+  M_Mana: brilho('#5aa8ff', 2.2), M_Ouro: brilho('#ffd25a', 2.2), M_Fantasma: brilho('#c8f4ff', 1.6), M_Runa: brilho('#c27aff', 2.4),
+  M_Janela: brilho('#ffcf7a', 1.7), M_Forja: brilho('#ff8a2a', 2.6), M_Fogo: brilho('#ff8a2a', 2.6), M_Caldo: brilho('#9dff5a', 2.2),
+  M_PortalRuna: brilho('#9ff0ff', 1.5), M_PortalCristal: brilho('#c9f6ff', 2.2),
+};
+async function baixar(nome, aviso) {
+  const r = await fetch(URL_MODELO[nome]);
+  if (!r.ok) throw new Error(nome);
+  const rd = r.body.getReader(), partes = []; let n = 0;
+  for (;;) { const {done, value} = await rd.read(); if (done) break; partes.push(value); n += value.length; aviso?.(value.length); }
+  const buf = new Uint8Array(n); let o = 0; for (const p of partes) { buf.set(p, o); o += p.length; }
+  const gltf = await new Promise((ok, erro) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf.buffer, '', ok, erro));
+  const tex = textura(nome), ehKit = nome.endsWith('Kit');
+  const m = ehKit ? new THREE.MeshLambertMaterial({map:tex, side:nome === 'ItensKit' ? THREE.DoubleSide : THREE.FrontSide})
+    : new THREE.MeshStandardMaterial({map:tex, roughness:.85, metalness:0});
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    o.frustumCulled = ehKit;
+    const nm = (o.material.name || '').split('.')[0];
+    o.material = MATS[nm] || m;
+  });
+  tpl[nome] = {scene:gltf.scene, clips:gltf.animations, mat:m};
+}
+function criar(nome) {
+  const t = tpl[nome], root = SkeletonUtils.clone(t.scene), g = new THREE.Group();
+  g.add(root); scene.add(g);
+  let mi = null;
+  if (INIMIGOS[nome]) { mi = t.mat.clone(); mi.emissive = new THREE.Color(0); root.traverse(o => { if (o.isMesh && o.material === t.mat) o.material = mi; }); }
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return {nome, g, root, mat:mi, sock:n => root.getObjectByName(n)};
+}
+
+// ---------------------------------------------------------------- mapas: a cidade (ponto de partida) e os mapas de caça
+// Cada mapa tem o próprio kit de cenário, céu, luz e inimigos; o ComumKit (portais e a dinamite do Cowboy) vale para todos.
+const MAPAS = {
+  cidade: {nome:'Cidade de Rupterya', titulo:'Cidade', kits:['CidadeKit'], inimigos:[], chao:'#4d6a35', portal:'#7fd4ff',
+    ceu:'#b98c78', hemi:{cor:'#ffe2c6', baixo:'#4a3b2a', forca:.95}, sol:{cor:'#ffd2a4', forca:1.3, dx:-11, dz:-4}, heroi:.8,
+    raios:false, centro:[0, 4.6]},
+  cemiterio: {nome:'Cemitério dos Esqueletos', titulo:'Cemitério', kits:['CemiterioKit'], inimigos:['Esqueleto'], chao:'#2b3426', portal:'#7dffa8', nivel:1,
+    ceu:'#0e121c', hemi:{cor:'#5d6ea2', baixo:'#1d1b15', forca:.62}, sol:{cor:'#9fb4ff', forca:.95, dx:-9, dz:-7}, heroi:1.4,
+    raios:true, centro:[0, 3],
+    onda:{nome:'Noite', primeira:'Os mortos acordam…', pausar:'Pausar mortos', soltar:'Soltar mortos', cheio:'Todas as covas estão abertas'}},
+  floresta: {nome:'Floresta dos Goblins', titulo:'Floresta', kits:['FlorestaKit'], inimigos:['Goblin', 'GoblinFacas', 'GoblinBruto'], chao:'#2f4a26',
+    portal:'#b6ff6a', nivel:4, ceu:'#7fa596', hemi:{cor:'#e2f2d6', baixo:'#2c3a1f', forca:.9}, sol:{cor:'#fff0c8', forca:1.35, dx:-8, dz:-9},
+    heroi:.8, raios:false, centro:[0, .6],
+    onda:{nome:'Onda', primeira:'Os goblins saem das tendas!', pausar:'Pausar goblins', soltar:'Soltar goblins', cheio:'Nenhuma tenda livre agora'}},
+};
+let MAPA = {tiles:[], itens:[], covas:[], tendas:[], portais:[], colisao:{circulos:[], caixas:[]}, limites:{x:14.3, z:12.3}, inicio:[0, 4.6, Math.PI]};
+let MAPA_ID = null, CFG = MAPAS.cidade;
+const mapaG = new THREE.Group(); scene.add(mapaG); // todo o cenário do mapa atual (sai inteiro na viagem)
+const KITS = {}, kit = {};
+const covas = [], tendas = [], luzesMapa = [], corvos = [], portais = [];
+const Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3();
+// as peças de um kit, com a geometria já no lugar (guardadas: voltar a um mapa não refaz nada)
+function pecasDoKit(nomeKit) {
+  if (KITS[nomeKit]) return KITS[nomeKit];
+  const raiz = tpl[nomeKit].scene, pecas = {}; raiz.updateMatrixWorld(true);
+  for (const no of raiz.children) {
+    const partes = [];
+    no.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) partes.push({geo:o.geometry.clone().applyMatrix4(o.matrixWorld), mat:o.material}); });
+    pecas[no.name] = {no, partes, info:META[nomeKit].pieces[no.name] || {}};
+  }
+  return KITS[nomeKit] = pecas;
+}
+function usarKits(nomes) {
+  for (const k of Object.keys(kit)) delete kit[k];
+  for (const n of ['ComumKit', ...nomes]) Object.assign(kit, pecasDoKit(n));
+}
+function luzDoKit(nome, x, z, r, s, y0 = 0) {
+  if (nome.includes('Portal')) return; // o portal ganha a luz da cor do destino em criarPortal
+  for (const L of kit[nome]?.info.lights || []) {
+    const lx = L.pos[0] * s, ly = L.pos[2] * s, lz = -L.pos[1] * s, c = Math.cos(r), sn = Math.sin(r);
+    luzesMapa.push({pos:new THREE.Vector3(x + lx * c + lz * sn, y0 + ly, z - lx * sn + lz * c), cor:new THREE.Color(L.color), alcance:L.range * 1.6,
+      forca:L.color === '#ffb24a' ? 2.2 : L.color === '#ffd27a' ? 3.2 : L.color === '#ffcf7a' ? 2.2 : 2.6, pisca:['#ffb24a', '#ff8a2a', '#ff3b2a'].includes(L.color),
+      fase:Math.random() * 9, desde:L.from_s, cova:null});
+  }
+}
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(160, 160).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({color:'#2b3426'}));
+chao.position.y = -.03; chao.receiveShadow = true; scene.add(chao);
+function montarMapa() {
+  usarKits(CFG.kits);
+  const grupos = {};
+  const pegar = (p) => grupos[p] ||= [];
+  for (const t of MAPA.tiles) if (!t.p.includes('Rise')) pegar(t.p).push(t);
+  for (const it of MAPA.itens) if (!it.crow) pegar(it.p).push(it);
+  for (const [p, lista] of Object.entries(grupos)) {
+    const k = kit[p]; if (!k) { console.warn('peça ausente', p); continue; }
+    for (const parte of k.partes) {
+      const im = new THREE.InstancedMesh(parte.geo, parte.mat, lista.length);
+      lista.forEach((e, i) => { Q.setFromAxisAngle(Y, e.r); P3.set(e.x, e.y || 0, e.z); S3.setScalar(e.s || 1); M4.compose(P3, Q, S3); im.setMatrixAt(i, M4); });
+      im.instanceMatrix.needsUpdate = true; im.computeBoundingSphere();
+      im.receiveShadow = true; im.castShadow = !p.includes('Ground') && !p.includes('Path') && !p.includes('Cobble') && !p.includes('Dirt');
+      mapaG.add(im);
+    }
+    for (const e of lista) luzDoKit(p, e.x, e.z, e.r, e.s || 1, e.y || 0);
+  }
+  for (const c of MAPA.covas) {
+    const k = kit[c.p], obj = SkeletonUtils.clone(k.no);
+    obj.position.set(c.x, 0, c.z); obj.rotation.y = c.r; mapaG.add(obj);
+    obj.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.receiveShadow = true; } });
+    const mixer = new THREE.AnimationMixer(obj), clip = tpl.CemiterioKit.clips.find(a => a.name === c.p + '_Open');
+    const ac = mixer.clipAction(clip); ac.setLoop(THREE.LoopOnce, 1); ac.clampWhenFinished = true; ac.play(); ac.paused = true; ac.time = 0; mixer.update(0);
+    const info = k.info.clips.Open;
+    const cova = {id:c.id, x:c.x, z:c.z, r:c.r, obj, mixer, ac, dur:clip.duration, burst:info.burst_s, estado:'fechada', t0:-99, livre:0, ocupante:null};
+    luzesMapa.push({pos:new THREE.Vector3(c.x, -.4, c.z), cor:new THREE.Color('#7dffa8'), alcance:4.5, forca:0, pisca:false, fase:0, cova});
+    covas.push(cova);
+  }
+  for (const t of MAPA.tendas || []) tendas.push({...t, livre:0});
+  for (const it of MAPA.itens) if (it.crow) {
+    const g = new THREE.Group(); for (const parte of kit[it.p].partes) g.add(new THREE.Mesh(parte.geo, parte.mat));
+    g.position.set(it.x, it.y || 0, it.z); g.rotation.y = it.r; mapaG.add(g);
+    corvos.push({g, casa:g.position.clone(), r:it.r, voando:0, v:new THREE.Vector3(), volta:0});
+  }
+  for (const p of MAPA.portais || []) criarPortal(p);
+}
+function desmontarMapa() {
+  for (const o of [...mapaG.children]) {
+    mapaG.remove(o);
+    if (o.isInstancedMesh) o.dispose();
+    o.traverse(q => { if (q.userData.descartar) { q.geometry.dispose(); q.material.dispose(); } });
+  }
+  for (const p of portais) p.tag.remove();
+  covas.length = 0; tendas.length = 0; luzesMapa.length = 0; corvos.length = 0; portais.length = 0; zerarLuzes();
+}
+// ---- portais: o arco vem do kit; o redemoinho da cor do destino é um shader no vão do arco
+function matPortal(cor, centro) {
+  return new THREE.ShaderMaterial({uniforms:{t:{value:0}, cor:{value:cor.clone()}, c:{value:centro}}, transparent:true, depthWrite:false, side:THREE.DoubleSide,
+    vertexShader:'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader:`uniform float t; uniform vec3 cor; uniform float c; varying vec2 vP;
+      void main(){
+        vec2 d = vP - vec2(0.0, c); float r = length(d * vec2(1.0, .72)); float a = atan(d.y, d.x);
+        float s1 = sin(a * 3.0 + r * 6.0 - t * 3.4) * .5 + .5, s2 = sin(a * 5.0 - r * 9.0 + t * 2.3) * .5 + .5;
+        float miolo = smoothstep(1.4, .0, r), borda = smoothstep(.55, 1.25, r);
+        vec3 col = mix(cor * .28, cor * 1.05, s1 * .65 + s2 * .35) * (.75 + .45 * borda) + cor * pow(miolo, 2.0) * .35;
+        gl_FragColor = vec4(col, .62 + .2 * s1);
+      }`});
+}
+function criarPortal(p) {
+  const peca = kit[p.destino ? 'SM_Bld_Portal_01' : 'SM_Bld_Portal_Sealed_01'], info = peca?.info.portal || {hw:1.02, z0:.42, za:3.05, r:1.02};
+  const g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = p.r; mapaG.add(g); g.updateMatrixWorld(true);
+  let disco = null, cor = null;
+  if (p.destino) {
+    cor = new THREE.Color(MAPAS[p.destino].portal);
+    const hw = info.hw - .03, sh = new THREE.Shape();
+    sh.moveTo(-hw, info.z0); sh.lineTo(hw, info.z0); sh.lineTo(hw, info.za); sh.absarc(0, info.za, hw, 0, Math.PI, false); sh.lineTo(-hw, info.z0);
+    disco = new THREE.Mesh(new THREE.ShapeGeometry(sh, 20), matPortal(cor, (info.z0 + info.za + info.r) / 2));
+    disco.userData.descartar = true; disco.renderOrder = 4; g.add(disco);
+    luzesMapa.push({pos:g.localToWorld(new THREE.Vector3(0, 1.9, .8)), cor, alcance:7.5, forca:2.8, pisca:false, fase:0, portal:true});
+  }
+  const tag = document.createElement('div'); tag.className = 'portalTag' + (p.destino ? '' : ' breve');
+  tag.innerHTML = p.destino ? `<b>${MAPAS[p.destino].nome}</b><small>${p.destino === 'cidade' ? 'Voltar para a cidade' : 'Nível ' + MAPAS[p.destino].nivel + '+'}</small>`
+    : '<b>Em breve</b><small>Novo mapa de caça</small>';
+  if (cor) tag.style.setProperty('--cor', '#' + cor.getHexString());
+  $('#portaisTags').appendChild(tag);
+  portais.push({...p, g, disco, info, tag, cor, proxFagulha:0});
+}
+// dentro do vão de um portal? (coordenadas do portal: x ao longo do arco, z atravessando)
+function noPortal(p, folga = 0) {
+  const dx = H.pos.x - p.x, dz = H.pos.z - p.z, c = Math.cos(p.r), s = Math.sin(p.r);
+  const lx = dx * c - dz * s, lz = dx * s + dz * c;
+  return Math.abs(lx) < .95 + folga && Math.abs(lz) < .55 + folga;
+}
+function atualizarPortais() {
+  for (const p of portais) {
+    if (!p.disco) continue;
+    p.disco.material.uniforms.t.value = T;
+    if (!semTela && T > p.proxFagulha && Math.abs(p.x - alvoCam.x) < 16 && Math.abs(p.z - alvoCam.z) < 16) {
+      p.proxFagulha = T + .09;
+      const q = p.g.localToWorld(new THREE.Vector3(rr(-.9, .9), rr(.5, 3.6), rr(-.1, .1))), k = p.cor;
+      ALMAS.emitir({x:q.x, y:q.y, z:q.z, vx:rr(-.15, .15), vy:rr(.3, .8), vz:rr(-.15, .15), vida:rr(.7, 1.3), s0:rr(.08, .15), s1:.01, c:[k.r * 2, k.g * 2, k.b * 2], a:.8});
+    }
+  }
+}
+// pool de luzes do cenário: as mais perto da câmera acendem (o número de luzes nunca muda). Uma luz que já está acesa
+// tem preferência sobre outra quase tão perto, e a troca acontece em fade, para nada ficar piscando quando a câmera anda.
+const poolLuz = [0, 1, 2, 3, 4].map(() => { const l = new THREE.PointLight('#fff', 0, 6, 1.6); scene.add(l); return {l, L:null, k:0}; });
+function zerarLuzes() { for (const s of poolLuz) { if (s.L) s.L.slot = null; s.L = null; s.k = 0; s.l.intensity = 0; } }
+function luzesDoCenario(dt) {
+  for (const L of luzesMapa) {
+    let f = L.forca;
+    if (L.cova) { const c = L.cova; f = c.estado === 'fechada' ? 0 : 3.2 * Math.min(1, Math.max(0, (T - c.t0 - c.burst) / .3)) * (0.85 + .15 * Math.sin(T * 7 + c.id)); }
+    else if (L.portal) f *= .85 + .15 * Math.sin(T * 3.1);
+    else if (L.pisca) f *= .86 + .1 * Math.sin(T * 13 + L.fase) + .06 * Math.sin(T * 29 + L.fase * 2);
+    L.agora = f; L.d = L.pos.distanceToSquared(alvoCam) / Math.max(.2, f) * (L.slot ? .6 : 1);
+  }
+  const quer = new Set(luzesMapa.filter(L => L.agora > .01).sort((a, b) => a.d - b.d).slice(0, poolLuz.length));
+  for (const s of poolLuz) if (s.L && !quer.has(s.L)) { s.k -= dt * 3; if (s.k <= 0) { s.L.slot = null; s.L = null; s.k = 0; } }
+  for (const L of quer) if (!L.slot) { const s = poolLuz.find(q => !q.L); if (s) { s.L = L; L.slot = s; s.k = 0; } }
+  for (const s of poolLuz) {
+    if (!s.L) { s.l.intensity = 0; continue; }
+    if (quer.has(s.L)) s.k = Math.min(1, s.k + dt * 3);
+    s.l.position.copy(s.L.pos); s.l.color.copy(s.L.cor); s.l.distance = s.L.alcance; s.l.intensity = s.L.agora * s.k;
+  }
+}
+
+// céu e luz do mapa atual (nenhum mapa tem neblina)
+const SOL = {dx:-9, dz:-7};
+function aplicarClima() {
+  CEU.set(CFG.ceu); scene.background.copy(CEU);
+  HEMI.cor = CFG.hemi.cor; HEMI.forca = CFG.hemi.forca; hemi.color.set(HEMI.cor); hemi.groundColor.set(CFG.hemi.baixo); hemi.intensity = HEMI.forca;
+  lua.color.set(CFG.sol.cor); lua.intensity = CFG.sol.forca; SOL.dx = CFG.sol.dx; SOL.dz = CFG.sol.dz; luzHeroi.intensity = CFG.heroi;
+  chao.material.color.set(CFG.chao);
+  raioT = 0; proxRaio = T + 9;
+  document.title = `Rupterya · ${CFG.nome}`;
+  canvas.setAttribute('aria-label', `${CFG.nome} em 3D, visto de cima`);
+  $('#bErguer').disabled = !CFG.onda; $('#bPausa').disabled = !CFG.onda;
+  $('#bPausa').textContent = CFG.onda ? (pausaIA ? CFG.onda.soltar : CFG.onda.pausar) : 'Pausar monstros';
+}
+
+// ---------------------------------------------------------------- partículas simples: almas (verde, aditivo) e poeira
+function particulas(max, aditivo) {
+  const geo = new THREE.BufferGeometry(), pos = new Float32Array(max * 3), cor = new Float32Array(max * 4), tam = new Float32Array(max);
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('rgba', new THREE.BufferAttribute(cor, 4)); geo.setAttribute('size', new THREE.BufferAttribute(tam, 1));
+  const mat = new THREE.ShaderMaterial({uniforms:{escala:{value:600}}, transparent:true, depthWrite:false, blending:aditivo ? THREE.AdditiveBlending : THREE.NormalBlending,
+    vertexShader:'attribute float size; attribute vec4 rgba; varying vec4 vC; uniform float escala; void main(){ vC = rgba; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_PointSize = size * escala / max(.1, -mv.z); gl_Position = projectionMatrix * mv; }',
+    fragmentShader:'varying vec4 vC; void main(){ vec2 d = gl_PointCoord - .5; float a = smoothstep(.5, 0., length(d)); gl_FragColor = vec4(vC.rgb, vC.a * a); }'});
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 6; scene.add(pts);
+  const vivas = [];
+  return {mat, emitir(p) { if (vivas.length < max) vivas.push(Object.assign({t:0}, p)); },
+    update(dt) {
+      let n = 0;
+      for (let i = vivas.length - 1; i >= 0; i--) {
+        const p = vivas[i]; p.t += dt; if (p.t >= p.vida) { vivas.splice(i, 1); continue; }
+        p.vy -= (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < .02) { p.y = .02; p.vy *= -.2; }
+        const u = p.t / p.vida;
+        pos[n * 3] = p.x; pos[n * 3 + 1] = p.y; pos[n * 3 + 2] = p.z;
+        cor[n * 4] = p.c[0]; cor[n * 4 + 1] = p.c[1]; cor[n * 4 + 2] = p.c[2]; cor[n * 4 + 3] = p.a * (1 - u) * Math.min(1, p.t * 8); tam[n] = p.s0 + (p.s1 - p.s0) * u; n++;
+      }
+      geo.setDrawRange(0, n); for (const k of ['position', 'rgba', 'size']) geo.attributes[k].needsUpdate = true;
+      mat.uniforms.escala.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
+    }};
+}
+const ALMAS = particulas(500, true), POEIRA = particulas(400, false);
+const rr = (a, b) => a + Math.random() * (b - a);
+function almas(p, n = 18) { for (let i = 0; i < n; i++) ALMAS.emitir({x:p.x + rr(-.35, .35), y:rr(.2, 1.2), z:p.z + rr(-.35, .35), vx:rr(-.3, .3), vy:rr(.6, 1.8), vz:rr(-.3, .3), vida:rr(.8, 1.6), s0:rr(.12, .26), s1:.02, c:[.7, 2.2, 1.2], a:.9}); }
+function poeiraEm(p, n = 26, cor = [.36, .3, .24]) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = rr(.6, 2.4); POEIRA.emitir({x:p.x + Math.cos(a) * .3, y:rr(.05, .4), z:p.z + Math.sin(a) * .3, vx:Math.cos(a) * v, vy:rr(.3, 1.6), vz:Math.sin(a) * v, g:2.5, vida:rr(.6, 1.2), s0:rr(.25, .45), s1:rr(.7, 1.1), c:cor, a:.55}); } }
+
+// ---------------------------------------------------------------- animação (pesos em rampa; cowboy em duas camadas)
+const BAIXO = new Set(['Hips', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']);
+const osso = t => t.name.slice(0, t.name.lastIndexOf('.'));
+const sub = (c, baixo, nome) => new THREE.AnimationClip(nome, c.duration, c.tracks.filter(t => BAIXO.has(osso(t)) === baixo));
+const LOCO = ['Idle', 'Walk', 'Run'], CIMA = ['Aim', 'Shoot', 'Reload'];
+class Anim {
+  constructor(root, clips, camadas) {
+    this.mixer = new THREE.AnimationMixer(root); this.a = {}; this.camadas = camadas;
+    this.dur = Object.fromEntries(clips.map(c => [c.name, c.duration]));
+    for (const c of clips) {
+      const loop = LOCO.includes(c.name) || c.name === 'Aim';
+      if (camadas && LOCO.includes(c.name)) { this.novo('L:' + c.name, sub(c, true, 'L:' + c.name), true); this.novo('U:' + c.name, sub(c, false, 'U:' + c.name), true); }
+      else if (camadas && CIMA.includes(c.name)) this.novo('U:' + c.name, sub(c, false, 'U:' + c.name), loop);
+      else this.novo(c.name, c, loop);
+    }
+    this.loco = 'Idle'; this.full = null; this.cima = null; this.mira = false; this.alvos(.01);
+  }
+  novo(nome, clip, loop) {
+    const a = this.mixer.clipAction(clip);
+    a.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity); a.clampWhenFinished = !loop;
+    a.w = 0; a.tw = 0; a.fade = .15; a.setEffectiveWeight(0); a.play(); this.a[nome] = a;
+  }
+  alvos(fade = .15) {
+    const q = {};
+    if (this.full) q[this.full] = 1;
+    else if (this.camadas) { q['L:' + this.loco] = 1; q['U:' + (this.cima || (this.mira ? 'Aim' : this.loco))] = 1; }
+    else q[this.loco] = 1;
+    for (const [n, a] of Object.entries(this.a)) { a.tw = q[n] || 0; a.fade = fade; }
+  }
+  cortar() { for (const a of Object.values(this.a)) { a.w = a.tw; a.setEffectiveWeight(a.w); } }
+  setLoco(n, ts = 1) {
+    if (n !== this.loco) { this.loco = n; this.alvos(.2); }
+    for (const k of this.camadas ? ['L:' + n, 'U:' + n] : [n]) this.a[k].timeScale = ts;
+  }
+  setMira(m) { if (m !== this.mira) { this.mira = m; this.alvos(.12); } }
+  tocar(n, fade = .1) {
+    const cima = this.camadas && CIMA.includes(n), a = this.a[cima ? 'U:' + n : n];
+    if (!a) return 0;
+    a.reset(); a.timeScale = 1; a.play();
+    if (cima) this.cima = n; else { this.full = n; this.cima = null; }
+    this.alvos(fade); return this.dur[n];
+  }
+  soltar() { this.full = null; this.cima = null; this.alvos(.25); }
+  update(dt) {
+    if (this.full && this.full !== 'Die' && this.full !== 'Rise' && this.a[this.full].time >= this.dur[this.full] - 1e-3) { this.full = null; this.alvos(.18); }
+    if (this.cima && this.cima !== 'Aim' && this.a['U:' + this.cima].time >= this.dur[this.cima] - 1e-3) { this.cima = null; this.alvos(.12); }
+    if (this.camadas) this.a['U:' + this.loco].time = this.a['L:' + this.loco].time;
+    for (const a of Object.values(this.a)) {
+      if (a.w !== a.tw) { const s = dt / a.fade; a.w = a.tw > a.w ? Math.min(a.tw, a.w + s) : Math.max(a.tw, a.w - s); }
+      a.setEffectiveWeight(a.w);
+    }
+    this.mixer.update(dt);
+  }
+}
+
+// ---------------------------------------------------------------- estado
+let T = 0, heroi = null, pausaIA = false, noite = 0, abatidos = 0, proxNoite = 2.5, fila = 0, tremor = 0, semRecarga = false, lento = 1, lentoAte = 0;
+let ceuSangue = 0, ceuMostrado = 0, raioT = 0, proxRaio = 9;
+const herois = {}, esqs = [], bolas = [], fx = [], pend = [], dinas = [], marcas = [];
+const H = {pos:new THREE.Vector3(0, 0, 10.5), rot:Math.PI, alvoRot:Math.PI, vel:0, vida:100, vidaMax:100, mana:100, manaMax:100, vivo:true, iframes:0, mira:new THREE.Vector3(0, 0, 6), miraAte:0};
+const C = {balas:6, recarga:0, prox:0, esq:null, acao:0, muz:new THREE.Vector3(-.2, 1.35, .6), dina:null};
+const Mg = {ocupado:0, buff:-99, buffT0:-99, buffOn:false, orbe:new THREE.Vector3(), ult:null};
+const Mo = {ocupado:0, preso:0, combo:0, fimGolpe:-9, salto:null, dourado:-99, douradoOn:false, mat:null, ouro:null, anel:null};
+let flashOuro = 0;
+const explosoes = [], chuvas = [];
+const BUFF_DUR = META.Mago.clips.CastBuff.buff_dur_s || 60;
+const agendar = (t, f) => pend.push({t, f});
+const angulo = p => Math.atan2(p.x - H.pos.x, p.z - H.pos.z);
+const frente = r => new THREE.Vector3(Math.sin(r), 0, Math.cos(r));
+const difAng = (a, b) => ((a - b + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+const alvoCam = new THREE.Vector3(0, 0, 10.5), tmp = new THREE.Vector3();
+function noAlcance(p, max, min = 0) {
+  const v = p.clone().sub(H.pos); v.y = 0; const d = v.length();
+  if (d < min) { if (d < .01) v.copy(frente(H.rot)); v.setLength(min); } else if (d > max) v.setLength(max);
+  return H.pos.clone().add(v);
+}
+
+// ---------------------------------------------------------------- colisão com o cenário
+let COL = MAPA.colisao, LIM = MAPA.limites; // trocam com o mapa
+function resolver(p, raio, ignorarCova = -1) {
+  for (const [x, z, r] of COL.circulos) {
+    const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = r + raio;
+    if (d < m && d > 1e-4) { p.x = x + dx / d * m; p.z = z + dz / d * m; }
+  }
+  for (const b of COL.caixas) {
+    if (b.cova === ignorarCova && ignorarCova >= 0) continue;
+    const qx = Math.max(b.x0, Math.min(p.x, b.x1)), qz = Math.max(b.z0, Math.min(p.z, b.z1)), dx = p.x - qx, dz = p.z - qz, d = Math.hypot(dx, dz);
+    if (d < raio) {
+      if (d > 1e-4) { p.x = qx + dx / d * raio; p.z = qz + dz / d * raio; }
+      else { const e = [p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z], i = e.indexOf(Math.min(...e));
+        if (i === 0) p.x = b.x0 - raio; else if (i === 1) p.x = b.x1 + raio; else if (i === 2) p.z = b.z0 - raio; else p.z = b.z1 + raio; }
+    }
+  }
+  p.x = Math.max(-LIM.x, Math.min(LIM.x, p.x)); p.z = Math.max(-LIM.z, Math.min(LIM.z, p.z));
+}
+
+// ---------------------------------------------------------------- HUD
+const popEl = $('#pops'), pops = [];
+function pop(txt, p, cor = '#fff4d6', grande = false) {
+  if (semTela) return;
+  const el = document.createElement('span'); el.textContent = txt; el.style.color = cor; if (grande) el.style.fontSize = '25px';
+  popEl.appendChild(el); pops.push({el, p:p.clone().add(new THREE.Vector3(0, 1.9, 0)), t:0});
+}
+let msgT = 0; function mensagem(t, dur = 2.2) { const m = $('#msg'); m.textContent = t; m.style.opacity = 1; msgT = dur; }
+let feridaT = 0;
+function hudBalas() {
+  $('#balas').innerHTML = heroi?.nome === 'Cowboy' ? Array.from({length:6}, (_, i) => `<b class="${i >= C.balas ? 'vazia' : ''}${i === 0 && C.balas >= 1 ? ' cabeca' : ''}"></b>`).join('') : '';
+}
+const HAB = {
+  Mago: [
+    {nome:'Bola de fogo', tecla:'1 · clique', ico:'1', cd:0, f:() => lancarFogo(H.mira)},
+    {nome:'Gelo em área', tecla:'2 · botão dir.', ico:'2', cd:3.5, f:() => gelo(), cls:'gelo'},
+    {nome:'Orbes de fogo', tecla:'3 · Q', ico:'3', cd:10, f:() => buff()},
+    {nome:'Chuva de meteoros', tecla:'4 · F', ico:'4', cd:24, f:() => chuva(), sup:true},
+  ],
+  Cowboy: [
+    {nome:'Tiro', tecla:'1 · clique', ico:'1', cd:0, f:() => atirar()},
+    {nome:'Mortal', tecla:'2 · Espaço', ico:'2', cd:2.5, f:() => esquivar()},
+    {nome:'Dinamite', tecla:'3 · Q', ico:'3', cd:6, f:() => dinamite(), cls:'din'},
+    {nome:'Olho morto', tecla:'4 · F', ico:'4', cd:24, f:() => olhoMorto(), sup:true},
+  ],
+  Monge: [
+    {nome:'Palmas', tecla:'1 · clique', ico:'1', cd:0, f:() => palmas()},
+    {nome:'Cem palmas', tecla:'2 · botão dir.', ico:'2', cd:6, f:() => cemPalmas(), curto:'Cem palmas'},
+    {nome:'Salto da palma', tecla:'3 · Q', ico:'3', cd:7, f:() => saltoPalma()},
+    {nome:'Corpo dourado', tecla:'4 · F', ico:'4', cd:30, f:() => corpoDourado(), sup:true, curto:'Dourado'},
+  ],
+};
+const pronto = {Mago:[0, 0, 0, 0], Cowboy:[0, 0, 0, 0], Monge:[0, 0, 0, 0]};
+let avisoMana = 0;
+function usar(i) {
+  if (!heroi || !H.vivo) return;
+  const n = heroi.nome, h = HAB[n][i];
+  if (!semRecarga && T < pronto[n][i]) { negar(i); return; }
+  const custo = semRecarga ? 0 : CUSTO[n][i];
+  if (custo && H.mana < custo) { negar(i); if (T > avisoMana) { pop('sem mana', H.pos, '#8cc4ff'); avisoMana = T + .8; } return; }
+  if (montado) montar(false);
+  if (h.f()) {
+    if (h.cd) pronto[n][i] = T + (semRecarga ? 0 : h.cd); H.mana -= custo; if (i === 3) { SAVE.stats.supremas++; salvar(); }
+    if (ONLINE.sala) enviarSala({t:'a', i:EU.id, k:i, x:Math.round(H.mira.x * 100), z:Math.round(H.mira.z * 100), c:n === 'Monge' ? Mo.combo : 0, f:n === 'Mago' && Mg.buff > T ? 1 : 0});
+  }
+}
+function negar(i) { const el = document.querySelector(`.hab[data-i="${i}"]`); if (!el) return; el.classList.remove('nao'); void el.offsetWidth; el.classList.add('nao'); }
+const AJUDA = {
+  Mago: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> bola de fogo · <b>2 / botão dir. / Espaço</b> gelo</div><div><b>3 / Q</b> orbes de fogo · <b>4 / F</b> chuva de meteoros</div><div><b>H</b> troca de herói</div>`,
+  Cowboy: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> tiro (o 6º é na cabeça) · <b>R</b> recarrega</div><div><b>2 / botão dir. / Espaço</b> mortal para onde o mouse aponta · <b>3 / Q</b> dinamite</div><div><b>4 / F</b> olho morto · <b>H</b> troca de herói</div>`,
+  Monge: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> palmas (3 golpes; segure para emendar) · <b>2 / botão dir. / Espaço</b> cem palmas</div><div><b>3 / Q</b> salto da palma até o mouse · <b>4 / F</b> corpo dourado</div><div><b>H</b> troca de herói</div>`,
+};
+function hudHeroi() {
+  const n = heroi.nome;
+  $('#nome').textContent = n;
+  $('#sub').textContent = {Cowboy:'Seis tiros, dinamite e o olho morto', Mago:'Fogo, gelo e chuva de meteoros', Monge:'Palmas, cem palmas e corpo dourado'}[n];
+  $('#help').innerHTML = AJUDA[n];
+  $('#habs').innerHTML = HAB[n].map((h, i) => `<button class="hab ${h.sup ? 'sup' : ''} ${h.cls || ''}" data-i="${i}" data-h="${n}" aria-label="${h.nome}">
+    <span class="ico">${h.ico}</span><span class="n">${h.sup ? 'Suprema · ' : ''}${h.nome}</span><span class="k">${h.tecla}</span><span class="cd"></span><span class="s"></span>${CUSTO[n][i] ? `<span class="mc">${CUSTO[n][i]}</span>` : ''}</button>`).join('')
+    + ['pocao_vida', 'pocao_mana'].map((id, j) => `<button class="hab pocao" data-pocao="${id}" aria-label="${ITENS[id].nome}">${ic(ITENS[id].ic)}<span class="q" id="q_${id}">0</span><span class="k">${5 + j}</span></button>`).join('');
+  hudNivel();
+  for (let i = 0; i < 4; i++) $('#t' + (i + 1)).textContent = HAB[n][i].curto || HAB[n][i].nome.split(' ')[0];
+  for (const b of document.querySelectorAll('[data-h]')) if (!b.classList.contains('hab')) b.classList.toggle('on', b.dataset.h === n);
+  hudBalas();
+}
+$('#habs').addEventListener('click', e => { const b = e.target.closest('.hab'); if (!b) return; if (b.dataset.pocao) usarPocao(b.dataset.pocao); else usar(+b.dataset.i); canvas.focus(); });
+const tbs = [1, 2, 3, 4].map(i => document.getElementById('t' + i));
+function hudHabs() {
+  const n = heroi.nome;
+  document.querySelectorAll('.hab[data-i]').forEach((el, i) => {
+    const h = HAB[n][i], resto = semRecarga ? 0 : Math.max(0, pronto[n][i] - T), p = h.cd ? resto / h.cd : 0;
+    el.style.setProperty('--p', p.toFixed(3));
+    const s = resto > 0 ? Math.ceil(resto) + '' : '';
+    const sEl = el.querySelector('.s'); if (sEl.textContent !== s) sEl.textContent = s;
+    if (h.sup) el.classList.toggle('pronta', resto <= 0);
+    const tb = tbs[i]; tb.style.setProperty('--p', p.toFixed(3)); if (h.sup) tb.classList.toggle('pronta', resto <= 0);
+    const sem = H.mana < CUSTO[n][i]; if (el.classList.contains('semMana') !== sem) { el.classList.toggle('semMana', sem); tb.classList.toggle('semMana', sem); }
+  });
+  for (const id of ['pocao_vida', 'pocao_mana']) { const q = document.getElementById('q_' + id), c = String(contar(id)); if (q && q.textContent !== c) q.textContent = c; }
+}
+
+// ---------------------------------------------------------------- heróis
+function montarHerois() {
+  for (const n of ['Cowboy', 'Mago', 'Monge']) { const h = criar(n); h.anim = new Anim(h.root, tpl[n].clips, n === 'Cowboy'); h.g.visible = false; herois[n] = h; }
+  // golden body: same palette read as luminance and tinted gold, glowing (shared by every Monge mesh)
+  Mo.mat = tpl.Monge.mat; Mo.ouro = Mo.mat.clone();
+  Mo.ouro.color.set('#ffc94a'); Mo.ouro.emissive = new THREE.Color('#ff9a1a'); Mo.ouro.emissiveIntensity = .45; Mo.ouro.metalness = .3; Mo.ouro.roughness = .35;
+  Mo.ouro.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+    '#include <map_fragment>\n diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.299, .587, .114))) * 1.6;'); };
+  Mo.anel = new THREE.Mesh(new THREE.RingGeometry(.62, .86, 40).rotateX(-Math.PI / 2), brilho('#ffc23a', 1.8));
+  Mo.anel.material.transparent = true; Mo.anel.material.opacity = .5; Mo.anel.material.depthWrite = false; Mo.anel.material.blending = THREE.AdditiveBlending;
+  Mo.anel.visible = false; scene.add(Mo.anel);
+  const tmp2 = criar('Cowboy'), mx = new THREE.AnimationMixer(tmp2.root);
+  mx.clipAction(tpl.Cowboy.clips.find(c => c.name === 'Aim')).play(); mx.update(0); tmp2.g.updateMatrixWorld(true);
+  tmp2.sock('MuzzleSocket').getWorldPosition(C.muz); scene.remove(tmp2.g);
+  const d = kit.SM_Prop_Dynamite_01, g = new THREE.Group();
+  for (const p of d.partes) g.add(new THREE.Mesh(p.geo, p.mat));
+  const faisca = new THREE.Mesh(new THREE.IcosahedronGeometry(.03, 0), brilho('#ffcf6a', 3)); faisca.position.set(.05, .19, .02); g.add(faisca);
+  g.visible = false; C.dina = {g, faisca};
+}
+function trocar(n) {
+  if (heroi?.nome === n) return;
+  if (heroi) heroi.g.visible = false;
+  heroi = herois[n]; heroi.g.visible = true;
+  heroi.anim.soltar(); heroi.anim.setLoco('Idle'); heroi.anim.cortar(); // the hero just appeared: no blend from a stale (bind) pose
+  C.esq = null; C.recarga = 0; C.acao = 0; Mg.ocupado = 0; H.iframes = 0; soltarDinamite();
+  Mo.ocupado = Mo.preso = 0; Mo.salto = null; if (Mo.douradoOn) fimDourado(false);
+  if (montado) montar(false);
+  if (!H.vivo) { heroi.anim.tocar('Die', .01); heroi.anim.cortar(); }
+  const fm = H.manaMax ? H.mana / H.manaMax : 1; // each hero has its own mana pool: keep the same fraction when switching
+  hudHeroi(); recalcular();
+  if (Number.isFinite(fm)) H.mana = Math.min(H.manaMax, fm * H.manaMax);
+  avisarLobby(); ONLINE.sala?.atualizar({heroi:n});
+}
+function muzzle() { heroi.g.position.copy(H.pos); heroi.g.rotation.y = H.rot; heroi.g.updateMatrixWorld(true); return heroi.g.localToWorld(C.muz.clone()); }
+const ocupadoCow = () => C.recarga > 0 || C.esq || C.acao > T;
+function alvoNaLinha(o, dir, alcance = 15) {
+  let alvo = null, perto = alcance;
+  for (const e of esqs) {
+    if (e.morto || e.estado === 'subindo') continue;
+    const v = e.g.position.clone().sub(H.pos), proj = v.dot(dir);
+    if (proj <= 0 || proj > perto) continue;
+    const lat = Math.sqrt(Math.max(0, v.lengthSq() - proj * proj));
+    if (lat < Math.max(.42, Math.tan(.07) * proj)) { perto = proj; alvo = e; }
+  }
+  return {alvo, perto};
+}
+function atirar() {
+  if (!H.vivo || heroi.nome !== 'Cowboy' || ocupadoCow() || T < C.prox) return false;
+  if (C.balas <= 0) { recarregar(); return false; }
+  H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.1;
+  const cabeca = C.balas === 1; C.balas--; C.prox = T + .27; hudBalas();
+  heroi.anim.tocar('Shoot');
+  const o = muzzle(), dir = frente(H.rot), {alvo, perto} = alvoNaLinha(o, dir);
+  const fim = o.clone().addScaledVector(dir, alvo ? perto : 15); fim.y = alvo ? o.y * .85 : o.y;
+  tracer(o, fim); flash(o);
+  if (alvo) { alvo.dano(cabeca ? 90 : 26, cabeca); if (cabeca) mensagem('Na cabeça!', 1.0); }
+  if (C.balas === 0) agendar(.3, recarregar);
+  return true;
+}
+function recarregar() {
+  if (!H.vivo || heroi.nome !== 'Cowboy' || ocupadoCow() || C.balas >= 6) return;
+  C.recarga = heroi.anim.tocar('Reload');
+  agendar(META.Cowboy.clips.Reload.ammo_s, () => { if (C.recarga > 0) { C.balas = 6; hudBalas(); } });
+}
+function esquivar() {
+  if (!H.vivo || heroi.nome !== 'Cowboy' || C.esq || C.acao > T) return false;
+  // salto mortal para a frente, na direção do mouse (ou do joystick, no toque)
+  const dir = new THREE.Vector3(H.mira.x - H.pos.x, 0, H.mira.z - H.pos.z);
+  if (dir.lengthSq() < .04) dir.copy(frente(H.rot)); dir.normalize();
+  H.rot = H.alvoRot = Math.atan2(dir.x, dir.z);
+  const dur = heroi.anim.tocar('Dodge', .06);
+  C.esq = {t:0, dur, de:H.pos.clone(), dir}; H.iframes = dur; C.recarga = 0;
+  return true;
+}
+// 3: dinamite — pega no cinto, arremessa em arco, quica e explode
+function soltarDinamite() { if (C.dina?.g.parent) C.dina.g.parent.remove(C.dina.g); if (C.dina) C.dina.g.visible = false; }
+function dinamite() {
+  if (!H.vivo || heroi.nome !== 'Cowboy' || ocupadoCow()) return false;
+  const alvo = noAlcance(H.mira, 10, 2.5), ev = META.Cowboy.clips.Throw;
+  H.rot = H.alvoRot = angulo(alvo); H.miraAte = 0;
+  C.acao = T + heroi.anim.tocar('Throw', .08);
+  agendar(ev.grab_s, () => { if (heroi.nome !== 'Cowboy' || !H.vivo) return; const mao = heroi.sock('LeftHand'); mao.add(C.dina.g); C.dina.g.position.set(0, .09, 0); C.dina.g.rotation.set(0, 0, 0); C.dina.g.scale.setScalar(1.25); C.dina.g.visible = true; });
+  agendar(ev.release_s, () => {
+    if (heroi.nome !== 'Cowboy' || !H.vivo) { soltarDinamite(); return; }
+    const p0 = C.dina.g.getWorldPosition(new THREE.Vector3()); soltarDinamite();
+    const g = C.dina.g.clone(); g.visible = true; g.position.copy(p0); scene.add(g);
+    dinas.push({g, p0, p1:new THREE.Vector3(alvo.x, .12, alvo.z), t0:T, t1:T + .7, bum:T + 1.15, faisca:g.children[g.children.length - 1]});
+  });
+  return true;
+}
+function atualizarDinamites() {
+  for (let i = dinas.length - 1; i >= 0; i--) {
+    const d = dinas[i];
+    if (T < d.t1) { const u = (T - d.t0) / (d.t1 - d.t0); d.g.position.lerpVectors(d.p0, d.p1, u); d.g.position.y += Math.sin(Math.PI * u) * 2.2; d.g.rotation.x = T * 11; d.g.rotation.z = T * 5; }
+    else { const u = Math.min(1, (T - d.t1) / .3); d.g.position.copy(d.p1); d.g.position.y = .12 + .25 * Math.sin(Math.PI * u) * (1 - u); d.g.rotation.set(Math.PI / 2, T * 2, 0); }
+    d.faisca.scale.setScalar(.7 + Math.random() * 1.4);
+    if (Math.random() < .6) ALMAS.emitir({x:d.g.position.x, y:d.g.position.y + .2, z:d.g.position.z, vx:rr(-1, 1), vy:rr(.5, 2), vz:rr(-1, 1), g:6, vida:rr(.2, .4), s0:.06, s1:.01, c:[2.2, 1.2, .3], a:1});
+    if (T >= d.bum) {
+      scene.remove(d.g); dinas.splice(i, 1);
+      const p = new THREE.Vector3(d.p1.x, .4, d.p1.z);
+      explosoes.push({p, t0:T, forte:true}); poeiraEm(p, 40); tremor = Math.max(tremor, d.visual ? .3 : .65); queimado(p, 1.4);
+      if (d.visual) continue;
+      for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const dd = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z); if (dd < 3.2) { e.dano(Math.round(100 - 40 * dd / 3.2), false, false, '#ffb36a'); e.empurrar(p, 4.5 * (1 - dd / 3.2)); } }
+      const dh = Math.hypot(H.pos.x - p.x, H.pos.z - p.z); if (dh < 2.2 && heroi.nome === 'Cowboy') ferir(12);
+    }
+  }
+}
+// 4: olho morto — o tempo quase para, até seis mortos ficam marcados e levam um tiro cada
+function olhoMorto() {
+  if (!H.vivo || heroi.nome !== 'Cowboy' || ocupadoCow()) return false;
+  const vivos = esqs.filter(e => !e.morto && e.estado !== 'subindo' && e.g.position.distanceTo(H.pos) < 18).sort((a, b) => a.g.position.distanceTo(H.pos) - b.g.position.distanceTo(H.pos)).slice(0, 6);
+  if (!vivos.length) { mensagem('Nenhum morto à vista', 1.2); return false; }
+  const ev = META.Cowboy.clips.DeadEye, dur = META.Cowboy.clips.DeadEye.seconds;
+  H.rot = H.alvoRot = angulo(vivos[0].g.position);
+  C.acao = T + heroi.anim.tocar('DeadEye', .08); C.recarga = 0; H.iframes = dur;
+  lento = .16; lentoAte = T + dur;
+  $('#olho').style.opacity = 1; $('#olhoTint').style.opacity = 1; mensagem('Olho morto', 1.2);
+  for (const e of vivos) { const m = document.createElement('em'); m.textContent = '✕'; popEl.appendChild(m); marcas.push({el:m, e}); }
+  ev.shots_s.forEach((ts, k) => agendar(ts, () => {
+    if (!H.vivo || heroi.nome !== 'Cowboy') return;
+    const alvo = vivos[k % vivos.length];
+    if (alvo.morto) return;
+    H.rot = H.alvoRot = angulo(alvo.g.position);
+    const o = heroi.sock('MuzzleSocket').getWorldPosition(new THREE.Vector3()), fim = alvo.g.position.clone(); fim.y = 1.55;
+    tracer(o, fim); flash(o); alvo.dano(160, true);
+    tremor = Math.max(tremor, .2);
+  }));
+  agendar(dur, () => { lento = 1; $('#olho').style.opacity = 0; $('#olhoTint').style.opacity = 0; C.balas = 6; hudBalas(); for (const m of marcas) m.el.remove(); marcas.length = 0; });
+  return true;
+}
+// mago
+function lancarFogo(alvo) {
+  if (!H.vivo || heroi.nome !== 'Mago' || Mg.ocupado > T) return false;
+  H.rot = H.alvoRot = angulo(alvo); let p = alvo.clone();
+  if (Math.hypot(p.x - H.pos.x, p.z - H.pos.z) < 1.2) p = H.pos.clone().addScaledVector(frente(H.rot), 4);
+  Mg.ocupado = T + heroi.anim.tocar('Cast');
+  agendar(META.Mago.clips.Cast.release_s, () => {
+    if (!H.vivo || heroi.nome !== 'Mago') return;
+    const o = heroi.sock('OrbSocket').getWorldPosition(new THREE.Vector3()), forte = Mg.buff > T;
+    const b = new THREE.Vector3(p.x, .55, p.z);
+    bolas.push({a:o, b, t0:T, t1:T + o.distanceTo(b) / 13, forte});
+  });
+  return true;
+}
+function gelo() {
+  if (!H.vivo || heroi.nome !== 'Mago' || Mg.ocupado > T) return false;
+  Mg.ocupado = T + heroi.anim.tocar('CastArea');
+  agendar(META.Mago.clips.CastArea.impact_s, () => {
+    if (!H.vivo || heroi.nome !== 'Mago') return;
+    const c = H.pos.clone().addScaledVector(frente(H.rot), .5); c.y = .03;
+    const g = new THREE.Group(); g.position.copy(c); scene.add(g);
+    const anel = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 4, 32).rotateX(Math.PI / 2), brilho('#bfeaff', 1.6)); anel.material.transparent = true; g.add(anel);
+    const mg = new THREE.MeshLambertMaterial({color:'#9fdcff', emissive:'#2a6a9a', emissiveIntensity:.8});
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = 1.2 + (k % 3) * .55; const s = new THREE.Mesh(new THREE.ConeGeometry(.12, .55, 4), mg); s.position.set(Math.cos(a) * r, .2, Math.sin(a) * r); s.rotation.set(.25 * Math.sin(a), 0, -.25 * Math.cos(a)); g.add(s); }
+    fx.push({g, anel, t:0, dur:1.4, tipo:'gelo'});
+    for (const e of esqs) if (!e.morto && e.estado !== 'subindo' && e.g.position.distanceTo(c) < 2.9) { e.dano(30); e.lentificar(2.5); }
+  });
+  return true;
+}
+function buff() {
+  if (!H.vivo || heroi.nome !== 'Mago' || Mg.ocupado > T) return false;
+  if (Mg.buff > T) { mensagem('Os orbes já estão girando', 1.2); return false; }
+  Mg.ocupado = T + heroi.anim.tocar('CastBuff');
+  agendar(META.Mago.clips.CastBuff.buff_s, () => {
+    if (!H.vivo || heroi.nome !== 'Mago') return;
+    Mg.buff = T + BUFF_DUR; Mg.buffT0 = T; Mg.buffOn = true;
+    heroi.sock('OrbSocket').getWorldPosition(Mg.orbe);
+    mensagem('Fogo dobrado por 60 s!', 1.8);
+  });
+  return true;
+}
+// 4: chuva de meteoros — levita, canaliza (o céu fica vermelho), bate o cajado e os meteoros caem na área
+const runas = (() => {
+  const g = new THREE.Group(); const m = brilho('#ff6a2a', 2.2); m.transparent = true; m.opacity = 0; m.depthWrite = false;
+  g.add(new THREE.Mesh(new THREE.RingGeometry(5.3, 5.5, 64).rotateX(-Math.PI / 2), m));
+  g.add(new THREE.Mesh(new THREE.RingGeometry(4.6, 4.7, 64).rotateX(-Math.PI / 2), m));
+  for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, s = new THREE.Mesh(new THREE.CircleGeometry(.22, 3).rotateX(-Math.PI / 2), m); s.position.set(Math.cos(a) * 5, 0, Math.sin(a) * 5); s.rotation.y = -a; g.add(s); }
+  g.position.y = .06; g.visible = false; scene.add(g); return {g, m};
+})();
+function chuva() {
+  if (!H.vivo || heroi.nome !== 'Mago' || Mg.ocupado > T) return false;
+  const alvo = noAlcance(H.mira, 8, 3), ev = META.Mago.clips.CastUltimate;
+  H.rot = H.alvoRot = angulo(alvo);
+  Mg.ocupado = T + heroi.anim.tocar('CastUltimate', .08);
+  Mg.ult = {alvo, t0:T, canal:T + ev.channel_s[0], golpe:T + ev.impact_s, fim:T + ev.impact_s + 3.2};
+  runas.g.position.set(alvo.x, .06, alvo.z); runas.g.visible = true;
+  mensagem('Chuva de meteoros!', 1.6);
+  agendar(ev.impact_s, () => {
+    if (!H.vivo || heroi.nome !== 'Mago') return;
+    tremor = Math.max(tremor, .6); poeiraEm(H.pos.clone().addScaledVector(frente(H.rot), .7), 30, [.5, .32, .2]);
+    for (let k = 0; k < 18; k++) {
+      const t0 = T + .15 + k * .15 + rr(0, .06);
+      chuvas.push({t0, ponto:null, alvo});
+    }
+  });
+  return true;
+}
+function atualizarChuva() {
+  const u = Mg.ult;
+  let alvoCeu = 0;
+  if (u) {
+    if (T > u.canal - .2 && T < u.fim) alvoCeu = 1;
+    const a = Math.min(1, Math.max(0, (T - u.t0) / .6)) * (T > u.fim ? Math.max(0, 1 - (T - u.fim) / .6) : 1);
+    runas.m.opacity = .85 * a; runas.g.rotation.y = T * .4; runas.g.scale.setScalar(.9 + .1 * Math.sin(T * 6));
+    if (T > u.fim + .6) { Mg.ult = null; runas.g.visible = false; }
+  }
+  ceuSangue += (alvoCeu - ceuSangue) * Math.min(1, 1 / 60 * 3);
+  for (let i = chuvas.length - 1; i >= 0; i--) {
+    const c = chuvas[i];
+    if (!c.ponto && T >= c.t0) {
+      const vivos = esqs.filter(e => !e.morto && e.estado !== 'subindo' && e.g.position.distanceTo(c.alvo) < 5.5);
+      if (vivos.length && Math.random() < .65) { const e = vivos[Math.floor(Math.random() * vivos.length)]; c.ponto = e.g.position.clone(); c.ponto.x += rr(-.4, .4); c.ponto.z += rr(-.4, .4); }
+      else { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 5.2; c.ponto = new THREE.Vector3(c.alvo.x + Math.cos(a) * r, 0, c.alvo.z + Math.sin(a) * r); }
+      c.ponto.y = .4; c.de = c.ponto.clone().add(new THREE.Vector3(-3.5, 13, -5)); c.t1 = T + .5;
+      bolas.push({a:c.de, b:c.ponto, t0:T, t1:c.t1, forte:true, rocha:true, meteoro:true});
+      alvoMeteoro(c.ponto, .5);
+      chuvas.splice(i, 1);
+    }
+  }
+}
+const marcaGeo = new THREE.RingGeometry(.85, 1, 28).rotateX(-Math.PI / 2);
+const discoGeo = new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
+const matAlvo = brilho('#ff4a1a', 2.4); matAlvo.transparent = true; matAlvo.depthWrite = false;
+const matQueimado = new THREE.MeshBasicMaterial({color:'#0b0705', transparent:true, depthWrite:false});
+function alvoMeteoro(p, dur) {
+  const g = new THREE.Group(), anel = new THREE.Mesh(marcaGeo, matAlvo.clone()), miolo = new THREE.Mesh(discoGeo, matAlvo.clone());
+  anel.material.opacity = 0; miolo.material.opacity = 0; g.add(anel, miolo);
+  g.position.set(p.x, .07, p.z); g.renderOrder = 3; scene.add(g); fx.push({g, anel, miolo, t:0, dur, tipo:'alvo'});
+}
+function queimado(p, r) {
+  const m = new THREE.Mesh(discoGeo, matQueimado.clone()); m.scale.setScalar(r); m.rotation.y = Math.random() * 6.28;
+  m.position.set(p.x, .045 + Math.random() * .01, p.z); m.renderOrder = 1; scene.add(m); fx.push({g:m, t:0, dur:7, tipo:'queimado'});
+}
+function aviso(raio, leque) {
+  const g = new THREE.Group(), m = new THREE.MeshBasicMaterial({color:'#e0301e', transparent:true, opacity:.3, depthWrite:false});
+  const geo = new THREE.CircleGeometry(raio, 24, -Math.PI / 2 - leque * Math.PI / 360, leque * Math.PI / 180);
+  g.add(new THREE.Mesh(geo.rotateX(-Math.PI / 2), m));
+  const f = new THREE.Mesh(geo.clone(), m.clone()); f.material.opacity = .35; f.scale.setScalar(.01); g.add(f); g.fill = f;
+  g.position.y = .04; g.renderOrder = 2; return g;
+}
+
+
+// ---------------------------------------------------------------- Monge: palmas de chi
+const texPalma = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const rret = (x0, y0, w, h, r) => { x.beginPath(); x.moveTo(x0 + r, y0); x.arcTo(x0 + w, y0, x0 + w, y0 + h, r); x.arcTo(x0 + w, y0 + h, x0, y0 + h, r);
+    x.arcTo(x0, y0 + h, x0, y0, r); x.arcTo(x0, y0, x0 + w, y0, r); x.closePath(); x.fill(); };
+  const mao = (blur, cor, alfa) => {
+    x.save(); x.shadowColor = cor; x.shadowBlur = blur; x.fillStyle = cor; x.strokeStyle = cor; x.globalAlpha = alfa; x.lineCap = 'round';
+    rret(80, 118, 98, 96, 30);
+    for (const [x0, y0, x1, y1, w] of [[98, 124, 92, 48, 22], [121, 120, 121, 30, 23], [144, 122, 150, 38, 22], [165, 130, 178, 64, 19]]) {
+      x.lineWidth = w; x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); }
+    x.lineWidth = 24; x.beginPath(); x.moveTo(90, 182); x.lineTo(46, 132); x.stroke();
+    x.restore();
+  };
+  x.globalCompositeOperation = 'lighter';
+  mao(30, '#ff9d1a', .5); mao(12, '#ffcf5a', .75); mao(0, '#fff1c0', .7);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const geoPalma = new THREE.PlaneGeometry(1, 1), geoAnel = new THREE.RingGeometry(.86, 1, 48).rotateX(-Math.PI / 2);
+const geoPilar = new THREE.CylinderGeometry(.95, .95, 7, 28, 1, true);
+const matPalma = new THREE.MeshBasicMaterial({map:texPalma, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, toneMapped:false,
+  color:new THREE.Color(1.15, .85, .42), side:THREE.DoubleSide});
+const GEO_COMP = new Set([geoPalma, geoAnel, geoPilar]);
+const vTmp = new THREE.Vector3();
+function palmaFantasma(p, dir, tam = .9, voo = 1.6, dur = .28, rolo = 0) {
+  const m = new THREE.Mesh(geoPalma, matPalma.clone()); m.position.copy(p); m.lookAt(vTmp.copy(p).add(dir)); m.rotateZ(rolo);
+  m.scale.setScalar(tam * .6); m.material.opacity = 0; m.renderOrder = 7; scene.add(m);
+  fx.push({g:m, t:0, dur, tipo:'palma', de:p.clone(), dir:dir.clone(), voo, tam});
+}
+function marcaPalma(p, rot, tam = 2.6, dur = 2.6) {
+  const g = new THREE.Group(), m = new THREE.Mesh(geoPalma, matPalma.clone()); m.rotation.set(-Math.PI / 2, 0, Math.PI); g.add(m);
+  g.rotation.y = rot; g.position.set(p.x, .07, p.z); g.scale.setScalar(tam); m.renderOrder = 3; scene.add(g);
+  fx.push({g, m, t:0, dur, tipo:'marca', tam});
+}
+function ondaChao(p, r1, dur = .45, cor = '#ffcf6a') {
+  const m = new THREE.Mesh(geoAnel, brilho(cor, 2)); m.material.transparent = true; m.material.depthWrite = false; m.material.blending = THREE.AdditiveBlending;
+  m.position.set(p.x, .09, p.z); scene.add(m); fx.push({g:m, t:0, dur, tipo:'onda', r1});
+}
+function pilarOuro(p) {
+  const m = new THREE.Mesh(geoPilar, brilho('#ffc23a', .9)); m.material.transparent = true; m.material.depthWrite = false; m.material.blending = THREE.AdditiveBlending;
+  m.material.side = THREE.DoubleSide; m.position.set(p.x, 3.5, p.z); scene.add(m); fx.push({g:m, t:0, dur:1.1, tipo:'pilar'});
+}
+function faiscasOuro(p, n, forca = 1) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = rr(1, 3.4) * forca;
+    ALMAS.emitir({x:p.x + Math.cos(a) * .3, y:rr(.3, 1.6), z:p.z + Math.sin(a) * .3, vx:Math.cos(a) * v, vy:rr(.4, 2.4), vz:Math.sin(a) * v, g:1.5, vida:rr(.5, 1.1), s0:rr(.1, .22), s1:.02, c:[2.4, 1.7, .5], a:1}); }
+}
+const ouroAtivo = () => heroi.nome === 'Monge' && Mo.dourado > T;
+// acerta os mortos num cone à frente do monge; o corpo dourado dobra o dano e aumenta o alcance
+function golpeMonge(alcance, cone, dano, empurrao, mudo = false) {
+  const f = frente(H.rot), ouro = ouroAtivo(), alc = alcance + (ouro ? .5 : 0), cosc = Math.cos(cone * Math.PI / 180);
+  let n = 0;
+  for (const e of esqs) {
+    if (e.morto || e.estado === 'subindo') continue;
+    vTmp.copy(e.g.position).sub(H.pos); vTmp.y = 0; const d = vTmp.length();
+    if (d > alc + e.T.raio || (d > .35 && vTmp.normalize().dot(f) < cosc)) continue;
+    e.dano(dano * (ouro ? 2 : 1), false, ouro, ouro ? '#ffd36a' : '#ffe9b0', mudo); if (empurrao) e.empurrar(H.pos, empurrao); n++;
+  }
+  return n;
+}
+function maoMundo(lado) { return heroi.sock(lado > 0 ? 'PalmL' : 'PalmR').getWorldPosition(new THREE.Vector3()); }
+function virarParaMira() { const d = vTmp.set(H.mira.x - H.pos.x, 0, H.mira.z - H.pos.z); if (d.lengthSq() > .04) H.rot = H.alvoRot = Math.atan2(d.x, d.z); }
+// 1: palmas — direita, esquerda e palma dupla; cliques seguidos emendam o combo
+function palmas() {
+  if (!H.vivo || heroi.nome !== 'Monge' || Mo.ocupado > T || Mo.salto) return false;
+  Mo.combo = T - Mo.fimGolpe < .55 ? (Mo.combo + 1) % 3 : 0;
+  const clip = ['Palm1', 'Palm2', 'Palm3'][Mo.combo], ev = META.Monge.clips[clip];
+  virarParaMira();
+  const dur = heroi.anim.tocar(clip, .05), vel = ouroAtivo() ? 1.25 : 1;
+  heroi.anim.a[clip].timeScale = vel;
+  Mo.ocupado = T + dur * .74 / vel; Mo.preso = T + dur * .5 / vel; Mo.fimGolpe = Mo.ocupado;
+  const combo = Mo.combo;
+  agendar(ev.hit_s / vel, () => {
+    if (heroi.nome !== 'Monge' || !H.vivo) return;
+    const f = frente(H.rot), ouro = ouroAtivo();
+    if (combo < 2) {
+      const p = maoMundo(combo === 0 ? -1 : 1);
+      palmaFantasma(p, f, ouro ? 1.25 : .9, ouro ? 2.2 : 1.6, .3, rr(-.2, .2));
+      golpeMonge(ev.range_m, 45, 24, 1.2);
+    } else {
+      const c = maoMundo(-1).add(maoMundo(1)).multiplyScalar(.5);
+      palmaFantasma(c, f, ouro ? 2.1 : 1.6, ouro ? 2.8 : 2.2, .38);
+      palmaFantasma(maoMundo(-1), f, .8, 1.4, .26, .3); palmaFantasma(maoMundo(1), f, .8, 1.4, .26, -.3);
+      ondaChao(H.pos.clone().addScaledVector(f, 1.3), 1.8, .35);
+      golpeMonge(ev.range_m, 62, 38, 4); tremor = Math.max(tremor, .25);
+    }
+  });
+  return true;
+}
+// 2: cem palmas — rajada de palmas fantasmas num cone à frente
+function cemPalmas() {
+  if (!H.vivo || heroi.nome !== 'Monge' || Mo.ocupado > T || Mo.salto) return false;
+  virarParaMira();
+  const ev = META.Monge.clips.Flurry, vel = ouroAtivo() ? 1.2 : 1, dur = heroi.anim.tocar('Flurry', .05);
+  heroi.anim.a.Flurry.timeScale = vel;
+  Mo.ocupado = T + dur / vel; Mo.preso = T + dur * .92 / vel; Mo.combo = 0;
+  mensagem('Cem palmas!', 1.0);
+  ev.hits_s.forEach((ts, k) => agendar(ts / vel, () => {
+    if (heroi.nome !== 'Monge' || !H.vivo) return;
+    const f = frente(H.rot), lado = k % 2 ? 1 : -1, ouro = ouroAtivo();
+    for (let j = 0; j < 2; j++) {
+      const p = maoMundo(lado).add(new THREE.Vector3(rr(-.35, .35), rr(-.25, .3), rr(-.35, .35)));
+      const d = f.clone().applyAxisAngle(Y, rr(-.3, .3));
+      palmaFantasma(p, d, ouro ? rr(.66, .9) : rr(.5, .7), rr(1.6, 2.3), .22, rr(-.5, .5));
+    }
+    golpeMonge(ev.range_m, 52, 9, .5, k % 4 !== 3);
+  }));
+  return true;
+}
+// 3: salto da palma — pula até o mouse e bate a palma no chão
+function saltoPalma() {
+  if (!H.vivo || heroi.nome !== 'Monge' || Mo.ocupado > T || Mo.salto) return false;
+  const ev = META.Monge.clips.Leap, alvo = noAlcance(H.mira, ev.max_m, 1.5);
+  H.rot = H.alvoRot = angulo(alvo);
+  const dur = heroi.anim.tocar('Leap', .05);
+  Mo.salto = {t:0, dur, ta:ev.takeoff_s, tb:ev.land_s, de:H.pos.clone(), para:alvo};
+  Mo.ocupado = T + dur * .9; Mo.preso = T + dur * .9; Mo.combo = 0; H.iframes = ev.land_s + .05;
+  agendar(ev.land_s, () => {
+    if (heroi.nome !== 'Monge' || !H.vivo) return;
+    const ouro = ouroAtivo(), p = H.pos.clone().addScaledVector(frente(H.rot), .45);
+    marcaPalma(p, H.rot, ouro ? 3.4 : 2.7); ondaChao(p, ouro ? 4.2 : 3.4, .5); poeiraEm(p, 40, [.42, .34, .22]); faiscasOuro(p, ouro ? 40 : 22);
+    tremor = Math.max(tremor, .55);
+    for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z);
+      if (d < (ouro ? 3.3 : 2.8)) { e.dano((ouro ? 2 : 1) * Math.round(50 - 18 * d / 2.8), false, ouro, ouro ? '#ffd36a' : '#ffe9b0'); e.empurrar(p, 4.2); } }
+  });
+  return true;
+}
+// 4: corpo dourado (suprema) — prece, concentra e explode em ouro: mais dano, mais rápido e muito mais resistente
+const DOURADO_DUR = 12;
+function corpoDourado() {
+  if (!H.vivo || heroi.nome !== 'Monge' || Mo.ocupado > T || Mo.salto || Mo.douradoOn) return false;
+  const ev = META.Monge.clips.Golden, dur = heroi.anim.tocar('Golden', .06);
+  Mo.ocupado = T + dur; Mo.preso = T + dur * .92; Mo.combo = 0; H.iframes = dur;
+  mensagem('Corpo dourado!', 1.6);
+  agendar(ev.burst_s * .45, () => { if (heroi.nome === 'Monge' && H.vivo) faiscasOuro(H.pos, 16, .4); });
+  agendar(ev.burst_s, () => {
+    if (heroi.nome !== 'Monge' || !H.vivo) return;
+    Mo.dourado = T + DOURADO_DUR; Mo.douradoOn = true; dourar(true);
+    pilarOuro(H.pos); ondaChao(H.pos, 5.2, .6); ondaChao(H.pos, 3.2, .4, '#fff0b0'); faiscasOuro(H.pos, 70, 1.3); flashOuro = .45;
+    palmaFantasma(H.pos.clone().add(new THREE.Vector3(0, 2.3, 0)).addScaledVector(frente(H.rot), -.35), new THREE.Vector3(0, .55, .83), 2.2, .25, .9);
+    tremor = Math.max(tremor, .6);
+    for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = Math.hypot(e.g.position.x - H.pos.x, e.g.position.z - H.pos.z);
+      if (d < 3.6) { e.dano(40, false, true, '#ffd36a'); e.empurrar(H.pos, 6); } }
+  });
+  return true;
+}
+function dourar(on) { heroi.root.traverse(o => { if (o.isMesh && (o.material === Mo.mat || o.material === Mo.ouro)) o.material = on ? Mo.ouro : Mo.mat; }); Mo.anel.visible = on; }
+function fimDourado(avisar = true) {
+  Mo.douradoOn = false; Mo.dourado = Math.min(Mo.dourado, T); Mo.anel.visible = false;
+  herois.Monge.root.traverse(o => { if (o.isMesh && o.material === Mo.ouro) o.material = Mo.mat; });
+  if (avisar && heroi.nome === 'Monge' && H.vivo) mensagem('O ouro se apagou', 1.4);
+}
+function efeitosMonge(dt) {
+  if (Mo.douradoOn && (T > Mo.dourado || !H.vivo || heroi.nome !== 'Monge')) fimDourado();
+  const on = Mo.douradoOn;
+  if (on) {
+    Mo.ouro.emissiveIntensity = .26 + .12 * Math.sin(T * 7);
+    Mo.anel.position.set(H.pos.x, .07, H.pos.z); Mo.anel.rotation.y = T * 1.5; Mo.anel.scale.setScalar(1 + .06 * Math.sin(T * 5));
+    if (Math.random() < .8) { const a = Math.random() * 6.28, r = rr(.25, .6);
+      ALMAS.emitir({x:H.pos.x + Math.cos(a) * r, y:rr(.1, 1.4), z:H.pos.z + Math.sin(a) * r, vx:0, vy:rr(.8, 1.8), vz:0, vida:rr(.5, .9), s0:rr(.07, .14), s1:.02, c:[2.4, 1.7, .5], a:.9}); }
+  }
+  luzHeroi.color.set(on ? '#ffbf3a' : '#ffd9b0'); luzHeroi.intensity = on ? 2.4 + .5 * Math.sin(T * 7) : 1.4;
+  flashOuro = Math.max(0, flashOuro - dt * 1.6); $('#ouroFlash').style.opacity = flashOuro.toFixed(3);
+}
+
+// ---------------------------------------------------------------- efeitos
+const matTracer = new THREE.MeshBasicMaterial({color:new THREE.Color('#ffe08a').multiplyScalar(2), transparent:true, toneMapped:false});
+function tracer(a, b) {
+  const len = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, len, 5).rotateX(Math.PI / 2), matTracer.clone());
+  m.position.copy(a).lerp(b, .5); m.lookAt(b); scene.add(m); fx.push({g:m, t:0, dur:.09, tipo:'tracer'});
+}
+function flash(p) {
+  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.11, 0), brilho('#fff1b8', 3));
+  m.position.copy(p); m.add(new THREE.PointLight('#ffb54a', 6, 5, 2)); scene.add(m); fx.push({g:m, t:0, dur:.06, tipo:'flash'});
+}
+function explodir(p, forte, meteoro, soVisual = false) {
+  explosoes.push({p:p.clone(), t0:T, forte});
+  if (meteoro || forte) queimado(p, meteoro ? 1.25 : .9);
+  if (soVisual) { tremor = Math.max(tremor, meteoro ? .2 : .1); return; }
+  const mult = Mg.buff > T ? 2 : 1, raio = meteoro ? 2.4 : 2.2, base = meteoro ? 70 : 42;
+  for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z);
+    if (d < raio) { e.dano(Math.round((base - base * .45 * d / raio) * mult), false, mult > 1); if (meteoro) e.empurrar(p, 3); } }
+  tremor = Math.max(tremor, meteoro ? .45 : forte ? .35 : .22);
+}
+function efeitosFogo() {
+  const ativo = Mg.buff > T && H.vivo;
+  if (Mg.buffOn && !ativo) { Mg.buffOn = false; if (heroi.nome === 'Mago' && H.vivo) mensagem('Os orbes se apagaram', 1.4); }
+  vfx.inicio();
+  if (heroi.nome === 'Mago') { vfx.ignicao(T, H.pos, Mg.orbe, Mg.buffT0); if (H.vivo) vfx.meteoros(T, H.pos, Mg.buffT0, Mg.orbe, Mg.buff, 5); }
+  for (const b of bolas) vfx.projetil(T, b.a, b.b, b.t0, b.t1, b.forte && b.rocha);
+  for (let i = explosoes.length - 1; i >= 0; i--) { const e = explosoes[i]; if (T - e.t0 > 3.4) explosoes.splice(i, 1); else vfx.explosao(T, e.p, e.t0, e.forte); }
+  vfx.fim(camera, renderer);
+}
+
+// ---------------------------------------------------------------- inimigos: esqueletos saem das covas, goblins das tendas
+// golpes: instantes (s) do clipe de ataque em que o golpe acerta (as facas giram duas vezes; o Bruto bate o porrete no chão)
+const INIMIGOS = {
+  Esqueleto:   {nome:'Esqueleto', vida:370, vel:1.15, alcance:1.5, leque:100, dano:14, cd:1.5, raio:.34, xp:18, loco:'Walk', ret:'Retrato_Esqueleto'}, // vida: 70 + 300
+  Goblin:      {nome:'Goblin', vida:430, vel:1.9, alcance:1.35, leque:100, dano:15, cd:1.3, raio:.36, xp:22, loco:'Run', ret:'Retrato_Goblin'},
+  GoblinFacas: {nome:'Goblin das Facas', vida:360, vel:2.3, alcance:1.6, leque:170, dano:9, cd:1.6, raio:.34, xp:24, loco:'Run', ret:'Retrato_GoblinFacas'},
+  GoblinBruto: {nome:'Goblin Bruto', vida:1700, vel:1.0, alcance:2.1, leque:150, dano:30, cd:2.6, raio:.55, xp:75, loco:'Walk', ret:'Retrato_GoblinBruto', bruto:true},
+};
+for (const [k, I] of Object.entries(INIMIGOS)) {
+  const a = META[k].clips.Attack;
+  I.golpes = a.spin_s || [a.impact_s ?? a.hit_s];
+}
+const TIPOS = Object.keys(INIMIGOS);
+const clipe = (tipo, n) => META[tipo].clips[n];
+const RISE = META.Esqueleto.clips.Rise;
+function abrirCova(c) {
+  c.ac.paused = false; c.ac.reset(); c.ac.play(); c.estado = 'abrindo'; c.t0 = T;
+  agendar(c.burst, () => { poeiraEm(new THREE.Vector3(c.x, .2, c.z), 34); almas(new THREE.Vector3(c.x, 0, c.z), 10); tremor = Math.max(tremor, .2); });
+}
+function fecharCova(c) { c.ac.reset(); c.ac.play(); c.ac.paused = true; c.ac.time = 0; c.mixer.update(0); c.estado = 'fechada'; c.ocupante = null; }
+function escolherCova(perto) {
+  const livres = covas.filter(c => c.estado === 'fechada');
+  if (!livres.length) return null;
+  const nota = c => { const dx = c.x - H.pos.x, dz = c.z - H.pos.z, d = Math.hypot(dx, dz), vis = dz > -9 && dz < 5 && Math.abs(dx) < 10;
+    return (perto ? Math.abs(d - 5) : Math.abs(d - 8)) + (vis ? 0 : 6) + (d < 3 ? 20 : 0) + Math.random() * 2.5; };
+  return livres.sort((a, b) => nota(a) - nota(b))[0];
+}
+// uma tenda livre (ninguém saindo por ela agora), de preferência nem colada no herói nem longe demais
+function escolherTenda(perto) {
+  const livres = tendas.filter(t => T >= t.livre);
+  if (!livres.length) return null;
+  const nota = t => { const d = Math.hypot(t.sx - H.pos.x, t.sz - H.pos.z); return (perto ? Math.abs(d - 5) : Math.abs(d - 8)) + (d < 3 ? 20 : 0) + Math.random() * 3; };
+  const t = livres.sort((a, b) => nota(a) - nota(b))[0]; t.livre = T + 1.1;
+  return t;
+}
+// a última leva de toda terceira onda traz o Bruto; as facas aparecem mais com as ondas
+function sortearGoblin() {
+  if (fila === 1 && noite % 3 === 0 && !esqs.some(e => !e.morto && e.tipo === 'GoblinBruto')) return 'GoblinBruto';
+  return Math.random() < Math.min(.45, .08 + .07 * noite) ? 'GoblinFacas' : 'Goblin';
+}
+// um inimigo; na caçada em dupla, quem entrou pelo convite só tem "bonecos" que seguem o anfitrião
+class Esq {
+  constructor(saida, op = {}) {
+    const tipo = this.tipo = op.tipo || 'Esqueleto', I = this.T = INIMIGOS[tipo];
+    Object.assign(this, criar(tipo));
+    this.anim = new Anim(this.root, tpl[tipo].clips, false);
+    this.id = op.id ?? proxIdEsq++; this.boneco = !!op.boneco;
+    this.cova = saida?.ac ? saida : null; this.tenda = saida && !saida.ac ? saida : null;
+    if (this.cova) { this.cova.ocupante = this; this.g.position.set(saida.x, 0, saida.z); this.rot = saida.r; }
+    else if (this.tenda) { const t = this.tenda; this.rot = t.r; this.g.position.set(t.sx - Math.sin(t.r) * .75, 0, t.sz - Math.cos(t.r) * .75); this.saindo = 0; }
+    else { this.g.position.set(op.x, 0, op.z); this.rot = op.r || 0; }
+    this.g.rotation.y = this.rot;
+    this.vida = I.vida; this.max = I.vida; this.morto = false; this.estado = saida ? 'subindo' : 'andando'; this.at = null; this.flash = 0; this.lentoAte = 0;
+    this.cd = .6 + Math.random() * .8; this.kv = new THREE.Vector3(); this.escala = (I.bruto ? 1 : .95) + Math.random() * (I.bruto ? .06 : .12); this.g.scale.setScalar(this.escala);
+    if (this.cova) { this.anim.tocar('Rise', .001); this.anim.cortar(); }
+    else if (this.tenda) { this.anim.setLoco('Walk', 1.25); this.anim.cortar(); }
+    else this.anim.cortar();
+    this.barra = document.createElement('i'); this.barra.innerHTML = '<u></u>'; this.barra.style.display = 'none'; popEl.appendChild(this.barra);
+    if (this.cova) abrirCova(this.cova);
+    this.alvoH = null; this.proxMira = 0;
+    if (this.boneco) { this.alvoPos = this.g.position.clone(); this.alvoRot = this.rot; this.visto = T; this.ultDano = -9; this.atacandoRede = false; this.quase = false; this.sumir = false; }
+  }
+  terminarSubida() {
+    this.estado = 'andando'; this.anim.full = null; this.anim.alvos(.001); this.anim.cortar();
+    if (this.cova) this.cova.estado = 'aberta';
+  }
+  // o herói vivo mais perto, daqui ou de quem está na dupla (no mesmo mapa)
+  mirarHeroi() {
+    if (T < this.proxMira && this.alvoH && (this.alvoH.id ? REMOTOS.get(this.alvoH.id)?.vivo : H.vivo)) return this.alvoH;
+    this.proxMira = T + .4;
+    let m = H.vivo ? {pos:H.pos, id:null} : null, md = m ? d2(H.pos, this.g.position) : 1e9;
+    for (const r of REMOTOS.values()) if (r.vivo && r.obj && r.mapa === MAPA_ID) { const d = d2(r.pos, this.g.position); if (d < md) { md = d; m = {pos:r.pos, id:r.id}; } }
+    return this.alvoH = m;
+  }
+  lentificar(seg) { this.lentoAte = Math.max(this.lentoAte, T + seg); if (this.boneco) ONLINE.lento.push([this.id, seg]); }
+  get pos() { return this.g.position; }
+  // bruto: o número já vem com o bônus de dano de quem bateu (dano mandado por quem está na dupla)
+  dano(n, cabeca, fogo2, cor, mudo = false, bruto = false) {
+    if (this.morto) return;
+    if (!bruto) { n = Math.max(1, Math.round(n * (1 + EST.dano / 100))); ALVO.ultimo = this; ALVO.ultimoT = T; }
+    this.vida -= n; this.flash = .16;
+    if (!mudo || this.vida <= 0) pop(cabeca ? n + '!' : String(n), this.g.position, cor || (cabeca ? '#ffcf4a' : fogo2 ? '#ff9a3a' : '#fff4d6'), cabeca || fogo2);
+    const tranco = !this.at && this.estado !== 'subindo' && !this.T.bruto; // o Bruto não se abala com pancada
+    if (this.boneco) {
+      ONLINE.dano.push([this.id, n, (cabeca ? 1 : 0) | (fogo2 ? 2 : 0) | (mudo ? 4 : 0), cor || '']);
+      this.ultDano = T; if (this.vida <= 0) this.quase = true;
+      if (tranco && !this.quase) this.anim.tocar('Hit', .06);
+      return;
+    }
+    if (this.vida <= 0) return this.morrer();
+    if (tranco) this.anim.tocar('Hit', .06);
+  }
+  empurrar(p, f) {
+    if (this.morto || this.estado === 'subindo') return;
+    if (this.boneco) { ONLINE.emp.push([this.id, Math.round(p.x * 100), Math.round(p.z * 100), Math.round(f * 100)]); return; }
+    const v = this.g.position.clone().sub(p); v.y = 0; if (v.lengthSq() < 1e-4) v.set(1, 0, 0); this.kv.addScaledVector(v.normalize(), f * (this.T.bruto ? .25 : 1));
+  }
+  morrer() {
+    this.morto = true; this.tm = 0; abatidos++; this.anim.tocar('Die', .08);
+    SAVE.stats.abatidos[heroi.nome]++; SAVE.stats.tipos[this.tipo] = (SAVE.stats.tipos[this.tipo] || 0) + 1;
+    ganharXP(this.T.xp + 3 * noite); soltarLoot(this.g.position, this.T.bruto ? 3 : 1);
+    if (this.aviso) { this.g.remove(this.aviso); this.aviso = null; }
+    this.barra.remove(); almas(this.g.position, 22);
+    if (this.cova) { this.cova.livre = T + 6; this.cova.ocupante = null; }
+  }
+  atacar() {
+    const I = this.T;
+    this.at = {t:0, dur:this.anim.tocar('Attack', .08), golpes:I.golpes, i:0, feito:false};
+    this.aviso = aviso(I.alcance + .35, I.leque); this.g.add(this.aviso); this.aviso.scale.setScalar(1 / this.escala);
+  }
+  update(dtReal) {
+    const dt = dtReal * lento, lentoGelo = this.lentoAte > T ? .5 : 1, I = this.T;
+    this.anim.mixer.timeScale = lentoGelo < 1 ? .6 : 1;
+    this.flash = Math.max(0, this.flash - dtReal);
+    this.mat.emissive.setRGB(this.flash * 4 + (lentoGelo < 1 ? .05 : 0), this.flash * 4 + (lentoGelo < 1 ? .18 : 0), this.flash * 4 + (lentoGelo < 1 ? .35 : 0));
+    if (this.sumir) { this.barra.remove(); if (this.cova?.ocupante === this) this.cova.ocupante = null; return true; }
+    if (this.estado === 'subindo') {
+      if (this.cova) {
+        if (!this.boneco && this.anim.a.Rise.time >= this.anim.dur.Rise - 1e-3) {
+          this.g.position.addScaledVector(frente(this.rot), RISE.rise_out_m * this.escala);
+          this.terminarSubida();
+        }
+      } else if (this.boneco) { // saindo da tenda, do jeito que o anfitrião mostra
+        const p = this.g.position, k = Math.min(1, dtReal * 9); p.x += (this.alvoPos.x - p.x) * k; p.z += (this.alvoPos.z - p.z) * k;
+      } else { // sai pela porta da tenda andando reto
+        this.saindo += dt; this.g.position.addScaledVector(frente(this.rot), clipe(this.tipo, 'Walk').speed_mps * 1.25 * dt);
+        if (this.saindo >= .85) this.terminarSubida();
+      }
+      this.g.rotation.y = this.rot; this.anim.update(dt); return false;
+    }
+    this.anim.update(dt);
+    if (this.morto) { this.tm += dt; if (this.tm > 3.2) this.g.position.y -= dt * .4; return this.tm > 5; }
+    let alvo = null, d = 1e9, alvoRot = this.rot;
+    if (this.boneco) {
+      // segue o que o anfitrião mandou, suavizando entre uma foto e outra
+      const p = this.g.position, ox = p.x, oz = p.z, k = Math.min(1, dtReal * 9);
+      p.x += (this.alvoPos.x - p.x) * k; p.z += (this.alvoPos.z - p.z) * k;
+      if (d2(p, this.alvoPos) > 3) { p.x = this.alvoPos.x; p.z = this.alvoPos.z; }
+      this.velRede = Math.hypot(p.x - ox, p.z - oz) / Math.max(dtReal, 1e-4);
+      alvoRot = this.alvoRot; this.rot += difAng(alvoRot, this.rot) * Math.min(1, dtReal * 10);
+    } else {
+      this.g.position.addScaledVector(this.kv, dt); this.kv.multiplyScalar(Math.exp(-6 * dt));
+      alvo = this.mirarHeroi();
+      if (alvo) { const vx = alvo.pos.x - this.g.position.x, vz = alvo.pos.z - this.g.position.z; d = Math.hypot(vx, vz); alvoRot = Math.atan2(vx, vz); }
+    }
+    if (this.at) {
+      const a = this.at, ult = a.golpes[a.golpes.length - 1]; a.t += dt * (lentoGelo < 1 ? .6 : 1);
+      if (!this.boneco && a.t < a.golpes[0] * .55) this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 8);
+      while (a.i < a.golpes.length && a.t >= a.golpes[a.i]) {
+        a.i++; if (a.i === a.golpes.length) a.feito = true;
+        if (alvo && d < I.alcance + .5 && Math.abs(difAng(alvoRot, this.rot)) < I.leque * Math.PI / 360 + .2) acertarHeroi(alvo, this);
+        if (I.bruto && !semTela) { const q = this.g.position.clone().addScaledVector(frente(this.rot), 1.3); poeiraEm(q, 22, [.42, .34, .24]);
+          tremor = Math.max(tremor, .32 * Math.max(0, 1 - d2(q, H.pos) / 9)); }
+      }
+      if (this.aviso) {
+        const u = Math.min(1, a.t / ult);
+        this.aviso.children[0].material.opacity = a.t < ult ? .14 + .3 * u : Math.max(0, .44 - (a.t - ult) * 4);
+        this.aviso.fill.scale.setScalar(Math.max(.01, u)); this.aviso.fill.material.opacity = a.t < ult ? .35 : 0;
+        if (a.t > ult + .12) { this.g.remove(this.aviso); this.aviso = null; }
+      }
+      if (a.t >= a.dur) { this.at = null; this.cd = I.cd * (.85 + Math.random() * .3); }
+    } else if (this.boneco) {
+      const v = this.velRede || 0;
+      this.anim.setLoco(v > .2 ? I.loco : 'Idle', v > .2 ? Math.max(.5, v / clipe(this.tipo, I.loco).speed_mps) : 1);
+    } else if (!alvo || pausaIA) {
+      this.anim.setLoco('Idle'); this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 3);
+    } else {
+      this.cd -= dt;
+      this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 6);
+      if (d > I.alcance + .1) {
+        const sp = I.vel * lentoGelo;
+        this.g.position.addScaledVector(frente(this.rot), sp * dt);
+        this.anim.setLoco(I.loco, sp / clipe(this.tipo, I.loco).speed_mps);
+      } else {
+        this.anim.setLoco('Idle');
+        if (this.cd <= 0 && Math.abs(difAng(alvoRot, this.rot)) < .5) this.atacar();
+      }
+    }
+    this.g.rotation.y = this.rot;
+    if (!this.boneco) resolver(this.g.position, I.raio);
+    return false;
+  }
+}
+function acertarHeroi(alvo, e) { const n = e.T.dano; if (alvo.id) enviarSala({t:'f', para:alvo.id, n}); else ferir(n, e); }
+function separar() {
+  const vivos = esqs.filter(e => !e.morto && e.estado !== 'subindo' && !e.boneco);
+  for (let i = 0; i < vivos.length; i++) {
+    const a = vivos[i].g.position, ra = vivos[i].T.raio;
+    for (let j = i + 1; j < vivos.length; j++) {
+      const b = vivos[j].g.position, dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || .01, min = (ra + vivos[j].T.raio) * 1.1;
+      if (d < min) { const k = (min - d) / 2 / d; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; }
+    }
+    const dx = a.x - H.pos.x, dz = a.z - H.pos.z, d = Math.hypot(dx, dz) || .01, min = ra + .38;
+    if (d < min && H.vivo) { a.x += dx / d * (min - d); a.z += dz / d * (min - d); }
+    for (const r of REMOTOS.values()) {
+      if (!r.vivo || r.mapa !== MAPA_ID) continue;
+      const rx = a.x - r.pos.x, rz = a.z - r.pos.z, rd = Math.hypot(rx, rz) || .01;
+      if (rd < min) { a.x += rx / rd * (min - rd); a.z += rz / rd * (min - rd); }
+    }
+  }
+}
+// solta um inimigo do mapa: esqueleto numa cova ou goblin numa tenda (tipo: força um goblin, para os testes)
+function erguer(perto, tipo) {
+  if (!CFG.onda) return false;
+  if (covas.length) { const c = escolherCova(perto); if (!c) return false; esqs.push(new Esq(c, {tipo:'Esqueleto'})); return true; }
+  const t = escolherTenda(perto); if (!t) return false;
+  esqs.push(new Esq(t, {tipo:tipo || sortearGoblin()})); return true;
+}
+function erguerEm(id) { const c = covas.find(k => k.id === id && k.estado === 'fechada'); if (!c) return false; esqs.push(new Esq(c, {tipo:'Esqueleto'})); return true; }
+function atualizarOnda() {
+  $('#ondaN').textContent = CFG.onda ? `${CFG.onda.nome} ${Math.max(1, noite)}` : CFG.nome;
+}
+function novaNoite() {
+  if (!CFG.onda) return;
+  noite++; fila = 3 + noite * 2; proxNoite = null;
+  if (MAPA_ID === 'cemiterio' && noite > SAVE.stats.maiorNoite) { SAVE.stats.maiorNoite = noite; salvar(); }
+  if (noite > (SAVE.stats.maiorOnda[MAPA_ID] || 0)) { SAVE.stats.maiorOnda[MAPA_ID] = noite; salvar(); }
+  mensagem(noite === 1 ? CFG.onda.primeira : `${CFG.onda.nome} ${noite}`);
+  atualizarOnda();
+}
+function ferir(n, de) {
+  if (!H.vivo) return;
+  if (H.iframes > 0) { pop('esquivou!', H.pos, '#9fd0ff'); return; }
+  const ouro = ouroAtivo();
+  n = Math.max(1, Math.round(n * (1 - EST.defesa / 100)));
+  if (ouro) n = Math.max(1, Math.round(n * .3));
+  H.vida = Math.max(0, H.vida - n); pop('-' + n, H.pos, ouro ? '#ffd36a' : '#ff8a7a'); feridaT = ouro ? .12 : .35;
+  if (H.vida <= 0) { H.vivo = false; heroi.anim.tocar('Die', .08); C.esq = null; Mo.salto = null; if (Mo.douradoOn) fimDourado(false); Mg.buff = Math.min(Mg.buff, T); soltarDinamite(); $('#morto').style.display = 'block'; mensagem('', 0); lento = 1; }
+  else if (!(heroi.nome === 'Cowboy' && ocupadoCow()) && !(heroi.nome === 'Mago' && Mg.ocupado > T) && !(heroi.nome === 'Monge' && (Mo.ocupado > T || ouro))) heroi.anim.tocar('Hit', .06);
+}
+function reviver() {
+  if (H.vivo) return;
+  H.vivo = true; H.vida = H.vidaMax; H.mana = H.manaMax; $('#morto').style.display = 'none';
+  const a = heroi.anim; a.full = null; a.cima = null; for (const x of Object.values(a.a)) { x.w = 0; x.tw = 0; } a.setLoco('Idle'); a.alvos(.01);
+  for (const e of esqs) { const v = e.g.position.clone().sub(H.pos); v.y = 0; if (v.length() < 5 && !e.morto && e.estado !== 'subindo') e.g.position.addScaledVector(v.normalize(), 5 - v.length()); }
+}
+
+// ---------------------------------------------------------------- entrada
+const teclas = new Set(), ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), chaoPlano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+// câmera sempre de cima e de longe (top-down): inclinada 60 graus; a roda só afasta ou aproxima dentro da faixa de longe
+const CAM = {sen:Math.sin(Math.PI / 3), cos:Math.cos(Math.PI / 3), perto:17, longe:30};
+let dist = innerWidth < innerHeight ? 27 : 21, segurando = false;
+function pontoChao(cx, cy) { const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(chaoPlano, new THREE.Vector3()); }
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const p = pontoChao(e.clientX, e.clientY); if (p) H.mira.copy(p); } });
+canvas.addEventListener('pointerdown', e => {
+  canvas.focus(); esconderDica();
+  const p = pontoChao(e.clientX, e.clientY); if (p) { H.mira.copy(p); fixarAlvo(p); }
+  if (e.pointerType !== 'mouse') { document.body.classList.add('toque'); usar(0); return; }
+  if (e.button === 2) usar(1); else if (e.button === 0) { segurando = true; usar(0); }
+});
+addEventListener('pointerup', () => segurando = false);
+canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(CAM.longe, Math.max(CAM.perto, dist * (e.deltaY > 0 ? 1.06 : .95))); }, {passive:false});
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input, textarea')) { if (e.code === 'Escape') e.target.blur(); return; }
+  if (grupoAberto()) { if (e.code === 'Escape' || (e.code === 'KeyG' && !e.repeat)) fecharGrupo(); return; }
+  if (e.target.closest?.('button, summary') && (e.code === 'Space' || e.code === 'Enter')) return;
+  if (e.code === 'KeyI' || e.code === 'KeyB') { if (!e.repeat) invAberto() ? fecharInv() : abrirInv(); return; }
+  if (invAberto()) { if (e.code === 'Escape') fecharInv(); return; }
+  if (!e.repeat && e.code === 'KeyM') montar();
+  if (!e.repeat && e.code === 'Digit5') usarPocao('pocao_vida');
+  if (!e.repeat && e.code === 'Digit6') usarPocao('pocao_mana');
+  teclas.add(e.code); esconderDica();
+  if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+  if (e.repeat) return;
+  const mapa = {Digit1:0, Digit2:1, Space:1, KeyE:1, Digit3:2, KeyQ:2, Digit4:3, KeyF:3};
+  if (e.code in mapa) usar(mapa[e.code]);
+  if (e.code === 'KeyR') recarregar();
+  if (e.code === 'KeyH') { const ordem = ['Mago', 'Cowboy', 'Monge']; trocar(ordem[(ordem.indexOf(heroi.nome) + 1) % ordem.length]); }
+  if (e.code === 'Enter') reviver();
+  if (e.code === 'KeyP') alternarPausa();
+  if (e.code === 'KeyT') alternarAuto();
+  if (e.code === 'KeyG') abrirGrupo();
+});
+addEventListener('keyup', e => teclas.delete(e.code));
+addEventListener('blur', () => { teclas.clear(); segurando = false; });
+const joy = {x:0, y:0, on:false}, joyEl = $('#joy'), knob = $('#knob');
+function mover(e) { const r = joyEl.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 35}px,${y * 35}px)`; }
+const soltarJoy = () => { joy.on = false; joy.x = joy.y = 0; knob.style.transform = ''; };
+joyEl.addEventListener('pointerdown', e => { joy.on = true; joyEl.setPointerCapture(e.pointerId); mover(e); });
+joyEl.addEventListener('pointermove', e => joy.on && mover(e));
+joyEl.addEventListener('pointerup', soltarJoy); joyEl.addEventListener('pointercancel', soltarJoy);
+for (let i = 0; i < 4; i++) $('#t' + (i + 1)).addEventListener('click', () => {
+  if (heroi.nome === 'Cowboy' && i === 1) { const d = joy.on && Math.hypot(joy.x, joy.y) > .2 ? new THREE.Vector3(joy.x, 0, joy.y).normalize() : frente(H.rot); H.mira.copy(H.pos).addScaledVector(d, 4); }
+  else if (i > 0) { const alvo = maisPerto(); if (alvo) H.mira.copy(alvo.g.position); else H.mira.copy(H.pos.clone().addScaledVector(frente(H.rot), 6)); }
+  usar(i);
+});
+function maisPerto() { let m = null, md = 14; for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = e.g.position.distanceTo(H.pos); if (d < md) { md = d; m = e; } } return m; }
+for (const b of document.querySelectorAll('#herois [data-h]')) b.addEventListener('click', () => trocar(b.dataset.h));
+function alternarPausa() { pausaIA = !pausaIA; $('#bPausa').classList.toggle('on', pausaIA); $('#bPausa').setAttribute('aria-pressed', pausaIA); const o = CFG.onda; $('#bPausa').textContent = o ? (pausaIA ? o.soltar : o.pausar) : 'Pausar monstros'; }
+$('#bPausa').addEventListener('click', alternarPausa);
+$('#bErguer').addEventListener('click', () => { if (!erguer(true)) mensagem(CFG.onda ? CFG.onda.cheio : 'Na cidade não aparece monstro', 1.4); });
+$('#bRecarga').addEventListener('click', () => { semRecarga = !semRecarga; $('#bRecarga').classList.toggle('on', semRecarga); $('#bRecarga').setAttribute('aria-pressed', semRecarga); });
+$('#bSombra').addEventListener('click', () => {
+  const on = !lua.castShadow; lua.castShadow = on; renderer.shadowMap.enabled = on;
+  scene.traverse(o => { if (o.material) { const ms = Array.isArray(o.material) ? o.material : [o.material]; for (const m of ms) m.needsUpdate = true; } });
+  $('#bSombra').classList.toggle('on', on); $('#bSombra').setAttribute('aria-pressed', on);
+});
+$('#bBrilho').addEventListener('click', () => { bloom.enabled = !bloom.enabled; $('#bBrilho').classList.toggle('on', bloom.enabled); $('#bBrilho').setAttribute('aria-pressed', bloom.enabled); });
+$('#bReviver').addEventListener('click', reviver);
+$('#autoBtn').addEventListener('click', () => alternarAuto());
+let dica = true; function esconderDica() { if (dica) { dica = false; mensagem('', 0); } }
+
+
+// ---------------------------------------------------------------- itens, mochila, níveis, mana, saque, pets e montarias
+const RAR = {comum:{nome:'Comum', cor:'#b9b3a5'}, incomum:{nome:'Incomum', cor:'#7fd36a'}, raro:{nome:'Raro', cor:'#5aa8ff'},
+  epico:{nome:'Épico', cor:'#c27aff'}, lendario:{nome:'Lendário', cor:'#ffb340'}};
+const TIPO = {arma:'Arma', cabeca:'Cabeça', colar:'Colar', capa:'Capa', peito:'Peito', secundaria:'Mão secundária', anel:'Anel', pernas:'Pernas',
+  pes:'Pés', consumivel:'Consumível', material:'Material', pet:'Pet', montaria:'Montaria'};
+const ST_NOME = {vida:'vida', mana:'mana', dano:'% de dano', defesa:'% de defesa', vel:'% de velocidade', regen:'mana por segundo'};
+const fmtSt = (k, v) => `${v > 0 ? '+' : ''}${v}${ST_NOME[k][0] === '%' ? '' : ' '}${ST_NOME[k]}`;
+const ITENS = {
+  cajado_brasa:{nome:'Cajado de Brasa', tipo:'arma', classe:'Mago', rar:'incomum', ic:'SM_Item_Staff_Ember_01', st:{dano:10, mana:15}, txt:'Uma brasa que nunca apaga, presa em garras de carvalho.'},
+  cajado_ossuario:{nome:'Cajado do Ossuário', tipo:'arma', classe:'Mago', rar:'epico', ic:'SM_Item_Staff_Bone_01', st:{dano:22, mana:35}, txt:'Feito com os ossos de um necromante que perdeu a aposta.'},
+  revolver:{nome:'Revólver Cantor', tipo:'arma', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Revolver_01', st:{dano:10, vel:2}, txt:'Seis balas e uma canção triste para cada uma.'},
+  peacemaker:{nome:'Peacemaker de Prata', tipo:'arma', classe:'Cowboy', rar:'lendario', ic:'SM_Item_Revolver_Silver_01', st:{dano:28, vel:5}, txt:'Prata pura e cabo de marfim. Os mortos odeiam o brilho dela.'},
+  faixas:{nome:'Faixas do Punho de Ferro', tipo:'arma', classe:'Monge', rar:'incomum', ic:'SM_Item_Wraps_01', st:{dano:10, defesa:3}, txt:'Linho grosso e uma placa de ferro sobre os nós dos dedos.'},
+  manoplas_jade:{nome:'Manoplas de Jade', tipo:'arma', classe:'Monge', rar:'epico', ic:'SM_Item_Bracers_Jade_01', st:{dano:22, defesa:6}, txt:'Jade do templo da montanha. Cada golpe ecoa como um sino.'},
+  chapeu_estrelado:{nome:'Chapéu Estrelado', tipo:'cabeca', classe:'Mago', rar:'incomum', ic:'SM_Item_Hat_Wizard_01', st:{mana:30}, txt:'As estrelas bordadas brilham mais perto da meia-noite.'},
+  chapeu_xerife:{nome:'Chapéu do Xerife', tipo:'cabeca', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Hat_Cowboy_01', st:{vida:15, dano:3}, txt:'A estrela ainda vale alguma coisa, até no cemitério.'},
+  chapeu_palha:{nome:'Chapéu de Palha', tipo:'cabeca', classe:'Monge', rar:'incomum', ic:'SM_Item_Hat_Straw_01', st:{vida:12, vel:3}, txt:'Trançado à mão no caminho para o templo.'},
+  elmo_cranio:{nome:'Elmo de Crânio', tipo:'cabeca', rar:'epico', ic:'SM_Item_Helm_Skull_01', st:{vida:30, defesa:6}, txt:'Ainda tem um dono lá dentro. Ele não reclama.'},
+  colar_contas:{nome:'Colar de Contas', tipo:'colar', rar:'incomum', ic:'SM_Item_Beads_01', st:{mana:20, regen:1}, txt:'Cento e oito contas, uma para cada preocupação.'},
+  amuleto_fantasma:{nome:'Amuleto Fantasma', tipo:'colar', rar:'raro', ic:'SM_Item_Amulet_Ghost_01', st:{mana:20, defesa:4}, txt:'O crânio pisca quando alguém morre por perto.'},
+  capa_andarilho:{nome:'Capa do Andarilho', tipo:'capa', rar:'comum', ic:'SM_Item_Cape_01', st:{vida:10, vel:2}, txt:'Já viu muita estrada e muita cova aberta.'},
+  mortalha:{nome:'Mortalha Esfarrapada', tipo:'capa', rar:'raro', ic:'SM_Item_Shroud_01', st:{defesa:5, vel:5}, txt:'Costurada com fio de cova. Os mortos te confundem com um deles.'},
+  tunica_arcana:{nome:'Túnica Arcana', tipo:'peito', classe:'Mago', rar:'raro', ic:'SM_Item_Robe_Arcane_01', st:{mana:40, vida:10}, txt:'Roxo de quem estudou demais e dormiu de menos.'},
+  colete_couro:{nome:'Colete de Couro', tipo:'peito', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Vest_01', st:{vida:20, defesa:3}, txt:'Três furos de bala, todos remendados.'},
+  tunica_acafrao:{nome:'Túnica Açafrão', tipo:'peito', classe:'Monge', rar:'incomum', ic:'SM_Item_Tunic_Monk_01', st:{vida:15, vel:3}, txt:'Leve como a manhã no mosteiro.'},
+  peitoral_costelas:{nome:'Peitoral de Costelas', tipo:'peito', rar:'epico', ic:'SM_Item_Chest_Ribs_01', st:{vida:35, defesa:8}, txt:'Costelas de verdade sobre ferro de verdade.'},
+  grimorio_rubro:{nome:'Grimório Rubro', tipo:'secundaria', classe:'Mago', rar:'raro', ic:'SM_Item_Grimoire_01', st:{dano:8, mana:25}, txt:'As páginas viram sozinhas para o feitiço certo.'},
+  lanterna_coveiro:{nome:'Lanterna do Coveiro', tipo:'secundaria', rar:'incomum', ic:'SM_Item_Lantern_01', st:{regen:2, vida:10}, txt:'A chama não se apaga nem com chuva de meteoros.'},
+  escudo_lapide:{nome:'Escudo de Lápide', tipo:'secundaria', rar:'epico', ic:'SM_Item_Shield_Tomb_01', st:{defesa:10, vida:20}, txt:'Aqui jaz quem não bloqueou.'},
+  anel_rubi:{nome:'Anel de Rubi', tipo:'anel', rar:'raro', ic:'SM_Item_Ring_Ruby_01', st:{dano:6}, txt:'Quente ao toque, como se tivesse um coração.'},
+  anel_espectral:{nome:'Anel Espectral', tipo:'anel', rar:'raro', ic:'SM_Item_Ring_Ghost_01', st:{mana:20, defesa:3}, txt:'A pedra verde enxerga os mortos antes de você.'},
+  anel_osso:{nome:'Anel de Osso', tipo:'anel', rar:'incomum', ic:'SM_Item_Ring_Bone_01', st:{vida:15}, txt:'Entalhado num dedo que não precisava mais dele.'},
+  calcas_linho:{nome:'Calças de Linho', tipo:'pernas', rar:'comum', ic:'SM_Item_Pants_Linen_01', st:{vida:8}, txt:'Simples, limpas e com bolso para ossos.'},
+  chaparreiras:{nome:'Chaparreiras', tipo:'pernas', rar:'raro', ic:'SM_Item_Chaps_01', st:{vida:15, vel:4}, txt:'Franjas que estalam a cada passo.'},
+  botas_andarilho:{nome:'Botas de Andarilho', tipo:'pes', rar:'incomum', ic:'SM_Item_Boots_Walker_01', st:{vel:6}, txt:'Sola nova, mesma estrada de sempre.'},
+  botas_espora:{nome:'Botas de Espora', tipo:'pes', rar:'raro', ic:'SM_Item_Boots_Spur_01', st:{vel:8, dano:3}, txt:'O tilintar avisa os mortos. Eles fogem mesmo assim.'},
+  sapatos_pano:{nome:'Sapatos de Pano', tipo:'pes', rar:'comum', ic:'SM_Item_Shoes_Cloth_01', st:{vel:4}, txt:'Não fazem barulho nem em cima de cascalho.'},
+  pocao_vida:{nome:'Poção de Vida', tipo:'consumivel', rar:'comum', ic:'SM_Item_Potion_Red_01', usar:{vida:60}, pilha:20, txt:'Recupera 60 de vida. Tecla 5.'},
+  pocao_mana:{nome:'Poção de Mana', tipo:'consumivel', rar:'comum', ic:'SM_Item_Potion_Blue_01', usar:{mana:60}, pilha:20, txt:'Recupera 60 de mana. Tecla 6.'},
+  elixir_dourado:{nome:'Elixir Dourado', tipo:'consumivel', rar:'lendario', ic:'SM_Item_Elixir_Gold_01', usar:{vida:999, mana:999, xp:150}, pilha:5, txt:'Vida e mana cheias e 150 de experiência.'},
+  osso:{nome:'Osso', tipo:'material', rar:'comum', ic:'SM_Item_Bone_01', pilha:99, txt:'Serve para uma caçada. E para assustar cachorro.'},
+  ectoplasma:{nome:'Ectoplasma', tipo:'material', rar:'raro', ic:'SM_Item_Ecto_01', pilha:30, txt:'Ainda se mexe dentro do pote.'},
+  vela:{nome:'Vela de Cova', tipo:'material', rar:'comum', ic:'SM_Item_Candle_01', pilha:30, txt:'Acesa em cima de uma lápide, a noite inteira.'},
+  corvo_vigia:{nome:'Corvo Vigia', tipo:'pet', rar:'raro', ic:'SM_Pet_Crow_01', st:{dano:5}, txt:'Busca o saque para você: pega itens de mais longe.'},
+  caveira_flamejante:{nome:'Caveira Flamejante', tipo:'pet', rar:'epico', ic:'SM_Pet_Skull_01', st:{regen:3}, txt:'Ri baixinho e devolve mana a quem a carrega.'},
+  fantasminha:{nome:'Fantasminha', tipo:'pet', rar:'epico', ic:'SM_Pet_Ghost_01', st:{defesa:6}, txt:'Fica na frente dos golpes. Não sente nada.'},
+  caixao_voador:{nome:'Caixão Voador', tipo:'montaria', rar:'epico', ic:'SM_Mount_Coffin_01', st:{vel:35}, txt:'Flutua sobre chamas verdes. O dono não quer de volta.'},
+  lapide_flutuante:{nome:'Lápide Flutuante', tipo:'montaria', rar:'lendario', ic:'SM_Mount_Slab_01', st:{vel:30, defesa:5}, txt:'Runas roxas a mantêm no ar e você no topo dela.'},
+};
+const SLOTS = [['colar', 'cabeca', 'capa'], ['arma', 'peito', 'secundaria'], ['anel1', 'pernas', 'anel2'], [null, 'pes', null]];
+const SLOT_TIPO = {colar:'colar', cabeca:'cabeca', capa:'capa', arma:'arma', peito:'peito', secundaria:'secundaria', anel1:'anel', anel2:'anel', pernas:'pernas', pes:'pes'};
+const SLOT_SOMBRA = {colar:'SM_Item_Beads_01', cabeca:'SM_Item_Helm_Skull_01', capa:'SM_Item_Cape_01', peito:'SM_Item_Robe_Arcane_01',
+  secundaria:'SM_Item_Shield_Tomb_01', anel1:'SM_Item_Ring_Ruby_01', anel2:'SM_Item_Ring_Ruby_01', pernas:'SM_Item_Pants_Linen_01', pes:'SM_Item_Boots_Walker_01'};
+const ARMA_SOMBRA = {Mago:'SM_Item_Staff_Ember_01', Cowboy:'SM_Item_Revolver_01', Monge:'SM_Item_Wraps_01'};
+const EQUIPAVEIS = Object.keys(ITENS).filter(k => TIPO[ITENS[k].tipo] && !['consumivel', 'material', 'pet', 'montaria'].includes(ITENS[k].tipo));
+const PETS = ['corvo_vigia', 'caveira_flamejante', 'fantasminha'], MONTARIAS = ['caixao_voador', 'lapide_flutuante'];
+const CUSTO = {Mago:[0, 15, 25, 45], Cowboy:[0, 10, 20, 45], Monge:[0, 15, 20, 50]};
+const DESC = {
+  Mago:['Projétil de fogo que explode no alvo.', 'Anel de gelo em volta: dano e mortos lentos.', 'Três orbes giram por 60 s e dobram o dano de fogo.',
+    'Levita, o céu fica vermelho e 18 meteoros caem na área marcada.'],
+  Cowboy:['Seis balas; a sexta é na cabeça. R recarrega.', 'Salto mortal para onde o mouse aponta, sem levar dano no ar.',
+    'Acende e arremessa a dinamite; explode pouco depois.', 'O tempo quase para e até seis mortos levam um tiro na cabeça.'],
+  Monge:['Combo de três golpes; a palma dupla empurra.', 'Rajada de 15 palmas fantasmas num cone à frente.', 'Salta até o mouse e bate a palma no chão.',
+    'Por 12 s fica dourado: dano em dobro, 45% mais rápido e só 30% do dano recebido.'],
+};
+const precisa = lv => 60 + 40 * lv;
+// ---- caçadas
+const totalAbatidos = () => Object.values(SAVE.stats.abatidos).reduce((a, b) => a + b, 0);
+const contar = id => SAVE.mochila.reduce((a, s) => a + (s && s.id === id ? s.n : 0), 0);
+const CACADAS = [
+  {id:'ossos', nome:'Primeiros ossos', desc:'Derrote 10 esqueletos.', meta:10, prog:() => SAVE.stats.tipos.Esqueleto || 0, premio:[['corvo_vigia', 1], ['pocao_vida', 3]], ouro:40},
+  {id:'portao', nome:'Guardião do portão', desc:'Chegue à Noite 3.', meta:3, prog:() => SAVE.stats.maiorNoite, premio:[['caixao_voador', 1], ['pocao_mana', 3]], ouro:60},
+  {id:'coletor', nome:'Coletor de ossos', desc:'Junte 12 ossos (eles são entregues).', meta:12, prog:() => contar('osso'), gasta:['osso', 12], premio:[['peitoral_costelas', 1]], ouro:50},
+  {id:'vigilia', nome:'Vigília', desc:'Junte 6 velas de cova (são entregues).', meta:6, prog:() => contar('vela'), gasta:['vela', 6], premio:[['lanterna_coveiro', 1], ['anel_espectral', 1]], ouro:50},
+  {id:'supremo', nome:'Poder supremo', desc:'Use 5 habilidades supremas.', meta:5, prog:() => SAVE.stats.supremas, premio:[['elixir_dourado', 2]], ouro:60},
+  {id:'ecto', nome:'Pote de alma', desc:'Junte 4 ectoplasmas (são entregues).', meta:4, prog:() => contar('ectoplasma'), gasta:['ectoplasma', 4], premio:[['fantasminha', 1]], ouro:80},
+  {id:'tres', nome:'Mestre das três artes', desc:'Derrote 10 monstros com cada herói.', meta:30,
+    prog:() => ['Mago', 'Cowboy', 'Monge'].reduce((a, n) => a + Math.min(10, SAVE.stats.abatidos[n]), 0), premio:[['lapide_flutuante', 1]], ouro:120},
+  {id:'cripta', nome:'Caçador da cripta', desc:'Derrote 60 esqueletos.', meta:60, prog:() => SAVE.stats.tipos.Esqueleto || 0, premio:[['caveira_flamejante', 1], ['escudo_lapide', 1]], ouro:150},
+  {id:'goblins', nome:'Invasores da mata', desc:'Derrote 20 goblins na Floresta dos Goblins.', meta:20,
+    prog:() => ['Goblin', 'GoblinFacas', 'GoblinBruto'].reduce((a, k) => a + (SAVE.stats.tipos[k] || 0), 0), premio:[['pocao_vida', 4], ['pocao_mana', 3]], ouro:90},
+  {id:'bruto', nome:'Queda do Bruto', desc:'Derrote 3 Goblins Brutos (eles vêm a cada 3 ondas).', meta:3, prog:() => SAVE.stats.tipos.GoblinBruto || 0,
+    premio:[['amuleto_fantasma', 1], ['elixir_dourado', 1]], ouro:160},
+  {id:'fogueira', nome:'Fogueira apagada', desc:'Chegue à Onda 6 na Floresta dos Goblins.', meta:6, prog:() => SAVE.stats.maiorOnda.floresta || 0,
+    premio:[['chaparreiras', 1], ['elixir_dourado', 2]], ouro:220},
+];
+// ---- salvar
+const SAVE_K = 'cemiterio-esqueletos-v1';
+const CATS_SAQUE = ['consumivel', 'material', 'comum', 'incomum', 'raro', 'epico', 'lendario'];
+// regras do modo automático (aba Automático da mochila); o "mínimo" conta monstros onde cada habilidade alcança
+const REGRAS_HAB = {
+  Mago:   [null, {onde:'encostando (até 2,8 m)', min:1}, {onde:'à vista (até 12 m)', min:1}, {onde:'juntos no mesmo ponto', min:3}],
+  Cowboy: [null, {onde:'encostando (até 2,1 m)', min:1}, {onde:'juntos no mesmo ponto', min:2}, {onde:'à vista (até 14 m)', min:3}],
+  Monge:  [null, {onde:'à frente (até 2,3 m)', min:2}, {onde:'juntos onde ele cai', min:1}, {onde:'perto (até 3,4 m), ou com a vida abaixo de 55%', min:1}],
+};
+function regrasPadrao() {
+  return {pocaoVida:40, pocaoMana:20, pocaoManual:false,
+    habs:Object.fromEntries(Object.entries(REGRAS_HAB).map(([n, l]) => [n, l.map(r => ({on:true, min:r ? r.min : 1}))])),
+    saque:Object.fromEntries(CATS_SAQUE.map(k => [k, 'guardar']))};
+}
+function ajustarRegras() { // completa um save antigo com as regras que faltam
+  const pd = regrasPadrao(), a = SAVE.auto || {};
+  const antigo = a.pegar ? Object.fromEntries(Object.entries(a.pegar).map(([k, v]) => [k, v === false ? 'excluir' : 'guardar'])) : {}; // regras de antes da venda
+  SAVE.auto = {...pd, ...a, habs:{...pd.habs, ...(a.habs || {})}, saque:{...pd.saque, ...antigo, ...(a.saque || {})}};
+  delete SAVE.auto.pegar;
+  SAVE.stats.vendas ||= {n:0, ouro:0};
+  for (const n of Object.keys(pd.habs)) if (!Array.isArray(SAVE.auto.habs[n]) || SAVE.auto.habs[n].length !== 4) SAVE.auto.habs[n] = pd.habs[n];
+  // antes da cidade só existiam esqueletos: o que foi abatido até aqui conta como esqueleto
+  SAVE.stats.tipos ||= {Esqueleto:Object.values(SAVE.stats.abatidos).reduce((a, b) => a + b, 0)};
+  SAVE.stats.maiorOnda ||= {cemiterio:SAVE.stats.maiorNoite || 0};
+  if (!MAPAS[SAVE.mapa]) SAVE.mapa = 'cidade';
+}
+// saque (aba Automático): cada categoria é guardada na mochila, vendida na hora em que o herói pega ou excluída (nem cai)
+function catSaque(id) { const it = ITENS[id]; return it.tipo === 'consumivel' ? 'consumivel' : it.tipo === 'material' ? 'material' : it.rar; }
+function destinoSaque(id) { return SAVE.auto.saque[catSaque(id)] || 'guardar'; }
+function lootPermitido(id) { return destinoSaque(id) !== 'excluir'; }
+// preço de venda: equipamento pela raridade; poções, elixir e materiais têm preço próprio
+const PRECO_RAR = {comum:8, incomum:20, raro:50, epico:140, lendario:450};
+const PRECO_ITEM = {pocao_vida:6, pocao_mana:6, elixir_dourado:90, osso:3, vela:4, ectoplasma:30};
+function preco(id) { return PRECO_ITEM[id] ?? PRECO_RAR[ITENS[id].rar] ?? 5; }
+function vender(id, n = 1, onde) {
+  const v = preco(id) * n;
+  SAVE.ouro += v; SAVE.stats.vendas.n += n; SAVE.stats.vendas.ouro += v; $('#ouroN').textContent = SAVE.ouro; salvar(); marcarInv();
+  if (onde) pop(`${ITENS[id].nome} +${v} ouro`, onde, '#ffd36a', ITENS[id].rar !== 'comum');
+  return v;
+}
+function saveNovo() {
+  const mochila = Array(30).fill(null);
+  [['pocao_vida', 3], ['pocao_mana', 2], ['capa_andarilho', 1], ['calcas_linho', 1], ['anel_osso', 1], ['botas_andarilho', 1], ['osso', 2]]
+    .forEach(([id, n], i) => mochila[i] = {id, n});
+  return {v:1, ouro:25, mochila,
+    equip:{Mago:{arma:'cajado_brasa', cabeca:'chapeu_estrelado', peito:'tunica_arcana'}, Cowboy:{arma:'revolver', cabeca:'chapeu_xerife', peito:'colete_couro', pes:'botas_espora'},
+      Monge:{arma:'faixas', peito:'tunica_acafrao', pes:'sapatos_pano', colar:'colar_contas'}},
+    nivel:{Mago:{lv:1, xp:0}, Cowboy:{lv:1, xp:0}, Monge:{lv:1, xp:0}}, pets:[], montarias:[], pet:null, montaria:null,
+    cacadas:{}, stats:{abatidos:{Mago:0, Cowboy:0, Monge:0}, tipos:{}, maiorNoite:0, maiorOnda:{}, supremas:0, vendas:{n:0, ouro:0}}, auto:regrasPadrao(), mapa:'cidade'};
+}
+let SAVE = (() => {
+  try { const t = localStorage.getItem(SAVE_K); if (t) { const v = JSON.parse(t); if (v && v.v === 1 && Array.isArray(v.mochila)) return v; } } catch (e) {}
+  return saveNovo();
+})();
+ajustarRegras();
+let sujo = false, proxSalvar = 0;
+function salvar(ja) { sujo = true; if (ja) gravar(); }
+function gravar() { sujo = false; try { localStorage.setItem(SAVE_K, JSON.stringify(SAVE)); } catch (e) {} }
+addEventListener('visibilitychange', () => { if (document.hidden && sujo) gravar(); });
+// ---- atlas de ícones (fetch -> blob: a página carrega o próprio arquivo)
+function icPos(nome) { const i = ATLAS.idx[nome] ?? 0, c = i % ATLAS.cols, r = Math.floor(i / ATLAS.cols);
+  return `${c / (ATLAS.cols - 1) * 100}% ${r / (ATLAS.rows - 1) * 100}%`; }
+function ic(nome, cls = '') { return `<span class="ic ${cls}" style="background-position:${icPos(nome)}"></span>`; }
+async function carregarAtlas() {
+  document.documentElement.style.setProperty('--atlas', `url(${urlIcones})`);
+  document.documentElement.style.setProperty('--atlas-tam', `${ATLAS.cols * 100}% ${ATLAS.rows * 100}%`);
+  for (const el of document.querySelectorAll('.ic[data-ic]')) el.style.backgroundPosition = icPos(el.dataset.ic);
+}
+// ---- atributos
+let EST = {vidaMax:100, manaMax:100, dano:0, defesa:0, vel:0, regen:5};
+function somar(st, alvo) { for (const [k, v] of Object.entries(st || {})) alvo[k] = (alvo[k] || 0) + v; }
+function statsDe(n, comMontaria = montado) {
+  const lv = SAVE.nivel[n].lv, t = {vida:0, mana:0, dano:0, defesa:0, vel:0, regen:0};
+  for (const id of Object.values(SAVE.equip[n])) if (id) somar(ITENS[id].st, t);
+  if (SAVE.pet) somar(ITENS[SAVE.pet].st, t);
+  if (comMontaria && SAVE.montaria) somar(ITENS[SAVE.montaria].st, t);
+  return {vidaMax:100 + 12 * (lv - 1) + t.vida, manaMax:100 + 10 * (lv - 1) + t.mana, dano:t.dano, defesa:Math.min(60, t.defesa), vel:t.vel, regen:5 + t.regen};
+}
+function recalcular() {
+  const antes = EST; EST = statsDe(heroi.nome);
+  H.vidaMax = EST.vidaMax; H.manaMax = EST.manaMax;
+  if (antes.vidaMax !== EST.vidaMax && H.vivo) H.vida = Math.min(EST.vidaMax, H.vida + Math.max(0, EST.vidaMax - antes.vidaMax));
+  H.vida = Math.min(H.vida, H.vidaMax); H.mana = Math.min(H.mana ?? H.manaMax, H.manaMax);
+  hudNivel();
+}
+function hudNivel() {
+  const n = heroi.nome, nv = SAVE.nivel[n];
+  $('#nivel').textContent = nv.lv; $('#xpBar').style.width = Math.min(100, nv.xp / precisa(nv.lv) * 100) + '%';
+  $('#retratoIc').style.backgroundPosition = icPos('Retrato_' + n); $('#abaRetrato').style.backgroundPosition = icPos('Retrato_' + n);
+  $('#ouroN').textContent = SAVE.ouro;
+  $('#montarBtn').hidden = !SAVE.montaria;
+}
+function ganharXP(x) {
+  const n = heroi.nome, nv = SAVE.nivel[n];
+  nv.xp += x;
+  let subiu = false;
+  while (nv.xp >= precisa(nv.lv)) { nv.xp -= precisa(nv.lv); nv.lv++; subiu = true; }
+  if (subiu) {
+    recalcular(); H.vida = H.vidaMax; H.mana = H.manaMax;
+    mensagem(`${n}: nível ${nv.lv}!`, 1.8); faiscasOuro(H.pos, 40, .9);
+    const b = $('#nivel'); b.classList.remove('sobe'); void b.offsetWidth; b.classList.add('sobe');
+    avisarLobby();
+  }
+  hudNivel(); salvar();
+}
+// ---- mochila
+function pegar(id, n = 1) {
+  const it = ITENS[id];
+  if (it.tipo === 'pet' || it.tipo === 'montaria') {
+    const lista = it.tipo === 'pet' ? SAVE.pets : SAVE.montarias;
+    if (!lista.includes(id)) lista.push(id);
+    if (it.tipo === 'pet' && !SAVE.pet) SAVE.pet = id;
+    if (it.tipo === 'montaria' && !SAVE.montaria) SAVE.montaria = id;
+    recalcular(); salvar(); return true;
+  }
+  const pilha = it.pilha || 1;
+  for (const s of SAVE.mochila) if (s && s.id === id && s.n < pilha) { const k = Math.min(n, pilha - s.n); s.n += k; n -= k; if (!n) break; }
+  while (n > 0) { const i = SAVE.mochila.indexOf(null); if (i < 0) { salvar(); return false; } const k = Math.min(n, pilha); SAVE.mochila[i] = {id, n:k}; n -= k; }
+  salvar(); marcarInv(); return true;
+}
+function gastar(id, n) {
+  for (let i = SAVE.mochila.length - 1; i >= 0 && n > 0; i--) { const s = SAVE.mochila[i]; if (s && s.id === id) { const k = Math.min(n, s.n); s.n -= k; n -= k; if (!s.n) SAVE.mochila[i] = null; } }
+}
+function podeUsar(id, n = heroi.nome) { const c = ITENS[id].classe; return !c || c === n; }
+function equiparDe(i, slotAlvo) {
+  const s = SAVE.mochila[i]; if (!s) return false;
+  const it = ITENS[s.id], eq = SAVE.equip[heroi.nome];
+  if (it.tipo === 'consumivel') return usarDe(i);
+  if (!SLOT_TIPO[it.tipo === 'anel' ? 'anel1' : it.tipo]) return false;
+  if (!podeUsar(s.id)) { avisoInv(`Só o ${it.classe} usa ${it.nome}.`); return false; }
+  let slot = slotAlvo || (it.tipo === 'anel' ? (!eq.anel1 ? 'anel1' : !eq.anel2 ? 'anel2' : 'anel1') : it.tipo);
+  if (SLOT_TIPO[slot] !== it.tipo) return false;
+  const antigo = eq[slot]; eq[slot] = s.id; SAVE.mochila[i] = antigo ? {id:antigo, n:1} : null;
+  recalcular(); salvar(); return true;
+}
+function desequipar(slot, para = -1) {
+  const eq = SAVE.equip[heroi.nome], id = eq[slot]; if (!id) return false;
+  const i = para >= 0 && !SAVE.mochila[para] ? para : SAVE.mochila.indexOf(null);
+  if (i < 0) { avisoInv('A mochila está cheia.'); return false; }
+  SAVE.mochila[i] = {id, n:1}; eq[slot] = null; recalcular(); salvar(); return true;
+}
+function usarDe(i) {
+  const s = SAVE.mochila[i]; if (!s) return false;
+  const it = ITENS[s.id]; if (it.tipo !== 'consumivel') return false;
+  if (!H.vivo) { avisoInv('Reviva antes.'); return false; }
+  const u = it.usar;
+  if (u.vida && H.vida >= H.vidaMax && !u.mana && !u.xp) { avisoInv('A vida já está cheia.'); return false; }
+  if (u.mana && H.mana >= H.manaMax && !u.vida && !u.xp) { avisoInv('A mana já está cheia.'); return false; }
+  if (u.vida) { H.vida = Math.min(H.vidaMax, H.vida + u.vida); pop('+' + Math.min(u.vida, 999) + ' vida', H.pos, '#ff9a8a'); }
+  if (u.mana) { H.mana = Math.min(H.manaMax, H.mana + u.mana); }
+  if (u.xp) ganharXP(u.xp);
+  almas(H.pos, 6);
+  if (--s.n <= 0) SAVE.mochila[i] = null;
+  salvar(); marcarInv(); return true;
+}
+function usarPocao(id) { const i = SAVE.mochila.findIndex(s => s && s.id === id); if (i < 0) { mensagem(`Sem ${ITENS[id].nome.toLowerCase()}`, 1); return; } usarDe(i); }
+// ---- saque no chão (o item em 3D, girando sobre um anel da cor da raridade)
+const ITKIT = {}, drops = [];
+function itensDoKit() {
+  const raiz = tpl.ItensKit.scene; raiz.updateMatrixWorld(true);
+  for (const no of raiz.children) {
+    const partes = [];
+    no.traverse(o => { if (o.isMesh) partes.push({geo:o.geometry.clone().applyMatrix4(o.matrixWorld), mat:o.material}); });
+    const box = new THREE.Box3(); for (const p of partes) { p.geo.computeBoundingBox(); box.union(p.geo.boundingBox); }
+    ITKIT[no.name] = {partes, box};
+  }
+}
+function malhaItem(nome, alvo = 0) {
+  const k = ITKIT[nome], g = new THREE.Group(), inner = new THREE.Group(); if (!k) return g;
+  for (const p of k.partes) inner.add(new THREE.Mesh(p.geo, p.mat));
+  const sz = k.box.getSize(new THREE.Vector3()), c = k.box.getCenter(new THREE.Vector3());
+  if (alvo) { const s = alvo / Math.max(sz.x, sz.y, sz.z); inner.scale.setScalar(s); inner.position.copy(c).multiplyScalar(-s); }
+  g.add(inner); return g;
+}
+function sortearEquip(melhor = false) {
+  const peso = melhor ? [['comum', 26], ['incomum', 34], ['raro', 26], ['epico', 11.5], ['lendario', 2.5]] : [['comum', 40], ['incomum', 32], ['raro', 18], ['epico', 8.5], ['lendario', 1.5]];
+  let x = Math.random() * 100, rar = 'comum'; for (const [k, w] of peso) { if ((x -= w) < 0) { rar = k; break; } }
+  let pool = EQUIPAVEIS.filter(id => ITENS[id].rar === rar); if (!pool.length) pool = EQUIPAVEIS;
+  const meus = pool.filter(id => podeUsar(id)); if (meus.length && Math.random() < .7) pool = meus;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+function soltarLoot(p, vezes = 1) {
+  const flor = MAPA_ID === 'floresta';
+  SAVE.ouro += (2 + Math.floor(Math.random() * 5) + noite) * (flor ? 2 : 1) * vezes; $('#ouroN').textContent = SAVE.ouro;
+  for (let k = 0; k < vezes; k++) {
+    const r = Math.random();
+    const id = flor ? (r < .14 ? 'pocao_vida' : r < .26 ? 'pocao_mana' : r < .44 ? sortearEquip(true) : null)
+      : (r < .26 ? 'osso' : r < .38 ? 'pocao_vida' : r < .48 ? 'pocao_mana' : r < .54 ? 'vela' : r < .58 ? 'ectoplasma' : r < .7 ? sortearEquip() : null);
+    if (id && lootPermitido(id)) criarDrop(id, p);
+  }
+}
+const geoAro = new THREE.RingGeometry(.3, .4, 28).rotateX(-Math.PI / 2), geoFeixe = new THREE.CylinderGeometry(.06, .2, 2.6, 10, 1, true);
+function criarDrop(id, p) {
+  const it = ITENS[id], cor = new THREE.Color(RAR[it.rar].cor), g = new THREE.Group();
+  const m = malhaItem(it.ic, it.tipo === 'arma' ? .75 : .52); m.position.y = .55; g.add(m);
+  const aro = new THREE.Mesh(geoAro, new THREE.MeshBasicMaterial({color:cor.clone().multiplyScalar(1.6), transparent:true, opacity:.8, depthWrite:false,
+    blending:THREE.AdditiveBlending, toneMapped:false})); aro.position.y = .05; g.add(aro);
+  if (['raro', 'epico', 'lendario'].includes(it.rar)) {
+    const f = new THREE.Mesh(geoFeixe, new THREE.MeshBasicMaterial({color:cor.clone().multiplyScalar(1.3), transparent:true, opacity:.22, depthWrite:false,
+      blending:THREE.AdditiveBlending, toneMapped:false, side:THREE.DoubleSide})); f.position.y = 1.3; g.add(f);
+  }
+  g.position.set(p.x + rr(-.45, .45), 0, p.z + rr(-.45, .45)); resolver(g.position, .2);
+  scene.add(g); drops.push({id, g, m, aro, t0:T});
+}
+let avisoCheia = 0;
+function atualizarDrops(dt) {
+  const raio = 1.25 + (SAVE.pet === 'corvo_vigia' ? 1.6 : 0);
+  for (let i = drops.length - 1; i >= 0; i--) {
+    const d = drops[i], u = T - d.t0;
+    d.m.position.y = .55 + .08 * Math.sin(T * 3 + i); d.m.rotation.y += dt * 1.3; d.aro.material.opacity = .55 + .3 * Math.sin(T * 4 + i);
+    const dist = Math.hypot(d.g.position.x - H.pos.x, d.g.position.z - H.pos.z);
+    let fora = u > 60;
+    if (!fora && H.vivo && dist < raio && u > .5) {
+      if (destinoSaque(d.id) === 'vender') { vender(d.id, 1, d.g.position); fora = true; }
+      else if (pegar(d.id, 1)) { const it = ITENS[d.id]; pop('+ ' + it.nome, d.g.position, RAR[it.rar].cor, it.rar !== 'comum'); fora = true; }
+      else if (T > avisoCheia) { mensagem('Mochila cheia', 1.2); avisoCheia = T + 4; }
+    }
+    if (fora) { scene.remove(d.g); d.g.traverse(o => { if (o.material && o.material !== matKitItem()) o.material.dispose?.(); }); drops.splice(i, 1); }
+  }
+}
+function matKitItem() { return tpl.ItensKit?.mat; }
+// ---- pet que segue o herói
+let petAtual = null;
+function atualizarPet(dt) {
+  const id = SAVE.pet;
+  if ((petAtual?.id || null) !== id) {
+    if (petAtual) scene.remove(petAtual.g);
+    petAtual = null;
+    if (id) { const g = malhaItem(ITENS[id].ic, {corvo_vigia:.85, caveira_flamejante:.55, fantasminha:.6}[id]); scene.add(g);
+      petAtual = {id, g, pos:H.pos.clone().add(new THREE.Vector3(.8, 1.4, .6)), dir:0}; }
+  }
+  if (!petAtual) return;
+  const p = petAtual, lado = new THREE.Vector3(Math.cos(T * .7) * .7, 0, Math.sin(T * .7) * .5);
+  const alvo = H.pos.clone().addScaledVector(frente(H.rot), -.6).add(lado); alvo.y = (p.id === 'corvo_vigia' ? 1.75 : 1.45) + .12 * Math.sin(T * 2.4);
+  const v = alvo.clone().sub(p.pos); p.pos.lerp(alvo, 1 - Math.exp(-dt * 3.2));
+  if (Math.hypot(v.x, v.z) > .05) p.dir += difAng(Math.atan2(v.x, v.z), p.dir) * Math.min(1, dt * 5);
+  p.g.position.copy(p.pos); p.g.rotation.set(p.id === 'corvo_vigia' ? Math.sin(T * 14) * .12 : 0, p.dir, p.id === 'fantasminha' ? Math.sin(T * 2) * .15 : 0);
+  p.g.visible = H.vivo || p.id === 'fantasminha';
+  if (p.id === 'caveira_flamejante' && Math.random() < .5) ALMAS.emitir({x:p.pos.x + rr(-.08, .08), y:p.pos.y + .18, z:p.pos.z + rr(-.08, .08), vx:0, vy:rr(.6, 1.2), vz:0,
+    vida:rr(.25, .45), s0:rr(.08, .14), s1:.01, c:[2.2, 1.3, .35], a:1});
+  if (p.id === 'fantasminha' && Math.random() < .25) ALMAS.emitir({x:p.pos.x + rr(-.15, .15), y:p.pos.y - .1, z:p.pos.z + rr(-.15, .15), vx:0, vy:rr(-.2, .1), vz:0,
+    vida:rr(.5, .9), s0:.08, s1:.02, c:[1.4, 2, 2.2], a:.5});
+}
+// ---- montaria: o herói vai em pé sobre ela (surfando), mais rápido; usar uma habilidade desmonta
+let montado = false, montariaG = null;
+function montar(on = !montado) {
+  if (on && !SAVE.montaria) { mensagem('Equipe uma montaria em Montaria e Pet', 1.6); return false; }
+  if (on && (!H.vivo || (heroi.nome === 'Monge' && (Mo.salto || Mo.ocupado > T)) || C.esq || C.acao > T || Mg.ocupado > T)) return false;
+  if (on === montado) return true;
+  montado = on;
+  if (montariaG) { scene.remove(montariaG); montariaG = null; }
+  if (on) { montariaG = malhaItem(ITENS[SAVE.montaria].ic, SAVE.montaria === 'caixao_voador' ? 1.55 : 1.3); scene.add(montariaG); poeiraEm(H.pos, 16, [.3, .5, .35]); }
+  heroi.g.position.y = 0; recalcular(); $('#montarBtn').classList.toggle('on', montado);
+  return true;
+}
+function atualizarMontaria(dt) {
+  if (!montado) return;
+  if (!H.vivo || !SAVE.montaria) { montar(false); return; }
+  const k = ITKIT[ITENS[SAVE.montaria].ic], topo = SAVE.montaria === 'caixao_voador' ? .62 : .42, bob = .05 * Math.sin(T * 3);
+  montariaG.position.set(H.pos.x, .3 + bob, H.pos.z); montariaG.rotation.set(0, H.rot, 0);
+  heroi.g.position.y = topo + bob; heroi.anim.setLoco('Idle');
+  if (H.vel > .5 && Math.random() < .6) ALMAS.emitir({x:H.pos.x + rr(-.3, .3), y:.15, z:H.pos.z + rr(-.3, .3), vx:0, vy:rr(-.2, .2), vz:0, vida:rr(.3, .6), s0:rr(.12, .22), s1:.02,
+    c:SAVE.montaria === 'caixao_voador' ? [.6, 2.2, 1.1] : [1.6, .9, 2.2], a:.9});
+}
+// ---- janela: abas
+let abaAtual = 'mochila', selInv = null, invSujo = false, proxInv = 0, toqueInv = 0;
+// o jogo segue com a mochila aberta: o que muda sozinho (saque, poção, caçadas) redesenha a janela no máximo
+// uma vez por segundo, e nunca logo depois de um clique nem durante um arrasto
+function marcarInv() { invSujo = true; }
+function redesenharInv() {
+  if (!invSujo || !invAberto() || arrasto || T < proxInv || performance.now() - toqueInv < 900) return;
+  if (document.activeElement?.closest?.('#invCorpo input, #invCorpo select')) return;
+  invSujo = false; proxInv = T + 1; renderInv();
+}
+function abrirInv(aba = abaAtual) { abaAtual = aba; selInv = null; teclas.clear(); segurando = false; $('#inv').hidden = false; renderInv(); $('#abas [data-aba="' + aba + '"]').focus(); }
+function fecharInv() { $('#inv').hidden = true; gravar(); canvas.focus(); }
+const invAberto = () => !$('#inv').hidden;
+function avisoInv(t) { mensagem(t, 1.6); const d = document.querySelector('.detalhe'); if (d) { d.classList.remove('nao'); void d.offsetWidth; d.classList.add('nao'); } }
+function linhasStats(st, comparar) {
+  const ks = new Set([...Object.keys(st || {}), ...Object.keys(comparar || {})]);
+  return [...ks].map(k => {
+    const v = (st || {})[k] || 0, c = comparar ? v - ((comparar || {})[k] || 0) : null;
+    const dif = c ? ` <span>(${c > 0 ? '+' : ''}${c})</span>` : '';
+    return v ? `<li class="mais">${fmtSt(k, v)}${dif}</li>` : (c ? `<li class="menos">${fmtSt(k, 0).replace(/^0/, '0')}${dif}</li>` : '');
+  }).join('');
+}
+function htmlDetalhe() {
+  if (!selInv) return `<div class="dica">Clique num item para ver os detalhes. Dois cliques equipam ou usam; dá para arrastar da mochila para o equipamento.</div>`;
+  const eq = SAVE.equip[heroi.nome];
+  const id = selInv.f === 'm' ? SAVE.mochila[selInv.k]?.id : eq[selInv.k];
+  if (!id) return '';
+  const it = ITENS[id], cor = RAR[it.rar].cor, slotTipo = it.tipo === 'anel' ? 'anel1' : it.tipo;
+  const atual = selInv.f === 'm' && SLOT_TIPO[slotTipo] ? eq[it.tipo === 'anel' ? (eq.anel1 ? 'anel1' : 'anel2') : it.tipo] : null;
+  const classe = it.classe ? (podeUsar(id) ? ` · ${it.classe}` : ` · <b style="color:#ff7a6a">só ${it.classe}</b>`) : '';
+  let acoes = '';
+  if (selInv.f === 'e') acoes = `<button class="prim" data-acao="tirar">Desequipar</button>`;
+  else if (it.tipo === 'consumivel') acoes = `<button class="prim" data-acao="usar">Usar</button>`;
+  else if (SLOT_TIPO[slotTipo]) acoes = `<button class="prim" data-acao="equipar" ${podeUsar(id) ? '' : 'disabled'}>Equipar</button>`;
+  if (selInv.f === 'm') { const q = SAVE.mochila[selInv.k]?.n || 1; acoes += `<button data-acao="vender">Vender${q > 1 ? ' ×' + q : ''} · ${preco(id) * q} ouro</button><button data-acao="excluir">Excluir${q > 1 ? ' ×' + q : ''}</button>`; }
+  const usar = it.usar ? `<li class="mais">${it.usar.vida >= 999 ? 'Vida e mana cheias' : [it.usar.vida && `+${it.usar.vida} vida`, it.usar.mana && `+${it.usar.mana} mana`].filter(Boolean).join(' · ')}${it.usar.xp ? ` · +${it.usar.xp} XP` : ''}</li>` : '';
+  return `<div class="detalhe" style="--rc:${cor}"><div class="grande">${ic(it.ic)}</div><div>
+    <h3>${it.nome}</h3><div class="tipo">${RAR[it.rar].nome} · ${TIPO[it.tipo]}${classe} · vale ${preco(id)} ouro</div>
+    <ul>${linhasStats(it.st, atual ? ITENS[atual].st : null)}${usar}</ul><p>${it.txt}</p>
+    ${atual && atual !== id ? `<div class="tipo">Comparando com ${ITENS[atual].nome}</div>` : ''}<div class="acoes">${acoes}</div></div></div>`;
+}
+function slotHtml(f, k, id, n, sombra) {
+  const it = id && ITENS[id], sel = selInv && selInv.f === f && selInv.k === k ? ' sel' : '', bloq = it && it.classe && !podeUsar(id) ? ' bloq' : '';
+  const rot = it ? `${it.nome}${n > 1 ? ' ×' + n : ''}` : (f === 'e' ? `Vazio: ${TIPO[SLOT_TIPO[k]]}` : 'Vazio');
+  return `<button class="slot${it ? ' cheio' : ''}${sel}${bloq}" data-f="${f}" data-k="${k}" ${it ? 'draggable="true"' : ''} style="${it ? '--rc:' + RAR[it.rar].cor : ''}" aria-label="${rot}" title="${rot}">
+    ${it ? ic(it.ic) : (sombra ? ic(sombra, 'vazio') : '')}${n > 1 ? `<span class="n">${n}</span>` : ''}</button>`;
+}
+function renderMochila() {
+  const eq = SAVE.equip[heroi.nome];
+  const eqHtml = SLOTS.flat().map(k => k ? slotHtml('e', k, eq[k], 1, k === 'arma' ? ARMA_SOMBRA[heroi.nome] : SLOT_SOMBRA[k]) : '<span class="vaga"></span>').join('');
+  const moHtml = SAVE.mochila.map((s, i) => slotHtml('m', i, s?.id, s?.n || 0)).join('');
+  return `<div class="colunas"><section><h2>Equipamento</h2><div class="grade-eq">${eqHtml}</div></section>
+    <section><h2>Mochila <small>${ic('SM_Item_Coins_01')}${SAVE.ouro}</small></h2><div class="grade-mo">${moHtml}</div>${resumoVenda()}</section></div><div id="detalheBox">${htmlDetalhe()}</div>`;
+}
+function cartaoColecao(id, tem, ativo, fonte) {
+  const it = ITENS[id];
+  const btn = tem ? (ativo ? `<button data-col="${id}" data-on="0">Guardar</button>` : `<button class="prim" data-col="${id}" data-on="1">Equipar</button>`) : '';
+  return `<div class="cartao${ativo ? ' sup' : ''}" style="--rc:${RAR[it.rar].cor}"><div class="slot${tem ? ' cheio' : ''}" style="--rc:${RAR[it.rar].cor}">${ic(it.ic, tem ? '' : 'vazio')}</div>
+    <div><h4>${it.nome}</h4><p>${tem ? it.txt : 'Como conseguir: ' + fonte}</p><div class="meta">${Object.entries(it.st).map(([k, v]) => fmtSt(k, v)).join(' · ')}${it.tipo === 'montaria' ? ' enquanto montado' : ''}</div></div>${btn}</div>`;
+}
+function renderMontaria() {
+  const fonte = id => (CACADAS.find(c => c.premio.some(p => p[0] === id)) || {}).nome;
+  return `<h2>Pet</h2><div class="cartoes">${PETS.map(id => cartaoColecao(id, SAVE.pets.includes(id), SAVE.pet === id, `caçada “${fonte(id)}”`)).join('')}</div>
+    <h2 style="margin-top:18px">Montaria ${SAVE.montaria ? `<button data-acao="montar" class="${montado ? 'on' : ''}">${montado ? 'Desmontar' : 'Montar'} (M)</button>` : ''}</h2>
+    <div class="cartoes">${MONTARIAS.map(id => cartaoColecao(id, SAVE.montarias.includes(id), SAVE.montaria === id, `caçada “${fonte(id)}”`)).join('')}</div>
+    <div class="dica">O pet segue você e dá o bônus o tempo todo. Na montaria você vai em pé sobre ela, mais rápido; usar uma habilidade desmonta.</div>`;
+}
+function renderHabilidades() {
+  const n = heroi.nome;
+  return `<h2>Habilidades do ${n}</h2><div class="cartoes">${HAB[n].map((h, i) => `<div class="cartao${h.sup ? ' sup' : ''}"><span class="ico">${h.ico}</span>
+    <div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4><p>${DESC[n][i]}</p><div class="meta">${h.tecla} · recarga ${h.cd ? h.cd + ' s' : 'nenhuma'} · ${CUSTO[n][i] ? CUSTO[n][i] + ' de mana' : 'sem custo'}</div></div><span></span></div>`).join('')}</div>
+    <div class="dica">A mana volta sozinha (${EST.regen.toFixed(0)} por segundo agora). Poções: tecla 5 (vida) e 6 (mana).</div>`;
+}
+function renderCacadas() {
+  return `<h2>Caçadas</h2><div class="cartoes">${CACADAS.map(c => {
+    const feita = SAVE.cacadas[c.id], pr = Math.min(c.meta, c.prog()), ok = pr >= c.meta;
+    const premios = c.premio.map(([id, q]) => `<span title="${ITENS[id].nome}">${ic(ITENS[id].ic)}</span>${q > 1 ? '×' + q : ''}`).join(' ') + ` · ${ic('SM_Item_Coins_01')}${c.ouro}`;
+    return `<div class="cartao${feita ? ' feito' : ok ? ' sup' : ''}"><span class="ico" style="background:none">${ic('SM_Icon_Scroll_01')}</span>
+      <div><h4>${c.nome}</h4><p>${c.desc}</p><div class="progresso"><i style="width:${pr / c.meta * 100}%"></i></div>
+      <div class="premios">${pr} / ${c.meta} · ${premios}</div></div>
+      ${feita ? '<span class="meta">Resgatada</span>' : `<button class="prim" data-cacada="${c.id}" ${ok ? '' : 'disabled'}>Resgatar</button>`}</div>`;
+  }).join('')}</div>`;
+}
+function renderPerfil() {
+  const n = heroi.nome, nv = SAVE.nivel[n], e = EST, ab = SAVE.stats.abatidos;
+  return `<div class="perfil-topo"><div class="ret">${ic('Retrato_' + n)}</div><div><h2 style="margin:0">${n}</h2>
+    <div class="tipo" style="color:#a9a18e">Nível ${nv.lv} · ${nv.xp} / ${precisa(nv.lv)} XP</div><div class="progresso"><i style="width:${nv.xp / precisa(nv.lv) * 100}%"></i></div></div></div>
+    <div class="stats"><div>Vida máxima <b>${e.vidaMax}</b></div><div>Mana máxima <b>${e.manaMax}</b></div><div>Dano <b>+${e.dano}%</b></div>
+    <div>Defesa <b>${e.defesa}%</b></div><div>Velocidade <b>+${e.vel}%</b></div><div>Mana por segundo <b>${e.regen}</b></div>
+    <div>Pet <b>${SAVE.pet ? ITENS[SAVE.pet].nome : '—'}</b></div><div>Montaria <b>${SAVE.montaria ? ITENS[SAVE.montaria].nome : '—'}</b></div>
+    <div>Abatidos com ${n} <b>${ab[n]}</b></div><div>Abatidos no total <b>${totalAbatidos()}</b></div><div>Maior noite <b>${SAVE.stats.maiorNoite}</b></div><div>Supremas usadas <b>${SAVE.stats.supremas}</b></div></div>
+    <h2>Heróis</h2><div class="herois3">${['Mago', 'Cowboy', 'Monge'].map(h => `<button data-heroi="${h}" class="${h === n ? 'on' : ''}">${ic('Retrato_' + h)}<b>${h}</b><span class="tipo">Nível ${SAVE.nivel[h].lv}</span></button>`).join('')}</div>
+    <div class="dica" style="margin-top:14px"><button data-acao="zerar">Apagar progresso</button></div>`;
+}
+function resumoVenda() {
+  const cats = CATS_SAQUE.filter(k => SAVE.auto.saque[k] === 'vender'), nome = k => k === 'consumivel' ? 'poções' : k === 'material' ? 'materiais' : RAR[k].nome.toLowerCase();
+  const lista = cats.map(nome), txt = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1] : lista[0];
+  return `<div class="venda-resumo">${cats.length ? `Venda automática: <b>${txt}</b>` : 'Venda automática desligada'} · <button data-ir="auto">ajustar</button></div>`;
+}
+function renderAuto() {
+  const n = heroi.nome, R = SAVE.auto, cfg = R.habs[n];
+  const opcoes = v => Array.from({length:8}, (_, i) => `<option value="${i + 1}" ${v === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
+  const habs = HAB[n].map((h, i) => {
+    const r = REGRAS_HAB[n][i], c = cfg[i];
+    if (!r) return `<div class="cartao regra"><span class="ico">${h.ico}</span><div><h4>${h.nome}</h4><p>Ataque básico: o herói usa sempre que tem um monstro ao alcance.</p></div><span></span></div>`;
+    return `<div class="cartao regra${h.sup ? ' sup' : ''}${c.on ? '' : ' off'}"><span class="ico">${h.ico}</span><div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4>
+      <p>Usa com <select data-regra="min" data-i="${i}" aria-label="Mínimo de monstros para ${h.nome}">${opcoes(c.min)}</select> monstro${c.min > 1 ? 's' : ''} ou mais ${r.onde}.</p></div>
+      <label class="liga"><input type="checkbox" data-regra="on" data-i="${i}" ${c.on ? 'checked' : ''}> Usar</label></div>`;
+  }).join('');
+  const SQ = R.saque, OPC = [['guardar', 'Guardar'], ['vender', 'Vender'], ['excluir', 'Excluir']];
+  const valor = k => k === 'consumivel' ? 'poção 6 · elixir 90 ouro' : k === 'material' ? 'osso 3 · vela 4 · ectoplasma 30 ouro' : `vale ${PRECO_RAR[k]} ouro`;
+  const linha = (k, rot, cor) => `<div class="saque-linha" style="--rc:${cor || '#cfc5ad'}"><b>${rot}</b><div class="seg" role="radiogroup" aria-label="${rot}">${OPC.map(([v, t]) =>
+    `<label class="${SQ[k] === v ? 'on ' + v : ''}"><input type="radio" name="sq_${k}" value="${v}" data-saque="${k}" ${SQ[k] === v ? 'checked' : ''}>${t}</label>`).join('')}</div><small>${valor(k)}</small></div>`;
+  const fora = SAVE.mochila.filter(x => x && !lootPermitido(x.id)).length;
+  const avender = SAVE.mochila.filter(x => x && destinoSaque(x.id) === 'vender'), qv = avender.reduce((a, x) => a + (x.n || 1), 0), ov = avender.reduce((a, x) => a + preco(x.id) * (x.n || 1), 0);
+  const vd = SAVE.stats.vendas;
+  return `<h2>Automático</h2><div class="dica" style="margin-top:0">Regras do modo automático (tecla T). As habilidades são do herói atual: troque de herói para ajustar os outros.</div>
+    <h3 class="sub">Poções</h3><div class="pocoes-cfg">
+      <label><span>Poção de vida com a vida abaixo de <b id="vPocaoVida">${R.pocaoVida}%</b></span><input type="range" min="0" max="90" step="5" value="${R.pocaoVida}" data-cfg="pocaoVida" aria-label="Vida para tomar poção"></label>
+      <label><span>Poção de mana com a mana abaixo de <b id="vPocaoMana">${R.pocaoMana}%</b></span><input type="range" min="0" max="90" step="5" value="${R.pocaoMana}" data-cfg="pocaoMana" aria-label="Mana para tomar poção"></label>
+      <label class="liga"><input type="checkbox" data-cfg="pocaoManual" ${R.pocaoManual ? 'checked' : ''}> Tomar poção sozinho também no modo manual</label>
+      <small>0% = nunca toma</small></div>
+    <h3 class="sub">Habilidades do ${n}</h3><div class="cartoes">${habs}</div>
+    <h3 class="sub">Saque e venda automática</h3><div class="saque">${linha('consumivel', 'Poções e elixires')}${linha('material', 'Materiais')}${['comum', 'incomum', 'raro', 'epico', 'lendario'].map(k => linha(k, RAR[k].nome, RAR[k].cor)).join('')}</div>
+    <div class="dica"><b>Vender:</b> o item cai e, quando o herói pega, vira ouro na hora (não ocupa a mochila). <b>Excluir:</b> o item nem cai.
+      Materiais são os ossos, as velas e o ectoplasma que algumas caçadas pedem.</div>
+    <div class="acoes-auto"><button data-acao="venderMochila" ${qv ? '' : 'disabled'}>Vender da mochila o que está em Vender (${qv}${qv ? ' · ' + ov + ' ouro' : ''})</button>
+      <button data-acao="limparMochila" ${fora ? '' : 'disabled'}>Excluir da mochila o que está em Excluir (${fora})</button></div>
+    <div class="dica">Vendidos até agora: <b>${vd.n}</b> ${vd.n === 1 ? 'item' : 'itens'} · <b>${vd.ouro}</b> ouro</div>`;
+}
+$('#invCorpo').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.cfg === 'pocaoVida' || t.dataset.cfg === 'pocaoMana') { SAVE.auto[t.dataset.cfg] = +t.value; $(t.dataset.cfg === 'pocaoVida' ? '#vPocaoVida' : '#vPocaoMana').textContent = t.value + '%'; salvar(); }
+});
+$('#invCorpo').addEventListener('change', e => {
+  const t = e.target, R = SAVE.auto;
+  if (t.dataset.cfg === 'pocaoManual') R.pocaoManual = t.checked;
+  else if (t.dataset.regra) { const c = R.habs[heroi.nome][+t.dataset.i]; if (t.dataset.regra === 'on') c.on = t.checked; else c.min = +t.value; }
+  else if (t.dataset.saque) R.saque[t.dataset.saque] = t.value;
+  else return;
+  salvar(); renderInv();
+});
+$('#invCorpo').addEventListener('pointerdown', () => { toqueInv = performance.now(); });
+function renderInv() {
+  for (const b of document.querySelectorAll('#abas [data-aba]')) b.setAttribute('aria-selected', b.dataset.aba === abaAtual);
+  const f = {mochila:renderMochila, montaria:renderMontaria, habilidades:renderHabilidades, cacadas:renderCacadas, perfil:renderPerfil, auto:renderAuto}[abaAtual];
+  $('#invCorpo').innerHTML = f();
+}
+$('#abas').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) { abaAtual = b.dataset.aba; selInv = null; renderInv(); } });
+$('#invFechar').addEventListener('click', fecharInv);
+$('#inv').addEventListener('click', e => { if (e.target.id === 'inv') fecharInv(); });
+$('#bolsaBtn').addEventListener('click', () => invAberto() ? fecharInv() : abrirInv('mochila'));
+$('#montarBtn').addEventListener('click', () => { montar(); canvas.focus(); });
+$('#invCorpo').addEventListener('click', e => {
+  const sl = e.target.closest('.slot[data-f]');
+  if (sl) {
+    const k = sl.dataset.f === 'm' ? +sl.dataset.k : sl.dataset.k; selInv = sl.classList.contains('cheio') ? {f:sl.dataset.f, k} : null;
+    for (const x of document.querySelectorAll('#invCorpo .slot.sel')) x.classList.remove('sel');
+    if (selInv) sl.classList.add('sel');
+    const box = $('#detalheBox'); if (box) box.innerHTML = htmlDetalhe(); return;
+  }
+  const a = e.target.closest('[data-acao]');
+  if (a) {
+    const ac = a.dataset.acao;
+    if (ac === 'equipar' && selInv) { if (equiparDe(selInv.k)) selInv = null; }
+    else if (ac === 'usar' && selInv) { usarDe(selInv.k); if (!SAVE.mochila[selInv.k]) selInv = null; }
+    else if (ac === 'tirar' && selInv) { if (desequipar(selInv.k)) selInv = null; }
+    else if (ac === 'excluir' && selInv) {
+      const s = SAVE.mochila[selInv.k];
+      if (s && !a.dataset.certeza) { a.dataset.certeza = 1; a.textContent = 'Clique de novo para excluir'; return; }
+      if (s) { mensagem(`Excluído: ${ITENS[s.id].nome}`, 1.4); SAVE.mochila[selInv.k] = null; selInv = null; salvar(); }
+    }
+    else if (ac === 'vender' && selInv) {
+      const sl = SAVE.mochila[selInv.k];
+      if (sl && ['epico', 'lendario'].includes(ITENS[sl.id].rar) && !a.dataset.certeza) { a.dataset.certeza = 1; a.textContent = 'Clique de novo para vender'; return; }
+      if (sl) { const v = vender(sl.id, sl.n || 1); mensagem(`Vendido: ${ITENS[sl.id].nome} por ${v} ouro`, 1.4); SAVE.mochila[selInv.k] = null; selInv = null; salvar(); }
+    }
+    else if (ac === 'venderMochila') {
+      let n = 0, v = 0;
+      SAVE.mochila = SAVE.mochila.map(x => { if (x && destinoSaque(x.id) === 'vender') { n += x.n || 1; v += vender(x.id, x.n || 1); return null; } return x; });
+      selInv = null; salvar(); if (n) mensagem(`Vendido: ${n} ${n > 1 ? 'itens' : 'item'} por ${v} ouro`, 1.8);
+    }
+    else if (ac === 'limparMochila') {
+      const fora = SAVE.mochila.filter(x => x && !lootPermitido(x.id)).length;
+      if (!a.dataset.certeza) { a.dataset.certeza = 1; a.textContent = `Clique de novo para excluir ${fora} ${fora > 1 ? 'itens' : 'item'}`; return; }
+      SAVE.mochila = SAVE.mochila.map(x => x && !lootPermitido(x.id) ? null : x); selInv = null; salvar(); mensagem(`${fora} ${fora > 1 ? 'itens excluídos' : 'item excluído'}`, 1.6);
+    }
+    else if (ac === 'montar') montar();
+    else if (ac === 'zerar') { if (a.dataset.certeza) { SAVE = saveNovo(); gravar(); recalcular(); H.vida = H.vidaMax; H.mana = H.manaMax; } else { a.dataset.certeza = 1; a.textContent = 'Clique de novo para apagar tudo'; return; } }
+    renderInv(); return;
+  }
+  const col = e.target.closest('[data-col]');
+  if (col) { const id = col.dataset.col, on = col.dataset.on === '1', t = ITENS[id].tipo;
+    if (t === 'pet') SAVE.pet = on ? id : null; else { if (montado) montar(false); SAVE.montaria = on ? id : null; }
+    recalcular(); salvar(); renderInv(); return; }
+  const ir = e.target.closest('[data-ir]');
+  if (ir) { abaAtual = ir.dataset.ir; selInv = null; renderInv(); return; }
+  const ca = e.target.closest('[data-cacada]');
+  if (ca) { const c = CACADAS.find(x => x.id === ca.dataset.cacada);
+    if (c && !SAVE.cacadas[c.id] && c.prog() >= c.meta) {
+      const livres = SAVE.mochila.filter(x => !x).length, precisaVaga = c.premio.filter(([id]) => !['pet', 'montaria'].includes(ITENS[id].tipo)).length;
+      if (livres < precisaVaga) { avisoInv('Libere espaço na mochila primeiro.'); return; }
+      if (c.gasta) gastar(...c.gasta);
+      for (const [id, q] of c.premio) pegar(id, q);
+      SAVE.ouro += c.ouro; SAVE.cacadas[c.id] = 1; salvar(true); hudNivel(); mensagem(`Caçada concluída: ${c.nome}`, 1.8); faiscasOuro(H.pos, 30, .8);
+    }
+    renderInv(); return; }
+  const hb = e.target.closest('[data-heroi]');
+  if (hb) { trocar(hb.dataset.heroi); renderInv(); }
+});
+$('#invCorpo').addEventListener('dblclick', e => {
+  const sl = e.target.closest('.slot[data-f].cheio'); if (!sl) return;
+  if (sl.dataset.f === 'm') { const i = +sl.dataset.k; const it = ITENS[SAVE.mochila[i].id]; if (it.tipo === 'consumivel') usarDe(i); else equiparDe(i); }
+  else desequipar(sl.dataset.k);
+  selInv = null; renderInv();
+});
+let arrasto = null;
+$('#invCorpo').addEventListener('dragstart', e => { const sl = e.target.closest('.slot[data-f].cheio'); if (!sl) return; arrasto = {f:sl.dataset.f, k:sl.dataset.f === 'm' ? +sl.dataset.k : sl.dataset.k};
+  e.dataTransfer.setData('text/plain', 'item'); e.dataTransfer.effectAllowed = 'move'; });
+$('#invCorpo').addEventListener('dragover', e => { const sl = e.target.closest('.slot[data-f]'); if (sl && arrasto) { e.preventDefault(); sl.classList.add('alvo'); } });
+$('#invCorpo').addEventListener('dragleave', e => { const sl = e.target.closest('.slot[data-f]'); if (sl) sl.classList.remove('alvo'); });
+$('#invCorpo').addEventListener('drop', e => {
+  e.preventDefault(); const sl = e.target.closest('.slot[data-f]'); if (!sl || !arrasto) return;
+  const de = arrasto; arrasto = null;
+  const para = {f:sl.dataset.f, k:sl.dataset.f === 'm' ? +sl.dataset.k : sl.dataset.k};
+  let ok = true;
+  if (de.f === 'm' && para.f === 'm') {
+    const a = SAVE.mochila[de.k], b = SAVE.mochila[para.k];
+    if (b && a && a.id === b.id && (ITENS[a.id].pilha || 1) > 1) { const k = Math.min(a.n, ITENS[a.id].pilha - b.n); b.n += k; a.n -= k; if (!a.n) SAVE.mochila[de.k] = null; }
+    else { SAVE.mochila[de.k] = b; SAVE.mochila[para.k] = a; }
+    salvar();
+  } else if (de.f === 'm' && para.f === 'e') ok = equiparDe(de.k, para.k);
+  else if (de.f === 'e' && para.f === 'm') { const b = SAVE.mochila[para.k]; if (!b) ok = desequipar(de.k, para.k); else if (SLOT_TIPO[de.k] === ITENS[b.id].tipo && podeUsar(b.id)) { ok = equiparDe(para.k, de.k); } else ok = false; }
+  else if (de.f === 'e' && para.f === 'e') { const eq = SAVE.equip[heroi.nome]; if (SLOT_TIPO[de.k] === SLOT_TIPO[para.k]) { [eq[de.k], eq[para.k]] = [eq[para.k], eq[de.k]]; salvar(); } else ok = false; }
+  selInv = null; renderInv();
+  if (!ok) { const alvo = document.querySelector(`.slot[data-f="${para.f}"][data-k="${para.k}"]`); alvo?.classList.add('nao'); }
+});
+$('#invCorpo').addEventListener('dragend', () => { arrasto = null; });
+
+// ---------------------------------------------------------------- caçada em dupla (online)
+// Quem cria a sala é o anfitrião: escolhe o mapa, comanda os monstros e manda uma foto deles algumas vezes por segundo.
+// Quem entra pelo convite vê os mesmos mortos (bonecos) e manda para o anfitrião o dano que causa.
+// Cada um manda a posição do próprio herói; os heróis dos outros aparecem com o nome e a vida em cima.
+const REDE_LOCAL = new URLSearchParams(location.search).get('rede') === 'local'; // teste entre abas, sem servidor
+const EU = (() => {
+  let id = null, nome = null;
+  try { id = sessionStorage.getItem('rupterya-id'); } catch (e) {}
+  if (!id) { id = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '').slice(0, 16); try { sessionStorage.setItem('rupterya-id', id); } catch (e) {} }
+  try { nome = localStorage.getItem('rupterya-nome'); } catch (e) {}
+  return {id, nome:nome || 'Caçador ' + Math.floor(1000 + Math.random() * 9000)};
+})();
+const ONLINE = {rede:null, estado:'desligado', ligando:null, sala:null, codigo:null, papel:null, membros:[], lobby:[], viuAnfitriao:false, esperaAnfitriao:0, semAnfitriao:0,
+  proxH:0, proxE:0, proxD:0, dano:[], emp:[], lento:[], convite:null, conviteAte:0, proxLobby:0, lobbySujo:false};
+const REMOTOS = new Map();
+let proxIdEsq = 1;
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const gerarCodigo = () => Array.from({length:6}, () => LETRAS[Math.floor(Math.random() * LETRAS.length)]).join('');
+const linkConvite = c => location.origin + location.pathname + '?sala=' + c + (REDE_LOCAL ? '&rede=local' : '');
+const metaLobby = () => ({id:EU.id, nome:EU.nome, heroi:heroi?.nome || 'Mago', nivel:heroi ? SAVE.nivel[heroi.nome].lv : 1, sala:ONLINE.codigo});
+function enviarSala(m) { ONLINE.sala?.enviar(m); }
+function estadoRede(e) {
+  ONLINE.estado = e;
+  const el = $('#redeEstado'); el.textContent = {desligado:'Desconectado', conectando:'Conectando…', ok:'Online', erro:'Sem conexão com o servidor'}[e];
+  el.className = e === 'ok' ? 'ok' : e === 'erro' ? 'erro' : '';
+}
+function ligarRede() {
+  if (ONLINE.rede) return Promise.resolve(true);
+  if (ONLINE.ligando) return ONLINE.ligando;
+  estadoRede('conectando');
+  ONLINE.ligando = (async () => {
+    try {
+      const [mod, cfg] = await Promise.all([REDE_LOCAL ? import('./online/local.js') : import('./online/supabase.js'), import('./online/config.js')]);
+      ONLINE.rede = await mod.conectar(cfg.SUPABASE, metaLobby(), eventoRede);
+      estadoRede('ok'); return true;
+    } catch (e) { console.warn('rede:', e); estadoRede('erro'); return false; }
+    finally { ONLINE.ligando = null; }
+  })();
+  return ONLINE.ligando;
+}
+function avisarLobby() { ONLINE.lobbySujo = true; }
+function eventoRede(tipo, d) {
+  if (tipo === 'lobby') { ONLINE.lobby = d.filter(p => p && p.id !== EU.id); renderGrupo(); }
+  else if (tipo === 'convite') mostrarConvite(d);
+  else if (tipo === 'resposta') { if (d.recusou) mensagem(`${d.nome} não pode agora`, 2); }
+  else if (tipo === 'membros') atualizarMembros(d);
+  else if (tipo === 'msg') receber(d);
+  else if (tipo === 'conexao') estadoRede(d === 'ok' ? 'ok' : 'erro');
+}
+function receber(m) {
+  if (!m || !ONLINE.sala) return;
+  if (m.t === 'h') heroiRemoto(m);
+  else if (m.t === 'a') efeitoRemoto(m);
+  else if (m.t === 'e' && ONLINE.papel === 'convidado') aplicarFoto(m);
+  else if (m.t === 'd' && ONLINE.papel === 'anfitriao') danoRemoto(m);
+  else if (m.t === 'f' && m.para === EU.id) ferir(m.n);
+  else if (m.t === 'x') {
+    if (ONLINE.papel === 'convidado' && ONLINE.membros.some(k => k.id === m.i && k.anfitriao)) { sairDaSala(false); mensagem('Quem criou a sala saiu: de volta à caçada sozinho', 2.6); }
+    else removerRemoto(m.i, true);
+  }
+}
+// ---- sala
+async function criarSala(copiar = true) {
+  if (ONLINE.sala && ONLINE.papel === 'anfitriao') { if (copiar) copiarConvite(); return true; }
+  const ok = await entrarNaSala(gerarCodigo(), 'anfitriao');
+  if (ok && copiar) copiarConvite();
+  return ok;
+}
+async function entrarNaSala(codigo, papel) {
+  codigo = String(codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (codigo.length < 4) { mensagem('Código de sala inválido', 1.6); return false; }
+  if (!await ligarRede()) { mensagem('Sem conexão com o servidor', 2); return false; }
+  if (ONLINE.sala) await sairDaSala(false);
+  let sala;
+  try { sala = await ONLINE.rede.entrarSala(codigo, {id:EU.id, nome:EU.nome, heroi:heroi.nome, mapa:MAPA_ID, anfitriao:papel === 'anfitriao'}); }
+  catch (e) { console.warn('sala:', e); mensagem('Não deu para entrar na sala', 2); return false; }
+  Object.assign(ONLINE, {sala, codigo, papel, viuAnfitriao:false, proxH:0, proxE:0, dano:[], emp:[], lento:[]});
+  if (papel === 'convidado') { limparEsqueletos(); ONLINE.esperaAnfitriao = T + 10; mensagem('Entrando na caçada…', 2); }
+  else mensagem('Sala criada: mande o convite', 2.2);
+  try { history.replaceState(null, '', '?sala=' + codigo + (REDE_LOCAL ? '&rede=local' : '')); } catch (e) {}
+  avisarLobby(); renderGrupo(); $('#grupoBtn').classList.add('on');
+  return true;
+}
+async function sairDaSala(avisar = true) {
+  const s = ONLINE.sala, convidado = ONLINE.papel === 'convidado';
+  s?.enviar({t:'x', i:EU.id}); // avisa a sala na hora, sem esperar a presença expirar
+  Object.assign(ONLINE, {sala:null, codigo:null, papel:null, membros:[], viuAnfitriao:false});
+  for (const id of [...REMOTOS.keys()]) removerRemoto(id, false);
+  if (convidado) { limparEsqueletos(); noite = 0; atualizarOnda(); proxNoite = CFG.onda ? T + 2.5 : null; }
+  if (s) try { await s.sair(); } catch (e) {}
+  try { history.replaceState(null, '', location.pathname + (REDE_LOCAL ? '?rede=local' : '')); } catch (e) {}
+  avisarLobby(); renderGrupo(); $('#grupoBtn').classList.remove('on');
+  if (avisar) mensagem('De volta à caçada sozinho', 1.8);
+}
+function limparEsqueletos() {
+  for (const e of esqs) { scene.remove(e.g); e.mat.dispose(); e.barra.remove(); if (e.cova?.ocupante === e) e.cova.ocupante = null; }
+  esqs.length = 0; fila = 0; proxNoite = null; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null;
+  for (const m of marcas) m.el.remove(); marcas.length = 0;
+  for (const c of covas) if (c.estado !== 'fechada') fecharCova(c);
+  for (const t of tendas) t.livre = 0;
+}
+function copiarConvite() {
+  if (!ONLINE.codigo) return;
+  const url = linkConvite(ONLINE.codigo);
+  const ok = () => mensagem('Convite copiado: mande o link para quem vai caçar junto', 2.6);
+  if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(ok, () => mensagem('Código da sala: ' + ONLINE.codigo, 3));
+  else mensagem('Código da sala: ' + ONLINE.codigo, 3);
+}
+async function convidar(id) {
+  const alvo = ONLINE.lobby.find(p => p.id === id); if (!alvo) return;
+  if (!ONLINE.sala || ONLINE.papel !== 'anfitriao') { if (ONLINE.papel === 'convidado') { mensagem('Só quem criou a sala pode convidar', 1.8); return; } if (!await criarSala(false)) return; }
+  ONLINE.rede.convidar(id, {de:EU.id, nome:EU.nome, heroi:heroi.nome, sala:ONLINE.codigo});
+  mensagem(`Convite enviado para ${alvo.nome}`, 1.8);
+}
+function mostrarConvite(d) {
+  if (!d?.sala || (ONLINE.sala && ONLINE.codigo === d.sala)) return;
+  ONLINE.convite = d; ONLINE.conviteAte = T + 25;
+  $('#conviteTxt').textContent = `${d.nome} (${d.heroi || 'herói'}) te chamou para caçar junto`;
+  $('#convite').hidden = false;
+}
+function fecharConvite() { ONLINE.convite = null; $('#convite').hidden = true; }
+function atualizarMembros(lista) {
+  ONLINE.membros = lista.filter(Boolean);
+  const ids = new Set(ONLINE.membros.map(m => m.id));
+  // quem sumiu da lista só sai de vez depois de alguns segundos sem voltar (uma oscilação da conexão não derruba a dupla)
+  for (const r of REMOTOS.values()) r.fora = ids.has(r.id) ? 0 : r.fora || T;
+  const anf = ONLINE.membros.find(m => m.anfitriao && m.id !== EU.id);
+  if (ONLINE.papel === 'convidado') {
+    if (anf) { ONLINE.viuAnfitriao = true; ONLINE.semAnfitriao = 0; }
+    else if (ONLINE.viuAnfitriao && !ONLINE.semAnfitriao) ONLINE.semAnfitriao = T;
+  }
+  if (ONLINE.papel === 'anfitriao') ONLINE.proxE = 0; // quem acabou de entrar recebe a foto dos mortos na hora
+  renderGrupo();
+}
+// ---- heróis de quem está na dupla
+function heroiRemoto(m) {
+  let r = REMOTOS.get(m.i);
+  if (!r) {
+    const tag = document.createElement('b'); tag.className = 'nomeTag'; tag.innerHTML = '<span></span><i><u></u></i>'; popEl.appendChild(tag);
+    r = {id:m.i, nome:m.nm, heroi:null, obj:null, pos:new THREE.Vector3(m.x / 100, 0, m.z / 100), alvoPos:new THREE.Vector3(), rot:m.r / 100, alvoRot:m.r / 100,
+      vivo:true, vida:m.vi, vidaMax:m.vm, visto:T, tag, ouro:false, mapa:m.mp};
+    REMOTOS.set(m.i, r); mensagem(`${m.nm} entrou na caçada`, 2);
+  }
+  if (r.heroi !== m.n && tpl[m.n]) trocarRemoto(r, m.n);
+  if (r.mapa !== m.mp) { r.mapa = m.mp; r.pos.set(m.x / 100, 0, m.z / 100); renderGrupo(); }
+  r.alvoPos.set(m.x / 100, 0, m.z / 100); r.alvoRot = m.r / 100; r.vida = m.vi; r.vidaMax = m.vm; r.visto = T; r.fora = 0;
+  if (r.nome !== m.nm) { r.nome = m.nm; renderGrupo(); }
+  const vivo = !m.d;
+  if (vivo !== r.vivo && r.obj) { r.vivo = vivo; if (!vivo) r.obj.anim.tocar('Die', .08); else { const a = r.obj.anim; a.full = null; a.cima = null; a.setLoco('Idle'); a.alvos(.05); } }
+  const ouro = !!m.o; if (ouro !== r.ouro && r.obj && r.heroi === 'Monge') { r.ouro = ouro; r.obj.root.traverse(o => { if (o.isMesh && (o.material === Mo.mat || o.material === Mo.ouro)) o.material = ouro ? Mo.ouro : Mo.mat; }); }
+}
+function trocarRemoto(r, nome) {
+  if (r.obj) scene.remove(r.obj.g);
+  r.heroi = nome; r.ouro = false; r.obj = criar(nome); r.obj.anim = new Anim(r.obj.root, tpl[nome].clips, nome === 'Cowboy');
+  r.obj.g.position.copy(r.pos); r.obj.g.rotation.y = r.rot; r.obj.anim.setLoco('Idle'); r.obj.anim.cortar();
+  if (!r.vivo) { r.obj.anim.tocar('Die', .01); r.obj.anim.cortar(); }
+}
+function removerRemoto(id, avisar) {
+  const r = REMOTOS.get(id); if (!r) return;
+  if (r.obj) scene.remove(r.obj.g); r.tag.remove(); REMOTOS.delete(id);
+  if (avisar) mensagem(`${r.nome} saiu da caçada`, 2);
+}
+function atualizarRemotos(dt) {
+  for (const [id, r] of REMOTOS) {
+    if (T - r.visto > 8 || (r.fora && T - r.fora > 6)) { removerRemoto(id, true); continue; }
+    if (!r.obj) continue;
+    const aqui = r.mapa === MAPA_ID; if (r.obj.g.visible !== aqui) r.obj.g.visible = aqui;
+    if (!aqui) continue;
+    const ox = r.pos.x, oz = r.pos.z, k = Math.min(1, dt * 10);
+    r.pos.x += (r.alvoPos.x - r.pos.x) * k; r.pos.z += (r.alvoPos.z - r.pos.z) * k;
+    if (d2(r.pos, r.alvoPos) > 4) r.pos.copy(r.alvoPos);
+    const vx = (r.pos.x - ox) / Math.max(dt, 1e-4), vz = (r.pos.z - oz) / Math.max(dt, 1e-4), vel = Math.hypot(vx, vz);
+    r.rot += difAng(r.alvoRot, r.rot) * Math.min(1, dt * 12);
+    if (r.vivo) {
+      const ck = META[r.heroi].clips, corre = vel > 2.4, clip = corre ? 'Run' : 'Walk';
+      const sentido = vel > .3 && (Math.sin(r.rot) * vx + Math.cos(r.rot) * vz) / vel < -.3 ? -1 : 1;
+      r.obj.anim.setLoco(vel > .3 ? clip : 'Idle', vel > .3 ? sentido * Math.max(.55, vel / ck[clip].speed_mps) : 1);
+    }
+    r.obj.g.position.copy(r.pos); r.obj.g.rotation.y = r.rot; r.obj.anim.update(dt);
+  }
+}
+// o que cada habilidade de quem está na dupla mostra aqui (só o visual: o dano já foi contado por quem usou)
+function efeitoRemoto(m) {
+  const r = REMOTOS.get(m.i); if (!r?.obj || !r.vivo || r.mapa !== MAPA_ID) return;
+  const o = r.obj, ck = META[r.heroi].clips, alvo = new THREE.Vector3(m.x / 100, 0, m.z / 100);
+  const ainda = () => REMOTOS.get(m.i) === r && r.obj === o && r.vivo;
+  const dx = alvo.x - r.pos.x, dz = alvo.z - r.pos.z; if (dx * dx + dz * dz > .04 && !(r.heroi === 'Monge' && m.k === 3)) r.rot = r.alvoRot = Math.atan2(dx, dz);
+  o.g.position.copy(r.pos); o.g.rotation.y = r.rot; o.g.updateMatrixWorld(true);
+  const mao = lado => o.sock(lado > 0 ? 'PalmL' : 'PalmR').getWorldPosition(new THREE.Vector3());
+  if (r.heroi === 'Mago') {
+    if (m.k === 0) { o.anim.tocar('Cast'); agendar(ck.Cast.release_s, () => { if (!ainda()) return; const a = o.sock('OrbSocket').getWorldPosition(new THREE.Vector3()), b = new THREE.Vector3(alvo.x, .55, alvo.z); bolas.push({a, b, t0:T, t1:T + a.distanceTo(b) / 13, forte:!!m.f, visual:true}); }); }
+    else if (m.k === 1) { o.anim.tocar('CastArea'); agendar(ck.CastArea.impact_s, () => { if (ainda()) geloVisual(r.pos.clone().addScaledVector(frente(r.rot), .5)); }); }
+    else if (m.k === 2) o.anim.tocar('CastBuff');
+    else { o.anim.tocar('CastUltimate', .08); agendar(ck.CastUltimate.impact_s, () => { for (let k = 0; k < 18; k++) agendar(.15 + k * .15, () => meteoroVisual(alvo)); }); }
+  } else if (r.heroi === 'Cowboy') {
+    if (m.k === 0) { o.anim.tocar('Shoot'); const a = o.sock('MuzzleSocket').getWorldPosition(new THREE.Vector3()), b = a.clone().addScaledVector(frente(r.rot), Math.min(15, Math.max(2, d2(alvo, r.pos)))); b.y = a.y * .85; tracer(a, b); flash(a); }
+    else if (m.k === 1) o.anim.tocar('Dodge', .06);
+    else if (m.k === 2) { o.anim.tocar('Throw', .08); const v = alvo.clone().sub(r.pos); v.y = 0; const d = v.length(); if (d > 10) v.setLength(10); else if (d < 2.5) v.setLength(2.5); const fim = r.pos.clone().add(v);
+      agendar(ck.Throw.release_s, () => { if (ainda()) dinamiteVisual(mao(1).add(new THREE.Vector3(0, .1, 0)), fim); }); }
+    else o.anim.tocar('DeadEye', .08);
+  } else {
+    if (m.k === 0) { const c = m.c || 0, clip = ['Palm1', 'Palm2', 'Palm3'][c]; o.anim.tocar(clip, .05);
+      agendar(ck[clip].hit_s, () => { if (!ainda()) return; const f = frente(r.rot);
+        if (c < 2) palmaFantasma(mao(c === 0 ? -1 : 1), f, r.ouro ? 1.25 : .9, r.ouro ? 2.2 : 1.6, .3); else { palmaFantasma(mao(-1).add(mao(1)).multiplyScalar(.5), f, 1.6, 2.2, .38); ondaChao(r.pos.clone().addScaledVector(f, 1.3), 1.8, .35); } }); }
+    else if (m.k === 1) { o.anim.tocar('Flurry', .05); ck.Flurry.hits_s.forEach((ts, k) => { if (k % 2) return; agendar(ts, () => { if (ainda()) palmaFantasma(mao(k % 4 ? 1 : -1), frente(r.rot).applyAxisAngle(Y, rr(-.3, .3)), rr(.5, .7), rr(1.6, 2.3), .22); }); }); }
+    else if (m.k === 2) { o.anim.tocar('Leap', .05); agendar(ck.Leap.land_s, () => { const p = r.pos.clone().addScaledVector(frente(r.rot), .45); marcaPalma(p, r.rot, 2.7); ondaChao(p, 3.4, .5); poeiraEm(p, 30, [.42, .34, .22]); }); }
+    else { o.anim.tocar('Golden', .06); agendar(ck.Golden.burst_s, () => { if (!ainda()) return; pilarOuro(r.pos); ondaChao(r.pos, 5.2, .6); faiscasOuro(r.pos, 50, 1.1); }); }
+  }
+}
+// ---- monstros: o anfitrião manda a foto (com o mapa), quem entrou segue
+function fotoEsqs() {
+  const s = [];
+  for (const e of esqs) {
+    if (e.morto && e.tm > 1.5) continue;
+    const f = (e.estado === 'subindo' ? 1 : 0) | (e.morto ? 2 : 0) | (e.at && !e.at.feito ? 4 : 0) | (e.lentoAte > T ? 8 : 0);
+    s.push([e.id, e.cova ? e.cova.id : e.tenda ? e.tenda.id : -1, Math.round(e.g.position.x * 100), Math.round(e.g.position.z * 100), Math.round(e.rot * 100),
+      Math.max(0, Math.round(e.vida)), f, TIPOS.indexOf(e.tipo)]);
+  }
+  return {t:'e', n:noite, mp:MAPA_ID, s};
+}
+function aplicarFoto(m) {
+  ONLINE.viuAnfitriao = true; ONLINE.semAnfitriao = 0;
+  if (VIAGEM.ativa) return;
+  if (m.mp && m.mp !== MAPA_ID) { viajar(m.mp, true); return; } // o anfitrião está em outro mapa: vai junto
+  if (m.n !== noite) { noite = m.n; atualizarOnda(); if (noite > 0 && CFG.onda) mensagem(noite === 1 ? CFG.onda.primeira : `${CFG.onda.nome} ${noite}`); }
+  const vistos = new Set();
+  for (const [id, cv, x, z, r, vida, f, ti] of m.s) {
+    vistos.add(id);
+    let e = esqs.find(k => k.id === id);
+    if (!e) {
+      const tipo = TIPOS[ti] || 'Esqueleto';
+      if (f & 2 || !tpl[tipo]) continue;
+      let saida = null;
+      if (f & 1 && tipo === 'Esqueleto') { saida = covas.find(k => k.id === cv) || null; if (saida && saida.ocupante) saida = null; if (saida && saida.estado !== 'fechada') fecharCova(saida); }
+      else if (f & 1) saida = tendas.find(k => k.id === cv) || null;
+      e = new Esq(saida, {id, tipo, boneco:true, x:x / 100, z:z / 100, r:r / 100}); esqs.push(e);
+    }
+    e.alvoPos.set(x / 100, 0, z / 100); e.alvoRot = r / 100; e.visto = T;
+    e.vida = T - e.ultDano > .45 ? vida : Math.min(e.vida, vida);
+    if (e.quase && T - e.ultDano > .9) e.quase = false;
+    if ((f & 2) && !e.morto) e.morrer();
+    if (!(f & 1) && e.estado === 'subindo') e.terminarSubida();
+    const atacando = !!(f & 4); if (atacando && !e.atacandoRede && !e.morto && e.estado !== 'subindo' && !e.at) e.atacar(); e.atacandoRede = atacando;
+    if (f & 8) e.lentoAte = Math.max(e.lentoAte, T + .3);
+  }
+  for (const e of esqs) if (e.boneco && !e.morto && !vistos.has(e.id) && T - e.visto > 1.2) e.sumir = true;
+}
+function danoRemoto(m) {
+  if (m.mp && m.mp !== MAPA_ID) return;
+  const achar = id => esqs.find(k => k.id === id && !k.boneco);
+  for (const [id, n, f, cor] of m.l || []) achar(id)?.dano(n, !!(f & 1), !!(f & 2), cor || undefined, !!(f & 4), true);
+  for (const [id, x, z, f] of m.p || []) achar(id)?.empurrar(new THREE.Vector3(x / 100, 0, z / 100), f / 100);
+  for (const [id, sg] of m.s || []) { const e = achar(id); if (e) e.lentoAte = Math.max(e.lentoAte, T + sg); }
+}
+// manda o próprio herói, a foto dos mortos (anfitrião) e o dano juntado (quem entrou)
+function tickRede() {
+  if (ONLINE.rede && ONLINE.lobbySujo && T > ONLINE.proxLobby) { ONLINE.lobbySujo = false; ONLINE.proxLobby = T + 1.5; ONLINE.rede.atualizarEu(metaLobby()); }
+  if (ONLINE.convite && T > ONLINE.conviteAte) fecharConvite();
+  if (!ONLINE.sala) return;
+  if (T >= ONLINE.proxH) {
+    ONLINE.proxH = T + .125;
+    enviarSala({t:'h', i:EU.id, nm:EU.nome, n:heroi.nome, mp:MAPA_ID, x:Math.round(H.pos.x * 100), z:Math.round(H.pos.z * 100), r:Math.round(H.rot * 100), vi:Math.ceil(H.vida), vm:H.vidaMax, d:H.vivo ? 0 : 1, o:ouroAtivo() ? 1 : 0});
+  }
+  if (ONLINE.papel === 'anfitriao' && T >= ONLINE.proxE && !VIAGEM.ativa) { ONLINE.proxE = T + .16; enviarSala(fotoEsqs()); }
+  if (ONLINE.papel === 'convidado') {
+    if (T >= ONLINE.proxD && (ONLINE.dano.length || ONLINE.emp.length || ONLINE.lento.length)) {
+      ONLINE.proxD = T + .1; enviarSala({t:'d', mp:MAPA_ID, l:ONLINE.dano, p:ONLINE.emp, s:ONLINE.lento}); ONLINE.dano = []; ONLINE.emp = []; ONLINE.lento = [];
+    }
+    if (!ONLINE.viuAnfitriao && T > ONLINE.esperaAnfitriao) { sairDaSala(false); mensagem('Ninguém nessa sala: peça um convite novo', 2.6); }
+    else if (ONLINE.semAnfitriao && T - ONLINE.semAnfitriao > 8) { sairDaSala(false); mensagem('Quem criou a sala saiu: de volta à caçada sozinho', 2.6); }
+  }
+}
+// ---- janela do grupo
+const grupoAberto = () => !$('#grupo').hidden;
+function abrirGrupo() {
+  $('#grupo').hidden = false; $('#meuNome').value = EU.nome; teclas.clear(); segurando = false; renderGrupo();
+  if (!ONLINE.rede) ligarRede().then(renderGrupo);
+  setTimeout(() => (ONLINE.sala ? $('#copiarConvite') : $('#criarSala')).focus(), 0);
+}
+function fecharGrupo() { $('#grupo').hidden = true; canvas.focus(); }
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+function renderGrupo() {
+  const outros = ONLINE.membros.filter(m => m.id !== EU.id);
+  $('#grupoN').hidden = !outros.length; $('#grupoN').textContent = outros.length + 1;
+  if (!grupoAberto()) return;
+  $('#naSala').hidden = !ONLINE.sala; $('#foraSala').hidden = !!ONLINE.sala;
+  if (ONLINE.sala) {
+    $('#salaCodigo').textContent = 'sala ' + ONLINE.codigo;
+    const todos = [{id:EU.id, nome:EU.nome, heroi:heroi.nome, anfitriao:ONLINE.papel === 'anfitriao'}, ...outros];
+    $('#membros').innerHTML = todos.map(m => { const r = REMOTOS.get(m.id), vida = m.id === EU.id ? H.vida / H.vidaMax : r ? r.vida / r.vidaMax : 1;
+      const onde = m.id === EU.id ? MAPA_ID : (r?.mapa || m.mapa);
+      return `<li>${ic('Retrato_' + (m.heroi || 'Mago'))}<div><b>${esc(m.nome)}${m.id === EU.id ? ' (você)' : ''}</b><small>${esc(m.heroi || '')}${MAPAS[onde] ? ' · ' + MAPAS[onde].titulo : ''}${m.anfitriao ? ' · criou a sala' : ''}</small><div class="vida"><i style="width:${Math.max(0, Math.min(1, vida)) * 100}%"></i></div></div></li>`; }).join('');
+  }
+  const lista = ONLINE.lobby.filter(p => !ONLINE.membros.some(m => m.id === p.id));
+  $('#online').innerHTML = !ONLINE.rede ? `<li class="vazio">${ONLINE.estado === 'erro' ? 'Sem conexão com o servidor' : 'Conectando…'}</li>`
+    : !lista.length ? '<li class="vazio">Ninguém mais online agora</li>'
+    : lista.map(p => `<li>${ic('Retrato_' + (p.heroi || 'Mago'))}<div><b>${esc(p.nome)}</b><small>${esc(p.heroi)} · nível ${p.nivel || 1}${p.sala ? ' · numa sala' : ''}</small></div><button data-convidar="${esc(p.id)}">Convidar</button></li>`).join('');
+}
+$('#grupoBtn').addEventListener('click', abrirGrupo);
+$('#grupoFechar').addEventListener('click', fecharGrupo);
+$('#grupo').addEventListener('click', e => { if (e.target === $('#grupo')) fecharGrupo(); });
+$('#criarSala').addEventListener('click', () => criarSala(true));
+$('#copiarConvite').addEventListener('click', copiarConvite);
+$('#sairSala').addEventListener('click', () => sairDaSala(true));
+$('#entrarCodigo').addEventListener('click', () => entrarNaSala($('#codigoSala').value, 'convidado').then(ok => ok && fecharGrupo()));
+$('#codigoSala').addEventListener('keydown', e => { if (e.key === 'Enter') $('#entrarCodigo').click(); });
+$('#online').addEventListener('click', e => { const b = e.target.closest('[data-convidar]'); if (b) convidar(b.dataset.convidar); });
+$('#meuNome').addEventListener('change', () => {
+  EU.nome = $('#meuNome').value.trim().slice(0, 16) || EU.nome; $('#meuNome').value = EU.nome;
+  try { localStorage.setItem('rupterya-nome', EU.nome); } catch (e) {}
+  ONLINE.sala?.atualizar({nome:EU.nome}); avisarLobby(); renderGrupo();
+});
+$('#aceitar').addEventListener('click', () => { const c = ONLINE.convite; fecharConvite(); if (c) entrarNaSala(c.sala, 'convidado'); });
+$('#recusar').addEventListener('click', () => { const c = ONLINE.convite; fecharConvite(); if (c) ONLINE.rede?.responder(c.de, {de:EU.id, nome:EU.nome, recusou:true}); });
+// visual sem dano, para as habilidades de quem está na dupla
+function geloVisual(c) {
+  const g = new THREE.Group(); g.position.set(c.x, .03, c.z); scene.add(g);
+  const anel = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 4, 32).rotateX(Math.PI / 2), brilho('#bfeaff', 1.6)); anel.material.transparent = true; g.add(anel);
+  const mg = new THREE.MeshLambertMaterial({color:'#9fdcff', emissive:'#2a6a9a', emissiveIntensity:.8});
+  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = 1.2 + (k % 3) * .55; const s = new THREE.Mesh(new THREE.ConeGeometry(.12, .55, 4), mg); s.position.set(Math.cos(a) * r, .2, Math.sin(a) * r); s.rotation.set(.25 * Math.sin(a), 0, -.25 * Math.cos(a)); g.add(s); }
+  fx.push({g, anel, t:0, dur:1.4, tipo:'gelo'});
+}
+function meteoroVisual(alvo) {
+  const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 5.2, ponto = new THREE.Vector3(alvo.x + Math.cos(a) * r, .4, alvo.z + Math.sin(a) * r);
+  bolas.push({a:ponto.clone().add(new THREE.Vector3(-3.5, 13, -5)), b:ponto, t0:T, t1:T + .5, forte:true, rocha:true, meteoro:true, visual:true});
+  alvoMeteoro(ponto, .5);
+}
+function dinamiteVisual(p0, p1) {
+  const g = C.dina.g.clone(); g.visible = true; g.scale.setScalar(1.25); g.position.copy(p0); scene.add(g);
+  dinas.push({g, p0, p1:new THREE.Vector3(p1.x, .12, p1.z), t0:T, t1:T + .7, bum:T + 1.15, faisca:g.children[g.children.length - 1], visual:true});
+}
+
+// ---------------------------------------------------------------- modo automático (idle)
+// O herói caça sozinho: escolhe o alvo, usa as quatro habilidades, mantém distância dos mortos (kite),
+// pega o saque, toma poção e, se cair, levanta sozinho depois de alguns segundos.
+const PERFIL_AUTO = {
+  Mago:   {perto:3.4, ideal:6.2, longe:9.5},   // à distância: bate e recua
+  Cowboy: {perto:3.0, ideal:7.0, longe:11.5},
+  Monge:  {perto:0,   ideal:1.25, longe:1.75}, // corpo a corpo: bate e sai do golpe
+};
+const CENTRO = new THREE.Vector3(0, 0, 3); // muda com o mapa (MAPAS[...].centro)
+const AUTO = {on:false, alvo:null, proxAlvo:0, proxDir:0, dir:new THREE.Vector3(0, 0, -1), proxPocao:0, recuo:0, reviver:0,
+  ref:new THREE.Vector3(), proxChecar:0, desvio:0, lado:1, sonda:new THREE.Vector3(), quer:new THREE.Vector3()};
+const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const vivosAuto = () => esqs.filter(e => !e.morto && e.estado !== 'subindo' && !e.quase);
+const prontaAuto = i => { const n = heroi.nome; return (semRecarga || T >= pronto[n][i]) && (semRecarga || H.mana >= CUSTO[n][i]); };
+const temItem = id => SAVE.mochila.some(s => s && s.id === id);
+function alternarAuto(on = !AUTO.on) {
+  AUTO.on = on; AUTO.alvo = null; AUTO.reviver = 0; AUTO.desvio = 0;
+  $('#autoBtn').classList.toggle('on', on); $('#autoBtn').setAttribute('aria-pressed', on);
+  mensagem(on ? 'Automático: o herói caça sozinho' : 'Manual', 1.6); esconderDica();
+  if (on && !H.vivo) AUTO.reviver = T + 1.5;
+}
+// testa 16 direções e fica com a que melhor atende ao desejo, sem bater em parede, sem encostar nos mortos e longe da borda
+function direcaoAuto(desejo, vivos, peso) {
+  let melhor = -1e9, bx = 0, bz = 0;
+  for (let k = 0; k < 16; k++) {
+    const a = k / 16 * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a), s0 = AUTO.sonda.set(H.pos.x + dx * 1.6, 0, H.pos.z + dz * 1.6);
+    resolver(s0, .36);
+    const livre = Math.hypot(s0.x - H.pos.x, s0.z - H.pos.z) / 1.6;
+    let s = (dx * desejo.x + dz * desejo.z) * 2 + livre * 3 + (dx * AUTO.dir.x + dz * AUTO.dir.z) * .45;
+    for (const e of vivos) { const d = d2(e.g.position, s0); if (d < 4.5) s -= (4.5 - d) * peso; }
+    const borda = Math.min(LIM.x - Math.abs(s0.x), LIM.z - Math.abs(s0.z)); if (borda < 2.5) s -= (2.5 - borda) * 1.3;
+    for (const p of portais) { const dp = Math.hypot(s0.x - p.x, s0.z - p.z); if (dp < 2.6) s -= (2.6 - dp) * 4; }
+    if (s > melhor) { melhor = s; bx = dx; bz = dz; }
+  }
+  return AUTO.dir.set(bx, 0, bz);
+}
+function fugaAuto(vivos) {
+  const q = AUTO.quer.set(0, 0, 0);
+  for (const e of vivos) { const dx = H.pos.x - e.g.position.x, dz = H.pos.z - e.g.position.z, d = Math.max(.3, Math.hypot(dx, dz)); if (d < 7) { q.x += dx / (d * d); q.z += dz / (d * d); } }
+  if (q.lengthSq() < 1e-6) q.copy(frente(H.rot)).negate();
+  return q.normalize();
+}
+const rumoAuto = p => AUTO.quer.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize();
+// o ponto com mais mortos em volta, ao alcance do herói
+function grupoAuto(vivos, alcance, minimo = 0) {
+  let melhor = null;
+  for (const e of vivos) {
+    const de = d2(e.g.position, H.pos); if (de > alcance || de < minimo) continue;
+    let n = 0, sx = 0, sz = 0;
+    for (const o of vivos) if (d2(o.g.position, e.g.position) < 2.6) { n++; sx += o.g.position.x; sz += o.g.position.z; }
+    if (!melhor || n > melhor.n) melhor = {n, p:new THREE.Vector3(sx / n, 0, sz / n)};
+  }
+  return melhor;
+}
+function atacarAuto(alvo, vivos) {
+  const n = heroi.nome, p = alvo.g.position, d = d2(p, H.pos), mirar = q => H.mira.set(q.x, 0, q.z);
+  const ate = r => vivos.filter(e => d2(e.g.position, H.pos) < r).length;
+  const cfg = SAVE.auto.habs[n], usa = i => cfg[i].on && prontaAuto(i), min = i => cfg[i].min;
+  if (n === 'Mago') {
+    if (Mg.ocupado > T) return;
+    if (usa(1) && ate(2.8) >= min(1)) { mirar(p); usar(1); return; }
+    if (usa(2) && Mg.buff <= T && ate(12) >= min(2)) { usar(2); return; }
+    if (usa(3)) { const g = grupoAuto(vivos, 8); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
+    if (d < 10.5) { mirar(p); usar(0); }
+  } else if (n === 'Cowboy') {
+    if (C.esq || C.acao > T) return;
+    if (usa(1) && ate(2.1) >= min(1)) { const f = direcaoAuto(fugaAuto(vivos), vivos, 1.6); H.mira.copy(H.pos).addScaledVector(f, 4); usar(1); return; }
+    if (C.recarga > 0) return;
+    if (usa(3) && ate(14) >= min(3)) { mirar(p); usar(3); return; }
+    if (usa(2)) { const g = grupoAuto(vivos, 10, 3); if (g && g.n >= min(2)) { mirar(g.p); usar(2); return; } }
+    if (d < 13) { mirar(p); usar(0); }
+  } else {
+    if (Mo.ocupado > T || Mo.salto) return;
+    if (usa(3) && !Mo.douradoOn && (ate(3.4) >= min(3) || H.vida < H.vidaMax * .55)) { mirar(p); usar(3); return; }
+    const f = frente(H.rot), naFrente = vivos.filter(e => { const v = vTmp.copy(e.g.position).sub(H.pos); v.y = 0; const dd = v.length(); return dd < 2.3 && (dd < .4 || v.normalize().dot(f) > .5); }).length;
+    if (usa(1) && naFrente >= min(1)) { mirar(p); usar(1); return; }
+    if (usa(2) && d > 3.2 && d < 6.4 && vivos.filter(e => d2(e.g.position, p) < 2.8).length >= min(2)) { mirar(p); usar(2); return; }
+    if (d < 1.9 + (ouroAtivo() ? .5 : 0)) { mirar(p); usar(0); }
+  }
+}
+// poções pelas regras da aba Automático (vida e mana em % do máximo; 0 = nunca)
+function pocaoAuto(emLuta) {
+  if (!H.vivo || T < AUTO.proxPocao) return;
+  const R = SAVE.auto;
+  if (R.pocaoVida > 0 && H.vida < H.vidaMax * R.pocaoVida / 100 && temItem('pocao_vida')) { usarPocao('pocao_vida'); AUTO.proxPocao = T + 2.5; }
+  else if (R.pocaoMana > 0 && emLuta && H.mana < H.manaMax * R.pocaoMana / 100 && temItem('pocao_mana')) { usarPocao('pocao_mana'); AUTO.proxPocao = T + 2.5; }
+}
+// devolve a direção de andar desta rodada ({x, z}) ou null para ficar parado (atacando)
+function pensarAuto() {
+  if (!H.vivo) { if (!AUTO.reviver) AUTO.reviver = T + 4; else if (T > AUTO.reviver) { AUTO.reviver = 0; reviver(); } return null; }
+  AUTO.reviver = 0;
+  const vivos = vivosAuto(), perf = PERFIL_AUTO[heroi.nome];
+  pocaoAuto(vivos.length > 0);
+  const fixo = ALVO.fixo && !ALVO.fixo.morto && ALVO.fixo.estado !== 'subindo' && !ALVO.fixo.quase && esqs.includes(ALVO.fixo) ? ALVO.fixo : null;
+  if (fixo) AUTO.alvo = fixo;
+  else if (!AUTO.alvo || AUTO.alvo.morto || AUTO.alvo.quase || T > AUTO.proxAlvo) {
+    let m = null, md = 1e9;
+    for (const e of vivos) { const d = d2(e.g.position, H.pos) - (e === AUTO.alvo ? 1.5 : 0); if (d < md) { md = d; m = e; } }
+    AUTO.alvo = m; AUTO.proxAlvo = T + .6;
+  }
+  const alvo = AUTO.alvo;
+  let desejo = null, peso = 1;
+  if (alvo) {
+    if (montado && d2(alvo.g.position, H.pos) < 9) montar(false);
+    atacarAuto(alvo, vivos);
+    const d = d2(alvo.g.position, H.pos);
+    let maisPerto = 1e9, golpe = false;
+    for (const e of vivos) { const de = d2(e.g.position, H.pos); if (de < maisPerto) maisPerto = de; if (e.at && e.at.t < e.at.golpes[e.at.golpes.length - 1] && de < e.T.alcance + 1.1) golpe = true; }
+    if (perf.perto > 0) {
+      if (maisPerto < perf.perto) { desejo = fugaAuto(vivos); peso = 1.7; }
+      else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .6; }
+      else if (maisPerto < perf.ideal - .8) { desejo = fugaAuto(vivos); peso = 1.1; }
+    } else {
+      if (golpe && !ouroAtivo() && T > AUTO.recuo + .3 && !(Mo.preso > T)) AUTO.recuo = T + .42; // dourado: aguenta o golpe e segue batendo
+      if (T < AUTO.recuo) { desejo = fugaAuto(vivos); peso = 1.5; }
+      else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .15; }
+    }
+  }
+  if (!desejo) {
+    // sem perigo por perto: busca o saque e, sem nada para fazer, volta para o meio do mapa
+    const seguro = !alvo || d2(alvo.g.position, H.pos) > 6;
+    const drop = seguro && drops.filter(k => T - k.t0 > .5 && d2(k.g.position, H.pos) < 14).sort((a, b) => d2(a.g.position, H.pos) - d2(b.g.position, H.pos))[0];
+    if (drop) { desejo = rumoAuto(drop.g.position); peso = .8; }
+    else if (!alvo && d2(H.pos, CENTRO) > 3.5) { desejo = rumoAuto(CENTRO); peso = .5; }
+  }
+  if (!desejo) { AUTO.desvio = 0; return null; }
+  // preso numa quina: escolhe um lado e se compromete com ele por um instante
+  if (T > AUTO.proxChecar) {
+    if (AUTO.proxChecar && d2(H.pos, AUTO.ref) < .35) { AUTO.lado = -AUTO.lado; AUTO.desvio = T + .7; }
+    AUTO.ref.copy(H.pos); AUTO.proxChecar = T + 1;
+  }
+  if (T < AUTO.desvio) desejo = AUTO.quer.set(desejo.z * AUTO.lado, 0, -desejo.x * AUTO.lado).add(desejo).normalize();
+  if (T > AUTO.proxDir) { direcaoAuto(desejo, vivos, peso); AUTO.proxDir = T + .15; }
+  return AUTO.dir;
+}
+
+// ---------------------------------------------------------------- alvo selecionado
+// o monstro fixado com um clique; senão o alvo do automático, o que está sob o mouse, o último atingido ou o mais perto
+const ALVO = {fixo:null, ultimo:null, ultimoT:-9, sel:null, morteT:0, proxPos:0, tipo:null};
+const anelAlvo = new THREE.Mesh(new THREE.RingGeometry(.5, .64, 40).rotateX(-Math.PI / 2), brilho('#ff4a3a', 1.6));
+anelAlvo.material.transparent = true; anelAlvo.material.depthWrite = false; anelAlvo.renderOrder = 3; anelAlvo.visible = false; scene.add(anelAlvo);
+const COR_ALVO = new THREE.Color('#ff4a3a').multiplyScalar(1.6), COR_FIXO = new THREE.Color('#ffcf4a').multiplyScalar(1.8);
+const alvoVivo = e => e && !e.morto && !e.sumir && esqs.includes(e);
+function fixarAlvo(p) {
+  let m = null, md = 1.4;
+  for (const e of esqs) { if (e.morto || e.sumir) continue; const d = d2(e.g.position, p); if (d < md) { md = d; m = e; } }
+  ALVO.fixo = m;
+  if (m && AUTO.on) AUTO.alvo = m;
+}
+function escolherAlvo() {
+  if (!alvoVivo(ALVO.fixo)) ALVO.fixo = null;
+  if (ALVO.fixo) return ALVO.fixo;
+  if (AUTO.on && alvoVivo(AUTO.alvo)) return AUTO.alvo;
+  const vivos = esqs.filter(e => !e.morto && !e.sumir && e.estado !== 'subindo');
+  let m = null, md = 1.6;
+  for (const e of vivos) { const d = d2(e.g.position, H.mira); if (d < md) { md = d; m = e; } }
+  if (m) return m;
+  if (alvoVivo(ALVO.ultimo) && T - ALVO.ultimoT < 6) return ALVO.ultimo;
+  md = 9;
+  for (const e of vivos) { const d = d2(e.g.position, H.pos); if (d < md) { md = d; m = e; } }
+  return m;
+}
+function hudAlvo() {
+  const antes = ALVO.sel;
+  let e;
+  if (antes?.morto && esqs.includes(antes) && (ALVO.morteT ? T - ALVO.morteT < 1.2 : (ALVO.morteT = T))) e = antes; // mostra a queda por um instante
+  else { ALVO.morteT = 0; e = escolherAlvo(); }
+  ALVO.sel = e;
+  const fixo = !!e && e === ALVO.fixo;
+  if (e && !e.morto) {
+    anelAlvo.visible = true; anelAlvo.position.set(e.g.position.x, .05, e.g.position.z); anelAlvo.rotation.y = T * .8;
+    anelAlvo.scale.setScalar(e.escala * (1 + .06 * Math.sin(T * 6))); anelAlvo.material.color.copy(fixo ? COR_FIXO : COR_ALVO);
+    anelAlvo.material.opacity = e.estado === 'subindo' ? .35 : .8;
+  } else anelAlvo.visible = false;
+  const box = $('#alvoBox');
+  if (!e) { if (!box.hidden) box.hidden = true; return; }
+  if (box.hidden) { box.hidden = false; ALVO.proxPos = 0; }
+  if (ALVO.tipo !== e.tipo) {
+    ALVO.tipo = e.tipo; $('#alvoNome').textContent = e.T.nome; $('#alvoIc').style.backgroundPosition = icPos(e.T.ret);
+    $('#alvoAtk').textContent = `Ataque ${e.T.dano}${e.T.golpes.length > 1 ? ' ×' + e.T.golpes.length : ''}`;
+  }
+  const vida = Math.max(0, Math.ceil(e.vida)), txt = `${vida} / ${e.max}`;
+  $('#alvoBar').style.width = Math.max(0, Math.min(1, e.vida / e.max)) * 100 + '%';
+  if ($('#alvoTxt').textContent !== txt) $('#alvoTxt').textContent = txt;
+  const [est, cls] = e.morto ? ['Caído', ''] : e.estado === 'subindo' ? [e.tenda ? 'Saindo da tenda' : 'Saindo da cova', 'sobe'] : e.at && !e.at.feito ? ['Atacando', 'ataca']
+    : e.lentoAte > T ? ['Congelado', 'lento'] : e.anim.loco === 'Run' ? ['Correndo', ''] : e.anim.loco === 'Walk' ? ['Andando', ''] : ['Parado', ''];
+  const ee = $('#alvoEstado'); if (ee.textContent !== est) { ee.textContent = est; ee.className = cls; }
+  const dt = `${d2(e.g.position, H.pos).toFixed(1).replace('.', ',')} m`; if ($('#alvoDist').textContent !== dt) $('#alvoDist').textContent = dt;
+  box.classList.toggle('morto', e.morto); box.classList.toggle('fixo', fixo); $('#alvoFixo').hidden = !fixo;
+  $('#alvoRet').classList.toggle('golpe', e.flash > 0);
+  // em telas estreitas o quadro fica logo abaixo do cartão do herói
+  if (T > ALVO.proxPos) { ALVO.proxPos = T + .3; box.style.top = innerWidth <= 1000 ? $('#card').getBoundingClientRect().bottom + 8 + 'px' : ''; }
+}
+
+// ---------------------------------------------------------------- viagem pelos portais
+// Entrar no vão de um portal leva ao mapa dele; cada mapa de caça tem um portal de volta para a cidade.
+// Na dupla, quem criou a sala escolhe o mapa: a foto dos monstros leva o mapa e quem entrou vai junto.
+const VIAGEM = {ativa:false};
+let portalPronto = 0, avisoPortal = 0;
+const espera = ms => new Promise(ok => setTimeout(ok, ms));
+function checarPortais() {
+  if (!H.vivo || VIAGEM.ativa || T < portalPronto || H.autoAnda) return;
+  for (const p of portais) {
+    if (!p.destino) {
+      if (noPortal(p, .55) && T > avisoPortal) { mensagem('Este portal ainda está lacrado: novo mapa em breve', 2.2); avisoPortal = T + 3.5; }
+      continue;
+    }
+    if (!noPortal(p)) continue;
+    if (ONLINE.papel === 'convidado') { if (T > avisoPortal) { mensagem('Na dupla, quem criou a sala escolhe o mapa', 2.2); avisoPortal = T + 3.5; } continue; }
+    viajar(p.destino);
+    return;
+  }
+}
+// o saque no chão vai para a mochila antes de atravessar (o que não couber fica para trás)
+function recolherSaque() {
+  for (const d of drops) { if (destinoSaque(d.id) === 'vender') vender(d.id, 1); else pegar(d.id, 1); scene.remove(d.g); d.g.traverse(o => { if (o.material && o.material !== matKitItem()) o.material.dispose?.(); }); }
+  drops.length = 0;
+}
+async function abrirMapa(id, aviso) {
+  const cfg = MAPAS[id];
+  const [dados] = await Promise.all([DADOS_MAPA[id](), carregar([...cfg.kits, ...cfg.inimigos], aviso)]);
+  if (MAPA_ID) { recolherSaque(); limparEsqueletos(); desmontarMapa(); }
+  MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites; CENTRO.set(cfg.centro[0], 0, cfg.centro[1]);
+  montarMapa(); aplicarClima(); bordasDoMapa();
+  noite = 0; fila = 0; proxSpawn = 0; proxNoite = cfg.onda ? T + 2.5 : null; atualizarOnda();
+  if (pausaIA) alternarPausa();
+}
+// põe o herói na frente do portal que leva de volta para onde ele estava (ou no começo do mapa)
+function chegar(origem) {
+  const p = origem ? (MAPA.portais || []).find(k => k.destino === origem) : null;
+  const [x, z, r] = p ? [p.x + 3.4 * Math.sin(p.r), p.z + 3.4 * Math.cos(p.r), p.r] : MAPA.inicio; // a 3,4 m o arco não tapa o herói
+  H.pos.set(x, 0, z); H.rot = H.alvoRot = r; H.vel = 0; H.mira.copy(H.pos).addScaledVector(frente(r), 4);
+  alvoCam.copy(H.pos); if (heroi) { heroi.g.position.copy(H.pos); heroi.g.rotation.y = r; }
+  if (petAtual) petAtual.pos.copy(H.pos).add(new THREE.Vector3(.8, 1.4, .6));
+  portalPronto = T + 1.5; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null;
+}
+async function viajar(destino, deRede = false) {
+  if (VIAGEM.ativa || !MAPAS[destino] || destino === MAPA_ID) return false;
+  VIAGEM.ativa = true;
+  const origem = MAPA_ID, tela = $('#viagem');
+  $('#viagemNome').textContent = MAPAS[destino].nome; $('#viagemTxt').textContent = deRede ? 'Indo junto com a dupla…' : 'Atravessando o portal…';
+  $('#viagemBar').style.width = '0%'; tela.style.setProperty('--cor', MAPAS[destino].portal);
+  tela.hidden = false; void tela.offsetWidth; tela.classList.add('on'); teclas.clear(); segurando = false;
+  await espera(420);
+  try {
+    await abrirMapa(destino, (f, t) => {
+      $('#viagemBar').style.width = Math.min(100, f / t * 100) + '%';
+      $('#viagemTxt').textContent = f < t ? `Abrindo o mapa · ${Math.round(f / 1024)} KB de ${Math.round(t / 1024)} KB` : 'Chegando…';
+    });
+  } catch (e) {
+    console.warn('viagem:', e);
+    $('#viagemTxt').textContent = 'Não deu para abrir o mapa. Tente de novo.';
+    await espera(1800); tela.classList.remove('on'); await espera(400); tela.hidden = true; VIAGEM.ativa = false; portalPronto = T + 2;
+    return false;
+  }
+  chegar(origem);
+  SAVE.mapa = destino; salvar(true);
+  if (ONLINE.sala) { ONLINE.proxE = 0; ONLINE.proxH = 0; ONLINE.sala.atualizar({mapa:destino}); }
+  avisarLobby(); renderGrupo();
+  $('#viagemBar').style.width = '100%';
+  ultimoPasso = performance.now(); desenhar(0);
+  tela.classList.remove('on'); await espera(380); tela.hidden = true;
+  VIAGEM.ativa = false;
+  mensagem(CFG.onda ? CFG.nome : 'De volta à cidade', 2.4);
+  return true;
+}
+
+// ---------------------------------------------------------------- laço
+function atualizar(dt) {
+  if (VIAGEM.ativa) return; // atravessando um portal: o mapa está sendo trocado
+  T += dt;
+  for (let i = pend.length - 1; i >= 0; i--) { pend[i].t -= dt; if (pend[i].t <= 0) { const f = pend[i].f; pend.splice(i, 1); f(); } }
+  if (lento < 1 && T > lentoAte) lento = 1;
+  const cow = heroi.nome === 'Cowboy', mago = heroi.nome === 'Mago', monge = heroi.nome === 'Monge';
+  let ix = (teclas.has('KeyD') || teclas.has('ArrowRight')) - (teclas.has('KeyA') || teclas.has('ArrowLeft')) + joy.x;
+  let iz = (teclas.has('KeyS') || teclas.has('ArrowDown')) - (teclas.has('KeyW') || teclas.has('ArrowUp')) + joy.y;
+  H.autoAnda = false;
+  if (AUTO.on) { const ia = pensarAuto(); if (ia && Math.hypot(ix, iz) < .1) { ix = ia.x; iz = ia.z; H.autoAnda = true; } }
+  else if (SAVE.auto.pocaoManual) pocaoAuto(esqs.some(e => !e.morto && e.estado !== 'subindo'));
+  const L = Math.hypot(ix, iz), mag = Math.min(1, L); if (L > 1e-3) { ix /= L; iz /= L; }
+  const devagar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || (joy.on && mag < .55);
+  if ((cow || monge) && segurando) usar(0);
+  const mirando = (cow && H.vivo && (segurando || H.miraAte > T || C.recarga > 0)) || (monge && H.vivo && Mo.ocupado > T);
+  H.iframes = Math.max(0, H.iframes - dt); C.recarga = Math.max(0, C.recarga - dt);
+  const ck = META[heroi.nome].clips;
+  if (cow && C.esq) {
+    const e = C.esq; e.t += dt; const u = Math.min(1, Math.max(0, (e.t - .06) / (e.dur * .78))); const s = 4.3 * u * u * (3 - 2 * u);
+    H.pos.copy(e.de).addScaledVector(e.dir, s); H.vel = 0; if (e.t >= e.dur) C.esq = null;
+  } else if (monge && Mo.salto) {
+    const s = Mo.salto; s.t += dt; const u = Math.min(1, Math.max(0, (s.t - s.ta) / (s.tb - s.ta)));
+    H.pos.copy(s.de).lerp(s.para, u * u * (3 - 2 * u)); H.vel = 0; if (s.t >= s.dur) Mo.salto = null;
+  } else if (H.vivo) {
+    const preso = (cow && C.acao > T) || (mago && Mg.ult && T < Mg.ocupado) || (monge && Mo.preso > T);
+    const lentoH = preso ? 0 : (mago && Mg.ocupado > T) ? .35 : (cow && C.recarga > 0) ? .8 : (monge && Mo.ocupado > T) ? .5 : 1;
+    const quer = mag > .1 ? (devagar ? ck.Walk.speed_mps : ck.Run.speed_mps) * lentoH * (monge && Mo.dourado > T ? 1.45 : 1) * (1 + EST.vel / 100) : 0;
+    H.vel += (quer - H.vel) * Math.min(1, dt * 10);
+    if (mag > .1 && !preso) { H.pos.x += ix * H.vel * dt; H.pos.z += iz * H.vel * dt; if (!mirando) H.alvoRot = Math.atan2(ix, iz); }
+    if (mirando) H.alvoRot = angulo(H.mira);
+    H.rot += difAng(H.alvoRot, H.rot) * Math.min(1, dt * ((cow && C.acao > T) || (monge && Mo.ocupado > T) ? 30 : 14));
+    const anda = H.vel > .15 && mag > .1 && !preso, clip = devagar ? 'Walk' : 'Run';
+    const sentido = anda && Math.sin(H.rot) * ix + Math.cos(H.rot) * iz < -.3 ? -1 : 1;
+    heroi.anim.setLoco(anda ? clip : 'Idle', anda ? sentido * Math.max(.55, H.vel / ck[clip].speed_mps) : 1);
+  }
+  resolver(H.pos, .36);
+  if (cow) heroi.anim.setMira(mirando);
+  heroi.g.position.copy(H.pos); heroi.g.rotation.y = H.rot; heroi.anim.update(dt);
+  if (CFG.onda && !pausaIA && ONLINE.papel !== 'convidado' && (H.vivo || [...REMOTOS.values()].some(r => r.vivo && r.mapa === MAPA_ID))) {
+    const vivos = esqs.filter(e => !e.morto).length;
+    if (fila > 0 && vivos < (covas.length ? 12 : 10)) { proxSpawn -= dt; if (proxSpawn <= 0) { if (erguer(false)) fila--; proxSpawn = covas.length ? 1.25 : 1.05; } }
+    if (fila <= 0 && !esqs.some(e => !e.morto) && proxNoite === null) proxNoite = T + 4;
+    if (proxNoite !== null && T > proxNoite) novaNoite();
+  }
+  for (let i = esqs.length - 1; i >= 0; i--) if (esqs[i].update(dt)) { scene.remove(esqs[i].g); esqs[i].mat.dispose(); esqs.splice(i, 1); }
+  separar();
+  for (const c of covas) {
+    if (c.estado !== 'fechada') c.mixer.update(dt * lento);
+    if (c.estado === 'aberta' && !c.ocupante && T > c.livre && Math.hypot(c.x - H.pos.x, c.z - H.pos.z) > 9) fecharCova(c);
+  }
+  for (let i = bolas.length - 1; i >= 0; i--) {
+    const b = bolas[i], u = Math.min(1, (T - b.t0) / (b.t1 - b.t0)), pos = b.a.clone().lerp(b.b, u);
+    const hit = !b.meteoro && esqs.find(g => !g.morto && g.estado !== 'subindo' && Math.hypot(g.g.position.x - pos.x, g.g.position.z - pos.z) < g.T.raio + .25);
+    if (hit || u >= 1) { if (u < 1) { b.b.copy(pos); b.t1 = T; } explodir(new THREE.Vector3(pos.x, .55, pos.z), b.forte, b.meteoro, b.visual); bolas.splice(i, 1); }
+  }
+  atualizarDinamites(); atualizarChuva(); efeitosMonge(dt); atualizarPortais(); checarPortais();
+  if (H.vivo) H.mana = Math.min(H.manaMax, H.mana + EST.regen * dt);
+  if (H.vivo && !CFG.onda) { H.vida = Math.min(H.vidaMax, H.vida + H.vidaMax * .12 * dt); H.mana = Math.min(H.manaMax, H.mana + H.manaMax * .12 * dt); }
+  atualizarDrops(dt); atualizarPet(dt); atualizarMontaria(dt); atualizarRemotos(dt); tickRede();
+  if (sujo && T > proxSalvar) { proxSalvar = T + 5; gravar(); }
+  for (let i = fx.length - 1; i >= 0; i--) {
+    const e = fx[i]; e.t += dt; const u = e.t / e.dur;
+    if (e.tipo === 'tracer') e.g.material.opacity = 1 - u;
+    else if (e.tipo === 'alvo') { const k = Math.min(1, u); e.anel.scale.setScalar(2.1 - 1.1 * k); e.anel.material.opacity = .25 + .75 * k; e.miolo.scale.setScalar(.15 + .9 * k * k); e.miolo.material.opacity = .12 + .3 * k; }
+    else if (e.tipo === 'queimado') e.g.material.opacity = .62 * Math.min(1, e.t * 6) * Math.min(1, (1 - u) * 3);
+    else if (e.tipo === 'palma') { const k = 1 - (1 - u) * (1 - u); e.g.position.copy(e.de).addScaledVector(e.dir, e.voo * k); e.g.scale.setScalar(e.tam * (.6 + .75 * k)); e.g.material.opacity = Math.min(1, u * 8) * (1 - u); }
+    else if (e.tipo === 'marca') { e.m.material.opacity = u < .06 ? u / .06 * .85 : .85 * (1 - u) * (1 - u); e.g.scale.setScalar(e.tam * (1 + .1 * Math.min(1, u * 8))); }
+    else if (e.tipo === 'onda') { const k = 1 - (1 - u) ** 3; e.g.scale.setScalar(.2 + e.r1 * k); e.g.material.opacity = (1 - u) * .9; }
+    else if (e.tipo === 'pilar') { e.g.scale.set(1 - .55 * u, 1, 1 - .55 * u); e.g.material.opacity = (u < .12 ? u / .12 : 1 - u) * .42; }
+    else if (e.tipo === 'gelo') { e.anel.scale.setScalar(.4 + Math.min(1, u * 3) * 2.4); e.anel.material.opacity = 1 - u; if (u > .7) e.g.scale.setScalar(Math.max(.01, (1 - u) / .3)); }
+    if (u >= 1) { scene.remove(e.g); e.g.traverse(o => { o.material?.dispose(); if (o.geometry && o.geometry !== marcaGeo && o.geometry !== discoGeo && !GEO_COMP.has(o.geometry)) o.geometry.dispose(); }); fx.splice(i, 1); }
+  }
+  for (const k of corvos) {
+    const d = Math.hypot(k.g.position.x - H.pos.x, k.g.position.z - H.pos.z);
+    if (!k.voando && k.volta < T && d < 3.4 && H.vivo) { k.voando = T; k.v.set(k.g.position.x - H.pos.x, 0, k.g.position.z - H.pos.z).setLength(rr(3, 4.5)); k.v.y = rr(2.5, 3.5); k.g.rotation.y = Math.atan2(k.v.x, k.v.z) + Math.PI; }
+    if (k.voando) {
+      const u = T - k.voando; k.g.position.addScaledVector(k.v, dt); k.v.y += dt * 1.2; k.g.rotation.z = Math.sin(T * 40) * .5;
+      if (u > 3) { k.voando = 0; k.volta = T + 20; k.g.visible = false; }
+    } else if (!k.g.visible && T > k.volta && Math.hypot(k.casa.x - H.pos.x, k.casa.z - H.pos.z) > 9) { k.g.position.copy(k.casa); k.g.rotation.set(0, k.r, 0); k.g.visible = true; }
+  }
+  ALMAS.update(dt); POEIRA.update(dt);
+  // relâmpago de vez em quando
+  if (CFG.raios && T > proxRaio) { raioT = .55; proxRaio = T + rr(14, 26); }
+  raioT = Math.max(0, raioT - dt);
+  // HUD
+  $('#vidaBar').style.width = H.vida / H.vidaMax * 100 + '%'; $('#manaBar').style.width = H.mana / H.manaMax * 100 + '%';
+  const vt = `${Math.ceil(H.vida)} / ${H.vidaMax}`, mt = `${Math.floor(H.mana)} / ${H.manaMax}`;
+  if ($('#vidaTxt').textContent !== vt) $('#vidaTxt').textContent = vt; if ($('#manaTxt').textContent !== mt) $('#manaTxt').textContent = mt;
+  hudHabs(); hudAlvo(); redesenharInv();
+  const ouroHud = heroi.nome === 'Monge' && Mo.dourado > T, bOn = (heroi.nome === 'Mago' && Mg.buff > T) || ouroHud;
+  if ($('#buffBox').hidden === bOn) $('#buffBox').hidden = !bOn;
+  if (bOn) {
+    const resto = (ouroHud ? Mo.dourado : Mg.buff) - T; $('#buffBar').style.width = resto / (ouroHud ? DOURADO_DUR : BUFF_DUR) * 100 + '%';
+    const bt = ouroHud ? `Corpo dourado · ${Math.ceil(resto)} s` : `Fogo ×2 · ${Math.ceil(resto)} s`; if ($('#buffTxt').textContent !== bt) $('#buffTxt').textContent = bt;
+    if ($('#buffBox').classList.contains('ouro') !== ouroHud) $('#buffBox').classList.toggle('ouro', ouroHud);
+  }
+  const vivos = esqs.filter(e => !e.morto).length + Math.max(0, fila);
+  const ot = !CFG.onda ? 'Lugar seguro · portais ao norte' : `${abatidos} abatidos · ${vivos} de pé` + (pausaIA ? ' · pausados' : '');
+  if ($('#ondaTxt').textContent !== ot) $('#ondaTxt').textContent = ot;
+  if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('#msg').style.opacity = 0; }
+  feridaT = Math.max(0, feridaT - dt); $('#ferida').style.opacity = feridaT / .35;
+  tremor = Math.max(0, tremor - dt);
+}
+let proxSpawn = 0;
+// o alvo da câmera fica onde a tela não mostra além do chão do mapa (depende do zoom e do formato da tela)
+const BORDA = {x0:-20, x1:20, z0:-18, z1:18};
+function bordasDoMapa() {
+  BORDA.x0 = BORDA.z0 = 1e9; BORDA.x1 = BORDA.z1 = -1e9;
+  for (const t of MAPA.tiles) { BORDA.x0 = Math.min(BORDA.x0, t.x - 1); BORDA.x1 = Math.max(BORDA.x1, t.x + 1); BORDA.z0 = Math.min(BORDA.z0, t.z - 1); BORDA.z1 = Math.max(BORDA.z1, t.z + 1); }
+}
+function limitarCamera() {
+  const t = Math.tan(camera.fov * Math.PI / 360), meiaL = dist * t * camera.aspect * .92;
+  const h = dist * CAM.sen, pe = dist * CAM.cos, a = Math.PI / 3, v = Math.atan(t);
+  const cima = (h / Math.tan(a - v) - pe) * .85, baixo = pe - h / Math.tan(Math.min(Math.PI / 2 - .01, a + v)); // até onde o chão aparece para o norte e para o sul
+  const lx = Math.max(0, (BORDA.x1 - BORDA.x0) / 2 - meiaL), cx = (BORDA.x0 + BORDA.x1) / 2;
+  alvoCam.x = Math.max(cx - lx, Math.min(cx + lx, alvoCam.x));
+  const z0 = BORDA.z0 + cima, z1 = BORDA.z1 - baixo;
+  alvoCam.z = z0 <= z1 ? Math.max(z0, Math.min(z1, alvoCam.z)) : (z0 + z1) / 2;
+}
+function desenhar(dt) {
+  alvoCam.lerp(H.pos, 1 - Math.exp(-dt * 6));
+  limitarCamera();
+  const sx = tremor > 0 ? (Math.random() - .5) * tremor * .5 : 0, sz = tremor > 0 ? (Math.random() - .5) * tremor * .5 : 0;
+  camera.position.set(alvoCam.x + sx, dist * CAM.sen, alvoCam.z + dist * CAM.cos + sz); camera.lookAt(alvoCam.x + sx, .8, alvoCam.z + sz);
+  lua.position.set(alvoCam.x + SOL.dx, 15, alvoCam.z + SOL.dz); lua.target.position.copy(alvoCam);
+  const r = raioT > 0 ? (raioT > .45 ? 1 : raioT > .3 ? 0 : raioT > .22 ? .7 : 0) : 0;
+  const ceu = CEU.clone().lerp(CEU_SANGUE, ceuSangue).lerp(CEU_RAIO, r * .55);
+  scene.background.copy(ceu);
+  hemi.intensity = HEMI.forca + r * 2.2; hemi.color.set(HEMI.cor).lerp(new THREE.Color('#c04a38'), ceuSangue * .6);
+  if (Math.abs(ceuSangue - ceuMostrado) > .004) { ceuMostrado = ceuSangue; $('#ceu').style.opacity = ceuSangue.toFixed(3); $('#ceuTint').style.opacity = ceuSangue.toFixed(3); }
+  luzHeroi.position.set(H.pos.x, 2.6, H.pos.z + .6);
+  luzesDoCenario(dt);
+  efeitosFogo();
+  composer.render(dt);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const p = pops[i]; p.t += dt; tmp.copy(p.p); tmp.y += p.t * 1.2; tmp.project(camera);
+    p.el.style.left = (tmp.x + 1) / 2 * w + 'px'; p.el.style.top = (1 - tmp.y) / 2 * h + 'px'; p.el.style.opacity = Math.min(1, (1 - p.t / .9) * 2);
+    if (p.t > .9) { p.el.remove(); pops.splice(i, 1); }
+  }
+  for (const e of esqs) {
+    if (e.morto || e.estado === 'subindo') { e.barra.style.display = 'none'; continue; }
+    const show = e.vida < e.max; e.barra.style.display = show ? 'block' : 'none'; if (!show) continue;
+    tmp.copy(e.g.position); tmp.y += 2.05; tmp.project(camera);
+    e.barra.style.left = (tmp.x + 1) / 2 * w + 'px'; e.barra.style.top = (1 - tmp.y) / 2 * h + 'px';
+    e.barra.firstChild.style.width = Math.max(0, e.vida / e.max * 100) + '%';
+  }
+  for (const r of REMOTOS.values()) {
+    tmp.copy(r.pos); tmp.y += 2.35; tmp.project(camera);
+    const ver = !!r.obj && r.mapa === MAPA_ID && tmp.z < 1 && Math.abs(tmp.x) < .97 && tmp.y > -.86 && tmp.y < .97; r.tag.style.display = ver ? 'block' : 'none'; if (!ver) continue;
+    r.tag.style.left = (tmp.x + 1) / 2 * w + 'px'; r.tag.style.top = (1 - tmp.y) / 2 * h + 'px';
+    if (r.tag.firstChild.textContent !== r.nome) r.tag.firstChild.textContent = r.nome;
+    r.tag.lastChild.firstChild.style.width = Math.max(0, r.vida / r.vidaMax * 100) + '%';
+  }
+  for (const p of portais) {
+    tmp.set(p.x, .4, p.z); tmp.project(camera);
+    const ver = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && tmp.y > -.95 && tmp.y < .97; if (p.tag.hidden === ver) p.tag.hidden = !ver; if (!ver) continue;
+    const base = tmp.y; tmp.set(p.x, 4.65, p.z); tmp.project(camera);
+    p.tag.style.left = (tmp.x + 1) / 2 * w + 'px'; p.tag.style.top = Math.max(64, (1 - Math.min(tmp.y, base + 1.6)) / 2 * h) + 'px';
+  }
+  for (const m of marcas) { if (m.e.morto) { m.el.style.opacity = 0; continue; } tmp.copy(m.e.g.position); tmp.y += 2.3; tmp.project(camera); m.el.style.left = (tmp.x + 1) / 2 * w + 'px'; m.el.style.top = (1 - tmp.y) / 2 * h + 'px'; }
+}
+function tamanho() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', tamanho);
+let congelado = false, ultimoPasso = performance.now(), semTela = false;
+function laco() {
+  const agora = performance.now(), dt = Math.min((agora - ultimoPasso) / 1000, .05); ultimoPasso = agora;
+  if (heroi && !document.hidden && !congelado && !VIAGEM.ativa) { atualizar(dt); desenhar(dt); }
+  requestAnimationFrame(laco);
+}
+// jogo idle: com a aba minimizada ou em segundo plano o navegador para de desenhar. Um Worker dá um toque a cada
+// 200 ms e o jogo simula, sem desenhar, o tempo que passou (até 5 s por toque), então a caçada continua
+function seguirEmSegundoPlano() {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 200)'], {type:'text/javascript'})));
+    w.onmessage = () => {
+      const agora = performance.now(), falta = agora - ultimoPasso;
+      if (!heroi || congelado || VIAGEM.ativa || falta < 300) return;
+      ultimoPasso = agora; semTela = true;
+      try { for (let i = Math.min(150, Math.round(falta / (1000 / 30))); i > 0; i--) atualizar(1 / 30); } finally { semTela = false; }
+    };
+  } catch (e) { console.warn('segundo plano indisponível:', e); }
+}
+function passo(dt, n = 1) { for (let i = 0; i < n; i++) { atualizar(dt); desenhar(dt); } }
+function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) atualizar(dt); } finally { semTela = false; } desenhar(Math.min(dt * n, 1)); }
+
+(async () => {
+  const inicial = MAPAS[SAVE.mapa] ? SAVE.mapa : 'cidade';
+  try { await carregar([...BASE, ...MAPAS[inicial].kits, ...MAPAS[inicial].inimigos], progresso); await abrirMapa(inicial); }
+  catch (e) { console.error(e); $('#load h2').textContent = 'Não carregou'; $('#loadtxt').textContent = 'Os modelos não baixaram. Recarregue a página.'; return; }
+  itensDoKit(); montarHerois(); carregarAtlas(); trocar('Mago'); H.vida = H.vidaMax; H.mana = H.manaMax; chegar(null); portalPronto = 0; tamanho();
+  if (TOQUE) document.body.classList.add('toque');
+  $('#load').style.display = 'none';
+  mensagem(CFG.onda ? (TOQUE ? 'Toque no chão para atacar' : 'Clique nos monstros e use WASD') : (TOQUE ? 'Ande até um portal para caçar' : 'Use WASD e entre num portal para caçar'), 3.2);
+  ultimoPasso = performance.now(); laco(); seguirEmSegundoPlano();
+  const salaLink = new URLSearchParams(location.search).get('sala');
+  ligarRede().then(ok => { renderGrupo(); if (salaLink) { if (ok) entrarNaSala(salaLink, 'convidado'); else mensagem('Sem conexão com o servidor para entrar na sala', 2.6); } });
+  window.__jogo = {H, C, Mg, Mo, esqs, covas, tendas, portais, herois, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
+    mapa:() => MAPA_ID, viajar, viajando:() => VIAGEM.ativa, MAPAS, INIMIGOS, cfg:() => CFG,
+    palmas, cemPalmas, saltoPalma, corpoDourado,
+    inv:{save:() => SAVE, pegar, vender, destinoSaque, preco, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
+    olhoMorto, novaNoite, ferir, reviver, T:() => T, alternarPausa, setDist:d => dist = d, congelar:v => congelado = v, passo, simular, semRecarga:v => semRecarga = v,
+    renderer, scene, camera, noite:() => noite, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, bloom},
+    auto:{AUTO, alternar:alternarAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};
+})();
+}

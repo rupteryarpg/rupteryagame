@@ -1,0 +1,43 @@
+# Cemitério de terror: referências do SyntyDex e plano
+
+Pedido: tiles de cemitério bem horror (ref. dex.syntystore.com), esqueletos saindo da cova, Mago e Cowboy com
+4 habilidades (a 4ª suprema). Escolhas do usuário: kit estilo Synty (GLB/FBX/Blender) + página de teste jogável;
+habilidades só para Mago e Cowboy.
+
+## O que o SyntyDex mostra (packs: Horror Mansion, Horror Asylum, Pirate, Fantasy Kingdom, Samurai, Simple Fantasy)
+- Lápides grossas e chanfradas: topo arredondado em poucos segmentos, base em degrau, musgo amarelo-oliva no pé;
+  cruz celta com anel, cruz simples, obelisco/pilar, laje com sulcos gravados, cantos lascados, rachadas e tortas.
+  Pedra cinza clara e arenito bege. Montes de terra marrom-rosado com borda de grama.
+- Criptas: mausoléu de duas águas com frontão, colunas na frente, base em degraus; versão gótica com telhado de
+  ardósia azul-acinzentada e pináculos; porta de grade de ferro, às vezes tapada com tábuas.
+- Caixões hexagonais de madeira (bege e marrom-escuro), com cruz/friso dourado, quebrado aberto, cintado de ferro;
+  sarcófago de pedra.
+- Árvores mortas: tronco retorcido com raízes à mostra, galhos finos que se dividem, cinza pálido ou marrom-cinza.
+- Esqueletos: osso marfim (#e6dcc0) com manchas mais escuras, crânio grande e facetado, órbitas fundas escuras,
+  costelas/coluna/bacia separadas, membros finos; tanga rasgada marrom, peças de armadura enferrujada.
+- Crânios: facetados, pilhas de crânios, crânio em estaca.
+- Cerca de cemitério: pilares de pedra com capitel + mureta + grade de ferro com pontas de lança e volutas;
+  versões quebradas/tortas.
+- Lanternas: lanterna sextavada de ferro com tampa cônica e vidro aceso, gancho de ferro curvo, esqueleto com lanterna.
+- Teias brancas em linhas; anjo chorando de pedra.
+
+## Regras do kit
+- Unidade 1 m. Tiles de chão 2 x 2 m, topo em z = 0. Cercas e muros em módulos de 2 m ao longo de X.
+- Frente das peças para -Y no Blender (vira +Z no three.js, igual aos personagens).
+- Uma paleta (rampa com 4 tons por cor, como os personagens) + materiais de brilho (verde fantasma, vela, lanterna).
+- Nomes no padrão Synty: SM_Env_*, SM_Prop_*, SM_Bld_*.
+- Covas animadas são tiles inteiros (com o buraco), com esqueleto de ossos rígidos e clipe "Open".
+
+## Colisão no jogo (regra fixa)
+Só árvores, tocos, cripta, estátua do anjo, pedras e gaiola têm colisor. Covas, lápides, cruzes, lajes, caixões, velas,
+crânios e lanternas são cenário (passa-se por cima); as covas só abrem e soltam esqueletos. A cerca é o limite do mapa.
+Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
+
+## Regras para os mapas novos (pedido do jogador)
+
+- **Sem neblina:** não colocar neblina de distância nem névoa rasteira em mapa nenhum.
+- **Câmera:** o jogo olha sempre de cima e de longe (60 graus, 17 a 30 m); construções altas perto do sul do mapa
+  tapam menos assim, mas vale evitar árvores grandes no meio do caminho do herói.
+- **Luzes:** casas e construções não têm luz própria (`lights` no meta) nem janela acesa: janela é vidro comum (`glass`);
+  só postes, fogo, velas e portais brilham.
+- **Colisão:** só o que é grande bloqueia (casas, árvores, pedras, tendas, fogueiras); objetos pequenos são cenário.
