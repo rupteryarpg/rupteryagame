@@ -72,10 +72,20 @@ def export():
             img.pack()
     kw = dict(export_format='GLB', use_selection=False, export_animations=False, export_yup=True, export_apply=False)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'ItensKit.glb'), **kw)
-    web = '/tmp/ItensKit_web.glb'
-    bpy.ops.export_scene.gltf(filepath=web, export_image_format='NONE', **kw)
-    json.dump({'format': 'glb-base64', 'name': 'ItensKit', 'glb': base64.b64encode(open(web, 'rb').read()).decode()},
-              open(os.path.join(OUT, 'ItensKit_web.json'), 'w'))
+    # para o jogo web, dois arquivos: ItensKit (pets e montarias, baixa ao abrir) e SaqueKit (tudo que cai no chão:
+    # equipamento, poções e materiais; baixa junto com o primeiro mapa de caça). Ícones de aba e moedas não vão.
+    kw_web = dict(kw, use_selection=True)
+    for nome, quais in (('ItensKit', [n for n in objs if n in IK.SEMPRE]),
+                        ('SaqueKit', [n for n in objs if n not in IK.SEMPRE and n not in IK.SO_ICONE])):
+        for n, o in objs.items():
+            o.select_set(n in quais)
+        web = f'/tmp/{nome}_web.glb'
+        bpy.ops.export_scene.gltf(filepath=web, export_image_format='NONE', **kw_web)
+        json.dump({'format': 'glb-base64', 'name': nome, 'glb': base64.b64encode(open(web, 'rb').read()).decode()},
+                  open(os.path.join(OUT, f'{nome}_web.json'), 'w'))
+        print('WEB', nome, len(quais), 'peças')
+    for o in objs.values():
+        o.select_set(False)
     bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, 'ItensKit.fbx'), use_selection=False, object_types={'MESH'},
                              use_mesh_modifiers=False, mesh_smooth_type='FACE', path_mode='COPY', embed_textures=True,
                              axis_forward='-Z', axis_up='Y', apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL')

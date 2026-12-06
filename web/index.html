@@ -20,7 +20,7 @@
       <h1 id="nome">Mago</h1>
       <div class="barra vida" role="meter" aria-label="Vida"><i id="vidaBar"></i><span id="vidaTxt">100 / 100</span></div>
       <div class="barra mana" role="meter" aria-label="Mana"><i id="manaBar"></i><span id="manaTxt">100 / 100</span></div>
-      <div class="barra xp" role="meter" aria-label="Experiência" title="Experiência"><i id="xpBar"></i></div>
+      <div class="barra xp" role="meter" aria-label="Experiência" title="Experiência"><i id="xpBar"></i><span id="xpTxt"></span></div>
     </div>
   </div>
   <div id="linha"><span class="sub" id="sub">Fogo, gelo e meteoros</span><span id="balas" aria-label="Balas"></span></div>
@@ -74,7 +74,7 @@
 <details id="painel" class="tag"><summary>Testes</summary><div class="grade" role="group" aria-label="Testes">
   <button id="bErguer">Soltar um</button><button id="bPausa" aria-pressed="false">Pausar mortos</button>
   <button id="bRecarga" aria-pressed="false">Sem recarga</button><button id="bSombra" aria-pressed="false">Sombras</button>
-  <button id="bBrilho" aria-pressed="true" class="on">Brilho</button>
+  <button id="bBrilho" aria-pressed="true" class="on">Brilho</button><button id="bNivel" title="Sobe o herói atual um nível (para testar as habilidades)">+1 nível</button>
 </div></details>
 <details id="teclas" class="tag"><summary>Teclas</summary><div id="help"></div></details>
 
@@ -83,6 +83,7 @@
 <div id="portaisTags"></div>
 <div id="pops"></div>
 <div id="msg" aria-live="polite"></div>
+<div id="subiu" class="tag" hidden aria-live="polite"><b id="subiuNv">Nível 2</b><div id="subiuTxt"></div></div>
 <div id="viagem" hidden role="status" aria-live="polite"><div class="box"><small>Portal</small><h2 id="viagemNome"></h2><div class="vbar"><i id="viagemBar"></i></div><p id="viagemTxt"></p></div></div>
 <div id="morto" class="tag"><h2>Você caiu</h2><p>Os monstros recuam quando você levanta. Enter também revive.</p><button id="bReviver">Reviver</button></div>
 

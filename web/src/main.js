@@ -23,7 +23,9 @@ const $ = s => document.querySelector(s);
 const HEROIS = ['Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida']; // cada herói só baixa quando é escolhido
 const NOME_HEROI = {Mago:'o Mago', Cowboy:'o Cowboy', Monge:'o Monge', Guerreiro:'o Guerreiro', Arqueira:'a Arqueira', Druida:'a Druida'};
 const CAMADAS = new Set(['Cowboy', 'Arqueira']); // a parte de cima mira e atira enquanto as pernas andam
-const BASE = ['ItensKit', 'ComumKit']; // sempre; o resto vem com o herói e com o mapa
+const BASE = ['ItensKit', 'ComumKit']; // sempre (ItensKit = pets e montarias); o resto vem com o herói e com o mapa
+const SAQUE = ['SaqueKit']; // o que cai no chão (equipamento, poções, materiais): baixa com o primeiro mapa de caça
+const kitsDe = id => [...MAPAS[id].kits, ...(MAPAS[id].onda ? SAQUE : []), ...MAPAS[id].inimigos];
 const DADOS_MAPA = {cidade:() => import('./dados/mapa_cidade.json'), cemiterio:() => import('./dados/mapa_cemiterio.json'),
   floresta:() => import('./dados/mapa_floresta.json')};
 const TOQUE = matchMedia('(pointer: coarse)').matches;
@@ -62,7 +64,7 @@ async function carregar(nomes, aviso) {
 }
 function progresso(feito, total) { $('#bar i').style.width = Math.min(100, feito / total * 100) + '%'; $('#loadtxt').textContent = `${Math.round(feito / 1024)} KB de ${Math.round(total / 1024)} KB`; }
 function textura(nome) {
-  const tex = new THREE.TextureLoader().load(PAL[nome]);
+  const tex = new THREE.TextureLoader().load(PAL[nome] || PAL[{SaqueKit:'ItensKit'}[nome]]);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
   return tex;
 }
@@ -82,7 +84,7 @@ async function baixar(nome, aviso) {
   const buf = new Uint8Array(n); let o = 0; for (const p of partes) { buf.set(p, o); o += p.length; }
   const gltf = await new Promise((ok, erro) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf.buffer, '', ok, erro));
   const tex = textura(nome), ehKit = nome.endsWith('Kit');
-  const m = ehKit ? new THREE.MeshLambertMaterial({map:tex, side:nome === 'ItensKit' ? THREE.DoubleSide : THREE.FrontSide})
+  const m = ehKit ? new THREE.MeshLambertMaterial({map:tex, side:nome === 'ItensKit' || nome === 'SaqueKit' ? THREE.DoubleSide : THREE.FrontSide})
     : new THREE.MeshStandardMaterial({map:tex, roughness:.85, metalness:0});
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
@@ -460,11 +462,15 @@ const HAB = {
     {nome:'Ira da floresta', tecla:'4 · F', ico:'4', cd:28, f:() => iraFloresta(), sup:true, curto:'Ira'},
   ],
 };
+// cada habilidade abre num nível do herói: a 1ª desde o começo, a 2ª no nível 3, a 3ª no 5 e a suprema no 8
+const DESBLOQUEIO = [1, 3, 5, 8];
+const liberada = (i, n = heroi.nome) => SAVE.nivel[n].lv >= DESBLOQUEIO[i];
 const pronto = Object.fromEntries(HEROIS.map(n => [n, [0, 0, 0, 0]]));
-let avisoMana = 0;
+let avisoMana = 0, avisoTrava = 0;
 function usar(i) {
   if (!heroi || !H.vivo) return;
   const n = heroi.nome, h = HAB[n][i];
+  if (!liberada(i)) { negar(i); if (T > avisoTrava) { mensagem(`${h.nome} abre no nível ${DESBLOQUEIO[i]}`, 1.4); avisoTrava = T + 1.2; } return; }
   if (!semRecarga && T < pronto[n][i]) { negar(i); return; }
   const custo = semRecarga ? 0 : CUSTO[n][i];
   if (custo && H.mana < custo) { negar(i); if (T > avisoMana) { pop('sem mana', H.pos, '#8cc4ff'); avisoMana = T + .8; } return; }
@@ -491,12 +497,23 @@ function hudHeroi() {
   $('#sub').textContent = SUB[n];
   $('#help').innerHTML = AJUDA[n];
   $('#habs').innerHTML = HAB[n].map((h, i) => `<button class="hab ${h.sup ? 'sup' : ''} ${h.cls || ''}" data-i="${i}" data-h="${n}" aria-label="${h.nome}">
-    <span class="ico">${h.ico}</span><span class="n">${h.sup ? 'Suprema · ' : ''}${h.nome}</span><span class="k">${h.tecla}</span><span class="cd"></span><span class="s"></span>${CUSTO[n][i] ? `<span class="mc">${CUSTO[n][i]}</span>` : ''}</button>`).join('')
+    <span class="ico">${h.ico}</span><span class="n">${h.sup ? 'Suprema · ' : ''}${h.nome}</span><span class="k">${h.tecla}</span><span class="cd"></span><span class="s"></span>${CUSTO[n][i] ? `<span class="mc">${CUSTO[n][i]}</span>` : ''}<span class="nv"></span></button>`).join('')
     + ['pocao_vida', 'pocao_mana'].map((id, j) => `<button class="hab pocao" data-pocao="${id}" aria-label="${ITENS[id].nome}">${ic(ITENS[id].ic)}<span class="q" id="q_${id}">0</span><span class="k">${5 + j}</span></button>`).join('');
   hudNivel();
   for (let i = 0; i < 4; i++) $('#t' + (i + 1)).textContent = HAB[n][i].curto || HAB[n][i].nome.split(' ')[0];
   for (const b of document.querySelectorAll('[data-h]')) if (!b.classList.contains('hab')) b.classList.toggle('on', b.dataset.h === n);
-  hudBalas();
+  hudBalas(); hudTrava();
+}
+// habilidades ainda fechadas: cinza, com o nível em que abrem
+function hudTrava() {
+  if (!heroi) return;
+  const n = heroi.nome;
+  document.querySelectorAll('.hab[data-i]').forEach(el => {
+    const i = +el.dataset.i, fechada = !liberada(i, n), nv = el.querySelector('.nv');
+    el.classList.toggle('bloq', fechada); nv.textContent = fechada ? 'Nível ' + DESBLOQUEIO[i] : '';
+    el.setAttribute('aria-label', HAB[n][i].nome + (fechada ? ` (abre no nível ${DESBLOQUEIO[i]})` : ''));
+  });
+  tbs.forEach((tb, i) => tb.classList.toggle('bloq', !liberada(i, n)));
 }
 $('#habs').addEventListener('click', e => { const b = e.target.closest('.hab'); if (!b) return; if (b.dataset.pocao) usarPocao(b.dataset.pocao); else usar(+b.dataset.i); canvas.focus(); });
 const tbs = [1, 2, 3, 4].map(i => document.getElementById('t' + i));
@@ -1493,7 +1510,7 @@ class Esq {
   morrer() {
     this.morto = true; this.tm = 0; abatidos++; this.anim.tocar('Die', .08);
     SAVE.stats.abatidos[heroi.nome]++; SAVE.stats.tipos[this.tipo] = (SAVE.stats.tipos[this.tipo] || 0) + 1;
-    ganharXP(this.T.xp + 3 * noite); soltarLoot(this.g.position, this.T.bruto ? 3 : 1);
+    ganharXP(this.T.xp + 3 * noite, this.g.position); soltarLoot(this.g.position, this.T.bruto ? 3 : 1);
     if (this.aviso) { this.g.remove(this.aviso); this.aviso = null; }
     this.barra.remove(); almas(this.g.position, 22);
     if (this.cova) { this.cova.livre = T + 6; this.cova.ocupante = null; }
@@ -1708,6 +1725,7 @@ $('#bSombra').addEventListener('click', () => {
 });
 $('#bBrilho').addEventListener('click', () => { bloom.enabled = !bloom.enabled; $('#bBrilho').classList.toggle('on', bloom.enabled); $('#bBrilho').setAttribute('aria-pressed', bloom.enabled); });
 $('#bReviver').addEventListener('click', reviver);
+$('#bNivel').addEventListener('click', () => { const nv = SAVE.nivel[heroi.nome]; ganharXP(precisa(nv.lv) - nv.xp); });
 $('#autoBtn').addEventListener('click', () => alternarAuto());
 let dica = true; function esconderDica() { if (dica) { dica = false; mensagem('', 0); } }
 
@@ -1738,7 +1756,7 @@ const ITENS = {
   elmo_penacho:{nome:'Elmo de Penacho', tipo:'cabeca', classe:'Guerreiro', rar:'incomum', ic:'SM_Item_Helm_Plume_01', st:{vida:18, defesa:3}, txt:'O penacho vermelho mostra aos monstros para onde olhar.'},
   capuz_bosque:{nome:'Capuz do Bosque', tipo:'cabeca', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Hood_Green_01', st:{vida:10, vel:4}, txt:'Some entre as folhas, menos a trança ruiva.'},
   coroa_chifres:{nome:'Coroa de Chifres', tipo:'cabeca', classe:'Druida', rar:'incomum', ic:'SM_Item_Crown_Antler_01', st:{mana:25, regen:1}, txt:'Presente de um cervo velho. As flores nascem sozinhas.'},
-  elmo_cranio:{nome:'Elmo de Crânio', tipo:'cabeca', rar:'epico', ic:'SM_Item_Helm_Skull_01', st:{vida:30, defesa:6}, txt:'Ainda tem um dono lá dentro. Ele não reclama.'},
+  elmo_cranio:{nome:'Elmo de Crânio', tipo:'cabeca', classe:'Guerreiro', rar:'epico', ic:'SM_Item_Helm_Skull_01', st:{vida:30, defesa:6}, txt:'Ainda tem um dono lá dentro. Ele não reclama.'},
   colar_contas:{nome:'Colar de Contas', tipo:'colar', rar:'incomum', ic:'SM_Item_Beads_01', st:{mana:20, regen:1}, txt:'Cento e oito contas, uma para cada preocupação.'},
   amuleto_fantasma:{nome:'Amuleto Fantasma', tipo:'colar', rar:'raro', ic:'SM_Item_Amulet_Ghost_01', st:{mana:20, defesa:4}, txt:'O crânio pisca quando alguém morre por perto.'},
   capa_andarilho:{nome:'Capa do Andarilho', tipo:'capa', rar:'comum', ic:'SM_Item_Cape_01', st:{vida:10, vel:2}, txt:'Já viu muita estrada e muita cova aberta.'},
@@ -1749,20 +1767,63 @@ const ITENS = {
   cota_malha:{nome:'Cota de Malha', tipo:'peito', classe:'Guerreiro', rar:'incomum', ic:'SM_Item_Mail_01', st:{vida:25, defesa:5}, txt:'Dez mil anéis de ferro e um tabardo vermelho por cima.'},
   corpete_couro:{nome:'Corpete de Couro', tipo:'peito', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Corset_01', st:{vida:15, vel:3}, txt:'Justo o bastante para a corda não enroscar.'},
   vestido_folhas:{nome:'Vestido de Folhas', tipo:'peito', classe:'Druida', rar:'incomum', ic:'SM_Item_Dress_Leaf_01', st:{vida:12, mana:25}, txt:'A barra troca de folhas conforme a estação.'},
-  peitoral_costelas:{nome:'Peitoral de Costelas', tipo:'peito', rar:'epico', ic:'SM_Item_Chest_Ribs_01', st:{vida:35, defesa:8}, txt:'Costelas de verdade sobre ferro de verdade.'},
+  peitoral_costelas:{nome:'Peitoral de Costelas', tipo:'peito', classe:'Guerreiro', rar:'epico', ic:'SM_Item_Chest_Ribs_01', st:{vida:35, defesa:8}, txt:'Costelas de verdade sobre ferro de verdade.'},
   grimorio_rubro:{nome:'Grimório Rubro', tipo:'secundaria', classe:'Mago', rar:'raro', ic:'SM_Item_Grimoire_01', st:{dano:8, mana:25}, txt:'As páginas viram sozinhas para o feitiço certo.'},
-  lanterna_coveiro:{nome:'Lanterna do Coveiro', tipo:'secundaria', rar:'incomum', ic:'SM_Item_Lantern_01', st:{regen:2, vida:10}, txt:'A chama não se apaga nem com chuva de meteoros.'},
-  escudo_lapide:{nome:'Escudo de Lápide', tipo:'secundaria', rar:'epico', ic:'SM_Item_Shield_Tomb_01', st:{defesa:10, vida:20}, txt:'Aqui jaz quem não bloqueou.'},
+  lanterna_coveiro:{nome:'Lanterna do Coveiro', tipo:'secundaria', classe:'Mago', rar:'incomum', ic:'SM_Item_Lantern_01', st:{regen:2, vida:10}, txt:'A chama não se apaga nem com chuva de meteoros.'},
+  escudo_lapide:{nome:'Escudo de Lápide', tipo:'secundaria', classe:'Guerreiro', rar:'epico', ic:'SM_Item_Shield_Tomb_01', st:{defesa:10, vida:20}, txt:'Aqui jaz quem não bloqueou.'},
   escudo_estrela:{nome:'Escudo da Estrela', tipo:'secundaria', classe:'Guerreiro', rar:'raro', ic:'SM_Item_Shield_Star_01', st:{defesa:8, vida:15}, txt:'A estrela dourada já parou um machado de goblin. Duas vezes.'},
   aljava_penas:{nome:'Aljava de Penas', tipo:'secundaria', classe:'Arqueira', rar:'raro', ic:'SM_Item_Quiver_01', st:{dano:8, vel:3}, txt:'Penas de corvo e de garça. As vermelhas são para os chefes.'},
   anel_rubi:{nome:'Anel de Rubi', tipo:'anel', rar:'raro', ic:'SM_Item_Ring_Ruby_01', st:{dano:6}, txt:'Quente ao toque, como se tivesse um coração.'},
   anel_espectral:{nome:'Anel Espectral', tipo:'anel', rar:'raro', ic:'SM_Item_Ring_Ghost_01', st:{mana:20, defesa:3}, txt:'A pedra verde enxerga os mortos antes de você.'},
   anel_osso:{nome:'Anel de Osso', tipo:'anel', rar:'incomum', ic:'SM_Item_Ring_Bone_01', st:{vida:15}, txt:'Entalhado num dedo que não precisava mais dele.'},
-  calcas_linho:{nome:'Calças de Linho', tipo:'pernas', rar:'comum', ic:'SM_Item_Pants_Linen_01', st:{vida:8}, txt:'Simples, limpas e com bolso para ossos.'},
-  chaparreiras:{nome:'Chaparreiras', tipo:'pernas', rar:'raro', ic:'SM_Item_Chaps_01', st:{vida:15, vel:4}, txt:'Franjas que estalam a cada passo.'},
-  botas_andarilho:{nome:'Botas de Andarilho', tipo:'pes', rar:'incomum', ic:'SM_Item_Boots_Walker_01', st:{vel:6}, txt:'Sola nova, mesma estrada de sempre.'},
-  botas_espora:{nome:'Botas de Espora', tipo:'pes', rar:'raro', ic:'SM_Item_Boots_Spur_01', st:{vel:8, dano:3}, txt:'O tilintar avisa os mortos. Eles fogem mesmo assim.'},
-  sapatos_pano:{nome:'Sapatos de Pano', tipo:'pes', rar:'comum', ic:'SM_Item_Shoes_Cloth_01', st:{vel:4}, txt:'Não fazem barulho nem em cima de cascalho.'},
+  calcas_linho:{nome:'Calças de Linho', tipo:'pernas', classe:'Monge', rar:'comum', ic:'SM_Item_Pants_Linen_01', st:{vida:8}, txt:'Simples, limpas e com bolso para ossos.'},
+  chaparreiras:{nome:'Chaparreiras', tipo:'pernas', classe:'Cowboy', rar:'raro', ic:'SM_Item_Chaps_01', st:{vida:15, vel:4}, txt:'Franjas que estalam a cada passo.'},
+  botas_andarilho:{nome:'Botas de Andarilho', tipo:'pes', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Boots_Walker_01', st:{vel:6}, txt:'Sola nova, mesma estrada de sempre.'},
+  botas_espora:{nome:'Botas de Espora', tipo:'pes', classe:'Cowboy', rar:'raro', ic:'SM_Item_Boots_Spur_01', st:{vel:8, dano:3}, txt:'O tilintar avisa os mortos. Eles fogem mesmo assim.'},
+  sapatos_pano:{nome:'Sapatos de Pano', tipo:'pes', classe:'Monge', rar:'comum', ic:'SM_Item_Shoes_Cloth_01', st:{vel:4}, txt:'Não fazem barulho nem em cima de cascalho.'},
+  // ---- itens de classe (arma, cabeça, peito, mão secundária, pernas e pés são de um herói só; anel, colar e capa são de todos)
+  // Mago
+  chapeu_arquimago:{nome:'Chapéu do Arquimago', tipo:'cabeca', classe:'Mago', rar:'lendario', ic:'SM_Item_Hat_Archmage_01', st:{mana:50, dano:10, regen:1}, txt:'A lua bordada na aba muda de fase junto com a do céu.'},
+  manto_aprendiz:{nome:'Manto de Aprendiz', tipo:'peito', classe:'Mago', rar:'comum', ic:'SM_Item_Robe_Apprentice_01', st:{mana:20, vida:8}, txt:'Ainda tem cheiro de biblioteca e de chá frio.'},
+  calcas_seda:{nome:'Calças de Seda Azul', tipo:'pernas', classe:'Mago', rar:'comum', ic:'SM_Item_Pants_Silk_01', st:{mana:12, vida:4}, txt:'Leves, frescas e à prova de faísca. Quase.'},
+  calcas_estreladas:{nome:'Calças Estreladas', tipo:'pernas', classe:'Mago', rar:'raro', ic:'SM_Item_Pants_Starry_01', st:{mana:25, vida:10, regen:1}, txt:'As estrelas bordadas mudam de lugar quando ninguém olha.'},
+  sapatilhas_aprendiz:{nome:'Sapatilhas de Aprendiz', tipo:'pes', classe:'Mago', rar:'comum', ic:'SM_Item_Slippers_Blue_01', st:{vel:4, mana:5}, txt:'A ponta enrolada é só estilo. Não ajuda em nada.'},
+  sapatilhas_astrais:{nome:'Sapatilhas Astrais', tipo:'pes', classe:'Mago', rar:'epico', ic:'SM_Item_Slippers_Astral_01', st:{vel:8, mana:20, regen:1}, txt:'Andam um palmo acima do chão quando o dono se distrai.'},
+  // Cowboy
+  chapeu_pistoleiro:{nome:'Chapéu do Pistoleiro', tipo:'cabeca', classe:'Cowboy', rar:'epico', ic:'SM_Item_Hat_Gunslinger_01', st:{vida:28, dano:7}, txt:'Preto, com conchas de prata. Ninguém pergunta de onde veio.'},
+  guarda_po:{nome:'Guarda-pó do Forasteiro', tipo:'peito', classe:'Cowboy', rar:'raro', ic:'SM_Item_Duster_01', st:{vida:30, defesa:5, vel:2}, txt:'Comprido o bastante para esconder dois coldres e um segredo.'},
+  laco:{nome:'Laço de Couro', tipo:'secundaria', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Lasso_01', st:{dano:5, vel:3}, txt:'Já laçou boi, cavalo e uma vez um esqueleto inteiro.'},
+  bandoleira:{nome:'Bandoleira de Prata', tipo:'secundaria', classe:'Cowboy', rar:'epico', ic:'SM_Item_Bandolier_01', st:{dano:12, vel:4}, txt:'Vinte balas de prata em fila. A vigésima primeira é por conta da casa.'},
+  calcas_brim:{nome:'Calças de Brim', tipo:'pernas', classe:'Cowboy', rar:'comum', ic:'SM_Item_Jeans_01', st:{vida:8, vel:2}, txt:'Desbotadas pelo sol do deserto e por muita lavagem no rio.'},
+  botas_montaria:{nome:'Botas de Montaria', tipo:'pes', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Boots_Riding_01', st:{vel:6, vida:5}, txt:'Salto alto para o estribo e bico fino para chutar porta.'},
+  // Monge
+  faixa_templo:{nome:'Faixa do Templo', tipo:'cabeca', classe:'Monge', rar:'raro', ic:'SM_Item_Headband_Temple_01', st:{vida:16, dano:6}, txt:'A placa de ouro tem o nome de cada mestre que a usou.'},
+  manto_mestre:{nome:'Manto do Grão-Mestre', tipo:'peito', classe:'Monge', rar:'lendario', ic:'SM_Item_Robe_Master_01', st:{vida:40, vel:6, defesa:6}, txt:'Branco e ouro. Dizem que nenhum golpe o sujou em cem anos.'},
+  cabaca:{nome:'Cabaça do Peregrino', tipo:'secundaria', classe:'Monge', rar:'incomum', ic:'SM_Item_Gourd_01', st:{vida:12, regen:1}, txt:'Chá de montanha que nunca acaba e nunca esfria.'},
+  sino_templo:{nome:'Sino de Bronze', tipo:'secundaria', classe:'Monge', rar:'epico', ic:'SM_Item_Bell_01', st:{dano:10, defesa:6}, txt:'Um toque e os mortos lembram que já descansaram.'},
+  calcas_mestre:{nome:'Calças do Mestre', tipo:'pernas', classe:'Monge', rar:'raro', ic:'SM_Item_Pants_Master_01', st:{vida:15, vel:4}, txt:'Faixas apertadas na canela para nenhum chute enroscar.'},
+  geta:{nome:'Sandálias de Madeira', tipo:'pes', classe:'Monge', rar:'raro', ic:'SM_Item_Geta_01', st:{vel:7, defesa:2}, txt:'Toc, toc, toc. Os goblins ouvem e já começam a correr.'},
+  // Guerreiro
+  calcas_malha:{nome:'Calças de Malha', tipo:'pernas', classe:'Guerreiro', rar:'incomum', ic:'SM_Item_Pants_Mail_01', st:{vida:15, defesa:2}, txt:'Pesam como um bezerro, mas param qualquer faca de goblin.'},
+  coxotes_aco:{nome:'Coxotes de Aço', tipo:'pernas', classe:'Guerreiro', rar:'epico', ic:'SM_Item_Greaves_Steel_01', st:{vida:30, defesa:6}, txt:'Placas polidas e joelheiras com a estrela da guarda.'},
+  botas_ferradas:{nome:'Botas Ferradas', tipo:'pes', classe:'Guerreiro', rar:'comum', ic:'SM_Item_Boots_Iron_01', st:{vel:3, defesa:2}, txt:'Bico de ferro. Bom para marchar e melhor ainda para chutar.'},
+  sabatons:{nome:'Sabatons do Rei', tipo:'pes', classe:'Guerreiro', rar:'lendario', ic:'SM_Item_Sabatons_01', st:{vel:7, defesa:8, vida:25}, txt:'Ouro na ponta de cada placa. O chão do castelo ainda lembra dos passos.'},
+  // Arqueira
+  capuz_falcao:{nome:'Capuz do Falcão', tipo:'cabeca', classe:'Arqueira', rar:'epico', ic:'SM_Item_Hood_Falcon_01', st:{vida:20, vel:5, dano:6}, txt:'As penas do falcão dizem para onde o vento vai.'},
+  gibao_cacador:{nome:'Gibão do Caçador', tipo:'peito', classe:'Arqueira', rar:'raro', ic:'SM_Item_Jerkin_01', st:{vida:24, vel:4, dano:3}, txt:'Couro verde com bolsos para tudo, até para um sanduíche.'},
+  aljava_simples:{nome:'Aljava Simples', tipo:'secundaria', classe:'Arqueira', rar:'comum', ic:'SM_Item_Quiver_Plain_01', st:{dano:4}, txt:'Doze flechas retas e uma torta, para dar sorte.'},
+  calcas_couro_macio:{nome:'Calças de Couro Macio', tipo:'pernas', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Pants_Leather_01', st:{vida:10, vel:3}, txt:'Não rangem. O coelho só percebe quando já é tarde.'},
+  perneiras_cacador:{nome:'Perneiras do Caçador', tipo:'pernas', classe:'Arqueira', rar:'raro', ic:'SM_Item_Leggings_Hunter_01', st:{vida:15, vel:5}, txt:'Tiras de couro trançadas sobre lã verde da floresta.'},
+  botas_elficas:{nome:'Botas Élficas', tipo:'pes', classe:'Arqueira', rar:'lendario', ic:'SM_Item_Boots_Elven_01', st:{vel:12, dano:6}, txt:'Folhas de ouro no cano. Não deixam pegada nem na neve.'},
+  // Druida
+  grinalda_flores:{nome:'Grinalda de Flores', tipo:'cabeca', classe:'Druida', rar:'raro', ic:'SM_Item_Wreath_01', st:{mana:22, vida:10, regen:1}, txt:'As flores nunca murcham, só trocam de cor.'},
+  manto_musgo:{nome:'Manto de Musgo', tipo:'peito', classe:'Druida', rar:'epico', ic:'SM_Item_Robe_Moss_01', st:{vida:25, mana:35, regen:1}, txt:'Ainda cresce. De vez em quando sai um cogumelo.'},
+  lanterna_vagalumes:{nome:'Lanterna de Vaga-lumes', tipo:'secundaria', classe:'Druida', rar:'incomum', ic:'SM_Item_Firefly_Jar_01', st:{mana:15, regen:1}, txt:'Eles entram e saem quando querem. É só pedir com jeito.'},
+  totem_cervo:{nome:'Totem do Cervo', tipo:'secundaria', classe:'Druida', rar:'lendario', ic:'SM_Item_Totem_Stag_01', st:{mana:40, regen:2, defesa:5}, txt:'Entalhado no carvalho mais velho. O cristal bate como um coração.'},
+  calcas_fibra:{nome:'Calças de Fibra', tipo:'pernas', classe:'Druida', rar:'comum', ic:'SM_Item_Pants_Fiber_01', st:{vida:6, mana:8}, txt:'Tecidas com fibra de urtiga. Coçam só no primeiro dia.'},
+  perneiras_casca:{nome:'Perneiras de Casca', tipo:'pernas', classe:'Druida', rar:'raro', ic:'SM_Item_Leggings_Bark_01', st:{vida:15, mana:15, defesa:2}, txt:'Casca de bétula curtida no orvalho. Rangem como galho ao vento.'},
+  sandalias_cipo:{nome:'Sandálias de Cipó', tipo:'pes', classe:'Druida', rar:'comum', ic:'SM_Item_Sandals_Vine_01', st:{vel:4, mana:5}, txt:'Um cipó amarrado com jeito vale mais que bota de couro.'},
+  botas_raiz:{nome:'Botas de Raiz', tipo:'pes', classe:'Druida', rar:'epico', ic:'SM_Item_Boots_Root_01', st:{vel:7, vida:15, regen:1}, txt:'As raízes se soltam do chão a cada passo. E pedem desculpa.'},
   pocao_vida:{nome:'Poção de Vida', tipo:'consumivel', rar:'comum', ic:'SM_Item_Potion_Red_01', usar:{vida:60}, pilha:20, txt:'Recupera 60 de vida. Tecla 5.'},
   pocao_mana:{nome:'Poção de Mana', tipo:'consumivel', rar:'comum', ic:'SM_Item_Potion_Blue_01', usar:{mana:60}, pilha:20, txt:'Recupera 60 de mana. Tecla 6.'},
   elixir_dourado:{nome:'Elixir Dourado', tipo:'consumivel', rar:'lendario', ic:'SM_Item_Elixir_Gold_01', usar:{vida:999, mana:999, xp:150}, pilha:5, txt:'Vida e mana cheias e 150 de experiência.'},
@@ -1781,6 +1842,22 @@ const SLOT_SOMBRA = {colar:'SM_Item_Beads_01', cabeca:'SM_Item_Helm_Skull_01', c
   secundaria:'SM_Item_Shield_Tomb_01', anel1:'SM_Item_Ring_Ruby_01', anel2:'SM_Item_Ring_Ruby_01', pernas:'SM_Item_Pants_Linen_01', pes:'SM_Item_Boots_Walker_01'};
 const ARMA_SOMBRA = {Mago:'SM_Item_Staff_Ember_01', Cowboy:'SM_Item_Revolver_01', Monge:'SM_Item_Wraps_01', Guerreiro:'SM_Item_Sword_Long_01',
   Arqueira:'SM_Item_Bow_Long_01', Druida:'SM_Item_Staff_Branch_01'};
+const ORDEM_RAR = ['comum', 'incomum', 'raro', 'epico', 'lendario'];
+const ART = n => ['Arqueira', 'Druida'].includes(n) ? 'a' : 'o', DO = n => (ART(n) === 'a' ? 'da ' : 'do ') + n;
+// espaço vazio mostra a peça mais simples que aquele herói pode usar ali
+function sombraSlot(k, n) {
+  const t = SLOT_TIPO[k]; if (t === 'arma') return ARMA_SOMBRA[n];
+  const meu = Object.values(ITENS).filter(it => it.tipo === t && it.classe === n).sort((a, b) => ORDEM_RAR.indexOf(a.rar) - ORDEM_RAR.indexOf(b.rar))[0];
+  return meu ? meu.ic : SLOT_SOMBRA[k];
+}
+// prêmio "@peito:epico": a peça daquele espaço do herói atual, na raridade pedida (ou a mais perto, de preferência acima)
+function premioId(id, n = heroi?.nome || 'Mago') {
+  if (id[0] !== '@') return id;
+  const [tipo, rar] = id.slice(1).split(':'), alvo = ORDEM_RAR.indexOf(rar);
+  const lista = Object.keys(ITENS).filter(k => ITENS[k].tipo === tipo && ITENS[k].classe === n);
+  lista.sort((a, b) => { const da = ORDEM_RAR.indexOf(ITENS[a].rar) - alvo, db = ORDEM_RAR.indexOf(ITENS[b].rar) - alvo; return Math.abs(da) - Math.abs(db) || db - da; });
+  return lista[0] || 'pocao_vida';
+}
 const EQUIPAVEIS = Object.keys(ITENS).filter(k => TIPO[ITENS[k].tipo] && !['consumivel', 'material', 'pet', 'montaria'].includes(ITENS[k].tipo));
 const PETS = ['corvo_vigia', 'caveira_flamejante', 'fantasminha'], MONTARIAS = ['caixao_voador', 'lapide_flutuante'];
 const CUSTO = {Mago:[0, 15, 25, 45], Cowboy:[0, 10, 20, 45], Monge:[0, 15, 20, 50], Guerreiro:[0, 15, 20, 45], Arqueira:[0, 10, 20, 45], Druida:[0, 20, 25, 50]};
@@ -1813,22 +1890,22 @@ const contar = id => SAVE.mochila.reduce((a, s) => a + (s && s.id === id ? s.n :
 const CACADAS = [
   {id:'ossos', nome:'Primeiros ossos', desc:'Derrote 10 esqueletos.', meta:10, prog:() => SAVE.stats.tipos.Esqueleto || 0, premio:[['corvo_vigia', 1], ['pocao_vida', 3]], ouro:40},
   {id:'portao', nome:'Guardião do portão', desc:'Chegue à Noite 3.', meta:3, prog:() => SAVE.stats.maiorNoite, premio:[['caixao_voador', 1], ['pocao_mana', 3]], ouro:60},
-  {id:'coletor', nome:'Coletor de ossos', desc:'Junte 12 ossos (eles são entregues).', meta:12, prog:() => contar('osso'), gasta:['osso', 12], premio:[['peitoral_costelas', 1]], ouro:50},
-  {id:'vigilia', nome:'Vigília', desc:'Junte 6 velas de cova (são entregues).', meta:6, prog:() => contar('vela'), gasta:['vela', 6], premio:[['lanterna_coveiro', 1], ['anel_espectral', 1]], ouro:50},
+  {id:'coletor', nome:'Coletor de ossos', desc:'Junte 12 ossos (eles são entregues).', meta:12, prog:() => contar('osso'), gasta:['osso', 12], premio:[['@peito:epico', 1]], ouro:50},
+  {id:'vigilia', nome:'Vigília', desc:'Junte 6 velas de cova (são entregues).', meta:6, prog:() => contar('vela'), gasta:['vela', 6], premio:[['@secundaria:incomum', 1], ['anel_espectral', 1]], ouro:50},
   {id:'supremo', nome:'Poder supremo', desc:'Use 5 habilidades supremas.', meta:5, prog:() => SAVE.stats.supremas, premio:[['elixir_dourado', 2]], ouro:60},
   {id:'ecto', nome:'Pote de alma', desc:'Junte 4 ectoplasmas (são entregues).', meta:4, prog:() => contar('ectoplasma'), gasta:['ectoplasma', 4], premio:[['fantasminha', 1]], ouro:80},
   {id:'tres', nome:'Mestre das três artes', desc:'Derrote 10 monstros com cada herói.', meta:30,
     prog:() => ['Mago', 'Cowboy', 'Monge'].reduce((a, n) => a + Math.min(10, SAVE.stats.abatidos[n] || 0), 0), premio:[['lapide_flutuante', 1]], ouro:120},
   {id:'novos', nome:'Novos caminhos', desc:'Derrote 10 monstros com o Guerreiro, a Arqueira e a Druida.', meta:30,
     prog:() => ['Guerreiro', 'Arqueira', 'Druida'].reduce((a, n) => a + Math.min(10, SAVE.stats.abatidos[n] || 0), 0),
-    premio:[['escudo_estrela', 1], ['aljava_penas', 1], ['elixir_dourado', 1]], ouro:120},
-  {id:'cripta', nome:'Caçador da cripta', desc:'Derrote 60 esqueletos.', meta:60, prog:() => SAVE.stats.tipos.Esqueleto || 0, premio:[['caveira_flamejante', 1], ['escudo_lapide', 1]], ouro:150},
+    premio:[['@secundaria:raro', 1], ['@pes:raro', 1], ['elixir_dourado', 1]], ouro:120},
+  {id:'cripta', nome:'Caçador da cripta', desc:'Derrote 60 esqueletos.', meta:60, prog:() => SAVE.stats.tipos.Esqueleto || 0, premio:[['caveira_flamejante', 1], ['@secundaria:epico', 1]], ouro:150},
   {id:'goblins', nome:'Invasores da mata', desc:'Derrote 20 goblins na Floresta dos Goblins.', meta:20,
     prog:() => ['Goblin', 'GoblinFacas', 'GoblinBruto'].reduce((a, k) => a + (SAVE.stats.tipos[k] || 0), 0), premio:[['pocao_vida', 4], ['pocao_mana', 3]], ouro:90},
   {id:'bruto', nome:'Queda do Bruto', desc:'Derrote 3 Goblins Brutos (eles vêm a cada 3 ondas).', meta:3, prog:() => SAVE.stats.tipos.GoblinBruto || 0,
     premio:[['amuleto_fantasma', 1], ['elixir_dourado', 1]], ouro:160},
   {id:'fogueira', nome:'Fogueira apagada', desc:'Chegue à Onda 6 na Floresta dos Goblins.', meta:6, prog:() => SAVE.stats.maiorOnda.floresta || 0,
-    premio:[['chaparreiras', 1], ['elixir_dourado', 2]], ouro:220},
+    premio:[['@pernas:raro', 1], ['elixir_dourado', 2]], ouro:220},
 ];
 // ---- salvar
 const SAVE_K = 'cemiterio-esqueletos-v1';
@@ -1846,8 +1923,9 @@ const REGRAS_HAB = {
 function regrasPadrao() {
   return {pocaoVida:40, pocaoMana:20, pocaoManual:false,
     habs:Object.fromEntries(Object.entries(REGRAS_HAB).map(([n, l]) => [n, l.map(r => ({on:true, min:r ? r.min : 1}))])),
-    saque:Object.fromEntries(CATS_SAQUE.map(k => [k, 'guardar']))};
+    saque:{...Object.fromEntries(CATS_SAQUE.map(k => [k, 'guardar'])), outros:'raridade'}};
 }
+let avisoClasse = 0; // itens de outra classe que saíram do corpo ao abrir o jogo
 function ajustarRegras() { // completa um save antigo com as regras que faltam
   const pd = regrasPadrao(), a = SAVE.auto || {};
   const antigo = a.pegar ? Object.fromEntries(Object.entries(a.pegar).map(([k, v]) => [k, v === false ? 'excluir' : 'guardar'])) : {}; // regras de antes da venda
@@ -1863,10 +1941,21 @@ function ajustarRegras() { // completa um save antigo com as regras que faltam
   const novo = saveNovo();
   for (const n of HEROIS) { SAVE.equip[n] ||= novo.equip[n]; SAVE.nivel[n] ||= {lv:1, xp:0}; SAVE.stats.abatidos[n] ??= 0; }
   if (!HEROIS.includes(SAVE.heroi)) SAVE.heroi = 'Mago';
+  // regra das classes: o que o herói não pode usar sai do corpo e vai para a mochila (sem vaga, vira ouro)
+  for (const n of HEROIS) for (const [slot, id] of Object.entries(SAVE.equip[n])) {
+    if (!id || !ITENS[id] || podeUsar(id, n)) continue;
+    SAVE.equip[n][slot] = null; avisoClasse++;
+    const i = SAVE.mochila.indexOf(null);
+    if (i >= 0) SAVE.mochila[i] = {id, n:1}; else SAVE.ouro += preco(id);
+  }
 }
 // saque (aba Automático): cada categoria é guardada na mochila, vendida na hora em que o herói pega ou excluída (nem cai)
 function catSaque(id) { const it = ITENS[id]; return it.tipo === 'consumivel' ? 'consumivel' : it.tipo === 'material' ? 'material' : it.rar; }
-function destinoSaque(id) { return SAVE.auto.saque[catSaque(id)] || 'guardar'; }
+function destinoSaque(id) {
+  const it = ITENS[id], o = SAVE.auto.saque.outros; // peça de outro herói pode ter regra própria
+  if (it.classe && heroi && it.classe !== heroi.nome && (o === 'vender' || o === 'excluir')) return o;
+  return SAVE.auto.saque[catSaque(id)] || 'guardar';
+}
 function lootPermitido(id) { return destinoSaque(id) !== 'excluir'; }
 // preço de venda: equipamento pela raridade; poções, elixir e materiais têm preço próprio
 const PRECO_RAR = {comum:8, incomum:20, raro:50, epico:140, lendario:450};
@@ -1880,7 +1969,7 @@ function vender(id, n = 1, onde) {
 }
 function saveNovo() {
   const mochila = Array(30).fill(null);
-  [['pocao_vida', 3], ['pocao_mana', 2], ['capa_andarilho', 1], ['calcas_linho', 1], ['anel_osso', 1], ['botas_andarilho', 1], ['osso', 2]]
+  [['pocao_vida', 3], ['pocao_mana', 2], ['capa_andarilho', 1], ['calcas_seda', 1], ['anel_osso', 1], ['sapatilhas_aprendiz', 1], ['osso', 2]]
     .forEach(([id, n], i) => mochila[i] = {id, n});
   return {v:1, ouro:25, mochila,
     equip:{Mago:{arma:'cajado_brasa', cabeca:'chapeu_estrelado', peito:'tunica_arcana'}, Cowboy:{arma:'revolver', cabeca:'chapeu_xerife', peito:'colete_couro', pes:'botas_espora'},
@@ -1917,7 +2006,8 @@ function statsDe(n, comMontaria = montado) {
   for (const id of Object.values(SAVE.equip[n])) if (id) somar(ITENS[id].st, t);
   if (SAVE.pet) somar(ITENS[SAVE.pet].st, t);
   if (comMontaria && SAVE.montaria) somar(ITENS[SAVE.montaria].st, t);
-  return {vidaMax:100 + 12 * (lv - 1) + t.vida, manaMax:100 + 10 * (lv - 1) + t.mana, dano:t.dano, defesa:Math.min(60, t.defesa), vel:t.vel, regen:5 + t.regen};
+  // cada nível acima do 1º: +12 de vida, +10 de mana e +2% de dano
+  return {vidaMax:100 + 12 * (lv - 1) + t.vida, manaMax:100 + 10 * (lv - 1) + t.mana, dano:t.dano + 2 * (lv - 1), defesa:Math.min(60, t.defesa), vel:t.vel, regen:5 + t.regen};
 }
 function recalcular() {
   const antes = EST; EST = statsDe(heroi.nome);
@@ -1929,22 +2019,39 @@ function recalcular() {
 function hudNivel() {
   const n = heroi.nome, nv = SAVE.nivel[n];
   $('#nivel').textContent = nv.lv; $('#xpBar').style.width = Math.min(100, nv.xp / precisa(nv.lv) * 100) + '%';
+  const xt = `${nv.xp} / ${precisa(nv.lv)} XP`; if ($('#xpTxt').textContent !== xt) { $('#xpTxt').textContent = xt; $('#xpBar').parentElement.title = `Nível ${nv.lv} · ${xt}`; }
   $('#retratoIc').style.backgroundPosition = icPos('Retrato_' + n); $('#abaRetrato').style.backgroundPosition = icPos('Retrato_' + n);
   $('#ouroN').textContent = SAVE.ouro;
   $('#montarBtn').hidden = !SAVE.montaria;
 }
-function ganharXP(x) {
-  const n = heroi.nome, nv = SAVE.nivel[n];
+function ganharXP(x, onde) {
+  const n = heroi.nome, nv = SAVE.nivel[n], antes = nv.lv;
   nv.xp += x;
-  let subiu = false;
-  while (nv.xp >= precisa(nv.lv)) { nv.xp -= precisa(nv.lv); nv.lv++; subiu = true; }
-  if (subiu) {
-    recalcular(); H.vida = H.vidaMax; H.mana = H.manaMax;
-    mensagem(`${n}: nível ${nv.lv}!`, 1.8); faiscasOuro(H.pos, 40, .9);
-    const b = $('#nivel'); b.classList.remove('sobe'); void b.offsetWidth; b.classList.add('sobe');
-    avisarLobby();
-  }
+  if (onde && x > 0) popXP(x, onde);
+  while (nv.xp >= precisa(nv.lv)) { nv.xp -= precisa(nv.lv); nv.lv++; }
+  if (nv.lv > antes) subiuNivel(n, antes, nv.lv);
   hudNivel(); salvar();
+}
+// +XP pequeno e roxo em cima do monstro que caiu
+function popXP(x, p) {
+  if (semTela) return;
+  const el = document.createElement('span'); el.className = 'xp'; el.textContent = `+${x} XP`;
+  popEl.appendChild(el); pops.push({el, p:p.clone().add(new THREE.Vector3(.35, 2.3, 0)), t:0});
+}
+// subiu de nível: vida e mana cheias, aviso com o bônus e com a habilidade que abriu
+function subiuNivel(n, de, para) {
+  recalcular(); H.vida = H.vidaMax; H.mana = H.manaMax;
+  faiscasOuro(H.pos, 40, .9); mensagem('', 0);
+  const b = $('#nivel'); b.classList.remove('sobe'); void b.offsetWidth; b.classList.add('sobe');
+  const novas = [0, 1, 2, 3].filter(i => DESBLOQUEIO[i] > de && DESBLOQUEIO[i] <= para), k = para - de;
+  $('#subiuNv').textContent = `${n} · nível ${para}`;
+  const toque = document.body.classList.contains('toque'), tecla = h => toque ? `botão ${h.curto || h.nome.split(' ')[0]}` : h.tecla;
+  $('#subiuTxt').innerHTML = novas.map(i => `<span class="nova">${HAB[n][i].sup ? 'Suprema liberada' : 'Nova habilidade'}: <b>${HAB[n][i].nome}</b> · ${tecla(HAB[n][i])}</span>`).join('')
+    + `<span>+${12 * k} de vida · +${10 * k} de mana · +${2 * k}% de dano</span>`;
+  const el = $('#subiu'); el.hidden = false; el.classList.remove('mostra', 'longo'); void el.offsetWidth; el.classList.add('mostra'); el.classList.toggle('longo', novas.length > 0);
+  hudTrava();
+  for (const i of novas) { const h = document.querySelector(`.hab[data-i="${i}"]`); if (h) { h.classList.remove('abriu'); void h.offsetWidth; h.classList.add('abriu'); } }
+  avisarLobby(); marcarInv();
 }
 // ---- mochila
 function pegar(id, n = 1) {
@@ -1970,7 +2077,7 @@ function equiparDe(i, slotAlvo) {
   const it = ITENS[s.id], eq = SAVE.equip[heroi.nome];
   if (it.tipo === 'consumivel') return usarDe(i);
   if (!SLOT_TIPO[it.tipo === 'anel' ? 'anel1' : it.tipo]) return false;
-  if (!podeUsar(s.id)) { avisoInv(`Só o ${it.classe} usa ${it.nome}.`); return false; }
+  if (!podeUsar(s.id)) { avisoInv(`Só ${ART(it.classe)} ${it.classe} usa ${it.nome}.`); return false; }
   let slot = slotAlvo || (it.tipo === 'anel' ? (!eq.anel1 ? 'anel1' : !eq.anel2 ? 'anel2' : 'anel1') : it.tipo);
   if (SLOT_TIPO[slot] !== it.tipo) return false;
   const antigo = eq[slot]; eq[slot] = s.id; SAVE.mochila[i] = antigo ? {id:antigo, n:1} : null;
@@ -1999,8 +2106,11 @@ function usarDe(i) {
 function usarPocao(id) { const i = SAVE.mochila.findIndex(s => s && s.id === id); if (i < 0) { mensagem(`Sem ${ITENS[id].nome.toLowerCase()}`, 1); return; } usarDe(i); }
 // ---- saque no chão (o item em 3D, girando sobre um anel da cor da raridade)
 const ITKIT = {}, drops = [];
-function itensDoKit() {
-  const raiz = tpl.ItensKit.scene; raiz.updateMatrixWorld(true);
+const KIT_LIDO = new Set(), MAT_KIT = new Set();
+function itensDoKit(nome) {
+  if (!tpl[nome] || KIT_LIDO.has(nome)) return;
+  KIT_LIDO.add(nome); MAT_KIT.add(tpl[nome].mat);
+  const raiz = tpl[nome].scene; raiz.updateMatrixWorld(true);
   for (const no of raiz.children) {
     const partes = [];
     no.traverse(o => { if (o.isMesh) partes.push({geo:o.geometry.clone().applyMatrix4(o.matrixWorld), mat:o.material}); });
@@ -2058,10 +2168,10 @@ function atualizarDrops(dt) {
       else if (pegar(d.id, 1)) { const it = ITENS[d.id]; pop('+ ' + it.nome, d.g.position, RAR[it.rar].cor, it.rar !== 'comum'); fora = true; }
       else if (T > avisoCheia) { mensagem('Mochila cheia', 1.2); avisoCheia = T + 4; }
     }
-    if (fora) { scene.remove(d.g); d.g.traverse(o => { if (o.material && o.material !== matKitItem()) o.material.dispose?.(); }); drops.splice(i, 1); }
+    if (fora) { scene.remove(d.g); d.g.traverse(o => { if (o.material && !matDoKit(o.material)) o.material.dispose?.(); }); drops.splice(i, 1); }
   }
 }
-function matKitItem() { return tpl.ItensKit?.mat; }
+const matDoKit = m => MAT_KIT.has(m);
 // ---- pet que segue o herói
 let petAtual = null;
 function atualizarPet(dt) {
@@ -2134,7 +2244,7 @@ function htmlDetalhe() {
   if (!id) return '';
   const it = ITENS[id], cor = RAR[it.rar].cor, slotTipo = it.tipo === 'anel' ? 'anel1' : it.tipo;
   const atual = selInv.f === 'm' && SLOT_TIPO[slotTipo] ? eq[it.tipo === 'anel' ? (eq.anel1 ? 'anel1' : 'anel2') : it.tipo] : null;
-  const classe = it.classe ? (podeUsar(id) ? ` · ${it.classe}` : ` · <b style="color:#ff7a6a">só ${it.classe}</b>`) : '';
+  const classe = it.classe ? (podeUsar(id) ? ` · ${it.classe}` : ` · <b style="color:#ff7a6a">só ${ART(it.classe)} ${it.classe}</b>`) : (['anel', 'colar', 'capa'].includes(it.tipo) ? ' · todos os heróis' : '');
   let acoes = '';
   if (selInv.f === 'e') acoes = `<button class="prim" data-acao="tirar">Desequipar</button>`;
   else if (it.tipo === 'consumivel') acoes = `<button class="prim" data-acao="usar">Usar</button>`;
@@ -2154,7 +2264,7 @@ function slotHtml(f, k, id, n, sombra) {
 }
 function renderMochila() {
   const eq = SAVE.equip[heroi.nome];
-  const eqHtml = SLOTS.flat().map(k => k ? slotHtml('e', k, eq[k], 1, k === 'arma' ? ARMA_SOMBRA[heroi.nome] : SLOT_SOMBRA[k]) : '<span class="vaga"></span>').join('');
+  const eqHtml = SLOTS.flat().map(k => k ? slotHtml('e', k, eq[k], 1, sombraSlot(k, heroi.nome)) : '<span class="vaga"></span>').join('');
   const moHtml = SAVE.mochila.map((s, i) => slotHtml('m', i, s?.id, s?.n || 0)).join('');
   return `<div class="colunas"><section><h2>Equipamento</h2><div class="grade-eq">${eqHtml}</div></section>
     <section><h2>Mochila <small>${ic('SM_Item_Coins_01')}${SAVE.ouro}</small></h2><div class="grade-mo">${moHtml}</div>${resumoVenda()}</section></div><div id="detalheBox">${htmlDetalhe()}</div>`;
@@ -2174,24 +2284,30 @@ function renderMontaria() {
 }
 function renderHabilidades() {
   const n = heroi.nome;
-  return `<h2>Habilidades do ${n}</h2><div class="cartoes">${HAB[n].map((h, i) => `<div class="cartao${h.sup ? ' sup' : ''}"><span class="ico">${h.ico}</span>
-    <div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4><p>${DESC[n][i]}</p><div class="meta">${h.tecla} · recarga ${h.cd ? h.cd + ' s' : 'nenhuma'} · ${CUSTO[n][i] ? CUSTO[n][i] + ' de mana' : 'sem custo'}</div></div><span></span></div>`).join('')}</div>
-    <div class="dica">A mana volta sozinha (${EST.regen.toFixed(0)} por segundo agora). Poções: tecla 5 (vida) e 6 (mana).</div>`;
+  return `<h2>Habilidades ${DO(n)}</h2><div class="cartoes">${HAB[n].map((h, i) => { const ok = liberada(i, n);
+    return `<div class="cartao${h.sup ? ' sup' : ''}${ok ? '' : ' fechada'}"><span class="ico">${h.ico}</span>
+    <div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4><p>${DESC[n][i]}</p><div class="meta">${h.tecla} · recarga ${h.cd ? h.cd + ' s' : 'nenhuma'} · ${CUSTO[n][i] ? CUSTO[n][i] + ' de mana' : 'sem custo'}</div>
+    ${ok ? '' : `<div class="abre">Abre no nível ${DESBLOQUEIO[i]} (${ART(n)} ${n} está no ${SAVE.nivel[n].lv})</div>`}</div><span></span></div>`; }).join('')}</div>
+    <div class="dica">As habilidades abrem com o nível do herói: a 2ª no nível ${DESBLOQUEIO[1]}, a 3ª no ${DESBLOQUEIO[2]} e a suprema no ${DESBLOQUEIO[3]}.
+      Cada nível também dá +12 de vida, +10 de mana e +2% de dano. A mana volta sozinha (${EST.regen.toFixed(0)} por segundo agora). Poções: tecla 5 (vida) e 6 (mana).</div>`;
 }
 function renderCacadas() {
   return `<h2>Caçadas</h2><div class="cartoes">${CACADAS.map(c => {
     const feita = SAVE.cacadas[c.id], pr = Math.min(c.meta, c.prog()), ok = pr >= c.meta;
-    const premios = c.premio.map(([id, q]) => `<span title="${ITENS[id].nome}">${ic(ITENS[id].ic)}</span>${q > 1 ? '×' + q : ''}`).join(' ') + ` · ${ic('SM_Item_Coins_01')}${c.ouro}`;
+    const premios = c.premio.map(([id0, q]) => { const id = premioId(id0);
+      return `<span title="${ITENS[id].nome}${id0[0] === '@' ? ' (peça ' + DO(heroi.nome) + ')' : ''}">${ic(ITENS[id].ic)}</span>${q > 1 ? '×' + q : ''}`; }).join(' ') + ` · ${ic('SM_Item_Coins_01')}${c.ouro}`;
     return `<div class="cartao${feita ? ' feito' : ok ? ' sup' : ''}"><span class="ico" style="background:none">${ic('SM_Icon_Scroll_01')}</span>
       <div><h4>${c.nome}</h4><p>${c.desc}</p><div class="progresso"><i style="width:${pr / c.meta * 100}%"></i></div>
       <div class="premios">${pr} / ${c.meta} · ${premios}</div></div>
       ${feita ? '<span class="meta">Resgatada</span>' : `<button class="prim" data-cacada="${c.id}" ${ok ? '' : 'disabled'}>Resgatar</button>`}</div>`;
-  }).join('')}</div>`;
+  }).join('')}</div><div class="dica">Quando o prêmio é uma peça de equipamento, ela vem para o herói que resgatar a caçada.</div>`;
 }
 function renderPerfil() {
   const n = heroi.nome, nv = SAVE.nivel[n], e = EST, ab = SAVE.stats.abatidos;
   return `<div class="perfil-topo"><div class="ret">${ic('Retrato_' + n)}</div><div><h2 style="margin:0">${n}</h2>
-    <div class="tipo" style="color:#a9a18e">Nível ${nv.lv} · ${nv.xp} / ${precisa(nv.lv)} XP</div><div class="progresso"><i style="width:${nv.xp / precisa(nv.lv) * 100}%"></i></div></div></div>
+    <div class="tipo" style="color:#a9a18e">Nível ${nv.lv} · ${nv.xp} / ${precisa(nv.lv)} XP · faltam ${precisa(nv.lv) - nv.xp} para o nível ${nv.lv + 1}</div><div class="progresso"><i style="width:${nv.xp / precisa(nv.lv) * 100}%"></i></div>
+    <div class="prox-habs">${HAB[n].map((h, i) => `<span class="${liberada(i, n) ? 'ok' : ''}">${h.nome} · nível ${DESBLOQUEIO[i]}</span>`).join('')}</div>
+    <div class="tipo" style="color:#8f8877">Bônus de nível: +${12 * (nv.lv - 1)} de vida · +${10 * (nv.lv - 1)} de mana · +${2 * (nv.lv - 1)}% de dano</div></div></div>
     <div class="stats"><div>Vida máxima <b>${e.vidaMax}</b></div><div>Mana máxima <b>${e.manaMax}</b></div><div>Dano <b>+${e.dano}%</b></div>
     <div>Defesa <b>${e.defesa}%</b></div><div>Velocidade <b>+${e.vel}%</b></div><div>Mana por segundo <b>${e.regen}</b></div>
     <div>Pet <b>${SAVE.pet ? ITENS[SAVE.pet].nome : '—'}</b></div><div>Montaria <b>${SAVE.montaria ? ITENS[SAVE.montaria].nome : '—'}</b></div>
@@ -2201,21 +2317,21 @@ function renderPerfil() {
 }
 function resumoVenda() {
   const cats = CATS_SAQUE.filter(k => SAVE.auto.saque[k] === 'vender'), nome = k => k === 'consumivel' ? 'poções' : k === 'material' ? 'materiais' : RAR[k].nome.toLowerCase();
-  const lista = cats.map(nome), txt = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1] : lista[0];
-  return `<div class="venda-resumo">${cats.length ? `Venda automática: <b>${txt}</b>` : 'Venda automática desligada'} · <button data-ir="auto">ajustar</button></div>`;
+  const lista = [...cats.map(nome), ...(SAVE.auto.saque.outros === 'vender' ? ['peças de outros heróis'] : [])], txt = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1] : lista[0];
+  return `<div class="venda-resumo">${lista.length ? `Venda automática: <b>${txt}</b>` : 'Venda automática desligada'} · <button data-ir="auto">ajustar</button></div>`;
 }
 function renderAuto() {
   const n = heroi.nome, R = SAVE.auto, cfg = R.habs[n];
   const opcoes = v => Array.from({length:8}, (_, i) => `<option value="${i + 1}" ${v === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
   const opcoesPct = v => [30, 40, 50, 60, 70, 80, 90].map(x => `<option value="${x}" ${v === x ? 'selected' : ''}>${x}%</option>`).join('');
   const habs = HAB[n].map((h, i) => {
-    const r = REGRAS_HAB[n][i], c = cfg[i];
+    const r = REGRAS_HAB[n][i], c = cfg[i], fech = liberada(i, n) ? '' : ' fechada', abre = fech ? `<div class="abre">Abre no nível ${DESBLOQUEIO[i]}: até lá o automático não usa</div>` : '';
     if (!r) return `<div class="cartao regra"><span class="ico">${h.ico}</span><div><h4>${h.nome}</h4><p>Ataque básico: o herói usa sempre que tem um monstro ao alcance.</p></div><span></span></div>`;
-    if (r.pct) return `<div class="cartao regra${h.sup ? ' sup' : ''}${c.on ? '' : ' off'}"><span class="ico">${h.ico}</span><div><h4>${h.nome}</h4>
-      <p>Usa ${r.onde} <select data-regra="min" data-i="${i}" aria-label="Vida para usar ${h.nome}">${opcoesPct(c.min)}</select>.</p></div>
+    if (r.pct) return `<div class="cartao regra${h.sup ? ' sup' : ''}${c.on ? '' : ' off'}${fech}"><span class="ico">${h.ico}</span><div><h4>${h.nome}</h4>
+      <p>Usa ${r.onde} <select data-regra="min" data-i="${i}" aria-label="Vida para usar ${h.nome}">${opcoesPct(c.min)}</select>.</p>${abre}</div>
       <label class="liga"><input type="checkbox" data-regra="on" data-i="${i}" ${c.on ? 'checked' : ''}> Usar</label></div>`;
-    return `<div class="cartao regra${h.sup ? ' sup' : ''}${c.on ? '' : ' off'}"><span class="ico">${h.ico}</span><div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4>
-      <p>Usa com <select data-regra="min" data-i="${i}" aria-label="Mínimo de monstros para ${h.nome}">${opcoes(c.min)}</select> monstro${c.min > 1 ? 's' : ''} ou mais ${r.onde}.</p></div>
+    return `<div class="cartao regra${h.sup ? ' sup' : ''}${c.on ? '' : ' off'}${fech}"><span class="ico">${h.ico}</span><div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4>
+      <p>Usa com <select data-regra="min" data-i="${i}" aria-label="Mínimo de monstros para ${h.nome}">${opcoes(c.min)}</select> monstro${c.min > 1 ? 's' : ''} ou mais ${r.onde}.</p>${abre}</div>
       <label class="liga"><input type="checkbox" data-regra="on" data-i="${i}" ${c.on ? 'checked' : ''}> Usar</label></div>`;
   }).join('');
   const SQ = R.saque, OPC = [['guardar', 'Guardar'], ['vender', 'Vender'], ['excluir', 'Excluir']];
@@ -2231,9 +2347,12 @@ function renderAuto() {
       <label><span>Poção de mana com a mana abaixo de <b id="vPocaoMana">${R.pocaoMana}%</b></span><input type="range" min="0" max="90" step="5" value="${R.pocaoMana}" data-cfg="pocaoMana" aria-label="Mana para tomar poção"></label>
       <label class="liga"><input type="checkbox" data-cfg="pocaoManual" ${R.pocaoManual ? 'checked' : ''}> Tomar poção sozinho também no modo manual</label>
       <small>0% = nunca toma</small></div>
-    <h3 class="sub">Habilidades do ${n}</h3><div class="cartoes">${habs}</div>
-    <h3 class="sub">Saque e venda automática</h3><div class="saque">${linha('consumivel', 'Poções e elixires')}${linha('material', 'Materiais')}${['comum', 'incomum', 'raro', 'epico', 'lendario'].map(k => linha(k, RAR[k].nome, RAR[k].cor)).join('')}</div>
+    <h3 class="sub">Habilidades ${DO(n)}</h3><div class="cartoes">${habs}</div>
+    <h3 class="sub">Saque e venda automática</h3><div class="saque">${linha('consumivel', 'Poções e elixires')}${linha('material', 'Materiais')}${['comum', 'incomum', 'raro', 'epico', 'lendario'].map(k => linha(k, RAR[k].nome, RAR[k].cor)).join('')}
+      <div class="saque-linha" style="--rc:#cfc5ad"><b>De outros heróis</b><div class="seg" role="radiogroup" aria-label="Equipamento de outros heróis">${[['raridade', 'Pela raridade'], ['vender', 'Vender'], ['excluir', 'Excluir']].map(([v, t]) =>
+        `<label class="${SQ.outros === v ? 'on ' + v : ''}"><input type="radio" name="sq_outros" value="${v}" data-saque="outros" ${SQ.outros === v ? 'checked' : ''}>${t}</label>`).join('')}</div><small>peças que ${ART(n)} ${n} não pode usar</small></div></div>
     <div class="dica"><b>Vender:</b> o item cai e, quando o herói pega, vira ouro na hora (não ocupa a mochila). <b>Excluir:</b> o item nem cai.
+      <b>De outros heróis:</b> arma, cabeça, peito, mão secundária, pernas e pés são de uma classe só; em <b>Pela raridade</b> essas peças seguem as linhas de cima.
       Materiais são os ossos, as velas e o ectoplasma que algumas caçadas pedem.</div>
     <div class="acoes-auto"><button data-acao="venderMochila" ${qv ? '' : 'disabled'}>Vender da mochila o que está em Vender (${qv}${qv ? ' · ' + ov + ' ouro' : ''})</button>
       <button data-acao="limparMochila" ${fora ? '' : 'disabled'}>Excluir da mochila o que está em Excluir (${fora})</button></div>
@@ -2309,10 +2428,10 @@ $('#invCorpo').addEventListener('click', e => {
   const ca = e.target.closest('[data-cacada]');
   if (ca) { const c = CACADAS.find(x => x.id === ca.dataset.cacada);
     if (c && !SAVE.cacadas[c.id] && c.prog() >= c.meta) {
-      const livres = SAVE.mochila.filter(x => !x).length, precisaVaga = c.premio.filter(([id]) => !['pet', 'montaria'].includes(ITENS[id].tipo)).length;
+      const livres = SAVE.mochila.filter(x => !x).length, precisaVaga = c.premio.filter(([id]) => !['pet', 'montaria'].includes(ITENS[premioId(id)].tipo)).length;
       if (livres < precisaVaga) { avisoInv('Libere espaço na mochila primeiro.'); return; }
       if (c.gasta) gastar(...c.gasta);
-      for (const [id, q] of c.premio) pegar(id, q);
+      for (const [id, q] of c.premio) pegar(premioId(id), q);
       SAVE.ouro += c.ouro; SAVE.cacadas[c.id] = 1; salvar(true); hudNivel(); mensagem(`Caçada concluída: ${c.nome}`, 1.8); faiscasOuro(H.pos, 30, .8);
     }
     renderInv(); return; }
@@ -2732,7 +2851,7 @@ const AUTO = {on:false, alvo:null, proxAlvo:0, proxDir:0, dir:new THREE.Vector3(
   ref:new THREE.Vector3(), proxChecar:0, desvio:0, lado:1, sonda:new THREE.Vector3(), quer:new THREE.Vector3()};
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const vivosAuto = () => esqs.filter(e => !e.morto && e.estado !== 'subindo' && !e.quase);
-const prontaAuto = i => { const n = heroi.nome; return (semRecarga || T >= pronto[n][i]) && (semRecarga || H.mana >= CUSTO[n][i]); };
+const prontaAuto = i => { const n = heroi.nome; return liberada(i, n) && (semRecarga || T >= pronto[n][i]) && (semRecarga || H.mana >= CUSTO[n][i]); };
 const temItem = id => SAVE.mochila.some(s => s && s.id === id);
 function alternarAuto(on = !AUTO.on) {
   AUTO.on = on; AUTO.alvo = null; AUTO.reviver = 0; AUTO.desvio = 0;
@@ -2963,12 +3082,13 @@ function checarPortais() {
 }
 // o saque no chão vai para a mochila antes de atravessar (o que não couber fica para trás)
 function recolherSaque() {
-  for (const d of drops) { if (destinoSaque(d.id) === 'vender') vender(d.id, 1); else pegar(d.id, 1); scene.remove(d.g); d.g.traverse(o => { if (o.material && o.material !== matKitItem()) o.material.dispose?.(); }); }
+  for (const d of drops) { if (destinoSaque(d.id) === 'vender') vender(d.id, 1); else pegar(d.id, 1); scene.remove(d.g); d.g.traverse(o => { if (o.material && !matDoKit(o.material)) o.material.dispose?.(); }); }
   drops.length = 0;
 }
 async function abrirMapa(id, aviso) {
   const cfg = MAPAS[id];
-  const [dados] = await Promise.all([DADOS_MAPA[id](), carregar([...cfg.kits, ...cfg.inimigos], aviso)]);
+  const [dados] = await Promise.all([DADOS_MAPA[id](), carregar(kitsDe(id), aviso)]);
+  itensDoKit('SaqueKit');
   if (MAPA_ID) { recolherSaque(); limparEsqueletos(); desmontarMapa(); }
   MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites; CENTRO.set(cfg.centro[0], 0, cfg.centro[1]);
   montarMapa(); aplicarClima(); bordasDoMapa();
@@ -3223,12 +3343,13 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
 
 (async () => {
   const inicial = MAPAS[SAVE.mapa] ? SAVE.mapa : 'cidade', primeiro = HEROIS.includes(SAVE.heroi) ? SAVE.heroi : 'Mago';
-  try { await carregar([...BASE, primeiro, ...MAPAS[inicial].kits, ...MAPAS[inicial].inimigos], progresso); await abrirMapa(inicial); }
+  try { await carregar([...BASE, primeiro, ...kitsDe(inicial)], progresso); await abrirMapa(inicial); }
   catch (e) { console.error(e); $('#load h2').textContent = 'Não carregou'; $('#loadtxt').textContent = 'Os modelos não baixaram. Recarregue a página.'; return; }
-  itensDoKit(); montarComum(); prepararHeroi(primeiro); carregarAtlas(); trocarJa(primeiro); H.vida = H.vidaMax; H.mana = H.manaMax; chegar(null); portalPronto = 0; tamanho();
+  itensDoKit('ItensKit'); montarComum(); prepararHeroi(primeiro); carregarAtlas(); trocarJa(primeiro); H.vida = H.vidaMax; H.mana = H.manaMax; chegar(null); portalPronto = 0; tamanho();
   if (TOQUE) document.body.classList.add('toque');
   $('#load').style.display = 'none';
-  mensagem(CFG.onda ? (TOQUE ? 'Toque no chão para atacar' : 'Clique nos monstros e use WASD') : (TOQUE ? 'Ande até um portal para caçar' : 'Use WASD e entre num portal para caçar'), 3.2);
+  mensagem(avisoClasse ? `${avisoClasse} ${avisoClasse > 1 ? 'itens de outra classe foram' : 'item de outra classe foi'} para a mochila`
+    : CFG.onda ? (TOQUE ? 'Toque no chão para atacar' : 'Clique nos monstros e use WASD') : (TOQUE ? 'Ande até um portal para caçar' : 'Use WASD e entre num portal para caçar'), 3.2);
   ultimoPasso = performance.now(); laco(); seguirEmSegundoPlano();
   const salaLink = new URLSearchParams(location.search).get('sala');
   ligarRede().then(ok => { renderGrupo(); if (salaLink) { if (ok) entrarNaSala(salaLink, 'convidado'); else mensagem('Sem conexão com o servidor para entrar na sala', 2.6); } });
@@ -3236,7 +3357,8 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
     golpeEspada, provocar, investida, redemoinho, flechaTiro, tiroRecuo, leque, chuvaFlechas, espinho, raizes, curaDruida, iraFloresta, curar, flechas, fx,
     mapa:() => MAPA_ID, viajar, viajando:() => VIAGEM.ativa, MAPAS, INIMIGOS, cfg:() => CFG,
     palmas, cemPalmas, saltoPalma, corpoDourado,
-    inv:{save:() => SAVE, pegar, vender, destinoSaque, preco, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
+    inv:{save:() => SAVE, pegar, vender, destinoSaque, preco, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, podeUsar, premioId, ITENS, ITKIT, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
+    pronto, liberada, DESBLOQUEIO, tpl,
     olhoMorto, novaNoite, ferir, reviver, T:() => T, alternarPausa, setDist:d => dist = d, congelar:v => congelado = v, passo, simular, semRecarga:v => semRecarga = v,
     renderer, scene, camera, noite:() => noite, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, bloom},
     auto:{AUTO, alternar:alternarAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};

@@ -118,9 +118,43 @@ só o herói que estava em uso.
 - **Ira da floresta** (28 s, 50 de mana): espinhos gigantes rompem em três anéis até 5,5 m: 70 de dano, prendem
   por 2,5 s e curam 25% (você e a dupla).
 
-Os números ficam em `DESC`, `HABS`, `CUSTO` e `BASE_HEROI`, em `src/main.js`. Há uma caçada nova, **Novos caminhos**
-(10 monstros com cada um dos três heróis novos; prêmio: escudo de estrela, aljava de penas, elixir dourado e 120 de
-ouro), e 14 itens novos (espadas, escudo, elmo, arcos, aljava, cajados, coroa de chifres e roupas).
+Os números ficam em `DESC`, `HABS`, `CUSTO` e `BASE_HEROI`, em `src/main.js`. A caçada **Novos caminhos** pede
+10 monstros com cada um dos três heróis novos.
+
+### Experiência e níveis
+
+Cada monstro que cai dá experiência ao herói em uso (aparece um "+18 XP" roxo em cima dele); a barra dourada do
+cartão mostra quanto falta. Cada herói tem o próprio nível, e o nível 2 pede 100 XP, o 3 pede 140, o 4 pede 180, e
+assim por diante (+40 a cada nível).
+
+- **Habilidades abrem com o nível:** a 1ª desde o começo, a 2ª no **nível 3**, a 3ª no **nível 5** e a suprema no
+  **nível 8**. Fechada, a habilidade fica cinza com um cadeado e o nível em que abre, e o automático não a usa.
+  Os níveis ficam em `DESBLOQUEIO`, em `src/main.js`.
+- **Cada nível** dá +12 de vida, +10 de mana e +2% de dano, e enche a vida e a mana. Um aviso mostra o bônus e a
+  habilidade que abriu, que pisca na barra.
+- A aba **Perfil** mostra o XP que falta, as habilidades com o nível de cada uma e o bônus de nível somado.
+- O painel **Testes** tem o botão **+1 nível**, para experimentar as habilidades sem caçar.
+
+### Itens de classe
+
+Arma, cabeça, peito, mão secundária, pernas e pés são de uma classe só: cada herói tem duas peças em cada um desses
+espaços (uma simples e uma melhor; uma lendária por herói). **Anel, colar e capa** servem para todos, assim como
+**pet e montaria**. Na mochila, peça de outro herói fica cinza e o detalhe diz de quem é ("só o Guerreiro").
+
+| Herói | Peças de classe (raridade) |
+|---|---|
+| Mago | Cajado de Brasa, Cajado do Ossuário · Chapéu Estrelado, **Chapéu do Arquimago** · Manto de Aprendiz, Túnica Arcana · Lanterna do Coveiro, Grimório Rubro · Calças de Seda Azul, Calças Estreladas · Sapatilhas de Aprendiz, Sapatilhas Astrais |
+| Cowboy | Revólver Cantor, **Peacemaker de Prata** · Chapéu do Xerife, Chapéu do Pistoleiro · Colete de Couro, Guarda-pó do Forasteiro · Laço de Couro, Bandoleira de Prata · Calças de Brim, Chaparreiras · Botas de Montaria, Botas de Espora |
+| Monge | Faixas do Punho de Ferro, Manoplas de Jade · Chapéu de Palha, Faixa do Templo · Túnica Açafrão, **Manto do Grão-Mestre** · Cabaça do Peregrino, Sino de Bronze · Calças de Linho, Calças do Mestre · Sapatos de Pano, Sandálias de Madeira |
+| Guerreiro | Espada Longa, Lâmina do Juramento · Elmo de Penacho, Elmo de Crânio · Cota de Malha, Peitoral de Costelas · Escudo da Estrela, Escudo de Lápide · Calças de Malha, Coxotes de Aço · Botas Ferradas, **Sabatons do Rei** |
+| Arqueira | Arco Longo, Arco do Bosque Antigo · Capuz do Bosque, Capuz do Falcão · Corpete de Couro, Gibão do Caçador · Aljava Simples, Aljava de Penas · Calças de Couro Macio, Perneiras do Caçador · Botas de Andarilho, **Botas Élficas** |
+| Druida | Cajado de Galho Vivo, Cajado do Cristal Verde · Coroa de Chifres, Grinalda de Flores · Vestido de Folhas, Manto de Musgo · Lanterna de Vaga-lumes, **Totem do Cervo** · Calças de Fibra, Perneiras de Casca · Sandálias de Cipó, Botas de Raiz |
+
+Em negrito, a peça lendária de cada um. O saque favorece o herói em uso: 7 de cada 10 peças que caem são dele ou de
+todos. Quando o prêmio de uma caçada é equipamento, ele vem para o herói que resgata (por exemplo, o peito épico do
+Guerreiro ou o peito raro do Mago). Num save antigo, a peça que o herói não pode mais usar sai do corpo e vai para a
+mochila (sem vaga, vira ouro), com um aviso ao abrir o jogo. Os itens ficam em `ITENS`, em `src/main.js`, e os
+modelos em `ferramentas/pipeline/itens_classes.py`.
 
 ## Monstros e alvo
 
@@ -178,6 +212,8 @@ um Worker mantém a simulação rodando (o navegador para de desenhar, mas o her
   equipamento (comum, incomum, raro, épico, lendário), escolha **Guardar**, **Vender** ou **Excluir**.
   - **Vender:** o item cai e, quando o herói pega, vira ouro na hora, sem ocupar a mochila.
   - **Excluir:** o item nem cai.
+  - **De outros heróis:** peças de classe que o herói atual não pode usar seguem a raridade (**Pela raridade**) ou são
+    sempre vendidas ou excluídas, de qualquer raridade.
   - Dois botões fazem o mesmo com o que já está na mochila: vender o que está em Vender e excluir o que está em Excluir.
   - Preço de venda: comum 8, incomum 20, raro 50, épico 140, lendário 450; poção 6, elixir 90; osso 3, vela 4,
     ectoplasma 30. A aba mostra quantos itens já foram vendidos e por quanto.
@@ -221,11 +257,12 @@ Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: 
 | Parte | Tamanho baixado |
 |---|---|
 | Código (three.js e o jogo) | cerca de 250 KB com gzip |
-| Ao abrir na cidade: o herói em uso, itens, portais e o kit da cidade (GLB com meshopt) | 1,1 MB |
+| Ao abrir na cidade: o herói em uso, pets e montarias, portais e o kit da cidade (GLB com meshopt) | 720 KB |
 | Cada outro herói, só quando é escolhido (ou quando o parceiro da dupla o usa) | 130 a 146 KB |
+| No primeiro mapa de caça: o saque (equipamento, poções e materiais em 3D) | 650 KB |
 | Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 610 KB |
 | Ao entrar na floresta pela primeira vez: kit da floresta e os três goblins | 530 KB |
-| Ícones dos itens e retratos | 340 KB |
+| Ícones dos itens e retratos (104 ícones) | 395 KB |
 | Fontes | cerca de 70 KB |
 | Rede (só quando conecta) | 17 KB com gzip |
 
@@ -258,7 +295,7 @@ python3 kitbuild.py florestakit export             # kit da floresta e do acampa
 python3 kitbuild.py comumkit export                # portais e a dinamite (todos os mapas) -> out/comum/
 python3 kitbuild.py cidadekit sheet                # folha de contato das peças (Cycles), para conferir
 python3 mapa_cemiterio.py && python3 mapa_cidade.py && python3 mapa_floresta.py   # layouts -> out/*/mapa.json
-python3 itensbuild.py export && python3 itensbuild.py icons && python3 itensbuild.py portraits
+python3 itensbuild.py export && python3 itensbuild.py icons && python3 itensbuild.py portraits   # ItensKit + SaqueKit
 python3 build_atlas.py                             # junta os ícones em src/icones.webp
 python3 exportar_web.py                            # leva tudo para web/modelos_fonte e src/dados
 cd ../.. && npm run modelos && npm run build

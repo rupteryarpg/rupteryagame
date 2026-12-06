@@ -55,3 +55,16 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
 - A Arqueira usa camadas no jogo, igual ao Cowboy: `Aim` e `Shoot` tocam só da cintura para cima e as pernas seguem
   andando.
 - Os tempos de cada golpe (acerto, soltar a flecha, brotar as raízes) vão para `EVENTS` e chegam ao jogo em `meta.json`.
+
+## Itens de classe (itens_classes.py)
+
+- Arma, cabeça, peito, mão secundária, pernas e pés são de uma classe; anel, colar, capa, pet e montaria são de todos.
+  Cada herói tem duas peças em cada espaço de classe; as 36 que faltavam estão em `itens_classes.py` (entram no
+  `PIECES` de `itenskit.py`, depois de `itens_herois.py`).
+- Para o jogo web, o export separa dois GLB: **ItensKit** (só pets e montarias, baixa ao abrir) e **SaqueKit** (tudo
+  que cai no chão: equipamento, poções e materiais; baixa com o primeiro mapa de caça). Ícones de aba e moedas só
+  viram ícone. As listas ficam em `SEMPRE` e `SO_ICONE`, em `itenskit.py`.
+- Peças novas: até ~600 triângulos cada (toros com `sides=4` nas tiras finas); o atlas de ícones usa células de
+  144 px, em WebP qualidade 80.
+- Calças e roupas viram de frente para a câmera no ícone (`r='X', u='Z'`); argolas e guirlandas inclinam para mostrar o
+  furo (`rot=(52, 0, -25)`).

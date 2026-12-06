@@ -771,6 +771,9 @@ def scroll():
     return B, {'icon': dict(rot=(0, 0, 18))}
 
 
+# no jogo web: pets e montarias baixam ao abrir (ItensKit); ícones de aba e moedas só viram ícone
+SEMPRE = {'SM_Pet_Crow_01', 'SM_Pet_Skull_01', 'SM_Pet_Ghost_01', 'SM_Mount_Coffin_01', 'SM_Mount_Slab_01'}
+SO_ICONE = {'SM_Icon_Backpack_01', 'SM_Icon_Horseshoe_01', 'SM_Icon_Scroll_01', 'SM_Item_Coins_01'}
 PIECES = {
     'SM_Item_Staff_Ember_01': staff_ember, 'SM_Item_Staff_Bone_01': staff_bone,
     'SM_Item_Revolver_01': revolver, 'SM_Item_Revolver_Silver_01': revolver_silver,
@@ -793,3 +796,6 @@ PIECES = {
 # itens dos heróis novos (Guerreiro, Arqueira e Druida)
 from itens_herois import NOVOS  # noqa: E402
 PIECES.update(NOVOS)
+
+from itens_classes import CLASSES  # noqa: E402
+PIECES.update(CLASSES)

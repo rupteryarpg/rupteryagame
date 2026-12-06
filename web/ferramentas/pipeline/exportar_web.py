@@ -36,7 +36,9 @@ for kit, pasta, paleta in (('CemiterioKit', 'cemiterio', 'CemiterioPalette'), ('
     cat = json.load(open(os.path.join(OUT, pasta, f'{kit}.json')))['pieces']
     meta[kit] = dict(pieces={k: {kk: v[kk] for kk in ('lights', 'clips', 'portal', 'spawn') if kk in v} for k, v in cat.items()})
     pal[kit] = png(os.path.join(OUT, pasta, f'{paleta}.png'))
+# itens: ItensKit (pets e montarias, baixa ao abrir) e SaqueKit (o que cai no chão; usa a mesma paleta do ItensKit)
 glb(os.path.join(ITN, 'ItensKit_web.json'), 'ItensKit')
+glb(os.path.join(ITN, 'SaqueKit_web.json'), 'SaqueKit')
 icat = json.load(open(os.path.join(ITN, 'ItensKit.json')))['pieces']
 meta['ItensKit'] = dict(pieces={k: dict(size=v['size'], min=v['min'], max=v['max'], drop=v.get('drop', 0.5)) for k, v in icat.items()})
 pal['ItensKit'] = png(os.path.join(ITN, 'ItensPalette.png'))
