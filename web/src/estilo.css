@@ -96,7 +96,7 @@ button.on{background:var(--osso);color:var(--breu)}
 #inv[hidden]{display:none}
 #inv .janela{position:absolute;right:0;top:0;bottom:0;width:min(660px,100vw);display:flex;flex-direction:column;
   background:linear-gradient(180deg,#16212a,#0e151c 30%,#0b1016);border-left:1px solid rgba(217,177,74,.35);box-shadow:-12px 0 40px rgba(0,0,0,.6)}
-#abas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) 48px;border-bottom:1px solid rgba(217,177,74,.25);background:rgba(0,0,0,.25)}
+#abas{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 44px;border-bottom:1px solid rgba(217,177,74,.25);background:rgba(0,0,0,.25)}
 #abas button{border:0;border-radius:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 7px;min-height:74px;
   font:700 13px "Alegreya Sans",sans-serif;color:#cfc5ad;border-bottom:3px solid transparent}
 #abas button .ic{width:42px;height:42px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.6))}
@@ -268,3 +268,18 @@ button.prim{background:var(--ouro);color:#20170a;border-color:var(--ouro)}button
 #alvoFixo{color:var(--ouro);font-weight:800}#alvoFixo[hidden]{display:none}
 @media(max-width:1000px){#alvoBox{left:12px;transform:none;width:min(300px,calc(100vw - 24px))}}
 @media(max-width:760px),(max-height:520px){#alvoBox{width:206px;padding:6px 9px 6px 6px;gap:8px}#alvoRet{width:44px;height:44px}#alvoNome{font-size:17px}#alvoDados{display:none}}
+/* aba Automático: regras de poção, habilidades e saque */
+#invCorpo h3.sub{font:600 18px/1.1 "Grenze Gotisch",serif;color:var(--osso);margin:18px 0 8px}
+.pocoes-cfg{display:grid;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(233,223,198,.12);background:rgba(255,255,255,.03)}
+.pocoes-cfg label{display:grid;gap:4px;font-size:14px;color:#cfc5ad}.pocoes-cfg label b{color:#fff}
+.pocoes-cfg input[type=range]{width:100%;accent-color:var(--ouro)}
+.pocoes-cfg small{color:#8f8877}
+.liga{display:flex!important;align-items:center;gap:7px;font-weight:800;font-size:14px;color:var(--osso);white-space:nowrap;cursor:pointer}
+.liga input,.pega input{width:18px;height:18px;accent-color:var(--ouro)}
+.cartao.regra{grid-template-columns:52px minmax(0,1fr) auto}
+.cartao.regra.off{opacity:.55}
+.cartao.regra select{font:800 14px "Alegreya Sans",sans-serif;color:var(--osso);background:rgba(0,0,0,.4);border:1px solid var(--borda);border-radius:6px;padding:2px 4px;margin:0 2px}
+.pegas{display:flex;flex-wrap:wrap;gap:8px}
+.pega{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:9px;border:1px solid var(--rc);background:rgba(0,0,0,.25);font-weight:800;font-size:14px;color:var(--rc);cursor:pointer}
+.acoes-auto{margin-top:10px}.acoes-auto button:disabled{opacity:.5;cursor:default}
+@media(max-width:760px),(max-height:520px){#abas{grid-template-columns:repeat(6,minmax(0,1fr)) 38px}#abas button span:last-child{font-size:10.5px}.cartao.regra{grid-template-columns:40px minmax(0,1fr)}.cartao.regra .ico{width:40px;height:40px;font-size:20px}.cartao.regra .liga{grid-column:2}}

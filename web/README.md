@@ -26,7 +26,7 @@ npm run preview    # serve o dist/ para conferir
 | H | troca de herói: Mago, Cowboy e Monge |
 | **T** | **modo automático liga e desliga** |
 | **G** | **janela do grupo: convite e caçada em dupla** |
-| I ou B | mochila e equipamento (pausa o jogo) |
+| I ou B | mochila, equipamento e regras do automático (o jogo continua rodando) |
 | M | monta e desmonta |
 | 5 e 6 | poção de vida e de mana |
 
@@ -64,6 +64,22 @@ Liga no botão **Automático** ou na tecla T. O herói:
 - se cair, levanta sozinho depois de 4 segundos.
 
 Andar com o teclado ou o joystick tem prioridade sobre o automático; ao soltar, ele volta a decidir sozinho.
+
+O jogo não pausa: com a mochila aberta a caçada segue atrás da janela, e com a aba minimizada ou em segundo plano
+um Worker mantém a simulação rodando (o navegador para de desenhar, mas o herói continua caçando).
+
+### Regras do automático (aba Automático da mochila)
+
+- **Poções:** a porcentagem de vida e de mana abaixo da qual o herói toma poção (0% = nunca). Uma opção liga a poção
+  automática também no modo manual.
+- **Habilidades:** para cada habilidade do herói atual, ligar ou desligar e o mínimo de esqueletos para usar
+  (encostando, à vista, juntos num ponto, à frente ou perto, conforme a habilidade). O ataque básico é sempre usado.
+- **Saque:** o que o herói guarda: poções e elixires, materiais (ossos, velas, ectoplasma) e equipamento por raridade
+  (comum, incomum, raro, épico, lendário). O que está desmarcado é excluído assim que cai. Um botão exclui da mochila
+  o que já está lá e ficou desmarcado.
+
+As regras ficam salvas com o progresso. Na mochila, **Excluir** apaga o item de vez (pede um segundo clique); ele não
+cai no chão.
 
 ## Caçada em dupla
 

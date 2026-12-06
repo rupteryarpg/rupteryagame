@@ -300,6 +300,7 @@ function resolver(p, raio, ignorarCova = -1) {
 // ---------------------------------------------------------------- HUD
 const popEl = $('#pops'), pops = [];
 function pop(txt, p, cor = '#fff4d6', grande = false) {
+  if (semTela) return;
   const el = document.createElement('span'); el.textContent = txt; el.style.color = cor; if (grande) el.style.fontSize = '25px';
   popEl.appendChild(el); pops.push({el, p:p.clone().add(new THREE.Vector3(0, 1.9, 0)), t:0});
 }
@@ -1141,6 +1142,24 @@ const CACADAS = [
 ];
 // ---- salvar
 const SAVE_K = 'cemiterio-esqueletos-v1';
+// regras do modo automático (aba Automático da mochila); o "mínimo" conta esqueletos onde cada habilidade alcança
+const REGRAS_HAB = {
+  Mago:   [null, {onde:'encostando (até 2,8 m)', min:1}, {onde:'à vista (até 12 m)', min:1}, {onde:'juntos no mesmo ponto', min:3}],
+  Cowboy: [null, {onde:'encostando (até 2,1 m)', min:1}, {onde:'juntos no mesmo ponto', min:2}, {onde:'à vista (até 14 m)', min:3}],
+  Monge:  [null, {onde:'à frente (até 2,3 m)', min:2}, {onde:'juntos onde ele cai', min:1}, {onde:'perto (até 3,4 m), ou com a vida abaixo de 55%', min:1}],
+};
+function regrasPadrao() {
+  return {pocaoVida:40, pocaoMana:20, pocaoManual:false,
+    habs:Object.fromEntries(Object.entries(REGRAS_HAB).map(([n, l]) => [n, l.map(r => ({on:true, min:r ? r.min : 1}))])),
+    pegar:{consumivel:true, material:true, comum:true, incomum:true, raro:true, epico:true, lendario:true}};
+}
+function ajustarRegras() { // completa um save antigo com as regras que faltam
+  const pd = regrasPadrao(), a = SAVE.auto || {};
+  SAVE.auto = {...pd, ...a, habs:{...pd.habs, ...(a.habs || {})}, pegar:{...pd.pegar, ...(a.pegar || {})}};
+  for (const n of Object.keys(pd.habs)) if (!Array.isArray(SAVE.auto.habs[n]) || SAVE.auto.habs[n].length !== 4) SAVE.auto.habs[n] = pd.habs[n];
+}
+// o que está desmarcado em Saque não cai: é excluído na hora
+function lootPermitido(id) { const it = ITENS[id], pg = SAVE.auto.pegar; return it.tipo === 'consumivel' ? pg.consumivel : it.tipo === 'material' ? pg.material : pg[it.rar] !== false; }
 function saveNovo() {
   const mochila = Array(30).fill(null);
   [['pocao_vida', 3], ['pocao_mana', 2], ['capa_andarilho', 1], ['calcas_linho', 1], ['anel_osso', 1], ['botas_andarilho', 1], ['osso', 2]]
@@ -1149,12 +1168,13 @@ function saveNovo() {
     equip:{Mago:{arma:'cajado_brasa', cabeca:'chapeu_estrelado', peito:'tunica_arcana'}, Cowboy:{arma:'revolver', cabeca:'chapeu_xerife', peito:'colete_couro', pes:'botas_espora'},
       Monge:{arma:'faixas', peito:'tunica_acafrao', pes:'sapatos_pano', colar:'colar_contas'}},
     nivel:{Mago:{lv:1, xp:0}, Cowboy:{lv:1, xp:0}, Monge:{lv:1, xp:0}}, pets:[], montarias:[], pet:null, montaria:null,
-    cacadas:{}, stats:{abatidos:{Mago:0, Cowboy:0, Monge:0}, maiorNoite:0, supremas:0}};
+    cacadas:{}, stats:{abatidos:{Mago:0, Cowboy:0, Monge:0}, maiorNoite:0, supremas:0}, auto:regrasPadrao()};
 }
 let SAVE = (() => {
   try { const t = localStorage.getItem(SAVE_K); if (t) { const v = JSON.parse(t); if (v && v.v === 1 && Array.isArray(v.mochila)) return v; } } catch (e) {}
   return saveNovo();
 })();
+ajustarRegras();
 let sujo = false, proxSalvar = 0;
 function salvar(ja) { sujo = true; if (ja) gravar(); }
 function gravar() { sujo = false; try { localStorage.setItem(SAVE_K, JSON.stringify(SAVE)); } catch (e) {} }
@@ -1218,7 +1238,7 @@ function pegar(id, n = 1) {
   const pilha = it.pilha || 1;
   for (const s of SAVE.mochila) if (s && s.id === id && s.n < pilha) { const k = Math.min(n, pilha - s.n); s.n += k; n -= k; if (!n) break; }
   while (n > 0) { const i = SAVE.mochila.indexOf(null); if (i < 0) { salvar(); return false; } const k = Math.min(n, pilha); SAVE.mochila[i] = {id, n:k}; n -= k; }
-  salvar(); if (!$('#inv').hidden) renderInv(); return true;
+  salvar(); marcarInv(); return true;
 }
 function gastar(id, n) {
   for (let i = SAVE.mochila.length - 1; i >= 0 && n > 0; i--) { const s = SAVE.mochila[i]; if (s && s.id === id) { const k = Math.min(n, s.n); s.n -= k; n -= k; if (!s.n) SAVE.mochila[i] = null; } }
@@ -1253,7 +1273,7 @@ function usarDe(i) {
   if (u.xp) ganharXP(u.xp);
   almas(H.pos, 6);
   if (--s.n <= 0) SAVE.mochila[i] = null;
-  salvar(); if (!$('#inv').hidden) renderInv(); return true;
+  salvar(); marcarInv(); return true;
 }
 function usarPocao(id) { const i = SAVE.mochila.findIndex(s => s && s.id === id); if (i < 0) { mensagem(`Sem ${ITENS[id].nome.toLowerCase()}`, 1); return; } usarDe(i); }
 // ---- saque no chão (o item em 3D, girando sobre um anel da cor da raridade)
@@ -1285,7 +1305,7 @@ function soltarLoot(p) {
   SAVE.ouro += 2 + Math.floor(Math.random() * 5) + noite; $('#ouroN').textContent = SAVE.ouro;
   const r = Math.random();
   const id = r < .26 ? 'osso' : r < .38 ? 'pocao_vida' : r < .48 ? 'pocao_mana' : r < .54 ? 'vela' : r < .58 ? 'ectoplasma' : r < .7 ? sortearEquip() : null;
-  if (id) criarDrop(id, p);
+  if (id && lootPermitido(id)) criarDrop(id, p);
 }
 const geoAro = new THREE.RingGeometry(.3, .4, 28).rotateX(-Math.PI / 2), geoFeixe = new THREE.CylinderGeometry(.06, .2, 2.6, 10, 1, true);
 function criarDrop(id, p) {
@@ -1360,8 +1380,16 @@ function atualizarMontaria(dt) {
     c:SAVE.montaria === 'caixao_voador' ? [.6, 2.2, 1.1] : [1.6, .9, 2.2], a:.9});
 }
 // ---- janela: abas
-let abaAtual = 'mochila', selInv = null;
-function abrirInv(aba = abaAtual) { abaAtual = aba; selInv = null; $('#inv').hidden = false; renderInv(); $('#abas [data-aba="' + aba + '"]').focus(); }
+let abaAtual = 'mochila', selInv = null, invSujo = false, proxInv = 0, toqueInv = 0;
+// o jogo segue com a mochila aberta: o que muda sozinho (saque, poção, caçadas) redesenha a janela no máximo
+// uma vez por segundo, e nunca logo depois de um clique nem durante um arrasto
+function marcarInv() { invSujo = true; }
+function redesenharInv() {
+  if (!invSujo || !invAberto() || arrasto || T < proxInv || performance.now() - toqueInv < 900) return;
+  if (document.activeElement?.closest?.('#invCorpo input, #invCorpo select')) return;
+  invSujo = false; proxInv = T + 1; renderInv();
+}
+function abrirInv(aba = abaAtual) { abaAtual = aba; selInv = null; teclas.clear(); segurando = false; $('#inv').hidden = false; renderInv(); $('#abas [data-aba="' + aba + '"]').focus(); }
 function fecharInv() { $('#inv').hidden = true; gravar(); canvas.focus(); }
 const invAberto = () => !$('#inv').hidden;
 function avisoInv(t) { mensagem(t, 1.6); const d = document.querySelector('.detalhe'); if (d) { d.classList.remove('nao'); void d.offsetWidth; d.classList.add('nao'); } }
@@ -1385,7 +1413,7 @@ function htmlDetalhe() {
   if (selInv.f === 'e') acoes = `<button class="prim" data-acao="tirar">Desequipar</button>`;
   else if (it.tipo === 'consumivel') acoes = `<button class="prim" data-acao="usar">Usar</button>`;
   else if (SLOT_TIPO[slotTipo]) acoes = `<button class="prim" data-acao="equipar" ${podeUsar(id) ? '' : 'disabled'}>Equipar</button>`;
-  if (selInv.f === 'm') acoes += `<button data-acao="largar">Descartar</button>`;
+  if (selInv.f === 'm') { const q = SAVE.mochila[selInv.k]?.n || 1; acoes += `<button data-acao="excluir">Excluir${q > 1 ? ' ×' + q : ''}</button>`; }
   const usar = it.usar ? `<li class="mais">${it.usar.vida >= 999 ? 'Vida e mana cheias' : [it.usar.vida && `+${it.usar.vida} vida`, it.usar.mana && `+${it.usar.mana} mana`].filter(Boolean).join(' · ')}${it.usar.xp ? ` · +${it.usar.xp} XP` : ''}</li>` : '';
   return `<div class="detalhe" style="--rc:${cor}"><div class="grande">${ic(it.ic)}</div><div>
     <h3>${it.nome}</h3><div class="tipo">${RAR[it.rar].nome} · ${TIPO[it.tipo]}${classe}</div>
@@ -1445,9 +1473,45 @@ function renderPerfil() {
     <h2>Heróis</h2><div class="herois3">${['Mago', 'Cowboy', 'Monge'].map(h => `<button data-heroi="${h}" class="${h === n ? 'on' : ''}">${ic('Retrato_' + h)}<b>${h}</b><span class="tipo">Nível ${SAVE.nivel[h].lv}</span></button>`).join('')}</div>
     <div class="dica" style="margin-top:14px"><button data-acao="zerar">Apagar progresso</button></div>`;
 }
+function renderAuto() {
+  const n = heroi.nome, R = SAVE.auto, cfg = R.habs[n];
+  const opcoes = v => Array.from({length:8}, (_, i) => `<option value="${i + 1}" ${v === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
+  const habs = HAB[n].map((h, i) => {
+    const r = REGRAS_HAB[n][i], c = cfg[i];
+    if (!r) return `<div class="cartao regra"><span class="ico">${h.ico}</span><div><h4>${h.nome}</h4><p>Ataque básico: o herói usa sempre que tem um esqueleto ao alcance.</p></div><span></span></div>`;
+    return `<div class="cartao regra${h.sup ? ' sup' : ''}${c.on ? '' : ' off'}"><span class="ico">${h.ico}</span><div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4>
+      <p>Usa com <select data-regra="min" data-i="${i}" aria-label="Mínimo de esqueletos para ${h.nome}">${opcoes(c.min)}</select> esqueleto${c.min > 1 ? 's' : ''} ou mais ${r.onde}.</p></div>
+      <label class="liga"><input type="checkbox" data-regra="on" data-i="${i}" ${c.on ? 'checked' : ''}> Usar</label></div>`;
+  }).join('');
+  const pg = R.pegar, caixa = (k, rot, cor) => `<label class="pega" style="--rc:${cor || '#a9a18e'}"><input type="checkbox" data-pegar="${k}" ${pg[k] ? 'checked' : ''}> ${rot}</label>`;
+  const fora = SAVE.mochila.filter(x => x && !lootPermitido(x.id)).length;
+  return `<h2>Automático</h2><div class="dica" style="margin-top:0">Regras do modo automático (tecla T). As habilidades são do herói atual: troque de herói para ajustar os outros.</div>
+    <h3 class="sub">Poções</h3><div class="pocoes-cfg">
+      <label><span>Poção de vida com a vida abaixo de <b id="vPocaoVida">${R.pocaoVida}%</b></span><input type="range" min="0" max="90" step="5" value="${R.pocaoVida}" data-cfg="pocaoVida" aria-label="Vida para tomar poção"></label>
+      <label><span>Poção de mana com a mana abaixo de <b id="vPocaoMana">${R.pocaoMana}%</b></span><input type="range" min="0" max="90" step="5" value="${R.pocaoMana}" data-cfg="pocaoMana" aria-label="Mana para tomar poção"></label>
+      <label class="liga"><input type="checkbox" data-cfg="pocaoManual" ${R.pocaoManual ? 'checked' : ''}> Tomar poção sozinho também no modo manual</label>
+      <small>0% = nunca toma</small></div>
+    <h3 class="sub">Habilidades do ${n}</h3><div class="cartoes">${habs}</div>
+    <h3 class="sub">Saque</h3><div class="pegas">${caixa('consumivel', 'Poções e elixires')}${caixa('material', 'Materiais')}${['comum', 'incomum', 'raro', 'epico', 'lendario'].map(k => caixa(k, RAR[k].nome, RAR[k].cor)).join('')}</div>
+    <div class="dica">Materiais são os ossos, as velas e o ectoplasma das caçadas. O que estiver desmarcado é excluído assim que cai: não vai para o chão nem para a mochila.</div>
+    <div class="acoes-auto"><button data-acao="limparMochila" ${fora ? '' : 'disabled'}>Excluir da mochila os desmarcados (${fora})</button></div>`;
+}
+$('#invCorpo').addEventListener('input', e => {
+  const t = e.target;
+  if (t.dataset.cfg === 'pocaoVida' || t.dataset.cfg === 'pocaoMana') { SAVE.auto[t.dataset.cfg] = +t.value; $(t.dataset.cfg === 'pocaoVida' ? '#vPocaoVida' : '#vPocaoMana').textContent = t.value + '%'; salvar(); }
+});
+$('#invCorpo').addEventListener('change', e => {
+  const t = e.target, R = SAVE.auto;
+  if (t.dataset.cfg === 'pocaoManual') R.pocaoManual = t.checked;
+  else if (t.dataset.regra) { const c = R.habs[heroi.nome][+t.dataset.i]; if (t.dataset.regra === 'on') c.on = t.checked; else c.min = +t.value; }
+  else if (t.dataset.pegar) R.pegar[t.dataset.pegar] = t.checked;
+  else return;
+  salvar(); renderInv();
+});
+$('#invCorpo').addEventListener('pointerdown', () => { toqueInv = performance.now(); });
 function renderInv() {
   for (const b of document.querySelectorAll('#abas [data-aba]')) b.setAttribute('aria-selected', b.dataset.aba === abaAtual);
-  const f = {mochila:renderMochila, montaria:renderMontaria, habilidades:renderHabilidades, cacadas:renderCacadas, perfil:renderPerfil}[abaAtual];
+  const f = {mochila:renderMochila, montaria:renderMontaria, habilidades:renderHabilidades, cacadas:renderCacadas, perfil:renderPerfil, auto:renderAuto}[abaAtual];
   $('#invCorpo').innerHTML = f();
 }
 $('#abas').addEventListener('click', e => { const b = e.target.closest('[data-aba]'); if (b) { abaAtual = b.dataset.aba; selInv = null; renderInv(); } });
@@ -1469,7 +1533,16 @@ $('#invCorpo').addEventListener('click', e => {
     if (ac === 'equipar' && selInv) { if (equiparDe(selInv.k)) selInv = null; }
     else if (ac === 'usar' && selInv) { usarDe(selInv.k); if (!SAVE.mochila[selInv.k]) selInv = null; }
     else if (ac === 'tirar' && selInv) { if (desequipar(selInv.k)) selInv = null; }
-    else if (ac === 'largar' && selInv) { const s = SAVE.mochila[selInv.k]; if (s) { criarDrop(s.id, H.pos.clone().addScaledVector(frente(H.rot), 1.2)); if (--s.n <= 0) { SAVE.mochila[selInv.k] = null; selInv = null; } salvar(); } }
+    else if (ac === 'excluir' && selInv) {
+      const s = SAVE.mochila[selInv.k];
+      if (s && !a.dataset.certeza) { a.dataset.certeza = 1; a.textContent = 'Clique de novo para excluir'; return; }
+      if (s) { mensagem(`Excluído: ${ITENS[s.id].nome}`, 1.4); SAVE.mochila[selInv.k] = null; selInv = null; salvar(); }
+    }
+    else if (ac === 'limparMochila') {
+      const fora = SAVE.mochila.filter(x => x && !lootPermitido(x.id)).length;
+      if (!a.dataset.certeza) { a.dataset.certeza = 1; a.textContent = `Clique de novo para excluir ${fora} ${fora > 1 ? 'itens' : 'item'}`; return; }
+      SAVE.mochila = SAVE.mochila.map(x => x && !lootPermitido(x.id) ? null : x); selInv = null; salvar(); mensagem(`${fora} ${fora > 1 ? 'itens excluídos' : 'item excluído'}`, 1.6);
+    }
     else if (ac === 'montar') montar();
     else if (ac === 'zerar') { if (a.dataset.certeza) { SAVE = saveNovo(); gravar(); recalcular(); H.vida = H.vidaMax; H.mana = H.manaMax; } else { a.dataset.certeza = 1; a.textContent = 'Clique de novo para apagar tudo'; return; } }
     renderInv(); return;
@@ -1898,37 +1971,42 @@ function grupoAuto(vivos, alcance, minimo = 0) {
 function atacarAuto(alvo, vivos) {
   const n = heroi.nome, p = alvo.g.position, d = d2(p, H.pos), mirar = q => H.mira.set(q.x, 0, q.z);
   const ate = r => vivos.filter(e => d2(e.g.position, H.pos) < r).length;
+  const cfg = SAVE.auto.habs[n], usa = i => cfg[i].on && prontaAuto(i), min = i => cfg[i].min;
   if (n === 'Mago') {
     if (Mg.ocupado > T) return;
-    if (prontaAuto(1) && ate(2.8) >= 1) { mirar(p); usar(1); return; }
-    if (prontaAuto(2) && Mg.buff <= T && d < 12) { usar(2); return; }
-    if (prontaAuto(3)) { const g = grupoAuto(vivos, 8); if (g && (g.n >= 3 || (g.n >= 2 && vivos.length >= 4))) { mirar(g.p); usar(3); return; } }
+    if (usa(1) && ate(2.8) >= min(1)) { mirar(p); usar(1); return; }
+    if (usa(2) && Mg.buff <= T && ate(12) >= min(2)) { usar(2); return; }
+    if (usa(3)) { const g = grupoAuto(vivos, 8); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
     if (d < 10.5) { mirar(p); usar(0); }
   } else if (n === 'Cowboy') {
     if (C.esq || C.acao > T) return;
-    if (prontaAuto(1) && ate(2.1) >= 1) { const f = direcaoAuto(fugaAuto(vivos), vivos, 1.6); H.mira.copy(H.pos).addScaledVector(f, 4); usar(1); return; }
+    if (usa(1) && ate(2.1) >= min(1)) { const f = direcaoAuto(fugaAuto(vivos), vivos, 1.6); H.mira.copy(H.pos).addScaledVector(f, 4); usar(1); return; }
     if (C.recarga > 0) return;
-    if (prontaAuto(3) && vivos.filter(e => d2(e.g.position, H.pos) < 14).length >= 3) { mirar(p); usar(3); return; }
-    if (prontaAuto(2)) { const g = grupoAuto(vivos, 10, 3); if (g && g.n >= 2) { mirar(g.p); usar(2); return; } }
+    if (usa(3) && ate(14) >= min(3)) { mirar(p); usar(3); return; }
+    if (usa(2)) { const g = grupoAuto(vivos, 10, 3); if (g && g.n >= min(2)) { mirar(g.p); usar(2); return; } }
     if (d < 13) { mirar(p); usar(0); }
   } else {
     if (Mo.ocupado > T || Mo.salto) return;
-    if (prontaAuto(3) && !Mo.douradoOn && (ate(3.4) >= 1 || H.vida < H.vidaMax * .55)) { mirar(p); usar(3); return; }
+    if (usa(3) && !Mo.douradoOn && (ate(3.4) >= min(3) || H.vida < H.vidaMax * .55)) { mirar(p); usar(3); return; }
     const f = frente(H.rot), naFrente = vivos.filter(e => { const v = vTmp.copy(e.g.position).sub(H.pos); v.y = 0; const dd = v.length(); return dd < 2.3 && (dd < .4 || v.normalize().dot(f) > .5); }).length;
-    if (prontaAuto(1) && naFrente >= 2) { mirar(p); usar(1); return; }
-    if (prontaAuto(2) && d > 3.2 && d < 6.4) { mirar(p); usar(2); return; }
+    if (usa(1) && naFrente >= min(1)) { mirar(p); usar(1); return; }
+    if (usa(2) && d > 3.2 && d < 6.4 && vivos.filter(e => d2(e.g.position, p) < 2.8).length >= min(2)) { mirar(p); usar(2); return; }
     if (d < 1.9 + (ouroAtivo() ? .5 : 0)) { mirar(p); usar(0); }
   }
+}
+// poções pelas regras da aba Automático (vida e mana em % do máximo; 0 = nunca)
+function pocaoAuto(emLuta) {
+  if (!H.vivo || T < AUTO.proxPocao) return;
+  const R = SAVE.auto;
+  if (R.pocaoVida > 0 && H.vida < H.vidaMax * R.pocaoVida / 100 && temItem('pocao_vida')) { usarPocao('pocao_vida'); AUTO.proxPocao = T + 2.5; }
+  else if (R.pocaoMana > 0 && emLuta && H.mana < H.manaMax * R.pocaoMana / 100 && temItem('pocao_mana')) { usarPocao('pocao_mana'); AUTO.proxPocao = T + 2.5; }
 }
 // devolve a direção de andar desta rodada ({x, z}) ou null para ficar parado (atacando)
 function pensarAuto() {
   if (!H.vivo) { if (!AUTO.reviver) AUTO.reviver = T + 4; else if (T > AUTO.reviver) { AUTO.reviver = 0; reviver(); } return null; }
   AUTO.reviver = 0;
   const vivos = vivosAuto(), perf = PERFIL_AUTO[heroi.nome];
-  if (T > AUTO.proxPocao) {
-    if (H.vida < H.vidaMax * .4 && temItem('pocao_vida')) { usarPocao('pocao_vida'); AUTO.proxPocao = T + 2.5; }
-    else if (H.mana < H.manaMax * .18 && vivos.length && temItem('pocao_mana')) { usarPocao('pocao_mana'); AUTO.proxPocao = T + 2.5; }
-  }
+  pocaoAuto(vivos.length > 0);
   const fixo = ALVO.fixo && !ALVO.fixo.morto && ALVO.fixo.estado !== 'subindo' && !ALVO.fixo.quase && esqs.includes(ALVO.fixo) ? ALVO.fixo : null;
   if (fixo) AUTO.alvo = fixo;
   else if (!AUTO.alvo || AUTO.alvo.morto || AUTO.alvo.quase || T > AUTO.proxAlvo) {
@@ -2027,7 +2105,6 @@ function hudAlvo() {
 }
 
 // ---------------------------------------------------------------- laço
-const relogio = new THREE.Clock();
 function atualizar(dt) {
   T += dt;
   for (let i = pend.length - 1; i >= 0; i--) { pend[i].t -= dt; if (pend[i].t <= 0) { const f = pend[i].f; pend.splice(i, 1); f(); } }
@@ -2036,6 +2113,7 @@ function atualizar(dt) {
   let ix = (teclas.has('KeyD') || teclas.has('ArrowRight')) - (teclas.has('KeyA') || teclas.has('ArrowLeft')) + joy.x;
   let iz = (teclas.has('KeyS') || teclas.has('ArrowDown')) - (teclas.has('KeyW') || teclas.has('ArrowUp')) + joy.y;
   if (AUTO.on) { const ia = pensarAuto(); if (ia && Math.hypot(ix, iz) < .1) { ix = ia.x; iz = ia.z; } }
+  else if (SAVE.auto.pocaoManual) pocaoAuto(esqs.some(e => !e.morto && e.estado !== 'subindo'));
   const L = Math.hypot(ix, iz), mag = Math.min(1, L); if (L > 1e-3) { ix /= L; iz /= L; }
   const devagar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || (joy.on && mag < .55);
   if ((cow || monge) && segurando) usar(0);
@@ -2112,7 +2190,7 @@ function atualizar(dt) {
   $('#vidaBar').style.width = H.vida / H.vidaMax * 100 + '%'; $('#manaBar').style.width = H.mana / H.manaMax * 100 + '%';
   const vt = `${Math.ceil(H.vida)} / ${H.vidaMax}`, mt = `${Math.floor(H.mana)} / ${H.manaMax}`;
   if ($('#vidaTxt').textContent !== vt) $('#vidaTxt').textContent = vt; if ($('#manaTxt').textContent !== mt) $('#manaTxt').textContent = mt;
-  hudHabs(); hudAlvo();
+  hudHabs(); hudAlvo(); redesenharInv();
   const ouroHud = heroi.nome === 'Monge' && Mo.dourado > T, bOn = (heroi.nome === 'Mago' && Mg.buff > T) || ouroHud;
   if ($('#buffBox').hidden === bOn) $('#buffBox').hidden = !bOn;
   if (bOn) {
@@ -2168,8 +2246,25 @@ function desenhar(dt) {
 }
 function tamanho() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', tamanho);
-let congelado = false;
-function laco() { const dt = Math.min(relogio.getDelta(), .05); if (heroi && !document.hidden && !congelado) { if (invAberto()) desenhar(0); else { atualizar(dt); desenhar(dt); } } requestAnimationFrame(laco); }
+let congelado = false, ultimoPasso = performance.now(), semTela = false;
+function laco() {
+  const agora = performance.now(), dt = Math.min((agora - ultimoPasso) / 1000, .05); ultimoPasso = agora;
+  if (heroi && !document.hidden && !congelado) { atualizar(dt); desenhar(dt); }
+  requestAnimationFrame(laco);
+}
+// jogo idle: com a aba minimizada ou em segundo plano o navegador para de desenhar. Um Worker dá um toque a cada
+// 200 ms e o jogo simula, sem desenhar, o tempo que passou (até 5 s por toque), então a caçada continua
+function seguirEmSegundoPlano() {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 200)'], {type:'text/javascript'})));
+    w.onmessage = () => {
+      const agora = performance.now(), falta = agora - ultimoPasso;
+      if (!heroi || congelado || falta < 300) return;
+      ultimoPasso = agora; semTela = true;
+      try { for (let i = Math.min(150, Math.round(falta / (1000 / 30))); i > 0; i--) atualizar(1 / 30); } finally { semTela = false; }
+    };
+  } catch (e) { console.warn('segundo plano indisponível:', e); }
+}
 function passo(dt, n = 1) { for (let i = 0; i < n; i++) { atualizar(dt); desenhar(dt); } }
 
 (async () => {
@@ -2179,12 +2274,12 @@ function passo(dt, n = 1) { for (let i = 0; i < n; i++) { atualizar(dt); desenha
   if (TOQUE) document.body.classList.add('toque');
   $('#load').style.display = 'none';
   mensagem(TOQUE ? 'Toque no chão para atacar' : 'Clique no cemitério e use WASD', 3);
-  relogio.getDelta(); laco();
+  ultimoPasso = performance.now(); laco(); seguirEmSegundoPlano();
   const salaLink = new URLSearchParams(location.search).get('sala');
   ligarRede().then(ok => { renderGrupo(); if (salaLink) { if (ok) entrarNaSala(salaLink, 'convidado'); else mensagem('Sem conexão com o servidor para entrar na sala', 2.6); } });
   window.__jogo = {H, C, Mg, Mo, esqs, covas, herois, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
     palmas, cemPalmas, saltoPalma, corpoDourado,
-    inv:{save:() => SAVE, pegar, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
+    inv:{save:() => SAVE, pegar, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
     olhoMorto, novaNoite, ferir, reviver, T:() => T, alternarPausa, setDist:d => dist = d, congelar:v => congelado = v, passo, semRecarga:v => semRecarga = v,
     renderer, scene, camera, noite:() => noite, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, nevoa, bloom},
     auto:{AUTO, alternar:alternarAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};
