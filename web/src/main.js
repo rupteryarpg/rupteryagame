@@ -1314,6 +1314,7 @@ const CACADAS = [
 ];
 // ---- salvar
 const SAVE_K = 'cemiterio-esqueletos-v1';
+const CATS_SAQUE = ['consumivel', 'material', 'comum', 'incomum', 'raro', 'epico', 'lendario'];
 // regras do modo automático (aba Automático da mochila); o "mínimo" conta monstros onde cada habilidade alcança
 const REGRAS_HAB = {
   Mago:   [null, {onde:'encostando (até 2,8 m)', min:1}, {onde:'à vista (até 12 m)', min:1}, {onde:'juntos no mesmo ponto', min:3}],
@@ -1323,19 +1324,34 @@ const REGRAS_HAB = {
 function regrasPadrao() {
   return {pocaoVida:40, pocaoMana:20, pocaoManual:false,
     habs:Object.fromEntries(Object.entries(REGRAS_HAB).map(([n, l]) => [n, l.map(r => ({on:true, min:r ? r.min : 1}))])),
-    pegar:{consumivel:true, material:true, comum:true, incomum:true, raro:true, epico:true, lendario:true}};
+    saque:Object.fromEntries(CATS_SAQUE.map(k => [k, 'guardar']))};
 }
 function ajustarRegras() { // completa um save antigo com as regras que faltam
   const pd = regrasPadrao(), a = SAVE.auto || {};
-  SAVE.auto = {...pd, ...a, habs:{...pd.habs, ...(a.habs || {})}, pegar:{...pd.pegar, ...(a.pegar || {})}};
+  const antigo = a.pegar ? Object.fromEntries(Object.entries(a.pegar).map(([k, v]) => [k, v === false ? 'excluir' : 'guardar'])) : {}; // regras de antes da venda
+  SAVE.auto = {...pd, ...a, habs:{...pd.habs, ...(a.habs || {})}, saque:{...pd.saque, ...antigo, ...(a.saque || {})}};
+  delete SAVE.auto.pegar;
+  SAVE.stats.vendas ||= {n:0, ouro:0};
   for (const n of Object.keys(pd.habs)) if (!Array.isArray(SAVE.auto.habs[n]) || SAVE.auto.habs[n].length !== 4) SAVE.auto.habs[n] = pd.habs[n];
   // antes da cidade só existiam esqueletos: o que foi abatido até aqui conta como esqueleto
   SAVE.stats.tipos ||= {Esqueleto:Object.values(SAVE.stats.abatidos).reduce((a, b) => a + b, 0)};
   SAVE.stats.maiorOnda ||= {cemiterio:SAVE.stats.maiorNoite || 0};
   if (!MAPAS[SAVE.mapa]) SAVE.mapa = 'cidade';
 }
-// o que está desmarcado em Saque não cai: é excluído na hora
-function lootPermitido(id) { const it = ITENS[id], pg = SAVE.auto.pegar; return it.tipo === 'consumivel' ? pg.consumivel : it.tipo === 'material' ? pg.material : pg[it.rar] !== false; }
+// saque (aba Automático): cada categoria é guardada na mochila, vendida na hora em que o herói pega ou excluída (nem cai)
+function catSaque(id) { const it = ITENS[id]; return it.tipo === 'consumivel' ? 'consumivel' : it.tipo === 'material' ? 'material' : it.rar; }
+function destinoSaque(id) { return SAVE.auto.saque[catSaque(id)] || 'guardar'; }
+function lootPermitido(id) { return destinoSaque(id) !== 'excluir'; }
+// preço de venda: equipamento pela raridade; poções, elixir e materiais têm preço próprio
+const PRECO_RAR = {comum:8, incomum:20, raro:50, epico:140, lendario:450};
+const PRECO_ITEM = {pocao_vida:6, pocao_mana:6, elixir_dourado:90, osso:3, vela:4, ectoplasma:30};
+function preco(id) { return PRECO_ITEM[id] ?? PRECO_RAR[ITENS[id].rar] ?? 5; }
+function vender(id, n = 1, onde) {
+  const v = preco(id) * n;
+  SAVE.ouro += v; SAVE.stats.vendas.n += n; SAVE.stats.vendas.ouro += v; $('#ouroN').textContent = SAVE.ouro; salvar(); marcarInv();
+  if (onde) pop(`${ITENS[id].nome} +${v} ouro`, onde, '#ffd36a', ITENS[id].rar !== 'comum');
+  return v;
+}
 function saveNovo() {
   const mochila = Array(30).fill(null);
   [['pocao_vida', 3], ['pocao_mana', 2], ['capa_andarilho', 1], ['calcas_linho', 1], ['anel_osso', 1], ['botas_andarilho', 1], ['osso', 2]]
@@ -1344,7 +1360,7 @@ function saveNovo() {
     equip:{Mago:{arma:'cajado_brasa', cabeca:'chapeu_estrelado', peito:'tunica_arcana'}, Cowboy:{arma:'revolver', cabeca:'chapeu_xerife', peito:'colete_couro', pes:'botas_espora'},
       Monge:{arma:'faixas', peito:'tunica_acafrao', pes:'sapatos_pano', colar:'colar_contas'}},
     nivel:{Mago:{lv:1, xp:0}, Cowboy:{lv:1, xp:0}, Monge:{lv:1, xp:0}}, pets:[], montarias:[], pet:null, montaria:null,
-    cacadas:{}, stats:{abatidos:{Mago:0, Cowboy:0, Monge:0}, tipos:{}, maiorNoite:0, maiorOnda:{}, supremas:0}, auto:regrasPadrao(), mapa:'cidade'};
+    cacadas:{}, stats:{abatidos:{Mago:0, Cowboy:0, Monge:0}, tipos:{}, maiorNoite:0, maiorOnda:{}, supremas:0, vendas:{n:0, ouro:0}}, auto:regrasPadrao(), mapa:'cidade'};
 }
 let SAVE = (() => {
   try { const t = localStorage.getItem(SAVE_K); if (t) { const v = JSON.parse(t); if (v && v.v === 1 && Array.isArray(v.mochila)) return v; } } catch (e) {}
@@ -1509,7 +1525,8 @@ function atualizarDrops(dt) {
     const dist = Math.hypot(d.g.position.x - H.pos.x, d.g.position.z - H.pos.z);
     let fora = u > 60;
     if (!fora && H.vivo && dist < raio && u > .5) {
-      if (pegar(d.id, 1)) { const it = ITENS[d.id]; pop('+ ' + it.nome, d.g.position, RAR[it.rar].cor, it.rar !== 'comum'); fora = true; }
+      if (destinoSaque(d.id) === 'vender') { vender(d.id, 1, d.g.position); fora = true; }
+      else if (pegar(d.id, 1)) { const it = ITENS[d.id]; pop('+ ' + it.nome, d.g.position, RAR[it.rar].cor, it.rar !== 'comum'); fora = true; }
       else if (T > avisoCheia) { mensagem('Mochila cheia', 1.2); avisoCheia = T + 4; }
     }
     if (fora) { scene.remove(d.g); d.g.traverse(o => { if (o.material && o.material !== matKitItem()) o.material.dispose?.(); }); drops.splice(i, 1); }
@@ -1593,10 +1610,10 @@ function htmlDetalhe() {
   if (selInv.f === 'e') acoes = `<button class="prim" data-acao="tirar">Desequipar</button>`;
   else if (it.tipo === 'consumivel') acoes = `<button class="prim" data-acao="usar">Usar</button>`;
   else if (SLOT_TIPO[slotTipo]) acoes = `<button class="prim" data-acao="equipar" ${podeUsar(id) ? '' : 'disabled'}>Equipar</button>`;
-  if (selInv.f === 'm') { const q = SAVE.mochila[selInv.k]?.n || 1; acoes += `<button data-acao="excluir">Excluir${q > 1 ? ' ×' + q : ''}</button>`; }
+  if (selInv.f === 'm') { const q = SAVE.mochila[selInv.k]?.n || 1; acoes += `<button data-acao="vender">Vender${q > 1 ? ' ×' + q : ''} · ${preco(id) * q} ouro</button><button data-acao="excluir">Excluir${q > 1 ? ' ×' + q : ''}</button>`; }
   const usar = it.usar ? `<li class="mais">${it.usar.vida >= 999 ? 'Vida e mana cheias' : [it.usar.vida && `+${it.usar.vida} vida`, it.usar.mana && `+${it.usar.mana} mana`].filter(Boolean).join(' · ')}${it.usar.xp ? ` · +${it.usar.xp} XP` : ''}</li>` : '';
   return `<div class="detalhe" style="--rc:${cor}"><div class="grande">${ic(it.ic)}</div><div>
-    <h3>${it.nome}</h3><div class="tipo">${RAR[it.rar].nome} · ${TIPO[it.tipo]}${classe}</div>
+    <h3>${it.nome}</h3><div class="tipo">${RAR[it.rar].nome} · ${TIPO[it.tipo]}${classe} · vale ${preco(id)} ouro</div>
     <ul>${linhasStats(it.st, atual ? ITENS[atual].st : null)}${usar}</ul><p>${it.txt}</p>
     ${atual && atual !== id ? `<div class="tipo">Comparando com ${ITENS[atual].nome}</div>` : ''}<div class="acoes">${acoes}</div></div></div>`;
 }
@@ -1611,7 +1628,7 @@ function renderMochila() {
   const eqHtml = SLOTS.flat().map(k => k ? slotHtml('e', k, eq[k], 1, k === 'arma' ? ARMA_SOMBRA[heroi.nome] : SLOT_SOMBRA[k]) : '<span class="vaga"></span>').join('');
   const moHtml = SAVE.mochila.map((s, i) => slotHtml('m', i, s?.id, s?.n || 0)).join('');
   return `<div class="colunas"><section><h2>Equipamento</h2><div class="grade-eq">${eqHtml}</div></section>
-    <section><h2>Mochila <small>${ic('SM_Item_Coins_01')}${SAVE.ouro}</small></h2><div class="grade-mo">${moHtml}</div></section></div><div id="detalheBox">${htmlDetalhe()}</div>`;
+    <section><h2>Mochila <small>${ic('SM_Item_Coins_01')}${SAVE.ouro}</small></h2><div class="grade-mo">${moHtml}</div>${resumoVenda()}</section></div><div id="detalheBox">${htmlDetalhe()}</div>`;
 }
 function cartaoColecao(id, tem, ativo, fonte) {
   const it = ITENS[id];
@@ -1653,6 +1670,11 @@ function renderPerfil() {
     <h2>Heróis</h2><div class="herois3">${['Mago', 'Cowboy', 'Monge'].map(h => `<button data-heroi="${h}" class="${h === n ? 'on' : ''}">${ic('Retrato_' + h)}<b>${h}</b><span class="tipo">Nível ${SAVE.nivel[h].lv}</span></button>`).join('')}</div>
     <div class="dica" style="margin-top:14px"><button data-acao="zerar">Apagar progresso</button></div>`;
 }
+function resumoVenda() {
+  const cats = CATS_SAQUE.filter(k => SAVE.auto.saque[k] === 'vender'), nome = k => k === 'consumivel' ? 'poções' : k === 'material' ? 'materiais' : RAR[k].nome.toLowerCase();
+  const lista = cats.map(nome), txt = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1] : lista[0];
+  return `<div class="venda-resumo">${cats.length ? `Venda automática: <b>${txt}</b>` : 'Venda automática desligada'} · <button data-ir="auto">ajustar</button></div>`;
+}
 function renderAuto() {
   const n = heroi.nome, R = SAVE.auto, cfg = R.habs[n];
   const opcoes = v => Array.from({length:8}, (_, i) => `<option value="${i + 1}" ${v === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
@@ -1663,8 +1685,13 @@ function renderAuto() {
       <p>Usa com <select data-regra="min" data-i="${i}" aria-label="Mínimo de monstros para ${h.nome}">${opcoes(c.min)}</select> monstro${c.min > 1 ? 's' : ''} ou mais ${r.onde}.</p></div>
       <label class="liga"><input type="checkbox" data-regra="on" data-i="${i}" ${c.on ? 'checked' : ''}> Usar</label></div>`;
   }).join('');
-  const pg = R.pegar, caixa = (k, rot, cor) => `<label class="pega" style="--rc:${cor || '#a9a18e'}"><input type="checkbox" data-pegar="${k}" ${pg[k] ? 'checked' : ''}> ${rot}</label>`;
+  const SQ = R.saque, OPC = [['guardar', 'Guardar'], ['vender', 'Vender'], ['excluir', 'Excluir']];
+  const valor = k => k === 'consumivel' ? 'poção 6 · elixir 90 ouro' : k === 'material' ? 'osso 3 · vela 4 · ectoplasma 30 ouro' : `vale ${PRECO_RAR[k]} ouro`;
+  const linha = (k, rot, cor) => `<div class="saque-linha" style="--rc:${cor || '#cfc5ad'}"><b>${rot}</b><div class="seg" role="radiogroup" aria-label="${rot}">${OPC.map(([v, t]) =>
+    `<label class="${SQ[k] === v ? 'on ' + v : ''}"><input type="radio" name="sq_${k}" value="${v}" data-saque="${k}" ${SQ[k] === v ? 'checked' : ''}>${t}</label>`).join('')}</div><small>${valor(k)}</small></div>`;
   const fora = SAVE.mochila.filter(x => x && !lootPermitido(x.id)).length;
+  const avender = SAVE.mochila.filter(x => x && destinoSaque(x.id) === 'vender'), qv = avender.reduce((a, x) => a + (x.n || 1), 0), ov = avender.reduce((a, x) => a + preco(x.id) * (x.n || 1), 0);
+  const vd = SAVE.stats.vendas;
   return `<h2>Automático</h2><div class="dica" style="margin-top:0">Regras do modo automático (tecla T). As habilidades são do herói atual: troque de herói para ajustar os outros.</div>
     <h3 class="sub">Poções</h3><div class="pocoes-cfg">
       <label><span>Poção de vida com a vida abaixo de <b id="vPocaoVida">${R.pocaoVida}%</b></span><input type="range" min="0" max="90" step="5" value="${R.pocaoVida}" data-cfg="pocaoVida" aria-label="Vida para tomar poção"></label>
@@ -1672,9 +1699,12 @@ function renderAuto() {
       <label class="liga"><input type="checkbox" data-cfg="pocaoManual" ${R.pocaoManual ? 'checked' : ''}> Tomar poção sozinho também no modo manual</label>
       <small>0% = nunca toma</small></div>
     <h3 class="sub">Habilidades do ${n}</h3><div class="cartoes">${habs}</div>
-    <h3 class="sub">Saque</h3><div class="pegas">${caixa('consumivel', 'Poções e elixires')}${caixa('material', 'Materiais')}${['comum', 'incomum', 'raro', 'epico', 'lendario'].map(k => caixa(k, RAR[k].nome, RAR[k].cor)).join('')}</div>
-    <div class="dica">Materiais são os ossos, as velas e o ectoplasma das caçadas. O que estiver desmarcado é excluído assim que cai: não vai para o chão nem para a mochila.</div>
-    <div class="acoes-auto"><button data-acao="limparMochila" ${fora ? '' : 'disabled'}>Excluir da mochila os desmarcados (${fora})</button></div>`;
+    <h3 class="sub">Saque e venda automática</h3><div class="saque">${linha('consumivel', 'Poções e elixires')}${linha('material', 'Materiais')}${['comum', 'incomum', 'raro', 'epico', 'lendario'].map(k => linha(k, RAR[k].nome, RAR[k].cor)).join('')}</div>
+    <div class="dica"><b>Vender:</b> o item cai e, quando o herói pega, vira ouro na hora (não ocupa a mochila). <b>Excluir:</b> o item nem cai.
+      Materiais são os ossos, as velas e o ectoplasma que algumas caçadas pedem.</div>
+    <div class="acoes-auto"><button data-acao="venderMochila" ${qv ? '' : 'disabled'}>Vender da mochila o que está em Vender (${qv}${qv ? ' · ' + ov + ' ouro' : ''})</button>
+      <button data-acao="limparMochila" ${fora ? '' : 'disabled'}>Excluir da mochila o que está em Excluir (${fora})</button></div>
+    <div class="dica">Vendidos até agora: <b>${vd.n}</b> ${vd.n === 1 ? 'item' : 'itens'} · <b>${vd.ouro}</b> ouro</div>`;
 }
 $('#invCorpo').addEventListener('input', e => {
   const t = e.target;
@@ -1684,7 +1714,7 @@ $('#invCorpo').addEventListener('change', e => {
   const t = e.target, R = SAVE.auto;
   if (t.dataset.cfg === 'pocaoManual') R.pocaoManual = t.checked;
   else if (t.dataset.regra) { const c = R.habs[heroi.nome][+t.dataset.i]; if (t.dataset.regra === 'on') c.on = t.checked; else c.min = +t.value; }
-  else if (t.dataset.pegar) R.pegar[t.dataset.pegar] = t.checked;
+  else if (t.dataset.saque) R.saque[t.dataset.saque] = t.value;
   else return;
   salvar(); renderInv();
 });
@@ -1718,6 +1748,16 @@ $('#invCorpo').addEventListener('click', e => {
       if (s && !a.dataset.certeza) { a.dataset.certeza = 1; a.textContent = 'Clique de novo para excluir'; return; }
       if (s) { mensagem(`Excluído: ${ITENS[s.id].nome}`, 1.4); SAVE.mochila[selInv.k] = null; selInv = null; salvar(); }
     }
+    else if (ac === 'vender' && selInv) {
+      const sl = SAVE.mochila[selInv.k];
+      if (sl && ['epico', 'lendario'].includes(ITENS[sl.id].rar) && !a.dataset.certeza) { a.dataset.certeza = 1; a.textContent = 'Clique de novo para vender'; return; }
+      if (sl) { const v = vender(sl.id, sl.n || 1); mensagem(`Vendido: ${ITENS[sl.id].nome} por ${v} ouro`, 1.4); SAVE.mochila[selInv.k] = null; selInv = null; salvar(); }
+    }
+    else if (ac === 'venderMochila') {
+      let n = 0, v = 0;
+      SAVE.mochila = SAVE.mochila.map(x => { if (x && destinoSaque(x.id) === 'vender') { n += x.n || 1; v += vender(x.id, x.n || 1); return null; } return x; });
+      selInv = null; salvar(); if (n) mensagem(`Vendido: ${n} ${n > 1 ? 'itens' : 'item'} por ${v} ouro`, 1.8);
+    }
     else if (ac === 'limparMochila') {
       const fora = SAVE.mochila.filter(x => x && !lootPermitido(x.id)).length;
       if (!a.dataset.certeza) { a.dataset.certeza = 1; a.textContent = `Clique de novo para excluir ${fora} ${fora > 1 ? 'itens' : 'item'}`; return; }
@@ -1731,6 +1771,8 @@ $('#invCorpo').addEventListener('click', e => {
   if (col) { const id = col.dataset.col, on = col.dataset.on === '1', t = ITENS[id].tipo;
     if (t === 'pet') SAVE.pet = on ? id : null; else { if (montado) montar(false); SAVE.montaria = on ? id : null; }
     recalcular(); salvar(); renderInv(); return; }
+  const ir = e.target.closest('[data-ir]');
+  if (ir) { abaAtual = ir.dataset.ir; selInv = null; renderInv(); return; }
   const ca = e.target.closest('[data-cacada]');
   if (ca) { const c = CACADAS.find(x => x.id === ca.dataset.cacada);
     if (c && !SAVE.cacadas[c.id] && c.prog() >= c.meta) {
@@ -2320,7 +2362,7 @@ function checarPortais() {
 }
 // o saque no chão vai para a mochila antes de atravessar (o que não couber fica para trás)
 function recolherSaque() {
-  for (const d of drops) { pegar(d.id, 1); scene.remove(d.g); d.g.traverse(o => { if (o.material && o.material !== matKitItem()) o.material.dispose?.(); }); }
+  for (const d of drops) { if (destinoSaque(d.id) === 'vender') vender(d.id, 1); else pegar(d.id, 1); scene.remove(d.g); d.g.traverse(o => { if (o.material && o.material !== matKitItem()) o.material.dispose?.(); }); }
   drops.length = 0;
 }
 async function abrirMapa(id, aviso) {
@@ -2575,7 +2617,7 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
   window.__jogo = {H, C, Mg, Mo, esqs, covas, tendas, portais, herois, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
     mapa:() => MAPA_ID, viajar, viajando:() => VIAGEM.ativa, MAPAS, INIMIGOS, cfg:() => CFG,
     palmas, cemPalmas, saltoPalma, corpoDourado,
-    inv:{save:() => SAVE, pegar, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
+    inv:{save:() => SAVE, pegar, vender, destinoSaque, preco, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
     olhoMorto, novaNoite, ferir, reviver, T:() => T, alternarPausa, setDist:d => dist = d, congelar:v => congelado = v, passo, simular, semRecarga:v => semRecarga = v,
     renderer, scene, camera, noite:() => noite, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, nevoa, bloom},
     auto:{AUTO, alternar:alternarAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};

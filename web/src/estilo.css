@@ -305,3 +305,21 @@ button.prim{background:var(--ouro);color:#20170a;border-color:var(--ouro)}button
 #viagem p{margin:10px 0 0;color:#a9a18e;font-size:14px}
 #painel button:disabled{opacity:.4;cursor:not-allowed}
 @media (prefers-reduced-motion: reduce){#viagem{transition:none}}
+
+/* ---- saque e venda automática (aba Automático) */
+.saque{display:grid;gap:6px}
+.saque-linha{display:grid;grid-template-columns:150px auto minmax(0,1fr);align-items:center;gap:12px;padding:6px 10px;border-radius:10px;border:1px solid rgba(233,223,198,.1);background:rgba(0,0,0,.22)}
+.saque-linha b{color:var(--rc);font-weight:800;font-size:14.5px}
+.saque-linha small{color:#8f8877;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid var(--borda);border-radius:8px;overflow:hidden}
+.seg label{position:relative;padding:5px 11px;cursor:pointer;font-weight:800;font-size:13px;color:#a9a18e;border-left:1px solid var(--borda)}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.seg label.on{background:rgba(255,255,255,.12);color:#fff}
+.seg label.on.vender{background:rgba(214,169,62,.32);color:#ffe7a8}
+.seg label.on.excluir{background:rgba(180,60,50,.32);color:#ffb7ac}
+.seg label:focus-within{outline:2px solid var(--ouro);outline-offset:-2px}
+.acoes-auto{display:flex;flex-wrap:wrap;gap:8px}
+.venda-resumo{margin-top:10px;font-size:13.5px;color:#a9a18e}.venda-resumo b{color:#ffe7a8}
+.venda-resumo button{font:800 13px "Alegreya Sans",sans-serif;background:none;border:0;color:var(--ouro);text-decoration:underline;cursor:pointer;padding:0}
+@media(max-width:760px){.saque-linha{grid-template-columns:minmax(0,1fr) auto}.saque-linha small{grid-column:1 / -1}}

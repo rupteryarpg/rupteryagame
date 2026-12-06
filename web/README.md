@@ -115,12 +115,16 @@ um Worker mantém a simulação rodando (o navegador para de desenhar, mas o her
   automática também no modo manual.
 - **Habilidades:** para cada habilidade do herói atual, ligar ou desligar e o mínimo de monstros para usar
   (encostando, à vista, juntos num ponto, à frente ou perto, conforme a habilidade). O ataque básico é sempre usado.
-- **Saque:** o que o herói guarda: poções e elixires, materiais (ossos, velas, ectoplasma) e equipamento por raridade
-  (comum, incomum, raro, épico, lendário). O que está desmarcado é excluído assim que cai. Um botão exclui da mochila
-  o que já está lá e ficou desmarcado.
+- **Saque e venda automática:** para poções e elixires, materiais (ossos, velas, ectoplasma) e cada raridade de
+  equipamento (comum, incomum, raro, épico, lendário), escolha **Guardar**, **Vender** ou **Excluir**.
+  - **Vender:** o item cai e, quando o herói pega, vira ouro na hora, sem ocupar a mochila.
+  - **Excluir:** o item nem cai.
+  - Dois botões fazem o mesmo com o que já está na mochila: vender o que está em Vender e excluir o que está em Excluir.
+  - Preço de venda: comum 8, incomum 20, raro 50, épico 140, lendário 450; poção 6, elixir 90; osso 3, vela 4,
+    ectoplasma 30. A aba mostra quantos itens já foram vendidos e por quanto.
 
-As regras ficam salvas com o progresso. Na mochila, **Excluir** apaga o item de vez (pede um segundo clique); ele não
-cai no chão.
+As regras ficam salvas com o progresso. Na mochila, cada item mostra quanto vale; **Vender** troca por ouro (épico e
+lendário pedem um segundo clique) e **Excluir** apaga o item de vez (pede um segundo clique); ele não cai no chão.
 
 ## Caçada em dupla
 
