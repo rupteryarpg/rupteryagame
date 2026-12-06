@@ -500,6 +500,13 @@ const ALCANCE_DESC = {
 // cada habilidade abre num nível do herói: a 1ª desde o começo, a 2ª no nível 3, a 3ª no 5 e a suprema no 8
 const DESBLOQUEIO = [1, 3, 5, 8];
 const liberada = (i, n = heroi.nome) => SAVE.nivel[n].lv >= DESBLOQUEIO[i];
+const VEL_ATAQUE_BASICO = {Mago:1.15, Cowboy:1.12, Monge:1.18, Guerreiro:1.15, Arqueira:1.10, Druida:1.15, Ninja:1.18};
+function tocarAtaqueBasico(clip, fade = .1, extra = 1) {
+  const dur = heroi.anim.tocar(clip, fade), vel = (VEL_ATAQUE_BASICO[heroi.nome] || 1) * extra;
+  const chave = heroi.anim.camadas && heroi.anim.cima === clip ? 'U:' + clip : clip;
+  const acao = heroi.anim.a[chave] || heroi.anim.a[clip]; if (acao) acao.timeScale = vel;
+  return {dur, vel};
+}
 const pronto = Object.fromEntries(HEROIS.map(n => [n, [0, 0, 0, 0]]));
 let avisoMana = 0, avisoTrava = 0;
 function usar(i) {
@@ -647,8 +654,8 @@ function atirar() {
   if (!H.vivo || heroi.nome !== 'Cowboy' || ocupadoCow() || T < C.prox) return false;
   if (C.balas <= 0) { recarregar(); return false; }
   H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.1;
-  const cabeca = C.balas === 1; C.balas--; C.prox = T + .27; hudBalas();
-  heroi.anim.tocar('Shoot');
+  const cabeca = C.balas === 1, vel = VEL_ATAQUE_BASICO.Cowboy; C.balas--; C.prox = T + .27 / vel; hudBalas();
+  tocarAtaqueBasico('Shoot');
   const o = muzzle(), dir = frente(H.rot), {alvo, perto} = alvoNaLinha(o, dir, ALCANCE.Cowboy.basico);
   const fim = o.clone().addScaledVector(dir, alvo ? perto : ALCANCE.Cowboy.basico); fim.y = alvo ? o.y * .85 : o.y;
   tracer(o, fim); flash(o); FX.faiscas(o, 'tiro', 4, 1.2, dir);
@@ -738,8 +745,8 @@ function lancarFogo(alvo) {
   if (!H.vivo || heroi.nome !== 'Mago' || Mg.ocupado > T) return false;
   H.rot = H.alvoRot = angulo(alvo); let p = noAlcance(alvo, ALCANCE.Mago.basico, 1.2);
   if (Math.hypot(p.x - H.pos.x, p.z - H.pos.z) < 1.2) p = H.pos.clone().addScaledVector(frente(H.rot), 4);
-  Mg.ocupado = T + heroi.anim.tocar('Cast');
-  agendar(META.Mago.clips.Cast.release_s, () => {
+  const {dur, vel} = tocarAtaqueBasico('Cast'); Mg.ocupado = T + dur / vel;
+  agendar(META.Mago.clips.Cast.release_s / vel, () => {
     if (!H.vivo || heroi.nome !== 'Mago') return;
     const o = heroi.sock('OrbSocket').getWorldPosition(new THREE.Vector3()), forte = Mg.buff > T;
     const b = new THREE.Vector3(p.x, .55, p.z); FX.clarao(o, .9, 'fogo', .15); FX.estrelas(o, 'fogo', 2, .15, .3, .3);
@@ -919,8 +926,7 @@ function palmas() {
   Mo.combo = T - Mo.fimGolpe < .55 ? (Mo.combo + 1) % 3 : 0;
   const clip = ['Palm1', 'Palm2', 'Palm3'][Mo.combo], ev = META.Monge.clips[clip];
   virarParaMira();
-  const dur = heroi.anim.tocar(clip, .05), vel = ouroAtivo() ? 1.25 : 1;
-  heroi.anim.a[clip].timeScale = vel;
+  const ouro = ouroAtivo(), {dur, vel} = tocarAtaqueBasico(clip, .05, ouro ? 1.25 : 1);
   Mo.ocupado = T + dur * .74 / vel; Mo.preso = T + dur * .5 / vel; Mo.fimGolpe = Mo.ocupado;
   const combo = Mo.combo;
   agendar(ev.hit_s / vel, () => {
@@ -1048,9 +1054,9 @@ function golpeEspada() {
   Gu.combo = T - Gu.fimGolpe < .6 ? (Gu.combo + 1) % 3 : 0;
   const clip = ['Slash1', 'Slash2', 'Slash3'][Gu.combo], ev = META.Guerreiro.clips[clip], combo = Gu.combo;
   virarParaMira();
-  const dur = heroi.anim.tocar(clip, .05);
-  Gu.ocupado = T + dur * .76; Gu.preso = T + dur * .45; Gu.fimGolpe = Gu.ocupado;
-  agendar(ev.hit_s, () => {
+  const {dur, vel} = tocarAtaqueBasico(clip, .05);
+  Gu.ocupado = T + dur * .76 / vel; Gu.preso = T + dur * .45 / vel; Gu.fimGolpe = Gu.ocupado;
+  agendar(ev.hit_s / vel, () => {
     if (heroi.nome !== 'Guerreiro' || !H.vivo) return;
     if (combo < 2) { arcoEspada(H.pos, H.rot + (combo ? .5 : -.5), 2.1, .95, 'aco', 1, .24, 0, .42, combo ? -1 : 1); golpeCone(ev.range_m, 62, 26, .8); }
     else { const p = H.pos.clone().addScaledVector(frente(H.rot), 1.4); arcoEspada(H.pos, H.rot, 2.5, .5, '#fff4d8', .6);
@@ -1190,9 +1196,9 @@ function rumoMira(de) { const d = new THREE.Vector3(H.mira.x - de.x, 0, H.mira.z
 function flechaTiro() {
   if (!H.vivo || heroi.nome !== 'Arqueira' || ocupadaAr() || T < Ar.prox) return false;
   H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.4;
-  const ev = META.Arqueira.clips.Shoot, dur = heroi.anim.tocar('Shoot');
-  Ar.prox = T + dur * .8;
-  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(), d = rumoMira(o); dispararFlecha(o, d, {dano:38, alcance:ALCANCE.Arqueira.basico}); FX.faiscas(o, 'luz', 3, .6, d); });
+  const ev = META.Arqueira.clips.Shoot, {dur, vel} = tocarAtaqueBasico('Shoot');
+  Ar.prox = T + dur * .8 / vel;
+  agendar(ev.release_s / vel, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(), d = rumoMira(o); dispararFlecha(o, d, {dano:38, alcance:ALCANCE.Arqueira.basico}); FX.faiscas(o, 'luz', 3, .6, d); });
   return true;
 }
 // 2: tiro de recuo — atira uma flecha forte no alvo (55, empurra e deixa lento) e salta 4,5 m para trás, intocável no ar
@@ -1285,8 +1291,8 @@ function pontoGema() { const s = heroi.sock('GemSocket'); return s ? s.getWorldP
 function espinho() {
   if (!H.vivo || heroi.nome !== 'Druida' || ocupadaDr()) return false;
   H.rot = H.alvoRot = angulo(H.mira);
-  Dr.ocupado = T + heroi.anim.tocar('Cast') * .9;
-  agendar(META.Druida.clips.Cast.release_s, () => {
+  const {dur, vel} = tocarAtaqueBasico('Cast'); Dr.ocupado = T + dur * .9 / vel;
+  agendar(META.Druida.clips.Cast.release_s / vel, () => {
     if (heroi.nome !== 'Druida' || !H.vivo) return;
     const o = pontoGema(), d = rumoMira(o); FX.clarao(o, .8, 'natureza', .14); o.y = 1.1; FX.folhas(o, 3, .1, .6);
     dispararFlecha(o, d, {dano:34, vel:17, alcance:ALCANCE.Druida.basico, espinho:true, cor:'#b8ff9a'});
@@ -1442,9 +1448,9 @@ function adagas() {
   Nj.combo = T - Nj.fimGolpe < .5 ? (Nj.combo + 1) % 3 : 0;
   const clip = ['Stab1', 'Stab2', 'Stab3'][Nj.combo], ev = META.Ninja.clips[clip], combo = Nj.combo;
   virarParaMira();
-  const dur = heroi.anim.tocar(clip, .04);
-  Nj.ocupado = T + dur * .72; Nj.preso = T + dur * .4; Nj.fimGolpe = Nj.ocupado;
-  agendar(ev.hit_s, () => {
+  const {dur, vel} = tocarAtaqueBasico(clip, .04);
+  Nj.ocupado = T + dur * .72 / vel; Nj.preso = T + dur * .4 / vel; Nj.fimGolpe = Nj.ocupado;
+  agendar(ev.hit_s / vel, () => {
     if (heroi.nome !== 'Ninja' || !H.vivo) return;
     const pal = envenenado() ? 'veneno' : 'aco';
     cortesNinja(H.pos, H.rot, combo, pal);
@@ -2719,7 +2725,7 @@ function renderMontaria() {
 }
 function renderHabilidades() {
   const n = heroi.nome;
-  return `<h2>Habilidades ${DO(n)}</h2><div class="dica" style="margin-top:0">Alcance do ataque básico: <b>${ALCANCE[n].basico} m</b>. Cowboy e Arqueira têm o maior alcance.</div><div class="cartoes">${HAB[n].map((h, i) => { const ok = liberada(i, n);
+  return `<h2>Habilidades ${DO(n)}</h2><div class="dica" style="margin-top:0">Alcance do ataque básico: <b>${ALCANCE[n].basico} m</b> · velocidade: <b>+${Math.round((VEL_ATAQUE_BASICO[n] - 1) * 100)}%</b>. Cowboy e Arqueira têm o maior alcance.</div><div class="cartoes">${HAB[n].map((h, i) => { const ok = liberada(i, n);
     return `<div class="cartao${h.sup ? ' sup' : ''}${ok ? '' : ' fechada'}"><span class="ico">${h.ico}</span>
     <div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4><p>${DESC[n][i]}</p><div class="meta">${h.tecla} · ${ALCANCE_DESC[n][i]} · recarga ${h.cd ? h.cd + ' s' : 'nenhuma'} · ${CUSTO[n][i] ? CUSTO[n][i] + ' de mana' : 'sem custo'}</div>
     ${ok ? '' : `<div class="abre">Abre no nível ${DESBLOQUEIO[i]} (${ART(n)} ${n} está no ${SAVE.nivel[n].lv})</div>`}</div><span></span></div>`; }).join('')}</div>
