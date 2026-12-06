@@ -23,6 +23,14 @@ o herói continua onde estava.
 
 O modo automático nunca atravessa portal sozinho (e se afasta deles); quem troca de mapa é sempre o jogador.
 
+Regras dos mapas (valem para os próximos também):
+
+- **Sem neblina:** nenhum mapa tem neblina de distância nem névoa rasteira; o cenário fica limpo até a borda.
+- **Luzes:** casas, taverna, ferraria e muro não iluminam o chão (as janelas e a forja só brilham). Iluminam os postes,
+  as fogueiras, as velas, os portais e as covas abertas. Só fogo e vela tremulam; lanternas ficam firmes.
+  O jogo acende no máximo 5 luzes de cada vez (as mais perto da câmera); quando uma troca por outra, a troca é suave,
+  sem acender e apagar de repente.
+
 ### Floresta dos Goblins
 
 | Goblin | Vida | Golpe | Velocidade | Jeito |

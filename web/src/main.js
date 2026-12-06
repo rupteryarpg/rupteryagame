@@ -32,7 +32,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, TOQUE ? 1.5 : 1.75));
 renderer.shadowMap.enabled = false; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const CEU = new THREE.Color('#0e121c'), CEU_SANGUE = new THREE.Color('#320a0e'), CEU_RAIO = new THREE.Color('#8fa2c8'); // o céu de cada mapa vem de MAPAS
-scene.background = CEU.clone(); scene.fog = new THREE.Fog(CEU.clone(), 13, 34);
+scene.background = CEU.clone(); // sem neblina: os mapas ficam limpos até a borda
 const camera = new THREE.PerspectiveCamera(42, 1, .1, 120);
 const HEMI = {cor:'#5d6ea2', forca:.62, heroi:1.4};
 const hemi = new THREE.HemisphereLight(HEMI.cor, '#1d1b15', HEMI.forca); scene.add(hemi);
@@ -102,15 +102,15 @@ function criar(nome) {
 // Cada mapa tem o próprio kit de cenário, céu, luz e inimigos; o ComumKit (portais e a dinamite do Cowboy) vale para todos.
 const MAPAS = {
   cidade: {nome:'Cidade de Rupterya', titulo:'Cidade', kits:['CidadeKit'], inimigos:[], chao:'#4d6a35', portal:'#7fd4ff',
-    ceu:'#b98c78', neblina:[24, 56], hemi:{cor:'#ffe2c6', baixo:'#4a3b2a', forca:.95}, sol:{cor:'#ffd2a4', forca:1.3, dx:-11, dz:-4}, heroi:.8,
-    nevoa:null, raios:false, centro:[0, 4.6]},
+    ceu:'#b98c78', hemi:{cor:'#ffe2c6', baixo:'#4a3b2a', forca:.95}, sol:{cor:'#ffd2a4', forca:1.3, dx:-11, dz:-4}, heroi:.8,
+    raios:false, centro:[0, 4.6]},
   cemiterio: {nome:'Cemitério dos Esqueletos', titulo:'Cemitério', kits:['CemiterioKit'], inimigos:['Esqueleto'], chao:'#2b3426', portal:'#7dffa8', nivel:1,
-    ceu:'#0e121c', neblina:[13, 34], hemi:{cor:'#5d6ea2', baixo:'#1d1b15', forca:.62}, sol:{cor:'#9fb4ff', forca:.95, dx:-9, dz:-7}, heroi:1.4,
-    nevoa:{cor:'#7f90b8', op:.15}, raios:true, centro:[0, 3],
+    ceu:'#0e121c', hemi:{cor:'#5d6ea2', baixo:'#1d1b15', forca:.62}, sol:{cor:'#9fb4ff', forca:.95, dx:-9, dz:-7}, heroi:1.4,
+    raios:true, centro:[0, 3],
     onda:{nome:'Noite', primeira:'Os mortos acordam…', pausar:'Pausar mortos', soltar:'Soltar mortos', cheio:'Todas as covas estão abertas'}},
   floresta: {nome:'Floresta dos Goblins', titulo:'Floresta', kits:['FlorestaKit'], inimigos:['Goblin', 'GoblinFacas', 'GoblinBruto'], chao:'#2f4a26',
-    portal:'#b6ff6a', nivel:4, ceu:'#7fa596', neblina:[19, 46], hemi:{cor:'#e2f2d6', baixo:'#2c3a1f', forca:.9}, sol:{cor:'#fff0c8', forca:1.35, dx:-8, dz:-9},
-    heroi:.8, nevoa:{cor:'#e8f4dc', op:.07}, raios:false, centro:[0, .6],
+    portal:'#b6ff6a', nivel:4, ceu:'#7fa596', hemi:{cor:'#e2f2d6', baixo:'#2c3a1f', forca:.9}, sol:{cor:'#fff0c8', forca:1.35, dx:-8, dz:-9},
+    heroi:.8, raios:false, centro:[0, .6],
     onda:{nome:'Onda', primeira:'Os goblins saem das tendas!', pausar:'Pausar goblins', soltar:'Soltar goblins', cheio:'Nenhuma tenda livre agora'}},
 };
 let MAPA = {tiles:[], itens:[], covas:[], tendas:[], portais:[], colisao:{circulos:[], caixas:[]}, limites:{x:14.3, z:12.3}, inicio:[0, 4.6, Math.PI]};
@@ -139,7 +139,7 @@ function luzDoKit(nome, x, z, r, s, y0 = 0) {
   for (const L of kit[nome]?.info.lights || []) {
     const lx = L.pos[0] * s, ly = L.pos[2] * s, lz = -L.pos[1] * s, c = Math.cos(r), sn = Math.sin(r);
     luzesMapa.push({pos:new THREE.Vector3(x + lx * c + lz * sn, y0 + ly, z - lx * sn + lz * c), cor:new THREE.Color(L.color), alcance:L.range * 1.6,
-      forca:L.color === '#ffb24a' ? 2.2 : L.color === '#ffd27a' ? 3.2 : L.color === '#ffcf7a' ? 2.2 : 2.6, pisca:!['#7dffa8', '#ffcf7a', '#9dff5a'].includes(L.color),
+      forca:L.color === '#ffb24a' ? 2.2 : L.color === '#ffd27a' ? 3.2 : L.color === '#ffcf7a' ? 2.2 : 2.6, pisca:['#ffb24a', '#ff8a2a', '#ff3b2a'].includes(L.color),
       fase:Math.random() * 9, desde:L.from_s, cova:null});
   }
 }
@@ -188,7 +188,7 @@ function desmontarMapa() {
     o.traverse(q => { if (q.userData.descartar) { q.geometry.dispose(); q.material.dispose(); } });
   }
   for (const p of portais) p.tag.remove();
-  covas.length = 0; tendas.length = 0; luzesMapa.length = 0; corvos.length = 0; portais.length = 0;
+  covas.length = 0; tendas.length = 0; luzesMapa.length = 0; corvos.length = 0; portais.length = 0; zerarLuzes();
 }
 // ---- portais: o arco vem do kit; o redemoinho da cor do destino é um shader no vão do arco
 function matPortal(cor, centro) {
@@ -239,42 +239,35 @@ function atualizarPortais() {
     }
   }
 }
-// pool de luzes do cenário: as mais perto da câmera acendem (o número de luzes nunca muda)
-const poolLuz = [0, 1, 2, 3, 4].map(() => { const l = new THREE.PointLight('#fff', 0, 6, 1.6); scene.add(l); return l; });
-function luzesDoCenario() {
+// pool de luzes do cenário: as mais perto da câmera acendem (o número de luzes nunca muda). Uma luz que já está acesa
+// tem preferência sobre outra quase tão perto, e a troca acontece em fade, para nada ficar piscando quando a câmera anda.
+const poolLuz = [0, 1, 2, 3, 4].map(() => { const l = new THREE.PointLight('#fff', 0, 6, 1.6); scene.add(l); return {l, L:null, k:0}; });
+function zerarLuzes() { for (const s of poolLuz) { if (s.L) s.L.slot = null; s.L = null; s.k = 0; s.l.intensity = 0; } }
+function luzesDoCenario(dt) {
   for (const L of luzesMapa) {
     let f = L.forca;
     if (L.cova) { const c = L.cova; f = c.estado === 'fechada' ? 0 : 3.2 * Math.min(1, Math.max(0, (T - c.t0 - c.burst) / .3)) * (0.85 + .15 * Math.sin(T * 7 + c.id)); }
     else if (L.portal) f *= .85 + .15 * Math.sin(T * 3.1);
     else if (L.pisca) f *= .86 + .1 * Math.sin(T * 13 + L.fase) + .06 * Math.sin(T * 29 + L.fase * 2);
-    L.agora = f; L.d = L.pos.distanceToSquared(alvoCam) / Math.max(.2, f);
+    L.agora = f; L.d = L.pos.distanceToSquared(alvoCam) / Math.max(.2, f) * (L.slot ? .6 : 1);
   }
-  const best = luzesMapa.filter(L => L.agora > .01).sort((a, b) => a.d - b.d).slice(0, poolLuz.length);
-  poolLuz.forEach((l, i) => { const L = best[i]; if (!L) { l.intensity = 0; return; } l.position.copy(L.pos); l.color.copy(L.cor); l.distance = L.alcance; l.intensity = L.agora; });
+  const quer = new Set(luzesMapa.filter(L => L.agora > .01).sort((a, b) => a.d - b.d).slice(0, poolLuz.length));
+  for (const s of poolLuz) if (s.L && !quer.has(s.L)) { s.k -= dt * 3; if (s.k <= 0) { s.L.slot = null; s.L = null; s.k = 0; } }
+  for (const L of quer) if (!L.slot) { const s = poolLuz.find(q => !q.L); if (s) { s.L = L; L.slot = s; s.k = 0; } }
+  for (const s of poolLuz) {
+    if (!s.L) { s.l.intensity = 0; continue; }
+    if (quer.has(s.L)) s.k = Math.min(1, s.k + dt * 3);
+    s.l.position.copy(s.L.pos); s.l.color.copy(s.L.cor); s.l.distance = s.L.alcance; s.l.intensity = s.L.agora * s.k;
+  }
 }
 
-// ---------------------------------------------------------------- névoa rasteira (planos com textura de ruído; cor e força vêm do mapa)
-const nevoa = [];
-let nevoaLigada = true;
-(function () {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
-  for (let i = 0; i < 70; i++) { const x = Math.random() * 256, y = Math.random() * 256, r = 18 + Math.random() * 46, gr = g.createRadialGradient(x, y, 0, x, y, r);
-    gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
-  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  for (let k = 0; k < 2; k++) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(90, 80).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:tex.clone(), color:'#7f90b8', transparent:true, opacity:.15, depthWrite:false, fog:false}));
-    m.material.map.wrapS = m.material.map.wrapT = THREE.RepeatWrapping; m.material.map.repeat.set(5.8, 5.3); m.position.y = .2 + k * .32; m.renderOrder = 5;
-    scene.add(m); nevoa.push({m, vx:(k % 2 ? 1 : -1) * (.004 + k * .002), vz:.003 * (k - 1.5)});
-  }
-})();
-function mostrarNevoa() { for (const n of nevoa) { n.m.visible = nevoaLigada && !!CFG.nevoa; if (CFG.nevoa) { n.m.material.color.set(CFG.nevoa.cor); n.m.material.opacity = CFG.nevoa.op; } } }
-// céu, neblina e luz do mapa atual
+// céu e luz do mapa atual (nenhum mapa tem neblina)
 const SOL = {dx:-9, dz:-7};
 function aplicarClima() {
-  CEU.set(CFG.ceu); scene.background.copy(CEU); scene.fog.color.copy(CEU);
+  CEU.set(CFG.ceu); scene.background.copy(CEU);
   HEMI.cor = CFG.hemi.cor; HEMI.forca = CFG.hemi.forca; hemi.color.set(HEMI.cor); hemi.groundColor.set(CFG.hemi.baixo); hemi.intensity = HEMI.forca;
   lua.color.set(CFG.sol.cor); lua.intensity = CFG.sol.forca; SOL.dx = CFG.sol.dx; SOL.dz = CFG.sol.dz; luzHeroi.intensity = CFG.heroi;
-  chao.material.color.set(CFG.chao); mostrarNevoa();
+  chao.material.color.set(CFG.chao);
   raioT = 0; proxRaio = T + 9;
   document.title = `Rupterya · ${CFG.nome}`;
   canvas.setAttribute('aria-label', `${CFG.nome} em 3D, visto de cima`);
@@ -1220,7 +1213,6 @@ $('#bSombra').addEventListener('click', () => {
   $('#bSombra').classList.toggle('on', on); $('#bSombra').setAttribute('aria-pressed', on);
 });
 $('#bBrilho').addEventListener('click', () => { bloom.enabled = !bloom.enabled; $('#bBrilho').classList.toggle('on', bloom.enabled); $('#bBrilho').setAttribute('aria-pressed', bloom.enabled); });
-$('#bNevoa').addEventListener('click', () => { nevoaLigada = !nevoaLigada; mostrarNevoa(); $('#bNevoa').classList.toggle('on', nevoaLigada); $('#bNevoa').setAttribute('aria-pressed', nevoaLigada); });
 $('#bReviver').addEventListener('click', reviver);
 $('#autoBtn').addEventListener('click', () => alternarAuto());
 let dica = true; function esconderDica() { if (dica) { dica = false; mensagem('', 0); } }
@@ -2539,16 +2531,14 @@ function desenhar(dt) {
   limitarCamera();
   const sx = tremor > 0 ? (Math.random() - .5) * tremor * .5 : 0, sz = tremor > 0 ? (Math.random() - .5) * tremor * .5 : 0;
   camera.position.set(alvoCam.x + sx, dist * CAM.sen, alvoCam.z + dist * CAM.cos + sz); camera.lookAt(alvoCam.x + sx, .8, alvoCam.z + sz);
-  scene.fog.near = dist + CFG.neblina[0] - 10.5; scene.fog.far = dist + CFG.neblina[1] - 10.5; // a neblina acompanha a distância da câmera
   lua.position.set(alvoCam.x + SOL.dx, 15, alvoCam.z + SOL.dz); lua.target.position.copy(alvoCam);
   const r = raioT > 0 ? (raioT > .45 ? 1 : raioT > .3 ? 0 : raioT > .22 ? .7 : 0) : 0;
   const ceu = CEU.clone().lerp(CEU_SANGUE, ceuSangue).lerp(CEU_RAIO, r * .55);
-  scene.background.copy(ceu); scene.fog.color.copy(ceu);
+  scene.background.copy(ceu);
   hemi.intensity = HEMI.forca + r * 2.2; hemi.color.set(HEMI.cor).lerp(new THREE.Color('#c04a38'), ceuSangue * .6);
   if (Math.abs(ceuSangue - ceuMostrado) > .004) { ceuMostrado = ceuSangue; $('#ceu').style.opacity = ceuSangue.toFixed(3); $('#ceuTint').style.opacity = ceuSangue.toFixed(3); }
   luzHeroi.position.set(H.pos.x, 2.6, H.pos.z + .6);
-  for (const n of nevoa) { n.m.material.map.offset.x += n.vx * dt; n.m.material.map.offset.y += n.vz * dt; n.m.position.x = alvoCam.x; n.m.position.z = alvoCam.z; }
-  luzesDoCenario();
+  luzesDoCenario(dt);
   efeitosFogo();
   composer.render(dt);
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -2619,7 +2609,7 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
     palmas, cemPalmas, saltoPalma, corpoDourado,
     inv:{save:() => SAVE, pegar, vender, destinoSaque, preco, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
     olhoMorto, novaNoite, ferir, reviver, T:() => T, alternarPausa, setDist:d => dist = d, congelar:v => congelado = v, passo, simular, semRecarga:v => semRecarga = v,
-    renderer, scene, camera, noite:() => noite, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, nevoa, bloom},
+    renderer, scene, camera, noite:() => noite, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, bloom},
     auto:{AUTO, alternar:alternarAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};
 })();
 }

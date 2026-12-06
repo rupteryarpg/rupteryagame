@@ -1,4 +1,5 @@
 """Kit da cidade (ponto de partida), estilo Synty visto de cima: cada peça é um Builder com uma cor da paleta por face.
+Casas, taverna, ferraria e muro não têm luz própria (só o brilho das janelas e da forja); só os postes iluminam.
 Unidades em metros, Z para cima, frente da peça para -Y (no jogo, frente = +z, para a câmera). Pisos de 2 x 2 m com topo em z = 0.
 PIECES: nome -> fn() que devolve (Builder, meta). meta pode ter 'lights' (posição local, cor e alcance)."""
 import math
@@ -374,7 +375,7 @@ def house_01():
     chimney(B, 1.15, 0.7, zw + 0.6, zr + 0.75)
     cbox(B, 'lantern', (0.72, -hy - 0.12, 2.25), (0.06, 0.24, 0.06), 'iron')
     lantern(B, (0.72, -hy - 0.25, 2.02), 0.75)
-    return B, {'lights': [{'pos': [0, -hy - 0.8, 1.6], 'color': '#ffcf7a', 'range': 4.5}], 'footprint': [4.3, 4.1]}
+    return B, {'footprint': [4.3, 4.1]}
 
 
 def house_02():
@@ -452,7 +453,7 @@ def house_02():
     cbox(B, 'win', Fg(0, 0.05, z2 + 1.05), (0.56, 0.06, 0.56), 'beam', R=Rg @ ry(math.pi / 4))
     cbox(B, 'glass', Fg(0, 0.08, z2 + 1.05), (0.4, 0.04, 0.4), 'glow_window', R=Rg @ ry(math.pi / 4))
     chimney(B, hx - 0.05, 0.9, 1.0, zr + 0.55, s=0.5)
-    return B, {'lights': [{'pos': [0.5, -hy - 0.9, 1.4], 'color': '#ffcf7a', 'range': 4.5}], 'footprint': [4.3, 4.9]}
+    return B, {'footprint': [4.3, 4.9]}
 
 
 def tavern():
@@ -535,8 +536,7 @@ def tavern():
         barrel(B, (x, y, 0.0), s)
     barrel(B, (-1.8, -hy - 0.43, 0.84), 0.85, lying=False)
     bench(B, (2.4, -hy - 0.5, 0), 0.0)
-    return B, {'lights': [{'pos': [0, -hy - 1.0, 2.0], 'color': '#ffcf7a', 'range': 5.5}, {'pos': [-2.6, -hy - 0.8, 1.4], 'color': '#ffcf7a', 'range': 4}],
-               'footprint': [7.3, 5.6]}
+    return B, {'footprint': [7.3, 5.6]}
 
 
 def blacksmith():
@@ -621,7 +621,7 @@ def blacksmith():
     # carvão
     for k in range(10):
         gomo(B, 'coal', (-1.9 + g.uniform(-0.2, 0.25), -0.6 + g.uniform(-0.35, 0.35), 0.24 + g.uniform(0, 0.1)), (0.12, 0.1, 0.08), 'dark', ST, seed=40 + k)
-    return B, {'lights': [{'pos': [fx, fy - 0.2, 1.3], 'color': '#ff8a2a', 'range': 6.5}], 'footprint': [5.0, 5.9]}
+    return B, {'footprint': [5.0, 5.9]}
 
 
 # ------------------------------------------------------------------ praça
@@ -960,7 +960,7 @@ def wall_town(kind='wall'):
     cbox(B, 'pillar', (0, 0, 1.45), (0.78, 0.78, 0.12), by_normal('stone_l', 'stone_d'), ch=0.02)
     B.hull('pillar', [[sx * 0.3, sy * 0.3, 1.5] for sx in (-1, 1) for sy in (-1, 1)] + [[0, 0, 1.68]], by_normal('stone_l', 'stone_d'), ST)
     lantern(B, (0, 0, 1.92), 0.8)
-    return B, {'lights': [{'pos': [0, 0, 1.92], 'color': '#ffd27a', 'range': 5.0}]}
+    return B, {}
 
 
 def fence_wood():

@@ -32,3 +32,11 @@ habilidades só para Mago e Cowboy.
 Só árvores, tocos, cripta, estátua do anjo, pedras e gaiola têm colisor. Covas, lápides, cruzes, lajes, caixões, velas,
 crânios e lanternas são cenário (passa-se por cima); as covas só abrem e soltam esqueletos. A cerca é o limite do mapa.
 Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
+
+## Regras para os mapas novos (pedido do jogador)
+
+- **Sem neblina:** não colocar neblina de distância nem névoa rasteira em mapa nenhum.
+- **Câmera:** o jogo olha sempre de cima e de longe (60 graus, 17 a 30 m); construções altas perto do sul do mapa
+  tapam menos assim, mas vale evitar árvores grandes no meio do caminho do herói.
+- **Luzes:** casas e construções não têm luz própria (`lights` no meta); só postes, fogo, velas e portais.
+- **Colisão:** só o que é grande bloqueia (casas, árvores, pedras, tendas, fogueiras); objetos pequenos são cenário.
