@@ -3646,7 +3646,7 @@ function atualizar(dt) {
     const bt = `${bf.txt} · ${Math.ceil(resto)} s`; if ($('#buffTxt').textContent !== bt) $('#buffTxt').textContent = bt;
     for (const c of ['ouro', 'provoca', 'cura', 'veneno']) if ($('#buffBox').classList.contains(c) !== (bf.cls === c)) $('#buffBox').classList.toggle(c, bf.cls === c);
   }
-  const vivos = esqs.filter(e => !e.morto && !e.boneco).length;
+  const vivos = esqs.filter(e => !e.morto).length;
   const ot = CFG.inimigos.length ? `${vivos} NPCs no mapa · ${abatidos} abatidos` : 'Lugar seguro · portais ao norte';
   if ($('#campoInfo').textContent !== ot) $('#campoInfo').textContent = ot;
   if (msgT > 0) { msgT -= dt; if (msgT <= 0) $('#msg').style.opacity = 0; }
