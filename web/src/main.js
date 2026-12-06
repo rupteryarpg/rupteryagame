@@ -2064,21 +2064,21 @@ const RAR = {comum:{nome:'Comum', cor:'#b9b3a5'}, incomum:{nome:'Incomum', cor:'
   epico:{nome:'Épico', cor:'#c27aff'}, lendario:{nome:'Lendário', cor:'#ffb340'}};
 const TIPO = {arma:'Arma', cabeca:'Cabeça', colar:'Colar', capa:'Capa', peito:'Peito', secundaria:'Mão secundária', anel:'Anel', pernas:'Pernas',
   pes:'Pés', consumivel:'Consumível', material:'Material', pet:'Pet', montaria:'Montaria'};
-const ST_NOME = {vida:'vida', mana:'mana', dano:'% de dano', defesa:'% de defesa', vel:'% de velocidade', regen:'mana por segundo'};
+const ST_NOME = {vida:'vida', mana:'mana', dano:'% de dano', danoBase:'dano base', defesa:'% de defesa', vel:'% de velocidade', regen:'mana por segundo'};
 const fmtSt = (k, v) => `${v > 0 ? '+' : ''}${v}${ST_NOME[k][0] === '%' ? '' : ' '}${ST_NOME[k]}`;
 const ITENS = {
-  cajado_brasa:{nome:'Cajado de Brasa', tipo:'arma', classe:'Mago', rar:'incomum', ic:'SM_Item_Staff_Ember_01', st:{dano:10, mana:15}, txt:'Uma brasa que nunca apaga, presa em garras de carvalho.'},
-  cajado_ossuario:{nome:'Cajado do Ossuário', tipo:'arma', classe:'Mago', rar:'epico', ic:'SM_Item_Staff_Bone_01', st:{dano:22, mana:35}, txt:'Feito com os ossos de um necromante que perdeu a aposta.'},
-  revolver:{nome:'Revólver Cantor', tipo:'arma', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Revolver_01', st:{dano:10, vel:2}, txt:'Seis balas e uma canção triste para cada uma.'},
-  peacemaker:{nome:'Peacemaker de Prata', tipo:'arma', classe:'Cowboy', rar:'lendario', ic:'SM_Item_Revolver_Silver_01', st:{dano:28, vel:5}, txt:'Prata pura e cabo de marfim. Os mortos odeiam o brilho dela.'},
-  faixas:{nome:'Faixas do Punho de Ferro', tipo:'arma', classe:'Monge', rar:'incomum', ic:'SM_Item_Wraps_01', st:{dano:10, defesa:3}, txt:'Linho grosso e uma placa de ferro sobre os nós dos dedos.'},
-  manoplas_jade:{nome:'Manoplas de Jade', tipo:'arma', classe:'Monge', rar:'epico', ic:'SM_Item_Bracers_Jade_01', st:{dano:22, defesa:6}, txt:'Jade do templo da montanha. Cada golpe ecoa como um sino.'},
-  espada_longa:{nome:'Espada Longa', tipo:'arma', classe:'Guerreiro', rar:'incomum', ic:'SM_Item_Sword_Long_01', st:{dano:10, vida:10}, txt:'Aço bom, fio reto e um cabo que já conheceu muitas mãos.'},
-  lamina_juramento:{nome:'Lâmina do Juramento', tipo:'arma', classe:'Guerreiro', rar:'epico', ic:'SM_Item_Sword_Oath_01', st:{dano:22, defesa:4}, txt:'O fio dourado acende quando alguém precisa de proteção.'},
-  arco_longo:{nome:'Arco Longo', tipo:'arma', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Bow_Long_01', st:{dano:10, vel:3}, txt:'Teixo curvado no vapor e uma corda que nunca desafina.'},
-  arco_bosque:{nome:'Arco do Bosque Antigo', tipo:'arma', classe:'Arqueira', rar:'epico', ic:'SM_Item_Bow_Grove_01', st:{dano:22, vel:5}, txt:'Ainda brota folha nova nas pontas a cada primavera.'},
-  cajado_galho:{nome:'Cajado de Galho Vivo', tipo:'arma', classe:'Druida', rar:'incomum', ic:'SM_Item_Staff_Branch_01', st:{dano:8, mana:20}, txt:'Cortado de uma árvore que pediu para ir junto.'},
-  cajado_cristal:{nome:'Cajado do Cristal Verde', tipo:'arma', classe:'Druida', rar:'epico', ic:'SM_Item_Staff_Crystal_01', st:{dano:18, mana:40, regen:1}, txt:'O cristal guarda a luz de cem manhãs na floresta.'},
+  cajado_brasa:{nome:'Cajado de Brasa', tipo:'arma', classe:'Mago', rar:'incomum', ic:'SM_Item_Staff_Ember_01', st:{dano:10, danoBase:2, mana:15}, txt:'Uma brasa que nunca apaga, presa em garras de carvalho.'},
+  cajado_ossuario:{nome:'Cajado do Ossuário', tipo:'arma', classe:'Mago', rar:'epico', ic:'SM_Item_Staff_Bone_01', st:{dano:22, danoBase:4, mana:35}, txt:'Feito com os ossos de um necromante que perdeu a aposta.'},
+  revolver:{nome:'Revólver Cantor', tipo:'arma', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Revolver_01', st:{dano:10, danoBase:2, vel:2}, txt:'Seis balas e uma canção triste para cada uma.'},
+  peacemaker:{nome:'Peacemaker de Prata', tipo:'arma', classe:'Cowboy', rar:'lendario', ic:'SM_Item_Revolver_Silver_01', st:{dano:28, danoBase:5, vel:5}, txt:'Prata pura e cabo de marfim. Os mortos odeiam o brilho dela.'},
+  faixas:{nome:'Faixas do Punho de Ferro', tipo:'arma', classe:'Monge', rar:'incomum', ic:'SM_Item_Wraps_01', st:{dano:10, danoBase:2, defesa:3}, txt:'Linho grosso e uma placa de ferro sobre os nós dos dedos.'},
+  manoplas_jade:{nome:'Manoplas de Jade', tipo:'arma', classe:'Monge', rar:'epico', ic:'SM_Item_Bracers_Jade_01', st:{dano:22, danoBase:4, defesa:6}, txt:'Jade do templo da montanha. Cada golpe ecoa como um sino.'},
+  espada_longa:{nome:'Espada Longa', tipo:'arma', classe:'Guerreiro', rar:'incomum', ic:'SM_Item_Sword_Long_01', st:{dano:10, danoBase:2, vida:10}, txt:'Aço bom, fio reto e um cabo que já conheceu muitas mãos.'},
+  lamina_juramento:{nome:'Lâmina do Juramento', tipo:'arma', classe:'Guerreiro', rar:'epico', ic:'SM_Item_Sword_Oath_01', st:{dano:22, danoBase:4, defesa:4}, txt:'O fio dourado acende quando alguém precisa de proteção.'},
+  arco_longo:{nome:'Arco Longo', tipo:'arma', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Bow_Long_01', st:{dano:10, danoBase:2, vel:3}, txt:'Teixo curvado no vapor e uma corda que nunca desafina.'},
+  arco_bosque:{nome:'Arco do Bosque Antigo', tipo:'arma', classe:'Arqueira', rar:'epico', ic:'SM_Item_Bow_Grove_01', st:{dano:22, danoBase:4, vel:5}, txt:'Ainda brota folha nova nas pontas a cada primavera.'},
+  cajado_galho:{nome:'Cajado de Galho Vivo', tipo:'arma', classe:'Druida', rar:'incomum', ic:'SM_Item_Staff_Branch_01', st:{dano:8, danoBase:2, mana:20}, txt:'Cortado de uma árvore que pediu para ir junto.'},
+  cajado_cristal:{nome:'Cajado do Cristal Verde', tipo:'arma', classe:'Druida', rar:'epico', ic:'SM_Item_Staff_Crystal_01', st:{dano:18, danoBase:4, mana:40, regen:1}, txt:'O cristal guarda a luz de cem manhãs na floresta.'},
   chapeu_estrelado:{nome:'Chapéu Estrelado', tipo:'cabeca', classe:'Mago', rar:'incomum', ic:'SM_Item_Hat_Wizard_01', st:{mana:30}, txt:'As estrelas bordadas brilham mais perto da meia-noite.'},
   chapeu_xerife:{nome:'Chapéu do Xerife', tipo:'cabeca', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Hat_Cowboy_01', st:{vida:15, dano:3}, txt:'A estrela ainda vale alguma coisa, até no cemitério.'},
   chapeu_palha:{nome:'Chapéu de Palha', tipo:'cabeca', classe:'Monge', rar:'incomum', ic:'SM_Item_Hat_Straw_01', st:{vida:12, vel:3}, txt:'Trançado à mão no caminho para o templo.'},
@@ -2154,8 +2154,8 @@ const ITENS = {
   sandalias_cipo:{nome:'Sandálias de Cipó', tipo:'pes', classe:'Druida', rar:'comum', ic:'SM_Item_Sandals_Vine_01', st:{vel:4, mana:5}, txt:'Um cipó amarrado com jeito vale mais que bota de couro.'},
   botas_raiz:{nome:'Botas de Raiz', tipo:'pes', classe:'Druida', rar:'epico', ic:'SM_Item_Boots_Root_01', st:{vel:7, vida:15, regen:1}, txt:'As raízes se soltam do chão a cada passo. E pedem desculpa.'},
   // Ninja
-  adagas_gemeas:{nome:'Adagas Gêmeas', tipo:'arma', classe:'Ninja', rar:'incomum', ic:'SM_Item_Daggers_Twin_01', st:{dano:10, vel:3}, txt:'Um tantō para cortar e um kunai para cravar. Nunca brigam entre si.'},
-  presas_vibora:{nome:'Presas da Víbora', tipo:'arma', classe:'Ninja', rar:'epico', ic:'SM_Item_Daggers_Viper_01', st:{dano:22, vel:5}, txt:'As lâminas verdes ainda pingam. Ninguém sabe de quê.'},
+  adagas_gemeas:{nome:'Adagas Gêmeas', tipo:'arma', classe:'Ninja', rar:'incomum', ic:'SM_Item_Daggers_Twin_01', st:{dano:10, danoBase:2, vel:3}, txt:'Um tantō para cortar e um kunai para cravar. Nunca brigam entre si.'},
+  presas_vibora:{nome:'Presas da Víbora', tipo:'arma', classe:'Ninja', rar:'epico', ic:'SM_Item_Daggers_Viper_01', st:{dano:22, danoBase:4, vel:5}, txt:'As lâminas verdes ainda pingam. Ninguém sabe de quê.'},
   capuz_ninja:{nome:'Capuz da Sombra', tipo:'cabeca', classe:'Ninja', rar:'incomum', ic:'SM_Item_Hood_Ninja_01', st:{vida:10, vel:4}, txt:'Só os olhos ficam de fora. E eles não piscam.'},
   mascara_oni:{nome:'Máscara Oni', tipo:'cabeca', classe:'Ninja', rar:'lendario', ic:'SM_Item_Mask_Oni_01', st:{dano:12, vida:25, vel:5}, txt:'Chifres de ferro e um sorriso que os goblins veem nos pesadelos.'},
   gi_noturno:{nome:'Gi Noturno', tipo:'peito', classe:'Ninja', rar:'incomum', ic:'SM_Item_Gi_Night_01', st:{vida:18, vel:3}, txt:'Tingido sete vezes na tinta da lula. A lua nem acha.'},
@@ -2204,8 +2204,17 @@ const EQUIPAVEIS = Object.keys(ITENS).filter(k => TIPO[ITENS[k].tipo] && !['cons
 const PETS = ['corvo_vigia', 'caveira_flamejante', 'fantasminha'], MONTARIAS = ['caixao_voador', 'lapide_flutuante'];
 const CUSTO = {Mago:[0, 15, 25, 45], Cowboy:[0, 10, 20, 45], Monge:[0, 15, 20, 50], Guerreiro:[0, 15, 20, 45], Arqueira:[0, 10, 20, 45], Druida:[0, 20, 25, 50],
   Ninja:[0, 15, 20, 45]};
-// cada classe nasce com um jeito: o guerreiro aguenta mais, a arqueira é mais ligeira, a druida tem mais mana, o ninja é rápido e corta fundo
-const BASE_HEROI = {Guerreiro:{vida:40, defesa:10}, Arqueira:{vel:6}, Druida:{mana:20, regen:1}, Ninja:{vel:8, dano:5}};
+// Atributos de nível 1 e ganhos por nível. Dano base 30 é a referência das habilidades atuais.
+// Vida/dano/defesa crescem por classe; mana continua recebendo +10 por nível.
+const BASE_HEROI = {
+  Mago:     {vida:92, mana:130, danoBase:29, defesa:2, vidaPorNivel:8,  danoPorNivel:0.8, defesaPorNivel:0.35},
+  Cowboy:   {vida:108, mana:100, danoBase:32, defesa:5, vidaPorNivel:10, danoPorNivel:0.9, defesaPorNivel:0.45},
+  Monge:    {vida:128, mana:100, danoBase:30, defesa:10, vidaPorNivel:13, danoPorNivel:0.8, defesaPorNivel:0.65},
+  Guerreiro:{vida:145, mana:90,  danoBase:31, defesa:14, vidaPorNivel:16, danoPorNivel:0.8, defesaPorNivel:0.8},
+  Arqueira: {vida:98, mana:100, danoBase:31, defesa:3, vidaPorNivel:9,  danoPorNivel:0.9, defesaPorNivel:0.35, vel:6},
+  Druida:   {vida:108, mana:120, danoBase:28, defesa:7, vidaPorNivel:10, danoPorNivel:0.75,defesaPorNivel:0.5, regen:1},
+  Ninja:    {vida:102, mana:100, danoBase:33, defesa:5, vidaPorNivel:9,  danoPorNivel:1,   defesaPorNivel:0.4, vel:8}
+};
 const DESC = {
   Mago:['Projétil de fogo que explode no alvo.', 'Anel de gelo em volta: dano e mortos lentos.', 'Três orbes giram por 60 s e dobram o dano de fogo.',
     'Levita, o céu fica vermelho e 18 meteoros caem na área marcada.'],
@@ -2347,16 +2356,25 @@ async function carregarAtlas() {
   for (const el of document.querySelectorAll('.ic[data-ic]')) el.style.backgroundPosition = icPos(el.dataset.ic);
 }
 // ---- atributos
-let EST = {vidaMax:100, manaMax:100, dano:0, defesa:0, vel:0, regen:5};
+let EST = {vidaMax:100, manaMax:100, danoBase:30, dano:0, defesaBase:0, defesa:0, vel:0, regen:5};
 function somar(st, alvo) { for (const [k, v] of Object.entries(st || {})) alvo[k] = (alvo[k] || 0) + v; }
 function statsDe(n, comMontaria = montado) {
-  const lv = SAVE.nivel[n].lv, t = {vida:0, mana:0, dano:0, defesa:0, vel:0, regen:0};
-  somar(BASE_HEROI[n], t);
+  const lv = SAVE.nivel[n].lv, base = BASE_HEROI[n];
+  const t = {vida:0, mana:0, dano:0, danoBase:0, defesa:0, vel:0, regen:0};
   for (const id of Object.values(SAVE.equip[n])) if (id) somar(ITENS[id].st, t);
   if (SAVE.pet) somar(ITENS[SAVE.pet].st, t);
   if (comMontaria && SAVE.montaria) somar(ITENS[SAVE.montaria].st, t);
-  // cada nível acima do 1º: +12 de vida, +10 de mana e +2% de dano
-  return {vidaMax:100 + 12 * (lv - 1) + t.vida, manaMax:100 + 10 * (lv - 1) + t.mana, dano:t.dano + 2 * (lv - 1), defesa:Math.min(60, t.defesa), vel:t.vel, regen:5 + t.regen};
+  const danoBase = base.danoBase + (lv - 1) * base.danoPorNivel + t.danoBase;
+  const danoMult = Math.max(0, danoBase / 30) * (1 + t.dano / 100);
+  const defesaBase = base.defesa + (lv - 1) * base.defesaPorNivel;
+  return {
+    vidaMax:base.vida + (lv - 1) * base.vidaPorNivel + t.vida,
+    manaMax:base.mana + 10 * (lv - 1) + t.mana,
+    danoBase, danoPorNivel:base.danoPorNivel, danoEquipBase:t.danoBase,
+    dano:t.dano + (danoMult - 1) * 100,
+    defesaBase, defesaPorNivel:base.defesaPorNivel, defesaEquip:t.defesa,
+    defesa:Math.min(60, defesaBase + t.defesa), vel:(base.vel || 0) + t.vel, regen:5 + (base.regen || 0) + t.regen
+  };
 }
 function recalcular() {
   const antes = EST; EST = statsDe(heroi.nome);
@@ -2396,7 +2414,7 @@ function subiuNivel(n, de, para) {
   $('#subiuNv').textContent = `${n} · nível ${para}`;
   const toque = document.body.classList.contains('toque'), tecla = h => toque ? `botão ${h.curto || h.nome.split(' ')[0]}` : h.tecla;
   $('#subiuTxt').innerHTML = novas.map(i => `<span class="nova">${HAB[n][i].sup ? 'Suprema liberada' : 'Nova habilidade'}: <b>${HAB[n][i].nome}</b> · ${tecla(HAB[n][i])}</span>`).join('')
-    + `<span>+${12 * k} de vida · +${10 * k} de mana · +${2 * k}% de dano</span>`;
+    + `<span>+${BASE_HEROI[n].vidaPorNivel * k} de vida · +${10 * k} de mana · +${(BASE_HEROI[n].danoPorNivel * k).toFixed(1)} de dano base · +${(BASE_HEROI[n].defesaPorNivel * k).toFixed(1)}% de defesa</span>`;
   const el = $('#subiu'); el.hidden = false; el.classList.remove('mostra', 'longo'); void el.offsetWidth; el.classList.add('mostra'); el.classList.toggle('longo', novas.length > 0);
   hudTrava();
   for (const i of novas) { const h = document.querySelector(`.hab[data-i="${i}"]`); if (h) { h.classList.remove('abriu'); void h.offsetWidth; h.classList.add('abriu'); } }
@@ -2638,7 +2656,7 @@ function renderHabilidades() {
     <div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4><p>${DESC[n][i]}</p><div class="meta">${h.tecla} · recarga ${h.cd ? h.cd + ' s' : 'nenhuma'} · ${CUSTO[n][i] ? CUSTO[n][i] + ' de mana' : 'sem custo'}</div>
     ${ok ? '' : `<div class="abre">Abre no nível ${DESBLOQUEIO[i]} (${ART(n)} ${n} está no ${SAVE.nivel[n].lv})</div>`}</div><span></span></div>`; }).join('')}</div>
     <div class="dica">As habilidades abrem com o nível do herói: a 2ª no nível ${DESBLOQUEIO[1]}, a 3ª no ${DESBLOQUEIO[2]} e a suprema no ${DESBLOQUEIO[3]}.
-      Cada nível também dá +12 de vida, +10 de mana e +2% de dano. A mana volta sozinha (${EST.regen.toFixed(0)} por segundo agora). Poções: tecla 5 (vida) e 6 (mana).</div>`;
+      A cada nível, esta classe ganha +${BASE_HEROI[n].vidaPorNivel} de vida, +10 de mana, +${BASE_HEROI[n].danoPorNivel} de dano base e +${BASE_HEROI[n].defesaPorNivel}% de defesa. A mana volta sozinha (${EST.regen.toFixed(0)} por segundo agora). Poções: tecla 5 (vida) e 6 (mana).</div>`;
 }
 function renderCacadas() {
   return `<h2>Caçadas</h2><div class="cartoes">${CACADAS.map(c => {
@@ -2656,9 +2674,9 @@ function renderPerfil() {
   return `<div class="perfil-topo"><div class="ret">${ic('Retrato_' + n)}</div><div><h2 style="margin:0">${n}</h2>
     <div class="tipo" style="color:#a9a18e">Nível ${nv.lv} · ${nv.xp} / ${precisa(nv.lv)} XP · faltam ${precisa(nv.lv) - nv.xp} para o nível ${nv.lv + 1}</div><div class="progresso"><i style="width:${nv.xp / precisa(nv.lv) * 100}%"></i></div>
     <div class="prox-habs">${HAB[n].map((h, i) => `<span class="${liberada(i, n) ? 'ok' : ''}">${h.nome} · nível ${DESBLOQUEIO[i]}</span>`).join('')}</div>
-    <div class="tipo" style="color:#8f8877">Bônus de nível: +${12 * (nv.lv - 1)} de vida · +${10 * (nv.lv - 1)} de mana · +${2 * (nv.lv - 1)}% de dano</div></div></div>
-    <div class="stats"><div>Vida máxima <b>${e.vidaMax}</b></div><div>Mana máxima <b>${e.manaMax}</b></div><div>Dano <b>+${e.dano}%</b></div>
-    <div>Defesa <b>${e.defesa}%</b></div><div>Velocidade <b>+${e.vel}%</b></div><div>Mana por segundo <b>${e.regen}</b></div>
+    <div class="tipo" style="color:#8f8877">Bônus de nível: +${BASE_HEROI[n].vidaPorNivel * (nv.lv - 1)} de vida · +${10 * (nv.lv - 1)} de mana · +${(BASE_HEROI[n].danoPorNivel * (nv.lv - 1)).toFixed(1)} de dano base · +${(BASE_HEROI[n].defesaPorNivel * (nv.lv - 1)).toFixed(1)}% de defesa</div></div></div>
+    <div class="stats"><div>Vida máxima <b>${e.vidaMax}</b></div><div>Mana máxima <b>${e.manaMax}</b></div><div>Dano base <b>${e.danoBase.toFixed(1)}</b></div>
+    <div>Bônus efetivo de dano <b>${e.dano >= 0 ? '+' : ''}${e.dano.toFixed(1)}%</b></div><div>Defesa base <b>${e.defesaBase.toFixed(1)}%</b></div><div>Defesa total <b>${e.defesa}%</b></div><div>Velocidade <b>+${e.vel}%</b></div><div>Mana por segundo <b>${e.regen}</b></div>
     <div>Pet <b>${SAVE.pet ? ITENS[SAVE.pet].nome : '—'}</b></div><div>Montaria <b>${SAVE.montaria ? ITENS[SAVE.montaria].nome : '—'}</b></div>
     <div>Abatidos com ${n} <b>${ab[n]}</b></div><div>Abatidos no total <b>${totalAbatidos()}</b></div><div>Esqueletos abatidos <b>${SAVE.stats.tipos.Esqueleto || 0}</b></div><div>Supremas usadas <b>${SAVE.stats.supremas}</b></div></div>
     <h2>Heróis</h2><div class="herois3">${HEROIS.map(h => `<button data-heroi="${h}" class="${h === n ? 'on' : ''}">${ic('Retrato_' + h)}<b>${h}</b><span class="tipo">Nível ${SAVE.nivel[h].lv}</span></button>`).join('')}</div>
