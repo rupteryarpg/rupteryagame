@@ -63,7 +63,7 @@ npm run preview    # serve o dist/ para conferir
 | WASD, setas | anda (Shift anda devagar) |
 | clique, 1 | ataque básico (clicar num monstro também o fixa como alvo) |
 | botão direito, 2, 3, Q, 4, F | habilidades (a 4 é a suprema) |
-| H | troca de herói: Mago, Cowboy e Monge |
+| H | troca de herói: Mago, Cowboy, Monge, Guerreiro, Arqueira e Druida (ou os botões no cartão do herói) |
 | **T** | **modo automático liga e desliga** |
 | **G** | **janela do grupo: convite e caçada em dupla** |
 | I ou B | mochila, equipamento e regras do automático (o jogo continua rodando) |
@@ -74,6 +74,53 @@ No celular, os botões ficam na tela e o cartão do herói tem os botões **Auto
 
 A câmera fica sempre de cima e de longe (estilo top-down, inclinada 60 graus). A roda do mouse só afasta ou aproxima
 dentro dessa faixa de longe, e a câmera para antes de mostrar além do chão do mapa.
+
+## Heróis
+
+São seis, cada um com nível, equipamento e regras do automático próprios. O jogo lembra o último herói usado.
+Cada herói baixa só quando é escolhido pela primeira vez (aparece "Chamando ..." enquanto chega); ao abrir, baixa
+só o herói que estava em uso.
+
+| Herói | 1 (clique) | 2 (botão dir. ou Espaço) | 3 (Q) | 4, suprema (F) |
+|---|---|---|---|---|
+| Mago | Bola de fogo | Gelo em área | Orbes de fogo | Chuva de meteoros |
+| Cowboy | Tiro (seis balas, R recarrega) | Mortal | Dinamite | Olho morto |
+| Monge | Palmas (combo) | Cem palmas | Salto da palma | Corpo dourado |
+| Guerreiro | Golpe de espada (combo de 3) | Provocar | Investida | Redemoinho de aço |
+| Arqueira | Flecha | Tiro de recuo | Leque de flechas | Chuva de flechas |
+| Druida | Espinho | Raízes | Cura | Ira da floresta |
+
+**Guerreiro** (espada e escudo; +40 de vida e +10% de defesa de base), o tanque:
+
+- **Provocar** (8 s de recarga, 15 de mana): bate a espada no escudo e ruge. Todo monstro a até 9 m larga quem estava
+  caçando e vai atrás do guerreiro por 6 s, um pouco mais rápido (um "!" vermelho fica em cima deles). Nesse tempo o
+  guerreiro leva 40% menos dano. Na dupla, o monstro provocado também larga o parceiro.
+- **Investida** (6 s, 20 de mana): corre até 6 m com o escudo na frente; quem está no caminho leva 35, é empurrado e
+  fica atordoado.
+- **Redemoinho de aço** (22 s, 45 de mana): três voltas com a espada aberta, 6 golpes de 30 a até 2,8 m. Dá para andar
+  devagar enquanto gira.
+
+**Arqueira** (arco longo; +6% de velocidade de base), ataca de longe:
+
+- **Flecha**: 38 de dano até 16 m. Dá para atirar andando (a parte de cima do corpo mira, as pernas andam).
+- **Tiro de recuo** (4 s, 10 de mana): uma flecha forte no alvo (55, empurra e deixa lento) e um salto de 4,5 m para
+  trás, sem levar dano no ar.
+- **Leque de flechas** (6 s, 20 de mana): cinco flechas num leque de 50 graus, 30 cada.
+- **Chuva de flechas** (24 s, 45 de mana): atira para o céu e caem 36 flechas num círculo de 4,5 m no mouse, 22 cada;
+  quem fica embaixo anda mais devagar.
+
+**Druida** (cajado com gema; +20 de mana e +1 de mana por segundo de base), prende e cura:
+
+- **Espinho**: espinho verde de 34 que acerta o primeiro monstro no caminho.
+- **Raízes** (7 s, 20 de mana): brotam no mouse (até 9 m). Quem está a até 3 m leva 20 e fica preso por 3 s, sem andar
+  nem atacar (raízes enroladas nos pés e estrelinhas em cima). O Goblin Bruto fica preso só 60% do tempo.
+- **Cura** (9 s, 25 de mana): 35% da vida na hora e mais 3% por segundo por 5 s. Cura também quem está na dupla, a até 10 m.
+- **Ira da floresta** (28 s, 50 de mana): espinhos gigantes rompem em três anéis até 5,5 m: 70 de dano, prendem
+  por 2,5 s e curam 25% (você e a dupla).
+
+Os números ficam em `DESC`, `HABS`, `CUSTO` e `BASE_HEROI`, em `src/main.js`. Há uma caçada nova, **Novos caminhos**
+(10 monstros com cada um dos três heróis novos; prêmio: escudo de estrela, aljava de penas, elixir dourado e 120 de
+ouro), e 14 itens novos (espadas, escudo, elmo, arcos, aljava, cajados, coroa de chifres e roupas).
 
 ## Monstros e alvo
 
@@ -107,8 +154,11 @@ Liga no botão **Automático** ou na tecla T. O herói:
 - escolhe o monstro mais perto (ou o alvo fixo) e usa as quatro habilidades quando compensa: gelo quando alguém
   encosta, suprema quando há um grupo, dinamite onde os mortos se juntam, cem palmas quando dois ou mais estão na frente;
   o Monge usa o Corpo Dourado sempre que ele está pronto e há um esqueleto ao alcance, e enquanto está dourado não recua;
-- **faz kite**: o Mago e o Cowboy batem de longe e recuam quando os mortos chegam perto (o Cowboy dá o mortal
-  para longe deles); o Monge entra, bate e sai do golpe quando vê o aviso vermelho do ataque;
+  o Guerreiro provoca quando há dois ou mais perto e investe em quem está a uma corrida; a Arqueira dá o tiro de recuo
+  quando alguém encosta; a Druida prende grupos nas raízes e se cura (ou cura a dupla) abaixo de 60% de vida;
+- **faz kite**: o Mago, o Cowboy, a Arqueira e a Druida batem de longe e recuam quando os monstros chegam perto (o Cowboy dá o
+  mortal e a Arqueira o tiro de recuo para longe deles); o Monge entra, bate e sai do golpe quando vê o aviso vermelho
+  do ataque; o Guerreiro fica no meio deles e só recua abaixo de 40% de vida, se não estiver provocando;
 - desvia de lápides, árvores e paredes, e não se encurrala na borda;
 - toma poção de vida abaixo de 40% e de mana quando falta, busca o saque quando não há perigo por perto;
 - se cair, levanta sozinho depois de 4 segundos.
@@ -150,6 +200,10 @@ algumas vezes por segundo. Quando o anfitrião atravessa um portal, quem entrou 
 anfitrião. Os monstros atacam o herói vivo mais perto, de qualquer um dos dois. Cada um ganha a experiência e o
 próprio saque de cada monstro que cai. Se o anfitrião sair, quem entrou volta a caçar sozinho no mapa em que está.
 
+Os heróis se ajudam: o Guerreiro de qualquer um dos dois puxa os monstros para si com o Provocar, o atordoamento das
+raízes e da investida vale para os dois, e a cura da Druida (Cura e Ira da floresta) cura também o parceiro a até 10 m.
+O herói do parceiro baixa na hora em que ele aparece, se ainda não estiver no seu navegador.
+
 A conexão usa a Supabase Realtime (só broadcast e presença; nada é gravado no banco). O plano grátis da Supabase
 tem limite de mensagens por mês: uma dupla jogando gasta em torno de 30 mensagens por segundo.
 
@@ -167,10 +221,11 @@ Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: 
 | Parte | Tamanho baixado |
 |---|---|
 | Código (three.js e o jogo) | cerca de 250 KB com gzip |
-| Ao abrir na cidade: heróis, itens, portais e o kit da cidade (GLB com meshopt) | 1,2 MB |
+| Ao abrir na cidade: o herói em uso, itens, portais e o kit da cidade (GLB com meshopt) | 1,1 MB |
+| Cada outro herói, só quando é escolhido (ou quando o parceiro da dupla o usa) | 130 a 146 KB |
 | Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 610 KB |
 | Ao entrar na floresta pela primeira vez: kit da floresta e os três goblins | 530 KB |
-| Ícones dos itens e retratos | 320 KB |
+| Ícones dos itens e retratos | 340 KB |
 | Fontes | cerca de 70 KB |
 | Rede (só quando conecta) | 17 KB com gzip |
 
@@ -196,6 +251,7 @@ com `numpy`, `scipy` e `pillow`). Na pasta `web/ferramentas/pipeline`:
 
 ```bash
 python3 charbuild.py Mago Cowboy Monge Esqueleto   # personagens e animações -> out/elenco/ (os goblins também)
+python3 charbuild.py Guerreiro Arqueira Druida      # heróis novos (poses resolvidas ficam em cache/*_poses.json)
 python3 envbuild.py export                         # kit do cemitério -> out/cemiterio/
 python3 kitbuild.py cidadekit export               # kit da cidade -> out/cidade/
 python3 kitbuild.py florestakit export             # kit da floresta e do acampamento goblin -> out/floresta/

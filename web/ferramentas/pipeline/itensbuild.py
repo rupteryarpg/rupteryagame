@@ -223,6 +223,7 @@ def contact(names, out, cols=8, t=160):
 
 # enquadramento de cada retrato: giro da câmera (graus), altura do alvo acima da cabeça e distância
 QUADRO = {'Mago': (26, 0.17, 1.75), 'Cowboy': (-22, 0.11, 1.5), 'Monge': (-24, 0.10, 1.38), 'Esqueleto': (18, 0.0, 1.12),
+          'Guerreiro': (-22, 0.15, 1.62), 'Arqueira': (24, 0.09, 1.42), 'Druida': (28, 0.2, 1.9),
           'Goblin': (20, 0.13, 1.7), 'GoblinFacas': (-20, 0.13, 1.7), 'GoblinBruto': (18, 0.12, 1.85)}
 
 

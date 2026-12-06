@@ -20,7 +20,10 @@ const URL_MODELO = Object.fromEntries(Object.entries(import.meta.glob('./modelos
   .map(([k, v]) => [k.slice(10, -4), v]));
 {
 const $ = s => document.querySelector(s);
-const BASE = ['Mago', 'Cowboy', 'Monge', 'ItensKit', 'ComumKit']; // sempre; o resto vem com o mapa
+const HEROIS = ['Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida']; // cada herói só baixa quando é escolhido
+const NOME_HEROI = {Mago:'o Mago', Cowboy:'o Cowboy', Monge:'o Monge', Guerreiro:'o Guerreiro', Arqueira:'a Arqueira', Druida:'a Druida'};
+const CAMADAS = new Set(['Cowboy', 'Arqueira']); // a parte de cima mira e atira enquanto as pernas andam
+const BASE = ['ItensKit', 'ComumKit']; // sempre; o resto vem com o herói e com o mapa
 const DADOS_MAPA = {cidade:() => import('./dados/mapa_cidade.json'), cemiterio:() => import('./dados/mapa_cemiterio.json'),
   floresta:() => import('./dados/mapa_floresta.json')};
 const TOQUE = matchMedia('(pointer: coarse)').matches;
@@ -69,7 +72,7 @@ const MATS = {
   M_OlhoFantasma: brilho('#7dffa8', 3.2), M_Orbe: brilho('#ffb347', 2.4),
   M_Mana: brilho('#5aa8ff', 2.2), M_Ouro: brilho('#ffd25a', 2.2), M_Fantasma: brilho('#c8f4ff', 1.6), M_Runa: brilho('#c27aff', 2.4),
   M_Janela: brilho('#ffcf7a', 1.7), M_Forja: brilho('#ff8a2a', 2.6), M_Fogo: brilho('#ff8a2a', 2.6), M_Caldo: brilho('#9dff5a', 2.2),
-  M_PortalRuna: brilho('#9ff0ff', 1.5), M_PortalCristal: brilho('#c9f6ff', 2.2),
+  M_PortalRuna: brilho('#9ff0ff', 1.5), M_PortalCristal: brilho('#c9f6ff', 2.2), M_Natureza: brilho('#8dffb0', 2.2),
 };
 async function baixar(nome, aviso) {
   const r = await fetch(URL_MODELO[nome]);
@@ -366,6 +369,9 @@ const H = {pos:new THREE.Vector3(0, 0, 10.5), rot:Math.PI, alvoRot:Math.PI, vel:
 const C = {balas:6, recarga:0, prox:0, esq:null, acao:0, muz:new THREE.Vector3(-.2, 1.35, .6), dina:null};
 const Mg = {ocupado:0, buff:-99, buffT0:-99, buffOn:false, orbe:new THREE.Vector3(), ult:null};
 const Mo = {ocupado:0, preso:0, combo:0, fimGolpe:-9, salto:null, dourado:-99, douradoOn:false, mat:null, ouro:null, anel:null};
+const Gu = {ocupado:0, preso:0, combo:0, fimGolpe:-9, investida:null, giro:null, postura:-99};
+const Ar = {prox:0, acao:0, recuo:null, mao:null};
+const Dr = {ocupado:0, preso:0, curaAte:-99};
 let flashOuro = 0;
 const explosoes = [], chuvas = [];
 const BUFF_DUR = META.Mago.clips.CastBuff.buff_dur_s || 60;
@@ -374,6 +380,11 @@ const angulo = p => Math.atan2(p.x - H.pos.x, p.z - H.pos.z);
 const frente = r => new THREE.Vector3(Math.sin(r), 0, Math.cos(r));
 const difAng = (a, b) => ((a - b + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
 const alvoCam = new THREE.Vector3(0, 0, 10.5), tmp = new THREE.Vector3();
+function noAlcanceDe(de, p, max, min = 0) {
+  const v = p.clone().sub(de); v.y = 0; const d = v.length();
+  if (d < min) { if (d < .01) v.set(0, 0, 1); v.setLength(min); } else if (d > max) v.setLength(max);
+  return de.clone().add(v);
+}
 function noAlcance(p, max, min = 0) {
   const v = p.clone().sub(H.pos); v.y = 0; const d = v.length();
   if (d < min) { if (d < .01) v.copy(frente(H.rot)); v.setLength(min); } else if (d > max) v.setLength(max);
@@ -430,8 +441,26 @@ const HAB = {
     {nome:'Salto da palma', tecla:'3 · Q', ico:'3', cd:7, f:() => saltoPalma()},
     {nome:'Corpo dourado', tecla:'4 · F', ico:'4', cd:30, f:() => corpoDourado(), sup:true, curto:'Dourado'},
   ],
+  Guerreiro: [
+    {nome:'Golpe de espada', tecla:'1 · clique', ico:'1', cd:0, f:() => golpeEspada(), curto:'Golpe'},
+    {nome:'Provocar', tecla:'2 · botão dir.', ico:'2', cd:8, f:() => provocar(), cls:'provoca'},
+    {nome:'Investida', tecla:'3 · Q', ico:'3', cd:6, f:() => investida()},
+    {nome:'Redemoinho de aço', tecla:'4 · F', ico:'4', cd:22, f:() => redemoinho(), sup:true, curto:'Redemoinho'},
+  ],
+  Arqueira: [
+    {nome:'Flecha', tecla:'1 · clique', ico:'1', cd:0, f:() => flechaTiro()},
+    {nome:'Tiro de recuo', tecla:'2 · Espaço', ico:'2', cd:4, f:() => tiroRecuo(), curto:'Recuo'},
+    {nome:'Leque de flechas', tecla:'3 · Q', ico:'3', cd:6, f:() => leque(), curto:'Leque'},
+    {nome:'Chuva de flechas', tecla:'4 · F', ico:'4', cd:24, f:() => chuvaFlechas(), sup:true, curto:'Chuva'},
+  ],
+  Druida: [
+    {nome:'Espinho', tecla:'1 · clique', ico:'1', cd:0, f:() => espinho()},
+    {nome:'Raízes', tecla:'2 · botão dir.', ico:'2', cd:7, f:() => raizes(), cls:'raiz'},
+    {nome:'Cura', tecla:'3 · Q', ico:'3', cd:9, f:() => curaDruida(), cls:'cura'},
+    {nome:'Ira da floresta', tecla:'4 · F', ico:'4', cd:28, f:() => iraFloresta(), sup:true, curto:'Ira'},
+  ],
 };
-const pronto = {Mago:[0, 0, 0, 0], Cowboy:[0, 0, 0, 0], Monge:[0, 0, 0, 0]};
+const pronto = Object.fromEntries(HEROIS.map(n => [n, [0, 0, 0, 0]]));
 let avisoMana = 0;
 function usar(i) {
   if (!heroi || !H.vivo) return;
@@ -442,7 +471,7 @@ function usar(i) {
   if (montado) montar(false);
   if (h.f()) {
     if (h.cd) pronto[n][i] = T + (semRecarga ? 0 : h.cd); H.mana -= custo; if (i === 3) { SAVE.stats.supremas++; salvar(); }
-    if (ONLINE.sala) enviarSala({t:'a', i:EU.id, k:i, x:Math.round(H.mira.x * 100), z:Math.round(H.mira.z * 100), c:n === 'Monge' ? Mo.combo : 0, f:n === 'Mago' && Mg.buff > T ? 1 : 0});
+    if (ONLINE.sala) enviarSala({t:'a', i:EU.id, k:i, x:Math.round(H.mira.x * 100), z:Math.round(H.mira.z * 100), c:n === 'Monge' ? Mo.combo : n === 'Guerreiro' ? Gu.combo : 0, f:n === 'Mago' && Mg.buff > T ? 1 : 0});
   }
 }
 function negar(i) { const el = document.querySelector(`.hab[data-i="${i}"]`); if (!el) return; el.classList.remove('nao'); void el.offsetWidth; el.classList.add('nao'); }
@@ -450,11 +479,16 @@ const AJUDA = {
   Mago: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> bola de fogo · <b>2 / botão dir. / Espaço</b> gelo</div><div><b>3 / Q</b> orbes de fogo · <b>4 / F</b> chuva de meteoros</div><div><b>H</b> troca de herói</div>`,
   Cowboy: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> tiro (o 6º é na cabeça) · <b>R</b> recarrega</div><div><b>2 / botão dir. / Espaço</b> mortal para onde o mouse aponta · <b>3 / Q</b> dinamite</div><div><b>4 / F</b> olho morto · <b>H</b> troca de herói</div>`,
   Monge: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> palmas (3 golpes; segure para emendar) · <b>2 / botão dir. / Espaço</b> cem palmas</div><div><b>3 / Q</b> salto da palma até o mouse · <b>4 / F</b> corpo dourado</div><div><b>H</b> troca de herói</div>`,
+  Guerreiro: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> espada (3 golpes; segure para emendar) · <b>2 / botão dir. / Espaço</b> provocar</div><div><b>3 / Q</b> investida com o escudo até o mouse · <b>4 / F</b> redemoinho de aço</div><div><b>H</b> troca de herói</div>`,
+  Arqueira: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> flecha (dá para atirar andando) · <b>2 / botão dir. / Espaço</b> tiro de recuo</div><div><b>3 / Q</b> leque de cinco flechas · <b>4 / F</b> chuva de flechas no mouse</div><div><b>H</b> troca de herói</div>`,
+  Druida: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> espinho · <b>2 / botão dir. / Espaço</b> raízes no mouse (prendem)</div><div><b>3 / Q</b> cura (você e a dupla perto) · <b>4 / F</b> ira da floresta</div><div><b>H</b> troca de herói</div>`,
 };
+const SUB = {Cowboy:'Seis tiros, dinamite e o olho morto', Mago:'Fogo, gelo e chuva de meteoros', Monge:'Palmas, cem palmas e corpo dourado',
+  Guerreiro:'Espada, escudo e provocação', Arqueira:'Arco, tiro de recuo e chuva de flechas', Druida:'Raízes que prendem, cura e a ira da floresta'};
 function hudHeroi() {
   const n = heroi.nome;
   $('#nome').textContent = n;
-  $('#sub').textContent = {Cowboy:'Seis tiros, dinamite e o olho morto', Mago:'Fogo, gelo e chuva de meteoros', Monge:'Palmas, cem palmas e corpo dourado'}[n];
+  $('#sub').textContent = SUB[n];
   $('#help').innerHTML = AJUDA[n];
   $('#habs').innerHTML = HAB[n].map((h, i) => `<button class="hab ${h.sup ? 'sup' : ''} ${h.cls || ''}" data-i="${i}" data-h="${n}" aria-label="${h.nome}">
     <span class="ico">${h.ico}</span><span class="n">${h.sup ? 'Suprema · ' : ''}${h.nome}</span><span class="k">${h.tecla}</span><span class="cd"></span><span class="s"></span>${CUSTO[n][i] ? `<span class="mc">${CUSTO[n][i]}</span>` : ''}</button>`).join('')
@@ -481,33 +515,60 @@ function hudHabs() {
 }
 
 // ---------------------------------------------------------------- heróis
-function montarHerois() {
-  for (const n of ['Cowboy', 'Mago', 'Monge']) { const h = criar(n); h.anim = new Anim(h.root, tpl[n].clips, n === 'Cowboy'); h.g.visible = false; herois[n] = h; }
-  // golden body: same palette read as luminance and tinted gold, glowing (shared by every Monge mesh)
-  Mo.mat = tpl.Monge.mat; Mo.ouro = Mo.mat.clone();
-  Mo.ouro.color.set('#ffc94a'); Mo.ouro.emissive = new THREE.Color('#ff9a1a'); Mo.ouro.emissiveIntensity = .45; Mo.ouro.metalness = .3; Mo.ouro.roughness = .35;
-  Mo.ouro.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
-    '#include <map_fragment>\n diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.299, .587, .114))) * 1.6;'); };
+// o que vale para todos os heróis (o anel do corpo dourado e a dinamite do ComumKit)
+function montarComum() {
   Mo.anel = new THREE.Mesh(new THREE.RingGeometry(.62, .86, 40).rotateX(-Math.PI / 2), brilho('#ffc23a', 1.8));
   Mo.anel.material.transparent = true; Mo.anel.material.opacity = .5; Mo.anel.material.depthWrite = false; Mo.anel.material.blending = THREE.AdditiveBlending;
   Mo.anel.visible = false; scene.add(Mo.anel);
-  const tmp2 = criar('Cowboy'), mx = new THREE.AnimationMixer(tmp2.root);
-  mx.clipAction(tpl.Cowboy.clips.find(c => c.name === 'Aim')).play(); mx.update(0); tmp2.g.updateMatrixWorld(true);
-  tmp2.sock('MuzzleSocket').getWorldPosition(C.muz); scene.remove(tmp2.g);
   const d = kit.SM_Prop_Dynamite_01, g = new THREE.Group();
   for (const p of d.partes) g.add(new THREE.Mesh(p.geo, p.mat));
   const faisca = new THREE.Mesh(new THREE.IcosahedronGeometry(.03, 0), brilho('#ffcf6a', 3)); faisca.position.set(.05, .19, .02); g.add(faisca);
   g.visible = false; C.dina = {g, faisca};
 }
-function trocar(n) {
+// corpo dourado: a mesma paleta lida como luminância e tingida de ouro, brilhando (vale para todo Monge, daqui ou da dupla)
+function douradoPronto() {
+  if (Mo.ouro || !tpl.Monge) return;
+  Mo.mat = tpl.Monge.mat; Mo.ouro = Mo.mat.clone();
+  Mo.ouro.color.set('#ffc94a'); Mo.ouro.emissive = new THREE.Color('#ff9a1a'); Mo.ouro.emissiveIntensity = .45; Mo.ouro.metalness = .3; Mo.ouro.roughness = .35;
+  Mo.ouro.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>',
+    '#include <map_fragment>\n diffuseColor.rgb = vec3(dot(diffuseColor.rgb, vec3(.299, .587, .114))) * 1.6;'); };
+}
+// monta um herói quando o modelo dele chega (cada um baixa só quando é escolhido)
+function prepararHeroi(n) {
+  if (herois[n] || !tpl[n]) return herois[n];
+  const h = criar(n); h.anim = new Anim(h.root, tpl[n].clips, CAMADAS.has(n)); h.g.visible = false; herois[n] = h;
+  if (n === 'Monge') douradoPronto();
+  if (n === 'Cowboy') {
+    const tmp2 = criar('Cowboy'), mx = new THREE.AnimationMixer(tmp2.root);
+    mx.clipAction(tpl.Cowboy.clips.find(c => c.name === 'Aim')).play(); mx.update(0); tmp2.g.updateMatrixWorld(true);
+    tmp2.sock('MuzzleSocket').getWorldPosition(C.muz); scene.remove(tmp2.g);
+  }
+  if (n === 'Arqueira' && !Ar.mao) { Ar.mao = flechaMalha(false); Ar.mao.visible = false; scene.add(Ar.mao); }
+  return h;
+}
+let trocando = null;
+async function trocar(n) {
+  if (heroi?.nome === n || !HEROIS.includes(n)) return;
+  if (!tpl[n]) {
+    if (trocando) return;
+    trocando = n; mensagem(`Chamando ${NOME_HEROI[n]}…`, 4);
+    try { await carregar([n]); } catch (e) { console.warn('herói:', e); trocando = null; mensagem('Não deu para baixar o herói. Tente de novo.', 2.4); return; }
+    trocando = null; mensagem('', 0);
+    if (heroi?.nome === n) return;
+  }
+  prepararHeroi(n); trocarJa(n);
+}
+function trocarJa(n) {
   if (heroi?.nome === n) return;
   if (heroi) heroi.g.visible = false;
   heroi = herois[n]; heroi.g.visible = true;
   heroi.anim.soltar(); heroi.anim.setLoco('Idle'); heroi.anim.cortar(); // the hero just appeared: no blend from a stale (bind) pose
   C.esq = null; C.recarga = 0; C.acao = 0; Mg.ocupado = 0; H.iframes = 0; soltarDinamite();
   Mo.ocupado = Mo.preso = 0; Mo.salto = null; if (Mo.douradoOn) fimDourado(false);
+  Gu.ocupado = Gu.preso = 0; Gu.investida = null; Gu.giro = null; Gu.postura = Math.min(Gu.postura, T); Ar.acao = Ar.prox = 0; Ar.recuo = null; Dr.ocupado = Dr.preso = 0;
   if (montado) montar(false);
   if (!H.vivo) { heroi.anim.tocar('Die', .01); heroi.anim.cortar(); }
+  if (SAVE.heroi !== n) { SAVE.heroi = n; salvar(); }
   const fm = H.manaMax ? H.mana / H.manaMax : 1; // each hero has its own mana pool: keep the same fraction when switching
   hudHeroi(); recalcular();
   if (Number.isFinite(fm)) H.mana = Math.min(H.manaMax, fm * H.manaMax);
@@ -869,7 +930,7 @@ function corpoDourado() {
 function dourar(on) { heroi.root.traverse(o => { if (o.isMesh && (o.material === Mo.mat || o.material === Mo.ouro)) o.material = on ? Mo.ouro : Mo.mat; }); Mo.anel.visible = on; }
 function fimDourado(avisar = true) {
   Mo.douradoOn = false; Mo.dourado = Math.min(Mo.dourado, T); Mo.anel.visible = false;
-  herois.Monge.root.traverse(o => { if (o.isMesh && o.material === Mo.ouro) o.material = Mo.mat; });
+  herois.Monge?.root.traverse(o => { if (o.isMesh && o.material === Mo.ouro) o.material = Mo.mat; });
   if (avisar && heroi.nome === 'Monge' && H.vivo) mensagem('O ouro se apagou', 1.4);
 }
 function efeitosMonge(dt) {
@@ -884,6 +945,390 @@ function efeitosMonge(dt) {
   luzHeroi.color.set(on ? '#ffbf3a' : '#ffd9b0'); luzHeroi.intensity = on ? 2.4 + .5 * Math.sin(T * 7) : 1.4;
   flashOuro = Math.max(0, flashOuro - dt * 1.6); $('#ouroFlash').style.opacity = flashOuro.toFixed(3);
 }
+
+// ---------------------------------------------------------------- Guerreiro: espada, escudo e provocação
+const PROVOCA_DUR = 6, POSTURA_DEF = .6; // provocado: o monstro caça o guerreiro por 6 s; ele leva 40% menos dano nesse tempo
+const matArco = new THREE.MeshBasicMaterial({color:new THREE.Color('#eef4ff').multiplyScalar(1.6), transparent:true, opacity:0,
+  blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, toneMapped:false});
+// rastro do golpe: arco deitado na frente do herói (a = metade da abertura, em radianos)
+function arcoEspada(p, rot, raio, a, cor = '#eef4ff', y = 1.0, dur = .24, giro = 0, dentro = .42) {
+  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.RingGeometry(raio * dentro, raio, 22, 1, -Math.PI / 2 - a, 2 * a).rotateX(-Math.PI / 2), matArco.clone());
+  m.material.color.set(cor).multiplyScalar(1.7); g.add(m); g.position.set(p.x, y, p.z); g.rotation.y = rot; m.renderOrder = 7; scene.add(g);
+  fx.push({g, m, t:0, dur, tipo:'arco', giro});
+}
+function faiscas(p, n, cor = [2.4, 1.9, .9], forca = 1) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = rr(1.2, 3.6) * forca;
+    ALMAS.emitir({x:p.x, y:p.y, z:p.z, vx:Math.cos(a) * v, vy:rr(.5, 2.6), vz:Math.sin(a) * v, g:6, vida:rr(.2, .45), s0:rr(.05, .1), s1:.01, c:cor, a:1}); }
+}
+// acerta quem está num cone à frente (cone em graus, metade da abertura)
+function golpeCone(alcance, cone, dano, empurrao, cor) {
+  const f = frente(H.rot), cosc = Math.cos(cone * Math.PI / 180);
+  let n = 0;
+  for (const e of esqs) {
+    if (e.morto || e.estado === 'subindo') continue;
+    vTmp.copy(e.g.position).sub(H.pos); vTmp.y = 0; const d = vTmp.length();
+    if (d > alcance + e.T.raio || (d > .35 && vTmp.normalize().dot(f) < cosc)) continue;
+    e.dano(dano, false, false, cor); if (empurrao) e.empurrar(H.pos, empurrao); n++;
+  }
+  return n;
+}
+function emVolta(p, raio, f) { let n = 0; for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = d2(e.g.position, p); if (d < raio + e.T.raio) { f(e, d); n++; } } return n; }
+const ocupadoGu = () => Gu.ocupado > T || Gu.investida || Gu.giro;
+// 1: golpe de espada — corte, revés e golpe de cima; cliques seguidos emendam o combo
+function golpeEspada() {
+  if (!H.vivo || heroi.nome !== 'Guerreiro' || ocupadoGu()) return false;
+  Gu.combo = T - Gu.fimGolpe < .6 ? (Gu.combo + 1) % 3 : 0;
+  const clip = ['Slash1', 'Slash2', 'Slash3'][Gu.combo], ev = META.Guerreiro.clips[clip], combo = Gu.combo;
+  virarParaMira();
+  const dur = heroi.anim.tocar(clip, .05);
+  Gu.ocupado = T + dur * .76; Gu.preso = T + dur * .45; Gu.fimGolpe = Gu.ocupado;
+  agendar(ev.hit_s, () => {
+    if (heroi.nome !== 'Guerreiro' || !H.vivo) return;
+    if (combo < 2) { arcoEspada(H.pos, H.rot + (combo ? .5 : -.5), 2.1, .95); golpeCone(ev.range_m, 62, 26, .8); }
+    else { const p = H.pos.clone().addScaledVector(frente(H.rot), 1.4); arcoEspada(H.pos, H.rot, 2.5, .5, '#fff4d8', .6);
+      ondaChao(p, 2.2, .35, '#fff0c8'); poeiraEm(p, 18, [.42, .34, .24]); golpeCone(ev.range_m, 40, 40, 2.6); tremor = Math.max(tremor, .25); }
+  });
+  return true;
+}
+function faiscasEscudo() { const s = heroi.sock('ShieldFace'); if (!s) return; const p = s.getWorldPosition(new THREE.Vector3()); faiscas(p, 14); flash(p); }
+// 2: provocar — bate a espada no escudo duas vezes e ruge: todo monstro a até 9 m passa a caçar o guerreiro
+function provocar() {
+  if (!H.vivo || heroi.nome !== 'Guerreiro' || ocupadoGu()) return false;
+  const ev = META.Guerreiro.clips.Taunt, dur = heroi.anim.tocar('Taunt', .06);
+  Gu.ocupado = T + dur * .8; Gu.preso = T + dur * .62; Gu.combo = 0;
+  for (const t of ev.clang_s) agendar(t, () => { if (heroi.nome === 'Guerreiro' && H.vivo) { faiscasEscudo(); tremor = Math.max(tremor, .08); } });
+  agendar(ev.roar_s, () => {
+    if (heroi.nome !== 'Guerreiro' || !H.vivo) return;
+    Gu.postura = T + PROVOCA_DUR;
+    const n = emVolta(H.pos, ev.range_m, e => e.provocar(null, PROVOCA_DUR));
+    rugido(H.pos, ev.range_m);
+    mensagem(n ? `Provocou ${n} ${n > 1 ? 'monstros' : 'monstro'}!` : 'Provocação: nenhum monstro perto', 1.4);
+  });
+  return true;
+}
+function rugido(p, raio) {
+  ondaChao(p, raio, .7, '#ff5a3a'); ondaChao(p, raio * .55, .45, '#ffb07a'); tremor = Math.max(tremor, .3);
+  for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = rr(2, 6);
+    ALMAS.emitir({x:p.x + Math.cos(a) * .4, y:rr(.2, 1.4), z:p.z + Math.sin(a) * .4, vx:Math.cos(a) * v, vy:rr(0, 1), vz:Math.sin(a) * v, vida:rr(.4, .8), s0:rr(.1, .2), s1:.02, c:[2.4, .5, .3], a:.9}); }
+}
+// 3: investida com o escudo — corre até 6 m para o mouse; quem estiver no caminho leva 35, é empurrado e fica atordoado
+function investida() {
+  if (!H.vivo || heroi.nome !== 'Guerreiro' || ocupadoGu()) return false;
+  const ev = META.Guerreiro.clips.Charge, alvo = noAlcance(H.mira, ev.max_m, 2.5);
+  H.rot = H.alvoRot = angulo(alvo);
+  const dur = heroi.anim.tocar('Charge', .05);
+  Gu.investida = {t:0, dur, ta:ev.dash_s[0], tb:ev.dash_s[1], de:H.pos.clone(), para:alvo, ja:new Set()};
+  Gu.ocupado = T + dur * .95; Gu.preso = T + dur; Gu.combo = 0; H.iframes = ev.dash_s[1];
+  agendar(ev.bash_s, () => {
+    if (heroi.nome !== 'Guerreiro' || !H.vivo) return;
+    const p = H.pos.clone().addScaledVector(frente(H.rot), 1.1); ondaChao(p, 2, .35, '#ffe0a0'); faiscasEscudo(); tremor = Math.max(tremor, .3);
+    emVolta(p, 1.5, e => { if (Gu.investida?.ja.has(e)) return; e.dano(20); e.empurrar(H.pos, 3); e.atordoar(1.2); });
+  });
+  return true;
+}
+function passoInvestida(dt) {
+  const s = Gu.investida; s.t += dt; const u = Math.min(1, Math.max(0, (s.t - s.ta) / (s.tb - s.ta)));
+  H.pos.copy(s.de).lerp(s.para, u * u * (3 - 2 * u)); H.vel = 0;
+  if (s.t > s.ta && s.t < s.tb) {
+    if (Math.random() < .5) poeiraEm(H.pos, 2, [.4, .33, .25]);
+    for (const e of esqs) {
+      if (e.morto || e.estado === 'subindo' || s.ja.has(e) || d2(e.g.position, H.pos) > 1.1 + e.T.raio) continue;
+      s.ja.add(e); e.dano(35); e.atordoar(1.5);
+      const lado = vTmp.copy(e.g.position).sub(H.pos), f = frente(H.rot), cr = lado.x * f.z - lado.z * f.x;
+      e.empurrar(H.pos.clone().addScaledVector(new THREE.Vector3(f.z, 0, -f.x), cr > 0 ? -1 : 1), 3.2); faiscas(e.g.position.clone().setY(1), 8);
+    }
+  }
+  if (s.t >= s.dur) Gu.investida = null;
+}
+// 4: redemoinho de aço (suprema) — três voltas com a espada aberta: 6 golpes de 30 em volta; dá para andar devagar
+function redemoinho() {
+  if (!H.vivo || heroi.nome !== 'Guerreiro' || ocupadoGu()) return false;
+  const ev = META.Guerreiro.clips.Spin, dur = heroi.anim.tocar('Spin', .05);
+  Gu.giro = {fim:T + dur, ini:T + ev.spin_s[0], para:T + ev.spin_s[1]}; Gu.ocupado = T + dur; Gu.combo = 0;
+  mensagem('Redemoinho de aço!', 1.2);
+  ev.hits_s.forEach(ts => agendar(ts, () => {
+    if (heroi.nome !== 'Guerreiro' || !H.vivo || !Gu.giro) return;
+    arcoEspada(H.pos, Math.random() * 6.28, ev.range_m + .2, 1.9, '#cfe0ff', 1.05, .28, 9, .72);
+    emVolta(H.pos, ev.range_m, e => { e.dano(30, false, false, '#e8f0ff'); e.empurrar(H.pos, 1.4); });
+    tremor = Math.max(tremor, .12);
+  }));
+  return true;
+}
+const auraGu = (() => {
+  const m = new THREE.Mesh(new THREE.RingGeometry(.66, .9, 40).rotateX(-Math.PI / 2), brilho('#ff5a3a', 1.5));
+  m.material.transparent = true; m.material.opacity = .45; m.material.depthWrite = false; m.material.blending = THREE.AdditiveBlending; m.visible = false; scene.add(m); return m;
+})();
+function efeitosGuerreiro(dt) {
+  const on = heroi.nome === 'Guerreiro' && H.vivo && Gu.postura > T;
+  auraGu.visible = on;
+  if (on) { auraGu.position.set(H.pos.x, .07, H.pos.z); auraGu.rotation.y = -T * 1.2; const k = Math.min(1, (Gu.postura - T) / .5); auraGu.material.opacity = .45 * k; }
+  if (heroi.nome === 'Guerreiro' && Gu.giro && T > Gu.giro.ini && T < Gu.giro.para && Math.random() < .7) {
+    const a = Math.random() * 6.28; ALMAS.emitir({x:H.pos.x + Math.cos(a) * 1.6, y:rr(.7, 1.3), z:H.pos.z + Math.sin(a) * 1.6, vx:-Math.sin(a) * 4, vy:rr(0, .6), vz:Math.cos(a) * 4, vida:rr(.15, .3), s0:.08, s1:.01, c:[2, 2.2, 2.5], a:.9});
+  }
+  if (Gu.giro && T > Gu.giro.fim) Gu.giro = null;
+}
+
+// ---------------------------------------------------------------- Arqueira: arco, recuo e chuva de flechas
+const geoHaste = new THREE.CylinderGeometry(.013, .013, .78, 5).rotateX(Math.PI / 2).translate(0, 0, .39);
+const geoPonta = new THREE.ConeGeometry(.034, .1, 5).rotateX(Math.PI / 2).translate(0, 0, .82);
+const geoPena = (() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, .02, 0, .06, .1, 0, 0, .16,
+  0, 0, .02, 0, -.06, .1, 0, 0, .16, 0, 0, .02, .06, 0, .1, 0, 0, .16, 0, 0, .02, -.06, 0, .1, 0, 0, .16], 3)); g.computeVertexNormals(); return g; })();
+const matHaste = new THREE.MeshLambertMaterial({color:'#8a5a32'}), matPonta = new THREE.MeshLambertMaterial({color:'#c9ced6'});
+const matPena = new THREE.MeshLambertMaterial({color:'#f1ece0', side:THREE.DoubleSide}), matPenaR = new THREE.MeshLambertMaterial({color:'#c8372d', side:THREE.DoubleSide});
+const matPontaForte = brilho('#ffe9a0', 2.6);
+function flechaMalha(brilhante) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(geoHaste, matHaste), new THREE.Mesh(geoPonta, brilhante ? matPontaForte : matPonta), new THREE.Mesh(geoPena, brilhante ? matPenaR : matPena));
+  return g;
+}
+const flechas = [];
+// flecha que voa reto e acerta o primeiro monstro no caminho (o espinho da druida usa o mesmo voo)
+function dispararFlecha(de, dir, op) {
+  const g = op.espinho ? espinhoMalha() : flechaMalha(op.forte);
+  g.position.copy(de); g.lookAt(de.clone().add(dir)); scene.add(g);
+  flechas.push({g, p:de.clone(), v:dir.clone().setLength(op.vel || 26), resto:op.alcance || 16, dano:op.dano, op, visual:!!op.visual});
+}
+function atualizarFlechas(dt) {
+  for (let i = flechas.length - 1; i >= 0; i--) {
+    const f = flechas[i], passo = f.v.length() * dt * lento;
+    let alvo = null;
+    if (!f.visual) for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue;
+      const dx = e.g.position.x - f.p.x, dz = e.g.position.z - f.p.z, along = (dx * f.v.x + dz * f.v.z) / f.v.length();
+      if (along < -.2 || along > passo + .2) continue;
+      const lat = Math.abs(dx * f.v.z - dz * f.v.x) / f.v.length(); if (lat < e.T.raio + .28) { alvo = e; break; } }
+    f.p.addScaledVector(f.v, dt * lento); f.resto -= passo; f.g.position.copy(f.p);
+    if (f.op.espinho && !semTela && Math.random() < .7) ALMAS.emitir({x:f.p.x, y:f.p.y, z:f.p.z, vx:rr(-.3, .3), vy:rr(-.1, .3), vz:rr(-.3, .3), vida:rr(.25, .45), s0:.09, s1:.01, c:[.6, 2.2, 1], a:.8});
+    if (alvo) {
+      alvo.dano(f.dano, false, false, f.op.cor); if (f.op.empurra) alvo.empurrar(f.p, f.op.empurra); if (f.op.lento) alvo.lentificar(f.op.lento);
+      faiscas(f.p, 6, f.op.espinho ? [.7, 2.2, .9] : [2.2, 1.9, 1.3], .6);
+    }
+    if (alvo || f.resto <= 0) { scene.remove(f.g); flechas.splice(i, 1); }
+  }
+}
+const ocupadaAr = () => !!Ar.recuo || Ar.acao > T;
+function pontoArco() { const s = heroi.sock('ArrowRest'); return s ? s.getWorldPosition(new THREE.Vector3()) : H.pos.clone().setY(1.4); }
+function rumoMira(de) { const d = new THREE.Vector3(H.mira.x - de.x, 0, H.mira.z - de.z); if (d.lengthSq() < .04) d.copy(frente(H.rot)); return d.normalize(); }
+// 1: flecha — dá para atirar andando (devagar); 38 de dano até 16 m
+function flechaTiro() {
+  if (!H.vivo || heroi.nome !== 'Arqueira' || ocupadaAr() || T < Ar.prox) return false;
+  H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.4;
+  const ev = META.Arqueira.clips.Shoot, dur = heroi.anim.tocar('Shoot');
+  Ar.prox = T + dur * .8;
+  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(); dispararFlecha(o, rumoMira(o), {dano:38}); });
+  return true;
+}
+// 2: tiro de recuo — atira uma flecha forte no alvo (55, empurra e deixa lento) e salta 4,5 m para trás, intocável no ar
+function tiroRecuo() {
+  if (!H.vivo || heroi.nome !== 'Arqueira' || ocupadaAr()) return false;
+  const ev = META.Arqueira.clips.Recuo;
+  H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.6;
+  const dur = heroi.anim.tocar('Recuo', .04);
+  Ar.recuo = {t:0, dur, ta:ev.air_s[0], tb:ev.air_s[1] + .06, de:H.pos.clone(), dir:frente(H.rot).negate(), dist:ev.max_m};
+  Ar.acao = T + dur * .92; H.iframes = ev.air_s[1] + .05;
+  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(); dispararFlecha(o, rumoMira(o), {dano:55, empurra:3.5, lento:2.5, forte:true, cor:'#ffe08a'}); flash(o); });
+  return true;
+}
+function passoRecuo(dt) {
+  const s = Ar.recuo; s.t += dt; const u = Math.min(1, Math.max(0, (s.t - s.ta) / (s.tb - s.ta)));
+  const alvo = s.de.clone().addScaledVector(s.dir, s.dist * (1 - (1 - u) ** 2)); H.pos.x = alvo.x; H.pos.z = alvo.z; H.vel = 0;
+  if (s.t >= s.tb && !s.pousou) { s.pousou = true; poeiraEm(H.pos, 16, [.42, .36, .26]); }
+  if (s.t >= s.dur) Ar.recuo = null;
+}
+// 3: leque de flechas — cinco flechas num leque de 50 graus, 30 cada
+function leque() {
+  if (!H.vivo || heroi.nome !== 'Arqueira' || ocupadaAr()) return false;
+  const ev = META.Arqueira.clips.Leque;
+  H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.6;
+  Ar.acao = T + heroi.anim.tocar('Leque', .05) * .88;
+  agendar(ev.release_s, () => {
+    if (heroi.nome !== 'Arqueira' || !H.vivo) return;
+    const o = pontoArco(), d = rumoMira(o);
+    for (let k = -2; k <= 2; k++) dispararFlecha(o.clone(), d.clone().applyAxisAngle(Y, k * ev.fan_deg / 4 * Math.PI / 180), {dano:30, alcance:14});
+  });
+  return true;
+}
+// 4: chuva de flechas (suprema) — atira para o céu; depois caem 36 flechas num círculo de 4,5 m: 22 cada e quem fica embaixo anda devagar
+function chuvaFlechas() {
+  if (!H.vivo || heroi.nome !== 'Arqueira' || ocupadaAr()) return false;
+  const ev = META.Arqueira.clips.Chuva, alvo = noAlcance(H.mira, 13, 3);
+  H.rot = H.alvoRot = angulo(alvo); H.miraAte = T + 1.6;
+  Ar.acao = T + heroi.anim.tocar('Chuva', .06) * .9;
+  marcaChuva(alvo, ev.release_s + 4.2);
+  mensagem('Chuva de flechas!', 1.4);
+  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; flechaAoCeu(pontoArco()); });
+  agendar(ev.release_s + .75, () => { for (let k = 0; k < 36; k++) agendar(k * .085 + rr(0, .04), () => cairFlecha(alvo, false)); });
+  return true;
+}
+function flechaAoCeu(o) {
+  const g = flechaMalha(true); g.position.copy(o); g.lookAt(o.clone().add(new THREE.Vector3(0, 1, 0))); scene.add(g);
+  fx.push({g, t:0, dur:.6, tipo:'sobe', de:o.clone()});
+}
+const matChuva = brilho('#ffe28a', 1.6); matChuva.transparent = true; matChuva.depthWrite = false;
+function marcaChuva(p, dur) {
+  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.RingGeometry(4.3, 4.5, 48).rotateX(-Math.PI / 2), matChuva.clone());
+  const m2 = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48).rotateX(-Math.PI / 2), matChuva.clone()); m2.material.opacity = .08;
+  g.add(m, m2); g.position.set(p.x, .06, p.z); g.renderOrder = 2; scene.add(g); fx.push({g, m, t:0, dur, tipo:'marcaChuva'});
+}
+// uma flecha da chuva: cai em pé num ponto do círculo (de preferência onde há monstro) e acerta quem está a 0,7 m
+function cairFlecha(alvo, visual) {
+  const vivos = visual ? [] : esqs.filter(e => !e.morto && e.estado !== 'subindo' && d2(e.g.position, alvo) < 4.5);
+  let p;
+  if (vivos.length && Math.random() < .55) { const e = vivos[Math.floor(Math.random() * vivos.length)]; p = e.g.position.clone(); p.x += rr(-.5, .5); p.z += rr(-.5, .5); }
+  else { const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 4.4; p = new THREE.Vector3(alvo.x + Math.cos(a) * r, 0, alvo.z + Math.sin(a) * r); }
+  const g = flechaMalha(false); g.rotation.x = Math.PI / 2; g.position.set(p.x + .6, 8, p.z - .4); scene.add(g);
+  fx.push({g, t:0, dur:2.1, tipo:'cai', p, chao:.62, bateu:false, visual});
+}
+function impactoFlecha(e) {
+  if (!e.visual) emVolta(e.p, .7, en => { en.dano(22, false, false, '#ffe08a', true); en.lentificar(1.5); });
+  poeiraEm(e.p, 4, [.45, .38, .28]);
+}
+// a flecha na mão: vai da corda até o apoio no arco enquanto há flecha encaixada
+const EV_MAO = {Shoot:['release_s', 'grab_s'], Recuo:['release_s', 'nock_s'], Leque:['release_s', 'nock_s'], Chuva:['release_s', 'nock_s']};
+function flechaNaMao() {
+  const m = Ar.mao; if (!m) return;
+  let v = false;
+  if (heroi.nome === 'Arqueira' && H.vivo && !montado) {
+    const a = heroi.anim, clip = a.full || a.cima || (a.mira ? 'Aim' : null);
+    if (clip === 'Aim') v = true;
+    else if (EV_MAO[clip]) { const ac = a.a[a.full ? clip : 'U:' + clip], ev = META.Arqueira.clips[clip]; v = ac.time < ev[EV_MAO[clip][0]] || ac.time >= ev[EV_MAO[clip][1]]; }
+  }
+  m.visible = v; if (!v) return;
+  heroi.g.updateMatrixWorld(true);
+  const n = heroi.sock('Nock').getWorldPosition(new THREE.Vector3()), r = heroi.sock('ArrowRest').getWorldPosition(new THREE.Vector3());
+  m.position.copy(n); m.lookAt(r);
+}
+
+// ---------------------------------------------------------------- Druida: espinho, raízes, cura e a ira da floresta
+const matEspinho = brilho('#9dff8a', 2.4);
+const geoEspinho = new THREE.ConeGeometry(.07, .55, 5).rotateX(Math.PI / 2).translate(0, 0, .2);
+function espinhoMalha() { const g = new THREE.Group(); g.add(new THREE.Mesh(geoEspinho, matEspinho)); return g; }
+const ocupadaDr = () => Dr.ocupado > T;
+function pontoGema() { const s = heroi.sock('GemSocket'); return s ? s.getWorldPosition(new THREE.Vector3()) : H.pos.clone().setY(1.8); }
+// 1: espinho — lança um espinho verde que acerta o primeiro monstro no caminho (34)
+function espinho() {
+  if (!H.vivo || heroi.nome !== 'Druida' || ocupadaDr()) return false;
+  H.rot = H.alvoRot = angulo(H.mira);
+  Dr.ocupado = T + heroi.anim.tocar('Cast') * .9;
+  agendar(META.Druida.clips.Cast.release_s, () => {
+    if (heroi.nome !== 'Druida' || !H.vivo) return;
+    const o = pontoGema(), d = rumoMira(o); o.y = 1.1;
+    dispararFlecha(o, d, {dano:34, vel:17, alcance:13, espinho:true, cor:'#b8ff9a'});
+  });
+  return true;
+}
+// raízes brotando: um anel de pontas que sobem do chão e descem
+const matRaiz = new THREE.MeshLambertMaterial({color:'#6b4a2c', emissive:'#1d3a10', emissiveIntensity:.6});
+const matRaizV = new THREE.MeshLambertMaterial({color:'#5c9a36', emissive:'#2a6a1a', emissiveIntensity:.5});
+const geoRaiz = new THREE.ConeGeometry(.13, 1, 5).translate(0, .5, 0);
+function raizesVisual(p, raio, n, dur = 3, alto = 1) {
+  const g = new THREE.Group(); g.position.set(p.x, 0, p.z); scene.add(g);
+  for (let k = 0; k < n; k++) {
+    const a = k / n * Math.PI * 2 + rr(-.2, .2), r = raio * Math.sqrt(rr(.15, 1)), m = new THREE.Mesh(geoRaiz, k % 3 ? matRaiz : matRaizV);
+    m.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); m.rotation.set(rr(-.4, .4), rr(0, 6.28), rr(-.4, .4));
+    m.userData.h = alto * rr(.6, 1.2); m.userData.w = rr(.8, 1.3); m.scale.set(1, .01, 1); g.add(m);
+  }
+  // gaiola de raízes nos pés de cada monstro preso (vale também para quem vê pela dupla)
+  const dir = new THREE.Vector3();
+  for (const e of esqs) {
+    if (e.morto || e.estado === 'subindo') continue;
+    const q = e.g.position, rq = e.T.raio;
+    if (d2(q, p) > raio + rq) continue;
+    for (let k = 0; k < 6; k++) {
+      const a = k / 6 * Math.PI * 2 + rr(-.25, .25), m = new THREE.Mesh(geoRaiz, k % 2 ? matRaiz : matRaizV);
+      m.position.set(q.x - p.x + Math.cos(a) * (rq + .1), 0, q.z - p.z + Math.sin(a) * (rq + .1));
+      m.quaternion.setFromUnitVectors(Y, dir.set(-Math.cos(a) * .6, 1, -Math.sin(a) * .6).normalize());
+      m.userData.h = (.55 + rq) * rr(.85, 1.1); m.userData.w = 1.25; m.scale.set(1, .01, 1); g.add(m);
+    }
+  }
+  const anel = new THREE.Mesh(new THREE.RingGeometry(raio * .96, raio, 40).rotateX(-Math.PI / 2), brilho('#7dff6a', 1.2));
+  anel.material.transparent = true; anel.material.depthWrite = false; anel.position.y = .05; g.add(anel);
+  fx.push({g, anel, t:0, dur, tipo:'raizes'});
+  poeiraEm(p, 22, [.36, .3, .2]);
+}
+// 2: raízes — brotam no ponto do mouse (até 9 m): 20 de dano e quem está a 3 m fica preso (atordoado) por 3 s
+function raizes() {
+  if (!H.vivo || heroi.nome !== 'Druida' || ocupadaDr()) return false;
+  const alvo = noAlcance(H.mira, 9, 0), ev = META.Druida.clips.Raizes;
+  H.rot = H.alvoRot = angulo(alvo);
+  Dr.ocupado = T + heroi.anim.tocar('Raizes'); Dr.preso = T + ev.impact_s + .1;
+  alvoMeteoro(alvo, ev.impact_s);
+  agendar(ev.impact_s, () => {
+    if (heroi.nome !== 'Druida' || !H.vivo) return;
+    raizesVisual(alvo, 3, 16); tremor = Math.max(tremor, .2);
+    const n = emVolta(alvo, 3, e => { e.dano(20, false, false, '#b8ff9a'); e.atordoar(3); });
+    if (n) mensagem(`${n} ${n > 1 ? 'monstros presos' : 'monstro preso'} nas raízes`, 1.2);
+  });
+  return true;
+}
+function curaVisual(p, forte) {
+  ondaChao(p, forte ? 3.2 : 2.2, .55, '#7dff8a');
+  for (let i = 0; i < (forte ? 50 : 30); i++) { const a = Math.random() * 6.28, r = rr(.1, .8);
+    ALMAS.emitir({x:p.x + Math.cos(a) * r, y:rr(.1, .8), z:p.z + Math.sin(a) * r, vx:Math.cos(a) * .3, vy:rr(1, 2.6), vz:Math.sin(a) * .3, vida:rr(.7, 1.3), s0:rr(.1, .22), s1:.02, c:[.7, 2.4, .9], a:.9}); }
+}
+function curar(n, regen = 0) {
+  if (!H.vivo) return;
+  const antes = H.vida; H.vida = Math.min(H.vidaMax, H.vida + n);
+  if (H.vida - antes >= 1) pop('+' + Math.round(H.vida - antes), H.pos, '#7dff8a', true);
+  if (regen) Dr.curaAte = Math.max(Dr.curaAte, T + regen);
+  curaVisual(H.pos, false);
+}
+// cura também quem está na dupla, no mesmo mapa, a até 10 m
+function curarDupla(frac, regen) {
+  for (const r of REMOTOS.values()) if (r.vivo && r.mapa === MAPA_ID && d2(r.pos, H.pos) < 10) { enviarSala({t:'c', para:r.id, n:Math.round(r.vidaMax * frac), r:regen}); curaVisual(r.pos, false); }
+}
+// 3: cura — 35% da vida na hora e mais 3% por segundo por 5 s; vale também para quem está na dupla, perto
+function curaDruida() {
+  if (!H.vivo || heroi.nome !== 'Druida' || ocupadaDr()) return false;
+  const ev = META.Druida.clips.Cura;
+  Dr.ocupado = T + heroi.anim.tocar('Cura', .06) * .85; Dr.preso = T + ev.heal_s;
+  agendar(ev.heal_s * .5, () => { if (heroi.nome === 'Druida' && H.vivo) ondaChao(H.pos, 1.2, .4, '#b8ff9a'); });
+  agendar(ev.heal_s, () => { if (heroi.nome !== 'Druida' || !H.vivo) return; curar(H.vidaMax * .35, 5); curarDupla(.35, 5); });
+  return true;
+}
+// espinhos gigantes em anéis (visual); ondas a 2, 3,75 e 5,5 m
+const geoEspinhao = new THREE.ConeGeometry(.22, 1.6, 5).translate(0, .8, 0);
+function espinhosAnel(p, r, n) {
+  const g = new THREE.Group(); g.position.set(p.x, 0, p.z); scene.add(g);
+  for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + rr(-.1, .1), m = new THREE.Mesh(geoEspinhao, k % 2 ? matRaiz : matRaizV);
+    const rr2 = r + rr(-.3, .3); m.position.set(Math.cos(a) * rr2, 0, Math.sin(a) * rr2); m.rotation.set(Math.sin(a) * .35, 0, -Math.cos(a) * .35); m.userData.h = rr(.8, 1.3); m.scale.set(1, .01, 1); g.add(m); }
+  fx.push({g, t:0, dur:1.6, tipo:'espinhos'});
+  poeiraEm(p.clone().add(new THREE.Vector3(r, 0, 0)), 6, [.36, .3, .2]); poeiraEm(p.clone().add(new THREE.Vector3(-r, 0, 0)), 6, [.36, .3, .2]);
+}
+// 4: ira da floresta (suprema) — espinhos gigantes rompem em três anéis: 70 de dano, atordoa 2,5 s e cura 25% (também quem está na dupla)
+function iraFloresta() {
+  if (!H.vivo || heroi.nome !== 'Druida' || ocupadaDr()) return false;
+  const ev = META.Druida.clips.Ira, dur = heroi.anim.tocar('Ira', .06);
+  Dr.ocupado = T + dur * .95; Dr.preso = T + dur * .9; H.iframes = ev.burst_s + .3;
+  mensagem('Ira da floresta!', 1.4);
+  agendar(ev.touch_s, () => { if (heroi.nome === 'Druida' && H.vivo) { ondaChao(H.pos, 1.6, .5, '#7dff6a'); tremor = Math.max(tremor, .15); } });
+  agendar(ev.burst_s, () => {
+    if (heroi.nome !== 'Druida' || !H.vivo) return;
+    const c = H.pos.clone(), ja = new Set();
+    curar(H.vidaMax * .25); curarDupla(.25, 0); curaVisual(c, true);
+    [[2, 10], [3.75, 16], [5.5, 22]].forEach(([r, n], k) => agendar(k * .16, () => {
+      espinhosAnel(c, r, n); tremor = Math.max(tremor, .4);
+      emVolta(c, r + .6, e => { if (ja.has(e)) return; ja.add(e); e.dano(70, false, false, '#b8ff9a'); e.atordoar(2.5); e.empurrar(c, 1.5); });
+    }));
+  });
+  return true;
+}
+function efeitosDruida(dt) {
+  if (Dr.curaAte > T && H.vivo) {
+    H.vida = Math.min(H.vidaMax, H.vida + H.vidaMax * .03 * dt);
+    if (Math.random() < .25) ALMAS.emitir({x:H.pos.x + rr(-.4, .4), y:rr(.2, 1.2), z:H.pos.z + rr(-.4, .4), vx:0, vy:rr(.6, 1.4), vz:0, vida:rr(.5, .9), s0:rr(.08, .14), s1:.02, c:[.7, 2.4, .9], a:.8});
+  }
+  if (heroi.nome === 'Druida' && H.vivo && Math.random() < .05) { const p = pontoGema(); ALMAS.emitir({x:p.x, y:p.y, z:p.z, vx:rr(-.2, .2), vy:rr(.2, .6), vz:rr(-.2, .2), vida:rr(.4, .8), s0:.06, s1:.01, c:[.6, 2.4, 1.1], a:.8}); }
+}
+// marcas em cima dos monstros: "!" vermelho (provocado) e estrelinhas (atordoado)
+function texMarca(desenha) { const c = document.createElement('canvas'); c.width = c.height = 64; desenha(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+const matProvoca = new THREE.SpriteMaterial({map:texMarca(x => { x.font = '900 54px Alegreya Sans, sans-serif'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#2a0805'; x.strokeText('!', 32, 52); x.fillStyle = '#ff5a3a'; x.fillText('!', 32, 52); }),
+  depthTest:false, transparent:true});
+const matTonto = new THREE.SpriteMaterial({map:texMarca(x => { x.fillStyle = '#ffe27a'; x.strokeStyle = '#4a3208'; x.lineWidth = 3;
+  for (const [cx, cy, r] of [[18, 26, 10], [44, 22, 8], [32, 44, 9]]) { x.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr2 = i % 2 ? r * .45 : r; x.lineTo(cx + Math.cos(a) * rr2, cy + Math.sin(a) * rr2); } x.closePath(); x.stroke(); x.fill(); } }),
+  depthTest:false, transparent:true});
+// geometrias e materiais divididos entre muitos efeitos: o fim de um efeito não pode descartar
+for (const g of [geoHaste, geoPonta, geoPena, geoRaiz, geoEspinhao, geoEspinho]) GEO_COMP.add(g);
+const MAT_COMP = new Set([matHaste, matPonta, matPena, matPenaR, matPontaForte, matRaiz, matRaizV, matEspinho]);
 
 // ---------------------------------------------------------------- efeitos
 const matTracer = new THREE.MeshBasicMaterial({color:new THREE.Color('#ffe08a').multiplyScalar(2), transparent:true, toneMapped:false});
@@ -927,6 +1372,7 @@ for (const [k, I] of Object.entries(INIMIGOS)) {
   I.golpes = a.spin_s || [a.impact_s ?? a.hit_s];
 }
 const TIPOS = Object.keys(INIMIGOS);
+const ALTURA_MARCA = {Esqueleto:2.25, Goblin:1.62, GoblinFacas:1.66, GoblinBruto:2.35}; // onde ficam o "!" e as estrelinhas
 const clipe = (tipo, n) => META[tipo].clips[n];
 const RISE = META.Esqueleto.clips.Rise;
 function abrirCova(c) {
@@ -967,6 +1413,7 @@ class Esq {
     else { this.g.position.set(op.x, 0, op.z); this.rot = op.r || 0; }
     this.g.rotation.y = this.rot;
     this.vida = I.vida; this.max = I.vida; this.morto = false; this.estado = saida ? 'subindo' : 'andando'; this.at = null; this.flash = 0; this.lentoAte = 0;
+    this.atordoadoAte = 0; this.provocadoAte = 0; this.provocador = null; this.mkT = null; this.mkP = null;
     this.cd = .6 + Math.random() * .8; this.kv = new THREE.Vector3(); this.escala = (I.bruto ? 1 : .95) + Math.random() * (I.bruto ? .06 : .12); this.g.scale.setScalar(this.escala);
     if (this.cova) { this.anim.tocar('Rise', .001); this.anim.cortar(); }
     else if (this.tenda) { this.anim.setLoco('Walk', 1.25); this.anim.cortar(); }
@@ -982,6 +1429,11 @@ class Esq {
   }
   // o herói vivo mais perto, daqui ou de quem está na dupla (no mesmo mapa)
   mirarHeroi() {
+    if (this.provocadoAte > T) { // provocado: vai atrás de quem provocou (null = o herói daqui)
+      const q = this.provocador;
+      if (q === null) { if (H.vivo) return this.alvoH = {pos:H.pos, id:null}; }
+      else { const r = REMOTOS.get(q); if (r?.vivo && r.obj && r.mapa === MAPA_ID) return this.alvoH = {pos:r.pos, id:r.id}; }
+    }
     if (T < this.proxMira && this.alvoH && (this.alvoH.id ? REMOTOS.get(this.alvoH.id)?.vivo : H.vivo)) return this.alvoH;
     this.proxMira = T + .4;
     let m = H.vivo ? {pos:H.pos, id:null} : null, md = m ? d2(H.pos, this.g.position) : 1e9;
@@ -989,6 +1441,33 @@ class Esq {
     return this.alvoH = m;
   }
   lentificar(seg) { this.lentoAte = Math.max(this.lentoAte, T + seg); if (this.boneco) ONLINE.lento.push([this.id, seg]); }
+  // atordoado (raízes, investida, ira da floresta): não anda nem ataca; o Bruto se solta mais rápido
+  atordoar(seg) {
+    if (this.morto || this.estado === 'subindo') return;
+    if (this.T.bruto) seg *= .6;
+    this.atordoadoAte = Math.max(this.atordoadoAte, T + seg);
+    if (this.at) { this.at = null; this.cd = Math.max(this.cd, .5); this.anim.tocar('Hit', .06); }
+    if (this.aviso) { this.g.remove(this.aviso); this.aviso = null; }
+    if (this.boneco) ONLINE.atord.push([this.id, Math.round(seg * 10) / 10]);
+  }
+  // provocado pelo guerreiro (quem: null = o herói daqui; id = herói da dupla)
+  provocar(quem, seg) {
+    if (this.morto || this.estado === 'subindo') return;
+    this.provocadoAte = T + seg; this.provocador = quem; this.proxMira = 0;
+    if (this.boneco) ONLINE.prov.push([this.id, seg]);
+  }
+  marcas(tonto) {
+    const prov = this.provocadoAte > T && !tonto;
+    if (!this.mkT && !tonto && !prov) return;
+    if (!this.mkT) {
+      const h = (ALTURA_MARCA[this.tipo] || 2.1) / this.escala;
+      this.mkT = new THREE.Sprite(matTonto); this.mkP = new THREE.Sprite(matProvoca);
+      for (const m of [this.mkT, this.mkP]) { m.scale.setScalar(.62 / this.escala); m.position.y = h; m.renderOrder = 9; this.g.add(m); }
+    }
+    const vivo = !this.morto && !this.sumir;
+    this.mkT.visible = tonto && vivo; this.mkP.visible = prov && vivo;
+    if (this.mkP.visible) this.mkP.position.y = (ALTURA_MARCA[this.tipo] || 2.1) / this.escala + .06 * Math.sin(T * 9);
+  }
   get pos() { return this.g.position; }
   // bruto: o número já vem com o bônus de dano de quem bateu (dano mandado por quem está na dupla)
   dano(n, cabeca, fogo2, cor, mudo = false, bruto = false) {
@@ -1025,10 +1504,12 @@ class Esq {
     this.aviso = aviso(I.alcance + .35, I.leque); this.g.add(this.aviso); this.aviso.scale.setScalar(1 / this.escala);
   }
   update(dtReal) {
-    const dt = dtReal * lento, lentoGelo = this.lentoAte > T ? .5 : 1, I = this.T;
-    this.anim.mixer.timeScale = lentoGelo < 1 ? .6 : 1;
+    const dt = dtReal * lento, lentoGelo = this.lentoAte > T ? .5 : 1, I = this.T, tonto = this.atordoadoAte > T;
+    this.anim.mixer.timeScale = tonto ? .15 : lentoGelo < 1 ? .6 : 1;
     this.flash = Math.max(0, this.flash - dtReal);
-    this.mat.emissive.setRGB(this.flash * 4 + (lentoGelo < 1 ? .05 : 0), this.flash * 4 + (lentoGelo < 1 ? .18 : 0), this.flash * 4 + (lentoGelo < 1 ? .35 : 0));
+    this.mat.emissive.setRGB(this.flash * 4 + (lentoGelo < 1 ? .05 : 0) + (tonto ? .16 : 0), this.flash * 4 + (lentoGelo < 1 ? .18 : 0) + (tonto ? .13 : 0),
+      this.flash * 4 + (lentoGelo < 1 ? .35 : 0));
+    this.marcas(tonto);
     if (this.sumir) { this.barra.remove(); if (this.cova?.ocupante === this) this.cova.ocupante = null; return true; }
     if (this.estado === 'subindo') {
       if (this.cova) {
@@ -1046,6 +1527,10 @@ class Esq {
     }
     this.anim.update(dt);
     if (this.morto) { this.tm += dt; if (this.tm > 3.2) this.g.position.y -= dt * .4; return this.tm > 5; }
+    if (tonto && !this.boneco) { // preso: só o empurrão ainda mexe
+      this.g.position.addScaledVector(this.kv, dt); this.kv.multiplyScalar(Math.exp(-6 * dt));
+      this.anim.setLoco('Idle'); this.g.rotation.y = this.rot; resolver(this.g.position, I.raio); return false;
+    }
     let alvo = null, d = 1e9, alvoRot = this.rot;
     if (this.boneco) {
       // segue o que o anfitrião mandou, suavizando entre uma foto e outra
@@ -1084,7 +1569,7 @@ class Esq {
       this.cd -= dt;
       this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 6);
       if (d > I.alcance + .1) {
-        const sp = I.vel * lentoGelo;
+        const sp = I.vel * lentoGelo * (this.provocadoAte > T ? 1.25 : 1); // provocado: vem correndo
         this.g.position.addScaledVector(frente(this.rot), sp * dt);
         this.anim.setLoco(I.loco, sp / clipe(this.tipo, I.loco).speed_mps);
       } else {
@@ -1134,15 +1619,24 @@ function novaNoite() {
   mensagem(noite === 1 ? CFG.onda.primeira : `${CFG.onda.nome} ${noite}`);
   atualizarOnda();
 }
+// ocupado numa habilidade (não leva o tranco do golpe, não monta)
+function heroiOcupado() {
+  const n = heroi.nome;
+  return (n === 'Cowboy' && ocupadoCow()) || (n === 'Mago' && Mg.ocupado > T) || (n === 'Monge' && (Mo.ocupado > T || !!Mo.salto || ouroAtivo()))
+    || (n === 'Guerreiro' && (ocupadoGu() || Gu.postura > T)) || (n === 'Arqueira' && ocupadaAr()) || (n === 'Druida' && ocupadaDr());
+}
 function ferir(n, de) {
   if (!H.vivo) return;
   if (H.iframes > 0) { pop('esquivou!', H.pos, '#9fd0ff'); return; }
-  const ouro = ouroAtivo();
+  const ouro = ouroAtivo(), postura = heroi.nome === 'Guerreiro' && Gu.postura > T;
   n = Math.max(1, Math.round(n * (1 - EST.defesa / 100)));
   if (ouro) n = Math.max(1, Math.round(n * .3));
-  H.vida = Math.max(0, H.vida - n); pop('-' + n, H.pos, ouro ? '#ffd36a' : '#ff8a7a'); feridaT = ouro ? .12 : .35;
-  if (H.vida <= 0) { H.vivo = false; heroi.anim.tocar('Die', .08); C.esq = null; Mo.salto = null; if (Mo.douradoOn) fimDourado(false); Mg.buff = Math.min(Mg.buff, T); soltarDinamite(); $('#morto').style.display = 'block'; mensagem('', 0); lento = 1; }
-  else if (!(heroi.nome === 'Cowboy' && ocupadoCow()) && !(heroi.nome === 'Mago' && Mg.ocupado > T) && !(heroi.nome === 'Monge' && (Mo.ocupado > T || ouro))) heroi.anim.tocar('Hit', .06);
+  if (postura) n = Math.max(1, Math.round(n * POSTURA_DEF));
+  H.vida = Math.max(0, H.vida - n); pop('-' + n, H.pos, ouro ? '#ffd36a' : postura ? '#ffb08a' : '#ff8a7a'); feridaT = ouro ? .12 : postura ? .2 : .35;
+  if (H.vida <= 0) { H.vivo = false; heroi.anim.tocar('Die', .08); C.esq = null; Mo.salto = null; if (Mo.douradoOn) fimDourado(false); Mg.buff = Math.min(Mg.buff, T); soltarDinamite();
+    Gu.investida = null; Gu.giro = null; Gu.postura = Math.min(Gu.postura, T); Ar.recuo = null; Dr.curaAte = Math.min(Dr.curaAte, T);
+    $('#morto').style.display = 'block'; mensagem('', 0); lento = 1; }
+  else if (!heroiOcupado()) heroi.anim.tocar('Hit', .06);
 }
 function reviver() {
   if (H.vivo) return;
@@ -1182,7 +1676,7 @@ addEventListener('keydown', e => {
   const mapa = {Digit1:0, Digit2:1, Space:1, KeyE:1, Digit3:2, KeyQ:2, Digit4:3, KeyF:3};
   if (e.code in mapa) usar(mapa[e.code]);
   if (e.code === 'KeyR') recarregar();
-  if (e.code === 'KeyH') { const ordem = ['Mago', 'Cowboy', 'Monge']; trocar(ordem[(ordem.indexOf(heroi.nome) + 1) % ordem.length]); }
+  if (e.code === 'KeyH') trocar(HEROIS[(HEROIS.indexOf(heroi.nome) + 1) % HEROIS.length]);
   if (e.code === 'Enter') reviver();
   if (e.code === 'KeyP') alternarPausa();
   if (e.code === 'KeyT') alternarAuto();
@@ -1232,9 +1726,18 @@ const ITENS = {
   peacemaker:{nome:'Peacemaker de Prata', tipo:'arma', classe:'Cowboy', rar:'lendario', ic:'SM_Item_Revolver_Silver_01', st:{dano:28, vel:5}, txt:'Prata pura e cabo de marfim. Os mortos odeiam o brilho dela.'},
   faixas:{nome:'Faixas do Punho de Ferro', tipo:'arma', classe:'Monge', rar:'incomum', ic:'SM_Item_Wraps_01', st:{dano:10, defesa:3}, txt:'Linho grosso e uma placa de ferro sobre os nós dos dedos.'},
   manoplas_jade:{nome:'Manoplas de Jade', tipo:'arma', classe:'Monge', rar:'epico', ic:'SM_Item_Bracers_Jade_01', st:{dano:22, defesa:6}, txt:'Jade do templo da montanha. Cada golpe ecoa como um sino.'},
+  espada_longa:{nome:'Espada Longa', tipo:'arma', classe:'Guerreiro', rar:'incomum', ic:'SM_Item_Sword_Long_01', st:{dano:10, vida:10}, txt:'Aço bom, fio reto e um cabo que já conheceu muitas mãos.'},
+  lamina_juramento:{nome:'Lâmina do Juramento', tipo:'arma', classe:'Guerreiro', rar:'epico', ic:'SM_Item_Sword_Oath_01', st:{dano:22, defesa:4}, txt:'O fio dourado acende quando alguém precisa de proteção.'},
+  arco_longo:{nome:'Arco Longo', tipo:'arma', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Bow_Long_01', st:{dano:10, vel:3}, txt:'Teixo curvado no vapor e uma corda que nunca desafina.'},
+  arco_bosque:{nome:'Arco do Bosque Antigo', tipo:'arma', classe:'Arqueira', rar:'epico', ic:'SM_Item_Bow_Grove_01', st:{dano:22, vel:5}, txt:'Ainda brota folha nova nas pontas a cada primavera.'},
+  cajado_galho:{nome:'Cajado de Galho Vivo', tipo:'arma', classe:'Druida', rar:'incomum', ic:'SM_Item_Staff_Branch_01', st:{dano:8, mana:20}, txt:'Cortado de uma árvore que pediu para ir junto.'},
+  cajado_cristal:{nome:'Cajado do Cristal Verde', tipo:'arma', classe:'Druida', rar:'epico', ic:'SM_Item_Staff_Crystal_01', st:{dano:18, mana:40, regen:1}, txt:'O cristal guarda a luz de cem manhãs na floresta.'},
   chapeu_estrelado:{nome:'Chapéu Estrelado', tipo:'cabeca', classe:'Mago', rar:'incomum', ic:'SM_Item_Hat_Wizard_01', st:{mana:30}, txt:'As estrelas bordadas brilham mais perto da meia-noite.'},
   chapeu_xerife:{nome:'Chapéu do Xerife', tipo:'cabeca', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Hat_Cowboy_01', st:{vida:15, dano:3}, txt:'A estrela ainda vale alguma coisa, até no cemitério.'},
   chapeu_palha:{nome:'Chapéu de Palha', tipo:'cabeca', classe:'Monge', rar:'incomum', ic:'SM_Item_Hat_Straw_01', st:{vida:12, vel:3}, txt:'Trançado à mão no caminho para o templo.'},
+  elmo_penacho:{nome:'Elmo de Penacho', tipo:'cabeca', classe:'Guerreiro', rar:'incomum', ic:'SM_Item_Helm_Plume_01', st:{vida:18, defesa:3}, txt:'O penacho vermelho mostra aos monstros para onde olhar.'},
+  capuz_bosque:{nome:'Capuz do Bosque', tipo:'cabeca', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Hood_Green_01', st:{vida:10, vel:4}, txt:'Some entre as folhas, menos a trança ruiva.'},
+  coroa_chifres:{nome:'Coroa de Chifres', tipo:'cabeca', classe:'Druida', rar:'incomum', ic:'SM_Item_Crown_Antler_01', st:{mana:25, regen:1}, txt:'Presente de um cervo velho. As flores nascem sozinhas.'},
   elmo_cranio:{nome:'Elmo de Crânio', tipo:'cabeca', rar:'epico', ic:'SM_Item_Helm_Skull_01', st:{vida:30, defesa:6}, txt:'Ainda tem um dono lá dentro. Ele não reclama.'},
   colar_contas:{nome:'Colar de Contas', tipo:'colar', rar:'incomum', ic:'SM_Item_Beads_01', st:{mana:20, regen:1}, txt:'Cento e oito contas, uma para cada preocupação.'},
   amuleto_fantasma:{nome:'Amuleto Fantasma', tipo:'colar', rar:'raro', ic:'SM_Item_Amulet_Ghost_01', st:{mana:20, defesa:4}, txt:'O crânio pisca quando alguém morre por perto.'},
@@ -1243,10 +1746,15 @@ const ITENS = {
   tunica_arcana:{nome:'Túnica Arcana', tipo:'peito', classe:'Mago', rar:'raro', ic:'SM_Item_Robe_Arcane_01', st:{mana:40, vida:10}, txt:'Roxo de quem estudou demais e dormiu de menos.'},
   colete_couro:{nome:'Colete de Couro', tipo:'peito', classe:'Cowboy', rar:'incomum', ic:'SM_Item_Vest_01', st:{vida:20, defesa:3}, txt:'Três furos de bala, todos remendados.'},
   tunica_acafrao:{nome:'Túnica Açafrão', tipo:'peito', classe:'Monge', rar:'incomum', ic:'SM_Item_Tunic_Monk_01', st:{vida:15, vel:3}, txt:'Leve como a manhã no mosteiro.'},
+  cota_malha:{nome:'Cota de Malha', tipo:'peito', classe:'Guerreiro', rar:'incomum', ic:'SM_Item_Mail_01', st:{vida:25, defesa:5}, txt:'Dez mil anéis de ferro e um tabardo vermelho por cima.'},
+  corpete_couro:{nome:'Corpete de Couro', tipo:'peito', classe:'Arqueira', rar:'incomum', ic:'SM_Item_Corset_01', st:{vida:15, vel:3}, txt:'Justo o bastante para a corda não enroscar.'},
+  vestido_folhas:{nome:'Vestido de Folhas', tipo:'peito', classe:'Druida', rar:'incomum', ic:'SM_Item_Dress_Leaf_01', st:{vida:12, mana:25}, txt:'A barra troca de folhas conforme a estação.'},
   peitoral_costelas:{nome:'Peitoral de Costelas', tipo:'peito', rar:'epico', ic:'SM_Item_Chest_Ribs_01', st:{vida:35, defesa:8}, txt:'Costelas de verdade sobre ferro de verdade.'},
   grimorio_rubro:{nome:'Grimório Rubro', tipo:'secundaria', classe:'Mago', rar:'raro', ic:'SM_Item_Grimoire_01', st:{dano:8, mana:25}, txt:'As páginas viram sozinhas para o feitiço certo.'},
   lanterna_coveiro:{nome:'Lanterna do Coveiro', tipo:'secundaria', rar:'incomum', ic:'SM_Item_Lantern_01', st:{regen:2, vida:10}, txt:'A chama não se apaga nem com chuva de meteoros.'},
   escudo_lapide:{nome:'Escudo de Lápide', tipo:'secundaria', rar:'epico', ic:'SM_Item_Shield_Tomb_01', st:{defesa:10, vida:20}, txt:'Aqui jaz quem não bloqueou.'},
+  escudo_estrela:{nome:'Escudo da Estrela', tipo:'secundaria', classe:'Guerreiro', rar:'raro', ic:'SM_Item_Shield_Star_01', st:{defesa:8, vida:15}, txt:'A estrela dourada já parou um machado de goblin. Duas vezes.'},
+  aljava_penas:{nome:'Aljava de Penas', tipo:'secundaria', classe:'Arqueira', rar:'raro', ic:'SM_Item_Quiver_01', st:{dano:8, vel:3}, txt:'Penas de corvo e de garça. As vermelhas são para os chefes.'},
   anel_rubi:{nome:'Anel de Rubi', tipo:'anel', rar:'raro', ic:'SM_Item_Ring_Ruby_01', st:{dano:6}, txt:'Quente ao toque, como se tivesse um coração.'},
   anel_espectral:{nome:'Anel Espectral', tipo:'anel', rar:'raro', ic:'SM_Item_Ring_Ghost_01', st:{mana:20, defesa:3}, txt:'A pedra verde enxerga os mortos antes de você.'},
   anel_osso:{nome:'Anel de Osso', tipo:'anel', rar:'incomum', ic:'SM_Item_Ring_Bone_01', st:{vida:15}, txt:'Entalhado num dedo que não precisava mais dele.'},
@@ -1271,10 +1779,13 @@ const SLOTS = [['colar', 'cabeca', 'capa'], ['arma', 'peito', 'secundaria'], ['a
 const SLOT_TIPO = {colar:'colar', cabeca:'cabeca', capa:'capa', arma:'arma', peito:'peito', secundaria:'secundaria', anel1:'anel', anel2:'anel', pernas:'pernas', pes:'pes'};
 const SLOT_SOMBRA = {colar:'SM_Item_Beads_01', cabeca:'SM_Item_Helm_Skull_01', capa:'SM_Item_Cape_01', peito:'SM_Item_Robe_Arcane_01',
   secundaria:'SM_Item_Shield_Tomb_01', anel1:'SM_Item_Ring_Ruby_01', anel2:'SM_Item_Ring_Ruby_01', pernas:'SM_Item_Pants_Linen_01', pes:'SM_Item_Boots_Walker_01'};
-const ARMA_SOMBRA = {Mago:'SM_Item_Staff_Ember_01', Cowboy:'SM_Item_Revolver_01', Monge:'SM_Item_Wraps_01'};
+const ARMA_SOMBRA = {Mago:'SM_Item_Staff_Ember_01', Cowboy:'SM_Item_Revolver_01', Monge:'SM_Item_Wraps_01', Guerreiro:'SM_Item_Sword_Long_01',
+  Arqueira:'SM_Item_Bow_Long_01', Druida:'SM_Item_Staff_Branch_01'};
 const EQUIPAVEIS = Object.keys(ITENS).filter(k => TIPO[ITENS[k].tipo] && !['consumivel', 'material', 'pet', 'montaria'].includes(ITENS[k].tipo));
 const PETS = ['corvo_vigia', 'caveira_flamejante', 'fantasminha'], MONTARIAS = ['caixao_voador', 'lapide_flutuante'];
-const CUSTO = {Mago:[0, 15, 25, 45], Cowboy:[0, 10, 20, 45], Monge:[0, 15, 20, 50]};
+const CUSTO = {Mago:[0, 15, 25, 45], Cowboy:[0, 10, 20, 45], Monge:[0, 15, 20, 50], Guerreiro:[0, 15, 20, 45], Arqueira:[0, 10, 20, 45], Druida:[0, 20, 25, 50]};
+// cada classe nasce com um jeito: o guerreiro aguenta mais, a arqueira é mais ligeira, a druida tem mais mana
+const BASE_HEROI = {Guerreiro:{vida:40, defesa:10}, Arqueira:{vel:6}, Druida:{mana:20, regen:1}};
 const DESC = {
   Mago:['Projétil de fogo que explode no alvo.', 'Anel de gelo em volta: dano e mortos lentos.', 'Três orbes giram por 60 s e dobram o dano de fogo.',
     'Levita, o céu fica vermelho e 18 meteoros caem na área marcada.'],
@@ -1282,6 +1793,18 @@ const DESC = {
     'Acende e arremessa a dinamite; explode pouco depois.', 'O tempo quase para e até seis mortos levam um tiro na cabeça.'],
   Monge:['Combo de três golpes; a palma dupla empurra.', 'Rajada de 15 palmas fantasmas num cone à frente.', 'Salta até o mouse e bate a palma no chão.',
     'Por 12 s fica dourado: dano em dobro, 45% mais rápido e só 30% do dano recebido.'],
+  Guerreiro:['Combo de três golpes de espada; o golpe de cima bate mais forte e empurra.',
+    'Bate a espada no escudo e ruge: todo monstro a até 9 m passa a caçar o guerreiro por 6 s, e ele leva 40% menos dano nesse tempo.',
+    'Corre até 6 m com o escudo na frente: quem estiver no caminho leva 35, é empurrado e fica atordoado.',
+    'Gira três voltas com a espada aberta: 6 golpes de 30 em quem estiver a até 2,8 m. Dá para andar devagar enquanto gira.'],
+  Arqueira:['Flecha de 38 até 16 m. Dá para atirar andando, um pouco mais devagar.',
+    'Atira uma flecha forte no alvo (55, empurra e deixa lento) e salta 4,5 m para trás, sem levar dano no ar.',
+    'Cinco flechas de uma vez, num leque de 50 graus, 30 cada.',
+    'Atira para o céu: caem 36 flechas num círculo de 4,5 m no mouse, 22 cada, e quem fica embaixo anda mais devagar.'],
+  Druida:['Espinho verde que acerta o primeiro monstro no caminho: 34.',
+    'Raízes brotam no mouse (até 9 m): 20 de dano e quem está a 3 m fica preso, sem andar nem atacar, por 3 s.',
+    'Cura 35% da vida na hora e mais 3% por segundo por 5 s. Cura também quem está na dupla, a até 10 m.',
+    'Espinhos gigantes rompem em três anéis até 5,5 m: 70 de dano, prendem por 2,5 s e curam 25% (você e a dupla).'],
 };
 const precisa = lv => 60 + 40 * lv;
 // ---- caçadas
@@ -1295,7 +1818,10 @@ const CACADAS = [
   {id:'supremo', nome:'Poder supremo', desc:'Use 5 habilidades supremas.', meta:5, prog:() => SAVE.stats.supremas, premio:[['elixir_dourado', 2]], ouro:60},
   {id:'ecto', nome:'Pote de alma', desc:'Junte 4 ectoplasmas (são entregues).', meta:4, prog:() => contar('ectoplasma'), gasta:['ectoplasma', 4], premio:[['fantasminha', 1]], ouro:80},
   {id:'tres', nome:'Mestre das três artes', desc:'Derrote 10 monstros com cada herói.', meta:30,
-    prog:() => ['Mago', 'Cowboy', 'Monge'].reduce((a, n) => a + Math.min(10, SAVE.stats.abatidos[n]), 0), premio:[['lapide_flutuante', 1]], ouro:120},
+    prog:() => ['Mago', 'Cowboy', 'Monge'].reduce((a, n) => a + Math.min(10, SAVE.stats.abatidos[n] || 0), 0), premio:[['lapide_flutuante', 1]], ouro:120},
+  {id:'novos', nome:'Novos caminhos', desc:'Derrote 10 monstros com o Guerreiro, a Arqueira e a Druida.', meta:30,
+    prog:() => ['Guerreiro', 'Arqueira', 'Druida'].reduce((a, n) => a + Math.min(10, SAVE.stats.abatidos[n] || 0), 0),
+    premio:[['escudo_estrela', 1], ['aljava_penas', 1], ['elixir_dourado', 1]], ouro:120},
   {id:'cripta', nome:'Caçador da cripta', desc:'Derrote 60 esqueletos.', meta:60, prog:() => SAVE.stats.tipos.Esqueleto || 0, premio:[['caveira_flamejante', 1], ['escudo_lapide', 1]], ouro:150},
   {id:'goblins', nome:'Invasores da mata', desc:'Derrote 20 goblins na Floresta dos Goblins.', meta:20,
     prog:() => ['Goblin', 'GoblinFacas', 'GoblinBruto'].reduce((a, k) => a + (SAVE.stats.tipos[k] || 0), 0), premio:[['pocao_vida', 4], ['pocao_mana', 3]], ouro:90},
@@ -1312,6 +1838,10 @@ const REGRAS_HAB = {
   Mago:   [null, {onde:'encostando (até 2,8 m)', min:1}, {onde:'à vista (até 12 m)', min:1}, {onde:'juntos no mesmo ponto', min:3}],
   Cowboy: [null, {onde:'encostando (até 2,1 m)', min:1}, {onde:'juntos no mesmo ponto', min:2}, {onde:'à vista (até 14 m)', min:3}],
   Monge:  [null, {onde:'à frente (até 2,3 m)', min:2}, {onde:'juntos onde ele cai', min:1}, {onde:'perto (até 3,4 m), ou com a vida abaixo de 55%', min:1}],
+  Guerreiro: [null, {onde:'perto (até 9 m)', min:2}, {onde:'juntos a uma corrida (3 a 6 m)', min:1}, {onde:'encostando (até 2,8 m)', min:3}],
+  Arqueira: [null, {onde:'encostando (até 2,6 m)', min:1}, {onde:'à frente, dentro do leque', min:2}, {onde:'juntos no mesmo ponto', min:3}],
+  Druida: [null, {onde:'juntos no mesmo ponto (até 9 m), ou um encostando', min:2}, {pct:true, onde:'com a vida (sua ou da dupla, perto) abaixo de', min:60},
+    {onde:'perto (até 5,5 m), ou com a vida abaixo de 40%', min:3}],
 };
 function regrasPadrao() {
   return {pocaoVida:40, pocaoMana:20, pocaoManual:false,
@@ -1329,6 +1859,10 @@ function ajustarRegras() { // completa um save antigo com as regras que faltam
   SAVE.stats.tipos ||= {Esqueleto:Object.values(SAVE.stats.abatidos).reduce((a, b) => a + b, 0)};
   SAVE.stats.maiorOnda ||= {cemiterio:SAVE.stats.maiorNoite || 0};
   if (!MAPAS[SAVE.mapa]) SAVE.mapa = 'cidade';
+  // heróis que chegaram depois do save: equipamento inicial, nível 1 e contagem zerada
+  const novo = saveNovo();
+  for (const n of HEROIS) { SAVE.equip[n] ||= novo.equip[n]; SAVE.nivel[n] ||= {lv:1, xp:0}; SAVE.stats.abatidos[n] ??= 0; }
+  if (!HEROIS.includes(SAVE.heroi)) SAVE.heroi = 'Mago';
 }
 // saque (aba Automático): cada categoria é guardada na mochila, vendida na hora em que o herói pega ou excluída (nem cai)
 function catSaque(id) { const it = ITENS[id]; return it.tipo === 'consumivel' ? 'consumivel' : it.tipo === 'material' ? 'material' : it.rar; }
@@ -1350,9 +1884,11 @@ function saveNovo() {
     .forEach(([id, n], i) => mochila[i] = {id, n});
   return {v:1, ouro:25, mochila,
     equip:{Mago:{arma:'cajado_brasa', cabeca:'chapeu_estrelado', peito:'tunica_arcana'}, Cowboy:{arma:'revolver', cabeca:'chapeu_xerife', peito:'colete_couro', pes:'botas_espora'},
-      Monge:{arma:'faixas', peito:'tunica_acafrao', pes:'sapatos_pano', colar:'colar_contas'}},
-    nivel:{Mago:{lv:1, xp:0}, Cowboy:{lv:1, xp:0}, Monge:{lv:1, xp:0}}, pets:[], montarias:[], pet:null, montaria:null,
-    cacadas:{}, stats:{abatidos:{Mago:0, Cowboy:0, Monge:0}, tipos:{}, maiorNoite:0, maiorOnda:{}, supremas:0, vendas:{n:0, ouro:0}}, auto:regrasPadrao(), mapa:'cidade'};
+      Monge:{arma:'faixas', peito:'tunica_acafrao', pes:'sapatos_pano', colar:'colar_contas'},
+      Guerreiro:{arma:'espada_longa', cabeca:'elmo_penacho', peito:'cota_malha'}, Arqueira:{arma:'arco_longo', cabeca:'capuz_bosque', peito:'corpete_couro'},
+      Druida:{arma:'cajado_galho', cabeca:'coroa_chifres', peito:'vestido_folhas'}},
+    nivel:Object.fromEntries(HEROIS.map(n => [n, {lv:1, xp:0}])), pets:[], montarias:[], pet:null, montaria:null, heroi:'Mago',
+    cacadas:{}, stats:{abatidos:Object.fromEntries(HEROIS.map(n => [n, 0])), tipos:{}, maiorNoite:0, maiorOnda:{}, supremas:0, vendas:{n:0, ouro:0}}, auto:regrasPadrao(), mapa:'cidade'};
 }
 let SAVE = (() => {
   try { const t = localStorage.getItem(SAVE_K); if (t) { const v = JSON.parse(t); if (v && v.v === 1 && Array.isArray(v.mochila)) return v; } } catch (e) {}
@@ -1377,6 +1913,7 @@ let EST = {vidaMax:100, manaMax:100, dano:0, defesa:0, vel:0, regen:5};
 function somar(st, alvo) { for (const [k, v] of Object.entries(st || {})) alvo[k] = (alvo[k] || 0) + v; }
 function statsDe(n, comMontaria = montado) {
   const lv = SAVE.nivel[n].lv, t = {vida:0, mana:0, dano:0, defesa:0, vel:0, regen:0};
+  somar(BASE_HEROI[n], t);
   for (const id of Object.values(SAVE.equip[n])) if (id) somar(ITENS[id].st, t);
   if (SAVE.pet) somar(ITENS[SAVE.pet].st, t);
   if (comMontaria && SAVE.montaria) somar(ITENS[SAVE.montaria].st, t);
@@ -1551,7 +2088,7 @@ function atualizarPet(dt) {
 let montado = false, montariaG = null;
 function montar(on = !montado) {
   if (on && !SAVE.montaria) { mensagem('Equipe uma montaria em Montaria e Pet', 1.6); return false; }
-  if (on && (!H.vivo || (heroi.nome === 'Monge' && (Mo.salto || Mo.ocupado > T)) || C.esq || C.acao > T || Mg.ocupado > T)) return false;
+  if (on && (!H.vivo || heroiOcupado() || C.esq)) return false;
   if (on === montado) return true;
   montado = on;
   if (montariaG) { scene.remove(montariaG); montariaG = null; }
@@ -1659,7 +2196,7 @@ function renderPerfil() {
     <div>Defesa <b>${e.defesa}%</b></div><div>Velocidade <b>+${e.vel}%</b></div><div>Mana por segundo <b>${e.regen}</b></div>
     <div>Pet <b>${SAVE.pet ? ITENS[SAVE.pet].nome : '—'}</b></div><div>Montaria <b>${SAVE.montaria ? ITENS[SAVE.montaria].nome : '—'}</b></div>
     <div>Abatidos com ${n} <b>${ab[n]}</b></div><div>Abatidos no total <b>${totalAbatidos()}</b></div><div>Maior noite <b>${SAVE.stats.maiorNoite}</b></div><div>Supremas usadas <b>${SAVE.stats.supremas}</b></div></div>
-    <h2>Heróis</h2><div class="herois3">${['Mago', 'Cowboy', 'Monge'].map(h => `<button data-heroi="${h}" class="${h === n ? 'on' : ''}">${ic('Retrato_' + h)}<b>${h}</b><span class="tipo">Nível ${SAVE.nivel[h].lv}</span></button>`).join('')}</div>
+    <h2>Heróis</h2><div class="herois3">${HEROIS.map(h => `<button data-heroi="${h}" class="${h === n ? 'on' : ''}">${ic('Retrato_' + h)}<b>${h}</b><span class="tipo">Nível ${SAVE.nivel[h].lv}</span></button>`).join('')}</div>
     <div class="dica" style="margin-top:14px"><button data-acao="zerar">Apagar progresso</button></div>`;
 }
 function resumoVenda() {
@@ -1670,9 +2207,13 @@ function resumoVenda() {
 function renderAuto() {
   const n = heroi.nome, R = SAVE.auto, cfg = R.habs[n];
   const opcoes = v => Array.from({length:8}, (_, i) => `<option value="${i + 1}" ${v === i + 1 ? 'selected' : ''}>${i + 1}</option>`).join('');
+  const opcoesPct = v => [30, 40, 50, 60, 70, 80, 90].map(x => `<option value="${x}" ${v === x ? 'selected' : ''}>${x}%</option>`).join('');
   const habs = HAB[n].map((h, i) => {
     const r = REGRAS_HAB[n][i], c = cfg[i];
     if (!r) return `<div class="cartao regra"><span class="ico">${h.ico}</span><div><h4>${h.nome}</h4><p>Ataque básico: o herói usa sempre que tem um monstro ao alcance.</p></div><span></span></div>`;
+    if (r.pct) return `<div class="cartao regra${h.sup ? ' sup' : ''}${c.on ? '' : ' off'}"><span class="ico">${h.ico}</span><div><h4>${h.nome}</h4>
+      <p>Usa ${r.onde} <select data-regra="min" data-i="${i}" aria-label="Vida para usar ${h.nome}">${opcoesPct(c.min)}</select>.</p></div>
+      <label class="liga"><input type="checkbox" data-regra="on" data-i="${i}" ${c.on ? 'checked' : ''}> Usar</label></div>`;
     return `<div class="cartao regra${h.sup ? ' sup' : ''}${c.on ? '' : ' off'}"><span class="ico">${h.ico}</span><div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4>
       <p>Usa com <select data-regra="min" data-i="${i}" aria-label="Mínimo de monstros para ${h.nome}">${opcoes(c.min)}</select> monstro${c.min > 1 ? 's' : ''} ou mais ${r.onde}.</p></div>
       <label class="liga"><input type="checkbox" data-regra="on" data-i="${i}" ${c.on ? 'checked' : ''}> Usar</label></div>`;
@@ -1776,7 +2317,7 @@ $('#invCorpo').addEventListener('click', e => {
     }
     renderInv(); return; }
   const hb = e.target.closest('[data-heroi]');
-  if (hb) { trocar(hb.dataset.heroi); renderInv(); }
+  if (hb) { trocar(hb.dataset.heroi).then(() => { if (invAberto()) renderInv(); }); renderInv(); }
 });
 $('#invCorpo').addEventListener('dblclick', e => {
   const sl = e.target.closest('.slot[data-f].cheio'); if (!sl) return;
@@ -1820,7 +2361,7 @@ const EU = (() => {
   return {id, nome:nome || 'Caçador ' + Math.floor(1000 + Math.random() * 9000)};
 })();
 const ONLINE = {rede:null, estado:'desligado', ligando:null, sala:null, codigo:null, papel:null, membros:[], lobby:[], viuAnfitriao:false, esperaAnfitriao:0, semAnfitriao:0,
-  proxH:0, proxE:0, proxD:0, dano:[], emp:[], lento:[], convite:null, conviteAte:0, proxLobby:0, lobbySujo:false};
+  proxH:0, proxE:0, proxD:0, dano:[], emp:[], lento:[], atord:[], prov:[], convite:null, conviteAte:0, proxLobby:0, lobbySujo:false};
 const REMOTOS = new Map();
 let proxIdEsq = 1;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1863,6 +2404,7 @@ function receber(m) {
   else if (m.t === 'e' && ONLINE.papel === 'convidado') aplicarFoto(m);
   else if (m.t === 'd' && ONLINE.papel === 'anfitriao') danoRemoto(m);
   else if (m.t === 'f' && m.para === EU.id) ferir(m.n);
+  else if (m.t === 'c' && m.para === EU.id) curar(m.n, m.r || 0); // cura da druida da dupla
   else if (m.t === 'x') {
     if (ONLINE.papel === 'convidado' && ONLINE.membros.some(k => k.id === m.i && k.anfitriao)) { sairDaSala(false); mensagem('Quem criou a sala saiu: de volta à caçada sozinho', 2.6); }
     else removerRemoto(m.i, true);
@@ -1883,7 +2425,7 @@ async function entrarNaSala(codigo, papel) {
   let sala;
   try { sala = await ONLINE.rede.entrarSala(codigo, {id:EU.id, nome:EU.nome, heroi:heroi.nome, mapa:MAPA_ID, anfitriao:papel === 'anfitriao'}); }
   catch (e) { console.warn('sala:', e); mensagem('Não deu para entrar na sala', 2); return false; }
-  Object.assign(ONLINE, {sala, codigo, papel, viuAnfitriao:false, proxH:0, proxE:0, dano:[], emp:[], lento:[]});
+  Object.assign(ONLINE, {sala, codigo, papel, viuAnfitriao:false, proxH:0, proxE:0, dano:[], emp:[], lento:[], atord:[], prov:[]});
   if (papel === 'convidado') { limparEsqueletos(); ONLINE.esperaAnfitriao = T + 10; mensagem('Entrando na caçada…', 2); }
   else mensagem('Sala criada: mande o convite', 2.2);
   try { history.replaceState(null, '', '?sala=' + codigo + (REDE_LOCAL ? '&rede=local' : '')); } catch (e) {}
@@ -1950,17 +2492,22 @@ function heroiRemoto(m) {
       vivo:true, vida:m.vi, vidaMax:m.vm, visto:T, tag, ouro:false, mapa:m.mp};
     REMOTOS.set(m.i, r); mensagem(`${m.nm} entrou na caçada`, 2);
   }
-  if (r.heroi !== m.n && tpl[m.n]) trocarRemoto(r, m.n);
+  if (r.heroi !== m.n && HEROIS.includes(m.n)) {
+    if (tpl[m.n]) trocarRemoto(r, m.n);
+    else carregar([m.n]).then(() => { if (REMOTOS.get(m.i) === r && r.heroi !== m.n && r.querHeroi === m.n) trocarRemoto(r, m.n); }).catch(() => {});
+    r.querHeroi = m.n;
+  }
   if (r.mapa !== m.mp) { r.mapa = m.mp; r.pos.set(m.x / 100, 0, m.z / 100); renderGrupo(); }
   r.alvoPos.set(m.x / 100, 0, m.z / 100); r.alvoRot = m.r / 100; r.vida = m.vi; r.vidaMax = m.vm; r.visto = T; r.fora = 0;
   if (r.nome !== m.nm) { r.nome = m.nm; renderGrupo(); }
   const vivo = !m.d;
   if (vivo !== r.vivo && r.obj) { r.vivo = vivo; if (!vivo) r.obj.anim.tocar('Die', .08); else { const a = r.obj.anim; a.full = null; a.cima = null; a.setLoco('Idle'); a.alvos(.05); } }
-  const ouro = !!m.o; if (ouro !== r.ouro && r.obj && r.heroi === 'Monge') { r.ouro = ouro; r.obj.root.traverse(o => { if (o.isMesh && (o.material === Mo.mat || o.material === Mo.ouro)) o.material = ouro ? Mo.ouro : Mo.mat; }); }
+  const ouro = !!m.o; if (ouro !== r.ouro && r.obj && r.heroi === 'Monge' && Mo.ouro) { r.ouro = ouro; r.obj.root.traverse(o => { if (o.isMesh && (o.material === Mo.mat || o.material === Mo.ouro)) o.material = ouro ? Mo.ouro : Mo.mat; }); }
 }
 function trocarRemoto(r, nome) {
   if (r.obj) scene.remove(r.obj.g);
-  r.heroi = nome; r.ouro = false; r.obj = criar(nome); r.obj.anim = new Anim(r.obj.root, tpl[nome].clips, nome === 'Cowboy');
+  if (nome === 'Monge') douradoPronto();
+  r.heroi = nome; r.ouro = false; r.obj = criar(nome); r.obj.anim = new Anim(r.obj.root, tpl[nome].clips, CAMADAS.has(nome));
   r.obj.g.position.copy(r.pos); r.obj.g.rotation.y = r.rot; r.obj.anim.setLoco('Idle'); r.obj.anim.cortar();
   if (!r.vivo) { r.obj.anim.tocar('Die', .01); r.obj.anim.cortar(); }
 }
@@ -2007,6 +2554,30 @@ function efeitoRemoto(m) {
     else if (m.k === 2) { o.anim.tocar('Throw', .08); const v = alvo.clone().sub(r.pos); v.y = 0; const d = v.length(); if (d > 10) v.setLength(10); else if (d < 2.5) v.setLength(2.5); const fim = r.pos.clone().add(v);
       agendar(ck.Throw.release_s, () => { if (ainda()) dinamiteVisual(mao(1).add(new THREE.Vector3(0, .1, 0)), fim); }); }
     else o.anim.tocar('DeadEye', .08);
+  } else if (r.heroi === 'Guerreiro') {
+    if (m.k === 0) { const c = m.c || 0, clip = ['Slash1', 'Slash2', 'Slash3'][c]; o.anim.tocar(clip, .05);
+      agendar(ck[clip].hit_s, () => { if (ainda()) arcoEspada(r.pos, r.rot + (c === 2 ? 0 : c ? .5 : -.5), c === 2 ? 2.5 : 2.1, c === 2 ? .5 : .95); }); }
+    else if (m.k === 1) { o.anim.tocar('Taunt', .06); agendar(ck.Taunt.roar_s, () => { if (ainda()) rugido(r.pos, ck.Taunt.range_m); }); }
+    else if (m.k === 2) { o.anim.tocar('Charge', .05); agendar(ck.Charge.bash_s, () => { if (ainda()) ondaChao(r.pos.clone().addScaledVector(frente(r.rot), 1.1), 2, .35, '#ffe0a0'); }); }
+    else { o.anim.tocar('Spin', .05); ck.Spin.hits_s.forEach(ts => agendar(ts, () => { if (ainda()) arcoEspada(r.pos, Math.random() * 6.28, ck.Spin.range_m + .2, 1.9, '#cfe0ff', 1.05, .28, 9, .72); })); }
+  } else if (r.heroi === 'Arqueira') {
+    const arco = () => o.sock('ArrowRest').getWorldPosition(new THREE.Vector3());
+    const rumo = q => { const d = new THREE.Vector3(alvo.x - q.x, 0, alvo.z - q.z); return d.lengthSq() < .04 ? frente(r.rot) : d.normalize(); };
+    const solta = (clip, op, n = 1) => agendar(ck[clip].release_s, () => { if (!ainda()) return; const q = arco(), d = rumo(q);
+      for (let k = 0; k < n; k++) dispararFlecha(q.clone(), d.clone().applyAxisAngle(Y, (k - (n - 1) / 2) * 12.5 * Math.PI / 180), {dano:0, visual:true, ...op}); });
+    if (m.k === 0) { o.anim.tocar('Shoot'); solta('Shoot', {}); }
+    else if (m.k === 1) { o.anim.tocar('Recuo', .04); solta('Recuo', {forte:true}); }
+    else if (m.k === 2) { o.anim.tocar('Leque', .05); solta('Leque', {alcance:14}, 5); }
+    else { o.anim.tocar('Chuva', .06); const c = noAlcanceDe(r.pos, alvo, 13, 3); marcaChuva(c, ck.Chuva.release_s + 4.2);
+      agendar(ck.Chuva.release_s, () => { if (ainda()) flechaAoCeu(arco()); });
+      agendar(ck.Chuva.release_s + .75, () => { for (let k = 0; k < 36; k++) agendar(k * .085, () => cairFlecha(c, true)); }); }
+  } else if (r.heroi === 'Druida') {
+    if (m.k === 0) { o.anim.tocar('Cast'); agendar(ck.Cast.release_s, () => { if (!ainda()) return; const q = o.sock('GemSocket').getWorldPosition(new THREE.Vector3()); q.y = 1.1;
+      const d = new THREE.Vector3(alvo.x - q.x, 0, alvo.z - q.z); dispararFlecha(q, d.lengthSq() < .04 ? frente(r.rot) : d.normalize(), {dano:0, vel:17, alcance:13, espinho:true, visual:true}); }); }
+    else if (m.k === 1) { o.anim.tocar('Raizes'); const c = noAlcanceDe(r.pos, alvo, 9, 0); agendar(ck.Raizes.impact_s, () => { if (ainda()) raizesVisual(c, 3, 16); }); }
+    else if (m.k === 2) { o.anim.tocar('Cura', .06); agendar(ck.Cura.heal_s, () => { if (ainda()) curaVisual(r.pos, false); }); }
+    else { o.anim.tocar('Ira', .06); agendar(ck.Ira.burst_s, () => { if (!ainda()) return; const c = r.pos.clone(); curaVisual(c, true);
+      [[2, 10], [3.75, 16], [5.5, 22]].forEach(([rd, n], k) => agendar(k * .16, () => espinhosAnel(c, rd, n))); }); }
   } else {
     if (m.k === 0) { const c = m.c || 0, clip = ['Palm1', 'Palm2', 'Palm3'][c]; o.anim.tocar(clip, .05);
       agendar(ck[clip].hit_s, () => { if (!ainda()) return; const f = frente(r.rot);
@@ -2021,7 +2592,8 @@ function fotoEsqs() {
   const s = [];
   for (const e of esqs) {
     if (e.morto && e.tm > 1.5) continue;
-    const f = (e.estado === 'subindo' ? 1 : 0) | (e.morto ? 2 : 0) | (e.at && !e.at.feito ? 4 : 0) | (e.lentoAte > T ? 8 : 0);
+    const f = (e.estado === 'subindo' ? 1 : 0) | (e.morto ? 2 : 0) | (e.at && !e.at.feito ? 4 : 0) | (e.lentoAte > T ? 8 : 0) | (e.atordoadoAte > T ? 16 : 0)
+      | (e.provocadoAte > T ? 32 : 0);
     s.push([e.id, e.cova ? e.cova.id : e.tenda ? e.tenda.id : -1, Math.round(e.g.position.x * 100), Math.round(e.g.position.z * 100), Math.round(e.rot * 100),
       Math.max(0, Math.round(e.vida)), f, TIPOS.indexOf(e.tipo)]);
   }
@@ -2051,6 +2623,8 @@ function aplicarFoto(m) {
     if (!(f & 1) && e.estado === 'subindo') e.terminarSubida();
     const atacando = !!(f & 4); if (atacando && !e.atacandoRede && !e.morto && e.estado !== 'subindo' && !e.at) e.atacar(); e.atacandoRede = atacando;
     if (f & 8) e.lentoAte = Math.max(e.lentoAte, T + .3);
+    if (f & 16) e.atordoadoAte = Math.max(e.atordoadoAte, T + .3);
+    if (f & 32) e.provocadoAte = Math.max(e.provocadoAte, T + .3);
   }
   for (const e of esqs) if (e.boneco && !e.morto && !vistos.has(e.id) && T - e.visto > 1.2) e.sumir = true;
 }
@@ -2060,6 +2634,8 @@ function danoRemoto(m) {
   for (const [id, n, f, cor] of m.l || []) achar(id)?.dano(n, !!(f & 1), !!(f & 2), cor || undefined, !!(f & 4), true);
   for (const [id, x, z, f] of m.p || []) achar(id)?.empurrar(new THREE.Vector3(x / 100, 0, z / 100), f / 100);
   for (const [id, sg] of m.s || []) { const e = achar(id); if (e) e.lentoAte = Math.max(e.lentoAte, T + sg); }
+  for (const [id, sg] of m.a || []) achar(id)?.atordoar(sg);
+  for (const [id, sg] of m.v || []) achar(id)?.provocar(m.i || null, sg); // provocado pelo guerreiro de quem entrou
 }
 // manda o próprio herói, a foto dos mortos (anfitrião) e o dano juntado (quem entrou)
 function tickRede() {
@@ -2072,8 +2648,9 @@ function tickRede() {
   }
   if (ONLINE.papel === 'anfitriao' && T >= ONLINE.proxE && !VIAGEM.ativa) { ONLINE.proxE = T + .16; enviarSala(fotoEsqs()); }
   if (ONLINE.papel === 'convidado') {
-    if (T >= ONLINE.proxD && (ONLINE.dano.length || ONLINE.emp.length || ONLINE.lento.length)) {
-      ONLINE.proxD = T + .1; enviarSala({t:'d', mp:MAPA_ID, l:ONLINE.dano, p:ONLINE.emp, s:ONLINE.lento}); ONLINE.dano = []; ONLINE.emp = []; ONLINE.lento = [];
+    if (T >= ONLINE.proxD && (ONLINE.dano.length || ONLINE.emp.length || ONLINE.lento.length || ONLINE.atord.length || ONLINE.prov.length)) {
+      ONLINE.proxD = T + .1; enviarSala({t:'d', i:EU.id, mp:MAPA_ID, l:ONLINE.dano, p:ONLINE.emp, s:ONLINE.lento, a:ONLINE.atord, v:ONLINE.prov});
+      ONLINE.dano = []; ONLINE.emp = []; ONLINE.lento = []; ONLINE.atord = []; ONLINE.prov = [];
     }
     if (!ONLINE.viuAnfitriao && T > ONLINE.esperaAnfitriao) { sairDaSala(false); mensagem('Ninguém nessa sala: peça um convite novo', 2.6); }
     else if (ONLINE.semAnfitriao && T - ONLINE.semAnfitriao > 8) { sairDaSala(false); mensagem('Quem criou a sala saiu: de volta à caçada sozinho', 2.6); }
@@ -2146,6 +2723,9 @@ const PERFIL_AUTO = {
   Mago:   {perto:3.4, ideal:6.2, longe:9.5},   // à distância: bate e recua
   Cowboy: {perto:3.0, ideal:7.0, longe:11.5},
   Monge:  {perto:0,   ideal:1.25, longe:1.75}, // corpo a corpo: bate e sai do golpe
+  Guerreiro: {perto:0, ideal:1.3, longe:1.9},  // corpo a corpo, mas aguenta o golpe (só recua com pouca vida)
+  Arqueira: {perto:3.2, ideal:7.5, longe:12},
+  Druida:  {perto:3.4, ideal:6.5, longe:10},
 };
 const CENTRO = new THREE.Vector3(0, 0, 3); // muda com o mapa (MAPAS[...].centro)
 const AUTO = {on:false, alvo:null, proxAlvo:0, proxDir:0, dir:new THREE.Vector3(0, 0, -1), proxPocao:0, recuo:0, reviver:0,
@@ -2210,6 +2790,34 @@ function atacarAuto(alvo, vivos) {
     if (usa(3) && ate(14) >= min(3)) { mirar(p); usar(3); return; }
     if (usa(2)) { const g = grupoAuto(vivos, 10, 3); if (g && g.n >= min(2)) { mirar(g.p); usar(2); return; } }
     if (d < 13) { mirar(p); usar(0); }
+  } else if (n === 'Guerreiro') {
+    if (ocupadoGu()) return;
+    if (usa(3) && ate(2.8) >= min(3)) { mirar(p); usar(3); return; }
+    if (usa(1) && Gu.postura <= T && ate(9) >= min(1)) { mirar(p); usar(1); return; }
+    if (usa(2) && d > 3 && d < 6.2 && vivos.filter(e => d2(e.g.position, p) < 2.5).length >= min(2)) { mirar(p); usar(2); return; }
+    if (d < 2.3) { mirar(p); usar(0); }
+  } else if (n === 'Arqueira') {
+    if (ocupadaAr()) return;
+    if (usa(1) && ate(2.6) >= min(1)) { let q = p, md = 1e9; for (const e of vivos) { const de = d2(e.g.position, H.pos); if (de < md) { md = de; q = e.g.position; } } mirar(q); usar(1); return; }
+    if (usa(3)) { const g = grupoAuto(vivos, 13, 3); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
+    if (usa(2) && d < 12) {
+      const f = vTmp.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize().clone(), cosc = Math.cos(28 * Math.PI / 180);
+      const leque = vivos.filter(e => { const v = new THREE.Vector3(e.g.position.x - H.pos.x, 0, e.g.position.z - H.pos.z), dd = v.length(); return dd < 12 && v.normalize().dot(f) > cosc; }).length;
+      if (leque >= min(2)) { mirar(p); usar(2); return; }
+    }
+    if (d < 15) { mirar(p); usar(0); }
+  } else if (n === 'Druida') {
+    if (ocupadaDr()) return;
+    const limite = min(2), dupla = [...REMOTOS.values()].some(r => r.vivo && r.mapa === MAPA_ID && d2(r.pos, H.pos) < 10 && r.vida / r.vidaMax * 100 < limite);
+    if (usa(2) && (H.vida / H.vidaMax * 100 < limite || dupla)) { usar(2); return; }
+    if (usa(3) && (ate(5.5) >= min(3) || (H.vida < H.vidaMax * .4 && ate(5.5) >= 1))) { mirar(p); usar(3); return; }
+    if (usa(1)) {
+      let perto = null, md = 2.4; for (const e of vivos) { const de = d2(e.g.position, H.pos); if (de < md) { md = de; perto = e; } }
+      const g = grupoAuto(vivos, 9);
+      if (perto) { mirar(perto.g.position); usar(1); return; }
+      if (g && g.n >= min(1)) { mirar(g.p); usar(1); return; }
+    }
+    if (d < 12) { mirar(p); usar(0); }
   } else {
     if (Mo.ocupado > T || Mo.salto) return;
     if (usa(3) && !Mo.douradoOn && (ate(3.4) >= min(3) || H.vida < H.vidaMax * .55)) { mirar(p); usar(3); return; }
@@ -2252,7 +2860,8 @@ function pensarAuto() {
       else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .6; }
       else if (maisPerto < perf.ideal - .8) { desejo = fugaAuto(vivos); peso = 1.1; }
     } else {
-      if (golpe && !ouroAtivo() && T > AUTO.recuo + .3 && !(Mo.preso > T)) AUTO.recuo = T + .42; // dourado: aguenta o golpe e segue batendo
+      const tanque = heroi.nome === 'Guerreiro' && (Gu.postura > T || H.vida > H.vidaMax * .4); // o guerreiro só recua com pouca vida
+      if (golpe && !ouroAtivo() && !tanque && T > AUTO.recuo + .3 && !(Mo.preso > T) && !(Gu.preso > T)) AUTO.recuo = T + .42; // dourado: aguenta o golpe e segue batendo
       if (T < AUTO.recuo) { desejo = fugaAuto(vivos); peso = 1.5; }
       else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .15; }
     }
@@ -2413,6 +3022,7 @@ function atualizar(dt) {
   for (let i = pend.length - 1; i >= 0; i--) { pend[i].t -= dt; if (pend[i].t <= 0) { const f = pend[i].f; pend.splice(i, 1); f(); } }
   if (lento < 1 && T > lentoAte) lento = 1;
   const cow = heroi.nome === 'Cowboy', mago = heroi.nome === 'Mago', monge = heroi.nome === 'Monge';
+  const guer = heroi.nome === 'Guerreiro', arq = heroi.nome === 'Arqueira', dru = heroi.nome === 'Druida';
   let ix = (teclas.has('KeyD') || teclas.has('ArrowRight')) - (teclas.has('KeyA') || teclas.has('ArrowLeft')) + joy.x;
   let iz = (teclas.has('KeyS') || teclas.has('ArrowDown')) - (teclas.has('KeyW') || teclas.has('ArrowUp')) + joy.y;
   H.autoAnda = false;
@@ -2420,8 +3030,9 @@ function atualizar(dt) {
   else if (SAVE.auto.pocaoManual) pocaoAuto(esqs.some(e => !e.morto && e.estado !== 'subindo'));
   const L = Math.hypot(ix, iz), mag = Math.min(1, L); if (L > 1e-3) { ix /= L; iz /= L; }
   const devagar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || (joy.on && mag < .55);
-  if ((cow || monge) && segurando) usar(0);
-  const mirando = (cow && H.vivo && (segurando || H.miraAte > T || C.recarga > 0)) || (monge && H.vivo && Mo.ocupado > T);
+  if ((cow || monge || guer || arq || dru) && segurando) usar(0);
+  const mirando = (cow && H.vivo && (segurando || H.miraAte > T || C.recarga > 0)) || (monge && H.vivo && Mo.ocupado > T)
+    || (guer && H.vivo && Gu.ocupado > T && !Gu.giro) || (arq && H.vivo && (segurando || H.miraAte > T || Ar.acao > T)) || (dru && H.vivo && Dr.ocupado > T);
   H.iframes = Math.max(0, H.iframes - dt); C.recarga = Math.max(0, C.recarga - dt);
   const ck = META[heroi.nome].clips;
   if (cow && C.esq) {
@@ -2430,20 +3041,24 @@ function atualizar(dt) {
   } else if (monge && Mo.salto) {
     const s = Mo.salto; s.t += dt; const u = Math.min(1, Math.max(0, (s.t - s.ta) / (s.tb - s.ta)));
     H.pos.copy(s.de).lerp(s.para, u * u * (3 - 2 * u)); H.vel = 0; if (s.t >= s.dur) Mo.salto = null;
-  } else if (H.vivo) {
-    const preso = (cow && C.acao > T) || (mago && Mg.ult && T < Mg.ocupado) || (monge && Mo.preso > T);
-    const lentoH = preso ? 0 : (mago && Mg.ocupado > T) ? .35 : (cow && C.recarga > 0) ? .8 : (monge && Mo.ocupado > T) ? .5 : 1;
+  } else if (guer && Gu.investida) passoInvestida(dt);
+  else if (arq && Ar.recuo) passoRecuo(dt);
+  else if (H.vivo) {
+    const preso = (cow && C.acao > T) || (mago && Mg.ult && T < Mg.ocupado) || (monge && Mo.preso > T) || (guer && Gu.preso > T) || (arq && Ar.acao > T)
+      || (dru && Dr.preso > T);
+    const lentoH = preso ? 0 : (mago && Mg.ocupado > T) ? .35 : (cow && C.recarga > 0) ? .8 : (monge && Mo.ocupado > T) ? .5 : (guer && Gu.giro) ? .55
+      : (guer && Gu.ocupado > T) ? .5 : (arq && heroi.anim.cima === 'Shoot') ? .72 : (dru && Dr.ocupado > T) ? .35 : 1;
     const quer = mag > .1 ? (devagar ? ck.Walk.speed_mps : ck.Run.speed_mps) * lentoH * (monge && Mo.dourado > T ? 1.45 : 1) * (1 + EST.vel / 100) : 0;
     H.vel += (quer - H.vel) * Math.min(1, dt * 10);
     if (mag > .1 && !preso) { H.pos.x += ix * H.vel * dt; H.pos.z += iz * H.vel * dt; if (!mirando) H.alvoRot = Math.atan2(ix, iz); }
     if (mirando) H.alvoRot = angulo(H.mira);
-    H.rot += difAng(H.alvoRot, H.rot) * Math.min(1, dt * ((cow && C.acao > T) || (monge && Mo.ocupado > T) ? 30 : 14));
+    H.rot += difAng(H.alvoRot, H.rot) * Math.min(1, dt * ((cow && C.acao > T) || (monge && Mo.ocupado > T) || (guer && Gu.ocupado > T) || (arq && mirando) ? 30 : 14));
     const anda = H.vel > .15 && mag > .1 && !preso, clip = devagar ? 'Walk' : 'Run';
     const sentido = anda && Math.sin(H.rot) * ix + Math.cos(H.rot) * iz < -.3 ? -1 : 1;
     heroi.anim.setLoco(anda ? clip : 'Idle', anda ? sentido * Math.max(.55, H.vel / ck[clip].speed_mps) : 1);
   }
   resolver(H.pos, .36);
-  if (cow) heroi.anim.setMira(mirando);
+  if (heroi.anim.camadas) heroi.anim.setMira(mirando);
   heroi.g.position.copy(H.pos); heroi.g.rotation.y = H.rot; heroi.anim.update(dt);
   if (CFG.onda && !pausaIA && ONLINE.papel !== 'convidado' && (H.vivo || [...REMOTOS.values()].some(r => r.vivo && r.mapa === MAPA_ID))) {
     const vivos = esqs.filter(e => !e.morto).length;
@@ -2462,7 +3077,8 @@ function atualizar(dt) {
     const hit = !b.meteoro && esqs.find(g => !g.morto && g.estado !== 'subindo' && Math.hypot(g.g.position.x - pos.x, g.g.position.z - pos.z) < g.T.raio + .25);
     if (hit || u >= 1) { if (u < 1) { b.b.copy(pos); b.t1 = T; } explodir(new THREE.Vector3(pos.x, .55, pos.z), b.forte, b.meteoro, b.visual); bolas.splice(i, 1); }
   }
-  atualizarDinamites(); atualizarChuva(); efeitosMonge(dt); atualizarPortais(); checarPortais();
+  atualizarDinamites(); atualizarChuva(); efeitosMonge(dt); efeitosGuerreiro(dt); efeitosDruida(dt); atualizarFlechas(dt); flechaNaMao();
+  atualizarPortais(); checarPortais();
   if (H.vivo) H.mana = Math.min(H.manaMax, H.mana + EST.regen * dt);
   if (H.vivo && !CFG.onda) { H.vida = Math.min(H.vidaMax, H.vida + H.vidaMax * .12 * dt); H.mana = Math.min(H.manaMax, H.mana + H.manaMax * .12 * dt); }
   atualizarDrops(dt); atualizarPet(dt); atualizarMontaria(dt); atualizarRemotos(dt); tickRede();
@@ -2477,7 +3093,16 @@ function atualizar(dt) {
     else if (e.tipo === 'onda') { const k = 1 - (1 - u) ** 3; e.g.scale.setScalar(.2 + e.r1 * k); e.g.material.opacity = (1 - u) * .9; }
     else if (e.tipo === 'pilar') { e.g.scale.set(1 - .55 * u, 1, 1 - .55 * u); e.g.material.opacity = (u < .12 ? u / .12 : 1 - u) * .42; }
     else if (e.tipo === 'gelo') { e.anel.scale.setScalar(.4 + Math.min(1, u * 3) * 2.4); e.anel.material.opacity = 1 - u; if (u > .7) e.g.scale.setScalar(Math.max(.01, (1 - u) / .3)); }
-    if (u >= 1) { scene.remove(e.g); e.g.traverse(o => { o.material?.dispose(); if (o.geometry && o.geometry !== marcaGeo && o.geometry !== discoGeo && !GEO_COMP.has(o.geometry)) o.geometry.dispose(); }); fx.splice(i, 1); }
+    else if (e.tipo === 'arco') { e.m.material.opacity = Math.min(1, u * 10) * (1 - u) * (e.giro ? .55 : .9); e.g.scale.setScalar(1 + .18 * u); if (e.giro) e.g.rotation.y += e.giro * dt; }
+    else if (e.tipo === 'sobe') { e.g.position.copy(e.de); e.g.position.y += 16 * u * u + 2 * u; e.g.scale.setScalar(Math.max(.01, 1 - .6 * u));
+      if (!semTela && Math.random() < .8) ALMAS.emitir({x:e.g.position.x, y:e.g.position.y, z:e.g.position.z, vx:0, vy:-.5, vz:0, vida:.4, s0:.14, s1:.02, c:[2.4, 2, .9], a:.9}); }
+    else if (e.tipo === 'marcaChuva') { const k = Math.min(1, e.t * 4) * Math.min(1, (e.dur - e.t) * 2); e.m.material.opacity = .85 * k; e.g.children[1].material.opacity = .1 * k; e.g.rotation.y += dt * .3; }
+    else if (e.tipo === 'cai') { const q = Math.min(1, e.t / .32); e.g.position.set(e.p.x + .6 * (1 - q), e.chao + (8 - e.chao) * (1 - q), e.p.z - .4 * (1 - q));
+      if (q >= 1 && !e.bateu) { e.bateu = true; impactoFlecha(e); } if (u > .85) e.g.scale.setScalar(Math.max(.01, (1 - u) / .15)); }
+    else if (e.tipo === 'raizes') { const sobe = Math.min(1, u / .1), desce = u > .82 ? (1 - u) / .18 : 1;
+      for (const c of e.g.children) if (c.userData.h) { const w = c.userData.w || 1; c.scale.set(w, Math.max(.01, c.userData.h * sobe * desce), w); } e.anel.material.opacity = (1 - u) * .8; }
+    else if (e.tipo === 'espinhos') { const sobe = Math.min(1, u / .07), desce = u > .55 ? (1 - u) / .45 : 1; for (const c of e.g.children) c.scale.set(1, Math.max(.01, c.userData.h * sobe * desce), 1); }
+    if (u >= 1) { scene.remove(e.g); e.g.traverse(o => { if (o.material && !MAT_COMP.has(o.material)) o.material.dispose(); if (o.geometry && o.geometry !== marcaGeo && o.geometry !== discoGeo && !GEO_COMP.has(o.geometry)) o.geometry.dispose(); }); fx.splice(i, 1); }
   }
   for (const k of corvos) {
     const d = Math.hypot(k.g.position.x - H.pos.x, k.g.position.z - H.pos.z);
@@ -2496,12 +3121,15 @@ function atualizar(dt) {
   const vt = `${Math.ceil(H.vida)} / ${H.vidaMax}`, mt = `${Math.floor(H.mana)} / ${H.manaMax}`;
   if ($('#vidaTxt').textContent !== vt) $('#vidaTxt').textContent = vt; if ($('#manaTxt').textContent !== mt) $('#manaTxt').textContent = mt;
   hudHabs(); hudAlvo(); redesenharInv();
-  const ouroHud = heroi.nome === 'Monge' && Mo.dourado > T, bOn = (heroi.nome === 'Mago' && Mg.buff > T) || ouroHud;
-  if ($('#buffBox').hidden === bOn) $('#buffBox').hidden = !bOn;
-  if (bOn) {
-    const resto = (ouroHud ? Mo.dourado : Mg.buff) - T; $('#buffBar').style.width = resto / (ouroHud ? DOURADO_DUR : BUFF_DUR) * 100 + '%';
-    const bt = ouroHud ? `Corpo dourado · ${Math.ceil(resto)} s` : `Fogo ×2 · ${Math.ceil(resto)} s`; if ($('#buffTxt').textContent !== bt) $('#buffTxt').textContent = bt;
-    if ($('#buffBox').classList.contains('ouro') !== ouroHud) $('#buffBox').classList.toggle('ouro', ouroHud);
+  const bf = heroi.nome === 'Monge' && Mo.dourado > T ? {fim:Mo.dourado, dur:DOURADO_DUR, txt:'Corpo dourado', cls:'ouro'}
+    : heroi.nome === 'Mago' && Mg.buff > T ? {fim:Mg.buff, dur:BUFF_DUR, txt:'Fogo ×2', cls:''}
+    : heroi.nome === 'Guerreiro' && Gu.postura > T ? {fim:Gu.postura, dur:PROVOCA_DUR, txt:'Provocação · 40% menos dano', cls:'provoca'}
+    : Dr.curaAte > T && H.vivo ? {fim:Dr.curaAte, dur:5, txt:'Cura da floresta', cls:'cura'} : null;
+  if ($('#buffBox').hidden === !!bf) $('#buffBox').hidden = !bf;
+  if (bf) {
+    const resto = bf.fim - T; $('#buffBar').style.width = resto / bf.dur * 100 + '%';
+    const bt = `${bf.txt} · ${Math.ceil(resto)} s`; if ($('#buffTxt').textContent !== bt) $('#buffTxt').textContent = bt;
+    for (const c of ['ouro', 'provoca', 'cura']) if ($('#buffBox').classList.contains(c) !== (bf.cls === c)) $('#buffBox').classList.toggle(c, bf.cls === c);
   }
   const vivos = esqs.filter(e => !e.morto).length + Math.max(0, fila);
   const ot = !CFG.onda ? 'Lugar seguro · portais ao norte' : `${abatidos} abatidos · ${vivos} de pé` + (pausaIA ? ' · pausados' : '');
@@ -2594,17 +3222,18 @@ function passo(dt, n = 1) { for (let i = 0; i < n; i++) { atualizar(dt); desenha
 function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) atualizar(dt); } finally { semTela = false; } desenhar(Math.min(dt * n, 1)); }
 
 (async () => {
-  const inicial = MAPAS[SAVE.mapa] ? SAVE.mapa : 'cidade';
-  try { await carregar([...BASE, ...MAPAS[inicial].kits, ...MAPAS[inicial].inimigos], progresso); await abrirMapa(inicial); }
+  const inicial = MAPAS[SAVE.mapa] ? SAVE.mapa : 'cidade', primeiro = HEROIS.includes(SAVE.heroi) ? SAVE.heroi : 'Mago';
+  try { await carregar([...BASE, primeiro, ...MAPAS[inicial].kits, ...MAPAS[inicial].inimigos], progresso); await abrirMapa(inicial); }
   catch (e) { console.error(e); $('#load h2').textContent = 'Não carregou'; $('#loadtxt').textContent = 'Os modelos não baixaram. Recarregue a página.'; return; }
-  itensDoKit(); montarHerois(); carregarAtlas(); trocar('Mago'); H.vida = H.vidaMax; H.mana = H.manaMax; chegar(null); portalPronto = 0; tamanho();
+  itensDoKit(); montarComum(); prepararHeroi(primeiro); carregarAtlas(); trocarJa(primeiro); H.vida = H.vidaMax; H.mana = H.manaMax; chegar(null); portalPronto = 0; tamanho();
   if (TOQUE) document.body.classList.add('toque');
   $('#load').style.display = 'none';
   mensagem(CFG.onda ? (TOQUE ? 'Toque no chão para atacar' : 'Clique nos monstros e use WASD') : (TOQUE ? 'Ande até um portal para caçar' : 'Use WASD e entre num portal para caçar'), 3.2);
   ultimoPasso = performance.now(); laco(); seguirEmSegundoPlano();
   const salaLink = new URLSearchParams(location.search).get('sala');
   ligarRede().then(ok => { renderGrupo(); if (salaLink) { if (ok) entrarNaSala(salaLink, 'convidado'); else mensagem('Sem conexão com o servidor para entrar na sala', 2.6); } });
-  window.__jogo = {H, C, Mg, Mo, esqs, covas, tendas, portais, herois, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
+  window.__jogo = {H, C, Mg, Mo, Gu, Ar, Dr, esqs, covas, tendas, portais, herois, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
+    golpeEspada, provocar, investida, redemoinho, flechaTiro, tiroRecuo, leque, chuvaFlechas, espinho, raizes, curaDruida, iraFloresta, curar, flechas, fx,
     mapa:() => MAPA_ID, viajar, viajando:() => VIAGEM.ativa, MAPAS, INIMIGOS, cfg:() => CFG,
     palmas, cemPalmas, saltoPalma, corpoDourado,
     inv:{save:() => SAVE, pegar, vender, destinoSaque, preco, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},

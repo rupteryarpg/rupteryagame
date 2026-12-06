@@ -11,7 +11,8 @@ from characters import skeleton
 from ramp import Ramp
 
 REG = {'Mago': 'char_mago', 'Cowboy': 'char_cowboy', 'Goblin': 'char_goblin', 'GoblinBruto': 'char_goblin',
-       'GoblinFacas': 'char_goblin', 'Esqueleto': 'char_esqueleto', 'Monge': 'char_monge'}
+       'GoblinFacas': 'char_goblin', 'Esqueleto': 'char_esqueleto', 'Monge': 'char_monge',
+       'Guerreiro': 'char_guerreiro', 'Arqueira': 'char_arqueira', 'Druida': 'char_druida'}
 
 
 def load_module(name):

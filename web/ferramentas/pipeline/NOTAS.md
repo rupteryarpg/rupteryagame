@@ -41,3 +41,17 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
 - **Luzes:** casas e construções não têm luz própria (`lights` no meta) nem janela acesa: janela é vidro comum (`glass`);
   só postes, fogo, velas e portais brilham.
 - **Colisão:** só o que é grande bloqueia (casas, árvores, pedras, tendas, fogueiras); objetos pequenos são cenário.
+
+## Heróis Guerreiro, Arqueira e Druida (como foram feitos)
+
+- Scripts: `char_guerreiro.py`, `char_arqueira.py`, `char_druida.py`; corpo feminino (Arqueira e Druida) em
+  `feminino.py`; itens novos em `itens_herois.py` (entram no `PIECES` de `itenskit.py`).
+- Poses por restrição (mão no cabo, escudo de frente, corda puxada até o queixo): `herois_pose.Poser` resolve e guarda
+  o resultado em `cache/<herói>_poses.json` (chave = hash dos alvos). Mudou um alvo, só aquela pose é resolvida de novo.
+- O ombro do rig tem só dois graus de liberdade: segurar o escudo pelo antebraço não fecha; por isso o escudo do
+  Guerreiro tem alça no meio, presa na mão esquerda.
+- Arma, escudo, arco, corda e cajado são ossos extras (filhos da mão); na morte eles caem (`drop_item`).
+  A corda do arco é um osso filho do arco, puxado pela mão direita no Aim/Shoot.
+- A Arqueira usa camadas no jogo, igual ao Cowboy: `Aim` e `Shoot` tocam só da cintura para cima e as pernas seguem
+  andando.
+- Os tempos de cada golpe (acerto, soltar a flecha, brotar as raízes) vão para `EVENTS` e chegam ao jogo em `meta.json`.

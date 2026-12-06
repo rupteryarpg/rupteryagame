@@ -789,3 +789,7 @@ PIECES = {
     'SM_Mount_Coffin_01': mount_coffin, 'SM_Mount_Slab_01': mount_slab,
     'SM_Icon_Backpack_01': backpack, 'SM_Icon_Horseshoe_01': horseshoe, 'SM_Icon_Scroll_01': scroll,
 }
+
+# itens dos heróis novos (Guerreiro, Arqueira e Druida)
+from itens_herois import NOVOS  # noqa: E402
+PIECES.update(NOVOS)

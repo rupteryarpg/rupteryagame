@@ -22,8 +22,8 @@ def glb(web_json, nome):
 
 
 meta, pal = {}, {}
-# personagens: heróis, esqueleto e os três goblins
-for n in ('Mago', 'Cowboy', 'Monge', 'Esqueleto', 'Goblin', 'GoblinFacas', 'GoblinBruto'):
+# personagens: os seis heróis, o esqueleto e os três goblins
+for n in ('Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Esqueleto', 'Goblin', 'GoblinFacas', 'GoblinBruto'):
     glb(os.path.join(EL, n, f'{n}_web.json'), n)
     m = json.load(open(os.path.join(EL, n, f'{n}.json')))
     meta[n] = dict(tris=m['tris'], clips=m['clips'])

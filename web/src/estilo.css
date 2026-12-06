@@ -51,6 +51,8 @@ button.on{background:var(--osso);color:var(--breu)}
 .buffbar{flex:1;height:7px;border-radius:4px;background:rgba(233,223,198,.12);overflow:hidden}
 .buffbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a10,#ffb347)}
 #buffBox.ouro{color:#ffd36a}#buffBox.ouro .buffbar i{background:linear-gradient(90deg,#b8780e,#ffe58a)}
+#buffBox.provoca{color:#ff8a6a}#buffBox.provoca .buffbar i{background:linear-gradient(90deg,#8a1a0e,#ff6a4a)}
+#buffBox.cura{color:#8cf08a}#buffBox.cura .buffbar i{background:linear-gradient(90deg,#1f6a14,#9dff8a)}
 #onda{right:12px;top:12px;padding:7px 13px;text-align:right;font-size:14px;white-space:nowrap}
 #onda b{display:block;font:600 24px/1.05 "Grenze Gotisch",serif;color:var(--fantasma)}
 #habs{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px}
@@ -71,6 +73,12 @@ button.on{background:var(--osso);color:var(--breu)}
 .hab.din .ico{background:radial-gradient(circle at 40% 35%,#ffd8c8,#d8452e 55%,#5a1008)}
 .hab[data-h=Monge] .ico{background:radial-gradient(circle at 40% 35%,#fff6d8,#e8a63a 55%,#7a4a10)}
 .hab[data-h=Monge].sup .ico{background:radial-gradient(circle at 40% 35%,#fffbe8,#ffd24a 45%,#a8620a)}
+.hab[data-h=Guerreiro] .ico{background:radial-gradient(circle at 40% 35%,#f4f6fa,#a9b2be 55%,#3c424b)}
+.hab.provoca .ico{background:radial-gradient(circle at 40% 35%,#ffd8c8,#e0402a 55%,#5a1008)}
+.hab[data-h=Arqueira] .ico{background:radial-gradient(circle at 40% 35%,#e8f4d8,#7fae54 55%,#2c4a1c)}
+.hab[data-h=Druida] .ico{background:radial-gradient(circle at 40% 35%,#e0fff0,#4fc49a 55%,#13503c)}
+.hab.raiz .ico{background:radial-gradient(circle at 40% 35%,#f0e0c8,#8a6238 55%,#3a2410)}
+.hab.cura .ico{background:radial-gradient(circle at 40% 35%,#f2fff0,#86e070 55%,#1f6a14)}
 .hab.nao{animation:nao .22s}@keyframes nao{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #painel{right:12px;bottom:10px;padding:6px;width:220px}
 #painel summary,#teclas summary{list-style:none;text-align:center;min-height:34px;padding:6px 10px}
@@ -79,7 +87,7 @@ button.on{background:var(--osso);color:var(--breu)}
 #teclas{left:12px;bottom:10px;padding:6px;max-width:300px}
 #help{padding:6px 7px 2px;font-size:14px}
 #help div{margin:1px 0}#help b{font-weight:800;color:#fff}
-#herois{display:flex;gap:6px;margin-top:8px}#herois button{flex:1;min-height:32px;padding:4px 8px}
+#herois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px}#herois button{min-height:30px;padding:3px 6px}
 #bolsaBtn,#montarBtn{position:fixed;right:12px;top:82px;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;min-height:46px;z-index:2;
   background:var(--painel);border:1px solid var(--borda);border-radius:12px}
 #montarBtn{top:136px}#montarBtn[hidden]{display:none}
@@ -207,7 +215,7 @@ body.toque #habs{display:none}
   #retrato{width:52px;height:52px}#nivel{width:23px;height:23px;font-size:13px;left:-5px;bottom:-5px}#topo{gap:8px}
   .barra{height:14px}.barra span{font-size:11px}
   #bolsaBtn{top:118px}#bolsaBtn>span:nth-child(2){display:none}#montarBtn{top:170px}#montarBtn>span:nth-child(2){display:none}
-  #herois{margin-top:6px;gap:4px}#herois button{min-height:30px;padding:4px 3px;font-size:12.5px}
+  #herois{margin-top:6px;gap:4px}#herois button{min-height:28px;padding:3px 2px;font-size:12px}
   #onda{top:12px;right:12px;padding:5px 10px}#onda b{font-size:19px}#onda{font-size:12.5px}
   #painel{width:auto;right:12px;bottom:auto;top:76px;max-width:186px;padding:4px}
   #painel summary{min-height:30px;padding:4px 10px}
