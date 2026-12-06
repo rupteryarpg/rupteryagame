@@ -32,6 +32,10 @@ function criarPolyFX(THREE, cena, op = {}) {
     tiro: [['#ffffff', 2.6], ['#fff0b0', 2.3], ['#ffb84a', 1.9], ['#c85a1a', 1.25]],
     vento: [['#ffffff', 1.7], ['#e2f0ff', 1.4], ['#a8c8e8', 1.1]],
     madeira: [['#d8b98a', 1], ['#a8774a', .95], ['#6e4a2a', .9]],
+    // ninja: veneno verde-limão (brilho e gotas sólidas) e fumaça de sombra roxa
+    veneno: [['#ffffff', 2.2], ['#f0ffc4', 2.05], ['#bcff3c', 1.85], ['#66d82a', 1.4], ['#235a10', .9]],
+    venenoSol: [['#d8ff7e', 1.05], ['#92d83c', 1], ['#4a8a1c', .95]],
+    sombra: [['#5e5180', 1], ['#3a3054', .95], ['#1c1729', .9]],
   };
   const NOMES = Object.keys(PALETAS), PAL_N = 8;
   const PAL = new Float32Array(NOMES.length * PAL_N * 3), PAL_K = new Uint8Array(NOMES.length), PAL_I = {};

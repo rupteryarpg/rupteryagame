@@ -54,6 +54,7 @@ button.on{background:var(--osso);color:var(--breu)}
 #buffBox.ouro{color:#ffd36a}#buffBox.ouro .buffbar i{background:linear-gradient(90deg,#b8780e,#ffe58a)}
 #buffBox.provoca{color:#ff8a6a}#buffBox.provoca .buffbar i{background:linear-gradient(90deg,#8a1a0e,#ff6a4a)}
 #buffBox.cura{color:#8cf08a}#buffBox.cura .buffbar i{background:linear-gradient(90deg,#1f6a14,#9dff8a)}
+#buffBox.veneno{color:#c2ff6a}#buffBox.veneno .buffbar i{background:linear-gradient(90deg,#2f6a12,#c8ff5a)}
 #onda{right:12px;top:12px;padding:7px 13px;text-align:right;font-size:14px;white-space:nowrap}
 #onda b{display:block;font:600 24px/1.05 "Grenze Gotisch",serif;color:var(--fantasma)}
 #habs{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px}
@@ -78,6 +79,9 @@ button.on{background:var(--osso);color:var(--breu)}
 .hab.provoca .ico{background:radial-gradient(circle at 40% 35%,#ffd8c8,#e0402a 55%,#5a1008)}
 .hab[data-h=Arqueira] .ico{background:radial-gradient(circle at 40% 35%,#e8f4d8,#7fae54 55%,#2c4a1c)}
 .hab[data-h=Druida] .ico{background:radial-gradient(circle at 40% 35%,#e0fff0,#4fc49a 55%,#13503c)}
+.hab[data-h=Ninja] .ico{background:radial-gradient(circle at 40% 35%,#ece6fa,#7a68a8 55%,#221a36)}
+.hab[data-h=Ninja].sup .ico{background:radial-gradient(circle at 40% 35%,#f4eaff,#a57cff 45%,#2e1a5a)}
+.hab.veneno .ico{background:radial-gradient(circle at 40% 35%,#f6ffe0,#a6e44a 55%,#2a5a10)}
 .hab.raiz .ico{background:radial-gradient(circle at 40% 35%,#f0e0c8,#8a6238 55%,#3a2410)}
 .hab.cura .ico{background:radial-gradient(circle at 40% 35%,#f2fff0,#86e070 55%,#1f6a14)}
 .hab.nao{animation:nao .22s}@keyframes nao{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
@@ -202,6 +206,7 @@ button.on{background:var(--osso);color:var(--breu)}
 #pops i{position:absolute;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(0,0,0,.6);overflow:hidden}
 #pops i u{display:block;height:100%;background:#d8d0b8}
 #pops em{position:absolute;transform:translate(-50%,-50%);font:800 22px "Alegreya Sans",sans-serif;color:#ff3b2a;text-shadow:0 0 8px #ff3b2a;font-style:normal}
+#pops em.sombra{color:#d2b2ff;text-shadow:0 0 8px #8a4aff,0 0 2px #2a1050;font-size:24px}
 #touch{display:none}
 body.toque #touch{display:block}
 body.toque #teclas{display:none}
@@ -217,7 +222,7 @@ body.toque #habs{display:none}
   .barra{height:14px}.barra span{font-size:11px}
   .barra.xp{height:10px}.barra.xp span{font-size:8.5px}
   #bolsaBtn{top:118px}#bolsaBtn>span:nth-child(2){display:none}#montarBtn{top:170px}#montarBtn>span:nth-child(2){display:none}
-  #herois{margin-top:6px;gap:4px}#herois button{min-height:28px;padding:3px 2px;font-size:12px}
+  #herois{margin-top:6px;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}#herois button{min-height:28px;padding:3px 2px;font-size:12px}
   #onda{top:12px;right:12px;padding:5px 10px}#onda b{font-size:19px}#onda{font-size:12.5px}
   #painel{width:auto;right:12px;bottom:auto;top:76px;max-width:186px;padding:4px}
   #painel summary{min-height:30px;padding:4px 10px}

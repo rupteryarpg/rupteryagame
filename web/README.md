@@ -63,7 +63,7 @@ npm run preview    # serve o dist/ para conferir
 | WASD, setas | anda (Shift anda devagar) |
 | clique, 1 | ataque básico (clicar num monstro também o fixa como alvo) |
 | botão direito, 2, 3, Q, 4, F | habilidades (a 4 é a suprema) |
-| H | troca de herói: Mago, Cowboy, Monge, Guerreiro, Arqueira e Druida (ou os botões no cartão do herói) |
+| H | troca de herói: Mago, Cowboy, Monge, Guerreiro, Arqueira, Druida e Ninja (ou os botões no cartão do herói) |
 | **T** | **modo automático liga e desliga** |
 | **G** | **janela do grupo: convite e caçada em dupla** |
 | I ou B | mochila, equipamento e regras do automático (o jogo continua rodando) |
@@ -77,7 +77,7 @@ dentro dessa faixa de longe, e a câmera para antes de mostrar além do chão do
 
 ## Heróis
 
-São seis, cada um com nível, equipamento e regras do automático próprios. O jogo lembra o último herói usado.
+São sete, cada um com nível, equipamento e regras do automático próprios. O jogo lembra o último herói usado.
 Cada herói baixa só quando é escolhido pela primeira vez (aparece "Chamando ..." enquanto chega); ao abrir, baixa
 só o herói que estava em uso.
 
@@ -89,6 +89,7 @@ só o herói que estava em uso.
 | Guerreiro | Golpe de espada (combo de 3) | Provocar | Investida | Redemoinho de aço |
 | Arqueira | Flecha | Tiro de recuo | Leque de flechas | Chuva de flechas |
 | Druida | Espinho | Raízes | Cura | Ira da floresta |
+| Ninja | Adagas (combo de 3) | Passo relâmpago | Lâminas envenenadas | Emboscada das sombras |
 
 **Guerreiro** (espada e escudo; +40 de vida e +10% de defesa de base), o tanque:
 
@@ -118,8 +119,26 @@ só o herói que estava em uso.
 - **Ira da floresta** (28 s, 50 de mana): espinhos gigantes rompem em três anéis até 5,5 m: 70 de dano, prendem
   por 2,5 s e curam 25% (você e a dupla).
 
-Os números ficam em `DESC`, `HABS`, `CUSTO` e `BASE_HEROI`, em `src/main.js`. A caçada **Novos caminhos** pede
-10 monstros com cada um dos três heróis novos.
+**Ninja** (tantō na mão direita e kunai na esquerda, em pegada invertida; +8% de velocidade e +5% de dano de base),
+rápido e frágil. Parado e andando, fica na pose da referência: agachado, kunai alto na frente do peito e tantō baixo.
+
+- **Adagas**: corte do tantō (20), kunai cravado de cima (20) e corte em X com as duas (34, empurra). Segurar o clique
+  emenda os três golpes.
+- **Passo relâmpago** (5 s, 15 de mana): corre em linha reta até 7 m (no mínimo 3,5) na direção do mouse. Quem está no
+  caminho leva 45, e no fim ele abre um corte em X (20) em quem ficou na frente. Não leva dano durante a corrida, e
+  deixa para trás três sombras roxas na pose da corrida.
+- **Lâminas envenenadas** (14 s, 20 de mana): raspa uma lâmina na outra e as duas ficam verdes por 10 s. Nesse tempo
+  cada golpe (adagas, passo relâmpago e as sombras da suprema) envenena o monstro: ele perde 12 de vida por segundo
+  durante 5 s (número verde, bolhas e o corpo esverdeado), sem tranco. Golpe novo renova o veneno.
+- **Emboscada das sombras** (26 s, 45 de mana): marca até 6 monstros à frente (até 10 m; sem ninguém na frente, os mais
+  perto), faz o selo de mão e afunda no chão, deixando uma poça de sombra. Seis cópias dele, roxas, saem pulando do
+  chão atrás dos marcados, uma a cada 0,13 s, e cada uma crava as duas adagas (150; com veneno, envenena) e some em
+  fumaça. Com menos de 6 marcados, as sombras que sobram atacam de novo pelo outro lado. Depois o original volta do
+  chão. Não leva dano do selo até voltar.
+
+Os números ficam em `DESC`, `HABS`, `CUSTO`, `BASE_HEROI`, `VENENO` e `SOMBRA_DANO`, em `src/main.js`. A caçada
+**Novos caminhos** pede 10 monstros com cada um dos três heróis novos, e **Lâmina na sombra** pede 25 com o Ninja
+(prêmio: a Máscara Oni e um elixir).
 
 ### Efeitos das habilidades
 
@@ -136,6 +155,7 @@ de paletas em degradê (o fogo vai de branco a amarelo, laranja, vermelho e escu
 | Guerreiro | meia-lua de aço que varre e afina; faíscas e estrelas no escudo; ondas e círculo vermelhos no provocar; vento e poeira na investida e no redemoinho |
 | Arqueira | rastro claro nas flechas (dourado no tiro de recuo); leque de luz; círculo de runas dourado onde a chuva cai; poeira e folhas no salto |
 | Druida | rastro verde e folhas no espinho; círculo verde, terra e folhas nas raízes; coluna verde com cruzinhas na cura; círculo de 6 m e anéis de espinhos com folhas na ira da floresta |
+| Ninja | riscos de vento nos cortes (verdes com veneno); fumaça de sombra, riscos roxos e três sombras na pose da corrida no passo relâmpago; faíscas e gotas verdes ao envenenar, lâminas que brilham verde e pingam; bolhas verdes nos envenenados; círculo de runas roxo e uma marca em cada alvo da emboscada, poça de sombra, fumaça roxa quando as sombras saem do chão e quando somem |
 
 Todas as partículas cabem em dois draw calls. Os clarões pedem luz à reserva que o jogo já tem (nenhuma luz nova é
 criada no meio da caçada, então os materiais não recompilam a cada tiro). Quem está na dupla vê os mesmos efeitos, e
@@ -169,12 +189,14 @@ espaços (uma simples e uma melhor; uma lendária por herói). **Anel, colar e c
 | Guerreiro | Espada Longa, Lâmina do Juramento · Elmo de Penacho, Elmo de Crânio · Cota de Malha, Peitoral de Costelas · Escudo da Estrela, Escudo de Lápide · Calças de Malha, Coxotes de Aço · Botas Ferradas, **Sabatons do Rei** |
 | Arqueira | Arco Longo, Arco do Bosque Antigo · Capuz do Bosque, Capuz do Falcão · Corpete de Couro, Gibão do Caçador · Aljava Simples, Aljava de Penas · Calças de Couro Macio, Perneiras do Caçador · Botas de Andarilho, **Botas Élficas** |
 | Druida | Cajado de Galho Vivo, Cajado do Cristal Verde · Coroa de Chifres, Grinalda de Flores · Vestido de Folhas, Manto de Musgo · Lanterna de Vaga-lumes, **Totem do Cervo** · Calças de Fibra, Perneiras de Casca · Sandálias de Cipó, Botas de Raiz |
+| Ninja | Adagas Gêmeas, Presas da Víbora · Capuz da Sombra, **Máscara Oni** · Gi Noturno, Colete de Escamas Negras · Estrelas de Arremesso, Bombas de Fumaça · Calças da Sombra, Caneleiras de Ferro Negro · Tabi de Pano, Tabi de Seda Silenciosa |
 
 Em negrito, a peça lendária de cada um. O saque favorece o herói em uso: 7 de cada 10 peças que caem são dele ou de
 todos. Quando o prêmio de uma caçada é equipamento, ele vem para o herói que resgata (por exemplo, o peito épico do
 Guerreiro ou o peito raro do Mago). Num save antigo, a peça que o herói não pode mais usar sai do corpo e vai para a
 mochila (sem vaga, vira ouro), com um aviso ao abrir o jogo. Os itens ficam em `ITENS`, em `src/main.js`, e os
-modelos em `ferramentas/pipeline/itens_classes.py`.
+modelos em `ferramentas/pipeline/itens_classes.py` (os do Ninja em `itens_ninja.py`). Num save de antes do Ninja, ele
+chega no nível 1 com as Adagas Gêmeas, o Capuz da Sombra e o Gi Noturno.
 
 ## Monstros e alvo
 
@@ -210,9 +232,11 @@ Liga no botão **Automático** ou na tecla T. O herói:
   o Monge usa o Corpo Dourado sempre que ele está pronto e há um esqueleto ao alcance, e enquanto está dourado não recua;
   o Guerreiro provoca quando há dois ou mais perto e investe em quem está a uma corrida; a Arqueira dá o tiro de recuo
   quando alguém encosta; a Druida prende grupos nas raízes e se cura (ou cura a dupla) abaixo de 60% de vida;
+  o Ninja envenena as adagas quando há monstros perto, usa o passo relâmpago quando há alguém na linha da corrida e a
+  emboscada quando há três ou mais à frente;
 - **faz kite**: o Mago, o Cowboy, a Arqueira e a Druida batem de longe e recuam quando os monstros chegam perto (o Cowboy dá o
   mortal e a Arqueira o tiro de recuo para longe deles); o Monge entra, bate e sai do golpe quando vê o aviso vermelho
-  do ataque; o Guerreiro fica no meio deles e só recua abaixo de 40% de vida, se não estiver provocando;
+  do ataque (o Ninja também); o Guerreiro fica no meio deles e só recua abaixo de 40% de vida, se não estiver provocando;
 - desvia de lápides, árvores e paredes, e não se encurrala na borda;
 - toma poção de vida abaixo de 40% e de mana quando falta, busca o saque quando não há perigo por perto;
 - se cair, levanta sozinho depois de 4 segundos.
@@ -258,6 +282,8 @@ próprio saque de cada monstro que cai. Se o anfitrião sair, quem entrou volta 
 
 Os heróis se ajudam: o Guerreiro de qualquer um dos dois puxa os monstros para si com o Provocar, o atordoamento das
 raízes e da investida vale para os dois, e a cura da Druida (Cura e Ira da floresta) cura também o parceiro a até 10 m.
+O veneno do Ninja de quem entrou tira vida dos monstros do anfitrião a cada segundo, e os dois veem os monstros
+envenenados; quem vê o Ninja do parceiro vê as lâminas verdes, o rastro da corrida, ele sumir no chão e as seis sombras.
 O herói do parceiro baixa na hora em que ele aparece, se ainda não estiver no seu navegador.
 
 A conexão usa a Supabase Realtime (só broadcast e presença; nada é gravado no banco). O plano grátis da Supabase
@@ -278,11 +304,11 @@ Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: 
 |---|---|
 | Código (three.js e o jogo) | cerca de 250 KB com gzip |
 | Ao abrir na cidade: o herói em uso, pets e montarias, portais e o kit da cidade (GLB com meshopt) | 720 KB |
-| Cada outro herói, só quando é escolhido (ou quando o parceiro da dupla o usa) | 130 a 146 KB |
-| No primeiro mapa de caça: o saque (equipamento, poções e materiais em 3D) | 650 KB |
+| Cada outro herói, só quando é escolhido (ou quando o parceiro da dupla o usa) | 130 a 152 KB |
+| No primeiro mapa de caça: o saque (equipamento, poções e materiais em 3D) | 750 KB |
 | Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 610 KB |
 | Ao entrar na floresta pela primeira vez: kit da floresta e os três goblins | 530 KB |
-| Ícones dos itens e retratos (104 ícones) | 395 KB |
+| Ícones dos itens e retratos (117 ícones) | 445 KB |
 | Fontes | cerca de 70 KB |
 | Rede (só quando conecta) | 17 KB com gzip |
 
@@ -308,7 +334,7 @@ com `numpy`, `scipy` e `pillow`). Na pasta `web/ferramentas/pipeline`:
 
 ```bash
 python3 charbuild.py Mago Cowboy Monge Esqueleto   # personagens e animações -> out/elenco/ (os goblins também)
-python3 charbuild.py Guerreiro Arqueira Druida      # heróis novos (poses resolvidas ficam em cache/*_poses.json)
+python3 charbuild.py Guerreiro Arqueira Druida Ninja   # heróis novos (poses resolvidas ficam em cache/*_poses.json)
 python3 envbuild.py export                         # kit do cemitério -> out/cemiterio/
 python3 kitbuild.py cidadekit export               # kit da cidade -> out/cidade/
 python3 kitbuild.py florestakit export             # kit da floresta e do acampamento goblin -> out/floresta/

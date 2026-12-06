@@ -68,3 +68,18 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
   144 px, em WebP qualidade 80.
 - Calças e roupas viram de frente para a câmera no ícone (`r='X', u='Z'`); argolas e guirlandas inclinam para mostrar o
   furo (`rot=(52, 0, -25)`).
+
+## Ninja (char_ninja.py e itens_ninja.py)
+
+- Corpo masculino das mesmas medidas do Monge. O capuz é uma casca em volta da cabeça (`hair_shell`) com grossura
+  negativa só na faixa dos olhos (`capuz_t`): a pele e os olhos aparecem nesse buraco; não há nariz nem orelhas.
+- Pegada das adagas: no repouso o polegar fica para -Y. O tantō (mão direita) tem a lâmina para -Y (pegada normal) e
+  o kunai (mão esquerda) para +Y (pegada invertida, do lado do mindinho). As restrições do `Poser` usam esses eixos
+  (`adR` e `adL`). A lâmina sai quase de lado do antebraço (o pulso do rig só desvia 40 graus): por isso o tantō da
+  guarda aponta para fora e para baixo, e não para a frente.
+- A lâmina é um material à parte, `M_LaminaNinja`, sem brilho no Blender (`GLOW` aceita uma terceira posição com a
+  força da emissão). O jogo troca esse material por um verde que brilha quando o veneno está ativo, só naquele ninja.
+- Vanish, Ambush e Emerge descem o corpo abaixo do chão com `lift` nos quadros-chave (o chão do mapa esconde o que está
+  embaixo). O jogo esconde o herói no fim do Vanish, porque depois do clipe ele voltaria a ficar em pé.
+- As sombras da suprema e os rastros da corrida são cópias do mesmo GLB do Ninja (`SkeletonUtils.clone`), com um
+  material roxo próprio e o próprio mixer; ficam numa reserva (`SOMBRAS`) e são reaproveitadas.

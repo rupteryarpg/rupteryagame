@@ -21,8 +21,8 @@ const URL_MODELO = Object.fromEntries(Object.entries(import.meta.glob('./modelos
   .map(([k, v]) => [k.slice(10, -4), v]));
 {
 const $ = s => document.querySelector(s);
-const HEROIS = ['Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida']; // cada herói só baixa quando é escolhido
-const NOME_HEROI = {Mago:'o Mago', Cowboy:'o Cowboy', Monge:'o Monge', Guerreiro:'o Guerreiro', Arqueira:'a Arqueira', Druida:'a Druida'};
+const HEROIS = ['Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja']; // cada herói só baixa quando é escolhido
+const NOME_HEROI = {Mago:'o Mago', Cowboy:'o Cowboy', Monge:'o Monge', Guerreiro:'o Guerreiro', Arqueira:'a Arqueira', Druida:'a Druida', Ninja:'o Ninja'};
 const CAMADAS = new Set(['Cowboy', 'Arqueira']); // a parte de cima mira e atira enquanto as pernas andam
 const BASE = ['ItensKit', 'ComumKit']; // sempre (ItensKit = pets e montarias); o resto vem com o herói e com o mapa
 const SAQUE = ['SaqueKit']; // o que cai no chão (equipamento, poções, materiais): baixa com o primeiro mapa de caça
@@ -79,8 +79,11 @@ const MATS = {
   M_OlhoFantasma: brilho('#7dffa8', 3.2), M_Orbe: brilho('#ffb347', 2.4),
   M_Mana: brilho('#5aa8ff', 2.2), M_Ouro: brilho('#ffd25a', 2.2), M_Fantasma: brilho('#c8f4ff', 1.6), M_Runa: brilho('#c27aff', 2.4),
   M_Janela: brilho('#ffcf7a', 1.7), M_Forja: brilho('#ff8a2a', 2.6), M_Fogo: brilho('#ff8a2a', 2.6), M_Caldo: brilho('#9dff5a', 2.2),
-  M_PortalRuna: brilho('#9ff0ff', 1.5), M_PortalCristal: brilho('#c9f6ff', 2.2), M_Natureza: brilho('#8dffb0', 2.2),
+  M_PortalRuna: brilho('#9ff0ff', 1.5), M_PortalCristal: brilho('#c9f6ff', 2.2), M_Natureza: brilho('#8dffb0', 2.2), M_Veneno: brilho('#a6ff3c', 2.0),
+  // lâminas do ninja: aço claro; com veneno viram MAT_VENENO (verde que brilha)
+  M_LaminaNinja: new THREE.MeshStandardMaterial({color:'#e6ebf1', roughness:.32, metalness:.2, emissive:'#262b33'}),
 };
+const MAT_VENENO = brilho('#a6ff3c', 2.3), MAT_LAMINA_SOMBRA = brilho('#c39aff', 2.2);
 async function baixar(nome, aviso) {
   const r = await fetch(URL_MODELO[nome]);
   if (!r.ok) throw new Error(nome);
@@ -380,6 +383,7 @@ const Mo = {ocupado:0, preso:0, combo:0, fimGolpe:-9, salto:null, dourado:-99, d
 const Gu = {ocupado:0, preso:0, combo:0, fimGolpe:-9, investida:null, giro:null, postura:-99};
 const Ar = {prox:0, acao:0, recuo:null, mao:null};
 const Dr = {ocupado:0, preso:0, curaAte:-99};
+const Nj = {ocupado:0, preso:0, combo:0, fimGolpe:-9, dash:null, veneno:-99, venenoOn:false, ult:null};
 let flashOuro = 0;
 const explosoes = [], chuvas = [];
 const BUFF_DUR = META.Mago.clips.CastBuff.buff_dur_s || 60;
@@ -467,6 +471,12 @@ const HAB = {
     {nome:'Cura', tecla:'3 · Q', ico:'3', cd:9, f:() => curaDruida(), cls:'cura'},
     {nome:'Ira da floresta', tecla:'4 · F', ico:'4', cd:28, f:() => iraFloresta(), sup:true, curto:'Ira'},
   ],
+  Ninja: [
+    {nome:'Adagas', tecla:'1 · clique', ico:'1', cd:0, f:() => adagas()},
+    {nome:'Passo relâmpago', tecla:'2 · botão dir.', ico:'2', cd:5, f:() => passoRelampago(), curto:'Relâmpago'},
+    {nome:'Lâminas envenenadas', tecla:'3 · Q', ico:'3', cd:14, f:() => envenenarLaminas(), cls:'veneno', curto:'Veneno'},
+    {nome:'Emboscada das sombras', tecla:'4 · F', ico:'4', cd:26, f:() => emboscada(), sup:true, curto:'Sombras'},
+  ],
 };
 // cada habilidade abre num nível do herói: a 1ª desde o começo, a 2ª no nível 3, a 3ª no 5 e a suprema no 8
 const DESBLOQUEIO = [1, 3, 5, 8];
@@ -483,7 +493,8 @@ function usar(i) {
   if (montado) montar(false);
   if (h.f()) {
     if (h.cd) pronto[n][i] = T + (semRecarga ? 0 : h.cd); H.mana -= custo; if (i === 3) { SAVE.stats.supremas++; salvar(); }
-    if (ONLINE.sala) enviarSala({t:'a', i:EU.id, k:i, x:Math.round(H.mira.x * 100), z:Math.round(H.mira.z * 100), c:n === 'Monge' ? Mo.combo : n === 'Guerreiro' ? Gu.combo : 0, f:n === 'Mago' && Mg.buff > T ? 1 : 0});
+    if (ONLINE.sala) enviarSala({t:'a', i:EU.id, k:i, x:Math.round(H.mira.x * 100), z:Math.round(H.mira.z * 100), c:n === 'Monge' ? Mo.combo : n === 'Guerreiro' ? Gu.combo : n === 'Ninja' ? Nj.combo : 0,
+      f:(n === 'Mago' && Mg.buff > T) || (n === 'Ninja' && Nj.veneno > T) ? 1 : 0});
   }
 }
 function negar(i) { const el = document.querySelector(`.hab[data-i="${i}"]`); if (!el) return; el.classList.remove('nao'); void el.offsetWidth; el.classList.add('nao'); }
@@ -494,9 +505,11 @@ const AJUDA = {
   Guerreiro: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> espada (3 golpes; segure para emendar) · <b>2 / botão dir. / Espaço</b> provocar</div><div><b>3 / Q</b> investida com o escudo até o mouse · <b>4 / F</b> redemoinho de aço</div><div><b>H</b> troca de herói</div>`,
   Arqueira: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> flecha (dá para atirar andando) · <b>2 / botão dir. / Espaço</b> tiro de recuo</div><div><b>3 / Q</b> leque de cinco flechas · <b>4 / F</b> chuva de flechas no mouse</div><div><b>H</b> troca de herói</div>`,
   Druida: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> espinho · <b>2 / botão dir. / Espaço</b> raízes no mouse (prendem)</div><div><b>3 / Q</b> cura (você e a dupla perto) · <b>4 / F</b> ira da floresta</div><div><b>H</b> troca de herói</div>`,
+  Ninja: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> adagas (3 golpes; segure para emendar) · <b>2 / botão dir. / Espaço</b> passo relâmpago até o mouse</div><div><b>3 / Q</b> veneno nas adagas · <b>4 / F</b> emboscada das sombras</div><div><b>H</b> troca de herói</div>`,
 };
 const SUB = {Cowboy:'Seis tiros, dinamite e o olho morto', Mago:'Fogo, gelo e chuva de meteoros', Monge:'Palmas, cem palmas e corpo dourado',
-  Guerreiro:'Espada, escudo e provocação', Arqueira:'Arco, tiro de recuo e chuva de flechas', Druida:'Raízes que prendem, cura e a ira da floresta'};
+  Guerreiro:'Espada, escudo e provocação', Arqueira:'Arco, tiro de recuo e chuva de flechas', Druida:'Raízes que prendem, cura e a ira da floresta',
+  Ninja:'Adagas, veneno e seis sombras'};
 function hudHeroi() {
   const n = heroi.nome;
   $('#nome').textContent = n;
@@ -589,6 +602,7 @@ function trocarJa(n) {
   C.esq = null; C.recarga = 0; C.acao = 0; Mg.ocupado = 0; H.iframes = 0; soltarDinamite();
   Mo.ocupado = Mo.preso = 0; Mo.salto = null; if (Mo.douradoOn) fimDourado(false);
   Gu.ocupado = Gu.preso = 0; Gu.investida = null; Gu.giro = null; Gu.postura = Math.min(Gu.postura, T); Ar.acao = Ar.prox = 0; Ar.recuo = null; Dr.ocupado = Dr.preso = 0;
+  pararNinja();
   if (montado) montar(false);
   if (!H.vivo) { heroi.anim.tocar('Die', .01); heroi.anim.cortar(); }
   if (SAVE.heroi !== n) { SAVE.heroi = n; salvar(); }
@@ -1367,6 +1381,243 @@ function efeitosDruida(dt) {
   }
   if (heroi.nome === 'Druida' && H.vivo && Math.random() < .05) { const p = pontoGema(); ALMAS.emitir({x:p.x, y:p.y, z:p.z, vx:rr(-.2, .2), vy:rr(.2, .6), vz:rr(-.2, .2), vida:rr(.4, .8), s0:.06, s1:.01, c:[.6, 2.4, 1.1], a:.8}); }
 }
+// ---------------------------------------------------------------- Ninja: adagas, passo relâmpago, veneno e a emboscada das sombras
+const VENENO = {dur:META.Ninja.clips.Poison.dur_s || 10, dps:12, seg:5}; // com veneno: cada golpe deixa o monstro perdendo 12 por segundo por 5 s
+const SOMBRA_N = 6, SOMBRA_DANO = 150, DASH_DANO = 45;
+const ocupadoNj = () => Nj.ocupado > T || !!Nj.dash || !!Nj.ult;
+const envenenado = () => heroi.nome === 'Ninja' && Nj.veneno > T;
+function pontaDe(h, lado) { const s = h.sock(lado > 0 ? 'PontaL' : 'PontaR'); return s ? s.getWorldPosition(new THREE.Vector3()) : h.g.position.clone().setY(1.1); }
+// troca a lâmina de um ninja (o daqui, o da dupla ou uma sombra) pela verde do veneno, ou de volta
+function laminasVeneno(h, on) {
+  h.root.traverse(o => { if (o.isMesh && (o.material === MATS.M_LaminaNinja || o.material === MAT_VENENO)) o.material = on ? MAT_VENENO : MATS.M_LaminaNinja; });
+}
+// distância de um ponto ao segmento a-b, no chão
+function distSeg(p, a, b) {
+  const abx = b.x - a.x, abz = b.z - a.z, l = abx * abx + abz * abz, u = l > 1e-8 ? Math.max(0, Math.min(1, ((p.x - a.x) * abx + (p.z - a.z) * abz) / l)) : 0;
+  return Math.hypot(p.x - a.x - abx * u, p.z - a.z - abz * u);
+}
+// corte de adaga: meia-lua fina (aço, ou verde com veneno)
+function corteAdaga(p, rot, raio, a, pal, y, sentido) { FX.corte(p, rot, raio, a, pal, y, .2, sentido, .5, 0, .42); }
+function cortesNinja(p, rot, combo, pal) {
+  if (pal === 'aco') pal = 'vento'; // sem veneno o corte é um risco de vento (mais leve que o aço da espada)
+  if (combo === 0) corteAdaga(p, rot + .35, 1.8, .95, pal, 1.08, 1);
+  else if (combo === 1) { corteAdaga(p, rot - .2, 1.6, .55, pal, 1.2, -1); FX.impacto(p.clone().addScaledVector(frente(rot), 1.1).setY(.95), pal, .7, frente(rot)); }
+  else { corteAdaga(p, rot - .25, 2.1, .75, pal, 1.2, 1); corteAdaga(p, rot + .25, 2.1, .75, pal, .95, -1); FX.estrelas(p.clone().addScaledVector(frente(rot), 1.4).setY(1), pal === 'veneno' ? 'veneno' : 'luz', 2, .4, .4, .4); }
+}
+// acerta quem está num cone à frente; com veneno, quem leva o golpe fica envenenado
+function golpeNinja(alcance, cone, dano, empurrao) {
+  const f = frente(H.rot), cosc = Math.cos(cone * Math.PI / 180), ven = envenenado();
+  let n = 0;
+  for (const e of esqs) {
+    if (e.morto || e.estado === 'subindo') continue;
+    vTmp.copy(e.g.position).sub(H.pos); vTmp.y = 0; const d = vTmp.length();
+    if (d > alcance + e.T.raio || (d > .35 && vTmp.normalize().dot(f) < cosc)) continue;
+    e.dano(dano, false, false, ven ? '#c8ff6a' : '#e8eef8'); if (empurrao) e.empurrar(H.pos, empurrao); if (ven) e.envenenar(VENENO.dps, VENENO.seg);
+    FX.impacto(e.g.position.clone().setY(1.1), ven ? 'veneno' : 'aco', .7, f); n++;
+  }
+  return n;
+}
+// 1: adagas — corte do tantō, kunai cravado de cima e corte em X com as duas; cliques seguidos emendam o combo
+function adagas() {
+  if (!H.vivo || heroi.nome !== 'Ninja' || ocupadoNj()) return false;
+  Nj.combo = T - Nj.fimGolpe < .5 ? (Nj.combo + 1) % 3 : 0;
+  const clip = ['Stab1', 'Stab2', 'Stab3'][Nj.combo], ev = META.Ninja.clips[clip], combo = Nj.combo;
+  virarParaMira();
+  const dur = heroi.anim.tocar(clip, .04);
+  Nj.ocupado = T + dur * .72; Nj.preso = T + dur * .4; Nj.fimGolpe = Nj.ocupado;
+  agendar(ev.hit_s, () => {
+    if (heroi.nome !== 'Ninja' || !H.vivo) return;
+    const pal = envenenado() ? 'veneno' : 'aco';
+    cortesNinja(H.pos, H.rot, combo, pal);
+    if (combo < 2) golpeNinja(ev.range_m, combo ? 45 : 60, 20, .4);
+    else { golpeNinja(ev.range_m, 55, 34, 1.8); tremor = Math.max(tremor, .14); }
+  });
+  return true;
+}
+// rastro de sombra da corrida: fumaça roxa escura e riscos que ficam para trás
+function rastroSombra(p, f, ven) {
+  FX.emitir('solido', {x:p.x + rr(-.25, .25), y:rr(.25, 1.3), z:p.z + rr(-.25, .25), vx:-f.x * .6, vy:rr(.1, .5), vz:-f.z * .6, arr:2.5, vida:rr(.35, .6), s0:rr(.22, .34), s1:.5, pal:'sombra', a:.9});
+  FX.emitir('brilho', {x:p.x + rr(-.3, .3), y:rr(.4, 1.5), z:p.z + rr(-.3, .3), vx:-f.x * 6, vz:-f.z * 6, arr:4, vida:.22, s0:.45, s1:.1, forma:'streak', estica:7, orienta:true, pal:ven ? 'veneno' : 'arcano', a:.75, modo:'some'});
+}
+// 2: passo relâmpago — corre em linha reta até 7 m (no mínimo 3,5) para o mouse; quem estiver no caminho leva 45 e, no fim, um corte em X
+function passoRelampago() {
+  if (!H.vivo || heroi.nome !== 'Ninja' || ocupadoNj()) return false;
+  const ev = META.Ninja.clips.Dash, alvo = noAlcance(H.mira, ev.max_m, 3.5);
+  H.rot = H.alvoRot = angulo(alvo);
+  const dur = heroi.anim.tocar('Dash', .04);
+  Nj.dash = {t:0, dur, ta:ev.dash_s[0], tb:ev.dash_s[1], de:H.pos.clone(), para:alvo, ja:new Set(), ant:H.pos.clone(), fantasmas:0};
+  Nj.ocupado = T + dur * .9; Nj.preso = T + dur; Nj.combo = 0; H.iframes = ev.dash_s[1] + .08;
+  agendar(ev.dash_s[0], () => { if (heroi.nome === 'Ninja' && H.vivo) { FX.poeira(H.pos, 7, .4, 'poeira', 1.1); FX.onda(H.pos, 1.3, 'arcano', .35); } });
+  agendar(ev.cut_s, () => {
+    if (heroi.nome !== 'Ninja' || !H.vivo) return;
+    const f = frente(H.rot), pal = envenenado() ? 'veneno' : 'aco', ja = Nj.dash?.ja;
+    corteAdaga(H.pos, H.rot - .3, 2, .8, pal, 1.15, 1); corteAdaga(H.pos, H.rot + .3, 2, .8, pal, .95, -1); FX.onda(H.pos, 1.8, 'arcano', .35);
+    for (const e of esqs) { if (e.morto || e.estado === 'subindo' || ja?.has(e)) continue; vTmp.copy(e.g.position).sub(H.pos); vTmp.y = 0;
+      if (vTmp.length() < 1.6 + e.T.raio && vTmp.normalize().dot(f) > .2) { e.dano(20, false, false, '#e8eef8'); if (envenenado()) e.envenenar(VENENO.dps, VENENO.seg); } }
+  });
+  return true;
+}
+function passoDashNinja(dt) {
+  const s = Nj.dash; s.t += dt; const u = Math.min(1, Math.max(0, (s.t - s.ta) / (s.tb - s.ta)));
+  s.ant.copy(H.pos); H.pos.copy(s.de).lerp(s.para, u * u * (3 - 2 * u)); H.vel = 0;
+  if (s.t > s.ta && s.t < s.tb) {
+    const f = frente(H.rot), ven = envenenado();
+    if (!semTela) { rastroSombra(H.pos, f, ven); if (ven && Math.random() < .5) FX.emitir('solido', {x:H.pos.x, y:rr(.6, 1.2), z:H.pos.z, vy:.5, g:6, vida:.6, s0:.09, s1:.07, forma:'dot', pal:'venenoSol'}); }
+    while (s.fantasmas < 3 && u >= (s.fantasmas + 1) / 4) { s.fantasmas++; fantasma(heroi, 'Dash', s.t, H.pos, H.rot); }
+    for (const e of esqs) {
+      if (e.morto || e.estado === 'subindo' || s.ja.has(e) || distSeg(e.g.position, s.ant, H.pos) > .95 + e.T.raio) continue;
+      s.ja.add(e); e.dano(DASH_DANO, false, false, ven ? '#c8ff6a' : '#e8eef8'); if (ven) e.envenenar(VENENO.dps, VENENO.seg);
+      const lado = vTmp.copy(e.g.position).sub(H.pos), cr = lado.x * f.z - lado.z * f.x;
+      e.empurrar(H.pos.clone().addScaledVector(new THREE.Vector3(f.z, 0, -f.x), cr > 0 ? -1 : 1), 2.2);
+      FX.impacto(e.g.position.clone().setY(1.05), ven ? 'veneno' : 'aco', 1, f); corteAdaga(e.g.position, H.rot + Math.PI / 2, .9, .7, ven ? 'veneno' : 'aco', 1.05, 1);
+    }
+  }
+  if (s.t >= s.dur) Nj.dash = null;
+}
+// 3: lâminas envenenadas — raspa uma lâmina na outra; por 10 s cada golpe envenena (12 por segundo por 5 s)
+function venenoFX(h, p) {
+  for (const l of [1, -1]) { const q = pontaDe(h, l); FX.clarao(q, .8, 'veneno', .16); FX.faiscas(q, 'veneno', 7, .8);
+    for (let i = 0; i < 5; i++) FX.emitir('solido', {x:q.x, y:q.y, z:q.z, vx:rr(-1, 1), vy:rr(0, 1.5), vz:rr(-1, 1), g:9, vida:rr(.5, .8), s0:.1, s1:.08, forma:'dot', pal:'venenoSol'}); }
+  FX.onda(p, 2.2, 'veneno', .5); FX.subir(p, 'veneno', 10, .55, 'ring', 1.2, .2);
+}
+function envenenarLaminas() {
+  if (!H.vivo || heroi.nome !== 'Ninja' || ocupadoNj()) return false;
+  const ev = META.Ninja.clips.Poison, dur = heroi.anim.tocar('Poison', .06);
+  Nj.ocupado = T + dur * .82; Nj.preso = T + ev.coat_s; Nj.combo = 0;
+  for (const k of [.32, .55]) agendar(ev.coat_s * k + .05, () => { if (heroi.nome === 'Ninja' && H.vivo) { const q = pontaDe(heroi, -1); FX.faiscas(q, 'veneno', 6, .6); FX.emitir('solido', {x:q.x, y:q.y, z:q.z, vy:.3, g:8, vida:.6, s0:.1, s1:.08, forma:'dot', pal:'venenoSol'}); } });
+  agendar(ev.coat_s, () => {
+    if (heroi.nome !== 'Ninja' || !H.vivo) return;
+    Nj.veneno = T + VENENO.dur; if (!Nj.venenoOn) { Nj.venenoOn = true; laminasVeneno(heroi, true); }
+    venenoFX(heroi, H.pos); mensagem('Lâminas envenenadas!', 1.3);
+  });
+  return true;
+}
+// ---- sombras: cópias do ninja (do mesmo modelo) num material roxo escuro, para a emboscada e para os rastros da corrida
+const SOMBRAS = [];
+function criarSombra() {
+  const root = SkeletonUtils.clone(tpl.Ninja.scene), g = new THREE.Group(); g.add(root); scene.add(g);
+  const mat = tpl.Ninja.mat.clone(); mat.color.set('#c2b0ff'); mat.emissive = new THREE.Color('#5a2ca8'); mat.emissiveIntensity = .8; mat.transparent = true;
+  const matL = MAT_LAMINA_SOMBRA.clone(); matL.transparent = true;
+  root.traverse(o => { if (o.isMesh) { o.material = o.material === MATS.M_LaminaNinja ? matL : mat; o.frustumCulled = false; } });
+  const mixer = new THREE.AnimationMixer(root), acts = {};
+  for (const c of tpl.Ninja.clips) { const a = mixer.clipAction(c); a.setLoop(THREE.LoopOnce, 1); a.clampWhenFinished = true; acts[c.name] = a; }
+  g.visible = false;
+  return {g, root, mat, matL, mixer, acts, ativa:false};
+}
+function sombraLivre() {
+  if (!tpl.Ninja) return null;
+  let s = SOMBRAS.find(k => !k.ativa);
+  if (!s) { if (SOMBRAS.length >= 14) return null; s = criarSombra(); SOMBRAS.push(s); }
+  s.ativa = true; s.t = 0; s.g.visible = true; s.g.position.y = 0; s.mat.opacity = 1; s.matL.opacity = 1;
+  for (const a of Object.values(s.acts)) { a.stop(); a.enabled = true; }
+  return s;
+}
+function soltarSombra(s) { s.ativa = false; s.g.visible = false; for (const a of Object.values(s.acts)) a.stop(); }
+// imagem que fica para trás na corrida: a pose do herói naquele instante, apagando
+function fantasma(h, clip, t, p, rot) {
+  if (semTela) return;
+  const s = sombraLivre(); if (!s) return;
+  s.tipo = 'fantasma'; s.dur = .38; s.g.position.set(p.x, 0, p.z); s.g.rotation.y = rot;
+  const a = s.acts[clip]; a.reset(); a.play(); a.time = Math.min(t, a.getClip().duration - .01); a.paused = true; s.mixer.update(0);
+  s.matL.color.copy((h === heroi ? envenenado() : false) ? MAT_VENENO.color : MAT_LAMINA_SOMBRA.color);
+}
+// uma sombra sai do chão atrás do alvo (visto de quem a chamou), pula e crava as duas adagas
+function sombraAtaca(e, j, de, op) {
+  const s = sombraLivre(); if (!s) return;
+  const pe = e.g.position, v = new THREE.Vector3(pe.x - de.x, 0, pe.z - de.z);
+  if (v.lengthSq() < .01) v.set(0, 0, 1);
+  v.normalize().applyAxisAngle(Y, j * 2.1);
+  const pos = new THREE.Vector3(pe.x + v.x * (e.T.raio + .62), 0, pe.z + v.z * (e.T.raio + .62));
+  const ck = META.Ninja.clips.Ambush;
+  Object.assign(s, {tipo:'ataca', alvo:e, dur:ck.seconds, sai:ck.out_s, crava:ck.stab_s, saiu:false, feito:false, veneno:!!op.veneno, visual:!!op.visual, fim:0});
+  s.g.position.copy(pos); s.g.rotation.y = Math.atan2(pe.x - pos.x, pe.z - pos.z);
+  s.matL.color.copy(op.veneno ? MAT_VENENO.color : MAT_LAMINA_SOMBRA.color);
+  const a = s.acts.Ambush; a.reset(); a.play(); s.mixer.update(0);
+  poca(pos, .7, ck.seconds + .2);
+}
+// poça de sombra no chão (some e reaparece por ela)
+const matPoca = new THREE.MeshBasicMaterial({color:'#140c22', transparent:true, depthWrite:false});
+function poca(p, r, dur) {
+  const m = new THREE.Mesh(discoGeo, matPoca.clone()); m.position.set(p.x, .05 + Math.random() * .008, p.z); m.renderOrder = 2; m.material.opacity = 0; scene.add(m);
+  fx.push({g:m, t:0, dur, tipo:'poca', r}); FX.onda(p, r * 1.3, 'arcano', .35, .3);
+}
+function fumacaSombra(p, n = 8, k = 1) {
+  for (let i = 0; i < n; i++) { const a = rr(0, 6.283), v = rr(.8, 2.2) * k;
+    FX.emitir('solido', {x:p.x + Math.cos(a) * .2, y:rr(.15, 1), z:p.z + Math.sin(a) * .2, vx:Math.cos(a) * v, vy:rr(.4, 1.3), vz:Math.sin(a) * v, arr:2.8, g:-.3, vida:rr(.4, .7), s0:rr(.16, .24) * k, s1:rr(.34, .5) * k, pal:'sombra', a:.95}); }
+  for (let i = 0; i < Math.round(n * .6); i++) { const a = rr(0, 6.283), v = rr(3, 6) * k;
+    FX.emitir('brilho', {x:p.x, y:rr(.4, 1.4), z:p.z, vx:Math.cos(a) * v, vy:rr(.5, 2), vz:Math.sin(a) * v, arr:3, vida:rr(.2, .35), s0:.3, s1:.08, forma:'streak', estica:6, orienta:true, pal:'arcano', modo:'some'}); }
+}
+// 4: emboscada das sombras (suprema) — marca até 6 monstros à frente, some no chão e 6 sombras saem pulando do chão, cada uma
+// crava as adagas num marcado (150; com veneno, envenena) e some; depois o original volta do chão
+function alvosEmboscada(de, f) {
+  const perto = esqs.filter(e => !e.morto && e.estado !== 'subindo' && d2(e.g.position, de) < 10).sort((a, b) => d2(a.g.position, de) - d2(b.g.position, de));
+  const frente_ = perto.filter(e => { const vx = e.g.position.x - de.x, vz = e.g.position.z - de.z, d = Math.hypot(vx, vz); return d < 1.4 || (vx * f.x + vz * f.z) / d > Math.cos(65 * Math.PI / 180); });
+  return (frente_.length ? frente_ : perto).slice(0, SOMBRA_N);
+}
+function marcarAlvo(e, dur) {
+  const m = document.createElement('em'); m.className = 'sombra'; m.textContent = '✦'; popEl.appendChild(m); const mk = {el:m, e}; marcas.push(mk);
+  FX.circulo(e.g.position, .55 + e.T.raio * .8, 'arcano', dur, 1.8, .7); return mk;
+}
+function tirarMarcas(lista) { for (const mk of lista) { mk.el.remove(); const i = marcas.indexOf(mk); if (i >= 0) marcas.splice(i, 1); } lista.length = 0; }
+function emboscada() {
+  if (!H.vivo || heroi.nome !== 'Ninja' || ocupadoNj()) return false;
+  const f = rumoMira(H.pos), alvos = alvosEmboscada(H.pos, f);
+  if (!alvos.length) { mensagem('Nenhum monstro por perto', 1.2); return false; }
+  const ck = META.Ninja.clips, sink = ck.Vanish.sink_s, passo = .13, t0 = sink[1] - .1, volta = t0 + (SOMBRA_N - 1) * passo + ck.Ambush.stab_s + .32;
+  H.rot = H.alvoRot = Math.atan2(f.x, f.z);
+  heroi.anim.tocar('Vanish', .05);
+  const u = Nj.ult = {fim:T + volta + ck.Emerge.seconds, volta:T + volta, marcas:[], de:H.pos.clone()};
+  Nj.ocupado = T + volta + ck.Emerge.seconds * .8; Nj.preso = Nj.ocupado; Nj.combo = 0; H.iframes = volta + ck.Emerge.seconds * .6;
+  mensagem('Emboscada das sombras!', 1.4);
+  for (const e of alvos) u.marcas.push(marcarAlvo(e, volta + .2));
+  agendar(ck.Vanish.seconds * .2, () => { if (Nj.ult === u) FX.onda(H.pos, 1, 'arcano', .35); });
+  agendar(sink[0], () => { if (Nj.ult === u) { poca(H.pos, .85, volta - sink[0] + .5); fumacaSombra(H.pos, 6, .8); } });
+  agendar(sink[1] - .02, () => { if (Nj.ult !== u) return; heroi.g.visible = false; fumacaSombra(H.pos, 8, .9); });
+  const ven = envenenado(), conta = new Map();
+  for (let k = 0; k < SOMBRA_N; k++) {
+    const e = alvos[k % alvos.length], j = conta.get(e) || 0; conta.set(e, j + 1);
+    agendar(t0 + k * passo, () => { if (Nj.ult === u && heroi.nome === 'Ninja' && H.vivo) sombraAtaca(e, j, u.de, {veneno:ven}); });
+  }
+  agendar(volta, () => { if (Nj.ult === u && heroi.nome === 'Ninja') voltaNinja(u); });
+  return true;
+}
+function voltaNinja(u) {
+  tirarMarcas(u.marcas);
+  heroi.g.visible = true; heroi.anim.tocar('Emerge', .02); heroi.anim.cortar();
+  fumacaSombra(H.pos, 10, 1); FX.detritos(H.pos, 6, 'terra', .8); tremor = Math.max(tremor, .15);
+}
+// some com tudo do ninja (troca de herói, morte, viagem)
+function pararNinja() {
+  Nj.ocupado = Nj.preso = 0; Nj.dash = null;
+  if (Nj.ult) { tirarMarcas(Nj.ult.marcas); Nj.ult = null; if (herois.Ninja && heroi === herois.Ninja) herois.Ninja.g.visible = true; }
+}
+function efeitosNinja(dt) {
+  const aqui = heroi.nome === 'Ninja';
+  if (Nj.venenoOn && (T > Nj.veneno || !H.vivo || !aqui)) {
+    Nj.venenoOn = false; Nj.veneno = Math.min(Nj.veneno, T); if (herois.Ninja) laminasVeneno(herois.Ninja, false);
+    if (aqui && H.vivo) mensagem('O veneno secou', 1.2);
+  }
+  if (aqui && Nj.venenoOn && !semTela && heroi.g.visible) for (const l of [1, -1]) if (Math.random() < dt * 9) { const q = pontaDe(heroi, l);
+    FX.emitir('brilho', {x:q.x, y:q.y, z:q.z, vx:rr(-.2, .2), vy:-.3, vz:rr(-.2, .2), g:4, vida:rr(.4, .6), s0:.09, s1:.04, forma:'dot', pal:'veneno', modo:'some', chao:false}); }
+  if (Nj.ult && T > Nj.ult.fim) Nj.ult = null;
+  for (const s of SOMBRAS) {
+    if (!s.ativa) continue;
+    s.t += dt;
+    if (s.tipo === 'fantasma') { const k = s.t / s.dur; s.mat.opacity = .55 * (1 - k); s.matL.opacity = .7 * (1 - k); if (k >= 1) soltarSombra(s); continue; }
+    s.mixer.update(dt);
+    const p = s.g.position;
+    if (!s.saiu && s.t >= s.sai) { s.saiu = true; fumacaSombra(p, 7, .8); FX.detritos(p, 5, 'terra', .8); }
+    if (!s.feito && s.t >= s.crava) {
+      s.feito = true; const e = s.alvo, q = e.g.position.clone().setY(1.05), f = new THREE.Vector3(q.x - p.x, 0, q.z - p.z).normalize();
+      FX.impacto(q, s.veneno ? 'veneno' : 'arcano', 1.4, f); corteAdaga(e.g.position, s.g.rotation.y + .25, 1, .8, s.veneno ? 'veneno' : 'arcano', 1.1, 1);
+      FX.estrelas(q, 'arcano', 2, .35, .5, .45); tremor = Math.max(tremor, .12);
+      if (!s.visual && !e.morto && e.estado !== 'subindo') { e.dano(SOMBRA_DANO, true, false, s.veneno ? '#c8ff6a' : '#d9b8ff'); if (s.veneno) e.envenenar(VENENO.dps, VENENO.seg); e.empurrar(p, 1.2); }
+    }
+    if (!s.fim && s.t >= s.dur + .04) { s.fim = s.t; fumacaSombra(p, 9, .9); }
+    if (s.fim) { const k = (s.t - s.fim) / .22; s.mat.opacity = 1 - k; s.matL.opacity = 1 - k; s.g.position.y = -k * .5; if (k >= 1) soltarSombra(s); }
+  }
+}
+
 // marcas em cima dos monstros: "!" vermelho (provocado) e estrelinhas (atordoado)
 function texMarca(desenha) { const c = document.createElement('canvas'); c.width = c.height = 64; desenha(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 const matProvoca = new THREE.SpriteMaterial({map:texMarca(x => { x.font = '900 54px Alegreya Sans, sans-serif'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#2a0805'; x.strokeText('!', 32, 52); x.fillStyle = '#ff5a3a'; x.fillText('!', 32, 52); }),
@@ -1468,6 +1719,7 @@ class Esq {
     this.g.rotation.y = this.rot;
     this.vida = I.vida; this.max = I.vida; this.morto = false; this.estado = saida ? 'subindo' : 'andando'; this.at = null; this.flash = 0; this.lentoAte = 0;
     this.atordoadoAte = 0; this.provocadoAte = 0; this.provocador = null; this.mkT = null; this.mkP = null;
+    this.venenoAte = 0; this.venenoDps = 0; this.venenoTick = 0; this.venenoVer = 0;
     this.cd = .6 + Math.random() * .8; this.kv = new THREE.Vector3(); this.escala = (I.bruto ? 1 : .95) + Math.random() * (I.bruto ? .06 : .12); this.g.scale.setScalar(this.escala);
     if (this.cova) { this.anim.tocar('Rise', .001); this.anim.cortar(); }
     else if (this.tenda) { this.anim.setLoco('Walk', 1.25); this.anim.cortar(); }
@@ -1504,6 +1756,14 @@ class Esq {
     if (this.aviso) { this.g.remove(this.aviso); this.aviso = null; }
     if (this.boneco) ONLINE.atord.push([this.id, Math.round(seg * 10) / 10]);
   }
+  // envenenado pelas adagas do ninja: perde dps de vida a cada segundo por seg segundos (sem tranco)
+  envenenar(dps, seg) {
+    if (this.morto || this.estado === 'subindo') return;
+    const ativo = this.venenoAte > T;
+    if (!ativo) this.venenoTick = T + 1;
+    this.venenoDps = ativo ? Math.max(this.venenoDps, dps) : dps; this.venenoAte = T + seg; this.venenoVer = this.venenoAte;
+    if (this.boneco) ONLINE.ven.push([this.id, seg]);
+  }
   // provocado pelo guerreiro (quem: null = o herói daqui; id = herói da dupla)
   provocar(quem, seg) {
     if (this.morto || this.estado === 'subindo') return;
@@ -1524,14 +1784,14 @@ class Esq {
   }
   get pos() { return this.g.position; }
   // bruto: o número já vem com o bônus de dano de quem bateu (dano mandado por quem está na dupla)
-  dano(n, cabeca, fogo2, cor, mudo = false, bruto = false) {
+  dano(n, cabeca, fogo2, cor, mudo = false, bruto = false, semTranco = false) {
     if (this.morto) return;
     if (!bruto) { n = Math.max(1, Math.round(n * (1 + EST.dano / 100))); ALVO.ultimo = this; ALVO.ultimoT = T; }
     this.vida -= n; this.flash = .16;
     if (!mudo || this.vida <= 0) pop(cabeca ? n + '!' : String(n), this.g.position, cor || (cabeca ? '#ffcf4a' : fogo2 ? '#ff9a3a' : '#fff4d6'), cabeca || fogo2);
-    const tranco = !this.at && this.estado !== 'subindo' && !this.T.bruto; // o Bruto não se abala com pancada
+    const tranco = !this.at && this.estado !== 'subindo' && !this.T.bruto && !semTranco; // o Bruto não se abala com pancada (nem ninguém com o veneno)
     if (this.boneco) {
-      ONLINE.dano.push([this.id, n, (cabeca ? 1 : 0) | (fogo2 ? 2 : 0) | (mudo ? 4 : 0), cor || '']);
+      ONLINE.dano.push([this.id, n, (cabeca ? 1 : 0) | (fogo2 ? 2 : 0) | (mudo ? 4 : 0) | (semTranco ? 8 : 0), cor || '']);
       this.ultDano = T; if (this.vida <= 0) this.quase = true;
       if (tranco && !this.quase) this.anim.tocar('Hit', .06);
       return;
@@ -1561,9 +1821,19 @@ class Esq {
     const dt = dtReal * lento, lentoGelo = this.lentoAte > T ? .5 : 1, I = this.T, tonto = this.atordoadoAte > T;
     this.anim.mixer.timeScale = tonto ? .15 : lentoGelo < 1 ? .6 : 1;
     this.flash = Math.max(0, this.flash - dtReal);
-    this.mat.emissive.setRGB(this.flash * 4 + (lentoGelo < 1 ? .05 : 0) + (tonto ? .16 : 0), this.flash * 4 + (lentoGelo < 1 ? .18 : 0) + (tonto ? .13 : 0),
+    const ven = this.venenoVer > T && !this.morto, vk = ven ? .16 + .06 * Math.sin(T * 9 + this.id) : 0;
+    this.mat.emissive.setRGB(this.flash * 4 + (lentoGelo < 1 ? .05 : 0) + (tonto ? .16 : 0) + vk * .35, this.flash * 4 + (lentoGelo < 1 ? .18 : 0) + (tonto ? .13 : 0) + vk,
       this.flash * 4 + (lentoGelo < 1 ? .35 : 0));
     this.marcas(tonto);
+    if (!this.morto && this.estado !== 'subindo') {
+      if (this.venenoAte > T - .05 && T >= this.venenoTick) { // um tique por segundo, no número verde
+        this.venenoTick += 1; const p = this.g.position;
+        if (!semTela) { FX.emitir('brilho', {x:p.x, y:1.2, z:p.z, vy:.6, vida:.35, s0:.5, s1:.1, forma:'ring', pal:'veneno', a:.7, modo:'some'}); FX.subir(p, 'veneno', 3, .3, 'ring', .8, .16); }
+        this.dano(this.venenoDps, false, false, '#b8ff5a', false, false, true);
+      }
+      if (ven && !semTela && Math.random() < dtReal * 8) { const p = this.g.position;
+        FX.emitir('brilho', {x:p.x + rr(-.3, .3), y:rr(.4, 1.6), z:p.z + rr(-.3, .3), vy:rr(.4, .9), vida:rr(.4, .7), s0:rr(.08, .14), s1:.03, forma:'ring', pal:'veneno', a:.8, modo:'some', chao:false}); }
+    }
     if (this.sumir) { this.barra.remove(); if (this.cova?.ocupante === this) this.cova.ocupante = null; return true; }
     if (this.estado === 'subindo') {
       if (this.cova) {
@@ -1677,7 +1947,8 @@ function novaNoite() {
 function heroiOcupado() {
   const n = heroi.nome;
   return (n === 'Cowboy' && ocupadoCow()) || (n === 'Mago' && Mg.ocupado > T) || (n === 'Monge' && (Mo.ocupado > T || !!Mo.salto || ouroAtivo()))
-    || (n === 'Guerreiro' && (ocupadoGu() || Gu.postura > T)) || (n === 'Arqueira' && ocupadaAr()) || (n === 'Druida' && ocupadaDr());
+    || (n === 'Guerreiro' && (ocupadoGu() || Gu.postura > T)) || (n === 'Arqueira' && ocupadaAr()) || (n === 'Druida' && ocupadaDr())
+    || (n === 'Ninja' && ocupadoNj());
 }
 function ferir(n, de) {
   if (!H.vivo) return;
@@ -1688,7 +1959,7 @@ function ferir(n, de) {
   if (postura) n = Math.max(1, Math.round(n * POSTURA_DEF));
   H.vida = Math.max(0, H.vida - n); pop('-' + n, H.pos, ouro ? '#ffd36a' : postura ? '#ffb08a' : '#ff8a7a'); feridaT = ouro ? .12 : postura ? .2 : .35;
   if (H.vida <= 0) { H.vivo = false; heroi.anim.tocar('Die', .08); C.esq = null; Mo.salto = null; if (Mo.douradoOn) fimDourado(false); Mg.buff = Math.min(Mg.buff, T); soltarDinamite();
-    Gu.investida = null; Gu.giro = null; Gu.postura = Math.min(Gu.postura, T); Ar.recuo = null; Dr.curaAte = Math.min(Dr.curaAte, T);
+    Gu.investida = null; Gu.giro = null; Gu.postura = Math.min(Gu.postura, T); Ar.recuo = null; Dr.curaAte = Math.min(Dr.curaAte, T); pararNinja();
     $('#morto').style.display = 'block'; mensagem('', 0); lento = 1; }
   else if (!heroiOcupado()) heroi.anim.tocar('Hit', .06);
 }
@@ -1861,6 +2132,19 @@ const ITENS = {
   perneiras_casca:{nome:'Perneiras de Casca', tipo:'pernas', classe:'Druida', rar:'raro', ic:'SM_Item_Leggings_Bark_01', st:{vida:15, mana:15, defesa:2}, txt:'Casca de bétula curtida no orvalho. Rangem como galho ao vento.'},
   sandalias_cipo:{nome:'Sandálias de Cipó', tipo:'pes', classe:'Druida', rar:'comum', ic:'SM_Item_Sandals_Vine_01', st:{vel:4, mana:5}, txt:'Um cipó amarrado com jeito vale mais que bota de couro.'},
   botas_raiz:{nome:'Botas de Raiz', tipo:'pes', classe:'Druida', rar:'epico', ic:'SM_Item_Boots_Root_01', st:{vel:7, vida:15, regen:1}, txt:'As raízes se soltam do chão a cada passo. E pedem desculpa.'},
+  // Ninja
+  adagas_gemeas:{nome:'Adagas Gêmeas', tipo:'arma', classe:'Ninja', rar:'incomum', ic:'SM_Item_Daggers_Twin_01', st:{dano:10, vel:3}, txt:'Um tantō para cortar e um kunai para cravar. Nunca brigam entre si.'},
+  presas_vibora:{nome:'Presas da Víbora', tipo:'arma', classe:'Ninja', rar:'epico', ic:'SM_Item_Daggers_Viper_01', st:{dano:22, vel:5}, txt:'As lâminas verdes ainda pingam. Ninguém sabe de quê.'},
+  capuz_ninja:{nome:'Capuz da Sombra', tipo:'cabeca', classe:'Ninja', rar:'incomum', ic:'SM_Item_Hood_Ninja_01', st:{vida:10, vel:4}, txt:'Só os olhos ficam de fora. E eles não piscam.'},
+  mascara_oni:{nome:'Máscara Oni', tipo:'cabeca', classe:'Ninja', rar:'lendario', ic:'SM_Item_Mask_Oni_01', st:{dano:12, vida:25, vel:5}, txt:'Chifres de ferro e um sorriso que os goblins veem nos pesadelos.'},
+  gi_noturno:{nome:'Gi Noturno', tipo:'peito', classe:'Ninja', rar:'incomum', ic:'SM_Item_Gi_Night_01', st:{vida:18, vel:3}, txt:'Tingido sete vezes na tinta da lula. A lua nem acha.'},
+  colete_escamas:{nome:'Colete de Escamas Negras', tipo:'peito', classe:'Ninja', rar:'epico', ic:'SM_Item_Vest_Lamellar_01', st:{vida:30, defesa:5, vel:3}, txt:'Placas laqueadas presas com cordão roxo. Não fazem barulho.'},
+  shuriken:{nome:'Estrelas de Arremesso', tipo:'secundaria', classe:'Ninja', rar:'comum', ic:'SM_Item_Shuriken_01', st:{dano:5}, txt:'Três pontas, quatro pontas, tanto faz: todas voltam sujas.'},
+  bomba_fumaca:{nome:'Bombas de Fumaça', tipo:'secundaria', classe:'Ninja', rar:'raro', ic:'SM_Item_Smoke_Bomb_01', st:{defesa:4, vel:5}, txt:'Uma no chão e o ninja já está atrás de você.'},
+  calcas_sombra:{nome:'Calças da Sombra', tipo:'pernas', classe:'Ninja', rar:'comum', ic:'SM_Item_Pants_Ninja_01', st:{vida:8, vel:2}, txt:'Largas em cima, presas na canela. Dá para saltar um muro.'},
+  caneleiras_ferro:{nome:'Caneleiras de Ferro Negro', tipo:'pernas', classe:'Ninja', rar:'raro', ic:'SM_Item_Shinguards_Ninja_01', st:{vida:15, defesa:3, vel:2}, txt:'Ferro escurecido no fogo. Chute que encontra isso volta mancando.'},
+  tabi:{nome:'Tabi de Pano', tipo:'pes', classe:'Ninja', rar:'comum', ic:'SM_Item_Tabi_01', st:{vel:5}, txt:'O dedão separado ajuda a subir em telhado. E em lápide.'},
+  tabi_seda:{nome:'Tabi de Seda Silenciosa', tipo:'pes', classe:'Ninja', rar:'epico', ic:'SM_Item_Tabi_Silk_01', st:{vel:9, dano:4}, txt:'Sola de seda em sete camadas. Nem o corvo ouve chegar.'},
   pocao_vida:{nome:'Poção de Vida', tipo:'consumivel', rar:'comum', ic:'SM_Item_Potion_Red_01', usar:{vida:60}, pilha:20, txt:'Recupera 60 de vida. Tecla 5.'},
   pocao_mana:{nome:'Poção de Mana', tipo:'consumivel', rar:'comum', ic:'SM_Item_Potion_Blue_01', usar:{mana:60}, pilha:20, txt:'Recupera 60 de mana. Tecla 6.'},
   elixir_dourado:{nome:'Elixir Dourado', tipo:'consumivel', rar:'lendario', ic:'SM_Item_Elixir_Gold_01', usar:{vida:999, mana:999, xp:150}, pilha:5, txt:'Vida e mana cheias e 150 de experiência.'},
@@ -1878,7 +2162,7 @@ const SLOT_TIPO = {colar:'colar', cabeca:'cabeca', capa:'capa', arma:'arma', pei
 const SLOT_SOMBRA = {colar:'SM_Item_Beads_01', cabeca:'SM_Item_Helm_Skull_01', capa:'SM_Item_Cape_01', peito:'SM_Item_Robe_Arcane_01',
   secundaria:'SM_Item_Shield_Tomb_01', anel1:'SM_Item_Ring_Ruby_01', anel2:'SM_Item_Ring_Ruby_01', pernas:'SM_Item_Pants_Linen_01', pes:'SM_Item_Boots_Walker_01'};
 const ARMA_SOMBRA = {Mago:'SM_Item_Staff_Ember_01', Cowboy:'SM_Item_Revolver_01', Monge:'SM_Item_Wraps_01', Guerreiro:'SM_Item_Sword_Long_01',
-  Arqueira:'SM_Item_Bow_Long_01', Druida:'SM_Item_Staff_Branch_01'};
+  Arqueira:'SM_Item_Bow_Long_01', Druida:'SM_Item_Staff_Branch_01', Ninja:'SM_Item_Daggers_Twin_01'};
 const ORDEM_RAR = ['comum', 'incomum', 'raro', 'epico', 'lendario'];
 const ART = n => ['Arqueira', 'Druida'].includes(n) ? 'a' : 'o', DO = n => (ART(n) === 'a' ? 'da ' : 'do ') + n;
 // espaço vazio mostra a peça mais simples que aquele herói pode usar ali
@@ -1897,9 +2181,10 @@ function premioId(id, n = heroi?.nome || 'Mago') {
 }
 const EQUIPAVEIS = Object.keys(ITENS).filter(k => TIPO[ITENS[k].tipo] && !['consumivel', 'material', 'pet', 'montaria'].includes(ITENS[k].tipo));
 const PETS = ['corvo_vigia', 'caveira_flamejante', 'fantasminha'], MONTARIAS = ['caixao_voador', 'lapide_flutuante'];
-const CUSTO = {Mago:[0, 15, 25, 45], Cowboy:[0, 10, 20, 45], Monge:[0, 15, 20, 50], Guerreiro:[0, 15, 20, 45], Arqueira:[0, 10, 20, 45], Druida:[0, 20, 25, 50]};
-// cada classe nasce com um jeito: o guerreiro aguenta mais, a arqueira é mais ligeira, a druida tem mais mana
-const BASE_HEROI = {Guerreiro:{vida:40, defesa:10}, Arqueira:{vel:6}, Druida:{mana:20, regen:1}};
+const CUSTO = {Mago:[0, 15, 25, 45], Cowboy:[0, 10, 20, 45], Monge:[0, 15, 20, 50], Guerreiro:[0, 15, 20, 45], Arqueira:[0, 10, 20, 45], Druida:[0, 20, 25, 50],
+  Ninja:[0, 15, 20, 45]};
+// cada classe nasce com um jeito: o guerreiro aguenta mais, a arqueira é mais ligeira, a druida tem mais mana, o ninja é rápido e corta fundo
+const BASE_HEROI = {Guerreiro:{vida:40, defesa:10}, Arqueira:{vel:6}, Druida:{mana:20, regen:1}, Ninja:{vel:8, dano:5}};
 const DESC = {
   Mago:['Projétil de fogo que explode no alvo.', 'Anel de gelo em volta: dano e mortos lentos.', 'Três orbes giram por 60 s e dobram o dano de fogo.',
     'Levita, o céu fica vermelho e 18 meteoros caem na área marcada.'],
@@ -1919,6 +2204,10 @@ const DESC = {
     'Raízes brotam no mouse (até 9 m): 20 de dano e quem está a 3 m fica preso, sem andar nem atacar, por 3 s.',
     'Cura 35% da vida na hora e mais 3% por segundo por 5 s. Cura também quem está na dupla, a até 10 m.',
     'Espinhos gigantes rompem em três anéis até 5,5 m: 70 de dano, prendem por 2,5 s e curam 25% (você e a dupla).'],
+  Ninja:['Três golpes rápidos de adaga: corte do tantō, kunai cravado e corte em X com as duas (20, 20 e 34).',
+    'Corre em linha reta até 7 m na direção do mouse: quem estiver no caminho leva 45 e, no fim, um corte em X. Não leva dano na corrida.',
+    'Passa veneno nas adagas por 10 s: cada golpe envenena o monstro, que perde 12 de vida por segundo durante 5 s.',
+    'Marca até 6 monstros à frente e some no chão: 6 sombras saem pulando do chão, cada uma crava as adagas num marcado (150) e some. Depois o ninja volta.'],
 };
 const precisa = lv => 60 + 40 * lv;
 // ---- caçadas
@@ -1936,6 +2225,8 @@ const CACADAS = [
   {id:'novos', nome:'Novos caminhos', desc:'Derrote 10 monstros com o Guerreiro, a Arqueira e a Druida.', meta:30,
     prog:() => ['Guerreiro', 'Arqueira', 'Druida'].reduce((a, n) => a + Math.min(10, SAVE.stats.abatidos[n] || 0), 0),
     premio:[['@secundaria:raro', 1], ['@pes:raro', 1], ['elixir_dourado', 1]], ouro:120},
+  {id:'sombra', nome:'Lâmina na sombra', desc:'Derrote 25 monstros com o Ninja.', meta:25, prog:() => SAVE.stats.abatidos.Ninja || 0,
+    premio:[['mascara_oni', 1], ['elixir_dourado', 1]], ouro:140},
   {id:'cripta', nome:'Caçador da cripta', desc:'Derrote 60 esqueletos.', meta:60, prog:() => SAVE.stats.tipos.Esqueleto || 0, premio:[['caveira_flamejante', 1], ['@secundaria:epico', 1]], ouro:150},
   {id:'goblins', nome:'Invasores da mata', desc:'Derrote 20 goblins na Floresta dos Goblins.', meta:20,
     prog:() => ['Goblin', 'GoblinFacas', 'GoblinBruto'].reduce((a, k) => a + (SAVE.stats.tipos[k] || 0), 0), premio:[['pocao_vida', 4], ['pocao_mana', 3]], ouro:90},
@@ -1956,6 +2247,7 @@ const REGRAS_HAB = {
   Arqueira: [null, {onde:'encostando (até 2,6 m)', min:1}, {onde:'à frente, dentro do leque', min:2}, {onde:'juntos no mesmo ponto', min:3}],
   Druida: [null, {onde:'juntos no mesmo ponto (até 9 m), ou um encostando', min:2}, {pct:true, onde:'com a vida (sua ou da dupla, perto) abaixo de', min:60},
     {onde:'perto (até 5,5 m), ou com a vida abaixo de 40%', min:3}],
+  Ninja: [null, {onde:'na linha da corrida (3,5 a 7 m)', min:1}, {onde:'perto (até 5 m)', min:2}, {onde:'à frente (até 10 m)', min:3}],
 };
 function regrasPadrao() {
   return {pocaoVida:40, pocaoMana:20, pocaoManual:false,
@@ -2012,7 +2304,7 @@ function saveNovo() {
     equip:{Mago:{arma:'cajado_brasa', cabeca:'chapeu_estrelado', peito:'tunica_arcana'}, Cowboy:{arma:'revolver', cabeca:'chapeu_xerife', peito:'colete_couro', pes:'botas_espora'},
       Monge:{arma:'faixas', peito:'tunica_acafrao', pes:'sapatos_pano', colar:'colar_contas'},
       Guerreiro:{arma:'espada_longa', cabeca:'elmo_penacho', peito:'cota_malha'}, Arqueira:{arma:'arco_longo', cabeca:'capuz_bosque', peito:'corpete_couro'},
-      Druida:{arma:'cajado_galho', cabeca:'coroa_chifres', peito:'vestido_folhas'}},
+      Druida:{arma:'cajado_galho', cabeca:'coroa_chifres', peito:'vestido_folhas'}, Ninja:{arma:'adagas_gemeas', cabeca:'capuz_ninja', peito:'gi_noturno'}},
     nivel:Object.fromEntries(HEROIS.map(n => [n, {lv:1, xp:0}])), pets:[], montarias:[], pet:null, montaria:null, heroi:'Mago',
     cacadas:{}, stats:{abatidos:Object.fromEntries(HEROIS.map(n => [n, 0])), tipos:{}, maiorNoite:0, maiorOnda:{}, supremas:0, vendas:{n:0, ouro:0}}, auto:regrasPadrao(), mapa:'cidade'};
 }
@@ -2517,7 +2809,7 @@ const EU = (() => {
   return {id, nome:nome || 'Caçador ' + Math.floor(1000 + Math.random() * 9000)};
 })();
 const ONLINE = {rede:null, estado:'desligado', ligando:null, sala:null, codigo:null, papel:null, membros:[], lobby:[], viuAnfitriao:false, esperaAnfitriao:0, semAnfitriao:0,
-  proxH:0, proxE:0, proxD:0, dano:[], emp:[], lento:[], atord:[], prov:[], convite:null, conviteAte:0, proxLobby:0, lobbySujo:false};
+  proxH:0, proxE:0, proxD:0, dano:[], emp:[], lento:[], atord:[], prov:[], ven:[], convite:null, conviteAte:0, proxLobby:0, lobbySujo:false};
 const REMOTOS = new Map();
 let proxIdEsq = 1;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -2581,7 +2873,7 @@ async function entrarNaSala(codigo, papel) {
   let sala;
   try { sala = await ONLINE.rede.entrarSala(codigo, {id:EU.id, nome:EU.nome, heroi:heroi.nome, mapa:MAPA_ID, anfitriao:papel === 'anfitriao'}); }
   catch (e) { console.warn('sala:', e); mensagem('Não deu para entrar na sala', 2); return false; }
-  Object.assign(ONLINE, {sala, codigo, papel, viuAnfitriao:false, proxH:0, proxE:0, dano:[], emp:[], lento:[], atord:[], prov:[]});
+  Object.assign(ONLINE, {sala, codigo, papel, viuAnfitriao:false, proxH:0, proxE:0, dano:[], emp:[], lento:[], atord:[], prov:[], ven:[]});
   if (papel === 'convidado') { limparEsqueletos(); ONLINE.esperaAnfitriao = T + 10; mensagem('Entrando na caçada…', 2); }
   else mensagem('Sala criada: mande o convite', 2.2);
   try { history.replaceState(null, '', '?sala=' + codigo + (REDE_LOCAL ? '&rede=local' : '')); } catch (e) {}
@@ -2658,12 +2950,13 @@ function heroiRemoto(m) {
   if (r.nome !== m.nm) { r.nome = m.nm; renderGrupo(); }
   const vivo = !m.d;
   if (vivo !== r.vivo && r.obj) { r.vivo = vivo; if (!vivo) r.obj.anim.tocar('Die', .08); else { const a = r.obj.anim; a.full = null; a.cima = null; a.setLoco('Idle'); a.alvos(.05); } }
+  const ven = !!m.v; if (ven !== !!r.veneno && r.obj && r.heroi === 'Ninja') { r.veneno = ven; laminasVeneno(r.obj, ven); }
   const ouro = !!m.o; if (ouro !== r.ouro && r.obj && r.heroi === 'Monge' && Mo.ouro) { r.ouro = ouro; r.obj.root.traverse(o => { if (o.isMesh && (o.material === Mo.mat || o.material === Mo.ouro)) o.material = ouro ? Mo.ouro : Mo.mat; }); }
 }
 function trocarRemoto(r, nome) {
   if (r.obj) scene.remove(r.obj.g);
   if (nome === 'Monge') douradoPronto();
-  r.heroi = nome; r.ouro = false; r.obj = criar(nome); r.obj.anim = new Anim(r.obj.root, tpl[nome].clips, CAMADAS.has(nome));
+  r.heroi = nome; r.ouro = false; r.veneno = false; r.sumiu = 0; r.obj = criar(nome); r.obj.anim = new Anim(r.obj.root, tpl[nome].clips, CAMADAS.has(nome));
   r.obj.g.position.copy(r.pos); r.obj.g.rotation.y = r.rot; r.obj.anim.setLoco('Idle'); r.obj.anim.cortar();
   if (!r.vivo) { r.obj.anim.tocar('Die', .01); r.obj.anim.cortar(); }
 }
@@ -2676,7 +2969,7 @@ function atualizarRemotos(dt) {
   for (const [id, r] of REMOTOS) {
     if (T - r.visto > 8 || (r.fora && T - r.fora > 6)) { removerRemoto(id, true); continue; }
     if (!r.obj) continue;
-    const aqui = r.mapa === MAPA_ID; if (r.obj.g.visible !== aqui) r.obj.g.visible = aqui;
+    const aqui = r.mapa === MAPA_ID, ver = aqui && !(r.sumiu > T); if (r.obj.g.visible !== ver) r.obj.g.visible = ver; // o ninja da dupla some no chão na suprema
     if (!aqui) continue;
     const ox = r.pos.x, oz = r.pos.z, k = Math.min(1, dt * 10);
     r.pos.x += (r.alvoPos.x - r.pos.x) * k; r.pos.z += (r.alvoPos.z - r.pos.z) * k;
@@ -2736,6 +3029,23 @@ function efeitoRemoto(m) {
     else if (m.k === 2) { o.anim.tocar('Cura', .06); agendar(ck.Cura.heal_s, () => { if (ainda()) curaVisual(r.pos, false); }); }
     else { o.anim.tocar('Ira', .06); agendar(ck.Ira.burst_s, () => { if (!ainda()) return; const c = r.pos.clone(); curaVisual(c, true); FX.circulo(c, 6, 'natureza', 1.6, .5, 1.1); FX.folhas(c, 10, .6, 1.4);
       [[2, 10], [3.75, 16], [5.5, 22]].forEach(([rd, n], k) => agendar(k * .16, () => espinhosAnel(c, rd, n))); }); }
+  } else if (r.heroi === 'Ninja') {
+    const pal = m.f ? 'veneno' : 'aco';
+    if (m.k === 0) { const c = m.c || 0, clip = ['Stab1', 'Stab2', 'Stab3'][c]; o.anim.tocar(clip, .04);
+      agendar(ck[clip].hit_s, () => { if (ainda()) cortesNinja(r.pos, r.rot, c, pal); }); }
+    else if (m.k === 1) { o.anim.tocar('Dash', .04); const ev = ck.Dash;
+      for (let k = 1; k <= 3; k++) agendar(ev.dash_s[0] + (ev.dash_s[1] - ev.dash_s[0]) * k / 4 + .1, () => { if (ainda()) { fantasma(o, 'Dash', ev.dash_s[0] + (ev.dash_s[1] - ev.dash_s[0]) * k / 4, r.pos, r.rot); rastroSombra(r.pos, frente(r.rot), !!m.f); } });
+      agendar(ev.cut_s + .1, () => { if (!ainda()) return; corteAdaga(r.pos, r.rot - .3, 2, .8, pal, 1.15, 1); corteAdaga(r.pos, r.rot + .3, 2, .8, pal, .95, -1); FX.onda(r.pos, 1.8, 'arcano', .35); }); }
+    else if (m.k === 2) { o.anim.tocar('Poison', .06); agendar(ck.Poison.coat_s, () => { if (ainda()) venenoFX(o, r.pos); }); }
+    else { o.anim.tocar('Vanish', .05); const de = r.pos.clone(), f = new THREE.Vector3(alvo.x - de.x, 0, alvo.z - de.z); if (f.lengthSq() < .04) f.copy(frente(r.rot)); f.normalize();
+      const alvos = alvosEmboscada(de, f), sink = ck.Vanish.sink_s, t0 = sink[1] - .1, volta = t0 + (SOMBRA_N - 1) * .13 + ck.Ambush.stab_s + .32;
+      for (const e of alvos) FX.circulo(e.g.position, .55 + e.T.raio * .8, 'arcano', volta + .2, 1.8, .7);
+      agendar(sink[0], () => { if (ainda()) poca(r.pos, .85, volta - sink[0] + .5); });
+      agendar(sink[1] - .02, () => { if (REMOTOS.get(m.i) === r) { r.sumiu = T + volta + .5; fumacaSombra(r.pos, 8, .9); } });
+      const conta = new Map();
+      if (alvos.length) for (let k = 0; k < SOMBRA_N; k++) { const e = alvos[k % alvos.length], j = conta.get(e) || 0; conta.set(e, j + 1);
+        agendar(t0 + k * .13, () => { if (REMOTOS.get(m.i) === r && !e.sumir) sombraAtaca(e, j, de, {veneno:!!m.f, visual:true}); }); }
+      agendar(volta, () => { if (REMOTOS.get(m.i) !== r || r.obj !== o) return; r.sumiu = 0; o.g.visible = r.mapa === MAPA_ID; o.anim.tocar('Emerge', .02); o.anim.cortar(); fumacaSombra(r.pos, 10, 1); }); }
   } else {
     if (m.k === 0) { const c = m.c || 0, clip = ['Palm1', 'Palm2', 'Palm3'][c]; o.anim.tocar(clip, .05);
       agendar(ck[clip].hit_s, () => { if (!ainda()) return; const f = frente(r.rot);
@@ -2752,7 +3062,7 @@ function fotoEsqs() {
   for (const e of esqs) {
     if (e.morto && e.tm > 1.5) continue;
     const f = (e.estado === 'subindo' ? 1 : 0) | (e.morto ? 2 : 0) | (e.at && !e.at.feito ? 4 : 0) | (e.lentoAte > T ? 8 : 0) | (e.atordoadoAte > T ? 16 : 0)
-      | (e.provocadoAte > T ? 32 : 0);
+      | (e.provocadoAte > T ? 32 : 0) | (e.venenoVer > T ? 64 : 0);
     s.push([e.id, e.cova ? e.cova.id : e.tenda ? e.tenda.id : -1, Math.round(e.g.position.x * 100), Math.round(e.g.position.z * 100), Math.round(e.rot * 100),
       Math.max(0, Math.round(e.vida)), f, TIPOS.indexOf(e.tipo)]);
   }
@@ -2784,17 +3094,19 @@ function aplicarFoto(m) {
     if (f & 8) e.lentoAte = Math.max(e.lentoAte, T + .3);
     if (f & 16) e.atordoadoAte = Math.max(e.atordoadoAte, T + .3);
     if (f & 32) e.provocadoAte = Math.max(e.provocadoAte, T + .3);
+    if (f & 64) e.venenoVer = Math.max(e.venenoVer, T + .3);
   }
   for (const e of esqs) if (e.boneco && !e.morto && !vistos.has(e.id) && T - e.visto > 1.2) e.sumir = true;
 }
 function danoRemoto(m) {
   if (m.mp && m.mp !== MAPA_ID) return;
   const achar = id => esqs.find(k => k.id === id && !k.boneco);
-  for (const [id, n, f, cor] of m.l || []) achar(id)?.dano(n, !!(f & 1), !!(f & 2), cor || undefined, !!(f & 4), true);
+  for (const [id, n, f, cor] of m.l || []) achar(id)?.dano(n, !!(f & 1), !!(f & 2), cor || undefined, !!(f & 4), true, !!(f & 8));
   for (const [id, x, z, f] of m.p || []) achar(id)?.empurrar(new THREE.Vector3(x / 100, 0, z / 100), f / 100);
   for (const [id, sg] of m.s || []) { const e = achar(id); if (e) e.lentoAte = Math.max(e.lentoAte, T + sg); }
   for (const [id, sg] of m.a || []) achar(id)?.atordoar(sg);
   for (const [id, sg] of m.v || []) achar(id)?.provocar(m.i || null, sg); // provocado pelo guerreiro de quem entrou
+  for (const [id, sg] of m.n || []) { const e = achar(id); if (e) e.venenoVer = Math.max(e.venenoVer, T + sg); } // veneno do ninja de quem entrou (o dano vem dele)
 }
 // manda o próprio herói, a foto dos mortos (anfitrião) e o dano juntado (quem entrou)
 function tickRede() {
@@ -2803,13 +3115,13 @@ function tickRede() {
   if (!ONLINE.sala) return;
   if (T >= ONLINE.proxH) {
     ONLINE.proxH = T + .125;
-    enviarSala({t:'h', i:EU.id, nm:EU.nome, n:heroi.nome, mp:MAPA_ID, x:Math.round(H.pos.x * 100), z:Math.round(H.pos.z * 100), r:Math.round(H.rot * 100), vi:Math.ceil(H.vida), vm:H.vidaMax, d:H.vivo ? 0 : 1, o:ouroAtivo() ? 1 : 0});
+    enviarSala({t:'h', i:EU.id, nm:EU.nome, n:heroi.nome, mp:MAPA_ID, x:Math.round(H.pos.x * 100), z:Math.round(H.pos.z * 100), r:Math.round(H.rot * 100), vi:Math.ceil(H.vida), vm:H.vidaMax, d:H.vivo ? 0 : 1, o:ouroAtivo() ? 1 : 0, v:envenenado() ? 1 : 0});
   }
   if (ONLINE.papel === 'anfitriao' && T >= ONLINE.proxE && !VIAGEM.ativa) { ONLINE.proxE = T + .16; enviarSala(fotoEsqs()); }
   if (ONLINE.papel === 'convidado') {
-    if (T >= ONLINE.proxD && (ONLINE.dano.length || ONLINE.emp.length || ONLINE.lento.length || ONLINE.atord.length || ONLINE.prov.length)) {
-      ONLINE.proxD = T + .1; enviarSala({t:'d', i:EU.id, mp:MAPA_ID, l:ONLINE.dano, p:ONLINE.emp, s:ONLINE.lento, a:ONLINE.atord, v:ONLINE.prov});
-      ONLINE.dano = []; ONLINE.emp = []; ONLINE.lento = []; ONLINE.atord = []; ONLINE.prov = [];
+    if (T >= ONLINE.proxD && (ONLINE.dano.length || ONLINE.emp.length || ONLINE.lento.length || ONLINE.atord.length || ONLINE.prov.length || ONLINE.ven.length)) {
+      ONLINE.proxD = T + .1; enviarSala({t:'d', i:EU.id, mp:MAPA_ID, l:ONLINE.dano, p:ONLINE.emp, s:ONLINE.lento, a:ONLINE.atord, v:ONLINE.prov, n:ONLINE.ven});
+      ONLINE.dano = []; ONLINE.emp = []; ONLINE.lento = []; ONLINE.atord = []; ONLINE.prov = []; ONLINE.ven = [];
     }
     if (!ONLINE.viuAnfitriao && T > ONLINE.esperaAnfitriao) { sairDaSala(false); mensagem('Ninguém nessa sala: peça um convite novo', 2.6); }
     else if (ONLINE.semAnfitriao && T - ONLINE.semAnfitriao > 8) { sairDaSala(false); mensagem('Quem criou a sala saiu: de volta à caçada sozinho', 2.6); }
@@ -2885,6 +3197,7 @@ const PERFIL_AUTO = {
   Guerreiro: {perto:0, ideal:1.3, longe:1.9},  // corpo a corpo, mas aguenta o golpe (só recua com pouca vida)
   Arqueira: {perto:3.2, ideal:7.5, longe:12},
   Druida:  {perto:3.4, ideal:6.5, longe:10},
+  Ninja:   {perto:0,   ideal:1.2, longe:1.8},  // corpo a corpo e ligeiro: bate, sai do golpe e volta
 };
 const CENTRO = new THREE.Vector3(0, 0, 3); // muda com o mapa (MAPAS[...].centro)
 const AUTO = {on:false, alvo:null, proxAlvo:0, proxDir:0, dir:new THREE.Vector3(0, 0, -1), proxPocao:0, recuo:0, reviver:0,
@@ -2977,6 +3290,15 @@ function atacarAuto(alvo, vivos) {
       if (g && g.n >= min(1)) { mirar(g.p); usar(1); return; }
     }
     if (d < 12) { mirar(p); usar(0); }
+  } else if (n === 'Ninja') {
+    if (ocupadoNj()) return;
+    if (usa(3)) { const f = vTmp.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize().clone(), cosc = Math.cos(65 * Math.PI / 180);
+      const vistos = vivos.filter(e => { const v = new THREE.Vector3(e.g.position.x - H.pos.x, 0, e.g.position.z - H.pos.z), dd = v.length(); return dd < 10 && (dd < 1.4 || v.normalize().dot(f) > cosc); }).length;
+      if (vistos >= min(3)) { mirar(p); usar(3); return; } }
+    if (usa(2) && Nj.veneno <= T && ate(5) >= min(2)) { usar(2); return; }
+    if (usa(1) && d > 2.6 && d < 7.2) { const fim = H.pos.clone().add(vTmp.set(p.x - H.pos.x, 0, p.z - H.pos.z).setLength(Math.max(3.5, Math.min(7, d))));
+      if (vivos.filter(e => distSeg(e.g.position, H.pos, fim) < 1 + e.T.raio).length >= min(1)) { mirar(p); usar(1); return; } }
+    if (d < 2.1) { mirar(p); usar(0); }
   } else {
     if (Mo.ocupado > T || Mo.salto) return;
     if (usa(3) && !Mo.douradoOn && (ate(3.4) >= min(3) || H.vida < H.vidaMax * .55)) { mirar(p); usar(3); return; }
@@ -3020,7 +3342,7 @@ function pensarAuto() {
       else if (maisPerto < perf.ideal - .8) { desejo = fugaAuto(vivos); peso = 1.1; }
     } else {
       const tanque = heroi.nome === 'Guerreiro' && (Gu.postura > T || H.vida > H.vidaMax * .4); // o guerreiro só recua com pouca vida
-      if (golpe && !ouroAtivo() && !tanque && T > AUTO.recuo + .3 && !(Mo.preso > T) && !(Gu.preso > T)) AUTO.recuo = T + .42; // dourado: aguenta o golpe e segue batendo
+      if (golpe && !ouroAtivo() && !tanque && T > AUTO.recuo + .3 && !(Mo.preso > T) && !(Gu.preso > T) && !(Nj.preso > T) && !Nj.ult) AUTO.recuo = T + .42; // dourado: aguenta o golpe e segue batendo
       if (T < AUTO.recuo) { desejo = fugaAuto(vivos); peso = 1.5; }
       else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .15; }
     }
@@ -3182,7 +3504,7 @@ function atualizar(dt) {
   for (let i = pend.length - 1; i >= 0; i--) { pend[i].t -= dt; if (pend[i].t <= 0) { const f = pend[i].f; pend.splice(i, 1); f(); } }
   if (lento < 1 && T > lentoAte) lento = 1;
   const cow = heroi.nome === 'Cowboy', mago = heroi.nome === 'Mago', monge = heroi.nome === 'Monge';
-  const guer = heroi.nome === 'Guerreiro', arq = heroi.nome === 'Arqueira', dru = heroi.nome === 'Druida';
+  const guer = heroi.nome === 'Guerreiro', arq = heroi.nome === 'Arqueira', dru = heroi.nome === 'Druida', nin = heroi.nome === 'Ninja';
   let ix = (teclas.has('KeyD') || teclas.has('ArrowRight')) - (teclas.has('KeyA') || teclas.has('ArrowLeft')) + joy.x;
   let iz = (teclas.has('KeyS') || teclas.has('ArrowDown')) - (teclas.has('KeyW') || teclas.has('ArrowUp')) + joy.y;
   H.autoAnda = false;
@@ -3190,9 +3512,10 @@ function atualizar(dt) {
   else if (SAVE.auto.pocaoManual) pocaoAuto(esqs.some(e => !e.morto && e.estado !== 'subindo'));
   const L = Math.hypot(ix, iz), mag = Math.min(1, L); if (L > 1e-3) { ix /= L; iz /= L; }
   const devagar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || (joy.on && mag < .55);
-  if ((cow || monge || guer || arq || dru) && segurando) usar(0);
+  if ((cow || monge || guer || arq || dru || nin) && segurando) usar(0);
   const mirando = (cow && H.vivo && (segurando || H.miraAte > T || C.recarga > 0)) || (monge && H.vivo && Mo.ocupado > T)
-    || (guer && H.vivo && Gu.ocupado > T && !Gu.giro) || (arq && H.vivo && (segurando || H.miraAte > T || Ar.acao > T)) || (dru && H.vivo && Dr.ocupado > T);
+    || (guer && H.vivo && Gu.ocupado > T && !Gu.giro) || (arq && H.vivo && (segurando || H.miraAte > T || Ar.acao > T)) || (dru && H.vivo && Dr.ocupado > T)
+    || (nin && H.vivo && Nj.ocupado > T && !Nj.dash && !Nj.ult);
   H.iframes = Math.max(0, H.iframes - dt); C.recarga = Math.max(0, C.recarga - dt);
   const ck = META[heroi.nome].clips;
   if (cow && C.esq) {
@@ -3207,16 +3530,17 @@ function atualizar(dt) {
     if (u > 0 && u < 1) FX.rastro(H.pos.clone().setY(1.1), 'ouro', Math.random() < .3 ? 'star' : 'puff', .26, 1);
   } else if (guer && Gu.investida) passoInvestida(dt);
   else if (arq && Ar.recuo) passoRecuo(dt);
+  else if (nin && Nj.dash) passoDashNinja(dt);
   else if (H.vivo) {
     const preso = (cow && C.acao > T) || (mago && Mg.ult && T < Mg.ocupado) || (monge && Mo.preso > T) || (guer && Gu.preso > T) || (arq && Ar.acao > T)
-      || (dru && Dr.preso > T);
+      || (dru && Dr.preso > T) || (nin && (Nj.preso > T || !!Nj.ult));
     const lentoH = preso ? 0 : (mago && Mg.ocupado > T) ? .35 : (cow && C.recarga > 0) ? .8 : (monge && Mo.ocupado > T) ? .5 : (guer && Gu.giro) ? .55
-      : (guer && Gu.ocupado > T) ? .5 : (arq && heroi.anim.cima === 'Shoot') ? .72 : (dru && Dr.ocupado > T) ? .35 : 1;
+      : (guer && Gu.ocupado > T) ? .5 : (arq && heroi.anim.cima === 'Shoot') ? .72 : (dru && Dr.ocupado > T) ? .35 : (nin && Nj.ocupado > T) ? .55 : 1;
     const quer = mag > .1 ? (devagar ? ck.Walk.speed_mps : ck.Run.speed_mps) * lentoH * (monge && Mo.dourado > T ? 1.45 : 1) * (1 + EST.vel / 100) : 0;
     H.vel += (quer - H.vel) * Math.min(1, dt * 10);
     if (mag > .1 && !preso) { H.pos.x += ix * H.vel * dt; H.pos.z += iz * H.vel * dt; if (!mirando) H.alvoRot = Math.atan2(ix, iz); }
     if (mirando) H.alvoRot = angulo(H.mira);
-    H.rot += difAng(H.alvoRot, H.rot) * Math.min(1, dt * ((cow && C.acao > T) || (monge && Mo.ocupado > T) || (guer && Gu.ocupado > T) || (arq && mirando) ? 30 : 14));
+    H.rot += difAng(H.alvoRot, H.rot) * Math.min(1, dt * ((cow && C.acao > T) || (monge && Mo.ocupado > T) || (guer && Gu.ocupado > T) || (arq && mirando) || (nin && Nj.ocupado > T) ? 30 : 14));
     const anda = H.vel > .15 && mag > .1 && !preso, clip = devagar ? 'Walk' : 'Run';
     const sentido = anda && Math.sin(H.rot) * ix + Math.cos(H.rot) * iz < -.3 ? -1 : 1;
     heroi.anim.setLoco(anda ? clip : 'Idle', anda ? sentido * Math.max(.55, H.vel / ck[clip].speed_mps) : 1);
@@ -3245,7 +3569,7 @@ function atualizar(dt) {
     if (hit || u >= 1) { if (u < 1) { b.b.copy(pos); b.t1 = T; } explodir(new THREE.Vector3(pos.x, .55, pos.z), b.forte, b.meteoro, b.visual); bolas.splice(i, 1); }
   }
   if (mago && H.vivo && Mg.buff > T) FX.aura(H.pos, dt, 'brasa', 8, .6, 'dot', .09, 1.6);
-  atualizarDinamites(); atualizarChuva(); efeitosMonge(dt); efeitosGuerreiro(dt); efeitosDruida(dt); atualizarFlechas(dt); flechaNaMao();
+  atualizarDinamites(); atualizarChuva(); efeitosMonge(dt); efeitosGuerreiro(dt); efeitosDruida(dt); efeitosNinja(dt); atualizarFlechas(dt); flechaNaMao();
   atualizarPortais(); checarPortais();
   if (H.vivo) H.mana = Math.min(H.manaMax, H.mana + EST.regen * dt);
   if (H.vivo && !CFG.onda) { H.vida = Math.min(H.vidaMax, H.vida + H.vidaMax * .12 * dt); H.mana = Math.min(H.manaMax, H.mana + H.manaMax * .12 * dt); }
@@ -3270,6 +3594,7 @@ function atualizar(dt) {
       if (q >= 1 && !e.bateu) { e.bateu = true; impactoFlecha(e); } if (u > .85) e.g.scale.setScalar(Math.max(.01, (1 - u) / .15)); }
     else if (e.tipo === 'raizes') { const sobe = Math.min(1, u / .1), desce = u > .82 ? (1 - u) / .18 : 1;
       for (const c of e.g.children) if (c.userData.h) { const w = c.userData.w || 1; c.scale.set(w, Math.max(.01, c.userData.h * sobe * desce), w); } e.anel.material.opacity = (1 - u) * .8; }
+    else if (e.tipo === 'poca') { const k = Math.min(1, e.t * 6) * Math.min(1, (e.dur - e.t) * 4); e.g.material.opacity = .8 * k; e.g.scale.setScalar(e.r * (.55 + .45 * Math.min(1, e.t * 5))); }
     else if (e.tipo === 'espinhos') { const sobe = Math.min(1, u / .07), desce = u > .55 ? (1 - u) / .45 : 1; for (const c of e.g.children) c.scale.set(1, Math.max(.01, c.userData.h * sobe * desce), 1); }
     if (u >= 1) { scene.remove(e.g); e.g.traverse(o => { if (o.material && !MAT_COMP.has(o.material)) o.material.dispose(); if (o.geometry && o.geometry !== marcaGeo && o.geometry !== discoGeo && !GEO_COMP.has(o.geometry)) o.geometry.dispose(); }); fx.splice(i, 1); }
   }
@@ -3293,12 +3618,13 @@ function atualizar(dt) {
   const bf = heroi.nome === 'Monge' && Mo.dourado > T ? {fim:Mo.dourado, dur:DOURADO_DUR, txt:'Corpo dourado', cls:'ouro'}
     : heroi.nome === 'Mago' && Mg.buff > T ? {fim:Mg.buff, dur:BUFF_DUR, txt:'Fogo ×2', cls:''}
     : heroi.nome === 'Guerreiro' && Gu.postura > T ? {fim:Gu.postura, dur:PROVOCA_DUR, txt:'Provocação · 40% menos dano', cls:'provoca'}
-    : Dr.curaAte > T && H.vivo ? {fim:Dr.curaAte, dur:5, txt:'Cura da floresta', cls:'cura'} : null;
+    : Dr.curaAte > T && H.vivo ? {fim:Dr.curaAte, dur:5, txt:'Cura da floresta', cls:'cura'}
+    : heroi.nome === 'Ninja' && Nj.veneno > T ? {fim:Nj.veneno, dur:VENENO.dur, txt:'Adagas envenenadas', cls:'veneno'} : null;
   if ($('#buffBox').hidden === !!bf) $('#buffBox').hidden = !bf;
   if (bf) {
     const resto = bf.fim - T; $('#buffBar').style.width = resto / bf.dur * 100 + '%';
     const bt = `${bf.txt} · ${Math.ceil(resto)} s`; if ($('#buffTxt').textContent !== bt) $('#buffTxt').textContent = bt;
-    for (const c of ['ouro', 'provoca', 'cura']) if ($('#buffBox').classList.contains(c) !== (bf.cls === c)) $('#buffBox').classList.toggle(c, bf.cls === c);
+    for (const c of ['ouro', 'provoca', 'cura', 'veneno']) if ($('#buffBox').classList.contains(c) !== (bf.cls === c)) $('#buffBox').classList.toggle(c, bf.cls === c);
   }
   const vivos = esqs.filter(e => !e.morto).length + Math.max(0, fila);
   const ot = !CFG.onda ? 'Lugar seguro · portais ao norte' : `${abatidos} abatidos · ${vivos} de pé` + (pausaIA ? ' · pausados' : '');
@@ -3402,10 +3728,10 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
   ultimoPasso = performance.now(); laco(); seguirEmSegundoPlano();
   const salaLink = new URLSearchParams(location.search).get('sala');
   ligarRede().then(ok => { renderGrupo(); if (salaLink) { if (ok) entrarNaSala(salaLink, 'convidado'); else mensagem('Sem conexão com o servidor para entrar na sala', 2.6); } });
-  window.__jogo = {H, C, Mg, Mo, Gu, Ar, Dr, esqs, covas, tendas, portais, herois, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
+  window.__jogo = {H, C, Mg, Mo, Gu, Ar, Dr, Nj, esqs, covas, tendas, portais, herois, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
     golpeEspada, provocar, investida, redemoinho, flechaTiro, tiroRecuo, leque, chuvaFlechas, espinho, raizes, curaDruida, iraFloresta, curar, flechas, fx,
     mapa:() => MAPA_ID, viajar, viajando:() => VIAGEM.ativa, MAPAS, INIMIGOS, cfg:() => CFG,
-    palmas, cemPalmas, saltoPalma, corpoDourado,
+    palmas, cemPalmas, saltoPalma, corpoDourado, adagas, passoRelampago, envenenarLaminas, emboscada, SOMBRAS, VENENO,
     inv:{save:() => SAVE, pegar, vender, destinoSaque, preco, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, podeUsar, premioId, ITENS, ITKIT, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
     pronto, liberada, DESBLOQUEIO, tpl, META, FX,
     olhoMorto, novaNoite, ferir, reviver, T:() => T, alternarPausa, setDist:d => dist = d, congelar:v => congelado = v, passo, simular, semRecarga:v => semRecarga = v,

@@ -12,7 +12,8 @@ from ramp import Ramp
 
 REG = {'Mago': 'char_mago', 'Cowboy': 'char_cowboy', 'Goblin': 'char_goblin', 'GoblinBruto': 'char_goblin',
        'GoblinFacas': 'char_goblin', 'Esqueleto': 'char_esqueleto', 'Monge': 'char_monge',
-       'Guerreiro': 'char_guerreiro', 'Arqueira': 'char_arqueira', 'Druida': 'char_druida'}
+       'Guerreiro': 'char_guerreiro', 'Arqueira': 'char_arqueira', 'Druida': 'char_druida',
+       'Ninja': 'char_ninja'}
 
 
 def load_module(name):
@@ -41,7 +42,9 @@ def make_materials(name, png_path, glow):
             bsdf.inputs[key].default_value = 0.2
             break
     mats.append(m)
-    for colname, (mname, rgb) in glow.items():
+    for colname, spec in glow.items():
+        mname, rgb = spec[:2]
+        forca = spec[2] if len(spec) > 2 else 1.0     # 0: material separado sem brilho (o jogo troca pelo nome)
         g = bpy.data.materials.new(mname)
         try:
             g.use_nodes = True
@@ -55,7 +58,7 @@ def make_materials(name, png_path, glow):
                 b.inputs[key].default_value = (*rgb, 1)
                 break
         if 'Emission Strength' in b.inputs:
-            b.inputs['Emission Strength'].default_value = 1.0
+            b.inputs['Emission Strength'].default_value = forca
         mats.append(g)
     return mats
 

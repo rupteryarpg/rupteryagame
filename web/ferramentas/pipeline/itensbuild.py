@@ -1,7 +1,7 @@
 """Item kit in Blender: python3 itensbuild.py export | icons [names...] | portraits
 export    -> out/itens/ItensKit.{glb,fbx,blend}, ItensPalette.png, ItensKit.json, ItensKit_web.json
 icons     -> out/itens/icons/<name>.png (256 px, transparent, Synty-style 3/4 view) + out/itens/icons_sheet.png
-portraits [names] -> out/itens/icons/Retrato_<Nome>.png (bust portraits of Mago, Cowboy, Monge, the skeleton and the goblins)"""
+portraits [names] -> out/itens/icons/Retrato_<Nome>.png (bust portraits of the heroes, the skeleton and the goblins)"""
 import sys, os, json, math, base64
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
@@ -233,7 +233,7 @@ def contact(names, out, cols=8, t=160):
 
 # enquadramento de cada retrato: giro da câmera (graus), altura do alvo acima da cabeça e distância
 QUADRO = {'Mago': (26, 0.17, 1.75), 'Cowboy': (-22, 0.11, 1.5), 'Monge': (-24, 0.10, 1.38), 'Esqueleto': (18, 0.0, 1.12),
-          'Guerreiro': (-22, 0.15, 1.62), 'Arqueira': (24, 0.09, 1.42), 'Druida': (28, 0.2, 1.9),
+          'Guerreiro': (-22, 0.15, 1.62), 'Arqueira': (24, 0.09, 1.42), 'Druida': (28, 0.2, 1.9), 'Ninja': (-24, 0.1, 1.45),
           'Goblin': (20, 0.13, 1.7), 'GoblinFacas': (-20, 0.13, 1.7), 'GoblinBruto': (18, 0.12, 1.85)}
 
 

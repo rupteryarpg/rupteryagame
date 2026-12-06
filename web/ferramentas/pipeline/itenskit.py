@@ -799,3 +799,7 @@ PIECES.update(NOVOS)
 
 from itens_classes import CLASSES  # noqa: E402
 PIECES.update(CLASSES)
+
+# itens de classe do Ninja
+from itens_ninja import NINJA  # noqa: E402
+PIECES.update(NINJA)
