@@ -221,10 +221,26 @@ for group_id, (cx, cz) in enumerate(((-28, -24.7), (28, -24.7), (-28, 27.3), (28
     put('SM_Prop_Lantern_Post_01', cx, cz - 5, rnd.choice([0.0, math.pi]))
     put('SM_Env_Bush_Dead_01', cx + 5, cz + 1, rnd.uniform(0, 6.28), s=1.05)
 
+# Shallow, abandoned graves sit in small clusters away from the crypt and the two main paths.
+# Each is a low dirt patch with a smaller open grave and a broken headstone.
+COVAS_RASAS = [(-22, -29), (-18, -27), (-35, -20), (-31, -18), (19, -31), (23, -29), (34, -22), (38, -20),
+               (-38, -5), (-34, -3), (-23, 2), (-20, 4), (20, -4), (24, -2), (34, 8), (38, 10),
+               (-38, 20), (-34, 22), (-22, 31), (-18, 33), (19, 32), (23, 34), (34, 20), (38, 22)]
+for i, (x, z) in enumerate(COVAS_RASAS):
+    central_tiles.append(dict(p='SM_Env_Ground_Dirt_01', x=x, z=z, r=rnd.choice([0, P2, math.pi, -P2])))
+    put('SM_Env_Grave_Open_01', x, z, rnd.uniform(-0.08, 0.08), s=rnd.uniform(0.68, 0.82), rasa=1)
+    if i % 3 != 1:
+        put('SM_Prop_Gravestone_Broken_01', x + rnd.uniform(-0.25, 0.25), z - 1.05, rnd.uniform(-0.16, 0.16), s=rnd.uniform(0.72, 0.88))
+
+# Ambient skeletons wander outside the central precinct; they are visual roamers, not wave enemies.
+ERRANTES = [dict(x=-22, z=-19, r=0.8, alcance=4.5), dict(x=22, z=-19, r=2.4, alcance=4.5),
+            dict(x=-22, z=19, r=1.4, alcance=4.5), dict(x=22, z=20, r=4.1, alcance=4.5),
+            dict(x=-36, z=8, r=0.3, alcance=4.0), dict(x=36, z=-5, r=3.0, alcance=4.0)]
+
 # Scattered dead trees, rocks and bushes give the larger grounds a broken, overgrown edge.
-for _ in range(52):
+for _ in range(124):
     x, z = rnd.uniform(-42, 42), rnd.uniform(-36, 36)
-    if abs(x) < 18 and abs(z) < 20:
+    if (abs(x) < 18 and abs(z) < 20) or (abs(z + 12.7) < 2.8 and abs(x) < 39) or (abs(x) < 2.8 and z > -13):
         continue
     if rnd.random() < 0.55:
         put(f'SM_Env_Tree_Dead_0{rnd.choice((1, 2))}', x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.9, 1.3))
@@ -241,6 +257,7 @@ for x in range(-52, 53, 2):
                                      r=round(rnd.choice([0, P2, math.pi, -P2]), 4)))
 mapa['tiles'] = central_tiles + outside_expanded
 mapa['itens'].extend(items[itens_originais:])
+mapa['errantes'] = ERRANTES
 
 # Rebuild collisions around the translated props and the single central crypt.
 raios = {'SM_Prop_Statue_Angel': 0.55, 'SM_Prop_Cage_Gibbet': 0.25, 'SM_Env_Tree_Dead': 0.38,

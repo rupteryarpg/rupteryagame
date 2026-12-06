@@ -130,7 +130,7 @@ let MAPA = {tiles:[], itens:[], covas:[], tendas:[], portais:[], colisao:{circul
 let MAPA_ID = null, CFG = MAPAS.cidade;
 const mapaG = new THREE.Group(); scene.add(mapaG); // todo o cenário do mapa atual (sai inteiro na viagem)
 const KITS = {}, kit = {};
-const covas = [], tendas = [], luzesMapa = [], corvos = [], portais = [];
+const covas = [], tendas = [], luzesMapa = [], corvos = [], portais = [], errantes = [];
 const Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3();
 // as peças de um kit, com a geometria já no lugar (guardadas: voltar a um mapa não refaz nada)
 function pecasDoKit(nomeKit) {
@@ -187,6 +187,7 @@ function montarMapa() {
     covas.push(cova);
   }
   for (const t of MAPA.tendas || []) tendas.push({...t, livre:0});
+  for (const d of MAPA.errantes || []) errantes.push(new EsqueletoErrante(d));
   for (const it of MAPA.itens) if (it.crow) {
     const g = new THREE.Group(); for (const parte of kit[it.p].partes) g.add(new THREE.Mesh(parte.geo, parte.mat));
     g.position.set(it.x, it.y || 0, it.z); g.rotation.y = it.r; mapaG.add(g);
@@ -201,7 +202,8 @@ function desmontarMapa() {
     o.traverse(q => { if (q.userData.descartar) { q.geometry.dispose(); q.material.dispose(); } });
   }
   for (const p of portais) p.tag.remove();
-  covas.length = 0; tendas.length = 0; luzesMapa.length = 0; corvos.length = 0; portais.length = 0; zerarLuzes();
+  for (const e of errantes) { scene.remove(e.g); e.mat?.dispose(); }
+  covas.length = 0; tendas.length = 0; luzesMapa.length = 0; corvos.length = 0; portais.length = 0; errantes.length = 0; zerarLuzes();
 }
 // ---- portais: o arco vem do kit; o redemoinho da cor do destino é um shader no vão do arco
 function matPortal(cor, centro) {
@@ -369,6 +371,42 @@ class Anim {
       a.setEffectiveWeight(a.w);
     }
     this.mixer.update(dt);
+  }
+}
+
+// Skeletons wandering through the cemetery are scenery: they don't join waves or attack.
+class EsqueletoErrante {
+  constructor(d) {
+    Object.assign(this, criar('Esqueleto'));
+    this.anim = new Anim(this.root, tpl.Esqueleto.clips, false);
+    this.centro = new THREE.Vector3(d.x, 0, d.z); this.alcance = d.alcance || 4;
+    this.alvo = this.centro.clone(); this.rot = d.r || 0; this.espera = .4 + Math.random() * 2;
+    this.vel = .55 + Math.random() * .18; this.g.position.copy(this.centro); this.g.rotation.y = this.rot;
+    this.anim.setLoco('Idle'); this.anim.cortar();
+  }
+  novoAlvo() {
+    const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * this.alcance;
+    this.alvo.set(this.centro.x + Math.cos(a) * r, 0, this.centro.z + Math.sin(a) * r);
+    this.espera = .7 + Math.random() * 2.2;
+  }
+  update(dt) {
+    if (pausaIA) {
+      this.anim.setLoco('Idle'); this.anim.update(dt); return;
+    }
+    const dx = this.alvo.x - this.g.position.x, dz = this.alvo.z - this.g.position.z, dist = Math.hypot(dx, dz);
+    if (this.espera > 0) {
+      this.espera -= dt; this.anim.setLoco('Idle');
+      if (this.espera <= 0) this.novoAlvo();
+    } else if (dist < .2) {
+      this.novoAlvo(); this.anim.setLoco('Idle');
+    } else {
+      this.rot += difAng(Math.atan2(dx, dz), this.rot) * Math.min(1, dt * 4);
+      this.g.position.x += dx / dist * this.vel * dt; this.g.position.z += dz / dist * this.vel * dt;
+      resolver(this.g.position, .28);
+      if (Math.hypot(this.alvo.x - this.g.position.x, this.alvo.z - this.g.position.z) < .24) this.novoAlvo();
+      this.anim.setLoco('Walk', this.vel / (META.Esqueleto.clips.Walk.speed_mps || 1));
+    }
+    this.g.rotation.y = this.rot; this.anim.update(dt);
   }
 }
 
@@ -3555,6 +3593,7 @@ function atualizar(dt) {
     if (proxNoite !== null && T > proxNoite) novaNoite();
   }
   for (let i = esqs.length - 1; i >= 0; i--) if (esqs[i].update(dt)) { scene.remove(esqs[i].g); esqs[i].mat.dispose(); esqs.splice(i, 1); }
+  for (const e of errantes) e.update(dt);
   separar();
   for (const c of covas) {
     if (c.estado !== 'fechada') c.mixer.update(dt * lento);
