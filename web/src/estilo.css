@@ -295,6 +295,7 @@ button.prim{background:var(--ouro);color:#20170a;border-color:var(--ouro)}button
 .portalTag.breve b{color:#d8d2c2}
 #viagem{position:fixed;inset:0;z-index:8;display:grid;place-items:center;opacity:0;transition:opacity .38s ease;
   background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--cor,#7fd4ff) 26%,#0b0e16) 0%,#05060a 70%)}
+#viagem[hidden]{display:none}#viagem:not(.on){pointer-events:none}
 #viagem.on{opacity:1}
 #viagem .box{width:min(360px,84vw);text-align:center}
 #viagem small{font:800 12px "Alegreya Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--cor,#7fd4ff)}

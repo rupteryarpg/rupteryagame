@@ -262,8 +262,8 @@ let nevoaLigada = true;
     gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256); }
   const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   for (let k = 0; k < 2; k++) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(34, 30).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:tex.clone(), color:'#7f90b8', transparent:true, opacity:.15, depthWrite:false, fog:false}));
-    m.material.map.wrapS = m.material.map.wrapT = THREE.RepeatWrapping; m.material.map.repeat.set(2.2, 2); m.position.y = .2 + k * .32; m.renderOrder = 5;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(90, 80).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({map:tex.clone(), color:'#7f90b8', transparent:true, opacity:.15, depthWrite:false, fog:false}));
+    m.material.map.wrapS = m.material.map.wrapT = THREE.RepeatWrapping; m.material.map.repeat.set(5.8, 5.3); m.position.y = .2 + k * .32; m.renderOrder = 5;
     scene.add(m); nevoa.push({m, vx:(k % 2 ? 1 : -1) * (.004 + k * .002), vz:.003 * (k - 1.5)});
   }
 })();
@@ -271,7 +271,7 @@ function mostrarNevoa() { for (const n of nevoa) { n.m.visible = nevoaLigada && 
 // céu, neblina e luz do mapa atual
 const SOL = {dx:-9, dz:-7};
 function aplicarClima() {
-  CEU.set(CFG.ceu); scene.background.copy(CEU); scene.fog.color.copy(CEU); scene.fog.near = CFG.neblina[0]; scene.fog.far = CFG.neblina[1];
+  CEU.set(CFG.ceu); scene.background.copy(CEU); scene.fog.color.copy(CEU);
   HEMI.cor = CFG.hemi.cor; HEMI.forca = CFG.hemi.forca; hemi.color.set(HEMI.cor); hemi.groundColor.set(CFG.hemi.baixo); hemi.intensity = HEMI.forca;
   lua.color.set(CFG.sol.cor); lua.intensity = CFG.sol.forca; SOL.dx = CFG.sol.dx; SOL.dz = CFG.sol.dz; luzHeroi.intensity = CFG.heroi;
   chao.material.color.set(CFG.chao); mostrarNevoa();
@@ -1160,7 +1160,9 @@ function reviver() {
 
 // ---------------------------------------------------------------- entrada
 const teclas = new Set(), ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), chaoPlano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-let dist = innerWidth < innerHeight ? 13 : 10.5, segurando = false;
+// câmera sempre de cima e de longe (top-down): inclinada 60 graus; a roda só afasta ou aproxima dentro da faixa de longe
+const CAM = {sen:Math.sin(Math.PI / 3), cos:Math.cos(Math.PI / 3), perto:17, longe:30};
+let dist = innerWidth < innerHeight ? 27 : 21, segurando = false;
 function pontoChao(cx, cy) { const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(chaoPlano, new THREE.Vector3()); }
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const p = pontoChao(e.clientX, e.clientY); if (p) H.mira.copy(p); } });
@@ -1171,7 +1173,7 @@ canvas.addEventListener('pointerdown', e => {
   if (e.button === 2) usar(1); else if (e.button === 0) { segurando = true; usar(0); }
 });
 addEventListener('pointerup', () => segurando = false);
-canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(20, Math.max(7, dist * (e.deltaY > 0 ? 1.08 : .93))); }, {passive:false});
+canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(CAM.longe, Math.max(CAM.perto, dist * (e.deltaY > 0 ? 1.06 : .95))); }, {passive:false});
 addEventListener('keydown', e => {
   if (e.target.closest?.('input, textarea')) { if (e.code === 'Escape') e.target.blur(); return; }
   if (grupoAberto()) { if (e.code === 'Escape' || (e.code === 'KeyG' && !e.repeat)) fecharGrupo(); return; }
@@ -2326,7 +2328,7 @@ async function abrirMapa(id, aviso) {
   const [dados] = await Promise.all([DADOS_MAPA[id](), carregar([...cfg.kits, ...cfg.inimigos], aviso)]);
   if (MAPA_ID) { recolherSaque(); limparEsqueletos(); desmontarMapa(); }
   MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites; CENTRO.set(cfg.centro[0], 0, cfg.centro[1]);
-  montarMapa(); aplicarClima();
+  montarMapa(); aplicarClima(); bordasDoMapa();
   noite = 0; fila = 0; proxSpawn = 0; proxNoite = cfg.onda ? T + 2.5 : null; atualizarOnda();
   if (pausaIA) alternarPausa();
 }
@@ -2475,11 +2477,27 @@ function atualizar(dt) {
   tremor = Math.max(0, tremor - dt);
 }
 let proxSpawn = 0;
+// o alvo da câmera fica onde a tela não mostra além do chão do mapa (depende do zoom e do formato da tela)
+const BORDA = {x0:-20, x1:20, z0:-18, z1:18};
+function bordasDoMapa() {
+  BORDA.x0 = BORDA.z0 = 1e9; BORDA.x1 = BORDA.z1 = -1e9;
+  for (const t of MAPA.tiles) { BORDA.x0 = Math.min(BORDA.x0, t.x - 1); BORDA.x1 = Math.max(BORDA.x1, t.x + 1); BORDA.z0 = Math.min(BORDA.z0, t.z - 1); BORDA.z1 = Math.max(BORDA.z1, t.z + 1); }
+}
+function limitarCamera() {
+  const t = Math.tan(camera.fov * Math.PI / 360), meiaL = dist * t * camera.aspect * .92;
+  const h = dist * CAM.sen, pe = dist * CAM.cos, a = Math.PI / 3, v = Math.atan(t);
+  const cima = (h / Math.tan(a - v) - pe) * .85, baixo = pe - h / Math.tan(Math.min(Math.PI / 2 - .01, a + v)); // até onde o chão aparece para o norte e para o sul
+  const lx = Math.max(0, (BORDA.x1 - BORDA.x0) / 2 - meiaL), cx = (BORDA.x0 + BORDA.x1) / 2;
+  alvoCam.x = Math.max(cx - lx, Math.min(cx + lx, alvoCam.x));
+  const z0 = BORDA.z0 + cima, z1 = BORDA.z1 - baixo;
+  alvoCam.z = z0 <= z1 ? Math.max(z0, Math.min(z1, alvoCam.z)) : (z0 + z1) / 2;
+}
 function desenhar(dt) {
   alvoCam.lerp(H.pos, 1 - Math.exp(-dt * 6));
-  alvoCam.x = Math.max(-11, Math.min(11, alvoCam.x)); alvoCam.z = Math.max(-11.5, Math.min(11, alvoCam.z));
+  limitarCamera();
   const sx = tremor > 0 ? (Math.random() - .5) * tremor * .5 : 0, sz = tremor > 0 ? (Math.random() - .5) * tremor * .5 : 0;
-  camera.position.set(alvoCam.x + sx, dist * .8, alvoCam.z + dist * .6 + sz); camera.lookAt(alvoCam.x + sx, .8, alvoCam.z + sz);
+  camera.position.set(alvoCam.x + sx, dist * CAM.sen, alvoCam.z + dist * CAM.cos + sz); camera.lookAt(alvoCam.x + sx, .8, alvoCam.z + sz);
+  scene.fog.near = dist + CFG.neblina[0] - 10.5; scene.fog.far = dist + CFG.neblina[1] - 10.5; // a neblina acompanha a distância da câmera
   lua.position.set(alvoCam.x + SOL.dx, 15, alvoCam.z + SOL.dz); lua.target.position.copy(alvoCam);
   const r = raioT > 0 ? (raioT > .45 ? 1 : raioT > .3 ? 0 : raioT > .22 ? .7 : 0) : 0;
   const ceu = CEU.clone().lerp(CEU_SANGUE, ceuSangue).lerp(CEU_RAIO, r * .55);

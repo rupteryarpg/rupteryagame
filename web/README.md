@@ -63,6 +63,9 @@ npm run preview    # serve o dist/ para conferir
 
 No celular, os botões ficam na tela e o cartão do herói tem os botões **Automático** e **Grupo**.
 
+A câmera fica sempre de cima e de longe (estilo top-down, inclinada 60 graus). A roda do mouse só afasta ou aproxima
+dentro dessa faixa de longe, e a câmera para antes de mostrar além do chão do mapa.
+
 ## Monstros e alvo
 
 - Cada esqueleto tem **370 de vida** (70 + 300) e bate 14 por golpe; os goblins estão na tabela acima. Os números
