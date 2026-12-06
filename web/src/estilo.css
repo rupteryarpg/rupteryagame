@@ -86,7 +86,7 @@ button.on{background:var(--osso);color:var(--breu)}
 #bolsaBtn .ic,#montarBtn .ic{width:36px;height:36px}
 #bolsaBtn kbd,#montarBtn kbd{font:800 11px "Alegreya Sans",sans-serif;color:#a9a18e;border:1px solid var(--borda);border-radius:4px;padding:0 4px;margin-left:2px}
 #ouroHud{display:flex;align-items:center;gap:2px;color:#ffd36a;font-weight:800}#ouroHud .ic{width:22px;height:22px}
-.ic{display:inline-block;background-image:var(--atlas);background-repeat:no-repeat;background-size:800% 600%}
+.ic{display:inline-block;background-image:var(--atlas);background-repeat:no-repeat;background-size:var(--atlas-tam,800% 700%)}
 .hab .mc{position:absolute;right:4px;top:3px;font:800 10px "Alegreya Sans",sans-serif;color:#8cc4ff}
 .hab.semMana .ico{filter:grayscale(1) brightness(.6)}.hab.semMana .mc{color:#ff8a7a}
 .tb.semMana{opacity:.5}
@@ -115,7 +115,7 @@ button.on{background:var(--osso);color:var(--breu)}
   background:radial-gradient(circle at 50% 30%,#223040,#121a23 75%);box-shadow:inset 0 2px 7px rgba(0,0,0,.55);cursor:pointer}
 .grade-eq .slot{width:62px}
 .slot:hover{border-color:rgba(233,223,198,.35)}
-.slot .ic{position:absolute;inset:3px;width:auto;height:auto;background-size:800% 600%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
+.slot .ic{position:absolute;inset:3px;width:auto;height:auto;background-size:var(--atlas-tam,800% 700%);filter:drop-shadow(0 3px 3px rgba(0,0,0,.55))}
 .slot .ic.vazio{filter:brightness(0) invert(.75);opacity:.13}
 .slot .n{position:absolute;right:5px;bottom:2px;font:800 12px "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
 .slot.cheio{border-color:var(--rc);box-shadow:inset 0 0 0 1px var(--rc),inset 0 0 18px color-mix(in srgb,var(--rc) 30%,transparent),0 0 10px color-mix(in srgb,var(--rc) 25%,transparent)}
@@ -283,3 +283,24 @@ button.prim{background:var(--ouro);color:#20170a;border-color:var(--ouro)}button
 .pega{display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:9px;border:1px solid var(--rc);background:rgba(0,0,0,.25);font-weight:800;font-size:14px;color:var(--rc);cursor:pointer}
 .acoes-auto{margin-top:10px}.acoes-auto button:disabled{opacity:.5;cursor:default}
 @media(max-width:760px),(max-height:520px){#abas{grid-template-columns:repeat(6,minmax(0,1fr)) 38px}#abas button span:last-child{font-size:10.5px}.cartao.regra{grid-template-columns:40px minmax(0,1fr)}.cartao.regra .ico{width:40px;height:40px;font-size:20px}.cartao.regra .liga{grid-column:2}}
+
+/* ---- portais: plaquinha com o destino em cima de cada arco, e a tela da viagem */
+#portaisTags{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+.portalTag{position:absolute;transform:translate(-50%,-100%);text-align:center;white-space:nowrap;pointer-events:none;
+  padding:5px 12px 6px;border-radius:9px;background:rgba(8,10,16,.62);border:1px solid color-mix(in srgb,var(--cor,#9ff0ff) 55%,transparent);
+  box-shadow:0 0 14px color-mix(in srgb,var(--cor,#9ff0ff) 30%,transparent)}
+.portalTag b{display:block;font:600 18px/1.05 "Grenze Gotisch",serif;color:var(--cor,#9ff0ff);text-shadow:0 1px 3px #000}
+.portalTag small{display:block;font:800 11.5px "Alegreya Sans",sans-serif;color:#e9e3d2;letter-spacing:.02em;opacity:.9}
+.portalTag.breve{--cor:#b7b1a3;border-style:dashed;box-shadow:none}
+.portalTag.breve b{color:#d8d2c2}
+#viagem{position:fixed;inset:0;z-index:8;display:grid;place-items:center;opacity:0;transition:opacity .38s ease;
+  background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--cor,#7fd4ff) 26%,#0b0e16) 0%,#05060a 70%)}
+#viagem.on{opacity:1}
+#viagem .box{width:min(360px,84vw);text-align:center}
+#viagem small{font:800 12px "Alegreya Sans",sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--cor,#7fd4ff)}
+#viagem h2{font:600 clamp(30px,5vw,42px)/1.05 "Grenze Gotisch",serif;margin:6px 0 14px;color:var(--osso)}
+#viagem .vbar{height:7px;border-radius:4px;background:rgba(255,255,255,.1);overflow:hidden}
+#viagem .vbar i{display:block;height:100%;width:0;background:var(--cor,#7fd4ff);transition:width .15s linear}
+#viagem p{margin:10px 0 0;color:#a9a18e;font-size:14px}
+#painel button:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion: reduce){#viagem{transition:none}}

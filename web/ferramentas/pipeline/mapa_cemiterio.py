@@ -60,7 +60,7 @@ put('SM_Prop_Statue_Angel_01', -4.6, -6.2, 0.35)
 put('SM_Prop_Statue_Angel_01', 4.6, -6.2, -0.35)
 put('SM_Prop_Cobweb_01', -1.45, -7.55, 0.0)
 put('SM_Prop_Cobweb_01', 1.45, -7.55, math.pi, s=0.9)
-for x, z, r in ((-1.6, 9, 0.0), (1.6, 3, math.pi), (-1.6, -2.6, 0.0), (1.6, -2.6, math.pi), (-9.6, 1.6, P2), (9.6, -1.6, -P2)):
+for x, z, r in ((-2.7, 8.6, 0.0), (1.6, 3, math.pi), (-1.6, -2.6, 0.0), (1.6, -2.6, math.pi), (-9.6, 1.6, P2), (9.6, -1.6, -P2)):
     put('SM_Prop_Lantern_Post_01', x, z, r)
 put('SM_Prop_Candles_01', -2.6, -4.6, 0.0)
 put('SM_Prop_Skull_Pile_01', 2.7, -4.4, 0.4)
@@ -77,13 +77,17 @@ put('SM_Prop_Bones_01', 8.4, -10.6, 0.0)
 put('SM_Prop_Shovel_01', 11.4, -10.4, 0.6)
 put('SM_Prop_Bones_01', -6.5, -9.6, 1.4)
 
+# ---------------- portal de volta para a cidade, na entrada (perto do portão)
+PORTAIS = [dict(id='cidade', x=0.0, z=10.4, r=round(math.pi, 4), destino='cidade')]
+put('SM_Bld_Portal_01', 0.0, 10.4, math.pi)
+
 # ---------------- trees, bushes, rocks, crows
 for x, z, k, r in ((-13.2, -11.2, 1, 0.3), (12.8, -11.6, 2, 2.1), (-13.4, 1.8, 2, 1.0), (13.0, 1.4, 1, 3.4), (-4.4, 9.6, 2, 0.4),
                    (4.6, 6.0, 1, 2.8)):
     put(f'SM_Env_Tree_Dead_0{k}', x, z, r)
 for x, z, r in ((-13.4, 10.8, 0.3), (13.2, -4.8, 1.1), (-4.6, -1.8, 2.0), (6.6, 10.8, 0.8)):
     put('SM_Env_Tree_Stump_01', x, z, r)
-for x, z in ((-13.5, 6.2), (-7.6, 1.7), (7.4, -1.8), (13.4, 7.0), (-3.6, 4.4), (3.5, -2.2), (-11.4, -6.6), (11.0, -6.0), (-1.9, 11.2)):
+for x, z in ((-13.5, 6.2), (-7.6, 1.7), (7.4, -1.8), (13.4, 7.0), (-3.6, 4.4), (3.5, -2.2), (-11.4, -6.6), (11.0, -6.0), (-3.1, 11.5)):
     put('SM_Env_Bush_Dead_01', x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.8, 1.15))
 for x, z in ((-7.2, -11.8), (6.0, -11.9), (13.6, 10.4), (-13.6, -6.0), (3.4, 9.6)):
     put('SM_Env_Rocks_01', x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.7, 1.1))
@@ -134,9 +138,15 @@ for it in items:
     for pre, r in RAIO.items():
         if it['p'].startswith(pre) and r > 0:
             circ.append([it['x'], it['z'], round(r * it.get('s', 1.0), 3)])
+for pt in PORTAIS:  # só os pilares e os obeliscos do portal seguram; a plataforma é chão
+    c, s_ = math.cos(pt['r']), math.sin(pt['r'])
+    for sx in (-1, 1):
+        for bx, by, rr in ((sx * 1.29, 0.0, 0.36), (sx * 1.62, -1.05, 0.2)):
+            lx, lz = bx, -by
+            circ.append([round(pt['x'] + lx * c + lz * s_, 3), round(pt['z'] - lx * s_ + lz * c, 3), rr])
 
-mapa = dict(tile=2.0, limites=dict(x=14.3, z=12.3), portao=[0, 12.2], tiles=list(tiles.values()) + outside, itens=items, covas=rise,
-            colisao=dict(circulos=circ, caixas=boxes))
+mapa = dict(nome='Cemitério dos Esqueletos', tile=2.0, limites=dict(x=14.3, z=12.3), inicio=[0.0, 7.0, round(math.pi, 4)], portao=[0, 12.2],
+            tiles=list(tiles.values()) + outside, itens=items, covas=rise, tendas=[], portais=PORTAIS, colisao=dict(circulos=circ, caixas=boxes))
 os.makedirs(OUT, exist_ok=True)
-json.dump(mapa, open(os.path.join(OUT, 'mapa.json'), 'w'), separators=(',', ':'))
+json.dump(mapa, open(os.path.join(OUT, 'mapa.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
 print('mapa', len(mapa['tiles']), 'tiles', len(items), 'itens', len(rise), 'covas', len(circ), 'círculos', len(boxes), 'caixas')
