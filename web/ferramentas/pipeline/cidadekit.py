@@ -1,5 +1,5 @@
 """Kit da cidade (ponto de partida), estilo Synty visto de cima: cada peça é um Builder com uma cor da paleta por face.
-Casas, taverna, ferraria e muro não têm luz própria (só o brilho das janelas e da forja); só os postes iluminam.
+Casas, taverna, ferraria e muro não têm luz nem janela acesa (vidro comum); só os postes e a forja brilham.
 Unidades em metros, Z para cima, frente da peça para -Y (no jogo, frente = +z, para a câmera). Pisos de 2 x 2 m com topo em z = 0.
 PIECES: nome -> fn() que devolve (Builder, meta). meta pode ter 'lights' (posição local, cor e alcance)."""
 import math
@@ -26,10 +26,10 @@ PAL = {
     'bark': '#6b4f3a', 'bark_d': '#523c2d', 'flower_r': '#d9473a', 'flower_y': '#f1c53b',
     'flower_p': '#b65bb2', 'flower_w': '#f5f0e5', 'fruit_g': '#86b347', 'fruit_o': '#e48a2b',
     'hay': '#d9b961', 'hay_d': '#b69443', 'paper': '#eee2c3', 'dark': '#1c1b20',
-    'glow_window': '#ffcf7a', 'glow_lantern': '#ffd27a', 'glow_fire': '#ff8a2a',
+    'glass': '#58758a', 'glow_lantern': '#ffd27a', 'glow_fire': '#ff8a2a',
 }
-FLAT = {'dark', 'glow_window', 'glow_lantern', 'glow_fire'}
-GLOW = {'glow_window': ('M_Janela', (1.0, 0.80, 0.45)), 'glow_lantern': ('M_Lanterna', (1.0, 0.82, 0.48)),
+FLAT = {'dark', 'glow_lantern', 'glow_fire'}
+GLOW = {'glow_lantern': ('M_Lanterna', (1.0, 0.82, 0.48)),
         'glow_fire': ('M_Forja', (1.0, 0.48, 0.14))}
 FLORES = ['flower_r', 'flower_y', 'flower_p', 'flower_w']
 
@@ -264,7 +264,7 @@ def gable_wall(B, part, x, W, zw, zr, thick=0.12, col='plaster', Rz=None, t=(0, 
 
 def window(B, F, R, a, c, w=0.62, h=0.78, glow=True, shut=None, box=False, seed=0):
     cbox(B, 'win', F(a, 0.03, c), (w + 0.16, 0.08, h + 0.16), 'beam', R=R, ch=0.015)
-    cbox(B, 'glass', F(a, 0.05, c), (w, 0.04, h), 'glow_window' if glow else 'dark', R=R)
+    cbox(B, 'glass', F(a, 0.05, c), (w, 0.04, h), 'glass' if glow else 'dark', R=R)
     cbox(B, 'win', F(a, 0.08, c), (0.05, 0.03, h), 'beam', R=R)
     cbox(B, 'win', F(a, 0.08, c + h * 0.08), (w, 0.03, 0.05), 'beam', R=R)
     cbox(B, 'win', F(a, 0.08, c - h / 2 - 0.1), (w + 0.26, 0.17, 0.07), by_normal('stone_l', 'stone_d'), R=R)
@@ -373,8 +373,6 @@ def house_01():
         timber_panel(B, Fg, Rg, 0, 0.95, zw + 0.05, zw + 0.8, '\\', b=0.045)
         window(B, Fg, Rg, 0.5 * sx, zw + 0.55, w=0.36, h=0.42)
     chimney(B, 1.15, 0.7, zw + 0.6, zr + 0.75)
-    cbox(B, 'lantern', (0.72, -hy - 0.12, 2.25), (0.06, 0.24, 0.06), 'iron')
-    lantern(B, (0.72, -hy - 0.25, 2.02), 0.75)
     return B, {'footprint': [4.3, 4.1]}
 
 
@@ -421,7 +419,7 @@ def house_02():
     F, R = wall_frame((0, -hy, 0), X, -Y)
     door(B, F, R, -0.95, 0.24, 0.88, 1.8, col='cloth_g')
     cbox(B, 'shop', F(0.55, 0.04, 1.22), (1.6, 0.08, 1.18), 'beam', R=R, ch=0.015)
-    cbox(B, 'glass', F(0.55, 0.07, 1.25), (1.4, 0.04, 0.98), 'glow_window', R=R)
+    cbox(B, 'glass', F(0.55, 0.07, 1.25), (1.4, 0.04, 0.98), 'glass', R=R)
     for k in (-1, 0, 1):
         cbox(B, 'shop', F(0.55 + k * 0.47, 0.1, 1.25), (0.05, 0.03, 0.98), 'beam', R=R)
     cbox(B, 'shop', F(0.55, 0.12, 0.6), (1.75, 0.2, 0.08), by_normal('stone_l', 'stone_d'), R=R)
@@ -451,7 +449,7 @@ def house_02():
     timber_panel(B, Fg, Rg, 0.35, ux - 0.15, z2 + 0.1, z2 + 1.1, '\\', b=0.05)
     hit = B.cast(['gable'], Fg(0, 1.0, z2 + 1.05), Y)
     cbox(B, 'win', Fg(0, 0.05, z2 + 1.05), (0.56, 0.06, 0.56), 'beam', R=Rg @ ry(math.pi / 4))
-    cbox(B, 'glass', Fg(0, 0.08, z2 + 1.05), (0.4, 0.04, 0.4), 'glow_window', R=Rg @ ry(math.pi / 4))
+    cbox(B, 'glass', Fg(0, 0.08, z2 + 1.05), (0.4, 0.04, 0.4), 'glass', R=Rg @ ry(math.pi / 4))
     chimney(B, hx - 0.05, 0.9, 1.0, zr + 0.55, s=0.5)
     return B, {'footprint': [4.3, 4.9]}
 

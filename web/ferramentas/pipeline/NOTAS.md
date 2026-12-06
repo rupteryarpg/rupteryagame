@@ -38,5 +38,6 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
 - **Sem neblina:** não colocar neblina de distância nem névoa rasteira em mapa nenhum.
 - **Câmera:** o jogo olha sempre de cima e de longe (60 graus, 17 a 30 m); construções altas perto do sul do mapa
   tapam menos assim, mas vale evitar árvores grandes no meio do caminho do herói.
-- **Luzes:** casas e construções não têm luz própria (`lights` no meta); só postes, fogo, velas e portais.
+- **Luzes:** casas e construções não têm luz própria (`lights` no meta) nem janela acesa: janela é vidro comum (`glass`);
+  só postes, fogo, velas e portais brilham.
 - **Colisão:** só o que é grande bloqueia (casas, árvores, pedras, tendas, fogueiras); objetos pequenos são cenário.
