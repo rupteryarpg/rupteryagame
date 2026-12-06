@@ -16,6 +16,10 @@ Ao norte da praça ficam três portais, cada um com uma plaquinha com o destino:
 | verde-folha | **Floresta dos Goblins** | goblins saem das tendas do acampamento, em ondas | 4+ |
 | lacrado | em breve | — | — |
 
+O Cemitério dos Esqueletos tem área explorável com quase 3 vezes a largura e o comprimento originais. A catacumba
+permanece única e no centro; a entrada ao sul se conecta à praça, e quatro novos setores de túmulos distribuem as
+covas de surgimento pelo terreno ampliado.
+
 Basta andar até o vão do portal. Cada mapa de caça tem um portal de volta para a cidade, perto da entrada.
 A viagem mostra uma tela com o nome do mapa e baixa o cenário e os monstros dele só na primeira vez
 (o saque que estiver no chão vai para a mochila antes de atravessar). O jogo lembra o último mapa: ao abrir de novo,
@@ -293,60 +297,4 @@ Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: 
 
 ## Supabase e Vercel
 
-- Supabase: projeto **rupteryagame** (região São Paulo). A URL e as chaves públicas ficam em `src/online/config.js`
-  e podem ser trocadas pelas variáveis `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` e `VITE_SUPABASE_ANON_KEY`.
-- Vercel: o projeto usa esta pasta como raiz (Root Directory = `web`). `vercel.json` define o build e o cache longo
-  dos arquivos em `assets/`. Commits que não mexem em `web/` não geram build novo.
-
-## Peso
-
-| Parte | Tamanho baixado |
-|---|---|
-| Código (three.js e o jogo) | cerca de 250 KB com gzip |
-| Ao abrir na cidade: o herói em uso, pets e montarias, portais e o kit da cidade (GLB com meshopt) | 720 KB |
-| Cada outro herói, só quando é escolhido (ou quando o parceiro da dupla o usa) | 130 a 152 KB |
-| No primeiro mapa de caça: o saque (equipamento, poções e materiais em 3D) | 750 KB |
-| Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 610 KB |
-| Ao entrar na floresta pela primeira vez: kit da floresta e os três goblins | 530 KB |
-| Ícones dos itens e retratos (117 ícones) | 445 KB |
-| Fontes | cerca de 70 KB |
-| Rede (só quando conecta) | 17 KB com gzip |
-
-## Estrutura
-
-```
-web/
-  index.html              HUD e janelas
-  src/main.js             o jogo (mapas e portais, heróis, monstros, mochila, modo automático, caçada em dupla)
-  src/estilo.css          visual da interface
-  src/vfx/meteoros.js     efeitos de fogo e meteoros
-  src/online/             rede: supabase.js (Realtime), local.js (teste entre abas), config.js
-  src/dados/              dados gerados pelo pipeline (clipes, paletas, mapas, atlas, tamanhos)
-  src/modelos/            modelos GLB comprimidos
-  scripts/modelos.mjs     comprime os GLB de modelos_fonte/ (npm run modelos)
-  ferramentas/pipeline/   scripts do Blender que geram personagens, kits de cenário, mapas, itens e ícones
-```
-
-## Mudar ou criar modelos
-
-Os modelos, os ícones e o mapa saem de scripts Python que rodam o Blender 5.3 como módulo (`pip install bpy==5.3.0`,
-com `numpy`, `scipy` e `pillow`). Na pasta `web/ferramentas/pipeline`:
-
-```bash
-python3 charbuild.py Mago Cowboy Monge Esqueleto   # personagens e animações -> out/elenco/ (os goblins também)
-python3 charbuild.py Guerreiro Arqueira Druida Ninja   # heróis novos (poses resolvidas ficam em cache/*_poses.json)
-python3 envbuild.py export                         # kit do cemitério -> out/cemiterio/
-python3 kitbuild.py cidadekit export               # kit da cidade -> out/cidade/
-python3 kitbuild.py florestakit export             # kit da floresta e do acampamento goblin -> out/floresta/
-python3 kitbuild.py comumkit export                # portais e a dinamite (todos os mapas) -> out/comum/
-python3 kitbuild.py cidadekit sheet                # folha de contato das peças (Cycles), para conferir
-python3 mapa_cemiterio.py && python3 mapa_cidade.py && python3 mapa_floresta.py   # layouts -> out/*/mapa.json
-python3 itensbuild.py export && python3 itensbuild.py icons && python3 itensbuild.py portraits   # ItensKit + SaqueKit
-python3 build_atlas.py                             # junta os ícones em src/icones.webp
-python3 exportar_web.py                            # leva tudo para web/modelos_fonte e src/dados
-cd ../.. && npm run modelos && npm run build
-```
-
-Os kits novos seguem as regras do cemitério: 1 unidade = 1 m, pisos de 2 x 2 m com topo em z = 0, frente das peças
-para -Y no Blender, uma paleta em rampa por kit e nomes no padrão Synty (`SM_Env_*`, `SM_Prop_*`, `SM_Bld_*`).
-O anel de fora de cada mapa usa um piso simples (`*_Far_01`), para o mapa pesar menos.
+- Supabase: projeto **rupteryagame** (reg

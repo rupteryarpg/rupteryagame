@@ -1,6 +1,6 @@
-"""Layout of the test cemetery, built only from kit pieces. Coordinates are three.js (Y up): x east, z south (toward the
+"""Layout of the cemetery, built only from kit pieces. Coordinates are three.js (Y up): x east, z south (toward the
 camera), rotation r about Y in radians. Writes out/cemiterio/mapa.json, read by the web page and by the Blender render.
-Tile centres sit on even coordinates; the walled area is x in [-15, 15], z in [-13, 13]."""
+The original cemetery precinct stays around the one central crypt; the playable grounds extend to a 3x footprint."""
 import os, json, math, random
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out', 'cemiterio')
@@ -147,6 +147,119 @@ for pt in PORTAIS:  # só os pilares e os obeliscos do portal seguram; a platafo
 
 mapa = dict(nome='Cemitério dos Esqueletos', tile=2.0, limites=dict(x=14.3, z=12.3), inicio=[0.0, 7.0, round(math.pi, 4)], portao=[0, 12.2],
             tiles=list(tiles.values()) + outside, itens=items, covas=rise, tendas=[], portais=PORTAIS, colisao=dict(circulos=circ, caixas=boxes))
+itens_originais = len(items)
+
+# ---------------- expand the cemetery while preserving its original central precinct
+# Move the original crypt from the head of its plaza to the centre of the expanded map.
+SHIFT_Z = 9.3
+for it in mapa['itens']:
+    it['z'] = round(it['z'] + SHIFT_Z, 3)
+for c in mapa['covas']:
+    c['z'] = round(c['z'] + SHIFT_Z, 3)
+for c in mapa['colisao']['circulos']:
+    c[1] = round(c[1] + SHIFT_Z, 3)
+for b in mapa['colisao']['caixas']:
+    b['z0'] = round(b['z0'] + SHIFT_Z, 3)
+    b['z1'] = round(b['z1'] + SHIFT_Z, 3)
+
+# Replace the old compact perimeter and entrance with the expanded perimeter.
+perimetro = ('SM_Env_Wall_Stone', 'SM_Env_Fence_', 'SM_Env_Gate_Iron_')
+mapa['itens'] = [it for it in mapa['itens'] if not it['p'].startswith(perimetro) and it['p'] != 'SM_Bld_Portal_01' and not it.get('fora')]
+mapa['itens'] = [it for it in mapa['itens'] if it['p'] != 'SM_Bld_Crypt_01'] + [
+    dict(p='SM_Bld_Crypt_01', x=0, z=0, r=0.0)
+]
+mapa['limites'] = dict(x=44.2, z=38.2)
+mapa['inicio'] = [0.0, 25.0, round(math.pi, 4)]
+mapa['portao'] = [0, 39]
+mapa['portais'] = [dict(id='cidade', x=0.0, z=28.4, r=round(math.pi, 4), destino='cidade')]
+put('SM_Bld_Portal_01', 0.0, 28.4, math.pi)
+
+# Stone boundary to the north; iron fence on the sides and around the south gate.
+for k, x in enumerate(range(-44, 45, 2)):
+    put('SM_Env_Wall_Stone_Broken_01' if k in (8, 31) else 'SM_Env_Wall_Stone_01', x, -39, 0.0)
+for side in (-1, 1):
+    for k, z in enumerate(range(-38, 39, 2)):
+        put('SM_Env_Fence_Iron_Broken_01' if k in (11, 27) else 'SM_Env_Fence_Iron_01', side * 45, z, side * P2)
+    for z in range(-39, 40, 4):
+        put('SM_Env_Fence_Pillar_Skull_01' if z in (-39, 39) else 'SM_Env_Fence_Pillar_01', side * 45, z, 0.0)
+for x in range(-44, 45, 2):
+    if abs(x) >= 4:
+        put('SM_Env_Fence_Iron_01', x, 39, math.pi)
+for x in range(-44, 45, 8):
+    put('SM_Env_Fence_Pillar_Skull_01' if abs(x) == 44 else 'SM_Env_Fence_Pillar_01', x, 39, 0.0)
+put('SM_Env_Gate_Iron_01', 0, 39, math.pi)
+
+# A clear route runs from the entrance to the plaza and crypt. A second path opens the northern grounds.
+central_tiles = []
+for t in tiles.values():
+    central_tiles.append(dict(t, z=round(t['z'] + SHIFT_Z, 3)))
+for z in range(23, 38, 2):
+    central_tiles.append(dict(p='SM_Env_Path_Straight_01', x=0, z=z, r=0.0))
+central_tiles.append(dict(p='SM_Env_Path_Cross_01', x=0, z=-12.7, r=0.0))
+for x in range(-38, 39, 2):
+    central_tiles.append(dict(p='SM_Env_Path_Straight_01', x=x, z=-12.7, r=P2))
+for x in range(-44, 45, 2):
+    for zi in range(39):
+        z = round(-38.7 + zi * 2, 1)
+        if not any(abs(t['x'] - x) < 0.05 and abs(t['z'] - z) < 0.05 for t in central_tiles):
+            central_tiles.append(dict(p='SM_Env_Ground_Grass_02' if rnd.random() < 0.28 else 'SM_Env_Ground_Grass_01', x=x, z=z,
+                                      r=round(rnd.choice([0, P2, math.pi, -P2]), 4)))
+
+# Four outer grave plots add usable territory and spawn points without adding another crypt.
+for group_id, (cx, cz) in enumerate(((-28, -24.7), (28, -24.7), (-28, 27.3), (28, 27.3))):
+    for j, (dx, dz, kind) in enumerate(((-2, -2, 'Dirt'), (2, -2, 'Tomb'), (-2, 2, 'Tomb'), (2, 2, 'Dirt'))):
+        x, z = cx + dx, cz + dz
+        idx = len(mapa['covas'])
+        p = f'SM_Env_Grave_Rise_{kind}_01'
+        central_tiles.append(dict(p=p, x=x, z=z, r=0.0))
+        mapa['covas'].append(dict(id=idx, p=p, x=x, z=z, r=0.0))
+        if j % 2 == 0:
+            put('SM_Prop_Grave_Mound_01', x, z + 0.15, rnd.uniform(-0.06, 0.06))
+            put(STONES[(group_id * 2 + j) % len(STONES)], x + 0.1, z - 1.05, rnd.uniform(-0.12, 0.12))
+        else:
+            put('SM_Prop_Tomb_Ledger_01', x, z + 0.05, 0.0)
+    put('SM_Prop_Lantern_Post_01', cx, cz - 5, rnd.choice([0.0, math.pi]))
+    put('SM_Env_Bush_Dead_01', cx + 5, cz + 1, rnd.uniform(0, 6.28), s=1.05)
+
+# Scattered dead trees, rocks and bushes give the larger grounds a broken, overgrown edge.
+for _ in range(52):
+    x, z = rnd.uniform(-42, 42), rnd.uniform(-36, 36)
+    if abs(x) < 18 and abs(z) < 20:
+        continue
+    if rnd.random() < 0.55:
+        put(f'SM_Env_Tree_Dead_0{rnd.choice((1, 2))}', x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.9, 1.3))
+    else:
+        put('SM_Env_Bush_Dead_01', x, z, rnd.uniform(0, 6.28), s=rnd.uniform(0.8, 1.2))
+
+# Grass beyond the walls frames the playable cemetery without extending its collision bounds.
+outside_expanded = []
+for x in range(-52, 53, 2):
+    for z in range(-46, 47, 2):
+        if -44 < x < 44 and -38 < z < 38:
+            continue
+        outside_expanded.append(dict(p='SM_Env_Ground_Grass_01' if (x + z) % 4 else 'SM_Env_Ground_Grass_02', x=x, z=z,
+                                     r=round(rnd.choice([0, P2, math.pi, -P2]), 4)))
+mapa['tiles'] = central_tiles + outside_expanded
+mapa['itens'].extend(items[itens_originais:])
+
+# Rebuild collisions around the translated props and the single central crypt.
+raios = {'SM_Prop_Statue_Angel': 0.55, 'SM_Prop_Cage_Gibbet': 0.25, 'SM_Env_Tree_Dead': 0.38,
+         'SM_Env_Tree_Stump': 0.42, 'SM_Env_Rocks': 0.55}
+circulos = []
+for it in mapa['itens']:
+    if it.get('fora') or it.get('crow'):
+        continue
+    for prefixo, raio in raios.items():
+        if it['p'].startswith(prefixo):
+            circulos.append([it['x'], it['z'], round(raio * it.get('s', 1.0), 3)])
+pt = mapa['portais'][0]
+c, s_ = math.cos(pt['r']), math.sin(pt['r'])
+for sx in (-1, 1):
+    for bx, by, rr_ in ((sx * 1.29, 0.0, 0.36), (sx * 1.62, -1.05, 0.2)):
+        lx, lz = bx, -by
+        circulos.append([round(pt['x'] + lx * c + lz * s_, 3), round(pt['z'] - lx * s_ + lz * c, 3), rr_])
+mapa['colisao'] = dict(circulos=circulos, caixas=[dict(x0=-1.9, x1=1.9, z0=-2.7, z1=2.55)])
 os.makedirs(OUT, exist_ok=True)
 json.dump(mapa, open(os.path.join(OUT, 'mapa.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
-print('mapa', len(mapa['tiles']), 'tiles', len(items), 'itens', len(rise), 'covas', len(circ), 'círculos', len(boxes), 'caixas')
+print('mapa', len(mapa['tiles']), 'tiles', len(mapa['itens']), 'itens', len(mapa['covas']), 'covas',
+      len(mapa['colisao']['circulos']), 'círculos', len(mapa['colisao']['caixas']), 'caixas')
