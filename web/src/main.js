@@ -500,7 +500,7 @@ const ALCANCE_DESC = {
 // cada habilidade abre num nível do herói: a 1ª desde o começo, a 2ª no nível 3, a 3ª no 5 e a suprema no 8
 const DESBLOQUEIO = [1, 3, 5, 8];
 const liberada = (i, n = heroi.nome) => SAVE.nivel[n].lv >= DESBLOQUEIO[i];
-const VEL_ATAQUE_BASICO = {Mago:1.15, Cowboy:1.12, Monge:1.18, Guerreiro:1.15, Arqueira:1.10, Druida:1.15, Ninja:1.18};
+const VEL_ATAQUE_BASICO = {Mago:1.10, Guerreiro:1.10, Monge:1.20, Ninja:1.20, Druida:1.20, Cowboy:1.30, Arqueira:1.30};
 function tocarAtaqueBasico(clip, fade = .1, extra = 1) {
   const dur = heroi.anim.tocar(clip, fade), vel = (VEL_ATAQUE_BASICO[heroi.nome] || 1) * extra;
   const chave = heroi.anim.camadas && heroi.anim.cima === clip ? 'U:' + clip : clip;
