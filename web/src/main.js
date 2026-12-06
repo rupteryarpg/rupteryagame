@@ -2680,6 +2680,7 @@ function renderPerfil() {
     <div>Pet <b>${SAVE.pet ? ITENS[SAVE.pet].nome : '—'}</b></div><div>Montaria <b>${SAVE.montaria ? ITENS[SAVE.montaria].nome : '—'}</b></div>
     <div>Abatidos com ${n} <b>${ab[n]}</b></div><div>Abatidos no total <b>${totalAbatidos()}</b></div><div>Esqueletos abatidos <b>${SAVE.stats.tipos.Esqueleto || 0}</b></div><div>Supremas usadas <b>${SAVE.stats.supremas}</b></div></div>
     <h2>Heróis</h2><div class="herois3">${HEROIS.map(h => `<button data-heroi="${h}" class="${h === n ? 'on' : ''}">${ic('Retrato_' + h)}<b>${h}</b><span class="tipo">Nível ${SAVE.nivel[h].lv}</span></button>`).join('')}</div>
+    <h2>Status base por classe (nível 1)</h2><div class="stats">${HEROIS.map(h => { const b = BASE_HEROI[h]; return `<div>${h}<b>Vida ${b.vida} · Dano ${b.danoBase} · Defesa ${b.defesa}%</b><small>Por nível: +${b.vidaPorNivel} vida · +${b.danoPorNivel} dano · +${b.defesaPorNivel}% defesa</small></div>`; }).join('')}</div>
     <div class="dica" style="margin-top:14px"><button data-acao="zerar">Apagar progresso</button></div>`;
 }
 function resumoVenda() {
