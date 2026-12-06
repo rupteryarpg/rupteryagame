@@ -11,6 +11,7 @@ import '@fontsource/alegreya-sans/latin-500.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 import './estilo.css';
 import { criarVFX } from './vfx/meteoros.js';
+import { criarPolyFX } from './vfx/polyfx.js';
 import META from './dados/meta.json';
 import PAL from './dados/paletas.json';
 import ATLAS from './dados/atlas.json';
@@ -52,6 +53,10 @@ const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), .85, .55, .78);
 composer.addPass(bloom); composer.addPass(new OutputPass());
 bloom.enabled = !TOQUE;
 const vfx = criarVFX(THREE, scene, {linear:true, brilho:1.15, luzForca:.9, anel:.5, luzes:4});
+// efeitos das habilidades no estilo do POLYGON Particle FX (bolinhas, estrelas, faíscas, anéis e círculos mágicos)
+const FX = criarPolyFX(THREE, scene, {ativo:() => !semTela});
+const PAL_COR = {'#ffcf6a':'ouro', '#fff0b0':'luz', '#fff0c8':'luz', '#ff5a3a':'raiva', '#ffb07a':'fogo', '#ffe0a0':'luz', '#7dff6a':'natureza', '#b8ff9a':'natureza',
+  '#7dff8a':'cura', '#eef4ff':'aco', '#fff4d8':'luz', '#cfe0ff':'aco'};
 
 // ---------------------------------------------------------------- carregar
 const tpl = {}, baixando = {};
@@ -306,7 +311,8 @@ function particulas(max, aditivo) {
 const ALMAS = particulas(500, true), POEIRA = particulas(400, false);
 const rr = (a, b) => a + Math.random() * (b - a);
 function almas(p, n = 18) { for (let i = 0; i < n; i++) ALMAS.emitir({x:p.x + rr(-.35, .35), y:rr(.2, 1.2), z:p.z + rr(-.35, .35), vx:rr(-.3, .3), vy:rr(.6, 1.8), vz:rr(-.3, .3), vida:rr(.8, 1.6), s0:rr(.12, .26), s1:.02, c:[.7, 2.2, 1.2], a:.9}); }
-function poeiraEm(p, n = 26, cor = [.36, .3, .24]) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = rr(.6, 2.4); POEIRA.emitir({x:p.x + Math.cos(a) * .3, y:rr(.05, .4), z:p.z + Math.sin(a) * .3, vx:Math.cos(a) * v, vy:rr(.3, 1.6), vz:Math.sin(a) * v, g:2.5, vida:rr(.6, 1.2), s0:rr(.25, .45), s1:rr(.7, 1.1), c:cor, a:.55}); } }
+// poeira de desenho (bolinhas bege que abrem e somem)
+function poeiraEm(p, n = 26) { FX.poeira(p, Math.max(1, Math.round(n * .45)), .5, 'poeira', n > 20 ? 1.25 : 1); }
 
 // ---------------------------------------------------------------- animação (pesos em rampa; cowboy em duas camadas)
 const BAIXO = new Set(['Hips', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']);
@@ -612,8 +618,10 @@ function atirar() {
   heroi.anim.tocar('Shoot');
   const o = muzzle(), dir = frente(H.rot), {alvo, perto} = alvoNaLinha(o, dir);
   const fim = o.clone().addScaledVector(dir, alvo ? perto : 15); fim.y = alvo ? o.y * .85 : o.y;
-  tracer(o, fim); flash(o);
-  if (alvo) { alvo.dano(cabeca ? 90 : 26, cabeca); if (cabeca) mensagem('Na cabeça!', 1.0); }
+  tracer(o, fim); flash(o); FX.faiscas(o, 'tiro', 4, 1.2, dir);
+  FX.emitir('solido', {x:o.x, y:o.y, z:o.z, vx:dir.x * .6, vy:.5, vz:dir.z * .6, arr:2, vida:.7, s0:.08, s1:.3, pal:'fumacaClara', a:.75, chao:false});
+  if (alvo) { alvo.dano(cabeca ? 90 : 26, cabeca); FX.impacto(fim, cabeca ? 'raiva' : 'tiro', cabeca ? 1.5 : .8, dir);
+    if (cabeca) { mensagem('Na cabeça!', 1.0); FX.estrelas(fim, 'ouro', 3, .4, .6, .45); } }
   if (C.balas === 0) agendar(.3, recarregar);
   return true;
 }
@@ -630,6 +638,7 @@ function esquivar() {
   H.rot = H.alvoRot = Math.atan2(dir.x, dir.z);
   const dur = heroi.anim.tocar('Dodge', .06);
   C.esq = {t:0, dur, de:H.pos.clone(), dir}; H.iframes = dur; C.recarga = 0;
+  FX.poeira(H.pos, 6, .4, 'poeira', .9);
   return true;
 }
 // 3: dinamite — pega no cinto, arremessa em arco, quica e explode
@@ -654,11 +663,13 @@ function atualizarDinamites() {
     if (T < d.t1) { const u = (T - d.t0) / (d.t1 - d.t0); d.g.position.lerpVectors(d.p0, d.p1, u); d.g.position.y += Math.sin(Math.PI * u) * 2.2; d.g.rotation.x = T * 11; d.g.rotation.z = T * 5; }
     else { const u = Math.min(1, (T - d.t1) / .3); d.g.position.copy(d.p1); d.g.position.y = .12 + .25 * Math.sin(Math.PI * u) * (1 - u); d.g.rotation.set(Math.PI / 2, T * 2, 0); }
     d.faisca.scale.setScalar(.7 + Math.random() * 1.4);
-    if (Math.random() < .6) ALMAS.emitir({x:d.g.position.x, y:d.g.position.y + .2, z:d.g.position.z, vx:rr(-1, 1), vy:rr(.5, 2), vz:rr(-1, 1), g:6, vida:rr(.2, .4), s0:.06, s1:.01, c:[2.2, 1.2, .3], a:1});
+    if (Math.random() < .6) FX.emitir('brilho', {x:d.g.position.x, y:d.g.position.y + .2, z:d.g.position.z, vx:rr(-1, 1), vy:rr(.8, 2.2), vz:rr(-1, 1), g:6, vida:rr(.2, .4), s0:.13, s1:.03,
+      forma:'streak', estica:4, orienta:true, pal:'tiro', modo:'some'});
+    if (Math.random() < .07) FX.emitir('brilho', {x:d.g.position.x, y:d.g.position.y + .25, z:d.g.position.z, vida:.16, s0:.3, s1:.05, forma:'star', rot:Math.random(), pal:'luz'});
     if (T >= d.bum) {
       scene.remove(d.g); dinas.splice(i, 1);
       const p = new THREE.Vector3(d.p1.x, .4, d.p1.z);
-      explosoes.push({p, t0:T, forte:true}); poeiraEm(p, 40); tremor = Math.max(tremor, d.visual ? .3 : .65); queimado(p, 1.4);
+      FX.explosao(p, {r:1.35, terra:true}); poeiraEm(p, 30); tremor = Math.max(tremor, d.visual ? .3 : .65); queimado(p, 1.4);
       if (d.visual) continue;
       for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const dd = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z); if (dd < 3.2) { e.dano(Math.round(100 - 40 * dd / 3.2), false, false, '#ffb36a'); e.empurrar(p, 4.5 * (1 - dd / 3.2)); } }
       const dh = Math.hypot(H.pos.x - p.x, H.pos.z - p.z); if (dh < 2.2 && heroi.nome === 'Cowboy') ferir(12);
@@ -675,14 +686,15 @@ function olhoMorto() {
   C.acao = T + heroi.anim.tocar('DeadEye', .08); C.recarga = 0; H.iframes = dur;
   lento = .16; lentoAte = T + dur;
   $('#olho').style.opacity = 1; $('#olhoTint').style.opacity = 1; mensagem('Olho morto', 1.2);
-  for (const e of vivos) { const m = document.createElement('em'); m.textContent = '✕'; popEl.appendChild(m); marcas.push({el:m, e}); }
+  FX.clarao(H.pos.clone().setY(1.3), 3, 'raiva', .35); FX.onda(H.pos, 7, 'raiva', .7, .25);
+  for (const e of vivos) { const m = document.createElement('em'); m.textContent = '✕'; popEl.appendChild(m); marcas.push({el:m, e}); FX.circulo(e.g.position, 1, 'raiva', dur + .4, 2.5, 1.2); }
   ev.shots_s.forEach((ts, k) => agendar(ts, () => {
     if (!H.vivo || heroi.nome !== 'Cowboy') return;
     const alvo = vivos[k % vivos.length];
     if (alvo.morto) return;
     H.rot = H.alvoRot = angulo(alvo.g.position);
     const o = heroi.sock('MuzzleSocket').getWorldPosition(new THREE.Vector3()), fim = alvo.g.position.clone(); fim.y = 1.55;
-    tracer(o, fim); flash(o); alvo.dano(160, true);
+    tracer(o, fim); flash(o); alvo.dano(160, true); FX.impacto(fim, 'raiva', 1.7); FX.estrelas(fim, 'ouro', 3, .4, .5, .5);
     tremor = Math.max(tremor, .2);
   }));
   agendar(dur, () => { lento = 1; $('#olho').style.opacity = 0; $('#olhoTint').style.opacity = 0; C.balas = 6; hudBalas(); for (const m of marcas) m.el.remove(); marcas.length = 0; });
@@ -697,7 +709,7 @@ function lancarFogo(alvo) {
   agendar(META.Mago.clips.Cast.release_s, () => {
     if (!H.vivo || heroi.nome !== 'Mago') return;
     const o = heroi.sock('OrbSocket').getWorldPosition(new THREE.Vector3()), forte = Mg.buff > T;
-    const b = new THREE.Vector3(p.x, .55, p.z);
+    const b = new THREE.Vector3(p.x, .55, p.z); FX.clarao(o, .9, 'fogo', .15); FX.estrelas(o, 'fogo', 2, .15, .3, .3);
     bolas.push({a:o, b, t0:T, t1:T + o.distanceTo(b) / 13, forte});
   });
   return true;
@@ -712,7 +724,7 @@ function gelo() {
     const anel = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 4, 32).rotateX(Math.PI / 2), brilho('#bfeaff', 1.6)); anel.material.transparent = true; g.add(anel);
     const mg = new THREE.MeshLambertMaterial({color:'#9fdcff', emissive:'#2a6a9a', emissiveIntensity:.8});
     for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = 1.2 + (k % 3) * .55; const s = new THREE.Mesh(new THREE.ConeGeometry(.12, .55, 4), mg); s.position.set(Math.cos(a) * r, .2, Math.sin(a) * r); s.rotation.set(.25 * Math.sin(a), 0, -.25 * Math.cos(a)); g.add(s); }
-    fx.push({g, anel, t:0, dur:1.4, tipo:'gelo'});
+    fx.push({g, anel, t:0, dur:1.4, tipo:'gelo'}); geloFX(c);
     for (const e of esqs) if (!e.morto && e.estado !== 'subindo' && e.g.position.distanceTo(c) < 2.9) { e.dano(30); e.lentificar(2.5); }
   });
   return true;
@@ -724,7 +736,7 @@ function buff() {
   agendar(META.Mago.clips.CastBuff.buff_s, () => {
     if (!H.vivo || heroi.nome !== 'Mago') return;
     Mg.buff = T + BUFF_DUR; Mg.buffT0 = T; Mg.buffOn = true;
-    heroi.sock('OrbSocket').getWorldPosition(Mg.orbe);
+    heroi.sock('OrbSocket').getWorldPosition(Mg.orbe); buffFX(H.pos, Mg.orbe);
     mensagem('Fogo dobrado por 60 s!', 1.8);
   });
   return true;
@@ -743,11 +755,12 @@ function chuva() {
   H.rot = H.alvoRot = angulo(alvo);
   Mg.ocupado = T + heroi.anim.tocar('CastUltimate', .08);
   Mg.ult = {alvo, t0:T, canal:T + ev.channel_s[0], golpe:T + ev.impact_s, fim:T + ev.impact_s + 3.2};
-  runas.g.position.set(alvo.x, .06, alvo.z); runas.g.visible = true;
+  FX.circulo(alvo, 5.6, 'fogo', ev.impact_s + 3.6, .3, 1.1); FX.subir(H.pos, 'brasa', 26, 1, 'dot', 2.6, .13);
   mensagem('Chuva de meteoros!', 1.6);
   agendar(ev.impact_s, () => {
     if (!H.vivo || heroi.nome !== 'Mago') return;
-    tremor = Math.max(tremor, .6); poeiraEm(H.pos.clone().addScaledVector(frente(H.rot), .7), 30, [.5, .32, .2]);
+    tremor = Math.max(tremor, .6); poeiraEm(H.pos.clone().addScaledVector(frente(H.rot), .7), 30);
+    FX.onda(H.pos, 3.2, 'fogo', .5); FX.clarao(H.pos.clone().setY(1.2), 2.6, 'fogo', .3);
     for (let k = 0; k < 18; k++) {
       const t0 = T + .15 + k * .15 + rr(0, .06);
       chuvas.push({t0, ponto:null, alvo});
@@ -833,19 +846,26 @@ function marcaPalma(p, rot, tam = 2.6, dur = 2.6) {
   g.rotation.y = rot; g.position.set(p.x, .07, p.z); g.scale.setScalar(tam); m.renderOrder = 3; scene.add(g);
   fx.push({g, m, t:0, dur, tipo:'marca', tam});
 }
-function ondaChao(p, r1, dur = .45, cor = '#ffcf6a') {
-  const m = new THREE.Mesh(geoAnel, brilho(cor, 2)); m.material.transparent = true; m.material.depthWrite = false; m.material.blending = THREE.AdditiveBlending;
-  m.position.set(p.x, .09, p.z); scene.add(m); fx.push({g:m, t:0, dur, tipo:'onda', r1});
-}
-function pilarOuro(p) {
-  const m = new THREE.Mesh(geoPilar, brilho('#ffc23a', .9)); m.material.transparent = true; m.material.depthWrite = false; m.material.blending = THREE.AdditiveBlending;
-  m.material.side = THREE.DoubleSide; m.position.set(p.x, 3.5, p.z); scene.add(m); fx.push({g:m, t:0, dur:1.1, tipo:'pilar'});
-}
+// anel de choque no chão (cor: nome de paleta do FX ou uma das cores antigas)
+function ondaChao(p, r1, dur = .45, cor = 'ouro') { FX.onda(p, r1, PAL_COR[cor] || cor, dur); }
+function pilarOuro(p) { FX.coluna(p, 1.05, 6.5, 'ouro', 1.2); }
 function faiscasOuro(p, n, forca = 1) {
-  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = rr(1, 3.4) * forca;
-    ALMAS.emitir({x:p.x + Math.cos(a) * .3, y:rr(.3, 1.6), z:p.z + Math.sin(a) * .3, vx:Math.cos(a) * v, vy:rr(.4, 2.4), vz:Math.sin(a) * v, g:1.5, vida:rr(.5, 1.1), s0:rr(.1, .22), s1:.02, c:[2.4, 1.7, .5], a:1}); }
+  const q = new THREE.Vector3(p.x, Math.max(p.y, .6), p.z);
+  FX.faiscas(q, 'ouro', Math.ceil(n * .5), forca); FX.estrelas(q, 'ouro', Math.ceil(n / 7), .9 * forca, 1, .35);
 }
 const ouroAtivo = () => heroi.nome === 'Monge' && Mo.dourado > T;
+// ---- efeitos compostos (os mesmos para o herói daqui e para quem está na dupla)
+function geloFX(c) {
+  FX.circulo(c, 3, 'gelo', 1.3, .5); FX.onda(c, 3.3, 'gelo', .55, .3);
+  FX.explosao(new THREE.Vector3(c.x, .4, c.z), {pal:'gelo', solido:'neve', r:.9, fumaca:false, brasa:'neve', onda:false, estrelas:6});
+  FX.estrelas(new THREE.Vector3(c.x, .6, c.z), 'gelo', 8, 2.6, .5, .35);
+}
+function buffFX(p, orbe) {
+  FX.circulo(p, 2, 'fogo', 1.3, 1); FX.onda(p, 2.6, 'fogo', .5);
+  FX.explosao(orbe, {r:.55, fumaca:false, onda:false, faiscas:10, estrelas:3}); FX.subir(p, 'brasa', 18, .9, 'dot', 2.2, .13);
+}
+function saltoFX(p, ouro) { FX.circulo(p, ouro ? 3.4 : 2.8, 'ouro', 1, .8); FX.detritos(p, 8, 'terra', 1); FX.clarao(new THREE.Vector3(p.x, .5, p.z), 2, 'ouro', .2); }
+function douradoFX(p) { FX.circulo(p, 3.8, 'ouro', 1.8, .6); FX.explosao(new THREE.Vector3(p.x, 1, p.z), {pal:'ouro', r:.7, fumaca:false, onda:false, brasa:'ouro', bSolido:.5, n:10}); }
 // acerta os mortos num cone à frente do monge; o corpo dourado dobra o dano e aumenta o alcance
 function golpeMonge(alcance, cone, dano, empurrao, mudo = false) {
   const f = frente(H.rot), ouro = ouroAtivo(), alc = alcance + (ouro ? .5 : 0), cosc = Math.cos(cone * Math.PI / 180);
@@ -876,12 +896,13 @@ function palmas() {
     if (combo < 2) {
       const p = maoMundo(combo === 0 ? -1 : 1);
       palmaFantasma(p, f, ouro ? 1.25 : .9, ouro ? 2.2 : 1.6, .3, rr(-.2, .2));
+      FX.impacto(p.clone().addScaledVector(f, ouro ? 1.6 : 1.2), 'ouro', ouro ? 1.1 : .8, f);
       golpeMonge(ev.range_m, 45, 24, 1.2);
     } else {
       const c = maoMundo(-1).add(maoMundo(1)).multiplyScalar(.5);
       palmaFantasma(c, f, ouro ? 2.1 : 1.6, ouro ? 2.8 : 2.2, .38);
       palmaFantasma(maoMundo(-1), f, .8, 1.4, .26, .3); palmaFantasma(maoMundo(1), f, .8, 1.4, .26, -.3);
-      ondaChao(H.pos.clone().addScaledVector(f, 1.3), 1.8, .35);
+      ondaChao(H.pos.clone().addScaledVector(f, 1.3), 1.8, .35); FX.impacto(c.clone().addScaledVector(f, 1.6), 'ouro', 1.6, f); FX.poeira(H.pos.clone().addScaledVector(f, 1.3), 6, .5);
       golpeMonge(ev.range_m, 62, 38, 4); tremor = Math.max(tremor, .25);
     }
   });
@@ -903,6 +924,7 @@ function cemPalmas() {
       const d = f.clone().applyAxisAngle(Y, rr(-.3, .3));
       palmaFantasma(p, d, ouro ? rr(.66, .9) : rr(.5, .7), rr(1.6, 2.3), .22, rr(-.5, .5));
     }
+    if (k % 2 === 0) FX.impacto(H.pos.clone().addScaledVector(f.clone().applyAxisAngle(Y, rr(-.5, .5)), rr(1, 2.2)).setY(rr(.8, 1.5)), 'ouro', .6, f);
     golpeMonge(ev.range_m, 52, 9, .5, k % 4 !== 3);
   }));
   return true;
@@ -913,12 +935,12 @@ function saltoPalma() {
   const ev = META.Monge.clips.Leap, alvo = noAlcance(H.mira, ev.max_m, 1.5);
   H.rot = H.alvoRot = angulo(alvo);
   const dur = heroi.anim.tocar('Leap', .05);
-  Mo.salto = {t:0, dur, ta:ev.takeoff_s, tb:ev.land_s, de:H.pos.clone(), para:alvo};
+  Mo.salto = {t:0, dur, ta:ev.takeoff_s, tb:ev.land_s, de:H.pos.clone(), para:alvo}; agendar(ev.takeoff_s, () => FX.poeira(H.pos, 6, .4));
   Mo.ocupado = T + dur * .9; Mo.preso = T + dur * .9; Mo.combo = 0; H.iframes = ev.land_s + .05;
   agendar(ev.land_s, () => {
     if (heroi.nome !== 'Monge' || !H.vivo) return;
     const ouro = ouroAtivo(), p = H.pos.clone().addScaledVector(frente(H.rot), .45);
-    marcaPalma(p, H.rot, ouro ? 3.4 : 2.7); ondaChao(p, ouro ? 4.2 : 3.4, .5); poeiraEm(p, 40, [.42, .34, .22]); faiscasOuro(p, ouro ? 40 : 22);
+    marcaPalma(p, H.rot, ouro ? 3.4 : 2.7); ondaChao(p, ouro ? 4.2 : 3.4, .5); poeiraEm(p, 40); faiscasOuro(p, ouro ? 40 : 22); saltoFX(p, ouro);
     tremor = Math.max(tremor, .55);
     for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z);
       if (d < (ouro ? 3.3 : 2.8)) { e.dano((ouro ? 2 : 1) * Math.round(50 - 18 * d / 2.8), false, ouro, ouro ? '#ffd36a' : '#ffe9b0'); e.empurrar(p, 4.2); } }
@@ -932,11 +954,11 @@ function corpoDourado() {
   const ev = META.Monge.clips.Golden, dur = heroi.anim.tocar('Golden', .06);
   Mo.ocupado = T + dur; Mo.preso = T + dur * .92; Mo.combo = 0; H.iframes = dur;
   mensagem('Corpo dourado!', 1.6);
-  agendar(ev.burst_s * .45, () => { if (heroi.nome === 'Monge' && H.vivo) faiscasOuro(H.pos, 16, .4); });
+  agendar(ev.burst_s * .45, () => { if (heroi.nome === 'Monge' && H.vivo) { faiscasOuro(H.pos, 16, .4); FX.subir(H.pos, 'ouro', 16, .7, 'star', 1.6, .22); } });
   agendar(ev.burst_s, () => {
     if (heroi.nome !== 'Monge' || !H.vivo) return;
     Mo.dourado = T + DOURADO_DUR; Mo.douradoOn = true; dourar(true);
-    pilarOuro(H.pos); ondaChao(H.pos, 5.2, .6); ondaChao(H.pos, 3.2, .4, '#fff0b0'); faiscasOuro(H.pos, 70, 1.3); flashOuro = .45;
+    pilarOuro(H.pos); ondaChao(H.pos, 5.2, .6); ondaChao(H.pos, 3.2, .4, '#fff0b0'); faiscasOuro(H.pos, 70, 1.3); flashOuro = .45; douradoFX(H.pos);
     palmaFantasma(H.pos.clone().add(new THREE.Vector3(0, 2.3, 0)).addScaledVector(frente(H.rot), -.35), new THREE.Vector3(0, .55, .83), 2.2, .25, .9);
     tremor = Math.max(tremor, .6);
     for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = Math.hypot(e.g.position.x - H.pos.x, e.g.position.z - H.pos.z);
@@ -956,8 +978,7 @@ function efeitosMonge(dt) {
   if (on) {
     Mo.ouro.emissiveIntensity = .26 + .12 * Math.sin(T * 7);
     Mo.anel.position.set(H.pos.x, .07, H.pos.z); Mo.anel.rotation.y = T * 1.5; Mo.anel.scale.setScalar(1 + .06 * Math.sin(T * 5));
-    if (Math.random() < .8) { const a = Math.random() * 6.28, r = rr(.25, .6);
-      ALMAS.emitir({x:H.pos.x + Math.cos(a) * r, y:rr(.1, 1.4), z:H.pos.z + Math.sin(a) * r, vx:0, vy:rr(.8, 1.8), vz:0, vida:rr(.5, .9), s0:rr(.07, .14), s1:.02, c:[2.4, 1.7, .5], a:.9}); }
+    FX.aura(H.pos, dt, 'ouro', 22, .55, 'star', .17, 1.4);
   }
   luzHeroi.color.set(on ? '#ffbf3a' : '#ffd9b0'); luzHeroi.intensity = on ? 2.4 + .5 * Math.sin(T * 7) : 1.4;
   flashOuro = Math.max(0, flashOuro - dt * 1.6); $('#ouroFlash').style.opacity = flashOuro.toFixed(3);
@@ -968,15 +989,11 @@ const PROVOCA_DUR = 6, POSTURA_DEF = .6; // provocado: o monstro caça o guerrei
 const matArco = new THREE.MeshBasicMaterial({color:new THREE.Color('#eef4ff').multiplyScalar(1.6), transparent:true, opacity:0,
   blending:THREE.AdditiveBlending, depthWrite:false, side:THREE.DoubleSide, toneMapped:false});
 // rastro do golpe: arco deitado na frente do herói (a = metade da abertura, em radianos)
-function arcoEspada(p, rot, raio, a, cor = '#eef4ff', y = 1.0, dur = .24, giro = 0, dentro = .42) {
-  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.RingGeometry(raio * dentro, raio, 22, 1, -Math.PI / 2 - a, 2 * a).rotateX(-Math.PI / 2), matArco.clone());
-  m.material.color.set(cor).multiplyScalar(1.7); g.add(m); g.position.set(p.x, y, p.z); g.rotation.y = rot; m.renderOrder = 7; scene.add(g);
-  fx.push({g, m, t:0, dur, tipo:'arco', giro});
+// meia-lua do golpe (FX.corte): varre de um lado para o outro e afina na cauda
+function arcoEspada(p, rot, raio, a, cor = 'aco', y = 1.0, dur = .24, giro = 0, dentro = .42, sentido = 1) {
+  FX.corte(p, rot, raio, a, PAL_COR[cor] || cor, y, dur * 1.25, sentido, dentro, giro);
 }
-function faiscas(p, n, cor = [2.4, 1.9, .9], forca = 1) {
-  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = rr(1.2, 3.6) * forca;
-    ALMAS.emitir({x:p.x, y:p.y, z:p.z, vx:Math.cos(a) * v, vy:rr(.5, 2.6), vz:Math.sin(a) * v, g:6, vida:rr(.2, .45), s0:rr(.05, .1), s1:.01, c:cor, a:1}); }
-}
+function faiscas(p, n, cor = [2.4, 1.9, .9], forca = 1) { FX.faiscas(p, cor[1] > cor[0] ? 'natureza' : 'luz', n, forca); }
 // acerta quem está num cone à frente (cone em graus, metade da abertura)
 function golpeCone(alcance, cone, dano, empurrao, cor) {
   const f = frente(H.rot), cosc = Math.cos(cone * Math.PI / 180);
@@ -986,6 +1003,7 @@ function golpeCone(alcance, cone, dano, empurrao, cor) {
     vTmp.copy(e.g.position).sub(H.pos); vTmp.y = 0; const d = vTmp.length();
     if (d > alcance + e.T.raio || (d > .35 && vTmp.normalize().dot(f) < cosc)) continue;
     e.dano(dano, false, false, cor); if (empurrao) e.empurrar(H.pos, empurrao); n++;
+    FX.impacto(e.g.position.clone().setY(1.1), 'aco', .8, f);
   }
   return n;
 }
@@ -1001,13 +1019,15 @@ function golpeEspada() {
   Gu.ocupado = T + dur * .76; Gu.preso = T + dur * .45; Gu.fimGolpe = Gu.ocupado;
   agendar(ev.hit_s, () => {
     if (heroi.nome !== 'Guerreiro' || !H.vivo) return;
-    if (combo < 2) { arcoEspada(H.pos, H.rot + (combo ? .5 : -.5), 2.1, .95); golpeCone(ev.range_m, 62, 26, .8); }
+    if (combo < 2) { arcoEspada(H.pos, H.rot + (combo ? .5 : -.5), 2.1, .95, 'aco', 1, .24, 0, .42, combo ? -1 : 1); golpeCone(ev.range_m, 62, 26, .8); }
     else { const p = H.pos.clone().addScaledVector(frente(H.rot), 1.4); arcoEspada(H.pos, H.rot, 2.5, .5, '#fff4d8', .6);
-      ondaChao(p, 2.2, .35, '#fff0c8'); poeiraEm(p, 18, [.42, .34, .24]); golpeCone(ev.range_m, 40, 40, 2.6); tremor = Math.max(tremor, .25); }
+      ondaChao(p, 2.2, .35, '#fff0c8'); poeiraEm(p, 18); FX.detritos(p, 6, 'terra', .8); FX.impacto(p.clone().setY(.4), 'luz', 1.4);
+      golpeCone(ev.range_m, 40, 40, 2.6); tremor = Math.max(tremor, .25); }
   });
   return true;
 }
-function faiscasEscudo() { const s = heroi.sock('ShieldFace'); if (!s) return; const p = s.getWorldPosition(new THREE.Vector3()); faiscas(p, 14); flash(p); }
+function faiscasEscudo() { const s = heroi.sock('ShieldFace'); if (!s) return; const p = s.getWorldPosition(new THREE.Vector3());
+  FX.faiscas(p, 'luz', 12, 1.1); FX.clarao(p, 1, 'luz', .12); FX.estrelas(p, 'luz', 2, .25, .4, .4); FX.luz(p, 5, 4, .12); }
 // 2: provocar — bate a espada no escudo duas vezes e ruge: todo monstro a até 9 m passa a caçar o guerreiro
 function provocar() {
   if (!H.vivo || heroi.nome !== 'Guerreiro' || ocupadoGu()) return false;
@@ -1024,9 +1044,11 @@ function provocar() {
   return true;
 }
 function rugido(p, raio) {
-  ondaChao(p, raio, .7, '#ff5a3a'); ondaChao(p, raio * .55, .45, '#ffb07a'); tremor = Math.max(tremor, .3);
-  for (let i = 0; i < 40; i++) { const a = Math.random() * 6.28, v = rr(2, 6);
-    ALMAS.emitir({x:p.x + Math.cos(a) * .4, y:rr(.2, 1.4), z:p.z + Math.sin(a) * .4, vx:Math.cos(a) * v, vy:rr(0, 1), vz:Math.sin(a) * v, vida:rr(.4, .8), s0:rr(.1, .2), s1:.02, c:[2.4, .5, .3], a:.9}); }
+  FX.onda(p, raio, 'raiva', .7, .3); FX.onda(p, raio * .55, 'fogo', .45); FX.circulo(p, 2.4, 'raiva', 1.1, 1.4); tremor = Math.max(tremor, .3);
+  for (let i = 0; i < 20; i++) { const a = i / 20 * 6.283, v = rr(4.5, 6.5);
+    FX.emitir('brilho', {x:p.x + Math.cos(a) * .5, y:rr(.5, 1.6), z:p.z + Math.sin(a) * .5, vx:Math.cos(a) * v, vz:Math.sin(a) * v, arr:2, vida:rr(.35, .55), s0:.55, s1:.2, forma:'streak', estica:6, orienta:true, pal:'raiva', modo:'some'}); }
+  for (let i = 0; i < 10; i++) { const a = Math.random() * 6.28, v = rr(1.5, 3);
+    FX.emitir('solido', {x:p.x, y:rr(.7, 1.6), z:p.z, vx:Math.cos(a) * v, vy:rr(.5, 1.5), vz:Math.sin(a) * v, arr:3, vida:rr(.4, .7), s0:.3, s1:.55, pal:'raiva', u0:.2, u1:.95}); }
 }
 // 3: investida com o escudo — corre até 6 m para o mouse; quem estiver no caminho leva 35, é empurrado e fica atordoado
 function investida() {
@@ -1039,6 +1061,7 @@ function investida() {
   agendar(ev.bash_s, () => {
     if (heroi.nome !== 'Guerreiro' || !H.vivo) return;
     const p = H.pos.clone().addScaledVector(frente(H.rot), 1.1); ondaChao(p, 2, .35, '#ffe0a0'); faiscasEscudo(); tremor = Math.max(tremor, .3);
+    FX.impacto(p.clone().setY(1), 'luz', 1.5, frente(H.rot)); FX.poeira(p, 6, .5);
     emVolta(p, 1.5, e => { if (Gu.investida?.ja.has(e)) return; e.dano(20); e.empurrar(H.pos, 3); e.atordoar(1.2); });
   });
   return true;
@@ -1047,12 +1070,14 @@ function passoInvestida(dt) {
   const s = Gu.investida; s.t += dt; const u = Math.min(1, Math.max(0, (s.t - s.ta) / (s.tb - s.ta)));
   H.pos.copy(s.de).lerp(s.para, u * u * (3 - 2 * u)); H.vel = 0;
   if (s.t > s.ta && s.t < s.tb) {
-    if (Math.random() < .5) poeiraEm(H.pos, 2, [.4, .33, .25]);
+    if (Math.random() < .5) FX.poeira(H.pos, 1, .3, 'poeira', .7);
+    const f = frente(H.rot); FX.emitir('brilho', {x:H.pos.x + rr(-.3, .3), y:rr(.5, 1.6), z:H.pos.z + rr(-.3, .3), vx:-f.x * 5, vz:-f.z * 5, arr:4, vida:.22, s0:.42, s1:.1,
+      forma:'streak', estica:7, orienta:true, pal:'vento', a:.7, modo:'some'});
     for (const e of esqs) {
       if (e.morto || e.estado === 'subindo' || s.ja.has(e) || d2(e.g.position, H.pos) > 1.1 + e.T.raio) continue;
       s.ja.add(e); e.dano(35); e.atordoar(1.5);
       const lado = vTmp.copy(e.g.position).sub(H.pos), f = frente(H.rot), cr = lado.x * f.z - lado.z * f.x;
-      e.empurrar(H.pos.clone().addScaledVector(new THREE.Vector3(f.z, 0, -f.x), cr > 0 ? -1 : 1), 3.2); faiscas(e.g.position.clone().setY(1), 8);
+      e.empurrar(H.pos.clone().addScaledVector(new THREE.Vector3(f.z, 0, -f.x), cr > 0 ? -1 : 1), 3.2); FX.impacto(e.g.position.clone().setY(1), 'luz', 1.1, f);
     }
   }
   if (s.t >= s.dur) Gu.investida = null;
@@ -1079,8 +1104,9 @@ function efeitosGuerreiro(dt) {
   const on = heroi.nome === 'Guerreiro' && H.vivo && Gu.postura > T;
   auraGu.visible = on;
   if (on) { auraGu.position.set(H.pos.x, .07, H.pos.z); auraGu.rotation.y = -T * 1.2; const k = Math.min(1, (Gu.postura - T) / .5); auraGu.material.opacity = .45 * k; }
-  if (heroi.nome === 'Guerreiro' && Gu.giro && T > Gu.giro.ini && T < Gu.giro.para && Math.random() < .7) {
-    const a = Math.random() * 6.28; ALMAS.emitir({x:H.pos.x + Math.cos(a) * 1.6, y:rr(.7, 1.3), z:H.pos.z + Math.sin(a) * 1.6, vx:-Math.sin(a) * 4, vy:rr(0, .6), vz:Math.cos(a) * 4, vida:rr(.15, .3), s0:.08, s1:.01, c:[2, 2.2, 2.5], a:.9});
+  if (heroi.nome === 'Guerreiro' && Gu.giro && T > Gu.giro.ini && T < Gu.giro.para) {
+    FX.vento(H.pos, dt, 1.7, 50, 'vento');
+    if (Math.random() < dt * 8) { const a = Math.random() * 6.28; FX.poeira(H.pos.clone().add(new THREE.Vector3(Math.cos(a) * 1.4, 0, Math.sin(a) * 1.4)), 1, .3, 'poeira', .6); }
   }
   if (Gu.giro && T > Gu.giro.fim) Gu.giro = null;
 }
@@ -1114,10 +1140,12 @@ function atualizarFlechas(dt) {
       if (along < -.2 || along > passo + .2) continue;
       const lat = Math.abs(dx * f.v.z - dz * f.v.x) / f.v.length(); if (lat < e.T.raio + .28) { alvo = e; break; } }
     f.p.addScaledVector(f.v, dt * lento); f.resto -= passo; f.g.position.copy(f.p);
-    if (f.op.espinho && !semTela && Math.random() < .7) ALMAS.emitir({x:f.p.x, y:f.p.y, z:f.p.z, vx:rr(-.3, .3), vy:rr(-.1, .3), vz:rr(-.3, .3), vida:rr(.25, .45), s0:.09, s1:.01, c:[.6, 2.2, 1], a:.8});
+    if (f.op.espinho) { FX.rastro(f.p, 'natureza', 'puff', .17, 1); if (Math.random() < .2) FX.emitir('solido', {x:f.p.x, y:f.p.y, z:f.p.z, vy:.4, g:1.5, arr:2, vida:.7, s0:.16, s1:.16, forma:'leaf', giro:rr(-6, 6), pal:'folha'}); }
+    else if (f.op.forte) { FX.rastro(f.p, 'ouro', 'puff', .22, 2); if (Math.random() < .25) FX.rastro(f.p, 'luz', 'star', .35, 1); }
+    else FX.rastro(f.p, 'vento', 'dot', .08, 1);
     if (alvo) {
       alvo.dano(f.dano, false, false, f.op.cor); if (f.op.empurra) alvo.empurrar(f.p, f.op.empurra); if (f.op.lento) alvo.lentificar(f.op.lento);
-      faiscas(f.p, 6, f.op.espinho ? [.7, 2.2, .9] : [2.2, 1.9, 1.3], .6);
+      FX.impacto(f.p, f.op.espinho ? 'natureza' : f.op.forte ? 'ouro' : 'luz', f.op.forte ? 1.2 : .7, f.v.clone().normalize()); if (f.op.espinho) FX.folhas(f.p, 4, .2, .7);
     }
     if (alvo || f.resto <= 0) { scene.remove(f.g); flechas.splice(i, 1); }
   }
@@ -1131,7 +1159,7 @@ function flechaTiro() {
   H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.4;
   const ev = META.Arqueira.clips.Shoot, dur = heroi.anim.tocar('Shoot');
   Ar.prox = T + dur * .8;
-  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(); dispararFlecha(o, rumoMira(o), {dano:38}); });
+  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(), d = rumoMira(o); dispararFlecha(o, d, {dano:38}); FX.faiscas(o, 'luz', 3, .6, d); });
   return true;
 }
 // 2: tiro de recuo — atira uma flecha forte no alvo (55, empurra e deixa lento) e salta 4,5 m para trás, intocável no ar
@@ -1142,7 +1170,9 @@ function tiroRecuo() {
   const dur = heroi.anim.tocar('Recuo', .04);
   Ar.recuo = {t:0, dur, ta:ev.air_s[0], tb:ev.air_s[1] + .06, de:H.pos.clone(), dir:frente(H.rot).negate(), dist:ev.max_m};
   Ar.acao = T + dur * .92; H.iframes = ev.air_s[1] + .05;
-  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(); dispararFlecha(o, rumoMira(o), {dano:55, empurra:3.5, lento:2.5, forte:true, cor:'#ffe08a'}); flash(o); });
+  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(), d = rumoMira(o);
+    dispararFlecha(o, d, {dano:55, empurra:3.5, lento:2.5, forte:true, cor:'#ffe08a'}); flash(o); FX.faiscas(o, 'ouro', 8, 1.2, d); FX.clarao(o, 1.4, 'ouro', .15); });
+  agendar(ev.air_s[0], () => { if (heroi.nome === 'Arqueira' && H.vivo) { FX.poeira(H.pos, 7, .4); FX.folhas(H.pos, 5, .3, .8); } });
   return true;
 }
 function passoRecuo(dt) {
@@ -1161,6 +1191,7 @@ function leque() {
     if (heroi.nome !== 'Arqueira' || !H.vivo) return;
     const o = pontoArco(), d = rumoMira(o);
     for (let k = -2; k <= 2; k++) dispararFlecha(o.clone(), d.clone().applyAxisAngle(Y, k * ev.fan_deg / 4 * Math.PI / 180), {dano:30, alcance:14});
+    FX.corte(o.clone().setY(0), Math.atan2(d.x, d.z), 1.6, ev.fan_deg / 2 * Math.PI / 180, 'luz', o.y, .28, 1, .12); FX.estrelas(o, 'luz', 3, .2, .3, .3);
   });
   return true;
 }
@@ -1172,7 +1203,7 @@ function chuvaFlechas() {
   Ar.acao = T + heroi.anim.tocar('Chuva', .06) * .9;
   marcaChuva(alvo, ev.release_s + 4.2);
   mensagem('Chuva de flechas!', 1.4);
-  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; flechaAoCeu(pontoArco()); });
+  agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(); flechaAoCeu(o); FX.clarao(o, 1.4, 'ouro', .15); FX.faiscas(o, 'ouro', 6, 1, {x:0, y:1, z:0}); });
   agendar(ev.release_s + .75, () => { for (let k = 0; k < 36; k++) agendar(k * .085 + rr(0, .04), () => cairFlecha(alvo, false)); });
   return true;
 }
@@ -1181,11 +1212,7 @@ function flechaAoCeu(o) {
   fx.push({g, t:0, dur:.6, tipo:'sobe', de:o.clone()});
 }
 const matChuva = brilho('#ffe28a', 1.6); matChuva.transparent = true; matChuva.depthWrite = false;
-function marcaChuva(p, dur) {
-  const g = new THREE.Group(), m = new THREE.Mesh(new THREE.RingGeometry(4.3, 4.5, 48).rotateX(-Math.PI / 2), matChuva.clone());
-  const m2 = new THREE.Mesh(new THREE.CircleGeometry(4.5, 48).rotateX(-Math.PI / 2), matChuva.clone()); m2.material.opacity = .08;
-  g.add(m, m2); g.position.set(p.x, .06, p.z); g.renderOrder = 2; scene.add(g); fx.push({g, m, t:0, dur, tipo:'marcaChuva'});
-}
+function marcaChuva(p, dur) { FX.circulo(p, 4.6, 'luz', dur, .25, .85); FX.onda(p, 4.6, 'ouro', .6, .2); }
 // uma flecha da chuva: cai em pé num ponto do círculo (de preferência onde há monstro) e acerta quem está a 0,7 m
 function cairFlecha(alvo, visual) {
   const vivos = visual ? [] : esqs.filter(e => !e.morto && e.estado !== 'subindo' && d2(e.g.position, alvo) < 4.5);
@@ -1197,7 +1224,7 @@ function cairFlecha(alvo, visual) {
 }
 function impactoFlecha(e) {
   if (!e.visual) emVolta(e.p, .7, en => { en.dano(22, false, false, '#ffe08a', true); en.lentificar(1.5); });
-  poeiraEm(e.p, 4, [.45, .38, .28]);
+  poeiraEm(e.p, 4); FX.impacto(new THREE.Vector3(e.p.x, .35, e.p.z), 'luz', .5);
 }
 // a flecha na mão: vai da corda até o apoio no arco enquanto há flecha encaixada
 const EV_MAO = {Shoot:['release_s', 'grab_s'], Recuo:['release_s', 'nock_s'], Leque:['release_s', 'nock_s'], Chuva:['release_s', 'nock_s']};
@@ -1228,7 +1255,7 @@ function espinho() {
   Dr.ocupado = T + heroi.anim.tocar('Cast') * .9;
   agendar(META.Druida.clips.Cast.release_s, () => {
     if (heroi.nome !== 'Druida' || !H.vivo) return;
-    const o = pontoGema(), d = rumoMira(o); o.y = 1.1;
+    const o = pontoGema(), d = rumoMira(o); FX.clarao(o, .8, 'natureza', .14); o.y = 1.1; FX.folhas(o, 3, .1, .6);
     dispararFlecha(o, d, {dano:34, vel:17, alcance:13, espinho:true, cor:'#b8ff9a'});
   });
   return true;
@@ -1260,7 +1287,7 @@ function raizesVisual(p, raio, n, dur = 3, alto = 1) {
   const anel = new THREE.Mesh(new THREE.RingGeometry(raio * .96, raio, 40).rotateX(-Math.PI / 2), brilho('#7dff6a', 1.2));
   anel.material.transparent = true; anel.material.depthWrite = false; anel.position.y = .05; g.add(anel);
   fx.push({g, anel, t:0, dur, tipo:'raizes'});
-  poeiraEm(p, 22, [.36, .3, .2]);
+  poeiraEm(p, 22); FX.circulo(p, raio + .4, 'natureza', dur * .85, .4); FX.onda(p, raio + .3, 'natureza', .5); FX.detritos(p, 10, 'terra', 1); FX.folhas(p, 8, raio * .8, 1);
 }
 // 2: raízes — brotam no ponto do mouse (até 9 m): 20 de dano e quem está a 3 m fica preso (atordoado) por 3 s
 function raizes() {
@@ -1277,17 +1304,18 @@ function raizes() {
   });
   return true;
 }
+// cura: coluna verde, círculo de runas, anel e cruzinhas que sobem
 function curaVisual(p, forte) {
-  ondaChao(p, forte ? 3.2 : 2.2, .55, '#7dff8a');
-  for (let i = 0; i < (forte ? 50 : 30); i++) { const a = Math.random() * 6.28, r = rr(.1, .8);
-    ALMAS.emitir({x:p.x + Math.cos(a) * r, y:rr(.1, .8), z:p.z + Math.sin(a) * r, vx:Math.cos(a) * .3, vy:rr(1, 2.6), vz:Math.sin(a) * .3, vida:rr(.7, 1.3), s0:rr(.1, .22), s1:.02, c:[.7, 2.4, .9], a:.9}); }
+  FX.coluna(p, forte ? 1.05 : .85, forte ? 4.6 : 3.6, 'cura', forte ? 1.2 : 1); FX.circulo(p, forte ? 2.4 : 1.4, 'cura', forte ? 1.5 : 1.2, .8, forte ? .8 : 1);
+  FX.onda(p, forte ? 3.2 : 2.2, 'cura', .55); FX.subir(p, 'cura', forte ? 18 : 14, forte ? 1.1 : .6, 'plus', 1.5, .26);
+  FX.estrelas(new THREE.Vector3(p.x, .8, p.z), 'cura', forte ? 6 : 4, .9, .8, .32);
 }
-function curar(n, regen = 0) {
+function curar(n, regen = 0, visual = true) {
   if (!H.vivo) return;
   const antes = H.vida; H.vida = Math.min(H.vidaMax, H.vida + n);
   if (H.vida - antes >= 1) pop('+' + Math.round(H.vida - antes), H.pos, '#7dff8a', true);
   if (regen) Dr.curaAte = Math.max(Dr.curaAte, T + regen);
-  curaVisual(H.pos, false);
+  if (visual) curaVisual(H.pos, false);
 }
 // cura também quem está na dupla, no mesmo mapa, a até 10 m
 function curarDupla(frac, regen) {
@@ -1298,7 +1326,7 @@ function curaDruida() {
   if (!H.vivo || heroi.nome !== 'Druida' || ocupadaDr()) return false;
   const ev = META.Druida.clips.Cura;
   Dr.ocupado = T + heroi.anim.tocar('Cura', .06) * .85; Dr.preso = T + ev.heal_s;
-  agendar(ev.heal_s * .5, () => { if (heroi.nome === 'Druida' && H.vivo) ondaChao(H.pos, 1.2, .4, '#b8ff9a'); });
+  agendar(ev.heal_s * .5, () => { if (heroi.nome === 'Druida' && H.vivo) { ondaChao(H.pos, 1.2, .4, '#b8ff9a'); FX.subir(H.pos, 'cura', 8, .5, 'plus', 1, .2); } });
   agendar(ev.heal_s, () => { if (heroi.nome !== 'Druida' || !H.vivo) return; curar(H.vidaMax * .35, 5); curarDupla(.35, 5); });
   return true;
 }
@@ -1309,7 +1337,9 @@ function espinhosAnel(p, r, n) {
   for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + rr(-.1, .1), m = new THREE.Mesh(geoEspinhao, k % 2 ? matRaiz : matRaizV);
     const rr2 = r + rr(-.3, .3); m.position.set(Math.cos(a) * rr2, 0, Math.sin(a) * rr2); m.rotation.set(Math.sin(a) * .35, 0, -Math.cos(a) * .35); m.userData.h = rr(.8, 1.3); m.scale.set(1, .01, 1); g.add(m); }
   fx.push({g, t:0, dur:1.6, tipo:'espinhos'});
-  poeiraEm(p.clone().add(new THREE.Vector3(r, 0, 0)), 6, [.36, .3, .2]); poeiraEm(p.clone().add(new THREE.Vector3(-r, 0, 0)), 6, [.36, .3, .2]);
+  FX.onda(p, r + .5, 'natureza', .5, .3);
+  for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + rr(-.3, .3), q = p.clone().add(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
+    FX.detritos(q, 2, 'terra', .8); FX.poeira(q, 2, .3); if (k % 2) FX.folhas(q, 2, .3, 1); }
 }
 // 4: ira da floresta (suprema) — espinhos gigantes rompem em três anéis: 70 de dano, atordoa 2,5 s e cura 25% (também quem está na dupla)
 function iraFloresta() {
@@ -1317,11 +1347,12 @@ function iraFloresta() {
   const ev = META.Druida.clips.Ira, dur = heroi.anim.tocar('Ira', .06);
   Dr.ocupado = T + dur * .95; Dr.preso = T + dur * .9; H.iframes = ev.burst_s + .3;
   mensagem('Ira da floresta!', 1.4);
-  agendar(ev.touch_s, () => { if (heroi.nome === 'Druida' && H.vivo) { ondaChao(H.pos, 1.6, .5, '#7dff6a'); tremor = Math.max(tremor, .15); } });
+  agendar(ev.touch_s, () => { if (heroi.nome === 'Druida' && H.vivo) { ondaChao(H.pos, 1.6, .5, '#7dff6a'); tremor = Math.max(tremor, .15);
+    FX.circulo(H.pos, 6, 'natureza', 2.2, .5, .8); FX.folhas(H.pos, 10, .6, 1.4); } });
   agendar(ev.burst_s, () => {
     if (heroi.nome !== 'Druida' || !H.vivo) return;
     const c = H.pos.clone(), ja = new Set();
-    curar(H.vidaMax * .25); curarDupla(.25, 0); curaVisual(c, true);
+    curar(H.vidaMax * .25, 0, false); curarDupla(.25, 0); curaVisual(c, true);
     [[2, 10], [3.75, 16], [5.5, 22]].forEach(([r, n], k) => agendar(k * .16, () => {
       espinhosAnel(c, r, n); tremor = Math.max(tremor, .4);
       emVolta(c, r + .6, e => { if (ja.has(e)) return; ja.add(e); e.dano(70, false, false, '#b8ff9a'); e.atordoar(2.5); e.empurrar(c, 1.5); });
@@ -1332,7 +1363,7 @@ function iraFloresta() {
 function efeitosDruida(dt) {
   if (Dr.curaAte > T && H.vivo) {
     H.vida = Math.min(H.vidaMax, H.vida + H.vidaMax * .03 * dt);
-    if (Math.random() < .25) ALMAS.emitir({x:H.pos.x + rr(-.4, .4), y:rr(.2, 1.2), z:H.pos.z + rr(-.4, .4), vx:0, vy:rr(.6, 1.4), vz:0, vida:rr(.5, .9), s0:rr(.08, .14), s1:.02, c:[.7, 2.4, .9], a:.8});
+    FX.aura(H.pos, dt, 'cura', 7, .5, 'plus', .15, 1.1);
   }
   if (heroi.nome === 'Druida' && H.vivo && Math.random() < .05) { const p = pontoGema(); ALMAS.emitir({x:p.x, y:p.y, z:p.z, vx:rr(-.2, .2), vy:rr(.2, .6), vz:rr(-.2, .2), vida:rr(.4, .8), s0:.06, s1:.01, c:[.6, 2.4, 1.1], a:.8}); }
 }
@@ -1352,13 +1383,18 @@ const matTracer = new THREE.MeshBasicMaterial({color:new THREE.Color('#ffe08a').
 function tracer(a, b) {
   const len = a.distanceTo(b), m = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, len, 5).rotateX(Math.PI / 2), matTracer.clone());
   m.position.copy(a).lerp(b, .5); m.lookAt(b); scene.add(m); fx.push({g:m, t:0, dur:.09, tipo:'tracer'});
+  const n = Math.min(12, Math.ceil(len * 1.1));
+  for (let i = 1; i <= n; i++) { const q = a.clone().lerp(b, i / n);
+    FX.emitir('brilho', {x:q.x, y:q.y, z:q.z, vy:.3, vida:rr(.12, .22), s0:.14, s1:.03, forma:'dot', pal:'tiro', u0:.1, u1:.8, modo:'some', chao:false, atraso:i * .006}); }
 }
+// clarão de tiro (sem PointLight nova: as luzes vêm da reserva do vfx, então nenhum material recompila)
 function flash(p) {
-  const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.11, 0), brilho('#fff1b8', 3));
-  m.position.copy(p); m.add(new THREE.PointLight('#ffb54a', 6, 5, 2)); scene.add(m); fx.push({g:m, t:0, dur:.06, tipo:'flash'});
+  FX.clarao(p, .85, 'tiro', .1); FX.luz(p, 6, 5, .1);
+  FX.emitir('brilho', {x:p.x, y:p.y, z:p.z, vida:.13, s0:.55, s1:.12, forma:'star', rot:Math.random(), pal:'luz', chao:false});
 }
 function explodir(p, forte, meteoro, soVisual = false) {
-  explosoes.push({p:p.clone(), t0:T, forte});
+  FX.explosao(p, {r:meteoro ? 1.25 : forte ? 1.05 : .8, terra:!!meteoro, faiscas:meteoro ? 18 : undefined});
+  if (meteoro) explosoes.push({p:p.clone(), t0:T, forte}); // as pedras de lava e a fumaça do meteoro continuam no vfx
   if (meteoro || forte) queimado(p, meteoro ? 1.25 : .9);
   if (soVisual) { tremor = Math.max(tremor, meteoro ? .2 : .1); return; }
   const mult = Mg.buff > T ? 2 : 1, raio = meteoro ? 2.4 : 2.2, base = meteoro ? 70 : 42;
@@ -1373,6 +1409,7 @@ function efeitosFogo() {
   if (heroi.nome === 'Mago') { vfx.ignicao(T, H.pos, Mg.orbe, Mg.buffT0); if (H.vivo) vfx.meteoros(T, H.pos, Mg.buffT0, Mg.orbe, Mg.buff, 5); }
   for (const b of bolas) vfx.projetil(T, b.a, b.b, b.t0, b.t1, b.forte && b.rocha);
   for (let i = explosoes.length - 1; i >= 0; i--) { const e = explosoes[i]; if (T - e.t0 > 3.4) explosoes.splice(i, 1); else vfx.explosao(T, e.p, e.t0, e.forte); }
+  FX.luzes((p, f, a) => vfx.luz(p, f, a));
   vfx.fim(camera, renderer);
 }
 
@@ -2041,7 +2078,7 @@ function popXP(x, p) {
 // subiu de nível: vida e mana cheias, aviso com o bônus e com a habilidade que abriu
 function subiuNivel(n, de, para) {
   recalcular(); H.vida = H.vidaMax; H.mana = H.manaMax;
-  faiscasOuro(H.pos, 40, .9); mensagem('', 0);
+  faiscasOuro(H.pos, 40, .9); mensagem('', 0); FX.coluna(H.pos, .8, 4, 'luz', 1); FX.onda(H.pos, 2.4, 'ouro', .5);
   const b = $('#nivel'); b.classList.remove('sobe'); void b.offsetWidth; b.classList.add('sobe');
   const novas = [0, 1, 2, 3].filter(i => DESBLOQUEIO[i] > de && DESBLOQUEIO[i] <= para), k = para - de;
   $('#subiuNv').textContent = `${n} · nível ${para}`;
@@ -2665,8 +2702,9 @@ function efeitoRemoto(m) {
   if (r.heroi === 'Mago') {
     if (m.k === 0) { o.anim.tocar('Cast'); agendar(ck.Cast.release_s, () => { if (!ainda()) return; const a = o.sock('OrbSocket').getWorldPosition(new THREE.Vector3()), b = new THREE.Vector3(alvo.x, .55, alvo.z); bolas.push({a, b, t0:T, t1:T + a.distanceTo(b) / 13, forte:!!m.f, visual:true}); }); }
     else if (m.k === 1) { o.anim.tocar('CastArea'); agendar(ck.CastArea.impact_s, () => { if (ainda()) geloVisual(r.pos.clone().addScaledVector(frente(r.rot), .5)); }); }
-    else if (m.k === 2) o.anim.tocar('CastBuff');
-    else { o.anim.tocar('CastUltimate', .08); agendar(ck.CastUltimate.impact_s, () => { for (let k = 0; k < 18; k++) agendar(.15 + k * .15, () => meteoroVisual(alvo)); }); }
+    else if (m.k === 2) { o.anim.tocar('CastBuff'); agendar(ck.CastBuff.buff_s, () => { if (ainda()) buffFX(r.pos, o.sock('OrbSocket').getWorldPosition(new THREE.Vector3())); }); }
+    else { o.anim.tocar('CastUltimate', .08); FX.circulo(alvo, 5.6, 'fogo', ck.CastUltimate.impact_s + 3.6, .3, 1.1);
+      agendar(ck.CastUltimate.impact_s, () => { for (let k = 0; k < 18; k++) agendar(.15 + k * .15, () => meteoroVisual(alvo)); }); }
   } else if (r.heroi === 'Cowboy') {
     if (m.k === 0) { o.anim.tocar('Shoot'); const a = o.sock('MuzzleSocket').getWorldPosition(new THREE.Vector3()), b = a.clone().addScaledVector(frente(r.rot), Math.min(15, Math.max(2, d2(alvo, r.pos)))); b.y = a.y * .85; tracer(a, b); flash(a); }
     else if (m.k === 1) o.anim.tocar('Dodge', .06);
@@ -2677,7 +2715,8 @@ function efeitoRemoto(m) {
     if (m.k === 0) { const c = m.c || 0, clip = ['Slash1', 'Slash2', 'Slash3'][c]; o.anim.tocar(clip, .05);
       agendar(ck[clip].hit_s, () => { if (ainda()) arcoEspada(r.pos, r.rot + (c === 2 ? 0 : c ? .5 : -.5), c === 2 ? 2.5 : 2.1, c === 2 ? .5 : .95); }); }
     else if (m.k === 1) { o.anim.tocar('Taunt', .06); agendar(ck.Taunt.roar_s, () => { if (ainda()) rugido(r.pos, ck.Taunt.range_m); }); }
-    else if (m.k === 2) { o.anim.tocar('Charge', .05); agendar(ck.Charge.bash_s, () => { if (ainda()) ondaChao(r.pos.clone().addScaledVector(frente(r.rot), 1.1), 2, .35, '#ffe0a0'); }); }
+    else if (m.k === 2) { o.anim.tocar('Charge', .05); agendar(ck.Charge.bash_s, () => { if (!ainda()) return; const q = r.pos.clone().addScaledVector(frente(r.rot), 1.1);
+      ondaChao(q, 2, .35, '#ffe0a0'); FX.impacto(q.clone().setY(1), 'luz', 1.5, frente(r.rot)); FX.poeira(q, 6, .5); }); }
     else { o.anim.tocar('Spin', .05); ck.Spin.hits_s.forEach(ts => agendar(ts, () => { if (ainda()) arcoEspada(r.pos, Math.random() * 6.28, ck.Spin.range_m + .2, 1.9, '#cfe0ff', 1.05, .28, 9, .72); })); }
   } else if (r.heroi === 'Arqueira') {
     const arco = () => o.sock('ArrowRest').getWorldPosition(new THREE.Vector3());
@@ -2695,15 +2734,16 @@ function efeitoRemoto(m) {
       const d = new THREE.Vector3(alvo.x - q.x, 0, alvo.z - q.z); dispararFlecha(q, d.lengthSq() < .04 ? frente(r.rot) : d.normalize(), {dano:0, vel:17, alcance:13, espinho:true, visual:true}); }); }
     else if (m.k === 1) { o.anim.tocar('Raizes'); const c = noAlcanceDe(r.pos, alvo, 9, 0); agendar(ck.Raizes.impact_s, () => { if (ainda()) raizesVisual(c, 3, 16); }); }
     else if (m.k === 2) { o.anim.tocar('Cura', .06); agendar(ck.Cura.heal_s, () => { if (ainda()) curaVisual(r.pos, false); }); }
-    else { o.anim.tocar('Ira', .06); agendar(ck.Ira.burst_s, () => { if (!ainda()) return; const c = r.pos.clone(); curaVisual(c, true);
+    else { o.anim.tocar('Ira', .06); agendar(ck.Ira.burst_s, () => { if (!ainda()) return; const c = r.pos.clone(); curaVisual(c, true); FX.circulo(c, 6, 'natureza', 1.6, .5, 1.1); FX.folhas(c, 10, .6, 1.4);
       [[2, 10], [3.75, 16], [5.5, 22]].forEach(([rd, n], k) => agendar(k * .16, () => espinhosAnel(c, rd, n))); }); }
   } else {
     if (m.k === 0) { const c = m.c || 0, clip = ['Palm1', 'Palm2', 'Palm3'][c]; o.anim.tocar(clip, .05);
       agendar(ck[clip].hit_s, () => { if (!ainda()) return; const f = frente(r.rot);
-        if (c < 2) palmaFantasma(mao(c === 0 ? -1 : 1), f, r.ouro ? 1.25 : .9, r.ouro ? 2.2 : 1.6, .3); else { palmaFantasma(mao(-1).add(mao(1)).multiplyScalar(.5), f, 1.6, 2.2, .38); ondaChao(r.pos.clone().addScaledVector(f, 1.3), 1.8, .35); } }); }
+        if (c < 2) { palmaFantasma(mao(c === 0 ? -1 : 1), f, r.ouro ? 1.25 : .9, r.ouro ? 2.2 : 1.6, .3); FX.impacto(mao(c === 0 ? -1 : 1).addScaledVector(f, 1.2), 'ouro', .8, f); }
+        else { palmaFantasma(mao(-1).add(mao(1)).multiplyScalar(.5), f, 1.6, 2.2, .38); ondaChao(r.pos.clone().addScaledVector(f, 1.3), 1.8, .35); FX.impacto(mao(-1).add(mao(1)).multiplyScalar(.5).addScaledVector(f, 1.6), 'ouro', 1.6, f); } }); }
     else if (m.k === 1) { o.anim.tocar('Flurry', .05); ck.Flurry.hits_s.forEach((ts, k) => { if (k % 2) return; agendar(ts, () => { if (ainda()) palmaFantasma(mao(k % 4 ? 1 : -1), frente(r.rot).applyAxisAngle(Y, rr(-.3, .3)), rr(.5, .7), rr(1.6, 2.3), .22); }); }); }
-    else if (m.k === 2) { o.anim.tocar('Leap', .05); agendar(ck.Leap.land_s, () => { const p = r.pos.clone().addScaledVector(frente(r.rot), .45); marcaPalma(p, r.rot, 2.7); ondaChao(p, 3.4, .5); poeiraEm(p, 30, [.42, .34, .22]); }); }
-    else { o.anim.tocar('Golden', .06); agendar(ck.Golden.burst_s, () => { if (!ainda()) return; pilarOuro(r.pos); ondaChao(r.pos, 5.2, .6); faiscasOuro(r.pos, 50, 1.1); }); }
+    else if (m.k === 2) { o.anim.tocar('Leap', .05); agendar(ck.Leap.land_s, () => { const p = r.pos.clone().addScaledVector(frente(r.rot), .45); marcaPalma(p, r.rot, 2.7); ondaChao(p, 3.4, .5); poeiraEm(p, 30); saltoFX(p, !!r.ouro); }); }
+    else { o.anim.tocar('Golden', .06); agendar(ck.Golden.burst_s, () => { if (!ainda()) return; pilarOuro(r.pos); ondaChao(r.pos, 5.2, .6); faiscasOuro(r.pos, 50, 1.1); douradoFX(r.pos); }); }
   }
 }
 // ---- monstros: o anfitrião manda a foto (com o mapa), quem entrou segue
@@ -2823,7 +2863,7 @@ function geloVisual(c) {
   const anel = new THREE.Mesh(new THREE.TorusGeometry(1, .05, 4, 32).rotateX(Math.PI / 2), brilho('#bfeaff', 1.6)); anel.material.transparent = true; g.add(anel);
   const mg = new THREE.MeshLambertMaterial({color:'#9fdcff', emissive:'#2a6a9a', emissiveIntensity:.8});
   for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, r = 1.2 + (k % 3) * .55; const s = new THREE.Mesh(new THREE.ConeGeometry(.12, .55, 4), mg); s.position.set(Math.cos(a) * r, .2, Math.sin(a) * r); s.rotation.set(.25 * Math.sin(a), 0, -.25 * Math.cos(a)); g.add(s); }
-  fx.push({g, anel, t:0, dur:1.4, tipo:'gelo'});
+  fx.push({g, anel, t:0, dur:1.4, tipo:'gelo'}); geloFX(c);
 }
 function meteoroVisual(alvo) {
   const a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * 5.2, ponto = new THREE.Vector3(alvo.x + Math.cos(a) * r, .4, alvo.z + Math.sin(a) * r);
@@ -3157,10 +3197,14 @@ function atualizar(dt) {
   const ck = META[heroi.nome].clips;
   if (cow && C.esq) {
     const e = C.esq; e.t += dt; const u = Math.min(1, Math.max(0, (e.t - .06) / (e.dur * .78))); const s = 4.3 * u * u * (3 - 2 * u);
-    H.pos.copy(e.de).addScaledVector(e.dir, s); H.vel = 0; if (e.t >= e.dur) C.esq = null;
+    H.pos.copy(e.de).addScaledVector(e.dir, s); H.vel = 0;
+    if (u > 0 && u < 1 && Math.random() < .8) FX.emitir('brilho', {x:H.pos.x + rr(-.2, .2), y:rr(.5, 1.5), z:H.pos.z + rr(-.2, .2), vx:-e.dir.x * 3, vz:-e.dir.z * 3, arr:4, vida:.24, s0:.36, s1:.1,
+      forma:'streak', estica:6, orienta:true, pal:'vento', a:.6, modo:'some'});
+    if (e.t >= e.dur) { C.esq = null; FX.poeira(H.pos, 5, .4, 'poeira', .8); }
   } else if (monge && Mo.salto) {
     const s = Mo.salto; s.t += dt; const u = Math.min(1, Math.max(0, (s.t - s.ta) / (s.tb - s.ta)));
     H.pos.copy(s.de).lerp(s.para, u * u * (3 - 2 * u)); H.vel = 0; if (s.t >= s.dur) Mo.salto = null;
+    if (u > 0 && u < 1) FX.rastro(H.pos.clone().setY(1.1), 'ouro', Math.random() < .3 ? 'star' : 'puff', .26, 1);
   } else if (guer && Gu.investida) passoInvestida(dt);
   else if (arq && Ar.recuo) passoRecuo(dt);
   else if (H.vivo) {
@@ -3194,9 +3238,13 @@ function atualizar(dt) {
   }
   for (let i = bolas.length - 1; i >= 0; i--) {
     const b = bolas[i], u = Math.min(1, (T - b.t0) / (b.t1 - b.t0)), pos = b.a.clone().lerp(b.b, u);
+    if (u < 1) { const q = pos.clone(); q.y += Math.sin(Math.PI * u) * .22 * b.a.distanceTo(b.b) / 6;
+      FX.rastro(q, 'fogo', Math.random() < .5 ? 'hex' : 'puff', b.rocha ? .42 : b.forte ? .3 : .22, b.rocha ? 2 : 1, true);
+      if (Math.random() < .35) FX.rastro(q, 'brasa', 'dot', .1, 1); }
     const hit = !b.meteoro && esqs.find(g => !g.morto && g.estado !== 'subindo' && Math.hypot(g.g.position.x - pos.x, g.g.position.z - pos.z) < g.T.raio + .25);
     if (hit || u >= 1) { if (u < 1) { b.b.copy(pos); b.t1 = T; } explodir(new THREE.Vector3(pos.x, .55, pos.z), b.forte, b.meteoro, b.visual); bolas.splice(i, 1); }
   }
+  if (mago && H.vivo && Mg.buff > T) FX.aura(H.pos, dt, 'brasa', 8, .6, 'dot', .09, 1.6);
   atualizarDinamites(); atualizarChuva(); efeitosMonge(dt); efeitosGuerreiro(dt); efeitosDruida(dt); atualizarFlechas(dt); flechaNaMao();
   atualizarPortais(); checarPortais();
   if (H.vivo) H.mana = Math.min(H.manaMax, H.mana + EST.regen * dt);
@@ -3215,9 +3263,10 @@ function atualizar(dt) {
     else if (e.tipo === 'gelo') { e.anel.scale.setScalar(.4 + Math.min(1, u * 3) * 2.4); e.anel.material.opacity = 1 - u; if (u > .7) e.g.scale.setScalar(Math.max(.01, (1 - u) / .3)); }
     else if (e.tipo === 'arco') { e.m.material.opacity = Math.min(1, u * 10) * (1 - u) * (e.giro ? .55 : .9); e.g.scale.setScalar(1 + .18 * u); if (e.giro) e.g.rotation.y += e.giro * dt; }
     else if (e.tipo === 'sobe') { e.g.position.copy(e.de); e.g.position.y += 16 * u * u + 2 * u; e.g.scale.setScalar(Math.max(.01, 1 - .6 * u));
-      if (!semTela && Math.random() < .8) ALMAS.emitir({x:e.g.position.x, y:e.g.position.y, z:e.g.position.z, vx:0, vy:-.5, vz:0, vida:.4, s0:.14, s1:.02, c:[2.4, 2, .9], a:.9}); }
+      FX.rastro(e.g.position, 'ouro', 'puff', .3, 2); if (Math.random() < .3) FX.rastro(e.g.position, 'luz', 'star', .4, 1); }
     else if (e.tipo === 'marcaChuva') { const k = Math.min(1, e.t * 4) * Math.min(1, (e.dur - e.t) * 2); e.m.material.opacity = .85 * k; e.g.children[1].material.opacity = .1 * k; e.g.rotation.y += dt * .3; }
     else if (e.tipo === 'cai') { const q = Math.min(1, e.t / .32); e.g.position.set(e.p.x + .6 * (1 - q), e.chao + (8 - e.chao) * (1 - q), e.p.z - .4 * (1 - q));
+      if (q < 1) FX.rastro(e.g.position, 'luz', 'dot', .12, 1);
       if (q >= 1 && !e.bateu) { e.bateu = true; impactoFlecha(e); } if (u > .85) e.g.scale.setScalar(Math.max(.01, (1 - u) / .15)); }
     else if (e.tipo === 'raizes') { const sobe = Math.min(1, u / .1), desce = u > .82 ? (1 - u) / .18 : 1;
       for (const c of e.g.children) if (c.userData.h) { const w = c.userData.w || 1; c.scale.set(w, Math.max(.01, c.userData.h * sobe * desce), w); } e.anel.material.opacity = (1 - u) * .8; }
@@ -3232,7 +3281,7 @@ function atualizar(dt) {
       if (u > 3) { k.voando = 0; k.volta = T + 20; k.g.visible = false; }
     } else if (!k.g.visible && T > k.volta && Math.hypot(k.casa.x - H.pos.x, k.casa.z - H.pos.z) > 9) { k.g.position.copy(k.casa); k.g.rotation.set(0, k.r, 0); k.g.visible = true; }
   }
-  ALMAS.update(dt); POEIRA.update(dt);
+  ALMAS.update(dt); POEIRA.update(dt); FX.update(dt * lento);
   // relâmpago de vez em quando
   if (CFG.raios && T > proxRaio) { raioT = .55; proxRaio = T + rr(14, 26); }
   raioT = Math.max(0, raioT - dt);
@@ -3287,7 +3336,7 @@ function desenhar(dt) {
   if (Math.abs(ceuSangue - ceuMostrado) > .004) { ceuMostrado = ceuSangue; $('#ceu').style.opacity = ceuSangue.toFixed(3); $('#ceuTint').style.opacity = ceuSangue.toFixed(3); }
   luzHeroi.position.set(H.pos.x, 2.6, H.pos.z + .6);
   luzesDoCenario(dt);
-  efeitosFogo();
+  efeitosFogo(); FX.desenhar(camera, renderer);
   composer.render(dt);
   const w = canvas.clientWidth, h = canvas.clientHeight;
   for (let i = pops.length - 1; i >= 0; i--) {
@@ -3358,7 +3407,7 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
     mapa:() => MAPA_ID, viajar, viajando:() => VIAGEM.ativa, MAPAS, INIMIGOS, cfg:() => CFG,
     palmas, cemPalmas, saltoPalma, corpoDourado,
     inv:{save:() => SAVE, pegar, vender, destinoSaque, preco, abrir:abrirInv, fechar:fecharInv, equiparDe, desequipar, criarDrop, soltar:soltarLoot, montar, recalcular, est:() => EST, drops, ganharXP, podeUsar, premioId, ITENS, ITKIT, saveNovo:() => { SAVE = saveNovo(); recalcular(); }},
-    pronto, liberada, DESBLOQUEIO, tpl,
+    pronto, liberada, DESBLOQUEIO, tpl, META, FX,
     olhoMorto, novaNoite, ferir, reviver, T:() => T, alternarPausa, setDist:d => dist = d, congelar:v => congelado = v, passo, simular, semRecarga:v => semRecarga = v,
     renderer, scene, camera, noite:() => noite, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, bloom},
     auto:{AUTO, alternar:alternarAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};

@@ -156,6 +156,8 @@ function criarVFX(THREE, cena, op) {
   }
   // ---------------------------------------------------------------- API
   const api = {
+    // luz pedida por outros efeitos (vale até o fim do quadro)
+    luz(p, intensidade, alcance) { luz(loc(p, 4), intensidade, alcance); },
     inicio() {
       F.n = 0; S.n = 0; luzesUsadas = 0;
       for (const p of [meteoros, detritos, aneis, marcas, brilhos]) p.usados = 0;

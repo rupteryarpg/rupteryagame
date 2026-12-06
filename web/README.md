@@ -121,6 +121,26 @@ só o herói que estava em uso.
 Os números ficam em `DESC`, `HABS`, `CUSTO` e `BASE_HEROI`, em `src/main.js`. A caçada **Novos caminhos** pede
 10 monstros com cada um dos três heróis novos.
 
+### Efeitos das habilidades
+
+Os efeitos seguem o estilo do POLYGON Particle FX da Synty (`src/vfx/polyfx.js`): bolinhas de cor chapada com sombra
+de desenho, hexágonos, estrelinhas de quatro pontas, faíscas esticadas na direção do movimento, folhas, cruzinhas de
+cura, anéis de choque no chão, círculos mágicos com runas, colunas de luz, clarões e cortes em meia-lua. As cores vêm
+de paletas em degradê (o fogo vai de branco a amarelo, laranja, vermelho e escuro, e vira fumaça).
+
+| Herói | O que aparece |
+|---|---|
+| Mago | rastro de labaredas na bola de fogo e explosão em bolinhas; círculo de gelo com estilhaços e neve; círculo de fogo e brasas nos orbes; círculo vermelho gigante na chuva de meteoros |
+| Cowboy | clarão, faíscas e fumacinha no cano; rastro do tiro; faíscas no acerto (vermelhas e com estrelas no tiro na cabeça); poeira e vento no mortal; explosão da dinamite com fumaça e terra; círculo vermelho sob cada alvo do olho morto |
+| Monge | estrelas e faíscas douradas nas palmas; rastro dourado no salto e círculo dourado na queda; coluna, círculo e explosão de ouro no corpo dourado, com estrelinhas em volta enquanto dura |
+| Guerreiro | meia-lua de aço que varre e afina; faíscas e estrelas no escudo; ondas e círculo vermelhos no provocar; vento e poeira na investida e no redemoinho |
+| Arqueira | rastro claro nas flechas (dourado no tiro de recuo); leque de luz; círculo de runas dourado onde a chuva cai; poeira e folhas no salto |
+| Druida | rastro verde e folhas no espinho; círculo verde, terra e folhas nas raízes; coluna verde com cruzinhas na cura; círculo de 6 m e anéis de espinhos com folhas na ira da floresta |
+
+Todas as partículas cabem em dois draw calls. Os clarões pedem luz à reserva que o jogo já tem (nenhuma luz nova é
+criada no meio da caçada, então os materiais não recompilam a cada tiro). Quem está na dupla vê os mesmos efeitos, e
+com a aba em segundo plano nenhuma partícula é criada.
+
 ### Experiência e níveis
 
 Cada monstro que cai dá experiência ao herói em uso (aparece um "+18 XP" roxo em cima dele); a barra dourada do
