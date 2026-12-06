@@ -3309,14 +3309,14 @@ function atacarAuto(alvo, vivos) {
     if (Mg.ocupado > T) return;
     if (usa(1) && ate(2.8) >= min(1)) { mirar(p); usar(1); return; }
     if (usa(2) && Mg.buff <= T && ate(12) >= min(2)) { usar(2); return; }
-    if (usa(3)) { const g = grupoAuto(vivos, 8); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
+    if (usa(3)) { const g = grupoAuto(vivos, ALCANCE.Mago.habilidades[3]); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
     if (d < ALCANCE.Mago.basico) { mirar(p); usar(0); }
   } else if (n === 'Cowboy') {
     if (C.esq || C.acao > T) return;
     if (usa(1) && ate(2.1) >= min(1)) { const f = direcaoAuto(fugaAuto(vivos), vivos, 1.6); H.mira.copy(H.pos).addScaledVector(f, 4); usar(1); return; }
     if (C.recarga > 0) return;
-    if (usa(3) && ate(ALCANCE.Cowboy.habilidades[2]) >= min(3)) { mirar(p); usar(3); return; }
-    if (usa(2)) { const g = grupoAuto(vivos, 10, 3); if (g && g.n >= min(2)) { mirar(g.p); usar(2); return; } }
+    if (usa(3) && ate(ALCANCE.Cowboy.habilidades[3]) >= min(3)) { mirar(p); usar(3); return; }
+    if (usa(2)) { const g = grupoAuto(vivos, ALCANCE.Cowboy.habilidades[2], 3); if (g && g.n >= min(2)) { mirar(g.p); usar(2); return; } }
     if (d < ALCANCE.Cowboy.basico) { mirar(p); usar(0); }
   } else if (n === 'Guerreiro') {
     if (ocupadoGu()) return;
@@ -3327,8 +3327,8 @@ function atacarAuto(alvo, vivos) {
   } else if (n === 'Arqueira') {
     if (ocupadaAr()) return;
     if (usa(1) && ate(2.6) >= min(1)) { let q = p, md = 1e9; for (const e of vivos) { const de = d2(e.g.position, H.pos); if (de < md) { md = de; q = e.g.position; } } mirar(q); usar(1); return; }
-    if (usa(3)) { const g = grupoAuto(vivos, 13, 3); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
-    if (usa(2) && d < 12) {
+    if (usa(3)) { const g = grupoAuto(vivos, ALCANCE.Arqueira.habilidades[3], 3); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
+    if (usa(2) && d < ALCANCE.Arqueira.habilidades[2]) {
       const f = vTmp.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize().clone(), cosc = Math.cos(28 * Math.PI / 180);
       const leque = vivos.filter(e => { const v = new THREE.Vector3(e.g.position.x - H.pos.x, 0, e.g.position.z - H.pos.z), dd = v.length(); return dd < ALCANCE.Arqueira.habilidades[2] && v.normalize().dot(f) > cosc; }).length;
       if (leque >= min(2)) { mirar(p); usar(2); return; }
