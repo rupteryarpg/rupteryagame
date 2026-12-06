@@ -232,10 +232,8 @@ for i, (x, z) in enumerate(COVAS_RASAS):
     if i % 3 != 1:
         put('SM_Prop_Gravestone_Broken_01', x + rnd.uniform(-0.25, 0.25), z - 1.05, rnd.uniform(-0.16, 0.16), s=rnd.uniform(0.72, 0.88))
 
-# Ambient skeletons wander outside the central precinct; they are visual roamers, not wave enemies.
-ERRANTES = [dict(x=-22, z=-19, r=0.8, alcance=4.5), dict(x=22, z=-19, r=2.4, alcance=4.5),
-            dict(x=-22, z=19, r=1.4, alcance=4.5), dict(x=22, z=20, r=4.1, alcance=4.5),
-            dict(x=-36, z=8, r=0.3, alcance=4.0), dict(x=36, z=-5, r=3.0, alcance=4.0)]
+# Six roaming NPCs begin by rising from separate graves in the four outer plots.
+PATRULHAS = [dict(cova=i) for i in (14, 18, 22, 26, 1, 5)]
 
 # Scattered dead trees, rocks and bushes give the larger grounds a broken, overgrown edge.
 for _ in range(124):
@@ -257,7 +255,7 @@ for x in range(-52, 53, 2):
                                      r=round(rnd.choice([0, P2, math.pi, -P2]), 4)))
 mapa['tiles'] = central_tiles + outside_expanded
 mapa['itens'].extend(items[itens_originais:])
-mapa['errantes'] = ERRANTES
+mapa['patrulhas'] = PATRULHAS
 
 # Rebuild collisions around the translated props and the single central crypt.
 raios = {'SM_Prop_Statue_Angel': 0.55, 'SM_Prop_Cage_Gibbet': 0.25, 'SM_Env_Tree_Dead': 0.38,

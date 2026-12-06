@@ -55,8 +55,8 @@ button.on{background:var(--osso);color:var(--breu)}
 #buffBox.provoca{color:#ff8a6a}#buffBox.provoca .buffbar i{background:linear-gradient(90deg,#8a1a0e,#ff6a4a)}
 #buffBox.cura{color:#8cf08a}#buffBox.cura .buffbar i{background:linear-gradient(90deg,#1f6a14,#9dff8a)}
 #buffBox.veneno{color:#c2ff6a}#buffBox.veneno .buffbar i{background:linear-gradient(90deg,#2f6a12,#c8ff5a)}
-#onda{right:12px;top:12px;padding:7px 13px;text-align:right;font-size:14px;white-space:nowrap}
-#onda b{display:block;font:600 24px/1.05 "Grenze Gotisch",serif;color:var(--fantasma)}
+#campo{right:12px;top:12px;padding:7px 13px;text-align:right;font-size:14px;white-space:nowrap}
+#campo b{display:block;font:600 24px/1.05 "Grenze Gotisch",serif;color:var(--fantasma)}
 #habs{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:14px}
 .hab{position:relative;width:74px;min-height:66px;padding:6px 4px 5px;border-radius:10px;display:flex;flex-direction:column;align-items:center;gap:2px;
   text-align:center;line-height:1.05;overflow:hidden}
@@ -223,7 +223,7 @@ body.toque #habs{display:none}
   .barra.xp{height:10px}.barra.xp span{font-size:8.5px}
   #bolsaBtn{top:118px}#bolsaBtn>span:nth-child(2){display:none}#montarBtn{top:170px}#montarBtn>span:nth-child(2){display:none}
   #herois{margin-top:6px;gap:4px;grid-template-columns:repeat(4,minmax(0,1fr))}#herois button{min-height:28px;padding:3px 2px;font-size:12px}
-  #onda{top:12px;right:12px;padding:5px 10px}#onda b{font-size:19px}#onda{font-size:12.5px}
+  #campo{top:12px;right:12px;padding:5px 10px}#campo b{font-size:19px}#campo{font-size:12.5px}
   #painel{width:auto;right:12px;bottom:auto;top:76px;max-width:186px;padding:4px}
   #painel summary{min-height:30px;padding:4px 10px}
   #teclas{display:none}
