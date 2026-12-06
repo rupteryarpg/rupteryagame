@@ -1851,7 +1851,7 @@ class Esq {
     if (origem) {
       origem.livre = T + 6;
       if (this.cova) this.cova.ocupante = null;
-      if (!this.boneco) renascimentos.push({origem, tipo:this.tipo, patrulha:this.patrulha, em:T + 8});
+      if (!this.boneco) renascimentos.push({origem, tipo:this.tipo, patrulha:this.patrulha, em:T + 20});
     }
   }
   atacar() {
@@ -1993,6 +1993,23 @@ function heroiOcupado() {
     || (n === 'Guerreiro' && (ocupadoGu() || Gu.postura > T)) || (n === 'Arqueira' && ocupadaAr()) || (n === 'Druida' && ocupadaDr())
     || (n === 'Ninja' && ocupadoNj());
 }
+function gastarDurabilidadeArmadura(dano) {
+  const eq = SAVE.equip[heroi.nome]; let quebrou = false;
+  for (const [slot, id] of Object.entries(eq)) if (id && ehArmadura(slot, id)) {
+    const antes = durabilidadeItem(id), depois = Math.max(0, antes - Math.max(1, Math.ceil(dano / 30)));
+    if (depois !== antes) SAVE.durabilidade[id] = depois;
+    if (antes > 0 && depois === 0) { quebrou = true; mensagem(`${ITENS[id].nome} quebrou! Repare na mochila com ouro.`, 2.4); }
+  }
+  if (Object.keys(eq).some(slot => eq[slot] && ehArmadura(slot, eq[slot]))) {
+    salvar(); marcarInv();
+    if (quebrou) recalcular();
+  }
+}
+function perderXPNaMorte() {
+  const nv = SAVE.nivel[heroi.nome], perda = Math.min(nv.xp, Math.max(1, Math.floor(precisa(nv.lv) * .1)));
+  nv.xp = Math.max(0, nv.xp - perda); hudNivel(); salvar();
+  if (perda) mensagem(`Você morreu e perdeu ${perda} XP.`, 2.4);
+}
 function ferir(n, de) {
   if (!H.vivo) return;
   if (H.iframes > 0) { pop('esquivou!', H.pos, '#9fd0ff'); return; }
@@ -2001,7 +2018,8 @@ function ferir(n, de) {
   if (ouro) n = Math.max(1, Math.round(n * .3));
   if (postura) n = Math.max(1, Math.round(n * POSTURA_DEF));
   H.vida = Math.max(0, H.vida - n); pop('-' + n, H.pos, ouro ? '#ffd36a' : postura ? '#ffb08a' : '#ff8a7a'); feridaT = ouro ? .12 : postura ? .2 : .35;
-  if (H.vida <= 0) { H.vivo = false; heroi.anim.tocar('Die', .08); C.esq = null; Mo.salto = null; if (Mo.douradoOn) fimDourado(false); Mg.buff = Math.min(Mg.buff, T); soltarDinamite();
+  gastarDurabilidadeArmadura(n);
+  if (H.vida <= 0) { perderXPNaMorte(); H.vivo = false; heroi.anim.tocar('Die', .08); C.esq = null; Mo.salto = null; if (Mo.douradoOn) fimDourado(false); Mg.buff = Math.min(Mg.buff, T); soltarDinamite();
     Gu.investida = null; Gu.giro = null; Gu.postura = Math.min(Gu.postura, T); Ar.recuo = null; Dr.curaAte = Math.min(Dr.curaAte, T); pararNinja();
     $('#morto').style.display = 'block'; mensagem('', 0); lento = 1; }
   else if (!heroiOcupado()) heroi.anim.tocar('Hit', .06);
@@ -2352,13 +2370,14 @@ function saveNovo() {
       Monge:{arma:'faixas', peito:'tunica_acafrao', pes:'sapatos_pano', colar:'colar_contas'},
       Guerreiro:{arma:'espada_longa', cabeca:'elmo_penacho', peito:'cota_malha'}, Arqueira:{arma:'arco_longo', cabeca:'capuz_bosque', peito:'corpete_couro'},
       Druida:{arma:'cajado_galho', cabeca:'coroa_chifres', peito:'vestido_folhas'}, Ninja:{arma:'adagas_gemeas', cabeca:'capuz_ninja', peito:'gi_noturno'}},
-    nivel:Object.fromEntries(HEROIS.map(n => [n, {lv:1, xp:0}])), pets:[], montarias:[], pet:null, montaria:null, heroi:'Mago',
+    nivel:Object.fromEntries(HEROIS.map(n => [n, {lv:1, xp:0}])), durabilidade:{}, pets:[], montarias:[], pet:null, montaria:null, heroi:'Mago',
     cacadas:{}, stats:{abatidos:Object.fromEntries(HEROIS.map(n => [n, 0])), tipos:{}, supremas:0, vendas:{n:0, ouro:0}}, auto:regrasPadrao(), mapa:'cidade'};
 }
 let SAVE = (() => {
   try { const t = localStorage.getItem(SAVE_K); if (t) { const v = JSON.parse(t); if (v && v.v === 1 && Array.isArray(v.mochila)) return v; } } catch (e) {}
   return saveNovo();
 })();
+SAVE.durabilidade ||= {};
 ajustarRegras();
 let sujo = false, proxSalvar = 0;
 function salvar(ja) { sujo = true; if (ja) gravar(); }
@@ -2376,10 +2395,20 @@ async function carregarAtlas() {
 // ---- atributos
 let EST = {vidaMax:100, manaMax:100, danoBase:30, dano:0, defesaBase:0, defesa:0, vel:0, regen:5};
 function somar(st, alvo) { for (const [k, v] of Object.entries(st || {})) alvo[k] = (alvo[k] || 0) + v; }
+function durabilidadeItem(id) { return Math.max(0, Math.min(100, Number(SAVE.durabilidade?.[id] ?? 100))); }
+function ehArmadura(slot, id) { return ['cabeca', 'peito', 'pernas', 'pes'].includes(slot) || (slot === 'secundaria' && (ITENS[id]?.st?.defesa || 0) > 0); }
+function custoReparo(id, falta) {
+  const fator = {comum:.15, incomum:.25, raro:.4, epico:.65, lendario:.9}[ITENS[id]?.rar] || .15;
+  return Math.max(1, Math.ceil(Math.max(0, falta) * fator));
+}
 function statsDe(n, comMontaria = montado) {
   const lv = SAVE.nivel[n].lv, base = BASE_HEROI[n];
   const t = {vida:0, mana:0, dano:0, danoBase:0, defesa:0, vel:0, regen:0};
-  for (const id of Object.values(SAVE.equip[n])) if (id) somar(ITENS[id].st, t);
+  for (const [slot, id] of Object.entries(SAVE.equip[n])) if (id) {
+    const st = ITENS[id].st || {};
+    if (ehArmadura(slot, id) && durabilidadeItem(id) <= 0) { const {defesa, ...resto} = st; somar(resto, t); }
+    else somar(st, t);
+  }
   if (SAVE.pet) somar(ITENS[SAVE.pet].st, t);
   if (comMontaria && SAVE.montaria) somar(ITENS[SAVE.montaria].st, t);
   const danoBase = base.danoBase + (lv - 1) * base.danoPorNivel + t.danoBase;
@@ -2474,6 +2503,17 @@ function desequipar(slot, para = -1) {
   if (i < 0) { avisoInv('A mochila está cheia.'); return false; }
   SAVE.mochila[i] = {id, n:1}; eq[slot] = null; recalcular(); salvar(); return true;
 }
+function repararItemSelecionado() {
+  if (!selInv) return false;
+  const eq = SAVE.equip[heroi.nome], id = selInv.f === 'e' ? eq[selInv.k] : SAVE.mochila[selInv.k]?.id;
+  const slot = selInv.f === 'e' ? selInv.k : ITENS[id]?.tipo;
+  if (!id || !ehArmadura(slot, id)) { avisoInv('Este item não tem durabilidade.'); return false; }
+  const dur = durabilidadeItem(id), custo = custoReparo(id, 100 - dur);
+  if (dur >= 100) { avisoInv('A armadura já está inteira.'); return false; }
+  if (SAVE.ouro < custo) { avisoInv(`Faltam ${custo - SAVE.ouro} ouro para reparar.`); return false; }
+  SAVE.ouro -= custo; SAVE.durabilidade[id] = 100; $('#ouroN').textContent = SAVE.ouro;
+  recalcular(); salvar(); marcarInv(); mensagem(`${ITENS[id].nome} reparado por ${custo} ouro.`, 1.8); return true;
+}
 function usarDe(i) {
   const s = SAVE.mochila[i]; if (!s) return false;
   const it = ITENS[s.id]; if (it.tipo !== 'consumivel') return false;
@@ -2531,6 +2571,11 @@ const geoAro = new THREE.RingGeometry(.3, .4, 28).rotateX(-Math.PI / 2), geoFeix
 function criarDrop(id, p) {
   const it = ITENS[id], cor = new THREE.Color(RAR[it.rar].cor), g = new THREE.Group();
   const m = malhaItem(it.ic, it.tipo === 'arma' ? .75 : .52); m.position.y = .55; g.add(m);
+  const placa = document.createElement('canvas'); placa.width = 256; placa.height = 64;
+  const ctx = placa.getContext('2d'); ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = RAR[it.rar].cor; ctx.shadowBlur = 18; ctx.fillStyle = RAR[it.rar].cor; ctx.fillText(RAR[it.rar].nome.toUpperCase(), 128, 32);
+  const rotulo = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(placa), transparent:true, depthWrite:false, toneMapped:false}));
+  rotulo.scale.set(1.7, .42, 1); rotulo.position.y = 1.75; g.add(rotulo);
   const aro = new THREE.Mesh(geoAro, new THREE.MeshBasicMaterial({color:cor.clone().multiplyScalar(1.6), transparent:true, opacity:.8, depthWrite:false,
     blending:THREE.AdditiveBlending, toneMapped:false})); aro.position.y = .05; g.add(aro);
   if (['raro', 'epico', 'lendario'].includes(it.rar)) {
@@ -2538,7 +2583,7 @@ function criarDrop(id, p) {
       blending:THREE.AdditiveBlending, toneMapped:false, side:THREE.DoubleSide})); f.position.y = 1.3; g.add(f);
   }
   g.position.set(p.x + rr(-.45, .45), 0, p.z + rr(-.45, .45)); resolver(g.position, .2);
-  scene.add(g); drops.push({id, g, m, aro, t0:T});
+  scene.add(g); drops.push({id, g, m, aro, rotulo, t0:T});
 }
 let avisoCheia = 0;
 function atualizarDrops(dt) {
@@ -2546,6 +2591,7 @@ function atualizarDrops(dt) {
   for (let i = drops.length - 1; i >= 0; i--) {
     const d = drops[i], u = T - d.t0;
     d.m.position.y = .55 + .08 * Math.sin(T * 3 + i); d.m.rotation.y += dt * 1.3; d.aro.material.opacity = .55 + .3 * Math.sin(T * 4 + i);
+    if (d.rotulo) d.rotulo.position.y = 1.75 + .06 * Math.sin(T * 2.5 + i);
     const dist = Math.hypot(d.g.position.x - H.pos.x, d.g.position.z - H.pos.z);
     let fora = u > 60;
     if (!fora && H.vivo && dist < raio && u > .5) {
@@ -2553,7 +2599,7 @@ function atualizarDrops(dt) {
       else if (pegar(d.id, 1)) { const it = ITENS[d.id]; pop('+ ' + it.nome, d.g.position, RAR[it.rar].cor, it.rar !== 'comum'); fora = true; }
       else if (T > avisoCheia) { mensagem('Mochila cheia', 1.2); avisoCheia = T + 4; }
     }
-    if (fora) { scene.remove(d.g); d.g.traverse(o => { if (o.material && !matDoKit(o.material)) o.material.dispose?.(); }); drops.splice(i, 1); }
+    if (fora) { scene.remove(d.g); d.g.traverse(o => { if (o.material && !matDoKit(o.material)) { o.material.map?.dispose?.(); o.material.dispose?.(); } }); drops.splice(i, 1); }
   }
 }
 const matDoKit = m => MAT_KIT.has(m);
@@ -2634,11 +2680,15 @@ function htmlDetalhe() {
   if (selInv.f === 'e') acoes = `<button class="prim" data-acao="tirar">Desequipar</button>`;
   else if (it.tipo === 'consumivel') acoes = `<button class="prim" data-acao="usar">Usar</button>`;
   else if (SLOT_TIPO[slotTipo]) acoes = `<button class="prim" data-acao="equipar" ${podeUsar(id) ? '' : 'disabled'}>Equipar</button>`;
+  const armadura = ehArmadura(selInv.f === 'e' ? selInv.k : it.tipo, id);
+  const dur = durabilidadeItem(id), custo = custoReparo(id, 100 - dur);
+  const durHtml = armadura ? `<li class="mais">Durabilidade: <b>${dur}/100</b>${dur === 0 ? ' · defesa desativada' : ''}</li>` : '';
+  if (armadura && dur < 100) acoes += `<button class="prim" data-acao="reparar" ${SAVE.ouro < custo ? 'disabled' : ''}>Reparar · ${custo} ouro</button>`;
   if (selInv.f === 'm') { const q = SAVE.mochila[selInv.k]?.n || 1; acoes += `<button data-acao="vender">Vender${q > 1 ? ' ×' + q : ''} · ${preco(id) * q} ouro</button><button data-acao="excluir">Excluir${q > 1 ? ' ×' + q : ''}</button>`; }
   const usar = it.usar ? `<li class="mais">${it.usar.vida >= 999 ? 'Vida e mana cheias' : [it.usar.vida && `+${it.usar.vida} vida`, it.usar.mana && `+${it.usar.mana} mana`].filter(Boolean).join(' · ')}${it.usar.xp ? ` · +${it.usar.xp} XP` : ''}</li>` : '';
   return `<div class="detalhe" style="--rc:${cor}"><div class="grande">${ic(it.ic)}</div><div>
     <h3>${it.nome}</h3><div class="tipo">${RAR[it.rar].nome} · ${TIPO[it.tipo]}${classe} · vale ${preco(id)} ouro</div>
-    <ul>${linhasStats(it.st, atual ? ITENS[atual].st : null)}${usar}</ul><p>${it.txt}</p>
+    <ul>${linhasStats(it.st, atual ? ITENS[atual].st : null)}${durHtml}${usar}</ul><p>${it.txt}</p>
     ${atual && atual !== id ? `<div class="tipo">Comparando com ${ITENS[atual].nome}</div>` : ''}<div class="acoes">${acoes}</div></div></div>`;
 }
 function slotHtml(f, k, id, n, sombra) {
@@ -2780,6 +2830,7 @@ $('#invCorpo').addEventListener('click', e => {
     const ac = a.dataset.acao;
     if (ac === 'equipar' && selInv) { if (equiparDe(selInv.k)) selInv = null; }
     else if (ac === 'usar' && selInv) { usarDe(selInv.k); if (!SAVE.mochila[selInv.k]) selInv = null; }
+    else if (ac === 'reparar' && selInv) { repararItemSelecionado(); }
     else if (ac === 'tirar' && selInv) { if (desequipar(selInv.k)) selInv = null; }
     else if (ac === 'excluir' && selInv) {
       const s = SAVE.mochila[selInv.k];
