@@ -480,12 +480,12 @@ const HAB = {
   ],
 };
 const ALCANCE = {
-  Mago:{basico:16, habilidades:[16, 3, 0, 12]},
-  Cowboy:{basico:22, habilidades:[22, 4.3, 18, 22]},
+  Mago:{basico:3.2, habilidades:[16, 3, 0, 12]},
+  Cowboy:{basico:11, habilidades:[22, 4.3, 18, 22]},
   Monge:{basico:2.3, habilidades:[2.3, 2.2, 6.5, 0]},
   Guerreiro:{basico:2.6, habilidades:[2.6, 9, 6, 2.8]},
-  Arqueira:{basico:22, habilidades:[22, 22, 20, 20]},
-  Druida:{basico:18, habilidades:[18, 9, 10, 5.5]},
+  Arqueira:{basico:11, habilidades:[22, 22, 20, 20]},
+  Druida:{basico:3.6, habilidades:[18, 9, 10, 5.5]},
   Ninja:{basico:2.3, habilidades:[2.3, 7, 0, 10]}
 };
 const ALCANCE_DESC = {
