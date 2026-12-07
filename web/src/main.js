@@ -65,7 +65,15 @@ async function carregar(nomes, aviso) {
   const falta = nomes.filter(n => !tpl[n]), total = falta.reduce((s, n) => s + (TAM[n] || 0), 0) || 1;
   let feito = 0;
   aviso?.(0, total);
-  await Promise.all(falta.map(n => baixando[n] ||= baixar(n, k => { feito += k; aviso?.(feito, total); }).finally(() => delete baixando[n])));
+  await Promise.all(falta.map(n => baixando[n] ||= baixarComTentativa(n, k => { feito += k; aviso?.(feito, total); }).finally(() => delete baixando[n])));
+}
+async function baixarComTentativa(nome, aviso) {
+  let erro;
+  for (let tentativa = 0; tentativa < 2; tentativa++) {
+    try { return await baixar(nome, tentativa === 0 ? aviso : undefined); }
+    catch (e) { erro = e; if (tentativa === 0) await new Promise(r => setTimeout(r, 450)); }
+  }
+  throw new Error(`${nome}: ${erro?.message || 'falha ao baixar ou interpretar o modelo'}`);
 }
 function progresso(feito, total) { $('#bar i').style.width = Math.min(100, feito / total * 100) + '%'; $('#loadtxt').textContent = `${Math.round(feito / 1024)} KB de ${Math.round(total / 1024)} KB`; }
 function textura(nome) {
@@ -85,8 +93,9 @@ const MATS = {
 };
 const MAT_VENENO = brilho('#a6ff3c', 2.3), MAT_LAMINA_SOMBRA = brilho('#c39aff', 2.2);
 async function baixar(nome, aviso) {
-  const r = await fetch(URL_MODELO[nome]);
-  if (!r.ok) throw new Error(nome);
+  const url = URL_MODELO[nome]; if (!url) throw new Error('arquivo não encontrado no build');
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const rd = r.body.getReader(), partes = []; let n = 0;
   for (;;) { const {done, value} = await rd.read(); if (done) break; partes.push(value); n += value.length; aviso?.(value.length); }
   const buf = new Uint8Array(n); let o = 0; for (const p of partes) { buf.set(p, o); o += p.length; }
@@ -3881,7 +3890,7 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
 (async () => {
   const inicial = MAPAS[SAVE.mapa] ? SAVE.mapa : 'cidade', primeiro = HEROIS.includes(SAVE.heroi) ? SAVE.heroi : 'Mago';
   try { await carregar([...BASE, primeiro, ...kitsDe(inicial)], progresso); await abrirMapa(inicial); }
-  catch (e) { console.error(e); $('#load h2').textContent = 'Não carregou'; $('#loadtxt').textContent = 'Os modelos não baixaram. Recarregue a página.'; return; }
+  catch (e) { console.error(e); $('#load h2').textContent = 'Não carregou'; $('#loadtxt').textContent = `Falha no modelo: ${e?.message || 'não foi possível carregar os arquivos.'} Recarregue a página.`; return; }
   itensDoKit('ItensKit'); montarComum(); prepararHeroi(primeiro); carregarAtlas(); trocarJa(primeiro); H.vida = H.vidaMax; H.mana = H.manaMax; chegar(null); portalPronto = 0; tamanho();
   if (TOQUE) document.body.classList.add('toque');
   $('#load').style.display = 'none';
