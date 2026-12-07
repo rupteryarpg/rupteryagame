@@ -476,3 +476,32 @@ EVENTS = {'Slash1': {'hit_s': _s(16, 0.44), 'range_m': 2.2}, 'Slash2': {'hit_s':
           'Charge': {'dash_s': [_s(24, DASH[0]), _s(24, DASH[1])], 'bash_s': _s(24, 0.8), 'max_m': 6.0},
           'Spin': {'spin_s': [_s(SPIN_F, SPIN_T[0]), _s(SPIN_F, SPIN_T[1])],
                    'hits_s': [_s(SPIN_F, SPIN_T[0] + u * (SPIN_T[1] - SPIN_T[0])) for u in _hits], 'range_m': 2.8}}
+
+
+# ---- ataque básico: corte curto na horizontal (da direita para a esquerda) e o revés de volta; sem a abertura do golpe
+B1_W = pose('b1_wind', dict(STANCE, twist=-22, lean=6, head=-5, armR=60, downR=40, elbowR=70), SH_IN,
+            espada((-0.38, -0.14, 1.16), (-0.78, 0.42, 0.3)))
+B1_H = pose('b1_hit', dict(LUNGE, twist=18, lean=12, armR=70, downR=60, elbowR=24), SH_IN,
+            espada((-0.02, -0.47, 1.08), (0.64, -0.76, -0.08)))
+B1_F = pose('b1_follow', dict(LUNGE, twist=24, lean=12, armR=50, downR=60, elbowR=24), SH_IN,
+            espada((0.24, -0.36, 1.02), (0.92, 0.22, -0.18)))
+B2_W = pose('b2_wind', dict(STANCE, twist=20, lean=6, head=-5, armR=70, downR=50, elbowR=80), SH_IN,
+            espada((0.2, -0.3, 1.18), (0.82, 0.36, 0.28)))
+B2_H = pose('b2_hit', dict(LUNGE, twist=-14, lean=12, armR=70, downR=70, elbowR=20), SH_IN,
+            espada((-0.06, -0.52, 1.1), (-0.38, -0.92, -0.06)))
+B2_F = pose('b2_follow', dict(LUNGE, twist=-22, lean=11, armR=40, downR=75, elbowR=20), SH_IN,
+            espada((-0.34, -0.32, 1.04), (-0.92, 0.24, -0.16)))
+BASIC1 = [(0.0, GUARD), (0.2, B1_W), (0.42, B1_H), (0.58, B1_F), (1.0, GUARD)]
+BASIC2 = [(0.0, GUARD), (0.2, B2_W), (0.42, B2_H), (0.58, B2_F), (1.0, GUARD)]
+
+
+def basic1(body, t):
+    return kpose(body, BASIC1, t)
+
+
+def basic2(body, t):
+    return kpose(body, BASIC2, t)
+
+
+CLIPS = CLIPS + [('Basic1', basic1, 14, False), ('Basic2', basic2, 14, False)]
+EVENTS = dict(EVENTS, Basic1={'hit_s': _s(14, 0.42)}, Basic2={'hit_s': _s(14, 0.42)})

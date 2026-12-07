@@ -344,7 +344,7 @@ function poeiraEm(p, n = 26) { FX.poeira(p, Math.max(1, Math.round(n * .45)), .5
 const BAIXO = new Set(['Hips', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase']);
 const osso = t => t.name.slice(0, t.name.lastIndexOf('.'));
 const sub = (c, baixo, nome) => new THREE.AnimationClip(nome, c.duration, c.tracks.filter(t => BAIXO.has(osso(t)) === baixo));
-const LOCO = ['Idle', 'Walk', 'Run'], CIMA = ['Aim', 'Shoot', 'Reload'];
+const LOCO = ['Idle', 'Walk', 'Run'], CIMA = ['Aim', 'Shoot', 'Reload', 'Basic']; // 'Basic' só fica na parte de cima no Cowboy e na Arqueira
 class Anim {
   constructor(root, clips, camadas) {
     this.mixer = new THREE.AnimationMixer(root); this.a = {}; this.camadas = camadas;
@@ -574,55 +574,55 @@ function hudBalas() {
 }
 const HAB = {
   Mago: [
-    {nome:'Bola de fogo', tecla:'1', ico:'1', cd:3, f:() => lancarFogo(H.mira)},
-    {nome:'Gelo em área', tecla:'2 · botão dir.', ico:'2', cd:3.5, f:() => gelo(), cls:'gelo'},
-    {nome:'Orbes de fogo', tecla:'3 · Q', ico:'3', cd:10, f:() => buff()},
-    {nome:'Chuva de meteoros', tecla:'4 · F', ico:'4', cd:24, f:() => chuva(), sup:true},
+    {nome:'Bola de fogo', tecla:'Q', ico:'Q', cd:3, f:() => lancarFogo(H.mira)},
+    {nome:'Gelo em área', tecla:'W', ico:'W', cd:3.5, f:() => gelo(), cls:'gelo'},
+    {nome:'Orbes de fogo', tecla:'E', ico:'E', cd:10, f:() => buff()},
+    {nome:'Chuva de meteoros', tecla:'R', ico:'R', cd:24, f:() => chuva(), sup:true},
   ],
   Cowboy: [
-    {nome:'Tiro', tecla:'1', ico:'1', cd:3, f:() => atirar()},
-    {nome:'Mortal', tecla:'2 · Espaço', ico:'2', cd:2.5, f:() => esquivar()},
-    {nome:'Dinamite', tecla:'3 · Q', ico:'3', cd:6, f:() => dinamite(), cls:'din'},
-    {nome:'Olho morto', tecla:'4 · F', ico:'4', cd:24, f:() => olhoMorto(), sup:true},
+    {nome:'Tiro', tecla:'Q', ico:'Q', cd:3, f:() => atirar()},
+    {nome:'Mortal', tecla:'W', ico:'W', cd:2.5, f:() => esquivar()},
+    {nome:'Dinamite', tecla:'E', ico:'E', cd:6, f:() => dinamite(), cls:'din'},
+    {nome:'Olho morto', tecla:'R', ico:'R', cd:24, f:() => olhoMorto(), sup:true},
   ],
   Monge: [
-    {nome:'Palmas', tecla:'1', ico:'1', cd:3, f:() => palmas()},
-    {nome:'Cem palmas', tecla:'2 · botão dir.', ico:'2', cd:6, f:() => cemPalmas(), curto:'Cem palmas'},
-    {nome:'Salto da palma', tecla:'3 · Q', ico:'3', cd:7, f:() => saltoPalma()},
-    {nome:'Corpo dourado', tecla:'4 · F', ico:'4', cd:30, f:() => corpoDourado(), sup:true, curto:'Dourado'},
+    {nome:'Palmas', tecla:'Q', ico:'Q', cd:3, f:() => palmas()},
+    {nome:'Cem palmas', tecla:'W', ico:'W', cd:6, f:() => cemPalmas(), curto:'Cem palmas'},
+    {nome:'Salto da palma', tecla:'E', ico:'E', cd:7, f:() => saltoPalma()},
+    {nome:'Corpo dourado', tecla:'R', ico:'R', cd:30, f:() => corpoDourado(), sup:true, curto:'Dourado'},
   ],
   Guerreiro: [
-    {nome:'Golpe de espada', tecla:'1', ico:'1', cd:3, f:() => golpeEspada(), curto:'Golpe'},
-    {nome:'Provocar', tecla:'2 · botão dir.', ico:'2', cd:8, f:() => provocar(), cls:'provoca'},
-    {nome:'Investida', tecla:'3 · Q', ico:'3', cd:6, f:() => investida()},
-    {nome:'Redemoinho de aço', tecla:'4 · F', ico:'4', cd:22, f:() => redemoinho(), sup:true, curto:'Redemoinho'},
+    {nome:'Golpe de espada', tecla:'Q', ico:'Q', cd:3, f:() => golpeEspada(), curto:'Golpe'},
+    {nome:'Provocar', tecla:'W', ico:'W', cd:8, f:() => provocar(), cls:'provoca'},
+    {nome:'Investida', tecla:'E', ico:'E', cd:6, f:() => investida()},
+    {nome:'Redemoinho de aço', tecla:'R', ico:'R', cd:22, f:() => redemoinho(), sup:true, curto:'Redemoinho'},
   ],
   Arqueira: [
-    {nome:'Flecha', tecla:'1', ico:'1', cd:3, f:() => flechaTiro()},
-    {nome:'Tiro de recuo', tecla:'2 · Espaço', ico:'2', cd:4, f:() => tiroRecuo(), curto:'Recuo'},
-    {nome:'Leque de flechas', tecla:'3 · Q', ico:'3', cd:6, f:() => leque(), curto:'Leque'},
-    {nome:'Chuva de flechas', tecla:'4 · F', ico:'4', cd:24, f:() => chuvaFlechas(), sup:true, curto:'Chuva'},
+    {nome:'Flecha', tecla:'Q', ico:'Q', cd:3, f:() => flechaTiro()},
+    {nome:'Tiro de recuo', tecla:'W', ico:'W', cd:4, f:() => tiroRecuo(), curto:'Recuo'},
+    {nome:'Leque de flechas', tecla:'E', ico:'E', cd:6, f:() => leque(), curto:'Leque'},
+    {nome:'Chuva de flechas', tecla:'R', ico:'R', cd:24, f:() => chuvaFlechas(), sup:true, curto:'Chuva'},
   ],
   Druida: [
-    {nome:'Espinho', tecla:'1', ico:'1', cd:3, f:() => espinho()},
-    {nome:'Raízes', tecla:'2 · botão dir.', ico:'2', cd:7, f:() => raizes(), cls:'raiz'},
-    {nome:'Cura', tecla:'3 · Q', ico:'3', cd:9, f:() => curaDruida(), cls:'cura'},
-    {nome:'Ira da floresta', tecla:'4 · F', ico:'4', cd:28, f:() => iraFloresta(), sup:true, curto:'Ira'},
+    {nome:'Espinho', tecla:'Q', ico:'Q', cd:3, f:() => espinho()},
+    {nome:'Raízes', tecla:'W', ico:'W', cd:7, f:() => raizes(), cls:'raiz'},
+    {nome:'Cura', tecla:'E', ico:'E', cd:9, f:() => curaDruida(), cls:'cura'},
+    {nome:'Ira da floresta', tecla:'R', ico:'R', cd:28, f:() => iraFloresta(), sup:true, curto:'Ira'},
   ],
   Ninja: [
-    {nome:'Adagas', tecla:'1', ico:'1', cd:3, f:() => adagas()},
-    {nome:'Passo relâmpago', tecla:'2 · botão dir.', ico:'2', cd:5, f:() => passoRelampago(), curto:'Relâmpago'},
-    {nome:'Lâminas envenenadas', tecla:'3 · Q', ico:'3', cd:14, f:() => envenenarLaminas(), cls:'veneno', curto:'Veneno'},
-    {nome:'Emboscada das sombras', tecla:'4 · F', ico:'4', cd:26, f:() => emboscada(), sup:true, curto:'Sombras'},
+    {nome:'Adagas', tecla:'Q', ico:'Q', cd:3, f:() => adagas()},
+    {nome:'Passo relâmpago', tecla:'W', ico:'W', cd:5, f:() => passoRelampago(), curto:'Relâmpago'},
+    {nome:'Lâminas envenenadas', tecla:'E', ico:'E', cd:14, f:() => envenenarLaminas(), cls:'veneno', curto:'Veneno'},
+    {nome:'Emboscada das sombras', tecla:'R', ico:'R', cd:26, f:() => emboscada(), sup:true, curto:'Sombras'},
   ],
 };
 const ALCANCE = {
-  Mago:{basico:3.2, habilidades:[16, 3, 0, 12]},
+  Mago:{basico:7, habilidades:[16, 3, 0, 12]},
   Cowboy:{basico:11, habilidades:[22, 4.3, 18, 22]},
   Monge:{basico:2.3, habilidades:[2.3, 2.2, 6.5, 0]},
   Guerreiro:{basico:2.6, habilidades:[2.6, 9, 6, 2.8]},
   Arqueira:{basico:11, habilidades:[22, 22, 20, 20]},
-  Druida:{basico:3.6, habilidades:[18, 9, 10, 5.5]},
+  Druida:{basico:7, habilidades:[18, 9, 10, 5.5]},
   Ninja:{basico:2.3, habilidades:[2.3, 7, 0, 10]}
 };
 const ALCANCE_DESC = {
@@ -645,33 +645,116 @@ function tocarAtaqueBasico(clip, fade = .1, extra = 1) {
   const acao = heroi.anim.a[chave] || heroi.anim.a[clip]; if (acao) acao.timeScale = vel;
   return {dur, vel};
 }
-const PROX_ATAQUE_BASICO = Object.fromEntries(HEROIS.map(n => [n, 0]));
-const CLIP_ATAQUE_BASICO = {Mago:'Cast', Cowboy:'Shoot', Monge:'Palm1', Guerreiro:'Slash1', Arqueira:'Shoot', Druida:'Cast', Ninja:'Stab1'};
+// ---------------------------------------------------------------- ataque básico (estilo LoL)
+// Cada golpe tem preparo (windup) e recuperação. No preparo o herói fica parado de frente para o alvo: andar, parar (S) ou
+// lançar habilidade nesse trecho cancela o golpe, e o próximo pode sair na hora. Depois do golpe ou do disparo, andar só corta a
+// animação: o relógio do próximo ataque continua correndo, e é isso que permite kitar. Os de longe soltam um projétil que
+// persegue o alvo; o dano chega com ele.
 const CD_ATAQUE_BASICO = {Mago:1.05, Guerreiro:1.05, Monge:.82, Ninja:.82, Druida:1.05, Cowboy:.68, Arqueira:.68};
-function ataqueBasico() {
-  if (!H.vivo || T < PROX_ATAQUE_BASICO[heroi.nome]) return false;
-  const n = heroi.nome, alcance = ALCANCE[n].basico;
-  let alvo = null, perto = alcance + .4;
-  for (const e of esqs) {
-    if (e.morto || e.estado === 'subindo') continue;
-    const d = d2(e.g.position, H.pos);
-    if (d < perto && linhaLivre(H.pos, e.g.position)) { perto = d; alvo = e; }
-  }
-  if (!alvo) return false;
-  H.mira.set(alvo.g.position.x, 0, alvo.g.position.z); H.rot = H.alvoRot = angulo(alvo.g.position); H.miraAte = T + .5;
-  const {dur, vel} = tocarAtaqueBasico(CLIP_ATAQUE_BASICO[n], .06);
-  PROX_ATAQUE_BASICO[n] = T + CD_ATAQUE_BASICO[n] / vel;
-  const origem = heroi.sock(n === 'Arqueira' ? 'ArrowRest' : n === 'Mago' || n === 'Druida' ? 'OrbSocket' : 'MuzzleSocket')?.getWorldPosition(new THREE.Vector3()) || H.pos.clone().setY(1.2);
-  const fim = alvo.g.position.clone().setY(1.05);
-  const dano = Math.max(1, Math.round(EST.danoBase * .55));
-  if (['Mago', 'Druida'].includes(n)) {
-    FX.emitir('brilho', {x:origem.x, y:origem.y, z:origem.z, vx:(fim.x-origem.x)*2, vy:.2, vz:(fim.z-origem.z)*2, g:0, vida:.3, s0:.22, s1:.08, forma:'dot', pal:n === 'Mago' ? 'fogo' : 'natureza', modo:'some'});
-  } else if (n === 'Cowboy') { tracer(origem, fim); flash(origem); }
-  else if (n === 'Arqueira') { FX.emitir('brilho', {x:origem.x, y:origem.y, z:origem.z, vx:(fim.x-origem.x)*2, vy:.15, vz:(fim.z-origem.z)*2, arr:0, vida:.28, s0:.11, s1:.04, forma:'streak', pal:'luz', modo:'some'}); }
-  alvo.dano(dano, false, false, n === 'Druida' ? '#a6ef78' : n === 'Mago' ? '#ffc06a' : undefined);
-  FX.impacto(fim, ['Mago','Cowboy','Arqueira'].includes(n) ? 'luz' : n === 'Druida' ? 'natureza' : 'aco', .55, frente(H.rot));
+const BASICO = {
+  Mago:{preparo:.3, clips:['Basic'], velho:'Cast', proj:'orbe', vel:19, sock:'OrbSocket', cor:'#ffc06a'},
+  Druida:{preparo:.3, clips:['Basic'], velho:'Cast', proj:'espinho', vel:22, sock:'LeftHand', cor:'#a6ef78'},
+  Cowboy:{preparo:.18, clips:['Basic'], velho:'Shoot', proj:'bala', vel:70, sock:'MuzzleSocket'},
+  Arqueira:{preparo:.24, clips:['Basic'], velho:'Shoot', proj:'flecha', vel:34, sock:'ArrowRest'},
+  Guerreiro:{preparo:.32, clips:['Basic1', 'Basic2'], velho:'Slash1'},
+  Monge:{preparo:.28, clips:['Basic1', 'Basic2'], velho:'Palm1'},
+  Ninja:{preparo:.26, clips:['Basic1', 'Basic2'], velho:'Stab1'},
+};
+const AA = {fase:'livre', alvo:null, golpe:0, fim:0, prox:0, n:0, clip:null, k:0};
+const intervaloBasico = (n = heroi.nome) => CD_ATAQUE_BASICO[n] / (VEL_ATAQUE_BASICO[n] || 1);
+const danoBasico = () => Math.max(1, Math.round(EST.danoBase * .55));
+const podeAtacar = e => !!e && !e.morto && !e.sumir && e.estado !== 'subindo' && !e.quase && esqs.includes(e);
+const alcanceBasico = e => ALCANCE[heroi.nome].basico + (e?.T.raio ?? .35);
+const dentroDoBasico = e => d2(e.g.position, H.pos) <= alcanceBasico(e) && linhaLivre(H.pos, e.g.position);
+const ocupadoBasico = () => { const n = heroi.nome; return (n === 'Cowboy' && ocupadoCow()) || (n === 'Mago' && Mg.ocupado > T) || (n === 'Monge' && (Mo.ocupado > T || !!Mo.salto))
+  || (n === 'Guerreiro' && ocupadoGu()) || (n === 'Arqueira' && ocupadaAr()) || (n === 'Druida' && ocupadaDr()) || (n === 'Ninja' && ocupadoNj()); };
+// tempo do clipe até o golpe (ou o disparo); a animação acelera ou desacelera para bater junto com o fim do preparo
+const instanteGolpe = (n, clip) => { const c = META[n].clips[clip] || {}; return c.hit_s ?? c.release_s ?? c.impact_s ?? null; };
+function iniciarBasico(alvo) {
+  if (!heroi || !H.vivo || AA.fase === 'preparo' || T < AA.prox || !podeAtacar(alvo) || !dentroDoBasico(alvo) || ocupadoBasico()) return false;
+  if (montado) montar(false);
+  const n = heroi.nome, b = BASICO[n], ck = META[n].clips, intervalo = intervaloBasico(n), preparo = Math.max(.07, b.preparo * intervalo);
+  const lista = b.clips.filter(c => ck[c]), clip = lista.length ? lista[AA.n++ % lista.length] : b.velho;
+  const ev = instanteGolpe(n, clip) ?? preparo, ts = Math.min(3, Math.max(.5, ev / preparo));
+  H.mira.set(alvo.g.position.x, 0, alvo.g.position.z); H.rot = H.alvoRot = angulo(alvo.g.position); H.miraAte = T + preparo + .3;
+  const dur = heroi.anim.tocar(clip, .06), a = heroi.anim.a[heroi.anim.camadas && heroi.anim.cima === clip ? 'U:' + clip : clip];
+  if (a) a.timeScale = ts;
+  Object.assign(AA, {fase:'preparo', alvo, golpe:T + preparo, fim:T + (dur || preparo) / ts, prox:T + intervalo, clip, k:Math.max(0, lista.indexOf(clip))});
   return true;
 }
+// cancela o golpe que ainda não saiu (o relógio volta: dá para atacar de novo na hora)
+function cancelarBasico() {
+  if (AA.fase !== 'preparo') return;
+  AA.fase = 'livre'; AA.prox = T; AA.alvo = null;
+  if (heroi.anim.full === AA.clip || heroi.anim.cima === AA.clip) heroi.anim.soltar();
+}
+function passoBasico() {
+  if (AA.fase === 'preparo') {
+    if (!H.vivo || !podeAtacar(AA.alvo)) { cancelarBasico(); return; }
+    H.alvoRot = angulo(AA.alvo.g.position); H.mira.set(AA.alvo.g.position.x, 0, AA.alvo.g.position.z);
+    if (T >= AA.golpe) { AA.fase = 'recuo'; dispararBasico(); }
+  } else if (AA.fase === 'recuo' && T >= AA.fim) AA.fase = 'livre';
+}
+function dispararBasico() {
+  const n = heroi.nome, b = BASICO[n], alvo = AA.alvo, dano = danoBasico();
+  if (b.proj) {
+    heroi.g.updateMatrixWorld(true);
+    const s = heroi.sock(b.sock), o = s ? s.getWorldPosition(new THREE.Vector3()) : H.pos.clone().setY(1.3);
+    novoTiro(b.proj, o, alvo, dano, b.vel, false, n);
+    if (b.proj === 'bala') { flash(o); FX.faiscas(o, 'tiro', 3, 1, frente(H.rot)); }
+    else if (!semTela) FX.clarao(o, .45, b.proj === 'espinho' ? 'natureza' : b.proj === 'orbe' ? 'fogo' : 'luz', .1);
+  } else {
+    alvo.dano(dano, false, false);
+    golpeVisual(n, H.pos, H.rot, alvo.g.position, AA.k);
+  }
+  if (ONLINE.sala) enviarSala({t:'b', i:EU.id, k:AA.k, c:AA.clip, x:Math.round(alvo.g.position.x * 100), z:Math.round(alvo.g.position.z * 100)});
+}
+// o efeito do golpe corpo a corpo (também mostra o golpe do parceiro da dupla)
+function golpeVisual(n, pos, rot, alvoPos, k) {
+  if (semTela) return;
+  const ponto = alvoPos.clone().setY(1.05), f = frente(rot);
+  if (n === 'Guerreiro') { arcoEspada(pos, rot + (k ? .3 : -.3), 2.1, .85, 'aco', 1.05, .2, 0, .45, k ? -1 : 1); FX.impacto(ponto, 'aco', .75, f); }
+  else if (n === 'Ninja') { corteAdaga(pos, rot, 1.6, .55, 'aco', 1.0, k ? -1 : 1); FX.impacto(ponto, 'aco', .55, f); }
+  else { FX.impacto(ponto, 'ouro', .7, f); FX.estrelas(ponto, 'ouro', 2, .15, .25, .25); }
+}
+// projéteis do ataque básico: perseguem o alvo e o dano chega junto (visual = só o desenho, para o parceiro da dupla)
+const TIROS = [];
+let malhasTiro = null;
+function malhaTiro(tipo) {
+  if (tipo === 'flecha') return flechaMalha(false);
+  if (tipo === 'espinho') return espinhoMalha();
+  malhasTiro ||= {orbe:[new THREE.IcosahedronGeometry(.13, 0), brilho('#ffb45a', 2.8)], bala:[new THREE.CylinderGeometry(.028, .028, .7, 4).rotateX(Math.PI / 2), brilho('#ffe7a0', 3.2)]};
+  const [geo, mat] = malhasTiro[tipo]; return new THREE.Mesh(geo, mat);
+}
+function novoTiro(tipo, de, alvo, dano, vel, visual, n, fim = null) {
+  const g = malhaTiro(tipo); g.position.copy(de); scene.add(g);
+  TIROS.push({tipo, g, p:de.clone(), alvo, fim:(fim || alvo.g.position).clone().setY(1), dano, vel, visual, cor:BASICO[n]?.cor, proxFx:0});
+}
+function atualizarTiros(dt) {
+  for (let i = TIROS.length - 1; i >= 0; i--) {
+    const t = TIROS[i], vivo = !!t.alvo && !t.alvo.morto && esqs.includes(t.alvo);
+    if (vivo) t.fim.set(t.alvo.g.position.x, (ALTURA_MARCA[t.alvo.tipo] || 2) * .45 * (t.alvo.escala || 1), t.alvo.g.position.z);
+    const v = vTmp.copy(t.fim).sub(t.p), d = v.length(), passo = t.vel * dt * lento;
+    if (d <= passo + .04) {
+      if (vivo && !t.visual) t.alvo.dano(t.dano, false, false, t.cor);
+      if (!semTela) FX.impacto(t.fim, t.tipo === 'orbe' ? 'fogo' : t.tipo === 'espinho' ? 'natureza' : t.tipo === 'bala' ? 'tiro' : 'luz', t.tipo === 'orbe' ? .8 : .6, v.normalize());
+      scene.remove(t.g); TIROS.splice(i, 1); continue;
+    }
+    t.p.addScaledVector(v, passo / d); t.g.position.copy(t.p); t.g.lookAt(t.fim);
+    if (!semTela && T > t.proxFx && t.tipo !== 'bala') {
+      t.proxFx = T + .03;
+      FX.emitir('brilho', {x:t.p.x, y:t.p.y, z:t.p.z, vida:.22, s0:t.tipo === 'orbe' ? .22 : .12, s1:.02, forma:'dot', pal:t.tipo === 'orbe' ? 'fogo' : t.tipo === 'espinho' ? 'natureza' : 'luz', modo:'some', chao:false});
+    }
+  }
+}
+function limparTiros() { for (const t of TIROS) scene.remove(t.g); TIROS.length = 0; }
+// ataca o monstro mais perto que já está no alcance (botão de ataque do celular, herói parado)
+function maisPertoNoAlcance() {
+  let m = null, md = 1e9;
+  for (const e of esqs) { if (!podeAtacar(e)) continue; const d = d2(e.g.position, H.pos); if (d < md && d <= alcanceBasico(e) && linhaLivre(H.pos, e.g.position)) { md = d; m = e; } }
+  return m;
+}
+function ataqueBasico(alvo = null) { alvo ||= maisPertoNoAlcance(); return alvo ? iniciarBasico(alvo) : false; }
 const pronto = Object.fromEntries(HEROIS.map(n => [n, [0, 0, 0, 0]]));
 let avisoMana = 0, avisoTrava = 0;
 function usar(i) {
@@ -682,6 +765,7 @@ function usar(i) {
   const custo = semRecarga ? 0 : CUSTO[n][i];
   if (custo && H.mana < custo) { negar(i); if (T > avisoMana) { pop('sem mana', H.pos, '#8cc4ff'); avisoMana = T + .8; } return; }
   if (montado) montar(false);
+  if (AA.fase === 'preparo') cancelarBasico();
   if (h.f()) {
     if (h.cd) pronto[n][i] = T + (semRecarga ? 0 : h.cd); H.mana -= custo; if (i === 3) { SAVE.stats.supremas++; salvar(); }
     if (ONLINE.sala) enviarSala({t:'a', i:EU.id, k:i, x:Math.round(H.mira.x * 100), z:Math.round(H.mira.z * 100), c:n === 'Monge' ? Mo.combo : n === 'Guerreiro' ? Gu.combo : n === 'Ninja' ? Nj.combo : 0,
@@ -689,15 +773,17 @@ function usar(i) {
   }
 }
 function negar(i) { const el = document.querySelector(`.hab[data-i="${i}"]`); if (!el) return; el.classList.remove('nao'); void el.offsetWidth; el.classList.add('nao'); }
-const AJUDA = {
-  Mago: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> bola de fogo</div><div><b>2 / botão dir. / Espaço</b> gelo · <b>3 / Q</b> orbes · <b>4 / F</b> meteoros</div><div><b>H</b> troca de herói</div>`,
-  Cowboy: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> tiro · <b>R</b> recarrega</div><div><b>2 / botão dir. / Espaço</b> mortal · <b>3 / Q</b> dinamite · <b>4 / F</b> olho morto</div><div><b>H</b> troca de herói</div>`,
-  Monge: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> palmas</div><div><b>2 / botão dir. / Espaço</b> cem palmas · <b>3 / Q</b> salto da palma · <b>4 / F</b> corpo dourado</div><div><b>H</b> troca de herói</div>`,
-  Guerreiro: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> golpe de espada</div><div><b>2 / botão dir. / Espaço</b> provocar · <b>3 / Q</b> investida · <b>4 / F</b> redemoinho</div><div><b>H</b> troca de herói</div>`,
-  Arqueira: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> flecha</div><div><b>2 / botão dir. / Espaço</b> tiro de recuo · <b>3 / Q</b> leque · <b>4 / F</b> chuva de flechas</div><div><b>H</b> troca de herói</div>`,
-  Druida: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> espinho</div><div><b>2 / botão dir. / Espaço</b> raízes · <b>3 / Q</b> cura · <b>4 / F</b> ira da floresta</div><div><b>H</b> troca de herói</div>`,
-  Ninja: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> adagas</div><div><b>2 / botão dir. / Espaço</b> passo relâmpago · <b>3 / Q</b> veneno · <b>4 / F</b> emboscada</div><div><b>H</b> troca de herói</div>`,
-};
+const AJUDA = Object.fromEntries(Object.entries({
+  Mago:['bola de fogo', 'gelo', 'orbes', 'meteoros'],
+  Cowboy:['tiro', 'mortal', 'dinamite', 'olho morto'],
+  Monge:['palmas', 'cem palmas', 'salto da palma', 'corpo dourado'],
+  Guerreiro:['golpe de espada', 'provocar', 'investida', 'redemoinho'],
+  Arqueira:['flecha', 'tiro de recuo', 'leque', 'chuva de flechas'],
+  Druida:['espinho', 'raízes', 'cura', 'ira da floresta'],
+  Ninja:['adagas', 'passo relâmpago', 'veneno', 'emboscada'],
+}).map(([n, h]) => [n, `<div><b>Clique direito</b> anda e ataca · <b>A</b> ataca no cursor (kitar) · <b>S</b> para</div>`
+  + `<div><b>Q</b> ${h[0]} · <b>W</b> ${h[1]} · <b>E</b> ${h[2]} · <b>R</b> ${h[3]}</div><div>Segure a tecla para ver a mira; solte para lançar</div>`
+  + `<div><b>H</b> troca de herói · <b>T</b> automático · <b>5 6</b> poções</div>`]));
 const SUB = {Cowboy:'Seis tiros, dinamite e o olho morto', Mago:'Fogo, gelo e chuva de meteoros', Monge:'Palmas, cem palmas e corpo dourado',
   Guerreiro:'Espada, escudo e provocação', Arqueira:'Arco, tiro de recuo e chuva de flechas', Druida:'Raízes que prendem, cura e a ira da floresta',
   Ninja:'Adagas, veneno e seis sombras'};
@@ -776,6 +862,7 @@ function prepararHeroi(n) {
 let trocando = null;
 async function trocar(n) {
   if (heroi?.nome === n || !HEROIS.includes(n)) return;
+  if (heroi) { cancelarBasico(); AA.fase = 'livre'; AA.alvo = null; fecharMira(); }
   if (!tpl[n]) {
     if (trocando) return;
     trocando = n; mensagem(`Chamando ${NOME_HEROI[n]}…`, 4);
@@ -1433,7 +1520,7 @@ function impactoFlecha(e) {
   poeiraEm(e.p, 4); FX.impacto(new THREE.Vector3(e.p.x, .35, e.p.z), 'luz', .5);
 }
 // a flecha na mão: vai da corda até o apoio no arco enquanto há flecha encaixada
-const EV_MAO = {Shoot:['release_s', 'grab_s'], Recuo:['release_s', 'nock_s'], Leque:['release_s', 'nock_s'], Chuva:['release_s', 'nock_s']};
+const EV_MAO = {Shoot:['release_s', 'grab_s'], Basic:['release_s', 'grab_s'], Recuo:['release_s', 'nock_s'], Leque:['release_s', 'nock_s'], Chuva:['release_s', 'nock_s']};
 function flechaNaMao() {
   const m = Ar.mao; if (!m) return;
   let v = false;
@@ -2381,18 +2468,79 @@ function reviver() {
 const teclas = new Set(), ndc = new THREE.Vector2(), ray = new THREE.Raycaster(), chaoPlano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 // câmera sempre de cima e de longe (top-down): inclinada 60 graus; a roda só afasta ou aproxima dentro da faixa de longe
 const CAM = {sen:Math.sin(Math.PI / 3), cos:Math.cos(Math.PI / 3), perto:17, longe:30};
-let dist = innerWidth < innerHeight ? 27 : 21, segurando = false;
+let dist = innerWidth < innerHeight ? 27 : 21;
 function pontoChao(cx, cy) { const r = canvas.getBoundingClientRect(); ndc.set((cx - r.left) / r.width * 2 - 1, -(cy - r.top) / r.height * 2 + 1); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(chaoPlano, new THREE.Vector3()); }
+// ---------------------------------------------------------------- comandos no estilo LoL
+// Clique direito: no chão anda, num monstro ataca (segurar o botão continua andando para onde o cursor está).
+// A: atacar-mover no cursor (ataca o monstro mais perto do cursor que já está no alcance, ou anda até lá atacando quem
+// entrar no alcance) · S: para tudo (cancela o golpe em preparo) · Q W E R (ou 1 a 4): segurar mostra a mira, soltar lança.
+// Clique esquerdo seleciona o monstro (quadro do alvo); com a mira aberta, lança.
+const CURSOR = {x:0, y:0, ok:false, p:new THREE.Vector3(0, 0, 6), dir:false, proxDir:0, sobre:null, estilo:''};
+const tela3 = new THREE.Vector3();
+const CURSOR_NORMAL = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M3 2 3 22 8.5 17 12.5 26 16 24.5 12 15.5 19.5 15.5Z' fill='#ecdcaa' stroke='#3a2a12' stroke-width='1.6' stroke-linejoin='round'/></svg>")}") 3 2, auto`;
+const CURSOR_ATAQUE = `url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'><path d='M2 2 8 2 21 15 15 21 2 8Z' fill='#ff5a4a' stroke='#3a0d08' stroke-width='1.5' stroke-linejoin='round'/><path d='M14 22 22 14 M18 22 22 26 26 22 22 18' fill='#c9a36a' stroke='#3a0d08' stroke-width='2.2' stroke-linecap='round'/></svg>")}") 2 2, auto`;
+// o monstro sob o cursor: perto do corpo na tela ou perto do pé no chão
+function inimigoSob(cx, cy) {
+  const r = canvas.getBoundingClientRect(), chao = pontoChao(cx, cy); let m = null, md = 1e9;
+  for (const e of esqs) {
+    if (e.morto || e.sumir) continue;
+    tela3.copy(e.g.position); tela3.y = (ALTURA_MARCA[e.tipo] || 2) * .45 * (e.escala || 1); tela3.project(camera);
+    const sx = r.left + (tela3.x + 1) / 2 * r.width, sy = r.top + (1 - tela3.y) / 2 * r.height, dp = Math.hypot(sx - cx, sy - cy);
+    const perto = dp < 34 || (chao && d2(chao, e.g.position) < (e.T.raio || .4) + .45);
+    if (perto && dp < md) { md = dp; m = e; }
+  }
+  return m;
+}
+// a cada quadro: o ponto do chão sob o cursor (a câmera anda), o cursor de ataque e o clique direito segurado
+function cursorPorQuadro() {
+  if (!CURSOR.ok || TOQUE) return;
+  const p = pontoChao(CURSOR.x, CURSOR.y); if (p) CURSOR.p.copy(p);
+  CURSOR.sobre = inimigoSob(CURSOR.x, CURSOR.y);
+  const estilo = CURSOR.sobre && !CURSOR.sobre.morto ? CURSOR_ATAQUE : CURSOR_NORMAL;
+  if (estilo !== CURSOR.estilo) { CURSOR.estilo = estilo; canvas.style.cursor = estilo; }
+  if (CURSOR.dir && T > CURSOR.proxDir && H.vivo) {
+    CURSOR.proxDir = T + .15;
+    if (podeAtacar(CURSOR.sobre)) { if (ORDEM.tipo !== 'atacar' || ORDEM.alvo !== CURSOR.sobre) ordemAtacar(CURSOR.sobre, false); }
+    else if (ORDEM.tipo !== 'atacar') ordemMover(CURSOR.p, false);
+  }
+}
 canvas.addEventListener('contextmenu', e => e.preventDefault());
-canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { const p = pontoChao(e.clientX, e.clientY); if (p) H.mira.copy(p); } });
+canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { CURSOR.x = e.clientX; CURSOR.y = e.clientY; CURSOR.ok = true; } });
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') CURSOR.dir = false; });
 canvas.addEventListener('pointerdown', e => {
   canvas.focus(); esconderDica();
-  const p = pontoChao(e.clientX, e.clientY); if (p) { H.mira.copy(p); fixarAlvo(p); }
-  if (e.pointerType !== 'mouse') { document.body.classList.add('toque'); ataqueBasico(); return; }
-  if (e.button === 2) usar(1); else if (e.button === 0) { segurando = true; ataqueBasico(); }
+  const p = pontoChao(e.clientX, e.clientY);
+  if (e.pointerType !== 'mouse') { document.body.classList.add('toque'); toqueNoMapa(e.clientX, e.clientY, p); return; }
+  CURSOR.x = e.clientX; CURSOR.y = e.clientY; CURSOR.ok = true; if (p) CURSOR.p.copy(p);
+  if (e.button === 2) {
+    if (MIRA.i >= 0) { fecharMira(); return; } // com a mira aberta, o clique direito desiste da habilidade
+    if (!H.vivo) return;
+    const alvo = inimigoSob(e.clientX, e.clientY);
+    if (podeAtacar(alvo)) ordemAtacar(alvo); else if (p) ordemMover(p);
+    CURSOR.dir = true; CURSOR.proxDir = T + .2;
+  } else if (e.button === 0) {
+    if (MIRA.i >= 0) { lancarMira(); return; }
+    if (p) fixarAlvo(p);
+  }
 });
-addEventListener('pointerup', () => segurando = false);
+addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && e.button === 2) CURSOR.dir = false; });
 canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(CAM.longe, Math.max(CAM.perto, dist * (e.deltaY > 0 ? 1.06 : .95))); }, {passive:false});
+// celular: tocar num monstro manda atacar; no chão só seleciona (ataque e habilidades ficam nos botões do canto)
+function toqueNoMapa(cx, cy, p) { const e = inimigoSob(cx, cy); if (podeAtacar(e)) ordemAtacar(e); else if (p) fixarAlvo(p); }
+// mira das habilidades (lançamento rápido com indicador): a tecla abre, soltar lança no cursor
+const MIRA = {i:-1, tecla:null, p:new THREE.Vector3(), toque:false};
+const TECLA_HAB = {KeyQ:0, KeyW:1, KeyE:2, KeyR:3, Digit1:0, Digit2:1, Digit3:2, Digit4:3};
+function abrirMira(i, tecla) {
+  if (!heroi || !H.vivo) return;
+  if (!prontaAuto(i)) { usar(i); return; } // usar() mostra o motivo: nível, recarga ou mana
+  MIRA.i = i; MIRA.tecla = tecla; MIRA.toque = false;
+}
+function fecharMira() { MIRA.i = -1; MIRA.tecla = null; MIRA.toque = false; }
+function lancarMira() {
+  const i = MIRA.i, p = MIRA.toque ? MIRA.p : CURSOR.p; fecharMira();
+  if (i < 0) return;
+  H.mira.set(p.x, 0, p.z); usar(i);
+}
 addEventListener('keydown', e => {
   if (e.target.closest?.('input, textarea')) { if (e.code === 'Escape') e.target.blur(); return; }
   if (grupoAberto()) { if (e.code === 'Escape' || (e.code === 'KeyG' && !e.repeat)) fecharGrupo(); return; }
@@ -2405,27 +2553,74 @@ addEventListener('keydown', e => {
   teclas.add(e.code); esconderDica();
   if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
   if (e.repeat) return;
-  const mapa = {Digit1:0, Digit2:1, Space:1, KeyE:1, Digit3:2, KeyQ:2, Digit4:3, KeyF:3};
-  if (e.code in mapa) usar(mapa[e.code]);
-  if (e.code === 'KeyR') recarregar();
+  if (e.code in TECLA_HAB) abrirMira(TECLA_HAB[e.code], e.code);
+  else if (e.code === 'KeyA') { if (H.vivo) ordemAtacarMover(CURSOR.ok ? CURSOR.p : H.pos.clone().addScaledVector(frente(H.rot), 3)); }
+  else if (e.code === 'KeyS') pararTudo();
+  else if (e.code === 'Escape') fecharMira();
   if (e.code === 'KeyH') trocar(HEROIS[(HEROIS.indexOf(heroi.nome) + 1) % HEROIS.length]);
   if (e.code === 'Enter') reviver();
   if (e.code === 'KeyT') alternarAuto();
   if (e.code === 'KeyG') abrirGrupo();
 });
-addEventListener('keyup', e => teclas.delete(e.code));
-addEventListener('blur', () => { teclas.clear(); segurando = false; });
+addEventListener('keyup', e => { teclas.delete(e.code); if (MIRA.tecla === e.code) lancarMira(); });
+addEventListener('blur', () => { teclas.clear(); CURSOR.dir = false; fecharMira(); });
 const joy = {x:0, y:0, on:false}, joyEl = $('#joy'), knob = $('#knob');
 function mover(e) { const r = joyEl.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } joy.x = x; joy.y = y; knob.style.transform = `translate(${x * 35}px,${y * 35}px)`; }
 const soltarJoy = () => { joy.on = false; joy.x = joy.y = 0; knob.style.transform = ''; };
 joyEl.addEventListener('pointerdown', e => { joy.on = true; joyEl.setPointerCapture(e.pointerId); mover(e); });
 joyEl.addEventListener('pointermove', e => joy.on && mover(e));
 joyEl.addEventListener('pointerup', soltarJoy); joyEl.addEventListener('pointercancel', soltarJoy);
-for (let i = 0; i < 4; i++) $('#t' + (i + 1)).addEventListener('click', () => {
-  if (heroi.nome === 'Cowboy' && i === 1) { const d = joy.on && Math.hypot(joy.x, joy.y) > .2 ? new THREE.Vector3(joy.x, 0, joy.y).normalize() : frente(H.rot); H.mira.copy(H.pos).addScaledVector(d, 4); }
-  else if (i > 0) { const alvo = maisPerto(); if (alvo) H.mira.copy(alvo.g.position); else H.mira.copy(H.pos.clone().addScaledVector(frente(H.rot), 6)); }
-  usar(i);
-});
+// ---- celular no estilo Wild Rift: o botão de ataque bate no monstro mais perto (segurar continua caçando) e as habilidades
+// se arrastam para mirar: soltar lança, um toque sem arrastar mira sozinho no monstro mais perto e soltar em "Cancelar" desiste
+const TQ = {ataque:false, arraste:null}, tAtk = $('#tAtk'), tCancel = $('#tCancel');
+function alvoDoBotao() {
+  const f = ALVO.fixo; if (podeAtacar(f) && d2(f.g.position, H.pos) < ALCANCE[heroi.nome].basico + 5) return f;
+  let m = null, md = ALCANCE[heroi.nome].basico + 4;
+  for (const e of esqs) { if (!podeAtacar(e)) continue; const d = d2(e.g.position, H.pos); if (d < md && linhaLivre(H.pos, e.g.position)) { md = d; m = e; } }
+  return m;
+}
+function botaoAtaque() { if (!H.vivo) return; const e = alvoDoBotao(); if (e && (ORDEM.tipo !== 'atacar' || ORDEM.alvo !== e)) ordemAtacar(e); }
+tAtk.addEventListener('pointerdown', e => { e.preventDefault(); tAtk.setPointerCapture(e.pointerId); TQ.ataque = true; tAtk.classList.add('on'); botaoAtaque(); });
+const soltarAtaque = () => { TQ.ataque = false; tAtk.classList.remove('on'); };
+tAtk.addEventListener('pointerup', soltarAtaque); tAtk.addEventListener('pointercancel', soltarAtaque);
+// segurando o botão de ataque: quando o alvo cai, já pega o próximo
+function passoToque() { if (TQ.ataque && H.vivo && !(ORDEM.tipo === 'atacar' && podeAtacar(ORDEM.alvo))) botaoAtaque(); }
+function miraSozinha(i) {
+  if (heroi.nome === 'Cowboy' && i === 1) { const d = joy.on && Math.hypot(joy.x, joy.y) > .2 ? new THREE.Vector3(joy.x, 0, joy.y).normalize() : frente(H.rot); return H.pos.clone().addScaledVector(d, 4); }
+  const alvo = podeAtacar(ALVO.fixo) ? ALVO.fixo : maisPerto(); return alvo ? alvo.g.position.clone() : H.pos.clone().addScaledVector(frente(H.rot), 6);
+}
+for (let i = 0; i < 4; i++) {
+  const b = $('#t' + (i + 1));
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); if (!heroi || !H.vivo) return;
+    if (!prontaAuto(i)) { usar(i); return; }
+    b.setPointerCapture(e.pointerId);
+    TQ.arraste = {i, x:e.clientX, y:e.clientY, mov:false, cancela:false};
+    MIRA.i = i; MIRA.tecla = null; MIRA.toque = true; MIRA.p.copy(miraSozinha(i)); b.classList.add('mirando');
+  });
+  b.addEventListener('pointermove', e => {
+    const a = TQ.arraste; if (!a || a.i !== i) return;
+    const dx = e.clientX - a.x, dy = e.clientY - a.y, L = Math.hypot(dx, dy);
+    if (L > 14) a.mov = true;
+    if (!a.mov) return;
+    tCancel.hidden = false;
+    const r = tCancel.getBoundingClientRect();
+    a.cancela = e.clientX > r.left - 12 && e.clientX < r.right + 12 && e.clientY > r.top - 12 && e.clientY < r.bottom + 12;
+    tCancel.classList.toggle('sobre', a.cancela);
+    // a tela olha para o norte: arrastar para a direita mira para +x e para baixo mira para +z
+    const f = FORMA_HAB[heroi.nome][i], R = Math.max(ALCANCE[heroi.nome].habilidades[i], 1), k = f.t === 'area' || f.t === 'avanco' ? Math.min(1, L / 110) * R : R;
+    MIRA.p.set(H.pos.x + dx / L * k, 0, H.pos.z + dy / L * k);
+  });
+  const fim = () => {
+    const a = TQ.arraste; if (!a || a.i !== i) return;
+    TQ.arraste = null; b.classList.remove('mirando'); tCancel.hidden = true; tCancel.classList.remove('sobre');
+    if (a.cancela) { fecharMira(); return; }
+    if (!a.mov) MIRA.p.copy(miraSozinha(i));
+    lancarMira();
+  };
+  b.addEventListener('pointerup', fim);
+  b.addEventListener('pointercancel', () => { TQ.arraste = null; b.classList.remove('mirando'); tCancel.hidden = true; fecharMira(); });
+}
 function maisPerto() { let m = null, md = 14; for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = e.g.position.distanceTo(H.pos); if (d < md) { md = d; m = e; } } return m; }
 for (const b of document.querySelectorAll('#herois [data-h]')) b.addEventListener('click', () => trocar(b.dataset.h));
 $('#bRecarga').addEventListener('click', () => { semRecarga = !semRecarga; $('#bRecarga').classList.toggle('on', semRecarga); $('#bRecarga').setAttribute('aria-pressed', semRecarga); });
@@ -2440,6 +2635,226 @@ $('#bNivel').addEventListener('click', () => { const nv = SAVE.nivel[heroi.nome]
 $('#autoBtn').addEventListener('click', () => alternarAuto());
 let dica = true; function esconderDica() { if (dica) { dica = false; mensagem('', 0); } }
 
+
+// ---------------------------------------------------------------- ordens do jogador (estilo LoL)
+// mover: anda até o ponto pelo caminho livre · atacar: vai até o alcance do monstro e bate até ele cair ·
+// amover (tecla A): anda até o ponto atacando quem entrar no alcance · sem ordem: bate em quem já está no alcance.
+const ORDEM = {tipo:null, alvo:null, ponto:new THREE.Vector3(), caminho:[], i:0, proxCaminho:0, destino:new THREE.Vector3(), ref:new THREE.Vector3(), proxChecar:0, travas:0};
+const rumoOrdem = new THREE.Vector3();
+function limparOrdem() { ORDEM.tipo = null; ORDEM.alvo = null; ORDEM.caminho.length = 0; ORDEM.i = 0; }
+function tracarCaminho(p) {
+  caminhoNav(H.pos, p, ORDEM.caminho); ORDEM.i = 0; ORDEM.destino.copy(p); ORDEM.proxCaminho = T + .35;
+  ORDEM.ref.copy(H.pos); ORDEM.proxChecar = T + .6;
+}
+function ordemMover(p, marca = true) {
+  cancelarBasico();
+  ORDEM.tipo = 'mover'; ORDEM.alvo = null; ORDEM.ponto.copy(p); ORDEM.travas = 0; tracarCaminho(p);
+  if (marca) marcaClique(ORDEM.caminho.length ? ORDEM.caminho[ORDEM.caminho.length - 1] : p, false);
+}
+function ordemAtacar(e, marca = true) {
+  if (!podeAtacar(e)) return;
+  if (AA.fase === 'preparo' && AA.alvo !== e) cancelarBasico();
+  ORDEM.tipo = 'atacar'; ORDEM.alvo = e; ORDEM.caminho.length = 0; ORDEM.i = 0; ORDEM.proxCaminho = 0; ORDEM.travas = 0; ALVO.fixo = e;
+  if (marca) marcaAlvo(e);
+}
+function ordemAtacarMover(p) {
+  let m = null, md = 1e9;
+  for (const e of esqs) { if (!podeAtacar(e) || !dentroDoBasico(e)) continue; const d = d2(e.g.position, p); if (d < md) { md = d; m = e; } }
+  if (AA.fase === 'preparo' && AA.alvo !== m) cancelarBasico();
+  ORDEM.tipo = 'amover'; ORDEM.alvo = m; ORDEM.ponto.copy(p); ORDEM.travas = 0;
+  if (m) { ORDEM.caminho.length = 0; ORDEM.i = 0; marcaAlvo(m); } else tracarCaminho(p);
+  marcaClique(p, true); IND.alcanceAte = T + .9;
+}
+function pararTudo() { limparOrdem(); cancelarBasico(); CURSOR.dir = false; }
+function marcaClique(p, ataque) { if (!semTela) { FX.onda(new THREE.Vector3(p.x, .06, p.z), .6, ataque ? 'raiva' : 'cura', .32, .3); FX.circulo(new THREE.Vector3(p.x, 0, p.z), .32, ataque ? 'raiva' : 'cura', .3, 2, .8); } }
+function marcaAlvo(e) { if (!semTela) FX.onda(new THREE.Vector3(e.g.position.x, .06, e.g.position.z), (e.T.raio || .4) + .5, 'raiva', .3, .35); }
+function seguirCaminho() {
+  const c = ORDEM.caminho;
+  while (ORDEM.i < c.length && d2(c[ORDEM.i], H.pos) < (ORDEM.i === c.length - 1 ? .15 : .4)) ORDEM.i++;
+  if (ORDEM.i >= c.length) return null;
+  if (T > ORDEM.proxChecar) { // travou (monstro no caminho, empurrão): refaz o caminho; desiste depois de algumas tentativas
+    if (d2(H.pos, ORDEM.ref) < .15) { if (++ORDEM.travas > 3) return null; tracarCaminho(ORDEM.destino); if (!c.length) return null; }
+    ORDEM.ref.copy(H.pos); ORDEM.proxChecar = T + .6;
+  }
+  const p = c[Math.min(ORDEM.i, c.length - 1)]; return rumoOrdem.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize();
+}
+// devolve a direção de andar desta rodada (ou null) e começa os golpes quando dá
+function passoOrdem() {
+  if (!H.vivo) { if (ORDEM.tipo) limparOrdem(); return null; } // caiu: a ordem acaba (ao levantar ele não sai correndo atrás de ninguém)
+  if (!ORDEM.tipo) { if (AA.fase === 'livre') ataqueBasico(); return null; } // parado: bate em quem chega no alcance
+  if (ORDEM.tipo === 'mover') { const d = seguirCaminho(); if (!d) limparOrdem(); return d; }
+  if (ORDEM.tipo === 'amover' && !podeAtacar(ORDEM.alvo)) {
+    ORDEM.alvo = maisPertoNoAlcance();
+    if (!ORDEM.alvo) {
+      if (ORDEM.destino.distanceToSquared(ORDEM.ponto) > .01 || !ORDEM.caminho.length) tracarCaminho(ORDEM.ponto);
+      const d = seguirCaminho(); if (!d) limparOrdem(); return d;
+    }
+  }
+  const e = ORDEM.alvo;
+  if (!podeAtacar(e)) { limparOrdem(); return null; }
+  if (AA.fase === 'preparo') return null;
+  if (dentroDoBasico(e)) { iniciarBasico(e); return null; } // no alcance: espera parado o relógio do próximo golpe
+  if (T > ORDEM.proxCaminho || ORDEM.destino.distanceToSquared(e.g.position) > 1) tracarCaminho(e.g.position);
+  return seguirCaminho() || rumoOrdem.set(e.g.position.x - H.pos.x, 0, e.g.position.z - H.pos.z).normalize();
+}
+
+// ---------------------------------------------------------------- caminho do herói (clique para andar)
+// Grade de 0,5 m feita ao abrir o mapa: a célula fica bloqueada se o centro cai na rocha ou num colisor (com a folga do corpo).
+// O caminho sai de um A* (8 vizinhos, sem cortar quina) e é encurtado pela linha de visão na própria grade.
+const NAV = {c:.5, x0:0, z0:0, nx:0, nz:0, b:null, g:null, pai:null, visto:null, fechado:null, gen:1, heap:[], hf:[]};
+function prepararNav() {
+  const c = NAV.c, f = .36;
+  NAV.x0 = -LIM.x; NAV.z0 = -LIM.z; NAV.nx = Math.max(1, Math.ceil(2 * LIM.x / c)); NAV.nz = Math.max(1, Math.ceil(2 * LIM.z / c));
+  const n = NAV.nx * NAV.nz;
+  NAV.b = new Uint8Array(n); NAV.g = new Float32Array(n); NAV.pai = new Int32Array(n); NAV.visto = new Uint32Array(n); NAV.fechado = new Uint32Array(n); NAV.gen = 1;
+  const marcar = (x0, x1, z0, z1, dentro) => {
+    const i0 = Math.max(0, Math.floor((x0 - NAV.x0) / c)), i1 = Math.min(NAV.nx - 1, Math.floor((x1 - NAV.x0) / c));
+    const j0 = Math.max(0, Math.floor((z0 - NAV.z0) / c)), j1 = Math.min(NAV.nz - 1, Math.floor((z1 - NAV.z0) / c));
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (dentro(NAV.x0 + (i + .5) * c, NAV.z0 + (j + .5) * c)) NAV.b[j * NAV.nx + i] = 1;
+  };
+  for (const [x, z, r] of COL.circulos) { const m = r + f; marcar(x - m, x + m, z - m, z + m, (px, pz) => (px - x) ** 2 + (pz - z) ** 2 < m * m); }
+  for (const b of COL.caixas) marcar(b.x0 - f, b.x1 + f, b.z0 - f, b.z1 + f, (px, pz) => {
+    const qx = Math.max(b.x0, Math.min(px, b.x1)), qz = Math.max(b.z0, Math.min(pz, b.z1)); return (px - qx) ** 2 + (pz - qz) ** 2 < f * f; });
+  if (GRADE.on) {
+    const k = f * .7071;
+    for (let j = 0; j < NAV.nz; j++) for (let i = 0; i < NAV.nx; i++) {
+      const x = NAV.x0 + (i + .5) * c, z = NAV.z0 + (j + .5) * c;
+      if (rochaEm(x, z) || rochaEm(x - f, z) || rochaEm(x + f, z) || rochaEm(x, z - f) || rochaEm(x, z + f)
+        || rochaEm(x - k, z - k) || rochaEm(x + k, z - k) || rochaEm(x - k, z + k) || rochaEm(x + k, z + k)) NAV.b[j * NAV.nx + i] = 1;
+    }
+  }
+}
+const navLivre = (i, j) => i >= 0 && j >= 0 && i < NAV.nx && j < NAV.nz && !NAV.b[j * NAV.nx + i];
+const navI = x => Math.floor((x - NAV.x0) / NAV.c), navJ = z => Math.floor((z - NAV.z0) / NAV.c);
+function navPerto(i, j) {
+  if (navLivre(i, j)) return j * NAV.nx + i;
+  for (let r = 1; r <= 10; r++) {
+    let m = -1, md = 1e9;
+    for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) {
+      if (Math.max(Math.abs(di), Math.abs(dj)) !== r || !navLivre(i + di, j + dj)) continue;
+      const d = di * di + dj * dj; if (d < md) { md = d; m = (j + dj) * NAV.nx + i + di; }
+    }
+    if (m >= 0) return m;
+  }
+  return -1;
+}
+// linha livre na grade de navegação (DDA)
+function linhaNav(x0, z0, x1, z1) {
+  let i = navI(x0), j = navJ(z0); const i1 = navI(x1), j1 = navJ(z1), c = NAV.c;
+  if (!navLivre(i, j)) return false;
+  const dx = x1 - x0, dz = z1 - z0, si = Math.sign(dx), sj = Math.sign(dz);
+  const tdx = si ? c / Math.abs(dx) : Infinity, tdz = sj ? c / Math.abs(dz) : Infinity;
+  let tx = si ? (si > 0 ? NAV.x0 + (i + 1) * c - x0 : x0 - (NAV.x0 + i * c)) / Math.abs(dx) : Infinity;
+  let tz = sj ? (sj > 0 ? NAV.z0 + (j + 1) * c - z0 : z0 - (NAV.z0 + j * c)) / Math.abs(dz) : Infinity;
+  for (let n = 0; n < 2000 && (i !== i1 || j !== j1); n++) {
+    if (tx < tz) { if (tx > 1) break; i += si; tx += tdx; } else { if (tz > 1) break; j += sj; tz += tdz; }
+    if (!navLivre(i, j)) return false;
+  }
+  return true;
+}
+function heapPor(k, f) {
+  const A = NAV.heap, F = NAV.hf; let i = A.length; A.push(k); F.push(f);
+  while (i > 0) { const p = (i - 1) >> 1; if (F[p] <= f) break; A[i] = A[p]; F[i] = F[p]; i = p; }
+  A[i] = k; F[i] = f;
+}
+function heapTirar() {
+  const A = NAV.heap, F = NAV.hf, topo = A[0], k = A.pop(), f = F.pop(), n = A.length;
+  if (n) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= n) break; if (c + 1 < n && F[c + 1] < F[c]) c++; if (F[c] >= f) break; A[i] = A[c]; F[i] = F[c]; i = c; } A[i] = k; F[i] = f; }
+  return topo;
+}
+const centroNav = (k, v = new THREE.Vector3()) => v.set(NAV.x0 + (k % NAV.nx + .5) * NAV.c, 0, NAV.z0 + (Math.floor(k / NAV.nx) + .5) * NAV.c);
+// caminho de 'de' até 'para' (pontos de virada em 'saida'); sem caminho, vai reto
+function caminhoNav(de, para, saida) {
+  saida.length = 0;
+  if (!NAV.b) { saida.push(new THREE.Vector3(para.x, 0, para.z)); return; }
+  const s = navPerto(navI(de.x), navJ(de.z)), g = navPerto(navI(para.x), navJ(para.z));
+  if (s < 0 || g < 0) { saida.push(new THREE.Vector3(para.x, 0, para.z)); return; }
+  const fim = navLivre(navI(para.x), navJ(para.z)) ? new THREE.Vector3(para.x, 0, para.z) : centroNav(g);
+  if (linhaNav(de.x, de.z, fim.x, fim.z)) { saida.push(fim); return; }
+  const nx = NAV.nx, gen = ++NAV.gen, gi = g % nx, gj = Math.floor(g / nx);
+  const h = k => { const dx = Math.abs(k % nx - gi), dz = Math.abs(Math.floor(k / nx) - gj); return dx + dz - .5858 * Math.min(dx, dz); };
+  NAV.heap.length = 0; NAV.hf.length = 0;
+  NAV.g[s] = 0; NAV.visto[s] = gen; NAV.pai[s] = -1; heapPor(s, h(s));
+  let achou = false;
+  for (let it = 0; NAV.heap.length && it < 90000; it++) {
+    const k = heapTirar(); if (NAV.fechado[k] === gen) continue; NAV.fechado[k] = gen;
+    if (k === g) { achou = true; break; }
+    const ki = k % nx, kj = Math.floor(k / nx);
+    for (const [di, dj, custo] of VIZ8) {
+      const ni = ki + di, nj = kj + dj; if (!navLivre(ni, nj)) continue;
+      if (di && dj && (!navLivre(ki + di, kj) || !navLivre(ki, kj + dj))) continue;
+      const nk = nj * nx + ni; if (NAV.fechado[nk] === gen) continue;
+      const ng = NAV.g[k] + custo;
+      if (NAV.visto[nk] !== gen || ng < NAV.g[nk]) { NAV.visto[nk] = gen; NAV.g[nk] = ng; NAV.pai[nk] = k; heapPor(nk, ng + h(nk)); }
+    }
+  }
+  if (!achou) { saida.push(fim); return; }
+  const cels = []; for (let k = g; k !== -1; k = NAV.pai[k]) cels.push(k); cels.reverse();
+  let ax = de.x, az = de.z; const a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let j = 1; j < cels.length; j++) {
+    centroNav(cels[j], a);
+    if (!linhaNav(ax, az, a.x, a.z)) { centroNav(cels[j - 1], b); saida.push(b.clone()); ax = b.x; az = b.z; }
+  }
+  saida.push(fim);
+}
+
+// ---------------------------------------------------------------- indicadores no chão (alcance e mira das habilidades)
+// forma da mira de cada habilidade: linha (projétil), área (no ponto), cone, avanço (até o ponto) ou pessoal (em volta do herói)
+const FORMA_HAB = {
+  Mago:[{t:'linha', l:1}, {t:'pessoal', r:3}, {t:'pessoal', r:0}, {t:'area', r:5.6}],
+  Cowboy:[{t:'linha', l:.5}, {t:'avanco'}, {t:'area', r:3.2}, {t:'pessoal', r:22}],
+  Monge:[{t:'cone', a:70}, {t:'cone', a:80}, {t:'area', r:2.8}, {t:'pessoal', r:3.8}],
+  Guerreiro:[{t:'cone', a:100}, {t:'pessoal', r:9}, {t:'avanco'}, {t:'pessoal', r:2.8}],
+  Arqueira:[{t:'linha', l:.6}, {t:'linha', l:.6}, {t:'cone', a:56}, {t:'area', r:4.5}],
+  Druida:[{t:'linha', l:.8}, {t:'area', r:3}, {t:'pessoal', r:10}, {t:'pessoal', r:5.5}],
+  Ninja:[{t:'cone', a:80}, {t:'avanco'}, {t:'pessoal', r:0}, {t:'cone', a:130}],
+};
+const IND = {g:null, anel:null, linha:null, area:null, borda:null, cones:{}, alcanceAte:0, mat:null, matForte:null};
+function criarIndicadores() {
+  const mat = (cor, op) => new THREE.MeshBasicMaterial({color:cor, transparent:true, opacity:op, depthWrite:false, side:THREE.DoubleSide});
+  IND.g = new THREE.Group(); IND.mat = mat('#7fc8ff', .26); IND.matForte = mat('#ffcf6a', .26);
+  IND.anel = new THREE.Mesh(new THREE.RingGeometry(.975, 1, 96).rotateX(-Math.PI / 2), mat('#e8f4ff', .5));
+  IND.linha = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2).translate(0, 0, .5), IND.mat);
+  IND.area = new THREE.Mesh(new THREE.CircleGeometry(1, 56).rotateX(-Math.PI / 2), IND.mat);
+  IND.borda = new THREE.Mesh(new THREE.RingGeometry(.94, 1, 56).rotateX(-Math.PI / 2), mat('#cfeaff', .75));
+  for (const m of [IND.anel, IND.linha, IND.area, IND.borda]) { m.renderOrder = 5; m.visible = false; IND.g.add(m); }
+  scene.add(IND.g);
+}
+function coneInd(graus) {
+  if (!IND.cones[graus]) {
+    const a = graus * Math.PI / 180, m = new THREE.Mesh(new THREE.CircleGeometry(1, 40, -Math.PI / 2 - a / 2, a).rotateX(-Math.PI / 2), IND.mat);
+    m.renderOrder = 5; m.visible = false; IND.g.add(m); IND.cones[graus] = m;
+  }
+  return IND.cones[graus];
+}
+function atualizarIndicadores() {
+  if (!IND.g) criarIndicadores();
+  for (const m of IND.g.children) m.visible = false;
+  if (!heroi || !H.vivo) return;
+  const y = .07, n = heroi.nome;
+  if (MIRA.i < 0) {
+    if (T < IND.alcanceAte) { const r = ALCANCE[n].basico; IND.anel.visible = true; IND.anel.position.set(H.pos.x, y, H.pos.z); IND.anel.scale.setScalar(r); IND.anel.material.opacity = .5 * Math.min(1, (IND.alcanceAte - T) / .25); }
+    return;
+  }
+  const i = MIRA.i, f = FORMA_HAB[n][i], R = ALCANCE[n].habilidades[i], p = MIRA.toque ? MIRA.p : CURSOR.p, sup = i === 3;
+  const dx = p.x - H.pos.x, dz = p.z - H.pos.z, d = Math.hypot(dx, dz), ang = d > .05 ? Math.atan2(dx, dz) : H.rot;
+  const mat = sup ? IND.matForte : IND.mat;
+  if (R > 0) { IND.anel.visible = true; IND.anel.material.opacity = .5; IND.anel.position.set(H.pos.x, y, H.pos.z); IND.anel.scale.setScalar(R); }
+  if (f.t === 'linha' || f.t === 'avanco') {
+    const L = f.t === 'linha' ? R : Math.min(R, Math.max(1, d));
+    IND.linha.visible = true; IND.linha.material = mat; IND.linha.position.set(H.pos.x, y, H.pos.z); IND.linha.rotation.y = ang; IND.linha.scale.set(f.l || .55, 1, L);
+    if (f.t === 'avanco') { IND.borda.visible = true; IND.borda.position.set(H.pos.x + Math.sin(ang) * L, y, H.pos.z + Math.cos(ang) * L); IND.borda.scale.setScalar(.5); }
+  } else if (f.t === 'area') {
+    const k = d > R ? R / d : 1, cx = H.pos.x + dx * k, cz = H.pos.z + dz * k;
+    IND.area.visible = true; IND.area.material = mat; IND.area.position.set(cx, y, cz); IND.area.scale.setScalar(f.r);
+    IND.borda.visible = true; IND.borda.position.set(cx, y + .002, cz); IND.borda.scale.setScalar(f.r);
+  } else if (f.t === 'cone') {
+    const c = coneInd(f.a); c.visible = true; c.material = mat; c.position.set(H.pos.x, y, H.pos.z); c.rotation.y = ang; c.scale.setScalar(Math.max(R, 1));
+  } else if (f.r > 0) {
+    IND.area.visible = true; IND.area.material = mat; IND.area.position.set(H.pos.x, y, H.pos.z); IND.area.scale.setScalar(f.r);
+    IND.borda.visible = true; IND.borda.position.set(H.pos.x, y + .002, H.pos.z); IND.borda.scale.setScalar(f.r);
+  }
+}
 
 // ---------------------------------------------------------------- itens, mochila, níveis, mana, saque, pets e montarias
 const RAR = {comum:{nome:'Comum', cor:'#b9b3a5'}, incomum:{nome:'Incomum', cor:'#7fd36a'}, raro:{nome:'Raro', cor:'#5aa8ff'},
@@ -3009,7 +3424,7 @@ function redesenharInv() {
   if (document.activeElement?.closest?.('#invCorpo input, #invCorpo select')) return;
   invSujo = false; proxInv = T + 1; renderInv();
 }
-function abrirInv(aba = abaAtual) { abaAtual = aba; selInv = null; teclas.clear(); segurando = false; $('#inv').hidden = false; renderInv(); $('#abas [data-aba="' + aba + '"]').focus(); }
+function abrirInv(aba = abaAtual) { abaAtual = aba; selInv = null; teclas.clear(); CURSOR.dir = false; fecharMira(); $('#inv').hidden = false; renderInv(); $('#abas [data-aba="' + aba + '"]').focus(); }
 function fecharInv() { $('#inv').hidden = true; gravar(); canvas.focus(); }
 const invAberto = () => !$('#inv').hidden;
 function avisoInv(t) { mensagem(t, 1.6); const d = document.querySelector('.detalhe'); if (d) { d.classList.remove('nao'); void d.offsetWidth; d.classList.add('nao'); } }
@@ -3072,7 +3487,7 @@ function renderMontaria() {
 }
 function renderHabilidades() {
   const n = heroi.nome;
-  return `<h2>Habilidades ${DO(n)}</h2><div class="dica" style="margin-top:0">Ataque básico: clique no mapa (dano ${Math.max(1, Math.round(EST.danoBase * .55))}, recarga própria). Alcance: <b>${ALCANCE[n].basico} m</b> · velocidade: <b>+${Math.round((VEL_ATAQUE_BASICO[n] - 1) * 100)}%</b>. Cowboy e Arqueira têm o maior alcance.</div><div class="cartoes">${HAB[n].map((h, i) => { const ok = liberada(i, n);
+  return `<h2>Habilidades ${DO(n)}</h2><div class="dica" style="margin-top:0">Ataque básico: clique direito no monstro ou <b>A</b> (dano ${danoBasico()}, <b>${(1 / intervaloBasico(n)).toFixed(2).replace('.', ',')}</b> por segundo, alcance <b>${String(ALCANCE[n].basico).replace('.', ',')} m</b>). Andar antes do golpe sair cancela o golpe; depois dele, dá para andar e voltar a atacar (kitar).</div><div class="cartoes">${HAB[n].map((h, i) => { const ok = liberada(i, n);
     return `<div class="cartao${h.sup ? ' sup' : ''}${ok ? '' : ' fechada'}"><span class="ico">${h.ico}</span>
     <div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4><p>${DESC[n][i]}</p><div class="meta">${h.tecla} · ${ALCANCE_DESC[n][i]} · recarga ${h.cd ? h.cd + ' s' : 'nenhuma'} · ${CUSTO[n][i] ? CUSTO[n][i] + ' de mana' : 'sem custo'}</div>
     ${ok ? '' : `<div class="abre">Abre no nível ${DESBLOQUEIO[i]} (${ART(n)} ${n} está no ${SAVE.nivel[n].lv})</div>`}</div><span></span></div>`; }).join('')}</div>
@@ -3310,6 +3725,7 @@ function receber(m) {
   if (!m || !ONLINE.sala) return;
   if (m.t === 'h') heroiRemoto(m);
   else if (m.t === 'a') efeitoRemoto(m);
+  else if (m.t === 'b') basicoRemoto(m);
   else if (m.t === 'e' && ONLINE.papel === 'convidado') aplicarFoto(m);
   else if (m.t === 'd' && ONLINE.papel === 'anfitriao') danoRemoto(m);
   else if (m.t === 'f' && m.para === EU.id) ferir(m.n);
@@ -3354,7 +3770,7 @@ async function sairDaSala(avisar = true) {
 }
 function limparEsqueletos() {
   for (const e of esqs) { scene.remove(e.g); e.mat.dispose(); e.barra.remove(); if (e.cova?.ocupante === e) e.cova.ocupante = null; }
-  esqs.length = 0; renascimentos.length = 0; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null; limparRaios();
+  esqs.length = 0; renascimentos.length = 0; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null; limparRaios(); limparTiros(); limparOrdem();
   for (const t of tocas) { t.ocupante = null; t.livre = 0; }
   for (const m of marcas) m.el.remove(); marcas.length = 0;
   for (const c of covas) if (c.estado !== 'fechada') fecharCova(c);
@@ -3447,6 +3863,21 @@ function atualizarRemotos(dt) {
   }
 }
 // o que cada habilidade de quem está na dupla mostra aqui (só o visual: o dano já foi contado por quem usou)
+// golpe básico do parceiro: a animação a partir do golpe e o projétil (só o desenho; o dano vem do anfitrião)
+function basicoRemoto(m) {
+  const r = REMOTOS.get(m.i); if (!r?.obj || !r.vivo || r.mapa !== MAPA_ID) return;
+  const o = r.obj, n = r.heroi, b = BASICO[n], alvo = new THREE.Vector3(m.x / 100, 0, m.z / 100);
+  if (d2(alvo, r.pos) > .05) r.rot = r.alvoRot = Math.atan2(alvo.x - r.pos.x, alvo.z - r.pos.z);
+  o.g.position.copy(r.pos); o.g.rotation.y = r.rot; o.g.updateMatrixWorld(true);
+  const clip = META[n].clips[m.c] ? m.c : b.velho, ev = instanteGolpe(n, clip) ?? 0;
+  o.anim.tocar(clip, .05);
+  const a = o.anim.a[o.anim.camadas && o.anim.cima === clip ? 'U:' + clip : clip]; if (a) a.time = Math.min(ev, Math.max(0, (o.anim.dur[clip] || 1) - .05));
+  if (b.proj) {
+    const s = o.sock(b.sock), de = s ? s.getWorldPosition(new THREE.Vector3()) : r.pos.clone().setY(1.3);
+    let e = null, md = 1.4; for (const k of esqs) { if (k.morto) continue; const dd = d2(k.g.position, alvo); if (dd < md) { md = dd; e = k; } }
+    novoTiro(b.proj, de, e, 0, b.vel, true, n, alvo); if (b.proj === 'bala') flash(de);
+  } else golpeVisual(n, r.pos, r.rot, alvo, m.k || 0);
+}
 function efeitoRemoto(m) {
   const r = REMOTOS.get(m.i); if (!r?.obj || !r.vivo || r.mapa !== MAPA_ID) return;
   const o = r.obj, ck = META[r.heroi].clips, alvo = new THREE.Vector3(m.x / 100, 0, m.z / 100);
@@ -3597,7 +4028,7 @@ function tickRede() {
 // ---- janela do grupo
 const grupoAberto = () => !$('#grupo').hidden;
 function abrirGrupo() {
-  $('#grupo').hidden = false; $('#meuNome').value = EU.nome; teclas.clear(); segurando = false; renderGrupo();
+  $('#grupo').hidden = false; $('#meuNome').value = EU.nome; teclas.clear(); CURSOR.dir = false; fecharMira(); renderGrupo();
   if (!ONLINE.rede) ligarRede().then(renderGrupo);
   setTimeout(() => (ONLINE.sala ? $('#copiarConvite') : $('#criarSala')).focus(), 0);
 }
@@ -3733,11 +4164,9 @@ function grupoAuto(vivos, alcance, minimo = 0) {
   }
   return melhor;
 }
-function ataqueAutoPadrao(p) {
-  H.mira.set(p.x, 0, p.z);
-  const n = heroi.nome;
-  if (liberada(0, n) && T >= pronto[n][0]) usar(0);
-  else ataqueBasico();
+function ataqueAutoPadrao(alvo) {
+  if (AA.fase !== 'preparo' && prontaAuto(0)) { H.mira.set(alvo.g.position.x, 0, alvo.g.position.z); usar(0); }
+  else iniciarBasico(alvo);
 }
 function atacarAuto(alvo, vivos) {
   if (GRADE.on && !linhaLivre(H.pos, alvo.g.position, .15)) return; // atrás da parede: primeiro chega lá
@@ -3749,20 +4178,20 @@ function atacarAuto(alvo, vivos) {
     if (usa(1) && ate(2.8) >= min(1)) { mirar(p); usar(1); return; }
     if (usa(2) && Mg.buff <= T && ate(12) >= min(2)) { usar(2); return; }
     if (usa(3)) { const g = grupoAuto(vivos, ALCANCE.Mago.habilidades[3]); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
-    if (d < ALCANCE.Mago.basico) ataqueAutoPadrao(p);
+    if (d < ALCANCE.Mago.basico) ataqueAutoPadrao(alvo);
   } else if (n === 'Cowboy') {
     if (C.esq || C.acao > T) return;
     if (usa(1) && ate(2.1) >= min(1)) { const f = direcaoAuto(fugaAuto(vivos), vivos, 1.6); H.mira.copy(H.pos).addScaledVector(f, 4); usar(1); return; }
     if (C.recarga > 0) return;
     if (usa(3) && ate(ALCANCE.Cowboy.habilidades[3]) >= min(3)) { mirar(p); usar(3); return; }
     if (usa(2)) { const g = grupoAuto(vivos, ALCANCE.Cowboy.habilidades[2], 3); if (g && g.n >= min(2)) { mirar(g.p); usar(2); return; } }
-    if (d < ALCANCE.Cowboy.basico) ataqueAutoPadrao(p);
+    if (d < ALCANCE.Cowboy.basico) ataqueAutoPadrao(alvo);
   } else if (n === 'Guerreiro') {
     if (ocupadoGu()) return;
     if (usa(3) && ate(2.8) >= min(3)) { mirar(p); usar(3); return; }
     if (usa(1) && Gu.postura <= T && ate(9) >= min(1)) { mirar(p); usar(1); return; }
     if (usa(2) && d > 3 && d < 6.2 && vivos.filter(e => d2(e.g.position, p) < 2.5).length >= min(2)) { mirar(p); usar(2); return; }
-    if (d < 2.3) ataqueAutoPadrao(p);
+    if (d < 2.3) ataqueAutoPadrao(alvo);
   } else if (n === 'Arqueira') {
     if (ocupadaAr()) return;
     if (usa(1) && ate(2.6) >= min(1)) { let q = p, md = 1e9; for (const e of vivos) { const de = d2(e.g.position, H.pos); if (de < md) { md = de; q = e.g.position; } } mirar(q); usar(1); return; }
@@ -3772,7 +4201,7 @@ function atacarAuto(alvo, vivos) {
       const leque = vivos.filter(e => { const v = new THREE.Vector3(e.g.position.x - H.pos.x, 0, e.g.position.z - H.pos.z), dd = v.length(); return dd < ALCANCE.Arqueira.habilidades[2] && v.normalize().dot(f) > cosc; }).length;
       if (leque >= min(2)) { mirar(p); usar(2); return; }
     }
-    if (d < ALCANCE.Arqueira.basico) ataqueAutoPadrao(p);
+    if (d < ALCANCE.Arqueira.basico) ataqueAutoPadrao(alvo);
   } else if (n === 'Druida') {
     if (ocupadaDr()) return;
     const limite = min(2), dupla = [...REMOTOS.values()].some(r => r.vivo && r.mapa === MAPA_ID && d2(r.pos, H.pos) < 10 && r.vida / r.vidaMax * 100 < limite);
@@ -3784,7 +4213,7 @@ function atacarAuto(alvo, vivos) {
       if (perto) { mirar(perto.g.position); usar(1); return; }
       if (g && g.n >= min(1)) { mirar(g.p); usar(1); return; }
     }
-    if (d < ALCANCE.Druida.basico) ataqueAutoPadrao(p);
+    if (d < ALCANCE.Druida.basico) ataqueAutoPadrao(alvo);
   } else if (n === 'Ninja') {
     if (ocupadoNj()) return;
     if (usa(3)) { const f = vTmp.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize().clone(), cosc = Math.cos(65 * Math.PI / 180);
@@ -3793,14 +4222,14 @@ function atacarAuto(alvo, vivos) {
     if (usa(2) && Nj.veneno <= T && ate(5) >= min(2)) { usar(2); return; }
     if (usa(1) && d > 2.6 && d < 7.2) { const fim = H.pos.clone().add(vTmp.set(p.x - H.pos.x, 0, p.z - H.pos.z).setLength(Math.max(3.5, Math.min(7, d))));
       if (vivos.filter(e => distSeg(e.g.position, H.pos, fim) < 1 + e.T.raio).length >= min(1)) { mirar(p); usar(1); return; } }
-    if (d < 2.1) ataqueAutoPadrao(p);
+    if (d < 2.1) ataqueAutoPadrao(alvo);
   } else {
     if (Mo.ocupado > T || Mo.salto) return;
     if (usa(3) && !Mo.douradoOn && (ate(3.4) >= min(3) || H.vida < H.vidaMax * .55)) { mirar(p); usar(3); return; }
     const f = frente(H.rot), naFrente = vivos.filter(e => { const v = vTmp.copy(e.g.position).sub(H.pos); v.y = 0; const dd = v.length(); return dd < 2.3 && (dd < .4 || v.normalize().dot(f) > .5); }).length;
     if (usa(1) && naFrente >= min(1)) { mirar(p); usar(1); return; }
     if (usa(2) && d > 3.2 && d < 6.4 && vivos.filter(e => d2(e.g.position, p) < 2.8).length >= min(2)) { mirar(p); usar(2); return; }
-    if (d < 1.9 + (ouroAtivo() ? .5 : 0)) ataqueAutoPadrao(p);
+    if (d < 1.9 + (ouroAtivo() ? .5 : 0)) ataqueAutoPadrao(alvo);
   }
 }
 // poções pelas regras da aba Automático (vida e mana em % do máximo; 0 = nunca)
@@ -3840,6 +4269,8 @@ function pensarAuto() {
       const distanciaConforto = heroi.nome === 'Guerreiro' || heroi.nome === 'Monge' || heroi.nome === 'Ninja' ? perf.longe : alcance - .35;
       if (d > distanciaConforto) { desejo = rumoAuto(alvo.g.position); peso = .35; }
     }
+    // golpe em preparo: espera ele sair (andar cancelaria); só desvia se um monstro vai acertar
+    if (AA.fase === 'preparo') { if (T < AUTO.recuo) cancelarBasico(); else return null; }
   }
   if (!desejo) {
     // sem perigo por perto: busca o saque
@@ -3953,7 +4384,7 @@ async function abrirMapa(id, aviso) {
   itensDoKit('SaqueKit');
   if (MAPA_ID) { recolherSaque(); limparEsqueletos(); desmontarMapa(); }
   MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites; prepararGrade(MAPA.grade); ZONA.atual = null;
-  montarMapa(); aplicarClima(); bordasDoMapa();
+  montarMapa(); aplicarClima(); prepararNav(); limparOrdem(); AA.fase = 'livre'; AA.alvo = null; fecharMira();
   proxSpawn = cfg.inimigos.length ? T + 1.5 : 0;
 }
 // põe o herói na frente do portal que leva de volta para onde ele estava (ou no começo do mapa)
@@ -3971,7 +4402,7 @@ async function viajar(destino, deRede = false) {
   const origem = MAPA_ID, tela = $('#viagem');
   $('#viagemNome').textContent = MAPAS[destino].nome; $('#viagemTxt').textContent = deRede ? 'Indo junto com a dupla…' : 'Atravessando o portal…';
   $('#viagemBar').style.width = '0%'; tela.style.setProperty('--cor', MAPAS[destino].portal);
-  tela.hidden = false; void tela.offsetWidth; tela.classList.add('on'); teclas.clear(); segurando = false;
+  tela.hidden = false; void tela.offsetWidth; tela.classList.add('on'); teclas.clear(); CURSOR.dir = false; fecharMira();
   await espera(420);
   try {
     await abrirMapa(destino, (f, t) => {
@@ -4006,16 +4437,22 @@ function atualizar(dt) {
   if (lento < 1 && T > lentoAte) lento = 1;
   const cow = heroi.nome === 'Cowboy', mago = heroi.nome === 'Mago', monge = heroi.nome === 'Monge';
   const guer = heroi.nome === 'Guerreiro', arq = heroi.nome === 'Arqueira', dru = heroi.nome === 'Druida', nin = heroi.nome === 'Ninja';
-  let ix = (teclas.has('KeyD') || teclas.has('ArrowRight')) - (teclas.has('KeyA') || teclas.has('ArrowLeft')) + joy.x;
-  let iz = (teclas.has('KeyS') || teclas.has('ArrowDown')) - (teclas.has('KeyW') || teclas.has('ArrowUp')) + joy.y;
+  // setas e joystick andam direto (cancelam a ordem e o golpe em preparo); senão anda pela ordem do jogador ou pelo automático
+  let ix = teclas.has('ArrowRight') - teclas.has('ArrowLeft') + joy.x;
+  let iz = teclas.has('ArrowDown') - teclas.has('ArrowUp') + joy.y;
   H.autoAnda = false;
-  if (AUTO.on) { const ia = pensarAuto(); if (ia && Math.hypot(ix, iz) < .1) { ix = ia.x; iz = ia.z; H.autoAnda = true; } }
-  else if (SAVE.auto.pocaoManual) pocaoAuto(esqs.some(e => !e.morto && e.estado !== 'subindo'));
+  cursorPorQuadro(); passoToque();
+  if (Math.hypot(ix, iz) > .1) { if (ORDEM.tipo) limparOrdem(); cancelarBasico(); }
+  else if (ORDEM.tipo || !AUTO.on) { const d = passoOrdem(); if (d) { ix = d.x; iz = d.z; } if (AUTO.on) pocaoAuto(true); }
+  else { const ia = pensarAuto(); if (ia) { ix = ia.x; iz = ia.z; H.autoAnda = true; } }
+  if (!AUTO.on && SAVE.auto.pocaoManual) pocaoAuto(esqs.some(e => !e.morto && e.estado !== 'subindo'));
+  passoBasico();
+  if (AA.fase === 'preparo') ix = iz = 0; // no preparo do golpe o herói fica parado de frente para o alvo
   const L = Math.hypot(ix, iz), mag = Math.min(1, L); if (L > 1e-3) { ix /= L; iz /= L; }
+  if (AA.fase === 'recuo' && mag > .1) { AA.fase = 'livre'; if (heroi.anim.full === AA.clip) heroi.anim.soltar(); } // andar corta a volta do golpe
   const devagar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || (joy.on && mag < .55);
-  if (segurando) ataqueBasico();
-  const mirando = (cow && H.vivo && (segurando || H.miraAte > T || C.recarga > 0)) || (monge && H.vivo && Mo.ocupado > T)
-    || (guer && H.vivo && Gu.ocupado > T && !Gu.giro) || (arq && H.vivo && (segurando || H.miraAte > T || Ar.acao > T)) || (dru && H.vivo && Dr.ocupado > T)
+  const mirando = (cow && H.vivo && (H.miraAte > T || C.recarga > 0)) || (monge && H.vivo && Mo.ocupado > T)
+    || (guer && H.vivo && Gu.ocupado > T && !Gu.giro) || (arq && H.vivo && (H.miraAte > T || Ar.acao > T)) || (dru && H.vivo && Dr.ocupado > T)
     || (nin && H.vivo && Nj.ocupado > T && !Nj.dash && !Nj.ult);
   H.iframes = Math.max(0, H.iframes - dt); C.recarga = Math.max(0, C.recarga - dt);
   const ck = META[heroi.nome].clips;
@@ -4058,7 +4495,7 @@ function atualizar(dt) {
     }
   }
   for (let i = esqs.length - 1; i >= 0; i--) if (esqs[i].update(dt)) { scene.remove(esqs[i].g); esqs[i].mat.dispose(); esqs.splice(i, 1); }
-  separar(); atualizarRaios(dt); atualizarMaldicoes(); zonaAtual();
+  separar(); atualizarRaios(dt); atualizarTiros(dt); atualizarMaldicoes(); zonaAtual();
   for (const c of covas) {
     if (c.estado !== 'fechada') c.mixer.update(dt * lento);
     if (c.estado === 'aberta' && !c.ocupante && T > c.livre && Math.hypot(c.x - H.pos.x, c.z - H.pos.z) > 9) fecharCova(c);
@@ -4136,24 +4573,8 @@ function atualizar(dt) {
   feridaT = Math.max(0, feridaT - dt); $('#ferida').style.opacity = feridaT / .35;
   tremor = Math.max(0, tremor - dt);
 }
-// o alvo da câmera fica onde a tela não mostra além do chão do mapa (depende do zoom e do formato da tela)
-const BORDA = {x0:-20, x1:20, z0:-18, z1:18};
-function bordasDoMapa() {
-  BORDA.x0 = BORDA.z0 = 1e9; BORDA.x1 = BORDA.z1 = -1e9;
-  for (const t of MAPA.tiles) { BORDA.x0 = Math.min(BORDA.x0, t.x - 1); BORDA.x1 = Math.max(BORDA.x1, t.x + 1); BORDA.z0 = Math.min(BORDA.z0, t.z - 1); BORDA.z1 = Math.max(BORDA.z1, t.z + 1); }
-}
-function limitarCamera() {
-  const t = Math.tan(camera.fov * Math.PI / 360), meiaL = dist * t * camera.aspect * .92;
-  const h = dist * CAM.sen, pe = dist * CAM.cos, a = Math.PI / 3, v = Math.atan(t);
-  const cima = (h / Math.tan(a - v) - pe) * .85, baixo = pe - h / Math.tan(Math.min(Math.PI / 2 - .01, a + v)); // até onde o chão aparece para o norte e para o sul
-  const lx = Math.max(0, (BORDA.x1 - BORDA.x0) / 2 - meiaL), cx = (BORDA.x0 + BORDA.x1) / 2;
-  alvoCam.x = Math.max(cx - lx, Math.min(cx + lx, alvoCam.x));
-  const z0 = BORDA.z0 + cima, z1 = BORDA.z1 - baixo;
-  alvoCam.z = z0 <= z1 ? Math.max(z0, Math.min(z1, alvoCam.z)) : (z0 + z1) / 2;
-}
 function desenhar(dt) {
-  alvoCam.lerp(H.pos, 1 - Math.exp(-dt * 6));
-  limitarCamera();
+  alvoCam.lerp(H.pos, 1 - Math.exp(-dt * 7)); // a câmera acompanha o herói em qualquer ponto do mapa (sem trava nas bordas)
   const sx = tremor > 0 ? (Math.random() - .5) * tremor * .5 : 0, sz = tremor > 0 ? (Math.random() - .5) * tremor * .5 : 0;
   camera.position.set(alvoCam.x + sx, dist * CAM.sen, alvoCam.z + dist * CAM.cos + sz); camera.lookAt(alvoCam.x + sx, .8, alvoCam.z + sz);
   lua.position.set(alvoCam.x + SOL.dx, 15, alvoCam.z + SOL.dz); lua.target.position.copy(alvoCam);
@@ -4164,7 +4585,7 @@ function desenhar(dt) {
   if (Math.abs(ceuSangue - ceuMostrado) > .004) { ceuMostrado = ceuSangue; $('#ceu').style.opacity = ceuSangue.toFixed(3); $('#ceuTint').style.opacity = ceuSangue.toFixed(3); }
   luzHeroi.position.set(H.pos.x, 2.6, H.pos.z + .6);
   luzesDoCenario(dt);
-  efeitosFogo(); FX.desenhar(camera, renderer);
+  atualizarIndicadores(); efeitosFogo(); FX.desenhar(camera, renderer);
   composer.render(dt);
   const w = canvas.clientWidth, h = canvas.clientHeight;
   for (let i = pops.length - 1; i >= 0; i--) {
@@ -4226,7 +4647,7 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
   if (TOQUE) document.body.classList.add('toque');
   $('#load').style.display = 'none';
   mensagem(avisoClasse ? `${avisoClasse} ${avisoClasse > 1 ? 'itens de outra classe foram' : 'item de outra classe foi'} para a mochila`
-    : CFG.inimigos.length ? (TOQUE ? 'Toque no chão para atacar' : 'Clique nos monstros e use WASD') : (TOQUE ? 'Ande até um portal para caçar' : 'Use WASD e entre num portal para caçar'), 3.2);
+    : CFG.inimigos.length ? (TOQUE ? 'Botão de ataque bate · arraste a habilidade para mirar' : 'Clique direito anda e ataca · A ataca no cursor') : (TOQUE ? 'Ande até um portal para caçar' : 'Clique direito para andar até um portal'), 3.2);
   ultimoPasso = performance.now(); laco(); seguirEmSegundoPlano();
   const salaLink = new URLSearchParams(location.search).get('sala');
   ligarRede().then(ok => { renderGrupo(); if (salaLink) { if (ok) entrarNaSala(salaLink, 'convidado'); else mensagem('Sem conexão com o servidor para entrar na sala', 2.6); } });
@@ -4238,6 +4659,7 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
     pronto, liberada, DESBLOQUEIO, tpl, META, FX,
     olhoMorto, ferir, reviver, T:() => T, setDist:d => dist = d, congelar:v => congelado = v, passo, simular, semRecarga:v => semRecarga = v,
     renderer, scene, camera, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, bloom},
+    controle:{ORDEM, AA, TIROS, MIRA, IND, NAV, CURSOR, intervaloBasico, caminhoNav, ordemMover, ordemAtacar, ordemAtacarMover, pararTudo, iniciarBasico, abrirMira, lancarMira},
     auto:{AUTO, alternar:alternarAuto, pensar:pensarAuto, direcao:direcaoAuto, rumo:rumoAuto, perigo:perigoAuto, vivos:vivosAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};
 })();
 }

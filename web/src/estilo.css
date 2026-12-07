@@ -218,7 +218,17 @@ body.toque #teclas{display:none}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(233,223,198,.85)}
 .tb{position:fixed;width:64px;height:64px;border-radius:50%;padding:0;font-size:12px;line-height:1.05;background:conic-gradient(rgba(5,6,9,.8) calc(var(--p,0)*1turn),rgba(16,18,26,.62) 0)}
 .tb.pronta{box-shadow:0 0 0 2px var(--ouro),0 0 16px rgba(255,190,70,.7)}
-#t1{right:16px;bottom:118px}#t2{right:88px;bottom:150px}#t3{right:150px;bottom:110px}#t4{right:22px;bottom:196px;border-color:var(--ouro);color:var(--ouro)}
+/* celular no estilo Wild Rift: ataque grande no canto e as habilidades em arco em volta dele */
+.tb{touch-action:none;user-select:none;-webkit-user-select:none}
+#tAtk{right:18px;bottom:26px;width:88px;height:88px;font-size:14px;font-weight:800;border:2px solid rgba(255,140,110,.75);
+  background:radial-gradient(circle at 50% 38%,rgba(150,52,38,.85),rgba(36,14,12,.85))}
+#tAtk.on{box-shadow:0 0 0 3px rgba(255,140,110,.6),0 0 18px rgba(255,90,60,.55)}
+#t1{right:122px;bottom:30px}#t2{right:106px;bottom:118px}#t3{right:22px;bottom:130px}
+#t4{right:180px;bottom:150px;border-color:var(--ouro);color:var(--ouro)}
+.tb.mirando{box-shadow:0 0 0 3px #7fc8ff,0 0 16px rgba(127,200,255,.6)}
+#tCancel{position:fixed;right:24px;top:28%;padding:10px 18px;border-radius:22px;background:rgba(110,24,20,.78);color:#fff;
+  font:800 14px "Alegreya Sans",sans-serif;border:1px solid rgba(255,255,255,.35);z-index:3;pointer-events:none}
+#tCancel[hidden]{display:none}#tCancel.sobre{background:rgba(220,44,36,.95)}
 body.toque #habs{display:none}
 @media(max-width:760px),(max-height:520px){
   #card{width:206px;padding:7px 9px 8px}#card h1{font-size:19px}#card .sub{display:none}

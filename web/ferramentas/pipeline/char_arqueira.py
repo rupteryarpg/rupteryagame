@@ -385,3 +385,16 @@ EVENTS = {'Shoot': {'release_s': _s(21, T_SOLTA), 'grab_s': _s(21, T_PEGA), 'noc
           'Recuo': {'release_s': _s(24, T_SOLTA_R), 'air_s': [_s(24, AR[0]), _s(24, AR[1])], 'nock_s': _s(24, 0.68), 'max_m': 4.5},
           'Leque': {'release_s': _s(24, T_LEQUE), 'nock_s': _s(24, 0.82), 'fan_deg': 50, 'arrows': 5},
           'Chuva': {'release_s': _s(30, T_CHUVA), 'nock_s': _s(30, 0.86)}}
+
+
+# ---- ataque básico: da flecha encaixada puxa até o fim, solta e já busca a próxima (mais curto que o tiro da habilidade)
+BASIC = [(0.0, ENCAIXA), (0.28, FULL), (0.32, SOLTA), (0.46, SOLTA), (0.68, ALJAVA), (0.86, ENCAIXA), (1.0, AIM)]
+T_SOLTA_B, T_PEGA_B, T_ENCAIXA_B = 0.30, 0.68, 0.86
+
+
+def basic(body, t):
+    return pose_corda(body, BASIC, t, lambda u: encaixe(u, T_SOLTA_B, T_ENCAIXA_B))
+
+
+CLIPS = CLIPS + [('Basic', basic, 24, False)]
+EVENTS = dict(EVENTS, Basic={'release_s': _s(24, T_SOLTA_B), 'grab_s': _s(24, T_PEGA_B), 'nock_s': _s(24, T_ENCAIXA_B)})

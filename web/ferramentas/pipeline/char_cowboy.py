@@ -482,3 +482,22 @@ def deadeye(body, t):
 CLIPS = CLIPS + [('Throw', throw, 27, False), ('DeadEye', deadeye, 54, False)]
 EVENTS = dict(EVENTS, Throw={'grab_s': round(0.16 * 0.9, 3), 'release_s': round(0.55 * 0.9, 3)},
               DeadEye={'shots_s': [round(s * 1.8, 3) for s in SHOTS]})
+
+
+# ---- ataque básico: ergue o revólver da cintura para a mira, dispara e segura o coice (só a parte de cima, como o tiro)
+T_BASIC = 0.3
+
+
+def basic(body, t):
+    u = sstep(min(1.0, t / T_BASIC))
+    k = math.exp(-((t - T_BASIC - 0.08) / 0.1) ** 2) if t > T_BASIC else 0.0
+    p = dict(AIM_P)
+    p.update(armR=AIM_P['armR'] - 30 * (1 - u) + 6 * k, downR=AIM_P['downR'] + 8 * (1 - u), elbowR=AIM_P['elbowR'] + 24 * (1 - u) + 14 * k,
+             devR=AIM_P.get('devR', 0) - 30 * k, lean=AIM_P['lean'] - 2.5 * k, head=AIM_P['head'] - 2 * k,
+             shrugR=AIM_P.get('shrugR', 0) + 3 * k)
+    p['hz'] = body.plant(dict(WBASE, **p))
+    return body.pose(p)
+
+
+CLIPS = CLIPS + [('Basic', basic, 18, False)]
+EVENTS = dict(EVENTS, Basic={'release_s': round(T_BASIC * 18 / 30, 3)})

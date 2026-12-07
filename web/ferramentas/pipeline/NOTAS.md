@@ -104,3 +104,13 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
 - Clipes: `Rise` sobe o corpo de baixo do chão com `lift` (o chão esconde o resto); o Carniçal tem `Run` e dois
   acertos no `Attack` (`hits_s`); o Necromante tem `Attack` (raio, `release_s`) e `Cast` (círculo, `cast_s`).
 - Retratos: o enquadramento de cada um fica em `QUADRO`, em `itensbuild.py`.
+
+## Ataques básicos (clipes Basic, Basic1 e Basic2)
+
+- Cada herói tem o próprio clipe de ataque básico, separado das habilidades: Mago e Druida `Basic` (`wanims.keyed`; a
+  Druida arremessa o espinho com a mão esquerda, o cajado fica na direita), Arqueira `Basic` (`pose_corda`: da flecha
+  encaixada puxa, solta e busca a próxima na aljava), Cowboy `Basic` (ergue o revólver da cintura e atira) e Guerreiro,
+  Monge e Ninja `Basic1` e `Basic2`, que o jogo alterna (poses novas resolvidas pelo `Poser`/`arms`, guardadas no cache).
+- O instante do golpe vai em `EVENTS` (`hit_s` nos corpo a corpo, `release_s` nos de longe). O jogo acelera ou
+  desacelera o clipe para esse instante cair no fim do preparo (windup) do ataque, que depende da velocidade de ataque.
+- No jogo, `Basic` está na lista `CIMA`: no Cowboy e na Arqueira ele toca só da cintura para cima e as pernas andam.

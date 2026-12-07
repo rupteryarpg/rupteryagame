@@ -128,3 +128,24 @@ def cast_ultimate(body, t):
 
 CLIPS = CLIPS + [('CastUltimate', cast_ultimate, 66, False)]
 EVENTS = dict(EVENTS, CastUltimate={'channel_s': [round(0.36 * 2.2, 3), round(0.73 * 2.2, 3)], 'impact_s': round(0.8 * 2.2, 3)})
+
+
+# ---- ataque básico: estalo curto do cajado para a frente; o orbe sai da ponta no fim do estalo (não é a bola de fogo)
+BASIC_KEYS = [
+    (0.00, dict(IDLE_P)),
+    (0.24, dict(IDLE_P, armR=34, downR=58, elbowR=118, devR=-8, twistR=26, twist=18, lean=-3, head=-3, headYaw=6,
+                armL=14, downL=72, elbowL=34, hipR=6, kneeR=8)),
+    (0.42, dict(armR=70, downR=96, elbowR=28, devR=66, twistR=-6, twist=-14, lean=8, head=-6,
+                armL=26, downL=70, elbowL=24, hipL=14, kneeL=14, ankleL=4, hipR=-6, kneeR=6, abdL=4, abdR=4)),
+    (0.62, dict(armR=62, downR=94, elbowR=36, devR=58, twist=-10, lean=6, head=-5,
+                armL=22, downL=72, elbowL=22, hipL=10, kneeL=10, hipR=-4, kneeR=6, abdL=4, abdR=4)),
+    (1.00, dict(IDLE_P)),
+]
+
+
+def basic(body, t):
+    return wanims.keyed(BASIC_KEYS, t, body)
+
+
+CLIPS = CLIPS + [('Basic', basic, 16, False)]
+EVENTS = dict(EVENTS, Basic={'release_s': round(0.42 * 16 / 30, 3)})

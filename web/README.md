@@ -91,11 +91,17 @@ npm run preview    # serve o dist/ para conferir
 
 ## Controles
 
+Os comandos seguem o League of Legends:
+
 | Tecla | O que faz |
 |---|---|
-| WASD, setas | anda (Shift anda devagar) |
-| clique, 1 | ataque básico (clicar num monstro também o fixa como alvo) |
-| botão direito, 2, 3, Q, 4, F | habilidades (a 4 é a suprema) |
+| clique direito no chão | anda até lá pelo caminho livre (segurar o botão continua andando para onde o cursor está) |
+| clique direito num monstro | ataca: vai até o alcance e bate sem parar até ele cair (o cursor vira uma espada sobre o monstro) |
+| **A** | atacar-mover no cursor: ataca o monstro mais perto do cursor que já está no alcance; se não há nenhum, anda até lá batendo em quem entrar no alcance. É o comando para kitar |
+| **S** | para tudo (cancela o golpe que ainda não saiu) |
+| **Q W E R** (ou 1 a 4) | habilidades (R é a suprema). Segurar a tecla mostra o alcance e a mira no chão; soltar lança no cursor. Com a mira aberta, clique esquerdo lança e clique direito ou Esc desistem |
+| clique esquerdo | seleciona o monstro (quadro do alvo) |
+| setas | andam direto (Shift anda devagar) |
 | H | troca de herói: Mago, Cowboy, Monge, Guerreiro, Arqueira, Druida e Ninja (ou os botões no cartão do herói) |
 | **T** | **modo automático liga e desliga** |
 | **G** | **janela do grupo: convite e caçada em dupla** |
@@ -103,10 +109,38 @@ npm run preview    # serve o dist/ para conferir
 | M | monta e desmonta |
 | 5 e 6 | poção de vida e de mana |
 
-No celular, os botões ficam na tela e o cartão do herói tem os botões **Automático** e **Grupo**.
+Parado e sem ordem, o herói bate sozinho em quem entra no alcance, como no LoL.
 
-A câmera fica sempre de cima e de longe (estilo top-down, inclinada 60 graus). A roda do mouse só afasta ou aproxima
-dentro dessa faixa de longe, e a câmera para antes de mostrar além do chão do mapa.
+### Ataque básico
+
+Cada herói tem o próprio ataque básico, com animação nova:
+
+| Herói | Ataque básico | Alcance | Ataques por segundo |
+|---|---|---|---|
+| Guerreiro | corte curto e o revés de volta, alternados | 2,6 m | 1,05 |
+| Monge | jab de esquerda e direto de direita | 2,3 m | 1,46 |
+| Ninja | estocada do tantō e o revés do kunai | 2,3 m | 1,46 |
+| Mago | estalo do cajado que solta um orbe de fogo | 7 m | 1,05 |
+| Druida | espinho arremessado com a mão livre | 7 m | 1,14 |
+| Arqueira | puxa, solta e já pega a próxima flecha | 11 m | 1,91 |
+| Cowboy | ergue o revólver e atira | 11 m | 1,91 |
+
+Cada golpe tem **preparo** (windup): enquanto ele não sai, o herói fica parado de frente para o alvo, e andar, parar (S)
+ou lançar uma habilidade cancela o golpe sem gastar o tempo dele. Depois que o golpe sai, andar só corta o fim da
+animação: o relógio do próximo ataque continua correndo, e é assim que se kita (atacar com A, andar, atacar de novo).
+Os ataques de longe soltam um projétil que persegue o alvo; o dano chega junto com ele.
+
+### Celular
+
+No estilo do Wild Rift: o joystick anda; o botão **Atacar** bate no monstro mais perto (segurar continua caçando: quando
+um cai, pega o próximo); as habilidades ficam em arco em volta dele. Arrastar o botão de uma habilidade mostra a mira e
+soltar lança; um toque sem arrastar mira sozinho no monstro mais perto; soltar em cima de **Cancelar** desiste. Tocar num
+monstro manda atacar. O cartão do herói tem os botões **Automático** e **Grupo**.
+
+### Câmera
+
+A câmera fica sempre de cima e de longe (estilo top-down, inclinada 60 graus) e acompanha o herói em qualquer ponto do
+mapa, inclusive nas bordas. A roda do mouse só afasta ou aproxima dentro dessa faixa de longe.
 
 ## Heróis
 
@@ -114,7 +148,7 @@ São sete, cada um com nível, equipamento e regras do automático próprios. O 
 Cada herói baixa só quando é escolhido pela primeira vez (aparece "Chamando ..." enquanto chega); ao abrir, baixa
 só o herói que estava em uso.
 
-| Herói | 1 (clique) | 2 (botão dir. ou Espaço) | 3 (Q) | 4, suprema (F) |
+| Herói | Q | W | E | R (suprema) |
 |---|---|---|---|---|
 | Mago | Bola de fogo | Gelo em área | Orbes de fogo | Chuva de meteoros |
 | Cowboy | Tiro (seis balas, R recarrega) | Mortal | Dinamite | Olho morto |
@@ -276,10 +310,13 @@ Liga no botão **Automático** ou na tecla T. O herói:
   do ataque (o Ninja também); o Guerreiro fica no meio deles e só recua abaixo de 40% de vida, se não estiver provocando;
 - desvia de lápides, árvores e paredes, e não se encurrala na borda; nas Catacumbas segue os corredores até o monstro
   e sai de cima do círculo do necromante;
+- usa o mesmo ataque básico do jogador: espera o golpe sair antes de andar (só cancela para desviar de um ataque) e
+  kita depois do disparo;
 - toma poção de vida abaixo de 40% e de mana quando falta, busca o saque quando não há perigo por perto;
 - se cair, levanta sozinho depois de 4 segundos.
 
-Andar com o teclado ou o joystick tem prioridade sobre o automático; ao soltar, ele volta a decidir sozinho.
+Andar com as setas ou o joystick tem prioridade sobre o automático; ao soltar, ele volta a decidir sozinho. Uma ordem
+do jogador (clique direito ou A) também vale primeiro: quando ela termina, o automático volta.
 
 O jogo não pausa: com a mochila aberta a caçada segue atrás da janela, e com a aba minimizada ou em segundo plano
 um Worker mantém a simulação rodando (o navegador para de desenhar, mas o herói continua caçando).

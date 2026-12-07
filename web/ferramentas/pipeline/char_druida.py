@@ -253,3 +253,22 @@ CLIPS = [('Idle', wanims.idle, 72, True), ('Walk', wanims.walk, 28, True), ('Run
 _s = lambda frames, u: round(u * frames / 30.0, 3)
 EVENTS = {'Cast': {'release_s': wanims.EVENTS['Cast']['release_s']}, 'Raizes': {'impact_s': wanims.EVENTS['CastArea']['impact_s']},
           'Cura': {'heal_s': _s(36, T_CURA)}, 'Ira': {'touch_s': _s(54, 0.34), 'burst_s': _s(54, T_IRA)}}
+
+
+# ---- ataque básico: arremessa um espinho com a mão livre (a esquerda); o cajado fica na direita
+BASIC_KEYS = [
+    (0.00, dict(IDLE_P)),
+    (0.26, dict(IDLE_P, twist=-16, lean=-4, head=-6, headYaw=-6, armL=150, downL=78, elbowL=112, twistL=10, hipL=6, kneeL=8)),
+    (0.42, dict(IDLE_P, twist=14, lean=9, head=-6, armL=82, downL=84, elbowL=8, twistL=-6,
+                hipR=14, kneeR=14, ankleR=4, hipL=-4, kneeL=6, abdL=4, abdR=4)),
+    (0.62, dict(IDLE_P, twist=10, lean=6, head=-5, armL=62, downL=84, elbowL=18, hipR=10, kneeR=10, abdL=4, abdR=4)),
+    (1.00, dict(IDLE_P)),
+]
+
+
+def basic(body, t):
+    return wanims.keyed(BASIC_KEYS, t, body)
+
+
+CLIPS = CLIPS + [('Basic', basic, 16, False)]
+EVENTS = dict(EVENTS, Basic={'release_s': _s(16, 0.42)})

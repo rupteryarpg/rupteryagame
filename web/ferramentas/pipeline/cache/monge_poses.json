@@ -1,4 +1,62 @@
 {
+"cross_hit": {
+"f": 0.11401298752754069,
+"h": "69567d4003b633caeec86c574981a27f",
+"p": {
+"abdL": 9,
+"abdR": 9,
+"ankleL": 12,
+"ankleR": 4,
+"armL": 7.72,
+"armR": 99.75,
+"devL": -40.18,
+"devR": -1.65,
+"downL": 124.56,
+"downR": 74.61,
+"elbowL": 92.48,
+"elbowR": 0.42,
+"head": -6,
+"hipL": 24,
+"hipR": 2,
+"kneeL": 34,
+"kneeR": 12,
+"lean": 12,
+"twist": 26,
+"twistL": 83.23,
+"twistR": -2.93,
+"wristL": -59.36,
+"wristR": -12.26
+}
+},
+"cross_wind": {
+"f": 0.02242333194784995,
+"h": "0cf3d7686ad28df5682ca32c949ed80d",
+"p": {
+"abdL": 9,
+"abdR": 9,
+"ankleL": 8,
+"ankleR": 10,
+"armL": 31.87,
+"armR": -35.81,
+"devL": 15.08,
+"devR": 2.19,
+"downL": 85.38,
+"downR": 79.85,
+"elbowL": 79.66,
+"elbowR": 132.52,
+"head": -3,
+"hipL": 16,
+"hipR": 10,
+"kneeL": 24,
+"kneeR": 20,
+"lean": 4,
+"twist": -12,
+"twistL": 100.86,
+"twistR": 8.56,
+"wristL": -48.47,
+"wristR": 5.12
+}
+},
 "fl_l0": {
 "f": 0.0335687808436299,
 "h": "7d29cab8fc396a649212a7450300f0d8",
@@ -286,6 +344,35 @@
 "twistR": -33.28,
 "wristL": -53.68,
 "wristR": -23.49
+}
+},
+"jab_hit": {
+"f": 0.3119142348507491,
+"h": "778e7a9eebc3b8eb1c1d929a515ca077",
+"p": {
+"abdL": 9,
+"abdR": 9,
+"ankleL": 10,
+"ankleR": 10,
+"armL": 97.58,
+"armR": 9.59,
+"devL": -1.56,
+"devR": -40.76,
+"downL": 82.64,
+"downR": 125.87,
+"elbowL": 0.29,
+"elbowR": 79.89,
+"head": -5,
+"hipL": 24,
+"hipR": 10,
+"kneeL": 32,
+"kneeR": 20,
+"lean": 10,
+"twist": -16,
+"twistL": 1.52,
+"twistR": -41.81,
+"wristL": -11.39,
+"wristR": -9.12
 }
 },
 "lp_apex": {

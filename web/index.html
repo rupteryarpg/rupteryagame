@@ -87,7 +87,7 @@
 <div id="viagem" hidden role="status" aria-live="polite"><div class="box"><small>Portal</small><h2 id="viagemNome"></h2><div class="vbar"><i id="viagemBar"></i></div><p id="viagemTxt"></p></div></div>
 <div id="morto" class="tag"><h2>Você caiu</h2><p>Os monstros recuam quando você levanta. Enter também revive.</p><button id="bReviver">Reviver</button></div>
 
-<div id="touch"><div id="joy"><div id="knob"></div></div><button class="tb" id="t1">1</button><button class="tb" id="t2">2</button><button class="tb" id="t3">3</button><button class="tb" id="t4">4</button></div>
+<div id="touch"><div id="joy"><div id="knob"></div></div><button class="tb" id="tAtk" aria-label="Atacar">Atacar</button><button class="tb" id="t1">1</button><button class="tb" id="t2">2</button><button class="tb" id="t3">3</button><button class="tb" id="t4">4</button><div id="tCancel" hidden>Cancelar</div></div>
 
 <script>setTimeout(()=>{if(!window.__jogo){const h=document.querySelector('#load h2');if(h){h.textContent='Não carregou';document.querySelector('#loadtxt').textContent='O jogo não terminou de carregar. Recarregue a página.'}}},60000)</script>
 <script type="module" src="./src/main.js"></script>

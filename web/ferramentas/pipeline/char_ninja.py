@@ -465,3 +465,26 @@ EVENTS = {'Stab1': {'hit_s': _s(13, 0.46), 'range_m': 2.0}, 'Stab2': {'hit_s': _
           'Emerge': {'up_s': _s(22, T_SOBE)}}
 if os.environ.get('NINJA_SO'):
     CLIPS = [c for c in CLIPS if c[0] in os.environ['NINJA_SO'].split(',')]
+
+
+# ---- ataque básico: estocada rápida do tantō e o corte de revés do kunai (curtos, sem a abertura do combo das adagas)
+BW1 = P('b1_wind', dict(STANCE, twist=-18, lean=12), L=G_KUNAI, R=adR((-0.32, 0.02, 1.02), (-0.05, -0.99, 0.12)))
+BH1 = P('b1_hit', dict(LUNGE, twist=16, lean=20), L=adL((0.12, -0.28, 1.24), (-0.5, -0.3, -0.81)),
+        R=adR((-0.06, -0.66, 1.12), (0.08, -0.99, 0.08)))
+BW2 = P('b2_wind', dict(STANCE, twist=14, lean=12), L=adL((-0.08, -0.34, 1.34), (-0.7, -0.2, -0.68)), R=G_TANTO)
+BH2 = P('b2_hit', dict(STEP_L, twist=-20, lean=18), L=adL((0.24, -0.5, 1.12), (0.82, -0.36, -0.44)),
+        R=adR((-0.26, -0.12, 0.98), (-0.82, -0.22, -0.53)))
+BASIC1 = [(0.0, GUARD), (0.18, BW1), (0.38, BH1), (0.54, BH1), (1.0, GUARD)]
+BASIC2 = [(0.0, GUARD), (0.2, BW2), (0.4, BH2), (0.56, BH2), (1.0, GUARD)]
+
+
+def basic1(body, t):
+    return kpose(body, BASIC1, t)
+
+
+def basic2(body, t):
+    return kpose(body, BASIC2, t)
+
+
+CLIPS = CLIPS + [('Basic1', basic1, 12, False), ('Basic2', basic2, 12, False)]
+EVENTS = dict(EVENTS, Basic1={'hit_s': _s(12, 0.38)}, Basic2={'hit_s': _s(12, 0.40)})

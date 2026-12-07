@@ -443,3 +443,29 @@ EVENTS = {'Palm1': {'hit_s': _s(15, 0.40), 'range_m': 1.9}, 'Palm2': {'hit_s': _
           'Flurry': {'hits_s': [_s(42, t) for t in FL_T], 'range_m': 2.2},
           'Leap': {'takeoff_s': _s(36, LEAP_AIR[0]), 'land_s': _s(36, 0.64), 'max_m': 6.5},
           'Golden': {'burst_s': _s(48, 0.58), 'dur_s': 12.0}}
+
+
+# ---- ataque básico: jab de esquerda e direto de direita, curtos e sem a abertura das palmas
+PUNHO_L = (FWD, -LEFT)   # dedos para a frente, palma virada para dentro (punho em pé)
+PUNHO_R = (FWD, LEFT)
+GUARD_L = ((0.12, -0.47, 1.30),) + VERT
+GUARD_R = ((-0.04, -0.34, 1.18), norm(np.array([0, -0.5, 0.86])), norm(np.array([1.0, -0.45, 0.0])))
+J_HIT = arms('jab_hit', dict(STANCE, twist=-16, lean=10, head=-5, hipL=24, kneeL=32, ankleL=10, **G_FWD('L'), **G_FWD('R')),
+             L=((0.05, -0.72, 1.38),) + PUNHO_L, R=GUARD_R)
+X_WIND = arms('cross_wind', dict(STANCE, twist=-12, lean=4, **G_FWD('L'), **G_HIP('R')), L=GUARD_L, R=((-0.17, -0.12, 1.22),) + PUNHO_R)
+X_HIT = arms('cross_hit', dict(STEP_R, twist=26, **G_FWD('R'), **G_FWD('L')), L=((0.15, -0.30, 1.24),) + VERT,
+             R=((-0.02, -0.74, 1.38),) + PUNHO_R)
+BASIC1 = [(0.0, GUARD), (0.16, dict(GUARD, twist=6, lean=4)), (0.36, J_HIT), (0.52, J_HIT), (1.0, GUARD)]
+BASIC2 = [(0.0, GUARD), (0.2, X_WIND), (0.4, X_HIT), (0.56, X_HIT), (1.0, GUARD)]
+
+
+def basic1(body, t):
+    return kpose(body, BASIC1, t)
+
+
+def basic2(body, t):
+    return kpose(body, BASIC2, t)
+
+
+CLIPS = CLIPS + [('Basic1', basic1, 13, False), ('Basic2', basic2, 14, False)]
+EVENTS = dict(EVENTS, Basic1={'hit_s': _s(13, 0.36)}, Basic2={'hit_s': _s(14, 0.40)})
