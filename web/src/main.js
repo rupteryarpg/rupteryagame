@@ -437,43 +437,43 @@ function hudBalas() {
 }
 const HAB = {
   Mago: [
-    {nome:'Bola de fogo', tecla:'1 · clique', ico:'1', cd:0, f:() => lancarFogo(H.mira)},
+    {nome:'Bola de fogo', tecla:'1', ico:'1', cd:3, f:() => lancarFogo(H.mira)},
     {nome:'Gelo em área', tecla:'2 · botão dir.', ico:'2', cd:3.5, f:() => gelo(), cls:'gelo'},
     {nome:'Orbes de fogo', tecla:'3 · Q', ico:'3', cd:10, f:() => buff()},
     {nome:'Chuva de meteoros', tecla:'4 · F', ico:'4', cd:24, f:() => chuva(), sup:true},
   ],
   Cowboy: [
-    {nome:'Tiro', tecla:'1 · clique', ico:'1', cd:0, f:() => atirar()},
+    {nome:'Tiro', tecla:'1', ico:'1', cd:3, f:() => atirar()},
     {nome:'Mortal', tecla:'2 · Espaço', ico:'2', cd:2.5, f:() => esquivar()},
     {nome:'Dinamite', tecla:'3 · Q', ico:'3', cd:6, f:() => dinamite(), cls:'din'},
     {nome:'Olho morto', tecla:'4 · F', ico:'4', cd:24, f:() => olhoMorto(), sup:true},
   ],
   Monge: [
-    {nome:'Palmas', tecla:'1 · clique', ico:'1', cd:0, f:() => palmas()},
+    {nome:'Palmas', tecla:'1', ico:'1', cd:3, f:() => palmas()},
     {nome:'Cem palmas', tecla:'2 · botão dir.', ico:'2', cd:6, f:() => cemPalmas(), curto:'Cem palmas'},
     {nome:'Salto da palma', tecla:'3 · Q', ico:'3', cd:7, f:() => saltoPalma()},
     {nome:'Corpo dourado', tecla:'4 · F', ico:'4', cd:30, f:() => corpoDourado(), sup:true, curto:'Dourado'},
   ],
   Guerreiro: [
-    {nome:'Golpe de espada', tecla:'1 · clique', ico:'1', cd:0, f:() => golpeEspada(), curto:'Golpe'},
+    {nome:'Golpe de espada', tecla:'1', ico:'1', cd:3, f:() => golpeEspada(), curto:'Golpe'},
     {nome:'Provocar', tecla:'2 · botão dir.', ico:'2', cd:8, f:() => provocar(), cls:'provoca'},
     {nome:'Investida', tecla:'3 · Q', ico:'3', cd:6, f:() => investida()},
     {nome:'Redemoinho de aço', tecla:'4 · F', ico:'4', cd:22, f:() => redemoinho(), sup:true, curto:'Redemoinho'},
   ],
   Arqueira: [
-    {nome:'Flecha', tecla:'1 · clique', ico:'1', cd:0, f:() => flechaTiro()},
+    {nome:'Flecha', tecla:'1', ico:'1', cd:3, f:() => flechaTiro()},
     {nome:'Tiro de recuo', tecla:'2 · Espaço', ico:'2', cd:4, f:() => tiroRecuo(), curto:'Recuo'},
     {nome:'Leque de flechas', tecla:'3 · Q', ico:'3', cd:6, f:() => leque(), curto:'Leque'},
     {nome:'Chuva de flechas', tecla:'4 · F', ico:'4', cd:24, f:() => chuvaFlechas(), sup:true, curto:'Chuva'},
   ],
   Druida: [
-    {nome:'Espinho', tecla:'1 · clique', ico:'1', cd:0, f:() => espinho()},
+    {nome:'Espinho', tecla:'1', ico:'1', cd:3, f:() => espinho()},
     {nome:'Raízes', tecla:'2 · botão dir.', ico:'2', cd:7, f:() => raizes(), cls:'raiz'},
     {nome:'Cura', tecla:'3 · Q', ico:'3', cd:9, f:() => curaDruida(), cls:'cura'},
     {nome:'Ira da floresta', tecla:'4 · F', ico:'4', cd:28, f:() => iraFloresta(), sup:true, curto:'Ira'},
   ],
   Ninja: [
-    {nome:'Adagas', tecla:'1 · clique', ico:'1', cd:0, f:() => adagas()},
+    {nome:'Adagas', tecla:'1', ico:'1', cd:3, f:() => adagas()},
     {nome:'Passo relâmpago', tecla:'2 · botão dir.', ico:'2', cd:5, f:() => passoRelampago(), curto:'Relâmpago'},
     {nome:'Lâminas envenenadas', tecla:'3 · Q', ico:'3', cd:14, f:() => envenenarLaminas(), cls:'veneno', curto:'Veneno'},
     {nome:'Emboscada das sombras', tecla:'4 · F', ico:'4', cd:26, f:() => emboscada(), sup:true, curto:'Sombras'},
@@ -497,8 +497,9 @@ const ALCANCE_DESC = {
   Druida:['espinho até 18 m', 'alvo até 9 m · raízes em 3 m', 'cura até 10 m', 'anéis até 5,5 m'],
   Ninja:['adagas até 2,3 m', 'avanço até 7 m', 'pessoal', 'alvos até 10 m']
 };
-// cada habilidade abre num nível do herói: a 1ª desde o começo, a 2ª no nível 3, a 3ª no 5 e a suprema no 8
-const DESBLOQUEIO = [1, 3, 5, 8];
+// Habilidades abrem progressivamente; no nível 50 o herói completa a progressão de magias.
+const DESBLOQUEIO = [5, 15, 25, 35];
+const NIVEL_MESTRIA_MAGIAS = 50;
 const liberada = (i, n = heroi.nome) => SAVE.nivel[n].lv >= DESBLOQUEIO[i];
 const VEL_ATAQUE_BASICO = {Mago:1.10, Guerreiro:1.10, Monge:1.20, Ninja:1.20, Druida:1.20, Cowboy:1.30, Arqueira:1.30};
 function tocarAtaqueBasico(clip, fade = .1, extra = 1) {
@@ -506,6 +507,33 @@ function tocarAtaqueBasico(clip, fade = .1, extra = 1) {
   const chave = heroi.anim.camadas && heroi.anim.cima === clip ? 'U:' + clip : clip;
   const acao = heroi.anim.a[chave] || heroi.anim.a[clip]; if (acao) acao.timeScale = vel;
   return {dur, vel};
+}
+const PROX_ATAQUE_BASICO = Object.fromEntries(HEROIS.map(n => [n, 0]));
+const CLIP_ATAQUE_BASICO = {Mago:'Cast', Cowboy:'Shoot', Monge:'Palm1', Guerreiro:'Slash1', Arqueira:'Shoot', Druida:'Cast', Ninja:'Stab1'};
+const CD_ATAQUE_BASICO = {Mago:1.05, Guerreiro:1.05, Monge:.82, Ninja:.82, Druida:1.05, Cowboy:.68, Arqueira:.68};
+function ataqueBasico() {
+  if (!H.vivo || T < PROX_ATAQUE_BASICO[heroi.nome]) return false;
+  const n = heroi.nome, alcance = ALCANCE[n].basico;
+  let alvo = null, perto = alcance + .4;
+  for (const e of esqs) {
+    if (e.morto || e.estado === 'subindo') continue;
+    const d = d2(e.g.position, H.pos);
+    if (d < perto) { perto = d; alvo = e; }
+  }
+  if (!alvo) return false;
+  H.mira.set(alvo.g.position.x, 0, alvo.g.position.z); H.rot = H.alvoRot = angulo(alvo.g.position); H.miraAte = T + .5;
+  const {dur, vel} = tocarAtaqueBasico(CLIP_ATAQUE_BASICO[n], .06);
+  PROX_ATAQUE_BASICO[n] = T + CD_ATAQUE_BASICO[n] / vel;
+  const origem = heroi.sock(n === 'Arqueira' ? 'ArrowRest' : n === 'Mago' || n === 'Druida' ? 'OrbSocket' : 'MuzzleSocket')?.getWorldPosition(new THREE.Vector3()) || H.pos.clone().setY(1.2);
+  const fim = alvo.g.position.clone().setY(1.05);
+  const dano = Math.max(1, Math.round(EST.danoBase * .55));
+  if (['Mago', 'Druida'].includes(n)) {
+    FX.emitir('brilho', {x:origem.x, y:origem.y, z:origem.z, vx:(fim.x-origem.x)*2, vy:.2, vz:(fim.z-origem.z)*2, g:0, vida:.3, s0:.22, s1:.08, forma:'dot', pal:n === 'Mago' ? 'fogo' : 'natureza', modo:'some'});
+  } else if (n === 'Cowboy') { tracer(origem, fim); flash(origem); }
+  else if (n === 'Arqueira') { FX.emitir('brilho', {x:origem.x, y:origem.y, z:origem.z, vx:(fim.x-origem.x)*2, vy:.15, vz:(fim.z-origem.z)*2, arr:0, vida:.28, s0:.11, s1:.04, forma:'streak', pal:'luz', modo:'some'}); }
+  alvo.dano(dano, false, false, n === 'Druida' ? '#a6ef78' : n === 'Mago' ? '#ffc06a' : undefined);
+  FX.impacto(fim, ['Mago','Cowboy','Arqueira'].includes(n) ? 'luz' : n === 'Druida' ? 'natureza' : 'aco', .55, frente(H.rot));
+  return true;
 }
 const pronto = Object.fromEntries(HEROIS.map(n => [n, [0, 0, 0, 0]]));
 let avisoMana = 0, avisoTrava = 0;
@@ -525,13 +553,13 @@ function usar(i) {
 }
 function negar(i) { const el = document.querySelector(`.hab[data-i="${i}"]`); if (!el) return; el.classList.remove('nao'); void el.offsetWidth; el.classList.add('nao'); }
 const AJUDA = {
-  Mago: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> bola de fogo · <b>2 / botão dir. / Espaço</b> gelo</div><div><b>3 / Q</b> orbes de fogo · <b>4 / F</b> chuva de meteoros</div><div><b>H</b> troca de herói</div>`,
-  Cowboy: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> tiro (o 6º é na cabeça) · <b>R</b> recarrega</div><div><b>2 / botão dir. / Espaço</b> mortal para onde o mouse aponta · <b>3 / Q</b> dinamite</div><div><b>4 / F</b> olho morto · <b>H</b> troca de herói</div>`,
-  Monge: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> palmas (3 golpes; segure para emendar) · <b>2 / botão dir. / Espaço</b> cem palmas</div><div><b>3 / Q</b> salto da palma até o mouse · <b>4 / F</b> corpo dourado</div><div><b>H</b> troca de herói</div>`,
-  Guerreiro: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> espada (3 golpes; segure para emendar) · <b>2 / botão dir. / Espaço</b> provocar</div><div><b>3 / Q</b> investida com o escudo até o mouse · <b>4 / F</b> redemoinho de aço</div><div><b>H</b> troca de herói</div>`,
-  Arqueira: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> flecha (dá para atirar andando) · <b>2 / botão dir. / Espaço</b> tiro de recuo</div><div><b>3 / Q</b> leque de cinco flechas · <b>4 / F</b> chuva de flechas no mouse</div><div><b>H</b> troca de herói</div>`,
-  Druida: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> espinho · <b>2 / botão dir. / Espaço</b> raízes no mouse (prendem)</div><div><b>3 / Q</b> cura (você e a dupla perto) · <b>4 / F</b> ira da floresta</div><div><b>H</b> troca de herói</div>`,
-  Ninja: `<div><b>WASD</b> anda · <b>Shift</b> devagar · <b>roda</b> zoom</div><div><b>1 / clique</b> adagas (3 golpes; segure para emendar) · <b>2 / botão dir. / Espaço</b> passo relâmpago até o mouse</div><div><b>3 / Q</b> veneno nas adagas · <b>4 / F</b> emboscada das sombras</div><div><b>H</b> troca de herói</div>`,
+  Mago: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> bola de fogo</div><div><b>2 / botão dir. / Espaço</b> gelo · <b>3 / Q</b> orbes · <b>4 / F</b> meteoros</div><div><b>H</b> troca de herói</div>`,
+  Cowboy: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> tiro · <b>R</b> recarrega</div><div><b>2 / botão dir. / Espaço</b> mortal · <b>3 / Q</b> dinamite · <b>4 / F</b> olho morto</div><div><b>H</b> troca de herói</div>`,
+  Monge: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> palmas</div><div><b>2 / botão dir. / Espaço</b> cem palmas · <b>3 / Q</b> salto da palma · <b>4 / F</b> corpo dourado</div><div><b>H</b> troca de herói</div>`,
+  Guerreiro: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> golpe de espada</div><div><b>2 / botão dir. / Espaço</b> provocar · <b>3 / Q</b> investida · <b>4 / F</b> redemoinho</div><div><b>H</b> troca de herói</div>`,
+  Arqueira: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> flecha</div><div><b>2 / botão dir. / Espaço</b> tiro de recuo · <b>3 / Q</b> leque · <b>4 / F</b> chuva de flechas</div><div><b>H</b> troca de herói</div>`,
+  Druida: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> espinho</div><div><b>2 / botão dir. / Espaço</b> raízes · <b>3 / Q</b> cura · <b>4 / F</b> ira da floresta</div><div><b>H</b> troca de herói</div>`,
+  Ninja: `<div><b>WASD</b> anda · <b>clique no mapa</b> ataque básico · <b>1</b> adagas</div><div><b>2 / botão dir. / Espaço</b> passo relâmpago · <b>3 / Q</b> veneno · <b>4 / F</b> emboscada</div><div><b>H</b> troca de herói</div>`,
 };
 const SUB = {Cowboy:'Seis tiros, dinamite e o olho morto', Mago:'Fogo, gelo e chuva de meteoros', Monge:'Palmas, cem palmas e corpo dourado',
   Guerreiro:'Espada, escudo e provocação', Arqueira:'Arco, tiro de recuo e chuva de flechas', Druida:'Raízes que prendem, cura e a ira da floresta',
@@ -1829,7 +1857,7 @@ class Esq {
   // bruto: o número já vem com o bônus de dano de quem bateu (dano mandado por quem está na dupla)
   dano(n, cabeca, fogo2, cor, mudo = false, bruto = false, semTranco = false) {
     if (this.morto) return;
-    if (!bruto) { n = Math.max(1, Math.round(n * (1 + EST.dano / 100))); ALVO.ultimo = this; ALVO.ultimoT = T; }
+    if (!bruto) { const mestria = SAVE.nivel[heroi.nome].lv >= NIVEL_MESTRIA_MAGIAS ? 10 : 0; n = Math.max(1, Math.round(n * (1 + (EST.dano + mestria) / 100))); ALVO.ultimo = this; ALVO.ultimoT = T; }
     this.vida -= n; this.flash = .16;
     if (!mudo || this.vida <= 0) pop(cabeca ? n + '!' : String(n), this.g.position, cor || (cabeca ? '#ffcf4a' : fogo2 ? '#ff9a3a' : '#fff4d6'), cabeca || fogo2);
     const tranco = !this.at && this.estado !== 'subindo' && !this.T.bruto && !semTranco; // o Bruto não se abala com pancada (nem ninguém com o veneno)
@@ -2012,9 +2040,15 @@ function gastarDurabilidadeArmadura(dano) {
   }
 }
 function perderXPNaMorte() {
-  const nv = SAVE.nivel[heroi.nome], perda = Math.min(nv.xp, Math.max(1, Math.floor(precisa(nv.lv) * .1)));
-  nv.xp = Math.max(0, nv.xp - perda); hudNivel(); salvar();
-  if (perda) mensagem(`Você morreu e perdeu ${perda} XP.`, 2.4);
+  const nv = SAVE.nivel[heroi.nome];
+  if (nv.xp > 0) {
+    const perda = Math.min(nv.xp, Math.max(1, Math.floor(nv.xp * .1)));
+    nv.xp -= perda; hudNivel(); salvar();
+    mensagem(`Você morreu e perdeu ${perda} XP (10% da barra).`, 2.4);
+  } else if (nv.lv > 1) {
+    nv.lv--; nv.xp = 0; recalcular(); hudTrava(); salvar();
+    mensagem(`Você morreu sem XP e perdeu um nível. Agora está no nível ${nv.lv}.`, 3);
+  } else mensagem('Você morreu. No nível 1 não é possível perder mais níveis.', 2.4);
 }
 function ferir(n, de) {
   if (!H.vivo) return;
@@ -2048,8 +2082,8 @@ canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { c
 canvas.addEventListener('pointerdown', e => {
   canvas.focus(); esconderDica();
   const p = pontoChao(e.clientX, e.clientY); if (p) { H.mira.copy(p); fixarAlvo(p); }
-  if (e.pointerType !== 'mouse') { document.body.classList.add('toque'); usar(0); return; }
-  if (e.button === 2) usar(1); else if (e.button === 0) { segurando = true; usar(0); }
+  if (e.pointerType !== 'mouse') { document.body.classList.add('toque'); ataqueBasico(); return; }
+  if (e.button === 2) usar(1); else if (e.button === 0) { segurando = true; ataqueBasico(); }
 });
 addEventListener('pointerup', () => segurando = false);
 canvas.addEventListener('wheel', e => { e.preventDefault(); dist = Math.min(CAM.longe, Math.max(CAM.perto, dist * (e.deltaY > 0 ? 1.06 : .95))); }, {passive:false});
@@ -2281,7 +2315,7 @@ const DESC = {
     'Passa veneno nas adagas por 10 s: cada golpe envenena o monstro, que perde 12 de vida por segundo durante 5 s.',
     'Marca até 6 monstros à frente e some no chão: 6 sombras saem pulando do chão, cada uma crava as adagas num marcado (150) e some. Depois o ninja volta.'],
 };
-const precisa = lv => 60 + 40 * lv;
+const precisa = lv => Math.round(80 + 55 * lv + .8 * lv * lv);
 // ---- caçadas
 const totalAbatidos = () => Object.values(SAVE.stats.abatidos).reduce((a, b) => a + b, 0);
 const contar = id => SAVE.mochila.reduce((a, s) => a + (s && s.id === id ? s.n : 0), 0);
@@ -2725,11 +2759,11 @@ function renderMontaria() {
 }
 function renderHabilidades() {
   const n = heroi.nome;
-  return `<h2>Habilidades ${DO(n)}</h2><div class="dica" style="margin-top:0">Alcance do ataque básico: <b>${ALCANCE[n].basico} m</b> · velocidade: <b>+${Math.round((VEL_ATAQUE_BASICO[n] - 1) * 100)}%</b>. Cowboy e Arqueira têm o maior alcance.</div><div class="cartoes">${HAB[n].map((h, i) => { const ok = liberada(i, n);
+  return `<h2>Habilidades ${DO(n)}</h2><div class="dica" style="margin-top:0">Ataque básico: clique no mapa (dano ${Math.max(1, Math.round(EST.danoBase * .55))}, recarga própria). Alcance: <b>${ALCANCE[n].basico} m</b> · velocidade: <b>+${Math.round((VEL_ATAQUE_BASICO[n] - 1) * 100)}%</b>. Cowboy e Arqueira têm o maior alcance.</div><div class="cartoes">${HAB[n].map((h, i) => { const ok = liberada(i, n);
     return `<div class="cartao${h.sup ? ' sup' : ''}${ok ? '' : ' fechada'}"><span class="ico">${h.ico}</span>
     <div><h4>${h.sup ? 'Suprema · ' : ''}${h.nome}</h4><p>${DESC[n][i]}</p><div class="meta">${h.tecla} · ${ALCANCE_DESC[n][i]} · recarga ${h.cd ? h.cd + ' s' : 'nenhuma'} · ${CUSTO[n][i] ? CUSTO[n][i] + ' de mana' : 'sem custo'}</div>
     ${ok ? '' : `<div class="abre">Abre no nível ${DESBLOQUEIO[i]} (${ART(n)} ${n} está no ${SAVE.nivel[n].lv})</div>`}</div><span></span></div>`; }).join('')}</div>
-    <div class="dica">As habilidades abrem com o nível do herói: a 2ª no nível ${DESBLOQUEIO[1]}, a 3ª no ${DESBLOQUEIO[2]} e a suprema no ${DESBLOQUEIO[3]}.
+    <div class="dica">Habilidade 1 abre no nível ${DESBLOQUEIO[0]} (recarga de 3 s); as seguintes abrem nos níveis ${DESBLOQUEIO[1]}, ${DESBLOQUEIO[2]} e ${DESBLOQUEIO[3]}. No nível ${NIVEL_MESTRIA_MAGIAS}, as magias recebem +10% de dano.
       A cada nível, esta classe ganha +${BASE_HEROI[n].vidaPorNivel} de vida, +10 de mana, +${BASE_HEROI[n].danoPorNivel} de dano base e +${BASE_HEROI[n].defesaPorNivel}% de defesa. A mana volta sozinha (${EST.regen.toFixed(0)} por segundo agora). Poções: tecla 5 (vida) e 6 (mana).</div>`;
 }
 function renderCacadas() {
@@ -3358,6 +3392,12 @@ function grupoAuto(vivos, alcance, minimo = 0) {
   }
   return melhor;
 }
+function ataqueAutoPadrao(p) {
+  H.mira.set(p.x, 0, p.z);
+  const n = heroi.nome;
+  if (liberada(0, n) && T >= pronto[n][0]) usar(0);
+  else ataqueBasico();
+}
 function atacarAuto(alvo, vivos) {
   const n = heroi.nome, p = alvo.g.position, d = d2(p, H.pos), mirar = q => H.mira.set(q.x, 0, q.z);
   const ate = r => vivos.filter(e => d2(e.g.position, H.pos) < r).length;
@@ -3367,20 +3407,20 @@ function atacarAuto(alvo, vivos) {
     if (usa(1) && ate(2.8) >= min(1)) { mirar(p); usar(1); return; }
     if (usa(2) && Mg.buff <= T && ate(12) >= min(2)) { usar(2); return; }
     if (usa(3)) { const g = grupoAuto(vivos, ALCANCE.Mago.habilidades[3]); if (g && g.n >= min(3)) { mirar(g.p); usar(3); return; } }
-    if (d < ALCANCE.Mago.basico) { mirar(p); usar(0); }
+    if (d < ALCANCE.Mago.basico) ataqueAutoPadrao(p);
   } else if (n === 'Cowboy') {
     if (C.esq || C.acao > T) return;
     if (usa(1) && ate(2.1) >= min(1)) { const f = direcaoAuto(fugaAuto(vivos), vivos, 1.6); H.mira.copy(H.pos).addScaledVector(f, 4); usar(1); return; }
     if (C.recarga > 0) return;
     if (usa(3) && ate(ALCANCE.Cowboy.habilidades[3]) >= min(3)) { mirar(p); usar(3); return; }
     if (usa(2)) { const g = grupoAuto(vivos, ALCANCE.Cowboy.habilidades[2], 3); if (g && g.n >= min(2)) { mirar(g.p); usar(2); return; } }
-    if (d < ALCANCE.Cowboy.basico) { mirar(p); usar(0); }
+    if (d < ALCANCE.Cowboy.basico) ataqueAutoPadrao(p);
   } else if (n === 'Guerreiro') {
     if (ocupadoGu()) return;
     if (usa(3) && ate(2.8) >= min(3)) { mirar(p); usar(3); return; }
     if (usa(1) && Gu.postura <= T && ate(9) >= min(1)) { mirar(p); usar(1); return; }
     if (usa(2) && d > 3 && d < 6.2 && vivos.filter(e => d2(e.g.position, p) < 2.5).length >= min(2)) { mirar(p); usar(2); return; }
-    if (d < 2.3) { mirar(p); usar(0); }
+    if (d < 2.3) ataqueAutoPadrao(p);
   } else if (n === 'Arqueira') {
     if (ocupadaAr()) return;
     if (usa(1) && ate(2.6) >= min(1)) { let q = p, md = 1e9; for (const e of vivos) { const de = d2(e.g.position, H.pos); if (de < md) { md = de; q = e.g.position; } } mirar(q); usar(1); return; }
@@ -3390,7 +3430,7 @@ function atacarAuto(alvo, vivos) {
       const leque = vivos.filter(e => { const v = new THREE.Vector3(e.g.position.x - H.pos.x, 0, e.g.position.z - H.pos.z), dd = v.length(); return dd < ALCANCE.Arqueira.habilidades[2] && v.normalize().dot(f) > cosc; }).length;
       if (leque >= min(2)) { mirar(p); usar(2); return; }
     }
-    if (d < ALCANCE.Arqueira.basico) { mirar(p); usar(0); }
+    if (d < ALCANCE.Arqueira.basico) ataqueAutoPadrao(p);
   } else if (n === 'Druida') {
     if (ocupadaDr()) return;
     const limite = min(2), dupla = [...REMOTOS.values()].some(r => r.vivo && r.mapa === MAPA_ID && d2(r.pos, H.pos) < 10 && r.vida / r.vidaMax * 100 < limite);
@@ -3402,7 +3442,7 @@ function atacarAuto(alvo, vivos) {
       if (perto) { mirar(perto.g.position); usar(1); return; }
       if (g && g.n >= min(1)) { mirar(g.p); usar(1); return; }
     }
-    if (d < ALCANCE.Druida.basico) { mirar(p); usar(0); }
+    if (d < ALCANCE.Druida.basico) ataqueAutoPadrao(p);
   } else if (n === 'Ninja') {
     if (ocupadoNj()) return;
     if (usa(3)) { const f = vTmp.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize().clone(), cosc = Math.cos(65 * Math.PI / 180);
@@ -3411,14 +3451,14 @@ function atacarAuto(alvo, vivos) {
     if (usa(2) && Nj.veneno <= T && ate(5) >= min(2)) { usar(2); return; }
     if (usa(1) && d > 2.6 && d < 7.2) { const fim = H.pos.clone().add(vTmp.set(p.x - H.pos.x, 0, p.z - H.pos.z).setLength(Math.max(3.5, Math.min(7, d))));
       if (vivos.filter(e => distSeg(e.g.position, H.pos, fim) < 1 + e.T.raio).length >= min(1)) { mirar(p); usar(1); return; } }
-    if (d < 2.1) { mirar(p); usar(0); }
+    if (d < 2.1) ataqueAutoPadrao(p);
   } else {
     if (Mo.ocupado > T || Mo.salto) return;
     if (usa(3) && !Mo.douradoOn && (ate(3.4) >= min(3) || H.vida < H.vidaMax * .55)) { mirar(p); usar(3); return; }
     const f = frente(H.rot), naFrente = vivos.filter(e => { const v = vTmp.copy(e.g.position).sub(H.pos); v.y = 0; const dd = v.length(); return dd < 2.3 && (dd < .4 || v.normalize().dot(f) > .5); }).length;
     if (usa(1) && naFrente >= min(1)) { mirar(p); usar(1); return; }
     if (usa(2) && d > 3.2 && d < 6.4 && vivos.filter(e => d2(e.g.position, p) < 2.8).length >= min(2)) { mirar(p); usar(2); return; }
-    if (d < 1.9 + (ouroAtivo() ? .5 : 0)) { mirar(p); usar(0); }
+    if (d < 1.9 + (ouroAtivo() ? .5 : 0)) ataqueAutoPadrao(p);
   }
 }
 // poções pelas regras da aba Automático (vida e mana em % do máximo; 0 = nunca)
@@ -3624,7 +3664,7 @@ function atualizar(dt) {
   else if (SAVE.auto.pocaoManual) pocaoAuto(esqs.some(e => !e.morto && e.estado !== 'subindo'));
   const L = Math.hypot(ix, iz), mag = Math.min(1, L); if (L > 1e-3) { ix /= L; iz /= L; }
   const devagar = teclas.has('ShiftLeft') || teclas.has('ShiftRight') || (joy.on && mag < .55);
-  if ((cow || monge || guer || arq || dru || nin) && segurando) usar(0);
+  if (segurando) ataqueBasico();
   const mirando = (cow && H.vivo && (segurando || H.miraAte > T || C.recarga > 0)) || (monge && H.vivo && Mo.ocupado > T)
     || (guer && H.vivo && Gu.ocupado > T && !Gu.giro) || (arq && H.vivo && (segurando || H.miraAte > T || Ar.acao > T)) || (dru && H.vivo && Dr.ocupado > T)
     || (nin && H.vivo && Nj.ocupado > T && !Nj.dash && !Nj.ult);
