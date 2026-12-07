@@ -3520,7 +3520,7 @@ function pensarAuto() {
     }
   }
   if (!desejo) {
-    // sem perigo por perto: busca o saque e, sem nada para fazer, volta para o meio do mapa
+    // sem perigo por perto: busca o saque
     const seguro = !alvo || d2(alvo.g.position, H.pos) > 6;
     const drop = seguro && drops.filter(k => T - k.t0 > .5 && d2(k.g.position, H.pos) < 14).sort((a, b) => d2(a.g.position, H.pos) - d2(b.g.position, H.pos))[0];
     if (drop) { desejo = rumoAuto(drop.g.position); peso = .8; }
@@ -3623,7 +3623,7 @@ async function abrirMapa(id, aviso) {
   const [dados] = await Promise.all([DADOS_MAPA[id](), carregar(kitsDe(id), aviso)]);
   itensDoKit('SaqueKit');
   if (MAPA_ID) { recolherSaque(); limparEsqueletos(); desmontarMapa(); }
-  MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites; CENTRO.set(cfg.centro[0], 0, cfg.centro[1]);
+  MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites;
   montarMapa(); aplicarClima(); bordasDoMapa();
   proxSpawn = cfg.inimigos.length ? T + 1.5 : 0;
 }
