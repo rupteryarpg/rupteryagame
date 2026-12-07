@@ -25,6 +25,7 @@
   </div>
   <div id="linha"><span class="sub" id="sub">Fogo, gelo e meteoros</span><span id="balas" aria-label="Balas"></span></div>
   <div id="buffBox" hidden><div class="buffbar" role="meter" aria-label="Tempo dos orbes de fogo"><i id="buffBar"></i></div><span id="buffTxt">Fogo ×2 · 60 s</span></div>
+  <div id="maldicao" hidden role="status">Sem resistência · círculo profano</div>
   <div id="herois" role="group" aria-label="Herói (tecla H)"><button data-h="Mago" class="on">Mago</button><button data-h="Cowboy">Cowboy</button><button data-h="Monge">Monge</button><button data-h="Guerreiro">Guerreiro</button><button data-h="Arqueira">Arqueira</button><button data-h="Druida">Druida</button><button data-h="Ninja">Ninja</button></div>
   <div id="modos"><button id="autoBtn" aria-pressed="false" title="O herói caça sozinho: anda, ataca e se afasta dos mortos (T)">Automático <kbd>T</kbd></button><button id="grupoBtn" title="Chamar alguém para caçar junto (G)">Grupo <kbd>G</kbd><b id="grupoN" hidden></b></button></div>
 </header>
@@ -63,7 +64,7 @@
 <div id="alvoBox" class="tag" hidden>
   <div id="alvoRet" aria-hidden="true"><span class="ic" id="alvoIc"></span></div>
   <div id="alvoInfo">
-    <div id="alvoTopo"><b id="alvoNome">Esqueleto</b><span id="alvoEstado">Parado</span></div>
+    <div id="alvoTopo"><b id="alvoNome">Esqueleto</b><em id="alvoNv" hidden>Nv 1</em><span id="alvoEstado">Parado</span></div>
     <div class="barra vida" role="meter" aria-label="Vida do alvo"><i id="alvoBar"></i><span id="alvoTxt">370 / 370</span></div>
     <div id="alvoDados"><span id="alvoAtk">Ataque 14</span><span id="alvoDist"></span><span id="alvoFixo" hidden>alvo fixo</span></div>
   </div>

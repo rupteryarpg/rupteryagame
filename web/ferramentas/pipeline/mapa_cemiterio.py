@@ -171,7 +171,11 @@ mapa['itens'] = [it for it in mapa['itens'] if it['p'] != 'SM_Bld_Crypt_01'] + [
 mapa['limites'] = dict(x=44.2, z=38.2)
 mapa['inicio'] = [0.0, 25.0, round(math.pi, 4)]
 mapa['portao'] = [0, 39]
-mapa['portais'] = [dict(id='cidade', x=0.0, z=28.4, r=round(math.pi, 4), destino='cidade')]
+mapa['portais'] = [dict(id='cidade', x=0.0, z=28.4, r=round(math.pi, 4), destino='cidade'),
+                   # a porta verde da cripta central desce para as Catacumbas: o redemoinho fica no vão da porta (entre a
+                   # porta e a grade) e o gatilho é o pé da escadinha, que é até onde a colisão da cripta deixa chegar
+                   dict(id='catacumba', x=0.0, z=1.445, r=0.0, destino='catacumba', porta=dict(hw=0.5, z0=0.37, za=2.35),
+                        gatilho=dict(x=0.0, z=3.05, hw=0.9, hd=0.5))]
 put('SM_Bld_Portal_01', 0.0, 28.4, math.pi)
 
 # Stone boundary to the north; iron fence on the sides and around the south gate.

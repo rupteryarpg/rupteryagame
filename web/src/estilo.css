@@ -49,6 +49,10 @@ button.on{background:var(--osso);color:var(--breu)}
 #balas b.cabeca{background:var(--sangue)}
 #buffBox{margin-top:7px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:#ffb36a}
 #buffBox[hidden]{display:none}
+#maldicao{margin-top:6px;padding:3px 9px;border-radius:7px;font-size:12px;font-weight:800;color:#f0d4ff;background:linear-gradient(90deg,rgba(122,42,216,.55),rgba(42,12,82,.35));
+  border:1px solid rgba(194,106,255,.55);animation:pulsaMaldicao 1s ease-in-out infinite alternate}
+#maldicao[hidden]{display:none}
+@keyframes pulsaMaldicao{from{box-shadow:0 0 0 rgba(194,106,255,0)}to{box-shadow:0 0 12px rgba(194,106,255,.65)}}
 .buffbar{flex:1;height:7px;border-radius:4px;background:rgba(233,223,198,.12);overflow:hidden}
 .buffbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a10,#ffb347)}
 #buffBox.ouro{color:#ffd36a}#buffBox.ouro .buffbar i{background:linear-gradient(90deg,#b8780e,#ffe58a)}
@@ -278,11 +282,17 @@ button.prim{background:var(--ouro);color:#20170a;border-color:var(--ouro)}button
 #alvoTopo{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:5px}
 #alvoNome{font:600 21px/1 "Grenze Gotisch",serif;color:#f1e6cf;white-space:nowrap}
 #alvoEstado{font-size:13px;font-weight:800;color:#a9a18e;white-space:nowrap}
+#alvoNv{font-style:normal;font-size:12px;font-weight:800;color:#e9dfc8;background:rgba(255,255,255,.1);border-radius:5px;padding:1px 6px;margin:0 auto 0 2px;white-space:nowrap;flex:none}
+#alvoNv[hidden]{display:none}#alvoNv.forte{color:#ffcf6a;background:rgba(255,190,80,.16)}#alvoNv.perigo{color:#ff8a7a;background:rgba(255,90,70,.2)}#alvoNv.fraco{color:#9fb0a0}
 #alvoEstado.ataca{color:#ff8a7a}#alvoEstado.lento{color:#9fd0ff}#alvoEstado.sobe{color:var(--fantasma)}
 #alvoDados{display:flex;gap:10px;margin-top:5px;font-size:12.5px;color:#a9a18e;white-space:nowrap}
 #alvoFixo{color:var(--ouro);font-weight:800}#alvoFixo[hidden]{display:none}
 @media(max-width:1000px){#alvoBox{left:12px;transform:none;width:min(300px,calc(100vw - 24px))}}
-@media(max-width:760px),(max-height:520px){#alvoBox{width:206px;padding:6px 9px 6px 6px;gap:8px}#alvoRet{width:44px;height:44px}#alvoNome{font-size:17px}#alvoDados{display:none}}
+@media(max-width:760px),(max-height:520px){#alvoBox{width:min(232px,calc(100vw - 24px));padding:6px 9px 6px 6px;gap:8px}#alvoRet{width:44px;height:44px}#alvoDados{display:none}
+  #alvoTopo{gap:6px}#alvoNome{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis}#alvoEstado{font-size:12px}
+  /* sem espaço na linha do nome: o nível vira um selo no canto do retrato, como o do herói */
+  #alvoNv{position:absolute;left:3px;bottom:4px;margin:0;font-size:10.5px;line-height:1.3;padding:0 4px;background:#2a2116;border:1px solid rgba(255,255,255,.2)}
+  #alvoNv.forte{background:#3d2c10}#alvoNv.perigo{background:#45160f}#alvoNv.fraco{background:#22261f}}
 /* aba Automático: regras de poção, habilidades e saque */
 #invCorpo h3.sub{font:600 18px/1.1 "Grenze Gotisch",serif;color:var(--osso);margin:18px 0 8px}
 .pocoes-cfg{display:grid;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(233,223,198,.12);background:rgba(255,255,255,.03)}

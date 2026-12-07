@@ -18,7 +18,8 @@ Ao norte da praça ficam três portais, cada um com uma plaquinha com o destino:
 
 O Cemitério dos Esqueletos tem área explorável com quase 3 vezes a largura e o comprimento originais. A catacumba
 permanece única e no centro; a entrada ao sul se conecta à praça, e quatro novos setores de túmulos distribuem as
-covas de surgimento pelo terreno ampliado.
+covas de surgimento pelo terreno ampliado. A porta verde da cripta desce para as **Catacumbas** (nível 25 a 50): basta
+subir os degraus da porta. Lá embaixo, a escadaria de chegada tem o portal de volta para o cemitério.
 
 Basta andar até o vão do portal. Cada mapa de caça tem um portal de volta para a cidade, perto da entrada.
 A viagem mostra uma tela com o nome do mapa e baixa o cenário e os monstros dele só na primeira vez
@@ -47,6 +48,34 @@ Regras dos mapas (valem para os próximos também):
 Na floresta o ouro rende o dobro e cai mais equipamento (com mais chance de raro e épico); o Bruto solta saque três
 vezes. Há três caçadas novas: **Invasores da mata** (20 goblins), **Queda do Bruto** (3 Brutos) e
 **Fogueira apagada** (Onda 6). Os números ficam em `INIMIGOS`, em `src/main.js`.
+
+### Catacumbas
+
+Mapa fechado, de pedra, com nove salas ligadas por corredores estreitos: Escadaria (a chegada), Cripta dos
+Sarcófagos, Galeria dos Nichos, Toca dos Carniçais, Encruzilhada, Ossuário, Capela das Velas, Salão do Ritual e
+Biblioteca Profana. O nome da sala aparece no canto quando o herói entra nela. As paredes têm nichos com ossos,
+tochas, velas, grades e correntes; quatro portões falsos dão a impressão de que o labirinto continua. Iluminam só
+tochas, velas, braseiros e o brilho verde do altar e dos círculos do ritual.
+
+Os mortos surgem de pontos fixos (túmulos abertos no chão para os zumbis, buracos para os carniçais, os círculos do
+ritual e da biblioteca para os necromantes), longe do herói e fora da vista dele, até 14 de cada vez.
+
+| Morto | Nível | Vida no nível | Golpe | Velocidade | Jeito |
+|---|---|---|---|---|---|
+| Zumbi | 20 | 800 | 26 | anda (0,75 m/s) | lento e resistente, sai da cova se arrastando |
+| Carniçal | 30 | 980 | 21 duas vezes (garras) | corre (2,7 m/s) | caça em grupo, contorna as paredes até o herói |
+| Necromante | 40 a 50 | 1300 no 40 | raio de 44 até 11 m | anda (1,05 m/s) | ataca de longe e recua quando o herói chega perto |
+
+- **Círculo profano do necromante:** a cada 10 s ele conjura um círculo de 2,6 m no chão onde o herói está (até 12 m).
+  O círculo pisca por 0,75 s antes de valer e fica 7 s. Quem fica em cima perde toda a resistência (a defesa vai a zero
+  e um aviso roxo aparece na tela), até 1 s depois de sair. Atordoar o necromante interrompe a conjuração.
+- **Nível dos monstros:** cada um mostra o nível no alvo (verde se é mais fraco, vermelho se é bem mais forte). Por
+  nível acima do base, a vida sobe 4,5%, o dano 3% e a experiência 4%. Os necromantes do Salão do Ritual são do
+  nível 45 a 50.
+- O ouro rende 5 vezes mais que no cemitério; o necromante solta saque duas vezes. Ao chegar abaixo do nível 25, o
+  jogo avisa que os mortos são mais fortes.
+- Caçadas: **Mortos que andam** (30 zumbis), **Fome das profundezas** (25 carniçais) e **Fim do ritual**
+  (10 necromantes).
 
 ## Rodar
 
@@ -207,7 +236,7 @@ chega no nível 1 com as Adagas Gêmeas, o Capuz da Sombra e o Gi Noturno.
 - Cada esqueleto tem **370 de vida** (70 + 300) e bate 14 por golpe; os goblins estão na tabela acima. Os números
   ficam em `INIMIGOS`, no começo da parte "inimigos" de `src/main.js`.
 - O **alvo selecionado** aparece no alto da tela (abaixo do cartão do herói em telas estreitas): retrato do monstro,
-  nome, vida, o que ele está fazendo (saindo da cova ou da tenda, andando, correndo, atacando, congelado, caído),
+  nome, nível (nas Catacumbas), vida, o que ele está fazendo (saindo da cova ou da tenda, andando, correndo, atacando, congelado, caído),
   ataque e distância. Um anel vermelho no chão marca o alvo.
 - O alvo é, nesta ordem: o monstro que você clicou (fica **fixo**, com anel dourado, até cair), o alvo do modo
   automático, o que está sob o mouse, o último que você acertou ou o mais perto. Clicar no chão vazio solta o alvo fixo.
@@ -223,6 +252,10 @@ Só o que é grande bloqueia a passagem; o resto é cenário e dá para passar p
   carroças, árvores e o portal lacrado. Bancos, barris, caixas, postes, placas e canteiros são cenário.
 - **Floresta:** tendas, torre de vigia, fogueiras, caldeirão, espeto, totens, árvores, pedras, troncos e tocos.
 - **Portais:** só os pilares e os obeliscos; a plataforma é chão.
+- **Catacumbas:** o mapa é uma grade de células de 2 m (chão ou rocha). As paredes bloqueiam tudo: herói, monstros,
+  flechas, tiros, espinhos e raios. Os monstros só veem o herói com a linha livre e chegam até ele pelos corredores
+  (caminho calculado na grade), sem cortar quina. Ataques de longe só saem com a linha livre, e avanços, saltos,
+  recuos e a bola de fogo param na parede. Sarcófagos, colunas, braseiros, o altar e as estantes também bloqueiam.
 
 Muros, cerca e paliçada são o limite do mapa. As regras estão nos scripts `mapa_*.py` de `ferramentas/pipeline`,
 então valem também quando os mapas forem gerados de novo.
@@ -241,7 +274,8 @@ Liga no botão **Automático** ou na tecla T. O herói:
 - **faz kite**: o Mago, o Cowboy, a Arqueira e a Druida batem de longe e recuam quando os monstros chegam perto (o Cowboy dá o
   mortal e a Arqueira o tiro de recuo para longe deles); o Monge entra, bate e sai do golpe quando vê o aviso vermelho
   do ataque (o Ninja também); o Guerreiro fica no meio deles e só recua abaixo de 40% de vida, se não estiver provocando;
-- desvia de lápides, árvores e paredes, e não se encurrala na borda;
+- desvia de lápides, árvores e paredes, e não se encurrala na borda; nas Catacumbas segue os corredores até o monstro
+  e sai de cima do círculo do necromante;
 - toma poção de vida abaixo de 40% e de mana quando falta, busca o saque quando não há perigo por perto;
 - se cair, levanta sozinho depois de 4 segundos.
 
@@ -288,6 +322,8 @@ Os heróis se ajudam: o Guerreiro de qualquer um dos dois puxa os monstros para 
 raízes e da investida vale para os dois, e a cura da Druida (Cura e Ira da floresta) cura também o parceiro a até 10 m.
 O veneno do Ninja de quem entrou tira vida dos monstros do anfitrião a cada segundo, e os dois veem os monstros
 envenenados; quem vê o Ninja do parceiro vê as lâminas verdes, o rastro da corrida, ele sumir no chão e as seis sombras.
+Nas Catacumbas, os dois veem o nível dos mortos, os raios e os círculos do necromante, e o círculo tira a resistência
+de quem estiver em cima, seja quem for.
 O herói do parceiro baixa na hora em que ele aparece, se ainda não estiver no seu navegador.
 
 A conexão usa a Supabase Realtime (só broadcast e presença; nada é gravado no banco). O plano grátis da Supabase
@@ -312,7 +348,8 @@ Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: 
 | No primeiro mapa de caça: o saque (equipamento, poções e materiais em 3D) | 750 KB |
 | Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 610 KB |
 | Ao entrar na floresta pela primeira vez: kit da floresta e os três goblins | 530 KB |
-| Ícones dos itens e retratos (117 ícones) | 445 KB |
+| Ao entrar nas catacumbas pela primeira vez (pela cripta do cemitério): kit das catacumbas e os três mortos | 455 KB |
+| Ícones dos itens e retratos (120 ícones) | 457 KB |
 | Fontes | cerca de 70 KB |
 | Rede (só quando conecta) | 17 KB com gzip |
 
@@ -339,12 +376,15 @@ com `numpy`, `scipy` e `pillow`). Na pasta `web/ferramentas/pipeline`:
 ```bash
 python3 charbuild.py Mago Cowboy Monge Esqueleto   # personagens e animações -> out/elenco/ (os goblins também)
 python3 charbuild.py Guerreiro Arqueira Druida Ninja   # heróis novos (poses resolvidas ficam em cache/*_poses.json)
+python3 charbuild.py Zumbi Carnical Necromante     # os mortos das catacumbas (char_mortos.py)
 python3 envbuild.py export                         # kit do cemitério -> out/cemiterio/
 python3 kitbuild.py cidadekit export               # kit da cidade -> out/cidade/
 python3 kitbuild.py florestakit export             # kit da floresta e do acampamento goblin -> out/floresta/
+python3 kitbuild.py catacumbakit export            # kit das catacumbas (pisos, paredes, nichos, sarcófagos) -> out/catacumba/
 python3 kitbuild.py comumkit export                # portais e a dinamite (todos os mapas) -> out/comum/
 python3 kitbuild.py cidadekit sheet                # folha de contato das peças (Cycles), para conferir
 python3 mapa_cemiterio.py && python3 mapa_cidade.py && python3 mapa_floresta.py   # layouts -> out/*/mapa.json
+python3 mapa_catacumba.py                          # salas, corredores, grade e pontos de surgimento -> out/catacumba/
 python3 itensbuild.py export && python3 itensbuild.py icons && python3 itensbuild.py portraits   # ItensKit + SaqueKit
 python3 build_atlas.py                             # junta os ícones em src/icones.webp
 python3 exportar_web.py                            # leva tudo para web/modelos_fonte e src/dados

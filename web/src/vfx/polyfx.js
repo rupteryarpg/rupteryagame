@@ -36,6 +36,9 @@ function criarPolyFX(THREE, cena, op = {}) {
     veneno: [['#ffffff', 2.2], ['#f0ffc4', 2.05], ['#bcff3c', 1.85], ['#66d82a', 1.4], ['#235a10', .9]],
     venenoSol: [['#d8ff7e', 1.05], ['#92d83c', 1], ['#4a8a1c', .95]],
     sombra: [['#5e5180', 1], ['#3a3054', .95], ['#1c1729', .9]],
+    // catacumbas: raio do necromante (verde-menta) e o círculo profano (roxo)
+    necro: [['#ffffff', 2.3], ['#dcfff2', 2.1], ['#7dffcf', 1.85], ['#2fc49a', 1.35], ['#0f5a48', .9]],
+    maldicao: [['#ffffff', 2.2], ['#f2c8ff', 2.0], ['#c26aff', 1.75], ['#7a2ad8', 1.3], ['#2a0c52', .85]],
   };
   const NOMES = Object.keys(PALETAS), PAL_N = 8;
   const PAL = new Float32Array(NOMES.length * PAL_N * 3), PAL_K = new Uint8Array(NOMES.length), PAL_I = {};
@@ -211,6 +214,23 @@ function criarPolyFX(THREE, cena, op = {}) {
     g.beginPath(); g.arc(0, 0, 16, 0, Math.PI * 2); g.fill();
   });
   texCirculo.anisotropy = 4;
+  // círculo profano (necromante): aros com espinhos, runas e sete garras girando para o centro; criado só quando aparece
+  let texProfano = null;
+  const profano = () => texProfano ||= (() => { const tx = canvas(512, (g, t) => {
+    g.translate(t / 2, t / 2); g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowBlur = 12;
+    const arco = (r, w) => { g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); }, P = (r, a) => [Math.cos(a) * r, Math.sin(a) * r];
+    arco(244, 9); arco(226, 3);
+    for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, [x0, y0] = P(226, a - .05), [x1, y1] = P(205, a), [x2, y2] = P(226, a + .05);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.fill(); }
+    g.lineWidth = 5;
+    for (let k = 0; k < 9; k++) { g.save(); g.rotate(k / 9 * Math.PI * 2); g.translate(0, -182); runa(g, k * 3 + 1, 13); g.restore(); }
+    arco(152, 6); arco(140, 2.5);
+    for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, [x0, y0] = P(140, a - .1), [x1, y1] = P(140, a + .1), [xt, yt] = P(62, a + .34), [c0x, c0y] = P(104, a + .02), [c1x, c1y] = P(110, a + .2);
+      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(c0x, c0y, xt, yt); g.quadraticCurveTo(c1x, c1y, x1, y1); g.closePath(); g.fill(); }
+    arco(54, 4); arco(24, 4);
+    g.beginPath(); g.arc(0, 0, 8, 0, Math.PI * 2); g.fill();
+  }); tx.anisotropy = 4; return tx; })();
 
   // ---------------------------------------------------------------- malhas (anel, círculo, coluna, clarão, corte)
   const geoChao = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2);
@@ -272,9 +292,10 @@ function criarPolyFX(THREE, cena, op = {}) {
       m.position.set(p.x, y, p.z); m.renderOrder = 4; m.material.uniforms.esp.value = esp;
       efeito(m, dur, u => { const k = 1 - (1 - u) ** 3; m.scale.setScalar(.15 + raio * k); corDe(pal, .15 + u * .5, m.material, .4); m.material.uniforms.alfa.value = .85 * (1 - u) ** 1.3; });
     },
-    // círculo mágico no chão: runas, gira devagar, acende e apaga
-    circulo(p, raio = 2, pal = 'arcano', dur = 1.2, gira = .6, forte = 1) {
-      const m = pegar('circulo', () => new THREE.Mesh(geoChao, aditivo(FS_TEX, {mapa:{value:texCirculo}})));
+    // círculo mágico no chão: runas, gira devagar, acende e apaga ('profano' = o desenho do necromante)
+    circulo(p, raio = 2, pal = 'arcano', dur = 1.2, gira = .6, forte = 1, desenho = null) {
+      const m = desenho === 'profano' ? pegar('circuloProfano', () => new THREE.Mesh(geoChao, aditivo(FS_TEX, {mapa:{value:profano()}})))
+        : pegar('circulo', () => new THREE.Mesh(geoChao, aditivo(FS_TEX, {mapa:{value:texCirculo}})));
       m.position.set(p.x, .055 + Math.random() * .01, p.z); m.renderOrder = 3; m.rotation.y = Math.random() * 6.28; const r0 = m.rotation.y;
       efeito(m, dur, (u, dt, e) => {
         const entra = Math.min(1, e.t / .18), sai = u > .7 ? (1 - u) / .3 : 1;

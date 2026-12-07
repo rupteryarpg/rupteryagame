@@ -22,8 +22,9 @@ def glb(web_json, nome):
 
 
 meta, pal = {}, {}
-# personagens: os sete heróis, o esqueleto e os três goblins
-for n in ('Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja', 'Esqueleto', 'Goblin', 'GoblinFacas', 'GoblinBruto'):
+# personagens: os sete heróis, o esqueleto, os três goblins e os mortos das catacumbas
+for n in ('Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja', 'Esqueleto', 'Goblin', 'GoblinFacas', 'GoblinBruto',
+          'Zumbi', 'Carnical', 'Necromante'):
     glb(os.path.join(EL, n, f'{n}_web.json'), n)
     m = json.load(open(os.path.join(EL, n, f'{n}.json')))
     meta[n] = dict(tris=m['tris'], clips=m['clips'])
@@ -31,7 +32,8 @@ for n in ('Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja',
 # kits de cenário: só o que o jogo usa de cada peça (luzes, clipes, a abertura do portal e a porta das tendas)
 # o ComumKit (portais e a dinamite do Cowboy) vale para todos os mapas
 for kit, pasta, paleta in (('CemiterioKit', 'cemiterio', 'CemiterioPalette'), ('CidadeKit', 'cidade', 'CidadePalette'),
-                           ('FlorestaKit', 'floresta', 'FlorestaPalette'), ('ComumKit', 'comum', 'ComumPalette')):
+                           ('FlorestaKit', 'floresta', 'FlorestaPalette'), ('ComumKit', 'comum', 'ComumPalette'),
+                           ('CatacumbaKit', 'catacumba', 'CatacumbaPalette')):
     glb(os.path.join(OUT, pasta, f'{kit}_web.json'), kit)
     cat = json.load(open(os.path.join(OUT, pasta, f'{kit}.json')))['pieces']
     meta[kit] = dict(pieces={k: {kk: v[kk] for kk in ('lights', 'clips', 'portal', 'spawn') if kk in v} for k, v in cat.items()})
@@ -45,7 +47,7 @@ pal['ItensKit'] = png(os.path.join(ITN, 'ItensPalette.png'))
 sep = (',', ':')
 json.dump(meta, open(os.path.join(DADOS, 'meta.json'), 'w'), separators=sep, ensure_ascii=False)
 json.dump(pal, open(os.path.join(DADOS, 'paletas.json'), 'w'), separators=sep)
-for nome, pasta in (('cemiterio', 'cemiterio'), ('cidade', 'cidade'), ('floresta', 'floresta')):
+for nome, pasta in (('cemiterio', 'cemiterio'), ('cidade', 'cidade'), ('floresta', 'floresta'), ('catacumba', 'catacumba')):
     json.dump(json.load(open(os.path.join(OUT, pasta, 'mapa.json'))), open(os.path.join(DADOS, f'mapa_{nome}.json'), 'w'), separators=sep, ensure_ascii=False)
 velho = os.path.join(DADOS, 'mapa.json')
 if os.path.exists(velho):

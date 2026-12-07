@@ -13,7 +13,7 @@ from ramp import Ramp
 REG = {'Mago': 'char_mago', 'Cowboy': 'char_cowboy', 'Goblin': 'char_goblin', 'GoblinBruto': 'char_goblin',
        'GoblinFacas': 'char_goblin', 'Esqueleto': 'char_esqueleto', 'Monge': 'char_monge',
        'Guerreiro': 'char_guerreiro', 'Arqueira': 'char_arqueira', 'Druida': 'char_druida',
-       'Ninja': 'char_ninja'}
+       'Ninja': 'char_ninja', 'Zumbi': 'char_mortos', 'Carnical': 'char_mortos', 'Necromante': 'char_mortos'}
 
 
 def load_module(name):

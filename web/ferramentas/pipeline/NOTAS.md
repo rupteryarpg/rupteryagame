@@ -83,3 +83,24 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
   embaixo). O jogo esconde o herói no fim do Vanish, porque depois do clipe ele voltaria a ficar em pé.
 - As sombras da suprema e os rastros da corrida são cópias do mesmo GLB do Ninja (`SkeletonUtils.clone`), com um
   material roxo próprio e o próprio mixer; ficam numa reserva (`SOMBRAS`) e são reaproveitadas.
+
+## Catacumbas (catacumbakit.py, mapa_catacumba.py e char_mortos.py)
+
+- Kit no estilo Synty dos outros: blocos de pedra grossos e chanfrados, rejunte fino, nichos (lóculos) com ossos e
+  crânios, ossário de crânios, tochas e velas de ferro, grades, correntes, sarcófagos, colunas, altar e um círculo de
+  runas (sem pentagrama). Os pisos alternam seis padrões de laje (`PADROES`) para não parecer quadriculado.
+- Paredes com 2,2 m de altura (baixas, para a câmera de cima enxergar as salas) e 0,42 m de espessura: a face fica em
+  y = 0 e o corpo vai para +Y. Cada célula de rocha vizinha de chão ganha uma tampa plana (`Top`, 12 triângulos) e
+  as quinas convexas ganham `Quoin`. A tampa fica 1,2 cm abaixo do topo da parede para não brigar no z-buffer.
+- O mapa é uma grade de 40 x 36 células de 2 m (`grade.s`: 0 chão, 1 rocha, 2 vão bloqueado na escada). O jogo usa a
+  grade para colisão, linha de visão (DDA), caminhos (campo de distância de Dijkstra, 8 vizinhos, sem cortar quina) e
+  para parar tiros, saltos e avanços na parede. O script confere por BFS que todo chão está ligado.
+- Pontos de surgimento (`tocas`): cada um tem o tipo e a faixa de nível do monstro. O túmulo aberto (`Floor_Grave`) é
+  dos zumbis, o buraco (`Floor_Hole`) dos carniçais; os necromantes surgem no Salão do Ritual (45 a 50) e na
+  Biblioteca (40 a 45).
+- Mortos: Zumbi e Carniçal usam o corpo humano com proporções próprias (`S_Z`, `S_C`); o Necromante usa o corpo do
+  Mago (`wizard.S`) com manto fechado, gola e coroa de ferro com pontas, capa verde com bordas que brilham e o cajado
+  de crânio. O cajado é um osso extra (`Staff`) com o soquete `StaffTip`, de onde sai o raio; na morte ele cai.
+- Clipes: `Rise` sobe o corpo de baixo do chão com `lift` (o chão esconde o resto); o Carniçal tem `Run` e dois
+  acertos no `Attack` (`hits_s`); o Necromante tem `Attack` (raio, `release_s`) e `Cast` (círculo, `cast_s`).
+- Retratos: o enquadramento de cada um fica em `QUADRO`, em `itensbuild.py`.

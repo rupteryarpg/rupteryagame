@@ -28,7 +28,7 @@ const BASE = ['ItensKit', 'ComumKit']; // sempre (ItensKit = pets e montarias); 
 const SAQUE = ['SaqueKit']; // o que cai no chão (equipamento, poções, materiais): baixa com o primeiro mapa de caça
 const kitsDe = id => [...MAPAS[id].kits, ...(MAPAS[id].inimigos.length ? SAQUE : []), ...MAPAS[id].inimigos];
 const DADOS_MAPA = {cidade:() => import('./dados/mapa_cidade.json'), cemiterio:() => import('./dados/mapa_cemiterio.json'),
-  floresta:() => import('./dados/mapa_floresta.json')};
+  floresta:() => import('./dados/mapa_floresta.json'), catacumba:() => import('./dados/mapa_catacumba.json')};
 const TOQUE = matchMedia('(pointer: coarse)').matches;
 
 // ---------------------------------------------------------------- cena
@@ -88,6 +88,7 @@ const MATS = {
   M_Mana: brilho('#5aa8ff', 2.2), M_Ouro: brilho('#ffd25a', 2.2), M_Fantasma: brilho('#c8f4ff', 1.6), M_Runa: brilho('#c27aff', 2.4),
   M_Janela: brilho('#ffcf7a', 1.7), M_Forja: brilho('#ff8a2a', 2.6), M_Fogo: brilho('#ff8a2a', 2.6), M_Caldo: brilho('#9dff5a', 2.2),
   M_PortalRuna: brilho('#9ff0ff', 1.5), M_PortalCristal: brilho('#c9f6ff', 2.2), M_Natureza: brilho('#8dffb0', 2.2), M_Veneno: brilho('#a6ff3c', 2.0),
+  M_Necro: brilho('#7dffcf', 2.2),
   // lâminas do ninja: aço claro; com veneno viram MAT_VENENO (verde que brilha)
   M_LaminaNinja: new THREE.MeshStandardMaterial({color:'#e6ebf1', roughness:.32, metalness:.2, emissive:'#262b33'}),
 };
@@ -132,12 +133,16 @@ const MAPAS = {
   floresta: {nome:'Floresta dos Goblins', titulo:'Floresta', kits:['FlorestaKit'], inimigos:['Goblin', 'GoblinFacas', 'GoblinBruto'], chao:'#2f4a26',
     portal:'#b6ff6a', nivel:4, ceu:'#7fa596', hemi:{cor:'#e2f2d6', baixo:'#2c3a1f', forca:.9}, sol:{cor:'#fff0c8', forca:1.35, dx:-8, dz:-9},
     heroi:.8, raios:false, centro:[0, .6]},
+  // embaixo do cemitério: entra pela porta da cripta; corredores e salas em grade, mortos do nível 20 ao 50
+  catacumba: {nome:'Catacumbas', titulo:'Catacumbas', kits:['CatacumbaKit', 'CemiterioKit'], inimigos:['Zumbi', 'Carnical', 'Necromante'], chao:'#050406',
+    portal:'#8dffd2', nivel:25, nivelMax:50, ceu:'#050406', hemi:{cor:'#7b86b0', baixo:'#231d16', forca:.95}, sol:{cor:'#a9b4e0', forca:.72, dx:-9, dz:-7},
+    heroi:2.1, raios:false, centro:[0, 26], maxVivos:14, monstros:[20, 50]},
 };
 let MAPA = {tiles:[], itens:[], covas:[], tendas:[], portais:[], colisao:{circulos:[], caixas:[]}, limites:{x:14.3, z:12.3}, inicio:[0, 4.6, Math.PI]};
 let MAPA_ID = null, CFG = MAPAS.cidade;
 const mapaG = new THREE.Group(); scene.add(mapaG); // todo o cenário do mapa atual (sai inteiro na viagem)
 const KITS = {}, kit = {};
-const covas = [], tendas = [], luzesMapa = [], corvos = [], portais = [];
+const covas = [], tendas = [], tocas = [], luzesMapa = [], corvos = [], portais = [];
 const Q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), M4 = new THREE.Matrix4(), P3 = new THREE.Vector3(), S3 = new THREE.Vector3();
 // as peças de um kit, com a geometria já no lugar (guardadas: voltar a um mapa não refaz nada)
 function pecasDoKit(nomeKit) {
@@ -194,7 +199,10 @@ function montarMapa() {
     covas.push(cova);
   }
   for (const t of MAPA.tendas || []) tendas.push({...t, livre:0});
-  for (const p of MAPA.patrulhas || []) {
+  for (const t of MAPA.tocas || []) tocas.push({...t, toca:true, livre:0, ocupante:null});
+  // na dupla, quem entrou só tem os bonecos que o anfitrião manda (senão os ids batem e os mortos ficam em dobro)
+  if (ONLINE.papel !== 'convidado') for (const p of MAPA.patrulhas || []) {
+    if (p.toca !== undefined) { const t = tocas.find(k => k.id === p.toca); if (t) esqs.push(new Esq(t, {tipo:t.tipo, patrulha:true})); continue; }
     const c = covas.find(k => k.id === p.cova);
     if (c) esqs.push(new Esq(c, {tipo:'Esqueleto', patrulha:true}));
   }
@@ -212,7 +220,7 @@ function desmontarMapa() {
     o.traverse(q => { if (q.userData.descartar) { q.geometry.dispose(); q.material.dispose(); } });
   }
   for (const p of portais) p.tag.remove();
-  covas.length = 0; tendas.length = 0; luzesMapa.length = 0; corvos.length = 0; portais.length = 0; zerarLuzes();
+  covas.length = 0; tendas.length = 0; tocas.length = 0; luzesMapa.length = 0; corvos.length = 0; portais.length = 0; zerarLuzes();
 }
 // ---- portais: o arco vem do kit; o redemoinho da cor do destino é um shader no vão do arco
 function matPortal(cor, centro) {
@@ -227,20 +235,24 @@ function matPortal(cor, centro) {
         gl_FragColor = vec4(col, .62 + .2 * s1);
       }`});
 }
+// p.porta: o portal é o vão de uma porta (a da cripta do cemitério) em vez do arco do kit; p.gatilho: a área que leva
 function criarPortal(p) {
-  const peca = kit[p.destino ? 'SM_Bld_Portal_01' : 'SM_Bld_Portal_Sealed_01'], info = peca?.info.portal || {hw:1.02, z0:.42, za:3.05, r:1.02};
+  const peca = kit[p.destino ? 'SM_Bld_Portal_01' : 'SM_Bld_Portal_Sealed_01'], info = p.porta || peca?.info.portal || {hw:1.02, z0:.42, za:3.05, r:1.02};
   const g = new THREE.Group(); g.position.set(p.x, 0, p.z); g.rotation.y = p.r; mapaG.add(g); g.updateMatrixWorld(true);
   let disco = null, cor = null;
   if (p.destino) {
     cor = new THREE.Color(MAPAS[p.destino].portal);
     const hw = info.hw - .03, sh = new THREE.Shape();
-    sh.moveTo(-hw, info.z0); sh.lineTo(hw, info.z0); sh.lineTo(hw, info.za); sh.absarc(0, info.za, hw, 0, Math.PI, false); sh.lineTo(-hw, info.z0);
-    disco = new THREE.Mesh(new THREE.ShapeGeometry(sh, 20), matPortal(cor, (info.z0 + info.za + info.r) / 2));
+    sh.moveTo(-hw, info.z0); sh.lineTo(hw, info.z0); sh.lineTo(hw, info.za);
+    if (p.porta) sh.lineTo(-hw, info.za); else sh.absarc(0, info.za, hw, 0, Math.PI, false);
+    sh.lineTo(-hw, info.z0);
+    disco = new THREE.Mesh(new THREE.ShapeGeometry(sh, 20), matPortal(cor, (info.z0 + info.za + (p.porta ? 0 : info.r)) / 2));
     disco.userData.descartar = true; disco.renderOrder = 4; g.add(disco);
     luzesMapa.push({pos:g.localToWorld(new THREE.Vector3(0, 1.9, .8)), cor, alcance:7.5, forca:2.8, pisca:false, fase:0, portal:true});
   }
   const tag = document.createElement('div'); tag.className = 'portalTag' + (p.destino ? '' : ' breve');
-  tag.innerHTML = p.destino ? `<b>${MAPAS[p.destino].nome}</b><small>${p.destino === 'cidade' ? 'Voltar para a cidade' : 'Nível ' + MAPAS[p.destino].nivel + '+'}</small>`
+  const nv = MAPAS[p.destino]?.nivel, nvMax = MAPAS[p.destino]?.nivelMax, volta = p.destino === 'cidade' || (MAPAS[p.destino]?.nivel || 0) < (CFG.nivel || 0);
+  tag.innerHTML = p.destino ? `<b>${MAPAS[p.destino].nome}</b><small>${p.destino === 'cidade' ? 'Voltar para a cidade' : volta ? 'Voltar' : nvMax ? `Nível ${nv} a ${nvMax}` : 'Nível ' + nv + '+'}</small>`
     : '<b>Em breve</b><small>Novo mapa de caça</small>';
   if (cor) tag.style.setProperty('--cor', '#' + cor.getHexString());
   $('#portaisTags').appendChild(tag);
@@ -248,6 +260,7 @@ function criarPortal(p) {
 }
 // dentro do vão de um portal? (coordenadas do portal: x ao longo do arco, z atravessando)
 function noPortal(p, folga = 0) {
+  if (p.gatilho) { const g = p.gatilho; return Math.abs(H.pos.x - g.x) < g.hw + folga && Math.abs(H.pos.z - g.z) < g.hd + folga; }
   const dx = H.pos.x - p.x, dz = H.pos.z - p.z, c = Math.cos(p.r), s = Math.sin(p.r);
   const lx = dx * c - dz * s, lz = dx * s + dz * c;
   return Math.abs(lx) < .95 + folga && Math.abs(lz) < .55 + folga;
@@ -415,6 +428,13 @@ function noAlcance(p, max, min = 0) {
 
 // ---------------------------------------------------------------- colisão com o cenário
 let COL = MAPA.colisao, LIM = MAPA.limites; // trocam com o mapa
+function empurrarCaixa(p, raio, x0, x1, z0, z1) {
+  const qx = Math.max(x0, Math.min(p.x, x1)), qz = Math.max(z0, Math.min(p.z, z1)), dx = p.x - qx, dz = p.z - qz, d = Math.hypot(dx, dz);
+  if (d >= raio) return;
+  if (d > 1e-4) { p.x = qx + dx / d * raio; p.z = qz + dz / d * raio; return; }
+  const e = [p.x - x0, x1 - p.x, p.z - z0, z1 - p.z], i = e.indexOf(Math.min(...e));
+  if (i === 0) p.x = x0 - raio; else if (i === 1) p.x = x1 + raio; else if (i === 2) p.z = z0 - raio; else p.z = z1 + raio;
+}
 function resolver(p, raio, ignorarCova = -1) {
   for (const [x, z, r] of COL.circulos) {
     const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), m = r + raio;
@@ -422,14 +442,122 @@ function resolver(p, raio, ignorarCova = -1) {
   }
   for (const b of COL.caixas) {
     if (b.cova === ignorarCova && ignorarCova >= 0) continue;
-    const qx = Math.max(b.x0, Math.min(p.x, b.x1)), qz = Math.max(b.z0, Math.min(p.z, b.z1)), dx = p.x - qx, dz = p.z - qz, d = Math.hypot(dx, dz);
-    if (d < raio) {
-      if (d > 1e-4) { p.x = qx + dx / d * raio; p.z = qz + dz / d * raio; }
-      else { const e = [p.x - b.x0, b.x1 - p.x, p.z - b.z0, b.z1 - p.z], i = e.indexOf(Math.min(...e));
-        if (i === 0) p.x = b.x0 - raio; else if (i === 1) p.x = b.x1 + raio; else if (i === 2) p.z = b.z0 - raio; else p.z = b.z1 + raio; }
-    }
+    empurrarCaixa(p, raio, b.x0, b.x1, b.z0, b.z1);
+  }
+  if (GRADE.on) { // paredes da grade: cada célula de rocha perto é uma caixa
+    const c = GRADE.cel, i0 = celI(p.x - raio), i1 = celI(p.x + raio), j0 = celJ(p.z - raio), j1 = celJ(p.z + raio);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++)
+      if (rocha(i, j)) empurrarCaixa(p, raio, GRADE.x0 + i * c, GRADE.x0 + (i + 1) * c, GRADE.z0 + j * c, GRADE.z0 + (j + 1) * c);
+    if (rocha(celI(p.x), celJ(p.z))) sairDaRocha(p);
   }
   p.x = Math.max(-LIM.x, Math.min(LIM.x, p.x)); p.z = Math.max(-LIM.z, Math.min(LIM.z, p.z));
+}
+
+// ---------------------------------------------------------------- mapas em grade (catacumbas)
+// Células de 2 m: rocha bloqueia. Os mortos seguem um campo de distância (Dijkstra a partir do alvo) para virar as
+// quinas dos corredores; a linha de visão (DDA) decide quem vê quem e até onde vão os avanços e os projéteis.
+const GRADE = {on:false, x0:0, z0:0, cel:2, nx:0, nz:0, s:null, campos:new Map()};
+const vTmp2 = new THREE.Vector3();
+function prepararGrade(g) {
+  GRADE.on = !!g; GRADE.campos.clear();
+  if (!g) return;
+  Object.assign(GRADE, {x0:g.x0, z0:g.z0, cel:g.cel, nx:g.nx, nz:g.nz});
+  GRADE.s = new Uint8Array(g.nx * g.nz); for (let k = 0; k < g.s.length; k++) GRADE.s[k] = g.s.charCodeAt(k) - 48; // 0 chão, 1 rocha, 2 vão
+}
+const celI = x => Math.floor((x - GRADE.x0) / GRADE.cel), celJ = z => Math.floor((z - GRADE.z0) / GRADE.cel);
+const rocha = (i, j) => i < 0 || j < 0 || i >= GRADE.nx || j >= GRADE.nz || GRADE.s[j * GRADE.nx + i] !== 0;
+const rochaEm = (x, z) => GRADE.on && rocha(celI(x), celJ(z));
+const centroCel = (i, j, v = new THREE.Vector3()) => v.set(GRADE.x0 + (i + .5) * GRADE.cel, 0, GRADE.z0 + (j + .5) * GRADE.cel);
+// caiu dentro da rocha (empurrão forte, salto): volta para a célula de chão mais perto
+function sairDaRocha(p) {
+  const i0 = celI(p.x), j0 = celJ(p.z); let m = null, md = 1e9;
+  for (let r = 1; r <= 4 && !m; r++) for (let j = j0 - r; j <= j0 + r; j++) for (let i = i0 - r; i <= i0 + r; i++) {
+    if (rocha(i, j)) continue; const c = centroCel(i, j, vTmp2), d = Math.hypot(c.x - p.x, c.z - p.z); if (d < md) { md = d; m = c.clone(); }
+  }
+  if (m) { p.x = m.x; p.z = m.z; }
+}
+// a reta de (x0, z0) a (x1, z1) só passa por chão? (percorre as células com DDA)
+function linhaCel(x0, z0, x1, z1) {
+  let i = celI(x0), j = celJ(z0); const i1 = celI(x1), j1 = celJ(z1), c = GRADE.cel;
+  if (rocha(i, j)) return false;
+  const dx = x1 - x0, dz = z1 - z0, si = Math.sign(dx), sj = Math.sign(dz);
+  const tdx = si ? c / Math.abs(dx) : Infinity, tdz = sj ? c / Math.abs(dz) : Infinity;
+  let tx = si ? (si > 0 ? GRADE.x0 + (i + 1) * c - x0 : x0 - (GRADE.x0 + i * c)) / Math.abs(dx) : Infinity;
+  let tz = sj ? (sj > 0 ? GRADE.z0 + (j + 1) * c - z0 : z0 - (GRADE.z0 + j * c)) / Math.abs(dz) : Infinity;
+  for (let n = 0; n < 120 && (i !== i1 || j !== j1); n++) {
+    if (tx < tz) { if (tx > 1) break; i += si; tx += tdx; } else { if (tz > 1) break; j += sj; tz += tdz; }
+    if (rocha(i, j)) return false;
+  }
+  return true;
+}
+// linha de visão; folga > 0 testa duas retas paralelas (o corpo inteiro passa)
+function linhaLivre(a, b, folga = 0) {
+  if (!GRADE.on) return true;
+  if (folga <= 0) return linhaCel(a.x, a.z, b.x, b.z);
+  const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L * folga, nz = dx / L * folga;
+  return linhaCel(a.x + nx, a.z + nz, b.x + nx, b.z + nz) && linhaCel(a.x - nx, a.z - nz, b.x - nx, b.z - nz);
+}
+// até onde dá para ir de 'de' na direção 'dir' (unitária) sem entrar na rocha, guardando 'margem' da parede
+function alcanceLivre(de, dir, dist, margem = .45) {
+  if (!GRADE.on || dist <= 0) return dist;
+  let d = 0;
+  for (const passo = .2; d < dist;) { const t = Math.min(dist, d + passo); if (rochaEm(de.x + dir.x * (t + margem), de.z + dir.z * (t + margem))) break; d = t; }
+  return d;
+}
+function ateParede(de, para, margem = .45) {
+  if (!GRADE.on) return para;
+  const v = vTmp2.set(para.x - de.x, 0, para.z - de.z), L = v.length(); if (L < 1e-3) return para;
+  v.divideScalar(L); const d = alcanceLivre(de, v, L, margem);
+  return d >= L ? para : new THREE.Vector3(de.x + v.x * d, para.y || 0, de.z + v.z * d);
+}
+// campo de distância (metros pelo caminho) até p; refeito quando p troca de célula, no máximo 4 vezes por segundo
+const VIZ8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
+function campoAte(chave, p) {
+  const nx = GRADE.nx, i0 = celI(p.x), j0 = celJ(p.z), k0 = j0 * nx + i0;
+  let c = GRADE.campos.get(chave);
+  if (c && (c.k === k0 || T < c.prox)) return c;
+  if (!c) { c = {d:new Float32Array(nx * GRADE.nz), k:-1, prox:0, heap:[]}; GRADE.campos.set(chave, c); }
+  c.k = k0; c.prox = T + .25; c.d.fill(-1);
+  if (rocha(i0, j0)) return c;
+  const h = c.heap; h.length = 0; c.d[k0] = 0; h.push([0, i0, j0]);
+  const sobe = () => { let n = h.length - 1; const x = h[n]; while (n > 0) { const m = (n - 1) >> 1; if (h[m][0] <= x[0]) break; h[n] = h[m]; n = m; } h[n] = x; };
+  const desce = () => { const x = h.pop(); if (!h.length) return x; const top = h[0]; h[0] = x; let n = 0;
+    for (;;) { const a = 2 * n + 1, b = a + 1; let m = n; if (a < h.length && h[a][0] < h[m][0]) m = a; if (b < h.length && h[b][0] < h[m][0]) m = b; if (m === n) break; [h[n], h[m]] = [h[m], h[n]]; n = m; }
+    return top; };
+  while (h.length) {
+    const [d, i, j] = desce();
+    if (d > c.d[j * nx + i] + 1e-6) continue;
+    for (const [di, dj, w] of VIZ8) {
+      const ii = i + di, jj = j + dj; if (rocha(ii, jj)) continue;
+      if (di && dj && (rocha(i + di, j) || rocha(i, j + dj))) continue; // sem cortar quina
+      const nd = d + w * GRADE.cel, kk = jj * nx + ii;
+      if (c.d[kk] < 0 || nd < c.d[kk] - 1e-6) { c.d[kk] = nd; h.push([nd, ii, jj]); sobe(); }
+    }
+  }
+  return c;
+}
+const distCampo = (c, p) => { const i = celI(p.x), j = celJ(p.z); return rocha(i, j) ? -1 : c.d[j * GRADE.nx + i]; };
+// para onde andar seguindo o campo: desce até 7 células e mira na mais longe que dá para ver sem raspar na parede
+function rumoPeloCampo(c, de, folga = .35) {
+  const nx = GRADE.nx; let i = celI(de.x), j = celJ(de.z), melhor = null, primeiro = null;
+  for (let n = 0; n < 7; n++) {
+    const d0 = c.d[j * nx + i]; if (!(d0 > 0)) break;
+    let bi = -1, bj = -1, bd = d0;
+    for (const [di, dj] of VIZ8) {
+      const ii = i + di, jj = j + dj; if (rocha(ii, jj) || (di && dj && (rocha(i + di, j) || rocha(i, j + dj)))) continue;
+      const dd = c.d[jj * nx + ii]; if (dd >= 0 && dd < bd - 1e-6) { bd = dd; bi = ii; bj = jj; }
+    }
+    if (bi < 0) break;
+    i = bi; j = bj; const q = centroCel(i, j);
+    if (!primeiro) primeiro = q;
+    if (linhaLivre(de, q, folga)) melhor = q; else if (melhor) break;
+  }
+  return melhor || primeiro;
+}
+// distância pelo caminho entre um ponto e o herói daqui (ou a reta, fora da grade)
+function distCaminho(p, alvoPos = H.pos, chave = 'eu') {
+  if (!GRADE.on) return d2(p, alvoPos);
+  const d = distCampo(campoAte(chave, alvoPos), p); return d < 0 ? 1e9 : d + d2(p, centroCel(celI(p.x), celJ(p.z), vTmp2)) * .5;
 }
 
 // ---------------------------------------------------------------- HUD
@@ -527,7 +655,7 @@ function ataqueBasico() {
   for (const e of esqs) {
     if (e.morto || e.estado === 'subindo') continue;
     const d = d2(e.g.position, H.pos);
-    if (d < perto) { perto = d; alvo = e; }
+    if (d < perto && linhaLivre(H.pos, e.g.position)) { perto = d; alvo = e; }
   }
   if (!alvo) return false;
   H.mira.set(alvo.g.position.x, 0, alvo.g.position.z); H.rot = H.alvoRot = angulo(alvo.g.position); H.miraAte = T + .5;
@@ -693,8 +821,8 @@ function atirar() {
   H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.1;
   const cabeca = C.balas === 1, vel = VEL_ATAQUE_BASICO.Cowboy; C.balas--; C.prox = T + .27 / vel; hudBalas();
   tocarAtaqueBasico('Shoot');
-  const o = muzzle(), dir = frente(H.rot), {alvo, perto} = alvoNaLinha(o, dir, ALCANCE.Cowboy.basico);
-  const fim = o.clone().addScaledVector(dir, alvo ? perto : ALCANCE.Cowboy.basico); fim.y = alvo ? o.y * .85 : o.y;
+  const o = muzzle(), dir = frente(H.rot), lim = alcanceLivre(o, dir, ALCANCE.Cowboy.basico, 0), {alvo, perto} = alvoNaLinha(o, dir, lim);
+  const fim = o.clone().addScaledVector(dir, alvo ? perto : lim); fim.y = alvo ? o.y * .85 : o.y;
   tracer(o, fim); flash(o); FX.faiscas(o, 'tiro', 4, 1.2, dir);
   FX.emitir('solido', {x:o.x, y:o.y, z:o.z, vx:dir.x * .6, vy:.5, vz:dir.z * .6, arr:2, vida:.7, s0:.08, s1:.3, pal:'fumacaClara', a:.75, chao:false});
   if (alvo) { alvo.dano(cabeca ? 90 : 26, cabeca); FX.impacto(fim, cabeca ? 'raiva' : 'tiro', cabeca ? 1.5 : .8, dir);
@@ -714,7 +842,7 @@ function esquivar() {
   if (dir.lengthSq() < .04) dir.copy(frente(H.rot)); dir.normalize();
   H.rot = H.alvoRot = Math.atan2(dir.x, dir.z);
   const dur = heroi.anim.tocar('Dodge', .06);
-  C.esq = {t:0, dur, de:H.pos.clone(), dir, dist:ALCANCE.Cowboy.habilidades[1]}; H.iframes = dur; C.recarga = 0;
+  C.esq = {t:0, dur, de:H.pos.clone(), dir, dist:alcanceLivre(H.pos, dir, ALCANCE.Cowboy.habilidades[1])}; H.iframes = dur; C.recarga = 0;
   FX.poeira(H.pos, 6, .4, 'poeira', .9);
   return true;
 }
@@ -756,7 +884,7 @@ function atualizarDinamites() {
 // 4: olho morto — o tempo quase para, até seis mortos ficam marcados e levam um tiro cada
 function olhoMorto() {
   if (!H.vivo || heroi.nome !== 'Cowboy' || ocupadoCow()) return false;
-  const vivos = esqs.filter(e => !e.morto && e.estado !== 'subindo' && e.g.position.distanceTo(H.pos) < ALCANCE.Cowboy.habilidades[3]).sort((a, b) => a.g.position.distanceTo(H.pos) - b.g.position.distanceTo(H.pos)).slice(0, 6);
+  const vivos = esqs.filter(e => !e.morto && e.estado !== 'subindo' && e.g.position.distanceTo(H.pos) < ALCANCE.Cowboy.habilidades[3] && linhaLivre(H.pos, e.g.position)).sort((a, b) => a.g.position.distanceTo(H.pos) - b.g.position.distanceTo(H.pos)).slice(0, 6);
   if (!vivos.length) { mensagem('Nenhum morto à vista', 1.2); return false; }
   const ev = META.Cowboy.clips.DeadEye, dur = META.Cowboy.clips.DeadEye.seconds;
   H.rot = H.alvoRot = angulo(vivos[0].g.position);
@@ -780,8 +908,8 @@ function olhoMorto() {
 // mago
 function lancarFogo(alvo) {
   if (!H.vivo || heroi.nome !== 'Mago' || Mg.ocupado > T) return false;
-  H.rot = H.alvoRot = angulo(alvo); let p = noAlcance(alvo, ALCANCE.Mago.basico, 1.2);
-  if (Math.hypot(p.x - H.pos.x, p.z - H.pos.z) < 1.2) p = H.pos.clone().addScaledVector(frente(H.rot), 4);
+  H.rot = H.alvoRot = angulo(alvo); let p = ateParede(H.pos, noAlcance(alvo, ALCANCE.Mago.basico, 1.2), .3);
+  if (Math.hypot(p.x - H.pos.x, p.z - H.pos.z) < 1.2) p = ateParede(H.pos, H.pos.clone().addScaledVector(frente(H.rot), 4), .3);
   const {dur, vel} = tocarAtaqueBasico('Cast'); Mg.ocupado = T + dur / vel;
   agendar(META.Mago.clips.Cast.release_s / vel, () => {
     if (!H.vivo || heroi.nome !== 'Mago') return;
@@ -1008,7 +1136,7 @@ function cemPalmas() {
 // 3: salto da palma — pula até o mouse e bate a palma no chão
 function saltoPalma() {
   if (!H.vivo || heroi.nome !== 'Monge' || Mo.ocupado > T || Mo.salto) return false;
-  const ev = META.Monge.clips.Leap, alvo = noAlcance(H.mira, ev.max_m, 1.5);
+  const ev = META.Monge.clips.Leap, alvo = ateParede(H.pos, noAlcance(H.mira, ev.max_m, 1.5));
   H.rot = H.alvoRot = angulo(alvo);
   const dur = heroi.anim.tocar('Leap', .05);
   Mo.salto = {t:0, dur, ta:ev.takeoff_s, tb:ev.land_s, de:H.pos.clone(), para:alvo}; agendar(ev.takeoff_s, () => FX.poeira(H.pos, 6, .4));
@@ -1129,7 +1257,7 @@ function rugido(p, raio) {
 // 3: investida com o escudo — corre até 6 m para o mouse; quem estiver no caminho leva 35, é empurrado e fica atordoado
 function investida() {
   if (!H.vivo || heroi.nome !== 'Guerreiro' || ocupadoGu()) return false;
-  const ev = META.Guerreiro.clips.Charge, alvo = noAlcance(H.mira, ev.max_m, 2.5);
+  const ev = META.Guerreiro.clips.Charge, alvo = ateParede(H.pos, noAlcance(H.mira, ev.max_m, 2.5));
   H.rot = H.alvoRot = angulo(alvo);
   const dur = heroi.anim.tocar('Charge', .05);
   Gu.investida = {t:0, dur, ta:ev.dash_s[0], tb:ev.dash_s[1], de:H.pos.clone(), para:alvo, ja:new Set()};
@@ -1216,6 +1344,7 @@ function atualizarFlechas(dt) {
       if (along < -.2 || along > passo + .2) continue;
       const lat = Math.abs(dx * f.v.z - dz * f.v.x) / f.v.length(); if (lat < e.T.raio + .28) { alvo = e; break; } }
     f.p.addScaledVector(f.v, dt * lento); f.resto -= passo; f.g.position.copy(f.p);
+    if (!alvo && rochaEm(f.p.x, f.p.z)) { FX.impacto(f.p, 'poeira', .6, f.v.clone().normalize()); scene.remove(f.g); flechas.splice(i, 1); continue; }
     if (f.op.espinho) { FX.rastro(f.p, 'natureza', 'puff', .17, 1); if (Math.random() < .2) FX.emitir('solido', {x:f.p.x, y:f.p.y, z:f.p.z, vy:.4, g:1.5, arr:2, vida:.7, s0:.16, s1:.16, forma:'leaf', giro:rr(-6, 6), pal:'folha'}); }
     else if (f.op.forte) { FX.rastro(f.p, 'ouro', 'puff', .22, 2); if (Math.random() < .25) FX.rastro(f.p, 'luz', 'star', .35, 1); }
     else FX.rastro(f.p, 'vento', 'dot', .08, 1);
@@ -1244,7 +1373,8 @@ function tiroRecuo() {
   const ev = META.Arqueira.clips.Recuo;
   H.rot = H.alvoRot = angulo(H.mira); H.miraAte = T + 1.6;
   const dur = heroi.anim.tocar('Recuo', .04);
-  Ar.recuo = {t:0, dur, ta:ev.air_s[0], tb:ev.air_s[1] + .06, de:H.pos.clone(), dir:frente(H.rot).negate(), dist:ev.max_m};
+  const atras = frente(H.rot).negate();
+  Ar.recuo = {t:0, dur, ta:ev.air_s[0], tb:ev.air_s[1] + .06, de:H.pos.clone(), dir:atras, dist:alcanceLivre(H.pos, atras, ev.max_m)};
   Ar.acao = T + dur * .92; H.iframes = ev.air_s[1] + .05;
   agendar(ev.release_s, () => { if (heroi.nome !== 'Arqueira' || !H.vivo) return; const o = pontoArco(), d = rumoMira(o);
     dispararFlecha(o, d, {dano:55, alcance:ALCANCE.Arqueira.habilidades[1], empurra:3.5, lento:2.5, forte:true, cor:'#ffe08a'}); flash(o); FX.faiscas(o, 'ouro', 8, 1.2, d); FX.clarao(o, 1.4, 'ouro', .15); });
@@ -1504,7 +1634,7 @@ function rastroSombra(p, f, ven) {
 // 2: passo relâmpago — corre em linha reta até 7 m (no mínimo 3,5) para o mouse; quem estiver no caminho leva 45 e, no fim, um corte em X
 function passoRelampago() {
   if (!H.vivo || heroi.nome !== 'Ninja' || ocupadoNj()) return false;
-  const ev = META.Ninja.clips.Dash, alvo = noAlcance(H.mira, ev.max_m, 3.5);
+  const ev = META.Ninja.clips.Dash, alvo = ateParede(H.pos, noAlcance(H.mira, ev.max_m, 3.5));
   H.rot = H.alvoRot = angulo(alvo);
   const dur = heroi.anim.tocar('Dash', .04);
   Nj.dash = {t:0, dur, ta:ev.dash_s[0], tb:ev.dash_s[1], de:H.pos.clone(), para:alvo, ja:new Set(), ant:H.pos.clone(), fantasmas:0};
@@ -1612,7 +1742,7 @@ function fumacaSombra(p, n = 8, k = 1) {
 // 4: emboscada das sombras (suprema) — marca até 6 monstros à frente, some no chão e 6 sombras saem pulando do chão, cada uma
 // crava as adagas num marcado (150; com veneno, envenena) e some; depois o original volta do chão
 function alvosEmboscada(de, f) {
-  const perto = esqs.filter(e => !e.morto && e.estado !== 'subindo' && d2(e.g.position, de) < ALCANCE.Ninja.habilidades[3]).sort((a, b) => d2(a.g.position, de) - d2(b.g.position, de));
+  const perto = esqs.filter(e => !e.morto && e.estado !== 'subindo' && d2(e.g.position, de) < ALCANCE.Ninja.habilidades[3] && linhaLivre(de, e.g.position)).sort((a, b) => d2(a.g.position, de) - d2(b.g.position, de));
   const frente_ = perto.filter(e => { const vx = e.g.position.x - de.x, vz = e.g.position.z - de.z, d = Math.hypot(vx, vz); return d < 1.4 || (vx * f.x + vz * f.z) / d > Math.cos(65 * Math.PI / 180); });
   return (frente_.length ? frente_ : perto).slice(0, SOMBRA_N);
 }
@@ -1733,13 +1863,27 @@ const INIMIGOS = {
   Goblin:      {nome:'Goblin', vida:430, vel:1.9, alcance:1.35, visao:10, leque:100, dano:15, cd:1.3, raio:.36, xp:22, loco:'Run', ret:'Retrato_Goblin'},
   GoblinFacas: {nome:'Goblin das Facas', vida:360, vel:2.3, alcance:1.6, visao:11, leque:170, dano:9, cd:1.6, raio:.34, xp:24, loco:'Run', ret:'Retrato_GoblinFacas'},
   GoblinBruto: {nome:'Goblin Bruto', vida:1700, vel:1.0, alcance:2.1, visao:9, leque:150, dano:30, cd:2.6, raio:.55, xp:75, loco:'Walk', ret:'Retrato_GoblinBruto', bruto:true},
+  // catacumbas: cada um tem nível (a vida, o dano e o XP sobem com ele)
+  Zumbi:       {nome:'Zumbi', nivel:20, vida:800, vel:.75, alcance:1.45, visao:11, leque:110, dano:26, cd:1.9, raio:.38, xp:70, loco:'Walk', ret:'Retrato_Zumbi'},
+  Carnical:    {nome:'Carniçal', nivel:30, vida:980, vel:2.7, alcance:1.5, visao:13, leque:120, dano:21, cd:1.45, raio:.36, xp:100, loco:'Run', ret:'Retrato_Carnical'},
+  Necromante:  {nome:'Necromante', nivel:[40, 50], vida:1300, vel:1.05, alcance:11, visao:15, leque:40, dano:44, cd:2.7, raio:.38, xp:170, loco:'Walk', ret:'Retrato_Necromante',
+    distancia:true, perto:4.5, maldicao:{cd:10, alcance:12, raio:2.6, aviso:.75, dur:7}},
 };
 for (const [k, I] of Object.entries(INIMIGOS)) {
   const a = META[k].clips.Attack;
-  I.golpes = a.spin_s || [a.impact_s ?? a.hit_s];
+  I.golpes = a.spin_s || a.hits_s || [a.impact_s ?? a.hit_s ?? a.release_s];
 }
 const TIPOS = Object.keys(INIMIGOS);
-const ALTURA_MARCA = {Esqueleto:2.25, Goblin:1.62, GoblinFacas:1.66, GoblinBruto:2.35}; // onde ficam o "!" e as estrelinhas
+const ALTURA_MARCA = {Esqueleto:2.25, Goblin:1.62, GoblinFacas:1.66, GoblinBruto:2.35, Zumbi:2.15, Carnical:1.95, Necromante:2.4}; // onde ficam o "!" e as estrelinhas
+// nível: um número ou uma faixa [mín, máx]; cada nível acima do básico do tipo dá +4,5% de vida, +3% de dano e +4% de XP
+function nivelDe(I, faixa) {
+  const f = faixa || I.nivel; if (f === undefined) return undefined;
+  const [a, b] = Array.isArray(f) ? f : [f, f]; return a + Math.floor(Math.random() * (b - a + 1));
+}
+function escalaNivel(I, nv) {
+  const base = Array.isArray(I.nivel) ? I.nivel[0] : I.nivel, k = nv === undefined || base === undefined ? 0 : nv - base;
+  return {vida:1 + .045 * k, dano:1 + .03 * k, xp:1 + .04 * k};
+}
 const clipe = (tipo, n) => META[tipo].clips[n];
 const RISE = META.Esqueleto.clips.Rise;
 function abrirCova(c) {
@@ -1774,28 +1918,34 @@ class Esq {
     Object.assign(this, criar(tipo));
     this.anim = new Anim(this.root, tpl[tipo].clips, false);
     this.id = op.id ?? proxIdEsq++; this.boneco = !!op.boneco;
-    this.cova = saida?.ac ? saida : null; this.tenda = saida && !saida.ac ? saida : null;
+    this.cova = saida?.ac ? saida : null; this.toca = saida?.toca ? saida : null; this.tenda = saida && !saida.ac && !saida.toca ? saida : null;
     if (this.cova) { this.cova.ocupante = this; this.g.position.set(saida.x, 0, saida.z); this.rot = saida.r; }
+    else if (this.toca) { this.toca.ocupante = this; this.g.position.set(saida.x, 0, saida.z); this.rot = saida.r; this.subida = 0; }
     else if (this.tenda) { const t = this.tenda; this.rot = t.r; this.g.position.set(t.sx - Math.sin(t.r) * .75, 0, t.sz - Math.cos(t.r) * .75); this.saindo = 0; }
     else { this.g.position.set(op.x, 0, op.z); this.rot = op.r || 0; }
     this.patrulha = !!op.patrulha; this.patrulhaCentro = this.g.position.clone(); this.patrulhaAlvo = this.g.position.clone();
     this.patrulhaEspera = .4 + Math.random() * 1.5;
     this.g.rotation.y = this.rot;
-    this.vida = I.vida; this.max = I.vida; this.morto = false; this.estado = saida ? 'subindo' : 'andando'; this.at = null; this.flash = 0; this.lentoAte = 0;
+    this.nivel = op.nivel ?? nivelDe(I, saida?.nivel); const kn = escalaNivel(I, this.nivel);
+    this.danoAtaque = Math.round(I.dano * kn.dano); this.xp = Math.round(I.xp * kn.xp);
+    this.vida = this.max = Math.round(I.vida * kn.vida); this.morto = false; this.estado = saida ? 'subindo' : 'andando'; this.at = null; this.flash = 0; this.lentoAte = 0;
+    this.cdMaldicao = 2.5 + Math.random() * 3; this.proxVer = 0; this.vejo = false;
     this.atordoadoAte = 0; this.provocadoAte = 0; this.provocador = null; this.mkT = null; this.mkP = null;
     this.venenoAte = 0; this.venenoDps = 0; this.venenoTick = 0; this.venenoVer = 0;
     this.cd = .6 + Math.random() * .8; this.kv = new THREE.Vector3(); this.escala = (I.bruto ? 1 : .95) + Math.random() * (I.bruto ? .06 : .12); this.g.scale.setScalar(this.escala);
-    if (this.cova) { this.anim.tocar('Rise', .001); this.anim.cortar(); }
+    if (this.cova || (this.toca && this.anim.a.Rise)) { this.anim.tocar('Rise', .001); this.anim.cortar(); }
     else if (this.tenda) { this.anim.setLoco('Walk', 1.25); this.anim.cortar(); }
     else this.anim.cortar();
     this.barra = document.createElement('i'); this.barra.innerHTML = '<u></u>'; this.barra.style.display = 'none'; popEl.appendChild(this.barra);
     if (this.cova) abrirCova(this.cova);
+    if (this.toca && !semTela) surgirDaToca(this);
     this.alvoH = null; this.proxMira = 0;
     if (this.boneco) { this.alvoPos = this.g.position.clone(); this.alvoRot = this.rot; this.visto = T; this.ultDano = -9; this.atacandoRede = false; this.quase = false; this.sumir = false; }
   }
   terminarSubida() {
     this.estado = 'andando'; this.anim.full = null; this.anim.alvos(.001); this.anim.cortar();
     if (this.cova) this.cova.estado = 'aberta';
+    if (this.toca) this.patrulhaCentro.copy(this.g.position);
   }
   // o herói vivo mais perto, daqui ou de quem está na dupla (no mesmo mapa)
   mirarHeroi() {
@@ -1806,17 +1956,34 @@ class Esq {
     }
     if (T < this.proxMira && this.alvoH && (this.alvoH.id ? REMOTOS.get(this.alvoH.id)?.vivo : H.vivo)) return this.alvoH;
     this.proxMira = T + .4;
-    let m = H.vivo ? {pos:H.pos, id:null} : null, md = m ? d2(H.pos, this.g.position) : 1e9;
-    for (const r of REMOTOS.values()) if (r.vivo && r.obj && r.mapa === MAPA_ID) { const d = d2(r.pos, this.g.position); if (d < md) { md = d; m = {pos:r.pos, id:r.id}; } }
-    if (this.provocadoAte <= T && md > (this.T.visao || 12)) return this.alvoH = null;
+    const dist = (pos, chave) => GRADE.on ? distCaminho(this.g.position, pos, chave) : d2(pos, this.g.position);
+    let m = H.vivo ? {pos:H.pos, id:null} : null, md = m ? dist(H.pos, 'eu') : 1e9;
+    for (const r of REMOTOS.values()) if (r.vivo && r.obj && r.mapa === MAPA_ID) { const d = dist(r.pos, r.id); if (d < md) { md = d; m = {pos:r.pos, id:r.id}; } }
+    const visao = (this.T.visao || 12) * (GRADE.on && this.alvoH ? 1.6 : 1);
+    if (this.provocadoAte <= T && md > visao) return this.alvoH = null;
     return this.alvoH = m;
+  }
+  // vê o alvo? (linha livre na grade; fora da grade sempre vê) — refeito a cada 0,2 s
+  veAlvo(alvo) {
+    if (!GRADE.on) return true;
+    if (T >= this.proxVer || this.alvoVisto !== alvo.id) { this.proxVer = T + .2; this.alvoVisto = alvo.id; this.vejo = linhaLivre(this.g.position, alvo.pos, this.T.raio * .8); }
+    return this.vejo;
+  }
+  // rumo pelo campo de distância até o alvo (vira as quinas dos corredores)
+  rumoAte(alvo, def) {
+    const q = rumoPeloCampo(campoAte(alvo.id || 'eu', alvo.pos), this.g.position, this.T.raio * .9);
+    return q ? Math.atan2(q.x - this.g.position.x, q.z - this.g.position.z) : def;
   }
   andarPatrulha(dt) {
     if (this.patrulhaEspera > 0) { this.patrulhaEspera -= dt; this.anim.setLoco('Idle'); return; }
     let dx = this.patrulhaAlvo.x - this.g.position.x, dz = this.patrulhaAlvo.z - this.g.position.z, d = Math.hypot(dx, dz);
     if (d < .3) {
-      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 4.5;
-      this.patrulhaAlvo.set(this.patrulhaCentro.x + Math.cos(a) * r, 0, this.patrulhaCentro.z + Math.sin(a) * r);
+      for (let k = 0; k < 6; k++) {
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 4.5;
+        this.patrulhaAlvo.set(this.patrulhaCentro.x + Math.cos(a) * r, 0, this.patrulhaCentro.z + Math.sin(a) * r);
+        if (!GRADE.on || (!rochaEm(this.patrulhaAlvo.x, this.patrulhaAlvo.z) && linhaLivre(this.g.position, this.patrulhaAlvo, this.T.raio))) break;
+        this.patrulhaAlvo.copy(this.g.position);
+      }
       this.patrulhaEspera = .6 + Math.random() * 2.2; this.anim.setLoco('Idle'); return;
     }
     this.rot += difAng(Math.atan2(dx, dz), this.rot) * Math.min(1, dt * 5);
@@ -1832,7 +1999,7 @@ class Esq {
     if (this.morto || this.estado === 'subindo') return;
     if (this.T.bruto) seg *= .6;
     this.atordoadoAte = Math.max(this.atordoadoAte, T + seg);
-    if (this.at) { this.at = null; this.cd = Math.max(this.cd, .5); this.anim.tocar('Hit', .06); }
+    if (this.at || this.conj) { this.at = null; this.conj = null; this.cd = Math.max(this.cd, .5); this.anim.tocar('Hit', .06); }
     if (this.aviso) { this.g.remove(this.aviso); this.aviso = null; }
     if (this.boneco) ONLINE.atord.push([this.id, Math.round(seg * 10) / 10]);
   }
@@ -1869,7 +2036,7 @@ class Esq {
     if (!bruto) { const mestria = SAVE.nivel[heroi.nome].lv >= NIVEL_MESTRIA_MAGIAS ? 10 : 0; n = Math.max(1, Math.round(n * (1 + (EST.dano + mestria) / 100))); ALVO.ultimo = this; ALVO.ultimoT = T; }
     this.vida -= n; this.flash = .16;
     if (!mudo || this.vida <= 0) pop(cabeca ? n + '!' : String(n), this.g.position, cor || (cabeca ? '#ffcf4a' : fogo2 ? '#ff9a3a' : '#fff4d6'), cabeca || fogo2);
-    const tranco = !this.at && this.estado !== 'subindo' && !this.T.bruto && !semTranco; // o Bruto não se abala com pancada (nem ninguém com o veneno)
+    const tranco = !this.at && !this.conj && this.estado !== 'subindo' && !this.T.bruto && !semTranco; // o Bruto não se abala com pancada (nem ninguém com o veneno)
     if (this.boneco) {
       ONLINE.dano.push([this.id, n, (cabeca ? 1 : 0) | (fogo2 ? 2 : 0) | (mudo ? 4 : 0) | (semTranco ? 8 : 0), cor || '']);
       this.ultDano = T; if (this.vida <= 0) this.quase = true;
@@ -1887,20 +2054,55 @@ class Esq {
   morrer() {
     this.morto = true; this.tm = 0; abatidos++; this.anim.tocar('Die', .08);
     SAVE.stats.abatidos[heroi.nome]++; SAVE.stats.tipos[this.tipo] = (SAVE.stats.tipos[this.tipo] || 0) + 1;
-    ganharXP(this.T.xp, this.g.position); soltarLoot(this.g.position, this.T.bruto ? 3 : 1);
+    ganharXP(this.xp ?? this.T.xp, this.g.position); soltarLoot(this.g.position, this.T.bruto ? 3 : this.T.distancia ? 2 : 1);
+    if (this.conj) this.conj = null;
     if (this.aviso) { this.g.remove(this.aviso); this.aviso = null; }
     this.barra.remove(); almas(this.g.position, 22);
-    const origem = this.cova || this.tenda;
+    const origem = this.cova || this.tenda || this.toca;
     if (origem) {
       origem.livre = T + 6;
       if (this.cova) this.cova.ocupante = null;
+      if (this.toca && this.toca.ocupante === this) this.toca.ocupante = null;
       if (!this.boneco) renascimentos.push({origem, tipo:this.tipo, patrulha:this.patrulha, em:T + 20});
     }
   }
   atacar() {
     const I = this.T;
     this.at = {t:0, dur:this.anim.tocar('Attack', .08), golpes:I.golpes, i:0, feito:false};
+    if (I.distancia) return;
     this.aviso = aviso(I.alcance + .35, I.leque); this.g.add(this.aviso); this.aviso.scale.setScalar(1 / this.escala);
+  }
+  // necromante: levanta o cajado e marca o chão onde o alvo está; o círculo acende depois do aviso
+  conjurar(alvo) {
+    const clip = this.anim.a.Cast ? 'Cast' : 'Attack', dur = this.anim.tocar(clip, .08), ev = clipe(this.tipo, clip);
+    this.conj = {t:0, dur, em:ev.cast_s ?? ev.release_s ?? dur * .5, feito:false, x:alvo.pos.x, z:alvo.pos.z};
+    this.cdMaldicao = this.T.maldicao.cd * (.85 + Math.random() * .3);
+  }
+  // dispara o raio sombrio na direção do alvo (o projétil é que acerta ou não)
+  dispararRaio(alvo) {
+    const s = this.sock('StaffTip'), o = s ? s.getWorldPosition(new THREE.Vector3()) : this.g.position.clone().addScaledVector(frente(this.rot), .5).setY(1.5);
+    const dir = new THREE.Vector3(alvo.pos.x - o.x, 0, alvo.pos.z - o.z); if (dir.lengthSq() < .01) dir.copy(frente(this.rot)); dir.normalize();
+    criarRaio(o, dir, this.danoAtaque, this.T.alcance + 2.5, this.id);
+  }
+  // inimigo de longe: guarda distância, atira quando vê e de vez em quando lança o círculo que tira a resistência
+  agirDistancia(dt, alvo, d, alvoRot, lentoGelo) {
+    const I = this.T, ve = this.veAlvo(alvo);
+    this.cd -= dt; this.cdMaldicao -= dt;
+    const mirando = Math.abs(difAng(alvoRot, this.rot));
+    if (ve && d <= I.maldicao.alcance && this.cdMaldicao <= 0 && mirando < .6) { this.conjurar(alvo); return; }
+    if (ve && d <= I.alcance && this.cd <= 0 && mirando < .35) { this.atacar(); return; }
+    let quer = null;
+    if (!ve || d > I.alcance * .85) quer = ve ? alvoRot : this.rumoAte(alvo, alvoRot);
+    else if (d < I.perto) { // perto demais: recua (ou anda de lado, se a parede não deixa)
+      quer = alvoRot + Math.PI; const f = frente(quer);
+      if (rochaEm(this.g.position.x + f.x * 1.2, this.g.position.z + f.z * 1.2)) { this.lado = this.lado || (Math.random() < .5 ? 1 : -1); quer = alvoRot + this.lado * Math.PI / 2;
+        const f2 = frente(quer); if (rochaEm(this.g.position.x + f2.x * 1.2, this.g.position.z + f2.z * 1.2)) { this.lado = -this.lado; quer = null; } }
+    }
+    if (quer === null) { this.anim.setLoco('Idle'); this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 6); return; }
+    this.rot += difAng(quer, this.rot) * Math.min(1, dt * 6);
+    const sp = I.vel * lentoGelo * (this.provocadoAte > T ? 1.25 : 1);
+    this.g.position.addScaledVector(frente(this.rot), sp * dt);
+    this.anim.setLoco(I.loco, sp / clipe(this.tipo, I.loco).speed_mps);
   }
   update(dtReal) {
     const dt = dtReal * lento, lentoGelo = this.lentoAte > T ? .5 : 1, I = this.T, tonto = this.atordoadoAte > T;
@@ -1921,7 +2123,14 @@ class Esq {
     }
     if (this.sumir) { this.barra.remove(); if (this.cova?.ocupante === this) this.cova.ocupante = null; return true; }
     if (this.estado === 'subindo') {
-      if (this.cova) {
+      if (this.toca) {
+        this.subida += dt;
+        if (!this.boneco && this.subida >= (this.anim.a.Rise ? this.anim.dur.Rise : .7) - 1e-3) {
+          const out = this.anim.a.Rise ? clipe(this.tipo, 'Rise').rise_out_m || 0 : 0;
+          if (out) { this.g.position.addScaledVector(frente(this.rot), out * this.escala); resolver(this.g.position, I.raio); }
+          this.terminarSubida();
+        }
+      } else if (this.cova) {
         if (!this.boneco && this.anim.a.Rise.time >= this.anim.dur.Rise - 1e-3) {
           this.g.position.addScaledVector(frente(this.rot), RISE.rise_out_m * this.escala);
           this.terminarSubida();
@@ -1958,7 +2167,8 @@ class Esq {
       if (!this.boneco && a.t < a.golpes[0] * .55) this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 8);
       while (a.i < a.golpes.length && a.t >= a.golpes[a.i]) {
         a.i++; if (a.i === a.golpes.length) a.feito = true;
-        if (alvo && d < I.alcance + .5 && Math.abs(difAng(alvoRot, this.rot)) < I.leque * Math.PI / 360 + .2) acertarHeroi(alvo, this);
+        if (I.distancia) { if (alvo && !this.boneco) this.dispararRaio(alvo); }
+        else if (alvo && d < I.alcance + .5 && Math.abs(difAng(alvoRot, this.rot)) < I.leque * Math.PI / 360 + .2) acertarHeroi(alvo, this);
         if (I.bruto && !semTela) { const q = this.g.position.clone().addScaledVector(frente(this.rot), 1.3); poeiraEm(q, 22, [.42, .34, .24]);
           tremor = Math.max(tremor, .32 * Math.max(0, 1 - d2(q, H.pos) / 9)); }
       }
@@ -1969,20 +2179,28 @@ class Esq {
         if (a.t > ult + .12) { this.g.remove(this.aviso); this.aviso = null; }
       }
       if (a.t >= a.dur) { this.at = null; this.cd = I.cd * (.85 + Math.random() * .3); }
+    } else if (this.conj) { // necromante conjurando: parado, olhando para onde o círculo vai cair
+      const c = this.conj; c.t += dt * (lentoGelo < 1 ? .6 : 1);
+      this.rot += difAng(Math.atan2(c.x - this.g.position.x, c.z - this.g.position.z), this.rot) * Math.min(1, dt * 8);
+      if (!c.feito && c.t >= c.em) { c.feito = true; if (!this.boneco) criarMaldicao(c.x, c.z, this.T.maldicao); else maoMaldicao(this); }
+      if (c.t >= c.dur) this.conj = null;
     } else if (this.boneco) {
       const v = this.velRede || 0;
       this.anim.setLoco(v > .2 ? I.loco : 'Idle', v > .2 ? Math.max(.5, v / clipe(this.tipo, I.loco).speed_mps) : 1);
     } else if (!alvo) {
       if (this.patrulha) this.andarPatrulha(dt);
       else { this.anim.setLoco('Idle'); this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 3); }
-    } else {
+    } else if (I.distancia) this.agirDistancia(dt, alvo, d, alvoRot, lentoGelo);
+    else {
       this.cd -= dt;
-      this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 6);
-      if (d > I.alcance + .1) {
+      const ve = d > I.alcance + .1 ? this.veAlvo(alvo) : true;
+      if (d > I.alcance + .1 || !ve) { // longe (ou atrás de uma quina): vai pelo caminho
+        this.rot += difAng(ve ? alvoRot : this.rumoAte(alvo, alvoRot), this.rot) * Math.min(1, dt * 6);
         const sp = I.vel * lentoGelo * (this.provocadoAte > T ? 1.25 : 1); // provocado: vem correndo
         this.g.position.addScaledVector(frente(this.rot), sp * dt);
         this.anim.setLoco(I.loco, sp / clipe(this.tipo, I.loco).speed_mps);
       } else {
+        this.rot += difAng(alvoRot, this.rot) * Math.min(1, dt * 6);
         this.anim.setLoco('Idle');
         if (this.cd <= 0 && Math.abs(difAng(alvoRot, this.rot)) < .5) this.atacar();
       }
@@ -1992,7 +2210,76 @@ class Esq {
     return false;
   }
 }
-function acertarHeroi(alvo, e) { const n = e.T.dano; if (alvo.id) enviarSala({t:'f', para:alvo.id, n}); else ferir(n, e); }
+function acertarHeroi(alvo, e, n = e.danoAtaque ?? e.T.dano) { if (alvo.id) enviarSala({t:'f', para:alvo.id, n}); else ferir(n, e); }
+// nome da sala em que o herói está (catacumbas): aparece ao entrar e fica no quadro do mapa
+const ZONA = {atual:null, prox:0};
+function zonaAtual() {
+  if (!MAPA.zonas || T < ZONA.prox) return; ZONA.prox = T + .4;
+  const z = MAPA.zonas.find(k => H.pos.x >= k.x0 && H.pos.x <= k.x1 && H.pos.z >= k.z0 && H.pos.z <= k.z1);
+  if (z && z.id !== ZONA.atual) { ZONA.atual = z.id; $('#campoTitulo').textContent = z.nome; if (T > 3) mensagem(z.nome, 1.5); }
+}
+// ---- catacumbas: surgimento nas tocas, raio sombrio e o círculo que tira a resistência
+function surgirDaToca(e) {
+  const p = e.g.position;
+  if (e.tipo === 'Necromante') { FX.coluna(p, .9, 3.2, 'necro', 1.1); FX.circulo(p, 1.3, 'necro', 1.4, 1.2, 1, 'profano'); FX.subir(p, 'necro', 10, .9, 'ring', 1.6, .25); }
+  else { poeiraEm(new THREE.Vector3(p.x, .2, p.z), 26); FX.detritos(p, 6, 'terra', .7); if (e.tipo === 'Zumbi') almas(p, 8); }
+}
+const RAIOS = []; let proxIdRaio = 1;
+const geoRaio = new THREE.IcosahedronGeometry(.17, 0), matRaio = brilho('#7dffcf', 2.6);
+// raio sombrio do necromante: voa reto, para na parede e acerta quem estiver no caminho (o anfitrião decide o dano)
+function criarRaio(o, dir, dano, alcance, dono, visual = false, id = proxIdRaio++) {
+  const m = new THREE.Mesh(geoRaio, matRaio); m.position.copy(o); scene.add(m);
+  const r = {id, m, p:o.clone(), v:dir.clone().setLength(9.5), resto:alcance, dano, dono, visual};
+  RAIOS.push(r); if (!visual && ONLINE.papel === 'anfitriao') ONLINE.raios.push([id, Math.round(o.x * 100), Math.round(o.y * 100), Math.round(o.z * 100), Math.round(dir.x * 1000), Math.round(dir.z * 1000), Math.round(alcance * 10)]);
+  if (!semTela) { FX.clarao(o, .9, 'necro', .15); FX.faiscas(o, 'necro', 5, .8, dir); }
+  return r;
+}
+function estourarRaio(r, k = 1) {
+  if (!semTela) { FX.impacto(r.p, 'necro', 1.1 * k, r.v.clone().normalize()); FX.subir(r.p, 'necro', 4, .4, 'ring', .9, .15); }
+  scene.remove(r.m); RAIOS.splice(RAIOS.indexOf(r), 1);
+}
+function atualizarRaios(dt) {
+  for (let i = RAIOS.length - 1; i >= 0; i--) {
+    const r = RAIOS[i], passo = r.v.length() * dt * lento;
+    r.p.addScaledVector(r.v, dt * lento); r.resto -= passo; r.m.position.copy(r.p); r.m.rotation.x += dt * 7; r.m.rotation.y += dt * 9;
+    if (!semTela && Math.random() < .9) FX.emitir('brilho', {x:r.p.x + rr(-.06, .06), y:r.p.y + rr(-.06, .06), z:r.p.z + rr(-.06, .06), vx:-r.v.x * .08, vz:-r.v.z * .08, vy:rr(-.1, .3),
+      vida:rr(.25, .45), s0:rr(.16, .26), s1:.02, forma:Math.random() < .3 ? 'star' : 'dot', pal:'necro', modo:'some'});
+    if (rochaEm(r.p.x, r.p.z) || r.resto <= 0) { estourarRaio(r, .8); continue; }
+    if (H.vivo && d2(r.p, H.pos) < .55) { if (!r.visual) ferir(r.dano); estourarRaio(r); continue; }
+    if (!r.visual) { // na dupla, o raio também acerta o herói de quem entrou
+      let ac = null; for (const q of REMOTOS.values()) if (q.vivo && q.mapa === MAPA_ID && d2(r.p, q.pos) < .55) { ac = q; break; }
+      if (ac) { enviarSala({t:'f', para:ac.id, n:r.dano}); estourarRaio(r); }
+    } else for (const q of REMOTOS.values()) if (q.vivo && q.mapa === MAPA_ID && d2(r.p, q.pos) < .55) { estourarRaio(r); break; }
+  }
+}
+function limparRaios() { for (const r of RAIOS) scene.remove(r.m); RAIOS.length = 0; MALDICOES.length = 0; MALDICOES_VISTAS.clear(); H.semResist = 0; }
+const MALDICOES = [], MALDICOES_VISTAS = new Set(); let proxIdMaldicao = 1;
+// círculo profano: depois do aviso, quem fica em cima perde toda a resistência (defesa 0) enquanto estiver nele e por mais 1 s
+function criarMaldicao(x, z, cfg, id = proxIdMaldicao++, restoAviso = cfg.aviso, restoDur = cfg.dur) {
+  const p = new THREE.Vector3(x, 0, z), m = {id, x, z, r:cfg.raio, ativa:T + restoAviso, fim:T + restoAviso + restoDur, aceso:false, proxFx:0};
+  MALDICOES.push(m);
+  if (!semTela && restoAviso > .05) { FX.circulo(p, cfg.raio * .92, 'maldicao', restoAviso + .1, 2.2, .55, 'profano'); FX.onda(p, cfg.raio, 'maldicao', restoAviso, .2); }
+  return m;
+}
+function maoMaldicao(e) { if (semTela) return; const s = e.sock('StaffTip'), o = s ? s.getWorldPosition(new THREE.Vector3()) : e.g.position.clone().setY(1.8); FX.clarao(o, 1.2, 'maldicao', .25); FX.faiscas(o, 'maldicao', 6, .8); }
+const naMaldicao = p => MALDICOES.some(m => T >= m.ativa && T < m.fim && Math.hypot(p.x - m.x, p.z - m.z) < m.r);
+function atualizarMaldicoes() {
+  for (let i = MALDICOES.length - 1; i >= 0; i--) {
+    const m = MALDICOES[i];
+    if (T >= m.fim) { MALDICOES.splice(i, 1); continue; }
+    if (T < m.ativa) continue;
+    const p = new THREE.Vector3(m.x, 0, m.z);
+    // com a aba em segundo plano não há desenho: o círculo acende quando a tela voltar, com o tempo que resta
+    if (!m.aceso && !semTela) { m.aceso = true; FX.circulo(p, m.r, 'maldicao', m.fim - T, .35, 1.25, 'profano'); FX.onda(p, m.r * 1.1, 'maldicao', .5, .3); FX.clarao(p.clone().setY(.4), 2.2, 'maldicao', .25); }
+    if (!semTela && T > m.proxFx) { m.proxFx = T + .09; const a = Math.random() * 6.28, rr_ = Math.sqrt(Math.random()) * m.r;
+      FX.emitir('brilho', {x:m.x + Math.cos(a) * rr_, y:.1, z:m.z + Math.sin(a) * rr_, vy:rr(.5, 1.2), vida:rr(.6, 1.1), s0:rr(.12, .22), s1:.02, forma:Math.random() < .5 ? 'ring' : 'dot', pal:'maldicao', a:.8, modo:'some'}); }
+  }
+  if (H.vivo && naMaldicao(H.pos)) {
+    if (!(H.semResist > T)) { pop('sem resistência!', H.pos, '#d59aff', true); FX.subir(H.pos, 'maldicao', 6, .5, 'ring', 1.2, .2); }
+    H.semResist = T + 1;
+  }
+  $('#maldicao').hidden = !(H.semResist > T && H.vivo);
+}
 function separar() {
   const vivos = esqs.filter(e => !e.morto && e.estado !== 'subindo' && !e.boneco);
   for (let i = 0; i < vivos.length; i++) {
@@ -2011,8 +2298,17 @@ function separar() {
   }
 }
 // solta um inimigo do mapa: esqueleto numa cova ou goblin numa tenda (tipo: força um goblin, para os testes)
+// toca livre para um morto novo: nem colada no herói nem longe demais pelo caminho, de preferência fora da vista
+function escolherToca(tipo) {
+  const pend = new Set(renascimentos.map(r => r.origem));
+  const livres = tocas.filter(t => !t.ocupante && T >= t.livre && !pend.has(t) && (!tipo || t.tipo === tipo));
+  if (!livres.length) return null;
+  const nota = t => { const d = distCaminho(t, H.pos); return Math.abs(d - 18) + (d < 8 ? 40 : 0) + (linhaLivre(t, H.pos) ? 8 : 0) + Math.random() * 6; };
+  return livres.sort((a, b) => nota(a) - nota(b))[0];
+}
 function erguer(perto, tipo) {
   if (!CFG.inimigos.length) return false;
+  if (tocas.length) { const t = escolherToca(tipo); if (!t) return false; esqs.push(new Esq(t, {tipo:t.tipo, patrulha:true})); return true; }
   if (covas.length) { const c = escolherCova(perto); if (!c) return false; esqs.push(new Esq(c, {tipo:'Esqueleto', patrulha:true})); return true; }
   const t = escolherTenda(perto); if (!t) return false;
   esqs.push(new Esq(t, {tipo:tipo || sortearGoblin(), patrulha:true})); return true;
@@ -2025,7 +2321,8 @@ function processarRenascimentos() {
     if (origem.ac) {
       if (origem.ocupante) { r.em = T + .6; continue; }
       if (origem.estado !== 'fechada') fecharCova(origem);
-    } else if (T < origem.livre) { r.em = origem.livre + .2; continue; }
+    } else if (T < origem.livre || (origem.toca && origem.ocupante)) { r.em = Math.max(origem.livre, T) + .4; continue; }
+    if (origem.toca && d2(origem, H.pos) < 6) { r.em = T + 2; continue; } // não levanta do lado do herói
     esqs.push(new Esq(origem, {tipo:r.tipo, patrulha:r.patrulha})); renascimentos.splice(i, 1);
   }
 }
@@ -2063,7 +2360,7 @@ function ferir(n, de) {
   if (!H.vivo) return;
   if (H.iframes > 0) { pop('esquivou!', H.pos, '#9fd0ff'); return; }
   const ouro = ouroAtivo(), postura = heroi.nome === 'Guerreiro' && Gu.postura > T;
-  n = Math.max(1, Math.round(n * (1 - EST.defesa / 100)));
+  n = Math.max(1, Math.round(n * (1 - (H.semResist > T ? 0 : EST.defesa) / 100))); // no círculo do necromante a defesa some
   if (ouro) n = Math.max(1, Math.round(n * .3));
   if (postura) n = Math.max(1, Math.round(n * POSTURA_DEF));
   H.vida = Math.max(0, H.vida - n); pop('-' + n, H.pos, ouro ? '#ffd36a' : postura ? '#ffb08a' : '#ff8a7a'); feridaT = ouro ? .12 : postura ? .2 : .35;
@@ -2347,6 +2644,12 @@ const CACADAS = [
     prog:() => ['Goblin', 'GoblinFacas', 'GoblinBruto'].reduce((a, k) => a + (SAVE.stats.tipos[k] || 0), 0), premio:[['pocao_vida', 4], ['pocao_mana', 3]], ouro:90},
   {id:'bruto', nome:'Queda do Bruto', desc:'Derrote 3 Goblins Brutos.', meta:3, prog:() => SAVE.stats.tipos.GoblinBruto || 0,
     premio:[['amuleto_fantasma', 1], ['elixir_dourado', 1]], ouro:160},
+  {id:'mortos_andam', nome:'Mortos que andam', desc:'Derrote 30 zumbis nas Catacumbas.', meta:30, prog:() => SAVE.stats.tipos.Zumbi || 0,
+    premio:[['pocao_vida', 5], ['@pes:raro', 1]], ouro:260},
+  {id:'carnicais', nome:'Fome das profundezas', desc:'Derrote 25 carniçais nas Catacumbas.', meta:25, prog:() => SAVE.stats.tipos.Carnical || 0,
+    premio:[['@pernas:epico', 1], ['elixir_dourado', 2]], ouro:340},
+  {id:'necromantes', nome:'Fim do ritual', desc:'Derrote 10 necromantes no fundo das Catacumbas.', meta:10, prog:() => SAVE.stats.tipos.Necromante || 0,
+    premio:[['@arma:epico', 1], ['@cabeca:lendario', 1]], ouro:520},
   {id:'fogueira', nome:'Fogueira apagada', desc:'Derrote 30 goblins na Floresta dos Goblins.', meta:30, prog:() => ['Goblin', 'GoblinFacas', 'GoblinBruto'].reduce((a, k) => a + (SAVE.stats.tipos[k] || 0), 0),
     premio:[['@pernas:raro', 1], ['elixir_dourado', 2]], ouro:220},
 ];
@@ -2607,11 +2910,12 @@ function sortearEquip(melhor = false) {
   return pool[Math.floor(Math.random() * pool.length)];
 }
 function soltarLoot(p, vezes = 1) {
-  const flor = MAPA_ID === 'floresta';
-  SAVE.ouro += (2 + Math.floor(Math.random() * 5)) * (flor ? 2 : 1) * vezes; $('#ouroN').textContent = SAVE.ouro;
+  const flor = MAPA_ID === 'floresta', cata = MAPA_ID === 'catacumba';
+  SAVE.ouro += (2 + Math.floor(Math.random() * 5)) * (cata ? 5 : flor ? 2 : 1) * vezes; $('#ouroN').textContent = SAVE.ouro;
   for (let k = 0; k < vezes; k++) {
     const r = Math.random();
-    const id = flor ? (r < .14 ? 'pocao_vida' : r < .26 ? 'pocao_mana' : r < .44 ? sortearEquip(true) : null)
+    const id = cata ? (r < .15 ? 'pocao_vida' : r < .26 ? 'pocao_mana' : r < .33 ? 'osso' : r < .38 ? 'vela' : r < .44 ? 'ectoplasma' : r < .66 ? sortearEquip(true) : null)
+      : flor ? (r < .14 ? 'pocao_vida' : r < .26 ? 'pocao_mana' : r < .44 ? sortearEquip(true) : null)
       : (r < .26 ? 'osso' : r < .38 ? 'pocao_vida' : r < .48 ? 'pocao_mana' : r < .54 ? 'vela' : r < .58 ? 'ectoplasma' : r < .7 ? sortearEquip() : null);
     if (id && lootPermitido(id)) criarDrop(id, p);
   }
@@ -2966,7 +3270,7 @@ const EU = (() => {
   return {id, nome:nome || 'Caçador ' + Math.floor(1000 + Math.random() * 9000)};
 })();
 const ONLINE = {rede:null, estado:'desligado', ligando:null, sala:null, codigo:null, papel:null, membros:[], lobby:[], viuAnfitriao:false, esperaAnfitriao:0, semAnfitriao:0,
-  proxH:0, proxE:0, proxD:0, dano:[], emp:[], lento:[], atord:[], prov:[], ven:[], convite:null, conviteAte:0, proxLobby:0, lobbySujo:false};
+  proxH:0, proxE:0, proxD:0, dano:[], emp:[], lento:[], atord:[], prov:[], ven:[], raios:[], convite:null, conviteAte:0, proxLobby:0, lobbySujo:false};
 const REMOTOS = new Map();
 let proxIdEsq = 1;
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -3050,7 +3354,8 @@ async function sairDaSala(avisar = true) {
 }
 function limparEsqueletos() {
   for (const e of esqs) { scene.remove(e.g); e.mat.dispose(); e.barra.remove(); if (e.cova?.ocupante === e) e.cova.ocupante = null; }
-  esqs.length = 0; renascimentos.length = 0; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null;
+  esqs.length = 0; renascimentos.length = 0; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null; limparRaios();
+  for (const t of tocas) { t.ocupante = null; t.livre = 0; }
   for (const m of marcas) m.el.remove(); marcas.length = 0;
   for (const c of covas) if (c.estado !== 'fechada') fecharCova(c);
   for (const t of tendas) t.livre = 0;
@@ -3219,27 +3524,29 @@ function fotoEsqs() {
   for (const e of esqs) {
     if (e.morto && e.tm > 1.5) continue;
     const f = (e.estado === 'subindo' ? 1 : 0) | (e.morto ? 2 : 0) | (e.at && !e.at.feito ? 4 : 0) | (e.lentoAte > T ? 8 : 0) | (e.atordoadoAte > T ? 16 : 0)
-      | (e.provocadoAte > T ? 32 : 0) | (e.venenoVer > T ? 64 : 0);
-    s.push([e.id, e.cova ? e.cova.id : e.tenda ? e.tenda.id : -1, Math.round(e.g.position.x * 100), Math.round(e.g.position.z * 100), Math.round(e.rot * 100),
-      Math.max(0, Math.round(e.vida)), f, TIPOS.indexOf(e.tipo)]);
+      | (e.provocadoAte > T ? 32 : 0) | (e.venenoVer > T ? 64 : 0) | (e.conj && !e.conj.feito ? 128 : 0);
+    s.push([e.id, e.cova ? e.cova.id : e.tenda ? e.tenda.id : e.toca ? e.toca.id : -1, Math.round(e.g.position.x * 100), Math.round(e.g.position.z * 100), Math.round(e.rot * 100),
+      Math.max(0, Math.round(e.vida)), f, TIPOS.indexOf(e.tipo), e.nivel ?? 0]);
   }
-  return {t:'e', mp:MAPA_ID, s};
+  const z = MALDICOES.map(m => [m.id, Math.round(m.x * 100), Math.round(m.z * 100), Math.round(m.r * 100), Math.round(Math.max(0, m.ativa - T) * 100), Math.round(Math.max(0, m.fim - Math.max(T, m.ativa)) * 100)]);
+  return {t:'e', mp:MAPA_ID, s, r:ONLINE.raios.splice(0), z};
 }
 function aplicarFoto(m) {
   ONLINE.viuAnfitriao = true; ONLINE.semAnfitriao = 0;
   if (VIAGEM.ativa) return;
   if (m.mp && m.mp !== MAPA_ID) { viajar(m.mp, true); return; } // o anfitrião está em outro mapa: vai junto
   const vistos = new Set();
-  for (const [id, cv, x, z, r, vida, f, ti] of m.s) {
+  for (const [id, cv, x, z, r, vida, f, ti, nv] of m.s) {
     vistos.add(id);
     let e = esqs.find(k => k.id === id);
     if (!e) {
       const tipo = TIPOS[ti] || 'Esqueleto';
       if (f & 2 || !tpl[tipo]) continue;
       let saida = null;
-      if (f & 1 && tipo === 'Esqueleto') { saida = covas.find(k => k.id === cv) || null; if (saida && saida.ocupante) saida = null; if (saida && saida.estado !== 'fechada') fecharCova(saida); }
+      if (f & 1 && tocas.length) { saida = tocas.find(k => k.id === cv) || null; if (saida && saida.ocupante && !saida.ocupante.morto) saida = null; }
+      else if (f & 1 && tipo === 'Esqueleto') { saida = covas.find(k => k.id === cv) || null; if (saida && saida.ocupante) saida = null; if (saida && saida.estado !== 'fechada') fecharCova(saida); }
       else if (f & 1) saida = tendas.find(k => k.id === cv) || null;
-      e = new Esq(saida, {id, tipo, boneco:true, x:x / 100, z:z / 100, r:r / 100}); esqs.push(e);
+      e = new Esq(saida, {id, tipo, boneco:true, x:x / 100, z:z / 100, r:r / 100, nivel:nv || undefined}); esqs.push(e);
     }
     e.alvoPos.set(x / 100, 0, z / 100); e.alvoRot = r / 100; e.visto = T;
     e.vida = T - e.ultDano > .45 ? vida : Math.min(e.vida, vida);
@@ -3247,12 +3554,16 @@ function aplicarFoto(m) {
     if ((f & 2) && !e.morto) e.morrer();
     if (!(f & 1) && e.estado === 'subindo') e.terminarSubida();
     const atacando = !!(f & 4); if (atacando && !e.atacandoRede && !e.morto && e.estado !== 'subindo' && !e.at) e.atacar(); e.atacandoRede = atacando;
+    const conj = !!(f & 128); if (conj && !e.conjRede && !e.morto && e.estado !== 'subindo' && !e.conj && e.T.maldicao) e.conjurar({pos:e.alvoPos.clone().addScaledVector(frente(e.alvoRot), 6)}); e.conjRede = conj;
     if (f & 8) e.lentoAte = Math.max(e.lentoAte, T + .3);
     if (f & 16) e.atordoadoAte = Math.max(e.atordoadoAte, T + .3);
     if (f & 32) e.provocadoAte = Math.max(e.provocadoAte, T + .3);
     if (f & 64) e.venenoVer = Math.max(e.venenoVer, T + .3);
   }
   for (const e of esqs) if (e.boneco && !e.morto && !vistos.has(e.id) && T - e.visto > 1.2) e.sumir = true;
+  // raios e círculos do necromante, do jeito que o anfitrião mostra
+  for (const [id, x, y, z, dx, dz, al] of m.r || []) if (!RAIOS.some(q => q.id === -id)) criarRaio(new THREE.Vector3(x / 100, y / 100, z / 100), new THREE.Vector3(dx / 1000, 0, dz / 1000).normalize(), 0, al / 10, null, true, -id);
+  for (const [id, x, z, r, av, du] of m.z || []) if (!MALDICOES_VISTAS.has(id)) { MALDICOES_VISTAS.add(id); criarMaldicao(x / 100, z / 100, {raio:r / 100}, -id, av / 100, du / 100); }
 }
 function danoRemoto(m) {
   if (m.mp && m.mp !== MAPA_ID) return;
@@ -3372,10 +3683,13 @@ function direcaoAuto(desejo, vivos, peso, alvo = null) {
     resolver(s0, .36);
     const margem = 1.25;
     if ((Math.abs(s0.x) >= LIM.x - margem && Math.sign(s0.x) === Math.sign(dx)) || (Math.abs(s0.z) >= LIM.z - margem && Math.sign(s0.z) === Math.sign(dz))) continue;
-    const livre = Math.hypot(s0.x - H.pos.x, s0.z - H.pos.z) / 1.6;
+    let livre = Math.hypot(s0.x - H.pos.x, s0.z - H.pos.z) / 1.6;
+    // na grade a rocha pode jogar a sonda para o lado ou para além da parede: vale só o que ela avançou em linha reta
+    if (GRADE.on) { livre = Math.max(0, Math.min(1, ((s0.x - H.pos.x) * dx + (s0.z - H.pos.z) * dz) / 1.6)); if (livre > 0 && !linhaLivre(H.pos, s0, .3)) livre = 0; }
     let s = (dx * desejo.x + dz * desejo.z) * 2 + livre * 3 + (dx * AUTO.dir.x + dz * AUTO.dir.z) * .45;
     for (const e of vivos) { if (e === alvo) continue; const d = d2(e.g.position, s0); if (d < 4.5) s -= (4.5 - d) * peso; }
     const borda = Math.min(LIM.x - Math.abs(s0.x), LIM.z - Math.abs(s0.z)); if (borda < 2.5) s -= (2.5 - borda) * 1.3;
+    for (const m of MALDICOES) if (T < m.fim) { const dm = Math.hypot(s0.x - m.x, s0.z - m.z); if (dm < m.r + .7) s -= (m.r + .7 - dm) * 3; }
     for (const p of portais) { const dp = Math.hypot(s0.x - p.x, s0.z - p.z); if (dp < 2.6) s -= (2.6 - dp) * 4; }
     if (s > melhor) { melhor = s; bx = dx; bz = dz; }
   }
@@ -3400,7 +3714,14 @@ function fugaAuto(vivos, perigo = perigoAuto(vivos)) {
   // Sai pela lateral do aviso de golpe; não abre distância correndo para longe do combate.
   return AUTO.quer.set(-dz / d * AUTO.lado, 0, dx / d * AUTO.lado);
 }
-const rumoAuto = p => AUTO.quer.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize();
+// rumo até p; na grade, se a parede está no meio, segue o caminho (campo de distância até p)
+function rumoAuto(p) {
+  if (GRADE.on && !linhaLivre(H.pos, p, .36)) {
+    const q = rumoPeloCampo(campoAte('auto', p), H.pos, .36);
+    if (q) return AUTO.quer.set(q.x - H.pos.x, 0, q.z - H.pos.z).normalize();
+  }
+  return AUTO.quer.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize();
+}
 // o ponto com mais mortos em volta, ao alcance do herói
 function grupoAuto(vivos, alcance, minimo = 0) {
   let melhor = null;
@@ -3419,6 +3740,7 @@ function ataqueAutoPadrao(p) {
   else ataqueBasico();
 }
 function atacarAuto(alvo, vivos) {
+  if (GRADE.on && !linhaLivre(H.pos, alvo.g.position, .15)) return; // atrás da parede: primeiro chega lá
   const n = heroi.nome, p = alvo.g.position, d = d2(p, H.pos), mirar = q => H.mira.set(q.x, 0, q.z);
   const ate = r => vivos.filter(e => d2(e.g.position, H.pos) < r).length;
   const cfg = SAVE.auto.habs[n], usa = i => cfg[i].on && prontaAuto(i), min = i => cfg[i].min;
@@ -3498,7 +3820,7 @@ function pensarAuto() {
   if (fixo) AUTO.alvo = fixo;
   else if (!AUTO.alvo || AUTO.alvo.morto || AUTO.alvo.quase || T > AUTO.proxAlvo) {
     let m = null, md = 1e9;
-    for (const e of vivos) { const d = d2(e.g.position, H.pos) - (e === AUTO.alvo ? 1.5 : 0); if (d < md) { md = d; m = e; } }
+    for (const e of vivos) { const d = (GRADE.on ? distCaminho(e.g.position) : d2(e.g.position, H.pos)) - (e === AUTO.alvo ? 1.5 : 0); if (d < md) { md = d; m = e; } }
     AUTO.alvo = m; AUTO.proxAlvo = T + .6;
   }
   const alvo = AUTO.alvo;
@@ -3525,7 +3847,10 @@ function pensarAuto() {
     const drop = seguro && drops.filter(k => T - k.t0 > .5 && d2(k.g.position, H.pos) < 14).sort((a, b) => d2(a.g.position, H.pos) - d2(b.g.position, H.pos))[0];
     if (drop) { desejo = rumoAuto(drop.g.position); peso = .8; }
   }
-  if (!desejo) { AUTO.desvio = 0; return null; }
+  // em cima do círculo do necromante: sai dele antes de qualquer coisa (lá a defesa é zero)
+  const mz = MALDICOES.find(m => T < m.fim && T > m.ativa - .5 && Math.hypot(H.pos.x - m.x, H.pos.z - m.z) < m.r + .4);
+  if (mz && !(Nj.ult || Mo.salto)) { const dx = H.pos.x - mz.x, dz = H.pos.z - mz.z, L = Math.hypot(dx, dz) || 1; desejo = AUTO.quer.set(dx / L, 0, dz / L); peso = .6; }
+  if (!desejo) { AUTO.desvio = 0; AUTO.proxChecar = 0; return null; } // parado atacando não conta como preso
   // preso numa quina: escolhe um lado e se compromete com ele por um instante
   if (T > AUTO.proxChecar) {
     if (AUTO.proxChecar && d2(H.pos, AUTO.ref) < .35) { AUTO.lado = -AUTO.lado; AUTO.desvio = T + .7; }
@@ -3577,14 +3902,18 @@ function hudAlvo() {
   const box = $('#alvoBox');
   if (!e) { if (!box.hidden) box.hidden = true; return; }
   if (box.hidden) { box.hidden = false; ALVO.proxPos = 0; }
-  if (ALVO.tipo !== e.tipo) {
-    ALVO.tipo = e.tipo; $('#alvoNome').textContent = e.T.nome; $('#alvoIc').style.backgroundPosition = icPos(e.T.ret);
-    $('#alvoAtk').textContent = `Ataque ${e.T.dano}${e.T.golpes.length > 1 ? ' ×' + e.T.golpes.length : ''}`;
+  const chave = e.tipo + ':' + (e.nivel ?? '');
+  if (ALVO.tipo !== chave) { // nível e o dano do nível (catacumbas); a cor do nível avisa quando o morto é mais forte que o herói
+    ALVO.tipo = chave; $('#alvoNome').textContent = e.T.nome; $('#alvoIc').style.backgroundPosition = icPos(e.T.ret);
+    const nv = $('#alvoNv'), dif = e.nivel === undefined ? 0 : e.nivel - SAVE.nivel[heroi.nome].lv;
+    nv.hidden = e.nivel === undefined; nv.textContent = `Nv ${e.nivel ?? ''}`; nv.className = dif >= 8 ? 'perigo' : dif >= 3 ? 'forte' : dif <= -8 ? 'fraco' : '';
+    $('#alvoAtk').textContent = `${e.T.distancia ? 'Raio' : 'Ataque'} ${e.danoAtaque ?? e.T.dano}${e.T.golpes.length > 1 ? ' ×' + e.T.golpes.length : ''}`;
   }
   const vida = Math.max(0, Math.ceil(e.vida)), txt = `${vida} / ${e.max}`;
   $('#alvoBar').style.width = Math.max(0, Math.min(1, e.vida / e.max)) * 100 + '%';
   if ($('#alvoTxt').textContent !== txt) $('#alvoTxt').textContent = txt;
-  const [est, cls] = e.morto ? ['Caído', ''] : e.estado === 'subindo' ? [e.tenda ? 'Saindo da tenda' : 'Saindo da cova', 'sobe'] : e.at && !e.at.feito ? ['Atacando', 'ataca']
+  const [est, cls] = e.morto ? ['Caído', ''] : e.estado === 'subindo' ? [e.tenda ? 'Saindo da tenda' : e.toca ? (e.tipo === 'Necromante' ? 'Surgindo' : 'Saindo do chão') : 'Saindo da cova', 'sobe']
+    : e.conj && !e.conj.feito ? ['Conjurando', 'ataca'] : e.at && !e.at.feito ? ['Atacando', 'ataca']
     : e.lentoAte > T ? ['Congelado', 'lento'] : e.anim.loco === 'Run' ? ['Correndo', ''] : e.anim.loco === 'Walk' ? ['Andando', ''] : ['Parado', ''];
   const ee = $('#alvoEstado'); if (ee.textContent !== est) { ee.textContent = est; ee.className = cls; }
   const dt = `${d2(e.g.position, H.pos).toFixed(1).replace('.', ',')} m`; if ($('#alvoDist').textContent !== dt) $('#alvoDist').textContent = dt;
@@ -3623,7 +3952,7 @@ async function abrirMapa(id, aviso) {
   const [dados] = await Promise.all([DADOS_MAPA[id](), carregar(kitsDe(id), aviso)]);
   itensDoKit('SaqueKit');
   if (MAPA_ID) { recolherSaque(); limparEsqueletos(); desmontarMapa(); }
-  MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites;
+  MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites; prepararGrade(MAPA.grade); ZONA.atual = null;
   montarMapa(); aplicarClima(); bordasDoMapa();
   proxSpawn = cfg.inimigos.length ? T + 1.5 : 0;
 }
@@ -3663,7 +3992,9 @@ async function viajar(destino, deRede = false) {
   ultimoPasso = performance.now(); desenhar(0);
   tela.classList.remove('on'); await espera(380); tela.hidden = true;
   VIAGEM.ativa = false;
-  mensagem(CFG.nome, 2.4);
+  const lv = SAVE.nivel[heroi.nome].lv;
+  if (CFG.monstros && lv < CFG.nivel) mensagem(`${CFG.nome}: mortos do nível ${CFG.monstros[0]} ao ${CFG.monstros[1]}. ${NOME_HEROI[heroi.nome].replace(/^./, c => c.toUpperCase())} está no nível ${lv}: cuidado!`, 4.5);
+  else mensagem(CFG.nome, 2.4);
   return true;
 }
 
@@ -3721,13 +4052,13 @@ function atualizar(dt) {
   if (CFG.inimigos.length && ONLINE.papel !== 'convidado' && (H.vivo || [...REMOTOS.values()].some(r => r.vivo && r.mapa === MAPA_ID))) {
     processarRenascimentos();
     const vivos = esqs.filter(e => !e.morto).length;
-    if (vivos + renascimentos.length < 12 && T >= proxSpawn) {
+    if (vivos + renascimentos.length < (CFG.maxVivos || 12) && T >= proxSpawn) {
       if (erguer(false)) proxSpawn = T + 2.2;
       else proxSpawn = T + .8;
     }
   }
   for (let i = esqs.length - 1; i >= 0; i--) if (esqs[i].update(dt)) { scene.remove(esqs[i].g); esqs[i].mat.dispose(); esqs.splice(i, 1); }
-  separar();
+  separar(); atualizarRaios(dt); atualizarMaldicoes(); zonaAtual();
   for (const c of covas) {
     if (c.estado !== 'fechada') c.mixer.update(dt * lento);
     if (c.estado === 'aberta' && !c.ocupante && T > c.livre && Math.hypot(c.x - H.pos.x, c.z - H.pos.z) > 9) fecharCova(c);
@@ -3858,7 +4189,7 @@ function desenhar(dt) {
   for (const p of portais) {
     tmp.set(p.x, .4, p.z); tmp.project(camera);
     const ver = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && tmp.y > -.95 && tmp.y < .97; if (p.tag.hidden === ver) p.tag.hidden = !ver; if (!ver) continue;
-    const base = tmp.y; tmp.set(p.x, 4.65, p.z); tmp.project(camera);
+    const base = tmp.y; tmp.set(p.x, p.porta ? 3.4 : 4.65, p.z); tmp.project(camera);
     p.tag.style.left = (tmp.x + 1) / 2 * w + 'px'; p.tag.style.top = Math.max(64, (1 - Math.min(tmp.y, base + 1.6)) / 2 * h) + 'px';
   }
   for (const m of marcas) { if (m.e.morto) { m.el.style.opacity = 0; continue; } tmp.copy(m.e.g.position); tmp.y += 2.3; tmp.project(camera); m.el.style.left = (tmp.x + 1) / 2 * w + 'px'; m.el.style.top = (1 - tmp.y) / 2 * h + 'px'; }
@@ -3899,7 +4230,7 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
   ultimoPasso = performance.now(); laco(); seguirEmSegundoPlano();
   const salaLink = new URLSearchParams(location.search).get('sala');
   ligarRede().then(ok => { renderGrupo(); if (salaLink) { if (ok) entrarNaSala(salaLink, 'convidado'); else mensagem('Sem conexão com o servidor para entrar na sala', 2.6); } });
-  window.__jogo = {H, C, Mg, Mo, Gu, Ar, Dr, Nj, esqs, covas, tendas, portais, herois, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
+  window.__jogo = {H, C, Mg, Mo, Gu, Ar, Dr, Nj, esqs, covas, tendas, tocas, portais, herois, GRADE, RAIOS, MALDICOES, ZONA, criarMaldicao, linhaLivre, distCaminho, rochaEm, campoAte, heroi:() => heroi, trocar, usar, erguer, erguerEm, atirar, recarregar, esquivar, lancarFogo, gelo, buff, chuva, dinamite,
     golpeEspada, provocar, investida, redemoinho, flechaTiro, tiroRecuo, leque, chuvaFlechas, espinho, raizes, curaDruida, iraFloresta, curar, flechas, fx,
     mapa:() => MAPA_ID, viajar, viajando:() => VIAGEM.ativa, MAPAS, INIMIGOS, cfg:() => CFG,
     palmas, cemPalmas, saltoPalma, corpoDourado, adagas, passoRelampago, envenenarLaminas, emboscada, SOMBRAS, VENENO,
@@ -3907,6 +4238,6 @@ function simular(dt, n = 1) { semTela = true; try { for (let i = 0; i < n; i++) 
     pronto, liberada, DESBLOQUEIO, tpl, META, FX,
     olhoMorto, ferir, reviver, T:() => T, setDist:d => dist = d, congelar:v => congelado = v, passo, simular, semRecarga:v => semRecarga = v,
     renderer, scene, camera, lento:() => lento, luz:{HEMI, hemi, lua, luzHeroi, poolLuz, bloom},
-    auto:{AUTO, alternar:alternarAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};
+    auto:{AUTO, alternar:alternarAuto, pensar:pensarAuto, direcao:direcaoAuto, rumo:rumoAuto, perigo:perigoAuto, vivos:vivosAuto}, alvo:ALVO, online:{ONLINE, REMOTOS, EU, ligarRede, criarSala, entrarNaSala, sairDaSala, convidar, abrirGrupo}};
 })();
 }
