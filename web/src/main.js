@@ -1720,10 +1720,10 @@ function efeitosFogo() {
 // ---------------------------------------------------------------- inimigos: esqueletos saem das covas, goblins das tendas
 // golpes: instantes (s) do clipe de ataque em que o golpe acerta (as facas giram duas vezes; o Bruto bate o porrete no chão)
 const INIMIGOS = {
-  Esqueleto:   {nome:'Esqueleto', vida:370, vel:1.15, alcance:1.5, leque:100, dano:14, cd:1.5, raio:.34, xp:18, loco:'Walk', ret:'Retrato_Esqueleto'}, // vida: 70 + 300
-  Goblin:      {nome:'Goblin', vida:430, vel:1.9, alcance:1.35, leque:100, dano:15, cd:1.3, raio:.36, xp:22, loco:'Run', ret:'Retrato_Goblin'},
-  GoblinFacas: {nome:'Goblin das Facas', vida:360, vel:2.3, alcance:1.6, leque:170, dano:9, cd:1.6, raio:.34, xp:24, loco:'Run', ret:'Retrato_GoblinFacas'},
-  GoblinBruto: {nome:'Goblin Bruto', vida:1700, vel:1.0, alcance:2.1, leque:150, dano:30, cd:2.6, raio:.55, xp:75, loco:'Walk', ret:'Retrato_GoblinBruto', bruto:true},
+  Esqueleto:   {nome:'Esqueleto', vida:370, vel:1.15, alcance:1.5, visao:14, leque:100, dano:14, cd:1.5, raio:.34, xp:18, loco:'Walk', ret:'Retrato_Esqueleto'}, // vida: 70 + 300
+  Goblin:      {nome:'Goblin', vida:430, vel:1.9, alcance:1.35, visao:10, leque:100, dano:15, cd:1.3, raio:.36, xp:22, loco:'Run', ret:'Retrato_Goblin'},
+  GoblinFacas: {nome:'Goblin das Facas', vida:360, vel:2.3, alcance:1.6, visao:11, leque:170, dano:9, cd:1.6, raio:.34, xp:24, loco:'Run', ret:'Retrato_GoblinFacas'},
+  GoblinBruto: {nome:'Goblin Bruto', vida:1700, vel:1.0, alcance:2.1, visao:9, leque:150, dano:30, cd:2.6, raio:.55, xp:75, loco:'Walk', ret:'Retrato_GoblinBruto', bruto:true},
 };
 for (const [k, I] of Object.entries(INIMIGOS)) {
   const a = META[k].clips.Attack;
@@ -1799,7 +1799,7 @@ class Esq {
     this.proxMira = T + .4;
     let m = H.vivo ? {pos:H.pos, id:null} : null, md = m ? d2(H.pos, this.g.position) : 1e9;
     for (const r of REMOTOS.values()) if (r.vivo && r.obj && r.mapa === MAPA_ID) { const d = d2(r.pos, this.g.position); if (d < md) { md = d; m = {pos:r.pos, id:r.id}; } }
-    if (this.patrulha && this.provocadoAte <= T && md > 12) return this.alvoH = null;
+    if (this.provocadoAte <= T && md > (this.T.visao || 12)) return this.alvoH = null;
     return this.alvoH = m;
   }
   andarPatrulha(dt) {
@@ -3335,20 +3335,16 @@ function dinamiteVisual(p0, p1) {
 }
 
 // ---------------------------------------------------------------- modo automático (idle)
-// O herói caça sozinho: escolhe o alvo, usa as quatro habilidades, mantém distância dos mortos (kite),
+// O herói caça sozinho: prioriza o básico, usa habilidades quando ajudam, esquiva de golpes avisados,
 // pega o saque, toma poção e, se cair, levanta sozinho depois de alguns segundos.
 const PERFIL_AUTO = {
-  Mago:   {perto:3.4, ideal:6.2, longe:9.5},   // à distância: bate e recua
-  Cowboy: {perto:3.0, ideal:7.0, longe:11.5},
-  Monge:  {perto:0,   ideal:1.25, longe:1.75}, // corpo a corpo: bate e sai do golpe
-  Guerreiro: {perto:0, ideal:1.3, longe:1.9},  // corpo a corpo, mas aguenta o golpe (só recua com pouca vida)
-  Arqueira: {perto:3.2, ideal:7.5, longe:12},
-  Druida:  {perto:3.4, ideal:6.5, longe:10},
-  Ninja:   {perto:0,   ideal:1.2, longe:1.8},  // corpo a corpo e ligeiro: bate, sai do golpe e volta
+  Mago:   {}, Cowboy:{}, Arqueira:{}, Druida:{},
+  Monge:  {longe:1.25},
+  Guerreiro:{longe:1.3},
+  Ninja:   {longe:1.2},
 };
-const CENTRO = new THREE.Vector3(0, 0, 3); // muda com o mapa (MAPAS[...].centro)
 const AUTO = {on:false, alvo:null, proxAlvo:0, proxDir:0, dir:new THREE.Vector3(0, 0, -1), proxPocao:0, recuo:0, reviver:0,
-  ref:new THREE.Vector3(), proxChecar:0, desvio:0, lado:1, sonda:new THREE.Vector3(), quer:new THREE.Vector3()};
+  ref:new THREE.Vector3(), proxChecar:0, desvio:0, lado:1, sonda:new THREE.Vector3(), quer:new THREE.Vector3(), esquiva:new THREE.Vector3()};
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const vivosAuto = () => esqs.filter(e => !e.morto && e.estado !== 'subindo' && !e.quase);
 const prontaAuto = i => { const n = heroi.nome; return liberada(i, n) && (semRecarga || T >= pronto[n][i]) && (semRecarga || H.mana >= CUSTO[n][i]); };
@@ -3359,12 +3355,14 @@ function alternarAuto(on = !AUTO.on) {
   mensagem(on ? 'Automático: o herói caça sozinho' : 'Manual', 1.6); esconderDica();
   if (on && !H.vivo) AUTO.reviver = T + 1.5;
 }
-// testa 16 direções e fica com a que melhor atende ao desejo, sem bater em parede, sem encostar nos mortos e longe da borda
+// testa 16 direções, prioriza o destino e descarta passos que empurrem o herói para fora do mapa
 function direcaoAuto(desejo, vivos, peso, alvo = null) {
   let melhor = -1e9, bx = 0, bz = 0;
   for (let k = 0; k < 16; k++) {
     const a = k / 16 * Math.PI * 2, dx = Math.sin(a), dz = Math.cos(a), s0 = AUTO.sonda.set(H.pos.x + dx * 1.6, 0, H.pos.z + dz * 1.6);
     resolver(s0, .36);
+    const margem = 1.25;
+    if ((Math.abs(s0.x) >= LIM.x - margem && Math.sign(s0.x) === Math.sign(dx)) || (Math.abs(s0.z) >= LIM.z - margem && Math.sign(s0.z) === Math.sign(dz))) continue;
     const livre = Math.hypot(s0.x - H.pos.x, s0.z - H.pos.z) / 1.6;
     let s = (dx * desejo.x + dz * desejo.z) * 2 + livre * 3 + (dx * AUTO.dir.x + dz * AUTO.dir.z) * .45;
     for (const e of vivos) { if (e === alvo) continue; const d = d2(e.g.position, s0); if (d < 4.5) s -= (4.5 - d) * peso; }
@@ -3374,11 +3372,24 @@ function direcaoAuto(desejo, vivos, peso, alvo = null) {
   }
   return AUTO.dir.set(bx, 0, bz);
 }
-function fugaAuto(vivos) {
-  const q = AUTO.quer.set(0, 0, 0);
-  for (const e of vivos) { const dx = H.pos.x - e.g.position.x, dz = H.pos.z - e.g.position.z, d = Math.max(.3, Math.hypot(dx, dz)); if (d < 7) { q.x += dx / (d * d); q.z += dz / (d * d); } }
-  if (q.lengthSq() < 1e-6) q.copy(frente(H.rot)).negate();
-  return q.normalize();
+function perigoAuto(vivos) {
+  let perigo = null, menor = 1e9;
+  for (const e of vivos) {
+    if (e.morto || !e.at || e.at.feito || e.at.t >= e.at.golpes[0] + .15) continue;
+    const d = d2(e.g.position, H.pos);
+    if (d > e.T.alcance + .75) continue;
+    const ang = Math.atan2(H.pos.x - e.g.position.x, H.pos.z - e.g.position.z);
+    if (Math.abs(difAng(ang, e.rot)) > e.T.leque * Math.PI / 360 + .22) continue;
+    if (d < menor) { menor = d; perigo = e; }
+  }
+  return perigo;
+}
+function fugaAuto(vivos, perigo = perigoAuto(vivos)) {
+  if (!perigo) perigo = vivos.filter(e => !e.morto).sort((a, b) => d2(a.g.position, H.pos) - d2(b.g.position, H.pos))[0];
+  if (!perigo) return AUTO.quer.copy(frente(H.rot));
+  const dx = H.pos.x - perigo.g.position.x, dz = H.pos.z - perigo.g.position.z, d = Math.max(.3, Math.hypot(dx, dz));
+  // Sai pela lateral do aviso de golpe; não abre distância correndo para longe do combate.
+  return AUTO.quer.set(-dz / d * AUTO.lado, 0, dx / d * AUTO.lado);
 }
 const rumoAuto = p => AUTO.quer.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize();
 // o ponto com mais mortos em volta, ao alcance do herói
@@ -3487,17 +3498,16 @@ function pensarAuto() {
     if (montado && d2(alvo.g.position, H.pos) < 9) montar(false);
     atacarAuto(alvo, vivos);
     const d = d2(alvo.g.position, H.pos);
-    let maisPerto = 1e9, golpe = false;
-    for (const e of vivos) { const de = d2(e.g.position, H.pos); if (de < maisPerto) maisPerto = de; if (e.at && e.at.t < e.at.golpes[e.at.golpes.length - 1] && de < e.T.alcance + 1.1) golpe = true; }
-    if (perf.perto > 0) {
-      if (maisPerto < perf.perto) { desejo = fugaAuto(vivos); peso = 1.7; }
-      else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .6; }
-      else if (maisPerto < perf.ideal - .8) { desejo = fugaAuto(vivos); peso = 1.1; }
-    } else {
-      const tanque = heroi.nome === 'Guerreiro' && (Gu.postura > T || H.vida > H.vidaMax * .4); // o guerreiro só recua com pouca vida
-      if (golpe && !ouroAtivo() && !tanque && T > AUTO.recuo + .3 && !(Mo.preso > T) && !(Gu.preso > T) && !(Nj.preso > T) && !Nj.ult) AUTO.recuo = T + .42; // dourado: aguenta o golpe e segue batendo
-      if (T < AUTO.recuo) { desejo = fugaAuto(vivos); peso = 1.5; }
-      else if (d > perf.longe) { desejo = rumoAuto(alvo.g.position); peso = .15; }
+    const perigo = perigoAuto(vivos);
+    const tanque = heroi.nome === 'Guerreiro' && (Gu.postura > T || H.vida > H.vidaMax * .4);
+    if (perigo && !ouroAtivo() && !tanque && T > AUTO.recuo + .3 && !(Mo.preso > T) && !(Gu.preso > T) && !(Nj.preso > T) && !Nj.ult) {
+      AUTO.esquiva.copy(fugaAuto(vivos, perigo)); AUTO.recuo = T + .42;
+    }
+    if (T < AUTO.recuo) { desejo = AUTO.esquiva; peso = .8; }
+    else {
+      const alcance = ALCANCE[heroi.nome].basico;
+      const distanciaConforto = heroi.nome === 'Guerreiro' || heroi.nome === 'Monge' || heroi.nome === 'Ninja' ? perf.longe : alcance - .35;
+      if (d > distanciaConforto) { desejo = rumoAuto(alvo.g.position); peso = .35; }
     }
   }
   if (!desejo) {
@@ -3505,7 +3515,6 @@ function pensarAuto() {
     const seguro = !alvo || d2(alvo.g.position, H.pos) > 6;
     const drop = seguro && drops.filter(k => T - k.t0 > .5 && d2(k.g.position, H.pos) < 14).sort((a, b) => d2(a.g.position, H.pos) - d2(b.g.position, H.pos))[0];
     if (drop) { desejo = rumoAuto(drop.g.position); peso = .8; }
-    else if (!alvo && d2(H.pos, CENTRO) > 3.5) { desejo = rumoAuto(CENTRO); peso = .5; }
   }
   if (!desejo) { AUTO.desvio = 0; return null; }
   // preso numa quina: escolhe um lado e se compromete com ele por um instante
