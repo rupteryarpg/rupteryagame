@@ -61,6 +61,12 @@ TOCAS_DEF = [
     ('Carnical', (30, 30), [(17, 14), (22, 19), (31, 15), (35, 19), (33, 20), (4, 4), (9, 7), (6, 8)]),
     ('Necromante', (45, 50), [(17, 5), (24, 5)]),
     ('Necromante', (40, 45), [(32, 6), (35, 4)]),
+    # mais pontos (os ids de cima não mudam): zumbis na cripta, na capela, na galeria e na encruzilhada; carniçais na toca,
+    # no ossuário e na encruzilhada; mais um necromante no ritual e outro na biblioteca
+    ('Zumbi', (20, 20), [(3, 27), (31, 32), (33, 27), (4, 22), (20, 14)]),
+    ('Carnical', (30, 30), [(10, 5), (3, 8), (36, 16), (30, 20), (17, 19)]),
+    ('Necromante', (45, 50), [(20, 7)]),
+    ('Necromante', (40, 45), [(31, 8)]),
 ]
 PECA_TOCA = {'Zumbi': 'SM_Env_Cat_Floor_Grave_01', 'Carnical': 'SM_Env_Cat_Floor_Hole_01', 'Necromante': None}
 tocas, ocupado = [], set()
@@ -302,7 +308,7 @@ for (i, j, sx) in [(2, 24, -1), (10, 24, 1), (15, 1, -1), (26, 1, 1), (29, 13, -
 # ---------------------------------------------------------------- saída
 grade = ''.join(''.join(row) for row in G)
 zonas = [dict(id=k, nome=v[0], x0=cx(v[1][0]) - 1, z0=cz(v[1][1]) - 1, x1=cx(v[1][2]) + 1, z1=cz(v[1][3]) + 1) for k, v in SALAS.items()]
-patrulhas = [dict(toca=t['id']) for t in tocas if t['id'] not in (2, 9, 13, 15, 17)]
+patrulhas = [dict(toca=t['id']) for t in tocas if t['id'] not in (2, 9, 13, 15, 17, 21, 25, 29, 30)]  # 22 de começo, o resto surge
 mapa = dict(nome='Catacumbas', tile=CEL, limites=dict(x=-X0, z=-Z0), inicio=[0.0, 26.6, math.pi],
             tiles=list(M.tiles.values()), itens=M.items, covas=[], tendas=[], tocas=tocas, patrulhas=patrulhas, portais=[PORTAL],
             grade=dict(x0=X0, z0=Z0, cel=CEL, nx=NX, nz=NZ, s=grade), zonas=zonas,

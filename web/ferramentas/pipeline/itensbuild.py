@@ -20,8 +20,8 @@ os.makedirs(ICONS, exist_ok=True)
 
 
 class BigRamp(RM.Ramp):
-    """Same 4-shade ramp, on a 32 x 32 grid (256 colours)."""
-    C, S, PR = 32, 512, 8
+    """Same 4-shade ramp, on a 40 x 40 grid (400 colours: the set tones add their own)."""
+    C, S, PR = 40, 640, 10
 
     def __init__(self, palette, flat=()):
         self.names = list(palette)
@@ -73,10 +73,10 @@ def export():
     kw = dict(export_format='GLB', use_selection=False, export_animations=False, export_yup=True, export_apply=False)
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, 'ItensKit.glb'), **kw)
     # para o jogo web, dois arquivos: ItensKit (pets e montarias, baixa ao abrir) e SaqueKit (tudo que cai no chão:
-    # equipamento, poções e materiais; baixa junto com o primeiro mapa de caça). Ícones de aba e moedas não vão.
+    # agora só a bolsa de saque, fechada e aberta; baixa junto com o primeiro mapa de caça). Os itens viram só ícone.
     kw_web = dict(kw, use_selection=True)
     for nome, quais in (('ItensKit', [n for n in objs if n in IK.SEMPRE]),
-                        ('SaqueKit', [n for n in objs if n not in IK.SEMPRE and n not in IK.SO_ICONE])):
+                        ('SaqueKit', [n for n in objs if n in IK.SAQUE])):
         for n, o in objs.items():
             o.select_set(n in quais)
         web = f'/tmp/{nome}_web.glb'

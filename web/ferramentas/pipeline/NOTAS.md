@@ -114,3 +114,17 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
 - O instante do golpe vai em `EVENTS` (`hit_s` nos corpo a corpo, `release_s` nos de longe). O jogo acelera ou
   desacelera o clipe para esse instante cair no fim do preparo (windup) do ataque, que depende da velocidade de ataque.
 - No jogo, `Basic` está na lista `CIMA`: no Cowboy e na Arqueira ele toca só da cintura para cima e as pernas andam.
+
+## Bolsa de saque e conjuntos (itenskit.py e itens_conjuntos.py)
+
+- O jogo só carrega dois modelos de saque: `SM_Prop_Bag_Loot_01` (bolsa de couro fechada, amarrada com cordão de ouro,
+  uma moeda presa e moedas no pé) e `SM_Prop_Bag_Loot_Open_01` (a mesma bolsa aberta, vazia, com o cordão solto). Elas
+  ficam em `SAQUE`, e o `SaqueKit_web.json` exporta só essas duas (13 KB depois do gltfpack). Os outros itens viram só
+  ícone; `exportar_web.py` também só leva para o `meta.json` as peças que o jogo carrega (pets, montarias e a bolsa).
+- Os conjuntos e os itens novos não têm modelo próprio: cada um é uma variante de uma peça que já existe
+  (`CONJUNTOS` em `itens_conjuntos.py`), repintada por um tom (`TONS`). O tom puxa o matiz das cores para `h`
+  (`mix`, `s`, `v`), dá um pouco do matiz aos neutros (`sn`, `vn`), troca o ouro pelo metal do conjunto (`ouro`) e os
+  brilhos pela cor do conjunto (`brilho`). As cores novas entram na paleta como `<cor>__<tom>`.
+- Com elas a paleta dos itens passou de 256 cores: o `BigRamp` agora é uma grade de 40 x 40 (400 cores, imagem de
+  640 px). Para criar outro tom, acrescente em `TONS`; para outra peça, uma linha em `CONJUNTOS` e rode
+  `itensbuild.py icons <nomes>` e `build_atlas.py`.

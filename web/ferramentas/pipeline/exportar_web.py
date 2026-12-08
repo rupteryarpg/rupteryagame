@@ -42,7 +42,10 @@ for kit, pasta, paleta in (('CemiterioKit', 'cemiterio', 'CemiterioPalette'), ('
 glb(os.path.join(ITN, 'ItensKit_web.json'), 'ItensKit')
 glb(os.path.join(ITN, 'SaqueKit_web.json'), 'SaqueKit')
 icat = json.load(open(os.path.join(ITN, 'ItensKit.json')))['pieces']
-meta['ItensKit'] = dict(pieces={k: dict(size=v['size'], min=v['min'], max=v['max'], drop=v.get('drop', 0.5)) for k, v in icat.items()})
+# só as peças que o jogo carrega (pets, montarias e a bolsa de saque); o resto dos itens é só ícone
+NO_JOGO = ('SM_Pet_', 'SM_Mount_', 'SM_Prop_Bag_')
+meta['ItensKit'] = dict(pieces={k: dict(size=v['size'], min=v['min'], max=v['max'], drop=v.get('drop', 0.5))
+                                for k, v in icat.items() if k.startswith(NO_JOGO)})
 pal['ItensKit'] = png(os.path.join(ITN, 'ItensPalette.png'))
 sep = (',', ':')
 json.dump(meta, open(os.path.join(DADOS, 'meta.json'), 'w'), separators=sep, ensure_ascii=False)

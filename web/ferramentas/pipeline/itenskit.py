@@ -771,9 +771,54 @@ def scroll():
     return B, {'icon': dict(rot=(0, 0, 18))}
 
 
+# ------------------------------------------------------------------ bolsa de saque (cai no chão no lugar do item)
+def _anel_saco(z, r, n=10, sy=0.92, seed=0, amp=0.0):
+    g = np.random.default_rng(seed)
+    return np.array([[r * math.cos(2 * math.pi * k / n) * (1 + amp * g.uniform(-1, 1)),
+                      r * math.sin(2 * math.pi * k / n) * sy * (1 + amp * g.uniform(-1, 1)), z] for k in range(n)])
+
+
+def bag_loot():
+    """Saco de couro amarrado com cordão de ouro, uma moeda estampada na frente e moedas caídas no pé."""
+    B = Builder()
+    perfil = [(0.0, 0.13), (0.03, 0.2), (0.1, 0.235), (0.2, 0.225), (0.28, 0.17), (0.33, 0.09), (0.36, 0.065)]
+    rings = [_anel_saco(z, r, seed=i, amp=0.03) for i, (z, r) in enumerate(perfil)]
+    B.loft_pts('bag', rings, [np.array([0, 0, z]) for z, _ in perfil], lambda i, j: 'leather' if i < 4 else 'leather_l', ST,
+               closed=True, cap0='leather_d')
+    topo = [(0.36, 0.065), (0.4, 0.085), (0.44, 0.1), (0.46, 0.06)]
+    rings2 = [_anel_saco(z, r, seed=10 + i, amp=0.12) for i, (z, r) in enumerate(topo)]
+    B.loft_pts('bag', rings2, [np.array([0, 0, z]) for z, _ in topo], 'leather_l', ST, closed=True, cap1='leather_d')
+    torus(B, 'tie', (0, 0, 0.36), 0.07, 0.016, 'gold', n=12)
+    strand(B, 'tie', [(0.07, -0.02, 0.36), (0.12, -0.05, 0.3), (0.13, -0.06, 0.22)], [0.022, 0.02, 0.0], [0.012, 0.012, 0.0], 'gold', ST, Y)
+    h = B.cast(['bag'], np.array([0, -0.6, 0.16]), Y)
+    if h is not None:
+        B.decal('coin', ['bag'], h, poly_circle(0.06, 10), 'gold', offset=0.003)
+        B.decal('coin', ['bag'], h, star(5, 0.035, 0.015), 'gold_d', offset=0.0045)
+    for (x, y, a) in ((0.2, -0.12, 0.3), (0.16, -0.2, -0.5), (-0.18, -0.15, 0.9)):
+        ngon(B, 'coins', (x, y, 0.008), 0.045, 0.014, 10, 'gold_l', R=rx(a * 0.3))
+    return B, {'icon': dict(rot=(0, 0, 20)), 'drop': 0.5}
+
+
+def bag_loot_open():
+    """A mesma bolsa depois de pega: aberta e vazia, mais baixa, com o escuro de dentro à mostra e o cordão solto."""
+    B = Builder()
+    perfil = [(0.0, 0.15), (0.03, 0.23), (0.09, 0.26), (0.16, 0.24), (0.21, 0.2), (0.24, 0.17)]
+    rings = [_anel_saco(z, r, sy=0.85, seed=20 + i, amp=0.05) for i, (z, r) in enumerate(perfil)]
+    B.loft_pts('bag', rings, [np.array([0, 0, z]) for z, _ in perfil], lambda i, j: 'leather' if i < 3 else 'leather_l', ST,
+               closed=True, cap0='leather_d')
+    aba = [(0.24, 0.17), (0.27, 0.205), (0.255, 0.245)]
+    rings2 = [_anel_saco(z, r, sy=0.85, seed=30 + i, amp=0.1) for i, (z, r) in enumerate(aba)]
+    B.loft_pts('bag', rings2, [np.array([0, 0, z]) for z, _ in aba], 'leather_l', ST, closed=True)
+    ngon(B, 'inside', (0, 0, 0.19), 0.165, 0.012, 10, 'black')
+    strand(B, 'tie', [(0.2, -0.05, 0.02), (0.28, -0.12, 0.012), (0.37, -0.08, 0.012)], [0.02, 0.02, 0.0], [0.012, 0.012, 0.0], 'gold', ST, Z)
+    return B, {'icon': dict(rot=(0, 0, 20)), 'drop': 0.5}
+
+
 # no jogo web: pets e montarias baixam ao abrir (ItensKit); ícones de aba e moedas só viram ícone
 SEMPRE = {'SM_Pet_Crow_01', 'SM_Pet_Skull_01', 'SM_Pet_Ghost_01', 'SM_Mount_Coffin_01', 'SM_Mount_Slab_01'}
 SO_ICONE = {'SM_Icon_Backpack_01', 'SM_Icon_Horseshoe_01', 'SM_Icon_Scroll_01', 'SM_Item_Coins_01'}
+# o que cai no chão no jogo é só a bolsa (fechada e, depois de pega, aberta); o resto dos itens vira só ícone
+SAQUE = {'SM_Prop_Bag_Loot_01', 'SM_Prop_Bag_Loot_Open_01'}
 PIECES = {
     'SM_Item_Staff_Ember_01': staff_ember, 'SM_Item_Staff_Bone_01': staff_bone,
     'SM_Item_Revolver_01': revolver, 'SM_Item_Revolver_Silver_01': revolver_silver,
@@ -791,6 +836,7 @@ PIECES = {
     'SM_Pet_Crow_01': pet_crow, 'SM_Pet_Skull_01': pet_skull, 'SM_Pet_Ghost_01': pet_ghost,
     'SM_Mount_Coffin_01': mount_coffin, 'SM_Mount_Slab_01': mount_slab,
     'SM_Icon_Backpack_01': backpack, 'SM_Icon_Horseshoe_01': horseshoe, 'SM_Icon_Scroll_01': scroll,
+    'SM_Prop_Bag_Loot_01': bag_loot, 'SM_Prop_Bag_Loot_Open_01': bag_loot_open,
 }
 
 # itens dos heróis novos (Guerreiro, Arqueira e Druida)
@@ -803,3 +849,7 @@ PIECES.update(CLASSES)
 # itens de classe do Ninja
 from itens_ninja import NINJA  # noqa: E402
 PIECES.update(NINJA)
+
+# conjuntos de classe e itens novos: variantes repintadas de peças que já existem (só ícone no jogo)
+import itens_conjuntos as _CJ  # noqa: E402
+PIECES.update(_CJ.registrar(PIECES, IPAL, IFLAT, IGLOW))

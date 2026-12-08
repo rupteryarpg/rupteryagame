@@ -58,21 +58,24 @@ tochas, velas, grades e correntes; quatro portões falsos dão a impressão de q
 tochas, velas, braseiros e o brilho verde do altar e dos círculos do ritual.
 
 Os mortos surgem de pontos fixos (túmulos abertos no chão para os zumbis, buracos para os carniçais, os círculos do
-ritual e da biblioteca para os necromantes), longe do herói e fora da vista dele, até 14 de cada vez.
+ritual e da biblioteca para os necromantes), longe do herói e fora da vista dele: são 31 pontos, 22 mortos já
+esperam espalhados pelas salas e até 20 ficam de pé ao mesmo tempo (um novo sobe a cada 1,6 s).
 
 | Morto | Nível | Vida no nível | Golpe | Velocidade | Jeito |
 |---|---|---|---|---|---|
-| Zumbi | 20 | 800 | 26 | anda (0,75 m/s) | lento e resistente, sai da cova se arrastando |
-| Carniçal | 30 | 980 | 21 duas vezes (garras) | corre (2,7 m/s) | caça em grupo, contorna as paredes até o herói |
-| Necromante | 40 a 50 | 1300 no 40 | raio de 44 até 11 m | anda (1,05 m/s) | ataca de longe e recua quando o herói chega perto |
+| Zumbi | 20 a 38 | 800 no 20 | 26 | anda (0,75 m/s) | lento e resistente, sai da cova se arrastando |
+| Carniçal | 30 a 45 | 980 no 30 | 21 duas vezes (garras) | corre (2,7 m/s) | caça em grupo, contorna as paredes até o herói |
+| Necromante | 40 a 50 | 1300 no 40 | raio de 44 até 11 m | anda (1,05 m/s) | ataca de longe; quando o herói encosta, recua por 1 s e volta a lutar (só recua de novo 5,5 s depois) |
 
 - **Círculo profano do necromante:** a cada 10 s ele conjura um círculo de 2,6 m no chão onde o herói está (até 12 m).
   O círculo pisca por 0,75 s antes de valer e fica 7 s. Quem fica em cima perde toda a resistência (a defesa vai a zero
   e um aviso roxo aparece na tela), até 1 s depois de sair. Atordoar o necromante interrompe a conjuração.
-- **Nível dos monstros:** cada um mostra o nível no alvo (verde se é mais fraco, vermelho se é bem mais forte). Por
-  nível acima do base, a vida sobe 4,5%, o dano 3% e a experiência 4%. Os necromantes do Salão do Ritual são do
-  nível 45 a 50.
-- O ouro rende 5 vezes mais que no cemitério; o necromante solta saque duas vezes. Ao chegar abaixo do nível 25, o
+- **Nível dos monstros:** cada um mostra o nível no alvo (verde se é mais fraco, vermelho se é bem mais forte). O
+  morto nasce entre 4 níveis abaixo e o nível do herói, dentro da faixa do tipo (um herói nível 50 encontra zumbis
+  38, carniçais 45 e necromantes 46 a 50). Por nível acima do base, a vida sobe 7%, o dano 5% e a experiência 4%.
+  Os necromantes do Salão do Ritual são do nível 45 a 50.
+- O ouro rende 5 vezes mais que no cemitério; o necromante solta saque duas vezes, e é aqui que mais caem peças
+  épicas, lendárias e de conjunto. Ao chegar abaixo do nível 25, o
   jogo avisa que os mortos são mais fortes.
 - Caçadas: **Mortos que andam** (30 zumbis), **Fome das profundezas** (25 carniçais) e **Fim do ritual**
   (10 necromantes).
@@ -128,7 +131,9 @@ Cada herói tem o próprio ataque básico, com animação nova:
 Cada golpe tem **preparo** (windup): enquanto ele não sai, o herói fica parado de frente para o alvo, e andar, parar (S)
 ou lançar uma habilidade cancela o golpe sem gastar o tempo dele. Depois que o golpe sai, andar só corta o fim da
 animação: o relógio do próximo ataque continua correndo, e é assim que se kita (atacar com A, andar, atacar de novo).
-Os ataques de longe soltam um projétil que persegue o alvo; o dano chega junto com ele.
+Os ataques de longe soltam um projétil que persegue o alvo; o dano chega junto com ele. O dano do básico é 16,5 vezes
+o bônus de dano do herói (que já inclui o dano base do nível e dos itens), e a **velocidade de ataque** dos itens
+encurta o intervalo entre os golpes.
 
 ### Celular
 
@@ -265,6 +270,62 @@ mochila (sem vaga, vira ouro), com um aviso ao abrir o jogo. Os itens ficam em `
 modelos em `ferramentas/pipeline/itens_classes.py` (os do Ninja em `itens_ninja.py`). Num save de antes do Ninja, ele
 chega no nível 1 com as Adagas Gêmeas, o Capuz da Sombra e o Gi Noturno.
 
+### Saque em bolsas, conjuntos e atributos novos
+
+O que cai dos monstros é uma **bolsa de ouro** sobre um anel da cor da raridade, com o nome da raridade em cima (do
+raro para cima, um feixe de luz também). Ao pegar, o item vai para a mochila e a bolsa fica no chão **aberta e vazia**,
+solta umas moedas e afunda depois de 7 s. Bolsa aberta não é pega de novo, e o automático não anda até ela. Os itens
+viraram só ícone: o jogo baixa um modelo, o da bolsa (fechada e aberta).
+
+**Atributos novos** (com teto): **velocidade de ataque** (até +100%), **redução de recarga** das habilidades (até 40%),
+**chance de crítico** (até 75%) e **dano crítico** (150% de base). O crítico vale para o básico e para as habilidades e
+aparece como o número grande de golpe na cabeça. A aba Perfil mostra os quatro; a aba Habilidades mostra os ataques
+por segundo.
+
+| Item novo | Raridade | Atributos |
+|---|---|---|
+| Anel da Pressa | raro | +10% de velocidade de ataque |
+| Anel do Carrasco | épico | +8% de crítico · +25% de dano crítico |
+| Anel da Ampulheta | épico | +10% de redução de recarga · +15 de mana |
+| Anel do Sangue Frio | lendário | +10% de crítico · +30% de dano crítico · +6% de velocidade de ataque |
+| Colar do Tempo Partido | raro | +12% de redução de recarga |
+| Medalhão da Fúria | épico | +12% de velocidade de ataque · +8% de dano |
+| Olho do Necromante | lendário | +10% de crítico · +40% de dano crítico · +20 de mana |
+| Capa do Vento Cortante | raro | +10% de velocidade de ataque · +4% de velocidade |
+| Manto da Lua Negra | épico | +8% de crítico · +4% de defesa · +3% de velocidade |
+| Cajado do Eclipse (Mago) | épico | +20% de dano · +4 dano base · +10% de redução de recarga |
+| Revólver Relâmpago (Cowboy) | épico | +18% de dano · +4 dano base · +18% de velocidade de ataque |
+| Manoplas do Trovão (Monge) | épico | +18% de dano · +4 dano base · +15% de velocidade de ataque |
+| Montante do Carrasco (Guerreiro) | lendário | +26% de dano · +5 dano base · +10% de crítico · +50% de dano crítico |
+| Arco Gêmeo (Arqueira) | épico | +18% de dano · +4 dano base · +20% de velocidade de ataque |
+| Cajado do Inverno Verde (Druida) | épico | +18% de dano · +4 dano base · +25 de mana · +15% de redução de recarga |
+| Adagas da Lua Rubra (Ninja) | lendário | +26% de dano · +5 dano base · +15% de crítico · +40% de dano crítico |
+
+**Conjuntos** (raridade nova, cor turquesa): cada herói tem um conjunto de seis peças (arma, cabeça, peito, pernas,
+pés e mão secundária). As peças já são fortes sozinhas, e vestir 2, 4 e 6 delas soma bônus. O detalhe da peça na
+mochila mostra o conjunto, quantas estão vestidas e as faixas que já valem.
+
+| Herói | Conjunto | 2 peças | 4 peças | 6 peças |
+|---|---|---|---|---|
+| Mago | Vigília do Arquimago | +10% de redução de recarga | +12% de crítico | +40% de dano crítico · +10% de dano |
+| Cowboy | Pistoleiro do Crepúsculo | +15% de velocidade de ataque | +15% de crítico | +50% de dano crítico |
+| Monge | Punho do Lótus Dourado | +15% de velocidade de ataque | +10% de redução de recarga | +12% de crítico · +30% de dano crítico |
+| Guerreiro | Bastião do Juramento | +6% de defesa | +150 de vida · +10% de redução de recarga | +20% de dano · +10% de crítico |
+| Arqueira | Olho do Falcão | +15% de velocidade de ataque | +15% de crítico | +60% de dano crítico |
+| Druida | Coração do Bosque | +12% de redução de recarga | +150 de vida · +3 de mana por segundo | +13% de redução de recarga · +15% de dano |
+| Ninja | Lua Silenciosa | +15% de velocidade de ataque | +20% de crítico | +60% de dano crítico |
+
+Chance de cada raridade nas peças que caem:
+
+| Mapa | Comum | Incomum | Raro | Épico | Lendário | Conjunto |
+|---|---|---|---|---|---|---|
+| Cemitério | 40% | 32% | 18% | 8,3% | 1,4% | 0,3% |
+| Floresta | 26% | 34% | 26% | 11,2% | 2,2% | 0,6% |
+| Catacumbas | 12% | 28% | 33% | 19% | 5% | 3% |
+
+Os conjuntos ficam em `CONJUNTOS` e as chances em `PESO_RAR`, em `src/main.js`. Os ícones das peças novas são
+variantes repintadas das peças que já existiam, com o tom de cada conjunto (`ferramentas/pipeline/itens_conjuntos.py`).
+
 ## Monstros e alvo
 
 - Cada esqueleto tem **370 de vida** (70 + 300) e bate 14 por golpe; os goblins estão na tabela acima. Os números
@@ -328,13 +389,13 @@ um Worker mantém a simulação rodando (o navegador para de desenhar, mas o her
 - **Habilidades:** para cada habilidade do herói atual, ligar ou desligar e o mínimo de monstros para usar
   (encostando, à vista, juntos num ponto, à frente ou perto, conforme a habilidade). O ataque básico é sempre usado.
 - **Saque e venda automática:** para poções e elixires, materiais (ossos, velas, ectoplasma) e cada raridade de
-  equipamento (comum, incomum, raro, épico, lendário), escolha **Guardar**, **Vender** ou **Excluir**.
+  equipamento (comum, incomum, raro, épico, lendário, conjunto), escolha **Guardar**, **Vender** ou **Excluir**.
   - **Vender:** o item cai e, quando o herói pega, vira ouro na hora, sem ocupar a mochila.
   - **Excluir:** o item nem cai.
   - **De outros heróis:** peças de classe que o herói atual não pode usar seguem a raridade (**Pela raridade**) ou são
     sempre vendidas ou excluídas, de qualquer raridade.
   - Dois botões fazem o mesmo com o que já está na mochila: vender o que está em Vender e excluir o que está em Excluir.
-  - Preço de venda: comum 8, incomum 20, raro 50, épico 140, lendário 450; poção 6, elixir 90; osso 3, vela 4,
+  - Preço de venda: comum 8, incomum 20, raro 50, épico 140, lendário 450, conjunto 320; poção 6, elixir 90; osso 3, vela 4,
     ectoplasma 30. A aba mostra quantos itens já foram vendidos e por quanto.
 
 As regras ficam salvas com o progresso. Na mochila, cada item mostra quanto vale; **Vender** troca por ouro (épico e
@@ -382,11 +443,11 @@ Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: 
 | Código (three.js e o jogo) | cerca de 250 KB com gzip |
 | Ao abrir na cidade: o herói em uso, pets e montarias, portais e o kit da cidade (GLB com meshopt) | 720 KB |
 | Cada outro herói, só quando é escolhido (ou quando o parceiro da dupla o usa) | 130 a 152 KB |
-| No primeiro mapa de caça: o saque (equipamento, poções e materiais em 3D) | 750 KB |
+| No primeiro mapa de caça: a bolsa de saque (fechada e aberta) | 13 KB |
 | Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 610 KB |
 | Ao entrar na floresta pela primeira vez: kit da floresta e os três goblins | 530 KB |
 | Ao entrar nas catacumbas pela primeira vez (pela cripta do cemitério): kit das catacumbas e os três mortos | 455 KB |
-| Ícones dos itens e retratos (120 ícones) | 457 KB |
+| Ícones dos itens e retratos (180 ícones) | 664 KB |
 | Fontes | cerca de 70 KB |
 | Rede (só quando conecta) | 17 KB com gzip |
 
