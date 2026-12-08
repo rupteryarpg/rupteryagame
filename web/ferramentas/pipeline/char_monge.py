@@ -3,178 +3,314 @@ Abilities: palm combo (Palm1/Palm2/Palm3), hundred palms (Flurry), leaping palm 
 Solved key poses are cached in cache/monge_poses.json (keyed by a hash of the solve inputs)."""
 import math, os, json, hashlib
 import numpy as np
-from builder import Builder, Section, X, Y, Z, norm, mixw
-from characters import Rig, LIMB_ANG, TORSO_ANG, shoe_key, build_shoe, build_leg, build_arm, build_hand, rrect
-from wizard import strand, gomo, tube_along
-from toolkit import build_head, brow_tufts, shell, Pose, interp, kpose, solve
+from builder import Builder, Section, X, Y, Z, norm
+from characters import Rig, LIMB_ANG, TORSO_ANG, shoe_key, build_shoe, build_arm
+from wizard import tube_along, icosphere
+from toolkit import Pose, interp, kpose, solve
 from wanims import WBASE
 from anims import WALK, RUN, sstep
 
 NAME = 'Monge'
 PAL = {
-    'skin': '#a76f46', 'skin_line': '#75472e', 'skin_hi': '#bf895c', 'brow': '#2a1f18', 'mouth': '#7d4432',
-    'eye_white': '#f2eee6', 'eye_dark': '#1d1612', 'dot': '#7a4632',
-    'robe': '#df862e', 'robe_d': '#ae541c', 'pants': '#36343c', 'pants_d': '#25252f',
-    'kasaya': '#eea44a', 'kasaya_d': '#bb6526', 'cinto': '#493834',
-    'wrap': '#efe6d2', 'wrap_d': '#c9bb9c', 'shoe': '#2a2523', 'sole': '#e4dccb',
-    'bead': '#60412d', 'bead_g': '#8b5930', 'tassel': '#b35b25',
+    'skin': '#a86f49', 'skin_line': '#70462f', 'skin_hi': '#b87c53', 'skin_d': '#8d583b',
+    'brow': '#2b201b', 'mouth': '#693f2d', 'eye_white': '#d7b48c', 'eye_dark': '#211a16',
+    'robe': '#dc7924', 'robe_d': '#aa4f19', 'robe_hi': '#ec902c',
+    'pants': '#3c3440', 'pants_d': '#2b2530', 'pants_hi': '#4c4050',
+    'kasaya': '#ee952f', 'kasaya_d': '#bf5e1c', 'cinto': '#43323f', 'cinto_hi': '#57404f',
+    'wrap': '#dfcfb4', 'wrap_hi': '#eee0c6', 'wrap_d': '#af987b',
+    'shoe': '#795039', 'shoe_hi': '#986445', 'sole': '#513527',
+    'bead': '#65402b', 'bead_g': '#7c4c2b', 'cord': '#3d2a20',
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
 S = dict(hip_z=0.93, leg_x=0.097, knee_z=0.505, ankle_x=0.10, ankle_z=0.098, ball_y=-0.10, toe_y=-0.18,
          spine_z=1.04, spine1_z=1.16, spine2_z=1.29, neck_z=1.465, head_z=1.548, head_top=1.85,
          arm_x=0.176, arm_z=1.425, elbow_x=0.445, wrist_x=0.685, hand_end=0.85)
-HEAD_C = [(0.000, 0.047, 0.046, 0.050, 0.010, 0.000, 2.0), (0.050, 0.068, 0.085, 0.062, 0.000, -0.025, 2.4),
-          (0.085, 0.082, 0.098, 0.087, 0.000, -0.010, 2.6), (0.125, 0.088, 0.100, 0.099, 0.000, 0.000, 2.8),
-          (0.160, 0.091, 0.099, 0.104, 0.000, 0.000, 2.8), (0.192, 0.090, 0.100, 0.106, 0.000, 0.000, 2.7),
-          (0.222, 0.085, 0.090, 0.100, 0.003, 0.000, 2.5), (0.245, 0.072, 0.074, 0.088, 0.005, 0.000, 2.3),
-          (0.262, 0.046, 0.044, 0.058, 0.007, 0.000, 2.2), (0.270, 0.012, 0.010, 0.016, 0.008, 0.000, 2.0)]
-HSC = 1.12
-HK = 1.25                   # hand scale: big open palms read from the game camera
+# Broad, planar jaw and crown from the approved board, with no scalp markings.
+HEAD_C = [(.024, .042, .044, .052, .010, 0, 2.8),
+          (.048, .061, .074, .061, .000, -.010, 3.1),
+          (.085, .077, .091, .079, .000, -.014, 3.0),
+          (.120, .087, .096, .096, .000, .000, 2.8),
+          (.160, .089, .094, .103, .000, .000, 2.9),
+          (.205, .087, .092, .102, .003, .000, 2.8),
+          (.245, .076, .075, .089, .006, .000, 2.8),
+          (.270, .050, .043, .058, .008, .000, 2.7)]
+HSC = 1.00
+HK = 1.25                   # preserve the original strike/socket scale
 EXTRA_BONES = []
+
+
+def _folded_panel(B, part, rows, color, weight, reverse=False):
+    """Layered cloth with a raised longitudinal fold and an oblique, uneven hem.
+
+    Rows are (x, y, z, half_width, ridge, hem_tilt). Keeping several rows near
+    the hip lets the existing leg weights bend cloth during the original clips.
+    """
+    rings, centers = [], []
+    for x, y, z, width, ridge, tilt in rows:
+        direction = 1 if reverse else -1
+        rings.append(np.array([(x-width, y, z+tilt),
+                               (x-.15*width, y+direction*ridge, z+.12*tilt),
+                               (x+width, y, z-tilt),
+                               (x+width, y-direction*.012, z-tilt),
+                               (x-.15*width, y-direction*.012+direction*ridge*.3, z+.12*tilt),
+                               (x-width, y-direction*.012, z+tilt)]))
+        centers.append(np.array([x, y, z]))
+    B.loft_pts(part, rings, centers, color, weight, cap0=color, cap1=color)
+
+
+def _cloth_volume(B, part, points, color, weight, ridge=None, depth=.016):
+    """A solid folded cloth patch; its center is deliberately proud of the edge."""
+    pts = np.asarray(points, float)
+    area = sum(a[0]*b[2]-b[0]*a[2] for a,b in zip(pts,np.roll(pts,-1,axis=0)))
+    if area < 0:
+        pts = pts[::-1]
+    center = pts.mean(axis=0) if ridge is None else np.asarray(ridge, float)
+    if ridge is None:
+        center[1] -= .025
+    front = [B.v(p, weight(p)) for p in pts]
+    back_pts = pts + np.array([0, depth, 0])
+    back = [B.v(p, weight(p)) for p in back_pts]
+    mid = B.v(center, weight(center))
+    for j in range(len(front)):
+        nxt = (j+1) % len(front)
+        B.f([front[j], front[nxt], mid], color, part)
+        B.f([front[nxt], front[j], back[j], back[nxt]], color, part)
+    B.f(back[::-1], color, part)
+
+
+def _bandages(B, part, section, bands, axis, color, weight, tilt=.012):
+    """Thick overlapping strips around a limb, with slanted edges and shaded seams."""
+    for index, (center, width, thickness) in enumerate(bands):
+        rings, centers = [], []
+        for step, (offset, radius) in enumerate(((-.5, .002), (-.39, thickness), (.40, thickness*.75), (.50, .001))):
+            s = center + offset * width
+            ring, centroid = section.ring(s, LIMB_ANG, radius)
+            ring = np.asarray(ring)
+            for j, angle in enumerate(LIMB_ANG):
+                ring[j] += axis * tilt * math.sin(math.radians(angle - 25 + index * 13))
+            rings.append(ring); centers.append(centroid)
+        B.loft_pts(part, rings, centers,
+                   lambda i, j: 'wrap_d' if i == 0 else color if i == 1 else 'wrap',
+                   weight, cap0='wrap_d', cap1='wrap')
+
+
+def _closed_fist(B, rig, side):
+    """Compact solid fist, including the folded fingers and a beveled thumb."""
+    def point(x, y, z):
+        return np.array([side*(S['wrist_x']+x*HK),y*HK,S['arm_z']+z*HK])
+    points=[]
+    for x,width,top,bottom in ((-.012,.033,.027,-.028),(.025,.048,.027,-.039),
+                               (.080,.050,.024,-.059),(.112,.044,.005,-.065),
+                               (.039,.042,-.040,-.068),(.102,.040,-.045,-.073)):
+        points.extend(point(x,y,z) for y in (-width,width) for z in (top,bottom))
+    B.hull('hand',points,'skin',rig.arm(side))
+    thumb=[(.015,-.045,.014),(.041,-.069,.012),(.078,-.067,-.021),
+           (.074,-.060,-.054),(.036,-.055,-.058),(.013,-.044,-.022),(.050,-.044,-.016)]
+    B.hull('thumb',[point(*p) for p in thumb],'skin',rig.arm(side))
 
 
 def build():
     B, rig = Builder(), Rig(S)
-    # ---- torso: dark pants below and bare chest beneath the orange wrap
-    T = [(0.835, 0.076, 0.060, 0.064, 0, 0, 2.4), (0.880, 0.158, 0.090, 0.098, 0, 0, 2.6), (0.950, 0.176, 0.100, 0.112, 0, 0, 2.6),
-         (1.030, 0.168, 0.097, 0.100, 0, 0, 2.6), (1.110, 0.160, 0.097, 0.093, 0, 0, 2.6), (1.210, 0.172, 0.108, 0.097, 0, 0, 2.6),
-         (1.310, 0.192, 0.118, 0.106, 0, 0, 2.6), (1.390, 0.202, 0.112, 0.108, 0, -0.004, 2.6), (1.455, 0.172, 0.085, 0.090, 0, -0.010, 2.6),
-         (1.490, 0.076, 0.062, 0.064, 0, -0.010, 2.2)]
-    tsec = Section((0, 0, 0), Z, X, -Y, T)
-    B.loft('torso', tsec, [k[0] for k in T], TORSO_ANG, lambda i, j: 'pants' if i <= 2 else 'skin', rig.torso,
-           cap0='pants', cap1='skin')
-    nsec = Section((0, 0, 0), Z, X, -Y, [(S['neck_z'] - 0.05, 0.062, 0.058, 0.061, 0, -0.008, 2.2),
-                                         (S['head_z'] + 0.02, 0.057, 0.053, 0.056, 0, -0.008, 2.2)])
-    B.loft('neck', nsec, [S['neck_z'] - 0.05, S['neck_z'] + 0.03, S['head_z'] + 0.02], [22.5 + 45 * i for i in range(8)], 'skin', rig.torso)
-    # Concept robe: a single orange shoulder wrap crossing the bare chest.
-    # Every ring follows the existing torso and its original weights, so the rig stays unchanged.
-    angles = [i * 22.5 for i in range(16)]
-    rings, cents = [], []
-    for u in (0.0, 0.08, 0.35, 0.65, 0.94, 1.0):
-        ring = []
+    # Athletic V torso: wide clavicles and pectorals taper into the waist sash.
+    T = [(.800,.125,.106,.112,0,0,2.6), (.880,.171,.119,.126,0,0,2.6),
+         (.960,.178,.111,.119,0,0,2.7), (1.040,.160,.098,.107,0,0,2.8),
+         (1.125,.160,.108,.105,0,0,2.8), (1.220,.192,.128,.114,0,0,2.9),
+         (1.315,.220,.144,.123,0,0,2.9), (1.390,.227,.129,.119,0,-.002,2.8),
+         (1.455,.191,.098,.105,0,-.008,2.6), (1.500,.075,.067,.071,0,-.010,2.3)]
+    tsec = Section((0,0,0), Z, X, -Y, T)
+    B.loft('torso',tsec,[k[0] for k in T],TORSO_ANG,
+           lambda i,j: 'pants' if i<2 else 'skin',rig.torso,cap0='pants',cap1='skin')
+    nsec=Section((0,0,0),Z,X,-Y,[(1.410,.074,.068,.070,0,-.006,2.5),
+                                (1.485,.071,.066,.068,0,-.008,2.6),
+                                (1.545,.057,.054,.056,0,-.008,2.6)])
+    B.loft('neck',nsec,[1.410,1.485,1.545],LIMB_ANG,'skin',rig.neck)
+    # Broad planar pectorals, blending into the body instead of a cylindrical chest.
+    for side in (1,-1):
+        points=[(.018,-.125,1.418),(.080,-.147,1.432),(.194,-.122,1.410),
+                (.215,-.120,1.334),(.148,-.163,1.283),(.027,-.151,1.296),
+                (.100,-.183,1.354),(.080,-.115,1.345)]
+        B.hull('pectorals',[np.array([side*x,y,z]) for x,y,z in points],'skin',rig.torso)
+    for side in (1,-1):
+        B.hull('obliques',[np.array([side*x,y,z]) for x,y,z in
+               ((.035,-.113,1.300),(.130,-.147,1.283),(.178,-.123,1.234),
+                (.124,-.128,1.162),(.024,-.116,1.181),(.080,-.143,1.240))],
+               'skin_d',rig.torso)
+
+    # One-shoulder orange wrap, with substantial cloth volume and a clear bare right shoulder.
+    angles=[i*22.5 for i in range(16)]
+    rings,centers=[],[]
+    for u in (0,.12,.40,.72,.93,1):
+        ring=[]
         for phi in angles:
-            sn = math.sin(math.radians(phi))
-            top = 1.31 + .177 * sn
-            z = .97 + (top - .97) * u
-            fold = .008 * math.sin(math.radians(phi * 3)) * math.sin(math.pi * u)
-            ring.append(tsec.ring(z, [phi], .025 + fold)[0][0])
-        ring = np.asarray(ring)
-        rings.append(ring); cents.append(np.array([0, 0, ring[:, 2].mean()]))
-    B.loft_pts('robe', rings, cents, lambda i, j: 'kasaya' if i == 4 else 'robe_d' if i == 0 else 'robe',
-               rig.torso, closed=True)
-    # Raised, diagonal cloth folds: broad planes rather than a flat painted stripe.
-    for k, (z0, z1) in enumerate(((1.08, 1.29), (1.15, 1.38), (1.21, 1.44))):
-        pts = []
-        for j in range(4):
-            u = j / 3
-            x = -.145 + .29 * u
-            z = z0 + (z1 - z0) * u
-            hit = B.cast(['robe'], np.array([x, -.6, z]), Y)
-            if hit is not None:
-                pts.append(hit[0] + hit[1] * .008)
-        if len(pts) >= 2:
-            strand(B, 'robe_fold', pts, [.025] * len(pts), [.015] * len(pts),
-                   'kasaya' if k == 1 else 'robe_d', rig.torso, -Y, tip=False)
-    # Two overlapping hanging cloth panels leave the dark trousers visible.
-    # Each half follows its own thigh. Averaging both legs would leave the cloth
-    # in the middle during a stride and let the forward knee pass through it.
-    for side, x, z, width, col in ((1, .09, .55, .11, 'robe'), (-1, -.085, .63, .10, 'kasaya')):
-        top, bottom = np.array([x, -.15, .99]), np.array([x + side * .018, -.19, z])
-        centers, rings = [], []
-        # Extra rows around the hip let the fabric bend instead of tilting as a rigid plate.
-        for u in (0.0, .13, .26, .62, 1.0):
-            center = top * (1 - u) + bottom * u
-            w = width * (1 - .17 * u)
-            centers.append(center)
-            rings.append([center + np.array([dx * w, dy * .008, 0])
-                          for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
-        B.loft_pts('robe_panel', rings, centers, col, rig.leg(side), cap0=col, cap1=col)
-    # ---- waist sash with a knot on the left hip and two tails
-    B.loft('cinto', tsec, [0.975, 1.045], TORSO_ANG, 'cinto', rig.torso, ts=0.032)
-    knot = tsec.ring(1.01, [52], 0.05)[0][0]
-    gomo(B, 'cinto', knot, (0.034, 0.026, 0.03), 'cinto', rig.torso, seed=5)
-    hwt = lambda p: mixw((rig.leg(1)(p), 0.55), ({'Hips': 1.0}, 0.45))
-    for dx, ln in ((-0.012, 0.25), (0.026, 0.2)):
-        a = knot + np.array([dx, -0.012, -0.02])
-        strand(B, 'cinto', [a, a + np.array([0.012, -0.01, -ln * 0.5]), a + np.array([0.018, -0.006, -ln])],
-               [0.05, 0.046, 0.03], [0.012, 0.012, 0.01], 'cinto', hwt, np.array([0.5, -1.0, 0.0]))
-    # ---- prayer beads round the neck, guru bead and tassel at the front
-    # beads rest on the shoulder tops round the neck (vertical casts) and hang down the chest at the front (frontal casts)
-    nb = 13
-    tg = ['robe', 'torso']
-    for i in range(nb):
-        phi = (i + 0.5) * 360.0 / nb
-        a = math.radians(phi)
-        fr = abs(((phi + 180) % 360) - 180)          # 0 at the front, 180 at the back
-        if fr < 58:
-            u = fr / 58.0
-            h = B.cast(tg, np.array([0.135 * math.sin(a), -0.6, 1.285 + 0.17 * u ** 1.6]), Y)
-        else:
-            h = B.cast(tg, np.array([0.122 * math.sin(a), -0.098 * math.cos(a), 1.9]), -Z)
-        if h is None:
-            continue
-        gomo(B, 'beads', h[0] + h[1] * 0.024, (0.031, 0.031, 0.031), 'bead', rig.torso, jitter=0.05, seed=30 + i)
-    hf = B.cast(tg, np.array([0.0, -0.6, 1.262]), Y)
-    front = hf[0] + hf[1] * 0.02
-    gomo(B, 'beads', front, (0.038, 0.034, 0.038), 'bead_g', rig.torso, jitter=0.04, seed=60)
-    strand(B, 'beads', [front + np.array([0, -0.006, -0.02]), front + np.array([0.004, -0.012, -0.075]), front + np.array([0.0, -0.008, -0.12])],
-           [0.032, 0.04, 0.0], [0.016, 0.02, 0.0], 'tassel', rig.torso, np.array([0, -1.0, 0]))
-    # ---- arms: bare upper arms, cream forearm wraps and open palms
-    Ak = [(0.100, 0.062, 0.060, 0.060, -0.005, 0, 2.4), (0.172, 0.070, 0.066, 0.066, 0.0, 0, 2.4),
-          (0.250, 0.064, 0.062, 0.062, 0, 0, 2.4), (0.330, 0.058, 0.058, 0.058, 0, 0, 2.4),
-          (0.445, 0.046, 0.048, 0.050, 0, 0, 2.4), (0.505, 0.048, 0.050, 0.048, 0, 0, 2.4),
-          (0.605, 0.040, 0.042, 0.041, 0, 0, 2.4), (0.690, 0.031, 0.036, 0.035, 0, 0, 2.4)]
-    ss = [0.10, 0.17, 0.26, 0.34, 0.40, 0.43, 0.43, 0.47, 0.52, 0.52, 0.58, 0.58, 0.635, 0.635, 0.69]
-    ts = [0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.0, 0.009, 0.012, 0.007, 0.012, 0.007, 0.012, 0.007, 0.009]
-    cols = ['skin', 'skin', 'skin', 'skin', 'skin', 'skin', 'wrap', 'wrap', 'wrap_d', 'wrap', 'wrap_d', 'wrap', 'wrap_d', 'wrap']
-    for side in (1, -1):
-        build_arm(B, S, rig, side, Ak, ss, ts, cols, 'skin')
-        build_hand(B, S, rig, side, 'skin', k=HK)
-    # ---- legs: baggy pants gathered at the shin, leg wraps, black cloth shoes with white soles
-    LK = [(1.000, 0.088, 0.088, 0.090, 0.000, 0.000, 2.4), (0.900, 0.103, 0.100, 0.104, 0.002, 0.000, 2.4),
-          (0.760, 0.099, 0.096, 0.098, 0.004, 0.002, 2.4), (0.620, 0.090, 0.088, 0.088, 0.005, 0.004, 2.4),
-          (0.500, 0.086, 0.084, 0.082, 0.006, 0.006, 2.4), (0.400, 0.080, 0.078, 0.080, 0.006, 0.004, 2.4),
-          (0.330, 0.056, 0.056, 0.058, 0.006, 0.002, 2.4), (0.260, 0.050, 0.050, 0.052, 0.006, 0.002, 2.4),
-          (0.150, 0.046, 0.048, 0.048, 0.006, 0.000, 2.4), (0.100, 0.048, 0.050, 0.048, 0.006, 0.000, 2.4)]
-    lz = [1.0, 0.9, 0.76, 0.62, 0.5, 0.40, 0.355, 0.355, 0.30, 0.30, 0.24, 0.24, 0.18, 0.12]
-    lt = [0, 0, 0, 0, 0, 0, 0.006, -0.006, -0.004, -0.007, -0.004, -0.007, -0.005, -0.006]
-    lc = ['pants'] * 6 + ['pants_d', 'wrap', 'wrap_d', 'wrap', 'wrap_d', 'wrap', 'wrap']
-    for side in (1, -1):
-        build_leg(B, S, rig, side, LK, lz, lt, lc)
-        SK = [shoe_key(-0.07, 0.036, 0.085, 0.034), shoe_key(-0.058, 0.044, 0.098, 0.034), shoe_key(-0.012, 0.049, 0.098, 0.03),
-              shoe_key(0.035, 0.051, 0.082, 0.026), shoe_key(0.095, 0.05, 0.068, 0.026), shoe_key(0.15, 0.04, 0.056, 0.026),
-              shoe_key(0.19, 0.016, 0.046, 0.028)]
-        SO = [shoe_key(-0.074, 0.04, 0.036, 0.0, 6), shoe_key(-0.03, 0.046, 0.036, 0.0, 6), shoe_key(0.09, 0.055, 0.034, 0.0, 6),
-              shoe_key(0.15, 0.044, 0.034, 0.0, 6), shoe_key(0.195, 0.018, 0.034, 0.0, 6)]
-        build_shoe(B, S, rig, side, SK, 'shoe', SO, 'sole')
-    # ---- head: shaved, six ordination dots, long earlobes, thick calm brows
-    hsec, base, hp = build_head(B, rig, S, HEAD_C, HSC, dict(
-        skin='skin', nose=[(0, -0.099, 0.18), (0.009, -0.099, 0.16), (-0.009, -0.099, 0.16), (0, -0.132, 0.12),
-                           (0.026, -0.097, 0.108), (-0.026, -0.097, 0.108), (0, -0.11, 0.104), (0.012, -0.08, 0.17),
-                           (-0.012, -0.08, 0.17), (0, -0.08, 0.102)],
-        eye_k=1.08, eye_h=0.72, lid='skin_line', ears=False))
-    hw = rig.bone('Head')
-    for side in (1, -1):
-        pts = [(0.082, 0.032, 0.104), (0.082, -0.004, 0.11), (0.082, 0.036, 0.178), (0.082, 0.0, 0.172),
-               (0.104, 0.040, 0.108), (0.103, 0.010, 0.112), (0.109, 0.046, 0.174), (0.103, 0.014, 0.178),
-               (0.107, 0.036, 0.19), (0.094, 0.022, 0.078), (0.088, 0.008, 0.08)]
-        B.hull('ears', [hp(side * x, y, z) for x, y, z in pts], 'skin', hw)
-    brow_tufts(B, rig, hp, HSC, 'brow', z=0.182, angle=0.3, k=1.2)
-    h = B.cast(['head'], hp(0, -0.3, 0.084), Y)
-    if h is not None:
-        B.decal('face', ['head'], h, [(a * HSC, b * HSC) for a, b in [(-0.022, 0.002), (0.0, -0.002), (0.022, 0.002), (0.022, 0.006),
-                                                                      (0.0, 0.003), (-0.022, 0.006)]], 'mouth', offset=0.0014)
-    for x, y in ((-0.022, -0.05), (0.0, -0.055), (0.022, -0.05), (-0.022, -0.02), (0.0, -0.024), (0.022, -0.02)):
-        h = B.cast(['head'], hp(x, y, 0.6), -Z)
-        if h is not None:
-            B.decal('head', ['head'], h, [(a * HSC, b * HSC) for a, b in rrect(0.011, 0.011, 0.5)], 'dot', offset=0.0012)
-    h = B.cast(['head'], hp(-0.02, 0.03, 0.6), -Z)
-    if h is not None:
-        B.decal('head', ['head'], h, [(0.028 * HSC * math.cos(a), 0.02 * HSC * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 9)[:-1]],
-                'skin_hi', offset=0.0008)
-    palm = {sd: tuple(palm_rest(sd)) for sd in (1, -1)}
-    return B, dict(sockets={'PalmL': ('LeftHand', palm[1]), 'PalmR': ('RightHand', palm[-1])})
+            a=math.radians(phi)
+            top=1.315+.185*math.sin(a)
+            z=.985+(top-.985)*u
+            radius=.030+.014*math.sin(3*a+.5)*math.sin(math.pi*u)
+            ring.append(tsec.ring(z,[phi],radius)[0][0])
+        ring=np.asarray(ring); rings.append(ring)
+        centers.append(np.array([0,0,ring[:,2].mean()]))
+    B.loft_pts('shoulder_wrap',rings,centers,
+               lambda i,j:'kasaya' if i==4 else 'robe_d' if j in (5,6,7) else 'robe',rig.torso)
+    # The three large folds seen across the chest/abdomen in the board.
+    _cloth_volume(B,'wrap_drape',[(.112,-.129,1.492),(.206,-.114,1.462),
+                  (.226,-.139,1.368),(.162,-.191,1.235),(.030,-.195,1.169),
+                  (.071,-.198,1.308)],'robe_hi',rig.torso,ridge=(.145,-.220,1.346))
+    _cloth_volume(B,'wrap_drape',[(-.190,-.141,1.118),(-.178,-.162,1.171),
+                  (.045,-.217,1.266),(.162,-.190,1.338),(.100,-.222,1.193),
+                  (-.081,-.184,1.100)],'robe',rig.torso,ridge=(-.035,-.244,1.184))
+    _cloth_volume(B,'wrap_drape',[(-.170,-.151,1.055),(-.073,-.203,1.116),
+                  (.101,-.204,1.190),(.184,-.144,1.128),(.195,-.123,1.055),
+                  (.060,-.173,1.027)],'kasaya_d',rig.torso,ridge=(.070,-.228,1.097))
+
+    # Dark voluminous cropped trousers, gathered immediately below the knees.
+    LK=[(1.00,.106,.108,.114,0,0,2.5),(.91,.126,.124,.133,.012,0,2.6),
+        (.76,.133,.133,.138,.025,.002,2.4),(.61,.142,.138,.140,.035,.005,2.4),
+        (.51,.141,.135,.139,.038,.008,2.5),(.445,.122,.116,.124,.030,.006,2.5),
+        (.405,.078,.071,.079,.020,.002,2.8),(.385,.066,.061,.066,.016,0,2.6),
+        (.28,.060,.057,.062,.012,0,2.5),(.18,.055,.051,.057,.006,0,2.5),
+        (.105,.052,.048,.052,0,0,2.5)]
+    for side in (1,-1):
+        lsec=Section((side*S['leg_x'],0,0),Z,side*X,-Y,LK)
+        levels=[1.0,.91,.76,.61,.51,.445,.405,.385,.28,.18,.105]
+        B.loft('trousers',lsec,levels,LIMB_ANG,
+               lambda i,j:'wrap_d' if i>=7 else 'pants_d' if i==6 else
+               'pants_hi' if j in (0,5) and i in (2,3,4) else 'pants',rig.leg(side))
+        _bandages(B,'shin_wraps',lsec,[(.372,.066,.010),(.315,.068,.012),(.258,.067,.009),
+                  (.202,.064,.011),(.147,.061,.009)],Z,'wrap_hi',rig.leg(side),tilt=.025)
+        SK=[shoe_key(-.067,.047,.105,.019,p=2.7),shoe_key(-.038,.059,.118,.018,p=2.8),
+            shoe_key(.018,.064,.110,.018,p=2.8),shoe_key(.085,.067,.079,.018,p=3.0),
+            shoe_key(.150,.060,.065,.018,p=3.0),shoe_key(.191,.042,.057,.019,p=3.0)]
+        SO=[shoe_key(-.070,.050,.025,0,p=3.0),shoe_key(-.020,.064,.024,0,p=3.0),
+            shoe_key(.095,.069,.024,0,p=3.0),shoe_key(.193,.044,.024,0,p=3.0)]
+        foot=build_shoe(B,S,rig,side,SK,
+                        lambda i,j:'shoe_hi' if j in (0,7) else 'shoe',SO,'sole')
+        _bandages(B,'foot_wrap',foot,[(.062,.063,.006)],-Y,'wrap',rig.shoe(side),tilt=.016)
+
+    # Layered asymmetric skirt. Its hems vary in length and angle, rather than two rectangular flaps.
+    panels=[
+        (-1,'robe_d',[(-.155,-.070,.984,.078,.012,.005),(-.175,-.105,.919,.080,.022,.010),
+                      (-.194,-.125,.800,.088,.032,.015),(-.217,-.130,.642,.082,.025,.030),
+                      (-.211,-.145,.586,.061,.014,.041)]),
+        (-1,'robe',[(-.074,-.151,.978,.094,.015,0),(-.084,-.167,.920,.093,.022,.006),
+                    (-.099,-.182,.790,.096,.037,.012),(-.110,-.188,.635,.084,.030,.021),
+                    (-.091,-.194,.525,.065,.021,.035)]),
+        (1,'kasaya_d',[(.149,-.078,.982,.070,.014,0),(.170,-.115,.915,.078,.020,.008),
+                      (.190,-.133,.800,.078,.029,.015),(.218,-.151,.709,.058,.022,.033)]),
+        (1,'robe_hi',[(.069,-.171,.976,.076,.016,0),(.079,-.192,.913,.077,.024,.003),
+                     (.080,-.210,.807,.081,.038,.011),(.068,-.213,.687,.066,.030,.024),
+                     (.090,-.219,.610,.050,.022,.036)]),
+        (-1,'kasaya',[(-.105,-.188,.944,.101,.012,0),(-.133,-.204,.881,.107,.023,.011),
+                     (-.160,-.220,.820,.092,.018,-.027)]),
+        (-1,'robe_hi',[(-.100,-.206,.855,.104,.012,0),(-.119,-.222,.802,.106,.021,.009),
+                      (-.154,-.235,.751,.088,.018,-.034)]),
+    ]
+    for side,col,rows in panels:
+        _folded_panel(B,'skirt_folds',rows,col,rig.leg(side))
+    for side in (1,-1):
+        _folded_panel(B,'skirt_back',[(side*.105,.133,.984,.102,.012,0),
+                      (side*.128,.160,.915,.108,.019,0),
+                      (side*.150,.185,.780,.116,.025,.015*side),
+                      (side*.175,.190,.644,.085,.018,.042*side)],'robe_d',rig.leg(side),reverse=True)
+
+    # Broad plum-brown cloth sash, tied in front with long unequal ends.
+    B.loft('sash',tsec,[.950,.970,1.015,1.047],TORSO_ANG,
+           lambda i,j:'cinto_hi' if i==2 else 'cinto',rig.torso,ts=[.043,.045,.045,.035])
+    _cloth_volume(B,'sash_fold',[(-.180,-.144,1.025),(-.165,-.162,1.059),(.162,-.163,1.038),
+                  (.178,-.146,1.002),(.015,-.190,1.019)],'cinto_hi',rig.torso,ridge=(0,-.198,1.037),depth=.012)
+    B.hull('sash_knot',[(.033,-.193,.970),(.055,-.230,.982),(.107,-.233,.976),
+           (.129,-.192,.988),(.104,-.200,1.050),(.053,-.212,1.048),(.070,-.241,1.021)],
+           'cinto_hi',rig.torso)
+    for rows,col in [([(.074,-.223,.994,.026,.011,0),(.080,-.245,.922,.031,.014,.002),
+                       (.074,-.248,.813,.033,.013,.003),(.058,-.244,.650,.031,.008,.021)],'cinto'),
+                     ([(.108,-.211,1.009,.025,.012,0),(.135,-.232,.918,.028,.014,0),
+                       (.157,-.225,.811,.031,.010,.004),(.180,-.214,.738,.027,.009,-.014)],'cinto_hi')]:
+        _folded_panel(B,'sash_tails',rows,col,rig.leg(1))
+
+    # Distinct deltoid and biceps volumes, with broad segmented cream bandages.
+    Ak=[(.095,.073,.066,.070,0,0,2.5),(.165,.102,.092,.094,.010,0,2.7),
+        (.230,.111,.102,.099,.010,0,2.7),(.285,.091,.091,.090,-.004,0,2.7),
+        (.345,.096,.085,.087,-.012,0,2.7),(.395,.078,.073,.074,-.006,0,2.6),
+        (.445,.061,.059,.063,0,0,2.5),(.490,.069,.066,.068,0,0,2.6),
+        (.555,.063,.061,.063,0,0,2.6),(.620,.052,.050,.053,0,0,2.7),
+        (.690,.043,.041,.044,0,0,2.7)]
+    for side in (1,-1):
+        asec=build_arm(B,S,rig,side,Ak,[k[0] for k in Ak],0.0,['skin']*(len(Ak)-1),'skin')
+        if side == 1:
+            rings,centers=[],[]
+            for u in (0,.38,.76,1):
+                ring=[]
+                # Match the arm's radial facets so the thin fabric never cuts
+                # across a raised skin facet between two different tessellations.
+                for phi in (-22.5,22.5,67.5,112.5,157.5,202.5):
+                    end=.230+.022*math.cos(math.radians(phi))
+                    s=.125+(end-.125)*u
+                    ring.append(asec.ring(s,[phi],.009+.002*math.sin(math.pi*u))[0][0])
+                ring=np.asarray(ring)
+                rings.append(ring); centers.append(ring.mean(axis=0))
+            B.loft_pts('shoulder_drape',rings,centers,
+                       lambda i,j:'kasaya' if j in (1,2) else 'robe',rig.arm(side),closed=False)
+        _bandages(B,'arm_wraps',asec,[(.478,.067,.013),(.536,.065,.015),
+                  (.592,.063,.011),(.647,.062,.012)],side*X,'wrap_hi',rig.arm(side),tilt=.027)
+        # Compact, closed fists match the board; the original palm sockets stay fixed.
+        _closed_fist(B,rig,side)
+
+    # Angular face: a wide front plane, beveled cheekbones and a short square jaw.
+    base=np.array([0.0,0.0,S['head_z']-.060])
+    keys=[(z*HSC,w*HSC,df*HSC,db*HSC,0,-yc*HSC,p,tilt*HSC)
+          for z,w,df,db,yc,tilt,p in HEAD_C]
+    hsec=Section(base,Z,X,-Y,keys)
+    hw=rig.bone('Head')
+    B.loft('head',hsec,[k[0] for k in keys],[-150,-112,-78,-48,-28,28,48,78,112,150,180],
+           'skin',hw,cap0='skin',cap1='skin')
+    hp=lambda x,y,z:base+HSC*np.array([x,y,z])
+    B.hull('nose',[hp(*p) for p in [(0,-.090,.178),(.008,-.091,.158),(-.008,-.091,.158),
+           (0,-.126,.124),(.018,-.089,.113),(-.018,-.089,.113),(0,-.106,.107),
+           (.010,-.076,.166),(-.010,-.076,.166),(0,-.077,.107)]],'skin',hw)
+    for side in (1,-1):
+        B.hull('ears',[hp(side*x,y,z) for x,y,z in
+               ((.082,.022,.112),(.083,-.006,.125),(.084,.030,.177),(.084,-.002,.173),
+                (.102,.029,.124),(.105,.009,.141),(.104,.031,.171),(.100,.007,.177))],'skin',hw)
+        hit=B.cast(['head'],hp(side*.036,-.30,.161),Y)
+        if hit is not None:
+            eye=[(-.017,.002),(.017,.006),(.013,-.008),(-.013,-.010)]
+            B.decal('face',['head'],hit,[(side*x*HSC,z*HSC) for x,z in eye],
+                    'eye_dark',offset=.002)
+        hit=B.cast(['head'],hp(side*.036,-.30,.174),Y)
+        if hit is not None:
+            brow=[(-.024,-.005),(.023,.005),(.025,.015),(-.021,.006)]
+            B.decal('brows',['head'],hit,[(side*x*HSC,z*HSC) for x,z in brow],
+                    'brow',offset=.0025,thick=.004)
+    hit=B.cast(['head'],hp(0,-.30,.093),Y)
+    if hit is not None:
+        B.decal('face',['head'],hit,[(-.020,-.002),(-.011,.001),(0,.003),(.012,.001),
+                (.020,-.002),(.012,.004),(0,.006),(-.012,.004)],'mouth',offset=.0015)
+
+    # Close-set wooden beads trace a continuous U on the chest and around the neck.
+    targets=['torso','pectorals','shoulder_wrap','wrap_drape']
+    bead_centers=[]
+    samples=[]
+    for angle in np.linspace(-math.pi/2,math.pi/2,160):
+        x=.132*math.sin(angle)
+        z=1.325+.150*(1-math.cos(angle))
+        hit=B.cast(targets,np.array([x,-.6,z]),Y)
+        y=-.130 if hit is None else hit[0][1]-.029
+        samples.append(np.array([x,y,z]))
+    samples=np.asarray(samples)
+    distances=np.r_[0,np.cumsum(np.linalg.norm(np.diff(samples,axis=0),axis=1))]
+    for distance in np.linspace(0,distances[-1],11):
+        bead_centers.append(np.array([np.interp(distance,distances,samples[:,k]) for k in range(3)]))
+    for angle in np.linspace(0,math.pi,7)[1:-1]:
+        bead_centers.append(np.array([.132*math.cos(angle),.085*math.sin(angle),1.478+.015*math.sin(angle)]))
+    cord=bead_centers+[bead_centers[0]]
+    tube_along(B,'bead_cord',cord,[.007]*len(cord),[.007]*len(cord),'cord',rig.torso,Z,n=5,p=2)
+    sphere=icosphere(1)
+    for index,center in enumerate(bead_centers):
+        radius=.026 if index==5 else .024
+        B.hull('beads',center+sphere*radius,'bead_g' if index%4==0 else 'bead',rig.torso)
+
+    palm={side:tuple(palm_rest(side)) for side in (1,-1)}
+    return B,dict(sockets={'PalmL':('LeftHand',palm[1]),'PalmR':('RightHand',palm[-1])})
 
 
 def palm_rest(side):

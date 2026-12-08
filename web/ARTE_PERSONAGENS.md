@@ -6,7 +6,7 @@ Os sete heróis usam modelos low poly próprios, com os esqueletos, sockets e cl
 |---|---|
 | Mago | Manto violeta/navy, frisos dourados, chapéu dobrado, barba branca e cristal arcano roxo |
 | Cowboy | Duster de couro aberto, camisa creme, lenço teal e barba curta |
-| Monge | Wrap laranja de um ombro, contas de madeira, calça escura e faixas claras |
+| Monge | Corpo atlético facetado, pano laranja assimétrico sobre um ombro, faixa de tecido, calça bufante, bandagens creme e sapatos marrons |
 | Guerreiro | Cabelo e barba castanhos, placas prateadas, tabardo vinho/creme e escudo geométrico |
 | Arqueira | Pele marrom, cabelo escuro preso, capa verde, linho e couro |
 | Druida | Homem grisalho, barba branca, túnica creme, manto de folhas e cajado |
@@ -32,6 +32,18 @@ npm run build
 ```
 
 O exportador parcial mantém as entradas dos inimigos, cenários e itens. Os sete retratos usam uma folha pequena independente (`src/retratos.webp` e `src/dados/retratos.json`), sem alterar ou recomprimir o atlas original de ícones. A compactação atualiza os tamanhos de todos os GLBs presentes, mesmo quando só alguns foram gerados novamente. Os nomes dos heróis e o formato do save continuam os mesmos.
+
+## Inspecionar o Monge
+
+`/arte/monge.html` abre o GLB compactado e a paleta usados pelo jogo. A página permite girar a câmera, aproximar e escolher as animações disponíveis no arquivo. A vista de estúdio serve para conferir a geometria; a iluminação e o ângulo da câmera nos mapas são diferentes.
+
+O download em `/arte/Monge.glb` contém o modelo completo com textura e animações embutidas, para abrir em editores 3D. Atualize o modelo, o retrato e o arquivo de download juntos:
+
+```bash
+python web/ferramentas/pipeline/exportar_herois.py Monge --portraits --download
+```
+
+Depois execute a compactação, a verificação e o build em `web/`, como descrito acima. As imagens de conceito orientam o desenho; os renders de revisão e o visualizador mostram a malha realmente produzida.
 
 ## Revisão de geometria e animação
 

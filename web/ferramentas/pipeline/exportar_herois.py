@@ -19,11 +19,12 @@ def escrever_json(path, value):
     temporary.replace(path)
 
 
-def exportar(names, portraits=False):
+def exportar(names, portraits=False, download=False):
     dados = WEB / 'src' / 'dados'
     meta = json.loads((dados / 'meta.json').read_text())
     pal = json.loads((dados / 'paletas.json').read_text())
     preparados = []
+    completos = []
     for name in names:
         folder = ROOT / 'out' / 'elenco' / name
         model = json.loads((folder / (name + '_web.json')).read_text())
@@ -35,6 +36,11 @@ def exportar(names, portraits=False):
             raise ValueError('O herói perdeu uma animação: ' + name)
         image = base64.b64encode((folder / (name + 'Palette.png')).read_bytes()).decode()
         preparados.append((name, raw, info, image))
+        if download:
+            full = (folder / (name + '.glb')).read_bytes()
+            if full[:4] != b'glTF':
+                raise ValueError('GLB completo inválido: ' + name)
+            completos.append((name, full))
 
     # Valida todos os arquivos antes de escrever qualquer dado do jogo.
     atlas = None
@@ -69,6 +75,14 @@ def exportar(names, portraits=False):
         print(name, info['tris'], 'triângulos,', len(info['clips']), 'animações')
     escrever_json(dados / 'meta.json', meta)
     escrever_json(dados / 'paletas.json', pal)
+    if completos:
+        destination = WEB / 'public' / 'arte'
+        destination.mkdir(parents=True, exist_ok=True)
+        for name, full in completos:
+            path = destination / (name + '.glb')
+            temporary = path.with_suffix('.glb.tmp')
+            temporary.write_bytes(full)
+            temporary.replace(path)
     if atlas is not None:
         # Folha pequena independente: o atlas original permanece byte a byte intacto.
         temporary = portrait_file.with_suffix('.webp.tmp')
@@ -82,8 +96,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('nomes', nargs='*')
     parser.add_argument('--portraits', action='store_true')
+    parser.add_argument('--download', action='store_true', help='Inclui GLB completo com textura e animações em public/arte/')
     args = parser.parse_args()
     names = args.nomes or list(HEROIS)
     if len(set(names)) != len(names) or any(n not in HEROIS for n in names):
         parser.error('Escolha heróis únicos entre: ' + ', '.join(HEROIS))
-    exportar(names, args.portraits)
+    exportar(names, args.portraits, args.download)
