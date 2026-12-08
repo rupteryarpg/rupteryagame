@@ -1,14 +1,14 @@
-"""Druida (estilo Synty, câmera de cima): vestido longo verde-azulado com barra de folhas, manto de pelo, cabelo prateado,
-coroa de chifres com folhas e flores e cajado de galho com um cristal verde aceso.
+"""Druida da prancha Rupterya: guardião idoso de barba prateada, túnica de linho e manto verde com folhas facetadas.
+Cajado de galhos com cristal verde; conserva o esqueleto e as animações existentes.
 Clipes: Idle, Walk, Run e Hit (os mesmos movimentos de quem segura cajado, como o Mago), Cast (espinho), Raizes (ergue
 o cajado e bate no chão), Cura (ergue o cajado e a mão aberta), Ira (põe a mão no chão e levanta com o cajado no alto),
 Die (larga o cajado). Osso extra 'Cajado' (filho da RightHand)."""
 import math
 import numpy as np
 from builder import Builder, Section, X, Y, Z, norm, smoothstep, mixw
-from characters import Rig, LIMB_ANG, TORSO_ANG, build_hand, rrect, leaf, flower
+from characters import Rig, LIMB_ANG, TORSO_ANG, build_hand, build_arm, hair_shell, hairline, rrect, leaf, flower
 from wizard import strand, gomo, tube_along, icosphere
-from toolkit import grip_hand, grip_point, Pose, interp, kpose, drop_item
+from toolkit import grip_hand, grip_point, build_head, brow_tufts, shell, Pose, interp, kpose, drop_item
 import wanims
 from wanims import WBASE, IDLE_P, AREA_KEYS, CAST_KEYS
 from feminino import S_F, HSC_F, tronco, cabeca, calota, bracos, pernas, peso_cabelo, saia_pesos
@@ -16,12 +16,12 @@ from herois_pose import Poser
 
 NAME = 'Druida'
 PAL = {
-    'skin': '#d29e7a', 'skin_line': '#a8704f', 'lips': '#a9584e', 'mouth': '#6a3630', 'brow': '#b9b2a6',
+    'skin': '#c29a73', 'skin_line': '#946f50', 'lips': '#a9584e', 'mouth': '#624538', 'brow': '#c3c4c4',
     'eye_white': '#f2eee6', 'eye_dark': '#1d1612',
-    'hair': '#dfe2e3', 'hair_d': '#aab2b8', 'hair_l': '#f3f4f2',
-    'robe': '#2f7d6c', 'robe_d': '#215a4e', 'robe_l': '#3f9a85',
-    'leaf': '#86c94f', 'leaf_d': '#5c9a36',
-    'fur': '#eadcc0', 'fur_d': '#c8b592',
+    'hair': '#d0d3d2', 'hair_d': '#919da1', 'hair_l': '#edf0e6',
+    'robe': '#687938', 'robe_d': '#3d4c25', 'robe_l': '#8b9b46',
+    'leaf': '#96ad46', 'leaf_d': '#607d2d',
+    'fur': '#e4d4af', 'fur_d': '#bca67c',
     'leather': '#7a5232', 'leather_d': '#523520', 'sole': '#3a2a1c',
     'antler': '#8c6b49', 'antler_l': '#b59472',
     'wood': '#6e4a2c', 'wood_d': '#4b311c',
@@ -35,82 +35,119 @@ G = grip_point(S, -1, HK)
 EXTRA_BONES = []
 
 
+HEAD_D = [
+    (0.000, .058, .052, .058, .010, 0, 2.5), (.050, .076, .088, .069, 0, -.020, 2.8),
+    (.085, .087, .099, .089, 0, -.006, 2.8), (.125, .092, .100, .101, 0, 0, 2.8),
+    (.160, .093, .099, .106, 0, 0, 2.8), (.192, .091, .101, .106, 0, 0, 2.7),
+    (.222, .085, .089, .100, .003, 0, 2.5), (.245, .071, .074, .088, .005, 0, 2.3),
+    (.262, .046, .043, .058, .007, 0, 2.2)]
+
+
+def leaf_plate(B, part, base, tip, width, out, col, weights):
+    """A thick, ridged leaf with broad polygon faces, readable from above."""
+    base, tip, out = np.asarray(base), np.asarray(tip), norm(out)
+    d = tip - base
+    side = norm(np.cross(d, out)) * width
+    mid = base + d * .46
+    ridge = mid + out * .028
+    pts = [base, mid + side, tip, mid - side, ridge]
+    B.hull(part, pts + [p - out * .009 for p in pts[:4]], col, weights)
+
+
 def build():
     B, rig = Builder(), Rig(S)
-    tsec = tronco(B, rig, lambda i, j: 'robe')
-    # vestido longo: do quadril ao tornozelo, abrindo embaixo; barra de folhas recortadas
-    ks = [(0.08, 0.236, 0.19, 0.2, 0, 0, 2.4), (0.3, 0.216, 0.166, 0.176, 0, 0, 2.4), (0.5, 0.2, 0.146, 0.158, 0, 0, 2.5),
-          (0.7, 0.19, 0.128, 0.142, 0, 0, 2.5), (0.88, 0.176, 0.108, 0.124, 0, 0, 2.6), (1.02, 0.152, 0.09, 0.1, 0, 0, 2.6)]
-    ksec = Section((0, 0, 0), Z, X, -Y, ks)
-    wsk = saia_pesos(rig, S, 0.1)
-    B.loft('skirt', ksec, [0.08, 0.13, 0.3, 0.5, 0.7, 0.88, 1.02], TORSO_ANG, lambda i, j: 'leaf_d' if i == 0 else 'robe', wsk)
-    for k in range(24):
-        a = k * 15.0
-        p, _ = ksec.ring(0.085, [a], 0.004)
-        c = p[0]
-        rd = norm(np.array([c[0], c[1], 0]))
-        tg = norm(np.cross(Z, rd))
-        tip = c - Z * (0.07 + 0.02 * (k % 2)) + rd * 0.012
-        pts = [c + tg * 0.034 + Z * 0.03, c - tg * 0.034 + Z * 0.03, c + tg * 0.03, c - tg * 0.03, tip]
-        B.hull('skirt', [q + rd * 0.004 for q in pts] + [q - rd * 0.004 for q in pts], 'leaf' if k % 2 else 'leaf_d', wsk)
-    # corpete de couro com laço
-    B.loft('corset', tsec, [0.98, 1.07, 1.17, 1.22], TORSO_ANG, lambda i, j: 'leather_d' if i in (0, 2) else 'leather', rig.torso,
-           ts=[0.016, 0.016, 0.016, 0.012])
-    for z in (1.04, 1.1, 1.16):
-        h = B.cast_radial(['corset'], z, 0)
-        if h is not None:
-            B.decal('corset', ['corset'], h, [(-0.016, -0.003), (0.016, 0.004), (0.016, 0.002), (-0.016, -0.005)], 'fur', offset=0.0012)
-            B.decal('corset', ['corset'], h, [(-0.016, 0.004), (0.016, -0.003), (0.016, -0.005), (-0.016, 0.002)], 'fur', offset=0.0012)
-    # manto de pelo nos ombros: dois anéis de gomos
-    for z, t, n, r, sd in ((1.37, 0.03, 16, (0.056, 0.05, 0.046), 60), (1.415, 0.02, 12, (0.044, 0.04, 0.04), 80)):
+    # Broad, straight male silhouette on the existing skeleton: no changes to sockets or animation offsets.
+    T = [(.80,.075,.060,.068,0,0,2.7), (.87,.164,.098,.108,0,0,2.8),
+         (.96,.168,.100,.108,0,0,2.8), (1.05,.158,.096,.100,0,0,2.8),
+         (1.16,.175,.106,.101,0,0,2.8), (1.25,.190,.115,.105,0,0,2.8),
+         (1.34,.196,.112,.108,0,0,2.8), (1.40,.150,.078,.085,0,-.006,2.7),
+         (1.445,.063,.055,.059,0,-.006,2.4)]
+    tsec = Section((0,0,0), Z, X, -Y, T)
+    B.loft('torso', tsec, [p[0] for p in T], TORSO_ANG, 'fur', rig.torso, cap0='fur', cap1='skin')
+    nsec = Section((0,0,0), Z, X, -Y,
+                  [(S['neck_z']-.035,.060,.056,.059,0,-.006,2.5),
+                   (S['head_z']+.025,.054,.052,.055,0,-.006,2.5)])
+    B.loft('neck', nsec, [S['neck_z']-.035,S['head_z']+.025], LIMB_ANG, 'skin', rig.torso)
+    # Cream under-robe with large angular folds; ankles and boots remain free.
+    ks = [(.15,.205,.170,.182,0,0,2.8),(.30,.202,.163,.176,0,0,2.8),
+          (.52,.193,.145,.158,0,0,2.8),(.74,.185,.127,.142,0,0,2.8),
+          (.91,.177,.109,.125,0,0,2.8),(1.01,.161,.099,.108,0,0,2.8)]
+    ksec = Section((0,0,0), Z, X, -Y, ks)
+    wsk = saia_pesos(rig, S, .10)
+    B.loft('linen_robe', ksec, [p[0] for p in ks], TORSO_ANG,
+           lambda i,j:'fur_d' if j % 4 == 1 else 'fur', wsk, cap0='fur_d')
+    # Long open green cloak: a distinct silhouette, opening wide over the cream front.
+    cks = [(.12,.255,.193,.230,0,0,2.7),(.30,.239,.184,.218,0,0,2.7),
+           (.55,.222,.166,.200,0,0,2.7),(.82,.204,.145,.176,0,0,2.7),
+           (1.05,.185,.122,.150,0,0,2.7),(1.26,.214,.139,.153,0,0,2.7),
+           (1.37,.215,.125,.145,0,0,2.7),(1.44,.072,.063,.072,0,0,2.5)]
+    csec = Section((0,0,0), Z, X, -Y, cks)
+    shell(B, 'leaf_cloak', csec, [p[0] for p in cks], [.016]*len(cks),
+          [58,55,50,46,41,27,18,12], 'robe', wsk, edge='robe_l', hem='robe_d', jag=.025)
+    # Wide leather belt and a hanging set of carved bone charms.
+    B.loft('belt', tsec, [.965,1.035], TORSO_ANG, 'leather_d', rig.torso, ts=.028)
+    hb = B.cast_radial(['belt'],1.0,0)
+    if hb is not None:
+        B.decal('belt',['belt'],hb,rrect(.060,.052,.18),'antler_l',offset=.002,thick=.008)
+        B.decal('belt',['belt'],hb,rrect(.035,.028,.12),'leather_d',offset=.011)
+    for k in range(3):
+        top=np.array([-.10+.052*k,-.154,.965])
+        bot=top+np.array([.009,-.012,-(.15+.025*(k%2))])
+        tube_along(B,'charms',[top,bot],[.009,.009],[.009,.009],'wood_d',rig.torso,X,n=4)
+        strand(B,'charms',[bot,bot+np.array([0,-.008,-.045]),bot+np.array([0,0,-.09])],
+               [.023,.027,0],[.018,.020,0],'fur',wsk,-Y)
+    # Overlapping leaf mantle, with sculpted central ridges and a broad shoulder outline.
+    for row,(z,n,length,width) in enumerate(((1.37,10,.19,.065),(1.31,12,.20,.063))):
         for k in range(n):
-            a = k * 360.0 / n + (11 if z > 1.4 else 0)
-            p, _ = tsec.ring(z, [a], t)
-            c = p[0] + np.array([0, 0, 0.01 * math.sin(math.radians(a)) ** 2])
-            gomo(B, 'fur', c, np.array(r) * (1 + 0.15 * ((k * 7) % 3 - 1) / 1.0), 'fur' if (k + int(z * 10)) % 3 else 'fur_d', rig.torso,
-                 seed=sd + k, jitter=0.1)
-    # broche de folha na frente
-    h = B.cast(['fur'], np.array([0.0, -0.6, 1.36]), Y)
-    if h is not None:
-        B.decal('fur', ['fur'], h, leaf(0.07, 0.034, 90), 'leaf', offset=0.003, thick=0.004)
-    # ---- braços: manga larga com punho de folhas, mão esquerda aberta, direita no cajado
-    ss = [0.09, 0.15, 0.22, 0.30, 0.41, 0.47, 0.52, 0.52, 0.56, 0.635]
-    ts = [0.012, 0.012, 0.013, 0.015, 0.02, 0.026, 0.032, 0.0, 0.0, 0.0]
-    cols = ['robe', 'robe', 'robe', 'robe', 'robe', 'leaf', 'leaf_d', 'skin', 'skin']
-    bracos(B, S, rig, ss, ts, cols)
-    build_hand(B, S, rig, 1, 'skin', k=HK)
-    grip_hand(B, rig, S, -1, 'skin', k=HK)
-    gem = build_staff(B)
-    # ---- pernas por baixo do vestido e sandálias de couro
-    pernas(B, S, rig, [0.96, 0.86, 0.73, 0.60, 0.485, 0.38, 0.25, 0.14, 0.09], 0.0, ['robe_d'] * 6 + ['skin', 'skin'],
-           'leather', 'sole', cano=0.09)
-    # ---- cabeça: cabelo prateado longo, coroa de chifres com folhas e flores
-    hsec, base, sc, hp = cabeca(B, rig, S, 'brow')
-    calota(B, rig, hsec, 'hair', frente=0.222, lado=0.13, nuca=0.05, grossura=0.012)
-    hw = rig.bone('Head')
-    wc = peso_cabelo(rig, S)
-    centro = hp(0, 0.0, 0.16)
-    for k, phi in enumerate((96, 114, 132, 150, 166, 180, 194, 210, 228, 246, 264)):
-        a = math.radians(phi)
-        rd = np.array([math.sin(a), -math.cos(a), 0.0])
-        h = B.cast_radial(['head'], centro[2], phi, (0, 0))
-        raiz = h[0] - rd * 0.012 if h is not None else centro + rd * 0.09
-        comp = 0.36 if 140 < phi < 220 else 0.3
-        p1 = raiz + rd * 0.035 - Z * comp * 0.3
-        p2 = raiz + rd * (0.05 + 0.012 * (k % 2)) + np.array([0, 0.03, 0]) - Z * comp * 0.66
-        p3 = raiz + rd * (0.04 + 0.01 * (k % 3)) + np.array([0, 0.05, 0]) - Z * comp
-        strand(B, 'hair', [raiz, p1, p2, p3], [0.07, 0.066, 0.056, 0], [0.03, 0.028, 0.024, 0], 'hair_d' if k % 3 == 1 else 'hair', wc, rd)
-    for side in (1, -1):
-        r0 = hp(side * 0.09, 0.025, 0.165)
-        strand(B, 'hair', [r0, r0 + np.array([side * 0.03, -0.01, -0.12]), r0 + np.array([side * 0.045, -0.04, -0.23]),
-                           r0 + np.array([side * 0.04, -0.06, -0.33])], [0.04, 0.04, 0.034, 0], [0.022, 0.022, 0.02, 0], 'hair_l', wc,
-               np.array([side * 1.0, -0.2, 0.0]))
-    for c, r, sd in (((0.0, 0.03, 0.245), (0.06, 0.06, 0.035), 91), ((0.05, -0.03, 0.232), (0.036, 0.04, 0.03), 92),
-                     ((-0.05, -0.03, 0.232), (0.036, 0.04, 0.03), 93)):
-        gomo(B, 'hair', hp(*c), np.array(r) * sc, 'hair_d' if sd == 91 else 'hair', hw, seed=sd)
-    build_antlers(B, hp, hw, sc)
-    EXTRA_BONES[:] = [('Cajado', tuple(G), tuple(G + np.array([0.0, -0.25, 0.0])), 'RightHand')]
-    return B, dict(grip=G, sockets={'GemSocket': ('Cajado', tuple(gem))})
+            phi=360*k/n+(18 if row else 0)
+            a=math.radians(phi); radial=np.array([math.sin(a),-math.cos(a),0.0])
+            base=tsec.ring(z,[phi],.020)[0][0]+Z*.03
+            tip=base+radial*(.10 if abs(math.sin(a))>.6 else .07)-Z*length
+            leaf_plate(B,'leaf_mantle',base,tip,width,radial+Z*.4,
+                       'leaf' if (k+row)%3 else 'leaf_d',rig.torso)
+    # Sleeves and broad leather cuffs. Hands retain their original geometry/locations.
+    Ak=[(.09,.062,.059,.059,0,0,2.6),(.15,.065,.063,.063,0,0,2.6),
+        (.23,.060,.060,.060,0,0,2.6),(.31,.052,.054,.052,0,0,2.6),
+        (.41,.044,.047,.046,0,0,2.6),(.48,.047,.049,.047,0,0,2.6),
+        (.56,.037,.040,.038,0,0,2.6),(.635,.029,.033,.031,0,0,2.6)]
+    for side in (1,-1):
+        build_arm(B,S,rig,side,Ak,[.09,.15,.23,.31,.40,.45,.50,.53,.58,.635],
+                  [.009,.009,.010,.012,.018,.026,.025,.008,.008,.004],
+                  ['fur','fur','fur','fur','fur_d','fur','fur_d','leather','leather'],'skin')
+    build_hand(B,S,rig,1,'skin',k=HK)
+    grip_hand(B,rig,S,-1,'skin',k=HK)
+    gem=build_staff(B)
+    pernas(B,S,rig,[.96,.86,.73,.60,.485,.38,.25,.14,.09],.004,
+           ['fur_d']*6+['leather','leather'],'leather','sole',cano=.20)
+    # Weathered male face with a swept silver crown and a sculpted forked beard.
+    sc=1.08
+    hsec,base,hp=build_head(B,rig,S,HEAD_D,sc,dict(skin='skin',eye_k=.96,eye_h=.72,lid='skin_line',
+        nose=[(0,-.099,.185),(.015,-.100,.162),(-.015,-.100,.162),(0,-.146,.113),
+              (.029,-.097,.106),(-.029,-.097,.106),(0,-.116,.096),(0,-.080,.13)]))
+    hw=rig.bone('Head')
+    brow_tufts(B,rig,hp,sc,'hair',z=.184,angle=.20,k=1.18)
+    hair_shell(B,hsec,[v[0]*sc for v in HEAD_D[1:]],
+               hairline(.222*sc,.12*sc,.058*sc,-.012,.022),'hair_d',hw,top_extra=.014)
+    for k,(x,z) in enumerate(((-.07,.23),(-.035,.25),(0,.26),(.035,.245),(.07,.225))):
+        strand(B,'silver_hair',[hp(x,-.025,z),hp(x-.022,-.070,z+.028),hp(x-.040,-.106,z-.038)],
+               [.07,.075,0],[.035,.038,0],'hair' if k%2 else 'hair_l',hw,-Y)
+    for side in (1,-1):
+        for k in range(3):
+            r0=hp(side*(.075+.007*k),.015+.035*k,.19-.025*k)
+            strand(B,'silver_hair',[r0,r0+np.array([side*.035,.025,-.015]),r0+np.array([side*.045,.045,-.10])],
+                   [.065,.062,0],[.032,.029,0],'hair' if k%2 else 'hair_d',hw,np.array([side,0,.3]))
+    beard=[hp(x,y,z) for x,y,z in [(-.083,-.045,.122),(.083,-.045,.122),(-.069,-.109,.089),
+        (.069,-.109,.089),(0,-.14,.081),(-.046,-.137,-.005),(.046,-.137,-.005),(0,-.150,-.10),
+        (0,-.072,.072),(-.062,-.050,.045),(.062,-.050,.045)]]
+    B.hull('silver_beard',beard,'hair_d',hw)
+    for x,l,w in ((-.045,.16,.056),(0,.22,.066),(.045,.17,.055)):
+        strand(B,'silver_beard',[hp(x,-.117,.075),hp(x*.9,-.155,.005),hp(x*.55,-.150,.075-l)],
+               [w,w*.75,0],[.028,.032,0],'hair' if x else 'hair_l',hw,-Y)
+    for side in (1,-1):
+        strand(B,'moustache',[hp(side*.006,-.145,.113),hp(side*.038,-.147,.099),hp(side*.068,-.125,.067)],
+               [.023,.027,0],[.018,.019,0],'hair_l',hw,-Y)
+    EXTRA_BONES[:]=[('Cajado',tuple(G),tuple(G+np.array([0,-.25,0])),'RightHand')]
+    return B,dict(grip=G,sockets={'GemSocket':('Cajado',tuple(gem))})
 
 
 def build_antlers(B, hp, hw, sc):
@@ -160,7 +197,7 @@ def build_staff(B):
         p1 = topo + rd * 0.06 + np.array([0, -0.06, 0])
         p2 = gem_c + rt * 0.062 + np.array([0, -0.01, 0])
         p3 = gem_c + rt * 0.026 + np.array([0, -0.1, 0])
-        strand(B, 'staff', [p0, p1, p2, p3], [0.03, 0.026, 0.02, 0], [0.022, 0.02, 0.016, 0], 'wood_d', w, rd)
+        strand(B, 'staff', [p0, p1, p2, p3], [0.038, 0.032, 0.025, 0], [0.030, 0.026, 0.020, 0], 'wood', w, rd)
     cristal = [gem_c + np.array([0, -0.085, 0]), gem_c + np.array([0, 0.06, 0])]
     for k in range(6):
         a = math.radians(k * 60)

@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "modelos": "node scripts/modelos.mjs"
+    "modelos": "node scripts/modelos.mjs",
+    "verificar:herois": "node scripts/verificar-herois.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^5.3.0",

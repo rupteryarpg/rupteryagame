@@ -477,14 +477,178 @@ def build_legs(B, rig):
         build_shoe(B, S, rig, side, SK, 'boot', SO, 'sole')
 
 
+# ----------------------------------------------------------------------------- playable mage: Rupterya regalia
+# Keep the original sections and sculpt helpers above stable: the Necromancer and
+# other cast modules import them. These pieces belong only to the playable mage.
+def _mage_panel(B, part, pts, color, weight, thickness=0.012):
+    """A closed, faceted cloth panel; the front points look toward -Y."""
+    front = np.asarray(pts, float)
+    B.hull(part, np.vstack((front, front + np.array([0, thickness, 0]))), color, weight)
+
+
+def build_regalia(B, rig):
+    rw = robe_weights(rig)
+    inner = Section((0, 0, 0), Z, X, -Y, T_KEYS)
+    B.loft('torso', inner, [k[0] for k in T_KEYS], TORSO_ANG,
+           lambda i, j: 'trousers' if i < 2 else 'robe_in', rig.torso, cap0='trousers', cap1='skin')
+    neck = Section((0, 0, 0), Z, X, -Y,
+                   [(1.405, .060, .057, .061, 0, -.008, 2.2), (1.565, .056, .053, .056, 0, -.008, 2.2)])
+    B.loft('neck', neck, [1.405, 1.49, 1.565], LIMB_ANG, 'skin', rig.torso)
+
+    # The coat is cut into broad cloth planes, with a clear front split and a
+    # substantial gold facing. The hem clears the boots during locomotion.
+    keys = [(.18, .273, .175, .192, 0, .006, 2.4), (.23, .267, .172, .188, 0, .005, 2.4),
+            (.43, .235, .153, .169, 0, 0, 2.5), (.68, .210, .134, .152, 0, 0, 2.5),
+            (.89, .191, .121, .137, 0, 0, 2.6), (1.04, .179, .119, .117, 0, 0, 2.6),
+            (1.16, .181, .126, .114, 0, 0, 2.6), (1.31, .202, .128, .119, 0, 0, 2.6),
+            (1.42, .217, .110, .119, 0, -.004, 2.6), (1.50, .089, .074, .078, 0, -.01, 2.2)]
+    sec = Section((0, 0, 0), Z, X, -Y, keys)
+    zs = [k[0] for k in keys]
+    openings = [27, 26, 24, 20, 13, 7, 9, 14, 23, 32]
+    rkw = [{'angles':[o, o + 13, 59, 86, 116, 148, 180, 212, 244, 274, 301, 347 - o, 360 - o]}
+           for o in openings]
+    def robe_color(i, j):
+        if i == 0 or j in (0, 11): return 'gold'
+        return 'robe_in' if j in (3, 4, 7, 8) else 'robe'
+    B.loft('robe', sec, zs, None, robe_color, rw, closed=False, ring_kw=rkw)
+    B.loft('robe_lining', sec, [.18, .18, .24], None, 'robe_in', rw,
+           ts=[0, -.016, -.016], closed=False, ring_kw=[rkw[0], rkw[0], rkw[0]])
+    # Stitch the front facings to their inset lining, so the robe is visibly
+    # cloth with thickness rather than a paper sheet at a grazing angle.
+    for end in (0, -1):
+        outside = [sec.ring(z, kw['angles'], 0)[0][end] for z, kw in zip(zs, rkw)]
+        inside = [sec.ring(z, kw['angles'], -.014)[0][end] for z, kw in zip(zs, rkw)]
+        for i in range(len(zs) - 1):
+            B.hull('robe_facing', [outside[i], outside[i+1], inside[i], inside[i+1],
+                                   (outside[i]+outside[i+1])/2 + np.array([0, -.002, 0])], 'gold', rw)
+
+    # A pointed inner tabard is separate geometry, with a broad gold border and
+    # a raised centre fold, matching the strong vertical shape in the concept.
+    _mage_panel(B, 'tabard_trim', [(-.065,-.142,1.08),(.065,-.142,1.08),(.105,-.190,.37),
+                                 (0,-.211,.275),(-.105,-.190,.37)], 'gold', rw, .014)
+    _mage_panel(B, 'tabard', [(-.047,-.157,1.08),(.047,-.157,1.08),(.080,-.204,.40),
+                            (0,-.225,.322),(-.080,-.204,.40)], 'robe', rw)
+    _mage_panel(B, 'tabard_fold', [(0,-.231,.337),(.031,-.219,.426),(.025,-.167,1.055),
+                                 (0,-.174,1.065)], 'tunic', rw, .008)
+
+    # Long cape, formed by three angular panels. It follows the pelvis softly
+    # below the waist so the legs can move without dragging a rigid skirt.
+    def cw(p):
+        if p[2] >= 1.08: return rig.torso(p)
+        leg = rig.leg(1 if p[0] >= 0 else -1)(p)
+        k = .22 * smoothstep(1.08, .24, p[2])
+        return mixw(({'Hips':1.0}, 1-k), (leg, k))
+    for a, b, col in ((-.34,-.105,'cape'),(-.105,.105,'robe_in'),(.105,.34,'cape')):
+        ta, tb = a*.45, b*.45
+        panel = [(ta,.137,1.43),(tb,.137,1.43),(b*.78,.205,.79),(b,.249,.24),
+                 ((a+b)/2,.268,.19),(a,.249,.24),(a*.78,.205,.79)]
+        _mage_panel(B, 'long_cape', panel, col, cw, .017)
+
+    # Two-layer shoulder mantle: large folded corners read from the game's
+    # overhead camera; the small upper layer avoids a spherical shoulder look.
+    for side in (1,-1):
+        p = [(side*.055,-.078,1.515),(side*.177,-.091,1.535),(side*.303,-.083,1.442),
+             (side*.318,-.103,1.368),(side*.228,-.148,1.335),(side*.075,-.143,1.425)]
+        _mage_panel(B,'mantle_gold',p,'gold',rig.torso,.028)
+        p2 = [(side*.057,-.100,1.531),(side*.172,-.112,1.548),(side*.289,-.105,1.455),
+              (side*.298,-.123,1.403),(side*.229,-.168,1.374),(side*.081,-.164,1.450)]
+        _mage_panel(B,'mantle',p2,'cape',rig.torso,.021)
+        _mage_panel(B,'mantle_top',[(side*.065,-.111,1.535),(side*.176,-.103,1.572),
+                                  (side*.273,-.093,1.509),(side*.185,-.131,1.474)],'robe',rig.torso,.018)
+    # Back collar follows the shoulders and joins the long cloak.
+    collar = Section((0,0,0),Z,X,-Y,[(1.43,.220,.107,.133,0,0,2.6),(1.53,.086,.075,.085,0,0,2.2)])
+    B.loft('cape_collar',collar,[1.43,1.50,1.53],[80,110,145,180,215,250,280],'cape',rig.torso,closed=False,ts=.018)
+
+    B.loft('belt',sec,[1.026,1.101],TORSO_ANG,'leather',rig.torso,ts=.018)
+    buckle = [(0,-.161,1.125),(.057,-.160,1.071),(0,-.161,1.016),(-.057,-.160,1.071)]
+    _mage_panel(B,'buckle',buckle,'gold',rig.torso,.022)
+    gem = [(0,-.185,1.109),(.037,-.181,1.071),(0,-.185,1.033),(-.037,-.181,1.071),
+           (0,-.210,1.071),(0,-.161,1.071)]
+    B.hull('buckle_gem',gem,'orb',rig.torso)
+    # Broad leather satchel instead of tiny decorative stars on the robe.
+    box = surface_box(B,'gear',['belt'],1.012,67,(.100,.060,.135),'leather',rig.torso)
+    if box:
+        c,n = box; orient = np.stack([norm(np.cross(Z,n)),n,Z],1)
+        B.box('gear',c+n*.031+Z*.051,(.106,.070,.031),'wood_d',rig.torso,rot=orient)
+        B.box('gear',c+n*.073+Z*.004,(.027,.015,.040),'gold',rig.torso,rot=orient)
+
+
+def build_arcane_hat(B,rig,base,sc):
+    hw = rig.bone('Head'); zc = base[2]+.198*sc
+    angles = np.radians(np.arange(12)*30)
+    rings = [[],[],[],[]]
+    for a in angles:
+        ix,iy = .106*np.sin(a),-.113*np.cos(a)+.004
+        ox,oy = .292*np.sin(a),-.251*np.cos(a)+.018
+        fall = -.020-.030*np.sin(a)+.016*np.cos(2*a)
+        for rr,p in zip(rings,[(ix,iy,zc+.009),(ox,oy,zc+fall+.012),
+                              (ox*.987,oy*.987,zc+fall-.011),(ix*.98,iy*.98,zc-.011)]): rr.append(p)
+    B.loft_pts('hat',[np.asarray(r) for r in rings],
+               [np.array([0,0,zc+.008]),np.array([0,0,zc-.016]),np.array([0,0,zc-.038]),np.array([0,0,zc-.011])],
+               lambda i,j:'robe_in' if i==2 else 'cape' if i==1 else 'robe',hw,closed=True)
+    # Bent polygon crown, with a sharply hooked last segment.
+    path = [np.array([0,.004,zc-.004]),np.array([.014,.013,zc+.115]),np.array([-.016,.027,zc+.236]),
+            np.array([-.083,.047,zc+.320]),np.array([-.166,.033,zc+.326]),np.array([-.214,.014,zc+.279])]
+    radii = [.111,.091,.065,.041,.021]
+    aa = np.radians(np.arange(8)*45+22.5); cr=[]; cc=[]
+    for i,r in enumerate(radii):
+        tangent=norm(path[i+1]-path[i]) if i==0 else norm(norm(path[i+1]-path[i])+norm(path[i]-path[i-1]))
+        u=norm(np.cross(tangent,Y)); v=np.cross(u,tangent)
+        cr.append(np.asarray([path[i]+r*(u*np.cos(a)+v*np.sin(a)) for a in aa])); cc.append(path[i])
+    B.loft_pts('hat',cr,cc,lambda i,j:'cape' if j in (2,3) else 'robe',hw,closed=True,cap1='robe',cap1_pt=path[-1])
+    band=[]
+    for h in (.008,.057):
+        t=(h+.004)/.119; c=path[0]*(1-t)+path[1]*t; r=.111*(1-t)+.091*t+.009
+        band.append(np.asarray([c+np.array([r*np.sin(a),-r*np.cos(a),0]) for a in angles]))
+    B.loft_pts('hat_band',band,[r.mean(0) for r in band],'gold',hw,closed=True)
+    B.hull('hat_buckle',[(0,-.127,zc+.024),(.024,-.120,zc+.040),(0,-.124,zc+.064),(-.024,-.120,zc+.040),
+                         (0,-.143,zc+.041),(0,-.108,zc+.041)],'orb',hw)
+
+
+def build_angular_beard(B,rig,hp,sc):
+    hw=rig.bone('Head')
+    B.hull('beard',[hp(*p) for p in [(0,-.126,.087),(.061,-.105,.099),(-.061,-.105,.099),(.090,-.050,.112),
+           (-.090,-.050,.112),(.074,-.083,.007),(-.074,-.083,.007),(0,-.144,-.047),(0,-.070,.015)]],'beard',hw)
+    for x,w,end in ((0,.074,-.245),(.043,.055,-.172),(-.043,.055,-.184)):
+        strand(B,'beard',[hp(x,-.124,.022),hp(x*.95,-.159,-.073),hp(x*.72,-.162,end*.73),hp(x*.48,-.150,end)],
+               [w*sc,w*.86*sc,w*.58*sc,0],[.039*sc,.033*sc,.027*sc,0],'beard',hw,np.array([0,-1,.13]))
+    for side in (1,-1):
+        strand(B,'beard',[hp(side*.086,-.015,.171),hp(side*.093,-.053,.095),hp(side*.071,-.105,.024)],
+               [.031*sc,.042*sc,0],[.025*sc,.032*sc,0],'hair',hw,np.array([side,-.6,0]))
+        strand(B,'beard',[hp(side*.003,-.137,.103),hp(side*.035,-.140,.097),hp(side*.065,-.120,.061)],
+               [.032*sc,.031*sc,0],[.022*sc,.022*sc,0],'beard',hw,np.array([0,-1,.12]))
+
+
+def build_crystal_staff(B,G):
+    w=lambda p:{'RightHand':1.0}
+    pts=[G+np.array(p) for p in [(0,1.12,0),(.008,.77,.004),(-.006,.40,-.004),(0,.07,0),
+                                (.002,-.22,0),(.025,-.44,.003),(0,-.59,0)]]
+    tube_along(B,'staff',pts,[.033,.038,.038,.040,.046,.060,.066],[.035,.039,.039,.043,.046,.055,.062],
+               'wood',w,X,n=6,p=2)
+    for a,b,r,col in ((1.06,1.12,.041,'gold'),(-.074,.102,.054,'leather'),(-.54,-.62,.073,'gold')):
+        tube_along(B,'staff',[G+np.array([0,a,0]),G+np.array([0,b,0])],[r,r],[r,r],col,w,X,n=6,p=2)
+    c=G+np.array([0,-.80,0])
+    # Three angular gold arms cradle a six-sided, double-pointed crystal.
+    for deg in (0,120,240):
+        a=np.radians(deg); d=np.array([np.cos(a),0,np.sin(a)])
+        p=[G+np.array([0,-.58,0])+d*.015,G+np.array([0,-.67,0])+d*.105,
+           c+np.array([0,-.015,0])+d*.106,c+np.array([0,-.090,0])+d*.078]
+        tube_along(B,'staff',p,[.053,.045,.038,.022],[.042,.038,.032,.020],'gold',w,d,n=4,p=3)
+    crystal=[c+np.array([0,-.148,0]),c+np.array([0,.125,0])]
+    for dy,r in ((-.032,.074),(.046,.067)):
+        crystal += [c+np.array([r*np.cos(a),dy,r*np.sin(a)]) for a in np.radians(np.arange(6)*60+30)]
+    B.hull('orb',crystal,'orb',w)
+    return c
+
+
 def build():
     B, rig = Builder(), Rig(S)
-    build_body(B, rig)
+    build_regalia(B, rig)
     G = build_arms(B, rig)
-    orb_c = build_staff(B, G)
+    orb_c = build_crystal_staff(B, G)
     build_legs(B, rig)
     hsec, base, sc, hp = build_head(B, rig)
-    build_beard(B, rig, hp, sc)
+    build_angular_beard(B, rig, hp, sc)
     build_hair(B, rig, hp, sc, hsec)
-    build_hat(B, rig, base, sc, hsec)
+    build_arcane_hat(B, rig, base, sc)
     return B, dict(orb=orb_c, grip=G)

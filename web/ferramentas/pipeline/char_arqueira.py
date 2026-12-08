@@ -1,4 +1,4 @@
-"""Arqueira (estilo Synty, câmera de cima): arco longo na mão esquerda, aljava nas costas, trança ruiva no ombro.
+"""Arqueira da prancha Rupterya: pele marrom, cabelo escuro preso e capa verde comprida com capuz abaixado.
 Clipes: Idle, Walk, Run, Aim (mira, flecha encaixada), Shoot (solta, pega outra na aljava e encaixa), Recuo (atira e salta
 para trás), Leque (cinco flechas em leque), Chuva (atira para o céu), Hit, Die (larga o arco).
 Ossos extras: 'Arco' (filho da LeftHand) e 'Corda' (filho do Arco: o meio da corda, que a mão direita puxa).
@@ -11,19 +11,19 @@ from wizard import strand, gomo, tube_along
 from toolkit import grip_hand, grip_point, Pose, interp, kpose, drop_item
 from wanims import WBASE
 from anims import WALK, RUN
-from char_goblin import strap_band
-from feminino import (S_F, T_F, HSC_F, tronco, cabeca, calota, capinha, bracos, pernas, peso_cabelo, tranca, saia_pesos)
+from char_goblin import strap_band, flap
+from feminino import (S_F, T_F, HSC_F, tronco, cabeca, calota, capinha, bracos, pernas, peso_cabelo, saia_pesos)
 from herois_pose import Poser
 
 NAME = 'Arqueira'
 PAL = {
-    'skin': '#e3ab84', 'skin_line': '#b97c5a', 'lips': '#b65a4e', 'mouth': '#6e3a33', 'brow': '#7a3418',
+    'skin': '#b77c50', 'skin_line': '#825034', 'lips': '#96513d', 'mouth': '#613c30', 'brow': '#302729',
     'eye_white': '#f2eee6', 'eye_dark': '#1d1612',
-    'hair': '#b9532b', 'hair_d': '#8f3c1e', 'hair_l': '#d2723f',
-    'cloak': '#3f6e3a', 'cloak_d': '#2c5029', 'cloak_l': '#5a8d4c',
-    'leather': '#8a5a34', 'leather_d': '#5e3a20', 'shirt': '#e9dfc6', 'shirt_d': '#cdbf9f',
-    'pants': '#4b4030', 'boot': '#6b4428', 'sole': '#2b211b', 'gold': '#dcb24c',
-    'wood': '#9a6638', 'wood_d': '#6a4222', 'string': '#efe7d3', 'fletch': '#f1ece0', 'fletch_r': '#c8372d', 'iron': '#5a5f66',
+    'hair': '#353039', 'hair_d': '#24242c', 'hair_l': '#51444a',
+    'cloak': '#657d36', 'cloak_d': '#3e522a', 'cloak_l': '#8a9d49',
+    'leather': '#997047', 'leather_d': '#584332', 'shirt': '#e3d0a7', 'shirt_d': '#bca17c',
+    'pants': '#594333', 'boot': '#765137', 'sole': '#342a26', 'gold': '#c6b99d',
+    'wood': '#a77748', 'wood_d': '#725034', 'string': '#e6d6b8', 'fletch': '#e9d8bb', 'fletch_r': '#bd986f', 'iron': '#777171',
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
@@ -44,14 +44,24 @@ def build():
     def tcol(i, j):
         if i <= 2:
             return 'pants'
-        if i >= 8:
-            return 'shirt'
-        return 'leather'
+        return 'shirt_d' if j in (3, 4, 11, 12) else 'shirt'
     tsec = tronco(B, rig, tcol)
-    # barra da túnica (couro) por cima do quadril, abrindo nas coxas
+    # Túnica de linho curta, com painéis separados por cima da calça e colete de couro.
     ksec = Section((0, 0, 0), Z, X, -Y, [(0.74, 0.19, 0.13, 0.145, 0, 0, 2.6), (0.86, 0.172, 0.104, 0.118, 0, 0, 2.6),
                                          (1.0, 0.156, 0.092, 0.104, 0, 0, 2.6)])
-    B.loft('tunic', ksec, [0.74, 0.78, 0.88, 1.0], TORSO_ANG, lambda i, j: 'leather_d' if i == 0 else 'leather', saia_pesos(rig, S, 0.08))
+    B.loft('tunic', ksec, [0.74, 0.78, 0.88, 1.0], TORSO_ANG, lambda i, j: 'shirt_d' if i == 0 else 'shirt', saia_pesos(rig, S, 0.08))
+    fw = saia_pesos(rig, S, .1)
+    for side in (1, -1):
+        # Dois panos centrais compridos deixam os flancos/couro visíveis.
+        flap(B, 'tunic', (side * .057, -.114, .98), (side * .067, -.16, .68), .047, .042, .012,
+             'shirt' if side > 0 else 'shirt_d', fw)
+        h = B.cast_radial(['torso'], 1.17, side * 43)
+        B.decal('jerkin', ['torso'], h, [(-.068, -.12), (.062, -.12), (.062, .15), (.020, .20), (-.057, .10)],
+                'leather', offset=.006, thick=.012)
+        # Reforço angular na cintura, recortado como na prancha.
+        B.hull('hip_leather', [np.array([side * x, y, z]) for x, y, z in
+                              [(.115, -.09, .997), (.184, -.055, .94), (.206, -.095, .78),
+                               (.127, -.145, .82), (.13, -.065, .94), (.19, -.078, .80)]], 'leather', fw)
     # cinto com fivela e bolsinha
     B.loft('belt', tsec, [0.985, 1.035], TORSO_ANG, 'leather_d', rig.torso, ts=0.03)
     h = B.cast_radial(['belt'], 1.01, 0)
@@ -63,13 +73,14 @@ def build():
         R = np.stack([norm(np.cross(Z, Nh)), Nh, Z], 1)
         B.box('belt', H + Nh * 0.03 - Z * 0.03, (0.075, 0.045, 0.08), 'leather', rig.torso, rot=R)
         B.box('belt', H + Nh * 0.054 - Z * 0.006, (0.078, 0.012, 0.04), 'leather_d', rig.torso, rot=R)
-    # laço do corpete (três cruzes douradas)
-    for z in (1.08, 1.13, 1.18):
-        h = B.cast_radial(['torso'], z, 0)
-        B.decal('torso', ['torso'], h, [(-0.014, -0.002), (0.014, 0.004), (0.014, 0.002), (-0.014, -0.004)], 'gold', offset=0.0012)
-        B.decal('torso', ['torso'], h, [(-0.014, 0.004), (0.014, -0.002), (0.014, -0.004), (-0.014, 0.002)], 'gold', offset=0.0012)
-    # capa curta verde com fecho dourado e o capuz caído nas costas
-    capinha(B, rig, tsec, 'cloak', 'cloak_d', z0=1.25, bojo=0.08)
+    # Capa de viagem: gola de ombros e corpo longo em grandes dobras triangulares.
+    build_cloak(B, rig)
+    capinha(B, rig, tsec, 'cloak', 'cloak_d', z0=1.285, bojo=0.06, t0=.033, gola=1.464)
+    for side in (1, -1):
+        B.hull('cape', [np.array([side * x, y, z]) for x, y, z in
+                       [(.046, -.069, 1.441), (.173, -.09, 1.393), (.248, -.079, 1.315),
+                        (.142, -.147, 1.302), (.05, -.098, 1.389), (.166, -.066, 1.366)]],
+               'cloak_l' if side > 0 else 'cloak', rig.torso)
     h = B.cast_radial(['cape'], 1.43, 0)
     B.decal('cape', ['cape'], h, [(0.0, 0.018), (0.016, 0.0), (0.0, -0.018), (-0.016, 0.0)], 'gold', offset=0.001, thick=0.006)
     hw = lambda p: {'Spine2': 0.5, 'Neck': 0.5}
@@ -77,46 +88,100 @@ def build():
              (-0.07, 0.15, 1.45), (0.07, 0.15, 1.45), (-0.05, 0.1, 1.5), (0.05, 0.1, 1.5), (0.0, 0.13, 1.27)]
     B.hull('hood', [np.array(p) for p in capuz], 'cloak', hw)
     gomo(B, 'hood', np.array([0.0, 0.155, 1.4]), (0.07, 0.03, 0.05), 'cloak_d', hw, seed=3, jitter=0.06)
-    # alça da aljava atravessando o peito (ombro direito -> quadril esquerdo)
-    strap_band(B, 'strap', ['torso', 'cape', 'belt'], [(1.36, -38), (1.28, -16), (1.19, 8), (1.1, 30), (1.02, 48)], 0.03, 'leather_d', rig.torso)
+    # Duas correias largas recortam o linho claro; a principal sustenta a aljava.
+    strap_band(B, 'strap', ['torso', 'jerkin', 'cape', 'belt'], [(1.36, -38), (1.28, -16), (1.19, 8), (1.1, 30), (1.02, 48)],
+               .044, 'leather_d', rig.torso, thick=.011)
+    strap_band(B, 'strap', ['torso', 'jerkin', 'cape', 'belt'], [(1.33, 36), (1.26, 18), (1.17, -6), (1.08, -30)],
+               .031, 'leather', rig.torso, thick=.009)
     # aljava nas costas (presa no Spine2), com flechas de penas brancas e vermelhas
     build_quiver(B)
-    # ---- braços: manga dobrada no cotovelo, braçadeira no antebraço esquerdo, luva na mão direita
-    ss = [0.09, 0.15, 0.22, 0.29, 0.29, 0.34, 0.41, 0.47, 0.56, 0.64]
-    ts = [0.010, 0.010, 0.011, 0.013, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
-    cols = ['shirt', 'shirt', 'shirt', 'shirt_d', 'skin', 'skin', 'skin', 'skin', 'skin']
+    # ---- braços descobertos sob a capa e braçadeiras de couro em ambos os punhos.
+    ss = [0.09, 0.15, 0.205, 0.215, 0.22, 0.34, 0.41, 0.47, 0.56, 0.64]
+    ts = [0.010, 0.010, 0.008, 0.008, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+    cols = ['shirt', 'shirt', 'shirt_d', 'shirt_d', 'skin', 'skin', 'skin', 'skin', 'skin']
     bracos(B, S, rig, ss, ts, cols)
-    bsec = Section((0, 0, S['arm_z']), X, Z, -Y, [(0.47, 0.044, 0.046, 0.045, 0, 0, 2.6), (0.60, 0.036, 0.04, 0.039, 0, 0, 2.6)])
-    B.loft('bracer', bsec, [0.47, 0.6], LIMB_ANG, 'leather_d', rig.arm(1), ts=0.008)
-    for s in (0.505, 0.565):
-        B.loft('bracer', bsec, [s, s + 0.012], LIMB_ANG, 'gold', rig.arm(1), ts=0.012)
+    for side in (1, -1):
+        bsec = Section((0, 0, S['arm_z']), side * X, Z, -Y,
+                       [(0.465, 0.044, 0.046, 0.045, 0, 0, 2.8), (0.61, 0.036, 0.04, 0.039, 0, 0, 2.8)])
+        B.loft('bracer', bsec, [0.465, .49, .57, .61], LIMB_ANG,
+               lambda i, j: 'leather' if j % 3 == 0 else 'leather_d', rig.arm(side), ts=.008)
+        for s in (.487, .575):
+            B.loft('bracer', bsec, [s, s + .018], LIMB_ANG, 'leather', rig.arm(side), ts=.014)
     grip_hand(B, rig, S, 1, 'skin', k=HK)
     grip_hand(B, rig, S, -1, 'leather', k=HK)
     build_bow(B)
-    # ---- pernas: calça escura, bota alta de cano dobrado
+    # ---- pernas: calça castanha e botas altas com punhos pontudos e correias.
     pernas(B, S, rig, [0.96, 0.86, 0.73, 0.60, 0.485, 0.38, 0.34, 0.34, 0.14, 0.09], [0, 0, 0, 0, 0, 0, 0, 0.018, 0.012, 0.012],
            ['pants'] * 6 + ['boot', 'boot', 'boot'], 'boot', 'sole', cano=0.32)
     for side in (1, -1):
         lsec = Section((side * S['leg_x'], 0, 0), Z, side * X, -Y, [(0.33, 0.064, 0.064, 0.066, 0.006, 0.003, 2.4),
                                                                    (0.39, 0.066, 0.066, 0.068, 0.006, 0.003, 2.4)])
         B.loft('boot', lsec, [0.33, 0.39], LIMB_ANG, 'leather', rig.leg(side), ts=0.026)
-    # ---- cabeça: ruiva, franja de lado, trança sobre o ombro esquerdo
+        x = side * S['leg_x']
+        B.hull('boot', [np.array([x + dx, y, z]) for dx, y, z in
+                       [(-.075, -.06, .40), (0, -.085, .445), (.075, -.06, .40), (.066, -.094, .35),
+                        (0, -.108, .375), (-.066, -.094, .35), (0, -.045, .375)]], 'leather', rig.leg(side))
+        B.loft('boot', lsec, [.17, .194], LIMB_ANG, 'leather', rig.leg(side), ts=.01)
+    # ---- cabeça: pele marrom, franja angular e rabo de cavalo escuro preso alto.
     hsec, base, sc, hp = cabeca(B, rig, S, 'brow')
-    calota(B, rig, hsec, 'hair', frente=0.214, lado=0.118, nuca=0.06, grossura=0.02)
+    calota(B, rig, hsec, 'hair_d', frente=0.214, lado=0.14, nuca=0.115, grossura=0.02)
     hw = rig.bone('Head')
     for k, (x0, x1, z1) in enumerate(((0.03, -0.055, 0.205), (0.005, -0.075, 0.19), (-0.02, -0.088, 0.168))):
         strand(B, 'hair', [hp(x0, -0.085, 0.262), hp((x0 + x1) / 2, -0.112, 0.235), hp(x1, -0.108, z1)],
                [0.05 * sc, 0.045 * sc, 0], [0.022 * sc, 0.02 * sc, 0], 'hair_l' if k == 1 else 'hair', hw, np.array([0, -1.0, 0.25]))
-    for c, r, sd in (((0.0, 0.06, 0.25), (0.07, 0.06, 0.05), 31), ((0.05, 0.03, 0.235), (0.045, 0.05, 0.045), 32),
-                     ((-0.05, 0.03, 0.235), (0.045, 0.05, 0.045), 33)):
-        gomo(B, 'hair', hp(*c), np.array(r) * sc, 'hair', hw, seed=sd)
+    for side in (1, -1):
+        B.hull('hair', [hp(side * x, y, z) for x, y, z in
+                       [(.012, -.055, .267), (.077, -.028, .243), (.089, .047, .21),
+                        (.047, .11, .25), (.003, .073, .285), (.055, .029, .285)]],
+               'hair_l' if side < 0 else 'hair', hw)
     wc = peso_cabelo(rig, S)
-    caminho = [hp(0.07, 0.035, 0.105), np.array([0.105, 0.0, 1.44]), np.array([0.13, -0.07, 1.385]),
-               np.array([0.125, -0.115, 1.31]), np.array([0.112, -0.128, 1.22]), np.array([0.104, -0.124, 1.15])]
-    tranca(B, 'braid', caminho, 0.034, 'hair', wc, seed=40, fim=('leather_d', 'hair_l'))
+    tie = hp(.018, .126, .235)
+    gomo(B, 'hair_tie', tie, (.028, .024, .026), 'leather', hw, seed=40, jitter=0)
+    # Três prismas amplos substituem os muitos gomos da antiga trança ruiva.
+    path = [tie, hp(.028, .177, .244), hp(.034, .206, .16), np.array([.045, .247, 1.52]), np.array([.070, .246, 1.395])]
+    strand(B, 'ponytail', path, [.068, .095, .087, .062, 0], [.055, .071, .063, .042, 0], 'hair', wc, Y)
+    strand(B, 'ponytail', [path[1] + X * .022, path[2] + X * .026, path[3] + X * .025, path[4] + X * .018],
+           [.035, .04, .032, 0], [.025, .03, .022, 0], 'hair_l', wc, Y)
     EXTRA_BONES[:] = [('Arco', tuple(GL), tuple(GL + np.array([0, -0.2, 0])), 'LeftHand'),
                       ('Corda', tuple(NOCK0), tuple(NOCK0 + np.array([-0.1, 0, 0])), 'Arco')]
     return B, dict(grip=GL, sockets={'Nock': ('Corda', tuple(NOCK0)), 'ArrowRest': ('Arco', tuple(REST))})
+
+
+def build_cloak(B, rig):
+    """Pano duplo com quatro dobras largas; o peso desce para o quadril sem prender os braços."""
+    def weight(p):
+        t = smoothstep(1.27, .94, p[2])
+        return mixw((rig.torso(p), 1 - t), ({'Hips': 1.0}, t))
+
+    rows = [(1.405, .18, .123), (1.18, .226, .17), (.865, .268, .22), (.47, .285, .265)]
+    coords = []
+    for row, (z, width, y) in enumerate(rows):
+        ring = []
+        for col, u in enumerate((-1, -.5, 0, .5, 1)):
+            # Cada vértice longitudinal é uma crista ou vale, sem subdivisões supérfluas.
+            fold = (.006, .036, -.004, .033, .002)[col]
+            hem = (.035, -.012, .028, .077, .13)[col] if row == 3 else 0
+            ring.append(np.array([u * width, y + fold, z + hem]))
+        coords.append(ring)
+    ids = [[[B.v(p + Y * offset, weight(p)) for p in row] for row in coords] for offset in (-.005, .005)]
+    for side in range(2):
+        outward = Y if side else -Y
+        for row in range(len(rows) - 1):
+            for col in range(4):
+                a, b = ids[side][row][col:col + 2]
+                d, c = ids[side][row + 1][col:col + 2]
+                for tri in ((a, b, c), (a, c, d)):
+                    p = [B.V[i] for i in tri]
+                    face = list(tri)
+                    if np.dot(np.cross(p[1] - p[0], p[2] - p[0]), outward) < 0:
+                        face.reverse()
+                    color = 'cloak_d' if side == 0 else ('cloak_l' if col in (0, 2) else 'cloak')
+                    B.f(face, color, 'cape_long')
+    perimeter = [(0, c) for c in range(5)] + [(r, 4) for r in range(1, 4)] + \
+                [(3, c) for c in range(3, -1, -1)] + [(r, 0) for r in range(2, 0, -1)]
+    for i, (r, c) in enumerate(perimeter):
+        rr, cc = perimeter[(i + 1) % len(perimeter)]
+        B.f([ids[0][r][c], ids[0][rr][cc], ids[1][rr][cc], ids[1][r][c]], 'cloak_d', 'cape_long')
 
 
 def build_bow(B):
@@ -142,7 +207,8 @@ def build_bow(B):
 
 def build_quiver(B):
     w = lambda p: {'Spine2': 1.0}
-    qa, qb = np.array([0.11, 0.148, 0.96]), np.array([-0.095, 0.158, 1.43])
+    # Deslocada para fora da nova capa: sem interseção na nuca ou no corpo do estojo.
+    qa, qb = np.array([0.11, 0.225, 0.99]), np.array([-0.105, 0.214, 1.43])
     d = norm(qb - qa)
     tube_along(B, 'quiver', [qa, qa + (qb - qa) * 0.5, qb], [0.1, 0.112, 0.118], [0.09, 0.1, 0.104], 'leather', w, Y, n=8, p=2.0)
     tube_along(B, 'quiver', [qb - d * 0.03, qb + d * 0.012], [0.13, 0.13], [0.116, 0.116], 'leather_d', w, Y, n=8, p=2.0)

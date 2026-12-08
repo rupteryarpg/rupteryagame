@@ -104,6 +104,7 @@ button.on{background:var(--osso);color:var(--breu)}
 #bolsaBtn kbd,#montarBtn kbd{font:800 11px "Alegreya Sans",sans-serif;color:#a9a18e;border:1px solid var(--borda);border-radius:4px;padding:0 4px;margin-left:2px}
 #ouroHud{display:flex;align-items:center;gap:2px;color:#ffd36a;font-weight:800}#ouroHud .ic{width:22px;height:22px}
 .ic{display:inline-block;background-image:var(--atlas);background-repeat:no-repeat;background-size:var(--atlas-tam,800% 700%)}
+.ic-heroi{--atlas:var(--retratos);--atlas-tam:var(--retratos-tam)}
 .hab .mc{position:absolute;right:4px;top:3px;font:800 10px "Alegreya Sans",sans-serif;color:#8cc4ff}
 .hab.semMana .ico{filter:grayscale(1) brightness(.6)}.hab.semMana .mc{color:#ff8a7a}
 .tb.semMana{opacity:.5}

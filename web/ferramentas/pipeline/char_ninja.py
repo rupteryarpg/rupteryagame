@@ -1,5 +1,5 @@
-"""Ninja (estilo Synty, câmera de cima): capuz e máscara pretos (só os olhos de fora), gi escuro, braçadeiras de ferro
-com cravos, caneleiras e tabi. Tantō na mão direita (pegada normal) e kunai na esquerda (pegada invertida), como na
+"""Ninja da prancha Rupterya: cabelo escuro preso, máscara e lenço ameixa, gi azul-noturno, placas facetadas
+nos ombros e antebraços, abas de tecido e tabi. Tantō na mão direita (pegada normal) e kunai na esquerda (pegada invertida), como na
 referência: o kunai alto na frente do peito e o tantō baixo, apontando para o chão.
 Clipes: Idle, Walk, Run (a pose da referência), Stab1, Stab2, Stab3 (combo de adagas), Dash (corrida em linha com corte),
 Poison (passa veneno nas lâminas), Vanish (selo de mão e afunda no chão), Ambush (a sombra sai do chão pulando e crava as
@@ -10,7 +10,7 @@ import math
 import os
 import numpy as np
 from builder import Builder, Section, X, Y, Z, norm, smoothstep, mixw
-from characters import Rig, LIMB_ANG, TORSO_ANG, HEAD_ANG, shoe_key, build_shoe, build_leg, build_arm, hair_shell
+from characters import Rig, LIMB_ANG, TORSO_ANG, HEAD_ANG, shoe_key, build_shoe, build_leg, build_arm, hair_shell, hairline
 from wizard import strand, gomo, tube_along
 from toolkit import build_head, brow_tufts, grip_hand, grip_point, shell, Pose, interp, kpose, drop_item
 from wanims import WBASE
@@ -20,12 +20,12 @@ from herois_pose import Poser
 
 NAME = 'Ninja'
 PAL = {
-    'skin': '#c99066', 'skin_line': '#8f5a3c', 'brow': '#17120f', 'eye_white': '#f2eee6', 'eye_dark': '#1d1612',
-    'gi': '#31333b', 'gi_d': '#25272d', 'gi_l': '#4a4e58',
-    'hood': '#2b2d34', 'hood_d': '#1f2026',
-    'sash': '#4d3f6b', 'sash_d': '#342a4c',
-    'plate': '#7f858f', 'plate_d': '#5c616a', 'plate_l': '#a9afb8', 'spike': '#d6dbe2',
-    'glove': '#232429', 'wrap': '#3e414a', 'wrap_d': '#2d2f36',
+    'skin': '#c89d75', 'skin_line': '#936946', 'brow': '#24212c', 'eye_white': '#f2eee6', 'eye_dark': '#1d1612',
+    'gi': '#34384f', 'gi_d': '#25283c', 'gi_l': '#50536b',
+    'hood': '#63536f', 'hood_d': '#453b54', 'hair': '#292433', 'hair_l': '#454052',
+    'sash': '#875d78', 'sash_d': '#624257',
+    'plate': '#656176', 'plate_d': '#414154', 'plate_l': '#8d839c', 'spike': '#d6dbe2',
+    'glove': '#35313d', 'wrap': '#61596d', 'wrap_d': '#423b4e',
     'tabi': '#2c2e35', 'sole': '#17181b',
     'blade': '#dfe4ea', 'blade_d': '#98a1ad', 'grip': '#2a2430', 'grip_l': '#665286', 'guard': '#3f424a', 'ring': '#8c939d',
 }
@@ -73,9 +73,16 @@ def build():
     B.loft('torso', tsec, [k[0] for k in T], TORSO_ANG, lambda i, j: 'gi_d' if i <= 2 else 'gi', rig.torso, cap0='gi_d', cap1='hood')
     nsec = Section((0, 0, 0), Z, X, -Y, [(S['neck_z'] - 0.05, 0.062, 0.058, 0.061, 0, -0.008, 2.2),
                                          (S['head_z'] + 0.02, 0.057, 0.053, 0.056, 0, -0.008, 2.2)])
-    B.loft('neck', nsec, [S['neck_z'] - 0.05, S['neck_z'] + 0.03, S['head_z'] + 0.02], LIMB_ANG, 'hood', rig.torso)
+    B.loft('neck', nsec, [S['neck_z'] - 0.05, S['neck_z'] + 0.03, S['head_z'] + 0.02], LIMB_ANG, 'sash_d', rig.torso)
     # o capuz entra na gola do gi: um rolo escuro em volta do pescoço
-    B.loft('cowl', nsec, [S['neck_z'] - 0.045, S['neck_z'] + 0.025], LIMB_ANG, 'hood_d', rig.torso, ts=0.02)
+    B.loft('cowl', nsec, [S['neck_z']-.07,S['neck_z']-.02,S['neck_z']+.035], LIMB_ANG,
+           lambda i,j:'sash_d' if i==0 else 'sash', rig.torso, ts=[.049,.057,.028])
+    # Folded scarf spreads over the collarbones; its pointed front is a modeled volume.
+    B.hull('scarf', [(-.16,-.108,1.44),(.16,-.108,1.44),(-.09,-.158,1.37),
+                     (.075,-.170,1.31),(.15,-.13,1.405),(-.14,-.13,1.405),
+                     (0,-.190,1.39),(0,-.099,1.40)], 'sash', rig.torso)
+    B.hull('scarf_fold', [(-.13,-.139,1.42),(.13,-.139,1.42),(.08,-.176,1.365),
+                         (0,-.192,1.388),(-.12,-.125,1.42),(.12,-.125,1.42)], 'sash_d', rig.torso)
     # gi fechado do quadril à gola, barra mais escura
     zs = [0.86, 0.93, 1.0, 1.08, 1.18, 1.29, 1.38, 1.45, 1.488]
     shell(B, 'gi', tsec, zs, [0.03, 0.026, 0.018, 0.016, 0.016, 0.015, 0.014, 0.013, 0.011], [0] * 9, 'gi', rig.torso,
@@ -126,13 +133,41 @@ def build():
         aw = rig.arm(side)
         B.loft('bracer', bsec, [0.468, 0.482, 0.62, 0.636], LIMB_ANG, lambda i, j: 'plate_d' if i != 1 else 'plate', aw,
                ts=[0.006, 0.012, 0.012, 0.006])
-        # cravos no dorso do antebraço (para cima no repouso), inclinados para o cotovelo
-        for s in (0.505, 0.555, 0.603):
-            r = 0.052 + 0.012 - (s - 0.47) * 0.06
-            c = np.array([side * s, 0.0, S['arm_z'] + r - 0.004])
-            tip = c + np.array([-side * 0.014, 0.0, 0.04])
-            B.hull('spikes', [c + np.array([dx, dy, 0]) for dx in (-0.011, 0.011) for dy in (-0.011, 0.011)] + [tip], 'spike', aw)
+        # Three broad lamellar plates replace the old spikes.
+        for k, xx in enumerate((.498,.55,.603)):
+            zc=S['arm_z']+.061-(xx-.47)*.055
+            B.hull('bracer_lames', [np.array([side*(xx+dx),dy,zc+dz])
+                    for dx,dy,dz in [(-.027,-.044,0),(.027,-.041,0),(-.027,.044,0),(.027,.041,0),
+                                     (-.021,-.034,.018),(.024,-.031,.018),(-.021,.034,.018),(.024,.031,.018)]],
+                   'plate' if k%2 else 'plate_l', aw)
         grip_hand(B, rig, S, side, 'glove', k=HK)
+    # Angular shoulder guards in two overlapping planes, each following its arm joint.
+    for side in (1,-1):
+        L='Left' if side>0 else 'Right'
+        sw=lambda p,L=L:{L+'Arm':.6,L+'Shoulder':.4}
+        for k in range(2):
+            dx=.057*k; dz=-.055*k
+            points=[(.13,-.09,1.46),(.13,.09,1.46),(.26,-.09,1.44),(.26,.09,1.44),
+                    (.18,0,1.525),(.29,0,1.39),(.18,-.075,1.50),(.18,.075,1.50)]
+            B.hull('shoulder_plate',[np.array([side*(x+dx),y,z+dz]) for x,y,z in points],
+                   'plate' if k==0 else 'plate_d',sw)
+    # Split lower coat panels make the new silhouette recognizable from the game camera.
+    def coat_panel(part, top, bottom, w_top, w_bottom, thick, color, side):
+        top, bottom = np.asarray(top), np.asarray(bottom)
+        centers, rings = [], []
+        for u in (0.0, .13, .26, .62, 1.0):
+            center = top * (1 - u) + bottom * u
+            width = w_top * (1 - u) + w_bottom * u
+            centers.append(center)
+            rings.append([center + np.array([dx * width, dy * thick / 2, 0])
+                          for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        B.loft_pts(part, rings, centers, color, rig.leg(side), cap0=color, cap1=color)
+    for side in (1,-1):
+        # The split panels track their corresponding thigh through every stride.
+        # A two-leg average makes a planted skirt that intersects the lead leg.
+        coat_panel('coat_panel',(side*.108,-.13,.98),(side*.17,-.155,.60),.094,.125,.017,
+                   'gi' if side<0 else 'sash_d',side)
+        coat_panel('coat_back',(side*.10,.13,.97),(side*.155,.175,.61),.095,.115,.016,'gi_d',side)
     tip_r = build_tanto(B)
     tip_l = build_kunai(B)
     # ---- pernas: calça larga presa na canela, faixas, caneleiras e joelheiras de ferro, tabi
@@ -168,16 +203,30 @@ def build():
         h = B.cast(['shoe'], np.array([side * S['ankle_x'] - side * 0.012, -0.16, 0.4]), -Z)
         if h is not None:
             seg_decal(B, 'shoe', ['shoe'], h, (0.0, -0.03), (0.0, 0.035), 0.007, 'sole')
-    # ---- cabeça: capuz e máscara pretos, só a faixa dos olhos de fora; sobrancelhas bravas; nó roxo na nuca
-    hsec, base, hp = build_head(B, rig, S, HEAD_C, HSC, dict(skin='skin', eye_k=1.12, eye_h=0.68, lid='skin_line', ears=False))
-    hw = rig.bone('Head')
-    brow_tufts(B, rig, hp, HSC, 'brow', z=0.183, angle=0.5, k=1.12)
-    niveis = [z * HSC for z in (0.0, 0.05, 0.085, 0.108, 0.127, 0.15, 0.175, 0.2, 0.222, 0.245, 0.258, 0.267)]
-    hair_shell(B, hsec, niveis, capuz_t, 'hood', hw, top_extra=-0.006, part='hood')
-    gomo(B, 'hood', hp(0, 0.127, 0.172), (0.024, 0.017, 0.021), 'sash_d', hw, seed=17, jitter=0.06)
-    for sd in (1, -1):
-        strand(B, 'hood', [hp(sd * 0.01, 0.13, 0.168), hp(sd * 0.03, 0.17, 0.11), hp(sd * 0.045, 0.19, 0.03), hp(sd * 0.05, 0.2, -0.04)],
-               [0.034 * HSC, 0.032 * HSC, 0.028 * HSC, 0], [0.01 * HSC, 0.01 * HSC, 0.009 * HSC, 0], 'sash', hw, np.array([0, 1.0, 0.1]))
+    # Visible hair and topknot, with a lower-face mask instead of an enclosing hood.
+    hsec,base,hp=build_head(B,rig,S,HEAD_C,HSC,dict(skin='skin',eye_k=1.12,eye_h=.70,lid='skin_line',ears=False))
+    hw=rig.bone('Head')
+    brow_tufts(B,rig,hp,HSC,'brow',z=.184,angle=.5,k=1.18)
+    B.loft('mask',hsec,[z*HSC for z in (.008,.05,.085,.112,.133)],HEAD_ANG,
+           lambda i,j:'sash_d' if i==0 else 'sash',hw,ts=[.011,.017,.022,.025,.014])
+    hair_shell(B,hsec,[z*HSC for z in (.10,.13,.17,.20,.222,.245,.262,.270)],
+               hairline(.218*HSC,.140*HSC,.100*HSC,-.013,.020),'hair',hw,top_extra=.012)
+    # Broad swept locks have a small number of deliberate flat faces.
+    for k,x in enumerate((-.067,-.031,.012,.055)):
+        strand(B,'hair_locks',[hp(x,-.018,.25),hp(x+.010,-.070,.28),hp(x+.025,-.107,.19+.012*(k%2))],
+               [.071,.065,0],[.039,.037,0],'hair_l' if k%3==0 else 'hair',hw,-Y)
+    for side in (1,-1):
+        strand(B,'hair_locks',[hp(side*.077,.01,.22),hp(side*.115,.025,.19),hp(side*.108,.06,.11)],
+               [.065,.062,0],[.033,.030,0],'hair',hw,np.array([side,0,.3]))
+    gomo(B,'hair_knot',hp(0,.045,.318),(.053,.048,.055),'hair_l',hw,seed=14,jitter=.04)
+    strand(B,'hair_knot',[hp(0,.06,.32),hp(-.015,.10,.36),hp(-.045,.125,.35)],
+           [.058,.050,0],[.042,.038,0],'hair',hw,Y)
+    tube_along(B,'hair_tie',[hp(0,.042,.283),hp(0,.048,.301)],[.073,.073],[.066,.066],
+               'sash_d',hw,X,n=6)
+    gomo(B,'mask_knot',hp(0,.123,.117),(.029,.020,.023),'sash_d',hw,seed=17,jitter=.06)
+    for sd in (1,-1):
+        strand(B,'mask_tails',[hp(sd*.01,.13,.117),hp(sd*.03,.18,.075),hp(sd*.05,.22,.005)],
+               [.040,.034,0],[.014,.013,0],'sash',hw,Y)
     EXTRA_BONES[:] = [('AdagaR', tuple(GR), tuple(GR + np.array([0, -0.2, 0])), 'RightHand'),
                       ('AdagaL', tuple(GL), tuple(GL + np.array([0, 0.2, 0])), 'LeftHand')]
     return B, dict(grip=GR, sockets={'PontaR': ('AdagaR', tuple(tip_r)), 'PontaL': ('AdagaL', tuple(tip_l))})

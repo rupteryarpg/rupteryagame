@@ -1,11 +1,11 @@
-"""Guerreiro (estilo Synty, câmera de cima): espada na mão direita e escudo no antebraço esquerdo.
+"""Guerreiro da prancha Rupterya: cabelo curto, placas de prata e tabardo vinho/creme.
 Clipes: Idle, Walk, Run, Slash1, Slash2, Slash3 (combo), Taunt (bate a espada no escudo e ruge: provocação),
 Charge (investida com o escudo), Spin (redemoinho de aço: três voltas com a espada aberta), Hit e Die (larga as duas).
 Ossos extras: 'Espada' (filho da RightHand) e 'Escudo' (filho do LeftForeArm)."""
 import math
 import numpy as np
 from builder import Builder, Section, X, Y, Z, norm, smoothstep, mixw
-from characters import Rig, LIMB_ANG, TORSO_ANG, HEAD_ANG, shoe_key, build_shoe, build_leg, build_arm, bar, rrect, star
+from characters import Rig, LIMB_ANG, TORSO_ANG, HEAD_ANG, shoe_key, build_shoe, build_leg, build_arm, bar, rrect, hair_shell, hairline
 from wizard import strand, gomo, tube_along
 from toolkit import build_head, brow_tufts, grip_hand, grip_point, shell, Pose, interp, kpose, drop_item
 from wanims import WBASE
@@ -16,13 +16,14 @@ from herois_pose import Poser, trapezio, inverso
 
 NAME = 'Guerreiro'
 PAL = {
-    'skin': '#d49c74', 'skin_line': '#a86f4c', 'beard': '#6b4227', 'brow': '#4e301c', 'mouth': '#7a3a2e',
+    'skin': '#c58e68', 'skin_line': '#956447', 'beard': '#493023', 'brow': '#35271e', 'mouth': '#713e32',
+    'hair': '#4b3527', 'hair_l': '#6c4b32', 'hair_d': '#32271f',
     'eye_white': '#f2eee6', 'eye_dark': '#1d1612',
-    'steel': '#b9c1cb', 'steel_d': '#8a939e', 'steel_l': '#e2e7ee', 'iron': '#4b5059',
-    'mail': '#8f969f', 'mail_d': '#6b727b',
-    'tabard': '#b8322b', 'tabard_d': '#8a231d', 'gold': '#e3b84d', 'gold_d': '#b68a2f',
-    'leather': '#6e4628', 'leather_d': '#4a2e1a', 'pants': '#4c3c31', 'boot': '#56381f', 'sole': '#2b211b',
-    'plume': '#d93b2e', 'plume_d': '#a8291f',
+    'steel': '#b8b4bc', 'steel_d': '#777582', 'steel_l': '#ded9dc', 'iron': '#46454d',
+    'mail': '#62616c', 'mail_d': '#46454e',
+    'tabard': '#883f3c', 'tabard_d': '#5d292b', 'cream': '#e2c99b', 'cream_d': '#b89c75',
+    'gold': '#c3b7a1', 'gold_d': '#8c7c65',
+    'leather': '#624532', 'leather_d': '#3b2d26', 'pants': '#40393c', 'boot': '#51423d', 'sole': '#29272b',
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
@@ -43,8 +44,10 @@ SW_TIP = 0.88 * SK
 # escudo de pegada central: no repouso fica de pé na frente dos nós dos dedos (normal +X, ao longo do antebraço),
 # topo para -Y e largura ao longo de Z; o punho esquerdo segura uma alça vertical nas costas dele
 SH_C = np.array([0.876, 0.04, 1.39])
-SH_OUT = [(-0.245, 0.30), (0.0, 0.325), (0.245, 0.30), (0.255, 0.12), (0.225, -0.06), (0.155, -0.2), (0.075, -0.29),
-          (0.0, -0.335), (-0.075, -0.29), (-0.155, -0.2), (-0.225, -0.06), (-0.255, 0.12)]
+SH_OUT = [(-0.24, 0.23), (0.0, 0.35), (0.24, 0.23), (0.215, -0.065), (0.0, -0.37), (-0.215, -0.065)]
+# Emblema do tabardo/escudo: lança central com duas folhas, legível à distância.
+CREST = [(0, .105), (.019, .057), (.014, .016), (.061, .055), (.047, -.008), (.016, -.033),
+         (.012, -.101), (-.012, -.101), (-.016, -.033), (-.047, -.008), (-.061, .055), (-.014, .016), (-.019, .057)]
 EXTRA_BONES = []
 
 
@@ -77,7 +80,7 @@ def build():
          (1.310, 0.200, 0.124, 0.108, 0, 0, 2.6), (1.395, 0.210, 0.116, 0.110, 0, -0.004, 2.6), (1.460, 0.178, 0.088, 0.092, 0, -0.010, 2.6),
          (1.500, 0.078, 0.062, 0.064, 0, -0.010, 2.2)]
     tsec = Section((0, 0, 0), Z, X, -Y, T)
-    B.loft('torso', tsec, [k[0] for k in T], TORSO_ANG, lambda i, j: 'pants' if i <= 2 else 'mail' if i <= 3 else 'tabard', rig.torso,
+    B.loft('torso', tsec, [k[0] for k in T], TORSO_ANG, lambda i, j: 'pants' if i <= 2 else 'iron' if i <= 3 else 'steel_d' if j % 4 == 2 else 'steel', rig.torso,
            cap0='pants', cap1='skin')
     nsec = Section((0, 0, 0), Z, X, -Y, [(S['neck_z'] - 0.05, 0.064, 0.060, 0.063, 0, -0.008, 2.2),
                                          (S['head_z'] + 0.02, 0.059, 0.055, 0.058, 0, -0.008, 2.2)])
@@ -89,28 +92,40 @@ def build():
                                          (1.00, 0.178, 0.106, 0.112, 0, 0, 2.6)])
     B.loft('mailskirt', ksec, [0.76, 0.80, 0.88, 1.0], TORSO_ANG, lambda i, j: 'mail_d' if i == 0 else 'mail', skirt_weights(rig),
            closed=True)
-    # tabardo vermelho por cima do peito, com barra dourada e cruz no peito
-    zs = [1.0, 1.08, 1.18, 1.29, 1.37, 1.43, 1.475]
-    shell(B, 'tabard', tsec, zs, [0.026, 0.024, 0.024, 0.026, 0.028, 0.026, 0.017], [0] * 7, 'tabard', rig.torso, hem='gold',
-          closed_front=True)
-    cruz = [(-0.013, 0.055), (0.013, 0.055), (0.013, 0.013), (0.046, 0.013), (0.046, -0.013), (0.013, -0.013), (0.013, -0.07),
-            (-0.013, -0.07), (-0.013, -0.013), (-0.046, -0.013), (-0.046, 0.013), (-0.013, 0.013)]
-    h = B.cast_radial(['tabard'], 1.27, 0)
-    B.decal('tabard', ['tabard'], h, cruz, 'gold', offset=0.0015, thick=0.003)
-    h = B.cast_radial(['tabard'], 1.27, 180)
-    B.decal('tabard', ['tabard'], h, cruz, 'gold', offset=0.0015, thick=0.003)
-    # abas do tabardo (frente e costas) sobre a saia de malha, com barra dourada
-    for y0, y1, col in ((-0.134, -0.186, 'tabard'), (0.13, 0.19, 'tabard_d')):
-        flap(B, 'tabard', (0, y0, 1.0), (0, y1, 0.64), 0.118, 0.108, 0.016, col, flap_weights(S))
-        flap(B, 'tabard', (0, y1 + 0.003 * np.sign(y1), 0.672), (0, y1 + 0.004 * np.sign(y1), 0.62), 0.111, 0.108, 0.02, 'gold',
-             flap_weights(S))
+    # Placa peitoral larga à vista dos dois lados de uma faixa de pano estreita.
+    # O pano tem espessura e contorno próprios, sem esconder a armadura sob uma túnica inteira.
+    chest_outline = [(-.077, -.235), (.077, -.235), (.098, .10), (.066, .165), (-.066, .165), (-.098, .10)]
+    for phi in (0, 180):
+        h = B.cast_radial(['torso'], 1.28, phi)
+        B.decal('tabard', ['torso'], h, chest_outline, 'cream', offset=.008, thick=.009)
+        B.decal('tabard', ['torso'], h, [(x * .79, z * .96) for x, z in chest_outline],
+                'tabard' if phi == 0 else 'tabard_d', offset=.019, thick=.004)
+    h = B.cast_radial(['tabard'], 1.295, 0)
+    B.decal('tabard', ['tabard'], h, [(x * .72, z * .72) for x, z in CREST], 'cream', offset=.002, thick=.002)
+    # Longo tabardo pontudo, em dois painéis: o espaço entre as pernas continua livre.
+    fw = flap_weights(S)
+    for sign, col in ((-1, 'tabard'), (1, 'tabard_d')):
+        outline = [(-.103, .995), (.103, .995), (.106, .666), (0, .592), (-.106, .666)]
+        def panel_point(x, z, depth=0):
+            return np.array([x, sign * (.14 + (.995 - z) * .14 + depth), z])
+        B.hull('tabard', [panel_point(x, z, dy) for x, z in outline for dy in (-.007, .007)], 'cream', fw)
+        inside = [(-.077, .99), (.077, .99), (.080, .687), (0, .634), (-.080, .687)]
+        B.hull('tabard', [panel_point(x, z, dy) for x, z in inside for dy in (.009, .016)], col, fw)
+    # Duas tassets articuladas por lado, de placas chatas em vez de uma saia metálica.
+    for side in (1, -1):
+        for level, z in enumerate((.947, .846)):
+            x = side * (.167 + level * .012)
+            pts = [(x - .066, -.138, z), (x + .066, -.138, z), (x + .075, -.173, z - .115),
+                   (x - .075, -.173, z - .115), (x, -.19, z - .075)]
+            B.hull('tasset', [np.array(p) for p in pts] + [np.array(p) + Y * .022 for p in pts[:4]],
+                   'steel' if level == 0 else 'steel_d', skirt_weights(rig))
     # cinto com fivela
     B.loft('belt', tsec, [0.99, 1.05], TORSO_ANG, 'leather', rig.torso, ts=0.03)
     h = B.cast_radial(['belt'], 1.02, 0)
     B.decal('belt', ['belt'], h, rrect(0.05, 0.046, 0.3), 'gold', offset=0.001, thick=0.006)
     h = B.cast_radial(['belt'], 1.02, 0)
     B.decal('belt', ['belt'], h, rrect(0.026, 0.024, 0.3), 'leather_d', offset=0.0075)
-    # ombreiras de aço em duas lâminas, com rebites
+    # Ombreiras em grandes planos triangulados, sem o antigo acabamento dourado.
     for side in (1, -1):
         L = 'Left' if side > 0 else 'Right'
         sw = lambda p, L=L: {L + 'Arm': 0.55, L + 'Shoulder': 0.45}
@@ -121,9 +136,10 @@ def build():
         low = [(0.245, -0.098, 1.372), (0.245, 0.103, 1.372), (0.335, -0.084, 1.305), (0.335, 0.088, 1.305), (0.352, 0.0, 1.272),
                (0.30, 0.0, 1.41), (0.275, -0.07, 1.39), (0.275, 0.075, 1.39)]
         B.hull('pauldron', [np.array([side * x, y, z]) for x, y, z in low], 'steel_d', sw)
-        for y in (-0.06, 0.0, 0.065):
-            gomo(B, 'pauldron', np.array([side * 0.2, y, 1.538 - 0.02 * abs(y) * 8]), (0.011, 0.011, 0.009), 'gold', sw,
-                 seed=7, jitter=0.05)
+        # Crista clara define o chanfro da placa e é visível pela câmera do jogo.
+        B.hull('pauldron', [np.array([side * x, y, z]) for x, y, z in
+                           [(.125, -.09, 1.468), (.29, -.10, 1.452), (.23, -.036, 1.535),
+                            (.15, -.035, 1.545), (.13, -.078, 1.456), (.28, -.087, 1.440)]], 'steel_l', sw)
     # ---- braços: manga de malha, cotoveleira e braçadeira de aço, luvas de couro
     Ak = [(0.100, 0.064, 0.062, 0.062, -0.005, 0, 2.4), (0.172, 0.072, 0.068, 0.068, 0.0, 0, 2.4),
           (0.250, 0.066, 0.064, 0.064, 0, 0, 2.4), (0.330, 0.058, 0.058, 0.058, 0, 0, 2.4),
@@ -131,7 +147,7 @@ def build():
           (0.615, 0.042, 0.044, 0.043, 0, 0, 2.4), (0.700, 0.033, 0.038, 0.037, 0, 0, 2.4)]
     ss = [0.10, 0.172, 0.26, 0.36, 0.40, 0.40, 0.47, 0.47, 0.50, 0.50, 0.62, 0.69]
     ts = [0.010, 0.010, 0.010, 0.010, 0.010, 0.028, 0.028, 0.010, 0.010, 0.019, 0.019, 0.012]
-    cols = ['mail', 'mail', 'mail', 'mail', 'steel', 'steel', 'steel', 'mail', 'steel', 'steel', 'steel_d']
+    cols = ['mail', 'steel_d', 'steel', 'mail_d', 'steel', 'steel', 'steel', 'mail_d', 'steel', 'steel_l', 'steel_d']
     for side in (1, -1):
         build_arm(B, S, rig, side, Ak, ss, ts, cols, 'leather')
     grip_hand(B, rig, S, -1, 'leather', k=HK)
@@ -152,12 +168,16 @@ def build():
         build_leg(B, S, rig, side, LK, lz, lt, lc)
         x0 = side * S['leg_x']
         kw = lambda p, L=L: {L + 'Leg': 0.6, L + 'UpLeg': 0.4}
-        gomo(B, 'knee', np.array([x0 + side * 0.004, -0.058, 0.52]), (0.062, 0.036, 0.066), 'steel', kw, seed=11, jitter=0.05)
+        # Joelheira em diamante e caneleira alta; a borda escura mantém a separação da perna.
+        B.hull('knee', [np.array([x0 + dx, y, z]) for dx, y, z in
+                       [(-.077, -.057, .535), (0, -.06, .606), (.077, -.057, .535), (0, -.06, .454),
+                        (0, -.112, .531), (0, -.035, .531)]], 'steel', kw)
         gw = lambda p, L=L: {L + 'Leg': 1.0}
         B.hull('greave', [np.array([x0 + side * dx, y, z]) for dx, y, z in
-                          [(-0.05, -0.06, 0.44), (0.05, -0.06, 0.44), (-0.055, -0.072, 0.34), (0.055, -0.072, 0.34),
-                           (-0.05, -0.05, 0.42), (0.05, -0.05, 0.42), (0.0, -0.092, 0.39), (-0.045, -0.05, 0.33), (0.045, -0.05, 0.33)]],
-               'steel_d', gw)
+                          [(-0.055, -0.066, 0.46), (0.055, -0.066, 0.46), (-0.05, -0.078, 0.18), (0.05, -0.078, 0.18),
+                           (-0.05, -0.04, 0.44), (0.05, -0.04, 0.44), (0.0, -0.11, 0.35),
+                           (-0.045, -0.048, 0.16), (0.045, -0.048, 0.16)]],
+               lambda n, c: 'steel_l' if n[0] * side < -.2 else 'steel_d', gw)
         SKs = [shoe_key(-0.072, 0.04, 0.1, 0.05), shoe_key(-0.06, 0.048, 0.34, 0.05), shoe_key(-0.012, 0.053, 0.34, 0.03),
                shoe_key(0.035, 0.055, 0.13, 0.022), shoe_key(0.095, 0.054, 0.082, 0.02), shoe_key(0.15, 0.044, 0.064, 0.02),
                shoe_key(0.195, 0.02, 0.052, 0.022)]
@@ -169,7 +189,7 @@ def build():
         B.hull('boot', [np.array([side * S['ankle_x'] + dx, y, z]) for dx, y, z in
                         [(-0.048, -0.13, 0.03), (0.048, -0.13, 0.03), (-0.04, -0.2, 0.03), (0.04, -0.2, 0.03),
                          (-0.04, -0.13, 0.078), (0.04, -0.13, 0.078), (0.0, -0.19, 0.06)]], 'steel_d', sw)
-    # ---- cabeça: barba curta, sobrancelhas grossas, elmo de aço com nasal, aro dourado e penacho vermelho
+    # ---- cabeça descoberta: barba curta e cabelo castanho varrido para trás.
     hsec, base, hp = build_head(B, rig, S, HEAD_C, HSC, dict(
         skin='skin', nose=[(0, -0.099, 0.183), (0.009, -0.099, 0.163), (-0.009, -0.099, 0.163), (0, -0.136, 0.12),
                            (0.025, -0.097, 0.11), (-0.025, -0.097, 0.11), (0, -0.11, 0.106), (0.012, -0.08, 0.173),
@@ -191,7 +211,7 @@ def build():
                             hp(side * 0.062, -0.108, 0.064)],
                [0.022 * HSC, 0.022 * HSC, 0.017 * HSC, 0], [0.015 * HSC, 0.015 * HSC, 0.013 * HSC, 0], 'beard', hw,
                np.array([0, -1.0, 0.1]))
-    build_helmet(B, rig, base, hp)
+    build_hair(B, rig, hsec, base, hp)
     EXTRA_BONES[:] = [('Espada', tuple(GR), tuple(GR + np.array([0, -0.25, 0])), 'RightHand'),
                       ('Escudo', tuple(GL), tuple(GL + np.array([0.2, 0, 0])), 'LeftHand')]
     return B, dict(grip=GR, sockets={'SwordTip': ('Espada', tuple(tip)), 'ShieldFace': ('Escudo', tuple(face))})
@@ -202,10 +222,10 @@ def build_sword(B):
     w = lambda p: {'Espada': 1.0}
     o = lambda x, y, z=0.0: GR + np.array([x, y, z]) * SK
     tube_along(B, 'sword', [o(0, 0.07), o(0, -0.062)], [0.034, 0.034], [0.034, 0.034], 'leather_d', w, X, n=6, p=2)
-    gomo(B, 'sword', o(0, 0.096), np.array([0.034, 0.03, 0.034]) * SK, 'gold', w, seed=4, jitter=0.06)
-    cbox(B, 'sword', o(0, -0.078), (0.25 * SK, 0.034 * SK, 0.044 * SK), 'gold', ch=0.008, w=w)
-    gomo(B, 'sword', o(0, -0.078, 0.0), np.array([0.024, 0.02, 0.03]) * SK, 'gold_d', w, seed=5, jitter=0.04)
-    blade = [(0.033, -0.095), (-0.033, -0.095), (-0.031, -0.62), (-0.021, -0.80), (0.0, -0.88), (0.021, -0.80), (0.031, -0.62)]
+    gomo(B, 'sword', o(0, 0.096), np.array([0.034, 0.03, 0.034]) * SK, 'steel', w, seed=4, jitter=0.02)
+    cbox(B, 'sword', o(0, -0.078), (0.25 * SK, 0.034 * SK, 0.044 * SK), 'steel', ch=0.008, w=w)
+    gomo(B, 'sword', o(0, -0.078, 0.0), np.array([0.024, 0.02, 0.03]) * SK, 'steel_d', w, seed=5, jitter=0.02)
+    blade = [(0.044, -0.095), (-0.044, -0.095), (-0.039, -0.62), (-0.025, -0.80), (0.0, -0.88), (0.025, -0.80), (0.039, -0.62)]
     B.hull('sword', [o(x, y, s * 0.006) for x, y in blade for s in (-1, 1)] + [o(0, y, s * 0.012) for y in (-0.11, -0.78) for s in (-1, 1)],
            'steel_l', w)
     for s in (-1, 1):
@@ -216,8 +236,8 @@ def build_sword(B):
 
 
 def build_shield(B):
-    """Escudo de cavaleiro (heater) de pegada central: campo vermelho levemente bojudo, aro dourado, estrela dourada
-    e umbo de aço; nas costas, a alça que o punho esquerdo segura."""
+    """Escudo geométrico da prancha: borda prateada larga, face vinho e emblema creme.
+    A pegada, origem e soquete continuam iguais para preservar todas as poses."""
     w = lambda p: {'Escudo': 1.0}
     back = [shp(a, b, 0.0) for a, b in SH_OUT]
     front = [shp(a * 0.93, b * 0.93 - 0.006, 0.036) for a, b in SH_OUT]
@@ -229,11 +249,10 @@ def build_shield(B):
     for i in range(m):
         a0, b0 = SH_OUT[i]
         a1, b1 = SH_OUT[(i + 1) % m]
-        bar(B, 'shield', shp(a0 * 0.985, b0 * 0.985, 0.026), shp(a1 * 0.985, b1 * 0.985, 0.026), (0.034, 0.03), 'gold', w, up=X)
+        bar(B, 'shield', shp(a0 * 0.985, b0 * 0.985, 0.026), shp(a1 * 0.985, b1 * 0.985, 0.026), (0.043, 0.039),
+            'steel_l' if i < 3 else 'steel', w, up=X)
     h = B.cast(['shield'], shp(0.0, 0.035, 0.5), -X)
-    B.decal('shield', ['shield'], h, star(8, 0.15, 0.06, 0), 'gold', offset=0.002, thick=0.004, up=(0, -1, 0))
-    h = B.cast(['shield'], shp(0.0, 0.035, 0.5), -X)
-    gomo(B, 'shield', h[0] + np.array([0.012, 0, 0]), (0.034, 0.052, 0.052), 'steel', w, seed=21, jitter=0.04)
+    B.decal('shield', ['shield'], h, [(x * 1.6, y * 1.6) for x, y in CREST], 'cream', offset=0.002, thick=0.004, up=(0, -1, 0))
     # alça vertical (o punho fecha nela) e as duas pontes até as costas do escudo
     bar(B, 'shield', GL + np.array([0, -0.075, 0]), GL + np.array([0, 0.075, 0]), (0.028, 0.026), 'leather_d', w)
     for yy in (-0.075, 0.075):
@@ -241,28 +260,20 @@ def build_shield(B):
     return shp(0.0, 0.035, 0.06)
 
 
-def build_helmet(B, rig, base, hp):
+def build_hair(B, rig, hsec, base, hp):
+    """Calota contínua e poucas mechas grandes: nenhum elmo, nasal ou penacho."""
     hw = rig.bone('Head')
     sc = HSC
-    keys = [(0.166, 0.104, 0.112, 0.118), (0.20, 0.103, 0.113, 0.119), (0.23, 0.095, 0.099, 0.112), (0.255, 0.079, 0.079, 0.094),
-            (0.278, 0.054, 0.051, 0.066), (0.293, 0.024, 0.022, 0.03)]
-    hk = [(z * sc, w * sc, df * sc, db * sc, 0.0, 0.0, 2.5) for z, w, df, db in keys]
-    sec = Section(base, Z, X, -Y, hk)
-    B.loft('helm', sec, [k[0] for k in hk], HEAD_ANG, lambda i, j: 'steel', hw, cap1='steel',
-           cap1_pt=base + np.array([0, 0.004, 0.3 * sc]))
-    B.loft('helm', sec, [0.166 * sc, 0.192 * sc], HEAD_ANG, 'gold', hw, ts=0.009)
-    # nasal
-    B.hull('helm', [hp(x, y, z) for x, y, z in [(-0.014, -0.118, 0.178), (0.014, -0.118, 0.178), (-0.012, -0.133, 0.138),
-                                                 (0.012, -0.133, 0.138), (-0.014, -0.108, 0.178), (0.014, -0.108, 0.178),
-                                                 (-0.012, -0.121, 0.14), (0.012, -0.121, 0.14)]], 'steel', hw)
-    # penacho: crista vermelha da testa até a nuca, caindo atrás
-    path = [hp(0, -0.075, 0.282), hp(0, -0.03, 0.318), hp(0, 0.03, 0.33), hp(0, 0.09, 0.318), hp(0, 0.142, 0.282),
-            hp(0, 0.17, 0.22), hp(0, 0.168, 0.15)]
-    strand(B, 'plume', path, [0.05 * sc, 0.075 * sc, 0.085 * sc, 0.08 * sc, 0.068 * sc, 0.05 * sc, 0], [0.034 * sc, 0.04 * sc,
-           0.04 * sc, 0.038 * sc, 0.034 * sc, 0.026 * sc, 0], 'plume', hw, X)
-    for dx in (-0.012, 0.012):
-        p2 = [hp(dx, 0.0, 0.335), hp(dx * 1.6, 0.07, 0.338), hp(dx * 2.2, 0.14, 0.3), hp(dx * 2.6, 0.175, 0.23)]
-        strand(B, 'plume', p2, [0.04 * sc, 0.046 * sc, 0.036 * sc, 0], [0.014 * sc, 0.014 * sc, 0.012 * sc, 0], 'plume_d', hw, X)
+    hair_shell(B, hsec, [k[0] * sc for k in HEAD_C],
+               hairline(.205 * sc, .138 * sc, .115 * sc, -.009, .017), 'hair_d', hw, top_extra=.008)
+    for i, (x0, x1, height) in enumerate(((-.065, -.032, .281), (-.026, .018, .303), (.020, .061, .292), (.062, .083, .27))):
+        pts = [(x0 - .034, -.07, .22), (x0 + .032, -.075, .225), (x1 + .035, .035, .247),
+               (x1 - .035, .06, .25), (x1, -.01, height), (x0, -.085, .252), (x1, .092, .22)]
+        B.hull('hair', [hp(*p) for p in pts], 'hair_l' if i == 1 else 'hair', hw)
+    for side in (1, -1):
+        B.hull('hair', [hp(side * x, y, z) for x, y, z in
+                       [(.086, -.032, .192), (.098, -.015, .165), (.092, .016, .137),
+                        (.08, .03, .194), (.074, -.015, .164)]], 'hair_d', hw)
 
 
 # ================================================================== animação

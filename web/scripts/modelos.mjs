@@ -13,12 +13,13 @@ const fonte = join(raiz, 'modelos_fonte'), destino = join(raiz, 'src', 'modelos'
 if (!existsSync(fonte)) { console.error('Coloque os GLB exportados em web/modelos_fonte/'); process.exit(1); }
 mkdirSync(destino, { recursive: true });
 const gltfpack = join(raiz, 'node_modules', '.bin', 'gltfpack');
-const tamanhos = {};
 for (const f of readdirSync(fonte).filter(f => f.endsWith('.glb')).sort()) {
   const saida = join(destino, f);
   execFileSync(gltfpack, ['-i', join(fonte, f), '-o', saida, '-cc', '-kn', '-km', '-ke', '-kv', '-vpf', '-vtf', '-ar', '16', '-af', '0'], { stdio: 'inherit' });
   const nome = f.replace(/\.glb$/, '');
-  tamanhos[nome] = statSync(saida).size;
-  console.log(`${nome}: ${Math.round(statSync(join(fonte, f)).size / 1024)} KB -> ${Math.round(tamanhos[nome] / 1024)} KB`);
+  console.log(`${nome}: ${Math.round(statSync(join(fonte, f)).size / 1024)} KB -> ${Math.round(statSync(saida).size / 1024)} KB`);
 }
+// Uma exportação parcial de personagens não pode apagar os tamanhos dos mapas e inimigos.
+const tamanhos = Object.fromEntries(readdirSync(destino).filter(f => f.endsWith('.glb')).sort()
+  .map(f => [f.replace(/\.glb$/, ''), statSync(join(destino, f)).size]));
 writeFileSync(join(raiz, 'src', 'dados', 'tamanhos.json'), JSON.stringify(tamanhos) + '\n');

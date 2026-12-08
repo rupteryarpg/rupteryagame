@@ -7,9 +7,13 @@ from toolkit import Pose, kpose, drop_item, solve
 
 NAME = 'Mago'
 S = wizard.S
-PAL = wizard.WPAL
+# Hero-only art direction. WPAL is also read by the enemy pipeline, so keep it
+# immutable and give the playable mage his own violet / navy / antique-gold ramp.
+PAL = dict(wizard.WPAL, robe='#6945a1', robe_in='#25263f', cape='#38304f', gold='#d9ad58',
+           tunic='#7860a5', trousers='#3c354d', leather='#775236', boot='#614735',
+           wood='#93633c', wood_d='#65422d', orb='#aa67ef', beard='#eee9df', hair='#d5d2d4')
 FLAT = wizard.FLAT
-GLOW = {'orb': ('M_Orbe', (1.0, 0.70, 0.28))}
+GLOW = {'orb': ('M_CristalArcano', (0.62, 0.31, 0.92), 0.55)}
 EXTRA_BONES = []
 
 

@@ -15,14 +15,16 @@ import { criarPolyFX } from './vfx/polyfx.js';
 import META from './dados/meta.json';
 import PAL from './dados/paletas.json';
 import ATLAS from './dados/atlas.json';
+import RETRATOS from './dados/retratos.json';
 import TAM from './dados/tamanhos.json';
 import urlIcones from './icones.webp';
+import urlRetratos from './retratos.webp';
 const URL_MODELO = Object.fromEntries(Object.entries(import.meta.glob('./modelos/*.glb', {query:'?url', import:'default', eager:true}))
   .map(([k, v]) => [k.slice(10, -4), v]));
 {
 const $ = s => document.querySelector(s);
 const HEROIS = ['Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja']; // cada herói só baixa quando é escolhido
-const NOME_HEROI = {Mago:'o Mago', Cowboy:'o Cowboy', Monge:'o Monge', Guerreiro:'o Guerreiro', Arqueira:'a Arqueira', Druida:'a Druida', Ninja:'o Ninja'};
+const NOME_HEROI = {Mago:'o Mago', Cowboy:'o Cowboy', Monge:'o Monge', Guerreiro:'o Guerreiro', Arqueira:'a Arqueira', Druida:'o Druida', Ninja:'o Ninja'};
 const CAMADAS = new Set(['Cowboy', 'Arqueira']); // a parte de cima mira e atira enquanto as pernas andam
 const BASE = ['ItensKit', 'ComumKit']; // sempre (ItensKit = pets e montarias); o resto vem com o herói e com o mapa
 const SAQUE = ['SaqueKit']; // o que cai no chão (equipamento, poções, materiais): baixa com o primeiro mapa de caça
@@ -84,7 +86,7 @@ function textura(nome) {
 const brilho = (cor, k) => new THREE.MeshBasicMaterial({color:new THREE.Color(cor).multiplyScalar(k), toneMapped:false});
 const MATS = {
   M_FantasmaVerde: brilho('#7dffa8', 2.2), M_Chama: brilho('#ffb24a', 2.6), M_Lanterna: brilho('#ffd27a', 2.3), M_Ritual: brilho('#ff3b2a', 2.4),
-  M_OlhoFantasma: brilho('#7dffa8', 3.2), M_Orbe: brilho('#ffb347', 2.4),
+  M_OlhoFantasma: brilho('#7dffa8', 3.2), M_Orbe: brilho('#ffb347', 2.4), M_CristalArcano: brilho('#aa69ec', 1.6),
   M_Mana: brilho('#5aa8ff', 2.2), M_Ouro: brilho('#ffd25a', 2.2), M_Fantasma: brilho('#c8f4ff', 1.6), M_Runa: brilho('#c27aff', 2.4),
   M_Janela: brilho('#ffcf7a', 1.7), M_Forja: brilho('#ff8a2a', 2.6), M_Fogo: brilho('#ff8a2a', 2.6), M_Caldo: brilho('#9dff5a', 2.2),
   M_PortalRuna: brilho('#9ff0ff', 1.5), M_PortalCristal: brilho('#c9f6ff', 2.2), M_Natureza: brilho('#8dffb0', 2.2), M_Veneno: brilho('#a6ff3c', 2.0),
@@ -3238,12 +3240,15 @@ function salvar(ja) { sujo = true; if (ja) gravar(); }
 function gravar() { sujo = false; try { localStorage.setItem(SAVE_K, JSON.stringify(SAVE)); } catch (e) {} }
 addEventListener('visibilitychange', () => { if (document.hidden && sujo) gravar(); });
 // ---- atlas de ícones (fetch -> blob: a página carrega o próprio arquivo)
-function icPos(nome) { const i = ATLAS.idx[nome] ?? 0, c = i % ATLAS.cols, r = Math.floor(i / ATLAS.cols);
-  return `${c / (ATLAS.cols - 1) * 100}% ${r / (ATLAS.rows - 1) * 100}%`; }
-function ic(nome, cls = '') { return `<span class="ic ${cls}" style="background-position:${icPos(nome)}"></span>`; }
+function icPos(nome) { const atlas = RETRATOS.idx[nome] != null ? RETRATOS : ATLAS;
+  const i = atlas.idx[nome] ?? 0, c = i % atlas.cols, r = Math.floor(i / atlas.cols);
+  return `${c / Math.max(1, atlas.cols - 1) * 100}% ${r / Math.max(1, atlas.rows - 1) * 100}%`; }
+function ic(nome, cls = '') { return `<span class="ic ${RETRATOS.idx[nome] != null ? 'ic-heroi ' : ''}${cls}" style="background-position:${icPos(nome)}"></span>`; }
 async function carregarAtlas() {
   document.documentElement.style.setProperty('--atlas', `url(${urlIcones})`);
   document.documentElement.style.setProperty('--atlas-tam', `${ATLAS.cols * 100}% ${ATLAS.rows * 100}%`);
+  document.documentElement.style.setProperty('--retratos', `url(${urlRetratos})`);
+  document.documentElement.style.setProperty('--retratos-tam', `${RETRATOS.cols * 100}% ${RETRATOS.rows * 100}%`);
   for (const el of document.querySelectorAll('.ic[data-ic]')) el.style.backgroundPosition = icPos(el.dataset.ic);
 }
 // ---- atributos

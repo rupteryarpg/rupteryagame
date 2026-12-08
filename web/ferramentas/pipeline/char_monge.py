@@ -1,4 +1,4 @@
-"""Monge (Synty-style, top-down): Shaolin warrior monk who fights with open palms.
+"""Monge da prancha Rupterya: pele marrom, wrap laranja de um ombro, contas de madeira e calças escuras.
 Abilities: palm combo (Palm1/Palm2/Palm3), hundred palms (Flurry), leaping palm slam (Leap), golden body (Golden).
 Solved key poses are cached in cache/monge_poses.json (keyed by a hash of the solve inputs)."""
 import math, os, json, hashlib
@@ -12,12 +12,12 @@ from anims import WALK, RUN, sstep
 
 NAME = 'Monge'
 PAL = {
-    'skin': '#c99066', 'skin_line': '#9c6444', 'skin_hi': '#e2b48c', 'brow': '#2a1f18', 'mouth': '#7d4432',
+    'skin': '#a76f46', 'skin_line': '#75472e', 'skin_hi': '#bf895c', 'brow': '#2a1f18', 'mouth': '#7d4432',
     'eye_white': '#f2eee6', 'eye_dark': '#1d1612', 'dot': '#7a4632',
-    'robe': '#e8912a', 'robe_d': '#bf6a16', 'pants': '#b9601e', 'pants_d': '#8f4614',
-    'kasaya': '#9b2219', 'kasaya_d': '#6f1510', 'cinto': '#3b2620',
+    'robe': '#df862e', 'robe_d': '#ae541c', 'pants': '#36343c', 'pants_d': '#25252f',
+    'kasaya': '#eea44a', 'kasaya_d': '#bb6526', 'cinto': '#493834',
     'wrap': '#efe6d2', 'wrap_d': '#c9bb9c', 'shoe': '#2a2523', 'sole': '#e4dccb',
-    'bead': '#6e4024', 'bead_g': '#d8ac48', 'tassel': '#c8372d',
+    'bead': '#60412d', 'bead_g': '#8b5930', 'tassel': '#b35b25',
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
@@ -36,57 +36,60 @@ EXTRA_BONES = []
 
 def build():
     B, rig = Builder(), Rig(S)
-    # ---- torso: pants below, robe (saffron tunic) above
+    # ---- torso: dark pants below and bare chest beneath the orange wrap
     T = [(0.835, 0.076, 0.060, 0.064, 0, 0, 2.4), (0.880, 0.158, 0.090, 0.098, 0, 0, 2.6), (0.950, 0.176, 0.100, 0.112, 0, 0, 2.6),
          (1.030, 0.168, 0.097, 0.100, 0, 0, 2.6), (1.110, 0.160, 0.097, 0.093, 0, 0, 2.6), (1.210, 0.172, 0.108, 0.097, 0, 0, 2.6),
          (1.310, 0.192, 0.118, 0.106, 0, 0, 2.6), (1.390, 0.202, 0.112, 0.108, 0, -0.004, 2.6), (1.455, 0.172, 0.085, 0.090, 0, -0.010, 2.6),
          (1.490, 0.076, 0.062, 0.064, 0, -0.010, 2.2)]
     tsec = Section((0, 0, 0), Z, X, -Y, T)
-    B.loft('torso', tsec, [k[0] for k in T], TORSO_ANG, lambda i, j: 'pants' if i <= 2 else 'robe', rig.torso,
+    B.loft('torso', tsec, [k[0] for k in T], TORSO_ANG, lambda i, j: 'pants' if i <= 2 else 'skin', rig.torso,
            cap0='pants', cap1='skin')
     nsec = Section((0, 0, 0), Z, X, -Y, [(S['neck_z'] - 0.05, 0.062, 0.058, 0.061, 0, -0.008, 2.2),
                                          (S['head_z'] + 0.02, 0.057, 0.053, 0.056, 0, -0.008, 2.2)])
     B.loft('neck', nsec, [S['neck_z'] - 0.05, S['neck_z'] + 0.03, S['head_z'] + 0.02], [22.5 + 45 * i for i in range(8)], 'skin', rig.torso)
-    # tunic: closed shell from the hips to the collar, hem a shade darker
-    zs = [0.86, 0.93, 1.0, 1.08, 1.18, 1.29, 1.38, 1.45, 1.488]
-    shell(B, 'robe', tsec, zs, [0.03, 0.026, 0.018, 0.016, 0.016, 0.015, 0.014, 0.013, 0.011], [0] * 9, 'robe', rig.torso,
-          hem='robe_d', closed_front=True)
-    # crossover collar: a darker band from the right side of the neck down to the left of the chest
-    prev = None
-    for k in range(9):
-        u = k / 8.0
-        x, z = -0.075 + 0.16 * u, 1.47 - 0.25 * u ** 0.85
-        h = B.cast(['robe'], np.array([x, -0.6, z]), Y)
-        if h is None:
-            continue
-        P = h[0] + h[1] * 0.004
-        if prev is not None:
-            bar = [prev[0] + prev[1] * a + Z * b for a in (0.0, 0.006) for b in (-0.016, 0.016)] + \
-                  [P + h[1] * a + Z * b for a in (0.0, 0.006) for b in (-0.016, 0.016)]
-            B.hull('robe', bar, 'robe_d', rig.torso)
-        prev = (P, h[1])
-    # ---- kasaya: red band from the left shoulder across the chest to the right hip, round the back
-    zc, A = 1.215, 0.262
+    # Concept robe: a single orange shoulder wrap crossing the bare chest.
+    # Every ring follows the existing torso and its original weights, so the rig stays unchanged.
+    angles = [i * 22.5 for i in range(16)]
     rings, cents = [], []
-    n = 32
-    for i in range(n):
-        phi = i * 360.0 / n
-        c = math.cos(math.radians(phi - 90))
-        zm = zc + A * c
-        sh = max(0.0, c) ** 6                      # 1 on top of the left shoulder
-        hw = 0.052 - 0.02 * sh
-        zt, zb = min(zm + hw, 1.486), zm - hw
-        lift = 0.012 * sh
-        t_in, t_out = 0.02 + 0.012 * sh, 0.036 + 0.018 * sh
+    for u in (0.0, 0.08, 0.35, 0.65, 0.94, 1.0):
+        ring = []
+        for phi in angles:
+            sn = math.sin(math.radians(phi))
+            top = 1.31 + .177 * sn
+            z = .97 + (top - .97) * u
+            fold = .008 * math.sin(math.radians(phi * 3)) * math.sin(math.pi * u)
+            ring.append(tsec.ring(z, [phi], .025 + fold)[0][0])
+        ring = np.asarray(ring)
+        rings.append(ring); cents.append(np.array([0, 0, ring[:, 2].mean()]))
+    B.loft_pts('robe', rings, cents, lambda i, j: 'kasaya' if i == 4 else 'robe_d' if i == 0 else 'robe',
+               rig.torso, closed=True)
+    # Raised, diagonal cloth folds: broad planes rather than a flat painted stripe.
+    for k, (z0, z1) in enumerate(((1.08, 1.29), (1.15, 1.38), (1.21, 1.44))):
         pts = []
-        for zz, tt in ((zt, t_out), (zb, t_out), (zb, t_in), (zt, t_in)):
-            p = tsec.ring(zz, [phi], tt)[0][0]
-            pts.append(p + Z * lift)
-        rings.append(np.array(pts))
-        cents.append(np.mean(pts, 0))
-    rings.append(rings[0])
-    cents.append(cents[0])
-    B.loft_pts('kasaya', rings, cents, lambda i, j: 'kasaya_d' if j == 0 else 'kasaya', rig.torso, closed=True)
+        for j in range(4):
+            u = j / 3
+            x = -.145 + .29 * u
+            z = z0 + (z1 - z0) * u
+            hit = B.cast(['robe'], np.array([x, -.6, z]), Y)
+            if hit is not None:
+                pts.append(hit[0] + hit[1] * .008)
+        if len(pts) >= 2:
+            strand(B, 'robe_fold', pts, [.025] * len(pts), [.015] * len(pts),
+                   'kasaya' if k == 1 else 'robe_d', rig.torso, -Y, tip=False)
+    # Two overlapping hanging cloth panels leave the dark trousers visible.
+    # Each half follows its own thigh. Averaging both legs would leave the cloth
+    # in the middle during a stride and let the forward knee pass through it.
+    for side, x, z, width, col in ((1, .09, .55, .11, 'robe'), (-1, -.085, .63, .10, 'kasaya')):
+        top, bottom = np.array([x, -.15, .99]), np.array([x + side * .018, -.19, z])
+        centers, rings = [], []
+        # Extra rows around the hip let the fabric bend instead of tilting as a rigid plate.
+        for u in (0.0, .13, .26, .62, 1.0):
+            center = top * (1 - u) + bottom * u
+            w = width * (1 - .17 * u)
+            centers.append(center)
+            rings.append([center + np.array([dx * w, dy * .008, 0])
+                          for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
+        B.loft_pts('robe_panel', rings, centers, col, rig.leg(side), cap0=col, cap1=col)
     # ---- waist sash with a knot on the left hip and two tails
     B.loft('cinto', tsec, [0.975, 1.045], TORSO_ANG, 'cinto', rig.torso, ts=0.032)
     knot = tsec.ring(1.01, [52], 0.05)[0][0]
@@ -98,8 +101,8 @@ def build():
                [0.05, 0.046, 0.03], [0.012, 0.012, 0.01], 'cinto', hwt, np.array([0.5, -1.0, 0.0]))
     # ---- prayer beads round the neck, guru bead and tassel at the front
     # beads rest on the shoulder tops round the neck (vertical casts) and hang down the chest at the front (frontal casts)
-    nb = 17
-    tg = ['robe', 'kasaya']
+    nb = 13
+    tg = ['robe', 'torso']
     for i in range(nb):
         phi = (i + 0.5) * 360.0 / nb
         a = math.radians(phi)
@@ -111,20 +114,20 @@ def build():
             h = B.cast(tg, np.array([0.122 * math.sin(a), -0.098 * math.cos(a), 1.9]), -Z)
         if h is None:
             continue
-        gomo(B, 'beads', h[0] + h[1] * 0.014, (0.019, 0.019, 0.019), 'bead', rig.torso, jitter=0.05, seed=30 + i)
+        gomo(B, 'beads', h[0] + h[1] * 0.024, (0.031, 0.031, 0.031), 'bead', rig.torso, jitter=0.05, seed=30 + i)
     hf = B.cast(tg, np.array([0.0, -0.6, 1.262]), Y)
     front = hf[0] + hf[1] * 0.02
-    gomo(B, 'beads', front, (0.026, 0.024, 0.026), 'bead_g', rig.torso, jitter=0.04, seed=60)
+    gomo(B, 'beads', front, (0.038, 0.034, 0.038), 'bead_g', rig.torso, jitter=0.04, seed=60)
     strand(B, 'beads', [front + np.array([0, -0.006, -0.02]), front + np.array([0.004, -0.012, -0.075]), front + np.array([0.0, -0.008, -0.12])],
            [0.032, 0.04, 0.0], [0.016, 0.02, 0.0], 'tassel', rig.torso, np.array([0, -1.0, 0]))
-    # ---- arms: sleeves to the elbow (flared, darker cuff), cloth wraps on the forearms, open palms
+    # ---- arms: bare upper arms, cream forearm wraps and open palms
     Ak = [(0.100, 0.062, 0.060, 0.060, -0.005, 0, 2.4), (0.172, 0.070, 0.066, 0.066, 0.0, 0, 2.4),
           (0.250, 0.064, 0.062, 0.062, 0, 0, 2.4), (0.330, 0.058, 0.058, 0.058, 0, 0, 2.4),
           (0.445, 0.046, 0.048, 0.050, 0, 0, 2.4), (0.505, 0.048, 0.050, 0.048, 0, 0, 2.4),
           (0.605, 0.040, 0.042, 0.041, 0, 0, 2.4), (0.690, 0.031, 0.036, 0.035, 0, 0, 2.4)]
     ss = [0.10, 0.17, 0.26, 0.34, 0.40, 0.43, 0.43, 0.47, 0.52, 0.52, 0.58, 0.58, 0.635, 0.635, 0.69]
-    ts = [0.014, 0.015, 0.014, 0.017, 0.027, 0.029, 0.0, 0.006, 0.007, 0.003, 0.007, 0.003, 0.007, 0.003, 0.006]
-    cols = ['robe', 'robe', 'robe', 'robe', 'robe_d', 'robe_d', 'wrap', 'wrap', 'wrap_d', 'wrap', 'wrap_d', 'wrap', 'wrap_d', 'wrap']
+    ts = [0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.0, 0.009, 0.012, 0.007, 0.012, 0.007, 0.012, 0.007, 0.009]
+    cols = ['skin', 'skin', 'skin', 'skin', 'skin', 'skin', 'wrap', 'wrap', 'wrap_d', 'wrap', 'wrap_d', 'wrap', 'wrap_d', 'wrap']
     for side in (1, -1):
         build_arm(B, S, rig, side, Ak, ss, ts, cols, 'skin')
         build_hand(B, S, rig, side, 'skin', k=HK)

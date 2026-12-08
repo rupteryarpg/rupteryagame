@@ -102,7 +102,7 @@ def export():
 def studio(sc, samples=40, size=256):
     sc.render.engine = 'CYCLES'
     sc.cycles.samples = samples
-    sc.cycles.use_denoising = True
+    sc.cycles.use_denoising = os.environ.get('DENOISE', '1') != '0'
     sc.render.film_transparent = True
     sc.render.resolution_x = sc.render.resolution_y = size
     sc.view_settings.view_transform = 'Standard'

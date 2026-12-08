@@ -12,11 +12,12 @@ from anims import QX, QY, QZ, WALK, RUN, sstep
 
 NAME = 'Cowboy'
 PAL = {
-    'skin': '#c48a62', 'skin_line': '#a46c4a', 'stubble': '#ad7d5d', 'hair': '#4a3122', 'eye_white': '#f2eee6',
-    'eye_dark': '#1d1612', 'hat': '#b8864e', 'hat_band': '#4a2f1e', 'shirt': '#7fa6cf', 'shirt_d': '#6288b2',
-    'vest': '#6e4326', 'vest_d': '#4a2c18', 'jeans': '#34507a', 'jeans_d': '#28405f', 'belt': '#3f2a1c',
-    'silver': '#c9ccd1', 'brass': '#d9b14a', 'boot': '#6a4227', 'sole': '#2a1f19', 'bandana': '#c8372d',
-    'dot': '#f2e8d8', 'metal': '#3c4047', 'gun_wood': '#8a5a32', 'leather': '#8a5634',
+    'skin': '#bd8c64', 'skin_line': '#986342', 'stubble': '#644733', 'hair': '#352b23', 'eye_white': '#f2eee6',
+    'eye_dark': '#1d1612', 'hat': '#725039', 'hat_band': '#35291f', 'shirt': '#dfcfae', 'shirt_d': '#b2a183',
+    'vest': '#78543c', 'vest_d': '#513826', 'jeans': '#423d40', 'jeans_d': '#2c2a30', 'belt': '#3f3024',
+    'silver': '#c8c9ca', 'brass': '#bc955d', 'boot': '#76543b', 'sole': '#29231f', 'bandana': '#316b6a',
+    'dot': '#65908a', 'metal': '#45494e', 'gun_wood': '#805035', 'leather': '#644832',
+    'coat': '#805940', 'coat_d': '#533b2e', 'coat_edge': '#a07858', 'bandana_d': '#214949',
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
@@ -30,6 +31,74 @@ HEAD_C = [(0.000, 0.046, 0.046, 0.050, 0.010, 0.000, 2.0), (0.050, 0.066, 0.084,
           (0.257, 0.048, 0.046, 0.060, 0.008, 0.000, 2.3)]
 HSC = 1.1
 EXTRA_BONES = []   # filled in build()
+
+
+def _coat_panel(B,part,pts,col,w,thickness=.016):
+    front=np.asarray(pts,float)
+    B.hull(part,np.vstack((front,front+np.array([0,thickness,0]))),col,w)
+
+
+def build_duster(B,rig):
+    """Open leather coat with two separate tails and a folded storm yoke.
+
+    Above the belt it uses the existing torso weights. Each tail blends toward
+    its own leg, leaving a centre slit so the running/dodge clips stay usable.
+    """
+    keys=[(.31,.273,.162,.191,0,.007,2.5),(.36,.265,.157,.186,0,.005,2.5),
+          (.56,.238,.143,.166,0,0,2.6),(.80,.209,.130,.147,0,0,2.6),
+          (.99,.184,.114,.128,0,0,2.6),(1.10,.174,.113,.118,0,0,2.6),
+          (1.25,.187,.121,.120,0,0,2.6),(1.39,.208,.119,.124,0,-.003,2.6),
+          (1.46,.183,.095,.103,0,-.009,2.6),(1.50,.080,.068,.075,0,-.008,2.2)]
+    sec=Section((0,0,0),Z,X,-Y,keys)
+    zs=[k[0] for k in keys]
+    opens=[49,48,42,35,27,23,21,27,31,38]
+    backs=[167,169,173,176,180,180,180,180,180,180]
+    def coat_w(p):
+        if p[2]>=1.04: return rig.torso(p)
+        k=.20+.32*smoothstep(1.03,.30,p[2])
+        leg=rig.leg(1 if p[0]>=0 else -1)(p)
+        return mixw(({'Hips':1.0},1-k),(leg,k))
+    for side in (1,-1):
+        kw=[]
+        for o,b in zip(opens,backs):
+            a=[o,o+7,70,98,124,148,b]
+            if side<0: a=[360-q for q in reversed(a)]
+            kw.append({'angles':a})
+        B.loft('duster',sec,zs,None,
+               lambda i,j:'coat_edge' if i==0 else 'coat_d' if j in (0,5) else 'coat',
+               coat_w,closed=False,ring_kw=kw,ts=.016)
+        # A distinct dark lining is visible at the front opening and split hem.
+        B.loft('duster_lining',sec,zs,None,'coat_d',coat_w,closed=False,ring_kw=kw,ts=.002)
+        for edge in (0,-1):
+            outer=[sec.ring(z,k['angles'],.016)[0][edge] for z,k in zip(zs,kw)]
+            inner=[sec.ring(z,k['angles'],.002)[0][edge] for z,k in zip(zs,kw)]
+            for i in range(len(zs)-1):
+                seam_n=norm(np.cross(outer[i+1]-outer[i],inner[i]-outer[i]))
+                B.hull('duster_edge',[outer[i],outer[i+1],inner[i],inner[i+1],
+                                      (outer[i]+outer[i+1])/2+seam_n*.002],
+                       'coat_edge' if edge==(0 if side>0 else -1) else 'coat_d',coat_w)
+        # Two chunky lapel pieces form an actual notch instead of a flat print.
+        _coat_panel(B,'lapel',[(side*.064,-.116,1.493),(side*.155,-.131,1.475),
+                              (side*.193,-.142,1.399),(side*.117,-.162,1.348)],'coat_edge',rig.torso,.025)
+        _coat_panel(B,'lapel',[(side*.115,-.160,1.369),(side*.169,-.164,1.315),
+                              (side*.086,-.151,1.139),(side*.060,-.136,1.361)],'coat',rig.torso,.024)
+        # Short broad storm flap at the shoulders, with a stepped lower edge.
+        pts=[(side*.105,-.082,1.505),(side*.225,-.076,1.505),(side*.311,-.054,1.438),
+             (side*.278,-.107,1.369),(side*.169,-.145,1.398)]
+        _coat_panel(B,'shoulder_yoke',pts,'coat_edge',rig.torso,.034)
+        _coat_panel(B,'shoulder_yoke',[(side*.116,-.100,1.513),(side*.225,-.093,1.517),
+                                      (side*.299,-.073,1.457),(side*.272,-.126,1.398),
+                                      (side*.180,-.162,1.418)],'coat',rig.torso,.020)
+        # Welt pockets sit on the outside of the coat and remain legible.
+        h=B.cast_radial(['duster'],.923,side*58)
+        if h is not None:
+            B.decal('coat_pocket',['duster'],h,rrect(.070,.018,.1),'coat_d',offset=.003,thick=.006)
+    # Raised back collar and the V-shaped storm yoke across the shoulder blades.
+    collar=Section((0,0,0),Z,X,-Y,[(1.44,.164,.094,.108,0,0,2.6),(1.535,.077,.066,.075,0,0,2.3)])
+    B.loft('coat_collar',collar,[1.44,1.50,1.535],[68,100,140,180,220,260,292],
+           'coat_d',rig.torso,closed=False,ts=.014)
+    _coat_panel(B,'storm_yoke',[(-.201,.139,1.433),(.201,.139,1.433),(.176,.151,1.290),
+                              (0,.168,1.236),(-.176,.151,1.290)],'coat_edge',rig.torso,.022)
 
 
 def build():
@@ -63,25 +132,29 @@ def build():
         if h is not None:
             B.decal('collar', ['vest'], h, [(side * a, b) for a, b in [(-0.026, 0.026), (0.012, 0.02), (0.026, -0.04), (-0.012, -0.012)]],
                     'shirt', offset=0.002, thick=0.004)
+    # Full open duster: split coat tails, thick lapels and angular shoulder yoke.
+    # This is sculpted clothing over the original rig, not a palette-only swap.
+    build_duster(B, rig)
     # ---- bandana: neck band + front triangle with dots + knot
     bsec = Section((0, 0, 0), Z, X, -Y, [(1.47, 0.068, 0.068, 0.07, 0, -0.008, 2.2), (1.53, 0.062, 0.062, 0.064, 0, -0.008, 2.2)])
     B.loft('bandana', bsec, [1.47, 1.53], [22.5 + 45 * i for i in range(8)], 'bandana', rig.torso)
     h = B.cast(['bandana', 'torso', 'vest'], np.array([0, -0.6, 1.47]), Y)
     if h is not None:
         H, N, W0 = h
-        pts = [H + np.array([-0.07, -0.012, 0.03]), H + np.array([0.07, -0.012, 0.03]), H + np.array([0.0, -0.03, -0.1]),
-               H + np.array([-0.07, 0.006, 0.03]), H + np.array([0.07, 0.006, 0.03]), H + np.array([0.0, -0.016, -0.1])]
+        pts = [H + np.array([-.093,-.025,.034]), H + np.array([.093,-.025,.034]), H + np.array([.012,-.050,-.142]),
+               H + np.array([-.093,-.005,.034]), H + np.array([.093,-.005,.034]), H + np.array([.012,-.029,-.142])]
         B.hull('bandana', pts, 'bandana', rig.torso)
-        for dx, dz in ((-0.035, 0.008), (0.03, 0.01), (0.0, -0.03), (-0.012, -0.065), (0.02, -0.045)):
-            hh = B.cast(['bandana'], H + np.array([dx, -0.3, dz]), Y)
-            if hh is not None:
-                B.decal('bandana', ['bandana'], hh, rrect(0.012, 0.012, 0.5), 'dot', offset=0.0015)
+        # A broad fold runs across the scarf; no polka-dot print at game scale.
+        B.hull('bandana_fold',[H+np.array(p) for p in [(-.085,-.034,.030),(.081,-.034,.028),
+                    (.008,-.056,-.073),(-.051,-.043,-.017),(-.085,-.023,.030),(.081,-.023,.028)]],
+               'bandana_d',rig.torso)
     gomo(B, 'bandana', np.array([0, 0.075, 1.5]), (0.028, 0.02, 0.022), 'bandana', rig.torso, seed=2)
     # ---- belt with buckle, bullet loops, holster + leg strap
     B.loft('belt', tsec, [0.99, 1.04], TORSO_ANG, 'belt', rig.torso, ts=0.012)
     h = B.cast_radial(['belt'], 1.015, 0)
-    B.decal('belt', ['belt'], h, [(0.03 * math.cos(a), 0.024 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 10, endpoint=False)],
+    B.decal('belt', ['belt'], h, rrect(.075,.060,.12),
             'silver', offset=0.001, thick=0.006)
+    B.decal('belt', ['belt'], h, rrect(.048,.036,.10), 'belt', offset=.008, thick=.002)
     for phi in list(range(40, 80, 9)) + list(range(115, 245, 11)):
         h = B.cast_radial(['belt'], 1.015, phi)
         if h is not None:
@@ -97,19 +170,18 @@ def build():
                [(-0.04, 0.0, -0.02), (0.045, 0.0, -0.02), (-0.04, 0.0, 0.03), (0.045, 0.0, 0.03),
                 (-0.03, -0.2, -0.015), (0.03, -0.2, -0.015), (-0.03, -0.2, 0.025), (0.03, -0.2, 0.025), (0.0, -0.23, 0.005)]]
         B.hull('holster', pts, 'leather', hwt)
-    # ---- arms: rolled sleeves; left leather wrist cuff
+    # ---- coat sleeves, cream shirt cuffs, leather gloves
     A = [(0.100, 0.060, 0.058, 0.058, -0.005, 0, 2.4), (0.172, 0.068, 0.064, 0.064, 0.0, 0, 2.4),
          (0.250, 0.060, 0.058, 0.058, 0, 0, 2.4), (0.330, 0.053, 0.053, 0.052, 0, 0, 2.4),
          (0.445, 0.044, 0.046, 0.048, 0, 0, 2.4), (0.505, 0.048, 0.050, 0.048, 0, 0, 2.4),
          (0.605, 0.039, 0.042, 0.041, 0, 0, 2.4), (0.690, 0.030, 0.036, 0.035, 0, 0, 2.4)]
     for side in (1, -1):
-        sec = build_arm(B, S, rig, side, A, [0.10, 0.172, 0.26, 0.36, 0.395, 0.395, 0.44, 0.44, 0.505, 0.605, 0.69],
-                        [0.012, 0.013, 0.012, 0.011, 0.011, 0.024, 0.024, 0.0, 0, 0, 0],
-                        ['shirt', 'shirt', 'shirt', 'shirt', 'shirt_d', 'shirt_d', 'shirt_d', 'skin', 'skin', 'skin'], 'skin')
-        if side > 0:
-            B.loft('arm', sec, [0.615, 0.67], LIMB_ANG, 'leather', rig.arm(1), ts=0.009)
-    build_hand(B, S, rig, 1, 'skin', k=1.15)
-    G = grip_hand(B, rig, S, -1, 'skin', k=1.15)
+        sec = build_arm(B, S, rig, side, A, [.10,.172,.26,.36,.445,.535,.592,.592,.642,.658,.69],
+                        [.019,.024,.019,.016,.015,.017,.020,.009,.009,.006,.004],
+                        ['coat','coat','coat','coat_d','coat','coat','coat_edge','shirt','shirt_d','leather'], 'leather')
+        B.loft('wrist_cuff',sec,[.656,.693],LIMB_ANG,'leather',rig.arm(side),ts=.009)
+    build_hand(B, S, rig, 1, 'leather', k=1.15)
+    G = grip_hand(B, rig, S, -1, 'leather', k=1.15)
     muzzle = build_revolver(B, G)
     # ---- legs: bootcut jeans over cowboy boots with heels and spurs
     LK = [(1.000, 0.082, 0.082, 0.084, 0.000, 0.000, 2.4), (0.900, 0.094, 0.093, 0.099, 0.002, 0.000, 2.4),
@@ -137,7 +209,7 @@ def build():
         disc = [(ax + dx, 0.112 + 0.022 * math.cos(a), 0.07 + 0.022 * math.sin(a))
                 for a in np.linspace(0, 2 * math.pi, 10, endpoint=False) for dx in (-0.003, 0.003)]
         B.hull('spur', disc, 'silver', sw)
-    # ---- head: squint, stern brows, horseshoe moustache, stubble, sideburns
+    # ---- head: squint, stern brows and a short, angular full beard
     hsec, base, hp = build_head(B, rig, S, HEAD_C, HSC, dict(
         skin='skin', nose=[(0, -0.099, 0.183), (0.008, -0.099, 0.163), (-0.008, -0.099, 0.163), (0, -0.136, 0.12),
                            (0.024, -0.097, 0.11), (-0.024, -0.097, 0.11), (0, -0.11, 0.106), (0.012, -0.08, 0.173),
@@ -145,14 +217,17 @@ def build():
         eye_k=1.12, eye_h=0.8, lid='skin_line'))
     hw = rig.bone('Head')
     brow_tufts(B, rig, hp, HSC, 'hair', z=0.181, angle=0.18, k=1.05)
-    hs = B.cast(['head'], hp(0, -0.3, 0.06), Y)
-    B.decal('face', ['head'], hs, [(a * HSC, b * HSC) for a, b in
-            [(-0.05, 0.012), (-0.035, -0.014), (0.0, -0.026), (0.035, -0.014), (0.05, 0.012), (0.0, -0.004)]],
-            'stubble', offset=0.0012)
+    # A boxed chin and narrow jaw strips leave the mouth exposed. Keeping these
+    # separate avoids the long, triangular mask of a single convex beard hull.
+    B.hull('beard',[hp(*p) for p in [(-.052,-.108,.047),(.052,-.108,.047),
+             (-.035,-.104,-.004),(.035,-.104,-.004),(-.043,-.124,.011),(.043,-.124,.011),
+             (-.029,-.127,.049),(.029,-.127,.049)]],'hair',hw)
     for side in (1, -1):
-        strand(B, 'beard', [hp(side * 0.004, -0.128, 0.104), hp(side * 0.03, -0.124, 0.1), hp(side * 0.05, -0.112, 0.08),
-                            hp(side * 0.056, -0.104, 0.04), hp(side * 0.056, -0.098, 0.016)],
-               [0.022 * HSC, 0.022 * HSC, 0.018 * HSC, 0.014 * HSC, 0], [0.016 * HSC, 0.016 * HSC, 0.014 * HSC, 0.012 * HSC, 0],
+        B.hull('beard',[hp(side*x,y,z) for x,y,z in [(.078,-.058,.121),(.074,-.096,.086),
+               (.050,-.116,.027),(.035,-.123,.019),(.029,-.119,.055),(.053,-.111,.066),
+               (.061,-.082,.118),(.064,-.064,.102)]],'hair',hw)
+        strand(B, 'beard', [hp(side*.003,-.131,.101),hp(side*.030,-.128,.101),hp(side*.052,-.115,.083)],
+               [.024*HSC,.026*HSC,0],[.017*HSC,.019*HSC,0],
                'hair', hw, np.array([0, -1.0, 0.0]))
         strand(B, 'beard', [hp(side * 0.086, 0.004, 0.176), hp(side * 0.09, -0.014, 0.142), hp(side * 0.087, -0.022, 0.12)],
                [0.02 * HSC, 0.02 * HSC, 0], [0.007 * HSC, 0.007 * HSC, 0], 'hair', hw, np.array([side, -0.15, 0]))
@@ -190,25 +265,25 @@ def build_revolver(B, G, k=1.3):
 def build_cowboy_hat(B, rig, base, sc):
     hw = rig.bone('Head')
     zc = base[2] + 0.196 * sc
-    n = 18
+    n = 14
     ang = np.radians(np.arange(n) * 360.0 / n)
     rin = [(0.098 * np.sin(a), -0.106 * np.cos(a) + 0.004) for a in ang]
     inner_top, outer_top, outer_bot, inner_bot = [], [], [], []
     for (ix, iy), a in zip(rin, ang):
         s2 = abs(np.sin(a)) ** 1.6
-        lift = 0.055 * s2 - 0.012 * (1 - s2)
-        ox, oy = 0.225 * np.sin(a), -0.26 * np.cos(a) + 0.008
+        lift = 0.044 * s2 - 0.019 * (1 - s2)
+        ox, oy = 0.257 * np.sin(a), -0.255 * np.cos(a) + 0.008
         inner_top.append((ix, iy, zc + 0.008))
         outer_top.append((ox, oy, zc + lift + 0.009))
         outer_bot.append((ox * 0.985, oy * 0.985, zc + lift - 0.008))
         inner_bot.append((ix * 0.98, iy * 0.98, zc - 0.012))
     rings = [np.array(r) for r in (inner_top, outer_top, outer_bot, inner_bot)]
     cents = [np.array([0, 0, zc + 0.008]), np.array([0, 0, zc - 0.02]), np.array([0, 0, zc - 0.04]), np.array([0, 0, zc - 0.012])]
-    B.loft_pts('hat', rings, cents, 'hat', hw, closed=True)
+    B.loft_pts('hat', rings, cents, lambda i,j:'coat_edge' if i==1 else 'hat_band' if i==2 else 'hat', hw, closed=True)
     # crown: teardrop with front pinches and a centre crease
     cang = np.radians(np.arange(12) * 30.0)
     crings, ccent = [], []
-    for z, rx, ry, pinch in ((zc - 0.005, 0.108, 0.118, 0.0), (zc + 0.06, 0.104, 0.114, 0.4), (zc + 0.115, 0.092, 0.104, 1.0)):
+    for z, rx, ry, pinch in ((zc - 0.005, 0.110, 0.118, 0.0), (zc + 0.065, 0.104, 0.111, 0.5), (zc + 0.150, 0.083, 0.092, 1.0)):
         pts = []
         for a in cang:
             fr = max(0.0, np.cos(a))
@@ -216,7 +291,7 @@ def build_cowboy_hat(B, rig, base, sc):
             pts.append((rx * np.sin(a) * r, -ry * np.cos(a) * (1 - 0.06 * pinch * fr) + 0.006, z + 0.006 * pinch * (1 - fr)))
         crings.append(np.array(pts))
         ccent.append(np.array([0, 0.006, z]))
-    B.loft_pts('hat', crings, ccent, 'hat', hw, closed=True, cap1='hat', cap1_pt=np.array([0, 0.012, zc + 0.095]))
+    B.loft_pts('hat', crings, ccent, 'hat', hw, closed=True, cap1='hat_band', cap1_pt=np.array([0, 0.012, zc + 0.132]))
     band = []
     for z in (zc - 0.002, zc + 0.03):
         band.append(np.array([(0.113 * np.sin(a), -0.123 * np.cos(a) + 0.006, z) for a in cang]))
