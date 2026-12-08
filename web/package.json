@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "modelos": "node scripts/modelos.mjs",
+    "test:encontros": "node --test scripts/test-ativacao.mjs scripts/test-encontros.mjs scripts/test-auto-encontros.mjs",
     "verificar:herois": "node scripts/verificar-herois.mjs"
   },
   "dependencies": {

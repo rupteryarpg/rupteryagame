@@ -12,6 +12,7 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import './estilo.css';
 import { criarVFX } from './vfx/meteoros.js';
 import { criarPolyFX } from './vfx/polyfx.js';
+import { RAIO_ATIVACAO, posicaoOrigem, encontrarAtivador } from './inimigos/ativacao.js';
 import META from './dados/meta.json';
 import PAL from './dados/paletas.json';
 import ATLAS from './dados/atlas.json';
@@ -138,7 +139,7 @@ const MAPAS = {
   // embaixo do cemitério: entra pela porta da cripta; corredores e salas em grade, mortos do nível 20 ao 50
   catacumba: {nome:'Catacumbas', titulo:'Catacumbas', kits:['CatacumbaKit', 'CemiterioKit'], inimigos:['Zumbi', 'Carnical', 'Necromante'], chao:'#050406',
     portal:'#8dffd2', nivel:25, nivelMax:50, ceu:'#050406', hemi:{cor:'#7b86b0', baixo:'#231d16', forca:.95}, sol:{cor:'#a9b4e0', forca:.72, dx:-9, dz:-7},
-    heroi:2.1, raios:false, centro:[0, 26], maxVivos:20, cadencia:1.6, monstros:[20, 50]},
+    heroi:2.1, raios:false, centro:[0, 26], maxVivos:20, monstros:[20, 50]},
 };
 let MAPA = {tiles:[], itens:[], covas:[], tendas:[], portais:[], colisao:{circulos:[], caixas:[]}, limites:{x:14.3, z:12.3}, inicio:[0, 4.6, Math.PI]};
 let MAPA_ID = null, CFG = MAPAS.cidade;
@@ -200,14 +201,9 @@ function montarMapa() {
     luzesMapa.push({pos:new THREE.Vector3(c.x, -.4, c.z), cor:new THREE.Color('#7dffa8'), alcance:4.5, forca:0, pisca:false, fase:0, cova});
     covas.push(cova);
   }
-  for (const t of MAPA.tendas || []) tendas.push({...t, livre:0});
+  for (const t of MAPA.tendas || []) tendas.push({...t, livre:0, ocupante:null});
   for (const t of MAPA.tocas || []) tocas.push({...t, toca:true, livre:0, ocupante:null});
-  // na dupla, quem entrou só tem os bonecos que o anfitrião manda (senão os ids batem e os mortos ficam em dobro)
-  if (ONLINE.papel !== 'convidado') for (const p of MAPA.patrulhas || []) {
-    if (p.toca !== undefined) { const t = tocas.find(k => k.id === p.toca); if (t) esqs.push(new Esq(t, {tipo:t.tipo, patrulha:true})); continue; }
-    const c = covas.find(k => k.id === p.cova);
-    if (c) esqs.push(new Esq(c, {tipo:'Esqueleto', patrulha:true}));
-  }
+  // Os pontos começam dormentes. A aproximação de um herói ativa cada encontro no laço do anfitrião.
   for (const it of MAPA.itens) if (it.crow) {
     const g = new THREE.Group(); for (const parte of kit[it.p].partes) g.add(new THREE.Mesh(parte.geo, parte.mat));
     g.position.set(it.x, it.y || 0, it.z); g.rotation.y = it.r; mapaG.add(g);
@@ -1984,20 +1980,38 @@ function abrirCova(c) {
   agendar(c.burst, () => { poeiraEm(new THREE.Vector3(c.x, .2, c.z), 34); almas(new THREE.Vector3(c.x, 0, c.z), 10); tremor = Math.max(tremor, .2); });
 }
 function fecharCova(c) { c.ac.reset(); c.ac.play(); c.ac.paused = true; c.ac.time = 0; c.mixer.update(0); c.estado = 'fechada'; c.ocupante = null; }
-function escolherCova(perto) {
-  const livres = covas.filter(c => c.estado === 'fechada');
-  if (!livres.length) return null;
-  const nota = c => { const dx = c.x - H.pos.x, dz = c.z - H.pos.z, d = Math.hypot(dx, dz), vis = dz > -9 && dz < 5 && Math.abs(dx) < 10;
-    return (perto ? Math.abs(d - 5) : Math.abs(d - 8)) + (vis ? 0 : 6) + (d < 3 ? 20 : 0) + Math.random() * 2.5; };
-  return livres.sort((a, b) => nota(a) - nota(b))[0];
+// ---- ativação de encontros: distância ao ponto e visão livre, incluindo o parceiro da dupla.
+function origemPercebe(origem) {
+  if (VIAGEM.ativa) return null;
+  return encontrarAtivador(origem, H, REMOTOS.values(), MAPA_ID, linhaLivre);
 }
-// uma tenda livre (ninguém saindo por ela agora), de preferência nem colada no herói nem longe demais
-function escolherTenda(perto) {
-  const livres = tendas.filter(t => T >= t.livre);
-  if (!livres.length) return null;
-  const nota = t => { const d = Math.hypot(t.sx - H.pos.x, t.sz - H.pos.z); return (perto ? Math.abs(d - 5) : Math.abs(d - 8)) + (d < 3 ? 20 : 0) + Math.random() * 3; };
-  const t = livres.sort((a, b) => nota(a) - nota(b))[0]; t.livre = T + 1.1;
-  return t;
+function origemDisponivel(origem, renascimento = false) {
+  return !origem.ocupante && T >= (origem.livre || 0) && (!origem.ac || renascimento || origem.estado === 'fechada');
+}
+function origensDormentes() {
+  const reservadas = new Map(renascimentos.map(r => [r.origem, r]));
+  return [...covas, ...tendas, ...tocas].filter(origem => {
+    const r = reservadas.get(origem);
+    return (!r || T >= r.em) && origemDisponivel(origem, !!r);
+  });
+}
+function escolherOrigem(origens) {
+  const reservadas = new Set(renascimentos.map(r => r.origem));
+  let melhor = null, distancia = Infinity;
+  for (const origem of origens) {
+    if (reservadas.has(origem) || !origemDisponivel(origem)) continue;
+    const alvo = origemPercebe(origem);
+    if (alvo && alvo.distancia < distancia) { melhor = origem; distancia = alvo.distancia; }
+  }
+  return melhor;
+}
+function escolherCova() { return escolherOrigem(covas); }
+function escolherTenda() { return escolherOrigem(tendas); }
+function vagasInimigos() {
+  return Math.max(0, (CFG.maxVivos || 12) - esqs.filter(e => !e.morto && !e.sumir).length);
+}
+function podeCriarInimigo() {
+  return ONLINE.papel !== 'convidado' && !VIAGEM.ativa && CFG.inimigos.length > 0 && vagasInimigos() > 0;
 }
 // Tipos variados aparecem na floresta sem depender de avanço por ondas.
 function sortearGoblin() {
@@ -2014,7 +2028,7 @@ class Esq {
     this.cova = saida?.ac ? saida : null; this.toca = saida?.toca ? saida : null; this.tenda = saida && !saida.ac && !saida.toca ? saida : null;
     if (this.cova) { this.cova.ocupante = this; this.g.position.set(saida.x, 0, saida.z); this.rot = saida.r; }
     else if (this.toca) { this.toca.ocupante = this; this.g.position.set(saida.x, 0, saida.z); this.rot = saida.r; this.subida = 0; }
-    else if (this.tenda) { const t = this.tenda; this.rot = t.r; this.g.position.set(t.sx - Math.sin(t.r) * .75, 0, t.sz - Math.cos(t.r) * .75); this.saindo = 0; }
+    else if (this.tenda) { const t = this.tenda; t.ocupante = this; t.livre = Math.max(t.livre || 0, T + 1.1); this.rot = t.r; this.g.position.set(t.sx - Math.sin(t.r) * .75, 0, t.sz - Math.cos(t.r) * .75); this.saindo = 0; }
     else { this.g.position.set(op.x, 0, op.z); this.rot = op.r || 0; }
     this.patrulha = !!op.patrulha; this.patrulhaCentro = this.g.position.clone(); this.patrulhaAlvo = this.g.position.clone();
     this.patrulhaEspera = .4 + Math.random() * 1.5;
@@ -2155,9 +2169,8 @@ class Esq {
     const origem = this.cova || this.tenda || this.toca;
     if (origem) {
       origem.livre = T + 6;
-      if (this.cova) this.cova.ocupante = null;
-      if (this.toca && this.toca.ocupante === this) this.toca.ocupante = null;
-      if (!this.boneco) renascimentos.push({origem, tipo:this.tipo, patrulha:this.patrulha, em:T + 20});
+      if (origem.ocupante === this) origem.ocupante = null;
+      if (!this.boneco && !renascimentos.some(r => r.origem === origem)) renascimentos.push({origem, tipo:this.tipo, patrulha:this.patrulha, em:T + 20});
     }
   }
   atacar() {
@@ -2218,7 +2231,7 @@ class Esq {
       if (ven && !semTela && Math.random() < dtReal * 8) { const p = this.g.position;
         FX.emitir('brilho', {x:p.x + rr(-.3, .3), y:rr(.4, 1.6), z:p.z + rr(-.3, .3), vy:rr(.4, .9), vida:rr(.4, .7), s0:rr(.08, .14), s1:.03, forma:'ring', pal:'veneno', a:.8, modo:'some', chao:false}); }
     }
-    if (this.sumir) { this.barra.remove(); if (this.cova?.ocupante === this) this.cova.ocupante = null; return true; }
+    if (this.sumir) { this.barra.remove(); const origem = this.cova || this.tenda || this.toca; if (origem?.ocupante === this) origem.ocupante = null; return true; }
     if (this.estado === 'subindo') {
       if (this.toca) {
         this.subida += dt;
@@ -2394,33 +2407,30 @@ function separar() {
     }
   }
 }
-// solta um inimigo do mapa: esqueleto numa cova ou goblin numa tenda (tipo: força um goblin, para os testes)
-// toca livre para um morto novo: nem colada no herói nem longe demais pelo caminho, de preferência fora da vista
-function escolherToca(tipo) {
-  const pend = new Set(renascimentos.map(r => r.origem));
-  const livres = tocas.filter(t => !t.ocupante && T >= t.livre && !pend.has(t) && (!tipo || t.tipo === tipo));
-  if (!livres.length) return null;
-  const nota = t => { const d = distCaminho(t, H.pos); return Math.abs(d - 18) + (d < 8 ? 40 : 0) + (linhaLivre(t, H.pos) ? 8 : 0) + Math.random() * 6; };
-  return livres.sort((a, b) => nota(a) - nota(b))[0];
-}
+// Solta um inimigo apenas quando um ponto disponível percebe um herói.
+function escolherToca(tipo) { return escolherOrigem(tocas.filter(t => !tipo || t.tipo === tipo)); }
 function erguer(perto, tipo) {
-  if (!CFG.inimigos.length) return false;
+  if (!podeCriarInimigo()) return false;
   if (tocas.length) { const t = escolherToca(tipo); if (!t) return false; esqs.push(new Esq(t, {tipo:t.tipo, patrulha:true})); return true; }
-  if (covas.length) { const c = escolherCova(perto); if (!c) return false; esqs.push(new Esq(c, {tipo:'Esqueleto', patrulha:true})); return true; }
-  const t = escolherTenda(perto); if (!t) return false;
+  if (covas.length) { const c = escolherCova(); if (!c) return false; esqs.push(new Esq(c, {tipo:'Esqueleto', patrulha:true})); return true; }
+  const t = escolherTenda(); if (!t) return false;
   esqs.push(new Esq(t, {tipo:tipo || sortearGoblin(), patrulha:true})); return true;
 }
-function erguerEm(id) { const c = covas.find(k => k.id === id && k.estado === 'fechada'); if (!c) return false; esqs.push(new Esq(c, {tipo:'Esqueleto', patrulha:true})); return true; }
+function erguerEm(id) {
+  if (!podeCriarInimigo()) return false;
+  const c = escolherOrigem(covas.filter(k => k.id === id)); if (!c) return false;
+  esqs.push(new Esq(c, {tipo:'Esqueleto', patrulha:true})); return true;
+}
 function processarRenascimentos() {
+  if (!podeCriarInimigo()) return;
+  let vagas = vagasInimigos();
   for (let i = renascimentos.length - 1; i >= 0; i--) {
+    if (vagas <= 0) break;
     const r = renascimentos[i]; if (T < r.em) continue;
     const {origem} = r;
-    if (origem.ac) {
-      if (origem.ocupante) { r.em = T + .6; continue; }
-      if (origem.estado !== 'fechada') fecharCova(origem);
-    } else if (T < origem.livre || (origem.toca && origem.ocupante)) { r.em = Math.max(origem.livre, T) + .4; continue; }
-    if (origem.toca && d2(origem, H.pos) < 6) { r.em = T + 2; continue; } // não levanta do lado do herói
-    esqs.push(new Esq(origem, {tipo:r.tipo, patrulha:r.patrulha})); renascimentos.splice(i, 1);
+    if (!origemDisponivel(origem, true) || !origemPercebe(origem)) continue;
+    if (origem.ac && origem.estado !== 'fechada') fecharCova(origem);
+    esqs.push(new Esq(origem, {tipo:r.tipo, patrulha:r.patrulha})); renascimentos.splice(i, 1); vagas--;
   }
 }
 // ocupado numa habilidade (não leva o tranco do golpe, não monta)
@@ -3882,12 +3892,13 @@ async function sairDaSala(avisar = true) {
   if (avisar) mensagem('De volta à caçada sozinho', 1.8);
 }
 function limparEsqueletos() {
-  for (const e of esqs) { scene.remove(e.g); e.mat.dispose(); e.barra.remove(); if (e.cova?.ocupante === e) e.cova.ocupante = null; }
+  for (const e of esqs) { scene.remove(e.g); e.mat.dispose(); e.barra.remove(); const origem = e.cova || e.tenda || e.toca; if (origem?.ocupante === e) origem.ocupante = null; }
   esqs.length = 0; renascimentos.length = 0; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null; limparRaios(); limparTiros(); limparOrdem();
+  limparExploracaoAuto();
   for (const t of tocas) { t.ocupante = null; t.livre = 0; }
   for (const m of marcas) m.el.remove(); marcas.length = 0;
-  for (const c of covas) if (c.estado !== 'fechada') fecharCova(c);
-  for (const t of tendas) t.livre = 0;
+  for (const c of covas) { if (c.estado !== 'fechada') fecharCova(c); c.ocupante = null; c.livre = 0; }
+  for (const t of tendas) { t.ocupante = null; t.livre = 0; }
 }
 function copiarConvite() {
   if (!ONLINE.codigo) return;
@@ -3940,7 +3951,10 @@ function heroiRemoto(m) {
   r.alvoPos.set(m.x / 100, 0, m.z / 100); r.alvoRot = m.r / 100; r.vida = m.vi; r.vidaMax = m.vm; r.visto = T; r.fora = 0;
   if (r.nome !== m.nm) { r.nome = m.nm; renderGrupo(); }
   const vivo = !m.d;
-  if (vivo !== r.vivo && r.obj) { r.vivo = vivo; if (!vivo) r.obj.anim.tocar('Die', .08); else { const a = r.obj.anim; a.full = null; a.cima = null; a.setLoco('Idle'); a.alvos(.05); } }
+  if (vivo !== r.vivo) {
+    r.vivo = vivo; // o estado recebido vale mesmo enquanto o modelo está carregando.
+    if (r.obj) { if (!vivo) r.obj.anim.tocar('Die', .08); else { const a = r.obj.anim; a.full = null; a.cima = null; a.setLoco('Idle'); a.alvos(.05); } }
+  }
   const ven = !!m.v; if (ven !== !!r.veneno && r.obj && r.heroi === 'Ninja') { r.veneno = ven; laminasVeneno(r.obj, ven); }
   const ouro = !!m.o; if (ouro !== r.ouro && r.obj && r.heroi === 'Monge' && Mo.ouro) { r.ouro = ouro; r.obj.root.traverse(o => { if (o.isMesh && (o.material === Mo.mat || o.material === Mo.ouro)) o.material = ouro ? Mo.ouro : Mo.mat; }); }
 }
@@ -4208,13 +4222,19 @@ const PERFIL_AUTO = {
   Ninja:   {longe:1.2},
 };
 const AUTO = {on:false, alvo:null, proxAlvo:0, proxDir:0, dir:new THREE.Vector3(0, 0, -1), proxPocao:0, recuo:0, reviver:0,
-  ref:new THREE.Vector3(), proxChecar:0, desvio:0, lado:1, sonda:new THREE.Vector3(), quer:new THREE.Vector3(), esquiva:new THREE.Vector3()};
+  ref:new THREE.Vector3(), proxChecar:0, desvio:0, lado:1, sonda:new THREE.Vector3(), quer:new THREE.Vector3(), esquiva:new THREE.Vector3(),
+  exploracao:null, proxExplorar:0, exploracaoEvitadas:new Map()};
 const d2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 const vivosAuto = () => esqs.filter(e => !e.morto && e.estado !== 'subindo' && !e.quase);
 const prontaAuto = i => { const n = heroi.nome; return liberada(i, n) && (semRecarga || T >= pronto[n][i]) && (semRecarga || H.mana >= CUSTO[n][i]); };
 const temItem = id => SAVE.mochila.some(s => s && s.id === id);
+function limparExploracaoAuto() {
+  AUTO.exploracao = null; AUTO.proxExplorar = 0; AUTO.exploracaoEvitadas.clear();
+  AUTO.proxDir = 0; AUTO.proxChecar = 0; AUTO.desvio = 0;
+}
 function alternarAuto(on = !AUTO.on) {
   AUTO.on = on; AUTO.alvo = null; AUTO.reviver = 0; AUTO.desvio = 0;
+  limparExploracaoAuto();
   $('#autoBtn').classList.toggle('on', on); $('#autoBtn').setAttribute('aria-pressed', on);
   mensagem(on ? 'Automático: o herói caça sozinho' : 'Manual', 1.6); esconderDica();
   if (on && !H.vivo) AUTO.reviver = T + 1.5;
@@ -4265,6 +4285,71 @@ function rumoAuto(p) {
     if (q) return AUTO.quer.set(q.x - H.pos.x, 0, q.z - H.pos.z).normalize();
   }
   return AUTO.quer.set(p.x - H.pos.x, 0, p.z - H.pos.z).normalize();
+}
+// A exploração só anda: abrir uma origem continua sendo responsabilidade do
+// gatilho de proximidade do mapa, igual ao movimento manual.
+function adiarExploracaoAuto(origem) {
+  if (origem) AUTO.exploracaoEvitadas.set(origem, T + 12);
+  AUTO.exploracao = null; AUTO.proxExplorar = 0; AUTO.proxDir = 0;
+  AUTO.proxChecar = 0; AUTO.desvio = 0;
+}
+function trajetoExploracaoAuto(origem, p) {
+  if (rochaEm(p.x, p.z) || distCaminho(p) >= 1e8) return null;
+  const caminho = [];
+  caminhoNav(H.pos, p, caminho);
+  if (!caminho.length) return null;
+  // caminhoNav devolve uma reta quando o A* falha; não tratar essa reta como
+  // uma rota válida através de árvores, tumbas ou paredes.
+  if (NAV.b) {
+    const inicio = navPerto(navI(H.pos.x), navJ(H.pos.z));
+    if (inicio < 0) return null;
+    let anterior = navLivre(navI(H.pos.x), navJ(H.pos.z)) ? H.pos : centroNav(inicio);
+    for (const q of caminho) {
+      if (!linhaNav(anterior.x, anterior.z, q.x, q.z)) return null;
+      anterior = q;
+    }
+  }
+  const fim = caminho[caminho.length - 1];
+  if (d2(fim, p) > RAIO_ATIVACAO - .75 || !linhaLivre(fim, p)) return null;
+  return {origem, p, caminho, passo:0, melhor:Infinity, progresso:T, espera:null};
+}
+function explorarAuto() {
+  const livres = origensDormentes();
+  let e = AUTO.exploracao;
+  // O alvo de combate ainda ignora quem está saindo da tumba/tenda. Esperar
+  // essa animação evita sair andando para outro ponto logo após a ativação.
+  if (e && esqs.some(m => !m.morto && m.estado === 'subindo' && (m.cova === e.origem || m.tenda === e.origem || m.toca === e.origem))) return null;
+  if (e && !livres.includes(e.origem)) { AUTO.exploracao = e = null; AUTO.proxExplorar = 0; }
+  if (!e) {
+    if (T < AUTO.proxExplorar) return null;
+    AUTO.proxExplorar = T + .8;
+    for (const [origem, ate] of AUTO.exploracaoEvitadas) if (T >= ate) AUTO.exploracaoEvitadas.delete(origem);
+    const candidatas = livres.filter(origem => !AUTO.exploracaoEvitadas.has(origem)).map(origem => {
+      const pos = posicaoOrigem(origem), p = new THREE.Vector3(pos.x, 0, pos.z);
+      return {origem, p, d:distCaminho(p)};
+    }).filter(q => Number.isFinite(q.d) && q.d < 1e8).sort((a, b) => a.d - b.d);
+    // Limita o trabalho de navegação por tentativa; as origens inviáveis são
+    // puladas na próxima busca, permitindo chegar às mais distantes.
+    for (const q of candidatas.slice(0, 6)) {
+      e = trajetoExploracaoAuto(q.origem, q.p);
+      if (e) { AUTO.exploracao = e; AUTO.proxDir = 0; AUTO.proxChecar = 0; AUTO.desvio = 0; break; }
+      AUTO.exploracaoEvitadas.set(q.origem, T + 12);
+    }
+    if (!e) return null;
+  }
+  if (d2(H.pos, e.p) <= RAIO_ATIVACAO - .75 && linhaLivre(H.pos, e.p) && origemPercebe(e.origem)) {
+    e.espera ??= T;
+    if (T - e.espera > 6) adiarExploracaoAuto(e.origem);
+    return null;
+  }
+  e.espera = null;
+  if (distCaminho(e.p) >= 1e8) { adiarExploracaoAuto(e.origem); return null; }
+  while (e.passo < e.caminho.length - 1 && d2(H.pos, e.caminho[e.passo]) < .5) e.passo++;
+  let restante = d2(H.pos, e.caminho[e.passo]);
+  for (let i = e.passo + 1; i < e.caminho.length; i++) restante += d2(e.caminho[i - 1], e.caminho[i]);
+  if (restante < e.melhor - .25) { e.melhor = restante; e.progresso = T; }
+  else if (T - e.progresso > 5) { adiarExploracaoAuto(e.origem); return null; }
+  return rumoAuto(e.caminho[e.passo]);
 }
 // o ponto com mais mortos em volta, ao alcance do herói
 function grupoAuto(vivos, alcance, minimo = 0) {
@@ -4368,6 +4453,7 @@ function pensarAuto() {
   const alvo = AUTO.alvo;
   let desejo = null, peso = 1;
   if (alvo) {
+    AUTO.exploracao = null;
     if (montado && d2(alvo.g.position, H.pos) < 9) montar(false);
     atacarAuto(alvo, vivos);
     const d = d2(alvo.g.position, H.pos);
@@ -4389,8 +4475,9 @@ function pensarAuto() {
     // sem perigo por perto: busca o saque
     const seguro = !alvo || d2(alvo.g.position, H.pos) > 6;
     const drop = seguro && drops.filter(k => !k.aberta && T - k.t0 > .5 && d2(k.g.position, H.pos) < 14).sort((a, b) => d2(a.g.position, H.pos) - d2(b.g.position, H.pos))[0];
-    if (drop) { desejo = rumoAuto(drop.g.position); peso = .8; }
+    if (drop) { AUTO.exploracao = null; desejo = rumoAuto(drop.g.position); peso = .8; }
   }
+  if (!alvo && !desejo && CFG.inimigos.length) { desejo = explorarAuto(); peso = .5; }
   // em cima do círculo do necromante: sai dele antes de qualquer coisa (lá a defesa é zero)
   const mz = MALDICOES.find(m => T < m.fim && T > m.ativa - .5 && Math.hypot(H.pos.x - m.x, H.pos.z - m.z) < m.r + .4);
   if (mz && !(Nj.ult || Mo.salto)) { const dx = H.pos.x - mz.x, dz = H.pos.z - mz.z, L = Math.hypot(dx, dz) || 1; desejo = AUTO.quer.set(dx / L, 0, dz / L); peso = .6; }
@@ -4496,8 +4583,8 @@ async function abrirMapa(id, aviso) {
   itensDoKit('SaqueKit');
   if (MAPA_ID) { recolherSaque(); limparEsqueletos(); desmontarMapa(); }
   MAPA = dados.default; MAPA_ID = id; CFG = cfg; COL = MAPA.colisao; LIM = MAPA.limites; prepararGrade(MAPA.grade); ZONA.atual = null;
-  montarMapa(); aplicarClima(); prepararNav(); limparOrdem(); AA.fase = 'livre'; AA.alvo = null; fecharMira();
-  proxSpawn = cfg.inimigos.length ? T + 1.5 : 0;
+  montarMapa(); aplicarClima(); prepararNav(); limparOrdem(); limparExploracaoAuto(); AA.fase = 'livre'; AA.alvo = null; fecharMira();
+  proxSpawn = cfg.inimigos.length ? T + .25 : 0;
 }
 // põe o herói na frente do portal que leva de volta para onde ele estava (ou no começo do mapa)
 function chegar(origem) {
@@ -4506,7 +4593,7 @@ function chegar(origem) {
   H.pos.set(x, 0, z); H.rot = H.alvoRot = r; H.vel = 0; H.mira.copy(H.pos).addScaledVector(frente(r), 4);
   alvoCam.copy(H.pos); if (heroi) { heroi.g.position.copy(H.pos); heroi.g.rotation.y = r; }
   if (petAtual) petAtual.pos.copy(H.pos).add(new THREE.Vector3(.8, 1.4, .6));
-  portalPronto = T + 1.5; AUTO.alvo = null; ALVO.fixo = ALVO.ultimo = ALVO.sel = null;
+  portalPronto = T + 1.5; AUTO.alvo = null; limparExploracaoAuto(); ALVO.fixo = ALVO.ultimo = ALVO.sel = null;
 }
 async function viajar(destino, deRede = false) {
   if (VIAGEM.ativa || !MAPAS[destino] || destino === MAPA_ID) return false;
@@ -4598,19 +4685,16 @@ function atualizar(dt) {
   resolver(H.pos, .36);
   if (heroi.anim.camadas) heroi.anim.setMira(mirando);
   heroi.g.position.copy(H.pos); heroi.g.rotation.y = H.rot; heroi.anim.update(dt);
-  if (CFG.inimigos.length && ONLINE.papel !== 'convidado' && (H.vivo || [...REMOTOS.values()].some(r => r.vivo && r.mapa === MAPA_ID))) {
+  if (CFG.inimigos.length && ONLINE.papel !== 'convidado' && T >= proxSpawn && (H.vivo || [...REMOTOS.values()].some(r => r.vivo && r.obj && r.mapa === MAPA_ID))) {
     processarRenascimentos();
-    const vivos = esqs.filter(e => !e.morto).length;
-    if (vivos + renascimentos.length < (CFG.maxVivos || 12) && T >= proxSpawn) {
-      if (erguer(false)) proxSpawn = T + (CFG.cadencia || 2.2);
-      else proxSpawn = T + .8;
-    }
+    erguer(false);
+    proxSpawn = T + .25;
   }
   for (let i = esqs.length - 1; i >= 0; i--) if (esqs[i].update(dt)) { scene.remove(esqs[i].g); esqs[i].mat.dispose(); esqs.splice(i, 1); }
   separar(); atualizarRaios(dt); atualizarTiros(dt); atualizarMaldicoes(); zonaAtual();
   for (const c of covas) {
     if (c.estado !== 'fechada') c.mixer.update(dt * lento);
-    if (c.estado === 'aberta' && !c.ocupante && T > c.livre && Math.hypot(c.x - H.pos.x, c.z - H.pos.z) > 9) fecharCova(c);
+    if (c.estado === 'aberta' && !c.ocupante && T > c.livre && !encontrarAtivador(c, H, REMOTOS.values(), MAPA_ID, () => true, 9)) fecharCova(c);
   }
   for (let i = bolas.length - 1; i >= 0; i--) {
     const b = bolas[i], u = Math.min(1, (T - b.t0) / (b.t1 - b.t0)), pos = b.a.clone().lerp(b.b, u);

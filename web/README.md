@@ -12,8 +12,8 @@ Ao norte da praça ficam três portais, cada um com uma plaquinha com o destino:
 
 | Portal | Mapa | Monstros | Nível sugerido |
 |---|---|---|---|
-| verde-claro | **Cemitério dos Esqueletos** | esqueletos saem das covas, em noites | 1+ |
-| verde-folha | **Floresta dos Goblins** | goblins saem das tendas do acampamento, em ondas | 4+ |
+| verde-claro | **Cemitério dos Esqueletos** | esqueletos saem das covas quando alguém se aproxima | 1+ |
+| verde-folha | **Floresta dos Goblins** | goblins saem das tendas quando alguém se aproxima | 4+ |
 | lacrado | em breve | — | — |
 
 O Cemitério dos Esqueletos tem área explorável com quase 3 vezes a largura e o comprimento originais. A catacumba
@@ -27,6 +27,25 @@ A viagem mostra uma tela com o nome do mapa e baixa o cenário e os monstros del
 o herói continua onde estava.
 
 O modo automático nunca atravessa portal sozinho (e se afasta deles); quem troca de mapa é sempre o jogador.
+
+### Encontros por aproximação
+
+Covas, tendas e pontos das catacumbas começam dormentes. Um herói vivo precisa entrar no raio de **5 m**
+do ponto para ativá-lo; nas tendas, a distância é medida pela porta. As paredes das catacumbas bloqueiam
+essa percepção. A tumba abre e o inimigo aparece com a animação existente, passando então a usar sua IA de combate.
+Não há patrulhas criadas automaticamente ao carregar o mapa.
+
+Cada ponto mantém um único ocupante. Depois da morte dele, o ponto espera **20 s** e só gera outro inimigo
+quando um herói está novamente dentro do raio. A espera não ocupa vagas no limite de inimigos vivos.
+No cooperativo, qualquer parceiro vivo, carregado e no mesmo mapa pode ativar o encontro; o anfitrião cria
+os inimigos e envia o resultado aos convidados.
+
+Sem inimigo ou saque para buscar, o modo automático caminha até um ponto dormente acessível, respeitando
+os obstáculos. A aproximação ativa o encontro pelas mesmas regras do movimento manual. Ao trocar de mapa,
+as filas de reaparecimento e os destinos de exploração são limpos.
+
+O raio fica em `RAIO_ATIVACAO`, no arquivo `src/inimigos/ativacao.js`. As verificações de ativação acontecem
+a cada 0,25 s, respeitando o limite de inimigos vivos do mapa.
 
 Regras dos mapas (valem para os próximos também):
 
@@ -57,9 +76,9 @@ Biblioteca Profana. O nome da sala aparece no canto quando o herói entra nela. 
 tochas, velas, grades e correntes; quatro portões falsos dão a impressão de que o labirinto continua. Iluminam só
 tochas, velas, braseiros e o brilho verde do altar e dos círculos do ritual.
 
-Os mortos surgem de pontos fixos (túmulos abertos no chão para os zumbis, buracos para os carniçais, os círculos do
-ritual e da biblioteca para os necromantes), longe do herói e fora da vista dele: são 31 pontos, 22 mortos já
-esperam espalhados pelas salas e até 20 ficam de pé ao mesmo tempo (um novo sobe a cada 1,6 s).
+Os mortos surgem de 31 pontos fixos (túmulos abertos no chão para os zumbis, buracos para os carniçais, os círculos do
+ritual e da biblioteca para os necromantes). Esses pontos só despertam com um herói a até 5 m e sem parede no meio;
+até 20 inimigos ficam vivos ao mesmo tempo.
 
 | Morto | Nível | Vida no nível | Golpe | Velocidade | Jeito |
 |---|---|---|---|---|---|
@@ -90,6 +109,7 @@ npm install
 npm run dev        # abre em http://localhost:5173
 npm run build      # gera dist/ (é o que a Vercel publica)
 npm run preview    # serve o dist/ para conferir
+npm run test:encontros # verifica ativação, reaparecimento, cooperativo e exploração automática
 ```
 
 ## Controles
