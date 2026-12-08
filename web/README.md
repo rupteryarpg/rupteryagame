@@ -272,8 +272,8 @@ chega no nível 1 com as Adagas Gêmeas, o Capuz da Sombra e o Gi Noturno.
 
 ### Saque em bolsas, conjuntos e atributos novos
 
-O que cai dos monstros é uma **bolsa de ouro** sobre um anel da cor da raridade, com o nome da raridade em cima (do
-raro para cima, um feixe de luz também). Ao pegar, o item vai para a mochila e a bolsa fica no chão **aberta e vazia**,
+O que cai dos monstros é uma **bolsa de ouro**, a mesma para qualquer item: no chão não aparece cor nem nome de
+raridade. Ao pegar, o item aparece como antes (o nome na cor da raridade) e vai para a mochila, e a bolsa fica no chão **aberta e vazia**,
 solta umas moedas e afunda depois de 7 s. Bolsa aberta não é pega de novo, e o automático não anda até ela. Os itens
 viraram só ícone: o jogo baixa um modelo, o da bolsa (fechada e aberta).
 

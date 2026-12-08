@@ -3386,7 +3386,7 @@ function usarDe(i) {
   salvar(); marcarInv(); return true;
 }
 function usarPocao(id) { const i = SAVE.mochila.findIndex(s => s && s.id === id); if (i < 0) { mensagem(`Sem ${ITENS[id].nome.toLowerCase()}`, 1); return; } usarDe(i); }
-// ---- saque no chão (uma bolsa de ouro sobre um anel da cor da raridade)
+// ---- saque no chão (uma bolsa de ouro, a mesma para qualquer item)
 const ITKIT = {}, drops = [];
 const KIT_LIDO = new Set(), MAT_KIT = new Set();
 function itensDoKit(nome) {
@@ -3430,36 +3430,21 @@ function soltarLoot(p, vezes = 1) {
     if (id && lootPermitido(id)) criarDrop(id, p);
   }
 }
-const geoAro = new THREE.RingGeometry(.3, .4, 28).rotateX(-Math.PI / 2), geoFeixe = new THREE.CylinderGeometry(.06, .2, 2.6, 10, 1, true);
-// o saque cai como uma bolsa de ouro (anel, nome e, do raro para cima, um feixe na cor da raridade); pega, ela fica aberta e vazia e some
+// o saque cai como uma bolsa de ouro, sem cor de raridade (a raridade só aparece no aviso ao pegar e na mochila);
+// pega, ela fica aberta e vazia e some
 const BOLSA = {fechada:'SM_Prop_Bag_Loot_01', aberta:'SM_Prop_Bag_Loot_Open_01', tam:.62, fica:7, some:1.2};
 function malhaBolsa(aberta) {
   const m = malhaItem(aberta ? BOLSA.aberta : BOLSA.fechada, aberta ? BOLSA.tam * 1.15 : BOLSA.tam), k = ITKIT[aberta ? BOLSA.aberta : BOLSA.fechada];
   const alt = k ? k.box.getSize(P3).y * m.children[0].scale.y : .5; m.userData.alt = alt / 2; m.position.y = alt / 2; return m;
 }
 function criarDrop(id, p) {
-  const it = ITENS[id], cor = new THREE.Color(RAR[it.rar].cor), g = new THREE.Group();
-  const m = malhaBolsa(false); m.rotation.y = rr(0, Math.PI * 2); g.add(m);
-  const placa = document.createElement('canvas'); placa.width = 256; placa.height = 64;
-  const ctx = placa.getContext('2d'); ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.shadowColor = RAR[it.rar].cor; ctx.shadowBlur = 18; ctx.fillStyle = RAR[it.rar].cor; ctx.fillText(RAR[it.rar].nome.toUpperCase(), 128, 32);
-  const rotulo = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(placa), transparent:true, depthWrite:false, toneMapped:false}));
-  rotulo.scale.set(1.7, .42, 1); rotulo.position.y = 1.35; g.add(rotulo);
-  const aro = new THREE.Mesh(geoAro, new THREE.MeshBasicMaterial({color:cor.clone().multiplyScalar(1.6), transparent:true, opacity:.8, depthWrite:false,
-    blending:THREE.AdditiveBlending, toneMapped:false})); aro.position.y = .05; aro.scale.setScalar(1.15); g.add(aro);
-  let feixe = null;
-  if (['raro', 'epico', 'lendario', 'conjunto'].includes(it.rar)) {
-    feixe = new THREE.Mesh(geoFeixe, new THREE.MeshBasicMaterial({color:cor.clone().multiplyScalar(1.3), transparent:true, opacity:.22, depthWrite:false,
-      blending:THREE.AdditiveBlending, toneMapped:false, side:THREE.DoubleSide})); feixe.position.y = 1.3; g.add(feixe);
-  }
+  const g = new THREE.Group(), m = malhaBolsa(false); m.rotation.y = rr(0, Math.PI * 2); g.add(m);
   g.position.set(p.x + rr(-.45, .45), 0, p.z + rr(-.45, .45)); resolver(g.position, .25);
-  scene.add(g); drops.push({id, g, m, aro, rotulo, feixe, t0:T, aberta:0});
+  scene.add(g); drops.push({id, g, m, t0:T, aberta:0});
 }
 // pegou: a bolsa abre (vazia), umas moedas pulam e, depois de alguns segundos, ela afunda no chão
 function abrirBolsa(d) {
   d.aberta = T; const rot = d.m.rotation.y; d.g.remove(d.m); d.m = malhaBolsa(true); d.m.rotation.y = rot; d.g.add(d.m);
-  for (const o of [d.rotulo, d.feixe]) if (o) { d.g.remove(o); o.material.map?.dispose?.(); o.material.dispose(); }
-  d.rotulo = d.feixe = null; d.aro.material.opacity = .3;
   if (!semTela) faiscasOuro(d.g.position.clone().setY(.45), 8, .45);
 }
 function tirarDrop(i) { const d = drops[i]; scene.remove(d.g); d.g.traverse(o => { if (o.material && !matDoKit(o.material)) { o.material.map?.dispose?.(); o.material.dispose?.(); } }); drops.splice(i, 1); }
@@ -3470,14 +3455,13 @@ function atualizarDrops(dt) {
     const d = drops[i], u = T - d.t0;
     if (d.aberta) { // aberta e vazia: espera e afunda
       const v = T - d.aberta, k = Math.max(0, (v - BOLSA.fica) / BOLSA.some);
-      d.m.position.y = d.m.userData.alt - k * d.m.userData.alt * 2.2; d.aro.material.opacity = .3 * (1 - k);
+      d.m.position.y = d.m.userData.alt - k * d.m.userData.alt * 2.2;
       if (k >= 1) tirarDrop(i);
       continue;
     }
-    // cai do alto com um quique e fica parada; o anel pulsa
+    // cai do alto com um quique e fica parada
     const q = Math.min(1, u / .45), salto = q < 1 ? (1 - q) * (1 - q) * 1.1 + Math.abs(Math.sin(q * Math.PI * 1.5)) * .12 * (1 - q) : 0;
-    d.m.position.y = d.m.userData.alt + salto; d.aro.material.opacity = .55 + .3 * Math.sin(T * 4 + i);
-    if (d.rotulo) d.rotulo.position.y = 1.35 + .06 * Math.sin(T * 2.5 + i);
+    d.m.position.y = d.m.userData.alt + salto;
     const dist = Math.hypot(d.g.position.x - H.pos.x, d.g.position.z - H.pos.z);
     if (u > 60) { tirarDrop(i); continue; }
     if (H.vivo && dist < raio && u > .5) {
