@@ -9,3 +9,5 @@ ferramentas/pipeline/out/
 ferramentas/pipeline/__pycache__/
 *.blend1
 ferramentas/pipeline/out
+# GLB originais do Meshy (pesados): ficam fora do git; o pipeline usa meshy/<Nome>_base.glb
+ferramentas/pipeline/meshy/fonte/

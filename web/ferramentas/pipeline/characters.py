@@ -101,8 +101,11 @@ class Rig:
 
 
 def skeleton(S):
-    """Mixamo-style humanoid bone names (no prefix): Unity Humanoid / Godot / UE auto-map them."""
+    """Mixamo-style humanoid bone names (no prefix): Unity Humanoid / Godot / UE auto-map them.
+    Opcionais (heróis do Meshy): arm_y e leg_y (ombros e quadris fora do eixo da coluna), ball_z e toe_z."""
     hz = S['hip_z']
+    ay, ly = S.get('arm_y', 0.0), S.get('leg_y', 0.0)
+    bz, tz = S.get('ball_z', 0.024), S.get('toe_z', 0.024)
     b = [('Hips', (0, 0, hz + 0.045), (0, 0, S['spine_z']), None),
          ('Spine', (0, 0, S['spine_z']), (0, 0, S['spine1_z']), 'Hips'),
          ('Spine1', (0, 0, S['spine1_z']), (0, 0, S['spine2_z']), 'Spine'),
@@ -112,14 +115,14 @@ def skeleton(S):
     for side in (1, -1):
         L = side_name(side)
         ax, az = S['arm_x'], S['arm_z']
-        b += [(L + 'Shoulder', (side * 0.035, 0, az - 0.02), (side * ax, 0, az), 'Spine2'),
-              (L + 'Arm', (side * ax, 0, az), (side * S['elbow_x'], 0, az), L + 'Shoulder'),
-              (L + 'ForeArm', (side * S['elbow_x'], 0, az), (side * S['wrist_x'], 0, az), L + 'Arm'),
-              (L + 'Hand', (side * S['wrist_x'], 0, az), (side * S['hand_end'], 0, az), L + 'ForeArm'),
-              (L + 'UpLeg', (side * S['leg_x'], 0, hz), (side * S['leg_x'], 0, S['knee_z']), 'Hips'),
-              (L + 'Leg', (side * S['leg_x'], 0, S['knee_z']), (side * S['ankle_x'], 0.004, S['ankle_z']), L + 'UpLeg'),
-              (L + 'Foot', (side * S['ankle_x'], 0.004, S['ankle_z']), (side * S['ankle_x'], S['ball_y'], 0.024), L + 'Leg'),
-              (L + 'ToeBase', (side * S['ankle_x'], S['ball_y'], 0.024), (side * S['ankle_x'], S['toe_y'], 0.024), L + 'Foot')]
+        b += [(L + 'Shoulder', (side * 0.035, 0, az - 0.02), (side * ax, ay, az), 'Spine2'),
+              (L + 'Arm', (side * ax, ay, az), (side * S['elbow_x'], ay, az), L + 'Shoulder'),
+              (L + 'ForeArm', (side * S['elbow_x'], ay, az), (side * S['wrist_x'], ay, az), L + 'Arm'),
+              (L + 'Hand', (side * S['wrist_x'], ay, az), (side * S['hand_end'], ay, az), L + 'ForeArm'),
+              (L + 'UpLeg', (side * S['leg_x'], ly, hz), (side * S['leg_x'], ly, S['knee_z']), 'Hips'),
+              (L + 'Leg', (side * S['leg_x'], ly, S['knee_z']), (side * S['ankle_x'], ly + 0.004, S['ankle_z']), L + 'UpLeg'),
+              (L + 'Foot', (side * S['ankle_x'], ly + 0.004, S['ankle_z']), (side * S['ankle_x'], S['ball_y'], bz), L + 'Leg'),
+              (L + 'ToeBase', (side * S['ankle_x'], S['ball_y'], bz), (side * S['ankle_x'], S['toe_y'], tz), L + 'Foot')]
     return b
 
 

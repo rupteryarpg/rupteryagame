@@ -174,23 +174,30 @@ function playClip(clip, reframe = true) {
 }
 
 async function loadModel() {
-  if (!PAL.Monge) throw new Error('A paleta do Monge não foi encontrada.');
   const [gltf, texture] = await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(MODEL_URL),
-    new THREE.TextureLoader().loadAsync(PAL.Monge),
+    PAL.Monge ? new THREE.TextureLoader().loadAsync(PAL.Monge) : Promise.resolve(null),
   ]);
   if (failed) return;
 
-  // Match main.js: the GLB uses palette UVs and receives its game texture here.
-  texture.flipY = false;
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.magFilter = texture.minFilter = THREE.NearestFilter;
-  texture.generateMipmaps = false;
-  texture.needsUpdate = true;
-  const material = new THREE.MeshStandardMaterial({map: texture, roughness: .85, metalness: 0});
+  // Match main.js: a GLB with palette UVs receives its game texture here; the Monge made in Meshy brings its own
+  // texture inside the GLB and no normals (flat faces in the shader).
+  let material = null;
+  if (texture) {
+    texture.flipY = false;
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.magFilter = texture.minFilter = THREE.NearestFilter;
+    texture.generateMipmaps = false;
+    texture.needsUpdate = true;
+    material = new THREE.MeshStandardMaterial({map: texture, roughness: .85, metalness: 0});
+  }
   model = gltf.scene;
   model.traverse(object => {
     if (!object.isMesh) return;
+    if (!material) {
+      if (!object.material.map) throw new Error('A textura do Monge não foi encontrada.');
+      material = new THREE.MeshStandardMaterial({map: object.material.map, roughness: .85, metalness: 0, flatShading: true});
+    }
     object.material = material;
     object.frustumCulled = false;
     object.castShadow = true;

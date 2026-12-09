@@ -15,7 +15,10 @@ const sizes = JSON.parse(readFileSync(join(root, 'src/dados/tamanhos.json')));
 const baseline = process.argv[2] ? JSON.parse(readFileSync(process.argv[2])) : null;
 const sockets = {Mago:['OrbSocket'], Cowboy:['MuzzleSocket'], Monge:['PalmL','PalmR'],
   Guerreiro:['SwordTip','ShieldFace'], Arqueira:['Nock','ArrowRest'], Druida:['GemSocket'], Ninja:['PontaR','PontaL']};
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// Monge e Arqueira (feitos no Meshy) trazem a textura dentro do GLB; no Node não há como decodificar a imagem,
+// então ela vira uma textura vazia (a verificação é de malha, pesos, sockets e animações).
+const semImagem = () => ({name: 'verificar_sem_imagem', loadTexture: () => Promise.resolve(new THREE.Texture())});
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(semImagem);
 const rows = [];
 for (const name of Object.keys(sockets)) {
   const path = join(root, 'src/modelos', name + '.glb');

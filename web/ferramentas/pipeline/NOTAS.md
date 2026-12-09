@@ -128,3 +128,31 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
 - Com elas a paleta dos itens passou de 256 cores: o `BigRamp` agora é uma grade de 40 x 40 (400 cores, imagem de
   640 px). Para criar outro tom, acrescente em `TONS`; para outra peça, uma linha em `CONJUNTOS` e rode
   `itensbuild.py icons <nomes>` e `build_atlas.py`.
+
+## Monge e Arqueira feitos no Meshy (meshy_prep.py e meshy_heroi.py)
+
+- Os dois heróis saem da arte do jogador: cada figura da imagem de referência virou 3D no Meshy (imagem → 3D, modelo
+  Meshy 6 Lite com textura; no plano grátis só esse modelo pode ser baixado). Licença do plano grátis: CC BY 4.0 (pode
+  usar comercialmente, dando crédito ao Meshy). Os GLB originais ficam em `meshy/fonte/` (fora do git, ~10 MB cada).
+- `python3 meshy_prep.py <Nome>` lê `meshy/<Nome>.json` (altura, triângulos, juntas medidas na pose do Meshy, torção dos
+  punhos, arco) e grava `meshy/<Nome>_base.glb` (malha baixa já no repouso do jogo, UV novo e a cor do original assada
+  numa textura 1024, JPEG dentro do GLB) e `meshy/<Nome>_ajuste.json` (o esqueleto S medido; na Arqueira, o cabo, as
+  pontas, o meio da corda e o apoio da flecha).
+- Repouso: um esqueleto temporário nas juntas da pose do Meshy recebe pesos automáticos (heat) e é posado no repouso do
+  jogo (braços em T com a palma para baixo, pernas retas, pés para a frente só girando em volta do eixo vertical); a malha
+  deformada vira a malha de repouso. A torção do punho (`torcao`) põe a palma para baixo.
+- Arqueira: a corda que o Meshy fez (da ponta de cima até a frente do peito) sai; o arco vira peça solta (osso `Arco`),
+  girado para o padrão do jogo (ponta de cima para -Y, corda para -X); o toco do cabo dentro do punho sai e os furos
+  fecham; a corda nova é reta entre as pontas, com o meio no osso `Corda`. A corda do Meshy passa rente ao cabo (~2,5 cm),
+  então o jogo esconde a flecha na mão quando a corda está solta (`flechaNaMao`).
+- `charbuild.py`: módulo com `MESHY` usa `meshy_heroi.montar` (pesos heat no esqueleto do jogo; capa como as saias dos
+  heróis feitos por código; arco e corda nos ossos extras; no máximo 4 ossos por vértice). O esqueleto aceita `arm_y`,
+  `leg_y`, `ball_z` e `toe_z` (ombros e quadris fora do eixo da coluna).
+- Os alvos das poses (IK) foram pensados para os bonecos antigos: `_alvo()` (em `char_monge.py` e `char_arqueira.py`)
+  leva cada alvo em volta do meio dos ombros na proporção do alcance. No Monge o S entra no hash das poses.
+- Jogo: o GLB leva a textura (JPEG 512) e sai sem normais (os vértices só se dividem nas costuras da UV); o jogo usa
+  `flatShading` e não há paleta no `paletas.json`. ~245 KB cada depois do gltfpack.
+- Exportar: `exportar_herois.py Monge --portraits --download` e `exportar_herois.py Arqueira --portraits` (heróis com
+  "meshy" no json do charbuild saem sem paleta). Os retratos centram na própria cabeça (`itensbuild.py portraits`).
+  Comprima só os GLB que mudaram (o `npm run modelos` refaz todos os que estão em `modelos_fonte/`).
+- `verificar-herois.mjs` troca as imagens dos GLB por texturas vazias (no Node não há como decodificar o JPEG).

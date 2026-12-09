@@ -104,14 +104,18 @@ async function baixar(nome, aviso) {
   for (;;) { const {done, value} = await rd.read(); if (done) break; partes.push(value); n += value.length; aviso?.(value.length); }
   const buf = new Uint8Array(n); let o = 0; for (const p of partes) { buf.set(p, o); o += p.length; }
   const gltf = await new Promise((ok, erro) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(buf.buffer, '', ok, erro));
-  const tex = textura(nome), ehKit = nome.endsWith('Kit');
-  const m = ehKit ? new THREE.MeshLambertMaterial({map:tex, side:nome === 'ItensKit' || nome === 'SaqueKit' ? THREE.DoubleSide : THREE.FrontSide})
+  // heróis feitos no Meshy (Monge e Arqueira) trazem a textura dentro do GLB e não têm paleta
+  const ehKit = nome.endsWith('Kit'), temPaleta = !!(PAL[nome] || PAL[{SaqueKit:'ItensKit'}[nome]]), tex = temPaleta ? textura(nome) : null;
+  let m = !tex ? null : ehKit ? new THREE.MeshLambertMaterial({map:tex, side:nome === 'ItensKit' || nome === 'SaqueKit' ? THREE.DoubleSide : THREE.FrontSide})
     : new THREE.MeshStandardMaterial({map:tex, roughness:.85, metalness:0});
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
     o.frustumCulled = ehKit;
     const nm = (o.material.name || '').split('.')[0];
-    o.material = MATS[nm] || m;
+    if (MATS[nm]) { o.material = MATS[nm]; return; }
+    // sem normais no GLB: faces chapadas no shader (o mesmo visual facetado, com bem menos vértices)
+    if (!m) { const map = o.material.map; if (map) map.anisotropy = 4; m = new THREE.MeshStandardMaterial({map, roughness:.85, metalness:0, flatShading:true}); }
+    o.material = m;
   });
   tpl[nome] = {scene:gltf.scene, clips:gltf.animations, mat:m};
 }
@@ -1530,6 +1534,8 @@ function flechaNaMao() {
   m.visible = v; if (!v) return;
   heroi.g.updateMatrixWorld(true);
   const n = heroi.sock('Nock').getWorldPosition(new THREE.Vector3()), r = heroi.sock('ArrowRest').getWorldPosition(new THREE.Vector3());
+  // corda solta (no repouso ela passa rente ao cabo): sem flecha, senão ela apontaria ao longo do arco
+  if (n.distanceTo(r) < .08) { m.visible = false; return; }
   m.position.copy(n); m.lookAt(r);
 }
 

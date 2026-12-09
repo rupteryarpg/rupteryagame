@@ -6,11 +6,28 @@ Os sete heróis usam modelos low poly próprios, com os esqueletos, sockets e cl
 |---|---|
 | Mago | Manto violeta/navy, frisos dourados, chapéu dobrado, barba branca e cristal arcano roxo |
 | Cowboy | Duster de couro aberto, camisa creme, lenço teal e barba curta |
-| Monge | Corpo atlético facetado, pano laranja assimétrico sobre um ombro, faixa de tecido, calça bufante, bandagens creme e sapatos marrons |
+| Monge | Modelo feito no Meshy a partir da arte: careca, colar de contas, pano laranja num ombro só, faixa roxa, calça bufante, bandagens creme e sandálias |
 | Guerreiro | Cabelo e barba castanhos, placas prateadas, tabardo vinho/creme e escudo geométrico |
-| Arqueira | Pele marrom, cabelo escuro preso, capa verde, linho e couro |
+| Arqueira | Modelo feito no Meshy a partir da arte: rabo de cavalo, capuz e capa verdes, túnica creme, couro, aljava e arco recurvo |
 | Druida | Homem grisalho, barba branca, túnica creme, manto de folhas e cajado |
 | Ninja | Cabelo preso aparente, máscara e faixa violeta, roupa navy e duas lâminas |
+
+## Monge e Arqueira (Meshy)
+
+Os dois vêm da imagem de referência: cada figura virou 3D no Meshy (imagem → 3D com textura, Meshy 6 Lite) e
+`meshy_prep.py` leva o modelo para o rig do jogo (repouso em T, malha de 5 a 6 mil triângulos, UV novo e cor assada).
+O GLB do jogo leva a própria textura (JPEG 512) e sai sem normais: o jogo e o visualizador usam `flatShading`, e não há
+paleta no `paletas.json`. Detalhes em `ferramentas/pipeline/NOTAS.md`. Para refazer:
+
+```bash
+python web/ferramentas/pipeline/meshy_prep.py Monge Arqueira        # precisa dos GLB originais em meshy/fonte/
+python web/ferramentas/pipeline/charbuild.py Monge Arqueira
+DENOISE=0 SAMPLES=32 python web/ferramentas/pipeline/itensbuild.py portraits Monge Arqueira
+python web/ferramentas/pipeline/exportar_herois.py Monge --portraits --download
+python web/ferramentas/pipeline/exportar_herois.py Arqueira --portraits
+```
+
+Licença do plano grátis do Meshy: CC BY 4.0 (uso comercial permitido, com crédito ao Meshy).
 
 ## Gerar modelos
 

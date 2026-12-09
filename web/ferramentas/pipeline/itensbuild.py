@@ -275,23 +275,26 @@ def portraits(names=None):
         hb = arm.pose.bones['Head']
         head = arm.matrix_world @ hb.head
         tgt = head + Vector((0, -0.01, sobe))
-        if name == 'Esqueleto':
-            # o crânio é grande e fica à frente do osso da cabeça: centra no próprio crânio (vértices acima do pescoço)
+        meshy = json.load(open(os.path.join(EL, name, f'{name}.json'))).get('meshy')
+        if name == 'Esqueleto' or meshy:
+            # o crânio é grande e fica à frente do osso da cabeça (e nos heróis do Meshy a cabeça não fica em cima do
+            # osso): centra na própria cabeça (vértices acima do pescoço, perto do osso)
             dg = bpy.context.evaluated_depsgraph_get()
             pts = []
+            r = 0.15 if meshy else 0.3
             for o in sc.objects:
                 if o.type != 'MESH':
                     continue
                 me = o.evaluated_get(dg).to_mesh()
                 for v in me.vertices:
                     w = o.matrix_world @ v.co
-                    if w.z > head.z + 0.03 and abs(w.x - head.x) < 0.3 and abs(w.y - head.y) < 0.3:
+                    if w.z > head.z + 0.03 and abs(w.x - head.x) < r and abs(w.y - head.y) < r:
                         pts.append(w)
                 o.evaluated_get(dg).to_mesh_clear()
             lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
             hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
-            tgt = (lo + hi) / 2 + Vector((0, 0, -0.06))
-            fr.data.energy = 1.7
+            tgt = (lo + hi) / 2 + Vector((0, 0, -0.06 if not meshy else -0.03))
+            fr.data.energy = 1.7 if not meshy else 2.6
         else:
             fr.data.energy = 2.6
         a, e = math.radians(az), math.radians(6)

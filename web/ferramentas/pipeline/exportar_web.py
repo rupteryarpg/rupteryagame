@@ -28,7 +28,8 @@ for n in ('Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja',
     glb(os.path.join(EL, n, f'{n}_web.json'), n)
     m = json.load(open(os.path.join(EL, n, f'{n}.json')))
     meta[n] = dict(tris=m['tris'], clips=m['clips'])
-    pal[n] = png(os.path.join(EL, n, f'{n}Palette.png'))
+    if not m.get('meshy'):        # heróis do Meshy (Monge e Arqueira): textura dentro do GLB, sem paleta
+        pal[n] = png(os.path.join(EL, n, f'{n}Palette.png'))
 # kits de cenário: só o que o jogo usa de cada peça (luzes, clipes, a abertura do portal e a porta das tendas)
 # o ComumKit (portais e a dinamite do Cowboy) vale para todos os mapas
 for kit, pasta, paleta in (('CemiterioKit', 'cemiterio', 'CemiterioPalette'), ('CidadeKit', 'cidade', 'CidadePalette'),

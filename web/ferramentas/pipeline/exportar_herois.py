@@ -34,7 +34,8 @@ def exportar(names, portraits=False, download=False):
         info = json.loads((folder / (name + '.json')).read_text())
         if not set(meta[name]['clips']).issubset(info['clips']):
             raise ValueError('O herói perdeu uma animação: ' + name)
-        image = base64.b64encode((folder / (name + 'Palette.png')).read_bytes()).decode()
+        # heróis feitos no Meshy (meshy_prep.py): a textura vai dentro do GLB e não há paleta
+        image = None if info.get('meshy') else base64.b64encode((folder / (name + 'Palette.png')).read_bytes()).decode()
         preparados.append((name, raw, info, image))
         if download:
             full = (folder / (name + '.glb')).read_bytes()
@@ -71,7 +72,10 @@ def exportar(names, portraits=False, download=False):
     for name, raw, info, image in preparados:
         (source / (name + '.glb')).write_bytes(raw)
         meta[name] = {'tris': info['tris'], 'clips': info['clips']}
-        pal[name] = 'data:image/png;base64,' + image
+        if image is None:
+            pal.pop(name, None)
+        else:
+            pal[name] = 'data:image/png;base64,' + image
         print(name, info['tris'], 'triângulos,', len(info['clips']), 'animações')
     escrever_json(dados / 'meta.json', meta)
     escrever_json(dados / 'paletas.json', pal)

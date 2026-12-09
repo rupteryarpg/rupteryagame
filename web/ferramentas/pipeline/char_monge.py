@@ -23,9 +23,14 @@ PAL = {
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
-S = dict(hip_z=0.93, leg_x=0.097, knee_z=0.505, ankle_x=0.10, ankle_z=0.098, ball_y=-0.10, toe_y=-0.18,
-         spine_z=1.04, spine1_z=1.16, spine2_z=1.29, neck_z=1.465, head_z=1.548, head_top=1.85,
-         arm_x=0.176, arm_z=1.425, elbow_x=0.445, wrist_x=0.685, hand_end=0.85)
+# O Monge do jogo é o modelo feito no Meshy a partir da arte (meshy_prep.py): malha e textura em meshy/Monge_base.glb
+# e o esqueleto medido nela (meshy/Monge_ajuste.json). O build() abaixo é o boneco feito por código (não é mais usado).
+MESHY = 'Monge'
+from meshy_heroi import ajuste as _ajuste
+S = dict(_ajuste('Monge')['S'])
+S_CODIGO = dict(hip_z=0.93, leg_x=0.097, knee_z=0.505, ankle_x=0.10, ankle_z=0.098, ball_y=-0.10, toe_y=-0.18,
+                spine_z=1.04, spine1_z=1.16, spine2_z=1.29, neck_z=1.465, head_z=1.548, head_top=1.85,
+                arm_x=0.176, arm_z=1.425, elbow_x=0.445, wrist_x=0.685, hand_end=0.85)
 # Broad, planar jaw and crown from the approved board, with no scalp markings.
 HEAD_C = [(.024, .042, .044, .052, .010, 0, 2.8),
           (.048, .061, .074, .061, .000, -.010, 3.1),
@@ -314,8 +319,22 @@ def build():
 
 
 def palm_rest(side):
-    """Centre of the palm surface in the rest (T) pose: fingers along side*X, palm facing -Z."""
+    """Centre of the palm surface in the rest (T) pose: fingers along side*X, palm facing -Z.
+    No Monge do Meshy a mão é um punho fechado: o ponto é o meio do punho, um pouco abaixo do eixo do braço."""
+    if MESHY:
+        return np.array([side * (S['wrist_x'] + 0.55 * (S['hand_end'] - S['wrist_x'])), S.get('arm_y', 0.0), S['arm_z'] - 0.02])
     return np.array([side * (S['wrist_x'] + 0.06 * HK), 0.0, S['arm_z'] - 0.03 * HK])
+
+
+INFO = dict(sockets={'PalmL': ('LeftHand', tuple(palm_rest(1))), 'PalmR': ('RightHand', tuple(palm_rest(-1)))})
+# os alvos das mãos foram pensados para o boneco feito por código; no modelo do Meshy o ombro e o alcance são outros,
+# então cada alvo é levado em volta do meio dos ombros na proporção do alcance (ombro até a palma)
+_C0, _C1 = np.array([0.0, 0.0, S_CODIGO['arm_z']]), np.array([0.0, 0.0, S['arm_z']])
+_K = (palm_rest(1)[0] - S['arm_x']) / (S_CODIGO['wrist_x'] + 0.06 * HK - S_CODIGO['arm_x']) if MESHY else 1.0
+
+
+def _alvo(p):
+    return _C1 + (np.asarray(p, float) - _C0) * _K if MESHY else np.asarray(p, float)
 
 
 # ================================================================== animation
@@ -367,8 +386,11 @@ TARGETS = {}
 
 def arms(tag, base, L=None, R=None):
     """Solve each arm so its palm centre reaches pos with the fingers along fing and the palm facing nrm (cached)."""
+    L = None if L is None else (_alvo(L[0]),) + tuple(L[1:])
+    R = None if R is None else (_alvo(R[0]),) + tuple(R[1:])
     enc = lambda tg: None if tg is None else [None if v is None else [round(float(x), 5) for x in np.ravel(v)] for v in tg]
-    key = json.dumps([{k: round(float(v), 4) for k, v in base.items()}, enc(L), enc(R)], sort_keys=True)
+    key = json.dumps([{k: round(float(v), 4) for k, v in base.items()}, enc(L), enc(R),
+                      {k: round(float(v), 4) for k, v in S.items()}], sort_keys=True)
     h = hashlib.md5(key.encode()).hexdigest()
     TARGETS[tag] = (L, R)
     rec = _CACHE.get(tag)
@@ -397,8 +419,12 @@ VERT = (norm(np.array([0, -0.38, 0.92])), norm(np.array([0, -0.92, -0.38])))   #
 CHAMBER = (FWD, UP)                    # palm up at the hip, fingers forward
 
 STANCE = dict(hipL=16, hipR=10, kneeL=24, kneeR=20, ankleL=8, ankleR=10, abdL=9, abdR=9, lean=6, head=-3)
-GUARD = arms('guard', dict(STANCE, **G_FWD('L'), **G_FWD('R')),
-             L=((0.12, -0.47, 1.30),) + VERT, R=((-0.04, -0.34, 1.18), norm(np.array([0, -0.5, 0.86])), norm(np.array([1.0, -0.45, 0.0]))))
+# guarda de kung fu (base larga): mão direita aberta estendida para o lado e para a frente, na altura do peito, dedos para
+# cima e palma para fora; mão esquerda na frente da barriga, dedos atravessando o corpo e palma para baixo
+GUARD_PERNAS = dict(STANCE, hipL=14, kneeL=28, ankleL=12, hipR=22, kneeR=30, ankleR=8, abdL=20, abdR=16, lean=5, twist=10, head=-3)
+GUARD = arms('guard', dict(GUARD_PERNAS, **G_HIP('L'), **G_FWD('R')),
+             L=((0.04, -0.3, 1.04), norm(np.array([-0.95, -0.3, 0.0])), np.array([0.0, 0.0, -1.0])),
+             R=((-0.52, -0.33, 1.3), norm(np.array([-0.1, -0.15, 0.98])), norm(np.array([-0.55, -0.83, 0.0]))))
 
 
 def idle(body, t):

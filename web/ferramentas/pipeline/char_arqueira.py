@@ -27,15 +27,27 @@ PAL = {
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
-S = dict(S_F)
+# A Arqueira do jogo é o modelo feito no Meshy a partir da arte (meshy_prep.py): malha e textura em
+# meshy/Arqueira_base.glb, esqueleto e arco medidos nela (meshy/Arqueira_ajuste.json). O build() abaixo é o boneco
+# feito por código (não é mais usado).
+MESHY = 'Arqueira'
+from meshy_heroi import ajuste as _ajuste
+_AJ = _ajuste('Arqueira')
+S = dict(_AJ['S'])
 HK = 1.0
-GL = grip_point(S, 1, HK)          # cabo do arco no punho esquerdo
-GR = grip_point(S, -1, HK)         # onde a mão direita prende a corda / segura a flecha
-BOW_L = 0.62                       # meio comprimento do arco
-BRACE = 0.14                       # corda atrás do cabo
-NOCK0 = GL + np.array([-BRACE, 0.0, 0.0])
-REST = GL + np.array([0.008, -0.045, 0.0])
-EXTRA_BONES = []
+GL = np.array(_AJ['grip'])         # cabo do arco no punho esquerdo
+# meio do punho direito: onde a mão prende a corda / segura a flecha
+GR = np.array([-(S['wrist_x'] + 0.5 * (S['hand_end'] - S['wrist_x'])), S.get('arm_y', 0.0), S['arm_z'] - 0.01])
+BOW_L = 0.62                       # meio comprimento do arco (só o arco feito por código)
+BRACE = 0.14                       # corda atrás do cabo (só o arco feito por código)
+NOCK0 = np.array(_AJ['nock'])      # meio da corda no repouso
+REST = np.array(_AJ['rest'])       # apoio da flecha no arco, logo acima do punho
+EXTRA_BONES = [('Arco', tuple(GL), tuple(GL + np.array([0, -0.2, 0])), 'LeftHand'),
+               ('Corda', tuple(NOCK0), tuple(NOCK0 + np.array([-0.1, 0, 0])), 'Arco')]
+INFO = dict(grip=GL, sockets={'Nock': ('Corda', tuple(NOCK0)), 'ArrowRest': ('Arco', tuple(REST))})
+# capa: segue o tronco e só um pouco as pernas (as saias dos heróis feitos por código fazem igual)
+MESHY_PESOS = {'capa': {'cor': [0.34, 0.5, 0.14], 'tol': 0.2, 'y_min': 0.06, 'abaixo': 0.06,
+                        'saia': {'topo': 0.08, 'k0': 0.18, 'k1': 0.4}}}
 
 
 def build():
@@ -239,15 +251,25 @@ def BODY():
 P = Poser(S, 'arqueira')
 
 
+# os alvos foram pensados para a arqueira feita por código; no modelo do Meshy o ombro é mais baixo e o braço mais
+# curto, então cada alvo é levado em volta do meio dos ombros na proporção do alcance (ombro até o cabo do arco)
+_C0, _C1 = np.array([0.0, 0.0, S_F['arm_z']]), np.array([0.0, 0.0, S['arm_z']])
+_K = (GL[0] - S['arm_x']) / (S_F['wrist_x'] + 0.097 - S_F['arm_x']) if MESHY else 1.0
+
+
+def _alvo(p):
+    return _C1 + (np.asarray(p, float) - _C0) * _K if MESHY else np.asarray(p, float)
+
+
 def arco(grip, topo, frente=None, wt=1.0):
-    c = [('p', 'LeftHand', GL, grip, 100.0), ('d', 'LeftHand', -Y, topo, wt)]
+    c = [('p', 'LeftHand', GL, _alvo(grip), 100.0), ('d', 'LeftHand', -Y, topo, wt)]
     if frente is not None:
         c.append(('d', 'LeftHand', X, frente, 0.8))
     return c
 
 
 def mao(p, dedos=None):
-    c = [('p', 'RightHand', GR, p, 100.0)]
+    c = [('p', 'RightHand', GR, _alvo(p), 100.0)]
     if dedos is not None:
         c.append(('d', 'RightHand', -X, dedos, 0.3))
     return c

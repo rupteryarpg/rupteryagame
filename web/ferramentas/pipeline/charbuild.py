@@ -187,14 +187,24 @@ def main(name, quick=False):
     os.makedirs(OUT, exist_ok=True)
     t0 = time.time()
     sc = bc.reset_scene()
-    ramp = Ramp(M.PAL, M.FLAT)
-    png = ramp.write(os.path.join(OUT, f'{name}Palette.png'))
-    mats = make_materials(name, png, M.GLOW)
-    B, info = M.build()
-    mesh, st = make_mesh(f'{name}_Mesh', B, ramp, mats, M.GLOW)
-    ao = bc.make_armature(M.S, 'Armature')
+    meshy = getattr(M, 'MESHY', None)
     extra = list(getattr(M, 'EXTRA_BONES', []))
-    add_extra_bones(ao, extra)
+    if meshy:
+        # herói feito no Meshy (meshy_prep.py): malha e textura próprias, pesos no esqueleto do jogo
+        import meshy_heroi
+        info = dict(getattr(M, 'INFO', {}))
+        ao = bc.make_armature(M.S, 'Armature')
+        add_extra_bones(ao, extra)
+        mesh, st = meshy_heroi.montar(M, name, ao, extra)
+    else:
+        ramp = Ramp(M.PAL, M.FLAT)
+        png = ramp.write(os.path.join(OUT, f'{name}Palette.png'))
+        mats = make_materials(name, png, M.GLOW)
+        B, info = M.build()
+        mesh, st = make_mesh(f'{name}_Mesh', B, ramp, mats, M.GLOW)
+        ao = bc.make_armature(M.S, 'Armature')
+        extra = list(getattr(M, 'EXTRA_BONES', []))
+        add_extra_bones(ao, extra)
     bc.bind(mesh, ao)
     for sname, (bone, xyz) in info.get('sockets', {}).items():
         e = bpy.data.objects.new(sname, None)
@@ -253,10 +263,19 @@ def main(name, quick=False):
             bake_anim_force_startend_keying=True, bake_anim_step=1.0, bake_anim_simplify_factor=0.0, path_mode='COPY',
             embed_textures=True, axis_forward='-Z', axis_up='Y', apply_unit_scale=True, apply_scale_options='FBX_SCALE_ALL')
         web = f'/tmp/{name}_web.glb'
+        if meshy:
+            # web: textura menor e sem normais (o jogo faz as faces chapadas no shader, com flatShading): assim os
+            # vértices são divididos só nas costuras da UV, e não um por canto de cada triângulo
+            tam = getattr(M, 'MESHY_TEXTURA', 512)
+            for img in bpy.data.images:
+                if img.size[0] > tam:
+                    img.scale(tam, tam)
+            mesh.data.polygons.foreach_set('use_smooth', [True] * len(mesh.data.polygons))
         bpy.ops.export_scene.gltf(
             filepath=web, export_format='GLB', export_animations=True, export_animation_mode='ACTIONS',
             export_force_sampling=True, export_def_bones=False, export_skins=True, export_yup=True, export_apply=False,
-            export_anim_slide_to_zero=True, export_image_format='NONE')
+            export_anim_slide_to_zero=True, export_image_format='JPEG' if meshy else 'NONE', export_jpeg_quality=86,
+            export_normals=not meshy)
         raw = open(web, 'rb').read()
         json.dump({'format': 'glb-base64', 'name': name, 'glb': base64.b64encode(raw).decode()}, open(os.path.join(OUT, f'{name}_web.json'), 'w'))
     for f in os.listdir(OUT):
@@ -264,6 +283,11 @@ def main(name, quick=False):
             os.remove(os.path.join(OUT, f))
     meta = dict(name=name, tris=st['tris'], verts=st['verts'], bones=len(ao.data.bones), height_m=round(st['height'], 3),
                 clips=clips, sockets=list(info.get('sockets', {})), parts=st['parts'])
+    if meshy:
+        meta['meshy'] = True          # textura dentro do GLB, sem paleta
+        velha = os.path.join(OUT, f'{name}Palette.png')
+        if os.path.exists(velha):
+            os.remove(velha)
     json.dump(meta, open(os.path.join(OUT, f'{name}.json'), 'w'), indent=2)
     print('BUILD', name, json.dumps({k: meta[k] for k in ('tris', 'verts', 'height_m')}),
           json.dumps({k: {kk: vv for kk, vv in v.items() if kk not in ('frames', 'loop')} for k, v in clips.items()}),
