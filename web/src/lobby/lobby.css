@@ -1,0 +1,114 @@
+#rpLobby{position:fixed;inset:0;z-index:8000;overflow:hidden;color:#f3ecdb;background:#132520;font-family:'Alegreya Sans',sans-serif;isolation:isolate}
+#rpLobby[hidden],#rpLobby [hidden]{display:none!important}
+#rpLobby *,#rpLobby *::before,#rpLobby *::after{box-sizing:border-box}
+#rpLobby button,#rpLobby input{font:inherit}
+#rpLobby button{cursor:pointer}
+#rpLobby .rp-world{position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 32%,#456255,#172a25 58%,#0d1718)}
+#rpLobby #rpCanvas{display:block;width:100%;height:100%;touch-action:manipulation}
+#rpLobby .rp-world-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(8,20,18,.45),transparent 24%,transparent 45%,rgba(7,15,16,.42) 73%,rgba(7,15,15,.92) 100%),linear-gradient(90deg,rgba(13,22,22,.23),transparent 30%,transparent 72%,rgba(13,22,22,.25))}
+#rpLobby .rp-bar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:25px clamp(20px,4.2vw,70px);background:linear-gradient(180deg,rgba(9,18,17,.55),transparent);z-index:3}
+#rpLobby .rp-brand{display:flex;gap:14px;align-items:center;font-family:'Grenze Gotisch',Georgia,serif;font-size:35px;letter-spacing:2.2px;line-height:.9;text-shadow:0 2px 18px #071210}
+#rpLobby .rp-brand small{display:block;margin-top:8px;font:700 10px 'Alegreya Sans',sans-serif;letter-spacing:4.6px;color:#bcbaaa}
+#rpLobby .rp-mark{font:normal 42px Georgia,serif;color:#e7c17d;text-shadow:0 0 25px #bd9857}
+#rpLobby .rp-meta{display:flex;align-items:center;gap:10px;color:#c5d1c8;font:600 11px 'Alegreya Sans',sans-serif;letter-spacing:2px}
+#rpLobby .rp-meta strong{font-weight:700;color:#e1cda9}
+#rpLobby .rp-status-dot{width:7px;height:7px;border-radius:50%;background:#97d2a7;box-shadow:0 0 13px #a2f3bc}
+#rpLobby .rp-intro{position:absolute;top:13%;width:100%;text-align:center;pointer-events:none;transition:transform .4s ease,opacity .4s ease}
+#rpLobby .rp-kicker{display:flex;align-items:center;justify-content:center;gap:14px;color:#e3c48f;font-size:11px;letter-spacing:3px;font-weight:800}
+#rpLobby .rp-kicker>span:empty{display:block;width:38px;height:1px;background:#d8bb88;opacity:.55}
+#rpLobby .rp-intro h2{font:normal clamp(43px,5.5vw,78px)/1.08 'Grenze Gotisch',Georgia,serif;letter-spacing:1.2px;margin:12px 0 7px;text-shadow:0 3px 26px #10211a}
+#rpLobby .rp-intro p{font-size:clamp(13px,1.2vw,17px);color:#e2e1d4;margin:0;letter-spacing:.7px;text-shadow:0 2px 12px #06120f}
+#rpLobby .rp-slots{position:absolute;left:50%;transform:translateX(-50%);bottom:10.5%;width:min(1140px,92vw);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;z-index:4;transition:opacity .25s ease,transform .25s ease}
+#rpLobby .rp-slot{display:flex;flex-direction:column;text-align:left;align-items:stretch;padding:19px 24px 17px;min-height:142px;color:#f6e8ca;border:1px solid rgba(233,220,182,.35);border-top:2px solid rgba(234,201,139,.68);border-radius:7px;background:linear-gradient(150deg,rgba(18,35,32,.91),rgba(13,26,26,.91));box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 12px 44px rgba(0,0,0,.21);backdrop-filter:blur(15px);transition:transform .2s,border-color .2s,background .2s}
+#rpLobby .rp-slot:hover,#rpLobby .rp-slot:focus-visible{transform:translateY(-7px);border-color:#e8c88d;background:linear-gradient(150deg,rgba(35,57,45,.95),rgba(18,33,30,.95));outline:none}
+#rpLobby .rp-slot.selecionado{border-color:#e8c88d}
+#rpLobby .rp-slot-number{display:flex;align-items:center;gap:12px;color:#d5c39e;font-size:10px;letter-spacing:2px;font-weight:700}
+#rpLobby .rp-line{display:inline-block;height:1px;width:24px;background:currentColor;opacity:.75}
+#rpLobby .rp-slot-name{font:normal clamp(22px,2.2vw,29px) 'Grenze Gotisch',Georgia,serif;margin-top:9px;line-height:1.1;color:#fff1d1}
+#rpLobby .rp-slot-description{font-size:12px;color:#b8c7be;letter-spacing:.3px}
+#rpLobby .rp-slot-action{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:13px;color:#d8bf8c;font-size:10px;letter-spacing:1.4px;font-weight:800}
+#rpLobby .rp-slot-action b{font-size:20px;line-height:0;font-weight:400}
+#rpLobby .rp-foot{position:absolute;left:clamp(20px,4vw,70px);right:clamp(20px,4vw,70px);bottom:25px;display:flex;justify-content:space-between;gap:18px;color:#a8b9af;letter-spacing:.8px;font-size:12px;z-index:3}
+#rpLobby .rp-panel{position:absolute;right:0;top:0;bottom:0;width:min(500px,43vw);overflow-y:auto;overscroll-behavior:contain;padding:42px 39px 34px;border-left:1px solid rgba(229,201,150,.37);background:linear-gradient(125deg,rgba(13,28,27,.975),rgba(11,24,24,.975));box-shadow:-28px 0 75px rgba(0,0,0,.42);z-index:10;scrollbar-width:thin;scrollbar-color:#7b8e79 transparent}
+#rpLobby .rp-panel .rp-close{position:absolute;right:30px;top:26px;display:grid;place-items:center;width:38px;height:38px;border:1px solid #54665d;border-radius:50%;color:#e7d8b8;background:rgba(255,255,255,.035);font-size:16px}
+#rpLobby .rp-panel .rp-close:hover{border-color:#e7c791;color:#fff}
+#rpLobby .rp-panel-head{padding:13px 0 25px;border-bottom:1px solid rgba(233,224,190,.16)}
+#rpLobby .rp-panel-head .rp-kicker{justify-content:flex-start;gap:9px}
+#rpLobby .rp-sep{opacity:.4}
+#rpLobby .rp-panel h2{font:normal 39px/1.05 'Grenze Gotisch',Georgia,serif;margin:15px 0 10px;color:#fff1d7}
+#rpLobby .rp-panel-head p{font-size:14px;line-height:1.55;color:#c3cec4;margin:0;max-width:345px}
+#rpLobby .rp-field-title{display:flex;align-items:baseline;justify-content:space-between;color:#e6cd9c;font-size:10px;letter-spacing:1.7px;font-weight:800;margin:21px 0 10px}
+#rpLobby .rp-field-title span{color:#778f80;font-size:10px;letter-spacing:1.5px}
+#rpLobby .rp-filtros{display:flex;flex-wrap:wrap;gap:6px}
+#rpLobby .rp-filtros button{border:1px solid #526458;border-radius:4px;background:#182c28;padding:7px 11px;color:#b6cbc0;font-size:12px}
+#rpLobby .rp-filtros button.on,#rpLobby .rp-filtros button:hover{border-color:#e6c389;background:rgba(224,183,107,.14);color:#f6e0b5}
+#rpLobby .rp-classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#rpLobby .rp-classes button{display:flex;align-items:center;gap:9px;padding:10px;text-align:left;border-radius:5px;border:1px solid #354b43;background:#142721;color:#e9e7d9;min-width:0}
+#rpLobby .rp-classes button.on,#rpLobby .rp-classes button:hover{border-color:var(--cor);background:#23372d}
+#rpLobby .rp-classes button>span:nth-child(2){min-width:0;flex:1}
+#rpLobby .rp-classes strong,#rpLobby .rp-classes small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rpLobby .rp-classes strong{font-size:14px}
+#rpLobby .rp-classes small{color:#a7bbae;font-size:10px}
+#rpLobby .rp-hero-symbol{display:grid;place-items:center;border-radius:4px;background:color-mix(in srgb,var(--cor) 15%,transparent);color:var(--cor);width:29px;height:34px;flex:0 0 auto;font-size:19px}
+#rpLobby .rp-check{color:var(--cor);font-size:15px}
+#rpLobby .rp-profile{margin-top:24px;padding-top:20px;border-top:1px solid rgba(229,209,160,.17)}
+#rpLobby .rp-classlabel{display:inline-flex;padding:5px 9px;border:1px solid rgba(224,197,141,.3);border-radius:3px;color:#e3cc9a;background:rgba(224,197,141,.08);font-size:10px;letter-spacing:2px;font-weight:800}
+#rpLobby .rp-profile h3{font:normal 36px/1 'Grenze Gotisch',Georgia,serif;margin:9px 0 6px}
+#rpLobby .rp-profile>p{color:#b7cbbc;line-height:1.5;font-size:14px;margin:0}
+#rpLobby .rp-habs{display:grid;gap:6px}
+#rpLobby .rp-hab{display:flex;align-items:flex-start;gap:11px;border:1px solid rgba(151,183,160,.15);border-radius:5px;padding:10px;background:rgba(38,63,51,.22)}
+#rpLobby .rp-key{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:4px;background:#344a3d;border:1px solid #8d9c79;color:#f3e6be;font-size:17px;font-weight:800}
+#rpLobby .rp-hab div{flex:1;min-width:0}
+#rpLobby .rp-hab b{font-size:14px;color:#f3efdf}
+#rpLobby .rp-hab p{font-size:12px;line-height:1.4;color:#b4c3b8;margin:3px 0 0}
+#rpLobby .rp-hab small{color:#e3c590;white-space:nowrap;font-size:11px}
+#rpLobby .rp-form{padding-top:20px}
+#rpLobby .rp-form label{display:flex;align-items:baseline;justify-content:space-between;font-size:11px;letter-spacing:1.5px;font-weight:800;color:#e4c891}
+#rpLobby .rp-form label span{color:#9aaea0;font-size:10px;letter-spacing:0}
+#rpLobby .rp-form input{display:block;width:100%;height:44px;margin-top:11px;background:#10231f;border:1px solid #67745f;border-radius:4px;padding:9px 14px;color:#f8ebd8;font-size:16px;outline:none}
+#rpLobby .rp-form input:focus{border-color:#e6c389;box-shadow:0 0 0 2px rgba(224,183,107,.11)}
+#rpLobby .rp-form input[readonly]{color:#d5caa8;opacity:.8}
+#rpLobby .rp-erro{min-height:16px;margin:5px 0 10px;color:#ffb9a5;font-size:12px}
+#rpLobby .rp-primary{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 17px;background:linear-gradient(120deg,#e8c98b,#c29b5d);border:1px solid #f7dcaa;border-radius:4px;color:#1e2c24;font-size:13px;font-weight:900;letter-spacing:1.3px}
+#rpLobby .rp-primary:hover{filter:brightness(1.11)}
+#rpLobby .rp-primary:disabled{opacity:.55;cursor:progress}
+#rpLobby .rp-primary span{font-size:23px;line-height:12px}
+#rpLobby .rp-note{font-size:11px;color:#8fa899;text-align:center;line-height:1.4;margin:13px 0 0}
+#rpLobby.rp-escolhendo .rp-slots{opacity:0;pointer-events:none;transform:translate(-50%,18px)}
+#rpLobby.rp-escolhendo .rp-intro{opacity:.27;transform:translateX(-20%)}
+#rpLobby.rp-escolhendo .rp-foot{right:min(500px,43vw)}
+#rpLobby.rp-escolhendo .rp-meta{opacity:0}
+#rpLobby.rp-sem3d .rp-world{background:radial-gradient(ellipse at 50% 45%,#4c6753,#193529 58%,#071b1d)}
+#rpLobby.rp-sem3d .rp-world::after{content:'✧    ◇    ✧';position:absolute;inset:35% 0 auto;text-align:center;font-size:min(15vw,150px);color:#d5c18f;opacity:.24;letter-spacing:80px;pointer-events:none}
+#nomeLocal{position:absolute;z-index:25;display:none;transform:translate(-50%,-100%);pointer-events:none;text-align:center;white-space:nowrap;color:#fff0d2;text-shadow:0 2px 5px #06100e,0 1px 1px #06100e;font:800 14px 'Alegreya Sans',sans-serif;letter-spacing:.35px}
+#nomeLocal small{display:block;font-weight:500;font-size:10px;color:#d7d7b8;margin-top:-2px}
+#abrirLobbyBtn{border-color:#c5aa76!important;color:#ffe0a3!important}
+@media (max-width:990px){
+  #rpLobby .rp-brand{font-size:25px}#rpLobby .rp-mark{font-size:33px}#rpLobby .rp-brand small{font-size:8px}
+  #rpLobby .rp-meta{font-size:9px;letter-spacing:.5px}
+  #rpLobby .rp-panel{width:min(440px,51vw);padding:37px 23px 25px}
+  #rpLobby .rp-panel h2{font-size:32px}
+  #rpLobby .rp-slots{gap:8px;width:94vw;bottom:9%}
+  #rpLobby .rp-slot{padding:12px;min-height:130px}
+  #rpLobby .rp-slot-name{font-size:21px}
+  #rpLobby .rp-slot-action{font-size:9px}
+}
+@media (max-width:670px){
+  #rpLobby .rp-bar{padding:16px}#rpLobby .rp-meta{display:none}
+  #rpLobby .rp-intro{top:13%;padding:0 16px}#rpLobby .rp-intro h2{font-size:39px}#rpLobby .rp-intro p{font-size:12px}
+  #rpLobby .rp-slots{bottom:6.5%;grid-template-columns:1fr;gap:7px;width:min(400px,90vw)}
+  #rpLobby .rp-slot{min-height:0;padding:9px 14px;display:grid;grid-template-columns:1fr auto;align-items:center}
+  #rpLobby .rp-slot-number{grid-column:1/3;font-size:9px}
+  #rpLobby .rp-slot-name{font-size:21px;margin:2px 0}
+  #rpLobby .rp-slot-description{font-size:10px}
+  #rpLobby .rp-slot-action{grid-column:2;grid-row:2/4;margin:0;padding:0;font-size:0}
+  #rpLobby .rp-slot-action b{font-size:25px}
+  #rpLobby .rp-foot{font-size:10px;bottom:13px;justify-content:center}
+  #rpLobby .rp-foot span:last-child{display:none}
+  #rpLobby .rp-panel{width:100%;top:auto;height:78%;padding:22px 22px 30px;border-left:0;border-top:1px solid #e9cb9c;background:rgba(10,27,23,.985)}
+  #rpLobby .rp-panel-head{padding:8px 0 16px}
+  #rpLobby .rp-panel .rp-close{right:16px;top:14px;width:32px;height:32px}
+  #rpLobby .rp-profile{margin-top:14px;padding-top:14px}
+  #rpLobby.rp-escolhendo .rp-intro{opacity:0}
+  #rpLobby.rp-escolhendo .rp-foot{display:none}
+}

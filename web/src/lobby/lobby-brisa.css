@@ -1,0 +1,36 @@
+/* Only scenery and clickable stone altars are visible until a slot is chosen. */
+#rpLobby.rp-brisa{--rp-painel:min(500px,39vw);background:#142e28;isolation:isolate;overflow:hidden}
+#rpLobby.rp-brisa .rp-arte{position:absolute;z-index:0;left:50%;top:50%;width:min(100vw,177.6833156vh);aspect-ratio:1672/941;transform:translate(-50%,-50%);overflow:hidden;container-type:inline-size}
+#rpLobby.rp-brisa .rp-arte-imagem,#rpLobby.rp-brisa .rp-copa{position:absolute;inset:0;pointer-events:none;background:url('/lobby-floresta-limpa.webp') center/100% 100% no-repeat}
+/* Feathered copies of the original tree crowns sway by a few pixels in a continuous loop. */
+#rpLobby.rp-brisa .rp-copa{z-index:1;will-change:transform;opacity:.95}
+#rpLobby.rp-brisa .rp-copa-esquerda{mask-image:radial-gradient(ellipse 25% 19% at 13% 3%,#000 48%,transparent 100%);transform-origin:2% 0%;animation:rpCopaEsq 6.6s ease-in-out infinite alternate}
+#rpLobby.rp-brisa .rp-copa-direita{mask-image:radial-gradient(ellipse 11.5% 17% at 99% 19%,#000 50%,transparent 100%);transform-origin:100% 32%;animation:rpCopaDir 8.8s ease-in-out infinite alternate}
+@keyframes rpCopaEsq{0%{transform:translate(0,0) rotate(-.13deg)}100%{transform:translate(.15%,.08%) rotate(.24deg)}}
+@keyframes rpCopaDir{0%{transform:translate(0,0) rotate(.19deg)}100%{transform:translate(-.17%,.10%) rotate(-.23deg)}}
+#rpLobby.rp-brisa .rp-brisa-vfx{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none}
+#rpLobby.rp-brisa .rp-altar-interacoes{position:absolute;inset:0;z-index:3;pointer-events:none}
+#rpLobby.rp-brisa .rp-altar-alvo{position:absolute;top:42.5%;width:17.4%;height:17%;padding:0;appearance:none;outline:0;border:0;background:transparent;box-shadow:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;transition:none;border-radius:35%}
+#rpLobby.rp-brisa .rp-altar-alvo:nth-child(1){left:21.1%}
+#rpLobby.rp-brisa .rp-altar-alvo:nth-child(2){left:41.4%}
+#rpLobby.rp-brisa .rp-altar-alvo:nth-child(3){left:61.7%}
+#rpLobby.rp-brisa .rp-altar-alvo:focus-visible{outline:2px dashed rgba(255,255,255,.74);outline-offset:-3px}
+/* Keep the entire clearing and the chosen altar visible next to the class panel. */
+#rpLobby.rp-brisa.rp-escolhendo .rp-arte{left:calc((100vw - var(--rp-painel))/2);width:min(calc(100vw - var(--rp-painel)),177.6833156vh)}
+#rpLobby.rp-brisa .rp-panel{position:absolute;z-index:10;right:0;top:0;bottom:0;width:var(--rp-painel);background:linear-gradient(130deg,rgba(13,36,30,.985),rgba(6,27,24,.99));border-left:1px solid rgba(241,200,125,.5);box-shadow:-24px 0 65px rgba(2,9,7,.6)}
+/* Live Three.js hero: aligned with the exact plate coordinates, never in the menu. */
+#rpLobby.rp-brisa .rp-palco-modelo{position:absolute;top:25%;width:22%;height:30%;transform:translateX(-50%);z-index:3;pointer-events:none;isolation:isolate}
+#rpLobby.rp-brisa .rp-palco-modelo[hidden]{display:none!important}
+#rpLobby.rp-brisa .rp-palco-modelo canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:1;pointer-events:none}
+#rpLobby.rp-brisa .rp-sombra-modelo{position:absolute;left:50%;top:86.67%;width:27%;height:7%;transform:translate(-50%,-50%) rotate(-9deg);background:radial-gradient(ellipse,rgba(28,26,20,.48),rgba(39,37,26,.24) 45%,transparent 74%);pointer-events:none}
+#rpLobby.rp-brisa .rp-altar-interacoes{z-index:5}
+#rpLobby.rp-brisa .rp-brisa-vfx{z-index:4}
+#rpLobby.rp-brisa .rp-modelo-status{font-size:12px;color:#e3c591;margin:10px 0 5px}
+#rpLobby.rp-brisa .rp-modelo-status[hidden]{display:none!important}
+@media(max-width:800px) and (orientation:portrait){
+ #rpLobby.rp-brisa .rp-arte{width:100vw;left:50%;top:50%}
+ #rpLobby.rp-brisa.rp-escolhendo .rp-arte{width:min(100vw,56vh);left:50%;top:15vh}
+ #rpLobby.rp-brisa .rp-panel{width:100%;height:70%;top:auto;bottom:0;overflow-y:auto;padding:28px 22px;border-left:0;border-top:1px solid #e6c389}
+ #rpLobby.rp-brisa .rp-altar-alvo{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#rpLobby.rp-brisa .rp-copa{animation:none!important;transform:none!important;opacity:0}}

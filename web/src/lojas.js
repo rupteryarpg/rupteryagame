@@ -1,0 +1,96 @@
+
+import * as THREE from 'three';
+import {catalogoLoja,precoLoja,comprarLoja} from './lojas-economia.js';
+import './lojas.css';
+export function criarLojas(api){
+ const shops=[
+  {id:'pocoes',peca:'SM_Prop_Market_Stall_03',nome:'Loja de Poções',sub:'Alquimia · recuperação',dx:1.9,dz:0,y:2.7,icon:'SM_Item_Potion_Red_01'},
+  {id:'equipamentos',peca:'SM_Bld_Blacksmith_01',nome:'Loja de Equipamentos',sub:'Ferraria · armas e armaduras',dx:-4,dz:0,y:4.8,icon:'SM_Item_Sword_Long_01'}
+ ];
+ const layer=document.createElement('div');layer.id='rpCityShops';layer.hidden=true;
+ const modal=document.createElement('div');modal.id='rpShopModal';modal.hidden=true;
+ modal.innerHTML='<section class="rp-shop-window" role="dialog" aria-modal="true" aria-labelledby="rpShopTitle"><header class="rp-shop-header"><div><small>COMÉRCIO DE RUPTERYA</small><h2 id="rpShopTitle"></h2><p id="rpShopSub"></p></div><button id="rpShopClose" type="button" aria-label="Fechar loja">×</button></header><div class="rp-shop-status"><span>Seu ouro: <b id="rpShopGold"></b></span><span id="rpShopClass"></span></div><div id="rpShopItems"></div><footer><span id="rpShopMsg" role="status"></span><span>Compras vão para a mochila.</span></footer></section>';
+ document.body.append(layer,modal);
+ const $=id=>document.getElementById(id), vec=new THREE.Vector3(), p=new THREE.Vector3();
+ let active=null,pending=null,deadline=0,lastGold=null,lastClass=null;
+ for(const s of shops){
+  const el=document.createElement('button');el.type='button';el.className='rp-shop-world';el.innerHTML=api.ic(s.icon)+'<span><b>'+s.nome+'</b><small>Visitar loja</small></span>';
+  el.addEventListener('click',()=>visit(s));layer.append(el);s.el=el;
+ }
+ function enabled(){
+  return api.mapa()==='cidade'&&api.vivo()&&!api.viajando()&&!api.bloqueado();
+ }
+ function dist(s){const a=api.pos();return Math.hypot(a.x-s.ax,a.z-s.az);}
+ function cancel(){pending=null;deadline=0;}
+ function visit(s){
+  if(!enabled()||!Number.isFinite(s.ax))return;
+  if(api.autoOn())api.autoOff();
+  if(dist(s)<=1.65){open(s);return;}
+  pending=s;deadline=performance.now()+18000;
+  p.set(s.ax,0,s.az);api.mover(p);
+  api.msg('Indo até '+s.nome+'…',2);
+ }
+ function close(){
+  if(!active)return;active=null;modal.hidden=true;api.foco();
+ }
+ function open(s){
+  if(!enabled()||dist(s)>1.65)return;
+  cancel();api.parar();active=s;modal.hidden=false;lastGold=null;lastClass=null;
+  $('rpShopTitle').textContent=s.nome;$('rpShopSub').textContent=s.sub;
+  $('rpShopMsg').textContent='';render();$('rpShopClose').focus();
+ }
+ function render(){
+  if(!active)return;
+  const save=api.save(),classe=api.classe(),itens=api.itens,ids=catalogoLoja(itens,active.id,classe);
+  lastGold=save.ouro;lastClass=classe;
+  $('rpShopGold').textContent=save.ouro+' ouro';
+  $('rpShopClass').textContent=active.id==='equipamentos'?'Equipamentos para '+classe:'Poções de vida e mana';
+  const list=$('rpShopItems');list.replaceChildren();
+  const labels={vida:'Vida',mana:'Mana',dano:'Dano',danoBase:'Dano base',defesa:'Defesa',vel:'Velocidade',regen:'Regeneração',velAtq:'Vel. ataque',recarga:'Recarga',critico:'Crítico',danoCritico:'Dano crítico'};
+  for(const id of ids){
+   const it=itens[id],unit=precoLoja(id,api.preco),card=document.createElement('article');
+   card.className='rp-shop-item '+it.rar;
+   const icon=document.createElement('div');icon.className='rp-shop-icon';icon.innerHTML=api.ic(it.ic);
+   const detail=document.createElement('div');detail.className='rp-shop-detail';
+   const name=document.createElement('b');name.textContent=it.nome;
+   const sub=document.createElement('small');sub.textContent=(it.classe?it.classe+' · ':'')+(it.rar==='incomum'?'Incomum':'Comum');
+   const stats=document.createElement('p');stats.textContent=it.usar?it.txt:Object.entries(it.st||{}).map(([k,v])=>(v>=0?'+':'')+v+' '+(labels[k]||k)).join(' · ');
+   detail.append(name,sub,stats);
+   const actions=document.createElement('div');actions.className='rp-shop-buy';
+   for(const n of active.id==='pocoes'?[1,5,10]:[1]){
+    const b=document.createElement('button');b.type='button';b.textContent=(n===1?'Comprar':'×'+n)+' · '+unit*n+' ouro';b.disabled=save.ouro<unit*n;
+    b.addEventListener('click',()=>{
+     if(!active||!enabled()||dist(active)>1.65){close();return;}
+     const result=comprarLoja(api.save(),itens,active.id,api.classe(),id,n,api.preco);
+     if(result.ok){api.persistir();render();}
+     $('rpShopMsg').textContent=result.mensagem;$('rpShopMsg').classList.toggle('erro',!result.ok);
+    });actions.append(b);
+   }
+   card.append(icon,detail,actions);list.append(card);
+  }
+ }
+ $('rpShopClose').addEventListener('click',close);
+ modal.addEventListener('pointerdown',e=>{if(e.target===modal)close();});
+ api.canvas.addEventListener('pointerdown',cancel,true);
+ window.addEventListener('keydown',e=>{
+  if(active){if(e.key==='Escape'){e.preventDefault();close();}else if(e.key==='Tab'){const buttons=[...modal.querySelectorAll('button:not(:disabled)')];if(buttons.length){const i=buttons.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();buttons.at(-1).focus();}else if(!e.shiftKey&&(i<0||i===buttons.length-1)){e.preventDefault();buttons[0].focus();}}}else if(!((e.key==='Enter'||e.key===' ')&&modal.contains(e.target)&&e.target.tagName==='BUTTON'))e.preventDefault();e.stopImmediatePropagation();return;}
+  if(pending&&['Escape','KeyS','KeyA','KeyT','KeyW','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))cancel();
+ },true);
+ function atualizar(){
+  if(!enabled()){layer.hidden=true;cancel();close();return;}
+  layer.hidden=false;
+  for(const s of shops){
+   const anchor=api.dados().itens.find(v=>v.p===s.peca);
+   if(!anchor){s.el.hidden=true;continue;}
+   s.ax=anchor.x+s.dx;s.az=anchor.z+s.dz;
+   vec.set(anchor.x,s.y,anchor.z).project(api.camera);
+   const rect=api.canvas.getBoundingClientRect();
+   const visible=vec.z>-1&&vec.z<1&&Math.abs(vec.x)<.98&&Math.abs(vec.y)<.92;
+   s.el.hidden=!visible||!!active;
+   if(!s.el.hidden){s.el.style.left=(rect.left+(vec.x+1)*.5*rect.width)+'px';s.el.style.top=(rect.top+(1-vec.y)*.5*rect.height)+'px';s.el.querySelector('small').textContent=dist(s)<=1.65?'Abrir loja':'Visitar loja';}
+  }
+  if(pending){if(performance.now()>deadline)cancel();else if(dist(pending)<=1.65)open(pending);}
+  if(active){if(dist(active)>2.2){close();return;}if(api.save().ouro!==lastGold||api.classe()!==lastClass)render();}
+ }
+ return {atualizar};
+}

@@ -1,0 +1,89 @@
+
+// Special attacks use the same clock and collision checks as normal attacks.
+// Solo lab only: remote attack telegraphs need a dedicated snapshot protocol before enabling in a party.
+function rpLimparEspecial(e){
+ const a=e.rpEspecial;if(!a)return;e.rpEspecial=null;
+ if(a.marca){scene.remove(a.marca);a.marca.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});}
+}
+function rpIniciarEspecial(e,alvo){
+ const a=ESPECIAIS[e.tipo];if(!a||ONLINE.sala)return false;
+ const pos=e.g.position,centro=a.tipo==='stun'||a.tipo==='summon'?pos.clone():alvo.pos.clone();
+ if(a.tipo==='dash'||a.tipo==='leap'){
+  const dir=centro.clone().sub(pos);dir.y=0;const dist=dir.length();if(dist<.1)return false;dir.normalize();
+  centro.copy(pos).addScaledVector(dir,alcanceLivre(pos,dir,Math.min(dist,a.alcance),e.T.raio));
+ }else if(a.tipo!=='stun'&&a.tipo!=='summon'&&d2(pos,centro)>e.T.alcance+.45)return false;
+ if(GRADE.on&&!linhaLivre(pos,centro,e.T.raio*.5))return false;
+ if(a.tipo==='summon'&&(!tpl.Esqueleto||esqs.filter(q=>q.rpInvocador&&!q.morto&&!q.sumir).length>=4))return false;
+ const marca=aviso(a.raio,360);marca.position.copy(centro);marca.position.y=.065;
+ for(const m of marca.children){m.material.color.set(a.tipo==='summon'?'#a272fb':'#f45f25');m.material.opacity=.28;}
+ scene.add(marca);e.rpEspecial={a,centro,inicio:T,origem:pos.clone(),marca};e.rpProxEspecial=T+a.cd+Math.random()*1.5;
+ e.rot=Math.atan2(centro.x-pos.x,centro.z-pos.z);e.g.rotation.y=e.rot;e.anim.setLoco('Idle');e.anim.tocar(a.tipo==='summon'&&e.anim.a.Cast?'Cast':'Attack',.08);
+ if(!semTela)pop(a.nome,e.g.position,a.tipo==='summon'?'#c6a5ff':'#ffb075',true);
+ return true;
+}
+function rpInvocarEsqueletos(e){
+ const regra=ESPECIAIS.Necromante;const vivos=esqs.filter(q=>q.rpInvocador===e&&!q.morto&&!q.sumir).length;
+ let limite=Math.min(regra.max-vivos,4-esqs.filter(q=>q.rpInvocador&&!q.morto&&!q.sumir).length);
+ if(limite<=0||!tpl.Esqueleto)return;
+ for(let i=0;i<8&&limite>0;i++){
+  const ang=e.rot+i*Math.PI/4,origem=e.g.position,p=origem.clone().addScaledVector(frente(ang),2.3);
+  resolver(p,.34);
+  if(rochaEm(p.x,p.z)||!linhaLivre(origem,p,.25)||d2(p,origem)<1.1||esqs.some(q=>!q.morto&&d2(q.g.position,p)<.75))continue;
+  const q=new Esq(null,{tipo:'Esqueleto',x:p.x,z:p.z,r:ang,nivel:Math.max(1,Math.min(50,e.nivel-5))});
+  q.rpInvocador=e;q.rpExpira=T+regra.vida;q.vida=q.max=Math.max(30,Math.round(e.max*.18));q.danoAtaque=Math.max(3,Math.round(e.danoAtaque*.35));q.xp=0;q.rpProxEspecial=Infinity;
+  esqs.push(q);limite--;if(!semTela)FX.circulo(p,1,'necro',1,.8,1,'profano');
+ }
+}
+function rpPassoEspecial(e,alvo,d){
+ if(ONLINE.sala||e.morto||e.retornando||e.sumir||e.atordoadoAte>T){rpLimparEspecial(e);return false}
+ if(!e.rpEspecial){
+  e.rpProxEspecial??=T+2+Math.random()*3;
+  if(alvo&&!alvo.id&&podeEspecial(e,T,d,e.veAlvo(alvo))&&!e.at&&!e.conj)rpIniciarEspecial(e,alvo);
+  return !!e.rpEspecial;
+ }
+ const x=e.rpEspecial,a=x.a,u=Math.max(0,Math.min(1,(T-x.inicio)/a.aviso));
+ x.marca.fill.scale.setScalar(Math.max(.01,u));x.marca.fill.material.opacity=.12+.33*u;
+ if(a.tipo==='dash'||a.tipo==='leap'){
+  const v=Math.max(0,(u-.64)/.36),p=x.origem.clone().lerp(x.centro,v*v*(3-2*v));
+  if(linhaLivre(e.g.position,p,e.T.raio*.5)){e.g.position.x=p.x;e.g.position.z=p.z;resolver(e.g.position,e.T.raio)}
+  e.anim.setLoco(v>0?e.T.loco:'Idle',v>0?1.5:1);
+ }
+ if(u<1)return true;
+ if(a.tipo==='summon'){rpInvocarEsqueletos(e)}
+ else{
+  const p=x.centro,atual=e.g.position,alcancou=(a.tipo!=='dash'&&a.tipo!=='leap')||d2(atual,p)<.85;
+  if(!semTela){FX.onda(p,a.raio*1.5,'terra',.35);poeiraEm(p,12,.6);}
+  if(alcancou&&H.vivo&&dentroArea(H.pos,p,a.raio)&&linhaLivre(atual,H.pos,.15)){
+   const antes=H.vida;ferir(Math.max(1,Math.round(e.danoAtaque*a.mult)),e,e.nivel,'Physical');
+   if(H.vivo&&H.vida<antes){
+    if(a.tipo==='stun'){H.rpAtordoadoAte=Math.max(H.rpAtordoadoAte||0,T+a.dur);cancelarBasico();pop('Atordoado!',H.pos,'#ffd68a');}
+    if(a.tipo==='bleed'||a.tipo==='infection'){H.rpFeridas??={};H.rpFeridas[a.tipo]=iniciarFerida(H.rpFeridas[a.tipo],a.tipo,T,e.danoAtaque*a.dot,a.ticks);H.rpFeridas[a.tipo].nivel=e.nivel;pop(a.tipo==='bleed'?'Sangramento':'Infecção',H.pos,a.tipo==='bleed'?'#f07878':'#b6d873');}
+   }
+  }
+ }
+ rpLimparEspecial(e);e.cd=Math.max(e.cd,.9);e.anim.setLoco('Idle');return true;
+}
+function rpAtualizarFeridas(){
+ if(!H.vivo){H.rpFeridas={};H.rpAtordoadoAte=0;return}
+ for(const k of Object.keys(H.rpFeridas||{})){
+  const antes=H.rpFeridas[k],r=passoFerida(antes,T);
+  if(r.efeito)H.rpFeridas[k]=r.efeito;else delete H.rpFeridas[k];
+  if(r.dano)ferir(r.dano,null,antes.nivel||1,'Physical');
+  if(!H.vivo)break;
+ }
+}
+function rpDesvioEspecial(vivos){
+ // The idle AI reacts late; a manual player can start dodging as soon as the ground indicator appears.
+ for(const e of vivos){const x=e.rpEspecial;if(!x||x.a.tipo==='summon'||T<x.inicio+x.a.aviso-.48||!dentroArea(H.pos,x.centro,x.a.raio+.45))continue;
+  let dx=H.pos.x-x.centro.x,dz=H.pos.z-x.centro.z,L=Math.hypot(dx,dz);if(L<.05){dx=Math.cos(e.rot);dz=-Math.sin(e.rot);L=1;}
+  cancelarBasico();return direcaoAuto(AUTO.quer.set(dx/L,0,dz/L),vivos,.5,e);
+ }return null;
+}
+function rpMed(campo,valor){
+ if(!heroi||MAPA_ID==='cidade'||!CFG.inimigos.length||!Number.isFinite(valor)||valor<=0)return;
+ rpMedidor.somar(heroi.nome,!!AUTO.on,campo,valor);
+}
+function rpRenderMedidor(){
+ const fmt=n=>Math.round(n).toLocaleString('pt-BR'),rows=rpMedidor.linhas().filter(r=>r.tempo>0);
+ return '<div class="rp-metrics"><h2>Desempenho de caça</h2><p>Medidas desta sessão por classe e modo. O tempo é de simulação na área de caça, inclusive deslocamentos; amostras inferiores a 10 s não geram projeções por hora.</p><div class="rp-metric-scroll"><table><thead><tr><th>Classe / modo</th><th>Tempo</th><th>XP/h</th><th>Ouro líquido/h*</th><th>DPS real</th><th>Dano recebido/s</th><th>Poções V/M</th><th>Abates</th><th>Mortes</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.classe+' · '+r.modo+'</td><td>'+fmt(r.tempo)+' s</td><td>'+fmt(r.xpHora)+'</td><td>'+fmt(r.ouroHora)+'</td><td>'+r.dps.toFixed(1)+'</td><td>'+r.dpsRecebido.toFixed(1)+'</td><td>'+r.poVida+' / '+r.poMana+'</td><td>'+r.abates+'</td><td>'+r.mortes+'</td></tr>').join('')+'</tbody></table></div><p>* Ouro do chão e vendas durante a caçada, menos custo estimado para repor poções (2 × valor de venda) e reparos. Não inclui itens ainda na mochila, compras ou ouro do Mod Menu.</p><button id="rpResetMedidor">Zerar medições</button></div>';
+}

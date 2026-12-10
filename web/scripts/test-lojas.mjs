@@ -1,0 +1,9 @@
+
+import test from 'node:test';import assert from 'node:assert/strict';
+import {catalogoLoja,comprarLoja,precoLoja} from '../src/lojas-economia.js';
+const itens={pocao_vida:{nome:'Vida',tipo:'consumivel',rar:'comum',pilha:20},pocao_mana:{nome:'Mana',tipo:'consumivel',rar:'comum',pilha:20},espada:{nome:'Espada',tipo:'arma',rar:'incomum',classe:'Guerreiro'},anel:{nome:'Anel',tipo:'anel',rar:'lendario'},capa:{nome:'Capa',tipo:'capa',rar:'comum'}};
+const preco=id=>id==='espada'?20:8;
+test('estoque de classe e raridade',()=>{assert.deepEqual(catalogoLoja(itens,'pocoes','Mago').sort(),['pocao_mana','pocao_vida']);assert.deepEqual(catalogoLoja(itens,'equipamentos','Mago'),['capa']);assert.deepEqual(catalogoLoja(itens,'equipamentos','Guerreiro'),['capa','espada']);assert.equal(precoLoja('espada',preco),40)});
+test('compra acumula pilhas e desconta ouro',()=>{const s={ouro:100,mochila:[{id:'pocao_vida',n:18},null]};assert.equal(comprarLoja(s,itens,'pocoes','Mago','pocao_vida',5,preco).ok,true);assert.deepEqual(s,{ouro:50,mochila:[{id:'pocao_vida',n:20},{id:'pocao_vida',n:3}]})});
+test('falhas nao alteram mochila nem ouro',()=>{const s={ouro:100,mochila:[{id:'pocao_vida',n:19}]};const antes=JSON.stringify(s);assert.equal(comprarLoja(s,itens,'pocoes','Mago','pocao_vida',5,preco).ok,false);assert.equal(comprarLoja(s,itens,'equipamentos','Mago','espada',1,preco).ok,false);assert.equal(comprarLoja(s,itens,'equipamentos','Mago','anel',1,preco).ok,false);assert.equal(JSON.stringify(s),antes);s.ouro=0;assert.equal(comprarLoja(s,itens,'pocoes','Mago','pocao_vida',1,preco).ok,false);assert.equal(s.mochila[0].n,19)});
+test('equipamento vai para mochila, nao troca o equipado',()=>{const s={ouro:50,mochila:[null],equip:{Guerreiro:{arma:'antiga'}}};assert.equal(comprarLoja(s,itens,'equipamentos','Guerreiro','espada',1,preco).ok,true);assert.equal(s.ouro,10);assert.deepEqual(s.mochila,[{id:'espada',n:1}]);assert.equal(s.equip.Guerreiro.arma,'antiga')});

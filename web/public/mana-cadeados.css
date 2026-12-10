@@ -1,0 +1,20 @@
+
+/* Indicador compacto, legível na HUD de 65%. */
+#rpCombatHud #habs>.hab.bloq>.nv,#habs>.hab.bloq>.nv{
+ display:inline-flex!important;position:absolute!important;grid-area:auto!important;
+ inset:auto auto 28px 50%!important;transform:translateX(-50%)!important;
+ z-index:5;align-items:center;justify-content:center;gap:4px!important;
+ padding:3px 5px!important;line-height:16px!important;font:800 17px/16px "Alegreya Sans",sans-serif!important;
+ border:1px solid #d5b674!important;border-radius:5px!important;
+ color:#fff0c2!important;background:#161b18e8!important;box-shadow:0 2px 5px #000b;white-space:nowrap!important;
+ opacity:1!important;pointer-events:none;
+}
+#habs>.hab.bloq>.nv::before,.tb.bloq .rp-mobile-lock::before{
+ content:""!important;display:block!important;flex:none!important;width:16px!important;height:18px!important;
+ background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M6 11V7a6 6 0 0 1 12 0v4' fill='none' stroke='%23ffe2a0' stroke-width='3.4' stroke-linecap='round'/%3E%3Crect x='3' y='10' width='18' height='14' rx='3' fill='%23e8c177' stroke='%23fff0bf'/%3E%3Cpath d='M12 14a2 2 0 0 0-1 3.7V20h2v-2.3A2 2 0 0 0 12 14' fill='%23664b29'/%3E%3C/svg%3E")!important;
+}
+#rpCombatHud #habs>.hab.bloq>.ico,#habs>.hab.bloq>.ico{filter:grayscale(.85) brightness(.48)!important}
+#rpCombatHud #habs>.hab.bloq>.mc,#habs>.hab.bloq>.mc{opacity:.7!important}
+#rpCombatHud #habs>.hab:not(.bloq)>.nv,#habs>.hab:not(.bloq)>.nv,.rp-mobile-lock[hidden]{display:none!important}
+.tb.bloq:has(.rp-mobile-lock){opacity:.85!important;filter:none!important;position:relative}
+.tb.bloq .rp-mobile-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;color:#ffe2a0;font:800 15px/1 "Alegreya Sans",sans-serif;background:#17211ed9;border-radius:inherit;pointer-events:none}

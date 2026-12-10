@@ -1,0 +1,1 @@
+const fs=require('node:fs');const p='src/main.js';let s=fs.readFileSync(p,'utf8');const a="import {criarLobby} from './lobby/lobby.js';";if(s.split(a).length!==2)throw Error('Lobby source import mismatch');s=s.replace(a,"import {criarLobby} from './lobby/lobby-brisa.js';");fs.writeFileSync(p,s);console.log('[Lobby Brisa] Clean forest and click-only VFX integrated');

@@ -1,0 +1,46 @@
+set -e
+node -e 'require.resolve("@supabase/supabase-js")' || { npm install --package-lock-only --ignore-scripts --no-audit --no-fund && npm ci; }
+node patch-drakantos.cjs
+node patch-bloqueio.cjs
+node patch-lobby.cjs
+node patch-floresta.cjs
+node patch-brisa.cjs
+node patch-lobby-cidade.cjs
+node patch-lobby-aura.cjs
+node --test scripts/test-bloqueio*.mjs scripts/test-lobby-aura.mjs
+sed -i 's|</body>|<link rel="stylesheet" href="./salao.css"><script defer src="./salao.js"></script><link rel="stylesheet" href="./aventura-ui.css"><script defer src="./aventura-ui.js"></script><link rel="stylesheet" href="./magias-polygon.css"></body>|' index.html
+node patch-aventura.cjs
+sed -i 's|</body>|<link rel="stylesheet" href="./rupterya-hud.css"><script defer src="./rupterya-hud.js"></script><link rel="stylesheet" href="./rupterya-compact.css"><script defer src="./rupterya-compact.js"></script><link rel="stylesheet" href="./mana-cadeados.css"><link rel="stylesheet" href="./hud-full-icons.css"></body>|' index.html
+node --check public/rupterya-compact.js
+node patch-lojas.cjs
+node patch-mana.cjs
+node patch-combat-stability.cjs
+node repair-remote-patch.cjs
+node patch-remote-state.cjs
+node patch-network-timing.cjs
+node repair-network-health.cjs
+node patch-network-health.cjs
+node patch-tipos-dano.cjs
+node patch-feedback-dano.cjs
+node patch-afinidades.cjs
+node patch-mod-menu-v2.cjs
+node patch-bestiario.cjs
+node patch-elementos-arma.cjs
+node repair-balanceamento.cjs
+node patch-balanceamento.cjs
+node --test scripts/test-lojas.mjs scripts/test-mana.mjs scripts/test-network-timing.mjs scripts/test-network-health.mjs scripts/test-tipos-dano.mjs scripts/test-equipamento-combate-v2.mjs scripts/test-bestiario.mjs scripts/test-elementos-arma.mjs scripts/test-balanceamento.mjs
+node patch-restaurar-online.cjs
+node patch-account.cjs
+node patch-account-recovery.cjs
+node patch-account-logout.cjs
+node --test scripts/test-account.mjs scripts/test-account-recovery.mjs scripts/test-account-logout.mjs scripts/test-release-online.mjs
+node repair-dev-menu.cjs
+node --test scripts/test-dev-menu.mjs
+node patch-staff-test.cjs
+node --check src/main.js
+node --check src/online/account.js
+node --check src/mod-menu.js
+node --test scripts/test-staff-test.mjs
+npm run build
+test -s dist/index.html
+grep -q 'id="c"' dist/index.html

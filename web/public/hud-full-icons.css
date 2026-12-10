@@ -1,0 +1,46 @@
+
+/* HUD 20% maior em relacao a escala .65; seis slots quadrados. */
+body:not(.toque) #rpCombatHud{transform:translateX(-50%) scale(.78)!important;transform-origin:50% 100%!important}
+body:not(.toque) #rpCombatHud #habs>.hab{display:block!important;position:relative!important;box-sizing:border-box!important;width:100%!important;height:auto!important;aspect-ratio:1!important;min-height:0!important;max-height:none!important;padding:0!important;overflow:hidden!important;isolation:isolate}
+body:not(.toque) #rpCombatHud #habs>.hab[data-i]>.ico{
+ position:absolute!important;display:block!important;inset:0!important;width:100%!important;height:100%!important;margin:0!important;
+ background-image:url("./magias-polygon.webp")!important;background-size:400% 700%!important;background-position:var(--magia-x,0%) var(--magia-y,0%)!important;background-repeat:no-repeat!important;
+ border:0!important;border-radius:inherit!important;box-shadow:none!important;filter:none;color:transparent!important;font-size:0!important;z-index:0;
+}
+#rpCombatHud #habs .hab[data-h="Mago"]{--magia-y:0%}
+#rpCombatHud #habs .hab[data-h="Cowboy"]{--magia-y:16.66667%}
+#rpCombatHud #habs .hab[data-h="Monge"]{--magia-y:33.33333%}
+#rpCombatHud #habs .hab[data-h="Guerreiro"]{--magia-y:50%}
+#rpCombatHud #habs .hab[data-h="Arqueira"]{--magia-y:66.66667%}
+#rpCombatHud #habs .hab[data-h="Druida"]{--magia-y:83.33333%}
+#rpCombatHud #habs .hab[data-h="Ninja"]{--magia-y:100%}
+body:not(.toque) #rpCombatHud #habs>.hab.pocao>.ic{position:absolute!important;inset:8%!important;width:auto!important;height:auto!important;margin:0!important;border:0!important}
+body:not(.toque) #rpCombatHud #habs>.hab>.k{
+ position:absolute!important;display:grid!important;place-items:center!important;inset:auto auto 2px 2px!important;z-index:6;
+ min-width:18px;height:18px;padding:1px 3px;box-sizing:border-box;grid-area:auto!important;
+ background:#101a17eb;border:1px solid #c3a36d;border-radius:3px;
+ color:#fff9e7!important;opacity:1!important;font:800 16px/14px "Alegreya Sans",sans-serif!important;text-shadow:0 1px 2px #000,0 0 2px #000;
+}
+body:not(.toque) #rpCombatHud #habs>.hab>.mc,body:not(.toque) #rpCombatHud #habs>.hab>.q{
+ position:absolute!important;inset:2px 2px auto auto!important;z-index:6;display:block;min-width:14px;box-sizing:border-box;
+ padding:2px 3px;border-radius:3px;background:#101a17eb;color:#d3efff!important;
+ font:800 13px/12px "Alegreya Sans",sans-serif!important;text-shadow:0 1px 2px #000;opacity:1!important;
+}
+body:not(.toque) #rpCombatHud #habs>.hab>.q{color:#fff9e7!important}
+body:not(.toque) #rpCombatHud #habs>.hab.semMana>.mc{color:#ff9687!important}
+body:not(.toque) #rpCombatHud #habs>.hab.semMana[data-i]>.ico{filter:grayscale(.75) brightness(.65)!important}
+body:not(.toque) #rpCombatHud #habs>.hab.bloq[data-i]>.ico{filter:grayscale(.72) brightness(.58)!important}
+body:not(.toque) #rpCombatHud #habs>.hab.bloq>.nv{
+ inset:50% auto auto 50%!important;transform:translate(-50%,-50%)!important;z-index:7;
+ font-size:16px!important;line-height:16px!important;gap:3px!important;padding:3px 4px!important;
+}
+body:not(.toque) #rpCombatHud #habs>.hab.bloq>.nv::before{width:13px!important;height:15px!important;display:block!important}
+body:not(.toque) #rpCombatHud #habs>.hab>.cd{z-index:2;border-radius:inherit}
+body:not(.toque) #rpCombatHud #habs>.hab>.s{z-index:4!important;position:absolute!important;top:50%!important;transform:translateY(-50%);color:#fff!important;font-size:21px!important;line-height:1!important;text-shadow:0 1px 3px #000,0 0 5px #000}
+body:not(.toque) #rpCombatHud #habs>.hab>.s:empty{display:none!important}
+@media(max-width:600px){
+ body:not(.toque) #rpCombatHud #habs>.hab>.k{min-width:15px;height:16px;font-size:12px!important;line-height:12px!important;padding:1px 2px}
+ body:not(.toque) #rpCombatHud #habs>.hab>.mc,body:not(.toque) #rpCombatHud #habs>.hab>.q{font-size:10px!important;line-height:10px!important;padding:1px 2px}
+ body:not(.toque) #rpCombatHud #habs>.hab.bloq>.nv{font-size:12px!important;line-height:13px!important;padding:2px!important;gap:2px!important}
+ body:not(.toque) #rpCombatHud #habs>.hab.bloq>.nv::before{width:10px!important;height:12px!important}
+}

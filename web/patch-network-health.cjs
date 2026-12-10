@@ -1,0 +1,32 @@
+
+const fs=require('node:fs');
+let f='src/online/supabase.js',s=fs.readFileSync(f,'utf8');
+function once(a,b,desc){if(s.split(a).length!==2)throw Error(desc+': trecho nao localizado ou duplicado');s=s.replace(a,b);}
+s="import { limitarPresenca, podeEnviarFoto } from './network-health.js';\n"+s;
+once("  let meuLobby = {...eu};","  let meuLobby={...eu};\n  const presenca=limitarPresenca(12000);let pingServidor=null;\n  const trackInicial=(c,d)=>{presenca.registrar(c,d,performance.now());return c.track(d);};\n  const publicarPresenca=()=>{if(!cliente?.isConnected())return;const p=presenca.retirar(performance.now());if(!p)return;if(p.c.state!=='joined'){presenca.falhou(p.c);presenca.pedir(p.c,p.d);return;}p.c.track(p.d).then(st=>{if(st!=='ok')presenca.falhou(p.c);}).catch(()=>presenca.falhou(p.c));};","limitador de presence compartilhado");
+once("heartbeatIntervalMs:20000, logLevel:'error'","heartbeatIntervalMs:10000, worker:typeof Worker!=='undefined',heartbeatCallback:(status,latency)=>{if(Number.isFinite(latency)&&latency>=0)pingServidor=latency;},logLevel:'error'","heartbeat e ping servidor");
+once("if (st === 'volta') canal.track(meuLobby).catch(() => {});","if(st==='volta')trackInicial(canal,meuLobby).catch(()=>{});","restaurar presence lobby");
+once("  await lobby.track(meuLobby);","  await trackInicial(lobby,meuLobby);\n  const presenceTimer=setInterval(publicarPresenca,1000);","presence inicial");
+once("atualizarEu(dados) { meuLobby = {...meuLobby, ...dados}; lobby.track(meuLobby).catch(() => {}); },","atualizarEu(dados){meuLobby={...meuLobby,...dados};presenca.pedir(lobby,meuLobby);publicarPresenca();},\n    ping:()=>pingServidor,","coalescer lobby");
+once("if (st === 'volta') canal.track(minha).catch(() => {});","if(st==='volta')trackInicial(canal,minha).catch(()=>{});","restaurar presence sala");
+once("      await canal.track(minha);","      await trackInicial(canal,minha);","presence sala");
+once("enviar(msg) { canal.send({type:'broadcast', event:'m', payload:msg}).catch(() => {}); },","enviar(msg){if(['h','e','vs','diagPing','diagPong'].includes(msg.t)&&!podeEnviarFoto(cliente.isConnected(),canal.state))return false;canal.send({type:'broadcast',event:'m',payload:msg}).catch(()=>{});return true;},","nao reenviar fotos antigas por HTTP");
+once("atualizar(dados) { minha = {...minha, ...dados}; canal.track(minha).catch(() => {}); },","atualizar(dados){minha={...minha,...dados};presenca.pedir(canal,minha);publicarPresenca();},","coalescer sala");
+once("async sair() { try { await canal.untrack(); } catch (e) { /* nada */ } await cliente.removeChannel(canal); },","async sair(){presenca.remover(canal,performance.now());await cliente.removeChannel(canal);},","sair sem presence redundante");
+once("async sair() { await cliente.removeAllChannels(); cliente.disconnect(); },","async sair(){clearInterval(presenceTimer);await cliente.removeAllChannels();cliente.disconnect();},","limpar timer");
+fs.writeFileSync(f,s);
+f='src/main.js';s=fs.readFileSync(f,'utf8');
+s="import { proximoEnvio, mediaEnvio } from './online/network-health.js';\n"+s;
+once("let rpDebug=null,rpDebugAt=0,rpFrames=[];","let rpDebug=null,rpDebugAt=0,rpFrames=[],rpFrameReal=16.7,rpPingNext=0,rpPingNonce=0,rpPingSent=0;\n"+
+"function rpPingTick(now){if(!rpDebug||!REMOTOS.size||now<rpPingNext)return;rpPingNext=now+3000;rpPingSent=now;enviarSala({t:'diagPing',i:EU.id,nonce:++rpPingNonce});}\n"+
+"function rpPingReceive(m){if(m.i===EU.id||!REMOTOS.has(m.i)||!Number.isSafeInteger(m.nonce))return;if(m.t==='diagPing')enviarSala({t:'diagPong',i:EU.id,para:m.i,nonce:m.nonce});else if(m.para===EU.id&&m.nonce===rpPingNonce){const r=REMOTOS.get(m.i),now=performance.now();if(now-rpPingSent<10000){r.rtt=now-rpPingSent;r.rttAt=now;}}}\n","ping de ida e volta entre jogadores");
+once("  if (!m || !ONLINE.sala) return;","  if (!m || !ONLINE.sala) return;\n  if(m.t==='diagPing'||m.t==='diagPong'){rpPingReceive(m);return;}","receber ping");
+once("return {ep:rpEpoch,q:++rpSeq,wall:Date.now(),bg:document.hidden,ml,","return {ep:rpEpoch,q:++rpSeq,wall:Date.now(),bg:document.hidden,sd:ant?now-ant.wall:null,fm:rpFrameReal,ml,","medir intervalo e FPS do emissor");
+once("medirPacote(r.net,m,performance.now());","medirPacote(r.net,m,performance.now());r.tx??=[];if(Number.isFinite(m.sd)&&m.sd>0&&m.sd<5000){r.tx.push(m.sd);if(r.tx.length>60)r.tx.shift();}if(Number.isFinite(m.fm)&&m.fm>0)r.frameMs=m.fm;","medir chegada e emissao separadas");
+once("  const lines=['REDE / F8 | FPS local '+fps.toFixed(0),'Sala: '+(ONLINE.sala?'conectada':'sem grupo')];let i=0;","  const ping=ONLINE.rede?.ping?.();const lines=['REDE / F8 | FPS local '+fps.toFixed(0),'Servidor RTT: '+(Number.isFinite(ping)?ping.toFixed(0)+' ms':'medindo...'),'Sala: '+(ONLINE.sala?'conectada':'sem grupo')];let i=0;","ping do servidor");
+once("  for(const r of REMOTOS.values()){if(!r.net)continue;const m=resumoMedidor(r.net,now);lines.push('Jogador '+(++i)+': '+m.hz.toFixed(1)+' Hz | intervalo p95 '+m.p95.toFixed(0)+' ms','Último '+m.last.toFixed(0)+' ms | atraso relativo '+m.delay.toFixed(0)+' ms','Pacotes pulados '+m.gaps+' | rajadas '+m.bursts+' | '+(m.bg?'minimizado':'visível'));}","  for(const r of REMOTOS.values()){if(!r.net)continue;const m=resumoMedidor(r.net,now),tx=mediaEnvio(r.tx||[]),rtt=Number.isFinite(r.rtt)&&now-r.rttAt<10000?r.rtt.toFixed(0)+' ms':'medindo...';lines.push('Jogador '+(++i)+' | RTT dupla '+rtt,'Envia '+tx.toFixed(1)+' Hz | recebe '+m.hz.toFixed(1)+' Hz','FPS dele '+(r.frameMs?Math.round(1000/r.frameMs):'—')+' | intervalo p95 '+m.p95.toFixed(0)+' ms','Último '+m.last.toFixed(0)+' ms | atraso relativo '+m.delay.toFixed(0)+' ms','Pacotes pulados '+m.gaps+' | rajadas '+m.bursts+' | '+(m.bg?'minimizado':'visível'));}","diagnostico completo");
+once("  const agoraRede=performance.now();","  const agoraRede=performance.now();rpPingTick(agoraRede);","medir durante jogo");
+once("ONLINE.proxH=agoraRede+SEND_MS;","ONLINE.proxH=proximoEnvio(ONLINE.proxH,agoraRede,SEND_MS);","cadencia sem deriva por FPS");
+once("const agora = performance.now(), dt = Math.min((agora - ultimoPasso) / 1000, .05); ultimoPasso = agora;","const agora=performance.now();rpFrameReal=Math.max(.01,agora-ultimoPasso);const dt=Math.min(rpFrameReal/1000,.05);ultimoPasso=agora;","FPS sem limite artificial");
+once("rpPainelRede(agora,dt);","rpPainelRede(agora,rpFrameReal/1000);","medir FPS real");
+fs.writeFileSync(f,s);console.log('Presence coalescida, fotos apenas por websocket, RTT e taxa de envio: OK');

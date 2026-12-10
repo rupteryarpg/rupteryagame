@@ -1,0 +1,5 @@
+
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+const s=fs.readFileSync('src/main.js','utf8'),a=fs.readFileSync('src/online/account.js','utf8'),m=fs.readFileSync('src/mod-menu.js','utf8');
+test('DEV checks authenticated user and server-owned app metadata',()=>{assert.ok(a.includes('await client.auth.getUser()'));assert.ok(a.includes('data?.user?.app_metadata?.rupterya_dev===true'));assert.ok(s.includes('if(!ok)return;rpDevAutorizado=true;rpInstalarDev()'));assert.ok(s.includes('if(!await rpPermitirDev())return false;'));});
+test('keeps online and account storage, no public dev menu',()=>{assert.ok(s.includes('const REDE_LOCAL = false;'));assert.ok(s.includes('gameStorage.getItem(SAVE_K)'));assert.ok(s.includes('if(!rpDevAutorizado)return;'));assert.ok(m.includes('DEV MENU'));assert.ok(m.includes('await api.pegar(id)'));assert.ok(m.includes('await api.alternarOuro()'));assert.ok(m.includes('rpDevLevel'));assert.ok(m.includes('rpDevCooldown'));});

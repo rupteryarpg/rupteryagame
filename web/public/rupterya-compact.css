@@ -1,0 +1,15 @@
+
+/* Compact desktop combat HUD: 30% larger than previous 50% scale. */
+body:not(.toque) #rpCombatHud{transform:translateX(-50%) scale(.65)!important;transform-origin:50% 100%!important;bottom:10px!important}
+body:not(.toque) #rpCombatHud #habs>.hab>.k{font-size:15px!important;line-height:13px!important}
+body:not(.toque) #rpCombatHud #habs>.hab>.mc,body:not(.toque) #rpCombatHud #habs>.hab>.q{font-size:14px!important}
+body:not(.toque) #rpCombatHud #info>.barra span{font-size:14px!important}
+body:not(.toque) #rpCombatHud #info>.barra.xp span{font-size:8px!important}
+#card #rpControlsToggle{display:flex!important;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:29px;padding:4px 9px;margin:0 0 6px;border:1px solid #b99757;border-radius:6px;background:linear-gradient(180deg,#67482e,#493224);color:#fff0ce;font:800 13px/1.15 "Alegreya Sans",sans-serif;text-align:left;cursor:pointer}
+#card #rpControlsToggle:hover{background:linear-gradient(180deg,#795735,#553a27);border-color:#e2bd78}
+#card #rpControlsToggle .rp-toggle-arrow{font:800 14px/1 sans-serif;color:#f7d78e;flex:none}
+#card.rp-controls-collapsed #rpControlsToggle{margin:0}
+#card.rp-controls-collapsed>:not(#rpControlsToggle):not(#topo){display:none!important}
+body:not(.toque) #card.rp-controls-collapsed>#topo{display:none!important}
+body:not(.toque) #card.rp-controls-collapsed{width:max-content!important;min-width:0!important;max-width:calc(100vw - 24px)!important;padding:5px!important}
+body.toque #card.rp-controls-collapsed #topo{margin-top:6px}

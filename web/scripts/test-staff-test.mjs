@@ -1,0 +1,7 @@
+
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {xpParaNivel,NIVEL_MAX_TESTE} from '../src/combate/nivel-teste.js';
+const precisa=lv=>Math.round(80+55*lv+.8*lv*lv);
+test('atinge exatamente o nivel escolhido sem alterar formula de XP',()=>{for(const [atual,alvo] of [[1,10],[1,50],[25,50],[50,100],[99,100]]){let lv=atual,xp=Math.floor(precisa(lv)*.73);xp+=xpParaNivel(lv,xp,alvo,precisa);while(xp>=precisa(lv)){xp-=precisa(lv);lv++}assert.equal(lv,alvo);assert.equal(xp,0)}});
+test('recusa nivel invalido, downgrade e acima do limite',()=>{assert.equal(NIVEL_MAX_TESTE,100);for(const alvo of [0,1,10,10.5,101,Infinity,NaN,'100'])assert.equal(xpParaNivel(10,0,alvo,precisa),null);});
+test('contas de teste isoladas, menu por permissao administrativa',()=>{const s=fs.readFileSync('src/main.js','utf8'),a=fs.readFileSync('src/online/account.js','utf8'),m=fs.readFileSync('src/mod-menu.js','utf8');assert.ok(a.includes("const TABLE='rupterya_test_account_saves'"));assert.ok(a.includes("storageKey:'rupterya-staff-test-auth-v1'"));assert.ok(a.includes('data?.user?.app_metadata?.rupterya_moderator===true'));assert.ok(a.includes('await client.auth.getUser()'));assert.ok(s.includes('const REDE_LOCAL = true;'));assert.ok(s.includes('xpParaNivel(nv.lv,nv.xp,n,precisa)'));assert.ok(s.includes('!await rpPermitirDev()'));assert.ok(m.includes('rpDevTarget'));assert.ok(m.includes('Aplicar nível'));});

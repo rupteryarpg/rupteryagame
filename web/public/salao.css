@@ -1,0 +1,76 @@
+#rpLobby {--ouro:#e7ca88;--marfim:#faf0d7}
+.salao-topo,.salao-elenco {position:absolute;z-index:3;left:0;right:0;color:var(--marfim);font-family:system-ui,sans-serif;pointer-events:none;box-sizing:border-box}
+.salao-topo {top:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(16px,3vw,44px) 5vw 48px;background:linear-gradient(#06100ff0,transparent)}
+.salao-marca {display:flex;gap:19px;align-items:center;font:600 clamp(16px,2vw,29px) Georgia,serif;letter-spacing:.24em;text-shadow:0 2px 8px black}
+.salao-marca i,.salao-elenco nav i {display:grid;place-items:center;border:1px solid #b39759;color:var(--ouro);font:normal 25px Georgia,serif;width:38px;height:38px;outline:1px solid #897044;outline-offset:3px;background:#172423}
+#rpLobby .salao-guia {pointer-events:auto;background:#101d1de6;border:1px solid #92805b;color:var(--marfim);font:500 13px system-ui;padding:10px 16px;cursor:pointer}
+.salao-guia span {margin-left:14px;color:var(--ouro)}
+.salao-elenco {bottom:0;padding:42px 5vw clamp(16px,3vh,38px);background:linear-gradient(transparent,#091211eb 32%,#071010)}
+.salao-titulo {display:flex;align-items:end;justify-content:space-between;margin-bottom:14px}
+.salao-elenco small,.salao-livro small {display:block;font:650 10px/1.5 system-ui;letter-spacing:.16em;color:var(--ouro);text-transform:uppercase}
+.salao-titulo h1 {font:500 clamp(24px,3vw,44px)/1.08 Georgia,serif;margin:5px 0 0;color:var(--marfim)}
+.salao-contagem {font-size:12px;color:#c4cabe}
+.salao-elenco nav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#rpLobby .salao-elenco nav button {pointer-events:auto;min-width:0;position:relative;display:flex;align-items:center;gap:16px;text-align:left;border:1px solid #8b805c88;border-top-color:#b69b60;background:linear-gradient(110deg,#283832,#101e1e);padding:16px 20px;color:var(--marfim);cursor:pointer}
+#rpLobby .salao-elenco nav button:is(:hover,:focus-visible),#rpLobby .salao-elenco .ocupado {background:linear-gradient(110deg,#424539,#182c26);border-color:#e9cb83}
+.salao-elenco nav i {width:30px;height:34px;font-size:17px;flex:none}
+.salao-elenco nav strong {font:500 clamp(15px,1.5vw,22px) Georgia,serif;overflow-wrap:anywhere}
+.salao-elenco nav b {margin-left:auto;color:var(--ouro);font:24px Georgia,serif}
+#rpLobby.rp-escolhendo :is(.salao-topo,.salao-elenco) {display:none}
+#rpLobby.rp-brisa .rp-panel {border-color:#ad9257;background:linear-gradient(135deg,#20312a,#101f1e 50%,#111b1c)}
+#rpLobby .rp-panel h2,#rpLobby .rp-profile h3 {font-family:Georgia,serif}
+#rpLobby .rp-primary {background:linear-gradient(110deg,#efd798,#c69b54);color:#20251c;border:1px solid #f7dfa6}
+.salao-livro {box-sizing:border-box;width:min(440px,90vw);padding:32px;color:#eee8d6;background:#122321;border:1px solid #b39a65;box-shadow:0 20px 80px #0009}
+.salao-livro::backdrop {background:#07100dc9}
+.salao-livro h2 {font:32px Georgia,serif;margin:8px 0 24px}
+.salao-livro button {float:right;color:#e9d49d;background:transparent;font-size:23px;border:0;cursor:pointer}
+.salao-livro dt {font:20px Georgia,serif;color:#e7ca88}
+.salao-livro dd {margin:5px 0 16px;font:14px/1.55 system-ui}
+@media(max-width:640px){.salao-elenco {padding:24px 14px 14px}.salao-elenco nav{gap:5px}#rpLobby .salao-elenco nav button{padding:9px 6px;display:grid;gap:6px}.salao-elenco nav i{width:20px;height:22px;font-size:12px;outline:0}.salao-elenco nav b{display:none}.salao-elenco nav strong{font-size:14px}.salao-elenco small{font-size:9px}.salao-contagem{font-size:10px}.salao-marca{gap:9px}.salao-marca i{width:24px;height:24px}}
+@media(max-height:500px) and (min-width:641px){.salao-topo{padding:10px 4vw 16px}.salao-elenco{padding:12px 4vw 6px}.salao-titulo{margin-bottom:4px}.salao-titulo h1{font-size:22px}#rpLobby .salao-elenco nav button{padding:5px 14px}}
+#rpLobby .rp-moradores {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+#rpLobby .rp-placa-morador {position:absolute;z-index:4;bottom:67%;transform:translateX(-50%);max-width:19%;padding:.25em .7em;text-align:center;pointer-events:none;color:#fff4d6;border-bottom:1px solid #d4b46e;background:linear-gradient(90deg,transparent,#111d1de8 18% 82%,transparent);text-shadow:0 1px 3px #000;font:600 clamp(10px,1.25cqw,21px)/1.15 Georgia,serif}
+#rpLobby .rp-placa-morador strong {display:block;overflow-wrap:anywhere}
+#rpLobby .rp-placa-morador small {display:block;color:#ffe49c;font:600 .78em/1.4 system-ui}
+#rpLobby .salao-residente {position:absolute;z-index:3;top:25%;width:22%;height:32%;transform:translateX(-50%);pointer-events:none}
+#rpLobby .salao-residente[hidden],#rpLobby .rp-placa-morador[hidden],#rpLobby .salao-excluir[hidden]{display:none!important}
+#rpLobby .salao-excluir {display:block;margin:16px auto 0;padding:8px 14px;border:1px solid #aa7e6b;border-radius:4px;color:#f1bbaa;background:#251c1c;cursor:pointer}
+
+/* A seleção troca os controles no rodapé, mantendo o enquadramento do santuário. */
+#rpLobby.rp-brisa #rpArte {
+  width:min(100vw,177.683vh);
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+}
+#rpLobby.rp-escolhendo .salao-topo {display:flex}
+#rpLobby.rp-brisa #rpPanel {
+  position:absolute;inset:auto 0 0;width:100%;height:34%;box-sizing:border-box;
+  padding:18px clamp(20px,4vw,74px);overflow-y:auto;overscroll-behavior:contain;
+  border:0;border-top:1px solid #aa915e;background:linear-gradient(115deg,#22352dfc,#10201ffc);
+  box-shadow:0 -6px 26px #07120f44;scrollbar-gutter:stable;
+}
+#rpLobby #rpPanel:not([hidden]) {
+  display:grid;grid-template-columns:minmax(165px,.8fr) minmax(280px,1.45fr) minmax(205px,.85fr);
+  gap:12px clamp(18px,3vw,56px);align-content:start;align-items:start;
+}
+#rpPanel .rp-panel-head {grid-column:1;grid-row:1;border:0;padding:0}
+#rpPanel #rpTitulo {font-size:clamp(23px,2vw,36px);margin:8px 0}
+#rpPanel #rpModeloStatus {grid-column:1;grid-row:2}
+#rpPanel #rpProfile {grid-column:2;grid-row:1/span 2;margin:0;border:0;padding:0}
+#rpPanel .rp-form {grid-column:3;grid-row:1/span 2;margin:0;padding:10px 28px 0 0}
+#rpPanel #rpNovo:not([hidden]) {grid-column:2;grid-row:1}
+#rpPanel #rpNovo:not([hidden]) ~ #rpProfile {grid-row:2}
+#rpPanel #rpVoltar {position:absolute;top:8px;right:8px;width:32px;height:32px}
+#rpPanel .rp-form:has(#rpNick[readonly]) label,#rpPanel #rpNick[readonly],#rpPanel .rp-form:has(#rpNick[readonly]) .rp-note {display:none}
+@media (max-width:800px) {
+  #rpLobby.rp-brisa #rpPanel {height:38%;padding:15px 18px}
+  #rpLobby #rpPanel:not([hidden]) {display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  #rpPanel .rp-panel-head {padding-right:32px}
+  #rpPanel .rp-form {padding:0}
+  #rpPanel #rpNovo[hidden] ~ .rp-form {order:-1;padding-right:40px}
+}
+@media (max-width:800px) and (orientation:portrait) {
+  #rpLobby.rp-brisa #rpArte {width:100vw}
+  #rpLobby.rp-brisa #rpPanel {height:43%}
+}

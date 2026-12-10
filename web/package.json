@@ -9,13 +9,17 @@
     "build": "vite build",
     "preview": "vite preview",
     "modelos": "node scripts/modelos.mjs",
+    "test": "node --test scripts/test-*.mjs",
+    "test:combate": "node --test scripts/test-atributos.mjs scripts/test-equipamentos-progressao.mjs scripts/test-progressao.mjs scripts/test-progressao-integracao.mjs scripts/test-stats-integracao.mjs scripts/test-combate.mjs scripts/test-clique-direito.mjs scripts/test-movimento-combate.mjs",
+    "test:encontros": "node --test scripts/test-ativacao.mjs scripts/test-encontros.mjs scripts/test-auto-encontros.mjs",
     "verificar:herois": "node scripts/verificar-herois.mjs"
   },
   "dependencies": {
     "@fontsource/alegreya-sans": "^5.3.0",
     "@fontsource/grenze-gotisch": "^5.3.0",
     "@supabase/realtime-js": "^2.120.0",
-    "three": "0.169.0"
+    "three": "0.169.0",
+    "@supabase/supabase-js": "2.120.0"
   },
   "devDependencies": {
     "gltfpack": "^1.3.0",

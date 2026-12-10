@@ -1,0 +1,16 @@
+
+#rpSkillTooltip{position:fixed;z-index:2147483000;width:max-content;max-width:min(310px,calc(100vw - 20px));box-sizing:border-box;padding:12px 14px;color:#f1e7d2;background:linear-gradient(145deg,#29241ceF,#13191bf8);border:1px solid #b29459;border-radius:9px;box-shadow:0 7px 28px #000b;pointer-events:none;text-align:left;font:500 14px/1.35 "Alegreya Sans",sans-serif}
+#rpSkillTooltip[hidden]{display:none!important}
+#rpSkillTooltip .rp-tip-title{font:600 20px/1.2 "Grenze Gotisch",serif;color:#f2d899;display:flex;align-items:center;gap:9px}
+#rpSkillTooltip .rp-tip-key{font:800 12px/1.2 "Alegreya Sans",sans-serif;border:1px solid #8a754c;border-radius:4px;padding:3px 5px;color:#e8d4aa}
+#rpSkillTooltip .rp-tip-type{margin:5px 0 8px;font-size:12px;font-weight:800;letter-spacing:.04em}
+#rpSkillTooltip .rp-tip-desc{margin:0 0 9px;white-space:normal;color:#e4dcc9}
+#rpSkillTooltip .rp-tip-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding-top:8px;border-top:1px solid #8b754d66;font-size:12px}
+#rpSkillTooltip .rp-tip-stat{display:flex;flex-direction:column;gap:1px;color:#a8a18e}
+#rpSkillTooltip .rp-tip-stat b{font-size:14px;color:#f2e4c5;font-weight:800}
+#rpSkillTooltip .rp-tip-lock{margin-top:8px;font-size:12px;color:#f7bb66;font-weight:800}
+#rpSkillTooltip .rp-tip-remaining{margin-top:5px;font-size:12px;color:#bcd8f2}
+#pops .rp-damage-pair{white-space:nowrap;display:flex!important;gap:6px;align-items:baseline;justify-content:center;font-weight:800;line-height:1;letter-spacing:0}
+#pops .rp-damage-pair b{font:inherit;position:static!important;display:inline!important;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 7px #000}
+#pops .rp-damage-pair .rp-damage-bonus{font-size:.92em}
+#pops .rp-damage-pair .rp-damage-label{font-size:.51em;letter-spacing:.02em;text-transform:uppercase;margin-left:2px;opacity:.96}

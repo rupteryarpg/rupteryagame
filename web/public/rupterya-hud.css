@@ -1,0 +1,31 @@
+
+/* Rupterya: HUD integrada; usa os elementos originais do jogo. */
+#rpCombatHud{--slot:clamp(46px,5.4vw,64px);position:fixed;bottom:12px;left:50%;transform:translateX(-50%);z-index:2;display:grid;grid-template-columns:clamp(72px,9vw,98px) minmax(0,1fr);align-items:center;gap:12px;max-width:calc(100vw - 20px);padding:9px 13px 9px 10px;border:2px solid #a9834a;border-radius:12px;background:linear-gradient(155deg,#344a3f,#1c332b 65%,#172821);box-shadow:inset 0 0 0 2px #4a3424,inset 0 0 0 3px #d2af69,0 5px 15px #0009;color:#fff0ce;isolation:isolate}
+#rpCombatHud[hidden],body.toque #rpCombatHud{display:none!important}
+#rpCombatHud .rp-hud-portrait{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:center}
+#rpCombatHud #retrato{width:clamp(62px,8vw,86px)!important;height:clamp(62px,8vw,86px)!important;margin:0!important;flex:none!important;box-shadow:0 0 0 2px #32251b,0 0 0 4px #c7a260,0 0 0 6px #634426,0 4px 9px #0008!important;border-radius:50%!important}
+#rpCombatHud #nivel{left:auto!important;right:-5px!important;bottom:-4px!important;width:27px!important;height:27px!important;z-index:1}
+#rpCombatHud #nome{font:700 15px/1.1 "Grenze Gotisch",Georgia,serif!important;margin:2px 0 0!important;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#ffe4a6;text-align:center}
+#rpCombatHud #info{display:grid!important;grid-template-columns:minmax(0,1fr);gap:4px!important;min-width:0}
+#card #topo:empty{display:none!important}
+body:not(.toque) #rpCombatHud #habs{position:static!important;inset:auto!important;transform:none!important;display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px!important;width:calc(6 * var(--slot) + 25px)!important;max-width:100%!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;overflow:visible!important}
+body:not(.toque) #rpCombatHud #habs>.hab{box-sizing:border-box;display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 13px 13px;justify-items:center;align-items:center;align-content:stretch;gap:1px!important;width:100%!important;min-width:0!important;max-width:none!important;height:calc(var(--slot) + 21px)!important;min-height:0!important;max-height:none!important;position:relative;padding:3px 2px!important;margin:0!important;border:1px solid #ad8950!important;border-radius:6px!important;background:linear-gradient(#3b4c40,#20332c)!important;box-shadow:inset 0 0 0 1px #382719!important;overflow:hidden}
+#rpCombatHud #habs>.hab:hover{border-color:#f5d58b!important;box-shadow:0 0 8px #e0b76866!important}
+#rpCombatHud #habs>.hab.sup{border-color:#e2b956!important}
+#rpCombatHud #habs>.hab.sup.pronta:not(.bloq){box-shadow:0 0 10px #f1ca5e88!important}
+#rpCombatHud #habs>.hab>:is(.ico,.ic){grid-area:1/1;box-sizing:border-box;align-self:center;justify-self:center;width:calc(var(--slot) - 13px)!important;height:calc(var(--slot) - 13px)!important;margin:0!important;border-radius:4px!important}
+#rpCombatHud #habs>.hab.pocao>.ic{border:0!important;box-shadow:none!important}
+#rpCombatHud #habs>.hab>.n{display:none!important}
+#rpCombatHud #habs>.hab>.k{position:static!important;grid-area:2/1;display:block!important;font:800 12px/1 "Alegreya Sans",sans-serif!important;color:#f4dfae!important;opacity:1!important;margin:0!important}
+#rpCombatHud #habs>.hab>.nv{display:none!important}
+#rpCombatHud #habs>.hab.bloq>.nv{display:inline-flex!important;grid-area:3/1;position:static!important;transform:none!important;gap:2px!important;max-width:100%;padding:0 2px!important;line-height:11px!important;font-size:9px!important;white-space:nowrap!important;margin:0!important}
+#rpCombatHud #habs>.hab.bloq>.nv::before{width:6px!important;height:8px!important}
+#rpCombatHud #habs>.hab>.mc,#rpCombatHud #habs>.hab>.q{position:absolute!important;top:3px!important;right:3px!important;bottom:auto!important;font:800 10px/1 "Alegreya Sans",sans-serif!important;text-shadow:0 1px 2px #000;z-index:2}
+#rpCombatHud #habs>.hab>.s{top:16px!important;z-index:3}
+#rpCombatHud #info>.barra{height:15px!important;border-radius:3px!important;background:#0c1b16!important;border:1px solid #9f8049!important;box-shadow:inset 0 1px 3px #0007!important;margin:0!important}
+#rpCombatHud #info>.barra.vida i{background:linear-gradient(#70c76b,#328b36 48%,#1e6226)!important}
+#rpCombatHud #info>.barra.mana i{background:linear-gradient(#69c0ff,#277dce 48%,#18518f)!important}
+#rpCombatHud #info>.barra span{font:800 11px/1 "Alegreya Sans",sans-serif!important;color:#fff!important;text-shadow:0 1px 2px #000}
+#rpCombatHud #info>.barra.xp{height:8px!important}
+#rpCombatHud #info>.barra.xp span{font-size:7px!important}
+@media(max-width:600px){#rpCombatHud{--slot:clamp(30px,8.7vw,46px);grid-template-columns:56px minmax(0,1fr);gap:6px;padding:6px;bottom:6px}#rpCombatHud #retrato{width:48px!important;height:48px!important}#rpCombatHud #nivel{width:20px!important;height:20px!important;font-size:13px!important}#rpCombatHud #habs{gap:3px!important;width:calc(6 * var(--slot) + 15px)!important}#rpCombatHud #habs>.hab{height:calc(var(--slot) + 22px)!important;padding:2px 0!important}#rpCombatHud #habs>.hab.bloq>.nv{font-size:8px!important;gap:1px!important}#rpCombatHud #habs>.hab.bloq>.nv::before{display:none}}

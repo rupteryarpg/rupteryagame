@@ -1,0 +1,66 @@
+:root {
+  --rpg-marfin:#fff0ce;--rpg-latao:#b99757;--rpg-sombra:#423323;
+  --rpg-couro:repeating-linear-gradient(115deg,#f1d79505 0 1px,transparent 1px 5px),linear-gradient(150deg,#35483c,#203a32 47%,#172e2a);
+  --rpg-madeira:repeating-linear-gradient(3deg,#4b281712 0 1px,transparent 1px 5px),linear-gradient(#784c36,#533323 49%,#483022);
+  --rpg-relevo:inset 0 0 0 2px #362e22,inset 0 0 0 3px #bf9e5a7a,0 3px 9px #251b1680;
+}
+:is(#card,#campo,#bolsaBtn,#montarBtn,#habs,#teclas,#painel,#alvoBox,#subiu,#convite,#morto),
+:is(#grupo,#inv) .janela,:is(#load,#viagem) .box {
+  background:var(--rpg-couro);color:var(--rpg-marfin);border:1px solid var(--rpg-latao);
+  border-radius:3px 12px 3px 12px;box-shadow:var(--rpg-relevo);backdrop-filter:none;
+}
+#card {padding:12px 14px 10px}
+#card #nome,#campo b,#alvoNome,#subiuNv,:is(#grupo,#inv,#morto,#viagem,#load) h2 {
+  color:#f6d99b;text-shadow:0 2px 1px #241d13;letter-spacing:.025em
+}
+#card #retrato {border-color:#b79450;box-shadow:0 0 0 2px #423524,0 0 0 3px #cda665,0 3px 8px #0c1e1a}
+#card #nivel {background:radial-gradient(at 32% 23%,#fff2ac,#d4aa5e 58%,#95632e);color:#332212;border:1px solid #765229}
+#card .barra,#alvoBox .barra,.vbar {
+  background:linear-gradient(#322e23,#51432e);border:1px solid #ab8b51;border-radius:8px 2px;box-shadow:inset 1px 2px 3px #201a13
+}
+#card .barra i,#alvoBox .barra i {box-shadow:inset 0 1px #ffffff66,inset 0 -2px #35181244}
+#card .vida i,#alvoBox .vida i {background:linear-gradient(#eb8471,#bd423b 45%,#8f302e)}
+#card .mana i {background:linear-gradient(#80dcf5,#3885bf 45%,#235584)}
+#card .xp i,.vbar i {background:linear-gradient(#f4df95,#c49442 65%,#93652b)}
+#card .barra span,#alvoBox .barra span {color:#fff8de;text-shadow:0 1px 2px #261908,1px 0 1px #261908}
+#card #linha {color:#e9d5a9;border-bottom:1px solid #b997575c;padding-bottom:6px}
+#card .rpg-vocacoes {margin:6px 0}
+#card .rpg-vocacoes summary {cursor:pointer;color:#f0dcab;padding:4px 2px;font:600 14px Georgia,serif}
+#card #modos {display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#card #abrirLobbyBtn {grid-column:1/-1}
+#card :is(#modos,#herois) button,:is(#teclas,#painel) summary,#painel button,#morto button,#grupo button,#convite button,#invCorpo button:not(.slot,.cartao) {
+  color:var(--rpg-marfin);background:var(--rpg-madeira);border:1px solid #a78552;border-radius:3px 7px;
+  box-shadow:inset 0 1px #ffd7a33d,inset 0 -2px #39241677;
+}
+#card :is(#modos,#herois) button:is(.on,[aria-pressed=true]),#painel button.on,#grupo button.prim,#convite button.prim,#invCorpo button.prim {
+  color:#332719;background:linear-gradient(#f8deb1,#cfaa6c);border-color:#ffe1a3;text-shadow:none
+}
+#campo {padding:9px 16px;text-align:center}
+#campo span {color:#f5e2ba}
+#bolsaBtn,#montarBtn {background:var(--rpg-madeira)}
+#ouroHud {color:#ffe49b}
+#portaisTags .portalTag {padding:5px 17px 6px;border:1px solid #c9aa70;border-radius:2px 9px;background:var(--rpg-couro);box-shadow:inset 0 -2px #cba86a66,0 2px 7px #182a1e88}
+#portaisTags .portalTag::before,#portaisTags .portalTag::after {content:'';position:absolute;width:4px;height:4px;top:50%;transform:rotate(45deg);background:#d7b371}
+#portaisTags .portalTag::before {left:5px}#portaisTags .portalTag::after {right:5px}
+#portaisTags .portalTag small {color:#f3dfb4}
+#habs {padding:6px 9px;gap:4px;background:var(--rpg-madeira);border-radius:12px 3px}
+#habs .hab {border:1px solid #bca474;border-radius:2px 8px;background:linear-gradient(150deg,#3c5244,#273f35);color:#fff0cc;box-shadow:inset 0 1px #d4ce973e}
+#habs .hab.fechada {background:linear-gradient(135deg,#544d3b,#403b30)}
+#habs .hab .k {color:#dfc594}
+#habs .hab .nv {color:#ffe4a7;background:#523e28;border-color:#bb9959}
+#habs .hab.sup {border-color:#ecbd67}
+#habs .hab.pronta {box-shadow:inset 0 0 8px #dba95588,0 0 6px #f1d68d99}
+#inv #abas,#grupo .janela>header {background:var(--rpg-madeira);border-bottom:2px solid #ad8c52}
+#inv #abas button {color:#efddb4}
+#inv #abas button[aria-selected=true],#inv #abas button.on {background:linear-gradient(#f0dfb9,#cdaf7e);color:#3d2c21;border-bottom-color:#f9d389}
+#grupo .corpo,#invCorpo {scrollbar-color:#91764c #24372e}
+#grupo .corpo h3,#invCorpo h3 {color:#f2d093}
+#invCorpo :is(.cartao,.detalhe,.stats,.perfil-topo),#grupo :is(#membros,#online) li {background:linear-gradient(120deg,#445444,#2c4035);border-radius:3px 9px}
+#invCorpo .slot.vazio {background:linear-gradient(135deg,#343e31,#26352d);border-color:#887c5e;border-radius:4px}
+#invCorpo .slot.cheio {background-color:#334537}
+#grupo input,#invCorpo input:not([type=checkbox],[type=range]) {background:#efe0be;border:1px solid #a88550;color:#352a20;border-radius:3px}
+#grupo input::placeholder {color:#6c5841}
+#teclas kbd,#card kbd,#painel kbd {border-color:#bb995a;background:#3e3325;color:#f3d59f}
+#touch .tb,#touch #knob {border-color:#c4a26a;box-shadow:inset 0 0 0 2px #54442e;background:var(--rpg-couro);color:var(--rpg-marfin)}
+:is(#card,#habs,#inv,#grupo,#teclas,#painel) :is(button,summary):focus-visible {outline:2px solid #f9dc8a;outline-offset:2px}
+@media(max-width:700px){#card {padding:7px 9px}#card #modos {gap:3px}#card .rpg-vocacoes summary {padding:2px;font-size:12px}#habs {gap:2px;padding:4px}}

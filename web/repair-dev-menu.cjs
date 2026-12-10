@@ -1,0 +1,1 @@
+const fs=require('node:fs'),p='patch-dev-menu.cjs';let s=fs.readFileSync(p,'utf8');const old=s;s=s.split('\n').filter(l=>!l.includes("menu=once(menu,")||!l.includes("btn.textContent")).join('\n');if(s===old)throw Error('repair target missing');fs.writeFileSync(p,s);console.log('DEV REPAIR applied');require('./patch-dev-menu.cjs');

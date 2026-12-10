@@ -1,0 +1,26 @@
+
+#rpAccountGate{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;overflow:auto;padding:24px;background:linear-gradient(90deg,#101b18ed,#203127d4),url('/lobby-cidade.webp') center/cover;color:#f9e7bf;font:500 15px/1.4 "Alegreya Sans",Arial,sans-serif}
+#rpAccountGate *{box-sizing:border-box}
+#rpAccountGate [hidden]{display:none!important}
+#rpAccountGate .rp-account-card{width:min(440px,100%);padding:28px 28px 22px;border:2px solid #b99757;border-radius:12px;background:linear-gradient(160deg,#30483b,#172b24);box-shadow:inset 0 0 0 3px #513922,inset 0 0 0 4px #d3b77f,0 24px 80px #0009;text-align:center}
+#rpAccountGate .rp-account-mark{font:600 34px/1 Georgia;color:#d4b06b}
+#rpAccountGate .rp-account-kicker{margin:7px 0 0;font-size:10px;letter-spacing:4px;color:#bca67b}
+#rpAccountGate h1{margin:4px 0;font:600 42px/1 Georgia,serif;letter-spacing:3px;color:#f5d48e}
+#rpAccountGate .rp-account-sub{margin:5px 0 22px;color:#d3d7c6}
+#rpAccountGate .rp-account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px}
+#rpAccountGate button{border:1px solid #a98a54;border-radius:5px;background:linear-gradient(#62492f,#453220);color:#ffedc4;min-height:38px;padding:8px 12px;font:800 14px "Alegreya Sans",Arial,sans-serif;cursor:pointer}
+#rpAccountGate button[aria-pressed="true"]{background:#b99757;color:#1e2018}
+#rpAccountGate button:disabled{opacity:.5;cursor:wait}
+#rpAccountGate form{display:grid;gap:7px;text-align:left}
+#rpAccountGate label{color:#f9e7bf;font-weight:800;font-size:13px}
+#rpAccountGate input{width:100%;min-height:44px;border:1px solid #8a7957;background:#101e19;color:#fff8e9;border-radius:5px;padding:9px 11px;font:500 16px Arial,sans-serif}
+#rpAccountGate input:focus{outline:2px solid #d3b77f;outline-offset:1px}
+#rpAccountGate #rpConfirmWrap{display:grid;gap:7px}
+#rpAccountGate #rpAccountSubmit{margin-top:9px;background:linear-gradient(#e0bf7e,#b39255);color:#1c241b;font-size:16px;min-height:44px}
+#rpAccountGate #rpAccountMessage{font-size:13px;color:#d4e7b7;min-height:22px;margin:16px 0 8px}
+#rpAccountGate #rpAccountMessage.erro{color:#ffb1a5}
+#rpAccountGate small{color:#b7c5b3;font-size:11px}
+#rpAccountGate #rpRetry,#rpAccountGate #rpSwitch{width:100%;margin:5px 0}
+#rpAccountBadge{position:fixed;top:8px;right:12px;z-index:99999;display:flex;align-items:center;gap:9px;background:#162c24e8;border:1px solid #b99757;border-radius:6px;padding:5px 8px;color:#cfebc5;font:800 12px "Alegreya Sans",Arial,sans-serif;max-width:calc(100vw - 24px)}
+#rpAccountBadge.erro{color:#ffb1a5}
+#rpAccountBadge button{background:#493727;color:#f8e0b3;border:1px solid #9c804f;border-radius:4px;padding:3px 8px;cursor:pointer;font:800 12px "Alegreya Sans",Arial,sans-serif}

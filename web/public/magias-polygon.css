@@ -1,0 +1,30 @@
+body:has(#herois [data-h="Mago"].on), #rpPanel:has(#rpClasses [data-heroi="Mago"].on) { --magia-y:0.00000%; }
+body:has(#herois [data-h="Cowboy"].on), #rpPanel:has(#rpClasses [data-heroi="Cowboy"].on) { --magia-y:16.66667%; }
+body:has(#herois [data-h="Monge"].on), #rpPanel:has(#rpClasses [data-heroi="Monge"].on) { --magia-y:33.33333%; }
+body:has(#herois [data-h="Guerreiro"].on), #rpPanel:has(#rpClasses [data-heroi="Guerreiro"].on) { --magia-y:50.00000%; }
+body:has(#herois [data-h="Arqueira"].on), #rpPanel:has(#rpClasses [data-heroi="Arqueira"].on) { --magia-y:66.66667%; }
+body:has(#herois [data-h="Druida"].on), #rpPanel:has(#rpClasses [data-heroi="Druida"].on) { --magia-y:83.33333%; }
+body:has(#herois [data-h="Ninja"].on), #rpPanel:has(#rpClasses [data-heroi="Ninja"].on) { --magia-y:100.00000%; }
+#habs [data-i="0"], #invCorpo .cartao:nth-child(1), #rpHabs .rp-hab:nth-child(1), #touch #t1 { --magia-x:0.00000%; }
+#habs [data-i="1"], #invCorpo .cartao:nth-child(2), #rpHabs .rp-hab:nth-child(2), #touch #t2 { --magia-x:33.33333%; }
+#habs [data-i="2"], #invCorpo .cartao:nth-child(3), #rpHabs .rp-hab:nth-child(3), #touch #t3 { --magia-x:66.66667%; }
+#habs [data-i="3"], #invCorpo .cartao:nth-child(4), #rpHabs .rp-hab:nth-child(4), #touch #t4 { --magia-x:100.00000%; }
+
+#habs .hab[data-i] .ico,
+#inv:has(#abas [data-aba="habilidades"][aria-selected="true"]) #invCorpo .cartao .ico,
+#inv #invCorpo .regra .ico,
+#rpPanel #rpHabs .rp-key::before,
+#touch :is(#t1,#t2,#t3,#t4)::before {
+  content:""; display:block; flex:none; aspect-ratio:1;
+  background-image:url(./magias-polygon.webp); background-repeat:no-repeat;
+  background-size:400% 700%; background-position:var(--magia-x) var(--magia-y);
+  border-radius:5px; border:1px solid #d8b874; box-shadow:0 1px 3px #21190c88;
+  box-sizing:border-box; font-size:0;
+}
+#habs .hab[data-i] .ico {width:38px;height:38px}
+#habs .hab.bloq .ico {filter:saturate(.7) brightness(.85)}
+#habs .hab.bloq .nv {position:static;transform:none;order:4;font-size:10px;padding:1px 3px}
+#inv #invCorpo .cartao .ico:has(+div h4) {max-width:100%}
+#rpPanel #rpHabs .rp-key {display:grid;justify-items:center;align-content:start;background:none;border:0;height:auto;width:34px;font-size:10px;gap:2px}
+#rpPanel #rpHabs .rp-key::before {width:32px}
+#touch :is(#t1,#t2,#t3,#t4)::before {width:min(24px,55%);margin:0 auto 1px}
