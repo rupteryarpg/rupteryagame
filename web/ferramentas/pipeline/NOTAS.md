@@ -156,3 +156,18 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
   "meshy" no json do charbuild saem sem paleta). Os retratos centram na própria cabeça (`itensbuild.py portraits`).
   Comprima só os GLB que mudaram (o `npm run modelos` refaz todos os que estão em `modelos_fonte/`).
 - `verificar-herois.mjs` troca as imagens dos GLB por texturas vazias (no Node não há como decodificar o JPEG).
+
+## Laboratório de animações (animacoes_meshy.py e arte/laboratorio.html)
+
+- Biblioteca por classe em `web/public/animacoes/<categoria>/<variante>/`: um GLB por clipe, só ossos e animação,
+  no esqueleto do jogo (base: Monge). `catalogo.json` traz as classes, as variantes e os clipes.
+- Origem: biblioteca de animações do Meshy, baixada em glb com o esqueleto Mixamo e "Tudo Adicionado". O Meshy só
+  libera o download quando há no máximo 20 animações adicionadas no personagem (as duas padrão contam).
+- Retarget em numpy (sem Blender): para cada osso, a rotação no mundo em relação ao repouso do Meshy é aplicada
+  sobre o repouso do jogo, depois de alinhar a direção de cada osso nos dois repousos (braço caído, pé aberto). O
+  quadril leva a translação escalada pela altura do quadril. Os joelhos e os pés saem iguais aos do Meshy.
+- Rotações em SHORT normalizado (8 bytes por chave), tempo e quadril em float, 30 quadros/s.
+- O laboratório toca qualquer clipe em qualquer personagem: q = q_repouso_alvo · q_repouso_origem⁻¹ · q_clipe,
+  então também mostra os clipes dos próprios modelos do jogo em outros personagens. "Esconder a arma" zera a
+  escala dos ossos de arma (Staff, Espada, Escudo, Adagas, Arco, Corda, Weapon).
+- Os feitiços do Meshy não têm cajado; a variante "com cajado" mostra os clipes do Mago, da Druida e do Necromante.
