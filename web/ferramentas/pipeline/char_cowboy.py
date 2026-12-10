@@ -21,7 +21,15 @@ PAL = {
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
-S = dict(hip_z=0.93, leg_x=0.094, knee_z=0.505, ankle_x=0.10, ankle_z=0.098, ball_y=-0.10, toe_y=-0.18,
+# O Cowboy do jogo é o modelo feito no Meshy 7.5 a partir da arte (meshy_prep.py): malha, textura e armas em
+# meshy/Cowboy_base.glb; esqueleto e pegadas medidos nele (meshy/Cowboy_ajuste.json). O build() mais abaixo é o boneco feito
+# por código (não é mais usado).
+MESHY = 'Cowboy'
+MESHY_TEXTURA = 1024
+from meshy_heroi import ajuste as _ajuste
+_AJ = _ajuste('Cowboy')
+MESHY_PESOS = {'manto': {}}
+S_CODIGO = dict(hip_z=0.93, leg_x=0.094, knee_z=0.505, ankle_x=0.10, ankle_z=0.098, ball_y=-0.10, toe_y=-0.18,
          spine_z=1.04, spine1_z=1.16, spine2_z=1.29, neck_z=1.465, head_z=1.548, head_top=1.86,
          arm_x=0.172, arm_z=1.425, elbow_x=0.445, wrist_x=0.685, hand_end=0.815)
 HEAD_C = [(0.000, 0.046, 0.046, 0.050, 0.010, 0.000, 2.0), (0.050, 0.066, 0.084, 0.060, 0.000, -0.025, 2.4),
@@ -29,8 +37,9 @@ HEAD_C = [(0.000, 0.046, 0.046, 0.050, 0.010, 0.000, 2.0), (0.050, 0.066, 0.084,
           (0.160, 0.090, 0.099, 0.104, 0.000, 0.000, 2.8), (0.192, 0.089, 0.101, 0.106, 0.000, 0.000, 2.8),
           (0.222, 0.083, 0.089, 0.100, 0.003, 0.000, 2.6), (0.242, 0.072, 0.075, 0.090, 0.005, 0.000, 2.5),
           (0.257, 0.048, 0.046, 0.060, 0.008, 0.000, 2.3)]
+S = dict(_AJ['S'])
 HSC = 1.1
-EXTRA_BONES = []   # filled in build()
+EXTRA_BONES = []   # definido mais abaixo (depois da pegada)
 
 
 def _coat_panel(B,part,pts,col,w,thickness=.016):
@@ -302,8 +311,12 @@ def build_cowboy_hat(B, rig, base, sc):
 
 
 # ------------------------------------------------------------------ animation
-GRIP = grip_point(S, -1, 1.15)
+_REV = _AJ['armas']['Revolver']
+GRIP = np.array(_REV['grip'])
 REV_HEAD = GRIP + np.array([-0.028 * 1.3, -0.048 * 1.135, 0.0])
+EXTRA_BONES[:] = [('Revolver', tuple(REV_HEAD), tuple(REV_HEAD + np.array([-0.15, 0.0, 0.0])), 'RightHand')]
+# boca do cano: ponta de -X do revólver, na altura do cano (83% da altura da arma de pé)
+INFO = dict(grip=GRIP, sockets={'MuzzleSocket': ('Revolver', tuple(GRIP + np.array([_REV['caixa'][0][0], -(0.83 * _REV['caixa'][1][2] - 0.035), 0.0])))})
 BARREL, GUN_TOP, GUN_N = np.array([-1.0, 0, 0]), np.array([0, -1.0, 0]), np.array([0, 0, 1.0])
 
 

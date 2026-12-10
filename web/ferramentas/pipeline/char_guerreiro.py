@@ -27,7 +27,15 @@ PAL = {
 }
 FLAT = {'eye_white', 'eye_dark'}
 GLOW = {}
-S = dict(hip_z=0.94, leg_x=0.10, knee_z=0.51, ankle_x=0.105, ankle_z=0.10, ball_y=-0.105, toe_y=-0.19,
+# O Guerreiro do jogo é o modelo feito no Meshy 7.5 a partir da arte (meshy_prep.py): malha, textura e armas em
+# meshy/Guerreiro_base.glb; esqueleto e pegadas medidos nele (meshy/Guerreiro_ajuste.json). O build() mais abaixo é o boneco feito
+# por código (não é mais usado).
+MESHY = 'Guerreiro'
+MESHY_TEXTURA = 1024
+from meshy_heroi import ajuste as _ajuste
+_AJ = _ajuste('Guerreiro')
+MESHY_PESOS = {}
+S_CODIGO = dict(hip_z=0.94, leg_x=0.10, knee_z=0.51, ankle_x=0.105, ankle_z=0.10, ball_y=-0.105, toe_y=-0.19,
          spine_z=1.05, spine1_z=1.17, spine2_z=1.30, neck_z=1.475, head_z=1.556, head_top=1.88,
          arm_x=0.185, arm_z=1.435, elbow_x=0.455, wrist_x=0.695, hand_end=0.825)
 HEAD_C = [(0.000, 0.047, 0.047, 0.051, 0.010, 0.000, 2.0), (0.050, 0.068, 0.086, 0.062, 0.000, -0.025, 2.4),
@@ -35,20 +43,24 @@ HEAD_C = [(0.000, 0.047, 0.047, 0.051, 0.010, 0.000, 2.0), (0.050, 0.068, 0.086,
           (0.160, 0.090, 0.099, 0.104, 0.000, 0.000, 2.8), (0.192, 0.089, 0.101, 0.106, 0.000, 0.000, 2.8),
           (0.222, 0.083, 0.089, 0.100, 0.003, 0.000, 2.6), (0.242, 0.072, 0.075, 0.090, 0.005, 0.000, 2.5),
           (0.257, 0.048, 0.046, 0.060, 0.008, 0.000, 2.3)]
+S = dict(_AJ['S'])
 HSC = 1.1
 HK = 1.15                      # mãos (luvas) um pouco maiores: leem bem de cima
 SK = 1.12                      # espada um pouco maior que o real, pelo mesmo motivo
-GR = grip_point(S, -1, HK)     # cabo da espada (punho direito)
-GL = grip_point(S, 1, HK)      # alça do escudo (punho esquerdo)
-SW_TIP = 0.88 * SK
+GR = np.array(_AJ['armas']['Espada']['grip'])     # cabo da espada (punho direito)
+GL = np.array(_AJ['armas']['Escudo']['grip'])     # alça do escudo (punho esquerdo)
+SW_TIP = float(np.linalg.norm(np.array(_AJ['armas']['Espada']['ponta']) - GR))
 # escudo de pegada central: no repouso fica de pé na frente dos nós dos dedos (normal +X, ao longo do antebraço),
 # topo para -Y e largura ao longo de Z; o punho esquerdo segura uma alça vertical nas costas dele
-SH_C = np.array([0.876, 0.04, 1.39])
+SH_C = GL + np.array([0.075, 0.0, 0.0])        # centro do escudo (o do Meshy fica 7,5 cm à frente do punho)
 SH_OUT = [(-0.24, 0.23), (0.0, 0.35), (0.24, 0.23), (0.215, -0.065), (0.0, -0.37), (-0.215, -0.065)]
 # Emblema do tabardo/escudo: lança central com duas folhas, legível à distância.
 CREST = [(0, .105), (.019, .057), (.014, .016), (.061, .055), (.047, -.008), (.016, -.033),
          (.012, -.101), (-.012, -.101), (-.016, -.033), (-.047, -.008), (-.061, .055), (-.014, .016), (-.019, .057)]
-EXTRA_BONES = []
+EXTRA_BONES = [('Espada', tuple(GR), tuple(GR + np.array([0, -0.25, 0])), 'RightHand'),
+               ('Escudo', tuple(GL), tuple(GL + np.array([0.2, 0, 0])), 'LeftHand')]
+INFO = dict(grip=GR, sockets={'SwordTip': ('Espada', tuple(_AJ['armas']['Espada']['ponta'])),
+                              'ShieldFace': ('Escudo', tuple(SH_C + np.array([0.06, 0.0, 0.0])))})
 
 
 def shp(a, b, c=0.0):

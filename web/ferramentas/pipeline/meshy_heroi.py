@@ -230,12 +230,12 @@ def montar(M, nome, ao, extra):
         print('capa: %d vértices' % int(m.sum()))
     if 'manto' in cfg:
         W = pesos_manto(V, M.S, nomes, W, cfg['manto'])
-    if 'arma' in aj:
-        # arma feita à parte (o cajado): inteira no osso dela, filho da mão
-        arma = achar(V, aj['arma']['verts'])
+    for ar in (aj.get('armas') or ({'x': aj['arma']} if 'arma' in aj else {})).values():
+        # arma feita à parte (cajado, espada, escudo...): inteira no osso dela, filho da mão
+        arma = achar(V, ar['verts'])
         W[arma] = 0.0
-        W[arma, ix[aj['arma']['osso']]] = 1.0
-        print('arma: %d vértices no osso %s' % (len(arma), aj['arma']['osso']))
+        W[arma, ix[ar['osso']]] = 1.0
+        print('arma: %d vértices no osso %s' % (len(arma), ar['osso']))
     if 'arco' in aj:
         arco, corda = achar(V, aj['arco']), achar(V, aj['corda'])
         W[arco] = 0.0

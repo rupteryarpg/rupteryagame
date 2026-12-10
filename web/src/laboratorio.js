@@ -199,7 +199,7 @@ async function personagem(nome) {
     gltf.scene.traverse(o => {
       if (!o.isMesh) return;
       const nm = (o.material.name || '').split('.')[0];
-      if (MATS[nm]) { o.material = MATS[nm]; return; }
+      if (MATS[nm]) { if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); o.material = MATS[nm]; return; } // GLB do Meshy vem sem normais: as lâminas do Ninja usam um material com luz
       if (!m) m = new THREE.MeshStandardMaterial({map: o.material.map, roughness: .85, metalness: 0, flatShading: true});
       o.material = m;
       o.castShadow = true;

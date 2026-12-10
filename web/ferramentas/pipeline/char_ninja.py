@@ -32,7 +32,15 @@ PAL = {
 FLAT = {'eye_white', 'eye_dark'}
 # a lâmina vai num material próprio (sem brilho no Blender); o jogo a pinta de verde quando o veneno está ativo
 GLOW = {'blade': ('M_LaminaNinja', (0.74, 0.78, 0.83), 0.0)}
-S = dict(hip_z=0.93, leg_x=0.097, knee_z=0.505, ankle_x=0.10, ankle_z=0.098, ball_y=-0.10, toe_y=-0.18,
+# O Ninja do jogo é o modelo feito no Meshy 7.5 a partir da arte (meshy_prep.py): malha, textura e armas em
+# meshy/Ninja_base.glb; esqueleto e pegadas medidos nele (meshy/Ninja_ajuste.json). O build() mais abaixo é o boneco feito
+# por código (não é mais usado).
+MESHY = 'Ninja'
+MESHY_TEXTURA = 1024
+from meshy_heroi import ajuste as _ajuste
+_AJ = _ajuste('Ninja')
+MESHY_PESOS = {}
+S_CODIGO = dict(hip_z=0.93, leg_x=0.097, knee_z=0.505, ankle_x=0.10, ankle_z=0.098, ball_y=-0.10, toe_y=-0.18,
          spine_z=1.04, spine1_z=1.16, spine2_z=1.29, neck_z=1.465, head_z=1.548, head_top=1.85,
          arm_x=0.176, arm_z=1.425, elbow_x=0.445, wrist_x=0.685, hand_end=0.815)
 HEAD_C = [(0.000, 0.047, 0.046, 0.050, 0.010, 0.000, 2.0), (0.050, 0.068, 0.085, 0.062, 0.000, -0.025, 2.4),
@@ -40,12 +48,16 @@ HEAD_C = [(0.000, 0.047, 0.046, 0.050, 0.010, 0.000, 2.0), (0.050, 0.068, 0.085,
           (0.160, 0.091, 0.099, 0.104, 0.000, 0.000, 2.8), (0.192, 0.090, 0.100, 0.106, 0.000, 0.000, 2.7),
           (0.222, 0.085, 0.090, 0.100, 0.003, 0.000, 2.5), (0.245, 0.072, 0.074, 0.088, 0.005, 0.000, 2.3),
           (0.262, 0.046, 0.044, 0.058, 0.007, 0.000, 2.2), (0.270, 0.012, 0.010, 0.016, 0.008, 0.000, 2.0)]
+S = dict(_AJ['S'])
 HSC = 1.1
 HK = 1.15                      # luvas um pouco maiores: leem bem de cima
 SK = 1.4                       # adagas maiores que as de verdade, pelo mesmo motivo
-GR = grip_point(S, -1, HK)     # cabo do tantō (punho direito): lâmina para -Y no repouso (lado do polegar)
-GL = grip_point(S, 1, HK)      # cabo do kunai (punho esquerdo), pegada invertida: lâmina para +Y (lado do mindinho)
-EXTRA_BONES = []
+GR = np.array(_AJ['armas']['AdagaR']['grip'])     # cabo do tantō (punho direito): lâmina para -Y no repouso (lado do polegar)
+GL = np.array(_AJ['armas']['AdagaL']['grip'])     # cabo do kunai (punho esquerdo), pegada invertida: lâmina para +Y (lado do mindinho)
+EXTRA_BONES = [('AdagaR', tuple(GR), tuple(GR + np.array([0, -0.2, 0])), 'RightHand'),
+               ('AdagaL', tuple(GL), tuple(GL + np.array([0, 0.2, 0])), 'LeftHand')]
+INFO = dict(grip=GR, sockets={'PontaR': ('AdagaR', tuple(_AJ['armas']['AdagaR']['ponta'])),
+                              'PontaL': ('AdagaL', tuple(_AJ['armas']['AdagaL']['ponta']))})
 
 
 def capuz_t(z, a):

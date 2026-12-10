@@ -29,10 +29,19 @@ PAL = {
 }
 FLAT = {'eye_white', 'eye_dark', 'gem'}
 GLOW = {'gem': ('M_Natureza', (0.55, 1.0, 0.7))}
-S = dict(S_F)
+# O Druida do jogo é o modelo feito no Meshy 7.5 a partir da arte (meshy_prep.py): malha, textura e cajado em
+# meshy/Druida_base.glb; esqueleto, pegada e cristal medidos nele (meshy/Druida_ajuste.json). O build() abaixo é o
+# boneco feito por código (não é mais usado).
+MESHY = 'Druida'
+MESHY_TEXTURA = 1024
+MESHY_PESOS = {'manto': {}}
+from meshy_heroi import ajuste as _ajuste
+_AJ = _ajuste('Druida')
+S = dict(_AJ['S'])
 HK = 1.0
-G = grip_point(S, -1, HK)
-EXTRA_BONES = []
+G = np.array(_AJ['armas']['Cajado']['grip'])
+EXTRA_BONES = [('Cajado', tuple(G), tuple(G + np.array([0, -.25, 0])), 'RightHand')]
+INFO = dict(grip=G, sockets={'GemSocket': ('Cajado', tuple(_AJ['armas']['Cajado']['orb']))})
 
 
 HEAD_D = [

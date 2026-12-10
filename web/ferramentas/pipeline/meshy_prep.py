@@ -73,7 +73,7 @@ def decimar(hi, alvo, nome='baixo'):
 LONGE = np.array([3.0, 0.0, 0.0])
 
 
-def arma_preparar(a):
+def arma_preparar(a, i=0):
     """Arma gerada à parte no Meshy (o cajado do Mago): de pé, com a base em z = 0, o comprimento pedido e o eixo do cabo
     em x = y = 0, deslocada para LONGE. Devolve (alto, baixo)."""
     antes = set(bpy.data.objects)
@@ -88,14 +88,19 @@ def arma_preparar(a):
             bpy.data.objects.remove(o)
     hi.parent = None
     hi.matrix_world.identity()
-    hi.name = 'arma_alto'
+    hi.name = 'arma_alto%d' % i
     z0, z1 = V[:, 2].min(), V[:, 2].max()
     V = (V - [0, 0, z0]) * (a['comprimento'] / (z1 - z0))
-    perto = np.abs(V[:, 2] - a['pegada']) < 0.12
-    V -= [np.median(V[perto, 0]), np.median(V[perto, 1]), 0]
-    me.vertices.foreach_set('co', (V + LONGE).ravel())
+    if a.get('centrar', True):
+        perto = np.abs(V[:, 2] - a['pegada']) < max(0.02, a.get('faixa', 0.06 * a['comprimento']))
+        V -= [np.median(V[perto, 0]), np.median(V[perto, 1]), 0]
+    else:
+        V -= [(V[:, 0].min() + V[:, 0].max()) / 2, (V[:, 1].min() + V[:, 1].max()) / 2, 0]
+    if a.get('pegada_x') is not None:
+        V[:, 0] -= a['pegada_x']
+    me.vertices.foreach_set('co', (V + LONGE + [2.0 * i, 0, 0]).ravel())
     me.update()
-    return hi, decimar(hi, a['tris'], 'arma_baixo')
+    return hi, decimar(hi, a['tris'], 'arma_baixo%d' % i)
 
 
 def uv_xatlas(lo, tam):
@@ -130,8 +135,9 @@ def reduzir(hi, alvo, extra=None, angulo=66, uv='smart', tam=1024):
     if extra is not None:
         # a arma entra na mesma malha (e na mesma textura) antes da UV nova
         sc = bpy.context.scene
+        extras = extra if isinstance(extra, (list, tuple)) else [extra]
         for o in sc.objects:
-            o.select_set(o in (lo, extra))
+            o.select_set(o == lo or o in extras)
         bpy.context.view_layer.objects.active = lo
         bpy.ops.object.join()
     while lo.data.uv_layers:
@@ -570,14 +576,24 @@ def fechar_mao(lo, p, S, fora):
     return np.array([sd * xk, yc + p.get('y_pegada', 0.0), zc])
 
 
+MODOS = {
+    # colunas: para onde vão os eixos x, y, z da arma de pé (z = comprimento, visto de frente por -Y)
+    'ponta-Y': [[1, 0, 0], [0, 0, -1], [0, 1, 0]],     # cajado, espada, tantō, revólver: ponta (ou mira) para -Y
+    'ponta+Y': [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],     # kunai: pegada invertida, lâmina para +Y
+    'escudo': [[0, -1, 0], [0, 0, -1], [1, 0, 0]],     # escudo: face para +X, topo para -Y, largura ao longo de Z
+}
+
+
 def arma_na_mao(local, a, G):
-    """Pontos da arma (base em z = 0, de pé) para a mão: gira em volta do próprio eixo (a['giro']), põe a pegada em G e
-    deita ao longo de Y com a ponta para -Y (como o cajado do jogo: com o braço segurando, a ponta fica para cima)."""
+    """Pontos da arma (de pé, base em z = 0) para a mão: gira em volta do próprio eixo (a['giro']), põe a pegada em G
+    (mais a['fora'], em metros nos eixos do mundo) e deita conforme a['modo'] (padrão: ponta para -Y, como o cajado do
+    jogo: com o braço segurando, a ponta fica para cima)."""
     g = math.radians(a.get('giro', 0.0))
     c, s = math.cos(g), math.sin(g)
     q = np.asarray(local, float) @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]]).T
     q[:, 2] -= a['pegada']
-    return G + np.column_stack([q[:, 0], -q[:, 2], q[:, 1]])
+    R = np.array(MODOS[a.get('modo', 'ponta-Y')], float)
+    return G + np.array(a.get('fora', [0, 0, 0]), float) + q @ R.T
 
 
 def brilho(lo, col, cfg, arma_m):
@@ -587,6 +603,9 @@ def brilho(lo, col, cfg, arma_m):
     V = np.array([v.co for v in me.vertices])
     alvo = np.array(cfg['cor'], float)
     ok = np.linalg.norm(col - alvo, axis=1) < cfg.get('tol', 0.2)
+    if cfg.get('cinza'):
+        # lâminas: cinza (pouca saturação) e claro
+        ok = (col.max(1) - col.min(1) < cfg['cinza'][0]) & (col.mean(1) > cfg['cinza'][1])
     lugar = arma_m.copy() if cfg.get('arma', True) else np.zeros(len(V), bool)
     for lo_, hi_ in cfg.get('caixas', []):
         lugar |= np.all((V > lo_) & (V < hi_), axis=1)
@@ -617,14 +636,18 @@ def main(nome, vistas=False):
     cfg = ler(nome)
     hi = importar(cfg)
     ahi = None
-    if cfg.get('arma'):
-        ahi, alo = arma_preparar(cfg['arma'])
-        lo = reduzir(hi, cfg['tris'], alo, cfg.get('uv_angulo', 66), cfg.get('uv', 'smart'), cfg['textura'])
+    armas = list(cfg.get('armas', [])) or ([cfg['arma']] if cfg.get('arma') else [])
+    if armas:
+        pares = [arma_preparar(a, i) for i, a in enumerate(armas)]
+        ahi = [p[0] for p in pares]
+        lo = reduzir(hi, cfg['tris'], [p[1] for p in pares], cfg.get('uv_angulo', 66), cfg.get('uv', 'smart'), cfg['textura'])
     else:
         lo = reduzir(hi, cfg['tris'], angulo=cfg.get('uv_angulo', 66), uv=cfg.get('uv', 'smart'), tam=cfg['textura'])
-    img = assar([hi, ahi] if ahi else hi, lo, nome, cfg['textura'])
+    img = assar([hi] + ahi if ahi else hi, lo, nome, cfg['textura'])
     col = cores(lo, img)
-    arma_m = np.array([v.co.x > LONGE[0] - 1.0 for v in lo.data.vertices]) if ahi else None
+    xs_ = np.array([v.co.x for v in lo.data.vertices])
+    arma_m = (xs_ > LONGE[0] - 1.0) if ahi else None
+    arma_i = [np.abs(xs_ - (LONGE[0] + 2.0 * i)) < 1.0 for i in range(len(armas))]
     a = cfg.get('arco')
     if a and a.get('corda_meshy'):
         tirar_corda(lo, col, a['corda_meshy'])
@@ -717,32 +740,49 @@ def main(nome, vistas=False):
     if cfg.get('mangas'):
         dobrar_mangas(lo, cfg['mangas'], S, arma_m if arma_m is not None else np.zeros(len(me.vertices), bool))
     if ahi is not None:
-        # a mão fecha em volta do cabo e a arma sai de LONGE para a mão (osso extra da arma no jogo)
-        a = cfg['arma']
-        G = fechar_mao(lo, cfg['punho'], S, arma_m) if cfg.get('punho') else np.array(a['pegada_xyz'], float)
+        # cada arma sai de LONGE para a mão dela (osso extra da arma no jogo); com 'punho', a mão aberta fecha no cabo
         V = np.array([v.co for v in me.vertices])
-        local = V[arma_m] - [0, dy, dz] - LONGE
-        ca = col[arma_m]
-        crist = (ca[:, 2] - ca[:, 1] > a.get('cristal_bg', 0.25)) & (ca[:, 0] > ca[:, 1])
-        orb_l = local[crist].mean(0) if crist.any() else local[np.argmax(local[:, 2])]
-        V[arma_m] = arma_na_mao(local, a, G)
+        info['armas'] = {}
+        for i, a in enumerate(armas):
+            mi = arma_i[i]
+            sd = 1 if a.get('mao', 'R') == 'L' else -1
+            if cfg.get('punho') and i == 0:
+                G = fechar_mao(lo, cfg['punho'], S, arma_m)
+                V = np.array([v.co for v in me.vertices])
+            else:
+                # meio do punho fechado
+                G = np.array([sd * (S['hand_end'] - a.get('punho_dx', 0.047)), S.get('arm_y', 0.0), S['arm_z']])
+            local = V[mi] - [0, dy, dz] - LONGE - [2.0 * i, 0, 0]
+            ca = col[mi]
+            crist = (ca[:, 2] - ca[:, 1] > a.get('cristal_bg', 0.25)) & (ca[:, 0] > ca[:, 1])
+            if a.get('cristal') == 'verde':
+                crist = (ca[:, 1] - ca[:, 0] > 0.12) & (ca[:, 1] - ca[:, 2] > 0.02) & (local[:, 2] > 0.75 * a['comprimento'])
+            orb_l = local[crist].mean(0) if crist.any() else local[np.argmax(local[:, 2])]
+            V[mi] = arma_na_mao(local, a, G)
+            orb = arma_na_mao(orb_l[None], a, G)[0]
+            pts = arma_na_mao(np.array([[0, 0, 0.0], [0, 0, a['comprimento']]]), a, G)
+            lo_l, hi_l = local.min(0), local.max(0)
+            extra_p = {k: np.round(arma_na_mao(np.array([v], float), a, G)[0], 5).tolist() for k, v in a.get('pontos', {}).items()}
+            info['armas'][a['osso']] = dict(osso=a['osso'], mao=a.get('mao', 'R'), grip=np.round(G, 5).tolist(),
+                                            orb=np.round(orb, 5).tolist(), base=np.round(pts[0], 5).tolist(),
+                                            ponta=np.round(pts[1], 5).tolist(), pontos=extra_p,
+                                            caixa=[np.round(lo_l, 4).tolist(), np.round(hi_l, 4).tolist()],
+                                            verts=np.round(V[mi], 5).tolist())
+            print('arma %s: %d vértices (%d do cristal), pegada %s, ponta %s' % (a['osso'], int(mi.sum()), int(crist.sum()),
+                                                                                np.round(G, 3), np.round(pts[1], 3)))
         me.vertices.foreach_set('co', V.ravel())
         me.update()
-        orb = arma_na_mao(orb_l[None], a, G)[0]
-        pts = arma_na_mao(np.array([[0, 0, 0.0], [0, 0, a['comprimento']]]), a, G)
-        info['arma'] = dict(osso=a['osso'], grip=np.round(G, 5).tolist(), orb=np.round(orb, 5).tolist(),
-                            base=np.round(pts[0], 5).tolist(), ponta=np.round(pts[1], 5).tolist(),
-                            verts=np.round(V[arma_m], 5).tolist())
-        print('arma: %d vértices (%d do cristal), pegada %s, cristal %s' % (int(arma_m.sum()), int(crist.sum()),
-                                                                         np.round(G, 3), np.round(orb, 3)))
+        if cfg.get('arma'):
+            info['arma'] = info['armas'][armas[0]['osso']]
     if cfg.get('brilho'):
         col = cores(lo, img)
-        brilho(lo, col, cfg['brilho'], arma_m if arma_m is not None else np.zeros(len(me.vertices), bool))
+        for bc_ in (cfg['brilho'] if isinstance(cfg['brilho'], list) else [cfg['brilho']]):
+            brilho(lo, col, bc_, arma_m if arma_m is not None else np.zeros(len(me.vertices), bool))
     # malha de saída (a textura vai dentro do GLB, em JPEG)
     img.pack()
     bpy.data.objects.remove(hi)
-    if ahi is not None:
-        bpy.data.objects.remove(ahi)
+    for o in ahi or []:
+        bpy.data.objects.remove(o)
     lo.name = nome
     for o in bpy.context.scene.objects:
         o.select_set(o == lo)
