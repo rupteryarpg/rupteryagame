@@ -22,7 +22,7 @@ No jogo ninguém anda: os personagens só correm, por isso os clipes `Walk` fica
 
 ## Arquivos
 
-- Um `.glb` por clipe, só com os ossos e a animação (sem malha, sem textura): de 12 a 61 KB cada, 2,4 MB no total.
+- Um `.glb` por clipe, só com os ossos e a animação (sem malha, sem textura): de 11 a 61 KB cada, 2,4 MB no total.
 - Esqueleto do jogo: nomes do Mixamo sem o prefixo `mixamorig:` (`Hips`, `Spine`, `LeftArm`...), repouso em T,
   base nas medidas do Monge. Rotação de todos os ossos e posição do quadril, 30 quadros por segundo.
 - `catalogo.json` lista as classes, as variantes e cada clipe (nome, tipo, duração, de onde veio no Meshy,
