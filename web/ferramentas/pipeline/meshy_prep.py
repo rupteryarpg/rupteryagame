@@ -45,11 +45,11 @@ def importar(cfg):
     return hi
 
 
-def reduzir(hi, alvo):
+def decimar(hi, alvo, nome='baixo'):
     sc = bpy.context.scene
     lo = hi.copy()
     lo.data = hi.data.copy()
-    lo.name = 'baixo'
+    lo.name = nome
     sc.collection.objects.link(lo)
     bpy.context.view_layer.objects.active = lo
     for o in sc.objects:
@@ -59,31 +59,105 @@ def reduzir(hi, alvo):
     md.ratio = alvo / len(hi.data.polygons)
     md.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier='dec')
+    return lo
+
+
+# a arma feita à parte fica longe do corpo enquanto a cor é assada (os raios de uma peça não pegam a outra)
+LONGE = np.array([3.0, 0.0, 0.0])
+
+
+def arma_preparar(a):
+    """Arma gerada à parte no Meshy (o cajado do Mago): de pé, com a base em z = 0, o comprimento pedido e o eixo do cabo
+    em x = y = 0, deslocada para LONGE. Devolve (alto, baixo)."""
+    antes = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(MD, a['fonte']), merge_vertices=True)
+    novos = [o for o in bpy.data.objects if o not in antes]
+    hi = next(o for o in novos if o.type == 'MESH')
+    me = hi.data
+    V = np.array([v.co for v in me.vertices])
+    V = V @ np.array(hi.matrix_world.to_3x3()).T + np.array(hi.matrix_world.translation)
+    for o in novos:
+        if o is not hi:
+            bpy.data.objects.remove(o)
+    hi.parent = None
+    hi.matrix_world.identity()
+    hi.name = 'arma_alto'
+    z0, z1 = V[:, 2].min(), V[:, 2].max()
+    V = (V - [0, 0, z0]) * (a['comprimento'] / (z1 - z0))
+    perto = np.abs(V[:, 2] - a['pegada']) < 0.12
+    V -= [np.median(V[perto, 0]), np.median(V[perto, 1]), 0]
+    me.vertices.foreach_set('co', (V + LONGE).ravel())
+    me.update()
+    return hi, decimar(hi, a['tris'], 'arma_baixo')
+
+
+def uv_xatlas(lo, tam):
+    """UV nova pelo xatlas (pip install xatlas): ilhas maiores e mais bem arrumadas que o smart_project (no Mago, ~45% a
+    mais de textura por metro e ~10% menos vértices divididos nas costuras)."""
+    import xatlas
+    me = lo.data
+    V = np.array([v.co for v in me.vertices], dtype=np.float32)
+    F = np.array([p.vertices[:] for p in me.polygons], dtype=np.uint32)
+    at = xatlas.Atlas()
+    at.add_mesh(V, F)
+    co = xatlas.ChartOptions()
+    co.normal_seam_weight = 0.0           # sem normais no jogo: a costura pode cruzar quinas
+    co.normal_deviation_weight = 1.0
+    co.max_cost = 4.0
+    po = xatlas.PackOptions()
+    po.resolution, po.padding, po.bilinear, po.blockAlign = tam, max(2, tam // 512), True, True
+    at.generate(co, po)
+    vmap, idx, uvs = at[0]
+    assert np.array_equal(vmap[idx], F), 'xatlas mudou a ordem dos triângulos'
+    uv = me.uv_layers.active.data
+    for p in me.polygons:
+        for k, li in enumerate(p.loop_indices):
+            uv[li].uv = tuple(uvs[idx[p.index][k]])
+    me.update()
+    print('xatlas: %d ilhas, %d vértices com as costuras, %.0f%% da textura usada' % (at.chart_count, len(vmap),
+                                                                                    100 * at.utilization))
+
+
+def reduzir(hi, alvo, extra=None, angulo=66, uv='smart', tam=1024):
+    lo = decimar(hi, alvo)
+    if extra is not None:
+        # a arma entra na mesma malha (e na mesma textura) antes da UV nova
+        sc = bpy.context.scene
+        for o in sc.objects:
+            o.select_set(o in (lo, extra))
+        bpy.context.view_layer.objects.active = lo
+        bpy.ops.object.join()
     while lo.data.uv_layers:
         lo.data.uv_layers.remove(lo.data.uv_layers[0])
     lo.data.uv_layers.new(name='UVMap')
-    bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.004, area_weight=0.0, correct_aspect=True,
-                             scale_to_bounds=False)
-    bpy.ops.uv.pack_islands(margin=0.004, rotate=True)
-    bpy.ops.object.mode_set(mode='OBJECT')
+    if uv == 'xatlas':
+        uv_xatlas(lo, tam)
+    else:
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=math.radians(angulo), island_margin=0.004, area_weight=0.0,
+                                 correct_aspect=True, scale_to_bounds=False)
+        bpy.ops.uv.pack_islands(margin=0.004, rotate=True)
+        bpy.ops.object.mode_set(mode='OBJECT')
     for p in lo.data.polygons:
         p.use_smooth = False
     return lo
 
 
 def assar(hi, lo, nome, tam):
-    """Cor base do original (emissão) assada na UV nova da malha baixa."""
+    """Cor base do original (emissão) assada na UV nova da malha baixa. hi pode ser uma lista (corpo e arma)."""
     sc = bpy.context.scene
-    nt = hi.data.materials[0].node_tree
-    bsdf = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED')
-    texn = bsdf.inputs['Base Color'].links[0].from_node
-    out = next(x for x in nt.nodes if x.type == 'OUTPUT_MATERIAL')
-    em = nt.nodes.new('ShaderNodeEmission')
-    nt.links.new(texn.outputs['Color'], em.inputs['Color'])
-    nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    his = hi if isinstance(hi, (list, tuple)) else [hi]
+    for h in his:
+        nt = h.data.materials[0].node_tree
+        bsdf = next(x for x in nt.nodes if x.type == 'BSDF_PRINCIPLED')
+        texn = bsdf.inputs['Base Color'].links[0].from_node
+        out = next(x for x in nt.nodes if x.type == 'OUTPUT_MATERIAL')
+        em = nt.nodes.new('ShaderNodeEmission')
+        nt.links.new(texn.outputs['Color'], em.inputs['Color'])
+        nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
     img = bpy.data.images.new(nome + '_Textura', tam, tam, alpha=False)
+    img.generated_color = VAZIO + (1.0,)
     ml = bpy.data.materials.new('M_' + nome + 'Meshy')
     ml.use_nodes = True
     tn = ml.node_tree.nodes.new('ShaderNodeTexImage')
@@ -98,12 +172,31 @@ def assar(hi, lo, nome, tam):
     sc.cycles.device = 'CPU'
     sc.cycles.samples = 4
     bk = sc.render.bake
-    bk.use_selected_to_active, bk.cage_extrusion, bk.max_ray_distance, bk.margin = True, 0.015, 0.06, 6
+    bk.use_selected_to_active, bk.cage_extrusion, bk.max_ray_distance, bk.margin = True, 0.015, 0.06, 0
+    bk.use_clear = False                  # o fundo fica com a cor VAZIO e preencher() faz a margem (até a borda toda)
     for o in sc.objects:
-        o.select_set(o in (hi, lo))
+        o.select_set(o in his or o == lo)
     bpy.context.view_layer.objects.active = lo
     bpy.ops.object.bake(type='EMIT')
+    preencher(img)
     return img
+
+
+VAZIO = (1.0, 0.0, 1.0)     # cor de fundo da textura antes de assar (nenhuma ilha fica com essa cor exata)
+
+
+def preencher(img):
+    """O fundo entre as ilhas recebe a cor da ilha mais perto: no jogo a textura tem mipmaps, e de longe (a câmera do
+    jogo) o fundo preto vazaria nas bordas das ilhas como riscos escuros."""
+    from scipy.ndimage import distance_transform_edt
+    W, H = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(H, W, 4)
+    vazio = np.all(np.abs(px[:, :, :3] - VAZIO) < 2e-3, axis=2)
+    _, (iy, ix) = distance_transform_edt(vazio, return_indices=True)
+    px[vazio] = px[iy[vazio], ix[vazio]]
+    img.pixels.foreach_set(px.ravel())
+    img.update()
+    print('textura: %.0f%% do fundo preenchido com a cor da ilha mais perto' % (100 * vazio.mean()))
 
 
 def cores(lo, img):
@@ -296,8 +389,9 @@ def girar_para(a, b):
     return Vector(a).rotation_difference(Vector(b))
 
 
-def repouso(lo, cfg, arco=None):
-    """Esqueleto temporário nas juntas da pose do Meshy, pesos automáticos e pose de repouso do jogo aplicada."""
+def repouso(lo, cfg, arco=None, fixos=None):
+    """Esqueleto temporário nas juntas da pose do Meshy, pesos automáticos e pose de repouso do jogo aplicada.
+    fixos: vértices que não se mexem (a arma feita à parte, que vai para a mão depois)."""
     sc = bpy.context.scene
     sk = esqueleto_tmp(cfg)
     arm = bpy.data.armatures.new('Tmp')
@@ -330,9 +424,17 @@ def repouso(lo, cfg, arco=None):
             g.remove(idx)
         lo.vertex_groups['LeftHand'].add(idx, 1.0, 'REPLACE')
     for i in sem:
+        if fixos is not None and fixos[i]:
+            continue
         V = np.array(me.vertices[i].co)
         b = min(((dist_seg(V[None], h, t)[0], n) for n, h, t, p in sk), key=lambda q: q[0])[1]
         lo.vertex_groups[b].add([i], 1.0, 'REPLACE')
+    if fixos is not None:
+        # o quadril não gira no repouso: o que fica só nele não sai do lugar
+        idx = [int(i) for i in np.where(fixos)[0]]
+        for g in lo.vertex_groups:
+            g.remove(idx)
+        lo.vertex_groups['Hips'].add(idx, 1.0, 'REPLACE')
     T, med = alvos(cfg)
     tor = dict(cfg.get('torcao', {}))
     rest = {b: (h, t) for b, h, t, p in sk}
@@ -414,12 +516,108 @@ def corda_nova(lo, p0, p1, meio, uv, r=0.0045):
     me.update()
 
 
+def dobrar_mangas(lo, p, S, fora):
+    """Mangas largas (Mago): no T do repouso o pano da manga pende uns 30 cm abaixo do antebraço; no jogo o braço está
+    sempre abaixado e esse pano viraria uma aba dura para o lado. A parte de baixo da manga sobe para perto do braço (da
+    altura p['x0'] até p['x1'] o pano fica com p['k'] da altura), e a manga vira um sino em volta do antebraço."""
+    me = lo.data
+    V = np.array([v.co for v in me.vertices])
+    az = S['arm_z']
+    n = 0
+    for sd in (1, -1):
+        u = sd * V[:, 0]
+        t = np.clip((u - p['x0']) / (p['x1'] - p['x0']), 0.0, 1.0)
+        k = 1.0 - (1.0 - p['k']) * t * t * (3 - 2 * t)
+        m = (u > p['x0']) & (u < S['wrist_x'] + 0.012) & (V[:, 2] < az) & ~fora
+        V[m, 2] = az + (V[m, 2] - az) * k[m]
+        n += int(m.sum())
+    me.vertices.foreach_set('co', V.ravel())
+    me.update()
+    print('mangas: %d vértices dobrados para perto do braço' % n)
+
+
+def fechar_mao(lo, p, S, fora):
+    """Fecha os dedos de uma mão aberta (repouso: braço em T, palma para baixo) em volta do cabo de uma arma deitada ao
+    longo de Y: depois dos nós (|x| > p['nos']) cada dedo dobra num arco de raio p['raio'] em volta de um eixo paralelo
+    a Y logo abaixo da palma, até p['angulo'] graus; o resto do dedo segue reto. O jogo não tem ossos de dedo, então a
+    mão já fica fechada no repouso. Devolve a pegada (centro do cabo no meio da mão)."""
+    me = lo.data
+    V = np.array([v.co for v in me.vertices])
+    sd = 1 if p['lado'] == 'L' else -1
+    xk, R = p['nos'], p['raio']
+    yc = S.get('arm_y', 0.0)
+    u = sd * V[:, 0] - xk
+    caixa = (u > 0) & (np.abs(V[:, 2] - S['arm_z']) < 0.09) & (V[:, 1] > yc + p['y'][0]) & (V[:, 1] < yc + p['y'][1]) & ~fora
+    zf = float(np.median(V[caixa, 2])) + p.get('dz', 0.0)
+    zc = zf - R
+    m = caixa
+    v = V[m, 2] - zc
+    th_max = math.radians(p['angulo'])
+    th = np.minimum(u[m] / R, th_max)
+    resto = np.maximum(u[m] - th_max * R, 0.0)
+    V[m, 0] = sd * (xk + v * np.sin(th) + resto * np.cos(th))
+    V[m, 2] = zc + v * np.cos(th) - resto * np.sin(th)
+    me.vertices.foreach_set('co', V.ravel())
+    me.update()
+    print('mão %s fechada: %d vértices dos dedos, meio dos dedos em z = %.3f' % (p['lado'], int(m.sum()), zf))
+    return np.array([sd * xk, yc + p.get('y_pegada', 0.0), zc])
+
+
+def arma_na_mao(local, a, G):
+    """Pontos da arma (base em z = 0, de pé) para a mão: gira em volta do próprio eixo (a['giro']), põe a pegada em G e
+    deita ao longo de Y com a ponta para -Y (como o cajado do jogo: com o braço segurando, a ponta fica para cima)."""
+    g = math.radians(a.get('giro', 0.0))
+    c, s = math.cos(g), math.sin(g)
+    q = np.asarray(local, float) @ np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]]).T
+    q[:, 2] -= a['pegada']
+    return G + np.column_stack([q[:, 0], -q[:, 2], q[:, 1]])
+
+
+def brilho(lo, col, cfg, arma_m):
+    """Faces que brilham no jogo (o cristal do cajado e a pedra do cinto): ganham um material à parte com o nome que o
+    jogo troca pelo material de brilho. Escolha pela cor assada (todos os cantos da face) e por onde estão."""
+    me = lo.data
+    V = np.array([v.co for v in me.vertices])
+    alvo = np.array(cfg['cor'], float)
+    ok = np.linalg.norm(col - alvo, axis=1) < cfg.get('tol', 0.2)
+    lugar = arma_m.copy() if cfg.get('arma', True) else np.zeros(len(V), bool)
+    for lo_, hi_ in cfg.get('caixas', []):
+        lugar |= np.all((V > lo_) & (V < hi_), axis=1)
+    sel = ok & lugar
+    mat = bpy.data.materials.new(cfg['material'])
+    mat.use_nodes = True
+    b = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Base Color'].default_value = (*cfg['rgb'], 1)
+    for k in ('Emission Color', 'Emission'):
+        if k in b.inputs:
+            b.inputs[k].default_value = (*cfg['rgb'], 1)
+            break
+    if 'Emission Strength' in b.inputs:
+        b.inputs['Emission Strength'].default_value = cfg.get('forca', 1.0)
+    me.materials.append(mat)
+    k = len(me.materials) - 1
+    n = 0
+    for p in me.polygons:
+        if all(sel[i] for i in p.vertices):
+            p.material_index = k
+            n += 1
+    me.update()
+    print('brilho %s: %d faces' % (cfg['material'], n))
+    return sel
+
+
 def main(nome, vistas=False):
     cfg = ler(nome)
     hi = importar(cfg)
-    lo = reduzir(hi, cfg['tris'])
-    img = assar(hi, lo, nome, cfg['textura'])
+    ahi = None
+    if cfg.get('arma'):
+        ahi, alo = arma_preparar(cfg['arma'])
+        lo = reduzir(hi, cfg['tris'], alo, cfg.get('uv_angulo', 66), cfg.get('uv', 'smart'), cfg['textura'])
+    else:
+        lo = reduzir(hi, cfg['tris'], angulo=cfg.get('uv_angulo', 66), uv=cfg.get('uv', 'smart'), tam=cfg['textura'])
+    img = assar([hi, ahi] if ahi else hi, lo, nome, cfg['textura'])
     col = cores(lo, img)
+    arma_m = np.array([v.co.x > LONGE[0] - 1.0 for v in lo.data.vertices]) if ahi else None
     a = cfg.get('arco')
     if a and a.get('corda_meshy'):
         tirar_corda(lo, col, a['corda_meshy'])
@@ -446,10 +644,12 @@ def main(nome, vistas=False):
         if lado[0] * np.sign(cabo0[0]) > 0:
             lado = -lado
         print('eixo do arco', np.round(e, 3), 'lado da corda (pose do Meshy):', np.round(lado, 2))
-    T, med, M, tor = repouso(lo, cfg, arco)
+    T, med, M, tor = repouso(lo, cfg, arco, arma_m)
     me = lo.data
     V = np.array([v.co for v in me.vertices])
     corpo = np.ones(len(V), bool) if arco is None else ~arco
+    if arma_m is not None:
+        corpo &= ~arma_m
     dz = -float(V[corpo, 2].min())
     dy = -float(cfg['coluna'].get('y', 0.0))
     V += [0, dy, dz]
@@ -507,9 +707,35 @@ def main(nome, vistas=False):
         S[k] = C[k] + dz
     S = {k: round(v, 4) for k, v in S.items()}
     print('S', json.dumps(S))
+    if cfg.get('mangas'):
+        dobrar_mangas(lo, cfg['mangas'], S, arma_m if arma_m is not None else np.zeros(len(me.vertices), bool))
+    if ahi is not None:
+        # a mão fecha em volta do cabo e a arma sai de LONGE para a mão (osso extra da arma no jogo)
+        a = cfg['arma']
+        G = fechar_mao(lo, cfg['punho'], S, arma_m) if cfg.get('punho') else np.array(a['pegada_xyz'], float)
+        V = np.array([v.co for v in me.vertices])
+        local = V[arma_m] - [0, dy, dz] - LONGE
+        ca = col[arma_m]
+        crist = (ca[:, 2] - ca[:, 1] > a.get('cristal_bg', 0.25)) & (ca[:, 0] > ca[:, 1])
+        orb_l = local[crist].mean(0) if crist.any() else local[np.argmax(local[:, 2])]
+        V[arma_m] = arma_na_mao(local, a, G)
+        me.vertices.foreach_set('co', V.ravel())
+        me.update()
+        orb = arma_na_mao(orb_l[None], a, G)[0]
+        pts = arma_na_mao(np.array([[0, 0, 0.0], [0, 0, a['comprimento']]]), a, G)
+        info['arma'] = dict(osso=a['osso'], grip=np.round(G, 5).tolist(), orb=np.round(orb, 5).tolist(),
+                            base=np.round(pts[0], 5).tolist(), ponta=np.round(pts[1], 5).tolist(),
+                            verts=np.round(V[arma_m], 5).tolist())
+        print('arma: %d vértices (%d do cristal), pegada %s, cristal %s' % (int(arma_m.sum()), int(crist.sum()),
+                                                                         np.round(G, 3), np.round(orb, 3)))
+    if cfg.get('brilho'):
+        col = cores(lo, img)
+        brilho(lo, col, cfg['brilho'], arma_m if arma_m is not None else np.zeros(len(me.vertices), bool))
     # malha de saída (a textura vai dentro do GLB, em JPEG)
     img.pack()
     bpy.data.objects.remove(hi)
+    if ahi is not None:
+        bpy.data.objects.remove(ahi)
     lo.name = nome
     for o in bpy.context.scene.objects:
         o.select_set(o == lo)

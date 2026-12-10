@@ -231,11 +231,15 @@ def contact(names, out, cols=8, t=160):
     print('SHEET', out, im.size)
 
 
-# enquadramento de cada retrato: giro da câmera (graus), altura do alvo acima da cabeça e distância
-QUADRO = {'Mago': (26, 0.17, 1.75), 'Cowboy': (-22, 0.11, 1.5), 'Monge': (-24, 0.10, 1.38), 'Esqueleto': (18, 0.0, 1.12),
+# enquadramento de cada retrato: giro da câmera (graus), altura do alvo acima da cabeça e distância; nos heróis do Meshy
+# um quarto número opcional limita a altura (acima do osso da cabeça) dos vértices usados para centrar (o chapéu do Mago)
+QUADRO = {'Mago': (32, 0.17, 1.65, 0.26), 'Cowboy': (-22, 0.11, 1.5), 'Monge': (-24, 0.10, 1.38), 'Esqueleto': (18, 0.0, 1.12),
           'Guerreiro': (-22, 0.15, 1.62), 'Arqueira': (24, 0.09, 1.42), 'Druida': (28, 0.2, 1.9), 'Ninja': (-24, 0.1, 1.45),
           'Goblin': (20, 0.13, 1.7), 'GoblinFacas': (-20, 0.13, 1.7), 'GoblinBruto': (18, 0.12, 1.85),
           'Zumbi': (20, 0.03, 1.3), 'Carnical': (-20, 0.09, 1.32), 'Necromante': (18, 0.1, 1.5)}
+# ajustes de um retrato: altura (graus) e força da luz da frente e altura da câmera; a aba larga do chapéu do Mago do
+# Meshy cobre o rosto, então a luz e a câmera descem
+RETRATO_EXTRA = {'Mago': {'luz': 4, 'forca': 3.6, 'el': -3}}
 
 
 def portraits(names=None):
@@ -249,7 +253,9 @@ def portraits(names=None):
     cam.data.lens = 85
     EL = os.path.join(bc.OUT, 'elenco')
     for name in names or ('Mago', 'Cowboy', 'Monge', 'Esqueleto'):
-        frame_, (az, sobe, dist) = 0, QUADRO[name]
+        frame_, (az, sobe, dist), teto = 0, QUADRO[name][:3], (QUADRO[name][3:] or (9.0,))[0]
+        ex = RETRATO_EXTRA.get(name, {})
+        fr.rotation_euler = Euler((math.radians(90 - ex.get('luz', 20)), 0, math.radians(-15)))
         for o in list(bpy.data.objects):
             if o.name not in ('cam', 'key', 'fill', 'rim', 'front'):
                 bpy.data.objects.remove(o, do_unlink=True)
@@ -288,7 +294,7 @@ def portraits(names=None):
                 me = o.evaluated_get(dg).to_mesh()
                 for v in me.vertices:
                     w = o.matrix_world @ v.co
-                    if w.z > head.z + 0.03 and abs(w.x - head.x) < r and abs(w.y - head.y) < r:
+                    if head.z + 0.03 < w.z < head.z + teto and abs(w.x - head.x) < r and abs(w.y - head.y) < r:
                         pts.append(w)
                 o.evaluated_get(dg).to_mesh_clear()
             lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
@@ -297,7 +303,8 @@ def portraits(names=None):
             fr.data.energy = 1.7 if not meshy else 2.6
         else:
             fr.data.energy = 2.6
-        a, e = math.radians(az), math.radians(6)
+        fr.data.energy = ex.get('forca', fr.data.energy)
+        a, e = math.radians(az), math.radians(ex.get('el', 6))
         d = Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
         cam.location = tgt + d * dist
         cam.rotation_euler = (-d).to_track_quat('-Z', 'Y').to_euler()

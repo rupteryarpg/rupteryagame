@@ -4,13 +4,28 @@ Os sete heróis usam modelos low poly próprios, com os esqueletos, sockets e cl
 
 | Herói | Aparência |
 |---|---|
-| Mago | Manto violeta/navy, frisos dourados, chapéu dobrado, barba branca e cristal arcano roxo |
+| Mago | Modelo feito no Meshy a partir da arte: chapéu pontudo violeta com faixa dourada, barba branca, túnica violeta e azul-marinho com frisos dourados, capa, cinto com pedra arcana, bolsa de couro e cajado com cristal roxo |
 | Cowboy | Duster de couro aberto, camisa creme, lenço teal e barba curta |
 | Monge | Modelo feito no Meshy a partir da arte: careca, colar de contas, pano laranja num ombro só, faixa roxa, calça bufante, bandagens creme e sandálias |
 | Guerreiro | Cabelo e barba castanhos, placas prateadas, tabardo vinho/creme e escudo geométrico |
 | Arqueira | Modelo feito no Meshy a partir da arte: rabo de cavalo, capuz e capa verdes, túnica creme, couro, aljava e arco recurvo |
 | Druida | Homem grisalho, barba branca, túnica creme, manto de folhas e cajado |
 | Ninja | Cabelo preso aparente, máscara e faixa violeta, roupa navy e duas lâminas |
+
+## Mago (Meshy, versão de alta qualidade)
+
+Gerado no plano pago do Meshy (Meshy 7.5, alto detalhe, textura 2K, licença Privado), em pose T, sem o cajado; o
+cajado foi gerado à parte. `meshy_prep.py Mago` reduz para 18 mil triângulos (mais 1,6 mil do cajado), faz a UV com o
+xatlas (`pip install xatlas`), assa a cor numa textura 2K, fecha a mão direita em volta do cajado e dobra as mangas
+largas; o jogo recebe a textura em 1K (na câmera do jogo o herói tem de 100 a 250 px de altura). GLB do jogo: ~0,4 MB.
+Para refazer (os GLB originais ficam em `meshy/fonte/`, fora do git):
+
+```bash
+python web/ferramentas/pipeline/meshy_prep.py Mago
+python web/ferramentas/pipeline/charbuild.py Mago
+DENOISE=0 SAMPLES=128 python web/ferramentas/pipeline/itensbuild.py portraits Mago
+python web/ferramentas/pipeline/exportar_herois.py Mago --portraits
+```
 
 ## Monge e Arqueira (Meshy)
 

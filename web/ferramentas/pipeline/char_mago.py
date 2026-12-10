@@ -6,7 +6,18 @@ from wanims import IDLE_P, AREA_KEYS
 from toolkit import Pose, kpose, drop_item, solve
 
 NAME = 'Mago'
-S = wizard.S
+# O Mago do jogo é o modelo feito no Meshy a partir da arte (meshy_prep.py): malha, textura e cajado em
+# meshy/Mago_base.glb; esqueleto, pegada e cristal medidos nele (meshy/Mago_ajuste.json). O build() abaixo é o Mago feito
+# por código (não é mais usado no herói; o Necromante continua saindo do wizard.py).
+MESHY = 'Mago'
+from meshy_heroi import ajuste as _ajuste
+_AJ = _ajuste('Mago')
+S = dict(_AJ['S'])
+_ARMA = _AJ['arma']
+_GRIP = np.array(_ARMA['grip'])
+# a túnica e a capa seguem o quadril (e só em parte as pernas); o chapéu vai inteiro na cabeça
+MESHY_PESOS = {'manto': {}}
+MESHY_TEXTURA = 1024
 # Hero-only art direction. WPAL is also read by the enemy pipeline, so keep it
 # immutable and give the playable mage his own violet / navy / antique-gold ramp.
 PAL = dict(wizard.WPAL, robe='#6945a1', robe_in='#25263f', cape='#38304f', gold='#d9ad58',
@@ -14,10 +25,13 @@ PAL = dict(wizard.WPAL, robe='#6945a1', robe_in='#25263f', cape='#38304f', gold=
            wood='#93633c', wood_d='#65422d', orb='#aa67ef', beard='#eee9df', hair='#d5d2d4')
 FLAT = wizard.FLAT
 GLOW = {'orb': ('M_CristalArcano', (0.62, 0.31, 0.92), 0.55)}
-EXTRA_BONES = []
+# o cajado é um osso extra filho da mão direita (cai na morte); o orbe sai do cristal
+EXTRA_BONES = [('Staff', tuple(_GRIP), tuple(_GRIP + np.array([0.0, -0.25, 0.0])), 'RightHand')]
+INFO = dict(grip=_GRIP, sockets={'OrbSocket': ('Staff', tuple(_ARMA['orb']))})
 
 
 def build():
+    """Mago feito por código (antes do Meshy)."""
     B, info = wizard.build()
     G = np.asarray(info['grip'], float)
     staff_v = {i for f, p in zip(B.F, B.P) if p in ('staff', 'orb') for i in f}
@@ -29,7 +43,7 @@ def build():
 
 
 def BODY():
-    return Pose(wizard.S)
+    return Pose(S)
 
 
 DIE_KEYS = [
@@ -53,7 +67,7 @@ CLIPS = [c if c[0] != 'Die' else ('Die', die, 40, False) for c in wanims.CLIPS]
 EVENTS = wanims.EVENTS
 
 # ------------------------------------------------------------------ fire buff: raise the staff and the free hand
-_B = Pose(wizard.S)
+_B = Pose(S)
 _RAISE = {k: v for k, v in AREA_KEYS[1][1].items() if k != 'hz_add'}      # CastArea raise: staff overhead
 
 
@@ -91,6 +105,9 @@ STAFF_BOT = None
 
 
 def _staff_pts():
+    """Pegada, pé e cristal do cajado no repouso."""
+    if MESHY:
+        return _GRIP, np.array(_ARMA['base']), np.array(_ARMA['orb'])
     B0, info0 = wizard.build()
     G0 = np.asarray(info0['grip'], float)
     return G0, G0 + np.array([0.0, 1.12, 0.0]), G0 + np.array([0.0, -0.8, 0.0])

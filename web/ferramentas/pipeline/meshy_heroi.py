@@ -131,6 +131,64 @@ def pesos_saia(V, S, nomes, topo=0.1, k0=0.22, k1=0.45):
     return W
 
 
+def pesos_manto(V, S, nomes, Wh, cfg):
+    """Túnica comprida e capa (Mago do Meshy). Da cintura para baixo, longe das pernas, o pano segue o quadril e só em
+    parte as pernas, como a túnica do Mago feito por código (wizard.robe_weights): na barra a túnica vai 85% com as
+    pernas, a capa (atrás do corpo) só 22%. Calça e bota (perto do eixo de cada perna, abaixo do joelho) ficam com os
+    pesos automáticos; a capa e o chapéu não pegam nada dos braços."""
+    ix = {n: i for i, n in enumerate(nomes)}
+    x, y, z = V.T
+    hz, kz = S['hip_z'], S['knee_z']
+    W = Wh.copy()
+    lado = smooth(-0.05, 0.05, x)
+    tj = smooth(kz + 0.08, kz - 0.12, z)
+    pernas = np.zeros_like(W)
+    for L, w in (('Left', lado), ('Right', 1 - lado)):
+        pernas[:, ix[L + 'UpLeg']] += w * (1 - tj)
+        pernas[:, ix[L + 'Leg']] += w * tj
+    quadril = np.zeros_like(W)
+    quadril[:, ix['Hips']] = 1.0
+    braco = [ix[s + p] for s in ('Left', 'Right') for p in ('Arm', 'ForeArm', 'Hand')]
+    capa = smooth(cfg.get('capa_y0', 0.08), cfg.get('capa_y1', 0.16), y)
+    # capa e chapéu sem braço: o peso que o calor deu aos braços vai para o tronco (o ombro dos braços em T fica perto)
+    tronco = [ix[n] for n in ('Spine2', 'Spine1', 'Spine', 'Neck')]
+    tira = np.maximum(capa * smooth(hz, hz + 0.2, z), (z > S['head_z'] + 0.05).astype(float))
+    wb = W[:, braco].sum(1) * tira
+    W[:, braco] *= (1 - tira)[:, None]
+    W[:, ix['Spine2']] += wb
+    # mangas (fora do tronco, acima do quadril): só os ossos do próprio braço; o calor dava parte do pano largo ao
+    # tronco, e com o braço abaixado esse pano ficava parado no lugar do T, como uma aba
+    for sd, L in ((1, 'Left'), (-1, 'Right')):
+        u = sd * x
+        mg = (u > cfg.get('manga_x', 0.42)) & (z > hz + 0.15)
+        if not mg.any():
+            continue
+        meus = [ix[L + n] for n in ('Shoulder', 'Arm', 'ForeArm', 'Hand')]
+        outros = [i for i in range(len(nomes)) if i not in meus and nomes[i] in ix and not nomes[i].startswith(('Staff',))]
+        sobra = W[np.ix_(mg, outros)].sum(1)
+        W[np.ix_(mg, outros)] = 0.0
+        dest = np.where(u[mg] > S['elbow_x'], ix[L + 'ForeArm'], ix[L + 'Arm'])
+        W[np.where(mg)[0], dest] += sobra
+    chapeu = z > S['head_z'] + cfg.get('chapeu_dz', 0.08)
+    W[chapeu] = 0.0
+    W[chapeu, ix['Head']] = 1.0
+    # pano da cintura para baixo
+    topo = hz + cfg.get('topo', 0.12)
+    k_tun = 0.30 + 0.55 * smooth(hz, 0.15, z)
+    k_capa = cfg.get('capa_k', 0.22) * smooth(1.08, 0.24, z)
+    k = k_tun * (1 - capa) + k_capa * capa
+    pano = pernas * k[:, None] + quadril * (1 - k)[:, None]
+    b = smooth(topo, hz - 0.02, z)
+    pano = W * (1 - b)[:, None] + pano * b[:, None]
+    # calça e bota: perto do eixo da perna e abaixo do joelho, pesos automáticos
+    d = np.minimum(np.hypot(x - S['leg_x'], y - S.get('leg_y', 0.0)), np.hypot(x + S['leg_x'], y - S.get('leg_y', 0.0)))
+    perna = smooth(cfg.get('r1', 0.11), cfg.get('r0', 0.075), d) * smooth(cfg.get('z1', 0.46), cfg.get('z0', 0.38), z)
+    W = pano * (1 - perna)[:, None] + W * perna[:, None]
+    print('manto: %d vértices de pano, %d de calça/bota, %d de chapéu' % (int(((b > 0.5) & (perna < 0.5)).sum()),
+                                                                         int((perna > 0.5).sum()), int(chapeu.sum())))
+    return W
+
+
 def cores_vertices(ob):
     me = ob.data
     img = next(n.image for n in me.materials[0].node_tree.nodes if n.type == 'TEX_IMAGE' and n.image)
@@ -170,6 +228,14 @@ def montar(M, nome, ao, extra):
         k = smooth(M.S['spine2_z'], M.S['spine1_z'], V[:, 2])[:, None] * m[:, None]
         W = W * (1 - k) + Ws * k
         print('capa: %d vértices' % int(m.sum()))
+    if 'manto' in cfg:
+        W = pesos_manto(V, M.S, nomes, W, cfg['manto'])
+    if 'arma' in aj:
+        # arma feita à parte (o cajado): inteira no osso dela, filho da mão
+        arma = achar(V, aj['arma']['verts'])
+        W[arma] = 0.0
+        W[arma, ix[aj['arma']['osso']]] = 1.0
+        print('arma: %d vértices no osso %s' % (len(arma), aj['arma']['osso']))
     if 'arco' in aj:
         arco, corda = achar(V, aj['arco']), achar(V, aj['corda'])
         W[arco] = 0.0

@@ -171,3 +171,33 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
   então também mostra os clipes dos próprios modelos do jogo em outros personagens. "Esconder a arma" zera a
   escala dos ossos de arma (Staff, Espada, Escudo, Adagas, Arco, Corda, Weapon).
 - Os feitiços do Meshy não têm cajado; a variante "com cajado" mostra os clipes do Mago, da Druida e do Necromante.
+
+## Mago feito no Meshy em alta qualidade (meshy_prep.py, meshy_heroi.py e char_mago.py)
+
+- Fonte: Meshy 7.5 no plano pago (alto detalhe, textura 2K, licença Privado), a partir da arte, em pose T e sem o
+  cajado (882 mil triângulos, 31 MB); o cajado foi gerado à parte (132 mil triângulos). Os dois ficam em `meshy/fonte/`
+  (fora do git): `Mago_meshy.glb` e `Cajado_Mago_meshy.glb`.
+- Testes de redução (render com faces chapadas): com 16 a 30 mil triângulos o boneco fica praticamente igual ao original,
+  porque o estilo é facetado; com 8 mil o rosto e a barba começam a perder forma. Ficou 18 mil + 1,6 mil do cajado.
+- `meshy/Mago.json` tem as opções novas do `meshy_prep.py` (as antigas continuam iguais para o Monge e a Arqueira):
+  - `arma`: modelo separado. Fica de pé longe do corpo (`LONGE`) durante a assadura, entra na mesma malha e na mesma
+    textura, não se mexe no repouso e depois vai para a mão (pegada a `pegada` m do pé, ponta para -Y). O
+    `_ajuste.json` guarda os vértices dela, a pegada, o cristal (`orb`), o pé e a ponta.
+  - `punho`: o jogo não tem ossos de dedo; depois dos nós, os dedos da mão direita dobram num arco em volta do cabo.
+  - `mangas`: no T o pano das mangas largas pende ~30 cm abaixo do antebraço e, com o braço abaixado, virava uma aba
+    dura para o lado; a parte de baixo da manga sobe para perto do braço (`k` da altura).
+  - `brilho`: faces do cristal do cajado e da pedra do cinto (cor e caixa) ganham o material `M_CristalArcano`, que o
+    jogo e o laboratório trocam pelo material que brilha.
+  - `uv: xatlas`: ilhas maiores (73% da textura usada contra ~40% do smart_project) e menos vértices nas costuras.
+- A assadura agora não limpa a textura nem usa a margem do Blender: o fundo começa magenta (`VAZIO`) e `preencher()`
+  pinta cada pixel vazio com a cor da ilha mais perto. Com mipmaps, de longe, o fundo preto vazava nas bordas.
+- Pesos (`MESHY_PESOS = {'manto': {}}` em `meshy_heroi.pesos_manto`): chapéu inteiro na cabeça; capa e chapéu sem peso
+  de braço; mangas só nos ossos do próprio braço; da cintura para baixo a túnica segue 30% a 85% as pernas (como o
+  `wizard.robe_weights`) e a capa até 22%; calça e bota (perto do eixo de cada perna, abaixo do joelho) ficam com o calor.
+- `char_mago.py` usa o S medido (`meshy/Mago_ajuste.json`), o osso `Staff` na pegada e o `OrbSocket` no cristal; os
+  clipes são os mesmos do Mago feito por código (`wanims`) e as poses resolvidas usam o S novo.
+- Retrato: o chapéu cobre o rosto; `QUADRO` aceita um quarto número (altura máxima, acima do osso da cabeça, dos
+  vértices usados para centrar) e `RETRATO_EXTRA` baixa a luz da frente e a câmera.
+- No jogo: GLB de ~0,4 MB (textura JPEG 1K ~150 KB, malha ~175 KB, animações ~20 KB), faces chapadas no shader. Na cidade
+  o Mago é ~8% dos triângulos do quadro (239 mil contra 223 mil com o Mago antigo); o número de desenhos não muda.
+
