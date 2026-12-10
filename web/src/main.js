@@ -116,7 +116,7 @@ async function baixar(nome, aviso) {
     if (!o.isMesh) return;
     o.frustumCulled = ehKit;
     const nm = (o.material.name || '').split('.')[0];
-    if (MATS[nm]) { o.material = MATS[nm]; return; }
+    if (MATS[nm]) { if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals(); o.material = MATS[nm]; return; } // GLB do Meshy vem sem normais: as lâminas do Ninja usam um material com luz
     // sem normais no GLB: faces chapadas no shader (o mesmo visual facetado, com bem menos vértices)
     if (!m) { const map = o.material.map; if (map) map.anisotropy = 4; m = new THREE.MeshStandardMaterial({map, roughness:.85, metalness:0, flatShading:true}); }
     o.material = m;
