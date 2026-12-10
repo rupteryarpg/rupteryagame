@@ -40,6 +40,13 @@ def importar(cfg):
     m = (V[:, 2] > 0.55 * H) & (V[:, 2] < 0.70 * H) & (np.abs(V[:, 0]) < 0.2)
     V[:, 0] -= (np.percentile(V[m, 0], 5) + np.percentile(V[m, 0], 95)) / 2
     V[:, 1] -= (np.percentile(V[m, 1], 5) + np.percentile(V[m, 1], 95)) / 2
+    b = cfg.get('bracos')
+    if b:
+        # braços compridos demais (os bonecos em T do Meshy 7.5 têm a envergadura maior que a altura): encurta do ombro
+        # para fora, só no comprimento
+        u = np.abs(V[:, 0]) - b['ombro']
+        m = u > 0
+        V[m, 0] = np.sign(V[m, 0]) * (b['ombro'] + u[m] * b['k'])
     me.vertices.foreach_set('co', V.ravel())
     me.update()
     return hi
