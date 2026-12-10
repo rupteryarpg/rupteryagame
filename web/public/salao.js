@@ -46,17 +46,29 @@ function montarSalao(lobby) {
   function slotSelecionado() {
     return altares.findIndex(el => el.getAttribute('aria-pressed') === 'true');
   }
-  excluir.onclick = () => {
+  excluir.onclick = async () => {
     const slot = slotSelecionado();
-    if (slot < 0) return;
+    if (slot < 0 || excluir.disabled) return;
     const chave = 'rupterya-personagens-v1';
-    const perfis = JSON.parse(localStorage.getItem(chave) || '[]');
-    const perfil = perfis[slot];
+    // os personagens ficam no armazenamento da conta (window.rpLerDado); sem conta, no localStorage
+    const ler = k => window.rpLerDado ? window.rpLerDado(k) : localStorage.getItem(k);
+    let perfis; try { perfis = JSON.parse(ler(chave) || '[]'); } catch { perfis = []; }
+    const perfil = Array.isArray(perfis) ? perfis[slot] : null;
     if (!perfil || !window.confirm('Excluir ' + perfil.nome + ' e todo o progresso deste personagem?')) return;
-    perfis[slot] = null;
-    localStorage.setItem(chave, JSON.stringify(perfis));
-    localStorage.removeItem('rupterya-personagem-save-' + (slot + 1));
-    location.reload();
+    excluir.disabled = true; excluir.textContent = 'Excluindo…';
+    try {
+      if (window.rpExcluirPersonagem) await window.rpExcluirPersonagem(slot);
+      else {
+        perfis[slot] = null;
+        localStorage.setItem(chave, JSON.stringify(perfis));
+        localStorage.removeItem('rupterya-personagem-save-' + (slot + 1));
+      }
+      location.reload();
+    } catch (e) {
+      console.error('Excluir personagem:', e);
+      excluir.disabled = false; excluir.textContent = 'Excluir personagem';
+      window.alert('Não foi possível excluir agora. Tente novamente.');
+    }
   };
   function atualizar() {
     let ocupados = 0;
@@ -80,7 +92,7 @@ function montarSalao(lobby) {
           figura.src = './altares/' + encodeURIComponent(classe) + '.webp';
         }
         let progresso;
-        try { progresso = JSON.parse(localStorage.getItem('rupterya-personagem-save-' + (i+1))); } catch {}
+        try { progresso = JSON.parse((window.rpLerDado ? window.rpLerDado('rupterya-personagem-save-' + (i+1)) : localStorage.getItem('rupterya-personagem-save-' + (i+1)))); } catch {}
         placa.firstElementChild.textContent = botao.querySelector('strong').textContent;
         placa.lastElementChild.textContent = 'Nível ' + (progresso?.nivel?.[classe]?.lv || 1);
       }

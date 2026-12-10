@@ -111,3 +111,20 @@ window.addEventListener('online',()=>{if(started)void flush();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started){window.rpFlushGame?.();void flush();}});
 window.addEventListener('pagehide',()=>{if(started){window.rpFlushGame?.();if(dirty)remember();}});
 (async()=>{setBusy(true);notice('Verificando sessão…');try{const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session)await enter();else notice('');}catch{notice('Não foi possível verificar a sessão. Tente entrar.',true);}finally{setBusy(false);}})();
+// O salão (public/salao.js) é um script comum e não enxerga o armazenamento da conta: sem isto ele lia e apagava no
+// localStorage do navegador, onde os personagens não estão, e "Excluir personagem" não fazia nada.
+window.rpLerDado=k=>gameStorage.getItem(k);
+window.rpExcluirPersonagem=async slot=>{
+ const chave='rupterya-personagens-v1';
+ let perfis;try{perfis=JSON.parse(gameStorage.getItem(chave)||'[]');}catch{perfis=[];}
+ if(!Array.isArray(perfis)||!perfis[slot])return false;
+ window.__jogo?.congelar?.(true);
+ window.rpFlushGame=()=>{};                       // o jogo aberto não regrava o save que está sendo apagado
+ perfis[slot]=null;
+ gameStorage.setItem(chave,JSON.stringify(perfis));
+ gameStorage.removeItem('rupterya-personagem-save-'+(slot+1));
+ dirty=true;
+ const ok=await flush();
+ if(!ok)remember();                                // sem conexão: fica no rascunho deste aparelho e sobe depois
+ return true;
+};

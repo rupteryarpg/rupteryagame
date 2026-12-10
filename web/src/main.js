@@ -750,7 +750,7 @@ function golpeVisual(n, pos, rot, alvoPos, k) {
   const ponto = alvoPos.clone().setY(1.05), f = frente(rot);
   if (n === 'Guerreiro') { arcoEspada(pos, rot + (k ? .3 : -.3), 2.1, .85, 'aco', 1.05, .2, 0, .45, k ? -1 : 1); FX.impacto(ponto, 'aco', .75, f); }
   else if (n === 'Ninja') { corteAdaga(pos, rot, 1.6, .55, 'aco', 1.0, k ? -1 : 1); FX.impacto(ponto, 'aco', .55, f); }
-  else { FX.impacto(ponto, 'ouro', .7, f); FX.estrelas(ponto, 'ouro', 2, .15, .25, .25); }
+  else { ventoSoco(ponto.clone().addScaledVector(f, -.55), f, .7); }
 }
 // projéteis do ataque básico: perseguem o alvo e o dano chega junto (visual = só o desenho, para o parceiro da dupla)
 const TIROS = [];
@@ -867,7 +867,7 @@ function hudHabs() {
 // o que vale para todos os heróis (o anel do corpo dourado e a dinamite do ComumKit)
 function montarComum() {
   Mo.anel = new THREE.Mesh(new THREE.RingGeometry(.62, .86, 40).rotateX(-Math.PI / 2), brilho('#ffc23a', 1.8));
-  Mo.anel.material.transparent = true; Mo.anel.material.opacity = .5; Mo.anel.material.depthWrite = false; Mo.anel.material.blending = THREE.AdditiveBlending;
+  Mo.anel.material.transparent = true; Mo.anel.material.opacity = 0; Mo.anel.material.depthWrite = false; Mo.anel.material.blending = THREE.AdditiveBlending;
   Mo.anel.visible = false; scene.add(Mo.anel);
   const d = kit.SM_Prop_Dynamite_01, g = new THREE.Group();
   for (const p of d.partes) g.add(new THREE.Mesh(p.geo, p.mat));
@@ -1175,6 +1175,9 @@ function marcaPalma(p, rot, tam = 2.6, dur = 2.6) {
   fx.push({g, m, t:0, dur, tipo:'marca', tam});
 }
 // anel de choque no chão (cor: nome de paleta do FX ou uma das cores antigas)
+// Monge: soco = rajada de vento saindo do punho; chute ou pisão = onda de poeira rente ao chão (sem círculos amarelos)
+function ventoSoco(p, f, k = 1) { FX.rajada(p, f, k); FX.clarao(p.clone().addScaledVector(f, .25), .55 * k, 'vento', .1, .7); }
+function ondaPoeiraEm(p, raio, k = 1, f = null) { FX.ondaPoeira(p, raio, k, f); }
 function ondaChao(p, r1, dur = .45, cor = 'ouro') { FX.onda(p, r1, PAL_COR[cor] || cor, dur); }
 function pilarOuro(p) { FX.coluna(p, 1.05, 6.5, 'ouro', 1.2); }
 function faiscasOuro(p, n, forca = 1) {
@@ -1222,14 +1225,12 @@ function palmas() {
     const f = frente(H.rot), ouro = ouroAtivo();
     if (combo < 2) {
       const p = maoMundo(combo === 0 ? -1 : 1);
-      palmaFantasma(p, f, ouro ? 1.25 : .9, ouro ? 2.2 : 1.6, .3, rr(-.2, .2));
-      FX.impacto(p.clone().addScaledVector(f, ouro ? 1.6 : 1.2), 'ouro', ouro ? 1.1 : .8, f);
+      ventoSoco(p, f, ouro ? 1.35 : 1);
       golpeMonge(ev.range_m, 45, 24, 1.2);
     } else {
       const c = maoMundo(-1).add(maoMundo(1)).multiplyScalar(.5);
-      palmaFantasma(c, f, ouro ? 2.1 : 1.6, ouro ? 2.8 : 2.2, .38);
-      palmaFantasma(maoMundo(-1), f, .8, 1.4, .26, .3); palmaFantasma(maoMundo(1), f, .8, 1.4, .26, -.3);
-      ondaChao(H.pos.clone().addScaledVector(f, 1.3), 1.8, .35); FX.impacto(c.clone().addScaledVector(f, 1.6), 'ouro', 1.6, f); FX.poeira(H.pos.clone().addScaledVector(f, 1.3), 6, .5);
+      ventoSoco(c, f, ouro ? 2.1 : 1.7); ventoSoco(maoMundo(-1), f, .8); ventoSoco(maoMundo(1), f, .8);
+      ondaPoeiraEm(H.pos.clone().addScaledVector(f, .5), 2.2, .8, f);
       golpeMonge(ev.range_m, 62, 38, 4); tremor = Math.max(tremor, .25);
     }
   });
@@ -1246,12 +1247,8 @@ function cemPalmas() {
   ev.hits_s.forEach((ts, k) => agendar(ts / vel, () => {
     if (heroi.nome !== 'Monge' || !H.vivo) return;
     const f = frente(H.rot), lado = k % 2 ? 1 : -1, ouro = ouroAtivo();
-    for (let j = 0; j < 2; j++) {
-      const p = maoMundo(lado).add(new THREE.Vector3(rr(-.35, .35), rr(-.25, .3), rr(-.35, .35)));
-      const d = f.clone().applyAxisAngle(Y, rr(-.3, .3));
-      palmaFantasma(p, d, ouro ? rr(.66, .9) : rr(.5, .7), rr(1.6, 2.3), .22, rr(-.5, .5));
-    }
-    if (k % 2 === 0) FX.impacto(H.pos.clone().addScaledVector(f.clone().applyAxisAngle(Y, rr(-.5, .5)), rr(1, 2.2)).setY(rr(.8, 1.5)), 'ouro', .6, f);
+    ventoSoco(maoMundo(lado).add(new THREE.Vector3(rr(-.2, .2), rr(-.2, .25), rr(-.2, .2))), f.clone().applyAxisAngle(Y, rr(-.3, .3)), ouro ? .85 : .65);
+    if (k % 5 === 0) ondaPoeiraEm(H.pos.clone().addScaledVector(f, .4), 1.6, .5, f);
     golpeMonge(ev.range_m, 52, 9, .5, k % 4 !== 3);
   }));
   return true;
@@ -1267,7 +1264,7 @@ function saltoPalma() {
   agendar(ev.land_s, () => {
     if (heroi.nome !== 'Monge' || !H.vivo) return;
     const ouro = ouroAtivo(), p = H.pos.clone().addScaledVector(frente(H.rot), .45);
-    marcaPalma(p, H.rot, ouro ? 3.4 : 2.7); ondaChao(p, ouro ? 4.2 : 3.4, .5); poeiraEm(p, 40); faiscasOuro(p, ouro ? 40 : 22); saltoFX(p, ouro);
+    ondaPoeiraEm(p, ouro ? 4.2 : 3.4, ouro ? 1.5 : 1.25); ondaPoeiraEm(p, 1.8, .7); FX.detritos(p, 10, 'terra', 1.2); FX.clarao(new THREE.Vector3(p.x, .5, p.z), 1.6, 'vento', .14, .6);
     tremor = Math.max(tremor, .55);
     for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = Math.hypot(e.g.position.x - p.x, e.g.position.z - p.z);
       if (d < (ouro ? 3.3 : 2.8)) { e.dano((ouro ? 2 : 1) * Math.round(50 - 18 * d / 2.8), false, ouro, ouro ? '#ffd36a' : '#ffe9b0'); e.empurrar(p, 4.2); } }
@@ -1285,8 +1282,8 @@ function corpoDourado() {
   agendar(ev.burst_s, () => {
     if (heroi.nome !== 'Monge' || !H.vivo) return;
     Mo.dourado = T + DOURADO_DUR; Mo.douradoOn = true; dourar(true);
-    pilarOuro(H.pos); ondaChao(H.pos, 5.2, .6); ondaChao(H.pos, 3.2, .4, '#fff0b0'); faiscasOuro(H.pos, 70, 1.3); flashOuro = .45; douradoFX(H.pos);
-    palmaFantasma(H.pos.clone().add(new THREE.Vector3(0, 2.3, 0)).addScaledVector(frente(H.rot), -.35), new THREE.Vector3(0, .55, .83), 2.2, .25, .9);
+    pilarOuro(H.pos); ondaPoeiraEm(H.pos, 4.6, 1.4); faiscasOuro(H.pos, 70, 1.3); flashOuro = .45;
+    FX.explosao(new THREE.Vector3(H.pos.x, 1, H.pos.z), {pal:'ouro', r:.7, fumaca:false, onda:false, brasa:'ouro', bSolido:.5, n:10});
     tremor = Math.max(tremor, .6);
     for (const e of esqs) { if (e.morto || e.estado === 'subindo') continue; const d = Math.hypot(e.g.position.x - H.pos.x, e.g.position.z - H.pos.z);
       if (d < 3.6) { e.dano(40, false, true, '#ffd36a'); e.empurrar(H.pos, 6); } }
@@ -4221,11 +4218,11 @@ function efeitoRemoto(m) {
   } else {
     if (m.k === 0) { const c = m.c || 0, clip = ['Palm1', 'Palm2', 'Palm3'][c]; o.anim.tocar(clip, .05);
       agendar(ck[clip].hit_s, () => { if (!ainda()) return; const f = frente(r.rot);
-        if (c < 2) { palmaFantasma(mao(c === 0 ? -1 : 1), f, r.ouro ? 1.25 : .9, r.ouro ? 2.2 : 1.6, .3); FX.impacto(mao(c === 0 ? -1 : 1).addScaledVector(f, 1.2), 'ouro', .8, f); }
-        else { palmaFantasma(mao(-1).add(mao(1)).multiplyScalar(.5), f, 1.6, 2.2, .38); ondaChao(r.pos.clone().addScaledVector(f, 1.3), 1.8, .35); FX.impacto(mao(-1).add(mao(1)).multiplyScalar(.5).addScaledVector(f, 1.6), 'ouro', 1.6, f); } }); }
-    else if (m.k === 1) { o.anim.tocar('Flurry', .05); ck.Flurry.hits_s.forEach((ts, k) => { if (k % 2) return; agendar(ts, () => { if (ainda()) palmaFantasma(mao(k % 4 ? 1 : -1), frente(r.rot).applyAxisAngle(Y, rr(-.3, .3)), rr(.5, .7), rr(1.6, 2.3), .22); }); }); }
-    else if (m.k === 2) { o.anim.tocar('Leap', .05); agendar(ck.Leap.land_s, () => { const p = r.pos.clone().addScaledVector(frente(r.rot), .45); marcaPalma(p, r.rot, 2.7); ondaChao(p, 3.4, .5); poeiraEm(p, 30); saltoFX(p, !!r.ouro); }); }
-    else { o.anim.tocar('Golden', .06); agendar(ck.Golden.burst_s, () => { if (!ainda()) return; pilarOuro(r.pos); ondaChao(r.pos, 5.2, .6); faiscasOuro(r.pos, 50, 1.1); douradoFX(r.pos); }); }
+        if (c < 2) ventoSoco(mao(c === 0 ? -1 : 1), f, r.ouro ? 1.35 : 1);
+        else { ventoSoco(mao(-1).add(mao(1)).multiplyScalar(.5), f, 1.7); ondaPoeiraEm(r.pos.clone().addScaledVector(f, .5), 2.2, .8, f); } }); }
+    else if (m.k === 1) { o.anim.tocar('Flurry', .05); ck.Flurry.hits_s.forEach((ts, k) => { if (k % 2) return; agendar(ts, () => { if (ainda()) ventoSoco(mao(k % 4 ? 1 : -1), frente(r.rot).applyAxisAngle(Y, rr(-.3, .3)), .65); }); }); }
+    else if (m.k === 2) { o.anim.tocar('Leap', .05); agendar(ck.Leap.land_s, () => { const p = r.pos.clone().addScaledVector(frente(r.rot), .45); ondaPoeiraEm(p, 3.4, 1.25); FX.detritos(p, 10, 'terra', 1.2); }); }
+    else { o.anim.tocar('Golden', .06); agendar(ck.Golden.burst_s, () => { if (!ainda()) return; pilarOuro(r.pos); ondaPoeiraEm(r.pos, 4.6, 1.4); faiscasOuro(r.pos, 50, 1.1); }); }
   }
 }
 // ---- monstros: o anfitrião manda a foto (com o mapa), quem entrou segue

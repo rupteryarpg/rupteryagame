@@ -408,6 +408,31 @@ function criarPolyFX(THREE, cena, op = {}) {
         emitir(ADD, {x:p.x + Math.cos(a) * r, y:rnd(.1, 1.3), z:p.z + Math.sin(a) * r, vx:-Math.sin(a) * .6, vy:sobe * rnd(.6, 1.3), vz:Math.cos(a) * .6, arr:1, vida:rnd(.5, .9), s0:tam, s1:tam * .2,
           forma, rot:forma === 'star' ? rnd(-.4, .4) : undefined, pal, u0:0, u1:.7, modo:'some'}); }
     },
+    // rajada de vento de um soco: riscos brancos rápidos num cone para a frente, um anel de ar que abre em volta do
+    // punho e sopros claros que seguem o golpe (dir: vetor unitário; k: força)
+    rajada(p, dir, k = 1) {
+      p = pv(p); const dx = dir.x, dy = dir.y || 0, dz = dir.z, lx = -dz, lz = dx;   // l: lado (perpendicular no chão)
+      for (let i = 0; i < Math.round(24 * k); i++) { const a = rnd(0, 6.283), r = rnd(0, .4) * k, cx = Math.cos(a) * r, cy = Math.sin(a) * r, v = rnd(11, 19) * (.8 + .2 * k);
+        emitir(ADD, {x:p.x + lx * cx + dx * rnd(-.1, .2), y:p.y + cy, z:p.z + lz * cx + dz * rnd(-.1, .2), vx:(dx + lx * cx * .5) * v, vy:(dy + cy * .5) * v, vz:(dz + lz * cx * .5) * v, arr:4.5,
+          vida:rnd(.14, .28), s0:rnd(.5, .8) * k, s1:.14, forma:'streak', estica:9, orienta:true, pal:'vento', u0:0, u1:.7, a:.85, modo:'some', chao:false}); }
+      const n = Math.round(14 + 6 * k);
+      for (let i = 0; i < n; i++) { const a = i / n * 6.283, cx = Math.cos(a), cy = Math.sin(a), v = rnd(4.5, 6) * k;
+        emitir(ADD, {x:p.x + dx * .25 + lx * cx * .12, y:p.y + cy * .12, z:p.z + dz * .25 + lz * cx * .12, vx:lx * cx * v + dx * 3.5, vy:cy * v, vz:lz * cx * v + dz * 3.5, arr:5,
+          vida:.24, s0:.5 * k, s1:.1, forma:'streak', estica:5, orienta:true, pal:'vento', u0:0, u1:.6, a:.8, modo:'some', chao:false}); }
+      for (let i = 0; i < Math.round(10 * k); i++) { const v = rnd(5, 11);
+        emitir(NORM, {x:p.x + dx * rnd(.1, .5), y:p.y + rnd(-.15, .15), z:p.z + dz * rnd(.1, .5), vx:dx * v + rnd(-.6, .6), vy:rnd(-.2, .6), vz:dz * v + rnd(-.6, .6), arr:4,
+          vida:rnd(.32, .55), s0:.2 * k, s1:rnd(.6, .95) * k, pal:'fumacaClara', a:.6, forma:'puff', chao:false}); }
+    },
+    // onda de poeira rente ao chão (chute, pisão): um anel de nuvens que abre até 'raio' metros; com dir, só um leque
+    // para a frente (abre: metade do ângulo, em radianos)
+    ondaPoeira(p, raio = 2.5, k = 1, dir = null, abre = 1.9) {
+      p = pv(p); const base = dir ? Math.atan2(dir.z, dir.x) : 0, n = Math.round((dir ? 16 : 26) * k);
+      for (let i = 0; i < n; i++) { const a = dir ? base + (i / (n - 1) - .5) * 2 * abre : i / n * 6.283 + rnd(-.08, .08), v = raio * rnd(2.6, 3.3);
+        for (let j = 0; j < 2; j++) emitir(NORM, {x:p.x + Math.cos(a) * .3, y:rnd(.08, .22) + j * .16, z:p.z + Math.sin(a) * .3, vx:Math.cos(a) * v * (1 - j * .25), vy:rnd(.4, 1.3) + j * .6,
+          vz:Math.sin(a) * v * (1 - j * .25), arr:3.4, g:-.3, vida:rnd(.55, .9), s0:rnd(.22, .34), s1:rnd(.7, 1.05) * Math.max(.8, k), pal:'poeira', a:.95, forma:Math.random() < .75 ? 'puff' : 'hex', atraso:j * .03}); }
+      for (let i = 0; i < Math.round(7 * k); i++) { const a = dir ? base + rnd(-abre, abre) : rnd(0, 6.283), v = rnd(2, 4.5);
+        emitir(NORM, {x:p.x, y:.12, z:p.z, vx:Math.cos(a) * v, vy:rnd(2.5, 4.5), vz:Math.sin(a) * v, g:12, arr:.5, vida:rnd(.6, .9), s0:rnd(.08, .14), s1:rnd(.08, .14), forma:'hex', pal:'terra', giro:rnd(-8, 8), u0:0, u1:.9}); }
+    },
     // vento que gira em volta (redemoinho)
     vento(p, dt, raio = 1.6, taxa = 40, pal = 'vento', sentido = 1) {
       p = pv(p); let n = taxa * dt; while (n > 0) { if (n < 1 && Math.random() > n) break; n--;
