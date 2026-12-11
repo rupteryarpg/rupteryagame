@@ -38,7 +38,8 @@ node repair-dev-menu.cjs
 node --test scripts/test-dev-menu.mjs
 node patch-staff-test.cjs
 node patch-guilda.cjs
-node --test scripts/test-guilda.mjs
+node patch-andares.cjs
+node --test scripts/test-guilda.mjs scripts/test-andares.mjs
 node --check src/main.js
 node --check src/online/account.js
 node --check src/mod-menu.js

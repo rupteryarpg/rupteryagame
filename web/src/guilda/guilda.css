@@ -68,3 +68,5 @@
 #rpGAnalisador header button{min-height:22px;padding:1px 8px;border-radius:5px;background:#523627;border:1px solid #c9a15a;color:#fff1c9;font:700 11px sans-serif;cursor:pointer}
 #rpGAnalisador p{margin:4px 0;font-size:13px;color:#d9c39b}
 @media (max-width:560px){#rpGBarra{top:auto;bottom:calc(var(--rp-barra-baixo,150px));font-size:12px}#rpGAnalisador{top:auto;bottom:calc(var(--rp-barra-baixo,150px) + 42px)}.rp-g-resumo{grid-template-columns:auto 1fr}}
+.rp-g-item.trancado{opacity:.6}
+.rp-g-cadeado{font-size:20px;padding:0 8px}

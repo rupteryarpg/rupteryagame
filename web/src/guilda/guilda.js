@@ -48,6 +48,7 @@ export function criarGuilda(api) {
 
   function msg(el, t, erro = false) { const m = $(el); m.textContent = t || ''; m.classList.toggle('erro', !!erro); }
   function nomeMapa(id) { return api.mapas[id]?.nome || id; }
+  function liberado() { return Math.max(1, Number(api.save().andares?.liberado) || 1); }
   function abates() { const s = api.save(); s.stats ||= {}; s.stats.tipos ||= {}; return s.stats.tipos; }
 
   // ---------------------------------------------------------------- balcão: andar até ele e abrir
@@ -68,7 +69,7 @@ export function criarGuilda(api) {
   function abrir(aba) {
     if (!podeUsarBalcao() || distBalcao() > 2.1) return;
     st.pendente = null; api.parar(); st.aberto = true; modal.hidden = false; if (aba) st.aba = aba;
-    if (!g().ofertas.length) R.gerarOfertas(g(), {nivel:api.nivel(), mapas:api.mapas});
+    if (!g().ofertas.length) R.gerarOfertas(g(), {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()});
     msg('rpGMsg', ''); render(); $('rpGFechar').focus();
   }
   function fechar() { if (!st.aberto) return; st.aberto = false; modal.hidden = true; api.foco(); }
@@ -91,18 +92,18 @@ export function criarGuilda(api) {
   }
 
   function htmlCacadas() {
-    const nv = api.nivel(), so = convidado();
-    return `<p class="rp-g-dica">Escolha onde caçar: o balcão te leva direto. Para voltar, use a porta de chegada da caçada (área segura) ou um pergaminho de retorno. Morrer na caçada faz perder o saque da mochila, menos o que estiver na bag save.</p>`
+    const nv = api.nivel(), so = convidado(), lib = liberado();
+    return `<p class="rp-g-dica">O Cemitério desce em ${R.CACADAS.length} andares. Cada andar tem um chefe: derrote o chefe para abrir o portão do próximo, e o balcão passa a te levar direto até lá. Para voltar, use a porta de chegada (área segura) ou um pergaminho de retorno. Morrer na caçada faz perder o saque da mochila, menos o que estiver na bag save.</p>`
       + R.CACADAS.map(c => {
         const m = api.mapas[c.mapa]; if (!m) return '';
-        const baixo = nv < (m.nivel || 1), via = c.via ? api.mapas[c.via] : null;
+        const aberto = c.andar <= lib, baixo = nv < (m.nivel || 1), chefe = api.chefeDoAndar(c.andar);
         const faixa = m.nivelMax ? `Nível ${m.nivel} a ${m.nivelMax}` : `Nível ${m.nivel}+`;
         const bichos = c.monstros.map(t => R.NOME_MONSTRO[t] || t).join(', ');
-        const acao = via ? `Ir ao ${esc(via.nome.split(' ')[0])}` : 'Ir caçar';
-        return `<article class="rp-g-item"><div><b>${esc(m.nome)}</b><small>${faixa} · ${esc(bichos)}</small>
-          ${via ? `<small class="rp-g-obs">Fica embaixo do ${esc(via.nome)}: entre pela cripta.</small>` : ''}
-          ${baixo ? `<small class="rp-g-alerta">Seu nível é ${nv}: perigoso.</small>` : ''}</div>
-          <button type="button" data-ir="${c.via || c.mapa}" ${so ? 'disabled title="Na dupla, quem criou a sala escolhe o mapa"' : ''}>${acao}</button></article>`;
+        return `<article class="rp-g-item ${aberto ? '' : 'trancado'}"><div><b>Andar ${c.andar} · ${esc(m.nome)}</b><small>${faixa} · ${esc(bichos)}</small>
+          <small class="rp-g-obs">Chefe: ${esc(chefe?.nome || '?')}</small>
+          ${aberto && baixo ? `<small class="rp-g-alerta">Seu nível é ${nv}: perigoso.</small>` : ''}
+          ${aberto ? '' : `<small class="rp-g-alerta">Trancado: derrote o chefe do andar ${c.andar - 1}.</small>`}</div>
+          ${aberto ? `<button type="button" data-ir="${c.mapa}" ${so ? 'disabled title="Na dupla, quem criou a sala escolhe o mapa"' : ''}>Ir caçar</button>` : '<span class="rp-g-cadeado" aria-label="Trancado">🔒</span>'}</article>`;
       }).join('') + (so ? '<p class="rp-g-dica">Na dupla, quem criou a sala escolhe a caçada.</p>' : '');
   }
 
@@ -155,14 +156,14 @@ export function criarGuilda(api) {
   modal.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const gg = g(), save = api.save();
-    if (b.dataset.ir) { if (convidado()) return; const d = b.dataset.ir; fechar(); api.viajar(d, 'Saindo da guilda para a caçada…'); return; }
-    if (b.dataset.aceitar) { const r = R.aceitar(gg, b.dataset.aceitar, abates()); msg('rpGMsg', r.msg, !r.ok); if (r.ok && !gg.ofertas.length) R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas}); api.persistir(); }
+    if (b.dataset.ir) { if (convidado()) return; const d = b.dataset.ir, n = R.CACADAS.find(c => c.mapa === d)?.andar || 1; if (n > liberado()) return; fechar(); api.viajar(d, `Descendo para o andar ${n}…`); return; }
+    if (b.dataset.aceitar) { const r = R.aceitar(gg, b.dataset.aceitar, abates()); msg('rpGMsg', r.msg, !r.ok); if (r.ok && !gg.ofertas.length) R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); api.persistir(); }
     else if (b.dataset.desistir) { R.desistir(gg, b.dataset.desistir); msg('rpGMsg', 'Contrato devolvido ao mural.'); api.persistir(); }
     else if (b.dataset.entregar) {
       const r = R.entregar(gg, b.dataset.entregar, abates());
-      if (r.ok) { save.ouro += r.ouro; api.efeitoOuro(); if (r.subiu) api.msg(`Rank ${r.subiu.nome}! A bag save agora tem ${r.subiu.bagSave} espaços.`, 3.5); R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas}); }
+      if (r.ok) { save.ouro += r.ouro; api.efeitoOuro(); if (r.subiu) api.msg(`Rank ${r.subiu.nome}! A bag save agora tem ${r.subiu.bagSave} espaços.`, 3.5); R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); }
       msg('rpGMsg', r.msg, !r.ok); api.persistir();
-    } else if (b.dataset.novas) { R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas}); msg('rpGMsg', 'O mural foi renovado.'); api.persistir(); }
+    } else if (b.dataset.novas) { R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); msg('rpGMsg', 'O mural foi renovado.'); api.persistir(); }
     else if (b.dataset.comprar) {
       if (gg.pergaminhos >= R.MAX_PERGAMINHOS) msg('rpGMsg', 'Você já carrega o máximo de pergaminhos.', true);
       else if (save.ouro < R.PRECO_PERGAMINHO) msg('rpGMsg', 'Ouro insuficiente.', true);

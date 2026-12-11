@@ -49,6 +49,7 @@ troca("function laco() {\n  lojasCidade.atualizar();", [
   " armaduras:()=>{if(!heroi)return [];const eq=SAVE.equip[heroi.nome]||{};return Object.entries(eq).filter(([sl,id])=>id&&ehArmadura(sl,id)).map(([,id])=>id);},",
   " durabilidade:durabilidadeItem, custoReparo, recalcular:()=>{recalcular();marcarInv();},",
   " viajar:(d,txt)=>{VIAGEM.txt=txt;return Promise.resolve(viajar(d)).finally(()=>{VIAGEM.txt=null;});},",
+  " chefeDoAndar:n=>(typeof rpChefeDoAndar==='function'?rpChefeDoAndar(n):null),",
   " persistir:()=>{document.getElementById('ouroN').textContent=rpGoldInfinito?'∞':SAVE.ouro;marcarInv();salvar(true);avisarLobby();}",
   "});",
   "function laco() {\n  lojasCidade.atualizar();\n  rpGuilda.atualizar();",

@@ -9,17 +9,14 @@ export const RANKS = [
   {id:'platina', nome:'Platina', pontos:1200, bagSave:5, cor:'#9fe7e0'},
 ];
 
-// caçadas que o balcão oferece; as Catacumbas ficam embaixo do Cemitério (entra pela cripta)
-export const CACADAS = [
-  {mapa:'cemiterio', monstros:['Esqueleto'], rank:'cobre'},
-  {mapa:'floresta', monstros:['Goblin', 'GoblinFacas', 'GoblinBruto'], rank:'cobre'},
-  {mapa:'catacumba', monstros:['Zumbi', 'Carnical', 'Necromante'], rank:'prata', via:'cemiterio'},
-];
+import { ANDARES } from '../andares/regras.js';
+// caçadas que o balcão oferece: os andares do Cemitério (o andar só aparece liberado depois do chefe de cima cair)
+export const CACADAS = ANDARES.map(a => ({mapa:a.mapa, andar:a.n, monstros:[...a.monstros], rank:'cobre'}));
 
 export const NOME_MONSTRO = {Esqueleto:'esqueletos', Goblin:'goblins', GoblinFacas:'goblins das facas', GoblinBruto:'goblins brutos',
-  Zumbi:'zumbis', Carnical:'carniçais', Necromante:'necromantes'};
+  Zumbi:'zumbis', Carnical:'carniçais', Necromante:'necromantes', Vampiro:'vampiros'};
 // força de cada monstro na recompensa do contrato
-const PESO = {Esqueleto:1, Goblin:1.6, GoblinFacas:1.9, GoblinBruto:3, Zumbi:3.6, Carnical:4.2, Necromante:6};
+const PESO = {Esqueleto:1, Goblin:1.6, GoblinFacas:1.9, GoblinBruto:3, Zumbi:2.2, Carnical:2.8, Necromante:4.5, Vampiro:6};
 
 export const SEM_COMBATE_TELEPORTE = 60; // segundos sem ser atacado para o pergaminho de retorno funcionar
 export const CANAL_TELEPORTE = 3;        // segundos lendo o pergaminho (ser atacado cancela)
@@ -58,14 +55,14 @@ export function proximoRank(pontos) { return RANKS.find(k => k.pontos > pontos) 
 export const rankIndice = id => RANKS.findIndex(r => r.id === id);
 
 // ---- contratos: "cace N de um monstro" num mapa de caça. O progresso vem da contagem de abates por tipo do save.
-export function gerarOfertas(g, {nivel = 1, mapas = {}, sorte = Math.random} = {}) {
+export function gerarOfertas(g, {nivel = 1, mapas = {}, liberado = 1, sorte = Math.random} = {}) {
   const ri = rankIndice(rankDe(g.pontos).id);
   const lista = [];
   for (const c of CACADAS) {
-    if (rankIndice(c.rank) > ri) continue;
+    if (rankIndice(c.rank) > ri || c.andar > liberado) continue;
     const m = mapas[c.mapa]; if (!m) continue;
     if (nivel + 4 < (m.nivel || 1)) continue; // longe demais do nível do herói
-    for (const tipo of c.monstros) lista.push({mapa:c.mapa, tipo});
+    for (const tipo of c.monstros) lista.push({mapa:c.mapa, tipo, andar:c.andar});
   }
   const usados = new Set(g.contratos.map(k => k.tipo));
   const livres = lista.filter(x => !usados.has(x.tipo));
@@ -73,20 +70,20 @@ export function gerarOfertas(g, {nivel = 1, mapas = {}, sorte = Math.random} = {
   while (ofertas.length < 3 && livres.length) {
     const i = Math.floor(sorte() * livres.length), x = livres.splice(i, 1)[0];
     const meta = [20, 30, 45][Math.floor(sorte() * 3)];
-    ofertas.push(contrato(g, x.mapa, x.tipo, meta));
+    ofertas.push(contrato(g, x.mapa, x.tipo, meta, x.andar));
   }
   // com poucos monstros liberados (no começo só há esqueletos), o mural repete o monstro em tamanhos diferentes
   for (const meta of [20, 45, 80]) {
     if (ofertas.length >= 3 || !lista.length) break;
     const x = lista[Math.floor(sorte() * lista.length)];
-    if (!ofertas.some(o => o.tipo === x.tipo && o.meta === meta) && !g.contratos.some(c => c.tipo === x.tipo && c.meta === meta)) ofertas.push(contrato(g, x.mapa, x.tipo, meta));
+    if (!ofertas.some(o => o.tipo === x.tipo && o.meta === meta) && !g.contratos.some(c => c.tipo === x.tipo && c.meta === meta)) ofertas.push(contrato(g, x.mapa, x.tipo, meta, x.andar));
   }
   g.ofertas = ofertas;
   return ofertas;
 }
 
-export function contrato(g, mapa, tipo, meta) {
-  const p = PESO[tipo] || 1;
+export function contrato(g, mapa, tipo, meta, andar = 1) {
+  const p = (PESO[tipo] || 1) * (1 + .35 * (andar - 1)); // mais fundo, mais recompensa
   return {id:'c' + (++g.seq), mapa, tipo, meta, ouro:Math.round(meta * p * 3.2), pontos:Math.max(5, Math.round(meta * p * .5)), base:null};
 }
 
