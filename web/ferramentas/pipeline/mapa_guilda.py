@@ -12,7 +12,7 @@ PI = math.pi
 for x in range(-11, 12, 2):
     for z in range(-8, 9, 2):
         M.tile('SM_Guild_Floor_02' if M.rnd.random() < 0.25 else 'SM_Guild_Floor_01', x, z, M.rnd.choice([0, PI]))
-M.put('SM_Guild_Rug_01', 0.0, 0.9, 0.0)
+M.put('SM_Guild_Seal_01', 0.0, 0.9, 0.0)   # o selo de Rupterya no meio do salão
 
 # ---------------- paredes: fundo alto com janelas, lados altos, frente baixa (a câmera vê por cima)
 for x in range(-11, 12, 2):

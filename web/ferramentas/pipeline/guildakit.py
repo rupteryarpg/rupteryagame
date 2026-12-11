@@ -19,7 +19,7 @@ PAL.update({
     'skin': '#e0aa80', 'skin_d': '#c48a64', 'hair_g': '#b9b4ad', 'vest': '#6b4a30', 'vest_d': '#54381f',
     'shirt': '#e9dfc6', 'pants': '#3d3a43', 'boot': '#3b2a20', 'potion_r': '#d23a3a', 'potion_b': '#3b6fe0',
     'potion_g': '#58c24a', 'potion_p': '#a35bd6', 'straw': '#d6b35c', 'straw_d': '#b08f3f', 'target': '#c9483d',
-    'coal': '#2b2522', 'glow_brew': '#9dff5a', 'glow_ember': '#ff6a1e',
+    'coal': '#2b2522', 'glow_brew': '#9dff5a', 'glow_ember': '#ff6a1e', 'seal': '#5a161b', 'seal_d': '#2c0a0d',
 })
 FLAT = set(CK.FLAT) | {'floor_gap', 'glow_brew', 'glow_ember'}
 GLOW = dict(CK.GLOW)
@@ -73,6 +73,55 @@ def emblem_flat(B, c, s):
     B.hull('emblem', [c + [x * s, y * s, dz] for x, y in inner for dz in (0.01, 0.018)], 'rug_d', ST)
     cbox(B, 'emblem', c + [0, 0.05 * s, 0.022], (0.1 * s, 1.0 * s, 0.01), 'emblem')
     cbox(B, 'emblem', c + [0, 0.3 * s, 0.024], (0.5 * s, 0.08 * s, 0.01), 'emblem')
+
+
+def seal():
+    """O selo de Rupterya no chão do salão: disco vinho com anel dourado, oito pontas e o R gótico (contorno da fonte
+    UnifrakturMaguntia, guardado em r_contornos.json pelo gerador da interface). Diâmetro de 5,4 m."""
+    import json as _json, os as _os, mapbox_earcut as earcut
+    B = Builder()
+    R0 = 2.7
+    W1 = {'Root': 1.0}
+    def anel(r0, r1, z, col, n=64):
+        for k in range(n):
+            a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            q = [B.v((r0 * math.cos(a0), r0 * math.sin(a0), z), W1), B.v((r1 * math.cos(a0), r1 * math.sin(a0), z), W1),
+                 B.v((r1 * math.cos(a1), r1 * math.sin(a1), z), W1), B.v((r0 * math.cos(a1), r0 * math.sin(a1), z), W1)]
+            B.f(q, col, 'seal')
+    def disco(r, z, col, n=64):
+        c = B.v((0, 0, z), W1)
+        for k in range(n):
+            a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+            B.f([c, B.v((r * math.cos(a0), r * math.sin(a0), z), W1), B.v((r * math.cos(a1), r * math.sin(a1), z), W1)], col, 'seal')
+    disco(R0, 0.004, 'seal_d')
+    disco(R0 * 0.84, 0.008, 'seal')
+    anel(R0 * 0.86, R0 * 0.97, 0.012, 'gold')
+    anel(R0 * 0.80, R0 * 0.815, 0.012, 'gold_d')
+    for k in range(8):  # oito pontas para fora do anel
+        a = 2 * math.pi * k / 8 + math.pi / 2
+        ca, sa = math.cos(a), math.sin(a)
+        L = 1.22 if k % 2 == 0 else 1.1
+        pts = [(R0 * L * ca, R0 * L * sa), (R0 * 0.93 * ca - 0.22 * sa, R0 * 0.93 * sa + 0.22 * ca), (R0 * 0.93 * ca + 0.22 * sa, R0 * 0.93 * sa - 0.22 * ca)]
+        ids = [B.v((x, y, 0.010), W1) for x, y in pts]
+        B.f(ids if (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[1][1] - pts[0][1]) * (pts[2][0] - pts[0][0]) > 0 else ids[::-1], 'gold', 'seal')
+    # o R: triangulação do contorno da letra (sem furos), um pouco acima do disco
+    cont = _json.load(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), 'r_contornos.json')))
+    S = R0 * 1.25
+    for poly in cont:
+        P = np.array([(x * S + 0.05, y * S) for x, y in poly], float)
+        tri = earcut.triangulate_float64(P, np.array([len(P)], np.uint32))
+        for k in range(0, len(tri), 3):
+            a_, b_, c_ = P[tri[k]], P[tri[k + 1]], P[tri[k + 2]]
+            ids = [B.v((p_[0], p_[1], 0.018), W1) for p_ in (a_, b_, c_)]
+            cr = (b_[0] - a_[0]) * (c_[1] - a_[1]) - (b_[1] - a_[1]) * (c_[0] - a_[0])
+            B.f(ids if cr > 0 else ids[::-1], 'gold', 'seal')
+        # sombra escura do R (deslocada), dá relevo visto de cima
+        for k in range(0, len(tri), 3):
+            a_, b_, c_ = (P[tri[k + j]] + np.array([0.06, -0.08]) for j in range(3))
+            ids = [B.v((p_[0], p_[1], 0.013), W1) for p_ in (a_, b_, c_)]
+            cr = (b_[0] - a_[0]) * (c_[1] - a_[1]) - (b_[1] - a_[1]) * (c_[0] - a_[0])
+            B.f(ids if cr > 0 else ids[::-1], 'seal_d', 'seal')
+    return B, {}
 
 
 # ------------------------------------------------------------------ paredes
@@ -476,6 +525,7 @@ PIECES = {
     'SM_Guild_Floor_01': lambda: floor(1),
     'SM_Guild_Floor_02': lambda: floor(2),
     'SM_Guild_Rug_01': rug,
+    'SM_Guild_Seal_01': seal,
     'SM_Guild_Wall_01': lambda: wall('plain'),
     'SM_Guild_Wall_Window_01': lambda: wall('window'),
     'SM_Guild_Wall_Low_01': lambda: wall('low'),
