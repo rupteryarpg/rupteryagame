@@ -376,15 +376,13 @@ def aim(body, t):
 
 
 # ---- tiro: puxa tudo, solta, pega outra flecha na aljava, encaixa e volta a mirar
-SHOOT = [(0.0, AIM), (0.1, FULL), (0.14, SOLTA), (0.26, SOLTA), (0.44, ALJAVA), (0.66, ENCAIXA), (1.0, AIM)]
+SHOOT = [(0.0, AIM), (0.1, FULL), (0.14, SOLTA), (0.26, SOLTA), (0.44, ALJAVA), (0.62, ALJAVA), (1.0, IDLE_P)]
 T_SOLTA, T_PEGA, T_ENCAIXA = 0.12, 0.44, 0.66
 
 
 def encaixe(t, t_solta, t_encaixa):
     """Corda: na mão até soltar, vibra, fica no repouso e volta para a mão quando a flecha nova encaixa."""
-    if t < t_encaixa - 0.08:
-        return estalo(t, t_solta)
-    return smoothstep(t_encaixa - 0.08, t_encaixa, t)
+    return estalo(t, t_solta)  # depois do disparo a corda fica no repouso: a arqueira volta para a pose base
 
 
 def shoot(body, t):
@@ -400,7 +398,7 @@ R1 = dict(SOLTA, **NO_AR, lean=-6, head=-8)
 R2 = dict(ENCAIXA, **POUSO, lean=16, head=-10)
 RECUO = [(0.0, dict(AIM, **{k: STANCE[k] for k in ('hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'abdL', 'abdR')})),
          (0.12, R0), (0.18, dict(R0, hipL=10, hipR=6, kneeL=8, kneeR=6, ankleL=-20, ankleR=-20)), (0.3, R1), (0.56, R1),
-         (0.68, R2), (0.82, R2), (1.0, dict(AIM, **{k: STANCE[k] for k in ('hipL', 'hipR', 'kneeL', 'kneeR', 'ankleL', 'ankleR', 'abdL', 'abdR')}))]
+         (0.68, R2), (0.82, R2), (1.0, IDLE_P)]
 AR = (0.2, 0.64)
 T_SOLTA_R = 0.16
 
@@ -423,7 +421,7 @@ L_PUXA = P('leque_puxa', dict(STANCE, **LARGO, **DEITA, armL=80, downL=40, elbow
            L=arco((0.02, -0.56, ALTO - 0.12), (-0.86, 0.0, 0.5), (0.0, -1.0, 0.0)), R=mao((-0.05, -0.02, ALTO - 0.08)))
 L_SOLTA = P('leque_solta', dict(L_PUXA), L=arco((0.02, -0.58, ALTO - 0.12), (-0.86, 0.0, 0.5), (0.0, -1.0, 0.0)),
             R=mao((-0.12, 0.06, ALTO - 0.04)))
-LEQUE = [(0.0, AIM), (0.3, L_PUXA), (0.42, L_PUXA), (0.46, L_SOLTA), (0.62, L_SOLTA), (0.82, ENCAIXA), (1.0, AIM)]
+LEQUE = [(0.0, AIM), (0.3, L_PUXA), (0.42, L_PUXA), (0.46, L_SOLTA), (0.62, L_SOLTA), (1.0, IDLE_P)]
 T_LEQUE = 0.44
 
 
@@ -436,7 +434,7 @@ CEU = np.array([0.0, -0.42, 0.906])
 C_PUXA = P('chuva_puxa', dict(STANCE, **dict(TW, lean=-14, head=-26, neck=-6), armL=150, downL=40, elbowL=10, armR=80, downR=30, elbowR=120),
            L=arco((-0.02, -0.3, 1.94), (0.0, 0.906, 0.42), CEU), R=mao((-0.04, -0.06, 1.42)))
 C_SOLTA = P('chuva_solta', dict(C_PUXA), L=arco((-0.02, -0.31, 1.95), (0.0, 0.906, 0.42), CEU), R=mao((-0.08, 0.04, 1.36)))
-CHUVA = [(0.0, AIM), (0.3, C_PUXA), (0.44, C_PUXA), (0.48, C_SOLTA), (0.66, C_SOLTA), (0.86, ENCAIXA), (1.0, AIM)]
+CHUVA = [(0.0, AIM), (0.3, C_PUXA), (0.44, C_PUXA), (0.48, C_SOLTA), (0.66, C_SOLTA), (1.0, IDLE_P)]
 T_CHUVA = 0.46
 
 
@@ -477,7 +475,7 @@ EVENTS = {'Shoot': {'release_s': _s(21, T_SOLTA), 'grab_s': _s(21, T_PEGA), 'noc
 
 
 # ---- ataque básico: da flecha encaixada puxa até o fim, solta e já busca a próxima (mais curto que o tiro da habilidade)
-BASIC = [(0.0, ENCAIXA), (0.28, FULL), (0.32, SOLTA), (0.46, SOLTA), (0.68, ALJAVA), (0.86, ENCAIXA), (1.0, AIM)]
+BASIC = [(0.0, ENCAIXA), (0.28, FULL), (0.32, SOLTA), (0.46, SOLTA), (0.68, ALJAVA), (0.8, ALJAVA), (1.0, IDLE_P)]
 T_SOLTA_B, T_PEGA_B, T_ENCAIXA_B = 0.30, 0.68, 0.86
 
 

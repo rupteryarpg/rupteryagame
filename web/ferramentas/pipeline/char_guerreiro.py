@@ -528,3 +528,20 @@ def basic2(body, t):
 
 CLIPS = CLIPS + [('Basic1', basic1, 14, False), ('Basic2', basic2, 14, False)]
 EVENTS = dict(EVENTS, Basic1={'hit_s': _s(14, 0.42)}, Basic2={'hit_s': _s(14, 0.42)})
+
+
+# ---- animações do Laboratório (web/public/animacoes, Guerreiros): ataque básico e a suprema
+# Ataque básico: dois cortes de espada da biblioteca, com o golpe no mesmo instante de antes (0,196 s).
+# Suprema (redemoinho): o giro de corpo inteiro "Giro com duas lâminas", com a volta completa tocada duas vezes dentro
+# da janela do giro do jogo (spin_s); os clipes feitos por código acima ficam como referência.
+from lab_clips import trecho as _trecho
+_LAB = 'guerreiros/uma-espada/'
+_E = dict(guarda=idle, emenda=(0.05, 0.10))
+basic1_lab = _trecho(_LAB + 'corte-mao-direita', 0.25, 1.00, 14, ancoras=[(0.53, 0.196)], **_E)
+basic2_lab = _trecho(_LAB + 'combo-duplo', 0.90, 1.60, 14, ancoras=[(1.17, 0.196)], **_E)
+_SP0, _SP1 = _s(SPIN_F, SPIN_T[0]), _s(SPIN_F, SPIN_T[1])
+_SPM = (_SP0 + _SP1) / 2
+spin_lab = _trecho('guerreiros/duas-espadas/giro-duas-laminas', 0.20, 2.30, SPIN_F,
+                   ancoras=[(0.50, _SP0), (1.55, _SPM - 0.004), (0.50, _SPM), (1.55, _SP1)], guarda=idle, emenda=(0.06, 0.18))
+_TROCA = {'Basic1': basic1_lab, 'Basic2': basic2_lab, 'Spin': spin_lab}
+CLIPS = [(n, _TROCA.get(n, f), q, l) for n, f, q, l in CLIPS]
