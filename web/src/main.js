@@ -1526,7 +1526,7 @@ function flechaNaMao() {
   if (heroi.nome === 'Arqueira' && H.vivo && !montado) {
     const a = heroi.anim, clip = a.full || a.cima || (a.mira ? 'Aim' : null);
     if (clip === 'Aim') v = true;
-    else if (EV_MAO[clip]) { const ac = a.a[a.full ? clip : 'U:' + clip], ev = META.Arqueira.clips[clip]; v = ac.time < ev[EV_MAO[clip][0]] || ac.time >= ev[EV_MAO[clip][1]]; }
+    else if (EV_MAO[clip]) { const ac = a.a[a.full ? clip : 'U:' + clip], ev = META.Arqueira.clips[clip]; v = ac.time < ev[EV_MAO[clip][0]]; } // depois do disparo o arco fica vazio (ela volta para a pose base)
   }
   m.visible = v; if (!v) return;
   heroi.g.updateMatrixWorld(true);
