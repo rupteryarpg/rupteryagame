@@ -9,3 +9,4 @@ ferramentas/pipeline/out/
 ferramentas/pipeline/__pycache__/
 *.blend1
 ferramentas/pipeline/out
+servidor/dados.gerados.js
