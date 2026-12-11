@@ -281,7 +281,7 @@ export function criarGuilda(api) {
   }
 
   function barraTopo() {
-    const mostra = (naCacada() || naGuilda()) && !!api.mapa() && !api.viajando() && api.jogando();
+    const mostra = (naCacada() || naGuilda()) && !!api.mapa() && !api.viajando() && api.jogando() && !api.bloqueado();
     barra.hidden = !mostra; if (!mostra) { analisador.hidden = true; return; }
     const gg = g(), r = R.rankDe(gg.pontos);
     barra.classList.toggle('cacada', naCacada());

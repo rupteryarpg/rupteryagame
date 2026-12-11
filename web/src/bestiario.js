@@ -17,7 +17,7 @@ export function progressoFamilia(contagens,familia='mortos_vivos'){
 export function registrarAbate(contagens,tipo,rng=Math.random){
  // Use the existing per-character kill counters, including kills before this update.
  const antes=progressoFamilia(contagens),anterior=numero(contagens[tipo]);
- if(!Object.hasOwn(contagens,tipo)&&!['Esqueleto','Goblin','GoblinFacas','GoblinBruto','Zumbi','Carnical','Necromante'].includes(tipo))return {figurinha:false,liberou:false,drop:null};
+ if(!Object.hasOwn(contagens,tipo)&&!['Esqueleto','Goblin','GoblinFacas','GoblinBruto','Zumbi','Carnical','Necromante','Vampiro'].includes(tipo))return {figurinha:false,liberou:false,drop:null};
  contagens[tipo]=Math.min(Number.MAX_SAFE_INTEGER,anterior+1);
  const depois=progressoFamilia(contagens),especie=depois.especies.find(e=>e.tipo===tipo);
  if(!especie)return {figurinha:false,liberou:false,drop:null};
