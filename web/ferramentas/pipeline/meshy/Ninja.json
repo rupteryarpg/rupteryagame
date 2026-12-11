@@ -1,0 +1,111 @@
+{
+ "fonte": "fonte/Ninja_meshy.glb",
+ "altura": 1.904,
+ "tris": 18000,
+ "textura": 2048,
+ "uv": "xatlas",
+ "lados": {
+  "L": {
+   "ombro": [
+    0.2004,
+    0.0067,
+    1.414
+   ],
+   "cotovelo": [
+    0.4884,
+    0.0067,
+    1.414
+   ],
+   "pulso": [
+    0.8132,
+    0.0067,
+    1.414
+   ],
+   "mao": [
+    0.9,
+    0.0067,
+    1.414
+   ],
+   "quadril": [
+    0.1272,
+    0.0194,
+    0.932
+   ],
+   "joelho": [
+    0.1272,
+    0.0194,
+    0.491
+   ],
+   "tornozelo": [
+    0.1272,
+    0.0194,
+    0.1052
+   ],
+   "bola": [
+    0.1272,
+    -0.1187,
+    0.03
+   ],
+   "dedo": [
+    0.1272,
+    -0.1908,
+    0.02
+   ]
+  }
+ },
+ "espelho": true,
+ "coluna": {
+  "spine_z": 1.0322,
+  "spine1_z": 1.1524,
+  "spine2_z": 1.2827,
+  "neck_z": 1.5032,
+  "head_z": 1.5783,
+  "head_top": 1.864,
+  "y": 0.0067
+ },
+ "torcao": {
+  "L": 0,
+  "R": 0
+ },
+ "bracos": {
+  "ombro": 0.2004,
+  "k": 0.8248
+ },
+ "armas": [
+  {
+   "fonte": "fonte/Tanto_meshy.glb",
+   "tris": 700,
+   "comprimento": 0.55,
+   "pegada": 0.09,
+   "osso": "AdagaR",
+   "mao": "R"
+  },
+  {
+   "fonte": "fonte/Kunai_meshy.glb",
+   "tris": 700,
+   "comprimento": 0.45,
+   "pegada": 0.09,
+   "modo": "ponta+Y",
+   "osso": "AdagaL",
+   "mao": "L"
+  }
+ ],
+ "brilho": {
+  "material": "M_LaminaNinja",
+  "cor": [
+   0.6,
+   0.6,
+   0.6
+  ],
+  "cinza": [
+   0.07,
+   0.38
+  ],
+  "rgb": [
+   0.74,
+   0.78,
+   0.83
+  ],
+  "forca": 0.0
+ }
+}

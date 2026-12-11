@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e1524" />
+    <meta name="description" content="Laboratório de animações de Rupterya: animações por classe, para testar em qualquer herói ou inimigo do jogo." />
+    <link rel="icon" type="image/png" href="../favicon.png" />
+    <title>Laboratório de Animações — Rupterya</title>
+  </head>
+  <body>
+    <div class="lab-shell">
+      <header class="lab-top">
+        <a class="brand" href="../" aria-label="Rupterya, voltar ao jogo">Rupterya</a>
+        <div class="lab-title">
+          <p class="eyebrow">Laboratório</p>
+          <h1>Animações por classe</h1>
+        </div>
+        <a class="back-link" href="../">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18" /></svg>
+          Voltar ao jogo
+        </a>
+      </header>
+
+      <main class="lab-layout">
+        <nav class="lab-nav" aria-label="Classes e animações">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+            <span class="sr-only">Buscar animação</span>
+            <input id="busca" type="search" placeholder="Buscar animação" autocomplete="off" />
+          </label>
+          <div id="classes" class="classes" role="list"></div>
+          <div class="clip-head">
+            <h2 id="clips-titulo">Animações</h2>
+            <span id="clips-conta" class="count"></span>
+          </div>
+          <div id="clips" class="clips" aria-live="polite"></div>
+        </nav>
+
+        <section class="stage" id="viewer" aria-label="Prévia 3D da animação" aria-busy="true">
+          <canvas id="model-canvas" tabindex="0" aria-label="Prévia 3D. Arraste para girar, use a roda do mouse para aproximar."></canvas>
+          <div class="stage-badge"><span aria-hidden="true"></span><output id="badge-clipe">—</output></div>
+          <div class="loading-state" id="loading-state" role="status" aria-live="polite">
+            <span class="spinner" id="loading-spinner" aria-hidden="true"></span>
+            <strong id="loading-title">Carregando o laboratório</strong>
+            <p id="loading-description">Preparando o catálogo e o personagem.</p>
+            <button class="button button-secondary" id="retry-button" type="button" hidden>Tentar novamente</button>
+          </div>
+          <div class="player">
+            <button class="icon-button" id="play" type="button" aria-label="Pausar">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path id="play-icon" d="M8 5v14M16 5v14" /></svg>
+            </button>
+            <input id="linha" type="range" min="0" max="1" step="0.001" value="0" aria-label="Linha do tempo" />
+            <output id="tempo" class="time">0,00 s</output>
+            <label class="speed"><span class="sr-only">Velocidade</span>
+              <select id="velocidade">
+                <option value="0.25">0,25×</option>
+                <option value="0.5">0,5×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1,5×</option>
+                <option value="2">2×</option>
+              </select>
+            </label>
+          </div>
+          <noscript><p class="no-script">Ative o JavaScript para usar o laboratório.</p></noscript>
+        </section>
+
+        <aside class="lab-panel" aria-labelledby="info-nome">
+          <div class="field">
+            <label for="personagem">Ver no personagem</label>
+            <select id="personagem"></select>
+          </div>
+          <label class="toggle-label" for="repetir">
+            <input type="checkbox" id="repetir" checked />
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span>Repetir</span>
+          </label>
+          <label class="toggle-label" for="no-lugar">
+            <input type="checkbox" id="no-lugar" />
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span>Prender no lugar <small>(tira o deslocamento)</small></span>
+          </label>
+          <label class="toggle-label" for="sem-arma">
+            <input type="checkbox" id="sem-arma" />
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span>Esconder a arma</span>
+          </label>
+          <label class="toggle-label" for="girar">
+            <input type="checkbox" id="girar" />
+            <span class="toggle-track" aria-hidden="true"></span>
+            <span>Girar a câmera</span>
+          </label>
+          <button class="button button-secondary" id="reset-camera" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 9a8 8 0 1 1-.2 6" /></svg>
+            Redefinir câmera
+          </button>
+
+          <section class="info" aria-live="polite">
+            <p class="eyebrow" id="info-classe">—</p>
+            <h2 id="info-nome">Escolha uma animação</h2>
+            <dl id="info-dados"></dl>
+            <div class="info-actions">
+              <button class="button button-primary" id="copiar" type="button" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>
+                <span id="copiar-texto">Copiar caminho</span>
+              </button>
+              <a class="download-link" id="baixar" href="#" download hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg>
+                Baixar o clipe (.glb)
+              </a>
+            </div>
+          </section>
+          <p class="detail-note">Todas as animações usam o esqueleto do jogo, então qualquer uma pode ir para qualquer personagem: herói ou NPC.</p>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="../src/laboratorio.js"></script>
+  </body>
+</html>

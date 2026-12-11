@@ -1,0 +1,99 @@
+{
+ "fonte": "fonte/Guerreiro_meshy.glb",
+ "altura": 1.8223,
+ "tris": 18000,
+ "textura": 2048,
+ "uv": "xatlas",
+ "lados": {
+  "L": {
+   "ombro": [
+    0.2004,
+    0.0226,
+    1.4026
+   ],
+   "cotovelo": [
+    0.4864,
+    0.0226,
+    1.4026
+   ],
+   "pulso": [
+    0.8088,
+    0.0226,
+    1.4026
+   ],
+   "mao": [
+    0.9,
+    0.0226,
+    1.4026
+   ],
+   "quadril": [
+    0.1298,
+    0.0167,
+    0.932
+   ],
+   "joelho": [
+    0.1298,
+    0.0167,
+    0.491
+   ],
+   "tornozelo": [
+    0.1298,
+    0.0167,
+    0.1052
+   ],
+   "bola": [
+    0.1298,
+    -0.1228,
+    0.03
+   ],
+   "dedo": [
+    0.1298,
+    -0.1958,
+    0.02
+   ]
+  }
+ },
+ "espelho": true,
+ "coluna": {
+  "spine_z": 1.0322,
+  "spine1_z": 1.1524,
+  "spine2_z": 1.2827,
+  "neck_z": 1.5032,
+  "head_z": 1.5783,
+  "head_top": 1.864,
+  "y": 0.0226
+ },
+ "torcao": {
+  "L": 0,
+  "R": 0
+ },
+ "bracos": {
+  "ombro": 0.2004,
+  "k": 0.8668
+ },
+ "armas": [
+  {
+   "fonte": "fonte/Espada_meshy.glb",
+   "tris": 900,
+   "comprimento": 1.1,
+   "pegada": 0.115,
+   "osso": "Espada",
+   "mao": "R"
+  },
+  {
+   "fonte": "fonte/Escudo_meshy.glb",
+   "tris": 1100,
+   "comprimento": 0.85,
+   "pegada": 0.425,
+   "centrar": false,
+   "modo": "escudo",
+   "fora": [
+    0.075,
+    0,
+    0
+   ],
+   "osso": "Escudo",
+   "mao": "L"
+  }
+ ]
+}

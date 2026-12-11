@@ -1,0 +1,100 @@
+{
+ "fonte": "fonte/Druida_meshy.glb",
+ "altura": 1.8305,
+ "tris": 18000,
+ "textura": 2048,
+ "uv": "xatlas",
+ "lados": {
+  "L": {
+   "ombro": [
+    0.2004,
+    0.0058,
+    1.4136
+   ],
+   "cotovelo": [
+    0.4859,
+    0.0058,
+    1.4136
+   ],
+   "pulso": [
+    0.8078,
+    0.0058,
+    1.4136
+   ],
+   "mao": [
+    0.9,
+    0.0058,
+    1.4136
+   ],
+   "quadril": [
+    0.1284,
+    0.0168,
+    0.932
+   ],
+   "joelho": [
+    0.1284,
+    0.0168,
+    0.491
+   ],
+   "tornozelo": [
+    0.1284,
+    0.0168,
+    0.1052
+   ],
+   "bola": [
+    0.1284,
+    -0.1165,
+    0.03
+   ],
+   "dedo": [
+    0.1284,
+    -0.1853,
+    0.02
+   ]
+  }
+ },
+ "espelho": true,
+ "coluna": {
+  "spine_z": 1.0322,
+  "spine1_z": 1.1524,
+  "spine2_z": 1.2827,
+  "neck_z": 1.5032,
+  "head_z": 1.5783,
+  "head_top": 1.864,
+  "y": 0.0058
+ },
+ "torcao": {
+  "L": 0,
+  "R": 0
+ },
+ "bracos": {
+  "ombro": 0.2004,
+  "k": 0.8764
+ },
+ "armas": [
+  {
+   "fonte": "fonte/Cajado_Druida_meshy.glb",
+   "tris": 1600,
+   "comprimento": 1.9,
+   "pegada": 1.05,
+   "osso": "Cajado",
+   "mao": "R",
+   "cristal": "verde"
+  }
+ ],
+ "brilho": {
+  "material": "M_Natureza",
+  "cor": [
+   0.62,
+   0.9,
+   0.68
+  ],
+  "tol": 0.25,
+  "rgb": [
+   0.55,
+   1.0,
+   0.7
+  ],
+  "forca": 1.0
+ }
+}

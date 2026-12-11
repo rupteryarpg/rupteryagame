@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vercel/
+.env*.local
+# GLB sem compressão exportados do Blender (entrada do "npm run modelos")
+modelos_fonte/
+# saídas do pipeline do Blender
+ferramentas/pipeline/out/
+ferramentas/pipeline/__pycache__/
+*.blend1
+ferramentas/pipeline/out
+# GLB originais do Meshy (pesados): ficam fora do git; o pipeline usa meshy/<Nome>_base.glb
+ferramentas/pipeline/meshy/fonte/

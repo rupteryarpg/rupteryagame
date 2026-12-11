@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0e1524" />
+    <meta name="description" content="Veja o Monge de Rupterya em 3D. Gire o modelo usado no jogo, aproxime a câmera e confira suas animações." />
+    <title>Monge — Rupterya</title>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="../" aria-label="Rupterya, voltar ao jogo">Rupterya</a>
+        <a class="back-link" href="../">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5-7 7 7 7M3 12h18" /></svg>
+          Voltar ao jogo
+        </a>
+      </header>
+
+      <main class="viewer-layout">
+        <section class="stage" id="viewer" aria-label="Visualização 3D do Monge" aria-busy="true">
+          <canvas id="model-canvas" tabindex="0" aria-label="Monge em 3D. Arraste para girar, use a roda do mouse para aproximar. No teclado, use as setas e as teclas mais e menos."></canvas>
+          <div class="stage-badge"><span aria-hidden="true"></span>Modelo do jogo</div>
+          <div class="loading-state" id="loading-state" role="status" aria-live="polite">
+            <span class="spinner" id="loading-spinner" aria-hidden="true"></span>
+            <strong id="loading-title">Carregando o Monge</strong>
+            <p id="loading-description">Preparando o modelo e suas cores.</p>
+            <button class="button button-secondary" id="retry-button" type="button" hidden>Tentar novamente</button>
+          </div>
+          <div class="stage-footer">
+            <span>Luz de estúdio</span>
+            <output id="animation-badge" aria-label="Animação em exibição">Idle</output>
+          </div>
+          <noscript><p class="no-script">Ative o JavaScript para visualizar o Monge em 3D.</p></noscript>
+        </section>
+
+        <aside class="control-panel" aria-labelledby="character-title">
+          <div>
+            <p class="eyebrow">Rupterya · Personagens</p>
+            <h1 id="character-title">Monge</h1>
+            <p class="intro">Veja de perto o personagem usado no jogo.</p>
+          </div>
+
+          <p class="instructions">Arraste para girar. Use a roda do mouse ou dois dedos para aproximar e afastar.</p>
+
+          <fieldset id="viewer-controls" disabled>
+            <legend class="sr-only">Controles do modelo</legend>
+            <div class="field">
+              <label for="animation-select">Animação</label>
+              <select id="animation-select"><option>Carregando…</option></select>
+            </div>
+            <button class="button button-primary" id="pause-button" type="button" aria-label="Pausar animação">
+              <svg id="pause-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg>
+              <span id="pause-label">Pausar</span>
+            </button>
+            <label class="toggle-label" for="auto-rotate">
+              <input type="checkbox" id="auto-rotate" />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span>Girar automaticamente</span>
+            </label>
+            <button class="button button-secondary" id="reset-camera" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 9a8 8 0 1 1-.2 6" /></svg>
+              Redefinir câmera
+            </button>
+          </fieldset>
+
+          <p class="detail-note">As animações se repetem para facilitar a inspeção. Você pode pausá-las em qualquer momento.</p>
+          <div class="download-section">
+            <a class="download-link" href="./Monge.glb" download="Monge.glb">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" /></svg>
+              Baixar modelo 3D (.glb)
+            </a>
+            <p>Arquivo com textura e animações.</p>
+          </div>
+          <p class="keyboard-hint">Com o modelo em foco, as setas giram a câmera e <kbd>+</kbd> / <kbd>−</kbd> ajustam a distância.</p>
+        </aside>
+      </main>
+    </div>
+    <script type="module" src="../src/monge-viewer.js"></script>
+  </body>
+</html>
