@@ -533,6 +533,60 @@ DIE_N = [(0.0, dict(wanims.IDLE_P)),
          (1.0, dict(pitch=-86, hy=0.36, hipL=6, hipR=10, kneeL=18, kneeR=24, lean=0, head=10, armL=24, downL=18, elbowL=18, armR=26, downR=16,
                     elbowR=20, abdL=8, abdR=8))]
 
+# ================================================================== Vampiro (hemomante, sem cajado)
+VV = dict(hip=3, knee=6, ankle=2, abd=5, lean=3, armL=14, downL=66, elbowL=38, armR=14, downR=66, elbowR=38, twistL=-20, twistR=-20,
+          shrug=3)
+
+
+def clips_vampiro():
+    """Vampiro do Meshy: postura ereta com as garras abertas. O ataque (lança de sangue) e a conjuração (poça de sangue)
+    vêm do Laboratório (magos/sem-cajado), com as mãos; parada, andar e o surgir do chão são feitos por código."""
+    from lab_clips import trecho
+    base = hunch(VV)
+    base.update(head=-2, neck=0)
+
+    def idle(body, t):
+        c, s = math.cos(2 * math.pi * t), math.sin(2 * math.pi * t)
+        p = dict(base)
+        p.update(lean=base['lean'] + 1.2 * s, head=base['head'] - 1.0 * s, headYaw=5 * c, shrugL=base['shrugL'] - 1.5 * s,
+                 shrugR=base['shrugR'] - 1.5 * s, elbowL=base['elbowL'] + 5 * s, elbowR=base['elbowR'] - 5 * s,
+                 armL=base['armL'] + 2 * c, armR=base['armR'] - 2 * c, roll=1.0 * c)
+        p['hz'] = body.plant(dict(WBASE, **p))
+        return body.pose(p)
+
+    def walk(body, t):
+        c, s = math.cos(2 * math.pi * t), math.sin(2 * math.pi * t)
+        p = dict(base)
+        for sd, ph in (('L', 0.0), ('R', 0.5)):
+            tt = t + ph
+            p['hip' + sd] = WALK['hip'](tt) * 0.9 + base['hipL']
+            p['knee' + sd] = WALK['knee'](tt) + base['kneeL'] * 0.8
+            p['ankle' + sd] = WALK['ankle'](tt) + base['ankleL'] * 0.5
+            p['toe' + sd] = WALK['toe'](tt)
+        p.update(armL=base['armL'] - 8 * c, armR=base['armR'] + 8 * c, lean=base['lean'] + 3, head=base['head'] - 2,
+                 yaw=-5 * c, twist=7 * c, roll=-2 * s, side=1.5 * s, headYaw=-3 * c)
+        p['hz'] = body.plant(dict(WBASE, **p))
+        return body.pose(p)
+
+    # surge do chão com os braços cruzados no peito e abre as garras
+    X_ = dict(armL=62, downL=58, elbowL=118, armR=62, downR=58, elbowR=118, twistL=40, twistR=40)
+    RISE = [(0.0, dict(base, **X_, head=-24, lean=0, lift=-2.1)), (0.5, dict(base, **X_, head=-16, lean=0, lift=-0.9)),
+            (0.78, dict(base, **X_, head=-4, lean=1, lift=0.0)), (0.9, dict(base, armL=30, downL=40, elbowL=40, armR=30, downR=40, elbowR=40)),
+            (1.0, dict(base))]
+    A = 'magos/sem-cajado/'
+    g = dict(guarda=idle)
+    ATK_F, ATK_S = 30, 0.5
+    attack = trecho(A + 'feitico-rapido', 0.38, 1.5, ATK_F, ancoras=[(0.92, ATK_S)], emenda=(0.08, 0.2), **g)
+    CAST_F, CAST_S = 42, 0.78
+    cast = trecho(A + 'feitico-invocar-do-alto', 0.42, 1.95, CAST_F, ancoras=[(1.23, CAST_S)], emenda=(0.1, 0.25), **g)
+    hit = trecho('comum/todos/dano', 0.15, 0.8, 14, emenda=(0.04, 0.12), **g)
+    die = trecho('comum/todos/morte-para-tras', 0.0, 2.2, 42, solto=True, emenda=(0.08, 0.0), **g)
+    clips = [('Rise', lambda b, t: kpose(b, RISE, t), 50, False), ('Idle', idle, 72, True), ('Walk', walk, 30, True),
+             ('Attack', attack, ATK_F, False), ('Cast', cast, CAST_F, False), ('Hit', hit, 14, False), ('Die', die, 42, False)]
+    ev = {'Rise': {'rise_out_m': 0.0}, 'Attack': {'release_s': ATK_S, 'range_m': 9.0}, 'Cast': {'cast_s': CAST_S}}
+    return clips, ev
+
+
 # ================================================================== registro
 BUILDERS = {
     'Zumbi': (build_zumbi, S_Z, PAL_Z, FLAT_Z, {}, clips_zumbi),
@@ -541,7 +595,38 @@ BUILDERS = {
 }
 
 
+# Monstros feitos no Meshy 7.5 (meshy_prep.py): malha, textura e arma em meshy/<Nome>_base.glb; esqueleto e pegada
+# medidos no modelo (meshy/<Nome>_ajuste.json). Os build_* acima são os bonecos feitos por código (o Zumbi ainda usa).
+MESHY_MONSTROS = {
+    'Carnical': dict(clips=clips_carnical, pesos={}),
+    # túnica aberta na frente e capa: como o manto do Mago (o pano segue o quadril e só em parte as pernas)
+    'Necromante': dict(clips=clips_necro, pesos={'manto': {}}, arma='Staff', soquete='StaffTip', tom=(0.04, 0.8, 1.15)),
+    # calça e bota ficam com os pesos automáticos em qualquer altura (perto do eixo da perna); o resto do pano é a capa
+    'Vampiro': dict(clips=clips_vampiro, pesos={'manto': dict(r0=0.105, r1=0.135, z0=1.0, z1=1.1, capa_y0=0.1, capa_y1=0.17,
+                                                             capa_k=0.3, manga_x=9.0, chapeu_dz=0.14)},
+                    tom=(0.09, 0.8, 1.2)),
+}
+
+
 def get(name):
+    import os
+    from meshy_heroi import MD, ajuste
+    if name in MESHY_MONSTROS and os.path.exists(os.path.join(MD, name + '_ajuste.json')):
+        cfg = MESHY_MONSTROS[name]
+        aj = ajuste(name)
+        S = dict(aj['S'])
+        ns = SimpleNamespace(NAME=name, MESHY=name, MESHY_TEXTURA=512, MESHY_PESOS=cfg['pesos'], S=S, PAL={}, FLAT=set(), GLOW={},
+                             EXTRA_BONES=[], INFO=dict(sockets={}))
+        if cfg.get('arma'):
+            ar = aj['armas'][cfg['arma']]
+            G = np.array(ar['grip'])
+            ns.EXTRA_BONES = [(cfg['arma'], tuple(G), tuple(G + np.array([0, -0.25, 0])), 'RightHand')]
+            ns.INFO = dict(grip=G, sockets={cfg['soquete']: (cfg['arma'], tuple(ar['orb']))})
+        if cfg.get('tom'):
+            ns.MESHY_TOM = cfg['tom']
+        ns.BODY = lambda: Pose(S)
+        ns.CLIPS, ns.EVENTS = cfg['clips']()
+        return ns
     fn, S, pal, flat, glow, clips = BUILDERS[name]
     ns = SimpleNamespace(NAME=name, S=S, PAL=pal, FLAT=flat, GLOW=glow, EXTRA_BONES=[])
 

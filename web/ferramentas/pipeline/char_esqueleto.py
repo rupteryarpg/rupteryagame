@@ -26,6 +26,24 @@ EXTRA_BONES = []
 SKULL_C = np.array([0.0, -0.005, 1.668])
 G = grip_point(S, -1, 1.0)
 SWORD = 0.84
+# O Esqueleto do jogo é o modelo feito no Meshy 7.5 (meshy_prep.py): malha, textura e espada em meshy/Esqueleto_base.glb;
+# esqueleto e pegada medidos nele (meshy/Esqueleto_ajuste.json). O build() mais abaixo é o boneco feito por código (não é
+# mais usado). O crânio continua num osso próprio ('Cranio', filho da cabeça) para cair na morte.
+MESHY = 'Esqueleto'
+MESHY_TEXTURA = 512
+from meshy_heroi import ajuste as _ajuste
+_AJ = _ajuste('Esqueleto')
+S_CODIGO = S
+S = dict(_AJ['S'])
+_ARMA = _AJ['armas']['Weapon']
+G = np.array(_ARMA['grip'])
+SWORD = float(np.linalg.norm(np.array(_ARMA['ponta']) - G))
+SKULL_C = np.array([0.0, S.get('arm_y', 0.0) - 0.03, S['head_z'] + 0.12])
+EXTRA_BONES = [('Weapon', tuple(G), tuple(G + np.array([0, -0.25, 0])), 'RightHand'),
+               ('Cranio', tuple(SKULL_C), tuple(SKULL_C + np.array([0, 0, 0.15])), 'Head')]
+INFO = dict(grip=G, sockets={'WeaponTip': ('Weapon', tuple(_ARMA['ponta'])),
+                             'EyeSocket': ('Cranio', tuple(SKULL_C + np.array([0, -0.14, 0.0])))})
+MESHY_PESOS = {'mover': [('Head', 'Cranio')]}
 
 
 def build():

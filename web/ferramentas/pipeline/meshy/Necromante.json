@@ -1,0 +1,95 @@
+{
+ "fonte": "fonte/Necromante_meshy.glb",
+ "altura": 1.8879,
+ "tris": 9000,
+ "textura": 2048,
+ "uv": "xatlas",
+ "lados": {
+  "L": {
+   "ombro": [
+    0.2004,
+    -0.0089,
+    1.435
+   ],
+   "cotovelo": [
+    0.4556,
+    -0.0089,
+    1.435
+   ],
+   "pulso": [
+    0.7434,
+    -0.0089,
+    1.435
+   ],
+   "mao": [
+    0.96,
+    -0.0089,
+    1.435
+   ],
+   "quadril": [
+    0.1293,
+    -0.0511,
+    0.932
+   ],
+   "joelho": [
+    0.1293,
+    -0.0511,
+    0.491
+   ],
+   "tornozelo": [
+    0.1293,
+    -0.0511,
+    0.1052
+   ],
+   "bola": [
+    0.1293,
+    -0.1764,
+    0.03
+   ],
+   "dedo": [
+    0.1293,
+    -0.24,
+    0.02
+   ]
+  }
+ },
+ "espelho": true,
+ "coluna": {
+  "spine_z": 1.0322,
+  "spine1_z": 1.1524,
+  "spine2_z": 1.2827,
+  "neck_z": 1.5032,
+  "head_z": 1.5783,
+  "head_top": 1.8879,
+  "y": -0.0089
+ },
+ "torcao": {
+  "L": 0,
+  "R": 0
+ },
+ "bracos": {
+  "ombro": 0.2004,
+  "k": 0.9024
+ },
+ "armas": [
+  {
+   "fonte": "fonte/CajadoNecro_meshy.glb",
+   "tris": 900,
+   "comprimento": 2.0,
+   "pegada": 1.1,
+   "osso": "Staff",
+   "mao": "R"
+  }
+ ],
+ "punho": {
+  "lado": "R",
+  "nos": 0.85,
+  "raio": 0.04,
+  "angulo": 160,
+  "y": [
+   -0.09,
+   0.12
+  ],
+  "y_pegada": 0.01
+ }
+}

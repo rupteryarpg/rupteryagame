@@ -236,7 +236,8 @@ def contact(names, out, cols=8, t=160):
 QUADRO = {'Mago': (32, 0.17, 1.65, 0.26), 'Cowboy': (-22, 0.11, 1.5), 'Monge': (-24, 0.10, 1.38), 'Esqueleto': (18, 0.0, 1.12),
           'Guerreiro': (-22, 0.15, 1.62), 'Arqueira': (24, 0.09, 1.42), 'Druida': (28, 0.2, 1.9), 'Ninja': (-24, 0.1, 1.45),
           'Goblin': (20, 0.13, 1.7), 'GoblinFacas': (-20, 0.13, 1.7), 'GoblinBruto': (18, 0.12, 1.85),
-          'Zumbi': (20, 0.03, 1.3), 'Carnical': (-20, 0.09, 1.32), 'Necromante': (18, 0.1, 1.5)}
+          'Zumbi': (20, 0.03, 1.3), 'Carnical': (-20, 0.09, 1.32), 'Necromante': (18, 0.1, 1.5),
+          'Vampiro': (-20, 0.1, 1.45)}
 # ajustes de um retrato: altura (graus) e força da luz da frente e altura da câmera; a aba larga do chapéu do Mago do
 # Meshy cobre o rosto, então a luz e a câmera descem
 RETRATO_EXTRA = {'Mago': {'luz': 4, 'forca': 3.6, 'el': -3}}

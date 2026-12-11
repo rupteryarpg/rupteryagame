@@ -245,6 +245,12 @@ def montar(M, nome, ao, extra):
             W[i] = 0.0
             W[i, ix['Corda' if np.linalg.norm(V[i] - nock) < 0.05 else 'Arco']] = 1.0
         print('arco: %d vértices, corda: %d' % (len(arco), len(corda)))
+    for mv in cfg.get('mover', []):
+        # peso de um osso do corpo passa inteiro para um osso extra (o crânio do Esqueleto cai na morte): mv = (de, para)
+        de, para = ix[mv[0]], ix[mv[1]]
+        W[:, para] += W[:, de]
+        W[:, de] = 0.0
+        print('mover: %d vértices de %s para %s' % (int((W[:, para] > 0).sum()), mv[0], mv[1]))
     # sem peso: osso do corpo mais perto (pela cabeça do osso)
     vazio = W.sum(1) < 1e-6
     if vazio.any():

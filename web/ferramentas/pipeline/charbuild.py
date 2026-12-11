@@ -13,7 +13,8 @@ from ramp import Ramp
 REG = {'Mago': 'char_mago', 'Cowboy': 'char_cowboy', 'Goblin': 'char_goblin', 'GoblinBruto': 'char_goblin',
        'GoblinFacas': 'char_goblin', 'Esqueleto': 'char_esqueleto', 'Monge': 'char_monge',
        'Guerreiro': 'char_guerreiro', 'Arqueira': 'char_arqueira', 'Druida': 'char_druida',
-       'Ninja': 'char_ninja', 'Zumbi': 'char_mortos', 'Carnical': 'char_mortos', 'Necromante': 'char_mortos'}
+       'Ninja': 'char_ninja', 'Zumbi': 'char_mortos', 'Carnical': 'char_mortos', 'Necromante': 'char_mortos',
+       'Vampiro': 'char_mortos'}
 
 
 def load_module(name):
@@ -271,6 +272,23 @@ def main(name, quick=False):
                 if img.size[0] > tam:
                     img.scale(tam, tam)
             mesh.data.polygons.foreach_set('use_smooth', [True] * len(mesh.data.polygons))
+            # tom da textura no jogo: (piso, gama, saturação). Roupa preta do Meshy some no escuro das criptas; o piso
+            # deixa o preto no mesmo nível do dos heróis (Ninja e Mago ficam por volta de 30 a 40 em 255)
+            tom = getattr(M, 'MESHY_TOM', None)
+            if tom:
+                import numpy as np
+                piso, gama, sat = tom
+                for img in bpy.data.images:
+                    if not img.size[0] or not img.has_data:
+                        continue
+                    px = np.empty(img.size[0] * img.size[1] * 4, dtype=np.float32)
+                    img.pixels.foreach_get(px)
+                    c = px.reshape(-1, 4)
+                    rgb = piso + (1 - piso) * np.power(np.clip(c[:, :3], 0, 1), gama)
+                    lum = rgb.mean(axis=1, keepdims=True)
+                    c[:, :3] = np.clip(lum + (rgb - lum) * sat, 0, 1)
+                    img.pixels.foreach_set(c.ravel())
+                    img.update()
         bpy.ops.export_scene.gltf(
             filepath=web, export_format='GLB', export_animations=True, export_animation_mode='ACTIONS',
             export_force_sampling=True, export_def_bones=False, export_skins=True, export_yup=True, export_apply=False,
