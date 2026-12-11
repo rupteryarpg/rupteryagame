@@ -1,6 +1,7 @@
 """Item kit in Blender: python3 itensbuild.py export | icons [names...] | portraits
 export    -> out/itens/ItensKit.{glb,fbx,blend}, ItensPalette.png, ItensKit.json, ItensKit_web.json
 icons     -> out/itens/icons/<name>.png (256 px, transparent, Synty-style 3/4 view) + out/itens/icons_sheet.png
+             (os ícones listados em meshy/icones_meshy.json são das armas do Meshy: ver icones_meshy.py)
 portraits [names] -> out/itens/icons/Retrato_<Nome>.png (bust portraits of the heroes, the skeleton, the goblins and the undead)"""
 import sys, os, json, math, base64
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -193,7 +194,11 @@ def glow_boost(k=3.0, flat=False):
 
 
 def icons(names=None):
+    # os ícones das armas vêm dos modelos do Meshy (icones_meshy.py): só são refeitos do kit se pedidos pelo nome
+    lista = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'meshy', 'icones_meshy.json')
+    do_meshy = set(json.load(open(lista))) if os.path.exists(lista) and not names else set()
     sc, objs, cat, png = build_items(names)
+    objs = {n: o for n, o in objs.items() if n not in do_meshy}
     glow_boost(1.0, flat=True)
     cam = studio(sc, samples=int(os.environ.get('SAMPLES', 40)))
     for o in objs.values():
