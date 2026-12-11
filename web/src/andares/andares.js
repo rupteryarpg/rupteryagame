@@ -69,7 +69,6 @@ export function criarAndares(api) {
     avisoPortao() { const a = andarAtual(); return `O portão está trancado: derrote ${a ? a.chefe.nome : 'o chefe do andar'} para descer.`; },
     // ganchos do inimigo
     aoCriar(e, saida, op) {
-      if (e.tipo === 'Vampiro' && e.mat) e.mat.color.set('#ff8a8a');
       if (!op?.chefe) return;
       const a = andarAtual(), def = a?.chefe || {nome:'Chefe'}, m = R.multChefe(def);
       e.chefe = def;
@@ -77,7 +76,7 @@ export function criarAndares(api) {
       e.vida = e.max = Math.round(e.max * m.vida); e.danoAtaque = Math.round(e.danoAtaque * m.dano);
       e.armadura = e.armadura * m.armadura; e.xp = Math.round(e.xp * m.xp);
       e.escala = m.escala; e.g.scale.setScalar(e.escala);
-      if (e.mat && e.tipo !== 'Vampiro') e.mat.color.set(def.final ? '#c9b7ff' : '#ffe2a6');
+      if (e.mat) e.mat.color.set(def.final ? '#c9b7ff' : '#ffe2a6');
     },
     aoMatar(e) {
       if (!e.chefe) return;
