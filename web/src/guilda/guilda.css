@@ -1,0 +1,70 @@
+#rpGuildaMundo[hidden],#rpGuilda[hidden],#rpGBarra[hidden],#rpGAnalisador[hidden],#rpGBag[hidden],#rpGuildaMundo [hidden],#rpGBarra [hidden]{display:none!important}
+#rpGuildaMundo{position:fixed;inset:0;z-index:2;pointer-events:none}
+#rpGuildaMundo .rp-g-balcao{position:absolute;transform:translate(-50%,-100%);display:flex;align-items:center;gap:8px;padding:6px 11px;pointer-events:auto;border:1px solid #e0b445;border-radius:8px;background:linear-gradient(#6e2426,#3f1416);color:#fff0ce;box-shadow:0 2px 8px #000a;white-space:nowrap;text-align:left;cursor:pointer}
+#rpGuildaMundo .rp-g-balcao.borda{opacity:.88}
+#rpGuildaMundo .rp-g-balcao:hover{border-color:#ffe6aa;background:#842c2e}
+#rpGuildaMundo .rp-g-selo{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#e0b445;color:#4a1416;font-weight:900}
+#rpGuildaMundo b{display:block;font:800 14px/1.1 "Alegreya Sans",sans-serif}
+#rpGuildaMundo small{display:block;font:500 11px/1.1 "Alegreya Sans",sans-serif;color:#f0cf98}
+
+#rpGuilda,#rpGBag{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:14px;background:#0d0806c4}
+.rp-g-janela{box-sizing:border-box;width:min(680px,100%);max-height:min(720px,90vh);display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(135deg,#4a2c20,#2c1a13 65%,#22140f);border:2px solid #c9a15a;border-radius:12px;box-shadow:inset 0 0 0 3px #4e2a1c,inset 0 0 0 4px #d6ad66,0 20px 60px #000b;color:#fff0ce;padding:13px;font-family:"Alegreya Sans",sans-serif}
+.rp-g-janela header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:4px 4px 10px;border-bottom:1px solid #8d6a3e}
+.rp-g-janela header small{font:800 10px "Alegreya Sans",sans-serif;color:#d1a96a;letter-spacing:2px}
+.rp-g-janela h2{font:600 30px/1 "Grenze Gotisch",Georgia,serif;color:#f7d79c;margin:4px 0}
+.rp-g-janela header p{margin:0;font-size:13px;color:#e5cfa6}
+.rp-g-janela h3{margin:12px 4px 6px;font:800 14px "Alegreya Sans",sans-serif;color:#f1cf8f;display:flex;align-items:center;gap:8px}
+.rp-g-janela h3 small{font-weight:500;color:#c9b089}
+.rp-g-janela button{min-height:32px;border-radius:6px;background:linear-gradient(#80563a,#523627);border:1px solid #c9a15a;color:#fff1c9;padding:4px 11px;font:800 13px "Alegreya Sans",sans-serif;cursor:pointer}
+.rp-g-janela button:hover:not(:disabled){background:#8f6340;border-color:#ffe1a1}
+.rp-g-janela button:disabled{opacity:.45;cursor:not-allowed}
+.rp-g-janela button.prim{background:linear-gradient(#3f8a4a,#25592d);border-color:#9fe0a0}
+.rp-g-janela .rp-g-mini{min-height:24px;padding:2px 8px;font-size:11px}
+.rp-g-fechar{width:34px;font:800 23px/1 sans-serif!important}
+.rp-g-rank{color:var(--cor);font-weight:800}
+.rp-g-ouro{color:#ffdb78}
+.rp-g-abas{display:flex;gap:6px;padding:10px 2px 4px}
+.rp-g-abas button{flex:1}
+.rp-g-abas button.on{background:linear-gradient(#a8743f,#6d4729);border-color:#ffe1a1;color:#fff}
+.rp-g-corpo{overflow:auto;min-height:0;padding:2px;scrollbar-color:#a58650 #2c1a13}
+.rp-g-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;margin:6px 0;border:1px solid #6b4b30;border-radius:8px;background:#ffffff0a}
+.rp-g-item.pronto{border-color:#9fe0a0;background:#3f8a4a22}
+.rp-g-item>div:first-child{min-width:0;flex:1}
+.rp-g-item b{display:block;font-size:15px}
+.rp-g-item small{display:block;color:#d7c09a;font-size:12px;margin-top:2px}
+.rp-g-item .rp-g-obs{color:#a9d6ff}
+.rp-g-item .rp-g-alerta{color:#ff9a8a}
+.rp-g-botoes{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rp-g-barra{position:relative;display:block;height:16px;margin-top:6px;border-radius:8px;background:#0006;border:1px solid #6b4b30;overflow:hidden}
+.rp-g-barra i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#c8963e,#f0c34e)}
+.rp-g-barra em{position:relative;display:block;text-align:center;font:800 11px/16px "Alegreya Sans",sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.rp-g-dica{margin:6px 4px;font-size:13px;color:#d9c39b}
+.rp-g-msg{min-height:18px;margin:8px 4px 0;font-size:13px;color:#b9f0b0}
+.rp-g-msg.erro{color:#ff9a8a}
+.rp-g-ranks{list-style:none;margin:6px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
+.rp-g-ranks li{padding:6px 8px;border:1px solid #6b4b30;border-radius:7px;background:#0003}
+.rp-g-ranks li.on{border-color:#ffe1a1;background:#ffffff14}
+.rp-g-ranks small{display:block;font-size:11px;color:#c9b089}
+.rp-g-resumo{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:3px 10px;margin:4px 6px;font-size:13px}
+.rp-g-resumo dt{color:#c9b089}
+.rp-g-resumo dd{margin:0;font-weight:800;color:#fff0ce}
+
+.rp-g-slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:5px;padding:2px 4px}
+.rp-g-slot{position:relative;aspect-ratio:1;min-height:0!important;padding:3px!important;display:grid;place-items:center;background:#0005!important;border:1px solid #7a5a38!important}
+.rp-g-slot.vazio{opacity:.6}
+.rp-g-slot .ic{width:100%;height:100%}
+.rp-g-slot em{position:absolute;right:3px;bottom:1px;font:800 11px sans-serif;font-style:normal;color:#fff;text-shadow:0 1px 2px #000}
+.rp-g-slot .risco{position:absolute;left:3px;top:1px;font:900 12px sans-serif;font-style:normal;color:#ffb14a;text-shadow:0 1px 2px #000}
+.rp-g-slot.incomum{border-color:#5fbf6a!important}.rp-g-slot.raro{border-color:#5a8cff!important}.rp-g-slot.epico{border-color:#b46cff!important}.rp-g-slot.lendario{border-color:#ffb14a!important}
+#rpGBag .rp-g-mochila{max-height:40vh;overflow:auto}
+
+#rpGBarra{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid #c9a15a;border-radius:20px;background:#2c1a13e6;color:#fff0ce;font:600 13px "Alegreya Sans",sans-serif;box-shadow:0 2px 10px #0008;white-space:nowrap;max-width:calc(100vw - 16px)}
+#rpGBarra button{min-height:26px;padding:2px 10px;border-radius:13px;background:linear-gradient(#80563a,#523627);border:1px solid #c9a15a;color:#fff1c9;font:800 12px "Alegreya Sans",sans-serif;cursor:pointer}
+#rpGBarra button:disabled{opacity:.5;cursor:not-allowed}
+#rpGBarra .rp-g-seguro{color:#8dffb0}
+#rpGBarra .rp-g-livre{color:#bfe6ff}
+#rpGAnalisador{position:fixed;top:48px;left:50%;transform:translateX(-50%);z-index:30;width:min(360px,calc(100vw - 16px));box-sizing:border-box;padding:8px 10px;border:1px solid #c9a15a;border-radius:10px;background:#2c1a13ee;color:#fff0ce;font-family:"Alegreya Sans",sans-serif;box-shadow:0 4px 16px #0009}
+#rpGAnalisador header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+#rpGAnalisador header button{min-height:22px;padding:1px 8px;border-radius:5px;background:#523627;border:1px solid #c9a15a;color:#fff1c9;font:700 11px sans-serif;cursor:pointer}
+#rpGAnalisador p{margin:4px 0;font-size:13px;color:#d9c39b}
+@media (max-width:560px){#rpGBarra{top:auto;bottom:calc(var(--rp-barra-baixo,150px));font-size:12px}#rpGAnalisador{top:auto;bottom:calc(var(--rp-barra-baixo,150px) + 42px)}.rp-g-resumo{grid-template-columns:auto 1fr}}

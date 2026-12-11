@@ -37,6 +37,8 @@ node --test scripts/test-account.mjs scripts/test-account-recovery.mjs scripts/t
 node repair-dev-menu.cjs
 node --test scripts/test-dev-menu.mjs
 node patch-staff-test.cjs
+node patch-guilda.cjs
+node --test scripts/test-guilda.mjs
 node --check src/main.js
 node --check src/online/account.js
 node --check src/mod-menu.js

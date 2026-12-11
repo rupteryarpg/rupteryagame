@@ -4,8 +4,9 @@ import {catalogoLoja,precoLoja,comprarLoja} from './lojas-economia.js';
 import './lojas.css';
 export function criarLojas(api){
  const shops=[
-  {id:'pocoes',peca:'SM_Prop_Market_Stall_03',nome:'Loja de Poções',sub:'Alquimia · recuperação',dx:1.9,dz:0,y:2.7,icon:'SM_Item_Potion_Red_01'},
-  {id:'equipamentos',peca:'SM_Bld_Blacksmith_01',nome:'Loja de Equipamentos',sub:'Ferraria · armas e armaduras',dx:-4,dz:0,y:4.8,icon:'SM_Item_Sword_Long_01'}
+  // balcões dentro do Salão da Guilda (o ponto de compra fica na frente de cada um)
+  {id:'pocoes',peca:'SM_Guild_Alchemy_01',nome:'Loja de Poções',sub:'Alquimia · recuperação',dx:0,dz:2.05,y:3.3,icon:'SM_Item_Potion_Red_01'},
+  {id:'equipamentos',peca:'SM_Guild_Forge_01',nome:'Loja de Equipamentos',sub:'Ferraria · armas e armaduras',dx:-2.1,dz:0,y:3.6,icon:'SM_Item_Sword_Long_01'}
  ];
  const layer=document.createElement('div');layer.id='rpCityShops';layer.hidden=true;
  const modal=document.createElement('div');modal.id='rpShopModal';modal.hidden=true;
