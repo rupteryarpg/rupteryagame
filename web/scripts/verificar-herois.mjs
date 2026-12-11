@@ -15,7 +15,10 @@ const sizes = JSON.parse(readFileSync(join(root, 'src/dados/tamanhos.json')));
 const baseline = process.argv[2] ? JSON.parse(readFileSync(process.argv[2])) : null;
 const sockets = {Mago:['OrbSocket'], Cowboy:['MuzzleSocket'], Monge:['PalmL','PalmR'],
   Guerreiro:['SwordTip','ShieldFace'], Arqueira:['Nock','ArrowRest'], Druida:['GemSocket'], Ninja:['PontaR','PontaL']};
-const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// Monge e Arqueira (feitos no Meshy) trazem a textura dentro do GLB; no Node não há como decodificar a imagem,
+// então ela vira uma textura vazia (a verificação é de malha, pesos, sockets e animações).
+const semImagem = () => ({name: 'verificar_sem_imagem', loadTexture: () => Promise.resolve(new THREE.Texture())});
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).register(semImagem);
 const rows = [];
 for (const name of Object.keys(sockets)) {
   const path = join(root, 'src/modelos', name + '.glb');
@@ -57,9 +60,23 @@ for (const name of Object.keys(sockets)) {
     }
   }
   const clips = new Map(gltf.animations.map(c => [c.name, c]));
+  let loopDrift = 0;
   for (const [key, definition] of Object.entries(meta[name].clips)) {
     assert(clips.has(key), name + ': clipe não exportado ' + key);
     assert(Math.abs(clips.get(key).duration - definition.seconds) < .09, name + ': duração divergente ' + key);
+  }
+  // corrida e caminhada tocam em roda com o herói andando pelo jogo: o quadril tem de ficar no lugar e o último quadro
+  // tem de emendar no primeiro (um clipe que ainda anda para a frente faz o herói escorregar e voltar a cada ciclo)
+  for (const key of ['Run', 'Walk']) {
+    const track = clips.get(key)?.tracks.find(t => t.name === 'Hips.position');
+    if (!track) continue;
+    const v = track.values, n = v.length / 3;
+    let drift = 0;
+    for (let i = 0; i < n; i++) drift = Math.max(drift, Math.hypot(v[i * 3] - v[0], v[i * 3 + 2] - v[2]));
+    const gap = Math.hypot(v[(n - 1) * 3] - v[0], v[(n - 1) * 3 + 1] - v[1], v[(n - 1) * 3 + 2] - v[2]);
+    assert(drift < .12, `${name}: o quadril sai ${(drift * 100).toFixed(0)} cm do lugar em ${key}`);
+    assert(gap < .02, `${name}: o ciclo de ${key} não fecha (${(gap * 100).toFixed(1)} cm)`);
+    loopDrift = Math.max(loopDrift, drift);
   }
   const mixer = new THREE.AnimationMixer(gltf.scene);
   let sampledPoses = 0;
@@ -85,7 +102,7 @@ for (const name of Object.keys(sockets)) {
     }
     action.stop();
   }
-  rows.push({name, triangles, vertices, clips: clips.size, sampledPoses, bytes: raw.length});
+  rows.push({name, triangles, vertices, clips: clips.size, sampledPoses, bytes: raw.length, runDriftCm: Math.round(loopDrift * 1000) / 10});
 }
 console.table(rows);
 console.log('OK: sete heróis carregados, pesos e sockets válidos, animações e poses verificadas.');
