@@ -63,7 +63,7 @@ export function criarLojas(api){
     b.addEventListener('click',()=>{
      if(!active||!enabled()||dist(active)>1.65){close();return;}
      const result=comprarLoja(api.save(),itens,active.id,api.classe(),id,n,api.preco);
-     if(result.ok){api.persistir();render();}
+     if(result.ok){api.srv?.({t:'comprar',loja:active.id,id,n});api.persistir();render();}
      $('rpShopMsg').textContent=result.mensagem;$('rpShopMsg').classList.toggle('erro',!result.ok);
     });actions.append(b);
    }

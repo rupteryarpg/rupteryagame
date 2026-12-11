@@ -6,6 +6,9 @@ export default defineConfig({
   assetsInclude: ['**/*.glb'],
   build: {
     target: 'es2022',
+    // produção: código minificado e sem mapas de fonte (o navegador recebe só o necessário para rodar)
+    sourcemap: false,
+    minify: true,
     assetsInlineLimit: 0,
     chunkSizeWarningLimit: 900,
     rollupOptions: {

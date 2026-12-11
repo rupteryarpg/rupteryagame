@@ -134,6 +134,7 @@ export function criarPvP(api) {
   }
   // chamado pelo jogo quando o herói morre (antes do reviver)
   function morreu() {
+    st.srvKiller = null;
     if (!perigosa()) { st.morte = null; return; }
     st.saiuMorto = true;
     const t = agora(), recentes = [...st.dano.entries()].filter(([, d]) => t - d.t <= R.LEGITIMA_DEFESA).sort((a, b) => b[1].t - a[1].t);
@@ -143,7 +144,8 @@ export function criarPvP(api) {
     const tipo = R.tipoAbate({grupoMatou:d.g, iniciou:R.quemIniciou(st.hostil, d.g, meuGrupo(), t), vitimaAgressiva:st.modo.agressivo, vitimaCaveira:R.temCaveira(p)});
     const quem = recentes.filter(([, x]) => x.g === d.g).map(([id]) => id);
     st.morte = {killer, tipo, caveira:R.temCaveira(p)};
-    api.enviar({t:'pm', de:api.EU.id, nm:api.EU.nome, killer, kg:d.g, tipo, quem, dev:dispositivo, mp:api.mapa()});
+    st.srvKiller = {k:api.online().membros.find(m => m && m.id === killer)?.u || null, tipo};
+    api.enviar({t:'pm', de:api.EU.id, nm:api.EU.nome, killer, kg:d.g, tipo, quem, dev:dispositivo, mp:api.mapa(), u:api.uid?.() || undefined});
     const nomeK = api.remotos().get(killer)?.nome || 'outro caçador';
     api.msg(`${nomeK} te matou. O saque da caçada vai para ele${st.morte.caveira ? ', e com a caveira a bag save não protege nada' : ''}.`, 4);
     st.dano.clear(); api.persistir();
@@ -151,13 +153,14 @@ export function criarPvP(api) {
   // depois do reviver a guilda calcula o que foi perdido: vai para quem matou
   function perdeu(perdido) {
     const m = st.morte; st.morte = null;
-    if (!m || !emInstancia()) return;
+    if (!m || !emInstancia() || api.srvAtivo?.()) return;
     const itens = Object.entries(perdido || {}).filter(([, n]) => n > 0);
     if (itens.length) api.enviar({t:'pi', para:m.killer, de:api.EU.id, nm:api.EU.nome, itens});
   }
   function abateRecebido(m) {
     const r = api.remotos().get(m.de), killer = m.killer === api.EU.id ? api.EU.nome : api.remotos().get(m.killer)?.nome || 'alguém';
     if (!(m.quem || []).includes(api.EU.id)) { if (perigosa()) api.msg(`${killer} matou ${m.nm || r?.nome || 'um caçador'}`, 2.4); return; }
+    if (m.killer === api.EU.id && m.u) api.srv?.({t:'pvp_abate', v:m.u, tipo:m.tipo}); // o servidor só conta quando a vítima confirma
     const p = pv(), res = R.contarAbate(p, st.cacada, {vitima:m.de, tipo:m.tipo, mesmoAparelho:m.dev === dispositivo});
     const nome = m.nm || r?.nome || 'um caçador';
     if (!res.contou) api.msg(`Você derrotou ${nome}${res.motivo === 'repetida' ? ' (já contou hoje para o ranking)' : ' (mesmo aparelho: não conta)'}`, 3);
@@ -166,6 +169,7 @@ export function criarPvP(api) {
     api.persistir(); api.avisarLobby();
   }
   function saqueRecebido(m) {
+    if (api.srvAtivo?.()) return;
     let n = 0, cheio = false;
     for (const [id, q] of m.itens || []) { if (!api.itemExiste(id)) continue; if (api.pegarItem(id, q)) n += q; else cheio = true; }
     if (n) api.msg(`Você pegou o saque de ${m.nm || 'quem caiu'}: ${n} item(ns)${cheio ? ' (a mochila encheu)' : ''}`, 3);
@@ -195,7 +199,7 @@ export function criarPvP(api) {
   function minhaEntrada() { return {id:api.EU.id, nv:api.nivel(), pd:R.poder(api.stats(), api.heroi())}; }
   function metaSala() {
     const e = minhaEntrada();
-    return {nv:e.nv, pd:e.pd, g:st.inst ? meuGrupo() : undefined, l:st.inst?.lider, pf:st.inst ? 1 : 0};
+    return {nv:e.nv, pd:e.pd, g:st.inst ? meuGrupo() : undefined, l:st.inst?.lider, pf:st.inst ? 1 : 0, u:api.uid?.() || undefined};
   }
   // a caçada que eu comando, do jeito que aparece para quem procura (presença do lobby)
   function minhaCacada() {
@@ -255,6 +259,7 @@ export function criarPvP(api) {
   function chegou() {
     st.chegou = api.mapa(); st.protegidoAte = agora() + R.PROTECAO_ENTRADA; st.modo = R.novoModo(); st.hostil.clear(); st.dano.clear(); st.venenos.length = 0;
     st.cacada = {abatesInjustos:0}; st.saiuMorto = false;
+    api.aoChegarPerigosa?.(st.inst?.c || null);
     api.msg(`Caçada Perigosa: PvP liberado, +30% de XP e saque. ${R.PROTECAO_ENTRADA} s de proteção. Você está no modo pacífico.`, 4.5);
     api.avisarLobby();
   }
@@ -391,7 +396,8 @@ export function criarPvP(api) {
   function htmlAba() {
     const p = pv(), me = {id:api.EU.id, nome:api.EU.nome + ' (você)', pk:p.pkTemp, hero:p.heroTemp, cav:R.temCaveira(p)};
     const online = api.online().lobby.filter(j => j && Array.isArray(j.rk)).map(j => ({id:j.id, nome:j.nome, heroi:j.heroi, pk:j.rk[2] || 0, hero:j.rk[3] || 0, cav:!!j.rk[4]}));
-    const lista = [me, ...online];
+    const doServidor = api.rankingServidor?.();
+    const lista = doServidor ? doServidor.map((j, i) => ({...j, id:'s' + i})) : [me, ...online];
     const tabela = (campo, titulo) => {
       const l = R.ranking(lista, campo);
       return `<div class="rp-pvp-rank"><h4>${titulo}</h4>${l.length ? `<ol>${l.map(j => `<li class="${j.id === api.EU.id ? 'eu' : ''}"><span>${j.cav ? '☠ ' : ''}${esc(j.nome)}</span><b>${j[campo]}</b></li>`).join('')}</ol>` : '<p>Ninguém pontuou ainda.</p>'}</div>`;
@@ -400,7 +406,7 @@ export function criarPvP(api) {
     return `<article class="rp-g-item"><div><b>Seu PvP</b><small>Temporada ${p.temp}: ${p.pkTemp} PK · ${p.heroTemp} Hero · Geral: ${p.pk} PK · ${p.hero} Hero · ${p.mortes} morte(s)</small>
         <small>Poder agora: <b>${poderAgora}</b> (nível e equipamento). ${R.temCaveira(p) ? `<b class="rp-g-alerta">☠ Caveira até ${new Date(p.caveiraAte).toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'})}</b>` : 'Sem caveira.'}</small></div></article>
       <div class="rp-pvp-ranks">${tabela('pk', 'Ranking PK')}${tabela('hero', 'Ranking Hero')}</div>
-      <p class="rp-g-dica">O ranking mostra a temporada (o mês) de quem está online agora.</p>
+      <p class="rp-g-dica">${doServidor ? 'Ranking da temporada (o mês), contado pelo servidor do jogo.' : 'O ranking mostra a temporada (o mês) de quem está online agora.'}</p>
       <details class="rp-pvp-regras"><summary>Regras da caçada Perigosa</summary><ul>
         <li>Entram juntos jogadores com até ${R.DIF_NIVEL} níveis de diferença e poder parecido (±${Math.round(R.FAIXA_PODER * 100)}%). O poder junta nível e equipamento; dentro da caçada o equipamento fica travado.</li>
         <li>Filas separadas: até 9 sozinhos, 4 duplas ou 3 trios. A party entra junta e o líder escolhe o modo.</li>
@@ -416,6 +422,9 @@ export function criarPvP(api) {
     atualizar, receber, direto, morreu, perdeu, por, tirar, envolver, estadoRede, tagRemoto, metaSala, metaLobby, htmlAba,
     entrarPerigosa, vaiViajar, chegouMapa, semAnfitriao, seguirAnfitriao, equipTravado, avisoEquip,
     emInstancia, perigosa, caveira:() => R.temCaveira(pv()),
+    // para o servidor: quem matou (conta) e a caçada Perigosa de um destino
+    killerServidor:() => { const k = st.srvKiller; st.srvKiller = null; return k; },
+    perigosaPara:d => st.hunt && st.hunt.mapa === d ? {inst:st.inst?.c || null} : null,
     autoProibido:() => perigosa(), bonus:() => perigosa() ? R.HUNTS.perigosa.bonus : 1,
     vezes:v => { if (!perigosa()) return v; const x = v * R.HUNTS.perigosa.bonus; return Math.floor(x) + (Math.random() < x % 1 ? 1 : 0); },
     estado:() => ({hunt:st.hunt, inst:st.inst, party:st.party, modo:{...st.modo}, protegidoAte:st.protegidoAte, pvp:{...pv()}}),

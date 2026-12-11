@@ -42,7 +42,11 @@ node patch-andares.cjs
 node patch-tema.cjs
 node patch-visual.cjs
 node patch-pvp.cjs
-node --test scripts/test-guilda.mjs scripts/test-andares.mjs scripts/test-pvp.mjs
+node servidor/gerar-dados.mjs
+node patch-servidor.cjs
+node servidor/empacotar.mjs
+node --test scripts/test-guilda.mjs scripts/test-andares.mjs scripts/test-pvp.mjs scripts/test-servidor-motor.mjs scripts/test-servidor-cliente.mjs
+if node --experimental-strip-types -e 1 >/dev/null 2>&1; then node --experimental-strip-types --test scripts/test-servidor-funcao.mjs; fi
 node --check src/main.js
 node --check src/online/account.js
 node --check src/mod-menu.js

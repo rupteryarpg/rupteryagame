@@ -11,6 +11,9 @@ export function criarGuilda(api) {
   const $ = id => document.getElementById(id);
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
   const g = () => { const s = api.save(); s.guilda = R.completarGuilda(s.guilda); return s.guilda; };
+  // com conta, o servidor decide (api.srv manda a ação; o estado que volta substitui o local). Sem conta: só local.
+  const srv = a => api.srv?.(a), srvAtivo = () => !!api.srvAtivo?.();
+  const ofertas = (gg, o) => { if (!srvAtivo()) R.gerarOfertas(gg, o); };
   const naGuilda = () => api.mapa() === GUILDA;
   const naCacada = () => !!api.mapa() && !naGuilda() && (api.mapas[api.mapa()]?.inimigos?.length || 0) > 0;
   const convidado = () => api.online().papel === 'convidado';
@@ -69,7 +72,7 @@ export function criarGuilda(api) {
   function abrir(aba) {
     if (!podeUsarBalcao() || distBalcao() > 2.1) return;
     st.pendente = null; api.parar(); st.aberto = true; modal.hidden = false; if (aba) st.aba = aba;
-    if (!g().ofertas.length) R.gerarOfertas(g(), {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()});
+    if (!g().ofertas.length) ofertas(g(), {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()});
     msg('rpGMsg', ''); render(); $('rpGFechar').focus();
   }
   function fechar() { if (!st.aberto) return; st.aberto = false; modal.hidden = true; api.foco(); }
@@ -159,21 +162,21 @@ export function criarGuilda(api) {
     const gg = g(), save = api.save();
     if (b.dataset.perigosa) { if (convidado()) return; const d = b.dataset.perigosa, n = R.CACADAS.find(c => c.mapa === d)?.andar || 1; if (n > liberado()) return; fechar(); api.pvp?.()?.entrarPerigosa(d); return; }
     if (b.dataset.ir) { if (convidado()) return; const d = b.dataset.ir, n = R.CACADAS.find(c => c.mapa === d)?.andar || 1; if (n > liberado()) return; fechar(); api.viajar(d, `Descendo para o andar ${n}…`); return; }
-    if (b.dataset.aceitar) { const r = R.aceitar(gg, b.dataset.aceitar, abates()); msg('rpGMsg', r.msg, !r.ok); if (r.ok && !gg.ofertas.length) R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); api.persistir(); }
-    else if (b.dataset.desistir) { R.desistir(gg, b.dataset.desistir); msg('rpGMsg', 'Contrato devolvido ao mural.'); api.persistir(); }
+    if (b.dataset.aceitar) { const r = R.aceitar(gg, b.dataset.aceitar, abates()); msg('rpGMsg', r.msg, !r.ok); if (r.ok) srv({t:'contrato_aceitar', id:b.dataset.aceitar}); if (r.ok && !gg.ofertas.length) ofertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); api.persistir(); }
+    else if (b.dataset.desistir) { R.desistir(gg, b.dataset.desistir); srv({t:'contrato_desistir', id:b.dataset.desistir}); msg('rpGMsg', 'Contrato devolvido ao mural.'); api.persistir(); }
     else if (b.dataset.entregar) {
       const r = R.entregar(gg, b.dataset.entregar, abates());
-      if (r.ok) { save.ouro += r.ouro; api.efeitoOuro(); if (r.subiu) api.msg(`Rank ${r.subiu.nome}! A bag save agora tem ${r.subiu.bagSave} espaços.`, 3.5); R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); }
+      if (r.ok) { srv({t:'contrato_entregar', id:b.dataset.entregar}); save.ouro += r.ouro; api.efeitoOuro(); if (r.subiu) api.msg(`Rank ${r.subiu.nome}! A bag save agora tem ${r.subiu.bagSave} espaços.`, 3.5); ofertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); }
       msg('rpGMsg', r.msg, !r.ok); api.persistir();
-    } else if (b.dataset.novas) { R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); msg('rpGMsg', 'O mural foi renovado.'); api.persistir(); }
+    } else if (b.dataset.novas) { srv({t:'contrato_renovar'}); ofertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); msg('rpGMsg', 'O mural foi renovado.'); api.persistir(); }
     else if (b.dataset.comprar) {
       if (gg.pergaminhos >= R.MAX_PERGAMINHOS) msg('rpGMsg', 'Você já carrega o máximo de pergaminhos.', true);
       else if (save.ouro < R.PRECO_PERGAMINHO) msg('rpGMsg', 'Ouro insuficiente.', true);
-      else { save.ouro -= R.PRECO_PERGAMINHO; gg.pergaminhos++; msg('rpGMsg', 'Pergaminho de retorno comprado.'); api.persistir(); }
+      else { srv({t:'pergaminho_comprar'}); save.ouro -= R.PRECO_PERGAMINHO; gg.pergaminhos++; msg('rpGMsg', 'Pergaminho de retorno comprado.'); api.persistir(); }
     } else if (b.dataset.consertar) {
       const r = custoConserto();
       if (save.ouro < r.custo) msg('rpGMsg', 'Ouro insuficiente para o conserto.', true);
-      else { save.ouro -= r.custo; for (const id of api.armaduras()) save.durabilidade[id] = 100; api.recalcular(); msg('rpGMsg', `Equipamento consertado por ${r.custo} ouro.`); api.persistir(); }
+      else { srv({t:'reparar', ids:api.armaduras()}); save.ouro -= r.custo; for (const id of api.armaduras()) save.durabilidade[id] = 100; api.recalcular(); msg('rpGMsg', `Equipamento consertado por ${r.custo} ouro.`); api.persistir(); }
     } else if (b.dataset.bag) { fechar(); abrirBag(); return; }
     render();
   });
@@ -198,8 +201,8 @@ export function criarGuilda(api) {
     const b = e.target.closest('button'); if (!b) return;
     const gg = g(), mo = api.save().mochila;
     let r = null;
-    if (b.dataset.mo != null && mo[+b.dataset.mo]) r = R.guardarNaBagSave(gg, mo, +b.dataset.mo);
-    else if (b.dataset.bs != null && gg.bagSave[+b.dataset.bs]) r = R.tirarDaBagSave(gg, mo, +b.dataset.bs);
+    if (b.dataset.mo != null && mo[+b.dataset.mo]) { r = R.guardarNaBagSave(gg, mo, +b.dataset.mo); if (r.ok) srv({t:'bag_guardar', i:+b.dataset.mo}); }
+    else if (b.dataset.bs != null && gg.bagSave[+b.dataset.bs]) { r = R.tirarDaBagSave(gg, mo, +b.dataset.bs); if (r.ok) srv({t:'bag_tirar', j:+b.dataset.bs}); }
     if (r) { msg('rpGBagMsg', r.msg, !r.ok); if (r.ok) api.persistir(); renderBag(); }
   });
   $('rpGBagBtn').addEventListener('click', () => bag.hidden ? abrirBag() : fecharBag());
@@ -276,7 +279,7 @@ export function criarGuilda(api) {
     // pergaminho sendo lido
     if (st.canal && agora() >= st.canal.fim) {
       st.canal = null; const gg = g();
-      if (naCacada() && api.vivo() && gg.pergaminhos > 0) { gg.pergaminhos--; api.persistir(); api.viajar(GUILDA, 'O pergaminho te leva de volta ao salão…'); }
+      if (naCacada() && api.vivo() && gg.pergaminhos > 0) { srv({t:'pergaminho_usar'}); gg.pergaminhos--; api.persistir(); api.viajar(GUILDA, 'O pergaminho te leva de volta ao salão…'); }
     }
     // barra de cima
     if (performance.now() > st.proxBarra) { st.proxBarra = performance.now() + 250; barraTopo(); renderAnalisador(); }
@@ -324,6 +327,7 @@ export function criarGuilda(api) {
     aposReviver() {
       if (!st.morte) return;
       st.morte = null;
+      api.srvMorte?.(); // com conta, a perda do saque e da durabilidade é decidida no servidor
       const gg = g(), save = api.save();
       const perdido = R.perderSaque(save.mochila, gg.saque); gg.saque = {};
       const caveira = !!api.pvp?.()?.caveira();
