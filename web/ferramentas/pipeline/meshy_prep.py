@@ -580,7 +580,8 @@ MODOS = {
     # colunas: para onde vão os eixos x, y, z da arma de pé (z = comprimento, visto de frente por -Y)
     'ponta-Y': [[1, 0, 0], [0, 0, -1], [0, 1, 0]],     # cajado, espada, tantō, revólver: ponta (ou mira) para -Y
     'ponta+Y': [[-1, 0, 0], [0, 0, 1], [0, 1, 0]],     # kunai: pegada invertida, lâmina para +Y
-    'escudo': [[0, -1, 0], [0, 0, -1], [1, 0, 0]],     # escudo: face para +X, topo para -Y, largura ao longo de Z
+    'escudo': [[0, -1, 0], [0, 0, -1], [1, 0, 0]],
+    'arco': [[-1, 0, 0], [0, 0, -1], [0, -1, 0]],      # arco: ponta de cima para -Y, corda (lado +x da arma) para -X     # escudo: face para +X, topo para -Y, largura ao longo de Z
 }
 
 
@@ -758,6 +759,15 @@ def main(nome, vistas=False):
             if a.get('cristal') == 'verde':
                 crist = (ca[:, 1] - ca[:, 0] > 0.12) & (ca[:, 1] - ca[:, 2] > 0.02) & (local[:, 2] > 0.75 * a['comprimento'])
             orb_l = local[crist].mean(0) if crist.any() else local[np.argmax(local[:, 2])]
+            if 'corda' in a:
+                # a corda que veio no modelo do arco some (os vértices dela vão para a ponta de cima): a corda do jogo
+                # é feita depois, com o meio num osso próprio para a mão puxar
+                L_ = a['comprimento']
+                topo_l = local[local[:, 2] > 0.97 * L_]
+                x_tip = float(np.median(topo_l[:, 0]))
+                fio = (np.abs(local[:, 2] - L_ / 2) < a['corda'].get('meio', 0.44) * L_) & (local[:, 0] > x_tip - a['corda'].get('folga', 0.012))
+                local[fio] = topo_l[np.argmax(topo_l[:, 2])]
+                print('corda do modelo: %d vértices recolhidos, corda em x = %.3f' % (int(fio.sum()), x_tip))
             V[mi] = arma_na_mao(local, a, G)
             orb = arma_na_mao(orb_l[None], a, G)[0]
             pts = arma_na_mao(np.array([[0, 0, 0.0], [0, 0, a['comprimento']]]), a, G)
@@ -772,6 +782,24 @@ def main(nome, vistas=False):
                                                                                 np.round(G, 3), np.round(pts[1], 3)))
         me.vertices.foreach_set('co', V.ravel())
         me.update()
+        for i, a in enumerate(armas):
+            if 'corda' not in a:
+                continue
+            # arco no padrão do jogo: corda nova reta entre as pontas, com o meio (nock) na altura do cabo
+            Pa = V[arma_i[i]]
+            cabo = np.array(info['armas'][a['osso']]['grip'])
+            topo, base = Pa[np.argmin(Pa[:, 1])], Pa[np.argmax(Pa[:, 1])]
+            xs = float(np.percentile(Pa[:, 0], 2 if cabo[0] > 0 else 98))      # lado da corda (para dentro)
+            topo, base = np.array([xs, topo[1], cabo[2]]), np.array([xs, base[1], cabo[2]])
+            nock = np.array([xs, cabo[1], cabo[2]])
+            uvc = a['corda'].get('uv') or uv_da_cor(lo, img, a['corda'].get('cor', [0.93, 0.88, 0.76]))
+            n0 = len(me.vertices)
+            corda_nova(lo, topo, base, nock, uvc)
+            info.update(grip=cabo.tolist(), ponta_cima=topo.tolist(), ponta_baixo=base.tolist(), nock=nock.tolist(),
+                        rest=(cabo + np.array(a['corda'].get('apoio', [0.0, -0.06, 0.0]))).tolist(),
+                        arco=np.round(Pa, 5).tolist(),
+                        corda=np.round([list(me.vertices[k].co) for k in range(n0, len(me.vertices))], 5).tolist())
+            print('arco: cabo %s, nock %s, folga da corda %.3f m' % (np.round(cabo, 3), np.round(nock, 3), np.linalg.norm(nock - cabo)))
         if cfg.get('arma'):
             info['arma'] = info['armas'][armas[0]['osso']]
     if cfg.get('brilho'):

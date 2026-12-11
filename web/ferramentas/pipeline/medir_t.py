@@ -33,7 +33,7 @@ cfg = {'fonte': f'fonte/{nome}_meshy.glb', 'altura': round(H, 4), 'tris': 18000,
                   'neck_z': round(1.50 * k, 4), 'head_z': round(1.575 * k, 4), 'head_top': round(1.86 * k, 4), 'y': round(ya, 4)},
        'torcao': {'L': 0, 'R': 0}}
 ALVO = extra.pop('_mao', 0.90)
-kb = (ALVO - ombro_x) / (he - ombro_x)
+kb = (ALVO - ombro_x) / (he - ombro_x) if ALVO > 0 else 1.0
 for a in ('cotovelo', 'pulso', 'mao'):
     cfg['lados']['L'][a][0] = round(ombro_x + (L[a][0] - ombro_x) * kb, 4)
 cfg['bracos'] = {'ombro': round(ombro_x, 4), 'k': round(kb, 4)}

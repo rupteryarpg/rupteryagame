@@ -31,6 +31,7 @@ GLOW = {}
 # meshy/Arqueira_base.glb, esqueleto e arco medidos nela (meshy/Arqueira_ajuste.json). O build() abaixo é o boneco
 # feito por código (não é mais usado).
 MESHY = 'Arqueira'
+MESHY_TEXTURA = 1024
 from meshy_heroi import ajuste as _ajuste
 _AJ = _ajuste('Arqueira')
 S = dict(_AJ['S'])
