@@ -39,12 +39,16 @@ function criarPolyFX(THREE, cena, op = {}) {
     // catacumbas: raio do necromante (verde-menta) e o círculo profano (roxo)
     necro: [['#ffffff', 2.3], ['#dcfff2', 2.1], ['#7dffcf', 1.85], ['#2fc49a', 1.35], ['#0f5a48', .9]],
     maldicao: [['#ffffff', 2.2], ['#f2c8ff', 2.0], ['#c26aff', 1.75], ['#7a2ad8', 1.3], ['#2a0c52', .85]],
+    // sangue: sem brilho nenhum (o vermelho escuro não acende o bloom)
+    sangue: [['#b0141e', 1], ['#7a0a12', .95], ['#4a050a', .9], ['#2a0306', .85]],
+    sangueNevoa: [['#6a0a10', .9], ['#4a0609', .85], ['#2a0306', .8]],
   };
   const NOMES = Object.keys(PALETAS), PAL_N = 8;
   const PAL = new Float32Array(NOMES.length * PAL_N * 3), PAL_K = new Uint8Array(NOMES.length), PAL_I = {};
   NOMES.forEach((nome, i) => {
     PAL_I[nome] = i; const l = PALETAS[nome]; PAL_K[i] = l.length;
-    l.forEach(([hex, k], j) => { const c = new THREE.Color(hex); PAL.set([c.r * k, c.g * k, c.b * k], (i * PAL_N + j) * 3); });
+    // op.glow < 1 suaviza o brilho de todas as paletas (só a parte acima de 1, que acende o bloom)
+    l.forEach(([hex, k], j) => { const c = new THREE.Color(hex); k = k > 1 ? 1 + (k - 1) * (op.glow ?? 1) : k; PAL.set([c.r * k, c.g * k, c.b * k], (i * PAL_N + j) * 3); });
   });
   const C = [0, 0, 0];
   function amostra(pi, u, out) {
