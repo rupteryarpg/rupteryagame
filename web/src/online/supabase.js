@@ -1,4 +1,5 @@
-// Rede pela Supabase Realtime: um canal "lobby" (quem está online e os convites) e um canal por sala.
+// Rede pela Supabase Realtime: um canal "lobby" (quem está online e os convites), um canal por sala e, no Salão da
+// Guilda, um canal do salão compartilhado.
 // Só usa broadcast e presence; nada passa pelo banco de dados.
 import { RealtimeClient } from '@supabase/realtime-js';
 
@@ -27,6 +28,7 @@ export async function conectar(cfg, eu, ev) {
     canal.on('presence', {event:'sync'}, () => ev('lobby', lista(canal)));
     canal.on('broadcast', {event:'convite'}, ({payload}) => { if (payload?.para === eu.id) ev('convite', payload); });
     canal.on('broadcast', {event:'resposta'}, ({payload}) => { if (payload?.para === eu.id) ev('resposta', payload); });
+    canal.on('broadcast', {event:'pergunta'}, ({payload}) => ev('pergunta', payload));
     try {
       await inscrever(canal, st => { ev('conexao', st === 'volta' ? 'ok' : 'caiu'); if (st === 'volta') canal.track(meuLobby).catch(() => {}); });
       cliente = c; lobby = canal; break;
@@ -42,11 +44,14 @@ export async function conectar(cfg, eu, ev) {
     atualizarEu(dados) { meuLobby = {...meuLobby, ...dados}; lobby.track(meuLobby).catch(() => {}); },
     convidar(para, dados) { lobby.send({type:'broadcast', event:'convite', payload:{...dados, para}}).catch(() => {}); },
     responder(para, dados) { lobby.send({type:'broadcast', event:'resposta', payload:{...dados, para}}).catch(() => {}); },
-    async entrarSala(codigo, meta) {
+    // para todo mundo online (a presença demora a atualizar; a pergunta chega na hora)
+    perguntar(dados) { lobby.send({type:'broadcast', event:'pergunta', payload:{...dados}}).catch(() => {}); },
+    // marca: prefixo dos eventos deste canal (o salão compartilhado usa 'salao:' e fica aberto junto com a sala do grupo)
+    async entrarSala(codigo, meta, marca = '') {
       const canal = cliente.channel('rupterya:sala:' + codigo, {config:{presence:{key:eu.id, enabled:true}, broadcast:{self:false}}});
       let minha = {...meta};
-      canal.on('presence', {event:'sync'}, () => ev('membros', lista(canal)));
-      canal.on('broadcast', {event:'m'}, ({payload}) => ev('msg', payload));
+      canal.on('presence', {event:'sync'}, () => ev(marca + 'membros', lista(canal)));
+      canal.on('broadcast', {event:'m'}, ({payload}) => ev(marca + 'msg', payload));
       try { await inscrever(canal, st => { if (st === 'volta') canal.track(minha).catch(() => {}); }); }
       catch (e) { cliente.removeChannel(canal).catch(() => {}); throw e; }
       await canal.track(minha);

@@ -87,7 +87,7 @@ rpPvP = criarPvP({
  jogando:()=>{const l=document.getElementById('rpLobby');return !!heroi&&!(l&&!l.hidden&&getComputedStyle(l).display!=='none');},
  nivel:()=>heroi?SAVE.nivel[heroi.nome].lv:1, stats:()=>EST, heroi:()=>heroi?.nome, pos:()=>H.pos, esqs:()=>esqs, remotos:()=>REMOTOS, EU,
  online:()=>({sala:ONLINE.sala, codigo:ONLINE.codigo, papel:ONLINE.papel, membros:ONLINE.membros, lobby:ONLINE.lobby}),
- ligarRede, entrarNaSala, sairDaSala, enviar:m=>enviarSala(m), direto:(id,d)=>ONLINE.rede?.convidar(id,{...d,de:EU.id}),
+ ligarRede, entrarNaSala, sairDaSala, enviar:m=>enviarSala(m), direto:(id,d)=>ONLINE.rede?.convidar(id,{...d,de:EU.id}), perguntar:d=>ONLINE.rede?.perguntar?.({...d,de:EU.id}),
  atualizarSala:d=>ONLINE.sala?.atualizar(d), avisarLobby, novoCodigo:gerarCodigo, virarAnfitriao:rpVirarAnfitriao,
  viajar:(d,txt)=>{VIAGEM.txt=txt;return Promise.resolve(viajar(d)).finally(()=>{VIAGEM.txt=null;});},
  naAreaSegura:()=>!!rpGuilda?.naAreaSegura(), autoOn:()=>AUTO.on, autoOff:()=>alternarAuto(false),

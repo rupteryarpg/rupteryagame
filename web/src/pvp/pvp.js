@@ -1,8 +1,9 @@
 // PvP das caçadas Perigosas (fase 2). O balcão oferece cada andar em duas versões: Segura (só PvE, automático liberado)
-// e Perigosa (PvPvE, sem automático, +30% de XP e saque). Na Perigosa o jogo junta quem tem nível e poder parecidos numa
-// mesma caçada (até 9 sozinhos, 4 duplas ou 3 trios), usando a sala online que já existe: quem abriu a caçada comanda os
-// monstros e, quando sai, passa o comando para outro jogador. Cada jogador decide os acertos dele em outros jogadores
-// (o golpe vai direto para a vítima), e a vítima aplica a própria armadura.
+// e Perigosa (PvPvE, sem automático, +30% de XP e saque). Na Perigosa o jogo enche uma caçada antes de abrir outra (até
+// 9 sozinhos, 4 duplas ou 3 trios) e, havendo mais de uma com vaga, prefere a de nível e poder parecidos. Usa a sala
+// online que já existe: quem abriu a caçada comanda os monstros e, quando sai, passa o comando para outro jogador. Cada
+// jogador decide os acertos dele em outros jogadores (o golpe vai direto para a vítima), e a vítima aplica a própria
+// armadura.
 // Para as habilidades acertarem jogadores sem mexer em cada uma, os jogadores que podem ser acertados entram na lista
 // dos monstros (esqs) só enquanto o herói local age (rpPvP.por / rpPvP.tirar), como "alvos" com a mesma interface.
 import * as THREE from 'three';
@@ -236,8 +237,7 @@ export function criarPvP(api) {
         const nvs = membros.map(m => m.id === api.EU.id ? eu0.nv : m.nv || eu0.nv), pds = membros.map(m => m.id === api.EU.id ? eu0.pd : m.pd || eu0.pd);
         fila = R.filaDoTamanho(membros.length).id;
         const entrada = {fila, mapa, nivelMin:Math.min(...nvs), nivelMax:Math.max(...nvs), poder:pds.reduce((a, b) => a + b, 0)};
-        await espera(250); // a lista do lobby chega logo depois de ligar
-        const achou = R.escolherCacada(api.online().lobby.map(p => p.ci).filter(Boolean), entrada);
+        const achou = R.escolherCacada(await procurarCacadas(mapa, fila), entrada);
         c = achou ? achou.c : api.novoCodigo(); papel = achou ? 'convidado' : 'anfitriao';
         grupo = party.length > 1 ? (st.party?.lider === api.EU.id ? st.party.g : 'g' + on.codigo) : api.EU.id; lider = api.EU.id;
         if (party.length > 1) {
@@ -254,6 +254,18 @@ export function criarPvP(api) {
       else chegou();
       return true;
     } finally { entrando = false; }
+  }
+  // As caçadas Perigosas abertas neste andar e nesta fila. Quem comanda uma caçada anuncia na presença do lobby, mas a
+  // presença pode levar vários segundos para atualizar: por isso quem chega também pergunta, e quem comanda responde
+  // na hora com a lotação do momento (a resposta vale mais que a presença).
+  async function procurarCacadas(mapa, fila) {
+    st.procura = {mapa, fila, ofertas:new Map()};
+    const p = st.procura;
+    api.perguntar?.({pvp:'q', mp:mapa, f:fila});
+    await espera(700);
+    if (st.procura === p) st.procura = null;
+    for (const j of api.online().lobby) if (j.ci && !p.ofertas.has(j.ci.c)) p.ofertas.set(j.ci.c, j.ci);
+    return [...p.ofertas.values()];
   }
   // chegou no mapa da caçada Perigosa
   function chegou() {
@@ -307,7 +319,12 @@ export function criarPvP(api) {
   }
   // mensagens diretas da party (pelo lobby)
   function direto(d) {
-    if (d.pvp === 'grp') {
+    if (d.pvp === 'q') {            // alguém procura caçada: se eu comando uma desse andar e dessa fila, respondo
+      const ci = minhaCacada();
+      if (ci && d.de && d.de !== api.EU.id && ci.mapa === d.mp && ci.fila === d.f) api.direto(d.de, {pvp:'ci', ci});
+    } else if (d.pvp === 'ci') {
+      if (st.procura && d.ci?.c && d.ci.mapa === st.procura.mapa && d.ci.fila === st.procura.fila) st.procura.ofertas.set(d.ci.c, d.ci);
+    } else if (d.pvp === 'grp') {
       if (st.inst || api.online().codigo === d.c) return;
       st.party = {g:d.g, lider:d.lider, membros:[], sala:st.party?.sala || api.online().codigo};
       if (api.online().papel === 'convidado' || api.mapa() === d.mp || api.mapa() === GUILDA || st.hunt?.mapa === d.mp)
@@ -408,7 +425,7 @@ export function criarPvP(api) {
       <div class="rp-pvp-ranks">${tabela('pk', 'Ranking PK')}${tabela('hero', 'Ranking Hero')}</div>
       <p class="rp-g-dica">${doServidor ? 'Ranking da temporada (o mês), contado pelo servidor do jogo.' : 'O ranking mostra a temporada (o mês) de quem está online agora.'}</p>
       <details class="rp-pvp-regras"><summary>Regras da caçada Perigosa</summary><ul>
-        <li>Entram juntos jogadores com até ${R.DIF_NIVEL} níveis de diferença e poder parecido (±${Math.round(R.FAIXA_PODER * 100)}%). O poder junta nível e equipamento; dentro da caçada o equipamento fica travado.</li>
+        <li>O jogo enche uma caçada antes de abrir outra. Havendo mais de uma com vaga, você entra na de nível e poder mais parecidos com os seus (até ${R.DIF_NIVEL} níveis e ±${Math.round(R.FAIXA_PODER * 100)}% de poder). O poder junta nível e equipamento; dentro da caçada o equipamento fica travado.</li>
         <li>Filas separadas: até 9 sozinhos, 4 duplas ou 3 trios. A party entra junta e o líder escolhe o modo.</li>
         <li>Pacífico (padrão): suas habilidades só acertam monstros. Agressivo: leva ${R.ARMAR_AGRESSIVO} s para armar e acerta qualquer jogador. Voltar ao pacífico só depois de ${R.SEM_PVP_PACIFICO} s sem PvP.</li>
         <li>Quem é atacado revida mesmo no pacífico, e a briga vale entre os grupos inteiros por ${R.HOSTIL_DURA} s.</li>

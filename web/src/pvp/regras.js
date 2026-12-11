@@ -15,8 +15,8 @@ export const ATORDOA_PVP = 1.2;          // s: atordoamento máximo num jogador
 export const LEGITIMA_DEFESA = 30;       // s: quem deu dano na vítima nesse tempo divide o abate
 export const ABATES_CAVEIRA = 3;         // abates injustos numa caçada dão a caveira
 export const CAVEIRA_HORAS = 3;          // a caveira some depois de 3 h sem abate injusto
-export const DIF_NIVEL = 5;              // níveis de diferença numa mesma caçada
-export const FAIXA_PODER = .2;           // ±20% de poder entre os grupos de uma caçada
+export const DIF_NIVEL = 5;              // faixa de nível preferida ao escolher a caçada
+export const FAIXA_PODER = .2;           // faixa de poder preferida (±20%) ao escolher a caçada
 export const FILAS = {
   solo:{id:'solo', nome:'Solo', membros:1, grupos:9},
   dupla:{id:'dupla', nome:'Dupla', membros:2, grupos:4},
@@ -43,21 +43,30 @@ export function poder(st, classe) {
 // ---- formação das caçadas
 // entrada: {fila, mapa, nivelMin, nivelMax, poder (soma do grupo)}
 // caçada (anunciada por quem comanda os monstros): {c, mapa, fila, grupos, nv:[min, max], pd:[soma de cada grupo...]}
-export function cabe(cacada, entrada) {
+// a caçada é do mesmo andar e da mesma fila e ainda tem vaga
+export function temVaga(cacada, entrada) {
   if (!cacada || !entrada || cacada.mapa !== entrada.mapa || cacada.fila !== entrada.fila) return false;
-  const fila = FILAS[cacada.fila]; if (!fila || (cacada.grupos || 0) >= fila.grupos) return false;
+  const fila = FILAS[cacada.fila];
+  return !!fila && (cacada.grupos || 0) < fila.grupos;
+}
+// tem vaga e está na faixa de nível e de poder de quem chega
+export function cabe(cacada, entrada) {
+  if (!temVaga(cacada, entrada)) return false;
   const [a, b] = cacada.nv || [entrada.nivelMin, entrada.nivelMax];
   if (Math.max(b, entrada.nivelMax) - Math.min(a, entrada.nivelMin) > DIF_NIVEL) return false;
   const media = mediaPoder(cacada);
   return Math.abs(entrada.poder - media) <= FAIXA_PODER * Math.max(entrada.poder, media);
 }
 export function mediaPoder(c) { const l = (c.pd || []).filter(v => v > 0); return l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0; }
-// a caçada com espaço e o poder mais parecido; null: abrir uma nova
+// O jogo enche uma caçada antes de abrir outra. Entre as que têm vaga, primeiro as que estão na faixa de nível e de
+// poder de quem chega (a de poder mais parecido; no empate, a mais cheia); se nenhuma está na faixa, a mais cheia com
+// vaga. null só quando nenhuma tem vaga: aí quem chega abre uma nova.
 export function escolherCacada(lista, entrada) {
   let melhor = null, nota = Infinity;
   for (const c of lista || []) {
-    if (!cabe(c, entrada)) continue;
-    const n = Math.abs(entrada.poder - mediaPoder(c)) / Math.max(1, entrada.poder) - (c.grupos || 0) * .001; // empate: a mais cheia
+    if (!temVaga(c, entrada)) continue;
+    const n = cabe(c, entrada) ? Math.abs(entrada.poder - mediaPoder(c)) / Math.max(1, entrada.poder) - (c.grupos || 0) * .001
+      : 1000 - (c.grupos || 0);
     if (n < nota) { nota = n; melhor = c; }
   }
   return melhor;

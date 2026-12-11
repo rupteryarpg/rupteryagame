@@ -1,53 +1,68 @@
 // Rede de teste sem servidor: abas do mesmo navegador conversam por BroadcastChannel.
 // Abra o jogo com ?rede=local em duas abas para testar o convite e a caçada em dupla.
 // Imita a parte da Supabase Realtime que o jogo usa: presença (quem está no canal) e broadcast.
+// Como na rede de verdade, dá para estar em mais de um canal de sala ao mesmo tempo, um por "marca" (o prefixo dos
+// eventos): a sala do grupo (sem marca) e o salão compartilhado ('salao:').
 export async function conectar(cfg, eu, ev) {
   const bc = new BroadcastChannel('rupterya-teste');
-  const presencas = {lobby:new Map(), sala:new Map()};
-  let meuLobby = {...eu}, sala = null, minhaSala = null;
+  const lobby = new Map();                        // id -> {meta, t} de quem está online
+  const salas = new Map();                        // canal -> {meta, pres:Map(id -> {meta, t}), marca}
+  let meuLobby = {...eu};
   const agora = () => performance.now();
   const postar = m => bc.postMessage({...m, de:eu.id});
-  const listar = qual => [qual === 'lobby' ? meuLobby : minhaSala, ...[...presencas[qual].values()].map(p => p.meta)].filter(Boolean);
-  const avisar = qual => { if (qual === 'lobby') ev('lobby', listar('lobby')); else if (sala) ev('membros', listar('sala')); };
+  const listarLobby = () => [meuLobby, ...[...lobby.values()].map(p => p.meta)].filter(Boolean);
+  const listarSala = s => [s.meta, ...[...s.pres.values()].map(p => p.meta)].filter(Boolean);
+  const avisarLobby = () => ev('lobby', listarLobby());
+  const avisarSala = s => ev(s.marca + 'membros', listarSala(s));
   bc.onmessage = ({data:m}) => {
     if (!m || m.de === eu.id) return;
-    const qual = m.c === 'lobby' ? 'lobby' : sala && m.c === sala ? 'sala' : null;
-    if (!qual) return;
-    if (m.k === 'pres') { const novo = !presencas[qual].has(m.de); presencas[qual].set(m.de, {meta:m.meta, t:agora()}); if (novo || m.mudou) avisar(qual); }
-    else if (m.k === 'sai') { if (presencas[qual].delete(m.de)) avisar(qual); }
-    else if (m.k === 'b') {
-      if (qual === 'lobby') { if (m.p?.para === eu.id) ev(m.ev, m.p); }
-      else ev('msg', m.p);
+    if (m.c === 'lobby') {
+      if (m.k === 'pres') { const novo = !lobby.has(m.de); lobby.set(m.de, {meta:m.meta, t:agora()}); if (novo || m.mudou) avisarLobby(); }
+      else if (m.k === 'sai') { if (lobby.delete(m.de)) avisarLobby(); }
+      else if (m.k === 'b') { if (m.p?.para === eu.id) ev(m.ev, m.p); }
+      else if (m.k === 't') ev('pergunta', m.p);
+      return;
     }
+    const s = salas.get(m.c); if (!s) return;
+    if (m.k === 'pres') { const novo = !s.pres.has(m.de); s.pres.set(m.de, {meta:m.meta, t:agora()}); if (novo || m.mudou) avisarSala(s); }
+    else if (m.k === 'sai') { if (s.pres.delete(m.de)) avisarSala(s); }
+    else if (m.k === 'b') ev(s.marca + 'msg', m.p);
   };
   const batida = mudou => {
     postar({c:'lobby', k:'pres', meta:meuLobby, mudou});
-    if (sala) postar({c:sala, k:'pres', meta:minhaSala, mudou});
+    for (const [c, s] of salas) postar({c, k:'pres', meta:s.meta, mudou});
   };
   const relogio = setInterval(() => {
     batida(false);
-    for (const qual of ['lobby', 'sala']) {
-      let saiu = false;
-      for (const [id, p] of presencas[qual]) if (agora() - p.t > 6000) { presencas[qual].delete(id); saiu = true; }
-      if (saiu) avisar(qual);
+    let saiu = false;
+    for (const [id, p] of lobby) if (agora() - p.t > 6000) { lobby.delete(id); saiu = true; }
+    if (saiu) avisarLobby();
+    for (const s of salas.values()) {
+      saiu = false;
+      for (const [id, p] of s.pres) if (agora() - p.t > 6000) { s.pres.delete(id); saiu = true; }
+      if (saiu) avisarSala(s);
     }
   }, 500);
-  addEventListener('pagehide', () => { postar({c:'lobby', k:'sai'}); if (sala) postar({c:sala, k:'sai'}); });
-  batida(true); avisar('lobby');
+  addEventListener('pagehide', () => { postar({c:'lobby', k:'sai'}); for (const c of salas.keys()) postar({c, k:'sai'}); });
+  batida(true); avisarLobby();
   return {
-    atualizarEu(dados) { meuLobby = {...meuLobby, ...dados}; batida(true); avisar('lobby'); },
+    atualizarEu(dados) { meuLobby = {...meuLobby, ...dados}; batida(true); avisarLobby(); },
     convidar(para, dados) { postar({c:'lobby', k:'b', ev:'convite', p:{...dados, para}}); },
     responder(para, dados) { postar({c:'lobby', k:'b', ev:'resposta', p:{...dados, para}}); },
-    async entrarSala(codigo, meta) {
+    perguntar(dados) { postar({c:'lobby', k:'t', p:{...dados}}); },
+    async entrarSala(codigo, meta, marca = '') {
       const canal = 'sala:' + codigo;
-      sala = canal; minhaSala = {...meta}; presencas.sala.clear(); batida(true); avisar('sala');
+      // uma sala por marca: entrar em outra sai da anterior
+      for (const [c, s] of salas) if (s.marca === marca && c !== canal) { postar({c, k:'sai'}); salas.delete(c); }
+      const s = {meta:{...meta}, pres:new Map(), marca};
+      salas.set(canal, s); batida(true); avisarSala(s);
       return {
-        enviar(msg) { if (sala === canal) postar({c:canal, k:'b', p:msg}); },
-        atualizar(dados) { minhaSala = {...minhaSala, ...dados}; batida(true); avisar('sala'); },
-        membros: () => listar('sala'),
-        async sair() { if (sala === canal) { postar({c:canal, k:'sai'}); sala = null; minhaSala = null; presencas.sala.clear(); } },
+        enviar(msg) { if (salas.get(canal) === s) postar({c:canal, k:'b', p:msg}); },
+        atualizar(dados) { s.meta = {...s.meta, ...dados}; batida(true); avisarSala(s); },
+        membros: () => listarSala(s),
+        async sair() { if (salas.get(canal) === s) { postar({c:canal, k:'sai'}); salas.delete(canal); } },
       };
     },
-    async sair() { clearInterval(relogio); postar({c:'lobby', k:'sai'}); bc.close(); },
+    async sair() { clearInterval(relogio); postar({c:'lobby', k:'sai'}); for (const c of salas.keys()) postar({c, k:'sai'}); bc.close(); },
   };
 }

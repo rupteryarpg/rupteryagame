@@ -25,6 +25,15 @@ test('caçada: fila, nível e poder', () => {
   const d = {c:'BBB', mapa:'andar3', fila:'solo', grupos:1, nv:[19, 19], pd:[736]};
   assert.equal(P.escolherCacada([c, d], {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:735}).c, 'BBB');
   assert.equal(P.escolherCacada([c, d], {fila:'solo', mapa:'andar4', nivelMin:19, nivelMax:19, poder:735}), null);
+  // enche antes de abrir outra: fora da faixa de nível e poder ainda entra na que tem vaga (a mais cheia)
+  const novato = {fila:'solo', mapa:'andar3', nivelMin:3, nivelMax:3, poder:120};
+  assert.ok(!P.cabe(c, novato) && P.temVaga(c, novato));
+  assert.equal(P.escolherCacada([c, d], novato).c, 'AAA', 'sem nenhuma na faixa, a mais cheia com vaga');
+  assert.equal(P.escolherCacada([{...c, grupos:9}, d], novato).c, 'BBB', 'a cheia não recebe mais ninguém');
+  assert.equal(P.escolherCacada([{...c, grupos:9}, {...d, grupos:9}], novato), null, 'todas cheias: abre uma nova');
+  assert.equal(P.escolherCacada([c, d], {fila:'dupla', mapa:'andar3', nivelMin:19, nivelMax:19, poder:1460}), null, 'outra fila não conta');
+  // havendo uma na faixa, ela ganha da mais cheia fora da faixa
+  assert.equal(P.escolherCacada([{...c, grupos:8, pd:[3000]}, d], {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:735}).c, 'BBB');
   assert.equal(P.filaDoTamanho(1).id, 'solo'); assert.equal(P.filaDoTamanho(2).id, 'dupla'); assert.equal(P.filaDoTamanho(3).id, 'trio');
 });
 
