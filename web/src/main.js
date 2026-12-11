@@ -4835,7 +4835,7 @@ function atualizar(dt) {
     heroi.anim.setLoco(anda ? clip : 'Idle', anda ? sentido * Math.max(.55, H.vel / ck[clip].speed_mps) : 1);
   }
   resolver(H.pos, .36);
-  if (heroi.anim.camadas) heroi.anim.setMira(mirando);
+  if (heroi.anim.camadas) heroi.anim.setMira(mirando && !arq); // a arqueira não segura a mira depois do tiro: volta para a pose base
   heroi.g.position.copy(H.pos); heroi.g.rotation.y = H.rot; heroi.anim.update(dt);
   if (CFG.inimigos.length && ONLINE.papel !== 'convidado' && T >= proxSpawn && (H.vivo || [...REMOTOS.values()].some(r => r.vivo && r.obj && r.mapa === MAPA_ID))) {
     processarRenascimentos();
