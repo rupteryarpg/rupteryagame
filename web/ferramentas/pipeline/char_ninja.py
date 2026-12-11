@@ -549,3 +549,59 @@ def basic2(body, t):
 
 CLIPS = CLIPS + [('Basic1', basic1, 12, False), ('Basic2', basic2, 12, False)]
 EVENTS = dict(EVENTS, Basic1={'hit_s': _s(12, 0.38)}, Basic2={'hit_s': _s(12, 0.40)})
+
+
+# ---- animações do Laboratório (web/public/animacoes): parada, corrida, golpes, dano e morte
+# O tantō e o kunai seguem as mãos do clipe. Nos golpes a lâmina do tantō é virada para a frente (ao longo do antebraço)
+# para o soco do clipe virar estocada. Dash, Poison, Vanish, Ambush e Emerge continuam feitos por código.
+from lab_clips import trecho as _trecho
+_L = 'lutadores/maos-livres/'
+idle_lab = _trecho('comum/todos/parado-2', 0.0, 1.85, 56)
+run_lab = _trecho('comum/todos/disparada', 0.0, 0.567, 16)
+
+
+def _estocada(fn):
+    """Lâminas (tantō e kunai) apontando para onde o antebraço aponta durante o golpe: o soco do clipe vira estocada."""
+    def g(body, t):
+        rot, loc = fn(body, t)
+        for lado, osso, rest in (('Right', 'AdagaR', -1.0), ('Left', 'AdagaL', 1.0)):
+            fk = body.fk(rot, loc)
+            _, ph, _ = fk[lado + 'Hand']
+            _, pe, _ = fk[lado + 'ForeArm']
+            ante = ph - pe
+            ante /= max(np.linalg.norm(ante), 1e-6)
+            Ra, pa, _ = fk[osso]
+            lam = Ra @ np.array([0.0, rest, 0.0])
+            eixo = np.cross(lam, ante)
+            sn, cs = np.linalg.norm(eixo), float(np.dot(lam, ante))
+            if sn < 1e-6:
+                continue
+            ang = math.atan2(sn, cs)
+            eixo /= sn
+            Kx = np.array([[0, -eixo[2], eixo[1]], [eixo[2], 0, -eixo[0]], [-eixo[1], eixo[0], 0]])
+            Rr = np.eye(3) + math.sin(ang) * Kx + (1 - math.cos(ang)) * Kx @ Kx
+            rot, loc = body.set_world(rot, loc, osso, Rr @ Ra, pa)
+        return rot, loc
+    return g
+
+
+_G = dict(guarda=idle_lab)
+stab1_lab = _estocada(_trecho(_L + 'combo-socos-2', 0.30, 0.85, 13, ancoras=[(0.58, _s(13, 0.46))], emenda=(0.06, 0.1), **_G))
+stab2_lab = _estocada(_trecho(_L + 'combo-socos-2', 0.62, 1.05, 13, ancoras=[(0.82, _s(13, 0.46))], emenda=(0.06, 0.1), **_G))
+stab3_lab = _estocada(_trecho('guerreiros/duas-espadas/giro-duas-laminas', 1.0, 2.0, 19, ancoras=[(1.55, _s(19, 0.48))],
+                              emenda=(0.06, 0.16), **_G))
+basic1_lab = _estocada(_trecho(_L + 'combo-socos-2', 0.36, 0.76, 12, ancoras=[(0.58, _s(12, 0.38))], emenda=(0.05, 0.1), **_G))
+basic2_lab = _estocada(_trecho(_L + 'combo-socos-2', 0.62, 1.0, 12, ancoras=[(0.82, _s(12, 0.40))], emenda=(0.05, 0.1), **_G))
+hit_lab = _trecho('comum/todos/dano', 0.15, 0.8, 14, **_G, emenda=(0.04, 0.12))
+_morte = _trecho('comum/todos/morte-para-frente', 0.0, 2.15, 44, solto=True, guarda=idle_lab, emenda=(0.08, 0.0))
+
+
+def die_lab(body, t):
+    f2 = lambda u: drop_item(body, lambda v: _morte(body, v), u, 'AdagaL', 0.25, 0.55, Y, Z, spin=30.0, push=0.35)
+    return drop_item(body, f2, t, 'AdagaR', 0.22, 0.5, -Y, Z, spin=-25.0, push=0.3)
+
+
+_TROCA = {'Idle': (idle_lab, 56), 'Walk': (run_lab, 16), 'Run': (run_lab, 16), 'Stab1': (stab1_lab, 13),
+          'Stab2': (stab2_lab, 13), 'Stab3': (stab3_lab, 19), 'Basic1': (basic1_lab, 12), 'Basic2': (basic2_lab, 12),
+          'Hit': (hit_lab, 14), 'Die': (die_lab, 44)}
+CLIPS = [(n, _TROCA[n][0], _TROCA[n][1], l) if n in _TROCA else (n, f, q, l) for n, f, q, l in CLIPS]

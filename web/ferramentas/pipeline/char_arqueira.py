@@ -485,3 +485,66 @@ def basic(body, t):
 
 CLIPS = CLIPS + [('Basic', basic, 24, False)]
 EVENTS = dict(EVENTS, Basic={'release_s': _s(24, T_SOLTA_B), 'grab_s': _s(24, T_PEGA_B), 'nock_s': _s(24, T_ENCAIXA_B)})
+
+
+# ---- animações do Laboratório (web/public/animacoes, arqueiros/arco e comum/todos)
+# Parada, corrida, mira, tiros (o básico, o da habilidade, o leque e a chuva), dano e morte vêm da biblioteca; o recuo
+# (salto para trás atirando) continua feito por código. A corda acompanha a mão direita do encaixe até o disparo e
+# depois volta ao repouso com uma vibração. Os instantes do disparo (release_s) são os que o jogo usa para soltar a flecha.
+from lab_clips import trecho as _trecho
+from mathutils import Quaternion as _Q
+_A = 'arqueiros/arco/'
+_DUR = lambda q: q / 30.0
+idle_lab = _trecho('comum/todos/parado-2', 0.0, 1.85, 56)
+run_lab = _trecho(_A + 'correr-com-arco', 0.0, 0.5, 15)
+aim_lab = _trecho(_A + 'tiro-3', 0.4, 2.0, 48)
+
+
+def _vibra(s, s0):
+    v = (s - s0) / 0.1
+    return 0.0 if v > 1 else -0.16 * math.sin(math.pi * v * 2.5) * (1 - v)
+
+
+def _disparo(quadros, solta_s, t0=0.3, t_encaixe=0.6, t_cheio=1.0, inclina=0.0):
+    """Tiro da biblioteca (tiro-2: ergue o arco, encaixa e puxa): o trecho até a corda cheia cai em [0, solta_s];
+    depois segura um instante e volta para a pose parada. inclina: graus para trás no tronco (a chuva mira para cima)."""
+    dur = _DUR(quadros)
+    s_enc = solta_s * (t_encaixe - t0) / (t_cheio - t0)
+    base = _trecho(_A + 'tiro-2', t0, t_cheio + 0.6, quadros, ancoras=[(t_encaixe, s_enc), (t_cheio, solta_s)],
+                   guarda=idle_lab, emenda=(0.05, max(0.18, (dur - solta_s) * 0.6)))
+    qinc = _Q((1, 0, 0), math.radians(-inclina)) if inclina else None
+
+    def fn(body, t):
+        rot, loc = base(body, t)
+        s = t * dur
+        if qinc is not None:
+            u = min(1.0, s / max(solta_s, 1e-3)) * (1.0 if s < solta_s + 0.15 else max(0.0, 1 - (s - solta_s - 0.15) / 0.25))
+            q = _Q((1, 0, 0), math.radians(-inclina * u))
+            for o in ('Spine1', 'Spine2'):
+                if o in rot:
+                    rot[o] = q @ rot[o]
+        if s < s_enc:
+            k = 0.0
+        elif s < solta_s:
+            k = (s - s_enc) / max(solta_s - s_enc, 1e-3)
+        else:
+            k = _vibra(s, solta_s)
+        return com_corda(body, rot, loc, k)
+    return fn
+
+
+def _com_corda_fixa(f, k):
+    return lambda body, t: com_corda(body, *f(body, t), k)
+
+
+hit_lab = _trecho(_A + 'dano-com-arco', 0.1, 0.75, 14, guarda=idle_lab, emenda=(0.04, 0.12))
+die_lab = _trecho('comum/todos/morte-para-tras', 0.0, 2.2, 40, solto=True, guarda=idle_lab, emenda=(0.08, 0.0))
+_SOLTA = {'Basic': (24, 0.24), 'Shoot': (24, 0.22), 'Leque': (24, 0.34), 'Chuva': (30, 0.42)}
+_TROCA = {'Idle': (idle_lab, 56), 'Walk': (run_lab, 15), 'Run': (run_lab, 15), 'Aim': (_com_corda_fixa(aim_lab, 1.0), 48),
+          'Basic': (_disparo(*_SOLTA['Basic']), 24), 'Shoot': (_disparo(*_SOLTA['Shoot']), 24),
+          'Leque': (_disparo(*_SOLTA['Leque']), 24), 'Chuva': (_disparo(*_SOLTA['Chuva'], inclina=28), 30),
+          'Hit': (hit_lab, 14), 'Die': (die_lab, 40)}
+CLIPS = [(n, _TROCA[n][0], _TROCA[n][1], l) if n in _TROCA else (n, f, q, l) for n, f, q, l in CLIPS]
+for _n, (_q, _r) in _SOLTA.items():
+    EVENTS[_n] = dict(EVENTS.get(_n, {}), release_s=round(_r, 3), grab_s=round(min(_q / 30 - 0.02, _r + 0.3), 3),
+                      nock_s=round(min(_q / 30 - 0.01, _r + 0.4), 3))
