@@ -41,7 +41,8 @@ node patch-guilda.cjs
 node patch-andares.cjs
 node patch-tema.cjs
 node patch-visual.cjs
-node --test scripts/test-guilda.mjs scripts/test-andares.mjs
+node patch-pvp.cjs
+node --test scripts/test-guilda.mjs scripts/test-andares.mjs scripts/test-pvp.mjs
 node --check src/main.js
 node --check src/online/account.js
 node --check src/mod-menu.js

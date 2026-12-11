@@ -22,7 +22,7 @@ export function criarGuilda(api) {
   modal.innerHTML = `<section class="rp-g-janela" role="dialog" aria-modal="true" aria-labelledby="rpGTitulo">
     <header><div><small>GUILDA DOS AVENTUREIROS</small><h2 id="rpGTitulo">Balcão de Missões</h2><p id="rpGRank"></p></div>
       <button type="button" class="rp-g-fechar" id="rpGFechar" aria-label="Fechar">×</button></header>
-    <nav class="rp-g-abas" role="tablist"><button type="button" data-aba="cacadas">Caçadas</button><button type="button" data-aba="contratos">Contratos</button><button type="button" data-aba="guilda">Guilda</button></nav>
+    <nav class="rp-g-abas" role="tablist"><button type="button" data-aba="cacadas">Caçadas</button><button type="button" data-aba="contratos">Contratos</button><button type="button" data-aba="guilda">Guilda</button><button type="button" data-aba="pvp">PvP</button></nav>
     <div class="rp-g-corpo" id="rpGCorpo"></div><p class="rp-g-msg" id="rpGMsg" aria-live="polite"></p></section>`;
   const barra = document.createElement('div'); barra.id = 'rpGBarra'; barra.hidden = true;
   barra.innerHTML = `<span id="rpGInfo"></span><button type="button" id="rpGRetorno"></button><button type="button" id="rpGAnalisadorBtn">Analisador</button><button type="button" id="rpGBagBtn">Bag save</button>`;
@@ -88,12 +88,12 @@ export function criarGuilda(api) {
     if (!st.aberto) return;
     cabecalho();
     const corpo = $('rpGCorpo');
-    corpo.innerHTML = st.aba === 'cacadas' ? htmlCacadas() : st.aba === 'contratos' ? htmlContratos() : htmlGuilda();
+    corpo.innerHTML = st.aba === 'cacadas' ? htmlCacadas() : st.aba === 'contratos' ? htmlContratos() : st.aba === 'pvp' ? (api.pvp?.()?.htmlAba() || '') : htmlGuilda();
   }
 
   function htmlCacadas() {
     const nv = api.nivel(), so = convidado(), lib = liberado();
-    return `<p class="rp-g-dica">O Cemitério desce em ${R.CACADAS.length} andares. Cada andar tem um chefe: derrote o chefe para abrir o portão do próximo, e o balcão passa a te levar direto até lá. Para voltar, use a porta de chegada (área segura) ou um pergaminho de retorno. Morrer na caçada faz perder o saque da mochila, menos o que estiver na bag save.</p>`
+    return `<p class="rp-g-dica">O Cemitério desce em ${R.CACADAS.length} andares. Cada andar tem um chefe: derrote o chefe para abrir o portão do próximo, e o balcão passa a te levar direto até lá. Cada andar tem duas versões: <b>Segura</b> (só monstros, automático liberado) e <b>Perigosa</b> (PvP com outros caçadores de nível e poder parecidos, sem automático, +30% de XP e saque; o equipamento fica travado até sair). Para voltar, use a porta de chegada (área segura) ou um pergaminho de retorno. Morrer na caçada faz perder o saque da mochila, menos o que estiver na bag save.</p>`
       + R.CACADAS.map(c => {
         const m = api.mapas[c.mapa]; if (!m) return '';
         const aberto = c.andar <= lib, baixo = nv < (m.nivel || 1), chefe = api.chefeDoAndar(c.andar);
@@ -103,7 +103,8 @@ export function criarGuilda(api) {
           <small class="rp-g-obs">Chefe: ${esc(chefe?.nome || '?')}</small>
           ${aberto && baixo ? `<small class="rp-g-alerta">Seu nível é ${nv}: perigoso.</small>` : ''}
           ${aberto ? '' : `<small class="rp-g-alerta">Trancado: derrote o chefe do andar ${c.andar - 1}.</small>`}</div>
-          ${aberto ? `<button type="button" data-ir="${c.mapa}" ${so ? 'disabled title="Na dupla, quem criou a sala escolhe o mapa"' : ''}>Ir caçar</button>` : '<span class="rp-g-cadeado" aria-label="Trancado">🔒</span>'}</article>`;
+          ${aberto ? `<div class="rp-g-botoes rp-pvp-duas"><button type="button" data-ir="${c.mapa}" ${so ? 'disabled title="Na dupla, quem criou a sala escolhe o mapa"' : ''} title="Só monstros. O automático funciona.">Segura</button>
+            <button type="button" class="rp-pvp-btn" data-perigosa="${c.mapa}" ${so ? 'disabled title="Na dupla, quem criou a sala escolhe o mapa"' : ''} title="PvP liberado, sem automático, +30% de XP e saque.">⚔ Perigosa</button></div>` : '<span class="rp-g-cadeado" aria-label="Trancado">🔒</span>'}</article>`;
       }).join('') + (so ? '<p class="rp-g-dica">Na dupla, quem criou a sala escolhe a caçada.</p>' : '');
   }
 
@@ -156,6 +157,7 @@ export function criarGuilda(api) {
   modal.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const gg = g(), save = api.save();
+    if (b.dataset.perigosa) { if (convidado()) return; const d = b.dataset.perigosa, n = R.CACADAS.find(c => c.mapa === d)?.andar || 1; if (n > liberado()) return; fechar(); api.pvp?.()?.entrarPerigosa(d); return; }
     if (b.dataset.ir) { if (convidado()) return; const d = b.dataset.ir, n = R.CACADAS.find(c => c.mapa === d)?.andar || 1; if (n > liberado()) return; fechar(); api.viajar(d, `Descendo para o andar ${n}…`); return; }
     if (b.dataset.aceitar) { const r = R.aceitar(gg, b.dataset.aceitar, abates()); msg('rpGMsg', r.msg, !r.ok); if (r.ok && !gg.ofertas.length) R.gerarOfertas(gg, {nivel:api.nivel(), mapas:api.mapas, liberado:liberado()}); api.persistir(); }
     else if (b.dataset.desistir) { R.desistir(gg, b.dataset.desistir); msg('rpGMsg', 'Contrato devolvido ao mural.'); api.persistir(); }
@@ -207,7 +209,7 @@ export function criarGuilda(api) {
   function retorno() {
     if (!naCacada() || st.canal || api.viajando() || !api.vivo()) return;
     const gg = g();
-    if (convidado() || api.online().sala) { api.msg('Na dupla, saiam juntos pela porta de chegada.', 2.4); return; }
+    if ((convidado() || api.online().sala) && !api.online().inst) { api.msg('Na dupla, saiam juntos pela porta de chegada.', 2.4); return; }
     if (!gg.pergaminhos) { api.msg('Sem pergaminho de retorno: compre no balcão da Guilda, ou saia pela porta de chegada.', 3); return; }
     const falta = R.SEM_COMBATE_TELEPORTE - semCombate();
     if (falta > 0) { api.msg(`Em combate: o pergaminho só funciona depois de ${R.SEM_COMBATE_TELEPORTE} s sem ser atacado (faltam ${Math.ceil(falta)} s).`, 2.6); return; }
@@ -303,6 +305,8 @@ export function criarGuilda(api) {
   return {
     atualizar,
     aberto: () => st.aberto || !bag.hidden,
+    // sem aviso: para o PvP saber se o herói está na área segura da porta
+    naAreaSegura: () => protegido(),
     // o herói foi atacado (golpe de monstro): zera o contador sem combate e interrompe o pergaminho
     atacado() { st.atacadoEm = agora(); if (st.canal) { st.canal = null; api.msg('Você foi atacado: o pergaminho foi interrompido.', 2); } },
     // dentro da área segura da porta de chegada os monstros não machucam
@@ -322,12 +326,15 @@ export function criarGuilda(api) {
       st.morte = null;
       const gg = g(), save = api.save();
       const perdido = R.perderSaque(save.mochila, gg.saque); gg.saque = {};
+      const caveira = !!api.pvp?.()?.caveira();
+      if (caveira) { for (const s of gg.bagSave) if (s) perdido[s.id] = (perdido[s.id] || 0) + s.n; gg.bagSave = gg.bagSave.map(() => null); }
+      api.pvp?.()?.perdeu(perdido);
       R.perderDurabilidade(save.durabilidade ||= {}, api.armaduras());
       api.recalcular();
       const n = Object.values(perdido).reduce((a, b) => a + b, 0);
-      api.msg(n ? `Você perdeu ${n} item(ns) do saque. A bag save foi protegida e o equipamento perdeu durabilidade.` : 'O equipamento perdeu durabilidade. Conserte na Guilda.', 4);
+      api.msg(n ? `Você perdeu ${n} item(ns) do saque. ${caveira ? 'Com a caveira, nem a bag save protegeu' : 'A bag save foi protegida'} e o equipamento perdeu durabilidade.` : 'O equipamento perdeu durabilidade. Conserte na Guilda.', 4);
       api.persistir();
-      if (!api.online().sala) { if (api.autoOn()) api.autoOff(); api.viajar(GUILDA, 'Você acorda no Salão da Guilda…'); }
+      if (!api.online().sala || api.online().inst) { if (api.autoOn()) api.autoOff(); api.viajar(GUILDA, 'Você acorda no Salão da Guilda…'); }
     },
   };
 }
