@@ -557,7 +557,9 @@ EVENTS = dict(EVENTS, Basic1={'hit_s': _s(12, 0.38)}, Basic2={'hit_s': _s(12, 0.
 from lab_clips import trecho as _trecho
 _L = 'lutadores/maos-livres/'
 idle_lab = _trecho('comum/todos/parado-2', 0.0, 1.85, 56)
-run_lab = _trecho('comum/todos/disparada', 0.0, 0.567, 16)
+# ciclo=True: a disparada da biblioteca anda para a frente; sem tirar esse deslocamento o quadril escorregava 80 cm por
+# volta e pulava de volta. 14 quadros devolvem a velocidade de corrida que o Ninja tinha antes (3,5 m/s).
+run_lab = _trecho('comum/todos/disparada', 0.0, 0.567, 14, ciclo=True)
 
 
 def _estocada(fn):
@@ -601,7 +603,7 @@ def die_lab(body, t):
     return drop_item(body, f2, t, 'AdagaR', 0.22, 0.5, -Y, Z, spin=-25.0, push=0.3)
 
 
-_TROCA = {'Idle': (idle_lab, 56), 'Walk': (run_lab, 16), 'Run': (run_lab, 16), 'Stab1': (stab1_lab, 13),
+_TROCA = {'Idle': (idle_lab, 56), 'Walk': (run_lab, 14), 'Run': (run_lab, 14), 'Stab1': (stab1_lab, 13),
           'Stab2': (stab2_lab, 13), 'Stab3': (stab3_lab, 19), 'Basic1': (basic1_lab, 12), 'Basic2': (basic2_lab, 12),
           'Hit': (hit_lab, 14), 'Die': (die_lab, 44)}
 CLIPS = [(n, _TROCA[n][0], _TROCA[n][1], l) if n in _TROCA else (n, f, q, l) for n, f, q, l in CLIPS]

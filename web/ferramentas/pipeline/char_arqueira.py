@@ -496,7 +496,9 @@ from mathutils import Quaternion as _Q
 _A = 'arqueiros/arco/'
 _DUR = lambda q: q / 30.0
 idle_lab = _trecho('comum/todos/parado-2', 0.0, 1.85, 56)
-run_lab = _trecho(_A + 'correr-com-arco', 0.0, 0.5, 15)
+# ciclo=True: a corrida da biblioteca anda para a frente; sem tirar esse deslocamento o quadril escorregava 76 cm por
+# volta e pulava de volta. 13 quadros devolvem a velocidade de corrida que a Arqueira tinha antes (3,4 m/s).
+run_lab = _trecho(_A + 'correr-com-arco', 0.0, 0.5, 13, ciclo=True)
 aim_lab = _trecho(_A + 'tiro-3', 0.4, 2.0, 48)
 
 
@@ -540,7 +542,7 @@ def _com_corda_fixa(f, k):
 hit_lab = _trecho(_A + 'dano-com-arco', 0.1, 0.75, 14, guarda=idle_lab, emenda=(0.04, 0.12))
 die_lab = _trecho('comum/todos/morte-para-tras', 0.0, 2.2, 40, solto=True, guarda=idle_lab, emenda=(0.08, 0.0))
 _SOLTA = {'Basic': (24, 0.24), 'Shoot': (24, 0.22), 'Leque': (24, 0.34), 'Chuva': (30, 0.42)}
-_TROCA = {'Idle': (idle_lab, 56), 'Walk': (run_lab, 15), 'Run': (run_lab, 15), 'Aim': (_com_corda_fixa(aim_lab, 1.0), 48),
+_TROCA = {'Idle': (idle_lab, 56), 'Walk': (run_lab, 13), 'Run': (run_lab, 13), 'Aim': (_com_corda_fixa(aim_lab, 1.0), 48),
           'Basic': (_disparo(*_SOLTA['Basic']), 24), 'Shoot': (_disparo(*_SOLTA['Shoot']), 24),
           'Leque': (_disparo(*_SOLTA['Leque']), 24), 'Chuva': (_disparo(*_SOLTA['Chuva'], inclina=28), 30),
           'Hit': (hit_lab, 14), 'Die': (die_lab, 40)}

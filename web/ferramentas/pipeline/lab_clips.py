@@ -79,12 +79,15 @@ def _suave(u):
 
 
 def trecho(chave, t0, t1, quadros, ancoras=(), solto=False, emenda=(0.0, 0.0), guarda=None, chao=True, espelho=False,
-           sobe=1.0):
+           sobe=1.0, ciclo=False):
     """Função de clipe do jogo. ancoras: [(segundo do clipe da biblioteca, segundo no clipe do jogo)], para o golpe cair
     no instante certo. solto: mantém o deslocamento horizontal do quadril (padrão: tira, com o começo e o fim em zero).
     emenda: segundos do começo e do fim misturados com a pose `guarda` (uma função de clipe; usa o quadro 0 dela).
     chao: sobe ou desce o clipe inteiro para o ponto mais baixo da malha encostar no chão. sobe: escala a altura dos
-    saltos (acima do repouso)."""
+    saltos (acima do repouso). ciclo: clipe de corrida ou caminhada que se repete (t0 a t1 é uma passada inteira): tira
+    o deslocamento em linha reta entre t0 e t1, para o quadril ficar no lugar e o fim emendar no começo, e espalha pelo
+    ciclo a pequena diferença de pose entre o último quadro e o primeiro. Sem isso, num clipe curto que anda (o caminho
+    suavizado não acompanha as pontas), o herói escorrega para a frente e volta ao começo a cada volta do ciclo."""
     c = carregar(chave)
     dur = quadros / 30.0
     pts = [(0.0, t0)] + sorted((g, s) for s, g in ancoras) + [(dur, t1)]
@@ -94,11 +97,38 @@ def trecho(chave, t0, t1, quadros, ancoras=(), solto=False, emenda=(0.0, 0.0), g
     def tempo_lib(t):
         return float(np.interp(t * dur, xs, ys))
 
+    if ciclo:
+        ra, ha, _ = amostra(c, t0)
+        rb, hb, _ = amostra(c, t1)
+        fecha = {}
+        for o in ra:
+            d = ra[o] @ rb[o].inverted()         # o que falta para a pose final virar a inicial
+            fecha[o] = -d if d.w < 0 else d
+        # balanço do quadril em volta da linha reta (frente/trás e lados), quadro a quadro da biblioteca, suavizado em
+        # roda: alguns clipes têm um tranco de poucos centímetros na raiz que, parado no lugar, vira um soluço
+        M = max(4, int(round((t1 - t0) * c['fps'])))
+        bal = np.zeros((M, 2))
+        for j in range(M):
+            hj = amostra(c, t0 + (t1 - t0) * j / M)[1]
+            bal[j] = [hj[0] - (ha[0] + (hb[0] - ha[0]) * j / M), hj[1] - (ha[1] + (hb[1] - ha[1]) * j / M)]
+        for _ in range(2):
+            bal = 0.25 * np.roll(bal, 1, axis=0) + 0.5 * bal + 0.25 * np.roll(bal, -1, axis=0)
+
     def pose(body, t):
-        rot, h, liso = amostra(c, tempo_lib(t))
+        tl = tempo_lib(t)
+        rot, h, liso = amostra(c, tl)
         k = body.S['hip_z'] / c['hip0']
         h = np.array(h) * k
-        if not solto:
+        if ciclo:
+            u = (tl - t0) / (t1 - t0)
+            x = (u % 1.0) * M
+            j = int(np.floor(x)) % M
+            b2 = bal[j] * (1 - (x - np.floor(x))) + bal[(j + 1) % M] * (x - np.floor(x))
+            h[0] = b2[0] * k
+            h[1] = b2[1] * k
+            h[2] -= (hb[2] - ha[2]) * u * k
+            rot = {o: Quaternion().slerp(fecha[o], u) @ q for o, q in rot.items()}
+        elif not solto:
             h[0] -= liso[0] * k
             h[1] -= liso[1] * k
         else:
