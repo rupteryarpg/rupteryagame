@@ -15,6 +15,7 @@ export function criarMovimento({armazenamento = armazenamentoPadrao(), aoMudar =
       window.rpTeclasHab = [0, 1, 2, 3].map(rot);
       window.rpTeclaAcao = (code, acao) => acoesDaTecla(mapa, code).includes(acao);   // para as partes do jogo fora do main.js
       window.rpTeclaDeMovimento = code => ehMovimento(mapa, code);
+      window.rpTeclaNome = acao => { const t = mapa[acao] || []; return nome(t[0] || t[1] || ''); };   // rótulo da tecla de uma ação (botão Auto da barra)
       document.body?.setAttribute('data-movimento', modo);
     } catch { /* sem tela */ }
   }

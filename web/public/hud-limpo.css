@@ -1,0 +1,138 @@
+/* =====================================================================================================================
+   RUPTERYA · HUD limpa no computador (carregada por último, junto com hud-limpo.js)
+   Um lugar fixo para cada coisa, com a mesma margem de 12 px nas bordas e 8 px entre os painéis:
+     cima, esquerda ........ Controles
+     cima, centro .......... barra da caçada (guilda) e, logo abaixo, a ficha do alvo
+     cima, direita ......... placa do mapa, Mochila, Montar, Bestiário, Dev menu e Analisador (mesma largura)
+     baixo, esquerda ....... Teclas e Ajustar HUD, lado a lado (o Teclas cresce para cima ao abrir)
+     baixo, centro ......... barra de habilidades, com o botão Auto na ponta direita
+     baixo, direita ........ Testes e o selo "Progresso salvo · Sair"
+   Nada disso vale no toque (celular), que continua com o arranjo dele.
+   ===================================================================================================================== */
+body.rp-hud-limpa:not(.toque){--rp-borda-tela:12px;--rp-vao:8px}
+
+/* ---------------------------------------------------------------- grupos (docas) */
+body.rp-hud-limpa .rp-doca{position:fixed;z-index:2;display:grid;gap:var(--rp-vao);pointer-events:none}
+body.rp-hud-limpa .rp-doca>*{pointer-events:auto}
+body.toque .rp-doca{display:none!important}
+body.rp-hud-limpa:not(.toque) #rpDockDir{top:var(--rp-borda-tela);right:var(--rp-borda-tela);grid-auto-flow:row;justify-items:stretch;
+  width:max-content;min-width:236px;max-width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 150px)}
+body.rp-hud-limpa:not(.toque) #rpDockEsq{left:var(--rp-borda-tela);bottom:var(--rp-borda-tela);grid-auto-flow:column;align-items:end}
+/* quem está num grupo perde a posição solta que tinha */
+body.rp-hud-limpa:not(.toque) .rp-doca>:is(#campo,#bolsaBtn,#montarBtn,#rpBestQuick,#rpGearQuick,#rpGAnalisador,#teclas,#rpHudBtn){
+  position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;
+  transform:none!important;margin:0!important;z-index:auto!important;box-sizing:border-box}
+body.rp-hud-limpa:not(.toque) .rp-doca>:is(#bolsaBtn,#montarBtn,#rpGAnalisador)[hidden]{display:none!important}
+
+/* ---------------------------------------------------------------- placa do mapa */
+body.rp-hud-limpa:not(.toque) #rpDockDir>#campo{width:auto!important;max-width:none!important;min-height:60px;padding:8px 16px 8px 72px!important;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px;text-align:right}
+body.rp-hud-limpa:not(.toque) #rpDockDir #campoTitulo{font-size:25px!important;white-space:nowrap}
+body.rp-hud-limpa:not(.toque) #rpDockDir #campoInfo{white-space:nowrap}
+
+/* ---------------------------------------------------------------- botões da coluna da direita: todos do mesmo jeito */
+body.rp-hud-limpa:not(.toque) #rpDockDir>:is(#bolsaBtn,#montarBtn,#rpBestQuick,#rpGearQuick){
+  display:flex!important;align-items:center;justify-content:flex-start;gap:10px;width:100%!important;min-height:42px!important;height:42px;
+  padding:4px 14px 4px 8px!important;
+  background:linear-gradient(180deg,#6a3221,#3a1912 55%,#24100b)!important;border:1px solid #c6964b!important;border-radius:3px!important;
+  color:#ffe8b4!important;text-shadow:0 1px 1px #000!important;box-shadow:inset 0 1px 0 #ffd99055,inset 0 -2px 0 #0007,0 3px 8px #000a!important;
+  font:700 14px/1 "Cinzel",Georgia,serif!important;letter-spacing:.06em!important;text-transform:uppercase;cursor:pointer}
+body.rp-hud-limpa:not(.toque) #rpDockDir>:is(#bolsaBtn,#montarBtn,#rpBestQuick,#rpGearQuick):hover{
+  background:linear-gradient(180deg,#8a4a2c,#4e2417 55%,#2c140d)!important;border-color:#ffe1a1!important;box-shadow:inset 0 1px 0 #ffe3a077,0 0 12px #e3b85a55,0 3px 8px #000a!important}
+body.rp-hud-limpa:not(.toque) #rpDockDir>:is(#bolsaBtn,#montarBtn,#rpBestQuick,#rpGearQuick):focus-visible{outline:2px solid #ffe1a1;outline-offset:2px}
+body.rp-hud-limpa:not(.toque) #rpDockDir>:is(#bolsaBtn,#montarBtn) .ic{width:30px!important;height:30px!important;flex:none}
+body.rp-hud-limpa:not(.toque) #rpDockDir>:is(#bolsaBtn,#montarBtn) kbd{font:800 10px/1.4 "Alegreya Sans",sans-serif!important;color:#e3c98e!important;
+  border:1px solid #8a6a3a!important;border-radius:3px;padding:0 4px;margin-left:4px;text-transform:none}
+body.rp-hud-limpa:not(.toque) #rpDockDir>#bolsaBtn #ouroHud{margin-left:auto;display:flex;align-items:center;gap:4px;font:700 15px/1 "Cinzel",Georgia,serif!important;
+  color:#ffdb78!important;letter-spacing:.02em;text-transform:none}
+body.rp-hud-limpa:not(.toque) #rpDockDir>#bolsaBtn #ouroHud .ic{width:22px!important;height:22px!important}
+/* Bestiário e Dev menu: o selo do R na frente, como os outros têm o ícone */
+body.rp-hud-limpa:not(.toque) #rpDockDir>#rpBestQuick{padding-left:46px!important;position:relative!important}
+body.rp-hud-limpa:not(.toque) #rpDockDir>#rpBestQuick::before{left:10px!important;width:26px!important;height:26px!important}
+body.rp-hud-limpa:not(.toque) #rpDockDir>#rpGearQuick{padding-left:46px!important;font-size:12px!important;color:#d9c39b!important;letter-spacing:.1em!important}
+body.rp-hud-limpa:not(.toque) #rpDockDir>#rpGearQuick::before{content:"⚙";position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  font:400 20px/1 Georgia,serif;color:#e3b85a;text-shadow:0 1px 2px #000}
+
+/* ---------------------------------------------------------------- analisador de caçada: embaixo dos botões da direita */
+body.rp-hud-limpa:not(.toque) #rpDockDir>#rpGAnalisador{width:auto!important;max-width:none!important;max-height:42vh;overflow:auto}
+
+/* ---------------------------------------------------------------- Controles (cima, esquerda) */
+body.rp-hud-limpa:not(.toque) #card{left:var(--rp-borda-tela)!important;top:var(--rp-borda-tela)!important;width:300px!important;box-sizing:border-box;
+  padding:10px 12px 12px!important}
+body.rp-hud-limpa:not(.toque) #card #linha{display:block;margin:2px 2px 8px;padding-bottom:8px;font-size:13px;line-height:1.35}
+body.rp-hud-limpa:not(.toque) #card .rpg-vocacoes{margin:0 0 8px!important}
+body.rp-hud-limpa:not(.toque) #card .rpg-vocacoes summary{min-height:34px;display:flex;align-items:center;padding:4px 10px!important}
+/* sem o Automático, Grupo e Menu principal dividem uma linha */
+body.rp-hud-limpa:not(.toque) #card #modos{display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important;margin:0!important}
+body.rp-hud-limpa:not(.toque) #card #modos>button{min-height:36px!important;grid-column:auto!important;padding:4px 8px!important;font-size:12.5px!important;white-space:nowrap}
+body.rp-hud-limpa:not(.toque) #card #modos kbd{font-size:10px!important}
+
+/* ---------------------------------------------------------------- barra da caçada e ficha do alvo (cima, centro) */
+body.rp-hud-limpa:not(.toque) #rpGBarra{top:var(--rp-borda-tela)!important}
+body.rp-hud-limpa:not(.toque) #alvoBox{top:66px!important}
+
+/* ---------------------------------------------------------------- Teclas e Ajustar HUD (baixo, esquerda) */
+body.rp-hud-limpa:not(.toque) #rpDockEsq>#teclas{width:auto;max-width:320px!important;min-width:0;padding:5px!important}
+body.rp-hud-limpa:not(.toque) #rpDockEsq>#teclas[open]{width:320px}
+body.rp-hud-limpa:not(.toque) #rpDockEsq>#teclas>summary{min-height:36px!important;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:4px 16px!important;font-size:14px!important;cursor:pointer}
+body.rp-hud-limpa:not(.toque) #rpDockEsq #help{max-height:min(38vh,320px);overflow:auto;padding:6px 8px 2px;font-size:13px;line-height:1.45;
+  scrollbar-color:#8a6326 #1a0c09;scrollbar-width:thin}
+body.rp-hud-limpa:not(.toque) #rpDockEsq #rpMovimento{padding:4px 4px 6px;border-bottom:1px solid #6b4b2a80}
+body.rp-hud-limpa:not(.toque) #rpDockEsq>#rpHudBtn{min-height:50px!important;height:50px;padding:4px 14px!important;font-size:14px!important;
+  background:linear-gradient(180deg,#6a3221,#3a1912 55%,#24100b)!important;border:1px solid #c6964b!important;border-radius:3px!important;
+  box-shadow:inset 0 1px 0 #ffd99055,inset 0 -2px 0 #0007,0 3px 8px #000a!important}
+
+/* ---------------------------------------------------------------- Testes e selo da conta (baixo, direita) */
+body.rp-hud-limpa:not(.toque) #rpAccountBadge{top:auto!important;left:auto!important;right:var(--rp-borda-tela)!important;bottom:var(--rp-borda-tela)!important;
+  min-height:36px;box-sizing:border-box;padding:4px 6px 4px 12px!important;gap:10px!important;
+  background:var(--rp-couro)!important;border:1px solid transparent!important;border-image:var(--rp-moldura-fina)!important;border-radius:0!important;
+  color:#cfe3b8!important;font:600 12px "Alegreya Sans",sans-serif!important;box-shadow:0 3px 8px #000a}
+body.rp-hud-limpa:not(.toque) #rpAccountBadge button{min-height:26px;padding:2px 12px!important;background:linear-gradient(180deg,#6a3221,#3a1912 55%,#24100b)!important;
+  border:1px solid #c6964b!important;border-radius:3px!important;color:#ffe8b4!important;font:700 12px "Cinzel",Georgia,serif!important}
+body.rp-hud-limpa:not(.toque) #painel{right:var(--rp-borda-tela)!important;bottom:58px!important;top:auto!important;width:auto!important;min-width:168px;padding:5px!important}
+body.rp-hud-limpa:not(.toque) #painel>summary{min-height:36px!important;display:flex;align-items:center;justify-content:center;font-size:14px!important;padding:4px 16px!important}
+body.rp-hud-limpa:not(.toque) #painel .grade{margin:6px 0 0!important}
+
+/* ---------------------------------------------------------------- botão Auto na barra de habilidades */
+body.rp-hud-limpa:not(.toque) #rpCombatHud{grid-template-columns:clamp(72px,9vw,98px) minmax(0,1fr) auto!important;column-gap:14px!important}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn{
+  --rp-auto-cor:#bfa577;
+  position:relative;align-self:stretch;display:grid!important;grid-template-rows:1fr auto auto auto;justify-items:center;align-items:center;row-gap:2px;
+  width:calc(var(--slot,60px) + 26px);min-width:0;margin:0 0 0 2px!important;padding:8px 6px 6px!important;box-sizing:border-box;cursor:pointer;
+  background:radial-gradient(circle at 50% 34%,#2e1d15,#0b0705 72%)!important;
+  border:1px solid #9b7338!important;border-radius:6px!important;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 14px #000d,0 2px 4px #000a!important;
+  color:var(--rp-auto-cor)!important;text-shadow:0 1px 2px #000;font:inherit!important;transition:box-shadow .2s,border-color .2s}
+/* fio dourado separando o Auto das habilidades */
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn::before{content:"";position:absolute;left:-9px;top:10%;bottom:10%;width:1px;
+  background:linear-gradient(transparent,#c9a15a 20%,#c9a15a 80%,transparent)}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn .rp-auto-ic{width:calc(var(--slot,60px) - 18px);height:calc(var(--slot,60px) - 18px);
+  filter:drop-shadow(0 2px 2px #000c);transition:transform .2s,color .2s}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn .rp-auto-nome{font:700 15px/1 "Cinzel",Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#f2dcaa}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn .rp-auto-estado{font:800 11px/1 "Alegreya Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn .rp-auto-estado::after{content:"Parado"}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn kbd{position:absolute;top:4px;right:5px;font:800 12px/1 "Alegreya Sans",sans-serif!important;
+  color:#f4dfae!important;background:none!important;border:0!important;padding:0!important}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn:hover{border-color:#ffe1a1!important;box-shadow:inset 0 0 0 1px #000,0 0 10px #e3b85a88!important}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn:focus-visible{outline:2px solid #ffe1a1;outline-offset:2px}
+/* ligado: o botão acende em ouro, como o modo agressivo do PvP */
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn:is(.on,[aria-pressed=true]){
+  --rp-auto-cor:#ffd56a;border-color:#ffe08a!important;
+  background:radial-gradient(circle at 50% 34%,#7a4a14,#3a1d08 60%,#1a0c05)!important;
+  box-shadow:inset 0 0 0 1px #000,inset 0 0 16px #ffb53a55,0 0 14px #f1b84a99!important;
+  animation:rpAutoPulso 1.8s ease-in-out infinite}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn:is(.on,[aria-pressed=true]) .rp-auto-ic{transform:scale(1.06)}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn:is(.on,[aria-pressed=true]) .rp-auto-nome{color:#fff1c4}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn:is(.on,[aria-pressed=true]) .rp-auto-estado{color:#ffe08a}
+body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn:is(.on,[aria-pressed=true]) .rp-auto-estado::after{content:"Atacando"}
+@keyframes rpAutoPulso{50%{box-shadow:inset 0 0 0 1px #000,inset 0 0 20px #ffb53a77,0 0 22px #f1b84acc}}
+@media (prefers-reduced-motion:reduce){body.rp-hud-limpa #rpCombatHud>#autoBtn{animation:none!important}}
+
+/* ---------------------------------------------------------------- telas baixas: a coluna da direita aperta um pouco */
+@media (max-height:720px){
+  body.rp-hud-limpa:not(.toque) #rpDockDir{gap:6px}
+  body.rp-hud-limpa:not(.toque) #rpDockDir>:is(#bolsaBtn,#montarBtn,#rpBestQuick,#rpGearQuick){height:36px;min-height:36px!important;font-size:12.5px!important}
+  body.rp-hud-limpa:not(.toque) #rpDockDir>#campo{min-height:50px}
+  body.rp-hud-limpa:not(.toque) #rpDockDir #campoTitulo{font-size:21px!important}
+}

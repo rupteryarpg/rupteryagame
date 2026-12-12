@@ -16,7 +16,7 @@ export const PAINEIS_HUD = Object.freeze([
   {id:'rpGearQuick', nome:'Dev menu'},
 ]);
 export const ESCALA_HUD = Object.freeze({min:.5, max:1.6});
-export const CHAVE_HUD = 'rupterya-hud-v1';
+export const CHAVE_HUD = 'rupterya-hud-v2';   // v2: a HUD foi reorganizada (hud-limpo); o lugar guardado antes não serve mais
 const VISIVEL_MIN = 48; // pixels do painel que sempre ficam dentro da tela
 
 const num = (v, d = 0) => Number.isFinite(Number(v)) ? Number(v) : d;

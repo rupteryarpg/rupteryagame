@@ -84,6 +84,9 @@ node --test scripts/test-chao.mjs
 node patch-wasd.cjs
 node --check src/main.js
 node --test scripts/test-wasd.mjs
+node patch-hud-limpo.cjs
+node --check public/hud-limpo.js
+node --test scripts/test-hud-limpo.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
