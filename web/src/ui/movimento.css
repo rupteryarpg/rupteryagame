@@ -1,0 +1,5 @@
+#rpMovimento{display:flex;align-items:center;gap:6px;padding:6px 7px 2px;font-size:13px}
+#rpMovimento>span{flex:1;color:#d9c7a0;font-weight:700}
+#rpMovimento button{min-height:28px;padding:3px 10px;font-weight:800;letter-spacing:.04em;cursor:pointer;border:1px solid #8e6d3a;border-radius:5px;background:#2d2419;color:#e8d5aa}
+#rpMovimento button.on{background:#8c6427;border-color:#f0cf86;color:#fff6dd;box-shadow:inset 0 0 0 1px #3a2610}
+#rpMovTag{font-size:10px;font-weight:800;letter-spacing:.06em;margin-left:4px;padding:1px 5px;border:1px solid #9a7a45;border-radius:4px;color:#f1d79f;vertical-align:middle}
