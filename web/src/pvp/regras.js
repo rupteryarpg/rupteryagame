@@ -115,20 +115,21 @@ export function tipoAbate({grupoMatou, iniciou, vitimaAgressiva, vitimaCaveira})
 export const hoje = (ms = Date.now()) => new Date(ms).toISOString().slice(0, 10);
 export const temporada = (ms = Date.now()) => new Date(ms).toISOString().slice(0, 7);
 export function novoPvP() { return {v:1, pk:0, hero:0, mortes:0, temp:temporada(), pkTemp:0, heroTemp:0, vitimas:{}, caveiraAte:0}; }
-export function completarPvP(p) {
+// ms: o momento que vale (o mesmo do abate): o dia e a temporada saem dele, não do relógio de agora
+export function completarPvP(p, ms = Date.now()) {
   const base = novoPvP();
   if (!p || typeof p !== 'object' || p.v !== 1) p = base;
   for (const [k, v] of Object.entries(base)) if (p[k] === undefined) p[k] = v;
   if (!p.vitimas || typeof p.vitimas !== 'object') p.vitimas = {};
-  if (p.temp !== temporada()) { p.temp = temporada(); p.pkTemp = 0; p.heroTemp = 0; }
-  const dia = hoje(); for (const [k, d] of Object.entries(p.vitimas)) if (d !== dia) delete p.vitimas[k];
+  if (p.temp !== temporada(ms)) { p.temp = temporada(ms); p.pkTemp = 0; p.heroTemp = 0; }
+  const dia = hoje(ms); for (const [k, d] of Object.entries(p.vitimas)) if (d !== dia) delete p.vitimas[k];
   return p;
 }
 export const temCaveira = (p, ms = Date.now()) => !!p && p.caveiraAte > ms;
 // registra o abate em quem matou. Cada vítima conta uma vez por dia; contas do mesmo aparelho não contam.
 // cacada: {abatesInjustos} da caçada atual (zera ao sair)
 export function contarAbate(p, cacada, {vitima, tipo, mesmoAparelho}, ms = Date.now()) {
-  completarPvP(p);
+  completarPvP(p, ms);
   if (!vitima || mesmoAparelho) return {contou:false, motivo:'aparelho'};
   const chave = tipo + ':' + vitima;
   if (p.vitimas[chave] === hoje(ms)) return {contou:false, motivo:'repetida'};
