@@ -156,3 +156,5 @@ body #morto #mortoTempo{display:block;font:700 15px/1.3 var(--rp-versal);color:#
 body #morto button{min-height:30px!important;padding:4px 16px!important;font-size:12.5px!important}
 body #morto button:disabled{opacity:.55;cursor:default}
 body.toque #morto{bottom:clamp(110px,22vh,190px)!important}
+/* contagem para reviver (branch morte-bolsa: #morto.espera e "Reviver em N" no botão) */
+body #morto.espera #bReviver{opacity:.7;cursor:default;font-variant-numeric:tabular-nums;color:#ffe3a0!important;border-color:#e3b85a88!important}
