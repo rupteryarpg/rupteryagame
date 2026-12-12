@@ -93,7 +93,7 @@ test('progresso da Floresta separado do Cemitério; o chefe abre a próxima áre
   assert.equal(R.andarDoMapa('floresta1'), null, 'andares continuam só do Cemitério');
   const M = R.configurarMapas({floresta:{}, catacumba:{}});
   assert.equal(M.floresta, undefined, 'a Floresta pequena antiga sai');
-  for (const a of AREAS) { assert.deepEqual(M[a.mapa].kits, ['FlorestaKit', 'CemiterioKit', 'CidadeKit']); assert.deepEqual(M[a.mapa].inimigos, a.monstros); }
+  for (const a of AREAS) { assert.deepEqual(M[a.mapa].kits, ['FlorestaKit', 'CidadeKit']); assert.deepEqual(M[a.mapa].inimigos, a.monstros); }
 });
 
 test('guilda: caçadas da Floresta no balcão, trancadas até o chefe da área anterior', () => {

@@ -59,7 +59,7 @@ export function configurarMapas(MAPAS) {
   // a Floresta volta como um mapa grande em áreas: a estepe dos goblins na entrada e, quanto mais fundo, mais fortes
   for (const a of AREAS_FLORESTA) {
     const t = TEMAS_FLORESTA[a.tema] || TEMAS_FLORESTA.orla;
-    MAPAS[a.mapa] = {nome:a.nome, titulo:'Grandes Estepes · Área ' + a.n, kits:['FlorestaKit', 'CemiterioKit', 'CidadeKit'], inimigos:[...a.monstros], chao:t.chao,
+    MAPAS[a.mapa] = {nome:a.nome, titulo:'Grandes Estepes · Área ' + a.n, kits:['FlorestaKit', 'CidadeKit'], inimigos:[...a.monstros], chao:t.chao,
       portal:t.portal, nivel:a.niveis[0], nivelMax:a.niveis[1], ceu:t.ceu, hemi:{cor:t.hemi, baixo:t.baixo, forca:.9},
       sol:{cor:t.sol, forca:t.forca, dx:-8, dz:-9}, heroi:.8, raios:false, centro:[0, .6], maxVivos:20, monstros:[...a.niveis]};
   }

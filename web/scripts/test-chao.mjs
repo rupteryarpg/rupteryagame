@@ -86,11 +86,11 @@ test('kit do cemitério: o chão vem nos materiais M_Grama e M_Terra, e cada til
 });
 
 test('mapas: toda peça usada existe no kit do mapa', () => {
-  const kits = {cemiterio:['CemiterioKit'], cidade:['GuildaKit'], floresta:['FlorestaKit', 'CemiterioKit', 'CidadeKit']};
+  const kits = {cemiterio:['CemiterioKit'], cidade:['GuildaKit'], floresta:['FlorestaKit', 'CemiterioKit', 'CidadeKit'], estepes:['FlorestaKit', 'CidadeKit']};
   for (const f of readdirSync(new URL('../src/dados/', import.meta.url)).filter(f => /^mapa_.*\.json$/.test(f))) {
     const id = f.slice(5, -5), d = ler(f), pecas = {};
     // o ComumKit (portais) vale para todos os mapas
-    for (const k of [...(kits[id] || (/^floresta\d+$/.test(id) ? kits.floresta : ['CatacumbaKit', 'CemiterioKit'])), 'ComumKit']) { assert.ok(META[k], 'kit sem meta: ' + k); Object.assign(pecas, META[k].pieces); }
+    for (const k of [...(kits[id] || (/^floresta\d+$/.test(id) ? kits.estepes : ['CatacumbaKit', 'CemiterioKit'])), 'ComumKit']) { assert.ok(META[k], 'kit sem meta: ' + k); Object.assign(pecas, META[k].pieces); }
     for (const e of [...d.tiles, ...d.itens, ...(d.covas || [])]) assert.ok(pecas[e.p], `${id}: peça ausente no kit: ${e.p}`);
   }
 });

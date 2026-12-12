@@ -21,6 +21,8 @@ PAL = {
     'gold': '#d6a93e', 'gold_d': '#a98329', 'mush_r': '#c4382e', 'mush_w': '#efe6d6', 'fern': '#5b9445', 'fern_d': '#467838',
     'meat': '#9c4a32', 'meat_d': '#7a3524', 'ash': '#4a4744', 'dark': '#1b1a1f',
     'glow_fire': '#ff8a2a', 'glow_brew': '#9dff5a', 'glow_red': '#ff3b2a',
+    # selva (Grandes Estepes): folhagem larga e úmida, casca acinzentada da sumaúma, palmeiras e cipós
+    'jleaf': '#3e7d3c', 'jleaf_d': '#2d6232', 'palm': '#5f9a3a', 'palm_d': '#44772e', 'kapok': '#8a8373',
 }
 FLAT = {'dark', 'glow_fire', 'glow_brew', 'glow_red'}
 GLOW = {'glow_fire': ('M_Fogo', (1.0, 0.55, 0.16)), 'glow_brew': ('M_Caldo', (0.62, 1.0, 0.35)), 'glow_red': ('M_Ritual', (1.0, 0.23, 0.16))}
@@ -110,6 +112,7 @@ MASK = {
     'Dirt': lambda x, y: True,
     'Edge': lambda x, y: y > edge_y(x),
     'Corner': lambda x, y: y > edge_y(x) and x < -edge_y(y),
+    'Inner': lambda x, y: y > edge_y(x) or x < -edge_y(y),
     'Path': lambda x, y: abs(x) < path_w(y),
     'EdgePath': lambda x, y: y > edge_y(x) or abs(x) < path_w(y),
 }
@@ -118,7 +121,7 @@ MASK = {
 def tile(kind, v=1):
     B = Builder()
     m = MASK[kind]
-    seed = {'Ground': 200 + v, 'Far': 219, 'Dirt': 210, 'Edge': 211, 'Corner': 212, 'Path': 213, 'EdgePath': 214}[kind]
+    seed = {'Ground': 200 + v, 'Far': 219, 'Dirt': 210, 'Edge': 211, 'Corner': 212, 'Path': 213, 'EdgePath': 214, 'Inner': 215}[kind]
     if kind == 'Far':  # longe: só o chão colorido, para a mata de fora da área de caça
         ground_grid(B, 'ground', lin(5), lin(5), forest_cols(None, 0.1), seed=219, zn=0.02)
         return B, {}
@@ -293,6 +296,157 @@ def mushrooms():
     B = Builder()
     for k, (x, y, s) in enumerate(((0, 0, 1.9), (0.18, 0.1, 1.3), (-0.15, 0.12, 1.1), (0.08, -0.17, 0.9), (-0.2, -0.1, 0.7))):
         mushroom(B, (x, y, 0), s, seed=390 + k)
+    return B, {}
+
+
+# ------------------------------------------------------------------ selva (Grandes Estepes)
+# Referência de forma: as árvores de floresta e selva da Synty (POLYGON) — tronco alto e limpo, copa larga e achatada
+# em camadas, raízes em aleta, palmeiras de folha em arco e cipós pendurados. Modeladas do zero, no estilo low poly do jogo.
+def fin(B, part, a, r0, r1, h, t, cols):
+    """Raiz em aleta (sapopema): uma lâmina triangular do tronco até o chão."""
+    c, s = math.cos(a), math.sin(a)
+    n = np.array([-s, c, 0]) * t / 2
+    P = []
+    for p in ([r0 * c, r0 * s, -0.05], [r0 * c, r0 * s, h], [r1 * c, r1 * s, -0.05], [(r0 + r1) * 0.45 * c, (r0 + r1) * 0.45 * s, h * 0.35]):
+        P += [np.array(p) + n, np.array(p) - n]
+    B.hull(part, P, by_normal(*cols), ST)
+
+
+def canopy_layer(B, c, rx_, ry_, h, seed, cols):
+    """Camada de copa achatada (o 'guarda-chuva' das árvores de selva): disco facetado com o topo mais claro."""
+    g = np.random.default_rng(seed)
+    n = 9
+    rot = g.uniform(0, 1)
+    top = [[c[0] + rx_ * 0.72 * math.cos(a) * g.uniform(.9, 1.08), c[1] + ry_ * 0.72 * math.sin(a) * g.uniform(.9, 1.08), c[2] + h * g.uniform(.85, 1.1)]
+           for a in np.linspace(0, 2 * math.pi, n, endpoint=False) + rot]
+    mid = [[c[0] + rx_ * math.cos(a) * g.uniform(.9, 1.1), c[1] + ry_ * math.sin(a) * g.uniform(.9, 1.1), c[2] + h * 0.35 + g.uniform(-.12, .12)]
+           for a in np.linspace(0, 2 * math.pi, n, endpoint=False) + rot + 0.35]
+    bot = [[c[0] + rx_ * 0.6 * math.cos(a), c[1] + ry_ * 0.6 * math.sin(a), c[2] - h * 0.2] for a in np.linspace(0, 2 * math.pi, 7, endpoint=False)]
+    B.hull('canopy', top + mid + bot, by_normal(cols[1], cols[0], cols[2], thr=0.6), ST)
+
+
+def vine(B, p, L, seed):
+    g = np.random.default_rng(seed)
+    p = np.asarray(p, float)
+    pts = [p, p + [g.uniform(-.1, .1), g.uniform(-.1, .1), -L * 0.45], p + [g.uniform(-.15, .15), g.uniform(-.15, .15), -L]]
+    tube(B, 'vines', pts, [0.035, 0.03, 0.02], 'pine', n=4)
+    for k in range(3):
+        q = pts[1] + (pts[2] - pts[1]) * (0.2 + 0.3 * k)
+        a = g.uniform(0, 2 * math.pi)
+        strand(B, 'vines', [q, q + [0.12 * math.cos(a), 0.12 * math.sin(a), -0.05], q + [0.2 * math.cos(a), 0.2 * math.sin(a), -0.16]],
+               [0.03, 0.12, 0], [0.008, 0.008, 0], 'fern', ST, np.array([0, 0, 1.0]))
+
+
+def kapok():
+    """Sumaúma: o gigante da selva. Tronco alto e cinza, raízes em aleta e copa em dois andares bem largos."""
+    B = Builder()
+    H = 6.2
+    tube(B, 'trunk', [[0, 0, -0.05], [0.06, 0.03, 2.0], [-0.05, 0.0, 4.2], [0.02, 0.02, H]], [0.62, 0.44, 0.36, 0.3], 'kapok', n=8)
+    for k in range(6):
+        fin(B, 'roots', 2 * math.pi * k / 6 + 0.25, 0.25, 1.25 + 0.15 * (k % 2), 1.7, 0.12, ('wood_g', 'kapok', 'bark_d'))
+    for k in range(4):
+        a = 2 * math.pi * k / 4 + 0.4
+        tube(B, 'branch', [[0, 0, H - 0.4], [1.1 * math.cos(a), 1.1 * math.sin(a), H + 0.35], [1.9 * math.cos(a), 1.9 * math.sin(a), H + 0.6]],
+             [0.16, 0.1, 0.06], 'bark_d', n=5)
+    cols = ('jleaf', 'leaf_l', 'jleaf_d')
+    canopy_layer(B, (0, 0, H + 0.5), 3.0, 2.8, 0.9, 401, cols)
+    canopy_layer(B, (0.3, -0.2, H + 1.45), 2.0, 1.9, 0.8, 402, cols)
+    for k in range(5):     # tufos por cima da copa: quebram o disco liso
+        a = 2 * math.pi * k / 5 + 0.5
+        leafy(B, 'canopy', (1.7 * math.cos(a), 1.6 * math.sin(a), H + 1.1), (0.95, 0.9, 0.6), 405 + k, ('jleaf', 'leaf_l', 'jleaf_d'))
+    for k, a in enumerate((0.9, 2.6, 4.4)):
+        canopy_layer(B, (2.2 * math.cos(a), 2.1 * math.sin(a), H + 0.25), 1.1, 1.0, 0.6, 412 + k, cols)
+    for k, a in enumerate((0.3, 1.9, 3.5, 5.0)):
+        vine(B, (2.1 * math.cos(a), 2.0 * math.sin(a), H + 0.25), 1.6 + 0.4 * (k % 2), 410 + k)
+    return B, {}
+
+
+def jungle_tree():
+    """Árvore de selva de tronco torto que se abre em dois, com copas em tufos e cipós."""
+    B = Builder()
+    tube(B, 'trunk', [[0, 0, -0.05], [0.15, 0.05, 1.5], [0.05, 0.0, 2.6]], [0.36, 0.28, 0.24], 'bark', n=7)
+    for k in range(4):
+        a = 2 * math.pi * k / 4 + 0.7
+        fin(B, 'roots', a, 0.2, 0.85, 0.9, 0.1, ('bark_l', 'bark', 'bark_d'))
+    forks = ((0.9, 0.3, 4.4), (-0.8, -0.2, 4.6), (0.1, 0.9, 4.2))
+    for k, (x, y, z) in enumerate(forks):
+        tube(B, 'branch', [[0.05, 0, 2.4], [x * 0.5, y * 0.5, (2.4 + z) / 2 + 0.2], [x, y, z]], [0.2, 0.15, 0.11], 'bark', n=6)
+    cols = ('jleaf', 'leaf_l', 'jleaf_d')
+    for k, (x, y, z) in enumerate(forks):
+        canopy_layer(B, (x * 1.25, y * 1.25, z + 0.1), 1.6, 1.5, 0.95, 420 + k, cols)
+    canopy_layer(B, (0, 0.1, 5.4), 1.5, 1.4, 0.8, 424, ('leaf_y', 'leaf_l', 'jleaf'))
+    for k, (x, y) in enumerate(((1.8, 0.6), (-1.6, -0.6), (0.3, 1.9), (-0.6, 1.2))):
+        vine(B, (x, y, 4.2), 1.5 + 0.3 * (k % 2), 430 + k)
+    return B, {}
+
+
+def palm(v=1):
+    """Palmeira: tronco fino em arco, com anéis, e uma coroa de folhas compridas que caem em arco."""
+    B = Builder()
+    g = np.random.default_rng(440 + v)
+    H = 5.4 if v == 1 else 4.3
+    lean = 0.9 if v == 1 else -0.6
+    pts = [[0, 0, -0.05], [lean * 0.15, 0, H * 0.35], [lean * 0.45, 0, H * 0.7], [lean, 0.05, H]]
+    tube(B, 'trunk', pts, [0.2, 0.16, 0.14, 0.12], 'bark_l', n=6)
+    P = np.asarray(pts, float)
+    for k in range(1, 9):
+        u = k / 9
+        i = min(2, int(u * 3))
+        t = u * 3 - i
+        c = P[i] + (P[i + 1] - P[i]) * t
+        ngon(B, 'rings', c - [0, 0, 0.03], 0.2 - 0.07 * u, 0.06, 6, 'bark_d')
+    top = np.array([lean, 0.05, H])
+    ngon(B, 'crown', top - [0, 0, 0.15], 0.16, 0.25, 6, 'palm_d')
+    n = 9
+    for k in range(n):
+        a = 2 * math.pi * k / n + g.uniform(-0.15, 0.15)
+        L = g.uniform(2.0, 2.5)
+        d = np.array([math.cos(a), math.sin(a), 0])
+        p0 = top + [0, 0, 0.05]
+        p1 = p0 + d * L * 0.35 + [0, 0, 0.35]
+        p2 = p0 + d * L * 0.7 + [0, 0, 0.15]
+        p3 = p0 + d * L + [0, 0, -0.45]
+        strand(B, 'fronds', [p0, p1, p2, p3], [0.08, 0.62, 0.48, 0], [0.02, 0.02, 0.02, 0],
+               ('palm', 'leaf_l', 'palm_d')[k % 3], ST, np.array([0, 0, 1.0]))
+    for k in range(3):
+        a = 2 * math.pi * k / 3
+        leafy(B, 'coco', top + [0.18 * math.cos(a), 0.18 * math.sin(a), -0.22], (0.12, 0.12, 0.13), 450 + k, ('bark', 'bark_l', 'bark_d'), sub=0)
+    return B, {}
+
+
+def banana():
+    """Bananeira-do-mato: folhas largas e compridas saindo de um caule curto (o miúdo grande da selva)."""
+    B = Builder()
+    g = np.random.default_rng(461)
+    tube(B, 'stem', [[0, 0, -0.03], [0.02, 0, 0.7], [0, 0.02, 1.15]], [0.13, 0.1, 0.08], 'palm_d', n=6)
+    for k in range(7):
+        a = 2 * math.pi * k / 7 + g.uniform(-0.2, 0.2)
+        L = g.uniform(1.2, 1.6)
+        d = np.array([math.cos(a), math.sin(a), 0])
+        z0 = 0.7 + 0.08 * k
+        p0 = np.array([0, 0, z0])
+        p1 = p0 + d * L * 0.3 + [0, 0, 0.45]
+        p2 = p0 + d * L * 0.7 + [0, 0, 0.42]
+        p3 = p0 + d * L + [0, 0, 0.1]
+        strand(B, 'leaves', [p0, p1, p2, p3], [0.05, 0.55, 0.5, 0], [0.02, 0.02, 0.02, 0],
+               ('leaf_l', 'jleaf', 'leaf_y')[k % 3], ST, np.array([0, 0, 1.0]))
+    return B, {}
+
+
+def jungle_bush():
+    """Moita da selva: tufos baixos de folha larga com umas flores (rosa e laranja) por cima."""
+    B = Builder()
+    g = np.random.default_rng(471)
+    for k in range(5):
+        a = 2 * math.pi * k / 5 + 0.3
+        leafy(B, 'bush', (0.38 * math.cos(a), 0.38 * math.sin(a), 0.3), (0.5, 0.48, 0.36), 472 + k, ('jleaf_d', 'jleaf', 'leaf_l'))
+    leafy(B, 'bush', (0, 0, 0.6), (0.45, 0.43, 0.34), 478, ('jleaf', 'leaf_l', 'jleaf_d'))
+    for k in range(10):
+        a = 2 * math.pi * k / 10 + g.uniform(-.3, .3)
+        r = g.uniform(0.15, 0.7)
+        hit = B.cast(['bush'], (r * math.cos(a), r * math.sin(a), 3.0), -Z)
+        if hit is not None:
+            B.decal('flowers', ['bush'], hit, poly_circle(0.06, 5, a), 'paint_r' if k % 2 else 'gold', offset=0.01)
     return B, {}
 
 
@@ -634,6 +788,7 @@ PIECES = {
     'SM_Env_Forest_Dirt_01': lambda: tile('Dirt'),
     'SM_Env_Forest_Dirt_Edge_01': lambda: tile('Edge'),
     'SM_Env_Forest_Dirt_Corner_01': lambda: tile('Corner'),
+    'SM_Env_Forest_Dirt_Inner_01': lambda: tile('Inner'),
     'SM_Env_Forest_Path_01': lambda: tile('Path'),
     'SM_Env_Forest_Dirt_Edge_Path_01': lambda: tile('EdgePath'),
     'SM_Env_Tree_Pine_Big_01': lambda: pine_big(1),
@@ -646,6 +801,12 @@ PIECES = {
     'SM_Env_Bush_Forest_01': bush,
     'SM_Env_Fern_01': fern,
     'SM_Env_Mushrooms_01': mushrooms,
+    'SM_Env_Tree_Kapok_01': kapok,
+    'SM_Env_Tree_Jungle_01': jungle_tree,
+    'SM_Env_Tree_Palm_01': lambda: palm(1),
+    'SM_Env_Tree_Palm_02': lambda: palm(2),
+    'SM_Env_Plant_Banana_01': banana,
+    'SM_Env_Bush_Jungle_01': jungle_bush,
     'SM_Bld_Goblin_Tent_01': tent,
     'SM_Bld_Goblin_Tent_02': tent_long,
     'SM_Bld_Goblin_Lookout_01': lookout,
