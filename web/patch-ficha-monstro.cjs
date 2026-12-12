@@ -41,6 +41,26 @@ edit('src/bestiario-ui.js', s => {
     'bestiario marcas com icone');
 });
 
+// vida do monstro em cima dele, sempre visível e vermelha; o chefe ganha uma barra grande com nome e nível (no lugar da
+// barra do chefe na HUD); o alvo selecionado fica com a barra destacada
+edit('src/main.js', s => {
+  s = once(s, "tmp.copy(e.g.position); tmp.y += 2.05; tmp.project(camera);",
+    "tmp.copy(e.g.position); tmp.y += 2.05 * Math.max(1, e.escala || 1) + (e.chefe ? .35 : 0); tmp.project(camera);", 'altura da barra de vida');
+  s = once(s, "const show = e.vida < e.max; e.barra.style.display = show ? 'block' : 'none'; if (!show) continue;",
+    "const show = true; e.barra.style.display = 'block';"
+    + "if (e.chefe && !e.barra.classList.contains('rp-vida-chefe')) { e.barra.classList.add('rp-vida-chefe'); const nb = document.createElement('b'); nb.textContent = e.chefe.nome + ' · Nv ' + e.nivel; e.barra.appendChild(nb); }"
+    + "e.barra.classList.toggle('rp-vida-alvo', e === ALVO.sel);", 'vida sempre em cima do monstro');
+  return s;
+});
+
+// Analisador: o conteúdo vai para um bloco próprio, para a ficha do alvo morar dentro dele sem ser apagada a cada atualização
+edit('src/guilda/guilda.js', s => {
+  s = once(s, "const analisador = document.createElement('div'); analisador.id = 'rpGAnalisador'; analisador.hidden = true;",
+    "const analisador = document.createElement('div'); analisador.id = 'rpGAnalisador'; analisador.hidden = true;\n  analisador.innerHTML = '<div id=\"rpGAnCorpo\"></div><section id=\"rpGAnAlvo\" aria-label=\"Alvo\"></section>';",
+    'analisador com bloco do alvo');
+  return once(s, "analisador.innerHTML = `<header>", "(analisador.querySelector('#rpGAnCorpo') || analisador).innerHTML = `<header>", 'analisador desenha no bloco');
+});
+
 fs.appendFileSync('src/estilo.css', [
   '',
   '/* ficha do monstro e bestiário: ícones de elementos e tipos de dano (patch-ficha-monstro) */',
@@ -57,6 +77,11 @@ fs.appendFileSync('src/estilo.css', [
   '#rpAfinidadesAlvo .rp-aff-chip::after{position:absolute;right:-3px;bottom:-3px;width:10px;height:10px;border-radius:50%;font:900 7px/10px sans-serif;text-align:center;color:#120c09}',
   '#rpAfinidadesAlvo .rp-aff-chip.fraco::after{content:"▲";background:#a5e07f}',
   '#rpAfinidadesAlvo .rp-aff-chip.resiste::after{content:"▼";background:#a8b8cc}',
+  '#pops i{width:46px;height:6px;margin-left:-23px;border:1px solid #000c;border-radius:3px;background:#1a0807d9;box-shadow:0 1px 2px #000a}',
+  '#pops i u{background:linear-gradient(#ff7a68,#d42a24 55%,#8e1514)!important;border-radius:2px}',
+  '#pops i.rp-vida-alvo{border-color:#ffd37a;box-shadow:0 0 0 1px #000,0 0 6px #ffcf4a99}',
+  '#pops i.rp-vida-chefe{width:150px;height:11px;margin-left:-75px;overflow:visible;border:1px solid #e3b85a;box-shadow:0 0 0 1px #000,0 2px 8px #000c}',
+  '#pops i.rp-vida-chefe>b{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 13px/1 "Cinzel",Georgia,serif;letter-spacing:.04em;color:#ffe3a0;text-shadow:0 1px 2px #000,0 0 6px #000}',
   '.rp-livro-marca{display:inline-flex;align-items:center;gap:3px}.rp-livro-marca i{font-size:12px;line-height:0;filter:drop-shadow(0 0 1px #000a)}',
   '',
 ].join('\n'));
