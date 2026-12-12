@@ -25,10 +25,16 @@ KPAL = {
     'flower': '#6f4b67', 'flower_y': '#8d7b3b', 'web': '#dcdcdc', 'rope': '#8b7753',
     'dark': '#18181c', 'glow_green': '#7dffa8', 'glow_candle': '#ffb24a', 'glow_lantern': '#ffd27a',
     'glow_red': '#ff3b2a',
+    'mud': '#4f4136', 'mud_d': '#3c3129', 'puddle': '#2b3944', 'puddle_l': '#5a707c',
+    # chão de textura fina: no jogo estas duas cores viram os materiais M_Grama e M_Terra (src/cenario/chao.js), com
+    # o grão desenhado pela posição no mundo: não tem emenda entre os tiles. Aqui valem só para as pranchas do Blender
+    'gramado': '#5d6c39', 'terra_chao': '#54443a',
 }
-KFLAT = {'pit', 'dark', 'web', 'glow_green', 'glow_candle', 'glow_lantern', 'glow_red'}
+KFLAT = {'pit', 'dark', 'web', 'glow_green', 'glow_candle', 'glow_lantern', 'glow_red', 'gramado', 'terra_chao'}
 KGLOW = {'glow_green': ('M_FantasmaVerde', (0.49, 1.0, 0.66)), 'glow_candle': ('M_Chama', (1.0, 0.70, 0.29)),
-         'glow_lantern': ('M_Lanterna', (1.0, 0.82, 0.48)), 'glow_red': ('M_Ritual', (1.0, 0.23, 0.16))}
+         'glow_lantern': ('M_Lanterna', (1.0, 0.82, 0.48)), 'glow_red': ('M_Ritual', (1.0, 0.23, 0.16)),
+         # força 0: material separado, sem brilho (o jogo troca pelo nome)
+         'gramado': ('M_Grama', (0.11, 0.15, 0.04), 0), 'terra_chao': ('M_Terra', (0.09, 0.06, 0.04), 0)}
 
 
 # ------------------------------------------------------------------ small math
@@ -309,10 +315,7 @@ def lin(n=7):
 
 def grass_col(dirt=None, dry=0.1):
     def f(x, y, g):
-        if dirt is not None and dirt(x, y):
-            return 'soil' if g.random() < 0.6 else ('soil_l' if g.random() < 0.5 else 'soil_d')
-        u = g.random()
-        return 'grass_dry' if u < dry else ('grass_d' if u < 0.45 else ('grass_l' if u < 0.6 else 'grass'))
+        return 'terra_chao' if dirt is not None and dirt(x, y) else 'gramado'
     return f
 
 
@@ -342,26 +345,6 @@ def scatter_details(B, seed, n_tufts=5, n_leaves=6, n_peb=3, avoid=None, area=0.
         if ok(x, y):
             pebble(B, 'pebbles', (x, y, 0), g.uniform(0.04, 0.08), 'stone_d' if g.random() < 0.5 else 'stone_w', seed=int(g.integers(1e6)))
             k += 1
-
-
-def tile_grass(variant=1):
-    B = Builder()
-    seed = 10 + variant
-    if variant == 1:
-        ground_grid(B, 'ground', lin(), lin(), grass_col(), seed=seed)
-        scatter_details(B, seed, 6, 5, 2)
-    else:
-        dirt = lambda x, y: (x - 0.25) ** 2 / 0.5 + (y + 0.15) ** 2 / 0.3 < 0.55
-        ground_grid(B, 'ground', lin(), lin(), grass_col(dirt, 0.2), seed=seed)
-        scatter_details(B, seed, 4, 10, 4, avoid=None)
-    return B, {}
-
-
-def tile_dirt():
-    B = Builder()
-    ground_grid(B, 'ground', lin(), lin(), lambda x, y, g: ['soil', 'soil_d', 'soil_l', 'soil'][int(g.integers(4))], seed=31, zn=0.03)
-    scatter_details(B, 31, 2, 8, 6)
-    return B, {}
 
 
 HW = 0.62
@@ -448,7 +431,7 @@ def tile_path(kind):
     inside = band(kind)
     seed = {'Straight': 41, 'End': 42, 'Corner': 43, 'T': 44, 'Cross': 45, 'Plaza': 46}[kind]
     grow = lambda x, y: any(inside(x + dx, y + dy) for dx, dy in ((0, 0), (0.09, 0), (-0.09, 0), (0, 0.09), (0, -0.09)))
-    ground_grid(B, 'ground', lin(9), lin(9), grass_col(grow, 0.15) if kind != 'Plaza' else (lambda x, y, g: 'soil_d'), seed=seed, zn=0.012)
+    ground_grid(B, 'ground', lin(9), lin(9), grass_col(grow, 0.15) if kind != 'Plaza' else (lambda x, y, g: 'terra_chao'), seed=seed, zn=0, skirt=0)
     flagstones(B, inside, seed)
     if kind != 'Plaza':
         scatter_details(B, seed, 4, 4, 2, avoid=lambda x, y: grow(x, y) or any(inside(x + dx, y) for dx in (-0.2, 0.2)))
@@ -796,7 +779,7 @@ def pit_tile(B, seed, glow=False, w=ST):
     inpit = lambda x, y: abs(x) < PIT_X - 1e-6 and abs(y) < PIT_Y - 1e-6
     onrim = lambda x, y: abs(x) <= PIT_X + 1e-6 and abs(y) <= PIT_Y + 1e-6
     ground_grid(B, 'ground', xs, ys, grass_col(lambda x, y: abs(x) < PIT_X + 0.3 and abs(y) < PIT_Y + 0.22, 0.2), seed=seed,
-                hole=inpit, fixed=onrim, w=w)
+                hole=inpit, fixed=onrim, w=w, zn=0, skirt=0)
     cor = [(-PIT_X, -PIT_Y), (PIT_X, -PIT_Y), (PIT_X, PIT_Y), (-PIT_X, PIT_Y)]
     zs = [0.0, -0.32, -0.85, -PIT_D]
     cols = ['soil', 'soil_d', 'pit']
@@ -1571,10 +1554,416 @@ def dynamite():
     return B, {'fuse_tip': [0.05, -0.02, 0.19]}
 
 
+# ------------------------------------------------------------------ chão leve (capim em manchas) e peças de horror novas
+# O piso antigo tinha uns 900 triângulos por tile (tufos de 100 triângulos cada) e cor sorteada triângulo a triângulo;
+# o mapa do cemitério tem 2.700 tiles. O chão de cada um é um quadrado só; o capim é uma textura fina do jogo.
+OCTA = np.array([[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], float)
+
+
+def lamina(B, part, base, tip, w, col):
+    """Lâmina de capim: um triângulo, com as duas faces."""
+    base, tip = np.asarray(base, float), np.asarray(tip, float)
+    d = tip - base
+    lado = np.cross(d, Z)
+    lado = X * w if np.linalg.norm(lado) < 1e-6 else norm(lado) * w
+    ids = [B.v(base - lado, ST(0)), B.v(base + lado, ST(0)), B.v(tip, ST(0))]
+    B.f(ids, col, part)
+    B.f(ids[::-1], col, part)
+
+
+def tufo(B, part, c, k=1.0, col='grass_dry', seed=0, n=3):
+    g = np.random.default_rng(seed)
+    c = np.asarray(c, float)
+    for i in range(n):
+        a = 2 * math.pi * i / n + g.uniform(-0.5, 0.5)
+        incl = g.uniform(0.2, 0.6)
+        L = g.uniform(0.2, 0.36) * k
+        d = np.array([math.cos(a) * math.sin(incl), math.sin(a) * math.sin(incl), math.cos(incl)])
+        lamina(B, part, c + np.array([math.cos(a), math.sin(a), 0]) * 0.02 * k, c + d * L, 0.032 * k, col)
+
+
+def folha_chao(B, part, x, y, a, col, s=1.0, z=0.016):
+    ca, sa = math.cos(a), math.sin(a)
+    ids = [B.v(np.array([x + px * ca - py * sa, y + px * sa + py * ca, z]), ST(0)) for px, py in ((0.065 * s, 0), (0, 0.032 * s), (-0.065 * s, 0), (0, -0.032 * s))]
+    B.f(ids, col, part)
+
+
+def pedrinha(B, part, c, r, col, seed=0):
+    g = np.random.default_rng(seed)
+    P = OCTA * np.array([r, r * 0.85, r * 0.55]) * (1 + g.uniform(-0.2, 0.2, (6, 1)))
+    B.hull(part, P + np.asarray(c, float) + [0, 0, r * 0.2], col, ST)
+
+
+def leque_chao(B, part, c, pts2d, col, z):
+    """Mancha rente ao chão (poça): leque de triângulos virado para cima; pts2d em volta de c, anti-horário."""
+    ctr = B.v(np.array([c[0], c[1], z]), ST(0))
+    ids = [B.v(np.array([c[0] + x, c[1] + y, z]), ST(0)) for x, y in pts2d]
+    for i in range(len(ids)):
+        B.f([ctr, ids[i], ids[(i + 1) % len(ids)]], col, part)
+
+
+def chao_liso(B, col='gramado', part='ground'):
+    """O chão do tile: um quadrado só (2 triângulos). O desenho do capim e da terra é a textura do jogo."""
+    ids = [B.v(np.array([x, y, 0.0]), ST(0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    B.f(ids, col, part)
+
+
+def detalhes_chao(B, seed, n_tufos=5, n_folhas=4, n_pedras=2, evita=None, area=0.84, alto=1.0):
+    g = np.random.default_rng(seed)
+
+    def lugar():
+        for _ in range(40):
+            x, y = g.uniform(-area, area, 2)
+            if evita is None or not evita(x, y):
+                return x, y
+        return None
+    for _ in range(n_tufos):
+        q = lugar()
+        if q:
+            tufo(B, 'tufts', (q[0], q[1], 0.0), g.uniform(0.8, 1.25) * alto, 'grass_dry' if g.random() < 0.55 else 'grass_l', seed=int(g.integers(1e6)))
+    for _ in range(n_folhas):
+        q = lugar()
+        if q:
+            folha_chao(B, 'leaves', q[0], q[1], g.uniform(0, math.pi), 'leaf' if g.random() < 0.5 else 'leaf_d', g.uniform(0.8, 1.3))
+    for _ in range(n_pedras):
+        q = lugar()
+        if q:
+            pedrinha(B, 'pebbles', (q[0], q[1], 0), g.uniform(0.04, 0.085), 'stone_d' if g.random() < 0.5 else 'stone_w', seed=int(g.integers(1e6)))
+
+
+def tile_grass(variant=1):
+    """1 capim, 2 capim com terra batida, 3 folhas secas e uma raiz, 4 lama com poça, 5 capim alto e pedras."""
+    B = Builder()
+    seed = 10 + variant
+    chao_liso(B)
+    if variant == 1:
+        detalhes_chao(B, seed, 3, 3, 0)
+    elif variant == 2:
+        terra = lambda x, y: (x - 0.25) ** 2 / 0.5 + (y + 0.15) ** 2 / 0.3 < 0.62
+        leque_chao(B, 'ground', (0.25, -0.15), [(x * 1.25, y * 0.95) for x, y in blob(0.46, 11, 22, 0.22)], 'terra_chao', 0.004)
+        detalhes_chao(B, seed, 3, 6, 3, evita=terra)
+        for k, (x, y) in enumerate(((0.3, -0.2), (0.05, -0.05), (0.55, -0.3))):
+            pedrinha(B, 'pebbles', (x, y, 0.0), 0.045 + 0.012 * k, 'stone_w' if k % 2 else 'stone_d', seed=k)
+    elif variant == 3:
+        detalhes_chao(B, seed, 3, 0, 0)
+        g = np.random.default_rng(seed)
+        for k in range(16):   # folhas juntadas pelo vento
+            a = g.uniform(0, 2 * math.pi)
+            r = abs(g.normal(0, 0.34))
+            folha_chao(B, 'leaves', -0.2 + r * math.cos(a), 0.15 + r * 0.8 * math.sin(a), g.uniform(0, math.pi), 'leaf' if g.random() < 0.55 else 'leaf_d', g.uniform(0.9, 1.5), z=0.016 + 0.002 * (k % 3))
+        tube(B, 'root', [[0.75, -0.8, -0.02], [0.45, -0.45, 0.05], [0.5, -0.05, 0.035], [0.25, 0.3, -0.03]], [0.05, 0.045, 0.035, 0.02], 'bark', n=4)
+    elif variant == 4:
+        lama = lambda x, y: (x + 0.05) ** 2 / 0.62 + (y - 0.05) ** 2 / 0.46 < 1.0
+        leque_chao(B, 'ground', (-0.05, 0.05), [(x * 1.3, y * 1.0) for x, y in blob(0.62, 12, 40, 0.18)], 'terra_chao', 0.004)
+        detalhes_chao(B, seed, 3, 2, 2, evita=lama)
+        leque_chao(B, 'puddle', (-0.05, 0.05), [(x * 1.25, y * 0.95) for x, y in blob(0.42, 10, 41, 0.2)], 'puddle', 0.016)
+        leque_chao(B, 'puddle', (-0.2, 0.16), [(x * 1.5, y * 0.6) for x, y in blob(0.12, 6, 42, 0.2)], 'puddle_l', 0.019)
+        pedrinha(B, 'pebbles', (0.5, -0.3, 0.0), 0.07, 'stone_w', seed=3)
+    else:
+        detalhes_chao(B, seed, 7, 2, 5, alto=1.3)
+    return B, {}
+
+
+def tile_dirt():
+    B = Builder()
+    chao_liso(B, 'terra_chao')
+    detalhes_chao(B, 31, 2, 6, 5)
+    return B, {}
+
+
+def osso_leve(B, part, a, b, r=0.018, col='bone'):
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    tube(B, part, [a, b], [r, r * 0.85], col, n=4)
+    for p in (a, b):
+        B.hull(part, p + OCTA * (r * 1.6), col, ST)
+
+
+def enforcado(B, part, topo, s=1.0):
+    """Esqueleto pendurado pelo pescoço: topo = ponto da corda logo acima da cabeça."""
+    t = np.asarray(topo, float)
+    skull(B, part, t + [0.0, -0.03 * s, -0.12 * s], 1.05 * s, R=rx(0.55) @ rz(0.2))
+    ribcage(B, part, t + [0.0, 0.0, -0.66 * s], 1.1 * s, R=rx(0.08))
+    cbox(B, part, t + [0.0, 0.0, -0.72 * s], (0.26 * s, 0.14 * s, 0.08 * s), 'bone_d')
+    for sx in (-1, 1):
+        osso_leve(B, part, t + [sx * 0.16 * s, 0, -0.34 * s], t + [sx * 0.21 * s, -0.03 * s, -0.68 * s], 0.019 * s)
+        osso_leve(B, part, t + [sx * 0.21 * s, -0.03 * s, -0.68 * s], t + [sx * 0.19 * s, -0.08 * s, -0.98 * s], 0.016 * s)
+        osso_leve(B, part, t + [sx * 0.09 * s, 0, -0.76 * s], t + [sx * 0.11 * s, -0.04 * s, -1.16 * s], 0.022 * s)
+        osso_leve(B, part, t + [sx * 0.11 * s, -0.04 * s, -1.16 * s], t + [sx * 0.1 * s, 0.03 * s, -1.56 * s], 0.018 * s)
+
+
+def tree_hanged():
+    """Árvore da forca: árvore morta grande com um galho grosso de lado, um enforcado e um laço vazio."""
+    B, _ = dead_tree(31, 5.6, False, 0.04, 5, True)
+    tube(B, 'bough', [[0.1, 0.0, 2.35], [-0.9, -0.1, 2.95], [-1.9, -0.18, 3.1], [-2.7, -0.22, 2.95]], [0.17, 0.13, 0.1, 0.06], 'bark', n=6, p=2.2)
+    tube(B, 'bough', [[0.25, 0.05, 2.0], [1.2, 0.2, 2.75], [1.9, 0.26, 2.85]], [0.14, 0.1, 0.05], 'bark', n=5, p=2.2)
+    tube(B, 'rope', [[-1.85, -0.18, 3.02], [-1.85, -0.18, 2.42]], [0.022, 0.022], 'rope', n=4)
+    tube(B, 'rope', [[-1.97, -0.18, 3.08], [-1.85, -0.26, 3.16], [-1.73, -0.18, 3.08]], [0.024, 0.024, 0.024], 'rope', n=4)
+    enforcado(B, 'skel', (-1.85, -0.18, 2.42), 1.08)
+    tube(B, 'rope', [[1.45, 0.22, 2.74], [1.45, 0.22, 2.12]], [0.02, 0.02], 'rope', n=4)
+    laco = [[1.45 + 0.13 * math.cos(a), 0.22, 1.98 + 0.15 * math.sin(a)] for a in np.linspace(0, 2 * math.pi, 9)]
+    tube(B, 'rope', laco, [0.018] * len(laco), 'rope', n=4)
+    return B, {}
+
+
+def reaper_statue():
+    """Estátua da Morte: figura de capuz sobre o pedestal, caveira na sombra do capuz e a foice na mão."""
+    B = Builder()
+    cbox(B, 'base', (0, 0, 0.2), (1.2, 1.2, 0.4), by_normal('stone_d', 'stone_w'), ch=0.04)
+    cbox(B, 'base', (0, 0, 0.6), (0.9, 0.9, 0.42), by_normal('stone', 'stone_d'), ch=0.035)
+    hit = cast_front(B, ['base'], 0.2, 0.25)
+    B.decal('moss', ['base'], hit, blob(0.16, 7, 3), 'moss', offset=0.003)
+    anel = lambda r, z, dy=0.0, n=8: [[r * math.cos(2 * math.pi * k / n + 0.39), r * 0.86 * math.sin(2 * math.pi * k / n + 0.39) + dy, z] for k in range(n)]
+    B.hull('robe', anel(0.44, 0.81) + anel(0.36, 1.5) + anel(0.33, 2.05, -0.02), by_normal('stone_l', 'stone', 'stone_d'), ST)
+    B.hull('robe', anel(0.33, 2.0, -0.02) + anel(0.2, 2.24, -0.03), by_normal('stone_l', 'stone'), ST)
+    B.hull('hood', icosphere(1) * np.array([0.23, 0.26, 0.27]) + [0, 0.04, 2.42], by_normal('stone_l', 'stone', 'stone_d'), ST)
+    B.hull('hood', [[x, y, z] for x in (-0.19, 0.19) for y in (-0.17, 0.0) for z in (2.22, 2.6)] + [[0, -0.2, 2.68]], 'stone', ST)
+    cbox(B, 'face', (0, -0.165, 2.4), (0.3, 0.04, 0.32), 'dark')
+    skull(B, 'skull', (0, -0.17, 2.4), 1.15, col='stone_l', eyes='dark')
+    for sx in (-1, 1):   # mangas
+        tube(B, 'arms', [[sx * 0.3, 0.0, 2.0], [sx * 0.42, -0.12, 1.6], [sx * 0.4, -0.3, 1.42]], [0.11, 0.1, 0.085], 'stone', n=6)
+    tube(B, 'scythe', [[0.43, -0.34, 0.82], [0.47, -0.3, 3.15]], [0.035, 0.03], 'stone_d', n=5)
+    for prof in ([(0.47, 3.02), (0.47, 3.16), (0.05, 3.38), (0.08, 3.2)], [(0.08, 3.2), (0.05, 3.38), (-0.5, 3.24), (-0.42, 3.08)], [(-0.42, 3.08), (-0.5, 3.24), (-0.95, 2.72)]):
+        prism(B, 'blade', prof, -0.32, -0.28, 'stone_l')
+    cbox(B, 'hand', (0.44, -0.33, 1.42), (0.11, 0.11, 0.1), 'stone_l', ch=0.02)
+    return B, {}
+
+
+def well():
+    """Poço velho: boca de pedra, a luz verde lá no fundo, trave com sarilho e balde, e uma mão de osso agarrada na borda."""
+    B = Builder()
+    n = 9
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n + 0.03, 2 * math.pi * (k + 1) / n - 0.03
+        h = 0.62 + 0.1 * ((k * 7) % 3) / 2
+        pts = [[r * math.cos(a), r * math.sin(a), z] for a in (a0, a1) for r in (0.52, 0.8) for z in (0.0, h)]
+        B.hull('ring', pts, by_normal(['stone_l', 'stone', 'stone_d'][k % 3], ['stone', 'stone_d', 'stone_w'][k % 3]), ST)
+    B.hull('dark', [[0.53 * math.cos(a), 0.53 * math.sin(a), z] for a in np.linspace(0, 2 * math.pi, 9, endpoint=False) for z in (0.0, 0.3)], 'pit', ST)
+    leque_chao(B, 'glow', (0, 0), poly_circle(0.36, 8, 0.2), 'glow_green', 0.305)
+    for sx in (-1, 1):
+        cbox(B, 'frame', (sx * 0.88, 0, 1.05), (0.13, 0.13, 2.1), by_normal('wood_l', 'wood_g'), ch=0.015, jit=0.01, seed=2 + sx)
+    cbox(B, 'frame', (0, 0, 2.12), (2.1, 0.14, 0.13), by_normal('wood_l', 'wood_g'), ch=0.015, jit=0.01, seed=5)
+    tube(B, 'winch', [[-0.8, 0, 1.6], [0.8, 0, 1.6]], [0.07, 0.07], 'wood', n=6)
+    tube(B, 'winch', [[0.8, 0, 1.6], [1.02, 0, 1.6], [1.02, 0, 1.36]], [0.022, 0.022, 0.022], 'iron', n=4)
+    tube(B, 'rope', [[0.1, 0.0, 1.56], [0.12, 0.0, 0.5]], [0.016, 0.016], 'rope', n=4)
+    ngon(B, 'bucket', (0.55, -0.62, 0.66), 0.14, 0.24, 7, by_normal('wood_d', 'wood'), R=rx(0.5), top_inset=-0.03)
+    # mão de osso saindo do poço: antebraço e quatro dedos por cima da borda
+    osso_leve(B, 'hand', (-0.25, -0.42, 0.25), (-0.33, -0.58, 0.68), 0.024)
+    for k in range(4):
+        x = -0.4 + 0.045 * k
+        tube(B, 'hand', [[x + 0.04, -0.58, 0.7], [x, -0.7, 0.76], [x - 0.01, -0.82, 0.7], [x - 0.01, -0.85, 0.6]], [0.012, 0.011, 0.01, 0.007], 'bone', n=4)
+    return B, {'lights': [{'pos': [0.0, 0.0, 0.9], 'color': '#7dffa8', 'range': 4.0}]}
+
+
+def grave_hand():
+    """Mão de osso rompendo a terra de uma cova rasa."""
+    B = Builder()
+    dirt_pile(B, 'dirt', (0, 0, 0), 0.42, 0.36, 0.13, 21)
+    osso_leve(B, 'arm', (0.0, 0.02, 0.04), (0.03, -0.03, 0.46), 0.03)
+    cbox(B, 'arm', (0.035, -0.035, 0.5), (0.1, 0.045, 0.1), 'bone', R=rx(-0.2), ch=0.012)
+    for k in range(4):
+        dx = -0.045 + 0.03 * k
+        tube(B, 'fingers', [[0.035 + dx, -0.04, 0.54], [0.035 + dx * 1.7, -0.07, 0.66], [0.035 + dx * 2.1, -0.13, 0.7], [0.035 + dx * 2.2, -0.17, 0.66]], [0.012, 0.011, 0.009, 0.006], 'bone', n=4)
+    tube(B, 'fingers', [[0.09, -0.03, 0.5], [0.15, -0.06, 0.56], [0.17, -0.1, 0.6]], [0.012, 0.01, 0.006], 'bone', n=4)
+    for k, a in enumerate((0.4, 2.3, 4.1)):
+        pedrinha(B, 'clods', (0.34 * math.cos(a), 0.3 * math.sin(a), 0.03), 0.07, 'soil_l', seed=k)
+    return B, {}
+
+
+def chama_fantasma(B, part, c, r, h, seed=0):
+    g = np.random.default_rng(seed)
+    c = np.asarray(c, float)
+    pts = [c + [r * math.cos(a), r * math.sin(a), 0.0] for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)]
+    pts += [c + [0, 0, -r * 0.8], c + [g.uniform(-0.3, 0.3) * r, g.uniform(-0.3, 0.3) * r, h]]
+    B.hull(part, pts, 'glow_green', ST)
+
+
+def wisp():
+    """Fogo-fátuo: chama verde pairando sobre uma caveira esquecida no capim."""
+    B = Builder()
+    skull(B, 'skull', (0.0, 0.0, 0.08), 1.0, R=rz(0.4) @ rx(-0.25), eyes='glow_green')
+    chama_fantasma(B, 'flame', (0.0, 0.0, 1.05), 0.13, 0.42, 1)
+    chama_fantasma(B, 'flame', (0.16, 0.05, 0.86), 0.055, 0.17, 2)
+    chama_fantasma(B, 'flame', (-0.13, -0.06, 1.32), 0.045, 0.14, 3)
+    chama_fantasma(B, 'flame', (0.02, 0.1, 0.6), 0.035, 0.11, 4)
+    return B, {'lights': [{'pos': [0.0, 0.0, 1.1], 'color': '#7dffa8', 'range': 4.5}]}
+
+
+def mushrooms():
+    """Cogumelos que brilham, num tronco podre caído."""
+    B = Builder()
+    tube(B, 'log', [[-0.55, 0.05, 0.13], [0.0, 0.0, 0.14], [0.55, -0.08, 0.12]], [0.15, 0.14, 0.13], 'bark', n=6, p=2.2)
+    ngon(B, 'log', (-0.57, 0.05, 0.13), 0.1, 0.02, 6, 'bark_p', R=ry(-math.pi / 2))
+    g = np.random.default_rng(77)
+    for k, (x, y, h, r) in enumerate(((-0.35, -0.05, 0.3, 0.12), (-0.1, 0.06, 0.24, 0.085), (0.12, -0.1, 0.34, 0.14), (0.36, 0.02, 0.22, 0.075), (0.62, -0.3, 0.16, 0.09), (-0.6, -0.3, 0.13, 0.07))):
+        z0 = 0.22 if k < 4 else 0.0
+        tube(B, 'stems', [[x, y, z0], [x + g.uniform(-0.03, 0.03), y, z0 + h]], [0.028, 0.02], 'bone_d', n=4)
+        c = np.array([x, y, z0 + h])
+        B.hull('caps', [c + [r * math.cos(a), r * math.sin(a), -0.02] for a in np.linspace(0, 2 * math.pi, 6, endpoint=False)] + [c + [0, 0, r * 0.62]], 'glow_green', ST)
+    return B, {'lights': [{'pos': [0.0, -0.1, 0.5], 'color': '#7dffa8', 'range': 3.2}]}
+
+
+def roda(B, part, c, r=0.5, esp=0.09):
+    """Roda de carroça com o eixo ao longo de X: aro escuro, miolo claro e cubo de ferro."""
+    Rr = ry(math.pi / 2)
+    ngon(B, part, np.asarray(c, float) - [esp / 2, 0, 0], r, esp, 10, 'wood_d', R=Rr)
+    ngon(B, part, np.asarray(c, float) - [esp / 2 + 0.012, 0, 0], r * 0.78, esp + 0.024, 10, 'wood', R=Rr)
+    ngon(B, part, np.asarray(c, float) - [esp / 2 + 0.04, 0, 0], r * 0.2, esp + 0.08, 6, 'iron_l', R=Rr)
+
+
+def hearse():
+    """Carro fúnebre abandonado: caixa preta envidraçada com cortinas, lanternas acesas, varais no chão e um caixão escorregando."""
+    B = Builder()
+    L, W = 2.6, 1.3   # caixa: comprimento ao longo de Y (a frente do carro é -Y)
+    cbox(B, 'chassis', (0, 0, 0.72), (W + 0.1, L + 0.5, 0.14), 'wood_d', ch=0.02)
+    for sx in (-1, 1):
+        for y, r in ((-1.05, 0.46), (1.0, 0.58)):
+            roda(B, 'wheels', (sx * (W / 2 + 0.16), y, r), r)
+    tube(B, 'axles', [[-W / 2 - 0.1, -1.05, 0.46], [W / 2 + 0.1, -1.05, 0.46]], [0.04, 0.04], 'iron', n=4)
+    tube(B, 'axles', [[-W / 2 - 0.1, 1.0, 0.58], [W / 2 + 0.1, 1.0, 0.58]], [0.04, 0.04], 'iron', n=4)
+    cbox(B, 'body', (0, 0.25, 1.5), (W, L - 0.5, 1.42), by_normal('cloth', 'dark'), ch=0.04)
+    cbox(B, 'roof', (0, 0.25, 2.27), (W + 0.16, L - 0.34, 0.12), by_normal('cloth', 'dark'), ch=0.03, taper=0.9)
+    for sx in (-1, 1):   # vidraça dos lados, com friso dourado e cortina
+        cbox(B, 'glass', (sx * (W / 2 + 0.005), 0.25, 1.58), (0.02, L - 1.0, 0.86), 'roof_d')
+        for zz in (1.12, 2.04):
+            cbox(B, 'trim', (sx * (W / 2 + 0.012), 0.25, zz), (0.03, L - 0.9, 0.05), 'gold')
+        for yy in (-0.58, 1.08):
+            cbox(B, 'trim', (sx * (W / 2 + 0.012), yy, 1.58), (0.03, 0.05, 0.92), 'gold')
+            prism(B, 'curtain', [(yy - 0.02, 2.0), (yy + (0.34 if yy < 0 else -0.34), 2.0), (yy - 0.02 if yy < 0 else yy + 0.02, 1.2)], 0, 0.012, 'cloth_r',
+                  R=rz(math.pi / 2), t=(sx * (W / 2 + 0.02), 0, 0))
+        for yy in (-0.85, 1.36):   # penachos nos cantos do teto
+            ngon(B, 'plumes', (sx * (W / 2 - 0.02), yy, 2.33), 0.05, 0.2, 5, 'gold', top_inset=0.04)
+    # boleia, lanternas e varais
+    cbox(B, 'seat', (0, -1.2, 1.2), (W - 0.1, 0.42, 0.14), 'wood', ch=0.02)
+    cbox(B, 'seat', (0, -0.98, 1.5), (W - 0.1, 0.08, 0.5), 'wood_d', ch=0.02)
+    cbox(B, 'seat', (0, -1.5, 0.95), (W - 0.2, 0.3, 0.07), 'wood_d', R=rx(0.35))
+    luzes = []
+    for sx in (-1, 1):
+        c = np.array([sx * (W / 2 + 0.1), -0.98, 1.72])
+        tube(B, 'lamp', [c + [-sx * 0.1, 0, -0.1], c + [0, 0, -0.1]], [0.015, 0.015], 'iron', n=4)
+        ngon(B, 'lamp', c + [0, 0, -0.1], 0.07, 0.2, 6, 'glow_lantern')
+        ngon(B, 'lamp', c + [0, 0, 0.1], 0.09, 0.08, 6, 'iron', top_inset=0.06)
+        luzes.append({'pos': [float(c[0]), float(c[1]) - 0.1, 1.7], 'color': '#ffd27a', 'range': 4.5})
+        tube(B, 'shafts', [[sx * 0.42, -1.55, 0.74], [sx * 0.46, -2.5, 0.3], [sx * 0.48, -3.3, 0.06]], [0.045, 0.04, 0.035], 'wood', n=5)
+    # porta de trás aberta e o caixão escorregando para fora
+    cbox(B, 'door', (W / 2 + 0.3, 1.5, 1.5), (0.62, 0.05, 1.3), by_normal('cloth', 'dark'), R=rz(-0.5), ch=0.02)
+    cbox(B, 'inside', (0, 1.47, 1.5), (W - 0.2, 0.03, 1.2), 'pit')
+    cx = [(-0.2, 0.0), (0.2, 0.0), (0.33, 0.5), (0.2, 1.9), (-0.2, 1.9), (-0.33, 0.5)]
+    Rc = rx(-0.36)
+    B.hull('coffin', place([[x, y, z] for x, y in cx for z in (0.0, 0.34)], Rc, (0.0, 0.75, 1.06)), by_normal('wood_l', 'wood'), ST)
+    for (yy, sx_, sy_) in ((1.2, 0.07, 0.62), (1.36, 0.3, 0.07)):
+        cbox(B, 'coffin', place([[0.0, yy, 0.352]], Rc, (0.0, 0.75, 1.06))[0], (sx_, sy_, 0.02), 'gold', R=Rc)
+    return B, {'lights': luzes[:1]}
+
+
+def arco_ogival(hw, zs, zap, esp=0.28):
+    """Pontos de dentro e de fora da metade esquerda de um arco quebrado (de (-hw, zs) até o topo em x = 0)."""
+    h = zap - zs
+    c = (h * h - hw * hw) / (2 * hw)
+    R = hw + c
+    a1 = math.atan2(h, -c)
+    dentro, fora = [], []
+    for t in np.linspace(math.pi, a1, 6):
+        dentro.append((c + R * math.cos(t), zs + R * math.sin(t)))
+        fora.append((c + (R + esp) * math.cos(t), zs + (R + esp) * math.sin(t)))
+    return dentro, fora
+
+
+def chapel_ruin():
+    """Ruína da capela: fachada gótica com portal de arco quebrado e rosácea vazia, torre de um lado, paredes caindo e entulho."""
+    B = Builder()
+    g = np.random.default_rng(1501)
+    T = 0.7                                   # grossura da fachada (de y = 0, a frente, até y = T)
+    pedra = lambda k: ['stone', 'stone_d', 'stone_l', 'stone'][k % 4]
+    lados = lambda k: by_normal(['stone_l', 'stone', 'stone_l', 'stone'][k % 4], pedra(k))
+    hw, zs, zap = 1.1, 2.0, 3.45
+    dentro, fora = arco_ogival(hw, zs, zap)
+    # pilares do portal e pano de parede até 4,2 m (em fiadas, para não ficar um bloco só)
+    for sx in (-1, 1):
+        alt = 4.2 if sx < 0 else 3.5
+        z, k = 0.0, 0
+        while z < alt - 0.05:
+            dz = min(g.uniform(0.55, 0.8), alt - z)
+            x_in = hw + 0.28 if z < zs else None
+            if z < zs:
+                prism(B, 'wall', [(sx * 1.38, z), (sx * 3.4, z), (sx * 3.4, min(z + dz, zs)), (sx * 1.38, min(z + dz, zs))], 0, T, lados(k + (sx > 0)))
+                dz = min(dz, zs - z)
+            else:
+                prism(B, 'wall', [(sx * 1.6, z), (sx * 3.4, z), (sx * 3.4, z + dz), (sx * 1.6, z + dz)], 0, T, lados(k + (sx > 0)))
+            z += dz
+            k += 1
+        # pedras do arco e o enchimento entre o arco e a parede
+        for i in range(len(dentro) - 1):
+            quad = [dentro[i], dentro[i + 1], fora[i + 1], fora[i]]
+            prism(B, 'arch', [(sx * x, zz) for x, zz in quad], -0.07, T + 0.07, 'stone_l' if i % 2 else 'sand')
+            topo_ = 4.2 if sx < 0 else 3.5 + 0.2 * i
+            if fora[i + 1][1] < topo_ - 0.05:
+                prism(B, 'wall', [(sx * fora[i][0], fora[i][1]), (sx * fora[i + 1][0], fora[i + 1][1]), (sx * fora[i + 1][0], topo_), (sx * max(fora[i][0], -1.6), topo_)], 0, T, pedra(i + 1))
+        prism(B, 'arch', [(sx * 1.1, 0.0), (sx * 1.38, 0.0), (sx * 1.38, zs), (sx * 1.1, zs)], -0.07, T + 0.07, 'sand')
+    # empena: metade esquerda inteira até a ponta, metade direita desabada
+    zr, rr = 5.35, 0.8
+    prism(B, 'gable', [(-3.4, 4.2), (-1.0, 4.2), (-1.0, 6.32)], 0, T, lados(1))
+    prism(B, 'gable', [(-1.0, 4.2), (1.0, 4.2), (1.0, zr - rr - 0.2), (-1.0, zr - rr - 0.2)], 0, T, lados(2))
+    prism(B, 'gable', [(-1.0, zr + rr + 0.18), (0.35, zr + rr + 0.18), (0.15, 6.95), (0.0, 7.2), (-1.0, 6.32)], 0, T, lados(3))
+    prism(B, 'gable', [(1.0, 3.9), (2.5, 3.6), (2.15, 4.75), (1.0, 5.5)], 0, T, lados(0))
+    for (x0, x1) in ((-1.0, -0.82),):
+        prism(B, 'gable', [(x0, zr - rr - 0.2), (x1, zr - rr - 0.2), (x1, zr + rr + 0.18), (x0, zr + rr + 0.18)], 0, T, pedra(2))
+    # rosácea: anel de pedras, raios e miolo (sem vidro: é ruína)
+    n = 12
+    for k in range(n):
+        if k in (0, 11):   # pedras que caíram do lado desabado
+            continue
+        a0, a1 = 2 * math.pi * k / n + 0.03, 2 * math.pi * (k + 1) / n - 0.03
+        prism(B, 'rose', [(r * math.cos(a), zr + r * math.sin(a)) for a, r in ((a0, rr - 0.06), (a1, rr - 0.06), (a1, rr + 0.18), (a0, rr + 0.18))], -0.06, T + 0.06,
+              'sand' if k % 2 else 'stone_l')
+    for k in range(6):
+        a = math.pi * k / 6 + 0.26
+        if k == 0:
+            continue
+        cbox(B, 'rose', (0, T / 2, zr), (2 * rr - 0.1, 0.12, 0.07), 'stone_l', R=ry(-a))
+    ngon(B, 'rose', (0, T / 2 - 0.1, zr), 0.2, 0.2, 8, 'sand', R=rx(-math.pi / 2))
+    # cruz de pedra na ponta da empena (torta)
+    cbox(B, 'cross', (0.02, T / 2, 7.62), (0.2, 0.2, 0.95), 'stone_l', R=ry(0.12), ch=0.02)
+    cbox(B, 'cross', (0.0, T / 2, 7.76), (0.66, 0.2, 0.2), 'stone_l', R=ry(0.12), ch=0.02)
+    # torre da esquerda (inteira, com telhado em ponta) e contraforte quebrado da direita
+    cbox(B, 'tower', (-4.15, 0.45, 2.9), (1.5, 1.5, 5.8), by_normal('stone', 'stone_d'))
+    cbox(B, 'tower', (-4.15, 0.45, 5.95), (1.72, 1.72, 0.3), by_normal('stone_l', 'stone'), ch=0.04)
+    B.hull('tower', [[-4.15 + sx * 0.8, 0.45 + sy * 0.8, 6.1] for sx in (-1, 1) for sy in (-1, 1)] + [[-4.15, 0.45, 8.3]], by_normal('roof', 'roof_d'), ST)
+    for zz in (2.2, 4.4):
+        cbox(B, 'slit', (-4.15, -0.31, zz), (0.22, 0.04, 0.9), 'dark')
+    cbox(B, 'tower', (4.0, 0.4, 1.5), (1.3, 1.3, 3.0), by_normal('stone', 'stone_d'), jit=0.04, seed=4)
+    cbox(B, 'tower', (3.8, 0.5, 3.3), (0.8, 0.9, 0.7), by_normal('stone_l', 'stone_d'), ch=0.04, jit=0.05, seed=5, R=rz(0.3))
+    # parede lateral esquerda (para trás), descendo em degraus, com duas janelas de arco
+    for k, (y0, y1, alt) in enumerate(((1.2, 2.3, 4.4), (3.3, 4.4, 3.5), (5.4, 6.4, 2.3))):
+        cbox(B, 'side', (-4.2, (y0 + y1) / 2, alt / 2), (0.62, y1 - y0, alt), lados(k), jit=0.015, seed=10 + k)
+    for (y0, y1, alt) in ((2.3, 3.3, 1.1), (4.4, 5.4, 0.9)):
+        cbox(B, 'side', (-4.2, (y0 + y1) / 2, alt / 2), (0.56, y1 - y0, alt), 'stone_d')
+    prism(B, 'side', [(-4.5, 3.2), (-3.9, 3.2), (-3.9, 3.9), (-4.5, 3.9)], 2.3, 3.3, 'stone', ch=0.03)
+    # parede lateral direita: só um toco e o entulho do que caiu
+    cbox(B, 'side', (4.0, 1.7, 1.1), (0.62, 1.4, 2.2), lados(1), jit=0.04, seed=20)
+    for k in range(9):
+        r = g.uniform(0.22, 0.46)
+        x, y = g.uniform(1.6, 4.6), g.uniform(1.4, 4.6)
+        cbox(B, 'rubble', (x, y, r * 0.4), (r * 2, r * 1.5, r), speckle(['stone', 'stone_d', 'stone_l'], k), R=rz(g.uniform(0, 3)) @ rx(g.uniform(-0.3, 0.3)), jit=0.04, seed=k)
+    for k, (x, y) in enumerate(((1.9, -0.9), (2.6, -0.5), (-2.2, -1.1))):
+        cbox(B, 'rubble', (x, y, 0.16), (0.5, 0.36, 0.32), pedra(k), R=rz(0.5 * k + 0.3), jit=0.04, seed=30 + k)
+    # degraus do portal, velas e musgo
+    cbox(B, 'steps', (0, -0.45, 0.09), (3.0, 0.9, 0.18), by_normal('stone_l', 'stone_d'), ch=0.03)
+    cbox(B, 'steps', (0, -0.2, 0.26), (2.6, 0.5, 0.17), by_normal('stone', 'stone_d'), ch=0.03)
+    for k, (x, y, h) in enumerate(((-1.15, -0.5, 0.2), (-1.0, -0.62, 0.3), (1.1, -0.55, 0.24))):
+        candle(B, 'candles', (x, y, 0.18), h, seed=k + 60)
+    for k, (x, z) in enumerate(((-2.6, 0.7), (2.4, 1.2), (-2.0, 3.0), (-4.15, 1.0))):
+        hit = cast_front(B, ['wall', 'tower'], x, z)
+        B.decal('moss', ['wall', 'tower'], hit, blob(0.3, 8, 70 + k), 'moss' if k % 2 else 'moss_d', offset=0.004)
+    return B, {'lights': [{'pos': [0.0, -0.7, 0.7], 'color': '#ffb24a', 'range': 4.5}]}
+
+
 PIECES = {
     # ground tiles (2 x 2 m)
     'SM_Env_Ground_Grass_01': lambda: tile_grass(1),
     'SM_Env_Ground_Grass_02': lambda: tile_grass(2),
+    'SM_Env_Ground_Grass_03': lambda: tile_grass(3),
+    'SM_Env_Ground_Grass_04': lambda: tile_grass(4),
+    'SM_Env_Ground_Grass_05': lambda: tile_grass(5),
     'SM_Env_Ground_Dirt_01': tile_dirt,
     'SM_Env_Path_Straight_01': lambda: tile_path('Straight'),
     'SM_Env_Path_Corner_01': lambda: tile_path('Corner'),
@@ -1622,6 +2011,15 @@ PIECES = {
     'SM_Prop_Cage_Gibbet_01': gibbet,
     'SM_Prop_Ritual_Circle_01': ritual_circle,
     'SM_Prop_Shovel_01': shovel_prop,
+    # horror: marcos novos do cemitério
+    'SM_Bld_Chapel_Ruin_01': chapel_ruin,
+    'SM_Prop_Hearse_01': hearse,
+    'SM_Env_Tree_Hanged_01': tree_hanged,
+    'SM_Prop_Statue_Reaper_01': reaper_statue,
+    'SM_Prop_Well_01': well,
+    'SM_Prop_Grave_Hand_01': grave_hand,
+    'SM_Prop_Wisp_01': wisp,
+    'SM_Prop_Mushrooms_01': mushrooms,
     'SM_Prop_Crow_01': crow,
     'SM_Prop_Cobweb_01': cobweb,
     'SM_Prop_Dynamite_01': dynamite,

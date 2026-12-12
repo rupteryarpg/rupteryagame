@@ -78,6 +78,9 @@ node --test scripts/test-lucro.mjs scripts/test-servidor-motor.mjs scripts/test-
 node patch-interface.cjs
 node --check src/main.js
 node --test scripts/test-bordas.mjs scripts/test-lucro.mjs
+node patch-chao.cjs
+node --check src/main.js
+node --test scripts/test-chao.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html

@@ -21,6 +21,34 @@ def glb(web_json, nome):
     open(os.path.join(FONTE, nome + '.glb'), 'wb').write(base64.b64decode(j['glb']))
 
 
+KITS = (('CemiterioKit', 'cemiterio', 'CemiterioPalette'), ('CidadeKit', 'cidade', 'CidadePalette'),
+        ('FlorestaKit', 'floresta', 'FlorestaPalette'), ('ComumKit', 'comum', 'ComumPalette'),
+        ('CatacumbaKit', 'catacumba', 'CatacumbaPalette'))
+
+
+def kit_web(kit, pasta, paleta, meta, pal):
+    glb(os.path.join(OUT, pasta, f'{kit}_web.json'), kit)
+    cat = json.load(open(os.path.join(OUT, pasta, f'{kit}.json')))['pieces']
+    meta[kit] = dict(pieces={k: {kk: v[kk] for kk in ('lights', 'clips', 'portal', 'spawn') if kk in v} for k, v in cat.items()})
+    pal[kit] = png(os.path.join(OUT, pasta, f'{paleta}.png'))
+
+
+# python3 exportar_web.py kits CatacumbaKit CemiterioKit -> só esses kits de cenário (o resto de meta.json e paletas.json
+# fica como está). Serve para mexer num kit sem ter de montar de novo os personagens, os itens e os outros kits.
+import sys
+if len(sys.argv) > 2 and sys.argv[1] == 'kits':
+    sep = (',', ':')
+    meta = json.load(open(os.path.join(DADOS, 'meta.json')))
+    pal = json.load(open(os.path.join(DADOS, 'paletas.json')))
+    for kit, pasta, paleta in KITS:
+        if kit in sys.argv[2:]:
+            kit_web(kit, pasta, paleta, meta, pal)
+            print('kit', kit, len(meta[kit]['pieces']), 'peças')
+    json.dump(meta, open(os.path.join(DADOS, 'meta.json'), 'w'), separators=sep, ensure_ascii=False)
+    json.dump(pal, open(os.path.join(DADOS, 'paletas.json'), 'w'), separators=sep)
+    print('pronto: rode "npm run modelos" na pasta web/ (só os GLB que estão em modelos_fonte/ são comprimidos)')
+    sys.exit(0)
+
 meta, pal = {}, {}
 # personagens: os sete heróis, o esqueleto, os três goblins e os mortos das catacumbas
 for n in ('Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja', 'Esqueleto', 'Goblin', 'GoblinFacas', 'GoblinBruto',
@@ -31,13 +59,8 @@ for n in ('Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja',
     pal[n] = png(os.path.join(EL, n, f'{n}Palette.png'))
 # kits de cenário: só o que o jogo usa de cada peça (luzes, clipes, a abertura do portal e a porta das tendas)
 # o ComumKit (portais e a dinamite do Cowboy) vale para todos os mapas
-for kit, pasta, paleta in (('CemiterioKit', 'cemiterio', 'CemiterioPalette'), ('CidadeKit', 'cidade', 'CidadePalette'),
-                           ('FlorestaKit', 'floresta', 'FlorestaPalette'), ('ComumKit', 'comum', 'ComumPalette'),
-                           ('CatacumbaKit', 'catacumba', 'CatacumbaPalette')):
-    glb(os.path.join(OUT, pasta, f'{kit}_web.json'), kit)
-    cat = json.load(open(os.path.join(OUT, pasta, f'{kit}.json')))['pieces']
-    meta[kit] = dict(pieces={k: {kk: v[kk] for kk in ('lights', 'clips', 'portal', 'spawn') if kk in v} for k, v in cat.items()})
-    pal[kit] = png(os.path.join(OUT, pasta, f'{paleta}.png'))
+for kit, pasta, paleta in KITS:
+    kit_web(kit, pasta, paleta, meta, pal)
 # itens: ItensKit (pets e montarias, baixa ao abrir) e SaqueKit (o que cai no chão; usa a mesma paleta do ItensKit)
 glb(os.path.join(ITN, 'ItensKit_web.json'), 'ItensKit')
 glb(os.path.join(ITN, 'SaqueKit_web.json'), 'SaqueKit')

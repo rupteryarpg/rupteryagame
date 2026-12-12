@@ -42,6 +42,22 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
   só postes, fogo, velas e portais brilham.
 - **Colisão:** só o que é grande bloqueia (casas, árvores, pedras, tendas, fogueiras); objetos pequenos são cenário.
 
+## Tilesets de horror (catacumbakit.py, envkit.py e decorar_andares.py)
+
+- **Masmorra não é castelo:** nada de tijolo certinho, cornija ou tampa lisa. Pedra bruta com bloco faltando, topo em
+  rocha escura e irregular, lajes tortas. As cores de pedra são frias e médias (`stone`, `rock`, `floor`): mais
+  escuro que isso some na luz do jogo.
+- **Sangue e manchas:** polígonos rentes ao chão ou à parede, cada camada 3 mm acima da outra (`mancha(..., camada)`,
+  `escorrido`); dois no mesmo plano piscam. Piso com sangue ou brasa é peça rara à parte (`Floor_Blood`, `Floor_Glow`),
+  nunca uma variação comum, senão repete pelo mapa todo.
+- **Chão de capim e terra:** cores `gramado` e `terra_chao` (materiais `M_Grama` e `M_Terra`, força 0 no `KGLOW`).
+  O desenho é a textura do jogo, pela posição no mundo, então o chão tem de ser plano (`zn=0`) e sem saia (`skirt=0`):
+  relevo marca os triângulos e a saia aparece como risco escuro na emenda. O tile é um quadrado só (`chao_liso`);
+  manchas de terra e poças vão por cima com `leque_chao`. Não pintar triângulo de capim com cor da paleta.
+- **Peças novas nos mapas:** entram pelo `decorar_andares.py` (marca `"h":1` no item; guarda em `decor` o que
+  acrescentou e o que tirou, para desfazer na rodada seguinte). Peça de cena fica encostada na parede, com colisão.
+- **Exportar só os kits mexidos:** `exportar_web.py kits <Kit...>` mantém o resto do `meta.json` e do `paletas.json`.
+
 ## Heróis Guerreiro, Arqueira e Druida (como foram feitos)
 
 - Scripts: `char_guerreiro.py`, `char_arqueira.py`, `char_druida.py`; corpo feminino (Arqueira e Druida) em

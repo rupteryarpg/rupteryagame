@@ -618,6 +618,53 @@ Tudo ligado ao jogo pelo `patch-interface.cjs`; não muda o servidor.
 
 Testes: `scripts/test-bordas.mjs`.
 
+## Tilesets de horror: cemitério e masmorras
+
+O cemitério e as masmorras (catacumbas e andares 3 a 8) usam os mesmos kits de antes, redesenhados no estilo facetado
+dos heróis. As peças antigas mantêm o nome, então todos os mapas mudam juntos sem mexer no gerador.
+
+**Masmorras (`CatacumbaKit`, 46 peças).** Antes o fundo parecia a muralha de um castelo (tijolo certinho, cornija e
+tampa lisa). Agora as salas parecem cavadas na rocha:
+
+- paredes de pedra bruta com blocos faltando, pés de pedra solta e o topo em rocha escura e irregular (`Top_01` e
+  `Top_02`); as variações trazem caveira embutida, buraco com um braço de osso, esqueleto acorrentado, olhos vermelhos
+  no escuro (`Wall_Eyes_01`) e sangue escorrido (`Wall_Blood_01`);
+- lajes gastas e tortas, com rachadura, terra, ossos, grade de ferro e laje faltando; as raras `Floor_Blood_01/02`
+  (rastro e poça de sangue) e `Floor_Glow_01` (grade com brasa vermelha embaixo);
+- colunas rachadas com corrente e caveiras, mortalha com sigilo de sangue no lugar do estandarte;
+- peças novas de cena: empalado, cavalete de tortura, dama de ferro, ganchos, pilha de corpos amortalhados, estacas,
+  poça de sangue e o trono de ossos (um por masmorra, na parede norte da sala do chefe, com luz vermelha).
+
+**Cemitério (`CemiterioKit`, 58 peças).** Ruína de capela no fundo do mapa, carro fúnebre, árvore dos enforcados,
+estátua da Morte, poço, mão saindo da cova, cogumelos e fogos-fátuos (luz verde).
+
+**Chão de textura fina (`src/cenario/chao.js`, `patch-chao.cjs`).** O capim e a terra batida não são mais triângulos
+de cor. Cada tile de chão é um quadrado só (2 triângulos) num material à parte (`M_Grama`, `M_Terra`), e o jogo
+desenha nele um grão miúdo calculado pela posição no mundo, e não pela peça. O gramado fica contínuo, sem emenda nem
+quadrados entre os tiles; a terra das covas e do caminho usa o mesmo grão em marrom. A textura é feita na hora
+(256 × 256, nada a baixar), repete a cada 5,12 m e leva por cima uma variação larga e suave que esconde a repetição.
+As cores ficam em `CHAO_CORES`.
+
+**Enfeite dos mapas (`ferramentas/pipeline/decorar_andares.py`).** O gerador dos andares 3 a 8 não está neste
+repositório, então as peças novas entram por um script que roda em cima dos mapas prontos e pode ser rodado de novo
+(ele desfaz a rodada anterior antes): troca parte das paredes e tampas pelas variações, encosta as peças de cena nas
+paredes das salas (longe de tocas, portais, chegada e passagens, com colisão), põe o trono na sala do chefe e
+espalha sangue no piso; no cemitério sorteia as variações de capim e coloca a capela e o resto.
+
+```
+cd web/ferramentas/pipeline
+python3 kitbuild.py catacumbakit export        # ou: sheet (prancha de conferência em out/catacumba/renders)
+python3 envbuild.py export                     # kit do cemitério
+python3 exportar_web.py kits CatacumbaKit CemiterioKit   # só estes kits: GLB em modelos_fonte/, meta e paletas
+python3 decorar_andares.py                     # todas as masmorras e o cemitério (ou: decorar_andares.py andar4)
+cd ../.. && npm run modelos
+```
+
+Peso: o kit das catacumbas foi de 193 para 331 KB e o do cemitério de 511 para 577 KB (baixados uma vez). Em
+triângulos desenhados, o cemitério caiu de 2,64 milhões para 0,51 milhão (o chão sozinho, de 2,32 milhões para
+0,18 milhão) e as masmorras subiram cerca de 30% (catacumbas: 281 mil para 363 mil). Nada muda no servidor.
+Testes: `scripts/test-chao.mjs`.
+
 ## Supabase e Vercel
 
 - Supabase: projeto **rupteryagame** (região São Paulo). A URL e as chaves públicas ficam em `src/online/config.js`
@@ -633,9 +680,9 @@ Testes: `scripts/test-bordas.mjs`.
 | Ao abrir na cidade: o herói em uso, pets e montarias, portais e o kit da cidade (GLB com meshopt) | 720 KB |
 | Cada outro herói, só quando é escolhido (ou quando o parceiro da dupla o usa) | 130 a 152 KB |
 | No primeiro mapa de caça: a bolsa de saque (fechada e aberta) | 13 KB |
-| Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 610 KB |
+| Ao entrar no cemitério pela primeira vez: kit do cemitério e esqueleto | 676 KB |
 | Ao entrar na floresta pela primeira vez: kit da floresta e os três goblins | 530 KB |
-| Ao entrar nas catacumbas pela primeira vez (pela cripta do cemitério): kit das catacumbas e os três mortos | 455 KB |
+| Ao entrar nas catacumbas pela primeira vez (pela cripta do cemitério): kit das catacumbas e os três mortos | 593 KB |
 | Ícones dos itens e retratos (180 ícones) | 664 KB |
 | Fontes | cerca de 70 KB |
 | Rede (só quando conecta) | 17 KB com gzip |
@@ -648,6 +695,7 @@ web/
   src/main.js             o jogo (mapas e portais, heróis, monstros, mochila, modo automático, caçada em dupla)
   src/estilo.css          visual da interface
   src/vfx/meteoros.js     efeitos de fogo e meteoros
+  src/cenario/chao.js     chão de textura fina (capim e terra) dos kits
   src/online/             rede: supabase.js (Realtime), local.js (teste entre abas), config.js
   src/dados/              dados gerados pelo pipeline (clipes, paletas, mapas, atlas, tamanhos)
   src/modelos/            modelos GLB comprimidos
