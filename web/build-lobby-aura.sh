@@ -54,6 +54,20 @@ node --check src/main.js
 node --check src/online/account.js
 node --check src/mod-menu.js
 node --test scripts/test-staff-test.mjs
+node patch-ritmo-hud.cjs
+node --check src/main.js
+node --test scripts/test-ritmo-hud.mjs
+node patch-lobby-selecao.cjs
+node --check src/main.js
+node --test scripts/test-lobby-selecao.mjs
+node patch-trevas.cjs
+node --check src/main.js
+node --test scripts/test-trevas.mjs
+node patch-melhorias.cjs
+node --check src/main.js
+node servidor/empacotar.mjs
+node --test scripts/test-melhorias.mjs scripts/test-servidor-motor.mjs scripts/test-servidor-cliente.mjs
+if node --experimental-strip-types -e 1 >/dev/null 2>&1; then node --experimental-strip-types --test scripts/test-servidor-funcao.mjs; fi
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
