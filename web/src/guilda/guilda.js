@@ -304,6 +304,21 @@ export function criarGuilda(api) {
     if (st.pendente && ['Escape', 'KeyS', 'KeyA', 'KeyT', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) st.pendente = null;
   }, true);
 
+  // a morte na caçada: perde o saque fora da bag save e gasta durabilidade. Na Perigosa o saque vira uma bolsa no chão.
+  function perder() {
+    const pos = api.pos().clone?.() || {...api.pos()}, bolsa = !!api.pvp?.()?.perigosa?.() && api.pvp().temBolsa?.() !== false;
+    api.srvMorte?.(); // com conta, a perda do saque e da durabilidade é decidida no servidor
+    const gg = g(), save = api.save();
+    const perdido = R.perderSaque(save.mochila, gg.saque); gg.saque = {};
+    const caveira = !!api.pvp?.()?.caveira();
+    if (caveira) { for (const s of gg.bagSave) if (s) perdido[s.id] = (perdido[s.id] || 0) + s.n; gg.bagSave = gg.bagSave.map(() => null); }
+    api.pvp?.()?.perdeu(perdido, pos);
+    R.perderDurabilidade(save.durabilidade ||= {}, api.armaduras());
+    api.recalcular();
+    api.persistir();
+    return {n:Object.values(perdido).reduce((a, b) => a + b, 0), caveira, bolsa};
+  }
+
   // ---------------------------------------------------------------- ganchos do jogo
   return {
     atualizar,
@@ -323,21 +338,14 @@ export function criarGuilda(api) {
     // item que entrou na mochila durante a caçada: é saque em risco até chegar na guilda
     pegou(id, n) { if (!naCacada()) return; const gg = g(); gg.saque[id] = (gg.saque[id] || 0) + n; },
     morreu() { st.canal = null; if (naCacada()) st.morte = {mapa:api.mapa()}; },
+    // morreu numa caçada Perigosa: o saque cai na hora (vira a bolsa no chão), sem esperar o jogador clicar em reviver
+    caiu() { if (st.morte && !st.morte.perda && api.pvp?.()?.perigosa?.()) st.morte.perda = perder(); },
     // depois de reviver: perde o saque fora da bag save, gasta durabilidade e acorda no salão
     aposReviver() {
       if (!st.morte) return;
+      const {n, caveira, bolsa} = st.morte.perda || perder();
       st.morte = null;
-      api.srvMorte?.(); // com conta, a perda do saque e da durabilidade é decidida no servidor
-      const gg = g(), save = api.save();
-      const perdido = R.perderSaque(save.mochila, gg.saque); gg.saque = {};
-      const caveira = !!api.pvp?.()?.caveira();
-      if (caveira) { for (const s of gg.bagSave) if (s) perdido[s.id] = (perdido[s.id] || 0) + s.n; gg.bagSave = gg.bagSave.map(() => null); }
-      api.pvp?.()?.perdeu(perdido);
-      R.perderDurabilidade(save.durabilidade ||= {}, api.armaduras());
-      api.recalcular();
-      const n = Object.values(perdido).reduce((a, b) => a + b, 0);
-      api.msg(n ? `Você perdeu ${n} item(ns) do saque. ${caveira ? 'Com a caveira, nem a bag save protegeu' : 'A bag save foi protegida'} e o equipamento perdeu durabilidade.` : 'O equipamento perdeu durabilidade. Conserte na Guilda.', 4);
-      api.persistir();
+      api.msg(n ? `Você perdeu ${n} item(ns) do saque${bolsa ? ' (ficaram numa bolsa onde você caiu)' : ''}. ${caveira ? 'Com a caveira, nem a bag save protegeu' : 'A bag save foi protegida'} e o equipamento perdeu durabilidade.` : 'O equipamento perdeu durabilidade. Conserte na Guilda.', 4);
       if (!api.online().sala || api.online().inst) { if (api.autoOn()) api.autoOff(); api.viajar(GUILDA, 'Você acorda no Salão da Guilda…'); }
     },
   };

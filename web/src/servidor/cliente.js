@@ -38,6 +38,7 @@ export function criarCliente({invocar, slot, amb = 'principal', aoEstado = () =>
           ultimo = res.estado;
           lote.forEach((x, i) => { const r = res.r?.[i] || {ok:false, msg:'Sem resposta.'}; for (const f of x.esperando) f(r); });
           for (const e of res.ev || []) { try { aoEvento(e); } catch (err) { /* a tela não derruba o cliente */ } }
+          if (Array.isArray(res.bolsas)) { try { aoEvento({t:'pvp_bolsas', bolsas:res.bolsas}); } catch (err) { /* idem */ } }
           if (!otimistasEmVoo && !otimistasNaFila()) aoEstado(res.estado, res);
           return;
         } catch (e) {
@@ -70,8 +71,13 @@ export function criarCliente({invocar, slot, amb = 'principal', aoEstado = () =>
     for (const e of res.ev || []) { try { aoEvento(e); } catch (err) { /* nada */ } }
     return res;
   }
+  // pergunta só de leitura (não passa pela fila nem muda o estado): as bolsas de PvP da caçada
+  async function consultar(op) {
+    if (parado) return null;
+    try { const res = await invocar({op, slot, amb}); return res?.ok ? res : null; } catch (e) { return null; }
+  }
   return {
-    pedir, carregar, esvaziar,
+    pedir, carregar, esvaziar, consultar,
     // sem nada para mandar há um tempo: pergunta o estado (créditos de PvP e outro aparelho chegam assim)
     ociosoPing(ms = 25000) { if (!parado && !fila.length && !emVoo && agora() - ultimoEnvio > ms) void pedir({t:'ping'}); },
     estado: () => ultimo,

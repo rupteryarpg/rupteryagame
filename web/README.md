@@ -107,6 +107,7 @@ Os comandos seguem o League of Legends:
 | setas | andam direto (Shift anda devagar) |
 | H | troca de herói: Mago, Cowboy, Monge, Guerreiro, Arqueira, Druida e Ninja (ou os botões no cartão do herói) |
 | **T** | **modo automático liga e desliga** |
+| **F7** | ajustar o HUD: mover, mudar o tamanho e travar os painéis |
 | **G** | **janela do grupo: convite e caçada em dupla** |
 | I ou B | mochila, equipamento e regras do automático (o jogo continua rodando) |
 | M | monta e desmonta |
@@ -114,19 +115,30 @@ Os comandos seguem o League of Legends:
 
 Parado e sem ordem, o herói bate sozinho em quem entra no alcance, como no LoL.
 
+No automático, atiradores e magos ficam no alcance máximo e recuam do monstro que encosta enquanto o próximo tiro não
+está pronto (com o tiro pronto, param e atiram); o Mago abre com a bola de fogo de até 8,5 m.
+
 ### Ataque básico
 
 Cada herói tem o próprio ataque básico, com animação nova:
 
 | Herói | Ataque básico | Alcance | Ataques por segundo |
 |---|---|---|---|
-| Guerreiro | corte curto e o revés de volta, alternados | 2,6 m | 1,05 |
-| Monge | jab de esquerda e direto de direita | 2,3 m | 1,46 |
-| Ninja | estocada do tantō e o revés do kunai | 2,3 m | 1,46 |
-| Mago | estalo do cajado que solta um orbe de fogo | 7 m | 1,05 |
-| Druida | espinho arremessado com a mão livre | 7 m | 1,14 |
-| Arqueira | puxa, solta e já pega a próxima flecha | 11 m | 1,91 |
-| Cowboy | ergue o revólver e atira | 11 m | 1,91 |
+| Cowboy | ergue o revólver e atira | 6 m | 0,95 |
+| Arqueira | puxa, solta e já pega a próxima flecha | 6,5 m | 0,90 |
+| Ninja | estocada do tantō e o revés do kunai | 2,3 m | 0,85 |
+| Monge | jab de esquerda e direto de direita | 2,3 m | 0,80 |
+| Mago | estalo do cajado que solta um orbe de fogo | 5,5 m | 0,75 |
+| Druida | espinho arremessado com a mão livre | 5 m | 0,75 |
+| Guerreiro | corte curto e o revés de volta, alternados | 2,6 m | 0,70 |
+
+Os atiradores (Cowboy e Arqueira) atacam mais vezes por segundo que o corpo a corpo (Ninja, Monge e Guerreiro); cada
+golpe do corpo a corpo bate mais forte. Os números ficam em `src/combate/ritmo.js` e entram no jogo pelo
+`patch-ritmo-hud.cjs`. **Tetos do jogo**, que valem para qualquer fonte (itens, conjuntos, pet, montaria e efeitos):
+no máximo **2 ataques por segundo**, **+100%** de velocidade de ataque somada dos itens e **4 m/s** de movimento (herói
+a pé ou montado e monstro perseguindo). A velocidade de ataque aparece em armas de todas as classes, nas aljavas,
+laço, bandoleira, estrelas de arremesso, em botas leves, no Anel de Rubi e na Capa do Andarilho, além dos itens que já
+tinham. O Perfil mostra a cadência atual e os tetos.
 
 Cada golpe tem **preparo** (windup): enquanto ele não sai, o herói fica parado de frente para o alvo, e andar, parar (S)
 ou lançar uma habilidade cancela o golpe sem gastar o tempo dele. Depois que o golpe sai, andar só corta o fim da
@@ -147,6 +159,41 @@ monstro manda atacar. O cartão do herói tem os botões **Automático** e **Gru
 A câmera fica sempre de cima e de longe (estilo top-down, inclinada 60 graus) e acompanha o herói em qualquer ponto do
 mapa, inclusive nas bordas. A roda do mouse só afasta ou aproxima dentro dessa faixa de longe.
 
+### Escolha de personagem
+
+O jogo abre na escolha de personagem, montada como a do LoL (`src/lobby/lobby-selecao.js`):
+
+- **à esquerda**, uma coluna com rolagem: em cima ficam **seus personagens** (até 3 por conta, como o servidor guarda), do
+  mais jogado para o menos, com retrato, classe e nível; o mais jogado ganha a etiqueta. Embaixo ficam **todos os
+  heróis** em retratos, separados por classe (Suporte, Lutador, Atirador, Assassino, Mago, Guerreiro), também com os
+  que você mais usa primeiro. O número no canto do retrato diz quantos personagens você tem daquele herói;
+- **no meio**, o escolhido aparece de pé na **praça de Rupterya ao entardecer**, em 3D, montada com as peças do
+  CidadeKit (chafariz, postes acesos, bancas, árvores) a partir do mapa antigo da cidade (`src/lobby/praca.json`).
+  Arrastar gira o herói;
+- **à direita**, o painel com as quatro habilidades (com os ícones das magias) e o botão **Entrar no mundo**, ou o nome
+  e **Criar personagem** quando o escolhido é um herói novo. Com os 3 espaços ocupados, o painel avisa e não cria.
+  **Excluir personagem** fica embaixo.
+
+Ao abrir, a tela já vem com o seu personagem mais jogado. Quanto cada um foi usado fica em
+`rupterya-uso-personagens-v1`, no mesmo lugar dos personagens (`src/lobby/uso.js`). No celular e em tela em pé, o
+herói fica em cima, os retratos numa faixa no meio e o painel embaixo.
+
+### Corpos sólidos sem prisão
+
+O herói não atravessa monstro de passagem: encostou, ele escorrega pela lateral do corpo. Se ficar sem nenhuma saída
+(dois esqueletos e uma lápide, um monstro de cada lado num corredor, o canto do mapa) e continuar tentando andar,
+depois de meio segundo ele se espreme entre os corpos por 0,75 s e sai do cerco (`src/combate/anti-trap.js`).
+
+### HUD ajustável
+
+O botão **Ajustar HUD** (embaixo, ao lado de Teclas) ou a tecla **F7** abrem o modo de ajuste: cada painel (barra de
+habilidades, Controles, alvo, analisador, barra da guilda, vida do chefe, mapa, mochila, bestiário, teclas, testes,
+salvamento) ganha uma moldura. Arrastar move, puxar o canto ◢ muda o tamanho (50% a 160%) e o cadeado 🔒 trava o
+painel (travado não mexe mais). **Travar tudo**, **Restaurar padrão** e **Pronto** ficam na barra do meio; Esc também
+fecha. O lugar de cada painel fica guardado no aparelho (cada tela tem um tamanho) e nenhum painel sai da tela. O
+analisador agora abre embaixo, à esquerda, e o selo do salvamento e o botão do laboratório não cobrem mais o mapa e a
+mochila.
+
 ## Heróis
 
 São sete, cada um com nível, equipamento e regras do automático próprios. O jogo lembra o último herói usado.
@@ -155,7 +202,7 @@ só o herói que estava em uso.
 
 | Herói | Q | W | E | R (suprema) |
 |---|---|---|---|---|
-| Mago | Bola de fogo | Gelo em área | Orbes de fogo | Chuva de meteoros |
+| Mago | Bola de fogo (até 8,5 m) | Gelo em área | Orbes de fogo | Chuva de meteoros |
 | Cowboy | Tiro (seis balas, R recarrega) | Mortal | Dinamite | Olho morto |
 | Monge | Palmas (combo) | Cem palmas | Salto da palma | Corpo dourado |
 | Guerreiro | Golpe de espada (combo de 3) | Provocar | Investida | Redemoinho de aço |
@@ -212,6 +259,21 @@ Os números ficam em `DESC`, `HABS`, `CUSTO`, `BASE_HEROI`, `VENENO` e `SOMBRA_D
 **Novos caminhos** pede 10 monstros com cada um dos três heróis novos, e **Lâmina na sombra** pede 25 com o Ninja
 (prêmio: a Máscara Oni e um elixir).
 
+### Ícones das habilidades
+
+Os 28 ícones ficam num atlas só, `public/magias-polygon.webp` (768x1344, 4 colunas Q/W/E/R x 7 linhas de herói), usado
+pela barra de habilidades, pela mochila e pela tela de escolha de personagem. São renders low-poly feitos com os
+**modelos dos próprios heróis** (as armas saem da malha de cada um; as supremas mostram o herói na pose da
+habilidade). Para refazer ou trocar um ícone: `ferramentas/icones-habilidades/LEIA.md`.
+
+### Animação do Druida
+
+O Druida usava os mesmos clipes do Mago. `ferramentas/animacao-druida/melhorar.mjs` soma camadas de movimento por
+cima deles: parado ele respira, troca o peso de perna e olha em volta; andando e correndo o tronco torce contra as
+pernas, a cabeça fica firme e o cajado acompanha o passo; no ataque básico e no Espinho o corpo arma e solta o golpe.
+Malha, ossos, sockets, durações e eventos (`release_s`, `impact_s`...) não mudam. Detalhes em
+`ferramentas/animacao-druida/LEIA.md`.
+
 ### Efeitos das habilidades
 
 Os efeitos seguem o estilo do POLYGON Particle FX da Synty (`src/vfx/polyfx.js`): bolinhas de cor chapada com sombra
@@ -239,9 +301,19 @@ Cada monstro que cai dá experiência ao herói em uso (aparece um "+18 XP" roxo
 cartão mostra quanto falta. Cada herói tem o próprio nível, e o nível 2 pede 100 XP, o 3 pede 140, o 4 pede 180, e
 assim por diante (+40 a cada nível).
 
-- **Habilidades abrem com o nível:** a 1ª desde o começo, a 2ª no **nível 3**, a 3ª no **nível 5** e a suprema no
-  **nível 8**. Fechada, a habilidade fica cinza com um cadeado e o nível em que abre, e o automático não a usa.
-  Os níveis ficam em `DESBLOQUEIO`, em `src/main.js`.
+- **Habilidades abrem com o nível:** Q no **nível 2**, W no **4**, E no **7** e a suprema (R) no **10**. Fechada, a
+  habilidade fica cinza com um cadeado e o nível em que abre, e o automático não a usa. Os níveis ficam em
+  `NIVEL_HABILIDADE`, em `src/combate/melhorias.js`.
+- **Melhorias das habilidades:** do **nível 12 ao 45**, a cada 3 níveis, o herói ganha **1 ponto** (12 no total). Cada
+  habilidade tem **3 melhorias**, compradas em ordem na mochila, aba **Habilidades** (botão **+**); a versão sem
+  melhoria é mais simples que a antiga (a Bola de fogo, por exemplo, acerta um alvo só e passa a explodir em área na
+  melhoria 2). Um selo **▲ N** na barra avisa quando há ponto para gastar. **Redistribuir** devolve os pontos do
+  herói: só na cidade, a primeira vez de graça e depois 500, 1000, 1500... de ouro (teto de 5000). As regras e os
+  textos das 84 melhorias ficam em `src/combate/melhorias.js`; o efeito de cada uma no combate, em
+  `patch-melhorias.cjs` (procure por `mel(`). As melhorias valem também no PvP.
+- **Onde ficam guardadas:** no save do personagem. Com conta, o servidor (`servidor/motor.js`, ações `melhorar` e
+  `respec`) guarda e confere os pontos e cobra o ouro da redistribuição; enquanto a Edge Function `rp-jogo` publicada
+  for antiga, o jogo guarda as melhorias só no aparelho e a redistribuição paga fica fechada.
 - **Cada nível** dá +12 de vida, +10 de mana e +2% de dano, e enche a vida e a mana. Um aviso mostra o bônus e a
   habilidade que abriu, que pisca na barra.
 - A aba **Perfil** mostra o XP que falta, as habilidades com o nível de cada uma e o bônus de nível somado.
@@ -337,6 +409,20 @@ variantes repintadas das peças que já existiam, com o tom de cada conjunto (`f
   automático, o que está sob o mouse, o último que você acertou ou o mais perto. Clicar no chão vazio solta o alvo fixo.
   No automático, o herói ataca o alvo fixo primeiro.
 
+### Golpes especiais e efeitos das trevas
+
+- Os golpes especiais dos monstros ficam em `ESPECIAIS` (`src/combate/balanceamento.js`). O **Esqueleto comum só tem o
+  ataque básico**: o "Golpe esmagador" ficou marcado com `soChefe` e só o **Rei Esqueleto** (chefe do 1º andar) usa.
+  Os esqueletos que o Necromante invoca também só batem.
+- Os efeitos do **Vampiro** e do **Necromante** ficam em `src/vfx/trevas.js`, ligados ao jogo por `patch-trevas.cjs`:
+  - Vampiro: o tiro é uma **lança de sangue** facetada com gotas girando em volta e uma coroa de espinhos no impacto;
+    a Sangria avisa com um **sigilo** no chão (anel, dois triângulos girando ao contrário e uma veia de sangue que
+    sai do vampiro) e estoura em **espinhos de sangue**. O sangue continua fosco, sem brilho.
+  - Necromante: o tiro é um **orbe** com núcleo escuro, lascas em órbita e cauda; a invocação tem um **ritual** de
+    dois círculos com almas subindo em espiral, uma **fenda verde** que corre do necromante até onde cada esqueleto
+    nasce e uma chama de alma nos pés dos invocados; a maldição acende **chamas na borda** do círculo, uma a uma.
+- `scripts/test-trevas.mjs` confere a regra do Esqueleto e se todo efeito sai da cena quando acaba.
+
 ## Colisão
 
 Só o que é grande bloqueia a passagem; o resto é cenário e dá para passar por cima.
@@ -428,6 +514,80 @@ A conexão usa a Supabase Realtime (só broadcast e presença; nada é gravado n
 tem limite de mensagens por mês: uma dupla jogando gasta em torno de 30 mensagens por segundo.
 
 Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: elas conversam entre si pelo navegador.
+
+## Bolsa de saque no PvP (caçada Perigosa)
+
+Quem morre numa caçada **Perigosa** (para outro jogador ou para um monstro) deixa no chão, onde caiu, uma **bolsa**
+com o saque da caçada que perdeu (e a bag save, se tinha a caveira). Equipamento nunca cai. O saque cai **na hora da
+morte**, sem esperar o clique em Reviver.
+
+- **Quem pode abrir:** qualquer caçador vivo da mesma caçada, a até 2 m da bolsa. A bolsa fica **3 minutos** no chão
+  (anel vermelho e a marca "☠ Bolsa de Fulano" com o tempo que resta).
+- **Abrir:** tecla **F**, o botão "Revistar a bolsa" ou um toque na marca da bolsa. Abre a janela de saque no estilo
+  do Tarkov: uma grade de casas com os itens escondidos, **revistados um a um** (os comuns primeiro, os raros por
+  último e mais devagar). A revista continua de onde parou se a janela fechar. Afastar-se mais de 3,4 m, morrer ou
+  abrir a mochila fecha a janela.
+- **Pegar:** um toque no item revelado leva a pilha inteira; **Pegar tudo** leva o que já foi revelado. O que vem da
+  bolsa entra na mochila como saque em risco (se quem pegou morrer, cai na bolsa dele).
+- **Disputa:** cada item vai para um jogador só. Se dois pedem o mesmo, leva quem o servidor atender primeiro e o
+  outro vê "Outro caçador pegou antes".
+
+Arquivos: regras em `src/pvp/bolsa-regras.js` (tempos, raio, grade); bolsa no chão e janela em `src/pvp/bolsas.js` e
+`bolsas.css`; ganchos em `src/pvp/pvp.js`, `src/guilda/guilda.js` e `patch-bolsa-pvp.cjs`. No servidor, a bolsa mora
+no banco (`supabase/migrations/005_bolsas_pvp.sql`: tabela `rp_srv.pvp_bolsas` e as funções `rp_srv_bolsa_criar`,
+`rp_srv_bolsas` e `rp_srv_bolsa_pegar`); o motor (`servidor/motor.js`) decide o que cai (`morte`) e confere quem pega
+(`bolsa_pegar`), e a Edge Function cria a bolsa, lista (`op:'bolsas'`) e entrega os itens pela caixa de recados.
+**Ordem para publicar: primeiro a migração 005, depois a Edge Function `rp-jogo`.** Sem a migração o jogo não quebra,
+mas o saque de quem morre na Perigosa some em vez de virar bolsa.
+
+Testes: `scripts/test-bolsa-pvp.mjs` (regras, motor e Edge Function) e `scripts/test-bolsa-pvp-sql.mjs`, que roda a
+migração num Postgres de verdade dentro do node (PGlite; sem ele instalado, o teste é pulado).
+
+## Itens de lucro, forja de prata e alquimia
+
+Os monstros dos andares deixam **material para vender** (ou usar no alquimista), e cada chefe deixa um **troféu**.
+Tudo fica na mochila como material e vende pelo preço da tabela. Os ícones vêm de um atlas próprio, `src/lucro.webp`.
+
+| Monstro | Item (chance por abate) | Vale |
+| --- | --- | --- |
+| Esqueleto | Crânio Rachado (16%), Dente de Ouro (3%) | 6, 30 |
+| Zumbi | Carne Podre (18%), Olho de Zumbi (5%) | 9, 22 |
+| Carniçal | Garra de Carniçal (16%), Coração Ressequido (5%) | 14, 40 |
+| Necromante | Pó de Necromante (20%), Página de Grimório (15%), Gema da Alma (4%) | 12, 22, 65 |
+| Vampiro | Dente de Vampiro (15%), Frasco de Sangue (4%), **Barra de Prata** (5%) | 28, 70, 45 |
+
+As chances usam o mesmo fator de nível do resto do saque (herói muito acima do monstro ganha menos) e o bônus da
+caçada Perigosa. Chefe: a tabela do monstro com chance 3× maior e **sempre** o troféu do andar (Coroa do Rei Esqueleto
+120, Mandíbula do Ancião 170, Crânio Ritual 240, Cálice do Conde 300, Ídolo de Ossos 360, Coração da Abominação 420,
+Espelho da Anciã 500, Filactério do Lich 650 ouro). Chefe vampiro sempre deixa também uma Barra de Prata.
+
+**Forja de prata** (Loja de Equipamentos, aba Forja): uma Barra de Prata + `50 + 5 × nível da arma` de ouro banham a
+arma em prata para sempre: +20% de dano contra vampiros (Vampiro, Conde Vampiro, Vampira Anciã), a mesma propriedade
+das armas de prata. Vale para a arma equipada e para as da mochila; a arma banhada ganha um losango prateado na
+mochila. Vendeu ou perdeu a arma: o banho some com ela.
+
+**Alquimia** (Loja de Poções, aba Alquimia): material da mochila + a taxa do alquimista = um elixir. Beber pela mochila
+dá o efeito por 5 minutos ao herói em jogo (beber o mesmo de novo renova o tempo; elixires diferentes somam). Os
+efeitos ativos aparecem em cima da barra de vida, com o tempo que falta.
+
+| Elixir | Receita | Efeito |
+| --- | --- | --- |
+| Poção de Resistência Mágica | 2 Pó de Necromante, 3 Ossos, 1 Vela, 15 ouro | +40 resistência mágica |
+| Elixir Pele de Osso | 6 Ossos, 2 Crânios Rachados, 15 ouro | +40 armadura física |
+| Tônico do Carniçal | 3 Garras de Carniçal, 2 Carnes Podres, 20 ouro | +12% velocidade de ataque |
+| Colírio do Olho Morto | 2 Olhos de Zumbi, 1 Vela, 20 ouro | +8% chance de crítico |
+| Elixir de Sangue Antigo | 1 Frasco de Sangue, 2 Dentes de Vampiro, 30 ouro | +15% de dano |
+| Essência Espectral | 1 Ectoplasma, 2 Páginas de Grimório, 1 Pó de Necromante, 25 ouro | +3 mana/s, +10% redução de recarga |
+
+O elixir vende por menos do que custa fazer: a alquimia é para usar, não para ganhar ouro.
+
+Arquivos: itens e saque em `src/itens/lucro.js`, regras da forja em `src/itens/forja.js`, receitas e efeitos em
+`src/itens/alquimia.js`, ganchos no jogo em `patch-lucro.cjs`, abas Forja e Alquimia em `src/lojas.js`. No servidor,
+`servidor/gerar-dados.mjs` põe os itens no catálogo e `servidor/motor.js` sorteia o saque no `abate` e confere
+`forja_prata`, `alquimia` e o efeito do `usar` (listas `prata` e `efeitos` do estado). Não precisa de migração; basta
+publicar a Edge Function `rp-jogo` de novo. Com o servidor antigo, a forja e o alquimista avisam que abrem quando o
+servidor for atualizado. Ícones: `ferramentas/pipeline/itens_lucro.py` (Blender, no estúdio dos outros ícones de item;
+`SAMPLES=40 python3 itens_lucro.py` refaz os ícones e o atlas). Testes: `scripts/test-lucro.mjs`.
 
 ## Supabase e Vercel
 

@@ -71,6 +71,6 @@ test('relato de PvP sai do motor e chega ao banco', async () => {
   const e = banco.linhas.get(k).estado; e._s.desde -= 10000; e.mochila[0] = {id:'osso', n:2}; e.guilda.saque = {osso:2};
   const r = await pedir({op:'acoes', slot:2, lote:'P-2', acoes:[{t:'morte', h:'Mago', pvp:{k:'22222222-2222-4222-8222-222222222222', tipo:'pk'}}]});
   assert.equal(r.corpo.r[0].ok, true);
-  const rel = banco.relatos.at(-1); assert.equal(rel.lado, 'v'); assert.equal(rel.inst, 'SALA9'); assert.deepEqual(rel.itens, {osso:2}); assert.equal(rel.vitima, UID);
+  const rel = banco.relatos.at(-1); assert.equal(rel.lado, 'v'); assert.equal(rel.inst, 'SALA9'); assert.deepEqual(rel.itens, {osso:2}, 'pedido sem o lugar da morte (jogo antigo): o saque vai no relato; com o lugar, vira bolsa (test-bolsa-pvp.mjs)'); assert.equal(rel.vitima, UID);
   assert.equal((await pedir({}, 'tok.a.b', 'GET')).status, 405);
 });
