@@ -266,6 +266,14 @@ pela barra de habilidades, pela mochila e pela tela de escolha de personagem. S�
 **modelos dos próprios heróis** (as armas saem da malha de cada um; as supremas mostram o herói na pose da
 habilidade). Para refazer ou trocar um ícone: `ferramentas/icones-habilidades/LEIA.md`.
 
+### Animação do Druida
+
+O Druida usava os mesmos clipes do Mago. `ferramentas/animacao-druida/melhorar.mjs` soma camadas de movimento por
+cima deles: parado ele respira, troca o peso de perna e olha em volta; andando e correndo o tronco torce contra as
+pernas, a cabeça fica firme e o cajado acompanha o passo; no ataque básico e no Espinho o corpo arma e solta o golpe.
+Malha, ossos, sockets, durações e eventos (`release_s`, `impact_s`...) não mudam. Detalhes em
+`ferramentas/animacao-druida/LEIA.md`.
+
 ### Efeitos das habilidades
 
 Os efeitos seguem o estilo do POLYGON Particle FX da Synty (`src/vfx/polyfx.js`): bolinhas de cor chapada com sombra
