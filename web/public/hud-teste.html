@@ -50,6 +50,20 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellips
    +'<button type="button" id="rpHudBtn">Ajustar HUD <kbd>F7</kbd></button>');
  if(q.has('analisador'))document.body.insertAdjacentHTML('beforeend','<div id="rpGAnalisador"><header><b>Analisador</b><button type="button">✕</button></header><p>XP/h 12 400 · ouro/h 3 100 · 7 abatidos</p></div>');
  window.rpTeclaNome=()=>'T';
+ // ficha do alvo como o jogo monta (Esqueleto: fraco a luz e impacto, resiste a corte, perfuração e veneno)
+ const I=await import('/icones-teste.js');
+ const af=document.createElement('div');af.id='rpAfinidadesAlvo';
+ const fam='<div class="rp-familia">Morto-vivo</div>';
+ const stat=(t,txt,d)=>'<span class="rp-aff-stat" title="'+d+'">'+I.iconeTipo(t)+'<b>'+txt+'</b></span>';
+ const chip=(t,v)=>'<span class="rp-aff-chip '+(v>0?'fraco':'resiste')+'" style="color:'+I.corTipo(t)+'" title="'+I.nomeTipo(t)+'">'+I.iconeTipo(t)+'</span>';
+ if(q.has('fichaAntiga')) af.innerHTML='<div class="rp-familia">Morto-vivo</div><div class="rp-aff-label">Ataque físico · Armadura 9 · Resist. mágica 3</div><div class="rp-aff-line"><span class="rp-aff-label">Fraquezas: </span><span class="rp-aff-chip" style="color:#fff13e">Holy · Fraco</span><span class="rp-aff-chip" style="color:#dcaf82">Impact · Fraco</span></div><div class="rp-aff-line"><span class="rp-aff-label">Resistências: </span><span class="rp-aff-chip" style="color:#c4d8fa">Slash · Resistente</span><span class="rp-aff-chip" style="color:#ffb65c">Pierce · Resistente</span><span class="rp-aff-chip" style="color:#ba68ff">Poison · Resistente</span><span class="rp-aff-chip" style="color:#ba68ff">Necro · Resistente</span></div>';
+ else af.innerHTML='<div class="rp-aff-stats">'+fam+stat('Physical','Físico','')+stat('Armadura',9,'')+stat('ResMagica',3,'')+'</div>'
+   +'<div class="rp-aff-line"><span class="rp-aff-label fraco">Fraco</span>'+chip('Holy',1)+chip('Impact',1)+'</div>'
+   +'<div class="rp-aff-line"><span class="rp-aff-label resiste">Resiste</span>'+chip('Slash',-1)+chip('Pierce',-1)+chip('Poison',-1)+chip('Necro',-1)+'</div>';
+ $('alvoInfo').append(af);$('alvoNome').textContent='Rei Esqueleto';$('alvoNv').textContent='Nv 12';$('alvoEstado').textContent='Parado';
+ $('alvoTxt').textContent='852 / 1590';$('alvoBar').style.width='54%';$('alvoAtk').textContent='Ataque 41';$('alvoDist').textContent='0,7 m';
+ $('alvoFixo').hidden=false;$('alvoBox').classList.add('fixo');
+ if(q.has('morto')){$('morto').style.display='block';$('bReviver').insertAdjacentHTML('beforebegin','<span id="mortoTempo">Volta em 5 s</span>');$('bReviver').disabled=true;}
  const carregar=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=r;document.body.append(s);});
  for(const s of ['/aventura-ui.js','/rupterya-compact.js','/rupterya-hud.js'])await carregar(s);
  if(!q.has('antes'))await carregar('/hud-limpo.js');
