@@ -10,10 +10,14 @@ export function criarLojas(api){
  ];
  const layer=document.createElement('div');layer.id='rpCityShops';layer.hidden=true;
  const modal=document.createElement('div');modal.id='rpShopModal';modal.hidden=true;
- modal.innerHTML='<section class="rp-shop-window" role="dialog" aria-modal="true" aria-labelledby="rpShopTitle"><header class="rp-shop-header"><div><small>COMÉRCIO DE RUPTERYA</small><h2 id="rpShopTitle"></h2><p id="rpShopSub"></p></div><button id="rpShopClose" type="button" aria-label="Fechar loja">×</button></header><div class="rp-shop-status"><span>Seu ouro: <b id="rpShopGold"></b></span><span id="rpShopClass"></span></div><div id="rpShopItems"></div><footer><span id="rpShopMsg" role="status"></span><span>Compras vão para a mochila.</span></footer></section>';
+ modal.innerHTML='<section class="rp-shop-window" role="dialog" aria-modal="true" aria-labelledby="rpShopTitle"><header class="rp-shop-header"><div><small>COMÉRCIO DE RUPTERYA</small><h2 id="rpShopTitle"></h2><p id="rpShopSub"></p></div><button id="rpShopClose" type="button" aria-label="Fechar loja">×</button></header><div class="rp-shop-status"><span>Seu ouro: <b id="rpShopGold"></b></span><span id="rpShopClass"></span></div><nav class="rp-shop-abas" id="rpShopAbas" hidden><button type="button" data-aba="comprar">Comprar</button><button type="button" data-aba="forja">Forja · banho de prata</button></nav><div id="rpShopItems"></div><footer><span id="rpShopMsg" role="status"></span><span id="rpShopNota">Compras vão para a mochila.</span></footer></section>';
  document.body.append(layer,modal);
  const $=id=>document.getElementById(id), vec=new THREE.Vector3(), p=new THREE.Vector3();
- let active=null,pending=null,deadline=0,lastGold=null,lastClass=null;
+ let active=null,pending=null,deadline=0,lastGold=null,lastClass=null,aba='comprar';
+ // segunda aba de cada balcão: na Loja de Equipamentos o ferreiro (banho de prata, src/itens/forja.js), na Loja de Poções
+ // o alquimista (elixires, src/itens/alquimia.js)
+ const ABA2={equipamentos:['forja','Forja · banho de prata',()=>!!api.forja],pocoes:['alquimia','Alquimia · elixires',()=>!!api.alquimia]};
+ $('rpShopAbas').addEventListener('click',e=>{const b=e.target.closest('[data-aba]');if(!b||!active)return;aba=b.dataset.aba;$('rpShopMsg').textContent='';render();});
  for(const s of shops){
   const el=document.createElement('button');el.type='button';el.className='rp-shop-world';el.innerHTML=api.ic(s.icon)+'<span><b>'+s.nome+'</b><small>Visitar loja</small></span>';
   el.addEventListener('click',()=>visit(s));layer.append(el);s.el=el;
@@ -36,12 +40,18 @@ export function criarLojas(api){
  }
  function open(s){
   if(!enabled()||dist(s)>1.65)return;
-  cancel();api.parar();active=s;modal.hidden=false;lastGold=null;lastClass=null;
+  cancel();api.parar();active=s;modal.hidden=false;lastGold=null;lastClass=null;aba='comprar';
   $('rpShopTitle').textContent=s.nome;$('rpShopSub').textContent=s.sub;
   $('rpShopMsg').textContent='';render();$('rpShopClose').focus();
  }
  function render(){
   if(!active)return;
+  const a2=ABA2[active.id],tem=!!a2&&a2[2]();
+  $('rpShopAbas').hidden=!tem;
+  if(tem){const b=$('rpShopAbas').children[1];b.dataset.aba=a2[0];b.textContent=a2[1];}
+  for(const b of $('rpShopAbas').children)b.setAttribute('aria-pressed',String(b.dataset.aba===aba));
+  if(tem&&aba===a2[0]){if(aba==='forja')renderForja();else renderAlquimia();return;}
+  $('rpShopNota').textContent='Compras vão para a mochila.';
   const save=api.save(),classe=api.classe(),itens=api.itens,ids=catalogoLoja(itens,active.id,classe);
   lastGold=save.ouro;lastClass=classe;
   $('rpShopGold').textContent=save.ouro+' ouro';
@@ -65,6 +75,81 @@ export function criarLojas(api){
      const result=comprarLoja(api.save(),itens,active.id,api.classe(),id,n,api.preco);
      if(result.ok){api.srv?.({t:'comprar',loja:active.id,id,n});api.persistir();render();}
      $('rpShopMsg').textContent=result.mensagem;$('rpShopMsg').classList.toggle('erro',!result.ok);
+    });actions.append(b);
+   }
+   card.append(icon,detail,actions);list.append(card);
+  }
+ }
+ // ferreiro: armas que dá para banhar em prata (a equipada e as da mochila)
+ function renderForja(){
+  const f=api.forja,save=api.save(),itens=api.itens,list=$('rpShopItems'),nb=f.barras();
+  lastGold=save.ouro;lastClass=api.classe();
+  $('rpShopGold').textContent=save.ouro+' ouro';
+  $('rpShopClass').textContent='Barras de prata: '+nb;
+  $('rpShopNota').textContent='O banho vale para sempre nesta arma.';
+  list.replaceChildren();
+  const intro=document.createElement('p');intro.className='rp-forja-intro';
+  intro.textContent='Banho de prata: uma Barra de Prata (cai dos vampiros) e um pouco de ouro. '+f.texto+' Vale contra Vampiro, Conde Vampiro e Vampira Anciã.';
+  list.append(intro);
+  const eq=f.armaEquipada(),ids=[...new Set([eq,...save.mochila.filter(x=>x&&itens[x.id]?.tipo==='arma').map(x=>x.id)].filter(Boolean))];
+  if(!ids.length){const p=document.createElement('p');p.className='rp-forja-vazio';p.textContent='Nenhuma arma equipada ou na mochila.';list.append(p);return;}
+  for(const id of ids){
+   const it=itens[id],prata=f.deprata(id),custo=f.custo(id),card=document.createElement('article');
+   card.className='rp-shop-item rp-forja-arma '+it.rar+(prata?' prata':'');
+   const icon=document.createElement('div');icon.className='rp-shop-icon';icon.innerHTML=api.ic(it.ic);
+   const detail=document.createElement('div');detail.className='rp-shop-detail';
+   const name=document.createElement('b');name.textContent=it.nome;
+   const sub=document.createElement('small');sub.textContent=(id===eq?'Equipada':'Na mochila')+(it.classe?' · '+it.classe:'')+(it.nivelItem?' · nível '+it.nivelItem:'');
+   const txt=document.createElement('p');txt.textContent=prata?'✦ Já é de prata: +20% de dano contra vampiros.':'Custo: 1 Barra de Prata + '+custo+' ouro.';
+   detail.append(name,sub,txt);
+   const actions=document.createElement('div');actions.className='rp-shop-buy';
+   if(!prata){
+    const b=document.createElement('button');b.type='button';b.textContent='Banhar em prata';b.disabled=nb<1||save.ouro<custo;
+    b.title=nb<1?'Falta uma Barra de Prata (cai dos vampiros)':save.ouro<custo?'Ouro insuficiente':'Gastar 1 Barra de Prata e '+custo+' ouro';
+    b.addEventListener('click',()=>{
+     if(!active||!enabled()||dist(active)>1.65){close();return;}
+     const r=f.banhar(id);
+     if(r.ok){api.persistir();render();}
+     $('rpShopMsg').textContent=r.msg;$('rpShopMsg').classList.toggle('erro',!r.ok);
+    });actions.append(b);
+   }
+   card.append(icon,detail,actions);list.append(card);
+  }
+ }
+ // alquimista: receitas com o material que você tem (só conta o que está na mochila)
+ function renderAlquimia(){
+  const A=api.alquimia,save=api.save(),itens=api.itens,list=$('rpShopItems');
+  lastGold=save.ouro;lastClass=api.classe();
+  $('rpShopGold').textContent=save.ouro+' ouro';
+  $('rpShopClass').textContent='Alquimista · elixires';
+  $('rpShopNota').textContent='Beba pela mochila. Beber de novo renova o tempo.';
+  list.replaceChildren();
+  const intro=document.createElement('p');intro.className='rp-forja-intro';
+  intro.textContent='Traga material de monstro e o alquimista prepara o elixir. O efeito dura alguns minutos e vale para o herói que beber.';
+  list.append(intro);
+  for(const r of A.receitas){
+   const it=itens[r.id],da=A.quantos(r.id),card=document.createElement('article');
+   card.className='rp-shop-item rp-alq '+it.rar+(da?' pode':'');
+   const icon=document.createElement('div');icon.className='rp-shop-icon';icon.innerHTML=api.ic(it.ic);
+   const detail=document.createElement('div');detail.className='rp-shop-detail';
+   const name=document.createElement('b');name.textContent=it.nome;
+   const sub=document.createElement('small');sub.textContent=A.efeito(r.id);
+   const ing=document.createElement('div');ing.className='rp-alq-ing';
+   for(const [m,q] of Object.entries(r.de)){
+    const tem=A.tem(m),s=document.createElement('span');s.className=tem>=q?'ok':'falta';s.title=(itens[m]?.nome||m)+(itens[m]?.de?' · cai de '+itens[m].de:'');
+    s.innerHTML=api.ic(itens[m]?.ic||'');const t=document.createElement('i');t.textContent=Math.min(tem,99)+'/'+q;s.append(t);ing.append(s);
+   }
+   const o=document.createElement('span');o.className=save.ouro>=r.ouro?'ok ouro':'falta ouro';o.textContent=r.ouro+' ouro';ing.append(o);
+   detail.append(name,sub,ing);
+   const actions=document.createElement('div');actions.className='rp-shop-buy';
+   for(const n of da>=2?[1,Math.min(da,5)]:[1]){
+    const b=document.createElement('button');b.type='button';b.textContent=n>1?'Fazer ×'+n:'Fazer';b.disabled=da<n;
+    b.title=da<n?'Falta material ou ouro':'Gastar o material e '+(r.ouro*n)+' ouro';
+    b.addEventListener('click',()=>{
+     if(!active||!enabled()||dist(active)>1.65){close();return;}
+     const res=A.fazer(r.id,n);
+     if(res.ok){api.persistir();render();}
+     $('rpShopMsg').textContent=res.msg;$('rpShopMsg').classList.toggle('erro',!res.ok);
     });actions.append(b);
    }
    card.append(icon,detail,actions);list.append(card);

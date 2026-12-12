@@ -1,0 +1,20 @@
+/* Melhorias das habilidades: pontos, lista de melhorias na aba Habilidades da mochila e aviso de ponto livre */
+.mel-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 10px;padding:8px 10px;border:1px solid #6a5334;border-radius:8px;background:#2a1d12cc;color:#e9dcc0;font-size:13px}
+.mel-topo b{font-size:20px;color:#bfae8c;margin-right:2px}
+.mel-topo.tem{border-color:#e2b23c;box-shadow:0 0 0 1px #e2b23c55 inset}
+.mel-topo.tem b{color:#ffd45a}
+.mel-topo small{display:block;color:#b5a585;font-size:11px}
+.mel-topo button{font:inherit;font-size:12px;padding:5px 10px;border-radius:6px;border:1px solid #8a6d3f;background:#3a2a18;color:#f1e3c2;cursor:pointer}
+.mel-topo button:disabled{opacity:.45;cursor:default}
+.mel-lista{list-style:none;margin:6px 0 2px;padding:0;display:grid;gap:3px}
+.mel-lista li{display:grid;grid-template-columns:18px 1fr auto;align-items:center;gap:6px;font-size:12px;line-height:1.25;color:#a89a7c;padding:2px 4px;border-radius:5px}
+.mel-lista li i{font-style:normal;width:18px;height:18px;display:grid;place-items:center;border-radius:50%;border:1px solid #6a5a3e;font-size:10px;color:#a89a7c}
+.mel-lista li.tem{color:#f1e3c2}
+.mel-lista li.tem i{background:#e2b23c;border-color:#e2b23c;color:#2a1d0a;font-weight:700}
+.mel-lista li.prox{color:#e3d6b6;background:#ffffff0d}
+.mel-lista li.prox i{border-color:#e2b23c;color:#ffd45a}
+.mel-lista button{width:28px;height:28px;min-width:0;border-radius:6px;border:1px solid #fff0b8!important;background:linear-gradient(#f5c84b,#c98f1c)!important;color:#2a1d0a!important;font-size:18px;font-weight:800;line-height:1;cursor:pointer;padding:0!important;text-shadow:none!important;box-shadow:0 0 8px #e2b23c88}
+.mel-lista button:disabled{border-color:#6a5a3e!important;background:#3a2f22!important;color:#8c7d60!important;cursor:default;box-shadow:none}
+#melAviso{position:absolute;right:-6px;top:-14px;z-index:5;min-width:34px;height:24px;padding:0 7px;border-radius:12px;border:1px solid #fff0b8;background:linear-gradient(#ffd45a,#d99a1c);color:#2a1d0a;font:800 13px/1 'Alegreya Sans',sans-serif;cursor:pointer;box-shadow:0 2px 8px #0009;animation:melPulsa 1.6s ease-in-out infinite}
+#melAviso[hidden]{display:none}
+@keyframes melPulsa{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}

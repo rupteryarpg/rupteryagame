@@ -1,0 +1,72 @@
+/* Retrato quadrado com borda (src/ui/bordas.js) e a fileira de efeitos perto da barra de habilidades. */
+/* ---- retrato quadrado: no painel de combate, no cartão (toque) e na aba Perfil */
+#retrato.rp-quadrado,body #rpCombatHud #retrato.rp-quadrado,#card #retrato.rp-quadrado{border-radius:9%!important;overflow:visible!important;
+  box-shadow:0 4px 10px #000b!important;border:0!important;background:none!important}
+#retrato.rp-quadrado .face{border-radius:9%;overflow:hidden}
+#retrato.rp-quadrado .face .ic{inset:0;border-radius:0}
+.rp-borda{position:absolute;inset:-10%;background-size:100% 100%;background-repeat:no-repeat;pointer-events:none;z-index:1}
+.rp-borda-lenda{animation:rpBordaLenda 3.2s ease-in-out infinite}
+.rp-borda-lich{animation:rpBordaLich 3.2s ease-in-out infinite}
+.rp-borda-rubi{filter:drop-shadow(0 0 3px #ff2a4466)}
+.rp-borda-vampiro{filter:drop-shadow(0 0 3px #b3122a77)}
+@keyframes rpBordaLenda{0%,100%{filter:drop-shadow(0 0 2px #c98bff88)}50%{filter:drop-shadow(0 0 7px #d9a6ffdd)}}
+@keyframes rpBordaLich{0%,100%{filter:drop-shadow(0 0 2px #3fe28a77)}50%{filter:drop-shadow(0 0 7px #5dff9add)}}
+@media(prefers-reduced-motion:reduce){.rp-borda-lenda,.rp-borda-lich{animation:none}}
+/* o nível: plaquinha no canto de baixo, por cima da borda */
+#retrato.rp-quadrado #nivel,body #rpCombatHud #retrato.rp-quadrado #nivel{z-index:2!important;left:auto!important;right:-9px!important;bottom:-9px!important;border-radius:7px!important;
+  transform:rotate(45deg);width:24px!important;height:24px!important;background:linear-gradient(135deg,#7a1c22,#2c080b)!important;border:2px solid #e3b85a!important;color:#ffe9a8!important;
+  box-shadow:0 2px 5px #000a;font-size:0!important}
+#retrato.rp-quadrado #nivel::after{content:attr(data-nv);transform:rotate(-45deg);font:800 13px/1 "Alegreya Sans",sans-serif;color:#ffe9a8;text-shadow:0 1px 1px #000}
+#retrato.rp-quadrado #nivel.sobe{animation:rpNivelSobe .9s}
+@keyframes rpNivelSobe{30%{transform:rotate(45deg) scale(1.5)}}
+@media(max-width:600px){#retrato.rp-quadrado #nivel,body #rpCombatHud #retrato.rp-quadrado #nivel{width:19px!important;height:19px!important;right:-7px!important;bottom:-7px!important}
+  #retrato.rp-quadrado #nivel::after{font-size:11px}}
+/* aba Perfil: retrato com a borda em uso e a escolha das bordas */
+.perfil-topo .ret.rp-quadrado{border-radius:9%;box-shadow:0 4px 10px #000b;margin:10px}
+.perfil-topo{grid-template-columns:140px minmax(0,1fr)}
+.perfil-topo .ret.rp-quadrado{width:120px;height:120px}
+.perfil-topo .ret.rp-quadrado .ic{inset:0;border-radius:9%}
+.rp-bordas{margin:0 0 14px}
+.rp-bordas h3{margin:0 0 4px;font-size:17px}
+.rp-bordas p{margin:0 0 10px;font-size:13px;color:#b9ad92}
+.rp-bordas-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+body #inv button.rp-borda-op,.rp-borda-op{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 6px 8px!important;min-height:0;cursor:pointer;text-align:center}
+.rp-borda-op .ret{position:relative;display:block;width:58px;height:58px;border-radius:9%;background:radial-gradient(circle at 50% 30%,#3b4a63,#121822 72%)}
+.rp-borda-op .ret .ic{position:absolute;inset:0;width:auto;height:auto;border-radius:9%}
+.rp-borda-op b{font-size:13px;line-height:1.1}
+.rp-borda-op small{font-size:11px;line-height:1.15;font-weight:600;color:#d9c9a2;letter-spacing:0;text-transform:none;font-family:"Alegreya Sans",sans-serif}
+body #inv button.rp-borda-op.on{border-color:#fff0c0!important;box-shadow:0 0 0 2px #e3b85a,0 0 14px #e3b85a77!important}
+.rp-borda-op.on small{color:#9dff8a}
+body #inv button.rp-borda-op.fechada{cursor:not-allowed;opacity:1!important}
+.rp-borda-op.fechada .ret .ic{filter:grayscale(1) brightness(.4)}
+.rp-borda-op.fechada .rp-borda{opacity:.8;animation:none}
+.rp-borda-op.fechada b{color:#a89a80}
+.rp-borda-op.fechada small{color:#ff9b86}
+/* ---- sinais de efeito (src/ui/buffs.js): fileira de ícones em cima da barra de habilidades; no toque, em cima dos botões */
+#card #buffBox,#card #maldicao{display:none!important}   /* a barrinha e o aviso antigos do painel Controles viraram sinais */
+#rpBuffs{position:fixed;z-index:2;display:flex;flex-wrap:wrap-reverse;align-items:flex-end;gap:5px;max-width:min(94vw,330px);pointer-events:none}
+#rpBuffs.toque{justify-content:flex-end}
+#rpBuffs[hidden],#rpBuffDica[hidden]{display:none}
+#rpBuffs .rp-buff{all:unset;box-sizing:border-box;position:relative;width:36px;height:36px;border-radius:7px;overflow:hidden;pointer-events:auto;cursor:help;
+  background:radial-gradient(circle at 50% 35%,#3a2a22,#120a08 78%);border:2px solid #e3b85a;box-shadow:0 0 0 1px #1a0d08,0 2px 6px #000b}
+#rpBuffs .rp-buff.ruim{border-color:#e0384c;background:radial-gradient(circle at 50% 35%,#3a1420,#12060a 78%)}
+#rpBuffs .rp-buff:focus-visible{outline:2px solid #fff3c4;outline-offset:1px}
+#rpBuffs .rp-buff-ic{position:absolute;inset:0;display:block}
+#rpBuffs .rp-buff-ic.hab{background-image:url(/magias-polygon.webp);background-size:400% 700%;background-repeat:no-repeat}
+#rpBuffs .rp-buff-ic.item .ic{position:absolute;inset:1px;width:auto;height:auto}
+#rpBuffs .rp-buff-ic.glifo svg{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px)}
+/* a sombra cobre a parte do tempo que já passou, girando como um relógio */
+#rpBuffs .rp-buff-cd{position:absolute;inset:0;background:conic-gradient(#00000090 calc(var(--gasto,0) * 1turn),transparent 0);pointer-events:none}
+#rpBuffs .rp-buff-t{position:absolute;right:1px;bottom:0;padding:0 2px;font:800 11px/13px "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 4px #000;pointer-events:none}
+#rpBuffs .rp-buff.acabando{animation:rpBuffPisca .7s steps(2,jump-none) infinite}
+@keyframes rpBuffPisca{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){#rpBuffs .rp-buff.acabando{animation:none}}
+#rpBuffDica{position:fixed;z-index:60;max-width:230px;padding:7px 10px 8px;border-radius:7px;background:linear-gradient(180deg,#2a1a12f7,#140b08f7);border:1px solid #e3b85a;
+  box-shadow:0 6px 18px #000c;font:600 13px/1.25 "Alegreya Sans",sans-serif;color:#eadfc8;pointer-events:none}
+#rpBuffDica.ruim{border-color:#e0384c}
+#rpBuffDica b{display:block;margin-bottom:2px;font:800 14px/1.2 "Alegreya Sans",sans-serif;color:#ffe4a6}
+#rpBuffDica.ruim b{color:#ff9aa6}
+#rpBuffDica span{display:block}
+#rpBuffDica i{display:block;margin-top:4px;font-style:normal;font-weight:800;color:#bfe3a4}
+#rpBuffDica.ruim i{color:#ffc2a0}
+@media(max-width:600px){#rpBuffs .rp-buff{width:31px;height:31px}}

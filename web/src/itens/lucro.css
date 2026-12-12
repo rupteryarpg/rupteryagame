@@ -1,0 +1,5 @@
+/* Itens de lucro: os ícones vêm de um atlas próprio (src/lucro.webp); arma banhada em prata ganha um brilho no canto */
+.ic-lucro{--atlas:var(--lucro);--atlas-tam:var(--lucro-tam)}
+.slot.prata::after,.rp-forja-arma.prata .rp-shop-icon::after{content:"";position:absolute;right:3px;top:3px;width:11px;height:11px;transform:rotate(45deg);z-index:2;
+  background:linear-gradient(135deg,#ffffff,#9fb0cc);box-shadow:0 0 7px #dfe8ff,0 0 0 1.5px #1d2533;pointer-events:none}
+.rp-item-prata{color:#dfe8ff!important}

@@ -9,6 +9,10 @@ import { idItemNivel } from '../src/combate/equipamentos.js';
 import * as G from '../src/guilda/regras.js';
 import * as A from '../src/andares/regras.js';
 import * as P from '../src/pvp/regras.js';
+import * as B from '../src/pvp/bolsa-regras.js';
+import * as L from '../src/itens/lucro.js';
+import * as F from '../src/itens/forja.js';
+import * as AQ from '../src/itens/alquimia.js';
 import { comprarLoja } from '../src/lojas-economia.js';
 import { registrarAbate, itemExclusivo } from '../src/bestiario.js';
 import * as D from './dados.gerados.js';
@@ -122,6 +126,8 @@ export function completar(E) {
   for (const n of HEROIS) { E.equip[n] ||= {arma:'inicial_' + n}; E.nivel[n] ||= {lv:1, xp:0}; E.stats.abatidos[n] ??= 0; }
   E.guilda = G.completarGuilda(E.guilda); E.andares = A.completarAndares(E.andares); E.pvp = P.completarPvP(E.pvp);
   E.durabilidade ||= {}; E.cacadas ||= {}; E.stats.tipos ||= {}; E.stats.vendas ||= {n:0, ouro:0};
+  E.prata = F.prataValida(E, ITENS);   // armas banhadas em prata pelo ferreiro (vendeu ou perdeu a arma: sai da lista)
+  if (!E.efeitos || typeof E.efeitos !== 'object' || Array.isArray(E.efeitos)) E.efeitos = {};   // elixires bebidos: {id: quando acaba}
   if (!E.guilda.ofertas.length) G.gerarOfertas(E.guilda, {nivel:E.nivel[E.heroi].lv, mapas:MAPAS_GUILDA, liberado:E.andares.liberado});
   return E;
 }
@@ -162,8 +168,13 @@ export function importar(antigo, heroi, nome) {
 // o que o navegador recebe: tudo menos a parte interna do servidor
 export function publico(E) {
   const {_s, ...resto} = E;
-  return {...resto, mapaServidor:_s.mapa, perigosa:_s.perigosa, nome:_s.nome};
+  // recursos: o que este servidor sabe fazer (o jogo confere antes de contar com isso; um servidor antigo não manda)
+  return {...resto, mapaServidor:_s.mapa, perigosa:_s.perigosa, nome:_s.nome, recursos:{bolsas:true, forja:true, alquimia:true}};
 }
+
+// a caçada Perigosa em que o personagem está (null fora dela): as bolsas de PvP são da caçada
+export const instanciaPerigosa = E => E && E._s && E._s.perigosa && E._s.inst && noMapaDeCaca(E) ? String(E._s.inst) : null;
+export const BOLSA_DURA = B.BOLSA.dura;
 
 // ---------------------------------------------------------------- ações
 const nao = msg => ({ok:false, msg});
@@ -216,6 +227,8 @@ AC.abate = (E, a, c) => {
   let ouro = Math.floor(ouroBruto) + (rng() < ouroBruto % 1 ? 1 : 0);
   const itens = [];
   for (let k = 0; k < vezes; k++) { if (rng() >= recompensa) continue; const id = rolarSaque(s.mapa, nivel, h, rng); if (id) itens.push(id); }
+  // saque para vender, pelo monstro (dente de vampiro, olho de zumbi...); o chefe deixa o troféu do andar
+  for (const id of L.saqueDeLucro(tipo, {chefe, andar:andar.n, chance:recompensa * bonus, rng})) if (ITENS[id]) itens.push(id);
   if (bp.drop && ITENS[bp.drop]) itens.push(bp.drop);
   let ch = null;
   if (chefe) {
@@ -263,9 +276,10 @@ AC.comprar = (E, a) => {
   const r = comprarLoja(E, ITENS, loja, heroiDe(E, a.h), String(a.id), int(a.n), precoVenda);
   return {ok:r.ok, msg:r.mensagem, total:r.total};
 };
-AC.usar = (E, a) => {
+AC.usar = (E, a, c) => {
   const id = String(a.id), it = ITENS[id], h = heroiDe(E, a.h);
   if (!it || it.tipo !== 'consumivel' || !tiraItem(E, id, 1, int(a.i, -1))) return nao('Sem esse item.');
+  if (it.usar?.efeito) E.efeitos = AQ.beber(E.efeitos, ITENS, id, c.agora);   // elixir: o efeito vale por alguns minutos
   const subiu = it.usar?.xp ? ganharXP(E, h, it.usar.xp) : 0;
   return {ok:true, subiu};
 };
@@ -332,11 +346,29 @@ AC.morte = (E, a, c) => {
   const k = String(a.pvp?.k || '');
   if (s.perigosa) {
     E.pvp.mortes++;
+    // o saque perdido não vai mais direto para quem matou: fica numa bolsa no chão, onde o jogador caiu, e qualquer
+    // caçador da mesma caçada pode revistar (o banco cria a bolsa depois que este estado é gravado). Um jogo antigo,
+    // que não diz onde caiu, segue como era: o saque vai no relato para quem matou.
+    const comBolsa = Number.isFinite(a.x) && Number.isFinite(a.z);
     if (s.inst && /^[0-9a-f-]{36}$/.test(k) && k !== c.uid)
-      c.relatos.push({lado:'v', inst:s.inst, killer:k, vitima:c.uid, vslot:c.slot, tipo:a.pvp.tipo === 'hero' ? 'hero' : 'pk', itens:perdido, caveira, nome:s.nome});
+      c.relatos.push({lado:'v', inst:s.inst, killer:k, vitima:c.uid, vslot:c.slot, tipo:a.pvp.tipo === 'hero' ? 'hero' : 'pk', itens:comBolsa ? {} : perdido, caveira, nome:s.nome});
+    const itens = B.limparItens(perdido, id => !!ITENS[id]);
+    if (comBolsa && s.inst && !B.vazia(itens)) c.bolsas.push({inst:s.inst, mapa:s.mapa, nome:s.nome, itens, x:B.coordenada(a.x), z:B.coordenada(a.z)});
   }
   s.mapa = GUILDA; s.desde = c.agora; s.perigosa = false; s.inst = null;
   return {ok:true, perdido, caveira};
+};
+// pegar um item da bolsa que outro jogador deixou ao morrer. Aqui só se confere a caçada e se cabe na mochila; quem
+// tira da bolsa é o banco (um jogador só leva cada item) e o item chega pela caixa, como recado 'pvp_saque'
+AC.bolsa_pegar = (E, a, c) => {
+  const s = E._s, b = int(a.b), id = String(a.id), n = Math.max(1, Math.min(9999, int(a.n, 1)));
+  if (!noMapaDeCaca(E) || !s.perigosa || !s.inst) return nao('A bolsa ficou em outra caçada.');
+  if (!(b > 0) || !ITENS[id]) return nao('Item inválido.');
+  if (c.pegar.length >= B.BOLSA.porPedido) return nao('Muitos itens de uma vez.');
+  c.reserva ||= {mochila:E.mochila, pets:[...E.pets], montarias:[...E.montarias], pet:E.pet, montaria:E.montaria};
+  if (!poeItem(c.reserva, id, n)) return nao('Mochila cheia.');
+  c.pegar.push({b, inst:s.inst, id, n});
+  return {ok:true};
 };
 AC.pvp_abate = (E, a, c) => {
   const s = E._s, v = String(a.v || '');
@@ -369,6 +401,21 @@ AC.contrato_entregar = (E, a) => {
   return {ok:r.ok, msg:r.msg, ouro:r.ouro, subiu:r.subiu?.nome || null};
 };
 AC.contrato_renovar = (E, a) => { if (!naGuilda(E)) return nao('O mural fica na Guilda.'); ofertas(E, heroiDe(E, a.h)); return {ok:true}; };
+// ferreiro: banho de prata na arma (uma Barra de Prata e ouro; só no Salão da Guilda)
+AC.forja_prata = (E, a) => {
+  if (!naGuilda(E)) return nao('O ferreiro fica no Salão da Guilda.');
+  const id = String(a.id || ''), erro = F.motivoPrata(ITENS, E, id);
+  if (erro) return nao(erro);
+  const custo = F.custoPrata(ITENS[id]);
+  tiraItem(E, F.BARRA, 1); E.ouro -= custo; E.prata.push(id);
+  return {ok:true, custo};
+};
+// alquimista (balcão de Poções): material de monstro + taxa = elixir na mochila
+AC.alquimia = (E, a) => {
+  if (!naGuilda(E)) return nao('O alquimista fica no Salão da Guilda.');
+  const r = AQ.fazerReceita(E, ITENS, String(a.id || ''), int(a.n, 1));
+  return r.ok ? {ok:true, custo:r.custo} : nao(r.msg);
+};
 AC.bag_guardar = (E, a) => { const r = G.guardarNaBagSave(E.guilda, E.mochila, int(a.i, -1)); return {ok:r.ok, msg:r.msg}; };
 AC.bag_tirar = (E, a) => { const r = G.tirarDaBagSave(E.guilda, E.mochila, int(a.j, -1)); return {ok:r.ok, msg:r.msg}; };
 AC.cacada = (E, a) => {
@@ -404,6 +451,13 @@ AC.dev_nivel = (E, a, c) => {
 
 // recados que outros jogadores deixaram para este personagem (crédito de PvP), aplicados antes das ações
 function aplicarCaixa(E, item, c) {
+  if (item?.t === 'pvp_saque') {   // itens que este personagem tirou de uma bolsa de PvP
+    const ev = {t:'pvp_saque', bolsa:int(item.b), dono:String(item.nome || 'um caçador').slice(0, 16), itens:0, perdidos:0, lista:[]};
+    for (const [id, q] of Object.entries(B.limparItens(item.itens, x => !!ITENS[x]))) {
+      if (poeItem(E, id, q)) { ev.itens += q; ev.lista.push([id, q]); if (noMapaDeCaca(E)) E.guilda.saque[id] = (E.guilda.saque[id] || 0) + q; } else ev.perdidos += q;
+    }
+    return ev;
+  }
   if (item?.t !== 'pvp_credito') return null;
   const p = E.pvp, ev = {t:'pvp_credito', tipo:item.tipo, contou:!!item.contou, vitima:item.nome || 'um caçador', itens:0, perdidos:0, caveira:false};
   if (item.contou) {
@@ -425,8 +479,8 @@ function aplicarCaixa(E, item, c) {
 // os eventos para a tela e os relatos de PvP que o banco precisa casar.
 export function processar(estado, {acoes = [], lote = null, caixa = []} = {}, ctx = {}) {
   const E = completar(structuredClone(estado));
-  const c = {agora:ctx.agora ?? Date.now(), rng:ctx.rng || Math.random, uid:ctx.uid || '', slot:ctx.slot ?? 0, dev:!!ctx.dev, relatos:[]};
-  if (lote && E._s.lote === lote && E._s.loteR) return {estado:E, r:E._s.loteR, eventos:[], relatos:[], repetido:true};
+  const c = {agora:ctx.agora ?? Date.now(), rng:ctx.rng || Math.random, uid:ctx.uid || '', slot:ctx.slot ?? 0, dev:!!ctx.dev, relatos:[], bolsas:[], pegar:[], reserva:null};
+  if (lote && E._s.lote === lote && E._s.loteR) return {estado:E, r:E._s.loteR, eventos:[], relatos:[], bolsas:[], pegar:[], repetido:true};
   const eventos = [];
   for (const it of caixa) { const ev = aplicarCaixa(E, it, c); if (ev) eventos.push(ev); }
   const r = [];
@@ -437,5 +491,6 @@ export function processar(estado, {acoes = [], lote = null, caixa = []} = {}, ct
     r.push(res);
   }
   if (lote) { E._s.lote = String(lote).slice(0, 40); E._s.loteR = r; }
-  return {estado:E, r, eventos, relatos:c.relatos};
+  // bolsas: bolsas de PvP para criar; pegar: itens pedidos de bolsas (o banco decide quem leva)
+  return {estado:E, r, eventos, relatos:c.relatos, bolsas:c.bolsas, pegar:c.pegar};
 }

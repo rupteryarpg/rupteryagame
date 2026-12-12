@@ -1,0 +1,53 @@
+/* Nome e vida dos outros jogadores no estilo do LoL (patch-interface.cjs), títulos e a escolha deles na aba Perfil. */
+#pops .rp-tagj{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap;text-align:center;
+  font:800 13px/1.15 "Alegreya Sans",sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000}
+#pops .rp-tagj div{position:static;transform:none;margin:0;box-sizing:border-box}
+#pops .rp-tagj .tt{font:700 11px/1.1 "Alegreya Sans",sans-serif;color:#ffd978;letter-spacing:.3px}
+#pops .rp-tagj .tt:empty,#pops .rp-tagj .lv:empty{display:none}
+#pops .rp-tagj .nm{color:#e6ffe9}
+#pops .rp-tagj.inimigo .nm{color:#ffdcd6}
+#pops .rp-tagj .hp{display:flex;align-items:stretch;height:13px;margin-top:2px;border:1px solid #04060a;border-radius:2px;background:#04060a;box-shadow:0 1px 4px #000c}
+#pops .rp-tagj .lv{min-width:17px;padding:0 3px;display:grid;place-items:center;background:linear-gradient(#27323f,#161d27);color:#fff;font:800 10px/11px "Alegreya Sans",sans-serif;text-shadow:none;border-right:1px solid #04060a}
+#pops .rp-tagj .tr{position:relative;width:98px;background:#0d1218;overflow:hidden}
+#pops .rp-tagj .tr div{position:absolute;left:0;top:0;bottom:0}
+#pops .rp-tagj .gh{background:#fff3d6;transition:width .5s ease-out .2s}
+#pops .rp-tagj .fi{background:linear-gradient(#86e889,#45b450 50%,#2c8c38)}
+#pops .rp-tagj.inimigo .fi{background:linear-gradient(#ff8272,#de3d32 50%,#a61f1c)}
+#pops .rp-tagj .tk{width:100%;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(var(--seg,25%) - 1px),#000000b8 calc(var(--seg,25%) - 1px),#000000b8 var(--seg,25%))}
+#pops .rp-tagj.morto .hp{display:none}
+#pops .rp-tagj.morto .nm{color:#b9b9b9}
+#pops .rp-tagj.morto .nm::after{content:' ☠'}
+/* marcas do PvP no nome (antes ficavam no <span> da tag antiga, src/pvp/pvp.css) */
+.rp-tagj.pvp-ag>.nm::before{content:'⚔ ';color:#ff5a4a}
+.rp-tagj.pvp-arm>.nm::before{content:'⚔ ';color:#e0a040}
+.rp-tagj.pvp-pk>.nm::after{content:' ☠';color:#ff5a4a}
+.rp-tagj.pvp-prot>.nm::before{content:'🛡 '}
+.rp-tagj.pvp-meu>.nm{color:#9dffb8}
+/* título em cima do próprio nome */
+#nomeLocal{z-index:5}   /* abaixo da mochila e das janelas (antes o nome aparecia por cima delas) */
+#nomeLocal em{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font:700 11px/1.1 "Alegreya Sans",sans-serif;font-style:normal;color:#ffd978;letter-spacing:.3px;white-space:nowrap}
+#nomeLocal em:empty{display:none}
+/* aba Perfil */
+.rp-titulo-perfil{margin:1px 0 3px;font:700 14px/1.1 "Alegreya Sans",sans-serif;color:#ffd978;letter-spacing:.3px}
+.rp-titulos-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+body #inv button.rp-titulo-op,.rp-titulo-op{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:7px 10px!important;min-height:0;text-align:left;cursor:pointer}
+.rp-titulo-op b{font-size:14px;line-height:1.1}
+.rp-titulo-op small{font-size:11px;line-height:1.15;font-weight:600;color:#d9c9a2;letter-spacing:0;text-transform:none;font-family:"Alegreya Sans",sans-serif;white-space:normal}
+body #inv button.rp-titulo-op.on{border-color:#fff0c0!important;box-shadow:0 0 0 2px #e3b85a,0 0 14px #e3b85a77!important}
+.rp-titulo-op.on small{color:#9dff8a}
+body #inv button.rp-titulo-op.fechada{cursor:not-allowed;opacity:1!important}
+.rp-titulo-op.fechada b{color:#a89a80}
+.rp-titulo-op.fechada small{color:#ff9b86}
+/* "+" em cima de cada habilidade que pode subir de nível (ponto de melhoria) e a explicação do próximo nível */
+#rpMelMais[hidden],#rpMelMais button[hidden],#rpMelDica[hidden]{display:none}
+#rpMelMais button{all:unset;box-sizing:border-box;position:fixed;z-index:3;transform:translate(-50%,-82%);width:28px;height:24px;display:grid;place-items:center;cursor:pointer;
+  border-radius:6px;border:1px solid #fff3c4;background:linear-gradient(#ffe07a,#e0a020 60%,#b87a12);color:#2a1806;font:900 20px/1 "Alegreya Sans",sans-serif;
+  box-shadow:0 0 0 1px #3a2408,0 0 10px #ffd45acc,0 2px 6px #000b;animation:rpMelMais 1s ease-in-out infinite}
+#rpMelMais button:hover,#rpMelMais button:focus-visible{background:linear-gradient(#fff2b0,#f0b530 60%,#c88a18);box-shadow:0 0 0 2px #fff3c4,0 0 14px #ffe07a,0 2px 6px #000b}
+@keyframes rpMelMais{50%{transform:translate(-50%,-96%)}}
+@media(prefers-reduced-motion:reduce){#rpMelMais button{animation:none}}
+#rpMelDica{position:fixed;z-index:60;max-width:250px;padding:7px 10px 8px;border-radius:7px;background:linear-gradient(180deg,#2a1a12f7,#140b08f7);border:1px solid #e3b85a;
+  box-shadow:0 6px 18px #000c;font:600 13px/1.25 "Alegreya Sans",sans-serif;color:#eadfc8;pointer-events:none}
+#rpMelDica b{display:block;margin-bottom:2px;font:800 14px/1.2 "Alegreya Sans",sans-serif;color:#ffe4a6}
+#rpMelDica span{display:block}
+#rpMelDica i{display:block;margin-top:4px;font-style:normal;font-weight:800;color:#bfe3a4}

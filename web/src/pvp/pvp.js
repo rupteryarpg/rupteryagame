@@ -9,6 +9,8 @@
 import * as THREE from 'three';
 import * as R from './regras.js';
 import { calcularDano } from '../combate/atributos.js';
+import { criarBolsas } from './bolsas.js';
+import { BOLSA } from './bolsa-regras.js';
 import './pvp.css';
 
 const GUILDA = 'cidade';
@@ -46,6 +48,25 @@ export function criarPvP(api) {
     m.position.y = .05; m.renderOrder = 4; m.visible = false; api.scene.add(m); return m;
   }
   const auraLocal = novaAura();
+
+  // ---------------------------------------------------------------- bolsas de saque (quem morre deixa o saque no chão)
+  const bolsas = criarBolsas({
+    scene:api.scene, camera:api.camera, T:api.T, pos:api.pos, mapa:api.mapa, vivo:api.vivo, jogando:() => api.jogando() && !api.viajando() && !api.telaAberta?.(), msg:api.msg, EU:api.EU,
+    item:id => api.itens?.[id] || null, ic:n => api.ic(n), cor:r => api.corRaridade(r), nomeRar:r => api.nomeRaridade(r), malha:a => api.malhaBolsa(a),
+    vagas:() => api.vagasMochila(), cabe:(id, n) => api.cabeNaMochila(id, n), pegarLocal:(id, n) => api.pegarItem(id, n),
+    servidor:() => !!api.srvAtivo?.(), listar:async () => (await api.srvConsultar?.('bolsas'))?.bolsas || null,
+    pedir:lista => Promise.all(lista.map(x => api.srvPedir({t:'bolsa_pegar', ...x}))),
+    avisar:m => api.enviar({...m, mp:m.mp || api.mapa()}),
+  });
+  // há bolsa nesta partida? Sem conta, sempre (vive na sala); com conta, só se o servidor publicado já tem as bolsas
+  const temBolsa = () => !api.srvAtivo?.() || !!api.srvBolsas?.();
+  // recados do servidor sobre as bolsas: criada (avisa a sala), lista nova, itens que chegaram na mochila
+  function eventoServidor(e) {
+    if (e?.t === 'pvp_bolsa') { if (emInstancia()) api.enviar({t:'pb', s:1, mp:e.mapa || api.mapa()}); return true; }
+    if (e?.t === 'pvp_bolsas') { bolsas.doServidor(e.bolsas); return true; }
+    if (e?.t === 'pvp_saque') { bolsas.chegou(e); return true; }
+    return false;
+  }
 
   // ---------------------------------------------------------------- estado de cada jogador
   const eu = () => ({id:api.EU.id, grupo:meuGrupo(), agressivo:st.modo.agressivo, seguro:api.naAreaSegura(), protegido:st.protegidoAte > agora(), vivo:api.vivo()});
@@ -116,7 +137,8 @@ export function criarPvP(api) {
       if (m.para === api.EU.id) levar(m);
       return true;
     }
-    if (m.t === 'pm') { abateRecebido(m); return true; }
+    if (m.t === 'pm') { abateRecebido(m); bolsas.marcarLista(1.2, 3.5); return true; }
+    if (m.t === 'pb' || m.t === 'pt') return bolsas.receber(m);
     if (m.t === 'pi') { if (m.para === api.EU.id) saqueRecebido(m); return true; }
     if (m.t === 'host') { if (m.novo === api.EU.id && emInstancia() && api.online().papel !== 'anfitriao') assumirComando('O comando dos monstros passou para você'); return true; }
     return false;
@@ -148,15 +170,17 @@ export function criarPvP(api) {
     st.srvKiller = {k:api.online().membros.find(m => m && m.id === killer)?.u || null, tipo};
     api.enviar({t:'pm', de:api.EU.id, nm:api.EU.nome, killer, kg:d.g, tipo, quem, dev:dispositivo, mp:api.mapa(), u:api.uid?.() || undefined});
     const nomeK = api.remotos().get(killer)?.nome || 'outro caçador';
-    api.msg(`${nomeK} te matou. O saque da caçada vai para ele${st.morte.caveira ? ', e com a caveira a bag save não protege nada' : ''}.`, 4);
+    api.msg(temBolsa() ? `${nomeK} te matou. O saque da caçada ficou numa bolsa no chão${st.morte.caveira ? ', e com a caveira a bag save caiu junto' : ''}.`
+      : `${nomeK} te matou. O saque da caçada vai para ele${st.morte.caveira ? ', e com a caveira a bag save não protege nada' : ''}.`, 4);
     st.dano.clear(); api.persistir();
   }
-  // depois do reviver a guilda calcula o que foi perdido: vai para quem matou
-  function perdeu(perdido) {
-    const m = st.morte; st.morte = null;
-    if (!m || !emInstancia() || api.srvAtivo?.()) return;
-    const itens = Object.entries(perdido || {}).filter(([, n]) => n > 0);
-    if (itens.length) api.enviar({t:'pi', para:m.killer, de:api.EU.id, nm:api.EU.nome, itens});
+  // a guilda calcula o que foi perdido na hora da morte: fica numa bolsa no chão, onde o jogador caiu, para quem
+  // revistar (matou um jogador ou um monstro, tanto faz). Com conta, quem cria a bolsa é o servidor.
+  function perdeu(perdido, pos) {
+    st.morte = null;
+    if (!perigosa() || !emInstancia() || api.srvAtivo?.()) return;
+    const p = pos || api.pos();
+    bolsas.criarLocal({itens:perdido, x:p.x, z:p.z, nome:api.EU.nome});
   }
   function abateRecebido(m) {
     const r = api.remotos().get(m.de), killer = m.killer === api.EU.id ? api.EU.nome : api.remotos().get(m.killer)?.nome || 'alguém';
@@ -382,6 +406,7 @@ export function criarPvP(api) {
       if (minhaCacada()) api.avisarLobby();
     }
     if (performance.now() > st.proxBarra) { st.proxBarra = performance.now() + 200; barraPvP(); }
+    bolsas.atualizar({ligado:perigosa() && emInstancia() && temBolsa()});
   }
   function barraPvP() {
     const mostra = perigosa() && api.jogando() && !api.viajando();
@@ -406,6 +431,7 @@ export function criarPvP(api) {
     const meu = st.inst && r.pv?.g === meuGrupo() && r.id !== api.EU.id;
     tg.classList.toggle('pvp-ag', !!(f & 1)); tg.classList.toggle('pvp-arm', !(f & 1) && !!(f & 2)); tg.classList.toggle('pvp-pk', !!(f & 4));
     tg.classList.toggle('pvp-prot', !!(f & 8)); tg.classList.toggle('pvp-meu', !!meu);
+    tg.classList.toggle('inimigo', !!st.inst && !!r.pv && !meu && !r.salao);   // barra vermelha (a tag é desenhada no main.js, patch-interface)
   }
   function estadoRede() { return st.inst || perigosa() ? {pv:{g:meuGrupo(), f:flags(), nv:api.nivel()}} : {}; }
 
@@ -430,13 +456,13 @@ export function criarPvP(api) {
         <li>Pacífico (padrão): suas habilidades só acertam monstros. Agressivo: leva ${R.ARMAR_AGRESSIVO} s para armar e acerta qualquer jogador. Voltar ao pacífico só depois de ${R.SEM_PVP_PACIFICO} s sem PvP.</li>
         <li>Quem é atacado revida mesmo no pacífico, e a briga vale entre os grupos inteiros por ${R.HOSTIL_DURA} s.</li>
         <li>${R.PROTECAO_ENTRADA} s de proteção ao chegar; a porta de chegada é área segura. Dano entre jogadores: ${Math.round(R.DANO_PVP * 100)}%.</li>
-        <li>Quem morre perde o saque da caçada para quem matou. Equipamento nunca cai.</li>
+        <li>Quem morre deixa o saque da caçada numa bolsa no chão por ${Math.round(BOLSA.dura / 60)} min. Qualquer caçador pode revistar (os itens aparecem um a um) e pegar o que quiser. Equipamento nunca cai.</li>
         <li>Matar um pacífico que você atacou primeiro dá PK; ${R.ABATES_CAVEIRA} abates assim numa caçada dão a caveira (${R.CAVEIRA_HORAS} h). Quem morre com caveira perde também a bag save. Matar quem atacou, um agressivo ou um caveira dá Hero.</li>
         <li>Cada vítima conta uma vez por dia; abates entre contas do mesmo aparelho não contam.</li></ul></details>`;
   }
 
   return {
-    atualizar, receber, direto, morreu, perdeu, por, tirar, envolver, estadoRede, tagRemoto, metaSala, metaLobby, htmlAba,
+    atualizar, receber, direto, morreu, perdeu, por, tirar, envolver, estadoRede, tagRemoto, metaSala, metaLobby, htmlAba, eventoServidor, bolsas, temBolsa,
     entrarPerigosa, vaiViajar, chegouMapa, semAnfitriao, seguirAnfitriao, equipTravado, avisoEquip,
     emInstancia, perigosa, caveira:() => R.temCaveira(pv()),
     // para o servidor: quem matou (conta) e a caçada Perigosa de um destino
