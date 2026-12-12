@@ -5,7 +5,7 @@
 // Roda depois do patch-monstros e do patch-salao (antes de empacotar o servidor), porque usa o texto que eles deixam.
 //
 // Monstros novos: Goblin Arqueiro e Xamã Goblin (de longe), Orc, Orc da Marreta, Troll, os orcs ferais (Leopardo e Gorila,
-// humanoides) e a chefe Chitara, a leoparda. Enquanto a arte do Meshy não chega, eles usam os
+// humanoides) e a chefe Chitara, a leoparda. Os oito já têm o GLB próprio (Meshy, em src/modelos); sem ele, usariam os
 // modelos dos goblins, pintados e maiores; quando o GLB próprio entra em src/modelos (com a entrada em meta.json), o
 // modelo próprio vale sozinho.
 const fs = require('node:fs');
@@ -95,7 +95,7 @@ arquivo('src/main.js', (troca, ler) => {
     "}",
     "for (const [k, I] of Object.entries(INIMIGOS)) {\n  I.nivel = FAIXAS_INIMIGOS[k];",
   ].join('\n'));
-  troca("const ALTURA_MARCA = {Vampiro:2.3, ", "const ALTURA_MARCA = {Vampiro:2.3, GoblinXama:1.7, Orc:2.35, OrcMarreta:2.6, Troll:3.4, GoblinArqueiro:1.6, FeralLeopardo:2.3, FeralGorila:2.8, Chitara:2.5, ");
+  troca("const ALTURA_MARCA = {Vampiro:2.3, ", "const ALTURA_MARCA = {Vampiro:2.3, GoblinXama:1.7, Orc:2.5, OrcMarreta:2.7, Troll:3.25, GoblinArqueiro:1.65, FeralLeopardo:2.45, FeralGorila:2.8, Chitara:2.55, ");
   troca("this.escala = (I.bruto ? 1 : .95) + Math.random() * (I.bruto ? .06 : .12); this.g.scale.setScalar(this.escala);",
     "this.escala = ((I.bruto ? 1 : .95) + Math.random() * (I.bruto ? .06 : .12)) * (I.tamanho || 1); this.g.scale.setScalar(this.escala); if (I.cor && this.mat) this.mat.color.set(I.cor);");
   // cada ponto da Floresta diz que monstro sai dali (a tenda ou a moita); a Floresta antiga sorteava
