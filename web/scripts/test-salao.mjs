@@ -182,3 +182,18 @@ test('patch do salão: ligado no jogo e na montagem', () => {
   assert.ok(ler('build-lobby-aura.sh').includes('node patch-salao.cjs'));
   assert.ok(ler('src/online/supabase.js').includes("ev(marca + 'membros'") && ler('src/online/supabase.js').includes("ev(marca + 'msg'"));
 });
+
+test('menu do botão direito do navegador fechado no jogo, aberto nos campos de texto', () => {
+  const h = ler('index.html');
+  const s = h.slice(h.indexOf("addEventListener('contextmenu'"), h.indexOf('</script>', h.indexOf("addEventListener('contextmenu'")));
+  assert.ok(s.length > 40 && h.indexOf(s) < h.indexOf('</head>'), 'no começo da página, antes do jogo e do login');
+  // roda o código com um documento de mentira
+  let ouvinte = null, opcoes = null;
+  class Element { constructor(campo) { this.campo = campo; } closest() { return this.campo ? this : null; } }
+  new Function('addEventListener', 'Element', s)((tipo, fn, o) => { if (tipo === 'contextmenu') { ouvinte = fn; opcoes = o; } }, Element);
+  assert.ok(ouvinte && opcoes?.capture, 'escuta na captura (antes de qualquer painel)');
+  const clicar = alvo => { let bloqueou = false; ouvinte({target:alvo, preventDefault:() => { bloqueou = true; }}); return bloqueou; };
+  assert.ok(clicar(new Element(false)), 'no jogo e nos painéis o menu não abre');
+  assert.ok(!clicar(new Element(true)), 'num campo de texto o menu abre');
+  assert.ok(clicar(null), 'fora de elementos também não abre');
+});

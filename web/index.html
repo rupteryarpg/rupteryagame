@@ -7,6 +7,9 @@
 <title>Rupterya · Cidade de Rupterya</title>
 <meta name="description" content="Caçada idle: da cidade, portais levam ao Cemitério dos Esqueletos e à Floresta dos Goblins. Mago, Cowboy, Monge, Guerreiro, Arqueira, Druida e Ninja, sozinho ou em dupla.">
 <meta name="theme-color" content="#0e1118">
+<script>/* menu do botão direito do navegador: fechado na página inteira (o botão direito é do jogo: andar e atacar). Nos campos
+de texto (login, chat, nível do menu de dev) continua abrindo, para colar e corrigir o texto. */
+addEventListener('contextmenu',e=>{const t=e.target;if(t instanceof Element&&t.closest('input,textarea,select,[contenteditable=""],[contenteditable="true"]'))return;e.preventDefault();},{capture:true});</script>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="Mapa em 3D visto de cima"></canvas>
