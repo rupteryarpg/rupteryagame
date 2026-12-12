@@ -9,3 +9,5 @@ export function faltaReviver(morreuEm, agora, espera = ESPERA_REVIVER) {
 }
 // Texto do botão enquanto espera: "Reviver em 4" (arredonda para cima, nunca mostra 0)
 export const textoBotao = falta => falta > 0 ? `Reviver em ${Math.ceil(falta - 1e-6)}` : 'Reviver';
+// Contador da tela de morte: "Volta em 4 s"
+export const textoTempo = falta => `Volta em ${Math.max(1, Math.ceil(falta - 1e-6))} s`;
