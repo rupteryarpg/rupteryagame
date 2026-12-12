@@ -37,16 +37,22 @@ EQUIPAVEIS.push(...prepararArmasElementais(ITENS));
 ITENS.anel_bencao = {...ANEL_BENCAO, st:{...ANEL_BENCAO.st}};
 
 const CAMPOS = ['nome', 'tipo', 'classe', 'rar', 'nivelItem', 'nivelMin', 'pilha', 'idBase', 'conj', 'bestiario'];
+const ATAQUE = ['dano', 'danoBase', 'velAtq', 'critico', 'danoCritico'];
 const catalogo = {};
 for (const [id, it] of Object.entries(ITENS)) {
   const c = {};
   for (const k of CAMPOS) if (it[k] !== undefined && it[k] !== null) c[k] = it[k];
   if (it.usar) c.usar = {...it.usar};
   if ((it.st?.defesa || 0) > 0) c.def = 1;          // mão secundária com armadura gasta durabilidade
+  // números de ataque (o servidor confere se o herói teria dano para matar o que diz que matou)
+  const at = {}; for (const k of ATAQUE) if (Number.isFinite(it.st?.[k]) && it.st[k]) at[k] = it.st[k];
+  if (Object.keys(at).length) c.at = at;
   catalogo[id] = c;
 }
 
 const PRECO_RAR = avaliar(bloco('const PRECO_RAR = {', '};'));
+// bônus de conjunto (só a parte de ataque entra na conta do servidor)
+const CONJUNTOS = Object.fromEntries(Object.entries(avaliar(bloco('const CONJUNTOS = {'))).map(([k, c]) => [k, {bonus:c.bonus}]));
 const PRECO_ITEM = {...avaliar(bloco('const PRECO_ITEM = {', '};')), ...PRECO_LUCRO, ...PRECO_ALQUIMIA};
 // caçadas do diário: o texto vira uma função que recebe o save do servidor (as funções prog leem SAVE e contar)
 const cacadas = bloco('const CACADAS = [', '\n];');
@@ -78,6 +84,7 @@ for (const b of ${JSON.stringify(padrao)}) FAIXAS[b] = [${PADRAO}];
 for (const [b, l] of Object.entries(FAIXAS)) for (const n of l) ITENS[b + '_nv' + n] = {...ITENS[b], nivelItem:n, nivelMin:n};
 export const EQUIPAVEIS = ${JSON.stringify([...new Set(EQUIPAVEIS)])};
 export const PRECO_RAR = ${JSON.stringify(PRECO_RAR)};
+export const CONJUNTOS = ${JSON.stringify(CONJUNTOS)};
 export const PRECO_ITEM = ${JSON.stringify(PRECO_ITEM)};
 export const HEROIS = ${HEROIS};
 export const precisa = ${precisa};

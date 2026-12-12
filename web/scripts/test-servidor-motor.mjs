@@ -123,13 +123,34 @@ test('crédito de PvP vem pela caixa: PK, caveira no terceiro e saque da vítima
 });
 
 test('chefe do andar abre o próximo, com volta mínima', () => {
-  let E = noCemiterio(), r;
+  let E = noCemiterio(), r; E.nivel.Mago.lv = 10;
   const chefe = {t:'abate', h:'Mago', tipo:'Esqueleto', nv:12, chefe:true};
   relogio += 9000;
   [E, r] = um(E, chefe); assert.equal(r.ok, true); assert.equal(r.chefe.abriu, 2); assert.ok(r.ouro >= 12 * 15);
   [E, r] = um(E, chefe); assert.equal(r.msg, 'chefe cedo');
   [E, r] = um(E, {...chefe, nv:13}); assert.equal(r.ok, false);
   [E, r] = um(E, {t:'viajar', mapa:'catacumba'}); assert.equal(r.ok, true);
+});
+
+test('teto de dano: chefe e monstro muito acima do herói não valem; quem joga normal não sente', () => {
+  const chefe = {t:'abate', h:'Mago', tipo:'Esqueleto', nv:12, chefe:true};
+  let E = noCemiterio(), r; relogio += 60000;   // Mago nível 1 com a arma inicial
+  [E, r] = um(E, chefe); assert.equal(r.msg, 'chefe forte demais', 'o Rei Esqueleto (12) pede nível 2');
+  let F = noCemiterio(); F.nivel.Mago.lv = 2;
+  [F, r] = um(F, chefe); assert.equal(r.msg, 'chefe cedo', 'ninguém derruba o chefe em 5 s');
+  relogio += 20000;
+  [F, r] = um(F, chefe); assert.equal(r.ok, true, 'depois de tempo de luta possível, vale');
+  // grupo de esqueletos do começo morto de uma vez: tudo vale
+  let G = noCemiterio(), ok = 0; relogio += 1000;
+  for (let i = 0; i < 20; i++) { [G, r] = um(G, {t:'abate', h:'Mago', tipo:'Esqueleto', nv:3}); ok += r.ok ? 1 : 0; }
+  assert.equal(ok, 20);
+  // herói nível 1 no último andar dizendo que mata Necromante nível 50: poucos valem, o resto para no teto
+  let H = M.novoEstado('Mago', 'T'); H.andares.liberado = 8;
+  [H, r] = um(H, {t:'viajar', mapa:'andar8'}); assert.equal(r.ok, true); relogio += 5000;
+  const nec = () => { [H, r] = um(H, {t:'abate', h:'Mago', tipo:'Necromante', nv:50}); return r; };
+  let valeram = 0; for (let i = 0; i < 10; i++) valeram += nec().ok ? 1 : 0;
+  assert.ok(valeram <= 4, `valeram ${valeram}`); assert.equal(r.msg, 'limite');
+  assert.ok(M.danoMaxPorSegundo(H, 'Mago', relogio) > 100);
 });
 
 test('contrato e caçada do diário usam os abates do servidor', () => {
