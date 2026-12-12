@@ -66,7 +66,7 @@ test('motor: jogo antigo (não diz onde caiu) segue como era: o saque vai no rel
   const E = naPerigosa(); E.mochila[0] = {id:'osso', n:2}; E.guilda.saque = {osso:2};
   const r = rodar(E, [{t:'morte', h:'Mago', pvp:{k:KILLER, tipo:'pk'}}]);
   assert.equal(r.bolsas.length, 0); assert.deepEqual(r.relatos[0].itens, {osso:2});
-  assert.deepEqual(M.publico(E).recursos, {bolsas:true}, 'o servidor novo avisa que tem bolsas');
+  assert.equal(M.publico(E).recursos.bolsas, true, 'o servidor novo avisa que tem bolsas');
 });
 
 test('motor: com caveira a bag save cai na bolsa junto', () => {

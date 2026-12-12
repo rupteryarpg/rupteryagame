@@ -33,3 +33,28 @@
 #rpShopModal #rpShopMsg{color:#b9e7a2;font-weight:800}
 #rpShopModal #rpShopMsg.erro{color:#ffa89a}
 @media(max-width:520px){#rpShopModal .rp-shop-item{grid-template-columns:43px minmax(0,1fr)}#rpShopModal .rp-shop-icon{width:43px;height:43px}#rpShopModal .rp-shop-icon .ic{width:38px;height:38px}#rpShopModal .rp-shop-buy{grid-column:2;display:flex;flex-wrap:wrap}#rpShopModal h2{font-size:24px}#rpCityShops .rp-shop-world{padding:4px 6px}#rpCityShops .rp-shop-world b{font-size:11px}}
+/* abas da Loja de Equipamentos (Comprar e Forja) */
+#rpShopModal .rp-shop-abas{display:flex;gap:6px;padding:0 5px 9px}
+#rpShopModal .rp-shop-abas[hidden]{display:none}
+#rpShopModal .rp-shop-abas button{flex:1}
+/* aba aberta: placa dourada, como as abas da mochila (o tema em public/rupterya-tema.css usa !important) */
+body #rpShopModal .rp-shop-abas button[aria-pressed="true"]{background:linear-gradient(180deg,#f5d68c,#c8963e 55%,#8a6326)!important;color:#2a1206!important;text-shadow:0 1px 0 #ffeec455!important;border-color:#fff0c0!important}
+#rpShopModal .rp-forja-intro{font-size:12.5px;color:#dfe6d8;line-height:1.35;padding:2px 4px 6px}
+#rpShopModal .rp-forja-vazio{font-size:13px;color:#b3bda6;padding:10px 4px}
+#rpShopModal .rp-forja-arma .rp-shop-icon{position:relative}
+#rpShopModal .rp-forja-arma.prata{border-color:#b9c6dc;box-shadow:inset 0 0 0 1px #dfe8ff33}
+#rpShopModal .rp-forja-arma.prata .rp-shop-detail p{color:#dfe8ff}
+/* aba Alquimia da Loja de Poções */
+#rpShopModal .rp-alq-ing{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:5px;align-items:center}
+#rpShopModal .rp-alq-ing span{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;color:#bfe3a4}
+#rpShopModal .rp-alq-ing span.falta{color:#ff9b86}
+#rpShopModal .rp-alq-ing span.ouro{color:#ffd36a}#rpShopModal .rp-alq-ing span.ouro.falta{color:#ff9b86}
+#rpShopModal .rp-alq-ing .ic{width:24px;height:24px}
+#rpShopModal .rp-alq-ing i{font-style:normal}
+#rpShopModal .rp-alq.pode{border-color:#c9a6ff}
+/* efeitos dos elixires no painel do herói */
+#rpEfeitos{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px}
+#rpCombatHud>#rpEfeitos{position:absolute;left:6px;bottom:calc(100% + 6px);margin:0;flex-wrap:nowrap;pointer-events:auto}
+#rpEfeitos[hidden]{display:none}
+#rpEfeitos>span{display:inline-flex;align-items:center;gap:3px;padding:1px 6px 1px 1px;border-radius:7px;background:rgba(40,20,60,.82);border:1px solid #9a7ac8;font-size:13px;font-weight:800;color:#eadcff}
+#rpEfeitos .ic{width:26px;height:26px}

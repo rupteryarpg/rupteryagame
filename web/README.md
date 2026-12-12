@@ -543,6 +543,52 @@ mas o saque de quem morre na Perigosa some em vez de virar bolsa.
 Testes: `scripts/test-bolsa-pvp.mjs` (regras, motor e Edge Function) e `scripts/test-bolsa-pvp-sql.mjs`, que roda a
 migração num Postgres de verdade dentro do node (PGlite; sem ele instalado, o teste é pulado).
 
+## Itens de lucro, forja de prata e alquimia
+
+Os monstros dos andares deixam **material para vender** (ou usar no alquimista), e cada chefe deixa um **troféu**.
+Tudo fica na mochila como material e vende pelo preço da tabela. Os ícones vêm de um atlas próprio, `src/lucro.webp`.
+
+| Monstro | Item (chance por abate) | Vale |
+| --- | --- | --- |
+| Esqueleto | Crânio Rachado (16%), Dente de Ouro (3%) | 6, 30 |
+| Zumbi | Carne Podre (18%), Olho de Zumbi (5%) | 9, 22 |
+| Carniçal | Garra de Carniçal (16%), Coração Ressequido (5%) | 14, 40 |
+| Necromante | Pó de Necromante (20%), Página de Grimório (15%), Gema da Alma (4%) | 12, 22, 65 |
+| Vampiro | Dente de Vampiro (15%), Frasco de Sangue (4%), **Barra de Prata** (5%) | 28, 70, 45 |
+
+As chances usam o mesmo fator de nível do resto do saque (herói muito acima do monstro ganha menos) e o bônus da
+caçada Perigosa. Chefe: a tabela do monstro com chance 3× maior e **sempre** o troféu do andar (Coroa do Rei Esqueleto
+120, Mandíbula do Ancião 170, Crânio Ritual 240, Cálice do Conde 300, Ídolo de Ossos 360, Coração da Abominação 420,
+Espelho da Anciã 500, Filactério do Lich 650 ouro). Chefe vampiro sempre deixa também uma Barra de Prata.
+
+**Forja de prata** (Loja de Equipamentos, aba Forja): uma Barra de Prata + `50 + 5 × nível da arma` de ouro banham a
+arma em prata para sempre: +20% de dano contra vampiros (Vampiro, Conde Vampiro, Vampira Anciã), a mesma propriedade
+das armas de prata. Vale para a arma equipada e para as da mochila; a arma banhada ganha um losango prateado na
+mochila. Vendeu ou perdeu a arma: o banho some com ela.
+
+**Alquimia** (Loja de Poções, aba Alquimia): material da mochila + a taxa do alquimista = um elixir. Beber pela mochila
+dá o efeito por 5 minutos ao herói em jogo (beber o mesmo de novo renova o tempo; elixires diferentes somam). Os
+efeitos ativos aparecem em cima da barra de vida, com o tempo que falta.
+
+| Elixir | Receita | Efeito |
+| --- | --- | --- |
+| Poção de Resistência Mágica | 2 Pó de Necromante, 3 Ossos, 1 Vela, 15 ouro | +40 resistência mágica |
+| Elixir Pele de Osso | 6 Ossos, 2 Crânios Rachados, 15 ouro | +40 armadura física |
+| Tônico do Carniçal | 3 Garras de Carniçal, 2 Carnes Podres, 20 ouro | +12% velocidade de ataque |
+| Colírio do Olho Morto | 2 Olhos de Zumbi, 1 Vela, 20 ouro | +8% chance de crítico |
+| Elixir de Sangue Antigo | 1 Frasco de Sangue, 2 Dentes de Vampiro, 30 ouro | +15% de dano |
+| Essência Espectral | 1 Ectoplasma, 2 Páginas de Grimório, 1 Pó de Necromante, 25 ouro | +3 mana/s, +10% redução de recarga |
+
+O elixir vende por menos do que custa fazer: a alquimia é para usar, não para ganhar ouro.
+
+Arquivos: itens e saque em `src/itens/lucro.js`, regras da forja em `src/itens/forja.js`, receitas e efeitos em
+`src/itens/alquimia.js`, ganchos no jogo em `patch-lucro.cjs`, abas Forja e Alquimia em `src/lojas.js`. No servidor,
+`servidor/gerar-dados.mjs` põe os itens no catálogo e `servidor/motor.js` sorteia o saque no `abate` e confere
+`forja_prata`, `alquimia` e o efeito do `usar` (listas `prata` e `efeitos` do estado). Não precisa de migração; basta
+publicar a Edge Function `rp-jogo` de novo. Com o servidor antigo, a forja e o alquimista avisam que abrem quando o
+servidor for atualizado. Ícones: `ferramentas/pipeline/itens_lucro.py` (Blender, no estúdio dos outros ícones de item;
+`SAMPLES=40 python3 itens_lucro.py` refaz os ícones e o atlas). Testes: `scripts/test-lucro.mjs`.
+
 ## Supabase e Vercel
 
 - Supabase: projeto **rupteryagame** (região São Paulo). A URL e as chaves públicas ficam em `src/online/config.js`

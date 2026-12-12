@@ -72,6 +72,9 @@ node patch-bolsa-pvp.cjs
 node --check src/main.js
 if node --experimental-strip-types -e 1 >/dev/null 2>&1; then node --experimental-strip-types --test scripts/test-bolsa-pvp.mjs; else node --test scripts/test-bolsa-pvp.mjs; fi
 node --test scripts/test-bolsa-pvp-sql.mjs scripts/test-pvp.mjs scripts/test-guilda.mjs
+node patch-lucro.cjs
+node --check src/main.js
+node --test scripts/test-lucro.mjs scripts/test-servidor-motor.mjs scripts/test-lojas.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html

@@ -8,6 +8,8 @@ import { prepararItensCombate } from '../src/combate/equipamento-combate.js';
 import { prepararArmasElementais } from '../src/combate/elementos-arma.js';
 import { itensDePrata } from '../src/andares/regras.js';
 import { ANEL_BENCAO } from '../src/bestiario.js';
+import { itensDeLucro, PRECO_LUCRO } from '../src/itens/lucro.js';
+import { itensDeAlquimia, PRECO_ALQUIMIA } from '../src/itens/alquimia.js';
 
 const raiz = new URL('..', import.meta.url);
 const main = readFileSync(new URL('src/main.js', raiz), 'utf8');
@@ -22,6 +24,8 @@ const avaliar = t => new Function('return (' + t + ')')();
 
 const ITENS = avaliar(bloco('const ITENS = {'));
 itensDePrata(ITENS);
+itensDeLucro(ITENS);   // saque para vender (dente de vampiro, troféus dos chefes...) e a barra de prata do ferreiro
+itensDeAlquimia(ITENS);   // elixires do alquimista (resistência mágica, pele de osso...)
 prepararEquipamentos(ITENS);
 const EQUIPAVEIS = Object.keys(ITENS).filter(k => ITENS[k].idBase === k);
 const ARMAS_INICIAIS = avaliar(pers.slice(pers.indexOf('export const ARMAS_INICIAIS = {') + 'export const ARMAS_INICIAIS = '.length, pers.indexOf('};', pers.indexOf('export const ARMAS_INICIAIS')) + 1));
@@ -41,7 +45,7 @@ for (const [id, it] of Object.entries(ITENS)) {
 }
 
 const PRECO_RAR = avaliar(bloco('const PRECO_RAR = {', '};'));
-const PRECO_ITEM = avaliar(bloco('const PRECO_ITEM = {', '};'));
+const PRECO_ITEM = {...avaliar(bloco('const PRECO_ITEM = {', '};')), ...PRECO_LUCRO, ...PRECO_ALQUIMIA};
 // caçadas do diário: o texto vira uma função que recebe o save do servidor (as funções prog leem SAVE e contar)
 const cacadas = bloco('const CACADAS = [', '\n];');
 const removidas = ['goblins', 'bruto', 'fogueira'];   // a Floresta saiu do jogo (patch-andares)
