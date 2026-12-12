@@ -115,8 +115,8 @@ export function criarPalcoPraca(canvas, {getModelo}) {
     largura = w; altura = h; renderer.setSize(w, h, false);
     camera.aspect = w / h; retrato = w / h < 1.05;
     // tela deitada: herói no meio, entre a lista e o painel; tela em pé: herói na parte de cima, acima da lista
-    if (retrato) { camera.fov = 38; camera.position.set(0, 1.6, 12.2); alvoCam.set(0, .7, 5.2); }
-    else { camera.fov = 30; camera.position.set(0, 2.0, 14.6); alvoCam.set(0, .68, 5.2); }
+    if (retrato) { camera.fov = 38; camera.position.set(0, 1.5, 9.9); alvoCam.set(0, 1.0, 5.2); }
+    else { camera.fov = 32; camera.position.set(0, 1.6, 10.6); alvoCam.set(0, .9, 5.2); }
     camera.lookAt(alvoCam); camera.updateProjectionMatrix();
   }
   async function mostrar(nome) {
