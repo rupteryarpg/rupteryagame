@@ -259,6 +259,13 @@ Os números ficam em `DESC`, `HABS`, `CUSTO`, `BASE_HEROI`, `VENENO` e `SOMBRA_D
 **Novos caminhos** pede 10 monstros com cada um dos três heróis novos, e **Lâmina na sombra** pede 25 com o Ninja
 (prêmio: a Máscara Oni e um elixir).
 
+### Ícones das habilidades
+
+Os 28 ícones ficam num atlas só, `public/magias-polygon.webp` (768x1344, 4 colunas Q/W/E/R x 7 linhas de herói), usado
+pela barra de habilidades, pela mochila e pela tela de escolha de personagem. São renders low-poly feitos com os
+**modelos dos próprios heróis** (as armas saem da malha de cada um; as supremas mostram o herói na pose da
+habilidade). Para refazer ou trocar um ícone: `ferramentas/icones-habilidades/LEIA.md`.
+
 ### Efeitos das habilidades
 
 Os efeitos seguem o estilo do POLYGON Particle FX da Synty (`src/vfx/polyfx.js`): bolinhas de cor chapada com sombra
