@@ -54,6 +54,9 @@ node --check src/main.js
 node --check src/online/account.js
 node --check src/mod-menu.js
 node --test scripts/test-staff-test.mjs
+node patch-ritmo-hud.cjs
+node --check src/main.js
+node --test scripts/test-ritmo-hud.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
