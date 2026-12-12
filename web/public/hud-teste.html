@@ -48,7 +48,13 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellips
    +'<button id="rpBestQuick" type="button">Bestiário</button><button id="rpGearQuick" type="button">DEV MENU</button>'
    +'<div id="rpAccountBadge"><span>Progresso salvo na nuvem</span><button type="button" id="rpLogout">Sair</button></div>'
    +'<button type="button" id="rpHudBtn">Ajustar HUD <kbd>F7</kbd></button>');
- if(q.has('analisador'))document.body.insertAdjacentHTML('beforeend','<div id="rpGAnalisador"><header><b>Analisador</b><button type="button">✕</button></header><p>XP/h 12 400 · ouro/h 3 100 · 7 abatidos</p></div>');
+ const resumo='<header><b>Analisador de caçada</b><button type="button" id="rpGAnZerar">Zerar</button></header><dl class="rp-g-resumo"><dt>Tempo</dt><dd>1:15</dd><dt>XP</dt><dd>5</dd><dt>XP/h</dt><dd>239</dd><dt>Ouro</dt><dd>2</dd><dt>Lucro</dt><dd>2</dd><dt>Lucro/h</dt><dd>96</dd><dt>Abates</dt><dd>5</dd><dt>Poções</dt><dd>0 vida · 0 mana</dd><dt>Mortes</dt><dd>0</dd></dl>';
+ if(q.has('antes')&&q.has('analisador'))document.body.insertAdjacentHTML('beforeend','<div id="rpGAnalisador">'+resumo+'</div>');
+ else if(!q.has('antes')&&!q.has('semAnalisador'))document.body.insertAdjacentHTML('beforeend','<div id="rpGAnalisador"><div id="rpGAnCorpo">'+resumo+'</div><section id="rpGAnAlvo" aria-label="Alvo"></section></div>');
+ if(q.has('largo'))setTimeout(()=>{const a=$('rpGAnalisador');a.style.setProperty('--rp-an-w','620px');},50);
+ // vidas em cima dos monstros (como o jogo desenha no mapa)
+ if(!q.has('antes')){const pops=$('pops');const bar=(x,y,p,cls='',nome='')=>'<i class="'+cls+'" style="display:block;left:'+x+'px;top:'+y+'px"><u style="width:'+p+'%"></u>'+(nome?'<b>'+nome+'</b>':'')+'</i>';
+   pops.insertAdjacentHTML('beforeend',bar(560,330,100)+bar(640,300,62,'rp-vida-alvo')+bar(470,420,100)+bar(820,380,30)+bar(980,260,54,'rp-vida-chefe','Rei Esqueleto · Nv 12'));}
  window.rpTeclaNome=()=>'T';
  // ficha do alvo como o jogo monta (Esqueleto: fraco a luz e impacto, resiste a corte, perfuração e veneno)
  const I=await import('/icones-teste.js');
