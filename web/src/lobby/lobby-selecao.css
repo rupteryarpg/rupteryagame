@@ -1,0 +1,114 @@
+/* Seleção de personagem: coluna de retratos à esquerda, praça 3D no meio, painel à direita */
+#rpLobby.rs{--rs-ouro:#e3b85a;--rs-texto:#f3e2bd;--rs-fundo:linear-gradient(180deg,rgba(54,22,18,.88),rgba(18,10,8,.93));
+  --rs-borda:1px solid rgba(227,184,90,.55);--rs-lista:clamp(268px,24vw,360px);--rs-painel:clamp(300px,27vw,410px);
+  background:#3d2f2a;color:var(--rs-texto);font-family:"Alegreya Sans",system-ui,sans-serif}
+#rpLobby.rs .rs-palco{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#rpLobby.rs .rs-palco:active{cursor:grabbing}
+#rpLobby.rs.rs-sem-3d{background:linear-gradient(180deg,#4f74b8,#f1b98a 55%,#4a6332 56%,#2f3d22)}
+#rpLobby.rs .rs-veu{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgba(14,8,6,.62),transparent calc(var(--rs-lista) + 90px),transparent calc(100% - var(--rs-painel) - 90px),rgba(14,8,6,.62)),
+  linear-gradient(180deg,rgba(14,8,6,.55),transparent 18%,transparent 82%,rgba(14,8,6,.5))}
+#rpLobby.rs .rs-topo{position:absolute;top:0;left:0;right:0;height:64px;display:flex;align-items:center;padding:0 22px;pointer-events:none;z-index:2}
+#rpLobby.rs .rs-marca{display:flex;align-items:center;gap:14px;font:600 clamp(17px,1.8vw,26px) "Cinzel",Georgia,serif;letter-spacing:.24em;color:#fbecc9;text-shadow:0 2px 8px #000}
+#rpLobby.rs .rs-marca i{display:grid;place-items:center;width:38px;height:38px;border:1px solid #b39759;outline:1px solid #8a6f42;outline-offset:3px;border-radius:50%;
+  background:radial-gradient(circle,#5a161b,#2a0c0e);font:400 22px "Grenze Gotisch",Georgia,serif;color:var(--rs-ouro);letter-spacing:0}
+
+/* ---- coluna da esquerda ---- */
+#rpLobby.rs .rs-lista{position:absolute;left:16px;top:72px;bottom:16px;width:var(--rs-lista);z-index:2;display:flex;flex-direction:column;gap:8px;
+  padding:14px 12px 12px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:var(--rs-fundo);border:var(--rs-borda);border-radius:8px;
+  box-shadow:0 10px 30px rgba(0,0,0,.45),inset 0 0 0 1px rgba(0,0,0,.5);scrollbar-width:thin;scrollbar-color:#b08a48 rgba(0,0,0,.35)}
+#rpLobby.rs .rs-lista::-webkit-scrollbar{width:10px}
+#rpLobby.rs .rs-lista::-webkit-scrollbar-track{background:rgba(0,0,0,.35);border-radius:6px}
+#rpLobby.rs .rs-lista::-webkit-scrollbar-thumb{background:linear-gradient(#d9b46a,#8d6a33);border-radius:6px;border:2px solid rgba(0,0,0,.35)}
+#rpLobby.rs .rs-lista>*,#rpLobby.rs .rs-painel>*{flex-shrink:0}
+#rpLobby.rs .rs-secao{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:6px 2px 0;padding-bottom:5px;border-bottom:1px solid rgba(227,184,90,.3)}
+#rpLobby.rs .rs-secao h2{margin:0;font:600 12px "Cinzel",Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--rs-ouro)}
+#rpLobby.rs .rs-secao span{font-size:12px;color:#c9b99a}
+#rpLobby.rs .rs-meus{display:flex;flex-direction:column;gap:6px}
+#rpLobby.rs .rs-meu{position:relative;display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px 6px 6px;text-align:left;border-radius:6px;
+  border:1px solid rgba(227,184,90,.28);background:linear-gradient(90deg,rgba(255,255,255,.05),rgba(0,0,0,.18));color:var(--rs-texto);transition:border-color .15s,background .15s}
+#rpLobby.rs .rs-meu:hover{border-color:rgba(227,184,90,.7)}
+#rpLobby.rs .rs-meu.on{border-color:var(--rs-ouro);background:linear-gradient(90deg,color-mix(in srgb,var(--cor,#e3b85a) 30%,transparent),rgba(0,0,0,.15));box-shadow:inset 3px 0 0 var(--rs-ouro)}
+#rpLobby.rs .rs-ret{flex:none;width:52px;height:52px;border-radius:6px;border:1px solid rgba(227,184,90,.5);background-color:#2a1a14;background-repeat:no-repeat;
+  box-shadow:inset 0 -14px 18px rgba(0,0,0,.35)}
+#rpLobby.rs .rs-mais{display:grid;place-items:center;font:300 30px/1 Georgia,serif;color:var(--rs-ouro);border-style:dashed}
+#rpLobby.rs .rs-txt{display:flex;flex-direction:column;min-width:0}
+#rpLobby.rs .rs-txt strong{font:700 16px/1.15 "Alegreya Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rpLobby.rs .rs-txt small{font-size:12.5px;color:#cdbb97}
+#rpLobby.rs .rs-tag{position:absolute;right:8px;top:6px;font:700 9.5px "Alegreya Sans",sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;
+  color:#2a170d;background:var(--rs-ouro);border-radius:3px;padding:1px 5px}
+#rpLobby.rs .rs-vaga{border-style:dashed;background:rgba(0,0,0,.18)}
+#rpLobby.rs .rs-filtros{display:flex;flex-wrap:wrap;gap:5px}
+#rpLobby.rs .rs-filtros button{padding:4px 9px;border-radius:999px;border:1px solid rgba(227,184,90,.35);background:rgba(0,0,0,.25);color:#e6d6b4;font:600 12px "Alegreya Sans",sans-serif}
+#rpLobby.rs .rs-filtros button:hover{border-color:rgba(227,184,90,.75)}
+#rpLobby.rs .rs-filtros button.on{background:var(--rs-ouro);border-color:var(--rs-ouro);color:#2a170d}
+#rpLobby.rs .rs-herois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#rpLobby.rs .rs-heroi{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px 7px;border-radius:6px;border:1px solid rgba(227,184,90,.25);
+  background:rgba(0,0,0,.22);color:var(--rs-texto);transition:transform .12s,border-color .15s}
+#rpLobby.rs .rs-heroi:hover{border-color:rgba(227,184,90,.75);transform:translateY(-1px)}
+#rpLobby.rs .rs-heroi.on{border-color:var(--rs-ouro);background:color-mix(in srgb,var(--cor,#e3b85a) 26%,rgba(0,0,0,.3));box-shadow:0 0 0 1px var(--rs-ouro)}
+#rpLobby.rs .rs-heroi .rs-ret{width:100%;height:auto;aspect-ratio:1}
+#rpLobby.rs .rs-heroi strong{font:700 13.5px "Alegreya Sans",sans-serif;margin-top:3px}
+#rpLobby.rs .rs-heroi small{font-size:11px;color:#bfae8c}
+#rpLobby.rs .rs-tem{position:absolute;top:3px;right:3px;min-width:16px;height:16px;border-radius:8px;background:var(--rs-ouro);color:#2a170d;font:800 10px/16px "Alegreya Sans",sans-serif;font-style:normal;text-align:center}
+#rpLobby.rs .rs-vazio{grid-column:1/-1;margin:6px 2px;color:#c9b99a;font-size:13px}
+#rpLobby.rs button:focus-visible,#rpLobby.rs input:focus-visible{outline:2px solid #ffe1a1;outline-offset:2px}
+
+/* ---- placa embaixo do pódio ---- */
+#rpLobby.rs .rs-placa{position:absolute;left:calc(var(--rs-lista) + 32px);right:calc(var(--rs-painel) + 32px);bottom:26px;z-index:2;display:flex;flex-direction:column;align-items:center;
+  pointer-events:none;text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.6)}
+#rpLobby.rs .rs-placa strong{font:400 clamp(28px,3.2vw,46px)/1 "Grenze Gotisch",Georgia,serif;color:#fff0cf}
+#rpLobby.rs .rs-placa small{margin-top:4px;font:600 13px "Cinzel",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--cor,#e3b85a)}
+
+/* ---- painel da direita ---- */
+#rpLobby.rs .rs-painel{position:absolute;right:16px;top:72px;bottom:16px;width:var(--rs-painel);z-index:2;display:flex;flex-direction:column;gap:6px;
+  padding:18px 18px 14px;box-sizing:border-box;overflow:hidden;background:var(--rs-fundo);border:var(--rs-borda);border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.45);
+  scrollbar-width:thin;scrollbar-color:#b08a48 rgba(0,0,0,.35)}
+#rpLobby.rs .rs-kicker{font:600 11px "Cinzel",Georgia,serif;letter-spacing:.2em;text-transform:uppercase;color:var(--rs-ouro)}
+#rpLobby.rs .rs-painel h1{margin:2px 0 0;font:400 clamp(30px,2.8vw,42px)/1.02 "Grenze Gotisch",Georgia,serif;overflow-wrap:anywhere}
+#rpLobby.rs .rs-funcao{font-size:13.5px;color:#d9c7a2}
+#rpLobby.rs .rs-desc{margin:4px 0 2px;font-size:14.5px;line-height:1.4;color:#efe1c2}
+#rpLobby.rs .rs-titulo-habs{display:flex;justify-content:space-between;margin-top:6px;padding-bottom:4px;border-bottom:1px solid rgba(227,184,90,.3);
+  font:600 11px "Cinzel",Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--rs-ouro)}
+#rpLobby.rs .rs-titulo-habs span{color:#c9b99a;letter-spacing:.1em}
+/* as habilidades rolam sozinhas; o nome e o botão de entrar ficam sempre à vista embaixo */
+#rpLobby.rs .rs-painel>.rs-habs{flex:1 1 auto;min-height:60px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b08a48 rgba(0,0,0,.35);padding-right:2px}
+#rpLobby.rs .rs-habs{display:flex;flex-direction:column;gap:6px}
+#rpLobby.rs .rs-hab{display:grid;grid-template-columns:40px 1fr auto;gap:9px;align-items:center;padding:6px 8px;border-radius:5px;background:rgba(0,0,0,.22);border:1px solid rgba(227,184,90,.16)}
+#rpLobby.rs .rs-ico{position:relative;width:40px;height:40px;border-radius:5px;border:1px solid #d8b874;background:#3a1f15 url(/magias-polygon.webp) no-repeat;background-size:400% 700%;box-shadow:0 1px 3px #0008}
+#rpLobby.rs .rs-ico b{position:absolute;right:-4px;bottom:-4px;display:grid;place-items:center;width:17px;height:17px;border-radius:3px;background:#2a170d;border:1px solid var(--rs-ouro);
+  font:800 10.5px "Alegreya Sans",sans-serif;color:#ffe1a1}
+#rpLobby.rs .rs-hab b{font-size:14px}
+#rpLobby.rs .rs-hab p{margin:1px 0 0;font-size:12.5px;line-height:1.3;color:#d6c6a6}
+#rpLobby.rs .rs-hab small{font-size:11.5px;color:#c4b28f;white-space:nowrap}
+#rpLobby.rs .rs-form{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid rgba(227,184,90,.22)}
+#rpLobby.rs .rs-form label{display:flex;justify-content:space-between;font:600 11px "Cinzel",Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--rs-ouro)}
+#rpLobby.rs .rs-form label span{color:#bfae8c;letter-spacing:.06em;text-transform:none;font-family:"Alegreya Sans",sans-serif}
+#rpLobby.rs #rpNick{width:100%;box-sizing:border-box;margin-top:5px;padding:10px 12px;border-radius:5px;border:1px solid rgba(227,184,90,.55);background:rgba(10,6,4,.6);color:#fff3d6;font-size:16px}
+#rpLobby.rs #rpNick:disabled{opacity:.5}
+#rpLobby.rs .rs-erro{min-height:1.2em;margin:0;color:#ff9c86;font-size:13px}
+#rpLobby.rs .rs-prim{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-radius:4px;border:1px solid #e3b85a;
+  background:linear-gradient(180deg,#8a2229,#4a0f14 60%,#2c080b);color:#ffe8b4;font:600 15px "Cinzel",Georgia,serif;letter-spacing:.12em;text-transform:uppercase;
+  box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,220,160,.25)}
+#rpLobby.rs .rs-prim:hover:not(:disabled){filter:brightness(1.12)}
+#rpLobby.rs .rs-prim:disabled{opacity:.5;cursor:not-allowed}
+#rpLobby.rs .rs-nota{margin:0;font-size:12px;color:#c4b28f;text-align:center}
+#rpLobby.rs .rs-excluir{align-self:center;padding:4px 8px;border:0;background:none;color:#e08b7c;font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
+#rpLobby.rs .rs-excluir:hover{color:#ffb3a3}
+
+/* ---- tela estreita ou em pé: herói em cima, retratos numa faixa e painel embaixo ---- */
+@media (max-width:860px),(max-aspect-ratio:1/1){
+  #rpLobby.rs{--rs-lista:100%;--rs-painel:100%}
+  #rpLobby.rs .rs-palco{height:46%}
+  #rpLobby.rs .rs-veu{background:linear-gradient(180deg,rgba(14,8,6,.5),transparent 14%,transparent 34%,rgba(14,8,6,.4) 46%)}
+  #rpLobby.rs .rs-topo{height:52px}
+  #rpLobby.rs .rs-placa{left:12px;right:12px;bottom:auto;top:calc(46% - 66px)}
+  #rpLobby.rs .rs-lista{left:8px;right:8px;top:46%;bottom:auto;width:auto;max-height:24%;padding:8px}
+  #rpLobby.rs .rs-meus{flex-direction:row;overflow-x:auto;gap:6px}
+  #rpLobby.rs .rs-meu{flex:0 0 auto;width:auto;max-width:210px;margin-top:6px}
+  #rpLobby.rs .rs-tag{top:-7px;right:6px}
+  #rpLobby.rs .rs-herois{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+  #rpLobby.rs .rs-painel{left:8px;right:8px;top:calc(70% + 8px);bottom:8px;width:auto;padding:12px;overflow-y:auto}
+  #rpLobby.rs .rs-desc,#rpLobby.rs .rs-titulo-habs,#rpLobby.rs .rs-habs{display:none}
+}
+@media (prefers-reduced-motion:reduce){#rpLobby.rs .rs-heroi,#rpLobby.rs .rs-meu{transition:none}}

@@ -159,6 +159,25 @@ monstro manda atacar. O cartão do herói tem os botões **Automático** e **Gru
 A câmera fica sempre de cima e de longe (estilo top-down, inclinada 60 graus) e acompanha o herói em qualquer ponto do
 mapa, inclusive nas bordas. A roda do mouse só afasta ou aproxima dentro dessa faixa de longe.
 
+### Escolha de personagem
+
+O jogo abre na escolha de personagem, montada como a do LoL (`src/lobby/lobby-selecao.js`):
+
+- **à esquerda**, uma coluna com rolagem: em cima ficam **seus personagens** (até 3 por conta, como o servidor guarda), do
+  mais jogado para o menos, com retrato, classe e nível; o mais jogado ganha a etiqueta. Embaixo ficam **todos os
+  heróis** em retratos, separados por classe (Suporte, Lutador, Atirador, Assassino, Mago, Guerreiro), também com os
+  que você mais usa primeiro. O número no canto do retrato diz quantos personagens você tem daquele herói;
+- **no meio**, o escolhido aparece no pódio da **praça de Rupterya ao entardecer**, em 3D, montada com as peças do
+  CidadeKit (chafariz, postes acesos, bancas, árvores) a partir do mapa antigo da cidade (`src/lobby/praca.json`).
+  Arrastar gira o herói;
+- **à direita**, o painel com as quatro habilidades (com os ícones das magias) e o botão **Entrar no mundo**, ou o nome
+  e **Criar personagem** quando o escolhido é um herói novo. Com os 3 espaços ocupados, o painel avisa e não cria.
+  **Excluir personagem** fica embaixo.
+
+Ao abrir, a tela já vem com o seu personagem mais jogado. Quanto cada um foi usado fica em
+`rupterya-uso-personagens-v1`, no mesmo lugar dos personagens (`src/lobby/uso.js`). No celular e em tela em pé, o
+herói fica em cima, os retratos numa faixa no meio e o painel embaixo.
+
 ### Corpos sólidos sem prisão
 
 O herói não atravessa monstro de passagem: encostou, ele escorrega pela lateral do corpo. Se ficar sem nenhuma saída
