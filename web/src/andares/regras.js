@@ -1,13 +1,38 @@
 // Andares do Cemitério e propriedades de item, sem tela nem 3D (testadas em scripts/test-andares.mjs).
 // Cada andar tem um chefe; matar o chefe abre o portão do próximo andar para sempre (para aquele personagem).
 import TABELA from './tabela.js';
+import FLORESTA from '../floresta/tabela.js';
 
 export const ANDARES = TABELA.andares;
+// Floresta (goblins, orcs e trolls): áreas ligadas pelas laterais, cada uma com o seu chefe (src/floresta/tabela.js)
+export const AREAS_FLORESTA = FLORESTA.areas;
+// qualquer lugar de caça com chefe e portão: os andares do Cemitério e as áreas da Floresta
+export const REGIOES = {
+  cemiterio:{id:'cemiterio', nome:'Cemitério', parte:'Andar', lista:ANDARES},
+  floresta:{id:'floresta', nome:'Floresta', parte:'Área', lista:AREAS_FLORESTA},
+};
+export function areaDoMapa(id) {
+  for (const r of Object.values(REGIOES)) {
+    const a = r.lista.find(x => x.mapa === id);
+    if (a) return {...a, regiao:r.id};
+  }
+  return null;
+}
+export const areaN = (regiao, n) => { const a = REGIOES[regiao]?.lista.find(x => x.n === n); return a ? {...a, regiao} : null; };
+export const ehMapaDeCaca = id => !!areaDoMapa(id);
 export const andarDoMapa = id => ANDARES.find(a => a.mapa === id) || null;
 export const andarN = n => ANDARES.find(a => a.n === n) || null;
 export const ehAndar = id => !!andarDoMapa(id);
 
 // visual de cada tema (céu, luz e cor do portal); as Catacumbas e o Cemitério continuam com o visual delas
+const TEMAS_FLORESTA = {
+  estepe:{ceu:'#8fb3a0', hemi:'#e8f2d6', baixo:'#34421f', sol:'#fff0c8', forca:1.35, chao:'#3a5226', portal:'#b6ff6a'},
+  orla:{ceu:'#7fa596', hemi:'#e2f2d6', baixo:'#2c3a1f', sol:'#fff0c8', forca:1.25, chao:'#2f4a26', portal:'#b6ff6a'},
+  acampamento:{ceu:'#8a8f78', hemi:'#e6dcc2', baixo:'#2e2a1c', sol:'#ffd8a0', forca:1.15, chao:'#3b4424', portal:'#ffb04a'},
+  mata:{ceu:'#4e6a5c', hemi:'#b8d0b2', baixo:'#1c2616', sol:'#d8e8c0', forca:.95, chao:'#24381d', portal:'#8cff7a'},
+  charco:{ceu:'#55615a', hemi:'#a9b8a0', baixo:'#1a2018', sol:'#c8d0b0', forca:.85, chao:'#2a3320', portal:'#7affd0'},
+  coracao:{ceu:'#3a4a44', hemi:'#9fb59a', baixo:'#141c12', sol:'#e0c890', forca:.8, chao:'#1f2e18', portal:'#ffd25a'},
+};
 const TEMAS = {
   ritual:{hemi:'#8f7bb8', baixo:'#211a2a', sol:'#b9a4e8', portal:'#c58bff'},
   carmesim:{hemi:'#b07474', baixo:'#2a1616', sol:'#e8a0a0', portal:'#ff5a5a'},
@@ -15,8 +40,8 @@ const TEMAS = {
   peste:{hemi:'#86a676', baixo:'#1c2416', sol:'#a9d18f', portal:'#a6ff3c'},
 };
 
-// monta o MAPAS do jogo a partir da tabela: Catacumbas viram o andar 2 (sem necromante), entram os andares 3 a 8 e a
-// Floresta dos Goblins sai do jogo
+// monta o MAPAS do jogo a partir da tabela: Catacumbas viram o andar 2 (sem necromante), entram os andares 3 a 8; a
+// Floresta dos Goblins antiga (um mapa pequeno) sai e entram as áreas da Floresta nova
 export function configurarMapas(MAPAS) {
   delete MAPAS.floresta;
   for (const a of ANDARES) {
@@ -31,6 +56,13 @@ export function configurarMapas(MAPAS) {
       portal:t.portal, nivel:a.niveis[0], nivelMax:a.niveis[1], ceu:'#050406', hemi:{cor:t.hemi, baixo:t.baixo, forca:.95},
       sol:{cor:t.sol, forca:.72, dx:-9, dz:-7}, heroi:2.1, raios:false, centro:[0, 20], maxVivos:14, monstros:[...a.niveis]};
   }
+  // a Floresta volta como um mapa grande em áreas: a estepe dos goblins na entrada e, quanto mais fundo, mais fortes
+  for (const a of AREAS_FLORESTA) {
+    const t = TEMAS_FLORESTA[a.tema] || TEMAS_FLORESTA.orla;
+    MAPAS[a.mapa] = {nome:a.nome, titulo:'Floresta · Área ' + a.n, kits:['FlorestaKit'], inimigos:[...a.monstros], chao:t.chao,
+      portal:t.portal, nivel:a.niveis[0], nivelMax:a.niveis[1], ceu:t.ceu, hemi:{cor:t.hemi, baixo:t.baixo, forca:.9},
+      sol:{cor:t.sol, forca:t.forca, dx:-8, dz:-9}, heroi:.8, raios:false, centro:[0, .6], maxVivos:16, monstros:[...a.niveis]};
+  }
   return MAPAS;
 }
 
@@ -40,13 +72,34 @@ export function completarAndares(s) {
   s.liberado = Math.max(1, Math.min(ANDARES.length, Math.floor(Number(s.liberado) || 1)));
   if (!s.chefes || typeof s.chefes !== 'object') s.chefes = {};
   if (!s.premios || typeof s.premios !== 'object') s.premios = {};
+  // progresso da Floresta, separado do Cemitério (1 = só a Estepe dos Goblins)
+  const f = s.floresta && typeof s.floresta === 'object' ? s.floresta : {};
+  f.liberado = Math.max(1, Math.min(AREAS_FLORESTA.length, Math.floor(Number(f.liberado) || 1)));
+  if (!f.chefes || typeof f.chefes !== 'object') f.chefes = {};
+  s.floresta = f;
   return s;
+}
+// até que parte de uma região o personagem pode ir
+export function liberadoRegiao(s, regiao) {
+  s = completarAndares(s);
+  return regiao === 'floresta' ? s.floresta.liberado : s.liberado;
+}
+export function liberadoArea(s, area) { return !!area && area.n <= liberadoRegiao(s, area.regiao || 'cemiterio'); }
+// o chefe de uma área (de qualquer região) caiu: libera a próxima área da mesma região
+export function chefeDerrotadoArea(s, area) {
+  if ((area?.regiao || 'cemiterio') === 'cemiterio') return chefeDerrotado(s, area.n);
+  s = completarAndares(s);
+  const f = s.floresta, n = area.n;
+  f.chefes[n] = (f.chefes[n] || 0) + 1;
+  const antes = f.liberado;
+  f.liberado = Math.max(f.liberado, Math.min(AREAS_FLORESTA.length, n + 1));
+  return {primeira:f.chefes[n] === 1, abriu:f.liberado > antes ? areaN('floresta', f.liberado) : null};
 }
 export function liberado(s, n) { return n <= completarAndares(s).liberado; }
 // o portão de um andar leva ao próximo: aberto se o próximo já foi liberado
 export function portaoAberto(s, destino) {
-  const a = andarDoMapa(destino);
-  return !a || liberado(s, a.n);
+  const a = areaDoMapa(destino);
+  return !a || liberadoArea(s, a);
 }
 // o chefe do andar n caiu: libera o n + 1 e diz se é a primeira vez
 export function chefeDerrotado(s, n) {
@@ -71,6 +124,8 @@ export const PROPRIEDADES = {
 export const TRACOS = {
   Esqueleto:['morto-vivo'], Zumbi:['morto-vivo'], Carnical:['morto-vivo'], Necromante:['feiticeiro'],
   Vampiro:['vampiro', 'morto-vivo'],
+  Goblin:['goblin'], GoblinFacas:['goblin'], GoblinBruto:['goblin'], GoblinXama:['goblin', 'feiticeiro'],
+  Orc:['orc'], OrcMarreta:['orc'], Troll:['troll'],
 };
 // fator do dano contra o tipo de monstro, pelas propriedades das peças (não somam: vale a maior por traço)
 export function fatorPropriedades(props, tipo) {

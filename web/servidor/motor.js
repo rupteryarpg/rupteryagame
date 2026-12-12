@@ -48,8 +48,8 @@ const PESO_RAR = [
   [['comum', 40], ['incomum', 32], ['raro', 18], ['epico', 8.3], ['lendario', 1.4], ['conjunto', .3]],
   [['comum', 26], ['incomum', 34], ['raro', 26], ['epico', 11.2], ['lendario', 2.2], ['conjunto', .6]],
   [['comum', 12], ['incomum', 28], ['raro', 33], ['epico', 19], ['lendario', 5], ['conjunto', 3]]];
-const BRUTO = new Set(['GoblinBruto']), DISTANCIA = new Set(['Necromante']);
-const MAPAS_GUILDA = Object.fromEntries(A.ANDARES.map(a => [a.mapa, {nivel:a.niveis[0], nivelMax:a.niveis[1]}]));
+const BRUTO = new Set(['GoblinBruto', 'OrcMarreta', 'Troll']), DISTANCIA = new Set(['Necromante', 'GoblinXama']);
+const MAPAS_GUILDA = Object.fromEntries([...A.ANDARES, ...A.AREAS_FLORESTA].map(a => [a.mapa, {nivel:a.niveis[0], nivelMax:a.niveis[1]}]));
 
 // ---------------------------------------------------------------- utilidades
 const int = (v, d = 0) => Number.isFinite(+v) ? Math.trunc(+v) : d;
@@ -62,7 +62,7 @@ export function custoReparo(id, falta) {
 const ehArmadura = (slot, id) => ARMADURA.has(slot) || (slot === 'secundaria' && !!ITENS[id]?.def);
 const durab = (E, id) => Math.max(0, Math.min(100, Number(E.durabilidade?.[id] ?? 100)));
 const armaduras = (E, h) => Object.entries(E.equip[h] || {}).filter(([sl, id]) => id && ehArmadura(sl, id)).map(([, id]) => id);
-const noMapaDeCaca = E => !!A.andarDoMapa(E._s.mapa);
+const noMapaDeCaca = E => !!A.areaDoMapa(E._s.mapa);
 const naGuilda = E => E._s.mapa === GUILDA;
 const nomeValido = n => { const t = String(n ?? '').replace(/\s+/g, ' ').trim(); return t.length >= 2 && [...t].length <= 16 && /^[\p{L}\p{N} _-]+$/u.test(t) ? t : null; };
 
@@ -107,8 +107,9 @@ function sortearEquip(faixa, nivel, h, rng) {
   return ITENS[id] ? id : pool[0];
 }
 function rolarSaque(mapa, nivel, h, rng) {
-  const cata = mapa === 'catacumba' || /^andar\d+$/.test(mapa), r = rng();
+  const cata = mapa === 'catacumba' || /^andar\d+$/.test(mapa), flor = /^floresta\d*$/.test(mapa), r = rng();
   return cata ? (r < .15 ? 'pocao_vida' : r < .26 ? 'pocao_mana' : r < .33 ? 'osso' : r < .38 ? 'vela' : r < .44 ? 'ectoplasma' : r < .66 ? sortearEquip(2, nivel, h, rng) : null)
+    : flor ? (r < .14 ? 'pocao_vida' : r < .26 ? 'pocao_mana' : r < .44 ? sortearEquip(1, nivel, h, rng) : null)
     : (r < .26 ? 'osso' : r < .38 ? 'pocao_vida' : r < .48 ? 'pocao_mana' : r < .54 ? 'vela' : r < .58 ? 'ectoplasma' : r < .7 ? sortearEquip(0, nivel, h, rng) : null);
 }
 function premioId(E, id, h) {
@@ -168,7 +169,7 @@ export function completar(E) {
   E.prata = F.prataValida(E, ITENS);   // armas banhadas em prata pelo ferreiro (vendeu ou perdeu a arma: sai da lista)
   E.props = F.propsValidas(E, ITENS);  // propriedades da forja nas peças de armadura: {id: {Blood:n, ...}}
   if (!E.efeitos || typeof E.efeitos !== 'object' || Array.isArray(E.efeitos)) E.efeitos = {};   // elixires bebidos: {id: quando acaba}
-  if (!E.guilda.ofertas.length) G.gerarOfertas(E.guilda, {nivel:E.nivel[E.heroi].lv, mapas:MAPAS_GUILDA, liberado:E.andares.liberado});
+  if (!E.guilda.ofertas.length) G.gerarOfertas(E.guilda, {nivel:E.nivel[E.heroi].lv, mapas:MAPAS_GUILDA, liberado:E.andares.liberado, liberadoFloresta:E.andares.floresta?.liberado || 1});
   return E;
 }
 // primeira vez no servidor: aproveita o progresso que estava no save da conta, conferindo cada valor
@@ -228,22 +229,22 @@ AC.viajar = (E, a, c) => {
     s.mapa = GUILDA; s.desde = c.agora; s.perigosa = false; s.inst = null; E.guilda.saque = {};
     return {ok:true};
   }
-  const andar = A.andarDoMapa(destino);
+  const andar = A.areaDoMapa(destino);
   if (!andar) return nao('Mapa desconhecido.');
-  if (!A.liberado(E.andares, andar.n)) return nao('Esse andar ainda está trancado: derrote o chefe de cima.');
+  if (!A.liberadoArea(E.andares, andar)) return nao(andar.regiao === 'floresta' ? 'Essa área ainda está fechada: derrote o chefe da área anterior.' : 'Esse andar ainda está trancado: derrote o chefe de cima.');
   if (s.mapa !== destino) { s.mapa = destino; s.desde = c.agora; }
   s.perigosa = !!a.perigosa; s.inst = s.perigosa ? String(a.inst || '').slice(0, 32) || null : null;
   return {ok:true};
 };
 
 AC.abate = (E, a, c) => {
-  const s = E._s, h = heroiDe(E, a.h), andar = A.andarDoMapa(s.mapa);
+  const s = E._s, h = heroiDe(E, a.h), andar = A.areaDoMapa(s.mapa), cemiterio = andar?.regiao === 'cemiterio', chaveChefe = andar ? (cemiterio ? andar.n : andar.mapa) : null;
   if (!andar) return nao('fora de caçada');
   if (c.agora - s.desde < LIMITES.chegada) return nao('cedo');
   const tipo = String(a.tipo || ''), nivel = int(a.nv), chefe = !!a.chefe;
   if (chefe) {
     if (tipo !== andar.chefe.tipo || nivel !== andar.chefe.nivel) return nao('chefe inválido');
-    if (c.agora - (s.chefeT[andar.n] || 0) < LIMITES.chefeVolta || c.agora - s.desde < LIMITES.chefeChegada) return nao('chefe cedo');
+    if (c.agora - (s.chefeT[chaveChefe] || 0) < LIMITES.chefeVolta || c.agora - s.desde < LIMITES.chefeChegada) return nao('chefe cedo');
   } else {
     if (!andar.monstros.includes(tipo)) return nao('monstro fora do mapa');
     const fm = FAIXAS_MAPAS[s.mapa], fi = FAIXAS_INIMIGOS[tipo];
@@ -253,7 +254,7 @@ AC.abate = (E, a, c) => {
   const lvH = E.nivel[h].lv, dps = danoMaxPorSegundo(E, h, c.agora), custo = custoAbate(tipo, nivel, lvH, chefe ? andar.chefe : null);
   if (chefe) {
     if (lvH < andar.chefe.nivel - LIMITES.chefeNivel) return nao('chefe forte demais');
-    const desde = Math.max(s.desde || 0, s.chefeT[andar.n] || 0);
+    const desde = Math.max(s.desde || 0, s.chefeT[chaveChefe] || 0);
     if ((c.agora - desde) / 1000 * dps < custo) return nao('chefe cedo');
   } else {
     const taxa = dps * LIMITES.alvos, cheio = taxa * LIMITES.folegoS;
@@ -266,7 +267,7 @@ AC.abate = (E, a, c) => {
   if (s.balde < 1) return nao('limite');
   s.balde -= 1;
   if (!chefe) s.dano -= custo;
-  if (chefe) s.chefeT[andar.n] = c.agora;
+  if (chefe) s.chefeT[chaveChefe] = c.agora;
   const rng = c.rng, lv = E.nivel[h].lv, bonus = s.perigosa ? P.HUNTS.perigosa.bonus : 1;
   const recompensa = fatorRecompensa(nivel, lv) * recompensaAcima(nivel, lv);
   const def = calcularInimigo(tipo, nivel), mChefe = chefe ? A.multChefe(andar.chefe) : null;
@@ -281,13 +282,13 @@ AC.abate = (E, a, c) => {
   const itens = [];
   for (let k = 0; k < vezes; k++) { if (rng() >= recompensa) continue; const id = rolarSaque(s.mapa, nivel, h, rng); if (id) itens.push(id); }
   // saque para vender, pelo monstro (dente de vampiro, olho de zumbi...); o chefe deixa o troféu do andar
-  for (const id of L.saqueDeLucro(tipo, {chefe, andar:andar.n, chance:recompensa * bonus, rng})) if (ITENS[id]) itens.push(id);
+  for (const id of L.saqueDeLucro(tipo, {chefe, andar:cemiterio ? andar.n : 0, chance:recompensa * bonus, rng})) if (ITENS[id]) itens.push(id);
   if (bp.drop && ITENS[bp.drop]) itens.push(bp.drop);
   let ch = null;
   if (chefe) {
-    const r = A.chefeDerrotado(E.andares, andar.n);
+    const r = A.chefeDerrotadoArea(E.andares, andar);
     ouro += Math.round(nivel * mChefe.ouro);
-    if (andar.n >= 3 && (r.primeira || rng() < .2)) { const id = idItemNivel(A.armaPrataDe(h), nivel); if (ITENS[id]) itens.push(id); }
+    if (cemiterio && andar.n >= 3 && (r.primeira || rng() < .2)) { const id = idItemNivel(A.armaPrataDe(h), nivel); if (ITENS[id]) itens.push(id); }
     ch = {primeira:r.primeira, abriu:r.abriu ? r.abriu.n : null};
   }
   E.ouro += ouro;
@@ -439,7 +440,7 @@ AC.pergaminho_usar = (E, a, c) => {
   if (!noMapaDeCaca(E) || E.guilda.pergaminhos <= 0) return nao('Sem pergaminho.');
   E.guilda.pergaminhos--; return AC.viajar(E, {mapa:GUILDA}, c);
 };
-const ofertas = (E, h) => G.gerarOfertas(E.guilda, {nivel:E.nivel[h].lv, mapas:MAPAS_GUILDA, liberado:E.andares.liberado});
+const ofertas = (E, h) => G.gerarOfertas(E.guilda, {nivel:E.nivel[h].lv, mapas:MAPAS_GUILDA, liberado:E.andares.liberado, liberadoFloresta:E.andares.floresta?.liberado || 1});
 AC.contrato_aceitar = (E, a) => {
   if (!naGuilda(E)) return nao('Os contratos ficam no balcão da Guilda.');
   const r = G.aceitar(E.guilda, String(a.id), E.stats.tipos);

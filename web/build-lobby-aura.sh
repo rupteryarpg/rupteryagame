@@ -47,8 +47,9 @@ node patch-servidor.cjs
 node patch-monstros.cjs
 node patch-rede-teste.cjs
 node patch-salao.cjs
+node patch-floresta-areas.cjs
 node servidor/empacotar.mjs
-node --test scripts/test-guilda.mjs scripts/test-andares.mjs scripts/test-pvp.mjs scripts/test-servidor-motor.mjs scripts/test-servidor-cliente.mjs scripts/test-monstros.mjs scripts/test-salao.mjs
+node --test scripts/test-floresta.mjs scripts/test-guilda.mjs scripts/test-andares.mjs scripts/test-pvp.mjs scripts/test-servidor-motor.mjs scripts/test-servidor-cliente.mjs scripts/test-monstros.mjs scripts/test-salao.mjs
 if node --experimental-strip-types -e 1 >/dev/null 2>&1; then node --experimental-strip-types --test scripts/test-servidor-funcao.mjs; fi
 node --check src/main.js
 node --check src/online/account.js

@@ -70,3 +70,4 @@
 @media (max-width:560px){#rpGBarra{top:auto;bottom:calc(var(--rp-barra-baixo,150px));font-size:12px}#rpGAnalisador{top:auto;bottom:calc(var(--rp-barra-baixo,150px) + 42px)}.rp-g-resumo{grid-template-columns:auto 1fr}}
 .rp-g-item.trancado{opacity:.6}
 .rp-g-cadeado{font-size:20px;padding:0 8px}
+.rp-g-regiao{margin:12px 2px 2px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#f0c34e}

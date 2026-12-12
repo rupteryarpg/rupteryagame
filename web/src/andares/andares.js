@@ -11,14 +11,17 @@ export function criarAndares(api) {
   barra.innerHTML = '<b id="rpChefeNome"></b><span id="rpChefeNivel"></span><i><u id="rpChefeVida"></u></i>';
   document.body.append(barra);
 
-  const andarAtual = () => R.andarDoMapa(api.mapa());
+  // o andar do Cemitério ou a área da Floresta em que o herói está (os dois têm chefe e portão)
+  const andarAtual = () => R.areaDoMapa(api.mapa());
+  const parte = a => R.REGIOES[a?.regiao || 'cemiterio'];
 
   // ---- portões: trancado = redemoinho apagado e placa dizendo quem guarda
   function pintarPortoes() {
     const a = andarAtual();
     for (const p of api.portais()) {
       if (!p.chefe || !p.destino) continue;
-      const aberto = R.portaoAberto(prog(), p.destino), prox = R.andarDoMapa(p.destino);
+      const aberto = R.portaoAberto(prog(), p.destino), prox = R.areaDoMapa(p.destino);
+      if (!prox) continue;
       if (p.rpAberto === aberto) continue;
       p.rpAberto = aberto;
       if (p.disco) {
@@ -26,7 +29,7 @@ export function criarAndares(api) {
         p.disco.material.opacity = aberto ? 1 : .6;
       }
       p.tag.classList.toggle('rp-trancado', !aberto);
-      p.tag.innerHTML = aberto ? `<b>Andar ${prox.n} · ${prox.nome}</b><small>Descer</small>`
+      p.tag.innerHTML = aberto ? `<b>${parte(prox).parte} ${prox.n} · ${prox.nome}</b><small>${prox.regiao === 'floresta' ? 'Seguir' : 'Descer'}</small>`
         : `<b>Portão trancado</b><small>Derrote ${a ? a.chefe.nome : 'o chefe'} para abrir</small>`;
     }
   }
@@ -36,7 +39,7 @@ export function criarAndares(api) {
   function talvezChefe() {
     const a = andarAtual(); if (!a || !api.vivo() || api.convidado() || api.viajando()) return;
     const def = api.dados()?.chefe || a.chefe; if (!Number.isFinite(def?.x)) return;
-    if (chefeVivo() || api.T() < (st.volta[a.n] || 0)) return;
+    if (chefeVivo() || api.T() < (st.volta[a.mapa] || 0)) return;
     const p = api.pos();
     if (Math.hypot(p.x - def.x, p.z - def.z) > 22) return;
     st.chefe = api.criarChefe({tipo:def.tipo, x:def.x, z:def.z, r:0, nivel:def.nivel});
@@ -66,7 +69,11 @@ export function criarAndares(api) {
     itensDePrata:R.itensDePrata,
     // o portão do chefe só deixa passar depois que o chefe do andar cai
     portaoAberto(p) { return !p.chefe || R.portaoAberto(prog(), p.destino); },
-    avisoPortao() { const a = andarAtual(); return `O portão está trancado: derrote ${a ? a.chefe.nome : 'o chefe do andar'} para descer.`; },
+    avisoPortao() {
+      const a = andarAtual();
+      if (a?.regiao === 'floresta') return `A passagem está fechada: derrote ${a.chefe.nome} para seguir mais fundo na floresta.`;
+      return `O portão está trancado: derrote ${a ? a.chefe.nome : 'o chefe do andar'} para descer.`;
+    },
     // ganchos do inimigo
     aoCriar(e, saida, op) {
       if (!op?.chefe) return;
@@ -75,22 +82,22 @@ export function criarAndares(api) {
       e.T = {...e.T, nome:def.nome, bruto:true, visao:Math.max(e.T.visao || 12, 16)};
       e.vida = e.max = Math.round(e.max * m.vida); e.danoAtaque = Math.round(e.danoAtaque * m.dano);
       e.armadura = e.armadura * m.armadura; e.xp = Math.round(e.xp * m.xp);
-      e.escala = m.escala; e.g.scale.setScalar(e.escala);
+      e.escala = m.escala * (e.T.tamanho || 1); e.g.scale.setScalar(e.escala);
       if (e.mat) e.mat.color.set(def.final ? '#c9b7ff' : '#ffe2a6');
     },
     aoMatar(e) {
       if (!e.chefe) return;
       const a = andarAtual(); if (!a) return;
-      st.volta[a.n] = api.T() + 90;
-      const r = R.chefeDerrotado(prog(), a.n);
+      st.volta[a.mapa] = api.T() + 90;
+      const r = R.chefeDerrotadoArea(prog(), a);
       api.ouro(Math.round(e.nivel * R.multChefe(a.chefe).ouro), e.g.position);
       // armas de prata: a partir do andar 3, a primeira vitória garante uma da sua classe; depois, 20%
-      if (a.n >= 3 && (r.primeira || Math.random() < .2)) {
+      if (a.regiao === 'cemiterio' && a.n >= 3 && (r.primeira || Math.random() < .2)) {
         const id = api.idItemNivel(R.armaPrataDe(api.classe()), e.nivel);
         if (api.itens[id]) api.criarDrop(id, e.g.position);
       }
-      if (r.abriu) api.msg(`${a.chefe.nome} caiu! O portão para o Andar ${r.abriu.n} (${r.abriu.nome}) se abriu.`, 5);
-      else if (a.chefe.final && r.primeira) api.msg(`${a.chefe.nome} caiu! Você venceu o último andar do Cemitério.`, 5);
+      if (r.abriu) api.msg(`${a.chefe.nome} caiu! O portão para ${a.regiao === 'floresta' ? 'a Área' : 'o Andar'} ${r.abriu.n} (${r.abriu.nome}) se abriu.`, 5);
+      else if (a.chefe.final && r.primeira) api.msg(`${a.chefe.nome} caiu! Você venceu ${a.regiao === 'floresta' ? 'o coração da Floresta' : 'o último andar do Cemitério'}.`, 5);
       else api.msg(`${a.chefe.nome} caiu!`, 2.6);
       for (const p of api.portais()) p.rpAberto = undefined;
       api.persistir();

@@ -47,10 +47,15 @@ export const SAQUE_LUCRO = Object.freeze({
   Carnical:[['garra_carnical', .16], ['coracao_seco', .05], ['couro_carnical', .08]],
   Necromante:[['po_necromante', .2], ['pagina_grimorio', .15], ['gema_alma', .04]],
   Vampiro:[['dente_vampiro', .15], ['frasco_sangue', .04]],
-  // floresta (fechada por enquanto): os materiais que protegem de quem ataca no cemitério
+  // floresta: os materiais da forja (as três linhas dos goblins são as mesmas do branch da forja). A Tinta Rúnica e o
+  // Couro de Orc só caem depois que a forja os põe no catálogo (o jogo e o servidor ignoram o que não está nos itens).
   Goblin:[['barra_prata', .06]],
   GoblinFacas:[['tinta_runica', .06]],
   GoblinBruto:[['couro_orc', .08]],
+  GoblinXama:[['tinta_runica', .08]],
+  Orc:[['couro_orc', .1]],
+  OrcMarreta:[['couro_orc', .12], ['barra_prata', .03]],
+  Troll:[['couro_orc', .1], ['barra_prata', .05]],
 });
 // o troféu de cada chefe, pelo número do andar
 export const TROFEUS = Object.freeze({1:'coroa_rei_esqueleto', 2:'mandibula_ancia', 3:'cranio_ritual', 4:'calice_conde', 5:'idolo_ossos',

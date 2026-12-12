@@ -9,14 +9,25 @@ export const RANKS = [
   {id:'platina', nome:'Platina', pontos:1200, bagSave:5, cor:'#9fe7e0'},
 ];
 
-import { ANDARES } from '../andares/regras.js';
-// caçadas que o balcão oferece: os andares do Cemitério (o andar só aparece liberado depois do chefe de cima cair)
-export const CACADAS = ANDARES.map(a => ({mapa:a.mapa, andar:a.n, monstros:[...a.monstros], rank:'cobre'}));
+import { ANDARES, AREAS_FLORESTA } from '../andares/regras.js';
+// caçadas que o balcão oferece: os andares do Cemitério (o andar só aparece liberado depois do chefe de cima cair) e as
+// áreas da Floresta (a área só aparece liberada depois do chefe da área anterior cair)
+export const CACADAS = [
+  ...ANDARES.map(a => ({mapa:a.mapa, regiao:'cemiterio', andar:a.n, monstros:[...a.monstros], rank:'cobre'})),
+  ...AREAS_FLORESTA.map(a => ({mapa:a.mapa, regiao:'floresta', area:a.n, andar:a.n + 1, monstros:[...a.monstros], rank:'cobre'})),
+];
+// a parte da caçada que precisa estar liberada (andar no Cemitério, área na Floresta)
+export const parteDaCacada = c => c.regiao === 'floresta' ? c.area : c.andar;
+export function cacadaLiberada(c, liberado = 1, liberadoFloresta = 1) {
+  return parteDaCacada(c) <= (c.regiao === 'floresta' ? liberadoFloresta : liberado);
+}
 
 export const NOME_MONSTRO = {Esqueleto:'esqueletos', Goblin:'goblins', GoblinFacas:'goblins das facas', GoblinBruto:'goblins brutos',
-  Zumbi:'zumbis', Carnical:'carniçais', Necromante:'necromantes', Vampiro:'vampiros'};
+  Zumbi:'zumbis', Carnical:'carniçais', Necromante:'necromantes', Vampiro:'vampiros', GoblinXama:'xamãs goblins', Orc:'orcs',
+  OrcMarreta:'orcs da marreta', Troll:'trolls'};
 // força de cada monstro na recompensa do contrato
-const PESO = {Esqueleto:1, Goblin:1.6, GoblinFacas:1.9, GoblinBruto:3, Zumbi:2.2, Carnical:2.8, Necromante:4.5, Vampiro:6};
+const PESO = {Esqueleto:1, Goblin:1.6, GoblinFacas:1.9, GoblinBruto:3, Zumbi:2.2, Carnical:2.8, Necromante:4.5, Vampiro:6,
+  GoblinXama:3.4, Orc:4, OrcMarreta:5, Troll:6.5};
 
 export const SEM_COMBATE_TELEPORTE = 60; // segundos sem ser atacado para o pergaminho de retorno funcionar
 export const CANAL_TELEPORTE = 3;        // segundos lendo o pergaminho (ser atacado cancela)
@@ -55,11 +66,11 @@ export function proximoRank(pontos) { return RANKS.find(k => k.pontos > pontos) 
 export const rankIndice = id => RANKS.findIndex(r => r.id === id);
 
 // ---- contratos: "cace N de um monstro" num mapa de caça. O progresso vem da contagem de abates por tipo do save.
-export function gerarOfertas(g, {nivel = 1, mapas = {}, liberado = 1, sorte = Math.random} = {}) {
+export function gerarOfertas(g, {nivel = 1, mapas = {}, liberado = 1, liberadoFloresta = 1, sorte = Math.random} = {}) {
   const ri = rankIndice(rankDe(g.pontos).id);
   const lista = [];
   for (const c of CACADAS) {
-    if (rankIndice(c.rank) > ri || c.andar > liberado) continue;
+    if (rankIndice(c.rank) > ri || !cacadaLiberada(c, liberado, liberadoFloresta)) continue;
     const m = mapas[c.mapa]; if (!m) continue;
     if (nivel + 4 < (m.nivel || 1)) continue; // longe demais do nível do herói
     for (const tipo of c.monstros) lista.push({mapa:c.mapa, tipo, andar:c.andar});
