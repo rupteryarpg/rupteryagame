@@ -107,6 +107,7 @@ Os comandos seguem o League of Legends:
 | setas | andam direto (Shift anda devagar) |
 | H | troca de herói: Mago, Cowboy, Monge, Guerreiro, Arqueira, Druida e Ninja (ou os botões no cartão do herói) |
 | **T** | **modo automático liga e desliga** |
+| **F7** | ajustar o HUD: mover, mudar o tamanho e travar os painéis |
 | **G** | **janela do grupo: convite e caçada em dupla** |
 | I ou B | mochila, equipamento e regras do automático (o jogo continua rodando) |
 | M | monta e desmonta |
@@ -114,19 +115,30 @@ Os comandos seguem o League of Legends:
 
 Parado e sem ordem, o herói bate sozinho em quem entra no alcance, como no LoL.
 
+No automático, atiradores e magos ficam no alcance máximo e recuam do monstro que encosta enquanto o próximo tiro não
+está pronto (com o tiro pronto, param e atiram); o Mago abre com a bola de fogo de até 8,5 m.
+
 ### Ataque básico
 
 Cada herói tem o próprio ataque básico, com animação nova:
 
 | Herói | Ataque básico | Alcance | Ataques por segundo |
 |---|---|---|---|
-| Guerreiro | corte curto e o revés de volta, alternados | 2,6 m | 1,05 |
-| Monge | jab de esquerda e direto de direita | 2,3 m | 1,46 |
-| Ninja | estocada do tantō e o revés do kunai | 2,3 m | 1,46 |
-| Mago | estalo do cajado que solta um orbe de fogo | 7 m | 1,05 |
-| Druida | espinho arremessado com a mão livre | 7 m | 1,14 |
-| Arqueira | puxa, solta e já pega a próxima flecha | 11 m | 1,91 |
-| Cowboy | ergue o revólver e atira | 11 m | 1,91 |
+| Cowboy | ergue o revólver e atira | 6 m | 0,95 |
+| Arqueira | puxa, solta e já pega a próxima flecha | 6,5 m | 0,90 |
+| Ninja | estocada do tantō e o revés do kunai | 2,3 m | 0,85 |
+| Monge | jab de esquerda e direto de direita | 2,3 m | 0,80 |
+| Mago | estalo do cajado que solta um orbe de fogo | 5,5 m | 0,75 |
+| Druida | espinho arremessado com a mão livre | 5 m | 0,75 |
+| Guerreiro | corte curto e o revés de volta, alternados | 2,6 m | 0,70 |
+
+Os atiradores (Cowboy e Arqueira) atacam mais vezes por segundo que o corpo a corpo (Ninja, Monge e Guerreiro); cada
+golpe do corpo a corpo bate mais forte. Os números ficam em `src/combate/ritmo.js` e entram no jogo pelo
+`patch-ritmo-hud.cjs`. **Tetos do jogo**, que valem para qualquer fonte (itens, conjuntos, pet, montaria e efeitos):
+no máximo **2 ataques por segundo**, **+100%** de velocidade de ataque somada dos itens e **4 m/s** de movimento (herói
+a pé ou montado e monstro perseguindo). A velocidade de ataque aparece em armas de todas as classes, nas aljavas,
+laço, bandoleira, estrelas de arremesso, em botas leves, no Anel de Rubi e na Capa do Andarilho, além dos itens que já
+tinham. O Perfil mostra a cadência atual e os tetos.
 
 Cada golpe tem **preparo** (windup): enquanto ele não sai, o herói fica parado de frente para o alvo, e andar, parar (S)
 ou lançar uma habilidade cancela o golpe sem gastar o tempo dele. Depois que o golpe sai, andar só corta o fim da
@@ -147,6 +159,22 @@ monstro manda atacar. O cartão do herói tem os botões **Automático** e **Gru
 A câmera fica sempre de cima e de longe (estilo top-down, inclinada 60 graus) e acompanha o herói em qualquer ponto do
 mapa, inclusive nas bordas. A roda do mouse só afasta ou aproxima dentro dessa faixa de longe.
 
+### Corpos sólidos sem prisão
+
+O herói não atravessa monstro de passagem: encostou, ele escorrega pela lateral do corpo. Se ficar sem nenhuma saída
+(dois esqueletos e uma lápide, um monstro de cada lado num corredor, o canto do mapa) e continuar tentando andar,
+depois de meio segundo ele se espreme entre os corpos por 0,75 s e sai do cerco (`src/combate/anti-trap.js`).
+
+### HUD ajustável
+
+O botão **Ajustar HUD** (embaixo, ao lado de Teclas) ou a tecla **F7** abrem o modo de ajuste: cada painel (barra de
+habilidades, Controles, alvo, analisador, barra da guilda, vida do chefe, mapa, mochila, bestiário, teclas, testes,
+salvamento) ganha uma moldura. Arrastar move, puxar o canto ◢ muda o tamanho (50% a 160%) e o cadeado 🔒 trava o
+painel (travado não mexe mais). **Travar tudo**, **Restaurar padrão** e **Pronto** ficam na barra do meio; Esc também
+fecha. O lugar de cada painel fica guardado no aparelho (cada tela tem um tamanho) e nenhum painel sai da tela. O
+analisador agora abre embaixo, à esquerda, e o selo do salvamento e o botão do laboratório não cobrem mais o mapa e a
+mochila.
+
 ## Heróis
 
 São sete, cada um com nível, equipamento e regras do automático próprios. O jogo lembra o último herói usado.
@@ -155,7 +183,7 @@ só o herói que estava em uso.
 
 | Herói | Q | W | E | R (suprema) |
 |---|---|---|---|---|
-| Mago | Bola de fogo | Gelo em área | Orbes de fogo | Chuva de meteoros |
+| Mago | Bola de fogo (até 8,5 m) | Gelo em área | Orbes de fogo | Chuva de meteoros |
 | Cowboy | Tiro (seis balas, R recarrega) | Mortal | Dinamite | Olho morto |
 | Monge | Palmas (combo) | Cem palmas | Salto da palma | Corpo dourado |
 | Guerreiro | Golpe de espada (combo de 3) | Provocar | Investida | Redemoinho de aço |

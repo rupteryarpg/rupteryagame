@@ -1,0 +1,44 @@
+/* ---- lugar de fábrica dos painéis que se encavalavam ---- */
+/* selo "Progresso salvo na nuvem · Sair": sai de cima do cartão do mapa e vai para baixo, à direita, acima de Testes */
+body #rpAccountBadge{top:auto!important;bottom:66px!important;right:12px!important;padding:3px 7px!important;font-size:11px!important}
+/* botão do laboratório (só para a equipe): embaixo do Bestiário, sem cobrir a Mochila */
+body #rpGearQuick{top:176px!important;right:14px!important;padding:6px 11px!important;font-size:12px!important}
+/* analisador de caçada: embaixo, à esquerda, acima de Teclas, longe do quadro do alvo e da barra da guilda */
+body:not(.toque) #rpGAnalisador{top:auto!important;bottom:70px!important;left:12px!important;transform:none!important;width:min(320px,calc(100vw - 24px))!important}
+/* quadro do alvo: logo abaixo da barra da guilda, no centro */
+body:not(.toque) #alvoBox{top:58px}
+#rpHudBtn{position:fixed;left:118px;bottom:10px;z-index:3;min-height:50px;padding:4px 12px;display:flex;align-items:center;gap:6px;cursor:pointer;
+  border:1px solid #c9a15a;border-radius:4px;background:linear-gradient(180deg,#6a3a24,#3a1d12 55%,#24110a);color:#f5e2ba;
+  font:400 16px "Cinzel","Grenze Gotisch",Georgia,serif;letter-spacing:.04em;box-shadow:0 3px 10px #0008}
+#rpHudBtn:hover{border-color:#ffe1a1}
+#rpHudBtn:focus-visible{outline:2px solid #ffe1a1;outline-offset:2px}
+#rpHudBtn kbd{font:800 11px "Alegreya Sans",sans-serif;color:#c9b089;border:1px solid #8a6a3a;border-radius:4px;padding:0 4px}
+body.toque #rpHudBtn{left:16px;bottom:160px;min-height:34px;font-size:12px}body.toque #rpHudBtn kbd{display:none}
+body.rp-hud-editando #rpHudBtn{visibility:hidden}
+
+/* ---- modo de ajuste ---- */
+#rpHudVeu{position:fixed;inset:0;z-index:100000;background:rgba(8,6,4,.38);cursor:default}
+#rpHudBarra{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);z-index:100003;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  justify-content:center;max-width:calc(100vw - 20px);box-sizing:border-box;padding:8px 12px;border:1px solid #c9a15a;border-radius:8px;
+  background:linear-gradient(180deg,#3a2216,#22130c);color:#f5e2ba;font:600 13px "Alegreya Sans",sans-serif;box-shadow:0 6px 24px #000a}
+#rpHudBarra b{font:400 20px/1 "Grenze Gotisch",Georgia,serif;color:#ffd38a}
+#rpHudBarra span{color:#d9c39b;font-size:12px}
+#rpHudBarra button{min-height:30px;padding:3px 10px;border-radius:5px;border:1px solid #c9a15a;background:#523627;color:#fff1c9;font:700 12px "Alegreya Sans",sans-serif;cursor:pointer}
+#rpHudBarra button.prim{background:#c9a15a;color:#2a170d}
+#rpHudBarra button:focus-visible,.rp-hud-cadeado:focus-visible{outline:2px solid #ffe1a1;outline-offset:2px}
+.rp-hud-moldura{position:fixed;z-index:100001;box-sizing:border-box;border:2px dashed #ffd38a;border-radius:6px;background:rgba(255,211,138,.08);
+  cursor:move;touch-action:none;user-select:none}
+.rp-hud-moldura[hidden]{display:none}
+.rp-hud-moldura.ativa{background:rgba(255,211,138,.18);border-style:solid}
+.rp-hud-moldura.travada{border-color:#8fbf8f;border-style:solid;background:rgba(80,140,80,.10);cursor:not-allowed}
+.rp-hud-nome{position:absolute;left:-2px;top:-22px;white-space:nowrap;padding:1px 7px;border-radius:4px 4px 0 0;background:#2c1a13;border:1px solid #c9a15a;
+  color:#ffe3a6;font:700 11px "Alegreya Sans",sans-serif;pointer-events:none}
+.rp-hud-nome small{color:#c9b089;font-weight:600}
+.rp-hud-cadeado{position:absolute;right:-2px;top:-24px;width:26px;height:22px;padding:0;border-radius:4px;border:1px solid #c9a15a;background:#2c1a13;
+  font-size:12px;line-height:1;cursor:pointer}
+.rp-hud-canto{position:absolute;right:-7px;bottom:-7px;width:16px;height:16px;border-radius:3px;background:#ffd38a;border:1px solid #2c1a13;cursor:nwse-resize}
+.rp-hud-moldura.travada .rp-hud-canto{display:none}
+/* painéis que só aparecem na caçada ficam à mostra enquanto o jogador ajusta, para dar para posicionar */
+body.rp-hud-editando #alvoBox[hidden],body.rp-hud-editando #rpGAnalisador[hidden],body.rp-hud-editando #rpChefe[hidden]{display:block!important;
+  min-width:220px;min-height:46px;opacity:.75}
+@media (prefers-reduced-motion:reduce){.rp-hud-moldura{transition:none}}
