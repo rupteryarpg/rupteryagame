@@ -54,10 +54,22 @@ no weapon, no base, full body`
 | Área | Chefe | Modelo | Nível |
 |---|---|---|---|
 | 1 Estepe dos Goblins | Chefe Goblin | Goblin Bruto | 18 |
-| 2 Orla da Mata | Grande Xamã Goblin | Xamã Goblin | 25 |
+| 2 Orla da Selva | Grande Xamã Goblin | Xamã Goblin | 25 |
 | 3 Acampamento Orc | Chefe Orc | Orc | 32 |
-| 4 Mata Funda | Senhor da Guerra Orc | Orc da Marreta | 39 |
+| 4 Selva Funda | Chitara, a Leoparda | Chitara (modelo próprio) | 39 |
 | 5 Charco dos Trolls | Troll do Charco | Troll | 46 |
-| 6 Coração da Floresta | Rei Troll | Troll | 50 |
+| 6 Coração da Selva | Rei Troll | Troll | 50 |
 
 Se quiser um modelo próprio para algum chefe, use o texto do monstro com `chieftain, ornate armor, crown of bones`.
+
+## Grandes Estepes: modelos já feitos e baixados (12/12/2026)
+
+No Meshy do Guthierre, estilo polygon dos heróis, sem arma e em T-pose, Meshy 7.5, textura 2K. Baixados em GLB no
+computador dele (pasta de Downloads do Chrome):
+
+- Bonecos: Chitara (leoparda, chefe), Orc Feral Gorila, Orc Feral Leopardo, Xamã Goblin, Goblin Arqueiro, Orc e Troll.
+- Armas, à parte: lança da Chitara, clava do troll, cajado do xamã, marreta do orc, machado do orc e arco do goblin.
+
+Falta o passo do Blender (ferramentas/pipeline: reduzir para ~20 mil triângulos, textura 1K, esqueleto do jogo e as
+animações do Laboratório) e pôr cada GLB em src/modelos com a entrada no meta.json; enquanto isso o jogo usa os goblins
+pintados e maiores (patch-floresta-areas.cjs).

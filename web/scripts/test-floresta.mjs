@@ -15,14 +15,15 @@ import { ataqueDe } from '../src/combate/poder.js';
 
 const AREAS = FLORESTA.areas;
 const mapa = id => JSON.parse(readFileSync(new URL(`../src/dados/mapa_${id}.json`, import.meta.url), 'utf8'));
-const NOVOS = ['GoblinXama', 'Orc', 'OrcMarreta', 'Troll'];
+const NOVOS = ['GoblinXama', 'Orc', 'OrcMarreta', 'Troll', 'GoblinArqueiro', 'FeralLeopardo', 'FeralGorila', 'Chitara'];
 
 test('tabela: 6 áreas em sequência, níveis subindo de 10 a 50, cada uma com chefe', () => {
   assert.equal(AREAS.length, 6);
   assert.deepEqual(AREAS.map(a => a.mapa), ['floresta1', 'floresta2', 'floresta3', 'floresta4', 'floresta5', 'floresta6']);
   assert.equal(AREAS[0].niveis[0], 10); assert.equal(AREAS.at(-1).niveis[1], 50);
   for (let i = 1; i < AREAS.length; i++) assert.equal(AREAS[i].niveis[0], AREAS[i - 1].niveis[1] + 1, 'faixas encostadas');
-  assert.deepEqual(AREAS[0].monstros, ['Goblin', 'GoblinFacas'], 'a entrada é a estepe dos goblins');
+  assert.deepEqual(AREAS[0].monstros, ['Goblin', 'GoblinFacas', 'GoblinArqueiro'], 'a entrada é a estepe dos goblins');
+  assert.equal(AREAS[3].chefe.tipo, 'Chitara', 'a chefe da Selva Funda é a Chitara');
   assert.ok(AREAS.at(-1).chefe.final);
   for (const a of AREAS) {
     assert.deepEqual([...FAIXAS_MAPAS[a.mapa]], a.niveis, 'faixa do mapa ' + a.mapa);
@@ -43,6 +44,8 @@ test('monstros novos: perfil, especial, família e afinidades; orc e troll mais 
   }
   const n = 40, vida = t => calcularInimigo(t, n).vida;
   assert.ok(vida('Troll') > vida('OrcMarreta') && vida('OrcMarreta') > vida('Orc') && vida('Orc') > vida('GoblinXama'));
+  assert.ok(vida('FeralGorila') > vida('FeralLeopardo') && vida('GoblinArqueiro') < vida('Goblin') * 1.2, 'o gorila é o tanque; o arqueiro é frágil');
+  assert.equal(ESPECIAIS.GoblinArqueiro.tipo, 'bleed'); assert.equal(ESPECIAIS.FeralLeopardo.tipo, 'leap'); assert.equal(ESPECIAIS.Chitara.tipo, 'bleed');
 });
 
 test('mapas: portais pelas laterais, chegada segura, pontos de monstro da área e chefe no covil', () => {
@@ -57,7 +60,9 @@ test('mapas: portais pelas laterais, chegada segura, pontos de monstro da área 
     if (p('portao')) assert.ok(p('portao').x > 20, 'leste');
     assert.ok(dentro(m.inicio[0], m.inicio[1]));
     assert.equal(m.chefe.tipo, a.chefe.tipo); assert.equal(m.chefe.nivel, a.chefe.nivel); assert.ok(dentro(m.chefe.x, m.chefe.z));
-    assert.ok(m.tendas.length >= 14, 'pontos de monstro suficientes em ' + a.mapa);
+    assert.ok(m.tendas.length >= 12, 'pontos de monstro suficientes em ' + a.mapa);
+    for (const t of m.tendas) { assert.ok(t.bando.length >= 1 && t.bando.length <= 2, 'bando de 2 ou 3'); for (const b of t.bando) assert.ok(a.monstros.includes(b), `${b} no bando em ${a.mapa}`); }
+    if (p('portao')) assert.ok(p('portao').gatilho && !m.itens.some(e => e.p === 'SM_Bld_Portal_01' && e.x > 20), 'trilha aberta para a próxima área, sem arco');
     const cidade = p('cidade');
     for (const t of m.tendas) {
       assert.ok(a.monstros.includes(t.tipo), `${t.tipo} não mora em ${a.mapa}`);
@@ -88,7 +93,7 @@ test('progresso da Floresta separado do Cemitério; o chefe abre a próxima áre
   assert.equal(R.andarDoMapa('floresta1'), null, 'andares continuam só do Cemitério');
   const M = R.configurarMapas({floresta:{}, catacumba:{}});
   assert.equal(M.floresta, undefined, 'a Floresta pequena antiga sai');
-  for (const a of AREAS) { assert.deepEqual(M[a.mapa].kits, ['FlorestaKit']); assert.deepEqual(M[a.mapa].inimigos, a.monstros); }
+  for (const a of AREAS) { assert.deepEqual(M[a.mapa].kits, ['FlorestaKit', 'CemiterioKit', 'CidadeKit']); assert.deepEqual(M[a.mapa].inimigos, a.monstros); }
 });
 
 test('guilda: caçadas da Floresta no balcão, trancadas até o chefe da área anterior', () => {
@@ -115,6 +120,7 @@ test('jogo montado: mapas, monstros e modelo provisório no main.js', () => {
   for (const a of AREAS) assert.ok(main.includes(`${a.mapa}:() => import('./dados/mapa_${a.mapa}.json')`));
   for (const t of NOVOS) assert.ok(main.includes(`INIMIGOS.${t} = {`));
   assert.ok(main.includes('tipo || t.tipo || sortearGoblin()'));
+  assert.ok(main.includes('for (const b of t.bando || [])'), 'o ponto solta o bando');
   assert.ok(main.includes('rpAreaDoMapa(id).chefe.tipo]'), 'o modelo do chefe da área é carregado');
 });
 
@@ -134,6 +140,6 @@ test('servidor: viaja para a estepe, a área 2 abre com o chefe e o saque segue 
   [E, r] = um(E, {t:'viajar', mapa:'floresta2'}); assert.equal(r.ok, true);
 });
 
-test('os monstros da Floresta atacam com Corte ou Impacto', () => {
-  for (const a of AREAS) for (const t of [...a.monstros, a.chefe.tipo]) assert.ok(['Slash', 'Impact'].includes(ataqueDe(t)), 'ataque de ' + t);
+test('os monstros da Floresta atacam com Corte ou Impacto; o arqueiro, com Perfuração', () => {
+  for (const a of AREAS) for (const t of [...a.monstros, a.chefe.tipo]) assert.ok((t === 'GoblinArqueiro' ? ['Pierce'] : ['Slash', 'Impact']).includes(ataqueDe(t)), 'ataque de ' + t);
 });

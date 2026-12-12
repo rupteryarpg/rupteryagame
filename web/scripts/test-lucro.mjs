@@ -12,9 +12,9 @@ import * as D from '../servidor/dados.gerados.js';
 
 const MONSTROS = [...new Set(ANDARES.flatMap(a => a.monstros))];
 
-test('catálogo: 24 itens de material, com preço, ícone no atlas próprio e texto', () => {
+test('catálogo: 30 itens de material, com preço, ícone no atlas próprio e texto', () => {
   const ids = Object.keys(L.ITENS_LUCRO);
-  assert.equal(ids.length, 24);
+  assert.equal(ids.length, 30);
   const atlas = JSON.parse(readFileSync(new URL('../src/dados/lucro.json', import.meta.url), 'utf8'));
   const mat = JSON.parse(readFileSync(new URL('../src/dados/materiais.json', import.meta.url), 'utf8'));
   assert.ok(existsSync(new URL('../src/lucro.webp', import.meta.url)));
@@ -24,7 +24,7 @@ test('catálogo: 24 itens de material, com preço, ícone no atlas próprio e te
     assert.ok(['comum', 'incomum', 'raro', 'epico', 'lendario'].includes(it.rar), id);
     assert.ok(L.PRECO_LUCRO[id] > 0, id); assert.ok(atlas.idx[it.ic] != null || mat.idx[it.ic] != null, 'ícone fora do atlas: ' + it.ic);
   }
-  assert.equal(Object.keys(atlas.idx).length, 26, 'material e elixires'); assert.ok(atlas.cols * atlas.rows >= 26);
+  assert.equal(Object.keys(atlas.idx).length, 32, 'material, elixires e Grandes Estepes'); assert.ok(atlas.cols * atlas.rows >= 32);
   for (const it of Object.values(AQ.ELIXIRES)) assert.ok(atlas.idx[it.ic] != null, 'elixir sem ícone: ' + it.ic);
   const I = L.itensDeLucro({}); assert.equal(I.dente_vampiro.nome, 'Dente de Vampiro'); assert.equal(I.dente_vampiro.preco, undefined, 'o preço fica fora do item');
 });

@@ -1,7 +1,9 @@
-"""Floresta dos Goblins, Orcs e Trolls: seis áreas ligadas pelas laterais (src/floresta/tabela.js diz os níveis, os
-monstros e os chefes). Em cada área: o portal da guilda no sul (chegada), a passagem de volta para a área anterior no
-oeste e o portão para a próxima no leste, trancado até o chefe da área cair. Quanto mais longe da chegada (para o norte
-e para o leste), mais fortes os monstros. Não usa o Blender: só as peças do FlorestaKit (mesmo apoio dos outros mapas).
+"""Grandes Estepes (goblins, orcs ferais e trolls): seis áreas ligadas pelas laterais (src/floresta/tabela.js diz os níveis, os
+monstros e os chefes). Em cada área: o portal da guilda no sul (chegada), a trilha de volta para a área anterior no
+oeste e a trilha para a próxima no leste, fechada até o chefe da área cair. As trilhas laterais não têm arco: a caçada
+segue mata adentro pela beira do mapa. Quanto mais longe da chegada (para o norte e para o leste), mais fortes os
+monstros, e cada ponto solta um bando de 2 ou 3. Cara de selva: capim do Cemitério, carvalhos e moitas floridas da
+Cidade, samambaias e cogumelos. Não usa o Blender: só as peças do FlorestaKit, do CemiterioKit e do CidadeKit.
 
 Uso: python3 mapa_floresta_areas.py  -> grava web/src/dados/mapa_floresta1.json ... mapa_floresta6.json
 Coordenadas do three.js (x leste, z sul). Área jogável: |x| <= 32, |z| <= 22."""
@@ -22,16 +24,20 @@ def tabela():
 
 
 # temas: o que cada área tem de cenário (quanto mais fundo, mais fechada a mata)
+# capim: quanto do chão é capim (o resto é chão de mata, mais escuro); flores: moitas floridas; selva: carvalhos e mata
 TEMAS = {
-    'estepe': dict(arvores=10, pedras=14, tendas=5, palicada=False, mato=0.3, fogo=1, troncos=4),
-    'orla': dict(arvores=26, pedras=8, tendas=4, palicada=False, mato=0.45, fogo=1, troncos=6, caldeirao=True),
-    'acampamento': dict(arvores=18, pedras=6, tendas=6, palicada=True, mato=0.4, fogo=2, troncos=5),
-    'mata': dict(arvores=46, pedras=8, tendas=0, palicada=False, mato=0.65, fogo=1, troncos=10),
-    'charco': dict(arvores=30, pedras=22, tendas=0, palicada=False, mato=0.55, fogo=1, troncos=12, ossos=8),
-    'coracao': dict(arvores=40, pedras=12, tendas=2, palicada=True, mato=0.6, fogo=2, troncos=8, ossos=6),
+    'estepe': dict(arvores=12, pedras=14, tendas=5, palicada=False, mato=0.5, fogo=1, troncos=4, capim=0.85, flores=10, selva=0.3),
+    'orla': dict(arvores=34, pedras=8, tendas=4, palicada=False, mato=0.9, fogo=1, troncos=6, caldeirao=True, capim=0.65, flores=12, selva=0.6),
+    'acampamento': dict(arvores=24, pedras=6, tendas=6, palicada=True, mato=0.7, fogo=2, troncos=5, capim=0.5, flores=4, selva=0.5),
+    'mata': dict(arvores=60, pedras=8, tendas=0, palicada=False, mato=1.4, fogo=1, troncos=10, capim=0.35, flores=8, selva=0.85),
+    'charco': dict(arvores=40, pedras=22, tendas=0, palicada=False, mato=1.1, fogo=1, troncos=12, ossos=8, capim=0.2, flores=2, selva=0.7),
+    'coracao': dict(arvores=54, pedras=12, tendas=2, palicada=True, mato=1.3, fogo=2, troncos=8, ossos=6, capim=0.25, flores=6, selva=0.9),
 }
 ARVORES = ['SM_Env_Tree_Pine_Big_01', 'SM_Env_Tree_Pine_Big_02', 'SM_Env_Tree_Forest_01', 'SM_Env_Tree_Birch_01']
-RAIO_ARVORE = {'SM_Env_Tree_Pine_Big_01': .45, 'SM_Env_Tree_Pine_Big_02': .45, 'SM_Env_Tree_Forest_01': .5, 'SM_Env_Tree_Birch_01': .3}
+SELVA = ['SM_Env_Tree_Oak_01', 'SM_Env_Tree_Oak_02', 'SM_Env_Tree_Forest_01']
+RAIO_ARVORE = {'SM_Env_Tree_Pine_Big_01': .45, 'SM_Env_Tree_Pine_Big_02': .45, 'SM_Env_Tree_Forest_01': .5, 'SM_Env_Tree_Birch_01': .3,
+               'SM_Env_Tree_Oak_01': .5, 'SM_Env_Tree_Oak_02': .5}
+CAPIM = ['SM_Env_Ground_Grass_01', 'SM_Env_Ground_Grass_02', 'SM_Env_Ground_Grass_03', 'SM_Env_Ground_Grass_04', 'SM_Env_Ground_Grass_05']
 
 
 def gerar(area, total):
@@ -53,10 +59,19 @@ def gerar(area, total):
     if n < total:
         portais.append(dict(id='portao', x=30.4, z=0.0, r=-P2, destino=f'floresta{n + 1}', chefe=True))
     for p in portais:
-        M.put('SM_Bld_Portal_01', p['x'], p['z'], p['r'])
-        for sx in (-1, 1):
-            M.circle(p['x'], p['z'], p['r'], 0.36, sx * 1.29, 0.0)
-            M.circle(p['x'], p['z'], p['r'], 0.2, sx * 1.62, -1.05)
+        if p['id'] == 'cidade':
+            M.put('SM_Bld_Portal_01', p['x'], p['z'], p['r'])
+            for sx in (-1, 1):
+                M.circle(p['x'], p['z'], p['r'], 0.36, sx * 1.29, 0.0)
+                M.circle(p['x'], p['z'], p['r'], 0.2, sx * 1.62, -1.05)
+        else:
+            # trilha aberta na beira do mapa: um totem de cada lado e a névoa da passagem atravessando a trilha
+            p['x'] = 31.2 if p['x'] > 0 else -31.2
+            p['gatilho'] = dict(x=p['x'], z=0.0, hw=1.1, hd=2.3)
+            p['porta'] = dict(hw=2.4, z0=0.0, za=2.2)
+            for sz in (-1, 1):
+                M.put('SM_Prop_Goblin_Totem_01', p['x'], sz * 3.0, rnd.uniform(-.3, .3))
+                M.circle(p['x'], sz * 3.0, 0, 0.42)
         reservar(p['x'], p['z'], 4.5)
 
     # ---------------- trilhas de terra: da chegada ao centro, do oeste ao centro e do centro ao portão
@@ -74,8 +89,8 @@ def gerar(area, total):
                 caminho.add((x + dx if abs(x1 - x0) < abs(z1 - z0) else x, z + dx if abs(x1 - x0) >= abs(z1 - z0) else z))
     trilha((0, 18), centro)
     if n > 1:
-        trilha((-28, 0), centro)
-    trilha(centro, (28, 0) if n < total else (0, -16))
+        trilha((-32, 0), centro)
+    trilha(centro, (32, 0) if n < total else (0, -16))
     for (x, z) in caminho:
         if abs(x) <= LX and abs(z) <= LZ:
             M.tile('SM_Env_Forest_Dirt_01', x, z)
@@ -167,7 +182,7 @@ def gerar(area, total):
                 return x, z
         return None
     # ---------------- pontos de onde os monstros saem: moitas espalhadas (e as tendas); mais fundo, mais forte
-    for k in range(18 - len(spawns)):
+    for k in range(13 - len(spawns)):
         r = solto('SM_Env_Bush_Forest_01', 0.5, ((-LX + 3, LX - 3), (-LZ + 3, LZ - 6)), 1.0, 1.2, colide=False, folga=1.6)
         if not r:
             continue
@@ -177,7 +192,10 @@ def gerar(area, total):
         spawns.append(dict(x=x, z=z, r=rot, sx=sx, sz=sz))
     faixas_borda = [((-LX + 1, LX - 1), (-LZ + 1, -14)), ((-LX + 1, -25), (-14, 14)), ((25, LX - 1), (-14, 14))]
     for k in range(tema['arvores']):
-        p = ARVORES[k % len(ARVORES)] if area['tema'] != 'orla' else ARVORES[(k % 2) * 3]
+        if rnd.random() < tema['selva']:
+            p = SELVA[k % len(SELVA)]
+        else:
+            p = ARVORES[k % len(ARVORES)] if area['tema'] != 'orla' else ARVORES[(k % 2) * 3]
         solto(p, RAIO_ARVORE[p], faixas_borda[k % 3], folga=1.4)
     # no meio, só bétulas finas (e longe do sul, para não tapar o herói)
     for k in range(tema['arvores'] // 4):
@@ -193,8 +211,11 @@ def gerar(area, total):
     for k in range(tema.get('ossos', 2)):
         solto('SM_Prop_Bone_Pile_01', 0.6, ((-LX + 2, LX - 2), (-LZ + 2, LZ - 2)), colide=False)
     for k in range(int(40 * tema['mato'])):
-        solto('SM_Env_Stump_Forest_01' if k % 7 == 0 else 'SM_Env_Mushrooms_01' if k % 3 == 0 else 'SM_Env_Fern_01', 0.3,
-              ((-LX + 1, LX - 1), (-LZ + 1, LZ - 1)), 0.8, 1.2, colide=False, folga=0.2)
+        p = ('SM_Env_Stump_Forest_01' if k % 9 == 0 else 'SM_Env_Mushrooms_01' if k % 5 == 0 else 'SM_Env_Bush_01' if k % 4 == 0
+             else 'SM_Env_Fern_01')
+        solto(p, 0.3, ((-LX + 1, LX - 1), (-LZ + 1, LZ - 1)), 0.8, 1.3, colide=False, folga=0.2)
+    for k in range(tema['flores']):
+        solto('SM_Env_Bush_Flowers_01', 0.4, ((-LX + 1, LX - 1), (-LZ + 1, LZ - 2)), 0.9, 1.2, colide=False, folga=0.4)
 
     lo, hi = area['niveis']
     passo = (hi - lo + 1) / 3
@@ -212,8 +233,12 @@ def gerar(area, total):
         k1 = max(1, len(monstros) - 1)
         pesos = [math.exp(-((i / k1) - banda / 2) ** 2 / 0.12) + 0.05 for i in range(len(monstros))]
         tipo = rnd.choices(monstros, weights=pesos)[0]
+        # o bando: 1 ou 2 companheiros (mais fundo, mais vezes 2), do mesmo tipo ou de um vizinho na lista
+        i0 = monstros.index(tipo)
+        viz = [monstros[j] for j in (i0 - 1, i0, i0 + 1) if 0 <= j < len(monstros)]
+        bando = [rnd.choice(viz) for _ in range(2 if rnd.random() < 0.3 + 0.2 * banda else 1)]
         tendas.append(dict(id=k, x=round(s['x'], 3), z=round(s['z'], 3), r=round(s['r'], 4), sx=round(s['sx'], 3), sz=round(s['sz'], 3),
-                           tipo=tipo, nivel=list(faixas[banda])))
+                           tipo=tipo, bando=bando, nivel=list(faixas[banda])))
     # garante pelo menos um ponto de cada monstro da área
     for i, t in enumerate(monstros):
         if not any(s['tipo'] == t for s in tendas) and tendas:
@@ -223,13 +248,16 @@ def gerar(area, total):
     for x in range(-LX, LX + 1, 2):
         for z in range(-LZ, LZ + 1, 2):
             if (x, z) not in M.tiles:
-                M.tile('SM_Env_Forest_Ground_02' if rnd.random() < 0.35 else 'SM_Env_Forest_Ground_01', x, z)
+                if rnd.random() < tema['capim']:
+                    M.tile(CAPIM[rnd.randrange(len(CAPIM))], x, z)
+                else:
+                    M.tile('SM_Env_Forest_Ground_02' if rnd.random() < 0.35 else 'SM_Env_Forest_Ground_01', x, z)
     for x in range(-FX, FX + 1, 2):
         for z in range(-FZ, FZ + 1, 2):
             if abs(x) <= LX and abs(z) <= LZ:
                 continue
             M.out_tile('SM_Env_Forest_Ground_Far_01', x, z)
-    fora = ['SM_Env_Tree_Pine_Big_01', 'SM_Env_Tree_Pine_Big_02', 'SM_Env_Tree_Forest_01', 'SM_Env_Tree_Pine_Big_01', 'SM_Env_Tree_Birch_01']
+    fora = ['SM_Env_Tree_Oak_01', 'SM_Env_Tree_Pine_Big_02', 'SM_Env_Tree_Forest_01', 'SM_Env_Tree_Oak_02', 'SM_Env_Tree_Birch_01']
     k = 0
     for _ in range(4000):
         if k >= 150:
@@ -254,6 +282,8 @@ def gerar(area, total):
     ]
     if n > 1:
         zonas.append(dict(id='oeste', nome='Trilha de volta', x0=-LX, z0=-6, x1=-24, z1=6))
+    if n < total:
+        zonas.append(dict(id='leste', nome='Trilha mata adentro', x0=24, z0=-6, x1=LX, z1=6))
     chefe = dict(area['chefe'], x=covil[0], z=covil[1])
     return dict(nome=area['nome'], area=n, tile=2.0, limites=dict(x=LX + 0.3, z=LZ + 0.3), inicio=[0.0, 17.0, PI],
                 tiles=list(M.tiles.values()) + M.outside, itens=M.items, covas=[], tendas=tendas, portais=portais,

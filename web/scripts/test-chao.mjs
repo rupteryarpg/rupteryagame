@@ -86,7 +86,7 @@ test('kit do cemitério: o chão vem nos materiais M_Grama e M_Terra, e cada til
 });
 
 test('mapas: toda peça usada existe no kit do mapa', () => {
-  const kits = {cemiterio:['CemiterioKit'], cidade:['GuildaKit'], floresta:['FlorestaKit']};
+  const kits = {cemiterio:['CemiterioKit'], cidade:['GuildaKit'], floresta:['FlorestaKit', 'CemiterioKit', 'CidadeKit']};
   for (const f of readdirSync(new URL('../src/dados/', import.meta.url)).filter(f => /^mapa_.*\.json$/.test(f))) {
     const id = f.slice(5, -5), d = ler(f), pecas = {};
     // o ComumKit (portais) vale para todos os mapas

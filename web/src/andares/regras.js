@@ -9,7 +9,7 @@ export const AREAS_FLORESTA = FLORESTA.areas;
 // qualquer lugar de caça com chefe e portão: os andares do Cemitério e as áreas da Floresta
 export const REGIOES = {
   cemiterio:{id:'cemiterio', nome:'Cemitério', parte:'Andar', lista:ANDARES},
-  floresta:{id:'floresta', nome:'Floresta', parte:'Área', lista:AREAS_FLORESTA},
+  floresta:{id:'floresta', nome:'Grandes Estepes', parte:'Área', lista:AREAS_FLORESTA},
 };
 export function areaDoMapa(id) {
   for (const r of Object.values(REGIOES)) {
@@ -27,9 +27,9 @@ export const ehAndar = id => !!andarDoMapa(id);
 // visual de cada tema (céu, luz e cor do portal); as Catacumbas e o Cemitério continuam com o visual delas
 const TEMAS_FLORESTA = {
   estepe:{ceu:'#8fb3a0', hemi:'#e8f2d6', baixo:'#34421f', sol:'#fff0c8', forca:1.35, chao:'#3a5226', portal:'#b6ff6a'},
-  orla:{ceu:'#7fa596', hemi:'#e2f2d6', baixo:'#2c3a1f', sol:'#fff0c8', forca:1.25, chao:'#2f4a26', portal:'#b6ff6a'},
+  orla:{ceu:'#76a88c', hemi:'#dcf2cc', baixo:'#263a1a', sol:'#fff0c8', forca:1.25, chao:'#2c4a22', portal:'#b6ff6a'},
   acampamento:{ceu:'#8a8f78', hemi:'#e6dcc2', baixo:'#2e2a1c', sol:'#ffd8a0', forca:1.15, chao:'#3b4424', portal:'#ffb04a'},
-  mata:{ceu:'#4e6a5c', hemi:'#b8d0b2', baixo:'#1c2616', sol:'#d8e8c0', forca:.95, chao:'#24381d', portal:'#8cff7a'},
+  mata:{ceu:'#456c52', hemi:'#b4d6a6', baixo:'#18280f', sol:'#e0f0b8', forca:.95, chao:'#20381a', portal:'#ffcf5a'},
   charco:{ceu:'#55615a', hemi:'#a9b8a0', baixo:'#1a2018', sol:'#c8d0b0', forca:.85, chao:'#2a3320', portal:'#7affd0'},
   coracao:{ceu:'#3a4a44', hemi:'#9fb59a', baixo:'#141c12', sol:'#e0c890', forca:.8, chao:'#1f2e18', portal:'#ffd25a'},
 };
@@ -59,9 +59,9 @@ export function configurarMapas(MAPAS) {
   // a Floresta volta como um mapa grande em áreas: a estepe dos goblins na entrada e, quanto mais fundo, mais fortes
   for (const a of AREAS_FLORESTA) {
     const t = TEMAS_FLORESTA[a.tema] || TEMAS_FLORESTA.orla;
-    MAPAS[a.mapa] = {nome:a.nome, titulo:'Floresta · Área ' + a.n, kits:['FlorestaKit'], inimigos:[...a.monstros], chao:t.chao,
+    MAPAS[a.mapa] = {nome:a.nome, titulo:'Grandes Estepes · Área ' + a.n, kits:['FlorestaKit', 'CemiterioKit', 'CidadeKit'], inimigos:[...a.monstros], chao:t.chao,
       portal:t.portal, nivel:a.niveis[0], nivelMax:a.niveis[1], ceu:t.ceu, hemi:{cor:t.hemi, baixo:t.baixo, forca:.9},
-      sol:{cor:t.sol, forca:t.forca, dx:-8, dz:-9}, heroi:.8, raios:false, centro:[0, .6], maxVivos:16, monstros:[...a.niveis]};
+      sol:{cor:t.sol, forca:t.forca, dx:-8, dz:-9}, heroi:.8, raios:false, centro:[0, .6], maxVivos:20, monstros:[...a.niveis]};
   }
   return MAPAS;
 }
@@ -125,7 +125,8 @@ export const TRACOS = {
   Esqueleto:['morto-vivo'], Zumbi:['morto-vivo'], Carnical:['morto-vivo'], Necromante:['feiticeiro'],
   Vampiro:['vampiro', 'morto-vivo'],
   Goblin:['goblin'], GoblinFacas:['goblin'], GoblinBruto:['goblin'], GoblinXama:['goblin', 'feiticeiro'],
-  Orc:['orc'], OrcMarreta:['orc'], Troll:['troll'],
+  Orc:['orc'], OrcMarreta:['orc'], Troll:['troll'], GoblinArqueiro:['goblin'],
+  FeralLeopardo:['orc', 'fera'], FeralGorila:['orc', 'fera'], Chitara:['fera'],
 };
 // fator do dano contra o tipo de monstro, pelas propriedades das peças (não somam: vale a maior por traço)
 export function fatorPropriedades(props, tipo) {

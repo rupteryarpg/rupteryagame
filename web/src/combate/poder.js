@@ -66,6 +66,7 @@ export const ATAQUE_MONSTRO = Object.freeze({
   Esqueleto:'Impact', Zumbi:'Pierce', Carnical:'Slash', Necromante:'Necro', Vampiro:'Blood',
   Goblin:'Slash', GoblinFacas:'Slash', GoblinBruto:'Impact',
   GoblinXama:'Slash', Orc:'Slash', OrcMarreta:'Impact', Troll:'Impact',
+  GoblinArqueiro:'Pierce', FeralLeopardo:'Slash', FeralGorila:'Impact', Chitara:'Slash',
 });
 export const ataqueDe = tipo => ATAQUE_MONSTRO[tipo] || null;
 

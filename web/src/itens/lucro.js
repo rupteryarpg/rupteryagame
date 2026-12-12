@@ -14,6 +14,13 @@ const LISTA = {
   pagina_grimorio:M('Página de Grimório', 'incomum', 'SM_Item_Page_Grimoire_01', 22, 'Necromante', 'A runa ainda brilha. Os eruditos da guilda pagam por página.'),
   gema_alma:M('Gema da Alma', 'raro', 'SM_Item_Gem_Soul_01', 65, 'Necromante', 'Uma alma presa numa pedra. Melhor vender rápido.', 30),
   dente_vampiro:M('Dente de Vampiro', 'incomum', 'SM_Item_Fang_Vampire_01', 28, 'Vampiro', 'Ainda afiado. Os colecionadores pagam bem por um par.'),
+  // Grandes Estepes
+  flechas_goblin:M('Flechas Goblin', 'comum', 'SM_Item_Arrows_Goblin_01', 10, 'Goblin Arqueiro', 'Ponta de pedra lascada e pena de papagaio. O flecheiro da guilda reaproveita.'),
+  presa_leopardo:M('Presa de Leopardo', 'incomum', 'SM_Item_Fang_Leopard_01', 26, 'Orc Feral Leopardo', 'Curva e afiada. Os caçadores penduram no pescoço como amuleto.'),
+  pele_onca:M('Pele de Onça', 'raro', 'SM_Item_Pelt_Jaguar_01', 60, 'Orc Feral Leopardo', 'Pintada de dourado e preto. O peleiro paga bem e não pergunta.', 30),
+  pelo_gorila:M('Pelo de Gorila', 'incomum', 'SM_Item_Fur_Gorilla_01', 24, 'Orc Feral Gorila', 'Grosso como corda. Os curtumes usam para forrar armaduras.'),
+  dente_troll:M('Dente de Troll', 'incomum', 'SM_Item_Tooth_Troll_01', 30, 'Troll', 'Do tamanho de um punho, com musgo nas raízes. Os alquimistas moem.'),
+  coroa_rei_troll:M('Coroa do Rei Troll', 'lendario', 'SM_Item_Crown_Troll_01', 600, 'Rei Troll', 'Ferro torto e dentes de troll. Grande demais para qualquer cabeça.', 10),
   frasco_sangue:M('Frasco de Sangue', 'raro', 'SM_Item_Vial_Blood_01', 70, 'Vampiro', 'Safra nobre, guardada pelo próprio vampiro. Não beba.', 30),
   // materiais da forja (src/itens/forja.js): cada um protege de um tipo de ataque e cai na região onde esse tipo NÃO é o
   // forte, para quem caça lá vender para quem precisa. Os da floresta só caem quando a floresta reabrir; até lá, loja de teste.
@@ -54,7 +61,11 @@ export const SAQUE_LUCRO = Object.freeze({
   GoblinXama:[['tinta_runica', .08]],
   Orc:[['couro_orc', .1]],
   OrcMarreta:[['couro_orc', .12], ['barra_prata', .03]],
-  Troll:[['couro_orc', .1], ['barra_prata', .05]],
+  Troll:[['couro_orc', .1], ['barra_prata', .05], ['dente_troll', .14], ['coroa_rei_troll', .005]],
+  GoblinArqueiro:[['flechas_goblin', .16], ['barra_prata', .04]],
+  FeralLeopardo:[['presa_leopardo', .14], ['pele_onca', .04], ['couro_orc', .06]],
+  FeralGorila:[['pelo_gorila', .15], ['couro_orc', .1]],
+  Chitara:[['pele_onca', .3], ['presa_leopardo', .3]],
 });
 // o troféu de cada chefe, pelo número do andar
 export const TROFEUS = Object.freeze({1:'coroa_rei_esqueleto', 2:'mandibula_ancia', 3:'cranio_ritual', 4:'calice_conde', 5:'idolo_ossos',

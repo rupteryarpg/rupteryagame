@@ -36,7 +36,7 @@ test('patch dos monstros: sangue sem brilho, cura do vampiro, Sangria e saque ig
   // a lança que acerta passa o vampiro como atacante, para o rpAndares.drenar devolver vida a ele
   assert.ok(p.includes('r.sangue ? (esqs.find(q => q.id === r.dono && !q.morto) || null) : null'));
   // o servidor sorteia o saque do Vampiro como corpo a corpo (uma vez); a tela sem conta tem de fazer igual
-  assert.ok(/DISTANCIA = new Set\(\['Necromante'(, 'GoblinXama')?\]\)/.test(ler('servidor/motor.js')), 'servidor: só os de longe sem sangue (Necromante e Xamã Goblin) sorteiam duas vezes');
+  assert.ok(/DISTANCIA = new Set\(\['Necromante'(, 'GoblinXama'(, 'GoblinArqueiro')?)?\]\)/.test(ler('servidor/motor.js')), 'servidor: só os de longe sem sangue (Necromante, Xamã Goblin e Goblin Arqueiro) sorteiam duas vezes');
   assert.ok(p.includes('(this.T.distancia && !this.T.sangue) ? 2 : 1'));
   assert.ok(ler('build-lobby-aura.sh').includes('node patch-monstros.cjs'));
 });

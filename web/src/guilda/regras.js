@@ -24,10 +24,11 @@ export function cacadaLiberada(c, liberado = 1, liberadoFloresta = 1) {
 
 export const NOME_MONSTRO = {Esqueleto:'esqueletos', Goblin:'goblins', GoblinFacas:'goblins das facas', GoblinBruto:'goblins brutos',
   Zumbi:'zumbis', Carnical:'carniçais', Necromante:'necromantes', Vampiro:'vampiros', GoblinXama:'xamãs goblins', Orc:'orcs',
-  OrcMarreta:'orcs da marreta', Troll:'trolls'};
+  OrcMarreta:'orcs da marreta', Troll:'trolls', GoblinArqueiro:'goblins arqueiros', FeralLeopardo:'orcs ferais leopardo',
+  FeralGorila:'orcs ferais gorila', Chitara:'Chitara'};
 // força de cada monstro na recompensa do contrato
 const PESO = {Esqueleto:1, Goblin:1.6, GoblinFacas:1.9, GoblinBruto:3, Zumbi:2.2, Carnical:2.8, Necromante:4.5, Vampiro:6,
-  GoblinXama:3.4, Orc:4, OrcMarreta:5, Troll:6.5};
+  GoblinXama:3.4, Orc:4, OrcMarreta:5, Troll:6.5, GoblinArqueiro:2.2, FeralLeopardo:5, FeralGorila:6, Chitara:9};
 
 export const SEM_COMBATE_TELEPORTE = 60; // segundos sem ser atacado para o pergaminho de retorno funcionar
 export const CANAL_TELEPORTE = 3;        // segundos lendo o pergaminho (ser atacado cancela)

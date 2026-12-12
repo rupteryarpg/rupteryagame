@@ -48,7 +48,7 @@ const PESO_RAR = [
   [['comum', 40], ['incomum', 32], ['raro', 18], ['epico', 8.3], ['lendario', 1.4], ['conjunto', .3]],
   [['comum', 26], ['incomum', 34], ['raro', 26], ['epico', 11.2], ['lendario', 2.2], ['conjunto', .6]],
   [['comum', 12], ['incomum', 28], ['raro', 33], ['epico', 19], ['lendario', 5], ['conjunto', 3]]];
-const BRUTO = new Set(['GoblinBruto', 'OrcMarreta', 'Troll']), DISTANCIA = new Set(['Necromante', 'GoblinXama']);
+const BRUTO = new Set(['GoblinBruto', 'OrcMarreta', 'Troll', 'FeralGorila']), DISTANCIA = new Set(['Necromante', 'GoblinXama', 'GoblinArqueiro']);
 const MAPAS_GUILDA = Object.fromEntries([...A.ANDARES, ...A.AREAS_FLORESTA].map(a => [a.mapa, {nivel:a.niveis[0], nivelMax:a.niveis[1]}]));
 
 // ---------------------------------------------------------------- utilidades
