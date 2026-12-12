@@ -19,6 +19,14 @@ arquivo('src/main.js', troca => {
   // quem procura caçada pergunta para todos no lobby; a resposta volta como recado direto
   troca("  else if (tipo === 'convite') mostrarConvite(d);\n", "  else if (tipo === 'convite') mostrarConvite(d);\n  else if (tipo === 'pergunta') { if (d?.pvp) rpPvP?.direto(d); }\n");
 });
+// Conta sem acesso ao ambiente de testes: a tabela de saves de teste só aceita contas da equipe (dev ou moderador), e o
+// banco lê isso do token de login. Quando a equipe libera uma conta, o token antigo ainda não tem a marca: o jogo pede
+// um token novo e tenta de novo uma vez. Se mesmo assim for recusado, explica que falta a liberação (antes dizia que o
+// salvamento online não estava ativado).
+arquivo('src/online/account.js', troca => {
+  troca("  await load(data.user);", "  try{await load(data.user);}catch(e){if(e?.code!=='42501')throw e;await client.auth.refreshSession().catch(()=>{});try{await load(data.user);}catch(e2){if(e2?.code==='42501')e2.code='RP_TESTE_SEM_ACESSO';throw e2;}}");
+  troca("function errorText(e){if(e?.code==='PGRST205'", "function errorText(e){if(e?.code==='RP_TESTE_SEM_ACESSO')return 'Esta conta ainda não tem acesso ao ambiente de testes. Peça para a equipe liberar e depois toque em tentar de novo.';if(e?.code==='PGRST205'");
+});
 arquivo('src/online/supabase.js', troca => {
   troca("const LOBBY = 'rupterya:lobby';", "const ESPACO = 'rupterya-teste', LOBBY = ESPACO + ':lobby';");
   troca("cliente.channel('rupterya:sala:' + codigo,", "cliente.channel(ESPACO + ':sala:' + codigo,");
