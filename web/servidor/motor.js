@@ -166,6 +166,7 @@ export function completar(E) {
   E.guilda = G.completarGuilda(E.guilda); E.andares = A.completarAndares(E.andares); E.pvp = P.completarPvP(E.pvp);
   E.durabilidade ||= {}; E.cacadas ||= {}; E.stats.tipos ||= {}; E.stats.vendas ||= {n:0, ouro:0};
   E.prata = F.prataValida(E, ITENS);   // armas banhadas em prata pelo ferreiro (vendeu ou perdeu a arma: sai da lista)
+  E.props = F.propsValidas(E, ITENS);  // propriedades da forja nas peças de armadura: {id: {Blood:n, ...}}
   if (!E.efeitos || typeof E.efeitos !== 'object' || Array.isArray(E.efeitos)) E.efeitos = {};   // elixires bebidos: {id: quando acaba}
   if (!E.guilda.ofertas.length) G.gerarOfertas(E.guilda, {nivel:E.nivel[E.heroi].lv, mapas:MAPAS_GUILDA, liberado:E.andares.liberado});
   return E;
@@ -208,7 +209,7 @@ export function importar(antigo, heroi, nome) {
 export function publico(E) {
   const {_s, ...resto} = E;
   // recursos: o que este servidor sabe fazer (o jogo confere antes de contar com isso; um servidor antigo não manda)
-  return {...resto, mapaServidor:_s.mapa, perigosa:_s.perigosa, nome:_s.nome, recursos:{bolsas:true, forja:true, alquimia:true}};
+  return {...resto, mapaServidor:_s.mapa, perigosa:_s.perigosa, nome:_s.nome, recursos:{bolsas:true, forja:true, alquimia:true, propriedades:true}};
 }
 
 // a caçada Perigosa em que o personagem está (null fora dela): as bolsas de PvP são da caçada
@@ -461,6 +462,13 @@ AC.forja_prata = (E, a) => {
   const custo = F.custoPrata(ITENS[id]);
   tiraItem(E, F.BARRA, 1); E.ouro -= custo; E.prata.push(id);
   return {ok:true, custo};
+};
+// ferreiro: propriedade numa peça de armadura (Prata, Selo Rúnico, Anticorte, Anti-impacto, Antiperfuração), um nível por vez
+AC.forja_prop = (E, a) => {
+  if (!naGuilda(E)) return nao('O ferreiro fica no Salão da Guilda.');
+  E.props = F.propsValidas(E, ITENS);
+  const r = F.subirProp(ITENS, E, String(a.id || ''), String(a.p || ''));
+  return r.ok ? {ok:true, nivel:r.nivel, custo:r.custo} : nao(r.msg);
 };
 // alquimista (balcão de Poções): material de monstro + taxa = elixir na mochila
 AC.alquimia = (E, a) => {

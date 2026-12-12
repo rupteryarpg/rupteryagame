@@ -10,7 +10,6 @@ import { itensDePrata } from '../src/andares/regras.js';
 import { ANEL_BENCAO } from '../src/bestiario.js';
 import { itensDeLucro, PRECO_LUCRO } from '../src/itens/lucro.js';
 import { itensDeAlquimia, PRECO_ALQUIMIA } from '../src/itens/alquimia.js';
-import { itensDeMaterial } from '../src/combate/poder.js';
 
 const raiz = new URL('..', import.meta.url);
 const main = readFileSync(new URL('src/main.js', raiz), 'utf8');
@@ -27,7 +26,6 @@ const ITENS = avaliar(bloco('const ITENS = {'));
 itensDePrata(ITENS);
 itensDeLucro(ITENS);   // saque para vender (dente de vampiro, troféus dos chefes...) e a barra de prata do ferreiro
 itensDeAlquimia(ITENS);   // elixires do alquimista (resistência mágica, pele de osso...)
-itensDeMaterial(ITENS);   // peças de Prata Lunar, Aço Temperado e Rúnico (resistência por tipo de ataque dos monstros)
 prepararEquipamentos(ITENS);
 const EQUIPAVEIS = Object.keys(ITENS).filter(k => ITENS[k].idBase === k);
 const ARMAS_INICIAIS = avaliar(pers.slice(pers.indexOf('export const ARMAS_INICIAIS = {') + 'export const ARMAS_INICIAIS = '.length, pers.indexOf('};', pers.indexOf('export const ARMAS_INICIAIS')) + 1));

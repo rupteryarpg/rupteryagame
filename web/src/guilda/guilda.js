@@ -21,11 +21,11 @@ export function criarGuilda(api) {
 
   // armadura vestida contra os ataques do andar (src/combate/poder.js): + protege, − apanha mais
   function linhaMaterial(monstros) {
-    const pecas = (api.armaduras?.() || []).filter(id => (api.durabilidade?.(id) ?? 100) > 0).map(id => api.itens?.[id]).filter(Boolean);
+    const pecas = (api.armaduras?.() || []).filter(id => (api.durabilidade?.(id) ?? 100) > 0 && api.itens?.[id]);
     const tipos = [...new Set((monstros || []).map(rpPoder.ataqueDe).filter(Boolean))].map(t => rpPoder.TIPOS_ATAQUE[t]);
     if (!tipos.length) return '';
-    const v = rpPoder.combinacaoAndar(rpPoder.resistencias(pecas), monstros);
-    const txt = v > 0 ? `sua armadura protege ${v}%` : v < 0 ? `sua armadura deixa passar ${-v}% a mais` : 'sua armadura não muda nada aqui';
+    const v = rpPoder.combinacaoAndar(rpPoder.resistencias(pecas, api.save()?.props, api.itens), monstros);
+    const txt = v > 0 ? `sua armadura protege ${v}%` : 'sua armadura ainda não tem propriedade contra eles';
     return `<small class="rp-g-obs rp-mat-andar ${v > 0 ? 'bom' : v < 0 ? 'ruim' : ''}">Ataques: ${esc(tipos.join(', '))} · ${txt}</small>`;
   }
 

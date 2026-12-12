@@ -1,6 +1,6 @@
-// Itens de lucro: o que os monstros e os chefes deixam para vender, e a Barra de Prata, que o ferreiro usa para banhar
-// a arma em prata (forja.js). Vários também entram nas receitas do alquimista (alquimia.js). Usado pelo jogo (src/main.js, via patch-lucro.cjs) e pelo servidor (servidor/motor.js e
-// servidor/gerar-dados.mjs). Os ícones ficam num atlas próprio: src/lucro.webp + src/dados/lucro.json.
+// Itens de lucro: o que os monstros e os chefes deixam para vender, e os materiais da forja (Barra de Prata, Placa de
+// Osso, Couro de Carniçal, Tinta Rúnica e Couro de Orc), que o ferreiro usa nas propriedades (forja.js). Vários também entram nas receitas do alquimista (alquimia.js). Usado pelo jogo (src/main.js, via patch-lucro.cjs) e pelo servidor (servidor/motor.js e
+// servidor/gerar-dados.mjs). Os ícones ficam em src/lucro.webp + src/dados/lucro.json; os SM_Mat_ em src/materiais.webp.
 const M = (nome, rar, ic, preco, de, txt, pilha = 50) => ({nome, tipo:'material', rar, ic, pilha, lucro:true, de, preco, txt});
 const LISTA = {
   // monstros comuns
@@ -15,8 +15,18 @@ const LISTA = {
   gema_alma:M('Gema da Alma', 'raro', 'SM_Item_Gem_Soul_01', 65, 'Necromante', 'Uma alma presa numa pedra. Melhor vender rápido.', 30),
   dente_vampiro:M('Dente de Vampiro', 'incomum', 'SM_Item_Fang_Vampire_01', 28, 'Vampiro', 'Ainda afiado. Os colecionadores pagam bem por um par.'),
   frasco_sangue:M('Frasco de Sangue', 'raro', 'SM_Item_Vial_Blood_01', 70, 'Vampiro', 'Safra nobre, guardada pelo próprio vampiro. Não beba.', 30),
-  barra_prata:M('Barra de Prata', 'raro', 'SM_Item_Ingot_Silver_01', 45, 'Vampiro',
-    'Prata pura. O ferreiro do Salão da Guilda usa uma barra para banhar uma arma em prata: +20% de dano contra vampiros.', 30),
+  // materiais da forja (src/itens/forja.js): cada um protege de um tipo de ataque e cai na região onde esse tipo NÃO é o
+  // forte, para quem caça lá vender para quem precisa. Os da floresta só caem quando a floresta reabrir; até lá, loja de teste.
+  placa_osso:M('Placa de Osso', 'incomum', 'SM_Mat_PlacaOsso_01', 18, 'Esqueleto',
+    'Osso grosso, lixado em placa. O ferreiro prende por dentro da armadura: Anticorte, contra lâmina e garra.', 50),
+  couro_carnical:M('Couro de Carniçal', 'incomum', 'SM_Mat_CouroCarnical_01', 18, 'Carniçal',
+    'Duro como sola e não rasga. O ferreiro forra a armadura com ele: Anti-impacto, contra porrete e pancada.', 50),
+  barra_prata:M('Barra de Prata', 'raro', 'SM_Item_Ingot_Silver_01', 45, 'Goblin',
+    'Prata que os goblins da floresta arrancam das minas. O ferreiro banha uma arma (+20% de dano contra vampiros) ou dá a uma peça de armadura a propriedade Prata, contra o sangue dos vampiros.', 50),
+  tinta_runica:M('Tinta Rúnica', 'raro', 'SM_Mat_TintaRunica_01', 40, 'Goblin das Facas',
+    'Os goblins pintam o rosto com ela para o feitiço escorregar. O ferreiro desenha selos na armadura: Selo Rúnico, contra necromancia.', 50),
+  couro_orc:M('Couro de Orc', 'incomum', 'SM_Mat_CouroOrc_01', 22, 'Goblin Bruto',
+    'Grosso de verdade. O ferreiro costura por cima da armadura: Antiperfuração, contra mordida e flecha.', 50),
   // troféus dos chefes (um por andar)
   coroa_rei_esqueleto:M('Coroa do Rei Esqueleto', 'epico', 'SM_Item_Crown_Bone_01', 120, 'Rei Esqueleto', 'Enferrujada, mas é coroa. Troféu do 1º andar.', 10),
   mandibula_ancia:M('Mandíbula do Ancião', 'epico', 'SM_Item_Jaw_Elder_01', 170, 'Carniçal Ancião', 'Ainda tenta morder quem encosta. Troféu do 2º andar.', 10),
@@ -32,11 +42,15 @@ export const ITENS_LUCRO = Object.freeze(LISTA);
 export const PRECO_LUCRO = Object.freeze(Object.fromEntries(Object.entries(LISTA).map(([id, it]) => [id, it.preco])));
 // chance de cada item por abate, por monstro (antes do fator de nível e do bônus da Perigosa)
 export const SAQUE_LUCRO = Object.freeze({
-  Esqueleto:[['cranio_rachado', .16], ['dente_ouro', .03]],
+  Esqueleto:[['cranio_rachado', .16], ['dente_ouro', .03], ['placa_osso', .08]],
   Zumbi:[['carne_podre', .18], ['olho_zumbi', .05]],
-  Carnical:[['garra_carnical', .16], ['coracao_seco', .05]],
+  Carnical:[['garra_carnical', .16], ['coracao_seco', .05], ['couro_carnical', .08]],
   Necromante:[['po_necromante', .2], ['pagina_grimorio', .15], ['gema_alma', .04]],
-  Vampiro:[['dente_vampiro', .15], ['frasco_sangue', .04], ['barra_prata', .05]],
+  Vampiro:[['dente_vampiro', .15], ['frasco_sangue', .04]],
+  // floresta (fechada por enquanto): os materiais que protegem de quem ataca no cemitério
+  Goblin:[['barra_prata', .06]],
+  GoblinFacas:[['tinta_runica', .06]],
+  GoblinBruto:[['couro_orc', .08]],
 });
 // o troféu de cada chefe, pelo número do andar
 export const TROFEUS = Object.freeze({1:'coroa_rei_esqueleto', 2:'mandibula_ancia', 3:'cranio_ritual', 4:'calice_conde', 5:'idolo_ossos',
@@ -48,13 +62,12 @@ export function itensDeLucro(ITENS) {
   return ITENS;
 }
 // o que cai de um abate: cada item da tabela do monstro com a chance dele (o chefe rola 3 vezes mais); o chefe sempre
-// deixa o troféu do andar e, se for vampiro, uma barra de prata. chance = fator de nível × bônus da Perigosa.
+// deixa o troféu do andar. chance = fator de nível × bônus da Perigosa.
 export function saqueDeLucro(tipo, {chefe = false, andar = 0, chance = 1, rng = Math.random} = {}) {
   const c = Math.max(0, Number(chance) || 0), out = [];
   for (const [id, p] of SAQUE_LUCRO[tipo] || []) if (rng() < Math.min(1, p * c * (chefe ? 3 : 1))) out.push(id);
   if (chefe && rng() < Math.min(1, c)) {
     if (TROFEUS[andar]) out.push(TROFEUS[andar]);
-    if (tipo === 'Vampiro' && !out.includes('barra_prata')) out.push('barra_prata');
   }
   return out;
 }

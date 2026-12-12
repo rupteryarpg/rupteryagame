@@ -1,13 +1,13 @@
-// Poder do personagem e materiais de armadura: regras puras, sem DOM nem three.js (testadas em scripts/test-poder.mjs).
+// Poder do personagem e propriedades de armadura: regras puras, sem DOM nem three.js (testadas em scripts/test-poder.mjs).
 //
 // PODER: um número só, somado, que o jogador consegue conferir.
 //   poder = 30 por nível + pontos de cada atributo vindo de itens, conjuntos, pet e elixires.
 //   Cada item mostra quanto soma (poderItem). A resistência dos materiais NÃO entra no poder: só vale na hunt certa.
 //
-// MATERIAIS: cada monstro ataca com um tipo (Corte, Impacto, Perfuração, Necro, Sangue). As peças de armadura de um
-// material (cabeça, peito, pernas e pés) protegem mais de um tipo e menos de outro; o peso de cada peça é o mesmo da
-// armadura (peito vale mais que pés), e as quatro juntas dão o valor cheio. Com as 4 peças do mesmo material vale o
-// bônus de conjunto do material.
+// PROPRIEDADES: cada monstro ataca com um tipo (Corte, Impacto, Perfuração, Necro, Sangue). O ferreiro põe nas peças
+// de armadura propriedades contra esses tipos (Prata, Selo Rúnico, Anticorte, Anti-impacto, Antiperfuração), nível 1 a 3;
+// o peso de cada peça é o mesmo da armadura (peito vale mais que pés). Com as 4 peças vestidas com a mesma propriedade,
+// algumas dão um bônus a mais.
 import { calcularAtributos, BASE_HEROI } from './atributos.js';
 
 export const PODER_POR_NIVEL = 30;
@@ -59,7 +59,7 @@ export const limitePoder = (media, membros = 1) => {
   return Math.round((LIMITE_PODER_FIXO + LIMITE_PODER_PCT * Math.max(0, num(media)) / m) * m);
 };
 
-// ---- tipos de ataque dos monstros e materiais de armadura
+// ---- tipos de ataque dos monstros e propriedades de armadura
 export const TIPOS_ATAQUE = Object.freeze({Slash:'Corte', Impact:'Impacto', Pierce:'Perfuração', Necro:'Necro', Blood:'Sangue'});
 export const COR_ATAQUE = Object.freeze({Slash:'#e1e9f6', Impact:'#d4bfa7', Pierce:'#f1d6a3', Necro:'#9dffcf', Blood:'#ff6b6b'});
 export const ATAQUE_MONSTRO = Object.freeze({
@@ -68,51 +68,39 @@ export const ATAQUE_MONSTRO = Object.freeze({
 });
 export const ataqueDe = tipo => ATAQUE_MONSTRO[tipo] || null;
 
-export const MATERIAIS = Object.freeze({
-  prata:{nome:'Prata Lunar', cor:'#dfe9ff', res:{Blood:.30, Slash:-.15, Impact:-.15},
-    quatro:'Os vampiros roubam só metade da vida.',
-    pecas:{cabeca:['Elmo de Prata Lunar', 'SM_Mat_Prata_Cabeca_01'], peito:['Couraça de Prata Lunar', 'SM_Mat_Prata_Peito_01'],
-      pernas:['Grevas de Prata Lunar', 'SM_Mat_Prata_Pernas_01'], pes:['Botas de Prata Lunar', 'SM_Mat_Prata_Pes_01']},
-    txt:'Prata batida à luz da lua. Sangue de vampiro escorre sem achar onde morder, mas amassa fácil numa pancada.'},
-  aco:{nome:'Aço Temperado', cor:'#ff9a5a', res:{Slash:.25, Impact:.25, Necro:-.15, Blood:-.15},
-    quatro:'Sangramento e infecção duram metade.',
-    pecas:{cabeca:['Elmo de Aço Temperado', 'SM_Mat_Aco_Cabeca_01'], peito:['Couraça de Aço Temperado', 'SM_Mat_Aco_Peito_01'],
-      pernas:['Coxotes de Aço Temperado', 'SM_Mat_Aco_Pernas_01'], pes:['Sabatons de Aço Temperado', 'SM_Mat_Aco_Pes_01']},
-    txt:'Placas grossas que seguram lâmina e porrete. Contra feitiço, o metal só atrapalha.'},
-  runico:{nome:'Rúnico', cor:'#7dffd0', res:{Necro:.30, Slash:-.10, Impact:-.10, Pierce:-.10},
-    quatro:'O círculo profano do necromante não tira a sua defesa.',
-    pecas:{cabeca:['Capuz Rúnico', 'SM_Mat_Runico_Cabeca_01'], peito:['Manto Rúnico', 'SM_Mat_Runico_Peito_01'],
-      pernas:['Calças Rúnicas', 'SM_Mat_Runico_Pernas_01'], pes:['Botas Rúnicas', 'SM_Mat_Runico_Pes_01']},
-    txt:'Pano bordado com selos que fecham a porta para a morte. Não para golpe nenhum.'},
+// PROPRIEDADES de forja: o ferreiro põe numa peça de armadura (cabeça, peito, pernas ou pés) uma proteção contra um
+// tipo de ataque, nível 1 a 3. Cada nível tira 10% daquele dano, pesado pela peça (peito 40%, pés 15%): as 4 peças no
+// nível 3 tiram 30%. A peça guarda o EFEITO dela (os atributos) e ganha PROPRIEDADES por cima; várias podem somar.
+// O material de cada propriedade cai em outra região (ver src/itens/lucro.js): quem caça lá vende para quem caça aqui.
+export const PROPRIEDADES_FORJA = Object.freeze({
+  Blood:{nome:'Prata', mat:'barra_prata', cor:'#dfe9ff', quatro:'Os vampiros roubam só metade da vida.'},
+  Necro:{nome:'Selo Rúnico', mat:'tinta_runica', cor:'#7dffd0', quatro:'O círculo profano do necromante não tira a sua defesa.'},
+  Slash:{nome:'Anticorte', mat:'placa_osso', cor:'#e1e9f6', quatro:null},
+  Impact:{nome:'Anti-impacto', mat:'couro_carnical', cor:'#d4bfa7', quatro:null},
+  Pierce:{nome:'Antiperfuração', mat:'couro_orc', cor:'#f1d6a3', quatro:'Sangramento e infecção duram metade.'},
 });
+export const NIVEL_MAX_PROP = 3, RES_POR_NIVEL = .10;
+// material para subir ao nível n (1, 2 ou 3): 1, +3, +6 (10 no total)
+export const MATERIAL_POR_NIVEL = Object.freeze([0, 1, 3, 6]);
 export const PESO_PECA = Object.freeze({cabeca:.18, peito:.40, pernas:.27, pes:.15});
 export const LIMITE_RES = .5;
+export const pecaComProp = it => !!PESO_PECA[it?.tipo];
 
-// Peças dos materiais: servem para todos os heróis e ganham os níveis 1 a 50 em prepararEquipamentos (como as outras).
-// Chame antes de prepararEquipamentos(ITENS).
-export function itensDeMaterial(ITENS) {
-  for (const [mat, def] of Object.entries(MATERIAIS)) {
-    for (const [tipo, [nome, ic]] of Object.entries(def.pecas)) {
-      ITENS[`mat_${mat}_${tipo}`] = {nome, tipo, rar:'raro', ic, material:mat, st:{vida:1, defesa:1}, txt:def.txt};
-    }
-  }
-  return ITENS;
-}
-
-// resistência por tipo de ataque das peças vestidas (lista de itens), limitada a ±50%
-export function resistencias(itens) {
+// props: {id do item: {Blood:n, ...}}; pecas: ids das peças vestidas que protegem. Devolve a resistência por tipo.
+export function resistencias(pecas, props, ITENS) {
   const r = {};
-  for (const it of itens || []) {
-    const def = MATERIAIS[it?.material], peso = PESO_PECA[it?.tipo];
-    if (!def || !peso) continue;
-    for (const [t, v] of Object.entries(def.res)) r[t] = (r[t] || 0) + v * peso;
+  for (const id of pecas || []) {
+    const peso = PESO_PECA[ITENS?.[id]?.tipo], p = props?.[id];
+    if (!peso || !p) continue;
+    for (const [t, n] of Object.entries(p)) if (PROPRIEDADES_FORJA[t]) r[t] = (r[t] || 0) + Math.min(NIVEL_MAX_PROP, num(n)) * RES_POR_NIVEL * peso;
   }
-  for (const t of Object.keys(r)) r[t] = Math.max(-LIMITE_RES, Math.min(LIMITE_RES, Math.round(r[t] * 1000) / 1000));
+  for (const t of Object.keys(r)) r[t] = Math.max(0, Math.min(LIMITE_RES, Math.round(r[t] * 1000) / 1000));
   return r;
 }
-export const pecasDoMaterial = (itens, mat) => (itens || []).filter(it => it?.material === mat && PESO_PECA[it.tipo]).length;
-export const temQuatro = (itens, mat) => pecasDoMaterial(itens, mat) >= 4;
-// dano recebido de um monstro depois do material da armadura
+// quantas das peças vestidas têm a propriedade (qualquer nível)
+export const pecasComProp = (pecas, props, ITENS, t) => (pecas || []).filter(id => pecaComProp(ITENS?.[id]) && num(props?.[id]?.[t]) > 0).length;
+export const temQuatro = (pecas, props, ITENS, t) => pecasComProp(pecas, props, ITENS, t) >= 4;
+// dano recebido de um monstro depois das propriedades da armadura
 export function danoComMaterial(dano, res, tipoMonstro) {
   const t = ataqueDe(tipoMonstro), r = t ? num(res?.[t]) : 0;
   if (!r || !(dano > 0)) return dano;
@@ -126,5 +114,8 @@ export function combinacaoAndar(res, monstros) {
 }
 export function textoResistencias(res) {
   return Object.entries(res || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1])
-    .map(([t, v]) => `${TIPOS_ATAQUE[t] || t} ${v > 0 ? '−' : '+'}${Math.round(Math.abs(v) * 100)}%`).join(' · ');
+    .map(([t, v]) => `${TIPOS_ATAQUE[t] || t} ${v > 0 ? '−' : '+'}${Math.round(Math.abs(v) * 1000) / 10}%`).join(' · ');
 }
+// as propriedades de uma peça, em texto: "Prata 2 · Anticorte 1"
+export const textoProps = p => Object.entries(p || {}).filter(([t, n]) => PROPRIEDADES_FORJA[t] && n > 0)
+  .map(([t, n]) => `${PROPRIEDADES_FORJA[t].nome} ${n}`).join(' · ');
