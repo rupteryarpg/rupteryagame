@@ -18,8 +18,9 @@ body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellips
  const pular=href=>q.has('antes')&&href.includes('hud-limpo');
  for(const l of doc.head.querySelectorAll('link[rel=stylesheet]'))if(!pular(l.getAttribute('href')))por(l.getAttribute('href'));
  for(const sc of doc.querySelectorAll('script[type=module][src]')){
-   const txt=await (await fetch(new URL(sc.getAttribute('src'),location.origin+'/'))).text();
-   for(const m of new Set(txt.match(/assets\/[\w.-]+\.css/g)||[]))por('/'+m);
+   const url=new URL(sc.getAttribute('src'),location.origin+'/');
+   const txt=await (await fetch(url)).text();
+   for(const m of new Set(txt.match(/[\w.\/-]+\.css(?=["'])/g)||[]))por(new URL(m,url).href);
  }
  for(const l of doc.body.querySelectorAll('link[rel=stylesheet]'))if(!pular(l.getAttribute('href')))por(l.getAttribute('href'));
  for(const l of doc.querySelectorAll('link[rel=stylesheet]'))l.remove();
