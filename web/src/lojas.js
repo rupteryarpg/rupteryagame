@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import {catalogoLoja,precoLoja,comprarLoja} from './lojas-economia.js';
 import './lojas.css';
+import {PROPRIEDADES_FORJA,PESO_PECA} from './combate/poder.js';
 export function criarLojas(api){
  const shops=[
   // balcões dentro do Salão da Guilda (o ponto de compra fica na frente de cada um)
@@ -14,9 +15,9 @@ export function criarLojas(api){
  document.body.append(layer,modal);
  const $=id=>document.getElementById(id), vec=new THREE.Vector3(), p=new THREE.Vector3();
  let active=null,pending=null,deadline=0,lastGold=null,lastClass=null,aba='comprar';
- // segunda aba de cada balcão: na Loja de Equipamentos o ferreiro (banho de prata, src/itens/forja.js), na Loja de Poções
+ // segunda aba de cada balcão: na Loja de Equipamentos o ferreiro (banho de prata e propriedades, src/itens/forja.js), na Loja de Poções
  // o alquimista (elixires, src/itens/alquimia.js)
- const ABA2={equipamentos:['forja','Forja · banho de prata',()=>!!api.forja],pocoes:['alquimia','Alquimia · elixires',()=>!!api.alquimia]};
+ const ABA2={equipamentos:['forja','Forja · propriedades',()=>!!api.forja],pocoes:['alquimia','Alquimia · elixires',()=>!!api.alquimia]};
  $('rpShopAbas').addEventListener('click',e=>{const b=e.target.closest('[data-aba]');if(!b||!active)return;aba=b.dataset.aba;$('rpShopMsg').textContent='';render();});
  for(const s of shops){
   const el=document.createElement('button');el.type='button';el.className='rp-shop-world';el.innerHTML=api.ic(s.icon)+'<span><b>'+s.nome+'</b><small>Visitar loja</small></span>';
@@ -81,37 +82,63 @@ export function criarLojas(api){
   }
  }
  // ferreiro: armas que dá para banhar em prata (a equipada e as da mochila)
+ // ferreiro: banho de prata nas armas e propriedades (nível 1 a 3) nas peças de armadura, vestidas ou na mochila
  function renderForja(){
-  const f=api.forja,save=api.save(),itens=api.itens,list=$('rpShopItems'),nb=f.barras();
+  const f=api.forja,save=api.save(),itens=api.itens,list=$('rpShopItems'),props=f.props?.()||{};
   lastGold=save.ouro;lastClass=api.classe();
   $('rpShopGold').textContent=save.ouro+' ouro';
-  $('rpShopClass').textContent='Barras de prata: '+nb;
-  $('rpShopNota').textContent='O banho vale para sempre nesta arma.';
+  $('rpShopClass').textContent=Object.values(PROPRIEDADES_FORJA).map(p=>(itens[p.mat]?.nome||p.mat)+' '+(f.qtd?f.qtd(p.mat):0)).join(' · ');
+  $('rpShopNota').textContent='Vale para sempre na peça (e nas cópias iguais dela).';
   list.replaceChildren();
   const intro=document.createElement('p');intro.className='rp-forja-intro';
-  intro.textContent='Banho de prata: uma Barra de Prata (cai dos vampiros) e um pouco de ouro. '+f.texto+' Vale contra Vampiro, Conde Vampiro e Vampira Anciã.';
+  intro.textContent='Peças de armadura ganham propriedades contra o tipo de ataque dos monstros, nível 1 a 3 (cada nível tira 10% daquele dano, pesado pela peça: o peito vale mais que os pés). O efeito da peça continua o mesmo. Armas recebem o banho de prata: '+f.texto+' Os materiais caem em outras regiões: o cemitério dá osso e couro de carniçal; a floresta dá prata, tinta rúnica e couro de orc.';
   list.append(intro);
-  const eq=f.armaEquipada(),ids=[...new Set([eq,...save.mochila.filter(x=>x&&itens[x.id]?.tipo==='arma').map(x=>x.id)].filter(Boolean))];
-  if(!ids.length){const p=document.createElement('p');p.className='rp-forja-vazio';p.textContent='Nenhuma arma equipada ou na mochila.';list.append(p);return;}
+  const vest=new Set(f.vestidas?f.vestidas():[f.armaEquipada()].filter(Boolean));
+  const serve=id=>itens[id]&&(itens[id].tipo==='arma'||PESO_PECA[itens[id].tipo]);
+  const ids=[...new Set([...vest,...save.mochila.filter(Boolean).map(x=>x.id)].filter(serve))];
+  if(!ids.length){const p=document.createElement('p');p.className='rp-forja-vazio';p.textContent='Nenhuma arma ou peça de armadura vestida ou na mochila.';list.append(p);return;}
+  const fazer=(acao)=>{
+   if(!active||!enabled()||dist(active)>1.65){close();return;}
+   const r=acao();
+   if(r.ok){api.persistir();render();}
+   $('rpShopMsg').textContent=r.msg;$('rpShopMsg').classList.toggle('erro',!r.ok);
+  };
   for(const id of ids){
-   const it=itens[id],prata=f.deprata(id),custo=f.custo(id),card=document.createElement('article');
+   const it=itens[id],arma=it.tipo==='arma',card=document.createElement('article');
+   const prata=arma&&f.deprata(id),p=props[id]||{};
    card.className='rp-shop-item rp-forja-arma '+it.rar+(prata?' prata':'');
    const icon=document.createElement('div');icon.className='rp-shop-icon';icon.innerHTML=api.ic(it.ic);
    const detail=document.createElement('div');detail.className='rp-shop-detail';
    const name=document.createElement('b');name.textContent=it.nome;
-   const sub=document.createElement('small');sub.textContent=(id===eq?'Equipada':'Na mochila')+(it.classe?' · '+it.classe:'')+(it.nivelItem?' · nível '+it.nivelItem:'');
-   const txt=document.createElement('p');txt.textContent=prata?'✦ Já é de prata: +20% de dano contra vampiros.':'Custo: 1 Barra de Prata + '+custo+' ouro.';
+   const sub=document.createElement('small');sub.textContent=(vest.has(id)?'Vestida':'Na mochila')+(it.classe?' · '+it.classe:'')+(it.nivelItem?' · nível '+it.nivelItem:'');
+   const txt=document.createElement('p');
    detail.append(name,sub,txt);
    const actions=document.createElement('div');actions.className='rp-shop-buy';
-   if(!prata){
-    const b=document.createElement('button');b.type='button';b.textContent='Banhar em prata';b.disabled=nb<1||save.ouro<custo;
-    b.title=nb<1?'Falta uma Barra de Prata (cai dos vampiros)':save.ouro<custo?'Ouro insuficiente':'Gastar 1 Barra de Prata e '+custo+' ouro';
-    b.addEventListener('click',()=>{
-     if(!active||!enabled()||dist(active)>1.65){close();return;}
-     const r=f.banhar(id);
-     if(r.ok){api.persistir();render();}
-     $('rpShopMsg').textContent=r.msg;$('rpShopMsg').classList.toggle('erro',!r.ok);
-    });actions.append(b);
+   if(arma){
+    const custo=f.custo(id),nb=f.barras();
+    txt.textContent=prata?'✦ Prata: +20% de dano contra vampiros.':'Banho de prata: 1 Barra de Prata + '+custo+' ouro.';
+    if(!prata){
+     const b=document.createElement('button');b.type='button';b.textContent='Banhar em prata';b.disabled=nb<1||save.ouro<custo;
+     b.title=nb<1?'Falta uma Barra de Prata (cai dos goblins da floresta)':save.ouro<custo?'Ouro insuficiente':'Gastar 1 Barra de Prata e '+custo+' ouro';
+     b.addEventListener('click',()=>fazer(()=>f.banhar(id)));actions.append(b);
+    }
+   }else{
+    const tem=Object.entries(p).filter(([t,n])=>PROPRIEDADES_FORJA[t]&&n>0).map(([t,n])=>PROPRIEDADES_FORJA[t].nome+' '+n);
+    txt.textContent='Propriedades: '+(tem.length?tem.join(' · '):'nenhuma ainda')+'.';
+    const box=document.createElement('div');box.className='rp-forja-props';
+    for(const [t,def] of Object.entries(PROPRIEDADES_FORJA)){
+     const n=Math.max(0,Math.min(3,Number(p[t])||0)),c=f.custoProp(id,t),b=document.createElement('button');
+     b.type='button';b.style.setProperty('--pc',def.cor);if(n)b.classList.add('tem');
+     const mat=c?(itens[c.mat]?.nome||c.mat):'';
+     b.innerHTML='<b></b><small></small>';
+     b.firstChild.textContent=def.nome+(n?' '+n:'')+(c?' → '+c.nivel:'');
+     b.lastChild.textContent=c?c.qtd+' '+mat+' + '+c.ouro+' ouro':'Nível máximo';
+     const erro=c?f.motivoProp(id,t):'Já está no nível 3.';
+     b.disabled=!!erro;b.title=erro||('Subir '+def.nome+' para o nível '+c.nivel);
+     if(c)b.addEventListener('click',()=>fazer(()=>f.subirProp(id,t)));
+     box.append(b);
+    }
+    detail.append(box);
    }
    card.append(icon,detail,actions);list.append(card);
   }

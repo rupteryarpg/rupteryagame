@@ -3,6 +3,7 @@
 // analisador de caçada e a bag save. As regras puras estão em regras.js.
 import * as THREE from 'three';
 import * as R from './regras.js';
+import * as rpPoder from '../combate/poder.js';
 import './guilda.css';
 
 const GUILDA = 'cidade'; // o id do mapa central continua 'cidade' (saves e salas antigas apontam para ele)
@@ -17,6 +18,16 @@ export function criarGuilda(api) {
   const naGuilda = () => api.mapa() === GUILDA;
   const naCacada = () => !!api.mapa() && !naGuilda() && (api.mapas[api.mapa()]?.inimigos?.length || 0) > 0;
   const convidado = () => api.online().papel === 'convidado';
+
+  // armadura vestida contra os ataques do andar (src/combate/poder.js): + protege, − apanha mais
+  function linhaMaterial(monstros) {
+    const pecas = (api.armaduras?.() || []).filter(id => (api.durabilidade?.(id) ?? 100) > 0 && api.itens?.[id]);
+    const tipos = [...new Set((monstros || []).map(rpPoder.ataqueDe).filter(Boolean))].map(t => rpPoder.TIPOS_ATAQUE[t]);
+    if (!tipos.length) return '';
+    const v = rpPoder.combinacaoAndar(rpPoder.resistencias(pecas, api.save()?.props, api.itens), monstros);
+    const txt = v > 0 ? `sua armadura protege ${v}%` : 'sua armadura ainda não tem propriedade contra eles';
+    return `<small class="rp-g-obs rp-mat-andar ${v > 0 ? 'bom' : v < 0 ? 'ruim' : ''}">Ataques: ${esc(tipos.join(', '))} · ${txt}</small>`;
+  }
 
   // ---------------------------------------------------------------- telas
   const camada = document.createElement('div'); camada.id = 'rpGuildaMundo'; camada.hidden = true;
@@ -104,6 +115,7 @@ export function criarGuilda(api) {
         const bichos = c.monstros.map(t => R.NOME_MONSTRO[t] || t).join(', ');
         return `<article class="rp-g-item ${aberto ? '' : 'trancado'}"><div><b>Andar ${c.andar} · ${esc(m.nome)}</b><small>${faixa} · ${esc(bichos)}</small>
           <small class="rp-g-obs">Chefe: ${esc(chefe?.nome || '?')}</small>
+          ${linhaMaterial(c.monstros)}
           ${aberto && baixo ? `<small class="rp-g-alerta">Seu nível é ${nv}: perigoso.</small>` : ''}
           ${aberto ? '' : `<small class="rp-g-alerta">Trancado: derrote o chefe do andar ${c.andar - 1}.</small>`}</div>
           ${aberto ? `<div class="rp-g-botoes rp-pvp-duas"><button type="button" data-ir="${c.mapa}" ${so ? 'disabled title="Na dupla, quem criou a sala escolhe o mapa"' : ''} title="Só monstros. O automático funciona.">Segura</button>

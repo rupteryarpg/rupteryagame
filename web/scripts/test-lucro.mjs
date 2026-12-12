@@ -12,16 +12,17 @@ import * as D from '../servidor/dados.gerados.js';
 
 const MONSTROS = [...new Set(ANDARES.flatMap(a => a.monstros))];
 
-test('catálogo: 20 itens de material, com preço, ícone no atlas próprio e texto', () => {
+test('catálogo: 24 itens de material, com preço, ícone no atlas próprio e texto', () => {
   const ids = Object.keys(L.ITENS_LUCRO);
-  assert.equal(ids.length, 20);
+  assert.equal(ids.length, 24);
   const atlas = JSON.parse(readFileSync(new URL('../src/dados/lucro.json', import.meta.url), 'utf8'));
+  const mat = JSON.parse(readFileSync(new URL('../src/dados/materiais.json', import.meta.url), 'utf8'));
   assert.ok(existsSync(new URL('../src/lucro.webp', import.meta.url)));
   for (const id of ids) {
     const it = L.ITENS_LUCRO[id];
     assert.equal(it.tipo, 'material', id); assert.ok(it.pilha >= 10, id); assert.ok(it.txt.length > 20, id);
     assert.ok(['comum', 'incomum', 'raro', 'epico', 'lendario'].includes(it.rar), id);
-    assert.ok(L.PRECO_LUCRO[id] > 0, id); assert.ok(atlas.idx[it.ic] != null, 'ícone fora do atlas: ' + it.ic);
+    assert.ok(L.PRECO_LUCRO[id] > 0, id); assert.ok(atlas.idx[it.ic] != null || mat.idx[it.ic] != null, 'ícone fora do atlas: ' + it.ic);
   }
   assert.equal(Object.keys(atlas.idx).length, 26, 'material e elixires'); assert.ok(atlas.cols * atlas.rows >= 26);
   for (const it of Object.values(AQ.ELIXIRES)) assert.ok(atlas.idx[it.ic] != null, 'elixir sem ícone: ' + it.ic);
@@ -31,16 +32,22 @@ test('catálogo: 20 itens de material, com preço, ícone no atlas próprio e te
 test('saque: todo monstro dos andares tem tabela; cada chefe deixa o troféu do andar', () => {
   for (const m of MONSTROS) assert.ok(L.SAQUE_LUCRO[m]?.length, 'sem saque para ' + m);
   for (const a of ANDARES) assert.ok(L.ITENS_LUCRO[L.TROFEUS[a.n]], 'sem troféu no andar ' + a.n);
-  assert.deepEqual(L.saqueDeLucro('Vampiro', {rng:() => 0}), ['dente_vampiro', 'frasco_sangue', 'barra_prata']);
+  assert.deepEqual(L.saqueDeLucro('Vampiro', {rng:() => 0}), ['dente_vampiro', 'frasco_sangue'], 'a prata não cai do vampiro');
   assert.deepEqual(L.saqueDeLucro('Vampiro', {rng:() => .999}), []);
   assert.deepEqual(L.saqueDeLucro('Esqueleto', {chefe:true, andar:1, rng:() => .999}), ['coroa_rei_esqueleto'], 'o troféu não depende da sorte');
-  assert.deepEqual(L.saqueDeLucro('Vampiro', {chefe:true, andar:4, rng:() => .999}), ['calice_conde', 'barra_prata'], 'chefe vampiro: troféu e barra de prata');
+  assert.deepEqual(L.saqueDeLucro('Vampiro', {chefe:true, andar:4, rng:() => .999}), ['calice_conde'], 'chefe vampiro: só o troféu');
   assert.deepEqual(L.saqueDeLucro('Vampiro', {chefe:true, andar:4, chance:0, rng:() => 0}), [], 'herói muito acima do nível não ganha nada');
-  assert.deepEqual(L.saqueDeLucro('Goblin', {rng:() => 0}), []);
-  // média: 10 mil abates de vampiro dão por volta de 5% de barras de prata
+  // materiais da forja: cada um cai na região que não é a do tipo de ataque que ele protege
+  assert.deepEqual(L.saqueDeLucro('Goblin', {rng:() => 0}), ['barra_prata']);
+  assert.deepEqual(L.saqueDeLucro('GoblinFacas', {rng:() => 0}), ['tinta_runica']);
+  assert.deepEqual(L.saqueDeLucro('GoblinBruto', {rng:() => 0}), ['couro_orc']);
+  assert.ok(L.saqueDeLucro('Esqueleto', {rng:() => 0}).includes('placa_osso'));
+  assert.ok(L.saqueDeLucro('Carnical', {rng:() => 0}).includes('couro_carnical'));
+  for (const m of MONSTROS) assert.ok(!L.saqueDeLucro(m, {rng:() => 0, chefe:true, andar:4}).includes('barra_prata'), 'prata no cemitério: ' + m);
+  // média: 10 mil abates de goblin dão por volta de 6% de barras de prata
   let s = 1; const rng = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  let barras = 0; for (let i = 0; i < 10000; i++) barras += L.saqueDeLucro('Vampiro', {rng}).filter(x => x === 'barra_prata').length;
-  assert.ok(barras > 400 && barras < 600, 'barras: ' + barras);
+  let barras = 0; for (let i = 0; i < 10000; i++) barras += L.saqueDeLucro('Goblin', {rng}).filter(x => x === 'barra_prata').length;
+  assert.ok(barras > 500 && barras < 700, 'barras: ' + barras);
 });
 
 test('servidor: catálogo e preços gerados conhecem os itens novos; venda paga o preço deles', () => {
@@ -59,11 +66,12 @@ test('servidor: abate de vampiro e de chefe soltam o saque de lucro', () => {
   let r = rodar(E, {t:'abate', h:'Mago', tipo:'Vampiro', nv:28});
   assert.equal(r.r[0].ok, true);
   const ids = r.r[0].drops.map(d => d[1]);
-  for (const x of ['dente_vampiro', 'frasco_sangue', 'barra_prata']) assert.ok(ids.includes(x), 'faltou ' + x + ' em ' + ids);
+  for (const x of ['dente_vampiro', 'frasco_sangue']) assert.ok(ids.includes(x), 'faltou ' + x + ' em ' + ids);
+  assert.ok(!ids.includes('barra_prata'), 'a prata não cai do vampiro');
   r = rodar(r.estado, {t:'abate', h:'Mago', tipo:'Vampiro', nv:33, chefe:true}, () => .99);
   assert.equal(r.r[0].ok, true, JSON.stringify(r.r[0]));
   const ch = r.r[0].drops.map(d => d[1]);
-  assert.ok(ch.includes('calice_conde') && ch.includes('barra_prata'), 'chefe: ' + ch);
+  assert.ok(ch.includes('calice_conde') && !ch.includes('barra_prata'), 'chefe: ' + ch);
 });
 
 test('forja: regras do banho de prata', () => {
@@ -161,7 +169,7 @@ test('saque: o necromante deixa pó de necromante', () => {
 
 test('jogo: ganchos no main.js e a aba Forja na loja', () => {
   const s = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  for (const x of ['rpItensDeLucro(ITENS);', 'rpAlquimia.itensDeAlquimia(ITENS);', 'Object.assign(PRECO_ITEM, rpPRECO_LUCRO, rpAlquimia.PRECO_ALQUIMIA);', 'function rpAlquimiaFazer(', 'rpAlquimia.efeitosAtivos(SAVE.efeitos', 'SAVE.efeitos = rpAlquimia.beber(', "'prata', 'efeitos',", 'alquimia:{receitas:', "RP_LUCRO.idx[nome] != null ? 'ic-lucro '", "--lucro-tam", 'rpSaqueDeLucro(this.tipo,', 'function rpForjaPrata(id)', 'forja:{prata:', "' prata' : ''", 'Cai de: ${it.de}', "SAVE.prata?.includes(id)?['prata']:[]"])
+  for (const x of ['rpItensDeLucro(ITENS);', 'rpAlquimia.itensDeAlquimia(ITENS);', 'Object.assign(PRECO_ITEM, rpPRECO_LUCRO, rpAlquimia.PRECO_ALQUIMIA);', 'function rpAlquimiaFazer(', 'rpAlquimia.efeitosAtivos(SAVE.efeitos', 'SAVE.efeitos = rpAlquimia.beber(', "'pvp', 'prata', ", 'alquimia:{receitas:', "RP_LUCRO.idx[nome] != null ? 'ic-lucro '", "--lucro-tam", 'rpSaqueDeLucro(this.tipo,', 'function rpForjaPrata(id)', 'forja:{prata:', "' prata' : ''", 'Cai de: ${it.de}', "SAVE.prata?.includes(id)?['prata']:[]"])
     assert.ok(s.includes(x), 'falta no main.js: ' + x);
   const l = readFileSync(new URL('../src/lojas.js', import.meta.url), 'utf8');
   assert.ok(l.includes('function renderForja()') && l.includes('data-aba="forja"') && l.includes('function renderAlquimia()'));

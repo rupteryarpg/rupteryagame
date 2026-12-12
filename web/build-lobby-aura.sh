@@ -84,6 +84,12 @@ node --test scripts/test-chao.mjs
 node patch-wasd.cjs
 node --check src/main.js
 node --test scripts/test-wasd.mjs
+node patch-poder.cjs
+node --check src/main.js
+node --test scripts/test-poder.mjs
+node patch-morte.cjs
+node --check src/main.js
+node --test scripts/test-morte.mjs
 node patch-ficha-monstro.cjs
 node --test scripts/test-ficha-monstro.mjs
 node patch-hud-limpo.cjs

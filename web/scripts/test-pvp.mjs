@@ -3,37 +3,42 @@ import assert from 'node:assert/strict';
 import { calcularAtributos } from '../src/combate/atributos.js';
 import * as P from '../src/pvp/regras.js';
 
-test('poder cresce com nível e equipamento e decide o duelo', () => {
-  const g10 = P.poder(calcularAtributos('Guerreiro', 10), 'Guerreiro'), g15 = P.poder(calcularAtributos('Guerreiro', 15), 'Guerreiro');
-  const g10eq = P.poder(calcularAtributos('Guerreiro', 10, {dano:25, defesa:20, vida:60}), 'Guerreiro');
-  for (const c of ['Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja']) assert.equal(P.poder(calcularAtributos(c, 1), c), 100, c + ' começa com 100');
-  const m10 = P.poder(calcularAtributos('Mago', 10), 'Mago');
-  assert.ok(Math.abs(m10 - g10) / g10 < .1, `classes diferentes no mesmo nível ficam parecidas (${m10} × ${g10})`);
-  assert.ok(g15 > g10, 'nível 15 > nível 10 com o mesmo equipamento');
-  assert.ok(g10eq > g10, 'equipamento aumenta o poder');
-  assert.ok(g15 / g10 < 1.35, `5 níveis não devem passar de 35% (${g10} → ${g15})`);
-  assert.ok(P.poder(calcularAtributos('Guerreiro', 10, {velAtq:30}), 'Guerreiro') > g10, 'velocidade de ataque conta');
+test('poder: 30 por nível mais os pontos do equipamento', () => {
+  for (const c of ['Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja']) {
+    assert.equal(P.poder(calcularAtributos(c, 1), c), 30, c + ' começa com 30 (só o nível)');
+    assert.equal(P.poder(calcularAtributos(c, 50), c), 1500, c + ' nível 50 sem nada = 1500');
+  }
+  const g10 = P.poder(calcularAtributos('Guerreiro', 10), 'Guerreiro');
+  // 25% de dano = 125, 20 de armadura = 40, 60 de vida = 30
+  assert.equal(P.poder(calcularAtributos('Guerreiro', 10, {dano:25, defesa:20, vida:60}), 'Guerreiro'), g10 + 195);
+  assert.equal(P.poder(calcularAtributos('Guerreiro', 10, {danoBase:5, velAtq:10, critico:5, danoCritico:20}), 'Guerreiro'), g10 + 60 + 40 + 20 + 30);
 });
 
-test('caçada: fila, nível e poder', () => {
+test('caçada: fila, nível e poder (diferença de até 250 + 8% da média)', () => {
+  assert.equal(P.limitePoder(0), 250); assert.equal(P.limitePoder(2000), 410); assert.equal(P.limitePoder(3500), 530);
+  assert.equal(P.limitePoder(4000, 2), 820, 'dupla: o limite vale por pessoa');
   const c = {c:'AAA', mapa:'andar3', fila:'solo', grupos:2, nv:[18, 20], pd:[700, 760]};
   assert.ok(P.cabe(c, {fila:'solo', mapa:'andar3', nivelMin:22, nivelMax:22, poder:720}));
+  assert.ok(P.cabe(c, {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:1030}), 'até 308 acima de 730');
   assert.ok(!P.cabe(c, {fila:'solo', mapa:'andar3', nivelMin:24, nivelMax:24, poder:720}), 'mais de 5 níveis');
-  assert.ok(!P.cabe(c, {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:1000}), 'poder fora da faixa');
+  assert.ok(!P.cabe(c, {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:1100}), 'poder fora da faixa');
+  assert.ok(!P.cabe(c, {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:400}), 'poder fraco demais');
   assert.ok(!P.cabe(c, {fila:'dupla', mapa:'andar3', nivelMin:19, nivelMax:19, poder:1460}), 'fila diferente');
   assert.ok(!P.cabe({...c, grupos:9}, {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:720}), 'cheia');
   const d = {c:'BBB', mapa:'andar3', fila:'solo', grupos:1, nv:[19, 19], pd:[736]};
   assert.equal(P.escolherCacada([c, d], {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:735}).c, 'BBB');
   assert.equal(P.escolherCacada([c, d], {fila:'solo', mapa:'andar4', nivelMin:19, nivelMax:19, poder:735}), null);
-  // enche antes de abrir outra: fora da faixa de nível e poder ainda entra na que tem vaga (a mais cheia)
+  // fora da faixa não entra: abre uma caçada nova
   const novato = {fila:'solo', mapa:'andar3', nivelMin:3, nivelMax:3, poder:120};
   assert.ok(!P.cabe(c, novato) && P.temVaga(c, novato));
-  assert.equal(P.escolherCacada([c, d], novato).c, 'AAA', 'sem nenhuma na faixa, a mais cheia com vaga');
-  assert.equal(P.escolherCacada([{...c, grupos:9}, d], novato).c, 'BBB', 'a cheia não recebe mais ninguém');
+  assert.equal(P.escolherCacada([c, d], novato), null, 'nenhuma na faixa: abre uma nova');
   assert.equal(P.escolherCacada([{...c, grupos:9}, {...d, grupos:9}], novato), null, 'todas cheias: abre uma nova');
   assert.equal(P.escolherCacada([c, d], {fila:'dupla', mapa:'andar3', nivelMin:19, nivelMax:19, poder:1460}), null, 'outra fila não conta');
-  // havendo uma na faixa, ela ganha da mais cheia fora da faixa
   assert.equal(P.escolherCacada([{...c, grupos:8, pd:[3000]}, d], {fila:'solo', mapa:'andar3', nivelMin:19, nivelMax:19, poder:735}).c, 'BBB');
+  // dupla: soma do grupo contra a média dos grupos
+  const e = {c:'CCC', mapa:'andar3', fila:'dupla', grupos:1, nv:[19, 20], pd:[1500]};
+  assert.ok(P.cabe(e, {fila:'dupla', mapa:'andar3', nivelMin:19, nivelMax:19, poder:2000}), '500 de diferença numa dupla cabe (limite 620)');
+  assert.ok(!P.cabe(e, {fila:'dupla', mapa:'andar3', nivelMin:19, nivelMax:19, poder:2200}));
   assert.equal(P.filaDoTamanho(1).id, 'solo'); assert.equal(P.filaDoTamanho(2).id, 'dupla'); assert.equal(P.filaDoTamanho(3).id, 'trio');
 });
 
