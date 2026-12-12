@@ -60,6 +60,9 @@ node --test scripts/test-ritmo-hud.mjs
 node patch-lobby-selecao.cjs
 node --check src/main.js
 node --test scripts/test-lobby-selecao.mjs
+node patch-trevas.cjs
+node --check src/main.js
+node --test scripts/test-trevas.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html

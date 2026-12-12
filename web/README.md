@@ -384,6 +384,20 @@ variantes repintadas das peças que já existiam, com o tom de cada conjunto (`f
   automático, o que está sob o mouse, o último que você acertou ou o mais perto. Clicar no chão vazio solta o alvo fixo.
   No automático, o herói ataca o alvo fixo primeiro.
 
+### Golpes especiais e efeitos das trevas
+
+- Os golpes especiais dos monstros ficam em `ESPECIAIS` (`src/combate/balanceamento.js`). O **Esqueleto comum só tem o
+  ataque básico**: o "Golpe esmagador" ficou marcado com `soChefe` e só o **Rei Esqueleto** (chefe do 1º andar) usa.
+  Os esqueletos que o Necromante invoca também só batem.
+- Os efeitos do **Vampiro** e do **Necromante** ficam em `src/vfx/trevas.js`, ligados ao jogo por `patch-trevas.cjs`:
+  - Vampiro: o tiro é uma **lança de sangue** facetada com gotas girando em volta e uma coroa de espinhos no impacto;
+    a Sangria avisa com um **sigilo** no chão (anel, dois triângulos girando ao contrário e uma veia de sangue que
+    sai do vampiro) e estoura em **espinhos de sangue**. O sangue continua fosco, sem brilho.
+  - Necromante: o tiro é um **orbe** com núcleo escuro, lascas em órbita e cauda; a invocação tem um **ritual** de
+    dois círculos com almas subindo em espiral, uma **fenda verde** que corre do necromante até onde cada esqueleto
+    nasce e uma chama de alma nos pés dos invocados; a maldição acende **chamas na borda** do círculo, uma a uma.
+- `scripts/test-trevas.mjs` confere a regra do Esqueleto e se todo efeito sai da cena quando acaba.
+
 ## Colisão
 
 Só o que é grande bloqueia a passagem; o resto é cenário e dá para passar por cima.
