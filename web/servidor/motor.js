@@ -4,8 +4,9 @@
 // sem rede: a Edge Function (supabase/functions/rp-jogo) lê a linha, chama processar() e grava o resultado.
 // As regras de guilda, andares, lojas, PvP e progressão são os mesmos módulos puros do jogo.
 import { FAIXAS_MAPAS, FAIXAS_INIMIGOS, calcularInimigo, fatorRecompensa } from '../src/combate/progressao.js';
-import { recompensaAcima } from '../src/combate/tipos-dano.js';
-import { idItemNivel } from '../src/combate/equipamentos.js';
+import { recompensaAcima, fatorDesafio } from '../src/combate/tipos-dano.js';
+import { idItemNivel, bonusConjuntoNivel } from '../src/combate/equipamentos.js';
+import { calcularAtributos } from '../src/combate/atributos.js';
 import * as G from '../src/guilda/regras.js';
 import * as A from '../src/andares/regras.js';
 import * as P from '../src/pvp/regras.js';
@@ -29,6 +30,16 @@ export const LIMITES = {
   saqueDura:120000, saqueMax:120,  // bolsas no chão esperando o herói passar
   suprema:15000, acoesPorPedido:60,
   ouroImportado:1000000,
+  // teto de dano: o navegador não manda o dano, então o servidor confere se o herói, com o nível e o equipamento que
+  // tem aqui, teria dano para matar o que diz que matou. As folgas são largas de propósito: quem joga de verdade
+  // nunca chega perto; quem inventa abates (monstro ou chefe muito acima, ritmo impossível) para.
+  potencia:4,          // dano por segundo num alvo, em golpes de dano base 30: 2 ataques/s no teto, habilidades e combos
+  danoFixo:40,         // danos que não crescem com o herói (veneno do ninja, investidas, sombra)
+  afinidadeMax:.6,     // maior vantagem de elemento: +40% × 1,5 da amplificação dos acessórios
+  prataVampiro:1.2,    // armas de prata: +20% contra vampiros
+  alvos:4,             // monstros atingidos de uma vez, em média, quando o herói luta contra um grupo
+  folegoS:20,          // segundos de dano guardados: um grupo inteiro morto de uma vez ainda vale
+  chefeNivel:10,       // o chefe só vale para herói com nível de pelo menos (nível do chefe − 10)
 };
 const SLOT_TIPO = {colar:'colar', cabeca:'cabeca', capa:'capa', arma:'arma', peito:'peito', secundaria:'secundaria', anel1:'anel', anel2:'anel', pernas:'pernas', pes:'pes'};
 const ARMADURA = new Set(['cabeca', 'peito', 'pernas', 'pes']);
@@ -108,6 +119,34 @@ function premioId(E, id, h) {
   lista.sort((a, b) => { const da = ORDEM.indexOf(ITENS[a].rar) - alvo, db = ORDEM.indexOf(ITENS[b].rar) - alvo; return Math.abs(da) - Math.abs(db) || db - da; });
   const r = lista[0] ? idItemNivel(lista[0], E.nivel[h].lv) : 'pocao_vida';
   return ITENS[r] ? r : lista[0] || 'pocao_vida';
+}
+
+// ---------------------------------------------------------------- teto de dano
+// A mesma soma do jogo (statsDe no main.js): peças vestidas, conjuntos, pet, montaria e elixires ativos.
+const ATAQUE = ['dano', 'danoBase', 'velAtq', 'critico', 'danoCritico'];
+const somarAtaque = (st, t) => { for (const k of ATAQUE) if (Number.isFinite(st?.[k])) t[k] += st[k]; };
+/** Dano por segundo que o herói consegue tirar de UM alvo, no máximo (com folga). */
+export function danoMaxPorSegundo(E, h, agora) {
+  const t = {dano:0, danoBase:0, velAtq:0, critico:0, danoCritico:0}, eq = E.equip?.[h] || {};
+  for (const id of Object.values(eq)) if (id) somarAtaque(ITENS[id]?.at, t);
+  for (const [c, cj] of Object.entries(D.CONJUNTOS || {})) {
+    const niveis = Object.values(eq).filter(id => id && ITENS[id]?.conj === c).map(id => ITENS[id].nivelItem || 1).sort((a, b) => b - a);
+    for (const [q, b] of Object.entries(cj.bonus)) if (niveis.length >= +q) somarAtaque(bonusConjuntoNivel(b, niveis.slice(0, +q)), t);
+  }
+  if (E.pet) somarAtaque(ITENS[E.pet]?.at, t);
+  if (E.montaria) somarAtaque(ITENS[E.montaria]?.at, t);
+  try { for (const st of AQ.efeitosAtivos(E.efeitos || {}, ITENS, agora)) somarAtaque(st, t); } catch { /* elixir desconhecido: sem bônus */ }
+  const s = calcularAtributos(h, Math.max(1, E.nivel[h]?.lv || 1), t);
+  const critico = 1 + Math.min(1, s.critico / 100) * Math.max(0, s.danoCritico / 100 - 1);
+  const mestria = s.nivel >= 50 ? 1.1 : 1;
+  return s.danoMult * 30 * LIMITES.potencia * critico * mestria + LIMITES.danoFixo;
+}
+/** Dano que o herói precisa causar para derrubar o monstro, já com toda vantagem possível a favor dele. */
+export function custoAbate(tipo, nivel, nivelHeroi, chefeDef = null) {
+  const def = calcularInimigo(tipo, nivel);
+  const vida = chefeDef ? def.vida * A.multChefe(chefeDef).vida : def.vida;
+  const vantagem = (1 + LIMITES.afinidadeMax) * (tipo === 'Vampiro' ? LIMITES.prataVampiro : 1);
+  return vida / (fatorDesafio(nivelHeroi, nivel) * vantagem);
 }
 
 // ---------------------------------------------------------------- estado
@@ -209,10 +248,23 @@ AC.abate = (E, a, c) => {
     const fm = FAIXAS_MAPAS[s.mapa], fi = FAIXAS_INIMIGOS[tipo];
     if (!fm || !fi || nivel < Math.max(fm[0], fi[0]) || nivel > Math.min(fm[1], fi[1])) return nao('nível fora do mapa');
   }
+  // teto de dano: o herói precisa ter dano para derrubar esse monstro (o chefe, sozinho; os outros, em grupo)
+  const lvH = E.nivel[h].lv, dps = danoMaxPorSegundo(E, h, c.agora), custo = custoAbate(tipo, nivel, lvH, chefe ? andar.chefe : null);
+  if (chefe) {
+    if (lvH < andar.chefe.nivel - LIMITES.chefeNivel) return nao('chefe forte demais');
+    const desde = Math.max(s.desde || 0, s.chefeT[andar.n] || 0);
+    if ((c.agora - desde) / 1000 * dps < custo) return nao('chefe cedo');
+  } else {
+    const taxa = dps * LIMITES.alvos, cheio = taxa * LIMITES.folegoS;
+    s.dano = Math.min(cheio, (Number.isFinite(s.dano) ? s.dano : cheio) + Math.max(0, c.agora - (s.danoT || c.agora)) / 1000 * taxa);
+    s.danoT = c.agora;
+    if (s.dano <= 0) return nao('limite');
+  }
   // balde de abates: quem passa do ritmo possível não ganha nada
   s.balde = Math.min(LIMITES.balde, s.balde + Math.max(0, c.agora - (s.baldeT || c.agora)) / 1000 * LIMITES.porSegundo); s.baldeT = c.agora;
   if (s.balde < 1) return nao('limite');
   s.balde -= 1;
+  if (!chefe) s.dano -= custo;
   if (chefe) s.chefeT[andar.n] = c.agora;
   const rng = c.rng, lv = E.nivel[h].lv, bonus = s.perigosa ? P.HUNTS.perigosa.bonus : 1;
   const recompensa = fatorRecompensa(nivel, lv) * recompensaAcima(nivel, lv);
