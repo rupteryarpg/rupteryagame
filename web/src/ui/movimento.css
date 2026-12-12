@@ -1,5 +1,32 @@
-#rpMovimento{display:flex;align-items:center;gap:6px;padding:6px 7px 2px;font-size:13px}
+#rpMovimento{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 7px 2px;font-size:13px}
 #rpMovimento>span{flex:1;color:#d9c7a0;font-weight:700}
 #rpMovimento button{min-height:28px;padding:3px 10px;font-weight:800;letter-spacing:.04em;cursor:pointer;border:1px solid #8e6d3a;border-radius:5px;background:#2d2419;color:#e8d5aa}
 #rpMovimento button.on{background:#8c6427;border-color:#f0cf86;color:#fff6dd;box-shadow:inset 0 0 0 1px #3a2610}
+#rpMovimento #rpTeclasBtn{flex-basis:100%;letter-spacing:.02em}
 #rpMovTag{font-size:10px;font-weight:800;letter-spacing:.06em;margin-left:4px;padding:1px 5px;border:1px solid #9a7a45;border-radius:4px;color:#f1d79f;vertical-align:middle}
+#rpTeclasCfg{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;background:rgba(8,5,3,.62);padding:12px}
+#rpTeclasCfg[hidden]{display:none}
+#rpTeclasCfg .rp-tc-caixa{width:min(620px,100%);max-height:min(92vh,860px);display:flex;flex-direction:column;background:linear-gradient(#2e2219,#1d1510);border:2px solid #b8904c;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 0 1px #3d2c1b;color:#ead9b2;font:14px "Alegreya Sans",system-ui,sans-serif}
+#rpTeclasCfg header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 8px;border-bottom:1px solid #5a432a}
+#rpTeclasCfg h2{margin:0;font:700 22px "Cinzel",serif;color:#f3d79b;letter-spacing:.04em}
+#rpTeclasCfg h3{margin:12px 0 4px;font:700 13px "Cinzel",serif;color:#d5b170;letter-spacing:.06em;text-transform:uppercase}
+#rpTeclasCfg h3 small{text-transform:none;font:italic 12px "Alegreya Sans",sans-serif;color:#a99470;letter-spacing:0}
+#rpTeclasCfg button{cursor:pointer;border:1px solid #8e6d3a;border-radius:5px;background:#2d2419;color:#e8d5aa;font:800 13px "Alegreya Sans",sans-serif;min-height:30px;padding:3px 12px}
+#rpTeclasCfg button:disabled{opacity:.45;cursor:default}
+#rpTeclasCfg button.on,#rpTeclasCfg button.prim{background:#8c6427;border-color:#f0cf86;color:#fff6dd}
+#rpTeclasCfg button:focus-visible{outline:2px solid #f9dc8a;outline-offset:2px}
+#rpTeclasCfg header button{min-width:34px;padding:0;font-size:16px}
+#rpTeclasCfg .rp-tc-modo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid #4a3622}
+#rpTeclasCfg .rp-tc-modo>span{font-weight:800;color:#d9c7a0}
+#rpTeclasCfg .rp-tc-modo small{flex-basis:100%;color:#a99470;font-style:italic}
+#rpTeclasCfg .rp-tc-lista{overflow:auto;padding:4px 16px 8px}
+#rpTeclasCfg .rp-tc-cab,#rpTeclasCfg .rp-tc-linha{display:grid;grid-template-columns:1fr 104px 104px;gap:8px;align-items:center}
+#rpTeclasCfg .rp-tc-cab{position:sticky;top:0;background:#271d15;padding:6px 0;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#b89b6a;z-index:1}
+#rpTeclasCfg .rp-tc-linha{padding:3px 0;border-bottom:1px solid rgba(120,90,55,.25)}
+#rpTeclasCfg .rp-tc-tecla{width:100%;font-family:ui-monospace,Consolas,monospace;font-size:13px;letter-spacing:.02em}
+#rpTeclasCfg .rp-tc-tecla.vazia{color:#7d6a4c}
+#rpTeclasCfg .rp-tc-tecla.ouvindo{background:#5b3d13;border-color:#ffd77c;color:#fff2c8;animation:rpTcPisca 1s ease-in-out infinite}
+@keyframes rpTcPisca{50%{box-shadow:0 0 0 3px rgba(255,215,124,.35)}}
+#rpTeclasCfg .rp-tc-ajuda{margin:0;padding:8px 16px;min-height:20px;border-top:1px solid #4a3622;color:#f1dba8}
+#rpTeclasCfg footer{display:flex;justify-content:space-between;gap:8px;padding:10px 16px 14px}
+@media(max-width:560px){#rpTeclasCfg .rp-tc-cab,#rpTeclasCfg .rp-tc-linha{grid-template-columns:1fr 78px 78px}}
