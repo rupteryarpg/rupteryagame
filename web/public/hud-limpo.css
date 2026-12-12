@@ -136,3 +136,23 @@ body.rp-hud-limpa:not(.toque) #rpCombatHud>#autoBtn:is(.on,[aria-pressed=true]) 
   body.rp-hud-limpa:not(.toque) #rpDockDir>#campo{min-height:50px}
   body.rp-hud-limpa:not(.toque) #rpDockDir #campoTitulo{font-size:21px!important}
 }
+
+/* ---------------------------------------------------------------- ficha do monstro: menor (desktop) */
+body.rp-hud-limpa:not(.toque) #alvoBox{width:300px!important;padding:8px 10px!important;gap:9px!important;align-items:flex-start!important}
+body.rp-hud-limpa:not(.toque) #alvoRet{width:46px!important;height:46px!important;margin-top:2px}
+body.rp-hud-limpa:not(.toque) #alvoNome{font-size:17px!important}
+body.rp-hud-limpa:not(.toque) #alvoDados{font-size:11.5px!important;margin-top:3px!important;gap:8px!important}
+
+/* ---------------------------------------------------------------- "Você caiu": faixa discreta, o mapa e o corpo ficam à vista */
+body #morto{top:auto!important;bottom:clamp(150px,24vh,220px)!important;transform:translateX(-50%)!important;
+  width:min(560px,calc(100vw - 24px));padding:14px 40px 12px!important;pointer-events:auto;
+  background:radial-gradient(ellipse at center,#0a0304cc 0,#0a030488 45%,#0a030400 72%)!important;
+  border:0!important;border-image:none!important;box-shadow:none!important}
+body #morto h2{font-family:var(--rp-versal)!important;font-weight:700!important;font-size:28px!important;letter-spacing:.08em!important;
+  text-transform:uppercase;color:#ff8a72!important;-webkit-text-fill-color:#ff8a72!important;margin:0 0 4px!important;
+  text-shadow:0 2px 0 #2a0406,0 0 12px #ff2a1a88,0 0 2px #000!important}
+body #morto p{font-size:13.5px!important;margin:0 0 8px!important;text-shadow:0 1px 2px #000}
+body #morto #mortoTempo{display:block;font:700 15px/1.3 var(--rp-versal);color:#ffe3a0;letter-spacing:.06em;margin:0 0 6px;text-shadow:0 1px 3px #000}
+body #morto button{min-height:30px!important;padding:4px 16px!important;font-size:12.5px!important}
+body #morto button:disabled{opacity:.55;cursor:default}
+body.toque #morto{bottom:clamp(110px,22vh,190px)!important}
