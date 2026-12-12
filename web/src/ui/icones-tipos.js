@@ -4,7 +4,7 @@ const S = (corpo, extra = '') => `<svg class="rp-ico-tipo" viewBox="0 0 24 24" a
 const L = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
 
 export const NOMES_TIPOS = Object.freeze({
-  Holy: 'Luz sagrada', Fire: 'Fogo', Ice: 'Gelo', Poison: 'Veneno', Nature: 'Natureza', Necro: 'Trevas',
+  Holy: 'Sagrado', Fire: 'Fogo', Ice: 'Gelo', Poison: 'Veneno', Nature: 'Natureza', Necro: 'Trevas',
   Slash: 'Corte', Pierce: 'Perfuração', Impact: 'Impacto', Sangue: 'Sangue', Blood: 'Sangue',
   Physical: 'Físico', Magic: 'Mágico',
 });
