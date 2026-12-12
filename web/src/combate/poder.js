@@ -65,6 +65,7 @@ export const COR_ATAQUE = Object.freeze({Slash:'#e1e9f6', Impact:'#d4bfa7', Pier
 export const ATAQUE_MONSTRO = Object.freeze({
   Esqueleto:'Impact', Zumbi:'Pierce', Carnical:'Slash', Necromante:'Necro', Vampiro:'Blood',
   Goblin:'Slash', GoblinFacas:'Slash', GoblinBruto:'Impact',
+  GoblinXama:'Slash', Orc:'Slash', OrcMarreta:'Impact', Troll:'Impact',
 });
 export const ataqueDe = tipo => ATAQUE_MONSTRO[tipo] || null;
 

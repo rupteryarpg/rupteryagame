@@ -11,6 +11,7 @@ import { FAIXAS_MAPAS, FAIXAS_INIMIGOS, nivelDeInimigo, calcularInimigo } from '
 import { ESPECIAIS } from '../src/combate/balanceamento.js';
 import { FAMILIA, AFINIDADE_MONSTROS } from '../src/combate/tipos-dano.js';
 import { RAIO_SEGURO } from '../src/guilda/regras.js';
+import { ataqueDe } from '../src/combate/poder.js';
 
 const AREAS = FLORESTA.areas;
 const mapa = id => JSON.parse(readFileSync(new URL(`../src/dados/mapa_${id}.json`, import.meta.url), 'utf8'));
@@ -127,7 +128,12 @@ test('servidor: viaja para a estepe, a área 2 abre com o chefe e o saque segue 
   agora += 9000;
   [E, r] = um(E, {t:'abate', h:'Guerreiro', tipo:'Orc', nv:12}); assert.equal(r.ok, false, 'orc não mora na estepe');
   [E, r] = um(E, {t:'abate', h:'Guerreiro', tipo:'Goblin', nv:12}); assert.equal(r.ok, true);
-  [E, r] = um(E, {t:'abate', h:'Guerreiro', tipo:'GoblinBruto', nv:18, chefe:true}); assert.equal(r.ok, true); assert.equal(r.chefe.abriu, 2);
+  E.nivel.Guerreiro.lv = 18; agora += 600_000; // o chefe pede herói perto do nível dele e tempo de luta possível
+  [E, r] = um(E, {t:'abate', h:'Guerreiro', tipo:'GoblinBruto', nv:18, chefe:true}); assert.equal(r.ok, true, r.msg); assert.equal(r.chefe.abriu, 2);
   assert.equal(E.andares.floresta.liberado, 2); assert.equal(E.andares.liberado, 1, 'o Cemitério não abriu junto');
   [E, r] = um(E, {t:'viajar', mapa:'floresta2'}); assert.equal(r.ok, true);
+});
+
+test('os monstros da Floresta atacam com Corte ou Impacto', () => {
+  for (const a of AREAS) for (const t of [...a.monstros, a.chefe.tipo]) assert.ok(['Slash', 'Impact'].includes(ataqueDe(t)), 'ataque de ' + t);
 });

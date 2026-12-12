@@ -47,8 +47,7 @@ export const SAQUE_LUCRO = Object.freeze({
   Carnical:[['garra_carnical', .16], ['coracao_seco', .05], ['couro_carnical', .08]],
   Necromante:[['po_necromante', .2], ['pagina_grimorio', .15], ['gema_alma', .04]],
   Vampiro:[['dente_vampiro', .15], ['frasco_sangue', .04]],
-  // floresta: os materiais da forja (as três linhas dos goblins são as mesmas do branch da forja). A Tinta Rúnica e o
-  // Couro de Orc só caem depois que a forja os põe no catálogo (o jogo e o servidor ignoram o que não está nos itens).
+  // floresta: os materiais da forja que protegem de quem ataca no cemitério; quanto mais fundo, mais couro e prata
   Goblin:[['barra_prata', .06]],
   GoblinFacas:[['tinta_runica', .06]],
   GoblinBruto:[['couro_orc', .08]],
