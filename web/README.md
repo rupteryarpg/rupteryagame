@@ -515,6 +515,34 @@ tem limite de mensagens por mês: uma dupla jogando gasta em torno de 30 mensage
 
 Para testar sem internet, abra duas abas com `?rede=local` no fim do endereço: elas conversam entre si pelo navegador.
 
+## Bolsa de saque no PvP (caçada Perigosa)
+
+Quem morre numa caçada **Perigosa** (para outro jogador ou para um monstro) deixa no chão, onde caiu, uma **bolsa**
+com o saque da caçada que perdeu (e a bag save, se tinha a caveira). Equipamento nunca cai. O saque cai **na hora da
+morte**, sem esperar o clique em Reviver.
+
+- **Quem pode abrir:** qualquer caçador vivo da mesma caçada, a até 2 m da bolsa. A bolsa fica **3 minutos** no chão
+  (anel vermelho e a marca "☠ Bolsa de Fulano" com o tempo que resta).
+- **Abrir:** tecla **F**, o botão "Revistar a bolsa" ou um toque na marca da bolsa. Abre a janela de saque no estilo
+  do Tarkov: uma grade de casas com os itens escondidos, **revistados um a um** (os comuns primeiro, os raros por
+  último e mais devagar). A revista continua de onde parou se a janela fechar. Afastar-se mais de 3,4 m, morrer ou
+  abrir a mochila fecha a janela.
+- **Pegar:** um toque no item revelado leva a pilha inteira; **Pegar tudo** leva o que já foi revelado. O que vem da
+  bolsa entra na mochila como saque em risco (se quem pegou morrer, cai na bolsa dele).
+- **Disputa:** cada item vai para um jogador só. Se dois pedem o mesmo, leva quem o servidor atender primeiro e o
+  outro vê "Outro caçador pegou antes".
+
+Arquivos: regras em `src/pvp/bolsa-regras.js` (tempos, raio, grade); bolsa no chão e janela em `src/pvp/bolsas.js` e
+`bolsas.css`; ganchos em `src/pvp/pvp.js`, `src/guilda/guilda.js` e `patch-bolsa-pvp.cjs`. No servidor, a bolsa mora
+no banco (`supabase/migrations/005_bolsas_pvp.sql`: tabela `rp_srv.pvp_bolsas` e as funções `rp_srv_bolsa_criar`,
+`rp_srv_bolsas` e `rp_srv_bolsa_pegar`); o motor (`servidor/motor.js`) decide o que cai (`morte`) e confere quem pega
+(`bolsa_pegar`), e a Edge Function cria a bolsa, lista (`op:'bolsas'`) e entrega os itens pela caixa de recados.
+**Ordem para publicar: primeiro a migração 005, depois a Edge Function `rp-jogo`.** Sem a migração o jogo não quebra,
+mas o saque de quem morre na Perigosa some em vez de virar bolsa.
+
+Testes: `scripts/test-bolsa-pvp.mjs` (regras, motor e Edge Function) e `scripts/test-bolsa-pvp-sql.mjs`, que roda a
+migração num Postgres de verdade dentro do node (PGlite; sem ele instalado, o teste é pulado).
+
 ## Supabase e Vercel
 
 - Supabase: projeto **rupteryagame** (região São Paulo). A URL e as chaves públicas ficam em `src/online/config.js`

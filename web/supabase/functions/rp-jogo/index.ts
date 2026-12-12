@@ -65,6 +65,13 @@ Deno.serve(async req => {
   const dev = am.rupterya_dev === true || (teste && am.rupterya_moderator === true);
   try {
     if (b.op === 'apagar') { await rpc('rp_srv_apagar', {p_uid:u.id, p_slot:dbSlot}); return resp(200, {ok:true}); }
+    // bolsas de PvP: o ambiente vai na frente do código da caçada, para o de testes nunca se misturar com o principal
+    const instBanco = (i: string) => (teste ? 'teste:' : 'principal:') + i;
+    if (b.op === 'bolsas') {   // só leitura: as bolsas no chão da caçada Perigosa em que o personagem está
+      const linha = await rpc('rp_srv_ler', {p_uid:u.id, p_slot:dbSlot});
+      const inst = linha ? M.instanciaPerigosa(linha.estado) : null;
+      return resp(200, {ok:true, bolsas:inst ? (await rpc('rp_srv_bolsas', {p_inst:instBanco(inst)})) || [] : []});
+    }
     if (b.op !== 'carregar' && b.op !== 'acoes') return resp(400, {erro:'Operação inválida.'});
     const ip = await ipHash(req);
     for (let tentativa = 0; tentativa < 4; tentativa++) {
@@ -84,7 +91,33 @@ Deno.serve(async req => {
       const g = await rpc('rp_srv_gravar', {p_uid:u.id, p_slot:dbSlot, p_rev:rev, p_estado:res.estado, p_caixa:caixa.map(x => x.id),
         p_relatos:res.relatos, p_ip:ip});
       if (g?.conflito) continue;
-      return resp(200, {ok:true, rev:g.rev, estado:M.publico(res.estado), r:res.r, ev:[...res.eventos, ...(g.eventos || [])], dev, importado});
+      let final = res.estado, revFinal = g.rev, bolsas: unknown = undefined;
+      const ev: unknown[] = [...res.eventos, ...(g.eventos || [])];
+      // bolsas de PvP: depois que o estado foi gravado (quem morreu já perdeu os itens; quem pega já tem lugar na mochila)
+      if (res.bolsas?.length || res.pegar?.length) {
+        try {
+          for (const x of res.bolsas || []) {
+            const id = await rpc('rp_srv_bolsa_criar', {p_uid:u.id, p_inst:instBanco(x.inst), p_mapa:x.mapa, p_nome:x.nome, p_itens:x.itens, p_x:x.x, p_z:x.z, p_dura:M.BOLSA_DURA});
+            if (id) ev.push({t:'pvp_bolsa', id, mapa:x.mapa, x:x.x, z:x.z});
+          }
+          if (res.pegar?.length) {
+            const inst = instBanco(res.pegar[0].inst);
+            const p = await rpc('rp_srv_bolsa_pegar', {p_uid:u.id, p_slot:dbSlot, p_inst:inst, p_pedidos:res.pegar.map((x: {b:number, id:string, n:number}) => ({b:x.b, id:x.id, n:x.n}))});
+            if (p?.itens > 0) {   // os itens estão na caixa: aplica agora, para a resposta já trazer a mochila nova
+              const l2 = await rpc('rp_srv_ler', {p_uid:u.id, p_slot:dbSlot});
+              if (l2 && l2.rev === g.rev && l2.caixa?.length) {
+                const r2 = M.processar(l2.estado, {acoes:[], lote:null, caixa:l2.caixa.map((x: {item:unknown}) => x.item)}, {agora:Date.now(), uid:u.id, slot:dbSlot, dev});
+                const g2 = await rpc('rp_srv_gravar', {p_uid:u.id, p_slot:dbSlot, p_rev:l2.rev, p_estado:r2.estado, p_caixa:l2.caixa.map((x: {id:number}) => x.id), p_relatos:[], p_ip:ip});
+                if (g2 && !g2.conflito) { final = r2.estado; revFinal = g2.rev; ev.push(...r2.eventos, ...(g2.eventos || [])); }
+              }
+            }
+            bolsas = (await rpc('rp_srv_bolsas', {p_inst:inst})) || [];
+          }
+        } catch (e) {   // a migração 005 não foi aplicada, ou o banco falhou: o jogo segue (o item fica na bolsa ou na caixa)
+          console.error('rp-jogo bolsa', e instanceof Error ? e.message : e);
+        }
+      }
+      return resp(200, {ok:true, rev:revFinal, estado:M.publico(final), r:res.r, ev, dev, importado, ...(bolsas ? {bolsas} : {})});
     }
     return resp(409, {erro:'Outro aparelho está jogando com este personagem agora.'});
   } catch (e) {
