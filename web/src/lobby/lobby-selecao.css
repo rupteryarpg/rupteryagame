@@ -54,7 +54,7 @@
 #rpLobby.rs .rs-vazio{grid-column:1/-1;margin:6px 2px;color:#c9b99a;font-size:13px}
 #rpLobby.rs button:focus-visible,#rpLobby.rs input:focus-visible{outline:2px solid #ffe1a1;outline-offset:2px}
 
-/* ---- placa embaixo do pódio ---- */
+/* ---- placa com o nome, embaixo do herói ---- */
 #rpLobby.rs .rs-placa{position:absolute;left:calc(var(--rs-lista) + 32px);right:calc(var(--rs-painel) + 32px);bottom:26px;z-index:2;display:flex;flex-direction:column;align-items:center;
   pointer-events:none;text-shadow:0 2px 6px #000,0 0 18px rgba(0,0,0,.6)}
 #rpLobby.rs .rs-placa strong{font:400 clamp(28px,3.2vw,46px)/1 "Grenze Gotisch",Georgia,serif;color:#fff0cf}

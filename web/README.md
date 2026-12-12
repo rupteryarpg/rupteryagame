@@ -167,7 +167,7 @@ O jogo abre na escolha de personagem, montada como a do LoL (`src/lobby/lobby-se
   mais jogado para o menos, com retrato, classe e nível; o mais jogado ganha a etiqueta. Embaixo ficam **todos os
   heróis** em retratos, separados por classe (Suporte, Lutador, Atirador, Assassino, Mago, Guerreiro), também com os
   que você mais usa primeiro. O número no canto do retrato diz quantos personagens você tem daquele herói;
-- **no meio**, o escolhido aparece no pódio da **praça de Rupterya ao entardecer**, em 3D, montada com as peças do
+- **no meio**, o escolhido aparece de pé na **praça de Rupterya ao entardecer**, em 3D, montada com as peças do
   CidadeKit (chafariz, postes acesos, bancas, árvores) a partir do mapa antigo da cidade (`src/lobby/praca.json`).
   Arrastar gira o herói;
 - **à direita**, o painel com as quatro habilidades (com os ícones das magias) e o botão **Entrar no mundo**, ou o nome

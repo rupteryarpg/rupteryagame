@@ -1,4 +1,4 @@
-// Seleção de personagem: ordem por uso, praça sem nada em cima do pódio, jogo usando o lobby novo.
+// Seleção de personagem: ordem por uso, praça sem nada em cima do herói, jogo usando o lobby novo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -44,7 +44,7 @@ test('uso estragado ou ausente não quebra a seleção', () => {
   assert.deepEqual(lerUso(null), {slots:{}, herois:{}});
 });
 
-test('praça: nenhuma peça em cima do pódio e todas existem no CidadeKit', () => {
+test('praça: nenhuma peça em cima do herói e todas existem no CidadeKit', () => {
   const praca = JSON.parse(readFileSync(new URL('../src/lobby/praca.json', import.meta.url), 'utf8'));
   const glb = readFileSync(new URL('../src/modelos/CidadeKit.glb', import.meta.url));
   const tam = glb.readUInt32LE(12), meta = JSON.parse(glb.subarray(20, 20 + tam).toString('utf8'));

@@ -1,5 +1,5 @@
 // Seleção de personagem no estilo do LoL: retratos numa coluna com rolagem do lado esquerdo, o escolhido aparece
-// no pódio da praça (3D) e o painel da direita mostra as habilidades e o botão de entrar ou criar.
+// de pé na praça (3D) e o painel da direita mostra as habilidades e o botão de entrar ou criar.
 // Em cima ficam os seus personagens, do mais jogado para o menos; embaixo, todos os heróis, separados por classe,
 // também com os que você mais usa primeiro. Os personagens continuam em 3 espaços (o servidor guarda 3 por conta).
 import { PERSONAGENS, FUNCOES, lerPerfis, gravarPerfis, validarNick, nomeRepetido, chaveSave } from './personagens.js';
@@ -29,7 +29,7 @@ export function criarLobby({getModelo, habilidades, descricoes, entrar, onFechar
   root.id = 'rpLobby'; root.className = 'rs';
   root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Rupterya: escolha de personagem');
   root.innerHTML = `
-    <canvas class="rs-palco" id="rsPalco" aria-label="Praça de Rupterya com o personagem escolhido no pódio"></canvas>
+    <canvas class="rs-palco" id="rsPalco" aria-label="Praça de Rupterya com o personagem escolhido"></canvas>
     <div class="rs-veu" aria-hidden="true"></div>
     <header class="rs-topo"><div class="rs-marca"><i aria-hidden="true">R</i> RUPTERYA</div></header>
     <aside class="rs-lista" aria-label="Personagens e heróis">

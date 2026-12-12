@@ -1,11 +1,11 @@
 // Palco 3D da seleção de personagem: a praça de Rupterya ao entardecer, montada com as peças do CidadeKit
-// (o mesmo estilo polygon do jogo), com um pódio de pedra no meio e o herói escolhido em cima dele.
+// (o mesmo estilo polygon do jogo), com o herói escolhido de pé no chão, na frente do chafariz.
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import PRACA from './praca.json';
 
-const PODIO = new THREE.Vector3(0, 0, 5.2), TOPO_PODIO = .52, ALTURA_HEROI = 1.85;
-const LIVRE_EM_VOLTA = 2.3; // nada da praça fica em cima do pódio
+const LUGAR = new THREE.Vector3(0, 0, 5.2), ALTURA_HEROI = 1.85; // o herói fica no chão da praça, na frente do chafariz
+const LIVRE_EM_VOLTA = 2.3; // nada da praça fica em cima do herói
 const LUZ_DO_POSTE = 2.82;  // altura da lanterna do SM_Prop_Lamp_Post_01 (meta do kit)
 
 function texturaRadial(cor, tamanho = 128) {
@@ -30,37 +30,21 @@ function ceu() {
   const m = new THREE.Mesh(new THREE.SphereGeometry(90, 32, 16), mat); m.renderOrder = -1; return m;
 }
 
-function podio() {
-  const g = new THREE.Group(); g.position.copy(PODIO);
-  const pedra = new THREE.MeshStandardMaterial({color:'#8e887a', roughness:.92, flatShading:true});
-  const clara = new THREE.MeshStandardMaterial({color:'#b9b19c', roughness:.88, flatShading:true});
-  const ouro = new THREE.MeshBasicMaterial({color:new THREE.Color('#ffcf6a').multiplyScalar(1.6), toneMapped:false});
-  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.52, .34, 12), pedra); base.position.y = .17;
-  const degrau = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.22, .18, 12), clara); degrau.position.y = .43;
-  for (const m of [base, degrau]) { m.castShadow = true; m.receiveShadow = true; g.add(m); }
-  const anel = new THREE.Mesh(new THREE.TorusGeometry(1.25, .035, 6, 60), ouro); anel.rotation.x = Math.PI / 2; anel.position.y = .345; g.add(anel);
-  const runa = new THREE.Mesh(new THREE.RingGeometry(.86, .93, 60), new THREE.MeshBasicMaterial({color:new THREE.Color('#ffd98a').multiplyScalar(1.5), toneMapped:false, transparent:true, opacity:.85}));
-  runa.rotation.x = -Math.PI / 2; runa.position.y = TOPO_PODIO + .006; g.add(runa);
-  for (let i = 0; i < 12; i++) {
-    const a = i / 12 * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(.1, .05, .025), ouro);
-    b.position.set(Math.sin(a) * 1.18, .43, Math.cos(a) * 1.18); b.rotation.y = a; g.add(b);
-  }
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({map:texturaRadial('rgba(255,214,140,.9)'), transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}));
-  halo.rotation.x = -Math.PI / 2; halo.position.y = TOPO_PODIO + .01; g.add(halo);
-  // fiapos de luz subindo em volta do pódio
-  const N = 46, pos = new Float32Array(N * 3), fase = new Float32Array(N);
-  for (let i = 0; i < N; i++) { fase[i] = Math.random(); }
+// lugar do herói: direto no chão da praça, só com uns fiapos de luz subindo em volta
+function lugarDoHeroi() {
+  const g = new THREE.Group(); g.position.copy(LUGAR);
+  const N = 36, pos = new Float32Array(N * 3), fase = Float32Array.from({length:N}, () => Math.random());
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const pontos = new THREE.Points(geo, new THREE.PointsMaterial({map:texturaRadial('rgba(255,226,160,1)', 64), size:.13, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}));
+  const pontos = new THREE.Points(geo, new THREE.PointsMaterial({map:texturaRadial('rgba(255,226,160,1)', 64), size:.12, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, toneMapped:false}));
   g.add(pontos);
-  const ang = Array.from({length:N}, () => Math.random() * Math.PI * 2), raio = Array.from({length:N}, () => .55 + Math.random() * .75);
+  const ang = Array.from({length:N}, () => Math.random() * Math.PI * 2), raio = Array.from({length:N}, () => .6 + Math.random() * .7);
   g.userData.animar = (t, impulso) => {
     for (let i = 0; i < N; i++) {
       const f = (fase[i] + t * (.12 + (i % 5) * .02)) % 1, a = ang[i] + t * .25;
-      pos[i * 3] = Math.sin(a) * raio[i] * (1 - f * .3); pos[i * 3 + 1] = TOPO_PODIO + f * (2.3 + impulso); pos[i * 3 + 2] = Math.cos(a) * raio[i] * (1 - f * .3);
+      pos[i * 3] = Math.sin(a) * raio[i] * (1 - f * .3); pos[i * 3 + 1] = .05 + f * (2.2 + impulso); pos[i * 3 + 2] = Math.cos(a) * raio[i] * (1 - f * .3);
     }
     geo.attributes.position.needsUpdate = true;
-    pontos.material.opacity = .55 + impulso * .4; runa.material.opacity = .7 + Math.sin(t * 2.2) * .15 + impulso * .2;
+    pontos.material.opacity = .4 + impulso * .5;
   };
   return g;
 }
@@ -73,7 +57,7 @@ function montarPraca(kit) {
     no.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) partes.push({geo:o.geometry.clone().applyMatrix4(o.matrixWorld), mat:o.material}); });
     pecas[no.name] = partes;
   }
-  const longe = e => Math.hypot(e.x - PODIO.x, e.z - PODIO.z) > LIVRE_EM_VOLTA;
+  const longe = e => Math.hypot(e.x - LUGAR.x, e.z - LUGAR.z) > LIVRE_EM_VOLTA;
   const grupos = {};
   for (const t of PRACA.tiles) (grupos[t.p] ||= []).push(t);
   for (const it of PRACA.itens) if (longe(it)) (grupos[it.p] ||= []).push(it);
@@ -112,13 +96,13 @@ export function criarPalcoPraca(canvas, {getModelo}) {
   const chao = new THREE.Mesh(new THREE.PlaneGeometry(220, 220).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({color:'#4a6332'}));
   chao.position.y = -.04; chao.receiveShadow = true; scene.add(chao);
   scene.add(new THREE.HemisphereLight('#c9dcff', '#7b5f40', 1.25));
-  const sol = new THREE.DirectionalLight('#ffd09a', 3.1); sol.position.set(-16, 13, -9); sol.target.position.copy(PODIO);
+  const sol = new THREE.DirectionalLight('#ffd09a', 3.1); sol.position.set(-16, 13, -9); sol.target.position.copy(LUGAR);
   sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024); sol.shadow.bias = -.0006; sol.shadow.normalBias = .03;
   Object.assign(sol.shadow.camera, {left:-17, right:17, top:17, bottom:-17, near:1, far:60});
   scene.add(sol, sol.target);
-  const frente = new THREE.DirectionalLight('#ffe9cf', 1.25); frente.position.set(5, 6, 16); frente.target.position.copy(PODIO); scene.add(frente, frente.target);
-  const contorno = new THREE.DirectionalLight('#9fc4ff', 1.4); contorno.position.set(6, 5, -6); contorno.target.position.copy(PODIO); scene.add(contorno, contorno.target);
-  const palco = podio(); scene.add(palco);
+  const frente = new THREE.DirectionalLight('#ffe9cf', 1.25); frente.position.set(5, 6, 16); frente.target.position.copy(LUGAR); scene.add(frente, frente.target);
+  const contorno = new THREE.DirectionalLight('#9fc4ff', 1.4); contorno.position.set(6, 5, -6); contorno.target.position.copy(LUGAR); scene.add(contorno, contorno.target);
+  const palco = lugarDoHeroi(); scene.add(palco);
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 200);
   const alvoCam = new THREE.Vector3();
 
@@ -131,8 +115,8 @@ export function criarPalcoPraca(canvas, {getModelo}) {
     largura = w; altura = h; renderer.setSize(w, h, false);
     camera.aspect = w / h; retrato = w / h < 1.05;
     // tela deitada: herói no meio, entre a lista e o painel; tela em pé: herói na parte de cima, acima da lista
-    if (retrato) { camera.fov = 38; camera.position.set(0, 2.05, 12.2); alvoCam.set(0, 1.12, 5.2); }
-    else { camera.fov = 30; camera.position.set(0, 2.45, 14.6); alvoCam.set(0, 1.1, 5.2); }
+    if (retrato) { camera.fov = 38; camera.position.set(0, 1.6, 12.2); alvoCam.set(0, .7, 5.2); }
+    else { camera.fov = 30; camera.position.set(0, 2.0, 14.6); alvoCam.set(0, .68, 5.2); }
     camera.lookAt(alvoCam); camera.updateProjectionMatrix();
   }
   async function mostrar(nome) {
@@ -148,7 +132,7 @@ export function criarPalcoPraca(canvas, {getModelo}) {
     const k = ALTURA_HEROI / Math.max(.5, tam.y);
     const corpo = new THREE.Group(); obj.scale.setScalar(k); obj.position.set(-centro.x * k, -caixa.min.y * k, -centro.z * k);
     obj.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-    corpo.add(obj); corpo.position.y = TOPO_PODIO; corpo.rotation.y = giro; palco.add(corpo);
+    corpo.add(obj); corpo.position.y = 0; corpo.rotation.y = giro; palco.add(corpo);
     heroi = corpo; mixer = null;
     const idle = asset.clips?.find(c => /idle/i.test(c.name));
     if (idle) { mixer = new THREE.AnimationMixer(obj); mixer.clipAction(idle).play(); }
@@ -160,7 +144,7 @@ export function criarPalcoPraca(canvas, {getModelo}) {
     if (heroi) {
       heroi.rotation.y = giro;
       entrada = Math.min(1, entrada + dt * 4); const e = 1 - Math.pow(1 - entrada, 3);
-      heroi.scale.setScalar(.86 + .14 * e); heroi.position.y = TOPO_PODIO + (1 - e) * .25;
+      heroi.scale.setScalar(.86 + .14 * e); heroi.position.y = (1 - e) * .25;
     }
     impulso = Math.max(0, impulso - dt * 1.4);
     palco.userData.animar(t, impulso);
