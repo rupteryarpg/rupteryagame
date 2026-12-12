@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste da HUD (só prévia)</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#07060a url(/ui/pedra.webp) center/420px;}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 50% 55%,#0000 0,#000c 70%);pointer-events:none}
+#c{position:fixed;inset:0;width:100%;height:100%}</style>
+</head><body>
+<script>
+// Página de teste da prévia: monta a HUD do combate com os mesmos arquivos de estilo do jogo, sem precisar entrar na conta.
+// ?antes = sem a HUD limpa (como está no ar). ?auto=1 = Automático ligado. ?teclas=1 = painel Teclas aberto.
+(async()=>{
+ const q=new URLSearchParams(location.search);
+ const html=await (await fetch('/index.html',{cache:'no-store'})).text();
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ // mesma ordem do jogo: CSS do <head>, depois o CSS que o Vite injeta com o main.js, depois os do fim do <body>
+ const vistos=new Set(),por=href=>{const h=new URL(href,location.origin+'/').href;if(vistos.has(h))return;vistos.add(h);
+   const n=document.createElement('link');n.rel='stylesheet';n.href=h;document.head.append(n);};
+ const pular=href=>q.has('antes')&&href.includes('hud-limpo');
+ for(const l of doc.head.querySelectorAll('link[rel=stylesheet]'))if(!pular(l.getAttribute('href')))por(l.getAttribute('href'));
+ for(const sc of doc.querySelectorAll('script[type=module][src]')){
+   const txt=await (await fetch(new URL(sc.getAttribute('src'),location.origin+'/'))).text();
+   for(const m of new Set(txt.match(/assets\/[\w.-]+\.css/g)||[]))por('/'+m);
+ }
+ for(const l of doc.body.querySelectorAll('link[rel=stylesheet]'))if(!pular(l.getAttribute('href')))por(l.getAttribute('href'));
+ for(const l of doc.querySelectorAll('link[rel=stylesheet]'))l.remove();
+ for(const s of doc.querySelectorAll('script'))s.remove();
+ doc.getElementById('load')?.remove();
+ document.body.insertAdjacentHTML('beforeend',doc.body.innerHTML);
+ const $=id=>document.getElementById(id);
+ $('nome').textContent='eae';$('sub').textContent='Druida · Raízes que prendem, cura e a ira da floresta';$('nivel').textContent='50';
+ $('vidaTxt').textContent='530 / 598';$('vidaBar').style.width='88%';$('manaTxt').textContent='566 / 610';$('manaBar').style.width='93%';
+ $('xpTxt').textContent='128 / 4 380 XP';$('xpBar').style.width='3%';
+ for(const b of document.querySelectorAll('#herois [data-h]'))b.classList.toggle('on',b.dataset.h==='Druida');
+ const hab=(i,n,k,c)=>`<button class="hab ${i===3?'sup':''}" data-i="${i}" data-h="Druida" aria-label="${n}"><span class="ico">${['🌿','🌱','💚','🌳'][i]}</span><span class="n">${n}</span><span class="k">${k}</span><span class="cd"></span><span class="s"></span><span class="mc">${c}</span><span class="nv"></span></button>`;
+ $('habs').innerHTML=hab(0,'Espinho','Q',10)+hab(1,'Raízes','W',20)+hab(2,'Cura','E',25)+hab(3,'Ira da floresta','R',50)
+   +'<button class="hab pocao" aria-label="Poção de vida"><span class="ico">🧪</span><span class="q">3</span><span class="k">5</span></button>'
+   +'<button class="hab pocao" aria-label="Poção de mana"><span class="ico">🔷</span><span class="q">0</span><span class="k">6</span></button>';
+ $('help').innerHTML='<b>clique direito</b> anda e ataca · <b>A</b> ataca no cursor (kitar) · <b>S</b> para<br><b>Q</b> espinho · <b>W</b> raízes · <b>E</b> cura · <b>R</b> ira da floresta<br>Segure a tecla para ver a mira no cursor; solte para lançar<br><b>H</b> troca de herói · <b>5</b> poção de vida · <b>6</b> poção de mana · <b>I</b> mochila · <b>T</b> automático · <b>G</b> grupo';
+ const tec=$('teclas'),sum=tec.querySelector('summary');sum.insertAdjacentHTML('beforeend',' <small id="rpMovTag">Mouse</small>');
+ sum.insertAdjacentHTML('afterend','<div id="rpMovimento" role="radiogroup"><span>Andar com</span><button type="button" class="on" data-mov="mouse">Mouse</button><button type="button" data-mov="wasd">WASD</button><button type="button" id="rpTeclasBtn">Configurar teclas</button></div>');
+ if(q.has('teclas'))tec.open=true;
+ const bt=document.createElement('button');bt.id='abrirLobbyBtn';bt.textContent='Voltar ao menu principal';$('modos').append(bt);
+ $('alvoBox').hidden=false;$('alvoNome').textContent='Zumbi';$('alvoNv').hidden=false;$('alvoNv').textContent='Nv 13';$('alvoEstado').textContent='Andando';
+ $('alvoTxt').textContent='322 / 322';$('alvoBar').style.width='100%';$('alvoAtk').textContent='Ataque 37';$('alvoDist').textContent='1,9 m';
+ $('campoTitulo').textContent='Capela das Velas';$('campoInfo').textContent='1 NPCs no mapa · 7 abatidos';$('ouroN').textContent='742';
+ document.body.insertAdjacentHTML('beforeend','<div id="rpGBarra"><span id="rpGInfo">Em combate · <b>0:58</b></span><button type="button" id="rpGRetorno">Retorno (1)</button><button type="button" id="rpGAnalisadorBtn">Analisador</button><button type="button" id="rpGBagBtn">Bag save</button></div>'
+   +'<button id="rpBestQuick" type="button">Bestiário</button><button id="rpGearQuick" type="button">DEV MENU</button>'
+   +'<div id="rpAccountBadge"><span>Progresso salvo na nuvem</span><button type="button" id="rpLogout">Sair</button></div>'
+   +'<button type="button" id="rpHudBtn">Ajustar HUD <kbd>F7</kbd></button>');
+ if(q.has('analisador'))document.body.insertAdjacentHTML('beforeend','<div id="rpGAnalisador"><header><b>Analisador</b><button type="button">✕</button></header><p>XP/h 12 400 · ouro/h 3 100 · 7 abatidos</p></div>');
+ window.rpTeclaNome=()=>'T';
+ const carregar=src=>new Promise(r=>{const s=document.createElement('script');s.src=src;s.onload=s.onerror=r;document.body.append(s);});
+ for(const s of ['/aventura-ui.js','/rupterya-compact.js','/rupterya-hud.js'])await carregar(s);
+ if(!q.has('antes'))await carregar('/hud-limpo.js');
+ if(q.has('auto')){const b=$('autoBtn');b.classList.add('on');b.setAttribute('aria-pressed','true');}
+ document.title='pronto';
+})();
+</script></body></html>
