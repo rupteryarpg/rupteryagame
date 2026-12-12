@@ -1,6 +1,6 @@
 // PvP das caçadas (fase 2): regras puras, sem DOM nem three.js, para os testes do node.
 // Segura: só PvE, automático liberado. Perigosa: PvPvE, sem automático, +30% de XP e saque.
-import { reducaoArmadura, calcularAtributos, BASE_HEROI } from '../combate/atributos.js';
+import { limitePoder } from '../combate/poder.js';
 
 export const HUNTS = {
   segura:{id:'segura', nome:'Segura', pvp:false, auto:true, bonus:1},
@@ -16,7 +16,6 @@ export const LEGITIMA_DEFESA = 30;       // s: quem deu dano na vítima nesse te
 export const ABATES_CAVEIRA = 3;         // abates injustos numa caçada dão a caveira
 export const CAVEIRA_HORAS = 3;          // a caveira some depois de 3 h sem abate injusto
 export const DIF_NIVEL = 5;              // faixa de nível preferida ao escolher a caçada
-export const FAIXA_PODER = .2;           // faixa de poder preferida (±20%) ao escolher a caçada
 export const FILAS = {
   solo:{id:'solo', nome:'Solo', membros:1, grupos:9},
   dupla:{id:'dupla', nome:'Dupla', membros:2, grupos:4},
@@ -25,20 +24,9 @@ export const FILAS = {
 export const filaDoTamanho = n => n >= 3 ? FILAS.trio : n === 2 ? FILAS.dupla : FILAS.solo;
 
 // ---- poder: o número que decide quem cai com quem
-// Num duelo, A vence B quando a vida de A dura mais contra o dano de B do que a de B contra o dano de A:
-// vidaA / danoB > vidaB / danoA, ou seja, vidaA × danoA > vidaB × danoB. O poder é a raiz desse produto, medido em relação
-// à própria classe no nível 1 sem equipamento (= 100): as classes já são equilibradas entre si pelo desenho do jogo, e o
-// número mostra o que o nível e o equipamento somam. Vida efetiva = vida / (1 − redução da armadura); dano = multiplicador
-// de dano (nível e itens) × crítico × velocidade de ataque (meio peso: só o básico) × recarga das habilidades.
-// Como o equipamento fica travado na caçada, o poder da entrada vale até a saída.
-const vidaEfetiva = st => Math.max(1, Number(st.vidaMax) || 1) / (1 - reducaoArmadura(st.armadura || 0, st.nivel || 1));
-const ofensa = st => Math.max(.01, Number(st.danoMult) || 1) * (1 + Math.min(75, st.critico || 0) / 100 * Math.max(0, (st.danoCritico || 150) / 100 - 1))
-  * (1 + Math.max(0, st.velAtq || 0) / 200) * (1 + Math.max(0, st.recarga || 0) / 100);
-export function poder(st, classe) {
-  if (!st) return 0;
-  const ref = calcularAtributos(BASE_HEROI[classe] ? classe : 'Guerreiro', 1);
-  return Math.max(1, Math.round(100 * Math.sqrt(vidaEfetiva(st) / vidaEfetiva(ref) * ofensa(st) / ofensa(ref))));
-}
+// Soma de nível e equipamento (src/combate/poder.js): 30 por nível + pontos de cada atributo de item, conjunto, pet e
+// elixir. Como o equipamento fica travado na caçada, o poder da entrada vale até a saída.
+export { poder, limitePoder } from '../combate/poder.js';
 
 // ---- formação das caçadas
 // entrada: {fila, mapa, nivelMin, nivelMax, poder (soma do grupo)}
@@ -55,18 +43,18 @@ export function cabe(cacada, entrada) {
   const [a, b] = cacada.nv || [entrada.nivelMin, entrada.nivelMax];
   if (Math.max(b, entrada.nivelMax) - Math.min(a, entrada.nivelMin) > DIF_NIVEL) return false;
   const media = mediaPoder(cacada);
-  return Math.abs(entrada.poder - media) <= FAIXA_PODER * Math.max(entrada.poder, media);
+  // poder: diferença máxima de 250 + 8% da média (por pessoa; uma dupla ou um trio soma o grupo)
+  return !media || Math.abs(entrada.poder - media) <= limitePoder(media, FILAS[cacada.fila]?.membros || 1);
 }
 export function mediaPoder(c) { const l = (c.pd || []).filter(v => v > 0); return l.length ? l.reduce((x, y) => x + y, 0) / l.length : 0; }
-// O jogo enche uma caçada antes de abrir outra. Entre as que têm vaga, primeiro as que estão na faixa de nível e de
-// poder de quem chega (a de poder mais parecido; no empate, a mais cheia); se nenhuma está na faixa, a mais cheia com
-// vaga. null só quando nenhuma tem vaga: aí quem chega abre uma nova.
+// O jogo enche uma caçada antes de abrir outra. Só entra numa que está na faixa de nível e de poder de quem chega
+// (a de poder mais parecido; no empate, a mais cheia). null quando nenhuma serve: aí quem chega abre uma nova.
 export function escolherCacada(lista, entrada) {
   let melhor = null, nota = Infinity;
   for (const c of lista || []) {
     if (!temVaga(c, entrada)) continue;
-    const n = cabe(c, entrada) ? Math.abs(entrada.poder - mediaPoder(c)) / Math.max(1, entrada.poder) - (c.grupos || 0) * .001
-      : 1000 - (c.grupos || 0);
+    if (!cabe(c, entrada)) continue;
+    const n = Math.abs(entrada.poder - mediaPoder(c)) / Math.max(1, entrada.poder) - (c.grupos || 0) * .001;
     if (n < nota) { nota = n; melhor = c; }
   }
   return melhor;

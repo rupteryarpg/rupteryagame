@@ -451,7 +451,7 @@ export function criarPvP(api) {
       <div class="rp-pvp-ranks">${tabela('pk', 'Ranking PK')}${tabela('hero', 'Ranking Hero')}</div>
       <p class="rp-g-dica">${doServidor ? 'Ranking da temporada (o mês), contado pelo servidor do jogo.' : 'O ranking mostra a temporada (o mês) de quem está online agora.'}</p>
       <details class="rp-pvp-regras"><summary>Regras da caçada Perigosa</summary><ul>
-        <li>O jogo enche uma caçada antes de abrir outra. Havendo mais de uma com vaga, você entra na de nível e poder mais parecidos com os seus (até ${R.DIF_NIVEL} níveis e ±${Math.round(R.FAIXA_PODER * 100)}% de poder). O poder junta nível e equipamento; dentro da caçada o equipamento fica travado.</li>
+        <li>O jogo enche uma caçada antes de abrir outra. Havendo mais de uma com vaga, você entra na de nível e poder mais parecidos com os seus (até ${R.DIF_NIVEL} níveis). Só entra quem tiver até ${R.limitePoder(poderAgora)} de poder de diferença da média da caçada (250 + 8% da média, por pessoa do grupo); fora disso o jogo abre uma caçada nova. O poder junta nível (30 por nível) e equipamento; dentro da caçada o equipamento fica travado.</li>
         <li>Filas separadas: até 9 sozinhos, 4 duplas ou 3 trios. A party entra junta e o líder escolhe o modo.</li>
         <li>Pacífico (padrão): suas habilidades só acertam monstros. Agressivo: leva ${R.ARMAR_AGRESSIVO} s para armar e acerta qualquer jogador. Voltar ao pacífico só depois de ${R.SEM_PVP_PACIFICO} s sem PvP.</li>
         <li>Quem é atacado revida mesmo no pacífico, e a briga vale entre os grupos inteiros por ${R.HOSTIL_DURA} s.</li>

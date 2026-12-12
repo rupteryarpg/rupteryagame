@@ -84,6 +84,9 @@ node --test scripts/test-chao.mjs
 node patch-wasd.cjs
 node --check src/main.js
 node --test scripts/test-wasd.mjs
+node patch-poder.cjs
+node --check src/main.js
+node --test scripts/test-poder.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html

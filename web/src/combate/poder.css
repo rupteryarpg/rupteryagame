@@ -1,0 +1,15 @@
+/* poder do personagem e materiais de armadura (patch-poder.cjs) */
+.ic-mat{--atlas:var(--mat);--atlas-tam:var(--mat-tam)}
+.rp-poder-perfil{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:start;margin:10px 0 6px;padding:10px 12px;border:1px solid #4a4233;border-radius:8px;background:rgba(20,17,12,.55)}
+.rp-poder-total{font-size:13px;color:#a9a18e}
+.rp-poder-total b{display:block;font-size:26px;line-height:1.1;color:#ffd36a;letter-spacing:.5px}
+.rp-poder-total small,.rp-poder-res small{display:block;color:#8f8877;font-size:11px;margin-top:2px}
+.rp-poder-res{font-size:12px;color:#a9a18e}
+.rp-poder-res b{color:#e8e0cc}
+.rp-poder-item{color:#ffd36a!important}
+.detalhe .conj.rp-mat{border-left-color:var(--mc,#888);background:rgba(255,255,255,.04)}
+.detalhe .conj.rp-mat>b{color:var(--mc,#ddd)}
+
+.rp-ataque-tipo{font-size:11px;font-weight:600;letter-spacing:.3px;margin-top:2px}
+.rp-mat-andar.bom{color:#9dffcf!important}
+.rp-mat-andar.ruim{color:#ff9a8a!important}
