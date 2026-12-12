@@ -293,9 +293,19 @@ Cada monstro que cai dá experiência ao herói em uso (aparece um "+18 XP" roxo
 cartão mostra quanto falta. Cada herói tem o próprio nível, e o nível 2 pede 100 XP, o 3 pede 140, o 4 pede 180, e
 assim por diante (+40 a cada nível).
 
-- **Habilidades abrem com o nível:** a 1ª desde o começo, a 2ª no **nível 3**, a 3ª no **nível 5** e a suprema no
-  **nível 8**. Fechada, a habilidade fica cinza com um cadeado e o nível em que abre, e o automático não a usa.
-  Os níveis ficam em `DESBLOQUEIO`, em `src/main.js`.
+- **Habilidades abrem com o nível:** Q no **nível 2**, W no **4**, E no **7** e a suprema (R) no **10**. Fechada, a
+  habilidade fica cinza com um cadeado e o nível em que abre, e o automático não a usa. Os níveis ficam em
+  `NIVEL_HABILIDADE`, em `src/combate/melhorias.js`.
+- **Melhorias das habilidades:** do **nível 12 ao 45**, a cada 3 níveis, o herói ganha **1 ponto** (12 no total). Cada
+  habilidade tem **3 melhorias**, compradas em ordem na mochila, aba **Habilidades** (botão **+**); a versão sem
+  melhoria é mais simples que a antiga (a Bola de fogo, por exemplo, acerta um alvo só e passa a explodir em área na
+  melhoria 2). Um selo **▲ N** na barra avisa quando há ponto para gastar. **Redistribuir** devolve os pontos do
+  herói: só na cidade, a primeira vez de graça e depois 500, 1000, 1500... de ouro (teto de 5000). As regras e os
+  textos das 84 melhorias ficam em `src/combate/melhorias.js`; o efeito de cada uma no combate, em
+  `patch-melhorias.cjs` (procure por `mel(`). As melhorias valem também no PvP.
+- **Onde ficam guardadas:** no save do personagem. Com conta, o servidor (`servidor/motor.js`, ações `melhorar` e
+  `respec`) guarda e confere os pontos e cobra o ouro da redistribuição; enquanto a Edge Function `rp-jogo` publicada
+  for antiga, o jogo guarda as melhorias só no aparelho e a redistribuição paga fica fechada.
 - **Cada nível** dá +12 de vida, +10 de mana e +2% de dano, e enche a vida e a mana. Um aviso mostra o bônus e a
   habilidade que abriu, que pisca na barra.
 - A aba **Perfil** mostra o XP que falta, as habilidades com o nível de cada uma e o bônus de nível somado.
