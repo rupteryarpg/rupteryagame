@@ -16,5 +16,6 @@
 #rpCombatHud #habs>.hab.bloq>.ico,#habs>.hab.bloq>.ico{filter:grayscale(.85) brightness(.48)!important}
 #rpCombatHud #habs>.hab.bloq>.mc,#habs>.hab.bloq>.mc{opacity:.7!important}
 #rpCombatHud #habs>.hab:not(.bloq)>.nv,#habs>.hab:not(.bloq)>.nv,.rp-mobile-lock[hidden]{display:none!important}
-.tb.bloq:has(.rp-mobile-lock){opacity:.85!important;filter:none!important;position:relative}
+/* sem position:relative: o botão já é position:fixed (e por isso segura o cadeado absoluto); relative tirava o botão fechado da tela */
+.tb.bloq:has(.rp-mobile-lock){opacity:.85!important;filter:none!important}
 .tb.bloq .rp-mobile-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:3px;color:#ffe2a0;font:800 15px/1 "Alegreya Sans",sans-serif;background:#17211ed9;border-radius:inherit;pointer-events:none}

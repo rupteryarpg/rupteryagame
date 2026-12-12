@@ -589,6 +589,35 @@ publicar a Edge Function `rp-jogo` de novo. Com o servidor antigo, a forja e o a
 servidor for atualizado. Ícones: `ferramentas/pipeline/itens_lucro.py` (Blender, no estúdio dos outros ícones de item;
 `SAMPLES=40 python3 itens_lucro.py` refaz os ícones e o atlas). Testes: `scripts/test-lucro.mjs`.
 
+## Interface de combate: sinais, bordas, títulos, barra dos outros jogadores
+
+Tudo ligado ao jogo pelo `patch-interface.cjs`; não muda o servidor.
+
+- **Sinais de efeito** (`src/ui/buffs.js`): uma fileira de ícones em cima da barra de habilidades (no toque, na beirada
+  de baixo, ao lado dos botões de habilidade) com tudo o que está agindo no herói: efeito de habilidade (orbes de
+  fogo, corpo dourado, provocação, cura, lâminas), elixires, proteção de chegada do PvP, maldição do círculo profano,
+  atordoamento, sangramento e infecção. Borda dourada = bom, vermelha = ruim; a sombra que gira e o número mostram o
+  tempo que falta. Passar o mouse (ou tocar) mostra o nome e o que o efeito faz. A barrinha e o aviso antigos do painel
+  Controles saíram.
+- **"+" de melhoria**: com ponto para gastar, aparece um "+" em cima de cada habilidade que pode subir. Passar o mouse
+  mostra o que o próximo nível faz; clicar gasta o ponto (no toque, o primeiro toque mostra e o segundo confirma). O
+  aviso que abria a aba Habilidades saiu; a aba continua lá para ver tudo e redistribuir.
+- **Retrato quadrado e bordas** (`src/ui/bordas.js`, desenhadas em SVG): Ferro (nível 1), Bronze (10), Prata (20), Ouro
+  (30), Rubi (40), Lenda (50), Caça-Vampiros (derrotar o Conde Vampiro) e Coroa do Lich (derrotar o Lich). Sem escolha,
+  vale a melhor de nível; a escolha é na aba Perfil (`SAVE.borda`). O nível fica numa plaquinha no canto do retrato.
+- **Títulos** (`src/ui/titulos.js`): 14 títulos só de enfeite (nível, abates, chefes, PvP, ouro), escolhidos na aba
+  Perfil (`SAVE.titulo`). Aparecem em cima do nome, para você e para os outros jogadores (na rede vai só o id do
+  título, no campo `tt` da posição; o nível vai em `lv`).
+- **Nome e vida dos outros jogadores**: nível, nome e uma barra só de vida no estilo do LoL, com uma marca a cada 50,
+  100, 250 ou 500 de vida conforme o total; verde para aliado, vermelha para quem pode atacar você na caçada Perigosa.
+  Não mostra mana. (Antes o nome e a barra ficavam um em cima do outro.)
+- **Recarga das poções**: poções e elixires dividem uma recarga de 5 s; os espaços 5 e 6 da barra mostram o relógio e
+  o modo automático espera. Vale só no jogo (o servidor não simula a vida do herói).
+- Correções: o ícone das poções tinha sumido dos espaços 5 e 6 (`public/hud-full-icons.css`) e, no toque, os botões
+  das habilidades ainda fechadas saíam da tela (`public/mana-cadeados.css`).
+
+Testes: `scripts/test-bordas.mjs`.
+
 ## Supabase e Vercel
 
 - Supabase: projeto **rupteryagame** (região São Paulo). A URL e as chaves públicas ficam em `src/online/config.js`

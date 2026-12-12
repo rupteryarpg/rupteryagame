@@ -14,7 +14,8 @@ body:not(.toque) #rpCombatHud #habs>.hab[data-i]>.ico{
 #rpCombatHud #habs .hab[data-h="Arqueira"]{--magia-y:66.66667%}
 #rpCombatHud #habs .hab[data-h="Druida"]{--magia-y:83.33333%}
 #rpCombatHud #habs .hab[data-h="Ninja"]{--magia-y:100%}
-body:not(.toque) #rpCombatHud #habs>.hab.pocao>.ic{position:absolute!important;inset:8%!important;width:auto!important;height:auto!important;margin:0!important;border:0!important}
+/* tamanho explícito: com align-self/justify-self:center (rupterya-hud.css) o Chrome novo encolhe um absoluto de largura automática até o conteúdo, e o ícone (vazio) sumia */
+body:not(.toque) #rpCombatHud #habs>.hab.pocao>.ic{position:absolute!important;inset:8%!important;width:84%!important;height:84%!important;align-self:auto!important;justify-self:auto!important;margin:0!important;border:0!important}
 body:not(.toque) #rpCombatHud #habs>.hab>.k{
  position:absolute!important;display:grid!important;place-items:center!important;inset:auto auto 2px 2px!important;z-index:6;
  min-width:18px;height:18px;padding:1px 3px;box-sizing:border-box;grid-area:auto!important;

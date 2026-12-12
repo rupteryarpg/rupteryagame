@@ -75,6 +75,9 @@ node --test scripts/test-bolsa-pvp-sql.mjs scripts/test-pvp.mjs scripts/test-gui
 node patch-lucro.cjs
 node --check src/main.js
 node --test scripts/test-lucro.mjs scripts/test-servidor-motor.mjs scripts/test-lojas.mjs
+node patch-interface.cjs
+node --check src/main.js
+node --test scripts/test-bordas.mjs scripts/test-lucro.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html

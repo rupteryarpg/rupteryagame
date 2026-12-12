@@ -161,7 +161,7 @@ test('saque: o necromante deixa pó de necromante', () => {
 
 test('jogo: ganchos no main.js e a aba Forja na loja', () => {
   const s = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
-  for (const x of ['rpItensDeLucro(ITENS);', 'rpAlquimia.itensDeAlquimia(ITENS);', 'Object.assign(PRECO_ITEM, rpPRECO_LUCRO, rpAlquimia.PRECO_ALQUIMIA);', 'function rpAlquimiaFazer(', 'rpAlquimia.efeitosAtivos(SAVE.efeitos', 'SAVE.efeitos = rpAlquimia.beber(', "'prata', 'efeitos',", "el.id = 'rpEfeitos'", 'alquimia:{receitas:', "RP_LUCRO.idx[nome] != null ? 'ic-lucro '", "--lucro-tam", 'rpSaqueDeLucro(this.tipo,', 'function rpForjaPrata(id)', 'forja:{prata:', "' prata' : ''", 'Cai de: ${it.de}', "SAVE.prata?.includes(id)?['prata']:[]"])
+  for (const x of ['rpItensDeLucro(ITENS);', 'rpAlquimia.itensDeAlquimia(ITENS);', 'Object.assign(PRECO_ITEM, rpPRECO_LUCRO, rpAlquimia.PRECO_ALQUIMIA);', 'function rpAlquimiaFazer(', 'rpAlquimia.efeitosAtivos(SAVE.efeitos', 'SAVE.efeitos = rpAlquimia.beber(', "'prata', 'efeitos',", 'alquimia:{receitas:', "RP_LUCRO.idx[nome] != null ? 'ic-lucro '", "--lucro-tam", 'rpSaqueDeLucro(this.tipo,', 'function rpForjaPrata(id)', 'forja:{prata:', "' prata' : ''", 'Cai de: ${it.de}', "SAVE.prata?.includes(id)?['prata']:[]"])
     assert.ok(s.includes(x), 'falta no main.js: ' + x);
   const l = readFileSync(new URL('../src/lojas.js', import.meta.url), 'utf8');
   assert.ok(l.includes('function renderForja()') && l.includes('data-aba="forja"') && l.includes('function renderAlquimia()'));

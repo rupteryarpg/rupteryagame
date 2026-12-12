@@ -431,6 +431,7 @@ export function criarPvP(api) {
     const meu = st.inst && r.pv?.g === meuGrupo() && r.id !== api.EU.id;
     tg.classList.toggle('pvp-ag', !!(f & 1)); tg.classList.toggle('pvp-arm', !(f & 1) && !!(f & 2)); tg.classList.toggle('pvp-pk', !!(f & 4));
     tg.classList.toggle('pvp-prot', !!(f & 8)); tg.classList.toggle('pvp-meu', !!meu);
+    tg.classList.toggle('inimigo', !!st.inst && !!r.pv && !meu && !r.salao);   // barra vermelha (a tag é desenhada no main.js, patch-interface)
   }
   function estadoRede() { return st.inst || perigosa() ? {pv:{g:meuGrupo(), f:flags(), nv:api.nivel()}} : {}; }
 
