@@ -10,3 +10,4 @@ ferramentas/pipeline/__pycache__/
 *.blend1
 ferramentas/pipeline/out
 servidor/dados.gerados.js
+servidor/dados-ranking.gerados.js

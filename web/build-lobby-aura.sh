@@ -96,6 +96,12 @@ node --test scripts/test-ficha-monstro.mjs
 node patch-hud-limpo.cjs
 node --check public/hud-limpo.js
 node --test scripts/test-hud-limpo.mjs
+node patch-ranking.cjs
+node --check src/main.js
+node servidor/gerar-ranking.mjs
+node servidor/empacotar-ranking.mjs
+node --test scripts/test-ranking.mjs scripts/test-ranking-sql.mjs
+if node --experimental-strip-types -e 1 >/dev/null 2>&1; then node --experimental-strip-types --test scripts/test-ranking-funcao.mjs; fi
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
