@@ -1,0 +1,22 @@
+/* controle de som no painel Controles: ♪ [— volume —] 50% */
+.rp-som{display:flex;align-items:center;gap:8px;margin:6px 0 2px;padding:5px 8px;border:1px solid #6b4b30;border-radius:4px;background:#0000003a;
+  font:700 12px "Alegreya Sans",sans-serif;color:#e9d5a2;box-sizing:border-box}
+.rp-som label{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.rp-som label span{font-family:var(--rp-versal,"Cinzel",Georgia,serif);letter-spacing:.06em;text-transform:uppercase;font-size:11px;color:#e3c98e}
+.rp-som output{min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:#ffdb78}
+.rp-som-mudo{flex:none;display:grid;place-items:center;width:28px;height:28px;padding:0!important;min-height:0!important;border-radius:50%!important;
+  background:linear-gradient(180deg,#6a3221,#3a1912 55%,#24100b)!important;border:1px solid #c6964b!important;cursor:pointer;box-shadow:none!important}
+.rp-som-mudo:hover{border-color:#ffe1a1!important}
+.rp-som-mudo svg{width:18px;height:18px;fill:none;stroke:#ffe8b4;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.rp-som-mudo svg .cx{fill:#ffe8b4}
+.rp-som-mudo .off,.rp-som-mudo.mudo .on{display:none}
+.rp-som-mudo.mudo .off{display:inline}
+.rp-som-mudo.mudo svg{stroke:#c9a07a}.rp-som-mudo.mudo svg .cx{fill:#c9a07a}
+.rp-som input[type=range]{-webkit-appearance:none;appearance:none;flex:1;min-width:60px;height:6px;margin:0;border-radius:3px;cursor:pointer;
+  background:linear-gradient(90deg,#e2b64a var(--v,50%),#3a2216 var(--v,50%));border:1px solid #8a6a3a}
+.rp-som input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#ffe8b4;border:2px solid #7a4a22;box-shadow:0 1px 3px #000a}
+.rp-som input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:#ffe8b4;border:2px solid #7a4a22}
+.rp-som input[type=range]:focus-visible{outline:2px solid #ffe1a1;outline-offset:3px}
+body.toque .rp-som{padding:6px 8px}
+body.toque .rp-som input[type=range]{height:8px}
+body.toque .rp-som input[type=range]::-webkit-slider-thumb{width:20px;height:20px}

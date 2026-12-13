@@ -105,6 +105,9 @@ if node --experimental-strip-types -e 1 >/dev/null 2>&1; then node --experimenta
 node patch-bolsa-saque.cjs
 node --check src/main.js
 node --test scripts/test-bolsa-saque.mjs
+node patch-musica.cjs
+node --check src/main.js
+node --test scripts/test-musica.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
