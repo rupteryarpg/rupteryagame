@@ -87,7 +87,7 @@ node --check src/main.js
 node --test scripts/test-wasd.mjs
 node patch-poder.cjs
 node --check src/main.js
-node --test scripts/test-poder.mjs
+node --test scripts/test-poder.mjs scripts/test-fundicao.mjs
 node patch-morte.cjs
 node --check src/main.js
 node --test scripts/test-morte.mjs
