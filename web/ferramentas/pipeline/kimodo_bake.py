@@ -9,6 +9,12 @@ import bpy
 import kimodo_retarget as KR
 
 
+def usar_acao(arm, act):
+    arm.animation_data.action = act
+    if hasattr(arm.animation_data, 'action_slot') and len(getattr(act, 'slots', [])):
+        arm.animation_data.action_slot = act.slots[0]
+
+
 def janela(npz, margem=0.12, limiar=0.15):
     P, G, _ = KR.ler(npz)
     m = P[:, KR.J['RightHand']] - P[:, KR.J['Hips']]
@@ -35,17 +41,21 @@ if __name__ == '__main__':
     arm = next(o for o in sc.objects if o.type == 'ARMATURE')
     originais = {a.name: a for a in bpy.data.actions}
     novos = []
-    manter = []
+    manter, manter_clipe, inteiros = [], [], {'Spin', 'Taunt'}
     for x in args[2:]:
-        if x.startswith('--manter='):
+        if x.startswith('--manter='):     # ossos na pose de guarda do Idle (quadro 0)
             manter = [b for b in x.split('=', 1)[1].split(',') if b]
+        elif x.startswith('--manter-clipe='):   # ossos como no clipe atual, no mesmo ponto do tempo (arco, corda)
+            manter_clipe = [b for b in x.split('=', 1)[1].split(',') if b]
+        elif x.startswith('--inteiro='):  # clipes que usam o movimento inteiro, sem procurar a janela do golpe
+            inteiros = set(x.split('=', 1)[1].split(','))
     for pedido in [x for x in args[2:] if not x.startswith('--')]:
         nome, resto = pedido.split('=', 1)
         npz, _, seg = resto.partition(':')
         velho = next(a for n, a in originais.items() if n == nome or n.startswith(nome + '_'))
         dur = float(seg) if seg else (velho.frame_range[1] - velho.frame_range[0]) / sc.render.fps
         fn, quadros, info = KR.converter(npz, KR.ossos_da_armadura(arm), girar='inicio')
-        if nome in ('Spin', 'Taunt'):
+        if nome in inteiros:
             a, b = 0.0, 1.0
         else:
             a, b, pico = janela(npz)
@@ -54,24 +64,38 @@ if __name__ == '__main__':
         act = bpy.data.actions.new(nome + '_kimodo')
         arm.animation_data.action = act
         quadros_velho = []
+        if manter_clipe:
+            usar_acao(arm, velho)
+            v0, v1 = velho.frame_range
+            for f in range(n + 1):
+                sc.frame_set(int(v0 + (v1 - v0) * f / n))
+                sc.frame_float = v0 + (v1 - v0) * f / n
+                bpy.context.view_layer.update()
+                quadros_velho.append({b: (arm.pose.bones[b].rotation_quaternion.copy(), arm.pose.bones[b].location.copy()) for b in manter_clipe if b in arm.pose.bones})
+            arm.animation_data.action = act
         if manter:   # ossos que ficam como no clipe atual (braço do escudo, giro da mão da espada)
             base = next((x for nm, x in originais.items() if nm == 'Idle' or nm.startswith('Idle_')), velho)
-            arm.animation_data.action = base
-            if hasattr(arm.animation_data, 'action_slot') and len(getattr(base, 'slots', [])):
-                arm.animation_data.action_slot = base.slots[0]
+            usar_acao(arm, base)
             v0 = v1 = base.frame_range[0]   # pose de guarda do Idle (escudo na frente, espada firme na mão)
             for f in range(n + 1):
                 sc.frame_set(int(round(v0)), subframe=0.0)
                 sc.frame_float = v0 + (v1 - v0) * f / n
                 bpy.context.view_layer.update()
-                quadros_velho.append({b: arm.pose.bones[b].rotation_quaternion.copy() for b in manter if b in arm.pose.bones})
+                q = {b: (arm.pose.bones[b].rotation_quaternion.copy(), arm.pose.bones[b].location.copy()) for b in manter if b in arm.pose.bones}
+                if len(quadros_velho) > f:
+                    quadros_velho[f].update(q)
+                else:
+                    quadros_velho.append(q)
             arm.animation_data.action = act
         for f in range(n + 1):
             rot, loc = fn(None, a + (b - a) * f / n)
             KR.aplicar(arm, rot, loc)
             if quadros_velho:
                 for bn, q in quadros_velho[f].items():
-                    arm.pose.bones[bn].rotation_quaternion = q
+                    if isinstance(q, tuple):   # do clipe atual: rotação e posição (a corda do arco anda)
+                        arm.pose.bones[bn].rotation_quaternion, arm.pose.bones[bn].location = q
+                    else:
+                        arm.pose.bones[bn].rotation_quaternion = q
             for pb in arm.pose.bones:
                 pb.keyframe_insert('rotation_quaternion', frame=f)
                 pb.keyframe_insert('location', frame=f)

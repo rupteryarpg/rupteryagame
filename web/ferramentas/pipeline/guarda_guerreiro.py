@@ -7,13 +7,31 @@ import bpy
 from mathutils import Matrix, Vector, Euler
 
 POSE = {   # direção (eixos da armadura: +X esquerda do herói, -Y frente, +Z cima), giro e rotação extra, em graus
-    'LeftArm': {'dir': (0.45, -0.1, -0.88)},
-    'LeftForeArm': {'dir': (0.2, -0.95, -0.05)},
+    'LeftArm': {'dir': (0.6, -0.15, -0.78)},          # cotovelo aberto, para fora
+    'LeftForeArm': {'dir': (-0.85, -0.45, 0.1)},      # antebraço deitado, apontando para dentro: o escudo fica de frente
     'LeftHand': {'roll': -60, 'euler': (-30, 0, 0)},
     'RightArm': {'euler': (15, 0, -40)},
     'RightForeArm': {'euler': (45, 0, 0)},
     'RightHand': {'euler': (35, 0, 0)},
 }
+
+
+# Escudo preso no antebraço (como o do Capitão América): o braço passa por trás do meio do escudo, a face do escudo
+# fica para fora (esquerda e um pouco para a frente) e a altura do escudo fica em pé. No modelo do Meshy o escudo
+# vinha na ponta da mão, de face para a frente do braço; aqui o osso Escudo ganha uma posição e um giro fixos.
+ESCUDO_NORMAL = (0.0, -1.0, 0.3)   # para onde a face aponta (mundo, com a pose de guarda)
+ESCUDO_AFASTA = 0.11                 # distância do meio do antebraço até o meio do escudo, para fora (m)
+ESCUDO_AO_LONGO = 0.55               # onde fica o meio do escudo ao longo do antebraço (0 cotovelo, 1 pulso)
+
+
+def frame_escudo(me, nome='Escudo'):
+    """Centro e eixos do escudo no descanso (normal = menor extensão, altura = maior), pelos vértices do grupo."""
+    import numpy as np
+    gi = me.vertex_groups[nome].index
+    P = np.array([(me.matrix_world @ v.co)[:] for v in me.data.vertices if any(g.group == gi and g.weight > 0.5 for g in v.groups)])
+    c = P.mean(0)
+    _, _, vt = np.linalg.svd(P - c, full_matrices=False)
+    return Vector(c), Vector(vt[0]), Vector(vt[2])   # centro, altura, normal (sinal acertado depois)
 
 
 def mundo(spec, M):
@@ -42,7 +60,8 @@ def usar(arm, act):
 if __name__ == '__main__':
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     entrada, saida = args[0], args[1]
-    clipes = args[2:] or ['Idle', 'Walk', 'Run', 'Hit']
+    POSTURA = {'Idle', 'Walk', 'Run', 'Hit'}
+    clipes = args[2:] or None   # sem lista: todos os clipes (o escudo muda em todos; os braços só na postura)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=entrada)
     sc = bpy.context.scene
@@ -63,9 +82,39 @@ if __name__ == '__main__':
         pb.matrix = Matrix.Translation(h) @ mundo(POSE[b.name], M) @ Matrix.Translation(-h) @ M
     bpy.context.view_layer.update()
     C = {nm: pb.matrix_basis.to_quaternion() @ antes[nm].inverted() for nm, pb in ((p.name, p) for p in arm.pose.bones)}
+    # --- escudo no antebraço
+    me = next(o for o in sc.objects if o.type == 'MESH')
+    c0, h0, n0 = frame_escudo(me)
+    eb = arm.data.bones['Escudo']
+    pe = arm.pose.bones['Escudo']
+    bpy.context.view_layer.update()
+    E = pe.matrix.copy()                       # osso do escudo, posado (espaço da armadura)
+    R_rest = eb.matrix_local
+    T = E @ R_rest.inverted()                  # leva o descanso para a pose atual (corpo rígido do escudo)
+    c_at, h_at, n_at = T @ c0, (T.to_3x3() @ h0).normalized(), (T.to_3x3() @ n0).normalized()
+    fa = arm.pose.bones['LeftForeArm']
+    a, b = fa.head.copy(), fa.tail.copy()
+    f = (b - a).normalized()
+    n = Vector(ESCUDO_NORMAL).normalized(); n = (n - f * n.dot(f)).normalized()
+    h = Vector((0, 0, 1)); h = (h - n * h.dot(n)); h = (h - f * h.dot(f)) if abs(h.normalized().dot(f)) > 0.9 else h; h.normalize()
+    if n_at.dot(n) < 0:
+        n_at = -n_at
+    if h_at.dot(h) < 0:
+        h_at = -h_at
+    w_at, w = n_at.cross(h_at), n.cross(h)
+    A = Matrix((n_at, h_at, w_at)).transposed(); B = Matrix((n, h, w)).transposed()
+    Rm = (B @ A.inverted()).to_4x4()
+    alvo_c = a + (b - a) * ESCUDO_AO_LONGO + n * ESCUDO_AFASTA
+    novo = Matrix.Translation(alvo_c) @ Rm @ Matrix.Translation(-c_at) @ E
+    pe.matrix = novo
+    bpy.context.view_layer.update()
+    ESC = (pe.matrix_basis.to_quaternion(), pe.matrix_basis.to_translation())
+    print('escudo: giro', round(math.degrees(ESC[0].angle), 1), 'graus, posição', [round(x, 3) for x in ESC[1]])
     mexidos = [nm for nm, q in C.items() if q.angle > 1e-4]
     print('ossos mudados:', mexidos)
     novos = []
+    if not clipes:
+        clipes = sorted({a.name.split('_')[0] for a in bpy.data.actions})
     for nome in clipes:
         velho = acao(nome)
         f0, f1 = (int(round(x)) for x in velho.frame_range)
@@ -80,8 +129,10 @@ if __name__ == '__main__':
             for pb in arm.pose.bones:
                 r, t, s = q[pb.name]
                 pb.rotation_mode = 'QUATERNION'
-                pb.rotation_quaternion = (C[pb.name] @ r) if pb.name in mexidos else r
+                pb.rotation_quaternion = (C[pb.name] @ r) if (pb.name in mexidos and nome in POSTURA) else r
                 pb.location = t
+                if pb.name == 'Escudo':
+                    pb.rotation_quaternion, pb.location = ESC
                 pb.scale = s
                 for prop in ('rotation_quaternion', 'location', 'scale'):
                     pb.keyframe_insert(prop, frame=f0 + i)
