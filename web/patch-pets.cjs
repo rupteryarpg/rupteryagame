@@ -18,17 +18,17 @@ let s = fs.readFileSync('src/main.js', 'utf8');
 
 // ---- modelos do Meshy: carregam uma vez; ITKIT.Pet_<id> (como os itens do kit)
 s = depois(s, 'const KIT_LIDO = new Set(), MAT_KIT = new Set();\n', `// pets do Meshy (src/modelos/pet_*.glb): tamanho de cada um no jogo (a maior medida)
-const RP_PETS_MESHY = {corvo_vigia:['pet_corvo', .95], fantasminha:['pet_fantasma', .78], caveira_flamejante:['pet_caveira', .72]};
+const RP_PETS_MESHY = {corvo_vigia:['pet_corvo', .57], fantasminha:['pet_fantasma', .47], caveira_flamejante:['pet_caveira', .43]};   // 40% menores que no começo
 const rpPetMeshy = id => !!ITKIT['Pet_' + id];
 function rpMalhaPet(id) {
-  const g = rpPetMeshy(id) ? malhaItem('Pet_' + id, RP_PETS_MESHY[id][1]) : malhaItem(ITENS[id].ic, {corvo_vigia:.85, caveira_flamejante:.55, fantasminha:.6}[id]);
+  const g = rpPetMeshy(id) ? malhaItem('Pet_' + id, RP_PETS_MESHY[id][1]) : malhaItem(ITENS[id].ic, {corvo_vigia:.51, caveira_flamejante:.33, fantasminha:.36}[id]);
   if (id === 'fantasminha') {   // material próprio: cada fantasma some e aparece no seu tempo
     g.userData.mats = [];
     g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.depthWrite = false; g.userData.mats.push(o.material); } });
   }
   if (id === 'caveira_flamejante') {   // brilho de fogo em volta da cabeça
     const br = new THREE.Sprite(new THREE.SpriteMaterial({map:rpFogoTex(), color:0xff7a2a, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, opacity:.5}));
-    br.scale.set(.9, .9, 1); br.position.y = .12; g.add(br); g.userData.brilho = br;
+    br.scale.set(.55, .55, 1); br.position.y = .07; g.add(br); g.userData.brilho = br;
   }
   return g;
 }
@@ -52,12 +52,12 @@ function rpPetAnimar(p) {
   }
   if (p.id === 'caveira_flamejante') {
     const br = g.userData.brilho;
-    if (br) { const f = .7 + .3 * Math.sin(T * 17) * Math.sin(T * 5.3 + 1); br.material.opacity = .25 + .35 * f; br.scale.set(.75 + .3 * f, .85 + .35 * f, 1); }
+    if (br) { const f = .7 + .3 * Math.sin(T * 17) * Math.sin(T * 5.3 + 1); br.material.opacity = .25 + .35 * f; br.scale.set(.45 + .18 * f, .51 + .21 * f, 1); }
     if (!semTela && g.visible) {   // chamas: amarelo no meio, vermelho por fora, e umas brasas soltas
-      for (let i = 0; i < 2; i++) ALMAS.emitir({x:p.pos.x + rr(-.1, .1), y:p.pos.y + .22, z:p.pos.z + rr(-.1, .1), vx:rr(-.15, .15), vy:rr(1, 1.9), vz:rr(-.15, .15),
-        vida:rr(.2, .36), s0:rr(.12, .2), s1:.02, c:i ? [2.6, 1.7, .5] : [2.3, .75, .18], a:1});
-      if (Math.random() < .14) ALMAS.emitir({x:p.pos.x + rr(-.22, .22), y:p.pos.y + .1, z:p.pos.z + rr(-.22, .22), vx:rr(-.35, .35), vy:rr(.6, 1.3), vz:rr(-.35, .35),
-        vida:rr(.6, 1.1), s0:.05, s1:.01, c:[3, 1.6, .5], a:1});
+      for (let i = 0; i < 2; i++) ALMAS.emitir({x:p.pos.x + rr(-.06, .06), y:p.pos.y + .13, z:p.pos.z + rr(-.06, .06), vx:rr(-.09, .09), vy:rr(.6, 1.15), vz:rr(-.09, .09),
+        vida:rr(.2, .36), s0:rr(.07, .12), s1:.01, c:i ? [2.6, 1.7, .5] : [2.3, .75, .18], a:1});
+      if (Math.random() < .14) ALMAS.emitir({x:p.pos.x + rr(-.13, .13), y:p.pos.y + .06, z:p.pos.z + rr(-.13, .13), vx:rr(-.2, .2), vy:rr(.4, .8), vz:rr(-.2, .2),
+        vida:rr(.6, 1.1), s0:.035, s1:.008, c:[3, 1.6, .5], a:1});
     }
   }
 }
