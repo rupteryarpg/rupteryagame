@@ -1,4 +1,5 @@
 // Progressão dos encontros. Nenhum cálculo consulta o herói, o mapa global ou a rede.
+import { RITMO_HUNT } from './ritmo-hunt.js'; // hunts cheias: cada monstro com um pouco menos de vida, dano e XP
 export const NIVEL_MAXIMO = 50;
 
 export const FAIXAS_MAPAS = Object.freeze({
@@ -120,10 +121,10 @@ export function calcularInimigo(tipo, nivel = 1) {
   const d = nivel - 1;
   return {
     nivel,
-    vida:arredondar((110 + 13 * d + .10 * d * d) * perfil.vida),
-    dano:arredondar((9 + 1.9 * d) * perfil.dano),
+    vida:arredondar((110 + 13 * d + .10 * d * d) * perfil.vida * RITMO_HUNT.vida),
+    dano:arredondar((9 + 1.9 * d) * perfil.dano * RITMO_HUNT.dano),
     armadura:arredondar((4 + .8 * nivel) * perfil.armadura * 100) / 100,
-    xp:arredondar((18 + 4 * d) * perfil.xp)
+    xp:Math.max(1, arredondar((18 + 4 * d) * perfil.xp * RITMO_HUNT.xp))
   };
 }
 

@@ -115,6 +115,10 @@ node --test scripts/test-pets.mjs
 node patch-arqueira-arco.cjs
 node --check src/main.js
 node --test scripts/test-arqueira-arco.mjs
+node patch-hunts.cjs
+node --check src/main.js
+node servidor/empacotar.mjs
+node --test scripts/test-hunts.mjs scripts/test-servidor-motor.mjs scripts/test-floresta.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
