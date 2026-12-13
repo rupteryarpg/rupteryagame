@@ -69,18 +69,19 @@ body #rpShopModal .rp-shop-abas button[aria-pressed="true"]{background:linear-gr
 #rpShopModal .rp-fund-ic .ic{width:100%;height:100%}
 #rpShopModal .rp-fund-n{position:absolute;right:2px;bottom:1px;font:800 11px/1 "Alegreya Sans",sans-serif;font-style:normal;color:#fff3cf;text-shadow:0 1px 2px #000,0 0 3px #000}
 #rpShopModal .rp-fund-n.zero{color:#ff9b86}
-#rpShopModal .rp-fund-op{font:800 18px/1 "Alegreya Sans",sans-serif;color:#c5a46d}
+#rpShopModal .rp-fund-op{flex:none;font:800 16px/1 "Alegreya Sans",sans-serif;color:#c5a46d}
 /* receitas */
 #rpShopModal .rp-fund-receitas{border:1px solid #8a7752;border-radius:8px;padding:8px;background:#162820}
-#rpShopModal .rp-fund-rlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:5px}
-#rpShopModal .rp-fund-rec{display:flex;align-items:center;gap:5px;padding:4px 7px;text-align:left;background:linear-gradient(#2d3f35,#1f3029);border-color:#6f6448;border-left:3px solid var(--pc,#dfe9ff);opacity:.72}
+#rpShopModal .rp-shop-window.larga{width:min(760px,100%)}
+#rpShopModal .rp-fund-rlista{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:5px}
+#rpShopModal .rp-fund-rec{display:flex;align-items:center;gap:4px;min-width:0;padding:4px 7px;text-align:left;background:linear-gradient(#2d3f35,#1f3029);border-color:#6f6448;border-left:3px solid var(--pc,#dfe9ff);opacity:.72}
 #rpShopModal .rp-fund-rec.pode{opacity:1;border-color:#a98a52;border-left-color:var(--pc,#dfe9ff)}
 #rpShopModal .rp-fund-rec.sel{box-shadow:0 0 0 2px #ffe1a1;opacity:1}
 #rpShopModal .rp-fund-rec .rp-fund-ic{position:relative;width:30px;height:30px;flex:none;background:#3e5146;border:1px solid #9d895c;border-radius:4px}
-#rpShopModal .rp-fund-alvo{display:inline-grid;place-items:center;min-width:30px;height:30px;font:800 9.5px/1 "Alegreya Sans",sans-serif;color:#d3bc91;text-transform:uppercase;border:1px dashed #9d895c;border-radius:4px;padding:0 3px}
+#rpShopModal .rp-fund-alvo{flex:none;display:inline-grid;place-items:center;min-width:30px;height:30px;font:800 9.5px/1 "Alegreya Sans",sans-serif;color:#d3bc91;text-transform:uppercase;border:1px dashed #9d895c;border-radius:4px;padding:0 3px}
 #rpShopModal .rp-fund-alvo:has(.rp-fund-ic){border:0;padding:0}
 #rpShopModal .rp-fund-res{display:flex;flex-direction:column;min-width:0;line-height:1.1}
-#rpShopModal .rp-fund-res b{font-size:12.5px;color:var(--pc,#dfe9ff)}
+#rpShopModal .rp-fund-res b{font-size:12.5px;white-space:nowrap;color:var(--pc,#dfe9ff)}
 #rpShopModal .rp-fund-res small{font-size:10.5px;color:#c9cdb8;font-weight:600}
 /* bancada */
 #rpShopModal .rp-fund-bancada{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;border:1px solid #b99757;border-radius:8px;padding:11px;background:radial-gradient(ellipse at 30% 50%,#4a3524 0,#2a2a20 55%,#1b2a22 100%);box-shadow:inset 0 0 18px #000a}
@@ -110,6 +111,7 @@ body #rpShopModal .rp-shop-abas button[aria-pressed="true"]{background:linear-gr
 #rpShopModal .rp-fund-custo span.ouro.ok{color:#ffd36a}
 #rpShopModal .rp-fund-custo .rp-fund-ic{width:24px;height:24px}
 #rpShopModal .rp-fund-custo i{font-style:normal}
+#rpShopModal .rp-fund-custo small{font-size:11px;font-weight:600;opacity:.85}
 #rpShopModal .rp-fund-dica{font-size:12.5px;color:#d9dcc8;line-height:1.3}
 #rpShopModal .rp-fund-dica.erro{color:#ffa89a}
 #rpShopModal .rp-fund-forjar{justify-self:start;min-width:120px;min-height:34px;font-size:15px;letter-spacing:.5px;background:linear-gradient(#a8722f,#6b4520);border-color:#ffd88a}

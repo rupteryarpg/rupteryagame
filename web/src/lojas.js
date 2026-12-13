@@ -52,7 +52,8 @@ export function criarLojas(api){
   $('rpShopAbas').hidden=!tem;
   if(tem){const b=$('rpShopAbas').children[1];b.dataset.aba=a2[0];b.textContent=a2[1];}
   for(const b of $('rpShopAbas').children)b.setAttribute('aria-pressed',String(b.dataset.aba===aba));
-  if(tem&&aba===a2[0]){if(aba==='forja')renderForja();else renderAlquimia();return;}
+  modal.querySelector('.rp-shop-window').classList.toggle('larga',tem&&aba==='forja');
+  if(tem&&aba===a2[0]){if(aba==='forja'){const y=$('rpShopItems').scrollTop;renderForja();$('rpShopItems').scrollTop=y;}else renderAlquimia();return;}
   $('rpShopNota').textContent='Compras vão para a mochila.';
   const save=api.save(),classe=api.classe(),itens=api.itens,ids=catalogoLoja(itens,active.id,classe);
   lastGold=save.ouro;lastClass=classe;
@@ -99,9 +100,10 @@ export function criarLojas(api){
   const qtd=m=>f.qtd?f.qtd(m):0;
   const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
   const icone=(id,extra)=>{const s=el('span','rp-fund-ic'+(extra?' '+extra:''));s.innerHTML=api.ic(itens[id]?.ic||'');return s;};
-  const marcas=id=>{const it=itens[id],b=el('span','rp-fund-marcas');
-   if(it?.tipo==='arma'&&f.deprata(id)){const m=el('i','prata','✦');m.title='Prata';b.append(m);}
-   for(const [t,n] of Object.entries(props[id]||{})){const d=PROPRIEDADES_FORJA[t];if(!d||!(n>0))continue;const m=el('i','',String(n));m.style.background=d.cor;m.title=d.nome+' '+n;b.append(m);}
+  // marcas no canto do ícone: ✦ arma de prata; cada propriedade com a cor do tipo de ataque e o nível. mais = {t:nível} da prévia
+  const marcas=(id,mais)=>{const it=itens[id],b=el('span','rp-fund-marcas');
+   if(it?.tipo==='arma'&&(f.deprata(id)||mais?.prata)){const m=el('i','prata','✦');m.title='Prata';b.append(m);}
+   for(const [t,n] of Object.entries({...(props[id]||{}),...(mais||{})})){const d=PROPRIEDADES_FORJA[t];if(!d||!(n>0)||t==='prata')continue;const m=el('i','',String(n));m.style.background=Fund.RECEITAS.find(r=>r.prop===t)?.marca||d.cor;m.title=d.nome+' '+n;b.append(m);}
    return b;};
   const por=(tipo,id)=>{if(tipo==='mat')fundMat=id===fundMat?null:id;else fundItem=id===fundItem?null:id;$('rpShopMsg').textContent='';render();};
   const arrastavel=(node,tipo,id)=>{node.draggable=true;node.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',tipo+':'+id);e.dataTransfer.effectAllowed='copy';});};
@@ -114,7 +116,7 @@ export function criarLojas(api){
    const tem=qtd(r.mat),pode=Fund.podeFazer(itens,estado,fundItem,r),b=el('button','rp-fund-rec'+(pode?' pode':'')+(fundMat===r.mat?' sel':''));
    b.type='button';if(r.cor)b.style.setProperty('--pc',r.cor);
    const alvo=el('span','rp-fund-alvo');
-   if(fundItem)alvo.append(icone(fundItem));else alvo.textContent=r.alvo==='arma'?'Arma':'Armadura';
+   if(fundItem)alvo.append(icone(fundItem));else alvo.textContent=r.alvo==='arma'?'Arma':'Peça';
    const m=icone(r.mat);m.append(el('i','rp-fund-n'+(tem?'':' zero'),String(Math.min(tem,99))));
    const res=el('span','rp-fund-res');res.append(el('b','',r.nome),el('small','',r.curto));
    b.append(alvo,el('span','rp-fund-op','+'),m,el('span','rp-fund-op','='),res);
@@ -136,7 +138,7 @@ export function criarLojas(api){
    return s;};
   const pv=Fund.previa(itens,estado,fundItem,fundMat);
   const res=el('div','rp-fund-slot res'+(pv.receita?' pronto':'')+(pv.fim?' fim':''));
-  if(pv.receita){res.append(icone(fundItem));if(pv.receita.cor)res.style.setProperty('--pc',pv.receita.cor);else res.style.setProperty('--pc','#dfe9ff');}else res.append(el('small','','Resultado'));
+  if(pv.receita){res.append(icone(fundItem),marcas(fundItem,pv.acao.t==='prata'?{prata:1}:{[pv.acao.p]:pv.proximo||pv.nivel}));res.title='Como a peça fica: '+pv.depois;if(pv.receita.cor)res.style.setProperty('--pc',pv.receita.cor);else res.style.setProperty('--pc','#dfe9ff');}else res.append(el('small','','Resultado'));
   const linha=el('div','rp-fund-linha');
   linha.append(slot('item',fundItem,'Peça'),el('span','rp-fund-op','+'),slot('mat',fundMat,'Material'),el('span','rp-fund-op','='),res);
   const info=el('div','rp-fund-info');
@@ -146,7 +148,7 @@ export function criarLojas(api){
    const ad=el('p','rp-fund-ad');ad.append(el('span','antes',pv.antes),el('span','seta','→'),el('span','depois',pv.depois));info.append(ad);
    if(pv.custo){
     const c=el('div','rp-fund-custo');
-    const cm=el('span',pv.custo.tem>=pv.custo.qtd?'ok':'falta');cm.append(icone(pv.custo.mat),el('i','',pv.custo.tem+'/'+pv.custo.qtd+' '+(itens[pv.custo.mat]?.nome||pv.custo.mat)));
+    const cm=el('span',pv.custo.tem>=pv.custo.qtd?'ok':'falta');cm.append(icone(pv.custo.mat),el('i','',pv.custo.qtd+' '+(itens[pv.custo.mat]?.nome||pv.custo.mat)),el('small','','(você tem '+pv.custo.tem+')'));
     const co=el('span','ouro '+(save.ouro>=pv.custo.ouro?'ok':'falta'),pv.custo.ouro+' ouro');
     c.append(cm,co);info.append(c);
    }
