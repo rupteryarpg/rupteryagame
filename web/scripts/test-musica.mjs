@@ -49,7 +49,7 @@ test('cada ambiente tem a sua trilha', async () => {
     // o módulo importa o CSS (só o vite entende); aqui as funções puras vêm pelo texto
     if (!/css/i.test(String(e))) throw e;
     return import('data:text/javascript,' + encodeURIComponent(readFileSync(new URL('../src/audio/musica.js', import.meta.url), 'utf8')
-      .replace("import './musica.css';", '').replace(/from '\.\/(chip|trilhas|efeitos)\.js'/g, (m, f) => `from '${new URL(`../src/audio/${f}.js`, import.meta.url).href}'`)));
+      .replace("import './musica.css';", '').replace(/from '\.\/(chip|trilhas|efeitos|creditos)\.js'/g, (m, f) => `from '${new URL(`../src/audio/${f}.js`, import.meta.url).href}'`)));
   });
   assert.equal(escolherTrilha({mapa:'cidade'}), 'guilda');
   assert.equal(escolherTrilha({mapa:'menu'}), 'guilda');
@@ -105,4 +105,137 @@ test('sons das habilidades: todo herói tem básico e as 4 habilidades, e cada r
   }
   assert.equal(tocarEfeito(ctx, {}, 'Mago', 9), false, 'habilidade que não existe');
   assert.equal(tocarEfeito(ctx, {}, 'Mago', 0, 0), false, 'longe demais (volume 0): não toca');
+});
+
+// ---- sons gravados (src/audio/sons/efeitos.mp3 + banco.gerado.js) e créditos
+test('banco de sons: cortes dentro do arquivo, sem sobreposição, MP3 leve', async () => {
+  const { BANCO } = await import('../src/audio/sons/banco.gerado.js');
+  const cortes = Object.entries(BANCO.sons).sort((a, b) => a[1][0] - b[1][0]);
+  assert.ok(cortes.length >= 40, `${cortes.length} sons`);
+  let fim = 0;
+  for (const [n, [ini, dur]] of cortes) {
+    assert.ok(dur > .1 && dur < 3.2, `${n}: ${dur}s`);
+    assert.ok(ini >= fim + .1, `${n} encosta no anterior`);   // sobra silêncio entre um e outro
+    fim = ini + dur;
+  }
+  assert.ok(fim <= BANCO.duracao, 'o último som cabe no arquivo');
+  assert.ok(BANCO.marca > .09 && BANCO.marca < .2, 'marca do primeiro som (tiro) logo no começo');
+  const mp3 = readFileSync(new URL('../src/audio/sons/efeitos.mp3', import.meta.url));
+  assert.ok(mp3.length > 100e3 && mp3.length < 450e3, `efeitos.mp3 com ${Math.round(mp3.length / 1024)} KB`);
+  assert.ok((mp3[0] === 0xff && (mp3[1] & 0xe0) === 0xe0) || mp3.subarray(0, 3).toString() === 'ID3', 'cabeçalho de MP3');
+});
+
+test('receitas gravadas: todo herói tem básico e 4 habilidades, e só usa sons que existem no banco', async () => {
+  const { RECEITAS, IMPACTOS } = await import('../src/audio/efeitos.js');
+  const { BANCO } = await import('../src/audio/sons/banco.gerado.js');
+  const usados = new Set();
+  const ver = (rot, lista) => {
+    assert.ok(Array.isArray(lista) && lista.length, rot);
+    for (const [som, em, vol, tom] of lista) {
+      for (const n of [].concat(som)) { assert.ok(BANCO.sons[n], `${rot}: som '${n}' não existe`); usados.add(n); }
+      assert.ok(em >= 0 && em < 4, `${rot}: atraso ${em}`);
+      assert.ok(vol > 0 && vol <= 1.2, `${rot}: volume ${vol}`);
+      assert.ok(tom >= .5 && tom <= 2, `${rot}: tom ${tom}`);
+    }
+  };
+  for (const [h, r] of Object.entries(RECEITAS)) {
+    for (const q of ['b', 0, 1, 2, 3]) ver(`${h} ${q}`, r[q]);
+    for (const [k, l] of Object.entries(r)) ver(`${h} ${k}`, l);
+  }
+  for (const t of ['bolaFogo', 'meteoro', 'dinamite']) ver('impacto ' + t, IMPACTOS[t]);
+  const sobra = Object.keys(BANCO.sons).filter(n => !usados.has(n));
+  assert.deepEqual(sobra, [], 'nenhum som no arquivo sem uso (peso à toa)');
+  // os tiros do revólver são gravação de verdade, nos dois jeitos de atirar
+  assert.ok(RECEITAS.Cowboy.b[0][0].includes('tiro38a') && RECEITAS.Cowboy[0][0][0].includes('tiro38b'));
+  assert.equal(RECEITAS.Cowboy['3r'].filter(p => [].concat(p[0]).includes('tiro38a')).length, 6, 'Olho morto de longe: 6 tiros');
+});
+
+function ctxFalso() {
+  const log = {fontes:[], ganhos:[]};
+  const param = () => ({value:0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {}});
+  const no = extra => ({connect(d) { return d; }, disconnect() {}, start() {}, stop() {}, ...extra});
+  const ctx = {currentTime:2, sampleRate:8000, log,
+    createBuffer:(c, n) => ({getChannelData:() => new Float32Array(n)}),
+    createBufferSource() { const f = no({buffer:null, loop:false, playbackRate:param(), start(...a) { f.inicio = a; }}); log.fontes.push(f); return f; },
+    createBiquadFilter:() => no({type:'', Q:param(), frequency:param()}),
+    createGain() { const g = no({gain:param()}); log.ganhos.push(g); return g; }, createOscillator:() => no({type:'', frequency:param(), detune:param()})};
+  return ctx;
+}
+
+test('com o arquivo carregado, cada golpe toca o trecho certo do MP3, no instante certo, e há limite de vozes', async () => {
+  const { tocarEfeito, tocarImpacto, _definirBanco, MAX_VOZES, vozesAtivas, RECEITAS } = await import('../src/audio/efeitos.js');
+  const { BANCO } = await import('../src/audio/sons/banco.gerado.js');
+  _definirBanco({buf:{tipo:'banco'}, desvio:.01});
+  const ctx = ctxFalso();
+  assert.equal(tocarEfeito(ctx, {}, 'Guerreiro', 1, 1), true);
+  const passos = RECEITAS.Guerreiro[1];
+  assert.equal(ctx.log.fontes.length, passos.length, 'um trecho por passo');
+  ctx.log.fontes.forEach((f, i) => {
+    const [quando, ini, dur] = f.inicio, [som, em] = passos[i], corte = BANCO.sons[som];
+    assert.equal(f.buffer.tipo, 'banco');
+    assert.ok(Math.abs(quando - (2.005 + em)) < 1e-9, 'escudo e grito no tempo da animação');
+    assert.ok(Math.abs(ini - (corte[0] + .01)) < 1e-9 && dur === corte[1], `trecho de '${som}' (com o desvio do decodificador)`);
+    assert.ok(f.playbackRate.value > .9 && f.playbackRate.value < 1.1, 'tom varia só um pouco');
+  });
+  assert.equal(tocarImpacto(ctx, {}, 'dinamite', .5), true);
+  assert.equal(tocarImpacto(ctx, {}, 'nada', 1), false);
+  assert.equal(tocarEfeito(ctx, {}, 'Cowboy', 3, 1, true), true);
+  const tiros = ctx.log.fontes.slice(-RECEITAS.Cowboy['3r'].length);
+  assert.equal(tiros.length, 7, 'de longe: engatilha e 6 tiros');
+  // muitos golpes juntos: para no limite e volta quando os sons acabam
+  for (let k = 0; k < 40; k++) tocarEfeito(ctx, {}, 'Monge', 1, 1);
+  assert.equal(vozesAtivas(), MAX_VOZES);
+  ctx.log.fontes.forEach(f => f.onended?.());
+  assert.equal(vozesAtivas(), 0);
+  _definirBanco(null);
+});
+
+test('carregar o arquivo: promessa ou callback do navegador; se falhar, ficam os sons sintetizados', async () => {
+  const m = await import('../src/audio/efeitos.js');
+  const { BANCO } = await import('../src/audio/sons/banco.gerado.js');
+  m._definirBanco(null);
+  const sr = 8000, d = new Float32Array(sr * 2); d[Math.round((BANCO.marca + .03) * sr)] = .5;   // o MP3 chegou 30 ms atrasado
+  const buf = {sampleRate:sr, getChannelData:() => d};
+  assert.ok(Math.abs(m.medirDesvio(buf) - .03) < 1 / sr + 1e-9);
+  // fetch falhou: continua sem banco e os golpes usam a síntese
+  const ctx = ctxFalso();
+  assert.equal(await m.carregarSons(ctx, 'x.mp3', async () => ({ok:false, status:404})), false);
+  assert.equal(m.sonsProntos(), false);
+  assert.equal(m.tocarEfeito(ctx, {}, 'Mago', 1, 1), true, 'síntese enquanto isso');
+  assert.equal(ctx.log.fontes.every(f => f.buffer?.tipo !== 'banco'), true);
+  // Safari antigo: só callback
+  const buscar = async () => ({ok:true, arrayBuffer:async () => new ArrayBuffer(8)});
+  ctx.decodeAudioData = (dados, ok) => { setTimeout(() => ok(buf), 1); };
+  assert.equal(await m.carregarSons(ctx, 'x.mp3', buscar), true);
+  assert.equal(m.sonsProntos(), true);
+  m._definirBanco(null);
+  // navegador atual: promessa
+  ctx.decodeAudioData = () => Promise.resolve(buf);
+  assert.equal(await m.carregarSons(ctx, 'x.mp3', buscar), true);
+  m._definirBanco(null);
+});
+
+test('patch: explosões soam onde caem, cada tiro do Olho morto, e a suprema dos outros na versão de longe', () => {
+  const s = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(s, /function explodir\(p, forte, meteoro, soVisual = false\) \{\n {2}rpSomEm\(p, meteoro \? 'meteoro' : 'bolaFogo'\);/);
+  assert.match(s, /rpSomEm\(p, 'dinamite'\);\n {6}FX\.explosao\(p, \{r:1\.1, terra:true,/);
+  assert.match(s, /rpMusica\?\.efeito\('Cowboy', 'olho'\); tracer\(o, fim\); flash\(o\);(rpTiroVisual\(o,fim,true\);)? ?alvo\.dano\(160, true\);/, 'cada tiro do Olho morto');
+  assert.match(s, /rpMusica\?\.efeito\(r\.heroi, qual, v, true\)/);
+  assert.match(s, /function rpSomEm\(p, tipo\) \{[^}]*rpMusica\?\.impacto\(tipo, v\)/);
+});
+
+test('créditos: cada fonte com autor, licença e link; o crédito obrigatório (CC BY 4.0) está completo', async () => {
+  const { CREDITOS_SONS, htmlCreditos } = await import('../src/audio/creditos.js');
+  assert.ok(CREDITOS_SONS.length >= 8);
+  for (const c of CREDITOS_SONS) {
+    for (const k of ['obra', 'autor', 'licenca', 'licencaUrl', 'url', 'uso']) assert.ok(c[k], `${c.obra}: falta ${k}`);
+    assert.match(c.url, /^https:\/\//); assert.match(c.licenca, /^(CC0|CC BY 4\.0)$/);
+  }
+  const oculus = CREDITOS_SONS.find(c => c.licenca === 'CC BY 4.0');
+  assert.match(oculus.nota, /"Oculus Audio Pack 01" by Oculus VR, LLC \(https:\/\/developers\.meta\.com\/vr\/downloads\/package\/oculus-audio-pack-1\/\), licensed under CC BY 4\.0/);
+  const h = htmlCreditos();
+  assert.match(h, /<h2 id="rpCredTitulo">Créditos<\/h2>/);
+  assert.equal((h.match(/<li>/g) || []).length, CREDITOS_SONS.length);
+  assert.doesNotMatch(h, /<script/i);
+  assert.match(h, /Smith &amp; Wesson 642/, 'texto escapado');
 });

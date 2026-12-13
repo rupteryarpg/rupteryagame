@@ -1,114 +1,154 @@
-// Sons das habilidades e do ataque básico de cada herói, feitos com Web Audio (sem arquivo de áudio): explosões,
-// tiros, cordas de arco, lâminas, socos, gelo, fogo, cura, veneno, teleporte... Cada som é uma receita de poucos
-// osciladores e ruído filtrado, então pesa quase nada e toca bem no celular.
-// tocarEfeito(ctx, destino, heroi, qual, vol): qual = 'b' (ataque básico) ou 0..3 (habilidades; 3 = suprema).
+// Sons das habilidades e do ataque básico de cada herói, com gravações de verdade: revólver .38 gravado em estande,
+// socos e espadas de foley, vidro estilhaçando para o gelo, fogo, explosões, trovão, gongo... Tudo cortado e mixado
+// num arquivo só, sons/efeitos.mp3 (uns 330 KB), que carrega depois do primeiro clique. Enquanto não chega, tocam os
+// sons sintetizados de efeitos-sintese.js. Autores e licenças das gravações: creditos.js (Controles > Créditos).
+//
+// Cada receita é uma lista de passos [som, atraso (s), volume, tom]. O som pode ser uma lista de variações (sorteia
+// uma a cada vez, e o tom varia uns 3%, para golpes seguidos não soarem iguais). Os atrasos seguem os instantes das
+// animações (src/dados/meta.json): o soco soa quando a mão chega, o escudo bate quando o Guerreiro bate nele.
+// tocarEfeito(ctx, destino, heroi, qual, vol): qual = 'b' (ataque básico), 0..3 (habilidades; 3 = suprema) ou uma
+// chave extra do herói (ex.: 'olho', cada tiro do Olho morto). tocarImpacto: a bola de fogo, o meteoro e a dinamite
+// soam quando caem/explodem, onde caíram (o jogo passa o volume pela distância).
+import { BANCO } from './sons/banco.gerado.js';
+import { tocarSintese, sinteseImpacto } from './efeitos-sintese.js';
 
-const cache = new WeakMap();
-function ruido(ctx) {
-  let o = cache.get(ctx); if (!o) cache.set(ctx, o = {});
-  if (o.ruido) return o.ruido;
-  const b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = b.getChannelData(0);
-  let x = 99; for (let i = 0; i < d.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; d[i] = ((x >>> 0) / 4294967296) * 2 - 1; }
-  return (o.ruido = b);
-}
-// ---- peças
-// ruído filtrado com varredura de frequência: sopro, lâmina, fogo, explosão
-function chiado(ctx, out, t, {tipo = 'bandpass', de = 1200, ate = de, q = 1, vol = .5, ataque = .01, dura = .2, curva = 'exp'} = {}) {
-  const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = ruido(ctx); s.loop = true;
-  f.type = tipo; f.Q.value = q; f.frequency.setValueAtTime(de, t);
-  if (ate !== de) f.frequency.exponentialRampToValueAtTime(Math.max(20, ate), t + dura);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + ataque);
-  if (curva === 'exp') g.gain.exponentialRampToValueAtTime(.0001, t + dura); else g.gain.linearRampToValueAtTime(0, t + dura);
-  s.connect(f).connect(g).connect(out); s.start(t, Math.random() * .5); s.stop(t + dura + .05);
-}
-// tom com varredura de altura: zap, baque, corda, apito
-function tom(ctx, out, t, {forma = 'sine', de = 440, ate = de, vol = .4, ataque = .005, dura = .2, filtro = 0} = {}) {
-  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = forma;
-  o.frequency.setValueAtTime(de, t); if (ate !== de) o.frequency.exponentialRampToValueAtTime(Math.max(20, ate), t + dura);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + ataque); g.gain.exponentialRampToValueAtTime(.0001, t + dura);
-  if (filtro) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filtro; o.connect(f).connect(g); } else o.connect(g);
-  g.connect(out); o.start(t); o.stop(t + dura + .05);
-}
-// sino/metal: parciais desafinadas que somem devagar
-function sino(ctx, out, t, base, vol = .25, dura = 1.2, parciais = [1, 2.76, 5.4, 8.93]) {
-  parciais.forEach((p, i) => tom(ctx, out, t, {de:base * p, vol:vol / (1 + i * .9), dura:dura / (1 + i * .5), ataque:.002}));
-}
-// ---- sons prontos
-const S = {
-  sopro:(c, o, t, v, dura = .28, alto = 1) => chiado(c, o, t, {de:500 * alto, ate:2200 * alto, q:1.4, vol:.42 * v, ataque:dura * .4, dura, curva:'lin'}),
-  lamina:(c, o, t, v) => { chiado(c, o, t, {de:5200, ate:1400, q:2.2, vol:.45 * v, ataque:.008, dura:.16}); tom(c, o, t, {forma:'triangle', de:2600, ate:1800, vol:.05 * v, dura:.12}); },
-  metal:(c, o, t, v) => sino(c, o, t + .02, 520, .2 * v, .55, [1, 2.43, 3.91, 5.73]),
-  soco:(c, o, t, v) => { tom(c, o, t, {de:150, ate:55, vol:.7 * v, dura:.14}); chiado(c, o, t, {tipo:'lowpass', de:900, ate:300, vol:.4 * v, dura:.09}); },
-  baque:(c, o, t, v) => { tom(c, o, t, {de:95, ate:32, vol:.9 * v, dura:.45}); chiado(c, o, t, {tipo:'lowpass', de:1400, ate:120, vol:.6 * v, dura:.4}); },
-  explosao:(c, o, t, v) => { tom(c, o, t, {de:110, ate:28, vol:.9 * v, dura:.7}); chiado(c, o, t, {tipo:'lowpass', de:3200, ate:90, q:.6, vol:.75 * v, ataque:.005, dura:1.1}); chiado(c, o, t + .02, {tipo:'highpass', de:2500, vol:.18 * v, dura:.35}); },
-  tiro:(c, o, t, v) => { chiado(c, o, t, {tipo:'bandpass', de:2400, ate:600, q:.7, vol:.8 * v, ataque:.002, dura:.16}); tom(c, o, t, {de:180, ate:45, vol:.6 * v, dura:.12}); chiado(c, o, t + .03, {tipo:'lowpass', de:900, ate:200, vol:.22 * v, dura:.5}); },
-  corda:(c, o, t, v) => { tom(c, o, t, {forma:'triangle', de:260, ate:190, vol:.35 * v, dura:.22, filtro:1800}); chiado(c, o, t + .01, {de:3200, ate:1600, q:3, vol:.18 * v, dura:.14}); },
-  apito:(c, o, t, v, de = 1700) => tom(c, o, t, {de, ate:de * .55, vol:.1 * v, ataque:.04, dura:.35}),
-  zap:(c, o, t, v, de = 900, ate = 260) => { tom(c, o, t, {forma:'sawtooth', de, ate, vol:.16 * v, dura:.2, filtro:2600}); tom(c, o, t, {de:de * 2, ate:ate * 2, vol:.08 * v, dura:.16}); },
-  fogo:(c, o, t, v, dura = .5) => { chiado(c, o, t, {tipo:'lowpass', de:1800, ate:500, q:.8, vol:.45 * v, ataque:.04, dura}); for (let i = 0; i < 6; i++) chiado(c, o, t + Math.random() * dura, {tipo:'highpass', de:3000, vol:.12 * v, ataque:.002, dura:.03}); },
-  gelo:(c, o, t, v) => { for (let i = 0; i < 6; i++) tom(c, o, t + i * .035, {de:2000 + Math.random() * 2600, vol:.09 * v, ataque:.002, dura:.5}); chiado(c, o, t, {tipo:'highpass', de:6000, vol:.2 * v, dura:.45}); chiado(c, o, t + .05, {de:3000, ate:900, q:4, vol:.25 * v, dura:.12}); },
-  brilho:(c, o, t, v, base = 1047) => [1, 1.26, 1.5, 2].forEach((m, i) => sino(c, o, t + i * .07, base * m, .1 * v, .9, [1, 2.01])),
-  cura:(c, o, t, v) => { [523, 659, 784, 1047].forEach((f, i) => tom(c, o, t + i * .09, {de:f, vol:.14 * v, ataque:.04, dura:.8})); chiado(c, o, t, {tipo:'highpass', de:7000, vol:.06 * v, ataque:.2, dura:.9, curva:'lin'}); },
-  bolhas:(c, o, t, v) => { for (let i = 0; i < 7; i++) tom(c, o, t + i * .06 + Math.random() * .03, {de:260 + Math.random() * 300, ate:700 + Math.random() * 500, vol:.12 * v, dura:.07}); chiado(c, o, t, {de:900, q:2, vol:.12 * v, dura:.4}); },
-  teleporte:(c, o, t, v) => { tom(c, o, t, {forma:'sawtooth', de:180, ate:2400, vol:.12 * v, dura:.18, filtro:4000}); chiado(c, o, t, {de:800, ate:6000, q:1, vol:.25 * v, ataque:.1, dura:.2, curva:'lin'}); },
-  ronco:(c, o, t, v, dura = 1.2) => { chiado(c, o, t, {tipo:'lowpass', de:260, ate:90, q:.7, vol:.55 * v, ataque:.25, dura, curva:'lin'}); tom(c, o, t, {de:55, ate:40, vol:.35 * v, ataque:.2, dura}); },
-  madeira:(c, o, t, v) => { tom(c, o, t, {forma:'square', de:420, ate:260, vol:.08 * v, dura:.09, filtro:1500}); chiado(c, o, t, {de:1400, q:5, vol:.25 * v, dura:.08}); },
-  rangido:(c, o, t, v) => { const osc = c.createOscillator(), g = c.createGain(), f = c.createBiquadFilter(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(70, t); osc.frequency.linearRampToValueAtTime(110, t + .5);
-    f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 6; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.3 * v, t + .1); g.gain.linearRampToValueAtTime(0, t + .6);
-    osc.connect(f).connect(g).connect(o); osc.start(t); osc.stop(t + .65); },
-  grito:(c, o, t, v) => { const osc = c.createOscillator(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(115, t); osc.frequency.linearRampToValueAtTime(98, t + .7);
-    lfo.frequency.value = 6; lg.gain.value = 4; lfo.connect(lg).connect(osc.frequency);
-    for (const [fr, q, gv] of [[650, 6, 1], [1100, 8, .5]]) { const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = fr; f.Q.value = q; const gg = c.createGain(); gg.gain.value = gv; osc.connect(f).connect(gg).connect(g); }
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.6 * v, t + .08); g.gain.setValueAtTime(.6 * v, t + .5); g.gain.linearRampToValueAtTime(0, t + .8);
-    g.connect(o); osc.start(t); osc.stop(t + .85); lfo.start(t); lfo.stop(t + .85); },
-  lento:(c, o, t, v) => { tom(c, o, t, {forma:'triangle', de:440, ate:110, vol:.22 * v, ataque:.05, dura:.9}); chiado(c, o, t, {tipo:'lowpass', de:1200, ate:200, vol:.15 * v, ataque:.3, dura:.9, curva:'lin'}); },
-  vento:(c, o, t, v, dura = 1.4) => chiado(c, o, t, {de:300, ate:1600, q:3, vol:.3 * v, ataque:dura * .5, dura, curva:'lin'}),
-};
-const varias = (n, passo, fn) => (c, o, t, v) => { for (let i = 0; i < n; i++) fn(c, o, t + i * passo, v * (1 - i * .03)); };
+export const URL_SONS = new URL('./sons/efeitos.mp3', import.meta.url).href;
+export const MAX_VOZES = 24;   // golpes ao mesmo tempo; acima disso o som novo é pulado (celular agradece)
 
-// ---- receitas por herói: [básico, hab1, hab2, hab3, suprema]
+const P = (som, em = 0, vol = 1, tom = 1) => [som, em, vol, tom];
+const r3 = x => Math.round(x * 1000) / 1000;
+// n golpes seguidos, a cada "passo" segundos, começando em "de", cada um um pouco mais baixo
+const serie = (n, passo, som, vol, de = 0, cai = .02, tom = 1) => Array.from({length:n}, (_, i) => P(som, r3(de + i * passo), r3(vol * (1 - i * cai)), tom));
+// as habilidades da tecla Q tocam mais rápido (VEL_HABILIDADE_Q do jogo)
+const VQ = {Mago:1.10, Guerreiro:1.10, Monge:1.20, Ninja:1.20, Druida:1.20, Cowboy:1.30, Arqueira:1.30};
+const q = (h, t) => r3(t / VQ[h]);
+const SOCOS = ['soco1', 'soco2', 'soco3', 'soco4'], TIROS = ['tiro38a', 'tiro38b'], FACAS = ['faca1', 'faca2', 'faca3'];
+const ESPADAS = ['espada1', 'espada2'], SOPROS = ['swoosh1', 'swoosh2', 'swoosh3'];
+const OLHO_TIROS = [.432, .612, .792, .972, 1.152, 1.332];   // META.Cowboy.clips.DeadEye.shots_s
+
 export const RECEITAS = Object.freeze({
-  Mago:{b:(c, o, t, v) => S.zap(c, o, t, v * .8, 1200, 420),
-    0:(c, o, t, v) => { S.sopro(c, o, t, v, .3); S.fogo(c, o, t + .05, v, .5); },
-    1:(c, o, t, v) => S.gelo(c, o, t, v),
-    2:(c, o, t, v) => { S.brilho(c, o, t, v, 784); S.fogo(c, o, t + .1, v * .6, .6); },
-    3:(c, o, t, v) => { S.ronco(c, o, t, v, 1.2); for (const d of [.7, .95, 1.2, 1.45]) S.explosao(c, o, t + d, v * .7); }},
-  Cowboy:{b:(c, o, t, v) => S.tiro(c, o, t, v * .8),
-    0:(c, o, t, v) => S.tiro(c, o, t, v),
-    1:(c, o, t, v) => { S.sopro(c, o, t, v, .25, 1.3); S.tiro(c, o, t + .25, v); },
-    2:(c, o, t, v) => { chiado(c, o, t, {tipo:'highpass', de:5000, vol:.15 * v, ataque:.02, dura:.75, curva:'lin'}); S.explosao(c, o, t + .85, v); },
-    3:(c, o, t, v) => { S.lento(c, o, t, v); varias(6, .13, (c2, o2, t2, v2) => S.tiro(c2, o2, t2, v2 * .8))(c, o, t + .5, v); }},
-  Monge:{b:(c, o, t, v) => S.soco(c, o, t, v * .8),
-    0:(c, o, t, v) => { S.sopro(c, o, t, v * .7, .16, 1.2); S.soco(c, o, t + .1, v); },
-    1:varias(9, .075, (c, o, t, v) => S.soco(c, o, t, v * .7)),
-    2:(c, o, t, v) => { S.sopro(c, o, t, v, .4, .8); S.baque(c, o, t + .45, v); },
-    3:(c, o, t, v) => { S.brilho(c, o, t, v, 880); sino(c, o, t, 110, .3 * v, 2.4, [1, 2.4, 3.6, 5.1]); }},
-  Guerreiro:{b:(c, o, t, v) => { S.lamina(c, o, t, v * .8); S.metal(c, o, t + .08, v * .4); },
-    0:(c, o, t, v) => { S.lamina(c, o, t, v); S.metal(c, o, t + .09, v * .7); },
-    1:(c, o, t, v) => { S.grito(c, o, t, v); sino(c, o, t + .05, 98, .2 * v, 1.2, [1, 2.4]); },
-    2:(c, o, t, v) => { S.sopro(c, o, t, v, .45, .7); S.baque(c, o, t + .45, v * .9); },
-    3:varias(5, .15, (c, o, t, v) => S.lamina(c, o, t, v))},
-  Arqueira:{b:(c, o, t, v) => S.corda(c, o, t, v * .8),
-    0:(c, o, t, v) => { S.corda(c, o, t, v); S.apito(c, o, t + .03, v); },
-    1:(c, o, t, v) => { S.sopro(c, o, t, v * .8, .22, 1.2); S.corda(c, o, t + .2, v); },
-    2:varias(3, .06, (c, o, t, v) => S.corda(c, o, t, v * .9)),
-    3:(c, o, t, v) => { S.corda(c, o, t, v); for (let i = 0; i < 10; i++) S.apito(c, o, t + .35 + i * .07 + Math.random() * .04, v * .8, 1400 + Math.random() * 700); }},
-  Druida:{b:(c, o, t, v) => S.zap(c, o, t, v * .6, 600, 300),
-    0:(c, o, t, v) => { S.sopro(c, o, t, v * .7, .18, 1.1); S.madeira(c, o, t + .12, v); },
-    1:(c, o, t, v) => { S.ronco(c, o, t, v * .6, .6); S.rangido(c, o, t + .1, v); },
-    2:(c, o, t, v) => S.cura(c, o, t, v),
-    3:(c, o, t, v) => { S.vento(c, o, t, v, 1.4); S.ronco(c, o, t + .5, v * .8, 1.1); S.madeira(c, o, t + .9, v); }},
-  Ninja:{b:(c, o, t, v) => S.lamina(c, o, t, v * .7),
-    0:varias(2, .09, (c, o, t, v) => S.lamina(c, o, t, v)),
-    1:(c, o, t, v) => S.teleporte(c, o, t, v),
-    2:(c, o, t, v) => S.bolhas(c, o, t, v),
-    3:(c, o, t, v) => { S.teleporte(c, o, t, v); varias(6, .09, (c2, o2, t2, v2) => S.lamina(c2, o2, t2, v2 * .8))(c, o, t + .25, v); }},
+  Mago:{
+    b:[P('orbe', 0, .5)],
+    0:[P('fogoLanca', q('Mago', .3), .85)],                                   // o estouro vem quando a bola cai
+    1:[P('gelo', .42, 1), P('cristal', .75, .35, 1.15), P('cristal', .9, .25, .95)],
+    2:[P('fogoAcende', .3, .8)],
+    3:[P('invocar', .1, .9)],                                                 // cada meteoro toca o seu impacto ao cair
+  },
+  Cowboy:{
+    b:[P(TIROS, 0, .55)],
+    0:[P(TIROS, 0, .95)],
+    1:[P('roupa', 0, .7), P('swoosh2', .14, .6), P('pouso', .5, .75)],        // salto mortal
+    2:[P('pavio', .15, .7), P('whoosh', .45, .6), P('pavio', .9, .5)],        // a explosão soa quando estoura
+    3:[P('engatilhar', 0, .95), P('vulto', .05, .55)],                        // os 6 tiros soam um a um ('olho')
+    '3r':[P('engatilhar', 0, .9), ...OLHO_TIROS.map(t => P(TIROS, t, .85))],  // o Olho morto de outro jogador
+    olho:[P(TIROS, 0, .9)],
+  },
+  Monge:{
+    b:[P(SOCOS, 0, .7)],
+    0:[P('whooshP', q('Monge', .1), .55), P('socoForte', q('Monge', .2), .95)],
+    1:serie(15, .07, SOCOS, .62, .196, .012),                                 // cem palmas: 15 golpes
+    2:[P('swoosh3', .3, .7), P('socoMax', .768, .85), P('baque', .768, .9)],  // salto da palma
+    3:[P('cura', 0, .35), P('gongo', .9, .95)],                               // corpo dourado
+  },
+  Guerreiro:{
+    b:[P(ESPADAS, 0, .65)],
+    0:[P('espada2', q('Guerreiro', .17), .95), P('choque', q('Guerreiro', .235), .35)],
+    1:[P('metal', .336, .75), P('metal', .56, .7, .94), P('grito', .784, .95)],  // bate no escudo duas vezes e grita
+    2:[P('roupa', .1, .6), P('whoosh', .2, .75), P('baque', .64, .85), P('metal', .64, .45)],
+    3:[P('raspa', .29, .5), P('giro', .3, .55), P('giro', 1.25, .45, 1.08), ...[.568, .84, 1.112, 1.384, 1.656, 1.928].map((t, i) => P(i % 2 ? SOPROS : ESPADAS, r3(t - .06), .8))],
+  },
+  Arqueira:{
+    b:[P('arco', 0, .7)],
+    0:[P('arco', q('Arqueira', .22), .95), P('flechaVoo', q('Arqueira', .25), .45)],
+    1:[P('arco', .128, .9), P('roupa', .16, .6), P('pouso', .51, .7)],        // tiro de recuo: atira e salta para trás
+    2:[P('arco', .34, .9), P('arco', .36, .7, 1.05), P('arco', .38, .6, .95), P('flechaVoo', .37, .5)],
+    3:[P('arco', .42, .95), P('assobio', .5, .55), P('assobio', 1.0, .45, .9),
+      ...serie(12, .24, 'cravar', .4, 1.3, .01), ...serie(6, .45, 'flechaVoo', .3, 1.2, .02)],
+  },
+  Druida:{
+    b:[P('espinho', 0, .6)],
+    0:[P('estalo', q('Druida', .32), .9)],
+    1:[P('raizes', .4, .95)],
+    2:[P('cura', .3, .9)],
+    3:[P('raizes', .5, .45), P('trovao', 1.0, .95)],
+  },
+  Ninja:{
+    b:[P(FACAS, 0, .65)],
+    0:[P('whooshP', q('Ninja', .12), .65), P(FACAS, q('Ninja', .19), .85)],
+    1:[P('relampago', .1, .9), P('faca1', .587, .8)],
+    2:[P('raspa', .3, .5), P('veneno', .55, .9)],
+    3:[P('sombra', .2, .8), ...serie(6, .13, FACAS, .75, 1.103, .02)],
+  },
+});
+export const IMPACTOS = Object.freeze({
+  bolaFogo:[P('fogoImpacto', 0, 1)],
+  meteoro:[P('meteoro', 0, .8)],
+  dinamite:[P('explosao', 0, 1)],
 });
 
-/** Toca o som da habilidade (0..3) ou do ataque básico ('b') do herói. vol: 0..1 (ex.: mais baixo para outros jogadores). */
-export function tocarEfeito(ctx, destino, heroi, qual, vol = 1) {
-  const fn = RECEITAS[heroi]?.[qual];
-  if (!fn || !(vol > 0.01)) return false;
-  fn(ctx, destino, ctx.currentTime + .005, Math.min(1, vol));
+// ---- o arquivo de sons: baixa uma vez por aparelho/aba e fica num AudioBuffer só
+let banco = null, carregando = null, vozes = 0;
+export const sonsProntos = () => !!banco;
+export const vozesAtivas = () => vozes;
+/** Baixa e decodifica sons/efeitos.mp3. Até terminar (ou se falhar), os efeitos usam a versão sintetizada. */
+export function carregarSons(ctx, url = URL_SONS, buscar = globalThis.fetch?.bind(globalThis)) {
+  if (banco) return Promise.resolve(true);
+  if (carregando) return carregando;
+  if (!ctx || !buscar) return Promise.resolve(false);
+  carregando = (async () => {
+    try {
+      const r = await buscar(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const dados = await r.arrayBuffer();
+      // Safari antigo só aceita os callbacks; os outros devolvem promessa (resolver duas vezes não faz mal)
+      const buf = await new Promise((ok, erro) => { const p = ctx.decodeAudioData(dados, ok, erro); if (p?.then) p.then(ok, erro); });
+      banco = {buf, desvio:medirDesvio(buf)};
+      return true;
+    } catch { carregando = null; return false; }
+  })();
+  return carregando;
+}
+// O decodificador de MP3 de cada navegador pode pôr um pouco de silêncio no começo: acha o primeiro som audível
+// e compara com a marca que o montador gravou, para os cortes caírem no lugar certo.
+export function medirDesvio(buf) {
+  const d = buf.getChannelData(0), sr = buf.sampleRate, ate = Math.min(d.length, Math.round(sr * (BANCO.marca + .3)));
+  for (let i = 0; i < ate; i++) if (Math.abs(d[i]) > .05) { const x = i / sr - BANCO.marca; return Math.abs(x) < .2 ? x : 0; }
+  return 0;
+}
+/** Só para testes: troca o banco carregado. */
+export function _definirBanco(b) { banco = b; carregando = null; vozes = 0; }
+
+function tocarPasso(ctx, destino, [som, em, vol, tom], t0, geral) {
+  if (vozes >= MAX_VOZES) return false;
+  const nome = Array.isArray(som) ? som[Math.floor(Math.random() * som.length)] : som, corte = BANCO.sons[nome];
+  const ganho = vol * geral * (.94 + Math.random() * .12);
+  if (!corte || !(ganho > .005)) return false;
+  const src = ctx.createBufferSource(), g = ctx.createGain();
+  src.buffer = banco.buf; src.playbackRate.value = tom * (.97 + Math.random() * .06);
+  g.gain.value = ganho; src.connect(g); g.connect(destino);
+  vozes++;
+  src.onended = () => { vozes = Math.max(0, vozes - 1); try { g.disconnect(); } catch {} };
+  src.start(t0 + em, Math.max(0, corte[0] + banco.desvio), corte[1]);
   return true;
+}
+function tocarLista(ctx, destino, lista, vol) {
+  const t = ctx.currentTime + .005, geral = Math.min(1, vol);
+  let algum = false;
+  for (const p of lista) algum = tocarPasso(ctx, destino, p, t, geral) || algum;
+  return algum;
+}
+
+/** Toca o som do ataque básico ('b') ou da habilidade (0..3) do herói. vol 0..1 (outros jogadores: mais baixo). remoto: usa a versão "de longe" quando existe (ex.: Olho morto com os tiros juntos). */
+export function tocarEfeito(ctx, destino, heroi, qual, vol = 1, remoto = false) {
+  const lista = (remoto && RECEITAS[heroi]?.[qual + 'r']) || RECEITAS[heroi]?.[qual];
+  if (!lista || !(vol > .01)) return false;
+  if (!banco) return tocarSintese(ctx, destino, heroi, qual === 'olho' ? 0 : qual, vol);
+  return tocarLista(ctx, destino, lista, vol);
+}
+/** Explosão da bola de fogo ('bolaFogo'), do meteoro ('meteoro') ou da dinamite ('dinamite'). */
+export function tocarImpacto(ctx, destino, tipo, vol = 1) {
+  const lista = IMPACTOS[tipo];
+  if (!lista || !(vol > .01)) return false;
+  if (!banco) return sinteseImpacto(ctx, destino, tipo, Math.min(1, vol));
+  return tocarLista(ctx, destino, lista, vol);
 }

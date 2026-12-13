@@ -32,9 +32,23 @@ s = trocar(s, 'const r = REMOTOS.get(m.i); if (!r?.obj || !r.vivo || r.mapa !== 
 s = trocar(s, 'function basicoRemoto(m) {\n', `// som de outro jogador: mais baixo quanto mais longe (some a uns 18 m)
 function rpSomRemoto(r, qual) {
   const d = Math.hypot(r.pos.x - H.pos.x, r.pos.z - H.pos.z), v = Math.max(0, 1 - d / 18) * .55;
-  if (v > .02) rpMusica?.efeito(r.heroi, qual, v);
+  if (v > .02) rpMusica?.efeito(r.heroi, qual, v, true);
+}
+// explosão no lugar onde caiu (bola de fogo, meteoro, dinamite: minhas ou de outro jogador), mais baixa quanto mais longe
+function rpSomEm(p, tipo) {
+  const d = Math.hypot(p.x - H.pos.x, p.z - H.pos.z), v = Math.pow(Math.max(0, 1 - d / 26), 1.2);
+  if (v > .03) rpMusica?.impacto(tipo, v);
 }
 function basicoRemoto(m) {
 `, 'volume pela distância');
+s = trocar(s, 'function explodir(p, forte, meteoro, soVisual = false) {\n', "function explodir(p, forte, meteoro, soVisual = false) {\n  rpSomEm(p, meteoro ? 'meteoro' : 'bolaFogo');   // a bola de fogo / o meteoro caiu\n", 'som da bola de fogo e do meteoro caindo');
+s = trocar(s, '      const p = new THREE.Vector3(d.p1.x, .4, d.p1.z);\n      FX.explosao(p, {r:1.1, terra:true,',
+  "      const p = new THREE.Vector3(d.p1.x, .4, d.p1.z);\n      rpSomEm(p, 'dinamite');\n      FX.explosao(p, {r:1.1, terra:true,", 'som da dinamite estourando');
+// cada tiro do Olho morto (com ou sem as melhorias, que mudam a linha) e os tiros do pouso do Mortal (melhoria 2)
+const olho = s.match(/(\n {4})(tracer\(o, fim\); flash\(o\);(?:rpTiroVisual\(o,fim,true\);)? ?alvo\.dano\(160, true\);)/);
+if (!olho) throw Error('[musica] cada tiro do Olho morto: linha não encontrada');
+s = trocar(s, olho[1] + olho[2], olho[1] + "rpMusica?.efeito('Cowboy', 'olho'); " + olho[2], 'cada tiro do Olho morto');
+const pouso = "const o = muzzle(), fim = e.g.position.clone().setY(1.2); tracer(o, fim); flash(o);";
+if (s.split(pouso).length === 2) s = trocar(s, pouso, pouso + " rpMusica?.efeito('Cowboy', 'olho', .8);", 'tiros do pouso do Mortal');
 fs.writeFileSync('src/main.js', s);
 console.log(`[musica] ${total} trechos`);

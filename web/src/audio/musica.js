@@ -1,12 +1,14 @@
 // Música do jogo: escolhe a trilha do ambiente (src/audio/trilhas.js) e toca com o sintetizador 8 bits
 // (src/audio/chip.js). Guilda, cemitério, Grandes Estepes, catacumbas e cripta dos vampiros têm cada um a sua; perto de
 // um chefe entra a do chefe.
-// Os sons das habilidades (src/audio/efeitos.js) usam o mesmo áudio, com volume próprio.
+// Os sons das habilidades (src/audio/efeitos.js, gravações reais em sons/efeitos.mp3) usam o mesmo áudio, com volume
+// próprio; o arquivo só baixa depois do primeiro clique e só se os efeitos estiverem ligados.
 // O controle de volume (música e efeitos) fica no painel Controles e fica guardado neste aparelho.
 // criarMusica({estado:() => ({mapa, chefe, morto}), armazenamento})
 import { prepararFaixa, criarSaida, criarTocador, renderizar } from './chip.js';
 import { TRILHAS, trilhaDoMapa } from './trilhas.js';
-import { tocarEfeito } from './efeitos.js';
+import { tocarEfeito, tocarImpacto, carregarSons, sonsProntos, vozesAtivas } from './efeitos.js';
+import { abrirCreditos } from './creditos.js';
 import './musica.css';
 
 export const CHAVE_SOM = 'rupterya-som';
@@ -42,6 +44,7 @@ export function criarMusica({estado = () => ({}), armazenamento = globalThis.loc
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.connect(ctx.destination);
     efeitos = ctx.createGain(); efeitos.gain.value = ganhoEfeitos(som); efeitos.connect(comp);
     tocador = criarTocador(ctx, saida);
+    if (ganhoEfeitos(som) > 0) carregarSons(ctx);
     atualizar();
   }
   for (const ev of ['pointerdown', 'keydown', 'touchstart']) addEventListener(ev, () => { iniciar(); if (ctx?.state === 'suspended' && !document.hidden && algumSom(som)) ctx.resume(); }, {capture:true, passive:true});
@@ -69,6 +72,7 @@ export function criarMusica({estado = () => ({}), armazenamento = globalThis.loc
     if (mudo != null) som.mudo = !!mudo;
     if (((vol != null && som.vol > 0) || (efe != null && som.efe > 0)) && mudo == null) som.mudo = false;
     guardar(); pintar();
+    if (ctx && ganhoEfeitos(som) > 0) carregarSons(ctx);
     if (ctx && algumSom(som) && ctx.state === 'suspended' && !document.hidden) ctx.resume();
     atualizar();
   }
@@ -95,7 +99,8 @@ export function criarMusica({estado = () => ({}), armazenamento = globalThis.loc
       <div class="rp-som-barras">
         <div><label><span>Música</span><input type="range" min="0" max="100" step="5" data-som="vol" aria-label="Volume da música"></label><output data-som="vol" aria-live="polite"></output></div>
         <div><label><span>Efeitos</span><input type="range" min="0" max="100" step="5" data-som="efe" aria-label="Volume dos efeitos (habilidades)"></label><output data-som="efe" aria-live="polite"></output></div>
-      </div>`;
+      </div>
+      <button type="button" class="rp-som-cred" title="Quem gravou os sons do jogo">Créditos</button>`;
     for (const input of controle.querySelectorAll('input[type=range]')) {
       input.addEventListener('input', () => definir({[input.dataset.som]:input.value / 100}));
       input.addEventListener('change', () => { if (input.dataset.som === 'efe') efeito('Monge', 'b'); });   // amostra do volume novo
@@ -103,17 +108,24 @@ export function criarMusica({estado = () => ({}), armazenamento = globalThis.loc
       input.addEventListener('keydown', e => e.stopPropagation());
     }
     controle.querySelector('.rp-som-mudo').addEventListener('click', () => { iniciar(); definir({mudo:algumSom(som)}); });
+    controle.querySelector('.rp-som-cred').addEventListener('click', () => abrirCreditos());
     if (depoisDe?.parentNode) depoisDe.after(controle); else document.body.append(controle);
     pintar();
     return controle;
   }
+  const podeEfeito = () => !!ctx && !!efeitos && ctx.state === 'running' && ganhoEfeitos(som) > 0;
   // som de habilidade (0..3) ou ataque básico ('b'); vol menor para outros jogadores, conforme a distância
-  function efeito(heroi, qual, vol = 1) {
-    if (!ctx || !efeitos || ctx.state !== 'running' || ganhoEfeitos(som) <= 0) return false;
-    try { return tocarEfeito(ctx, efeitos, heroi, qual, vol); } catch { return false; }
+  function efeito(heroi, qual, vol = 1, remoto = false) {
+    if (!podeEfeito()) return false;
+    try { return tocarEfeito(ctx, efeitos, heroi, qual, vol, remoto); } catch { return false; }
+  }
+  // explosão onde a bola de fogo, o meteoro ou a dinamite caiu (vol já vem pela distância)
+  function impacto(tipo, vol = 1) {
+    if (!podeEfeito()) return false;
+    try { return tocarImpacto(ctx, efeitos, tipo, vol); } catch { return false; }
   }
   return {
-    montarControle, definir, iniciar, atualizar, efeito,
+    montarControle, definir, iniciar, atualizar, efeito, impacto, creditos:abrirCreditos, sonsProntos, vozes:vozesAtivas,
     som:() => ({...som}), trilha:() => desejada, tocando:() => tocador?.atual() || null, contexto:() => ctx,
     gravar:(nome, segundos) => renderizar(TRILHAS[nome], segundos),   // prévia em arquivo (testes)
   };

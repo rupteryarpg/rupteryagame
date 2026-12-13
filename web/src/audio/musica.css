@@ -23,3 +23,26 @@
 body.toque .rp-som{padding:6px 8px}
 body.toque .rp-som input[type=range]{height:8px}
 body.toque .rp-som input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
+
+.rp-som-cred{flex:none;align-self:stretch;padding:0 9px!important;min-height:0!important;border-radius:4px!important;cursor:pointer;
+  background:linear-gradient(180deg,#5a2c1d,#2e140e)!important;border:1px solid #9a7240!important;box-shadow:none!important;
+  font:700 10px var(--rp-versal,"Cinzel",Georgia,serif)!important;letter-spacing:.06em;text-transform:uppercase;color:#e9d5a2!important}
+.rp-som-cred:hover{border-color:#ffe1a1!important;color:#fff3cf!important}
+/* janela de créditos */
+.rp-cred{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:#0009;padding:16px;box-sizing:border-box}
+.rp-cred-caixa{position:relative;width:min(560px,100%);max-height:min(82vh,720px);overflow:auto;padding:18px 20px 16px;box-sizing:border-box;
+  background:linear-gradient(180deg,#2b1810,#1a0e09);border:1px solid #b8894a;border-radius:6px;box-shadow:0 10px 40px #000c;
+  font:500 13px/1.45 "Alegreya Sans",sans-serif;color:#ead8b0;font-variant-numeric:lining-nums}
+.rp-cred h2{margin:0 0 8px;font:700 20px var(--rp-versal,"Cinzel",Georgia,serif);letter-spacing:.08em;text-transform:uppercase;color:#ffdb78;text-align:center}
+.rp-cred h3{margin:12px 0 4px;font:700 12px var(--rp-versal,"Cinzel",Georgia,serif);letter-spacing:.08em;text-transform:uppercase;color:#e3c98e}
+.rp-cred p{margin:0 0 6px}
+.rp-cred ul{margin:4px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.rp-cred li{padding:7px 9px;border:1px solid #5a3d24;border-radius:4px;background:#0000002e}
+.rp-cred li b{color:#fff0c8}
+.rp-cred li span{display:block;color:#d9c39a}
+.rp-cred li small{display:block;margin-top:3px;font-size:11px;color:#b9a27a}
+.rp-cred a{color:#ffd46b}
+.rp-cred-link{display:block;font-size:11px;word-break:break-all}
+.rp-cred-fechar{position:absolute;top:6px;right:8px;width:30px;height:30px;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;
+  font:400 24px/1 sans-serif!important;color:#e9d5a2!important;cursor:pointer}
+.rp-cred-fechar:hover{color:#fff!important}
