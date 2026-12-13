@@ -1,7 +1,7 @@
 // Uma bolsa por monstro (src/itens/bolsa-saque.js e patch-bolsa-saque.cjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { bolsaJunto, guardar, proximo, itensNaBolsa, JUNTO_TEMPO, PAUSA_ITEM } from '../src/itens/bolsa-saque.js';
 
 const bolsa = (x, z, t0, extra = {}) => ({id:'osso', srv:1, t0, aberta:0, origem:{x, z}, resto:[], ...extra});
@@ -32,4 +32,13 @@ test('patch: criarDrop junta, abrirBolsa passa para o próximo e a pausa vale se
   assert.match(s, /if \(rpBolsaSaque\.proximo\(d, T\)\)/);
   assert.match(s, /origem:\{x:p\.x, z:p\.z\}, resto:\[\]/);
   assert.match(s, /if \(T < \(d\.esperaAte \|\| 0\)\) continue;\n {6}if \(SRV\) \{ rpPegarServidor\(d\); continue; \}/);
+});
+
+test('bolsa nova do Meshy: arquivo leve no build e carregada no lugar da do kit', () => {
+  const tam = statSync(new URL('../src/modelos/bolsa_saque.glb', import.meta.url)).size;
+  assert.ok(tam > 5000 && tam < 120_000, 'bolsa_saque.glb: ' + tam + ' bytes');
+  const s = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(s, /ITKIT\.BolsaSaqueMeshy = \{partes, box\}/);
+  assert.match(s, /if \(ITKIT\.BolsaSaqueMeshy\) \{/);
+  assert.match(s, /MAT_KIT\.add\(mat\)/, 'o material da bolsa não é descartado quando uma bolsa some');
 });
