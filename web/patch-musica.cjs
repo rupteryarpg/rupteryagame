@@ -3,7 +3,7 @@
 //     entra a do chefe; morto, a música abaixa;
 //   - controle de volume (♪, barra e "mudo") no painel Controles, guardado neste aparelho.
 //   - sons das habilidades e do ataque básico (src/audio/efeitos.js), com volume próprio (Efeitos) no mesmo painel;
-//     os dos outros jogadores tocam mais baixo conforme a distância.
+//     os dos outros jogadores tocam mais baixo conforme a distância; monstros têm golpe, grito, maldição e especiais.
 // Roda depois do patch-ranking (usa o gancho de testes dele).
 const fs = require('node:fs');
 let total = 0;
@@ -39,6 +39,12 @@ function rpSomEm(p, tipo) {
   const d = Math.hypot(p.x - H.pos.x, p.z - H.pos.z), v = Math.pow(Math.max(0, 1 - d / 26), 1.2);
   if (v > .03) rpMusica?.impacto(tipo, v);
 }
+// som dos monstros (golpe, grito, maldição, especial), mais baixo que os do herói e sumindo a uns 20 m; chefe mais forte
+function rpSomNpc(e, acao) {
+  const p = e?.g?.position; if (!p || !rpMusica) return;
+  const d = Math.hypot(p.x - H.pos.x, p.z - H.pos.z), v = Math.pow(Math.max(0, 1 - d / 20), 1.3) * .7;
+  if (v > .03) rpMusica.npc(e.tipo, acao, v, !!e.chefe);
+}
 function basicoRemoto(m) {
 `, 'volume pela distância');
 s = trocar(s, 'function explodir(p, forte, meteoro, soVisual = false) {\n', "function explodir(p, forte, meteoro, soVisual = false) {\n  rpSomEm(p, meteoro ? 'meteoro' : 'bolaFogo');   // a bola de fogo / o meteoro caiu\n", 'som da bola de fogo e do meteoro caindo');
@@ -50,5 +56,10 @@ if (!olho) throw Error('[musica] cada tiro do Olho morto: linha não encontrada'
 s = trocar(s, olho[1] + olho[2], olho[1] + "rpMusica?.efeito('Cowboy', 'olho'); " + olho[2], 'cada tiro do Olho morto');
 const pouso = "const o = muzzle(), fim = e.g.position.clone().setY(1.2); tracer(o, fim); flash(o);";
 if (s.split(pouso).length === 2) s = trocar(s, pouso, pouso + " rpMusica?.efeito('Cowboy', 'olho', .8);", 'tiros do pouso do Mortal');
+// monstros: grito ao começar o ataque (às vezes), golpe no instante do acerto (ou do feitiço), maldição e especiais
+s = depois(s, "this.at = {t:0, dur:this.anim.tocar('Attack', .08), golpes:I.golpes, i:0, feito:false};", " rpSomNpc(this, 'grito');", 'grito do monstro');
+s = depois(s, 'a.i++; if (a.i === a.golpes.length) a.feito = true;', " rpSomNpc(this, 'golpe');", 'golpe do monstro');
+s = depois(s, 'if (!c.feito && c.t >= c.em) { c.feito = true;', " rpSomNpc(this, 'maldicao');", 'maldição do necromante');
+s = depois(s, ' if(u<1)return true;', "\n rpSomNpc(e,'esp_'+a.tipo);", 'ataque especial do monstro');
 fs.writeFileSync('src/main.js', s);
 console.log(`[musica] ${total} trechos`);

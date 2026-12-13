@@ -143,6 +143,9 @@ test('receitas gravadas: todo herói tem básico e 4 habilidades, e só usa sons
     for (const [k, l] of Object.entries(r)) ver(`${h} ${k}`, l);
   }
   for (const t of ['bolaFogo', 'meteoro', 'dinamite']) ver('impacto ' + t, IMPACTOS[t]);
+  const { NPC, NPC_PADRAO } = await import('../src/audio/efeitos.js');
+  for (const [t, def] of Object.entries(NPC)) for (const [k, l] of Object.entries(def)) if (k !== 'chance') ver(`${t} ${k}`, l);
+  for (const [k, l] of Object.entries(NPC_PADRAO)) ver('padrão ' + k, l);
   const sobra = Object.keys(BANCO.sons).filter(n => !usados.has(n));
   assert.deepEqual(sobra, [], 'nenhum som no arquivo sem uso (peso à toa)');
   // os tiros do revólver são gravação de verdade, nos dois jeitos de atirar
@@ -238,4 +241,56 @@ test('créditos: cada fonte com autor, licença e link; o crédito obrigatório 
   assert.equal((h.match(/<li>/g) || []).length, CREDITOS_SONS.length);
   assert.doesNotMatch(h, /<script/i);
   assert.match(h, /Smith &amp; Wesson 642/, 'texto escapado');
+});
+
+test('monstros: todo tipo do jogo tem golpe (e os que gritam, grito); garras para zumbi e carniçal, espada para esqueleto', async () => {
+  const { NPC, NPC_PADRAO } = await import('../src/audio/efeitos.js');
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const bloco = main.slice(main.indexOf('const INIMIGOS = {'), main.indexOf('\n};', main.indexOf('const INIMIGOS = {')));
+  const tipos = new Set([...bloco.matchAll(/^ {2}([A-Z]\w+): +\{nome:/gm)].map(m => m[1]));
+  for (const m of main.matchAll(/^INIMIGOS\.([A-Z]\w+) = \{nome:/gm)) tipos.add(m[1]);
+  assert.ok(tipos.size >= 7, [...tipos].join());
+  for (const t of tipos) assert.ok(NPC[t]?.golpe, `${t} sem som de golpe`);
+  const tem = (t, n) => NPC[t].golpe.some(p => [].concat(p[0]).includes(n));
+  assert.ok(tem('Zumbi', 'garra1') && tem('Carnical', 'garra2'), 'garras');
+  assert.ok(tem('Esqueleto', 'espada1'), 'espada do esqueleto');
+  assert.ok(NPC.Zumbi.grito[0][0] === 'gemido' && NPC.Necromante.maldicao, 'zumbi geme; necromante sussurra na maldição');
+  for (const k of ['esp_dash', 'esp_leap', 'esp_stun', 'esp_bleed', 'esp_infection', 'esp_summon']) assert.ok(NPC_PADRAO[k], k);
+});
+
+test('som de monstro: só com o arquivo carregado, grito por sorte, sem repetir no mesmo instante, cota própria e chefe mais grave', async () => {
+  const m = await import('../src/audio/efeitos.js');
+  const ctx = ctxFalso();
+  m._definirBanco(null);
+  assert.equal(m.tocarNpc(ctx, {}, 'Zumbi', 'golpe', 1), false, 'sem o arquivo: monstro mudo');
+  m._definirBanco({buf:{tipo:'banco'}, desvio:0});
+  assert.equal(m.tocarNpc(ctx, {}, 'Zumbi', 'grito', 1, false, () => .9), false, 'sorte ruim: não grita');
+  assert.equal(m.tocarNpc(ctx, {}, 'Zumbi', 'grito', 1, false, () => .1), true, 'sorte boa: geme');
+  assert.equal(m.tocarNpc(ctx, {}, 'Esqueleto', 'grito', 1, false, () => 0), false, 'esqueleto não grita');
+  assert.equal(m.tocarNpc(ctx, {}, 'Esqueleto', 'golpe', 1), true);
+  assert.equal(m.tocarNpc(ctx, {}, 'Esqueleto', 'golpe', 1), false, 'dois esqueletos no mesmo instante: um som só');
+  ctx.currentTime += .1;
+  assert.equal(m.tocarNpc(ctx, {}, 'Esqueleto', 'golpe', 1), true);
+  assert.equal(m.tocarNpc(ctx, {}, 'TipoNovo', 'golpe', 1), true, 'tipo sem som próprio: soco genérico');
+  assert.equal(m.tocarNpc(ctx, {}, 'Orc', 'esp_stun', 1), true, 'especial: atordoar');
+  const antes = ctx.log.fontes.length;
+  ctx.currentTime += .1; m.tocarNpc(ctx, {}, 'Troll', 'golpe', .5, true);
+  const f = ctx.log.fontes[antes];
+  assert.ok(f.playbackRate.value < .75 * .92, 'chefe troll mais grave');
+  assert.ok(ctx.log.ganhos.at(-1).gain.value > .95 * .5 * 1.2, 'chefe mais forte');
+  // horda: cota de vozes dos monstros não toca a do herói
+  for (let k = 0; k < 30; k++) { ctx.currentTime += .1; m.tocarNpc(ctx, {}, 'Carnical', 'golpe', 1); }
+  assert.equal(m.vozesNpcAtivas(), m.MAX_VOZES_NPC);
+  assert.equal(m.vozesAtivas(), 0);
+  assert.equal(m.tocarEfeito(ctx, {}, 'Mago', 1, 1), true, 'o herói ainda toca com a horda batendo');
+  m._definirBanco(null);
+});
+
+test('patch: monstros soam no golpe, às vezes gritam, maldição e especiais', () => {
+  const s = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.match(s, /golpes:I\.golpes, i:0, feito:false\}; rpSomNpc\(this, 'grito'\);/);
+  assert.match(s, /a\.i\+\+; if \(a\.i === a\.golpes\.length\) a\.feito = true; rpSomNpc\(this, 'golpe'\);/);
+  assert.match(s, /c\.feito = true; rpSomNpc\(this, 'maldicao'\);/);
+  assert.match(s, /if\(u<1\)return true;\n rpSomNpc\(e,'esp_'\+a\.tipo\);/);
+  assert.match(s, /function rpSomNpc\(e, acao\) \{[^}]*rpMusica\.npc\(e\.tipo, acao, v, !!e\.chefe\)/);
 });

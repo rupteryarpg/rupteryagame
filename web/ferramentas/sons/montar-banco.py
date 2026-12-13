@@ -14,10 +14,13 @@ BRUTOS = os.environ.get('SONS_BRUTOS', '/home/claude/sfxraw')
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SAIDA = os.path.normpath(os.path.join(AQUI, '..', '..', 'src', 'audio', 'sons'))
 O, C, A, I = 'oculus/', 'cc0/', 'armas/', 'inst/'
+WM = C + '100-CC0-wood-metal-SFX__'
+CR, CR2 = C + '80-CC0-creature-SFX__', C + '80-CC0-creature-sfx-2__'
 R80, R75, R40, R100 = C + '80-CC0-RPG-SFX__', C + '75-cc0-breaking-falling-hit-sfx__bfh1_', C + '40-cc0-water-splash-slime-sfx__', C + '100-CC0-SFX__'
 WF, KR, BB = C + 'warfork-cc0__sounds__', C + 'kenney_rpgaudio__Audio__', C + 'woosh__'
 TROVAO = C + 'stargate-sample-pack__fugue-state-audio__found-sounds__thunder.wav'
 GONGO = C + 'stargate-sample-pack__sgossner__VCSO-2-CE__Percussion__gongHit_f.wav'
+RIP = C + 'Micro_Pack_-_CaptSubtle_-_Melon__Rip_and_Tear_2.wav'
 SINOS = C + 'stargate-sample-pack__sgossner__VCSO-2-CE__Percussion__BellTree_Stroke1_v1_Sum.wav'
 
 def L(f, ini=0, dur=None, db=0, em=0, tom=1, af=None, fi=.002, fo=None, rev=False):
@@ -80,17 +83,37 @@ BANCO = {
   # ---- natureza: espinho, raízes, cura, ira da floresta
   'espinho':   ([L(BB + 'Whistle_3.wav', 0, .18, db=-3), L(R80 + 'wood_02.ogg', 0, .14, em=.03)], .2, -14),
   'estalo':    ([L(BB + 'Swish_4.wav', 0, .2, db=-4), L(R75 + 'wood_breaking_03.ogg', 0, .3, em=.04)], .34, -12),
-  'raizes':    ([L(O + 'WOODFric_CreaksCreepy_OS_01.ogg', .35, 1.4, fo=.5), L(O + 'VEGELeaf_MovementThroughBushes_OS_02.ogg', 0, 1.3, db=-8, fo=.5),
-                 L(R75 + 'rock_falling_09.ogg', 0, .5, db=-6), L(R75 + 'wood_breaking_01.ogg', 0, .14, db=-2, em=.15), L(R75 + 'wood_breaking_04.ogg', 0, .22, db=-3, em=.42)], 1.4, -11),
+  # raízes (W da Druida): só galhos estalando, quebrando e caindo
+  'raizes':    ([L(WM + 'wood_cracking_01.ogg', 0, .18), L(WM + 'wood_cracking_03.ogg', 0, .3, db=-2, em=.12), L(R75 + 'wood_breaking_01.ogg', 0, .3, em=.26),
+                 L(WM + 'wood_breaking_02.ogg', 0, .55, db=-1, em=.4), L(WM + 'wood_falling_02.ogg', 0, .45, db=-7, em=.62), L(WM + 'wood_cracking_02.ogg', 0, .25, db=-3, em=.82)], 1.15, -12),
   'cura':      ([L(O + 'MAGSpel_MagicSpell_OS_02.ogg', .1, 1.5, db=-6, fo=.6), L(SINOS, .36, 2.2, af='afftdn=nr=18,highpass=f=1500', fo=.9),
                  L(R100 + 'bell_02.ogg', 0, .4, db=-12, tom=1.5)], 2.0, -14),
-  'trovao':    ([L(TROVAO, 1.35, 3.0, fo=1.4), L(O + 'VEGELeaf_MovementThroughBushes_OS_03.ogg', 1.0, 2.2, db=-10, fo=.8, em=.3)], 2.8, -9),
+  # ira da floresta (R da Druida): galhos grossos estalando e caindo em volta
+  'ira':       ([L(WM + 'wood_breaking_01.ogg', 0, .56, tom=.8), L(WM + 'wood_cracking_04.ogg', 0, .25, db=-3, em=.12), L(R75 + 'wood_breaking_03.ogg', 0, .49, tom=.85, em=.3),
+                 L(WM + 'wood_falling_05.ogg', 0, .68, db=-3, em=.48), L(WM + 'wood_breaking_02.ogg', 0, .57, tom=.75, em=.75), L(WM + 'wood_falling_06.ogg', 0, .65, db=-5, em=.98),
+                 L(WM + 'wood_cracking_01.ogg', 0, .18, db=-4, em=1.2), L(R75 + 'wood_falling_01.ogg', 0, .7, db=-6, em=1.32), L(WM + 'wood_misc_09.ogg', 0, .7, db=-8, tom=.85, em=1.5)], 2.3, -10),
   # ---- monge: gongo e brilho dourado
   'gongo':     ([L(R100 + 'gong_01.ogg', 0, 1.4), L(GONGO, 0, 2.6, db=-6, fo=1.6)], 2.4, -12),
   # ---- ninja: veneno e relâmpago
   'veneno':    ([L(O + 'WEAPSwrd_SwordScrape_OS_01.ogg', 0, .55, db=-3), L(R40 + 'slime_09.ogg', 0, .6, em=.2), L(R40 + 'bubble_01.ogg', 0, .55, db=-6, em=.35)], .95, -13),
   'relampago': ([L(O + 'WHSH_WhooshMedium_OS_02.ogg', 0, .24), L(TROVAO, 1.38, .5, db=-6, af='highpass=f=900', fo=.35, em=.04), L(O + 'CLOTHMvmt_ClothingMovement_OS_01.ogg', 0, .5, db=-8)], .55, -11),
   'sombra':    ([L(O + 'SWSH_Swoosh_OS_04.ogg', 0, .5, tom=.55, rev=True, af='lowpass=f=2400'), L(O + 'MAGSpel_MagicSpell_OS_01.ogg', 0, 1.0, db=-12, tom=.6, fo=.5)], 1.0, -14),
+  # ---- monstros: garras, gemidos, rosnados, grunhidos, feitiços e sangue
+  'garra1':    ([L(O + 'SWSH_Swoosh_OS_05.ogg', 0, .3, tom=1.25), L(RIP, .78, .28, db=-2, em=.06), L(O + 'GORESqsh_BloodSquishSlimy_OS_01.ogg', 0, .3, db=-9, em=.08)], .45, -13),
+  'garra2':    ([L(O + 'WHSH_WhooshMedium_OS_01.ogg', 0, .22, tom=1.1), L(O + 'WEAPKnif_KnifeScrape_OS_01.ogg', 0, .2, db=-9, em=.05, af='highpass=f=1500'),
+                 L(O + 'GORESqsh_BloodSquishSlimy_OS_03.ogg', 1.12, .3, db=-5, em=.06)], .45, -13),
+  'osso':      ([L(O + 'GOREBone_BonesBreaking_OS_02.ogg', .06, .26, af='highpass=f=500')], .28, -18),
+  'gemido':    ([L(O + 'VOXMale_GroanCreepy_OS_01.ogg', .55, 1.05, tom=.88, fi=.06, fo=.35)], 1.0, -13),
+  'rosnado':   ([L(O + 'CREAMnstr_CreatureCreepy_OS_02.ogg', .12, .9, fi=.03, fo=.3)], .85, -13),
+  'goblin1':   ([L(CR + 'grunt_02.ogg', 0, .52, tom=1.35)], .4, -14),
+  'goblin2':   ([L(CR + 'grunt_04.ogg', 0, .46, tom=1.3)], .36, -14),
+  'orc':       ([L(O + 'CREAHmn_OgreEffort_OS_01.ogg', 0, .63, tom=.95)], .62, -12),
+  'troll':     ([L(O + 'CREAHmn_TrollEffort_OS_01.ogg', 0, .5, tom=.8), L(CR + 'troll_02.ogg', 0, .55, db=-7, tom=.85, em=.05)], .7, -11),
+  'fera':      ([L(CR2 + 'roar_04.ogg', 0, .72, fo=.25)], .72, -12),
+  'gorila':    ([L(O + 'CREAHmn_GiantEffort_OS_01.ogg', 0, 1.1, tom=.9, fo=.4)], 1.1, -11),
+  'sombrio':   ([L(O + 'MAGSpel_MagicSpell_OS_02.ogg', .1, .9, tom=.65, af='lowpass=f=2500', fo=.35), L(O + 'WHSH_WhooshMedium_OS_03.ogg', 0, .3, db=-5, tom=.8)], .85, -13),
+  'sussurro':  ([L(O + 'VOXWhsp_WhispersCreepy_OS_01.ogg', .35, 1.5, fi=.1, fo=.5), L(O + 'DSGNImpt_ImpactCreepyReverb_OS_01.ogg', 0, 1.5, db=-8, fo=.6)], 1.5, -13),
+  'sangue':    ([L(O + 'WHSH_WhooshMedium_OS_02.ogg', 0, .24, db=-4, tom=.9), L(O + 'GORESqsh_BloodSquishSlimy_OS_03.ogg', 1.12, .42, em=.04), L(R40 + 'slime_04.ogg', 0, .29, db=-8, em=.1)], .55, -13),
 }
 
 def ler(c):
@@ -140,7 +163,7 @@ def main():
     wav = os.path.join('/tmp', 'banco_efeitos.f32')
     tudo.tofile(wav)
     mp3 = os.path.join(SAIDA, 'efeitos.mp3')
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', wav, '-c:a', 'libmp3lame', '-q:a', os.environ.get('SONS_QUALIDADE', '5'),
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', wav, '-c:a', 'libmp3lame', '-q:a', os.environ.get('SONS_QUALIDADE', '6'),
                     '-map_metadata', '-1', '-id3v2_version', '0', '-write_xing', '1', mp3], check=True)
     js = ("// Gerado por ferramentas/sons/montar-banco.py: não edite à mão.\n"
           "// Pontos de corte (início e duração, em segundos) de cada som dentro de efeitos.mp3. 'marca' é o primeiro\n"

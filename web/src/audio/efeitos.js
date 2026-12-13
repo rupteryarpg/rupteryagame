@@ -68,9 +68,9 @@ export const RECEITAS = Object.freeze({
   Druida:{
     b:[P('espinho', 0, .6)],
     0:[P('estalo', q('Druida', .32), .9)],
-    1:[P('raizes', .4, .95)],
+    1:[P('raizes', .4, .95)],                                                 // galhos estalando
     2:[P('cura', .3, .9)],
-    3:[P('raizes', .5, .45), P('trovao', 1.0, .95)],
+    3:[P('raizes', .45, .5, 1.1), P('ira', .95, .95)],                       // só galhos: estalam, quebram e caem
   },
   Ninja:{
     b:[P(FACAS, 0, .65)],
@@ -80,6 +80,39 @@ export const RECEITAS = Object.freeze({
     3:[P('sombra', .2, .8), ...serie(6, .13, FACAS, .75, 1.103, .02)],
   },
 });
+// ---- monstros: 'golpe' no instante em que o golpe acerta (ou o feitiço sai), 'grito' às vezes quando começa o
+// ataque (chance), 'maldicao' do necromante e 'esp_<tipo>' nos ataques especiais (investida, salto, atordoar...).
+// Reaproveita os sons dos heróis: espada dos esqueletos e orcs, facas dos goblins, baque dos brutos e trolls.
+const GARRAS = ['garra1', 'garra2'], GOBLINS = ['goblin1', 'goblin2'];
+const g = (golpe, grito, chance = .4, extra = {}) => Object.freeze({golpe, ...(grito ? {grito, chance} : {}), ...extra});
+export const NPC = Object.freeze({
+  Esqueleto:g([P(ESPADAS, 0, .7, 1.05), P('osso', .02, .45)]),
+  Goblin:g([P(['faca2', 'faca3'], 0, .6, 1.1)], [P(GOBLINS, 0, .55)]),
+  GoblinFacas:g([P(FACAS, 0, .6, 1.1)], [P(GOBLINS, 0, .55)]),
+  GoblinBruto:g([P('baque', 0, .8), P('whooshP', 0, .4, .8)], [P('goblin1', 0, .6, .8)]),
+  Zumbi:g([P(GARRAS, 0, .75, .9)], [P('gemido', 0, .6)], .5),
+  Carnical:g([P(GARRAS, 0, .75, 1.05)], [P('rosnado', 0, .6)], .5),
+  Necromante:g([P('sombrio', 0, .7)], null, 0, {maldicao:[P('sussurro', 0, .75)]}),
+  Vampiro:g([P('sangue', 0, .75)], [P('rosnado', 0, .35, 1.3)], .3),
+  GoblinXama:g([P('orbe', 0, .6, .8)], [P(GOBLINS, 0, .5, .95)], .3),
+  GoblinArqueiro:g([P('arco', 0, .55, 1.12)], [P(GOBLINS, 0, .5)], .25),
+  Orc:g([P(ESPADAS, 0, .75, .85), P('choque', .03, .25, .85)], [P('orc', 0, .6)]),
+  OrcMarreta:g([P('baque', 0, .85, .9), P('metal', 0, .35, .8)], [P('orc', 0, .6, .92)]),
+  Troll:g([P('baque', 0, .95, .75)], [P('troll', 0, .7)], .5),
+  FeralLeopardo:g([P(GARRAS, 0, .75, 1.1)], [P('fera', 0, .6)]),
+  FeralGorila:g([P('baque', 0, .85, .85), P('socoMax', 0, .4, .8)], [P('gorila', 0, .65)]),
+  Chitara:g([P(GARRAS, 0, .8, 1.15)], [P('fera', 0, .6, 1.12)], .5),
+});
+export const NPC_PADRAO = Object.freeze({
+  golpe:[P(SOCOS, 0, .6, .9)],
+  esp_dash:[P('whoosh', 0, .7, .8), P('baque', .05, .7)],
+  esp_leap:[P('whoosh', 0, .7, .75), P('baque', .05, .8, .9)],
+  esp_stun:[P('baque', 0, .9, .85), P('metal', 0, .35, .9)],
+  esp_bleed:[P(GARRAS, 0, .8), P('sangue', .05, .6)],
+  esp_infection:[P('garra1', 0, .7, .9), P('gemido', .05, .5, .85)],
+  esp_summon:[P('sussurro', 0, .75), P('raizes', .2, .4, .7)],
+});
+
 export const IMPACTOS = Object.freeze({
   bolaFogo:[P('fogoImpacto', 0, 1)],
   meteoro:[P('meteoro', 0, .8)],
@@ -87,9 +120,12 @@ export const IMPACTOS = Object.freeze({
 });
 
 // ---- o arquivo de sons: baixa uma vez por aparelho/aba e fica num AudioBuffer só
-let banco = null, carregando = null, vozes = 0;
+export const MAX_VOZES_NPC = 10;   // monstros têm a sua cota: uma horda não cala as habilidades do herói
+let banco = null, carregando = null, vozes = 0, vozesNpc = 0;
+const ultimoNpc = new Map();
 export const sonsProntos = () => !!banco;
 export const vozesAtivas = () => vozes;
+export const vozesNpcAtivas = () => vozesNpc;
 /** Baixa e decodifica sons/efeitos.mp3. Até terminar (ou se falhar), os efeitos usam a versão sintetizada. */
 export function carregarSons(ctx, url = URL_SONS, buscar = globalThis.fetch?.bind(globalThis)) {
   if (banco) return Promise.resolve(true);
@@ -116,25 +152,25 @@ export function medirDesvio(buf) {
   return 0;
 }
 /** Só para testes: troca o banco carregado. */
-export function _definirBanco(b) { banco = b; carregando = null; vozes = 0; }
+export function _definirBanco(b) { banco = b; carregando = null; vozes = 0; vozesNpc = 0; ultimoNpc.clear(); }
 
-function tocarPasso(ctx, destino, [som, em, vol, tom], t0, geral) {
-  if (vozes >= MAX_VOZES) return false;
+function tocarPasso(ctx, destino, [som, em, vol, tom], t0, geral, tomExtra = 1, npc = false) {
+  if (npc ? vozesNpc >= MAX_VOZES_NPC : vozes >= MAX_VOZES) return false;
   const nome = Array.isArray(som) ? som[Math.floor(Math.random() * som.length)] : som, corte = BANCO.sons[nome];
   const ganho = vol * geral * (.94 + Math.random() * .12);
   if (!corte || !(ganho > .005)) return false;
   const src = ctx.createBufferSource(), g = ctx.createGain();
-  src.buffer = banco.buf; src.playbackRate.value = tom * (.97 + Math.random() * .06);
+  src.buffer = banco.buf; src.playbackRate.value = tom * tomExtra * (.97 + Math.random() * .06);
   g.gain.value = ganho; src.connect(g); g.connect(destino);
-  vozes++;
-  src.onended = () => { vozes = Math.max(0, vozes - 1); try { g.disconnect(); } catch {} };
+  if (npc) vozesNpc++; else vozes++;
+  src.onended = () => { if (npc) vozesNpc = Math.max(0, vozesNpc - 1); else vozes = Math.max(0, vozes - 1); try { g.disconnect(); } catch {} };
   src.start(t0 + em, Math.max(0, corte[0] + banco.desvio), corte[1]);
   return true;
 }
-function tocarLista(ctx, destino, lista, vol) {
+function tocarLista(ctx, destino, lista, vol, tomExtra = 1, npc = false) {
   const t = ctx.currentTime + .005, geral = Math.min(1, vol);
   let algum = false;
-  for (const p of lista) algum = tocarPasso(ctx, destino, p, t, geral) || algum;
+  for (const p of lista) algum = tocarPasso(ctx, destino, p, t, geral, tomExtra, npc) || algum;
   return algum;
 }
 
@@ -151,4 +187,15 @@ export function tocarImpacto(ctx, destino, tipo, vol = 1) {
   if (!lista || !(vol > .01)) return false;
   if (!banco) return sinteseImpacto(ctx, destino, tipo, Math.min(1, vol));
   return tocarLista(ctx, destino, lista, vol);
+}
+/** Som de monstro (tipo de INIMIGOS): acao = 'golpe', 'grito', 'maldicao' ou 'esp_<tipo>'. vol já vem pela distância.
+ * Chefe soa mais forte e mais grave. Antes do arquivo carregar, monstro fica mudo (sem síntese). */
+export function tocarNpc(ctx, destino, tipo, acao, vol = 1, chefe = false, sorte = Math.random) {
+  const def = NPC[tipo], lista = def?.[acao] || NPC_PADRAO[acao];
+  if (!banco || !lista || !(vol > .01)) return false;
+  if (acao === 'grito' && sorte() >= (def?.chance ?? 0)) return false;
+  const chave = tipo + ':' + acao, agora = ctx.currentTime;
+  if (agora - (ultimoNpc.get(chave) ?? -9) < .07) return false;   // vários do mesmo tipo batendo juntos: um som só
+  ultimoNpc.set(chave, agora);
+  return tocarLista(ctx, destino, lista, chefe ? Math.min(1, vol * 1.35) : vol, chefe ? .88 : 1, true);
 }

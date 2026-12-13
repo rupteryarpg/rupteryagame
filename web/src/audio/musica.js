@@ -7,7 +7,7 @@
 // criarMusica({estado:() => ({mapa, chefe, morto}), armazenamento})
 import { prepararFaixa, criarSaida, criarTocador, renderizar } from './chip.js';
 import { TRILHAS, trilhaDoMapa } from './trilhas.js';
-import { tocarEfeito, tocarImpacto, carregarSons, sonsProntos, vozesAtivas } from './efeitos.js';
+import { tocarEfeito, tocarImpacto, tocarNpc, carregarSons, sonsProntos, vozesAtivas } from './efeitos.js';
 import { abrirCreditos } from './creditos.js';
 import './musica.css';
 
@@ -124,8 +124,13 @@ export function criarMusica({estado = () => ({}), armazenamento = globalThis.loc
     if (!podeEfeito()) return false;
     try { return tocarImpacto(ctx, efeitos, tipo, vol); } catch { return false; }
   }
+  // golpe, grito, maldição ou ataque especial de um monstro (vol já vem pela distância)
+  function npc(tipo, acao, vol = 1, chefe = false) {
+    if (!podeEfeito()) return false;
+    try { return tocarNpc(ctx, efeitos, tipo, acao, vol, chefe); } catch { return false; }
+  }
   return {
-    montarControle, definir, iniciar, atualizar, efeito, impacto, creditos:abrirCreditos, sonsProntos, vozes:vozesAtivas,
+    montarControle, definir, iniciar, atualizar, efeito, impacto, npc, creditos:abrirCreditos, sonsProntos, vozes:vozesAtivas,
     som:() => ({...som}), trilha:() => desejada, tocando:() => tocador?.atual() || null, contexto:() => ctx,
     gravar:(nome, segundos) => renderizar(TRILHAS[nome], segundos),   // prévia em arquivo (testes)
   };
