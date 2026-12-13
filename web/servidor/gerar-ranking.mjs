@@ -11,6 +11,8 @@ import { itensDePrata } from '../src/andares/regras.js';
 import { ANEL_BENCAO } from '../src/bestiario.js';
 import { itensDeLucro } from '../src/itens/lucro.js';
 import { itensDeAlquimia } from '../src/itens/alquimia.js';
+import { escreverCatalogo, lerCatalogo } from '../src/ranking/catalogo.js';
+import { deepStrictEqual } from 'node:assert';
 
 const raiz = new URL('..', import.meta.url);
 const main = readFileSync(new URL('src/main.js', raiz), 'utf8');
@@ -46,8 +48,12 @@ for (const [id, it] of Object.entries(ITENS)) {
   itens[id] = c;
 }
 const CONJUNTOS = Object.fromEntries(Object.entries(avaliar(bloco('const CONJUNTOS = {'))).map(([k, c]) => [k, {bonus:c.bonus}]));
+// catálogo em texto curto (src/ranking/catalogo.js): o motor da Edge Function vai inteiro na publicação
+const texto = escreverCatalogo(itens);
+deepStrictEqual(lerCatalogo(texto), itens, 'o catálogo curto tem que voltar igual');
 const saida = `// GERADO por servidor/gerar-ranking.mjs a partir do jogo montado: não edite à mão.
-export const ITENS = ${JSON.stringify(itens)};
+import { lerCatalogo } from '../src/ranking/catalogo.js';
+export const ITENS = lerCatalogo(${JSON.stringify(texto)});
 export const CONJUNTOS = ${JSON.stringify(CONJUNTOS)};
 `;
 writeFileSync(fileURLToPath(new URL('servidor/dados-ranking.gerados.js', raiz)), saida);
