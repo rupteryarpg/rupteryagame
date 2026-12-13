@@ -106,5 +106,5 @@ test('jogo: ganchos no main.js e a forja na loja', () => {
     assert.ok(s.includes(x), 'falta no main.js: ' + x);
   assert.ok(!s.includes('itensDeMaterial'), 'as 12 peças fixas saíram');
   const l = readFileSync(new URL('../src/lojas.js', import.meta.url), 'utf8');
-  assert.ok(l.includes('rp-forja-props') && l.includes('f.subirProp(id,t)'));
+  assert.ok(l.includes('rp-fund-bancada') && l.includes('f.subirProp(fundItem,pv.acao.p)') && l.includes('f.banhar(fundItem)'));
 });

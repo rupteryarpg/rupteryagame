@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import {catalogoLoja,precoLoja,comprarLoja} from './lojas-economia.js';
 import './lojas.css';
-import {PROPRIEDADES_FORJA,PESO_PECA} from './combate/poder.js';
+import {PROPRIEDADES_FORJA} from './combate/poder.js';
+import * as Fund from './itens/fundicao.js';
 export function criarLojas(api){
  const shops=[
   // balcões dentro do Salão da Guilda (o ponto de compra fica na frente de cada um)
@@ -11,13 +12,13 @@ export function criarLojas(api){
  ];
  const layer=document.createElement('div');layer.id='rpCityShops';layer.hidden=true;
  const modal=document.createElement('div');modal.id='rpShopModal';modal.hidden=true;
- modal.innerHTML='<section class="rp-shop-window" role="dialog" aria-modal="true" aria-labelledby="rpShopTitle"><header class="rp-shop-header"><div><small>COMÉRCIO DE RUPTERYA</small><h2 id="rpShopTitle"></h2><p id="rpShopSub"></p></div><button id="rpShopClose" type="button" aria-label="Fechar loja">×</button></header><div class="rp-shop-status"><span>Seu ouro: <b id="rpShopGold"></b></span><span id="rpShopClass"></span></div><nav class="rp-shop-abas" id="rpShopAbas" hidden><button type="button" data-aba="comprar">Comprar</button><button type="button" data-aba="forja">Forja · banho de prata</button></nav><div id="rpShopItems"></div><footer><span id="rpShopMsg" role="status"></span><span id="rpShopNota">Compras vão para a mochila.</span></footer></section>';
+ modal.innerHTML='<section class="rp-shop-window" role="dialog" aria-modal="true" aria-labelledby="rpShopTitle"><header class="rp-shop-header"><div><small>COMÉRCIO DE RUPTERYA</small><h2 id="rpShopTitle"></h2><p id="rpShopSub"></p></div><button id="rpShopClose" type="button" aria-label="Fechar loja">×</button></header><div class="rp-shop-status"><span>Seu ouro: <b id="rpShopGold"></b></span><span id="rpShopClass"></span></div><nav class="rp-shop-abas" id="rpShopAbas" hidden><button type="button" data-aba="comprar">Comprar</button><button type="button" data-aba="forja">Fundição</button></nav><div id="rpShopItems"></div><footer><span id="rpShopMsg" role="status"></span><span id="rpShopNota">Compras vão para a mochila.</span></footer></section>';
  document.body.append(layer,modal);
  const $=id=>document.getElementById(id), vec=new THREE.Vector3(), p=new THREE.Vector3();
  let active=null,pending=null,deadline=0,lastGold=null,lastClass=null,aba='comprar';
  // segunda aba de cada balcão: na Loja de Equipamentos o ferreiro (banho de prata e propriedades, src/itens/forja.js), na Loja de Poções
  // o alquimista (elixires, src/itens/alquimia.js)
- const ABA2={equipamentos:['forja','Forja · propriedades',()=>!!api.forja],pocoes:['alquimia','Alquimia · elixires',()=>!!api.alquimia]};
+ const ABA2={equipamentos:['forja','Fundição',()=>!!api.forja],pocoes:['alquimia','Alquimia · elixires',()=>!!api.alquimia]};
  $('rpShopAbas').addEventListener('click',e=>{const b=e.target.closest('[data-aba]');if(!b||!active)return;aba=b.dataset.aba;$('rpShopMsg').textContent='';render();});
  for(const s of shops){
   const el=document.createElement('button');el.type='button';el.className='rp-shop-world';el.innerHTML=api.ic(s.icon)+'<span><b>'+s.nome+'</b><small>Visitar loja</small></span>';
@@ -41,7 +42,7 @@ export function criarLojas(api){
  }
  function open(s){
   if(!enabled()||dist(s)>1.65)return;
-  cancel();api.parar();active=s;modal.hidden=false;lastGold=null;lastClass=null;aba='comprar';
+  cancel();api.parar();active=s;modal.hidden=false;lastGold=null;lastClass=null;aba='comprar';fundItem=null;fundMat=null;
   $('rpShopTitle').textContent=s.nome;$('rpShopSub').textContent=s.sub;
   $('rpShopMsg').textContent='';render();$('rpShopClose').focus();
  }
@@ -81,67 +82,107 @@ export function criarLojas(api){
    card.append(icon,detail,actions);list.append(card);
   }
  }
- // ferreiro: armas que dá para banhar em prata (a equipada e as da mochila)
- // ferreiro: banho de prata nas armas e propriedades (nível 1 a 3) nas peças de armadura, vestidas ou na mochila
+ // fundição do ferreiro: bancada com o slot da peça e o do material, as receitas em cima e as suas peças e materiais embaixo.
+ // Clique ou arraste uma peça ou um material para a bancada. As regras e o custo vêm de src/itens/forja.js (as mesmas do servidor).
+ let fundItem=null,fundMat=null;
  function renderForja(){
   const f=api.forja,save=api.save(),itens=api.itens,list=$('rpShopItems'),props=f.props?.()||{};
   lastGold=save.ouro;lastClass=api.classe();
   $('rpShopGold').textContent=save.ouro+' ouro';
-  $('rpShopClass').textContent=Object.values(PROPRIEDADES_FORJA).map(p=>(itens[p.mat]?.nome||p.mat)+' '+(f.qtd?f.qtd(p.mat):0)).join(' · ');
+  $('rpShopClass').textContent='Fundição do ferreiro';
   $('rpShopNota').textContent='Vale para sempre na peça (e nas cópias iguais dela).';
   list.replaceChildren();
-  const intro=document.createElement('p');intro.className='rp-forja-intro';
-  intro.textContent='Peças de armadura ganham propriedades contra o tipo de ataque dos monstros, nível 1 a 3 (cada nível tira 10% daquele dano, pesado pela peça: o peito vale mais que os pés). O efeito da peça continua o mesmo. Armas recebem o banho de prata: '+f.texto+' Os materiais caem em outras regiões: o cemitério dá osso e couro de carniçal; a floresta dá prata, tinta rúnica e couro de orc.';
-  list.append(intro);
-  const vest=new Set(f.vestidas?f.vestidas():[f.armaEquipada()].filter(Boolean));
-  const serve=id=>itens[id]&&(itens[id].tipo==='arma'||PESO_PECA[itens[id].tipo]);
-  const ids=[...new Set([...vest,...save.mochila.filter(Boolean).map(x=>x.id)].filter(serve))];
-  if(!ids.length){const p=document.createElement('p');p.className='rp-forja-vazio';p.textContent='Nenhuma arma ou peça de armadura vestida ou na mochila.';list.append(p);return;}
-  const fazer=(acao)=>{
-   if(!active||!enabled()||dist(active)>1.65){close();return;}
-   const r=acao();
-   if(r.ok){api.persistir();render();}
-   $('rpShopMsg').textContent=r.msg;$('rpShopMsg').classList.toggle('erro',!r.ok);
-  };
-  for(const id of ids){
-   const it=itens[id],arma=it.tipo==='arma',card=document.createElement('article');
-   const prata=arma&&f.deprata(id),p=props[id]||{};
-   card.className='rp-shop-item rp-forja-arma '+it.rar+(prata?' prata':'');
-   const icon=document.createElement('div');icon.className='rp-shop-icon';icon.innerHTML=api.ic(it.ic);
-   const detail=document.createElement('div');detail.className='rp-shop-detail';
-   const name=document.createElement('b');name.textContent=it.nome;
-   const sub=document.createElement('small');sub.textContent=(vest.has(id)?'Vestida':'Na mochila')+(it.classe?' · '+it.classe:'')+(it.nivelItem?' · nível '+it.nivelItem:'');
-   const txt=document.createElement('p');
-   detail.append(name,sub,txt);
-   const actions=document.createElement('div');actions.className='rp-shop-buy';
-   if(arma){
-    const custo=f.custo(id),nb=f.barras();
-    txt.textContent=prata?'✦ Prata: +20% de dano contra vampiros.':'Banho de prata: 1 Barra de Prata + '+custo+' ouro.';
-    if(!prata){
-     const b=document.createElement('button');b.type='button';b.textContent='Banhar em prata';b.disabled=nb<1||save.ouro<custo;
-     b.title=nb<1?'Falta uma Barra de Prata (cai dos goblins da floresta)':save.ouro<custo?'Ouro insuficiente':'Gastar 1 Barra de Prata e '+custo+' ouro';
-     b.addEventListener('click',()=>fazer(()=>f.banhar(id)));actions.append(b);
-    }
-   }else{
-    const tem=Object.entries(p).filter(([t,n])=>PROPRIEDADES_FORJA[t]&&n>0).map(([t,n])=>PROPRIEDADES_FORJA[t].nome+' '+n);
-    txt.textContent='Propriedades: '+(tem.length?tem.join(' · '):'nenhuma ainda')+'.';
-    const box=document.createElement('div');box.className='rp-forja-props';
-    for(const [t,def] of Object.entries(PROPRIEDADES_FORJA)){
-     const n=Math.max(0,Math.min(3,Number(p[t])||0)),c=f.custoProp(id,t),b=document.createElement('button');
-     b.type='button';b.style.setProperty('--pc',def.cor);if(n)b.classList.add('tem');
-     const mat=c?(itens[c.mat]?.nome||c.mat):'';
-     b.innerHTML='<b></b><small></small>';
-     b.firstChild.textContent=def.nome+(n?' '+n:'')+(c?' → '+c.nivel:'');
-     b.lastChild.textContent=c?c.qtd+' '+mat+' + '+c.ouro+' ouro':'Nível máximo';
-     const erro=c?f.motivoProp(id,t):'Já está no nível 3.';
-     b.disabled=!!erro;b.title=erro||('Subir '+def.nome+' para o nível '+c.nivel);
-     if(c)b.addEventListener('click',()=>fazer(()=>f.subirProp(id,t)));
-     box.append(b);
-    }
-    detail.append(box);
-   }
-   card.append(icon,detail,actions);list.append(card);
+  const estado={...save,props,prata:f.prata?.()||save.prata||[],equip:save.equip||{}};
+  const vest=f.vestidas?f.vestidas():[f.armaEquipada()].filter(Boolean);
+  const pecas=Fund.pecasDaBancada(itens,estado,vest);
+  if(fundItem&&!pecas.some(p=>p.id===fundItem))fundItem=null;
+  const qtd=m=>f.qtd?f.qtd(m):0;
+  const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;};
+  const icone=(id,extra)=>{const s=el('span','rp-fund-ic'+(extra?' '+extra:''));s.innerHTML=api.ic(itens[id]?.ic||'');return s;};
+  const marcas=id=>{const it=itens[id],b=el('span','rp-fund-marcas');
+   if(it?.tipo==='arma'&&f.deprata(id)){const m=el('i','prata','✦');m.title='Prata';b.append(m);}
+   for(const [t,n] of Object.entries(props[id]||{})){const d=PROPRIEDADES_FORJA[t];if(!d||!(n>0))continue;const m=el('i','',String(n));m.style.background=d.cor;m.title=d.nome+' '+n;b.append(m);}
+   return b;};
+  const por=(tipo,id)=>{if(tipo==='mat')fundMat=id===fundMat?null:id;else fundItem=id===fundItem?null:id;$('rpShopMsg').textContent='';render();};
+  const arrastavel=(node,tipo,id)=>{node.draggable=true;node.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',tipo+':'+id);e.dataTransfer.effectAllowed='copy';});};
+  const wrap=el('div','rp-fund');
+  // receitas: peça + material = resultado
+  const rec=el('section','rp-fund-receitas');
+  rec.append(el('h3','',fundItem?'Receitas para '+itens[fundItem].nome:'Receitas da fundição'));
+  const rl=el('div','rp-fund-rlista');
+  for(const r of Fund.receitasDe(itens,fundItem)){
+   const tem=qtd(r.mat),pode=Fund.podeFazer(itens,estado,fundItem,r),b=el('button','rp-fund-rec'+(pode?' pode':'')+(fundMat===r.mat?' sel':''));
+   b.type='button';if(r.cor)b.style.setProperty('--pc',r.cor);
+   const alvo=el('span','rp-fund-alvo');
+   if(fundItem)alvo.append(icone(fundItem));else alvo.textContent=r.alvo==='arma'?'Arma':'Armadura';
+   const m=icone(r.mat);m.append(el('i','rp-fund-n'+(tem?'':' zero'),String(Math.min(tem,99))));
+   const res=el('span','rp-fund-res');res.append(el('b','',r.nome),el('small','',r.curto));
+   b.append(alvo,el('span','rp-fund-op','+'),m,el('span','rp-fund-op','='),res);
+   b.title=(itens[r.mat]?.nome||r.mat)+(itens[r.mat]?.de?' · cai de '+itens[r.mat].de:'')+(r.quem?' · protege contra '+r.quem:'')+' · você tem '+tem;
+   b.addEventListener('click',()=>{fundMat=r.mat;$('rpShopMsg').textContent='';render();});
+   rl.append(b);
   }
+  rec.append(rl);
+  // bancada: [peça] + [material] = [resultado]
+  const banc=el('section','rp-fund-bancada');
+  const slot=(tipo,id,vazio)=>{const s=el('button','rp-fund-slot '+tipo+(id?' cheio':''));s.type='button';s.dataset.slot=tipo;
+   if(id){s.append(icone(id));if(tipo==='item')s.append(marcas(id));if(tipo==='mat')s.append(el('i','rp-fund-n'+(qtd(id)?'':' zero'),String(Math.min(qtd(id),99))));s.title=itens[id]?.nome+' · clique para tirar';}
+   else{s.append(el('small','',vazio));s.title=vazio;}
+   s.addEventListener('click',()=>{if(tipo==='item')fundItem=null;else fundMat=null;$('rpShopMsg').textContent='';render();});
+   s.addEventListener('dragover',e=>{e.preventDefault();s.classList.add('alvo');});
+   s.addEventListener('dragleave',()=>s.classList.remove('alvo'));
+   s.addEventListener('drop',e=>{e.preventDefault();s.classList.remove('alvo');const [t,i]=(e.dataTransfer.getData('text/plain')||'').split(':');if(!i||!itens[i])return;
+    if(t==='mat'&&tipo==='mat')fundMat=i;else if(t==='item'&&tipo==='item')fundItem=i;else return;$('rpShopMsg').textContent='';render();});
+   return s;};
+  const pv=Fund.previa(itens,estado,fundItem,fundMat);
+  const res=el('div','rp-fund-slot res'+(pv.receita?' pronto':'')+(pv.fim?' fim':''));
+  if(pv.receita){res.append(icone(fundItem));if(pv.receita.cor)res.style.setProperty('--pc',pv.receita.cor);else res.style.setProperty('--pc','#dfe9ff');}else res.append(el('small','','Resultado'));
+  const linha=el('div','rp-fund-linha');
+  linha.append(slot('item',fundItem,'Peça'),el('span','rp-fund-op','+'),slot('mat',fundMat,'Material'),el('span','rp-fund-op','='),res);
+  const info=el('div','rp-fund-info');
+  if(pv.vazio){info.append(el('p','rp-fund-dica'+(pv.erro?' erro':''),pv.vazio));}
+  else{
+   info.append(el('b','rp-fund-nome',itens[fundItem].nome+' · '+pv.receita.nome));
+   const ad=el('p','rp-fund-ad');ad.append(el('span','antes',pv.antes),el('span','seta','→'),el('span','depois',pv.depois));info.append(ad);
+   if(pv.custo){
+    const c=el('div','rp-fund-custo');
+    const cm=el('span',pv.custo.tem>=pv.custo.qtd?'ok':'falta');cm.append(icone(pv.custo.mat),el('i','',pv.custo.tem+'/'+pv.custo.qtd+' '+(itens[pv.custo.mat]?.nome||pv.custo.mat)));
+    const co=el('span','ouro '+(save.ouro>=pv.custo.ouro?'ok':'falta'),pv.custo.ouro+' ouro');
+    c.append(cm,co);info.append(c);
+   }
+   const b=el('button','rp-fund-forjar',pv.fim?'Nível máximo':'Forjar');b.type='button';b.disabled=!pv.ok;b.title=pv.motivo||'Gastar o material e o ouro';
+   if(pv.motivo&&!pv.fim)info.append(el('p','rp-fund-dica erro',pv.motivo));
+   b.addEventListener('click',()=>{
+    if(!active||!enabled()||dist(active)>1.65){close();return;}
+    const r=pv.acao.t==='prata'?f.banhar(fundItem):f.subirProp(fundItem,pv.acao.p);
+    if(r.ok){api.persistir();render();}
+    $('rpShopMsg').textContent=r.msg||(r.ok?'Pronto.':'Não deu.');$('rpShopMsg').classList.toggle('erro',!r.ok);
+    if(r.ok){const x=$('rpShopItems').querySelector('.rp-fund-slot.res');x?.classList.add('brilho');}
+   });
+   info.append(b);
+  }
+  banc.append(linha,info);
+  // suas peças e materiais
+  const inv=el('section','rp-fund-inv');
+  inv.append(el('h3','','Suas peças'));
+  const g1=el('div','rp-fund-grade');
+  if(!pecas.length)g1.append(el('p','rp-forja-vazio','Nenhuma arma ou peça de armadura vestida ou na mochila.'));
+  for(const p of pecas){
+   const it=itens[p.id],b=el('button','rp-fund-cel '+it.rar+(p.id===fundItem?' sel':''));b.type='button';
+   b.append(icone(p.id),marcas(p.id));if(p.vestida)b.append(el('em','','vestida'));
+   b.title=it.nome+' · '+Fund.nomePeca(it)+(it.nivelItem?' · nível '+it.nivelItem:'')+(p.vestida?' · vestida':' · na mochila');
+   b.addEventListener('click',()=>por('item',p.id));arrastavel(b,'item',p.id);g1.append(b);
+  }
+  inv.append(g1,el('h3','','Materiais'));
+  const g2=el('div','rp-fund-grade');
+  for(const m of Fund.MATERIAIS){
+   const n=qtd(m),b=el('button','rp-fund-cel mat'+(m===fundMat?' sel':'')+(n?'':' zero'));b.type='button';
+   b.append(icone(m),el('i','rp-fund-n'+(n?'':' zero'),String(Math.min(n,99))));
+   b.title=(itens[m]?.nome||m)+(itens[m]?.de?' · cai de '+itens[m].de:'')+' · você tem '+n;
+   b.addEventListener('click',()=>por('mat',m));arrastavel(b,'mat',m);g2.append(b);
+  }
+  inv.append(g2);
+  wrap.append(rec,banc,inv);list.append(wrap);
  }
  // alquimista: receitas com o material que você tem (só conta o que está na mochila)
  function renderAlquimia(){
