@@ -10,9 +10,9 @@ POSE = {   # direção (eixos da armadura: +X esquerda do herói, -Y frente, +Z 
     'LeftArm': {'dir': (0.6, -0.15, -0.78)},          # cotovelo aberto, para fora
     'LeftForeArm': {'dir': (-0.85, -0.45, 0.1)},      # antebraço deitado, apontando para dentro: o escudo fica de frente
     'LeftHand': {'roll': -60, 'euler': (-30, 0, 0)},
-    'RightArm': {'euler': (15, 0, -40)},
-    'RightForeArm': {'euler': (45, 0, 0)},
-    'RightHand': {'euler': (35, 0, 0)},
+    'RightArm': {'dir': (-0.28, -0.12, -0.95)},       # braço da espada solto do lado do corpo
+    'RightForeArm': {'dir': (-0.25, -0.45, -0.86)},   # cotovelo um pouco dobrado
+    'RightHand': {'blade': (-0.55, -0.6, -0.58)},     # lâmina baixa, para a frente e para fora (pulso quase reto)
 }
 
 
@@ -34,8 +34,13 @@ def frame_escudo(me, nome='Escudo'):
     return Vector(c), Vector(vt[0]), Vector(vt[2])   # centro, altura, normal (sinal acertado depois)
 
 
-def mundo(spec, M):
+def mundo(spec, M, arm=None):
     W = Matrix.Identity(4)
+    if 'blade' in spec:   # gira a mão até a lâmina da espada apontar para lá (no descanso a lâmina aponta para -Y)
+        eb, pe = arm.data.bones['Espada'], arm.pose.bones['Espada']
+        T = pe.matrix @ eb.matrix_local.inverted()
+        atual = (T.to_3x3() @ Vector((0, -1, 0))).normalized()
+        return atual.rotation_difference(Vector(spec['blade']).normalized()).to_matrix().to_4x4()
     if 'dir' in spec or 'roll' in spec:
         y = (M.to_3x3() @ Vector((0, 1, 0))).normalized()
         d = Vector(spec.get('dir', y)).normalized()
@@ -79,7 +84,7 @@ if __name__ == '__main__':
         bpy.context.view_layer.update()
         M = pb.matrix.copy()
         h = M.to_translation()
-        pb.matrix = Matrix.Translation(h) @ mundo(POSE[b.name], M) @ Matrix.Translation(-h) @ M
+        pb.matrix = Matrix.Translation(h) @ mundo(POSE[b.name], M, arm) @ Matrix.Translation(-h) @ M
     bpy.context.view_layer.update()
     C = {nm: pb.matrix_basis.to_quaternion() @ antes[nm].inverted() for nm, pb in ((p.name, p) for p in arm.pose.bones)}
     # --- escudo no antebraço
