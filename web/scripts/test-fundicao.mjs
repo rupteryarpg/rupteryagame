@@ -25,7 +25,7 @@ test('prévia: peça + material mostra antes, depois e custo, com as regras da f
   const e = est([{id:'barra_prata', n:2}]);
   const p = U.previa(ITENS, e, 'peito', 'barra_prata');
   assert.equal(p.ok, true); assert.equal(p.acao.p, 'Blood');
-  assert.equal(p.antes, 'Prata 0 · −0% Sangue'); assert.equal(p.depois, 'Prata 1 · −4% Sangue');
+  assert.equal(p.antes, 'Sem Prata'); assert.equal(p.depois, 'Prata 1 · −4% Sangue');
   assert.deepEqual(p.custo, {mat:'barra_prata', qtd:1, tem:2, ouro:F.custoProp(ITENS, {}, 'peito', 'Blood').ouro});
   // nível 2 pede 3 barras: falta
   const p2 = U.previa(ITENS, est([{id:'barra_prata', n:2}], {props:{peito:{Blood:1}}}), 'peito', 'barra_prata');

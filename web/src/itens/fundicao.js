@@ -1,7 +1,7 @@
 // Fundição do ferreiro (aba da Loja de Equipamentos, src/lojas.js): bancada com um slot para a peça e um para o material,
 // e as receitas em cima. Peça + material = resultado. Só monta a tela: as regras e os custos continuam em src/itens/forja.js
 // (as mesmas que o servidor confere em forja_prop e forja_prata). Nada aqui muda o save.
-import { PROPRIEDADES_FORJA, PESO_PECA, RES_POR_NIVEL, NIVEL_MAX_PROP, TIPOS_ATAQUE, pecaComProp } from '../combate/poder.js';
+import { PROPRIEDADES_FORJA, PESO_PECA, RES_POR_NIVEL, NIVEL_MAX_PROP, TIPOS_ATAQUE, COR_ATAQUE, pecaComProp } from '../combate/poder.js';
 import * as F from './forja.js';
 
 const NOMES_PECA = Object.freeze({cabeca:'Cabeça', peito:'Peito', pernas:'Pernas', pes:'Pés', arma:'Arma'});
@@ -11,7 +11,7 @@ const QUEM = Object.freeze({Blood:'vampiros', Necro:'necromantes', Slash:'carni�
 // as receitas: material → o que faz. Uma por propriedade (peças de armadura) e o banho de prata (armas).
 export const RECEITAS = Object.freeze([
   {id:'banho', mat:F.BARRA, alvo:'arma', nome:'Banho de prata', curto:'+20% contra vampiros'},
-  ...Object.entries(PROPRIEDADES_FORJA).map(([t, d]) => ({id:t, mat:d.mat, alvo:'armadura', prop:t, nome:d.nome, cor:d.cor,
+  ...Object.entries(PROPRIEDADES_FORJA).map(([t, d]) => ({id:t, mat:d.mat, alvo:'armadura', prop:t, nome:d.nome, cor:d.cor, marca:COR_ATAQUE[t],
     curto:`−dano de ${TIPOS_ATAQUE[t] === 'Necro' ? 'Trevas' : TIPOS_ATAQUE[t]}`, quem:QUEM[t]})),
 ]);
 export const MATERIAIS = Object.freeze([...new Set(RECEITAS.map(r => r.mat))]);
@@ -55,7 +55,7 @@ export function previa(ITENS, estado, itemId, matId) {
   const tipo = TIPOS_ATAQUE[r.prop] === 'Necro' ? 'Trevas' : TIPOS_ATAQUE[r.prop];
   const motivo = F.motivoProp(ITENS, estado, itemId, r.prop);
   return {receita:r, ok:!motivo, motivo,
-    antes:`${r.nome} ${n} · −${protecao(it, n)}% ${tipo}`,
+    antes:n ? `${r.nome} ${n} · −${protecao(it, n)}% ${tipo}` : `Sem ${r.nome}`,
     depois:c ? `${r.nome} ${c.nivel} · −${protecao(it, c.nivel)}% ${tipo}` : `${r.nome} ${NIVEL_MAX_PROP} (máximo)`, fim:!c,
     nivel:n, proximo:c?.nivel || null,
     custo:c ? {mat:r.mat, qtd:c.qtd, tem, ouro:c.ouro} : null, acao:{t:'prop', p:r.prop}};
