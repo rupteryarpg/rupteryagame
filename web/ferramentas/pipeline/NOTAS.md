@@ -144,3 +144,21 @@ Ver `RAIO` e a caixa da cripta em `mapa_cemiterio.py`.
 - Com elas a paleta dos itens passou de 256 cores: o `BigRamp` agora é uma grade de 40 x 40 (400 cores, imagem de
   640 px). Para criar outro tom, acrescente em `TONS`; para outra peça, uma linha em `CONJUNTOS` e rode
   `itensbuild.py icons <nomes>` e `build_atlas.py`.
+
+## Animações por texto com o Kimodo (kimodo.cpp)
+
+O kimodo.cpp (github.com/localai-org/kimodo.cpp, modelo SOMA RP v1.1 da NVIDIA, uso comercial permitido) gera
+movimento humano a partir de texto. No PC do dono está em Documentos\kimodo-ai (Vulkan na RX 6600).
+
+- Gerar: `kmd-generate.exe MOTION.gguf Llama-3-Kimodo-Q8_0.gguf prompt.txt QUADROS 100 SEMENTE PASTA` grava
+  `root_positions.f32` e `local_rotations_xyzw.f32` (30 juntas, 30 quadros/s). O `gerar-guerreiro.ps1` de lá faz os
+  golpes do Guerreiro. **Não automatizar pelo demo da porta 8094 com fetch na página dele**: o `models.js` do demo
+  troca o texto do pedido pelo que está na caixa da tela (todas as saídas saem iguais).
+- `kimodo_glb_npz.py`: saída crua (`de_f32`) ou animation.glb do kimodo.cpp -> NPZ (posed_joints, global_rot_mats).
+- `kimodo_retarget.py`: NPZ -> clipe no esqueleto do herói (rotação global de cada junta + alinhamento de descanso),
+  no lugar; `girar='inicio'` para golpes e giros.
+- `kimodo_bake.py Heroi.glb anims.glb Clipe=mov.npz ... --manter=ossos`: acha a janela do golpe pela velocidade da
+  mão da arma e encaixa na duração do clipe atual; os ossos de `--manter` ficam na pose de guarda do Idle (braço do
+  escudo e giro da mão da espada do Guerreiro). O `trocar.mjs` (gltf-transform) troca as animações no GLB do jogo
+  sem mexer na malha; depois gltfpack com as opções do `scripts/modelos.mjs`.
+- `kimodo_glb.py`/`kimodo_teste.py`: vídeos lado a lado (atual x Kimodo).
