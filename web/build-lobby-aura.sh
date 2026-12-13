@@ -102,6 +102,9 @@ node servidor/gerar-ranking.mjs
 node servidor/empacotar-ranking.mjs
 node --test scripts/test-ranking.mjs scripts/test-ranking-sql.mjs
 if node --experimental-strip-types -e 1 >/dev/null 2>&1; then node --experimental-strip-types --test scripts/test-ranking-funcao.mjs; fi
+node patch-bolsa-saque.cjs
+node --check src/main.js
+node --test scripts/test-bolsa-saque.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
