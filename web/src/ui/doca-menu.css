@@ -1,0 +1,18 @@
+/* botão Menu da coluna da direita (HUD limpa, computador) */
+#rpDockMenu{display:none}
+body.rp-hud-limpa:not(.toque) #rpDockDir>#rpDockMenu{display:flex!important;align-items:center;gap:10px;width:100%!important;height:34px;min-height:34px!important;
+  position:relative!important;inset:auto!important;transform:none!important;margin:0!important;z-index:auto!important;box-sizing:border-box;padding:2px 12px 2px 14px!important;
+  background:linear-gradient(180deg,#4a2418,#2a120c 60%,#1c0b07)!important;border:1px solid #9c743d!important;border-radius:3px!important;color:#e9cf9a!important;
+  text-shadow:0 1px 1px #000!important;box-shadow:inset 0 1px 0 #ffd99033,0 3px 8px #000a!important;font:700 12px/1 "Cinzel",Georgia,serif!important;
+  letter-spacing:.14em!important;text-transform:uppercase;cursor:pointer}
+body.rp-hud-limpa:not(.toque) #rpDockDir>#rpDockMenu:hover{border-color:#ffe1a1!important;color:#fff2cf!important}
+body.rp-hud-limpa:not(.toque) #rpDockDir>#rpDockMenu:focus-visible{outline:2px solid #ffe1a1;outline-offset:2px}
+#rpDockMenu .rp-dm-ic{display:grid;gap:3px;width:16px}
+#rpDockMenu .rp-dm-ic i{display:block;height:2px;border-radius:1px;background:#e3b85a;box-shadow:0 1px 1px #000}
+#rpDockMenu .rp-dm-txt{flex:1;text-align:left}
+#rpDockMenu .rp-dm-seta{width:8px;height:8px;border-right:2px solid #e3b85a;border-bottom:2px solid #e3b85a;transform:translateY(-2px) rotate(45deg);transition:transform .15s}
+body.rp-doca-recolhida #rpDockMenu .rp-dm-seta{transform:translateY(1px) rotate(-135deg)}
+/* recolhida: só a placa do mapa e o botão Menu ficam na coluna */
+body.rp-hud-limpa.rp-doca-recolhida:not(.toque) #rpDockDir>:is(#bolsaBtn,#montarBtn,#rpBestQuick,#rpRankBtn,#rpGearQuick){display:none!important}
+/* as montarias saíram do jogo: o botão Montar não aparece mais */
+html body.rp-hud-limpa:not(.toque) #rpDockDir>#montarBtn#montarBtn,#montarBtn#montarBtn{display:none!important}   /* ganha da regra da coluna (hud-limpo.css) */

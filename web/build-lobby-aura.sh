@@ -108,6 +108,10 @@ node --test scripts/test-bolsa-saque.mjs
 node patch-musica.cjs
 node --check src/main.js
 node --test scripts/test-musica.mjs
+node patch-pets.cjs
+node patch-doca.cjs
+node --check src/main.js
+node --test scripts/test-pets.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html

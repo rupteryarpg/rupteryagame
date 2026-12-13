@@ -6,7 +6,7 @@
 // (Lutador, Atirador...), conta só o melhor herói daquela classe: um personagem com Monge 40 aparece em Lutador mesmo
 // jogando de Cowboy agora.
 export const TIPOS = Object.freeze({
-  poder:{nome:'Poder', desc:'Poder com o equipamento vestido, conjuntos, pet e montaria (elixires não contam).'},
+  poder:{nome:'Poder', desc:'Poder com o equipamento vestido, conjuntos e pet (elixires não contam).'},
   nivel:{nome:'Nível', desc:'Nível do herói; no empate, quem tem mais experiência.'},
 });
 export const LIMITE = 100;

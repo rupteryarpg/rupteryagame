@@ -18,7 +18,6 @@ export const ACOES = [
   {id:'pocaoMana', grupo:'Combate', nome:'Poção de mana', mouse:['Digit6', ''], wasd:['Digit6', '']},
   {id:'bolsa', grupo:'Combate', nome:'Saquear bolsa (caçada Perigosa)', mouse:['KeyF', ''], wasd:['KeyF', '']},
   {id:'mochila', grupo:'Janelas', nome:'Mochila', mouse:['KeyI', 'KeyB'], wasd:['KeyI', 'KeyB']},
-  {id:'montar', grupo:'Janelas', nome:'Montar e desmontar', mouse:['KeyM', ''], wasd:['KeyM', '']},
   {id:'auto', grupo:'Janelas', nome:'Automático', mouse:['KeyT', ''], wasd:['KeyT', '']},
   {id:'grupo', grupo:'Janelas', nome:'Grupo', mouse:['KeyG', ''], wasd:['KeyG', '']},
   {id:'reviver', grupo:'Janelas', nome:'Reviver', mouse:['Enter', ''], wasd:['Enter', '']},

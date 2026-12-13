@@ -1,6 +1,6 @@
 // Poder e nível de cada herói de um personagem, lidos do ESTADO DO SERVIDOR (rp_srv.personagens). É a mesma soma da
 // ficha do jogo (statsDe no main.js, com os patches): peças vestidas (armadura quebrada não dá defesa), bônus de
-// conjunto, pet e montaria; depois completarDefesa e poderDetalhe (src/combate/poder.js). Elixires não contam no
+// conjunto e pet (a montaria saiu do jogo; só conta se pedir {montaria:true}); depois completarDefesa e poderDetalhe (src/combate/poder.js). Elixires não contam no
 // ranking (acabam em minutos). Sem DOM: roda no navegador (testes) e na Edge Function rp-ranking.
 import { calcularAtributos, BASE_HEROI } from '../combate/atributos.js';
 import { completarDefesa, dividirDefesa } from '../combate/equipamento-combate.js';
@@ -19,7 +19,7 @@ function dividirBonus(b, n) {
 export const nivelDe = (E, n) => Math.max(1, Math.floor(num(E?.nivel?.[n]?.lv) || 1));
 
 /** Atributos do herói n do estado E (como a ficha do jogo). opções: montaria (conta a montaria escolhida), efeitos (elixires). */
-export function statsDoEstado(E, n, ITENS, CONJUNTOS, {montaria = true, efeitos = []} = {}) {
+export function statsDoEstado(E, n, ITENS, CONJUNTOS, {montaria = false, efeitos = []} = {}) {   // as montarias saíram do jogo
   const t = {vida:0, mana:0, dano:0, danoBase:0, defesa:0, vel:0, regen:0, velAtq:0, recarga:0, critico:0, danoCritico:0};
   const eq = E?.equip?.[n] || {};
   const durabilidade = id => Math.max(0, Math.min(100, Number(E?.durabilidade?.[id] ?? 100)));

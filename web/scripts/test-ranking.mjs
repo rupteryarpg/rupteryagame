@@ -67,15 +67,15 @@ const IT = {
 const CJ = {c:{bonus:{2:{recarga:10}}}};
 const estado = (equip, extra = {}) => ({heroi:'Guerreiro', nivel:nivel(), equip:{Guerreiro:equip}, durabilidade:{}, pet:null, montaria:null, _s:{nome:'Ana'}, ...extra});
 
-test('poder do estado: a mesma conta da ficha (30 por nível + atributos de itens, conjunto, pet e montaria)', () => {
+test('poder do estado: a mesma conta da ficha (30 por nível + atributos de itens, conjunto e pet)', () => {
   assert.equal(poderDoEstado(estado({}), 'Guerreiro', IT, CJ), PODER_POR_NIVEL, 'nível 1 sem nada: 30');
   assert.equal(poderDoEstado(estado({arma:'espada'}), 'Guerreiro', IT, CJ), 30 + 120, 'poder de ataque vale 12');
   assert.equal(poderDoEstado(estado({peito:'peito'}), 'Guerreiro', IT, CJ), 30 + 40, 'defesa (física + mágica) vale 2');
   assert.equal(poderDoEstado(estado({peito:'peito'}, {durabilidade:{peito:0}}), 'Guerreiro', IT, CJ), 30, 'armadura quebrada não dá defesa');
   assert.equal(poderDoEstado(estado({anel1:'anel'}), 'Guerreiro', IT, CJ), 30 + 75 * 4, 'crítico passa do teto (75%): conta só até o teto');
   assert.equal(poderDoEstado(estado({}, {pet:'pet'}), 'Guerreiro', IT, CJ), 30 + 50, 'pet conta');
-  assert.equal(poderDoEstado(estado({}, {montaria:'cavalo'}), 'Guerreiro', IT, CJ), 30 + 10, 'montaria conta, menos a velocidade dela');
-  assert.equal(poderDoEstado(estado({}, {montaria:'cavalo'}), 'Guerreiro', IT, CJ, {montaria:false}), 30);
+  assert.equal(poderDoEstado(estado({}, {montaria:'cavalo'}), 'Guerreiro', IT, CJ), 30, 'as montarias saíram do jogo: não contam');
+  assert.equal(poderDoEstado(estado({}, {montaria:'cavalo'}), 'Guerreiro', IT, CJ, {montaria:true}), 30 + 10, 'se pedir: conta, menos a velocidade');
   assert.equal(poderDoEstado(estado({cabeca:'elmo_c'}), 'Guerreiro', IT, CJ), 30, 'conjunto incompleto');
   assert.equal(poderDoEstado(estado({cabeca:'elmo_c', pes:'botas_c'}), 'Guerreiro', IT, CJ), 30 + 40, 'conjunto de 2: +10% de recarga (vale 4)');
   assert.equal(poderDoEstado(estado({}, {nivel:nivel({Guerreiro:10})}), 'Guerreiro', IT, CJ), 300);
