@@ -49,7 +49,7 @@ test('cada ambiente tem a sua trilha', async () => {
     // o módulo importa o CSS (só o vite entende); aqui as funções puras vêm pelo texto
     if (!/css/i.test(String(e))) throw e;
     return import('data:text/javascript,' + encodeURIComponent(readFileSync(new URL('../src/audio/musica.js', import.meta.url), 'utf8')
-      .replace("import './musica.css';", '').replace(/from '\.\/(chip|trilhas)\.js'/g, (m, f) => `from '${new URL(`../src/audio/${f}.js`, import.meta.url).href}'`)));
+      .replace("import './musica.css';", '').replace(/from '\.\/(chip|trilhas|efeitos)\.js'/g, (m, f) => `from '${new URL(`../src/audio/${f}.js`, import.meta.url).href}'`)));
   });
   assert.equal(escolherTrilha({mapa:'cidade'}), 'guilda');
   assert.equal(escolherTrilha({mapa:'menu'}), 'guilda');
@@ -69,9 +69,10 @@ test('cada ambiente tem a sua trilha', async () => {
   assert.equal(escolherTrilha({mapa:'cemiterio'}, 20, 16), 'cemiterio');
   for (const t of Object.values(MAPA_TRILHA)) assert.ok(TRILHAS[t]);
   const mem = {v:null, getItem() { return this.v; }, setItem(k, v) { this.v = v; }};
-  assert.deepEqual(lerSom(mem), {vol:.5, mudo:false}, 'começa na metade');
-  mem.v = JSON.stringify({vol:3, mudo:1}); assert.deepEqual(lerSom(mem), {vol:1, mudo:true});
-  mem.v = '{quebrado'; assert.deepEqual(lerSom(mem), {vol:.5, mudo:false});
+  assert.deepEqual(lerSom(mem), {vol:.5, efe:.7, mudo:false}, 'música na metade, efeitos em 70%');
+  mem.v = JSON.stringify({vol:3, efe:-1, mudo:1}); assert.deepEqual(lerSom(mem), {vol:1, efe:0, mudo:true});
+  mem.v = JSON.stringify({vol:.4}); assert.deepEqual(lerSom(mem), {vol:.4, efe:.7, mudo:false}, 'save antigo, sem efeitos: 70%');
+  mem.v = '{quebrado'; assert.deepEqual(lerSom(mem), {vol:.5, efe:.7, mudo:false});
   assert.equal(ganho({vol:1, mudo:true}), 0); assert.ok(ganho({vol:.5, mudo:false}) > 0 && ganho({vol:.5, mudo:false}) < ganho({vol:1, mudo:false}));
 });
 
@@ -80,4 +81,28 @@ test('patch: a música e o controle de volume estão ligados ao jogo', () => {
   assert.match(s, /rpMusica = rpCriarMusica\(\{estado:/);
   assert.match(s, /rpMusica\.montarControle\(document\.getElementById\('modos'\)\)/);
   assert.match(s, /mapa:lobbyPersonagens\?\.visivel\(\) \? 'menu' : MAPA_ID/);
+  assert.match(s, /registrarCombate\(\);\n {4}rpMusica\?\.efeito\(n, i\);/, 'som ao usar a habilidade');
+  assert.match(s, /dentroDoBasico\(AA\.alvo\)\) return;\n {2}rpMusica\?\.efeito\(heroi\.nome, 'b'\);/, 'som do ataque básico, só quando o golpe sai');
+  assert.equal((s.match(/rpSomRemoto\(r, ('b'|m\.k)\);/g) || []).length, 2, 'som dos outros jogadores (básico e habilidade)');
+});
+
+test('sons das habilidades: todo herói tem básico e as 4 habilidades, e cada receita toca sem erro', async () => {
+  const { RECEITAS, tocarEfeito } = await import('../src/audio/efeitos.js');
+  const HEROIS = ['Mago', 'Cowboy', 'Monge', 'Guerreiro', 'Arqueira', 'Druida', 'Ninja'];
+  assert.deepEqual(Object.keys(RECEITAS).sort(), [...HEROIS].sort());
+  // um contexto de áudio de mentira que só conta os nós criados
+  let nos = 0;
+  const param = () => ({value:0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {}, cancelScheduledValues() {}});
+  const no = extra => { nos++; return {connect(d) { return d; }, start() {}, stop() {}, ...extra}; };
+  const ctx = {currentTime:1, sampleRate:8000,
+    createBuffer:(c, n) => ({getChannelData:() => new Float32Array(n)}),
+    createBufferSource:() => no({buffer:null, loop:false}), createBiquadFilter:() => no({type:'', Q:param(), frequency:param()}),
+    createGain:() => no({gain:param()}), createOscillator:() => no({type:'', frequency:param(), detune:param()})};
+  for (const h of HEROIS) for (const q of ['b', 0, 1, 2, 3]) {
+    const antes = nos;
+    assert.equal(tocarEfeito(ctx, {}, h, q, 1), true, `${h} ${q}`);
+    assert.ok(nos - antes >= 2 && nos - antes < 400, `${h} ${q}: ${nos - antes} nós`);
+  }
+  assert.equal(tocarEfeito(ctx, {}, 'Mago', 9), false, 'habilidade que não existe');
+  assert.equal(tocarEfeito(ctx, {}, 'Mago', 0, 0), false, 'longe demais (volume 0): não toca');
 });
