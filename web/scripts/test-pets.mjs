@@ -34,3 +34,13 @@ test('montarias fora do jogo; botão Menu na coluna da direita', () => {
   assert.ok(hud.includes("'campo','rpDockMenu','bolsaBtn'"), 'Menu logo abaixo da placa do mapa');
   assert.match(main, /rpCriarMenuDoca\(\)\.montar\(\);/);
 });
+
+test('fantasma some e aparece; caveira com fogo; linha de pets no Dev menu', () => {
+  assert.match(main, /function rpPetAnimar\(p\)/);
+  assert.match(main, /o\.material = o\.material\.clone\(\); o\.material\.transparent = true;/, 'fantasma com material próprio');
+  assert.match(main, /for \(const m of g\.userData\.mats\) m\.opacity = a;/);
+  assert.match(main, /g\.userData\.brilho = br;/, 'brilho de fogo da caveira');
+  assert.equal((main.match(/rpPetAnimar\(p\);/g) || []).length, 2, 'anima o seu pet e o dos outros');
+  assert.match(main, /rpDevPets\(document\.querySelector\('#rpLojaTeste \.rp-staff-level'\)\);\n\}/, 'a linha entra quando o Dev menu é criado');
+  assert.match(main, /if \(!b \|\| PERFIL_ATUAL === null \|\| !await rpPermitirDev\(\)\) return;/, 'só a equipe pega pet pelo Dev menu');
+});
