@@ -15,6 +15,7 @@ export default defineConfig({
       input: {
         jogo: fileURLToPath(new URL('./index.html', import.meta.url)),
         monge: fileURLToPath(new URL('./arte/monge.html', import.meta.url)),
+        fundicao: fileURLToPath(new URL('./arte/fundicao-teste.html', import.meta.url)),
       },
     },
   },
