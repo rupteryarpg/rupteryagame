@@ -1,0 +1,37 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Visor de animações</title><style>body{margin:0;background:#9aa}canvas{display:block}</style>
+<!-- Serve a pasta web/ (com node_modules) e abra /ferramentas/animacoes/visor.html?m=../../src/modelos/Arqueira.glb
+     pose(clipe, t, angulo) desenha um quadro; trocarClipes() troca os clipes da Arqueira pelos de arqueira-arco.mjs;
+     exportarClipes() devolve os clipes novos em JSON para gravar-arqueira.mjs. -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const W = 360, H = 420;
+const r = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true}); r.setSize(W, H); document.body.append(r.domElement);
+const cena = new THREE.Scene(); cena.background = new THREE.Color('#b7c4c4');
+cena.add(new THREE.HemisphereLight('#fff', '#556', 2.2)); const d = new THREE.DirectionalLight('#fff', 2); d.position.set(2, 4, 3); cena.add(d);
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshLambertMaterial({color:'#8a9a7a'})); chao.rotation.x = -Math.PI / 2; cena.add(chao);
+const cam = new THREE.PerspectiveCamera(32, W / H, .05, 50);
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(new URLSearchParams(location.search).get('m') || '../../src/modelos/Arqueira.glb');
+const m = gltf.scene; cena.add(m);
+const mix = new THREE.AnimationMixer(m), nos = {};
+m.traverse(o => { nos[o.name] = o; });
+const alvo = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, .05, 20), new THREE.MeshLambertMaterial({color:'#c33'})); alvo.rotation.x = Math.PI / 2; alvo.position.set(0, 1.35, 4); cena.add(alvo);
+const linha = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]), new THREE.LineBasicMaterial({color:'#ff00ff'})); cena.add(linha);
+const mostrarLinha = new URLSearchParams(location.search).has('linha'); linha.visible = mostrarLinha;
+window.info = {clips:gltf.animations.map(a => [a.name, +a.duration.toFixed(3)])};
+window.pose = (clip, t, ang = 90, alt = 1.25, dist = 3.6) => {
+  mix.stopAllAction(); const c = gltf.animations.find(a => a.name === clip); if (!c) return 'sem ' + clip;
+  mix.clipAction(c).reset().play(); mix.setTime(Math.min(t, c.duration - 1e-3)); m.updateMatrixWorld(true);
+  if (mostrarLinha && nos.Nock && nos.ArrowRest) { const a = nos.Nock.getWorldPosition(new THREE.Vector3()), b = nos.ArrowRest.getWorldPosition(new THREE.Vector3()); linha.geometry.setFromPoints([a, b.clone().add(b.clone().sub(a).setLength(3))]); }
+  const rad = ang * Math.PI / 180; cam.position.set(Math.sin(rad) * dist, alt + .2, Math.cos(rad) * dist); cam.lookAt(0, alt - .15, 0);
+  r.render(cena, cam); return r.domElement.toDataURL('image/jpeg', .88);
+};
+async function gerar() { const { gerarClipes } = await import('./arqueira-arco.mjs?v=' + Date.now()); return gerarClipes(THREE, gltf); }
+window.trocarClipes = async () => { const novos = await gerar(); for (const [n, c] of Object.entries(novos)) { const i = gltf.animations.findIndex(a => a.name === n); if (i >= 0) gltf.animations[i] = c; else gltf.animations.push(c); } mix.uncacheRoot(m); return Object.keys(novos); };
+window.exportarClipes = async () => { const novos = await gerar(), out = {};
+  for (const [n, c] of Object.entries(novos)) out[n] = {dur:c.duration, tracks:c.tracks.map(t => ({no:t.name.split('.')[0], prop:t.name.split('.')[1], times:Array.from(t.times, x => +x.toFixed(5)), values:Array.from(t.values, x => +x.toFixed(6))}))};
+  return JSON.stringify(out); };
+window.pronto = true;
+</script></body></html>

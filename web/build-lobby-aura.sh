@@ -112,6 +112,9 @@ node patch-pets.cjs
 node patch-doca.cjs
 node --check src/main.js
 node --test scripts/test-pets.mjs
+node patch-arqueira-arco.cjs
+node --check src/main.js
+node --test scripts/test-arqueira-arco.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
