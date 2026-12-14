@@ -2,12 +2,12 @@
  "nome": "Samurai",
  "altura": 1.8,
  "anims_dir": "/home/claude/anims/web/public/animacoes",
- "saida": "/home/claude/samurai-work/build",
+ "saida": "/home/claude/samurai-work/build-meshy",
  "tris": 19000,
  "tex": 1024,
- "personagem": "/home/claude/samurai-assets/fontes/samurai-provisorio.glb",
+ "personagem": "ferramentas/samurai/fontes/samurai-meshy.glb",
  "arma": {
-  "arquivo": "/home/claude/samurai-assets/fontes/katana-provisoria.glb",
+  "arquivo": "ferramentas/samurai/fontes/katana-meshy.glb",
   "comprimento": 1.0,
   "pegada": 0.2,
   "giro": 0,
@@ -93,5 +93,20 @@
    "arquivo": "comum/todos/morte-de-joelhos.glb",
    "fixo": true
   }
- }
+ },
+ "rigido": [
+  {
+   "osso": "Head",
+   "min": [
+    -0.36,
+    -0.36,
+    1.63
+   ],
+   "max": [
+    0.36,
+    0.36,
+    1.9
+   ]
+  }
+ ]
 }
