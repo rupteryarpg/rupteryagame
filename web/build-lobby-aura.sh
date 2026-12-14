@@ -117,8 +117,11 @@ node --check src/main.js
 node --test scripts/test-arqueira-arco.mjs
 node patch-hunts.cjs
 node --check src/main.js
+node patch-samurai.cjs
+node --check src/main.js
+node servidor/samurai-dados.mjs
 node servidor/empacotar.mjs
-node --test scripts/test-hunts.mjs scripts/test-servidor-motor.mjs scripts/test-floresta.mjs
+node --test scripts/test-hunts.mjs scripts/test-servidor-motor.mjs scripts/test-floresta.mjs scripts/test-samurai.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html

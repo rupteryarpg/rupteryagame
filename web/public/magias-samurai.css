@@ -1,0 +1,14 @@
+/* Samurai: ícones das magias num atlas próprio (magias-samurai.webp, 4 colunas x 1 linha) */
+body:has(#herois [data-h="Samurai"].on) #habs .hab[data-i] .ico,
+body:has(#herois [data-h="Samurai"].on) #inv:has(#abas [data-aba="habilidades"][aria-selected="true"]) #invCorpo .cartao .ico,
+body:has(#herois [data-h="Samurai"].on) #inv #invCorpo .regra .ico,
+body:has(#herois [data-h="Samurai"].on) #touch :is(#t1,#t2,#t3,#t4)::before,
+body:has(#herois [data-h="Samurai"].on) #rpPanel #rpHabs .rp-key::before,
+#rpPanel:has(#rpClasses [data-heroi="Samurai"].on) #rpHabs .rp-key::before {
+  background-image:url(./magias-samurai.webp)!important; background-size:400% 100%!important; background-position:var(--magia-x,0%) 0%!important;
+}
+body:not(.toque) #rpCombatHud #habs>.hab[data-h="Samurai"][data-i]>.ico,
+body:not(.toque) #rpCombatHud #habs>.hab[data-i]:is([data-h="Samurai"])>.ico {
+  background-image:url("./magias-samurai.webp")!important; background-size:400% 100%!important; background-position:var(--magia-x,0%) 0%!important;
+}
+#rpCombatHud #habs .hab[data-h="Samurai"]{--magia-y:0%}

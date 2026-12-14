@@ -1,0 +1,83 @@
+{
+ "tris": 3440,
+ "clips": {
+  "Idle": {
+   "frames": 121,
+   "seconds": 4.0,
+   "loop": true
+  },
+  "Walk": {
+   "frames": 29,
+   "seconds": 0.9333,
+   "loop": true,
+   "speed_mps": 1.227
+  },
+  "Run": {
+   "frames": 17,
+   "seconds": 0.5333,
+   "loop": true,
+   "speed_mps": 3.445
+  },
+  "Basic1": {
+   "frames": 35,
+   "seconds": 1.1333,
+   "loop": false,
+   "hit_s": 0.6,
+   "range_m": 2.4
+  },
+  "Basic2": {
+   "frames": 22,
+   "seconds": 0.7,
+   "loop": false,
+   "hit_s": 0.333,
+   "range_m": 2.4
+  },
+  "Slash": {
+   "frames": 52,
+   "seconds": 1.7,
+   "loop": false,
+   "hit_s": 1.0,
+   "range_m": 3
+  },
+  "Dash": {
+   "frames": 20,
+   "seconds": 0.6333,
+   "loop": false,
+   "cut_s": 0.433,
+   "dash_s": [
+    0.03,
+    0.5
+   ],
+   "max_m": 6
+  },
+  "Gust": {
+   "frames": 64,
+   "seconds": 2.1,
+   "loop": false,
+   "hit_s": 0.9,
+   "range_m": 3.5
+  },
+  "Iai": {
+   "frames": 16,
+   "seconds": 0.5,
+   "loop": false,
+   "vanish_s": 0.35
+  },
+  "Final": {
+   "frames": 64,
+   "seconds": 2.1,
+   "loop": false,
+   "hit_s": 0.633
+  },
+  "Hit": {
+   "frames": 25,
+   "seconds": 0.8,
+   "loop": false
+  },
+  "Die": {
+   "frames": 90,
+   "seconds": 2.9667,
+   "loop": false
+  }
+ }
+}

@@ -1,0 +1,97 @@
+{
+ "nome": "Samurai",
+ "altura": 1.8,
+ "anims_dir": "/home/claude/anims/web/public/animacoes",
+ "saida": "/home/claude/samurai-work/build",
+ "tris": 19000,
+ "tex": 1024,
+ "personagem": "/home/claude/samurai-assets/fontes/samurai-provisorio.glb",
+ "arma": {
+  "arquivo": "/home/claude/samurai-assets/fontes/katana-provisoria.glb",
+  "comprimento": 1.0,
+  "pegada": 0.2,
+  "giro": 0,
+  "mao": "R",
+  "socket": "WeaponTip",
+  "tris": 900
+ },
+ "clipes": {
+  "Idle": {
+   "arquivo": "comum/todos/parado.glb",
+   "loop": true
+  },
+  "Walk": {
+   "arquivo": "/home/claude/tools/dec/Guerreiro.glb",
+   "anim": "Walk",
+   "loop": true,
+   "speed": 1.254
+  },
+  "Run": {
+   "arquivo": "/home/claude/tools/dec/Guerreiro.glb",
+   "anim": "Run",
+   "loop": true,
+   "speed": 3.522
+  },
+  "Basic1": {
+   "arquivo": "guerreiros/uma-espada/corte-mao-direita.glb",
+   "de": 0.1,
+   "ate": 1.25,
+   "evento": "hit_s",
+   "range": 2.4,
+   "fixo": true
+  },
+  "Basic2": {
+   "arquivo": "guerreiros/uma-espada/corte-esquerda.glb",
+   "de": 0.35,
+   "ate": 1.05,
+   "evento": "hit_s",
+   "range": 2.4,
+   "fixo": true
+  },
+  "Slash": {
+   "arquivo": "guerreiros/uma-espada/corte-carregado.glb",
+   "de": 0.2,
+   "ate": 1.9,
+   "evento": "hit_s",
+   "range": 3,
+   "fixo": true
+  },
+  "Dash": {
+   "arquivo": "guerreiros/uma-espada/estocada-e-corte.glb",
+   "de": 0.3,
+   "ate": 0.95,
+   "evento": "cut_s",
+   "fixo": true
+  },
+  "Gust": {
+   "arquivo": "guerreiros/duas-maos/giro-machado.glb",
+   "de": 0.1,
+   "ate": 2.2,
+   "evento": "hit_s",
+   "range": 3.5,
+   "fixo": true
+  },
+  "Iai": {
+   "arquivo": "guerreiros/uma-espada/aparar.glb",
+   "de": 0.0,
+   "ate": 0.5,
+   "fixo": true
+  },
+  "Final": {
+   "arquivo": "guerreiros/uma-espada/corte-ascendente.glb",
+   "de": 0.4,
+   "ate": 2.5,
+   "evento": "hit_s",
+   "fixo": true
+  },
+  "Hit": {
+   "arquivo": "comum/todos/dano-2.glb",
+   "ate": 0.8,
+   "fixo": true
+  },
+  "Die": {
+   "arquivo": "comum/todos/morte-de-joelhos.glb",
+   "fixo": true
+  }
+ }
+}
