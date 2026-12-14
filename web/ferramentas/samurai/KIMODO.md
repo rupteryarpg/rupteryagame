@@ -41,3 +41,17 @@ kimodo_gen "A person is struck down, falls to the knees and then collapses forwa
 Opcional, para variações: troque `--num_samples 1` por `--num_samples 3` num comando e mande as três.
 
 Referência dos parâmetros: https://research.nvidia.com/labs/sil/projects/kimodo/docs/user_guide/cli.html
+
+## Do Kimodo para o jogo (feito aqui, não no PC)
+
+1. Juntar os `.bvh` numa pasta. O nome diz o clipe: idle, andar, correr, basico, q, w, e, ultimate, dano, morte.
+   Com duas sementes, vale a 21 no correr e no ultimate e a primeira nos outros (ver `PREFERIDA`).
+2. `python3 -I montar_kimodo.py <pasta> <biblioteca>/comum/todos/parado.glb fontes/Samurai.json <saida>`
+   converte cada `.bvh` (esqueleto SOMA) para o esqueleto do jogo com `kimodo_para_jogo.py` e monta a config.
+   O que não veio do Kimodo (Basic2, Iai) continua com o clipe da biblioteca.
+3. `python3 -I fontes/build_monstro.py -- <saida>/Samurai.json`, depois comprimir com gltf-transform
+   (`jpeg` e `meshopt`) e repor no meta do Dash `dash_s` e `max_m` e no do Iai `vanish_s`.
+
+Andar e correr ficam no lugar sozinhos (o build tira o deslocamento dos clipes que repetem e mede a velocidade
+pelos pés). Os golpes usam `fixo`. Funciona com ou sem `--bvh_standard_tpose`: fora do T, cada osso é alinhado
+pela direção dele no repouso.
