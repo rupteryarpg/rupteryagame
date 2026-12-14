@@ -19,7 +19,7 @@ once("  if (f.t === 'linha' || f.t === 'avanco') {","  if (f.t === 'parede') { c
 rx(/function geloVisual\(c\) \{[\s\S]*?\n\}\n(?=function meteoroVisual)/,"function geloVisual(c,rot) { rpCriarFogo(c,rot,0,'base',true); }\n",'visual remoto');
 rx(/geloVisual\(r\.pos\.clone\(\)\.addScaledVector\(frente\(r\.rot\), \.5\)\)/,"geloVisual(r.pos.clone(),r.rot)",'sincronização visual');
 once("if (!linhaLivre(p, q) || d2(p, q) > passo + .025) break;","if (!linhaLivre(p, q) || d2(p, q) > passo + .025 || (!this.chefe && rpSolidoFogo(p,q,this.T.raio))) break;",'colisão IA');
-once("  if (houveCaminhada && bloquearPassagemPorCorpos","  if (houveCaminhada && rpSolidoFogo(ANTES_PASSO_SOLIDO,H.pos,.36)) { H.pos.copy(ANTES_PASSO_SOLIDO); H.vel=0; }\n  if (houveCaminhada && bloquearPassagemPorCorpos",'caminhada herói');
+once("    rpAntiTrap.passo(T, dt, rpQuer, Math.hypot(H.pos.x - ANTES_PASSO_SOLIDO.x, H.pos.z - ANTES_PASSO_SOLIDO.z), rpCercado);","    if (rpSolidoFogo(ANTES_PASSO_SOLIDO,H.pos,.36)) { H.pos.copy(ANTES_PASSO_SOLIDO); H.vel=0; }\n    rpAntiTrap.passo(T, dt, rpQuer, Math.hypot(H.pos.x - ANTES_PASSO_SOLIDO.x, H.pos.z - ANTES_PASSO_SOLIDO.z), rpCercado);",'caminhada herói');
 once("function limparEsqueletos() {","function limparEsqueletos() {\n  rpLimparFogo();",'limpeza do mapa');
 once("atualizarDinamites(); melAtualizar(); atualizarChuva();","atualizarDinamites(); melAtualizar(); rpAtualizarFogo(); atualizarChuva();",'atualização');
 all("recargaHabilidade(n, i, h.cd, EST.recarga)","recargaHabilidade(n, i, rpRecargaMago(n,i,h.cd), EST.recarga)");
