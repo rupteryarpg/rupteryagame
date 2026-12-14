@@ -128,6 +128,10 @@ node --check patch-mobile-preview.cjs
 node patch-mobile-preview.cjs
 node --check src/main.js
 node --check public/rupterya-mobile.js
+node --check patch-floresta-arte.cjs
+node patch-floresta-arte.cjs
+node --check src/main.js
+node --test scripts/test-floresta-arte.mjs
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
