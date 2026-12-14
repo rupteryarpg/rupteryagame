@@ -76,3 +76,32 @@ console.log('[floresta arte] chão contínuo, paleta e props instalados; mapas e
  require('node:child_process').execFileSync(process.execPath,['--test','scripts/test-cidade-arte.mjs'],{stdio:'inherit'});
  console.log('[cidade medieval] árvores facetadas, portões abertos, cidade e caça instalados');
 }
+
+// Correção de profundidade do terreno no mobile: sem interferência entre o plano de fundo e os tiles.
+{
+ let main=fs.readFileSync('src/main.js','utf8');
+ function groundOnce(a,b){assert.equal(main.split(a).length-1,1,'[chao-mobile] '+a);main=main.replace(a,()=>b);}
+ groundOnce("const camera = new THREE.PerspectiveCamera(42, 1, .1, 120);","const camera = new THREE.PerspectiveCamera(42, 1, TOQUE ? .8 : .1, 120);");
+ // The fallback must be underneath the deepest outdoor grave (1.4m), not nearly coplanar.
+ groundOnce("chao.material.color.set(CFG.chao);","chao.position.y = MAPA_ID==='cemiterio' ? -1.65 : (MAPA_ID==='cidade'||/^floresta\\d*$/.test(MAPA_ID)) ? -.65 : -.03;\n  chao.material.color.set(CFG.chao);");
+ // Keep base material colors and UV shader; on mobile remove slope-dependent depth bias.
+ groundOnce("Object.assign(MATS, rpMateriaisDoChao(THREE, renderer.capabilities.getMaxAnisotropy()));","Object.assign(MATS, rpMateriaisDoChao(THREE, renderer.capabilities.getMaxAnisotropy()));\nif(TOQUE){MATS.M_Grama.polygonOffsetFactor=0;MATS.M_Grama.polygonOffsetUnits=1;MATS.M_Terra.polygonOffsetFactor=0;MATS.M_Terra.polygonOffsetUnits=0;}");
+ // Same fix for blended dirt/grass planes in the forest and city.
+ let art=fs.readFileSync('src/cenario/floresta-unificada.js','utf8');
+ const old="polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1";
+ assert.equal(art.split(old).length-1,1);
+ art=art.replace(old,"polygonOffset:true,polygonOffsetFactor:grama.polygonOffsetFactor,polygonOffsetUnits:grama.polygonOffsetUnits");
+ fs.writeFileSync('src/cenario/floresta-unificada.js',art);
+ fs.writeFileSync('src/main.js',main);
+ // Numerical regression: projected depth gap, even with a 16-bit depth buffer.
+ const depth=(z,n,f)=>f/(f-n)-(f*n)/((f-n)*z);
+ for(const z of [12,20,30,45,60,80]){
+  const before=(depth(z+.03,.1,120)-depth(z,.1,120))*65535;
+  const after=(depth(z+.65,.8,120)-depth(z,.8,120))*65535;
+  assert.ok(after>before*100,'precisão insuficiente');
+  assert.ok(after>4,'plano de fundo muito perto');
+ }
+ assert.ok(main.includes("TOQUE ? .8 : .1")&&main.includes("MATS.M_Grama.polygonOffsetFactor=0"));
+ require('node:child_process').execFileSync(process.execPath,['--check','src/main.js'],{stdio:'inherit'});
+ console.log('[chao-mobile] profundidade da câmera e separação do terreno validadas numericamente');
+}
