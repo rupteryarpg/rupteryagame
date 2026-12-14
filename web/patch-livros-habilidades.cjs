@@ -260,3 +260,359 @@ fs.writeFileSync('src/combate/melhorias.js',m);
 fs.appendFileSync('src/ui/melhorias.css',"\n.rp-livro-skill{display:grid;gap:5px;margin-top:8px;padding:7px;border:1px solid #a38757;border-radius:6px;background:#231c15;color:#f4dfb1}.rp-livro-skill label{display:grid;gap:5px}.rp-livro-skill small{display:block;color:#c6bca6;font-size:11px;line-height:1.3}.rp-livro-skill select{width:100%;min-width:0;padding:6px;color:#ffe8b0;background:#1b211e;border:1px solid #a38757;border-radius:4px;font:12px system-ui}\n");
 fs.writeFileSync('scripts/test-livros.mjs',"import test from 'node:test';\nimport assert from 'node:assert/strict';\nimport {LIVROS,listaLivros,livroAtivo,livroValido,recargaNumerica,reducaoProvocacao} from '../src/combate/livros.js';\nimport {MELHORIAS} from '../src/combate/melhorias.js';\nimport {readFileSync} from 'node:fs';\ntest('sete classes e 28 habilidades; um livro válido por habilidade',()=>{assert.equal(Object.keys(LIVROS).length,7);for(const [h,skills] of Object.entries(LIVROS)){assert.equal(skills.length,4);for(let i=0;i<4;i++){assert.ok(skills[i].length);assert.equal(new Set(skills[i].map(x=>x.id)).size,skills[i].length);assert.equal(livroAtivo({},h,i,true),'base');assert.equal(livroAtivo({[h]:{[i]:skills[i][0].id}},h,i,false),'base');assert.equal(livroValido(h,i,'invalido'),'base');assert.equal(MELHORIAS[h][i].length,4)}}});\ntest('provocação base não reduz dano, Fortaleza reduz 40%',()=>{assert.equal(reducaoProvocacao('base'),0);assert.equal(reducaoProvocacao('reflexo'),0);assert.equal(reducaoProvocacao('defesa'),.4)});\ntest('pontos numéricos reduzem recarga sem conceder livro',()=>{assert.equal(recargaNumerica('Monge',0,100),100);assert.equal(recargaNumerica('Monge',3,100),91);assert.equal(recargaNumerica('Mago',3,100),100);assert.equal(livroAtivo({Monge:{0:'cura'}},'Monge',0,false),'base')});\ntest('efeitos principais dependem do livro, não de pontos',()=>{const s=readFileSync('src/main.js','utf8');for(const k of [\"rpTemLivro('Monge',0,'cura')\",\"rpTemLivro('Monge',1,'stun')\",\"rpTemLivro('Guerreiro',1,'defesa')\",\"rpTemLivro('Guerreiro',2,'stun')\",\"rpTemLivro('Druida',2,'escudo')\",\"rpTemLivro('Ninja',2,'veneno')\",\"rpTemLivro('Cowboy',2,'stun')\",\"rpTemLivro('Arqueira',1,'armadilha')\"])assert.ok(s.includes(k),k);assert.ok(!s.includes('mel(1) >= 2 ? POSTURA_DEF : .75'));});\n");
 console.log('[livros] '+rules.length+' efeitos revisados; 28 habilidades, 7 classes');
+
+/* Pontos estritamente numéricos: dano e defesa, sem alcance, recarga, duração, contagem ou novos efeitos. */
+{
+ let s=fs.readFileSync('src/main.js','utf8');
+ const changes=[
+  [
+    "function rpRecargaMago(n,i,cd) { return n==='Mago' && mel(i,n)>=3 ? cd*(i===1?.85:.9) : cd; }",
+    "function rpRecargaMago(n,i,cd) { return cd; }"
+  ],
+  [
+    "rpLivros.recargaNumerica(n,mel(i,n),rpRecargaMago(n,i,h.cd))",
+    "h.cd"
+  ],
+  [
+    "rpLivros.recargaNumerica(n,mel(0,n),rpRecargaMago(n,0,h.cd))",
+    "h.cd"
+  ],
+  [
+    "8.5+(mel(0,'Mago')>=2?1.5:0)",
+    "8.5"
+  ],
+  [
+    "(mel(2) >= 2 ? 2 : 1.5)",
+    "(1+rpDanoPct('Mago',2,.5))"
+  ],
+  [
+    "giga ? 210 : meteoro ? 70 : Math.round(42 * (mq >= 1 ? 1.25 : 1))",
+    "giga ? rpDanoPonto('Mago',3,210) : meteoro ? rpDanoPonto('Mago',3,70) : rpDanoPonto('Mago',0,42)"
+  ],
+  [
+    "Mg.buffDur = mel(2) >= 1 ? BUFF_DUR : BUFF_DUR / 2",
+    "Mg.buffDur = BUFF_DUR / 2"
+  ],
+  [
+    "(mel(2) >= 2 ? 'Fogo dobrado por ' : 'Fogo +50% por ')",
+    "('Fogo +'+Math.round(rpDanoPct('Mago',2,.5)*100)+'% por ')"
+  ],
+  [
+    "mel(2) >= 2 ? 'Fogo ×2' : 'Fogo +50%'",
+    "'Fogo +'+Math.round(rpDanoPct('Mago',2,.5)*100)+'%'"
+  ],
+  [
+    "raioR = mr >= 2 ? 7.15 : 5.5",
+    "raioR = 5.5"
+  ],
+  [
+    "const nm = mr >= 1 ? 18 : 12;",
+    "const nm = 12;"
+  ],
+  [
+    "rpAcerto('Fire',e,10,false,false,'#ffb36a',true)",
+    "rpAcerto('Fire',e,rpDanoPonto('Mago',2,10),false,false,'#ffb36a',true)"
+  ],
+  [
+    "melZona(alvo, raioR, 3, 9)",
+    "melZona(alvo,raioR,3,rpDanoPonto('Mago',3,9))"
+  ],
+  [
+    "melZona(p,1.9,3,8)",
+    "melZona(p,1.9,3,rpDanoPonto('Mago',0,8))"
+  ],
+  [
+    "rpAcerto('Fire',e,30,false,false,'#ff9a3a')",
+    "rpAcerto('Fire',e,rpDanoPonto('Mago',1,30),false,false,'#ff9a3a')"
+  ],
+  [
+    "rpAcerto('Fire',e,w.solida?8:6,false,false,'#ff9a3a',true)",
+    "rpAcerto('Fire',e,rpDanoPonto('Mago',1,w.solida?8:6),false,false,'#ff9a3a',true)"
+  ],
+  [
+    "const melOuroMult = () => mel(3, 'Monge') >= 2 ? 2 : 1.6;",
+    "const melOuroMult=()=>1+rpDanoPct('Monge',3,.6);"
+  ],
+  [
+    "melCuraGolpe(golpeMonge(ev.range_m,45,24,0))",
+    "melCuraGolpe(golpeMonge(ev.range_m,45,rpDanoPonto('Monge',0,24),0))"
+  ],
+  [
+    "golpeMonge(ev.range_m,62,38,rpTemLivro",
+    "golpeMonge(ev.range_m,62,rpDanoPonto('Monge',0,38),rpTemLivro"
+  ],
+  [
+    "e.dano(19 * (ouro ? melOuroMult() : 1)",
+    "e.dano(rpDanoPonto('Monge',0,19) * (ouro ? melOuroMult() : 1)"
+  ],
+  [
+    "if (mel(1) < 1 && k % 3 === 2 && k !== ev.hits_s.length - 1)",
+    "if (k % 3 === 2 && k !== ev.hits_s.length - 1)"
+  ],
+  [
+    "golpeMonge(ev.range_m + (mel(1) >= 2 ? 1 : 0), mel(1) >= 2 ? 70 : 52, 9, 0,",
+    "golpeMonge(ev.range_m,52,rpDanoPonto('Monge',1,9),0,"
+  ],
+  [
+    "rs = (ouro ? 3.3 : 2.8) + (me >= 1 ? .6 : 0)",
+    "rs = 2.8"
+  ],
+  [
+    "Math.round((50 - 18 * d / rs) * (me >= 1 ? 1.25 : 1))",
+    "rpDanoPonto('Monge',2,50-18*d/rs)"
+  ],
+  [
+    "melEscudo(.15,3)",
+    "melEscudo(rpDanoPct('Monge',2,.15),3)"
+  ],
+  [
+    "Mo.douradoDur = mel(3) >= 1 ? DOURADO_DUR : 8",
+    "Mo.douradoDur = 8"
+  ],
+  [
+    "e.dano(40, false, true, '#ffd36a')",
+    "e.dano(rpDanoPonto('Monge',3,40),false,true,'#ffd36a')"
+  ],
+  [
+    "Math.round(n*.3)",
+    "Math.round(n*(1-rpDefesaPonto('Monge',3,.7)))"
+  ],
+  [
+    "monge && Mo.dourado > T ? (mel(3) >= 2 ? 1.45 : 1.3)",
+    "monge && Mo.dourado > T ? (rpTemLivro('Monge',3,'vel')?1.3:1)"
+  ],
+  [
+    "alc = alcance + (ouro ? .5 : 0)",
+    "alc = alcance"
+  ],
+  [
+    "'Monge' && (Mo.ocupado > T || !!Mo.salto || ouroAtivo())",
+    "'Monge' && (Mo.ocupado > T || !!Mo.salto || ouroAtivo())"
+  ],
+  [
+    "golpeCone(ev.range_m, 62, 26, .8)",
+    "golpeCone(ev.range_m,62,rpDanoPonto('Guerreiro',0,26),0)"
+  ],
+  [
+    "mq >= 2 ? 50 : mq >= 1 ? 40 : 30",
+    "rpDanoPonto('Guerreiro',0,30)"
+  ],
+  [
+    "e.dano(25, false, false, '#fff0c8')",
+    "e.dano(rpDanoPonto('Guerreiro',0,25),false,false,'#fff0c8')"
+  ],
+  [
+    "pd = mw >= 1 ? PROVOCA_DUR : 4, pr = mw >= 1 ? ev.range_m : 6",
+    "pd = 4, pr = 6"
+  ],
+  [
+    "Math.round(n*.6)",
+    "Math.round(n*(1-rpDefesaPonto('Guerreiro',1,.4)))"
+  ],
+  [
+    "Math.round(n * .2)",
+    "rpDanoPonto('Guerreiro',1,n*.2)"
+  ],
+  [
+    "' · 40% menos dano'",
+    "' · '+Math.round(rpDefesaPonto('Guerreiro',1,.4)*100)+'% menos dano'"
+  ],
+  [
+    "ev.max_m + (mel(2) >= 2 ? 2 : 0)",
+    "ev.max_m"
+  ],
+  [
+    "rpAcerto('Impact',e,mel(2) >= 2 ? 44 : 35)",
+    "rpAcerto('Impact',e,rpDanoPonto('Guerreiro',2,35))"
+  ],
+  [
+    "rpAcerto('Impact',e,pancada?45:20)",
+    "rpAcerto('Impact',e,rpDanoPonto('Guerreiro',2,pancada?45:20))"
+  ],
+  [
+    "if (mr < 1 && k % 3 === 2) return;",
+    "if (k % 3 === 2) return;"
+  ],
+  [
+    "e.dano(30, false, false, '#e8f0ff')",
+    "e.dano(rpDanoPonto('Guerreiro',3,30),false,false,'#e8f0ff')"
+  ],
+  [
+    "(guer && Gu.giro) ? (mel(3) >= 2 ? 1 : .55)",
+    "(guer && Gu.giro) ? .55"
+  ],
+  [
+    "alvo.dano(cabeca ? 90 : 26, cabeca)",
+    "alvo.dano(rpDanoPonto('Cowboy',0,cabeca?90:26),cabeca)"
+  ],
+  [
+    "Math.round((cabeca ? 90 : 26) * .5)",
+    "rpDanoPonto('Cowboy',0,(cabeca?90:26)*.5)"
+  ],
+  [
+    "mel(1) >= 1 ? 5.5 : ALCANCE.Cowboy.habilidades[1]",
+    "ALCANCE.Cowboy.habilidades[1]"
+  ],
+  [
+    "e.dano(26, false); FX.impacto(fim",
+    "e.dano(rpDanoPonto('Cowboy',1,26),false); FX.impacto(fim"
+  ],
+  [
+    "Math.round((100 - 40 * dd / 3.2) * (d.m >= 1 ? 1.25 : 1))",
+    "rpDanoPonto('Cowboy',2,100-40*dd/3.2)"
+  ],
+  [
+    "Math.round(40 - 14 * dq / 2)",
+    "rpDanoPonto('Cowboy',2,40-14*dq/2)"
+  ],
+  [
+    "[4, 6, 6, 8][mel(3)]",
+    "4"
+  ],
+  [
+    "alvo.dano(160, true);",
+    "alvo.dano(rpDanoPonto('Cowboy',3,160),true);"
+  ],
+  [
+    "Math.round(38 * (mq >= 1 ? 1.25 : 1) * (carga ? 2 : 1))",
+    "rpDanoPonto('Arqueira',0,38*(carga?2:1))"
+  ],
+  [
+    "{dano:55, alcance:ALCANCE.Arqueira.habilidades[1]",
+    "{dano:rpDanoPonto('Arqueira',1,55), alcance:ALCANCE.Arqueira.habilidades[1]"
+  ],
+  [
+    "nk = me >= 2 ? 3 : me >= 1 ? 2 : 1, passoL = nk === 3 ? 70 / 6 : ev.fan_deg / 4",
+    "nk = 1, passoL = ev.fan_deg / 4"
+  ],
+  [
+    "{dano:30, alcance:ALCANCE.Arqueira.habilidades[2]",
+    "{dano:rpDanoPonto('Arqueira',2,30), alcance:ALCANCE.Arqueira.habilidades[2]"
+  ],
+  [
+    "rc = mr >= 2 ? 6 : 4.5",
+    "rc = 4.5"
+  ],
+  [
+    "const nf = mr >= 1 ? 36 : 24",
+    "const nf = 24"
+  ],
+  [
+    "en.dano(e.op?.dano || 22, false, false, '#ffe08a', true)",
+    "en.dano(rpDanoPonto('Arqueira',3,e.op?.dano||22),false,false,'#ffe08a',true)"
+  ],
+  [
+    "Math.round(34 * (mq >= 1 ? 1.25 : 1))",
+    "rpDanoPonto('Druida',0,34)"
+  ],
+  [
+    "e.envenenar(8,4); if(rpTemLivro('Druida'",
+    "e.envenenar(rpDanoPonto('Druida',0,8),4); if(rpTemLivro('Druida'"
+  ],
+  [
+    "Math.round(f.op.dano * .5)",
+    "Math.round(f.op.dano*.5)"
+  ],
+  [
+    "rz = mw >= 1 ? 3 : 2, tz = mw >= 2 ? 3 : 1.5",
+    "rz = 2, tz = 1.5"
+  ],
+  [
+    "raizesVisual(alvo, rz, mw >= 1 ? 16 : 10, tz)",
+    "raizesVisual(alvo,rz,10,tz)"
+  ],
+  [
+    "e.dano(20, false, false, '#b8ff9a'); e.atordoar(tz);",
+    "e.dano(rpDanoPonto('Druida',1,20),false,false,'#b8ff9a');if(rpTemLivro('Druida',1,'raiz'))e.atordoar(tz);"
+  ],
+  [
+    "melZona(alvo,rz,tz,4,",
+    "melZona(alvo,rz,tz,rpDanoPonto('Druida',1,4),"
+  ],
+  [
+    "fr = me >= 1 ? .35 : .2",
+    "fr = .2"
+  ],
+  [
+    "melEscudo(.1,5)",
+    "melEscudo(rpDanoPct('Druida',2,.1),5)"
+  ],
+  [
+    "tr = mr >= 2 ? 2.5 : 1.5, aneis = mr >= 1 ? [[2, 10], [3.75, 16], [5.5, 22]] : [[2, 10], [3.75, 16]]",
+    "tr = 1.5, aneis = [[2,10],[3.75,16]]"
+  ],
+  [
+    "4, 10, {tipo:'Nature', cor:'#b8ff9a', lento:1",
+    "4, rpDanoPonto('Druida',3,10), {tipo:'Nature', cor:'#b8ff9a', lento:1"
+  ],
+  [
+    "e.dano(70, false, false, '#b8ff9a')",
+    "e.dano(rpDanoPonto('Druida',3,70),false,false,'#b8ff9a')"
+  ],
+  [
+    "kq = mq >= 1 ? 1.25 : 1",
+    "kq = rpDanoPct('Ninja',0,1)"
+  ],
+  [
+    "Nj.veneno>T&&!semTranco?(mel(2)>=1?1.25:1.15):1",
+    "Nj.veneno>T&&!semTranco?1+rpDanoPct('Ninja',2,.15):1"
+  ],
+  [
+    "e.dano(Math.round(DASH_DANO * .4)",
+    "e.dano(rpDanoPonto('Ninja',1,DASH_DANO*.4)"
+  ],
+  [
+    "e.dano(DASH_DANO, false, false, ven ?",
+    "e.dano(rpDanoPonto('Ninja',1,DASH_DANO),false,false,ven ?"
+  ],
+  [
+    "nS = mel(3) >= 1 ? SOMBRA_N : 3",
+    "nS = 3"
+  ],
+  [
+    "e.dano(SOMBRA_DANO, true, false, s.veneno ?",
+    "e.dano(rpDanoPonto('Ninja',3,SOMBRA_DANO),true,false,s.veneno ?"
+  ]
+];
+ const misses=[];
+ for(const [a,b] of changes){if(a===b)continue;if(!s.includes(a)){misses.push(a);continue;}s=s.split(a).join(b);}
+ // Clear extra displacement and crowd control which is not part of base skill identity.
+ s=s.replace("e.empurrar(H.pos.clone().addScaledVector(new THREE.Vector3(f.z, 0, -f.x), cr > 0 ? -1 : 1), 2.2);","if(rpTemLivro('Ninja',1,'repulsao'))e.empurrar(H.pos.clone().addScaledVector(new THREE.Vector3(f.z,0,-f.x),cr>0?-1:1),2.2);");
+ s=s.replace("e.empurrar(p, 1.2);\n        if (melCaiu(e))","if(rpTemLivro('Ninja',3,'repulsao'))e.empurrar(p,1.2);\n        if (melCaiu(e))");
+ s=s.replace("Math.round(20 * kq), .4","Math.round(20*kq),0");
+ s=s.replace("ouro ? 1.25 : 1","ouro && rpTemLivro('Monge',3,'vel') ? 1.25 : 1");
+ s=s.replace("vel = ouroAtivo() ? 1.2 : 1","vel = ouroAtivo() && rpTemLivro('Monge',3,'vel') ? 1.2 : 1");
+ s=s.replace("if (n) mensagem(\`${n} ${n > 1 ? 'monstros presos' : 'monstro preso'} nas raízes\`, 1.2);","if(n)mensagem(n+' alvo(s) atingido(s)'+(rpTemLivro('Druida',1,'raiz')?' e presos':''),1.2);");
+ // Formulae are pure and never unlock a mechanic.
+ s=s.replace("const rpTemLivro=(h,i,id)=>heroi?.nome===h&&rpLivroSelecionado(h,i)===id;","const rpTemLivro=(h,i,id)=>heroi?.nome===h&&rpLivroSelecionado(h,i)===id;\nconst rpDanoPct=(h,i,v)=>rpLivros.potencia(v,mel(i,h));\nconst rpDanoPonto=(h,i,v)=>Math.round(rpDanoPct(h,i,v));\nconst rpDefesaPonto=(h,i,v)=>rpLivros.defesa(v,mel(i,h));");
+ fs.writeFileSync('src/main.js',s);
+ let fire=fs.readFileSync('src/combate/mago-fogo.js','utf8');
+ fire=fire.replace("dur:3.5+(n>=1?.7:0),len:(3.2+(n>=2?.8:0))","dur:3.5,len:(3.2)").replace("recarga:12*(n>=3?.85:1)","recarga:12");
+ fs.writeFileSync('src/combate/mago-fogo.js',fire);
+ let l=fs.readFileSync('src/combate/livros.js','utf8');
+ l=l.replace(/export const recargaNumerica[^\n]+\n/,"export const potencia=(base,n)=>base*(1+.1*Math.max(0,Math.min(3,Number(n)||0)));\nexport const defesa=(base,n)=>base>0?Math.min(.85,base+.02*Math.max(0,Math.min(3,Number(n)||0))):0;\nexport const recargaNumerica=(h,n,cd)=>cd;\n");
+ l=l.replace("defs.Mago[1]=", "defs.Monge[3].push(['vel','Corpo Veloz','Aumenta a velocidade enquanto dourado.']);\ndefs.Druida[1].push(['raiz','Raízes Aprisionadoras','Imobiliza por 1,5 s.']);\ndefs.Ninja[1].push(['repulsao','Passo Repulsivo','Empurra inimigos no trajeto.']);\ndefs.Ninja[3].push(['repulsao','Sombras Repulsivas','Empurra inimigos atingidos.']);\ndefs.Mago[1]=");
+ fs.writeFileSync('src/combate/livros.js',l);
+ let m=fs.readFileSync('src/combate/melhorias.js','utf8');
+ const bases={
+ Mago:['Bola de fogo de alvo único, alcance de 8,5 m.','Barreira de Fogo de 3,2 m por 3,5 s. Bloqueia caminhada, sem dano base.','Três orbes por 30 s: +50% de dano de fogo.','12 meteoros em um raio de 5,5 m.'],
+ Monge:['Combo de três palmas. Sem cura ou controle.','Rajada de palmas, sem stun.','Salto e golpe no chão, dano em área.','Forma dourada por 8 s: +60% de dano. Sem redução de dano ou velocidade adicional.'],
+ Guerreiro:['Combo de três golpes de espada.','Provoca inimigos em 6 m por 4 s, sem redução de dano.','Investida de 6 m, causa dano.','Gira a espada, com quatro golpes em área.'],
+ Cowboy:['Seis balas; sem tiro na cabeça garantido.','Salto mortal de 4,3 m.','Dinamite causa dano em área.','Olho morto atinge até quatro alvos.'],
+ Arqueira:['Flecha de potência 38 até 6,5 m.','Flecha forte e salto para trás.','Leque de três flechas.','24 flechas em um raio de 4,5 m.'],
+ Druida:['Espinho que causa 34 de dano.','Raízes causam dano em 2 m; imobilização depende de livro.','Cura 20% da vida, inclusive da dupla.','Dois anéis de espinhos, causando dano.'],
+ Ninja:['Combo de três ataques de adaga.','Avanço de até 7 m, dano no trajeto.','Lâminas encantadas por 10 s: +15% de dano.','Até três sombras atacam os inimigos.']
+ };
+ const attrs={Mago:['d','l','d','d'],Monge:['d','d','s','g'],Guerreiro:['d','f','d','d'],Cowboy:['d','l','d','d'],Arqueira:['d','d','d','d'],Druida:['d','d','e','d'],Ninja:['d','d','d','d']};
+ const msgs={d:'+10% de dano base da habilidade por ponto.',l:'+10% de dano por ponto se o livro equipado causar dano; sem livro, não há dano para melhorar.',s:'+10% de dano e de valor do escudo (se equipado) por ponto.',g:'+10% de dano por ponto; +2 pontos percentuais de redução se o livro Guarda Dourada estiver equipado.',f:'+2 pontos percentuais de redução com Fortaleza ou +10% de dano refletido com Escudo Espelhado, por ponto.',e:'+10% de valor do escudo por ponto, somente com Cura Protetora. A cura base não muda.'};
+ const rows=Object.fromEntries(Object.entries(bases).map(([h,arr])=>[h,arr.map((v,i)=>[v,...[1,2,3].map(()=>msgs[attrs[h][i]])])]));
+ m=m.replace(/export const MELHORIAS = Object.freeze\(\{[\s\S]*?\n\}\);/,"export const MELHORIAS = Object.freeze("+JSON.stringify(rows,null,2)+");");
+ fs.writeFileSync('src/combate/melhorias.js',m);
+ let t=fs.readFileSync('scripts/test-livros.mjs','utf8').replace("recargaNumerica,reducaoProvocacao","recargaNumerica,reducaoProvocacao,potencia,defesa").replace("pontos numéricos reduzem recarga sem conceder livro","pontos aumentam somente dano/defesa sem conceder livro").replace("assert.equal(recargaNumerica('Monge',3,100),91)","assert.equal(recargaNumerica('Monge',3,100),100);assert.equal(potencia(100,3),130);assert.ok(Math.abs(defesa(.4,3)-.46)<1e-9);assert.equal(defesa(0,3),0)");
+ fs.writeFileSync('scripts/test-livros.mjs',t);
+ let mt=fs.readFileSync('scripts/test-mago-fogo.mjs','utf8');
+ // Previous test expected duration/size/cooldown scaling; after revision those must stay constant.
+ mt=mt.replace("const a=statsParede(3);assert.ok(a.dur>3.5&&a.len>3.2&&a.recarga<12)","assert.deepEqual(statsParede(3),statsParede(0))");
+ fs.writeFileSync('scripts/test-mago-fogo.mjs',mt);
+ console.log('[pontos] '+(changes.length-misses.length)+' trechos ajustados; revisar âncoras ausentes: '+JSON.stringify(misses));
+}
