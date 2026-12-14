@@ -80,3 +80,24 @@ console.log('[mobile] HUD compacta, FPS medido e resolução adaptativa instalad
  assert.ok(u.includes("ranking.hidden=!available"));
  console.log('[mobile-moba] câmera, HUD circular, recarga, ranking e nitidez instalados');
 }
+
+// Revisão do arco MOBA: validar a distância entre todos os círculos nos extremos da escala.
+{
+ const assert=require('node:assert/strict');
+ for(const s of [40,42,48,54,60])for(const g of [5,6]){
+  const a=1.4*s,u=1.1*s;
+  const buttons=[
+   [a/2,a/2,a/2],
+   [a+g+s/2,s/2,s/2],
+   [a+s+2*g+s/2,s/2,s/2],
+   [a+g-.28*s+s/2,s+g+s/2,s/2],
+   [u/2,a+g+.35*s+u/2,u/2]
+  ];
+  for(let i=0;i<buttons.length;i++)for(let j=i+1;j<buttons.length;j++){
+   const [x,y,r]=buttons[i],[xx,yy,rr]=buttons[j];
+   assert.ok(Math.hypot(x-xx,y-yy)>=r+rr+4,'[mobile-moba] botões sobrepostos');
+  }
+ }
+ fs.appendFileSync('public/rupterya-mobile.css',"\n/* MOBA: três na base, dois em diagonal ascendente; área de toque sem sobreposição. */\nbody.toque.rp-mobile-ui #touch #t1{right:calc(var(--m-right) + var(--m-attack) + var(--m-gap))!important;bottom:var(--m-bottom)!important}\nbody.toque.rp-mobile-ui #touch #t2{right:calc(var(--m-right) + var(--m-attack) + var(--m-skill) + var(--m-gap)*2)!important;bottom:var(--m-bottom)!important}\nbody.toque.rp-mobile-ui #touch #t3{right:calc(var(--m-right) + var(--m-attack) + var(--m-gap) - var(--m-skill)*.28)!important;bottom:calc(var(--m-bottom) + var(--m-skill) + var(--m-gap))!important}\nbody.toque.rp-mobile-ui #touch #t4{right:var(--m-right)!important;bottom:calc(var(--m-bottom) + var(--m-attack) + var(--m-gap) + var(--m-skill)*.35)!important}\n");
+ console.log('[mobile-moba] 3 botões na base, 2 na diagonal; espaçamento validado');
+}
