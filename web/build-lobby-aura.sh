@@ -124,6 +124,10 @@ node --check patch-mago-fogo.cjs
 node patch-mago-fogo.cjs
 node --check src/main.js
 node --test scripts/test-mago-fogo.mjs
+node --check patch-mobile-preview.cjs
+node patch-mobile-preview.cjs
+node --check src/main.js
+node --check public/rupterya-mobile.js
 npm run build
 test -s dist/index.html
 grep -q 'id="c"' dist/index.html
