@@ -124,6 +124,10 @@ node --check patch-mago-fogo.cjs
 node patch-mago-fogo.cjs
 node --check src/main.js
 node --test scripts/test-mago-fogo.mjs
+node --check patch-livros-habilidades.cjs
+node patch-livros-habilidades.cjs
+node --check src/main.js
+node --test scripts/test-livros.mjs
 node --check patch-mobile-preview.cjs
 node patch-mobile-preview.cjs
 node --check src/main.js
