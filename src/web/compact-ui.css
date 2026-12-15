@@ -1,0 +1,52 @@
+/* Compact panels: preserve original equipment frame and all existing game actions. */
+#rp-move-settings{white-space:nowrap;font:700 10px monospace!important;color:#dec89b!important;min-height:30px}
+body.rp-moba.rp-touch #rp-move-settings{display:none!important}
+body.rp-moba #rp-inv{position:fixed!important;top:50px!important;right:8px!important;left:auto!important;width:min(360px,calc(100vw - 16px))!important;max-height:calc(100dvh - 166px)!important;overflow-y:auto!important;overflow-x:hidden!important;background:#141b18f5;border:1px solid #947a4a;border-radius:3px;box-shadow:0 4px 14px #000b;padding:4px;filter:none!important;scrollbar-width:thin;box-sizing:border-box}
+body.rp-moba #rp-inv[hidden],body.rp-moba #rp-bag[hidden],body.rp-moba #rp-inv-hint[hidden]{display:none!important}
+#rp-inv-tabs{display:flex;gap:3px;align-items:center;margin:0 0 4px;padding:0 0 4px;border-bottom:1px solid #67563b}
+#rp-inv-tabs button{font:700 10px monospace;flex:1;min-width:0;min-height:27px;padding:3px 3px;border:1px solid #6f5b39;border-radius:2px;background:#252b24;color:#c8b896;white-space:nowrap}
+#rp-inv-tabs button.active{color:#ffe5a9;background:#3b3524;border-color:#c6a361}
+#rp-inv-tabs #rp-panel-close{flex:0 0 26px;font-size:17px;padding:0;color:#ead0a0}
+#rp-inv-layout{display:grid;gap:5px;align-items:start;grid-template-columns:minmax(0,1fr)}
+#rp-inv[data-pane=equip],#rp-inv[data-pane=stats],#rp-inv[data-pane=bag]{width:min(250px,calc(100vw - 16px))!important}
+#rp-inv[data-pane=both] #rp-inv-layout{grid-template-columns:minmax(0,44%) minmax(0,1fr)}
+#rp-inv-art{width:100%;max-width:210px;margin:0 auto;aspect-ratio:3/4;image-rendering:auto!important}
+#rp-inv[data-pane=both] #rp-inv-art{max-width:160px}
+#rp-inv[data-pane=bag] #rp-inv-art,#rp-inv[data-pane=stats] #rp-inv-art,#rp-inv:not([data-pane=stats]) #rp-rpg-summary{display:none!important}
+#rp-inv[data-pane=stats] #rp-rpg-summary{display:block!important;margin:0}
+#rp-inv[data-pane=both] #rp-inv-gold{font-size:10px!important}
+#rp-inv #rp-bag{min-width:0;margin:0;padding:5px;border:1px solid #8c7449;box-sizing:border-box;background:#20251d}
+#rp-inv #rp-bag-head{display:flex;align-items:center;gap:4px;font-size:10px;margin:0 0 4px}
+#rp-bag-count{margin-left:auto;color:#d9bc7c;font-size:10px;white-space:nowrap}
+#rp-inv #rp-bag-close{flex:none;min-height:23px;padding:1px 6px;font-size:11px}
+#rp-inv #rp-bag-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;max-height:176px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#rp-inv #rp-bag-grid>span,#rp-inv #rp-bag-grid>button{min-width:0;width:100%;max-width:100%;height:auto;min-height:0;aspect-ratio:1}
+#rp-inv #rp-bag-grid svg{width:68%;height:68%}
+#rp-inv #rp-bag-grid .rp-item-icon{width:88%;height:88%}
+#rp-inv #rp-gear-note{font-size:9px;line-height:1.2;margin:3px 0 4px}
+#rp-inv #rp-bag-remove{padding:2px 3px;font-size:9px;margin:3px 0 0;min-height:22px}
+#rp-inv #rp-inv-hint{min-height:0;margin:4px 0 0;padding:4px;font-size:10px;line-height:1.3}
+#rp-inv.collapsed #rp-inv-layout{display:none!important}
+body.rp-moba #rp-hunt{width:180px!important;top:50px;left:8px;max-width:calc(100vw - 16px)!important;max-height:calc(100dvh - 166px)!important;overflow:auto!important;border:1px solid #8b7347!important;box-shadow:0 3px 10px #0008;box-sizing:border-box;background:#171e19ef!important;scrollbar-width:thin;z-index:44}
+#rp-hunt-head{padding:4px 5px!important;font-size:10px;position:sticky;top:0;z-index:1}
+#rp-hunt-head b{letter-spacing:1px;font-size:10px}
+#rp-hunt-head button{font-size:10px!important;padding:1px 4px!important;min-height:24px}
+#rp-hunt #rp-hunt-body{padding:4px 6px!important}
+#rp-hunt .rw{font-size:10px;line-height:1.3;padding:3px 0!important}
+#rp-hunt .rw b{font-variant-numeric:tabular-nums}
+#rp-hunt-details{border-top:1px solid #61543b;margin-top:5px;padding-top:4px}
+#rp-hunt-details summary{cursor:pointer;color:#e2c48c;font-size:10px;padding:3px 0}
+#rp-hunt-details h4{font-size:10px;margin:5px 0 3px}
+#rp-hunt-farm{font-size:9px;line-height:1.3;min-height:0!important}
+body.rp-moba.rp-touch #rp-inv{top:39px!important;right:5px!important;max-height:calc(100dvh - 122px)!important;width:min(350px,calc(100vw - 10px))!important}
+body.rp-moba.rp-touch #rp-inv[data-pane=equip],body.rp-moba.rp-touch #rp-inv[data-pane=bag],body.rp-moba.rp-touch #rp-inv[data-pane=stats]{width:min(242px,calc(100vw - 10px))!important}
+body.rp-moba.rp-touch #rp-hunt{top:110px!important;left:5px!important;width:155px!important;max-height:calc(100dvh - 230px)!important}
+body.rp-moba.rp-touch #rp-hunt .rw{font-size:10px;padding:2px 0!important}
+body.rp-moba.rp-touch #rp-inv-tabs button{min-height:30px;font-size:11px}
+@media (orientation:landscape) and (max-height:500px){
+body.rp-moba.rp-touch #rp-inv{top:34px!important;max-height:calc(100dvh - 94px)!important}
+body.rp-moba.rp-touch #rp-inv-art{max-width:132px!important}
+body.rp-moba.rp-touch #rp-bag-grid{max-height:100px!important}
+body.rp-moba.rp-touch #rp-hunt{top:35px!important;left:auto!important;right:5px!important;max-height:calc(100dvh - 108px)!important;width:155px!important}
+}
+@media(max-width:380px){#rp-inv[data-pane=both] #rp-inv-layout{grid-template-columns:minmax(0,42%) minmax(0,1fr)}#rp-inv #rp-bag-grid{gap:1px}}

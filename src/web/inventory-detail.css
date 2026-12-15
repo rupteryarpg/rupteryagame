@@ -1,0 +1,6 @@
+#rp-inv{width:288px;max-width:calc(100vw - 20px)}
+#rp-inv #rp-inv-art{background-image:url('inventory-skin.webp?v=7')!important;image-rendering:auto!important}
+#rp-inv #rp-inv-gold{left:69%;right:11.8%;top:89.5%;height:7.1%;font-size:13px;color:#f1dfb4;background:#211e18}
+#rp-inv.collapsed #rp-inv-art{background-size:100% auto!important;background-position:top!important;height:36px}
+#rp-inv #rp-inv-hint{font-size:12px;color:#e2d4b4}
+@media(max-width:670px){#rp-inv{width:min(288px,calc((100dvh - 75px)*.75));max-width:calc(100vw - 16px)}#rp-inv #rp-inv-gold{font-size:11px}}
