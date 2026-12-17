@@ -21,10 +21,12 @@ const Progressao = (() => {
   const conjurador=id=>id==='mage'||id==='pyro'
   const principal=id=>conjurador(id)||id==='arch'?'distance':id==='viking'||id==='dwarf'?'axe':'sword'
   const treinoPadrao=id=>conjurador(id)?'magic':principal(id)
+  // Intervalo em segundos por personagem, compartilhado por todas as criaturas.
+  const intervaloArmor=1.5
   // Décimos inteiros para nunca perder o progresso de uma prática fracionária.
   function ritmo(id,k){
     if(k==='magic')return id==='arch'?5:conjurador(id)?4:3
-    if(k==='armor')return conjurador(id)?4:id==='arch'||id==='sam'?6:10
+    if(k==='armor')return conjurador(id)?4:id==='arch'||id==='sam'?5:8
     return k===principal(id)?10:3
   }
   function praticar(j,id,k,q){
@@ -37,10 +39,17 @@ const Progressao = (() => {
     return {nivel,parte:parte/10,meta:meta/10}
   }
   function niveis(j){return Object.fromEntries(Object.keys(nomes).map(k=>[k,pericia(j,k).nivel]))}
+  // Só o bônus da skill desacelera. Requisitos de itens usam o nível completo.
+  // Os dez primeiros níveis valem um ponto cada. Os demais se aproximam de +20.
+  function protecao(armor){
+    const extra=Math.max(0,armor-10)
+    const def=Math.min(10,armor)+Math.round(20*extra/(20+extra))
+    return {def,mdef:Math.floor(def/2)}
+  }
   function bonus(id,n){
     const mago=conjurador(id)
     return {atk:Math.floor(n[principal(id)]/2),mp:n.magic*(mago?4:2),
-      spell:mago?n.magic*2:Math.floor(n.magic/2),def:n.armor,mdef:Math.floor(n.armor/2)}
+      spell:mago?n.magic*2:Math.floor(n.magic/2),...protecao(n.armor)}
   }
   function requisito(item,j){
     for(const [k,v] of Object.entries(item.requiresSkills||{})){
@@ -222,10 +231,12 @@ const Progressao = (() => {
     for(const k of ['magic','armor']){
       pratica[k]=Math.floor(inteiro(roda.pratica?.[k])*q/num)
     }
+    // Limita também circuitos salvos antes do ajuste e rajadas no início da amostra.
+    pratica.armor=Math.min(pratica.armor,Math.floor(ms/(1000*intervaloArmor)))
     const doses={}
     for(const k of ['cinto','bolsa','mana'])doses[k]=Math.floor(inteiro(roda.doses?.[k])*q/num)
     return {q,xp,ouro,abates,pratica,doses}
   }
-  return {regras,modelos,nomePerfil,dose,precoBoneco,maxDistancia,curvas,distancia,nomes,armas,principal,ritmo,praticar,bonus,requisito,niveis,custo,taxa,avancar,saldo,crescimento,criatura,marcos,
+  return {intervaloArmor,protecao,regras,modelos,nomePerfil,dose,precoBoneco,maxDistancia,curvas,distancia,nomes,armas,principal,ritmo,praticar,bonus,requisito,niveis,custo,taxa,avancar,saldo,crescimento,criatura,marcos,
     ler,registrar,pontos,pericia,treinar,projetar}
 })()

@@ -148,7 +148,11 @@ Abra **Jornada** com L ou entre por **Atributos → Skills do personagem**. [pro
 |---|---|---|
 | Magic Level | A cada 10 de mana gasta fora da cidade. Arqueiro 0,5×, magos 0,4×, demais 0,3× | Magos recebem +2 de poder mágico e +4 de mana por ponto. As outras classes recebem +2 de mana por ponto e +1 de poder mágico a cada dois |
 | Distance, Sword, Axe | Abates com a disciplina da classe a 1×. Distance para magos e Arqueiro, Axe para Viking e Anão, Sword para os demais | +1 de ataque a cada dois pontos da disciplina ativa |
-| Armor | Ao perder vida para uma criatura, no máximo uma prática por segundo | +1 de defesa física por ponto e +1 mágica a cada dois |
+| Armor | Ao perder vida para criaturas, até uma prática a cada 1,5 s por personagem | Até Armor 10, +1 de defesa física por ponto e +1 mágica a cada dois. Depois, o bônus cresce mais devagar |
+
+[progressao.js](progressao.js) → `intervaloArmor` vale para todos os atacantes da box e para a projeção idle. `ritmo` aplica 0,8× para Knight, Centurião, Anão e Viking, 0,5× para Arqueiro e Samurai e 0,4× para os dois magos. A proficiência vale na caça e no treino. Os bonecos continuam contando cada bloqueio, inclusive com a aba fechada.
+
+`protecao` calcula a parcela de defesa que vem da skill. Depois dos dez primeiros pontos, cada grupo de pontos adicionais rende menos defesa. Armor 30 concede +20 de defesa física e +10 de mágica. Armor 100 concede +26 e +13. O bônus se aproxima de +30 e +15, respectivamente. O nível da habilidade continua subindo e conta por inteiro para os itens. A defesa de classe, nível e equipamento é somada separadamente.
 
 Na Praça da Fonte, **Treino** oferece 100 cargas iniciais por instrumento e 500 por 2.500 de ouro. Cada carga dura dois segundos e vale quatro práticas antes do multiplicador. Os pontos são salvos em décimos inteiros. Andar ou caçar interrompe o treino. Para uma futura peça, use `requiresSkills: {magic: 12, armor: 8}` com o nível e a classe habituais. [armory.js](armory.js) → `reason` verifica a peça também na restauração e no equipamento rápido.
 

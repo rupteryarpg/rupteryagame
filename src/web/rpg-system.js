@@ -216,7 +216,9 @@ Object.assign(data.mobs,{
  };
  damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;const kind=data.mobs[m?.id]?.kind||"physical";const v=damage({[kind]:n},s),index=floaters.length;const antes=p.hp;oldDamagePlayer(v.total,m);
   if(p.hp<antes&&m&&!p.dead&&worldTime>=(p.proximaDefesa||0)){
-    p.proximaDefesa=worldTime+1;Progressao.praticar(p.jornada,p.id,'armor',1);p.reverSkills=true
+    p.proximaDefesa=worldTime+Progressao.intervaloArmor
+    Progressao.praticar(p.jornada,p.id,'armor',1)
+    p.reverSkills=true
   }
   if(floaters[index]&&["fire","dark","ice","holy","nature","poison"].includes(kind))floaters[index].color=data.colors[kind];};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};

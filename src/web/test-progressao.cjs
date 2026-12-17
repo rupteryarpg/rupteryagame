@@ -122,6 +122,36 @@ assert.equal(P.dose({...b,vida:'off',mana:false},vitais,{cinto:99,mana:99}),null
 const gastos=P.projetar({...rota,doses:{cinto:2,mana:1}},120000,mobs)
 assert.equal(gastos.doses.mana,2)
 assert.equal(gastos.doses.cinto,4)
+// Uma amostra anterior ao ajuste podia registrar 60 ocorrências por minuto.
+const densa={...rota,pratica:{magic:60,armor:60}}
+const longa=P.projetar(densa,noite,mobs)
+assert.equal(longa.pratica.armor,19200)
+assert.equal(longa.pratica.magic,28800)
+assert.equal(P.projetar(rota,noite,mobs).pratica.armor,480)
+for(const [id,ritmo] of Object.entries({glad:8,cent:8,dwarf:8,viking:8,sam:5,arch:5,mage:4,pyro:4})){
+  assert.equal(P.ritmo(id,'armor'),ritmo)
+  const ficha=P.ler(null,{},id)
+  P.praticar(ficha,id,'armor',longa.pratica.armor)
+  assert.equal(ficha.skills.armor,19200*ritmo)
+  ficha.foco='armor';ficha.treino=true;ficha.bonecos=8
+  P.treinar(ficha,id,2000)
+  assert.equal(ficha.skills.armor,(19200+32)*ritmo)
+}
+for(let n=0;n<=1000;n++){
+  const bonus=P.protecao(n)
+  assert(bonus.def<=30&&bonus.mdef<=15)
+  assert(bonus.def>=P.protecao(Math.max(0,n-1)).def)
+  if(n<=10)assert.equal(bonus.def,n)
+  assert.equal(bonus.mdef,Math.floor(bonus.def/2))
+}
+const veterano=P.ler(null,{},'glad')
+for(let i=0;i<100;i++)veterano.skills.armor+=Math.ceil(1000*1.12**i)
+const salvo=P.ler({jornada:veterano},{},'glad')
+assert.equal(P.niveis(salvo).armor,100)
+assert.equal(P.bonus('glad',P.niveis(salvo)).def,26)
+assert.equal(P.bonus('glad',P.niveis(salvo)).mdef,13)
+assert.equal(P.requisito({requiresSkills:{armor:100}},salvo),'')
+assert.match(P.requisito({requiresSkills:{armor:101}},salvo),/atual 100/)
 for(let bonecos=1;bonecos<=8;bonecos++){
   const j=P.ler(null,mobs,'glad')
   j.foco='armor';j.bonecos=bonecos;j.treino=true
@@ -135,7 +165,7 @@ for(let bonecos=1;bonecos<=8;bonecos++){
   for(let i=0;i<600;i++)P.treinar(retomado,'glad',371)
   P.treinar(offline,'glad',noite)
   assert.equal(retomado.bloqueios,100*bonecos)
-  assert.equal(retomado.skills.armor,4000*bonecos)
+  assert.equal(retomado.skills.armor,3200*bonecos)
   assert.equal(retomado.skills.armor,offline.skills.armor)
   assert.equal(retomado.estoque.armor,0)
   assert.equal(retomado.treino,false)

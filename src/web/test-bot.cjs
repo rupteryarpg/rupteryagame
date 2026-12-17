@@ -49,7 +49,7 @@ const {chromium}=require('playwright')
       return [j.bonecos,j.bloqueios,j.skills.armor,p.hp===antes,ouro]
     })
     assert.equal(treino[0],8);assert(treino[1]>=8)
-    assert.equal(treino[2],treino[1]*40);assert(treino[3]);assert.equal(treino[4],2380)
+    assert.equal(treino[2],treino[1]*32);assert(treino[3]);assert.equal(treino[4],2380)
     await page.click('#jr-sair')
     const luta=await page.evaluate(()=>{
       Frontier.activateHunt(center(32,68));place(p,32,68);RHUNT.ligar()
@@ -81,6 +81,50 @@ const {chromium}=require('playwright')
     await el('opcoes').click();await el('excluir').click();await el('excluir').click()
     assert.equal(await el('perfil').inputValue(),'0')
     assert.equal(await el('perfil').locator('option').count(),3)
+    await page.click('#jr-sair')
+    const defesa=await page.evaluate(()=>{
+      Frontier.activateHunt(center(32,68));place(p,32,68)
+      const atacantes=monsters.filter(m=>!m.passive&&!m.dead).slice(0,8)
+      p.hp=p.maxhp;p.guard=0;p.proximaDefesa=0
+      const inicial=p.jornada.skills.armor,praticas=[]
+      // A chegada fica na zona protegida. Só há prática após dano real.
+      if(Frontier.sheltered(p)){
+        damagePlayer(1,atacantes[0])
+        if(p.jornada.skills.armor!==inicial)throw Error('Prática na zona protegida')
+      }
+      const campo=atacantes.map(m=>nearestFree(p,m.home)).find(c=>c&&!Frontier.sheltered(c))
+      if(!campo)throw Error('Sem posição de combate')
+      place(p,campo.gx,campo.gy)
+      for(const dt of [0,1.49,.02]){
+        worldTime+=dt
+        for(const m of atacantes)damagePlayer(1,m)
+        praticas.push(p.jornada.skills.armor-inicial)
+      }
+      const valores=[]
+      for(const nivel of [25,400,1000]){
+        p.level=nivel
+        for(const armor of [0,10,30,100]){
+          p.jornada.skills.armor=0
+          for(let i=0;i<armor;i++)p.jornada.skills.armor+=Math.ceil(1000*1.12**i)
+          p.reverSkills=true
+          const s=rupteryaRPG.stats()
+          const hit=tipo=>rupteryaRPG.calculateDamage({[tipo]:1000},s).total
+          valores.push([nivel,s.skills.armor,hit('physical'),hit('fire')])
+        }
+      }
+      return {praticas,valores,atacantes:atacantes.length}
+    })
+    assert.equal(defesa.atacantes,8)
+    assert.deepEqual(defesa.praticas,[8,8,16])
+    for(const nivel of [25,400,1000]){
+      const serie=defesa.valores.filter(v=>v[0]===nivel)
+      assert.deepEqual(serie.map(v=>v[1]),[0,10,30,100])
+      for(const k of [2,3]){
+        assert(serie[3][k]<serie[0][k])
+        assert(serie[3][k]>=Math.floor(serie[0][k]*(k===2 ? .76 : .86)))
+      }
+    }
+    console.log('Knight [nível, Armor, dano físico e mágico por 1.000]',defesa.valores)
     assert.deepEqual(errors,[])
     console.log('Bot no navegador · criar, salvar, editar, restaurar, trocar de herói, excluir, poções em combate e escudo OK.')
   }finally{await browser.close()}

@@ -46,8 +46,12 @@
   const secoes=['heroi','bot','skills','livro','treino']
   const bot=montarBot(el('bot'))
   const taxa=k=>fmt(Progressao.ritmo(p.id,k)/10)+'×'
+  const defesaAtual=nivel=>{
+    const {def,mdef}=Progressao.protecao(nivel)
+    return '+'+def+' de defesa física e +'+mdef+' de defesa mágica.'
+  }
   const uso=k=>{
-    if(k==='armor')return 'Receber dano · +1 defesa física por nível e +1 mágica a cada 2.'
+    if(k==='armor')return defesaAtual(Progressao.pericia(p.jornada,k).nivel)+' Na caça, até um ganho a cada '+fmt(Progressao.intervaloArmor)+' s por personagem.'
     if(k==='magic')return 'Gastar mana · '+(p.id==='mage'||p.id==='pyro'?'+2 de poder mágico e +4 mana por nível.':'+2 de mana por nível e +1 de poder mágico a cada 2.')
     if(k===Progressao.principal(p.id))return 'Abater criaturas · +1 de ataque a cada 2 níveis.'
     return 'Treino no boneco · sem bônus para a arma desta classe.'
@@ -231,7 +235,7 @@
       texto('iniciar',j.treino?'Pausar treino':'Treinar')
       el('iniciar').disabled=!j.treino&&(!local||!cargas)
       el('comprar').disabled=!local||p.gold<2500
-      texto('regra',local?(escudo?'Cada nível de Armor concede +1 de defesa física. A cada dois níveis, +1 de defesa mágica.':uso(k)):'Para treinar ou comprar cargas, pare na Praça da Fonte.')
+      texto('regra',local?(escudo?defesaAtual(skill.nivel)+' Após Armor 10, o bônus cresce mais devagar. Os equipamentos consideram o nível completo.':uso(k)):'Para treinar ou comprar cargas, pare na Praça da Fonte.')
       return
     }
     const b=j.bot,st=window.rupteryaRPG.stats(),farm=RHUNT.farm(),roda=RHUNT.circuito()
