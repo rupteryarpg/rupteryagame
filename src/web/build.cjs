@@ -14,7 +14,7 @@ function script(file) {
 }
 
 // Keep the bank order stable, even where tracks and ambience alternate.
-function soundBank() {
+function soundBank(publish) {
   const order = json('audio-order.json')
   const samples = new Map()
   for (const file of fs.readdirSync('.').filter(f => /^audio-(?!order)[a-z]+\.json$/.test(f))) {
@@ -24,7 +24,7 @@ function soundBank() {
       assert(!samples.has(key), 'Áudio duplicado: ' + key)
       const bytes = Buffer.from(value, 'base64')
       assert(bytes.length > 44 && bytes.toString('base64') === value, 'Áudio inválido: ' + key)
-      samples.set(key, value)
+      samples.set(key, publish ? publish(key.split('.').pop(), bytes) : value)
     }
   }
   assert.equal(new Set(order).size, order.length, 'Duplicata em audio-order.json')
@@ -75,6 +75,9 @@ const html = template.replace(/__RUPTERYA_BLOCK_(\d+)__/g, (_, n) => parts[Numbe
 assert(html.includes('window.RP_LOCAL=false;') && !html.includes('window.RP_LOCAL=true;'))
 assert(html.includes('rpc/rp_world') && html.includes('rp-map-applied'))
 assert(!html.includes('sb_secret_') && !html.includes('service_role'))
+fs.rmSync('dist', { recursive: true, force: true })
 fs.mkdirSync('dist', { recursive: true })
-fs.writeFileSync('dist/index.html', html)
+// HTML único. Serve à exportação do editor e aos testes sem servidor.
+fs.writeFileSync('dist/completo.html', html)
+require('./build-site.cjs')({ template, parts, soundBank, read, editorFrame: () => read('editor.html'), editorEngine: () => script('editor.js') })
 console.log('Olimpo Online', Buffer.byteLength(html), 'bytes, SHA-256', crypto.createHash('sha256').update(html).digest('hex'))

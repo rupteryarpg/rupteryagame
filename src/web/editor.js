@@ -199,10 +199,12 @@ function exposed(o,snap=false){
  return insideHouse(o,x,y)||y===o.y+1&&Math.abs(x-o.x)<=1
 }
 const loadedEffects=new Map()
+// No site as imagens são arquivos separados. No HTML completo elas vêm em base64.
+const picture=v=>v.includes('.')?v:(v.startsWith('UklG')?'data:image/webp;base64,':'data:image/png;base64,')+v
 function showAnimation(g,k,x,y,flip=false){
  let f=db.vfx[k],img=loadedEffects.get(k)
  if(!img&&typeof Image!=='undefined'){
- img=new Image();img.src='data:image/png;base64,'+f.src
+ img=new Image();img.src=picture(f.src)
  loadedEffects.set(k,img)
  if(loadedEffects.size>96)loadedEffects.delete(loadedEffects.keys().next().value)}
  if(!img?.width){draw(g,k,x,y,flip);return}
@@ -1216,7 +1218,7 @@ function bindLibrary(){
  $('maps').onclick=mapMenu
 }
 async function sourceImage(index){
- if(!sheetImages.has(index)){let img=new Image();img.src='data:image/png;base64,'+sources[index];sheetImages.set(index,img.decode().then(()=>img))}
+ if(!sheetImages.has(index)){let img=new Image();img.src=picture(sources[index]);sheetImages.set(index,img.decode().then(()=>img))}
  return await sheetImages.get(index)
 }
 function parseClip(k){
@@ -2276,7 +2278,7 @@ function objectAt(pt){
  if(found)return found
  for(let o of map.objects){if(isHouse(o.k))continue;if(db.bridges[o.k]){let [d,n]=db.bridges[o.k];if((d?x===o.x&&Math.abs(y-o.y)<=n>>1:y===o.y&&Math.abs(x-o.x)<=n>>1))found=o;continue}let [u,v,w,h,density=1]=atlas[o.k],dx=floor(wx-(o.x*T+16-floor(w/2))),dy=floor(wy-o.y*T-(entries[o.k]?.flat?32:26)+h)
  if(o.flip)dx=w-1-dx
- if(dx>=0&&dy>=0&&dx<w&&dy<h&&(cuts[o.k]?cuts[o.k].getContext('2d').getImageData(dx,dy,1,1).data[3]:pixels[((v+dy*density)*sheet.width+u+dx*density)*4+3])&&(!found||found.y<o.y))found=o}
+ if(dx>=0&&dy>=0&&dx<w&&dy<h&&(cuts[o.k]?cuts[o.k].getContext('2d').getImageData(dx,dy,1,1).data[3]:atlasAlpha(u+dx*density,v+dy*density))&&(!found||found.y<o.y))found=o}
  return found
 }
 function markGrid(){grid=!grid;$('grid').classList.toggle('on',grid)}
@@ -2361,7 +2363,13 @@ function resetDialog(){openDialog('Restaurar mapa','<p>Restaurar a versão inici
  $('cancel').onclick=()=>dialog.close()
  $('ok').onclick=()=>{let prev=snapshot();map=scene();drawTerrain();remember(prev);returnHome();dialog.close();notify('Mapa restaurado')}}
 async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{notify('Abra o HTML no navegador e pressione F11 para usar a tela cheia.')}}
-let pixels
+// Lê só o ponto clicado. Guardar o atlas aberto ocupava cerca de 100 MB de memória.
+let alphaProbe
+function atlasAlpha(x,y){
+ alphaProbe||=canvas(1,1).getContext('2d',{willReadFrequently:true})
+ alphaProbe.clearRect(0,0,1,1);alphaProbe.drawImage(sheet,x,y,1,1,0,0,1,1)
+ return alphaProbe.getImageData(0,0,1,1).data[3]
+}
 // Atmospheric settings have a separate preference from the level.
 let effectDefaults=defaultFx(active)
 let lastFx={...effectDefaults},warpTarget=null,flash=-10
@@ -2571,7 +2579,6 @@ function mountKit(){
 
 async function init(){
  await sheet.decode();atmosphere()
- let tmp=canvas(sheet.width,sheet.height),g=tmp.getContext('2d');g.drawImage(sheet,0,0);pixels=g.getImageData(0,0,tmp.width,tmp.height).data;tmp.width=1;tmp.height=1
  let savedClips=new Set([...(seed?.cuts||[]),...readJSON(stateKey+'-cuts',[])])
  for(let [k,a]of Object.entries(loadedWorld.creatures||{}))try{await addCreature(k,a)}catch{}
  for(let k of savedClips)try{await register(k)}catch{}

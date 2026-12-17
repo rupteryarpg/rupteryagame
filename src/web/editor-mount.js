@@ -51,15 +51,30 @@ function resume(levels,dest,saved){
  hide();render();
  notify((saved?'Mapa aplicado':'Mapa aplicado · exporte para salvar')+' · '+Frontier.huntAt(p).name)
 }
-function exportAll(world){
+const save=html=>{
+ const a=document.createElement('a'),u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
+ a.href=u;a.download='Rupterya-Integrado.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)
+}
+async function exportAll(world){
  const data=JSON.stringify({...world,id:Date.now()}).replaceAll('<','\\u003c').replaceAll('>','\\u003e')
+ const full=document.querySelector('meta[name="rupterya-completo"]')?.content
+ if(full){
+  // O site publicado é dividido em arquivos. O HTML único só é baixado aqui.
+  notify('Preparando o HTML completo…')
+  try{
+   const r=await fetch(full);if(!r.ok)throw Error(r.status)
+   const html=await r.text(),mark=/(<script[^>]*id="rp-seed"[^>]*>)[\s\S]*?(<\/script>)/
+   if(!mark.test(html))throw Error('seed')
+   save(html.replace(mark,(_,a,b)=>a+data+b))
+  }catch(e){problem(e);notify('Não foi possível baixar o HTML completo. Tente novamente.')}
+  return
+ }
  const format=JSON.parse([...parts.values()].find(el=>el.id==='rp-source').textContent)
  const html=format.replace(/__RUPTERYA_BLOCK_(\d+)__/g,(_,n)=>{
     const el=parts.get(n);
     return el.id==='rp-seed'?data:el.textContent
  })
- const a=document.createElement('a'),u=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));
- a.href=u;a.download='Rupterya-Integrado.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),20000)
+ save(html)
 }
 window.RPMaps={get editing(){return editing},check,resume,exportAll,problem,
  units:()=>original.map(id=>({id,name:MOB_TYPES[id].name})),
@@ -114,9 +129,16 @@ window.addEventListener('keydown',e=>{
   if(!e.repeat&&!editing)enter()
  }
 },true)
-const src=document.getElementById('rp-engine').textContent.replace('@@BEGIN_ENGINE@@','<script>').replace('@@END_ENGINE@@','<'+ '/script>')
+const engine=document.getElementById('rp-engine');
+async function engineSource(){
+ if(!engine.dataset.src)return engine.textContent.replace('@@BEGIN_ENGINE@@','<script>').replace('@@END_ENGINE@@','<'+ '/script>')
+ const r=await fetch(engine.dataset.src);if(!r.ok)throw Error('Motor de mapas indisponível '+r.status);
+ return r.text()
+}
 // É o documento local do próprio jogo, com um escopo separado para os controles do editor.
-const page=frame.contentDocument;
-frame.contentWindow.addEventListener('error',e=>problem(e.message));
-page.open();page.write(src);page.close();
+engineSource().then(src=>{
+ const page=frame.contentDocument;
+ frame.contentWindow.addEventListener('error',e=>problem(e.message));
+ page.open();page.write(src);page.close()
+}).catch(e=>window.RPMaps.fail(e))
 })()

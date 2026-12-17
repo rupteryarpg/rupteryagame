@@ -1,17 +1,26 @@
 // Teste opcional em Chromium. Todas as requisições HTTP são interceptadas.
-const path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('playwright')
+const path=require('node:path'),fs=require('node:fs'),http=require('node:http'),assert=require('node:assert/strict'),{chromium}=require('playwright')
+const TYPES={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',png:'image/png',svg:'image/svg+xml',ttf:'font/ttf',woff:'font/woff',mp3:'audio/mpeg',wav:'audio/wav'}
+// O site publicado é dividido em arquivos e precisa de um servidor.
+const server=http.createServer((q,r)=>{
+ const name=decodeURIComponent(q.url.split('?')[0]),file=path.join(__dirname,'dist',name.endsWith('/')?name+'index.html':name)
+ if(!file.startsWith(path.join(__dirname,'dist'))||!fs.existsSync(file)){r.writeHead(404);return r.end()}
+ r.writeHead(200,{'content-type':TYPES[file.split('.').pop()]||'application/octet-stream'});fs.createReadStream(file).pipe(r)
+})
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
  const p=await b.newPage({viewport:{width:1366,height:768}, reducedMotion:'no-preference'})
  p.setDefaultTimeout(6000)
  const errors=[],sequence=[]
  p.on('pageerror',e=>{console.log('PAGE',e.message.slice(0,200),e.stack.slice(0,340));errors.push(e.message)})
- const url='file://'+path.resolve(__dirname,'dist/index.html')
+ await new Promise(done=>server.listen(0,'127.0.0.1',done))
+ const url='http://127.0.0.1:'+server.address().port+'/'
  const key='rp-pixel-online-session-v1'
  const token={access_token:'stub',refresh_token:'stub-refresh',expires_in:3600,user:{id:'test-only'}}
  let profile={characters:{},last:'glad',nick:''},expired=false
  await p.route(/^https?:/,async r=>{
-  const req=r.request(), u=new URL(req.url()),q=u.pathname, body=req.postDataJSON()||{}
+  const req=r.request(), u=new URL(req.url());if(u.hostname==='127.0.0.1')return r.continue()
+  const q=u.pathname, body=req.postDataJSON()||{}
   const reply=(json,status=200)=>r.fulfill({json,status})
   if(!u.hostname.endsWith('.supabase.co')){errors.push('unexpected request');return r.abort()}
   if(q==='/auth/v1/token'){
@@ -110,5 +119,5 @@ const path=require('node:path'),assert=require('node:assert/strict'),{chromium}=
  }catch(e){
   console.log('Sequence',sequence.slice(-18),await state().catch(()=>{}),await p.evaluate(()=>[document.getElementById('rp-online-msg')?.textContent,document.getElementById('gate-msg')?.textContent,window.RPMaps?.editing,document.activeElement.id]))
   throw e
- }finally{await b.close()}
+ }finally{await b.close();server.close()}
 })().catch(e=>{console.log(e.stack.slice(0,800));process.exitCode=1})

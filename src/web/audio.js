@@ -52,7 +52,10 @@ function decode(id){
  for(const pool of Object.values(layers))if(pool.has(id))return Promise.resolve(pool.get(id).s.buffer);
  const work=(async()=>{
    let buf,src=window.RP_BANK?.[id];
-   if(src){const data=atob(src);let b=new Uint8Array(data.length);for(let i=0;i<data.length;i++)b[i]=data.charCodeAt(i);buf=b.buffer}
+   if(src?.includes('.')){
+    // Arquivo separado do site. Só baixa quando o som é usado.
+    const r=await fetch(src);if(!r.ok)throw Error('Som indisponível '+id);buf=await r.arrayBuffer()
+   }else if(src){const data=atob(src);let b=new Uint8Array(data.length);for(let i=0;i<data.length;i++)b[i]=data.charCodeAt(i);buf=b.buffer}
    else throw Error('Som indisponível '+id);
    return ctx.decodeAudioData(buf)
  })().catch(e=>{memo.delete(id);stats.erros.push(id);console.warn(id,e);return null});

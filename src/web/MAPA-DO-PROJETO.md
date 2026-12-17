@@ -18,7 +18,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |
 | Música, ataque, passos ou asas | [audio.js](audio.js) → `tracks`, `scene`, `cues`, `catalog` | [Ordem das amostras](audio-order.json) |
 | Login, multiplayer, grupo ou casas online | [world-online.js](world-online.js) → `signIn`, `join`, `rpc`, `partyRequest`, `rpHomes` | [world-profile.js](world-profile.js) → `rpAccount` |
-| Gerar o jogo ou publicar | [build.cjs](build.cjs), [package.json](package.json), [vercel.json](vercel.json) | [Validação e publicação](#publicacao) |
+| Gerar o jogo ou publicar | [build.cjs](build.cjs), [build-site.cjs](build-site.cjs), [package.json](package.json), [vercel.json](vercel.json) | [Validação e publicação](#publicacao) |
 
 <a id="habilidades"></a>
 ## 1. Habilidades e combate
@@ -241,7 +241,7 @@ Preserve as contas, os personagens, as políticas de acesso e os controles de se
 ## 6. Build, testes e publicação
 
 1. Confira `git status` e a revisão atual da `main` em `rupteryarpg/rupteryagame`. Consulte o último deploy de produção em `rupteryagame` na Vercel. O outro projeto chamado `rupterya` tem finalidade diferente.
-2. Edite os arquivos de origem. [index.html](index.html) é o modelo com a ordem dos 26 blocos. [build.cjs](build.cjs) injeta CSS, expande os comentários `@include` e `@json`, monta o áudio, o editor e o modelo interno `rp-source`. Preserve `data-rp-part`, `data-src`, `@@BEGIN_ENGINE@@` e `@@END_ENGINE@@`. A ordem importa porque vários módulos estendem funções globais.
+2. Edite os arquivos de origem. [index.html](index.html) é o modelo com a ordem dos 26 blocos. O [build-site.cjs](build-site.cjs) divide o resultado em arquivos com cache para o site. [build.cjs](build.cjs) injeta CSS, expande os comentários `@include` e `@json`, monta o áudio, o editor e o modelo interno `rp-source`. Preserve `data-rp-part`, `data-src`, `@@BEGIN_ENGINE@@` e `@@END_ENGINE@@`. A ordem importa porque vários módulos estendem funções globais.
 3. Na raiz do repositório, execute os comandos abaixo. A opção `--bind` mantém o servidor de teste restrito à máquina local.
 
 ```sh
@@ -258,7 +258,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 
 ```sh
 curl -fsSL https://rupteryagame.vercel.app/ -o /tmp/rupterya-publicado.html
-cmp dist/index.html /tmp/rupterya-publicado.html
+cmp dist/completo.html /tmp/rupterya-publicado.html
 ```
 
 **Arquivos históricos** · Os arquivos `online.js`, `mobile-profile.js`, `items.html`, `items.json`, `items.svg` e `inventory-skin.webp` foram preservados para consulta. O build atual usa a lista de blocos em `index.html` e os módulos descritos acima. Para login e multiplayer, comece por `world-online.js`.

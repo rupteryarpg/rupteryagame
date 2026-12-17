@@ -2,7 +2,7 @@
 
 Leia primeiro o [mapa do projeto](MAPA-DO-PROJETO.md). Para habilidades, procure a classe e a tecla na seção 1 e confirme o código de execução. Para mapas, localize a chave na seção 2. Ao alterar o código, mantenha o guia sincronizado.
 
-Trabalhe em `src/web`. Execute `npm test` antes de enviar. O arquivo `dist/index.html` é gerado. Preserve os dados no Supabase, o editor F2, o formato da exportação e os recursos em uso. Mantenha credenciais, arquivos de conta e pacotes originais fora do repositório público.
+Trabalhe em `src/web`. Execute `npm test` antes de enviar. A pasta `dist` é gerada: `index.html` é a casca do site e `completo.html` é o HTML único da exportação. Preserve os dados no Supabase, o editor F2, o formato da exportação e os recursos em uso. Mantenha credenciais, arquivos de conta e pacotes originais fora do repositório público.
 
 # Rupterya source instructions
 

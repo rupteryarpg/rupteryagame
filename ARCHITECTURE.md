@@ -1,0 +1,54 @@
+# Arquitetura do Rupterya
+
+## Regra principal
+
+O navegador apresenta o jogo. O servidor decide o que vale. O banco guarda.
+
+| Sistema | Quem deve decidir |
+|---|---|
+| Animação, efeitos, sons, câmera, interface | Navegador |
+| Movimento na tela | Navegador, com verificação do servidor |
+| Dano, recarga, experiência, nível, ouro, saque, inventário, comércio, progresso offline | Servidor |
+
+A migração para o servidor é gradual. Código novo já nasce nesse modelo: o cliente envia a **intenção** (usar, vender, coletar) e recebe o **resultado**. Não crie recompensa calculada só no navegador.
+
+## Como o site é montado
+
+`npm run build` gera duas saídas a partir dos mesmos arquivos de origem.
+
+| Saída | Uso |
+|---|---|
+| `dist/index.html` + `dist/a/` | Site publicado. O HTML é só a casca, sem código nem dados embutidos |
+| `dist/completo.html` | HTML único, usado pela exportação do editor e por testes sem servidor |
+
+- [build.cjs](src/web/build.cjs) junta os módulos. [build-site.cjs](src/web/build-site.cjs) separa tudo em arquivos com o hash do conteúdo no nome.
+- `/a/` tem cache de um ano. Arquivo que não mudou mantém o nome e não é baixado de novo. A casca e `versao.json` são sempre conferidos.
+- [atualizacao.js](src/web/atualizacao.js) avisa quando há versão nova no ar.
+- A política de segurança da página só aceita código vindo do próprio site (`script-src 'self'`). Não use `<script>` embutido nem atributos `onclick`.
+
+### O que carrega e quando
+
+1. **Antes do login:** casca, estilos, código, atlas do mapa, heróis e moradores da cidade.
+2. **Em segundo plano:** o restante do bestiário. Ao entrar numa hunt, as criaturas dela passam na frente (`Sprites` em [game.js](src/web/game.js)).
+3. **Só quando usado:** músicas, ambientes, sons, efeitos do cenário e folhas originais do editor.
+
+Nas origens, imagens e sons continuam em base64 dentro dos `.js` e `.json`. O build faz a separação. Prefira WebP sem perdas para imagens novas.
+
+## Laço do jogo
+
+- `loop` em [game.js](src/web/game.js) usa `requestAnimationFrame` com teto de 75 quadros por segundo. `turn` calcula o tempo decorrido, divide em passos de até 40 ms e chama `update` e depois `render`.
+- Toda velocidade e espera usa `dt` ou `worldTime`. Não conte quadros.
+- Um erro em um quadro é registrado e não congela o jogo.
+- `update` não desenha e `render` não muda regra de jogo.
+
+## Limites que os testes cobram
+
+`npm test` falha se a casca passar de 120 KB, se o código inicial passar de 2,6 MB, se algum endereço não existir ou se houver dado embutido no site. `npm run test:navegador` abre o site num Chromium com servidor simulado.
+
+## Publicação
+
+1. Trabalhe em um branch. A Vercel cria um endereço de prévia.
+2. Confira a prévia. Ela usa o **mesmo banco** da produção.
+3. Só então junte na `main`, que publica em produção.
+
+Mudança de banco vai em `src/web/servidor/`, com teste local e arquivo para desfazer.

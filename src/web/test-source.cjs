@@ -36,7 +36,7 @@ for (const file of files) {
     assert(s.count > 0 && s.seconds > 0 && s.radius >= 0, file + ' ' + s.k)
   }
 }
-const html = read('dist/index.html')
+const html = read('dist/completo.html')
 const parts = [...html.matchAll(/<script data-rp-part="(\d+)"[^>]*>([\s\S]*?)<\/script>/g)]
 assert.equal(parts.length, 26)
 const template = JSON.parse(parts[25][2])
