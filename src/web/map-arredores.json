@@ -491,6 +491,7 @@
     {"x":30,"y":0,"k":"ctRailV"},
     {"x":34,"y":2,"k":"ctRailV"},
     {"x":34,"y":1,"k":"ctRailV"},
-    {"x":34,"y":0,"k":"ctRailV"}
+    {"x":34,"y":0,"k":"ctRailV"},
+    {"x":15,"y":12,"k":"olTree","link":{"id":"bosque","x":32,"y":24}}
   ]
 }
