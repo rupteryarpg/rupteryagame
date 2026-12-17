@@ -73,7 +73,7 @@ document.addEventListener('pointerdown',e=>{if(!btn(e))hide()},true);
 window.addEventListener('resize',hide);
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape')hide();
- if(e.key.toLowerCase()!=='f'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')||!p||!custom(p.id)||!ready||paused||mapOpen)return;
+ if(e.key.toLowerCase()!=='g'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')||!p||!custom(p.id)||!ready||paused||mapOpen)return;
  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)skill('f')
 },true);
 function sync(){
@@ -82,7 +82,7 @@ function sync(){
   let b=by('sk-'+k);
   if(!b&&k==='f'&&custom(p.id)){
    b=document.createElement('button');b.className='skill';b.id='sk-f';b.type='button';b.dataset.kind='f';
-   b.innerHTML='<span class="key">F</span><span class="nm"></span><span class="cool"></span>';
+   b.innerHTML='<span class="key">G</span><span class="nm"></span><span class="cool"></span>';
    b.onclick=()=>skill('f');hud.insertBefore(b,by('sk-h'))
   }
   if(!b)continue;
@@ -112,7 +112,7 @@ function lobby(c,k){
  if(!out||!bar||!book[c.id])return;
  let f=bar.querySelector('[data-skill="f"]');if(!f){
   f=document.createElement('button');f.className='rp-lobby-ability';f.type='button';f.dataset.skill='f';
-  const cap=document.createElement('span');cap.textContent=c.id==='viking'?'Passiva':'F';f.append(glyph(c.id,'f'),cap);bar.insertBefore(f,bar.querySelector('[data-skill="h"]'))
+  const cap=document.createElement('span');cap.textContent=c.id==='viking'?'Passiva':'G';f.append(glyph(c.id,'f'),cap);bar.insertBefore(f,bar.querySelector('[data-skill="h"]'))
  }
  for(const b of bar.children){
   const key=b.dataset.skill;
@@ -131,3 +131,5 @@ const oldCast=window.RPClassFX?.cast;
 if(oldCast)window.RPClassFX.cast=function(k,o,...rest){if(o&&o!==p&&custom(o.id))return RPCombat.remote(k,o);return oldCast.call(this,k,o,...rest)};
 if(p&&ready)sync()
 })();
+
+// @include hud-rpg.js
