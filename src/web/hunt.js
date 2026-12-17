@@ -381,6 +381,11 @@ function regiao(){
       F.proxPocao = worldTime + 1;
       potion();
     }
+    // mana: uma Poção de Mana da mochila quando a mana fica baixa
+    if (p.mp < p.maxmp * 0.2 && worldTime >= (F.proxMana || 0) && (window.rupteryaRPG?.bag?.() || []).includes("pocao-de-mana")) {
+      F.proxMana = worldTime + 2;
+      manaPotion();
+    }
 
     // o jogador manda: teclado ou clique no chão pausam o auto farm até ele parar
     const dir = directionInput();

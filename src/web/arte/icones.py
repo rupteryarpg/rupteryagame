@@ -19,7 +19,7 @@ FUNDO = {'laranja': ('#5a0c04', '#b42608', '#ea5a10', '#ffa424', '#ffe680'), 'az
          'vermelho': ('#2c0404', '#760a0a', '#c41c12', '#ff5828', '#ffc480'), 'amarelo': ('#562600', '#b06200', '#eea410', '#ffe040', '#fffcc8'),
          'ciano': ('#032a36', '#066078', '#10a6c0', '#5ae6f0', '#dcffff'), 'rosa': ('#38041e', '#860c48', '#d6287a', '#ff72b2', '#ffd4ea'),
          'marrom': ('#1c0c04', '#4c280c', '#8a521a', '#cc8c3a', '#f8d490'), 'cinza': ('#0e121c', '#2c3446', '#58647e', '#98a6be', '#e4ecf6'),
-         'escuro': ('#06040e', '#180a32', '#3a1670', '#7030b8', '#d4a0ff')}
+         'brasa': ('#0c0204', '#2a0610', '#5a0c1c', '#a01e2a', '#ffb070'), 'escuro': ('#06040e', '#180a32', '#3a1670', '#7030b8', '#d4a0ff')}
 # Materiais: do mais escuro ao mais claro.
 ACO = ('#1c2030', '#465068', '#7c8aa2', '#bccadc', '#f4f8ff'); OURO = ('#3a1a04', '#8a4a0c', '#d48c1a', '#f8cc44', '#fff6b8')
 MADEIRA = ('#2a1206', '#5c3014', '#8c5224', '#ba7c3c', '#e2aa6a'); COURO = ('#200e08', '#4a2414', '#76401e', '#a46636', '#cc9058')
@@ -162,7 +162,8 @@ class Icone:
                 px, py = round(x+dx*k), round(y+dy*k)
                 if 0 <= px < A and 0 <= py < A: img[py, px] = cor
         return img
-    def fim(s, forca=.17):
+    def fim(s, forca=.17, sem_fundo=False):
+        if sem_fundo: return s.objeto(forca)
         bg = s.fundo()
         def sobre(base, L): al = L[..., 3:4]/255; return base*(1-al)+L[..., :3]*al
         bg = sobre(bg, s.L['tras'].reduz())
@@ -190,6 +191,14 @@ class Icone:
         im = Image.fromarray(out.clip(0, 255).astype(np.uint8)).convert('RGBA')
         for x, y in ((0, 0), (N-1, 0), (0, N-1), (N-1, N-1)): im.putpixel((x, y), (0, 0, 0, 0))
         return im
+
+    def objeto(s, forca=.17):
+        o = s.L['obj'].reduz(ruido(s.seed+11, forca)); m = o[..., 3] > 115
+        d1 = cv2.dilate(m.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+        col = o[..., :3].copy(); bl = cv2.GaussianBlur(col, (0, 0), .9); col = (col*1.7-bl*.7).clip(0, 255)
+        out = np.zeros((A, A, 4), np.float32); out[d1 & ~m] = (20, 10, 14, 255); out[m, :3] = col[m]; out[m, 3] = 255
+        fr = s.L['frente'].reduz(); al = fr[..., 3:4]/255; out[..., :3] = out[..., :3]*(1-al)+fr[..., :3]*al; out[..., 3] = np.maximum(out[..., 3], fr[..., 3]*(out[..., 3] > 0))
+        im = Image.new('RGBA', (N, N)); im.paste(Image.fromarray(out.clip(0, 255).astype(np.uint8), 'RGBA'), (1, 1)); return im
 
 I = {}
 def icone(nome, cor, foco=(16, 16), ang=None, halo=None):
@@ -351,9 +360,18 @@ def _(I):
     I.forma([(14.8, 16), (17.2, 16), (17, 27), (15, 27)], ACO[1:])
     I.em('frente'); I.brilho(12, 20.5, 3, '#ff3020', 1); I.brilho(20, 20.5, 3, '#ff3020', 1); I.faisca(12, 20.5, 1, '#ffd0a0'); I.faisca(20, 20.5, 1, '#ffd0a0')
 # ---------------- Anão ----------------
-@icone('d-atk', 'marrom', (24, 6))
+@icone('d-atk', 'azul', (18, 9))
 def _(I):
-    I.haste((7, 31), (21, 3), 2.5, MADEIRA); machado(I, (7, 31), (21, 3), 1, .95, so_lamina=True); machado(I, (7, 31), (21, 3), -1, .95, so_lamina=True)
+    a, b = (11, 31.5), (19.5, 4); e = eixo(a, b); o = em(b, e, -6.2, 0); s = .82
+    def P(u, n): return em(o, e, u*s, n*s)
+    I.haste(a, em(o, e, 2, 0), 2.7, MADEIRA); I.haste(em(a, e, 1.5, 0), em(a, e, 8, 0), 3.2, COURO); I.oval(*a, 2, 2, OURO)
+    for k in (1, -1):
+        I.forma([P(-2.4, 2.6*k), P(-3.4, 5*k), P(-6, 8*k), P(-7.4, 10.8*k), P(-3.8, 12.3*k), P(0, 12.8*k), P(3.8, 12.3*k), P(7.4, 10.8*k), P(6, 8*k), P(3.4, 5*k), P(2.4, 2.6*k)], ACO, curva=1)
+        I.forma([P(-7.4, 10.8*k), P(-3.8, 12.3*k), P(0, 12.8*k), P(3.8, 12.3*k), P(7.4, 10.8*k), P(5.6, 10*k), P(0, 11*k), P(-5.6, 10*k)], ACO[2:]+ACO[4:], borda=False, curva=1)
+    I.forma([P(-4.4, -3), P(4.4, -3), P(4.4, 3), P(-4.4, 3)], ACO[:4]+ACO[3:4])
+    for u in (-3.2, 3.2): I.haste(P(u, -3.4), P(u, 3.4), 1.5, OURO)
+    I.forma([P(4.2, -1.6), P(9.4, 0), P(4.2, 1.6)], ACO)
+    I.em('frente'); I.faisca(*P(.5, -11.5), 1.8)
 @icone('d-martelo', 'laranja', (22, 10))
 def _(I):
     I.em('tras'); I.brilho(21, 11, 13, '#fff0a0', .9); I.em('obj'); martelo(I, (5, 31), (20, 11), larg=15, esp=8)
@@ -413,8 +431,16 @@ def _(I):
     I.oval(16, 16, 4.2, 4.2, ('#000000', '#06020c', '#120624', '#2a0c4a', '#4a1a7a'))
     I.em('frente'); I.faisca(16, 16, 1.2, '#f0d8ff')
 # ---------------- Pyromancer ----------------
-@icone('p-atk', 'laranja', (16, 18))
-def _(I): I.em('tras'); I.brilho(16, 20, 15, '#ffe680', .8); I.em('obj'); I.chama(16, 28, 21, 27)
+@icone('p-atk', 'brasa', (16, 22))
+def _(I):
+    I.em('tras'); I.brilho(16, 21, 15, '#ff7a30', .55); I.em('obj')
+    I.forma([(16, 30.5), (10.5, 29), (7, 25), (6, 19.5), (7.5, 14), (8, 7.5), (11, 12), (13.2, 7.6), (17, 1.2), (19.6, 8.4), (21.4, 11), (25, 5.8), (25.8, 13), (26.2, 19.5), (25, 25), (21.5, 29)],
+            ('#6a0a04', '#c41e08', '#f05a10', '#ff9424', '#ffc850'), curva=1)
+    I.forma([(16, 29.2), (11.6, 27.6), (9.6, 23.2), (10, 18), (11.8, 14.6), (13.4, 17.4), (15.6, 11.2), (18, 6), (19.4, 12.2), (21, 15.6), (22.4, 12.4), (23.2, 18.4), (22.6, 23.4), (20.4, 27.6)],
+            ('#d03a0a', '#f8761a', '#ffaa2c', '#ffd24a', '#ffec90'), borda=False, curva=1)
+    I.forma([(16, 28.4), (13, 27), (12, 23.6), (13.6, 19.6), (16, 14.6), (17.6, 19), (19.6, 21), (20, 24.6), (18.6, 27.4)],
+            ('#ffd04a', '#ffe680', '#fff4b8', '#ffffff', '#ffffff'), borda=False, curva=1)
+    I.em('frente'); I.faisca(6, 5, 1.4, '#ffd880'); I.faisca(27, 3, 1.2, '#ffd880')
 @icone('p-cometa', 'vermelho', (22, 22))
 def _(I):
     I.chama(21, 21, 14, 30, ang=-.785); I.oval(21, 21, 6, 6, ('#c4200a', '#f46a14', '#ffbc34', '#fff4a8', '#ffffff'))
@@ -512,6 +538,34 @@ def _(I):
     I.em('frente'); I.traco([(2, 30), (30, 2)], 2.6, '#ffffff'); I.traco([(2, 30), (30, 2)], 5, '#ff90c8', .45)
     I.faisca(22, 22, 1.6); I.faisca(27, 27, 1.2)
 
+# ---------------- Poções ----------------
+VIDRO = ('#24323e', '#5e7888', '#9cbac8', '#dcf0f8', '#ffffff')
+LIQUIDO = {'vida': ('#3a0410', '#8a0c1c', '#d4202a', '#ff5a4a', '#ffb0a0'), 'mana': ('#0a0c48', '#1a2aa0', '#2f66e8', '#5ab4ff', '#c0ecff')}
+def frasco(I, tipo, cx=16, cy=19.6, r=10, nivel=15.2):
+    liq = LIQUIDO[tipo]
+    I.forma([(13.6, 1.6), (18.4, 1.6), (18.8, 5.2), (13.2, 5.2)], MADEIRA, curva=1)
+    I.forma([(12.9, 5.4), (19.1, 5.4), (19.1, 11.8), (12.9, 11.8)], VIDRO, luz=(-1, -.1))
+    I.oval(cx, cy, r, r, VIDRO)
+    t0 = math.asin(max(-1, min(1, (nivel-cy)/r))); arco = [(cx+math.cos(t0+(math.pi-2*t0)*i/30)*(r-1.1), cy+math.sin(t0+(math.pi-2*t0)*i/30)*(r-1.1)) for i in range(31)]
+    I.forma(arco, liq, luz=(-.5, -1))
+    I.oval(cx, nivel+.2, math.sqrt(max(1, (r-1.1)**2-(nivel-cy)**2)), 1.3, liq[2:]+liq[4:], borda=False)
+    I.oval(16, 5.6, 4.1, 1.5, VIDRO)
+    I.em('frente')
+    I.brilho(cx+1, cy+3, 6, liq[4], .55)
+    I.arco(cx, cy, r-1.8, math.pi*1.08, math.pi*1.42, 1.5, '#ffffff', .95)
+    I.oval(cx-5.2, cy-2.6, .9, .9, ('#ffffff',)*5, borda=False)
+    for x, y, rr in ((cx+3, cy+4, .9), (cx-1.5, cy+6, .6), (cx+5, cy, .5)): I.oval(x, y, rr, rr, (liq[3], liq[4], '#ffffff', '#ffffff', '#ffffff'), borda=False)
+    I.traco([(14.2, 6.6), (14.2, 10.8)], .8, '#ffffff', .85)
+    I.em('obj')
+@icone('pocao-vida', 'verde', (16, 14))
+def _(I): I.em('tras'); I.brilho(16, 19, 14, '#ff8a70', .55); I.em('obj'); frasco(I, 'vida')
+@icone('pocao-mana', 'roxo', (16, 14))
+def _(I): I.em('tras'); I.brilho(16, 19, 14, '#7ac8ff', .55); I.em('obj'); frasco(I, 'mana')
+for _t in ('vida', 'mana'):
+    _o = Icone('cinza', seed=90+len(_t)); frasco(_o, _t); I['obj-'+_t] = _o.fim(sem_fundo=True)
+GERAL = {'h': 'pocao-vida', 'g': 'pocao-mana'}
+ITENS = {'pocao-de-vida': 'obj-vida', 'pocao-de-mana': 'obj-mana'}
+
 TECLAS = {'glad': 'k-atk k-corte k-brado k-carga k-giro', 'cent': 'k-atk c-golpe k-brado c-muralha c-legiao', 'viking': 'v-atk v-runa v-impeto v-machado v-furia',
           'dwarf': 'd-atk d-martelo d-pedra d-forja d-erupcao', 'mage': 'a-atk a-raio a-passo a-cristal a-vortice', 'pyro': 'p-atk p-cometa p-passo p-sopro p-meteoro',
           'clerig': 's-atk s-lanca s-prece s-solo s-milagre', 'arch': 'q-atk q-lamina q-salto q-leque q-chuva', 'sam': 'm-atk m-dois m-corrida m-ruptura m-lua'}
@@ -522,6 +576,6 @@ if __name__ == '__main__':
     b = io.BytesIO(); folha.save(b, 'WEBP', lossless=True, quality=100, method=6)
     pos = {k: [i % col*N, i//col*N] for i, k in enumerate(nomes)}
     teclas = {id: dict(zip(('space', 'q', 'e', 'r', 'f'), v.split())) for id, v in TECLAS.items()}
-    Path(sys.argv[2]).write_text('// Gerado por arte/icones.py: ícones das habilidades em pixel art pintada, 34×34 com moldura.\nconst ICONES={src:"data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode() + '",n:' + str(N) + ',pos:' + json.dumps(pos, separators=(',', ':')) + ',teclas:' + json.dumps(teclas, separators=(',', ':')) + '};\n')
+    Path(sys.argv[2]).write_text('// Gerado por arte/icones.py: ícones das habilidades em pixel art pintada, 34×34 com moldura.\nconst ICONES={src:"data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode() + '",n:' + str(N) + ',pos:' + json.dumps(pos, separators=(',', ':')) + ',teclas:' + json.dumps(teclas, separators=(',', ':')) + ',geral:' + json.dumps(GERAL) + ',itens:' + json.dumps(ITENS) + '};\n')
     folha.save(sys.argv[3]) if len(sys.argv) > 3 else None
     print(len(nomes), 'ícones,', b.tell()//1024, 'KB')

@@ -74,6 +74,7 @@ Object.assign(data.mobs,{
    if(r.erro)return Armory.problem(r.erro);
    if(op==='use'){
      if(i.values.heal)p.hp=Math.min(p.maxhp,p.hp+i.values.heal);
+     if(i.values.refill)p.mp=Math.min(p.maxmp,p.mp+i.values.refill);
      if(i.values.cure){p.cleanUntil=worldTime+12;return 'Proteção contra veneno por 12 s.'}
      return i.name+' usada.'
    }
@@ -123,7 +124,7 @@ Object.assign(data.mobs,{
      return (op==='devbag'?'Nova bolsa · ':'Equipado · ')+i.name
    }
    if(window.RPWorld?.live())return request(op,key);
-   if(!Armory.dev&&!canChange())return 'Aguarde 2,5 s fora de combate.';
+   if(op!=='use'&&!Armory.dev&&!canChange())return 'Aguarde 2,5 s fora de combate.';
    const current=state();
    if(op==='upgrade'){
      if(!Frontier.town(p))return 'Volte à vila para usar a forja.';

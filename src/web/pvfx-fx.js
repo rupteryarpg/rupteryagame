@@ -157,7 +157,7 @@ function icone(tipo){
 // Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/icones.py), desenhada em 2× para ficar nítida.
 const folhaIcones=new Image();folhaIcones.src=ICONES.src;
 function tecla(id,k){
- const nome=ICONES.teclas[id]?.[k];if(!nome)return null;const [x,y]=ICONES.pos[nome],n=ICONES.n,el=document.createElement('canvas');el.width=el.height=n*2;el.style.imageRendering='pixelated';
+ const nome=ICONES.teclas[id]?.[k]||ICONES.geral[k];if(!nome)return null;const [x,y]=ICONES.pos[nome],n=ICONES.n,el=document.createElement('canvas');el.width=el.height=n*2;el.style.imageRendering='pixelated';
  const pinta=()=>{const c=el.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(folhaIcones,x,y,n,n,0,0,n*2,n*2);el.dispatchEvent(new Event('pronto'))};
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }

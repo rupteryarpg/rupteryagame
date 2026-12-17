@@ -6,12 +6,13 @@ const names={glad:'Espada',cent:'Espada e escudo',arch:'Disparo',viking:'Machado
 function entry(c,k){
  if(k==='space'&&c.id==='dwarf')return {name:'Machado duplo',text:'O fio largo acerta o alvo e os inimigos nas duas casas adjacentes à frente.',bonus:'100% no alvo · 60% nas laterais · 1 SQM',cd:0,cost:0};
  if(k==='space')return {name:names[c.id]||'Ataque básico',text:'Ataque básico. Selecione um alvo para persegui-lo e atacar automaticamente.',bonus:'Alcance de '+rangeSQM(c)+' SQM · '+(1/c.rate).toFixed(2).replace('.',',')+' ataques/s',cost:0,cd:0};
- if(k==='h')return {name:'Poção',text:'Usa uma poção da mochila.',bonus:'Recupera até 65 de vida.',cost:0,cd:0};
+ if(k==='h')return {name:'Poção de vida',text:'Bebe uma poção de vida. Compre no Alquimista da praça.',bonus:'Recupera até 65 de vida.',cost:0,cd:0};
+ if(k==='g')return {name:'Poção de mana',text:'Bebe uma Poção de Mana da mochila. Compre no Alquimista da praça.',bonus:'Recupera 45 de mana.',cost:0,cd:1};
  return book[c.id]?.[k]
 }
 function keycap(k){return k==='space'?'ATK':k.toUpperCase()}
 function info(s,k,id){
- const type=k==='f'?(id==='viking'?'Passiva':'Ultimate'):k==='space'?'Espaço':k==='h'?'Consumível':'Habilidade';
+ const type=k==='f'?(id==='viking'?'Passiva':'Ultimate'):k==='space'?'Espaço':k==='h'||k==='g'?'Consumível':'Habilidade';
  return [type,s.cost?s.cost+' mana':'',s.cd?s.cd.toLocaleString('pt-BR')+' s de recarga':''].filter(Boolean).join('   ·   ')
 }
 function glyph(id,k){
@@ -77,7 +78,7 @@ window.addEventListener('keydown',e=>{
 },true);
 function sync(){
  if(!p||!book[p.id])return;
- for(const k of ['space','q','e','r','f','h']){
+ for(const k of ['space','q','e','r','f','h','g']){
   let b=by('sk-'+k);
   if(!b&&k==='f'&&custom(p.id)){
    b=document.createElement('button');b.className='skill';b.id='sk-f';b.type='button';b.dataset.kind='f';

@@ -54,11 +54,16 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  }
  const linha=async(nome)=>{await p.locator('#vt .vt-row',{hasText:nome}).first().locator('button').click();await p.waitForTimeout(350);return p.textContent('#vt-msg')}
  await loja('w_alchemist');assert.match(await linha('5 poções de vida'),/−22 ouro/);await igual()
+ assert.match(await linha('Poção de mana'),/Poção de mana na mochila/);await igual()
  await p.click('#vt-close');await loja('w_enchanter');assert.match(await linha('Amuleto'),/na mochila/);await igual()
  await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold;assert.match(await linha(/Ferro ritual/i),/Venda de Ferro ritual/i);assert((await tela()).gold>ouro);await igual()
  await p.click('#vt-close');const g=(await tela()).gold
  assert.match(await p.evaluate(()=>rupteryaRPG.change('upgrade','weapon')),/Forja/);const t=await tela();assert.equal(t.equipment.weapon,'espada-da-vigilia~1');assert.equal(t.gold,g-20)
  assert.match(await p.evaluate(()=>rupteryaRPG.change('buy','pocao-de-mana')),/na mochila/);await igual()
+ // Tecla G: o servidor tira uma Poção de Mana da mochila e a mana sobe.
+ const manas=async()=>(await tela()).bag.filter(i=>i==='pocao-de-mana').length,antes=await manas()
+ await p.evaluate(()=>{p.mp=5;updateUI()});await p.keyboard.press('g');await p.waitForTimeout(800)
+ assert.equal(await manas(),antes-1);assert(await p.evaluate(()=>p.mp>=50))
 })
 caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
  await p.evaluate(()=>{place(p,32,24);Frontier.go(1)});await zona(1);await p.waitForTimeout(500);await p.evaluate(()=>RHUNT.ligar())
