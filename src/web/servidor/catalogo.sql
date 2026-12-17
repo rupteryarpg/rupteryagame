@@ -363,7 +363,7 @@ insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo)
 ('dwarf','a',0,0.88,1),
 ('dwarf','q',14,4,1.9),
 ('dwarf','e',18,8,1.35),
-('dwarf','r',20,12,0),
+('dwarf','r',20,12,0.9),
 ('dwarf','f',42,24,3.1),
 ('clerig','a',0,0.9,1),
 ('clerig','q',14,4,1.85),

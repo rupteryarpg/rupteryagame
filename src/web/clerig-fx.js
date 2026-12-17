@@ -1,10 +1,9 @@
 // Clériga · Q Lança de luz, E Prece de cura, R Solo sagrado, F Milagre da aurora.
 // A ficha (custo, recarga e texto) fica em arts.js → book.clerig. Aqui está o que executa.
+// Os desenhos vêm de pvfx-fx.js → RPArte.clerig.
 // Aliados: o gesto chega pelo servidor e cada cliente aplica a própria cura. Ninguém altera a vida de outro jogador.
 window.RPClerig=(()=>{
 'use strict';
-for(const [key,a] of Object.entries(HOLY)){OL.magic[key]=a;const im=OL.art[key]=new Image();im.src=a.src}
-const icons=new Image();icons.src=HOLY_ICONS;
 const RULES={
  q:{release:.222,mult:1.85,heal:.04},
  e:{delay:.34,heal:.18,reach:4,cd:9},
@@ -21,7 +20,7 @@ function muzzle(m){
 }
 let jobs=[],zones=[],lances=[],owner=null;
 const heard=new Map(),remoteMotion=new Map();
-const emit=(name,x,y,scale=1,opt={})=>window.RPOlympFX.emit(name,x,y,scale,opt);
+const arte=()=>window.RPArte.clerig;
 const later=(wait,fn)=>jobs.push({at:worldTime+wait,hero:p,fn});
 const cellOf=o=>center(Math.floor(o.x/32),Math.floor(o.y/32));
 const inside=(o,v,r)=>Math.hypot(Math.floor(v.x/32)-o.gx,Math.floor(v.y/32)-o.gy)<=r+.25;
@@ -33,34 +32,22 @@ function heal(part){
 }
 function smite(o,r,mult){
  for(const m of monsters)if(!m.dead&&!m.passive&&!m.returning&&inside(o,m,r)&&RPCombat.clear(o,m)){
-  damageMob(m,Armory.spellDamage()*mult);emit('holy-hit',m.x,m.y-18,.5,{duration:.42})
+  damageMob(m,Armory.spellDamage()*mult);arte().toque(m.x,m.y-18,mult>1?1.2:.8,m.x<o.x?-1:1)
  }
 }
-const blessed=(v,delay=0)=>{
- emit('holy-prayer',v===p?0:v.x,v===p?0:v.y,1,{delay,...(v===p?{follow:p}:{})})
-};
-const crown=(sec,delay=0)=>emit('holy-halo',0,-49,1,{follow:p,delay,life:sec,duration:1});
+// `espera` é quando a cura cai; a coluna começa antes para o clarão bater junto.
+const blessed=(v,espera=0)=>arte().cura(v===p?{x:0,y:0}:v,v===p?p:null,espera);
+const crown=(sec,delay=0)=>arte().redoma(p,sec,delay);
 // Só o visual. Serve ao próprio jogador e aos que estão por perto.
 function show(k,o){
  const side=o.flip?-1:1;
  if(k==='a'||k==='q'){
   const d=o.facing||{dx:side,dy:0},far=k==='q'?176:96,to={x:o.x+d.dx*far,y:o.y+d.dy*far-21};
   const time=far/340;
-  emit('holy-lance',o.x+side*STAFF.x,o.y-STAFF.y,k==='q'?.9:.6,{delay:STAFF.at,to,duration:time,angle:Math.atan2(d.dy,d.dx)});
-  emit('holy-hit',to.x,to.y,k==='q'?.95:.55,{delay:STAFF.at+time});
- }else if(k==='e')emit('holy-wave',o.x,o.y,.62,{floor:true,delay:RULES.e.delay-.08,duration:.7});
- else if(k==='r'){
-  const at=RULES.r.delay,end=at+RULES.r.life;
-  emit('holy-rose-in',o.x,o.y,1,{floor:true,delay:at-.1});
-  emit('holy-rose',o.x,o.y,1,{floor:true,delay:at+.32,life:RULES.r.life-.32});
-  emit('holy-motes',o.x,o.y,1,{delay:at+.3,life:RULES.r.life-.3});
-  emit('holy-rose-out',o.x,o.y,1,{floor:true,delay:end});
- }else if(k==='f'){
-  const at=RULES.f.delay;
-  emit('holy-wings',o.x,o.y,1,{floor:true,delay:at-.12});
-  emit('holy-wave',o.x,o.y,1,{floor:true,delay:at});
-  emit('holy-pillar',o.x,o.y,1,{delay:at-.14});
- }
+  arte().lanca({x:o.x+side*STAFF.x,y:o.y-STAFF.y},to,time,k==='q',STAFF.at)
+ }else if(k==='e')arte().cura(o,null,RULES.e.delay);
+ else if(k==='r')arte().solo(o,RULES.r.delay,RULES.r.life);
+ else if(k==='f')arte().milagre(o,RULES.f.delay)
 }
 function cast(k,m){
  const o=cellOf(p),r=RULES[k];
@@ -76,7 +63,7 @@ function cast(k,m){
  action(p,'heal',MOTION[k]);show(k,{x:p.x,y:p.y,flip:p.flip});
  if(k==='e'){
   for(const v of window.RPWorld?.allies?.()||[])if(tileDistance(p,v)<=r.reach)blessed(v,r.delay);
-  later(r.delay,()=>{heal(r.heal);blessed(p)});
+  later(r.delay,()=>heal(r.heal));
  }else if(k==='r')zones.push({...o,mine:true,friend:true,next:worldTime+r.delay,end:worldTime+r.delay+r.life-.05});
  else{
   for(const v of window.RPWorld?.allies?.()||[])if(tileDistance(p,v)<=r.reach)blessed(v,r.delay);
@@ -99,8 +86,9 @@ function receive(v,friend){
  const o=cellOf(v);
  if(k==='r'){zones.push({...o,mine:false,friend:true,next:worldTime+r.delay,end:worldTime+r.delay+r.life-.05});return}
  if(tileDistance(p,v)>r.reach)return;
+ blessed(p,r.delay);
  later(r.delay,()=>{
-  heal(r.heal);blessed(p);
+  heal(r.heal);
   if(r.guard){p.guard=Math.max(p.guard||0,worldTime+r.guard);crown(r.guard,.1)}
  })
 }
@@ -128,5 +116,5 @@ function tick(){
 }
 const up=update;update=function(dt){up(dt);if(p)tick()};
 window.addEventListener('rp-hunt-travel',clear);
-return {muzzle,cast,show,receive,pose,tick,clear,icons,rules:RULES,zones:()=>zones.length}
+return {muzzle,cast,show,receive,pose,tick,clear,rules:RULES,zones:()=>zones.length}
 })();

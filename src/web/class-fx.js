@@ -11,9 +11,9 @@ function add(kind,id,x,y,size,duration,delay=0,extra={}){if(effects.length>=100)
 function aim(actor,m){const d=actor.facing||{dx:actor.flip?-1:1,dy:0};return m&&!m.dead?{x:m.x,y:m.y-17}:{x:actor.x+d.dx*64,y:actor.y+d.dy*64-17}}
 function legacyFrame(c,kind,id,f,x,y,size){const a=sheets[kind];if(!a?.im.complete||!a.im.naturalWidth)return;c.save();c.imageSmoothingEnabled=false;if(id==='dwarf')c.filter='saturate(.45)';c.drawImage(a.im,Math.min(a.n-1,Math.max(0,f))*32,0,32,32,Math.round(x-size/2),Math.round(y-size/2),size,size);c.restore()}
 // PVFX Foundry 1.4. All frames are read through the original pivots and frame indices.
-function spriteFx(c,name,f,x,y,scale,angle=0){
+function spriteFx(c,name,f,x,y,scale,angle=0,flip=false){
  const a=OL.magic[name],im=OL.art[name],xy=a.xy[f];if(!xy||!im?.naturalWidth)return;
- c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);
+ c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));if(angle)c.rotate(angle);if(flip)c.scale(-1,1);
  c.drawImage(im,xy[0],xy[1],a.w,a.h,-Math.round(a.ax*scale),-Math.round(a.ay*scale),Math.round(a.w*scale),Math.round(a.h*scale));c.restore()
 }
 function emit(sheet,x,y,scale=1,options={}){
@@ -23,12 +23,14 @@ function emit(sheet,x,y,scale=1,options={}){
 }
 function drawPx(c,e,now){
  if(now<e.start||now>=e.until||e.follow?.dead||(e.local&&e.follow!==p))return;
+ if(e.desenha){c.save();if(e.alfa)c.globalAlpha*=e.alfa;e.desenha(c,e,now);c.restore();return}
  const t=(now-e.start)/e.duration,n=OL.magic[e.sheet].n,f=(e.ritmo?Math.floor((now-e.start)*1000/e.ritmo)+(e.fase||0):Math.floor(t*n))%n;
  const follow=e.follow?.tracked||e.follow;
  if(follow?.hp<=0||(e.follow&&'tracked' in e.follow&&!e.follow.tracked))return;
  if(e.frenzy&&e.local&&!(p.vkFrenzy>now))return;
- const x=follow?(follow.rx??follow.x)+e.x:e.to?e.x+(e.to.x-e.x)*t:e.x;
- const y=follow?(follow.ry??follow.y)+e.y:e.to?e.y+(e.to.y-e.y)*t:e.y;
+ const lugar=e.onde?.();if(e.onde&&!lugar)return;
+ const x=lugar?lugar[0]:follow?(follow.rx??follow.x)+e.x:e.to?e.x+(e.to.x-e.x)*t:e.x;
+ const y=lugar?lugar[1]:follow?(follow.ry??follow.y)+e.y:e.to?e.y+(e.to.y-e.y)*t:e.y;
  if(e.shield){
   // Back shell and a narrow lip in front of the boots, both using the same pivot.
   c.save();
@@ -40,16 +42,19 @@ function drawPx(c,e,now){
  }else if(e.frenzy){
   c.save();c.globalAlpha*=Math.min(1,(now-e.start)/.065,(e.until-now)/.2);
   spriteFx(c,e.sheet,f,x,y,e.scale);c.restore()
- }else spriteFx(c,e.sheet,f,x,y,e.scale,e.angle)
+ }else if(e.alfa||e.some){
+  c.save();c.globalAlpha*=(e.alfa||1)*(e.some?Math.min(1,(e.until-now)/e.some):1);spriteFx(c,e.sheet,f,x,y,e.scale,e.angle,e.flip);c.restore()
+ }else spriteFx(c,e.sheet,f,x,y,e.scale,e.angle,e.flip)
 }
-const TIRO={clerig:['holy-lance','holy-lance',1,.67]};
+const TIRO={clerig:['luz-orbe','luz-orbe',1.5,.9],pyro:['pyro-bola','pyro-bola',1.1,.6],mage:['arc-missil','arc-missil',1,.8]};
 function drawProjectile(c,s,id){
- if(!TIRO[id])return;// os magos soltam o próprio rastro em magos-fx.js
- const t=TIRO[id],name=t[s.rpQ?0:1],a=OL.magic[name];
- spriteFx(c,name,Math.floor(s.life*1000/a.ms)%a.n,0,0,t[s.rpQ?2:3])
+ const t=TIRO[id],name=t[s.rpQ?0:1],a=OL.magic[name];if(Math.abs(s.angle||0)>1.58)c.scale(1,-1);// para a esquerda, não fica de cabeça para baixo
+ // Nasce pequeno na mão e cresce: a cauda não cobre quem lançou.
+ s.nasceu??=worldTime;spriteFx(c,name,Math.floor(s.life*1000/a.ms)%a.n,0,0,t[s.rpQ?2:3]*Math.min(1,.4+(worldTime-s.nasceu)*5))
 }
 function impact(id,x,y,big,ang=0){
- if(id==='clerig')return emit('holy-hit',x,y,big?.95:.55,{duration:big?.62:.44});
+ if(id==='clerig')return RPArte.clerig.impacto(x,y,big,Math.cos(ang)<-.01?-1:1);
+ if(id==='arch')return RPArte.arch.toque(x,y,1,Math.cos(ang)<-.01?-1:1);
  RPMagos.impacto(id,x,y,big,0,ang)
 }
 
@@ -66,21 +71,19 @@ function cast(key,actor,m,options={}){
 }
 // ---- hooks
 function trackShots(){
- if(!p||!isCaster(p.id)){live.clear();return}
+ if(!p||!isCaster(p.id)&&p.id!=='arch'){live.clear();return}
  const now=new Set(shots);
  for(const s of shots)if(!live.has(s))live.set(s,p.id);
  for(const [s,id] of live)if(!now.has(s)){live.delete(s);impact(id,s.tx,s.ty,!!s.rpQ,s.angle||0)}
 }
-const air=samAirFX;samAirFX=function(c){air(c);trackShots();const now=clock();effects=effects.filter(a=>worldTime<a.start+a.duration);for(const a of effects){const t=(worldTime-a.start)/a.duration;if(t<0||t>=1)continue;const x=a.projectile?a.x+(a.to.x-a.x)*t:a.x,y=a.projectile?a.y+(a.to.y-a.y)*t:a.y;legacyFrame(c,a.kind,a.id,a.projectile?3:Math.floor(t*sheets[a.kind].n),x,y,a.size)}fx=fx.filter(e=>now<e.until);for(const e of fx)if(e.layer==='air')drawPx(c,e,now);RPLuz.desenha(c,'ar')};
-if(typeof samGroundFX==='function'){const ground=samGroundFX;samGroundFX=function(c){ground(c);const now=clock();for(const e of fx)if(e.layer==='floor')drawPx(c,e,now);RPLuz.desenha(c,'chao')}}
+const air=samAirFX;samAirFX=function(c){air(c);trackShots();const now=clock();effects=effects.filter(a=>worldTime<a.start+a.duration);for(const a of effects){const t=(worldTime-a.start)/a.duration;if(t<0||t>=1)continue;const x=a.projectile?a.x+(a.to.x-a.x)*t:a.x,y=a.projectile?a.y+(a.to.y-a.y)*t:a.y;legacyFrame(c,a.kind,a.id,a.projectile?3:Math.floor(t*sheets[a.kind].n),x,y,a.size)}fx=fx.filter(e=>now<e.until);for(const e of fx)if(e.layer==='air')drawPx(c,e,now)};
+if(typeof samGroundFX==='function'){const ground=samGroundFX;samGroundFX=function(c){ground(c);const now=clock();for(const e of fx)if(e.layer==='floor')drawPx(c,e,now)}}
 if(!window.rpAlphaTick){
  const a=attack;attack=function(){const ok=a();if(ok&&p&&(p.id==='mage'||p.id==='pyro'))RPMagos.mao(p,false);return ok};
 }
-// @include clerig-art.js
+// @include pvfx-art.js
+// @include pvfx-fx.js
 // @include clerig-fx.js
-// @include luz-fx.js
-// @include guerreiros-luz.js
-// @include magos-luz.js
 // @include magos-fx.js
 const oldSelect=selectClass;selectClass=function(i,announce){effects=[];fx=[];live.clear();return oldSelect(i,announce)};
 window.RPClassFX={clear(){effects=[];fx=[];live.clear()},teleport(x,y){emit('teleport-in',x,y,1.12,{duration:.62})},cast,drawProjectile,available,ready:()=>Object.values(sheets).every(x=>x.im.complete&&x.im.naturalWidth>0),count:()=>effects.length+fx.length};

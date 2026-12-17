@@ -15,7 +15,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Chefes de sala e Ecos | [salas.js](salas.js), [ecos.js](ecos.js) e [eco-painel.js](eco-painel.js) | [eco-itens.js](eco-itens.js) e [salas.sql](servidor/salas.sql) |
 | Criatura ou boss | [game.js](game.js) → `MOB_TYPES`, `RPBestiary`, `syncMaps` | [arts.js](arts.js) → `tune`, `npc` |
 | Itens, equipamento, loot ou mochila | [armory.js](armory.js) → `entries`, `starting`, `slots` | [rpg-system.js](rpg-system.js) → `equip`, `drop`, [inventory.js](inventory.js) |
-| Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [luz-fx.js](luz-fx.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |
+| Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [pvfx-fx.js](pvfx-fx.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |
 | Música, ataque, passos ou asas | [audio.js](audio.js) → `tracks`, `scene`, `cues`, `catalog` | [Ordem das amostras](audio-order.json) |
 | Login, multiplayer, grupo ou casas online | [world-online.js](world-online.js) → `signIn`, `join`, `rpc`, `partyRequest`, `rpHomes` | [world-profile.js](world-profile.js) → `rpAccount` |
 | Regras do servidor: XP, ouro, saque, loja, forja, dano | [autoridade.sql](servidor/autoridade.sql) → `jogo_command`, `premiar`, `registrar_usos`, `fazer_ficha` | [catalogo.sql](servidor/catalogo.sql), gerado por [gerar-catalogo.cjs](servidor/gerar-catalogo.cjs), e [habilidades.json](servidor/habilidades.json) |
@@ -32,10 +32,10 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Knight · `glad` | Corte em arco | Grito de desafio | Carga de escudo | Redemoinho de aço |
 | Centurião · `cent` | Golpe de escudo | Grito de desafio | Muralha | Marcha da legião |
 | Arqueiro · `arch` | Flecha perfurante | Salto para trás | Leque de flechas | Chuva de flechas |
-| Anão Guerreiro · `dwarf` | Fende-rocha | Avanço da forja | Pele de granito | Ruptura da montanha |
+| Anão Guerreiro · `dwarf` | Martelo da forja | Pedregulho | Fornalha | Erupção |
 | Samurai · `sam` | Iaijutsu duplo | Corrida veloz | Ruptura da terra | Lua partida |
-| Arcanista · `mage` | Lança de prisma | Passo astral | Chuva de estrelas | Rasgo no vazio |
-| Pyromancer · `pyro` | Cometa | Passo de brasas | Sopro do dragão | Voo da fênix |
+| Arcanista · `mage` | Raio arcano | Passo astral | Jardim de cristal | Vórtice do vazio |
+| Pyromancer · `pyro` | Cometa | Passo de brasas | Sopro do dragão | Chuva de meteoros |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
 | Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
 
@@ -49,7 +49,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | `sam` | Q/E/R em [game.js](game.js) → `samCast`, `samCells`, `samHitCells`, `updateSam`. F em [arts.js](arts.js) → `cast` | `samCast` define os próprios objetos `cost` e `cool`. Confira `samLock`, deslocamento e eventos atrasados. |
 | `mage` e `pyro` | Ficha em [arts.js](arts.js) → `book`. Execução em [magos-fx.js](magos-fx.js) → `RULES`, `cast`, `show`, `tick` | Os números ficam em `RULES` e o texto em `book`. Mudou dano? Atualize [servidor/habilidades.json](servidor/habilidades.json), rode `npm run catalogo` e aplique no banco. Teste: `servidor/teste/magos.cjs`. |
 | `viking` | [viking-fx.js](viking-fx.js) → `KIT`, `vikingSkill`, `throwAxe`, `tickAxes`, `startFury`, `bleed` | A passiva depende da vida e do tempo de recarga. Verifique também `remoteCast` e `lateInstall`. |
-| `clerig` | Ficha em [arts.js](arts.js) → `book.clerig`. Execução em [clerig-fx.js](clerig-fx.js) → `RULES`, `cast`, `show`, `receive`, `tick` | Os números ficam em `RULES` e o texto em `book`. A cura de aliados parte do gesto recebido em [world-online.js](world-online.js) → `poseAction`. Cada cliente cura só o próprio personagem. Folhas em [clerig-art.js](clerig-art.js), sprites em [sprites-clerig.js](sprites-clerig.js). O servidor precisa de [clerig.sql](servidor/clerig.sql). |
+| `clerig` | Ficha em [arts.js](arts.js) → `book.clerig`. Execução em [clerig-fx.js](clerig-fx.js) → `RULES`, `cast`, `show`, `receive`, `tick` | Os números ficam em `RULES` e o texto em `book`. A cura de aliados parte do gesto recebido em [world-online.js](world-online.js) → `poseAction`. Cada cliente cura só o próprio personagem. Desenhos em [pvfx-fx.js](pvfx-fx.js) → `RPArte.clerig`, sprites em [sprites-clerig.js](sprites-clerig.js). O servidor precisa de [clerig.sql](servidor/clerig.sql). |
 
 ### Exemplo completo · mudar a Chuva de flechas
 
@@ -58,7 +58,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 3. Se a cadência mudar, sincronize o marcador `fx('seal', …)`, os atrasos de `fx('arrow', …)` e [audio.js](audio.js) → `cues.arch.f`. Confirme o ícone `rain` em [ability-ui.js](ability-ui.js) → `glyph`.
 4. Teste a 7 e 8 SQMs, com parede, mana insuficiente, recarga em andamento e mais de um alvo. Confira o texto no lobby e na barra. Em uma sessão de teste online, verifique a confirmação de morte e a recompensa apenas uma vez.
 
-Os efeitos de magos e guerreiros são partículas, sem folha pronta. [luz-fx.js](luz-fx.js) é o motor (`RPLuz`), no molde do PolyFX do jogo 3D: `P` solta um grão, `efeito` cuida do que dura, e `explosao`, `corte`, `impacto`, `raio`, `rachadura`, `poeira` e `pedras` são as peças prontas. Os desenhos ficam em [magos-luz.js](magos-luz.js) (fogo e arcano) e [guerreiros-luz.js](guerreiros-luz.js) (Cavaleiro em aço, Anão em pedra e brasa, Viking em trovão e fúria). Mudar o desenho ali não mexe em dano. Regras da casa: cada classe com a sua matéria, sem círculo no chão, miolo claro e pouco volume. O Samurai mantém os efeitos próprios. O som fica em `cues` de [audio.js](audio.js).
+Os efeitos de todas as classes, menos o Samurai, usam a arte do [PVFX Foundry](https://pvfx.deimos.studio), CC0. A escolha das folhas, os cortes de quadros e as cores ficam em [arte/pvfx.py](arte/pvfx.py): baixe o pacote 1.0.0, edite a lista `L` e rode `python3 -I arte/pvfx.py /pasta/do/pacote`, que regrava `pvfx-art.js`. Onde, quando e para que lado cada folha toca fica em [pvfx-fx.js](pvfx-fx.js) → `RPArte`. Regras da casa: todo efeito vira para o lado do ataque, cada classe com as suas folhas e o mínimo de círculo no chão. O Samurai mantém os dele, que são da mesma coleção. O som fica em `cues` de [audio.js](audio.js).
 
 ### Do comando à recompensa
 

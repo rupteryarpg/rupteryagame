@@ -20,30 +20,30 @@ const book={
  r:S('Leque de flechas',24,9,'Dispara cinco flechas em cone. Cada inimigo é atingido apenas uma vez.','175% de dano · até 6 SQMs','fan'),
  f:S('Chuva de flechas',45,23,'Marca o chão sob o alvo e lança três salvas em um raio de 2 casas.','3 × 120% de dano · alcance de 7 SQMs','rain')},
  dwarf:{
- q:S('Fende-rocha',14,4,'Varre a frente com o machado e fende o chão em cone até 3 SQMs.','190% de dano físico · atordoa por 1,1 s','axe'),
- e:S('Avanço da forja',18,8,'Avança até 2 SQMs, acerta os adjacentes e provoca os inimigos em até 2 SQMs por 3 s.','135% de dano · −66% de dano recebido por 2 s','dash'),
- r:S('Pele de granito',20,12,'Endurece a armadura para segurar a linha de frente.','Cura 12% da vida · −66% de dano por 4 s','wall'),
- f:S('Ruptura da montanha',42,24,'Salta e golpeia o chão, erguendo uma onda de rochas em cone até 4 SQMs. Cada inimigo é atingido uma vez.','310% de dano físico · atordoa por 2 s','quake')},
+ q:S('Martelo da forja',14,4,'Desce o machado com peso de martelo sobre as três casas à frente.','190% de dano físico · atordoa por 1,1 s','d-martelo'),
+ e:S('Pedregulho',18,8,'Arranca uma pedra do chão e arremessa no alvo. Quem é atingido larga o que faz e vem até você.','135% de dano em 1 SQM · até 5 SQMs · provoca por 3 s','d-pedra'),
+ r:S('Fornalha',20,12,'A armadura esquenta e o chão cospe lava nas oito casas ao redor.','Cura 12% da vida · −66% de dano por 4 s · 90% de dano em 1 SQM','d-forja'),
+ f:S('Erupção',42,24,'Salta e racha o chão. Lava e rocha sobem em ondas, de dentro para fora.','310% de dano físico · raio de 3 SQMs · atordoa por 2 s','d-erupcao')},
  sam:{
  q:S('Iaijutsu duplo',15,3.8,'Executa dois cortes rápidos na direção escolhida.','2 × 95% de dano · até 2 SQMs','cut'),
  e:S('Corrida veloz',22,7,'Avança até 3 casas na direção do movimento.','−66% de dano por 0,65 s','dash'),
  r:S('Ruptura da terra',40,13,'Abre uma fissura em linha reta com a katana.','315% de dano · até 5 SQMs','line'),
  f:S('Lua partida',42,22,'Executa cinco cortes cruzados sobre a área do alvo, em um raio de 1,5 casa.','5 × 75% de dano · alcance de 3 SQMs','moon')},
  mage:{
- q:S('Lança de prisma',15,3.8,'Dispara uma lança de luz. Ao acertar ela se parte, e dois raios saltam para os monstros vizinhos.','205% do poder mágico · 60% em até 2 vizinhos · até 7 SQMs','a-lanca'),
- e:S('Passo astral',22,7,'O corpo vira pontos de luz e ressurge 2 casas atrás, com três luzes girando em volta.','−66% de dano recebido por 1,2 s','a-passo'),
- r:S('Chuva de estrelas',40,13,'Estrelas finas caem do céu ao redor do alvo e prendem quem está no meio.','275% do poder mágico · lentidão por 2 s · raio de 3 SQMs','a-chuva'),
- f:S('Rasgo no vazio',50,20,'Rasga o ar sobre o alvo. O vazio puxa os monstros próximos e fecha num estalo.','Puxa em até 3 SQMs por 1,5 s · 260% de dano em 1 SQM','a-rasgo')},
+ q:S('Raio arcano',15,3.8,'Um raio contínuo liga o cajado ao alvo. Do impacto saltam duas faíscas para os monstros vizinhos.','205% do poder mágico · 60% em até 2 vizinhos · até 7 SQMs','a-raio'),
+ e:S('Passo astral',22,7,'Some numa coluna de luz e ressurge 2 casas atrás, dentro de uma redoma que se quebra no fim.','−66% de dano recebido por 1,2 s','a-passo'),
+ r:S('Jardim de cristal',40,13,'Cristais rompem o chão ao redor do alvo e prendem quem está no meio.','275% do poder mágico · lentidão por 2 s · raio de 3 SQMs','a-cristal'),
+ f:S('Vórtice do vazio',50,20,'Abre um vórtice sobre o alvo. Ele puxa os monstros próximos e implode.','Puxa em até 3 SQMs por 1,5 s · 260% de dano em 1 SQM','a-vortice')},
  pyro:{
  q:S('Cometa',15,3.8,'Arremessa uma bola de fogo que explode no alvo e o deixa queimando.','175% do poder mágico · queima 15% por 3 vezes · até 7 SQMs','p-cometa'),
  e:S('Passo de brasas',22,7,'Some num redemoinho de fogo, recua 2 casas e deixa o caminho em chamas.','−66% de dano recebido por 1,2 s · 30% de dano a cada 0,8 s no rastro','p-passo'),
  r:S('Sopro do dragão',40,13,'Baforada em leque na direção do alvo. Bom para quem vem em fila atrás de você.','275% do poder mágico · leque de 5 SQMs','p-sopro'),
- f:S('Voo da fênix',50,20,'Uma fênix se ergue, atravessa tudo em linha reta e deixa o chão queimando por 3 s.','320% de dano · faixa de 3 por 7 SQMs · 35% a cada 0,7 s no chão','p-fenix')},
+ f:S('Chuva de meteoros',50,20,'Meteoros caem sobre o alvo e sobre quem estiver perto dele. O chão fica queimando por 3 s.','320% de dano · raio de 2 SQMs · 35% a cada 0,7 s no chão','p-meteoro')},
  clerig:{
- q:S('Lança de luz',14,4,'Dispara uma lança sagrada. Ao acertar, parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','ray'),
- e:S('Prece de cura',26,9,'Ergue o cajado e cura a Clériga e os aliados da party por perto.','Cura 18% da vida máxima · até 4 SQMs','prayer'),
- r:S('Solo sagrado',38,14,'Abre uma rosácea de luz no chão por 5 s. Quem é da party se cura dentro dela e os inimigos queimam.','Cura 3% da vida por segundo · 45% de dano por segundo · raio de 2 SQMs','rose'),
- f:S('Milagre da aurora',50,28,'Abre as asas da aurora. Cura a party, protege todos e fere os inimigos ao redor.','Cura 35% da vida até 7 SQMs · −66% de dano por 4 s · 220% de dano em 2 SQMs','dawn')},
+ q:S('Lança de luz',14,4,'Dispara uma centelha que chama um feixe do céu sobre o alvo. Parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','s-lanca'),
+ e:S('Prece de cura',26,9,'Ergue o cajado e cura a Clériga e os aliados da party por perto.','Cura 18% da vida máxima · até 4 SQMs','s-prece'),
+ r:S('Solo sagrado',38,14,'Acende luzes sagradas ao redor por 5 s. Quem é da party se cura dentro dela e os inimigos queimam.','Cura 3% da vida por segundo · 45% de dano por segundo · raio de 2 SQMs','s-solo'),
+ f:S('Milagre da aurora',50,28,'A aurora desce sobre a Clériga. Cura a party, protege todos e fere os inimigos ao redor.','Cura 35% da vida até 7 SQMs · −66% de dano por 4 s · 220% de dano em 2 SQMs','s-milagre')},
  viking:{
  q:S('Runa do Trovão',20,8,'Consome 5% da vida máxima e eletrifica o machado por 30 s. Renovar não acumula o efeito.','+30% de dano nos ataques básicos','line'),
  e:S('Frenesi',25,14,'Acelera os ataques básicos por 6 segundos.','+45% de velocidade de ataque','dash'),
@@ -91,13 +91,13 @@ function fx(key,o,life=.4,opt={}){
  if(effects.length>=150)effects.shift();
  effects.push({key,x:o.x,y:o.y,start:worldTime+(opt.delay||0),life,...opt})
 }
-// Quem bate de perto usa os impactos de guerreiros-luz.js.
-const luz=id=>id==='glad'||id==='dwarf'||id==='cent'||id==='viking';
+// O impacto de cada classe fica em pvfx-fx.js.
+const luz=id=>['glad','dwarf','cent','viking','arch'].includes(id);
 function hit(v,n,stun=0,forca=1){
  if(!valid(v))return;
  damageMob(v,n);
  if(stun&&!v.dead){v.stun=Math.max(v.stun||0,worldTime+stun);v.bite=v.wind=null;v.pendingHit=0}
- if(luz(p.id))RPGuerreirosLuz.bate(p.id,v,forca,p);else fx('spark',v,.27,{tone:palette[p.id]})
+ if(luz(p.id))RPArte.bate(p.id,v,forca,p);else fx('spark',v,.27,{tone:palette[p.id]})
 }
 function area(o,test,mult,stun=0,seen=null){
  const n=baseDamage()*mult;
@@ -107,30 +107,21 @@ function area(o,test,mult,stun=0,seen=null){
 }
 function guard(sec){p.guard=Math.max(p.guard||0,worldTime+sec)}
 function shout(o){
- RPGuerreirosLuz.glad.e(p);
+ RPArte.glad.e(p);
  guard(3);let count=0;
  for(const m of monsters){
   if(D(o,m)>5||!valid(m)||!clear(o,m)||window.RPWorld?.mirror(m))continue;
   m.aggro=true;m.nextPath=0;m.route=[];m.tauntUntil=worldTime+5;m.taunter=p;
   m.wind=m.bite=null;m.pendingHit=0;m.actionEnd=worldTime;
-  later(.37,()=>{if(valid(m))RPGuerreirosLuz.glad.alvo(m)});fx('alert',m,.84,{follow:m,delay:.37});count++
+  fx('alert',m,.84,{follow:m,delay:.37});count++
  }
  float(p.x,p.y-55,'Provocação · '+count,'#ffd57a')
 }
 
- // Grid-space cone, eight possible headings. Each wave tests the same SQMs as the cracks.
+ // Cone na grade, nas oito direções. O Sopro do dragão usa este teste.
  function insideFan(o,d,v,reach){
   const x=v.gx-o.gx,y=v.gy-o.gy,depth=x*d.dx+y*d.dy;
   return depth>0 && Math.max(Math.abs(x),Math.abs(y))<=reach && Math.abs(x*d.dy-y*d.dx)<=depth
- }
- function earthSight(o,v){
-  const n=D(o,v),dx=v.gx-o.gx,dy=v.gy-o.gy;
-  for(let i=1;i<=n;i++){
-   const x=o.gx+Math.sign(dx)*Math.round(Math.abs(dx)*i/n);
-   const y=o.gy+Math.sign(dy)*Math.round(Math.abs(dy)*i/n);
-   if(!walkable(x,y))return false
-  }
-  return true
  }
  function cleave(h){
   const o=point(p),d=h.dir||unit(o,h.m);
@@ -138,92 +129,49 @@ function shout(o){
   hit(h.m,h.damage,0,.9);
   for(const v of monsters)if(v!==h.m&&valid(v)&&front(o,d,v)&&clear(o,v))hit(v,h.damage*.60,0,.6)
  }
- function branch(o,e,big){
-  const dx=e.x-o.x,dy=e.y-o.y,r=Math.hypot(dx,dy);
-  if(r<10)return;
-  RPGuerreirosLuz.dwarf.racha(o.x+dx/r*9,o.y+dy/r*9,e.x,e.y,big)
- }
- function crack(o,d,n,big){
-  const r=big?4:3,edge=[],cell=[];
-  for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++){
-   if(Math.max(Math.abs(i),Math.abs(j))!==n)continue;
-   const u=center(o.gx+i,o.gy+j);
-   if(!insideFan(o,d,u,r)||!earthSight(o,u))continue;
-   const cross=i*d.dy-j*d.dx,dot=i*d.dx+j*d.dy;
-   if(cross===0||big&&Math.abs(cross)===dot){
-    const prev=center(o.gx+Math.round(i*(n-1)/n),o.gy+Math.round(j*(n-1)/n));
-    const src=n===1?o:{x:prev.x-(u.x-prev.x)*.34,y:prev.y-(u.y-prev.y)*.34};
-    branch(src,u,big);
-    if(cross===0||big&&n>=3)edge.push(u)
-   }
-   cell.push(u)
-  }
-  for(const e of edge){
-   if(big){
-    // Stagger the ridges along the centre and the two outer edges.
-    const i=e.gx-o.gx,j=e.gy-o.gy,dot=i*d.dx+j*d.dy,cross=Math.abs(i*d.dy-j*d.dx);
-    if(cross===0||n>=3&&cross===dot)
-     RPOlympFX.emit('earth-spike',e.x,e.y+3,cross===0?.68:.49,{duration:.93,floor:true})
-   }
-   RPGuerreirosLuz.dwarf.onda(e.x,e.y,d,big)
-  }
-  return cell
- }
  function shake(big){
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)samShake={born:worldTime,life:big?.27:.14,amp:big?2.8:1.1}
  }
- function splitEarth(o,d,big,visual=false){
-  const contact=big?.336:.208,r=big?4:3,step=big?.096:.073;
-  if(!visual){
-   p.samLock=worldTime+contact+.055;
-   p.nextAtk=Math.max(p.nextAtk,worldTime+(big?.74:.49));
-   p.pendingHit=null
-  }
-  const seen=new Set();
-  const land=samOffset(o,d,28);
-  RPGuerreirosLuz.dwarf.golpe(o,d,big,contact);
-  for(let n=1;n<=r;n++)later(contact+(n-1)*step,()=>{
-   if(n===1){
-    RPGuerreirosLuz.dwarf.chao(land.x,land.y,d,big);
-    if(!visual)shake(big)
-   }
-   const wave=crack(o,d,n,big);
-   if(visual)return;
-   for(const v of monsters){
-    if(!valid(v)||seen.has(v)||!wave.some(a=>same(a,v)))continue;
-    seen.add(v);
-    hit(v,baseDamage()*(big?3.1:1.9),big?2:1.1,big?1.4:1.1);
-    if(!v.dead){
-     v.actionEnd=worldTime;
-     v.route=[];v.nextPath=v.stun;
-     float(v.x,v.y-((v.cfg.bar||41)+10),big?'Atordoado · 2 s':'Atordoado','#ffe18c')
-    }
-   }
-  })
+ // ───────── Anão: forja e vulcão. `visual` desenha para os outros jogadores, sem dano.
+ const G=()=>window.RPArte;
+ function trava(contato){p.samLock=worldTime+contato+.055;p.nextAtk=Math.max(p.nextAtk,worldTime+contato+.3);p.pendingHit=null}
+ function atordoa(v,n,seg,forca){hit(v,n,seg,forca);if(valid(v)){v.actionEnd=worldTime;v.route=[];v.nextPath=v.stun;float(v.x,v.y-((v.cfg.bar||41)+10),'Atordoado','#ffe18c')}}
+ function martelo(o,d,visual){
+  G().dwarf.q(visual||p,d);if(visual)return;trava(.18);
+  later(.18,()=>{shake(false);for(const v of monsters)if(valid(v)&&front(o,d,v)&&clear(o,v))atordoa(v,baseDamage()*1.9,1.1,1.1)})
  }
- function bastion(o,d){
-  dash(p,d.dx,d.dy,2);const end=point(p);RPBestiary.dash(p,o,end);
-  guard(2);p.samLock=worldTime+.23;p.pendingHit=null;
-  RPGuerreirosLuz.dwarf.e(o,end,d);
-  later(.2,()=>{
-   area(end,m=>D(end,m)===1,1.35);
-   let num=0;
-   for(const v of monsters){
-    if(!valid(v)||D(end,v)>2||!clear(end,v)||window.RPWorld?.mirror(v))continue;
-    v.aggro=true;v.taunter=p;v.tauntUntil=worldTime+3;v.nextPath=0;
-    v.wind=v.bite=null;v.pendingHit=0;v.actionEnd=worldTime;v.route=[];
-    fx('alert',v,.70,{follow:v,tone:'gold'});num++
-   }
-   if(num)float(p.x,p.y-53,'Provocação · '+num,'#ffcf74')
-  })
+ function pedregulho(o,alvo,visual){
+  const t=G().dwarf.e(visual||p,alvo);if(visual)return;guard(2);trava(.2);
+  later(t,()=>{shake(false);let num=0;
+   for(const v of monsters){if(!valid(v)||D(alvo,v)>1||!clear(alvo,v))continue;hit(v,baseDamage()*1.35,0,1);if(!valid(v)||window.RPWorld?.mirror(v))continue;
+    v.aggro=true;v.taunter=p;v.tauntUntil=worldTime+3;v.nextPath=0;v.wind=v.bite=null;v.pendingHit=0;v.actionEnd=worldTime;v.route=[];fx('alert',v,.7,{follow:v,tone:'gold'});num++}
+   if(num)float(p.x,p.y-53,'Provocação · '+num,'#ffcf74')})
+ }
+ const ANEL=n=>{const l=[];for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)if(Math.max(Math.abs(x),Math.abs(y))===n)l.push([x,y]);return l};
+ const casas=(o,n)=>ANEL(n).map(([x,y])=>center(o.gx+x,o.gy+y)).filter(c=>walkable(c.gx,c.gy)&&clear(o,c));
+ function fornalha(o,visual){
+  G().dwarf.r(visual||p,4,casas(o,1).filter((c,i)=>i%2===0||!visual));if(visual)return;guard(4);
+  const cura=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12));p.hp+=cura;float(p.x,p.y-45,'+'+cura,'#86f6a3');
+  later(.28,()=>area(o,v=>D(o,v)===1,.9))
+ }
+ function erupcao(o,visual){
+  const contato=.336;if(!visual)trava(contato);
+  const agenda=visual?G().depois:later;
+  agenda(contato-.06,()=>G().dwarf.f(visual||{...o,flip:p.flip}));
+  for(let n=1;n<=3;n++){
+   const bate=contato+(n-1)*.11;
+   // A lava leva .2 s para subir, então brota antes do golpe. Só parte das casas, para dar para ver os monstros.
+   agenda(Math.max(0,bate-.2),()=>casas(o,n).forEach((c,i)=>{if(n===1?i%2===1:(c.gx*5+c.gy*3+n)%3===0)G().dwarf.onda(o,c,n,i)}));
+   if(!visual)later(bate,()=>{if(n===1)shake(true);for(const v of monsters)if(valid(v)&&D(o,v)===n&&clear(o,v))atordoa(v,baseDamage()*3.1,2,1.3)})
+  }
  }
 
 function cast(k){
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
  if(p.mp<s.cost){notify('Mana insuficiente');return false}
- const need=id==='dwarf'&&k==='q'?3:id==='arch'&&k!=='e'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
- const sight=id==='dwarf'&&(k==='q'||k==='f')?earthSight:clear;
- const aimRange=id==="dwarf"&&k==="f"?4:id==="pyro"&&k==="r"?5:mago(id)?7:need||1;
+ const need=id==='dwarf'&&k==='e'?5:id==='arch'&&k!=='e'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
+ const sight=clear;
+ const aimRange=id==="pyro"&&k==="r"?5:mago(id)?7:need||1;
  let m=valid(target)?target:null;
  if(!m||D(p,m)>aimRange||!sight(p,m))m=monsters.filter(v=>D(p,v)<=aimRange&&valid(v)&&sight(p,v)).sort((a,b)=>D(a,p)-D(b,p))[0]||m;
  if(need&&(!m||D(p,m)>need||!sight(p,m))){notify('Escolha um alvo visível em até '+need+' SQMs');return false}
@@ -235,8 +183,7 @@ function cast(k){
  if(mago(id)){const v=m&&D(p,m)<=aimRange?unit(p,m):null;RPMagos.cast(k,m,v&&(v.dx||v.dy)?v:p.facing&&(p.facing.dx||p.facing.dy)?p.facing:{dx:p.flip?-1:1,dy:0});log(s.name+' utilizada.','good');return true}
  if(k!=='e'||id==='dwarf')action(p,'attack',.46);
  RPFull.play(p,k);
- if(id==='dwarf'&&(k==='q'||k==='f'))splitEarth(o,d,k==='f');
- else if(id==='dwarf'&&k==='e')bastion(o,d);
+ if(id==='dwarf'){if(k==='q')martelo(o,d);else if(k==='e')pedregulho(o,at);else if(k==='r')fornalha(o);else erupcao(o)}
  else if(s===taunt)shout(o);
  else if(id==='sam'){
   fx('seal',at,.91,{tone,size:100});
@@ -247,23 +194,23 @@ function cast(k){
   }
  }else if(id==='arch'){
   if(k==='e'){
-   dash(p,-d.dx,-d.dy,2);guard(1.2);fx('wind',o,.38,{tone,theta:theta+Math.PI})
+   dash(p,-d.dx,-d.dy,2);guard(1.2);RPArte.arch.e(o,d)
   }else if(k==='f'){
-   fx('seal',at,1.3,{tone,size:136});
+   const s=Math.abs(at.x-o.x)>4?Math.sign(at.x-o.x):p.flip?-1:1;
    for(let j=0;j<3;j++){
     for(let n=0;n<9;n++){
      const a=n*2.4+j,r=20*Math.sqrt(n);
      const x=at.x+r*Math.cos(a),y=at.y+r*Math.sin(a);
-     fx('arrow',{x:x-30,y:y-112},.33,{to:{x,y},delay:.08+j*.36+n*.009,tone})
+     if((n+j)%3)RPArte.arch.chuva(x,y,.1+j*.36+n*.014,s)
     }
     later(.45+j*.36,()=>area(at,v=>radius(at,v,2),1.2))
    }
   }else{
-   const ang=Math.atan2(at.y-o.y,at.x-o.x),fan=k==='r',r=fan?6:7;
+   const ang=Math.atan2(at.y-o.y,at.x-o.x),fan=k==='r',r=fan?6:7;if(fan)RPArte.arch.folhas(o,d);
    for(let j=fan?-2:0;j<=(fan?2:0);j++){
     const a=ang+j*.26,dx=Math.cos(a),dy=Math.sin(a),len=r/Math.max(Math.abs(dx),Math.abs(dy));
     let l=0;for(let n=.25;n<=len+.01;n+=.25){if(!walkable(o.gx+Math.round(dx*n),o.gy+Math.round(dy*n)))break;l=n}
-    fx('arrow',o,l*.058,{to:{x:o.x+dx*l*32,y:o.y+dy*l*32},tone})
+    RPArte.arch.tiro(o,{x:o.x+dx*l*32,y:o.y+dy*l*32},l*.058,!fan)
    }
    const seen=new Set();
    for(let j=1;j<=r;j++)later(j*.058/Math.max(Math.abs(Math.cos(ang)),Math.abs(Math.sin(ang))),()=>area(o,v=>{
@@ -272,20 +219,19 @@ function cast(k){
    },fan?1.75:1.95,0,seen))
   }
  }else if(k==='q'){
-  RPGuerreirosLuz[id].q(o,d);
+  RPArte[id].q(p,d);
   later(.18,()=>area(o,v=>front(o,d,v),id==='cent'?1.65:1.95,id==='cent'?1.3:0))
  }else if(id==='glad'&&k==='r'){
   dash(p,d.dx,d.dy,3);const end=point(p);if(D(o,end))p.fullRush={dx:o.x-end.x,dy:o.y-end.y};
-  RPGuerreirosLuz.glad.r(o,end,d);
+  RPArte.glad.r(o,{...end,flip:p.flip},d);
   later(.2,()=>{shake(false);area(end,v=>front(end,d,v),1.45,1.2)})
  }else if(k==='r'){
-  guard(id==='cent'?5:4);RPGuerreirosLuz[id].r(p);if(id==='cent')fx('shield',o,.76,{tone,follow:p});
-  if(id==='dwarf'){const heal=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12));p.hp+=heal;float(p.x,p.y-45,'+'+heal,'#86f6a3')}
+  guard(5);RPArte.cent.r(p);fx('shield',o,.76,{tone,follow:p})
  }else if(id==='glad'){
-  for(let j=0;j<3;j++)later(j*.33,()=>{RPGuerreirosLuz.glad.f(p,j);later(.14,()=>area(point(p),v=>radius(p,v,2),1.15))})
+  for(let j=0;j<3;j++)later(j*.33,()=>{RPArte.glad.f(p,j);later(.14,()=>area(point(p),v=>radius(p,v,2),1.15))})
  }else if(id==='cent'){
   guard(3);const line=samCells(o,d,4,1);
-  RPGuerreirosLuz.cent.f(line.spine,d);
+  RPArte.cent.f(line.spine,d);
   later(.35,()=>area(o,v=>line.cells.some(a=>a.gx===v.gx&&a.gy===v.gy),3.2))
  }
  log(s.name+' utilizada.','good');return true
@@ -483,22 +429,26 @@ function remote(k,o){
  if(o.id==='clerig')return RPClerig.show(k,o);
  if(mago(o.id))return RPMagos.show(k,o);
  if(o.id==='dwarf'){
-  const d=o.facing||{dx:o.flip?-1:1,dy:0};
-  if(k==='q'||k==='f')return splitEarth(center(Math.floor(o.x/32),Math.floor(o.y/32)),d,k==='f',true);
-  if(k==='r')return RPGuerreirosLuz.dwarf.r(o);
-  if(k==='e')return RPGuerreirosLuz.dwarf.e({x:o.x-d.dx*64,y:o.y-d.dy*64},o,d);return
+  if(k==='a')return;
+  const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},c=center(Math.floor(o.x/32),Math.floor(o.y/32)),eu={x:o.x,y:o.y,flip:o.flip};
+  return k==='q'?martelo(c,d,eu):k==='e'?pedregulho(c,{x:o.x+d.dx*112,y:o.y+d.dy*112},eu):k==='r'?fornalha(c,o):erupcao(c,eu)
  }
  if(k==='a'&&o.id!=='cent'&&o.id!=='arch')return;
  const tone=palette[o.id],theta=o.flip?Math.PI:0;
  if(k!=='a'&&(o.id==='glad'||o.id==='cent')){
-  const G=RPGuerreirosLuz,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
+  const G=RPArte,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
   if(k==='e')return G.glad.e(o);if(k==='q')return G[o.id].q(o,d);
-  if(o.id==='glad'){if(k==='r')return G.glad.r({x:o.x-d.dx*96,y:o.y-d.dy*96},o,d);for(let i=0;i<3;i++)RPLuz.efeito({espera:i*.33,dur:.2,tick(){if(!this.foi){this.foi=1;G.glad.f(o,i)}}});return}
+  if(o.id==='glad'){if(k==='r')return G.glad.r({x:o.x-d.dx*96,y:o.y-d.dy*96},o,d);for(let i=0;i<3;i++)G.depois(i*.33,()=>G.glad.f(o,i));return}
   if(k==='r'){G.cent.r(o);return fx('shield',o,.74,{tone})}
   const c=center(Math.floor(o.x/32),Math.floor(o.y/32));return G.cent.f([1,2,3,4].map(i=>center(c.gx+d.dx*i,c.gy+d.dy*i)),d)
  }
- if(o.id==='arch')fx(k==='f'?'seal':'arrow',o,.5,{tone,to:k==='f'?null:{x:o.x+Math.cos(theta)*160,y:o.y}});
- else fx(k==='f'?'quake':k==='r'?'shield':o.id==='dwarf'?'smash':'cut',o,.52,{tone,theta})
+ if(o.id==='arch'){
+  const A=RPArte.arch,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},s=d.dx||(o.flip?-1:1),ang=Math.atan2(d.dy,d.dx);
+  if(k==='e')return A.e({x:o.x-d.dx*64,y:o.y-d.dy*64},d);
+  if(k==='f'){for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(o.x+d.dx*128+r*Math.cos(a),o.y+d.dy*128+r*Math.sin(a),.1+j*.36+n*.014,s)}return}
+  if(k==='r')A.folhas(o,d);const fan=k==='r';for(let j=fan?-2:0;j<=(fan?2:0);j++){const a=ang+j*.26;A.tiro(o,{x:o.x+Math.cos(a)*170,y:o.y+Math.sin(a)*170},.32,k==='q')}return
+ }
+ fx(k==='f'?'quake':k==='r'?'shield':o.id==='dwarf'?'smash':'cut',o,.52,{tone,theta})
 }
 return {cleave,insideFan,tick,cast,custom,book,draw,front,npc,bait,basic,tune,clear,reset,remote,fx}
 })();

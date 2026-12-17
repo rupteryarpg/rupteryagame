@@ -2,7 +2,7 @@
 'use strict';
 const {custom,book}=RPCombat,by=id=>document.getElementById(id);
 const hue={glad:'#ffc15a',cent:'#a4ddff',arch:'#8df294',sam:'#98e7ff',dwarf:'#ff995b',mage:'#c49fff',pyro:'#ff7040',viking:'#ffd56c',clerig:'#ffe27a'};
-const names={glad:'Espada',cent:'Espada e escudo',arch:'Disparo',viking:'Machado',dwarf:'Machado duplo',sam:'Katana',mage:'Estilhaço arcano',pyro:'Brasa',clerig:'Centelha sagrada'};
+const names={glad:'Espada',cent:'Espada e escudo',arch:'Disparo',viking:'Machado',dwarf:'Machado duplo',sam:'Katana',mage:'Míssil arcano',pyro:'Brasa',clerig:'Centelha sagrada'};
 function entry(c,k){
  if(k==='space'&&c.id==='dwarf')return {name:'Machado duplo',text:'O fio largo acerta o alvo e os inimigos nas duas casas adjacentes à frente.',bonus:'100% no alvo · 60% nas laterais · 1 SQM',cd:0,cost:0};
  if(k==='space')return {name:names[c.id]||'Ataque básico',text:'Ataque básico. Selecione um alvo para persegui-lo e atacar automaticamente.',bonus:'Alcance de '+rangeSQM(c)+' SQM · '+(1/c.rate).toFixed(2).replace('.',',')+' ataques/s',cost:0,cd:0};
@@ -24,10 +24,7 @@ function glyph(id,k){
  function arrow(x,y,z){line(x,y,x+z,y-z,hot,2);line(x+z,y-z,x+z-5,y-z,mid,2);line(x+z,y-z,x+z,y-z+5,mid,2);line(x+1,y-4,x+4,y-1,mid,2)}
  rect(0,0,32,32,'#101624');for(let i=14;i>1;i-=3)rect(16-i,16-i,i*2,i*2,base+'11');
  for(let i=0;i<13;i++)rect((i*13+5)%30,(i*7+9)%29,1,1,mid+'90');
- const holy=['ray','prayer','rose','dawn'].indexOf(type);
- if(holy>=0){const im=RPClerig.icons,ink=()=>{c.imageSmoothingEnabled=false;c.drawImage(im,holy*32,0,32,32,0,0,32,32)};if(im.complete&&im.naturalWidth)ink();else im.addEventListener('load',ink,{once:true});return el}
- const magia=window.RPMagos?.icone(type);
- if(magia){el.width=el.height=96;c.drawImage(magia,0,0);return el}
+ const arte=window.RPArte?.icone(type);if(arte){arte.className='rp-glyph';return arte}
  if(type==='axe'){c.imageSmoothingEnabled=false;c.drawImage(imgs.dwarf.idle,70,24,25,29,3,1,26,30)}else if(type==='cry'){
   for(const d of [-1,1])for(let i=0;i<3;i++)for(let a=-.86;a<.87;a+=.06)rect(15+d*(5+4*i)*Math.cos(a),15+(5+4*i)*Math.sin(a),2,2,i?mid:hot);
   rect(14,6,3,12,hot);rect(14,21,3,3,hot)

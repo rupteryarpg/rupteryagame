@@ -260,7 +260,7 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
   // Bate andando, como no Tibia: quem já está lutando segue batendo no alvo enquanto ele estiver ao alcance.
   if(auto&&target)emBriga=target;else if(emBriga&&(emBriga!==target||emBriga.dead||tileDistance(p,emBriga)>10))emBriga=null;
   if(emBriga&&!emBriga.dead&&worldTime>=p.nextAtk&&tileDistance(p,emBriga)<=rangeSQM(p.c)&&!Frontier.sheltered(p))attack();
-  if(keys[' '])attack();if(p.pendingHit&&worldTime>=p.pendingHit.at){let h=p.pendingHit;p.pendingHit=null;if(!h.m.dead&&tileDistance(p,h.m)<=h.range&&RPCombat.clear(p,h.m)){if(h.melee&&tileDistance(p,h.m)<=1){if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPGuerreirosLuz.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}else if(p.c.type==='ranged')projectile(h.m,h.damage,'arrow',p.id==='mage'?costumes.mage:null);else{if(p.id==='dwarf')RPCombat.cleave(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPGuerreirosLuz.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
+  if(keys[' '])attack();if(p.pendingHit&&worldTime>=p.pendingHit.at){let h=p.pendingHit;p.pendingHit=null;if(!h.m.dead&&tileDistance(p,h.m)<=h.range&&RPCombat.clear(p,h.m)){if(h.melee&&tileDistance(p,h.m)<=1){if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}else if(p.c.type==='ranged')projectile(h.m,h.damage,'arrow',p.id==='mage'?costumes.mage:null);else{if(p.id==='dwarf')RPCombat.cleave(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
  }else p.pendingHit=null;
  for(let m of monsters){
   if(window.RPWorld?.mirror(m))continue;if(m.cfg.front){Frontier.think(m,dt);continue}if(m.dead){if(worldTime>=m.respawn)resetMob(m);continue}if(m.passive){if(!m.step&&worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;if(tileDistance(m,m.home)>2){dx=Math.sign(m.home.gx-m.gx);dy=Math.sign(m.home.gy-m.gy)}startStep(m,dx,dy,m.cfg.speed);m.patrolAt=worldTime+2+Math.random()*4}continue}if(regionOf(m)!==regionOf(p)){m.aggro=false;m.pendingHit=0;continue}
@@ -1378,7 +1378,7 @@ const RPFull=window.RPFull=(()=>{
    f=age<release?Math.floor(age/release*4):age<catchTime?4+Math.floor((age-release)/.74*6):10+Math.floor((age-catchTime)/.26*5)
   }else if(dur>0)f=Math.floor(age/dur*n);
   else f=Math.floor(phase*(key==='run'?13:key==='walk'?10:7))%n;
-  if(key==='buffsword'&&f>6&&f<10)f=10;// o clarão da folha dá lugar ao brado de guerreiros-luz.js
+  if(key==='buffsword'&&f>6&&f<10)f=10;// o clarão da folha dá lugar ao brado de pvfx-fx.js
   return {id:actor,k:key,f:clamp(f,0,n-1)}
  }
  function draw(c,id,key,f,x,y,z,flip=false){

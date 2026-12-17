@@ -8,10 +8,10 @@
   const stories={
     glad:['Linha de frente','Espada e escudo','Chame os inimigos para perto, bloqueie a passagem e abra espaço para o grupo. Depois de uma carga, use o redemoinho para atingir os adversários ao redor.'],
     arch:['Ataque à distância','Arco','Escolha um corredor livre para atravessar vários alvos com uma flecha. Recue antes de ser cercado e use uma chuva de flechas contra grupos parados.'],
-    mage:['Controle à distância','Magia arcana','Rasgue o vazio para puxar o grupo até um ponto e chame a chuva de estrelas sobre ele. O passo astral dá espaço para lançar o próximo feitiço.'],
+    mage:['Controle à distância','Magia arcana','Abra o vórtice para puxar o grupo até um ponto e erga o jardim de cristal sobre ele. O passo astral dá espaço para lançar o próximo feitiço.'],
     viking:['Combate corpo a corpo','Machado','Sacrifique um pouco de vida para eletrificar o machado. Combine a runa com ataques rápidos e acompanhe a trajetória de ida e volta do arremesso.'],
-    pyro:['Dano em área','Magia de fogo','Corra com os inimigos atrás e vire com o sopro do dragão quando eles formarem fila. Solte a fênix ao longo do corredor e recue deixando o chão em brasas.'],
-    dwarf:['Defesa e controle','Machado duplo','Quebre o avanço de uma horda com golpes em cone. Provoque os inimigos, recupere vida com a pele de granito e deixe os aliados atacarem em segurança.'],
+    pyro:['Dano em área','Magia de fogo','Corra com os inimigos atrás e vire com o sopro do dragão quando eles formarem fila. Derrube a chuva de meteoros sobre o grupo e recue deixando o chão em brasas.'],
+    dwarf:['Defesa e controle','Machado duplo','Puxe a horda com o pedregulho, feche o box e acenda a fornalha. Quando estiver cercado, a erupção atordoa todos de uma vez.'],
     sam:['Mobilidade','Katana','Acerte o primeiro corte, atravesse a luta com uma corrida e alinhe a katana para atingir vários alvos. Sua técnica final concentra cinco cortes em uma área pequena.'],
     clerig:['Suporte e cura','Cajado sagrado','Fique no meio da party. A prece cura quem está por perto e o solo sagrado segura uma posição. Guarde o milagre para quando o grupo estiver quase caindo.'],
     cent:['Proteção','Espada e escudo','Interrompa uma investida com o escudo e provoque os inimigos que ameaçam seus aliados. Use Muralha para resistir aos golpes enquanto a legião avança.']
