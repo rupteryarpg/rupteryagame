@@ -65,7 +65,9 @@ Para mudar **Meteoro**, procure `F_SKILL.pyro`, `castF` e `tickZones` em [class-
 - **Dano** · [arts.js](arts.js) calcula `area` e chama `hit`. [rpg-system.js](rpg-system.js) redefine `baseDamage`, `damageMob` e `damagePlayer`. `getStats` soma progressão e equipamentos. `calculateDamage` aplica defesas e resistências. Procure a função original e todas as atribuições posteriores ao mesmo nome.
 - **Online** · [world-online.js](world-online.js) → `registerHit` agrega acertos pelo índice e pela geração da criatura. A previsão local mantém pelo menos 1 HP. `worldState` recebe a confirmação do servidor e processa `shares`, `rpClaim`, coleta e estatísticas. PvP tem a operação `hit` e regras próprias no servidor.
 - **Outros jogadores** · `poseAction` em [world-online.js](world-online.js), `RPFull.notePeer` e `RPFull.remote` em [game.js](game.js), `remote` em [arts.js](arts.js). Reproduza o gesto remoto sem contabilizar outro acerto. O F de `mage`, `pyro` e `viking` não passa por `skill`: `noteF` observa a recarga e envia o gesto.
-- **Auto farm** · [hunt.js](hunt.js) → `farmOn`, `escolherAlvo`, `usarHabilidades`, `andarAte`, `pensar`. [battle.js](battle.js) → `nearby`, `options`, `choose`, `next`. Teste a seleção manual e o cancelamento da caça automática.
+- **Auto farm** · [hunt.js](hunt.js) → `farmOn`, `estilo`, `cacar`, `bater`, `usarHabilidades`, `pensar`. O jogador escolhe Kite ou Parado (quem bate de longe) e Fechar box ou Um por vez (corpo a corpo), com a quantidade a juntar. A escolha fica no navegador, por classe.
+- **Movimento de caça** · [tatica.js](tatica.js) decide para onde o bot e os monstros andam. Não desenha nem altera o jogo, para poder rodar num servidor. `MANTEM` lista quem mantém distância, `FOGE` quem foge com pouca vida, `VISAO` e `CASA` a percepção e a perseguição. `CASA` não pode passar de 10 SQMs, limite de `world_command`. Os monstros aplicam isso em [arts.js](arts.js) → `npc`, `mover`. Teste: `test-tatica.cjs`.
+- **Seleção** · [battle.js](battle.js) → `nearby`, `options`, `choose`, `next`. Teste a seleção manual e o cancelamento da caça automática.
 
 <a id="mapas"></a>
 ## 2. Mundo, cidade e editor

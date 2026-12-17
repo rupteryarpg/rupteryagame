@@ -1,3 +1,4 @@
+// @include tatica.js
 /* Rupterya · Rotação pelas quatro clareiras. RAW é a base sem o bônus de série. */
 (function () {
   "use strict";
@@ -123,6 +124,23 @@
     voltando: false,
   };
 
+  // ------------------------------------------------------------------ estilo de caça (kite, box, um por vez)
+  const ESTILOS={
+   longe:{kite:['Kite','Corre com os monstros atrás e bate andando'],parado:['Parado','Bate de longe sem sair do lugar']},
+   perto:{box:['Fechar box','Junta os monstros e luta cercado'],um:['Um por vez','Puxa o mais isolado e evita os outros']}
+  };
+  const MAX_JUNTAR=8,guarda='rp-estilo-caca-v1';
+  let escolhas={};try{escolhas=JSON.parse(localStorage.getItem(guarda)||'{}')||{}}catch{}
+  const familia=()=>rangeSQM(p.c)>1?'longe':'perto';
+  function estilo(){
+    const opcoes=ESTILOS[familia()],e=escolhas[p.id]||{},tipo=opcoes[e.tipo]?e.tipo:Object.keys(opcoes)[0];
+    return {tipo,juntar:Math.max(1,Math.min(MAX_JUNTAR,Math.floor(+e.juntar)||3)),nome:opcoes[tipo][0],opcoes}
+  }
+  function escolher(novo){
+    escolhas[p.id]={...escolhas[p.id],...novo};F.fase='';
+    try{localStorage.setItem(guarda,JSON.stringify(escolhas))}catch{}
+  }
+
   function huntArea(){return Frontier.locate(p)}
 function regiao(){
     const z=huntArea();return z?'front-'+z.id:regionOf(p)
@@ -160,7 +178,7 @@ function regiao(){
   function farmOn() {
     if (!ready || !p || p.dead) return;
     if(!huntArea()){notify('Saia pelo portão ou visite a Casa de Caça.');return}
-    F.on = true;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
+    F.on = true;F.fase='';F.ultimoPasso=null;F.fimLugar=worldTime+3;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
     F.bloqueados.clear();
     F.manualAte = 0;
     F.andandoManual = false;
@@ -277,6 +295,84 @@ function regiao(){
     path = pathfind(p, destino, 0, true);
   }
 
+  const passo=(gx,gy,dx,dy)=>canStep(p,gx,gy,dx,dy)&&!portalAt(gx+dx,gy+dy);
+  function andar(d){
+    auto=false;path=[];walkGoal=null;
+    if(d&&!p.step&&!p.samDash&&worldTime>=(p.samLock||0)&&startStep(p,d[0],d[1],p.c.speed))F.ultimoPasso=d;
+  }
+  // Bate em quem estiver ao alcance, mesmo andando, como no Tibia.
+  function bater(lista){
+    const alcance=rangeSQM(p.c),ao=lista.filter(m=>tileDistance(p,m)<=alcance&&Frontier.sight(p,m));
+    const m=ao.includes(target)?target:ao.sort((a,b)=>a.hp-b.hp||tileDistance(p,a)-tileDistance(p,b))[0];
+    if(!m)return null;
+    target=m;auto=false;attack();usarHabilidades(m);return m
+  }
+  function cacar(e){
+    const vivos=monsters.filter(m=>podeCacar(m,BUSCA)),atras=vivos.filter(m=>m.aggro&&tileDistance(m,p)<=9),dormindo=vivos.filter(m=>!m.aggro);
+    const saude=p.hp/p.maxhp,quantos=e.tipo==='um'?1:e.juntar,n=atras.length;
+    const kite=e.tipo==='kite',vel=m=>m.cfg.speed/p.c.speed,visao=m=>({gx:m.gx,gy:m.gy,casa:m.home,vel:vel(m)});
+    // 1. Puxar até juntar a quantidade escolhida. Para antes se a vida cair ou se alguém for desistir de seguir.
+    if(F.fase!=='puxar'&&n<=Math.floor(quantos/4)&&(saude>.6||!n)){F.fase='puxar';F.fimPuxar=worldTime+12}
+    if(F.fase==='puxar'&&n&&(n>=quantos||saude<.5||worldTime>F.fimPuxar||atras.some(m=>tileDistance(m,m.home)>=Tatica.CASA-1)))F.fase='lutar';
+    if(F.fase==='puxar'){
+      if(p.step){if(kite)bater(atras);return}
+      const perto=dormindo.filter(m=>atras.every(a=>tileDistance(m,a.home)<Tatica.CASA));
+      const nota=m=>tileDistance(p,m)+(e.tipo==='um'?3*dormindo.filter(o=>o!==m&&tileDistance(o,m)<=4).length:0);
+      perto.sort((a,b)=>nota(a)-nota(b));
+      let rota=null,m=null;
+      for(m of perto.slice(0,5)){
+        // Monstro controlado por outro jogador não vem sozinho: entra na briga batendo nele.
+        const longe=tileDistance(p,m);if(longe<=rangeSQM(p.c)&&Frontier.sight(p,m)){rota=[];break}
+        rota=pathfind(p,m,rangeSQM(p.c));if(rota.length)break;rota=null
+      }
+      if(rota){
+        F.status=n?'Puxando · '+n+'/'+quantos:'Indo até '+m.cfg.name;F.voltando=false;
+        if(rota.length)andar([Math.sign(rota[0].gx-p.gx),Math.sign(rota[0].gy-p.gy)]);else bater([m]);
+        if(kite)bater(atras);return
+      }
+      if(!n){
+        target=null;auto=false;
+        if(tileDistance(p,F.anchor)>1){F.status='Voltando ao ponto de caça';if(!path.length&&!p.step)andarAte(F.anchor)}
+        else F.status='Esperando monstros nascerem';
+        return
+      }
+      F.fase='lutar'
+    }
+    F.anchor={gx:p.gx,gy:p.gy};
+    const colados=atras.filter(m=>m.cfg.range<=1);
+    // 2. Kite: anda quando alguém chega perto; com espaço, fica e bate.
+    if(kite){
+      const alcance=rangeSQM(p.c),rapido=Math.max(0,...colados.map(vel));
+      // Quem é bem mais lento pode chegar encostado: o passo sai antes da mordida e sobra tempo para bater.
+      const folga=alcance>3?3:rapido<.88?1:2,perto=Math.min(9,...colados.map(m=>tileDistance(p,m)));
+      const marcado=atras.some(m=>m.bite?.big&&tileDistance(m.bite.at,p)<=1||m.wind?.cells.some(c=>same(c,p)));
+      F.status='Kite · '+n+' atrás';
+      if(!p.step&&(perto<=folga||marcado)){
+        const fuga=Tatica.fugir({p,passo,atras:(colados.length?colados:atras).map(visao),dormindo,ultimo:F.ultimoPasso});
+        if((!fuga||fuga.folga<.6)&&perto<=1&&pronta('e')&&worldTime>=F.proxSkill){target=colados.find(m=>tileDistance(p,m)<=1)||target;F.proxSkill=worldTime+.5;skill('e')}
+        else if(fuga)andar(fuga.dir)
+      }
+      if(bater(atras)||p.step||perto<=folga)return;
+      // Ninguém ao alcance e ninguém perto: atiradores param longe, então chega neles.
+      const alvo=atras.sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0],rota=pathfind(p,alvo,alcance,true);
+      if(rota.length)andar([Math.sign(rota[0].gx-p.gx),Math.sign(rota[0].gy-p.gy)]);return
+    }
+    // 3. Corpo a corpo: num lugar aberto para o box, ou longe do resto do grupo para lutar com um só.
+    const juntos=atras.filter(m=>tileDistance(p,m)<=1);
+    F.status=e.tipo==='box'?'Box · '+juntos.length+' em volta':'Lutando · '+n;
+    if(!p.step&&!juntos.length){
+      const lugar=e.tipo==='um'?saude>.35&&Tatica.afastar({p,passo,dormindo}):Tatica.abrir({p,passo});
+      if(lugar&&worldTime<(F.fimLugar||0)){andar(lugar.dir);return}
+    }
+    if(juntos.length){F.espera=worldTime+1.2;F.fimLugar=worldTime+3;bater(juntos);return}
+    if(p.step)return;
+    // Corpo a corpo vem até você; atirador não. Depois de uma espera curta, vai até ele.
+    const alvo=atras.sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0];if(!alvo)return;
+    if(alvo.cfg.range<=1&&worldTime<(F.espera||0)){auto=false;path=[];return}
+    target=alvo;usarHabilidades(alvo);
+    const rota=pathfind(p,alvo,1,true);if(rota.length)andar([Math.sign(rota[0].gx-p.gx),Math.sign(rota[0].gy-p.gy)])
+  }
+
   function pensar(dt) {
     if (!F.on || !p) return;
     if (p.dead) return farmOff("Auto farm desligado: você morreu");
@@ -311,6 +407,10 @@ function regiao(){
       setAnchor();
       log("Auto farm: novo ponto de caça.", "good");
     }
+
+    // hunts usam o estilo escolhido; salas de chefe e mapas livres seguem o alvo mais perto
+    const e=huntArea()&&!huntArea().room?estilo():null;
+    if(e&&e.tipo!=='parado'){cacar(e);return}
 
     // alvo
     if (!podeCacar(target,huntArea()?BUSCA:null)) {
@@ -400,6 +500,18 @@ function regiao(){
 #rp-hunt-mobs .rw span{color:#d8ccb0}
 #rp-hunt-mobs .vazio{color:#7d877b;padding:2px 0}
 #rp-hunt-farm{margin-top:7px;padding:4px 6px;border:1px solid #3b4a3c;background:#141a15;color:#a9dcb3;min-height:20px}
+#rp-estilo{position:fixed;right:12px;bottom:118px;z-index:60;width:250px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 70px);overflow:auto;background:#1b1f1b;border:2px solid #8b7347;box-shadow:inset 0 0 0 2px #101511,2px 4px 8px #000b;color:#e2d6b8;font:12px monospace}
+#rp-estilo[hidden],#rp-estilo .qt[hidden]{display:none}
+#rp-estilo header{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 9px;background:#2c2a20;border-bottom:1px solid #6d5b39}
+#rp-estilo header b{color:#f0cf86;letter-spacing:1px}
+#rp-estilo button{border-radius:0;border:1px solid #6d5b39;background:#1d201b;color:#e2d6b8;font:inherit;min-width:36px;min-height:34px}
+#rp-estilo button:disabled{opacity:.4}
+#rp-estilo .op{display:grid;gap:6px;padding:8px}
+#rp-estilo .op button{display:grid;gap:3px;text-align:left;padding:8px 10px}
+#rp-estilo .op button[aria-pressed=true]{background:#24402a;border-color:#7fd88f;color:#d6ffdc}
+#rp-estilo small{color:#a9b2a4;font-size:11px}
+#rp-estilo .qt{display:flex;align-items:center;gap:8px;padding:0 8px 8px}
+#rp-estilo .qt span{flex:1;color:#a9b2a4}#rp-estilo .qt b{min-width:82px;text-align:center}
 @media(max-width:670px){#rp-hunt{top:48px;left:6px;width:220px;font-size:10px;max-height:calc(100dvh - 60px);overflow:auto}.rp-hunt-btn{min-height:32px;font-size:10px;padding:4px 6px}#rp-farm-badge{left:6px;bottom:6px;font-size:9px}}
 `;
   document.head.append(css);
@@ -415,7 +527,26 @@ function regiao(){
   btnHunt.textContent = "Analisador (J)";
   btnHunt.title = "Analisador de hunt (tecla J)";
   btnHunt.setAttribute("aria-expanded", "false");
-  if (coins) coins.append(btnFarm, btnHunt);
+  const btnEstilo=document.createElement('button');
+  btnEstilo.className='rp-hunt-btn';btnEstilo.id='rp-farm-estilo';btnEstilo.title='Como o auto farm caça (tecla Y)';btnEstilo.setAttribute('aria-expanded','false');
+  if (coins) coins.append(btnFarm, btnEstilo, btnHunt);
+  const janela=document.createElement('section');janela.id='rp-estilo';janela.hidden=true;janela.setAttribute('role','dialog');janela.setAttribute('aria-label','Estilo de caça');
+  janela.innerHTML='<header><b>ESTILO DE CAÇA</b><button type="button" aria-label="Fechar">×</button></header><div class="op"></div><div class="qt"><span>Juntar até</span><button type="button" aria-label="Menos">−</button><b aria-live="polite"></b><button type="button" aria-label="Mais">+</button></div>';
+  document.body.append(janela);
+  const [fechar,menos,mais]=janela.querySelectorAll('button'),opcoesEl=janela.querySelector('.op'),numero=janela.querySelector('.qt b');
+  function pintarEstilo(){
+    if(!p)return;const e=estilo();
+    setTxt(btnEstilo,'Estilo: '+e.nome+(e.tipo==='kite'||e.tipo==='box'?' '+e.juntar:'')+' (Y)');
+    if(janela.hidden)return;
+    const chave=p.id+e.tipo;if(opcoesEl.dataset.k!==chave){opcoesEl.dataset.k=chave;opcoesEl.replaceChildren(...Object.entries(e.opcoes).map(([tipo,[nome,texto]])=>{
+      const b=document.createElement('button'),t=document.createElement('strong'),d=document.createElement('small');b.type='button';t.textContent=nome;d.textContent=texto;b.append(t,d);
+      b.setAttribute('aria-pressed',String(tipo===e.tipo));b.onclick=()=>{escolher({tipo});pintarEstilo()};return b}))}
+    janela.querySelector('.qt').hidden=!(e.tipo==='kite'||e.tipo==='box');setTxt(numero,e.juntar+(e.juntar>1?' monstros':' monstro'));
+    menos.disabled=e.juntar<=1;mais.disabled=e.juntar>=MAX_JUNTAR
+  }
+  function abrirEstilo(v){if(v&&!p)return;janela.hidden=!v;btnEstilo.setAttribute('aria-expanded',String(v));pintarEstilo()}
+  btnEstilo.onclick=e=>{e.currentTarget.blur();abrirEstilo(janela.hidden)};fechar.onclick=()=>abrirEstilo(false);
+  menos.onclick=()=>{escolher({juntar:estilo().juntar-1});pintarEstilo()};mais.onclick=()=>{escolher({juntar:estilo().juntar+1});pintarEstilo()};
 
   const badge = document.createElement("div");
   badge.id = "rp-farm-badge";
@@ -538,7 +669,7 @@ function regiao(){
   function pintar() { meterTick();
     btnFarm.textContent = F.on ? "Auto farm: ON (T)" : "Auto farm: OFF (T)";
     btnFarm.classList.toggle("on", F.on);
-    btnFarm.setAttribute("aria-pressed", String(F.on));
+    btnFarm.setAttribute("aria-pressed", String(F.on));pintarEstilo();
     badge.hidden = !F.on;
     if (!F.on) F.tempoAtivo = 0;
     const st = badge.querySelector("small");
@@ -578,6 +709,9 @@ function regiao(){
     if (k==="t") {
       e.preventDefault();
       toggleFarm();
+    } else if (k === "y") {
+      e.preventDefault();
+      abrirEstilo(janela.hidden);
     } else if (k === "j") {
       e.preventDefault();
       abrirPainel(painel.hidden);
@@ -589,6 +723,7 @@ function regiao(){
   if (ctrl) {
     for (const [k, t] of [
       ["T","auto farm"],
+      ["Y","estilo de caça"],
       ["J", "analisador de hunt"],
     ]) {
       const s = document.createElement("span");
@@ -616,7 +751,7 @@ function regiao(){
     },
     versao: "hunt-3",reward,
     sessao: () => JSON.parse(JSON.stringify(S)),
-    farm: () => ({ on: F.on, status: F.status, anchor: F.anchor, region: F.region }),
+    farm: () => ({ on: F.on, status: F.status, anchor: F.anchor, region: F.region, fase: F.fase }),estilo:()=>estilo(),escolher,
     ligar: farmOn,
     desligar: () => farmOff(null),
   };

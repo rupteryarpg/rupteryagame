@@ -309,36 +309,59 @@ function cast(k){
 const previous=skill;
 skill=function(k){if(p&&custom(p.id)&&(p.id!=='sam'||k==='f')&&book[p.id][k])return cast(k);return previous(k)};
 function bait(m){return m.taunter===p&&worldTime<m.tauntUntil}
+// Casa livre encostada no jogador. Com o box cheio, os outros esperam na segunda fila.
+let lotado=false,lotadoEm=-1;
+function cercado(){
+ if(lotadoEm!==worldTime){lotadoEm=worldTime;lotado=true;for(let dx=-1;dx<=1&&lotado;dx++)for(let dy=-1;dy<=1;dy++)if((dx||dy)&&walkable(p.gx+dx,p.gy+dy)&&!occupied(p.gx+dx,p.gy+dy,p)){lotado=false;break}}
+ return lotado
+}
+// Movimento no estilo Tibia: persegue, cerca, mantém distância ou foge. Anda mesmo com o golpe em curso.
+function mover(m,d,reach){
+ if(m.step||m.cfg.boss&&m.wind)return;
+ const passo=(gx,gy,dx,dy)=>canStep(m,gx,gy,dx,dy),ir=v=>!!v&&startStep(m,v[0],v[1],m.cfg.speed),ve=a=>clear(a,p);
+ if(!bait(m)&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)){if(d<7)ir(Tatica.recuar({m,alvo:p,passo,casa:m.home}));return}
+ if(d>reach||!clear(m,p)){
+  if(d===2&&reach===1&&cercado())return;
+  if(worldTime>=(m.nextPath||0)){m.route=pathfind(m,p,clear(m,p)?reach:1,true);m.nextPath=worldTime+(m.route.length?.3:.9)}
+  if(m.route?.length){if(m.id==='kob'&&d===2&&!(m.fullDash>worldTime))m.fullDash=worldTime+.32;follow(m,m.route,m.cfg.speed)}
+  return
+ }
+ m.route=[];
+ if(d<reach){ir(Tatica.recuar({m,alvo:p,passo,casa:m.home,ve}));return}
+ if(m.bite||worldTime<(m.danca||0))return;
+ if(m.danca)ir(Tatica.rodear({m,alvo:p,passo,casa:m.home,sorte:Math.random()}));
+ m.danca=worldTime+2.2+Math.random()*3
+}
 function npc(m,dt){
  const d=D(m,p),r=m.cfg.range,melee=r===1;
  if(m.stun>worldTime||m.dead||p.dead||m.passive){m.bite=null;return}
+ const reach=bait(m)?1:Math.min(r,Tatica.MANTEM[m.id]||1);
  if(m.bite){
   const b=m.bite;
-  if(worldTime<b.end)return;
+  if(worldTime<b.end){mover(m,d,reach);return}
   m.bite=null;RPBestiary.finish(m);if(m.id==='kob'&&m.fullAttack)m.fullAttack.committed=true;
   if(b.melee){
-   fx('spark',{x:b.o.x+b.d.dx*28,y:b.o.y+b.d.dy*28},.17,{tone:b.tone});
-   if(front(b.o,b.d,p)&&clear(b.o,p)){
+   // Vale quem está encostado na hora do golpe. Correr com o monstro colado não evita o dano.
+   const v=d<=1?unit(m,p):b.d;fx('spark',{x:m.x+v.dx*28,y:m.y+v.dy*28},.17,{tone:b.tone});
+   if(d<=1&&clear(m,p)){
     damagePlayer(m.cfg.dmg,m);fx('spark',p,.22,{tone:b.tone})
    }
   }else{
+   // O tiro comum segue o alvo. Só a área marcada no chão dá para evitar.
+   if(!b.big)b.at=point(p);
    if((m.id==='w_eye'||m.id==='w_watcher'))fx('impact',b.at,.22,{spriteId:m.id,big:b.big,tone:b.tone});else if(m.id==='w_satyr1'||m.id==='w_satyr2')fx('impact',b.at,.32,{spriteId:m.id,big:b.big,tone:b.tone});else fx(b.archer?'spark':'impact',b.at,.46,{tone:b.tone,fire:b.fire,size:b.big?89:47});
    if(b.big&&b.fire){
     for(let j=-1;j<=1;j++)fx('pillar',{x:b.at.x+24*j,y:b.at.y-11},.5,{delay:.05*Math.abs(j),tone:b.tone})
    }
-   if((b.big?radius(b.at,p,1.45):D(b.at,p)===0)&&clear(b.o,p))damagePlayer(m.cfg.dmg*(b.big?1.32:1),m)
+   if(b.big?radius(b.at,p,1.45)&&clear(b.o,p):d<=r+3&&clear(m,p))damagePlayer(m.cfg.dmg*(b.big?1.32:1),m)
   }
   return
  }
- if(!m.aggro&&d<=(m.cfg.boss?7:Math.max(m.cfg.level<8?4:5,r))&&clear(m,p))m.aggro=true;
- if(!m.aggro||RPBestiary.awaken(m)||m.step||worldTime<m.actionEnd&&m.action!=='hurt')return;
- const reach=bait(m)?1:r;
- if(d>reach||!clear(m,p)){
-  if(worldTime>=(m.nextPath||0)){m.route=pathfind(m,p,clear(m,p)?reach:1,true);m.nextPath=worldTime+.36}
-  if(m.route?.length){if(m.id==='kob'&&d===2&&!m.step&&!(m.fullDash>worldTime))m.fullDash=worldTime+.32;follow(m,m.route,m.cfg.speed)}return
- }
- m.route=[];face(m,p.x-m.x,p.y-m.y);
- if(worldTime<m.nextAtk)return;
+ if(!m.aggro&&d<=(m.cfg.boss?7:Tatica.visao(m.cfg))&&clear(m,p))m.aggro=true;
+ if(!m.aggro||RPBestiary.awaken(m))return;
+ mover(m,d,reach);
+ if(worldTime<m.nextAtk||worldTime<m.actionEnd&&m.action!=='hurt'||D(m,p)>r||!clear(m,p))return;
+ face(m,p.x-m.x,p.y-m.y);
  const o=point(m),at=point(p),dir=unit(o,at),theta=Math.atan2(dir.dy,dir.dx);
  const seq=m.seq||0; m.seq=seq+1;const native=RPBestiary.start(m,seq,d);
  const fire=m.cfg.kind==='fire'||m.id==='fly',archer=m.id.startsWith('w_satyr');
@@ -348,7 +371,7 @@ function npc(m,dt){
  action(m,RAW[m.id]?.anims?.attack2&&seq%2?'attack2':'attack',native?native.dur:m.id==='kob'?m.fullAttack.dur:Math.max(.5,wind+.22));
  m.bite={end:worldTime+dur,o,d:dir,at,melee,tone,big,fire,archer};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
  if(melee){
-  if(!native&&m.id!=='kob')fx('cut',o,wind*1.65,{tone,theta,size:92,mirror:seq%2,source:m,delay:wind*.32});
+  if(!native&&m.id!=='kob')fx('cut',m,wind*1.65,{tone,theta,size:92,mirror:seq%2,source:m,delay:wind*.32});
  }else{
   fx('charge',o,wind,{tone,source:m,fire});
   if(big)fx('seal',at,dur,{tone,source:m,size:88});
@@ -356,7 +379,7 @@ function npc(m,dt){
    if(fire)fx('meteor',{x:at.x-98,y:at.y-159},travel,{source:m,tone,fire,to:at,delay:wind});
    else if(tone==='venom')for(let j=-1;j<=1;j++)fx('orb',{x:o.x+j*15,y:o.y},travel,{source:m,tone,to:{x:at.x+j*18,y:at.y},delay:wind});
    else fx('rift',at,travel,{tone,source:m,delay:wind});
-  }else fx(archer?'arrow':'orb',o,travel,{source:m,tone,fire,to:at,delay:wind,big});
+  }else fx(archer?'arrow':'orb',o,travel,{source:m,tone,fire,to:big?at:p,delay:wind,big});
   if(archer&&big)for(const side of [-1,1])fx('arrow',o,travel,{tone,to:{x:at.x+dir.dy*side*28,y:at.y-dir.dx*side*28},source:m,delay:wind})
  }
 }

@@ -67,6 +67,20 @@ caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
  const s=await p.evaluate(()=>RHUNT.sessao());assert(s.abates>=4&&s.xp>0&&s.gold>0)
  const recusas=j.trafego.flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
+caso('jogador e monstro batem andando',async()=>{
+ // Um monstro resistente e colado, num corredor livre de outros. O jogador anda com as teclas sem largar o alvo.
+ const r=await p.evaluate(async()=>{
+  const z=Frontier.huntAt(p),m=monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.range===1&&m.cfg.zone===z.id).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0]
+  const cura=setInterval(()=>{p.hp=p.maxhp;m.hp=Math.max(m.hp,m.maxhp*.5)},30),vel=m.cfg.speed,base=m.cfg;m.cfg={...base,speed:p.c.speed*1.02}
+  const q=nearestFree(p,{gx:m.gx+1,gy:m.gy,x:(m.gx+1)*32+16,y:m.gy*32+16});place(p,q.gx,q.gy);pick(m,true);await new Promise(ok=>setTimeout(ok,900))
+  let andando=0,levou=0;const a=attack,d=damagePlayer;attack=function(){const t=p.nextAtk,v=a();if(p.nextAtk>t&&p.step)andando++;return v};damagePlayer=function(n,o){if(p.step)levou++;return d(n,o)}
+  // vai e volta, sempre em movimento
+  for(let i=0;i<26;i++){keys.d=i%8<4;keys.a=!keys.d;await new Promise(ok=>setTimeout(ok,250))}
+  keys.d=keys.a=false;attack=a;damagePlayer=d;clearInterval(cura);m.cfg=base
+  return {andando,levou,alvo:target===m||m.dead}
+ })
+ assert(r.andando>=3,'jogador bateu andando '+r.andando);assert(r.levou>=1,'monstro acertou andando '+r.levou)
+})
 caso('poção conta no servidor',async()=>{
  const antes=(await tela()).pots;await p.evaluate(()=>{p.hp=10;potion()});await p.waitForTimeout(300);assert.equal((await tela()).pots,antes-1);await igual()
 })
