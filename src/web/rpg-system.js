@@ -157,13 +157,26 @@ Object.assign(data.mobs,{
        if(!i.source||bag.length>=s.capacity+3){log("Mochila cheia · "+i.name,"bad");return}
        log("Reserva de chefe · venda itens na vila.","good")
      }
-     bag.push(i);drawBag();log("Loot · "+i.name,"good");
-     if(i.source||i.rank>=3){notify(i.name);float(m.x,m.y-72,i.name,'#ffe077')}
+     bag.push(i);drawBag();log("Loot · "+i.name,"good");Brilho.show(i);
+     if(i.source&&i.rank<3)float(m.x,m.y-72,i.name,'#ffe077')
    };
+   if(m.cfg.echo){
+     // Um único rolo de saque por encontro, mesmo quando a party recebe XP.
+     const loot=m.echoLoot;m.echoLoot=null;
+     for(const item of loot||[]){
+       if(!item?.echo)continue;
+       if(bag.length>=s.capacity+(item.slot?3:0)){
+         p.gold+=item.sellGold;
+         const msg='Mochila cheia · '+item.name+' convertido em '+item.sellGold.toLocaleString('pt-BR')+' ouro';
+         log(msg,'good');notify(msg)
+       }else award(item)
+     }
+     window.rpSaveTown?.();return
+   }
    if(m.cfg.boss)for(const i of Armory.entries)if(i.source===m.id&&Math.random()<i.chance)award(i);
    if(p.kills%5===0)award(byId['ferro-ritual']);
    else if(Math.random()<.11){
-    const loot=Armory.entries.filter(i=>!i.slot&&i.level<=Math.max(p.level,m.cfg.level||1)&&i.rank<=(m.cfg.boss?5:2));
+    const loot=Armory.entries.filter(i=>!i.echo&&!i.slot&&i.level<=Math.max(p.level,m.cfg.level||1)&&i.rank<=(m.cfg.boss?5:2));
     award(loot[Math.floor(Math.random()*loot.length)])
    }
    if(bag.length>=s.capacity||Math.random()>.20)return;const lvl=data.mobs[m.id]?.level||1;const eligible=data.items.filter(i=>i.kit&&!i.baseId&&!i.source&&i.slot&&!i.premium&&i.level<=Math.max(1,Math.min(p.level+3,Math.max(lvl+3,p.level)))&&i.allowed.includes(p.id));if(!eligible.length)return;
@@ -177,8 +190,9 @@ Object.assign(data.mobs,{
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   if(s.crit>0&&Math.random()*100<s.crit)for(const kind of Object.keys(parts))parts[kind]*=1.5;
   const result=damage(parts,data.mobs[m.id]||{def:0,mdef:0,resist:{}});const index=floaters.length;
-  oldDamageMob(m,result.total);if(floaters[index]){const elemental=Object.keys(parts).find(k=>k!==s.kind);if(elemental)floaters[index].color=data.colors[elemental];}
-  if(m.dead){if(lastLevel!==p.level)recalc();drop(m);drawStats(true);}
+  const life=m.hp;oldDamageMob(m,result.total);if(floaters[index]){const elemental=Object.keys(parts).find(k=>k!==s.kind);if(elemental)floaters[index].color=data.colors[elemental];}
+  if(m.hp<life)Ecos.contact(m);
+  if(m.dead){if(m.cfg.room)Salas.localWin(m);if(lastLevel!==p.level)recalc();drop(m);drawStats(true);}
  };
  damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;const kind=data.mobs[m?.id]?.kind||"physical";const v=damage({[kind]:n},s),index=floaters.length;oldDamagePlayer(v.total,m);if(floaters[index]&&["fire","dark","ice","holy","nature","poison"].includes(kind))floaters[index].color=data.colors[kind];};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};

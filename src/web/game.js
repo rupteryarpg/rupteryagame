@@ -113,7 +113,7 @@ function pick(m,on=true){target=m;auto=on;path=[];p.nextChase=0;clickMark=null}
 function float(x,y,t,color){floaters.push({x,y,text:t,color,life:1.05})}
 function burst(x,y,color,n=9){for(let i=0;i<n;i++){let a=Math.random()*6.28,s=15+Math.random()*48;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.38,max:.66,color})}}
 function rpClaim(m,count){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;p.gold+=Math.max(1,Math.floor((m.cfg.gold+Math.floor(Math.random()*7))/count));window.RPSom?.coin();m.reward=window.RHUNT.reward(Math.max(1,Math.floor(m.cfg.xp/count)));p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP e gold','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;p.pots++;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}
-function damageMob(m,n){if(!m||m.dead||m.passive)return;n=Math.round(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;p.gold+=m.cfg.gold+Math.floor(Math.random()*7);window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.cfg.xp)??m.cfg.xp;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP e gold','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;p.pots++;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
+function damageMob(m,n){if(!m||m.dead||m.passive)return;n=Math.round(n);if(window.RPWorld?.live()&&!m.cfg.echo)return window.RPWorld.registerHit(m,n);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;p.gold+=m.cfg.gold+Math.floor(Math.random()*7);window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.cfg.xp)??m.cfg.xp;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP e gold','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;p.pots++;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
 function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p))return;let val=Math.max(1,Math.round(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 function needXP(){return 100+(p.level-1)*55}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
@@ -233,7 +233,7 @@ let rings=[];function ringFX(x,y,r,color){rings.push({x,y,r,color,life:.48});bur
 function potion(){if(p.dead||p.pots<=0||p.hp>=p.maxhp)return;p.pots--;RPFull.play(p,"h");let n=Math.min(65,p.maxhp-p.hp);p.hp+=n;float(p.x,p.y-42,'+'+n,'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de cura utilizada.','good')}
 function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,'Cura até 65 de vida']];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.querySelector('.symbol').replaceWith(samIcon(k));b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
 function updateUI(){if(!p)return;for(let [id,v,max] of [['hp',p.hp,p.maxhp],['mp',p.mp,p.maxmp]]){$(id+'Fill').style.width=clamp(v/max*100,0,100)+'%';$(id+'Text').textContent=Math.ceil(v)+' / '+max}$('xpFill').style.width=p.xp/needXP()*100+'%';$('xpText').textContent=p.xp+' / '+needXP();$('playerName').textContent=p.nick||p.c.name;$('level').textContent='Nv. '+p.level;$('gold').textContent=p.gold;$('kills').textContent=p.kills;$('pots').textContent=p.pots;$('alive').textContent=zoneName()+' · '+monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(m,p)<=9).length+' criaturas próximas';let z=zoneName();if(z!==currentZone){currentZone=z;$('zoneTag').textContent=z.toUpperCase()+' · SQM 32×32';if(ready)notify(z)}$('mapCoords').textContent='SQM '+p.gx+', '+p.gy;updateMapMarker();$('target').hidden=!target||target.dead;if(target&&!target.dead){$('targetName').textContent=target.cfg.name+' · '+target.hp+'/'+target.maxhp;$('targetHp').style.width=target.hp/target.maxhp*100+'%'}for(let k of ['q','e','r']){let t=p.cd[k]-worldTime;$('sk-'+k).querySelector('.cool').textContent=t>0?Math.ceil(t):''}$('sk-h').disabled=p.pots<=0||p.dead}
-function update(dt){worldTime+=dt;if(!p)return;
+function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();
  advance(p,dt);for(let m of monsters)advance(m,dt);updateSam();checkPortal();
  if(!p.dead){
   p.mp=Math.min(p.maxmp,p.mp+dt*3.4);if(!monsters.some(m=>!m.dead&&m.aggro&&tileDistance(m,p)<4))p.hp=Math.min(p.maxhp,p.hp+dt*1.6);
@@ -261,9 +261,9 @@ function update(dt){worldTime+=dt;if(!p)return;
  for(let s of shots){s.life+=dt;if(s.m.dead){s.done=true;continue}s.tx=s.m.x;s.ty=s.m.y-22;let dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d<9||d<340*dt){damageMob(s.m,s.dmg);s.done=true}else{s.x+=dx/d*340*dt;s.y+=dy/d*340*dt;s.angle=Math.atan2(dy,dx)}if(s.life>2)s.done=true}shots=shots.filter(s=>!s.done);
  for(let f of floaters){f.y-=dt*26;f.life-=dt}floaters=floaters.filter(f=>f.life>0);for(let v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.life-=dt}particles=particles.filter(v=>v.life>0);for(let r of rings)r.life-=dt;rings=rings.filter(r=>r.life>0);if(worldTime>noticeT)$('notice').classList.remove('show');if(clickMark){clickMark.life-=dt;if(clickMark.life<=0)clickMark=null}if(worldTime>uiClock){updateUI();uiClock=worldTime+.1}}
 function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);Frontier.floorFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}if(p.guard>worldTime&&p.id!=='mage')ellipse(ctx,p.x,p.y,18,10,'#92c4ac22','#a9d9b5',1);if(p.boost>worldTime)ellipse(ctx,p.x,p.y,18,10,'#d0a65a22','#d8b66c',1);for(let m of monsters){if(!m.dead&&!m.cfg.town)ellipse(ctx,m.x,m.y,12,5,'#242b2260')}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
- samDrawGhosts(ctx);let sorted=[...(Frontier.town(p)?[Object.assign(patrol(),{passive:true})]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===guard){drawGuard();continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);sprite(ctx,o,worldTime);ctx.globalAlpha=1;if(!o.dead&&!o.passive){let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(o.x-barW/2),y=Math.round(o.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4);ctx.fillStyle=o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4)}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText((p.nick||p.c.name)+' '+p.level,Math.round(p.x),y-4);ctx.fillStyle='#cfe5b8';ctx.fillText((p.nick||p.c.name)+' '+p.level,Math.round(p.x),y-4)}}}
+ samDrawGhosts(ctx);let sorted=[...(Frontier.town(p)?[Object.assign(patrol(),{passive:true})]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===guard){drawGuard();continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);sprite(ctx,o,worldTime);ctx.globalAlpha=1;if(!o.dead&&!o.passive){let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(o.x-barW/2),y=Math.round(o.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4);ctx.fillStyle=o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4)}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText((p.nick||p.c.name)+' '+p.level,Math.round(p.x),y-4);ctx.fillStyle='#cfe5b8';ctx.fillText((p.nick||p.c.name)+' '+p.level,Math.round(p.x),y-4)}}}
  for(let o of WORLD.foreground)drawProp(ctx,o,worldTime*1000);samAirFX(ctx);Frontier.effects(ctx);window.RPCombat?.draw(ctx);Frontier.labelsOnTop(ctx);for(let r of rings){ctx.globalAlpha=r.life/.48;let a=1-r.life/.48;ellipse(ctx,r.x,r.y,r.r*(.3+a*.7),r.r*(.18+a*.37),null,r.color,2);ctx.globalAlpha=1}for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
-if((p.id==='mage'||p.id==='pyro')&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
+if((p.id==='mage'||p.id==='pyro')&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 function loop(t){let dt=Math.min(.12,Math.max(0,(t-last)/1000));last=t;if(ready&&!paused&&!window.RPMaps?.editing&&!document.body.hasAttribute('data-cover')){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);window.RPSom?.combat?.tick();updateCamera(dt);render()}requestAnimationFrame(loop)}
 function eventXY(e){let b=cv.getBoundingClientRect();return{x:camera.drawX+(e.clientX-b.left)/b.width*viewport.width,y:camera.drawY+(e.clientY-b.top)/b.height*viewport.height}}
 function mobAt(o){return monsters.filter(m=>!m.dead&&!m.passive&&Math.abs(o.x-m.x)<(m.cfg.hitW||24)&&o.y<m.y+8&&o.y>m.y-(m.cfg.bar||43)).sort((a,b)=>distance(o,a)-distance(o,b))[0]}
@@ -402,10 +402,10 @@ function populateHunts(past){
  for(const z of special){
   const pack=[];
   for(const [i,id,x,y,group,seconds] of (z.id?z.spawns:hosts.flatMap((h,j)=>h.building?[[-1-j,h.id,h.x,h.y,0]]:[]))){
-   const cfg={...MOB_TYPES[id],zone:z.id};
+   const cfg=Ecos.balance({...MOB_TYPES[id],zone:z.id});
    if(!walkable(x,y)||!cfg.hp)throw Error('Posição inválida '+id+' '+x+','+y);
    const home=center(x,y);
-   const old=past?.get(z.key)?.find(m=>m.id===id&&m.home.gx===x&&m.home.gy===y);
+   const old=past?.get(z.key)?.find(m=>!m.cfg.echo&&m.id===id&&m.home.gx===x&&m.home.gy===y);
    if(old){
     old.cfg=cfg;old.index=i;old.group=group;old.seconds=seconds;
     if(!walkable(old.gx,old.gy)||old.step&&!walkable(old.step.fgx,old.step.fgy))place(old,x,y);
@@ -430,6 +430,7 @@ function activateHunt(o){
 }
 function paintHunt(z){
  if(!z)return;
+ if(z.room)return Salas.draw(ctx,z);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(camera.drawX,camera.drawY);
  window.RPKit.playScene(ctx,z.key,camera.drawX,camera.drawY-z.base*32,viewport.width,viewport.height,p.x,p.y-z.base*32,worldTime,false,z.id===0?OL.homes.find(insideHouse):null);
  ctx.restore()
@@ -466,7 +467,7 @@ function atlasState(z){
  atlas.classList.add('wf-special');
  title.textContent=z.name+' · '+z.floor;
  const mini=document.createElement('canvas');mini.width=1024;mini.height=768;
- const c=mini.getContext('2d');c.scale(.5,.5);window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
+ const c=mini.getContext('2d');c.scale(.5,.5);if(z.room)Salas.draw(c,z,true);else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
  if(z.id<2)tag(c,1040,z.id?30:1500,z.id?'↑ Cidade':'Arredores ↓','#ffdc8f',22);
  if(!z.id)houseSigns(c,true);
  for(const a of doors.values())if(huntAt(a)===z)tag(c,a.gx*32+16,a.gy*32+16-z.base*32,a.label,'#c2ffdf',18);
@@ -475,7 +476,7 @@ function atlasState(z){
  }
  $('atlasImage').src=mini.toDataURL();$('atlasImage').alt=z.name;
  legend[0].textContent=z.area+' · Toque no terreno para caminhar.';
- if(legend[1])legend[1].textContent=z.id===1?'Volte pela estrada ao norte.':z.id?'Vermelho · Monstros     Dourado · Chefes':'Atravesse o portão ao sul e vá até o fim da estrada.'
+ if(legend[1])legend[1].textContent=z.id===1?'Volte pela estrada ao norte.':z.id?(z.room?'Dourado · Chefe da sala':'Vermelho · Monstros     Dourado · Ecos'):'Atravesse o portão ao sul e vá até o fim da estrada.'
 }
 function mapClick(e,z){
  const b=$('atlasView').getBoundingClientRect(),x=clamp(Math.floor((e.clientX-b.left)/b.width*64),0,63),y=clamp(Math.floor((e.clientY-b.top)/b.height*48),0,47)+z.base;
@@ -871,9 +872,9 @@ function impact(m,h){
 }
 function think(m,dt){
  if(m.passive)return;
- if(m.dead){if(worldTime>=m.respawn)resetMob(m);return}
+ if(m.dead){if(!m.cfg.echo&&!m.cfg.room&&worldTime>=m.respawn)resetMob(m);return}
  const home=tileDistance(m,m.home),d=tileDistance(m,p),sameZone=locate(p)?.id===m.cfg.zone;
- if(!sameZone||p.dead||home>7||d>10){
+ if(!sameZone||p.dead||(!m.cfg.room&&(home>7||d>10))){
   m.wind=null;m.aggro=false;m.bite=null;
   if(home>0)m.returning=true;
   if(!home&&!m.step){m.returning=false;m.hp=m.maxhp;return}
@@ -889,9 +890,26 @@ function think(m,dt){
  }
  if(!sameZone||m.step||p.dead)return;
  if(m.stun>worldTime){m.wind=m.bite=null;return}
+ if(m.cfg.boss){
+   if(m.wind){
+     if(worldTime>=m.wind.end){impact(m,m.wind);m.wind=null}
+     return
+   }
+   if(!m.bite&&m.aggro&&d<=8&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,p)){
+     const skill=m.cfg.skills[m.rotation||0]
+     m.rotation=((m.rotation||0)+1)%m.cfg.skills.length
+     if(skill&&castAt(m,p,skill))return
+     m.nextSkill=worldTime+.6
+   }
+ }
  RPCombat.npc(m,dt)
 }
 function floorFX(c){
+ for(const m of monsters)if(m.wind&&!m.dead){
+   c.save();c.fillStyle='#d8393944';c.strokeStyle='#ff954088'
+   for(const q of m.wind.cells){c.fillRect(q.x-15,q.y-15,30,30);c.strokeRect(q.x-14.5,q.y-14.5,29,29)}
+   c.restore()
+ }
  const z=huntAt(p);for(const a of doors.values()){
  if(huntAt(a)!==z)continue;
  const x=a.gx*32+16,y=a.gy*32+16;
@@ -960,6 +978,7 @@ function routeStep(q){
 }
 function go(i){
  if(!ready||p.dead)return;
+ if(huntAt(p)?.room&&i>=0)return;
  hideGuide();if(mapOpen)toggleMap(false);
  if(huntAt(p)?.id===1||i===1&&town(p)){roadWalk();return}
  if(i===1)return;
@@ -979,6 +998,7 @@ function hideGuide(){
  modal.hidden=true;paused=previousPause;keys={};pendingDir=null;lastFocus?.focus?.({preventScroll:true})
 }
 function showGuide(i=1){
+ if(huntAt(p)?.room){notify('Use Sair da sala para voltar à praça.');return}
  if(!ready||p.dead)return;
  if(!special[i]||!i||i>6)i=1;
  if(mapOpen)toggleMap(false);
@@ -1032,11 +1052,12 @@ function openGuide(i){
 function install(){
  installCombat();installTown();
  const b=document.createElement('button');b.id='wf-open';b.className='small';b.textContent='Hunt';b.title='Ir à Casa de Caça (B)';b.onclick=()=>showGuide();
- $('worldMap').after(b);
+ $('worldMap').after(b);Salas.install(b);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar à praça';back.onclick=()=>roadWalk();b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
+ $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
  $('ol-close').onclick=hideGuide;$('ol-travel').onclick=()=>go(focusZone);
  modal.onclick=e=>{if(e.target===modal)hideGuide()};
  window.addEventListener('keydown',e=>{
@@ -1089,6 +1110,9 @@ function syncMaps(levels){
   let pos=freeSpot(z,...pt)
   z.point=[pos?.[0]??32,base+(pos?.[1]??24)]
   if(pos)z.safe.push(pos);
+  if(id===2)z.hint='Os sátiros dominam as ilhas. Observe a passagem entre as pontes.'
+  if(id===3)z.hint='Há sátiros entre os grupos do sul. Cuidado com os golens.'
+  if(id===6)z.hint='Os filhotes vigiam os flancos. Procure os cérberos ao sul.'
   special.push(z);byKey[key]=z
  }
  for(const z of special){
@@ -1121,7 +1145,7 @@ function syncMaps(levels){
    for(const [x,y]of z.safe)taken.add(y*64+x)
    for(const s of all.get(z.key).spawns){
     const id=s.k.startsWith('rpg_')?s.k.slice(4):rules[s.k];
-    if(!id||!MOB_TYPES[id]?.hp||MOB_TYPES[id].passive||!RAW[id])continue;
+    if(!id||!MOB_TYPES[id]?.hp||MOB_TYPES[id].passive||MOB_TYPES[id].boss||!RAW[id])continue;
     const slot=spawnCatalog.get(z.key+'/'+s.x+'/'+s.y)
     let options=[[s.x,s.y]],seen=new Set();
     if(z.solid[s.y*64+s.x]!=='0')options=[]
@@ -1154,8 +1178,8 @@ function syncButton(){
  const key=huntAt(p)?.key,btn=$('wf-hunt-exit')
  if(!btn)return;
  btn.hidden=false;
- $('wf-open').hidden=key==='arredores'
- btn.textContent=key==='inicial'?'Arredores ↓':key==='arredores'?'↑ Cidade':'Voltar à praça'
+ $('wf-open').hidden=key==='arredores'||key==='boss_room'
+ btn.textContent=key==='boss_room'?'Sair da sala':key==='inicial'?'Arredores ↓':key==='arredores'?'↑ Cidade':'Voltar à praça'
  btn.title=key==='inicial'?'Caminhar até a saída sul':key==='arredores'?'Caminhar até a saída norte':'Retornar à cidade'
 }
 function roadWalk(column=32){
@@ -1186,6 +1210,7 @@ function roadCross(){
  return false
 }
 function refreshMaps(levels,dest){
+ if(huntAt(p)?.room)return;
  const prev=huntAt(p),restore=dest||{key:prev.key,x:p.gx,y:p.gy-prev.base}
  if(dest&&['v2','legacy'].includes(restore.key)&&!['v2','legacy','ossuary'].includes(prev.key))previousRoad={key:prev.key,x:p.gx,y:p.gy-prev.base}
  const past=new Map([...pools.entries()].map(([i,mob])=>[special[i].key,mob]))
@@ -1203,7 +1228,22 @@ function refreshMaps(levels,dest){
  updateCamera(0,true);updateUI()
 }
 
-return {refreshMaps,sheltered,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,prop,labelsOnTop,town,lots,hosts,interactive,sight,think,floorFX,effects,regions:special,types:cells,locate,showGuide,go,install,castAt,gate,cross};
+function enterRoom(z,m){
+ special.push(z);pools.set(z.id,[m])
+ for(let y=0;y<48;y++){
+   const j=z.base+y
+   tileMap[j]=Array.from({length:64},(_,x)=>z.solid[y*64+x]==='0'?'floor':'wall')
+   zones[j]=Array(64).fill(z.id);WORLD.blocked[j]=tileMap[j].map(c=>+(c==='wall'))
+ }
+ WORLD.rows=z.base+48
+ travel(z.point,z.name)
+}
+function dropRoom(z){
+ if(special.at(-1)!==z)return
+ special.pop();pools.delete(z.id)
+ tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
+}
+return {enterRoom,dropRoom,refreshMaps,sheltered,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,prop,labelsOnTop,town,lots,hosts,interactive,sight,think,floorFX,effects,regions:special,types:cells,locate,showGuide,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.
@@ -1571,4 +1611,7 @@ const RPBestiary=window.RPBestiary=(()=>{
  return {extra,names,packs,rhythms,moves,awaken,start,finish,clean,dash,projectile,state,render}
 })();
 
+// @include ecos.js
+// @include eco-painel.js
+// @include salas.js
 async function init(){await Promise.all([loadWorld(),loadSamFX()]);let jobs=[];for(let [id,a] of Object.entries(RAW)){imgs[id]={};for(let [name,v] of Object.entries(a.anims)){let im=new Image();imgs[id][name]=im;jobs.push(new Promise((res,rej)=>{im.onload=res;im.onerror=rej;im.src=v.src}))}}await Promise.all(jobs);for(let [i,c] of classes.entries()){let b=document.createElement('button');b.className='class';let v=document.createElement('canvas');v.width=78;v.height=59;let cx=v.getContext('2d');cx.imageSmoothingEnabled=false;let a=RAW[c.id],an=a.anims.idle;let scl=1.15;cx.drawImage(imgs[c.id].idle,0,0,a.w,an.h,Math.round(39-a.w*scl/2),Math.round(52-a.foot*scl),Math.round(a.w*scl),Math.round(an.h*scl));b.append(v);let n=document.createElement('b');n.textContent=c.name;b.append(n);let r=document.createElement('small');r.textContent=c.role;b.append(r);b.onclick=()=>{if(i!==selected)selectClass(i)};$('classes').append(b)}if(document.readyState==='loading')await new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}));Frontier.install();ready=true;selectClass(0,false);requestAnimationFrame(loop)}init().catch(e=>{$('alive').textContent='Erro ao carregar sprites';console.error(e)});

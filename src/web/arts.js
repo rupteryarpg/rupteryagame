@@ -67,6 +67,8 @@ function tune(){
   if(c.passive)continue;
   const reach=id.startsWith('w_satyr')?7:({'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,fly:5})[id]||1;
   c.range=reach;
+  // Os seis chefes e seus Ecos usam as três habilidades de FRONTIERS.
+  if(c.boss)continue;
   if(c.front&&reach>1){
    const arrow=id.startsWith('w_satyr'),fire=c.kind==='fire',toxic=c.kind==='poison';
    c.skills=[{name:(arrow?'Flecha':fire?'Brasa':toxic?'Veneno':'Orbe arcano')+' · '+reach+' SQMs',type:'bolt'},{name:arrow?'Salva tripla':fire?'Meteoro':toxic?'Nuvem tóxica':'Fenda astral',type:'rain'}]

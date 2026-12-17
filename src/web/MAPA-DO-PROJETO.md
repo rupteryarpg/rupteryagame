@@ -12,6 +12,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Cidade, lojas e interiores | [map-inicial.json](map-inicial.json) → `objects` | [editor.js](editor.js) → `drawHome`, [game.js](game.js) → `hosts`, `interact` |
 | Hunt, andar, portão ou portal | [Tabela de áreas](#mapas) e [editor.js](editor.js) → `portalLink` | [game.js](game.js) → `Frontier`, `roadCross`, `travel` |
 | Editor F2, pincéis e exportação | [editor.js](editor.js) → `bind`, `editAt`, `dataForPlay` | [editor-mount.js](editor-mount.js) → `resume`, `exportAll` |
+| Chefes de sala e Ecos | [salas.js](salas.js), [ecos.js](ecos.js) e [eco-painel.js](eco-painel.js) | [eco-itens.js](eco-itens.js) e [salas.sql](servidor/salas.sql) |
 | Criatura ou boss | [game.js](game.js) → `MOB_TYPES`, `RPBestiary`, `syncMaps` | [arts.js](arts.js) → `tune`, `npc` |
 | Itens, equipamento, loot ou mochila | [armory.js](armory.js) → `entries`, `starting`, `slots` | [rpg-system.js](rpg-system.js) → `equip`, `drop`, [inventory.js](inventory.js) |
 | Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |
@@ -70,23 +71,30 @@ O jogo usa pixel art 2D top-down, sem chibi. Cada piso tem **64 × 48 casas de 3
 
 [world-data.json](world-data.json) define a ordem e as referências de combate dos sete primeiros pisos, além de `homes`. [olymp.js](olymp.js) cria `OL`. O editor fornece os layouts e [game.js](game.js) → `syncMaps(levels)` dentro de `Frontier` combina a ordem, colisões, saídas, lojas e spawns. O ponto de entrada público para reaplicar edições é `Frontier.refreshMaps`.
 
-| ID inicial | Chave | Layout ou gerador | Conteúdo e conexões | Spawns na integração |
+| ID inicial | Chave | Layout ou gerador | Conteúdo e conexões | Spawns em jogo |
 |---|---|---|---|---:|
 | 0 | `inicial` | [map-inicial.json](map-inicial.json) | Praça da Fonte, lojas, casas e saída sul | 0 |
 | 1 | `arredores` | [map-arredores.json](map-arredores.json) | Estrada dos Arcos, lobos, orcs e volta ao norte | 40 |
-| 2 | `olimpo` | [map-olimpo.json](map-olimpo.json) | Olimpo atual, sobe ao Céu e desce ao Estige | 40 |
-| 3 | `ceu` | [map-ceu.json](map-ceu.json) | Jardins do Éter e atalho ao Ninho da Aurora | 36 |
-| 4 | `estige` | [map-estige.json](map-estige.json) | Z −1, entre Olimpo e Muralhas | 36 |
-| 5 | `muralhas` | [map-muralhas.json](map-muralhas.json) | Z −2, olhos, górgonas e passagem para Hades | 41 |
-| 6 | `hades` | [map-hades.json](map-hades.json) | Z −3, infernais e Poço das Mil Pupilas | 40 |
+| 2 | `olimpo` | [map-olimpo.json](map-olimpo.json) | Olimpo atual, sobe ao Céu e desce ao Estige | 36 |
+| 3 | `ceu` | [map-ceu.json](map-ceu.json) | Jardins do Éter e atalho ao Ninho da Aurora | 19 |
+| 4 | `estige` | [map-estige.json](map-estige.json) | Z −1, entre Olimpo e Muralhas | 33 |
+| 5 | `muralhas` | [map-muralhas.json](map-muralhas.json) | Z −2, olhos, górgonas e passagem para Hades | 36 |
+| 6 | `hades` | [map-hades.json](map-hades.json) | Z −3, infernais e Poço das Mil Pupilas | 35 |
 | 7 | `olympus` | [map-olympus.json](map-olympus.json) | Olimpo anterior, com atalhos internos | 0 |
 | 8 | `v2` | [editor.js](editor.js) → `baseScene` | Cemitério 2.0, estrada sul, acesso à catacumba | 0 |
-| 9 | `ossuary` | [editor.js](editor.js) → `ossuary` | Ossuário das Brumas, Cavaleiro sem Cabeça | 1 |
+| 9 | `ossuary` | [editor.js](editor.js) → `ossuary` | Ossuário das Brumas | 0 |
 | 10 | `camp` | [map-camp.json](map-camp.json) | Grandes Estepes Orc, ligação ao Ossuário | 0 |
 | 11 | `legacy` | [map-legacy.json](map-legacy.json) | Cemitério original | 0 |
 | 12 | `plain` | [editor.js](editor.js) → `blank` | Mapa livre | 0 |
 
-Os números registram o estado inicial de integração, com 233 índices de referência e um boss adicional no Ossuário. O editor pode acrescentar pisos e alterar grupos. [editor-realms.json](editor-realms.json) controla nomes, zonas, alturas, rotas e efeitos dos cinco reinos. O Z exibido ao jogador difere do índice numérico usado pela rede.
+Os layouts conservam os 233 índices de referência e o marcador do Ossuário. `syncMaps` exclui as 35 posições de chefes e mantém os índices dos 199 inimigos comuns. O editor pode acrescentar pisos e alterar grupos. [editor-realms.json](editor-realms.json) controla nomes, zonas, alturas, rotas e efeitos dos cinco reinos. O Z exibido ao jogador difere do índice numérico usado pela rede.
+
+### Encontros e recompensas
+
+- Cada personagem controla os Ecos pelo Analisador ou em **Chefes → Ecos da hunt**. Do nível 150 ao 400 a opção começa desligada. A partir do 401 o sorteio fica ativo. Cada minuto em combate em uma hunt dá 1% de chance. Os seis resultados são equiprováveis. Entrar em outro mapa ou mudar a opção encerra o encontro atual.
+- `ecos.js` mantém o progresso e a preferência em `world-profile.js`. As variantes são pessoais, usam escala 0,84 e têm um catálogo de itens independente. `eco-itens.js` calcula um quarto dos atributos, inclusive bônus elementais. `rpg-system.js` separa os saques e dispara `Brilho` quando uma peça épica, lendária ou mítica entra na mochila.
+- Chefes originais têm salas temporárias com acesso pelo botão **Chefes**. Cada participante escolhe o mesmo chefe e **Com a party**. O RPC `rp_boss_room` usa a sessão ativa, serializa os golpes por sala e registra 24 horas de espera por personagem e chefe após a vitória. A fórmula de vida em `Ecos.balance` e os valores de entrada em `servidor/salas.sql` devem permanecer sincronizados.
+- Para conferir a separação das tabelas de loot e os limites dos níveis, rode `node test-ecos.cjs`. O roteiro em `test-entrada.cjs` continua cobrindo o login.
 
 ### Como editar uma área
 
@@ -99,7 +107,7 @@ Os números registram o estado inicial de integração, com 233 índices de refe
 
 - **Cidade ↔ Arredores** · [game.js](game.js) → `roadWalk`, `roadCross`, `travel`. A faixa usa X 31 a 33. A saída sul em Y local 47 leva ao Y local 4 de Arredores. O retorno em Y local 0 leva ao Y 42 da cidade. [editor-mount.js](editor-mount.js) → `check` protege a passagem. Mantenha a transição a pé.
 - **Portais** · Em [editor.js](editor.js), veja `portalIds`, `arrivalArch`, `portalLink`, `connectDoor`, `doorDialog` e `removePairs`. O objeto de destino usa `"link": {"id":"ceu","x":32,"y":37}`. Escolha a arte pelo destino. A escadaria para Hades fica em Muralhas. Para o jogo, siga `dataForPlay` → `syncMaps` → `paint` → `gate` → `cross` → `travel` em [game.js](game.js).
-- **Cemitério** · `mainStair` e `portalLink` conduzem a `ossuary` em (35,37). O boss nasce em (35,33), com 60 segundos de reaparecimento. O editor usa `horseman`, o combate usa `w_rider`. Confira também `previousRoad` e `roadCross` para a volta ao caminhar até a borda sul.
+- **Cemitério** · `mainStair` e `portalLink` conduzem a `ossuary` em (35,37). O marcador histórico em (35,33) fica inativo em jogo. O editor usa `horseman`, o combate usa `w_rider`. Confira também `previousRoad` e `roadCross` para a volta ao caminhar até a borda sul.
 
 ### Cidade, lojas e arte
 

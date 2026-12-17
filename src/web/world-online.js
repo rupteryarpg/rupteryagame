@@ -37,7 +37,8 @@ async function req(path,body,token){const r=await fetch(URL+path,{method:'POST',
 async function access(){if(!session)throw Error('Faça login');if(session.expires_at>Date.now()/1000+60)return session.access_token;if(!refreshing)refreshing=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(v=>{store({...v,expires_at:Date.now()/1000+v.expires_in});return v.access_token}).finally(()=>refreshing=null);return refreshing}
 window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>online,send:async(op,house,nickname)=>{if(!online)throw Error('login');return req('/rest/v1/rpc/rp_town_houses',{op,house,nickname},await access())}};
  const homeState=()=>window.dispatchEvent(new Event('rp-home-state'));
- async function rpc(op,payload={}){return req('/rest/v1/rpc/rp_world',{op,payload:{...payload,lease}},await access())}
+ async function rpc(op,payload={}){
+   return req('/rest/v1/rpc/rp_world',{op,payload:{...payload,lease}},await access())}
 const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">Vermelho</button><button data-team="blue">Azul</button></div><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button></div>';document.body.append(ui);
 const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
 const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
@@ -151,7 +152,7 @@ async function join(nick){
  nick=nick.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,18);
  if(nick.length<3)throw Error('invalid_nickname');
  msg('Entrando em Rupterya…');
- if(online){await save();if(busy)await waitForTick()}
+ if(online){Salas.reset();await save();if(busy)await waitForTick()}
  const result=await rpc('join',{class_id:c.id,nick});
  serial++;online=false;self=null;peers.clear();chosen=null;partyState=null;drawParty();
  seq=0;batch=0;arrival=null;gesture=null;pending=[];inFlight=null;lastSaved='';saveAt=0;wantSave=false;
@@ -182,7 +183,7 @@ async function initial(){
 let arrival=null;
 function state(){
  const poses=[];
- for(const m of monsters){if(m.passive)continue;
+ for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room)continue;
   if(Math.abs(m.home.x-p.x)>860||Math.abs(m.home.y-p.y)>675||m.dead||poses.length>=70)continue;
   poses.push([m.index,Math.round(m.x),Math.round(m.y),worldTime<m.actionEnd?m.action:null,!!m.flip])
  }
@@ -213,6 +214,12 @@ async function tick(){
  if(!online||busy||joining||!ready||!p||document.hidden)return;
  busy=true;const stamp=serial;
  try{
+  if(Salas.active()){
+    const r=await Salas.sync()
+    if(stamp===serial&&online&&r){apply(r);connection(true)}
+    if(wantSave&&!saving&&Date.now()-saveAt>1100)save().catch(e=>msg(friendly(e)))
+    return
+  }
   const entry=arrival,packet=state();
   if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false});
   const r=await rpc('sync',packet);
@@ -236,6 +243,7 @@ async function tick(){
  }finally{busy=false}
 }
 function endSession(clear,note){
+ Ecos.clear();Salas.reset();
  serial++;online=false;if(clear)forget();
  online=false;homeState();self=null;peers.clear();lookup.clear();inFlight=null;pending=[];chosen=null;partyState=null;drawParty();
  window.RHUNT?.desligar?.();Armory.disconnect();display();hideEntry();warn.hidden=true;
@@ -263,7 +271,7 @@ window.RPWorld={play,initial,signIn,signOut,info,live:()=>online,veteran:()=>!!p
  last:()=>profile?.last,dirty:()=>{wantSave=true},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 async function command(op,payload){if(!online||joining)return;if(busy)await waitForTick();if(!online||joining)return;busy=true;try{const r=await rpc(op,payload);apply(r);if(r.hit){const v=peers.get(r.hit.target);if(v){float(v.x,v.y-42,'-'+r.hit.damage,'#ffac77');burst(v.x,v.y-17,'#d9b17a',8);face(p,v.x-p.x,v.y-p.y);action(p,'attack',.45)}msg('PvP: '+r.hit.damage+' de dano'+(r.hit.knocked_out?' · derrotado':''))}}catch(e){const tr={safe_zone:'Zona protegida',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Escolha um adversário de outra equipe',team_locked_in_combat:'Equipe bloqueada durante combate',party_friendly_fire:'Jogador pertence à sua party'};msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}finally{busy=false}}
 for(const b of ui.querySelectorAll('[data-team]'))b.onclick=()=>command('team',{team:b.dataset.team});
-function hit(){if(Frontier.town(p)){notify('Vila protegida');return}if(chosen&&isPartyMember(chosen)){msg('Este jogador pertence à sua party.');return;}if(chosen)command('hit',{target:chosen});else{ui.hidden=false;msg('Selecione um jogador adversário.')}}
+function hit(){if(Salas.active()||Frontier.town(p)){notify('Vila protegida');return}if(chosen&&isPartyMember(chosen)){msg('Este jogador pertence à sua party.');return;}if(chosen)command('hit',{target:chosen});else{ui.hidden=false;msg('Selecione um jogador adversário.')}}
 $id('rp-hit').onclick=hit;hud.onclick=hit;$id('rp-save').onclick=()=>save(true).catch(e=>msg(friendly(e)));
 const prevRespawn=$id('respawn').onclick;$id('respawn').onclick=async e=>{if(online&&self?.hp===0){try{const r=await rpc('respawn');apply(r);if(self.hp===0){notify('Aguarde 8 segundos para renascer');return}}catch(err){msg(err.message);return}}prevRespawn(e)};
 cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();chosen=v.id;display();notify(v.nick+' selecionado');if(e.button===2)hit()}},true);
@@ -304,14 +312,16 @@ const oldRender=render;render=function(){oldRender();if(!online||!p)return;ctx.s
 // The browser predicts a nonlethal hit. The server resolves simultaneous kills and rewards.
 function registerHit(m,n){
  if(!online||m.dead||m.passive||!Number.isFinite(n)||n<=0||pending.length>90)return;
+ if(m.cfg.room){Salas.hit(m,n);return}
  const it=pending.find(v=>v[0]===m.index&&v[1]===(m.wGeneration||0));
- if(it)it[2]+=n;else pending.push([m.index,m.wGeneration||0,n]);
+ const units=Ecos.toUnits(m,n);
+ if(units>0){if(it)it[2]+=units;else pending.push([m.index,m.wGeneration||0,units])}
  m.hp=Math.max(1,m.hp-n);window.RPSom?.combat?.impact(m,true);m.aggro=true;
  float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);
  if(!m.pendingHit)action(m,'hurt',.24)
 }
 function mirror(m){
- if(!online||m.passive)return false;
+ if(!online||m.passive||m.cfg.echo)return false;
  if(m.dead&&m.wDown)return true;
  return m.wReplica>performance.now()
 }
@@ -324,8 +334,10 @@ function worldState(r){
   window.RHUNT.shared(m,p.gold-before,p.level-lvl,count);wantSave=true;
   if(count>1)log('Party · recompensa dividida entre '+count+' jogadores','good')
  }
- for(const [i,gen,hp,wait,x,y,mine,act,flip] of r.mobs||[]){
-  const m=lookup.get(i);if(!m)continue;if(wait>0&&!m.dead&&gen>m.wGeneration)window.RPSom?.combat?.remote(m,'death');
+ for(const [i,gen,units,wait,x,y,mine,act,flip] of r.mobs||[]){
+  const m=lookup.get(i);if(!m)continue;
+  if(gen!==m.wGeneration)m.carry=0;
+  const hp=Ecos.toLife(m,units);if(wait>0&&!m.dead&&gen>m.wGeneration)window.RPSom?.combat?.remote(m,'death');
   m.wGeneration=gen;
   if(wait>0){
    if(!m.dead){settle(m);action(m,'death',.85)}
@@ -346,7 +358,10 @@ function worldState(r){
   }else m.wReplica=0
  }
 }
-Object.assign(window.RPWorld,{registerHit,mirror});
+Object.assign(window.RPWorld,{registerHit,mirror,
+ room:async(op,data={})=>req('/rest/v1/rpc/rp_boss_room',{op,payload:{...data,lease}},await access()),
+ party:()=>partyState?.party_id
+});
 window.addEventListener('rp-map-applied',()=>{
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
  if(online){pending=[];gesture=null;lastUpdate=Date.now();setTimeout(tick,15)}
