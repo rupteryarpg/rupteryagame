@@ -40,33 +40,33 @@ const Elites=(()=>{
  }
  // Contorno de 1 pixel na cor do grau, desenhado em volta da silhueta do sprite.
  // Não há mais anel no chão: o elite se destaca pelo próprio corpo.
+ // Tudo na placa de vídeo: a silhueta é carimbada deslocada (primeiro na horizontal, depois na vertical)
+ // e pintada com source-in. Ler os pixels de volta (getImageData) a cada quadro derrubava o FPS.
  const box=160,lift=118
- let work,wg,line,lg
+ let tela,pano
+ const novo=()=>{const k=document.createElement('canvas');k.width=k.height=box;const g=k.getContext('2d');g.imageSmoothingEnabled=false;return [k,g]}
+ // Silhueta engordada r pixels do mundo, pintada de uma cor só.
+ function engorda(r,cor){
+   const [h,hg]=pano[0],[v,vg]=pano[r]
+   hg.globalCompositeOperation='source-over';hg.clearRect(0,0,box,box)
+   for(let x=-r;x<=r;x++)hg.drawImage(tela[0],x,0)
+   vg.globalCompositeOperation='source-over';vg.clearRect(0,0,box,box)
+   for(let y=-r;y<=r;y++)vg.drawImage(h,0,y)
+   vg.globalCompositeOperation='source-in';vg.fillStyle=cor;vg.fillRect(0,0,box,box)
+   return v
+ }
  function draw(c,m,t){
    if(!m.cfg?.elite||m.dead||m.passive)return sprite(c,m,t)
-   if(!work){
-     work=document.createElement('canvas');work.width=work.height=box*2;wg=work.getContext('2d',{willReadFrequently:true})
-     line=document.createElement('canvas');line.width=line.height=box*2;lg=line.getContext('2d')
-   }
-   const ox=Math.round(m.x)-box/2,oy=Math.round(m.y)-lift
-   wg.setTransform(1,0,0,1,0,0);wg.clearRect(0,0,box*2,box*2)
-   wg.setTransform(2,0,0,2,-2*ox,-2*oy);wg.imageSmoothingEnabled=false
-   sprite(wg,m,t)
-   const n=box*2,src=wg.getImageData(0,0,n,n).data,solid=new Uint8Array(n*n)
-   for(let i=0,j=3;i<solid.length;i++,j+=4)solid[i]=src[j]>=128
-   const hex=tint(m),r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16)
-   // 2 pixels de tela = 1 pixel do mundo. Por dentro a cor do grau, por fora um fio escuro
-   // para o contorno aparecer até no chão claro (o Branco some sem ele).
-   const grow=m=>{const o=new Uint8Array(n*n);for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++){const i=y*n+x;if(m[i]||!(m[i-1]||m[i+1]||m[i-n]||m[i+n]||m[i-2]||m[i+2]||m[i-2*n]||m[i+2*n]||m[i-n-1]||m[i-n+1]||m[i+n-1]||m[i+n+1]))continue;o[i]=1}return o}
-   const cor=grow(solid),all=new Uint8Array(n*n)
-   for(let i=0;i<all.length;i++)all[i]=solid[i]|cor[i]
-   const fio=grow(all),out=lg.createImageData(n,n),d=out.data
-   for(let i=0,k=0;i<cor.length;i++,k+=4){
-     if(cor[i]){d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255}
-     else if(fio[i]){d[k]=17;d[k+1]=21;d[k+2]=33;d[k+3]=255}
-   }
-   lg.putImageData(out,0,0)
-   c.save();c.imageSmoothingEnabled=false;c.drawImage(line,ox,oy,box,box);c.restore()
+   if(!tela){tela=novo();pano=[novo(),novo(),novo()]}
+   const ox=Math.round(m.x)-box/2,oy=Math.round(m.y)-lift,g=tela[1]
+   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,box,box)
+   // Sem a sombra do chão: ela é semitransparente e não deve ganhar contorno.
+   g.setTransform(1,0,0,1,-ox,-oy);m.silhueta=true;try{sprite(g,m,t)}finally{m.silhueta=false}g.setTransform(1,0,0,1,0,0)
+   // Por fora um fio escuro (o Branco some no chão claro sem ele), por dentro a cor do grau.
+   c.save();c.imageSmoothingEnabled=false
+   c.drawImage(engorda(2,'#111521'),ox,oy,box,box)
+   c.drawImage(engorda(1,tint(m)),ox,oy,box,box)
+   c.restore()
    sprite(c,m,t)
  }
  let alert,until=0,next=0
