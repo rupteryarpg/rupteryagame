@@ -2566,7 +2566,7 @@ function mountKit(){
    if(e.key==='F2'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!dialog.open)resumeGame()}
  },true)
  window.addEventListener('error',e=>parent.RPMaps.problem(e.message))
- parent.RPMaps.connect({editGame,playScene,dataForPlay})
+ parent.RPMaps.connect({editGame,playScene,dataForPlay,decor:draw})
 }
 
 async function init(){

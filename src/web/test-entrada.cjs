@@ -1,0 +1,114 @@
+// Teste opcional em Chromium. Todas as requisições HTTP são interceptadas.
+const path=require('node:path'),assert=require('node:assert/strict'),{chromium}=require('playwright')
+;(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
+ const p=await b.newPage({viewport:{width:1366,height:768}, reducedMotion:'no-preference'})
+ p.setDefaultTimeout(6000)
+ const errors=[],sequence=[]
+ p.on('pageerror',e=>{console.log('PAGE',e.message.slice(0,200),e.stack.slice(0,340));errors.push(e.message)})
+ const url='file://'+path.resolve(__dirname,'dist/index.html')
+ const key='rp-pixel-online-session-v1'
+ const token={access_token:'stub',refresh_token:'stub-refresh',expires_in:3600,user:{id:'test-only'}}
+ let profile={characters:{},last:'glad',nick:''},expired=false
+ await p.route(/^https?:/,async r=>{
+  const req=r.request(), u=new URL(req.url()),q=u.pathname, body=req.postDataJSON()||{}
+  const reply=(json,status=200)=>r.fulfill({json,status})
+  if(!u.hostname.endsWith('.supabase.co')){errors.push('unexpected request');return r.abort()}
+  if(q==='/auth/v1/token'){
+    if(u.searchParams.get('grant_type')==='refresh_token'){
+     sequence.push('refresh')
+     if(expired)return reply({msg:'Invalid Refresh Token: Refresh Token Not Found'},400)
+     return reply(token)
+    }
+    sequence.push('auth')
+    if(body.email!=='teste@example.com'||body.password!=='verificar')return reply({error_description:'Invalid login credentials'},400)
+    return reply(token)
+  }
+  if(q==='/auth/v1/signup'){sequence.push('signup');return reply({id:'wait-email'})}
+  if(req.headers().authorization!=='Bearer stub')errors.push('wrong authorization')
+  if(q==='/auth/v1/logout'){sequence.push('logout');return r.fulfill({status:204})}
+  if(q.endsWith('rp_pixel_party'))return reply({members:[]})
+  if(q.endsWith('rp_town_houses'))return reply({houses:[]})
+  if(!q.endsWith('rp_world')){errors.push(q);return r.abort()}
+  const {op,payload:row}=body
+  sequence.push(op)
+  if(op==='load')return reply({state:profile})
+  if(op==='join'){
+   profile.last=row.class_id;profile.nick=row.nick;profile.characters[row.class_id]??={nick:row.nick,level:1}
+   return reply({state:profile})
+  }
+  if(op==='sync')return reply({self:{x:row.x,y:row.y,id:'test-only',hp:100,team:'none',kills:0,deaths:0},players:[],shares:[],mobs:[]})
+  if(op==='save')return reply({saved:true})
+  return reply({})
+ })
+ const click=selector=>p.click(selector),wait=selector=>p.waitForSelector(selector,{timeout:7000})
+ const msg=()=>p.textContent('#gate-msg')
+ const load=async()=>{await p.goto(url,{timeout:30000});await p.waitForSelector('#gate-submit:enabled',{state:'attached',timeout:16000})}
+ const state=()=>p.evaluate(()=>[document.querySelector('#rp-cover').hidden,document.querySelector('#rp-lobby').hidden,RPWorld.hasSession(),RPWorld.live(),document.querySelector('#gate-access').open])
+ const logout=async()=>{await wait('body[data-cover]');assert.deepEqual(await state(),[false,true,false,false,false]);assert(!(await p.evaluate(k=>localStorage.getItem(k),key)))}
+ const login=async()=>{await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','verificar');await p.press('#rp-pass','Enter');await wait('#rp-lobby');assert.deepEqual(await state(),[true,false,true,false,false])}
+ try{
+ await load()
+ assert.deepEqual(await state(),[false,true,false,false,false])
+ assert.equal(await p.locator('#rp-login').count(),1)
+ await p.keyboard.press('F2');await p.keyboard.press('q')
+ assert.deepEqual(await p.evaluate(()=>[RPMaps.editing,worldTime]),[false,0])
+ await click('.gate-top a[href="#herois"]')
+ await p.waitForFunction(()=>document.getElementById('herois').getBoundingClientRect().top<=74)
+ for(const hero of await p.locator('#gate-roster button').all()){
+  await hero.click()
+  assert.equal(await hero.textContent(),await p.textContent('#gate-name'))
+  assert.equal(await p.locator('#gate-skills article').count(),4)
+  assert(!/NaN|undefined/.test(await p.textContent('#gate-sheet')))
+ }
+ assert.equal(await p.locator('#gate-roster button').count(),8)
+ await click('.gate-brand');await p.waitForFunction(()=>document.querySelector('.gate-scroll').scrollTop===0)
+ assert.equal(sequence.length,0)
+ await click('.gate-login')
+ await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','incorreta');await click('#gate-submit')
+ await p.waitForFunction(()=>document.getElementById('gate-msg').textContent.includes('incorretos'))
+ assert.equal(await p.inputValue('#rp-pass'),'')
+ assert.deepEqual(await state(),[false,true,false,false,true])
+ await click('#rp-register');await p.fill('#rp-pass','verificar');await p.fill('#gate-confirm','diferente');await click('#gate-submit');assert.match(await msg(),/iguais/);
+ await p.fill('#gate-confirm','verificar');await click('#gate-submit')
+ await p.waitForFunction(()=>document.getElementById('gate-msg').textContent.includes('Confirme'))
+ assert.deepEqual(sequence,['auth','signup'])
+ await login()
+ assert.deepEqual(sequence,['auth','signup','auth','load'])
+ console.log('OK 8 fichas, F2, 32 habilidades, senha inválida, cadastro, confirmação de e-mail e login')
+ await click('#rp-lobby-play');await wait('#rp-name-input');assert.equal(await p.isVisible('#rp-login'),false)
+ await click('#rp-switch');await wait('#gate-access');assert.equal(sequence.at(-1),'logout')
+ await login();await click('#rp-lobby-play');await wait('#rp-name-input')
+ await p.fill('#rp-name-input','Rup Test');await p.press('#rp-name-input','Enter')
+ await p.waitForFunction(()=>RPWorld.live()&&worldTime>0)
+ assert.deepEqual(await state(),[true,true,true,true,false])
+ assert(sequence.includes('join')&&sequence.includes('sync'))
+ console.log('OK troca de conta, nome, criação, entrada, estado',await p.evaluate(()=>[p.nick,p.id,Frontier.huntAt(p).key,RPSom.scene()]))
+ await p.keyboard.press('F2');await p.waitForFunction(()=>RPMaps.editing)
+ await p.waitForTimeout(400);await p.keyboard.press('F2');await p.waitForFunction(()=>!RPMaps.editing)
+ console.log('OK editor F2')
+ await p.evaluate(()=>document.getElementById('rp-classes').click());await wait('#rp-lobby');await click('#rp-lobby-back');assert.equal(await p.isVisible('#rp-lobby'),false)
+ await p.evaluate(()=>document.getElementById('rp-online-btn').click())
+ await wait('#rp-logout');await click('#rp-logout');await logout()
+ assert(sequence.includes('save')&&sequence.includes('leave'))
+ console.log('OK saída e salvamento')
+ await click('#inicio [data-enter]');await login();await click('#rp-lobby-back');await logout()
+ profile={characters:{mage:{level:12,nick:'Visitante'}},last:'mage',nick:'Visitante'}
+ await p.evaluate(({token,key})=>localStorage.setItem(key,JSON.stringify({...token,expires_at:1})),{token,key})
+ await load();await p.waitForFunction(()=>document.querySelector('.gate-login span').textContent==='Continuar')
+ await click('.gate-login');await wait('#rp-lobby')
+ assert.match(await p.textContent('#rp-lobby-status'),/Visitante.*12/)
+ await click('#rp-lobby-play');await p.waitForFunction(()=>RPWorld.live()&&p.id==='mage'&&p.level===12)
+ console.log('OK restauração de sessão, classe e nível')
+ await p.evaluate(()=>document.getElementById('rp-logout').click());await logout()
+ expired=true
+ await p.evaluate(({token,key})=>localStorage.setItem(key,JSON.stringify({...token,expires_at:1})),{token,key})
+ await load();await wait('#gate-access');assert.match(await msg(),/terminou/)
+ await p.keyboard.press('Escape');await logout()
+ assert.deepEqual(errors,[])
+ console.log('OK expiração e retorno, nenhuma chamada real ao servidor')
+ }catch(e){
+  console.log('Sequence',sequence.slice(-18),await state().catch(()=>{}),await p.evaluate(()=>[document.getElementById('rp-online-msg')?.textContent,document.getElementById('gate-msg')?.textContent,window.RPMaps?.editing,document.activeElement.id]))
+  throw e
+ }finally{await b.close()}
+})().catch(e=>{console.log(e.stack.slice(0,800));process.exitCode=1})

@@ -124,7 +124,7 @@ function lobby(c,k){
  }
  describe(out,c,k)
 }
-RPCombat.lobby=lobby;RPCombat.sync=sync;
+RPCombat.glyph=glyph;RPCombat.lobby=lobby;RPCombat.sync=sync;
 const oldCast=window.RPClassFX?.cast;
 if(oldCast)window.RPClassFX.cast=function(k,o,...rest){if(o&&o!==p&&custom(o.id))return RPCombat.remote(k,o);return oldCast.call(this,k,o,...rest)};
 if(p&&ready)sync()

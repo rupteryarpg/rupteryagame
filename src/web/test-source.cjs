@@ -40,6 +40,12 @@ const html = read('dist/index.html')
 const parts = [...html.matchAll(/<script data-rp-part="(\d+)"[^>]*>([\s\S]*?)<\/script>/g)]
 assert.equal(parts.length, 26)
 const template = JSON.parse(parts[25][2])
+assert(template.includes('<body data-cover>') && template.includes('id="gate-access"'))
+assert(!template.includes('JERSEY_DATA') && !template.includes('<!-- ENTRADA -->'))
+for (const id of ['rp-login', 'rp-email', 'rp-pass', 'rp-register']) {
+  assert.equal(html.split('id="' + id + '"').length, 2, 'O formulário de entrada precisa de um único ' + id)
+}
+assert(parts[0][2].includes('function makeSky('), 'A abertura em pixel art precisa estar no bloco de entrada')
 const restored = template.replace(/__RUPTERYA_BLOCK_(\d+)__/g, (_, i) => parts[i][2])
 assert(restored === html, 'O modelo usado pelo editor não reconstrói o jogo')
 const guide = read('MAPA-DO-PROJETO.md')

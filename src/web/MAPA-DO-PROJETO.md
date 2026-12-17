@@ -4,6 +4,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 
 | Quero alterar… | Primeiro arquivo e símbolo | Ver também |
 |---|---|---|
+| Tela inicial, login ou guia público de heróis | [entrada.html](entrada.html), [entrada.css](entrada.css), [entrada.js](entrada.js) → `RPWelcome`, `stories`, `describe` | [Cenário em pixel art](abertura-pixel.js), [fluxo da conta](#entrada) |
 | Uma habilidade específica | [arts.js](arts.js) → `book` → ID da classe → tecla | [Execução por classe](#habilidades), [interface](ability-ui.js), [sons](audio.js) |
 | Dano, defesa, crítico, resistências | [rpg-system.js](rpg-system.js) → `damageMob`, `calculateDamage`, `getStats` | [Combate online](world-online.js) → `registerHit`, `worldState` |
 | Atributos iniciais e classe | [game.js](game.js) → `classes`, `classes.push`, `selectClass` | [rpg-system.js](rpg-system.js) → `data.classes` |
@@ -135,6 +136,15 @@ Ao voltar com F2, `resume` aplica o layout, dispara `rp-map-applied` e permite q
 | Celular e tela horizontal | [moba.js](moba.js) → `stickMove`, `resize`. [mobile-hud.css](mobile-hud.css), [compact-ui.js](compact-ui.js), [compact-ui.css](compact-ui.css), [landscape-docks.js](landscape-docks.js), [landscape-docks.css](landscape-docks.css). |
 | Janelas de mapas, hunts e conexão | [hunt-maps.css](hunt-maps.css), [frontiers.css](frontiers.css), [olymp.css](olymp.css), [ruins.css](ruins.css), [world.css](world.css), [online.css](online.css). |
 
+<a id="entrada"></a>
+### Abertura, conta e escolha de personagem
+
+1. [index.html](index.html) começa com `body[data-cover]`. O [build](build.cjs) injeta [entrada.html](entrada.html) e [entrada.css](entrada.css), inclui a fonte [Jersey 10](jersey-10.ttf) e sua [licença](OFL-Jersey10.txt) e executa [entrada.js](entrada.js) no início do bloco 0, antes dos atalhos do jogo. O editor continua exportando os mesmos 26 blocos. O atributo `data-cover` suspende o mundo em [game.js](game.js) → `loop` e seleciona a música do altar em [audio.js](audio.js) → `scene`.
+2. Para mudar a arte, abra [abertura-pixel.js](abertura-pixel.js) → `makeSky`. O letreiro fica em `title`, as ilhas em `island`, a fortaleza em `citadel` e a animação em `paint`. Os objetos do atlas vêm de [editor.js](editor.js) → `draw`, exposto como `RPKit.decor`. O Knight usa `drawCharacter` em [entrada.js](entrada.js).
+3. **Heróis** e **Sobre o jogo** são públicos. A ordem, o papel, a arma e a apresentação de cada classe ficam em `stories`. As fichas leem os atributos de `classes`, as 32 habilidades de [arts.js](arts.js) → `RPCombat.book` e os ícones de [ability-ui.js](ability-ui.js) → `glyph`. Arqueiro, Samurai e Centurião usam o ícone de uma habilidade enquanto a imagem de repouso tiver só um pixel de altura. A disponibilidade na seleção continua sujeita a `RPFull.enabled` e às regras para veteranos.
+4. [moba.js](moba.js) → `first` inicia `RPWelcome.ready` quando o jogo está carregado. **Login** e **Jogar agora** abrem `#gate-access`. O formulário único `#rp-login` chama [world-online.js](world-online.js) → `signIn` para autenticar ou cadastrar. Cadastro pendente de confirmação mantém o jogador na abertura. Uma sessão restaurada por `initial` habilita **Continuar**.
+5. Com o perfil carregado, `openRoster` chama `rpShowCharacters` em [moba.js](moba.js). Só **Jogar online** chama `play`, pede o nome se necessário e segue para `join` e `sync`. **Sair da conta** usa `signOut`. Dentro do mundo, salva e executa `leave` antes de sair. O retorno à abertura passa por `endSession`, `rpResetLobby` e `RPWelcome.home`.
+
 ### Como incluir um spawn
 
 Em `map-<chave>.json`, cada grupo de `spawns` tem esta forma. Este exemplo existente do Olimpo mostra um sátiro.
@@ -196,7 +206,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
 4. [test-source.cjs](test-source.cjs) confere mapas, coordenadas, referências, links deste guia e reconstrução do HTML pelo modelo do editor. [test-online.cjs](test-online.cjs) simula Web Audio, mudanças de área, ações das oito classes e 41 conjuntos sonoros de criaturas. Esses testes não entram em uma conta nem validam dano real no Supabase.
-5. Abra o jogo servido, confira o lobby e **Som → Nova trilha**. Para testes com personagem, use uma conta de teste autorizada. Percorra o portão nos dois sentidos, confira um portal de subida e outro de descida, abra F2, aplique e exporte. Verifique o inventário, uma habilidade por teclado e por toque e, se pertinente, a visão de um segundo jogador.
+5. Abra o jogo servido, confira a abertura sem sessão, as oito fichas, o login antes da escolha do personagem e **Som → Nova trilha**. Com Playwright e Chromium instalados, `node test-entrada.cjs` valida o fluxo em navegador com respostas simuladas e sem tráfego para o Supabase. Para indicar o executável do Chromium, defina `CHROMIUM_PATH`. Para testes com personagem, use uma conta de teste autorizada. Percorra o portão nos dois sentidos, confira um portal de subida e outro de descida, abra F2, aplique e exporte. Verifique o inventário, uma habilidade por teclado e por toque e, se pertinente, a visão de um segundo jogador.
 6. Faça commit dos fontes e deste guia quando necessário. Mantenha `dist/` fora do Git. A Vercel usa a raiz `src/web`, o comando `npm run build` e a saída `dist`. Após o envio à `main`, confira o commit indicado no deploy, o estado **Ready** e [o domínio do jogo](https://rupteryagame.vercel.app/).
 
 **Como conferir o arquivo entregue** · Dentro de `src/web`, após o build, estas linhas comparam a resposta pública com o HTML gerado.

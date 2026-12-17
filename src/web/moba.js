@@ -139,8 +139,13 @@ function animate(t){
 }
 
 function close(){if(!opened)return;opened=false;lobby.hidden=true;cancelAnimationFrame(previewFrame);paused=prevPause||mapOpen;keys={};pendingDir=null;release();if(prevFocus?.isConnected)prevFocus.focus({preventScroll:true});}
-function open(){if(opened||!ready||!p)return;createRoster();roster.children[1].hidden=true;prevPause=paused;prevFocus=document.activeElement;opened=true;paused=true;keys={};pendingDir=null;release();lobby.hidden=false;$('rp-lobby-back').hidden=!entered;choose(Math.max(0,classes.findIndex(c=>c.id===p.id)));previewFrame=requestAnimationFrame(animate);$('rp-lobby-play').focus({preventScroll:true});}
-$('rp-lobby-back').onclick=close;$('rp-lobby-play').onclick=()=>{const c=classes[previewIndex],skin=skinList(c)[look][0];const go=()=>{wearSkin(c,skin);lastId="";portrait(c,roster.children[previewIndex].querySelector("canvas"));if(p.id!==c.id)selectClass(previewIndex,true);entered=true;close();decorate();updateUI();};
+function open(){
+ if(opened||!ready||!p||(!Armory.dev&&!window.RP_LOCAL&&!window.RPWorld?.hasSession()))return;
+ createRoster();roster.children[1].hidden=true;prevPause=paused;prevFocus=document.activeElement;opened=true;paused=true;keys={};pendingDir=null;release();lobby.hidden=false;$('rp-lobby-back').hidden=!entered&&(Armory.dev||!!window.RP_LOCAL);
+ $('rp-lobby-back').textContent=entered?'Voltar':'Sair da conta';
+ choose(Math.max(0,classes.findIndex(c=>c.id===p.id)));previewFrame=requestAnimationFrame(animate);$('rp-lobby-play').focus({preventScroll:true});}
+$('rp-lobby-back').onclick=()=>{if(entered)close();else window.RPWorld?.signOut()};
+$('rp-lobby-play').onclick=()=>{const c=classes[previewIndex],skin=skinList(c)[look][0];const go=()=>{wearSkin(c,skin);lastId="";portrait(c,roster.children[previewIndex].querySelector("canvas"));if(p.id!==c.id)selectClass(previewIndex,true);entered=true;close();decorate();updateUI();};
  if(Armory.dev||window.RP_LOCAL)go();else window.RPWorld.play(c,skin,go)
 };
 window.rpRefreshLobby=()=>{
@@ -149,13 +154,17 @@ window.rpRefreshLobby=()=>{
  const j=classes.findIndex(c=>c.id===window.RPWorld?.last());
  choose($('rp-online')?.classList.contains('rp-entry')?previewIndex:j>=0?j:0);
 };
+window.rpShowCharacters=()=>{open();window.rpRefreshLobby()};
 window.rpResetLobby=()=>{
- entered=false;if(!opened)open();$('rp-lobby-back').hidden=true;
- roster.children[1].hidden=true;choose(0);
+ entered=false;close();
+ if(rosterReady)roster.children[1].hidden=true;
 };
 
 let btn=$('rp-classes');if(!btn){btn=make('button','small');btn.id='rp-classes';top.append(btn);}btn.textContent='Lobby';btn.title='Selecionar personagem';btn.onclick=open;
 window.addEventListener('keydown',e=>{if(opened){if($('rp-poses')?.open)return;if($('rp-online')?.classList.contains('rp-entry'))return;if(e.key==='Escape'&&entered){e.preventDefault();close();}if(e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' '){e.preventDefault();}e.stopImmediatePropagation();return;}if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||''))e.stopImmediatePropagation();},true);
 const managedPanels=['rp-inv','rp-online','rp-hunt','rp-hunt-panel','rp-hunt-window','rp-hunt-analyzer'];let panelLock=false;const panelObs=new MutationObserver(changes=>{if(panelLock||!root.classList.contains('rp-touch'))return;for(const change of changes){const node=change.target;if(!managedPanels.includes(node.id)||node.hidden||getComputedStyle(node).display==='none')continue;panelLock=true;for(const id of managedPanels){const other=$(id);if(other&&other!==node&&!other.hidden&&!node.contains(other)&&!other.contains(node)){const cb=other.querySelector('[id$="-close"], [aria-label="Fechar"]');if(cb)cb.click();else other.hidden=true;}}panelLock=false;}});for(const id of managedPanels){const node=$(id);if(node)panelObs.observe(node,{attributes:true,attributeFilter:['hidden']});}
-function first(){if(!ready||!p){requestAnimationFrame(first);return;}decorate();resize();open();if(!Armory.dev&&!window.RP_LOCAL)window.RPWorld.initial();}requestAnimationFrame(first);
+function first(){if(!ready||!p){requestAnimationFrame(first);return;}decorate();resize();
+ if(Armory.dev||window.RP_LOCAL){window.RPWelcome.dismiss();open()}
+ else window.RPWelcome.ready();
+}requestAnimationFrame(first);
 })();

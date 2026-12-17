@@ -43,11 +43,13 @@ function editor() {
 }
 
 // The editor needs the unfilled template in rp-source to export a playable game.
-const template = read('index.html').replace(
+const jersey = fs.readFileSync('jersey-10.ttf').toString('base64')
+const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '-->').replace(
   /<style data-src="([a-z0-9-]+\.css)"><\/style>/g,
-  (_, name) => '<style data-src="' + name + '">\n' + read(name) + '\n</style>'
+  (_, name) => '<style data-src="' + name + '">\n' + read(name).replace('JERSEY_DATA', () => jersey) + '\n</style>'
 )
 const custom = new Map([
+  [0, () => script('entrada.js') + '\n;\n' + script('armory.js') + '\n'],
   [3, () => script('game.js')],
   [16, () => read('context-guard.js')],
   [18, () => read('viking-init.js')],

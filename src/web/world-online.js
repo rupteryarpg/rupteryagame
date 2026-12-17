@@ -33,16 +33,16 @@ let session=null,online=false,busy=false,peers=new Map(),self=null,chosen=null,s
 const storage='rp-pixel-online-session-v1';
 try{session=JSON.parse(localStorage.getItem(storage)||'null')}catch{}
 const store=s=>{session=s;try{if(s)localStorage.setItem(storage,JSON.stringify(s));else localStorage.removeItem(storage)}catch{}};
-async function req(path,body,token){const r=await fetch(URL+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(10000),body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.message||j.msg||j.error_description||j.error||'Erro de conexão');return j}
+async function req(path,body,token){const r=await fetch(URL+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(10000),body:JSON.stringify(body)});if(r.status===204)return null;const j=await r.json();if(!r.ok)throw Error(j.message||j.msg||j.error_description||j.error||'Erro de conexão');return j}
 async function access(){if(!session)throw Error('Faça login');if(session.expires_at>Date.now()/1000+60)return session.access_token;if(!refreshing)refreshing=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(v=>{store({...v,expires_at:Date.now()/1000+v.expires_in});return v.access_token}).finally(()=>refreshing=null);return refreshing}
 window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>online,send:async(op,house,nickname)=>{if(!online)throw Error('login');return req('/rest/v1/rpc/rp_town_houses',{op,house,nickname},await access())}};
  const homeState=()=>window.dispatchEvent(new Event('rp-home-state'));
  async function rpc(op,payload={}){return req('/rest/v1/rpc/rp_world',{op,payload:{...payload,lease}},await access())}
-const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><form id="rp-login"><label>E-mail<input id="rp-email" type="email" required autocomplete="email"></label><label>Senha<input id="rp-pass" type="password" minlength="6" required autocomplete="current-password"></label><button type="submit">Entrar</button><button type="button" id="rp-register">Criar conta</button></form><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">Vermelho</button><button data-team="blue">Azul</button></div><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button></div>';document.body.append(ui);
+const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">Vermelho</button><button data-team="blue">Azul</button></div><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button></div>';document.body.append(ui);
 const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
 const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
 function msg(s){$id('rp-online-msg').textContent=s}
-function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id('rp-login').hidden=online;$id('rp-connected').hidden=!online;hud.hidden=!online;const st=document.querySelector('.status');if(st)st.textContent=online?'Online · '+(peers.size+1)+' próximo(s)':'Entre para jogar';if(!online)return;const team=self?.team||'none';for(const b of ui.querySelectorAll('[data-team]'))b.classList.toggle('active',b.dataset.team===team);$id('rp-score').textContent='Equipe: '+({none:'PvE',red:'Vermelha',blue:'Azul'}[team])+' · PvP HP: '+(self?.hp??100)+'% · K/D '+(self?.kills??0)+'/'+(self?.deaths??0);
+function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id('rp-connected').hidden=!online;hud.hidden=!online;const st=document.querySelector('.status');if(st)st.textContent=online?'Online · '+(peers.size+1)+' próximo(s)':'Entre para jogar';if(!online)return;const team=self?.team||'none';for(const b of ui.querySelectorAll('[data-team]'))b.classList.toggle('active',b.dataset.team===team);$id('rp-score').textContent='Equipe: '+({none:'PvE',red:'Vermelha',blue:'Azul'}[team])+' · PvP HP: '+(self?.hp??100)+'% · K/D '+(self?.kills??0)+'/'+(self?.deaths??0);
 const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values()){const b=document.createElement('button');b.textContent=v.nick+' · Nv. '+v.level+' · '+v.team+' · '+v.hp+'%';b.className=v.id===chosen?'active':'';b.onclick=()=>{chosen=v.id;display()};list.append(b)}if(!peers.size)list.textContent='Nenhum jogador próximo.';$id('rp-hit').disabled=!chosen||!self||self.team==='none'||isPartyMember(chosen);refreshPartyControls();}
 function apply(r){if(r.self){const prior=self;self=r.self;if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),now=performance.now(),snap=!old||Math.hypot(v.x-old.rx,v.y-old.ry)>384||(old.hp<=0&&v.hp>0);next.set(v.id,{...v,animUntil:poseAction(v,old,now),rx:snap?v.x:old.rx,ry:snap?v.y:old.ry,pose:samplePose(old,v,now),renderAt:snap?now:old.renderAt})}peers=next;if(!peers.has(chosen))chosen=null}display()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
@@ -64,16 +64,17 @@ function info(c){
  return v?(label(c)||c.name)+' · Nível '+(v.level||1):profile?'Novo personagem · '+c.name:'Mundo online · Entre com sua conta';
 }
 function promptEntry(text){
- const logged=!!(profile&&session);
+ if(!profile||!session||!desired){endSession(true,text);return}
  veil.hidden=false;ui.classList.add('rp-entry');ui.hidden=false;
- $id('rp-login').hidden=logged;nameForm.hidden=!logged;swap.hidden=!logged;
+ nameForm.hidden=false;swap.hidden=online;
  $id('rp-connected').hidden=true;msg(text);$id('rp-lobby').inert=true;
- if(logged)$id('rp-name-input').value=label(desired.c);
- (logged?$id('rp-name-input'):$id('rp-email')).focus({preventScroll:true});
+ const field=$id('rp-name-input');
+ field.value=label(desired.c);
+ queueMicrotask(()=>field.focus({preventScroll:true}));
 }
 function hideEntry(){
  veil.hidden=true;ui.classList.remove('rp-entry');ui.hidden=true;nameForm.hidden=swap.hidden=true;
- $id('rp-lobby').inert=false;$id('rp-pass').value='';
+ $id('rp-lobby').inert=false;$id('rp-name-input').value='';
  if(!$id('rp-lobby').hidden)$id('rp-lobby-play').focus({preventScroll:true})
 }
 function lock(v){
@@ -87,7 +88,9 @@ function friendly(e){
  return ({'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme o e-mail antes de entrar.','User already registered':'Este e-mail já tem uma conta.','Failed to fetch':'Sem conexão com o servidor. Tente novamente.',authentication_required:'Entre novamente na sua conta.',invalid_nickname:'Escolha um nome com 3 a 18 caracteres.',team_locked_in_combat:'Aguarde 10 segundos fora do combate para trocar de classe.',legacy_class:'Escolha uma classe disponível.',session_replaced:'Outra aba assumiu a sessão.'})[e.message]||e.message
 }
 function forget(){
- store(null);try{localStorage.removeItem(guest)}catch{}profile=null;session=null;$id('rp-email').value='';$id('rp-pass').value='';
+ store(null);try{localStorage.removeItem(guest)}catch{}
+ profile=null;desired=null;
+ for(const c of classes)delete costumes[c.id];
 }
 async function load(){
  const r=await rpc('load');if(!r?.state?.characters)throw Error('Não foi possível carregar seus personagens.');
@@ -98,24 +101,36 @@ async function load(){
  }
  window.rpRefreshLobby?.();
 }
+const expired=e=>/authentication_required|refresh token|jwt|session_expired|session_replaced/i.test(e.message);
+function accountError(e){
+ if(expired(e))return 'A sessão terminou. Entre novamente.';
+ if(/rate limit|too many|after .*seconds/i.test(e.message))return 'Aguarde um pouco antes de tentar novamente.';
+ if(/password.*(weak|at least|should|contain)/i.test(e.message))return 'Escolha uma senha mais forte, com letras e números.';
+ if(/invalid.*email|email.*invalid/i.test(e.message))return 'Confira o endereço de e-mail.';
+ if(/timeout|timed out|aborted/i.test(e.message))return 'O servidor demorou para responder. Tente novamente.';
+ const text=friendly(e);
+ return text!==e.message?text:'Não foi possível acessar a conta. Tente novamente.';
+}
 async function signIn(register){
- if(joining)return;
+ if(joining||online)throw Error('Aguarde o fim da operação atual.');
  const email=$id('rp-email').value.trim(),password=$id('rp-pass').value;
- if(!$id('rp-login').reportValidity())return;
  lock(true);
  try{
-  msg('Autenticando…');
   const v=await req(register?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password});
-  $id('rp-pass').value='';
-  if(!v.access_token){msg('Confirme o e-mail e depois entre com a sua senha.');return}
-  store({...v,expires_at:Date.now()/1000+v.expires_in});
+  if(!v.access_token){
+   if(register)return false;
+   throw Error('Invalid login credentials')
+  }
+  // Só persistir a nova sessão depois de carregar o perfil. Ainda não entrar no mundo.
+  session={...v,expires_at:Date.now()/1000+v.expires_in};
   await load();
-  if(label(desired.c))await join(label(desired.c));
-  else promptEntry('Escolha o nome do seu '+desired.c.name+'.');
- }catch(e){failEntry(e)}finally{lock(false)}
+  return true
+ }catch(e){
+  forget();throw Error(accountError(e))
+ }finally{lock(false)}
 }
 function failEntry(e){
- if(/authentication_required|refresh token|jwt|session_expired/i.test(e.message))forget();
+ if(expired(e)||!profile){endSession(true,accountError(e));return}
  if(online){hideEntry();msg(friendly(e));$id('rp-lobby-status').textContent=friendly(e);return}
  promptEntry(friendly(e));
 }
@@ -123,10 +138,9 @@ async function play(c,skin,go){
  if(joining)return;
  desired={c,skin,go};
  if(online&&p.id===c.id){go();return}
- if(!session){promptEntry('Use a mesma conta para continuar a aventura.');return}
+ if(!session||!profile){endSession(true,'Entre na sua conta para continuar.');return}
  lock(true);
  try{
-  if(!profile)await load();
   const nick=label(c);
   if(!nick){promptEntry('Escolha o nome do seu '+c.name+'.');return}
   await join(nick)
@@ -148,19 +162,22 @@ async function join(nick){
  online=true;lastGood=Date.now();connection(true);homeState();apply(first);worldState(first);
  hideEntry();go();msg('Conectado ao mundo de Rupterya');save().catch(e=>msg(friendly(e)));
 }
-$id('rp-login').onsubmit=e=>{e.preventDefault();signIn(false)};
-$id('rp-register').onclick=()=>signIn(true);
 nameForm.onsubmit=async e=>{e.preventDefault();if(joining)return;lock(true);try{await join($id('rp-name-input').value)}catch(e){failEntry(e)}finally{lock(false)}};
 $id('rp-online-close').onclick=()=>{if(!joining)hideEntry()};
-swap.onclick=()=>{forget();window.rpRefreshLobby?.();promptEntry('Entre com outra conta.')};
+swap.onclick=()=>signOut(true);
 window.addEventListener('keydown',e=>{
  if(veil.hidden)return;
  if(e.key==='Escape'&&!joining){e.preventDefault();hideEntry()}
  e.stopImmediatePropagation();
 },true);
 async function initial(){
- if(!session)return;
- lock(true);try{await load()}catch(e){if(/refresh token|authentication_required|jwt/i.test(e.message))forget();$id('rp-lobby-status').textContent=friendly(e)}finally{lock(false)}
+ if(!session)return false;
+ lock(true);
+ try{await load();return true}
+ catch(e){
+  if(expired(e))forget();
+  throw Error(accountError(e))
+ }finally{lock(false)}
 }
 let arrival=null;
 function state(){
@@ -222,17 +239,27 @@ function endSession(clear,note){
  serial++;online=false;if(clear)forget();
  online=false;homeState();self=null;peers.clear();lookup.clear();inFlight=null;pending=[];chosen=null;partyState=null;drawParty();
  window.RHUNT?.desligar?.();Armory.disconnect();display();hideEntry();warn.hidden=true;
- window.rpResetLobby?.();$id('rp-lobby-status').textContent=note;msg(note)
+ window.rpResetLobby?.();
+ window.RPWelcome.home(note);
 }
-$id('rp-logout').onclick=async()=>{
- if(joining)return;lock(true);
+async function signOut(switching=false){
+ if(joining)return;
+ lock(true);
  try{
-  if(busy)await waitForTick();await save();await rpc('leave');
-  try{await req('/auth/v1/logout?scope=local',{},await access())}catch{}
-  endSession(true,'Sessão encerrada.')
- }catch(e){msg(friendly(e))}finally{lock(false)}
-};
-window.RPWorld={play,initial,info,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile,
+  if(online){
+   if(busy)await waitForTick();
+   if(!online)return;
+   await save();await rpc('leave');
+  }
+  try{if(session)await req('/auth/v1/logout?scope=local',{},await access())}catch{}
+  endSession(true,switching?'Entre com outra conta.':'')
+ }catch(e){
+  if(expired(e))endSession(true,accountError(e));
+  else msg(friendly(e))
+ }finally{lock(false)}
+}
+$id('rp-logout').onclick=()=>signOut();
+window.RPWorld={play,initial,signIn,signOut,info,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
  last:()=>profile?.last,dirty:()=>{wantSave=true},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 async function command(op,payload){if(!online||joining)return;if(busy)await waitForTick();if(!online||joining)return;busy=true;try{const r=await rpc(op,payload);apply(r);if(r.hit){const v=peers.get(r.hit.target);if(v){float(v.x,v.y-42,'-'+r.hit.damage,'#ffac77');burst(v.x,v.y-17,'#d9b17a',8);face(p,v.x-p.x,v.y-p.y);action(p,'attack',.45)}msg('PvP: '+r.hit.damage+' de dano'+(r.hit.knocked_out?' · derrotado':''))}}catch(e){const tr={safe_zone:'Zona protegida',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Escolha um adversário de outra equipe',team_locked_in_combat:'Equipe bloqueada durante combate',party_friendly_fire:'Jogador pertence à sua party'};msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}finally{busy=false}}
 for(const b of ui.querySelectorAll('[data-team]'))b.onclick=()=>command('team',{team:b.dataset.team});

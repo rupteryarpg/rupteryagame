@@ -71,7 +71,9 @@ function activate(){
  }
  if(ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})
 }
+const onCover=()=>document.body.hasAttribute?.('data-cover');
 function scene(){
+ if(onCover())return 7;
  if(get('rp-lobby')&&!get('rp-lobby').hidden)return 7;
  if(typeof p==='undefined'||!p||typeof Frontier==='undefined')return 7;
  const z=Frontier.huntAt(p);
@@ -233,7 +235,7 @@ const combat=(()=>{
   }
  }
  const audible=()=>!!ctx&&!muted&&!document.hidden&&ctx.state!=='closed';
- const playing=()=>audible()&&p&&!p.dead&&!get('ra-box')?.open&&!get('rp-poses')?.open&&get('rp-lobby')?.hidden!==false;
+ const playing=()=>!onCover()&&audible()&&p&&!p.dead&&!get('ra-box')?.open&&!get('rp-poses')?.open&&get('rp-lobby')?.hidden!==false;
  function play(name,o=null,amount=1,rate=1,group='',limit=.075,preview=false){
   if(!name||(preview?!audible():!playing()))return;
   const [id,event]=name.split('/'),motion=event==='movimento',wing=motion&&catalog[id]?.wing;
@@ -452,7 +454,7 @@ async function fireVolume(){
   const a=x+.5-p.x/32,b=y+floor.base+.5-p.y/32;
   if(a*a+b*b<dx*dx+dy*dy){dx=a;dy=b}
  }
- const dist=box.open||get('rp-lobby')?.hidden===false||p.dead?20:Math.hypot(dx,dy);
+ const dist=onCover()||box.open||get('rp-lobby')?.hidden===false||p.dead?20:Math.hypot(dx,dy);
  const gain=Math.max(0,1-dist/7.5)**1.25;
  if(!flameLoop&&gain>0&&!loadingFire&&!muted){
   loadingFire=true;const buf=await decode(samples.fogueira[0]);loadingFire=false;if(!buf)return;

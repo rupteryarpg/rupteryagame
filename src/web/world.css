@@ -9,7 +9,7 @@ body.rp-moba #rp-online.rp-entry header b{font:700 17px Georgia,serif;letter-spa
 #rp-online.rp-entry button[type=submit]{color:#251d0d;background:linear-gradient(#f5d698,#c7984b);font-weight:700}
 #rp-online.rp-entry button:disabled{opacity:.63}
 #rp-online.rp-entry #rp-switch{width:100%}
-#rp-online.rp-entry #rp-login label,#rp-online.rp-entry #rp-name label{font-size:13px;text-align:left}
+#rp-online.rp-entry #rp-name label{font-size:13px;text-align:left}
 #rp-entry-veil{position:fixed;inset:0;z-index:1501}
 #rp-entry-veil[hidden],#rp-online [hidden]{display:none!important}
 #rp-lobby .rp-lobby-foot #rp-lobby-play:disabled{opacity:.65;cursor:wait}
