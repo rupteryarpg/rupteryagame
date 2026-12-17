@@ -41,6 +41,8 @@ Tudo passa por [autoridade.sql](src/web/servidor/autoridade.sql), função `jogo
 5. **Limite.** 120 pedidos por conta a cada 10 segundos. O jogo usa cerca de 50.
 6. **Livro-razão.** `livro_razao` registra toda entrada e saída de ouro com saldo antes, valor, saldo depois, hora e IP. Não aceita alteração nem exclusão. O IP é dado pessoal: informe na política de privacidade.
 
+7. **Outros jogadores.** Cada posição vem com o horário do servidor (`t`, `agora`). O cliente guarda uma trilha por jogador e a reproduz com o menor atraso que mantém o movimento contínuo (`track`, `glide`). Golpes e magias dos outros tocam no ponto em que eles aparecem na tela. Um pedido por vez, a cada 120 ms ou mais.
+
 No cliente, a conversa com o servidor fica em [world-online.js](src/web/world-online.js): `rpc`, `state`, `registerHit`, `progress`, `award`, `doing` e `room`. Cálculos locais de dano são só previsão para a tela.
 
 **Mudou item, criatura, classe, habilidade ou mapa?** Rode `npm run build` e `npm run catalogo`, confira [habilidades.json](src/web/servidor/habilidades.json) e aplique o novo `catalogo.sql`. O teste de partida falha se o catálogo ficar para trás.

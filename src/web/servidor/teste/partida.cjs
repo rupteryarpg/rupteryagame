@@ -93,15 +93,29 @@ caso('Eco: o servidor cria, o jogo mostra, a vitória paga',async()=>{
  await ate(()=>!Ecos.live(),null,40000);await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500)
  const t=await tela();assert(t.kills>k);assert(t.bag.some(i=>i.startsWith('eco-gryphon-')),'mochila '+t.bag);await igual()
 })
+let v
+caso('o outro jogador anda sem travar na tela',async()=>{
+ v=await j.aba(1);await j.entrar(v,'clerig','Lumen');j.rede.atraso=80
+ await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)
+ await p.evaluate(()=>place(p,24,24));await v.evaluate(()=>place(p,32,26));await v.waitForTimeout(2500)
+ await v.evaluate(()=>{globalThis.__g=[];globalThis.__r=true;const f=()=>{if(!__r)return;const o=RPWorld.peerActors()[0]?.v;if(o)__g.push([performance.now(),o.rx,o.ry]);requestAnimationFrame(f)};f()})
+ await p.evaluate(()=>{const rota=[[40,24],[40,30],[26,30],[26,24]];let i=0;globalThis.__w=setInterval(()=>{if(!p.step&&!path.length){const [x,y]=rota[i++%4];walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)}},60)})
+ await v.waitForTimeout(7000);const g=await v.evaluate(()=>{__r=false;return __g});await p.evaluate(()=>{clearInterval(__w);path=[];walkGoal=null});j.rede.atraso=0
+ // Descarta o começo, quando o jogador ainda está parado.
+ const q=g.slice(g.findIndex((o,i)=>i&&Math.hypot(o[1]-g[0][1],o[2]-g[0][2])>40));let parado=0,salto=0
+ for(let i=1;i<q.length;i++){const d=Math.hypot(q[i][1]-q[i-1][1],q[i][2]-q[i-1][2]),dt=(q[i][0]-q[i-1][0])/1000;if(d/dt<15)parado++;if(d>20)salto++}
+ assert(q.length>120,'poucos quadros '+q.length);assert(parado/q.length<.12,'parado em '+(100*parado/q.length).toFixed(0)+'% dos quadros');assert(salto<=1,salto+' saltos')
+})
 caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
- const v=await j.aba(1);await j.entrar(v,'clerig','Lumen')
  await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)
  await p.evaluate(()=>{place(p,32,24);Frontier.go(1)});await v.evaluate(()=>{place(p,33,24);Frontier.go(1)})
  const junto=async(pg,fn,ms=25000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await pg.evaluate(fn))return;await pg.waitForTimeout(150)}throw Error('esperou demais: '+fn)}
  await zona(1);await junto(v,()=>Frontier.huntAt(p)?.id===1)
  await junto(p,()=>RPWorld.status().players===2);await junto(v,()=>RPWorld.status().players===2)
- const [a,b]=j.contas,g=(await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[a.id]))[0].id
- await sql(`insert into ${P}party_members(user_id,party_id) values($1,$3),($2,$3)`,[a.id,b.id,g])
+ // Convite e aceite pela interface, no meio da consulta automática do grupo.
+ j.rede.atraso=150;await p.evaluate(()=>{document.querySelector('#rp-online-btn').click();document.querySelector('#rp-peers button').click();document.querySelector('#rp-party-send').click()})
+ await junto(v,()=>!!document.querySelector('#rp-party-invite button'));await v.evaluate(()=>document.querySelector('#rp-party-invite button').click());await junto(v,()=>!!RPWorld.party());j.rede.atraso=0
+ await p.evaluate(()=>document.querySelector('#rp-online-close').click());await v.evaluate(()=>document.querySelector('#rp-online-close').click())
  await junto(p,()=>RPWorld.party());const antes=await v.evaluate(()=>p.kills)
  await v.evaluate(()=>{globalThis.__segue=setInterval(()=>{p.hp=p.maxhp},200)});await p.evaluate(()=>RHUNT.ligar())
  // a Clériga acompanha de perto sem atacar

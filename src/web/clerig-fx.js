@@ -6,12 +6,19 @@ window.RPClerig=(()=>{
 for(const [key,a] of Object.entries(HOLY)){OL.magic[key]=a;const im=OL.art[key]=new Image();im.src=a.src}
 const icons=new Image();icons.src=HOLY_ICONS;
 const RULES={
- q:{release:.2,mult:1.85,heal:.04},
+ q:{release:.222,mult:1.85,heal:.04},
  e:{delay:.34,heal:.18,reach:4,cd:9},
  r:{delay:.3,heal:.03,mult:.45,life:5,step:1,radius:2,cd:14},
  f:{delay:.42,heal:.35,mult:2.2,radius:2,reach:7,guard:4,cd:28}
 };
 const MOTION={e:.95,r:.8,f:1.15};
+// Joia do cajado no quadro do disparo, medida na folha de ataque: 30 px à frente e 19 acima do pé.
+const STAFF={x:30,y:19,at:.222};
+// Com o alvo colado, a luz nasce antes dele para não voltar.
+function muzzle(m){
+ const side=p.flip?-1:1,ahead=m?(m.x-p.x)*side:STAFF.x+8;
+ return {x:p.x+side*(ahead>0?Math.min(STAFF.x,Math.max(10,ahead-6)):STAFF.x),y:p.y-STAFF.y}
+}
 let jobs=[],zones=[],lances=[],owner=null;
 const heard=new Map(),remoteMotion=new Map();
 const emit=(name,x,y,scale=1,opt={})=>window.RPOlympFX.emit(name,x,y,scale,opt);
@@ -39,8 +46,8 @@ function show(k,o){
  if(k==='a'||k==='q'){
   const d=o.facing||{dx:side,dy:0},far=k==='q'?176:96,to={x:o.x+d.dx*far,y:o.y+d.dy*far-21};
   const time=far/340;
-  emit('holy-lance',o.x+side*24,o.y-20,k==='q'?.9:.6,{delay:.2,to,duration:time,angle:Math.atan2(d.dy,d.dx)});
-  emit('holy-hit',to.x,to.y,k==='q'?.95:.55,{delay:.2+time});
+  emit('holy-lance',o.x+side*STAFF.x,o.y-STAFF.y,k==='q'?.9:.6,{delay:STAFF.at,to,duration:time,angle:Math.atan2(d.dy,d.dx)});
+  emit('holy-hit',to.x,to.y,k==='q'?.95:.55,{delay:STAFF.at+time});
  }else if(k==='e')emit('holy-wave',o.x,o.y,.62,{floor:true,delay:RULES.e.delay-.08,duration:.7});
  else if(k==='r'){
   const at=RULES.r.delay,end=at+RULES.r.life;
@@ -62,7 +69,7 @@ function cast(k,m){
   later(r.release,()=>{
    if(!m||m.dead)return;
    projectile(m,Armory.spellDamage()*r.mult,'holy');
-   const s=shots[shots.length-1];s.x=p.x+(p.flip?-1:1)*24;s.rpQ=true;lances.push(s)
+   const s=shots[shots.length-1];s.rpQ=true;lances.push(s)
   });
   return
  }
@@ -121,5 +128,5 @@ function tick(){
 }
 const up=update;update=function(dt){up(dt);if(p)tick()};
 window.addEventListener('rp-hunt-travel',clear);
-return {cast,show,receive,pose,tick,clear,icons,rules:RULES,zones:()=>zones.length}
+return {muzzle,cast,show,receive,pose,tick,clear,icons,rules:RULES,zones:()=>zones.length}
 })();

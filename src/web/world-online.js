@@ -1,30 +1,45 @@
 (()=>{
 'use strict';
 if(Armory.dev)return;
-// Reused from 3D branch preview-mobile-moba-hud, remote-state.js. Pure math only.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function passoPoseRemota(pos,p,agora,dt){
- if(!p||dt<=0)return {x:pos.x,z:pos.z,speed:0,vx:0,vz:0,mode:'Idle',rate:1};
- dt=clamp(dt,0,.05);const idade=Math.max(0,(agora-p.at)/1000),h=Math.min(.12,idade),viva=idade<.14;
- const x=p.x+p.vx*h,z=p.z+p.vz*h,fx=viva?p.vx*dt:0,fz=viva?p.vz*dt:0;
- const gain=1-Math.exp(-dt*(Math.hypot(p.vx,p.vz)<.15?24:16));
- let dx=fx+(x-pos.x-fx)*gain,dz=fz+(z-pos.z-fz)*gain;
- const max=Math.min(40,Math.max(7,Math.hypot(p.vx,p.vz)+6))*dt,d=Math.hypot(dx,dz);
- if(d>max){dx*=max/d;dz*=max/d;}
- if(!viva&&Math.hypot(x-pos.x,z-pos.z)<.015){dx=x-pos.x;dz=z-pos.z;}
- const speed=Math.hypot(dx,dz)/dt;
- let mode=idade>.26?'Idle':p.mode;
- if(!mode)mode=speed>.25?(speed>2.4?'Run':'Walk'):'Idle';
- if(mode==='Idle'&&!p.dash&&speed>.65&&Math.hypot(x-pos.x,z-pos.z)>.12)mode=speed>2.4?'Run':'Walk';
- return {x:pos.x+dx,z:pos.z+dz,speed,vx:dx/dt,vz:dz/dt,mode,rate:p.rate,aim:p.aim};
+// ───── Outros jogadores na tela ─────
+// Cada posição chega com o horário do servidor e entra numa trilha. A tela mostra a trilha um instante atrás,
+// só o bastante para sempre existir a próxima posição. Assim o movimento é contínuo mesmo com a rede variando.
+let skew=Infinity; // relógio desta tela menos o do servidor, pela resposta mais rápida já vista
+const serverNow=()=>performance.now()-skew;
+function heardClock(at){if(!(at>0))return;const s=performance.now()-at;skew=skew===Infinity?s:Math.min(s,skew+.4)}
+function track(v,old){
+ const t=v.t??(skew===Infinity?performance.now():serverNow()),o=old||{id:v.id,rx:v.x,ry:v.y,trail:[],cues:[],delay:260,head:null,frame:0,animUntil:0,walking:false};
+ const last=o.trail.at(-1),pose={t,x:v.x,y:v.y,moving:!!v.moving,dir:v.dir,flip:!!v.flip};
+ if(last&&(Math.hypot(v.x-last.x,v.y-last.y)>240||last.t<t-4000||o.hp<=0&&v.hp>0)){o.trail=[];o.head=null}
+ if(!o.trail.length)o.trail.push(pose);
+ else if(t>last.t+1){
+  // Atraso necessário: quanto a trilha anterior já estava velha quando esta posição chegou.
+  const need=clamp(serverNow()-last.t+25,150,900);
+  o.delay=need>o.delay?need:o.delay+(need-o.delay)*.06;
+  o.trail.push(pose);if(o.trail.length>14)o.trail.shift()
+ }
+ const {x,y,dir,flip,moving,...rest}=v;
+ return Object.assign(o,rest,{x,y,dir:o.dir??dir,flip:o.flip??!!flip})
 }
-
-function samplePose(old,v,now){
- const x=v.x/32,z=v.y/32,dt=old?(now-old.pose.at)/1000:0;
- const valid=old&&dt>.05&&dt<1.5&&Math.hypot(v.x-old.x,v.y-old.y)<384&&old.hp>0&&v.hp>0;
- let vx=valid&&v.moving?(x-old.pose.x)/dt:0,vz=valid&&v.moving?(z-old.pose.z)/dt:0;
- const speed=Math.hypot(vx,vz);if(speed>7){vx*=7/speed;vz*=7/speed;}
- return {x,z,vx,vz,at:now,mode:v.moving?'Walk':'Idle',rate:1,aim:false,dash:false};
+function glide(o,now){
+ const dt=clamp((now-(o.frame||now))/1000,0,.25),aim=serverNow()-o.delay;o.frame=now;
+ // A reprodução acelera ou freia um pouco para alcançar o ponto certo, sem saltar.
+ if(o.head==null||Math.abs(aim-o.head)>1500)o.head=aim;
+ else o.head+=dt*1000*clamp(1+(aim-o.head)/450,.75,1.3);
+ const r=o.trail;while(r.length>2&&r[1].t<=o.head)r.shift();
+ const a=r[0],b=r[1]||a,k=b===a?1:clamp((o.head-a.t)/(b.t-a.t),0,1),near=k<.5?a:b;
+ o.rx=a.x+(b.x-a.x)*k;o.ry=a.y+(b.y-a.y)*k;
+ const speed=b===a||k>=1?0:Math.hypot(b.x-a.x,b.y-a.y)/Math.max(.05,(b.t-a.t)/1000);
+ if(speed>12)o.still=now;
+ o.walking=now-(o.still??-1e9)<90;o.dir=near.dir;o.flip=near.flip;
+ while(o.cues.length&&o.cues[0].t<=o.head+40)cue(o,o.cues.shift(),now)
+}
+// Golpe ou magia do outro jogador, no lugar e na hora em que ele aparece na tela.
+function cue(o,c,now){
+ o.animUntil=now+440;const g=c.gesture,seen={...o,gesture:g,x:o.rx,y:o.ry};
+ RPFull.notePeer?.(seen);
+ window.RPClassFX?.cast(g.k,{id:o.class_id,x:o.rx,y:o.ry,flip:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},null)
 }
 
 const URL='https://kbyxdrogqqskjpmlxrgl.supabase.co',KEY="sb_publishable_VLhB4nn_-bN_CQxlWDsj3w_gbM5ic1n";
@@ -46,7 +61,7 @@ function msg(s){$id('rp-online-msg').textContent=s}
 function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id('rp-connected').hidden=!online;hud.hidden=!online;const st=document.querySelector('.status');if(st)st.textContent=online?'Online · '+(peers.size+1)+' próximo(s)':'Entre para jogar';if(!online){btn.removeAttribute('data-pvp');return}updateMode()
  $id('rp-score').textContent='Vida PvP '+(self?.hp??100)+'% · K/D '+(self?.kills??0)+'/'+(self?.deaths??0);
 const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values()){const b=document.createElement('button');b.textContent=v.nick+' · Nv. '+v.level+' · '+(v.pvp?'PvP':'PvE')+' · '+v.hp+'%';b.className=v.id===chosen?'active':'';b.onclick=()=>{chosen=v.id;display()};list.append(b)}if(!peers.size)list.textContent='Nenhum jogador próximo.';$id('rp-hit').disabled=!canHit(chosen);refreshPartyControls();}
-function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),now=performance.now(),snap=!old||Math.hypot(v.x-old.rx,v.y-old.ry)>384||(old.hp<=0&&v.hp>0);next.set(v.id,{...v,animUntil:poseAction(v,old,now),rx:snap?v.x:old.rx,ry:snap?v.y:old.ry,pose:samplePose(old,v,now),renderAt:snap?now:old.renderAt})}peers=next;if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
+function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id,o=track(v,old);if(fresh){o.cues.push({t:o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}peers=next;if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gesture=null;
 // pending: golpes por criatura [índice, geração, força]. usos: ataques e habilidades [tecla, instante].
@@ -195,7 +210,8 @@ function noteF(){
 function state(){
  noteF();
  const poses=[];
- for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room)continue;
+ // Aba escondida não simula: mantém o jogador presente, mas deixa as criaturas para quem está vendo.
+ if(!document.hidden)for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room)continue;
   if(Math.abs(m.home.x-p.x)>860||Math.abs(m.home.y-p.y)>675||m.dead||poses.length>=70)continue;
   poses.push([m.index,Math.round(m.x),Math.round(m.y),worldTime<m.actionEnd?m.action:null,!!m.flip])
  }
@@ -214,7 +230,7 @@ function connection(ok){
 }
 function waitForTick(){return new Promise(resolve=>{const timer=setInterval(()=>{if(!busy){clearInterval(timer);resolve()}},35)})}
 async function tick(){
- if(!online||busy||joining||!ready||!p||document.hidden)return;
+ if(!online||busy||joining||!ready||!p)return;
  busy=true;const stamp=serial;
  try{
   if(Salas.active()){
@@ -363,8 +379,11 @@ $id('rp-connected').append(partyBox);
 let partyState=null,partyBusy=false,lastInvite='',partySignature='';
 const errors={enter_online_first:'Entre no mundo primeiro.',target_offline:'Jogador offline.',already_in_party:'Jogador já está em uma party.',leader_only:'Somente o líder pode convidar ou remover.',party_full:'Party cheia.',invite_pending:'Este jogador já tem um convite.',invite_expired:'Convite expirado.',leader_offline:'Líder offline.'};
 function isPartyMember(id){return !!id&&!!partyState?.members?.some(m=>m.id===id)}
-function refreshPartyControls(){const send=$id('rp-party-send');if(!send)return;send.disabled=!online||!chosen||isPartyMember(chosen)||(!!partyState?.party_id&&partyState.leader!==self?.id)||partyBusy;$id('rp-party-leave').hidden=!partyState?.party_id;}
+function refreshPartyControls(){const send=$id('rp-party-send');if(!send)return;send.disabled=!online||!chosen||isPartyMember(chosen)||(!!partyState?.party_id&&partyState.leader!==self?.id);$id('rp-party-leave').hidden=!partyState?.party_id;}
 async function partyRequest(op,payload={}){
+ if(!online||op==='status'&&partyBusy)return;
+ // Um clique nunca se perde: espera a consulta automática em andamento.
+ for(let i=0;i<80&&partyBusy;i++)await new Promise(ok=>setTimeout(ok,50));
  if(!online||partyBusy)return;const sequence=serial;partyBusy=true;refreshPartyControls();
  try{const next=await req('/rest/v1/rpc/rp_pixel_party',{op,payload},await access());if(sequence!==serial||!online)return;partyState=next;drawParty();if(op!=='status')msg(op==='invite'?'Convite enviado.':op==='accept'?'Entrou na party.':op==='leave'?'Saiu da party.':'Party atualizada.');}
  catch(e){if(op!=='status'&&sequence===serial)msg(errors[e.message]||e.message);}
@@ -384,9 +403,35 @@ function drawParty(){
 }
 $id('rp-party-send').onclick=()=>chosen&&partyRequest('invite',{target:chosen});
 $id('rp-party-leave').onclick=()=>partyRequest('leave');
-setInterval(()=>{if(online&&!document.hidden)partyRequest('status');else if(!online&&partyState){partyState=null;drawParty()}},2500);
+setInterval(()=>{if(online)partyRequest('status');else if(!online&&partyState){partyState=null;drawParty()}},2500);
 
-const oldRender=render;render=function(){oldRender();if(!online||!p)return;ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);for(const v of peers.values()){const now=performance.now(),dt=clamp((now-(v.renderAt??now-16))/1000,.001,.05);v.renderAt=now;const step=passoPoseRemota({x:v.rx/32,z:v.ry/32},v.pose,now,dt);v.rx=step.x*32;v.ry=step.z*32;if(!inView(v.rx-48,v.ry-80,96,100))continue;const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.moving,dead:v.hp<=0,phase:0,action:v.attacking||v.animUntil>now?'attack':null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};RPFull.remote(o,v);window.RPClerig?.pose(o,v);sprite(ctx,o,worldTime);const color=v.pvp&&!isPartyMember(v.id)?'#ff9a8a':'#bfe1b2';ctx.textAlign='center';ctx.font='bold 9px monospace';ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle='#151917';ctx.fillRect(v.rx-18,v.ry-47,36,5);ctx.fillStyle=color;ctx.fillRect(v.rx-17,v.ry-46,34*v.hp/100,3);if(v.id===chosen){ctx.strokeStyle=color;ctx.strokeRect(v.rx-16,v.ry-16,32,32)}}ctx.restore()};
+// O corpo entra na ordem de profundidade do mapa, junto com criaturas e objetos. O nome fica por cima.
+function peerActors(){
+ if(!online||!p)return [];
+ const now=performance.now(),out=[];
+ for(const v of peers.values()){
+  glide(v,now);if(inView(v.rx-48,v.ry-80,96,100))out.push({kind:'peer',y:v.ry,v,now})
+ }
+ return out
+}
+function drawPeer({v,now}){
+ const casting=v.attacking||v.animUntil>now;
+ const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting?'attack':null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};
+ if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
+ RPFull.remote(o,v);window.RPClerig?.pose(o,v);sprite(ctx,o,worldTime)
+}
+const oldRender=render;render=function(){
+ oldRender();if(!online||!p||!peers.size)return;
+ ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);ctx.textAlign='center';ctx.font='bold 9px monospace';
+ for(const v of peers.values()){
+  if(!inView(v.rx-48,v.ry-80,96,100))continue;
+  const x=Math.round(v.rx),y=Math.round(v.ry),color=v.pvp&&!isPartyMember(v.id)?'#ff9a8a':'#bfe1b2';
+  ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,x,y-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,x,y-51);
+  ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47,36,5);ctx.fillStyle=color;ctx.fillRect(x-17,y-46,34*v.hp/100,3);
+  if(v.id===chosen){ctx.strokeStyle=color;ctx.strokeRect(x-16,y-16,32,32)}
+ }
+ ctx.restore()
+};
 // The browser predicts a nonlethal hit. The server resolves simultaneous kills and rewards.
 function registerHit(m,n,force){
  if(!online||m.dead||m.passive||!Number.isFinite(n)||n<=0||pending.length>90)return;
@@ -458,17 +503,21 @@ function worldState(r){
   if(m.hp>hp)float(m.x,m.y-42,'-'+(m.hp-hp),'#ffcf8a');
   m.hp=hp;
   if(x!=null&&!mine&&!m.dead){
-   m.wReplica=performance.now()+650;
+   m.wReplica=performance.now()+900;
    m.wind=m.bite=null;m.pendingHit=0;m.aggro=false;m.returning=false;
    const gx=Math.floor(x/32),gy=Math.floor(y/32),d=Math.hypot(m.x-x,m.y-y);
    if(d>125)place(m,gx,gy);
-   else if(d>1){m.gx=gx;m.gy=gy;m.step={fx:m.x,fy:m.y,fgx:gx,fgy:gy,tx:x,ty:y,elapsed:0,duration:.19}}
+   // Alvo repetido mantém o passo em curso. A duração acompanha o ritmo em que as posições mudam de verdade.
+   else if(d>1&&!(m.step&&m.step.tx===x&&m.step.ty===y)){
+    const at=performance.now(),gap=clamp((at-(m.wMovedAt||at-260))/1000,.15,.6);m.wMovedAt=at;m.wGap=(m.wGap||gap)*.6+gap*.4;
+    m.gx=gx;m.gy=gy;m.step={fx:m.x,fy:m.y,fgx:gx,fgy:gy,tx:x,ty:y,elapsed:0,duration:m.wGap*1.4}
+   }
    m.flip=!!flip;if(act&&act!=='hurt'&&(!m.action||worldTime>=m.actionEnd))window.RPSom?.combat?.remote(m,act);
    if(act&&(!m.action||worldTime>=m.actionEnd))action(m,act,.38)
   }else m.wReplica=0
  }
 }
-Object.assign(window.RPWorld,{doing,registerHit,mirror,room,
+Object.assign(window.RPWorld,{peerActors,drawPeer,doing,registerHit,mirror,room,
  updateMode,setMode,pvp:()=>!!self?.pvp,risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,
  allies:()=>[...peers.values()].filter(v=>v.hp>0&&isPartyMember(v.id)).map(v=>({id:v.id,x:v.rx,y:v.ry}))
@@ -490,14 +539,9 @@ skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
  if(online&&p?.cd?.[k]!==before)gesture={id:crypto.randomUUID(),k,until:Date.now()+600,...(p.id==='dwarf'?{dx:p.facing?.dx||0,dy:p.facing?.dy||0}:{})};
  return out
 };
-function poseAction(v,old,now){
- let end=old?.animUntil||0;
- if(v.gesture&&v.gesture.id!==old?.gesture?.id){
-  end=now+440;RPFull.notePeer?.(v);window.RPClerig?.receive(v,isPartyMember(v.id));window.RPClassFX?.cast(v.gesture.k,{id:v.class_id,x:v.x,y:v.y,flip:v.flip,facing:v.gesture.dx||v.gesture.dy?dir8(+v.gesture.dx||0,+v.gesture.dy||0):null},null)
- }
- return end
-}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;pending=[];ecoHits=[];gesture=null;lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
-setInterval(tick,200);display();
+// Um pedido por vez. O próximo sai logo depois da resposta, no máximo a cada 120 ms.
+async function pulse(){const at=performance.now();await tick();setTimeout(pulse,document.hidden?1500:Math.max(30,120-(performance.now()-at)))}
+pulse();display();
 })();

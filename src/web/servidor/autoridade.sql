@@ -430,6 +430,9 @@ begin
     select * into a from rp_pixel_private.players where user_id=me;
     area:=floor(a.y/2048); risco:=coalesce((res->'self'->>'risk')::boolean,false);
     res:=jsonb_set(res,'{mobs}',(select coalesce(jsonb_agg(v||jsonb_build_array(rp_pixel_private.elite_grade((v->>0)::int,(v->>1)::int))),'[]') from jsonb_array_elements(coalesce(res->'mobs','[]')) v));
+    -- Horário de cada posição. É o que deixa o movimento dos outros contínuo na tela.
+    res:=res||jsonb_build_object('agora',round(extract(epoch from clock_timestamp())*1000),'players',(select coalesce(jsonb_agg(v||jsonb_build_object('t',
+      (select round(extract(epoch from pl.updated_at)*1000) from rp_pixel_private.players pl where pl.user_id=(v->>'id')::uuid))),'[]') from jsonb_array_elements(res->'players') v));
     -- 3. Recompensas. A geração que chega é a da PRÓXIMA criatura.
     for g in select value from jsonb_array_elements(coalesce(res->'shares','[]')) loop
       select * into mob from rp_pixel_private.olimpo_spawns where olimpo_spawns.i=(g->>0)::int;
