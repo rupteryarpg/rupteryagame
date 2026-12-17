@@ -91,10 +91,45 @@ Os layouts conservam os 233 índices de referência e o marcador do Ossuário. `
 
 ### Encontros e recompensas
 
-- Cada personagem controla os Ecos pelo Analisador ou em **Chefes → Ecos da hunt**. Do nível 150 ao 400 a opção começa desligada. A partir do 401 o sorteio fica ativo. Cada minuto em combate em uma hunt dá 1% de chance. Os seis resultados são equiprováveis. Entrar em outro mapa ou mudar a opção encerra o encontro atual.
+- Cada personagem controla os Ecos pelo Analisador ou em **Chefes → Ecos da hunt**. Do nível 150 ao 400 a opção começa desligada. A partir do 401 o sorteio fica ativo. Cada minuto em combate em uma hunt dá 1% de chance em PvE e até 1,5% em PvP. Os seis resultados são equiprováveis. Entrar em outro mapa ou mudar a opção encerra o encontro atual.
 - `ecos.js` mantém o progresso e a preferência em `world-profile.js`. As variantes são pessoais, usam escala 0,84 e têm um catálogo de itens independente. `eco-itens.js` calcula um quarto dos atributos, inclusive bônus elementais. `rpg-system.js` separa os saques e dispara `Brilho` quando uma peça épica, lendária ou mítica entra na mochila.
 - Chefes originais têm salas temporárias com acesso pelo botão **Chefes**. Cada participante escolhe o mesmo chefe e **Com a party**. O RPC `rp_boss_room` usa a sessão ativa, serializa os golpes por sala e registra 24 horas de espera por personagem e chefe após a vitória. A fórmula de vida em `Ecos.balance` e os valores de entrada em `servidor/salas.sql` devem permanecer sincronizados.
 - Para conferir a separação das tabelas de loot e os limites dos níveis, rode `node test-ecos.cjs`. O roteiro em `test-entrada.cjs` continua cobrindo o login.
+
+### Recompensas por hunt e PvP
+
+A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do modo escolhido. [regras-hunt.js](regras-hunt.js) aplica o perfil da região e calcula o ouro pelo nível da criatura e pela faixa inicial do mapa. Uma criatura comum parte de 2 + 0,44 × seu nível + 0,23 × (nível inicial da área − 1) moedas. O sorteio varia a base em até 20% para cima ou para baixo. As salas de chefes usam a própria tabela.
+
+| Região | Níveis | Perfil | XP base | Ouro base |
+|---|---|---|---:|---:|
+| Arredores | 1–8 | Equilibrada | ×1 | ×1 |
+| Olimpo | 10–38 | XP | ×1,25 | ×0,85 |
+| Estige | 14–26 | Ouro | ×0,85 | ×1,3 |
+| Muralhas Vivas | 26–47 | XP | ×1,25 | ×0,85 |
+| Céu | 29–38 | Equilibrada | ×1 | ×1 |
+| Hades | 49–65 | Ouro | ×0,85 | ×1,3 |
+
+- PvE é o modo inicial. No nível 151, o jogador pode ativar o PvP na Casa de Caça ou na janela Online. Fora de áreas protegidas, recebe 1,2× ouro, 1,5× XP e 1,5× nas chances de itens sorteados. O analisador calcula a XP RAW antes do bônus de PvP e da série. A quantidade de Poeira garantida por elite continua fixa.
+- O sorteio dos Ecos considera os segundos em combate com PvP ativo fora das áreas seguras. Um minuto inteiro eleva a chance de 1% para 1,5%. O troféu e a parte rara ganham chance extra e o vestígio fica com a probabilidade restante. Equipamentos usam rolagens independentes.
+- [servidor/hunt-pvp.sql](servidor/hunt-pvp.sql) amplia a versão de `world_command` ativa na instalação. A migração verifica a revisão antes de alterar a função. A tupla de cada recompensa agora termina com o direito ao bônus individual no instante da derrota da criatura. Os índices usados pela migração de Poeira permanecem iguais.
+- Jogadores em PvP podem atacar outros em PvP fora da própria party. O modo **Se proteger** revida uma vez contra o último agressor ao alcance, por até cinco segundos após o golpe. O servidor valida alvo, distâncias, recarga, grupo e zonas seguras. Um revide automático não inicia uma sequência de revides. O personagem derrotado conserva os itens.
+- A troca de modo respeita os dez segundos de bloqueio após atacar ou receber dano de jogador e três segundos entre mudanças. Em caso de morte no PvP, o renascimento retorna ao PvE.
+
+### Elites e Poeira Estelar
+
+- Os monstros comuns das hunts podem renascer como elites em qualquer nível. Isso independe do sorteio dos Ecos. [elites.js](elites.js) controla os multiplicadores, o anel, o alerta a até 10 SQMs, o ouro e o limite do loot. O nível do monstro limita o valor do equipamento disponível em áreas fáceis.
+- [servidor/estrelas.sql](servidor/estrelas.sql) contém a migração aplicada no Supabase. O servidor sorteia um grau por índice de spawn e geração. A sincronização via `rp_stellar` reaproveita `world_command`, acrescenta o grau no índice 9 da tupla de cada criatura e credita a Poeira por personagem ao consumir a recompensa de abate. Ajuste a distribuição local junto com a função SQL `elite_grade` e os valores de Poeira em `stellar_command`.
+- **Equipar → Poeira Estelar** abre o painel de [estrelas.js](estrelas.js). Cada escolha ou troca de passiva custa 10 de Poeira. O despertar gratuito leva uma peça Eco de 25% a 100% por uma hora e libera a próxima ativação 24 horas após o início. A janela usa o relógio do servidor. O prazo continua correndo com o jogo fechado.
+- O perfil mantém os IDs originais e o campo `starKeys` acompanha cada exemplar entre equipamentos, mochila e forja. A carteira privada guarda saldo, passivas e recarga. O cliente usa `status`, `inscribe` e `awaken` com a sessão ativa.
+- Rode `node test-estrelas.cjs` para conferir os graus, as passivas, as duas cópias da mesma arma, os prazos e a simulação de ouro. Cada cenário simula 100 sessões solo com um número fixo de abates, espaço livre na mochila, venda de todo o loot comum e de elites e nenhum gasto. Chefes e Ecos têm suas próprias recompensas.
+
+| Grau | Chance por geração | Vida | Dano | XP | Ouro | Poeira | Sorteio de equipamento |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Comum | 92% | ×1 | ×1 | ×1 | ×1 | 0 | 8% |
+| Branco | 5% | ×1,6 | ×1,2 | ×1,4 | ×1,5 | 1 | 12% |
+| Azul | 2% | ×2,2 | ×1,45 | ×1,9 | ×2 | 3 | 16% |
+| Vermelho | 0,8% | ×3,4 | ×1,85 | ×2,7 | ×3 | 6 | 20% |
+| RGB | 0,2% | ×5,5 | ×2,6 | ×4 | ×5 | 12 | 24% |
 
 ### Como editar uma área
 
@@ -193,7 +228,7 @@ O repositório contém o **cliente**. A produção do servidor é administrada s
 |---|---|
 | Autenticação | [world-online.js](world-online.js) → `req`, `access`, `signIn`, `initial`, `load`, `join`, `endSession`. A chave publicável do cliente é diferente de chaves privadas do servidor. |
 | Perfil | [world-profile.js](world-profile.js) → `window.rpAccount`, `load`, `snapshot`. [world-online.js](world-online.js) → `save`, `flush`. Os ramos `Armory.dev` e `RP_LOCAL` tratam modos locais. |
-| Mundo e combate | RPC `rp_world` recebe `op` e `payload`. Procure `state`, `tick`, `apply`, `registerHit`, `mirror` e `worldState`. As operações incluem `load`, `join`, `sync`, `save`, `hit`, `respawn` e `leave`. |
+| Mundo e combate | RPC `rp_world` recebe `op` e `payload`. O cliente envia `sync` por `rp_stellar`. Procure `state`, `tick`, `apply`, `registerHit`, `mirror` e `worldState`. As operações incluem `load`, `join`, `sync`, `save`, `hit`, `respawn` e `leave`. |
 | Grupos e imóveis | RPCs `rp_pixel_party` e `rp_town_houses`. Veja `partyRequest`, `drawParty`, `rpHomes.send` e `homeState`. |
 
 **Ao mexer em movimento, combate ou mapa compartilhado**, confira a versão vigente de `rp_pixel_private.world_command`, `olimpo_safe`, `olimpo_spawns` e `olimpo_shares` no Supabase. Na integração inicial foram validados 234 spawns e 27 travessias direcionadas, contando os tiles da estrada. A posição vertical global usa `yLocal + idDoPiso * 64`. O centro de uma casa em pixels é `(x * 32 + 16, yGlobal * 32 + 16)`. Compare origem e destino com a validação do servidor se o personagem for reposicionado ao trocar de andar.

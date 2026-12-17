@@ -20,12 +20,13 @@
  let previous=''
  function paint(){
    if(!p)return
-   const info=Ecos.status(),tag=[p.level,info.on,info.hint].join('/')
+   const info=Ecos.status(),tag=[p.level,info.on,info.hint,Frontier.huntAt(p)?.key,HuntRules.pvp(),p.guardHunt].join('/')
    if(previous===tag)return
    previous=tag;modo.value=info.on?'on':'off'
    modo.disabled=!info.optional;bloco.dataset.ativo=info.on?'1':'0'
    nivel.textContent='Nv. '+p.level
-   aviso.textContent=info.hint
+   const z=Frontier.huntAt(p)
+   aviso.textContent=info.hint+(z?.id&&!z.room?' '+z.name+' · Nv. '+z.level+' · '+HuntRules.description(z,HuntRules.pvp())+(HuntRules.pvp()?' · PvP · Revide '+(p.guardHunt?'ligado':'desligado'):' · PvE'):'')
  }
  modo.onchange=()=>{Ecos.choose(modo.value==='on');previous='';paint();modo.blur()}
  modo.onkeydown=e=>e.stopPropagation()
@@ -36,7 +37,10 @@
    ver.textContent='Ecos e drops'
    ver.type='button';ver.style.cssText='width:100%;margin-top:5px;padding:4px;font-size:11px;color:#e9cf91'
    ver.onclick=()=>Salas.open(undefined,true)
-   bloco.append(ver);root.prepend(bloco)
+   const risk=document.createElement('small')
+   risk.textContent='⚠ Elites sempre podem surgir. O RGB alterna azul e vermelho e causa 2,6× o dano.'
+   risk.style.cssText='margin-top:6px;color:#efbf93'
+   bloco.append(ver,risk);root.prepend(bloco)
    const panel=$('rp-hunt')
    new MutationObserver(()=>{if(!panel.hidden)paint()}).observe(panel,{attributes:true,attributeFilter:['hidden']})
    setInterval(()=>{if(!panel.hidden)paint()},500)

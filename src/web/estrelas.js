@@ -1,0 +1,257 @@
+// Incluído em Armory. O catálogo continua imutável. Cada exemplar trabalhado
+// recebe uma identidade própria, inclusive ao ir para a mochila ou passar pela forja.
+const stars=(()=>{
+ const cost=10,hour=3600000,day=24*hour
+ const attack=['power','critical','leech'],defense=['physical','element','death'],jewelry=['mana','vitality'],step=['stride','freedom']
+ const choices={weapon:attack,hands:attack,wrist:attack,helmet:defense,chest:defense,offhand:defense,back:defense,
+   ring:jewelry,neck:jewelry,ear:jewelry,legs:step,boots:step}
+ const names={
+  power:['Impacto','+5% de dano em ataques e magias'],
+  critical:['Precisão','+3 pontos percentuais de chance de crítico'],
+  leech:['Vampirismo','Recupera 3% do dano causado como vida'],
+  physical:['Bastião','−6% de dano físico'],
+  element:['Véu elemental','−6% de dano elemental, inclusive veneno'],
+  death:['Vigília','−8% de dano de morte e trevas'],
+  mana:['Fonte arcana','+4 de mana por segundo'],
+  vitality:['Renovação','+3 de vida por segundo'],
+  stride:['Passos leves','+5% de velocidade de movimento'],
+  freedom:['Passos livres','−35% na intensidade da lentidão']
+ }
+ const options=k=>choices[k]||['vitality','mana','physical']
+ const errors={dust:'Falta Poeira Estelar.',same:'Esta passiva já está ativa.',invalid:'Passiva incompatível.',cooldown:'Aguarde a recarga do personagem.',not_echo:'Escolha um equipamento Eco.',changed:'A peça mudou. Selecione de novo.'}
+ const online=()=>!!window.RPWorld?.live()
+ const offline=()=>dev||!!window.RP_LOCAL
+ const fresh=()=>({dust:0,marks:{},start:0,tag:null,revision:0})
+ const wallet=()=>p.stardust??=fresh()
+ const now=()=>{const b=wallet();return b.now?b.now+performance.now()-b.received:Date.now()}
+ const active=()=>{const b=wallet();return b.start&&b.start+hour>now()?b.tag:null}
+ const wait=()=>{const b=wallet();return b.start?Math.max(0,b.start+day-now()):0}
+ const primary=i=>(i?.starBase||i?.id||'').split('~')[0]
+ function tagged(id,tag){
+   const model=book.get(id)
+   if(!tag||!/^[a-f0-9]{24}$/.test(tag)||!model?.slot||model.starTag)return id
+   const key=id+'@'+tag
+   if(!book.has(key))book.set(key,{...model,id:key,starBase:id,starTag:tag,baseId:model.baseId||id})
+   return key
+ }
+ function unpack(s){
+   if(!s?.starKeys)return s
+   const used=new Set()
+   const item=(id,key)=>{
+     if(!key||used.has(key))return id
+     used.add(key);return tagged(id,key)
+   }
+   return {...s,equipment:Object.fromEntries(Object.entries(s.equipment||{}).map(([k,id])=>[k,item(id,s.starKeys.equipment?.[k])])),
+      bag:(Array.isArray(s.bag)?s.bag:[]).map((id,n)=>item(id,s.starKeys.bag?.[n]))}
+ }
+ function pack(s){
+   const keys={equipment:{},bag:{}}
+   for(const field of ['equipment','bag'])for(const [k,id] of Object.entries(s[field]||{})){
+     const i=book.get(id)
+     if(i?.starTag){keys[field][k]=i.starTag;s[field][k]=i.starBase}
+   }
+   s.starKeys=keys
+   if(offline())s.starLocal={...wallet()}
+   return s
+ }
+ function load(row){p.stardust=offline()&&row?.starLocal?row.starLocal:fresh();p.starActive=null;p.slowUntil=0}
+ function passive(i){
+   if(!i?.starTag||!p)return
+   const info=wallet().marks[i.starTag]
+   if(info&&info.piece===primary(i)&&info.slot===i.slot&&options(i.slot).includes(info.choice))return info.choice
+ }
+ function awake(i){return !!i?.echoOf&&!!i.starTag&&!!p&&active()===i.starTag&&wallet().marks[i.starTag]?.piece===primary(i)}
+ function effective(i){
+   if(!awake(i))return i
+   const v=book.get(i.echoOf)
+   return {...i,stats:v.stats,values:v.values}
+ }
+ function info(i){
+   const k=passive(i)
+   return [i?.echoOf?(awake(i)?'Desperto · 100%':'Eco · 25%'):'',k?'✦ '+names[k].join(' · '):''].filter(Boolean).join(' · ')
+ }
+ function apply(st,gear){
+   const n={}
+   for(const item of Object.values(gear)){const k=passive(item);if(k)n[k]=(n[k]||0)+1}
+   st.crit=Math.min(100,st.crit+(n.critical||0)*3)
+   st.star={power:1+(n.power||0)*.05,leech:(n.leech||0)*.03,mana:(n.mana||0)*4,life:(n.vitality||0)*3,
+     freedom:Math.min(.7,(n.freedom||0)*.35),physical:(n.physical||0)*.06,element:(n.element||0)*.06,death:(n.death||0)*.08}
+   st.move=Math.min(30,st.move+(n.stride||0)*5)
+   st.speed=classes.find(c=>c.id===p.id).speed*(1+st.move/100)
+   p.starActive=active()
+ }
+ function reduce(n,kind,s){
+   const family=['slash','pierce','blunt','physical'].includes(kind)?'physical':['dark','death'].includes(kind)?'death':'element'
+   return Math.max(1,Math.round(n*(1-s.star[family])))
+ }
+ function drain(dmg){
+   if(p?.dead||!(dmg>0)||!p.rpg?.star?.leech)return
+   p.hp=Math.min(p.maxhp,p.hp+dmg*p.rpg.star.leech)
+ }
+ function tick(dt){
+   if(!p)return
+   if(p.starActive!==active()&&p.rpg)refreshStats()
+   const b=p.rpg?.star
+   if(p.dead||!b)return
+   if(b.life)p.hp=Math.min(p.maxhp,p.hp+dt*b.life)
+   if(b.mana)p.mp=Math.min(p.maxmp,p.mp+dt*b.mana)
+ }
+ function speed(mult){return p.slowUntil>worldTime?mult*(1-.25*(1-(p.rpg?.star?.freedom||0))):mult}
+ function refreshStats(){
+   p.starActive=active()
+   window.rupteryaRPG?.recalculate?.()
+   refresh(true)
+ }
+ function receive(s){
+   if(!s||!p)return
+   const b=wallet()
+   if(s.revision<b.revision)return
+   const changed=b.revision!==s.revision||b.start!==s.start
+   p.stardust={...s,received:performance.now(),earned:0}
+   if(s.earned)gained(s.earned)
+   if(changed)refreshStats()
+   if(shown(panel))render()
+ }
+ function gained(n){
+   const t='+'+n+' Poeira Estelar'
+   log(t+' · saldo '+wallet().dust,'good');float(p.x,p.y-66,t,'#b0eaff')
+ }
+ function localDust(n){if(offline()&&n){wallet().dust+=n;gained(n);window.rpSaveTown?.()}}
+ let panel,selected,choice,loading=false,note='',lastView=''
+ function open(part){
+   if(!p||p.dead||!gameReady())return
+   selected=part;choice=null;note='';reveal(panel);render()
+   if(online()){
+     const owner=p
+     RPWorld.stellar('status').then(r=>{if(owner===p)receive(r.stellar)}).catch(()=>{if(owner===p){note='Não foi possível conferir o saldo.';render()}})
+   }
+ }
+ function mark(slot,state){
+   const item=book.get(state.equipment[slot])
+   if(item.starTag)return item
+   const tag=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')
+   const id=tagged(item.id,tag)
+   state.equipment[slot]=id
+   rupteryaRPG.restore(state)
+   return book.get(id)
+ }
+ async function use(op,key,expected,pick){
+   if(loading||!p||p.dead)return
+   const state=raw(),hero=p
+   if(state.equipment[key]!==expected){note=errors.changed;render();return}
+   const b=wallet(),i=book.get(expected)
+   if(!i?.slot||(!offline()&&!online()))return
+   if(op==='awaken'&&(!i.echoOf||wait()>0))return
+   if(op==='inscribe'&&(!options(key).includes(pick)||pick===passive(i)||b.dust<cost))return
+   loading=true;note='Confirmando…';render()
+   try{
+     const item=mark(key,state),tag=item.starTag,piece=primary(item)
+     if(online()){
+       const r=await RPWorld.stellar(op,{slot:key,tag,piece,choice:pick})
+       if(hero!==p)return
+       receive(r.stellar)
+       if(r.stellar.error){note=errors[r.stellar.error]||'Tente novamente.';return}
+     }else{
+       const old=b.marks[tag]||{}
+       b.marks[tag]={piece,slot:key,choice:op==='inscribe'?pick:old.choice}
+       if(op==='awaken'){b.start=Date.now();b.tag=tag}else b.dust-=cost
+       refreshStats()
+     }
+     window.rpSaveTown?.()
+     choice=null;note=op==='awaken'?'Eco desperto · 100% de poder por 1 hora.':'Passiva ativa · '+names[pick][0]
+     log(note,'good')
+     if(!matchMedia('(prefers-reduced-motion: reduce)').matches)window.RPCombat?.fx('ring',p,.72,{tone:'ice',size:105})
+   }catch{
+     note='Falha de conexão. Reabra a janela para conferir o saldo e a peça.'
+   }finally{
+     loading=false
+     if(hero===p)render()
+   }
+ }
+ const timer=n=>{const s=Math.ceil(n/1000);return [Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(x=>String(x).padStart(2,'0')).join(':')}
+ // Frasco em pixel art de 16 × 16. A poeira é um saldo do personagem.
+ function vial(){
+   const art=el('canvas','st-vial');art.width=art.height=16
+   const ctx=art.getContext('2d'),pal={x:'#17132c',c:'#b27a4b',s:'#ffce7b',b:'#5063be',p:'#a06af4',a:'#60dfff',w:'#faffff',h:'#293554'}
+   ;['......xxxx......','.....xssccx..a..','..w..xccccx.awa.','.awa.xwwaax..a..','..a...xwhx......','.....xahhax.....','....xwhhhbax....','...xwhhahhhax...','..xwhhpppahhbx..','..xahppawapbbx..','..xwpppwwwppbx..','..xappbawapbpx..','...xbpawapbbx...','....xabppbax....','.....xxxxxx.....'].forEach((row,y)=>[...row].forEach((k,x)=>{if(pal[k]){ctx.fillStyle=pal[k];ctx.fillRect(x,y,1,1)}}))
+   return art
+ }
+ function timers(){
+   if(!p||!shown(panel))return
+   const b=wallet(),line=get('st-clock')
+   if(!line)return
+   const a=active()
+   line.textContent=a?'Poder integral · '+timer(b.start+hour-now())+'   /   Recarga · '+timer(wait()):wait()?'Nova ativação em '+timer(wait()):'Ativação diária disponível'
+   const btn=get('st-awaken')
+   if(btn)btn.disabled=!!wait()||loading
+ }
+ function render(){
+   if(!shown(panel)||!p||!gameReady())return
+   const b=wallet(),s=raw()
+   if(!s)return
+   const keys=Object.keys(slots).filter(k=>s.equipment[k]&&book.get(s.equipment[k]))
+   if(!keys.includes(selected)){selected=keys.find(k=>book.get(s.equipment[k]).echoOf)||keys[0];choice=null}
+   const root=panel.body,scroll=root.scrollTop
+   const tag=JSON.stringify(s.equipment)+'/'+p.id
+   if(lastView!==tag&&!loading)choice=null
+   lastView=tag;root.replaceChildren()
+   panel.badge.textContent=fmt(b.dust)+' ✦'
+   const banner=el('div','st-banner'),txt=el('div')
+   txt.append(el('strong','',fmt(b.dust)+' de Poeira Estelar'),el('small','','Só de elites · Brancos 1 / Azuis 3 / Vermelhos 6 / RGB 12'))
+   banner.append(vial(),txt);root.append(banner)
+   if(!keys.length){
+     root.append(el('p','st-info','Equipe uma peça para escolher uma passiva. Equipamentos Eco também podem despertar.'),button('Ver equipamentos',()=>{hide(panel);tab('bag')}))
+     return
+   }
+   const group=el('div','st-grid')
+   for(const k of keys){
+     const item=book.get(s.equipment[k])
+     const cell=button('',()=>{if(!loading){selected=k;choice=null;note='';render()}},'st-slot')
+     cell.title=item.name;cell.dataset.starSlot=k;cell.setAttribute('aria-label',slots[k]+' · '+item.name)
+     cell.setAttribute('aria-pressed',String(selected===k))
+     cell.append(frame(item));if(passive(item))cell.append(el('span','','✦'));group.append(cell)
+   }
+   root.append(group)
+   const key=selected,i=book.get(s.equipment[key]),cur=passive(i)
+   const title=el('div','st-title')
+   title.append(el('small','',slots[key]+(i.echoOf?(awake(i)?' · Eco desperto · 100%':' · Eco · 25%'):'')),el('strong','',i.name),el('small','',statsLabel(i)))
+   root.append(title)
+   if(i.echoOf){
+     const box=el('div','st-boost'),line=el('strong'),btn=button(awake(i)?'Desperto':'Despertar Eco',()=>use('awaken',key,i.id))
+     line.id='kt-st-clock';btn.id='kt-st-awaken'
+     box.append(btn,line,el('small','','1 peça por personagem a cada 24 h. Poder de 100% por 1 h, mesmo com o jogo fechado. Sem custo.'))
+     if(!awake(i))box.append(el('small','','Com 100% · '+statsLabel(book.get(i.echoOf))))
+     root.append(box)
+   }
+   root.append(el('h4','',cur?'Trocar passiva':'Escolha uma passiva'))
+   const list=el('div','st-options')
+   for(const k of options(key)){
+     const spec=names[k],btn=button('',()=>{choice=k;note='';render()})
+     btn.setAttribute('aria-pressed',String((choice||cur)===k));btn.dataset.starChoice=k
+     btn.disabled=loading
+     btn.append(el('strong','',spec[0]+(cur===k?'  ✓ Ativa':'')),el('small','',spec[1]))
+     list.append(btn)
+   }
+   root.append(list)
+   const pick=choice
+   const applyBtn=button((cur?'Substituir':'Ativar')+' por '+cost+' ✦',()=>use('inscribe',key,i.id,pick),'st-spend')
+   applyBtn.disabled=loading||b.dust<cost||!pick||pick===cur
+   applyBtn.id='kt-st-spend'
+   const feedback=el('small','st-note',note|| (b.dust<cost?'Faltam '+(cost-b.dust)+' de Poeira Estelar.':cur?'Trocar remove a passiva anterior.':'Uma passiva por peça, ativa enquanto equipada.'))
+   feedback.setAttribute('role','status')
+   root.append(applyBtn,feedback);root.scrollTop=scroll;timers()
+ }
+ function setupStars(){
+   panel=widget('stellar','Poeira Estelar',{width:392,height:574,minW:278,minH:230})
+   const launch=button('',()=>open(),'st-launch')
+   launch.id='kt-st-launch';launch.append(vial(),el('span','','Poeira Estelar'),el('b','','0'))
+   gearWin.body.append(launch)
+   setInterval(timers,500)
+ }
+ function update(){
+   const badge=get('st-launch')?.querySelector('b')
+   if(badge)badge.textContent=fmt(wallet().dust)
+   if(shown(panel))render()
+ }
+ return {load,pack,unpack,receive,localDust,tagged,passive,active,awake,effective,info,apply,reduce,drain,tick,speed,setupStars,open,update,wait}
+})()

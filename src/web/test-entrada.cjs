@@ -29,7 +29,7 @@ const path=require('node:path'),assert=require('node:assert/strict'),{chromium}=
   if(q==='/auth/v1/logout'){sequence.push('logout');return r.fulfill({status:204})}
   if(q.endsWith('rp_pixel_party'))return reply({members:[]})
   if(q.endsWith('rp_town_houses'))return reply({houses:[]})
-  if(!q.endsWith('rp_world')){errors.push(q);return r.abort()}
+  if(!q.endsWith('rp_world')&&!q.endsWith('rp_stellar')){errors.push(q);return r.abort()}
   const {op,payload:row}=body
   sequence.push(op)
   if(op==='load')return reply({state:profile})

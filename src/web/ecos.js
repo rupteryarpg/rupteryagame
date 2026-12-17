@@ -4,7 +4,7 @@ const Ecos=(()=>{
  let live=null,pool=null,exit=0,combatUntil=0
  function restore(v){
    clear()
-   p.ecos={on:v?.ecos?.on===true,sec:clamp(Number(v?.ecos?.sec)||0,0,59.999),wins:v?.ecos?.wins||{}}
+   p.ecos={risk:clamp(Number(v?.ecos?.risk)||0,0,clamp(Number(v?.ecos?.sec)||0,0,59.999)),on:v?.ecos?.on===true,sec:clamp(Number(v?.ecos?.sec)||0,0,59.999),wins:v?.ecos?.wins||{}}
  }
  function snapshot(){
    if(!p.ecos)restore()
@@ -13,7 +13,7 @@ const Ecos=(()=>{
  function status(){
    const optional=p.level>=150&&p.level<=400
    const on=p.level>400||optional&&!!p.ecos?.on
-   return {optional,on,hint:p.level<150?'Ecos a partir do nível 150.':p.level>400?'Sorteio obrigatório. A aparição continua aleatória.':on?'1% por minuto de combate. Qualquer um dos seis Ecos.':'Farm sem Ecos. Você pode ativá-los até o nível 400.'}
+   return {optional,on,hint:p.level<150?'Ecos a partir do nível 150.':p.level>400?'Sorteio obrigatório. A aparição continua aleatória.':on?(HuntRules.pvp()?'Até 1,5% por minuto em PvP.':'1% por minuto de combate.')+' Qualquer um dos seis Ecos.':'Farm sem Ecos. Você pode ativá-los até o nível 400.'}
  }
  function choose(on){
    if(!status().optional)return
@@ -95,8 +95,8 @@ const Ecos=(()=>{
      if(m.dead&&m===live&&!m.paid){
        m.paid=true;exit=worldTime+1.23
        const roll=Math.random(),source='eco-'+m.id.slice(2)
-       const part=roll<.03?'trofeu':roll<.25?'parte':'vestigio'
-       m.echoLoot=[Armory.book.get(source+'-'+part),...Armory.entries.filter(i=>i.slot&&i.source===source&&Math.random()<i.chance)]
+       const part=roll<HuntRules.rate(m,.03)?'trofeu':roll<HuntRules.rate(m,.25)?'parte':'vestigio'
+       m.echoLoot=[Armory.book.get(source+'-'+part),...Armory.entries.filter(i=>i.slot&&i.source===source&&Math.random()<HuntRules.rate(m,i.chance))]
      }
      return
    }
@@ -107,11 +107,15 @@ const Ecos=(()=>{
    if(live&&(pool!==monsters||p.dead||!allowed(z)||worldTime>=exit))clear()
    if(live||worldTime>combatUntil||p.dead||!allowed(z)||Frontier.sheltered(p))return
    if(!p.ecos)p.ecos={on:false,sec:0,wins:{}}
+   const exposed=HuntRules.risk()
+   p.ecos.risk=(p.ecos.risk||0)+(exposed?Math.min(dt,60-p.ecos.sec):0)
    p.ecos.sec+=dt
    if(p.ecos.sec<60)return
+   const chance=.01+.005*Math.min(1,p.ecos.risk/60)
    p.ecos.sec%=60
+   p.ecos.risk=exposed?p.ecos.sec:0
    window.rpSaveTown?.()
-   if(Math.random()>=.01)return
+   if(Math.random()>=chance)return
    const xy=spot(z)
    if(xy)begin(z,...xy,ids[Math.floor(Math.random()*ids.length)])
  }

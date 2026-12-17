@@ -191,3 +191,28 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
  #kt-catalog main #kt-counter{font-size:10px}
  #kt #kt-catalog nav button,#kt #kt-filters>*{padding-top:4px;padding-bottom:4px}
 }
+
+/* Poeira Estelar */
+#kt .st-vial{position:static;width:34px;height:34px;display:block;flex:none;background:none;image-rendering:pixelated}
+#kt #kt-st-launch{display:flex;align-items:center;gap:6px;flex:none;background:linear-gradient(110deg,#202d3a,#2c2940);border-color:#746588;color:#dcd3ff;padding:2px 8px;font:600 11px system-ui}
+#kt #kt-st-launch .st-vial{width:22px;height:22px}
+#kt #kt-st-launch b{margin-left:auto;color:#8ee0ff}
+#kt #kt-stellar .rw-content{background:radial-gradient(ellipse 90% 260px at 80% 0,#39335875,transparent),#111d23;color:#eee3cc;font:13px/1.4 system-ui;padding:11px}
+#kt #kt-stellar small{display:block;font:11px/1.36 system-ui;letter-spacing:0;color:#c0c8cf;white-space:normal}
+#kt #kt-stellar .st-banner{display:flex;align-items:center;gap:10px;border-bottom:1px solid #515061;padding-bottom:10px;color:#b3eaff}
+#kt #kt-stellar .st-grid{display:flex;flex-wrap:wrap;gap:3px;padding:9px 0}
+#kt #kt-stellar .st-slot{padding:2px;position:relative;background:#0f171b;border-color:#535158}
+#kt .st-slot span:not(.kt-art){position:absolute;right:0;bottom:-3px;text-shadow:1px 1px 2px #201346;color:#85f1ff}
+#kt #kt-stellar .st-title{padding-bottom:8px}
+#kt #kt-stellar .st-title strong{font:600 16px Georgia;color:#fbe4b0;display:block;margin:3px 0}
+#kt #kt-stellar .st-boost{padding:9px;background:#263342;border:1px solid #445f73;border-radius:4px;color:#c7eeff;font-size:11px}
+#kt #kt-stellar .st-boost small{margin-top:4px}
+#kt #kt-stellar .st-boost button{float:right;margin:1px 0 5px 8px;padding:6px;background:#2d5360;color:#dcfbff;border-color:#5d849a}
+#kt #kt-stellar h4{margin:9px 0 6px;font-size:12px;color:#e5d3a4}
+#kt #kt-stellar .st-options{display:grid;gap:4px}
+#kt #kt-stellar .st-options button{background:#1b292f;color:#daddde;text-align:left;border:1px solid #34494c;padding:6px 10px;white-space:normal;font:12px system-ui}
+#kt #kt-stellar .st-options button:hover,#kt #kt-stellar button[aria-pressed=true]{background:#313448;border-color:#a395de;color:#e5d6ff}
+#kt #kt-stellar .st-spend{width:100%;padding:8px;margin:10px 0 5px;background:#74603a;color:#fff6da;border-color:#b79357;font-weight:bold}
+#kt #kt-stellar .st-note{color:#b0e2df}
+#kt .kt-art[data-star]{position:relative}
+#kt .kt-art[data-star]:after{position:absolute;top:-3px;right:-1px;content:'✦';color:#8ceeff;font-size:12px;text-shadow:0 1px 2px #11203e}

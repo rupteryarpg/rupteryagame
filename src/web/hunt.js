@@ -56,7 +56,7 @@
     }
     if (m.dead) {
       S.abates++;
-      S.raw+=m.cfg.xp;S.xp += m.reward??m.cfg.xp;
+      S.raw+=m.regionalXP??m.cfg.xp;S.xp += m.reward??m.cfg.xp;
       S.porMonstro[m.cfg.name] = (S.porMonstro[m.cfg.name] || 0) + 1;
       if (p) {
         S.gold += Math.max(0, p.gold - gold0);
@@ -168,8 +168,8 @@ function regiao(){
     F.ultimoWalkGoal = null;
     F.voltando = false;
     setAnchor();
-    notify("Auto farm ligado");
-    log("Auto farm ligado. Caçando em volta deste ponto.", "good");
+    notify(huntArea().room?'Auto farm ligado':HuntRules.pvp()?'⚠ PvP · Jogadores e elites podem te matar. Revide '+(p.guardHunt?'ligado':'desligado')+'.':'⚠ Auto farm · Elites podem surgir e matar seu personagem.');
+    log(huntArea().room?'Auto farm ligado.':'⚠ Elites brancos, azuis, vermelhos e RGB podem surgir durante o farm. O RGB é o mais forte.',huntArea().room?'good':'bad');
     pintar();
   }
   function farmOff(motivo) {
@@ -513,7 +513,7 @@ function regiao(){
     meter.hidden=!ready||!p||p.dead||!painel.hidden||mapOpen||paused||!hunting()||document.body.classList.contains('kit-open');
     if(meter.hidden)return;
     const active=S.until>worldTime,left=active?Math.min(20,(S.chain-1)*4):0;
-    setTxt(meter.querySelector('header b'),F.on?'FARM '+(huntArea()?(F.turn+1)+'/'+(huntArea()?.areas?.length||4)+'':''):'HUNT');setTxt(line,S.abates+' abates');
+    setTxt(meter.querySelector('header b'),HuntRules.pvp()&&!huntArea()?.room?(F.on?'FARM PvP':'HUNT PvP'):F.on?'FARM '+(huntArea()?(F.turn+1)+'/'+(huntArea()?.areas?.length||4)+'':''):'HUNT');setTxt(line,S.abates+' abates');
     setTxt(values[0],porHora(S.xp));setTxt(values[1],porHora(S.raw));setTxt(values[2],porHora(S.gold));
     setTxt(info,active?S.chain+' em série · +'+left+'% XP':'Nv. '+p.level+' · '+Math.floor(p.xp*100/needXP())+'%');
     xpBar.value=p.xp*100/needXP();
@@ -604,7 +604,7 @@ function regiao(){
 
   window.RHUNT = {
     shared(m,gold,levels,count){
-      S.abates++; S.raw+=Math.max(1,Math.floor(m.cfg.xp/count)); S.xp+=m.reward||0;
+      S.abates++; S.raw+=Math.max(1,Math.floor((m.regionalXP??m.cfg.xp)/count)); S.xp+=m.reward||0;
       S.porMonstro[m.cfg.name]=(S.porMonstro[m.cfg.name]||0)+1;
       S.gold+=gold;S.niveis+=levels
     },

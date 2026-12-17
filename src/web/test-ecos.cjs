@@ -18,7 +18,7 @@ vm.runInContext(read('eco-itens.js'),w)
 assert.equal(JSON.stringify(data.entries.slice(0,count)),original)
 w.Armory.book=new Map(data.entries.map(i=>[i.id,i]))
 assert.equal(w.Armory.book.size,data.entries.length)
-vm.runInContext(read('ecos.js')+'\nthis.e=Ecos',w)
+vm.runInContext(read('regras-hunt.js')+'\n'+read('ecos.js')+'\nthis.e=Ecos',w)
 const ids=Object.keys(w.window.RPEcosDados)
 assert.equal(ids.length,6)
 function quarter(a,b){
@@ -68,3 +68,14 @@ assert.equal(c.hp,125);assert.equal(c.dmg,82)
 assert.equal(e.toLife(m,100),125)
 assert.equal(Array.from({length:125},()=>e.toUnits(m,1)).reduce((a,b)=>a+b),100)
 console.log('OK · 6 Ecos, 30 equipamentos, espólios, níveis, preferência, sorteios, vida e dano')
+
+w.window.RPWorld={live:()=>true,pvp:()=>true,risk:()=>true}
+hero.level=151;e.choose(true)
+math.random=()=>.013;e.contact(mob);e.tick(60);assert.equal(mobs.length,1)
+const echo=mobs[0];echo.pvpBonus=true;echo.dead=true;math.random=()=>.04;e.contact(echo)
+assert.equal(echo.echoLoot[0].sellGold,100000)
+e.choose(false);e.choose(true)
+w.window.RPWorld.risk=()=>false
+math.random=()=>.012;e.contact(mob);e.tick(59);w.window.RPWorld.risk=()=>true
+e.contact(mob);e.tick(1);assert.equal(mobs.length,0)
+console.log('OK · Chances dos Ecos e troca de modo no fim do minuto')

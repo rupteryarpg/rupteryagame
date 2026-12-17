@@ -1,9 +1,9 @@
 if(Armory.dev||window.RP_LOCAL){
 (()=>{
 'use strict';const KEY=Armory.dev?'rp-dev-characters-v1':'rp-olimpo-profile-v1';let profile={nick:'',last:'glad',characters:{}},loaded=false,restoring=false;try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.characters)profile=v}catch{}
-function save(){if(!loaded||restoring||!p)return;profile.last=p.id;profile.characters[p.id]={level:p.level,xp:p.xp,ecos:Ecos.snapshot(),gold:p.gold,kills:p.kills,pots:p.pots,hp:Math.ceil(p.hp),mp:Math.ceil(p.mp),equipment:window.rupteryaRPG?.equipment()||{},bag:window.rupteryaRPG?.bag()||[]};try{localStorage.setItem(KEY,JSON.stringify(profile))}catch{}}
+function save(){if(!loaded||restoring||!p)return;profile.last=p.id;profile.characters[p.id]=Armory.stars.pack({level:p.level,xp:p.xp,ecos:Ecos.snapshot(),gold:p.gold,kills:p.kills,pots:p.pots,hp:Math.ceil(p.hp),mp:Math.ceil(p.mp),equipment:window.rupteryaRPG?.equipment()||{},bag:window.rupteryaRPG?.bag()||[]});try{localStorage.setItem(KEY,JSON.stringify(profile))}catch{}}
 const n=(v,min,max,d)=>Number.isFinite(Number(v))?Math.max(min,Math.min(max,Math.floor(Number(v)))):d;
-window.rpSaveTown=save;function restore(){if(!p)return;p.nick=profile.nick||'';const v=profile.characters[p.id];if(!v)return;restoring=true;try{p.level=n(v.level,1,1000,1);Ecos.restore(v);p.xp=n(v.xp,0,needXP()-1,0);p.gold=n(v.gold,0,1e9,0);p.kills=n(v.kills,0,1e9,0);p.pots=n(v.pots,0,1e6,5);window.rupteryaRPG?.stats();window.rupteryaRPG?.restore(v);p.hp=n(v.hp,1,p.maxhp,p.maxhp);p.mp=n(v.mp,0,p.maxmp,p.maxmp);updateUI()}finally{restoring=false}}
+window.rpSaveTown=save;function restore(){if(!p)return;p.nick=profile.nick||'';const v=profile.characters[p.id];if(!v)return;restoring=true;try{p.level=n(v.level,1,1000,1);Ecos.restore(v);Armory.stars.load(v);p.xp=n(v.xp,0,needXP()-1,0);p.gold=n(v.gold,0,1e9,0);p.kills=n(v.kills,0,1e9,0);p.pots=n(v.pots,0,1e6,5);window.rupteryaRPG?.stats();window.rupteryaRPG?.restore(v);p.hp=n(v.hp,1,p.maxhp,p.maxhp);p.mp=n(v.mp,0,p.maxmp,p.maxmp);updateUI()}finally{restoring=false}}
 const old=selectClass;selectClass=function(i,a){if(loaded)save();else if(!a){const j=classes.findIndex(c=>c.id===profile.last);if(j>=0)i=j}old(i,a);restore();loaded=true;save();document.body.classList.remove('rp-show-classes')};
 window.rpCloudRestore=v=>{if(!v||!v.characters)return;profile=v;loaded=false;const i=classes.findIndex(c=>c.id===profile.last);selectClass(i<0?0:i,false)};
 if(p&&ready){restore();loaded=true;save()}
@@ -21,7 +21,7 @@ function snapshot(){
  if(!p||restoring)return;
  const char={nick:p.nick||profile.nick,level:p.level,xp:p.xp,ecos:Ecos.snapshot(),gold:p.gold,kills:p.kills,pots:p.pots,hp:Math.ceil(p.hp),mp:Math.ceil(p.mp),
  equipment:window.rupteryaRPG?.equipment()||{},bag:window.rupteryaRPG?.bag()||[],outfit:costumes[p.id]};
- profile.characters[p.id]=char;
+ Armory.stars.pack(char);profile.characters[p.id]=char;
  return char
 }
 window.rpSaveTown=function(){if(window.RPWorld?.live())window.RPWorld.dirty()};
@@ -38,7 +38,7 @@ window.rpAccount={
    baseSelect(i,false);p.nick=profile.nick;
    const row=profile.characters[p.id]||{};
    wearSkin(classes[i],skin);
-   p.level=n(row.level,1,1000,1);Ecos.restore(row);p.xp=n(row.xp,0,needXP()-1,0);p.gold=n(row.gold,0,1e9,0);
+   p.level=n(row.level,1,1000,1);Ecos.restore(row);Armory.stars.load(row);p.xp=n(row.xp,0,needXP()-1,0);p.gold=n(row.gold,0,1e9,0);
    p.kills=n(row.kills,0,1e9,0);p.pots=n(row.pots,0,1e6,5);
    window.rupteryaRPG.stats();
    if(Array.isArray(row.bag))window.rupteryaRPG.restore(row);

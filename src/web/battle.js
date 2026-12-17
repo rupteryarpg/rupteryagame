@@ -65,6 +65,7 @@ function options(){
     const name=m.cfg.name+(a.filter(n=>n.id===m.id).length>1?' '+(a.filter(n=>n.id===m.id).indexOf(m)+1):'');
     if(b.dataset.state===[name,hp,d,selected].join(','))continue;
     b.dataset.state=[name,hp,d,selected].join(',');
+    if(m.cfg.elite)b.querySelector('strong').style.color=Elites.rows[m.cfg.elite].color;else b.querySelector('strong').style.color='';
     b.querySelector('strong').textContent=(m.cfg.boss?'★ ':'')+name;
     b.querySelector('small').textContent=d+' sqm';
     b.setAttribute('aria-pressed',String(selected));b.setAttribute('aria-label','Atacar '+name+' · '+hp+'% de vida');

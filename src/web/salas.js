@@ -101,6 +101,7 @@ const Salas=(()=>{
  }
  function hit(m,n){
    if(!run||run.mob!==m||run.until)return
+   Armory.stars.drain(Math.min(n,Math.max(0,m.hp-run.damage-(run.packet?.damage||0))))
    run.damage+=n
    float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6)
    window.RPSom?.combat?.impact(m,true)
@@ -200,7 +201,7 @@ const Salas=(()=>{
    const title=el('h2',echo?'Eco · '+meta[0]:a.name);title.style.color=echo?meta[7]:'#ffdf96'
    area.append(el('small',echo?'TODAS AS HUNTS  /  SORTEIO':names[ids.indexOf(chosen)].toUpperCase()),title)
    if(echo){
-     area.append(el('p','A partir do nível 150, cada minuto em combate dá 1% de chance de surgir um dos seis Ecos. Todos têm a mesma chance. Equipamentos com 25% dos atributos originais.'))
+     area.append(el('p','A partir do nível 150, cada minuto de combate dá 1% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para 1,5% a partir do nível 151. Todos têm a mesma chance. Com 25% do poder, uma peça Eco pode despertar por 1 h a cada 24 h em Equipar → Poeira Estelar.'))
      const mode=el('button'),repaint=()=>{
        const t=Ecos.status()
        mode.disabled=!t.optional
@@ -208,17 +209,22 @@ const Salas=(()=>{
      }
      mode.onclick=()=>{Ecos.choose(!Ecos.status().on);repaint()};repaint();area.append(mode)
    }else area.append(el('p',Ecos.balance({...a}).hp.toLocaleString('pt-BR')+' PV · '+a.skills.map(v=>v.name).join('  /  ')))
-   area.append(el('h3','Recompensas por vitória'))
+   area.append(el('h3',echo?'Chance por abate · PvE e PvP':'Recompensas por vitória'))
    const src=echo?'eco-'+chosen.slice(2):chosen
    const drops=Armory.entries.filter(i=>i.source===src).sort((a,b)=>b.rank-a.rank||a.chance-b.chance)
    for(const item of drops){
      const line=el('div',null,'sl-loot'),desc=el('span',item.name),chance=el('b',(100*item.chance).toLocaleString('pt-BR')+'%')
+     if(echo){
+       const bonus=item.id.endsWith('-vestigio')?1-HuntRules.rate({pvpBonus:true},.25):HuntRules.rate({pvpBonus:true},item.chance)
+       chance.prepend('PvE ');chance.append(el('small','PvP '+(100*bonus).toLocaleString('pt-BR')+'%'))
+       chance.style.cssText='text-align:right;white-space:nowrap'
+     }
      desc.style.color=['#ddd','#8cdb87','#7ab8ff','#d4a6ff','#ffd073','#ff8491'][item.rank]
      desc.append(el('small',item.rarity+' · '+(item.slot?Armory.slots[item.slot]:item.sellGold.toLocaleString('pt-BR')+' ouro')))
      line.append(Armory.icon(item),desc,chance);area.append(line)
    }
    $('sl-actions').hidden=echo
-   hint(echo?'Um espólio por abate. Cada equipamento tem seu próprio sorteio.':'A espera de 24 h vale por personagem e por chefe, só após vencer. Na party, cada integrante escolhe o mesmo chefe e entra com o grupo.')
+   hint(echo?'Um espólio por abate. Cada peça tem um sorteio próprio. A chance de PvP vale fora da proteção.':'A espera de 24 h vale por personagem e por chefe, só após vencer. Na party, cada integrante escolhe o mesmo chefe e entra com o grupo.')
    area.scrollTop=0;timers()
  }
  async function open(id=chosen,showEcho=false){
