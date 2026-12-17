@@ -1293,7 +1293,7 @@
   };
 
   // ===== Berserker · fúria e terra
-  CAST.hammer = {
+  CAST.viking = {
     q() {
       const x = p.x + (p.flip ? -16 : 16),
         y = p.y + 2;
@@ -1654,7 +1654,7 @@
     const guardado = p && !p.dead && p.guard > worldTime && p.id !== "sam";
     _hurt(n, m);
     if (guardado) {
-      const pal = { glad: "bronze", cent: "escudo", pal: "ouro", arch: "natureza", lance: "ciano", hammer: "raiva" }[p.id] || "escudo";
+      const pal = { glad: "bronze", cent: "escudo", pal: "ouro", arch: "natureza", lance: "ciano", viking: "raiva" }[p.id] || "escudo";
       // escudo de brasão pisca na frente do herói quando a guarda segura o golpe
       MED.escudo({ seguir: true, tam: 0.75, pal, dur: 0.3, a: 0.9 });
       MED.impacto(p.x + (p.flip ? -14 : 14), p.y, 1, pal, 0.6);
@@ -1664,7 +1664,7 @@
   // ---------------------------------------------------------------- vitrine (?vfx=demo): todas as habilidades em sequência
   window.RVFX = { CAST, FX, PAL: PALETAS, count: () => parts.length + efeitos.length, versao: "poly-3" };
   if (/[?&]vfx=demo\b/.test(location.search)) {
-    const ordem = ["glad", "cent", "arch", "hammer", "lance", "pal", "sam"];
+    const ordem = ["glad", "cent", "arch", "viking", "sam"];
     let i = 0;
     const proxima = () => {
       if (typeof p === "undefined" || !p || (typeof ready !== "undefined" && !ready)) return setTimeout(proxima, 500);

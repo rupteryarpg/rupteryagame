@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "test": "node build.cjs && node test-source.cjs && node test-online.cjs"
   }
 }

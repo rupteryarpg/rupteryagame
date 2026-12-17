@@ -1,23 +1,9 @@
-/* Rupterya · Auto farm e Analisador de hunt (estilo Tibia)
- * Arquivo próprio, carregado depois do jogo, dos efeitos (vfx-poly.js) e da mochila (inventory.js).
- * Não muda dano, XP, gold nem recargas: só aperta os mesmos botões que o jogador apertaria e anota os números.
- *
- * Auto farm (botão ou tecla F)
- * - Caça a partir do ponto onde foi ligado (raio de 9 SQM). Se você andar com o teclado ou com o mouse,
- *   ele espera você parar e passa a caçar a partir do novo lugar.
- * - Escolhe o monstro mais perto (quem está te atacando vem primeiro), anda até ele, usa o ataque básico
- *   e as habilidades Q, E e R quando têm mana, recarga e alvo; toma poção abaixo de 40% de vida.
- * - Desliga sozinho se você morrer, trocar de classe ou atravessar um portal.
- *
- * Analisador de hunt (botão ou tecla J)
- * - Tempo de hunt, XP e XP/h, gold e gold/h, abates por monstro, dano causado e recebido, cura, poções,
- *   níveis, mortes, maior golpe e previsão do próximo nível. "Zerar" começa uma sessão nova.
- */
+/* Rupterya · Rotação pelas quatro clareiras. RAW é a base sem o bônus de série. */
 (function () {
   "use strict";
   if (typeof update !== "function" || typeof damageMob !== "function" || typeof pathfind !== "function") return;
 
-  const LEASH = 9; // SQMs em volta do ponto de caça
+  const LEASH = 14; // SQMs em volta do ponto de caça
   const BUSCA = 30; // se não houver nada perto, procura até esta distância
   const CUSTO = { q: 15, e: 22, r: 40 };
   const fmtN = (n) => Math.round(n).toLocaleString("pt-BR");
@@ -34,7 +20,7 @@
   function novaSessao() {
     S = {
       tempo: 0,
-      tempoFarm: 0,
+      tempoFarm: 0,raw:0,chain:0,best:0,until:-1,chainRegion:null,
       xp: 0,
       gold: 0,
       abates: 0,
@@ -70,7 +56,7 @@
     }
     if (m.dead) {
       S.abates++;
-      S.xp += m.cfg.xp;
+      S.raw+=m.cfg.xp;S.xp += m.reward??m.cfg.xp;
       S.porMonstro[m.cfg.name] = (S.porMonstro[m.cfg.name] || 0) + 1;
       if (p) {
         S.gold += Math.max(0, p.gold - gold0);
@@ -137,8 +123,35 @@
     voltando: false,
   };
 
-  function regiao() {
-    return regionOf(p);
+  function huntArea(){return Frontier.locate(p)}
+function regiao(){
+    const z=huntArea();return z?'front-'+z.id:regionOf(p)
+  }
+  // Quatro clareiras em circuito. A entrada é a primeira parada de cada volta.
+  function sector(z,o){
+    const deep=z.hunt?(o.gy-z.base>=24):(o.gy-70)*z.sign>=18;
+    return o.gx<z.cx?(deep?1:0):(deep?2:3)
+  }
+  function rotate(z){
+    const options=monsters.filter(m=>podeCacar(m,BUSCA));
+    if(z.hunt){
+      const ordered=options.sort((a,b)=>Number(!!b.aggro)-Number(!!a.aggro)||tileDistance(p,a)-tileDistance(p,b));
+      for(const m of ordered.slice(0,12)){
+       if(tileDistance(p,m)<=rangeSQM(p.c)&&Frontier.sight(p,m)||pathfind(p,m,1).length){F.turn=m.group;return m}
+      }
+      return null
+    }
+    const close=options.filter(m=>m.aggro&&tileDistance(m,p)<=5).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0];
+    if(close)return close;
+    if(F.count>=4){F.turn=(F.turn+1)%4;F.count=0}
+    for(let n=0;n<4;n++){
+     const k=(F.turn+n)%4,group=options.filter(m=>sector(z,m.home)===k);
+     if(!group.length)continue;
+     if(F.turn!==k)F.count=0;
+     F.turn=k;F.count++;
+     return group.sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0]
+    }
+    return null
   }
   function setAnchor() {
     F.anchor = { gx: p.gx, gy: p.gy };
@@ -146,7 +159,8 @@
   }
   function farmOn() {
     if (!ready || !p || p.dead) return;
-    F.on = true;
+    if(!huntArea()){notify('Saia pelo portão ou visite a Casa de Caça.');return}
+    F.on = true;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
     F.bloqueados.clear();
     F.manualAte = 0;
     F.andandoManual = false;
@@ -177,7 +191,7 @@
   }
 
   function podeCacar(m, raio) {
-    if (!m || m.dead || m.passive || regionOf(m) !== F.region) return false;
+    if (!m || m.dead || m.passive || m.returning || regionOf(m) !== F.region) return false;
     const ate = F.bloqueados.get(m.uid);
     if (ate && worldTime < ate) return false;
     // quem está batendo em você sempre vale; os outros só dentro da área de caça
@@ -211,8 +225,15 @@
   }
 
   // usa as habilidades do mesmo jeito que as teclas Q, E e R
-  function usarHabilidades(m) {
-    if (worldTime < F.proxSkill || !m || m.dead) return;
+  function usarHabilidades(m){if(Frontier.sheltered(p))return;
+ if(p&&window.RPCombat?.custom(p.id)&&m&&!m.dead){
+  if(worldTime<F.proxSkill||!RPCombat.clear(p,m))return;
+  const id=p.id,d=tileDistance(p,m),many=vizinhos(m,2)>=2;
+  const options={glad:[['r',d>1&&d<=4],['e',many&&d<=4],['f',many&&d<=2],['q',d===1]],cent:[['e',many&&d<=4],['f',many&&d<=4],['r',d===1&&p.hp<p.maxhp*.6],['q',d===1]],arch:[['e',d===1],['f',many&&d<=7],['r',many&&d<=6],['q',d<=7]],dwarf:[['r',p.hp<p.maxhp*.7],['e',d>1&&d<=3||many&&d<=1],['f',many&&d<=4],['q',d<=3]],sam:[['f',many&&d<=3],['r',many&&d<=5],['q',d<=2]]};
+  for(const [key,use] of options[id]){const s=RPCombat.book[id][key];if(use&&p.mp>=s.cost&&worldTime>=(p.cd[key]||0)){F.proxSkill=worldTime+.48;skill(key);break}}
+  return
+ }
+    if (worldTime < F.proxSkill || !m || m.dead||m.cfg.front&&(!Frontier.locate(p)||!Frontier.sight(p,m))) return;
     const c = p.c,
       d = tileDistance(p, m),
       alcance = rangeSQM(c);
@@ -225,20 +246,20 @@
     } else {
       if (pronta("r")) {
         if (c.type === "ranged") {
-          if (d <= 6 && (vizinhos(m, 2) >= 2 || m.hp > baseDamage() * 2)) k = "r";
+          if (d <= (p.id==="pyro"?3:7) && (vizinhos(m, 3) >= 2 || m.hp > baseDamage() * 2)) k = "r";
         } else if (d <= 2 && (vizinhos(p, 3) >= 2 || m.hp > baseDamage() * 2.2)) k = "r";
       }
       if (!k && pronta("e")) {
         const atacando = monsters.some((v) => !v.dead && !v.passive && v.aggro && tileDistance(v, p) <= 2);
         if ((c.type === "tank" || c.id === "glad") && p.guard <= worldTime && (atacando || (c.id === "pal" && p.hp < p.maxhp * 0.7))) k = "e";
-        else if (c.id === "hammer" && p.boost <= worldTime && d <= 2) k = "e";
+        else if (c.id === "viking" && p.boost <= worldTime && d <= 2) k = "e";
         else if (c.id === "lance" && d >= 3 && d <= 4) k = "e";
-        else if (c.type === "ranged" && d <= 1 && m.aggro) k = "e";
+        else if (c.type === "ranged" && p.hp<p.maxhp*.55 && d <= 1 && m.aggro) k = "e";
       }
       if (!k && pronta("q") && p.mp - CUSTO.q >= reservaR) {
         if (c.type === "aoe") {
           if (d <= 2) k = "q";
-        } else if (d <= (c.type === "ranged" ? alcance + 1 : alcance)) k = "q";
+        } else if (d <= (c.type === "ranged" ? 7 : alcance)) k = "q";
       }
     }
     if (!k) return;
@@ -287,10 +308,10 @@
     }
 
     // alvo
-    if (!podeCacar(target)) {
+    if (!podeCacar(target,huntArea()?BUSCA:null)) {
       if (worldTime >= F.proxBusca) {
         F.proxBusca = worldTime + 0.2;
-        let m = escolherAlvo();
+        const z=huntArea();let m = z?rotate(z):escolherAlvo();if(z&&m)F.anchor={gx:m.gx,gy:m.gy};
         if (!m) {
           // nada em volta: vai até o monstro mais perto e passa a caçar ali
           m = escolherAlvo(BUSCA);
@@ -325,7 +346,7 @@
     // preso atrás de algo? troca de alvo
     const d = tileDistance(p, target);
     if (F.progresso.alvo !== target) F.progresso = { alvo: target, dist: d, em: worldTime };
-    if (d < F.progresso.dist || d <= rangeSQM(p.c) || p.step) F.progresso = { alvo: target, dist: Math.min(d, F.progresso.dist), em: worldTime };
+    if (d < F.progresso.dist || (d <= rangeSQM(p.c)&&(!target.cfg.front||Frontier.sight(p,target)&&Frontier.locate(p))) || p.step) F.progresso = { alvo: target, dist: Math.min(d, F.progresso.dist), em: worldTime };
     else if (worldTime - F.progresso.em > 2.5) {
       F.bloqueados.set(target.uid, worldTime + 10);
       target = null;
@@ -334,7 +355,7 @@
       return;
     }
 
-    F.status = "Caçando " + target.cfg.name;
+    F.status = (huntArea()?"Grupo · "+(F.turn+1)+"/"+(huntArea()?.areas?.length||4)+" · ":"Caçando ")+target.cfg.name;
     usarHabilidades(target);
   }
 
@@ -342,7 +363,7 @@
   update = function (dt) {
     medirCura(() => _update(dt)); // regeneração natural
     if (!p) return;
-    S.tempo += dt;
+    if(hunting()&&!p.dead)S.tempo += dt;else S.until=-1;
     try {
       pensar(dt);
     } catch (err) {
@@ -382,7 +403,7 @@
   const btnFarm = document.createElement("button");
   btnFarm.className = "rp-hunt-btn";
   btnFarm.id = "rp-farm-toggle";
-  btnFarm.title = "Ataca e anda até os monstros sozinho (tecla F)";
+  btnFarm.title = "Ataca e anda até os monstros sozinho (tecla T)";
   const btnHunt = document.createElement("button");
   btnHunt.className = "rp-hunt-btn";
   btnHunt.id = "rp-hunt-toggle";
@@ -408,6 +429,9 @@
 <div class="rw"><span>Tempo de hunt</span><b class="y" data-k="tempo"></b></div>
 <div class="rw"><span>XP ganha</span><b data-k="xp"></b></div>
 <div class="rw"><span>XP por hora</span><b class="g" data-k="xph"></b></div>
+<div class="rw"><span>XP RAW</span><b data-k="raw"></b></div>
+<div class="rw"><span>RAW/h</span><b data-k="rawh"></b></div>
+<div class="rw"><span>Melhor série</span><b data-k="chain"></b></div>
 <div class="rw"><span>Próximo nível em</span><b data-k="prox"></b></div>
 <div class="rw"><span>Gold (loot)</span><b class="y" data-k="gold"></b></div>
 <div class="rw"><span>Gold por hora</span><b class="g" data-k="goldh"></b></div>
@@ -443,7 +467,7 @@
     if (painel.hidden || !p) return;
     setTxt(campos.tempo, fmtT(S.tempo));
     setTxt(campos.xp, fmtN(S.xp));
-    setTxt(campos.xph, porHora(S.xp));
+    setTxt(campos.xph, porHora(S.xp));setTxt(campos.raw,fmtN(S.raw));setTxt(campos.rawh,porHora(S.raw));setTxt(campos.chain,fmtN(S.best));
     const faltam = needXP() - p.xp,
       ritmo = S.tempo >= 10 ? S.xp / S.tempo : 0;
     setTxt(campos.prox, ritmo > 0 ? fmtT(faltam / ritmo) + " (" + fmtN(faltam) + " XP)" : fmtN(faltam) + " XP");
@@ -476,11 +500,38 @@
         mobsEl.append(r);
       }
     }
-    setTxt(farmEl, F.on ? "Auto farm: ligado há " + fmtT(F.tempoAtivo || 0) + " · " + (F.status || "") : "Auto farm: desligado (tecla F)");
+    setTxt(farmEl, F.on ? "Auto farm: ligado há " + fmtT(F.tempoAtivo || 0) + " · " + (F.status || "") : "Auto farm: desligado (tecla T)");
   }
 
-  function pintar() {
-    btnFarm.textContent = F.on ? "Auto farm: ON (F)" : "Auto farm: OFF (F)";
+  const meter=document.createElement('section');
+  meter.id='kt-meter';meter.hidden=true;
+  meter.innerHTML='<header><b>HUNT</b><span></span></header><div>XP/h <b></b></div><div>RAW/h <b></b></div><div>Ouro/h <b></b></div><footer></footer><progress max="100" value="0"></progress>';
+  view?.append(meter);
+  const values=meter.querySelectorAll(':scope > div > b'),line=meter.querySelector('header span'),info=meter.querySelector('footer'),xpBar=meter.querySelector('progress');
+  let prevKills=0;
+  function meterTick(){
+    meter.hidden=!ready||!p||p.dead||!painel.hidden||mapOpen||paused||!hunting()||document.body.classList.contains('kit-open');
+    if(meter.hidden)return;
+    const active=S.until>worldTime,left=active?Math.min(20,(S.chain-1)*4):0;
+    setTxt(meter.querySelector('header b'),F.on?'FARM '+(huntArea()?(F.turn+1)+'/'+(huntArea()?.areas?.length||4)+'':''):'HUNT');setTxt(line,S.abates+' abates');
+    setTxt(values[0],porHora(S.xp));setTxt(values[1],porHora(S.raw));setTxt(values[2],porHora(S.gold));
+    setTxt(info,active?S.chain+' em série · +'+left+'% XP':'Nv. '+p.level+' · '+Math.floor(p.xp*100/needXP())+'%');
+    xpBar.value=p.xp*100/needXP();
+    if(S.abates>prevKills&&!matchMedia('(prefers-reduced-motion:reduce)').matches)meter.animate([{borderColor:'#ffda78',backgroundColor:'#325943'},{borderColor:'#9b8750',backgroundColor:'#0e1b19dc'}],{duration:440});
+    prevKills=S.abates
+  }
+  function hunting(){
+    return p&&!!Frontier.locate(p)
+  }
+  function reward(base){
+    S.chain=S.until>=worldTime&&S.chainRegion===regionOf(p)?S.chain+1:1;
+    S.until=worldTime+8;S.chainRegion=regionOf(p);
+    S.best=Math.max(S.best,S.chain);
+    return Math.round(base*(1+Math.min(20,(S.chain-1)*4)/100))
+  }
+
+  function pintar() { meterTick();
+    btnFarm.textContent = F.on ? "Auto farm: ON (T)" : "Auto farm: OFF (T)";
     btnFarm.classList.toggle("on", F.on);
     btnFarm.setAttribute("aria-pressed", String(F.on));
     badge.hidden = !F.on;
@@ -514,31 +565,12 @@
     pintarPainel();
   };
 
-  // arrastar o painel pelo título
-  const head = painel.querySelector("#rp-hunt-head");
-  head.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button")) return;
-    const r = painel.getBoundingClientRect(),
-      ox = e.clientX - r.left,
-      oy = e.clientY - r.top;
-    head.setPointerCapture(e.pointerId);
-    const mover = (ev) => {
-      painel.style.left = Math.max(0, Math.min(innerWidth - 60, ev.clientX - ox)) + "px";
-      painel.style.top = Math.max(0, Math.min(innerHeight - 30, ev.clientY - oy)) + "px";
-    };
-    const soltar = () => {
-      head.removeEventListener("pointermove", mover);
-      head.removeEventListener("pointerup", soltar);
-    };
-    head.addEventListener("pointermove", mover);
-    head.addEventListener("pointerup", soltar);
-  });
-
+  // Cabeçalho móvel compartilhado com as outras janelas.
   window.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     const k = e.key.toLowerCase();
-    if (k === "f") {
+    if (k==="t") {
       e.preventDefault();
       toggleFarm();
     } else if (k === "j") {
@@ -551,7 +583,7 @@
   const ctrl = document.querySelector(".controls");
   if (ctrl) {
     for (const [k, t] of [
-      ["F", "auto farm"],
+      ["T","auto farm"],
       ["J", "analisador de hunt"],
     ]) {
       const s = document.createElement("span");
@@ -571,7 +603,12 @@
   }
 
   window.RHUNT = {
-    versao: "hunt-2",
+    shared(m,gold,levels,count){
+      S.abates++; S.raw+=Math.max(1,Math.floor(m.cfg.xp/count)); S.xp+=m.reward||0;
+      S.porMonstro[m.cfg.name]=(S.porMonstro[m.cfg.name]||0)+1;
+      S.gold+=gold;S.niveis+=levels
+    },
+    versao: "hunt-3",reward,
     sessao: () => JSON.parse(JSON.stringify(S)),
     farm: () => ({ on: F.on, status: F.status, anchor: F.anchor, region: F.region }),
     ligar: farmOn,

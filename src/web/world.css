@@ -1,0 +1,20 @@
+body.rp-moba #rp-online.rp-entry{position:fixed;inset:50% auto auto 50%!important;transform:translate(-50%,-50%);z-index:1502!important;box-shadow:0 0 0 200vmax #060e0ded,0 18px 45px #0009,inset 0 0 0 3px #14221e,inset 0 0 0 4px #755e38;background:linear-gradient(153deg,#233930,#111e1c 75%);border:1px solid #d6ae63;border-radius:5px;padding:23px;width:min(370px,calc(100vw - 22px));max-height:calc(100dvh - 18px)!important;overflow-y:auto;font:14px/1.45 system-ui;color:#f3e3bd}
+body.rp-moba #rp-online.rp-entry header b{font:700 17px Georgia,serif;letter-spacing:.08em;color:#ffda89}
+#rp-online.rp-entry #rp-online-msg{padding:10px 0;color:#c6d6c9;line-height:1.4}
+#rp-online.rp-entry input{font-size:16px;margin-top:5px;min-height:40px;border-radius:3px}
+#rp-online.rp-entry input:focus{outline:2px solid #d8b669}
+#rp-online.rp-entry button{min-height:37px;border-color:#8e794c;margin:4px 0}
+#rp-online.rp-entry #rp-online-close{min-width:36px;font-size:20px;line-height:16px}
+#rp-online.rp-entry form button{width:100%}
+#rp-online.rp-entry button[type=submit]{color:#251d0d;background:linear-gradient(#f5d698,#c7984b);font-weight:700}
+#rp-online.rp-entry button:disabled{opacity:.63}
+#rp-online.rp-entry #rp-switch{width:100%}
+#rp-online.rp-entry #rp-login label,#rp-online.rp-entry #rp-name label{font-size:13px;text-align:left}
+#rp-entry-veil{position:fixed;inset:0;z-index:1501}
+#rp-entry-veil[hidden],#rp-online [hidden]{display:none!important}
+#rp-lobby .rp-lobby-foot #rp-lobby-play:disabled{opacity:.65;cursor:wait}
+#rp-lobby-status{color:#cee5bf}
+#rp-lobby #rp-lobby-play{white-space:nowrap}
+#rp-connection{position:fixed;z-index:1400;left:50%;top:14%;transform:translateX(-50%);background:#271d12;color:#ffdc92;border:1px solid #ba9250;padding:10px 16px;max-width:95vw;text-align:center;pointer-events:none}
+#rp-online-btn[data-lag]{color:#f5c471!important}
+@media(max-height:480px){body.rp-moba #rp-online.rp-entry{padding:12px 17px}#rp-online.rp-entry #rp-online-msg{padding:3px 0}#rp-online.rp-entry input{min-height:34px;padding:5px}#rp-online.rp-entry label{margin:3px 0}#rp-online.rp-entry form button{width:48%}#rp-online.rp-entry button+button{float:right}}

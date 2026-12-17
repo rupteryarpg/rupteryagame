@@ -32,11 +32,11 @@ const hunt=$('rp-hunt'),body=$('rp-hunt-body');
 if(hunt&&body){
  const header=$('rp-hunt-head');const label=header?.querySelector('b');if(label)label.textContent='HUNT';
  const detail=document.createElement('details');detail.id='rp-hunt-details';const summary=document.createElement('summary');summary.textContent='Mais detalhes';detail.append(summary);
- const keep=new Set(['tempo','xp','xph','goldh','abates']);
+ const keep=new Set(['tempo','xp','xph','raw','rawh','goldh','abates']);
  const nodes=[...body.children];const main=document.createElement('div');main.id='rp-hunt-quick';body.prepend(main);
  for(const el of nodes){const field=el.querySelector('[data-k]');if(field&&keep.has(field.dataset.k))main.append(el);else detail.append(el);}
  body.append(detail);
- const labels={tempo:'Tempo',xp:'XP ganha',xph:'XP/h',goldh:'Gold/h',abates:'Abates'};
+ const labels={tempo:'Tempo',xp:'XP ganha',xph:'XP/h',raw:'XP RAW',rawh:'RAW/h',goldh:'Gold/h',abates:'Abates'};
  for(const el of main.querySelectorAll('.rw')){const k=el.querySelector('[data-k]')?.dataset.k;if(labels[k])el.querySelector('span').textContent=labels[k]}
  new MutationObserver(()=>{if(hunt.hidden)detail.open=false;}).observe(hunt,{attributes:true,attributeFilter:['hidden']});
 }

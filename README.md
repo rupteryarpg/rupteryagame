@@ -1,7 +1,21 @@
-# Rupterya Pixel Art
+# Rupterya | Olimpo Online
 
-Projeto principal 2D. Codigo web em `src/web`. Execute `cd src/web && npm run build`.
+**[Mapa do projeto para desenvolvedores e IAs](src/web/MAPA-DO-PROJETO.md)** · [Instruções](AGENTS.md) · [Jogo online](https://rupteryagame.vercel.app/)
 
-O projeto 3D e Godot nao fazem parte da arvore ativa. O historico Git anterior permanece recuperavel. O backend online utiliza a infraestrutura Supabase existente; nao recriar ou apagar os dados de jogadores.
+RPG 2D em pixel art com editor de mapas integrado. O cliente da Vercel fica em [src/web](src/web).
 
-Os sprites e recursos visuais atuais sao preservados. Verifique as licencas dos assets antes do lancamento comercial.
+## Como executar
+
+Com Node.js 20 ou superior, rode a partir da raiz do repositório
+
+```sh
+cd src/web
+npm test
+python3 -m http.server 4173 --directory dist --bind 127.0.0.1
+```
+
+Abra [a página de teste](http://127.0.0.1:4173/). Para gerar somente o cliente, use `npm run build`. O HTML final em `dist/index.html` inclui o jogo, o editor e o áudio. O cliente continua apontando para o Supabase do jogo mesmo quando servido localmente. Os testes automatizados rodam sem acessar contas.
+
+## Estrutura do projeto
+
+O projeto 3D e o Godot permanecem no histórico Git. O cliente atual usa o Supabase existente. Preserve as contas, os personagens, os sprites e os recursos visuais. Confira as licenças dos assets antes do lançamento comercial.

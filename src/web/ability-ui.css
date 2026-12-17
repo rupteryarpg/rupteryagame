@@ -1,0 +1,13 @@
+#rp-art-info{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(285px,94vw);pointer-events:none;background:linear-gradient(145deg,#20272cfb,#10161afb);border:1px solid #595446;border-top:2px solid var(--art);border-radius:8px;padding:12px 14px;box-shadow:0 6px 24px #0009;color:#f7efdf;text-align:left;font:500 13px/1.38 system-ui}
+#rp-art-info[hidden]{display:none!important}
+#rp-art-info b{display:block;color:var(--art);font-size:15px}
+#rp-art-info p{margin:6px 0;color:#e4e3db}
+#rp-art-info strong,#rp-skill-detail strong{display:block;color:#a4ebc1;font-size:12px;line-height:1.32}
+#rp-art-info small{display:block;margin-top:8px;color:#a4cfee;font-size:11px;border-top:1px solid #ffffff21;padding-top:6px}
+#rp-skill-detail{overflow:auto}
+#rp-lobby-abilities{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+#rp-lobby-abilities>button{min-width:0}
+#rp-lobby-abilities .rp-glyph{max-width:100%}
+#skills .rp-glyph{image-rendering:pixelated}
+#skills #sk-f .key{color:#ffe196}
+@media(max-height:520px){#rp-art-info{font-size:11px;padding:7px 10px;width:240px}#rp-art-info p,#rp-art-info small{margin:3px 0}#rp-art-info strong{font-size:11px}}

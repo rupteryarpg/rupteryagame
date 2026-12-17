@@ -1,0 +1,353 @@
+(()=>{
+'use strict';
+if(Armory.dev)return;
+// Reused from 3D branch preview-mobile-moba-hud, remote-state.js. Pure math only.
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function passoPoseRemota(pos,p,agora,dt){
+ if(!p||dt<=0)return {x:pos.x,z:pos.z,speed:0,vx:0,vz:0,mode:'Idle',rate:1};
+ dt=clamp(dt,0,.05);const idade=Math.max(0,(agora-p.at)/1000),h=Math.min(.12,idade),viva=idade<.14;
+ const x=p.x+p.vx*h,z=p.z+p.vz*h,fx=viva?p.vx*dt:0,fz=viva?p.vz*dt:0;
+ const gain=1-Math.exp(-dt*(Math.hypot(p.vx,p.vz)<.15?24:16));
+ let dx=fx+(x-pos.x-fx)*gain,dz=fz+(z-pos.z-fz)*gain;
+ const max=Math.min(40,Math.max(7,Math.hypot(p.vx,p.vz)+6))*dt,d=Math.hypot(dx,dz);
+ if(d>max){dx*=max/d;dz*=max/d;}
+ if(!viva&&Math.hypot(x-pos.x,z-pos.z)<.015){dx=x-pos.x;dz=z-pos.z;}
+ const speed=Math.hypot(dx,dz)/dt;
+ let mode=idade>.26?'Idle':p.mode;
+ if(!mode)mode=speed>.25?(speed>2.4?'Run':'Walk'):'Idle';
+ if(mode==='Idle'&&!p.dash&&speed>.65&&Math.hypot(x-pos.x,z-pos.z)>.12)mode=speed>2.4?'Run':'Walk';
+ return {x:pos.x+dx,z:pos.z+dz,speed,vx:dx/dt,vz:dz/dt,mode,rate:p.rate,aim:p.aim};
+}
+
+function samplePose(old,v,now){
+ const x=v.x/32,z=v.y/32,dt=old?(now-old.pose.at)/1000:0;
+ const valid=old&&dt>.05&&dt<1.5&&Math.hypot(v.x-old.x,v.y-old.y)<384&&old.hp>0&&v.hp>0;
+ let vx=valid&&v.moving?(x-old.pose.x)/dt:0,vz=valid&&v.moving?(z-old.pose.z)/dt:0;
+ const speed=Math.hypot(vx,vz);if(speed>7){vx*=7/speed;vz*=7/speed;}
+ return {x,z,vx,vz,at:now,mode:v.moving?'Walk':'Idle',rate:1,aim:false,dash:false};
+}
+
+const URL='https://kbyxdrogqqskjpmlxrgl.supabase.co',KEY="sb_publishable_VLhB4nn_-bN_CQxlWDsj3w_gbM5ic1n";
+const $id=id=>document.getElementById(id);
+let session=null,online=false,busy=false,peers=new Map(),self=null,chosen=null,saveAt=0,serial=0,refreshing=null;
+const storage='rp-pixel-online-session-v1';
+try{session=JSON.parse(localStorage.getItem(storage)||'null')}catch{}
+const store=s=>{session=s;try{if(s)localStorage.setItem(storage,JSON.stringify(s));else localStorage.removeItem(storage)}catch{}};
+async function req(path,body,token){const r=await fetch(URL+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(10000),body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.message||j.msg||j.error_description||j.error||'Erro de conexão');return j}
+async function access(){if(!session)throw Error('Faça login');if(session.expires_at>Date.now()/1000+60)return session.access_token;if(!refreshing)refreshing=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(v=>{store({...v,expires_at:Date.now()/1000+v.expires_in});return v.access_token}).finally(()=>refreshing=null);return refreshing}
+window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>online,send:async(op,house,nickname)=>{if(!online)throw Error('login');return req('/rest/v1/rpc/rp_town_houses',{op,house,nickname},await access())}};
+ const homeState=()=>window.dispatchEvent(new Event('rp-home-state'));
+ async function rpc(op,payload={}){return req('/rest/v1/rpc/rp_world',{op,payload:{...payload,lease}},await access())}
+const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><form id="rp-login"><label>E-mail<input id="rp-email" type="email" required autocomplete="email"></label><label>Senha<input id="rp-pass" type="password" minlength="6" required autocomplete="current-password"></label><button type="submit">Entrar</button><button type="button" id="rp-register">Criar conta</button></form><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">Vermelho</button><button data-team="blue">Azul</button></div><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button></div>';document.body.append(ui);
+const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
+const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
+function msg(s){$id('rp-online-msg').textContent=s}
+function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id('rp-login').hidden=online;$id('rp-connected').hidden=!online;hud.hidden=!online;const st=document.querySelector('.status');if(st)st.textContent=online?'Online · '+(peers.size+1)+' próximo(s)':'Entre para jogar';if(!online)return;const team=self?.team||'none';for(const b of ui.querySelectorAll('[data-team]'))b.classList.toggle('active',b.dataset.team===team);$id('rp-score').textContent='Equipe: '+({none:'PvE',red:'Vermelha',blue:'Azul'}[team])+' · PvP HP: '+(self?.hp??100)+'% · K/D '+(self?.kills??0)+'/'+(self?.deaths??0);
+const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values()){const b=document.createElement('button');b.textContent=v.nick+' · Nv. '+v.level+' · '+v.team+' · '+v.hp+'%';b.className=v.id===chosen?'active':'';b.onclick=()=>{chosen=v.id;display()};list.append(b)}if(!peers.size)list.textContent='Nenhum jogador próximo.';$id('rp-hit').disabled=!chosen||!self||self.team==='none'||isPartyMember(chosen);refreshPartyControls();}
+function apply(r){if(r.self){const prior=self;self=r.self;if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),now=performance.now(),snap=!old||Math.hypot(v.x-old.rx,v.y-old.ry)>384||(old.hp<=0&&v.hp>0);next.set(v.id,{...v,animUntil:poseAction(v,old,now),rx:snap?v.x:old.rx,ry:snap?v.y:old.ry,pose:samplePose(old,v,now),renderAt:snap?now:old.renderAt})}peers=next;if(!peers.has(chosen))chosen=null}display()}
+const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
+let profile=null,joining=false,desired=null,seq=0,batch=0,saving=null,lastSaved='',wantSave=false,lastGood=0,badSince=0,gesture=null;
+let pending=[],inFlight=null,lookup=new Map(),lastUpdate=0;
+if(!session)try{session=JSON.parse(localStorage.getItem(guest)||'null')}catch{}
+const veil=document.createElement('div');veil.id='rp-entry-veil';veil.hidden=true;document.body.append(veil);
+const warn=document.createElement('div');warn.id='rp-connection';warn.hidden=true;warn.setAttribute('role','status');document.body.append(warn);
+const nameForm=document.createElement('form');nameForm.id='rp-name';nameForm.hidden=true;
+nameForm.innerHTML='<label>Nome do personagem<input id="rp-name-input" required minlength="3" maxlength="18" autocomplete="off" placeholder="De 3 a 18 caracteres"></label><button type="submit">Entrar no mundo</button>';
+ui.append(nameForm);
+const swap=document.createElement('button');swap.id='rp-switch';swap.hidden=true;swap.textContent='Trocar de conta';ui.append(swap);
+function label(c){
+ const v=profile?.characters?.[c.id];
+ return v?.nick||profile?.nick||'';
+}
+function info(c){
+ const v=profile?.characters?.[c.id];
+ return v?(label(c)||c.name)+' · Nível '+(v.level||1):profile?'Novo personagem · '+c.name:'Mundo online · Entre com sua conta';
+}
+function promptEntry(text){
+ const logged=!!(profile&&session);
+ veil.hidden=false;ui.classList.add('rp-entry');ui.hidden=false;
+ $id('rp-login').hidden=logged;nameForm.hidden=!logged;swap.hidden=!logged;
+ $id('rp-connected').hidden=true;msg(text);$id('rp-lobby').inert=true;
+ if(logged)$id('rp-name-input').value=label(desired.c);
+ (logged?$id('rp-name-input'):$id('rp-email')).focus({preventScroll:true});
+}
+function hideEntry(){
+ veil.hidden=true;ui.classList.remove('rp-entry');ui.hidden=true;nameForm.hidden=swap.hidden=true;
+ $id('rp-lobby').inert=false;$id('rp-pass').value='';
+ if(!$id('rp-lobby').hidden)$id('rp-lobby-play').focus({preventScroll:true})
+}
+function lock(v){
+ joining=v;
+ for(const el of ui.querySelectorAll('input,button'))el.disabled=v;
+ $id('rp-lobby-play').disabled=v;
+ $id('rp-lobby-back').disabled=v;
+ if(!v&&online)display()
+}
+function friendly(e){
+ return ({'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme o e-mail antes de entrar.','User already registered':'Este e-mail já tem uma conta.','Failed to fetch':'Sem conexão com o servidor. Tente novamente.',authentication_required:'Entre novamente na sua conta.',invalid_nickname:'Escolha um nome com 3 a 18 caracteres.',team_locked_in_combat:'Aguarde 10 segundos fora do combate para trocar de classe.',legacy_class:'Escolha uma classe disponível.',session_replaced:'Outra aba assumiu a sessão.'})[e.message]||e.message
+}
+function forget(){
+ store(null);try{localStorage.removeItem(guest)}catch{}profile=null;session=null;$id('rp-email').value='';$id('rp-pass').value='';
+}
+async function load(){
+ const r=await rpc('load');if(!r?.state?.characters)throw Error('Não foi possível carregar seus personagens.');
+ profile=r.state;store(session);try{localStorage.removeItem(guest)}catch{}
+ for(const c of classes){
+  const look=profile.characters[c.id]?.outfit;
+  if(look&&skinList(c).some(a=>a[0]===look))costumes[c.id]=look
+ }
+ window.rpRefreshLobby?.();
+}
+async function signIn(register){
+ if(joining)return;
+ const email=$id('rp-email').value.trim(),password=$id('rp-pass').value;
+ if(!$id('rp-login').reportValidity())return;
+ lock(true);
+ try{
+  msg('Autenticando…');
+  const v=await req(register?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{email,password});
+  $id('rp-pass').value='';
+  if(!v.access_token){msg('Confirme o e-mail e depois entre com a sua senha.');return}
+  store({...v,expires_at:Date.now()/1000+v.expires_in});
+  await load();
+  if(label(desired.c))await join(label(desired.c));
+  else promptEntry('Escolha o nome do seu '+desired.c.name+'.');
+ }catch(e){failEntry(e)}finally{lock(false)}
+}
+function failEntry(e){
+ if(/authentication_required|refresh token|jwt|session_expired/i.test(e.message))forget();
+ if(online){hideEntry();msg(friendly(e));$id('rp-lobby-status').textContent=friendly(e);return}
+ promptEntry(friendly(e));
+}
+async function play(c,skin,go){
+ if(joining)return;
+ desired={c,skin,go};
+ if(online&&p.id===c.id){go();return}
+ if(!session){promptEntry('Use a mesma conta para continuar a aventura.');return}
+ lock(true);
+ try{
+  if(!profile)await load();
+  const nick=label(c);
+  if(!nick){promptEntry('Escolha o nome do seu '+c.name+'.');return}
+  await join(nick)
+ }catch(e){failEntry(e)}finally{lock(false)}
+}
+async function join(nick){
+ const {c,skin,go}=desired;
+ nick=nick.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,18);
+ if(nick.length<3)throw Error('invalid_nickname');
+ msg('Entrando em Rupterya…');
+ if(online){await save();if(busy)await waitForTick()}
+ const result=await rpc('join',{class_id:c.id,nick});
+ serial++;online=false;self=null;peers.clear();chosen=null;partyState=null;drawParty();
+ seq=0;batch=0;arrival=null;gesture=null;pending=[];inFlight=null;lastSaved='';saveAt=0;wantSave=false;
+ profile=result.state;window.RHUNT?.desligar?.();Armory.disconnect();
+ window.rpAccount.load(profile,skin);
+ lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
+ const first=await rpc('sync',state());if(!first.self)throw Error('O servidor não confirmou sua entrada.');
+ online=true;lastGood=Date.now();connection(true);homeState();apply(first);worldState(first);
+ hideEntry();go();msg('Conectado ao mundo de Rupterya');save().catch(e=>msg(friendly(e)));
+}
+$id('rp-login').onsubmit=e=>{e.preventDefault();signIn(false)};
+$id('rp-register').onclick=()=>signIn(true);
+nameForm.onsubmit=async e=>{e.preventDefault();if(joining)return;lock(true);try{await join($id('rp-name-input').value)}catch(e){failEntry(e)}finally{lock(false)}};
+$id('rp-online-close').onclick=()=>{if(!joining)hideEntry()};
+swap.onclick=()=>{forget();window.rpRefreshLobby?.();promptEntry('Entre com outra conta.')};
+window.addEventListener('keydown',e=>{
+ if(veil.hidden)return;
+ if(e.key==='Escape'&&!joining){e.preventDefault();hideEntry()}
+ e.stopImmediatePropagation();
+},true);
+async function initial(){
+ if(!session)return;
+ lock(true);try{await load()}catch(e){if(/refresh token|authentication_required|jwt/i.test(e.message))forget();$id('rp-lobby-status').textContent=friendly(e)}finally{lock(false)}
+}
+let arrival=null;
+function state(){
+ const poses=[];
+ for(const m of monsters){if(m.passive)continue;
+  if(Math.abs(m.home.x-p.x)>860||Math.abs(m.home.y-p.y)>675||m.dead||poses.length>=70)continue;
+  poses.push([m.index,Math.round(m.x),Math.round(m.y),worldTime<m.actionEnd?m.action:null,!!m.flip])
+ }
+ if(!inFlight&&pending.length)inFlight={batch:++batch,hits:pending.splice(0,32)};
+ return {class_id:p.id,x:p.x,y:p.y,level:p.level,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:gesture&&Date.now()<gesture.until?gesture:null,poses,...(inFlight||{})}
+}
+async function save(force=false){
+ if(!online||!p)return;
+ if(saving){await saving;return save(force)}
+ const character=window.rpAccount.snapshot(),key=JSON.stringify(character),id=p.id,stamp=serial;
+ if(key===lastSaved){saveAt=Date.now();wantSave=false;if(force)msg('Progresso já salvo');return}
+ saving=rpc('save',{character,class_id:id,seq:++seq}).then(r=>{
+  if(stamp!==serial)return;
+  if(!r.saved)throw Error('Não foi possível confirmar o salvamento.');
+  lastSaved=key;profile.characters[id]=character;saveAt=Date.now();wantSave=false;msg('Progresso salvo na conta')
+ }).finally(()=>saving=null);
+ return saving
+}
+function connection(ok){
+ if(ok){lastGood=Date.now();warn.hidden=true;delete btn.dataset.lag;badSince=0;return}
+ badSince||=Date.now();
+ if(Date.now()-lastGood>2800){
+  btn.dataset.lag='1';btn.textContent='Reconectando…';warn.textContent='Reconectando ao mundo…';warn.hidden=false;
+ }
+}
+function waitForTick(){return new Promise(resolve=>{const timer=setInterval(()=>{if(!busy){clearInterval(timer);resolve()}},35)})}
+async function tick(){
+ if(!online||busy||joining||!ready||!p||document.hidden)return;
+ busy=true;const stamp=serial;
+ try{
+  const entry=arrival,packet=state();
+  if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false});
+  const r=await rpc('sync',packet);
+  if(stamp!==serial||!online)return;
+  inFlight=null;connection(true);
+  if(entry!==arrival){worldState({shares:r.shares});return}
+  if(entry&&r.self){
+   if(Math.hypot(r.self.x-entry.x,r.self.y-entry.y)<96)arrival=null;
+   else if((entry.attempts=(entry.attempts||0)+1)>=5){arrival=null;lastUpdate=0;notify('O servidor corrigiu a sua posição.')}
+  }
+  apply(r);worldState(r);
+  if(r.self&&Math.hypot(p.x-packet.x,p.y-packet.y)<220&&Math.hypot(r.self.x-packet.x,r.self.y-packet.y)>230&&Date.now()-lastUpdate>1200){
+   lastUpdate=Date.now();
+   const q=center(Math.floor(r.self.x/32),Math.floor(r.self.y/32));
+   if(Frontier.huntAt(q)){Frontier.activateHunt(q);place(p,q.gx,q.gy);path=[];updateCamera(0,true)}
+  }
+  if(Date.now()-saveAt>(wantSave?1100:7000)&&!saving)save().catch(e=>{msg(friendly(e));saveAt=Date.now()-3500});
+ }catch(e){
+  msg(friendly(e));connection(false);
+  if(/session_replaced|authentication_required|refresh token|jwt/i.test(e.message)){endSession(true,friendly(e))}
+ }finally{busy=false}
+}
+function endSession(clear,note){
+ serial++;online=false;if(clear)forget();
+ online=false;homeState();self=null;peers.clear();lookup.clear();inFlight=null;pending=[];chosen=null;partyState=null;drawParty();
+ window.RHUNT?.desligar?.();Armory.disconnect();display();hideEntry();warn.hidden=true;
+ window.rpResetLobby?.();$id('rp-lobby-status').textContent=note;msg(note)
+}
+$id('rp-logout').onclick=async()=>{
+ if(joining)return;lock(true);
+ try{
+  if(busy)await waitForTick();await save();await rpc('leave');
+  try{await req('/auth/v1/logout?scope=local',{},await access())}catch{}
+  endSession(true,'Sessão encerrada.')
+ }catch(e){msg(friendly(e))}finally{lock(false)}
+};
+window.RPWorld={play,initial,info,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile,
+ last:()=>profile?.last,dirty:()=>{wantSave=true},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
+async function command(op,payload){if(!online||joining)return;if(busy)await waitForTick();if(!online||joining)return;busy=true;try{const r=await rpc(op,payload);apply(r);if(r.hit){const v=peers.get(r.hit.target);if(v){float(v.x,v.y-42,'-'+r.hit.damage,'#ffac77');burst(v.x,v.y-17,'#d9b17a',8);face(p,v.x-p.x,v.y-p.y);action(p,'attack',.45)}msg('PvP: '+r.hit.damage+' de dano'+(r.hit.knocked_out?' · derrotado':''))}}catch(e){const tr={safe_zone:'Zona protegida',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Escolha um adversário de outra equipe',team_locked_in_combat:'Equipe bloqueada durante combate',party_friendly_fire:'Jogador pertence à sua party'};msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}finally{busy=false}}
+for(const b of ui.querySelectorAll('[data-team]'))b.onclick=()=>command('team',{team:b.dataset.team});
+function hit(){if(Frontier.town(p)){notify('Vila protegida');return}if(chosen&&isPartyMember(chosen)){msg('Este jogador pertence à sua party.');return;}if(chosen)command('hit',{target:chosen});else{ui.hidden=false;msg('Selecione um jogador adversário.')}}
+$id('rp-hit').onclick=hit;hud.onclick=hit;$id('rp-save').onclick=()=>save(true).catch(e=>msg(friendly(e)));
+const prevRespawn=$id('respawn').onclick;$id('respawn').onclick=async e=>{if(online&&self?.hp===0){try{const r=await rpc('respawn');apply(r);if(self.hp===0){notify('Aguarde 8 segundos para renascer');return}}catch(err){msg(err.message);return}}prevRespawn(e)};
+cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();chosen=v.id;display();notify(v.nick+' selecionado');if(e.button===2)hit()}},true);
+window.addEventListener('keydown',e=>{if(!online||paused||/INPUT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key.toLowerCase()==='v'){e.preventDefault();hit()}},true);
+
+// Party: authenticated server-side membership, invitations and leader controls.
+const partyStyle=document.createElement('style');partyStyle.textContent='#rp-party{margin-top:8px;padding:7px;border:1px solid #957b50;background:#1b2621;color:#ebd7ae;font-size:11px}#rp-party-members{display:grid;gap:4px;margin:4px 0}#rp-party-status,#rp-party-invite,#rp-party-out{margin:4px 0;line-height:1.4}.rp-party-member{display:flex;align-items:center;justify-content:space-between;gap:6px}.rp-party-member span{overflow-wrap:anywhere}#rp-party button{min-height:29px;margin:2px;border:1px solid #856c42;background:#2b372d;color:#eedbb6}#rp-party-invite span{display:block;color:#f6cf83}#rp-party-invite:empty,#rp-party-out:empty{display:none}';
+document.head.append(partyStyle);
+const partyBox=document.createElement('section');partyBox.id='rp-party';partyBox.innerHTML='<b>Party (4 jogadores)</b><div id="rp-party-status"></div><div id="rp-party-members"></div><div id="rp-party-invite"></div><div id="rp-party-out"></div><button id="rp-party-send" type="button">Convidar alvo</button><button id="rp-party-leave" type="button">Sair da party</button>';
+$id('rp-connected').append(partyBox);
+let partyState=null,partyBusy=false,lastInvite='',partySignature='';
+const errors={enter_online_first:'Entre no mundo primeiro.',target_offline:'Jogador offline.',already_in_party:'Jogador já está em uma party.',leader_only:'Somente o líder pode convidar ou remover.',party_full:'Party cheia.',invite_pending:'Este jogador já tem um convite.',invite_expired:'Convite expirado.',leader_offline:'Líder offline.'};
+function isPartyMember(id){return !!id&&!!partyState?.members?.some(m=>m.id===id)}
+function refreshPartyControls(){const send=$id('rp-party-send');if(!send)return;send.disabled=!online||!chosen||isPartyMember(chosen)||(!!partyState?.party_id&&partyState.leader!==self?.id)||partyBusy;$id('rp-party-leave').hidden=!partyState?.party_id;}
+async function partyRequest(op,payload={}){
+ if(!online||partyBusy)return;const sequence=serial;partyBusy=true;refreshPartyControls();
+ try{const next=await req('/rest/v1/rpc/rp_pixel_party',{op,payload},await access());if(sequence!==serial||!online)return;partyState=next;drawParty();if(op!=='status')msg(op==='invite'?'Convite enviado.':op==='accept'?'Entrou na party.':op==='leave'?'Saiu da party.':'Party atualizada.');}
+ catch(e){if(op!=='status'&&sequence===serial)msg(errors[e.message]||e.message);}
+ finally{partyBusy=false;refreshPartyControls();}
+}
+function drawParty(){
+ const signature=JSON.stringify(partyState);if(signature!==partySignature){partySignature=signature;
+ const st=$id('rp-party-status'),members=$id('rp-party-members'),invite=$id('rp-party-invite'),out=$id('rp-party-out');
+ st.textContent=partyState?.party_id?'Grupo ativo · '+partyState.members.length+'/4':'Sem grupo';members.replaceChildren();invite.replaceChildren();out.replaceChildren();
+ for(const m of partyState?.members||[]){const row=document.createElement('div');row.className='rp-party-member';const name=document.createElement('span');name.textContent=(m.leader?'★ ':'')+m.nick+' · Nv. '+m.level+' · '+(m.online?m.hp+'%':'Offline');row.append(name);
+ if(partyState.leader===self?.id&&m.id!==self.id){const k=document.createElement('button');k.type='button';k.textContent='Remover';k.onclick=()=>partyRequest('kick',{target:m.id});row.append(k)}members.append(row);}
+ if(partyState?.invitation){const inv=partyState.invitation,t=document.createElement('span');t.textContent=inv.nick+' convidou você';invite.append(t);for(const [label,op] of [['Aceitar','accept'],['Recusar','decline']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>partyRequest(op);invite.append(b)}const key=inv.from+'|'+inv.expires_at;if(key!==lastInvite){lastInvite=key;ui.hidden=false;notify(inv.nick+' convidou você para uma party');}}
+ else lastInvite='';
+ if(partyState?.outgoing?.length)out.textContent='Convites pendentes: '+partyState.outgoing.map(v=>v.nick).join(', ');
+ }
+ refreshPartyControls();$id('rp-hit').disabled=!chosen||!self||self.team==='none'||isPartyMember(chosen);
+}
+$id('rp-party-send').onclick=()=>chosen&&partyRequest('invite',{target:chosen});
+$id('rp-party-leave').onclick=()=>partyRequest('leave');
+setInterval(()=>{if(online&&!document.hidden)partyRequest('status');else if(!online&&partyState){partyState=null;drawParty()}},2500);
+
+const oldRender=render;render=function(){oldRender();if(!online||!p)return;ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);for(const v of peers.values()){const now=performance.now(),dt=clamp((now-(v.renderAt??now-16))/1000,.001,.05);v.renderAt=now;const step=passoPoseRemota({x:v.rx/32,z:v.ry/32},v.pose,now,dt);v.rx=step.x*32;v.ry=step.z*32;if(!inView(v.rx-48,v.ry-80,96,100))continue;const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.moving,dead:v.hp<=0,phase:0,action:v.attacking||v.animUntil>now?'attack':null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};RPFull.remote(o,v);sprite(ctx,o,worldTime);const color=v.team==='red'?'#f38c80':v.team==='blue'?'#8dc5ff':'#bfe1b2';ctx.textAlign='center';ctx.font='bold 9px monospace';ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle='#151917';ctx.fillRect(v.rx-18,v.ry-47,36,5);ctx.fillStyle=color;ctx.fillRect(v.rx-17,v.ry-46,34*v.hp/100,3);if(v.id===chosen){ctx.strokeStyle=color;ctx.strokeRect(v.rx-16,v.ry-16,32,32)}}ctx.restore()};
+// The browser predicts a nonlethal hit. The server resolves simultaneous kills and rewards.
+function registerHit(m,n){
+ if(!online||m.dead||m.passive||!Number.isFinite(n)||n<=0||pending.length>90)return;
+ const it=pending.find(v=>v[0]===m.index&&v[1]===(m.wGeneration||0));
+ if(it)it[2]+=n;else pending.push([m.index,m.wGeneration||0,n]);
+ m.hp=Math.max(1,m.hp-n);window.RPSom?.combat?.impact(m,true);m.aggro=true;
+ float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);
+ if(!m.pendingHit)action(m,'hurt',.24)
+}
+function mirror(m){
+ if(!online||m.passive)return false;
+ if(m.dead&&m.wDown)return true;
+ return m.wReplica>performance.now()
+}
+function worldState(r){
+ for(const [i,gen,count] of r.shares||[]){
+  const m=lookup.get(i);if(!m||m.wPaid>=gen)continue;
+  m.wPaid=gen;
+  const before=p.gold,lvl=p.level;
+  rpClaim(m,count);window.rupteryaRPG.stats();window.rupteryaRPG.collect(m);
+  window.RHUNT.shared(m,p.gold-before,p.level-lvl,count);wantSave=true;
+  if(count>1)log('Party · recompensa dividida entre '+count+' jogadores','good')
+ }
+ for(const [i,gen,hp,wait,x,y,mine,act,flip] of r.mobs||[]){
+  const m=lookup.get(i);if(!m)continue;if(wait>0&&!m.dead&&gen>m.wGeneration)window.RPSom?.combat?.remote(m,'death');
+  m.wGeneration=gen;
+  if(wait>0){
+   if(!m.dead){settle(m);action(m,'death',.85)}
+   m.wDown=m.dead=true;m.hp=0;m.moving=false;m.pendingHit=0;m.wind=m.bite=null;m.respawn=worldTime+wait/1000;
+   if(target===m){target=null;auto=false;path=[]}continue
+  }
+  if(m.wDown){m.wDown=false;resetMob(m)}if(m.hp>hp&&x!=null&&!mine)window.RPSom?.combat?.remote(m,'hurt');
+  if(m.hp>hp)float(m.x,m.y-42,'-'+(m.hp-hp),'#ffcf8a');
+  m.hp=hp;
+  if(x!=null&&!mine&&!m.dead){
+   m.wReplica=performance.now()+650;
+   m.wind=m.bite=null;m.pendingHit=0;m.aggro=false;m.returning=false;
+   const gx=Math.floor(x/32),gy=Math.floor(y/32),d=Math.hypot(m.x-x,m.y-y);
+   if(d>125)place(m,gx,gy);
+   else if(d>1){m.gx=gx;m.gy=gy;m.step={fx:m.x,fy:m.y,fgx:gx,fgy:gy,tx:x,ty:y,elapsed:0,duration:.19}}
+   m.flip=!!flip;if(act&&act!=='hurt'&&(!m.action||worldTime>=m.actionEnd))window.RPSom?.combat?.remote(m,act);
+   if(act&&(!m.action||worldTime>=m.actionEnd))action(m,act,.38)
+  }else m.wReplica=0
+ }
+}
+Object.assign(window.RPWorld,{registerHit,mirror});
+window.addEventListener('rp-map-applied',()=>{
+ lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
+ if(online){pending=[];gesture=null;lastUpdate=Date.now();setTimeout(tick,15)}
+});
+const rawAction=action;
+action=function(actor,k,d){
+ if(actor===p&&online&&['attack','attack2'].includes(k))gesture={id:crypto.randomUUID(),k:'a',until:Date.now()+510};
+ return rawAction(actor,k,d)
+};
+const rawSkill=skill;
+skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
+ if(online&&p?.cd?.[k]!==before)gesture={id:crypto.randomUUID(),k,until:Date.now()+600,...(p.id==='dwarf'?{dx:p.facing?.dx||0,dy:p.facing?.dy||0}:{})};
+ return out
+};
+function poseAction(v,old,now){
+ let end=old?.animUntil||0;
+ if(v.gesture&&v.gesture.id!==old?.gesture?.id){
+  end=now+440;RPFull.notePeer?.(v);window.RPClassFX?.cast(v.gesture.k,{id:v.class_id,x:v.x,y:v.y,flip:v.flip,facing:v.gesture.dx||v.gesture.dy?dir8(+v.gesture.dx||0,+v.gesture.dy||0):null},null)
+ }
+ return end
+}
+function flush(){
+ if(!online||!session?.access_token||!p)return;
+ const character=window.rpAccount.snapshot();if(!character||JSON.stringify(character)===lastSaved)return;
+ fetch(URL+'/rest/v1/rpc/rp_world',{method:'POST',keepalive:true,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({op:'save',payload:{lease,class_id:p.id,character,seq:++seq}})}).catch(()=>{});
+}
+window.addEventListener('pagehide',flush);
+document.addEventListener('visibilitychange',()=>document.hidden?flush():tick());
+window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;pending=[];gesture=null;lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
+setInterval(tick,200);display();
+})();

@@ -1,0 +1,38 @@
+const vm=require('vm'),fs=require('fs'),assert=require('assert');
+const html=fs.readFileSync('dist/index.html','utf8');
+const scripts=Array.from(html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g))
+for (const [i,m] of scripts.entries())if(!m[1].includes('type='))new vm.Script(m[2],{filename:'parte'+i});
+const els={},events={},nod=()=>({open:false,hidden:false,offsetWidth:18,style:{},querySelectorAll:()=>[],prepend(){},append(){},addEventListener(){},setAttribute(){},classList:{toggle(){}}}), get=id=>els[id]??=nod();
+const param=()=>({value:1,setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){},cancelScheduledValues(){}})
+let sources=0;
+const node=()=>({connect(){},disconnect(){},stop(){},start(){sources++;if(!this.loop)setImmediate(()=>this.onended?.())},gain:param(),pan:param(),playbackRate:param(),threshold:param(),ratio:param(),knee:param(),attack:param(),release:param()})
+const ctx={state:'running',currentTime:1,createGain:node,createBufferSource:node,createDynamicsCompressor:node,createStereoPanner:node,decodeAudioData:async b=>{assert(b.byteLength>300);return {duration:60}}}
+const hero={id:'glad',x:288,y:288,gx:9,gy:9,cd:{},c:{type:'melee'}},floor={key:'inicial',base:0,footsteps:Array(3072).fill('g'),fires:[]}
+const world={p:hero,document:{body:nod(),createElement:nod,getElementById:get,querySelector:nod,addEventListener(){}},compactEffects:{},Image:class{},MutationObserver:class{observe(){}},AudioContext:class{constructor(){return ctx}},worldTime:0,addEventListener:(k,f)=>events[k]=f,Frontier:{huntAt:()=>floor},localStorage:{getItem(){},setItem(){}},atob:v=>Buffer.from(v,'base64').toString('latin1'),setTimeout,console,setInterval:f=>events.interval=f,target:null,shots:[]}
+world.window=world;
+vm.runInNewContext(scripts[21][2],world);
+const a=world.RPSom,c=a.combat;
+const wait=()=>new Promise(r=>setImmediate(r)), advance=async()=>{await wait();ctx.currentTime+=3.5;world.worldTime+=3.5;c.tick();await wait();await wait()}
+async function smoke(){
+ a.activate();await advance();assert.equal(a.scene(),'altar');get('rp-lobby').hidden=true;
+ for(const [key,x,y,s] of [['inicial',8,10,'cidade'],['arredores',9,3,'floresta'],['arredores',32,13,'campos-orcs'],['olimpo',2,19,'olimpo'],['ceu',8,31,'ceu'],['ceu',32,10,'ninho'],['estige',1,8,'cemiterio'],['muralhas',1,8,'presa-negra'],['hades',1,8,'subterraneo'],['hades',33,40,'poco'],['v2',1,8,'cemiterio'],['camp',0,1,'campos-orcs']]){
+ floor.key=key;hero.gx=x;hero.gy=y;events['rp-hunt-travel']({detail:{walking:true}});await advance();assert.equal(a.scene(),s);assert.equal(get('ra-where').textContent.startsWith('Tentando'),false)}
+ const m={id:'w_gargoyle',x:300,y:300,gx:10,gy:10,hp:123,bite:{melee:true},seq:1};
+ c.wing(m,'idle',1);c.enemy(m,.1,'attack');a.coin();a.step(hero);await wait();await advance();c.impact(m,true);await wait();await advance();c.remote(m,'death');await advance();
+ const stats=a.stats;console.log(stats);assert(stats.ouro&&stats.passos&&stats.asas&&stats.criaturas.w_gargoyle.ataque&&stats.criaturas.w_gargoyle.queda&&stats.criaturas.w_gargoyle.dano);
+ for(const id of ['glad','sam','arch','mage','viking','pyro','cent','dwarf']){
+ hero.id=id;for(const k of 'qerf'){let start=sources;hero.cd[k]=world.worldTime+4;if(k==='q'&&['mage','pyro'].includes(id))c.shot(true);c.tick();await wait();await advance();assert(sources>start,id+' '+k)}}
+ 
+const catalog=JSON.parse(fs.readFileSync('audio.js','utf8').split('const catalog=')[1].split(';')[0]);
+for(const [id,q] of Object.entries(catalog)){
+ const o={id,x:288,y:288,bite:{melee:true},step:{},seq:1};
+ c.remote(o,'attack');await advance();
+ c.remote(o,'hurt');await advance();
+ c.remote(o,'death');await advance();
+ if(q.wing)c.wing(o,'flying',q.frames[0]);else c.stepMob(o);
+ await advance();const r=stats.criaturas[id];assert(r&&r.dano&&r.ataque&&r.queda&&r.movimento,id);
+}
+console.log('Bestiário validado',Object.keys(catalog).length);
+assert.equal(stats.erros.length,0);console.log('OK',scripts.length,'scripts, 11 trilhas, 32 habilidades, asas / ataque / dano / queda, ouro, passos.',sources,'fontes simuladas')
+}
+smoke().catch(e=>{console.log(e.message,e.stack.slice(0,350));process.exitCode=1})
