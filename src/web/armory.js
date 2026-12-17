@@ -1114,5 +1114,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170)});
 
 // @include estrelas.js
-return {problem,stars,dev,applyTraining,spellDamage,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

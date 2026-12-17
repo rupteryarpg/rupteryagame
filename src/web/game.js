@@ -1699,6 +1699,7 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include elites.js
 // @include eco-painel.js
 // @include salas.js
+// @include dev-menu.js
 // Primeiro o que aparece ao entrar: heróis e moradores da cidade. O bestiário chega em segundo plano, um por vez.
 const Sprites=(()=>{
  const queue=new Map();

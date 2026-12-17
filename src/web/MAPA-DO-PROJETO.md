@@ -13,6 +13,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Hunt, andar, portão ou portal | [Tabela de áreas](#mapas) e [editor.js](editor.js) → `portalLink` | [game.js](game.js) → `Frontier`, `roadCross`, `travel` |
 | Editor F2, pincéis e exportação | [editor.js](editor.js) → `bind`, `editAt`, `dataForPlay` | [editor-mount.js](editor-mount.js) → `resume`, `exportAll` |
 | Chefes de sala e Ecos | [salas.js](salas.js), [ecos.js](ecos.js) e [eco-painel.js](eco-painel.js) | [eco-itens.js](eco-itens.js) e [salas.sql](servidor/salas.sql) |
+| Menu DEV (F4), monstros de teste | [dev-menu.js](dev-menu.js) → `spawn`, `spot`, `hit`, `hook` | [world-online.js](world-online.js) → `user`, `state` (ignora `cfg.dev`) |
 | Criatura ou boss | [game.js](game.js) → `MOB_TYPES`, `RPBestiary`, `syncMaps` | [arts.js](arts.js) → `tune`, `npc` |
 | Itens, equipamento, loot ou mochila | [armory.js](armory.js) → `entries`, `starting`, `slots` | [rpg-system.js](rpg-system.js) → `equip`, `drop`, [inventory.js](inventory.js) |
 | Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [pvfx-fx.js](pvfx-fx.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |
@@ -162,6 +163,10 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Para trocar prédios, preserve a fundação 7 × 6 e uma saída pela frente. Confira `stampBuilding`, `foundation`, `insideHouse`, `drawHome` e `townSurface` em [editor.js](editor.js). Verifique moitas, placas e o NPC com o telhado aberto e fechado.
 - As oito casas negociáveis usam `lots`, `houseView`, `houseRequest` e `refreshHouses` em [game.js](game.js). Trocas de dono passam por `rpHomes.send`. [town.css](town.css) estiliza a interface da cidade.
 - **Água e clima** · Reutilize a água Flying. Em [editor.js](editor.js) veja `rebuildRiver`, `bank`, `drawRiver`, `drawTerrain`, `mist`, `fireflies`, `atmosphere` e `applyEffects`. Escureça conforme a área, preserve as margens terrosas, o recorte pixelado e a leitura dos caminhos. Use os recursos já preparados para o jogo.
+
+### Menu DEV (F4)
+
+[dev-menu.js](dev-menu.js) cria monstros comuns, elites (grau Branco a RGB) e Ecos a 4 SQM do jogador, só dentro de hunts e fora da área segura. O botão **Dev** e a tecla F4 só aparecem quando o SHA-256 do id da conta (`RPWorld.user`) bate com `OWNER`. Os monstros têm `cfg.dev`, índice negativo e ficam só no navegador: não entram em `poses`, o dano passa pela conta normal até `damageMob`, que troca `RPWorld.registerHit` por `hit` só para eles, e a morte acontece fora da cadeia de recompensas (sem XP, ouro, Poeira ou itens). A opção "Não tomar dano" filtra `damagePlayer` só para esses monstros. Trocar de mapa remove todos.
 
 ### Editor F2 e persistência
 

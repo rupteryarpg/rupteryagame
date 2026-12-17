@@ -212,7 +212,7 @@ function state(){
  noteF();
  const poses=[];
  // Aba escondida não simula: mantém o jogador presente, mas deixa as criaturas para quem está vendo.
- if(!document.hidden)for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room)continue;
+ if(!document.hidden)for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room||m.cfg.dev)continue;
   if(Math.abs(m.home.x-p.x)>860||Math.abs(m.home.y-p.y)>675||m.dead||poses.length>=70)continue;
   poses.push([m.index,Math.round(m.x),Math.round(m.y),worldTime<m.actionEnd?m.action:null,!!m.flip])
  }
@@ -286,7 +286,7 @@ async function signOut(switching=false){
 }
 $id('rp-logout').onclick=()=>signOut();
 window.RPWorld={play,initial,signIn,signOut,info,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
- last:()=>profile?.last,status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
+ last:()=>profile?.last,user:()=>{try{return session?.user?.id||JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 let modeBusy=false,returning=false,nextReturn=0,lastRiskAt=-Infinity
 function canHit(id){
  const v=peers.get(id)
