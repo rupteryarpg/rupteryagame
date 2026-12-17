@@ -82,6 +82,7 @@ if(!window.rpAlphaTick){
  const a=attack;attack=function(){const ok=a();if(ok&&p&&(p.id==='mage'||p.id==='pyro'))RPMagos.mao(p,false);return ok};
 }
 // @include pvfx-art.js
+// @include icones-art.js
 // @include pvfx-fx.js
 // @include clerig-fx.js
 // @include magos-fx.js

@@ -60,6 +60,8 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 
 Os efeitos de todas as classes, menos o Samurai, usam a arte do [PVFX Foundry](https://pvfx.deimos.studio), CC0. A escolha das folhas, os cortes de quadros e as cores ficam em [arte/pvfx.py](arte/pvfx.py): baixe o pacote 1.0.0, edite a lista `L` e rode `python3 -I arte/pvfx.py /pasta/do/pacote`, que regrava `pvfx-art.js`. Onde, quando e para que lado cada folha toca fica em [pvfx-fx.js](pvfx-fx.js) → `RPArte`. Regras da casa: todo efeito vira para o lado do ataque, cada classe com as suas folhas e o mínimo de círculo no chão. O Samurai mantém os dele, que são da mesma coleção. O som fica em `cues` de [audio.js](audio.js).
 
+Os ícones das habilidades, de todas as classes e também do Samurai, são pixel art pintada de 34 px com fundo de pinceladas, contorno escuro e halo claro. Eles são desenhados por código em [arte/icones.py](arte/icones.py): cada ícone é uma função com `@icone(nome, cor_do_fundo, foco)`, e `TECLAS` diz qual ícone vai em cada tecla. Rode `python3 -I arte/icones.py arte/texturas icones-art.js` para regravar [icones-art.js](icones-art.js) (precisa de `cairocffi`, `numpy` e `opencv`). O jogo os desenha em 2× por `RPArte.tecla(classe, tecla)`.
+
 ### Do comando à recompensa
 
 - **Entrada e interface** · [game.js](game.js) contém `createSkills`, `attack`, `potion`, `skill`, `update`, `render` e `loop`. [ability-ui.js](ability-ui.js) usa `entry`, `glyph`, `describe`, `sync` e `lobby`. Espaço executa o ataque básico e H usa poção. Confira o botão F, o teclado e o toque separadamente.

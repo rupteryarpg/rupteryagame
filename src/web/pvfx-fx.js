@@ -154,11 +154,13 @@ function icone(tipo){
   const cx=(x0+x1)/2,cy=(y0+y1)/2,k=Math.min(s,58/Math.max(1,Math.min(x1-x0,y1-y0)));c.drawImage(o,Math.round(32-cx*k),Math.round(32-cy*k),Math.round(a.w*k),Math.round(a.h*k));el.dispatchEvent(new Event('pronto'))};
  if(im.complete&&im.naturalWidth)queueMicrotask(tinta);else im.addEventListener('load',tinta,{once:true});return el
 }
-// Ícone de cada tecla. Ataque básico: o próprio toque da classe. Sem arte aqui (Samurai, machado do Anão), quem chama usa o desenho antigo.
-const TECLAS={glad:{q:'k-corte',e:'k-brado',r:'k-carga',f:'k-giro',space:['aco-golpe',1,.95]},cent:{q:'k-carga',e:'k-brado',r:'k-brado',f:'k-carga',space:['aco-golpe',1,.95]},viking:{q:'v-runa',e:'v-impeto',r:'v-machado',f:'v-furia',space:['vk-golpe',2,.8]},arch:{q:'q-lamina',e:'q-salto',r:'q-leque',f:'q-chuva',space:['arq-flecha',1,1.6]},
- mage:{space:['arc-missil',1,1.2]},pyro:{space:['pyro-toque',3,1.3]},clerig:{space:['luz-orbe',1,1.2]}};
-const COR={glad:'k',cent:'k',viking:'v',arch:'q',mage:'a',pyro:'p',clerig:'s'};
-function tecla(id,k){const t=TECLAS[id]?.[k];if(!t)return null;if(typeof t==='string')return icone(t);const nome=COR[id]+'-'+id;ICONE[nome]=t;return icone(nome)}
+// Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/icones.py), desenhada em 2× para ficar nítida.
+const folhaIcones=new Image();folhaIcones.src=ICONES.src;
+function tecla(id,k){
+ const nome=ICONES.teclas[id]?.[k];if(!nome)return null;const [x,y]=ICONES.pos[nome],n=ICONES.n,el=document.createElement('canvas');el.width=el.height=n*2;el.style.imageRendering='pixelated';
+ const pinta=()=>{const c=el.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(folhaIcones,x,y,n,n,0,0,n*2,n*2);el.dispatchEvent(new Event('pronto'))};
+ if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
+}
 function limpa(){fila=[]}
 return {...KIT,bate,toca,gira,rumo,depois,passo,limpa,icone,tecla}
 })();
