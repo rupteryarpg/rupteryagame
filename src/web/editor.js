@@ -1,6 +1,8 @@
 const initial="inicial";const seed=JSON.parse(parent.document.getElementById('rp-seed').textContent);
 // @include editor-data.js
 // @include editor-atlas.js
+// @include portais-art.js
+db.maps.bosque=/* @json map-bosque.json */null
 atlas.roadGate=atlas.gate;
 const W=64,H=48,T=32,WW=W*T,HH=H*T,startX=32,startY=24,PI=Math.PI
 const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -16,12 +18,12 @@ const blank=()=>({ground:Array(W*H).fill(14),objects:[]})
 const labels=Object.fromEntries(db.list.map(o=>[o.k,o.n])),entries=Object.fromEntries(db.list.map(o=>[o.k,o]))
 const forest=new Set(db.list.filter(o=>['Bosque','Vegetação','Árvores e galhos'].includes(o.group)&&atlas[o.k][3]>58).map(o=>o.k))
 const glow=db.glow,water=v=>v===3||v===10||v===21
-const def={inicial:['Inicial','Praça da Fonte',0,0,0],arredores:['Arredores','Estrada dos Arcos',0,12,0],...Object.fromEntries(Object.entries(db.realms).map(([id,s])=>[id,[s.name,s.zone,...s.fx]])),olympus:['Olimpo','Templo de Zeus',0,15,0],v2:['Última Vigília','Cemitério 2.0',37,35,1],ossuary:['Ossuário','Subsolo do cemitério',28,19,1],camp:['Grandes Estepes Orc','Cabanas do clã',0,0,0],legacy:['Última Vigília','Cemitério original',72,78,1],plain:['Mapa livre','Novo terreno',0,0,0]}
+const def={inicial:['Inicial','Praça da Fonte',0,0,0],arredores:['Arredores','Estrada dos Arcos',0,12,0],...Object.fromEntries(Object.entries(db.realms).map(([id,s])=>[id,[s.name,s.zone,...s.fx]])),olympus:['Olimpo','Templo de Zeus',0,15,0],v2:['Última Vigília','Cemitério 2.0',37,35,1],ossuary:['Ossuário','Subsolo do cemitério',28,19,1],camp:['Grandes Estepes Orc','Cabanas do clã',0,0,0],legacy:['Última Vigília','Cemitério original',72,78,1],bosque:['Bosque Mágico','Clareira Ancestral',28,75,0],plain:['Mapa livre','Novo terreno',0,0,0]}
 let active=typeof location!=="undefined"&&!seed&&(location.pathname.endsWith("/olimpo/")||new URLSearchParams(location.search).get("mapa")==="olimpo")?"olimpo":initial
 if(!seed&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('mapa')==='ossuario')active='ossuary'
 if(!seed&&typeof location!=='undefined'){
  const asked=new URLSearchParams(location.search).get('mapa')
- if(Object.hasOwn(db.realms,asked)||asked==="camp"||asked==="inicial"||asked==="arredores")active=asked
+ if(Object.hasOwn(db.realms,asked)||asked==="camp"||asked==="inicial"||asked==="arredores"||asked==="bosque")active=asked
 }
 const coreMaps=Object.keys(def)
 const portalIds=new Set(['skyArch','olympArch','riverArch','stoneArch','deathArch','rootArch','dead_Scull_door_shadow1','dead_Scull_door_shadow2','dead_Scull_door_shadow3','dusk_dead_Scull_door_shadow1','portal','pn_portal','crypt','olTemple','olTree','gate','pn_gate'])
@@ -334,6 +336,24 @@ function realmSurface(g,x,y,v,swatch,rnd){
 }
 const realmAnimations=['deathArch','soul','lichKing','lily']
 const ascends=k=>k==='skyArch'||k==='olympArch'
+// The portal art follows the destination: each gate shows where it leads.
+// The crypt, the bone doors and the roots inside Hades already have their own look.
+const portalArtKeys=new Set(['skyArch','olympArch','riverArch','stoneArch','deathArch','portal','pn_portal','olTree'])
+const portalByDest={olimpo:'ptOlimpo',olympus:'ptOlimpo',ceu:'ptCeu',estige:'ptEstige',muralhas:'ptMuralhas',hades:'ptHades',inicial:'ptCidade',bosque:'ptBosque',ossuary:'ptCemiterio',v2:'ptCemiterio',legacy:'ptCemiterio',camp:'ptEstepes'}
+function portalArt(o){
+ if(!o||!portalArtKeys.has(o.k))return null
+ let l=portalLink(active,map,o)
+ if(!l||o.k==='olTree'&&l.id!=='bosque')return null
+ return portalByDest[l.id]||null
+}
+function portalGlow(g,k,ax,ay){
+ let m=portalMeta[k];if(!m)return
+ g.save();g.globalCompositeOperation='lighter'
+ let pulse=.85+.15*Math.sin(time*2.3)
+ shade(g,ax,ay-m.y,40,42,m.c,pulse*.34)
+ shade(g,ax,ay-m.y,16,22,m.c,pulse*.4)
+ g.restore()
+}
 const archLight={skyArch:'62,198,252',olympArch:'255,199,80',riverArch:'33,233,138',stoneArch:'167,118,236',deathArch:'255,69,21',rootArch:'224,55,28'}
 function realmExit(o){
  let l=portalLink(active,map,o),spec=realm()
@@ -377,9 +397,10 @@ function realmLights(g,k,ax,ay,o,s){
  let door=portalIds.has(o.k)&&o.link
  if(door){
   let go=realmExit(o)?.go
-  let c=archLight[o.k]||(go==='up'?'57,212,244':'128,150,228')
+  let th=portalMeta[portalArt(o)]
+  let c=th?.c||archLight[o.k]||(go==='up'?'57,212,244':'128,150,228')
   g.save();g.globalCompositeOperation='lighter'
-  let y=ay-({deathArch:23,rootArch:31,olympArch:26}[o.k]||25)
+  let y=ay-(th?.y||{deathArch:23,rootArch:31,olympArch:26}[o.k]||25)
   let pulse=.85+.15*Math.sin(time*2.3)
   shade(g,ax,y,43,43,c,pulse*.47)
   shade(g,ax,y,17,23,c,pulse*.66)
@@ -922,6 +943,7 @@ function drawBridge(gc,k,x,y,flip=false){
  gc.drawImage(sheet,u,v,w,h,x-floor(a/2),y-(dir?floor(b/2):floor(b*.38)),a,b)
 }
 const cuts={}
+for(const k in portalAtlas)cuts[k]=portalSheet
 function draw(gc,key,x,y,flip=false){
  let [u,v,w,h,density=1]=atlas[key]
  let a=round(x-w/2),b=round(y-h)
@@ -1014,6 +1036,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  let phase=time,px=round(person.x*32)-ox,py=round(person.y*32)-oy+9
  let visible=[],lamps=[],bossTag=null
  for(let o of map.objects){let {x,y,k}=o,ax=x*32+16-ox,ay=y*32+26-oy
+ k=portalArt(o)||k
  if(isHouse(k)){
   if(ax+128<0||ax-128>w||ay+26<0||ay-220>h)continue
   if(!exposed(o,snapshot)){
@@ -1062,7 +1085,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  if(keeper){parent.RPMaps.drawShopActor(gc,keeper,ax,ay,time);continue}
  if(home){drawHome(gc,o,ax,ay,snapshot);continue}
  if(hero&&editor){parent.RPMaps.hero(gc,ax,ay-8);continue}
- if(realmAnimations.includes(k)){let f=floor(time*6+s)%6;if(f)k+=f}
+ if(realmAnimations.includes(k)||portalMeta[k]){let f=floor(time*6+s)%6;if(f)k+=f}
  if(['olWing','olOracle','olTree','olRock'].includes(k)){
  let tick=floor(time/.15+(k==='olRock'?s:0))%6
  if(k==='olRock')ay+=round(Math.sin(s+time)*4)
@@ -1090,6 +1113,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  gc.globalAlpha=1
  if(realm()&&!fade)realmLights(gc,k,ax,ay,o,s)
  if(!realm()&&!fade&&k.startsWith('ol'))olympusLight(gc,k.replace(/[0-5]$/,''),ax,ay,s)
+ if(!realm()&&!fade&&o&&k.startsWith('pt'))portalGlow(gc,k.replace(/[1-5]$/,''),ax,ay)
  if(!fade&&o&&k.includes('Scull_door')&&portalLink(active,map,o))boneLight(gc,ax,ay,portalLink(active,map,o).x===32&&portalLink(active,map,o).y===21)
  if(!fade&&k==='crypt')gateway(gc,ax,ay-51,23,k)
  if(!fade&&(k==='portal'||k==='pn_portal'))gateway(gc,ax,ay-62,29,'portal')
@@ -1351,7 +1375,7 @@ function changeMap(id,viaDoor=false){
  notify(mapName(active))
 }
 function mapMenu(){
- let notes={inicial:'Praça, lojas e casas com interiores',arredores:'Ruínas, enseada e estrada da cidade',...Object.fromEntries(Object.entries(db.realms).map(([k,r])=>[k,'Z '+floorTag(k)+' · '+r.zone])),ossuary:'Catacumba do Cavaleiro sem Cabeça · Z −1',olympus:'Templo de Zeus e ninhos das harpias',v2:'Mausoléu e descida para a catacumba',camp:'Cabanas, paliçadas e caldeirões',legacy:'Primeira versão do cemitério',plain:'Terreno para criar seu mapa'}
+ let notes={inicial:'Praça, lojas e casas com interiores',arredores:'Ruínas, enseada e estrada da cidade',...Object.fromEntries(Object.entries(db.realms).map(([k,r])=>[k,'Z '+floorTag(k)+' · '+r.zone])),ossuary:'Catacumba do Cavaleiro sem Cabeça · Z −1',olympus:'Templo de Zeus e ninhos das harpias',v2:'Mausoléu e descida para a catacumba',camp:'Cabanas, paliçadas e caldeirões',legacy:'Primeira versão do cemitério',bosque:'Clareiras, cristais e vagalumes',plain:'Terreno para criar seu mapa'}
  openDialog('Meus mapas',Object.keys(def).map(id=>'<button id="go'+id+'" class="choice mapOption '+(id===active?'on':'')+'"><canvas width="192" height="144" id="min'+id+'"></canvas><span><b>'+esc(mapName(id))+'</b><small>'+esc(notes[id]||(floorData(id).parent?'Z '+floorTag(id)+' · '+mapName(floorData(id).parent):'Hunt · Superfície'))+'</small></span>'+(id===active?icon('check'):'')+'</button>').join('')+'<button id="originalFly" class="choice">'+icon('maps')+'<span>Flying Islands<small>Ver a composição original animada</small></span></button><button id="makeHunt" class="createMap">Nova hunt</button><button id="makeSub" class="createMap">Novo subsolo</button><p class="muted">Cada mapa tem seu próprio salvamento neste navegador. Exporte o HTML para levar todos juntos.</p>')
  $('makeHunt').onclick=()=>newLevel(false);$('makeSub').onclick=()=>newLevel(true);$('originalFly').onclick=showFlying
  let prev=active,tmp=map,old=fx
@@ -1396,7 +1420,7 @@ for(let [id,p]of Object.entries(loadedWorld.maps||{}))if(Object.hasOwn(def,id))s
 projectReady=true
 if(!Object.hasOwn(def,active))active='olimpo'
 const floorData=id=>levelsData[id]||(db.realms[id]?{depth:-db.realms[id].z,parent:db.realms[id].up[3]===id?'':db.realms[id].up[3]}:null)||(id==='ossuary'?{depth:1,parent:'v2'}:{depth:0,parent:''})
-const mapName=id=>levelsData[id]?.name||db.realms[id]?.name||({inicial:'Inicial',arredores:'Arredores',olympus:'Olimpo anterior',ossuary:'Ossuário das Brumas',v2:'Cemitério 2.0',legacy:'Cemitério original',camp:'Grandes Estepes Orc',plain:'Mapa livre'})[id]||'Mapa indisponível'
+const mapName=id=>levelsData[id]?.name||db.realms[id]?.name||({inicial:'Inicial',arredores:'Arredores',olympus:'Olimpo anterior',ossuary:'Ossuário das Brumas',v2:'Cemitério 2.0',legacy:'Cemitério original',camp:'Grandes Estepes Orc',bosque:'Bosque Mágico',plain:'Mapa livre'})[id]||'Mapa indisponível'
 const fileName=()=>normal(mapName(active)).replace(/[^a-z0-9.]+/gi,'-').replace(/^-|-$/g,'')||'Hunt'
 const floorTag=id=>floorData(id).depth<0?'+'+(-floorData(id).depth):floorData(id).depth?'−'+floorData(id).depth:'0'
 function levelOptions(id){return Object.keys(def).map(k=>'<option value="'+k+'" '+(id===k?'selected':'')+'>'+esc(mapName(k))+' · '+floorTag(k)+'</option>').join('')}
