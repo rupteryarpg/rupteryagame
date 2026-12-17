@@ -62,7 +62,7 @@ function valid(x,y){let t=cell(x,y);return walkable(t.gx,t.gy)}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function tileDistance(a,b){let u=atCell(a),v=atCell(b);return Math.max(Math.abs(u.gx-v.gx),Math.abs(u.gy-v.gy))}
-function rangeSQM(c){return c.id==='arch'?7:c.id==='mage'||c.id==='pyro'?3:1}
+function rangeSQM(c){return c.id==='arch'?7:['mage','pyro','clerig'].includes(c.id)?3:1}
 function occupied(gx,gy,self){return [p,...monsters].some(o=>o&&o!==self&&!o.dead&&!(self===p&&o.id==='cat')&&((o.gx===gx&&o.gy===gy)||(o.step&&o.step.fgx===gx&&o.step.fgy===gy)))}
 function canStep(o,gx,gy,dx,dy){return !!(dx||dy)&&!(o!==p&&portalAt(gx+dx,gy+dy))&&terrainStep(gx,gy,dx,dy)&&!occupied(gx+dx,gy+dy,o)}
 function place(o,gx,gy){Object.assign(o,center(gx,gy));o.step=null;o.moving=false}
@@ -264,7 +264,7 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
 function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);Frontier.floorFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}if(p.guard>worldTime&&p.id!=='mage')ellipse(ctx,p.x,p.y,18,10,'#92c4ac22','#a9d9b5',1);if(p.boost>worldTime)ellipse(ctx,p.x,p.y,18,10,'#d0a65a22','#d8b66c',1);for(let m of monsters){if(!m.dead&&!m.cfg.town){ellipse(ctx,m.x,m.y,12,5,'#242b2260');Elites.ring(ctx,m)}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
  samDrawGhosts(ctx);let sorted=[...(Frontier.town(p)?[Object.assign(patrol(),{passive:true})]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===guard){drawGuard();continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);sprite(ctx,o,worldTime);ctx.globalAlpha=1;if(!o.dead&&!o.passive){let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(o.x-barW/2),y=Math.round(o.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4)}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText((p.nick||p.c.name)+' '+p.level,Math.round(p.x),y-4);ctx.fillStyle='#cfe5b8';ctx.fillText((p.nick||p.c.name)+' '+p.level,Math.round(p.x),y-4)}}}
  for(let o of WORLD.foreground)drawProp(ctx,o,worldTime*1000);samAirFX(ctx);Frontier.effects(ctx);window.RPCombat?.draw(ctx);Frontier.labelsOnTop(ctx);for(let r of rings){ctx.globalAlpha=r.life/.48;let a=1-r.life/.48;ellipse(ctx,r.x,r.y,r.r*(.3+a*.7),r.r*(.18+a*.37),null,r.color,2);ctx.globalAlpha=1}for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
-if((p.id==='mage'||p.id==='pyro')&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
+if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 function loop(t){let dt=Math.min(.12,Math.max(0,(t-last)/1000));last=t;if(ready&&!paused&&!window.RPMaps?.editing&&!document.body.hasAttribute('data-cover')){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);window.RPSom?.combat?.tick();updateCamera(dt);render()}requestAnimationFrame(loop)}
 function eventXY(e){let b=cv.getBoundingClientRect();return{x:camera.drawX+(e.clientX-b.left)/b.width*viewport.width,y:camera.drawY+(e.clientY-b.top)/b.height*viewport.height}}
 function mobAt(o){return monsters.filter(m=>!m.dead&&!m.passive&&Math.abs(o.x-m.x)<(m.cfg.hitW||24)&&o.y<m.y+8&&o.y>m.y-(m.cfg.bar||43)).sort((a,b)=>distance(o,a)-distance(o,b))[0]}
@@ -283,7 +283,10 @@ window.gridDebug={tileMap,walkable,zone:()=>zoneName(),samurai:()=>({dash:!!p?.s
 
  classes.push({id:'mage',name:'Arcanista',role:'Wizard · Magia arcana',hp:100,mp:155,dmg:19,range:185,speed:108,rate:.83,q:'Raio arcano',e:'Passo astral',r:'Nova arcana',desc:'Canaliza energia em orbes e abre fendas que desaceleram grupos de inimigos.',type:'ranged'});
  classes.push(...[{"id":"pyro","name":"Pyromancer","role":"Mago de fogo","hp":105,"mp":145,"dmg":24,"range":160,"speed":104,"rate":0.92,"q":"Bola de fogo","e":"Passo de brasas","r":"Inferno","desc":"Mago especializado em chamas e explosões de fogo em área.","type":"ranged"},{"id":"dwarf","name":"Anão Guerreiro","role":"Tanque · Controle","hp":190,"mp":70,"dmg":26,"range":43,"speed":90,"rate":0.88,"q":"Fende-rocha","e":"Avanço da forja","r":"Ruptura da montanha","desc":"Abre fendas com o machado de duas lâminas. Provoca inimigos e interrompe ataques para proteger o grupo.","type":"melee"}]);
+classes.push({id:'clerig',name:'Clériga',role:'Suporte · Cura',hp:120,mp:150,dmg:18,range:160,speed:102,rate:.9,q:'Lança de luz',e:'Prece de cura',r:'Solo sagrado',desc:'Healer de luz. Cura a party, abre solo sagrado sob os aliados e protege todos com as asas da aurora.',type:'ranged'});
 Object.assign(RAW,RUINS.sprites);
+// @include sprites-clerig.js
+Object.assign(RAW,clerigKit);
 const skinSets={mage:[['mage','Wizard'],['skel','Skeleton Mage']],pyro:[['pyro','Pyromancer']],glad:[['knight','Knight']],viking:[['viking','Viking']]};
 const skinList=c=>skinSets[c.id]||[[c.id,c.name]];
 const costumes={};
@@ -1446,8 +1449,8 @@ const RPBestiary=window.RPBestiary=(()=>{
  // are for the viewer only and have no separate monster ids on the server.
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
- RPFull.enabled=id=>['dwarf','mage','pyro'].includes(id)||base.enabled(id);
- Object.assign(RPFull.kits,{mage:RAW.mage,skel:RAW.skel,pyro:RAW.pyro});
+ RPFull.enabled=id=>['dwarf','mage','pyro','clerig'].includes(id)||base.enabled(id);
+ Object.assign(RPFull.kits,{mage:RAW.mage,skel:RAW.skel,pyro:RAW.pyro,clerig:RAW.clerig});
  const clean=o=>{rest.delete(o);events.delete(o)};
  function awaken(o,t=worldTime){
   if(!wake[o.id]||!o.aggro||o.dead||o.returning)return false;
@@ -1476,6 +1479,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   if(o.id==='mage'&&costumes.mage==='mage'&&target&&tileDistance(o,target)<=1){
    o.meleeAt=o.actionStart;return o.actionDur*4.23/RAW.mage.anims.melee.n
   }
+  if(o.id==='clerig')return o.actionDur*.45;
   if(o.id==='mage'||o.id==='pyro')return o.actionDur*(o.id==='pyro'?.39:costumes.mage==='skel'?.48:.41);
   if(o.id!=='dwarf')return base.basic(o);
   if(!valid(events.get(o),worldTime)||events.get(o).basic){
@@ -1539,11 +1543,11 @@ const RPBestiary=window.RPBestiary=(()=>{
  }
  function render(c,o,t){
   
-  if(o.id==='mage'||o.id==='pyro'){
+  if(o.id==='mage'||o.id==='pyro'||o.id==='clerig'){
    const look=o===p?costumes[o.id]:o.appearance;
    const id=o.id==='mage'&&look==='skel'?'skel':o.id;
    const u=RAW[id],a=u.anims,live=o.action&&t<o.actionEnd;
-   const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
+   const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
    const n=a[k].n;
    const f=k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(k==='idle'?7:11))%n:clamp(Math.floor((t-(o.actionStart??t))*n/(k==='death'?.85:o.actionDur||.45)),0,n-1);
    RPFull.draw(c,id,k,f,o.x,o.y,u.scale,!!o.flip!==!!u.mirror);

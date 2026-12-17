@@ -190,7 +190,16 @@ async function initial(){
  }finally{lock(false)}
 }
 let arrival=null;
+// O F do Arcanista, do Pyromancer e do Viking não passa por skill(). Observa a recarga para avisar os outros jogadores.
+let fHero=null,fReady=0;
+function noteF(){
+ const until=p.cd?.f||0;
+ if(fHero===p&&until>fReady&&until>worldTime&&!(gesture?.k==='f'&&Date.now()<gesture.until))
+  gesture={id:crypto.randomUUID(),k:'f',until:Date.now()+600};
+ fHero=p;fReady=until
+}
 function state(){
+ noteF();
  const poses=[];
  for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room)continue;
   if(Math.abs(m.home.x-p.x)>860||Math.abs(m.home.y-p.y)>675||m.dead||poses.length>=70)continue;
@@ -343,7 +352,7 @@ function counter(){
  if(returning||!p?.guardHunt||p.dead||!self?.risk||Salas.active()||performance.now()<nextReturn)return
  const id=self.attacker
  if(!id||!canHit(id))return
- const v=peers.get(id),reach=p.id==='arch'?7:['mage','pyro'].includes(p.id)?3:1
+ const v=peers.get(id),reach=p.id==='arch'?7:['mage','pyro','clerig'].includes(p.id)?3:1
  if(Math.max(Math.abs(Math.floor(self.x/32)-Math.floor(v.x/32)),Math.abs(Math.floor(self.y/32)-Math.floor(v.y/32)))>reach)return
  returning=true;nextReturn=performance.now()+875
  command('hit',{target:id,counter:true}).finally(()=>{returning=false})
@@ -395,7 +404,7 @@ $id('rp-party-send').onclick=()=>chosen&&partyRequest('invite',{target:chosen});
 $id('rp-party-leave').onclick=()=>partyRequest('leave');
 setInterval(()=>{if(online&&!document.hidden)partyRequest('status');else if(!online&&partyState){partyState=null;drawParty()}},2500);
 
-const oldRender=render;render=function(){oldRender();if(!online||!p)return;ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);for(const v of peers.values()){const now=performance.now(),dt=clamp((now-(v.renderAt??now-16))/1000,.001,.05);v.renderAt=now;const step=passoPoseRemota({x:v.rx/32,z:v.ry/32},v.pose,now,dt);v.rx=step.x*32;v.ry=step.z*32;if(!inView(v.rx-48,v.ry-80,96,100))continue;const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.moving,dead:v.hp<=0,phase:0,action:v.attacking||v.animUntil>now?'attack':null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};RPFull.remote(o,v);sprite(ctx,o,worldTime);const color=v.pvp&&!isPartyMember(v.id)?'#ff9a8a':'#bfe1b2';ctx.textAlign='center';ctx.font='bold 9px monospace';ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle='#151917';ctx.fillRect(v.rx-18,v.ry-47,36,5);ctx.fillStyle=color;ctx.fillRect(v.rx-17,v.ry-46,34*v.hp/100,3);if(v.id===chosen){ctx.strokeStyle=color;ctx.strokeRect(v.rx-16,v.ry-16,32,32)}}ctx.restore()};
+const oldRender=render;render=function(){oldRender();if(!online||!p)return;ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);for(const v of peers.values()){const now=performance.now(),dt=clamp((now-(v.renderAt??now-16))/1000,.001,.05);v.renderAt=now;const step=passoPoseRemota({x:v.rx/32,z:v.ry/32},v.pose,now,dt);v.rx=step.x*32;v.ry=step.z*32;if(!inView(v.rx-48,v.ry-80,96,100))continue;const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.moving,dead:v.hp<=0,phase:0,action:v.attacking||v.animUntil>now?'attack':null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};RPFull.remote(o,v);window.RPClerig?.pose(o,v);sprite(ctx,o,worldTime);const color=v.pvp&&!isPartyMember(v.id)?'#ff9a8a':'#bfe1b2';ctx.textAlign='center';ctx.font='bold 9px monospace';ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle='#151917';ctx.fillRect(v.rx-18,v.ry-47,36,5);ctx.fillStyle=color;ctx.fillRect(v.rx-17,v.ry-46,34*v.hp/100,3);if(v.id===chosen){ctx.strokeStyle=color;ctx.strokeRect(v.rx-16,v.ry-16,32,32)}}ctx.restore()};
 // The browser predicts a nonlethal hit. The server resolves simultaneous kills and rewards.
 function registerHit(m,n){
  if(!online||m.dead||m.passive||!Number.isFinite(n)||n<=0||pending.length>90)return;
@@ -450,7 +459,8 @@ function worldState(r){
 Object.assign(window.RPWorld,{stellar,registerHit,mirror,
  updateMode,setMode,pvp:()=>!!self?.pvp,risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  room:async(op,data={})=>req('/rest/v1/rpc/rp_boss_room',{op,payload:{...data,lease}},await access()),
- party:()=>partyState?.party_id
+ party:()=>partyState?.party_id,
+ allies:()=>[...peers.values()].filter(v=>v.hp>0&&isPartyMember(v.id)).map(v=>({id:v.id,x:v.rx,y:v.ry}))
 });
 window.addEventListener('rp-map-applied',()=>{
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
@@ -469,7 +479,7 @@ skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
 function poseAction(v,old,now){
  let end=old?.animUntil||0;
  if(v.gesture&&v.gesture.id!==old?.gesture?.id){
-  end=now+440;RPFull.notePeer?.(v);window.RPClassFX?.cast(v.gesture.k,{id:v.class_id,x:v.x,y:v.y,flip:v.flip,facing:v.gesture.dx||v.gesture.dy?dir8(+v.gesture.dx||0,+v.gesture.dy||0):null},null)
+  end=now+440;RPFull.notePeer?.(v);window.RPClerig?.receive(v,isPartyMember(v.id));window.RPClassFX?.cast(v.gesture.k,{id:v.class_id,x:v.x,y:v.y,flip:v.flip,facing:v.gesture.dx||v.gesture.dy?dir8(+v.gesture.dx||0,+v.gesture.dy||0):null},null)
  }
  return end
 }

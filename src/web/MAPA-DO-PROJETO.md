@@ -35,6 +35,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Arcanista · `mage` | Raio arcano | Passo astral | Nova arcana | Fenda astral |
 | Pyromancer · `pyro` | Bola de fogo | Passo de brasas | Inferno | Meteoro |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
+| Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
 
 ### Onde o golpe acontece
 
@@ -46,6 +47,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | `sam` | Q/E/R em [game.js](game.js) → `samCast`, `samCells`, `samHitCells`, `updateSam`. F em [arts.js](arts.js) → `cast` | `samCast` define os próprios objetos `cost` e `cool`. Confira `samLock`, deslocamento e eventos atrasados. |
 | `mage` e `pyro` | Q/E/R em [game.js](game.js) → `skill(key)`, `projectile`. F em [class-fx.js](class-fx.js) → `F_SKILL`, `castF`, `tickZones`, `hitArea` | Atualize o texto em `book` e os valores executados. A magia usa [armory.js](armory.js) → `spellDamage`. Confira `zoneEffects`, `slowed` e o atraso de impacto. |
 | `viking` | [viking-fx.js](viking-fx.js) → `KIT`, `vikingSkill`, `throwAxe`, `tickAxes`, `startFury`, `bleed` | A passiva depende da vida e do tempo de recarga. Verifique também `remoteCast` e `lateInstall`. |
+| `clerig` | Ficha em [arts.js](arts.js) → `book.clerig`. Execução em [clerig-fx.js](clerig-fx.js) → `RULES`, `cast`, `show`, `receive`, `tick` | Os números ficam em `RULES` e o texto em `book`. A cura de aliados parte do gesto recebido em [world-online.js](world-online.js) → `poseAction`. Cada cliente cura só o próprio personagem. Folhas em [clerig-art.js](clerig-art.js), sprites em [sprites-clerig.js](sprites-clerig.js). O servidor precisa de [clerig.sql](servidor/clerig.sql). |
 
 ### Exemplo completo · mudar a Chuva de flechas
 
@@ -61,7 +63,7 @@ Para mudar **Meteoro**, procure `F_SKILL.pyro`, `castF` e `tickZones` em [class-
 - **Entrada e interface** · [game.js](game.js) contém `createSkills`, `attack`, `potion`, `skill`, `update`, `render` e `loop`. [ability-ui.js](ability-ui.js) usa `entry`, `glyph`, `describe`, `sync` e `lobby`. Espaço executa o ataque básico e H usa poção. Confira o botão F, o teclado e o toque separadamente.
 - **Dano** · [arts.js](arts.js) calcula `area` e chama `hit`. [rpg-system.js](rpg-system.js) redefine `baseDamage`, `damageMob` e `damagePlayer`. `getStats` soma progressão e equipamentos. `calculateDamage` aplica defesas e resistências. Procure a função original e todas as atribuições posteriores ao mesmo nome.
 - **Online** · [world-online.js](world-online.js) → `registerHit` agrega acertos pelo índice e pela geração da criatura. A previsão local mantém pelo menos 1 HP. `worldState` recebe a confirmação do servidor e processa `shares`, `rpClaim`, coleta e estatísticas. PvP tem a operação `hit` e regras próprias no servidor.
-- **Outros jogadores** · `poseAction` em [world-online.js](world-online.js), `RPFull.notePeer` e `RPFull.remote` em [game.js](game.js), `remote` em [arts.js](arts.js). Reproduza o gesto remoto sem contabilizar outro acerto.
+- **Outros jogadores** · `poseAction` em [world-online.js](world-online.js), `RPFull.notePeer` e `RPFull.remote` em [game.js](game.js), `remote` em [arts.js](arts.js). Reproduza o gesto remoto sem contabilizar outro acerto. O F de `mage`, `pyro` e `viking` não passa por `skill`: `noteF` observa a recarga e envia o gesto.
 - **Auto farm** · [hunt.js](hunt.js) → `farmOn`, `escolherAlvo`, `usarHabilidades`, `andarAte`, `pensar`. [battle.js](battle.js) → `nearby`, `options`, `choose`, `next`. Teste a seleção manual e o cancelamento da caça automática.
 
 <a id="mapas"></a>
@@ -184,7 +186,7 @@ Ao voltar com F2, `resume` aplica o layout, dispara `rp-map-applied` e permite q
 
 1. [index.html](index.html) começa com `body[data-cover]`. O [build](build.cjs) injeta [entrada.html](entrada.html) e [entrada.css](entrada.css), inclui a fonte [Jersey 10](jersey-10.ttf) e sua [licença](OFL-Jersey10.txt) e executa [entrada.js](entrada.js) no início do bloco 0, antes dos atalhos do jogo. O editor continua exportando os mesmos 26 blocos. O atributo `data-cover` suspende o mundo em [game.js](game.js) → `loop` e seleciona a música do altar em [audio.js](audio.js) → `scene`.
 2. Para mudar a arte, abra [abertura-pixel.js](abertura-pixel.js) → `makeSky`. O letreiro fica em `title`, as ilhas em `island`, a fortaleza em `citadel` e a animação em `paint`. Os objetos do atlas vêm de [editor.js](editor.js) → `draw`, exposto como `RPKit.decor`. O Knight usa `drawCharacter` em [entrada.js](entrada.js).
-3. **Heróis** e **Sobre o jogo** são públicos. A ordem, o papel, a arma e a apresentação de cada classe ficam em `stories`. As fichas leem os atributos de `classes`, as 32 habilidades de [arts.js](arts.js) → `RPCombat.book` e os ícones de [ability-ui.js](ability-ui.js) → `glyph`. Arqueiro, Samurai e Centurião usam o ícone de uma habilidade enquanto a imagem de repouso tiver só um pixel de altura. A disponibilidade na seleção continua sujeita a `RPFull.enabled` e às regras para veteranos.
+3. **Heróis** e **Sobre o jogo** são públicos. A ordem, o papel, a arma e a apresentação de cada classe ficam em `stories`. As fichas leem os atributos de `classes`, as 36 habilidades de [arts.js](arts.js) → `RPCombat.book` e os ícones de [ability-ui.js](ability-ui.js) → `glyph`. Arqueiro, Samurai e Centurião usam o ícone de uma habilidade enquanto a imagem de repouso tiver só um pixel de altura. A disponibilidade na seleção continua sujeita a `RPFull.enabled` e às regras para veteranos.
 4. [moba.js](moba.js) → `first` inicia `RPWelcome.ready` quando o jogo está carregado. **Login** e **Jogar agora** abrem `#gate-access`. O formulário único `#rp-login` chama [world-online.js](world-online.js) → `signIn` para autenticar ou cadastrar. Cadastro pendente de confirmação mantém o jogador na abertura. Uma sessão restaurada por `initial` habilita **Continuar**.
 5. Com o perfil carregado, `openRoster` chama `rpShowCharacters` em [moba.js](moba.js). Só **Jogar online** chama `play`, pede o nome se necessário e segue para `join` e `sync`. **Sair da conta** usa `signOut`. Dentro do mundo, salva e executa `leave` antes de sair. O retorno à abertura passa por `endSession`, `rpResetLobby` e `RPWelcome.home`.
 
@@ -248,7 +250,7 @@ npm test
 python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
-4. [test-source.cjs](test-source.cjs) confere mapas, coordenadas, referências, links deste guia e reconstrução do HTML pelo modelo do editor. [test-online.cjs](test-online.cjs) simula Web Audio, mudanças de área, ações das oito classes e 41 conjuntos sonoros de criaturas. Esses testes não entram em uma conta nem validam dano real no Supabase.
+4. [test-source.cjs](test-source.cjs) confere mapas, coordenadas, referências, links deste guia e reconstrução do HTML pelo modelo do editor. [test-online.cjs](test-online.cjs) simula Web Audio, mudanças de área, ações das nove classes e 41 conjuntos sonoros de criaturas. Esses testes não entram em uma conta nem validam dano real no Supabase.
 5. Abra o jogo servido, confira a abertura sem sessão, as oito fichas, o login antes da escolha do personagem e **Som → Nova trilha**. Com Playwright e Chromium instalados, `node test-entrada.cjs` valida o fluxo em navegador com respostas simuladas e sem tráfego para o Supabase. Para indicar o executável do Chromium, defina `CHROMIUM_PATH`. Para testes com personagem, use uma conta de teste autorizada. Percorra o portão nos dois sentidos, confira um portal de subida e outro de descida, abra F2, aplique e exporte. Verifique o inventário, uma habilidade por teclado e por toque e, se pertinente, a visão de um segundo jogador.
 6. Faça commit dos fontes e deste guia quando necessário. Mantenha `dist/` fora do Git. A Vercel usa a raiz `src/web`, o comando `npm run build` e a saída `dist`. Após o envio à `main`, confira o commit indicado no deploy, o estado **Ready** e [o domínio do jogo](https://rupteryagame.vercel.app/).
 

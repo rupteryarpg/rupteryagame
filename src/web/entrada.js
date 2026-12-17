@@ -13,6 +13,7 @@
     pyro:['Dano em área','Magia de fogo','Antecipe o caminho dos inimigos e marque o chão com um meteoro. Quando eles se aproximarem, use Inferno e recue enquanto o chão ainda queima.'],
     dwarf:['Defesa e controle','Machado duplo','Quebre o avanço de uma horda com golpes em cone. Provoque os inimigos, recupere vida com a pele de granito e deixe os aliados atacarem em segurança.'],
     sam:['Mobilidade','Katana','Acerte o primeiro corte, atravesse a luta com uma corrida e alinhe a katana para atingir vários alvos. Sua técnica final concentra cinco cortes em uma área pequena.'],
+    clerig:['Suporte e cura','Cajado sagrado','Fique no meio da party. A prece cura quem está por perto e o solo sagrado segura uma posição. Guarde o milagre para quando o grupo estiver quase caindo.'],
     cent:['Proteção','Espada e escudo','Interrompa uma investida com o escudo e provoque os inimigos que ameaçam seus aliados. Use Muralha para resistir aos golpes enquanto a legião avança.']
   }
   function drawCharacter(ctx,id,x,y,height,ms) {

@@ -199,6 +199,7 @@ const combat=(()=>{
  const cues={
   mage:{q:[[0,'mage-q'],[.32,'mage-impacto',.74]],e:[[0,'mage-e']],r:[[0,'mage-r',1,1,1]],f:[[0,'mage-f',1,1,1],[1.5,'mage-fim',1,1,1]]},
   pyro:{q:[[0,'pyro-q'],[.32,'fogo',.42]],e:[[0,'pyro-e']],r:[[0,'pyro-r']],f:[[0,'pyro-f',1,1,1],[.8,'pyro-fim',1,1,1]]},
+  clerig:{q:[[.18,'mage-q',.72,1.32],[.5,'mage-contato',.6,1.2,1]],e:[[.1,'mage-e',.85,1.42]],r:[[.2,'mage-r',.6,1.38]],f:[[0,'mage-f',.8,1.3],[.42,'mage-fim',.8,1.28]]},
   viking:{q:[[.085,'raio']],e:[[0,'viking-e']],r:[[.19,'viking-r'],[.63,'viking-r',.71,1.17],[.98,'aco',.5]],f:[[0,'viking-f']]},
   glad:{q:[[.065,'corte']],e:[[.025,'provocar']],r:[[0,'avanco',.67],[.16,'escudo']],f:[0,1,2].map(i=>[.02+.33*i,'corte',.87,.9+.12*i])},
   cent:{q:[[.14,'escudo']],e:[[.025,'provocar',.94,.91]],r:[[0,'defesa']],f:[[0,'defesa',.66,.9],[.12,'escudo',.65],[.31,'escudo',.87,.79]]},
@@ -298,7 +299,7 @@ const combat=(()=>{
   if(p.id==='viking'&&p.vkRune?.until>worldTime)enqueue(h.at-worldTime-.05,'faisca',p,.57,1,'runa',check)
  }
  function shot(strong){
-  const name=p.id==='mage'?(strong?'mage-q':'mage-base'):p.id==='pyro'?(strong?'pyro-q':'fogo'):'arco';
+  const name=p.id==='mage'||p.id==='clerig'?(strong?'mage-q':'mage-base'):p.id==='pyro'?(strong?'pyro-q':'fogo'):'arco';
   play(name,p,strong?1:.84,1,'disparo')
  }
  const number=k=>k==='strongattack'?4:Number(k.slice(-1))||1;
@@ -326,7 +327,7 @@ const combat=(()=>{
   if(!hero){play('toque',p,.68,.9,'dano-jogador',.15);return}
   const dead=m.hp<=0;
   if(catalog[m.id])play(mob(m.id,dead?'queda':'dano'),m,dead?.89:.53,1,dead?'queda':'dano',dead?.105:.135);
-  const caster=p.id==='mage'||p.id==='pyro';
+  const caster=['mage','pyro','clerig'].includes(p.id);
   if(caster){
    const projectile=shots.find(s=>s.m===m&&!s.done&&Math.hypot(s.x-m.x,s.y-(m.y-22))<23);
    if(projectile)play(p.id==='mage'?(projectile.rpQ?'mage-impacto':'mage-contato'):'fogo',m,projectile.rpQ?.74:.49,p.id==='mage'?1:.76,'impacto',.106);

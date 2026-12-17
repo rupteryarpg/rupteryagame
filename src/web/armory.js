@@ -85,8 +85,11 @@ if(typeof module!=='undefined')module.exports={quadroMs,quadros,efeito,animar}
 
 
 // @include eco-itens.js
+// A Clériga usa os mesmos itens dos magos.
+role.clerig='mage';
+for(const item of entries)if(item.allowed?.includes('mage')&&!item.allowed.includes('clerig'))item.allowed.push('clerig');
 const book=new Map(entries.map(t=>[t.id,t]));
-const extraNames={glad:'Knight',cent:'Centurião',arch:'Arqueiro',sam:'Samurai',mage:'Arcanista',pyro:'Pyromancer',viking:'Viking',dwarf:'Anão',hammer:'Berserker',pal:'Paladino',lance:'Lanceiro'};
+const extraNames={glad:'Knight',cent:'Centurião',arch:'Arqueiro',sam:'Samurai',mage:'Arcanista',pyro:'Pyromancer',clerig:'Clériga',viking:'Viking',dwarf:'Anão',hammer:'Berserker',pal:'Paladino',lance:'Lanceiro'};
 function allowedNames(i){
  if(!i.allowed||i.allowed.length===Object.keys(role).length)return 'Todas as classes';
  const names=i.allowed.filter(id=>classes.some(c=>c.id===id)).map(id=>extraNames[id]);
@@ -179,14 +182,14 @@ function skills(id){
 function applyTraining(s,id){
  if(!dev)return;
  const a=skills(id);
- if(id==='mage'||id==='pyro'){
+ if(['mage','pyro','clerig'].includes(id)){
   s.atk+=Math.floor((a.magic||0)/2);
   s.mp+=2*(a.magic||0)
  }else if(id==='arch')s.atk+=Math.floor((a.distance||0)/2);
  else s.atk+=Math.floor((a.sword||0)/2)
 }
 function spellDamage(){
- return baseDamage()+(dev&&['mage','pyro'].includes(p.id)?Math.floor((skills(p.id).magicDistance||0)/2):0)
+ return baseDamage()+(dev&&['mage','pyro','clerig'].includes(p.id)?Math.floor((skills(p.id).magicDistance||0)/2):0)
 }
 function training(){
  if(!dev)return;
@@ -601,7 +604,7 @@ const label={weapon:'Arma',offhand:'Escudo',helmet:'Cabeça',chest:'Peito',legs:
 // Category membership comes from the playable roster, including legacy heroes.
 // Keep the exact equipment permissions and the save format intact.
 const families={
- magos:{name:'Magos',heroes:['mage','pyro'],image:'ramo-das-fontes'},
+ magos:{name:'Magos',heroes:['mage','pyro','clerig'],image:'ramo-das-fontes'},
  fighter:{name:'Lutador',heroes:['glad','sam','viking'],image:'espada-da-vigilia'},
  distance:{name:'Distance',heroes:['arch'],image:'arco-de-teixo'},
  tank:{name:'Tank',heroes:['cent','dwarf'],image:'broquel-de-carvalho'}

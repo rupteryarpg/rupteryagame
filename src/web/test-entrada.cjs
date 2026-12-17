@@ -61,7 +61,7 @@ const path=require('node:path'),assert=require('node:assert/strict'),{chromium}=
   assert.equal(await p.locator('#gate-skills article').count(),4)
   assert(!/NaN|undefined/.test(await p.textContent('#gate-sheet')))
  }
- assert.equal(await p.locator('#gate-roster button').count(),8)
+ assert.equal(await p.locator('#gate-roster button').count(),9)
  await click('.gate-brand');await p.waitForFunction(()=>document.querySelector('.gate-scroll').scrollTop===0)
  assert.equal(sequence.length,0)
  await click('.gate-login')
@@ -75,7 +75,7 @@ const path=require('node:path'),assert=require('node:assert/strict'),{chromium}=
  assert.deepEqual(sequence,['auth','signup'])
  await login()
  assert.deepEqual(sequence,['auth','signup','auth','load'])
- console.log('OK 8 fichas, F2, 32 habilidades, senha inválida, cadastro, confirmação de e-mail e login')
+ console.log('OK 9 fichas, F2, 36 habilidades, senha inválida, cadastro, confirmação de e-mail e login')
  await click('#rp-lobby-play');await wait('#rp-name-input');assert.equal(await p.isVisible('#rp-login'),false)
  await click('#rp-switch');await wait('#gate-access');assert.equal(sequence.at(-1),'logout')
  await login();await click('#rp-lobby-play');await wait('#rp-name-input')

@@ -20,7 +20,7 @@ async function smoke(){
  const m={id:'w_gargoyle',x:300,y:300,gx:10,gy:10,hp:123,bite:{melee:true},seq:1};
  c.wing(m,'idle',1);c.enemy(m,.1,'attack');a.coin();a.step(hero);await wait();await advance();c.impact(m,true);await wait();await advance();c.remote(m,'death');await advance();
  const stats=a.stats;console.log(stats);assert(stats.ouro&&stats.passos&&stats.asas&&stats.criaturas.w_gargoyle.ataque&&stats.criaturas.w_gargoyle.queda&&stats.criaturas.w_gargoyle.dano);
- for(const id of ['glad','sam','arch','mage','viking','pyro','cent','dwarf']){
+ for(const id of ['glad','sam','arch','mage','viking','pyro','cent','dwarf','clerig']){
  hero.id=id;for(const k of 'qerf'){let start=sources;hero.cd[k]=world.worldTime+4;if(k==='q'&&['mage','pyro'].includes(id))c.shot(true);c.tick();await wait();await advance();assert(sources>start,id+' '+k)}}
  
 const catalog=JSON.parse(fs.readFileSync('audio.js','utf8').split('const catalog=')[1].split(';')[0]);
@@ -33,6 +33,6 @@ for(const [id,q] of Object.entries(catalog)){
  await advance();const r=stats.criaturas[id];assert(r&&r.dano&&r.ataque&&r.queda&&r.movimento,id);
 }
 console.log('Bestiário validado',Object.keys(catalog).length);
-assert.equal(stats.erros.length,0);console.log('OK',scripts.length,'scripts, 11 trilhas, 32 habilidades, asas / ataque / dano / queda, ouro, passos.',sources,'fontes simuladas')
+assert.equal(stats.erros.length,0);console.log('OK',scripts.length,'scripts, 11 trilhas, 36 habilidades, asas / ataque / dano / queda, ouro, passos.',sources,'fontes simuladas')
 }
 smoke().catch(e=>{console.log(e.message,e.stack.slice(0,350));process.exitCode=1})

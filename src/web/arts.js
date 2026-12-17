@@ -39,13 +39,18 @@ const book={
  e:S('Passo de brasas',22,7,'Recua até 2 casas com proteção temporária.','−66% de dano por 1,2 s','dash'),
  r:S('Inferno',40,13,'Libera fogo ao redor do Pyromancer.','275% do poder mágico · raio de 3 SQMs','spin'),
  f:S('Meteoro',50,20,'Após 0,8 s, um meteoro cai na posição marcada e deixa chamas por 3 s.','320% de dano · raio de 1 SQM · alcance de 7 SQMs','fire')},
+ clerig:{
+ q:S('Lança de luz',14,4,'Dispara uma lança sagrada. Ao acertar, parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','ray'),
+ e:S('Prece de cura',26,9,'Ergue o cajado e cura a Clériga e os aliados da party por perto.','Cura 18% da vida máxima · até 4 SQMs','prayer'),
+ r:S('Solo sagrado',38,14,'Abre uma rosácea de luz no chão por 5 s. Quem é da party se cura dentro dela e os inimigos queimam.','Cura 3% da vida por segundo · 45% de dano por segundo · raio de 2 SQMs','rose'),
+ f:S('Milagre da aurora',50,28,'Abre as asas da aurora. Cura a party, protege todos e fere os inimigos ao redor.','Cura 35% da vida até 7 SQMs · −66% de dano por 4 s · 220% de dano em 2 SQMs','dawn')},
  viking:{
  q:S('Runa do Trovão',20,8,'Consome 5% da vida máxima e eletrifica o machado por 30 s. Renovar não acumula o efeito.','+30% de dano nos ataques básicos','line'),
  e:S('Frenesi',25,14,'Acelera os ataques básicos por 6 segundos.','+45% de velocidade de ataque','dash'),
  r:S('Machado arremessado',35,10,'Arremessa o machado em linha reta e o recupera.','240% de dano · até 5 SQMs','hammer'),
  f:S('Fúria do Berserker',0,50,'Passiva ao cair para 50% de vida ou menos. Dura 30 s e provoca sangramento nos ataques básicos.','+35% de velocidade de ataque · 12% de roubo de vida','cry')}
 };
-const custom=id=>['glad','cent','arch','dwarf','sam'].includes(id),point=o=>center(o.gx,o.gy),D=tileDistance;
+const custom=id=>['glad','cent','arch','dwarf','sam','clerig'].includes(id),point=o=>center(o.gx,o.gy),D=tileDistance;
 const unit=(a,b)=>dir8(b.gx-a.gx,b.gy-a.gy);
 function clear(a,b){
  const dx=b.gx-a.gx,dy=b.gy-a.gy,n=D(a,b);
@@ -55,7 +60,7 @@ function clear(a,b){
 function front(a,d,b){return D(a,b)===1&&(b.gx-a.gx)*d.dx+(b.gy-a.gy)*d.dy>0}
 const radius=(o,v,r)=>Math.hypot(o.gx-v.gx,o.gy-v.gy)<=r+.001;
 const valid=m=>m&&!m.dead&&!m.passive&&!m.returning&&(!m.cfg.front||Frontier.locate(p)?.id===m.cfg.zone);
-const palette={glad:'gold',cent:'ice',dwarf:'earth',arch:'leaf',sam:'ice',viking:'earth'};
+const palette={glad:'gold',cent:'ice',dwarf:'earth',arch:'leaf',sam:'ice',viking:'earth',clerig:'gold'};
 function tune(){
  for(const c of classes){
   if(!book[c.id])continue;
@@ -234,7 +239,7 @@ function shout(o){
 function cast(k){
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
  if(p.mp<s.cost){notify('Mana insuficiente');return false}
- const need=id==='dwarf'&&k==='q'?3:id==='arch'&&k!=='e'?k==='r'?6:7:id==='sam'?3:0;
+ const need=id==='dwarf'&&k==='q'?3:id==='arch'&&k!=='e'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'?7:0;
  const sight=id==='dwarf'&&(k==='q'||k==='f')?earthSight:clear;
  const aimRange=id==="dwarf"&&k==="f"?4:need||1;
  let m=valid(target)?target:null;
@@ -243,7 +248,8 @@ function cast(k){
  if(k==='q'&&!need&&(!m||D(p,m)>1||!sight(p,m))){notify('Aproxime-se a 1 SQM');return false}
  const o=point(p),d=m?unit(p,m):samDirection(false),at=m?point(m):o,tone=palette[id],theta=Math.atan2(d.dy,d.dx);
  p.mp-=s.cost;p.cd[k]=worldTime+s.cd;
- if(m){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
+ if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
+ if(id==='clerig'){RPClerig.cast(k,m);log(s.name+' utilizada.','good');return true}
  if(k!=='e'||id==='dwarf')action(p,'attack',.46);
  RPFull.play(p,k);
  if(id==='dwarf'&&(k==='q'||k==='f'))splitEarth(o,d,k==='f');
@@ -468,6 +474,7 @@ function basic(o,m){
  const theta=Math.atan2(m.y-o.y,m.x-o.x);fx(o.id==='dwarf'?'smash':'cut',o,.33,{theta,tone:palette[o.id],size:76})
 }
 function remote(k,o){
+ if(o.id==='clerig')return RPClerig.show(k,o);
  if(o.id==='dwarf'){
   const d=o.facing||{dx:o.flip?-1:1,dy:0};
   if(k==='q'||k==='f')return splitEarth(center(Math.floor(o.x/32),Math.floor(o.y/32)),d,k==='f',true);
