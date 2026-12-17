@@ -526,7 +526,7 @@ for(const z of FRONTIERS)for(const a of z.list)register(a,z);
 // Keep each camp's map coordinates and online spawn index. New residents use
 // the level and reward curve of the ordinary creature in that slot.
 const residents=new Map(),newUnits={"w_cerberus":{"w":128,"ax":63,"foot":97,"height":71,"width":80},"w_golem":{"w":220,"ax":109,"foot":84,"height":70,"width":67},"w_gorgon1":{"w":128,"ax":51,"foot":128,"height":77,"width":65},"w_gorgon2":{"w":128,"ax":64,"foot":128,"height":77,"width":65},"w_gorgon3":{"w":128,"ax":55,"foot":128,"height":77,"width":65}};
-Object.assign(newUnits,{"w_wolf_black":{"w":128,"ax":64,"foot":128,"width":78,"height":58},"w_wolf_red":{"w":128,"ax":64,"foot":128,"width":78,"height":58},"w_wolf_white":{"w":128,"ax":64,"foot":128,"width":78,"height":58},"w_satyr1":{"w":128,"ax":61,"foot":128,"width":31,"height":75},"w_satyr2":{"w":128,"ax":56,"foot":128,"width":50,"height":89},"w_satyr3":{"w":128,"ax":63,"foot":128,"width":36,"height":76}});
+Object.assign(newUnits,{"w_wolf_black":{"w":158,"ax":78,"foot":113,"width":75,"height":67},"w_wolf_red":{"w":158,"ax":78,"foot":113,"width":75,"height":67},"w_wolf_white":{"w":158,"ax":78,"foot":113,"width":75,"height":67},"w_satyr1":{"w":128,"ax":61,"foot":128,"width":31,"height":75},"w_satyr2":{"w":128,"ax":56,"foot":128,"width":50,"height":89},"w_satyr3":{"w":128,"ax":63,"foot":128,"width":36,"height":76}});
 for(const [key,name,slot,depths,height,kind] of [
  ["wolf_black","Lobisomem Negro","wolf",[12],43,"slash"],
  ["wolf_red","Lobisomem Rubro","wolf",[13],43,"slash"],
@@ -554,7 +554,7 @@ function resident(id,depth){return residents.get(id+':'+depth)||id}
 // Clearance above the highest wing, tail or weapon frame. The click area is unchanged.
 for(const [id,top] of Object.entries({
  w_centaur:64,w_cerberus:53,w_eye:60,w_watcher:61,w_gargoyle:70,w_harpy:59,w_skeleton:53,
- ...{"w_wolf_black":73,"w_wolf_red":73,"w_wolf_white":73,"w_satyr1":48,"w_satyr2":52,"w_satyr3":48},w_golem:66,w_gorgon1:58,w_gorgon2:58,w_gorgon3:58
+ ...{"w_satyr1":48,"w_satyr2":52,"w_satyr3":48},w_golem:66,w_gorgon1:58,w_gorgon2:58,w_gorgon3:58
 }))MOB_TYPES[id].labelOffset=top;
 
 const villagers=[['alchemist','Alquimista',12,68,46],['blacksmith','Ferreiro',16,72,39],['enchanter','Encantadora',22,68,45]];
@@ -1492,13 +1492,13 @@ const RPBestiary=window.RPBestiary=(()=>{
  }
  Object.assign(packs,additions);
  Object.assign(names,{"w_wolf_black":"Lobisomem Negro","w_wolf_red":"Lobisomem Rubro","w_wolf_white":"Lobisomem Branco","w_satyr1":"Sátiro Esmeralda","w_satyr2":"Sátiro do Eclipse","w_satyr3":"Sátiro Flautista","w_alchemist":"Alquimista","w_blacksmith":"Ferreiro","w_enchanter":"Encantadora"});
- Object.assign(rhythms,{"w_wolf_black":[[0.59,4],[0.46,2],[0.52,3],[0.66,5]],"w_wolf_red":[[0.59,4],[0.46,2],[0.52,3],[0.66,5]],"w_wolf_white":[[0.59,4],[0.46,2],[0.52,3],[0.66,5]],"w_satyr1":[[0.5,3]],"w_satyr2":[[0.76,6]],"w_satyr3":[[0.78,3]]});
- Object.assign(moves,{"w_wolf_black":["Garra frontal","Mordida","Garra ascendente","Bote em corrida"],"w_wolf_red":["Garra frontal","Mordida","Garra ascendente","Bote em corrida"],"w_wolf_white":["Garra frontal","Mordida","Garra ascendente","Bote em corrida"]});
- Object.assign(wake,{"w_wolf_black":["jump",0.62],"w_wolf_red":["jump",0.62],"w_wolf_white":["jump",0.62]});
+ // Os lobisomens Negro, Rubro e Branco usam o sprite do Lobisomem recolorido.
+ for(const id of ["w_wolf_black","w_wolf_red","w_wolf_white"]){rhythms[id]=rhythms.w_wolf;wake[id]=wake.w_wolf}
+ Object.assign(rhythms,{"w_satyr1":[[0.5,3]],"w_satyr2":[[0.76,6]],"w_satyr3":[[0.78,3]]});
 
  Object.assign(packs,OL.restored);
  for(const id of Object.keys(OL.restored))names[id]=MOB_TYPES[id].name;
- const idle={w_wolf:'idlehuman',w_mimic:'appear'};
+ const idle={w_wolf:'idlehuman',w_wolf_black:'idlehuman',w_wolf_red:'idlehuman',w_wolf_white:'idlehuman',w_mimic:'appear'};
  const rest=new WeakMap(),events=new WeakMap(),mirror=new Map();
  const pose=(k,start,dur)=>({k,start,dur});
  const valid=(a,t)=>a&&a.start<=t&&t<a.start+a.dur;
@@ -1570,7 +1570,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   else if(hot&&o.action==='hurt')clip=pose('hurt',o.actionStart??t,o.actionDur||.24);
   else if(hot&&o.action.startsWith('attack')&&!event&&!(o.stun>t))clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
   else if(walk){
-   k=(snake(id)||id.startsWith('w_wolf_'))&&!o.aggro?'walk':a.run?'run':a.flying?'flying':a.move?'move':a.walk?'walk':'idle';
+   k=snake(id)&&!o.aggro?'walk':a.run?'run':a.flying?'flying':a.move?'move':a.walk?'walk':'idle';
    fps=k==='run'?12:k==='flying'?9:id==='huge'?7:10;
   }else if(snake(id)&&o.aggro)k='idle2';
   else if(!actor&&normal&&idle[id]){k=idle[id];freeze=id==='w_mimic'}

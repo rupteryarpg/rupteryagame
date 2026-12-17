@@ -9,11 +9,10 @@ for(const [id,labels] of Object.entries(RPBestiary.moves)){
  if(id.startsWith('w_gorgon'))d.special='Ao perceber o alvo'
 }
 cards.w_eye={idle:'Voo',attack:'Raio ocular · 6 SQMs',hiteffect:'Ao atingir o alvo',projectile:'Raio ocular'};
-const startKeys={glad:'buffsword',viking:'throw',kob:'strongattack',w_wolf:'transformation',w_mimic:'appear',w_demon:'transition',w_dragon:'attack2',w_cyclops:'attack2'};
+const startKeys={glad:'buffsword',viking:'throw',kob:'strongattack',w_wolf:'transformation',w_wolf_black:'transformation',w_wolf_red:'transformation',w_wolf_white:'transformation',w_mimic:'appear',w_demon:'transition',w_dragon:'attack2',w_cyclops:'attack2'};
 const versions={mage:{mage:'Wizard',skel:'Skeleton Mage',mage_bare:'Wizard · sem contorno',skel_bare:'Skeleton Mage · sem contorno'},glad:{glad:'Espada normal',bright:'Encantada',glow:'Com brilho'},viking:{viking:'Original'},kob:{kob:'Com contorno',bare:'Sem contorno'}};
 const sets=RPFull.kits,featured=["w_wolf_black","w_wolf_red","w_wolf_white","w_satyr1","w_satyr2","w_satyr3","w_alchemist","w_blacksmith","w_enchanter","mage"],order=[...new Set([...featured,...Object.keys(names)])];
 for(const id of featured){
- if(id.startsWith('w_wolf_'))cards[id].jump='Ao perceber o alvo';
  if(id.startsWith('w_satyr'))cards[id]={attack:MOB_TYPES[id].skills[0].name,projectile:'Disparo e dissipação'};
 }
 for(const [id,text] of Object.entries({w_alchemist:'Poções',w_blacksmith:'Venda de itens',w_enchanter:'Amuletos'}))cards[id]={idle:'Vila das Ruínas · '+text};
@@ -81,7 +80,6 @@ get('[data-back]').onclick=()=>dialog.close();
 dialog.onclose=()=>cancelAnimationFrame(req);
 dialog.addEventListener('keydown',e=>e.stopPropagation());
 function duration(){
- if(actor.startsWith('w_wolf_')&&key==='jump')return .62;
  const hit=RPBestiary.rhythms[actor]?.[['attack','attack2','attack3','attack4'].indexOf(key)]?.[0];
  return hit||({throw:RPFull.throwTime,special:.38,hiteffect:.22,strongattack:.89,transformation:.6,appear:.72,transition:.28})[key]||sets[id].anims[key].n/({idle:7,idlehuman:7,walk:10,buffsword:18,run:12,attack:16}[key]||13)
 }
@@ -99,7 +97,7 @@ function paint(t){
   const z=key==='arrow'?3:Math.min(4,360/a.w,172/a.h);
   g.drawImage(imgs[id][key],a.w*f,0,a.w,a.h,Math.round(x-a.w*z/2),Math.round(95-a.h*z/2),a.w*z,a.h*z)
  }else{
-  const zoom=actor.startsWith('w_wolf_')?1.56:actor==='w_cerberus'?1.48:Math.min(113/u.height,153/u.foot,207/Math.max(u.ax,u.w-u.ax),31/Math.max(1,a.h-u.foot));
+  const zoom=actor==='w_cerberus'?1.48:Math.min(113/u.height,153/u.foot,207/Math.max(u.ax,u.w-u.ax),31/Math.max(1,a.h-u.foot));
   if(actor==='w_watcher')g.filter='hue-rotate(72deg)';RPFull.draw(g,id,key,f,x,159,zoom,!!u.mirror);g.filter='none'
  }
  if(key==='throw'&&f>=4&&f<10){
