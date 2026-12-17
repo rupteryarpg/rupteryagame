@@ -38,10 +38,13 @@ Tudo passa por [autoridade.sql](src/web/servidor/autoridade.sql), função `jogo
 2. **Recompensa.** `premiar` calcula XP, ouro, nível e saque. O cliente recebe `premios` para mostrar e a ficha nova quando `rev` muda.
 3. **Ações avulsas.** `equipar`, `retirar`, `auto_equipar`, `forjar`, `comprar`, `vender`, `usar`, `pocao`, `comprar_pocao`, `descansar`, `renascer`, `ecos`, `inscrever`, `despertar` e `sala`. A resposta traz `erro` ou a ficha nova.
 4. **Simultâneos.** Cada pedido trava a linha da conta. O segundo só começa quando o primeiro termina.
-5. **Limite.** 120 pedidos por conta a cada 10 segundos. O jogo usa cerca de 50.
+5. **Limite.** Cada conta tem, a cada 10 segundos, 120 pedidos em `rp_jogo` (o jogo usa cerca de 50), 40 em `rp_pixel_party` e 20 em `rp_town_houses`. Pedido recusado também conta em `rp_jogo` e na party: o erro volta como resposta 400, sem desfazer a contagem. Veja `contar_pedido` em [seguranca.sql](src/web/servidor/seguranca.sql).
 6. **Livro-razão.** `livro_razao` registra toda entrada e saída de ouro com saldo antes, valor, saldo depois, hora e IP. Não aceita alteração nem exclusão. O IP é dado pessoal: informe na política de privacidade.
 
 7. **Outros jogadores.** Cada posição vem com o horário do servidor (`t`, `agora`). O cliente guarda uma trilha por jogador e a reproduz com o menor atraso que mantém o movimento contínuo (`track`, `glide`). Golpes e magias dos outros tocam no ponto em que eles aparecem na tela. Um pedido por vez, a cada 120 ms ou mais.
+
+8. **Nomes.** `nomes` liga cada nome a uma conta. Maiúscula, acento, espaço, hífen e a troca de 0 por O ou de 1 e L por I não criam um nome novo. Só valem letras latinas e números. A placa da casa usa o nome guardado no servidor.
+9. **Permissões.** Tabela, sequência e função novas em `public` nascem sem acesso para o navegador. Ao criar uma que o jogo precise usar, ligue o RLS e escreva o `grant` na própria migração.
 
 No cliente, a conversa com o servidor fica em [world-online.js](src/web/world-online.js): `rpc`, `state`, `registerHit`, `progress`, `award`, `doing` e `room`. Cálculos locais de dano são só previsão para a tela.
 

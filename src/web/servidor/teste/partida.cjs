@@ -94,8 +94,15 @@ caso('Eco: o servidor cria, o jogo mostra, a vitória paga',async()=>{
  const t=await tela();assert(t.kills>k);assert(t.bag.some(i=>i.startsWith('eco-gryphon-')),'mochila '+t.bag);await igual()
 })
 let v
+caso('nome de outro jogador é recusado na tela, com a chance de escolher outro',async()=>{
+ v=await j.aba(1);await v.evaluate(()=>0);const entrando=j.entrar(v,'clerig','AUR0RA')
+ await v.waitForFunction(()=>/já é de outro jogador/.test(document.querySelector('#rp-online-msg')?.textContent||''),null,{polling:100})
+ assert.equal(await v.inputValue('#rp-name-input'),'AUR0RA');if(process.env.FOTO)await v.screenshot({path:process.env.FOTO})
+ await v.fill('#rp-name-input','Lumen');await v.press('#rp-name-input','Enter');await entrando
+ await v.waitForFunction(()=>RPWorld.live(),null,{polling:100});assert.equal(await v.evaluate(()=>p.nick),'Lumen')
+})
 caso('o outro jogador anda sem travar na tela',async()=>{
- v=await j.aba(1);await j.entrar(v,'clerig','Lumen');j.rede.atraso=80
+ j.rede.atraso=80
  await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)
  await p.evaluate(()=>place(p,24,24));await v.evaluate(()=>place(p,32,26));await v.waitForTimeout(2500)
  await v.evaluate(()=>{globalThis.__g=[];globalThis.__r=true;const f=()=>{if(!__r)return;const o=RPWorld.peerActors()[0]?.v;if(o)__g.push([performance.now(),o.rx,o.ry]);requestAnimationFrame(f)};f()})

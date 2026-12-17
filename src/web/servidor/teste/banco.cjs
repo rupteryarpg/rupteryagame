@@ -17,7 +17,7 @@ async function criar({autoridade=true,trancar=false,url}={}){
  const criaturas=JSON.parse(ler('criaturas.json'))
  for(const [i,kind,hx,hy,maxhp,cooldown] of criaturas)
   await db.query('insert into rp_pixel_private.olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values($1,$2,$3,$4,$5,$6)',[i,kind,hx,hy,maxhp,cooldown])
- if(autoridade){await db.exec(ler('../autoridade.sql'));await db.exec(ler('../catalogo.sql'))}
+ if(autoridade){await db.exec(ler('../autoridade.sql'));await db.exec(ler('../catalogo.sql'));await db.exec(ler('../seguranca.sql'))}
  if(trancar)await db.exec(ler('../trancar.sql'))
  let fila=Promise.resolve()
  const emFila=db.varias?fn=>fn():fn=>{const r=fila.then(fn,fn);fila=r.catch(()=>{});return r}
@@ -30,8 +30,10 @@ async function criar({autoridade=true,trancar=false,url}={}){
    await tx.query("select set_config('request.jwt.claims',$1,true)",[claims]);await tx.exec('set local role authenticated')
    const nomes=Object.keys(args)
    const r=await tx.query('select public.'+fn+'('+nomes.map((n,i)=>n+'=>$'+(i+1)).join(',')+') r',nomes.map(n=>args[n]!==null&&typeof args[n]==='object'?JSON.stringify(args[n]):args[n]))
-   return r.rows[0].r
-  }))
+   // Recusa devolvida como resposta: a transação é gravada e o jogo recebe o erro.
+   const s=(await tx.query("select current_setting('response.status',true) s")).rows[0].s
+   return {r:r.rows[0].r,s}
+  })).then(({r,s})=>{if(s>=400)throw Error(r.message);return r})
   const lease=crypto.randomUUID()
   return {id,sid,lease,rpc,jogo:(op,payload={})=>rpc('rp_jogo',{op,payload:{lease,...payload}})}
  }

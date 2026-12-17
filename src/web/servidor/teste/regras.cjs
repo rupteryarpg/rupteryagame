@@ -7,10 +7,11 @@ let b
 const P='rp_pixel_private.'
 const heroi=async(u,h)=>(await b.sql(`select data->'characters'->$2 c from ${P}world_accounts where user_id=$1`,[u.id,h]))[0].c
 const mudar=(u,h,o)=>b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text],(data->'characters'->$2)||$3::jsonb),rev=rev+1 where user_id=$1`,[u.id,h,JSON.stringify(o)])
+let contas=0
 async function entrar(h='glad',o){
- const u=await b.usuario();u.h=h;u.n=0
- await u.jogo('join',{class_id:h,nick:'Teste'})
- if(o){await mudar(u,h,o);await u.jogo('join',{class_id:h,nick:'Teste'})}
+ const u=await b.usuario();u.h=h;u.n=0;u.nick='Teste '+(1000+ ++contas)
+ await u.jogo('join',{class_id:h,nick:u.nick})
+ if(o){await mudar(u,h,o);await u.jogo('join',{class_id:h,nick:u.nick})}
  u.x=1040;u.y=784
  u.sync=(extra={})=>u.jogo('sync',{class_id:h,x:u.x,y:u.y,dir:3,level:1000,...extra})
  // usos e golpes vão num pacote numerado, como no jogo
@@ -160,8 +161,8 @@ caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
 })
 caso('vitória sem resposta é paga na próxima entrada',async()=>{
  const u=await entrar('glad',{level:60});await b.sql(`insert into ${P}boss_wins(player,hero,boss,won_at,run) values($1,'glad','w_rider',now(),gen_random_uuid())`,[u.id])
- let r=await u.jogo('join',{class_id:'glad',nick:'Teste'});assert.equal(r.premios[0].criatura,'w_rider');assert.equal(r.state.characters.glad.kills,1)
- r=await u.jogo('join',{class_id:'glad',nick:'Teste'});assert.equal(r.premios.length,0)
+ let r=await u.jogo('join',{class_id:'glad',nick:u.nick});assert.equal(r.premios[0].criatura,'w_rider');assert.equal(r.state.characters.glad.kills,1)
+ r=await u.jogo('join',{class_id:'glad',nick:u.nick});assert.equal(r.premios.length,0)
 })
 caso('livro-razão fecha a conta e não aceita alteração',async()=>{
  const u=await entrar('glad',{gold:500,bag:['ferro-ritual']}),c=alvo('kob')
@@ -185,6 +186,48 @@ caso('limite de pedidos por conta, sem afetar as outras',async()=>{
  assert(barrados>15,'barrados '+barrados);assert((await v.jogo('pocao')).ok)
  await b.sql(`update ${P}ritmo set inicio=now()-interval '11 seconds' where user_id=$1`,[u.id]);await u.sync()
 })
+caso('o limite vale para carregar, party, casas e pedidos recusados',async()=>{
+ const barra=async(fn,teto)=>{let ok=0,barrados=0;for(let i=0;i<teto+15;i++)try{await fn();ok++}catch(e){if(/rapido_demais/.test(e.message))barrados++;else ok++}assert.equal(ok,teto);assert.equal(barrados,15)}
+ const zerar=u=>b.sql(`delete from ${P}ritmo where user_id=$1`,[u.id])
+ const u=await entrar();await zerar(u)
+ await barra(()=>u.jogo('load'),120);await zerar(u)
+ await barra(()=>u.jogo('vender',{lease:crypto.randomUUID(),posicao:0}),120)
+ await barra(()=>u.rpc('rp_pixel_party',{op:'status'}),40);await zerar(u)
+ await barra(()=>u.rpc('rp_pixel_party',{op:'invite',payload:{target:crypto.randomUUID()}}),40)
+ await barra(()=>u.rpc('rp_town_houses',{op:'list'}),20)
+ await zerar(u);assert((await u.sync()).self)
+})
+caso('erro de regra desfaz tudo e chega ao jogo com a mesma mensagem',async()=>{
+ const u=await entrar('glad',{gold:30,bag:[]}),antes=await heroi(u,'glad')
+ await falha(u.jogo('comprar',{lease:crypto.randomUUID(),item:'espada-da-vigilia'}),/^session_replaced$/)
+ await falha(u.rpc('rp_pixel_party',{op:'kick',payload:{target:u.id}}),/^leader_only$/);assert.deepEqual(await heroi(u,'glad'),antes)
+})
+caso('um nome pertence a uma conta, mesmo escrito de outro jeito',async()=>{
+ const dono=await b.usuario(),outro=await b.usuario(),join=(u,nick,c='glad')=>u.jogo('join',{class_id:c,nick})
+ await join(dono,'Olívia Lua');await join(dono,'Olívia Lua','mage');await join(dono,'Segundo Nome','pyro')
+ for(const n of ['Olívia Lua','olivia lua','OLIVIA-LUA','Ol1via_Lua','OliviaLua','segundo nome'])await falha(join(outro,n),/^nome_em_uso$/)
+ for(const n of ['Оlivia Lua','Olivia\u200b Lua','Olivia Lua!','---','a b','<b>oi</b>','N\u00famero\u0301'])await falha(join(outro,n),/^invalid_nickname$/)
+ assert.equal((await b.sql(`select count(*)::int n from ${P}world_accounts where user_id=$1`,[outro.id]))[0].n,0)
+ await join(outro,'Zé 2');await join(dono,'Olívia Lua')
+ const corrida=await Promise.all(Array.from({length:8},async()=>join(await b.usuario(),'Mesmo Nome').then(()=>1,e=>{assert.match(e.message,/nome_em_uso/);return 0})))
+ assert.equal(corrida.reduce((a,v)=>a+v),1)
+ await b.sql('delete from auth.users where id=$1',[dono.id]);await join(outro,'Olivia Lua','mage')
+})
+caso('placa da casa usa o nome do servidor',async()=>{
+ const u=await entrar(),v=await entrar(),casa=(q,op,house)=>q.rpc('rp_town_houses',{op,house,nickname:'Outro Jogador'})
+ let r=await casa(u,'claim',3);assert.equal(r.result,'claimed');assert.deepEqual(r.homes.find(h=>h.id===3),{id:3,nick:u.nick,mine:true})
+ assert.equal((await casa(v,'claim',3)).result,'occupied');assert.equal((await casa(u,'claim',4)).result,'already_owned');assert.equal((await casa(v,'release',3)).result,'not_owner')
+ assert.equal((await casa(u,'release',3)).result,'released');await falha(casa(await b.usuario(),'claim',3),/enter_online_first/)
+})
+caso('tabela e função novas em public nascem fechadas',async()=>{
+ await b.db.exec('create table public.nova(id serial,x text);create function public.nova_f() returns int language sql as $$select 1$$')
+ for(const papel of ['anon','authenticated']){
+  const r=(await b.sql(`select has_table_privilege($1,'public.nova','select,insert,update,delete,truncate') t,has_sequence_privilege($1,'public.nova_id_seq','usage,select,update') s,has_function_privilege($1,'public.nova_f()','execute') f`,[papel]))[0]
+  assert.deepEqual(r,{t:false,s:false,f:false})
+  for(const f of ['contar_pedido(text)','reservar_nome(uuid,text)','chave_nome(text)'])assert.equal((await b.sql(`select has_function_privilege($1,'${P}${f}','execute') f`,[papel]))[0].f,papel==='authenticated'&&f.startsWith('contar'))
+ }
+ await b.db.exec('drop table public.nova;drop function public.nova_f()')
+})
 caso('sessão de outra aba, outro jogador e acesso direto são barrados',async()=>{
  const u=await entrar(),v=await entrar()
  await falha(u.jogo('sync',{class_id:'glad',x:1,y:1,lease:v.lease}),/session_replaced/);await falha(u.jogo('vender',{lease:crypto.randomUUID(),posicao:0}),/session_replaced/)
@@ -200,7 +243,7 @@ caso('entradas antigas: abertas antes de trancar, fechadas depois, e o jogo segu
  }
  const u=await entrar();const c=await heroi(u,'glad')
  await falha(u.rpc('rp_pixel_preview',{op:'save',payload:{state:falso}}),/permission denied/)
- for(const [fn,op,extra] of [['rp_world','save',{class_id:'glad',seq:1,character:{level:900,bag:[],equipment:{}}}],['rp_world','join',{class_id:'glad',nick:'Teste'}],['rp_stellar','sync',{class_id:'glad',x:1040,y:784,hits:[]}],['rp_boss_room','fight',{damage:5000}]])
+ for(const [fn,op,extra] of [['rp_world','save',{class_id:'glad',seq:1,character:{level:900,bag:[],equipment:{}}}],['rp_world','join',{class_id:'glad',nick:u.nick}],['rp_stellar','sync',{class_id:'glad',x:1040,y:784,hits:[]}],['rp_boss_room','fight',{damage:5000}]])
   await falha(u.rpc(fn,{op,payload:{lease:u.lease,...extra}}),/Recarregue a página/)
  const direto=q=>b.db.transaction(async tx=>{await tx.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:u.id,session_id:u.sid})]);await tx.exec('set local role authenticated');await tx.query(q)})
  for(const f of ['world_command','stellar_command','boss_room_command','command'])await falha(direto(`select ${P}${f}('load','{}')`),/permission denied/)

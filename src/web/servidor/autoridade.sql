@@ -2,7 +2,7 @@
 -- O navegador envia o que o jogador tentou fazer (usar, acertar, comprar, vender, equipar) e recebe o resultado.
 -- Nível, XP, ouro, abates, poções, mochila, equipamento, saque, forja, dano, recarga, mana e Ecos são calculados aqui.
 -- Este arquivo só ACRESCENTA. As funções antigas continuam iguais até servidor/trancar.sql.
--- Ordem: autoridade.sql → catalogo.sql → publicar o jogo → trancar.sql. Para voltar: desfazer-autoridade.sql.
+-- Ordem: autoridade.sql → catalogo.sql → seguranca.sql → publicar o jogo → trancar.sql. Para voltar: desfazer-autoridade.sql.
 begin;
 
 -- Cópia de segurança dos personagens antes da mudança.
@@ -327,12 +327,8 @@ begin
   if me is null or sid_in is null or coalesce(auth.jwt()->>'is_anonymous','false')='true'
      or not exists(select from auth.sessions s where s.id::text=sid_in and s.user_id=me) then raise exception 'authentication_required'; end if;
   if op is null or payload is null or jsonb_typeof(payload)<>'object' or octet_length(payload::text)>65536 then raise exception 'invalid_payload'; end if;
+  -- O limite de pedidos fica em public.rp_jogo (seguranca.sql).
   if op='load' then return rp_pixel_private.world_command('load'); end if;
-  -- A conta que passa do limite espera a janela virar. A trava da linha também põe em fila os pedidos simultâneos da mesma conta.
-  insert into rp_pixel_private.ritmo as q(user_id,inicio,pedidos) values(me,t,1) on conflict(user_id) do update
-    set inicio=case when q.inicio<t-interval '10 seconds' then t else q.inicio end,pedidos=case when q.inicio<t-interval '10 seconds' then 1 else q.pedidos+1 end
-    returning pedidos into n;
-  if n>120 then raise exception 'rapido_demais'; end if;
   tab:=(payload->>'lease')::uuid;
   -- Mesma ordem de travas de world_command. Evita que dois jogadores esperem um pelo outro.
   if op in('join','sync','leave','team','hit','respawn') then perform pg_advisory_xact_lock(89263452); end if;
@@ -340,6 +336,7 @@ begin
   if op='join' then
     res:=rp_pixel_private.world_command('join',payload);
     select * into conta from rp_pixel_private.world_accounts where user_id=me for update;
+    perform rp_pixel_private.reservar_nome(me,conta.data->>'nick');
     ch:=conta.active; c:=conta.data->'characters'->ch;
     c:=c||jsonb_build_object('level',rp_pixel_private.inteiro(c->>'level',1,1000,1));
     c:=c||jsonb_build_object('xp',rp_pixel_private.inteiro(c->>'xp',0,rp_pixel_private.proximo_nivel((c->>'level')::int)-1,0),
@@ -641,7 +638,7 @@ begin
 end $$;
 
 create or replace function public.rp_jogo(op text,payload jsonb default '{}') returns jsonb
-language sql set search_path to '' as $$ select rp_pixel_private.jogo_command(op,payload) $$;
+language sql set search_path to '' as $$ select rp_pixel_private.jogo_command(op,payload) $$; -- seguranca.sql acrescenta o limite de pedidos
 
 -- Só a entrada única é chamável, e só por quem está logado.
 revoke all on function rp_pixel_private.inteiro(text,bigint,bigint,bigint),rp_pixel_private.proximo_nivel(int),rp_pixel_private.abrir_bolsa(jsonb,text,int),

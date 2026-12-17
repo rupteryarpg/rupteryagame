@@ -25,4 +25,8 @@ const start = files.filter(f => /\.(js|css)$/.test(f)).reduce((n, f) => n + fs.s
 assert(start < 2.6e6, 'O código inicial passou de 2,6 MB')
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
+// Nenhum outro site pode exibir o jogo dentro dele
+const gerais = Object.fromEntries(config.headers.find(h => h.source === '/(.*)').headers.map(h => [h.key, h.value]))
+assert.equal(gerais['X-Frame-Options'], 'SAMEORIGIN')
+assert.equal(gerais['Content-Security-Policy'], "frame-ancestors 'self'")
 console.log('Site dividido OK ·', files.length, 'arquivos ·', links, 'endereços conferidos · código', (start / 1e6).toFixed(2), 'MB')

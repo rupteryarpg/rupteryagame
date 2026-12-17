@@ -87,7 +87,7 @@ function promptEntry(text){
  nameForm.hidden=false;swap.hidden=online;
  $id('rp-connected').hidden=true;msg(text);$id('rp-lobby').inert=true;
  const field=$id('rp-name-input');
- field.value=label(desired.c);
+ field.value=label(desired.c)||field.value;
  queueMicrotask(()=>field.focus({preventScroll:true}));
 }
 function hideEntry(){
@@ -103,7 +103,7 @@ function lock(v){
  if(!v&&online)display()
 }
 function friendly(e){
- return ({'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme o e-mail antes de entrar.','User already registered':'Este e-mail já tem uma conta.','Failed to fetch':'Sem conexão com o servidor. Tente novamente.',authentication_required:'Entre novamente na sua conta.',invalid_nickname:'Escolha um nome com 3 a 18 caracteres.',team_locked_in_combat:'Aguarde 10 segundos fora do combate para trocar de classe.',legacy_class:'Escolha uma classe disponível.',session_replaced:'Outra aba assumiu a sessão.'})[e.message]||e.message
+ return ({'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme o e-mail antes de entrar.','User already registered':'Este e-mail já tem uma conta.','Failed to fetch':'Sem conexão com o servidor. Tente novamente.',authentication_required:'Entre novamente na sua conta.',invalid_nickname:'Escolha um nome com 3 a 18 letras ou números, sem símbolos.',nome_em_uso:'Este nome já é de outro jogador. Escolha outro.',rapido_demais:'Muitos pedidos seguidos. Aguarde alguns segundos.',team_locked_in_combat:'Aguarde 10 segundos fora do combate para trocar de classe.',legacy_class:'Escolha uma classe disponível.',session_replaced:'Outra aba assumiu a sessão.'})[e.message]||e.message
 }
 function forget(){
  store(null);try{localStorage.removeItem(guest)}catch{}
@@ -166,7 +166,8 @@ async function play(c,skin,go){
 }
 async function join(nick){
  const {c,skin,go}=desired;
- nick=nick.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,18);
+ // Mesma regra do servidor (reservar_nome): letras latinas, números, espaço, _ e -.
+ nick=nick.normalize('NFC').replace(/[^A-Za-zÀ-ÖØ-öø-ÿ0-9 _-]/g,'').trim().slice(0,18).trim();
  if(nick.length<3)throw Error('invalid_nickname');
  msg('Entrando em Rupterya…');
  if(online){Salas.reset();if(busy)await waitForTick()}
@@ -377,7 +378,7 @@ document.head.append(partyStyle);
 const partyBox=document.createElement('section');partyBox.id='rp-party';partyBox.innerHTML='<b>Party (4 jogadores)</b><div id="rp-party-status"></div><div id="rp-party-members"></div><div id="rp-party-invite"></div><div id="rp-party-out"></div><button id="rp-party-send" type="button">Convidar alvo</button><button id="rp-party-leave" type="button">Sair da party</button>';
 $id('rp-connected').append(partyBox);
 let partyState=null,partyBusy=false,lastInvite='',partySignature='';
-const errors={enter_online_first:'Entre no mundo primeiro.',target_offline:'Jogador offline.',already_in_party:'Jogador já está em uma party.',leader_only:'Somente o líder pode convidar ou remover.',party_full:'Party cheia.',invite_pending:'Este jogador já tem um convite.',invite_expired:'Convite expirado.',leader_offline:'Líder offline.'};
+const errors={enter_online_first:'Entre no mundo primeiro.',target_offline:'Jogador offline.',already_in_party:'Jogador já está em uma party.',leader_only:'Somente o líder pode convidar ou remover.',party_full:'Party cheia.',invite_pending:'Este jogador já tem um convite.',invite_expired:'Convite expirado.',leader_offline:'Líder offline.',rapido_demais:'Muitos pedidos seguidos. Aguarde alguns segundos.'};
 function isPartyMember(id){return !!id&&!!partyState?.members?.some(m=>m.id===id)}
 function refreshPartyControls(){const send=$id('rp-party-send');if(!send)return;send.disabled=!online||!chosen||isPartyMember(chosen)||(!!partyState?.party_id&&partyState.leader!==self?.id);$id('rp-party-leave').hidden=!partyState?.party_id;}
 async function partyRequest(op,payload={}){

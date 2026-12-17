@@ -7,7 +7,7 @@ const [,,JOG='24',SEG='10']=process.argv,P='rp_pixel_private.'
  const b=await criar({url:process.env.RP_PG_URL})
  const erros=[],mudar=(u,h,o)=>b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text],(data->'characters'->$2)||$3::jsonb),rev=rev+1 where user_id=$1`,[u.id,h,JSON.stringify(o)])
  const ficha=async(u,h)=>(await b.sql(`select data->'characters'->$2 c from ${P}world_accounts where user_id=$1`,[u.id,h]))[0].c
- async function novo(h,o){const u=await b.usuario();u.h=h;u.n=0;await u.jogo('join',{class_id:h,nick:'Teste'});await mudar(u,h,o);await u.jogo('join',{class_id:h,nick:'Teste'})
+ let contas=0;async function novo(h,o){const u=await b.usuario();u.h=h;u.n=0;u.nick='Teste '+(1000+ ++contas);await u.jogo('join',{class_id:h,nick:u.nick});await mudar(u,h,o);await u.jogo('join',{class_id:h,nick:u.nick})
   u.sync=e=>u.jogo('sync',{class_id:h,x:u.x??1040,y:u.y??784,dir:3,...e});await u.sync();return u}
  // 1. Quarenta pedidos iguais no mesmo instante, com saldo ou item para um só.
  const juntos=(n,fn)=>Promise.all(Array.from({length:n},()=>fn().catch(e=>({falha:e.message}))))

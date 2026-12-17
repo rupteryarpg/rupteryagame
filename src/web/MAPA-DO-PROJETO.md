@@ -233,6 +233,7 @@ O repositório contém o **cliente**. A produção do servidor é administrada s
 | Perfil | [world-profile.js](world-profile.js) → `window.rpAccount`, `load`, `update`. O servidor guarda cada ação, não existe mais salvamento pelo navegador. Os ramos `Armory.dev` e `RP_LOCAL` tratam modos locais. |
 | Mundo e combate | RPC `rp_jogo` recebe `op` e `payload`. Procure `state`, `tick`, `apply`, `registerHit`, `progress`, `award`, `doing`, `room`, `mirror` e `worldState`. Por dentro, o banco ainda usa `world_command`, `stellar_command` e `boss_room_command`, que não são mais chamáveis de fora. Operações e regras em [ARCHITECTURE.md](../../ARCHITECTURE.md). |
 | Grupos e imóveis | RPCs `rp_pixel_party` e `rp_town_houses`. Veja `partyRequest`, `drawParty`, `rpHomes.send` e `homeState`. |
+| Nomes, limites e permissões | [servidor/seguranca.sql](servidor/seguranca.sql): `reservar_nome`, `chave_nome`, `contar_pedido`, `placa_da_casa`. O `join` do cliente filtra os mesmos caracteres. |
 
 **Ao mexer em movimento, combate ou mapa compartilhado**, confira a versão vigente de `rp_pixel_private.world_command`, `olimpo_safe`, `olimpo_spawns` e `olimpo_shares` no Supabase. Na integração inicial foram validados 234 spawns e 27 travessias direcionadas, contando os tiles da estrada. A posição vertical global usa `yLocal + idDoPiso * 64`. O centro de uma casa em pixels é `(x * 32 + 16, yGlobal * 32 + 16)`. Compare origem e destino com a validação do servidor se o personagem for reposicionado ao trocar de andar.
 
