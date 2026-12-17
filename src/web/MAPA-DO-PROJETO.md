@@ -125,7 +125,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 
 ### Elites e Poeira Estelar
 
-- Os monstros comuns das hunts podem renascer como elites em qualquer nível. Isso independe do sorteio dos Ecos. [elites.js](elites.js) controla os multiplicadores, o anel, o alerta a até 10 SQMs, o ouro e o limite do loot. O nível do monstro limita o valor do equipamento disponível em áreas fáceis.
+- Os monstros comuns das hunts podem renascer como elites em qualquer nível. Isso independe do sorteio dos Ecos. [elites.js](elites.js) controla os multiplicadores, o contorno do sprite na cor do grau (sem anel no chão), o alerta a até 10 SQMs, o ouro e o limite do loot. O nível do monstro limita o valor do equipamento disponível em áreas fáceis.
 - [servidor/estrelas.sql](servidor/estrelas.sql) contém a migração aplicada no Supabase. O servidor sorteia um grau por índice de spawn e geração. A sincronização via `rp_jogo` reaproveita `world_command`, acrescenta o grau no índice 9 da tupla de cada criatura e credita a Poeira por personagem ao consumir a recompensa de abate. Ajuste a distribuição local junto com a função SQL `elite_grade` e os valores de Poeira em `stellar_command`.
 - **Equipar → Poeira Estelar** abre o painel de [estrelas.js](estrelas.js). Cada escolha ou troca de passiva custa 10 de Poeira. O despertar gratuito leva uma peça Eco de 25% a 100% por uma hora e libera a próxima ativação 24 horas após o início. A janela usa o relógio do servidor. O prazo continua correndo com o jogo fechado.
 - O perfil mantém os IDs originais e o campo `starKeys` acompanha cada exemplar entre equipamentos, mochila e forja. A carteira privada guarda saldo, passivas e recarga. O cliente usa `status`, `inscribe` e `awaken` com a sessão ativa.
