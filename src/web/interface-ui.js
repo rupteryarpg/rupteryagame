@@ -9,25 +9,31 @@ const salva=()=>{try{localStorage.setItem(SAVE,JSON.stringify(cfg))}catch{}};
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
 const desk=()=>body.classList.contains('rp-moba')&&!body.classList.contains('rp-touch');
 
-// Battle Log dentro do Analisador: a lista de monstros muda de lugar enquanto o Analisador está aberto.
-let secao=null;
+// Battle Log junto do Analisador: com o Analisador aberto a lista vai para dentro dele;
+// fechado, vai para baixo do resumo da hunt (XP/h). Fora da hunt volta para a janela própria.
+let secao=null,secaoResumo=null;
+function cabeca(id){
+ const s=el('div','rp-bl-sec');s.id=id;
+ const h=el('h4');const t=el('span','','Battle Log');const prox=el('button','','Tab ›');prox.type='button';prox.title='Próximo alvo';
+ prox.onclick=()=>$('bl-next')?.click();h.append(t,prox);s.append(h);return s;
+}
 function battle(){
- const hunt=$('rp-hunt'),box=$('battle-log'),list=$('bl-list'),corpo=$('rp-hunt-body');
+ const hunt=$('rp-hunt'),box=$('battle-log'),list=$('bl-list'),corpo=$('rp-hunt-body'),meter=$('kt-meter');
  if(!hunt||!box||!list||!corpo)return;
  if(!secao){
-  secao=el('div');secao.id='rp-hunt-bl';
-  const h=el('h4');const t=el('span','','Battle Log');const prox=el('button','','Tab ›');prox.type='button';prox.title='Próximo alvo';
-  prox.onclick=()=>$('bl-next')?.click();h.append(t,prox);secao.append(h);
-  new MutationObserver(battle).observe(box,{attributes:true,attributeFilter:['hidden']});
-  new MutationObserver(battle).observe(hunt,{attributes:true,attributeFilter:['hidden']});
+  secao=cabeca('rp-hunt-bl');
+  const olha=n=>n&&new MutationObserver(battle).observe(n,{attributes:true,attributeFilter:['hidden']});
+  olha(box);olha(hunt);olha(meter);
  }
+ if(meter&&!secaoResumo){secaoResumo=cabeca('rp-meter-bl');meter.append(secaoResumo)}
  if(secao.parentElement!==corpo||corpo.firstElementChild!==secao)corpo.prepend(secao);
- const dentro=cfg.bl&&desk()&&!hunt.hidden;
- if(dentro&&list.parentElement!==secao)secao.append(list);
- else if(!dentro&&list.parentElement!==box)box.append(list);
- body.classList.toggle('rp-bl-dentro',dentro);
- secao.hidden=!dentro;
- secao.classList.toggle('rp-bl-vazio',box.hidden);
+ if(secaoResumo&&secaoResumo.parentElement!==meter)meter.append(secaoResumo);
+ const pode=cfg.bl&&desk();
+ const alvo=pode&&!hunt.hidden?secao:pode&&meter&&!meter.hidden&&secaoResumo?secaoResumo:box;
+ if(list.parentElement!==alvo)alvo.append(list);
+ body.classList.toggle('rp-bl-dentro',alvo!==box);
+ meter?.classList.toggle('rp-com-bl',alvo===secaoResumo);
+ for(const s of [secao,secaoResumo]){if(!s)continue;s.hidden=s!==alvo;s.classList.toggle('rp-bl-vazio',box.hidden)}
 }
 
 // Botões do painel de ações (Gold, Abates, Equipar, Auto farm...) que o jogador quer ver.
