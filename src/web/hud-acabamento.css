@@ -1,0 +1,61 @@
+/* Acabamento da HUD: molduras no estilo da tela de seleção de personagem (verde escuro, filete dourado duplo e cantoneiras),
+   números na fonte Jersey do jogo e convite de party na tela. Só muda aparência; posição e tamanho ficam nos arquivos de cada painel. */
+:root{--hud-ouro:#c9a15e;--hud-ouro-claro:#ecd08f;--hud-ouro-escuro:#6f5a36;--hud-fundo:#13211c;--hud-fundo2:#0b1411;--hud-texto:#efe3c4;
+ --hud-cantos:linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) left 2px top 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) left 2px top 2px/2px 8px no-repeat,
+  linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) right 2px top 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) right 2px top 2px/2px 8px no-repeat,
+  linear-gradient(var(--hud-ouro),var(--hud-ouro)) left 2px bottom 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro),var(--hud-ouro)) left 2px bottom 2px/2px 8px no-repeat,
+  linear-gradient(var(--hud-ouro),var(--hud-ouro)) right 2px bottom 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro),var(--hud-ouro)) right 2px bottom 2px/2px 8px no-repeat;
+ --hud-moldura:inset 0 0 0 1px #0a120f,inset 0 0 0 2px var(--hud-ouro-escuro),inset 0 1px 0 3px #ffffff0d,0 6px 16px #000a}
+
+/* Os números de SQM que mudavam ao andar saem da tela. */
+#mapCoords,.mapcoords{display:none!important}
+
+/* Moldura comum dos painéis. */
+html body.rp-moba .rp-player,html body.rp-moba .coins,html body.rp-moba #kt-meter,html body.rp-moba #battle-log,html body.rp-moba .area-tag{
+ background:var(--hud-cantos),linear-gradient(165deg,#1d3028f4,var(--hud-fundo2) 78%);border:1px solid var(--hud-ouro);border-radius:4px;box-shadow:var(--hud-moldura);color:var(--hud-texto)}
+
+/* Nome da área: faixa com título serifado, como na seleção de personagem. */
+html body.rp-moba .area-tag{padding:5px 12px 5px 22px;font:700 10px/1.2 Georgia,'Times New Roman',serif;letter-spacing:1.6px;color:var(--hud-ouro-claro);text-shadow:0 1px 0 #000;
+ background:linear-gradient(45deg,transparent 3px,var(--hud-ouro) 3px,var(--hud-ouro) 5px,transparent 5px) 8px 50%/8px 8px no-repeat,linear-gradient(-45deg,transparent 3px,var(--hud-ouro) 3px,var(--hud-ouro) 5px,transparent 5px) 8px 50%/8px 8px no-repeat,var(--hud-cantos),linear-gradient(165deg,#1d3028f4,var(--hud-fundo2) 78%)}
+
+/* Painel do personagem. */
+html body.rp-moba .rp-player{border-radius:5px;padding:9px}
+html body.rp-moba .rp-avatar{border-color:var(--hud-ouro-claro);box-shadow:0 0 0 3px #3b301d,0 0 0 4px var(--hud-ouro),inset 0 0 0 2px #2a2216,0 3px 8px #000a}
+
+/* Medidor de caça e registro de batalha. */
+html body.rp-moba #kt-meter{padding:8px 10px}
+html body.rp-moba #kt-meter header,html body.rp-moba #kt-meter b:first-child{font-family:Georgia,'Times New Roman',serif;letter-spacing:1px;color:var(--hud-ouro-claro)}
+html body.rp-moba #battle-log{padding:5px}
+
+/* Ouro, abates e poções: números na fonte do jogo, cada um numa pastilha. */
+html body.rp-moba .coins{padding:8px;gap:5px 6px}
+html body.rp-moba .coins>span{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid #4d4128;border-radius:3px;background:#0a120fcc;color:#cdbf98;font-size:10px;line-height:1}
+html body.rp-moba .coins>span strong{font:18px/1 Jersey,monospace;color:var(--hud-ouro-claro);text-shadow:0 1px 0 #000;font-variant-numeric:tabular-nums}
+html body.rp-moba .coins button{background:linear-gradient(#2c3c31,#18231e);border:1px solid var(--hud-ouro-escuro);box-shadow:inset 0 1px 0 #ffffff14,inset 0 -1px 0 #0006;color:#ecdcb6}
+html body.rp-moba .coins button:hover{border-color:var(--hud-ouro);color:#fff3d2}
+
+/* Barra do topo: botões com o mesmo filete. */
+html body.rp-moba .top{background:linear-gradient(#24372e,#121c18);border-bottom:2px solid var(--hud-ouro);box-shadow:0 1px 0 #000,0 3px 10px #0007}
+html body.rp-moba .topright button{background:linear-gradient(#223229,#141e1a);border-color:var(--hud-ouro-escuro);box-shadow:inset 0 1px 0 #ffffff12}
+html body.rp-moba .topright button:hover:not(:disabled){border-color:var(--hud-ouro);color:#fff3d2}
+
+/* Convite de party na tela. */
+#rp-party-pop{position:fixed;z-index:70;top:68px;left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));display:grid;justify-items:center;gap:4px;padding:14px 16px 12px;text-align:center;
+ background:var(--hud-cantos),linear-gradient(165deg,#22372ef8,#0c1613f8 80%);border:1px solid var(--hud-ouro);border-radius:5px;box-shadow:var(--hud-moldura),0 0 0 4px #0b120f99;color:var(--hud-texto);font:13px/1.3 system-ui,sans-serif;animation:rp-pop-in .25s ease-out}
+#rp-party-pop[hidden]{display:none}
+#rp-party-pop small{font:700 10px/1 Georgia,'Times New Roman',serif;letter-spacing:2px;text-transform:uppercase;color:var(--hud-ouro)}
+#rp-party-pop b{font:24px/1 Jersey,monospace;color:var(--hud-ouro-claro);text-shadow:0 2px 0 #000;overflow-wrap:anywhere}
+#rp-party-pop i{display:block;width:100%;height:4px;margin:6px 0 4px;background:#0a120f;border:1px solid #4d4128}
+#rp-party-pop em{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8e7346,var(--hud-ouro-claro))}
+#rp-party-pop div{display:flex;gap:8px}
+#rp-party-pop button{min-width:104px;min-height:32px;padding:5px 12px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:linear-gradient(#2c3c31,#18231e);color:#ecdcb6;font:600 12px system-ui,sans-serif;cursor:pointer}
+#rp-party-pop button.ok{border-color:var(--hud-ouro);background:linear-gradient(#5a7a43,#344c29);color:#fff6da}
+#rp-party-pop button:hover{filter:brightness(1.15)}
+#rp-party-toast{position:fixed;z-index:69;top:68px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none}
+#rp-party-pop:not([hidden])~#rp-party-toast{top:200px}
+#rp-party-toast p{margin:0;padding:7px 14px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:#0f1a16f2;box-shadow:0 4px 12px #0009;color:var(--hud-texto);font:12px system-ui,sans-serif;transition:opacity .4s,transform .4s;animation:rp-pop-in .2s ease-out}
+#rp-party-toast p.fora{opacity:0;transform:translateY(-6px)}
+@keyframes rp-pop-in{from{opacity:0;transform:translate(-50%,-8px)}}
+#rp-party-toast p{animation-name:rp-toast-in}@keyframes rp-toast-in{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){#rp-party-pop,#rp-party-toast p{animation:none}}
+body.rp-touch #rp-party-pop,body.rp-touch #rp-party-toast{top:44px}
