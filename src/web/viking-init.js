@@ -1,0 +1,1 @@
+window.RPViking&&RPViking.lateInstall()

@@ -1,0 +1,1 @@
+document.addEventListener('contextmenu',function(e){if(!e.target.closest?.('input,textarea,select,[contenteditable="true"],a[href]'))e.preventDefault();},{capture:true});

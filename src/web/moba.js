@@ -4,19 +4,28 @@ const $=id=>document.getElementById(id), make=(tag,cls)=>{const el=document.crea
 const root=document.body, arena=document.querySelector('.arena-panel'),view=$('view'),hud=document.querySelector('.hud'),skills=$('skills'),coins=document.querySelector('.coins'),top=document.querySelector('.topright');
 if(!arena||!view||!hud||!skills||!top)return;root.classList.add('rp-moba');
 const details={
+ pyro:[["Orbe de fogo","Projétil flamejante de até 3 SQMs.","arrow","#ffab57"],["Bola de fogo","Projétil explosivo: 205% do dano base.","burst","#ff793e"],["Passo de brasas","Recua até 2 SQMs com proteção breve.","dash","#ffa34c"],["Inferno","Explosão de fogo de 275% do dano base em torno do conjurador, até 3 SQMs.","burst","#ff5939"]],
+ dwarf:[["Machado duplo","Corte frontal.","axe","#f4b66e"],["Fende-rocha","Golpe em cone.","axe","#f4b66e"],["Avanço da forja","Protege e provoca.","dash","#e8b07c"],["Pele de granito","Redução de dano e cura.","wall","#c4dfe7"]],
+ mage:[['Orbe arcano','Lança um orbe a até 3 SQMs.','arrow','#c5a4ff'],['Raio arcano','Projétil com 205% do dano base.','arrow','#9adaff'],['Passo astral','Recua até 2 SQMs e reduz o dano recebido por 1,2 s.','dash','#acb6ff'],['Nova arcana','Causa 275% do dano base em até 3 SQMs ao redor do alvo.','rain','#efadff']],
  glad:[['Corte de espada','Ataque corpo a corpo.','sword','#d7a15b'],['Corte feroz','Golpe forte de espada: 195% do dano base.','slash','#f2ad50'],['Guarda','Reduz o dano recebido durante 4 s.','shield','#7ec6ae'],['Fúria','Atinge inimigos em até 3 SQMs, com 275% do dano base.','burst','#ed7550']],
  cent:[['Espada e escudo','Ataque corpo a corpo.','sword','#a6b9c7'],['Golpe de escudo','195% do dano base e atordoamento por 1,3 s.','shield','#a6bdd8'],['Muralha','Reduz o dano recebido durante 4 s.','wall','#85bec4'],['Legião','Dano em área de 275% e proteção por 3 s.','burst','#dcc46d']],
- arch:[['Disparo','Ataque à distância, até 6 SQMs.','arrow','#c6d994'],['Flecha pesada','Dispara uma flecha com 205% do dano base.','arrow','#e9c966'],['Recuo','Recua até 2 SQMs e recebe proteção breve.','dash','#81c4e7'],['Chuva de flechas','Ataca inimigos em até 3 SQMs em torno do alvo.','rain','#7acb9e']],
- hammer:[['Martelo pesado','Ataque corpo a corpo.','hammer','#d2b795'],['Impacto','Atinge inimigos em até 2 SQMs: 185% do dano base.','hammer','#f2ac6b'],['Ímpeto','Aumenta o dano do ataque basico em 35% por 5 s.','burst','#ed9d57'],['Terremoto','Dano em área de 275% em até 3 SQMs.','crack','#e5a75a']],
+ arch:[['Disparo','Ataque à distância, até 7 SQMs.','arrow','#c6d994'],['Flecha pesada','Dispara uma flecha com 205% do dano base.','arrow','#e9c966'],['Recuo','Recua até 2 SQMs e recebe proteção breve.','dash','#81c4e7'],['Chuva de flechas','Ataca inimigos em até 3 SQMs em torno do alvo.','rain','#7acb9e']],
+ viking:[['Corte de machado','Ataque corpo a corpo.','hammer','#d2b795'],['Runa da Força','Os próximos 3 ataques básicos causam +70% de dano (10 s).','burst','#f2c45a'],['Frenesi','+45% de velocidade de ataque por 6 s.','dash','#ef8a47'],['Machado arremessado','Arremessa o machado em linha reta até 5 SQMs: 240% do dano base em cada inimigo da linha. F: Fúria do Berserker com 50% de vida ou menos.','hammer','#c9d3d8']],
  lance:[['Lança','Ataque corpo a corpo de até 2 SQMs.','spear','#b7cbd7'],['Estocada','Ataque concentrado, 195% do dano base.','spear','#e2bc6d'],['Investida','Avança até 2 SQMs e recebe proteção breve.','dash','#8fd6c4'],['Falange','Dano em área de 275% em até 3 SQMs.','rain','#d9bc73']],
  pal:[['Espada sagrada','Ataque corpo a corpo.','sword','#f3d575'],['Golpe sagrado','195% do dano base e atordoamento por 1,3 s.','slash','#ffdc76'],['Bênção','Recupera até 45 HP e reduz o dano recebido por 4 s.','heal','#99dbab'],['Julgamento','Dano em área de 275% e proteção por 3 s.','holy','#f8da7e']],
  sam:[['Katana','Corte de katana, alcance de 1 SQM.','sword','#a5dfff'],['Iaijutsu duplo','Dois cortes de 95% do dano base, até 2 SQMs à frente.','slash','#98e0ff'],['Corrida veloz','Avança até 3 SQMs na direção escolhida.','dash','#7bbce7'],['Ruptura da terra','Rasga até 5 SQMs à frente, com 315% do dano base.','crack','#b597ee']]
 };
 const names=['space','q','e','r','h'], costs={q:15,e:22,r:40}, cds={q:3.8,e:7,r:13};
-const portraits={glad:[41,33,18],cent:[39,38,18],arch:[37,36,18],hammer:[43,26,21],lance:[59,29,20],pal:[44,33,20],sam:[37,46,20]};
-const classColors={glad:'#c09158',cent:'#9eacb7',arch:'#9cb67c',hammer:'#c18c56',lance:'#7ab5bd',pal:'#dfb858',sam:'#8caacb'};
+const portraits={glad:[41,33,18],cent:[39,38,18],arch:[37,36,18],viking:[33,20,27],lance:[59,29,20],pal:[44,33,20],sam:[37,46,20]};
+const classColors={pyro:'#ff8a46',dwarf:'#c8ad7a',mage:'#b595ff',glad:'#c09158',cent:'#9eacb7',arch:'#9cb67c',viking:'#c18c56',lance:'#7ab5bd',pal:'#dfb858',sam:'#8caacb'};
 function canvas(w,h=w){let c=make('canvas');c.width=w;c.height=h;c.getContext('2d').imageSmoothingEnabled=false;return c;}
-function portrait(c,out){const im=imgs[c.id]?.idle;if(!im?.complete||!im.naturalWidth)return;const cx=out.getContext('2d'),[x,y,z]=portraits[c.id]||[30,30,22];cx.clearRect(0,0,out.width,out.height);cx.imageSmoothingEnabled=false;cx.drawImage(im,x,y,z,z,0,0,out.width,out.height);}
+function portrait(c,out){
+ const cx=out.getContext('2d');cx.clearRect(0,0,out.width,out.height);
+ if(!RPFull.enabled(c.id))return;
+ const id=c.id==='mage'&&costumes.mage==='skel'?'skel':c.id;const im=imgs[id]?.idle;if(!im?.naturalWidth)return;
+ const [x,y,z]=RAW[id]?.portrait||(c.id==='glad'?[43,45,26]:c.id==='dwarf'?[48,20,34]:[36,17,29]);
+ cx.imageSmoothingEnabled=false;cx.drawImage(im,x,y,z,z,0,0,out.width,out.height)
+}
 function framed(c,cls){const f=make('div','rp-frame '+(cls||''));f.style.setProperty('--rp-accent',classColors[c.id]||'#c3a16d');const ca=canvas(64);f.append(ca);portrait(c,ca);return f;}
 function icon(c,k){if(c.id==='sam'&&k!=='h'&&typeof samIcon==='function'){const ca=samIcon(k);ca.className='rp-glyph';return ca;}
  const n=k==='h'?['','', 'potion','#75d39a']:details[c.id][names.indexOf(k)],type=n[2],color=n[3],ca=canvas(48),cx=ca.getContext('2d');ca.className='rp-glyph';const fill=(x,y,w,h,s)=>{cx.fillStyle=s;cx.fillRect(x,y,w,h);};const poly=(arr,s)=>{cx.beginPath();arr.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.fillStyle=s;cx.fill();};const line=(arr,s,w=2)=>{cx.beginPath();arr.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.strokeStyle=s;cx.lineWidth=w;cx.stroke();};
@@ -26,6 +35,7 @@ function icon(c,k){if(c.id==='sam'&&k!=='h'&&typeof samIcon==='function'){const 
  if(type==='sword'||type==='slash'){blade(18,31,32);if(type==='slash'){arc(22,24,18,-1.5,1.0,color+'77',7);arc(22,24,18,-1.5,1.0,color,3);arc(22,24,19,-1.3,.7,'#fff3d4',1.5);}}
  else if(type==='shield'||type==='wall'){const shield=(x,y,w,h)=>{poly([[x,y],[x+w/2,y-4],[x+w,y],[x+w-2,y+h*.63],[x+w/2,y+h],[x+2,y+h*.63]],'#1a2325');poly([[x+2,y+2],[x+w/2,y-1],[x+w-2,y+2],[x+w-4,y+h*.6],[x+w/2,y+h-3],[x+4,y+h*.6]],'#aa8f59');poly([[x+5,y+4],[x+w/2,y+2],[x+w-5,y+4],[x+w-7,y+h*.57],[x+w/2,y+h-6],[x+7,y+h*.57]],color);fill(x+w/2-1,y+3,2,h-10,'#f1e6be');fill(x+6,y+11,w-12,2,'#f1e6be');};if(type==='wall'){shield(4,14,18,22);shield(26,14,18,22);shield(15,9,18,31);}else shield(9,9,30,34);}
  else if(type==='spear'||type==='arrow'||type==='rain'){function shaft(x,y,rot,kind){cx.save();cx.translate(x,y);cx.rotate(rot);fill(-1,-15,2,31,'#bc8e59');fill(-1,-15,1,31,'#ead6aa');poly([[-4,-12],[0,-23],[4,-12],[0,-14]],'#e2e7e2');fill(-1,-20,1,8,'#ffffff');if(kind!=='spear'){poly([[-1,11],[-5,16],[-5,20],[-1,16],[1,16],[5,20],[5,16],[1,11]],color);}cx.restore();}if(type==='rain'){shaft(12,22,.42,'arrow');shaft(26,25,.42,'arrow');shaft(39,21,.42,'arrow');}else{shaft(24,27,.73,type);if(type==='arrow')arc(9,31,20,-1.4,-.25,color,2);}}
+ else if(type==='axe'){cx.imageSmoothingEnabled=false;cx.drawImage(imgs.dwarf.idle,70,24,25,29,7,4,34,40)}
  else if(type==='hammer'){cx.save();cx.translate(22,26);cx.rotate(.67);fill(-3,-7,6,27,'#754c2e');fill(-2,-7,2,27,'#d8b77c');fill(-14,-19,28,17,'#25292c');fill(-12,-17,24,13,'#7f8c94');fill(-12,-17,24,4,'#d9e3e3');fill(-12,-8,24,4,'#52606a');fill(-3,-16,6,11,color);cx.restore();arc(23,34,16,.1,2.9,color,2);}
  else if(type==='dash'){for(let i=0;i<3;i++){let x=6+i*8;poly([[x,10],[x+10,10],[x+22,24],[x+10,38],[x,38],[x+12,24]],i===2?'#f0fff2':i===1?color:color+'77');}line([[3,8],[16,8]],color);line([[3,41],[22,41]],color);}
  else if(type==='crack'){poly([[0,37],[18,22],[14,20],[27,8],[30,10],[21,22],[27,25],[6,43]],color+'aa');line([[4,39],[22,25],[18,21],[28,11]],'#fff3c2',3);line([[18,26],[7,21],[3,24]],color,2);line([[27,14],[39,10],[43,4]],color,2);for(let i=0;i<6;i++)poly([[i*7,35-i%3*6],[i*7+4,29-i%3*6],[i*7+6,36-i%3*6]],'#b4a28a');}
@@ -44,19 +54,108 @@ const touch=matchMedia('(pointer: coarse), (max-width: 670px)');const stick=make
 function stickMove(e){if(e.pointerId!==pointer)return;const r=stick.getBoundingClientRect(),dx=e.clientX-r.x-r.width/2,dy=e.clientY-r.y-r.height/2,len=Math.hypot(dx,dy),max=r.width*.32,scale=Math.min(1,max/Math.max(1,len));knob.style.transform='translate('+Math.round(dx*scale)+'px,'+Math.round(dy*scale)+'px)';let x=0,y=0;if(len>r.width*.12){const a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;x=Math.round(Math.cos(a));y=Math.round(Math.sin(a));}if(x===dirX&&y===dirY)return;dirX=x;dirY=y;keys.a=x<0;keys.d=x>0;keys.w=y<0;keys.s=y>0;if(x||y)pendingDir={dx:x,dy:y};else pendingDir=null;}
 function release(){if(pointer===null)return;pointer=null;dirX=dirY=0;keys.a=keys.d=keys.w=keys.s=false;pendingDir=null;knob.style.transform='';}
 stick.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e);});stick.addEventListener('pointermove',stickMove);for(const t of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(t,release);window.addEventListener('blur',release);
-function resize(){root.classList.toggle('rp-touch',touch.matches);const b=view.getBoundingClientRect();if(b.width<100||b.height<100)return;const z=Math.min(2.4,Math.max(1.25,Math.min(b.width,b.height)/240));const w=Math.min(880,Math.max(150,Math.round(b.width/z))),h=Math.min(590,Math.max(120,Math.round(b.height/z)));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;ctx.imageSmoothingEnabled=false;if(p)updateCamera(0,true);}}
+// 100% shows 1.4 times the original field of view on each axis.
+const zoomKey='rp-olimpo-zoom-v1';
+let zoom=100,units=0,stamp=0,hideZoom;
+try{const saved=Number(localStorage.getItem(zoomKey));if(saved>=60&&saved<=180)zoom=Math.round(saved/10)*10}catch{}
+function resize(){
+ root.classList.toggle('rp-touch',touch.matches);
+ const b=view.getBoundingClientRect();
+ if(b.width<100||b.height<100)return;
+ const base=Math.max(1/2.4,Math.min(1/1.25,240/Math.min(b.width,b.height)));
+ const scale=Math.min(2048/b.width,1536/b.height,Math.min(base,880/b.width,590/b.height)*140/zoom);
+ const w=Math.round(b.width*scale),h=Math.round(b.height*scale);
+ if(viewport.width!==w||viewport.height!==h){
+  viewport.width=w;viewport.height=h;ctx.imageSmoothingEnabled=false;
+  if(p)updateCamera(0,true)
+ }
+}
+const indicator=make('output','rp-camera-zoom');
+indicator.hidden=true;
+indicator.style.cssText='pointer-events:none;position:absolute;z-index:9;left:50%;top:18%;transform:translateX(-50%);background:#121b20ed;color:#f4db9d;border:1px solid #b69458;border-radius:5px;padding:5px 11px;font:bold 13px sans-serif';
+view.append(indicator);
+cv.addEventListener('wheel',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||!e.deltaY||!p||!ready||paused||mapOpen||p.dead||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+ e.preventDefault();
+ const delta=e.deltaY*(e.deltaMode===1?32:e.deltaMode===2?120:1);
+ if(e.timeStamp-stamp>180||Math.sign(delta)!==Math.sign(units))units=0;
+ stamp=e.timeStamp;units+=delta;
+ if(Math.abs(units)<24)return;
+ zoom=Math.min(180,Math.max(60,zoom-10*Math.sign(units)));units=0;
+ try{localStorage.setItem(zoomKey,''+zoom)}catch{}
+ resize();indicator.textContent='Zoom  '+zoom+'%';indicator.hidden=false;
+ clearTimeout(hideZoom);hideZoom=setTimeout(()=>indicator.hidden=true,850)
+},{passive:false});
 new ResizeObserver(()=>requestAnimationFrame(resize)).observe(view);touch.addEventListener?.('change',resize);requestAnimationFrame(resize);
 const lobby=make('section','rp-lobby');lobby.id='rp-lobby';lobby.hidden=true;lobby.setAttribute('role','dialog');lobby.setAttribute('aria-modal','true');lobby.setAttribute('aria-labelledby','rp-lobby-title');lobby.innerHTML='<div class="rp-lobby-scene"></div><div class="rp-lobby-window"><header class="rp-lobby-head"><div><small>RUPTERYA / PORTAL DOS HERÓIS</small><h2 id="rp-lobby-title">Escolha seu personagem</h2></div><button type="button" id="rp-lobby-back">Voltar</button></header><div class="rp-lobby-grid"><nav class="rp-roster" aria-label="Classes"></nav><div class="rp-stage"><div class="rp-stage-glow"></div><div class="rp-stage-plinth"></div><canvas id="rp-stage-sprite" width="144" height="128"></canvas><div class="rp-stage-caption"><span id="rp-stage-role"></span><h3 id="rp-stage-name"></h3><p id="rp-stage-desc"></p></div></div><div class="rp-class-skills"><small>HABILIDADES</small><div id="rp-lobby-abilities"></div><div id="rp-skill-detail" aria-live="polite"></div><div id="rp-lobby-base"></div></div></div><footer class="rp-lobby-foot"><span id="rp-lobby-status">Selecione uma classe para ver suas habilidades.</span><button id="rp-lobby-play" type="button">Ir para a aventura</button></footer></div>';
 document.body.append(lobby);const roster=lobby.querySelector('.rp-roster'),stage=$('rp-stage-sprite'),stageCtx=stage.getContext('2d');stageCtx.imageSmoothingEnabled=false;let previewIndex=0,previewSkill='q',entered=false,opened=false,prevPause=false,prevFocus=null,rosterReady=false,previewFrame=0;
-function createRoster(){if(rosterReady)return;rosterReady=true;for(const [i,c] of classes.entries()){const b=make('button','rp-class-card');b.type='button';b.dataset.index=i;b.append(framed(c));const t=make('span');const name=make('b');name.textContent=c.name;const role=make('small');role.textContent=c.role;t.append(name,role);b.append(t);b.onclick=()=>choose(i);roster.append(b);}}
-function showAbility(k){previewSkill=k;const c=classes[previewIndex],d=k==='h'?['Poção','Recupera até 65 HP, consumindo uma poção.']:details[c.id][names.indexOf(k)],out=$('rp-skill-detail');out.replaceChildren();const b=make('b');b.textContent=k==='space'?d[0]:k==='h'?d[0]:c[k];const txt=make('p');txt.textContent=d[1];const meta=make('small');meta.textContent=costs[k]?costs[k]+' mana  /  '+cds[k].toLocaleString('pt-BR')+' s de recarga':k==='space'?(1/c.rate).toFixed(2)+' ataques/s':'Consumível';out.append(b,txt,meta);for(const x of $('rp-lobby-abilities').children)x.classList.toggle('active',x.dataset.skill===k);}
-function choose(i){previewIndex=i;const c=classes[i];lobby.style.setProperty('--rp-class',classColors[c.id]);for(const b of roster.children)b.classList.toggle('active',+b.dataset.index===i);$('rp-stage-role').textContent=c.role;$('rp-stage-name').textContent=c.name;$('rp-stage-desc').textContent=c.desc;const abilities=$('rp-lobby-abilities');abilities.replaceChildren();for(const k of names){const btn=make('button','rp-lobby-ability');btn.type='button';btn.dataset.skill=k;btn.title=k==='space'?'Ataque básico':k==='h'?'Poção':c[k];btn.setAttribute('aria-label',btn.title);btn.append(icon(c,k));const cap=make('span');cap.textContent=k==='space'?'ATK':k.toUpperCase();btn.append(cap);btn.onclick=()=>showAbility(k);abilities.append(btn);}const base=$('rp-lobby-base');base.replaceChildren();for(const [n,v] of [['Vida',c.hp],['Mana',c.mp],['Ataque',c.dmg],['Alcance',rangeSQM(c)+' SQM']]){const row=make('div');const l=make('span');l.textContent=n;const r=make('b');r.textContent=v;row.append(l,r);base.append(row);}showAbility(previewSkill);$('rp-lobby-play').textContent=entered&&p?.id===c.id?'Continuar aventura':'Ir para a aventura';}
-function animate(t){if(!opened)return;const c=classes[previewIndex],a=RAW[c.id],an=a.anims.idle,im=imgs[c.id]?.idle;if(im?.complete){const f=Math.floor(t/170)%an.n;stageCtx.clearRect(0,0,144,128);const z=2.3;stageCtx.drawImage(im,f*a.w,0,a.w,an.h,Math.round(72-a.w*z/2),Math.round(108-a.foot*z),Math.round(a.w*z),Math.round(an.h*z));}previewFrame=requestAnimationFrame(animate);}
+function hasVeteran(){if(!Armory.dev&&!window.RP_LOCAL)return !!window.RPWorld?.veteran();try{return !!JSON.parse(localStorage.getItem('rp-olimpo-profile-v1'))?.characters?.cent}catch{return false}}function createRoster(){if(rosterReady)return;rosterReady=true;for(const [i,c] of classes.entries()){const b=make('button','rp-class-card');b.type='button';b.dataset.index=i;if(!RPFull.enabled(c.id)){b.hidden=true;b.dataset.pending='true';}b.append(framed(c));const t=make('span');const name=make('b');name.textContent=c.name;const role=make('small');role.textContent=c.role;t.append(name,role);b.append(t);b.onclick=()=>choose(i);roster.append(b);}}
+function showAbility(k){previewSkill=k;window.RPCombat.lobby(classes[previewIndex],k)}
+function choose(i){if(!RPFull.enabled(classes[i]?.id))i=0;previewIndex=i;changeLook(0);const c=classes[i];lobby.style.setProperty('--rp-class',classColors[c.id]);for(const b of roster.children)b.classList.toggle('active',+b.dataset.index===i);$('rp-stage-role').textContent=c.role;$('rp-stage-name').textContent=c.name;$('rp-stage-desc').textContent=c.desc;const abilities=$('rp-lobby-abilities');abilities.replaceChildren();for(const k of names){const btn=make('button','rp-lobby-ability');btn.type='button';btn.dataset.skill=k;btn.title=k==='space'?'Ataque básico':k==='h'?'Poção':c[k];btn.setAttribute('aria-label',btn.title);btn.append(icon(c,k));const cap=make('span');cap.textContent=k==='space'?'ATK':k.toUpperCase();btn.append(cap);btn.onclick=()=>showAbility(k);abilities.append(btn);}const base=$('rp-lobby-base');base.replaceChildren();for(const [n,v] of [['Vida',c.hp],['Mana',c.mp],['Ataque',c.dmg],['Alcance',rangeSQM(c)+' SQM']]){const row=make('div');const l=make('span');l.textContent=n;const r=make('b');r.textContent=v;row.append(l,r);base.append(row);}showAbility(previewSkill);if(!Armory.dev&&!window.RP_LOCAL){$('rp-lobby-status').textContent=window.RPWorld?.info(c)||'Mundo online';$('rp-lobby-play').textContent=entered&&p?.id===c.id?'Continuar aventura':'Jogar online';return}if(window.RP_LOCAL){$('rp-lobby-status').textContent='Olimpo · Progresso neste dispositivo';$('rp-lobby-play').textContent='Jogar';return}$('rp-lobby-play').textContent=entered&&p?.id===c.id?'Continuar aventura':'Ir para a aventura';}
+const nav=make('div','skin-nav');
+nav.innerHTML='<button type="button" aria-label="Skin anterior">‹</button><strong aria-live="polite"></strong><button type="button" aria-label="Próxima skin">›</button>';
+stage.parentNode.append(nav);
+const gallery=document.createElement('button');gallery.type='button';gallery.id='rp-poses-open';
+gallery.setAttribute('aria-label','Ver animações');
+gallery.append(nav.querySelector('strong'));nav.insertBefore(gallery,nav.lastChild);
+gallery.onclick=()=>window.RPPoses?.open(classes[previewIndex].id,skinList(classes[previewIndex])[look][0]);
+stage.width=352;stage.height=244;
+stageCtx.imageSmoothingEnabled=false;
+let look=0;
+function changeLook(step){
+ const c=classes[previewIndex],arr=skinList(c);
+ look=step?(look+step+arr.length)%arr.length:Math.max(0,arr.findIndex(x=>x[0]===costumes[c.id]));
+ gallery.querySelector('strong').textContent=arr.length>1?arr[look][1]:'Ver animações';
+gallery.title=arr.length>1?'Ver animações de '+arr[look][1]:'Ver animações';
+gallery.setAttribute('aria-label',gallery.title);gallery.dataset.look=arr[look][0];
+if(arr.length>1)gallery.querySelector('strong').dataset.action='Ver animações';else delete gallery.querySelector('strong').dataset.action;
+ nav.firstChild.hidden=nav.lastChild.hidden=arr.length===1;
+}
+nav.firstChild.onclick=()=>changeLook(-1);nav.lastChild.onclick=()=>changeLook(1);
+// Foot midpoint and typical visible idle height in source pixels.
+// One scale per animation keeps the breathing motion and ignores transparent margins.
+const altarPose={
+ knight:[55.5,33.5],glad:[47.5,38.5],cent:[48.5,34.5],
+ mage:[65,54],pyro:[32.5,46.5],skel:[63,72],
+ viking:[53.5,36.5],viking:[48,35.5],dwarf:[63.5,48.5],
+ arch:[48.5,36.5],lance:[67.5,40.5],pal:[53.5,38.5],sam:[48.5,32.5]
+};
+function animate(t){
+ if(!opened)return;
+ const c=classes[previewIndex],id=skinList(c)[look][0],a=RAW[id],an=a.anims.idle,im=imgs[id].idle;
+ const g=stageCtx;g.clearRect(0,0,352,244);
+ const frame=Math.floor(t/110)%39;
+ g.drawImage(ruinsArt.altar,224*frame,0,224,288,54,0,244,314);
+ g.fillStyle='#39321966';g.beginPath();g.ellipse(176,154,36,9,0,0,Math.PI*2);g.fill();
+ const f=Math.floor(t/150)%an.n;
+ const [footX,height]=[a.ax,a.height];
+ const z=100/height;
+ g.save();
+ g.translate(176,154);
+ if(a.mirror??drawnFacingLeft.has(id))g.scale(-1,1);
+ g.drawImage(im,f*a.w,0,a.w,an.h,Math.round(-footX*z),Math.round(-a.foot*z),Math.round(a.w*z),Math.round(an.h*z));
+ g.restore();
+ previewFrame=requestAnimationFrame(animate);
+}
+
 function close(){if(!opened)return;opened=false;lobby.hidden=true;cancelAnimationFrame(previewFrame);paused=prevPause||mapOpen;keys={};pendingDir=null;release();if(prevFocus?.isConnected)prevFocus.focus({preventScroll:true});}
-function open(){if(opened||!ready||!p)return;createRoster();prevPause=paused;prevFocus=document.activeElement;opened=true;paused=true;keys={};pendingDir=null;release();lobby.hidden=false;$('rp-lobby-back').hidden=!entered;choose(Math.max(0,classes.findIndex(c=>c.id===p.id)));previewFrame=requestAnimationFrame(animate);$('rp-lobby-play').focus({preventScroll:true});}
-$('rp-lobby-back').onclick=close;$('rp-lobby-play').onclick=()=>{const c=classes[previewIndex];if(p.id!==c.id)selectClass(previewIndex,true);entered=true;close();decorate();updateUI();};
+function open(){if(opened||!ready||!p)return;createRoster();roster.children[1].hidden=true;prevPause=paused;prevFocus=document.activeElement;opened=true;paused=true;keys={};pendingDir=null;release();lobby.hidden=false;$('rp-lobby-back').hidden=!entered;choose(Math.max(0,classes.findIndex(c=>c.id===p.id)));previewFrame=requestAnimationFrame(animate);$('rp-lobby-play').focus({preventScroll:true});}
+$('rp-lobby-back').onclick=close;$('rp-lobby-play').onclick=()=>{const c=classes[previewIndex],skin=skinList(c)[look][0];const go=()=>{wearSkin(c,skin);lastId="";portrait(c,roster.children[previewIndex].querySelector("canvas"));if(p.id!==c.id)selectClass(previewIndex,true);entered=true;close();decorate();updateUI();};
+ if(Armory.dev||window.RP_LOCAL)go();else window.RPWorld.play(c,skin,go)
+};
+window.rpRefreshLobby=()=>{
+ if(!rosterReady)return;
+ roster.children[1].hidden=!hasVeteran();
+ const j=classes.findIndex(c=>c.id===window.RPWorld?.last());
+ choose($('rp-online')?.classList.contains('rp-entry')?previewIndex:j>=0?j:0);
+};
+window.rpResetLobby=()=>{
+ entered=false;if(!opened)open();$('rp-lobby-back').hidden=true;
+ roster.children[1].hidden=true;choose(0);
+};
+
 let btn=$('rp-classes');if(!btn){btn=make('button','small');btn.id='rp-classes';top.append(btn);}btn.textContent='Lobby';btn.title='Selecionar personagem';btn.onclick=open;
-window.addEventListener('keydown',e=>{if(opened){if(e.key==='Escape'&&entered){e.preventDefault();close();}if(e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' '){e.preventDefault();}e.stopImmediatePropagation();return;}if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||''))e.stopImmediatePropagation();},true);
+window.addEventListener('keydown',e=>{if(opened){if($('rp-poses')?.open)return;if($('rp-online')?.classList.contains('rp-entry'))return;if(e.key==='Escape'&&entered){e.preventDefault();close();}if(e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' '){e.preventDefault();}e.stopImmediatePropagation();return;}if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||''))e.stopImmediatePropagation();},true);
 const managedPanels=['rp-inv','rp-online','rp-hunt','rp-hunt-panel','rp-hunt-window','rp-hunt-analyzer'];let panelLock=false;const panelObs=new MutationObserver(changes=>{if(panelLock||!root.classList.contains('rp-touch'))return;for(const change of changes){const node=change.target;if(!managedPanels.includes(node.id)||node.hidden||getComputedStyle(node).display==='none')continue;panelLock=true;for(const id of managedPanels){const other=$(id);if(other&&other!==node&&!other.hidden&&!node.contains(other)&&!other.contains(node)){const cb=other.querySelector('[id$="-close"], [aria-label="Fechar"]');if(cb)cb.click();else other.hidden=true;}}panelLock=false;}});for(const id of managedPanels){const node=$(id);if(node)panelObs.observe(node,{attributes:true,attributeFilter:['hidden']});}
-function first(){if(!ready||!p){requestAnimationFrame(first);return;}decorate();resize();open();}requestAnimationFrame(first);
+function first(){if(!ready||!p){requestAnimationFrame(first);return;}decorate();resize();open();if(!Armory.dev&&!window.RP_LOCAL)window.RPWorld.initial();}requestAnimationFrame(first);
 })();

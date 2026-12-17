@@ -1,0 +1,59 @@
+#ol-guide[hidden]{display:none!important}
+#ol-guide{position:fixed;inset:0;display:grid;place-items:center;z-index:99999;background:#090e13b8;overscroll-behavior:contain;color:#f1e8cf;font:14px system-ui,sans-serif}
+#ol-guide section{background:#141e22;box-shadow:0 0 0 3px #0a0e13,0 16px 48px #0009,inset 0 0 0 3px #222e2f;border:1px solid #b6965d;padding:15px;width:min(622px,96vw);max-height:95dvh;overflow:auto;touch-action:pan-y}
+#ol-guide header,#ol-guide footer,.ol-chat,#ol-guides,#ol-dest{display:flex;align-items:center;gap:8px}
+#ol-guide header{justify-content:space-between;margin-bottom:10px}
+#ol-guide h2{font:bold 24px Georgia,serif;color:#ffdd98;margin:0}
+#ol-guide button{border-radius:2px;line-height:1.2;border:1px solid #41504e;background:#1e2c2f;padding:7px;color:#e3d9ba;font-size:13px}
+#ol-guide button:hover,#ol-guide button:focus-visible{border-color:#ffdc87;color:#fff2c4}
+#ol-guide #ol-close{font-size:21px;line-height:1;width:36px}
+#ol-guide img,#ol-guide canvas{image-rendering:pixelated}
+#ol-guides button,#ol-dest button{flex:1 1 0;min-width:0;text-align:left}
+#ol-guides button{display:flex;align-items:center;gap:5px;height:71px;padding:4px}
+#ol-guides img{width:44px;height:48px;object-fit:contain}
+#ol-guide small{display:block;color:#c1c6b5;font-size:11px;margin-top:3px}
+#ol-guide button[aria-pressed=true]{background:#3c3527;color:#ffe1a0;border-color:#d7ac5a;box-shadow:inset 0 -2px #b68b41}
+.ol-chat{gap:14px;min-height:106px;padding:6px 6px 6px 0}
+#ol-face{width:90px;height:90px}
+#ol-name{color:#f3ce82;font:700 15px Georgia,serif}
+#ol-words{margin:5px 0 0;line-height:1.4}
+#ol-dest button{padding:8px 12px}#ol-dest strong{font-size:16px}
+#ol-region{font-size:12px;color:#b0beb7;margin:13px 0 7px;letter-spacing:.4px}
+#ol-mobs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;list-style:none;margin:0;padding:0;overflow:auto;max-height:min(220px,29dvh);touch-action:pan-y}
+#ol-mobs li{display:flex;align-items:center;gap:3px;background:#0f171a;font-size:12px;padding-right:2px}
+#ol-mobs li.ol-elite{color:#ffca73}
+#ol-mobs canvas{flex-shrink:0}
+#ol-guide footer{margin-top:14px}
+#ol-guide #ol-travel{background:linear-gradient(#f6d693,#d5a053);border-color:#f2d79f;color:#242018;font-size:15px;font-weight:800;padding:12px;width:100%}
+#ol-guide #ol-travel:hover{filter:brightness(1.12)}
+@media(max-width:575px){
+ #ol-guide section{padding:10px}
+ #ol-guide nav{gap:4px}
+ #ol-guides button{flex-direction:column;height:auto;text-align:center;font-size:12px;gap:0}
+ #ol-guides small{display:none}
+ #ol-face{width:70px;height:70px}
+ .ol-chat{font-size:13px;gap:6px}
+ #ol-mobs{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-height:510px) and (min-width:576px){
+ #ol-guide section{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px;padding:9px;width:min(795px,97vw)}
+ #ol-guide header{grid-column:span 2;margin:0}
+ #ol-guides{grid-column:span 2}
+ #ol-guide #ol-guides button{height:52px}
+ .ol-chat{grid-column:1;grid-row:3/5;min-height:78px;font-size:12px;padding:0}
+ #ol-face{width:62px;height:62px}
+ #ol-region{grid-column:2;grid-row:3;margin:0}
+ #ol-mobs{grid-column:2;grid-row:4/7;grid-template-columns:repeat(2,1fr);max-height:42dvh}
+ #ol-guide footer{margin:0}#ol-guide #ol-travel{padding:8px}
+}
+
+@media(min-width:576px) and (min-height:511px) and (max-height:710px){
+ #ol-guide section{padding:10px}
+ .ol-chat{min-height:70px}#ol-face{width:64px;height:64px}
+ #ol-guide #ol-guides button{height:58px}
+ #ol-guide footer{margin-top:8px}
+}
+@media(max-width:575px){
+ #ol-mobs{max-height:calc(min(32dvh,255px))}
+ #ol-guide footer{position:sticky;bottom:0}
+}
