@@ -940,13 +940,7 @@ function floorFX(c){
    for(const q of m.wind.cells){c.fillRect(q.x-15,q.y-15,30,30);c.strokeRect(q.x-14.5,q.y-14.5,29,29)}
    c.restore()
  }
- const z=huntAt(p);for(const a of doors.values()){
- if(huntAt(a)!==z)continue;
- const x=a.gx*32+16,y=a.gy*32+16;
- if(!inView(x-55,y-100,110,125))continue;
- const s=OL.magic['portal-summon'],f=6+Math.floor(worldTime*10)%8;
- const [sx,sy]=s.xy[f];c.save();c.globalAlpha=.8;c.drawImage(OL.art['portal-summon'],sx,sy,s.w,s.h,x-30,y-60,60,72);c.restore()
- }
+ // Each portal has its own art now (portais-art.js), so no summon effect is drawn on top of it.
 }
 function flash(c,k,col,age,a,size){
  const im=fxPng[k];if(!im?.naturalWidth||age<0||age>=1)return;
