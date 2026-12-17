@@ -1,0 +1,10 @@
+-- Segundo anel (ring2). Ainda NÃO aplicado no Supabase: só entra com o sim do Guthierre.
+-- O que muda em autoridade.sql:
+--   abrir_bolsa: aceita um anel comum guardado na chave ring2 (antes ele voltava para a mochila).
+--   jogo_command, op 'equipar': quando o jogo manda slot='ring2' com um anel, equipa no segundo espaço.
+-- Nada é apagado e nenhum save muda sozinho. Saves sem ring2 continuam iguais.
+-- Para aplicar: rodar no Supabase as definições atuais de rp_pixel_private.abrir_bolsa e rp_pixel_private.jogo_command
+-- deste autoridade.sql, depois de conferir com pg_get_functiondef que o resto da função é igual ao que está no ar.
+-- Depois, no cliente, trocar ring2Live para true em armory.js.
+-- Para voltar: rodar as definições antigas das duas funções (commit d98c921) e ring2Live=false.
+-- Fica de fora: inscrever estrela no segundo anel (stellar_command usa o espaço do item).

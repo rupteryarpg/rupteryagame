@@ -105,28 +105,37 @@ function reason(i,id,level,eq={}){
  if(i.slot==='offhand'&&book.get(eq.weapon)?.hands===2)return 'A arma ocupa as duas mãos';
  return ''
 }
+// Nove espaços, como no inventário do jogo 3D. Peças dos espaços antigos continuam no save até o jogador guardar.
+const positions=['neck','helmet','ring','weapon','chest','offhand','hands','boots','ring2'];
+const retired=new Set(['back','ear','wrist','waist','legs','extra','loot']);
+// O segundo anel precisa da atualização do servidor (servidor/segundo-anel.sql).
+const ring2Live=false;
+const ringSlot=(k,i)=>k===i?.slot||k==='ring2'&&i?.slot==='ring'&&ring2Live;
+let aim='';
 function capacity(eq){return 19+(book.get(eq.bag)?.stats.capacity||0)}
 function normalize(saved,id,level){
  saved=stars.unpack(saved);const eq={},bag=[],held=[];
  for(const [key,k] of Object.entries(saved?.equipment||{})){
    const i=book.get(k);if(!i)continue;
-   if(key!==i.slot||reason(i,id,level,eq))held.push(k);else eq[key]=k
+   if(!ringSlot(key,i)||reason(i,id,level,eq))held.push(k);else eq[key]=k
  }
  if(Array.isArray(saved?.bag))for(const k of saved.bag)if(book.has(k))bag.push(k);
  bag.push(...held);
  return {equipment:eq,bag}
 }
-function next(state,id,level,op,key){
+function next(state,id,level,op,key,target=''){
  const eq={...state.equipment},bag=state.bag.slice();
- const equip=index=>{
+ const equip=(index,to='')=>{
   const i=book.get(bag[index]),why=reason(i,id,level,eq);
   if(why)return why;
-  const old=eq[i.slot];eq[i.slot]=i.id;
+  if(retired.has(i.slot))return 'Esse tipo de peça saiu dos equipamentos.';
+  const k=to==='ring2'&&ring2Live&&i.slot==='ring'?'ring2':i.slot;
+  const old=eq[k];eq[k]=i.id;
   if(old)bag[index]=old;else bag.splice(index,1);return ''
  };
  let message='';
  if(op==='equip'){
-   const i=book.get(bag[key]),error=equip(key);if(error)return {error};
+   const i=book.get(bag[key]),error=equip(key,target);if(error)return {error};
    message='Equipado · '+i.name
  }else if(op==='remove'){
    if(!eq[key])return {error:'Espaço vazio.'};
@@ -135,7 +144,8 @@ function next(state,id,level,op,key){
    let n=0;
    for(let j=0;j<bag.length;){
      const i=book.get(bag[j]);
-     if(!i||!i.slot||eq[i.slot]||equip(j)){j++;continue}
+     const to=i?.slot==='ring'&&eq.ring&&ring2Live&&!eq.ring2?'ring2':'';
+     if(!i||!i.slot||retired.has(i.slot)||eq[i.slot]&&!to||equip(j,to)){j++;continue}
      n++;
    }
    if(!n)return {error:'Nenhum item compatível para os espaços livres.'};
@@ -546,10 +556,39 @@ function cellEvents(b,payload){
    }
    const idx=bins.findIndex(t=>t.uid===payload.uid);if(idx<0)return;
    if(pack!==undefined)return sendItem(payload.uid,dest);
-   if(key&&key!==payload.item.slot)return say('Espaço correto · '+(slots[payload.item.slot]||'Não equipável'));
+   if(key&&!ringSlot(key,payload.item))return say('Espaço correto · '+(slots[payload.item.slot]||'Não equipável'));
+   if(key==='ring2')aim='ring2';
    act('equip',idx)
   }
  }
+}
+const rankOf=i=>i.rank??(i.pieces?i.rarity:0);
+function makeCell({id:key,n,uid},s){
+ const i=book.get(key);if(!i)return null;
+ const container=isBag(i),why=reason(i,p.id,p.level,s.equipment),old=i.slot&&retired.has(i.slot);
+ const quick=()=>{
+  // O clique abre outra mochila, sem trocar a equipada.
+  if(container)return showPack(uid,true);
+  if(i.slot&&!old)return act('equip',n);
+  if(i.group==='Consumíveis'&&!isOnline())return act('use',n);
+  say(i.name+' · '+i.group+' · '+i.sellGold+' ouro')
+ };
+ const b=button('',()=>{if(!container&&shown(gearWin)&&!gearWin.folded)return pick({uid});quick()},'rw-cell');
+ b.ondblclick=()=>{if(!container)quick()};
+ b.dataset.id=i.id;b.dataset.index=n;b.dataset.uid=uid;b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');
+ if(container)b.dataset.container=uid;
+ b.append(frame(i));if(container)b.append(el('small','rw-nest',String(bins.filter(t=>isBag(book.get(t.id))).findIndex(t=>t.uid===uid)+2)+'▾'));
+ if(i.slot&&(why||old))b.append(el('small','rw-lock','!'));
+ describe(b,i.name,itemInfo(i),container?'Abrir mochila · Arraste para o espaço para equipar':old?'Este tipo de peça saiu dos equipamentos':i.slot?why||'Toque para ver · Toque duplo para equipar':'Arraste para outra mochila');
+ if(picked?.uid===uid)b.classList.add('rw-picked');
+ cellEvents(b,{uid,item:i});return b
+}
+function drawInline(s){
+ const grid=get('cargo');if(!grid)return;
+ const limit=capacity(s.equipment),y=grid.scrollTop;grid.replaceChildren();
+ for(const t of bins.map((t,n)=>({...t,n})).filter(t=>t.home===main)){const b=makeCell(t,s);if(b)grid.append(b)}
+ for(let j=Math.max(0,limit-s.bag.length);j>0;j--)grid.append(el('span','rw-cell rw-empty'));
+ grid.scrollTop=y;get('load').textContent=s.bag.length+'/'+limit
 }
 function drawPacks(s){
  for(const [id,w] of packs){
@@ -559,23 +598,7 @@ function drawPacks(s){
   const grid=w.body.querySelector('.rw-cargo'),bar=w.body.querySelector('.rw-tools');
   const ordinal=bins.filter(t=>isBag(book.get(t.id))).findIndex(t=>t.uid===id)+2;w.title.textContent=isMain?'Mochila principal':('Bolsa '+ordinal+' · '+item?.name?.replace(/^Mochila (de |do )?|^Bolsa /,'').replace(/^./,s=>s.toUpperCase()));w.title.title=item?.name||w.title.textContent;w.badge.textContent=items.length+'/'+limit;
   const prev=grid.scrollTop;grid.replaceChildren();bar.replaceChildren();
-  for(const {id:key,n,uid} of items){
-   const i=book.get(key);if(!i)continue;
-   const container=isBag(i),why=reason(i,p.id,p.level,s.equipment);
-   const b=button('',()=>{
-    // O clique abre outra mochila, sem trocar a equipada.
-    if(container)return showPack(uid,true);
-    if(i.slot)return act('equip',n);
-    if(i.group==='Consumíveis'&&!isOnline())return act('use',n);
-    say(i.name+' · '+i.group+' · '+i.sellGold+' ouro')
-   },'rw-cell');
-   b.dataset.id=i.id;b.dataset.index=n;
-   if(container)b.dataset.container=uid;
-   b.append(frame(i));if(container)b.append(el('small','rw-nest',String(bins.filter(t=>isBag(book.get(t.id))).findIndex(t=>t.uid===uid)+2)+'▾'));
-   if(i.slot&&why)b.append(el('small','rw-lock','!'));
-   describe(b,i.name,itemInfo(i),container?'Abrir mochila · Arraste para o espaço para equipar':i.slot?why||'Clique para equipar · Arraste para mover':'Arraste para outra mochila');
-   cellEvents(b,{uid,item:i});grid.append(b)
-  }
+  for(const t of items){const b=makeCell(t,s);if(b)grid.append(b)}
   const free=Math.max(0,Math.min(limit-items.length,capacity(s.equipment)-s.bag.length));
   for(let j=0;j<free;j++)grid.append(el('span','rw-cell rw-empty'));
   grid.scrollTop=prev;
@@ -604,7 +627,7 @@ const get=id=>document.getElementById('kt-'+id);
 const isOnline=()=>!!window.rpAlpha;
 const inTown=()=>Frontier.town(p);
 const raw=()=>isOnline()?cloud:{stats:rupteryaRPG.stats(),bag:rupteryaRPG.bag(),equipment:rupteryaRPG.equipment(),gold:p.gold};
-const label={weapon:'Arma',offhand:'Escudo',helmet:'Cabeça',chest:'Peito',legs:'Pernas',boots:'Botas',hands:'Mãos',ring:'Anel',neck:'Colar',waist:'Cinto',ear:'Brinco',wrist:'Pulso',back:'Capa',bag:'Mochila',loot:'Loot',extra:'Extra'};
+const label={weapon:'Arma',offhand:'Mão secundária',helmet:'Capacete',chest:'Armadura',legs:'Pernas',boots:'Botas',hands:'Luvas',ring:'Anel',ring2:'Anel',neck:'Colar',waist:'Cinto',ear:'Brinco',wrist:'Pulso',back:'Capa',bag:'Mochila',loot:'Loot',extra:'Extra'};
 // Category membership comes from the playable roster, including legacy heroes.
 // Keep the exact equipment permissions and the save format intact.
 const families={
@@ -736,8 +759,11 @@ function statsLabel(i){
 function setup(){
  loadLayout();layer=el('div');layer.id='kt';root=layer;document.body.append(layer);
  tip=el('div','rw-tip');tip.hidden=true;tell=el('div','rw-toast');tell.hidden=true;tell.setAttribute('role','status');layer.append(tip,tell);
- gearWin=widget('gear','Equipamentos',{width:256,height:389,minW:218,minH:182});
- gearWin.body.innerHTML='<div id="kt-paper"></div><div class="rw-strip"><span id="kt-gold"></span><button id="kt-status">Atributos</button><button id="kt-forge">Forja</button></div><div class="rw-buttons"><button id="kt-main">Mochila</button><button id="kt-browse">Catálogo</button><button id="kt-quick">Equipar tudo</button></div>';
+ // Janela no estilo do inventário 3D: equipamento e mochila lado a lado, com o cartão do item embaixo.
+ if(!layout.gearV4){delete layout.gear;layout.gearV4=1;remember()}
+ gearWin=widget('gear','Equipamentos',{width:476,height:600,minW:250,minH:240});
+ gearWin.body.innerHTML='<div class="rw-duo"><section class="rw-eq"><h3>Equipamento</h3><div id="kt-paper"></div></section><section class="rw-bagcol"><h3>Mochila <small id="kt-load"></small></h3><div class="rw-cargo" id="kt-cargo"></div></section></div><div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div><div class="rw-strip"><span id="kt-gold"></span><button id="kt-status">Atributos</button><button id="kt-forge">Forja</button></div><div class="rw-buttons"><button id="kt-main">Bolsas</button><button id="kt-browse">Catálogo</button><button id="kt-quick">Equipar tudo</button></div>';
+ get('cargo').dataset.pack=main;
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);
  get('browse').onclick=()=>tab('shop');get('browse').textContent=dev?'Itens DEV':'Catálogo';get('forge').onclick=()=>tab('worn');
  get('status').onclick=()=>{if(shown(attributes)&&!attributes.folded)hide(attributes);else reveal(attributes)};
@@ -800,8 +826,37 @@ function toggle(){
 function bindAlpha(fn,account){owner=account;serial++;pending=false;cloud=null;alphaSend=fn;act('read')}
 function disconnect(){serial++;pending=false;alphaSend=cloud=null;closeAll();discardBags()}
 async function act(op,key,destination=main){
+ try{return await act0(op,key,destination)}finally{aim=''}
+}
+function quickPick(s){
+ const eq=s.equipment;let best=-1,top=-Infinity;
+ s.bag.forEach((id,n)=>{
+  const i=book.get(id);if(!i?.slot||retired.has(i.slot)||i.slot==='bag'||reason(i,p.id,p.level,eq))return;
+  const k=i.slot==='ring'&&eq.ring?'ring2':i.slot;
+  if(eq[k]||k==='ring2'&&!ring2Live)return;
+  const v=score(i);if(v>top){top=v;best=n}
+ });
+ return best
+}
+async function quickFill(){
+ let n=0;
+ for(let guard=0;guard<positions.length;guard++){
+  const s=raw();if(!s)break;
+  const idx=quickPick(s);if(idx<0)break;
+  const was=JSON.stringify(s.equipment);await act('equip',idx);
+  if(JSON.stringify(raw()?.equipment)===was)break;n++
+ }
+ if(!n)say('Nenhum item compatível para os espaços livres.');else say(n===1?'1 peça equipada.':n+' peças equipadas.')
+}
+async function act0(op,key,destination=main){
  if(pending||!p||p.dead)return;
  const before=raw(),taken=before?.equipment[key];
+ if(op==='quick')return quickFill();
+ if(op==='equip'){
+  const i=book.get(before?.bag[key]);
+  if(i?.slot&&retired.has(i.slot))return say('Esse tipo de peça saiu dos equipamentos. Ela pode ficar na mochila ou ser vendida.');
+  if(i?.slot==='ring'&&ring2Live&&!aim&&before.equipment.ring&&!before.equipment.ring2)aim='ring2'
+ }
  if(isOnline()){
    if(!alphaSend||!cloud&&op!=='read')return;
    const id=serial;pending=true;
@@ -810,7 +865,7 @@ async function act(op,key,destination=main){
     if(op==='buy')cmd.item=key;else if(op==='upgrade')cmd.slot=key;
     else if(op==='sell'){cmd.index=key;cmd.item=s.bag[key]}
     else if(op!=='read'){
-      const outcome=next(s,p.id,p.level,op,key);if(outcome.error){say(outcome.error);return}
+      const outcome=next(s,p.id,p.level,op,key,aim);if(outcome.error){say(outcome.error);return}
       cmd.op='dress';cmd.equipment=outcome.equipment;cmd.bag=outcome.bag
     }
     const r=await alphaSend(cmd);if(id!==serial)return;
@@ -830,37 +885,99 @@ async function act(op,key,destination=main){
  if(op==='devbag'&&after.bag.length>before.bag.length){showPack();showPack(bins.at(-1).uid)}
 }
 
-const positions=['back','neck','helmet','bag','ear','wrist','weapon','chest','offhand','hands',null,'ring','legs','waist',null,null,'extra','boots','loot',null];
+const offName=id=>['mage','pyro','clerig'].includes(id)?'Grimório':id==='viking'?'Segundo machado':'Escudo';
+const slotName=k=>k==='offhand'?offName(p.id):label[k];
+const statNames={atk:'Ataque',def:'Defesa',mdef:'Def. mágica',hp:'Vida',mp:'Mana',crit:'Crítico',haste:'Vel. de ataque',move:'Movimento',capacity:'Espaços'};
+let picked=null;
+function pick(v){picked=v;const s=raw();if(s)drawDetail(s)}
 function drawPaper(s){
  const box=get('paper'),eq=s.equipment;
  box.replaceChildren();
  for(const k of positions){
-   if(!k){box.append(el('span','rw-space'));continue}
-   const i=book.get(eq[k]),b=button('',()=>{
-    if(k==='bag')return showPack(main,true);
-    if(i)return act('remove',k);
-    tab(!dev&&s.bag.some(a=>book.get(a)?.slot===k)?'bag':'shop',k)
+   const base=k==='ring2'?'ring':k,locked=k==='ring2'&&!ring2Live,i=book.get(eq[k]);
+   const b=button('',()=>{
+    if(locked)return say('O segundo anel chega com a próxima atualização do servidor.');
+    if(i)return pick({slot:k});
+    tab(!dev&&s.bag.some(a=>book.get(a)?.slot===base)?'bag':'shop',base)
    },'kt-slot');
    b.dataset.slot=k;
-   const guide=i||entries.find(a=>a.slot===k);
+   if(locked)b.classList.add('rw-locked');
+   const guide=i||entries.find(a=>a.slot===base&&(!a.classes||a.classes.includes(p.id)))||entries.find(a=>a.slot===base);
    if(guide){
     const holder=frame(guide);
     if(!i)holder.classList.add('rw-placeholder');
     b.append(holder)
    }else b.append(el('span','kt-art rw-placeholder','✧'));
-   if(i)cellEvents(b,{slot:k,item:i});
-   if(k==='bag')b.append(el('small','rw-nest','▾'));
-   b.append(el('span','rw-caption',label[k]));
-   describe(b,i?i.name:label[k],i?itemInfo(i):'Espaço livre',k==='bag'?'Abrir mochila':i?'Clique para retirar':'Escolher '+label[k].toLowerCase());
+   if(i){b.classList.add('rw-full');b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');cellEvents(b,{slot:k,item:i});b.ondblclick=()=>act('remove',k)}
+   if(picked?.slot===k)b.classList.add('rw-picked');
+   b.append(el('span','rw-caption',slotName(k)));
+   describe(b,i?i.name:slotName(k),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k).toLowerCase());
    box.append(b)
+ }
+ // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
+ const old=Object.keys(eq).filter(k=>retired.has(k)&&book.get(eq[k])),shelf=get('old');
+ shelf.hidden=!old.length;shelf.replaceChildren();
+ if(old.length){
+  shelf.append(el('small','','Peças de espaços antigos · ainda contam nos atributos'));
+  const row=el('div','rw-oldrow');
+  for(const k of old){
+   const i=book.get(eq[k]),c=button('',()=>act('remove',k),'rw-cell');
+   c.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');c.append(frame(i));
+   describe(c,i.name,(label[k]||slots[k])+' · '+itemInfo(i),'Toque para guardar na mochila');row.append(c)
+  }
+  row.append(button('Guardar todas',async()=>{for(const k of old)if(raw()?.equipment[k])await act('remove',k)}));
+  shelf.append(row)
  }
  const st=s.stats||{},v=get('stats');v.replaceChildren();
  for(const [title,n] of [['Ataque',st.atk],['Defesa',st.def],['Def. mágica',st.mdef],['Crítico',(st.crit||0)+'%'],['Vida',p.maxhp],['Mana',p.maxmp]]){
   const b=el('div','',title);b.append(el('b','',String(n??0)));v.append(b)
  }
- get('main').textContent='Mochila · '+s.bag.length;
- const can=next(s,p.id,p.level,'quick');get('quick').disabled=!!can.error||pending;
- get('quick').title=can.error||'Preencher os espaços livres com itens da mochila';
+ get('main').textContent='Bolsas';
+ const can=quickPick(s);get('quick').disabled=can<0||pending;
+ get('quick').title=can<0?'Nenhum item compatível para os espaços livres.':'Preencher os espaços livres com itens da mochila';
+ drawInline(s);drawDetail(s)
+}
+function drawDetail(s){
+ const box=get('detail');if(!box)return;
+ box.replaceChildren();
+ for(const x of root.querySelectorAll('.rw-picked'))x.classList.remove('rw-picked');
+ let i=null,n=-1;
+ if(picked?.slot)i=book.get(s.equipment[picked.slot]);
+ else if(picked?.uid!=null){n=bins.findIndex(t=>t.uid===picked.uid);i=n<0?null:book.get(bins[n].id)}
+ if(!i){picked=null;box.append(el('p','rw-hint','Toque num item para ver os detalhes e comparar com o que está equipado.'));return}
+ for(const x of root.querySelectorAll(picked.slot?'#kt-paper [data-slot="'+picked.slot+'"]':'[data-uid="'+picked.uid+'"]'))x.classList.add('rw-picked');
+ const rank=rankOf(i),eq=s.equipment;box.style.setProperty('--rc',rarities[rank]?.color||'#c2c7d1');
+ const art=frame(i);art.classList.add('rw-big');
+ const copy=el('div','rw-copy');copy.append(el('h4','',i.name));
+ const type=i.slot?(i.slot==='offhand'?offName(p.id):label[i.slot]||slots[i.slot]):i.group;
+ copy.append(el('small','',[type,'Nv. '+(i.level||i.minLevel||1),rarities[rank]?.name,i.hands===2?'2 mãos':''].filter(Boolean).join(' · ')));
+ const target=!picked.slot&&i.slot==='ring'&&ring2Live&&eq.ring&&!eq.ring2?'ring2':i.slot;
+ const worn=!picked.slot&&i.slot&&!isBag(i)?book.get(eq[target]):null;
+ const a=stars.effective(i).stats||{},w=worn?stars.effective(worn).stats||{}:{};
+ const list=el('ul','rw-diff');
+ for(const [k,name] of Object.entries(statNames)){
+  const x=+a[k]||0,y=+w[k]||0;if(!x&&!y)continue;
+  const unit=['crit','haste','move'].includes(k)?'%':'';
+  const li=el('li','',name+' '+(x>0?'+':'')+x+unit);
+  if(worn&&x!==y)li.append(el('b',x>y?'up':'down',(x>y?' ▲ +':' ▼ ')+(x-y)+unit));
+  list.append(li)
+ }
+ if(list.childNodes.length)copy.append(list);else copy.append(el('small','',statsLabel(i)));
+ if(worn)copy.append(el('small','rw-vs','Comparado com '+worn.name));
+ if(i.slot&&!isBag(i))copy.append(el('small','rw-who',tags(i).text));
+ const why=!picked.slot&&i.slot?reason(i,p.id,p.level,eq):'';
+ if(i.slot&&retired.has(i.slot))copy.append(el('small','rw-why','Este tipo de peça saiu dos equipamentos.'));
+ else if(why)copy.append(el('small','rw-why',why));
+ const acts=el('div','rw-acts');
+ if(picked.slot){
+  const k=picked.slot;acts.append(button('Retirar',()=>{picked=null;act('remove',k)}));
+  if(i.forge)acts.append(button('Forja',()=>tab('worn')))
+ }else if(i.slot&&!retired.has(i.slot)&&!isBag(i)){
+  const go=button(target==='ring2'?'Equipar no 2º anel':'Equipar',()=>{aim=target==='ring2'?'ring2':'';act('equip',n)});
+  go.disabled=!!why||pending;acts.append(go);
+  if(i.slot==='ring'&&ring2Live&&target!=='ring2')acts.append(button('No 2º anel',()=>{aim='ring2';act('equip',n)}))
+ }else if(i.group==='Consumíveis'&&!isOnline())acts.append(button('Usar',()=>act('use',n)));
+ box.append(art,copy,acts)
 }
 function drawList(reset=false){
  const list=get('rows'),s=raw(),eq=s?.equipment||{},y=reset?0:list.scrollTop;list.replaceChildren();
@@ -987,5 +1104,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170)});
 
 // @include estrelas.js
-return {problem,stars,dev,applyTraining,spellDamage,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect};
+return {problem,stars,dev,applyTraining,spellDamage,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();
