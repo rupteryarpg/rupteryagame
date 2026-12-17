@@ -38,25 +38,36 @@ const Elites=(()=>{
    if(m.cfg.elite!==4)return rows[m.cfg.elite]?.color||'#f4e6cb'
    return reduced.matches?'#eba9ff':Math.sin(worldTime*5)>0?'#ff546a':'#54b4ff'
  }
- function ring(c,m){
-   if(!m.cfg.elite||m.dead)return
-   const rank=m.cfg.elite,r=Math.min(31,Math.max(16,(m.cfg.hitW||18)+2)),color=tint(m)
-   c.save();c.translate(Math.round(m.x),Math.round(m.y))
-   const spin=reduced.matches?0:worldTime*1.9
-   ellipse(c,0,0,r+1,(r+1)*.47,'#0f14233d','#111521',4)
-   ellipse(c,0,0,r+1,(r+1)*.47,null,color,2)
-   if(rank===4){
-     c.strokeStyle=color==='#ff546a'?'#50afff':'#ff546a';c.lineWidth=2
-     for(let j=0;j<2;j++){
-       const s=spin+Math.PI*j
-       c.beginPath();c.ellipse(0,0,r+5,(r+5)*.47,0,s,s+2.3);c.stroke()
-     }
+ // Contorno de 1 pixel na cor do grau, desenhado em volta da silhueta do sprite.
+ // Não há mais anel no chão: o elite se destaca pelo próprio corpo.
+ const box=160,lift=118
+ let work,wg,line,lg
+ function draw(c,m,t){
+   if(!m.cfg?.elite||m.dead||m.passive)return sprite(c,m,t)
+   if(!work){
+     work=document.createElement('canvas');work.width=work.height=box*2;wg=work.getContext('2d',{willReadFrequently:true})
+     line=document.createElement('canvas');line.width=line.height=box*2;lg=line.getContext('2d')
    }
-   for(let i=0;i<rank+2;i++){
-     const a=spin+i*Math.PI*2/(rank+2),x=Math.round(Math.cos(a)*(r+1)),y=Math.round(Math.sin(a)*r*.46)
-     c.fillStyle=color;c.fillRect(x-1,y-4,3,7);c.fillStyle='#fff';c.fillRect(x-2,y-1,5,2)
+   const ox=Math.round(m.x)-box/2,oy=Math.round(m.y)-lift
+   wg.setTransform(1,0,0,1,0,0);wg.clearRect(0,0,box*2,box*2)
+   wg.setTransform(2,0,0,2,-2*ox,-2*oy);wg.imageSmoothingEnabled=false
+   sprite(wg,m,t)
+   const n=box*2,src=wg.getImageData(0,0,n,n).data,solid=new Uint8Array(n*n)
+   for(let i=0,j=3;i<solid.length;i++,j+=4)solid[i]=src[j]>=128
+   const hex=tint(m),r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16)
+   // 2 pixels de tela = 1 pixel do mundo. Por dentro a cor do grau, por fora um fio escuro
+   // para o contorno aparecer até no chão claro (o Branco some sem ele).
+   const grow=m=>{const o=new Uint8Array(n*n);for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++){const i=y*n+x;if(m[i]||!(m[i-1]||m[i+1]||m[i-n]||m[i+n]||m[i-2]||m[i+2]||m[i-2*n]||m[i+2*n]||m[i-n-1]||m[i-n+1]||m[i+n-1]||m[i+n+1]))continue;o[i]=1}return o}
+   const cor=grow(solid),all=new Uint8Array(n*n)
+   for(let i=0;i<all.length;i++)all[i]=solid[i]|cor[i]
+   const fio=grow(all),out=lg.createImageData(n,n),d=out.data
+   for(let i=0,k=0;i<cor.length;i++,k+=4){
+     if(cor[i]){d[k]=r;d[k+1]=g;d[k+2]=b;d[k+3]=255}
+     else if(fio[i]){d[k]=17;d[k+1]=21;d[k+2]=33;d[k+3]=255}
    }
-   c.restore()
+   lg.putImageData(out,0,0)
+   c.save();c.imageSmoothingEnabled=false;c.drawImage(line,ox,oy,box,box);c.restore()
+   sprite(c,m,t)
  }
  let alert,until=0,next=0
  function warn(){
@@ -81,5 +92,5 @@ const Elites=(()=>{
    alert.append(note);alert.hidden=false;until=worldTime+4
  }
  window.addEventListener('rp-hunt-travel',()=>{if(alert)alert.hidden=true;next=0})
- return {assign,local,coins,lootLimit,equipmentRate,tint,ring,warn,rows}
+ return {assign,local,coins,lootLimit,equipmentRate,tint,draw,warn,rows}
 })()
