@@ -385,5 +385,6 @@ insert into rp_pixel_private.cat_areas(id,chave,nivel,caca,xp,ouro) values
 (9,'ossuary',1,false,1,1),
 (10,'camp',1,false,1,1),
 (11,'legacy',1,false,1,1),
-(12,'plain',1,false,1,1);
+(12,'bosque',1,false,1,1),
+(13,'plain',1,false,1,1);
 commit;

@@ -24,7 +24,7 @@ function glyph(id,k){
  function arrow(x,y,z){line(x,y,x+z,y-z,hot,2);line(x+z,y-z,x+z-5,y-z,mid,2);line(x+z,y-z,x+z,y-z+5,mid,2);line(x+1,y-4,x+4,y-1,mid,2)}
  rect(0,0,32,32,'#101624');for(let i=14;i>1;i-=3)rect(16-i,16-i,i*2,i*2,base+'11');
  for(let i=0;i<13;i++)rect((i*13+5)%30,(i*7+9)%29,1,1,mid+'90');
- const arte=window.RPArte?.icone(type);if(arte){arte.className='rp-glyph';return arte}
+ const arte=window.RPArte?.tecla(id,k)||window.RPArte?.icone(type);if(arte){arte.className='rp-glyph';return arte}
  if(type==='axe'){c.imageSmoothingEnabled=false;c.drawImage(imgs.dwarf.idle,70,24,25,29,3,1,26,30)}else if(type==='cry'){
   for(const d of [-1,1])for(let i=0;i<3;i++)for(let a=-.86;a<.87;a+=.06)rect(15+d*(5+4*i)*Math.cos(a),15+(5+4*i)*Math.sin(a),2,2,i?mid:hot);
   rect(14,6,3,12,hot);rect(14,21,3,3,hot)

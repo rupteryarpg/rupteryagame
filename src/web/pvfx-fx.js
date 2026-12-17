@@ -141,16 +141,24 @@ function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<d
 const ICONE={'a-raio':['arc-raio',1,.62,60,0],'a-passo':['arc-surge',7,1.2],'a-cristal':['arc-cristal',4,1.1],'a-vortice':['arc-vortice',1,.98],
  'p-cometa':['pyro-bola',1,1.15,-18,0],'p-passo':['pyro-tornado',5,1],'p-sopro':['pyro-sopro',5,.72,50,0],'p-meteoro':['pyro-meteoro',5,1],
  's-lanca':['luz-castigo',4,.95],'s-prece':['luz-cura',11,1.3],'s-solo':['luz-solo',7,1.3],'s-milagre':['luz-milagre',10,1],
+ 'k-corte':['aco-combo',8,1.05],'k-brado':['aco-barreira',3,1.05],'k-carga':['aco-estocada',2,1.5],'k-giro':['aco-vento',3,.95],
+ 'v-runa':['vk-raio',5,.95],'v-impeto':['vk-impeto',5,1.1],'v-machado':['vk-choque',2,.8],'v-furia':['vk-furia',5,1.1],
+ 'q-lamina':['arq-lamina',5,1.5],'q-salto':['arq-vento',2,1.05],'q-leque':['arq-folhas',7,1.35],'q-chuva':['arq-crava',3,1.6],
  'd-martelo':['an-martelo',2,1.5],'d-pedra':['an-pedregulho',3,1.35],'d-forja':['an-lava',4,1.25],'d-erupcao':['an-cratera',6,.8]};
 function icone(tipo){
  const f=ICONE[tipo];if(!f)return null;const el=document.createElement('canvas');el.width=el.height=64;const c=el.getContext('2d'),[nome,q,s]=f,a=OL.magic[nome],im=OL.art[nome];
- const cor={a:['#2c1c5c','#0c0a22'],p:['#4a1a14','#160809'],d:['#4a3018','#140d08'],s:['#54431c','#17110a']}[tipo[0]],g=c.createRadialGradient(32,34,3,32,32,46);g.addColorStop(0,cor[0]);g.addColorStop(1,cor[1]);c.fillStyle=g;c.fillRect(0,0,64,64);
+ const cor={k:['#26405f','#0b1220'],v:['#2a3a66','#0c0f20'],q:['#1f4a34','#08160f'],a:['#2c1c5c','#0c0a22'],p:['#4a1a14','#160809'],d:['#4a3018','#140d08'],s:['#54431c','#17110a']}[tipo[0]],g=c.createRadialGradient(32,34,3,32,32,46);g.addColorStop(0,cor[0]);g.addColorStop(1,cor[1]);c.fillStyle=g;c.fillRect(0,0,64,64);
  const tinta=()=>{c.imageSmoothingEnabled=false;const [x,y]=a.xy[a.q[q]],o=document.createElement('canvas');o.width=a.w;o.height=a.h;const z=o.getContext('2d',{willReadFrequently:true});z.drawImage(im,x,y,a.w,a.h,0,0,a.w,a.h);
   // Centraliza pelo que está pintado.
   const d=z.getImageData(0,0,a.w,a.h).data;let x0=a.w,y0=a.h,x1=0,y1=0;for(let j=0;j<a.h;j++)for(let i=0;i<a.w;i++)if(d[(j*a.w+i)*4+3]>90){x0=Math.min(x0,i);x1=Math.max(x1,i);y0=Math.min(y0,j);y1=Math.max(y1,j)}
   const cx=(x0+x1)/2,cy=(y0+y1)/2,k=Math.min(s,58/Math.max(1,Math.min(x1-x0,y1-y0)));c.drawImage(o,Math.round(32-cx*k),Math.round(32-cy*k),Math.round(a.w*k),Math.round(a.h*k));el.dispatchEvent(new Event('pronto'))};
- if(im.complete&&im.naturalWidth)tinta();else im.addEventListener('load',tinta,{once:true});return el
+ if(im.complete&&im.naturalWidth)queueMicrotask(tinta);else im.addEventListener('load',tinta,{once:true});return el
 }
+// Ícone de cada tecla. Ataque básico: o próprio toque da classe. Sem arte aqui (Samurai, machado do Anão), quem chama usa o desenho antigo.
+const TECLAS={glad:{q:'k-corte',e:'k-brado',r:'k-carga',f:'k-giro',space:['aco-golpe',1,.95]},cent:{q:'k-carga',e:'k-brado',r:'k-brado',f:'k-carga',space:['aco-golpe',1,.95]},viking:{q:'v-runa',e:'v-impeto',r:'v-machado',f:'v-furia',space:['vk-golpe',2,.8]},arch:{q:'q-lamina',e:'q-salto',r:'q-leque',f:'q-chuva',space:['arq-flecha',1,1.6]},
+ mage:{space:['arc-missil',1,1.2]},pyro:{space:['pyro-toque',3,1.3]},clerig:{space:['luz-orbe',1,1.2]}};
+const COR={glad:'k',cent:'k',viking:'v',arch:'q',mage:'a',pyro:'p',clerig:'s'};
+function tecla(id,k){const t=TECLAS[id]?.[k];if(!t)return null;if(typeof t==='string')return icone(t);const nome=COR[id]+'-'+id;ICONE[nome]=t;return icone(nome)}
 function limpa(){fila=[]}
-return {...KIT,bate,toca,gira,rumo,depois,passo,limpa,icone}
+return {...KIT,bate,toca,gira,rumo,depois,passo,limpa,icone,tecla}
 })();
