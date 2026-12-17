@@ -7,14 +7,15 @@
   const dlg=document.createElement('dialog')
   dlg.id='jr';dlg.setAttribute('aria-labelledby','jr-titulo')
   dlg.innerHTML=`<header><div><small>RUPTERYA</small><h2 id="jr-titulo">Jornada</h2></div><button id="jr-sair" aria-label="Fechar">×</button></header>
-  <nav><button data-v="heroi">Herói</button><button data-v="skills">Skills</button><button data-v="livro">Bestiário</button><button data-v="treino">Treino</button></nav>
+  <nav><button data-v="heroi">Herói</button><button data-v="bot">Bot</button><button data-v="skills">Skills</button><button data-v="livro">Bestiário</button><button data-v="treino">Treino</button></nav>
   <main>
    <section id="jr-heroi">
     <article><small id="jr-funcao"></small><h3 id="jr-nv"></h3><progress id="jr-xp"></progress><p id="jr-total"></p>
     <div class="jr-grid" id="jr-numeros"></div></article>
     <article><small>CAÇA CONTÍNUA</small><h3 id="jr-estado"></h3><p id="jr-dica"></p>
-    <p id="jr-relato" role="status"></p><button id="jr-cacar"></button></article>
+    <p id="jr-relato" role="status"></p><div class="jr-acoes"><button id="jr-ajustar">Configurar bot</button><button id="jr-cacar"></button></div></article>
    </section>
+   <section id="jr-bot" hidden></section>
    <section id="jr-skills" hidden>
     <article><small id="jr-ritmo"></small><h3>Skills do personagem</h3><div id="jr-pericias"></div>
     <p>As taxas indicam o ganho de prática. Toque em uma skill para escolher o equipamento de treino.</p></article>
@@ -27,6 +28,10 @@
     <article><div class="jr-resumo"><small id="jr-arma"></small><select id="jr-escolha" aria-label="Equipamento de treino"></select></div><h3 id="jr-skill"></h3><progress id="jr-progresso"></progress><p id="jr-bonus"></p></article>
     <article><div class="jr-campo"><canvas id="jr-modelo" width="192" height="68"></canvas></div>
      <h3 id="jr-dummy">Boneco de treino</h3><p id="jr-cargas"></p>
+     <div id="jr-escudos" hidden>
+       <div class="jr-resumo"><b id="jr-quantos"></b><button id="jr-adicionar">+1 boneco · 2.500 ouro</button></div>
+       <p id="jr-golpes"></p>
+     </div>
      <div class="jr-acoes"><button id="jr-iniciar"></button><button id="jr-comprar">+500 por 2.500 ouro</button></div>
      <p id="jr-regra"></p><p>Cada carga dura 2 segundos. O treino continua com o jogo fechado e termina quando as cargas acabam. Caminhar interrompe o treino.</p>
     </article>
@@ -38,7 +43,8 @@
   const texto=(k,v)=>{if(el(k).textContent!==v)el(k).textContent=v}
   const barra=(k,v,max)=>{el(k).max=max;el(k).value=v}
   let aba='heroi',assinatura='',ultimaLista=''
-  const secoes=['heroi','skills','livro','treino']
+  const secoes=['heroi','bot','skills','livro','treino']
+  const bot=montarBot(el('bot'))
   const taxa=k=>fmt(Progressao.ritmo(p.id,k)/10)+'×'
   const uso=k=>{
     if(k==='armor')return 'Receber dano · +1 defesa física por nível e +1 mágica a cada 2.'
@@ -48,7 +54,10 @@
   }
   function escolher(k){
     if(p.jornada.treino&&p.jornada.foco!==k)Jornada.parar()
-    if(p.jornada.foco!==k)p.jornada.resto=0
+    if(p.jornada.foco!==k){
+      if(p.jornada.foco==='armor')p.jornada.restoEscudo=p.jornada.resto
+      p.jornada.resto=k==='armor'?p.jornada.restoEscudo:0
+    }
     p.jornada.foco=k
     window.rpSaveTown?.();mostrar('treino')
   }
@@ -77,6 +86,7 @@
     for(const a of secoes)el(a).hidden=a!==id
     for(const b of dlg.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b.dataset.v===id))
     dlg.querySelector('main').scrollTop=0
+    if(id==='bot')bot.mostrar()
     atualizar()
   }
   const foto=(id,c)=>{
@@ -122,8 +132,9 @@
   }
   function boneco(){
     const g=el('modelo').getContext('2d')
-    g.imageSmoothingEnabled=false;g.clearRect(0,0,192,68)
+    g.imageSmoothingEnabled=false;g.clearRect(0,0,192,g.canvas.height)
     const ativo=p.jornada.treino
+    if(p.jornada.foco==='armor')return escudos(g,ativo)
     const id=costumes[p.id]||p.id,a=RAW[id],anim=ativo?['attack','attack1','melee'].find(k=>a.anims[k]):null
     const k=anim||'idle',u=a.anims[k],im=imgs[id]?.[k]
     const z=42/a.height,t=(worldTime%2)/2,f=Math.min(u.n-1,Math.floor((ativo?Math.min(1,t*2):t)*u.n))
@@ -142,30 +153,89 @@
     if(ativo&&arco&&t>.21&&t<.43)rect(56+Math.floor(313*(t-.21)),28,8,3,'#9df4ff')
     if(ativo&&t>.39&&t<.52){rect(x-11,25,2,11,'#fff1b1');rect(x-15,29,10,2,'#fff1b1')}
   }
+  // O intervalo de 2 s é dividido igualmente entre os atacantes. O relógio
+  // do desenho é o mesmo que contabiliza os bloqueios (inclusive após pausa).
+  function escudos(g,ativo){
+    const j=p.jornada,n=j.bonecos,t=j.resto
+    const x0=96,y0=62,rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+    const ordem=[0,4,2,6,1,5,3,7]
+    const pos=ordem.slice(0,n).map((lado,i)=>{
+      const ang=lado*Math.PI/4
+      return {x:x0+Math.round(64*Math.cos(ang)),y:y0+Math.round(33*Math.sin(ang)),i,ang}
+    })
+    const sombra=(x,y,w)=>{rect(x-w,y-1,w*2,3,'#101c18');rect(x-w+2,y-2,w*2-4,5,'#101c18')}
+    const desenhar=({x,y,i,ang})=>{
+      const ate=ativo?((i+1)*2000/n-t+2000)%2000:1000
+      const ataque=ate<210?1-ate/210:ate>1810?(ate-1810)/190:0
+      const dx=Math.cos(ang),dy=Math.sin(ang)
+      sombra(x,y,10)
+      rect(x-8,y-3,16,3,'#825636');rect(x-2,y-15,4,13,'#ae7743')
+      rect(x-10,y-17,20,3,'#905732');rect(x-5,y-18,10,11,'#734029')
+      rect(x-4,y-17,8,9,'#cea05c');rect(x-4,y-25,8,7,'#935730');rect(x-3,y-25,6,6,'#ecc574')
+      rect(x-3,y-22,2,2,'#522c20');rect(x+1,y-22,2,2,'#522c20')
+      rect(x-3,y-15,6,5,'#994632');rect(x-1,y-14,2,3,'#ffde8e')
+      const largo=13+ataque*(Math.hypot(x-x0,y-y0)-26)
+      for(let k=0;k<largo;k++)rect(x-dx*k,y-16-dy*k,2,3,k<7?'#754323':'#d3a461')
+      rect(x-dx*largo-2,y-18-dy*largo,6,6,'#895332')
+      rect(x-dx*largo-1,y-18-dy*largo,4,4,'#ead097')
+    }
+    for(const v of pos)if(v.y<=y0)desenhar(v)
+    const id=costumes[p.id]||p.id,a=RAW[id],u=a.anims.idle,im=imgs[id]?.idle,z=32/a.height
+    sombra(x0,y0,14)
+    const indice=Math.floor(t*n/2000)%n,seg=pos[indice]
+    if(im?.naturalWidth){
+      g.save();g.translate(x0,y0)
+      if(Boolean(a.mirror??drawnFacingLeft.has(id))!==(seg.x<x0))g.scale(-1,1)
+      const frame=Math.floor(worldTime*6)%u.n
+      g.drawImage(im,frame*u.w,0,u.w,u.h,Math.round(-a.ax*z),Math.round(-a.foot*z),Math.round(u.w*z),Math.round(u.h*z))
+      g.restore()
+    }
+    for(const v of pos)if(v.y>y0)desenhar(v)
+    const desde=t% (2000/n),impacto=ativo&&j.bloqueios>0&&desde<135
+    const dir=impacto?pos[(indice+n-1)%n]:seg
+    const sx=x0+Math.cos(dir.ang)*13,sy=y0-14+Math.sin(dir.ang)*11
+    rect(sx-6,sy-7,13,11,'#e0bd79');rect(sx-4,sy+4,9,3,'#d3a15b')
+    rect(sx-5,sy-6,11,9,impacto?'#ecffff':'#416581')
+    rect(sx-1,sy-5,3,10,'#f4de9a');rect(sx-4,sy-3,9,2,'#f4de9a')
+    if(impacto)for(let i=0;i<6;i++){
+      const r=8+desde/23
+      rect(sx+Math.cos(i*1.05)*r,sy+Math.sin(i*1.05)*r,2,2,'#ffefaa')
+    }
+  }
   function atualizar(){
     if(!dlg.open||!p)return
     if(p.dead){dlg.close();return}
+    if(aba==='bot')return bot.atualizar()
     if(aba==='skills')return painelSkills()
     const j=p.jornada,k=j.foco,skill=Progressao.pericia(j,k),nome=Progressao.nomes[k],cargas=j.estoque[k]
     if(aba==='livro')return livro()
     if(aba==='treino'){
-      const local=Frontier.town(p)&&!p.step
+      const local=Frontier.town(p)&&!p.step,escudo=k==='armor'
+      el('escudos').hidden=!escudo
+      const altura=escudo?102:68
+      if(el('modelo').height!==altura)el('modelo').height=altura
+      if(escudo){
+        texto('quantos',j.bonecos+' / 8 bonecos')
+        el('adicionar').disabled=!local||j.bonecos>=8||p.gold<Progressao.precoBoneco
+        texto('adicionar',j.bonecos===8?'Grupo completo':'+1 boneco · '+fmt(Progressao.precoBoneco)+' ouro')
+        texto('golpes',fmt(j.bloqueios)+' bloqueios · '+j.bonecos+'× de prática. Cada boneco ataca uma vez por rodada. O escudo bloqueia sem perder vida.')
+      }
       el('escolha').value=k
       el('escolha').disabled=j.treino
-      texto('arma',Progressao.armas[k]+' de treino · '+taxa(k))
+      texto('arma',Progressao.armas[k]+' de treino · '+taxa(k)+' da classe')
       texto('skill',nome+' '+skill.nivel)
       barra('progresso',skill.parte,skill.meta)
-      texto('bonus',fmt(skill.parte)+' / '+fmt(skill.meta)+' de prática · +'+fmt(4*Progressao.ritmo(p.id,k)/10)+' por carga')
-      texto('dummy',j.treino?'Treinando no boneco':'Boneco de treino')
+      texto('bonus',fmt(skill.parte)+' / '+fmt(skill.meta)+' de prática · +'+fmt(4*Progressao.ritmo(p.id,k)/10*(escudo?j.bonecos:1))+' por carga')
+      texto('dummy',escudo?'Treino de escudo · Armor':j.treino?'Treinando no boneco':'Boneco de treino')
       texto('cargas',fmt(cargas)+' cargas · '+Math.floor(cargas/30)+' min '+cargas*2%60+' s · '+fmt(p.gold)+' ouro')
       texto('iniciar',j.treino?'Pausar treino':'Treinar')
       el('iniciar').disabled=!j.treino&&(!local||!cargas)
       el('comprar').disabled=!local||p.gold<2500
-      texto('regra',local?uso(k):'Para treinar ou comprar cargas, pare na Praça da Fonte.')
+      texto('regra',local?(escudo?'Cada nível de Armor concede +1 de defesa física. A cada dois níveis, +1 de defesa mágica.':uso(k)):'Para treinar ou comprar cargas, pare na Praça da Fonte.')
       return
     }
-    const dist=Progressao.distancia(p.id),st=window.rupteryaRPG.stats(),farm=RHUNT.farm(),roda=RHUNT.circuito()
-    texto('funcao',p.c.name+' · '+(dist===1?'Corpo a corpo · Fecha e limpa a box':'Recuo automático · '+dist+' SQMs'))
+    const b=j.bot,st=window.rupteryaRPG.stats(),farm=RHUNT.farm(),roda=RHUNT.circuito()
+    texto('funcao',p.c.name+' · '+(b.modo==='box'?'Box · meta de '+b.grupo:'Kite · '+b.distancia+' SQMs'))
     texto('nv','Nível '+p.level)
     barra('xp',p.xp,needXP())
     texto('total','Taxa '+Progressao.taxa(p.level)+'× · '+fmt(p.xp)+' / '+fmt(needXP())+' XP · '+fmt(needXP()-p.xp)+' para o próximo nível')
@@ -197,6 +267,14 @@
   el('sair').onclick=()=>dlg.close()
   botao.onclick=()=>abrir()
   window.abrirSkills=()=>abrir('skills')
+  window.abrirBot=()=>abrir('bot')
+  el('ajustar').onclick=()=>mostrar('bot')
+  el('adicionar').onclick=()=>{
+    const j=p.jornada
+    if(!Frontier.town(p)||p.dead||p.step||j.foco!=='armor'||j.bonecos>=8||p.gold<Progressao.precoBoneco)return
+    p.gold-=Progressao.precoBoneco;j.bonecos++
+    window.rpSaveTown?.();updateUI();atualizar();boneco()
+  }
   for(const b of dlg.querySelectorAll('nav button'))b.onclick=()=>mostrar(b.dataset.v)
   el('filtro').onchange=livro
   el('cacar').onclick=()=>{
@@ -219,11 +297,13 @@
   window.addEventListener('keydown',e=>{
     if(dlg.open){
       e.stopImmediatePropagation()
-      if(e.key.toLowerCase()==='l'&&!e.repeat)dlg.close()
+      if(e.target.id==='bt-nome'&&e.key==='Enter'){e.preventDefault();document.getElementById('bt-salvar').click();return}
+      if(e.key.toLowerCase()==='l'&&!e.repeat&&!e.target.closest('input,select,textarea'))dlg.close()
     }else if(e.key.toLowerCase()==='l'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.target.closest('input,select,textarea,[contenteditable]'))abrir()
   },true)
+  setInterval(()=>{if(!document.hidden&&dlg.open&&aba==='treino'&&p?.jornada.foco==='armor')boneco()},40)
   setInterval(()=>{
-    if(dlg.open){atualizar();if(aba==='treino')boneco()}
+    if(dlg.open){atualizar();if(aba==='treino'&&p?.jornada.foco!=='armor')boneco()}
     if(ready&&p){
       const msg=p.jornada.treino?'Treino · '+p.jornada.estoque[p.jornada.foco]:RHUNT.circuito()?'Idle pronto':'Jornada'
       if(botao.textContent!==msg)botao.textContent=msg

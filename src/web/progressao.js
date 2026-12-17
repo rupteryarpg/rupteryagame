@@ -97,6 +97,57 @@ const Progressao = (() => {
     if(m.level<=34)return [25,250,1000,25]
     return [50,500,2500,50]
   }
+  // Grupo, limite de contato, alerta de vida e alerta de mana por vocação.
+  const padroes={
+    glad:   [5,1,50,30], cent:[6,1,48,30], dwarf:[5,1,52,30],
+    viking: [4,1,55,35], sam: [3,1,60,35],
+    arch:   [3,0,60,35], mage:[2,0,65,45], pyro: [2,0,65,40]
+  }
+  // Um perfil por herói. Alcance de ataque e distância de fuga são coisas distintas.
+  const precoBoneco=2500
+  const maxDistancia=id=>id==='arch'?7:conjurador(id)?3:4
+  function regras(id,raw){
+    const v=raw||{},longe=distancia(id)>1
+    const num=(k,min,max,padrao)=>Number.isSafeInteger(v[k])?Math.max(min,Math.min(max,v[k])):padrao
+    const modo=['box','kite'].includes(v.modo)?v.modo:longe?'kite':'box'
+    const [tamanho,toque,vida,mana]=padroes[id]||padroes.glad
+    const grupo=num('grupo',1,8,tamanho)
+    return {modo,grupo,encostados:num('encostados',0,8,toque),
+      distancia:num('distancia',2,maxDistancia(id),longe?distancia(id):2),
+      vida:['auto','cinto','bolsa','off'].includes(v.vida)?v.vida:'cinto',
+      mana:v.mana!==false,hp:num('hp',1,100,vida),mp:num('mp',1,100,mana),
+      intervalo:num('intervalo',1,10,1),reserva:num('reserva',0,99,0),
+      evitarChefes:v.evitarChefes===true}
+  }
+  function modelos(id){
+    const b=regras(id)
+    const seguro=regras(id,{...b,grupo:Math.max(1,b.grupo-2),vida:'auto',hp:b.hp+15,mp:b.mp+10,
+      distancia:maxDistancia(id),encostados:0,evitarChefes:true})
+    const intenso=regras(id,{...b,grupo:Math.min(8,b.grupo+3),hp:b.hp-10,mp:b.mp+15,
+      encostados:1,distancia:b.distancia-1,vida:'auto'})
+    return [{nome:'Equilibrado',bot:b},{nome:'Conservador',bot:seguro},{nome:'Intensivo',bot:intenso}]
+  }
+  const nomePerfil=v=>typeof v==='string'?v.trim().replace(/\s+/g,' ').slice(0,24):''
+  function perfis(id,lista){
+    const unicos=new Set(),saida=[]
+    for(const r of Array.isArray(lista)?lista:[]){
+      const nome=nomePerfil(r?.nome)
+      if(!nome||unicos.has(nome.toLowerCase()))continue
+      unicos.add(nome.toLowerCase())
+      saida.push({nome,bot:regras(id,r.bot)})
+      if(saida.length===12)break
+    }
+    return saida
+  }
+  // As duas fontes de vida compartilham o gatilho. A reserva vale por tipo de dose.
+  function dose(b,h,s){
+    if(h.hp<h.maxhp&&100*h.hp<=h.maxhp*b.hp){
+      if((b.vida==='auto'||b.vida==='cinto')&&s.cinto>b.reserva)return 'cinto'
+      if((b.vida==='auto'||b.vida==='bolsa')&&s.bolsa>b.reserva)return 'bolsa'
+    }
+    if(b.mana&&h.mp<h.maxmp&&100*h.mp<=h.maxmp*b.mp&&s.mana>b.reserva)return 'mana'
+    return null
+  }
   function ler(row,catalogo,id) {
     const j=row?.jornada, abates={}
     if(j?.v===1)for(const [id,m] of Object.entries(catalogo)){
@@ -108,7 +159,12 @@ const Progressao = (() => {
       estoque[k]=j?.estoque?inteiro(j.estoque[k],Number.MAX_SAFE_INTEGER):100
     }
     const foco=Object.hasOwn(nomes,j?.foco)?j.foco:treinoPadrao(id)
-    return {v:1,abates,skills,estoque,foco,mana:inteiro(j?.mana,9),treino:j?.treino===true&&estoque[foco]>0,resto:inteiro(j?.resto,1999)}
+    const personalizados=perfis(id,j?.perfis)
+    const perfil=inteiro(j?.perfil)<3+personalizados.length?inteiro(j?.perfil):0
+    return {v:1,abates,skills,estoque,foco,bot:regras(id,j?.bot),perfis:personalizados,perfil,
+      restoEscudo:inteiro(j?.restoEscudo,1999),
+      bonecos:Math.max(1,inteiro(j?.bonecos,8)),bloqueios:inteiro(j?.bloqueios,Number.MAX_SAFE_INTEGER),
+      mana:inteiro(j?.mana,9),treino:j?.treino===true&&estoque[foco]>0,resto:inteiro(j?.resto,1999)}
   }
   function registrar(j,id,q=1) { j.abates[id]=inteiro((j.abates[id]||0)+q) }
   function pontos(j,catalogo) {
@@ -127,7 +183,15 @@ const Progressao = (() => {
     const tempo=j.resto+inteiro(ms,Number.MAX_SAFE_INTEGER)
     const usadas=Math.min(j.estoque[k],Math.floor(tempo/2000))
     j.estoque[k]-=usadas
-    praticar(j,id,k,usadas*4)
+    // Uma carga alimenta a rodada inteira. Cada boneco desfere um golpe
+    // em um instante distinto. Contar as frações evita duplicação após pausa.
+    if(k==='armor'){
+      const n=j.bonecos,antes=Math.floor(j.resto*n/2000)
+      const depois=usadas*n+(j.estoque[k]?Math.floor((tempo%2000)*n/2000):0)
+      const golpes=depois-antes
+      j.bloqueios=Math.min(Number.MAX_SAFE_INTEGER,j.bloqueios+golpes)
+      praticar(j,id,k,golpes*4)
+    }else praticar(j,id,k,usadas*4)
     j.treino=j.estoque[k]>0
     j.resto=j.treino?tempo%2000:0
     return usadas
@@ -158,8 +222,10 @@ const Progressao = (() => {
     for(const k of ['magic','armor']){
       pratica[k]=Math.floor(inteiro(roda.pratica?.[k])*q/num)
     }
-    return {q,xp,ouro,abates,pratica}
+    const doses={}
+    for(const k of ['cinto','bolsa','mana'])doses[k]=Math.floor(inteiro(roda.doses?.[k])*q/num)
+    return {q,xp,ouro,abates,pratica,doses}
   }
-  return {curvas,distancia,nomes,armas,principal,ritmo,praticar,bonus,requisito,niveis,custo,taxa,avancar,saldo,crescimento,criatura,marcos,
+  return {regras,modelos,nomePerfil,dose,precoBoneco,maxDistancia,curvas,distancia,nomes,armas,principal,ritmo,praticar,bonus,requisito,niveis,custo,taxa,avancar,saldo,crescimento,criatura,marcos,
     ler,registrar,pontos,pericia,treinar,projetar}
 })()

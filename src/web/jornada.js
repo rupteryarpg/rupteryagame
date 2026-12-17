@@ -16,8 +16,11 @@ window.Jornada=(()=>{
     ms=Math.trunc(ms)
     const j=p.jornada
     if(j.treino){
+      const antes=j.skills[j.foco],inicio=j.bloqueios
       const n=Progressao.treinar(j,p.id,ms)
-      if(n)relato='Treino · '+fmt(n)+' cargas usadas · +'+fmt(n*4*Progressao.ritmo(p.id,j.foco)/10)+' de prática'
+      if(j.skills[j.foco]>antes)relato='Treino · '+fmt(n)+' cargas · '+
+        (j.foco==='armor'?fmt(j.bloqueios-inicio)+' bloqueios · ':'')+
+        '+'+fmt((j.skills[j.foco]-antes)/10)+' de prática'
     }else{
       const ganho=Progressao.projetar(row.circuito,ms,MOB_TYPES)
       if(!ganho)return
@@ -25,8 +28,9 @@ window.Jornada=(()=>{
       Progressao.praticar(j,p.id,Progressao.principal(p.id),ganho.q)
       for(const [k,n] of Object.entries(ganho.pratica))Progressao.praticar(j,p.id,k,n)
       p.kills=Math.min(1e9,p.kills+ganho.q);p.gold=Math.min(1e9,p.gold+ganho.ouro)
+      const gastas=window.RHUNT.descontarAusencia(ganho.doses)
       ganho.xp=evoluir(ganho.xp)
-      relato='Caça idle · '+fmt(ganho.q)+' abates · +'+fmt(ganho.xp)+' XP · +'+fmt(ganho.ouro)+' ouro'
+      relato='Caça idle · '+fmt(ganho.q)+' abates · +'+fmt(ganho.xp)+' XP · +'+fmt(ganho.ouro)+' ouro'+(gastas?' · '+fmt(gastas)+' poções':'')
     }
     p.reverSkills=true;window.rupteryaRPG?.stats()
     if(relato){log(relato,'good');notify(relato)}
@@ -55,7 +59,8 @@ window.Jornada=(()=>{
     fracao+=dt*1000
     const inteiro=Math.floor(fracao)
     fracao-=inteiro
-    if(Progressao.treinar(p.jornada,p.id,inteiro)){
+    const antes=p.jornada.bloqueios
+    if(Progressao.treinar(p.jornada,p.id,inteiro)||antes!==p.jornada.bloqueios){
       p.reverSkills=true;window.rupteryaRPG.stats()
       if(!p.jornada.treino)notify('Treino concluído')
     }

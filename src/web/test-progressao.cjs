@@ -83,3 +83,61 @@ for(const [id,,hp] of todos){
   assert(ficha.dmg>0 && ficha.xp>0)
 }
 console.log('Progressão, taxas, skills, requisitos, treino, bestiário, 8 h e 24 h idle e 41 espécies verificadas.')
+
+// Predefinições e ajustes separados por personagem, inclusive em perfis antigos.
+for(const id of Object.keys(P.curvas)){
+  const antigo=P.ler({jornada:{v:1}},mobs,id)
+  const [base,seguro,intenso]=P.modelos(id)
+  assert.deepEqual(antigo.bot,base.bot)
+  assert.equal(antigo.bonecos,1)
+  assert(seguro.bot.hp>base.bot.hp&&base.bot.hp>intenso.bot.hp)
+  assert(seguro.bot.evitarChefes)
+  if(P.distancia(id)===1){
+    assert.equal(base.bot.modo,'box')
+    assert(seguro.bot.grupo<base.bot.grupo&&base.bot.grupo<intenso.bot.grupo)
+  }else{
+    assert.equal(base.bot.modo,'kite')
+    assert.equal(seguro.bot.encostados,0)
+    assert(intenso.bot.encostados>0)
+  }
+  const config=P.regras(id,{...base.bot,hp:77,reserva:3})
+  const restaurado=P.ler({jornada:{...antigo,perfil:3,perfis:[{nome:'  Caça  da noite   ',bot:config}],bot:config}},mobs,id)
+  assert.equal(restaurado.perfil,3)
+  assert.equal(restaurado.perfis[0].nome,'Caça da noite')
+  restaurado.bot.hp=90
+  assert.equal(restaurado.perfis[0].bot.hp,77)
+  assert.notEqual(P.modelos(id)[0].bot.hp,90)
+}
+const b=P.regras('mage',{modo:'kite',grupo:18,distancia:7,encostados:-4,vida:'auto',reserva:2})
+assert.equal(b.grupo,8)
+assert.equal(b.distancia,3)
+assert.equal(b.encostados,0)
+const vitais={hp:b.hp,mp:b.mp,maxhp:100,maxmp:100}
+assert.equal(P.dose(b,vitais,{cinto:3,bolsa:3,mana:3}),'cinto')
+assert.equal(P.dose(b,vitais,{cinto:2,bolsa:3,mana:3}),'bolsa')
+assert.equal(P.dose(b,vitais,{cinto:2,bolsa:2,mana:3}),'mana')
+assert.equal(P.dose(b,vitais,{cinto:2,bolsa:2,mana:2}),null)
+assert.equal(P.dose(b,{...vitais,hp:b.hp+1,mp:b.mp+1},{cinto:99,mana:99}),null)
+assert.equal(P.dose({...b,vida:'off',mana:false},vitais,{cinto:99,mana:99}),null)
+const gastos=P.projetar({...rota,doses:{cinto:2,mana:1}},120000,mobs)
+assert.equal(gastos.doses.mana,2)
+assert.equal(gastos.doses.cinto,4)
+for(let bonecos=1;bonecos<=8;bonecos++){
+  const j=P.ler(null,mobs,'glad')
+  j.foco='armor';j.bonecos=bonecos;j.treino=true
+  const offline=structuredClone(j)
+  const primeiro=Math.ceil(2000/bonecos)
+  P.treinar(j,'glad',primeiro-1)
+  assert.equal(j.bloqueios,0)
+  P.treinar(j,'glad',1)
+  assert.equal(j.bloqueios,1)
+  const retomado=P.ler({jornada:j},mobs,'glad')
+  for(let i=0;i<600;i++)P.treinar(retomado,'glad',371)
+  P.treinar(offline,'glad',noite)
+  assert.equal(retomado.bloqueios,100*bonecos)
+  assert.equal(retomado.skills.armor,4000*bonecos)
+  assert.equal(retomado.skills.armor,offline.skills.armor)
+  assert.equal(retomado.estoque.armor,0)
+  assert.equal(retomado.treino,false)
+}
+console.log('24 predefinições, doses, reserva e treino de escudo com 1 a 8 bonecos verificados.')

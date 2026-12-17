@@ -7,6 +7,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Tela inicial, login ou guia público de heróis | [entrada.html](entrada.html), [entrada.css](entrada.css), [entrada.js](entrada.js) → `RPWelcome`, `stories`, `describe` | [Cenário em pixel art](abertura-pixel.js), [fluxo da conta](#entrada) |
 | Uma habilidade específica | [arts.js](arts.js) → `book` → ID da classe → tecla | [Execução por classe](#habilidades), [interface](ability-ui.js), [sons](audio.js) |
 | Nível, skills, treino, bestiário e vida das criaturas | [progressao.js](progressao.js) → `taxa`, `avancar`, `ritmo`, `treinar`, `marcos`, `criatura` | [Jornada](#jornada), [jornada-ui.js](jornada-ui.js), [jornada.css](jornada.css) |
+| Configuração do bot, poções e predefinições | [bot-ui.js](bot-ui.js) → `montarBot`, `escolher` | [progressao.js](progressao.js) → `modelos`, `regras`, `dose` e [hunt.js](hunt.js) → `configurar`, `tomarPocao`, `puxarGrupo` |
 | Caça automática e tempo ausente | [hunt.js](hunt.js) → `fecharBox`, `recuar`, `circuito` | [jornada.js](jornada.js), [world-profile.js](world-profile.js) |
 | Dano, defesa, crítico, resistências | [rpg-system.js](rpg-system.js) → `damageMob`, `calculateDamage`, `getStats` | [Combate online](world-online.js) → `registerHit`, `worldState` |
 | Atributos iniciais e classe | [game.js](game.js) → `classes`, `classes.push`, `selectClass` | [rpg-system.js](rpg-system.js) → `data.classes` |
@@ -150,6 +151,25 @@ Abra **Jornada** com L ou entre por **Atributos → Skills do personagem**. [pro
 | Armor | Ao perder vida para uma criatura, no máximo uma prática por segundo | +1 de defesa física por ponto e +1 mágica a cada dois |
 
 Na Praça da Fonte, **Treino** oferece 100 cargas iniciais por instrumento e 500 por 2.500 de ouro. Cada carga dura dois segundos e vale quatro práticas antes do multiplicador. Os pontos são salvos em décimos inteiros. Andar ou caçar interrompe o treino. Para uma futura peça, use `requiresSkills: {magic: 12, armor: 8}` com o nível e a classe habituais. [armory.js](armory.js) → `reason` verifica a peça também na restauração e no equipamento rápido.
+
+**Jornada → Bot** ou **Shift + T** abre o painel. **T** liga ou desliga a caça. A ficha de cada personagem guarda as regras em uso, o perfil selecionado e até 12 predefinições personalizadas. Os três modelos de classe são imutáveis. Um ajuste é aplicado de imediato e reinicia a amostragem idle da caça ativa. **Salvar como** cria uma cópia. **Editar → Atualizar** grava as regras e o nome na cópia atual. **Restaurar** volta aos valores da predefinição selecionada.
+
+| Classe | Box ou kite no Equilibrado | Vida | Mana |
+|---|---|---:|---:|
+| Cavaleiro | Box 5 | 50% | 30% |
+| Centurião | Box 6 | 48% | 30% |
+| Anão | Box 5 | 52% | 30% |
+| Viking | Box 4 | 55% | 35% |
+| Samurai | Box 3 | 60% | 35% |
+| Arqueiro | Kite 5 SQMs, zero contato | 60% | 35% |
+| Arcanista | Kite 3 SQMs, zero contato | 65% | 45% |
+| Pyromancer | Kite 3 SQMs, zero contato | 65% | 40% |
+
+O Conservador usa cura mais cedo, evita iniciar lutas contra chefes e busca grupos menores ou mais distância. O Intensivo permite grupos maiores ou um contato antes de recuar. A meta de box vai de 1 a 8. `puxarGrupo` limita o avanço a quatro passos e 1,6 s com vida suficiente. A quantidade real depende do mapa, das colisões e dos inimigos já agressivos. Em kite com 0 contatos, o bot tenta antecipar a aproximação. Com tolerância positiva ele recua quando o limite é ultrapassado. Lutadores recuam entre golpes.
+
+O bot prioriza vida e respeita a reserva por tipo de poção e o intervalo comum de 1 a 10 s. A tecla H usa a reserva de 65 PV. Os frascos da mochila concedem 60 PV ou 45 MP. A opção combinada tenta H primeiro. [rpg-system.js](rpg-system.js) permite consumíveis em combate e mantém a trava de troca de equipamento. A estimativa de consumo offline é proporcional à amostra e limitada ao estoque acima da reserva. A ausência continua gerando a projeção de XP se as poções acabarem.
+
+**Treino → Escudo** exercita Armor. Cada herói começa com um boneco, pode comprar mais sete por 2.500 de ouro cada e recebe um golpe de cada boneco por rodada de dois segundos. A rodada usa uma carga de escudo. Cada bloqueio rende quatro práticas antes do multiplicador da classe e preserva a vida. `treinar` contabiliza os golpes fracionando o período, tanto durante a animação quanto no retorno. A ficha registra `bloqueios`, `bonecos` e o tempo parcial. Rode [test-bot.cjs](test-bot.cjs) com o mesmo build de prévia usado em [test-jornada.cjs](test-jornada.cjs).
 
 A vida da espécie é fixa. [hunt.js](hunt.js) → `fecharBox` considera inimigos com linha de visão, segura a posição enquanto o grupo é eliminado e procura a próxima concentração de inimigos. `recuar` busca uma casa segura a 3 SQMs para os magos e a 5 para o Arqueiro. O bestiário tem três marcos por espécie. O último rende pontos uma vez e 5% de dano contra aquela espécie.
 

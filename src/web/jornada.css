@@ -60,3 +60,72 @@
 #jr-pericias small{display:block;font:12px/1.4 system-ui;letter-spacing:0;color:#ccddcb}
 #jr #jr-escolha{margin-bottom:6px;padding:5px 7px}
 #kt-pericias{width:100%}
+
+/* Bot · controle de caça e estoque por personagem */
+#jr #jr-bot article{padding:10px 13px}
+#jr-bot .bt-linha,#jr-bot .bt-modos,#jr-bot .bt-check,#jr-bot .bt-limites label{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#jr-bot .bt-linha+.bt-linha{margin-top:7px}
+#jr-bot .bt-dupla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}
+#jr-bot select,#jr-bot button,#jr-bot input{box-sizing:border-box;font:600 13px system-ui}
+#jr-bot button,#jr-bot select{padding:7px 9px}
+#jr-bot select{max-width:none;width:100%;min-width:0;background:#212f29;color:#f1dfb7}
+#jr-bot #bt-perfil{flex:1}
+#jr-bot button{white-space:nowrap}
+#jr-bot input:not([type=range]):not([type=checkbox]){background:#24322d;color:#fff0ca;border:1px solid #6f6748;padding:6px}
+#jr-bot input[type=number]{width:60px;text-align:center}
+#jr-bot input[type=text]{width:100%;margin:8px auto}
+#jr-bot input[type=range]{grid-column:1/-1;width:100%;height:22px;cursor:pointer;margin:2px 0 0;accent-color:#e3bc75;touch-action:pan-y}
+#jr-bot input[type=range]:disabled{opacity:.4}
+#jr-bot input[type=checkbox]{width:16px;height:16px;accent-color:#8fb399;margin:0 3px 0 0}
+#jr-bot .bt-check{justify-content:start;margin-top:7px;cursor:pointer}
+#jr-bot .bt-faixa{display:grid;grid-template-columns:auto auto;align-items:center;margin:6px 0;font-size:13px}
+#jr-bot output{text-align:right;color:#efcf8d;font:bold 14px monospace}
+#jr-bot .bt-vida output{color:#ffa293}
+#jr-bot .bt-vida input{accent-color:#e6826c}
+#jr-bot .bt-mana output{color:#98cffc}
+#jr-bot .bt-mana input{accent-color:#77aedc}
+#jr-bot #bt-situacao,#jr-bot #bt-compra,#jr-bot #bt-aviso,#jr-bot #bt-usos{font-size:12px;color:#acdbb8}
+#jr-bot #bt-explica,#jr-bot .bt-nota,#jr-bot #bt-estoque-vida,#jr-bot #bt-estoque-mana,#jr-bot #bt-saldo{font-size:12px;color:#c3cfbe;margin-top:5px}
+#jr-bot #bt-estado{font-size:12px;color:#ffdfa4}
+#jr-bot #bt-repor{padding:3px 8px;font-size:12px}
+#jr-bot .bt-limites{margin-top:10px;border-top:1px solid #3a4230;padding-top:10px}
+#jr-bot #bt-salvar,#jr-bot #bt-ligar{background:#2e5747;border-color:#9abe90}
+#jr-bot #bt-excluir{color:#f2ac90}
+#jr-bot .bt-rodape{margin-top:8px;background:#1b3029;border:1px solid #53624d;padding:6px 10px}
+#jr-bot #bt-feira{margin:8px 0 0;padding:6px 9px;background:#202920}
+#jr-bot #bt-feira summary{display:block;font:600 12px system-ui;color:#efcf8d}
+#jr-bot #bt-feira summary:before{content:'+ ';color:#a7cd9d}
+#jr-bot #bt-feira[open] summary:before{content:'− '}
+#jr-bot #bt-feira .bt-linha{margin:6px 0;flex-wrap:wrap}
+#jr-bot #bt-feira button{flex:auto;padding:6px;font-size:12px}
+#jr #jr-escudos{margin:10px 0;padding:8px 10px;background:#1c2d26;border:1px solid #414e37}
+#jr #jr-escudos p{margin:0}
+#jr #jr-escudos button{padding:6px;font-size:12px}
+@media(max-width:490px),(max-height:540px){
+ #jr nav{gap:3px}
+ #jr nav button{font-size:12px;padding:8px 2px;min-width:0}
+ #jr #jr-bot article{padding:8px 9px}
+ #jr-bot .bt-dupla{column-gap:10px}
+ #jr-bot .bt-linha,#jr-bot .bt-modos{gap:4px}
+ #jr-bot .bt-faixa,#jr-bot .bt-limites,#jr-bot .bt-check,#jr-bot button,#jr-bot select{font-size:12px}
+ #jr-bot select,#jr-bot button{padding:7px 5px}
+ #jr-bot .bt-rodape{padding:5px 7px}
+ #jr-bot input[type=number]{width:48px}
+}
+@media(min-width:491px) and (max-height:850px){
+ #jr{max-height:96dvh}
+ #jr header{padding:6px 14px}
+ #jr h2{font-size:21px}
+ #jr nav{padding-top:7px}
+ #jr main{padding:9px 14px}
+ #jr #jr-bot article{padding:7px 11px}
+ #jr-bot article+article{margin-top:6px}
+ #jr-bot .bt-limites{margin-top:6px;padding-top:6px}
+ #jr-bot .bt-faixa{margin:4px 0}
+}
+@media(max-width:380px){
+ #jr nav button{font-size:11px}
+ #jr nav button[data-v=livro]{flex:1.4}
+ #jr #jr-bot .bt-faixa{font-size:11px}
+ #jr #jr-bot output{font-size:12px}
+}

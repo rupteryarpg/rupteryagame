@@ -117,12 +117,57 @@
     bloqueados: new Map(),
     progresso: { alvo: null, dist: 0, em: 0 },
     proxSkill: 0,
-    proxPocao: 0,
+    saindoAte:0,
+    ultimaDose:'',
+    doses:{cinto:0,bolsa:0,mana:0},
     proxBusca: 0,
     status: "",
     voltando: false,
   };
 
+  function medirRota(){
+    F.inicio=F.ativacao=worldTime
+    F.referencia={...p.jornada.skills}
+    F.roda=[];F.box=null;F.puxar=null;F.status='Procurando alvos';F.saida=false;F.retomar=0;F.saindoAte=0
+    F.doses={cinto:0,bolsa:0,mana:0};F.dosesBase={...F.doses}
+    F.ultimaDose=''
+  }
+  function configurar(raw){
+    if(!p||p.dead)return
+    const b=Progressao.regras(p.id,raw)
+    if(JSON.stringify(b)===JSON.stringify(p.jornada.bot))return
+    p.jornada.bot=b
+    if(F.on){
+      medirRota()
+      if(!F.andandoManual){target=null;path=[];auto=false}
+      F.proxBusca=0
+    }
+    window.rpSaveTown?.()
+  }
+  function tomarPocao(){
+    const b=p.jornada.bot
+    if(worldTime<(p.ultimaPocao??-Infinity)+b.intervalo)return
+    if(p.hp*100>p.maxhp*b.hp&&p.mp*100>p.maxmp*b.mp)return
+    const r=window.rupteryaRPG,k=Progressao.dose(b,p,r.doses())
+    if(!k)return
+    if(k==='cinto')potion()
+    else{
+      if(!medirCura(()=>r.gastarDose(k)))return
+      S.pocoes++
+      float(p.x,p.y-40,k==='mana'?'+Mana':'+Vida',k==='mana'?'#8ec9ff':'#a5e29a')
+    }
+    F.doses[k]++
+    F.ultimaDose=k==='mana'?'Mana · mochila':k==='bolsa'?'Vida · mochila':'Vida · tecla H'
+    p.ultimaPocao=worldTime
+  }
+  function descontarAusencia(previsao){
+    const estoque=window.rupteryaRPG.doses(),desconto={}
+    for(const k of ['cinto','bolsa','mana']){
+      desconto[k]=Math.min(previsao[k],Math.max(0,estoque[k]-p.jornada.bot.reserva))
+    }
+    p.pots-=desconto.cinto
+    return desconto.cinto+window.rupteryaRPG.descontarDoses(desconto)
+  }
   function huntArea(){return Frontier.locate(p)}
 function regiao(){
     const z=huntArea();return z?'front-'+z.id:regionOf(p)
@@ -139,9 +184,11 @@ function regiao(){
       // Entre dois destinos de risco parecido a linha de frente prefere o grupo.
       const nota=new Map()
       for(const m of options){
-        const grupo=Progressao.distancia(p.id)===1&&p.hp>=.65*p.maxhp&&!m.cfg.boss?
+        const b=p.jornada.bot
+        const grupo=b.modo==='box'&&p.hp>=.65*p.maxhp&&!m.cfg.boss?
           options.filter(v=>v!==m&&v.cfg.range===1&&!v.cfg.boss&&tileDistance(v,m)<=4).length:0
-        nota.set(m,custo(m)-Math.min(4,grupo)*.8)
+        const ajuste=Math.min(b.grupo-1,grupo)*.9-Math.max(0,grupo+1-b.grupo)*1.4
+        nota.set(m,custo(m)-ajuste)
       }
       const ordered=options.sort((a,b)=>nota.get(a)-nota.get(b));
       // Depois de uma box, prefira a próxima clareira aos mesmos respawns.
@@ -174,8 +221,10 @@ function regiao(){
   }
   function farmOn() {
     if (!ready || !p || p.dead) return;
-    if(!huntArea()){notify('Saia pelo portão ou visite a Casa de Caça.');return}
-    if(F.on)return; F.inicio=F.ativacao=worldTime;F.referencia={...p.jornada.skills};F.roda=[];F.on = true;F.box=null;F.saida=false;F.retomar=0;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
+    if(!huntArea()||Frontier.town(p)){notify('Saia pelo portão ou visite a Casa de Caça.');return}
+    if(F.on)return
+    medirRota()
+    F.on=true;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
     F.bloqueados.clear();
     F.manualAte = 0;
     F.andandoManual = false;
@@ -189,7 +238,7 @@ function regiao(){
   }
   function farmOff(motivo) {
     if (!F.on) return;
-    F.on = false;F.roda=[];F.box=null;
+    F.on=false;F.roda=[];F.box=null;F.puxar=null;F.status=''
     F.voltando = false;
     if (p && !p.dead) {
       auto = false;
@@ -207,6 +256,7 @@ function regiao(){
 
   function podeCacar(m, raio) {
     if (!m || m.dead || m.passive || m.returning || regionOf(m) !== F.region) return false;
+    if(!m.aggro&&m.cfg.boss&&p.jornada.bot.evitarChefes)return false
     if(!m.aggro && (m.cfg.boss ? m.cfg.level>p.level : m.cfg.level>p.level+6))return false
     const ate = F.bloqueados.get(m.uid);
     if (ate && worldTime < ate) return false;
@@ -240,12 +290,20 @@ function regiao(){
     return worldTime >= (p.cd[k] || 0) && p.mp >= CUSTO[k];
   }
 
+  function podeProvocar(){
+    const b=p.jornada.bot
+    if(b.modo!=='box'||b.grupo===1)return false
+    const visiveis=monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(p,m)<=5&&RPCombat.clear(p,m))
+    return visiveis.length<=b.grupo&&!visiveis.some(m=>m.cfg.boss)
+  }
+
   // usa as habilidades do mesmo jeito que as teclas Q, E e R
   function usarHabilidades(m){if(Frontier.sheltered(p))return;
  if(p&&window.RPCombat?.custom(p.id)&&m&&!m.dead){
   if(worldTime<F.proxSkill||!RPCombat.clear(p,m))return;
   const id=p.id,d=tileDistance(p,m),many=vizinhos(m,2)>=2;
-  const options={glad:[['r',d>1&&d<=4],['e',many&&d<=4],['f',many&&d<=2],['q',d===1]],cent:[['e',many&&d<=4],['f',many&&d<=4],['r',d===1&&p.hp<p.maxhp*.6],['q',d===1]],arch:[['f',many&&d<=7],['r',many&&d<=6],['q',d<=7]],dwarf:[['r',p.hp<p.maxhp*.7],['e',!F.box&&(d>1&&d<=3||many&&d<=1)],['f',many&&d<=4],['q',d<=3]],sam:[['f',many&&d<=3],['r',many&&d<=5],['q',d<=2]]};
+  const puxar=p.jornada.bot.modo==='box'&&p.jornada.bot.grupo>1
+  const options={glad:[['r',puxar&&d>1&&d<=4],['e',many&&d<=4&&podeProvocar()],['f',many&&d<=2],['q',d===1]],cent:[['e',many&&d<=4&&podeProvocar()],['f',many&&d<=4],['r',d===1&&p.hp<p.maxhp*.6],['q',d===1]],arch:[['f',many&&d<=7],['r',many&&d<=6],['q',d<=7]],dwarf:[['r',p.hp<p.maxhp*.7],['e',puxar&&!F.box&&podeProvocar()&&(d>1&&d<=3||many&&d<=1)],['f',many&&d<=4],['q',d<=3]],sam:[['f',many&&d<=3],['r',many&&d<=5],['q',d<=2]]};
   for(const [key,use] of options[id]){const s=RPCombat.book[id][key];if(use&&p.mp>=s.cost&&worldTime>=(p.cd[key]||0)){F.proxSkill=worldTime+.48;skill(key);break}}
   return
  }
@@ -296,17 +354,25 @@ function regiao(){
 
   // O recuo automático usa as mesmas colisões e o mesmo alcance do jogador.
   function recuar(m) {
-    const ideal=Progressao.distancia(p.id)
-    if(ideal===1||p.step||p.pendingHit||Frontier.sheltered(p))return false
-    const perto=monsters.filter(v=>!v.dead&&!v.passive&&!v.returning&&tileDistance(v,p)<=8)
-    if(!perto.some(v=>v.cfg.range===1&&tileDistance(v,p)<ideal&&(v===m||v.aggro||tileDistance(v,p)<=2)))return false
-    const alcance=rangeSQM(p.c)
+    const b=p.jornada.bot,ideal=b.distancia
+    if(b.modo!=='kite'||p.step||p.pendingHit||Frontier.sheltered(p))return false
+    const perto=monsters.filter(v=>!v.dead&&!v.passive&&!v.returning&&regionOf(v)===F.region&&tileDistance(v,p)<=8)
+    const colados=perto.filter(v=>tileDistance(v,p)===1).length
+    const melee=rangeSQM(p.c)===1
+    // Com tolerância zero, antecipar a aproximação. Com tolerância positiva,
+    // deixar o primeiro grupo bater e recuar quando passar do limite.
+    if(colados>b.encostados)F.saindoAte=worldTime+1.3
+    if(worldTime>=F.saindoAte&&(b.encostados>0||
+       !perto.some(v=>v.cfg.range===1&&tileDistance(v,p)<ideal&&(v===m||v.aggro||tileDistance(v,p)<=2))))return false
+    // Um lutador só recua entre golpes. Nunca ganha alcance extra para atacar.
+    if(melee&&p.nextAtk-worldTime<.18)return false
+    const alcance=melee?ideal:rangeSQM(p.c)
     function risco(t){
       const d=tileDistance(t,m)
       let valor=Math.abs(d-ideal)*1.4
       for(const v of perto){
         const r=tileDistance(t,v)
-        if(v.cfg.range===1)valor+=r===1?40:r===2?9:r<ideal?2:0
+        if(r===1)valor+=40;else if(v.cfg.range===1)valor+=r===2?9:r<ideal?2:0
         if(v!==m&&!v.aggro&&r<=Math.max(v.cfg.boss?7:v.cfg.level<8?4:5,v.cfg.range)&&RPCombat.clear(t,v))valor+=v.cfg.boss?35:8
       }
       return valor
@@ -326,10 +392,10 @@ function regiao(){
   function registrar(m,count){
     if(F.box?.grupo.delete(m))F.box.abatidos++
     if(!F.on||F.andandoManual||m.cfg.boss||regiao()!==F.region)return
-    F.roda.push({id:m.id,count,t:worldTime,skills:{...p.jornada.skills}})
+    F.roda.push({id:m.id,count,t:worldTime,skills:{...p.jornada.skills},doses:{...F.doses}})
     if(F.roda.length>120){
       const saiu=F.roda.shift()
-      F.inicio=saiu.t;F.referencia=saiu.skills
+      F.inicio=saiu.t;F.referencia=saiu.skills;F.dosesBase=saiu.doses
     }
   }
   function circuito(){
@@ -339,23 +405,65 @@ function regiao(){
     for(const k of ['magic','armor']){
       pratica[k]=Math.floor((F.roda.at(-1).skills[k]-F.referencia[k])/Progressao.ritmo(p.id,k))
     }
-    return {pratica,duracao:Math.max(60000,Math.round((worldTime-F.inicio)*1000)),amostras:F.roda.map(v=>[v.id,v.count])}
+    const doses={}
+    for(const k of ['cinto','bolsa','mana'])doses[k]=F.doses[k]-F.dosesBase[k]
+    return {pratica,doses,duracao:Math.max(60000,Math.round((worldTime-F.inicio)*1000)),amostras:F.roda.map(v=>[v.id,v.count])}
+  }
+  // Estende a puxada por poucos passos. Escolhe uma casa que atraia mais
+  // inimigos sem levar o grupo atual para fora do limite de perseguição.
+  function puxarGrupo(grupo,meta){
+    if(grupo.length>=meta||!grupo.length||p.hp<p.maxhp*.72||grupo.some(m=>m.cfg.boss))return false
+    const candidatos=monsters.filter(m=>!m.aggro&&m.cfg.range===1&&tileDistance(m,p)<=7&&
+      !m.cfg.boss&&podeCacar(m,7)&&RPCombat.clear(p,m))
+    if(!candidatos.length)return false
+    const plano=F.puxar??={ate:worldTime+1.6,visitadas:new Set()}
+    if(worldTime>=plano.ate||plano.visitadas.size>=4)return false
+    const perigos=monsters.filter(m=>!m.passive&&!m.dead&&!m.aggro&&tileDistance(p,m)<=8&&
+      (m.cfg.boss||m.cfg.level>p.level+6))
+    let passo=null,melhor=0
+    for(const [dx,dy] of DIRS){
+      const x=p.gx+dx,y=p.gy+dy
+      if(plano.visitadas.has(x+','+y)||!canStep(p,p.gx,p.gy,dx,dy)||portalAt(x,y))continue
+      const t=center(x,y)
+      if(Frontier.sheltered(t)||Frontier.locate(t)!==huntArea()||
+         grupo.some(v=>tileDistance(t,v.home)>7||tileDistance(t,v)>5||!RPCombat.clear(t,v))||
+         perigos.some(v=>tileDistance(t,v)<=Math.max(v.cfg.range,v.cfg.boss?7:5)&&RPCombat.clear(t,v)))continue
+      let atrair=0,aproxima=0
+      for(const v of candidatos){
+        const d=tileDistance(v,t)
+        if(!RPCombat.clear(t,v))continue
+        if(d<=(v.cfg.level<8?4:5))atrair++
+        if(d<tileDistance(p,v))aproxima++
+      }
+      const falta=meta-grupo.length
+      const nota=4*Math.min(atrair,falta)-5*Math.max(0,atrair-falta)+Math.min(aproxima,falta)-((dx&&dy) ? .15 : 0)
+      if(nota>melhor){melhor=nota;passo=[dx,dy]}
+    }
+    if(!passo)return false
+    plano.visitadas.add(p.gx+','+p.gy)
+    target=null;path=[];auto=false
+    F.status='Puxando grupo · '+grupo.length+' / '+meta
+    return startStep(p,...passo,p.c.speed)
   }
   // Só segura a posição contra inimigos que realmente podem encostar.
   // Nenhum teleporte de criaturas, provocação gratuita ou ataque fora do alcance.
   function fecharBox(){
-    if(Progressao.distancia(p.id)!==1||p.step||Frontier.sheltered(p)||worldTime<F.retomar)return false
+    const b=p.jornada.bot,meta=b.grupo
+    if(F.puxar&&p.step)return true
+    if(b.modo!=='box'||p.step||Frontier.sheltered(p)||worldTime<F.retomar)return false
     const perto=monsters.filter(v=>!v.dead&&!v.passive&&!v.returning&&v.aggro&&
       tileDistance(v,p)<=4&&regionOf(v)===F.region&&RPCombat.clear(p,v))
     let corpo=perto.filter(v=>tileDistance(p,v)===1)
     let chegando=perto.filter(v=>tileDistance(p,v)>1&&(v.cfg.range===1||v.tauntUntil>worldTime))
     if(!F.box){
-      if(!corpo.length&&chegando.length<2)return false
-      const reunir=p.hp>=p.maxhp*.6&&perto.length>1&&!perto.some(v=>v.cfg.boss)
+      if(!perto.some(m=>m.cfg.boss)&&puxarGrupo([...corpo,...chegando],meta))return true
+      F.puxar=null
+      if(!corpo.length&&(meta===1||chegando.length<2))return false
+      const reunir=meta>corpo.length&&p.hp>=p.maxhp*.6&&perto.length>1&&!perto.some(v=>v.cfg.boss)
       if(!reunir&&!corpo.length)return false
-      F.box={ate:worldTime+(reunir?1.5:0),ultimo:worldTime,grupo:new Set(corpo),abatidos:0}
+      F.box={ate:worldTime+(reunir?1.15+meta*.2:0),ultimo:worldTime,grupo:new Set(corpo),abatidos:0}
       // O grito consome mana e segue a recarga normal da classe.
-      if(reunir&&['glad','cent'].includes(p.id)&&worldTime>=F.proxSkill){
+      if(reunir&&podeProvocar()&&['glad','cent'].includes(p.id)&&worldTime>=F.proxSkill){
         const grito=RPCombat.book[p.id].e
         if(p.mp>=grito.cost&&worldTime>=(p.cd.e||0)){skill('e');F.proxSkill=worldTime+.48}
       }
@@ -363,28 +471,28 @@ function regiao(){
     const box=F.box
     if(worldTime<box.ate)for(const v of [...corpo,...chegando])box.grupo.add(v)
     for(const v of box.grupo)if(v.dead||v.returning)box.grupo.delete(v)
-    if(box.abatidos>=2&&p.hp>.55*p.maxhp){
+    if(box.abatidos>=Math.min(meta,2)&&p.hp>.55*p.maxhp){
       corpo=corpo.filter(m=>box.grupo.has(m))
       chegando=chegando.filter(m=>box.grupo.has(m))
     }else for(const v of corpo)box.grupo.add(v)
     if(corpo.length)box.ultimo=worldTime
-    const formando=chegando.length&&corpo.length<3&&worldTime<box.ate&&p.hp>.55*p.maxhp
+    const formando=chegando.length&&corpo.length<meta&&worldTime<box.ate&&p.hp>.55*p.maxhp
     if((formando&&box.abatidos===0)||(!corpo.length&&chegando.length&&worldTime-box.ultimo<.8)){
       target=null;auto=false;path=[]
-      F.status='Fechando box · '+corpo.length+' / 8'
+      F.status='Fechando box · '+corpo.length+' · meta '+meta
       return true
     }
     if(!corpo.length){
-      F.saida=box.abatidos>=2;F.box=null;F.retomar=worldTime+.65;F.proxBusca=0
+      F.saida=box.abatidos>=Math.min(meta,2);F.box=null;F.retomar=worldTime+.65;F.proxBusca=0
       target=null;auto=false;path=[]
       F.status='Buscando outro grupo'
       return false
     }
     // Não largar os últimos adjacentes para perseguir quem ataca de longe.
-    if(corpo.length>=3)box.ate=0
+    if(corpo.length>=meta)box.ate=0
     const m=corpo.includes(target)?target:corpo.sort((a,b)=>a.hp-b.hp)[0]
     if(target!==m||!auto)pick(m,true)
-    F.status='Limpando box · '+corpo.length+' / 8'
+    F.status='Limpando box · '+corpo.length+' · meta '+meta
     usarHabilidades(m)
     return true
   }
@@ -395,11 +503,7 @@ function regiao(){
     F.tempoAtivo = (F.tempoAtivo || 0) + dt;
     S.tempoFarm += dt;
 
-    // cura
-    if (p.hp < p.maxhp * 0.5 && p.pots > 0 && worldTime >= F.proxPocao) {
-      F.proxPocao = worldTime + 1;
-      potion();
-    }
+    tomarPocao()
 
     // o jogador manda: teclado ou clique no chão pausam o auto farm até ele parar
     const dir = directionInput();
@@ -412,7 +516,7 @@ function regiao(){
       if (path.length) F.andandoManual = true;
     }
     if (F.andandoManual) {
-      F.box=null;
+      F.box=null;F.puxar=null
       if (worldTime < F.manualAte || p.step || (walkGoal === F.ultimoWalkGoal && path.length && !auto)) {
         F.status = "Pausado enquanto você anda";
         return;
@@ -426,7 +530,7 @@ function regiao(){
 
     if(fecharBox())return
     // Interrompa uma perseguição longa se um oponente fechar o caminho.
-    if(Progressao.distancia(p.id)>1&&target&&tileDistance(p,target)>2){
+    if(p.jornada.bot.modo==='kite'&&target&&tileDistance(p,target)>2){
       const ameaca=monsters.find(v=>v.aggro&&v.cfg.range===1&&tileDistance(p,v)===1&&podeCacar(v,BUSCA))
       if(ameaca)pick(ameaca,true)
     }
@@ -527,7 +631,7 @@ function regiao(){
   const btnFarm = document.createElement("button");
   btnFarm.className = "rp-hunt-btn";
   btnFarm.id = "rp-farm-toggle";
-  btnFarm.title = "Ataca e anda até os monstros sozinho (tecla T)";
+  btnFarm.title = "T · Ligar ou desligar. Shift + T · Configurar bot";
   const btnHunt = document.createElement("button");
   btnHunt.className = "rp-hunt-btn";
   btnHunt.id = "rp-hunt-toggle";
@@ -675,7 +779,7 @@ function regiao(){
   }
   btnFarm.onclick = (e) => {
     e.currentTarget.blur();
-    toggleFarm();
+    if(e.shiftKey)window.abrirBot();else toggleFarm();
   };
   btnHunt.onclick = (e) => {
     e.currentTarget.blur();
@@ -696,7 +800,7 @@ function regiao(){
     const k = e.key.toLowerCase();
     if (k==="t") {
       e.preventDefault();
-      toggleFarm();
+      if(e.shiftKey)window.abrirBot();else toggleFarm();
     } else if (k === "j") {
       e.preventDefault();
       abrirPainel(painel.hidden);
@@ -707,7 +811,7 @@ function regiao(){
   const ctrl = document.querySelector(".controls");
   if (ctrl) {
     for (const [k, t] of [
-      ["T","auto farm"],
+      ["T","auto farm"],["Shift + T","configurar bot"],
       ["J", "analisador de hunt"],
     ]) {
       const s = document.createElement("span");
@@ -732,9 +836,10 @@ function regiao(){
       S.porMonstro[m.cfg.name]=(S.porMonstro[m.cfg.name]||0)+1;
       S.gold+=gold;S.niveis+=levels
     },
-    segurar:()=>!!F.box,versao: "hunt-4",reward,registrar,circuito,
+    configurar,descontarAusencia,
+    segurar:()=>!!F.box,versao: "hunt-5",reward,registrar,circuito,
     sessao: () => JSON.parse(JSON.stringify(S)),
-    farm: () => ({ on: F.on, status: F.status, anchor: F.anchor, region: F.region }),
+    farm: () => ({ on: F.on, status: F.status, anchor: F.anchor, region: F.region, ultimaDose:F.ultimaDose, doses:{...F.doses} }),
     ligar: farmOn,
     desligar: () => farmOff(null),
   };
