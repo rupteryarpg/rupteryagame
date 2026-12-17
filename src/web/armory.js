@@ -763,7 +763,7 @@ function setup(){
  loadLayout();layer=el('div');layer.id='kt';root=layer;document.body.append(layer);
  tip=el('div','rw-tip');tip.hidden=true;tell=el('div','rw-toast');tell.hidden=true;tell.setAttribute('role','status');layer.append(tip,tell);
  // Janela no estilo do inventário 3D: equipamento e mochila lado a lado, com o cartão do item embaixo.
- if(!layout.gearV5){delete layout.gear;layout.gearV5=1;remember()}
+ if(!layout.gearV6){delete layout.gear;layout.gearV6=1;remember()}
  gearWin=widget('gear','Equipamentos',{width:476,height:650,minW:250,minH:240});
  gearWin.body.innerHTML='<div class="rw-duo"><section class="rw-eq"><h3>Equipamento</h3><div id="kt-paper"></div></section><section class="rw-bagcol"><h3>Mochila <small id="kt-load"></small></h3><div class="rw-cargo" id="kt-cargo"></div></section></div><div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div><div class="rw-strip"><span id="kt-gold"></span><button id="kt-status">Atributos</button><button id="kt-forge">Forja</button></div><div class="rw-buttons"><button id="kt-main">Bolsas</button><button id="kt-browse">Catálogo</button><button id="kt-quick">Equipar tudo</button></div>';
  get('cargo').dataset.pack=main;
@@ -889,7 +889,7 @@ async function act0(op,key,destination=main){
 }
 
 const offName=id=>['mage','pyro','clerig'].includes(id)?'Grimório':id==='viking'?'Segundo machado':'Escudo';
-const slotName=k=>k==='offhand'?offName(p.id):label[k];
+const slotName=(k,i)=>k==='offhand'?(i?.subtype||offName(p.id)):label[k];
 const statNames={atk:'Ataque',def:'Defesa',mdef:'Def. mágica',hp:'Vida',mp:'Mana',crit:'Crítico',haste:'Vel. de ataque',move:'Movimento',capacity:'Espaços'};
 let picked=null;
 function pick(v){picked=v;const s=raw();if(s)drawDetail(s)}
@@ -913,10 +913,16 @@ function drawPaper(s){
    }else b.append(el('span','kt-art rw-placeholder','✧'));
    if(i){b.classList.add('rw-full');b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');cellEvents(b,{slot:k,item:i});b.ondblclick=()=>act('remove',k)}
    if(picked?.slot===k)b.classList.add('rw-picked');
-   b.append(el('span','rw-caption',slotName(k)));
-   describe(b,i?i.name:slotName(k),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k).toLowerCase());
+   b.append(el('span','rw-caption',slotName(k,i)));
+   describe(b,i?i.name:slotName(k,i),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k,i).toLowerCase());
    box.append(b)
  }
+ // Pet: só o espaço por enquanto. Ainda não existem pets no jogo nem regra no servidor.
+ const pet=button('',()=>say('Os pets ainda não existem no jogo. O espaço já está reservado.'),'kt-slot rw-locked');
+ pet.dataset.slot='pet';
+ pet.append(el('span','kt-art rw-placeholder rw-pet',''),el('span','rw-caption','Pet'));
+ describe(pet,'Pet','Em breve','Os pets ainda não existem no jogo');
+ box.append(pet)
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
  const old=Object.keys(eq).filter(k=>retired.has(k)&&book.get(eq[k])),shelf=get('old');
  shelf.hidden=!old.length;shelf.replaceChildren();
