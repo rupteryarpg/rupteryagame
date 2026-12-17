@@ -30,15 +30,15 @@ const book={
  r:S('Ruptura da terra',40,13,'Abre uma fissura em linha reta com a katana.','315% de dano · até 5 SQMs','line'),
  f:S('Lua partida',42,22,'Executa cinco cortes cruzados sobre a área do alvo, em um raio de 1,5 casa.','5 × 75% de dano · alcance de 3 SQMs','moon')},
  mage:{
- q:S('Raio arcano',15,3.8,'Lança um projétil arcano no alvo.','205% do poder mágico · até 7 SQMs','arrow'),
- e:S('Passo astral',22,7,'Recua até 2 casas com proteção temporária.','−66% de dano por 1,2 s','dash'),
- r:S('Nova arcana',40,13,'Explode energia arcana em torno do alvo escolhido.','275% do poder mágico · até 3 casas ao redor do alvo','spin'),
- f:S('Fenda astral',50,20,'Abre uma fenda que desacelera inimigos por 1,5 s e explode ao fechar.','260% de dano · raio de 1 SQM · alcance de 7 SQMs','moon')},
+ q:S('Lança de prisma',15,3.8,'Dispara uma lança de cristal. Ao acertar ela se parte, e duas lascas saltam para os monstros vizinhos.','205% do poder mágico · 60% em até 2 vizinhos · até 7 SQMs','a-lanca'),
+ e:S('Passo astral',22,7,'O corpo se desfaz em fatias de luz e ressurge 2 casas atrás, com três prismas girando em volta.','−66% de dano recebido por 1,2 s','a-passo'),
+ r:S('Jardim de cristal',40,13,'Cristais rompem o chão ao redor do alvo e prendem quem está no meio.','275% do poder mágico · lentidão por 2 s · raio de 3 SQMs','a-jardim'),
+ f:S('Rasgo no vazio',50,20,'Rasga o ar sobre o alvo. O vazio puxa os monstros próximos e fecha num estalo.','Puxa em até 3 SQMs por 1,5 s · 260% de dano em 1 SQM','a-rasgo')},
  pyro:{
- q:S('Bola de fogo',15,3.8,'Dispara uma esfera flamejante contra o alvo.','205% do poder mágico · até 7 SQMs','fire'),
- e:S('Passo de brasas',22,7,'Recua até 2 casas com proteção temporária.','−66% de dano por 1,2 s','dash'),
- r:S('Inferno',40,13,'Libera fogo ao redor do Pyromancer.','275% do poder mágico · raio de 3 SQMs','spin'),
- f:S('Meteoro',50,20,'Após 0,8 s, um meteoro cai na posição marcada e deixa chamas por 3 s.','320% de dano · raio de 1 SQM · alcance de 7 SQMs','fire')},
+ q:S('Cometa',15,3.8,'Arremessa uma rocha em chamas que explode no alvo e o deixa queimando.','175% do poder mágico · queima 15% por 3 vezes · até 7 SQMs','p-cometa'),
+ e:S('Passo de brasas',22,7,'Some num redemoinho de fogo, recua 2 casas e deixa o caminho em chamas.','−66% de dano recebido por 1,2 s · 30% de dano a cada 0,8 s no rastro','p-passo'),
+ r:S('Sopro do dragão',40,13,'Baforada em leque na direção do alvo. Bom para quem vem em fila atrás de você.','275% do poder mágico · leque de 5 SQMs','p-sopro'),
+ f:S('Voo da fênix',50,20,'Uma fênix se ergue, atravessa tudo em linha reta e deixa o chão queimando por 3 s.','320% de dano · faixa de 3 por 7 SQMs · 35% a cada 0,7 s no chão','p-fenix')},
  clerig:{
  q:S('Lança de luz',14,4,'Dispara uma lança sagrada. Ao acertar, parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','ray'),
  e:S('Prece de cura',26,9,'Ergue o cajado e cura a Clériga e os aliados da party por perto.','Cura 18% da vida máxima · até 4 SQMs','prayer'),
@@ -50,7 +50,7 @@ const book={
  r:S('Machado arremessado',35,10,'Arremessa o machado em linha reta e o recupera.','240% de dano · até 5 SQMs','hammer'),
  f:S('Fúria do Berserker',0,50,'Passiva ao cair para 50% de vida ou menos. Dura 30 s e provoca sangramento nos ataques básicos.','+35% de velocidade de ataque · 12% de roubo de vida','cry')}
 };
-const custom=id=>['glad','cent','arch','dwarf','sam','clerig'].includes(id),point=o=>center(o.gx,o.gy),D=tileDistance;
+const custom=id=>['glad','cent','arch','dwarf','sam','clerig','mage','pyro'].includes(id),mago=id=>id==='mage'||id==='pyro',point=o=>center(o.gx,o.gy),D=tileDistance;
 const unit=(a,b)=>dir8(b.gx-a.gx,b.gy-a.gy);
 function clear(a,b){
  const dx=b.gx-a.gx,dy=b.gy-a.gy,n=D(a,b);
@@ -239,9 +239,9 @@ function shout(o){
 function cast(k){
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
  if(p.mp<s.cost){notify('Mana insuficiente');return false}
- const need=id==='dwarf'&&k==='q'?3:id==='arch'&&k!=='e'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'?7:0;
+ const need=id==='dwarf'&&k==='q'?3:id==='arch'&&k!=='e'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
  const sight=id==='dwarf'&&(k==='q'||k==='f')?earthSight:clear;
- const aimRange=id==="dwarf"&&k==="f"?4:need||1;
+ const aimRange=id==="dwarf"&&k==="f"?4:id==="pyro"&&k==="r"?5:mago(id)?7:need||1;
  let m=valid(target)?target:null;
  if(!m||D(p,m)>aimRange||!sight(p,m))m=monsters.filter(v=>D(p,v)<=aimRange&&valid(v)&&sight(p,v)).sort((a,b)=>D(a,p)-D(b,p))[0]||m;
  if(need&&(!m||D(p,m)>need||!sight(p,m))){notify('Escolha um alvo visível em até '+need+' SQMs');return false}
@@ -250,6 +250,7 @@ function cast(k){
  p.mp-=s.cost;p.cd[k]=worldTime+s.cd;
  if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
  if(id==='clerig'){RPClerig.cast(k,m);log(s.name+' utilizada.','good');return true}
+ if(mago(id)){const v=m&&D(p,m)<=aimRange?unit(p,m):null;RPMagos.cast(k,m,v&&(v.dx||v.dy)?v:p.facing&&(p.facing.dx||p.facing.dy)?p.facing:{dx:p.flip?-1:1,dy:0});log(s.name+' utilizada.','good');return true}
  if(k!=='e'||id==='dwarf')action(p,'attack',.46);
  RPFull.play(p,k);
  if(id==='dwarf'&&(k==='q'||k==='f'))splitEarth(o,d,k==='f');
@@ -317,7 +318,7 @@ function cercado(){
 }
 // Movimento no estilo Tibia: persegue, cerca, mantém distância ou foge. Anda mesmo com o golpe em curso.
 function mover(m,d,reach){
- if(m.step||m.cfg.boss&&m.wind)return;
+ if(m.step||m.cfg.boss&&m.wind||m.puxadoAte>worldTime)return;
  const passo=(gx,gy,dx,dy)=>canStep(m,gx,gy,dx,dy),ir=v=>!!v&&startStep(m,v[0],v[1],m.cfg.speed),ve=a=>clear(a,p);
  if(!bait(m)&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)){if(d<7)ir(Tatica.recuar({m,alvo:p,passo,casa:m.home}));return}
  if(d>reach||!clear(m,p)){
@@ -498,6 +499,7 @@ function basic(o,m){
 }
 function remote(k,o){
  if(o.id==='clerig')return RPClerig.show(k,o);
+ if(mago(o.id))return RPMagos.show(k,o);
  if(o.id==='dwarf'){
   const d=o.facing||{dx:o.flip?-1:1,dy:0};
   if(k==='q'||k==='f')return splitEarth(center(Math.floor(o.x/32),Math.floor(o.y/32)),d,k==='f',true);

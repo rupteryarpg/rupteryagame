@@ -200,8 +200,8 @@ const combat=(()=>{
  const keys=['q','e','r','f'];
  // Tempo, arquivo, ganho, altura e origem no alvo. A mesma sequência serve à audição.
  const cues={
-  mage:{q:[[0,'mage-q'],[.32,'mage-impacto',.74]],e:[[0,'mage-e']],r:[[0,'mage-r',1,1,1]],f:[[0,'mage-f',1,1,1],[1.5,'mage-fim',1,1,1]]},
-  pyro:{q:[[0,'pyro-q'],[.32,'fogo',.42]],e:[[0,'pyro-e']],r:[[0,'pyro-r']],f:[[0,'pyro-f',1,1,1],[.8,'pyro-fim',1,1,1]]},
+  mage:{q:[[.12,'mage-q'],[.5,'mage-impacto',.74]],e:[[0,'mage-e']],r:[[.1,'mage-r',1,1,1]],f:[[0,'mage-f',1,1,1],[1.5,'mage-fim',1,1,1]]},
+  pyro:{q:[[.12,'pyro-q'],[.5,'fogo',.42]],e:[[0,'pyro-e']],r:[[.08,'pyro-r']],f:[[.1,'pyro-f'],[.82,'pyro-fim',1,1,1]]},
   clerig:{q:[[.18,'mage-q',.72,1.32],[.5,'mage-contato',.6,1.2,1]],e:[[.1,'mage-e',.85,1.42]],r:[[.2,'mage-r',.6,1.38]],f:[[0,'mage-f',.8,1.3],[.42,'mage-fim',.8,1.28]]},
   viking:{q:[[.085,'raio']],e:[[0,'viking-e']],r:[[.19,'viking-r'],[.63,'viking-r',.71,1.17],[.98,'aco',.5]],f:[[0,'viking-f']]},
   glad:{q:[[.065,'corte']],e:[[.025,'provocar']],r:[[0,'avanco',.67],[.16,'escudo']],f:[0,1,2].map(i=>[.02+.33*i,'corte',.87,.9+.12*i])},

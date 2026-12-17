@@ -247,7 +247,8 @@ function regiao(){
  if(p&&window.RPCombat?.custom(p.id)&&m&&!m.dead){
   if(worldTime<F.proxSkill||!RPCombat.clear(p,m))return;
   const id=p.id,d=tileDistance(p,m),many=vizinhos(m,2)>=2;
-  const options={clerig:[['f',p.hp<p.maxhp*(vizinhos(p,2)>=4?.6:.42)],['e',p.hp<p.maxhp*.7],['r',d<=2&&vizinhos(p,2)>=2],['q',d<=7]],glad:[['r',d>1&&d<=4],['e',many&&d<=4],['f',many&&d<=2],['q',d===1]],cent:[['e',many&&d<=4],['f',many&&d<=4],['r',d===1&&p.hp<p.maxhp*.6],['q',d===1]],arch:[['e',d===1],['f',many&&d<=7],['r',many&&d<=6],['q',d<=7]],dwarf:[['r',p.hp<p.maxhp*.7],['e',d>1&&d<=3||many&&d<=1],['f',many&&d<=4],['q',d<=3]],sam:[['f',many&&d<=3],['r',many&&d<=5],['q',d<=2]]};
+  const forte=m.hp>baseDamage()*6,fugir=d<=1&&m.aggro&&p.hp<p.maxhp*.55;
+  const options={mage:[['e',fugir],['f',d<=7&&(vizinhos(m,3)>=2||forte)],['r',d<=7&&(many||forte)],['q',d<=7]],pyro:[['e',fugir],['f',d<=7&&(many||forte)],['r',d<=5&&(vizinhos(p,5)>=2||forte)],['q',d<=7]],clerig:[['f',p.hp<p.maxhp*(vizinhos(p,2)>=4?.6:.42)],['e',p.hp<p.maxhp*.7],['r',d<=2&&vizinhos(p,2)>=2],['q',d<=7]],glad:[['r',d>1&&d<=4],['e',many&&d<=4],['f',many&&d<=2],['q',d===1]],cent:[['e',many&&d<=4],['f',many&&d<=4],['r',d===1&&p.hp<p.maxhp*.6],['q',d===1]],arch:[['e',d===1],['f',many&&d<=7],['r',many&&d<=6],['q',d<=7]],dwarf:[['r',p.hp<p.maxhp*.7],['e',d>1&&d<=3||many&&d<=1],['f',many&&d<=4],['q',d<=3]],sam:[['f',many&&d<=3],['r',many&&d<=5],['q',d<=2]]};
   for(const [key,use] of options[id]){const s=RPCombat.book[id][key];if(use&&p.mp>=s.cost&&worldTime>=(p.cd[key]||0)){F.proxSkill=worldTime+.48;skill(key);break}}
   return
  }
@@ -256,11 +257,6 @@ function regiao(){
       d = tileDistance(p, m),
       alcance = rangeSQM(c);
     const reservaR = (p.cd.r || 0) - worldTime < 2.5 ? CUSTO.r : 0; // guarda mana para o R
-    // F dos magos: guarda para grupos ou para um alvo resistente
-    if (window.RPClassFX?.skills?.[p.id] && d <= 7 && (vizinhos(m, 1) >= 2 || m.hp > baseDamage() * 6) && RPCombat.clear(p, m) && window.RPClassFX.castF()) {
-      F.proxSkill = worldTime + 0.6;
-      return;
-    }
     let k = null;
     if (p.id === "sam") {
       if (p.samDash || worldTime < (p.samLock || 0)) return;

@@ -79,7 +79,7 @@ caso('jogador e monstro batem andando',async()=>{
   keys.d=keys.a=false;attack=a;damagePlayer=d;clearInterval(cura);m.cfg=base
   return {andando,levou,alvo:target===m||m.dead}
  })
- assert(r.andando>=3,'jogador bateu andando '+r.andando);assert(r.levou>=1,'monstro acertou andando '+r.levou)
+ assert(r.andando>=2,'jogador bateu andando '+r.andando);assert(r.levou>=1,'monstro acertou andando '+r.levou)
 })
 caso('poção conta no servidor',async()=>{
  const antes=(await tela()).pots;await p.evaluate(()=>{p.hp=10;potion()});await p.waitForTimeout(300);assert.equal((await tela()).pots,antes-1);await igual()

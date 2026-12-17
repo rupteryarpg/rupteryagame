@@ -34,8 +34,8 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Arqueiro · `arch` | Flecha perfurante | Salto para trás | Leque de flechas | Chuva de flechas |
 | Anão Guerreiro · `dwarf` | Fende-rocha | Avanço da forja | Pele de granito | Ruptura da montanha |
 | Samurai · `sam` | Iaijutsu duplo | Corrida veloz | Ruptura da terra | Lua partida |
-| Arcanista · `mage` | Raio arcano | Passo astral | Nova arcana | Fenda astral |
-| Pyromancer · `pyro` | Bola de fogo | Passo de brasas | Inferno | Meteoro |
+| Arcanista · `mage` | Lança de prisma | Passo astral | Jardim de cristal | Rasgo no vazio |
+| Pyromancer · `pyro` | Cometa | Passo de brasas | Sopro do dragão | Voo da fênix |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
 | Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
 
@@ -47,7 +47,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | `arch` | [arts.js](arts.js) → `cast(k)` → ramo `id==='arch'` | `need` valida alcance. `fan`, `r`, `along`, `side` e `seen` controlam cone, distância e repetição de acerto. O F usa três chamadas agendadas por `later`. |
 | `dwarf` | [arts.js](arts.js) → `cast`, `splitEarth`, `earthSight`, `bastion`, `cleave` | Confira o chão em `earthFloor` e as poses em [game.js](game.js) → `dwarf`, `RPFull.play`. |
 | `sam` | Q/E/R em [game.js](game.js) → `samCast`, `samCells`, `samHitCells`, `updateSam`. F em [arts.js](arts.js) → `cast` | `samCast` define os próprios objetos `cost` e `cool`. Confira `samLock`, deslocamento e eventos atrasados. |
-| `mage` e `pyro` | Q/E/R em [game.js](game.js) → `skill(key)`, `projectile`. F em [class-fx.js](class-fx.js) → `F_SKILL`, `castF`, `tickZones`, `hitArea` | Atualize o texto em `book` e os valores executados. A magia usa [armory.js](armory.js) → `spellDamage`. Confira `zoneEffects`, `slowed` e o atraso de impacto. |
+| `mage` e `pyro` | Ficha em [arts.js](arts.js) → `book`. Execução em [magos-fx.js](magos-fx.js) → `RULES`, `cast`, `show`, `tick` | Os números ficam em `RULES` e o texto em `book`. Mudou dano? Atualize [servidor/habilidades.json](servidor/habilidades.json), rode `npm run catalogo` e aplique no banco. Teste: `servidor/teste/magos.cjs`. |
 | `viking` | [viking-fx.js](viking-fx.js) → `KIT`, `vikingSkill`, `throwAxe`, `tickAxes`, `startFury`, `bleed` | A passiva depende da vida e do tempo de recarga. Verifique também `remoteCast` e `lateInstall`. |
 | `clerig` | Ficha em [arts.js](arts.js) → `book.clerig`. Execução em [clerig-fx.js](clerig-fx.js) → `RULES`, `cast`, `show`, `receive`, `tick` | Os números ficam em `RULES` e o texto em `book`. A cura de aliados parte do gesto recebido em [world-online.js](world-online.js) → `poseAction`. Cada cliente cura só o próprio personagem. Folhas em [clerig-art.js](clerig-art.js), sprites em [sprites-clerig.js](sprites-clerig.js). O servidor precisa de [clerig.sql](servidor/clerig.sql). |
 
@@ -58,7 +58,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 3. Se a cadência mudar, sincronize o marcador `fx('seal', …)`, os atrasos de `fx('arrow', …)` e [audio.js](audio.js) → `cues.arch.f`. Confirme o ícone `rain` em [ability-ui.js](ability-ui.js) → `glyph`.
 4. Teste a 7 e 8 SQMs, com parede, mana insuficiente, recarga em andamento e mais de um alvo. Confira o texto no lobby e na barra. Em uma sessão de teste online, verifique a confirmação de morte e a recompensa apenas uma vez.
 
-Para mudar **Meteoro**, procure `F_SKILL.pyro`, `castF` e `tickZones` em [class-fx.js](class-fx.js). O impacto inicial usa `hitArea(z,3.2)`. O fogo periódico usa `hitArea(z,.35)`. O atraso visual fica em `zoneEffects` e o sonoro em `cues.pyro.f`. Esta é uma boa forma de localizar valores que aparecem juntos na descrição e separados no código.
+Para mudar o desenho de um efeito do Arcanista ou do Pyromancer, edite [arte/magos.py](arte/magos.py), confira com `python3 arte/ver.py saida.png 2 p_fenix a_rasgo` e rode `python3 arte/magos.py`, que regrava `magos-art.js`. Cada classe tem um jeito próprio de desenhar: fogo por ruído, irregular e com fumaça; arcano em cristal facetado e vazio. Não use círculo no chão nem copie o desenho de outra classe. O som fica em `cues` de [audio.js](audio.js).
 
 ### Do comando à recompensa
 
