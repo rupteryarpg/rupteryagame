@@ -133,3 +133,4 @@ if(p&&ready)sync()
 })();
 
 // @include hud-rpg.js
+// @include interface-ui.js

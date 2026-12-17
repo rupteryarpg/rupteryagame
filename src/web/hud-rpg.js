@@ -33,7 +33,7 @@ const lista=document.createElement('div');lista.id='rp-cons-menu';lista.hidden=t
 function menu(n,ancora){
  if(!lista.hidden&&lista.dataset.slot===String(n)){lista.hidden=true;return}
  lista.dataset.slot=n;lista.replaceChildren();
- const t=document.createElement('small');t.textContent='Espaço '+(n?'F':'D')+' · escolha o consumível';lista.append(t);
+ const t=document.createElement('small');t.textContent='Espaço '+rot(n)+' · escolha o consumível';lista.append(t);
  for(const id of OPCOES){
   if(!item(id))continue;
   const o=document.createElement('button');o.type='button';o.setAttribute('role','menuitem');o.className=slots[n]===id?'on':'';
@@ -56,12 +56,14 @@ async function usar(n){
  const bag=window.rupteryaRPG?.bag?.()||[],k=bag.indexOf(id);if(k<0)return aviso('Sem '+nome(id));
  ocupado=true;try{let m=window.rupteryaRPG.change('use',k);if(m?.then)m=await m;if(m&&!/usada/.test(m))aviso(m.replace(/\.$/,''));}finally{ocupado=false;updateUI()}
 }
+const rot=n=>window.RPTeclas?RPTeclas.rotulo(n?'cons2':'cons1'):(n?'F':'1');
 const livre=e=>!(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]'));
 window.addEventListener('keydown',e=>{
  if(!livre(e)||!P()||!pronto())return;
  let flag=false;try{flag=paused||mapOpen}catch{}if(flag)return;
  const k=e.key.toLowerCase();let n=-1;
- if(k==='1'||k==='d'&&window.rpMoveMode==='click'&&!body.classList.contains('rp-touch'))n=0;else if(k==='f'||k==='2')n=1;
+ // As teclas escolhidas pelo jogador chegam aqui como 1 e 2 (teclas.js faz a troca).
+ if(k==='1')n=0;else if(k==='2')n=1;else if(!window.RPTeclas){if(k==='f')n=1}
  if(n<0)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)usar(n)
 },true);
 
@@ -83,10 +85,17 @@ function tick(){
  if(marca!==desenhado){desenhado=marca;botoes.forEach((b,n)=>{const id=slots[n];b.querySelector('.rp-cons-art').replaceChildren(desenho(id));b.setAttribute('aria-label',nome(id)+'. '+texto(id)+' Botão direito ou ▾ troca o item.');b.title=nome(id)+' — '+texto(id)})}
  botoes.forEach((b,n)=>{
   const id=slots[n],q=quantos(id);b.querySelector('.rp-cons-n').textContent=q;
-  b.querySelector('.key').textContent=n?'F':window.rpMoveMode==='click'?'D':'1';
+  b.querySelector('.key').textContent=rot(n);
   b.classList.toggle('rp-vazio',q<=0);b.setAttribute('aria-disabled',String(q<=0||p.dead))
- })
+ });
+ // Rótulos das habilidades seguem as teclas escolhidas.
+ if(window.RPTeclas)for(const [sk,id] of [['sk-q','q'],['sk-e','e'],['sk-r','r'],['sk-f','g'],['sk-h','h'],['sk-space','atk']]){
+  const k=by(sk)?.querySelector('.key');if(!k)continue;
+  const t=id==='atk'&&RPTeclas.tecla('atk')===' '?'ATK':RPTeclas.rotulo(id);
+  if(k.textContent!==t)k.textContent=t;
+ }
 }
+window.addEventListener('rp-teclas',()=>{desenhado='';tick()});
 const build=createSkills,ui=updateUI;
 createSkills=function(){build();desenhado='';tick()};
 updateUI=function(){ui();tick()};
