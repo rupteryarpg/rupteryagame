@@ -106,7 +106,7 @@ function reason(i,id,level,eq={}){
  return ''
 }
 // Nove espaços, como no inventário do jogo 3D. Peças dos espaços antigos continuam no save até o jogador guardar.
-const positions=['neck','helmet','ring','weapon','chest','offhand','hands','boots','ring2'];
+const positions=['helmet','neck','weapon','chest','offhand','hands','ring','ring2','boots'];
 const retired=new Set(['back','ear','wrist','waist','legs','extra','loot']);
 // O segundo anel precisa da atualização do servidor (servidor/segundo-anel.sql).
 const ring2Live=false;
@@ -760,8 +760,8 @@ function setup(){
  loadLayout();layer=el('div');layer.id='kt';root=layer;document.body.append(layer);
  tip=el('div','rw-tip');tip.hidden=true;tell=el('div','rw-toast');tell.hidden=true;tell.setAttribute('role','status');layer.append(tip,tell);
  // Janela no estilo do inventário 3D: equipamento e mochila lado a lado, com o cartão do item embaixo.
- if(!layout.gearV4){delete layout.gear;layout.gearV4=1;remember()}
- gearWin=widget('gear','Equipamentos',{width:476,height:600,minW:250,minH:240});
+ if(!layout.gearV5){delete layout.gear;layout.gearV5=1;remember()}
+ gearWin=widget('gear','Equipamentos',{width:476,height:650,minW:250,minH:240});
  gearWin.body.innerHTML='<div class="rw-duo"><section class="rw-eq"><h3>Equipamento</h3><div id="kt-paper"></div></section><section class="rw-bagcol"><h3>Mochila <small id="kt-load"></small></h3><div class="rw-cargo" id="kt-cargo"></div></section></div><div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div><div class="rw-strip"><span id="kt-gold"></span><button id="kt-status">Atributos</button><button id="kt-forge">Forja</button></div><div class="rw-buttons"><button id="kt-main">Bolsas</button><button id="kt-browse">Catálogo</button><button id="kt-quick">Equipar tudo</button></div>';
  get('cargo').dataset.pack=main;
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);

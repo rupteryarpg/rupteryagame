@@ -263,3 +263,14 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
  #kt .rw-detail .rw-big{width:48px;height:48px}
  #kt .rw-acts{grid-column:1/-1;grid-auto-flow:column}
 }
+/* boneco de RPG: capacete no topo, arma | armadura | mão secundária, luvas e anéis, botas embaixo */
+#kt #kt-paper{grid-template-areas:". helmet neck" "weapon chest offhand" "hands ring ring2" ". boots ."}
+#kt #kt-paper .kt-slot[data-slot=helmet]{grid-area:helmet}
+#kt #kt-paper .kt-slot[data-slot=neck]{grid-area:neck}
+#kt #kt-paper .kt-slot[data-slot=weapon]{grid-area:weapon}
+#kt #kt-paper .kt-slot[data-slot=chest]{grid-area:chest}
+#kt #kt-paper .kt-slot[data-slot=offhand]{grid-area:offhand}
+#kt #kt-paper .kt-slot[data-slot=hands]{grid-area:hands}
+#kt #kt-paper .kt-slot[data-slot=ring]{grid-area:ring}
+#kt #kt-paper .kt-slot[data-slot=ring2]{grid-area:ring2}
+#kt #kt-paper .kt-slot[data-slot=boots]{grid-area:boots}
