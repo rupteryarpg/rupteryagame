@@ -8,3 +8,5 @@ Antes de editar, leia [MAPA-DO-PROJETO.md](src/web/MAPA-DO-PROJETO.md) e [as ins
 - Confira a branch e a origem do deploy ativo antes de publicar. Se a produção divergir do Git, compare as duas versões antes de integrar.
 - Atualize o guia quando o código mudar de lugar ou ganhar um novo sistema.
 - Preserve os dados do Supabase. Não inclua segredos, sessões de usuários ou pacotes de arte privados no Git.
+
+O servidor decide XP, ouro, itens e dano. Antes de mexer em regra de jogo, leia "Como o servidor decide" em [ARCHITECTURE.md](ARCHITECTURE.md) e rode `npm run test:servidor`.

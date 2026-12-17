@@ -1,0 +1,30 @@
+// O jogo de verdade, no navegador, ligado ao banco local. Junta navegador.cjs e banco.cjs.
+'use strict'
+const {abrir}=require('./navegador.cjs'),{criar}=require('./banco.cjs')
+// opcoes.atraso: ida e volta da rede em ms. opcoes.perda: fração de respostas que se perdem depois de processadas.
+async function iniciar(opcoes={}){
+ const banco=await criar(opcoes),contas=[],trafego=[]
+ async function responder(url,corpo,quem){
+  const u=contas[quem]??=await banco.usuario(),rota=url.split('?')[0]
+  if(rota==='/auth/v1/token')return {json:{access_token:'local',refresh_token:'local',expires_in:3600,user:{id:u.id}}}
+  if(rota==='/auth/v1/logout')return {}
+  const fn=rota.split('/rpc/')[1];if(!fn)return {status:404,json:{message:'rota '+rota}}
+  const t0=performance.now(),{atraso=0,perda=0}=opcoes,espera=()=>atraso&&new Promise(ok=>setTimeout(ok,atraso*(.5+Math.random())/2))
+  await espera()
+  try{const json=await u.rpc(fn,corpo);await espera();if(corpo.op==='sync'&&Math.random()<perda)return {status:504,json:{message:'timeout'}};trafego.push({fn,op:corpo.op,corpo:corpo.payload,json,ms:performance.now()-t0});return {json}}
+  catch(e){trafego.push({fn,op:corpo.op,erro:e.message});return {status:400,json:{message:e.message}}}
+ }
+ const n=await abrir({responder,tela:opcoes.tela})
+ async function entrar(pagina,classe,nome='Aurora'){
+  await pagina.click('.gate-login');await pagina.fill('#rp-email','a@b.co');await pagina.fill('#rp-pass','verificar');await pagina.press('#rp-pass','Enter')
+  await pagina.waitForSelector('#rp-lobby',{timeout:15000})
+  const i=await pagina.evaluate(c=>classes.findIndex(v=>v.id===c),classe)
+  await pagina.click('.rp-class-card[data-index="'+i+'"]');await pagina.click('#rp-lobby-play')
+  await pagina.waitForFunction(()=>RPWorld.live()||!document.querySelector('#rp-name').hidden,null,{polling:100}).catch(()=>{})
+  if(await pagina.isVisible('#rp-name-input')){await pagina.fill('#rp-name-input',nome);await pagina.press('#rp-name-input','Enter')}
+  for(let k=0;k<60&&!(await pagina.evaluate(()=>RPWorld.live()));k++)await pagina.waitForTimeout(100)
+ }
+ const personagem=async(quem,classe)=>(await banco.sql("select data->'characters'->$2 c from rp_pixel_private.world_accounts where user_id=$1",[contas[quem].id,classe]))[0]?.c
+ return {...n,banco,contas,trafego,entrar,personagem,fechar:async()=>{await n.fechar();await banco.fechar()}}
+}
+module.exports={iniciar}

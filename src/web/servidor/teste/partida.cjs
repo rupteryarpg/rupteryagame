@@ -1,0 +1,121 @@
+// O jogo publicado, num Chromium, contra as regras do servidor num banco local.
+// Confere que tela e servidor fazem a mesma conta e que o jogador consegue jogar do começo ao fim.
+'use strict'
+const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
+const P='rp_pixel_private.',casos=[],caso=(n,f)=>casos.push([n,f])
+let j,p
+const sql=(q,v)=>j.banco.sql(q,v),ate=async(fn,arg,ms=15000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await p.evaluate(fn,arg))return;await p.waitForTimeout(120)}throw Error('esperou demais: '+fn)}
+const tela=()=>p.evaluate(()=>{const q=p;return {level:q.level,xp:q.xp,gold:q.gold,kills:q.kills,pots:q.pots,bag:rupteryaRPG.bag(),equipment:rupteryaRPG.equipment()}})
+const igual=async(classe='glad')=>{await p.waitForTimeout(450);const a=await tela(),c=await j.personagem(0,classe);for(const k of ['level','xp','gold','kills','pots','bag'])assert.deepEqual(a[k],c[k],k);assert.deepEqual(a.equipment,c.equipment)}
+const mudar=async o=>{await sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,glad}',(data->'characters'->'glad')||$1::jsonb),rev=rev+1`,[JSON.stringify(o)]);await ate(([k,v])=>JSON.stringify(p[k])===JSON.stringify(v),Object.entries(o).find(([k])=>['gold','level','pots','kills'].includes(k)))}
+const zona=id=>ate(z=>Frontier.huntAt(p)?.id===z,id)
+
+caso('catálogo do banco em dia com o jogo',async()=>{
+ const {ler,conferir}=require('../gerar-catalogo.cjs'),d=await p.evaluate(ler);await conferir(d,sql)
+ assert.deepEqual((await sql(`select id,nivel,xp,ouro,vida,def,mdef from ${P}cat_criaturas order by id`)).length,Object.values(d.mobs).filter((m,i)=>!m.passive&&d.tipos[Object.keys(d.mobs)[i]]).length)
+})
+caso('ficha e dano iguais na tela e no servidor (270 combinações)',async()=>{
+ const builds=await p.evaluate(()=>{
+  let s=7;const r=n=>(s=(Math.imul(s,1664525)+1013904223)>>>0)%n,out=[]
+  for(const c of classes)for(const level of [1,12,34,80,160,400])for(let k=0;k<5;k++){
+   const equipment={};for(const slot of Object.keys(Armory.slots))if(r(4)){const i=rupteryaRPG.items.filter(i=>i.slot===slot&&i.level<=level+9&&(!i.allowed||i.allowed.includes(c.id)||!r(9)));if(i.length)equipment[slot]=i[r(i.length)].id}
+   selectClass(classes.indexOf(c),false);p.level=level;rupteryaRPG.stats();rupteryaRPG.restore({equipment,bag:['ferro-ritual']})
+   const f=rupteryaRPG.stats(),alvos=Object.keys(rupteryaRPG.monsterTypes).filter((_,i)=>i%5===k),parts={[f.kind]:f.atk}
+   for(const [t,v] of Object.entries(f.elements))parts[t]=(parts[t]||0)+f.atk*v/100
+   for(const [t,v] of Object.entries(f.bonus))parts[t]=(parts[t]||0)+v
+   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id]).total]))})
+  }
+  selectClass(0,false);return out
+ })
+ for(const b of builds){
+  const r=(await sql(`with a as (select ${P}abrir_bolsa($1::jsonb,$2,$3) b), c as (select ${P}fechar_bolsa($1::jsonb,b) c from a), f as (select c,${P}fazer_ficha(gen_random_uuid(),$2,c) f from c)
+   select c,f,(select jsonb_object_agg(id,round(10*${P}forca(f,m))) from ${P}cat_criaturas m where id=any($4)) d from f`,[JSON.stringify({level:b.level,equipment:b.equipment,bag:['ferro-ritual']}),b.heroi,b.level,Object.keys(b.dano)]))[0],onde=b.heroi+' '+b.level+' '+JSON.stringify(b.equipment)
+  assert.deepEqual(r.c.equipment,b.vestiu,onde);assert.deepEqual(r.c.bag.slice().sort(),b.mochila.slice().sort(),onde)
+  for(const [k,s] of [['atk','atk'],['def','def'],['mdef','mdef'],['hp','hp'],['mp','mp'],['rate','ritmo'],['capacity','espacos'],['crit','crit']])assert(Math.abs(b.f[k]-Number(r.f[s]))<1e-6,onde+' '+k+': tela '+b.f[k]+', servidor '+r.f[s])
+  assert.equal(r.f.kind,b.f.kind);for(const id in b.dano)assert(Math.abs(b.dano[id]-r.d[id])<=1,onde+' em '+id+': '+b.dano[id]+' ≠ '+r.d[id])
+ }
+})
+caso('entra, recebe o kit e equipa',async()=>{
+ await j.entrar(p,'glad');assert.equal((await tela()).bag.length,5)
+ await p.evaluate(()=>rupteryaRPG.change('quick'));assert.equal(Object.keys((await tela()).equipment).length,5);await igual()
+ await p.evaluate(()=>rupteryaRPG.change('remove','weapon'));assert.deepEqual((await tela()).bag,['espada-da-vigilia']);await igual()
+ await p.evaluate(()=>rupteryaRPG.change('equip',0));await igual()
+})
+caso('mexer nos valores pelo console não muda nada',async()=>{
+ await p.evaluate(()=>{const q=p;q.gold=999999;q.level=900;q.xp=5;q.pots=777;rupteryaRPG.restore({equipment:{},bag:['eco-demon-trofeu','eco-demon-trofeu']});updateUI()})
+ assert.equal((await j.personagem(0,'glad')).gold,0)
+ assert.match(await p.evaluate(()=>rupteryaRPG.change('buy','pocao-de-vida')),/Ouro insuficiente/);await igual();assert.equal((await tela()).level,1)
+})
+caso('loja: compra poção, vende e forja pela interface',async()=>{
+ await mudar({gold:300,bag:['ferro-ritual','ferro-ritual']});await igual()
+ const loja=async id=>{
+  const o=await p.evaluate(id=>{const b=Frontier.hosts.find(h=>h.id===id).building;place(p,b.x,b.y+2);updateCamera(0,true);const r=cv.getBoundingClientRect();return {x:r.left+(b.x*32+16-camera.drawX)/viewport.width*r.width,y:r.top+(b.y*32-20-camera.drawY)/viewport.height*r.height}},id)
+  await p.mouse.click(o.x,o.y);await p.waitForSelector('#vt:not([hidden])')
+ }
+ const linha=async(nome)=>{await p.locator('#vt .vt-row',{hasText:nome}).first().locator('button').click();await p.waitForTimeout(350);return p.textContent('#vt-msg')}
+ await loja('w_alchemist');assert.match(await linha('5 poções de vida'),/−22 ouro/);await igual()
+ await p.click('#vt-close');await loja('w_enchanter');assert.match(await linha('Amuleto'),/na mochila/);await igual()
+ await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold;assert.match(await linha(/Ferro ritual/i),/Venda de Ferro ritual/i);assert((await tela()).gold>ouro);await igual()
+ await p.click('#vt-close');const g=(await tela()).gold
+ assert.match(await p.evaluate(()=>rupteryaRPG.change('upgrade','weapon')),/Forja/);const t=await tela();assert.equal(t.equipment.weapon,'espada-da-vigilia~1');assert.equal(t.gold,g-20)
+ assert.match(await p.evaluate(()=>rupteryaRPG.change('buy','pocao-de-mana')),/na mochila/);await igual()
+})
+caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(1)});await zona(1);await p.waitForTimeout(500);await p.evaluate(()=>RHUNT.ligar())
+ await ate(()=>p.kills>=4,null,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual()
+ const t=await tela();assert(t.kills>=4&&(t.level>1||t.xp>0)&&t.gold>200)
+ const s=await p.evaluate(()=>RHUNT.sessao());assert(s.abates>=4&&s.xp>0&&s.gold>0)
+ const recusas=j.trafego.flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
+})
+caso('poção conta no servidor',async()=>{
+ const antes=(await tela()).pots;await p.evaluate(()=>{p.hp=10;potion()});await p.waitForTimeout(300);assert.equal((await tela()).pots,antes-1);await igual()
+})
+caso('morre e renasce na cidade',async()=>{
+ await p.evaluate(()=>{p.hp=1;p.guard=0;const m=monsters.find(m=>!m.passive&&!Frontier.sheltered(m));place(p,m.gx,m.gy+1);damagePlayer(500,m)});await ate(()=>p.dead)
+ await p.click('#respawn');await zona(0);await ate(()=>!p.dead);await p.waitForTimeout(700)
+ const a=(await sql(`select y from ${P}players`))[0];assert(a.y<1536,'servidor ainda fora da cidade')
+})
+caso('sala de chefe: vence e recebe uma vez',async()=>{
+ await mudar({level:140,bag:[]});const k=(await tela()).kills
+ await p.evaluate(()=>Salas.open('w_gryphon'));await p.waitForSelector('#sl-solo:enabled');await p.click('#sl-solo');await ate(()=>Salas.active())
+ await p.waitForTimeout(400);await p.evaluate(()=>{const m=Salas.boss();pick(m,true);globalThis.__luta=setInterval(()=>{const q=p;q.hp=q.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
+ await ate(()=>p.kills>0&&!Salas.active(),null,45000).catch(async e=>{throw Error(e.message+' '+JSON.stringify(j.trafego.slice(-1)))})
+ await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500);assert.equal((await tela()).kills,k+1);await igual()
+ assert.equal((await sql(`select count(*)::int n from ${P}boss_wins where pago`))[0].n,1)
+})
+caso('Eco: o servidor cria, o jogo mostra, a vitória paga',async()=>{
+ await mudar({level:200,bag:[],ecos:{on:true}});await p.evaluate(()=>Frontier.go(2));await zona(2);await p.waitForTimeout(700)
+ await sql(`update ${P}combate set estado=estado||jsonb_build_object('eco',jsonb_build_object('id','teste','tipo','w_gryphon','nivel',200,'hp',900,'max',8787,'area',2,'ate',extract(epoch from now())+600))`)
+ // sai do ponto protegido da chegada
+ await p.evaluate(()=>{const z=Frontier.huntAt(p),m=monsters.find(m=>!m.passive&&!Frontier.sheltered(m));place(p,m.gx,m.gy+1)})
+ await ate(()=>!!Ecos.live());assert.equal(await p.evaluate(()=>Ecos.live().maxhp),8787);const k=(await tela()).kills
+ await p.evaluate(()=>{globalThis.__luta=setInterval(()=>{const q=p,m=Ecos.live();q.hp=q.maxhp;if(m&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},300)})
+ await ate(()=>!Ecos.live(),null,40000);await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500)
+ const t=await tela();assert(t.kills>k);assert(t.bag.some(i=>i.startsWith('eco-gryphon-')),'mochila '+t.bag);await igual()
+})
+caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
+ const v=await j.aba(1);await j.entrar(v,'clerig','Lumen')
+ await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(1)});await v.evaluate(()=>{place(p,33,24);Frontier.go(1)})
+ const junto=async(pg,fn,ms=25000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await pg.evaluate(fn))return;await pg.waitForTimeout(150)}throw Error('esperou demais: '+fn)}
+ await zona(1);await junto(v,()=>Frontier.huntAt(p)?.id===1)
+ await junto(p,()=>RPWorld.status().players===2);await junto(v,()=>RPWorld.status().players===2)
+ const [a,b]=j.contas,g=(await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[a.id]))[0].id
+ await sql(`insert into ${P}party_members(user_id,party_id) values($1,$3),($2,$3)`,[a.id,b.id,g])
+ await junto(p,()=>RPWorld.party());const antes=await v.evaluate(()=>p.kills)
+ await v.evaluate(()=>{globalThis.__segue=setInterval(()=>{p.hp=p.maxhp},200)});await p.evaluate(()=>RHUNT.ligar())
+ // a Clériga acompanha de perto sem atacar
+ for(let i=0;i<60&&await v.evaluate(n=>p.kills===n,antes);i++){const o=await p.evaluate(()=>({x:p.gx,y:p.gy}));await v.evaluate(o=>{if(Math.hypot(p.gx-o.x,p.gy-o.y)>4)place(p,o.x,o.y)},o);await p.waitForTimeout(400)}
+ await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900)
+ assert(await v.evaluate(()=>p.kills)>antes,'a aliada não recebeu');const c=await j.personagem(1,'clerig');assert.equal(c.kills,await v.evaluate(()=>p.kills));assert.equal(c.xp,await v.evaluate(()=>p.xp))
+ const dividido=j.trafego.flatMap(t=>t.json?.premios||[]).filter(x=>x.partes===2);assert(dividido.length>=2);await v.close()
+})
+caso('sair e voltar mantém tudo',async()=>{
+ const antes=await tela();await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'glad');const t=await tela();assert.deepEqual(t,antes)
+})
+;(async()=>{
+ j=await iniciar({trancar:true});p=j.pagina;p.setDefaultTimeout(9000);let ok=0
+ for(const [nome,fn] of casos){const t=Date.now();try{await fn();ok++;console.log('ok',nome,((Date.now()-t)/1000).toFixed(1)+' s')}catch(e){await p.evaluate(()=>document.querySelector('#vt-close')?.click()).catch(()=>{});console.log('FALHOU',nome,'\n ',e.message.slice(0,700));process.exitCode=1;await p.screenshot({path:'/tmp/falha.png'}).catch(()=>{});if(nome.startsWith('entra'))break}}
+ if(j.erros.length){console.log('Erros da página:',j.erros.slice(0,5));process.exitCode=1}
+ console.log('Jogo:',ok+'/'+casos.length);await j.fechar()
+})().catch(e=>{console.error(e);process.exit(1)})

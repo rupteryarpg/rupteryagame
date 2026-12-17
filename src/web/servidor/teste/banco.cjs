@@ -1,0 +1,46 @@
+// Banco local (PGlite) com a mesma estrutura da produção. Nada aqui fala com o Supabase.
+'use strict'
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
+const ler=f=>fs.readFileSync(path.join(__dirname,f),'utf8')
+// Adaptador para um PostgreSQL de verdade, com várias conexões. Usado em concorrencia.cjs.
+async function conectar(url){
+ const {Pool}=require('pg'),pool=new Pool({connectionString:url,max:80})
+ const nome='rp_teste_'+Date.now();await pool.query('create database '+nome);await pool.end()
+ const u=new URL(url);u.pathname='/'+nome
+ const p=new Pool({connectionString:u.href,max:80});p.on('error',()=>{})
+ return {exec:q=>p.query(q),query:(q,v)=>p.query(q,v),close:()=>p.end(),varias:true,
+  transaction:async fn=>{const c=await p.connect();try{await c.query('begin');const r=await fn({query:(q,v)=>c.query(q,v),exec:q=>c.query(q)});await c.query('commit');return r}catch(e){await c.query('rollback').catch(()=>{});throw e}finally{c.release()}}}
+}
+async function criar({autoridade=true,trancar=false,url}={}){
+ const db=url?await conectar(url):new (require('@electric-sql/pglite').PGlite)()
+ await db.exec(ler('base.sql'))
+ const criaturas=JSON.parse(ler('criaturas.json'))
+ for(const [i,kind,hx,hy,maxhp,cooldown] of criaturas)
+  await db.query('insert into rp_pixel_private.olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values($1,$2,$3,$4,$5,$6)',[i,kind,hx,hy,maxhp,cooldown])
+ if(autoridade){await db.exec(ler('../autoridade.sql'));await db.exec(ler('../catalogo.sql'))}
+ if(trancar)await db.exec(ler('../trancar.sql'))
+ let fila=Promise.resolve()
+ const emFila=db.varias?fn=>fn():fn=>{const r=fila.then(fn,fn);fila=r.catch(()=>{});return r}
+ async function usuario(){
+  const id=crypto.randomUUID(),sid=crypto.randomUUID()
+  await db.query('insert into auth.users values($1)',[id]);await db.query('insert into auth.sessions values($1,$2)',[sid,id])
+  const claims=JSON.stringify({sub:id,session_id:sid,role:'authenticated'})
+  // Igual ao PostgREST: uma transação por pedido, com o papel de quem está logado.
+  const rpc=(fn,args)=>emFila(()=>db.transaction(async tx=>{
+   await tx.query("select set_config('request.jwt.claims',$1,true)",[claims]);await tx.exec('set local role authenticated')
+   const nomes=Object.keys(args)
+   const r=await tx.query('select public.'+fn+'('+nomes.map((n,i)=>n+'=>$'+(i+1)).join(',')+') r',nomes.map(n=>args[n]!==null&&typeof args[n]==='object'?JSON.stringify(args[n]):args[n]))
+   return r.rows[0].r
+  }))
+  const lease=crypto.randomUUID()
+  return {id,sid,lease,rpc,jogo:(op,payload={})=>rpc('rp_jogo',{op,payload:{lease,...payload}})}
+ }
+ const sql=(q,v)=>emFila(()=>db.query(q,v).then(r=>r.rows))
+ return {db,sql,usuario,criaturas,fechar:()=>db.close(),trancado:trancar,trancar:()=>emFila(()=>db.exec(ler('../trancar.sql'))),
+  // Adianta o relógio do combate de um jogador, para testar recarga e mana sem esperar.
+  passar:(u,seg)=>sql(`update rp_pixel_private.combate set quando=quando-make_interval(secs=>$2::float8),
+    estado=estado||jsonb_build_object('cd',(select coalesce(jsonb_object_agg(key,value::numeric-$2::numeric),'{}') from jsonb_each_text(coalesce(estado->'cd','{}'))),
+     'hist',(select coalesce(jsonb_agg(jsonb_build_array((value->>0)::numeric-$2::numeric,value->1) order by o),'[]') from jsonb_array_elements(coalesce(estado->'hist','[]')) with ordinality e(value,o)),
+     'luta',coalesce((estado->>'luta')::numeric,0)-$2::numeric) where user_id=$1`,[u.id,seg])}
+}
+module.exports={criar}

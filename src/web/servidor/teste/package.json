@@ -1,0 +1,10 @@
+{
+  "name": "rupterya-testes-servidor",
+  "private": true,
+  "description": "Só para testes. O jogo publicado não usa estas dependências.",
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "pg": "^8.23.1",
+    "playwright": "^1.50.0"
+  }
+}

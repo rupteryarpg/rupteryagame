@@ -113,8 +113,17 @@ function nearest(range=Infinity){let a=monsters.filter(m=>!m.dead&&!m.passive&&r
 function pick(m,on=true){target=m;auto=on;path=[];p.nextChase=0;clickMark=null}
 function float(x,y,t,color){floaters.push({x,y,text:t,color,life:1.05})}
 function burst(x,y,color,n=9){for(let i=0;i<n;i++){let a=Math.random()*6.28,s=15+Math.random()*48;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.38,max:.66,color})}}
-function rpClaim(m,count,risk=false){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;Elites.coins(m,count,risk);window.RPSom?.coin();m.reward=window.RHUNT.reward(Math.max(1,Math.floor(m.rawReward/count)));p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;p.pots++;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}
-function damageMob(m,n){if(!m||m.dead||m.passive)return;n=Math.round(n);if(window.RPWorld?.live()&&!m.cfg.echo)return window.RPWorld.registerHit(m,n);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;p.pots++;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
+// Abate confirmado pelo servidor. Só apresenta: XP, ouro e nível chegam prontos em `r`.
+function rpClaim(m,r){
+ settle(m);m.dead=true;m.moving=false;m.pendingHit=0;m.bite=m.wind=null;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);
+ m.reward=r.xp;m.coins=r.ouro;window.RPSom?.coin();
+ if(m.cfg.elite)float(m.x,m.y-63,'+'+r.ouro+' ouro','#ffe398');
+ float(m.x,m.y-47,'+'+r.xp+' XP',r.xp>r.raw?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+r.xp+' XP · +'+r.ouro+' ouro','good');
+ if(target===m){target=null;auto=false;path=[]}
+}
+// Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
+let golpeForca=0;
+function damageMob(m,n){if(!m||m.dead||m.passive)return;n=Math.round(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;p.pots++;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
 function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p))return;let val=Math.max(1,Math.round(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 function needXP(){return 100+(p.level-1)*55}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
@@ -231,7 +240,7 @@ function samIcon(key){let canvas=document.createElement('canvas');canvas.width=3
 function samCameraOffset(){if(!samShake)return {x:0,y:0};let age=worldTime-samShake.born;if(age>=samShake.life){samShake=null;return {x:0,y:0}}let power=samShake.amp*(1-age/samShake.life);return{x:Math.round(Math.sin(age*94)*power),y:Math.round(Math.cos(age*81)*power*.7)}}
 
 let rings=[];function ringFX(x,y,r,color){rings.push({x,y,r,color,life:.48});burst(x,y-5,color,20)}
-function potion(){if(p.dead||p.pots<=0||p.hp>=p.maxhp)return;p.pots--;RPFull.play(p,"h");let n=Math.min(65,p.maxhp-p.hp);p.hp+=n;float(p.x,p.y-42,'+'+n,'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de cura utilizada.','good')}
+function potion(){if(p.dead||p.pots<=0||p.hp>=p.maxhp)return;p.pots--;RPFull.play(p,"h");let n=Math.min(65,p.maxhp-p.hp);p.hp+=n;float(p.x,p.y-42,'+'+n,'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de cura utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})}
 function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,'Cura até 65 de vida']];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.querySelector('.symbol').replaceWith(samIcon(k));b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
 function updateUI(){if(!p)return;for(let [id,v,max] of [['hp',p.hp,p.maxhp],['mp',p.mp,p.maxmp]]){$(id+'Fill').style.width=clamp(v/max*100,0,100)+'%';$(id+'Text').textContent=Math.ceil(v)+' / '+max}$('xpFill').style.width=p.xp/needXP()*100+'%';$('xpText').textContent=p.xp+' / '+needXP();$('playerName').textContent=p.nick||p.c.name;$('level').textContent='Nv. '+p.level;$('gold').textContent=p.gold;$('kills').textContent=p.kills;$('pots').textContent=p.pots;$('alive').textContent=zoneName()+' · '+monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(m,p)<=9).length+' criaturas próximas';let z=zoneName();if(z!==currentZone){currentZone=z;$('zoneTag').textContent=z.toUpperCase()+' · SQM 32×32';if(ready)notify(z)}$('mapCoords').textContent='SQM '+p.gx+', '+p.gy;updateMapMarker();$('target').hidden=!target||target.dead;if(target&&!target.dead){$('targetName').textContent=target.cfg.name+' · '+target.hp+'/'+target.maxhp;$('targetHp').style.width=target.hp/target.maxhp*100+'%'}for(let k of ['q','e','r']){let t=p.cd[k]-worldTime;$('sk-'+k).querySelector('.cool').textContent=t>0?Math.ceil(t):''}$('sk-h').disabled=p.pots<=0||p.dead}
 function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites.warn();
@@ -693,7 +702,7 @@ function houseView(lot,status='',confirm=false){
    else{
     row('Sua casa','Descanse para recuperar vida e mana.','Descansar',()=>{
      if(!homes().some(h=>h.id===lot.id&&h.mine)||online!==connected())return;
-     travel([lot.x,lot.y+1],'Casa '+lot.id);p.hp=p.maxhp;p.mp=p.maxmp;updateUI();closeWindow();notify('Vida e mana restauradas')
+     travel([lot.x,lot.y+1],'Casa '+lot.id);p.hp=p.maxhp;p.mp=p.maxmp;updateUI();closeWindow();notify('Vida e mana restauradas');if(window.RPWorld?.live())window.RPWorld.doing('descansar').catch(()=>{})
     });
     row('Devolver a casa','Libera o lote sem custo.','Devolver',()=>houseView(lot,'',true))
    }
@@ -708,30 +717,35 @@ function trade(id,status=''){
  const at=i=>Armory.book.get(i)||r.items.find(a=>a.id===i);
  const market={w_alchemist:['Poções','Alquimista'],w_enchanter:['Amuletos','Encantadora'],w_blacksmith:['Vender itens','Ferreiro']};
  openWindow(market[id][0],market[id][1]+' · Praça central');
+ let busy=false;
  const refresh=msg=>{trade(id,msg);updateUI();window.rpSaveTown?.()};
  const price=i=>i.level===1?24:85;
- const commit=(cost,next,msg,qty=0)=>{
+ const commit=(cost,next,msg,qty,op,data)=>{
    if(p!==owner||p.dead||shop.hidden||!town(p))return closeWindow();
+   if(window.RPWorld?.live()){
+     if(busy)return;busy=true;
+     return window.RPWorld.doing(op,data).then(a=>{busy=false;if(p!==owner||shop.hidden)return;if(!a.erro)log(msg,'good');refresh(a.erro?Armory.problem(a.erro):msg)},()=>{busy=false;if(p===owner&&!shop.hidden)refresh('Sem resposta do servidor. Tente de novo.')})
+   }
    if(cost>p.gold)return refresh('Ouro insuficiente.');
    if(next&&next.length>cap&&next.length>=bag.length)return refresh('Mochila cheia.');
    if(bag.join('|')!==r.bag().join('|')||JSON.stringify(gear)!==JSON.stringify(r.equipment()))return refresh('A mochila mudou. Confira os itens.');
    if(next&&!r.restore({bag:next,equipment:gear}))return refresh('A troca não foi concluída.');
-   p.gold-=cost;p.pots+=qty;log(msg,'good');refresh(msg)
+   p.gold-=cost;p.pots+=qty||0;log(msg,'good');refresh(msg)
  };
  if(id==='w_alchemist'){
-   for(const [n,cost] of [[1,5],[5,22]])row(n===1?'Poção de vida':'5 poções de vida','Recupera até 65 PV por dose · Tecla H',cost+' ouro',()=>commit(cost,null,n+(n===1?' poção comprada':' poções compradas')+' · −'+cost+' ouro',n),p.gold<cost);
+   for(const [n,cost] of [[1,5],[5,22]])row(n===1?'Poção de vida':'5 poções de vida','Recupera até 65 PV por dose · Tecla H',cost+' ouro',()=>commit(cost,null,n+(n===1?' poção comprada':' poções compradas')+' · −'+cost+' ouro',n,'comprar_pocao',{quantas:n}),p.gold<cost);
    status||='Você tem '+p.pots+' poções. Vender itens rende ouro.'
  }else if(id==='w_enchanter'){
    for(const item of r.items.filter(a=>!a.kit&&a.slot==='neck')){
     const cost=price(item),name=item.name.replace('Colar','Amuleto');
-    row(name,'Nv. '+item.level+' · +'+item.stats.mp+' mana · +'+item.stats.mdef+' defesa mágica',cost+' ouro',()=>commit(cost,bag.concat(item.id),name+' na mochila · −'+cost+' ouro'),p.gold<cost||bag.length>=cap||p.level<item.level,item)
+    row(name,'Nv. '+item.level+' · +'+item.stats.mp+' mana · +'+item.stats.mdef+' defesa mágica',cost+' ouro',()=>commit(cost,bag.concat(item.id),name+' na mochila · −'+cost+' ouro',0,'comprar',{item:item.id}),p.gold<cost||bag.length>=cap||p.level<item.level,item)
    }
    status||=bag.length>=cap?'Mochila cheia.':'Equipe o amuleto no espaço de colar do inventário (I).'
  }else{
    for(const key of new Set(bag)){
     const i=at(key),n=bag.filter(k=>k===key).length,cost=i.kit?i.sellGold:Math.min(35,5+3*i.level);
     const next=bag.slice();next.splice(next.indexOf(key),1);
-    row(i.name+(n>1?' ×'+n:''),'Nv. '+i.level+' · Vender uma unidade','+'+cost+' ouro',()=>commit(-cost,next,'Venda de '+i.name+' · +'+cost+' ouro'),false,i)
+    row(i.name+(n>1?' ×'+n:''),'Nv. '+i.level+' · Vender uma unidade','+'+cost+' ouro',()=>commit(-cost,next,'Venda de '+i.name+' · +'+cost+' ouro',0,'vender',{posicao:bag.indexOf(key),item:i.starBase||i.id}),false,i)
    }
    if(!bag.length)row('Mochila vazia','Volte com itens das caçadas.');
    status||='Itens equipados ficam com você.'

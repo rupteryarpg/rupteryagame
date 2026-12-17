@@ -69,13 +69,16 @@ assert.equal(e.toLife(m,100),125)
 assert.equal(Array.from({length:125},()=>e.toUnits(m,1)).reduce((a,b)=>a+b),100)
 console.log('OK · 6 Ecos, 30 equipamentos, espólios, níveis, preferência, sorteios, vida e dano')
 
-w.window.RPWorld={live:()=>true,pvp:()=>true,risk:()=>true}
-hero.level=151;e.choose(true)
-math.random=()=>.013;e.contact(mob);e.tick(60);assert.equal(mobs.length,1)
-const echo=mobs[0];echo.pvpBonus=true;echo.dead=true;math.random=()=>.04;e.contact(echo)
-assert.equal(echo.echoLoot[0].sellGold,100000)
-e.choose(false);e.choose(true)
-w.window.RPWorld.risk=()=>false
-math.random=()=>.012;e.contact(mob);e.tick(59);w.window.RPWorld.risk=()=>true
-e.contact(mob);e.tick(1);assert.equal(mobs.length,0)
-console.log('OK · Chances dos Ecos e troca de modo no fim do minuto')
+// Online, o navegador não sorteia nem decide saque: só mostra o Eco que o servidor mandou.
+const pedidos=[]
+w.window.RPWorld={live:()=>true,pvp:()=>true,risk:()=>true,doing:async(op,d)=>{pedidos.push([op,d.ligar])}}
+hero.level=151;e.choose(true);assert.deepEqual(pedidos.at(-1),['ecos',true])
+math.random=()=>0;e.contact(mob);e.tick(60);e.tick(60);assert.equal(mobs.length,0)
+const zona=area.id,eco={id:'um',tipo:Object.keys(w.window.RPEcosDados)[0],nivel:151,hp:700,max:7000,area:zona}
+e.server({...eco,area:zona+1});assert.equal(mobs.length,0)
+e.server(eco);assert.equal(mobs.length,1);assert.deepEqual([mobs[0].hp,mobs[0].maxhp,mobs[0].sid],[700,7000,'um'])
+e.server({...eco,hp:400});assert.equal(mobs.length,1);assert.equal(mobs[0].hp,400)
+mobs[0].dead=true;e.contact(mobs[0]);assert.equal(mobs[0].echoLoot,undefined)
+e.paid();e.server(null);assert.equal(mobs.length,1);e.clear();assert.equal(mobs.length,0)
+e.server({...eco,id:'dois'});e.server(null);assert.equal(mobs.length,0)
+console.log('OK · Ecos online seguem o servidor')

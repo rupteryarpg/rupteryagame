@@ -29,7 +29,7 @@ function samplePose(old,v,now){
 
 const URL='https://kbyxdrogqqskjpmlxrgl.supabase.co',KEY="sb_publishable_VLhB4nn_-bN_CQxlWDsj3w_gbM5ic1n";
 const $id=id=>document.getElementById(id);
-let session=null,online=false,busy=false,peers=new Map(),self=null,chosen=null,saveAt=0,serial=0,refreshing=null;
+let session=null,online=false,busy=false,peers=new Map(),self=null,chosen=null,serial=0,refreshing=null;
 const storage='rp-pixel-online-session-v1';
 try{session=JSON.parse(localStorage.getItem(storage)||'null')}catch{}
 const store=s=>{session=s;try{if(s)localStorage.setItem(storage,JSON.stringify(s));else localStorage.removeItem(storage)}catch{}};
@@ -37,16 +37,8 @@ async function req(path,body,token){const r=await fetch(URL+path,{method:'POST',
 async function access(){if(!session)throw Error('Faça login');if(session.expires_at>Date.now()/1000+60)return session.access_token;if(!refreshing)refreshing=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(v=>{store({...v,expires_at:Date.now()/1000+v.expires_in});return v.access_token}).finally(()=>refreshing=null);return refreshing}
 window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>online,send:async(op,house,nickname)=>{if(!online)throw Error('login');return req('/rest/v1/rpc/rp_town_houses',{op,house,nickname},await access())}};
  const homeState=()=>window.dispatchEvent(new Event('rp-home-state'));
- async function stellar(op,data={}){
-   const stamp=serial,hero=p
-   if(!online||!p)throw Error('offline')
-   if(op!=='status')await save()
-   if(stamp!==serial||hero!==p||!online)throw Error('session_replaced')
-   return req('/rest/v1/rpc/rp_stellar',{op,payload:{...data,class_id:p.id,lease}},await access())
- }
- async function rpc(op,payload={}){
-   if(op==='sync')return req('/rest/v1/rpc/rp_stellar',{op,payload:{...payload,lease,stellar:!online}},await access())
-   return req('/rest/v1/rpc/rp_world',{op,payload:{...payload,lease}},await access())}
+// Entrada única do servidor. O jogo manda o que o jogador fez; a resposta é o que vale.
+async function rpc(op,payload={}){return req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access())}
 const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 151+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button></div>';document.body.append(ui);
 const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
 const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
@@ -56,8 +48,9 @@ function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id(
 const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values()){const b=document.createElement('button');b.textContent=v.nick+' · Nv. '+v.level+' · '+(v.pvp?'PvP':'PvE')+' · '+v.hp+'%';b.className=v.id===chosen?'active':'';b.onclick=()=>{chosen=v.id;display()};list.append(b)}if(!peers.size)list.textContent='Nenhum jogador próximo.';$id('rp-hit').disabled=!canHit(chosen);refreshPartyControls();}
 function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),now=performance.now(),snap=!old||Math.hypot(v.x-old.rx,v.y-old.ry)>384||(old.hp<=0&&v.hp>0);next.set(v.id,{...v,animUntil:poseAction(v,old,now),rx:snap?v.x:old.rx,ry:snap?v.y:old.ry,pose:samplePose(old,v,now),renderAt:snap?now:old.renderAt})}peers=next;if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
-let profile=null,joining=false,desired=null,seq=0,batch=0,saving=null,lastSaved='',wantSave=false,lastGood=0,badSince=0,gesture=null;
-let pending=[],inFlight=null,lookup=new Map(),lastUpdate=0;
+let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gesture=null;
+// pending: golpes por criatura [índice, geração, força]. usos: ataques e habilidades [tecla, instante].
+let pending=[],usos=[],ecoHits=[],inFlight=null,lookup=new Map(),lastUpdate=0,rev=-1;
 if(!session)try{session=JSON.parse(localStorage.getItem(guest)||'null')}catch{}
 const veil=document.createElement('div');veil.id='rp-entry-veil';veil.hidden=true;document.body.append(veil);
 const warn=document.createElement('div');warn.id='rp-connection';warn.hidden=true;warn.setAttribute('role','status');document.body.append(warn);
@@ -161,16 +154,16 @@ async function join(nick){
  nick=nick.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,18);
  if(nick.length<3)throw Error('invalid_nickname');
  msg('Entrando em Rupterya…');
- if(online){Salas.reset();await save();if(busy)await waitForTick()}
+ if(online){Salas.reset();if(busy)await waitForTick()}
  const result=await rpc('join',{class_id:c.id,nick});
  serial++;online=false;self=null;peers.clear();chosen=null;partyState=null;drawParty();
- seq=0;batch=0;arrival=null;gesture=null;pending=[];inFlight=null;lastSaved='';saveAt=0;wantSave=false;
- profile=result.state;window.RHUNT?.desligar?.();Armory.disconnect();
+ batch=0;arrival=null;gesture=null;pending=[];usos=[];ecoHits=[];inFlight=null;
+ profile=result.state;rev=result.rev;window.RHUNT?.desligar?.();Armory.disconnect();
  window.rpAccount.load(profile,skin);
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
- const first=await rpc('sync',state());if(!first.self)throw Error('O servidor não confirmou sua entrada.');
+ const first=await rpc('sync',{...state(),stellar:true});if(!first.self)throw Error('O servidor não confirmou sua entrada.');
  online=true;lastGood=Date.now();connection(true);homeState();apply(first);worldState(first);
- hideEntry();go();msg('Conectado ao mundo de Rupterya');save().catch(e=>msg(friendly(e)));
+ hideEntry();go();msg('Conectado ao mundo de Rupterya');for(const r of result.premios||[])award(r);
 }
 nameForm.onsubmit=async e=>{e.preventDefault();if(joining)return;lock(true);try{await join($id('rp-name-input').value)}catch(e){failEntry(e)}finally{lock(false)}};
 $id('rp-online-close').onclick=()=>{if(!joining)hideEntry()};
@@ -196,6 +189,7 @@ function noteF(){
  const until=p.cd?.f||0;
  if(fHero===p&&until>fReady&&until>worldTime&&!(gesture?.k==='f'&&Date.now()<gesture.until))
   gesture={id:crypto.randomUUID(),k:'f',until:Date.now()+600};
+ if(fHero===p&&until>fReady&&until>worldTime)used('f');
  fHero=p;fReady=until
 }
 function state(){
@@ -205,21 +199,12 @@ function state(){
   if(Math.abs(m.home.x-p.x)>860||Math.abs(m.home.y-p.y)>675||m.dead||poses.length>=70)continue;
   poses.push([m.index,Math.round(m.x),Math.round(m.y),worldTime<m.actionEnd?m.action:null,!!m.flip])
  }
- if(!inFlight&&pending.length)inFlight={batch:++batch,hits:pending.splice(0,32)};
- return {class_id:p.id,x:p.x,y:p.y,level:p.level,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:gesture&&Date.now()<gesture.until?gesture:null,poses,...(inFlight||{})}
+ if(!inFlight&&(pending.length||usos.length||ecoHits.length))inFlight={batch:++batch,hits:pending.splice(0,32),usos:usos.splice(0,40),eco:ecoHits.splice(0,4)};
+ const packet=inFlight?{...inFlight,usos:aged(inFlight.usos)}:{};
+ return {class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:gesture&&Date.now()<gesture.until?gesture:null,poses,...packet}
 }
-async function save(force=false){
- if(!online||!p)return;
- if(saving){await saving;return save(force)}
- const character=window.rpAccount.snapshot(),key=JSON.stringify(character),id=p.id,stamp=serial;
- if(key===lastSaved){saveAt=Date.now();wantSave=false;if(force)msg('Progresso já salvo');return}
- saving=rpc('save',{character,class_id:id,seq:++seq}).then(r=>{
-  if(stamp!==serial)return;
-  if(!r.saved)throw Error('Não foi possível confirmar o salvamento.');
-  lastSaved=key;profile.characters[id]=character;saveAt=Date.now();wantSave=false;msg('Progresso salvo na conta')
- }).finally(()=>saving=null);
- return saving
-}
+const aged=list=>list.map(([k,at])=>[k,Math.round(performance.now()-at)]);
+function used(k){if(online&&usos.length<80)usos.push([k,performance.now()])}
 function connection(ok){
  if(ok){lastGood=Date.now();warn.hidden=true;delete btn.dataset.lag;badSince=0;return}
  badSince||=Date.now();
@@ -235,7 +220,6 @@ async function tick(){
   if(Salas.active()){
     const r=await Salas.sync()
     if(stamp===serial&&online&&r){apply(r);connection(true)}
-    if(wantSave&&!saving&&Date.now()-saveAt>1100)save().catch(e=>msg(friendly(e)))
     return
   }
   const entry=arrival,packet=state();
@@ -243,7 +227,7 @@ async function tick(){
   const r=await rpc('sync',packet);
   if(stamp!==serial||!online)return;
   inFlight=null;connection(true);
-  if(entry!==arrival){worldState({shares:r.shares,stellar:r.stellar});return}
+  if(entry!==arrival){progress(r);return}
   if(entry&&r.self){
    if(Math.hypot(r.self.x-entry.x,r.self.y-entry.y)<96)arrival=null;
    else if((entry.attempts=(entry.attempts||0)+1)>=5){arrival=null;lastUpdate=0;notify('O servidor corrigiu a sua posição.')}
@@ -254,7 +238,6 @@ async function tick(){
    const q=center(Math.floor(r.self.x/32),Math.floor(r.self.y/32));
    if(Frontier.huntAt(q)){Frontier.activateHunt(q);place(p,q.gx,q.gy);path=[];updateCamera(0,true)}
   }
-  if(Date.now()-saveAt>(wantSave?1100:7000)&&!saving)save().catch(e=>{msg(friendly(e));saveAt=Date.now()-3500});
  }catch(e){
   msg(friendly(e));connection(false);
   if(/session_replaced|authentication_required|refresh token|jwt/i.test(e.message)){endSession(true,friendly(e))}
@@ -263,7 +246,7 @@ async function tick(){
 function endSession(clear,note){
  Ecos.clear();Salas.reset();
  serial++;online=false;if(clear)forget();
- online=false;homeState();self=null;peers.clear();lookup.clear();inFlight=null;pending=[];chosen=null;partyState=null;drawParty();
+ online=false;homeState();self=null;peers.clear();lookup.clear();inFlight=null;pending=[];usos=[];ecoHits=[];rev=-1;chosen=null;partyState=null;drawParty();
  window.RHUNT?.desligar?.();Armory.disconnect();display();hideEntry();warn.hidden=true;
  window.rpResetLobby?.();
  window.RPWelcome.home(note);
@@ -275,7 +258,7 @@ async function signOut(switching=false){
   if(online){
    if(busy)await waitForTick();
    if(!online)return;
-   await save();await rpc('leave');
+   await rpc('leave');
   }
   try{if(session)await req('/auth/v1/logout?scope=local',{},await access())}catch{}
   endSession(true,switching?'Entre com outra conta.':'')
@@ -286,7 +269,7 @@ async function signOut(switching=false){
 }
 $id('rp-logout').onclick=()=>signOut();
 window.RPWorld={play,initial,signIn,signOut,info,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
- last:()=>profile?.last,dirty:()=>{wantSave=true},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
+ last:()=>profile?.last,status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 let modeBusy=false,returning=false,nextReturn=0,lastRiskAt=-Infinity
 function canHit(id){
  const v=peers.get(id)
@@ -339,7 +322,6 @@ async function setMode(on){
  modeBusy=true;updateMode()
  const owner=p
  try{
-   if(on)await save()
    if(owner!==p||!online||!await command('team',{team:on?'red':'none',hunt:true})||!!self?.pvp!==on)return false
    if(!on)p.guardHunt=false
    const note=on?'PvP ativo · Você pode ser atacado fora da proteção.':'PvE ativo · Sem ataques de jogadores.'
@@ -368,8 +350,8 @@ function hit(){
  if(!canHit(chosen)){ui.hidden=false;msg(p.level<151?'PvP a partir do nível 151.':'Selecione um adversário em PvP fora da sua party.');return}
  command('hit',{target:chosen})
 }
-$id('rp-hit').onclick=hit;hud.onclick=hit;$id('rp-save').onclick=()=>save(true).catch(e=>msg(friendly(e)));
-const prevRespawn=$id('respawn').onclick;$id('respawn').onclick=async e=>{if(online&&self?.hp===0){try{const r=await rpc('respawn');apply(r);if(self.hp===0){notify('Aguarde 8 segundos para renascer');return}}catch(err){msg(err.message);return}}prevRespawn(e)};
+$id('rp-hit').onclick=hit;hud.onclick=hit;$id('rp-save').onclick=()=>msg(online?'O servidor já guarda cada passo seu.':'Entre para jogar');
+const prevRespawn=$id('respawn').onclick;$id('respawn').onclick=async e=>{if(online&&self?.hp===0){try{const r=await rpc('respawn');apply(r);if(self.hp===0){notify('Aguarde 8 segundos para renascer');return}}catch(err){msg(err.message);return}}prevRespawn(e);if(online)doing('renascer').catch(()=>{})};
 cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();chosen=v.id;display();notify(v.nick+' selecionado');if(e.button===2)hit()}},true);
 window.addEventListener('keydown',e=>{if(!online||paused||/INPUT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key.toLowerCase()==='v'){e.preventDefault();hit()}},true);
 
@@ -406,12 +388,16 @@ setInterval(()=>{if(online&&!document.hidden)partyRequest('status');else if(!onl
 
 const oldRender=render;render=function(){oldRender();if(!online||!p)return;ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);for(const v of peers.values()){const now=performance.now(),dt=clamp((now-(v.renderAt??now-16))/1000,.001,.05);v.renderAt=now;const step=passoPoseRemota({x:v.rx/32,z:v.ry/32},v.pose,now,dt);v.rx=step.x*32;v.ry=step.z*32;if(!inView(v.rx-48,v.ry-80,96,100))continue;const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.moving,dead:v.hp<=0,phase:0,action:v.attacking||v.animUntil>now?'attack':null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};RPFull.remote(o,v);window.RPClerig?.pose(o,v);sprite(ctx,o,worldTime);const color=v.pvp&&!isPartyMember(v.id)?'#ff9a8a':'#bfe1b2';ctx.textAlign='center';ctx.font='bold 9px monospace';ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,v.rx,v.ry-51);ctx.fillStyle='#151917';ctx.fillRect(v.rx-18,v.ry-47,36,5);ctx.fillStyle=color;ctx.fillRect(v.rx-17,v.ry-46,34*v.hp/100,3);if(v.id===chosen){ctx.strokeStyle=color;ctx.strokeRect(v.rx-16,v.ry-16,32,32)}}ctx.restore()};
 // The browser predicts a nonlethal hit. The server resolves simultaneous kills and rewards.
-function registerHit(m,n){
+function registerHit(m,n,force){
  if(!online||m.dead||m.passive||!Number.isFinite(n)||n<=0||pending.length>90)return;
- if(m.cfg.room){Salas.hit(m,n);return}
- const it=pending.find(v=>v[0]===m.index&&v[1]===(m.wGeneration||0));
- const units=Ecos.toUnits(m,n);
- if(units>0){if(it)it[2]+=units;else pending.push([m.index,m.wGeneration||0,units])}
+ if(m.cfg.room){Salas.hit(m,n,force);return}
+ force=Math.round(force*1e4)/1e4;
+ if(m.cfg.echo){
+  const it=ecoHits.find(v=>v[0]===m.sid);if(it)it[1]+=force;else ecoHits.push([m.sid,force])
+ }else{
+  const it=pending.find(v=>v[0]===m.index&&v[1]===(m.wGeneration||0));
+  if(it)it[2]+=force;else pending.push([m.index,m.wGeneration||0,force])
+ }
  m.hp=Math.max(1,m.hp-n);window.RPSom?.combat?.impact(m,true);m.aggro=true;
  float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);
  if(!m.pendingHit)action(m,'hurt',.24)
@@ -421,16 +407,42 @@ function mirror(m){
  if(m.dead&&m.wDown)return true;
  return m.wReplica>performance.now()
 }
-function worldState(r){
- Armory.stars.receive(r.stellar);
- for(const [i,gen,count,bonus] of r.shares||[]){
-  const m=lookup.get(i);if(!m||m.wPaid>=gen)continue;
-  m.wPaid=gen;
-  const before=p.gold,lvl=p.level;
-  rpClaim(m,count,bonus===true);window.rupteryaRPG.stats();window.rupteryaRPG.collect(m);
-  window.RHUNT.shared(m,p.gold-before,p.level-lvl,count);wantSave=true;
-  if(count>1)log('Party · recompensa dividida entre '+count+' jogadores','good')
+// O que o servidor decidiu: ficha, recompensas, críticos, mana e Poeira. `rev` antiga é descartada.
+function progress(r){
+ if(r.stellar)Armory.stars.receive(r.stellar);
+ for(const prize of r.premios||[])award(prize);
+ if(r.heroi&&r.rev>=rev){rev=r.rev;profile.characters[p.id]=r.heroi;window.rpAccount.update(r.heroi,!!r.erro)}
+ for(const [i,n] of r.criticos||[]){
+  const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);
+  if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c')
  }
+ if(r.recusas?.length||r.mp!=null&&!usos.length&&Math.abs(p.mp-r.mp)>p.maxmp*.12)p.mp=Math.min(p.maxmp,Math.max(0,+r.mp));
+}
+function award(r){
+ const m=r.modo==='eco'?Ecos.live():r.modo==='sala'?Salas.boss():lookup.get(r.i);
+ if(m)rpClaim(m,r);
+ else log(MOB_TYPES[r.criatura]?.name+' derrotado · +'+r.xp+' XP · +'+r.ouro+' ouro','good');
+ if(r.modo==='eco')Ecos.paid();
+ window.rupteryaRPG.received(r,m||p);window.RHUNT.shared(m||{cfg:{name:MOB_TYPES[r.criatura]?.name||'Criatura'}},r);
+ if(r.partes>1)log('Party · recompensa dividida entre '+r.partes+' jogadores','good')
+}
+// Ação avulsa: mochila, loja, forja, poção, descanso. Sempre termina com a ficha do servidor.
+async function doing(op,data={}){
+ if(!online||!p)throw Error('offline');
+ const hero=p,stamp=serial,r=await rpc(op,data);
+ if(stamp!==serial||hero!==p||!online)throw Error('session_replaced');
+ progress(r);return r
+}
+async function room(op,data={}){
+ if(op!=='fight')return rpc('sala',{...data,op});
+ noteF();
+ data.usos??=usos.splice(0,40);
+ const stamp=serial,r=await rpc('sala',{...data,op,rev,usos:aged(data.usos)});
+ if(stamp===serial&&online)progress(r);
+ return r
+}
+function worldState(r){
+ progress(r);Ecos.server(r.eco);
  for(const [i,gen,units,wait,x,y,mine,act,flip,grade] of r.mobs||[]){
   const m=lookup.get(i);if(!m)continue;
   if(gen!==m.wGeneration){m.carry=0;m.warned=false}
@@ -456,9 +468,8 @@ function worldState(r){
   }else m.wReplica=0
  }
 }
-Object.assign(window.RPWorld,{stellar,registerHit,mirror,
+Object.assign(window.RPWorld,{doing,registerHit,mirror,room,
  updateMode,setMode,pvp:()=>!!self?.pvp,risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
- room:async(op,data={})=>req('/rest/v1/rpc/rp_boss_room',{op,payload:{...data,lease}},await access()),
  party:()=>partyState?.party_id,
  allies:()=>[...peers.values()].filter(v=>v.hp>0&&isPartyMember(v.id)).map(v=>({id:v.id,x:v.rx,y:v.ry}))
 });
@@ -471,8 +482,11 @@ action=function(actor,k,d){
  if(actor===p&&online&&['attack','attack2'].includes(k))gesture={id:crypto.randomUUID(),k:'a',until:Date.now()+510};
  return rawAction(actor,k,d)
 };
+const rawAttack=attack;
+attack=function(){const out=rawAttack();if(out===true)used('a');return out};
 const rawSkill=skill;
 skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
+ if(k!=='f'&&p?.cd?.[k]!==before)used(k);
  if(online&&p?.cd?.[k]!==before)gesture={id:crypto.randomUUID(),k,until:Date.now()+600,...(p.id==='dwarf'?{dx:p.facing?.dx||0,dy:p.facing?.dy||0}:{})};
  return out
 };
@@ -483,13 +497,7 @@ function poseAction(v,old,now){
  }
  return end
 }
-function flush(){
- if(!online||!session?.access_token||!p)return;
- const character=window.rpAccount.snapshot();if(!character||JSON.stringify(character)===lastSaved)return;
- fetch(URL+'/rest/v1/rpc/rp_world',{method:'POST',keepalive:true,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({op:'save',payload:{lease,class_id:p.id,character,seq:++seq}})}).catch(()=>{});
-}
-window.addEventListener('pagehide',flush);
-document.addEventListener('visibilitychange',()=>document.hidden?flush():tick());
-window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;pending=[];gesture=null;lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;pending=[];ecoHits=[];gesture=null;lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
 setInterval(tick,200);display();
 })();

@@ -1,16 +1,49 @@
 # Arquitetura do Rupterya
 
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| Jogo | JavaScript sem framework, Canvas 2D, Web Audio |
+| Montagem | Node.js (`build.cjs`, `build-site.cjs`), sem dependências |
+| Hospedagem | Vercel, só arquivos estáticos |
+| Login | Supabase Auth |
+| Regras e dados | PostgreSQL 17 no Supabase, funções em PL/pgSQL chamadas por uma entrada única: `rp_jogo(op, payload)` |
+| Testes do servidor | PGlite e PostgreSQL locais, Chromium |
+
+React, Angular ou Vue não entram no jogo: a cena é desenhada no Canvas. O próximo passo previsto é um servidor em tempo real (Node e WebSocket) para monstros, vida e movimento. TypeScript entra aos poucos.
+
 ## Regra principal
 
 O navegador apresenta o jogo. O servidor decide o que vale. O banco guarda.
 
-| Sistema | Quem deve decidir |
+| Sistema | Quem decide hoje |
 |---|---|
 | Animação, efeitos, sons, câmera, interface | Navegador |
-| Movimento na tela | Navegador, com verificação do servidor |
-| Dano, recarga, experiência, nível, ouro, saque, inventário, comércio, progresso offline | Servidor |
+| Nível, XP, ouro, abates, poções, mochila, equipamento | Servidor |
+| Saque, elites, Ecos, prêmio de chefe, divisão da party | Servidor |
+| Loja, forja, Poeira Estelar, uso de itens | Servidor |
+| Dano nas criaturas, crítico, recarga e mana | Servidor |
+| PvP: dano, alcance, recarga, vida | Servidor |
+| Posição | Navegador, com limite de velocidade e de passagens no servidor |
+| Vida contra monstros, movimento e ataque dos monstros | Navegador. Depende do servidor em tempo real |
 
-A migração para o servidor é gradual. Código novo já nasce nesse modelo: o cliente envia a **intenção** (usar, vender, coletar) e recebe o **resultado**. Não crie recompensa calculada só no navegador.
+Código novo já nasce nesse modelo: o cliente envia a **intenção** e recebe o **resultado**. Não crie recompensa calculada no navegador.
+
+## Como o servidor decide
+
+Tudo passa por [autoridade.sql](src/web/servidor/autoridade.sql), função `jogo_command`.
+
+1. **Combate.** `sync` leva `usos` (tecla e há quantos ms) e `hits` (criatura, geração e força do golpe em múltiplos do ataque). O servidor confere recarga e mana, soma a força permitida da habilidade a um saldo e só deixa cada alvo receber esse saldo uma vez, por até 8 segundos. O dano sai da ficha do servidor. Pacote repetido (`batch`) não conta de novo.
+2. **Recompensa.** `premiar` calcula XP, ouro, nível e saque. O cliente recebe `premios` para mostrar e a ficha nova quando `rev` muda.
+3. **Ações avulsas.** `equipar`, `retirar`, `auto_equipar`, `forjar`, `comprar`, `vender`, `usar`, `pocao`, `comprar_pocao`, `descansar`, `renascer`, `ecos`, `inscrever`, `despertar` e `sala`. A resposta traz `erro` ou a ficha nova.
+4. **Simultâneos.** Cada pedido trava a linha da conta. O segundo só começa quando o primeiro termina.
+5. **Limite.** 120 pedidos por conta a cada 10 segundos. O jogo usa cerca de 50.
+6. **Livro-razão.** `livro_razao` registra toda entrada e saída de ouro com saldo antes, valor, saldo depois, hora e IP. Não aceita alteração nem exclusão. O IP é dado pessoal: informe na política de privacidade.
+
+No cliente, a conversa com o servidor fica em [world-online.js](src/web/world-online.js): `rpc`, `state`, `registerHit`, `progress`, `award`, `doing` e `room`. Cálculos locais de dano são só previsão para a tela.
+
+**Mudou item, criatura, classe, habilidade ou mapa?** Rode `npm run build` e `npm run catalogo`, confira [habilidades.json](src/web/servidor/habilidades.json) e aplique o novo `catalogo.sql`. O teste de partida falha se o catálogo ficar para trás.
 
 ## Como o site é montado
 
@@ -44,6 +77,8 @@ Nas origens, imagens e sons continuam em base64 dentro dos `.js` e `.json`. O bu
 ## Limites que os testes cobram
 
 `npm test` falha se a casca passar de 120 KB, se o código inicial passar de 2,6 MB, se algum endereço não existir ou se houver dado embutido no site. `npm run test:navegador` abre o site num Chromium com servidor simulado.
+
+`npm run test:servidor` joga contra as regras de verdade num banco local, com tentativas de trapaça. Antes, rode uma vez `npm install --prefix servidor/teste`. Para pedidos simultâneos, use [concorrencia.cjs](src/web/servidor/teste/concorrencia.cjs) com um PostgreSQL.
 
 ## Publicação
 

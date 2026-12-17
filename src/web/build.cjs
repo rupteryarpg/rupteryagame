@@ -73,7 +73,7 @@ for (const [, attributes, id] of template.matchAll(/<script ([^>]+)>__RUPTERYA_B
 assert.equal(parts.length, 26)
 const html = template.replace(/__RUPTERYA_BLOCK_(\d+)__/g, (_, n) => parts[Number(n)])
 assert(html.includes('window.RP_LOCAL=false;') && !html.includes('window.RP_LOCAL=true;'))
-assert(html.includes('rpc/rp_world') && html.includes('rp-map-applied'))
+assert(html.includes('rpc/rp_jogo') && html.includes('rp-map-applied'))
 assert(!html.includes('sb_secret_') && !html.includes('service_role'))
 fs.rmSync('dist', { recursive: true, force: true })
 fs.mkdirSync('dist', { recursive: true })

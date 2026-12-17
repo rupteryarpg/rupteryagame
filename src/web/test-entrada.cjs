@@ -38,7 +38,7 @@ const server=http.createServer((q,r)=>{
   if(q==='/auth/v1/logout'){sequence.push('logout');return r.fulfill({status:204})}
   if(q.endsWith('rp_pixel_party'))return reply({members:[]})
   if(q.endsWith('rp_town_houses'))return reply({houses:[]})
-  if(!q.endsWith('rp_world')&&!q.endsWith('rp_stellar')){errors.push(q);return r.abort()}
+  if(!q.endsWith('rp_jogo')){errors.push(q);return r.abort()}
   const {op,payload:row}=body
   sequence.push(op)
   if(op==='load')return reply({state:profile})
@@ -47,7 +47,6 @@ const server=http.createServer((q,r)=>{
    return reply({state:profile})
   }
   if(op==='sync')return reply({self:{x:row.x,y:row.y,id:'test-only',hp:100,team:'none',kills:0,deaths:0},players:[],shares:[],mobs:[]})
-  if(op==='save')return reply({saved:true})
   return reply({})
  })
  const click=selector=>p.click(selector),wait=selector=>p.waitForSelector(selector,{timeout:7000})
@@ -99,7 +98,7 @@ const server=http.createServer((q,r)=>{
  await p.evaluate(()=>document.getElementById('rp-classes').click());await wait('#rp-lobby');await click('#rp-lobby-back');assert.equal(await p.isVisible('#rp-lobby'),false)
  await p.evaluate(()=>document.getElementById('rp-online-btn').click())
  await wait('#rp-logout');await click('#rp-logout');await logout()
- assert(sequence.includes('save')&&sequence.includes('leave'))
+ assert(!sequence.includes('save')&&sequence.includes('leave'))
  console.log('OK saída e salvamento')
  await click('#inicio [data-enter]');await login();await click('#rp-lobby-back');await logout()
  profile={characters:{mage:{level:12,nick:'Visitante'}},last:'mage',nick:'Visitante'}

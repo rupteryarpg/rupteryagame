@@ -99,10 +99,10 @@ const Salas=(()=>{
    if(!p.ecos)Ecos.restore()
    p.ecos.wins[m.id]=Date.now()+day;won(run)
  }
- function hit(m,n){
+ function hit(m,n,force){
    if(!run||run.mob!==m||run.until)return
-   Armory.stars.drain(Math.min(n,Math.max(0,m.hp-run.damage-(run.packet?.damage||0))))
-   run.damage+=n
+   Armory.stars.drain(Math.min(n,Math.max(0,m.hp-run.damage-(run.packet?run.sent:0))))
+   run.damage+=n;run.force+=force
    float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6)
    window.RPSom?.combat?.impact(m,true)
    if(!m.bite&&!m.wind)action(m,'hurt',.18)
@@ -112,10 +112,10 @@ const Salas=(()=>{
    if(!r||r.left||r.until||p.dead)return
    const m=r.mob,y0=r.z.base*32
    if(!r.packet){
-     r.packet={run:r.key,seq:++r.seq,damage:Math.min(5000,r.damage),
+     r.packet={run:r.key,seq:++r.seq,golpe:Math.round(r.force*1e4)/1e4,
        x:Math.round(p.x),y:Math.round(p.y-y0),moving:!!p.moving,flip:!!p.flip,life:Math.ceil(100*p.hp/p.maxhp),
        pose:[Math.round(m.x),Math.round(m.y-y0),!!m.flip,m.actionEnd>worldTime?m.action:null]}
-     r.damage-=r.packet.damage
+     r.sent=r.damage;r.damage=0;r.force=0
    }
    const result=await RPWorld.room('fight',r.packet)
    if(r!==run||r.left||p.dead)return
@@ -124,11 +124,8 @@ const Salas=(()=>{
    m.hp=result.hp
    if(!m.hp){
      if(!result.won){exit();return}
-     const gold=p.gold,lv=p.level
-     m.bite=m.wind=null;rpClaim(m,1)
-     if(target===m){target=null;auto=false;path=[]}
-     window.rupteryaRPG.stats();window.rupteryaRPG.collect(m)
-     window.RHUNT.shared(m,p.gold-gold,p.level-lv,1)
+     // O prêmio já veio do servidor e foi mostrado por RPWorld.
+     if(!m.dead){settle(m);m.dead=true;m.bite=m.wind=null;action(m,'death',.85)}
      won(r)
    }else if(!result.mine&&result.pose){
      const [x,y,flip,act]=result.pose
@@ -162,7 +159,7 @@ const Salas=(()=>{
      const z=arena(id),cfg=Ecos.balance({...MOB_TYPES[id],room:true,zone:z.id})
      delete cfg.units
      const mob=Ecos.actor(id,cfg,32,z.base+23);mob.hp=a.hp??mob.hp
-     run={z,mob,key:a.run,seq:a.seq||0,damage:0,net,hero}
+     run={z,mob,key:a.run,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
      menu.close();button.hidden=true
      if($('rp-edit-map'))$('rp-edit-map').disabled=true
      if(mapOpen)toggleMap(false)
@@ -301,5 +298,5 @@ const Salas=(()=>{
    },true)
    setInterval(()=>{if(menu.open){if(p.dead)menu.close();else timers()}},500)
  }
- return {install,open,exit,reset,tick,hit,localWin,draw,sync,active:()=>!!run}
+ return {install,open,exit,reset,tick,hit,localWin,draw,sync,active:()=>!!run,boss:()=>run?.mob}
 })()

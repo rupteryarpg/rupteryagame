@@ -21,7 +21,7 @@ const inside=(o,v,r)=>Math.hypot(Math.floor(v.x/32)-o.gx,Math.floor(v.y/32)-o.gy
 function heal(part){
  if(!p||p.dead)return 0;
  const n=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*part));
- if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+n,'#a5f28f');window.RPWorld?.dirty?.()}
+ if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+n,'#a5f28f');}
  return n
 }
 function smite(o,r,mult){

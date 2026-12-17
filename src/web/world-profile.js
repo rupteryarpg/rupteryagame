@@ -17,19 +17,26 @@ const mq=matchMedia('(pointer:coarse), (max-width:670px)');function resize(){doc
 'use strict';
 if(Armory.dev)return;
 let profile={nick:'',last:'glad',characters:{}},restoring=false;
-function snapshot(){
+// Ficha que chega do servidor. Depois de uma recusa (`force`) tudo é redesenhado. Vida e mana na tela continuam as do combate, exceto ao subir de nível.
+function update(c,force){
  if(!p||restoring)return;
- const char={nick:p.nick||profile.nick,level:p.level,xp:p.xp,ecos:Ecos.snapshot(),gold:p.gold,kills:p.kills,pots:p.pots,hp:Math.ceil(p.hp),mp:Math.ceil(p.mp),
- equipment:window.rupteryaRPG?.equipment()||{},bag:window.rupteryaRPG?.bag()||[],outfit:costumes[p.id]};
- Armory.stars.pack(char);profile.characters[p.id]=char;
- return char
+ const gained=c.level-p.level;profile.characters[p.id]=c;
+ p.xp=c.xp;p.gold=c.gold;p.kills=c.kills;p.pots=c.pots;
+ if(p.ecos)p.ecos.on=c.ecos?.on===true;
+ if(gained)p.level=c.level;
+ window.rupteryaRPG.sync(c,force);
+ if(gained>0&&!p.dead){
+  p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')
+ }
+ updateUI()
 }
-window.rpSaveTown=function(){if(window.RPWorld?.live())window.RPWorld.dirty()};
+// O servidor guarda cada ação na hora. Nada a salvar por aqui.
+window.rpSaveTown=()=>{};
 const baseSelect=selectClass;
 selectClass=function(i,a){if(window.RPWorld?.live()&&!restoring){$('rp-classes').click();return}baseSelect(i,a)};
 const n=(v,min,max,d)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.floor(v))):d;
 window.rpAccount={
- snapshot,load(v,skin){
+ update,load(v,skin){
   restoring=true;
   try{
    profile=v;

@@ -5,6 +5,8 @@
   "scripts": {
     "build": "node build.cjs",
     "test": "node build.cjs && node test-site.cjs && node test-source.cjs && node test-online.cjs && node test-ecos.cjs && node test-estrelas.cjs",
-    "test:navegador": "node test-entrada.cjs"
+    "test:navegador": "node test-entrada.cjs",
+    "test:servidor": "node servidor/teste/regras.cjs && node servidor/teste/partida.cjs",
+    "catalogo": "node servidor/gerar-catalogo.cjs"
   }
 }

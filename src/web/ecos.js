@@ -20,6 +20,7 @@ const Ecos=(()=>{
    if(!p.ecos)restore()
    p.ecos.on=!!on
    if(!on)clear()
+   if(window.RPWorld?.live())window.RPWorld.doing('ecos',{ligar:!!on}).catch(()=>{})
    window.rpSaveTown?.()
  }
  function allowed(z){return !!z?.id&&!z.room&&z.spawns.length>0&&status().on}
@@ -69,8 +70,8 @@ const Ecos=(()=>{
      nextPath:0,patrolAt:Infinity,route:[],aggro:true,index:9000+cfg.zone,group:(x>=32?1:0)+(y%64>=24?2:0),
      seconds:Infinity,nextSkill:worldTime+2}
  }
- function begin(z,x,y,id){
-   const a=MOB_TYPES[id],spec=catalogue[id],level=p.level
+ function begin(z,x,y,id,level=p.level){
+   const a=MOB_TYPES[id],spec=catalogue[id]
    const cfg={...a,echo:true,name:'Eco · '+spec[0],title:'◆ Eco · '+spec[0]+' · '+level,zone:z.id,level,
      hp:Math.round(42*level+a.hp*.6),dmg:Math.max(1,Math.round(a.dmg*.7)),xp:Math.round(a.xp*.65+level*10),gold:Math.round(a.gold*.7),
      bar:Math.round(a.bar*.84),labelOffset:Math.round((a.labelOffset||a.bar)*.84),hitW:Math.round(a.hitW*.84)}
@@ -90,6 +91,7 @@ const Ecos=(()=>{
    pool=live=null;exit=combatUntil=0
  }
  function contact(m){
+   if(window.RPWorld?.live())return
    if(m.cfg.room)return
    if(m.cfg.echo){
      if(m.dead&&m===live&&!m.paid){
@@ -105,6 +107,7 @@ const Ecos=(()=>{
  function tick(dt){
    const z=Frontier.huntAt(p)
    if(live&&(pool!==monsters||p.dead||!allowed(z)||worldTime>=exit))clear()
+   if(window.RPWorld?.live())return
    if(live||worldTime>combatUntil||p.dead||!allowed(z)||Frontier.sheltered(p))return
    if(!p.ecos)p.ecos={on:false,sec:0,wins:{}}
    const exposed=HuntRules.risk()
@@ -119,6 +122,19 @@ const Ecos=(()=>{
    const xy=spot(z)
    if(xy)begin(z,...xy,ids[Math.floor(Math.random()*ids.length)])
  }
+ // Online, o servidor sorteia o Eco e guarda a vida dele. Aqui ele só ganha um lugar no mapa.
+ function server(e){
+   if(live?.paid)return
+   if(!e){if(live)clear();return}
+   if(live&&live.sid!==e.id)clear()
+   if(!live){
+     const z=Frontier.huntAt(p),xy=z?.id===e.area&&spot(z)
+     if(!xy)return
+     begin(z,...xy,e.tipo,e.nivel);live.sid=e.id;live.maxhp=live.cfg.hp=e.max
+   }
+   live.hp=Math.max(1,Math.min(live.sid===e.id?e.hp:live.hp,live.maxhp))
+ }
+ function paid(){if(live){live.paid=true;exit=worldTime+1.23}}
  const original=sprite
  sprite=function(c,m,t){
    if(!m.cfg?.echo)return original(c,m,t)
@@ -134,7 +150,7 @@ const Ecos=(()=>{
  }
  window.addEventListener('rp-hunt-travel',clear)
  window.addEventListener('rp-map-applied',clear)
- return {balance,toUnits,toLife,actor,status,choose,restore,snapshot,contact,clear,tick}
+ return {server,paid,live:()=>live,balance,toUnits,toLife,actor,status,choose,restore,snapshot,contact,clear,tick}
 })()
 
 // Aura presa aos pés do personagem. Só o saque recebido dispara o efeito.

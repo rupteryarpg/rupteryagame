@@ -153,7 +153,7 @@ for(const i of entries){
  let prev=i;
  for(let j=1;j<=3;j++){
   const id=i.id+'~'+j,stats={...i.stats,[k]:i.stats[k]+step*j};
-  const t={...i,id,baseId:i.id,tier:j,name:i.name+' +'+j,stats,values:{...i.values,[field]:stats[k]}};
+  const t={...i,id,forge:null,baseId:i.id,tier:j,name:i.name+' +'+j,stats,values:{...i.values,[field]:stats[k]}};
   prev.forge={id,cost:20*j,gain:'+'+step+' '+({atk:'ataque',def:'defesa',mdef:'def. mágica',hp:'PV',mp:'mana',crit:'% crítico'})[k]};
   improved.push(t);book.set(id,t);prev=t
  }
@@ -166,6 +166,10 @@ function upgrade(s,key,gold){
  bag.splice(idx,1);
  return {equipment:{...s.equipment,[key]:stars.tagged(f.id,i.starTag)},bag,cost:f.cost,message:'Forja · '+book.get(f.id).name+' · '+f.gain}
 }
+const problems={mudou:'A mochila mudou. Confira os itens.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte à vila.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
+ premium:'Requer Premium ativo.',tire_o_escudo:'Remova o escudo antes de usar as duas mãos.',duas_maos:'A arma ocupa as duas mãos.',nao_equipavel:'Não equipável.',nada_serve:'Nenhum item compatível para os espaços livres.',
+ forja_maxima:'Forja máxima.',sem_ferro:'Falta 1 Ferro Ritual.',sem_ouro:'Ouro insuficiente.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
+const problem=code=>problems[code]||'Não foi possível concluir.';
 function score(i){
  const a=i?.stats||{};
  return (a.atk||0)+Object.values(a.bonus||{}).reduce((v,n)=>v+n,0)+(a.def||0)+(a.mdef||0)+(a.hp||0)/5+(a.mp||0)/5+(a.crit||0)+(a.capacity||0)
@@ -815,7 +819,9 @@ async function act(op,key,destination=main){
    }catch(e){if(id!==serial)return;cloud=null;say('Não foi possível confirmar. Reabra para sincronizar.')}
    finally{if(id===serial){pending=false;refresh(true)}}
  }else{
-   const msg=window.rupteryaRPG.change(op,key);say(msg);refresh(true)
+   let msg=window.rupteryaRPG.change(op,key);
+   if(msg?.then){pending=true;refresh(true);try{msg=await msg}finally{pending=false}}
+   say(msg);refresh(true)
  }
 
  const after=raw();if(!after)return;
@@ -981,5 +987,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170)});
 
 // @include estrelas.js
-return {stars,dev,applyTraining,spellDamage,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect};
+return {problem,stars,dev,applyTraining,spellDamage,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect};
 })();

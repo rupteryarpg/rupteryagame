@@ -62,6 +62,45 @@ Object.assign(data.mobs,{
    gear=Object.fromEntries(Object.entries(checked.equipment).map(([k,id])=>[k,Armory.book.get(id)]));
    bag=checked.bag.map(id=>Armory.book.get(id));recalc();lastDraw="";drawBag();drawSlots();drawStats(true);return true
  }
+ // Online, o servidor decide. Aqui só vai o pedido e volta a mensagem.
+ const orders={equip:'equipar',remove:'retirar',quick:'auto_equipar',upgrade:'forjar',use:'usar',buy:'comprar'};
+ async function request(op,key){
+   const i=op==='equip'||op==='use'?bag[key]:op==='buy'?byId[key]||Armory.book.get(key):gear[key];
+   if(!orders[op]||op!=='quick'&&!i)return 'A mochila mudou. Confira os itens.';
+   if(op==='use'&&i.values?.heal&&p.hp>=p.maxhp)return 'Vida cheia.';
+   if(op==='use'&&i.values?.refill&&p.mp>=p.maxmp)return 'Mana cheia.';
+   let r;
+   try{r=await window.RPWorld.doing(orders[op],{item:i?.starBase||i?.id,...(Number.isInteger(key)?{posicao:key}:{slot:key})})}catch{return 'Sem resposta do servidor. Tente de novo.'}
+   if(r.erro)return Armory.problem(r.erro);
+   if(op==='use'){
+     if(i.values.heal)p.hp=Math.min(p.maxhp,p.hp+i.values.heal);
+     if(i.values.cure){p.cleanUntil=worldTime+12;return 'Proteção contra veneno por 12 s.'}
+     return i.name+' usada.'
+   }
+   const made=Armory.book.get(r.detalhe?.item);
+   return op==='equip'?'Equipado · '+i.name:op==='remove'?'Item devolvido à mochila.':op==='buy'?i.name+' na mochila.':op==='upgrade'?'Forja · '+made.name:r.detalhe.pecas===1?'1 peça equipada.':r.detalhe.pecas+' peças equipadas.'
+ }
+ // Saque que o servidor sorteou. Os itens já estão na mochila que veio junto.
+ function received(r,at){
+   for(const id of r.itens){
+     const i=Armory.book.get(id);if(!i)continue;
+     log('Loot · '+i.name,'good');Brilho.show(i);
+     if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077')
+   }
+   for(const id of r.perdidos){
+     const i=Armory.book.get(id);if(!i)continue;
+     const text='Mochila cheia · '+i.name+(r.modo==='eco'?' convertido em '+i.sellGold.toLocaleString('pt-BR')+' ouro':'');
+     log(text,r.modo==='eco'?'good':'bad');if(r.modo==='eco')notify(text)
+   }
+ }
+ let lastKit='';
+ // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.
+ function sync(c,force){
+   if(!ensure())return;
+   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,p.id]);
+   if(!force&&kit===lastKit&&lastOwner===p){updateUI();return}
+   lastKit=kit;restore(c);updateUI()
+ }
  function change(op,key){
    if(!ensure()||p.dead)return 'Personagem indisponível.';
    if(Armory.dev&&(op==='trial'||op==='devbag')){
@@ -83,6 +122,7 @@ Object.assign(data.mobs,{
      restore(v);window.rpSaveTown?.();updateUI();
      return (op==='devbag'?'Nova bolsa · ':'Equipado · ')+i.name
    }
+   if(window.RPWorld?.live())return request(op,key);
    if(!Armory.dev&&!canChange())return 'Aguarde 2,5 s fora de combate.';
    const current=state();
    if(op==='upgrade'){
@@ -110,8 +150,9 @@ Object.assign(data.mobs,{
    if(next.error)return next.error;
    restore(next);window.rpSaveTown?.();updateUI();return next.message
  }
- function equip(i){message(change('equip',i))}
- function unequip(k){message(change('remove',k))}
+ const told=out=>Promise.resolve(out).then(message);
+ function equip(i){told(change('equip',i))}
+ function unequip(k){told(change('remove',k))}
   function drawBag(){
   if(!grid||!s)return;
   while(grid.children.length>1)grid.lastChild.remove();
@@ -189,7 +230,8 @@ Object.assign(data.mobs,{
  damageMob=function(m,n){if(!m||m.dead||m.passive||!ensure()||!Number.isFinite(n)||n<=0)return;
   lastCombat=worldTime;n*=s.star.power;const parts={[s.kind]:n};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
-  if(s.crit>0&&Math.random()*100<s.crit)for(const kind of Object.keys(parts))parts[kind]*=1.5;
+  golpeForca=n/s.star.power/Math.max(1,s.atk);
+  if(!window.RPWorld?.live()&&s.crit>0&&Math.random()*100<s.crit)for(const kind of Object.keys(parts))parts[kind]*=1.5;
   const result=damage(parts,data.mobs[m.id]||{def:0,mdef:0,resist:{}});const index=floaters.length;
   const life=m.hp;oldDamageMob(m,result.total);if(floaters[index]){const elemental=Object.keys(parts).find(k=>k!==s.kind);if(elemental)floaters[index].color=data.colors[elemental];}
   if(m.hp<life){Ecos.contact(m);Armory.stars.drain(life-m.hp)}
@@ -199,7 +241,7 @@ Object.assign(data.mobs,{
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
  const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);prevUpdate(dt);};
  const oldSelect=selectClass;selectClass=function(i,announce){oldSelect(i,announce);ensure();drawStats(true);};
- window.rupteryaRPG={collect:drop,items:data.items,monsterTypes:data.mobs,stats:()=>ensure()?JSON.parse(JSON.stringify(s)):null,equipment:()=>Object.fromEntries(Object.entries(gear).map(([k,v])=>[k,v.id])),bag:()=>bag.map(v=>v.id),calculateDamage:damage,restore,change,canChange,recalculate:recalc};
+ window.rupteryaRPG={collect:drop,received,sync,classBase:data.classes,items:data.items,monsterTypes:data.mobs,stats:()=>ensure()?JSON.parse(JSON.stringify(s)):null,equipment:()=>Object.fromEntries(Object.entries(gear).map(([k,v])=>[k,v.id])),bag:()=>bag.map(v=>v.id),calculateDamage:damage,restore,change,canChange,recalculate:recalc};
  if(typeof p!=="undefined"&&p){ensure();drawStats(true);}
 })({"classes":{"glad":[9,5,"slash"],"cent":[15,8,"blunt"],"arch":[4,4,"pierce"],"hammer":[8,4,"blunt"],"lance":[8,5,"pierce"],"pal":[12,11,"slash"],"sam":[5,5,"slash"]},"mobs":{"liz":{"level":1,"family":"Reptil","def":9,"mdef":4,"kind":"pierce","resist":{"slash":-10,"pierce":10,"blunt":-5,"fire":-15,"ice":10,"poison":25,"nature":10}},"kob":{"level":2,"family":"Humanoide","def":13,"mdef":6,"kind":"slash","resist":{"blunt":-15,"pierce":10,"fire":5,"ice":-10}},"fly":{"level":5,"family":"Demonio","def":12,"mdef":17,"kind":"fire","resist":{"fire":45,"holy":-35,"ice":-20,"dark":25}},"tiny":{"level":3,"family":"Demonio","def":14,"mdef":10,"kind":"blunt","resist":{"fire":35,"holy":-30,"ice":-15,"dark":20}},"blood":{"level":4,"family":"Sangue","def":16,"mdef":12,"kind":"dark","resist":{"slash":10,"holy":-25,"fire":-20,"poison":35,"dark":40,"nature":-10}}},"items":[{"id":"iron_sword","name":"Espada de Ferro","slot":"weapon","art":"sword","palette":"iron","level":1,"stats":{"atk":6,"kind":"slash"},"allowed":["glad","cent","pal"],"index":0,"x":0,"y":0,"rarity":"comum"},{"id":"iron_spear","name":"Lança de Ferro","slot":"weapon","art":"spear","palette":"iron","level":1,"stats":{"atk":7,"kind":"pierce"},"allowed":["lance"],"index":1,"x":32,"y":0,"rarity":"comum"},{"id":"short_bow","name":"Arco Curto","slot":"weapon","art":"bow","palette":"wood","level":1,"stats":{"atk":5,"kind":"pierce"},"allowed":["arch"],"index":2,"x":64,"y":0,"rarity":"comum"},{"id":"iron_hammer","name":"Martelo de Ferro","slot":"weapon","art":"hammer","palette":"iron","level":1,"stats":{"atk":8,"kind":"blunt"},"allowed":["hammer"],"index":3,"x":96,"y":0,"rarity":"comum"},{"id":"iron_katana","name":"Katana de Ferro","slot":"weapon","art":"katana","palette":"iron","level":1,"stats":{"atk":6,"kind":"slash"},"allowed":["sam"],"index":4,"x":128,"y":0,"rarity":"comum"},{"id":"steel_sword","name":"Espada de Aço","slot":"weapon","art":"sword","palette":"steel","level":5,"stats":{"atk":13,"kind":"slash","haste":4},"allowed":["glad","cent","pal"],"index":5,"x":160,"y":0,"rarity":"incomum"},{"id":"holy_sword","name":"Espada da Aurora","slot":"weapon","art":"sword","palette":"holy","level":8,"stats":{"atk":15,"kind":"slash","elements":{"holy":20}},"allowed":["glad","cent","pal"],"index":6,"x":192,"y":0,"rarity":"raro"},{"id":"fire_spear","name":"Lança das Brasas","slot":"weapon","art":"spear","palette":"fire","level":8,"stats":{"atk":16,"kind":"pierce","elements":{"fire":20}},"allowed":["lance"],"index":7,"x":224,"y":0,"rarity":"raro"},{"id":"ice_bow","name":"Arco Glacial","slot":"weapon","art":"bow","palette":"ice","level":8,"stats":{"atk":13,"kind":"pierce","elements":{"ice":20},"haste":5},"allowed":["arch"],"index":8,"x":0,"y":32,"rarity":"raro"},{"id":"shadow_katana","name":"Katana Sombria","slot":"weapon","art":"katana","palette":"dark","level":8,"stats":{"atk":15,"kind":"slash","elements":{"dark":20},"haste":5},"allowed":["sam"],"index":9,"x":32,"y":32,"rarity":"raro"},{"id":"iron_helm","name":"Elmo de Ferro","slot":"helmet","art":"helmet","palette":"iron","level":1,"stats":{"def":6,"hp":10},"allowed":null,"index":10,"x":64,"y":32,"rarity":"comum"},{"id":"steel_helm","name":"Elmo de Aço","slot":"helmet","art":"helmet","palette":"steel","level":5,"stats":{"def":12,"mdef":3,"hp":20},"allowed":null,"index":11,"x":96,"y":32,"rarity":"incomum"},{"id":"leather_armor","name":"Peitoral de Couro","slot":"chest","art":"armor","palette":"wood","level":1,"stats":{"def":7,"mdef":2,"hp":15},"allowed":null,"index":12,"x":128,"y":32,"rarity":"comum"},{"id":"steel_armor","name":"Armadura de Aço","slot":"chest","art":"armor","palette":"steel","level":5,"stats":{"def":17,"mdef":5,"hp":35},"allowed":null,"index":13,"x":160,"y":32,"rarity":"incomum"},{"id":"leather_legs","name":"Calças de Couro","slot":"legs","art":"legs","palette":"wood","level":1,"stats":{"def":4,"hp":5},"allowed":null,"index":14,"x":192,"y":32,"rarity":"comum"},{"id":"steel_legs","name":"Grevas de Aço","slot":"legs","art":"legs","palette":"steel","level":5,"stats":{"def":11,"mdef":3,"hp":15},"allowed":null,"index":15,"x":224,"y":32,"rarity":"incomum"},{"id":"leather_boots","name":"Botas de Couro","slot":"boots","art":"boots","palette":"wood","level":1,"stats":{"def":3,"move":4},"allowed":null,"index":16,"x":0,"y":64,"rarity":"comum"},{"id":"swift_boots","name":"Botas do Vento","slot":"boots","art":"boots","palette":"nature","level":5,"stats":{"def":6,"move":12},"allowed":null,"index":17,"x":32,"y":64,"rarity":"incomum"},{"id":"iron_shield","name":"Escudo de Ferro","slot":"offhand","art":"shield","palette":"iron","level":1,"stats":{"def":9,"mdef":3},"allowed":["glad","cent","pal"],"index":18,"x":64,"y":64,"rarity":"comum"},{"id":"ward_shield","name":"Escudo do Guardião","slot":"offhand","art":"shield","palette":"holy","level":6,"stats":{"def":18,"mdef":12,"resist":{"holy":10,"dark":10}},"allowed":["glad","cent","pal"],"index":19,"x":96,"y":64,"rarity":"incomum"},{"id":"copper_ring","name":"Anel de Cobre","slot":"ring","art":"ring","palette":"wood","level":1,"stats":{"atk":2,"hp":8},"allowed":null,"index":20,"x":128,"y":64,"rarity":"comum"},{"id":"venom_ring","name":"Anel Venenoso","slot":"ring","art":"ring","palette":"nature","level":5,"stats":{"atk":3,"elements":{"poison":12}},"allowed":null,"index":21,"x":160,"y":64,"rarity":"incomum"},{"id":"ember_ring","name":"Anel de Brasa","slot":"ring","art":"ring","palette":"fire","level":5,"stats":{"atk":3,"elements":{"fire":12}},"allowed":null,"index":22,"x":192,"y":64,"rarity":"incomum"},{"id":"silver_neck","name":"Colar de Prata","slot":"neck","art":"neck","palette":"steel","level":1,"stats":{"mdef":5,"mp":10},"allowed":null,"index":23,"x":224,"y":64,"rarity":"comum"},{"id":"holy_neck","name":"Colar da Luz","slot":"neck","art":"neck","palette":"holy","level":6,"stats":{"mdef":9,"mp":18,"elements":{"holy":10},"resist":{"dark":15}},"allowed":null,"index":24,"x":0,"y":96,"rarity":"incomum"},{"id":"shadow_neck","name":"Colar Sombrio","slot":"neck","art":"neck","palette":"dark","level":6,"stats":{"mdef":9,"mp":18,"elements":{"dark":10},"resist":{"fire":10}},"allowed":null,"index":25,"x":32,"y":96,"rarity":"incomum"},{"id":"arrow_quiver","name":"Aljava de Caça","slot":"extra","art":"quiver","palette":"wood","level":1,"stats":{"atk":4,"haste":3},"allowed":["arch"],"index":26,"x":64,"y":96,"rarity":"comum"},{"id":"nature_quiver","name":"Aljava Espinhosa","slot":"extra","art":"quiver","palette":"nature","level":6,"stats":{"atk":7,"elements":{"nature":15}},"allowed":["arch"],"index":27,"x":96,"y":96,"rarity":"incomum"},{"id":"cloth_pack","name":"Mochila de Couro","slot":"bag","art":"bag","palette":"wood","level":1,"stats":{"capacity":4},"allowed":null,"index":28,"x":128,"y":96,"rarity":"comum"},{"id":"hunter_pack","name":"Mochila do Caçador","slot":"bag","art":"bag","palette":"nature","level":5,"stats":{"capacity":8},"allowed":null,"index":29,"x":160,"y":96,"rarity":"incomum"},{"id":"storm_hammer","name":"Martelo da Tempestade","slot":"weapon","art":"hammer","palette":"ice","level":8,"stats":{"atk":20,"kind":"blunt","elements":{"ice":20}},"allowed":["hammer"],"index":30,"x":192,"y":96,"rarity":"raro"},{"id":"bronze_charm","name":"Talismã de Bronze","slot":"extra","art":"charm","palette":"holy","level":1,"stats":{"mdef":4,"mp":8},"allowed":null,"index":31,"x":224,"y":96,"rarity":"comum"}],"colors":{"slash":"#ffe3ae","pierce":"#ffe3ae","blunt":"#ffe3ae","physical":"#ffe3ae","fire":"#ff9651","ice":"#8edcff","holy":"#ffe683","dark":"#bc8cff","nature":"#99dd75","poison":"#c895ec","magic":"#a3b9ff"},"labels":{"slash":"Corte","pierce":"Perfuração","blunt":"Impacto","physical":"Físico","magic":"Mágico","fire":"Fogo","ice":"Gelo","holy":"Sagrado","dark":"Sombrio","nature":"Natureza","poison":"Veneno"}},function calculateDamage(parts,defender){
  const physical=new Set(["slash","pierce","blunt","physical"]);

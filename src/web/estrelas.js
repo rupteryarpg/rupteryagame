@@ -123,7 +123,7 @@ const stars=(()=>{
    selected=part;choice=null;note='';reveal(panel);render()
    if(online()){
      const owner=p
-     RPWorld.stellar('status').then(r=>{if(owner===p)receive(r.stellar)}).catch(()=>{if(owner===p){note='Não foi possível conferir o saldo.';render()}})
+     RPWorld.doing('estrelas').then(()=>{}).catch(()=>{if(owner===p){note='Não foi possível conferir o saldo.';render()}})
    }
  }
  function mark(slot,state){
@@ -145,13 +145,14 @@ const stars=(()=>{
    if(op==='inscribe'&&(!options(key).includes(pick)||pick===passive(i)||b.dust<cost))return
    loading=true;note='Confirmando…';render()
    try{
-     const item=mark(key,state),tag=item.starTag,piece=primary(item)
      if(online()){
-       const r=await RPWorld.stellar(op,{slot:key,tag,piece,choice:pick})
+       // A marca da peça nasce no servidor, junto com o gasto da Poeira.
+       const r=await RPWorld.doing(op==='inscribe'?'inscrever':'despertar',{slot:key,item:i.starBase||i.id,escolha:pick})
        if(hero!==p)return
-       receive(r.stellar)
-       if(r.stellar.error){note=errors[r.stellar.error]||'Tente novamente.';return}
+       const error=r.erro?'changed':r.stellar.error
+       if(error){note=errors[error]||'Tente novamente.';return}
      }else{
+       const item=mark(key,state),tag=item.starTag,piece=primary(item)
        const old=b.marks[tag]||{}
        b.marks[tag]={piece,slot:key,choice:op==='inscribe'?pick:old.choice}
        if(op==='awaken'){b.start=Date.now();b.tag=tag}else b.dust-=cost

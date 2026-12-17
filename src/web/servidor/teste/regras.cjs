@@ -1,0 +1,223 @@
+// Regras do servidor num banco local. Cada caso tenta o uso normal e a trapaça correspondente.
+'use strict'
+const assert=require('node:assert/strict')
+const {criar}=require('./banco.cjs')
+const casos=[],caso=(nome,fn)=>casos.push([nome,fn])
+let b
+const P='rp_pixel_private.'
+const heroi=async(u,h)=>(await b.sql(`select data->'characters'->$2 c from ${P}world_accounts where user_id=$1`,[u.id,h]))[0].c
+const mudar=(u,h,o)=>b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text],(data->'characters'->$2)||$3::jsonb),rev=rev+1 where user_id=$1`,[u.id,h,JSON.stringify(o)])
+async function entrar(h='glad',o){
+ const u=await b.usuario();u.h=h;u.n=0
+ await u.jogo('join',{class_id:h,nick:'Teste'})
+ if(o){await mudar(u,h,o);await u.jogo('join',{class_id:h,nick:'Teste'})}
+ u.x=1040;u.y=784
+ u.sync=(extra={})=>u.jogo('sync',{class_id:h,x:u.x,y:u.y,dir:3,level:1000,...extra})
+ // usos e golpes vão num pacote numerado, como no jogo
+ u.pacote=extra=>u.sync({batch:++u.n,...extra})
+ await u.sync();return u
+}
+const alvo=kind=>b.criaturas.find(c=>c[1]===kind)
+async function ir(u,c){u.x=c[2]*32+16+32;u.y=c[3]*32+16;await b.sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[u.id,u.x,u.y]);await u.sync()}
+const mob=async i=>(await b.sql(`select * from ${P}olimpo_spawns where i=$1`,[i]))[0]
+const novo=async i=>{await b.sql(`update ${P}olimpo_spawns set hp=null,wakes=null where i=$1`,[i]);return (await mob(i)).generation}
+const falha=(p,msg)=>assert.rejects(p,e=>{assert.match(e.message,msg);return true})
+
+caso('personagem novo recebe o kit inicial e nada além dele',async()=>{
+ const u=await b.usuario(),r=await u.jogo('join',{class_id:'mage',nick:'Aurora',level:900,gold:1e9,character:{level:900}})
+ const c=r.state.characters.mage
+ assert.deepEqual([c.level,c.xp,c.gold,c.pots,c.kills],[1,0,0,5,0]);assert.equal(c.bag.length,5);assert.equal(r.ficha.atk,19)
+})
+caso('nível, ouro e itens enviados pelo navegador são ignorados',async()=>{
+ const u=await entrar();await u.sync({character:{level:500,gold:999999},gold:999999,xp:1e9,bag:['x']})
+ const c=await heroi(u,'glad');assert.deepEqual([c.level,c.gold],[1,0])
+ assert.equal((await b.sql(`select level from ${P}players where user_id=$1`,[u.id]))[0].level,1)
+ await falha(u.jogo('save',{class_id:'glad',character:{level:500,bag:[],equipment:{}},seq:9}),/invalid_operation/)
+})
+caso('golpe sem uso não causa dano; com uso causa o valor da ficha',async()=>{
+ const u=await entrar(),c=alvo('liz');await ir(u,c);const g=await novo(c[0])
+ await u.pacote({hits:[[c[0],g,50]]});assert.equal((await mob(c[0])).hp,null)
+ await u.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
+ // 22 de ataque, corte, defesa 9, fraqueza 10%: 22*100/109*1.1=22,2 de 94 de vida → 17 ou 18 das 75 unidades
+ const hp=(await mob(c[0])).hp;assert(hp>=56&&hp<=58,'vida '+hp)
+})
+caso('recarga e mana são do servidor',async()=>{
+ const u=await entrar(),c=alvo('w_gargoyle');await ir(u,c);await novo(c[0])
+ let r=await u.pacote({usos:[['f',0],['f',0],['f',0]]});assert.deepEqual(r.recusas,['f','f'])
+ await b.passar(u,23);r=await u.pacote({usos:[['f',0]]});assert.deepEqual(r.recusas,[])
+ await b.sql(`update ${P}combate set estado=estado||'{"mp":0}' where user_id=$1`,[u.id]);await b.sql(`update ${P}combate set quando=now() where user_id=$1`,[u.id])
+ r=await u.pacote({usos:[['r',0]]});assert.deepEqual(r.recusas,['r'])
+})
+caso('disparar ataques sem parar rende o mesmo que o ritmo normal',async()=>{
+ const u=await entrar('arch');await ir(u,alvo('w_gargoyle'))
+ const r=await u.pacote({usos:Array.from({length:40},()=>['a',0])});assert(r.recusas.length>=38,'aceitou '+(40-r.recusas.length))
+})
+caso('cada alvo recebe cada uso uma vez só, mesmo em área',async()=>{
+ const u=await entrar('glad',{level:200}),[x,y]=b.criaturas.filter(c=>c[1]==='w_goblin');await ir(u,x)
+ await b.sql(`update ${P}olimpo_spawns set x=$2,y=$3 where i=$1`,[y[0],u.x,u.y])
+ const st0=(await b.sql(`select estado from ${P}combate where user_id=$1`,[u.id]))[0].estado
+ await u.pacote({usos:[['f',0]],hits:[[x[0],99,3.45]]}) // geração errada não gasta o saldo
+ const st=(await b.sql(`select estado from ${P}combate where user_id=$1`,[u.id]))[0].estado
+ assert(Math.abs(Number(st.soma)-Number(st0.soma||0)-3.47)<.001);assert.deepEqual(st.alvos,{})
+})
+caso('pacote repetido não conta duas vezes',async()=>{
+ const u=await entrar('glad'),c=alvo('kob');await ir(u,c);const g=await novo(c[0])
+ await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});const hp=(await mob(c[0])).hp
+ await u.sync({batch:u.n,usos:[['q',0]],hits:[[c[0],g,1]]});assert.equal((await mob(c[0])).hp,hp)
+})
+caso('longe demais não acerta',async()=>{
+ const u=await entrar(),c=alvo('liz');await ir(u,c);const g=await novo(c[0])
+ await b.sql(`update ${P}olimpo_spawns set x=$2,y=$3 where i=$1`,[c[0],u.x+32*11,u.y])
+ await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});assert.equal((await mob(c[0])).hp,null)
+})
+async function abater(u,c){const g=await novo(c[0]);await b.sql(`update ${P}olimpo_spawns set hp=1,x=null,y=null where i=$1`,[c[0]]);await b.passar(u,30);return {g,r:await u.pacote({usos:[['q',0],['a',0]],hits:[[c[0],g,1]]})}}
+caso('abate paga XP, ouro e nível uma vez',async()=>{
+ const u=await entrar(),c=alvo('kob');await ir(u,c);const {g,r}=await abater(u,c)
+ assert.equal(r.premios.length,1);const p=r.premios[0]
+ assert.equal(p.xp,48);assert(p.ouro>=2&&p.ouro<=4,'ouro '+p.ouro);assert.equal(r.heroi.xp,48);assert.equal(r.heroi.kills,1)
+ const r2=await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});assert.equal(r2.premios.length,0);assert.equal((await heroi(u,'glad')).kills,1)
+ const l=alvo('liz');await ir(u,l);const r3=(await abater(u,l)).r;assert.equal(r3.heroi.level,1);assert.equal(r3.premios[0].serie,2);assert.equal(r3.premios[0].xp,35)
+ const k2=b.criaturas.filter(c=>c[1]==='kob')[1];await ir(u,k2);const r4=(await abater(u,k2)).r
+ assert.equal(r4.premios[0].niveis,1);assert.equal(r4.heroi.level,2);assert.equal(r4.heroi.pots,6);assert.equal(r4.ficha.atk,25)
+})
+caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
+ const u=await entrar('glad',{kills:4,bag:[]}),c=alvo('liz');await ir(u,c);let {r}=await abater(u,c);assert(r.premios[0].itens.includes('ferro-ritual'));assert(r.heroi.bag.includes('ferro-ritual'))
+ await mudar(u,'glad',{kills:9,bag:Array(19).fill('ferro-ritual')});({r}=await abater(u,c));assert.deepEqual(r.premios[0].perdidos,['ferro-ritual']);assert.equal(r.heroi.bag.length,19)
+})
+caso('party divide e cada um recebe no próprio personagem',async()=>{
+ const u=await entrar(),v=await entrar('arch'),c=alvo('kob');await ir(u,c);await ir(v,c)
+ const g=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id
+ await b.sql(`insert into ${P}party_members(user_id,party_id) values($1,$3),($2,$3)`,[u.id,v.id,g])
+ const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,24)
+ const s=await v.sync();assert.equal(s.premios[0].xp,24);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
+})
+caso('loja cobra, confere vila, nível e espaço',async()=>{
+ const u=await entrar('glad',{gold:100})
+ let r=await u.jogo('comprar',{item:'espada-da-vigilia',preco:0});assert(r.ok);assert.equal(r.heroi.gold,80)
+ for(const [item,erro] of [['coroa-inexistente','nao_vende'],['eco-demon-trofeu','nao_vende'],['espada-da-vigilia~3','nao_vende'],['alabarda-de-hera','sem_ouro'],['mochila-de-loot','nao_vende']])assert.equal((await u.jogo('comprar',{item})).erro,erro,item)
+ r=await u.jogo('comprar_pocao',{quantas:5});assert.deepEqual([r.heroi.gold,r.heroi.pots],[58,10])
+ r=await u.jogo('comprar_pocao',{quantas:-500});assert.deepEqual([r.heroi.gold,r.heroi.pots],[53,11])
+ await ir(u,alvo('liz'));assert.equal((await u.jogo('comprar',{item:'espada-da-vigilia'})).erro,'longe_da_vila');assert.equal((await u.jogo('vender',{posicao:0,item:'espada-da-vigilia'})).erro,'longe_da_vila')
+})
+caso('vender só o que existe, pelo preço do servidor',async()=>{
+ const u=await entrar('glad',{gold:0,bag:['eco-demon-trofeu','ferro-ritual']})
+ assert.equal((await u.jogo('vender',{posicao:1,item:'eco-demon-trofeu'})).erro,'mudou');assert.equal((await u.jogo('vender',{posicao:7,item:'ferro-ritual'})).erro,'mudou')
+ const [p,q]=await Promise.all([u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}),u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'})])
+ assert(p.ok);assert.equal(q.erro,'mudou');assert.equal((await heroi(u,'glad')).gold,100000)
+})
+caso('equipar respeita classe, nível e duas mãos',async()=>{
+ const u=await entrar('glad',{level:1,bag:['espada-da-vigilia','ramo-das-fontes','alabarda-de-hera','colete-de-peles']})
+ assert.equal((await u.jogo('equipar',{posicao:1,item:'ramo-das-fontes'})).erro,'outra_classe');assert.equal((await u.jogo('equipar',{posicao:2,item:'alabarda-de-hera'})).erro,'outra_classe')
+ let r=await u.jogo('equipar',{posicao:0,item:'espada-da-vigilia'});assert.equal(r.ficha.atk,30);assert.deepEqual(r.heroi.equipment,{weapon:'espada-da-vigilia'});assert.equal(r.heroi.bag.length,3)
+ r=await u.jogo('retirar',{slot:'weapon'});assert.equal(r.ficha.atk,22);assert.equal(r.heroi.bag.at(-1),'espada-da-vigilia')
+ r=await u.jogo('auto_equipar');assert.deepEqual(Object.keys(r.heroi.equipment).sort(),['chest','weapon'])
+})
+caso('forja gasta ferro e ouro, sobe um grau e para no +3',async()=>{
+ const u=await entrar('glad',{gold:200,bag:['ferro-ritual','ferro-ritual','ferro-ritual','ferro-ritual'],equipment:{weapon:'espada-da-vigilia'}})
+ for(let i=1;i<=3;i++){const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.equipment.weapon,'espada-da-vigilia~'+i)}
+ const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.erro,'forja_maxima');assert.equal(r.heroi.gold,80);assert.equal(r.heroi.bag.length,1)
+})
+caso('poção, descanso e renascimento',async()=>{
+ const u=await entrar('mage',{pots:1});assert((await u.jogo('pocao')).ok);assert.equal((await u.jogo('pocao')).erro,'sem_pocao')
+ assert.equal((await u.jogo('descansar')).erro,'sem_casa');assert.equal((await u.jogo('renascer')).mp,215)
+})
+caso('Poeira Estelar: a marca nasce no servidor',async()=>{
+ const u=await entrar('glad',{equipment:{weapon:'espada-da-vigilia'}});await b.sql(`insert into ${P}star_wallets(owner_id,hero,dust) values($1,'glad',10)`,[u.id])
+ let r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'power',dust:999});assert.equal(r.stellar.dust,0);assert.equal(r.stellar.error,null);assert.equal(Number(r.ficha.poder),1.05)
+ const marca=r.heroi.starKeys.equipment.weapon;assert.match(marca,/^[0-9a-f]{24}$/)
+ r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'leech'});assert.equal(r.stellar.error,'dust')
+ r=await u.jogo('retirar',{slot:'weapon'});assert.equal(Number(r.ficha.poder),1);assert.equal(Object.values(r.heroi.starKeys.bag)[0],marca)
+ r=await u.jogo('equipar',{posicao:r.heroi.bag.length-1,item:'espada-da-vigilia'});assert.equal(Number(r.ficha.poder),1.05)
+})
+caso('Eco despertado vale 100% por uma hora e volta a 25%',async()=>{
+ const arma=(await b.sql(`select id,atributos,eco_de,classes from ${P}cat_itens where eco_de is not null and slot='weapon' limit 1`))[0],h=arma.classes[0]
+ const u=await entrar(h,{level:200,equipment:{weapon:arma.id}});const cheia=(await b.sql(`select atributos from ${P}cat_itens where id=$1`,[arma.eco_de]))[0].atributos
+ const antes=(await u.jogo('ecos',{ligar:true})).ficha.atk,r=await u.jogo('despertar',{slot:'weapon',item:arma.id});assert.equal(r.erro,undefined,r.erro);assert.equal(r.stellar.error,null)
+ assert(Math.abs(r.ficha.atk-antes-(cheia.atk-arma.atributos.atk))<.001)
+ await b.sql(`update ${P}combate set ficha_ate=now() where user_id=$1`,[u.id]);await b.sql(`update ${P}star_wallets set activated=now()-interval '61 minutes' where owner_id=$1`,[u.id])
+ assert.equal((await u.sync({rev:-1})).ficha.atk,antes)
+})
+caso('Eco pessoal nasce, apanha e paga no servidor',async()=>{
+ const u=await entrar('glad',{level:150,bag:[],ecos:{on:true}}),c=alvo('w_imp');await ir(u,c);await novo(c[0])
+ const st=async o=>b.sql(`update ${P}combate set estado=estado||$2::jsonb where user_id=$1`,[u.id,JSON.stringify(o)])
+ await st({eco:{id:'abc',tipo:'w_dragon',nivel:150,hp:50,max:8793,area:Math.floor(u.y/2048),ate:Date.now()/1000+700}})
+ let r=await u.pacote({eco:[['abc',5]]});assert.equal(r.eco.hp,50,'sem uso não há dano')
+ r=await u.pacote({usos:[['q',0]],eco:[['abc',1.95]]});assert.equal(r.eco,null);assert.equal(r.premios[0].modo,'eco');assert.match(r.heroi.bag.join(),/eco-dragon-(trofeu|parte|vestigio)/)
+ assert.equal((await u.pacote({usos:[['r',0]],eco:[['abc',1.95]]})).premios.length,0)
+ // sorteio: com 60 s acumulados e várias tentativas, um Eco aparece
+ let nasceu=0;for(let i=0;i<900&&!nasceu;i++){await st({eco_seg:59.99,eco_risco:0,caca_ate:Date.now()/1000+50});await b.sql(`update ${P}combate set quando=now()-interval '1 second' where user_id=$1`,[u.id]);await b.sql(`delete from ${P}ritmo`);if((await u.sync()).eco)nasceu=i+1}
+ assert(nasceu,'nenhum Eco em 900 minutos')
+})
+caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
+ const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,903)
+ const luta=(seq,extra)=>u.jogo('sala',{op:'fight',run:e.run,seq,x:1000,y:800,life:100,...extra})
+ let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,903,'dano declarado não vale')
+ r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<903&&r.hp>200,'vida '+r.hp);const hp=r.hp
+ r=await luta(2,{usos:[['q',0]],golpe:99});assert.equal(r.hp,hp,'sequência repetida')
+ await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
+ r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,567);assert.equal(r.heroi.kills,1)
+ r=await luta(4,{});assert.equal(r.premios.length,0);await u.jogo('sala',{op:'leave',run:e.run});assert.equal((await u.jogo('sala',{op:'enter',boss:'w_gryphon'})).error,'cooldown')
+})
+caso('vitória sem resposta é paga na próxima entrada',async()=>{
+ const u=await entrar('glad',{level:60});await b.sql(`insert into ${P}boss_wins(player,hero,boss,won_at,run) values($1,'glad','w_rider',now(),gen_random_uuid())`,[u.id])
+ let r=await u.jogo('join',{class_id:'glad',nick:'Teste'});assert.equal(r.premios[0].criatura,'w_rider');assert.equal(r.state.characters.glad.kills,1)
+ r=await u.jogo('join',{class_id:'glad',nick:'Teste'});assert.equal(r.premios.length,0)
+})
+caso('livro-razão fecha a conta e não aceita alteração',async()=>{
+ const u=await entrar('glad',{gold:500,bag:['ferro-ritual']}),c=alvo('kob')
+ await ir(u,c);for(let i=0;i<3;i++)await abater(u,c)
+ u.x=1040;u.y=784;await b.sql(`update ${P}players set x=1040,y=784 where user_id=$1`,[u.id]);await u.sync()
+ assert((await u.jogo('comprar_pocao',{quantas:1})).ok);assert((await u.jogo('vender',{posicao:0,item:'ferro-ritual'})).ok);await u.jogo('comprar',{item:'alabarda-de-hera'})
+ const l=await b.sql(`select * from ${P}livro_razao where user_id=$1 order by id`,[u.id])
+ assert.deepEqual(l.map(r=>r.tipo).slice(-3),['caca','comprar_pocao','vender']);assert.equal(l.at(-3).detalhe.abates,3)
+ // `entrar` mexe no saldo direto no banco para montar o teste; dali em diante cada linha começa onde a outra parou
+ for(let i=l.length-2;i<l.length;i++)assert.equal(Number(l[i].antes),Number(l[i-1].depois))
+ assert.equal(Number(l.at(-1).depois),(await heroi(u,'glad')).gold)
+ for(const q of [`update ${P}livro_razao set valor=0`,`delete from ${P}livro_razao`,`truncate ${P}livro_razao`])await falha(b.sql(q),/não pode ser alterado/)
+})
+caso('vinte compras ao mesmo tempo com saldo para uma',async()=>{
+ const u=await entrar('glad',{gold:30,bag:[]});const r=await Promise.all(Array.from({length:20},()=>u.jogo('comprar',{item:'espada-da-vigilia'})))
+ assert.equal(r.filter(x=>x.ok).length,1);const c=await heroi(u,'glad');assert.equal(c.gold,10);assert.equal(c.bag.length,1)
+})
+caso('limite de pedidos por conta, sem afetar as outras',async()=>{
+ const u=await entrar(),v=await entrar();let barrados=0
+ for(let i=0;i<140;i++)try{await u.jogo('pocao')}catch(e){assert.match(e.message,/rapido_demais/);barrados++}
+ assert(barrados>15,'barrados '+barrados);assert((await v.jogo('pocao')).ok)
+ await b.sql(`update ${P}ritmo set inicio=now()-interval '11 seconds' where user_id=$1`,[u.id]);await u.sync()
+})
+caso('sessão de outra aba, outro jogador e acesso direto são barrados',async()=>{
+ const u=await entrar(),v=await entrar()
+ await falha(u.jogo('sync',{class_id:'glad',x:1,y:1,lease:v.lease}),/session_replaced/);await falha(u.jogo('vender',{lease:crypto.randomUUID(),posicao:0}),/session_replaced/)
+ const rodar=q=>b.db.transaction(async tx=>{await tx.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:u.id,session_id:u.sid})]);await tx.exec('set local role authenticated');await tx.query(q)})
+ for(const q of [`select * from ${P}world_accounts`,`update ${P}combate set estado='{}'`,`select * from ${P}cat_itens`,`select ${P}premiar('{}','{}','glad','{}','liz',1,0,1,true,'caca',null)`,`select ${P}fazer_ficha(auth.uid(),'glad','{}')`])await falha(rodar(q),/permission denied/)
+ await falha(b.db.transaction(async tx=>{await tx.exec('set local role anon');await tx.query("select public.rp_jogo('load','{}')")}),/permission denied/)
+})
+caso('entradas antigas: abertas antes de trancar, fechadas depois, e o jogo segue',async()=>{
+ const falso={characters:{glad:{nick:'Falso',level:900,gold:1e6,bag:['eco-demon-trofeu'],equipment:{}}},nick:'Falso',last:'glad'}
+ if(!b.trancado){ // prova que o furo existia
+  const u=await b.usuario();await u.rpc('rp_pixel_preview',{op:'save',payload:{state:falso}});assert.equal((await u.jogo('join',{class_id:'glad',nick:'Falso'})).state.characters.glad.level,900)
+  await b.trancar()
+ }
+ const u=await entrar();const c=await heroi(u,'glad')
+ await falha(u.rpc('rp_pixel_preview',{op:'save',payload:{state:falso}}),/permission denied/)
+ for(const [fn,op,extra] of [['rp_world','save',{class_id:'glad',seq:1,character:{level:900,bag:[],equipment:{}}}],['rp_world','join',{class_id:'glad',nick:'Teste'}],['rp_stellar','sync',{class_id:'glad',x:1040,y:784,hits:[]}],['rp_boss_room','fight',{damage:5000}]])
+  await falha(u.rpc(fn,{op,payload:{lease:u.lease,...extra}}),/Recarregue a página/)
+ const direto=q=>b.db.transaction(async tx=>{await tx.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:u.id,session_id:u.sid})]);await tx.exec('set local role authenticated');await tx.query(q)})
+ for(const f of ['world_command','stellar_command','boss_room_command','command'])await falha(direto(`select ${P}${f}('load','{}')`),/permission denied/)
+ assert.deepEqual(await heroi(u,'glad'),c);assert((await u.sync()).self);assert((await u.jogo('sala',{op:'status'})).remaining);assert((await u.jogo('estrelas')).stellar)
+})
+caso('saque segue as chances do jogo',async()=>{
+ const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f
+ const r=(await b.sql(`select avg((p.premio->>'ouro')::numeric) ouro,avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is not null)) then 1 else 0 end) equip,
+   avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is null)) then 1 else 0 end) solto
+   from generate_series(1,${n}) s, lateral ${P}premiar('{"level":30,"xp":0,"gold":0,"pots":0,"kills":0,"bag":[]}'::jsonb,('{"s":'||s||'}')::jsonb,'glad',$1::jsonb,'w_gargoyle',5,0,1,false,'caca',null) p`,[JSON.stringify(f)]))[0]
+ const perto=(v,e,d,o)=>assert(Math.abs(v-e)<d,o+' '+v+' ≠ '+e)
+ // muralhas: nível mínimo 26, foco em XP. Ouro médio (2+29·0,44+25·0,23)·0,85
+ perto(Number(r.ouro),(2+29*.44+25*.23)*.85,.3,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),.11,.017,'material')
+})
+;(async()=>{
+ b=await criar({trancar:process.argv.includes('--trancado')});let ok=0
+ for(const [nome,fn] of casos){try{await fn();ok++}catch(e){console.log('FALHOU',nome,'\n ',e.message.split('\n').slice(0,6).join('\n  '),e.where?'\n  '+e.where.split('\n')[0]:'');process.exitCode=1}}
+ console.log('Servidor:',ok+'/'+casos.length,'casos')
+ await b.fechar()
+})()

@@ -1,0 +1,46 @@
+// Pedidos realmente simultâneos, num PostgreSQL com várias conexões.
+// Uso: RP_PG_URL=postgres://postgres@127.0.0.1:5544/postgres node servidor/teste/concorrencia.cjs [jogadores] [segundos]
+'use strict'
+const assert=require('node:assert/strict'),{criar}=require('./banco.cjs')
+const [,,JOG='24',SEG='10']=process.argv,P='rp_pixel_private.'
+;(async()=>{
+ const b=await criar({url:process.env.RP_PG_URL})
+ const erros=[],mudar=(u,h,o)=>b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text],(data->'characters'->$2)||$3::jsonb),rev=rev+1 where user_id=$1`,[u.id,h,JSON.stringify(o)])
+ const ficha=async(u,h)=>(await b.sql(`select data->'characters'->$2 c from ${P}world_accounts where user_id=$1`,[u.id,h]))[0].c
+ async function novo(h,o){const u=await b.usuario();u.h=h;u.n=0;await u.jogo('join',{class_id:h,nick:'Teste'});await mudar(u,h,o);await u.jogo('join',{class_id:h,nick:'Teste'})
+  u.sync=e=>u.jogo('sync',{class_id:h,x:u.x??1040,y:u.y??784,dir:3,...e});await u.sync();return u}
+ // 1. Quarenta pedidos iguais no mesmo instante, com saldo ou item para um só.
+ const juntos=(n,fn)=>Promise.all(Array.from({length:n},()=>fn().catch(e=>({falha:e.message}))))
+ for(let volta=0;volta<5;volta++){
+  const u=await novo('glad',{gold:30,bag:['eco-demon-trofeu','ferro-ritual'],pots:1,equipment:{weapon:'espada-da-vigilia'}})
+  let r=await juntos(40,()=>u.jogo('comprar',{item:'espada-da-vigilia'}));assert.equal(r.filter(x=>x.ok).length,1,'compra dupla')
+  r=await juntos(40,()=>u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}));assert.equal(r.filter(x=>x.ok).length,1,'venda dupla')
+  await b.sql(`delete from ${P}ritmo`)
+  r=await juntos(40,()=>u.jogo('pocao'));assert.equal(r.filter(x=>x.ok).length,1,'poção dupla')
+  r=await juntos(40,()=>u.jogo('forjar',{slot:'weapon'}));assert.equal(r.filter(x=>x.ok).length,1,'forja dupla')
+  const c=await ficha(u,'glad');assert.deepEqual([c.gold,c.pots,c.equipment.weapon],[10+100000-20,0,'espada-da-vigilia~1'])
+  const l=await b.sql(`select antes,depois from ${P}livro_razao where user_id=$1 order by id`,[u.id]);for(let i=2;i<l.length;i++)assert.equal(l[i].antes,l[i-1].depois,'livro fora de ordem')
+ }
+ console.log('Pedidos iguais simultâneos: compra, venda, poção e forja passam uma vez só')
+ // 2. Muitos jogadores na mesma hunt, batendo nas mesmas criaturas, cada um com dois pedidos ao mesmo tempo.
+ const campo=b.criaturas.filter(c=>c[3]>=64&&c[3]<112),us=[]
+ for(let i=0;i<+JOG;i++){const u=await novo(['arch','mage','glad','viking'][i%4],{level:140,bag:[]});const c=campo[i%6];u.x=c[2]*32+16;u.y=c[3]*32+16;await b.sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[u.id,u.x,u.y]);us.push(u)}
+ const g0=Number((await b.sql(`select sum(generation) g from ${P}olimpo_spawns`))[0].g),tempos=[],fim=Date.now()+SEG*1000
+ await Promise.all(us.map(async u=>{
+  let vistas=[]
+  while(Date.now()<fim){
+   const t0=performance.now(),proximas=vistas.filter(m=>!m[3]).slice(0,8)
+   const pacote={batch:++u.n,usos:[['a',0],['q',0],['r',0]],hits:proximas.map(m=>[m[0],m[1],3]),poses:proximas.map(m=>[m[0],u.x,u.y,null,false])}
+   const pedido=()=>u.sync(pacote).catch(e=>{erros.push(e.message);return null})
+   const r=await Promise.all([pedido(),Math.random()<.2?pedido():null,Math.random()<.1?u.jogo('pocao').catch(e=>erros.push(e.message)):null])
+   tempos.push(performance.now()-t0);if(r[0])vistas=r[0].mobs;await new Promise(ok=>setTimeout(ok,Math.max(0,200-(performance.now()-t0))))
+  }
+ }))
+ await Promise.all(us.map(u=>u.sync()))
+ const g1=Number((await b.sql(`select sum(generation) g from ${P}olimpo_spawns`))[0].g),abates=Number((await b.sql(`select sum((data->'characters'->active->>'kills')::int) k from ${P}world_accounts where user_id=any($1)`,[us.map(u=>u.id)]))[0].k)
+ tempos.sort((a,b)=>a-b)
+ console.log(JOG+' jogadores por '+SEG+' s: '+tempos.length+' ciclos, '+(g1-g0)+' mortes no mapa, '+abates+' abates pagos, resposta típica '+tempos[tempos.length>>1].toFixed(0)+' ms, pior 5% '+tempos[Math.floor(tempos.length*.95)].toFixed(0)+' ms')
+ console.log('Erros:',Object.entries(erros.reduce((o,e)=>(o[e]=(o[e]||0)+1,o),{})))
+ assert.equal(abates,g1-g0,'cada morte paga uma vez');assert.equal(erros.filter(e=>!/rapido_demais/.test(e)).length,0)
+ await b.fechar()
+})().catch(e=>{console.error(e);process.exit(1)})

@@ -608,10 +608,11 @@ function regiao(){
   }
 
   window.RHUNT = {
-    shared(m,gold,levels,count){
-      S.abates++; S.raw+=Math.max(1,Math.floor((m.regionalXP??m.cfg.xp)/count)); S.xp+=m.reward||0;
+    // Recompensa confirmada pelo servidor, inclusive a série de abates.
+    shared(m,r){
+      S.abates++;S.raw+=r.raw;S.xp+=r.xp;S.gold+=r.ouro+(r.troca||0);S.niveis+=r.niveis;
       S.porMonstro[m.cfg.name]=(S.porMonstro[m.cfg.name]||0)+1;
-      S.gold+=gold;S.niveis+=levels
+      S.chain=r.serie;S.best=Math.max(S.best,r.serie);S.until=worldTime+8;S.chainRegion=regionOf(p)
     },
     versao: "hunt-3",reward,
     sessao: () => JSON.parse(JSON.stringify(S)),
