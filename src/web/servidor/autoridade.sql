@@ -86,7 +86,8 @@ begin
     if marca !~ '^[0-9a-f]{24}$' or marca=any(usadas) then marca:=null; end if;
     if marca is not null then usadas:=usadas||marca; end if;
     par:=jsonb_build_array(i.id,marca);
-    if i.slot is distinct from k or rp_pixel_private.motivo(i,heroi,nivel,eq) is not null then solta:=solta||jsonb_build_array(par);
+    -- O segundo anel guarda um anel comum na chave ring2.
+    if (i.slot is distinct from k and not (k='ring2' and i.slot='ring')) or rp_pixel_private.motivo(i,heroi,nivel,eq) is not null then solta:=solta||jsonb_build_array(par);
     else eq:=eq||jsonb_build_object(k,par); end if;
   end loop;
   n:=0;
@@ -544,9 +545,11 @@ begin
   if erro is not null then null;
   elsif op='equipar' then
     erro:=rp_pixel_private.motivo(i,ch,(c->>'level')::int,b->'eq');
+    -- Anel vai para o segundo espaço quando o jogo pede ring2.
+    k:=case when i.slot='ring' and payload->>'slot'='ring2' then 'ring2' else i.slot end;
     if erro is null then
-      if b->'eq' ? i.slot then b:=jsonb_set(b,array['bolsa',n::text],b->'eq'->i.slot); else b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n); end if;
-      b:=jsonb_set(b,array['eq',i.slot],x);detalhe:=jsonb_build_object('item',i.id);
+      if b->'eq' ? k then b:=jsonb_set(b,array['bolsa',n::text],b->'eq'->k); else b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n); end if;
+      b:=jsonb_set(b,array['eq',k],x);detalhe:=jsonb_build_object('item',i.id);
     end if;
   elsif op='retirar' then
     k:=payload->>'slot';
