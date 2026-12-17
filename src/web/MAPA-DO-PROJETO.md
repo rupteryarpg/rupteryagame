@@ -19,6 +19,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Música, ataque, passos ou asas | [audio.js](audio.js) → `tracks`, `scene`, `cues`, `catalog` | [Ordem das amostras](audio-order.json) |
 | Login, multiplayer, grupo ou casas online | [world-online.js](world-online.js) → `signIn`, `join`, `rpc`, `partyRequest`, `rpHomes` | [world-profile.js](world-profile.js) → `rpAccount` |
 | Regras do servidor: XP, ouro, saque, loja, forja, dano | [autoridade.sql](servidor/autoridade.sql) → `jogo_command`, `premiar`, `registrar_usos`, `fazer_ficha` | [catalogo.sql](servidor/catalogo.sql), gerado por [gerar-catalogo.cjs](servidor/gerar-catalogo.cjs), e [habilidades.json](servidor/habilidades.json) |
+| Visual da HUD, placas de nome e convite de party na tela | [hud-acabamento.css](hud-acabamento.css) (molduras, números de SQM escondidos, cartão de convite) | [game.js](game.js) → `signArt`, `tag` (placas de tijolo em 2x, letra Jersey); [world-online.js](world-online.js) → `partyScreen`, `partyToast` |
 | Gerar o jogo ou publicar | [build.cjs](build.cjs), [build-site.cjs](build-site.cjs), [package.json](package.json), [vercel.json](vercel.json) | [Validação e publicação](#publicacao) |
 
 <a id="habilidades"></a>

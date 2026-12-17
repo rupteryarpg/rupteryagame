@@ -242,7 +242,7 @@ function samCameraOffset(){if(!samShake)return {x:0,y:0};let age=worldTime-samSh
 let rings=[];function ringFX(x,y,r,color){rings.push({x,y,r,color,life:.48});burst(x,y-5,color,20)}
 function potion(){if(p.dead||p.pots<=0||p.hp>=p.maxhp)return;p.pots--;RPFull.play(p,"h");let n=Math.min(65,p.maxhp-p.hp);p.hp+=n;float(p.x,p.y-42,'+'+n,'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de cura utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})}
 function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,'Cura até 65 de vida']];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.querySelector('.symbol').replaceWith(samIcon(k));b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
-function updateUI(){if(!p)return;for(let [id,v,max] of [['hp',p.hp,p.maxhp],['mp',p.mp,p.maxmp]]){$(id+'Fill').style.width=clamp(v/max*100,0,100)+'%';$(id+'Text').textContent=Math.ceil(v)+' / '+max}$('xpFill').style.width=p.xp/needXP()*100+'%';$('xpText').textContent=p.xp+' / '+needXP();$('playerName').textContent=p.nick||p.c.name;$('level').textContent='Nv. '+p.level;$('gold').textContent=p.gold;$('kills').textContent=p.kills;$('pots').textContent=p.pots;$('alive').textContent=zoneName()+' · '+monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(m,p)<=9).length+' criaturas próximas';let z=zoneName();if(z!==currentZone){currentZone=z;$('zoneTag').textContent=z.toUpperCase()+' · SQM 32×32';if(ready)notify(z)}$('mapCoords').textContent='SQM '+p.gx+', '+p.gy;updateMapMarker();$('target').hidden=!target||target.dead;if(target&&!target.dead){$('targetName').textContent=target.cfg.name+' · '+target.hp+'/'+target.maxhp;$('targetHp').style.width=target.hp/target.maxhp*100+'%'}for(let k of ['q','e','r']){let t=p.cd[k]-worldTime;$('sk-'+k).querySelector('.cool').textContent=t>0?Math.ceil(t):''}$('sk-h').disabled=p.pots<=0||p.dead}
+function updateUI(){if(!p)return;for(let [id,v,max] of [['hp',p.hp,p.maxhp],['mp',p.mp,p.maxmp]]){$(id+'Fill').style.width=clamp(v/max*100,0,100)+'%';$(id+'Text').textContent=Math.ceil(v)+' / '+max}$('xpFill').style.width=p.xp/needXP()*100+'%';$('xpText').textContent=p.xp+' / '+needXP();$('playerName').textContent=p.nick||p.c.name;$('level').textContent='Nv. '+p.level;$('gold').textContent=p.gold;$('kills').textContent=p.kills;$('pots').textContent=p.pots;$('alive').textContent=zoneName()+' · '+monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(m,p)<=9).length+' criaturas próximas';let z=zoneName();if(z!==currentZone){currentZone=z;$('zoneTag').textContent=z.toUpperCase();if(ready)notify(z)}$('mapCoords').textContent='SQM '+p.gx+', '+p.gy;updateMapMarker();$('target').hidden=!target||target.dead;if(target&&!target.dead){$('targetName').textContent=target.cfg.name+' · '+target.hp+'/'+target.maxhp;$('targetHp').style.width=target.hp/target.maxhp*100+'%'}for(let k of ['q','e','r']){let t=p.cd[k]-worldTime;$('sk-'+k).querySelector('.cool').textContent=t>0?Math.ceil(t):''}$('sk-h').disabled=p.pots<=0||p.dead}
 let emBriga=null;
 function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites.warn();
  advance(p,dt);for(let m of monsters)advance(m,dt);updateSam();checkPortal();
@@ -595,11 +595,52 @@ function cross(){
  const o=gate(p.gx,p.gy);if(!o){lastDoor=null;return}
  if(worldTime>=portalLock&&lastDoor!==o)travel(o.dest,o.label)
 }
+// Letreiro em pixel art: miolo com o tijolo do tileset das ruínas, moldura de pedra areia com luz de cima,
+// pregos dourados e uma gema na cor do destino. Fica guardado por texto, cor e tamanho.
+const signCache=new Map();
+function signArt(text,color,size){
+ // A placa é desenhada em 2x (o mundo já é ampliado 2x): moldura em blocos de 2 px e letra Jersey nítida em tamanho nativo.
+ const px=10*Math.max(2,Math.round(size*1.8/10)),font=px+'px Jersey, monospace',fontOk=!document.fonts||document.fonts.check(font);
+ if(!fontOk)document.fonts.load(font).catch(()=>{});
+ const ready=!!ruinsArt.tiles?.complete&&ruinsArt.tiles.naturalWidth>0,key=text+'|'+color+'|'+size+'|'+ready+fontOk;
+ let hit=signCache.get(key);if(hit)return hit;
+ const probe=document.createElement('canvas').getContext('2d');
+ probe.font=font;const tw2=Math.ceil(probe.measureText(text).width),tw=Math.ceil(tw2/2),th=Math.ceil(px*.42);
+ const gem=5,pad=6,w=tw+2*(pad+gem+4)+6,h=th+12,cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;
+ const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
+ const R=(x,y,a,b,f)=>{g.fillStyle=f;g.fillRect(x,y,a,b)};
+ // Contorno escuro da própria cor (sem preto puro), cantos chanfrados.
+ R(1,0,w-2,h,'#2b2116');R(0,1,w,h-2,'#2b2116');
+ // Moldura de pedra areia: topo claro, base escura.
+ R(1,1,w-2,h-2,'#c9bb82');R(2,1,w-4,1,'#e9dfae');R(1,2,1,h-4,'#ddd29c');R(2,h-2,w-4,1,'#8f7f55');R(w-2,2,1,h-4,'#a8995f');
+ // Miolo com o tijolo do jogo, escurecido para o texto ler bem.
+ const ix=3,iy=3,iw=w-6,ih=h-6;R(ix-1,iy-1,iw+2,ih+2,'#4a3a2a');
+ if(ready){g.save();g.beginPath();g.rect(ix,iy,iw,ih);g.clip();for(let y=iy-((iy)%12);y<iy+ih;y+=12)for(let x=ix-((y/12|0)%2)*64;x<ix+iw;x+=128)g.drawImage(ruinsArt.tiles,0,352,128,12,x,y,128,12);
+  g.globalCompositeOperation='multiply';R(ix,iy,iw,ih,'#6c6052');g.restore()}
+ else R(ix,iy,iw,ih,'#4c4237');
+ R(ix,iy,iw,1,'#2e251b');R(ix,iy+ih-1,iw,1,'#6e604a');
+ // Pregos dourados nos cantos.
+ for(const [x,y] of [[ix+1,iy+1],[ix+iw-3,iy+1],[ix+1,iy+ih-3],[ix+iw-3,iy+ih-3]]){R(x,y,2,2,'#f0cf72');R(x+1,y+1,1,1,'#9a7432')}
+ // Gemas na cor do destino, com brilho em cima e borda mais escura da mesma cor.
+ const dark=shade(color,-.45),light=shade(color,.45),cy=(h>>1)-2;
+ for(const gx of [ix+pad,w-ix-pad-gem]){for(let r=0;r<gem;r++){const half=r<3?r:4-r;R(gx+2-half,cy+r,half*2+1,1,color)}R(gx+2,cy,1,1,light);R(gx+1,cy+1,1,1,light);R(gx+2,cy+4,1,1,dark);R(gx+3,cy+3,1,1,dark)}
+ // Texto sem pixels semitransparentes: sombra de 1 px do mundo e letra creme.
+ g.setTransform(1,0,0,1,0,0);
+ const H=h*2,t=document.createElement('canvas');t.width=tw2+2;t.height=H;const k=t.getContext('2d');k.font=font;k.textBaseline='alphabetic';k.fillStyle='#fff';
+ const base=Math.round(H/2+px*.3);k.fillText(text,1,base);
+ const d=k.getImageData(0,0,t.width,t.height),on=(x,y)=>d.data[(y*t.width+x)*4+3]>=128,ox=(w*2-tw2>>1)-1,mid=base-Math.round(px*.3);
+ const P=(x,y,f)=>{g.fillStyle=f;g.fillRect(x,y,1,1)};
+ for(let y=0;y<H-2;y++)for(let x=0;x<t.width;x++)if(on(x,y))P(ox+x,y+2,'#1d150d');
+ for(let y=0;y<H;y++)for(let x=0;x<t.width;x++)if(on(x,y))P(ox+x,y,y<mid?'#fbf0cf':'#ecd9a6');
+ hit={cv,w,h};signCache.set(key,hit);if(signCache.size>160)signCache.delete(signCache.keys().next().value);return hit
+}
+function shade(hex,k){
+ const n=parseInt(hex.slice(1,7),16),f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
+ return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')
+}
 function tag(c,x,y,text,color='#f4db9d',size=11){
- c.save();c.font='bold '+size+'px sans-serif';c.textAlign='center';c.textBaseline='middle';
- const w=Math.ceil(c.measureText(text).width/2)+8,h=Math.round(size*.85);
- c.fillStyle='#121b20ed';c.fillRect(x-w-2,y-h-2,2*w+4,2*h+4);c.strokeStyle=color;c.lineWidth=1;c.strokeRect(x-w-.5,y-h-.5,2*w+1,2*h+1);
- c.fillStyle=color;c.fillText(text,x,y+1);c.restore()
+ const s=signArt(text,color,size);
+ c.save();c.imageSmoothingEnabled=false;c.drawImage(s.cv,Math.round(x-s.w/2),Math.round(y-s.h/2),s.w,s.h);c.restore()
 }
 function insideHouse(h){
  // Test the rendered feet, including the approach to the door.
@@ -625,7 +666,7 @@ function labelsOnTop(c){
  }
  for(const a of doors.values())if(huntAt(a)===huntAt(p)){
   const x=a.gx*32+16,y=a.gy*32+16;
-  if(inView(x-60,y-92,120,102))tag(c,x,y-66,a.label,'#aeffd8')
+  if(inView(x-70,y-132,140,142))tag(c,x,y-116,a.label,'#7fe0b8')
  }
 }
 function prop(){}

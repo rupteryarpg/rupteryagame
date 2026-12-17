@@ -390,15 +390,35 @@ async function partyRequest(op,payload={}){
  catch(e){if(op!=='status'&&sequence===serial)msg(errors[e.message]||e.message);}
  finally{partyBusy=false;refreshPartyControls();}
 }
+// Convite de party na tela: cartão no topo, com Aceitar/Recusar e o tempo que resta, e avisos curtos do que mudou no grupo.
+const partyPop=document.createElement('section');partyPop.id='rp-party-pop';partyPop.hidden=true;partyPop.setAttribute('role','alertdialog');partyPop.setAttribute('aria-live','assertive');
+partyPop.innerHTML='<small>Convite de party</small><b id="rp-pop-nick"></b><span id="rp-pop-text">chamou você para o grupo</span><i id="rp-pop-bar"><em></em></i><div><button type="button" class="ok" data-op="accept">Aceitar</button><button type="button" data-op="decline">Recusar</button></div>';
+document.body.append(partyPop);
+const partyToastBox=document.createElement('div');partyToastBox.id='rp-party-toast';partyToastBox.setAttribute('aria-live','polite');document.body.append(partyToastBox);
+let popTimer=0,popKey='',seenOut=new Set(),seenMembers=null,seenParty=false;
+function partyToast(text){const t=document.createElement('p');t.textContent=text;partyToastBox.append(t);setTimeout(()=>t.classList.add('fora'),3600);setTimeout(()=>t.remove(),4100);while(partyToastBox.children.length>3)partyToastBox.firstChild.remove()}
+for(const b of partyPop.querySelectorAll('button'))b.onclick=()=>{partyPop.hidden=true;popKey='';clearInterval(popTimer);partyRequest(b.dataset.op)};
+function partyScreen(){
+ const inv=partyState?.invitation,key=inv?inv.from+'|'+inv.expires_at:'';
+ if(key!==popKey){popKey=key;clearInterval(popTimer);partyPop.hidden=!inv;
+  if(inv){$id('rp-pop-nick').textContent=inv.nick;const end=Date.parse(inv.expires_at)||Date.now()+30000,total=Math.max(1000,end-Date.now()),bar=partyPop.querySelector('em');
+   const tick=()=>{const left=end-Date.now();bar.style.width=Math.max(0,left/total*100)+'%';if(left<=0){clearInterval(popTimer);partyPop.hidden=true}};tick();popTimer=setInterval(tick,250)}}
+ const out=new Set((partyState?.outgoing||[]).map(v=>v.nick));for(const n of out)if(!seenOut.has(n))partyToast('Convite enviado para '+n+' · aguardando resposta');seenOut=out;
+ const mem=new Set((partyState?.members||[]).filter(m=>m.id!==self?.id).map(m=>m.nick)),inParty=!!partyState?.party_id;
+ if(inParty&&!seenParty&&seenMembers)partyToast('Você entrou na party');else if(inParty&&seenMembers)for(const n of mem)if(!seenMembers.has(n))partyToast(n+' entrou na party');
+ seenMembers=partyState?mem:null;seenParty=inParty;
+}
 function drawParty(){
  const signature=JSON.stringify(partyState);if(signature!==partySignature){partySignature=signature;
  const st=$id('rp-party-status'),members=$id('rp-party-members'),invite=$id('rp-party-invite'),out=$id('rp-party-out');
  st.textContent=partyState?.party_id?'Grupo ativo · '+partyState.members.length+'/4':'Sem grupo';members.replaceChildren();invite.replaceChildren();out.replaceChildren();
  for(const m of partyState?.members||[]){const row=document.createElement('div');row.className='rp-party-member';const name=document.createElement('span');name.textContent=(m.leader?'★ ':'')+m.nick+' · Nv. '+m.level+' · '+(m.online?m.hp+'%':'Offline');row.append(name);
  if(partyState.leader===self?.id&&m.id!==self.id){const k=document.createElement('button');k.type='button';k.textContent='Remover';k.onclick=()=>partyRequest('kick',{target:m.id});row.append(k)}members.append(row);}
- if(partyState?.invitation){const inv=partyState.invitation,t=document.createElement('span');t.textContent=inv.nick+' convidou você';invite.append(t);for(const [label,op] of [['Aceitar','accept'],['Recusar','decline']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>partyRequest(op);invite.append(b)}const key=inv.from+'|'+inv.expires_at;if(key!==lastInvite){lastInvite=key;ui.hidden=false;notify(inv.nick+' convidou você para uma party');}}
+ if(partyState?.invitation){const inv=partyState.invitation,t=document.createElement('span');t.textContent=inv.nick+' convidou você';invite.append(t);for(const [label,op] of [['Aceitar','accept'],['Recusar','decline']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>partyRequest(op);invite.append(b)}const key=inv.from+'|'+inv.expires_at;if(key!==lastInvite)lastInvite=key;}
  else lastInvite='';
  if(partyState?.outgoing?.length)out.textContent='Convites pendentes: '+partyState.outgoing.map(v=>v.nick).join(', ');
+
+ partyScreen();
  }
  refreshPartyControls();$id('rp-hit').disabled=!canHit(chosen);
 }
