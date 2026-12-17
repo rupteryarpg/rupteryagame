@@ -126,16 +126,19 @@ html body.rp-moba .coins>.rp-oculto{display:none!important}
 html body.rp-moba.rp-hud-uma .rw-adjust[data-adjust=skills]{display:none!important}
 /* Battle Log dentro do Analisador. */
 html body.rp-moba.rp-bl-dentro #battle-log{display:none!important}
-#rp-hunt-bl{margin:0 0 6px}
-#rp-hunt-bl[hidden],#rp-hunt-bl.rp-bl-vazio #bl-list{display:none}
-#rp-hunt-bl h4{display:flex;align-items:center;justify-content:space-between;margin:2px 0 3px}
-#rp-hunt-bl h4 button{padding:2px 6px;min-height:20px;border:1px solid #877048;border-radius:2px;background:#17231e;color:#f4d28c;font:11px monospace;cursor:pointer}
-#rp-hunt-bl.rp-bl-vazio h4:after{content:'Nenhum monstro por perto';font:10px system-ui,sans-serif;color:#9d9a86}
-#rp-hunt-bl.rp-bl-vazio h4 button{display:none}
-#rp-hunt-bl #bl-list,#rp-hunt-bl #bl-list[hidden]{display:block!important;max-height:none;overflow:visible}
-#rp-hunt-bl #bl-list button{width:100%;margin:2px 0 0;padding:5px 5px;display:grid;grid-template-columns:7px minmax(0,1fr) auto;align-items:center;text-align:left;gap:5px;font-size:12px;color:#f0e8d5;background-color:#314238;border:1px solid transparent;border-radius:2px;white-space:nowrap;cursor:pointer}
-#rp-hunt-bl #bl-list button[aria-pressed=true]{color:#fff1df;border-color:#ff544d;background-color:#623434}
-#rp-hunt-bl #bl-list button:hover{outline:1px solid #b2985f;outline-offset:-2px}
+.rp-bl-sec{margin:0 0 6px}
+#kt-meter #rp-meter-bl{display:block;margin:6px 0 0;border-top:1px solid #a3ae804a;padding-top:3px;font:12px/1.4 system-ui}
+#kt-meter #rp-meter-bl[hidden]{display:none}
+html body #kt-meter.rp-com-bl{min-width:216px;min-height:min(330px,calc(100vh - 250px))}
+.rp-bl-sec[hidden],.rp-bl-sec.rp-bl-vazio #bl-list{display:none}
+.rp-bl-sec h4{display:flex;align-items:center;justify-content:space-between;margin:2px 0 3px}
+.rp-bl-sec h4 button{padding:2px 6px;min-height:20px;border:1px solid #877048;border-radius:2px;background:#17231e;color:#f4d28c;font:11px monospace;cursor:pointer}
+.rp-bl-sec.rp-bl-vazio h4:after{content:'Nenhum monstro por perto';font:10px system-ui,sans-serif;color:#9d9a86}
+.rp-bl-sec.rp-bl-vazio h4 button{display:none}
+.rp-bl-sec #bl-list,.rp-bl-sec #bl-list[hidden]{display:block!important;max-height:none;overflow:visible}
+.rp-bl-sec #bl-list button{width:100%;margin:2px 0 0;padding:5px 5px;display:grid;grid-template-columns:7px minmax(0,1fr) auto;align-items:center;text-align:left;gap:5px;font-size:12px;color:#f0e8d5;background-color:#314238;border:1px solid transparent;border-radius:2px;white-space:nowrap;cursor:pointer}
+.rp-bl-sec #bl-list button[aria-pressed=true]{color:#fff1df;border-color:#ff544d;background-color:#623434}
+.rp-bl-sec #bl-list button:hover{outline:1px solid #b2985f;outline-offset:-2px}
 /* Canto de redimensionar do Analisador maior e fácil de achar. */
 body #rp-hunt.rw-attached button.rw-grip{width:22px!important;height:22px!important;background:linear-gradient(135deg,transparent 0 48%,#c9a15e 48% 56%,transparent 56% 66%,#c9a15e 66% 74%,transparent 74%)!important;cursor:nwse-resize}
 #kt #kt-hud .rw-content>button{min-height:28px;padding:5px 8px;line-height:1.2;height:auto}
