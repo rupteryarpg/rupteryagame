@@ -6,6 +6,8 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 |---|---|---|
 | Tela inicial, login ou guia público de heróis | [entrada.html](entrada.html), [entrada.css](entrada.css), [entrada.js](entrada.js) → `RPWelcome`, `stories`, `describe` | [Cenário em pixel art](abertura-pixel.js), [fluxo da conta](#entrada) |
 | Uma habilidade específica | [arts.js](arts.js) → `book` → ID da classe → tecla | [Execução por classe](#habilidades), [interface](ability-ui.js), [sons](audio.js) |
+| Nível, skills, treino, bestiário e vida das criaturas | [progressao.js](progressao.js) → `taxa`, `avancar`, `ritmo`, `treinar`, `marcos`, `criatura` | [Jornada](#jornada), [jornada-ui.js](jornada-ui.js), [jornada.css](jornada.css) |
+| Caça automática e tempo ausente | [hunt.js](hunt.js) → `fecharBox`, `recuar`, `circuito` | [jornada.js](jornada.js), [world-profile.js](world-profile.js) |
 | Dano, defesa, crítico, resistências | [rpg-system.js](rpg-system.js) → `damageMob`, `calculateDamage`, `getStats` | [Combate online](world-online.js) → `registerHit`, `worldState` |
 | Atributos iniciais e classe | [game.js](game.js) → `classes`, `classes.push`, `selectClass` | [rpg-system.js](rpg-system.js) → `data.classes` |
 | Caminho, movimento, câmera, teclado | [game.js](game.js) → `pathfind`, `canStep`, `advance`, `updateCamera`, `inputKey` | [Controles móveis](moba.js) |
@@ -136,6 +138,25 @@ Ao voltar com F2, `resume` aplica o layout, dispara `rp-map-applied` e permite q
 | Celular e tela horizontal | [moba.js](moba.js) → `stickMove`, `resize`. [mobile-hud.css](mobile-hud.css), [compact-ui.js](compact-ui.js), [compact-ui.css](compact-ui.css), [landscape-docks.js](landscape-docks.js), [landscape-docks.css](landscape-docks.css). |
 | Janelas de mapas, hunts e conexão | [hunt-maps.css](hunt-maps.css), [frontiers.css](frontiers.css), [olymp.css](olymp.css), [ruins.css](ruins.css), [world.css](world.css), [online.css](online.css). |
 
+<a id="jornada"></a>
+### Jornada, skills e caça idle
+
+Abra **Jornada** com L ou entre por **Atributos → Skills do personagem**. [progressao.js](progressao.js) contém as regras compartilhadas pelo combate, pela estimativa de oito horas e pelo retorno. A experiência até o próximo nível N + 1 custa `100 + 50 × (N − 1) × (N − 2)`. A taxa inicial é 35× até 350, depois 25× até 400, 17× até 450 e 13× a partir de 451. `avancar` separa os ganhos ao cruzar faixas, sem teto de jogo ou estamina. Na primeira leitura de um perfil anterior, `saldo` preserva a fração da barra e o nível.
+
+| Prática | Como evolui | Efeito |
+|---|---|---|
+| Magic Level | A cada 10 de mana gasta fora da cidade. Arqueiro 0,5×, magos 0,4×, demais 0,3× | Magos recebem +2 de poder mágico e +4 de mana por ponto. As outras classes recebem +2 de mana por ponto e +1 de poder mágico a cada dois |
+| Distance, Sword, Axe | Abates com a disciplina da classe a 1×. Distance para magos e Arqueiro, Axe para Viking e Anão, Sword para os demais | +1 de ataque a cada dois pontos da disciplina ativa |
+| Armor | Ao perder vida para uma criatura, no máximo uma prática por segundo | +1 de defesa física por ponto e +1 mágica a cada dois |
+
+Na Praça da Fonte, **Treino** oferece 100 cargas iniciais por instrumento e 500 por 2.500 de ouro. Cada carga dura dois segundos e vale quatro práticas antes do multiplicador. Os pontos são salvos em décimos inteiros. Andar ou caçar interrompe o treino. Para uma futura peça, use `requiresSkills: {magic: 12, armor: 8}` com o nível e a classe habituais. [armory.js](armory.js) → `reason` verifica a peça também na restauração e no equipamento rápido.
+
+A vida da espécie é fixa. [hunt.js](hunt.js) → `fecharBox` considera inimigos com linha de visão, segura a posição enquanto o grupo é eliminado e procura a próxima concentração de inimigos. `recuar` busca uma casa segura a 3 SQMs para os magos e a 5 para o Arqueiro. O bestiário tem três marcos por espécie. O último rende pontos uma vez e 5% de dano contra aquela espécie.
+
+Para ver **Idle pronto**, ative T na caça com pelo menos 45% de vida, um minuto de automático e cinco abates comuns, o último nos 30 segundos anteriores. Ao sair ou ocultar a aba, só o personagem ativo ganha a projeção dos últimos 120 abates comuns, respeitando divisão de grupo, XP, ouro base, skills e bestiário. Sem chefes, cadeia de bônus ou itens raros durante a ausência. Se o personagem estiver treinando, o retorno consome apenas as cargas disponíveis.
+
+A branch `preview-progressao-idle` usa dados locais separados. O Arqueiro usa o visual do Sátiro Esmeralda apenas enquanto sua arte estiver indisponível nessa prévia. Para testar, execute `RP_BALANCE_PREVIEW=1 node build.cjs` e depois `node test-jornada.cjs` com Playwright e Chromium. [test-jornada.cjs](test-jornada.cjs) confere a troca de classe, treino, box, oito horas, reabertura sem duplicar e isolamento de rede. [test-progressao.cjs](test-progressao.cjs) integra `npm test`.
+
 <a id="entrada"></a>
 ### Abertura, conta e escolha de personagem
 
@@ -191,6 +212,12 @@ O repositório contém o **cliente**. A produção do servidor é administrada s
 **Ao mexer em movimento, combate ou mapa compartilhado**, confira a versão vigente de `rp_pixel_private.world_command`, `olimpo_safe`, `olimpo_spawns` e `olimpo_shares` no Supabase. Na integração inicial foram validados 234 spawns e 27 travessias direcionadas, contando os tiles da estrada. A posição vertical global usa `yLocal + idDoPiso * 64`. O centro de uma casa em pixels é `(x * 32 + 16, yGlobal * 32 + 16)`. Compare origem e destino com a validação do servidor se o personagem for reposicionado ao trocar de andar.
 
 Preserve as contas, os personagens, as políticas de acesso e os controles de sessão. Nunca coloque senhas, tokens de usuários, chaves administrativas ou cópias de tabelas de jogadores em commits. Para uma mudança de servidor, faça uma migração revisável com testes e plano de reversão separados do deploy do cliente.
+
+### Integração online da Jornada
+
+A prévia não altera o banco. Para validar a versão online, teste [progressao.sql](servidor/progressao.sql) em uma cópia isolada do servidor e use o build normal. A migração confere a função atual e os 234 spawns, preserva a proporção de vida e remove o teto antigo de 1.000. `join` informa a ausência da última classe ativa uma única vez por salvamento. `sync` retorna a hora do servidor em milissegundos. Teste troca de classe, retomada da aba, login simultâneo, inventário, passagem para 1.001, queda e reconexão. A conta ainda recebe a ficha calculada pelo cliente. Para uma economia pública, valide no servidor os ganhos, as cargas e as amostras de caça.
+
+Para reverter em manutenção, [reverter-progressao.sql](servidor/reverter-progressao.sql) restaura a infraestrutura anterior e barra o retorno se já houver personagens acima de 1.000. Esses scripts não reescrevem as fichas. Preserve cópia anterior para validar a conversão da fração de XP antes de voltar ao cliente antigo. As migrações ficam fora de `dist`.
 
 <a id="publicacao"></a>
 ## 6. Build, testes e publicação

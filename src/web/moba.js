@@ -164,7 +164,14 @@ let btn=$('rp-classes');if(!btn){btn=make('button','small');btn.id='rp-classes';
 window.addEventListener('keydown',e=>{if(opened){if($('rp-poses')?.open)return;if($('rp-online')?.classList.contains('rp-entry'))return;if(e.key==='Escape'&&entered){e.preventDefault();close();}if(e.key!=='Tab'&&e.key!=='Enter'&&e.key!==' '){e.preventDefault();}e.stopImmediatePropagation();return;}if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName||''))e.stopImmediatePropagation();},true);
 const managedPanels=['rp-inv','rp-online','rp-hunt','rp-hunt-panel','rp-hunt-window','rp-hunt-analyzer'];let panelLock=false;const panelObs=new MutationObserver(changes=>{if(panelLock||!root.classList.contains('rp-touch'))return;for(const change of changes){const node=change.target;if(!managedPanels.includes(node.id)||node.hidden||getComputedStyle(node).display==='none')continue;panelLock=true;for(const id of managedPanels){const other=$(id);if(other&&other!==node&&!other.hidden&&!node.contains(other)&&!other.contains(node)){const cb=other.querySelector('[id$="-close"], [aria-label="Fechar"]');if(cb)cb.click();else other.hidden=true;}}panelLock=false;}});for(const id of managedPanels){const node=$(id);if(node)panelObs.observe(node,{attributes:true,attributeFilter:['hidden']});}
 function first(){if(!ready||!p){requestAnimationFrame(first);return;}decorate();resize();
- if(Armory.dev||window.RP_LOCAL){window.RPWelcome.dismiss();open()}
+ if(Armory.dev||window.RP_LOCAL){
+   window.RPWelcome.dismiss();open()
+   if(window.RP_LOCAL){
+     document.querySelector('.topright .status').textContent='Prévia local'
+     $('rp-lobby-status').textContent='Prévia local · O progresso fica neste navegador.'
+     $('rp-lobby-play').textContent='Jogar prévia'
+   }
+ }
  else window.RPWelcome.ready();
 }requestAnimationFrame(first);
 })();

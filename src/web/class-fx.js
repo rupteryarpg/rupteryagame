@@ -140,7 +140,7 @@ function castF(){
  const m=target&&!target.dead?target:nearest(7*TILE);
  if(!m||m.passive){notify('Selecione um inimigo próximo');return false}
  if(tileDistance(p,m)>7){notify('Alvo fora do alcance');return false}
- p.mp-=s.cost;p.cd.f=worldTime+s.cd;target=m;face(p,m.x-p.x,m.y-p.y);action(p,'attack',.55);
+ gastarMana(s.cost);p.cd.f=worldTime+s.cd;target=m;face(p,m.x-p.x,m.y-p.y);action(p,'attack',.55);
  const pt={x:m.x,y:m.y},now=worldTime;window.dispatchEvent(new CustomEvent('rp-ol-f',{detail:pt}));
  conjure(p,true);
  if(p.id==='pyro')zones.push({kind:'meteor',x:pt.x,y:pt.y,impact:now+.8,end:now+3.8,next:now+1.5,hit:false});

@@ -4,6 +4,6 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "test": "node build.cjs && node test-source.cjs && node test-online.cjs"
+    "test": "node build.cjs && node test-source.cjs && node test-online.cjs && node test-progressao.cjs"
   }
 }

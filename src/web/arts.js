@@ -240,7 +240,7 @@ function cast(k){
  if(need&&(!m||D(p,m)>need||!sight(p,m))){notify('Escolha um alvo visível em até '+need+' SQMs');return false}
  if(k==='q'&&!need&&(!m||D(p,m)>1||!sight(p,m))){notify('Aproxime-se a 1 SQM');return false}
  const o=point(p),d=m?unit(p,m):samDirection(false),at=m?point(m):o,tone=palette[id],theta=Math.atan2(d.dy,d.dx);
- p.mp-=s.cost;p.cd[k]=worldTime+s.cd;
+ gastarMana(s.cost);p.cd[k]=worldTime+s.cd;
  if(m){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
  if(k!=='e'||id==='dwarf')action(p,'attack',.46);
  RPFull.play(p,k);

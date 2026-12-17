@@ -40,6 +40,11 @@ Object.assign(data.mobs,{
   if(!p)return;
   const base=classes.find(c=>c.id===p.id);if(!base)return;
   s=stats(base,p.level,gear,data);Armory.applyTraining(s,p.id);
+  s.skills=Progressao.niveis(p.jornada)
+  const bonus=Progressao.bonus(p.id,s.skills)
+  s.atk+=bonus.atk;s.mp+=bonus.mp;s.def+=bonus.def;s.mdef+=bonus.mdef
+  s.spell=bonus.spell
+  p.reverSkills=false
   const oldHp=p.maxhp,oldMp=p.maxmp;
   p.maxhp=s.hp;p.maxmp=s.mp;
   if(!p.dead){p.hp=Math.max(1,Math.min(p.maxhp,p.hp));p.mp=Math.max(0,Math.min(p.maxmp,p.mp));}
@@ -50,7 +55,7 @@ Object.assign(data.mobs,{
   if(!p)return false;
   if(lastOwner!==p){
    lastOwner=p;gear={};bag=(Armory.starting[p.id]||[]).map(id=>byId[id]);lastCombat=-100;lastTarget=null;lastDraw="";recalc();drawBag();drawSlots();
-  }else if(lastLevel!==p.level){const v=state();lastLevel=p.level;restore(v)}
+  }else if(lastLevel!==p.level){const v=state();lastLevel=p.level;restore(v)}else if(p.reverSkills){lastDraw="";recalc()}
   return !!s;
  }
  function canChange(){if(!p||p.dead)return false;return !p.pendingHit&&!shots.some(q=>!q.done)&&worldTime-lastCombat>=2.5;}
@@ -102,6 +107,8 @@ Object.assign(data.mobs,{
    if(op==='buy'){
     const i=Armory.book.get(key);
     if(!Frontier.town(p)||!i?.kit||(!i.slot&&i.id!=='ferro-ritual'&&i.group!=='Consumíveis')||i.baseId||i.source||i.premium||!i.price)return 'Compre equipamentos na vila.';
+    if(p.level<i.level)return 'Exige nível '+i.level;
+    if(i.allowed?.length&&!i.allowed.includes(p.id))return 'Item de outra classe.';
     if(p.gold<i.price)return 'Ouro insuficiente.';
     if(bag.length>=s.capacity)return 'Mochila cheia.';
     p.gold-=i.price;bag.push(i);drawBag();updateUI();window.rpSaveTown?.();return i.name+' na mochila.'
@@ -176,11 +183,16 @@ Object.assign(data.mobs,{
   lastCombat=worldTime;const parts={[s.kind]:n};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   if(s.crit>0&&Math.random()*100<s.crit)for(const kind of Object.keys(parts))parts[kind]*=1.5;
-  const result=damage(parts,data.mobs[m.id]||{def:0,mdef:0,resist:{}});const index=floaters.length;
+  const result=damage(parts,data.mobs[m.id]||{def:0,mdef:0,resist:{}});
+  if(p.jornada.abates[m.id]>=Progressao.marcos(m.cfg)[2])result.total=Math.round(result.total*1.05);const index=floaters.length;
   oldDamageMob(m,result.total);if(floaters[index]){const elemental=Object.keys(parts).find(k=>k!==s.kind);if(elemental)floaters[index].color=data.colors[elemental];}
   if(m.dead){if(lastLevel!==p.level)recalc();drop(m);drawStats(true);}
  };
- damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;const kind=data.mobs[m?.id]?.kind||"physical";const v=damage({[kind]:n},s),index=floaters.length;oldDamagePlayer(v.total,m);if(floaters[index]&&["fire","dark","ice","holy","nature","poison"].includes(kind))floaters[index].color=data.colors[kind];};
+ damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;const kind=data.mobs[m?.id]?.kind||"physical";const v=damage({[kind]:n},s),index=floaters.length;const antes=p.hp;oldDamagePlayer(v.total,m);
+  if(p.hp<antes&&m&&!p.dead&&worldTime>=(p.proximaDefesa||0)){
+    p.proximaDefesa=worldTime+1;Progressao.praticar(p.jornada,p.id,'armor',1);p.reverSkills=true
+  }
+  if(floaters[index]&&["fire","dark","ice","holy","nature","poison"].includes(kind))floaters[index].color=data.colors[kind];};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
  const prevUpdate=update;update=function(dt){ensure();prevUpdate(dt);};
  const oldSelect=selectClass;selectClass=function(i,announce){oldSelect(i,announce);ensure();drawStats(true);};
@@ -200,7 +212,8 @@ Object.assign(data.mobs,{
 },function getStats(base,level,equipment,data){
  const c=data.classes[base.id]||[5,5,"slash"];
  const n=Math.max(0,level-1);
- const out={atk:base.dmg+3*n,def:c[0]+n,mdef:c[1]+Math.floor(.8*n),kind:c[2],hp:base.hp+15*n,mp:base.mp+12*n,haste:0,move:0,capacity:19,crit:0,bonus:{},elements:{},resist:{}};
+ const ganho=Progressao.crescimento(base.id,n);
+ const out={atk:base.dmg+ganho.atk,def:c[0]+ganho.def,mdef:c[1]+ganho.mdef,kind:c[2],hp:base.hp+ganho.hp,mp:base.mp+ganho.mp,haste:0,move:0,capacity:19,crit:0,bonus:{},elements:{},resist:{}};
  for(const item of Object.values(equipment)){
   if(!item)continue;
   const s=item.stats;

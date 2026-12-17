@@ -1,6 +1,6 @@
 (()=>{
 'use strict';
-if(Armory.dev)return;
+if(Armory.dev||window.RP_LOCAL)return;
 // Reused from 3D branch preview-mobile-moba-hud, remote-state.js. Pure math only.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function passoPoseRemota(pos,p,agora,dt){
@@ -151,12 +151,12 @@ async function join(nick){
  nick=nick.trim().replace(/[^\p{L}\p{N} _-]/gu,'').slice(0,18);
  if(nick.length<3)throw Error('invalid_nickname');
  msg('Entrando em Rupterya…');
- if(online){await save();if(busy)await waitForTick()}
+ if(online){Jornada.parar();window.RHUNT?.desligar();await save();if(busy)await waitForTick()}
  const result=await rpc('join',{class_id:c.id,nick});
  serial++;online=false;self=null;peers.clear();chosen=null;partyState=null;drawParty();
  seq=0;batch=0;arrival=null;gesture=null;pending=[];inFlight=null;lastSaved='';saveAt=0;wantSave=false;
  profile=result.state;window.RHUNT?.desligar?.();Armory.disconnect();
- window.rpAccount.load(profile,skin);
+ window.rpAccount.load(profile,skin,result.ausencia);
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
  const first=await rpc('sync',state());if(!first.self)throw Error('O servidor não confirmou sua entrada.');
  online=true;lastGood=Date.now();connection(true);homeState();apply(first);worldState(first);
@@ -190,7 +190,7 @@ function state(){
  return {class_id:p.id,x:p.x,y:p.y,level:p.level,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:gesture&&Date.now()<gesture.until?gesture:null,poses,...(inFlight||{})}
 }
 async function save(force=false){
- if(!online||!p)return;
+ if(!online||!p||Jornada.suspensa())return;
  if(saving){await saving;return save(force)}
  const character=window.rpAccount.snapshot(),key=JSON.stringify(character),id=p.id,stamp=serial;
  if(key===lastSaved){saveAt=Date.now();wantSave=false;if(force)msg('Progresso já salvo');return}
@@ -236,7 +236,7 @@ async function tick(){
  }finally{busy=false}
 }
 function endSession(clear,note){
- serial++;online=false;if(clear)forget();
+ Jornada.limpar();serial++;online=false;if(clear)forget();
  online=false;homeState();self=null;peers.clear();lookup.clear();inFlight=null;pending=[];chosen=null;partyState=null;drawParty();
  window.RHUNT?.desligar?.();Armory.disconnect();display();hideEntry();warn.hidden=true;
  window.rpResetLobby?.();
@@ -249,7 +249,7 @@ async function signOut(switching=false){
   if(online){
    if(busy)await waitForTick();
    if(!online)return;
-   await save();await rpc('leave');
+   Jornada.parar();window.RHUNT?.desligar();await save();await rpc('leave');
   }
   try{if(session)await req('/auth/v1/logout?scope=local',{},await access())}catch{}
   endSession(true,switching?'Entre com outra conta.':'')
@@ -316,6 +316,7 @@ function mirror(m){
  return m.wReplica>performance.now()
 }
 function worldState(r){
+ if(r.self)Jornada.sincronizar(r.agora||0);
  for(const [i,gen,count] of r.shares||[]){
   const m=lookup.get(i);if(!m||m.wPaid>=gen)continue;
   m.wPaid=gen;
@@ -369,12 +370,15 @@ function poseAction(v,old,now){
  return end
 }
 function flush(){
- if(!online||!session?.access_token||!p)return;
+ if(!online||!session?.access_token||!p||Jornada.suspensa())return;
  const character=window.rpAccount.snapshot();if(!character||JSON.stringify(character)===lastSaved)return;
  fetch(URL+'/rest/v1/rpc/rp_world',{method:'POST',keepalive:true,headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify({op:'save',payload:{lease,class_id:p.id,character,seq:++seq}})}).catch(()=>{});
 }
 window.addEventListener('pagehide',flush);
-document.addEventListener('visibilitychange',()=>document.hidden?flush():tick());
+document.addEventListener('visibilitychange',()=>{
+ if(!online)return
+ if(document.hidden){flush();Jornada.suspender()}else tick()
+});
 window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;pending=[];gesture=null;lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
 setInterval(tick,200);display();
 })();

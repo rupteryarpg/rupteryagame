@@ -44,7 +44,7 @@ function editor() {
 
 // The editor needs the unfilled template in rp-source to export a playable game.
 const jersey = fs.readFileSync('jersey-10.ttf').toString('base64')
-const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '-->').replace(
+const template = read('index.html').replace('</head>', '<style data-src="jornada.css"></style></head>').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '-->').replace(
   /<style data-src="([a-z0-9-]+\.css)"><\/style>/g,
   (_, name) => '<style data-src="' + name + '">\n' + read(name).replace('JERSEY_DATA', () => jersey) + '\n</style>'
 )
@@ -59,6 +59,9 @@ const custom = new Map([
   [24, () => read('editor-mount.js')],
   [25, () => JSON.stringify(template).replaceAll('<', '\\u003c').replaceAll('>', '\\u003e')]
 ])
+// A prévia desta branch usa heróis locais. O ambiente de produção mantém a conta online.
+const preview = process.env.RP_BALANCE_PREVIEW === '1' ||
+  (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'preview-progressao-idle')
 const parts = []
 for (const [, attributes, id] of template.matchAll(/<script ([^>]+)>__RUPTERYA_BLOCK_(\d+)__<\/script>/g)) {
   const n = Number(id)
@@ -68,13 +71,19 @@ for (const [, attributes, id] of template.matchAll(/<script ([^>]+)>__RUPTERYA_B
   const content = custom.has(n) ? custom.get(n)() : '\n' + script(file) + '\n'
   assert(!/<\/script\s*>/i.test(content), 'Fechamento de script no bloco ' + id)
   if (!attributes.includes('type=')) new vm.Script(content, { filename: file || 'parte-' + id })
-  parts.push(content)
+  parts.push(n===1 && preview ? content.replace('window.RP_LOCAL=false;', 'window.RP_LOCAL=true;') : content)
 }
 assert.equal(parts.length, 26)
 const html = template.replace(/__RUPTERYA_BLOCK_(\d+)__/g, (_, n) => parts[Number(n)])
-assert(html.includes('window.RP_LOCAL=false;') && !html.includes('window.RP_LOCAL=true;'))
+assert(html.includes('window.RP_LOCAL='+preview+';') && !html.includes('window.RP_LOCAL='+!preview+';'))
 assert(html.includes('rpc/rp_world') && html.includes('rp-map-applied'))
 assert(!html.includes('sb_secret_') && !html.includes('service_role'))
 fs.mkdirSync('dist', { recursive: true })
 fs.writeFileSync('dist/index.html', html)
-console.log('Olimpo Online', Buffer.byteLength(html), 'bytes, SHA-256', crypto.createHash('sha256').update(html).digest('hex'))
+console.log(preview?'Rupterya · Prévia local de progressão':'Olimpo Online', Buffer.byteLength(html), 'bytes, SHA-256', crypto.createHash('sha256').update(html).digest('hex'))
+
+// No deploy de teste, valide os arquivos reais e a exportação do editor.
+if (preview && process.env.VERCEL === '1') {
+  require('./test-source.cjs')
+  require('./test-progressao.cjs')
+}

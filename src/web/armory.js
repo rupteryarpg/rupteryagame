@@ -96,6 +96,10 @@ function reason(i,id,level,eq={}){
  if(!Object.hasOwn(role,id))return 'Classe inválida';
  if(i.allowed&&!i.allowed.includes(id))return 'Exclusivo para '+allowedNames(i);
  if(!Number.isInteger(level)||level<i.level)return 'Exige nível '+i.level;
+ if(i.requiresSkills){
+   const falta=Progressao.requisito(i,p?.id===id?p.jornada:null)
+   if(falta)return falta
+ }
  if(i.premium)return 'Requer Premium ativo';
  if(i.hands===2&&eq.offhand)return 'Remova o escudo antes de usar as duas mãos';
  if(i.slot==='offhand'&&book.get(eq.weapon)?.hands===2)return 'A arma ocupa as duas mãos';
@@ -169,7 +173,7 @@ function score(i){
 
 // O endereço DEV usa outro perfil e não inicia a conexão de conta.
 const dev=false;
-const fields={level:['Nível',1000],magic:['Magic Level',500],magicDistance:['Magic Distance',500],sword:['Sword',500],distance:['Distance',500]};
+const fields={level:['Nível',Number.MAX_SAFE_INTEGER],magic:['Magic Level',500],sword:['Sword',500],distance:['Distance',500]};
 const saveKey='rp-dev-skills-v1';
 function skills(id){
  if(!dev)return {};
@@ -185,12 +189,12 @@ function applyTraining(s,id){
  else s.atk+=Math.floor((a.sword||0)/2)
 }
 function spellDamage(){
- return baseDamage()+(dev&&['mage','pyro'].includes(p.id)?Math.floor((skills(p.id).magicDistance||0)/2):0)
+ return baseDamage()+(p.rpg?.spell||0)
 }
 function training(){
  if(!dev)return;
  const win=widget('train','Treino DEV',{width:353,height:520,minW:268,minH:189});const dialog=win.body;
- dialog.innerHTML='<form><p id="kt-who"></p><p>O perfil DEV é separado da sua conta. Escolha outro herói no Lobby para treiná-lo.</p><div id="kt-inputs"></div><p>Magic Level aumenta o ataque e a mana de magos. Magic Distance aumenta o dano de Q e R. Sword afeta lutadores e Distance afeta arqueiros. A cada 2 pontos, +1 de dano.</p><div><button type="submit">Aplicar e recuperar</button> <button type="button" id="kt-cancel">Fechar</button></div><a href="./">Voltar ao jogo normal</a></form>';
+ dialog.innerHTML='<form><p id="kt-who"></p><p>O perfil DEV é separado da sua conta. Escolha outro herói no Lobby para treiná-lo.</p><div id="kt-inputs"></div><p>Magic Level aumenta o ataque e a mana de magos. Sword afeta lutadores e Distance afeta arqueiros. A cada 2 pontos, +1 de dano.</p><div><button type="submit">Aplicar e recuperar</button> <button type="button" id="kt-cancel">Fechar</button></div><a href="./">Voltar ao jogo normal</a></form>';
  
  const start=button('Treino',()=>{
   if(!gameReady())return;
@@ -730,7 +734,8 @@ function setup(){
  get('browse').onclick=()=>tab('shop');get('browse').textContent=dev?'Itens DEV':'Catálogo';get('forge').onclick=()=>tab('worn');
  get('status').onclick=()=>{if(shown(attributes)&&!attributes.folded)hide(attributes);else reveal(attributes)};
  attributes=widget('attributes','Atributos',{width:230,height:205,minW:187,minH:128});
- attributes.body.innerHTML='<b id="kt-hero"></b><div id="kt-stats"></div>';
+ attributes.body.innerHTML='<b id="kt-hero"></b><div id="kt-stats"></div><button id="kt-pericias">Skills do personagem</button>';
+ get('pericias').onclick=()=>window.abrirSkills();
  catalog=widget('catalog',dev?'Itens DEV':'Catálogo',{width:493,height:517,minW:287,minH:305});
  catalog.body.innerHTML=` <main><nav><button data-tab="bag">Mochila</button><button data-tab="shop">Catálogo</button><button data-tab="up">Para upar</button><button data-tab="sets">Conjuntos</button><button data-tab="worn">Forja</button></nav>
  <div id="kt-families" role="group" aria-label="Classes de equipamento"></div>
@@ -887,6 +892,7 @@ function drawList(reset=false){
     row.dataset.families=info.groups.join(' ')
    }
    if(!setPage)copy.append(el('div','kt-desc',statsLabel(i)));
+   if(i.requiresSkills)copy.append(el('small','kt-kind',Object.entries(i.requiresSkills).map(([k,n])=>Progressao.nomes[k]+' '+n).join(' · ')));
    if(why&&view!=='worn'&&(i.slot||i.pieces))copy.append(el('small','kt-why',why));
    if(up)copy.append(el('small','kt-can',worn?'Em uso · '+worn.name+' · '+statsLabel(worn):'Espaço livre'));
    if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(isOnline()?' · No mapa das Fronteiras':'')));
@@ -905,10 +911,10 @@ function drawList(reset=false){
      else if(idx!==-1&&i.slot)add('Equipar',()=>act('equip',idx),why,why);
      else if(i.source)add('Ver andar',()=>{closeAll();Frontier.showGuide(Frontier.regions.find(z=>z.list.some(a=>a.id===i.source))?.id)});
      else if((i.slot||i.id==='ferro-ritual'||(!isOnline()&&i.group==='Consumíveis'))&&!i.premium){
-       const blocked=!inTown()||p.gold<i.price||s.bag.length>=capacity(eq);
-       add(fmt(i.price)+' ouro',()=>act('buy',i.id),blocked,!inTown()?'Volte à vila':p.gold<i.price?'Ouro insuficiente':s.bag.length>=capacity(eq)?'Mochila cheia':'Comprar '+i.name)
+       const blocked=!inTown()||p.gold<i.price||s.bag.length>=capacity(eq)||p.level<i.level||(i.allowed?.length&&!i.allowed.includes(p.id));
+       add(fmt(i.price)+' ouro',()=>act('buy',i.id),blocked,!inTown()?'Volte à vila':p.level<i.level?'Exige nível '+i.level:i.allowed?.length&&!i.allowed.includes(p.id)?'Outra classe':p.gold<i.price?'Ouro insuficiente':s.bag.length>=capacity(eq)?'Mochila cheia':'Comprar '+i.name)
      }else add(i.premium?'Premium':i.group,()=>{},true);
-     if(isBag(i)&&(dev||idx!==-1||eq.bag===i.id))add(dev?'+ Bolsa':'Comprar · '+fmt(i.price),()=>act(dev?'devbag':'buy',i.id),!dev&&(!inTown()||p.gold<i.price||s.bag.length>=capacity(eq)))
+     if(isBag(i)&&(dev||idx!==-1||eq.bag===i.id))add(dev?'+ Bolsa':'Comprar · '+fmt(i.price),()=>act(dev?'devbag':'buy',i.id),!dev&&(!inTown()||p.gold<i.price||p.level<i.level||s.bag.length>=capacity(eq)))
    }else if(view==='bag'){
      if(isBag(i))add('Abrir',()=>showPack(bins[n].uid));
      if(i.slot)add(eq[i.slot]?'Trocar':'Equipar',()=>act('equip',n),why,why);
@@ -938,7 +944,7 @@ function refresh(force=false){
  const showing=[...windows.values()].some(w=>!w.external&&shown(w));
  if(!showing)return;
  if(!gameReady()){closeAll();return}
- const s=raw(),key=[p.id,p.level,p.gold,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment)].join('|');
+ const s=raw(),key=[p.id,p.level,p.gold,JSON.stringify(p.rpg?.skills),inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment)].join('|');
  if(!force&&last===key)return;last=key;tip.hidden=true;
  gearWin.badge.textContent='Nv. '+p.level;
  get('hero').textContent=p.c.name+' · Nv. '+p.level;

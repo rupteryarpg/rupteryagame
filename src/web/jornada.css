@@ -1,0 +1,62 @@
+#jr{padding:0;border:2px solid #af8447;outline:2px solid #211d17;box-shadow:0 12px 65px #0009,inset 0 0 0 2px #3c3423;width:min(500px,94vw);max-height:90dvh;background:#15211f;color:#f5ead3;font:14px/1.45 system-ui,sans-serif;color-scheme:dark}
+#jr[open]{display:flex;flex-direction:column}
+#jr [hidden]{display:none!important}
+#jr::backdrop{background:#080f1478}
+#jr header,#jr nav,#jr .jr-resumo,#jr .jr-acoes{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#jr header{padding:12px 18px 8px;background:linear-gradient(90deg,#2c3b2f,#19251f);border-bottom:1px solid #937846}
+#jr h2,#jr h3{font:700 22px Georgia,serif;letter-spacing:.25px;margin:3px 0 8px;color:#ffe2a1}
+#jr h2{font-size:26px;margin:0}
+#jr small{font:700 11px/1.5 monospace;letter-spacing:.85px;color:#a8d8bd}
+#jr nav{padding:12px 14px 0}
+#jr button,#jr select{font:600 13px system-ui;color:#f4dba7;border:1px solid #836941;border-radius:2px;background:#2d3126;padding:9px 10px;box-shadow:inset 0 0 0 1px #161b15;cursor:pointer}
+#jr nav button,#jr .jr-acoes button{flex:1}
+#jr button:disabled{opacity:.55;cursor:default}
+#jr button[aria-pressed=true],#jr button:enabled:hover,#jr-iniciar:enabled,#jr-cacar:enabled{background:#31574b;color:#f6f9dd;border-color:#91bf91}
+#jr #jr-sair{font:22px/1 Georgia;padding:5px 10px}
+#jr main{padding:12px 14px 16px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#88774d #18241f}
+#jr article,#jr details{border:1px solid #55553b;padding:14px;background:#101917;box-shadow:inset 0 0 0 2px #1c2c27}
+#jr article+article{margin-top:10px}
+#jr p{font-size:13px;margin:8px 0;color:#d1d6c4}
+#jr progress{width:100%;height:9px;display:block;background:#303b35;accent-color:#8dcc9f;border:none;border-radius:1px}
+#jr progress::-webkit-progress-bar{background:#303b35}
+#jr progress::-webkit-progress-value{background:linear-gradient(#a5db97,#5b9b76)}
+#jr .jr-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:18px}
+#jr .jr-grid div{display:flex;justify-content:space-between;border-bottom:1px solid #303932;color:#c2cbbd;padding:4px 0;font-size:13px}
+#jr b{color:#ffe6ab}
+#jr .jr-resumo{font-size:12px;margin:0 0 9px}
+#jr select{max-width:46%;font-size:12px}
+#jr details{padding:4px 10px;margin-bottom:5px}
+#jr summary{display:grid;grid-template-columns:58px 1fr 54px;align-items:center;gap:7px;cursor:pointer}
+#jr summary small{display:block;margin:2px 0 5px;letter-spacing:0}
+#jr summary strong{font:700 14px monospace;color:#9bcbac;text-align:right}
+#jr [data-grau="3"] strong{color:#ffca64}
+#jr summary progress{height:5px}
+#jr summary canvas{width:58px;height:58px}
+#jr details p{white-space:pre-line;border-top:1px solid #473e2a;padding:8px 0 0 6px}
+#jr canvas{image-rendering:pixelated}
+#jr .jr-campo{background:linear-gradient(#101917,#243730);border-bottom:1px solid #534f32;margin:-8px -8px 12px}
+#jr-modelo{display:block;width:min(100%,384px);margin:auto}
+#jr #jr-relato,#jr #jr-regra{color:#a5db97}
+#jr-cacar{width:100%}
+#rp-jornada{color:#ffe2a1}
+@media(max-width:460px),(max-height:520px){
+ #jr{font-size:13px;max-height:95dvh}
+ #jr header{padding:6px 12px}
+ #jr h2,#jr h3{font-size:19px}
+ #jr nav{padding:8px 9px 0}
+ #jr main{padding:8px 9px}
+ #jr article{padding:11px}
+ #jr button{font-size:12px;padding:8px 4px}
+ #jr p{font-size:12px}
+ #jr summary{grid-template-columns:50px 1fr 40px}
+ #jr summary canvas{width:50px;height:50px}
+ body.rp-moba .topright #rp-jornada{order:-3}
+}
+#jr-pericias{display:grid;gap:6px}
+#jr-pericias button{text-align:left;background:#1b2d26;border-color:#4d614c}
+#jr-pericias button:hover{background:#284538}
+#jr-pericias progress{margin:6px 0;height:6px}
+#jr-pericias span{float:right;font:12px monospace}
+#jr-pericias small{display:block;font:12px/1.4 system-ui;letter-spacing:0;color:#ccddcb}
+#jr #jr-escolha{margin-bottom:6px;padding:5px 7px}
+#kt-pericias{width:100%}
