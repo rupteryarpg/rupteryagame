@@ -26,8 +26,8 @@ function glyph(id,k){
  for(let i=0;i<13;i++)rect((i*13+5)%30,(i*7+9)%29,1,1,mid+'90');
  const holy=['ray','prayer','rose','dawn'].indexOf(type);
  if(holy>=0){const im=RPClerig.icons,ink=()=>{c.imageSmoothingEnabled=false;c.drawImage(im,holy*32,0,32,32,0,0,32,32)};if(im.complete&&im.naturalWidth)ink();else im.addEventListener('load',ink,{once:true});return el}
- const magia=window.RPMagos?.icone[type];
- if(magia){const im=RPMagos.icons,ink=()=>{el.width=el.height=48;c.imageSmoothingEnabled=false;c.drawImage(im,magia[0]*48,magia[1]*48,48,48,0,0,48,48)};if(im.complete&&im.naturalWidth)ink();else im.addEventListener('load',ink,{once:true});return el}
+ const magia=window.RPMagos?.icone(type);
+ if(magia){el.width=el.height=96;c.drawImage(magia,0,0);return el}
  if(type==='axe'){c.imageSmoothingEnabled=false;c.drawImage(imgs.dwarf.idle,70,24,25,29,3,1,26,30)}else if(type==='cry'){
   for(const d of [-1,1])for(let i=0;i<3;i++)for(let a=-.86;a<.87;a+=.06)rect(15+d*(5+4*i)*Math.cos(a),15+(5+4*i)*Math.sin(a),2,2,i?mid:hot);
   rect(14,6,3,12,hot);rect(14,21,3,3,hot)

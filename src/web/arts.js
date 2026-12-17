@@ -30,12 +30,12 @@ const book={
  r:S('Ruptura da terra',40,13,'Abre uma fissura em linha reta com a katana.','315% de dano · até 5 SQMs','line'),
  f:S('Lua partida',42,22,'Executa cinco cortes cruzados sobre a área do alvo, em um raio de 1,5 casa.','5 × 75% de dano · alcance de 3 SQMs','moon')},
  mage:{
- q:S('Lança de prisma',15,3.8,'Dispara uma lança de cristal. Ao acertar ela se parte, e duas lascas saltam para os monstros vizinhos.','205% do poder mágico · 60% em até 2 vizinhos · até 7 SQMs','a-lanca'),
- e:S('Passo astral',22,7,'O corpo se desfaz em fatias de luz e ressurge 2 casas atrás, com três prismas girando em volta.','−66% de dano recebido por 1,2 s','a-passo'),
- r:S('Jardim de cristal',40,13,'Cristais rompem o chão ao redor do alvo e prendem quem está no meio.','275% do poder mágico · lentidão por 2 s · raio de 3 SQMs','a-jardim'),
+ q:S('Lança de prisma',15,3.8,'Dispara uma lança de luz. Ao acertar ela se parte, e dois raios saltam para os monstros vizinhos.','205% do poder mágico · 60% em até 2 vizinhos · até 7 SQMs','a-lanca'),
+ e:S('Passo astral',22,7,'O corpo vira pontos de luz e ressurge 2 casas atrás, com três luzes girando em volta.','−66% de dano recebido por 1,2 s','a-passo'),
+ r:S('Chuva de estrelas',40,13,'Estrelas finas caem do céu ao redor do alvo e prendem quem está no meio.','275% do poder mágico · lentidão por 2 s · raio de 3 SQMs','a-chuva'),
  f:S('Rasgo no vazio',50,20,'Rasga o ar sobre o alvo. O vazio puxa os monstros próximos e fecha num estalo.','Puxa em até 3 SQMs por 1,5 s · 260% de dano em 1 SQM','a-rasgo')},
  pyro:{
- q:S('Cometa',15,3.8,'Arremessa uma rocha em chamas que explode no alvo e o deixa queimando.','175% do poder mágico · queima 15% por 3 vezes · até 7 SQMs','p-cometa'),
+ q:S('Cometa',15,3.8,'Arremessa uma bola de fogo que explode no alvo e o deixa queimando.','175% do poder mágico · queima 15% por 3 vezes · até 7 SQMs','p-cometa'),
  e:S('Passo de brasas',22,7,'Some num redemoinho de fogo, recua 2 casas e deixa o caminho em chamas.','−66% de dano recebido por 1,2 s · 30% de dano a cada 0,8 s no rastro','p-passo'),
  r:S('Sopro do dragão',40,13,'Baforada em leque na direção do alvo. Bom para quem vem em fila atrás de você.','275% do poder mágico · leque de 5 SQMs','p-sopro'),
  f:S('Voo da fênix',50,20,'Uma fênix se ergue, atravessa tudo em linha reta e deixa o chão queimando por 3 s.','320% de dano · faixa de 3 por 7 SQMs · 35% a cada 0,7 s no chão','p-fenix')},
@@ -91,11 +91,13 @@ function fx(key,o,life=.4,opt={}){
  if(effects.length>=150)effects.shift();
  effects.push({key,x:o.x,y:o.y,start:worldTime+(opt.delay||0),life,...opt})
 }
-function hit(v,n,stun=0){
+// Quem bate de perto usa os impactos de guerreiros-luz.js.
+const luz=id=>id==='glad'||id==='dwarf'||id==='cent'||id==='viking';
+function hit(v,n,stun=0,forca=1){
  if(!valid(v))return;
  damageMob(v,n);
  if(stun&&!v.dead){v.stun=Math.max(v.stun||0,worldTime+stun);v.bite=v.wind=null;v.pendingHit=0}
- fx('spark',v,.27,{tone:palette[p.id]})
+ if(luz(p.id))RPGuerreirosLuz.bate(p.id,v,forca,p);else fx('spark',v,.27,{tone:palette[p.id]})
 }
 function area(o,test,mult,stun=0,seen=null){
  const n=baseDamage()*mult;
@@ -105,19 +107,18 @@ function area(o,test,mult,stun=0,seen=null){
 }
 function guard(sec){p.guard=Math.max(p.guard||0,worldTime+sec)}
 function shout(o){
- if(p.id!=='glad'){fx('roar',o,.72,{tone:'gold'});fx('ring',o,.55,{tone:'gold',size:130})}
+ RPGuerreirosLuz.glad.e(p);
  guard(3);let count=0;
  for(const m of monsters){
   if(D(o,m)>5||!valid(m)||!clear(o,m)||window.RPWorld?.mirror(m))continue;
   m.aggro=true;m.nextPath=0;m.route=[];m.tauntUntil=worldTime+5;m.taunter=p;
   m.wind=m.bite=null;m.pendingHit=0;m.actionEnd=worldTime;
-  fx('alert',m,.84,{follow:m,delay:p.id==='glad'?.37:0});count++
+  later(.37,()=>{if(valid(m))RPGuerreirosLuz.glad.alvo(m)});fx('alert',m,.84,{follow:m,delay:.37});count++
  }
  float(p.x,p.y-55,'Provocação · '+count,'#ffd57a')
 }
 
- // Grid-space cone, eight possible headings. Each wave tests the same SQMs as the fissures.
- const fissures=[];
+ // Grid-space cone, eight possible headings. Each wave tests the same SQMs as the cracks.
  function insideFan(o,d,v,reach){
   const x=v.gx-o.gx,y=v.gy-o.gy,depth=x*d.dx+y*d.dy;
   return depth>0 && Math.max(Math.abs(x),Math.abs(y))<=reach && Math.abs(x*d.dy-y*d.dx)<=depth
@@ -134,22 +135,13 @@ function shout(o){
  function cleave(h){
   const o=point(p),d=h.dir||unit(o,h.m);
   if(!front(o,d,h.m))return;
-  hit(h.m,h.damage);
-  samVFX('spark',{x:h.m.x,y:h.m.y-16},d,.22,{scale:.54});
-  for(const v of monsters)if(v!==h.m&&valid(v)&&front(o,d,v)&&clear(o,v))hit(v,h.damage*.60)
- }
- function earthFloor(c){
-  for(const a of fissures){
-   const t=worldTime-a.born;
-   if(t<0||t>=a.life)continue;
-   const index=t<.17?Math.floor(7*t/.17):t<.57?7+Math.floor(5*(t-.17)/.40):12;
-   samFrame(c,'rift',index,a.x,a.y,a,{sx:a.len/96,sy:a.big?.88:.82,alpha:Math.min(a.big?.72:1,(a.life-t)/.82)})
-  }
+  hit(h.m,h.damage,0,.9);
+  for(const v of monsters)if(v!==h.m&&valid(v)&&front(o,d,v)&&clear(o,v))hit(v,h.damage*.60,0,.6)
  }
  function branch(o,e,big){
   const dx=e.x-o.x,dy=e.y-o.y,r=Math.hypot(dx,dy);
   if(r<10)return;
-  fissures.push({x:o.x+dx/r*9,y:o.y+dy/r*9,dx,dy,len:r-4,big,born:worldTime,life:big?3.25:1.85})
+  RPGuerreirosLuz.dwarf.racha(o.x+dx/r*9,o.y+dy/r*9,e.x,e.y,big)
  }
  function crack(o,d,n,big){
   const r=big?4:3,edge=[],cell=[];
@@ -171,11 +163,9 @@ function shout(o){
     // Stagger the ridges along the centre and the two outer edges.
     const i=e.gx-o.gx,j=e.gy-o.gy,dot=i*d.dx+j*d.dy,cross=Math.abs(i*d.dy-j*d.dx);
     if(cross===0||n>=3&&cross===dot)
-     RPOlympFX.emit('earth-spike',e.x,e.y+3,cross===0?.68:.49,{duration:.93,floor:true});
-    continue
+     RPOlympFX.emit('earth-spike',e.x,e.y+3,cross===0?.68:.49,{duration:.93,floor:true})
    }
-   samVFX('rocks',e,{dx:1,dy:0},big?.51:.37,{start:1,end:15,scale:big?.77:.56,mirror:false});
-   if(n===r)samVFX('dust',e,{dx:1,dy:0},.47,{scale:big?.71:.49})
+   RPGuerreirosLuz.dwarf.onda(e.x,e.y,d,big)
   }
   return cell
  }
@@ -190,18 +180,11 @@ function shout(o){
    p.pendingHit=null
   }
   const seen=new Set();
-  const sign=d.dx||1,base={dx:sign,dy:0};
   const land=samOffset(o,d,28);
-  if(big){
-   RPOlympFX.emit('weapon-charge-glint',o.x-10*sign,o.y-51,.82,{duration:.225,delay:.092})
-  }else{
-   const tip={x:land.x-sign*23,y:land.y-16};
-   later(.004,()=>samVFX('heavy',tip,base,(contact-.004)*8/3,{start:0,end:8,mirror:sign<0,scale:1.02}))
-  }
+  RPGuerreirosLuz.dwarf.golpe(o,d,big,contact);
   for(let n=1;n<=r;n++)later(contact+(n-1)*step,()=>{
    if(n===1){
-    if(big)RPOlympFX.emit('ground-slam',land.x,land.y,.9,{duration:.88});
-    else samVFX('burst',land,{dx:1,dy:0},.46,{end:14,scale:.62});
+    RPGuerreirosLuz.dwarf.chao(land.x,land.y,d,big);
     if(!visual)shake(big)
    }
    const wave=crack(o,d,n,big);
@@ -209,7 +192,7 @@ function shout(o){
    for(const v of monsters){
     if(!valid(v)||seen.has(v)||!wave.some(a=>same(a,v)))continue;
     seen.add(v);
-    hit(v,baseDamage()*(big?3.1:1.9),big?2:1.1);
+    hit(v,baseDamage()*(big?3.1:1.9),big?2:1.1,big?1.4:1.1);
     if(!v.dead){
      v.actionEnd=worldTime;
      v.route=[];v.nextPath=v.stun;
@@ -221,9 +204,8 @@ function shout(o){
  function bastion(o,d){
   dash(p,d.dx,d.dy,2);const end=point(p);RPBestiary.dash(p,o,end);
   guard(2);p.samLock=worldTime+.23;p.pendingHit=null;
-  samVFX('dust',o,{dx:d.dx||1,dy:0},.45,{scale:.73,mirror:d.dx<0});
+  RPGuerreirosLuz.dwarf.e(o,end,d);
   later(.2,()=>{
-   samVFX('burst',end,{dx:1,dy:0},.53,{scale:.82,end:15});
    area(end,m=>D(end,m)===1,1.35);
    let num=0;
    for(const v of monsters){
@@ -290,19 +272,20 @@ function cast(k){
    },fan?1.75:1.95,0,seen))
   }
  }else if(k==='q'){
-  if(id==='cent')fx('cut',o,.4,{tone,theta,size:90});
+  RPGuerreirosLuz[id].q(o,d);
   later(.18,()=>area(o,v=>front(o,d,v),id==='cent'?1.65:1.95,id==='cent'?1.3:0))
  }else if(id==='glad'&&k==='r'){
   dash(p,d.dx,d.dy,3);const end=point(p);if(D(o,end))p.fullRush={dx:o.x-end.x,dy:o.y-end.y};
-  later(.2,()=>area(end,v=>front(end,d,v),1.45,1.2))
+  RPGuerreirosLuz.glad.r(o,end,d);
+  later(.2,()=>{shake(false);area(end,v=>front(end,d,v),1.45,1.2)})
  }else if(k==='r'){
-  guard(id==='cent'?5:4);fx('shield',o,.76,{tone,follow:p});
-  if(id==='dwarf'){samVFX('rocks',o,{dx:1,dy:0},.63,{scale:.94});const heal=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12));p.hp+=heal;float(p.x,p.y-45,'+'+heal,'#86f6a3')}
+  guard(id==='cent'?5:4);RPGuerreirosLuz[id].r(p);if(id==='cent')fx('shield',o,.76,{tone,follow:p});
+  if(id==='dwarf'){const heal=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12));p.hp+=heal;float(p.x,p.y-45,'+'+heal,'#86f6a3')}
  }else if(id==='glad'){
-  for(let j=0;j<3;j++)later(j*.33,()=>{fx('spin',p,.36,{tone:'ice',follow:p,size:138});later(.14,()=>area(point(p),v=>radius(p,v,2),1.15))})
+  for(let j=0;j<3;j++)later(j*.33,()=>{RPGuerreirosLuz.glad.f(p,j);later(.14,()=>area(point(p),v=>radius(p,v,2),1.15))})
  }else if(id==='cent'){
   guard(3);const line=samCells(o,d,4,1);
-  for(const u of line.spine)fx('smash',u,.35,{tone,theta,delay:.08*D(o,u)});
+  RPGuerreirosLuz.cent.f(line.spine,d);
   later(.35,()=>area(o,v=>line.cells.some(a=>a.gx===v.gx&&a.gy===v.gy),3.2))
  }
  log(s.name+' utilizada.','good');return true
@@ -484,13 +467,12 @@ function draw(c){
 const update0=update;
 update=function(dt){update0(dt);tick()};
 function tick(){
- for(let i=fissures.length-1;i>=0;i--)if(worldTime>=fissures[i].born+fissures[i].life)fissures.splice(i,1);
  const due=events.filter(e=>worldTime>=e.t);
  events=events.filter(e=>worldTime<e.t&&e.owner===p);
  for(const e of due)if(e.owner===p&&!p.dead)e.fn();
  effects=effects.filter(e=>worldTime<e.start+e.life&&(!e.source||(!e.source.dead&&e.source.bite&&!(e.source.stun>worldTime))))
 };
-function reset(){fissures.length=0;events=[];effects=[];for(const m of monsters){m.taunter=null;m.tauntUntil=0;m.bite=null}}
+function reset(){events=[];effects=[];for(const m of monsters){m.taunter=null;m.tauntUntil=0;m.bite=null}}
 const choose=selectClass;selectClass=function(...args){reset();const v=choose(...args);tune();return v};
 window.addEventListener('rp-hunt-travel',reset);
 function basic(o,m){
@@ -503,14 +485,20 @@ function remote(k,o){
  if(o.id==='dwarf'){
   const d=o.facing||{dx:o.flip?-1:1,dy:0};
   if(k==='q'||k==='f')return splitEarth(center(Math.floor(o.x/32),Math.floor(o.y/32)),d,k==='f',true);
-  if(k==='r')return fx('shield',o,.74,{tone:'earth'});
-  if(k==='e')return samVFX('burst',o,{dx:1,dy:0},.56,{scale:.82});return
- }if(o.id==='glad'||o.id==='dwarf'&&k==='a')return;
+  if(k==='r')return RPGuerreirosLuz.dwarf.r(o);
+  if(k==='e')return RPGuerreirosLuz.dwarf.e({x:o.x-d.dx*64,y:o.y-d.dy*64},o,d);return
+ }
+ if(k==='a'&&o.id!=='cent'&&o.id!=='arch')return;
  const tone=palette[o.id],theta=o.flip?Math.PI:0;
- if(k==='e'&&['glad','cent'].includes(o.id))return fx('roar',o,.72,{tone});
- if(k==='f'&&o.id==='glad')for(let i=0;i<3;i++)fx('spin',o,.35,{tone,size:138,delay:i*.33});
- else if(o.id==='arch')fx(k==='f'?'seal':'arrow',o,.5,{tone,to:k==='f'?null:{x:o.x+Math.cos(theta)*160,y:o.y}});
+ if(k!=='a'&&(o.id==='glad'||o.id==='cent')){
+  const G=RPGuerreirosLuz,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
+  if(k==='e')return G.glad.e(o);if(k==='q')return G[o.id].q(o,d);
+  if(o.id==='glad'){if(k==='r')return G.glad.r({x:o.x-d.dx*96,y:o.y-d.dy*96},o,d);for(let i=0;i<3;i++)RPLuz.efeito({espera:i*.33,dur:.2,tick(){if(!this.foi){this.foi=1;G.glad.f(o,i)}}});return}
+  if(k==='r'){G.cent.r(o);return fx('shield',o,.74,{tone})}
+  const c=center(Math.floor(o.x/32),Math.floor(o.y/32));return G.cent.f([1,2,3,4].map(i=>center(c.gx+d.dx*i,c.gy+d.dy*i)),d)
+ }
+ if(o.id==='arch')fx(k==='f'?'seal':'arrow',o,.5,{tone,to:k==='f'?null:{x:o.x+Math.cos(theta)*160,y:o.y}});
  else fx(k==='f'?'quake':k==='r'?'shield':o.id==='dwarf'?'smash':'cut',o,.52,{tone,theta})
 }
-return {cleave,insideFan,earthFloor,tick,cast,custom,book,draw,front,npc,bait,basic,tune,clear,reset,remote,fx}
+return {cleave,insideFan,tick,cast,custom,book,draw,front,npc,bait,basic,tune,clear,reset,remote,fx}
 })();

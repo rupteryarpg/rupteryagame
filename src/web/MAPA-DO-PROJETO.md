@@ -15,7 +15,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Chefes de sala e Ecos | [salas.js](salas.js), [ecos.js](ecos.js) e [eco-painel.js](eco-painel.js) | [eco-itens.js](eco-itens.js) e [salas.sql](servidor/salas.sql) |
 | Criatura ou boss | [game.js](game.js) → `MOB_TYPES`, `RPBestiary`, `syncMaps` | [arts.js](arts.js) → `tune`, `npc` |
 | Itens, equipamento, loot ou mochila | [armory.js](armory.js) → `entries`, `starting`, `slots` | [rpg-system.js](rpg-system.js) → `equip`, `drop`, [inventory.js](inventory.js) |
-| Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |
+| Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [luz-fx.js](luz-fx.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |
 | Música, ataque, passos ou asas | [audio.js](audio.js) → `tracks`, `scene`, `cues`, `catalog` | [Ordem das amostras](audio-order.json) |
 | Login, multiplayer, grupo ou casas online | [world-online.js](world-online.js) → `signIn`, `join`, `rpc`, `partyRequest`, `rpHomes` | [world-profile.js](world-profile.js) → `rpAccount` |
 | Regras do servidor: XP, ouro, saque, loja, forja, dano | [autoridade.sql](servidor/autoridade.sql) → `jogo_command`, `premiar`, `registrar_usos`, `fazer_ficha` | [catalogo.sql](servidor/catalogo.sql), gerado por [gerar-catalogo.cjs](servidor/gerar-catalogo.cjs), e [habilidades.json](servidor/habilidades.json) |
@@ -34,7 +34,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Arqueiro · `arch` | Flecha perfurante | Salto para trás | Leque de flechas | Chuva de flechas |
 | Anão Guerreiro · `dwarf` | Fende-rocha | Avanço da forja | Pele de granito | Ruptura da montanha |
 | Samurai · `sam` | Iaijutsu duplo | Corrida veloz | Ruptura da terra | Lua partida |
-| Arcanista · `mage` | Lança de prisma | Passo astral | Jardim de cristal | Rasgo no vazio |
+| Arcanista · `mage` | Lança de prisma | Passo astral | Chuva de estrelas | Rasgo no vazio |
 | Pyromancer · `pyro` | Cometa | Passo de brasas | Sopro do dragão | Voo da fênix |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
 | Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
@@ -58,7 +58,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 3. Se a cadência mudar, sincronize o marcador `fx('seal', …)`, os atrasos de `fx('arrow', …)` e [audio.js](audio.js) → `cues.arch.f`. Confirme o ícone `rain` em [ability-ui.js](ability-ui.js) → `glyph`.
 4. Teste a 7 e 8 SQMs, com parede, mana insuficiente, recarga em andamento e mais de um alvo. Confira o texto no lobby e na barra. Em uma sessão de teste online, verifique a confirmação de morte e a recompensa apenas uma vez.
 
-Para mudar o desenho de um efeito do Arcanista ou do Pyromancer, edite [arte/magos.py](arte/magos.py), confira com `python3 arte/ver.py saida.png 2 p_fenix a_rasgo` e rode `python3 arte/magos.py`, que regrava `magos-art.js`. Cada classe tem um jeito próprio de desenhar: fogo por ruído, irregular e com fumaça; arcano em cristal facetado e vazio. Não use círculo no chão nem copie o desenho de outra classe. O som fica em `cues` de [audio.js](audio.js).
+Os efeitos de magos e guerreiros são partículas, sem folha pronta. [luz-fx.js](luz-fx.js) é o motor (`RPLuz`), no molde do PolyFX do jogo 3D: `P` solta um grão, `efeito` cuida do que dura, e `explosao`, `corte`, `impacto`, `raio`, `rachadura`, `poeira` e `pedras` são as peças prontas. Os desenhos ficam em [magos-luz.js](magos-luz.js) (fogo e arcano) e [guerreiros-luz.js](guerreiros-luz.js) (Cavaleiro em aço, Anão em pedra e brasa, Viking em trovão e fúria). Mudar o desenho ali não mexe em dano. Regras da casa: cada classe com a sua matéria, sem círculo no chão, miolo claro e pouco volume. O Samurai mantém os efeitos próprios. O som fica em `cues` de [audio.js](audio.js).
 
 ### Do comando à recompensa
 

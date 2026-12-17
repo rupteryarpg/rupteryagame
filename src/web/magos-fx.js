@@ -1,11 +1,8 @@
 // Arcanista e Pyromancer · o que cada habilidade faz e mostra.
-// A ficha (custo, recarga e texto) fica em arts.js → book. A arte vem de magos-art.js, gerada por arte/magos.py.
-// Cada classe tem linguagem própria: o fogo é irregular e fica no chão; o arcano é facetado, prende e puxa. Sem círculo no chão.
+// A ficha (custo, recarga e texto) fica em arts.js → book. Os desenhos ficam em magos-luz.js.
 window.RPMagos=(()=>{
 'use strict';
-for(const [k,a] of Object.entries(MAGOS)){OL.magic[k]=a;const im=OL.art[k]=new Image();im.src=a.src}
-const icons=new Image();icons.src=MAGOS_ICONES;
-const ICONE={'a-lanca':[1,0],'a-passo':[2,0],'a-jardim':[3,0],'a-rasgo':[4,0],'p-cometa':[1,1],'p-passo':[2,1],'p-sopro':[3,1],'p-fenix':[4,1]};
+const F=RPMagosLuz,L=RPLuz;
 const RULES={
  mage:{
   q:{solta:.2,mult:2.05,salto:.6,alcance:3},
@@ -21,7 +18,6 @@ const RULES={
  }
 };
 let jobs=[],chamas=[],rasgos=[],queimas=new Map(),tiros=[],dono=null;
-const emit=(n,x,y,s=1,o={})=>window.RPOlympFX.emit(n,x,y,s,o);
 const later=(t,fn)=>jobs.push({at:worldTime+t,hero:p,fn});
 const casa=o=>center(Math.floor(o.x/32),Math.floor(o.y/32)),chave=(x,y)=>x+','+y;
 const vale=m=>m&&!m.dead&&!m.passive&&!m.returning&&(!m.cfg.front||Frontier.locate(p)?.id===m.cfg.zone);
@@ -31,11 +27,11 @@ const rumo=o=>o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0
 const tamanho=m=>Math.max(.8,Math.min(1.7,(m.cfg?.bar||43)/46));
 
 // ───────────── desenhos, iguais para o próprio jogador e para os outros ─────────────
-function mao(o,forte){emit(o.id==='pyro'?'pyro-mao':'arc-mao',o.x+(o.flip?-1:1)*15,o.y-24,forte?1:.66,{duration:forte?.4:.3})}
-function impacto(id,x,y,forte,delay=0){
- if(id==='pyro')emit('pyro-explosao',x,y+(forte?10:5),forte?1:.42,{duration:forte?.9:.5,delay});
- else emit('arc-quebra',x,y,forte?1:.46,{duration:forte?.66:.42,delay})
-}
+const fogoso=o=>o.id==='pyro';
+function mao(o,forte){const x=o.x+(o.flip?-1:1)*15,y=o.y-25;fogoso(o)?F.maoFogo(x,y,forte):F.maoArcano(x,y,forte)}
+function impacto(id,x,y,forte,delay=0,ang=null){(id==='pyro'?F.impactoFogo:F.impactoArcano)(x,y,forte,delay,ang)}
+// Cabeça e cauda do tiro: um passo por quadro, na posição de agora.
+function voa(id,s,ang,forte,dt){const k=forte?1.5:1;s.fase=(s.fase||0)+dt*44;(id==='pyro'?F.bolaFogo:F.setaArcana)(s.x,s.y,ang,k,dt,s.fase)}
 // Casas do voo: três de largura, até a primeira parede.
 function faixa(o,d,n){
  const passos=[],vistas=new Set([chave(o.gx,o.gy)]);
@@ -48,55 +44,38 @@ function faixa(o,d,n){
  return passos
 }
 function fenix(o,passos,d){
- const r=RULES.pyro.f,n=passos.length,ang=Math.atan2(d.dy,d.dx),passo=.06*(d.dx&&d.dy?1.35:1);
- // Ergue-se sobre o mago e mergulha na direção do alvo.
- emit('pyro-fenix',o.x,o.y-14,.6,{to:{x:o.x,y:o.y-64},duration:r.solta+.04,angle:-Math.PI/2,ritmo:62});
- const fim={x:o.x+d.dx*32*(n+1.2),y:o.y+d.dy*32*(n+1.2)-18};
- emit('pyro-fenix',o.x,o.y-22,1,{to:fim,delay:r.solta,duration:passo*(n+1.2),angle:ang,ritmo:50});
- impacto('pyro',fim.x-d.dx*30,fim.y-d.dy*30,true,r.solta+passo*(n+.4));
+ const r=RULES.pyro.f,n=passos.length,passo=.06*(d.dx&&d.dy?1.35:1);
+ F.fenix(o,d,n,r.solta,passo);
  // Nem toda casa ganha chama do mesmo tamanho: o rastro fica falhado, como queimada.
- const todas=passos.flatMap((l,i)=>l.map((c,n)=>[c,i,n])).sort((a,b)=>a[0].y-b[0].y);
- for(const [c,i,n] of todas){const k=(c.gx*11+c.gy*5+n)%7;if(k<2&&n)continue;fogo(c,r.solta+passo*(i+.6)+k*.03,r.vida-k*.12,n?.34+k*.075:1.02-i%3*.14,(k-3)*3)}
+ for(const [i,linha] of passos.entries())linha.forEach((c,q)=>{
+  const k=(c.gx*11+c.gy*5+q)%7;if(k<2&&q)return;
+  F.fogueira(c.x+k*2-6,c.y+10,r.solta+passo*(i+.6)+k*.03,r.vida-k*.12,q?.42+k*.06:.9-i%3*.1)
+ });
  return passo
 }
-const fogo=(c,delay,vida,escala,desvio=0)=>{const k=(c.gx*7+c.gy*13)%10;emit('pyro-lingua',c.x+(k-4.5)*1.3+desvio,c.y+12-desvio*.7,escala||.74+k*.045,{delay,life:vida,ritmo:75,fase:k})};
-// Posições dos cristais em volta do alvo. Fixas, para todos verem o mesmo jardim.
-const JARDIM=[[0,0,1.02],[-1,-1,.78],[2,-1,.70],[-2,1,.72],[1,1,.86],[0,-2,.62],[3,0,.52],[-3,0,.55],[0,2,.74],[2,2,.58],[-2,-2,.5],[-1,3,.5],[1,-3,.46]];
-function jardim(at){
- const g=casa(at),r=RULES.mage.r;
- for(const [x,y,s] of [...JARDIM].sort((a,b)=>a[1]-b[1])){
-  const c=center(g.gx+x,g.gy+y);if(!walkable(c.gx,c.gy))continue;
-  emit((x+y*3)%2?'arc-espinho-b':'arc-espinho-a',c.x,c.y+9,s,{delay:r.solta+.055*Math.hypot(x,y),duration:1.16})
- }
+const brasas=(c,espera,vida)=>F.fogueira(c.x,c.y+10,espera,vida,.9);
+// Onde as estrelas caem. Fixo, para todos verem a mesma chuva; a primeira é a do alvo.
+const CEU=[[0,0],[-1,-1],[2,-1],[-2,1],[1,1],[0,-2],[3,0],[-3,0],[0,2],[2,2],[-2,-2],[-1,3],[1,-3],[2,0],[-1,1]];
+function chuva(at){
+ const g=casa(at);F.chuvaEstelar(CEU.map(([x,y])=>center(g.gx+x,g.gy+y)).filter(c=>walkable(c.gx,c.gy)),RULES.mage.r.solta+.1)
 }
-function rasgo(at){const r=RULES.mage.f;emit('arc-rasgo',at.x,at.y+8,1,{duration:r.vida});emit('arc-fecha',at.x,at.y-28,1,{delay:r.vida-.04,duration:.55})}
-function passoAstral(de,o,meu){
- emit('arc-some',de.x,de.y+3,1,{duration:.5});
- for(let i=0;i<4;i++)emit('arc-runa',de.x+(o.x-de.x)*(i+.5)/4+(i%2?5:-5),de.y+(o.y-de.y)*(i+.5)/4-14-i%3*7,1,{delay:.04*i,duration:.62});
- const f={x:0,y:3,follow:o,local:meu};emit('arc-surge',f.x,f.y,1,{...f,delay:.04,duration:.4});
- for(const lado of ['tras','frente'])emit('arc-guarda-'+lado,0,-2,1,{follow:o,local:meu,floor:lado==='tras',delay:.22,life:RULES.mage.e.guarda-.1,ritmo:70})
-}
+const rasgo=at=>F.rasgo(at.x,at.y,RULES.mage.f.vida);
 // Só o visual: usado para os outros jogadores.
 function show(k,o){
- const d=rumo(o),fogoso=o.id==='pyro',g={...casa(o),x:o.x,y:o.y},at={x:o.x+d.dx*128,y:o.y+d.dy*128};
+ const d=rumo(o),g={...casa(o),x:o.x,y:o.y},at={x:o.x+d.dx*128,y:o.y+d.dy*128};
  if(k==='a'||k==='q'){
-  const n=k==='q'?5:3,to={x:o.x+d.dx*32*n,y:o.y+d.dy*32*n-21},t=n*32/340;mao(o,k==='q');
-  emit(fogoso?(k==='q'?'pyro-cometa':'pyro-brasa'):k==='q'?'arc-lanca':'arc-estilhaco',o.x,o.y-21,k==='q'?.86:.9,{to,delay:.14,duration:t,angle:Math.atan2(d.dy,d.dx)});
-  impacto(o.id,to.x,to.y,k==='q',.14+t)
- }else if(k==='e'){if(fogoso){emit('pyro-jato',o.x,o.y+5,.9,{duration:.78});fogo(casa(o),.1,2)}else passoAstral(o,o,false)}
- else if(k==='r'){mao(o,true);if(fogoso)sopro(o,d);else jardim(at)}
- else if(k==='f'){mao(o,true);if(fogoso)fenix(o,faixa(g,d,RULES.pyro.f.alcance),d);else rasgo(at)}
-}
-function sopro(o,d){
- const diag=d.dx&&d.dy?1.3:1;
- emit('pyro-sopro',o.x+d.dx*12,o.y-16+d.dy*8,diag,{delay:RULES.pyro.r.solta-.05,duration:.95,angle:Math.atan2(d.dy,d.dx)})
+  const forte=k==='q',n=forte?5:3,de={x:o.x,y:o.y-21},to={x:o.x+d.dx*32*n,y:o.y+d.dy*32*n-21},ang=Math.atan2(d.dy,d.dx),id=o.id,s={...de};mao(o,forte);
+  L.efeito({espera:.14,dur:n*32*(d.dx&&d.dy?1.41:1)/340,tick(u,dt){s.x=de.x+(to.x-de.x)*u;s.y=de.y+(to.y-de.y)*u;voa(id,s,ang,forte,dt)},fim(){impacto(id,to.x,to.y,forte,0,ang)}})
+ }else if(k==='e'){if(fogoso(o)){F.jato(o.x,o.y+5,1);brasas(casa(o),.1,2)}else F.passoAstral({x:o.x-d.dx*64,y:o.y-d.dy*64},o)}
+ else if(k==='r'){mao(o,true);fogoso(o)?F.sopro(o.x,o.y,d,RULES.pyro.r.solta-.05):chuva(at)}
+ else if(k==='f'){mao(o,true);fogoso(o)?fenix(o,faixa(g,d,RULES.pyro.f.alcance),d):rasgo(at)}
 }
 // ───────────── efeitos nos monstros ─────────────
 function queimar(m){
  const r=RULES.pyro.q;queimas.set(m,{faltam:r.vezes,next:worldTime+.9});
- emit('pyro-queima',0,4,tamanho(m),{follow:m,life:r.vezes*.9+.1,ritmo:80})
+ F.arde(m,r.vezes*.9+.1,tamanho(m))
 }
-function prender(m,seg){m.lentoAte=Math.max(m.lentoAte||0,worldTime+seg);emit('arc-runa',0,-(m.cfg?.bar||43)-9,1,{follow:m,life:seg,ritmo:90})}
+function prender(m,seg){m.lentoAte=Math.max(m.lentoAte||0,worldTime+seg);F.preso(m,seg,m.cfg?.bar||43)}
 const lento=o=>o!==p&&o.lentoAte>worldTime;
 function puxar(z){
  for(const m of monsters){
@@ -115,21 +94,20 @@ function cast(k,m,d){
  }
  if(k==='e'){
   dash(p,-d.dx,-d.dy,r.casas);p.guard=Math.max(p.guard||0,worldTime+r.guarda);
-  if(id==='mage'){passoAstral(de,p,true);return}
+  if(id==='mage'){F.passoAstral(de,p);return}
   const cells=[];for(let x=o.gx,y=o.gy;;x=x-d.dx,y=y-d.dy){cells.push(center(x,y));if(x===p.gx&&y===p.gy||cells.length>r.casas)break}
   if(cells.length>1)cells.pop();// a casa de chegada fica livre para o mago
-  emit('pyro-jato',de.x,de.y+5,1,{duration:.78});emit('pyro-jato',0,5,.62,{follow:p,local:true,duration:.5});emit('pyro-queima',0,6,1.2,{follow:p,local:true,delay:.3,life:r.guarda-.1,ritmo:80});
-  for(const c of cells)fogo(c,.06,r.vida);
+  F.jato(de.x,de.y+5,1.1);F.arde(p,r.guarda,.9);for(const c of cells)brasas(c,.06,r.vida);
   chamas.push({cells:new Set(cells.map(c=>chave(c.gx,c.gy))),next:worldTime+.15,end:worldTime+r.vida,passo:r.passo,mult:r.mult});return
  }
  if(id==='mage'&&k==='r'){
-  const c=casa(m);jardim(c);
+  const c=casa(m);chuva(c);
   later(r.solta+.1,()=>{treme(1.6);for(const v of monsters)if(vale(v)&&Math.hypot(v.gx-c.gx,v.gy-c.gy)<=r.raio+.2&&RPCombat.clear(c,v)){ferir(v,r.mult);if(!v.dead)prender(v,r.lento)}});return
  }
  if(id==='mage'){const c=casa(m);rasgo(c);rasgos.push({...c,next:worldTime+.25,end:worldTime+r.vida});return}
  if(k==='r'){
-  sopro(p,d);const alvos=monsters.filter(v=>vale(v)&&RPCombat.insideFan(o,d,v,r.alcance)&&RPCombat.clear(o,v));
-  for(const v of alvos)later(r.solta+.05*tileDistance(o,v),()=>{if(vale(v)){ferir(v,r.mult);if(!v.dead)emit('pyro-queima',0,4,tamanho(v),{follow:v,life:.8,ritmo:80})}});return
+  F.sopro(p.x,p.y,d,r.solta-.05);const alvos=monsters.filter(v=>vale(v)&&RPCombat.insideFan(o,d,v,r.alcance)&&RPCombat.clear(o,v));
+  for(const v of alvos)later(r.solta+.05*tileDistance(o,v),()=>{if(vale(v)){ferir(v,r.mult);if(!v.dead)F.arde(v,.8,tamanho(v))}});return
  }
  const passos=faixa(o,d,r.alcance),passo=fenix(p,passos,d),feridos=new Set();
  passos.forEach((linha,i)=>later(r.solta+passo*(i+.6),()=>{
@@ -145,12 +123,12 @@ function acertou(s){
  const r=RULES.mage.q,o={...casa(m),x:m.x,y:m.y};
  const perto=monsters.filter(v=>v!==m&&vale(v)&&tileDistance(o,v)<=r.alcance&&RPCombat.clear(o,v)).sort((a,b)=>tileDistance(o,a)-tileDistance(o,b)).slice(0,2);
  for(const v of perto){
-  const dx=v.x-m.x,dy=v.y-m.y,t=Math.max(.07,Math.hypot(dx,dy)/380);
-  emit('arc-estilhaco',m.x,m.y-22,1,{to:{x:v.x,y:v.y-22},duration:t,angle:Math.atan2(dy,dx)});
+  const t=.07;
+  F.fioArcano({x:m.x,y:m.y-20},{x:v.x,y:v.y-20});
   later(t,()=>{if(vale(v)){ferir(v,r.salto);impacto('mage',v.x,v.y-20,false)}})
  }
 }
-function clear(){jobs=[];chamas=[];rasgos=[];queimas.clear();tiros=[]}
+function clear(){L.limpa();jobs=[];chamas=[];rasgos=[];queimas.clear();tiros=[]}
 function tick(){
  if(dono!==p){dono=p;clear();return}
  if(p.id!=='mage'&&p.id!=='pyro')return;
@@ -167,8 +145,25 @@ function tick(){
  }
  rasgos=rasgos.filter(z=>!z.fim)
 }
-const up=update;update=function(dt){up(dt);if(p)tick()};
+const up=update;update=function(dt){up(dt);if(!p)return;tick();if(p.id==='mage'||p.id==='pyro')for(const s of shots)if(!s.done)voa(p.id,s,s.angle||0,s.rpQ,dt)};
 const anda=advance;advance=function(o,dt){return anda(o,o&&lento(o)?dt*.45:dt)};
 window.addEventListener('rp-hunt-travel',clear);
-return {cast,show,mao,impacto,clear,icons,icone:ICONE,rules:RULES,estado:()=>({chamas:chamas.length,rasgos:rasgos.length,queimas:queimas.size})}
+// Ícones: cada um é a própria habilidade, fotografada no melhor quadro.
+const FOTO={
+ 'a-lanca':[.1,()=>(t,dt)=>F.setaArcana(48+t*200,48-t*200,-Math.PI/4,1.9,dt,t*44)],
+ 'a-passo':[.3,()=>F.passoAstral({x:84,y:88},{x:34,y:88,flip:false})],
+ 'a-chuva':[.3,()=>{F.chuvaEstelar([{x:50,y:72},{x:20,y:44},{x:80,y:34},{x:78,y:88}],.22)}],
+ 'a-rasgo':[.5,()=>F.rasgo(48,78,1.5)],
+ 'p-cometa':[.16,()=>(t,dt)=>F.bolaFogo(20+t*300,76-t*300,-Math.PI/4,2.5,dt)],
+ 'p-passo':[.5,()=>{F.fogueira(26,84,0,3,1.5);F.fogueira(58,76,0,3,1.7);F.fogueira(82,90,0,3,1.2)}],
+ 'p-sopro':[.36,()=>F.sopro(-4,108,{dx:.72,dy:-.6})],
+ 'p-fenix':[.02,x=>{L.efeito({dur:1,pinta(b,l,u,t,m){m(46,50,60);F.ave(b,l,44,52,-Math.PI/4,.98,.8)}})}]
+};
+const fotos={};
+function icone(tipo){
+ if(!FOTO[tipo])return null;if(fotos[tipo])return fotos[tipo];
+ const [t,cena]=FOTO[tipo],roxo=tipo[0]==='a';
+ return fotos[tipo]=L.retrato(96,96,t,x=>{const g=x.createRadialGradient(48,52,4,48,48,70);g.addColorStop(0,roxo?'#2c1c5c':'#4a1a14');g.addColorStop(1,roxo?'#0c0a22':'#160809');x.fillStyle=g;x.fillRect(0,0,96,96);return cena(x)})
+}
+return {cast,show,mao,impacto,clear,icone,rules:RULES,estado:()=>({chamas:chamas.length,rasgos:rasgos.length,queimas:queimas.size})}
 })();

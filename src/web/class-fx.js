@@ -42,14 +42,15 @@ function drawPx(c,e,now){
   spriteFx(c,e.sheet,f,x,y,e.scale);c.restore()
  }else spriteFx(c,e.sheet,f,x,y,e.scale,e.angle)
 }
-const TIRO={clerig:['holy-lance','holy-lance',1,.67],pyro:['pyro-cometa','pyro-brasa',.86,.92],mage:['arc-lanca','arc-estilhaco',.86,.95]};
+const TIRO={clerig:['holy-lance','holy-lance',1,.67]};
 function drawProjectile(c,s,id){
+ if(!TIRO[id])return;// os magos soltam o próprio rastro em magos-fx.js
  const t=TIRO[id],name=t[s.rpQ?0:1],a=OL.magic[name];
  spriteFx(c,name,Math.floor(s.life*1000/a.ms)%a.n,0,0,t[s.rpQ?2:3])
 }
-function impact(id,x,y,big){
+function impact(id,x,y,big,ang=0){
  if(id==='clerig')return emit('holy-hit',x,y,big?.95:.55,{duration:big?.62:.44});
- RPMagos.impacto(id,x,y,big)
+ RPMagos.impacto(id,x,y,big,0,ang)
 }
 
 window.RPOlympFX={emit,sprite:spriteFx};
@@ -68,16 +69,18 @@ function trackShots(){
  if(!p||!isCaster(p.id)){live.clear();return}
  const now=new Set(shots);
  for(const s of shots)if(!live.has(s))live.set(s,p.id);
- for(const [s,id] of live)if(!now.has(s)){live.delete(s);impact(id,s.tx,s.ty,!!s.rpQ,0,s.angle||0)}
+ for(const [s,id] of live)if(!now.has(s)){live.delete(s);impact(id,s.tx,s.ty,!!s.rpQ,s.angle||0)}
 }
-const air=samAirFX;samAirFX=function(c){air(c);trackShots();const now=clock();effects=effects.filter(a=>worldTime<a.start+a.duration);for(const a of effects){const t=(worldTime-a.start)/a.duration;if(t<0||t>=1)continue;const x=a.projectile?a.x+(a.to.x-a.x)*t:a.x,y=a.projectile?a.y+(a.to.y-a.y)*t:a.y;legacyFrame(c,a.kind,a.id,a.projectile?3:Math.floor(t*sheets[a.kind].n),x,y,a.size)}fx=fx.filter(e=>now<e.until);for(const e of fx)if(e.layer==='air')drawPx(c,e,now)};
-if(typeof samGroundFX==='function'){const ground=samGroundFX;samGroundFX=function(c){ground(c);const now=clock();for(const e of fx)if(e.layer==='floor')drawPx(c,e,now)}}
+const air=samAirFX;samAirFX=function(c){air(c);trackShots();const now=clock();effects=effects.filter(a=>worldTime<a.start+a.duration);for(const a of effects){const t=(worldTime-a.start)/a.duration;if(t<0||t>=1)continue;const x=a.projectile?a.x+(a.to.x-a.x)*t:a.x,y=a.projectile?a.y+(a.to.y-a.y)*t:a.y;legacyFrame(c,a.kind,a.id,a.projectile?3:Math.floor(t*sheets[a.kind].n),x,y,a.size)}fx=fx.filter(e=>now<e.until);for(const e of fx)if(e.layer==='air')drawPx(c,e,now);RPLuz.desenha(c,'ar')};
+if(typeof samGroundFX==='function'){const ground=samGroundFX;samGroundFX=function(c){ground(c);const now=clock();for(const e of fx)if(e.layer==='floor')drawPx(c,e,now);RPLuz.desenha(c,'chao')}}
 if(!window.rpAlphaTick){
  const a=attack;attack=function(){const ok=a();if(ok&&p&&(p.id==='mage'||p.id==='pyro'))RPMagos.mao(p,false);return ok};
 }
 // @include clerig-art.js
 // @include clerig-fx.js
-// @include magos-art.js
+// @include luz-fx.js
+// @include guerreiros-luz.js
+// @include magos-luz.js
 // @include magos-fx.js
 const oldSelect=selectClass;selectClass=function(i,announce){effects=[];fx=[];live.clear();return oldSelect(i,announce)};
 window.RPClassFX={clear(){effects=[];fx=[];live.clear()},teleport(x,y){emit('teleport-in',x,y,1.12,{duration:.62})},cast,drawProjectile,available,ready:()=>Object.values(sheets).every(x=>x.im.complete&&x.im.naturalWidth>0),count:()=>effects.length+fx.length};
