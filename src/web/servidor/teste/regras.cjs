@@ -125,8 +125,15 @@ caso('mercado: anunciar cobra 2%, outro jogador compra, o vendedor recebe; cance
  assert.equal((await c.jogo('mercado_cancelar',{id:id2})).erro,'oferta_acabou');r=await a.jogo('mercado_cancelar',{id:id2});assert.deepEqual(r.heroi.bag,['chifre-de-satiro']);assert.equal(r.heroi.gold,5399)
  assert.equal((await a.jogo('mercado_anunciar',{posicao:0,item:'chifre-de-satiro',preco:0})).erro,'preco_invalido')
  assert.equal((await b.sql(`select count(*)::int n from ${P}mercado`))[0].n,2)
- // qualquer item pode ser anunciado, inclusive peça forjada e peça com marca de Poeira (a marca não acompanha a venda)
- const d=await entrar('glad',{gold:100,bag:['espada-da-vigilia~3'],starKeys:{bag:{0:'marca-de-teste'}}});r=await d.jogo('mercado_anunciar',{posicao:0,item:'espada-da-vigilia~3',preco:50});assert.equal(r.erro,undefined);assert.deepEqual(r.heroi.bag,[])
+ // peça com marca de Poeira: a marca sai da carteira de quem vende e entra na de quem compra
+ const d=await entrar('glad',{gold:100,bag:[]})
+ await b.sql(`insert into ${P}star_wallets(owner_id,hero,marks,revision) values($1,'glad','{"abcdef0123456789abcdef01":{"piece":"espada-da-vigilia","slot":"weapon","choice":"power"}}',1)`,[d.id])
+ await mudar(d,'glad',{bag:['espada-da-vigilia~3'],starKeys:{equipment:{},bag:{0:'abcdef0123456789abcdef01'}}})
+ r=await d.jogo('mercado_anunciar',{posicao:0,item:'espada-da-vigilia~3',preco:50});assert.deepEqual(r.heroi.bag,[]);const id3=r.detalhe.ofertas.find(o=>o[1]==='espada-da-vigilia~3')
+ assert.equal(id3[5],'power');assert.deepEqual((await b.sql(`select marks from ${P}star_wallets where owner_id=$1`,[d.id]))[0].marks,{})
+ r=await c.jogo('mercado_comprar',{id:id3[0]});assert(r.heroi.bag.includes('espada-da-vigilia~3'))
+ assert.equal((await b.sql(`select marks->'abcdef0123456789abcdef01'->>'choice' m from ${P}star_wallets where owner_id=$1 and hero='arch'`,[c.id]))[0].m,'power')
+ assert.equal(r.heroi.starKeys.bag[String(r.heroi.bag.indexOf('espada-da-vigilia~3'))],'abcdef0123456789abcdef01')
 })
 caso('morte custa XP acima do nível 10; a bênção reduz de 10% para 2% e é gasta; pode descer de nível',async()=>{
  // nível 20 pede 17 200 de XP: 10% = 1 720, 2% = 344

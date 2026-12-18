@@ -23,7 +23,8 @@ create table if not exists rp_pixel_private.cat_criaturas(
 create table if not exists rp_pixel_private.mercado(id bigint generated always as identity primary key,
   vendedor uuid not null references auth.users(id) on delete cascade, nome text not null, item text not null,
   preco bigint not null check(preco between 1 and 100000000), criado timestamptz not null default now(),
-  vendido timestamptz, comprador uuid, recebido boolean not null default false);
+  vendido timestamptz, comprador uuid, recebido boolean not null default false,
+  marca text, marca_dados jsonb); -- marca de Poeira Estelar da peça: sai da carteira de quem vende e entra na de quem compra
 create index if not exists mercado_ativos on rp_pixel_private.mercado(item,preco) where vendido is null;
 alter table rp_pixel_private.mercado enable row level security;
 revoke all on rp_pixel_private.mercado from public,anon,authenticated,service_role;
@@ -647,7 +648,12 @@ begin
       elsif (c->>'gold')::bigint<golpe then erro:='sem_ouro';
       else
         b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n);c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-golpe);
-        insert into rp_pixel_private.mercado(vendedor,nome,item,preco) values(me,left(coalesce(nullif(conta.data->>'nick',''),'Aventureiro'),24),i.id,total::bigint);
+        -- a marca de Poeira acompanha a peça: sai da carteira deste herói e fica guardada no anúncio
+        insert into rp_pixel_private.mercado(vendedor,nome,item,preco,marca,marca_dados) values(me,left(coalesce(nullif(conta.data->>'nick',''),'Aventureiro'),24),i.id,total::bigint,
+          x->>1,(select w.marks->(x->>1) from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch));
+        if x->>1 is not null then
+          update rp_pixel_private.star_wallets w set marks=w.marks-(x->>1),active_tag=nullif(w.active_tag,x->>1),revision=w.revision+1 where w.owner_id=me and w.hero=ch and w.marks ? (x->>1);
+        end if;
         detalhe:=jsonb_build_object('anunciou',i.id,'preco',total,'taxa',golpe);
       end if;
     elsif op='mercado_comprar' then
@@ -657,7 +663,12 @@ begin
       elsif (c->>'gold')::bigint<oferta.preco then erro:='sem_ouro';
       elsif jsonb_array_length(b->'bolsa')>=(f->>'espacos')::int then erro:='cheia';
       else
-        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,null)));c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-oferta.preco);
+        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,case when oferta.marca_dados is not null then oferta.marca end)));
+        if oferta.marca_dados is not null then
+          insert into rp_pixel_private.star_wallets(owner_id,hero,marks,revision) values(me,ch,jsonb_build_object(oferta.marca,oferta.marca_dados),1)
+            on conflict (owner_id,hero) do update set marks=rp_pixel_private.star_wallets.marks||excluded.marks,revision=rp_pixel_private.star_wallets.revision+1;
+        end if;
+        c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-oferta.preco);
         update rp_pixel_private.mercado o set vendido=clock_timestamp(),comprador=me where o.id=oferta.id;
         detalhe:=jsonb_build_object('comprou',oferta.item,'preco',oferta.preco,'oferta',oferta.id);
       end if;
@@ -667,7 +678,11 @@ begin
       if oferta.id is null then erro:='oferta_acabou';
       elsif jsonb_array_length(b->'bolsa')>=(f->>'espacos')::int then erro:='cheia';
       else
-        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,null)));
+        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,case when oferta.marca_dados is not null then oferta.marca end)));
+        if oferta.marca_dados is not null then
+          insert into rp_pixel_private.star_wallets(owner_id,hero,marks,revision) values(me,ch,jsonb_build_object(oferta.marca,oferta.marca_dados),1)
+            on conflict (owner_id,hero) do update set marks=rp_pixel_private.star_wallets.marks||excluded.marks,revision=rp_pixel_private.star_wallets.revision+1;
+        end if;
         update rp_pixel_private.mercado o set vendido=clock_timestamp(),comprador=me,recebido=true where o.id=oferta.id;
         detalhe:=jsonb_build_object('cancelou',oferta.item,'oferta',oferta.id);
       end if;
@@ -680,7 +695,7 @@ begin
     end if;
     if erro is null then
       detalhe:=coalesce(detalhe,'{}')||jsonb_build_object(
-        'ofertas',(select coalesce(jsonb_agg(jsonb_build_array(o.id,o.item,o.preco,o.nome,o.vendedor=me) order by o.item,o.preco,o.id),'[]')
+        'ofertas',(select coalesce(jsonb_agg(jsonb_build_array(o.id,o.item,o.preco,o.nome,o.vendedor=me,o.marca_dados->>'choice') order by o.item,o.preco,o.id),'[]')
           from (select * from rp_pixel_private.mercado q where q.vendido is null order by q.criado desc limit 300) o),
         'receber',(select coalesce(sum(o.preco),0) from rp_pixel_private.mercado o where o.vendedor=me and o.vendido is not null and not o.recebido));
     end if;
