@@ -242,7 +242,7 @@ caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, mor
  const antes=j.trafego.length
  await p.evaluate(()=>Frontier.go(11));await zona(11);await p.waitForTimeout(600)
  const h=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {nome:z.name,nivel:z.level,tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,elites:ms.filter(m=>m.cfg.elite).length,volta:z.links.some(l=>l[2]==='inicial')}})
- assert.deepEqual(h,{nome:'Cemitério das Ratazanas',nivel:'1–10',tipos:'w_rat,w_rat_gigante',n:36,elites:0,volta:true})
+ assert.deepEqual(h,{nome:'Catacumbas de Morvane',nivel:'1–10',tipos:'w_rat,w_rat_gigante',n:36,elites:0,volta:true})
  // reflexo: a ratazana passa a devolver 300% do dano de perfuração; o tiro tira vida de quem atirou
  const r=await p.evaluate(async()=>{const t=rupteryaRPG.monsterTypes.w_rat;t.reflete={pierce:300};p.hp=p.maxhp;
   const m=__perto('w_rat');p.immune=0;damageMob(m,baseDamage());const perdeu=p.maxhp-p.hp;delete t.reflete;p.hp=p.maxhp;damageMob(m,baseDamage());return {perdeu,semReflexo:p.maxhp-p.hp}})

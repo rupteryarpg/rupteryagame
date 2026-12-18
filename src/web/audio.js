@@ -2,10 +2,10 @@
 (()=>{
 'use strict';
 const tracks=[
- ['cidade','Praça da Fonte','Guardei teu lugar',0],
- ['floresta','Arredores','Onde a pedra floresce',10.667],
+ ['cidade','Elarion','Guardei teu lugar',0],
+ ['floresta','Campos de Vigilmar','Onde a pedra floresce',10.667],
  ['campos-orcs','Grandes Estepes Orc','Poeira na trilha',0],
- ['olimpo','Olimpo','O céu aos nossos pés',0],
+ ['olimpo','Altheon','O céu aos nossos pés',0],
  ['cemiterio','Estige · Cemitério','Flores para quem ficou',0],
  ['presa-negra','Muralhas Vivas · Presa Negra','Depois da paliçada',10.909],
  ['subterraneo','Hades · Subterrâneo','Luz debaixo da terra',0],

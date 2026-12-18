@@ -40,7 +40,7 @@ const walkable=(gx,gy)=>tileAt(gx,gy)==='floor';
 const terrainStep=(gx,gy,dx,dy)=>walkable(gx+dx,gy+dy);
 const START=WORLD.start, worldImgs={}, animatedTiles=[];
 let currentZone='',mapOpen=false;
-function zoneName(){return "Praça da Fonte"}
+function zoneName(){return "Elarion"}
 function inView(x,y,w,h){return x+w>=camera.drawX&&x<=camera.drawX+viewport.width&&y+h>=camera.drawY&&y<=camera.drawY+viewport.height}
 async function loadWorld(){await Promise.all([ruinLoad,OL.ready,rpLoaded]);Frontier.paint()}
 const classes=[
@@ -96,7 +96,7 @@ function sprite(c,o,now){if(o.samFreeze&&worldTime<o.samFreeze.until)now=o.samFr
 function action(o,state,dur){if(state==="death"){o.fullMotion=o.fullAttack=null;o.fullBless=0}o.action=state;o.actionStart=worldTime;o.actionEnd=worldTime+dur;o.actionDur=dur}
 function log(txt,cls=''){let el=document.createElement('div');el.className=cls;el.textContent=txt;$('log').prepend(el);while($('log').children.length>25)$('log').lastChild.remove()}
 function notify(t){$('notice').textContent=t;$('notice').classList.add('show');noticeT=worldTime+2.1}
-function selectClass(i,announce=true){portalLock=0;clearSam();rings=[];selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou à Praça da Fonte como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
+function selectClass(i,announce=true){portalLock=0;clearSam();rings=[];selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou à Elarion como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
 
 // Bichos iniciais (arte em arte/bichos, só ataque básico). bar = altura do nome sobre o sprite.
 const MOB_TYPES={w_rat:{name:'Ratazana',level:2,hp:70,xp:40,gold:7,dmg:9,speed:80,range:1,bar:30},w_rat_gigante:{name:'Ratazana Gigante',level:7,hp:150,xp:99,gold:18,dmg:21,speed:84,range:1,bar:36},
@@ -491,7 +491,7 @@ function huntCamera(z,dt,snap){
  camera.drawX=Math.round(camera.x)+shake.x;camera.drawY=Math.round(camera.y)+shake.y
 }
 regionOf=o=>town(o)?'village':'front-'+locate(o)?.id;
-zoneName=()=>{const z=huntAt(p);return z?.id?z.floor+' · '+z.name:'Praça da Fonte · Zona segura'};
+zoneName=()=>{const z=huntAt(p);return z?.id?z.floor+' · '+z.name:'Elarion · Zona segura'};
 updateCamera=function(dt=0,snap=false){
  const z=huntAt(p);if(!z)return;activateHunt(p);huntCamera(z,dt,snap)
 };
@@ -516,7 +516,7 @@ function atlasState(z){
  title.textContent=z.name+' · '+z.floor;
  const mini=document.createElement('canvas');mini.width=1024;mini.height=768;
  const c=mini.getContext('2d');c.scale(.5,.5);if(z.room)Salas.draw(c,z,true);else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
- if(z.id<2)tag(c,1040,z.id?30:1500,z.id?'↑ Cidade':'Arredores ↓','#ffdc8f',22);
+ if(z.id<2)tag(c,1040,z.id?30:1500,z.id?'↑ Cidade':'Vigilmar ↓','#ffdc8f',22);
  if(!z.id)houseSigns(c,true);
  for(const a of doors.values())if(huntAt(a)===z)tag(c,a.gx*32+16,a.gy*32+16-z.base*32,a.label,'#c2ffdf',18);
  if(z.id)for(const m of monsters)if(!m.dead){
@@ -1091,7 +1091,7 @@ function go(i){
  hideGuide();if(mapOpen)toggleMap(false);
  if(huntAt(p)?.id===1||i===1&&town(p)){roadWalk();return}
  if(i===1)return;
- if(i<1){travel(START,'Praça da Fonte');return}
+ if(i<1){travel(START,'Elarion');return}
  const dest=specialById(i);
  if(dest)travel(dest.point,dest.floor+' · '+dest.name)
 }
@@ -1113,7 +1113,7 @@ function showGuide(i=1){
  if(mapOpen)toggleMap(false);
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
  if(huntAt(p)?.id===1){roadWalk();return}
- if(!town(p))travel(START,'Praça da Fonte');
+ if(!town(p))travel(START,'Elarion');
  const building=OL.homes.find(h=>h.id==='ctHouse9');if(!building||insideHouse(building)){openGuide(i);return}
  const point=center(building.x,building.y);planned={id:i,point};routeStep(point);
  if(planned)notify('A caminho da Casa de Caça')
@@ -1167,7 +1167,7 @@ function install(){
  installCombat();installTown();
  const b=document.createElement('button');b.id='wf-open';b.className='small';b.textContent='Hunt';b.title='Ir à Casa de Caça (B)';b.onclick=()=>showGuide();
  $('worldMap').after(b);Salas.install(b);
- const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar à praça';back.onclick=()=>roadWalk();b.after(back);
+ const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar a Elarion';back.onclick=()=>roadWalk();b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
  modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 151+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
@@ -1212,8 +1212,9 @@ function freeSpot(z,x,y,except,range=90){
 }
 // Hunts montadas em mapas livres. O nível mostrado aqui também vai para o servidor (cat_areas).
 const HUNTS_LIVRES={
- legacy:{name:'Cemitério das Ratazanas',area:'Cemitério das Ratazanas',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
- olympus:{name:'Ruínas dos Slimes',area:'Ruínas dos Slimes',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
+ bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren'},
+ legacy:{name:'Catacumbas de Morvane',area:'Catacumbas de Morvane',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
+ olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 function syncMaps(levels){
  const all=new Map(levels.map(m=>[m.key,m]));
  const order=[...catalog.map(z=>z.key),...levels.map(m=>m.key).filter(k=>!catalog.some(z=>z.key===k))];
@@ -1299,7 +1300,7 @@ function syncButton(){
  if(!btn)return;
  btn.hidden=false;
  $('wf-open').hidden=key==='arredores'||key==='boss_room'
- btn.textContent=key==='boss_room'?'Sair da sala':key==='inicial'?'Arredores ↓':key==='arredores'?'↑ Cidade':'Voltar à praça'
+ btn.textContent=key==='boss_room'?'Sair da sala':key==='inicial'?'Vigilmar ↓':key==='arredores'?'↑ Cidade':'Voltar a Elarion'
  btn.title=key==='inicial'?'Caminhar até a saída sul':key==='arredores'?'Caminhar até a saída norte':'Retornar à cidade'
 }
 function roadWalk(column=32){
@@ -1318,13 +1319,13 @@ function roadCross(){
  const z=huntAt(p);if(!z||Math.abs(p.gx-32)>1)return false
  if(z.key==='inicial'&&p.gy===47||z.key==='arredores'&&p.gy===64){
    const entering=z.key==='inicial'
-   travel([p.gx,entering?68:42],entering?'Arredores':'Praça da Fonte',true);
+   travel([p.gx,entering?68:42],entering?'Campos de Vigilmar':'Elarion',true);
    return true
  }
  if(['v2','legacy'].includes(z.key)&&p.gy-z.base===47){
    const old=previousRoad&&byKey[previousRoad.key]
    if(old&&old!==z)travel([previousRoad.x,previousRoad.y+old.base],old.name,true)
-   else travel(START,'Praça da Fonte',true)
+   else travel(START,'Elarion',true)
    return true
  }
  return false

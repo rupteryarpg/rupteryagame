@@ -8,7 +8,7 @@
         32,
         24
       ],
-      "name": "Praça da Fonte",
+      "name": "Elarion",
       "area": "Zona segura",
       "floor": "Cidade",
       "hint": "",
@@ -27,7 +27,7 @@
         32,
         88
       ],
-      "name": "Arredores",
+      "name": "Campos de Vigilmar",
       "area": "Campos do portão",
       "floor": "Exterior",
       "hint": "Lanceiros, amazonas e berserkers treinam nos acampamentos ao longo da estrada.",
@@ -343,7 +343,7 @@
         32,
         152
       ],
-      "name": "Olimpo",
+      "name": "Altheon",
       "area": "Pátio dos Ventos",
       "floor": "Térreo",
       "hint": "As harpias rondam as ilhas. Os sátiros arqueiros e flautistas atacam de longe.",
@@ -652,7 +652,7 @@
         32,
         231
       ],
-      "name": "Céu",
+      "name": "Caelgard",
       "area": "Jardins do Éter",
       "floor": "+1",
       "hint": "Os centauros investem pelos jardins. Golens fecham as pontes e os sátiros do eclipse atiram do sul.",
@@ -932,7 +932,7 @@
         32,
         296
       ],
-      "name": "Estige",
+      "name": "Nerethis",
       "area": "Margens do Estige",
       "floor": "−1",
       "hint": "Ao norte, esqueletos, caveiras e olhos sepulcrais. Ao sul, os orcs xamãs e as bruxas.",
@@ -1211,7 +1211,7 @@
         12,
         359
       ],
-      "name": "Muralhas Vivas",
+      "name": "Muralhas de Kharveth",
       "area": "Galeria dos Olhos",
       "floor": "−2",
       "hint": "As gárgulas descem das muralhas. Ciclopes e górgonas guardam o acesso a Hades.",
@@ -1528,7 +1528,7 @@
         32,
         392
       ],
-      "name": "Hades",
+      "name": "Vorgath",
       "area": "Poço das Mil Pupilas",
       "floor": "−3",
       "hint": "Ao norte, dragões filhotes, diabretes e cérberos. Ao sul, os demônios guardam o Senhor do Abismo.",
