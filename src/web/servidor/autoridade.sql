@@ -642,7 +642,6 @@ begin
       x:=b->'bolsa'->n; select * into i from rp_pixel_private.cat_itens where id=x->>0;
       total:=floor((payload->>'preco')::numeric); golpe:=greatest(1,ceil(coalesce(total,0)*.02));
       if n is null or n<0 or i.id is null or i.id is distinct from payload->>'item' then erro:='mudou';
-      elsif i.eco or i.premium or x->>1 is not null then erro:='nao_negociavel';
       elsif total is null or total<1 or total>100000000 then erro:='preco_invalido';
       elsif (select count(*) from rp_pixel_private.mercado o where o.vendedor=me and o.vendido is null)>=20 then erro:='limite_de_anuncios';
       elsif (c->>'gold')::bigint<golpe then erro:='sem_ouro';

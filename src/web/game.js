@@ -1201,7 +1201,7 @@ function install(){
     if(!l.length)L.textContent=dados.ofertas.some(o=>!o[4])?'Nenhum anúncio com esse nome.':'Ninguém anunciou nada ainda.';
     for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro · '+o[3],'Comprar',()=>pede('mercado_comprar',{id:o[0]}),p.gold<o[2]))}
    else if(aba==='vender'){const bolsa=rupteryaRPG.bag();if(!bolsa.length)L.textContent='Mochila vazia.';
-    bolsa.forEach((id,n)=>{const i=it(id);if(!i||i.echo||i.premium)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.style.width='84px';e.value=Math.max(1,(i.sellGold||1)*2);
+    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.style.width='84px';e.value=Math.max(1,(i.sellGold||1)*2);
      const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:id,preco:v})};r.append(e,b);L.append(r)})}
    else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro','Cancelar',()=>pede('mercado_cancelar',{id:o[0]})))}}
   function abre(){if(!town(p)){notify('O mercado só funciona em Elarion.');return}

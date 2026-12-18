@@ -125,6 +125,8 @@ caso('mercado: anunciar cobra 2%, outro jogador compra, o vendedor recebe; cance
  assert.equal((await c.jogo('mercado_cancelar',{id:id2})).erro,'oferta_acabou');r=await a.jogo('mercado_cancelar',{id:id2});assert.deepEqual(r.heroi.bag,['chifre-de-satiro']);assert.equal(r.heroi.gold,5399)
  assert.equal((await a.jogo('mercado_anunciar',{posicao:0,item:'chifre-de-satiro',preco:0})).erro,'preco_invalido')
  assert.equal((await b.sql(`select count(*)::int n from ${P}mercado`))[0].n,2)
+ // qualquer item pode ser anunciado, inclusive peça forjada e peça com marca de Poeira (a marca não acompanha a venda)
+ const d=await entrar('glad',{gold:100,bag:['espada-da-vigilia~3'],starKeys:{bag:{0:'marca-de-teste'}}});r=await d.jogo('mercado_anunciar',{posicao:0,item:'espada-da-vigilia~3',preco:50});assert.equal(r.erro,undefined);assert.deepEqual(r.heroi.bag,[])
 })
 caso('morte custa XP acima do nível 10; a bênção reduz de 10% para 2% e é gasta; pode descer de nível',async()=>{
  // nível 20 pede 17 200 de XP: 10% = 1 720, 2% = 344
