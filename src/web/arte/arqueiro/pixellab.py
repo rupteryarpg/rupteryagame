@@ -29,6 +29,33 @@ def sem_flecha(a,i):
 S=[sem_flecha(a,i) for i,a in enumerate(A)]
 def respira(a):   # tronco e cabeça descem 1 px; pernas paradas
     o=a.copy();o[12:41]=a[11:40];return o
+def clarao(a):   # silhueta branca do golpe
+    o=a.copy();o[o[...,3]>0]=[255,255,255,255];return tela(o)
+def curva(a,inclina,pernas=0,cintura=0,curvatura=1.0):
+    # inclina: quantos pixels a cabeça sai do lugar (negativo = para trás, positivo = para a frente, o lado do arco);
+    # pernas / cintura: linhas retiradas das coxas (43–48) e da cintura (34–42) para o corpo ceder; as botas (49–56) não saem do chão.
+    tira_y=set()
+    for zona,n in (((43,48),pernas),((34,42),cintura)):
+        y0,y1=zona;m=y1-y0+1;n=min(n,m-1)
+        for i in range(n):tira_y.add(y1-int(i*m/max(1,n)))
+    linhas=[y for y in range(68) if y not in tira_y];o=np.zeros_like(a);falta=len(tira_y)
+    for k,y in enumerate(linhas):
+        yo=k+falta;alt=max(0,48-yo);dx=int(round(inclina*(alt/38)**curvatura)) if alt>0 else 0
+        o[yo]=np.roll(a[y],dx,axis=0)
+    return tela(o)
+def cai(a,graus,pernas,afunda=0):
+    # De joelhos (coxas encolhidas, botas no chão) e o tronco tomba para a frente em torno do quadril, até ficar caído sobre os joelhos.
+    # Pernas = só as colunas das botas; capa e ponta do arco que passam da cintura giram junto com o tronco.
+    perna=np.zeros((68,68),bool);perna[43:,25:44]=a[43:,25:44,3]>0
+    tira_y={48-int(i*6/max(1,pernas)) for i in range(min(pernas,5))};linhas=[y for y in range(43,68) if y not in tira_y]
+    base=np.zeros((H,W,4),np.uint8);falta=len(tira_y)
+    for n,y in enumerate(linhas):
+        l=a[y].copy();l[~perna[y]]=0;base[OY+43+falta+n,OX:OX+68]=l
+    quadril=OY+43+falta+afunda;c=a.copy();c[perna]=0;cima=np.zeros((H,W,4),np.uint8);cima[quadril-43:quadril-43+68,OX:OX+68]=c[:H-(quadril-43)] if quadril-43+68>H else c
+    g=np.asarray(Image.fromarray(cima).rotate(-graus,resample=Image.NEAREST,center=(AX,quadril))).copy()
+    ys=np.nonzero(g[...,3].any(1))[0];sobra=int(ys.max())-(FOOT-1)
+    if sobra>0:g=np.roll(g,-sobra,axis=0);g[-sobra:]=0
+    m=g[...,3]>0;base[m]=g[m];return base
 def gira(a,graus):   # queda para trás: gira em torno do pé e apoia no chão
     im=Image.fromarray(tela(a)).rotate(graus,resample=Image.NEAREST,center=(AX,FOOT-1));o=np.asarray(im).copy()
     ys=np.nonzero(o[...,3].any(1))[0];desce=FOOT-1-int(ys.max());o=np.roll(o,desce,axis=0)
@@ -41,8 +68,9 @@ ANIMS={
  'attack':[tela(S[i]) for i in (2,3,4,5,6,7,8,1)],
  'alto':[tela(S[i]) for i in (2,3,4,5,6,7,8,1)],
  'salto':[tela(S[i]) for i in (6,7,8,8,7,2)],
- 'hurt':[tela(S[0],dx) for dx in (-2,-3,-1,0)],
- 'death':[gira(S[0],g) for g in (0,8,20,38,58,76,88,90,90,90)]}
+ # Dano e morte no molde dos outros heróis do jogo: clarão branco, recuo, e na morte o corpo cede até ficar de joelhos e tombado.
+ 'hurt':[clarao(S[0]),curva(S[0],-2,1),curva(S[0],-4,2),curva(S[0],-3,2),curva(S[0],-1,1),tela(S[0])],
+ 'death':[tela(S[0]),clarao(S[0]),curva(S[0],-4,2),curva(S[0],-3,3),cai(S[0],8,4),cai(S[0],20,5),cai(S[0],34,5),cai(S[0],46,5,1),cai(S[0],58,5,3),cai(S[0],68,5,5),cai(S[0],76,5,8),cai(S[0],76,5,8)]}
 SOLTA=5/8          # fração da pose em que a corda solta (quadro 7 do GIF)
 BOCA=(52.5+OX-AX,30.5+OY-FOOT)   # onde a flecha nasce: à frente da empunhadura, em pixels da folha com o pé em (0,0)
 def tira(fr):
