@@ -70,6 +70,12 @@ const Elites=(()=>{
    c.restore()
  }
  function draw(c,m,t){
+   // Erguido pelo Tremor do Templo do Monge: sobe e desce num arco curto.
+   const ar=m.noAr&&worldTime<m.noAr.t+m.noAr.dur?Math.round(Math.sin((worldTime-m.noAr.t)/m.noAr.dur*Math.PI)*14):0
+   if(ar){m.y-=ar;try{return pinta(c,m,t)}finally{m.y+=ar}}
+   return pinta(c,m,t)
+ }
+ function pinta(c,m,t){
    if(!m.cfg?.elite||m.dead||m.passive)return sprite(c,m,t)
    const premier=m.cfg.elite===4
    if(premier)aura(c,m,t,false)

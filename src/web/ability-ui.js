@@ -1,8 +1,8 @@
 (()=>{
 'use strict';
 const {custom,book}=RPCombat,by=id=>document.getElementById(id);
-const hue={glad:'#ffc15a',cent:'#a4ddff',arch:'#8df294',sam:'#98e7ff',dwarf:'#ff995b',mage:'#c49fff',pyro:'#ff7040',viking:'#ffd56c',clerig:'#ffe27a'};
-const names={glad:'Espada',cent:'Espada e escudo',arch:'Disparo',viking:'Machado',dwarf:'Machado duplo',sam:'Katana',mage:'Míssil arcano',pyro:'Brasa',clerig:'Centelha sagrada'};
+const hue={glad:'#ffc15a',cent:'#a4ddff',arch:'#8df294',sam:'#98e7ff',dwarf:'#ff995b',mage:'#c49fff',pyro:'#ff7040',viking:'#ffd56c',clerig:'#ffe27a',monk:'#8fe3ff'};
+const names={glad:'Espada',cent:'Espada e escudo',arch:'Disparo',viking:'Machado',dwarf:'Machado duplo',sam:'Katana',mage:'Míssil arcano',pyro:'Brasa',clerig:'Centelha sagrada',monk:'Golpe de cajado'};
 function entry(c,k){
  if(k==='space'&&c.id==='dwarf')return {name:'Machado duplo',text:'O fio largo acerta o alvo e os inimigos nas duas casas adjacentes à frente.',bonus:'100% no alvo · 60% nas laterais · 1 SQM',cd:0,cost:0};
  if(k==='space')return {name:names[c.id]||'Ataque básico',text:'Ataque básico. Selecione um alvo para persegui-lo e atacar automaticamente.',bonus:'Alcance de '+rangeSQM(c)+' SQM · '+(1/c.rate).toFixed(2).replace('.',',')+' ataques/s',cost:0,cd:0};

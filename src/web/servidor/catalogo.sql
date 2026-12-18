@@ -288,7 +288,7 @@ venom_ring|ring|5||||0||0|20|||||{"atk":3,"elements":{"poison":12}}
 veu-do-oraculo|back|50|19||k|3|c|1224||||||{"mp":42,"resist":{"magic":8,"poison":-4}}
 vigia-da-caldeira|offhand|70|14|1|k|4|c|2840||||||{"def":22,"mdef":7,"resist":{"fire":11,"ice":-6}}
 ward_shield|offhand|6|1|||0||0|23|||||{"def":18,"mdef":12,"resist":{"holy":10,"dark":10}}$itens$,E'\n') x cross join lateral string_to_array(x,'|') l
-left join (values ('1','{cent,glad,pal}'::text[]),('2','{lance}'::text[]),('3','{arch}'::text[]),('4','{dwarf,hammer,viking}'::text[]),('5','{sam}'::text[]),('6','{clerig,mage,pyro}'::text[]),('7','{cent,glad,pal,sam}'::text[]),('8','{cent,glad,sam}'::text[]),('9','{dwarf,glad,hammer,sam,viking}'::text[]),('10','{arch,clerig,glad,mage,pyro,sam}'::text[]),('11','{dwarf,glad,hammer,viking}'::text[]),('12','{cent,dwarf,hammer,pal,viking}'::text[]),('13','{cent,dwarf,glad,hammer,pal,viking}'::text[]),('14','{cent,dwarf,glad,hammer,lance,viking}'::text[]),('15','{arch,cent}'::text[]),('16','{cent,lance}'::text[]),('17','{cent,dwarf,hammer,lance,viking}'::text[]),('18','{clerig,lance,mage,pyro}'::text[]),('19','{clerig,mage,pal,pyro}'::text[]),('20','{arch,cent,clerig,dwarf,glad,hammer,lance,mage,pal,pyro,sam,viking}'::text[]),('21','{cent,dwarf,glad,hammer,lance,pal,sam,viking}'::text[]),('22','{arch,clerig,lance,mage,pyro,sam}'::text[]),('23','{cent,glad,lance,pal}'::text[]),('24','{cent,dwarf,hammer,lance,pal,viking}'::text[]),('25','{cent,pal}'::text[]),('26','{cent,clerig,glad,lance,mage,pal,pyro}'::text[]),('27','{cent,dwarf,glad,hammer,sam,viking}'::text[]),('28','{cent,clerig,glad,mage,pal,pyro}'::text[]),('29','{arch,glad,lance,pal,sam}'::text[]),('30','{arch,clerig,mage,pyro,sam}'::text[]),('31','{arch,glad,lance,sam}'::text[]),('32','{dwarf,glad,hammer,lance,sam,viking}'::text[]),('33','{arch,dwarf,glad,hammer,lance,sam,viking}'::text[]),('34','{arch,clerig,mage,pal,pyro}'::text[]),('35','{arch,clerig,glad,lance,mage,pal,pyro}'::text[]),('36','{cent,dwarf,glad,hammer,lance,pal,viking}'::text[]),('37','{arch,dwarf,glad,hammer,sam,viking}'::text[]),('38','{arch,lance,sam}'::text[]),('39','{clerig,dwarf,glad,hammer,mage,pyro,sam,viking}'::text[]),('40','{glad,sam}'::text[]),('41','{arch,lance,pal}'::text[])) g(n,c) on g.n=l[4];
+left join (values ('1','{cent,glad,pal}'::text[]),('2','{lance}'::text[]),('3','{arch}'::text[]),('4','{dwarf,hammer,viking}'::text[]),('5','{sam}'::text[]),('6','{clerig,mage,pyro}'::text[]),('7','{cent,glad,pal,sam}'::text[]),('8','{cent,glad,sam}'::text[]),('9','{dwarf,glad,hammer,sam,viking}'::text[]),('10','{arch,clerig,glad,mage,pyro,sam}'::text[]),('11','{dwarf,glad,hammer,viking}'::text[]),('12','{cent,dwarf,hammer,pal,viking}'::text[]),('13','{cent,dwarf,glad,hammer,pal,viking}'::text[]),('14','{cent,dwarf,glad,hammer,lance,monk,viking}'::text[]),('15','{arch,cent}'::text[]),('16','{cent,lance,monk}'::text[]),('17','{cent,dwarf,hammer,lance,monk,viking}'::text[]),('18','{clerig,lance,mage,monk,pyro}'::text[]),('19','{clerig,mage,pal,pyro}'::text[]),('20','{arch,cent,clerig,dwarf,glad,hammer,lance,mage,monk,pal,pyro,sam,viking}'::text[]),('21','{cent,dwarf,glad,hammer,lance,monk,pal,sam,viking}'::text[]),('22','{arch,clerig,lance,mage,monk,pyro,sam}'::text[]),('23','{cent,glad,lance,monk,pal}'::text[]),('24','{cent,dwarf,hammer,lance,monk,pal,viking}'::text[]),('25','{cent,pal}'::text[]),('26','{cent,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('27','{cent,dwarf,glad,hammer,sam,viking}'::text[]),('28','{cent,clerig,glad,mage,pal,pyro}'::text[]),('29','{arch,glad,lance,monk,pal,sam}'::text[]),('30','{arch,clerig,mage,pyro,sam}'::text[]),('31','{arch,glad,lance,monk,sam}'::text[]),('32','{dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('33','{arch,dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('34','{arch,clerig,mage,pal,pyro}'::text[]),('35','{arch,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('36','{cent,dwarf,glad,hammer,lance,monk,pal,viking}'::text[]),('37','{arch,dwarf,glad,hammer,sam,viking}'::text[]),('38','{arch,lance,monk,sam}'::text[]),('39','{clerig,dwarf,glad,hammer,mage,pyro,sam,viking}'::text[]),('40','{glad,sam}'::text[]),('41','{arch,lance,monk,pal}'::text[])) g(n,c) on g.n=l[4];
 -- Equipamento Eco: um quarto dos atributos da peça original.
 update rp_pixel_private.cat_itens e set atributos=(select jsonb_object_agg(key,case jsonb_typeof(value) when 'number' then to_jsonb(value::text::numeric/4)
   when 'object' then (select jsonb_object_agg(k,v::numeric/4) from jsonb_each_text(value) y(k,v)) else value end) from jsonb_each(o.atributos))
@@ -425,7 +425,8 @@ insert into rp_pixel_private.cat_herois(id,hp,mp,dano,ritmo,alcance,def,mdef,tip
 ('mage',100,215,19,0.83,3,4,8,'magic','{ramo-das-fontes,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('pyro',105,205,24,0.92,3,3,7,'fire','{ramo-das-fontes,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('dwarf',190,100,26,0.88,1,14,8,'slash','{machado-de-freixo,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
-('clerig',120,210,18,0.9,3,6,9,'holy','{}');
+('clerig',120,210,18,0.9,3,6,9,'holy','{}'),
+('monk',150,155,20,0.66,1,9,7,'blunt','{lanca-do-vale,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}');
 
 delete from rp_pixel_private.cat_habilidades;
 insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo) values
@@ -473,7 +474,12 @@ insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo)
 ('clerig','q',14,4,1.85),
 ('clerig','e',26,9,0),
 ('clerig','r',38,14,2.25),
-('clerig','f',50,28,2.2);
+('clerig','f',50,28,2.2),
+('monk','a',0,0.66,1),
+('monk','q',12,4,1.85),
+('monk','e',14,7,1.2),
+('monk','r',20,12,0),
+('monk','f',40,20,2.2);
 
 delete from rp_pixel_private.cat_areas;
 insert into rp_pixel_private.cat_areas(id,chave,nivel,caca,xp,ouro) values

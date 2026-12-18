@@ -4,8 +4,8 @@
 (()=>{
 'use strict';
 const W=()=>window.RPWorld,by=id=>document.getElementById(id);
-const COR={clerig:'#ffe27a',pyro:'#ff8a46',dwarf:'#c8ad7a',mage:'#b595ff',glad:'#c09158',cent:'#9eacb7',arch:'#9cb67c',viking:'#c18c56',lance:'#7ab5bd',pal:'#dfb858',sam:'#8caacb'};
-const NOME={clerig:'Clériga',pyro:'Pyromancer',dwarf:'Anão',mage:'Arcanista',glad:'Knight',cent:'Centurião',arch:'Arqueiro',viking:'Viking',sam:'Samurai',lance:'Lanceiro',pal:'Paladino'};
+const COR={monk:'#ff9b4a',clerig:'#ffe27a',pyro:'#ff8a46',dwarf:'#c8ad7a',mage:'#b595ff',glad:'#c09158',cent:'#9eacb7',arch:'#9cb67c',viking:'#c18c56',lance:'#7ab5bd',pal:'#dfb858',sam:'#8caacb'};
+const NOME={monk:'Monge',clerig:'Clériga',pyro:'Pyromancer',dwarf:'Anão',mage:'Arcanista',glad:'Knight',cent:'Centurião',arch:'Arqueiro',viking:'Viking',sam:'Samurai',lance:'Lanceiro',pal:'Paladino'};
 
 const css=document.createElement('style');css.textContent=`
 #rp-grupo{position:absolute;left:14px;top:max(232px,34vh);z-index:7;display:flex;flex-direction:column;gap:5px;pointer-events:auto;width:178px}

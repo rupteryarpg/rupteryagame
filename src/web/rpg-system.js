@@ -1,6 +1,6 @@
 (function runtime(data,damage,stats){
  'use strict';
- data.classes.mage=[4,8,"magic"];data.classes.pyro=[3,7,"fire"];data.classes.dwarf=[14,8,"slash"];data.classes.clerig=[6,9,"holy"];
+ data.classes.mage=[4,8,"magic"];data.classes.pyro=[3,7,"fire"];data.classes.dwarf=[14,8,"slash"];data.classes.clerig=[6,9,"holy"];data.classes.monk=[9,7,"blunt"];
 data.items.push({...data.items.find(i=>i.id==='short_bow'),id:'apprentice_staff',name:'Cajado do Aprendiz',allowed:['mage','pyro','clerig'],stats:{atk:5,kind:'magic'},art:'staff'});
 
 data.classes.viking=[8,4,'blunt'];
@@ -24,7 +24,7 @@ Object.assign(data.mobs,{
  }
  data.items.push(...Armory.entries,...Armory.improved);
  const byId=Object.fromEntries(data.items.map(i=>[i.id,i])), slots={"Colar":"neck","Capacete":"helmet","Mochila":"bag","Arma principal":"weapon","Peitoral":"chest","Arma secundária / escudo":"offhand","Anel":"ring","Calça":"legs","Munição / acessório":"extra","Botas":"boots"};
- const starts={pyro:"apprentice_staff",clerig:"apprentice_staff",dwarf:"iron_hammer",viking:"iron_hammer",mage:"apprentice_staff",glad:"iron_sword",cent:"iron_sword",arch:"short_bow",hammer:"iron_hammer",lance:"iron_spear",pal:"iron_sword",sam:"iron_katana"};
+ const starts={monk:"iron_sword",pyro:"apprentice_staff",clerig:"apprentice_staff",dwarf:"iron_hammer",viking:"iron_hammer",mage:"apprentice_staff",glad:"iron_sword",cent:"iron_sword",arch:"short_bow",hammer:"iron_hammer",lance:"iron_spear",pal:"iron_sword",sam:"iron_katana"};
  const label={...Armory.slots,weapon:"Arma",helmet:"Capacete",chest:"Peitoral",legs:"Calça",boots:"Botas",offhand:"Secundária",neck:"Colar",ring:"Anel",bag:"Mochila",extra:"Acessório"};
  const panel=document.getElementById("rp-inv"), grid=document.getElementById("rp-bag-grid"), art=document.getElementById("rp-inv-art");
  let lastOwner=null,lastLevel=0,lastCombat=-100,gear={},bag=[],s=null,lastTarget=null,lastDraw="";

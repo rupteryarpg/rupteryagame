@@ -39,6 +39,11 @@ const book={
  e:S('Passo de brasas',22,7,'Some num redemoinho de fogo, recua 2 casas e deixa o caminho em chamas.','−66% de dano recebido por 1,2 s · 30% de dano a cada 0,8 s no rastro','p-passo'),
  r:S('Sopro do dragão',40,13,'Baforada em leque na direção do alvo. Bom para quem vem em fila atrás de você.','275% do poder mágico · leque de 5 SQMs','p-sopro'),
  f:S('Chuva de meteoros',50,20,'Meteoros caem sobre o alvo e sobre quem estiver perto dele. O chão fica queimando por 3 s.','320% de dano · raio de 2 SQMs · 35% a cada 0,7 s no chão','p-meteoro')},
+ monk:{
+ q:S('Onda de Chi',12,4,'Estoca o cajado envolto em energia azul e atinge todos os inimigos na linha à frente.','185% de dano · linha de 3 SQMs','line'),
+ e:S('Passo do Vento',14,7,'Avança até 3 casas na direção do alvo e golpeia quem estiver ao lado na chegada.','120% de dano · avanço de 3 SQMs','wind'),
+ r:S('Postura da Montanha',20,12,'Firma o cajado e absorve os golpes.','−66% de dano recebido por 4 s','wall'),
+ f:S('Tremor do Templo',40,20,'Bate o cajado no chão. A poeira sobe, ergue os inimigos das casas vizinhas e os deixa atordoados.','220% de dano · SQMs adjacentes · atordoa por 3 s','quake')},
  clerig:{
  q:S('Lança de luz',14,4,'Dispara uma centelha que chama um feixe do céu sobre o alvo. Parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','s-lanca'),
  e:S('Prece de cura',26,9,'Ergue o cajado e cura a Clériga e os aliados da party por perto.','Cura 18% da vida máxima · até 4 SQMs','s-prece'),
@@ -50,7 +55,7 @@ const book={
  r:S('Machado arremessado',35,10,'Arremessa o machado em linha reta e o recupera.','240% de dano · até 5 SQMs','hammer'),
  f:S('Fúria do Berserker',0,50,'Passiva ao cair para 50% de vida ou menos. Dura 30 s e provoca sangramento nos ataques básicos.','+35% de velocidade de ataque · 12% de roubo de vida','cry')}
 };
-const custom=id=>['glad','cent','arch','dwarf','sam','clerig','mage','pyro'].includes(id),mago=id=>id==='mage'||id==='pyro',point=o=>center(o.gx,o.gy),D=tileDistance;
+const custom=id=>['glad','cent','arch','dwarf','sam','clerig','mage','pyro','monk'].includes(id),mago=id=>id==='mage'||id==='pyro',point=o=>center(o.gx,o.gy),D=tileDistance;
 const unit=(a,b)=>dir8(b.gx-a.gx,b.gy-a.gy);
 function clear(a,b){
  const dx=b.gx-a.gx,dy=b.gy-a.gy,n=D(a,b);
@@ -60,7 +65,7 @@ function clear(a,b){
 function front(a,d,b){return D(a,b)===1&&(b.gx-a.gx)*d.dx+(b.gy-a.gy)*d.dy>0}
 const radius=(o,v,r)=>Math.hypot(o.gx-v.gx,o.gy-v.gy)<=r+.001;
 const valid=m=>m&&!m.dead&&!m.passive&&!m.returning&&(!m.cfg.front||Frontier.locate(p)?.id===m.cfg.zone);
-const palette={glad:'gold',cent:'ice',dwarf:'earth',arch:'leaf',sam:'ice',viking:'earth',clerig:'gold'};
+const palette={glad:'gold',cent:'ice',dwarf:'earth',arch:'leaf',sam:'ice',viking:'earth',clerig:'gold',monk:'ice'};
 function tune(){
  for(const c of classes){
   if(!book[c.id])continue;
@@ -106,6 +111,38 @@ function area(o,test,mult,stun=0,seen=null){
  }
 }
 function guard(sec){p.guard=Math.max(p.guard||0,worldTime+sec)}
+// Monge. Passiva "Ritmo do Mestre": cada golpe básico no mesmo alvo soma um acúmulo (até 5, +6% de velocidade de ataque cada).
+// Trocar de alvo ou ficar 4 s sem bater zera. A cadência do herói (rate) já é a de 5 acúmulos; com menos, o intervalo cresce.
+const monge=(()=>{
+ const MAX=5,PASSO=.06;let alvo=null,pilha=0,ate=0,par=false,im=null;
+ const fator=()=>(1+PASSO*MAX)/(1+PASSO*pilha);
+ function ritmo(m){
+  if(m!==alvo||worldTime>ate){alvo=m;pilha=0}else if(pilha<MAX){pilha++;if(pilha===MAX)float(p.x,p.y-58,'Ritmo do Mestre','#8fe3ff')}
+  ate=worldTime+4;return fator()
+ }
+ const alterna=()=>(par=!par);
+ const acumulos=()=>worldTime>ate?0:pilha;
+ const em=(o,d,v)=>{const dx=v.gx-o.gx,dy=v.gy-o.gy,n=Math.hypot(d.dx,d.dy)||1,ao=(dx*d.dx+dy*d.dy)/n,lado=Math.abs(dx*d.dy-dy*d.dx)/n;return ao>=.9&&ao<=3.1&&lado<.6};
+ const celula=o=>({gx:Math.floor(o.x/32),gy:Math.floor(o.y/32)});
+ function nuvem(o){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)fx('poeira',{x:o.x+dx*32,y:o.y+dy*32+10},.5,{delay:Math.random()*.08})}
+ function usa(k,o,d){
+  if(k==='q'){action(p,'sopro',.72);later(.34,()=>area(o,v=>em(celula(o),d,v),1.85))}
+  else if(k==='e'){dash(p,d.dx,d.dy,3);action(p,'dash',.3);later(.12,()=>area(point(p),v=>D(p,v)<=1,1.2))}
+  else if(k==='r'){guard(4);action(p,'guarda',.55);fx('shield',o,.76,{tone:'ice',follow:p})}
+  else{action(p,'queda',.62);later(.3,()=>{shake(true);nuvem(point(p));
+   for(const v of monsters)if(valid(v)&&D(p,v)<=1&&clear(p,v)){hit(v,baseDamage()*2.2,3,1.3);if(valid(v)){v.actionEnd=worldTime;v.route=[];v.nextPath=v.stun;v.noAr={t:worldTime,dur:.7};float(v.x,v.y-((v.cfg.bar||41)+10),'Atordoado','#ffe18c')}}})}
+ }
+ // O que os outros jogadores veem: só a pose e a poeira; o dano é de quem usou.
+ function mostra(k,o){
+  if(k==='f'){const at={x:o.x,y:o.y};events.push({owner:p,t:worldTime+.3,fn:()=>nuvem(at)})}
+ }
+ function poeira(c,x,y,t){
+  if(!im){im=new Image();im.src=monkPoeira.src}if(!im.naturalWidth)return;
+  const n=Math.min(monkPoeira.n-1,Math.floor(t*monkPoeira.n));c.save();c.imageSmoothingEnabled=false;c.globalAlpha=Math.min(1,(1-t)*3);
+  c.drawImage(im,n*16,0,16,16,Math.round(x)-24,Math.round(y)-40-Math.round(t*8),48,48);c.restore()
+ }
+ return {ritmo,alterna,acumulos,usa,mostra,poeira}
+})();
 function shout(o){
  RPArte.glad.e(p);
  guard(3);let count=0;
@@ -169,7 +206,7 @@ function shout(o){
 function cast(k){
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
  if(p.mp<s.cost){notify('Mana insuficiente');return false}
- const need=id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
+ const need=id==='monk'?k==='q'?3:k==='e'?4:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
  const sight=clear;
  const aimRange=id==="pyro"&&k==="r"?5:mago(id)||id==='arch'&&k==='e'?7:need||1;
  let m=valid(target)?target:null;
@@ -183,7 +220,8 @@ function cast(k){
  if(mago(id)){const v=m&&D(p,m)<=aimRange?unit(p,m):null;RPMagos.cast(k,m,v&&(v.dx||v.dy)?v:p.facing&&(p.facing.dx||p.facing.dy)?p.facing:{dx:p.flip?-1:1,dy:0});log(s.name+' utilizada.','good');return true}
  if(k!=='e'||id==='dwarf')action(p,id==='arch'&&k==='f'?'alto':'attack',id==='arch'?k==='f'?.45:.5:.46);
  RPFull.play(p,k);
- if(id==='dwarf'){if(k==='q')martelo(o,d);else if(k==='e')pedregulho(o,at);else if(k==='r')fornalha(o);else erupcao(o)}
+ if(id==='monk')monge.usa(k,o,d);
+ else if(id==='dwarf'){if(k==='q')martelo(o,d);else if(k==='e')pedregulho(o,at);else if(k==='r')fornalha(o);else erupcao(o)}
  else if(s===taunt)shout(o);
  else if(id==='sam'){
   fx('seal',at,.91,{tone,size:100});
@@ -428,6 +466,7 @@ function draw(c){
   let x=e.follow?.x??e.x,y=e.follow?.y??e.y,ang=e.theta||0;
   if(e.to){ang=Math.atan2(e.to.y-y,e.to.x-x);x+=(e.to.x-x)*t;y+=(e.to.y-y)*t}
   if(!inView(x-160,y-160,320,320))continue;
+  if(e.key==='poeira'){monge.poeira(c,x,y,t);continue}
   if(RPBestiary.projectile(c,e,x,y,ang,t))continue;const key=e.key,tone=e.tone||'gold',n=Math.floor(t*12),size=e.size||({arrow:32,roar:118,shield:54,alert:26,spark:29,smash:73,wind:63}[key]||74);
   const ground=['ring','quake','seal'].includes(key);
   c.save();c.translate(Math.round(x),Math.round(y-(ground?0:key==='roar'?29:key==='alert'?(e.follow.cfg.bar||40)+16:17)));
@@ -471,6 +510,7 @@ function basic(o,m){
  const theta=Math.atan2(m.y-o.y,m.x-o.x);fx(o.id==='dwarf'?'smash':'cut',o,.33,{theta,tone:palette[o.id],size:76})
 }
 function remote(k,o){
+ if(o.id==='monk')return monge.mostra(k,o);
  if(o.id==='clerig')return RPClerig.show(k,o);
  if(mago(o.id))return RPMagos.show(k,o);
  if(o.id==='dwarf'){
@@ -502,5 +542,5 @@ function remote(k,o){
  }
  fx(k==='f'?'quake':k==='r'?'shield':o.id==='dwarf'?'smash':'cut',o,.52,{tone,theta})
 }
-return {cleave,insideFan,tick,cast,custom,book,draw,front,npc,bait,basic,tune,clear,reset,remote,fx}
+return {cleave,insideFan,tick,cast,custom,book,draw,front,npc,bait,basic,tune,clear,reset,remote,fx,monge}
 })();

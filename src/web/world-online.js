@@ -472,7 +472,10 @@ function drawPeer({v,now}){
  const casting=v.attacking||v.animUntil>now;
  const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting?(v.class_id==='arch'&&v.animUntil>now&&{f:'alto'}[v.gesto]||'attack'):null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
- RPFull.remote(o,v);window.RPClerig?.pose(o,v);sprite(ctx,o,worldTime)
+ RPFull.remote(o,v);window.RPClerig?.pose(o,v);
+ // Jogador selecionado: contorno verde em volta do corpo, como o contorno dos elites (antes era um quadrado no chão).
+ if(v.id===chosen&&!o.dead)Elites.contorno(ctx,o,worldTime,'#5fe07a');
+ sprite(ctx,o,worldTime)
 }
 const oldRender=render;render=function(){
  oldRender();if(!online||!p||!peers.size)return;
@@ -482,7 +485,6 @@ const oldRender=render;render=function(){
   const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),color=ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
   ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,x,y-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,x,y-51);
   ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46,34*Math.max(0,Math.min(100,vida))/100,3);
-  if(v.id===chosen){ctx.fillStyle='#5fe07a2e';ctx.fillRect(x-16,y-16,32,32);ctx.lineWidth=2;ctx.strokeStyle='#5fe07a';ctx.strokeRect(x-16,y-16,32,32)}
  }
  ctx.restore()
 };

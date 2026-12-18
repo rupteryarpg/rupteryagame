@@ -292,7 +292,7 @@ alter table rp_pixel_private.world_accounts add constraint world_accounts_data_c
 alter table rp_pixel_private.players add constraint players_y_check CHECK ((((y >= (0)::double precision) AND ((y < (3360)::double precision) OR ((y >= (4480)::double precision) AND (y < (6016)::double precision)) OR ((y >= (7040)::double precision) AND (y < (8576)::double precision)) OR ((y >= (9600)::double precision) AND (y < (11136)::double precision)))) OR ((y >= (0)::double precision) AND (y < (26112)::double precision) AND (mod((floor(y))::integer, 2048) < 1536))));
 alter table rp_pixel_private.boss_rooms add constraint boss_rooms_health_check CHECK ((health >= 0));
 alter table rp_pixel_private.star_wallets add constraint star_wallets_dust_check CHECK ((dust >= 0));
-alter table rp_pixel_private.players add constraint players_class_id_check CHECK ((class_id = ANY (ARRAY['glad'::text, 'cent'::text, 'arch'::text, 'hammer'::text, 'lance'::text, 'pal'::text, 'sam'::text, 'mage'::text, 'pyro'::text, 'viking'::text, 'dwarf'::text, 'clerig'::text])));
+alter table rp_pixel_private.players add constraint players_class_id_check CHECK ((class_id = ANY (ARRAY['glad'::text, 'cent'::text, 'arch'::text, 'hammer'::text, 'lance'::text, 'pal'::text, 'sam'::text, 'mage'::text, 'pyro'::text, 'viking'::text, 'dwarf'::text, 'clerig'::text, 'monk'::text])));
 alter table rp_pixel_private.saves add constraint saves_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
 alter table rp_alpha_private.sessions add constraint sessions_user_id_class_id_fkey FOREIGN KEY (user_id, class_id) REFERENCES rp_alpha_private.characters(user_id, class_id) ON DELETE CASCADE;
 alter table rp_pixel_private.players add constraint players_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id) ON DELETE CASCADE;
@@ -541,7 +541,7 @@ begin
  select * into account from rp_pixel_private.world_accounts where user_id=me for update;
  if op='join' then
    c:=payload->>'class_id';
-   if c is null or c not in ('glad','cent','arch','dwarf','viking','pyro','mage','sam','clerig') then raise exception 'invalid_class';end if;
+   if c is null or c not in ('glad','cent','arch','dwarf','viking','pyro','mage','sam','clerig','monk') then raise exception 'invalid_class';end if;
    stored:=coalesce(account.data,rp_pixel_private.world_import(me));
    n:=trim(coalesce(nullif(stored->'characters'->c->>'nick',''),payload->>'nick',''));
    if length(n) not between 3 and 18 or n~'[[:cntrl:]]' then raise exception 'invalid_nickname';end if;

@@ -133,7 +133,7 @@ function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
 function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m)||p.id==='arch'&&window.RPArte&&(face(p,m.x-p.x,m.y-p.y),RPArte.arch.boca(p))||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}
-function attack(){if(p.fullMotion?.k==="throw"&&worldTime<p.fullMotion.start+RPFull.catchTime)return false;if(p.dead||p.samDash||worldTime<(p.samLock||0)||worldTime<p.nextAtk)return false;let m=target&&!target.dead?target:nearest(rangeSQM(p.c)*TILE);if(!m||tileDistance(p,m)>rangeSQM(p.c)||Frontier.sheltered(p)){if(target&&!target.dead)auto=true;return false}if(!RPCombat.clear(p,m)||m.passive)return false;RPCombat.basic(p,m);target=m;face(p,m.x-p.x,m.y-p.y);p.nextAtk=worldTime+p.c.rate;action(p,'attack',Math.min(.5,p.c.rate*.72));p.pendingHit={m,dir:{...p.facing},at:worldTime+RPFull.onBasic(p),melee:p.id==='mage'&&p.meleeAt!=null&&p.meleeAt===p.actionStart,damage:baseDamage()*(p.boost>worldTime?1.35:1),range:rangeSQM(p.c)};window.RPSom?.combat?.basic(p.pendingHit);if(p.id==='sam'){let o=samOrigin(),d=p.facing||samDirection();samSchedule(.035,()=>samVFX('basic',p,d,.405,{scale:.74,forward:12,vertical:-15,follow:true}));}return true}
+function attack(){if(p.fullMotion?.k==="throw"&&worldTime<p.fullMotion.start+RPFull.catchTime)return false;if(p.dead||p.samDash||worldTime<(p.samLock||0)||worldTime<p.nextAtk)return false;let m=target&&!target.dead?target:nearest(rangeSQM(p.c)*TILE);if(!m||tileDistance(p,m)>rangeSQM(p.c)||Frontier.sheltered(p)){if(target&&!target.dead)auto=true;return false}if(!RPCombat.clear(p,m)||m.passive)return false;RPCombat.basic(p,m);target=m;face(p,m.x-p.x,m.y-p.y);const ritmo=p.c.rate*(p.id==='monk'?RPCombat.monge.ritmo(m):1);p.nextAtk=worldTime+ritmo;action(p,p.id==='monk'&&RPCombat.monge.alterna()?'attack2':'attack',Math.min(.5,ritmo*.72));p.pendingHit={m,dir:{...p.facing},at:worldTime+RPFull.onBasic(p),melee:p.id==='mage'&&p.meleeAt!=null&&p.meleeAt===p.actionStart,damage:baseDamage()*(p.boost>worldTime?1.35:1),range:rangeSQM(p.c)};window.RPSom?.combat?.basic(p.pendingHit);if(p.id==='sam'){let o=samOrigin(),d=p.facing||samDirection();samSchedule(.035,()=>samVFX('basic',p,d,.405,{scale:.74,forward:12,vertical:-15,follow:true}));}return true}
 function skill(key){if(p.id==='sam')return samCast(key);if(p.dead||!p.cd||worldTime<p.cd[key])return;let cost={q:15,e:22,r:40}[key],cool={q:3.8,e:7,r:13}[key];if(p.mp<cost){notify('Mana insuficiente');return}let c=p.c,m=target&&!target.dead?target:nearest(c.type==='ranged'?7*TILE:c.range+24), hit=(key!=='e');if(key==='q'&&!m&&c.type!=='aoe'){notify('Selecione um inimigo próximo');return}if(key==='q'&&m&&tileDistance(p,m)>(c.type==='ranged'?7:rangeSQM(c)+1)&&c.type!=='aoe'){notify('Alvo fora do alcance');return}if(key==='r'&&c.type==='ranged'&&c.id!=='pyro'&&(!m||tileDistance(p,m)>7)){notify('Selecione um inimigo próximo');return}p.mp-=cost;p.cd[key]=worldTime+cool;if(m)face(p,m.x-p.x,m.y-p.y);if(hit)action(p,'attack',.55);if(key==='q'){if(c.type==='ranged')projectile(m,Armory.spellDamage()*2.05);else if(c.type==='aoe'){for(let v of monsters)if(!v.dead&&tileDistance(p,v)<=2)damageMob(v,baseDamage()*1.85);ringFX(p.x,p.y,77,'#e6c08a')}else{damageMob(m,baseDamage()*1.95);ringFX(m.x,m.y,25,'#f5d9a2');if(c.type==='tank'&&!m.dead){m.stun=worldTime+1.3;m.pendingHit=0}}}else if(key==='e'){if(c.type==='tank'||c.id==='glad'){p.guard=worldTime+4;if(c.id==='pal'){p.hp=Math.min(p.maxhp,p.hp+45);float(p.x,p.y-44,'+45','#a5e29a')}ringFX(p.x,p.y,31,'#a9d7b1')}else if(c.id==='viking'){p.boost=worldTime+5;ringFX(p.x,p.y,40,'#e6b86e')}else{let dx=m?m.x-p.x:(p.flip?-1:1),dy=m?m.y-p.y:0;if(c.type==='ranged'){dx=-dx;dy=-dy}if(Math.abs(dx)<Math.abs(dy)*.4)dx=0;if(Math.abs(dy)<Math.abs(dx)*.4)dy=0;dash(p,dx,dy,2);p.guard=worldTime+1.2;ringFX(p.x,p.y,28,'#cce5d1')}}else{let center=c.type==='ranged'&&c.id!=='pyro'?m:p, radius=c.type==='ranged'&&c.id!=='pyro'?83:105;for(let v of monsters)if(!v.dead&&tileDistance(center,v)<=Math.round(radius/TILE))damageMob(v,Armory.spellDamage()*2.75);ringFX(center.x,center.y,radius,'#edc16d');if(c.type==='tank')p.guard=worldTime+3}log(c[key]+' utilizada.','good')}
 // Samurai VFX runtime: frame-based source atlases (PVFX Foundry + palette-adapted Warrior).
 // @include sprites-sam_atlas.js
@@ -326,6 +326,10 @@ classes.push({id:'clerig',name:'Clériga',role:'Suporte · Cura',hp:120,mp:150,d
 Object.assign(RAW,RUINS.sprites);
 // @include sprites-clerig.js
 Object.assign(RAW,clerigKit);
+// Monge: lutador de cajado. Arte do pacote "Monk 2D Pixel Art" (arte/monge). A cadência base já é a mais rápida; sem acúmulos da passiva o golpe sai mais devagar (ver attack()).
+classes.push({id:'monk',name:'Monge',role:'Lutador · Controle',hp:150,mp:110,dmg:20,range:43,speed:106,rate:.66,q:'Onda de Chi',e:'Passo do Vento',r:'Postura da Montanha',desc:'Mestre do cajado. Quanto mais golpeia o mesmo inimigo, mais rápido ataca. Derruba e atordoa quem estiver por perto.',type:'melee'});
+// @include sprites-monk.js
+Object.assign(RAW,monkKit);
 // Arqueiro: elfo desenhado em arte/arqueiro (112×96, mesmo esqueleto da Clériga).
 // @include sprites-arch.js
 Object.assign(RAW,archKit);
@@ -1634,8 +1638,8 @@ const RPBestiary=window.RPBestiary=(()=>{
  // are for the viewer only and have no separate monster ids on the server.
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
- RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch'].includes(id)||base.enabled(id);
- Object.assign(RPFull.kits,{mage:RAW.mage,skel:RAW.skel,pyro:RAW.pyro,clerig:RAW.clerig,arch:RAW.arch});
+ RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch','monk'].includes(id)||base.enabled(id);
+ Object.assign(RPFull.kits,{mage:RAW.mage,skel:RAW.skel,pyro:RAW.pyro,clerig:RAW.clerig,arch:RAW.arch,monk:RAW.monk});
  const clean=o=>{rest.delete(o);events.delete(o)};
  function awaken(o,t=worldTime){
   if(!wake[o.id]||!o.aggro||o.dead||o.returning)return false;
@@ -1665,6 +1669,7 @@ const RPBestiary=window.RPBestiary=(()=>{
    o.meleeAt=o.actionStart;return o.actionDur*4.23/RAW.mage.anims.melee.n
   }
   if(o.id==='clerig')return o.actionDur*.45;
+  if(o.id==='monk')return o.actionDur*.42;// o cajado encosta no terceiro quadro
   if(o.id==='arch')return o.actionDur*archArco.attack.solta;// a flecha sai no quadro em que a corda solta
   if(o.id==='mage'||o.id==='pyro')return o.actionDur*(o.id==='pyro'?.39:costumes.mage==='skel'?.48:.41);
   if(o.id!=='dwarf')return base.basic(o);
@@ -1729,11 +1734,11 @@ const RPBestiary=window.RPBestiary=(()=>{
  }
  function render(c,o,t){
   
-  if(o.id==='mage'||o.id==='pyro'||o.id==='clerig'||o.id==='arch'){
+  if(o.id==='mage'||o.id==='pyro'||o.id==='clerig'||o.id==='arch'||o.id==='monk'){
    const look=o===p?costumes[o.id]:o.appearance;
    const id=o.id==='mage'&&look==='skel'?'skel':o.id;
    const u=RAW[id],a=u.anims,live=o.action&&t<o.actionEnd;
-   const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
+   const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto'||o.id==='monk'&&o.action!=='attack')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
    const n=a[k].n;
    const f=k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(k==='idle'?7:11))%n:clamp(Math.floor((t-(o.actionStart??t))*n/(k==='death'?.85:o.actionDur||.45)),0,n-1);
    RPFull.draw(c,id,k,f,o.x,o.y,u.scale,!!o.flip!==!!u.mirror);

@@ -41,6 +41,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Pyromancer · `pyro` | Cometa | Passo de brasas | Sopro do dragão | Chuva de meteoros |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
 | Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
+| Monge · `monk` | Onda de Chi | Passo do Vento | Postura da Montanha | Tremor do Templo |
 
 ### Onde o golpe acontece
 
@@ -306,3 +307,12 @@ cmp dist/completo.html /tmp/rupterya-publicado.html
 - `coinText(el,texto)` em `game.js` (também `window.rkCoin`) troca a palavra "ouro" pela moeda desenhada e mantém a palavra para leitores de tela.
 - As placas das casas de Elarion e a placa "Hunt" são de madeira: `signArt(texto,cor,tamanho,true)`. Os portais continuam com a placa de pedra.
 - Segundo anel: `ring2Live=true` em `armory.js`; no servidor, `servidor/segundo-anel.sql` (aplicado em produção).
+
+## Monge (`monk`)
+
+- Arte: pacote "Monk 2D Pixel Art" em [arte/monge/fonte](arte/monge/fonte) (licença no mesmo lugar: uso livre em jogos, sem revender como asset). `python3 arte/monge/exporta.py` gera [sprites-monk.js](sprites-monk.js) (`monkKit`, `monkPoeira`).
+- Ficha em [arts.js](arts.js) → `book.monk`; execução no objeto `monge` do mesmo arquivo (`usa`, `mostra`, `poeira`, `ritmo`). Passiva "Ritmo do Mestre": cada golpe básico no mesmo alvo soma um acúmulo (até 5, +6% de velocidade cada); a cadência da classe (`rate` .66) já é a de 5 acúmulos e `attack()` em [game.js](game.js) alonga o intervalo com menos acúmulos. O servidor aceita sempre a cadência máxima.
+- Tremor do Templo (F): 220% nas casas vizinhas, atordoa 3 s e ergue o alvo (`m.noAr`, desenhado em [elites.js](elites.js) → `draw`).
+- Itens: usa a família do Lanceiro (`role.monk='lance'` em [armory.js](armory.js)).
+- Servidor: [servidor/monge.sql](servidor/monge.sql) (lista de classes) + `catalogo.sql`; teto de dano em [servidor/habilidades.json](servidor/habilidades.json).
+- Jogador selecionado no mundo online ganha contorno verde (`Elites.contorno` em `drawPeer`, [world-online.js](world-online.js)); o quadrado no chão saiu.

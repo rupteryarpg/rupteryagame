@@ -4,6 +4,7 @@ const $=id=>document.getElementById(id), make=(tag,cls)=>{const el=document.crea
 const root=document.body, arena=document.querySelector('.arena-panel'),view=$('view'),hud=document.querySelector('.hud'),skills=$('skills'),coins=document.querySelector('.coins'),top=document.querySelector('.topright');
 if(!arena||!view||!hud||!skills||!top)return;root.classList.add('rp-moba');
 const details={
+ monk:[['Golpe de cajado','Golpe corpo a corpo. Bater no mesmo alvo acumula velocidade de ataque (Ritmo do Mestre).','slash','#8fe3ff'],['Onda de Chi','Estocada de energia azul: 185% de dano na linha de 3 SQMs à frente.','line','#8fe3ff'],['Passo do Vento','Avança até 3 casas e golpeia quem estiver ao lado: 120% de dano.','wind','#bfe9ff'],['Postura da Montanha','−66% de dano recebido por 4 s.','wall','#e6c98a']],
  clerig:[['Centelha sagrada','Projétil de luz de até 3 SQMs.','arrow','#ffe27a'],['Lança de luz','Projétil sagrado com 185% do dano base. Cura 4% da vida ao acertar.','arrow','#ffe27a'],['Prece de cura','Cura 18% da vida da party em até 4 SQMs.','heal','#99dbab'],['Solo sagrado','Rosácea de luz por 5 s: cura aliados e fere inimigos em até 2 SQMs.','holy','#f8da7e']],
  pyro:[['Brasa','Labareda de até 3 SQMs.','arrow','#ffab57'],['Cometa','Bola de fogo: 175% do dano base e o alvo fica queimando.','burst','#ff793e'],['Passo de brasas','Recua até 2 SQMs e deixa o caminho em chamas.','dash','#ffa34c'],['Sopro do dragão','Baforada em leque de 5 SQMs: 275% do dano base.','burst','#ff5939']],
  dwarf:[["Machado duplo","Corte frontal.","axe","#f4b66e"],["Martelo da forja","Golpe pesado que atordoa.","axe","#f4b66e"],["Pedregulho","Pedra arremessada que provoca.","burst","#e8b07c"],["Fornalha","Cura, proteção e lava em volta.","wall","#ffb07a"]],
@@ -18,7 +19,7 @@ const details={
 };
 const names=['space','q','e','r','h'], costs={q:15,e:22,r:40}, cds={q:3.8,e:7,r:13};
 const portraits={glad:[41,33,18],cent:[39,38,18],arch:[37,36,18],viking:[33,20,27],lance:[59,29,20],pal:[44,33,20],sam:[37,46,20]};
-const classColors={clerig:'#ffe27a',pyro:'#ff8a46',dwarf:'#c8ad7a',mage:'#b595ff',glad:'#c09158',cent:'#9eacb7',arch:'#9cb67c',viking:'#c18c56',lance:'#7ab5bd',pal:'#dfb858',sam:'#8caacb'};
+const classColors={monk:'#ff9b4a',clerig:'#ffe27a',pyro:'#ff8a46',dwarf:'#c8ad7a',mage:'#b595ff',glad:'#c09158',cent:'#9eacb7',arch:'#9cb67c',viking:'#c18c56',lance:'#7ab5bd',pal:'#dfb858',sam:'#8caacb'};
 function canvas(w,h=w){let c=make('canvas');c.width=w;c.height=h;c.getContext('2d').imageSmoothingEnabled=false;return c;}
 function portrait(c,out){
  const cx=out.getContext('2d');cx.clearRect(0,0,out.width,out.height);
@@ -120,7 +121,7 @@ nav.firstChild.onclick=()=>changeLook(-1);nav.lastChild.onclick=()=>changeLook(1
 const altarPose={
  knight:[55.5,33.5],glad:[47.5,38.5],cent:[48.5,34.5],
  mage:[65,54],pyro:[32.5,46.5],skel:[63,72],
- clerig:[56,48],viking:[53.5,36.5],viking:[48,35.5],dwarf:[63.5,48.5],
+ clerig:[56,48],monk:[73,52],viking:[53.5,36.5],viking:[48,35.5],dwarf:[63.5,48.5],
  arch:[50,46],lance:[67.5,40.5],pal:[53.5,38.5],sam:[48.5,32.5]
 };
 function animate(t){

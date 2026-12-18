@@ -13,6 +13,7 @@
     pyro:['Dano em área','Magia de fogo','Corra com os inimigos atrás e vire com o sopro do dragão quando eles formarem fila. Derrube a chuva de meteoros sobre o grupo e recue deixando o chão em brasas.'],
     dwarf:['Defesa e controle','Machado duplo','Puxe a horda com o pedregulho, feche o box e acenda a fornalha. Quando estiver cercado, a erupção atordoa todos de uma vez.'],
     sam:['Mobilidade','Katana','Acerte o primeiro corte, atravesse a luta com uma corrida e alinhe a katana para atingir vários alvos. Sua técnica final concentra cinco cortes em uma área pequena.'],
+    monk:['Lutador e controle','Cajado','Fique colado no mesmo inimigo: cada golpe seguido deixa o próximo mais rápido. Use a Onda de Chi quando eles se alinharem e guarde o Tremor do Templo para quando estiver cercado.'],
     clerig:['Suporte e cura','Cajado sagrado','Fique no meio da party. A prece cura quem está por perto e o solo sagrado segura uma posição. Guarde o milagre para quando o grupo estiver quase caindo.'],
     cent:['Proteção','Espada e escudo','Interrompa uma investida com o escudo e provoque os inimigos que ameaçam seus aliados. Use Muralha para resistir aos golpes enquanto a legião avança.']
   }

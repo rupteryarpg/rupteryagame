@@ -106,9 +106,12 @@ if(typeof module!=='undefined')module.exports={quadroMs,quadros,efeito,animar}
 // @include eco-itens.js
 // A Clériga usa os mesmos itens dos magos.
 role.clerig='mage';
+// O Monge usa a família do Lanceiro (lanças, alabardas e as armaduras dele): o cajado é uma arma de haste.
+role.monk='lance';starting.monk=starting.lance;
+for(const item of entries)if(item.allowed?.includes('lance')&&!item.allowed.includes('monk'))item.allowed.push('monk');
 for(const item of entries)if(item.allowed?.includes('mage')&&!item.allowed.includes('clerig'))item.allowed.push('clerig');
 const book=new Map(entries.map(t=>[t.id,t]));
-const extraNames={glad:'Knight',cent:'Centurião',arch:'Arqueiro',sam:'Samurai',mage:'Arcanista',pyro:'Pyromancer',clerig:'Clériga',viking:'Viking',dwarf:'Anão',hammer:'Berserker',pal:'Paladino',lance:'Lanceiro'};
+const extraNames={glad:'Knight',cent:'Centurião',arch:'Arqueiro',sam:'Samurai',mage:'Arcanista',pyro:'Pyromancer',clerig:'Clériga',monk:'Monge',viking:'Viking',dwarf:'Anão',hammer:'Berserker',pal:'Paladino',lance:'Lanceiro'};
 function allowedNames(i){
  if(!i.allowed||i.allowed.length===Object.keys(role).length)return 'Todas as classes';
  const names=i.allowed.filter(id=>classes.some(c=>c.id===id)).map(id=>extraNames[id]);
