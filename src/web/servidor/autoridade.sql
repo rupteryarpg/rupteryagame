@@ -546,7 +546,7 @@ begin
     if n is null or n<0 or i.id is null or i.id is distinct from payload->>'item' then erro:='mudou'; end if;
   end if;
   if erro is null and op in('equipar','retirar','auto_equipar','forjar') and agora-coalesce((st->>'luta')::numeric,0)<2 then erro:='em_combate'; end if;
-  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar') and not na_vila then erro:='longe_da_vila'; end if;
+  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar','recomecar') and not na_vila then erro:='longe_da_vila'; end if;
   if erro is not null then null;
   elsif op='equipar' then
     erro:=rp_pixel_private.motivo(i,ch,(c->>'level')::int,b->'eq');
@@ -614,6 +614,13 @@ begin
     if (c->>'pots')::int<1 then erro:='sem_pocao'; else c:=c||jsonb_build_object('pots',(c->>'pots')::int-1); end if;
   elsif op='descansar' then
     if not na_vila or not exists(select from rp_town.houses where occupant=me) then erro:='sem_casa'; else st:=st||jsonb_build_object('mp',f->'mp'); end if;
+  elsif op='recomecar' then
+    -- Resetar personagem: este herói volta ao nível 1, sem ouro, sem equipamento e com a mochila vazia. Só na vila e com a palavra de confirmação.
+    if payload->>'confirma' is distinct from 'RESETAR' then erro:='sem_confirmacao'; else
+      c:=jsonb_build_object('level',1,'xp',0,'gold',0,'kills',0,'pots',5,'equipment','{}'::jsonb,'bag','[]'::jsonb);
+      b:=rp_pixel_private.abrir_bolsa(c,ch,1);f:=rp_pixel_private.fazer_ficha(me,ch,c);st:=(st-'eco')||jsonb_build_object('mp',f->'mp');
+      detalhe:=jsonb_build_object('antes',jsonb_build_object('level',c0->'level','gold',c0->'gold'));
+    end if;
   elsif op='renascer' then
     -- Volta à cidade com mana cheia. A próxima posição aceita é a da praça.
     st:=(st-'eco')||jsonb_build_object('mp',f->'mp');

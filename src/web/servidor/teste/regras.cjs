@@ -113,6 +113,12 @@ caso('vender só o que existe, pelo preço do servidor',async()=>{
  const [p,q]=await Promise.all([u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}),u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'})])
  assert(p.ok);assert.equal(q.erro,'mudou');assert.equal((await heroi(u,'glad')).gold,100000)
 })
+caso('resetar personagem: nível 1, sem ouro e sem itens, só com a confirmação',async()=>{
+ const u=await entrar('glad',{level:40,xp:900,gold:5000,kills:77,bag:['flauta-do-satiro','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia'}})
+ assert.equal((await u.jogo('recomecar',{})).erro,'sem_confirmacao');assert.equal((await heroi(u,'glad')).level,40)
+ const r=await u.jogo('recomecar',{confirma:'RESETAR'});assert.deepEqual([r.heroi.level,r.heroi.xp,r.heroi.gold,r.heroi.kills,r.heroi.bag,r.heroi.equipment],[1,0,0,0,[],{}]);assert.equal(r.ficha.atk,22)
+ assert.deepEqual((await heroi(u,'glad')).bag,[])
+})
 caso('Casa de Caça compra todo o espólio de uma vez e deixa o resto na mochila',async()=>{
  const u=await entrar('glad',{gold:10,bag:['flauta-do-satiro','chifre-de-satiro','espada-da-vigilia','ferro-ritual','chifre-de-satiro']})
  const r=await u.jogo('vender_espolio',{});assert.equal(r.heroi.gold,10+3000+25+25);assert.deepEqual(r.heroi.bag,['espada-da-vigilia','ferro-ritual'])

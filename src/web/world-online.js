@@ -54,7 +54,7 @@ window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>onlin
  const homeState=()=>window.dispatchEvent(new Event('rp-home-state'));
 // Entrada única do servidor. O jogo manda o que o jogador fez; a resposta é o que vale.
 async function rpc(op,payload={}){return req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access())}
-const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 151+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button></div>';document.body.append(ui);
+const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 151+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1, sem ouro e sem itens">Resetar personagem</button></div>';document.body.append(ui);
 const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
 const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
 function msg(s){$id('rp-online-msg').textContent=s}
@@ -285,6 +285,14 @@ async function signOut(switching=false){
  }finally{lock(false)}
 }
 $id('rp-logout').onclick=()=>signOut();
+// Resetar personagem: pede a palavra RESETAR, o servidor zera o herói ativo e a página recarrega com ele no nível 1.
+$id('rp-reset').onclick=async()=>{
+ if(!online||!p){notify('Entre no mundo para resetar o personagem.');return}
+ if(!Frontier.town(p)){notify('Volte a Elarion para resetar o personagem.');return}
+ const r=prompt('Resetar '+p.c.name+'?\n\nEle volta ao nível 1, sem ouro, sem equipamento e com a mochila vazia. Não dá para desfazer.\n\nDigite RESETAR para confirmar.');
+ if(r==null)return;if(r.trim().toUpperCase()!=='RESETAR'){notify('Reset cancelado.');return}
+ try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte a Elarion para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
+};
 window.RPWorld={play,initial,signIn,signOut,info,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
  last:()=>profile?.last,user:()=>{try{return session?.user?.id||JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 let modeBusy=false,returning=false,nextReturn=0,lastRiskAt=-Infinity
