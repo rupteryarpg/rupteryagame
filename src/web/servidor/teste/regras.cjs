@@ -42,11 +42,18 @@ caso('golpe sem uso não causa dano; com uso causa o valor da ficha',async()=>{
  // 22 de ataque, corte, defesa 9, fraqueza 10%: 22*100/109*1.1=22,2 de 94 de vida → 17 ou 18 das 75 unidades
  const hp=(await mob(c[0])).hp;assert(hp>=56&&hp<=58,'vida '+hp)
 })
+caso('magias liberam por nível: Q no 1, E no 5, R no 15 e F no 20',async()=>{
+ for(const [nivel,tecla,recusa] of [[1,'q',false],[4,'e',true],[5,'e',false],[14,'r',true],[15,'r',false],[19,'f',true],[20,'f',false]]){
+  const u=await entrar('glad',{level:nivel});await ir(u,alvo('w_gargoyle'))
+  const r=await u.pacote({usos:[[tecla,0]]});assert.deepEqual(r.recusas,recusa?[tecla]:[],'nível '+nivel+' tecla '+tecla)
+ }
+})
 caso('recarga e mana são do servidor',async()=>{
- const u=await entrar(),c=alvo('w_gargoyle');await ir(u,c);await novo(c[0])
+ const u=await entrar('glad',{level:20}),c=alvo('w_gargoyle');await ir(u,c);await novo(c[0])
  let r=await u.pacote({usos:[['f',0],['f',0],['f',0]]});assert.deepEqual(r.recusas,['f','f'])
  await b.passar(u,23);r=await u.pacote({usos:[['f',0]]});assert.deepEqual(r.recusas,[])
- await b.sql(`update ${P}combate set estado=estado||'{"mp":0}' where user_id=$1`,[u.id]);await b.sql(`update ${P}combate set quando=now() where user_id=$1`,[u.id])
+ // No nível 20 a folga de rede cobre os 20 de mana do R; a mana fica bem abaixo de zero para a recusa não depender disso.
+ await b.sql(`update ${P}combate set estado=estado||'{"mp":-100}' where user_id=$1`,[u.id]);await b.sql(`update ${P}combate set quando=now() where user_id=$1`,[u.id])
  r=await u.pacote({usos:[['r',0]]});assert.deepEqual(r.recusas,['r'])
 })
 caso('disparar ataques sem parar rende o mesmo que o ritmo normal',async()=>{

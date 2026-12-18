@@ -41,6 +41,11 @@ caso('entra, recebe o kit e equipa',async()=>{
  await p.evaluate(()=>rupteryaRPG.change('remove','weapon'));assert.deepEqual((await tela()).bag,['espada-da-vigilia']);await igual()
  await p.evaluate(()=>rupteryaRPG.change('equip',0));await igual()
 })
+caso('no nível 1 só o Q está liberado; E, R e F mostram o nível que falta',async()=>{
+ const r=await p.evaluate(()=>{const mp=p.mp,cd={...p.cd};p.mp=p.maxmp;const usou=['e','r','f'].map(k=>skill(k));const igual=p.mp===p.maxmp&&['e','r','f'].every(k=>(p.cd[k]||0)===(cd[k]||0));p.mp=mp;updateUI();
+  return {nivel:p.level,usou,igual,avisos:['q','e','r','f'].map(k=>document.querySelector('#sk-'+k+' .rp-cadeado')?.textContent||'')}})
+ assert.deepEqual(r,{nivel:1,usou:[false,false,false],igual:true,avisos:['','Nv. 5','Nv. 15','Nv. 20']})
+})
 caso('mexer nos valores pelo console não muda nada',async()=>{
  await p.evaluate(()=>{const q=p;q.gold=999999;q.level=900;q.xp=5;q.pots=777;rupteryaRPG.restore({equipment:{},bag:['eco-demon-trofeu','eco-demon-trofeu']});updateUI()})
  assert.equal((await j.personagem(0,'glad')).gold,0)
