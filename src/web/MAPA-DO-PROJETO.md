@@ -63,7 +63,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 
 Os efeitos de todas as classes, menos o Samurai, usam a arte do [PVFX Foundry](https://pvfx.deimos.studio), CC0. A escolha das folhas, os cortes de quadros e as cores ficam em [arte/pvfx.py](arte/pvfx.py): baixe o pacote 1.0.0, edite a lista `L` e rode `python3 -I arte/pvfx.py /pasta/do/pacote`, que regrava `pvfx-art.js`. Onde, quando e para que lado cada folha toca fica em [pvfx-fx.js](pvfx-fx.js) → `RPArte`. Regras da casa: todo efeito vira para o lado do ataque, cada classe com as suas folhas e o mínimo de círculo no chão. O Samurai mantém os dele, que são da mesma coleção. O som fica em `cues` de [audio.js](audio.js).
 
-Party: o status (`rp_pixel_party`, a cada 0,5 s em party) traz de cada membro posição, vida e mana em % e o alvo ([servidor/grupo.sql](servidor/grupo.sql); cada um envia o próprio alvo). [party-ui.js](party-ui.js) (incluído por world-online.js) desenha o painel com os retratos e os amigos no mapa (M), mesmo fora da tela. `RPWorld.grupo()`, `lider()` e `souLider()` expõem isso. No auto farm ([hunt.js](hunt.js) → `seguirLider`), quem não é líder anda até o líder e ataca o mesmo monstro. Nome e barra de vida da party ficam em azul. O contorno dos elites é feito na placa de vídeo ([elites.js](elites.js) → `contorno`), sem ler pixels.
+Party: o status (`rp_pixel_party`, a cada 0,5 s em party) traz de cada membro posição, vida e mana em % e o alvo ([servidor/grupo.sql](servidor/grupo.sql); cada um envia o próprio alvo). [party-ui.js](party-ui.js) (incluído por world-online.js) desenha o painel com os retratos e os amigos no mapa (M), mesmo fora da tela. `RPWorld.grupo()`, `lider()` e `souLider()` expõem isso. No auto farm ([hunt.js](hunt.js) → `seguirLider`), quem não é líder anda até o líder e ataca o mesmo monstro. Nome e barra de vida da party ficam em azul. Dois cliques num jogador abrem o menu de party (convidar, remover, sair) e o quadrado de seleção é verde ([world-online.js](world-online.js) → `peerMenuOpen`). O minimapa ([minimapa.js](minimapa.js), incluído por world-online.js) pinta a área uma vez por mapa e mostra só o jogador e os amigos da party. O contorno dos elites é feito na placa de vídeo ([elites.js](elites.js) → `contorno`), sem ler pixels.
 
 Os ícones das habilidades, de todas as classes e também do Samurai, são pixel art pintada de 34 px com fundo de pinceladas, contorno escuro e halo claro. Eles são desenhados por código em [arte/icones.py](arte/icones.py): cada ícone é uma função com `@icone(nome, cor_do_fundo, foco)`, e `TECLAS` diz qual ícone vai em cada tecla. Rode `python3 -I arte/icones.py arte/texturas icones-art.js` para regravar [icones-art.js](icones-art.js) (precisa de `cairocffi`, `numpy` e `opencv`). O jogo os desenha em 2× por `RPArte.tecla(classe, tecla)`. `GERAL` dá os ícones das poções (H vida, G mana) para todas as classes, e `ITENS` troca a arte dos itens `pocao-de-vida` e `pocao-de-mana` na mochila e na loja ([armory.js](armory.js) → `icon`).
 
@@ -144,7 +144,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 | Branco | 5% | ×1,6 | ×1,2 | ×1,4 | ×1,5 | 1 | 12% |
 | Azul | 2% | ×2,2 | ×1,45 | ×1,9 | ×2 | 3 | 16% |
 | Vermelho | 0,8% | ×3,4 | ×1,85 | ×2,7 | ×3 | 6 | 20% |
-| RGB | 0,2% | ×5,5 | ×2,6 | ×4 | ×5 | 12 | 24% |
+| Premier (aura dourada; era o RGB) | 0,2% | ×5,5 | ×2,6 | ×4 | ×5 | 12 | 24% |
 
 ### Como editar uma área
 
@@ -168,7 +168,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 
 ### Menu DEV (F4)
 
-[dev-menu.js](dev-menu.js) cria monstros comuns, elites (grau Branco a RGB) e Ecos a 4 SQM do jogador, só dentro de hunts e fora da área segura. O botão **Dev** e a tecla F4 só aparecem quando o SHA-256 do id da conta (`RPWorld.user`) bate com `OWNER`. Os monstros têm `cfg.dev`, índice negativo e ficam só no navegador: não entram em `poses`, o dano passa pela conta normal até `damageMob`, que troca `RPWorld.registerHit` por `hit` só para eles, e a morte acontece fora da cadeia de recompensas (sem XP, ouro, Poeira ou itens). A opção "Não tomar dano" filtra `damagePlayer` só para esses monstros. Trocar de mapa remove todos.
+[dev-menu.js](dev-menu.js) cria monstros comuns, elites (grau Branco a Premier) e Ecos a 4 SQM do jogador, só dentro de hunts e fora da área segura. O botão **Dev** e a tecla F4 só aparecem quando o SHA-256 do id da conta (`RPWorld.user`) bate com `OWNER`. Os monstros têm `cfg.dev`, índice negativo e ficam só no navegador: não entram em `poses`, o dano passa pela conta normal até `damageMob`, que troca `RPWorld.registerHit` por `hit` só para eles, e a morte acontece fora da cadeia de recompensas (sem XP, ouro, Poeira ou itens). A opção "Não tomar dano" filtra `damagePlayer` só para esses monstros. Trocar de mapa remove todos.
 
 ### Editor F2 e persistência
 

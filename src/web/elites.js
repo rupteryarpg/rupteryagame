@@ -5,7 +5,7 @@ const Elites=(()=>{
   {name:'Branco',color:'#f3fbff',hp:1.6,dmg:1.2,xp:1.4,gold:1.5,dust:1,rate:.12},
   {name:'Azul',color:'#56adff',hp:2.2,dmg:1.45,xp:1.9,gold:2,dust:3,rate:.16},
   {name:'Vermelho',color:'#ff636c',hp:3.4,dmg:1.85,xp:2.7,gold:3,dust:6,rate:.20},
-  {name:'RGB',color:'#ffaab8',hp:5.5,dmg:2.6,xp:4,gold:5,dust:12,rate:.24}
+  {name:'Premier',color:'#ffd24a',hp:5.5,dmg:2.6,xp:4,gold:5,dust:12,rate:.24}
  ]
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const localRoll=()=>{const n=Math.random()*10000;return n<20?4:n<100?3:n<300?2:n<800?1:0}
@@ -35,8 +35,7 @@ const Elites=(()=>{
  }
  function equipmentRate(m){return m.cfg.boss?.20:HuntRules.rate(m,rows[m.cfg.elite||0].rate)}
  function tint(m){
-   if(m.cfg.elite!==4)return rows[m.cfg.elite]?.color||'#f4e6cb'
-   return reduced.matches?'#eba9ff':Math.sin(worldTime*5)>0?'#ff546a':'#54b4ff'
+   return rows[m.cfg.elite]?.color||'#f4e6cb'
  }
  // Contorno de 1 pixel na cor do grau, desenhado em volta da silhueta do sprite.
  // Não há mais anel no chão: o elite se destaca pelo próprio corpo.
@@ -70,7 +69,29 @@ const Elites=(()=>{
  }
  function draw(c,m,t){
    if(!m.cfg?.elite||m.dead||m.passive)return sprite(c,m,t)
+   const premier=m.cfg.elite===4
+   if(premier)aura(c,m,t,false)
    contorno(c,m,t,tint(m));sprite(c,m,t)
+   if(premier)aura(c,m,t,true)
+ }
+ // Grau 4 (Premier): aura dourada com partículas subindo em volta do corpo. Sem troca de cores.
+ function aura(c,m,t,frente){
+   const x=Math.round(m.x),y=Math.round(m.y),h=Math.max(34,(m.cfg.bar||46)-6),w=Math.max(14,Math.min(30,h*.42)),calmo=reduced.matches
+   c.save()
+   if(!frente){
+     const r=w+12,g=c.createRadialGradient(x,y-2,2,x,y-2,r),a=calmo?.36:.34+.12*Math.sin(t*3)
+     g.addColorStop(0,'rgba(255,226,120,'+a+')');g.addColorStop(1,'rgba(255,200,60,0)')
+     c.fillStyle=g;c.beginPath();c.ellipse(x,y-2,r,r*.42,0,0,Math.PI*2);c.fill()
+   }
+   // Metade das partículas passa por trás do corpo e metade pela frente.
+   for(let i=frente?1:0;i<22;i+=2){
+     const s=(m.uid||0)*.37+i*1.618,u=calmo?(s%1):(t*.5+s)%1,ang=s*2.4+(calmo?0:t*1.1)
+     const px=x+Math.round(Math.cos(ang)*w*(1-.25*u)),py=y-2-Math.round(u*h)
+     c.globalAlpha=Math.sin(u*Math.PI)*.95;c.fillStyle=i%4<2?'#fff6c4':'#ffd24a'
+     const k=u<.65?2:1;c.fillRect(px,py,k,k)
+     if(i%6<2){c.fillRect(px-1,py,k+2,1);c.fillRect(px,py-1,1,k+2)}
+   }
+   c.restore()
  }
  let alert,until=0,next=0
  function warn(){

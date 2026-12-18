@@ -155,6 +155,10 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
  await v.evaluate(()=>clearInterval(globalThis.__segue))
  // Painel: a aliada vê o líder com retrato, vida e mana.
  await junto(v,()=>!!document.querySelector('#rp-grupo .gp .lider'))
+ // Clique duplo no aliado: o líder vê "Remover da party". O minimapa está na tela.
+ const alvo=await p.evaluate(()=>{const o=RPWorld.peerActors()[0]?.v;if(!o)return null;const r=cv.getBoundingClientRect();return {x:r.left+(o.rx-camera.drawX)/viewport.width*r.width,y:r.top+(o.ry-20-camera.drawY)/viewport.height*r.height}})
+ assert(alvo,'aliado fora da tela');await p.mouse.dblclick(alvo.x,alvo.y);await junto(p,()=>/Remover da party/.test(document.querySelector('#rp-peer-menu:not([hidden])')?.textContent||''),4000)
+ await p.keyboard.press('Escape');assert(await p.evaluate(()=>!document.querySelector('#rp-minimapa').hidden&&!!document.querySelector('#rp-minimapa canvas')),'minimapa')
  // A posição, a vida e a mana chegam pelo status da party, então valem mesmo com o amigo fora da tela.
  const lider=await p.evaluate(()=>({x:p.x,y:p.y}))
  await junto(v,()=>true);const st=j.trafego.filter(t=>t.fn==='rp_pixel_party'&&t.op==='status'&&t.json?.members?.length===2).at(-1)?.json

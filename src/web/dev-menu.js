@@ -4,7 +4,7 @@
 // os vê e não dão XP, ouro, Poeira nem itens. Por isso o menu não precisa de permissão no servidor.
 const DevMenu=(()=>{
  const OWNER='5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7'
- const DIST=4,GRADES=['Normal','Branco','Azul','Vermelho','RGB']
+ const DIST=4,GRADES=['Normal','Branco','Azul','Vermelho','Premier']
  let allowed=false,checked=null,btn=null,win=null,grade=0,count=1,protect=true,serial=0,query=''
  const spawned=[]
  // ---------- quem pode ver ----------

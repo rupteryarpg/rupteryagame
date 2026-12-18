@@ -369,7 +369,26 @@ function hit(){
 }
 $id('rp-hit').onclick=hit;hud.onclick=hit;$id('rp-save').onclick=()=>msg(online?'O servidor já guarda cada passo seu.':'Entre para jogar');
 const prevRespawn=$id('respawn').onclick;$id('respawn').onclick=async e=>{if(online&&self?.hp===0){try{const r=await rpc('respawn');apply(r);if(self.hp===0){notify('Aguarde 8 segundos para renascer');return}}catch(err){msg(err.message);return}}prevRespawn(e);if(online)doing('renascer').catch(()=>{})};
-cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();chosen=v.id;display();notify(v.nick+' selecionado');if(e.button===2)hit()}},true);
+cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();const twice=e.button===0&&lastTap.id===v.id&&performance.now()-lastTap.t<450;lastTap={id:v.id,t:performance.now()};chosen=v.id;display();if(twice)return peerMenuOpen(v,e);notify(v.nick+' selecionado');if(e.button===2)hit();return}
+ // Dois cliques em si mesmo: sair da party.
+ if(e.button===0&&p&&partyState?.party_id&&Math.abs(p.x-o.x)<20&&o.y>p.y-48&&o.y<p.y+8){const twice=lastTap.id==='eu'&&performance.now()-lastTap.t<450;lastTap={id:'eu',t:performance.now()};if(twice){e.preventDefault();e.stopImmediatePropagation();peerMenuOpen(null,e)}}},true);
+// Clique duplo num jogador: menu com as ações de party.
+let lastTap={id:null,t:0};
+const peerMenu=document.createElement('div');peerMenu.id='rp-peer-menu';peerMenu.hidden=true;peerMenu.setAttribute('role','menu');document.body.append(peerMenu);
+{const st=document.createElement('style');st.textContent='#rp-peer-menu{position:fixed;z-index:100000;min-width:168px;padding:5px;display:grid;gap:4px;background:linear-gradient(#1b2621f7,#101714f7);border:1px solid #a68956;border-radius:4px;box-shadow:0 6px 16px #000a;color:#efe2c2;font:600 12px/1.2 system-ui}#rp-peer-menu[hidden]{display:none}#rp-peer-menu b{padding:3px 6px 5px;border-bottom:1px solid #5d5136;color:#fff3d4;font-size:12px;white-space:nowrap}#rp-peer-menu button{all:unset;box-sizing:border-box;width:100%;padding:8px 9px;border-radius:3px;cursor:pointer;color:#efe2c2;font:600 12px/1.2 system-ui}#rp-peer-menu button:hover,#rp-peer-menu button:focus-visible{background:#33463a;color:#fff}#rp-peer-menu span{padding:6px 9px;color:#a9a48d;font-weight:500}';document.head.append(st)}
+function peerMenuOpen(v,e){
+ const mine=!!partyState?.party_id,leader=mine&&partyState.leader===self?.id,member=!!v&&isPartyMember(v.id),rows=[];
+ if(v&&!member)rows.push(!mine||leader?['Convidar para a party',()=>partyRequest('invite',{target:v.id})]:['Só o líder da party convida']);
+ if(v&&member)rows.push(leader?['Remover da party',()=>partyRequest('kick',{target:v.id})]:[v.id===partyState.leader?'Líder da sua party':'Está na sua party']);
+ if(mine)rows.push(['Sair da party',()=>partyRequest('leave')]);
+ if(!rows.length)return;
+ peerMenu.replaceChildren();const h=document.createElement('b');h.textContent=v?v.nick+' · Nv. '+v.level:(p.nick||p.c.name)+' · você';peerMenu.append(h);
+ for(const [text,fn] of rows){const b=document.createElement(fn?'button':'span');b.textContent=text;if(fn){b.type='button';b.setAttribute('role','menuitem');b.onclick=()=>{peerMenu.hidden=true;fn()}}peerMenu.append(b)}
+ peerMenu.hidden=false;
+ peerMenu.style.left=Math.max(6,Math.min(innerWidth-peerMenu.offsetWidth-6,e.clientX+8))+'px';peerMenu.style.top=Math.max(6,Math.min(innerHeight-peerMenu.offsetHeight-6,e.clientY+8))+'px'
+}
+document.addEventListener('pointerdown',e=>{if(!peerMenu.hidden&&!e.target.closest('#rp-peer-menu')&&performance.now()-lastTap.t>60)peerMenu.hidden=true},true);
+window.addEventListener('keydown',e=>{if(e.key==='Escape')peerMenu.hidden=true});
 window.addEventListener('keydown',e=>{if(!online||paused||/INPUT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key.toLowerCase()==='v'){e.preventDefault();hit()}},true);
 
 // Party: authenticated server-side membership, invitations and leader controls.
@@ -387,7 +406,7 @@ async function partyRequest(op,payload={}){
  for(let i=0;i<80&&partyBusy;i++)await new Promise(ok=>setTimeout(ok,50));
  if(!online||partyBusy)return;const sequence=serial;partyBusy=true;refreshPartyControls();
  try{const next=await req('/rest/v1/rpc/rp_pixel_party',{op,payload},await access());if(sequence!==serial||!online)return;partyState=next;if(next)next.visto=performance.now();drawParty();window.dispatchEvent(new Event('rp-party'));if(op!=='status')msg(op==='invite'?'Convite enviado.':op==='accept'?'Entrou na party.':op==='leave'?'Saiu da party.':'Party atualizada.');}
- catch(e){if(op!=='status'&&sequence===serial)msg(errors[e.message]||e.message);}
+ catch(e){if(op!=='status'&&sequence===serial){msg(errors[e.message]||e.message);partyToast(errors[e.message]||e.message)}}
  finally{partyBusy=false;refreshPartyControls();}
 }
 // Convite de party na tela: cartão no topo, com Aceitar/Recusar e o tempo que resta, e avisos curtos do que mudou no grupo.
@@ -455,7 +474,7 @@ const oldRender=render;render=function(){
   const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),color=ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
   ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,x,y-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,x,y-51);
   ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46,34*Math.max(0,Math.min(100,vida))/100,3);
-  if(v.id===chosen){ctx.strokeStyle=color;ctx.strokeRect(x-16,y-16,32,32)}
+  if(v.id===chosen){ctx.fillStyle='#5fe07a2e';ctx.fillRect(x-16,y-16,32,32);ctx.lineWidth=2;ctx.strokeStyle='#5fe07a';ctx.strokeRect(x-16,y-16,32,32)}
  }
  ctx.restore()
 };
@@ -577,3 +596,4 @@ async function pulse(){const at=performance.now();await tick();setTimeout(pulse,
 pulse();display();
 })();
 // @include party-ui.js
+// @include minimapa.js

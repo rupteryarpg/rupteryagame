@@ -187,7 +187,7 @@ function regiao(){
     F.voltando = false;
     setAnchor();
     notify(huntArea().room?'Auto farm ligado':HuntRules.pvp()?'⚠ PvP · Jogadores e elites podem te matar. Revide '+(p.guardHunt?'ligado':'desligado')+'.':'⚠ Auto farm · Elites podem surgir e matar seu personagem.');
-    log(huntArea().room?'Auto farm ligado.':'⚠ Elites brancos, azuis, vermelhos e RGB podem surgir durante o farm. O RGB é o mais forte.',huntArea().room?'good':'bad');
+    log(huntArea().room?'Auto farm ligado.':'⚠ Elites brancos, azuis, vermelhos e Premier podem surgir durante o farm. O Premier, de aura dourada, é o mais forte.',huntArea().room?'good':'bad');
     pintar();
   }
   function farmOff(motivo) {
