@@ -327,3 +327,11 @@ Com a aba escondida o navegador para o `requestAnimationFrame`. `Fundo` (`window
 - Lotes: itens que não se vestem (poções, espólios, materiais) ocupam um espaço da mochila a cada 100 unidades. A mochila continua com uma entrada por unidade; muda a conta dos espaços: `used`/`full` em [armory.js](armory.js) e `rp_pixel_private.ocupa`/`cheia` no servidor ([servidor/lotes.sql](servidor/lotes.sql), que também sobe o limite de tamanho da conta para 1 MB). Na tela, `lotes()` junta as unidades numa casa com a quantidade no canto.
 - Itens novos: bastões e contas de oração (Monge), cetros, báculos e relicários (Clériga). Ícones em [arte/itens/herois.py](arte/itens/herois.py); entram na folha de itens de `armory.js`/`armory.css` (linhas 16 e 17). O Monge usa as armaduras da família do Lanceiro, mas só os bastões como arma.
 - Ícones das habilidades do Monge: `g-atk`, `g-chi`, `g-vento`, `g-tremor`, `g-mil` em [arte/icones.py](arte/icones.py).
+
+## Conjuntos de classe (nível 110, 140 e 170) e fim das capas
+
+- 120 peças: arma, capacete, armadura, calça e botas para cada uma das 8 classes ativas, em três faixas (Muralhas de Kharveth 110, Vorgath 140, Profundezas de Vorgath 170). Cada peça é de uma classe só (`allowed`), tem `caca` (nome da hunt) e não é vendida no catálogo: cai no saque de equipamento dos monstros a partir do nível da peça menos 3 (regra já existente em `premiar`).
+- Origens usadas nos nomes: Knight de Eldravya, Arqueiro de Sylvaren, Viking de Skaldheim, Arcanista e Pyromancer de Arka, Anão de Thrundar, Clériga de Kadesh-ael (conjunto final do Anjo Hazael) e Monge de Ryukuzan.
+- A armadura e as botas dão espaços na mochila (`stats.capacity`). `capacity(eq)` em [armory.js](armory.js) soma todas as peças vestidas; no servidor, `jogo_command` faz a mesma conta.
+- Ícones: [arte/itens/remodela.py](arte/itens/remodela.py) remodela ícones da própria folha do jogo (troca os materiais por outras rampas de cor, mantendo desenho e sombreado) e [arte/itens/conjuntos.py](arte/itens/conjuntos.py) descreve cada peça. Ocupam as linhas 18 a 27 da folha de itens.
+- As capas (espaço `back`) saíram do jogo: fora de `armory.js`, do catálogo e das contas. Servidor: [servidor/conjuntos-de-classe.sql](servidor/conjuntos-de-classe.sql).

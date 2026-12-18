@@ -348,6 +348,19 @@ caso('lotes: 100 unidades do mesmo item ocupam um espaço; a 101ª abre outro lo
  r=await u.jogo('comprar',{item:'pocao-de-mana'});assert.equal(r.erro,'cheia')
  r=await u.jogo('comprar',{item:'aro-de-cobre'});assert.equal(r.erro,'cheia')
 })
+caso('conjuntos de classe: só a classe veste, não se compra, a armadura dá espaços e cai na hunt da faixa',async()=>{
+ const u=await entrar('clerig',{level:170,gold:999999,bag:['peito-anjo-hazael','peito-campeao-de-eldravya']})
+ let r=await u.jogo('comprar',{item:'peito-anjo-hazael'});assert(r.erro,'conjunto de classe não é vendido no catálogo')
+ r=await u.jogo('equipar',{posicao:1,item:'peito-campeao-de-eldravya'});assert.equal(r.erro,'outra_classe')
+ const antes=Number(r.ficha.espacos)
+ r=await u.jogo('equipar',{posicao:0,item:'peito-anjo-hazael'});assert.equal(r.erro,undefined);assert.equal(r.heroi.equipment.chest,'peito-anjo-hazael')
+ assert.equal(Number(r.ficha.espacos),antes+6);assert.equal(Number(r.ficha.elementos.holy),12)
+ // as capas saíram do catálogo
+ assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where slot='back'`))[0].n,0)
+ // cada classe tem 15 peças (3 faixas × 5), todas só dela
+ const q=await b.sql(`select count(*)::int n,count(distinct classes)::int c from ${P}cat_itens where base=id and nivel in(110,140,170) and loja is null and kit and slot is not null and fonte is null`)
+ assert.equal(q[0].n,120);assert.equal(q[0].c,8)
+})
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f
  const r=(await b.sql(`select avg((p.premio->>'ouro')::numeric) ouro,avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is not null)) then 1 else 0 end) equip,

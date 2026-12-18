@@ -789,7 +789,7 @@ begin
     -- Só sobra peça acima do limite se ela já estava sobrando antes.
     if op in('equipar','retirar','auto_equipar') then
       n:=rp_pixel_private.ocupa(c->'bag');
-      if n>19+coalesce((select (atributos->>'capacity')::int from rp_pixel_private.cat_itens where id=c->'equipment'->>'bag'),0) and n>=rp_pixel_private.ocupa(c0->'bag') then erro:='cheia'; end if;
+      if n>19+coalesce((select sum((t.atributos->>'capacity')::int) from jsonb_each_text(c->'equipment') e join rp_pixel_private.cat_itens t on t.id=e.value),0) and n>=rp_pixel_private.ocupa(c0->'bag') then erro:='cheia'; end if;
     end if;
   end if;
   if erro is not null then return jsonb_build_object('erro',erro,'rev',conta.rev,'heroi',c0,'ficha',f,'mp',st->'mp'); end if;
