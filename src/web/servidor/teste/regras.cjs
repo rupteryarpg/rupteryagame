@@ -113,6 +113,15 @@ caso('vender só o que existe, pelo preço do servidor',async()=>{
  const [p,q]=await Promise.all([u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}),u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'})])
  assert(p.ok);assert.equal(q.erro,'mudou');assert.equal((await heroi(u,'glad')).gold,100000)
 })
+caso('encantamento: gasta 10 espólios e ouro, vale 4 horas e a arma passa a bater com o elemento',async()=>{
+ const u=await entrar('glad',{gold:1000,bag:[...Array(12).fill('gosma-de-ossyr'),'pena-de-harpia'],equipment:{weapon:'espada-da-vigilia'}})
+ assert.equal((await u.jogo('encantar',{slot:'weapon',elemento:'holy'})).erro,'sem_material')
+ assert.equal((await u.jogo('encantar',{slot:'ring',elemento:'poison'})).erro,'nao_encanta')
+ const r=await u.jogo('encantar',{slot:'weapon',elemento:'poison'});assert.equal(r.heroi.gold,1000-130);assert.deepEqual(r.heroi.bag,['gosma-de-ossyr','gosma-de-ossyr','pena-de-harpia'])
+ assert.equal(r.heroi.encantos.weapon.el,'poison');assert(Math.abs(r.heroi.encantos.weapon.ate-Date.now()/1000-14400)<30);assert.equal(Number(r.ficha.elementos.poison),10)
+ // vencido, deixa de contar
+ await mudar(u,'glad',{encantos:{weapon:{el:'poison',ate:1}}});const f=(await b.sql(`select ${P}fazer_ficha($1,'glad',data->'characters'->'glad') f from ${P}world_accounts where user_id=$1`,[u.id]))[0].f;assert.equal(f.elementos.poison,undefined)
+})
 caso('nível de teste do menu DEV: recusado para quem não é o dono',async()=>{
  const u=await entrar('glad',{level:3});assert.equal((await u.jogo('dev_nivel',{nivel:100})).erro,'sem_permissao');assert.equal((await heroi(u,'glad')).level,3)
 })

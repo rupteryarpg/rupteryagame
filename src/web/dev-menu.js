@@ -3,7 +3,7 @@
 // Os monstros de teste existem só neste navegador: não vão para o servidor, nenhum outro jogador
 // os vê e não dão XP, ouro, Poeira nem itens. Por isso o menu não precisa de permissão no servidor.
 const DevMenu=(()=>{
- const OWNER='5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7'
+ const OWNER=['5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7','51c7230e42e839556c553b91dc32ed91a1605d490dcc4c0613680c47c6930c93']
  const DIST=4,GRADES=['Normal','Branco','Azul','Vermelho','Premier']
  let allowed=false,checked=null,btn=null,win=null,grade=0,count=1,protect=true,serial=0,query=''
  const spawned=[]
@@ -17,7 +17,7 @@ const DevMenu=(()=>{
   if(id===checked)return
   checked=id
   let ok=false
-  try{ok=!!id&&!!crypto.subtle&&await hash(id)===OWNER}catch{}
+  try{ok=!!id&&!!crypto.subtle&&OWNER.includes(await hash(id))}catch{}
   if(checked!==id)return
   allowed=ok
   if(btn)btn.hidden=!ok

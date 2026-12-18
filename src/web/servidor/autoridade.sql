@@ -115,6 +115,14 @@ language sql immutable set search_path to '' as $$
       'bag',(select coalesce(jsonb_object_agg((o-1)::text,value->1) filter(where value->>1 is not null),'{}') from jsonb_array_elements(b->'bolsa') with ordinality e(value,o))))
 $$;
 
+-- Encantamento ativo na arma: soma 10% do golpe como o elemento encantado.
+create or replace function rp_pixel_private.encanto_da_arma(e jsonb,c jsonb) returns jsonb
+language sql stable set search_path to '' as $$
+  select case when (c->'encantos'->'weapon'->>'ate')::numeric>extract(epoch from clock_timestamp())
+    then e||jsonb_build_object(c->'encantos'->'weapon'->>'el',coalesce((e->>(c->'encantos'->'weapon'->>'el'))::numeric,0)+10) else e end
+$$;
+revoke all on function rp_pixel_private.encanto_da_arma(jsonb,jsonb) from public,anon,authenticated;
+
 -- Por que este herói não pode vestir o item. Nulo quando pode.
 create or replace function rp_pixel_private.motivo(i rp_pixel_private.cat_itens,heroi text,nivel int,eq jsonb) returns text
 language sql stable set search_path to '' as $$
@@ -159,7 +167,7 @@ begin
     'kind',coalesce(s.kind,h.tipo),'hp',h.hp+15*n+coalesce(s.hp,0),'mp',h.mp+12*n+coalesce(s.mp,0),
     'ritmo',greatest(.45,h.ritmo/(1+least(40,coalesce(s.haste,0))/100)),'espacos',19+coalesce(s.cap,0),
     'crit',least(100,coalesce(s.crit,0)+3*s.critical),'poder',1+.05*s.power,'regen',3.4+4*s.mana,
-    'bonus',coalesce(s.bonus,'{}'),'elementos',coalesce(s.elem,'{}'),
+    'bonus',coalesce(s.bonus,'{}'),'elementos',rp_pixel_private.encanto_da_arma(coalesce(s.elem,'{}'),c),
     'ate',case when s.acordado then w.activated+interval '1 hour' end);
 end $$;
 
@@ -327,7 +335,7 @@ declare
   conta rp_pixel_private.world_accounts%rowtype; comb rp_pixel_private.combate%rowtype; a rp_pixel_private.players%rowtype;
   ch text; c jsonb; c0 jsonb; st jsonb; f jsonb; b jsonb; res jsonb:='{}'; premios jsonb:='[]'; premio jsonb; criticos jsonb:='[]'; recusas jsonb; g jsonb; x jsonb;
   mob rp_pixel_private.olimpo_spawns%rowtype; m rp_pixel_private.cat_criaturas%rowtype; i rp_pixel_private.cat_itens%rowtype;
-  aceito numeric; dano numeric; total numeric; golpe int; grau int; unidade jsonb:='{}'; quem uuid[]; acertou boolean:=false; falhou boolean:=false; risco boolean; area int; passou numeric; vivo jsonb; seg numeric; perigo numeric;
+  aceito numeric; dano numeric; total numeric; golpe int; grau int; unidade jsonb:='{}'; quem uuid[]; acertou boolean:=false; falhou boolean:=false; material text; risco boolean; area int; passou numeric; vivo jsonb; seg numeric; perigo numeric;
   n int; k text; marca text; erro text; detalhe jsonb:='{}'; na_vila boolean; poeira int:=0; ids int[]; carteira rp_pixel_private.star_wallets%rowtype;
 begin
   if me is null or sid_in is null or coalesce(auth.jwt()->>'is_anonymous','false')='true'
@@ -546,7 +554,7 @@ begin
     if n is null or n<0 or i.id is null or i.id is distinct from payload->>'item' then erro:='mudou'; end if;
   end if;
   if erro is null and op in('equipar','retirar','auto_equipar','forjar') and agora-coalesce((st->>'luta')::numeric,0)<2 then erro:='em_combate'; end if;
-  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar','recomecar') and not na_vila then erro:='longe_da_vila'; end if;
+  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar','recomecar','encantar') and not na_vila then erro:='longe_da_vila'; end if;
   if erro is not null then null;
   elsif op='equipar' then
     erro:=rp_pixel_private.motivo(i,ch,(c->>'level')::int,b->'eq');
@@ -620,10 +628,29 @@ begin
     if (c->>'pots')::int<1 then erro:='sem_pocao'; else c:=c||jsonb_build_object('pots',(c->>'pots')::int-1); end if;
   elsif op='descansar' then
     if not na_vila or not exists(select from rp_town.houses where occupant=me) then erro:='sem_casa'; else st:=st||jsonb_build_object('mp',f->'mp'); end if;
+  elsif op='encantar' then
+    -- Encantamento temporário: por 4 horas o espaço ganha um elemento. Na arma, +10% do golpe como esse elemento; em escudo, capacete, armadura
+    -- e calça, +5% de proteção a ele (a proteção é aplicada no jogo). Custa 10 espólios da hunt do elemento e 100 + 30 × nível da peça em ouro.
+    k:=payload->>'slot'; x:=b->'eq'->k;
+    select * into i from rp_pixel_private.cat_itens where id=x->>0;
+    material:=case payload->>'elemento' when 'poison' then 'gosma-de-ossyr' when 'magic' then 'chifre-de-satiro' when 'holy' then 'pena-de-harpia'
+      when 'dark' then 'osso-de-nerethis' when 'ice' then 'lasca-de-golem' when 'fire' then 'escama-de-dragao' end;
+    golpe:=100+30*coalesce(i.nivel,1);
+    if i.id is null or k not in('weapon','offhand','helmet','chest','legs') then erro:='nao_encanta';
+    elsif material is null then erro:='elemento_invalido';
+    elsif (select count(*) from jsonb_array_elements(b->'bolsa') e where e.value->>0=material)<10 then erro:='sem_material';
+    elsif (c->>'gold')::bigint<golpe then erro:='sem_ouro';
+    else
+      b:=jsonb_set(b,'{bolsa}',(select coalesce(jsonb_agg(v.value order by v.o),'[]') from (select e.value,e.o,row_number() over(partition by e.value->>0=material order by e.o) r
+        from jsonb_array_elements(b->'bolsa') with ordinality e(value,o)) v where not (v.value->>0=material and v.r<=10)));
+      c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-golpe,'encantos',coalesce(case when jsonb_typeof(c->'encantos')='object' then c->'encantos' end,'{}')
+        ||jsonb_build_object(k,jsonb_build_object('el',payload->>'elemento','ate',floor(agora)+14400)));
+      detalhe:=jsonb_build_object('slot',k,'elemento',payload->>'elemento','custo',golpe);
+    end if;
   elsif op='dev_nivel' then
     -- Menu DEV: põe o herói ativo em um nível de teste. Só a conta do dono (comparada pelo SHA-256 do id, como no dev-menu.js).
     grau:=(payload->>'nivel')::int;
-    if encode(sha256(convert_to(me::text,'UTF8')),'hex')<>'5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7' then erro:='sem_permissao';
+    if encode(sha256(convert_to(me::text,'UTF8')),'hex') not in('5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7','51c7230e42e839556c553b91dc32ed91a1605d490dcc4c0613680c47c6930c93') then erro:='sem_permissao';
     elsif grau is null or grau not in(1,10,50,100,150,200) then erro:='nivel_invalido';
     else c:=c||jsonb_build_object('level',grau,'xp',0);f:=rp_pixel_private.fazer_ficha(me,ch,c);st:=st||jsonb_build_object('mp',f->'mp');detalhe:=jsonb_build_object('nivel',grau);
     end if;
@@ -667,7 +694,7 @@ begin
     res:=rp_pixel_private.stellar_command(case op when 'inscrever' then 'inscribe' else 'awaken' end,
       jsonb_build_object('lease',tab,'class_id',ch,'slot',payload->>'slot','tag',marca,'piece',i.base,'choice',payload->>'escolha'));
   end if;
-  if c->'equipment' is distinct from c0->'equipment' or op in('inscrever','despertar') then
+  if c->'equipment' is distinct from c0->'equipment' or op in('inscrever','despertar','encantar') then
     f:=rp_pixel_private.fazer_ficha(me,ch,c); st:=st||jsonb_build_object('mp',least((st->>'mp')::numeric,(f->>'mp')::numeric));
   end if;
   update rp_pixel_private.combate set ficha=f,ficha_ate=(f->>'ate')::timestamptz,estado=st where user_id=me;
