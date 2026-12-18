@@ -419,7 +419,7 @@ delete from rp_pixel_private.cat_herois;
 insert into rp_pixel_private.cat_herois(id,hp,mp,dano,ritmo,alcance,def,mdef,tipo,inicio) values
 ('glad',150,105,22,0.72,1,9,5,'slash','{espada-da-vigilia,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('cent',205,100,18,0.82,1,15,8,'blunt','{lanca-do-vale,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
-('arch',108,145,17,0.7,7,4,4,'pierce','{arco-de-teixo,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
+('arch',108,145,17,0.7,3,4,4,'pierce','{arco-de-teixo,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('viking',170,90,30,1.02,1,8,4,'blunt','{machado-de-freixo,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('sam',120,120,25,0.61,1,5,5,'slash','{espada-da-vigilia,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('mage',100,215,19,0.83,3,4,8,'magic','{ramo-das-fontes,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),

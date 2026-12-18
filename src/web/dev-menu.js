@@ -197,6 +197,7 @@ const DevMenu=(()=>{
   B.innerHTML='<p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
    '<div class="dv-row"><span>Grau (elite)</span>'+GRADES.map((g,i)=>'<button type="button" class="dv" data-grade="'+i+'">'+g+'</button>').join('')+'</div>'+
    '<div class="dv-row"><span>Quantidade</span>'+[1,3,5].map(n=>'<button type="button" class="dv" data-count="'+n+'">'+n+'</button>').join('')+'</div>'+
+   '<div class="dv-row"><span>Meu nível</span>'+[1,10,50,100,150,200].map(n=>'<button type="button" class="dv" data-nivel="'+n+'">'+n+'</button>').join('')+'</div>'+
    '<label><input type="checkbox" class="dv-protect" checked> Não tomar dano dos monstros de teste</label>'+
    '<div class="dv-say" role="status"></div>'+
    '<h4>Desta hunt</h4><div class="dv-list dv-here"></div>'+
@@ -205,6 +206,11 @@ const DevMenu=(()=>{
    '<div class="dv-foot"><button type="button" class="dv dv-clear">Remover os de teste</button></div>'
   for(const b of B.querySelectorAll('[data-grade]'))b.onclick=()=>{grade=+b.dataset.grade;refresh()}
   for(const b of B.querySelectorAll('[data-count]'))b.onclick=()=>{count=+b.dataset.count;refresh()}
+  // Nível de teste: muda o nível do personagem ativo no servidor (só a conta do dono é aceita lá) e recarrega o jogo.
+  for(const b of B.querySelectorAll('[data-nivel]'))b.onclick=async()=>{
+   if(!window.RPWorld?.live()){say('Entre no mundo online para mudar o nível.');return}
+   try{const a=await RPWorld.doing('dev_nivel',{nivel:+b.dataset.nivel});if(a.erro){say(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':'Não foi possível mudar o nível.');return}location.reload()}catch{say('Sem resposta do servidor.')}
+  }
   B.querySelector('.dv-protect').onchange=e=>{protect=e.target.checked}
   B.querySelector('.dv-q').oninput=e=>{query=e.target.value;refresh()}
   B.querySelector('.dv-clear').onclick=()=>{clear();say('Monstros de teste removidos.')}

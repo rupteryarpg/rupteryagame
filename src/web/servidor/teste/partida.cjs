@@ -203,7 +203,7 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  const antes=j.trafego.length
  await p.evaluate(()=>{place(p,32,24);Frontier.go(12)});await zona(12);await p.waitForTimeout(500)
  const longe=await p.evaluate(async()=>{
-  const m=monsters.filter(m=>!m.passive&&!m.dead&&!m.elite).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0],q=nearestFree(p,{gx:m.gx-5,gy:m.gy,x:(m.gx-5)*32+16,y:m.gy*32+16})
+  const m=monsters.filter(m=>!m.passive&&!m.dead&&!m.elite).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0],q=nearestFree(p,{gx:m.gx-3,gy:m.gy,x:(m.gx-3)*32+16,y:m.gy*32+16})
   // a flecha tem de nascer na ponta do arco (medida na arte, sprites-arch.js) e no quadro em que a corda solta
   const antes=projectile;let tiro=null;projectile=function(alvo,...r){const v=antes.call(this,alvo,...r),s=shots[shots.length-1],b=archArco.attack,z=RAW.arch.scale,lado=p.flip?-1:1;tiro={dx:s.x-p.x-lado*b.x*z,dy:s.y-p.y-b.y*z,atraso:worldTime-p.actionStart-p.actionDur*b.solta,lado:lado===Math.sign(alvo.x-p.x||lado)};return v}
   place(p,q.gx,q.gy);pick(m,true);const d=tileDistance(p,m),vida=m.hp;p.nextAtk=0;attack();const acao=p.action;await new Promise(ok=>setTimeout(ok,900));projectile=antes;return {d,acao,feriu:m.hp<vida||m.dead,tiro}})
@@ -222,12 +222,12 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
   const chega=async()=>{let a=null
   for(let i=0;i<150;i++){p.hp=p.maxhp
    if(!a||a.dead||!par(a))a=vivos().filter(par).sort((x,y)=>tileDistance(p,x)-tileDistance(p,y))[0]
-   if(a&&RPCombat.clear(p,a)&&tileDistance(p,a)<=5){path=[];walkGoal=null;break}
+   if(a&&RPCombat.clear(p,a)&&tileDistance(p,a)<=3){path=[];walkGoal=null;break}
    if(a&&!path.length){let melhor=null
-    for(let dx=-5;dx<=5;dx++)for(let dy=-5;dy<=5;dy++){const g=center(a.gx+dx,a.gy+dy),d=Math.max(Math.abs(dx),Math.abs(dy));if(d<3||d>5||!walkable(g.gx,g.gy)||!RPCombat.clear(g,a))continue;const c=tileDistance(g,p);if(!melhor||c<melhor.c)melhor={g,c}}
+    for(let dx=-5;dx<=5;dx++)for(let dy=-5;dy<=5;dy++){const g=center(a.gx+dx,a.gy+dy),d=Math.max(Math.abs(dx),Math.abs(dy));if(d<2||d>3||!walkable(g.gx,g.gy)||!RPCombat.clear(g,a))continue;const c=tileDistance(g,p);if(!melhor||c<melhor.c)melhor={g,c}}
     if(melhor){walkGoal=melhor.g;path=pathfind(p,walkGoal,0,true)}}
    await espera(.2)}
-  return a&&RPCombat.clear(p,a)&&tileDistance(p,a)<=5?a:null}
+  return a&&RPCombat.clear(p,a)&&tileDistance(p,a)<=3?a:null}
   const a=await chega();if(!a)return {marca:{},salto:'não chegou perto de dois monstros vizinhos'}
   await espera(.3)
   const feridos=new Set(),dm=damageMob,bd=baseDamage;damageMob=function(m){feridos.add(m);return dm.apply(this,arguments)};baseDamage=()=>99999

@@ -113,6 +113,9 @@ caso('vender só o que existe, pelo preço do servidor',async()=>{
  const [p,q]=await Promise.all([u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}),u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'})])
  assert(p.ok);assert.equal(q.erro,'mudou');assert.equal((await heroi(u,'glad')).gold,100000)
 })
+caso('nível de teste do menu DEV: recusado para quem não é o dono',async()=>{
+ const u=await entrar('glad',{level:3});assert.equal((await u.jogo('dev_nivel',{nivel:100})).erro,'sem_permissao');assert.equal((await heroi(u,'glad')).level,3)
+})
 caso('resetar personagem: nível 1, sem ouro e sem itens, só com a confirmação',async()=>{
  const u=await entrar('glad',{level:40,xp:900,gold:5000,kills:77,bag:['flauta-do-satiro','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia'}})
  assert.equal((await u.jogo('recomecar',{})).erro,'sem_confirmacao');assert.equal((await heroi(u,'glad')).level,40)

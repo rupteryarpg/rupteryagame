@@ -620,6 +620,13 @@ begin
     if (c->>'pots')::int<1 then erro:='sem_pocao'; else c:=c||jsonb_build_object('pots',(c->>'pots')::int-1); end if;
   elsif op='descansar' then
     if not na_vila or not exists(select from rp_town.houses where occupant=me) then erro:='sem_casa'; else st:=st||jsonb_build_object('mp',f->'mp'); end if;
+  elsif op='dev_nivel' then
+    -- Menu DEV: põe o herói ativo em um nível de teste. Só a conta do dono (comparada pelo SHA-256 do id, como no dev-menu.js).
+    grau:=(payload->>'nivel')::int;
+    if encode(sha256(convert_to(me::text,'UTF8')),'hex')<>'5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7' then erro:='sem_permissao';
+    elsif grau is null or grau not in(1,10,50,100,150,200) then erro:='nivel_invalido';
+    else c:=c||jsonb_build_object('level',grau,'xp',0);f:=rp_pixel_private.fazer_ficha(me,ch,c);st:=st||jsonb_build_object('mp',f->'mp');detalhe:=jsonb_build_object('nivel',grau);
+    end if;
   elsif op='recomecar' then
     -- Resetar personagem: este herói volta ao nível 1, sem ouro, sem equipamento e com a mochila vazia. Só na vila e com a palavra de confirmação.
     if payload->>'confirma' is distinct from 'RESETAR' then erro:='sem_confirmacao'; else
