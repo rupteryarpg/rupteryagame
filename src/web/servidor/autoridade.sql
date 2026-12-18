@@ -121,9 +121,9 @@ language sql stable set search_path to '' as $$
     when i.classes is not null and not heroi=any(i.classes) then 'outra_classe'
     when nivel<i.nivel then 'nivel_baixo'
     when i.premium then 'premium'
-    -- aljava, grimório e orbe (maos 0) acompanham arma de duas mãos; escudo (maos 1) não
-    when i.maos=2 and eq ? 'offhand' and (select maos from rp_pixel_private.cat_itens where id=eq->'offhand'->>0)<>0 then 'tire_o_escudo'
-    when i.slot='offhand' and i.maos<>0 and (select maos from rp_pixel_private.cat_itens where id=eq->'weapon'->>0)=2 then 'duas_maos'
+    -- aljava, grimório e orbe (maos -1) acompanham arma de duas mãos; os outros itens de mão secundária não
+    when i.maos=2 and eq ? 'offhand' and (select maos from rp_pixel_private.cat_itens where id=eq->'offhand'->>0)<>-1 then 'tire_o_escudo'
+    when i.slot='offhand' and i.maos<>-1 and (select maos from rp_pixel_private.cat_itens where id=eq->'weapon'->>0)=2 then 'duas_maos'
   end
 $$;
 

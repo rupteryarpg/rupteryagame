@@ -7,10 +7,10 @@ select l[1],l[1],nullif(l[2],''),l[3]::int,g.c,coalesce(nullif(l[5],'')::int,0),
  case when l[6] like '%c%' then 'Consumíveis' end,case l[8] when 'c' then 'catalogo' when 'e' then 'encantadora' end,l[9]::int,coalesce(nullif(l[10],'')::int,l[9]::int/2),null,null,nullif(l[11],'')::int,coalesce(nullif(l[15],''),'{}')::jsonb
 from regexp_split_to_table($itens$adaga-do-veu|weapon|30|10|1|k|2|c|930||||||{"atk":20,"bonus":{"dark":8},"kind":"slash"}
 alabarda-de-hera|weapon|45|17|2|k|3|c|1840||||||{"atk":36,"bonus":{"nature":14},"kind":"slash"}
-aljava-das-rupturas|offhand|100|3||k|5|c|6000||||||{"atk":10,"hp":-60,"crit":5,"elements":{"dark":10}}
-aljava-de-azgarath|offhand|70|3||k|4|c|3200||||||{"atk":8,"elements":{"fire":10},"resist":{"ice":-8}}
-aljava-de-sylvaren|offhand|25|3||k|2|c|520||||||{"atk":4,"elements":{"poison":6},"resist":{"poison":6,"magic":-3}}
-aljava-de-vigilmar|offhand|5|3||k|0|c|90||||||{"atk":2}
+aljava-das-rupturas|offhand|100|3|-1|k|5|c|6000||||||{"atk":10,"hp":-60,"crit":5,"elements":{"dark":10}}
+aljava-de-azgarath|offhand|70|3|-1|k|4|c|3200||||||{"atk":8,"elements":{"fire":10},"resist":{"ice":-8}}
+aljava-de-sylvaren|offhand|25|3|-1|k|2|c|520||||||{"atk":4,"elements":{"poison":6},"resist":{"poison":6,"magic":-3}}
+aljava-de-vigilmar|offhand|5|3|-1|k|0|c|90||||||{"atk":2}
 amuleto-do-ossario|neck|80|39||k|4||2430|||w_rider|0.15||{"atk":9,"resist":{"dark":11,"holy":-6}}
 anel-da-fagulha|ring|15|20||k|1|c|192||||||{"atk":3,"resist":{"fire":4,"ice":-2}}
 anel-da-fornalha|ring|75|32||k|4||2280|||w_dragon|0.06||{"atk":8,"resist":{"fire":10,"ice":-5}}
@@ -66,7 +66,7 @@ chifre-do-abismo||1|20||k|3||0||||||
 cinto-de-caca|waist|1|20||k|0|c|12||||||{"hp":8}
 cinto-do-estuario|waist|25|20||k|2|c|468||||||{"mdef":6,"resist":{"magic":5,"poison":-3}}
 cloth_pack|bag|1||||0||0|8|||||{"capacity":4}
-codice-de-morvane|offhand|85|6||k|4|c|4600||||||{"atk":8,"elements":{"dark":12},"resist":{"holy":-10}}
+codice-de-morvane|offhand|85|6|-1|k|4|c|4600||||||{"atk":8,"elements":{"dark":12},"resist":{"holy":-10}}
 colete-de-peles|chest|1|20||k|0|c|12||||||{"def":4,"mdef":2}
 colete-do-bosque|chest|10|33||k|1|c|132||||||{"def":7,"mdef":3,"resist":{"poison":10,"magic":-5}}
 copper_ring|ring|1||||0||0|8|||||{"atk":2,"hp":8}
@@ -159,7 +159,7 @@ grevas-da-geada|legs|60|35||k|3|c|1464||||||{"def":18,"mdef":8,"resist":{"ice":8
 grevas-do-juramento|legs|45|23||k|3|c|1104||||||{"def":14,"mdef":6,"resist":{"dark":8,"holy":-4}}
 grevas-do-vigia|legs|1|20||k|0|c|12||||||{"def":3,"mdef":2}
 grevas-rubras|legs|35|27||k|2||648|||w_minotaur|0.06||{"def":12,"mdef":5}
-grimorio-de-elarion|offhand|5|6||k|0|c|90||||||{"mp":20}
+grimorio-de-elarion|offhand|5|6|-1|k|0|c|90||||||{"mp":20}
 haidate-do-oni|legs|80|37||k|4|c|2430||||||{"def":23,"mdef":10,"resist":{"dark":8,"holy":-4}}
 holy_neck|neck|6||||0|e|85|23|||||{"mdef":9,"mp":18,"elements":{"holy":10},"resist":{"dark":15}}
 holy_sword|weapon|8|1|||0||0|29|||||{"atk":15,"kind":"slash","elements":{"holy":20}}
@@ -208,10 +208,10 @@ nature_quiver|extra|6|3|||0||0|23|||||{"atk":7,"elements":{"nature":15}}
 nucleo-de-sangue||1|20||k|4||0||||||
 olho-da-penumbra|ring|100|20||k|5||3636|||w_medusa|0.001||{"crit":6,"resist":{"dark":12,"holy":-6}}
 olho-do-ossario|weapon|85|6|1|k|4|c|4300||||||{"atk":46,"bonus":{"dark":18},"kind":"magic"}
-orbe-de-caelgard|offhand|60|6||k|3|c|2440||||||{"mp":60,"elements":{"ice":10},"resist":{"fire":-8}}
-orbe-de-elarion|offhand|10|6||k|1|c|176||||||{"mp":25,"crit":1}
-orbe-de-solmere|offhand|50|6||k|3|c|1500||||||{"mp":45,"elements":{"holy":8},"resist":{"dark":8,"holy":-4}}
-orbe-do-ladrao-de-almas|offhand|80|6||k|4|c|4200||||||{"atk":6,"mp":-40,"elements":{"dark":10}}
+orbe-de-caelgard|offhand|60|6|-1|k|3|c|2440||||||{"mp":60,"elements":{"ice":10},"resist":{"fire":-8}}
+orbe-de-elarion|offhand|10|6|-1|k|1|c|176||||||{"mp":25,"crit":1}
+orbe-de-solmere|offhand|50|6|-1|k|3|c|1500||||||{"mp":45,"elements":{"holy":8},"resist":{"dark":8,"holy":-4}}
+orbe-do-ladrao-de-almas|offhand|80|6|-1|k|4|c|4200||||||{"atk":6,"mp":-40,"elements":{"dark":10}}
 osso-antigo||1|20||k|0||4||||||
 ovo-draconico||1|20||k|4||5000||||||
 passos-alados|boots|50|20||k|3||1224|||w_gryphon|0.15||{"def":5,"mdef":9}
@@ -255,8 +255,8 @@ steel_sword|weapon|5|1|||0||0|20|||||{"atk":13,"kind":"slash","haste":4}
 storm_hammer|weapon|8|4|||0||0|29|||||{"atk":20,"kind":"blunt","elements":{"ice":20}}
 swift_boots|boots|5||||0||0|20|||||{"def":6,"move":12}
 talho-de-brasa|weapon|75|9|1|k|4||3800|||w_dragon|0.001||{"atk":43,"bonus":{"fire":16},"kind":"slash"}
-tomo-de-azgarath|offhand|70|6||k|4|c|3200||||||{"atk":7,"elements":{"fire":12},"resist":{"ice":-10}}
-tomo-de-ossyr|offhand|25|6||k|2|c|520||||||{"mdef":4,"mp":40,"elements":{"ice":6},"resist":{"magic":6,"poison":-3}}
+tomo-de-azgarath|offhand|70|6|-1|k|4|c|3200||||||{"atk":7,"elements":{"fire":12},"resist":{"ice":-10}}
+tomo-de-ossyr|offhand|25|6|-1|k|2|c|520||||||{"mdef":4,"mp":40,"elements":{"ice":6},"resist":{"magic":6,"poison":-3}}
 tronco-de-carvalho||1|20||k|0||6||||||
 tufo-de-la||1|20||k|0||4||||||
 tunica-das-mares|chest|25|34||k|2|c|468||||||{"def":7,"mdef":13,"resist":{"magic":10,"poison":-5}}
