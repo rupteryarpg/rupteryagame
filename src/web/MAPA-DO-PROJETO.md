@@ -298,3 +298,11 @@ cmp dist/completo.html /tmp/rupterya-publicado.html
 ```
 
 **Arquivos históricos** · Os arquivos `online.js`, `mobile-profile.js`, `items.html`, `items.json`, `items.svg` e `inventory-skin.webp` foram preservados para consulta. O build atual usa a lista de blocos em `index.html` e os módulos descritos acima. Para login e multiplayer, comece por `world-online.js`.
+
+## Cara de RPG das janelas (kit de madeira)
+
+- `arte/ui/kit.py` desenha as peças em pixel art (moldura com cantoneiras de latão, quadro fino, lambril, tábua de cabeçalho, botões madeira/ouro/verde/vermelho, nicho, casa de item, moeda, poções, bigorna) com a paleta dos bancos da praça e grava `rpg-kit.css` (variáveis `--rk-*`). Rode `python3 arte/ui/kit.py` depois de mexer nele.
+- `rpg-skin.css` aplica o kit: lojas da praça (`#vt`), Mercado (`#rp-mercado`), Casa de Caça (`#ol-guide`), Encantamento (`#kt-encanto`), janelas de equipamento (`#kt .rw-window`), Estilo de caça (`#rp-estilo`), Analisador (`#rp-hunt`), cartão de habilidade e barra de cima. Só aparência; é o último estilo de `index.html`.
+- `coinText(el,texto)` em `game.js` (também `window.rkCoin`) troca a palavra "ouro" pela moeda desenhada e mantém a palavra para leitores de tela.
+- As placas das casas de Elarion e a placa "Hunt" são de madeira: `signArt(texto,cor,tamanho,true)`. Os portais continuam com a placa de pedra.
+- Segundo anel: `ring2Live=true` em `armory.js`; no servidor, `servidor/segundo-anel.sql` (aplicado em produção).

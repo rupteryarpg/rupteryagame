@@ -329,6 +329,13 @@ caso('entradas antigas: abertas antes de trancar, fechadas depois, e o jogo segu
  for(const f of ['world_command','stellar_command','boss_room_command','command'])await falha(direto(`select ${P}${f}('load','{}')`),/permission denied/)
  assert.deepEqual(await heroi(u,'glad'),c);assert((await u.sync()).self);assert((await u.jogo('sala',{op:'status'})).remaining);assert((await u.jogo('estrelas')).stellar)
 })
+caso('segundo anel: dois anéis ficam equipados, um em cada espaço, e continuam depois de reabrir',async()=>{
+ const u=await entrar('glad',{level:30,bag:['aro-de-cobre','aro-de-cobre']})
+ let r=await u.jogo('equipar',{posicao:0,item:'aro-de-cobre'});assert.equal(r.erro,undefined);assert.equal(r.heroi.equipment.ring,'aro-de-cobre')
+ r=await u.jogo('equipar',{posicao:0,item:'aro-de-cobre',slot:'ring2'});assert.equal(r.erro,undefined)
+ assert.equal(r.heroi.equipment.ring,'aro-de-cobre');assert.equal(r.heroi.equipment.ring2,'aro-de-cobre');assert.deepEqual(r.heroi.bag,[])
+ r=await u.jogo('retirar',{slot:'ring2'});assert.equal(r.erro,undefined);assert.equal(r.heroi.equipment.ring2,undefined);assert.deepEqual(r.heroi.bag,['aro-de-cobre'])
+})
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f
  const r=(await b.sql(`select avg((p.premio->>'ouro')::numeric) ouro,avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is not null)) then 1 else 0 end) equip,

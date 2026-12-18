@@ -626,17 +626,29 @@ function cross(){
 // Letreiro em pixel art: miolo com o tijolo do tileset das ruínas, moldura de pedra areia com luz de cima,
 // pregos dourados e uma gema na cor do destino. Fica guardado por texto, cor e tamanho.
 const signCache=new Map();
-function signArt(text,color,size){
+function signArt(text,color,size,wood=false){
  // A placa é desenhada em 2x (o mundo já é ampliado 2x): moldura em blocos de 2 px e letra Jersey nítida em tamanho nativo.
  const px=10*Math.max(2,Math.round(size*1.8/10)),font=px+'px Jersey, monospace',fontOk=!document.fonts||document.fonts.check(font);
  if(!fontOk)document.fonts.load(font).catch(()=>{});
- const ready=!!ruinsArt.tiles?.complete&&ruinsArt.tiles.naturalWidth>0,key=text+'|'+color+'|'+size+'|'+ready+fontOk;
+ const ready=!!ruinsArt.tiles?.complete&&ruinsArt.tiles.naturalWidth>0,key=text+'|'+color+'|'+size+'|'+ready+fontOk+wood;
  let hit=signCache.get(key);if(hit)return hit;
  const probe=document.createElement('canvas').getContext('2d');
  probe.font=font;const tw2=Math.ceil(probe.measureText(text).width),tw=Math.ceil(tw2/2),th=Math.ceil(px*.42);
  const gem=5,pad=6,w=tw+2*(pad+gem+4)+6,h=th+12,cv=document.createElement('canvas');cv.width=w*2;cv.height=h*2;
  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.scale(2,2);
  const R=(x,y,a,b,f)=>{g.fillStyle=f;g.fillRect(x,y,a,b)};
+ if(wood){
+  // Placa de madeira das casas de Elarion: tábua com veios na paleta dos bancos da praça, cintas de ferro nas pontas e rebites.
+  let s=0;for(const ch of text)s=s*31+ch.charCodeAt(0)>>>0;const rnd=()=>(s=s*1664525+1013904223>>>0)/4294967296;
+  R(1,0,w-2,h,'#2a1513');R(0,1,w,h-2,'#2a1513');
+  R(1,1,w-2,h-2,'#884f3b');R(1,1,w-2,(h-2)>>1,'#97593e');
+  for(let n=0;n<w*h/11;n++){const y=2+Math.floor(rnd()*(h-4)),x=2+Math.floor(rnd()*(w-4)),len=3+Math.floor(rnd()*7),t=rnd();R(x,y,Math.min(len,w-2-x),1,t<.35&&y<h*.6?'#a97647':t<.8?'#6d423a':y<h*.4?'#b2854c':'#5c3434')}
+  R(1,1,w-2,1,'#b2854c');R(1,h-2,w-2,1,'#5c3434');R(1,(h>>1),w-2,1,'#5c3434');
+  // miolo um pouco mais escuro para a letra ler bem
+  g.globalAlpha=.42;R(9,3,w-18,h-6,'#2a1513');g.globalAlpha=1;
+  for(const x of [2,w-8]){R(x,1,6,h-2,'#4a4d5c');R(x,1,6,1,'#8a8e9c');R(x+1,2,4,h-4,'#6a6e7c');R(x+1,2,1,h-4,'#8a8e9c');R(x,h-2,6,1,'#2e303c');
+   for(const y of [3,h-5]){R(x+2,y,2,2,'#f0cf72');R(x+3,y+1,1,1,'#9a7432')}}
+ }else{
  // Contorno escuro da própria cor (sem preto puro), cantos chanfrados.
  R(1,0,w-2,h,'#2b2116');R(0,1,w,h-2,'#2b2116');
  // Moldura de pedra areia: topo claro, base escura.
@@ -652,6 +664,7 @@ function signArt(text,color,size){
  // Gemas na cor do destino, com brilho em cima e borda mais escura da mesma cor.
  const dark=shade(color,-.45),light=shade(color,.45),cy=(h>>1)-2;
  for(const gx of [ix+pad,w-ix-pad-gem]){for(let r=0;r<gem;r++){const half=r<3?r:4-r;R(gx+2-half,cy+r,half*2+1,1,color)}R(gx+2,cy,1,1,light);R(gx+1,cy+1,1,1,light);R(gx+2,cy+4,1,1,dark);R(gx+3,cy+3,1,1,dark)}
+ }
  // Texto sem pixels semitransparentes: sombra de 1 px do mundo e letra creme.
  g.setTransform(1,0,0,1,0,0);
  const H=h*2,t=document.createElement('canvas');t.width=tw2+2;t.height=H;const k=t.getContext('2d');k.font=font;k.textBaseline='alphabetic';k.fillStyle='#fff';
@@ -666,8 +679,8 @@ function shade(hex,k){
  const n=parseInt(hex.slice(1,7),16),f=v=>Math.max(0,Math.min(255,Math.round(k<0?v*(1+k):v+(255-v)*k)));
  return '#'+[n>>16,n>>8&255,n&255].map(v=>f(v).toString(16).padStart(2,'0')).join('')
 }
-function tag(c,x,y,text,color='#f4db9d',size=11){
- const s=signArt(text,color,size);
+function tag(c,x,y,text,color='#f4db9d',size=11,wood=false){
+ const s=signArt(text,color,size,wood);
  c.save();c.imageSmoothingEnabled=false;c.drawImage(s.cv,Math.round(x-s.w/2),Math.round(y-s.h/2),s.w,s.h);c.restore()
 }
 function insideHouse(h){
@@ -680,17 +693,17 @@ function houseSign(c,h,atlas=false){
  
  const host=hosts.find(a=>a.building===h);
  const lot=lots.find(a=>a.x===h.x&&a.y===h.y);
- if(host)tag(c,x,y-94,host.name,host.id==='w_hunt'?'#ffdb77':'#f3dfb6',atlas?20:12);
+ if(host)tag(c,x,y-94,host.name,host.id==='w_hunt'?'#ffdb77':'#f3dfb6',atlas?20:12,true);
  else if(lot&&!atlas){
   const owner=homes().find(a=>a.id===lot.id);
-  if(owner||tileDistance(p,center(h.x,h.y))<5)tag(c,x,y-103,owner?.nick||'Casa '+lot.id,owner?.mine?'#a7ebba':'#efdeb4',10)
+  if(owner||tileDistance(p,center(h.x,h.y))<5)tag(c,x,y-103,owner?.nick||'Casa '+lot.id,owner?.mine?'#a7ebba':'#efdeb4',10,true)
  }
 }
 function houseSigns(c,atlas=false){for(const h of OL.homes)if(atlas||!insideHouse(h)&&inView(h.x*32-104,h.y*32-176,240,220))houseSign(c,h,atlas)}
 function labelsOnTop(c){
  if(town(p)){
   houseSigns(c);
-  if(p.gy<29&&p.gx<38)tag(c,35*32+16,26*32+16,'Hunt','#ffdb77')
+  if(p.gy<29&&p.gx<38)tag(c,35*32+16,26*32+16,'Hunt','#ffdb77',11,true)
  }
  for(const a of doors.values())if(huntAt(a)===huntAt(p)){
   const x=a.gx*32+16,y=a.gy*32+16;
@@ -733,23 +746,34 @@ function openWindow(title,subtitle){
  }
  paused=true;shop.hidden=false;
  $('vt-title').textContent=title;$('vt-sub').textContent=subtitle;
- $('vt-funds').textContent=p.gold+' ouro';$('vt-rows').replaceChildren();$('vt-msg').textContent='';
+ coinText($('vt-funds'),p.gold.toLocaleString('pt-BR')+' ouro');$('vt-rows').replaceChildren();$('vt-msg').textContent='';
  $('vt-close').focus({preventScroll:true})
 }
 function closeWindow(){
  if(shop.hidden)return;
  currentLot=null;shop.hidden=true;paused=shopWasPaused||mapOpen;keys={};pendingDir=null;shopFocus?.focus?.({preventScroll:true})
 }
+// Escreve um valor em ouro com a moeda desenhada; a palavra "ouro" fica no texto para leitores de tela.
+function coinText(el,text){
+ el.replaceChildren();
+ String(text).split(/( (?:de )?ouro\b)/).forEach(t=>{
+  if(/^ (?:de )?ouro$/.test(t)){const c=document.createElement('i');c.className='rk-moeda';c.setAttribute('aria-hidden','true');const s=document.createElement('span');s.className='rk-sr';s.textContent=t;el.append(c,s)}
+  else if(t)el.append(t)
+ })
+}
+window.rkCoin=coinText;
 function row(name,note,label,fn,off=false,item=null){
  const line=document.createElement('div');line.className='vt-row';
  const copy=document.createElement('div'),title=document.createElement('b'),info=document.createElement('small');
  title.textContent=name;info.textContent=note;copy.append(title,info);
- if(item?.kit)line.append(Armory.icon(item));else if(item){
+ if(item?.rk){const art=document.createElement('i');art.className='rk-arte rk-'+item.rk;line.append(art)}
+ else if(item?.kit){const slot=document.createElement('span');slot.className='rk-casa';slot.append(Armory.icon(item));line.append(slot)}else if(item){
   const icon=document.createElement('i');icon.className='rp-item-icon';icon.style.backgroundPosition=(item.index%8/7*100)+'% '+(Math.floor(item.index/8)/3*100)+'%';line.append(icon)
  }
  line.append(copy);
  if(label){
-  const button=document.createElement('button');button.type='button';button.textContent=label;button.disabled=!!off;
+  const button=document.createElement('button');button.type='button';coinText(button,label);button.disabled=!!off;
+  if(/ ouro$/.test(label))button.className=label[0]==='+'?'rk-vende':'rk-compra';
   button.onclick=fn;line.append(button)
  }
  $('vt-rows').append(line)
@@ -806,9 +830,9 @@ function trade(id,status=''){
    p.gold-=cost;p.pots+=qty||0;log(msg,'good');refresh(msg)
  };
  if(id==='w_alchemist'){
-   for(const [n,cost] of [[1,5],[5,22]])row(n===1?'Poção de vida':'5 poções de vida','Recupera até 65 PV por dose · Tecla H',cost+' ouro',()=>commit(cost,null,n+(n===1?' poção comprada':' poções compradas')+' · −'+cost+' ouro',n,'comprar_pocao',{quantas:n}),p.gold<cost);
+   for(const [n,cost] of [[1,5],[5,22]])row(n===1?'Poção de vida':'5 poções de vida','Recupera até 65 PV por dose · Tecla H',cost+' ouro',()=>commit(cost,null,n+(n===1?' poção comprada':' poções compradas')+' · −'+cost+' ouro',n,'comprar_pocao',{quantas:n}),p.gold<cost,{rk:n===1?'pocao-vida':'pocao-vida rk-x5'});
    const mana=at('pocao-de-mana'),manas=bag.filter(i=>i==='pocao-de-mana').length;
-   if(mana)row('Poção de mana','Recupera 45 de mana · Tecla G · fica na mochila',mana.price+' ouro',()=>commit(mana.price,bag.concat(mana.id),'Poção de mana na mochila · −'+mana.price+' ouro',0,'comprar',{item:mana.id}),p.gold<mana.price||bag.length>=cap);
+   if(mana)row('Poção de mana','Recupera 45 de mana · Tecla G · fica na mochila',mana.price+' ouro',()=>commit(mana.price,bag.concat(mana.id),'Poção de mana na mochila · −'+mana.price+' ouro',0,'comprar',{item:mana.id}),p.gold<mana.price||bag.length>=cap,{rk:'pocao-mana'});
    status||='Você tem '+p.pots+' poções de vida e '+manas+' de mana. Vender itens rende ouro.'
  }else if(id==='w_enchanter'){
    for(const item of r.items.filter(a=>!a.kit&&a.slot==='neck')){
@@ -825,7 +849,7 @@ function trade(id,status=''){
    if(!bag.length)row('Mochila vazia','Volte com itens das caçadas.');
    status||='Itens equipados ficam com você.'
  }
- row('Equipamentos e forja','Compre por classe ou melhore as peças em uso.','Catálogo',()=>{closeWindow();Armory.open('shop',id==='w_enchanter'?'neck':'')});
+ row('Equipamentos e forja','Compre por classe ou melhore as peças em uso.','Catálogo',()=>{closeWindow();Armory.open('shop',id==='w_enchanter'?'neck':'')},false,{rk:'bigorna'});
  $('vt-msg').textContent=status
 }
 function approach(o){
@@ -1190,23 +1214,23 @@ function install(){
   const pede=async(op,corpo={})=>{if(!window.RPWorld?.live()){aviso='Entre no mundo online para usar o mercado.';pinta();return}
    try{const a=await RPWorld.doing(op,corpo);if(a.erro)aviso=PROB[a.erro]||Armory.problem(a.erro);else{dados=a.detalhe;aviso=a.detalhe.comprou?it(a.detalhe.comprou).name+' comprado por '+fmt(a.detalhe.preco)+'.':a.detalhe.anunciou?'Anunciado por '+fmt(a.detalhe.preco)+' · taxa de '+fmt(a.detalhe.taxa)+'.':a.detalhe.cancelou?'Anúncio cancelado: o item voltou para a mochila.':a.detalhe.recebeu?'Você recebeu '+fmt(a.detalhe.recebeu)+' de ouro das vendas.':''}}catch{aviso='Sem resposta do servidor. Tente de novo.'}pinta()};
   const PROB={oferta_acabou:'Esse anúncio não está mais disponível.',oferta_propria:'Esse anúncio é seu.',nao_negociavel:'Este item não pode ser negociado.',preco_invalido:'Preço inválido.',limite_de_anuncios:'Limite de 20 anúncios ativos.',nada_a_receber:'Nada a receber.',cheia:'Mochila cheia.',longe_da_vila:'O mercado só funciona em Elarion.'};
-  const linha=(i,texto,botao,fn,off)=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px;background:#0f171a;padding:4px 6px';const ic=Armory.icon(i);ic.style.flex='none';
-   const t=document.createElement('div');t.style.cssText='flex:1;min-width:0;font-size:12px;line-height:1.3';t.innerHTML='<b></b><br><span style="opacity:.8"></span>';t.querySelector('b').textContent=i.name;t.querySelector('span').textContent=texto;
-   r.append(ic,t);if(botao){const b=document.createElement('button');b.type='button';b.textContent=botao;b.disabled=!!off;b.onclick=fn;r.append(b)}return r};
+  const linha=(i,texto,botao,fn,off)=>{const r=document.createElement('div');r.className='mk-row';const casa=document.createElement('span');casa.className='rk-casa';casa.append(Armory.icon(i));
+   const t=document.createElement('div');t.className='mk-txt';const nome=document.createElement('b'),sub=document.createElement('small');nome.textContent=i.name;coinText(sub,texto);t.append(nome,sub);
+   r.append(casa,t);if(botao){const b=document.createElement('button');b.type='button';b.textContent=botao;b.className=botao==='Comprar'?'rk-compra':'';b.disabled=!!off;b.onclick=fn;r.append(b)}return r};
   function pinta(){if(!d)return;const L=d.querySelector('#mk-l');L.replaceChildren();
    for(const b of d.querySelectorAll('[data-aba]'))b.setAttribute('aria-pressed',String(b.dataset.aba===aba));
-   d.querySelector('#mk-q').hidden=aba!=='comprar';d.querySelector('#mk-s').textContent=aviso;d.querySelector('#mk-o').textContent=fmt(p.gold)+' de ouro';
-   const rec=d.querySelector('#mk-r');rec.hidden=!(dados.receber>0);rec.textContent='Receber '+fmt(dados.receber)+' das vendas';
+   d.querySelector('#mk-q').hidden=aba!=='comprar';d.querySelector('#mk-s').textContent=aviso;coinText(d.querySelector('#mk-o'),fmt(p.gold)+' ouro');
+   const rec=d.querySelector('#mk-r');rec.hidden=!(dados.receber>0);coinText(rec,'Receber '+fmt(dados.receber)+' ouro das vendas');
    if(aba==='comprar'){const q=busca.trim().toLowerCase(),l=dados.ofertas.filter(o=>!o[4]&&it(o[1])&&(!q||it(o[1]).name.toLowerCase().includes(q)));
     if(!l.length)L.textContent=dados.ofertas.some(o=>!o[4])?'Nenhum anúncio com esse nome.':'Ninguém anunciou nada ainda.';
     for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro · '+o[3]+(o[5]?' · ✦ com marca de Poeira':''),'Comprar',()=>pede('mercado_comprar',{id:o[0]}),p.gold<o[2]))}
    else if(aba==='vender'){const bolsa=rupteryaRPG.bag();if(!bolsa.length)L.textContent='Mochila vazia.';
-    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.style.width='84px';e.value=Math.max(1,(i.sellGold||1)*2);
-     const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:id,preco:v})};r.append(e,b);L.append(r)})}
+    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro');e.value=Math.max(1,(i.sellGold||1)*2);
+     const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.className='rk-compra';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:id,preco:v})};r.append(e,b);L.append(r)})}
    else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro','Cancelar',()=>pede('mercado_cancelar',{id:o[0]})))}}
   function abre(){if(!town(p)){notify('O mercado só funciona em Elarion.');return}
-   if(!d){d=document.createElement('dialog');d.id='rp-mercado';d.style.cssText='background:#111b1f;color:#e9e2cf;border:1px solid #b88a3e;border-radius:6px;padding:12px;width:min(460px,94vw);font:13px/1.4 system-ui';
-    d.innerHTML='<div style="display:flex;align-items:center;gap:6px"><b style="font-size:16px;flex:1">Mercado de Elarion</b><span id="mk-o" style="color:#ffca73"></span><button id="mk-x" aria-label="Fechar">×</button></div><div style="display:flex;gap:6px;margin:8px 0"><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></div><input id="mk-q" type="search" placeholder="Buscar item" style="width:100%;box-sizing:border-box;margin-bottom:6px"><div id="mk-l" style="display:grid;gap:4px;max-height:min(50vh,360px);overflow:auto"></div><p id="mk-s" role="status" style="min-height:18px;margin:8px 0 4px;color:#ffca73"></p><button id="mk-r" hidden></button><p style="margin:6px 0 0;opacity:.7;font-size:11px">Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</p>';
+   if(!d){d=document.createElement('dialog');d.id='rp-mercado';d.setAttribute('aria-labelledby','mk-t');
+    d.innerHTML='<header><div><small>Praça de Elarion · entre jogadores</small><h2 id="mk-t">Mercado de Elarion</h2></div><b id="mk-o"></b><button id="mk-x" aria-label="Fechar">×</button></header><nav><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></nav><input id="mk-q" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="mk-l"></div><p id="mk-s" role="status"></p><button id="mk-r" class="rk-compra" hidden></button><footer>Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</footer>';
     document.body.append(d);d.querySelector('#mk-x').onclick=()=>d.close();d.querySelector('#mk-q').oninput=e=>{busca=e.target.value;pinta()};d.querySelector('#mk-r').onclick=()=>pede('mercado_receber');
     for(const b of d.querySelectorAll('[data-aba]'))b.onclick=()=>{aba=b.dataset.aba;aviso='';pinta()}}
    aviso='';hideGuide();d.showModal();pinta();pede('mercado_listar')}
@@ -1407,7 +1431,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,refreshMaps,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,prop,labelsOnTop,town,lots,hosts,interactive,sight,think,floorFX,effects,regions:special,types:cells,locate,showGuide,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,refreshMaps,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,prop,labelsOnTop,town,lots,hosts,interactive,sight,think,floorFX,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.

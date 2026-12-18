@@ -1,0 +1,192 @@
+/* Cara de RPG das janelas: moldura de madeira com cantoneiras de latão, lambril escuro, botões em relevo, casa de item e moeda.
+   Só aparência. As imagens vêm de rpg-kit.css (gerado por arte/ui/kit.py) e são mostradas em 2x, sem suavizar.
+   Vale para: lojas da praça (#vt), Mercado (#rp-mercado), Casa de Caça (#ol-guide), Encantamento (#kt-encanto),
+   janelas de equipamento (#kt .rw-window), Estilo de caça (#rp-estilo), Analisador (#rp-hunt) e o cartão de habilidade (#rp-art-info). */
+:root{--rk-creme:#fbeecb;--rk-creme2:#e2cfa2;--rk-apagado:#b89f7d;--rk-ouro:#ffd666;--rk-tinta:#2a1513}
+
+/* ---------- peças soltas ---------- */
+.rk-moeda{display:inline-block;width:18px;height:18px;margin:-3px 2px -4px 4px;vertical-align:baseline;background:var(--rk-moeda) center/18px 18px no-repeat;image-rendering:pixelated;flex:none}
+.rk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.rk-casa{display:grid;place-items:center;flex:none;width:44px;height:44px;box-sizing:border-box;border:8px solid transparent;border-image:var(--rk-casa) 4 fill/8px;image-rendering:pixelated}
+.rk-casa>*{flex:none;image-rendering:pixelated}
+.rk-arte{display:block;flex:none;position:relative;width:44px;height:44px;box-sizing:border-box;border:8px solid transparent;border-image:var(--rk-casa) 4 fill/8px;image-rendering:pixelated}
+.rk-arte::before{content:'';position:absolute;inset:-2px;background:center/32px 32px no-repeat;image-rendering:pixelated}
+.rk-pocao-vida::before{background-image:var(--rk-pocao-vida)}
+.rk-pocao-mana::before{background-image:var(--rk-pocao-mana)}
+.rk-bigorna::before{background-image:var(--rk-bigorna)}
+.rk-x5::after{content:'×5';position:absolute;right:-6px;bottom:-9px;font:20px/1 Jersey,monospace;color:#fff3c4;text-shadow:1px 1px 0 #1a0c0a,-1px 1px 0 #1a0c0a,1px -1px 0 #1a0c0a,-1px -1px 0 #1a0c0a}
+
+/* ---------- moldura e miolo das janelas grandes ---------- */
+html body #vt section,html body #rp-mercado,html body #ol-guide section,html body #kt-encanto{
+ border:18px solid transparent;border-image:var(--rk-moldura) 9/18px round;border-radius:0;
+ background:var(--rk-fundo) 0 0/96px 64px #24130f;background-clip:padding-box;
+ box-shadow:0 0 0 2px #0c0605,0 14px 0 -6px #0006,0 18px 40px #000b;image-rendering:pixelated;
+ color:var(--rk-creme);padding:6px 8px 8px}
+html body #vt,html body #ol-guide{background:#0a0504c9}
+html body #rp-mercado::backdrop{background:#0a0504c9}
+html body #rp-mercado{width:min(500px,96vw);max-height:94dvh;font:13px/1.4 system-ui,sans-serif;overflow:visible}
+html body #rp-mercado[open]{display:flex;flex-direction:column}
+
+/* cabeçalho: tábua clara com parafusos, título na fonte do jogo */
+html body #vt header,html body #rp-mercado header,html body #ol-guide header{
+ display:flex;align-items:center;gap:10px;margin:-6px -8px 8px;padding:6px 10px 10px;border:0;
+ background:var(--rk-faixa) 0 100%/96px 32px repeat-x,#884f3b;image-rendering:pixelated;min-height:44px}
+html body #vt h2,html body #rp-mercado h2,html body #ol-guide h2{font:400 30px/1 Jersey,monospace;letter-spacing:.5px;color:#fff3c4;text-shadow:0 2px 0 #2a1513,2px 0 0 #2a1513,-2px 0 0 #2a1513,0 -2px 0 #2a1513;margin:0}
+html body #vt header small,html body #rp-mercado header small{display:block;font:400 16px/1 Jersey,monospace;letter-spacing:1px;text-transform:uppercase;color:#ffe2a0;text-shadow:0 1px 0 #2a1513;margin:0 0 1px}
+html body #rp-mercado header>div,html body #vt header>div{flex:1;min-width:0}
+html body #ol-guide header{justify-content:space-between}
+
+/* saldo em ouro: plaquinha escura com a moeda */
+html body #vt-funds,html body #mk-o{margin-left:auto;display:inline-flex;align-items:center;white-space:nowrap;border:8px solid transparent;border-image:var(--rk-nicho) 4 fill/8px;padding:0 4px 0 6px;
+ font:400 22px/20px Jersey,monospace;color:var(--rk-ouro);text-shadow:0 2px 0 #1a0c0a;image-rendering:pixelated}
+html body #vt-funds:empty{display:none}
+
+/* ---------- botões ---------- */
+html body #vt button,html body #rp-mercado button,html body #ol-guide button,html body #kt-encanto button,html body #kt .rw-window button:not(.rw-grip):not(.kt-slot):not(.kt-cell):not(.st-launch):not([class*="slot"]):not([class*="cell"]),html body #rp-estilo button,html body #rp-hunt button{
+ border:12px solid transparent;border-image:var(--rk-bt-madeira) 6 fill/12px;border-radius:0;background:none;box-shadow:none;
+ padding:0 6px 3px;min-height:32px;box-sizing:border-box;image-rendering:pixelated;cursor:pointer;
+ font:400 20px/1 Jersey,monospace;letter-spacing:.5px;color:#fff3c4;text-shadow:0 2px 0 #2a1513;filter:none}
+html body #vt button:enabled:hover,html body #rp-mercado button:enabled:hover,html body #ol-guide button:enabled:hover,html body #kt-encanto button:enabled:hover,html body #kt .rw-window button:enabled:not(.rw-grip):not(.kt-slot):not(.kt-cell):not(.st-launch):not([class*="slot"]):not([class*="cell"]):hover,html body #rp-estilo button:hover,html body #rp-hunt button:hover{border-image-source:var(--rk-bt-madeira-luz);background:none;color:#fff}
+html body #vt button:enabled:active,html body #rp-mercado button:enabled:active,html body #ol-guide button:enabled:active,html body #kt-encanto button:enabled:active,html body #kt .rw-window button:enabled:not(.rw-grip):not(.kt-slot):not(.kt-cell):not(.st-launch):not([class*="slot"]):not([class*="cell"]):active,html body #rp-estilo button:active,html body #rp-hunt button:active{border-image-source:var(--rk-bt-madeira-ap);padding:3px 6px 0}
+/* comprar/confirmar: ouro; vender: verde; fechar: vermelho */
+html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,html body #kt #kt-equip-all,html body #kt-encanto button.rk-compra{border-image-source:var(--rk-bt-ouro);color:#3a2410;text-shadow:0 1px 0 #ffe9a0}
+html body #vt button.rk-compra:enabled:hover,html body #rp-mercado button.rk-compra:enabled:hover,html body #ol-guide #ol-travel:hover{border-image-source:var(--rk-bt-ouro-luz);color:#2a1513;filter:none}
+html body #vt button.rk-compra:enabled:active,html body #rp-mercado button.rk-compra:enabled:active,html body #ol-guide #ol-travel:active{border-image-source:var(--rk-bt-ouro-ap)}
+html body #vt button.rk-vende{border-image-source:var(--rk-bt-verde);color:#f4ffe0;text-shadow:0 2px 0 #14251a}
+html body #vt button.rk-vende:enabled:hover{border-image-source:var(--rk-bt-verde-luz)}
+html body #vt button.rk-vende:enabled:active{border-image-source:var(--rk-bt-verde-ap)}
+html body #vt #vt-close,html body #rp-mercado #mk-x,html body #ol-guide #ol-close,html body #kt .rw-window .rw-x,html body #rp-estilo header button,html body #rp-hunt #rp-hunt-close{
+ border-image-source:var(--rk-bt-rubro);width:32px;min-width:32px;height:32px;min-height:32px;padding:0 0 3px;font:700 20px/1 system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #2a0f10;flex:none;display:grid;place-items:center;letter-spacing:0}
+html body #vt #vt-close:hover,html body #rp-mercado #mk-x:hover,html body #ol-guide #ol-close:hover,html body #kt .rw-window .rw-x:hover,html body #rp-estilo header button:hover,html body #rp-hunt #rp-hunt-close:hover{border-image-source:var(--rk-bt-rubro-luz)}
+html body #vt button:disabled,html body #rp-mercado button:disabled,html body #ol-guide button:disabled,html body #kt-encanto button:disabled,html body #kt .rw-window button:disabled:not(.rw-grip):not([class*="slot"]):not([class*="cell"]){border-image-source:var(--rk-bt-off);color:#a89a8c;text-shadow:0 2px 0 #231a18;opacity:1;cursor:default}
+html body #vt button .rk-moeda,html body #rp-mercado button .rk-moeda{margin:-2px 0 -4px 5px}
+/* aba ou escolha marcada: botão afundado e dourado */
+html body #rp-mercado nav button[aria-pressed=true],html body #ol-guide button[aria-pressed=true],html body #rp-estilo .op button[aria-pressed=true],html body #rp-estilo .op button.on{border-image-source:var(--rk-bt-ouro-ap);color:#3a2410;text-shadow:0 1px 0 #ffe9a0;background:none;box-shadow:none;padding-top:3px;padding-bottom:0}
+
+/* ---------- linhas de item (lojas e mercado) ---------- */
+html body #vt-rows,html body #mk-l{display:grid;gap:6px;align-content:start;padding:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#97593e #1a0c0a}
+html body #mk-l{min-height:72px;max-height:min(48dvh,360px);color:var(--rk-apagado)}
+html body #vt .vt-row,html body #rp-mercado .mk-row{display:flex;align-items:center;gap:10px;min-height:60px;box-sizing:border-box;border:8px solid transparent;border-image:var(--rk-linha) 4 fill/8px;padding:0 2px;image-rendering:pixelated;color:var(--rk-creme)}
+html body #vt .vt-row>div,html body #rp-mercado .mk-txt{flex:1;min-width:0}
+html body #vt .vt-row b,html body #rp-mercado .mk-txt b{display:block;font:400 22px/1 Jersey,monospace;letter-spacing:.3px;color:#fff3c4;text-shadow:0 2px 0 #1a0c0a}
+html body #vt .vt-row small,html body #rp-mercado .mk-txt small{display:block;font:12px/1.35 system-ui,sans-serif;color:#dcc7a0;margin-top:3px}
+html body #rp-mercado .mk-txt small .rk-moeda{width:14px;height:14px;background-size:14px 14px;margin:-2px 3px -3px 3px}
+html body #vt footer,html body #rp-mercado footer,html body #mk-s{padding:8px 4px 2px;font:12px/1.4 system-ui,sans-serif;color:#dcc7a0;margin:0}
+html body #mk-s{min-height:18px;color:var(--rk-ouro)}
+html body #mk-s:empty{display:none}
+html body #mk-r{align-self:stretch;margin-top:4px}
+html body #rp-mercado nav{display:flex;gap:6px;margin:0 0 8px}
+html body #rp-mercado nav button{flex:1}
+/* campos de texto: rebaixo escuro */
+html body #rp-mercado input,html body #kt-encanto select{box-sizing:border-box;border:8px solid transparent;border-image:var(--rk-nicho) 4 fill/8px;border-radius:0;background:none;color:#fff3c4;font:400 20px/1 Jersey,monospace;padding:2px 4px;outline-offset:2px;image-rendering:pixelated}
+html body #rp-mercado input::placeholder{color:#a08a70}
+html body #mk-q{width:100%;margin-bottom:8px}
+html body #rp-mercado .mk-row input{width:92px;flex:none;text-align:right}
+html body #mk-q[hidden],html body #mk-r[hidden]{display:none}
+
+/* ---------- Casa de Caça ---------- */
+html body #ol-guide section{color:var(--rk-creme)}
+html body #ol-guide #ol-guides button,html body #ol-guide #ol-dest button{font:13px/1.2 system-ui,sans-serif;text-shadow:0 1px 0 #2a1513;padding:0 2px 2px;letter-spacing:0}
+html body #ol-guide #ol-guides button b,html body #ol-guide #ol-dest button b,html body #ol-guide #ol-guides button strong,html body #ol-guide #ol-dest button strong{font:400 20px/1 Jersey,monospace;letter-spacing:.3px}
+html body #ol-guide #ol-guides button[aria-pressed=true] *,html body #ol-guide #ol-dest button[aria-pressed=true] *{color:#3a2410;text-shadow:none}
+html body #ol-guide small{color:#e2cfa2}
+html body #ol-guide .ol-chat,html body #ol-guide #ol-rules,html body #ol-guide #ol-mobs{border:8px solid transparent;border-image:var(--rk-nicho) 4 fill/8px;background:none;image-rendering:pixelated}
+html body #ol-guide #ol-name{font:400 22px/1 Jersey,monospace;color:var(--rk-ouro);text-shadow:0 2px 0 #1a0c0a}
+html body #ol-guide #ol-region{font:400 20px/1 Jersey,monospace;color:#ffe2a0;letter-spacing:.3px}
+html body #ol-guide #ol-travel{font:400 22px/1 Jersey,monospace;padding:0 4px 3px;min-height:40px;white-space:nowrap}
+html body #ol-guide footer{gap:4px;margin-top:8px}
+html body #ol-guide footer button{font-size:17px;line-height:.9;padding:0 1px 2px;min-height:40px;border-width:10px;border-image-width:10px}
+html body #ol-guide header{margin-bottom:6px}
+html body #ol-guide #ol-guides button{height:58px}
+html body #ol-guide #ol-mobs li{background:none;border-bottom:2px solid #170c0a;box-shadow:0 1px 0 #3a221c}
+html body #ol-guide #ol-rules{margin:6px 0}
+html body #ol-guide #ol-rules button{min-height:28px;border-width:8px;border-image-width:8px;font-size:18px;padding:0 6px 2px}
+
+/* ---------- janelas de equipamento (I), catálogo, atributos, interface ---------- */
+html body #kt .rw-window{border:8px solid transparent;border-image:var(--rk-moldura-fina) 4/8px round;border-radius:0;padding:0;
+ background:var(--rk-fundo) 0 0/96px 64px #24130f;background-clip:padding-box;box-shadow:0 0 0 2px #0c0605,0 12px 30px #000a;image-rendering:pixelated}
+html body #kt .rw-window .rw-bar{border:0;background:var(--rk-faixa) 0 100%/96px 32px repeat-x,#884f3b;min-height:30px;padding:0 2px 4px 6px;gap:4px;align-items:center}
+html body #kt .rw-window .rw-bar strong{font:400 22px/1 Jersey,monospace;letter-spacing:.5px;color:#fff3c4;text-shadow:0 2px 0 #2a1513,2px 0 0 #2a1513,-2px 0 0 #2a1513,0 -2px 0 #2a1513}
+html body #kt .rw-window .rw-badge{font:400 18px/1 Jersey,monospace;color:#ffe2a0;text-shadow:0 1px 0 #2a1513;background:none;border:0}
+html body #kt .rw-window .rw-min,html body #kt .rw-window .rw-x{width:24px;min-width:24px;height:24px;min-height:24px;border-width:8px;border-image-width:8px;padding:0 0 3px;font:700 16px/1 system-ui,sans-serif;display:grid;place-items:center}
+html body #kt .rw-window .rw-content{background:none}
+html body #kt .rw-window h3{font:400 20px/1 Jersey,monospace;letter-spacing:.3px;color:#ffe2a0;text-shadow:0 2px 0 #1a0c0a}
+html body #kt .rw-window button:not(.rw-grip):not(.kt-slot):not(.kt-cell):not(.st-launch):not([class*="slot"]):not([class*="cell"]){min-height:26px;border-width:8px;border-image-width:8px;font-size:18px;line-height:.9;padding:0 2px 2px}
+html body #kt #kt-detail{border:8px solid transparent;border-image:var(--rk-nicho) 4 fill/8px;background:none;border-radius:0}
+html body #kt #kt-gold{font:400 22px/1 Jersey,monospace;color:var(--rk-ouro);text-shadow:0 2px 0 #1a0c0a;display:inline-flex;align-items:center}
+
+/* ---------- Estilo de caça (Y) e Analisador (J) ---------- */
+html body #rp-estilo,html body #rp-hunt{border:8px solid transparent;border-image:var(--rk-moldura-fina) 4/8px round;border-radius:0;background:var(--rk-fundo) 0 0/96px 64px #24130f;background-clip:padding-box;box-shadow:0 0 0 1px #0c0605,0 8px 20px #0009;image-rendering:pixelated;color:var(--rk-creme)}
+html body #rp-estilo header,html body #rp-hunt #rp-hunt-head{background:var(--rk-faixa) 0 100%/96px 32px repeat-x,#884f3b;border:0;min-height:30px;padding:2px 4px 5px 8px;display:flex;align-items:center;gap:4px}
+html body #rp-estilo header b,html body #rp-hunt #rp-hunt-head>b{font:400 22px/1 Jersey,monospace;letter-spacing:1px;color:#fff3c4;text-shadow:0 2px 0 #2a1513,2px 0 0 #2a1513,-2px 0 0 #2a1513,0 -2px 0 #2a1513;flex:1}
+html body #rp-estilo button,html body #rp-hunt button{border-width:8px;border-image-width:8px;border-image-slice:6 fill;min-height:24px;font-size:16px;padding:0 4px 2px}
+html body #rp-estilo header button,html body #rp-hunt #rp-hunt-close,html body #rp-hunt .rw-min{width:24px;min-width:24px;height:24px;min-height:24px;padding:0 0 3px;font-size:18px;display:grid;place-items:center}
+html body #rp-estilo .op button{text-align:left;font:12px/1.25 system-ui,sans-serif;padding:2px 4px 4px;text-shadow:0 1px 0 #2a1513;letter-spacing:0;width:100%}
+html body #rp-estilo .op button b{display:block;font:400 20px/1 Jersey,monospace;letter-spacing:.3px}
+html body #rp-estilo .op button[aria-pressed=true] *,html body #rp-estilo .op button.on *{color:#3a2410;text-shadow:none}
+html body #rp-hunt .rw{border-bottom:2px solid #170c0a;box-shadow:0 1px 0 #3a221c}
+html body #rp-hunt .rw span{color:#dcc7a0}
+html body #rp-hunt .rw b{font:400 18px/1 Jersey,monospace;letter-spacing:.3px}
+html body #rp-hunt #rp-eco-panel{border:8px solid transparent;border-image:var(--rk-nicho) 4 fill/8px;background:none}
+html body #rp-hunt select{background:#170c0a;color:#fff3c4;border:2px solid #55322a;border-radius:0}
+
+/* ---------- cartão de habilidade ---------- */
+html body #rp-art-info{border:8px solid transparent;border-image:var(--rk-moldura-fina) 4/8px round;border-radius:0;background:var(--rk-fundo) 0 0/96px 64px #24130f;background-clip:padding-box;box-shadow:0 0 0 2px #0c0605,0 10px 26px #000a;image-rendering:pixelated;color:var(--rk-creme);padding:6px 10px 8px}
+html body #rp-art-info b:first-child,html body #rp-art-info h3,html body #rp-art-info strong:first-child{font:400 24px/1 Jersey,monospace;letter-spacing:.4px;color:var(--rk-ouro);text-shadow:0 2px 0 #1a0c0a}
+
+@media (max-width:520px){
+ html body #vt section,html body #rp-mercado,html body #ol-guide section,html body #kt-encanto{border-width:12px;border-image-width:12px;padding:4px 5px 6px}
+ html body #vt header,html body #rp-mercado header,html body #ol-guide header{margin:-4px -5px 6px;padding:4px 6px 8px}
+ html body #vt h2,html body #rp-mercado h2,html body #ol-guide h2{font-size:26px}
+ html body #vt .vt-row,html body #rp-mercado .mk-row{gap:6px;min-height:54px}
+ .rk-casa,.rk-arte{width:40px;height:40px}
+ html body #rp-mercado .mk-row input{width:72px}
+}
+
+/* ---------- acertos por janela ---------- */
+html body #ol-guide #ol-guides button{height:auto;min-height:62px;align-items:center}
+html body #ol-guide #ol-guides img{width:40px;height:44px}
+/* casas de equipamento e da mochila: fundo de madeira escura e aro de latão */
+html body #kt .kt-slot .kt-art{background:radial-gradient(circle at 50% 42%,#3a221c,#170c0a 75%);border-color:#8a5a2c;border-radius:0}
+html body #kt .rw-cell{background:radial-gradient(circle at 50% 42%,#33201a,#150b09 78%);border-radius:0}
+html body #kt .rw-caption{color:#dcc7a0}
+html body #kt #kt-detail{border-width:4px;border-image-width:4px}
+html body #kt .rw-strip{min-height:0;padding-top:2px;padding-bottom:2px}
+html body #kt .st-launch{border-radius:0}
+/* Analisador: cabeçalho em uma linha */
+html body #rp-hunt #rp-hunt-head>span{display:flex;gap:3px;align-items:center}
+html body #rp-hunt #rp-hunt-head button{min-height:22px;height:22px;font-size:15px;padding:0 2px 2px}
+html body #rp-hunt #rp-hunt-close,html body #rp-hunt .rw-min{width:22px;min-width:22px;font:700 13px/1 system-ui,sans-serif;padding:0 0 2px}
+html body #rp-hunt #rp-eco-panel button{font:400 16px/1 Jersey,monospace!important;color:#fff3c4!important;padding:0 2px 2px!important}
+
+/* ---------- barra de cima e painéis do HUD: mesma madeira ---------- */
+html body .shell>header.top{background:var(--rk-faixa) 0 100%/96px 32px repeat-x,#884f3b;border:0;box-shadow:0 2px 0 #0c0605;image-rendering:pixelated}
+html body .shell>header.top h1{color:#fff3c4;text-shadow:0 2px 0 #2a1513}
+html body .shell>header.top button.small,html body .shell>header.top #rp-move-settings{border:8px solid transparent;border-image:var(--rk-bt-madeira) 6 fill/8px;border-radius:0;background:none;box-shadow:none;color:#fff3c4;text-shadow:0 1px 0 #2a1513;image-rendering:pixelated;padding:0 3px 2px}
+html body .shell>header.top button.small:hover,html body .shell>header.top #rp-move-settings:hover{border-image-source:var(--rk-bt-madeira-luz)}
+html body .shell>header.top button.small:active{border-image-source:var(--rk-bt-madeira-ap)}
+html body .shell>header.top .status{color:#fff3c4;text-shadow:0 1px 0 #2a1513}
+
+/* Encantamento */
+html body #kt-encanto{width:min(380px,94vw);font:13px/1.45 system-ui,sans-serif}
+html body #kt-encanto::backdrop{background:#0a0504c9}
+html body #kt-encanto header{margin:-6px -8px 8px;padding:6px 10px 10px;background:var(--rk-faixa) 0 100%/96px 32px repeat-x,#884f3b;image-rendering:pixelated}
+html body #kt-encanto h2{font:400 26px/1 Jersey,monospace;color:#fff3c4;text-shadow:0 2px 0 #2a1513,2px 0 0 #2a1513,-2px 0 0 #2a1513,0 -2px 0 #2a1513;margin:0}
+html body #kt-encanto p{margin:4px 2px 8px;color:#e2cfa2}
+html body #kt-enc-l{display:grid;gap:5px}
+html body #kt-enc-l button{text-align:left}
+html body #kt-enc-s{min-height:18px;color:var(--rk-ouro)}
+html body #kt-enc-x{margin-top:4px}
+html body #kt .kt-art[data-rank="0"],html body #kt .kt-art.rw-placeholder,html body #kt .kt-void{background:radial-gradient(circle at 50% 42%,#3a221c,#170c0a 75%)!important;border-color:#8a5a2c!important;border-radius:0}
+html body #kt .rw-cargo .rw-cell,html body #kt #kt-old .rw-cell{background:radial-gradient(circle at 50% 42%,#33201a,#150b09 78%)!important;border-radius:0}
+html body #kt .rw-detail{min-height:58px;padding:4px 6px}
+html body #ol-guide footer{background:var(--rk-fundo) 0 0/96px 64px #24130f;image-rendering:pixelated;padding-top:6px;box-shadow:0 -2px 0 #170c0a}
+html body #ol-guide #ol-dest button,html body #ol-guide #ol-guides button{overflow:hidden;overflow-wrap:anywhere}
+@media (max-width:640px){
+ html body #ol-guide footer{flex-wrap:wrap}
+ html body #ol-guide #ol-travel{order:-1;flex:1 0 100%;width:100%}
+ html body #ol-guide footer button:not(#ol-travel){flex:1 1 0;min-width:0;font-size:16px}
+ html body #ol-guide #ol-dest button b,html body #ol-guide #ol-dest button strong,html body #ol-guide #ol-guides button b,html body #ol-guide #ol-guides button strong{font-size:17px}
+ html body #ol-guide #ol-dest button{padding:0 0 2px;border-width:10px;border-image-width:10px}
+ html body #rp-mercado header small{font-size:14px}
+}

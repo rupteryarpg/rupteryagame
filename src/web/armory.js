@@ -9,11 +9,11 @@ const ENCANTO={horas:4,pecas:10,arma:10,protecao:5,slots:['weapon','offhand','he
  materiais:{poison:'gosma-de-ossyr',magic:'chifre-de-satiro',holy:'pena-de-harpia',dark:'osso-de-nerethis',ice:'lasca-de-golem',fire:'escama-de-dragao'},
  nomes:{poison:'Veneno',magic:'Arcano',holy:'Sagrado',dark:'Sombrio',ice:'Gelo',fire:'Fogo'}};
 function abrirEncanto(i){
- let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';d.style.cssText='background:#0f171a;color:#e9e2cf;border:1px solid #b88a3e;border-radius:6px;padding:14px;max-width:340px;font:13px/1.4 system-ui';document.body.append(d)}
+ let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
  const bolsa=rupteryaRPG.bag(),custo=ENCANTO.custo(i.level),arma=i.slot==='weapon';
- d.innerHTML='<b style="font-size:15px">Encantar '+i.name+'</b><p style="margin:6px 0 10px">'+(arma?'+'+ENCANTO.arma+'% do golpe como o elemento':'+'+ENCANTO.protecao+'% de proteção ao elemento')+' por '+ENCANTO.horas+' horas. Custa '+ENCANTO.pecas+' espólios e '+custo.toLocaleString('pt-BR')+' de ouro. Um encantamento novo substitui o anterior deste espaço.</p><div id="kt-enc-l" style="display:grid;gap:6px"></div><p id="kt-enc-s" style="min-height:18px;margin:8px 0 0;color:#ffca73"></p><button id="kt-enc-x" style="margin-top:6px">Fechar</button>';
+ d.innerHTML='<header><h2>Encantar '+i.name+'</h2></header><p>'+(arma?'+'+ENCANTO.arma+'% do golpe como o elemento':'+'+ENCANTO.protecao+'% de proteção ao elemento')+' por '+ENCANTO.horas+' horas. Custa '+ENCANTO.pecas+' espólios e '+custo.toLocaleString('pt-BR')+'<i class="rk-moeda" aria-hidden="true"></i><span class="rk-sr"> de ouro</span>. Um encantamento novo substitui o anterior deste espaço.</p><div id="kt-enc-l"></div><p id="kt-enc-s" role="status"></p><button id="kt-enc-x">Fechar</button>';
  for(const [el,mat] of Object.entries(ENCANTO.materiais)){
-  const m=book.get(mat),tem=bolsa.filter(v=>v===mat).length,b=document.createElement('button');b.type='button';b.style.textAlign='left';
+  const m=book.get(mat),tem=bolsa.filter(v=>v===mat).length,b=document.createElement('button');b.type='button';b.className='rk-compra';
   b.textContent=ENCANTO.nomes[el]+' · '+m.name+' '+tem+'/'+ENCANTO.pecas;b.disabled=tem<ENCANTO.pecas||p.gold<custo;
   b.onclick=async()=>{b.disabled=true;try{const a=await RPWorld.doing('encantar',{slot:i.slot,elemento:el});if(a.erro){d.querySelector('#kt-enc-s').textContent=problem(a.erro);return}d.close();say('Encantamento de '+ENCANTO.nomes[el]+' em '+i.name+' por '+ENCANTO.horas+' horas.');refresh(true)}catch{d.querySelector('#kt-enc-s').textContent='Sem resposta do servidor. Tente de novo.'}};
   d.querySelector('#kt-enc-l').append(b)}
@@ -128,7 +128,7 @@ function reason(i,id,level,eq={}){
 const positions=['helmet','neck','weapon','chest','offhand','hands','ring','ring2','legs','boots'];
 const retired=new Set(['back','ear','wrist','waist','extra','loot']);
 // O segundo anel precisa da atualização do servidor (servidor/segundo-anel.sql).
-const ring2Live=false;
+const ring2Live=true;
 const ringSlot=(k,i)=>k===i?.slot||k==='ring2'&&i?.slot==='ring'&&ring2Live;
 let aim='';
 function capacity(eq){return 19+(book.get(eq.bag)?.stats.capacity||0)}
