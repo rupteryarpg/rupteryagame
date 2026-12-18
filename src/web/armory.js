@@ -949,6 +949,9 @@ function drawPaper(s){
  pet.append(el('span','kt-art rw-placeholder rw-pet',''),el('span','rw-caption','Pet'));
  describe(pet,'Pet','Em breve','Os pets ainda não existem no jogo');
  box.append(pet)
+ // Como no Tibia: duas caixinhas embaixo do boneco, nível à esquerda e espaços da mochila à direita.
+ const info=(titulo,valor,area)=>{const d=el('div','kt-tibia-info');d.style.gridArea=area;d.append(el('small','',titulo),el('b','',valor));return d};
+ box.append(info('Nível',String(p?.level||1),'nivel'),info('Cap',s.bag.length+'/'+capacity(eq),'cap'))
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
  const old=Object.keys(eq).filter(k=>retired.has(k)&&book.get(eq[k])),shelf=get('old');
  shelf.hidden=!old.length;shelf.replaceChildren();
