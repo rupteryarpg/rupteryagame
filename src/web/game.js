@@ -123,8 +123,8 @@ function rpClaim(m,r){
 }
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
-function damageMob(m,n){if(!m||m.dead||m.passive)return;n=Math.round(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;p.pots++;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
-function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p))return;let val=Math.max(1,Math.round(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
+function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=Math.round(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;p.pots++;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
+function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;let val=Math.max(1,Math.round(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 function needXP(){return 100+(p.level-1)*55}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
 function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m)||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}
@@ -430,7 +430,12 @@ function paint(first=true){
  }
 }
 const gate=(x,y)=>doors.get(y*64+x);
-function sheltered(o){const z=huntAt(o);return !z?.id||z.safe.some(([x,y])=>Math.max(Math.abs(x-o.gx),Math.abs(y+z.base-o.gy))<3)}
+// Só a cidade é área segura. Perto dos portais não há mais imunidade por posição: quem chega por um portal
+// fica imune por 5 s (p.immune), e a imunidade acaba antes se ele atacar. nearGate guarda a regra antiga de
+// posição, usada só para não criar Ecos e monstros de teste em cima das entradas.
+function sheltered(o){const z=huntAt(o);return !z?.id}
+function nearGate(o){const z=huntAt(o);return !z?.id||z.safe.some(([x,y])=>Math.max(Math.abs(x-o.gx),Math.abs(y+z.base-o.gy))<3)}
+window.addEventListener('rp-hunt-travel',()=>setTimeout(()=>{if(p&&!p.dead&&huntAt(p)?.id){p.immune=worldTime+5;float(p.x,p.y-56,'Imune por 5 s','#9fd2ff')}},0));
 const pools=new Map();
 let poolID=0;
 function populateHunts(past){
@@ -494,7 +499,7 @@ canStep=function(o,x,y,dx,dy){
  }
  if(o!==p&&o.cfg){
   const z=special[o.cfg.zone];if(!z||zones[y+dy]?.[x+dx]!==z.id)return false;
-  if(z.safe.some(([a,b])=>Math.max(Math.abs(a-x-dx),Math.abs(b+z.base-y-dy))<3))return false
+  if(z.safe.some(([a,b])=>Math.max(Math.abs(a-x-dx),Math.abs(b+z.base-y-dy))<1))return false
  }
  return baseCan(o,x,y,dx,dy)
 };
@@ -1325,7 +1330,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,refreshMaps,sheltered,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,prop,labelsOnTop,town,lots,hosts,interactive,sight,think,floorFX,effects,regions:special,types:cells,locate,showGuide,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,refreshMaps,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,prop,labelsOnTop,town,lots,hosts,interactive,sight,think,floorFX,effects,regions:special,types:cells,locate,showGuide,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.

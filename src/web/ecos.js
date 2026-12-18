@@ -42,7 +42,7 @@ const Ecos=(()=>{
  }
  const toLife=(m,n)=>m.cfg.units?Math.min(m.maxhp,Math.round(n*m.maxhp/m.cfg.units)):n
  function spot(z){
-   if(!allowed(z)||p.dead||Frontier.sheltered(p))return
+   if(!allowed(z)||p.dead||Frontier.nearGate(p))return
    // Apenas caminhos livres, sem atravessar água, portões ou o espaço de chegada.
    let q=[p],seen=new Set([p.gy*64+p.gx])
    for(let step=1;step<=8;step++){
@@ -52,7 +52,7 @@ const Ecos=(()=>{
        if(seen.has(key)||!walkable(x,y)||portalAt(x,y))continue
        seen.add(key)
        const pos=center(x,y)
-       if(Frontier.huntAt(pos)!==z||Frontier.sheltered(pos))continue
+       if(Frontier.huntAt(pos)!==z||Frontier.nearGate(pos))continue
        next.push(pos)
      }
      if(step>=5){
@@ -108,7 +108,7 @@ const Ecos=(()=>{
    const z=Frontier.huntAt(p)
    if(live&&(pool!==monsters||p.dead||!allowed(z)||worldTime>=exit))clear()
    if(window.RPWorld?.live())return
-   if(live||worldTime>combatUntil||p.dead||!allowed(z)||Frontier.sheltered(p))return
+   if(live||worldTime>combatUntil||p.dead||!allowed(z)||Frontier.nearGate(p))return
    if(!p.ecos)p.ecos={on:false,sec:0,wins:{}}
    const exposed=HuntRules.risk()
    p.ecos.risk=(p.ecos.risk||0)+(exposed?Math.min(dt,60-p.ecos.sec):0)

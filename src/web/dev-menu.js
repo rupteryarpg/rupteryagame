@@ -41,7 +41,7 @@ const DevMenu=(()=>{
     if(seen.has(key)||!walkable(x,y)||portalAt(x,y))continue
     seen.add(key)
     const pos=center(x,y)
-    if(Frontier.huntAt(pos)!==z||Frontier.sheltered(pos))continue
+    if(Frontier.huntAt(pos)!==z||Frontier.nearGate(pos))continue
     next.push(pos)
     const d=tileDistance(p,pos)
     if(d>=DIST-1&&d<=DIST+1&&!occupied(x,y,null)&&!monsters.some(m=>!m.dead&&m.home.gx===x&&m.home.gy===y))found.push(pos)
@@ -58,7 +58,7 @@ const DevMenu=(()=>{
   const z=Frontier.huntAt(p)
   if(!p||p.dead)return {error:'Você está morto.'}
   if(!z?.id||z.room)return {error:'Entre numa hunt para criar monstros.'}
-  if(Frontier.sheltered(p))return {error:'Saia da área segura para criar monstros.'}
+  if(Frontier.nearGate(p))return {error:'Saia da área segura para criar monstros.'}
   return {z}
  }
  // ---------- criar ----------

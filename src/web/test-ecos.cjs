@@ -9,7 +9,7 @@ const area={id:3,spawns:[1]},hero={level:149,gx:10,gy:10}
 const math=Object.create(Math),mobs=[]
 const w={...data,Image:class{},compactEffects:{},window:{addEventListener(){}},sheet:{},Math:math,worldTime:1,sprite(){},matchMedia:()=>({matches:true}),
  monsters:mobs,uid:0,p:hero,MOB_TYPES:{},clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),
- Frontier:{huntAt:()=>area,sheltered:()=>false},portalAt:()=>false,walkable:()=>true,occupied:()=>false,
+ Frontier:{huntAt:()=>area,sheltered:()=>false,nearGate:()=>false},portalAt:()=>false,walkable:()=>true,occupied:()=>false,
  center:(gx,gy)=>({gx,gy}),tileDistance:(a,b)=>Math.max(Math.abs(a.gx-b.gx),Math.abs(a.gy-b.gy)),
  log(){},notify(){},target:null,Armory:{entries:data.entries}}
 const original=JSON.stringify(data.entries),count=data.entries.length
