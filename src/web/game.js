@@ -1161,7 +1161,7 @@ function installCombat(){
 
 let planned=null,modal,previousPause=false,focusZone=1,lastFocus;
 const guides=[
- {n:'Aldren',role:'Batedor',floors:[1,12,11,7]},
+ {n:'Aldren',role:'Batedor',floors:[1,12,14,11,7]},
  {n:'Borin',role:'Montanhista',floors:[2,3]},
  {n:'Íris',role:'Barqueira',floors:[4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
@@ -1344,6 +1344,7 @@ function freeSpot(z,x,y,except,range=90){
 const HUNTS_LIVRES={
  bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren'},
  legacy:{name:'Catacumbas de Morvane',area:'Catacumbas de Morvane',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
+ esgoto:{name:'Esgoto da Cidade',area:'Esgoto da Cidade',level:'1–8',hint:'Ratazanas nos canais perto da entrada, ratazanas gigantes na cisterna do norte e nos ninhos do fundo.'},
  olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 function syncMaps(levels){
  const all=new Map(levels.map(m=>[m.key,m]));
