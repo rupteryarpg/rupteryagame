@@ -1,0 +1,5 @@
+-- Catálogo do Monge em produção (só a diferença; o catalogo.sql inteiro dá o mesmo resultado).
+-- Itens da família do Lanceiro passam a aceitar o Monge; entram a ficha do herói e as cinco habilidades. Rodar de novo não muda nada.
+update rp_pixel_private.cat_itens set classes=(select array_agg(c order by c) from unnest(classes||'monk'::text) c) where kit and 'lance'=any(classes) and not 'monk'=any(classes);
+insert into rp_pixel_private.cat_herois(id,hp,mp,dano,ritmo,alcance,def,mdef,tipo,inicio) values('monk',150,155,20,0.66,1,9,7,'blunt','{lanca-do-vale,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}') on conflict(id) do update set hp=excluded.hp,mp=excluded.mp,dano=excluded.dano,ritmo=excluded.ritmo,alcance=excluded.alcance,def=excluded.def,mdef=excluded.mdef,tipo=excluded.tipo,inicio=excluded.inicio;
+insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo) values ('monk','a',0,0.66,1),('monk','q',12,4,1.85),('monk','e',14,7,1.2),('monk','r',20,12,0),('monk','f',40,20,2.2) on conflict(heroi,tecla) do update set custo=excluded.custo,recarga=excluded.recarga,por_alvo=excluded.por_alvo;
