@@ -46,7 +46,7 @@ async function loadWorld(){await Promise.all([ruinLoad,OL.ready,rpLoaded]);Front
 const classes=[
 {id:'glad',name:'Knight',role:'Lutador',hp:150,mp:75,dmg:22,range:43,speed:105,rate:.72,q:'Corte feroz',e:'Guarda',r:'Fúria',desc:'Espada e escudo. Equilíbrio entre resistência e dano.',type:'melee'},
 {id:'cent',name:'Centurião',role:'Tanque',hp:205,mp:70,dmg:18,range:43,speed:90,rate:.82,q:'Golpe de escudo',e:'Muralha',r:'Legião',desc:'Defesa elevada, golpes de controle e proteção.',type:'tank'},
-{id:'arch',name:'Arqueiro',role:'Atirador',hp:108,mp:105,dmg:17,range:185,speed:118,rate:.7,q:'Flecha pesada',e:'Recuo',r:'Chuva de flechas',desc:'Combate à distância. Use a mobilidade para evitar cercos.',type:'ranged'},
+{id:'arch',name:'Arqueiro',role:'Atirador',hp:108,mp:105,dmg:17,range:185,speed:118,rate:.7,q:'Flecha perfurante',e:'Salto para trás',r:'Leque de flechas',desc:'Combate à distância. Use a mobilidade para evitar cercos.',type:'ranged'},
 {id:'viking',name:'Viking',role:'Dano em área',hp:170,mp:65,dmg:30,range:49,speed:94,rate:1.02,q:'Impacto',e:'Ímpeto',r:'Terremoto',desc:'Guerreiro do norte. Usa o machado para atingir vários inimigos de uma vez.',type:'aoe'},
 
 
@@ -320,6 +320,9 @@ classes.push({id:'clerig',name:'Clériga',role:'Suporte · Cura',hp:120,mp:150,d
 Object.assign(RAW,RUINS.sprites);
 // @include sprites-clerig.js
 Object.assign(RAW,clerigKit);
+// Arqueiro: elfo desenhado em arte/arqueiro (112×96, mesmo esqueleto da Clériga).
+// @include sprites-arch.js
+Object.assign(RAW,archKit);
 const skinSets={mage:[['mage','Wizard'],['skel','Skeleton Mage']],pyro:[['pyro','Pyromancer']],glad:[['knight','Knight']],viking:[['viking','Viking']]};
 const skinList=c=>skinSets[c.id]||[[c.id,c.name]];
 const costumes={};
@@ -1529,8 +1532,8 @@ const RPBestiary=window.RPBestiary=(()=>{
  // are for the viewer only and have no separate monster ids on the server.
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
- RPFull.enabled=id=>['dwarf','mage','pyro','clerig'].includes(id)||base.enabled(id);
- Object.assign(RPFull.kits,{mage:RAW.mage,skel:RAW.skel,pyro:RAW.pyro,clerig:RAW.clerig});
+ RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch'].includes(id)||base.enabled(id);
+ Object.assign(RPFull.kits,{mage:RAW.mage,skel:RAW.skel,pyro:RAW.pyro,clerig:RAW.clerig,arch:RAW.arch});
  const clean=o=>{rest.delete(o);events.delete(o)};
  function awaken(o,t=worldTime){
   if(!wake[o.id]||!o.aggro||o.dead||o.returning)return false;
@@ -1560,6 +1563,7 @@ const RPBestiary=window.RPBestiary=(()=>{
    o.meleeAt=o.actionStart;return o.actionDur*4.23/RAW.mage.anims.melee.n
   }
   if(o.id==='clerig')return o.actionDur*.45;
+  if(o.id==='arch')return o.actionDur*.6;// a flecha sai no quadro em que a corda solta
   if(o.id==='mage'||o.id==='pyro')return o.actionDur*(o.id==='pyro'?.39:costumes.mage==='skel'?.48:.41);
   if(o.id!=='dwarf')return base.basic(o);
   if(!valid(events.get(o),worldTime)||events.get(o).basic){
@@ -1623,11 +1627,11 @@ const RPBestiary=window.RPBestiary=(()=>{
  }
  function render(c,o,t){
   
-  if(o.id==='mage'||o.id==='pyro'||o.id==='clerig'){
+  if(o.id==='mage'||o.id==='pyro'||o.id==='clerig'||o.id==='arch'){
    const look=o===p?costumes[o.id]:o.appearance;
    const id=o.id==='mage'&&look==='skel'?'skel':o.id;
    const u=RAW[id],a=u.anims,live=o.action&&t<o.actionEnd;
-   const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
+   const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
    const n=a[k].n;
    const f=k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(k==='idle'?7:11))%n:clamp(Math.floor((t-(o.actionStart??t))*n/(k==='death'?.85:o.actionDur||.45)),0,n-1);
    RPFull.draw(c,id,k,f,o.x,o.y,u.scale,!!o.flip!==!!u.mirror);

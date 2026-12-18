@@ -37,7 +37,7 @@ function glide(o,now){
 }
 // Golpe ou magia do outro jogador, no lugar e na hora em que ele aparece na tela.
 function cue(o,c,now){
- o.animUntil=now+440;const g=c.gesture,seen={...o,gesture:g,x:o.rx,y:o.ry};
+ o.animUntil=now+440;o.gesto=c.gesture?.k;const g=c.gesture,seen={...o,gesture:g,x:o.rx,y:o.ry};
  RPFull.notePeer?.(seen);
  window.RPClassFX?.cast(g.k,{id:o.class_id,x:o.rx,y:o.ry,flip:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},null)
 }
@@ -462,7 +462,7 @@ function peerActors(){
 }
 function drawPeer({v,now}){
  const casting=v.attacking||v.animUntil>now;
- const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting?'attack':null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};
+ const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting?(v.class_id==='arch'&&v.animUntil>now&&{f:'alto',e:'salto'}[v.gesto]||'attack'):null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
  RPFull.remote(o,v);window.RPClerig?.pose(o,v);sprite(ctx,o,worldTime)
 }

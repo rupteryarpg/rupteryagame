@@ -194,6 +194,22 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
 caso('sair e voltar mantém tudo',async()=>{
  const antes=await tela();await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'glad');const t=await tela();assert.deepEqual(t,antes)
 })
+caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=>{
+ await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'arch','Elandor')
+ const a=await p.evaluate(()=>({id:p.id,vivo:RPWorld.live(),aberto:RPFull.enabled('arch'),anims:Object.keys(RAW.arch.anims).join(),quadro:RAW.arch.w+'x'+RAW.arch.anims.idle.h,pronto:['idle','walk','attack','alto','salto','hurt','death'].every(k=>imgs.arch[k]?.naturalWidth===RAW.arch.anims[k].n*112)}))
+ assert.deepEqual(a,{id:'arch',vivo:true,aberto:true,anims:'idle,walk,attack,alto,salto,hurt,death',quadro:'112x96',pronto:true})
+ const antes=j.trafego.length
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(12)});await zona(12);await p.waitForTimeout(500)
+ const longe=await p.evaluate(async()=>{
+  const m=monsters.filter(m=>!m.passive&&!m.dead&&!m.elite).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0],q=nearestFree(p,{gx:m.gx-5,gy:m.gy,x:(m.gx-5)*32+16,y:m.gy*32+16})
+  place(p,q.gx,q.gy);pick(m,true);const d=tileDistance(p,m),vida=m.hp;p.nextAtk=0;attack();const acao=p.action;await new Promise(ok=>setTimeout(ok,900));return {d,acao,feriu:m.hp<vida||m.dead}})
+ assert(longe.d>=3&&longe.acao==='attack'&&longe.feriu,'tiro de longe '+JSON.stringify(longe))
+ await p.evaluate(()=>RHUNT.ligar());await ate(()=>p.kills>=1,null,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual('arch')
+ const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
+ // poses próprias: salva para o céu no F e salto no E (só a pose; o nível é do servidor)
+ const pose=await p.evaluate(()=>{const n=p.level;p.level=30;p.mp=p.maxmp;p.cd.f=p.cd.e=0;skill('f');const f=p.action;skill('e');const e=p.action;p.level=n;return f+' '+e})
+ assert.equal(pose,'alto salto')
+})
 ;(async()=>{
  j=await iniciar({trancar:true});p=j.pagina;p.setDefaultTimeout(9000);let ok=0
  for(const [nome,fn] of casos){const t=Date.now();try{await fn();ok++;console.log('ok',nome,((Date.now()-t)/1000).toFixed(1)+' s')}catch(e){await p.evaluate(()=>document.querySelector('#vt-close')?.click()).catch(()=>{});console.log('FALHOU',nome,'\n ',e.message.slice(0,700));process.exitCode=1;await p.screenshot({path:'/tmp/falha.png'}).catch(()=>{});if(nome.startsWith('entra'))break}}

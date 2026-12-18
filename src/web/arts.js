@@ -181,7 +181,7 @@ function cast(k){
  if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
  if(id==='clerig'){RPClerig.cast(k,m);log(s.name+' utilizada.','good');return true}
  if(mago(id)){const v=m&&D(p,m)<=aimRange?unit(p,m):null;RPMagos.cast(k,m,v&&(v.dx||v.dy)?v:p.facing&&(p.facing.dx||p.facing.dy)?p.facing:{dx:p.flip?-1:1,dy:0});log(s.name+' utilizada.','good');return true}
- if(k!=='e'||id==='dwarf')action(p,'attack',.46);
+ if(k!=='e'||id==='dwarf')action(p,id==='arch'&&k==='f'?'alto':'attack',id==='arch'?.5:.46);
  RPFull.play(p,k);
  if(id==='dwarf'){if(k==='q')martelo(o,d);else if(k==='e')pedregulho(o,at);else if(k==='r')fornalha(o);else erupcao(o)}
  else if(s===taunt)shout(o);
@@ -194,7 +194,7 @@ function cast(k){
   }
  }else if(id==='arch'){
   if(k==='e'){
-   dash(p,-d.dx,-d.dy,2);guard(1.2);RPArte.arch.e(o,d)
+   dash(p,-d.dx,-d.dy,2);guard(1.2);action(p,'salto',.4);RPArte.arch.e(o,d)
   }else if(k==='f'){
    const s=Math.abs(at.x-o.x)>4?Math.sign(at.x-o.x):p.flip?-1:1;
    for(let j=0;j<3;j++){

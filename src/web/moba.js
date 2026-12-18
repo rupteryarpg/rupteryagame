@@ -10,7 +10,7 @@ const details={
  mage:[['Míssil arcano','Disparo de até 3 SQMs.','arrow','#c5a4ff'],['Raio arcano','205% do dano base. Duas faíscas saltam para os vizinhos.','arrow','#9adaff'],['Passo astral','Recua até 2 SQMs e reduz o dano recebido por 1,2 s.','dash','#acb6ff'],['Jardim de cristal','Cristais rompem o chão em até 3 SQMs do alvo: 275% do dano base e lentidão.','rain','#efadff']],
  glad:[['Corte de espada','Ataque corpo a corpo.','sword','#d7a15b'],['Corte feroz','Golpe forte de espada: 195% do dano base.','slash','#f2ad50'],['Guarda','Reduz o dano recebido durante 4 s.','shield','#7ec6ae'],['Fúria','Atinge inimigos em até 3 SQMs, com 275% do dano base.','burst','#ed7550']],
  cent:[['Espada e escudo','Ataque corpo a corpo.','sword','#a6b9c7'],['Golpe de escudo','195% do dano base e atordoamento por 1,3 s.','shield','#a6bdd8'],['Muralha','Reduz o dano recebido durante 4 s.','wall','#85bec4'],['Legião','Dano em área de 275% e proteção por 3 s.','burst','#dcc46d']],
- arch:[['Disparo','Ataque à distância, até 7 SQMs.','arrow','#c6d994'],['Flecha pesada','Dispara uma flecha com 205% do dano base.','arrow','#e9c966'],['Recuo','Recua até 2 SQMs e recebe proteção breve.','dash','#81c4e7'],['Chuva de flechas','Ataca inimigos em até 3 SQMs em torno do alvo.','rain','#7acb9e']],
+ arch:[['Disparo','Ataque à distância, até 7 SQMs.','arrow','#c6d994'],['Flecha perfurante','Atravessa as criaturas em linha reta, com 195% do dano por alvo.','arrow','#e9c966'],['Salto para trás','Recua até 2 SQMs e recebe 66% menos dano por 1,2 s.','dash','#81c4e7'],['Leque de flechas','Cinco flechas em cone, 175% do dano, até 6 SQMs.','rain','#7acb9e']],
  viking:[['Corte de machado','Ataque corpo a corpo.','hammer','#d2b795'],['Runa da Força','Os próximos 3 ataques básicos causam +70% de dano (10 s).','burst','#f2c45a'],['Frenesi','+45% de velocidade de ataque por 6 s.','dash','#ef8a47'],['Machado arremessado','Arremessa o machado em linha reta até 5 SQMs: 240% do dano base em cada inimigo da linha. F: Fúria do Berserker com 50% de vida ou menos.','hammer','#c9d3d8']],
  lance:[['Lança','Ataque corpo a corpo de até 2 SQMs.','spear','#b7cbd7'],['Estocada','Ataque concentrado, 195% do dano base.','spear','#e2bc6d'],['Investida','Avança até 2 SQMs e recebe proteção breve.','dash','#8fd6c4'],['Falange','Dano em área de 275% em até 3 SQMs.','rain','#d9bc73']],
  pal:[['Espada sagrada','Ataque corpo a corpo.','sword','#f3d575'],['Golpe sagrado','195% do dano base e atordoamento por 1,3 s.','slash','#ffdc76'],['Bênção','Recupera até 45 HP e reduz o dano recebido por 4 s.','heal','#99dbab'],['Julgamento','Dano em área de 275% e proteção por 3 s.','holy','#f8da7e']],
@@ -119,7 +119,7 @@ const altarPose={
  knight:[55.5,33.5],glad:[47.5,38.5],cent:[48.5,34.5],
  mage:[65,54],pyro:[32.5,46.5],skel:[63,72],
  clerig:[56,48],viking:[53.5,36.5],viking:[48,35.5],dwarf:[63.5,48.5],
- arch:[48.5,36.5],lance:[67.5,40.5],pal:[53.5,38.5],sam:[48.5,32.5]
+ arch:[56,48],lance:[67.5,40.5],pal:[53.5,38.5],sam:[48.5,32.5]
 };
 function animate(t){
  if(!opened)return;
