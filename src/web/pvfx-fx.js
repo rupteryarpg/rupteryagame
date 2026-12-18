@@ -151,7 +151,16 @@ const clerig={
 // ───────────── Centurião ─────────────
 const cent={toque:glad.toque,q:glad.q,e:glad.e,r(o){toca('aco-barreira',lado(o)*20,-22,1,{follow:o,flip:o.flip,vel:.5})},f(casas,d){casas.forEach((c,i)=>toca('aco-estocada',c.x-d.dx*30,c.y-16-d.dy*24,1.6,{...gira(d),delay:.05+.07*i}))}};
 
-const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig};
+// ───────────── Monge ─────────────
+// Só folhas do banco PVFX já importado: aço (estocada, golpe, vento), vento do arqueiro e a cratera do anão.
+const monk={
+ toque(x,y,k=1,s=1){toca('aco-golpe',x,y,.6*k,{flip:s<0})},
+ q(o,d){toca('aco-estocada',o.x+d.dx*44,o.y-18+d.dy*34,1.6,{...gira(d),delay:.3})},
+ e(de,o,d){const v={flip:paraLado(d,o)<0};toca('po',de.x,de.y+4,1,v);toca('arq-vento',o.x,o.y-14,1.2,gira(d))},
+ r(o){toca('an-cratera',o.x,o.y+8,1,{floor:true,vel:1.15,flip:o.flip});toca('aco-vento',o.x,o.y+9,1.2,{volta:.7,some:.2,flip:o.flip})},
+ f(o,d,j){const n=(j%3-1)*7;toca('aco-estocada',o.x+d.dx*36-d.dy*n,o.y-18+d.dy*28+d.dx*n,1.25,{...gira(d),vel:1.8})}
+};
+const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk};
 // O golpe no corpo do monstro, com a folha da classe.
 function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<de.x-1?-1:1;if(id==='viking'&&de?.trovao)viking.choque(m.x,y,k,s);else KIT[id]?.toque?.(m.x,y,k,s)}
 

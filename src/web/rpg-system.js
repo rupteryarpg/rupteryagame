@@ -120,7 +120,7 @@ Object.assign(data.mobs,{
      const v=state();
      if(op==='devbag'){
        if(i.slot!=='bag')return 'Mochila inválida.';
-       if(v.bag.length>=s.capacity)return 'Libere um espaço na mochila.';
+       if(Armory.used(v.bag)>=s.capacity)return 'Libere um espaço na mochila.';
        v.bag.push(i.id)
      }else{
        const remove=slot=>{if(v.equipment[slot]){v.bag.push(v.equipment[slot]);delete v.equipment[slot]}};
@@ -154,7 +154,7 @@ Object.assign(data.mobs,{
     const i=Armory.book.get(key);
     if(!Frontier.town(p)||!i?.kit||(!i.slot&&i.id!=='ferro-ritual'&&i.group!=='Consumíveis')||i.baseId||i.source||i.premium||!i.price)return 'Compre equipamentos na vila.';
     if(p.gold<i.price)return 'Ouro insuficiente.';
-    if(bag.length>=s.capacity)return 'Mochila cheia.';
+    if(Armory.used(bag)>=s.capacity)return 'Mochila cheia.';
     p.gold-=i.price;bag.push(i);drawBag();updateUI();window.rpSaveTown?.();return i.name+' na mochila.'
    }
    const next=Armory.next(current,p.id,p.level,op,key,Armory.aim?.());
@@ -205,8 +205,8 @@ Object.assign(data.mobs,{
  function drop(m){if(!s)return;
    const award=i=>{
      if(!i)return;
-     if(bag.length>=s.capacity){
-       if(!i.source||bag.length>=s.capacity+3){log("Mochila cheia · "+i.name,"bad");return}
+     if(Armory.full(bag,i.id,s.capacity)){
+       if(!i.source||Armory.full(bag,i.id,s.capacity+3)){log("Mochila cheia · "+i.name,"bad");return}
        log("Reserva de chefe · venda itens na vila.","good")
      }
      bag.push(i);drawBag();log("Loot · "+i.name,"good");Brilho.show(i);
@@ -217,7 +217,7 @@ Object.assign(data.mobs,{
      const loot=m.echoLoot;m.echoLoot=null;
      for(const item of loot||[]){
        if(!item?.echo)continue;
-       if(bag.length>=s.capacity+(item.slot?3:0)){
+       if(Armory.full(bag,item.id,s.capacity+(item.slot?3:0))){
          p.gold+=item.sellGold;
          const msg='Mochila cheia · '+item.name+' convertido em '+item.sellGold.toLocaleString('pt-BR')+' ouro';
          log(msg,'good');notify(msg)
@@ -230,7 +230,7 @@ Object.assign(data.mobs,{
    if(p.kills%5===0)award(byId['ferro-ritual']);
    // Espólio próprio do monstro (Armory.espolio): cada item tem a sua chance por abate.
    for(const [id,chance] of Armory.espolio[m.id]||[])if(Math.random()<HuntRules.rate(m,chance)){const it=byId[id];award(it);if(it.rank>=3){float(m.x,m.y-72,'★ '+it.name,'#ffd765');log('Espólio raro: '+it.name,'good')}}
-   if(bag.length>=s.capacity||Math.random()>=Elites.equipmentRate(m))return;const lvl=data.mobs[m.id]?.level||1;const eligible=data.items.filter(i=>i.kit&&!i.baseId&&!i.source&&i.slot&&!i.premium&&i.level<=Elites.lootLimit(m,lvl)&&i.allowed.includes(p.id));if(!eligible.length)return;
+   if(Armory.used(bag)>=s.capacity||Math.random()>=Elites.equipmentRate(m))return;const lvl=data.mobs[m.id]?.level||1;const eligible=data.items.filter(i=>i.kit&&!i.baseId&&!i.source&&i.slot&&!i.premium&&i.level<=Elites.lootLimit(m,lvl)&&i.allowed.includes(p.id));if(!eligible.length)return;
   const rare=eligible.filter(i=>i.level>=Math.max(5,p.level-10)),common=eligible.filter(i=>!rare.includes(i)),pool=rare.length&&Math.random()<.22?rare:common.length?common:eligible;
   const item=pool[Math.floor(Math.random()*pool.length)];award(item);
  }

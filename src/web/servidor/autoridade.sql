@@ -86,6 +86,26 @@ create or replace function rp_pixel_private.proximo_nivel(nivel int) returns int
 language sql immutable set search_path to '' as $$ select 50*nivel*nivel-150*nivel+200 $$;
 
 -- Mochila e equipamento em pares [item, marca]. A marca é a identidade do exemplar trabalhado com Poeira Estelar.
+-- Lotes: itens que não se vestem (poções, espólios, materiais) empilham até 100 por espaço da mochila.
+-- A mochila continua guardada com uma entrada por unidade; o que muda é a conta dos espaços ocupados.
+create or replace function rp_pixel_private.ocupa(bag jsonb) returns int
+language sql stable set search_path to '' as $$
+  select coalesce(sum(case when i.id is not null and i.slot is null then ceil(g.n/100.0) else g.n end),0)::int
+  from (select v as id,count(*) as n from jsonb_array_elements_text(case when jsonb_typeof(bag)='array' then bag else '[]'::jsonb end) v group by v) g
+  left join rp_pixel_private.cat_itens i on i.id=g.id
+$$;
+-- A mochila fica cheia para este item? (um lote com menos de 100 ainda recebe mais um sem gastar espaço)
+create or replace function rp_pixel_private.cheia(bag jsonb,item text,espaco int) returns boolean
+language sql stable set search_path to '' as $$
+  select rp_pixel_private.ocupa(coalesce(bag,'[]'::jsonb)||to_jsonb(item))>espaco
+$$;
+-- Só os ids de uma bolsa aberta ([id,marca] por entrada).
+create or replace function rp_pixel_private.ids(bolsa jsonb) returns jsonb
+language sql immutable set search_path to '' as $$
+  select coalesce(jsonb_agg(e.value->0 order by e.o),'[]'::jsonb) from jsonb_array_elements(bolsa) with ordinality e(value,o)
+$$;
+revoke all on function rp_pixel_private.ocupa(jsonb),rp_pixel_private.cheia(jsonb,text,int),rp_pixel_private.ids(jsonb) from public,anon,authenticated;
+
 create or replace function rp_pixel_private.abrir_bolsa(c jsonb,heroi text,nivel int) returns jsonb
 language plpgsql stable set search_path to '' as $$
 declare k text; v text; marca text; usadas text[]:='{}'; eq jsonb:='{}'; solta jsonb:='[]'; bolsa jsonb:='[]'; n int; i rp_pixel_private.cat_itens%rowtype; par jsonb;
@@ -227,14 +247,14 @@ begin
     sorte:=random();
     achado:='eco-'||substr(criatura,3)||case when sorte<.03*taxa then '-trofeu' when sorte<least(1,.25*taxa) then '-parte' else '-vestigio' end;
     for i in select * from rp_pixel_private.cat_itens t where t.id=achado or (t.fonte='eco-'||substr(criatura,3) and t.slot is not null and t.base=t.id and random()<least(1,t.chance*taxa)) loop
-      if jsonb_array_length(c->'bag')>=espaco+(case when i.slot is not null then 3 else 0 end) then
+      if rp_pixel_private.cheia(c->'bag',i.id,espaco+(case when i.slot is not null then 3 else 0 end)) then
         ouro:=least(1000000000,ouro+i.venda);troca:=troca+i.venda;perdidos:=perdidos||to_jsonb(i.id);
       else c:=jsonb_set(c,'{bag}',(c->'bag')||to_jsonb(i.id));itens:=itens||to_jsonb(i.id); end if;
     end loop;
   else
     if m.chefe then
       for i in select * from rp_pixel_private.cat_itens t where t.fonte=criatura and t.base=t.id and random()<t.chance loop
-        if jsonb_array_length(c->'bag')>=espaco+3 then perdidos:=perdidos||to_jsonb(i.id);
+        if rp_pixel_private.cheia(c->'bag',i.id,espaco+3) then perdidos:=perdidos||to_jsonb(i.id);
         else c:=jsonb_set(c,'{bag}',(c->'bag')||to_jsonb(i.id));itens:=itens||to_jsonb(i.id); end if;
       end loop;
       limite:=lv;
@@ -243,14 +263,14 @@ begin
     if abates%5=0 then achado:='ferro-ritual'; end if;
     -- Espólio próprio do monstro: cada item da lista dele tem a sua chance. Com a mochila cheia, vira ouro pelo preço de venda.
     for i in select t.* from rp_pixel_private.cat_espolio e join rp_pixel_private.cat_itens t on t.id=e.item where e.criatura=premiar.criatura and random()<least(1,e.chance*taxa) loop
-      if jsonb_array_length(c->'bag')>=espaco then ouro:=least(1000000000,ouro+i.venda);troca:=troca+i.venda;perdidos:=perdidos||to_jsonb(i.id);
+      if rp_pixel_private.cheia(c->'bag',i.id,espaco) then ouro:=least(1000000000,ouro+i.venda);troca:=troca+i.venda;perdidos:=perdidos||to_jsonb(i.id);
       else c:=jsonb_set(c,'{bag}',(c->'bag')||to_jsonb(i.id));itens:=itens||to_jsonb(i.id); end if;
     end loop;
     if achado is not null then
-      if jsonb_array_length(c->'bag')>=espaco then perdidos:=perdidos||to_jsonb(achado);
+      if rp_pixel_private.cheia(c->'bag',achado,espaco) then perdidos:=perdidos||to_jsonb(achado);
       else c:=jsonb_set(c,'{bag}',(c->'bag')||to_jsonb(achado));itens:=itens||to_jsonb(achado); end if;
     end if;
-    if jsonb_array_length(c->'bag')<espaco and random()<(case when m.chefe then .20 else least(1,(array[.08,.12,.16,.20,.24])[grau+1]*taxa) end) then
+    if rp_pixel_private.ocupa(c->'bag')<espaco and random()<(case when m.chefe then .20 else least(1,(array[.08,.12,.16,.20,.24])[grau+1]*taxa) end) then
       raros:=random()<.22;
       select t.id into achado from rp_pixel_private.cat_itens t
         where t.kit and t.base=t.id and t.fonte is null and t.slot is not null and not t.premium and t.nivel<=limite and heroi=any(t.classes)
@@ -608,7 +628,7 @@ begin
     if not found then erro:='nao_vende';
     elsif i.loja='encantadora' and (c->>'level')::int<i.nivel then erro:='nivel_baixo';
     elsif (c->>'gold')::bigint<i.preco then erro:='sem_ouro';
-    elsif jsonb_array_length(b->'bolsa')>=(f->>'espacos')::int then erro:='cheia';
+    elsif rp_pixel_private.cheia(rp_pixel_private.ids(b->'bolsa'),i.id,(f->>'espacos')::int) then erro:='cheia';
     else b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(i.id,null)));
       c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-i.preco);detalhe:=jsonb_build_object('item',i.id,'custo',i.preco);
     end if;
@@ -661,7 +681,7 @@ begin
       if oferta.id is null then erro:='oferta_acabou';
       elsif oferta.vendedor=me then erro:='oferta_propria';
       elsif (c->>'gold')::bigint<oferta.preco then erro:='sem_ouro';
-      elsif jsonb_array_length(b->'bolsa')>=(f->>'espacos')::int then erro:='cheia';
+      elsif rp_pixel_private.cheia(rp_pixel_private.ids(b->'bolsa'),oferta.item,(f->>'espacos')::int) then erro:='cheia';
       else
         b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,case when oferta.marca_dados is not null then oferta.marca end)));
         if oferta.marca_dados is not null then
@@ -676,7 +696,7 @@ begin
       -- Cancelar devolve o item; a linha fica no histórico, marcada como retirada pelo próprio vendedor.
       select * into oferta from rp_pixel_private.mercado o where o.id=(payload->>'id')::bigint and o.vendedor=me and o.vendido is null for update;
       if oferta.id is null then erro:='oferta_acabou';
-      elsif jsonb_array_length(b->'bolsa')>=(f->>'espacos')::int then erro:='cheia';
+      elsif rp_pixel_private.cheia(rp_pixel_private.ids(b->'bolsa'),oferta.item,(f->>'espacos')::int) then erro:='cheia';
       else
         b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,case when oferta.marca_dados is not null then oferta.marca end)));
         if oferta.marca_dados is not null then
@@ -768,8 +788,8 @@ begin
   if erro is null then c:=rp_pixel_private.fechar_bolsa(c,b);
     -- Só sobra peça acima do limite se ela já estava sobrando antes.
     if op in('equipar','retirar','auto_equipar') then
-      n:=jsonb_array_length(c->'bag');
-      if n>19+coalesce((select (atributos->>'capacity')::int from rp_pixel_private.cat_itens where id=c->'equipment'->>'bag'),0) and n>=jsonb_array_length(c0->'bag') then erro:='cheia'; end if;
+      n:=rp_pixel_private.ocupa(c->'bag');
+      if n>19+coalesce((select (atributos->>'capacity')::int from rp_pixel_private.cat_itens where id=c->'equipment'->>'bag'),0) and n>=rp_pixel_private.ocupa(c0->'bag') then erro:='cheia'; end if;
     end if;
   end if;
   if erro is not null then return jsonb_build_object('erro',erro,'rev',conta.rev,'heroi',c0,'ficha',f,'mp',st->'mp'); end if;

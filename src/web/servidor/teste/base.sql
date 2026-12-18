@@ -288,7 +288,7 @@ alter table rp_alpha_private.characters add constraint characters_token_check CH
 alter table rp_alpha_private.characters add constraint characters_check CHECK ((token_hash = sha256(convert_to(token, 'UTF8'::name))));
 alter table rp_town.houses add constraint houses_lot_check CHECK (((lot >= 1) AND (lot <= 8)));
 alter table rp_town.houses add constraint houses_nick_check CHECK (((nick = btrim(nick)) AND ((char_length(nick) >= 1) AND (char_length(nick) <= 18)) AND (nick !~ '[[:cntrl:]<>]'::text)));
-alter table rp_pixel_private.world_accounts add constraint world_accounts_data_check CHECK ((octet_length((data)::text) <= 65536));
+alter table rp_pixel_private.world_accounts add constraint world_accounts_data_check CHECK ((octet_length((data)::text) <= 1048576));
 alter table rp_pixel_private.players add constraint players_y_check CHECK ((((y >= (0)::double precision) AND ((y < (3360)::double precision) OR ((y >= (4480)::double precision) AND (y < (6016)::double precision)) OR ((y >= (7040)::double precision) AND (y < (8576)::double precision)) OR ((y >= (9600)::double precision) AND (y < (11136)::double precision)))) OR ((y >= (0)::double precision) AND (y < (26112)::double precision) AND (mod((floor(y))::integer, 2048) < 1536))));
 alter table rp_pixel_private.boss_rooms add constraint boss_rooms_health_check CHECK ((health >= 0));
 alter table rp_pixel_private.star_wallets add constraint star_wallets_dust_check CHECK ((dust >= 0));

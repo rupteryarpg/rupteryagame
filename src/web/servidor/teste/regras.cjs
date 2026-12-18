@@ -90,7 +90,9 @@ caso('abate paga XP, ouro e nível uma vez',async()=>{
 })
 caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
  const u=await entrar('glad',{kills:4,bag:[]}),c=alvo('liz');await ir(u,c);let {r}=await abater(u,c);assert(r.premios[0].itens.includes('ferro-ritual'));assert(r.heroi.bag.includes('ferro-ritual'))
- await mudar(u,'glad',{kills:9,bag:Array(19).fill('ferro-ritual')});({r}=await abater(u,c));assert(r.premios[0].perdidos.includes('ferro-ritual'));assert.equal(r.heroi.bag.length,19)
+ await mudar(u,'glad',{kills:9,bag:Array(19).fill('aro-de-cobre')});({r}=await abater(u,c));assert(r.premios[0].perdidos.includes('ferro-ritual'));assert.equal(r.heroi.bag.length,19)
+ // com lote aberto, o Ferro Ritual entra sem gastar espaço
+ await mudar(u,'glad',{kills:14,bag:[...Array(18).fill('aro-de-cobre'),'ferro-ritual']});({r}=await abater(u,c));assert(r.premios[0].itens.includes('ferro-ritual'));assert.equal(r.heroi.bag.filter(v=>v==='ferro-ritual').length,2)
 })
 caso('party divide e cada um recebe no próprio personagem',async()=>{
  const u=await entrar(),v=await entrar('arch'),c=alvo('kob');await ir(u,c);await ir(v,c)
@@ -335,6 +337,16 @@ caso('segundo anel: dois anéis ficam equipados, um em cada espaço, e continuam
  r=await u.jogo('equipar',{posicao:0,item:'aro-de-cobre',slot:'ring2'});assert.equal(r.erro,undefined)
  assert.equal(r.heroi.equipment.ring,'aro-de-cobre');assert.equal(r.heroi.equipment.ring2,'aro-de-cobre');assert.deepEqual(r.heroi.bag,[])
  r=await u.jogo('retirar',{slot:'ring2'});assert.equal(r.erro,undefined);assert.equal(r.heroi.equipment.ring2,undefined);assert.deepEqual(r.heroi.bag,['aro-de-cobre'])
+})
+caso('lotes: 100 unidades do mesmo item ocupam um espaço; a 101ª abre outro lote e a mochila cheia recusa',async()=>{
+ const pocoes=n=>Array(n).fill('pocao-de-mana')
+ assert.equal((await b.sql(`select ${P}ocupa($1::jsonb) n`,[JSON.stringify([...pocoes(100),'aro-de-cobre','aro-de-cobre','chifre-de-satiro'])]))[0].n,4)
+ assert.equal((await b.sql(`select ${P}ocupa($1::jsonb) n`,[JSON.stringify(pocoes(101))]))[0].n,2)
+ // 18 anéis + 99 poções = 19 espaços: mais uma poção cabe no lote; a 101ª precisaria de um espaço novo
+ const u=await entrar('glad',{level:30,gold:100000,bag:[...Array(18).fill('aro-de-cobre'),...pocoes(99)]})
+ let r=await u.jogo('comprar',{item:'pocao-de-mana'});assert.equal(r.erro,undefined);assert.equal(r.heroi.bag.filter(v=>v==='pocao-de-mana').length,100)
+ r=await u.jogo('comprar',{item:'pocao-de-mana'});assert.equal(r.erro,'cheia')
+ r=await u.jogo('comprar',{item:'aro-de-cobre'});assert.equal(r.erro,'cheia')
 })
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f

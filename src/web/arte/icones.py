@@ -538,6 +538,40 @@ def _(I):
     I.em('frente'); I.traco([(2, 30), (30, 2)], 2.6, '#ffffff'); I.traco([(2, 30), (30, 2)], 5, '#ff90c8', .45)
     I.faisca(22, 22, 1.6); I.faisca(27, 27, 1.2)
 
+# ---------------- Monge ----------------
+def cajado(I, a, b, w=2.4):
+    e = eixo(a, b); L = math.hypot(b[0]-a[0], b[1]-a[1])
+    I.forma([em(a, e, 0, -w/2), em(a, e, L, -w/2), em(a, e, L, w/2), em(a, e, 0, w/2)], MADEIRA, luz=(-.3, -1))
+    for u0 in (0, L-3.2): I.forma([em(a, e, u0, -w/2-.5), em(a, e, u0+3.2, -w/2-.5), em(a, e, u0+3.2, w/2+.5), em(a, e, u0, w/2+.5)], OURO)
+@icone('g-atk', 'laranja', (27, 5))
+def _(I): cajado(I, (4, 28), (28, 4), 3); I.em('frente'); I.faisca(27, 5, 2.4)
+@icone('g-chi', 'azul', (26, 12))
+def _(I):
+    I.em('tras'); I.brilho(24, 15, 11, '#c0f4ff', .9); I.em('obj')
+    crescente(I, 13, 16, 13, -1.25, 1.25, 4.6, GELO); crescente(I, 8, 16, 9, -1.1, 1.1, 3, GELO[1:])
+    cajado(I, (1, 22), (25, 13), 2.6)
+    I.em('frente'); I.traco([(14, 16), (31, 12)], 2.2, '#ffffff'); I.faisca(29, 12, 2.2)
+@icone('g-vento', 'ciano', (16, 6))
+def _(I):
+    I.em('tras')
+    for y in (6, 12, 19, 25): I.traco([(1, y+3), (12, y)], 1.1, '#e4ffff', .9)
+    I.em('obj'); bota(I, 3, 0, ('#3a0c04', '#7a2408', '#c44a10', '#f08030', '#ffc880'))
+    I.em('frente'); I.arco(10, 30, 16, -1.3, -.5, 2, '#ffffff', .9)
+@icone('g-tremor', 'marrom', (16, 26))
+def _(I):
+    I.em('tras'); I.brilho(16, 25, 12, '#ffe6a0', .9); I.em('obj')
+    I.forma([(-1, 24), (33, 22), (33, 33), (-1, 33)], PEDRA_Q, tex='pedra', luz=(-.2, -1))
+    I.em('frente')
+    for pts in (((16, 24), (9, 27), (4, 26), (0, 30)), ((16, 24), (22, 28), (29, 27), (33, 31)), ((16, 24), (15, 29), (18, 33))): I.traco(pts, 2, '#3a2410'); I.traco(pts, .8, '#ffe6a0')
+    for x, y, r in ((6, 19, 3.2), (26, 18, 3.6), (11, 14, 2.2), (22, 12, 2.4)): I.oval(x, y, r, r*.8, ('#8a7a66', '#b8a890', '#dccfb8', '#f4ecdc', '#ffffff'), borda=False)
+    I.em('obj'); cajado(I, (15, 2), (16.5, 25), 3)
+@icone('g-mil', 'brasa', (28, 16))
+def _(I):
+    I.em('tras')
+    for y, x0 in ((6, 9), (11, 3), (16, 6), (21, 2), (26, 10)): I.traco([(x0, y), (31, y)], 1.6, '#ff2a1a'); I.traco([(x0+5, y), (31, y)], .7, '#ffe0a0')
+    I.em('obj'); cajado(I, (1, 20), (22, 12), 2.6)
+    I.em('frente')
+    for x, y in ((30, 6), (31, 16), (29, 26)): I.faisca(x, y, 1.8)
 # ---------------- Poções ----------------
 VIDRO = ('#24323e', '#5e7888', '#9cbac8', '#dcf0f8', '#ffffff')
 LIQUIDO = {'vida': ('#3a0410', '#8a0c1c', '#d4202a', '#ff5a4a', '#ffb0a0'), 'mana': ('#0a0c48', '#1a2aa0', '#2f66e8', '#5ab4ff', '#c0ecff')}
@@ -568,7 +602,7 @@ ITENS = {'pocao-de-vida': 'obj-vida', 'pocao-de-mana': 'obj-mana'}
 
 TECLAS = {'glad': 'k-atk k-corte k-brado k-carga k-giro', 'cent': 'k-atk c-golpe k-brado c-muralha c-legiao', 'viking': 'v-atk v-runa v-impeto v-machado v-furia',
           'dwarf': 'd-atk d-martelo d-pedra d-forja d-erupcao', 'mage': 'a-atk a-raio a-passo a-cristal a-vortice', 'pyro': 'p-atk p-cometa p-passo p-sopro p-meteoro',
-          'clerig': 's-atk s-lanca s-prece s-solo s-milagre', 'arch': 'q-atk q-lamina q-salto q-leque q-chuva', 'sam': 'm-atk m-dois m-corrida m-ruptura m-lua'}
+          'clerig': 's-atk s-lanca s-prece s-solo s-milagre', 'arch': 'q-atk q-lamina q-salto q-leque q-chuva', 'sam': 'm-atk m-dois m-corrida m-ruptura m-lua', 'monk': 'g-atk g-chi g-vento g-tremor g-mil'}
 if __name__ == '__main__':
     import base64, io, json
     nomes = list(I); col = 8; folha = Image.new('RGBA', (col*N, -(-len(nomes)//col)*N))

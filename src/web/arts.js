@@ -42,8 +42,8 @@ const book={
  monk:{
  q:S('Onda de Chi',12,4,'Estoca o cajado envolto em energia azul e atinge todos os inimigos na linha à frente.','185% de dano · linha de 3 SQMs','line'),
  e:S('Passo do Vento',14,7,'Avança até 3 casas na direção do alvo e golpeia quem estiver ao lado na chegada.','120% de dano · avanço de 3 SQMs','wind'),
- r:S('Postura da Montanha',20,12,'Firma o cajado e absorve os golpes.','−66% de dano recebido por 4 s','wall'),
- f:S('Tremor do Templo',40,20,'Bate o cajado no chão. A poeira sobe, ergue os inimigos das casas vizinhas e os deixa atordoados.','220% de dano · SQMs adjacentes · atordoa por 3 s','quake')},
+ r:S('Tremor do Templo',30,16,'Bate o cajado no chão. A poeira sobe, ergue os inimigos das casas vizinhas e os deixa atordoados.','220% de dano · SQMs adjacentes · atordoa por 3 s','quake'),
+ f:S('Mil Estocadas',45,22,'Dispara sete estocadas seguidas na linha à frente. Todas acertam como golpe crítico.','7 × 60% de dano crítico · linha de 3 SQMs','line')},
  clerig:{
  q:S('Lança de luz',14,4,'Dispara uma centelha que chama um feixe do céu sobre o alvo. Parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','s-lanca'),
  e:S('Prece de cura',26,9,'Ergue o cajado e cura a Clériga e os aliados da party por perto.','Cura 18% da vida máxima · até 4 SQMs','s-prece'),
@@ -97,7 +97,7 @@ function fx(key,o,life=.4,opt={}){
  effects.push({key,x:o.x,y:o.y,start:worldTime+(opt.delay||0),life,...opt})
 }
 // O impacto de cada classe fica em pvfx-fx.js.
-const luz=id=>['glad','dwarf','cent','viking','arch'].includes(id);
+const luz=id=>['glad','dwarf','cent','viking','arch','monk'].includes(id);
 function hit(v,n,stun=0,forca=1){
  if(!valid(v))return;
  damageMob(v,n);
@@ -126,15 +126,24 @@ const monge=(()=>{
  const celula=o=>({gx:Math.floor(o.x/32),gy:Math.floor(o.y/32)});
  function nuvem(o){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)fx('poeira',{x:o.x+dx*32,y:o.y+dy*32+10},.5,{delay:Math.random()*.08})}
  function usa(k,o,d){
-  if(k==='q'){action(p,'sopro',.72);later(.34,()=>area(o,v=>em(celula(o),d,v),1.85))}
-  else if(k==='e'){dash(p,d.dx,d.dy,3);action(p,'dash',.3);later(.12,()=>area(point(p),v=>D(p,v)<=1,1.2))}
-  else if(k==='r'){guard(4);action(p,'guarda',.55);fx('shield',o,.76,{tone:'ice',follow:p})}
-  else{action(p,'queda',.62);later(.3,()=>{shake(true);nuvem(point(p));
+  // Os efeitos vêm do banco PVFX do jogo (pvfx-fx.js → monk); a poeira é a do próprio pacote do Monge.
+  if(k==='q'){action(p,'sopro',.72);RPArte.monk.q(p,d);later(.34,()=>area(o,v=>em(celula(o),d,v),1.85))}
+  else if(k==='e'){const de=point(p);dash(p,d.dx,d.dy,3);action(p,'dash',.3);RPArte.monk.e(de,p,d);later(.12,()=>area(point(p),v=>D(p,v)<=1,1.2))}
+  else if(k==='r'){action(p,'queda',.62);later(.3,()=>{shake(true);RPArte.monk.r(p);nuvem(point(p));
    for(const v of monsters)if(valid(v)&&D(p,v)<=1&&clear(p,v)){hit(v,baseDamage()*2.2,3,1.3);if(valid(v)){v.actionEnd=worldTime;v.route=[];v.nextPath=v.stun;v.noAr={t:worldTime,dur:.7};float(v.x,v.y-((v.cfg.bar||41)+10),'Atordoado','#ffe18c')}}})}
+  else{
+   // Mil Estocadas: sete estocadas rápidas na mesma linha; cada uma conta como crítico.
+   const cel=celula(o),dano=baseDamage()*.6;p.samLock=Math.max(p.samLock||0,worldTime+7*.12);
+   for(let j=0;j<7;j++)later(j*.12,()=>{if(p.dead)return;action(p,j%2?'attack2':'attack',.2);p.actionStart=worldTime-.07;RPArte.monk.f(p,d,j);
+    for(const v of monsters)if(valid(v)&&em(cel,d,v)&&clear(o,v)){hit(v,dano,0,1.1);if(j%2===0)float(v.x+(j-3)*3,v.y-((v.cfg.bar||41)+12),'Crítico!','#ffd24a')}})
+  }
  }
  // O que os outros jogadores veem: só a pose e a poeira; o dano é de quem usou.
  function mostra(k,o){
-  if(k==='f'){const at={x:o.x,y:o.y};events.push({owner:p,t:worldTime+.3,fn:()=>nuvem(at)})}
+  const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
+  if(k==='q')RPArte.monk.q(o,d);
+  else if(k==='r'){const at={x:o.x,y:o.y};events.push({owner:p,t:worldTime+.3,fn:()=>{RPArte.monk.r(at);nuvem(at)}})}
+  else if(k==='f')for(let j=0;j<7;j++)events.push({owner:p,t:worldTime+j*.12,fn:()=>RPArte.monk.f(o,d,j)})
  }
  function poeira(c,x,y,t){
   if(!im){im=new Image();im.src=monkPoeira.src}if(!im.naturalWidth)return;
@@ -206,7 +215,7 @@ function shout(o){
 function cast(k){
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
  if(p.mp<s.cost){notify('Mana insuficiente');return false}
- const need=id==='monk'?k==='q'?3:k==='e'?4:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
+ const need=id==='monk'?k==='q'||k==='f'?3:k==='e'?4:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
  const sight=clear;
  const aimRange=id==="pyro"&&k==="r"?5:mago(id)||id==='arch'&&k==='e'?7:need||1;
  let m=valid(target)?target:null;

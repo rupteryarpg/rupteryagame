@@ -345,7 +345,7 @@ Object.assign(RAW,RUINS.sprites);
 // @include sprites-clerig.js
 Object.assign(RAW,clerigKit);
 // Monge: lutador de cajado. Arte do pacote "Monk 2D Pixel Art" (arte/monge). A cadência base já é a mais rápida; sem acúmulos da passiva o golpe sai mais devagar (ver attack()).
-classes.push({id:'monk',name:'Monge',role:'Lutador · Controle',hp:150,mp:110,dmg:20,range:43,speed:106,rate:.66,q:'Onda de Chi',e:'Passo do Vento',r:'Postura da Montanha',desc:'Mestre do cajado. Quanto mais golpeia o mesmo inimigo, mais rápido ataca. Derruba e atordoa quem estiver por perto.',type:'melee'});
+classes.push({id:'monk',name:'Monge',role:'Lutador · Controle',hp:150,mp:110,dmg:20,range:43,speed:106,rate:.66,q:'Onda de Chi',e:'Passo do Vento',r:'Tremor do Templo',desc:'Mestre do cajado. Quanto mais golpeia o mesmo inimigo, mais rápido ataca. Derruba e atordoa quem estiver por perto.',type:'melee'});
 // @include sprites-monk.js
 Object.assign(RAW,monkKit);
 // Arqueiro: elfo desenhado em arte/arqueiro (112×96, mesmo esqueleto da Clériga).
@@ -846,7 +846,7 @@ function trade(id,status=''){
      return window.RPWorld.doing(op,data).then(a=>{busy=false;if(p!==owner||shop.hidden)return;if(!a.erro)log(msg,'good');refresh(a.erro?Armory.problem(a.erro):msg)},()=>{busy=false;if(p===owner&&!shop.hidden)refresh('Sem resposta do servidor. Tente de novo.')})
    }
    if(cost>p.gold)return refresh('Ouro insuficiente.');
-   if(next&&next.length>cap&&next.length>=bag.length)return refresh('Mochila cheia.');
+   if(next&&Armory.used(next)>cap&&Armory.used(next)>=Armory.used(bag))return refresh('Mochila cheia.');
    if(bag.join('|')!==r.bag().join('|')||JSON.stringify(gear)!==JSON.stringify(r.equipment()))return refresh('A mochila mudou. Confira os itens.');
    if(next&&!r.restore({bag:next,equipment:gear}))return refresh('A troca não foi concluída.');
    p.gold-=cost;p.pots+=qty||0;log(msg,'good');refresh(msg)
@@ -854,14 +854,14 @@ function trade(id,status=''){
  if(id==='w_alchemist'){
    for(const [n,cost] of [[1,5],[5,22]])row(n===1?'Poção de vida':'5 poções de vida','Recupera até 65 PV por dose · Tecla H',cost+' ouro',()=>commit(cost,null,n+(n===1?' poção comprada':' poções compradas')+' · −'+cost+' ouro',n,'comprar_pocao',{quantas:n}),p.gold<cost,{rk:n===1?'pocao-vida':'pocao-vida rk-x5'});
    const mana=at('pocao-de-mana'),manas=bag.filter(i=>i==='pocao-de-mana').length;
-   if(mana)row('Poção de mana','Recupera 45 de mana · Tecla G · fica na mochila',mana.price+' ouro',()=>commit(mana.price,bag.concat(mana.id),'Poção de mana na mochila · −'+mana.price+' ouro',0,'comprar',{item:mana.id}),p.gold<mana.price||bag.length>=cap,{rk:'pocao-mana'});
+   if(mana)row('Poção de mana','Recupera 45 de mana · Tecla G · fica na mochila',mana.price+' ouro',()=>commit(mana.price,bag.concat(mana.id),'Poção de mana na mochila · −'+mana.price+' ouro',0,'comprar',{item:mana.id}),p.gold<mana.price||Armory.full(bag,mana.id,cap),{rk:'pocao-mana'});
    status||='Você tem '+p.pots+' poções de vida e '+manas+' de mana. Vender itens rende ouro.'
  }else if(id==='w_enchanter'){
    for(const item of r.items.filter(a=>!a.kit&&a.slot==='neck')){
     const cost=price(item),name=item.name.replace('Colar','Amuleto');
     row(name,'Nv. '+item.level+' · +'+item.stats.mp+' mana · +'+item.stats.mdef+' defesa mágica',cost+' ouro',()=>commit(cost,bag.concat(item.id),name+' na mochila · −'+cost+' ouro',0,'comprar',{item:item.id}),p.gold<cost||bag.length>=cap||p.level<item.level,item)
    }
-   status||=bag.length>=cap?'Mochila cheia.':'Equipe o amuleto no espaço de colar do inventário (I).'
+   status||=Armory.used(bag)>=cap?'Mochila cheia.':'Equipe o amuleto no espaço de colar do inventário (I).'
  }else{
    for(const key of new Set(bag)){
     const i=at(key),n=bag.filter(k=>k===key).length,cost=i.kit?i.sellGold:Math.min(35,5+3*i.level);

@@ -41,7 +41,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Pyromancer · `pyro` | Cometa | Passo de brasas | Sopro do dragão | Chuva de meteoros |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
 | Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
-| Monge · `monk` | Onda de Chi | Passo do Vento | Postura da Montanha | Tremor do Templo |
+| Monge · `monk` | Onda de Chi | Passo do Vento | Tremor do Templo | Mil Estocadas |
 
 ### Onde o golpe acontece
 
@@ -312,7 +312,8 @@ cmp dist/completo.html /tmp/rupterya-publicado.html
 
 - Arte: pacote "Monk 2D Pixel Art" em [arte/monge/fonte](arte/monge/fonte) (licença no mesmo lugar: uso livre em jogos, sem revender como asset). `python3 arte/monge/exporta.py` gera [sprites-monk.js](sprites-monk.js) (`monkKit`, `monkPoeira`).
 - Ficha em [arts.js](arts.js) → `book.monk`; execução no objeto `monge` do mesmo arquivo (`usa`, `mostra`, `poeira`, `ritmo`). Passiva "Ritmo do Mestre": cada golpe básico no mesmo alvo soma um acúmulo (até 5, +6% de velocidade cada); a cadência da classe (`rate` .66) já é a de 5 acúmulos e `attack()` em [game.js](game.js) alonga o intervalo com menos acúmulos. O servidor aceita sempre a cadência máxima.
-- Tremor do Templo (F): 220% nas casas vizinhas, atordoa 3 s e ergue o alvo (`m.noAr`, desenhado em [elites.js](elites.js) → `draw`).
+- Mil Estocadas (F): sete estocadas de 60% na linha de 3 SQMs, todas mostradas como crítico. Efeitos do banco PVFX em [pvfx-fx.js](pvfx-fx.js) → `monk`.
+- Tremor do Templo (R): 220% nas casas vizinhas, atordoa 3 s e ergue o alvo (`m.noAr`, desenhado em [elites.js](elites.js) → `draw`).
 - Itens: usa a família do Lanceiro (`role.monk='lance'` em [armory.js](armory.js)).
 - Servidor: [servidor/monge.sql](servidor/monge.sql) (lista de classes) + `catalogo.sql`; teto de dano em [servidor/habilidades.json](servidor/habilidades.json).
 - Jogador selecionado no mundo online ganha contorno verde (`Elites.contorno` em `drawPeer`, [world-online.js](world-online.js)); o quadrado no chão saiu.
@@ -320,3 +321,9 @@ cmp dist/completo.html /tmp/rupterya-publicado.html
 ## Jogo em segundo plano
 
 Com a aba escondida o navegador para o `requestAnimationFrame`. `Fundo` (`window.rpFundo`) em [game.js](game.js) usa um Worker (`tique.js`, gravado por [build-site.cjs](build-site.cjs) em `dist/`) para seguir simulando a cada 50 ms, sem desenhar; os pedidos ao servidor (`pulse` em [world-online.js](world-online.js)) passam a ser agendados por ele. No HTML único da exportação o Worker não carrega e um temporizador comum repõe o tempo em passos de 50 ms.
+
+## Lotes de 100 e itens do Monge e da Clériga
+
+- Lotes: itens que não se vestem (poções, espólios, materiais) ocupam um espaço da mochila a cada 100 unidades. A mochila continua com uma entrada por unidade; muda a conta dos espaços: `used`/`full` em [armory.js](armory.js) e `rp_pixel_private.ocupa`/`cheia` no servidor ([servidor/lotes.sql](servidor/lotes.sql), que também sobe o limite de tamanho da conta para 1 MB). Na tela, `lotes()` junta as unidades numa casa com a quantidade no canto.
+- Itens novos: bastões e contas de oração (Monge), cetros, báculos e relicários (Clériga). Ícones em [arte/itens/herois.py](arte/itens/herois.py); entram na folha de itens de `armory.js`/`armory.css` (linhas 16 e 17). O Monge usa as armaduras da família do Lanceiro, mas só os bastões como arma.
+- Ícones das habilidades do Monge: `g-atk`, `g-chi`, `g-vento`, `g-tremor`, `g-mil` em [arte/icones.py](arte/icones.py).

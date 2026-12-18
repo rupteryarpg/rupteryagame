@@ -263,3 +263,7 @@ html body #kt #kt-gear .rw-cargo .rw-cell,html body #kt #kt-gear #kt-old .rw-cel
 html body #kt #kt-gear .rw-cargo .rw-cell .kt-art{background:none!important;border-color:transparent!important;box-shadow:none}
 html body #kt #kt-gear #kt-detail{border:2px solid;border-color:#191919 #5c5c5c #5c5c5c #191919;border-image:none;background:#2a2a2a;color:#d6d6d6}
 html body #kt #kt-gear .rw-hint{color:#a8a8a8}
+
+/* quantidade de um lote, no canto da casa (como no Tibia) */
+html body #kt .rw-cell{position:relative}
+html body #kt .rw-qtd{position:absolute;right:2px;bottom:0;font:400 16px/14px Jersey,monospace;color:#f4f4f4;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;pointer-events:none;z-index:2}
