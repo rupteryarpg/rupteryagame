@@ -41,8 +41,8 @@ const book={
  f:S('Chuva de meteoros',50,20,'Meteoros caem sobre o alvo e sobre quem estiver perto dele. O chão fica queimando por 3 s.','320% de dano · raio de 2 SQMs · 35% a cada 0,7 s no chão','p-meteoro')},
  monk:{
  q:S('Onda de Chi',12,4,'Estoca o cajado envolto em energia azul e atinge todos os inimigos na linha à frente.','185% de dano · linha de 3 SQMs','line'),
- e:S('Passo do Vento',14,7,'Avança até 3 casas na direção do alvo e golpeia quem estiver ao lado na chegada.','120% de dano · avanço de 3 SQMs','wind'),
- r:S('Tremor do Templo',30,16,'Bate o cajado no chão. A poeira sobe, ergue os inimigos das casas vizinhas e os deixa atordoados.','220% de dano · SQMs adjacentes · atordoa por 3 s','quake'),
+ e:S('Passo do Vento',14,7,'Salta até 3 casas na direção do alvo, por cima de quem estiver no caminho, e cai com um impacto no chão. Fere quem estava no caminho e quem está ao lado da queda.','120% de dano · salto de 3 SQMs','wind'),
+ r:S('Tremor do Templo',30,16,'Bate o cajado no chão. O chão racha em volta, ergue os inimigos das casas vizinhas e os deixa atordoados.','220% de dano · SQMs adjacentes · atordoa por 3 s','quake'),
  f:S('Mil Estocadas',45,22,'Dispara sete estocadas seguidas na linha à frente. Todas acertam como golpe crítico.','7 × 60% de dano crítico · linha de 3 SQMs','line')},
  clerig:{
  q:S('Lança de luz',14,4,'Dispara uma centelha que chama um feixe do céu sobre o alvo. Parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','s-lanca'),
@@ -114,7 +114,7 @@ function guard(sec){p.guard=Math.max(p.guard||0,worldTime+sec)}
 // Monge. Passiva "Ritmo do Mestre": cada golpe básico no mesmo alvo soma um acúmulo (até 5, +6% de velocidade de ataque cada).
 // Trocar de alvo ou ficar 4 s sem bater zera. A cadência do herói (rate) já é a de 5 acúmulos; com menos, o intervalo cresce.
 const monge=(()=>{
- const MAX=5,PASSO=.06;let alvo=null,pilha=0,ate=0,par=false,im=null;
+ const MAX=5,PASSO=.06,VOO=.24;let alvo=null,pilha=0,ate=0,par=false;
  const fator=()=>(1+PASSO*MAX)/(1+PASSO*pilha);
  function ritmo(m){
   if(m!==alvo||worldTime>ate){alvo=m;pilha=0}else if(pilha<MAX){pilha++;if(pilha===MAX)float(p.x,p.y-58,'Ritmo do Mestre','#8fe3ff')}
@@ -124,12 +124,18 @@ const monge=(()=>{
  const acumulos=()=>worldTime>ate?0:pilha;
  const em=(o,d,v)=>{const dx=v.gx-o.gx,dy=v.gy-o.gy,n=Math.hypot(d.dx,d.dy)||1,ao=(dx*d.dx+dy*d.dy)/n,lado=Math.abs(dx*d.dy-dy*d.dx)/n;return ao>=.9&&ao<=3.1&&lado<.6};
  const celula=o=>({gx:Math.floor(o.x/32),gy:Math.floor(o.y/32)});
- function nuvem(o){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)fx('poeira',{x:o.x+dx*32,y:o.y+dy*32+10},.5,{delay:Math.random()*.08})}
  function usa(k,o,d){
-  // Os efeitos vêm do banco PVFX do jogo (pvfx-fx.js → monk); a poeira é a do próprio pacote do Monge.
+  // Todos os efeitos vêm do banco PVFX do jogo (pvfx-fx.js → monk).
   if(k==='q'){action(p,'sopro',.72);RPArte.monk.q(p,d);later(.34,()=>area(o,v=>em(celula(o),d,v),1.85))}
-  else if(k==='e'){const de=point(p);dash(p,d.dx,d.dy,3);action(p,'dash',.3);RPArte.monk.e(de,p,d);later(.12,()=>area(point(p),v=>D(p,v)<=1,1.2))}
-  else if(k==='r'){action(p,'queda',.62);later(.3,()=>{shake(true);RPArte.monk.r(p);nuvem(point(p));
+  else if(k==='e'){
+   // Salto: nuvem na decolagem, voo curto por cima de quem estiver no caminho e impacto no chão na chegada.
+   // Fere quem estava nas 3 casas do salto e quem está ao lado da queda; cada inimigo apanha uma vez.
+   const de=point(p),sx=Math.sign(d.dx),sy=Math.sign(d.dy),noCaminho=v=>{for(let i=1;i<=3;i++)if(v.gx===de.gx+sx*i&&v.gy===de.gy+sy*i)return true;return false};
+   salto(p,sx,sy,3,VOO);action(p,'pulo',VOO);p.samLock=Math.max(p.samLock||0,worldTime+VOO+.1);RPArte.monk.salto(de);
+   later(VOO,()=>{if(p.dead)return;const aqui=point(p);shake(false);RPArte.monk.impacto(aqui);action(p,'queda',.32);p.actionStart=worldTime-.32*4.2/7;
+    area(aqui,v=>D(aqui,v)<=1||noCaminho(v),1.2)})
+  }
+  else if(k==='r'){action(p,'queda',.62);later(.3,()=>{shake(true);RPArte.monk.r(point(p));
    for(const v of monsters)if(valid(v)&&D(p,v)<=1&&clear(p,v)){hit(v,baseDamage()*2.2,3,1.3);if(valid(v)){v.actionEnd=worldTime;v.route=[];v.nextPath=v.stun;v.noAr={t:worldTime,dur:.7};float(v.x,v.y-((v.cfg.bar||41)+10),'Atordoado','#ffe18c')}}})}
   else{
    // Mil Estocadas: sete estocadas rápidas na mesma linha; cada uma conta como crítico.
@@ -138,19 +144,15 @@ const monge=(()=>{
     for(const v of monsters)if(valid(v)&&em(cel,d,v)&&clear(o,v)){hit(v,dano,0,1.1);if(j%2===0)float(v.x+(j-3)*3,v.y-((v.cfg.bar||41)+12),'Crítico!','#ffd24a')}})
   }
  }
- // O que os outros jogadores veem: só a pose e a poeira; o dano é de quem usou.
+ // O que os outros jogadores veem: só a pose e os efeitos; o dano é de quem usou.
  function mostra(k,o){
   const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
   if(k==='q')RPArte.monk.q(o,d);
-  else if(k==='r'){const at={x:o.x,y:o.y};events.push({owner:p,t:worldTime+.3,fn:()=>{RPArte.monk.r(at);nuvem(at)}})}
+  else if(k==='e'){const r=o.ref;RPArte.monk.salto({x:o.x,y:o.y});events.push({owner:p,t:worldTime+VOO,fn:()=>RPArte.monk.impacto({x:r?.rx??o.x,y:r?.ry??o.y})})}
+  else if(k==='r'){const at={x:o.x,y:o.y};events.push({owner:p,t:worldTime+.3,fn:()=>RPArte.monk.r(at)})}
   else if(k==='f')for(let j=0;j<7;j++)events.push({owner:p,t:worldTime+j*.12,fn:()=>RPArte.monk.f(o,d,j)})
  }
- function poeira(c,x,y,t){
-  if(!im){im=new Image();im.src=monkPoeira.src}if(!im.naturalWidth)return;
-  const n=Math.min(monkPoeira.n-1,Math.floor(t*monkPoeira.n));c.save();c.imageSmoothingEnabled=false;c.globalAlpha=Math.min(1,(1-t)*3);
-  c.drawImage(im,n*16,0,16,16,Math.round(x)-24,Math.round(y)-40-Math.round(t*8),48,48);c.restore()
- }
- return {ritmo,alterna,acumulos,usa,mostra,poeira}
+ return {ritmo,alterna,acumulos,usa,mostra}
 })();
 function shout(o){
  RPArte.glad.e(p);
@@ -475,7 +477,6 @@ function draw(c){
   let x=e.follow?.x??e.x,y=e.follow?.y??e.y,ang=e.theta||0;
   if(e.to){ang=Math.atan2(e.to.y-y,e.to.x-x);x+=(e.to.x-x)*t;y+=(e.to.y-y)*t}
   if(!inView(x-160,y-160,320,320))continue;
-  if(e.key==='poeira'){monge.poeira(c,x,y,t);continue}
   if(RPBestiary.projectile(c,e,x,y,ang,t))continue;const key=e.key,tone=e.tone||'gold',n=Math.floor(t*12),size=e.size||({arrow:32,roar:118,shield:54,alert:26,spark:29,smash:73,wind:63}[key]||74);
   const ground=['ring','quake','seal'].includes(key);
   c.save();c.translate(Math.round(x),Math.round(y-(ground?0:key==='roar'?29:key==='alert'?(e.follow.cfg.bar||40)+16:17)));

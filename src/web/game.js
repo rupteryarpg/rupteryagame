@@ -91,6 +91,13 @@ function follow(o,pts,speed){if(o.step)return true;while(pts.length&&same(o,pts[
 let pendingDir=null,walkGoal=null;
 function directionInput(){let dx=(keys.d||keys.arrowright||keys.numpad6?1:0)-(keys.a||keys.arrowleft||keys.numpad4?1:0),dy=(keys.s||keys.arrowdown||keys.numpad2?1:0)-(keys.w||keys.arrowup||keys.numpad8?1:0);if(keys.numpad7){dx=-1;dy=-1}if(keys.numpad9){dx=1;dy=-1}if(keys.numpad1){dx=-1;dy=1}if(keys.numpad3){dx=1;dy=1}return {dx,dy}}
 function dash(o,dx,dy,steps){settle(o);dx=Math.sign(dx);dy=Math.sign(dy);for(let i=0;i<steps;i++){if(!canStep(o,o.gx,o.gy,dx,dy))break;place(o,o.gx+dx,o.gy+dy)}path=[];auto=false;pendingDir=null}
+// Salto: até `steps` casas em linha, por cima de quem estiver no caminho (o terreno precisa deixar passar), caindo na casa livre mais distante.
+// O herói não troca de lugar de uma vez: é um passo longo e rápido, então câmera, nome, barra e contorno acompanham o voo.
+function salto(o,dx,dy,steps,dur){settle(o);dx=Math.sign(dx);dy=Math.sign(dy);let gx=o.gx,gy=o.gy,fim=null;
+ for(let i=0;i<steps&&(dx||dy);i++){if(!terrainStep(gx,gy,dx,dy))break;gx+=dx;gy+=dy;if(!occupied(gx,gy,o))fim=center(gx,gy)}
+ path=[];auto=false;pendingDir=null;if(!fim)return false;
+ o.step={fx:o.x,fy:o.y,fgx:o.gx,fgy:o.gy,tx:fim.x,ty:fim.y,elapsed:0,duration:dur,salto:true};o.gx=fim.gx;o.gy=fim.gy;o.moving=true;return true
+}
 
 function sprite(c,o,now){if(o.samFreeze&&worldTime<o.samFreeze.until)now=o.samFreeze.at;let a=RAW[o.id],state=o.dead?'death':o.action&&now<o.actionEnd?o.action:o.moving?(o.id==='sam'&&(o.samDash||o.ghost)?'run':'walk'):'idle';let an=a.anims[state]||a.anims.idle,im=imgs[o.id][state]||imgs[o.id].idle,action=state==='attack'||state==='attack2'||state==='hurt'||state==='death'||state==='jump',dur=state==='death'?.85:state==='hurt'?.24:state==='jump'?.4:o.actionDur||.46, t=action?(now-(o.actionStart??now)):now+(o.phase||0),frame=action?clamp(Math.floor(t/dur*an.n),0,an.n-1):Math.floor(t*(state==='run'?22:state==='walk'?11:6))%an.n;window.RPSom?.combat?.wing(o,state,frame);let scale=a.scale??(o.id==='liz'?2/3:1),sw=a.w*scale,sh=an.h*scale;let row=a.four?(o.dir??0):0,flip=!a.four&&o.flip;c.save();c.translate(Math.round(o.x),Math.round(o.y));if(flip)c.scale(-1,1);if(o.dead&&!a.anims.death)c.globalAlpha=.35;if(headTracks[o.id]?.[state]?.[frame])paintActor(c,im,a,o.id,state,frame);else c.drawImage(im,frame*a.w,row*an.h,a.w,an.h,Math.round(-sw/2),Math.round(-a.foot*scale),Math.round(sw),Math.round(sh));c.restore()}
 function action(o,state,dur){if(state==="death"){o.fullMotion=o.fullAttack=null;o.fullBless=0}o.action=state;o.actionStart=worldTime;o.actionEnd=worldTime+dur;o.actionDur=dur}
@@ -1759,7 +1766,10 @@ const RPBestiary=window.RPBestiary=(()=>{
    const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto'||o.id==='monk'&&o.action!=='attack')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
    const n=a[k].n;
    const f=k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(k==='idle'?7:11))%n:clamp(Math.floor((t-(o.actionStart??t))*n/(k==='death'?.85:o.actionDur||.45)),0,n-1);
-   RPFull.draw(c,id,k,f,o.x,o.y,u.scale,!!o.flip!==!!u.mirror);
+   // No salto o corpo sobe e desce num arco; a posição no chão é a do passo longo.
+   const q=o.step,arco=q?.salto?Math.round(Math.sin(Math.PI*clamp(q.elapsed/q.duration,0,1))*13):0;
+   if(arco){c.save();c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(o.x),Math.round(o.y),9,3,0,0,2*Math.PI);c.fill();c.restore()}
+   RPFull.draw(c,id,k,f,o.x,o.y-arco,u.scale,!!o.flip!==!!u.mirror);
    return
   }
   if(!extra(o.id))return base.render(c,o,t);

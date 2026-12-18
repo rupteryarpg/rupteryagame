@@ -3,12 +3,21 @@
 Uso: python3 -I arte/pvfx.py /caminho/do/pacote     (a pasta que tem pack.json)
 Cada linha de L: nome no jogo, efeito do pacote, quadros (ini, fim) e ajustes:
   tom=(matiz 0-360, saturação x, valor x, faixa de matiz trocada)  ·  ponta=True alinha pela cabeça do projétil
-  pivo=(x,y) troca a âncora do pacote  ·  miolo=n recorta n pixels do centro  ·  ms=duração de cada quadro, quando o original não serve
+  pivo=(x,y) troca a âncora do pacote  ·  miolo=n recorta n pixels do centro  ·  ate=n fica só com n pixels à frente da âncora  ·  ms=duração de cada quadro, quando o original não serve
 """
 import base64, colorsys, io, json, sys
 from pathlib import Path
 from PIL import Image
 RAIZ = Path(sys.argv[1]); PACOTE = {e['id']: e for e in json.loads((RAIZ/'pack.json').read_text())['effects']}
+# Efeitos que só existem no site (ver arte/pvfx-extra/LEIA.md): mesma forma do pacote, uma fileira de quadros.
+EXTRA = Path(__file__).resolve().parent/'pvfx-extra'; FORA = {}
+for f in EXTRA.glob('*/*/efeito.json'):
+    e = json.loads(f.read_text()); FORA[e['id']] = f.parent; PACOTE[e['id']] = e
+def fonte(ident):
+    e = PACOTE[ident]
+    if ident in FORA:
+        w, h = e['size']; return Image.open(FORA[ident]/'sprite-sheet.png').convert('RGBA'), {'frames': [{'sheet': {'x': k*w, 'y': 0}, 'duration': {'numerator_ms': e['frame_ms'], 'denominator': 1}} for k in range(e['frames'])]}
+    return Image.open(RAIZ/'effects'/ident/'lit/grid/sprite-sheet.png').convert('RGBA'), json.loads((RAIZ/'effects'/ident/'lit/grid/manifest.json').read_text())
 ROXO = (278, 1, 1, None); ACO = (214, .95, 1.06, None); RUBRO = (356, 1.15, .96, None); OURO = (44, 1, 1.05, (200, 350))
 L = [
  # Pyromancer
@@ -38,6 +47,8 @@ L = [
  ('luz-orbe', 'arcane/arcane-orb-projectile', (5, 8), {'ponta': True, 'tom': OURO}), ('luz-toque', 'arcane/arcane-orb-projectile', (9, 18), {'tom': OURO}),
  ('luz-castigo', 'holy/holy-smite', (0, 11), {}), ('luz-cura', 'holy/holy-heal', None, {}), ('luz-solo', 'holy/regen-aura', None, {'tom': (46, 1.15, 1.08, (60, 200))}),
  ('luz-feixe', 'holy/divine-beam', None, {}), ('luz-milagre', 'holy/resurrect', None, {}), ('luz-penas', 'holy/angel-feathers', None, {}), ('luz-redoma', 'holy/shield-bubble', None, {}),
+ # Monge: a nuvem do salto (só no site), o impacto da queda e a fenda do Tremor
+ ('mg-salto', 'impacts/death-poof', None, {}), ('mg-impacto', 'impacts/ground-slam', None, {}), ('mg-fenda', 'nature/fissure', None, {'ate': 52}),
 ]
 def tinge(im, tom):
     alvo, sat, val, faixa = tom; px = im.load()
@@ -54,8 +65,7 @@ def tinge(im, tom):
     return im
 saida, bytes_ = [], 0
 for nome, ident, corte, op in L:
-    m = json.loads((RAIZ/'effects'/ident/'lit/grid/manifest.json').read_text()); e = PACOTE[ident]; w, h = e['size']; px, py = op.get('pivo') or e['pivot']
-    folha = Image.open(RAIZ/'effects'/ident/'lit/grid/sprite-sheet.png').convert('RGBA'); ini, fim = corte or (0, e['frames']-1)
+    folha, m = fonte(ident); e = PACOTE[ident]; w, h = e['size']; px, py = op.get('pivo') or e['pivot']; ini, fim = corte or (0, e['frames']-1)
     Q, D = [], []
     for k in range(ini, fim+1):
         s = m['frames'][k]['sheet']; Q.append(folha.crop((s['x'], s['y'], s['x']+w, s['y']+h))); D.append(op.get('ms') or m['frames'][k]['duration']['numerator_ms']/m['frames'][k]['duration']['denominator'])
@@ -67,6 +77,7 @@ for nome, ident, corte, op in L:
             a = q.getchannel('A').point(lambda v: 255 if v > 200 else 0); x0, y0, x1, y1 = a.getbbox()
             if op.get('bola'): lum = q.convert('L'); P = [(x, y) for y in range(y0, y1) for x in range(x0, x1) if q.getpixel((x, y))[3] > 200 and q.getpixel((x, y))[2] > q.getpixel((x, y))[0]*.9]; ancora.append((round(sum(p[0] for p in P)/len(P)), round(sum(p[1] for p in P)/len(P)))); continue
             col = next(c for c in ([y for y in range(h) if a.getpixel((x1-d, y))] for d in (3, 4, 5, 6, 2, 1)) if c); ancora.append((x1-4, round(sum(col)/len(col))))
+    if 'ate' in op: Q = [q.crop((0, 0, px+op['ate'], h)) for q in Q]
     if 'miolo' in op: c = op['miolo']; Q = [q.crop((px-c//2, 0, px-c//2+c, h)) for q in Q]; ancora = [(c//2, py)]*len(Q)
     # Recorte comum: a menor caixa, em relação à âncora, que serve para todos os quadros.
     cx = [(q.getbbox(), a) for q, a in zip(Q, ancora)]; cx = [((b or (a[0], a[1], a[0]+1, a[1]+1)), a) for b, a in cx]
@@ -79,5 +90,5 @@ for nome, ident, corte, op in L:
     inicio = [0]
     for ms in D: inicio.append(inicio[-1]+max(1, round(ms/passo)))                                                # q[k]: onde começa o quadro k
     saida.append(f'"{nome}":{{w:{cw},h:{ch},ax:{l},ay:{t},ms:{passo},n:{len(fila)},q:{json.dumps(inicio, separators=(",", ":"))},xy:{json.dumps(fila, separators=(",", ":"))},src:"data:image/webp;base64,{base64.b64encode(b.getvalue()).decode()}"}}')
-Path(__file__).resolve().parent.parent.joinpath('pvfx-art.js').write_text('// Gerado por arte/pvfx.py. Arte do PVFX Foundry 1.0.0, de Pixel VFX Studio (https://pvfx.deimos.studio), CC0 1.0.\nconst PVFX={\n' + ',\n'.join(saida) + '\n};\n')
+Path(__file__).resolve().parent.parent.joinpath('pvfx-art.js').write_text('// Gerado por arte/pvfx.py. Arte do PVFX Foundry, de Pixel VFX Studio (https://pvfx.deimos.studio), CC0 1.0: pacote 1.0.0 e, em arte/pvfx-extra, o que só existe no site.\nconst PVFX={\n' + ',\n'.join(saida) + '\n};\n')
 print(len(L), 'efeitos,', bytes_//1024, 'KB')

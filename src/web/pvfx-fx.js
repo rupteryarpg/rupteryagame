@@ -152,12 +152,16 @@ const clerig={
 const cent={toque:glad.toque,q:glad.q,e:glad.e,r(o){toca('aco-barreira',lado(o)*20,-22,1,{follow:o,flip:o.flip,vel:.5})},f(casas,d){casas.forEach((c,i)=>toca('aco-estocada',c.x-d.dx*30,c.y-16-d.dy*24,1.6,{...gira(d),delay:.05+.07*i}))}};
 
 // ───────────── Monge ─────────────
-// Só folhas do banco PVFX já importado: aço (estocada, golpe, vento), vento do arqueiro e a cratera do anão.
+// Só folhas do banco PVFX: aço (estocada, golpe), a nuvem do salto, o impacto no chão e a fenda.
+const FENDAS=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
 const monk={
  toque(x,y,k=1,s=1){toca('aco-golpe',x,y,.6*k,{flip:s<0})},
  q(o,d){toca('aco-estocada',o.x+d.dx*44,o.y-18+d.dy*34,1.6,{...gira(d),delay:.3})},
- e(de,o,d){const v={flip:paraLado(d,o)<0};toca('po',de.x,de.y+4,1,v);toca('arq-vento',o.x,o.y-14,1.2,gira(d))},
- r(o){toca('an-cratera',o.x,o.y+8,1,{floor:true,vel:1.15,flip:o.flip});toca('aco-vento',o.x,o.y+9,1.2,{volta:.7,some:.2,flip:o.flip})},
+ // E: a nuvem fica onde ele decolou; o impacto, onde ele caiu.
+ salto(de){toca('mg-salto',de.x,de.y-6,1.25,{vel:1.3})},
+ impacto(o){toca('mg-impacto',o.x,o.y+8,1.15)},
+ // R: o chão racha a partir do cajado para as oito casas vizinhas.
+ r(o){FENDAS.forEach(([dx,dy],i)=>toca('mg-fenda',o.x+dx*7,o.y+7+dy*6,1,{...gira({dx,dy}),floor:true,vel:1.5,delay:i%2*.03}))},
  f(o,d,j){const n=(j%3-1)*7;toca('aco-estocada',o.x+d.dx*36-d.dy*n,o.y-18+d.dy*28+d.dx*n,1.25,{...gira(d),vel:1.8})}
 };
 const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk};
