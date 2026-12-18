@@ -60,9 +60,9 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  await p.click('#vt-close');const g=(await tela()).gold
  assert.match(await p.evaluate(()=>rupteryaRPG.change('upgrade','weapon')),/Forja/);const t=await tela();assert.equal(t.equipment.weapon,'espada-da-vigilia~1');assert.equal(t.gold,g-20)
  assert.match(await p.evaluate(()=>rupteryaRPG.change('buy','pocao-de-mana')),/na mochila/);await igual()
- // Tecla G: o servidor tira uma Poção de Mana da mochila e a mana sobe.
+ // Espaço 2 (tecla 2): poção de mana. O servidor tira uma Poção de Mana da mochila e a mana sobe.
  const manas=async()=>(await tela()).bag.filter(i=>i==='pocao-de-mana').length,antes=await manas()
- await p.evaluate(()=>{p.mp=5;updateUI()});await p.keyboard.press('g');await p.waitForTimeout(800)
+ await p.evaluate(()=>{p.mp=5;updateUI()});await p.keyboard.press('2');await p.waitForTimeout(800)
  assert.equal(await manas(),antes-1);assert(await p.evaluate(()=>p.mp>=50))
 })
 caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
@@ -148,7 +148,32 @@ caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
  for(let i=0;i<60&&await v.evaluate(n=>p.kills===n,antes);i++){const o=await p.evaluate(()=>({x:p.gx,y:p.gy}));await v.evaluate(o=>{if(Math.hypot(p.gx-o.x,p.gy-o.y)>4)place(p,o.x,o.y)},o);await p.waitForTimeout(400)}
  await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900)
  assert(await v.evaluate(()=>p.kills)>antes,'a aliada não recebeu');const c=await j.personagem(1,'clerig');assert.equal(c.kills,await v.evaluate(()=>p.kills));assert.equal(c.xp,await v.evaluate(()=>p.xp))
- const dividido=j.trafego.flatMap(t=>t.json?.premios||[]).filter(x=>x.partes===2);assert(dividido.length>=2);await v.close()
+ const dividido=j.trafego.flatMap(t=>t.json?.premios||[]).filter(x=>x.partes===2);assert(dividido.length>=2)
+})
+caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',async()=>{
+ const junto=async(pg,fn,ms=20000,arg)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await pg.evaluate(fn,arg))return;await pg.waitForTimeout(200)}throw Error('esperou demais: '+fn)}
+ await v.evaluate(()=>clearInterval(globalThis.__segue))
+ // Painel: a aliada vê o líder com retrato, vida e mana.
+ await junto(v,()=>!!document.querySelector('#rp-grupo .gp .lider'))
+ // A posição, a vida e a mana chegam pelo status da party, então valem mesmo com o amigo fora da tela.
+ const lider=await p.evaluate(()=>({x:p.x,y:p.y}))
+ await junto(v,()=>true);const st=j.trafego.filter(t=>t.fn==='rp_pixel_party'&&t.op==='status'&&t.json?.members?.length===2).at(-1)?.json
+ const m=st?.members.find(x=>x.leader);assert(m,'status sem o líder');assert(Math.abs(m.x-lider.x)<48&&Math.abs(m.y-lider.y)<48,'posição '+JSON.stringify([m.x,m.y,lider]));assert(Number.isFinite(m.vida)&&Number.isFinite(m.mana),'vida e mana')
+ assert(j.trafego.some(t=>t.fn==='rp_pixel_party'&&t.op==='status'&&'alvo' in (t.corpo||{})),'o alvo não foi enviado')
+ await v.evaluate(()=>toggleMap(true));await junto(v,()=>!!document.querySelector('#atlasView .rp-amigo'))
+ await v.evaluate(()=>toggleMap(false))
+ // Auto farm da aliada: vai até o líder e ataca o mesmo monstro.
+ await v.evaluate(()=>{globalThis.__vida=setInterval(()=>{p.hp=p.maxhp;p.mp=p.maxmp},300)});await p.evaluate(()=>{globalThis.__vida=setInterval(()=>{p.hp=p.maxhp},300)})
+ await p.evaluate(()=>RHUNT.ligar());await v.evaluate(()=>RHUNT.ligar())
+ let mesmo=0,perto=0,voltas=0;
+ for(let i=0;i<60&&mesmo<3;i++){
+  const a=await p.evaluate(()=>({alvo:target&&!target.dead?target.index:null,gx:p.gx,gy:p.gy})),b=await v.evaluate(()=>{const l=RPWorld.grupo().find(m=>m.leader),c=l&&{gx:Math.floor(l.x/32),gy:Math.floor(l.y/32)};return {alvo:target&&!target.dead?target.index:null,gx:p.gx,gy:p.gy,colado:!!(c&&target&&!target.dead&&tileDistance(target,c)<=2)}})
+  voltas++;if(Math.max(Math.abs(a.gx-b.gx),Math.abs(a.gy-b.gy))<=8)perto++;if(b.alvo!=null&&(a.alvo===b.alvo||b.colado))mesmo++
+  await p.waitForTimeout(400)
+ }
+ await p.evaluate(()=>{RHUNT.desligar();clearInterval(__vida)});await v.evaluate(()=>{RHUNT.desligar();clearInterval(__vida)})
+ assert(mesmo>=3,'a aliada não atacou o mesmo monstro do líder ('+mesmo+')');assert(perto>=voltas*.6,'a aliada não acompanhou o líder ('+perto+'/'+voltas+')')
+ await v.close()
 })
 caso('sair e voltar mantém tudo',async()=>{
  const antes=await tela();await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'glad');const t=await tela();assert.deepEqual(t,antes)

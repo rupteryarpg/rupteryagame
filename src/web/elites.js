@@ -55,19 +55,22 @@ const Elites=(()=>{
    vg.globalCompositeOperation='source-in';vg.fillStyle=cor;vg.fillRect(0,0,box,box)
    return v
  }
- function draw(c,m,t){
-   if(!m.cfg?.elite||m.dead||m.passive)return sprite(c,m,t)
+ // Contorno de qualquer personagem desenhado por sprite(): elites (cor do grau) e a party (azul).
+ function contorno(c,m,t,cor){
    if(!tela){tela=novo();pano=[novo(),novo(),novo()]}
    const ox=Math.round(m.x)-box/2,oy=Math.round(m.y)-lift,g=tela[1]
    g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,box,box)
    // Sem a sombra do chão: ela é semitransparente e não deve ganhar contorno.
    g.setTransform(1,0,0,1,-ox,-oy);m.silhueta=true;try{sprite(g,m,t)}finally{m.silhueta=false}g.setTransform(1,0,0,1,0,0)
-   // Por fora um fio escuro (o Branco some no chão claro sem ele), por dentro a cor do grau.
+   // Por fora um fio escuro (some no chão claro sem ele), por dentro a cor.
    c.save();c.imageSmoothingEnabled=false
    c.drawImage(engorda(2,'#111521'),ox,oy,box,box)
-   c.drawImage(engorda(1,tint(m)),ox,oy,box,box)
+   c.drawImage(engorda(1,cor),ox,oy,box,box)
    c.restore()
-   sprite(c,m,t)
+ }
+ function draw(c,m,t){
+   if(!m.cfg?.elite||m.dead||m.passive)return sprite(c,m,t)
+   contorno(c,m,t,tint(m));sprite(c,m,t)
  }
  let alert,until=0,next=0
  function warn(){
@@ -92,5 +95,5 @@ const Elites=(()=>{
    alert.append(note);alert.hidden=false;until=worldTime+4
  }
  window.addEventListener('rp-hunt-travel',()=>{if(alert)alert.hidden=true;next=0})
- return {assign,local,coins,lootLimit,equipmentRate,tint,draw,warn,rows}
+ return {assign,local,coins,lootLimit,equipmentRate,tint,draw,contorno,warn,rows}
 })()

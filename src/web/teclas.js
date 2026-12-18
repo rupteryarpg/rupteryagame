@@ -11,7 +11,6 @@ const ACOES=[
  ['e','Habilidade E','e','e'],
  ['r','Habilidade R','r','r'],
  ['f','Habilidade especial','f','f'],
- ['g','Poção de mana','g','g'],
  ['cons1','Consumível 1','1','1'],
  ['cons2','Consumível 2','2','2'],
  ['h','Poção rápida','h','h'],

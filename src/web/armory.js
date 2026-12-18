@@ -723,7 +723,7 @@ function icon(i){
  }
  // Poções: arte pintada em icones-art.js, a mesma família dos ícones das habilidades.
  const pintado=typeof ICONES!=='undefined'&&ICONES.pos[ICONES.itens[i.id]];
- if(pintado){out.style.cssText='background:url('+ICONES.src+') '+(-pintado[0]-1)+'px '+(-pintado[1]-1)+'px no-repeat;image-rendering:pixelated';return out}
+ if(pintado){out.classList.add('rp-pintado');out.style.backgroundPosition=(-pintado[0]-1)+'px '+(-pintado[1]-1)+'px';return out}
  if(i.glyph)return ecoIcon(out,i);
  if(i.echoOf)out.style.filter=stars.awake(i)?'saturate(1.35) brightness(1.2) drop-shadow(0 0 2px #ffcc64)':'grayscale(1) brightness(1.45) contrast(1.06) drop-shadow(0 0 1px #dceeffad)';
  const [x,y]=sheet[i.baseId||i.id];

@@ -75,6 +75,8 @@ function layout(){
  body.classList.toggle('rp-hud-uma',desk);
  if(desk&&skills.parentElement!==acts){acts.append(skills,box);const line=player.querySelector('.player-line');line?line.after(acts):player.append(acts)}
  else if(!desk&&skills.parentElement===acts){hud.insertBefore(skills,hud.querySelector('.coins'));acts.remove()}
+ // No celular os dois espaços de poção ficam junto dos botões de habilidade (moba.css posiciona).
+ if(!desk&&box.parentElement!==skills)skills.append(box)
  if(!player.querySelector('.rp-lvl')){const a=player.querySelector('.rp-avatar');if(a){const l=document.createElement('b');l.className='rp-lvl';a.append(l)}}
 }
 let desenhado='';
@@ -89,7 +91,7 @@ function tick(){
   b.classList.toggle('rp-vazio',q<=0);b.setAttribute('aria-disabled',String(q<=0||p.dead))
  });
  // Rótulos das habilidades seguem as teclas escolhidas.
- if(window.RPTeclas)for(const [sk,id] of [['sk-q','q'],['sk-e','e'],['sk-r','r'],['sk-f','f'],['sk-g','g'],['sk-h','h'],['sk-space','atk']]){
+ if(window.RPTeclas)for(const [sk,id] of [['sk-q','q'],['sk-e','e'],['sk-r','r'],['sk-f','f'],['sk-h','h'],['sk-space','atk']]){
   const k=by(sk)?.querySelector('.key');if(!k)continue;
   const t=id==='atk'&&RPTeclas.tecla('atk')===' '?'ATK':RPTeclas.rotulo(id);
   if(k.textContent!==t)k.textContent=t;

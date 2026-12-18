@@ -386,7 +386,7 @@ async function partyRequest(op,payload={}){
  // Um clique nunca se perde: espera a consulta automática em andamento.
  for(let i=0;i<80&&partyBusy;i++)await new Promise(ok=>setTimeout(ok,50));
  if(!online||partyBusy)return;const sequence=serial;partyBusy=true;refreshPartyControls();
- try{const next=await req('/rest/v1/rpc/rp_pixel_party',{op,payload},await access());if(sequence!==serial||!online)return;partyState=next;drawParty();if(op!=='status')msg(op==='invite'?'Convite enviado.':op==='accept'?'Entrou na party.':op==='leave'?'Saiu da party.':'Party atualizada.');}
+ try{const next=await req('/rest/v1/rpc/rp_pixel_party',{op,payload},await access());if(sequence!==serial||!online)return;partyState=next;if(next)next.visto=performance.now();drawParty();window.dispatchEvent(new Event('rp-party'));if(op!=='status')msg(op==='invite'?'Convite enviado.':op==='accept'?'Entrou na party.':op==='leave'?'Saiu da party.':'Party atualizada.');}
  catch(e){if(op!=='status'&&sequence===serial)msg(errors[e.message]||e.message);}
  finally{partyBusy=false;refreshPartyControls();}
 }
@@ -424,9 +424,15 @@ function drawParty(){
 }
 $id('rp-party-send').onclick=()=>chosen&&partyRequest('invite',{target:chosen});
 $id('rp-party-leave').onclick=()=>partyRequest('leave');
-setInterval(()=>{if(online)partyRequest('status');else if(!online&&partyState){partyState=null;drawParty()}},2500);
+// Em party o status vem a cada 0,5 s (posição, vida, mana e alvo de cada membro, servidor/grupo.sql); fora dela, a cada 2,5 s.
+// Cada um manda o próprio alvo, que o auto farm de quem segue o líder usa.
+let partyAt=0;
+function myTarget(){try{return target&&!target.dead&&!target.cfg?.room&&Number.isInteger(target.index)?target.index:null}catch{return null}}
+setInterval(()=>{if(online){if(partyState?.party_id||Date.now()-partyAt>=2500){partyAt=Date.now();partyRequest('status',{alvo:myTarget()})}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
 
 // O corpo entra na ordem de profundidade do mapa, junto com criaturas e objetos. O nome fica por cima.
+// Party em azul: nome e barra de vida (os meus também, quando estou em party).
+const PARTY_BLUE='#3f9dff',PARTY_NAME='#9fd2ff';
 function peerActors(){
  if(!online||!p)return [];
  const now=performance.now(),out=[];
@@ -446,9 +452,9 @@ const oldRender=render;render=function(){
  ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);ctx.textAlign='center';ctx.font='bold 9px monospace';
  for(const v of peers.values()){
   if(!inView(v.rx-48,v.ry-80,96,100))continue;
-  const x=Math.round(v.rx),y=Math.round(v.ry),color=v.pvp&&!isPartyMember(v.id)?'#ff9a8a':'#bfe1b2';
+  const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),color=ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
   ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,x,y-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,x,y-51);
-  ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47,36,5);ctx.fillStyle=color;ctx.fillRect(x-17,y-46,34*v.hp/100,3);
+  ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46,34*Math.max(0,Math.min(100,vida))/100,3);
   if(v.id===chosen){ctx.strokeStyle=color;ctx.strokeRect(x-16,y-16,32,32)}
  }
  ctx.restore()
@@ -541,6 +547,10 @@ function worldState(r){
 Object.assign(window.RPWorld,{peerActors,drawPeer,doing,registerHit,mirror,room,
  updateMode,setMode,pvp:()=>!!self?.pvp,risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,
+ // Membros da party, menos eu. Quem está perto usa a posição ao vivo; os outros, a do último status.
+ grupo:()=>(partyState?.party_id?partyState.members:[]).filter(m=>m.id!==self?.id).map(m=>{const v=peers.get(m.id);return {...m,perto:!!v,x:v?v.rx:m.x,y:v?v.ry:m.y}}),
+ lider:()=>partyState?.party_id?partyState.leader:null,
+ souLider:()=>!!partyState?.party_id&&partyState.leader===self?.id,
  allies:()=>[...peers.values()].filter(v=>v.hp>0&&isPartyMember(v.id)).map(v=>({id:v.id,x:v.rx,y:v.ry}))
 });
 window.addEventListener('rp-map-applied',()=>{
@@ -566,3 +576,4 @@ window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:nul
 async function pulse(){const at=performance.now();await tick();setTimeout(pulse,document.hidden?1500:Math.max(30,120-(performance.now()-at)))}
 pulse();display();
 })();
+// @include party-ui.js

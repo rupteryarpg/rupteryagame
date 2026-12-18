@@ -2,7 +2,8 @@
 // Um conjunto por classe, sem repetir folha entre elas. O Samurai mantém os efeitos próprios, que são da mesma coleção.
 window.RPArte=(()=>{
 'use strict';
-for(const [k,a] of Object.entries(PVFX)){OL.magic[k]=a;const im=OL.art[k]=new Image();im.src=a.src}
+// As folhas são decodificadas já na carga. Sem isso, a primeira vez que cada efeito toca trava o quadro.
+for(const [k,a] of Object.entries(PVFX)){OL.magic[k]=a;const im=OL.art[k]=new Image();im.src=a.src;im.decode?.().catch(()=>{})}
 const lado=o=>o.flip?-1:1,rumo=o=>o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:lado(o),dy:0},alto=m=>m.cfg?.bar||44;
 // Regra da casa: todo efeito nasce virado para o lado do ataque. `s` é 1 para a direita e -1 para a esquerda.
 const paraLado=(d,o)=>d.dx||lado(o);
@@ -156,6 +157,8 @@ function icone(tipo){
 }
 // Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/icones.py), desenhada em 2× para ficar nítida.
 const folhaIcones=new Image();folhaIcones.src=ICONES.src;
+// A folha entra uma vez só no CSS; cada item pintado (poções) só diz a posição.
+{const st=document.createElement('style');st.textContent='.kt-icon.rp-pintado{background:url('+ICONES.src+') no-repeat;image-rendering:pixelated}';document.head.append(st)}
 function tecla(id,k){
  const nome=ICONES.teclas[id]?.[k]||ICONES.geral[k];if(!nome)return null;const [x,y]=ICONES.pos[nome],n=ICONES.n,el=document.createElement('canvas');el.width=el.height=n*2;el.style.imageRendering='pixelated';
  const pinta=()=>{const c=el.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(folhaIcones,x,y,n,n,0,0,n*2,n*2);el.dispatchEvent(new Event('pronto'))};

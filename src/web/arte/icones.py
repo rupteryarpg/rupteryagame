@@ -563,7 +563,7 @@ def _(I): I.em('tras'); I.brilho(16, 19, 14, '#ff8a70', .55); I.em('obj'); frasc
 def _(I): I.em('tras'); I.brilho(16, 19, 14, '#7ac8ff', .55); I.em('obj'); frasco(I, 'mana')
 for _t in ('vida', 'mana'):
     _o = Icone('cinza', seed=90+len(_t)); frasco(_o, _t); I['obj-'+_t] = _o.fim(sem_fundo=True)
-GERAL = {'h': 'pocao-vida', 'g': 'pocao-mana'}
+GERAL = {'h': 'pocao-vida'}
 ITENS = {'pocao-de-vida': 'obj-vida', 'pocao-de-mana': 'obj-mana'}
 
 TECLAS = {'glad': 'k-atk k-corte k-brado k-carga k-giro', 'cent': 'k-atk c-golpe k-brado c-muralha c-legiao', 'viking': 'v-atk v-runa v-impeto v-machado v-furia',

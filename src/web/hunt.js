@@ -369,6 +369,50 @@ function regiao(){
     const rota=pathfind(p,alvo,1,true);if(rota.length)andar([Math.sign(rota[0].gx-p.gx),Math.sign(rota[0].gy-p.gy)])
   }
 
+  // Em party, quem não é o líder segue o líder e ataca o mesmo monstro (o alvo vem no status da party).
+  // Sem alvo do líder, fica a até 3 SQMs dele e só bate em quem vier para cima.
+  // Líder em outra área ou offline: caça sozinho como antes.
+  const PERTO_DO_LIDER = 3, LONGE_DO_LIDER = 8;
+  const casa = (o) => ({ gx: Math.floor(o.x / 32), gy: Math.floor(o.y / 32) });
+  function liderDaParty() {
+    const w = window.RPWorld;
+    if (!w?.party?.() || w.souLider?.()) return null;
+    const id = w.lider?.(), l = (w.grupo?.() || []).find((m) => m.id === id);
+    if (!l || !l.online || !Number.isFinite(l.x) || !Number.isFinite(l.y)) return null;
+    return Frontier.huntAt(casa(l)) === huntArea() ? l : null;
+  }
+  function passoPara(rota) { if (rota.length) andar([Math.sign(rota[0].gx - p.gx), Math.sign(rota[0].gy - p.gy)]); }
+  function seguirLider() {
+    const l = liderDaParty();
+    if (!l) { if (F.seguindo) { F.seguindo = null; setAnchor(); log("Auto farm: caçando por conta própria.", ""); } return false; }
+    if (F.seguindo !== l.id) { F.seguindo = l.id; log("Auto farm: seguindo " + l.nick + " (líder da party).", "good"); }
+    const pos = casa(l), dLider = tileDistance(p, pos);
+    F.anchor = { gx: p.gx, gy: p.gy };
+    let alvo = Number.isInteger(l.alvo) ? monsters.find((m) => m.index === l.alvo && !m.dead && !m.passive) : null;
+    // O alvo do líder chega com até meio segundo de atraso: enquanto isso, ajuda com quem está colado nele.
+    if (!alvo) alvo = monsters.filter((m) => !m.dead && !m.passive && tileDistance(m, pos) <= 2).sort((a, b) => tileDistance(a, pos) - tileDistance(b, pos))[0] || null;
+    // Longe demais do líder: primeiro chega perto dele.
+    if (dLider > LONGE_DO_LIDER || (!alvo && dLider > PERTO_DO_LIDER)) {
+      F.status = "Seguindo " + l.nick;
+      const atacando = monsters.filter((m) => !m.dead && !m.passive && m.aggro && tileDistance(m, p) <= rangeSQM(p.c));
+      if (!p.step && worldTime >= (F.proxRota || 0)) { F.proxRota = worldTime + 0.12; passoPara(pathfind(p, pos, PERTO_DO_LIDER - 1, true)); }
+      bater(atacando);
+      return true;
+    }
+    if (alvo) {
+      F.status = "Atacando com " + l.nick + " · " + alvo.cfg.name;
+      if (target !== alvo) target = alvo;
+      if (bater([alvo])) return true;
+      if (!p.step && worldTime >= (F.proxRota || 0)) { F.proxRota = worldTime + 0.12; passoPara(pathfind(p, alvo, rangeSQM(p.c), true)); }
+      return true;
+    }
+    // Perto do líder e ele sem alvo: espera e só se defende.
+    F.status = "Com " + l.nick + " · esperando";
+    const vindo = monsters.filter((m) => !m.dead && !m.passive && m.aggro && tileDistance(m, p) <= Math.max(2, rangeSQM(p.c)));
+    if (!bater(vindo)) { target = null; auto = false; }
+    return true;
+  }
+
   function pensar(dt) {
     if (!F.on || !p) return;
     if (p.dead) return farmOff("Auto farm desligado: você morreu");
@@ -408,6 +452,8 @@ function regiao(){
       setAnchor();
       log("Auto farm: novo ponto de caça.", "good");
     }
+
+    if (seguirLider()) return;
 
     // hunts usam o estilo escolhido; salas de chefe e mapas livres seguem o alvo mais perto
     const e=huntArea()&&!huntArea().room?estilo():null;
