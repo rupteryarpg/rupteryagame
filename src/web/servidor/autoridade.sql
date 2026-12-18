@@ -209,7 +209,7 @@ begin
   ganho_xp:=round(greatest(1,floor(greatest(1,round(base_xp*z.xp*taxa))/partes))*(1+least(20,(serie-1)*4)/100.0));
   abates:=abates+1;ouro:=least(1000000000,ouro+ganho_ouro);xp:=xp+ganho_xp;
   while lv<1000 and xp>=rp_pixel_private.proximo_nivel(lv) loop
-    xp:=xp-rp_pixel_private.proximo_nivel(lv);lv:=lv+1;pocoes:=least(1000000,pocoes+1);
+    xp:=xp-rp_pixel_private.proximo_nivel(lv);lv:=lv+1;-- poção não vem mais de subir de nível: só comprando
   end loop;
   if lv>=1000 then xp:=least(xp,rp_pixel_private.proximo_nivel(lv)-1); end if;
   if lv>lv0 then st:=st||jsonb_build_object('mp',(f->>'mp')::numeric+12*(lv-lv0)); end if;

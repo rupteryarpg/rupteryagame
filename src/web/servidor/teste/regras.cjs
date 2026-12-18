@@ -86,7 +86,7 @@ caso('abate paga XP, ouro e nível uma vez',async()=>{
  assert.equal(p.xp,44);assert(p.ouro>=2&&p.ouro<=5,'ouro '+p.ouro);assert.equal(r.heroi.xp,44);assert.equal(r.heroi.kills,1);assert.equal(r.heroi.level,1)
  const r2=await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});assert.equal(r2.premios.length,0);assert.equal((await heroi(u,'glad')).kills,1)
  const k=alvo('kob');await ir(u,k);const r4=(await abater(u,k)).r;assert.equal(r4.premios[0].serie,2);assert.equal(r4.premios[0].xp,114)
- assert.equal(r4.premios[0].niveis,1);assert.equal(r4.heroi.level,2);assert.equal(r4.heroi.pots,6);assert.equal(r4.ficha.atk,25)
+ assert.equal(r4.premios[0].niveis,1);assert.equal(r4.heroi.level,2);assert.equal(r4.heroi.pots,5);assert.equal(r4.ficha.atk,25)
 })
 caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
  const u=await entrar('glad',{kills:4,bag:[]}),c=alvo('liz');await ir(u,c);let {r}=await abater(u,c);assert(r.premios[0].itens.includes('ferro-ritual'));assert(r.heroi.bag.includes('ferro-ritual'))

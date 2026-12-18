@@ -30,6 +30,9 @@
       danoRecebido: 0,
       cura: 0,
       pocoes: 0,
+      espolio: 0, // valor de venda dos itens que caíram
+      gastoPocoes: 0, // ouro das poções de vida (5 cada) e dos consumíveis da mochila usados
+      consumiveis: null,
       niveis: 0,
       mortes: 0,
       maiorGolpe: 0,
@@ -93,7 +96,7 @@
   potion = function () {
     const n0 = p ? p.pots : 0;
     medirCura(() => _potion());
-    if (p && p.pots < n0) S.pocoes++;
+    if (p && p.pots < n0) {S.pocoes++;S.gastoPocoes+=5}
   };
   const _skill = skill;
   skill = function (key) {
@@ -516,6 +519,10 @@ function regiao(){
     medirCura(() => _update(dt)); // regeneração natural
     if (!p) return;
     if(hunting()&&!p.dead)S.tempo += dt;else S.until=-1;
+    // Consumíveis da mochila (poção de mana, antídoto): cada um que some durante a caçada entra no gasto pelo preço de compra.
+    {const cons={};for(const id of window.rupteryaRPG?.bag?.()||[]){const i=Armory.book.get(id);if(i?.group==='Consumíveis')cons[id]=(cons[id]||0)+1}
+     if(S.consumiveis&&hunting())for(const [id,n] of Object.entries(S.consumiveis))if((cons[id]||0)<n)S.gastoPocoes+=(n-(cons[id]||0))*(Armory.book.get(id)?.price||0);
+     S.consumiveis=cons}
     try {
       pensar(dt);
     } catch (err) {
@@ -618,6 +625,10 @@ function regiao(){
 <div class="rw"><span>Próximo nível em</span><b data-k="prox"></b></div>
 <div class="rw"><span>Gold (loot)</span><b class="y" data-k="gold"></b></div>
 <div class="rw"><span>Gold por hora</span><b class="g" data-k="goldh"></b></div>
+<div class="rw"><span>Espólio (valor de venda)</span><b class="y" data-k="espolio"></b></div>
+<div class="rw"><span>Gasto com poções</span><b data-k="gasto"></b></div>
+<div class="rw"><span>Lucro</span><b class="g" data-k="lucro"></b></div>
+<div class="rw"><span>Lucro por hora</span><b class="g" data-k="lucroh"></b></div>
 <div class="rw"><span>Abates</span><b data-k="abates"></b></div>
 <div class="rw"><span>Abates por hora</span><b data-k="abatesh"></b></div>
 <h4>Combate</h4>
@@ -656,6 +667,7 @@ function regiao(){
     setTxt(campos.prox, ritmo > 0 ? fmtT(faltam / ritmo) + " (" + fmtN(faltam) + " XP)" : fmtN(faltam) + " XP");
     setTxt(campos.gold, fmtN(S.gold));
     setTxt(campos.goldh, porHora(S.gold));
+    {const lucro=S.gold+S.espolio-S.gastoPocoes;setTxt(campos.espolio,fmtN(S.espolio));setTxt(campos.gasto,fmtN(S.gastoPocoes));setTxt(campos.lucro,(lucro<0?'−':'')+fmtN(Math.abs(lucro)));setTxt(campos.lucroh,S.tempo>=10?(lucro<0?'−':'')+fmtN(Math.abs(lucro)/S.tempo*3600):'-')}
     setTxt(campos.abates, fmtN(S.abates));
     setTxt(campos.abatesh, porHora(S.abates));
     setTxt(campos.dano, fmtN(S.danoCausado));
@@ -793,6 +805,7 @@ function regiao(){
     // Recompensa confirmada pelo servidor, inclusive a série de abates.
     shared(m,r){
       S.abates++;S.raw+=r.raw;S.xp+=r.xp;S.gold+=r.ouro+(r.troca||0);S.niveis+=r.niveis;
+      for(const id of r.itens||[])S.espolio+=Armory.book.get(id)?.sellGold||0;
       S.porMonstro[m.cfg.name]=(S.porMonstro[m.cfg.name]||0)+1;
       S.chain=r.serie;S.best=Math.max(S.best,r.serie);S.until=worldTime+8;S.chainRegion=regionOf(p)
     },
