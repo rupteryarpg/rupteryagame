@@ -50,13 +50,13 @@ def grimorio(capa,metal='ouro',gema='azul'):
     i.forma(lambda x,y:abs(x-16.4)<3.6 and abs(y-8.7)<.6,metal,lambda x,y:.6);i.forma(lambda x,y:abs(x-17)<3.6 and abs(y-22.2)<.6,metal,lambda x,y:.5)
     return i
 def aljava(couro,pena='rubro',faixa='ouro'):
-    i=Icone();a=math.radians(-63);ux,uy=math.cos(a),math.sin(a);ox,oy=10.5,27   # eixo do fundo (embaixo à esquerda) até a boca (em cima à direita)
+    i=Icone();a=math.radians(-63);ux,uy=math.cos(a),math.sin(a);ox,oy=9.5,28.5   # eixo do fundo (embaixo à esquerda) até a boca (em cima à direita)
     def uv(x,y):dx,dy=x-ox,y-oy;return dx*ux+dy*uy,-dx*uy+dy*ux   # ao longo, através
     # flechas: hastes e penas saindo da boca
-    for k,(desl,comp) in enumerate(((-2.2,27.5),(0,29.5),(2.2,26.5))):
-        i.forma(lambda x,y,d=desl,c=comp:17<uv(x,y)[0]<c-3 and abs(uv(x,y)[1]-d)<.62,'madeira',lambda x,y:.7)
-        i.forma(lambda x,y,d=desl,c=comp:c-5.5<uv(x,y)[0]<c and abs(uv(x,y)[1]-d)<1.7-.22*(uv(x,y)[0]-(c-5.5)),pena,lambda x,y,d=desl:.75 if uv(x,y)[1]<d else .4)
-    larg=lambda t:3.6+.9*t/20
+    for k,(desl,comp) in enumerate(((-2.6,29.5),(0,31.5),(2.6,28))):
+        i.forma(lambda x,y,d=desl,c=comp:17<uv(x,y)[0]<c-4 and abs(uv(x,y)[1]-d)<.7,'madeira',lambda x,y:.7)
+        i.forma(lambda x,y,d=desl,c=comp:c-7.5<uv(x,y)[0]<c and abs(uv(x,y)[1]-d)<2.1-.2*(uv(x,y)[0]-(c-7.5)),pena,lambda x,y,d=desl:.75 if uv(x,y)[1]<d else .4)
+    larg=lambda t:4.3+1.1*t/20
     i.forma(lambda x,y:0<=uv(x,y)[0]<=20 and abs(uv(x,y)[1])<=larg(uv(x,y)[0]),couro,lambda x,y:.62-.11*uv(x,y)[1]-.008*uv(x,y)[0]+(.08 if int(uv(x,y)[0]*1.3)%5==0 else 0))
     i.forma(lambda x,y:-1.6<=uv(x,y)[0]<0 and abs(uv(x,y)[1])<=larg(0)-.6-(-uv(x,y)[0])*.9,couro,lambda x,y:.3-.08*uv(x,y)[1])
     for t0 in (2.5,17.2):i.forma(lambda x,y,t0=t0:t0<=uv(x,y)[0]<=t0+1.9 and abs(uv(x,y)[1])<=larg(t0)+.4,faixa,lambda x,y:.62-.12*uv(x,y)[1])
@@ -64,9 +64,10 @@ def aljava(couro,pena='rubro',faixa='ouro'):
     # alça
     i.forma(lambda x,y:abs(math.hypot(x-6.5,y-13.5)-9.6)<.75 and x>9 and 6<y<24 and uv(x,y)[1]<-larg(max(0,min(20,uv(x,y)[0]))),couro,lambda x,y:.35)
     return i
-ITENS=[('aljava-de-couro',lambda:aljava('couro','rubro','aco')),('aljava-do-bosque',lambda:aljava('couro_verde','papel','ouro')),('aljava-de-brasa',lambda:aljava('couro_brasa','sol','ouro')),('aljava-do-eclipse',lambda:aljava('couro_noite','roxo','aco')),
- ('grimorio-do-aprendiz',lambda:grimorio('couro','aco','azul')),('tomo-das-mares',lambda:grimorio('azul','aco','gelo')),('tomo-das-cinzas',lambda:grimorio('rubro','ouro','sol')),('codice-da-penumbra',lambda:grimorio('roxo','aco','verde')),
- ('orbe-de-vidro',lambda:orbe('azul','aco')),('orbe-da-geada',lambda:orbe('gelo','aco')),('orbe-de-brasa',lambda:orbe('rubro','ouro')),('orbe-da-aurora',lambda:orbe('sol','ouro'))]
+# id do item no jogo e o desenho: a cor e o material seguem o nome (lugar ou chefe de origem) e o elemento do item.
+ITENS=[('aljava-de-vigilmar',lambda:aljava('couro','rubro','aco')),('aljava-de-sylvaren',lambda:aljava('couro_verde','papel','ouro')),('aljava-de-azgarath',lambda:aljava('couro_brasa','sol','ouro')),('aljava-das-rupturas',lambda:aljava('couro_noite','roxo','aco')),
+ ('grimorio-de-elarion',lambda:grimorio('couro','aco','azul')),('tomo-de-ossyr',lambda:grimorio('azul','aco','gelo')),('tomo-de-azgarath',lambda:grimorio('rubro','ouro','sol')),('codice-de-morvane',lambda:grimorio('roxo','aco','verde')),
+ ('orbe-de-elarion',lambda:orbe('azul','aco')),('orbe-de-caelgard',lambda:orbe('gelo','aco')),('orbe-do-ladrao-de-almas',lambda:orbe('sombra','aco')),('orbe-de-solmere',lambda:orbe('sol','ouro'))]
 if __name__=='__main__':
     ims=[f().imagem() for _,f in ITENS];o=Image.new('RGBA',(32*len(ims),32))
     for k,im in enumerate(ims):o.alpha_composite(im,(32*k,0))

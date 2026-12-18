@@ -113,6 +113,13 @@ caso('vender só o que existe, pelo preço do servidor',async()=>{
  const [p,q]=await Promise.all([u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}),u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'})])
  assert(p.ok);assert.equal(q.erro,'mudou');assert.equal((await heroi(u,'glad')).gold,100000)
 })
+caso('aljava acompanha o arco de duas mãos; escudo não; e a aljava é só do arqueiro',async()=>{
+ const u=await entrar('arch',{level:30,bag:['arco-de-teixo','aljava-de-sylvaren','broquel-de-carvalho']})
+ let r=await u.jogo('equipar',{posicao:0,item:'arco-de-teixo'});assert.equal(r.heroi.equipment.weapon,'arco-de-teixo')
+ const bolsa=r.heroi.bag;assert.equal((await u.jogo('equipar',{posicao:bolsa.indexOf('broquel-de-carvalho'),item:'broquel-de-carvalho'})).erro,'duas_maos')
+ r=await u.jogo('equipar',{posicao:bolsa.indexOf('aljava-de-sylvaren'),item:'aljava-de-sylvaren'});assert.equal(r.heroi.equipment.offhand,'aljava-de-sylvaren');assert.equal(Number(r.ficha.elementos.poison),6)
+ const g=await entrar('glad',{level:30,bag:['aljava-de-sylvaren']});assert.equal((await g.jogo('equipar',{posicao:0,item:'aljava-de-sylvaren'})).erro,'outra_classe')
+})
 caso('equipar respeita classe, nível e duas mãos',async()=>{
  const u=await entrar('glad',{level:1,bag:['espada-da-vigilia','ramo-das-fontes','alabarda-de-hera','colete-de-peles']})
  assert.equal((await u.jogo('equipar',{posicao:1,item:'ramo-das-fontes'})).erro,'outra_classe');assert.equal((await u.jogo('equipar',{posicao:2,item:'alabarda-de-hera'})).erro,'outra_classe')
