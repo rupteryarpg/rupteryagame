@@ -96,7 +96,7 @@
     {"k":"vertical","x":42,"y":27},
     {"k":"vertical","x":42,"y":28},
     {"k":"crypt","x":32,"y":22},
-    {"k":"portal","x":32,"y":7},
+    {"k":"portal","x":32,"y":7,"link":{"id":"inicial","x":32,"y":24}},
     {"k":"angel","x":28,"y":22},
     {"k":"angel","x":28,"y":9},
     {"k":"angel","x":49,"y":13},
@@ -1264,4 +1264,4 @@
     {"k":"dead","x":43,"y":0},
     {"k":"pebble","x":16,"y":35}
   ]
-}
+,"spawns":[{"k":"rpg_w_rat","x":44,"y":22,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":42,"y":23,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":46,"y":23,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":21,"y":27,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":19,"y":28,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":21,"y":29,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":25,"y":15,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":23,"y":16,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":27,"y":16,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":38,"y":37,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":36,"y":38,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":40,"y":38,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":11,"y":20,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":13,"y":21,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":11,"y":22,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":19,"y":40,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":21,"y":41,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":19,"y":42,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":60,"y":21,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":58,"y":22,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat","x":60,"y":23,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":45,"y":5,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":43,"y":6,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":47,"y":6,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":18,"y":5,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":16,"y":6,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":20,"y":6,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":56,"y":41,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":54,"y":42,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":58,"y":42,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":57,"y":7,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":55,"y":8,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":59,"y":8,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":6,"y":5,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":4,"y":6,"count":1,"radius":2,"seconds":7},{"k":"rpg_w_rat_gigante","x":8,"y":6,"count":1,"radius":2,"seconds":7}]}

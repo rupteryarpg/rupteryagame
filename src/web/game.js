@@ -98,7 +98,10 @@ function log(txt,cls=''){let el=document.createElement('div');el.className=cls;e
 function notify(t){$('notice').textContent=t;$('notice').classList.add('show');noticeT=worldTime+2.1}
 function selectClass(i,announce=true){portalLock=0;clearSam();rings=[];selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou à Praça da Fonte como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
 
-const MOB_TYPES={liz:{name:'Lizardman',hp:75,xp:34,gold:7,dmg:10,speed:66,range:1},kob:{name:'Kobold Warrior',hp:95,xp:48,gold:10,dmg:13,speed:72,range:1},// Os três demônios são a hunt do sul do Hades: Pequeno 52, Voador 57 e de Sangue 63.
+// Bichos iniciais (arte em arte/bichos, só ataque básico). bar = altura do nome sobre o sprite.
+const MOB_TYPES={w_rat:{name:'Ratazana',level:2,hp:70,xp:40,gold:7,dmg:9,speed:80,range:1,bar:30},w_rat_gigante:{name:'Ratazana Gigante',level:7,hp:150,xp:99,gold:18,dmg:21,speed:84,range:1,bar:36},
+ w_slime:{name:'Slime',level:12,hp:280,xp:160,gold:28,dmg:30,speed:56,range:1,bar:28},w_slime_azul:{name:'Slime Azul',level:20,hp:480,xp:250,gold:44,dmg:46,speed:60,range:1,bar:31},
+ liz:{name:'Lizardman',hp:75,xp:34,gold:7,dmg:10,speed:66,range:1},kob:{name:'Kobold Warrior',hp:95,xp:48,gold:10,dmg:13,speed:72,range:1},// Os três demônios são a hunt do sul do Hades: Pequeno 52, Voador 57 e de Sangue 63.
  fly:{name:'Demônio Voador',hp:1674,xp:649,gold:118,dmg:130,speed:96,range:3},tiny:{name:'Demônio Pequeno',hp:1456,xp:594,gold:108,dmg:119,speed:100,range:1},blood:{name:'Monstro de Sangue',hp:1955,xp:715,gold:130,dmg:142,speed:92,range:1},cat:{name:'Gato',hp:1,xp:0,gold:0,dmg:0,speed:54,range:0,passive:true}};
 const portalImg=new Image(); portalImg.src="data:image/webp;base64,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";
 let portalLock=0;
@@ -541,7 +544,7 @@ function register(a,z){
  u.mirror=biases.includes(a.key);RAW[a.id]=u;
  const hp=Math.round((48+n*12+n*n*.29)*(f?2.55:1)),dmg=Math.round((7+2.15*n)*(f?1.18:1));
  MOB_TYPES[a.id]=Object.assign(a,{front:true,zone:z.id,hp,dmg,gold:4+2*n+f*5*n,xp:22+11*n+f*(90+24*n),speed:Math.min(106,63+n*.68+(a.key==='wolf'?20:0)),bar:a.height+u.lift+7,hitW:Math.max(18,Math.round(u.width*u.scale*.46)),title:(f?'★ ':'')+a.name+' · '+n});
- definitions[a.id]={family:z.family,level:n,kind:a.kind,def:5+Math.round(n*.9)+f*5,mdef:4+Math.round(n*.7)+f*4,resist:[{slash:-10,pierce:8},{fire:-15,ice:12},{holy:-25,dark:22,blunt:-12},{blunt:-16,pierce:14},{ice:-12,nature:15},{poison:25,fire:-15},{fire:35,ice:-28},{dark:26,holy:-27,fire:18}][z.id]};
+ definitions[a.id]={family:z.family,level:n,kind:a.kind,def:5+Math.round(n*.9)+f*5,mdef:4+Math.round(n*.7)+f*4,reflete:z.id===2?{dark:300}:undefined,resist:[{slash:-10,pierce:8},{fire:-15,ice:12},{holy:-50,dark:100,poison:50,blunt:-12},{blunt:-16,pierce:14},{ice:-12,nature:15},{poison:25,fire:-15},{fire:35,ice:-28},{dark:26,holy:-27,fire:18}][z.id]};
 }
 units.w_watcher={...units.w_eye};
 for(const z of FRONTIERS)for(const a of z.list)register(a,z);
@@ -1054,7 +1057,7 @@ function installCombat(){
 
 let planned=null,modal,previousPause=false,focusZone=1,lastFocus;
 const guides=[
- {n:'Aldren',role:'Batedor',floors:[1]},
+ {n:'Aldren',role:'Batedor',floors:[1,12,11,7]},
  {n:'Borin',role:'Montanhista',floors:[2,3]},
  {n:'Íris',role:'Barqueira',floors:[4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
@@ -1184,6 +1187,10 @@ function freeSpot(z,x,y,except,range=90){
  for(let i=Math.max(0,x-range);i<=Math.min(63,x+range);i++)test(i,j);
  return pick
 }
+// Hunts montadas em mapas livres. O nível mostrado aqui também vai para o servidor (cat_areas).
+const HUNTS_LIVRES={
+ legacy:{name:'Cemitério das Ratazanas',area:'Cemitério das Ratazanas',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
+ olympus:{name:'Ruínas dos Slimes',area:'Ruínas dos Slimes',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 function syncMaps(levels){
  const all=new Map(levels.map(m=>[m.key,m]));
  const order=[...catalog.map(z=>z.key),...levels.map(m=>m.key).filter(k=>!catalog.some(z=>z.key===k))];
@@ -1194,7 +1201,7 @@ function syncMaps(levels){
  for(const [id,key] of order.entries()){
   const ref=catalog[id],m=all.get(key),base=id*64;
   // O Bosque Mágico é a primeira hunt: lagartos e kobolds.
-  let z={...(ref||{name:m.name,area:m.name,floor:'Z '+m.floor,level:key==='bosque'?'1–3':'Livre',hint:key==='bosque'?'Lagartos e kobolds acampam nas clareiras. É a primeira caçada.':''}),id,key,base,solid:m.mask.join(''),links:m.doors,safe:[],spawns:[],ground:m.ground,footsteps:m.ground.map(stepSound),fires:m.fires,kinds:[]}
+  let z={...(ref||{name:m.name,area:m.name,floor:'Z '+m.floor,level:key==='bosque'?'1–3':'Livre',hint:key==='bosque'?'Lagartos e kobolds acampam nas clareiras. É a primeira caçada.':''}),...(HUNTS_LIVRES[key]||{}),id,key,base,solid:m.mask.join(''),links:m.doors,safe:[],spawns:[],ground:m.ground,footsteps:m.ground.map(stepSound),fires:m.fires,kinds:[]}
   const pt=ref?[ref.point[0],ref.point[1]-base]:m.point
   let pos=freeSpot(z,...pt)
   z.point=[pos?.[0]??32,base+(pos?.[1]??24)]
@@ -1230,6 +1237,7 @@ function syncMaps(levels){
  }
  for(const z of special){
    if(!z.id)continue;
+   if(z.id>6)index=12000+(z.id-7)*200;// cada mapa livre tem a sua faixa de vagas: mexer em um não renumera os outros
    const taken=new Set(z.links.map(([x,y])=>y*64+x))
    for(const [x,y]of z.safe)taken.add(y*64+x)
    for(const s of all.get(z.key).spawns){
@@ -1521,6 +1529,9 @@ const RPBestiary=window.RPBestiary=(()=>{
  Object.assign(rhythms,{"w_satyr1":[[0.5,3]],"w_satyr2":[[0.76,6]],"w_satyr3":[[0.78,3]]});
 
  Object.assign(packs,OL.restored);
+// @include sprites-bichos.js
+ Object.assign(packs,bichosKit);
+ for(const [id,u] of Object.entries(bichosKit)){names[id]=MOB_TYPES[id].name;rhythms[id]=[u.ritmo]}
  // Monstros que saíram do jogo (Goblin, variações do Lobisomem) ainda têm arte no pacote, mas não têm ficha.
  for(const id of Object.keys(OL.restored))if(MOB_TYPES[id])names[id]=MOB_TYPES[id].name;else delete packs[id];
  const idle={w_wolf:'idlehuman',w_wolf_black:'idlehuman',w_wolf_red:'idlehuman',w_wolf_white:'idlehuman',w_mimic:'appear'};

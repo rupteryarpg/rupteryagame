@@ -210,8 +210,34 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  await p.evaluate(()=>RHUNT.ligar());await ate(()=>p.kills>=1,null,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual('arch')
  const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
  // poses próprias: salva para o céu no F e salto no E (só a pose; o nível é do servidor)
- const pose=await p.evaluate(()=>{const n=p.level;p.level=30;p.mp=p.maxmp;p.cd.f=p.cd.e=0;skill('f');const f=p.action;skill('e');const e=p.action;p.level=n;return f+' '+e})
+ const pose=await p.evaluate(()=>{globalThis.__perto=(tipo)=>{for(const m of monsters.filter(m=>!m.passive&&!m.dead&&(!tipo||m.id===tipo)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p)).slice(0,8))for(const [dx,dy] of [[-3,0],[3,0],[0,3],[0,-3],[-2,0],[2,0]]){if(!walkable(m.gx+dx,m.gy+dy))continue;place(p,m.gx+dx,m.gy+dy);if(RPCombat.clear(p,m)){pick(m,true);return m}}return null}
+  const n=p.level;__perto();p.level=30;p.mp=p.maxmp;p.cd.f=p.cd.e=0;skill('f');const f=p.action;skill('e');const e=p.action;p.level=n;return f+' '+e})
  assert.equal(pose,'alto salto')
+})
+caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, morto-vivo imune e refletindo sombrio',async()=>{
+ // segue como Arqueiro, logo depois do caso anterior
+ const el=await p.evaluate(()=>{const d=rupteryaRPG.calculateDamage,t=rupteryaRPG.monsterTypes;return {
+  veneno:d({poison:500},t.w_slime).total,gelo:d({ice:500},t.w_slime_azul).total,fogo:d({fire:100},t.w_slime).total/d({magic:100},t.w_slime).total,
+  sombrio:d({dark:500},t.w_skeleton).total,sagrado:d({holy:100},t.w_skeleton).total/d({magic:100},t.w_skeleton).total,reflete:t.w_skeleton.reflete?.dark,
+  classes:rupteryaRPG.classBase.pyro[2]+' '+rupteryaRPG.classBase.clerig[2]}})
+ assert.equal(el.veneno,0);assert.equal(el.gelo,0);assert.equal(el.sombrio,0);assert.equal(el.reflete,300);assert.equal(el.classes,'fire holy')
+ assert(Math.abs(el.fogo-1.3)<.02&&Math.abs(el.sagrado-1.5)<.02,'fraquezas '+JSON.stringify(el))
+ await p.waitForTimeout(1500)// o caso anterior força E e F acima do nível: a recusa desses dois ainda chega aqui
+ const antes=j.trafego.length
+ await p.evaluate(()=>Frontier.go(11));await zona(11);await p.waitForTimeout(600)
+ const h=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {nome:z.name,nivel:z.level,tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,elites:ms.filter(m=>m.cfg.elite).length,volta:z.links.some(l=>l[2]==='inicial')}})
+ assert.deepEqual(h,{nome:'Cemitério das Ratazanas',nivel:'1–10',tipos:'w_rat,w_rat_gigante',n:36,elites:0,volta:true})
+ // reflexo: a ratazana passa a devolver 300% do dano de perfuração; o tiro tira vida de quem atirou
+ const r=await p.evaluate(async()=>{const t=rupteryaRPG.monsterTypes.w_rat;t.reflete={pierce:300};p.hp=p.maxhp;
+  const m=__perto('w_rat');p.immune=0;damageMob(m,baseDamage());const perdeu=p.maxhp-p.hp;delete t.reflete;p.hp=p.maxhp;damageMob(m,baseDamage());return {perdeu,semReflexo:p.maxhp-p.hp}})
+ assert(r.perdeu>0&&r.semReflexo===0,'reflexo '+JSON.stringify(r))
+ const k0=await p.evaluate(()=>p.kills);await p.evaluate(()=>{p.hp=p.maxhp;RHUNT.ligar()});await ate(n=>p.kills>n,k0,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual('arch')
+ for(const [id,tipos,elite] of [[7,'w_slime,w_slime_azul',true]]){
+  await p.evaluate(i=>Frontier.go(i),id);await zona(id);await p.waitForTimeout(400)
+  const z=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,fracoElite:ms.filter(m=>m.cfg.elite&&(m.cfg.level||99)<10).length}})
+  assert.deepEqual(z,{tipos,n:36,fracoElite:0})
+ }
+ const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
 ;(async()=>{
  j=await iniciar({trancar:true});p=j.pagina;p.setDefaultTimeout(9000);let ok=0

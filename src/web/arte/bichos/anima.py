@@ -50,11 +50,17 @@ def goblin():
     cai=dict(olho='dor',mao=(12,-19),cut=-70,mao2=(-2,-18))
     A['death']=[F(flash=True,**R),F(**R),F(giro=-25,dx=-1,**cai),F(giro=-58,dx=-2,**cai),F(giro=-90,dx=-3,**cai),F(giro=-90,dx=-3,**cai)]
     return A
-BICHOS={'w_rat':(rato,.72,[.5,2]),'w_slime':(lambda:slime('verde'),.85,[.66,4]),'w_slime_azul':(lambda:slime('azul'),.85,[.66,4]),'w_goblin':(goblin,.72,[.55,3])}
+# Variações por troca de cores (sempre dentro da paleta do jogo): ratazana gigante parda e hobgoblin rubro de couro azulado.
+PARDA={'b4b4b4':'bf6f4a','858585':'8a4836','5d5d5d':'5d2c28','3d3d3d':'391f21','272727':'1c121c','c7cfdd':'e69c69','92a1b9':'bf6f4a'}
+RUBRO={'99e65f':'edab50','5ac54f':'e07438','33984b':'c64524','1e6f50':'8e251d','134c4c':'571c27',
+ 'bf6f4a':'657392','8a4836':'424c6e','5d2c28':'2a2f4e','391f21':'1a1932'}
+# id: (quadros, escala no jogo, [duração do ataque, quadro do golpe], troca de cores)
+BICHOS={'w_rat':(rato,.72,[.5,2],None),'w_rat_gigante':(rato,.9,[.55,2],PARDA),'w_slime':(lambda:slime('verde'),.85,[.66,4],None),'w_slime_azul':(lambda:slime('azul'),.95,[.66,4],None),
+}
 if __name__=='__main__':
     from pixel import folha
     import sys
-    for k,(f,_,_) in BICHOS.items():
+    for k,(f,*_) in BICHOS.items():
         if len(sys.argv)>1 and sys.argv[1] not in k:continue
         A=f();fr=A['idle'][:2]+A['walk']+A['attack']+A['hurt']+A['death']
         folha(fr,3,f'/tmp/an_{k}.png',crop=(6,30,106,90))

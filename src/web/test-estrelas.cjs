@@ -56,9 +56,11 @@ for(const [k,n] of [['dark',92],['death',92],['slash',94],['blunt',94],['fire',8
 
 const monster=level=>({id:'test',hp:100,maxhp:100,cfg:{level,zone:1,hp:100,dmg:100,xp:100,gold:4+2*level,name:'Alvo'}})
 for(const extra of [{zone:0},{room:true},{echo:true},{boss:true}]){
- const m=monster(5);Object.assign(m.cfg,extra);elite.assign(m,4);assert.equal(m.cfg.elite,undefined)
+ const m=monster(12);Object.assign(m.cfg,extra);elite.assign(m,4);assert.equal(m.cfg.elite,undefined)
 }
-const mob=monster(5)
+// Abaixo do nível 10 o monstro não vira elite.
+{const fraco=monster(9);elite.assign(fraco,4);assert.equal(fraco.cfg.elite,undefined)}
+const mob=monster(12)
 for(const [rank,hp,dmg,xp,n] of [[1,160,120,140,1],[2,220,145,190,3],[3,340,185,270,6],[4,550,260,400,12],[0,100,100,100,0]]){
  elite.assign(mob,rank);assert.deepEqual([mob.hp,mob.maxhp,mob.cfg.dmg,mob.cfg.xp],[hp,hp,dmg,xp])
  dust=0;ctx.drop(mob);assert.equal(dust,n)

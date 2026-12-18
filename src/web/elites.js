@@ -9,7 +9,9 @@ const Elites=(()=>{
  ]
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  const localRoll=()=>{const n=Math.random()*10000;return n<20?4:n<100?3:n<300?2:n<800?1:0}
- const valid=m=>m&&!m.passive&&!m.cfg.boss&&!m.cfg.echo&&!m.cfg.room&&!!m.cfg.zone
+ // Monstro abaixo do nível 10 não vira elite: as primeiras hunts são só de bichos comuns. A mesma regra está no servidor (elementos.sql).
+ const nivel=m=>m.cfg.level??window.rupteryaRPG?.monsterTypes?.[m.id]?.level??99
+ const valid=m=>m&&!m.passive&&!m.cfg.boss&&!m.cfg.echo&&!m.cfg.room&&!!m.cfg.zone&&nivel(m)>=10
  function assign(m,grade=0){
    if(!valid(m))return
    const a=m.baseCreature??={...m.cfg}

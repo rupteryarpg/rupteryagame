@@ -296,14 +296,18 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_mimic',23,275,50,false,477,596,26,20,'{"blunt":-16,"pierce":14}',false),
 ('w_minotaur',38,1442,270,true,2353,3294,44,35,'{"ice":-12,"nature":15}',true),
 ('w_orc',16,198,36,false,314,393,19,15,'{"slash":-10,"pierce":8}',false),
-('w_rider',22,882,158,true,1154,1616,30,23,'{"holy":-25,"dark":22,"blunt":-12}',true),
+('w_rat',2,40,7,false,70,88,6,3,'{"fire":-15,"poison":20}',false),
+('w_rat_gigante',7,99,18,false,150,188,11,6,'{"fire":-15,"blunt":-10,"poison":30}',false),
+('w_rider',22,882,158,true,1154,1616,30,23,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',true),
 ('w_satyr',13,165,30,false,253,316,17,13,'{"ice":-12,"nature":15}',false),
 ('w_satyr1',13,165,30,false,253,316,17,13,'{"ice":-12,"nature":15}',false),
 ('w_satyr2',32,374,68,false,729,911,34,26,'{"ice":-12,"nature":15}',false),
 ('w_satyr3',16,198,36,false,314,393,19,15,'{"ice":-12,"nature":15}',false),
-('w_skeleton',14,176,32,false,273,341,18,14,'{"holy":-25,"dark":22,"blunt":-12}',false),
-('w_skull',19,231,42,false,381,476,22,17,'{"holy":-25,"dark":22,"blunt":-12}',false),
-('w_watcher',24,286,52,false,503,629,27,21,'{"holy":-25,"dark":22,"blunt":-12}',false),
+('w_skeleton',14,176,32,false,273,341,18,14,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
+('w_skull',19,231,42,false,381,476,22,17,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
+('w_slime',12,160,28,false,280,350,16,10,'{"poison":100,"nature":40,"pierce":35,"slash":20,"fire":-30,"ice":-15}',false),
+('w_slime_azul',20,250,44,false,480,600,22,16,'{"ice":100,"poison":40,"pierce":35,"slash":20,"fire":-35,"magic":-15}',false),
+('w_watcher',24,286,52,false,503,629,27,21,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
 ('w_witch',21,253,46,false,428,535,24,19,'{"slash":-10,"pierce":8}',false),
 ('w_wolf',8,110,20,false,163,204,12,10,'{"fire":-15,"ice":12}',false);
 
@@ -315,9 +319,9 @@ insert into rp_pixel_private.cat_herois(id,hp,mp,dano,ritmo,alcance,def,mdef,tip
 ('viking',170,90,30,1.02,1,8,4,'blunt','{machado-de-freixo,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('sam',120,120,25,0.61,1,5,5,'slash','{espada-da-vigilia,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('mage',100,215,19,0.83,3,4,8,'magic','{ramo-das-fontes,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
-('pyro',105,205,24,0.92,3,3,7,'magic','{ramo-das-fontes,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
+('pyro',105,205,24,0.92,3,3,7,'fire','{ramo-das-fontes,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
 ('dwarf',190,100,26,0.88,1,14,8,'slash','{machado-de-freixo,colete-de-peles,botas-de-trilha,aro-de-cobre,mochila-de-couro}'),
-('clerig',120,210,18,0.9,3,6,9,'magic','{}');
+('clerig',120,210,18,0.9,3,6,9,'holy','{}');
 
 delete from rp_pixel_private.cat_habilidades;
 insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo) values
@@ -376,11 +380,11 @@ insert into rp_pixel_private.cat_areas(id,chave,nivel,caca,xp,ouro) values
 (4,'estige',14,true,0.85,1.3),
 (5,'muralhas',38,true,1.25,0.85),
 (6,'hades',49,true,0.85,1.3),
-(7,'olympus',1,false,1,1),
+(7,'olympus',10,true,1,1),
 (8,'v2',1,false,1,1),
 (9,'ossuary',1,false,1,1),
 (10,'camp',1,false,1,1),
-(11,'legacy',1,false,1,1),
+(11,'legacy',1,true,1,1),
 (12,'bosque',1,true,1,1),
 (13,'plain',1,false,1,1);
 commit;
