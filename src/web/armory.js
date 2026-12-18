@@ -110,7 +110,8 @@ role.clerig='mage';
 role.monk='lance';
 // Armaduras e acessórios vêm da família do Lanceiro; as armas do Monge são só os bastões dele.
 for(const item of entries)if(item.slot!=='weapon'&&item.allowed?.includes('lance')&&!item.allowed.includes('monk'))item.allowed.push('monk');
-for(const item of entries)if(item.allowed?.includes('mage')&&!item.allowed.includes('clerig'))item.allowed.push('clerig');
+// (os conjuntos de classe, do nível 110 em diante, têm `caca` e ficam só com a classe dona)
+for(const item of entries)if(!item.caca&&item.allowed?.includes('mage')&&!item.allowed.includes('clerig'))item.allowed.push('clerig');
 const book=new Map(entries.map(t=>[t.id,t]));
 const extraNames={glad:'Knight',cent:'Centurião',arch:'Arqueiro',sam:'Samurai',mage:'Arcanista',pyro:'Pyromancer',clerig:'Clériga',monk:'Monge',viking:'Viking',dwarf:'Anão',hammer:'Berserker',pal:'Paladino',lance:'Lanceiro'};
 function allowedNames(i){

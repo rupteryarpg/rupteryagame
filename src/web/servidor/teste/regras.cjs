@@ -360,6 +360,9 @@ caso('conjuntos de classe: só a classe veste, não se compra, a armadura dá es
  // cada classe tem 15 peças (3 faixas × 5), todas só dela
  const q=await b.sql(`select count(*)::int n,count(distinct classes)::int c from ${P}cat_itens where base=id and nivel in(110,140,170) and loja is null and kit and slot is not null and fonte is null`)
  assert.equal(q[0].n,120);assert.equal(q[0].c,8)
+ // nenhuma peça de conjunto serve a duas classes (a Clériga não veste o conjunto do Arcanista)
+ assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where nivel in(110,140,170) and loja is null and kit and slot is not null and fonte is null and cardinality(classes)<>1`))[0].n,0)
+ const m=await entrar('clerig',{level:170,bag:['peito-arquimago-de-arka']});assert.equal((await m.jogo('equipar',{posicao:0,item:'peito-arquimago-de-arka'})).erro,'outra_classe')
 })
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f
