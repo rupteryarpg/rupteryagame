@@ -43,6 +43,23 @@ def curva(a,inclina,pernas=0,cintura=0,curvatura=1.0):
         yo=k+falta;alt=max(0,48-yo);dx=int(round(inclina*(alt/38)**curvatura)) if alt>0 else 0
         o[yo]=np.roll(a[y],dx,axis=0)
     return tela(o)
+def senta(a,desce,inclina,cabeca=(0,0),olhos=False):
+    # Morte como a dos outros heróis: as pernas não mudam e ficam no chão; o tronco desce por cima delas (desce = pixels),
+    # inclina para a frente (inclina = pixels no topo da cabeça), a cabeça pende (cabeca = dx,dy) e os olhos fecham.
+    a=a.copy()
+    if olhos:
+        for x in (34,35,38):a[19,x]=cor('3a181f')   # pálpebras: a linha dos cílios no lugar do branco e da íris
+    # no chão ficam só as pernas e as botas (colunas 25 em diante); a barra da capa desce junto com o tronco e some no chão
+    o=np.zeros_like(a);o[43:,25:]=a[43:,25:]
+    rosto=np.zeros((68,68),bool);rosto[11:27,26:43]=a[11:27,26:43,3]>0
+    def poe(parte,dx0,dy0):
+        for y in range(56,-1,-1):
+            dx=(int(round(inclina*(42-y)/31)) if y<43 else 0)+dx0;yo=y+desce+dy0
+            if not 0<=yo<=56:continue
+            l=np.roll(parte[y],dx,axis=0);m=l[...,3]>0;o[yo][m]=l[m]
+    corpo=a.copy();corpo[rosto]=0;corpo[43:,25:]=0;poe(corpo,0,0)
+    cab=np.zeros_like(a);cab[rosto]=a[rosto];poe(cab,cabeca[0],cabeca[1])
+    return tela(o)
 def cai(a,graus,pernas,afunda=0):
     # De joelhos (coxas encolhidas, botas no chão) e o tronco tomba para a frente em torno do quadril, até ficar caído sobre os joelhos.
     # Pernas = só as colunas das botas; capa e ponta do arco que passam da cintura giram junto com o tronco.
@@ -70,7 +87,7 @@ ANIMS={
  'salto':[tela(S[i]) for i in (6,7,8,8,7,2)],
  # Dano e morte no molde dos outros heróis do jogo: clarão branco, recuo, e na morte o corpo cede até ficar de joelhos e tombado.
  'hurt':[clarao(S[0]),curva(S[0],-2,1),curva(S[0],-4,2),curva(S[0],-3,2),curva(S[0],-1,1),tela(S[0])],
- 'death':[tela(S[0]),clarao(S[0]),curva(S[0],-4,2),curva(S[0],-3,3),cai(S[0],8,4),cai(S[0],20,5),cai(S[0],34,5),cai(S[0],46,5,1),cai(S[0],58,5,3),cai(S[0],68,5,5),cai(S[0],76,5,8),cai(S[0],76,5,8)]}
+ 'death':[tela(S[0]),clarao(S[0]),senta(S[0],0,-3),senta(S[0],1,-2),senta(S[0],3,0,olhos=True),senta(S[0],5,2,olhos=True),senta(S[0],8,4,olhos=True),senta(S[0],10,5,(1,1),True),senta(S[0],11,6,(2,2),True),senta(S[0],12,7,(2,3),True),senta(S[0],12,7,(2,3),True),senta(S[0],12,7,(2,3),True)]}
 SOLTA=5/8          # fração da pose em que a corda solta (quadro 7 do GIF)
 BOCA=(52.5+OX-AX,30.5+OY-FOOT)   # onde a flecha nasce: à frente da empunhadura, em pixels da folha com o pé em (0,0)
 def tira(fr):
