@@ -15,9 +15,9 @@ const book={
  r:S('Muralha',20,11,'Ergue o escudo contra ataques físicos e mágicos.','−66% de dano recebido por 5 s','wall'),
  f:S('Marcha da legião',45,24,'Lança uma formação de lanças em uma faixa de até 4 casas à frente.','320% de dano · proteção de 66% por 3 s','line')},
  arch:{
- q:S('Flecha perfurante',13,4,'Dispara em linha reta, atravessando criaturas até encontrar um obstáculo.','195% de dano por alvo · até 7 SQMs','arrow'),
- e:S('Salto para trás',16,7,'Recua até 2 casas para se afastar do alvo.','−66% de dano recebido por 1,2 s','dash'),
- r:S('Leque de flechas',24,9,'Dispara cinco flechas em cone. Cada inimigo é atingido apenas uma vez.','175% de dano · até 6 SQMs','fan'),
+ q:S('Flecha caçadora',13,4,'Atira no alvo. Se a flecha matar, ela salta para o inimigo mais próximo e segue assim, até cinco saltos.','195% de dano · salta até 4 SQMs','arrow'),
+ e:S('Disparo de recuo',16,7,'Atira no alvo em até 7 SQMs e o coice do arco joga você 2 casas para trás.','110% de dano · −66% de dano recebido por 1,2 s','dash'),
+ r:S('Tiro em arco',24,9,'Dispara cinco flechas em arco e atinge todos os inimigos à frente. Cada um é atingido apenas uma vez.','175% de dano · até 6 SQMs','fan'),
  f:S('Chuva de flechas',45,23,'Marca o chão sob o alvo e lança três salvas em um raio de 2 casas.','3 × 120% de dano · alcance de 7 SQMs','rain')},
  dwarf:{
  q:S('Martelo da forja',14,4,'Desce o machado com peso de martelo sobre as três casas à frente.','190% de dano físico · atordoa por 1,1 s','d-martelo'),
@@ -171,7 +171,7 @@ function cast(k){
  if(p.mp<s.cost){notify('Mana insuficiente');return false}
  const need=id==='dwarf'&&k==='e'?5:id==='arch'&&k!=='e'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
  const sight=clear;
- const aimRange=id==="pyro"&&k==="r"?5:mago(id)?7:need||1;
+ const aimRange=id==="pyro"&&k==="r"?5:mago(id)||id==='arch'&&k==='e'?7:need||1;
  let m=valid(target)?target:null;
  if(!m||D(p,m)>aimRange||!sight(p,m))m=monsters.filter(v=>D(p,v)<=aimRange&&valid(v)&&sight(p,v)).sort((a,b)=>D(a,p)-D(b,p))[0]||m;
  if(need&&(!m||D(p,m)>need||!sight(p,m))){notify('Escolha um alvo visível em até '+need+' SQMs');return false}
@@ -194,7 +194,31 @@ function cast(k){
   }
  }else if(id==='arch'){
   if(k==='e'){
+   // Disparo de recuo: a flecha sai da ponta do arco e, no mesmo instante, o coice joga o elfo para trás.
+   const bo=RPArte.arch.boca(p),alvo=m&&D(p,m)<=7&&clear(p,m)?m:null,fim=alvo?{x:alvo.x,y:alvo.y-18}:{x:bo.x+d.dx*170,y:bo.y+d.dy*170},t=Math.max(.06,Math.hypot(fim.x-bo.x,fim.y-bo.y)*.058/32);
+   RPArte.arch.tiro(bo,fim,t,true);if(alvo)later(t,()=>hit(alvo,baseDamage()*1.1));
    dash(p,-d.dx,-d.dy,2);guard(1.2);action(p,'salto',.4);RPArte.arch.e(o,d)
+  }else if(k==='q'){
+   // Flecha caçadora: acerta o alvo; se ele cair, a mesma flecha salta para o inimigo mais próximo (até 4 SQMs) e repete, até cinco saltos.
+   // Online a morte é do servidor: aqui o salto acontece quando o golpe zera a vida que o jogo conhece.
+   const alvo=m;
+   later(RPArte.arch.solta(.5),()=>{
+    if(!valid(alvo))return;
+    face(p,alvo.x-p.x,alvo.y-p.y);
+    const visto=new Set();let saltos=0;
+    const voa=(de,v,primeira)=>{
+     const para={x:v.x,y:v.y-18},t=Math.max(.06,Math.hypot(para.x-de.x,para.y-de.y)*.058/32);
+     RPArte.arch.tiro(de,para,t,true);
+     later(t,()=>{
+      if(!valid(v))return;
+      visto.add(v);hit(v,baseDamage()*1.95);
+      if(!(v.dead||v.hp<=1)||saltos>=5)return;
+      const prox=monsters.filter(u=>!visto.has(u)&&valid(u)&&D(v,u)<=4&&clear(v,u)).sort((a,b)=>D(a,v)-D(b,v))[0];
+      if(prox){saltos++;voa(para,prox)}
+     })
+    };
+    voa(RPArte.arch.boca(p),alvo)
+   })
   }else if(k==='f'){
    // A salva sobe do arco quando a corda solta (pose alto) e a chuva cai depois dela.
    const s=Math.abs(at.x-o.x)>4?Math.sign(at.x-o.x):p.flip?-1:1,sol=RPArte.arch.solta(.45,'alto');
@@ -208,8 +232,8 @@ function cast(k){
     later(sol+.45+j*.36,()=>area(at,v=>radius(at,v,2),1.2))
    }
   }else{
-   // Q e R: tudo acontece quando a corda solta, a partir de onde o elfo está nessa hora; as flechas saem da ponta do arco.
-   const fan=k==='r',r=fan?6:7,alvo=m;
+   // R (tiro em arco): tudo acontece quando a corda solta, a partir de onde o elfo está nessa hora; as flechas saem da ponta do arco.
+   const fan=true,r=6,alvo=m;
    later(RPArte.arch.solta(.5),()=>{
     const o=point(p),mira=valid(alvo)?point(alvo):at,ang=Math.atan2(mira.y-o.y,mira.x-o.x);
     face(p,mira.x-p.x,mira.y-p.y);// se andou e o alvo ficou do outro lado, o arco vira junto
@@ -457,7 +481,7 @@ function remote(k,o){
   // Outro arqueiro: a pose dele dura .45 s (world-online.js); a flecha sai do arco dele quando a corda solta, de onde ele estiver.
   const A=RPArte.arch,G=RPArte,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},s=d.dx||(o.flip?-1:1),ang=Math.atan2(d.dy,d.dx);
   const agora=()=>o.ref?{x:o.ref.rx,y:o.ref.ry,flip:o.ref.flip}:o;
-  if(k==='e')return A.e({x:o.x-d.dx*64,y:o.y-d.dy*64},d);
+  if(k==='e'){const b=A.boca(agora());A.tiro(b,{x:b.x+Math.cos(ang)*170,y:b.y+Math.sin(ang)*170},.31,true);return A.e({x:o.x-d.dx*64,y:o.y-d.dy*64},d)}
   if(k==='f'){const sol=A.solta(.45,'alto');G.depois(sol,()=>A.sobe(agora()));for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(o.x+d.dx*128+r*Math.cos(a),o.y+d.dy*128+r*Math.sin(a),sol+.1+j*.36+n*.014,s)}return}
   return G.depois(A.solta(.45),()=>{
    const b=A.boca(agora());

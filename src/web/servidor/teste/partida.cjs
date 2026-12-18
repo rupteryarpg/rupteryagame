@@ -215,6 +215,20 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  const pose=await p.evaluate(()=>{globalThis.__perto=(tipo)=>{for(const m of monsters.filter(m=>!m.passive&&!m.dead&&(!tipo||m.id===tipo)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p)).slice(0,8))for(const [dx,dy] of [[-3,0],[3,0],[0,3],[0,-3],[-2,0],[2,0]]){if(!walkable(m.gx+dx,m.gy+dy))continue;place(p,m.gx+dx,m.gy+dy);if(RPCombat.clear(p,m)){pick(m,true);return m}}return null}
   const n=p.level;__perto();p.level=30;p.mp=p.maxmp;p.cd.f=p.cd.e=0;skill('f');const f=p.action;skill('e');const e=p.action;p.level=n;return f+' '+e})
  assert.equal(pose,'alto salto')
+ // Disparo de recuo fere o alvo e afasta o elfo; Flecha caçadora salta para um vizinho quando mata (aqui o golpe é forçado a ser mortal).
+ const hab=await p.evaluate(async()=>{const espera=s=>new Promise(ok=>setTimeout(ok,s*1000)),n=p.level;await espera(1.3)
+  // O servidor devolve quem é teleportado; por isso a Flecha caçadora é testada de onde o elfo realmente está, depois da caçada.
+  const vivos=()=>monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.zone===12)
+  const a=vivos().filter(x=>tileDistance(p,x)<=7&&RPCombat.clear(p,x)&&vivos().some(b=>b!==x&&tileDistance(x,b)<=4&&RPCombat.clear(x,b))).sort((x,y)=>tileDistance(p,x)-tileDistance(p,y))[0]
+  let salto='sem dois monstros vizinhos à vista'
+  if(a){const feridos=new Set(),dm=damageMob,bd=baseDamage;damageMob=function(m){feridos.add(m);return dm.apply(this,arguments)};baseDamage=()=>99999
+   pick(a,true);p.hp=p.maxhp;p.mp=p.maxmp;p.cd.q=0;const usou=skill('q');await espera(1.1);baseDamage=bd;damageMob=dm
+   salto={usou,primeiro:feridos.has(a),outros:[...feridos].filter(u=>u!==a).length}}
+  const m=__perto(),x0=p.x,y0=p.y,atingidos=new Set(),dm=damageMob;damageMob=function(v){atingidos.add(v);return dm.apply(this,arguments)}
+  p.hp=p.maxhp;p.level=30;p.mp=p.maxmp;p.cd.e=0;skill('e');p.level=n;await espera(.35);const andou=Math.hypot(p.x-x0,p.y-y0),afastou=Math.hypot(p.x-m.x,p.y-m.y)>Math.hypot(x0-m.x,y0-m.y);await espera(.45);damageMob=dm
+  return {recuo:{feriu:atingidos.has(m),longe:andou>=30&&afastou},salto}})
+ assert(hab.recuo.feriu&&hab.recuo.longe,'disparo de recuo '+JSON.stringify(hab))
+ assert(hab.salto.outros>=1,'flecha caçadora '+JSON.stringify(hab))
 })
 caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, morto-vivo imune e refletindo sombrio',async()=>{
  // segue como Arqueiro, logo depois do caso anterior

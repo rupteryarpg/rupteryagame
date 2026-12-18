@@ -337,7 +337,7 @@ insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo)
 ('cent','f',45,24,3.2),
 ('arch','a',0,0.7,1),
 ('arch','q',13,4,1.95),
-('arch','e',16,7,0),
+('arch','e',16,7,1.1),
 ('arch','r',24,9,1.75),
 ('arch','f',45,23,3.6),
 ('viking','a',0,1.02,1),

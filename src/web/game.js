@@ -46,7 +46,7 @@ async function loadWorld(){await Promise.all([ruinLoad,OL.ready,rpLoaded]);Front
 const classes=[
 {id:'glad',name:'Knight',role:'Lutador',hp:150,mp:75,dmg:22,range:43,speed:105,rate:.72,q:'Corte feroz',e:'Guarda',r:'Fúria',desc:'Espada e escudo. Equilíbrio entre resistência e dano.',type:'melee'},
 {id:'cent',name:'Centurião',role:'Tanque',hp:205,mp:70,dmg:18,range:43,speed:90,rate:.82,q:'Golpe de escudo',e:'Muralha',r:'Legião',desc:'Defesa elevada, golpes de controle e proteção.',type:'tank'},
-{id:'arch',name:'Arqueiro',role:'Atirador',hp:108,mp:105,dmg:17,range:185,speed:118,rate:.7,q:'Flecha perfurante',e:'Salto para trás',r:'Leque de flechas',desc:'Combate à distância. Use a mobilidade para evitar cercos.',type:'ranged'},
+{id:'arch',name:'Arqueiro',role:'Atirador',hp:108,mp:105,dmg:17,range:185,speed:118,rate:.7,q:'Flecha caçadora',e:'Disparo de recuo',r:'Tiro em arco',desc:'Combate à distância. Use a mobilidade para evitar cercos.',type:'ranged'},
 {id:'viking',name:'Viking',role:'Dano em área',hp:170,mp:65,dmg:30,range:49,speed:94,rate:1.02,q:'Impacto',e:'Ímpeto',r:'Terremoto',desc:'Guerreiro do norte. Usa o machado para atingir vários inimigos de uma vez.',type:'aoe'},
 
 
