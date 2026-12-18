@@ -1,8 +1,9 @@
 from elfo import *
+import cv2
 from math import sin as S,cos as C,pi
 def gira(a,ang,piv=(0,-12)):
     """gira o desenho (antes do contorno) em torno do quadril e assenta no chão"""
-    b=np.asarray(Image.fromarray(a.astype(np.uint8),'L').rotate(-ang,resample=Image.NEAREST,center=(piv[0]+AX,piv[1]+FOOT)))
+    M=cv2.getRotationMatrix2D((piv[0]+AX,piv[1]+FOOT),-ang,1);b=cv2.warpAffine(a,M,(W,H),flags=cv2.INTER_NEAREST)
     ys=np.nonzero(b.any(1))[0];b=np.roll(b,FOOT-1-ys.max(),0);return b
 class F:
     def __init__(s,fx=None,flash=False,giro=0,dx=0,dy=0,**kw):
