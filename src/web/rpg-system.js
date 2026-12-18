@@ -91,7 +91,7 @@ Object.assign(data.mobs,{
    for(const id of r.itens){
      const i=Armory.book.get(id);if(!i)continue;
      log('Loot · '+i.name,'good');Brilho.show(i);
-     if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077')
+     if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077');else if(!i.slot&&!i.source&&i.rank>=3){float(at.x,at.y-72,'★ '+i.name,'#ffd765');log('Espólio raro: '+i.name,'good')}
    }
    for(const id of r.perdidos){
      const i=Armory.book.get(id);if(!i)continue;
@@ -223,10 +223,8 @@ Object.assign(data.mobs,{
    if(m.cfg.elite)Armory.stars.localDust(Elites.rows[m.cfg.elite].dust);
    if(m.cfg.boss)for(const i of Armory.entries)if(i.source===m.id&&Math.random()<i.chance)award(i);
    if(p.kills%5===0)award(byId['ferro-ritual']);
-   else if(Math.random()<HuntRules.rate(m,.11)){
-    const loot=Armory.entries.filter(i=>!i.echo&&!i.slot&&i.level<=Elites.lootLimit(m,data.mobs[m.id]?.level||1)&&i.rank<=(m.cfg.boss?5:2));
-    award(loot[Math.floor(Math.random()*loot.length)])
-   }
+   // Espólio próprio do monstro (Armory.espolio): cada item tem a sua chance por abate.
+   for(const [id,chance] of Armory.espolio[m.id]||[])if(Math.random()<HuntRules.rate(m,chance)){const it=byId[id];award(it);if(it.rank>=3){float(m.x,m.y-72,'★ '+it.name,'#ffd765');log('Espólio raro: '+it.name,'good')}}
    if(bag.length>=s.capacity||Math.random()>=Elites.equipmentRate(m))return;const lvl=data.mobs[m.id]?.level||1;const eligible=data.items.filter(i=>i.kit&&!i.baseId&&!i.source&&i.slot&&!i.premium&&i.level<=Elites.lootLimit(m,lvl)&&i.allowed.includes(p.id));if(!eligible.length)return;
   const rare=eligible.filter(i=>i.level>=Math.max(5,p.level-10)),common=eligible.filter(i=>!rare.includes(i)),pool=rare.length&&Math.random()<.22?rare:common.length?common:eligible;
   const item=pool[Math.floor(Math.random()*pool.length)];award(item);

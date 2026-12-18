@@ -90,7 +90,7 @@ caso('abate paga XP, ouro e nível uma vez',async()=>{
 })
 caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
  const u=await entrar('glad',{kills:4,bag:[]}),c=alvo('liz');await ir(u,c);let {r}=await abater(u,c);assert(r.premios[0].itens.includes('ferro-ritual'));assert(r.heroi.bag.includes('ferro-ritual'))
- await mudar(u,'glad',{kills:9,bag:Array(19).fill('ferro-ritual')});({r}=await abater(u,c));assert.deepEqual(r.premios[0].perdidos,['ferro-ritual']);assert.equal(r.heroi.bag.length,19)
+ await mudar(u,'glad',{kills:9,bag:Array(19).fill('ferro-ritual')});({r}=await abater(u,c));assert(r.premios[0].perdidos.includes('ferro-ritual'));assert.equal(r.heroi.bag.length,19)
 })
 caso('party divide e cada um recebe no próprio personagem',async()=>{
  const u=await entrar(),v=await entrar('arch'),c=alvo('kob');await ir(u,c);await ir(v,c)
@@ -270,7 +270,7 @@ caso('saque segue as chances do jogo',async()=>{
    from generate_series(1,${n}) s, lateral ${P}premiar('{"level":30,"xp":0,"gold":0,"pots":0,"kills":0,"bag":[]}'::jsonb,('{"s":'||s||'}')::jsonb,'glad',$1::jsonb,'w_gargoyle',5,0,1,false,'caca',null) p`,[JSON.stringify(f)]))[0]
  const perto=(v,e,d,o)=>assert(Math.abs(v-e)<d,o+' '+v+' ≠ '+e)
  // muralhas: nível mínimo 90, foco em XP; a gárgula é nível 92. Ouro médio (2+92·0,44+91·0,23)·0,85
- perto(Number(r.ouro),(2+92*.44+91*.23)*.85,1,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),.11,.017,'material')
+ perto(Number(r.ouro),(2+92*.44+91*.23)*.85,1,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),1-.7*.98,.025,'espólio da gárgula: lasca 30% e rubi 2%')
 })
 ;(async()=>{
  b=await criar({trancar:process.argv.includes('--trancado')});let ok=0

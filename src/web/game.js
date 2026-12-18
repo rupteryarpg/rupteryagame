@@ -1156,7 +1156,8 @@ function openGuide(i){
   li.append(v,document.createTextNode(m.name));if(m.boss)li.className='ol-elite';
   // com o que o monstro bate e a que é fraco: é o que decide a armadura e a arma da caçada
   const t=rupteryaRPG.monsterTypes[m.id],L=rupteryaRPG.labels,bate=Object.keys(t?.ataque||{}).filter(k=>!['slash','pierce','blunt'].includes(k)).map(k=>L[k]),fraco=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>L[k]),imune=Object.entries(t?.resist||{}).filter(([,x])=>x>=100).map(([k])=>L[k]);
-  const nota=document.createElement('small');nota.style.cssText='display:block;opacity:.8;font-size:11px;line-height:1.25';nota.textContent=['Bate: '+(bate.length?'físico + '+bate.join(' e '):'físico'),fraco.length&&'Fraco: '+fraco.join(', '),imune.length&&'Imune: '+imune.join(', ')].filter(Boolean).join(' · ');li.append(nota);
+  const nota=document.createElement('small');nota.style.cssText='display:block;opacity:.8;font-size:11px;line-height:1.25';const esp=(Armory.espolio[m.id]||[]).map(([id,ch])=>[Armory.book.get(id),ch]),raro=esp.filter(([,ch])=>ch<.01).map(([i])=>i.name+' ('+i.sellGold.toLocaleString('pt-BR')+' de ouro)');
+  nota.textContent=['Bate: '+(bate.length?'físico + '+bate.join(' e '):'físico'),fraco.length&&'Fraco: '+fraco.join(', '),imune.length&&'Imune: '+imune.join(', '),esp.length&&'Espólio: '+esp.filter(([,ch])=>ch>=.01).map(([i])=>i.name).join(', '),raro.length&&'Raro: '+raro.join(', ')].filter(Boolean).join(' · ');li.append(nota);
   $('ol-mobs').append(li)
  }
  $('ol-region').textContent=z.area+' · Nv. '+z.level+' · '+z.spawns.length+' criaturas';

@@ -72,3 +72,10 @@
 #rp-online-btn[data-pvp]{color:#ff9e89!important}
 @media (max-height:760px){#ol-guide .ol-chat{min-height:65px}#ol-face{max-height:64px;object-fit:contain}#ol-mobs{max-height:17dvh}#ol-guide footer{margin-top:7px}}
 @media(max-width:490px){#ol-rules button{font-size:12px;padding:6px}#ol-rules label{font-size:12px}#ol-odds{font-size:12px}}
+/* Cada monstro em uma linha, com o que bate, a fraqueza e o espólio ao lado do nome. */
+#ol-mobs{grid-template-columns:1fr}
+#ol-mobs li{flex-wrap:wrap;padding:2px 6px 4px 2px}
+#ol-mobs li small{flex:1 1 100%;padding-left:43px;margin-top:-8px}
+/* Guias com muitas hunts: a lista de destinos corta em duas linhas em vez de sair do botão. */
+#ol-guides button{overflow:hidden}
+#ol-guides button small,#ol-guides button span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

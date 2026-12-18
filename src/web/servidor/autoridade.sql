@@ -19,6 +19,8 @@ create index if not exists cat_itens_fonte on rp_pixel_private.cat_itens(fonte) 
 create table if not exists rp_pixel_private.cat_criaturas(
   id text primary key, nivel int not null, xp int not null, ouro int not null, chefe boolean not null,
   unidades int not null, vida int not null, def int not null, mdef int not null, resist jsonb not null, eco boolean not null);
+create table if not exists rp_pixel_private.cat_espolio(criatura text not null, item text not null, chance numeric not null, primary key(criatura,item));
+alter table rp_pixel_private.cat_espolio enable row level security;
 create table if not exists rp_pixel_private.cat_herois(
   id text primary key, hp int not null, mp int not null, dano int not null, ritmo numeric not null, alcance int not null,
   def int not null, mdef int not null, tipo text not null, inicio text[] not null);
@@ -221,10 +223,12 @@ begin
       limite:=lv;
     else limite:=least(lv+3,greatest(1,m.nivel+3+3*grau)); end if;
     achado:=null;
-    if abates%5=0 then achado:='ferro-ritual';
-    elsif random()<least(1,.11*taxa) then
-      select t.id into achado from rp_pixel_private.cat_itens t where t.kit and not t.eco and t.slot is null and t.base=t.id and t.nivel<=limite and t.raridade<=case when m.chefe then 5 else 2 end order by random() limit 1;
-    end if;
+    if abates%5=0 then achado:='ferro-ritual'; end if;
+    -- Espólio próprio do monstro: cada item da lista dele tem a sua chance. Com a mochila cheia, vira ouro pelo preço de venda.
+    for i in select t.* from rp_pixel_private.cat_espolio e join rp_pixel_private.cat_itens t on t.id=e.item where e.criatura=premiar.criatura and random()<least(1,e.chance*taxa) loop
+      if jsonb_array_length(c->'bag')>=espaco then ouro:=least(1000000000,ouro+i.venda);troca:=troca+i.venda;perdidos:=perdidos||to_jsonb(i.id);
+      else c:=jsonb_set(c,'{bag}',(c->'bag')||to_jsonb(i.id));itens:=itens||to_jsonb(i.id); end if;
+    end loop;
     if achado is not null then
       if jsonb_array_length(c->'bag')>=espaco then perdidos:=perdidos||to_jsonb(achado);
       else c:=jsonb_set(c,'{bag}',(c->'bag')||to_jsonb(achado));itens:=itens||to_jsonb(achado); end if;
@@ -653,5 +657,5 @@ revoke all on function rp_pixel_private.inteiro(text,bigint,bigint,bigint),rp_pi
   rp_pixel_private.jogo_command(text,jsonb),public.rp_jogo(text,jsonb) from public,anon,authenticated,service_role;
 grant execute on function rp_pixel_private.jogo_command(text,jsonb),public.rp_jogo(text,jsonb) to authenticated;
 revoke all on rp_pixel_private.copia_antes_da_autoridade,rp_pixel_private.cat_itens,rp_pixel_private.cat_criaturas,rp_pixel_private.cat_herois,
-  rp_pixel_private.cat_habilidades,rp_pixel_private.cat_areas,rp_pixel_private.combate,rp_pixel_private.livro_razao,rp_pixel_private.ritmo from public,anon,authenticated,service_role;
+  rp_pixel_private.cat_habilidades,rp_pixel_private.cat_areas,rp_pixel_private.cat_espolio,rp_pixel_private.combate,rp_pixel_private.livro_razao,rp_pixel_private.ritmo from public,anon,authenticated,service_role;
 commit;
