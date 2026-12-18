@@ -30,7 +30,7 @@
       "name": "Arredores",
       "area": "Campos do portão",
       "floor": "Exterior",
-      "hint": "Comece a oeste, com lagartos e kobolds. Os lobisomens caçam a leste.",
+      "hint": "Lanceiros, amazonas e berserkers treinam nos acampamentos ao longo da estrada.",
       "level": "1–8",
       "kinds": [
         "liz",
@@ -935,7 +935,7 @@
       "name": "Estige",
       "area": "Margens do Estige",
       "floor": "−1",
-      "hint": "Esqueletos patrulham as margens. Caveiras venenosas e olhos sepulcrais atacam de longe.",
+      "hint": "Ao norte, esqueletos, caveiras e olhos sepulcrais. Ao sul, os orcs xamãs e as bruxas.",
       "level": "14–26",
       "kinds": [
         "w_skeleton",
@@ -1531,7 +1531,7 @@
       "name": "Hades",
       "area": "Poço das Mil Pupilas",
       "floor": "−3",
-      "hint": "Os dragões vigiam os flancos. O Senhor do Abismo espera ao sul.",
+      "hint": "Ao norte, dragões filhotes, diabretes e cérberos. Ao sul, os demônios guardam o Senhor do Abismo.",
       "level": "49–65",
       "kinds": [
         "w_drake",

@@ -174,12 +174,12 @@
     {"x":37,"y":43,"k":"dead_Bones_shadow1_14"}
   ],
   "spawns": [
-    {"k":"rpg_w_skeleton","x":19,"y":37,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skull","x":15,"y":37,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skeleton","x":19,"y":33,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skeleton","x":11,"y":28,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skeleton","x":11,"y":25,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skull","x":8,"y":28,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_orc","x":19,"y":37,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_witch","x":15,"y":37,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_orc","x":19,"y":33,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_witch","x":11,"y":28,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_orc","x":11,"y":25,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_witch","x":8,"y":28,"count":1,"radius":2,"seconds":12},
     {"k":"rpg_w_watcher","x":20,"y":21,"count":1,"radius":2,"seconds":12},
     {"k":"rpg_w_skull","x":16,"y":21,"count":1,"radius":2,"seconds":12},
     {"k":"rpg_w_skeleton","x":21,"y":18,"count":1,"radius":2,"seconds":12},
@@ -202,13 +202,13 @@
     {"k":"rpg_w_skeleton","x":54,"y":15,"count":1,"radius":2,"seconds":12},
     {"k":"rpg_w_rider","x":54,"y":21,"count":1,"radius":2,"seconds":65},
     {"k":"rpg_w_skull","x":44,"y":22,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skeleton","x":45,"y":25,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_orc","x":45,"y":25,"count":1,"radius":2,"seconds":12},
     {"k":"rpg_w_watcher","x":41,"y":21,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skeleton","x":52,"y":28,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_watcher","x":53,"y":25,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skull","x":55,"y":28,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skeleton","x":46,"y":37,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skull","x":44,"y":40,"count":1,"radius":2,"seconds":12},
-    {"k":"rpg_w_skeleton","x":47,"y":34,"count":1,"radius":2,"seconds":12}
+    {"k":"rpg_w_witch","x":52,"y":28,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_orc","x":53,"y":25,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_witch","x":55,"y":28,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_orc","x":46,"y":37,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_witch","x":44,"y":40,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_orc","x":47,"y":34,"count":1,"radius":2,"seconds":12}
   ]
 }

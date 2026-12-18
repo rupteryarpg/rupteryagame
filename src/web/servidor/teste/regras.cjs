@@ -61,7 +61,7 @@ caso('disparar ataques sem parar rende o mesmo que o ritmo normal',async()=>{
  const r=await u.pacote({usos:Array.from({length:40},()=>['a',0])});assert(r.recusas.length>=38,'aceitou '+(40-r.recusas.length))
 })
 caso('cada alvo recebe cada uso uma vez só, mesmo em área',async()=>{
- const u=await entrar('glad',{level:200}),[x,y]=b.criaturas.filter(c=>c[1]==='w_goblin');await ir(u,x)
+ const u=await entrar('glad',{level:200}),[x,y]=b.criaturas.filter(c=>c[1]==='lance');await ir(u,x)
  await b.sql(`update ${P}olimpo_spawns set x=$2,y=$3 where i=$1`,[y[0],u.x,u.y])
  const st0=(await b.sql(`select estado from ${P}combate where user_id=$1`,[u.id]))[0].estado
  await u.pacote({usos:[['f',0]],hits:[[x[0],99,3.45]]}) // geração errada não gasta o saldo

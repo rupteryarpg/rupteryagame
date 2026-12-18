@@ -269,14 +269,14 @@ update rp_pixel_private.cat_itens i set forja=i.id||'~1',forja_custo=20 from rp_
 
 delete from rp_pixel_private.cat_criaturas;
 insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,def,mdef,resist,eco) values
-('blood',4,68,14,false,120,150,16,12,'{"slash":10,"holy":-25,"fire":-20,"poison":35,"dark":40,"nature":-10}',false),
-('fly',5,82,17,false,135,169,12,17,'{"fire":45,"holy":-35,"ice":-20,"dark":25}',false),
+('blood',63,715,130,false,1955,2444,63,49,'{"slash":10,"holy":-25,"fire":-20,"poison":35,"dark":40,"nature":-10}',false),
+('fly',57,649,118,false,1674,2093,57,44,'{"fire":45,"holy":-35,"ice":-20,"dark":25}',false),
 ('hammer',5,76,16,false,148,185,14,6,'{}',false),
 ('kob',2,48,10,false,95,119,13,6,'{"blunt":-15,"pierce":10,"fire":5,"ice":-10}',false),
 ('lance',3,54,11,false,108,135,12,7,'{}',false),
 ('liz',1,34,7,false,75,94,9,4,'{"slash":-10,"pierce":10,"blunt":-5,"fire":-15,"ice":10,"poison":25,"nature":10}',false),
 ('pal',4,70,15,false,132,165,15,9,'{}',false),
-('tiny',3,55,12,false,100,125,14,10,'{"fire":35,"holy":-30,"ice":-15,"dark":20}',false),
+('tiny',52,594,108,false,1456,1820,52,41,'{"fire":35,"holy":-30,"ice":-15,"dark":20}',false),
 ('w_centaur',36,418,76,false,856,1070,37,29,'{"ice":-12,"nature":15}',false),
 ('w_cerberus',62,704,128,false,1907,2384,61,47,'{"dark":26,"holy":-27,"fire":18}',false),
 ('w_cyclops',46,528,96,false,1214,1518,46,36,'{"poison":25,"fire":-15}',false),
@@ -285,7 +285,6 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_drake',49,561,102,false,1332,1665,49,38,'{"fire":35,"ice":-28}',false),
 ('w_eye',26,308,56,false,556,695,28,22,'{"blunt":-16,"pierce":14}',false),
 ('w_gargoyle',38,440,80,false,923,1154,39,31,'{"blunt":-16,"pierce":14}',false),
-('w_goblin',2,44,8,false,73,91,7,5,'{"slash":-10,"pierce":8}',false),
 ('w_golem',29,341,62,false,640,800,31,24,'{"blunt":-16,"pierce":14}',false),
 ('w_gorgon1',42,484,88,false,1064,1330,43,33,'{"poison":25,"fire":-15}',false),
 ('w_gorgon2',46,528,96,false,1214,1518,46,36,'{"poison":25,"fire":-15}',false),
@@ -296,7 +295,7 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_medusa',47,1757,333,true,3194,4472,52,41,'{"poison":25,"fire":-15}',true),
 ('w_mimic',23,275,50,false,477,596,26,20,'{"blunt":-16,"pierce":14}',false),
 ('w_minotaur',38,1442,270,true,2353,3294,44,35,'{"ice":-12,"nature":15}',true),
-('w_orc',4,66,12,false,101,126,9,7,'{"slash":-10,"pierce":8}',false),
+('w_orc',16,198,36,false,314,393,19,15,'{"slash":-10,"pierce":8}',false),
 ('w_rider',22,882,158,true,1154,1616,30,23,'{"holy":-25,"dark":22,"blunt":-12}',true),
 ('w_satyr',13,165,30,false,253,316,17,13,'{"ice":-12,"nature":15}',false),
 ('w_satyr1',13,165,30,false,253,316,17,13,'{"ice":-12,"nature":15}',false),
@@ -305,11 +304,8 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_skeleton',14,176,32,false,273,341,18,14,'{"holy":-25,"dark":22,"blunt":-12}',false),
 ('w_skull',19,231,42,false,381,476,22,17,'{"holy":-25,"dark":22,"blunt":-12}',false),
 ('w_watcher',24,286,52,false,503,629,27,21,'{"holy":-25,"dark":22,"blunt":-12}',false),
-('w_witch',7,99,18,false,146,183,11,9,'{"slash":-10,"pierce":8}',false),
-('w_wolf',8,110,20,false,163,204,12,10,'{"fire":-15,"ice":12}',false),
-('w_wolf_black',8,110,20,false,163,204,12,10,'{"fire":-15,"ice":12}',false),
-('w_wolf_red',8,110,20,false,163,204,12,10,'{"fire":-15,"ice":12}',false),
-('w_wolf_white',8,110,20,false,163,204,12,10,'{"fire":-15,"ice":12}',false);
+('w_witch',21,253,46,false,428,535,24,19,'{"slash":-10,"pierce":8}',false),
+('w_wolf',8,110,20,false,163,204,12,10,'{"fire":-15,"ice":12}',false);
 
 delete from rp_pixel_private.cat_herois;
 insert into rp_pixel_private.cat_herois(id,hp,mp,dano,ritmo,alcance,def,mdef,tipo,inicio) values
@@ -385,6 +381,6 @@ insert into rp_pixel_private.cat_areas(id,chave,nivel,caca,xp,ouro) values
 (9,'ossuary',1,false,1,1),
 (10,'camp',1,false,1,1),
 (11,'legacy',1,false,1,1),
-(12,'bosque',1,false,1,1),
+(12,'bosque',1,true,1,1),
 (13,'plain',1,false,1,1);
 commit;
