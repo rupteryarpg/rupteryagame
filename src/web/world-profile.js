@@ -45,7 +45,7 @@ window.rpAccount={
    baseSelect(i,false);p.nick=profile.nick;
    const row=profile.characters[p.id]||{};
    wearSkin(classes[i],skin);
-   p.level=n(row.level,1,1000,1);Ecos.restore(row);Armory.stars.load(row);p.xp=n(row.xp,0,needXP()-1,0);p.gold=n(row.gold,0,1e9,0);
+   p.level=n(row.level,1,1000,1);p.bencao=!!row.bencao;Ecos.restore(row);Armory.stars.load(row);p.xp=n(row.xp,0,needXP()-1,0);p.gold=n(row.gold,0,1e9,0);
    p.kills=n(row.kills,0,1e9,0);p.pots=n(row.pots,0,1e6,5);
    window.rupteryaRPG.stats();
    if(Array.isArray(row.bag))window.rupteryaRPG.restore(row);

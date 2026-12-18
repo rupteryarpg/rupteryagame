@@ -113,6 +113,17 @@ caso('vender só o que existe, pelo preço do servidor',async()=>{
  const [p,q]=await Promise.all([u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}),u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'})])
  assert(p.ok);assert.equal(q.erro,'mudou');assert.equal((await heroi(u,'glad')).gold,100000)
 })
+caso('morte custa XP acima do nível 10; a bênção reduz de 10% para 2% e é gasta; pode descer de nível',async()=>{
+ // nível 20 pede 17 200 de XP: 10% = 1 720, 2% = 344
+ const u=await entrar('glad',{level:20,xp:5000,gold:1000})
+ let r=await u.jogo('renascer');assert.equal(r.heroi.xp,5000-1720);assert.equal(r.detalhe.perdeu,1720)
+ r=await u.jogo('abencoar');assert.equal(r.heroi.gold,1000-400);assert.equal(r.heroi.bencao,true);assert.equal((await u.jogo('abencoar')).erro,'ja_abencoado')
+ r=await u.jogo('renascer');assert.equal(r.heroi.xp,3280-344);assert.equal(r.heroi.bencao,undefined)
+ // sem XP no nível, desce: nível 19 pede 15 400; 100 − 1 720 = −1 620 → nível 19 com 13 780
+ await mudar(u,'glad',{xp:100});r=await u.jogo('renascer');assert.deepEqual([r.heroi.level,r.heroi.xp],[19,13780])
+ // até o nível 10 não perde nada
+ const v=await entrar('glad',{level:10,xp:300});r=await v.jogo('renascer');assert.deepEqual([r.heroi.level,r.heroi.xp],[10,300])
+})
 caso('encantamento: gasta 10 espólios e ouro, vale 4 horas e a arma passa a bater com o elemento',async()=>{
  const u=await entrar('glad',{gold:1000,bag:[...Array(12).fill('gosma-de-ossyr'),'pena-de-harpia'],equipment:{weapon:'espada-da-vigilia'}})
  assert.equal((await u.jogo('encantar',{slot:'weapon',elemento:'holy'})).erro,'sem_material')

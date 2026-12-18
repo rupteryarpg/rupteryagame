@@ -554,7 +554,7 @@ begin
     if n is null or n<0 or i.id is null or i.id is distinct from payload->>'item' then erro:='mudou'; end if;
   end if;
   if erro is null and op in('equipar','retirar','auto_equipar','forjar') and agora-coalesce((st->>'luta')::numeric,0)<2 then erro:='em_combate'; end if;
-  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar','recomecar','encantar') and not na_vila then erro:='longe_da_vila'; end if;
+  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar','recomecar','encantar','abencoar') and not na_vila then erro:='longe_da_vila'; end if;
   if erro is not null then null;
   elsif op='equipar' then
     erro:=rp_pixel_private.motivo(i,ch,(c->>'level')::int,b->'eq');
@@ -664,6 +664,23 @@ begin
   elsif op='renascer' then
     -- Volta à cidade com mana cheia. A próxima posição aceita é a da praça.
     st:=(st-'eco')||jsonb_build_object('mp',f->'mp');
+    -- Morte custa XP: acima do nível 10, 10% do XP do nível atual (2% com bênção, que é gasta). Pode descer de nível, nunca abaixo do 10.
+    grau:=(c->>'level')::int;
+    if grau>10 then
+      golpe:=ceil(rp_pixel_private.proximo_nivel(grau)*case when coalesce((c->>'bencao')::boolean,false) then .02 else .10 end);
+      total:=(c->>'xp')::numeric-golpe;
+      while total<0 and grau>10 loop grau:=grau-1;total:=total+rp_pixel_private.proximo_nivel(grau); end loop;
+      detalhe:=jsonb_build_object('perdeu',golpe,'bencao',coalesce((c->>'bencao')::boolean,false),'nivel',grau);
+      c:=(c-'bencao')||jsonb_build_object('level',grau,'xp',greatest(0,total)::bigint);
+      if grau<>(c0->>'level')::int then f:=rp_pixel_private.fazer_ficha(me,ch,c);st:=st||jsonb_build_object('mp',f->'mp'); end if;
+    end if;
+  elsif op='abencoar' then
+    -- Bênção (Casa de Caça): 20 de ouro por nível. Reduz a perda da próxima morte de 10% para 2% e some ao morrer.
+    golpe:=20*(c->>'level')::int;
+    if coalesce((c->>'bencao')::boolean,false) then erro:='ja_abencoado';
+    elsif (c->>'gold')::bigint<golpe then erro:='sem_ouro';
+    else c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-golpe,'bencao',true);detalhe:=jsonb_build_object('custo',golpe);
+    end if;
   elsif op='ecos' then
     if (c->>'level')::int not between 150 and 400 then erro:='nivel_baixo'; else
       c:=jsonb_set(c,'{ecos}',coalesce(case when jsonb_typeof(c->'ecos')='object' then c->'ecos' end,'{}')||jsonb_build_object('on',coalesce((payload->>'ligar')::boolean,false))); end if;
