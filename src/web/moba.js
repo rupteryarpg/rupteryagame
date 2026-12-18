@@ -119,7 +119,7 @@ const altarPose={
  knight:[55.5,33.5],glad:[47.5,38.5],cent:[48.5,34.5],
  mage:[65,54],pyro:[32.5,46.5],skel:[63,72],
  clerig:[56,48],viking:[53.5,36.5],viking:[48,35.5],dwarf:[63.5,48.5],
- arch:[56,48],lance:[67.5,40.5],pal:[53.5,38.5],sam:[48.5,32.5]
+ arch:[50,46],lance:[67.5,40.5],pal:[53.5,38.5],sam:[48.5,32.5]
 };
 function animate(t){
  if(!opened)return;
