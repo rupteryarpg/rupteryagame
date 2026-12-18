@@ -46,7 +46,7 @@ async function loadWorld(){await Promise.all([ruinLoad,OL.ready,rpLoaded]);Front
 const classes=[
 {id:'glad',name:'Knight',role:'Lutador',hp:150,mp:75,dmg:22,range:43,speed:105,rate:.72,q:'Corte feroz',e:'Guarda',r:'Fúria',desc:'Espada e escudo. Equilíbrio entre resistência e dano.',type:'melee'},
 {id:'cent',name:'Centurião',role:'Tanque',hp:205,mp:70,dmg:18,range:43,speed:90,rate:.82,q:'Golpe de escudo',e:'Muralha',r:'Legião',desc:'Defesa elevada, golpes de controle e proteção.',type:'tank'},
-{id:'arch',name:'Arqueiro',role:'Atirador',hp:108,mp:105,dmg:17,range:185,speed:118,rate:.7,q:'Flecha caçadora',e:'Disparo de recuo',r:'Tiro em arco',desc:'Combate à distância. Use a mobilidade para evitar cercos.',type:'ranged'},
+{id:'arch',name:'Arqueiro',role:'Atirador',hp:108,mp:105,dmg:17,range:185,speed:118,rate:.7,q:'Flecha caçadora',e:'Marca do caçador',r:'Tiro em arco',desc:'Combate à distância. Use a mobilidade para evitar cercos.',type:'ranged'},
 {id:'viking',name:'Viking',role:'Dano em área',hp:170,mp:65,dmg:30,range:49,speed:94,rate:1.02,q:'Impacto',e:'Ímpeto',r:'Terremoto',desc:'Guerreiro do norte. Usa o machado para atingir vários inimigos de uma vez.',type:'aoe'},
 
 
@@ -280,7 +280,9 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
   // Bate andando, como no Tibia: quem já está lutando segue batendo no alvo enquanto ele estiver ao alcance.
   if(auto&&target)emBriga=target;else if(emBriga&&(emBriga!==target||emBriga.dead||tileDistance(p,emBriga)>10))emBriga=null;
   if(emBriga&&!emBriga.dead&&worldTime>=p.nextAtk&&tileDistance(p,emBriga)<=rangeSQM(p.c)&&!Frontier.sheltered(p))attack();
-  if(keys[' '])attack();if(p.pendingHit&&worldTime>=p.pendingHit.at){let h=p.pendingHit;p.pendingHit=null;if(!h.m.dead&&tileDistance(p,h.m)<=h.range&&RPCombat.clear(p,h.m)){if(h.melee&&tileDistance(p,h.m)<=1){if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}else if(p.c.type==='ranged')projectile(h.m,h.damage,'arrow',p.id==='mage'?costumes.mage:null);else{if(p.id==='dwarf')RPCombat.cleave(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
+  if(keys[' '])attack();if(p.pendingHit&&worldTime>=p.pendingHit.at){let h=p.pendingHit;p.pendingHit=null;if(!h.m.dead&&tileDistance(p,h.m)<=h.range&&RPCombat.clear(p,h.m)){if(h.melee&&tileDistance(p,h.m)<=1){if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}else if(p.c.type==='ranged'){projectile(h.m,h.damage,'arrow',p.id==='mage'?costumes.mage:null);
+   // Marca do caçador (arts.js): enquanto durar, o tiro básico do arqueiro também vai no marcado, com 60% do dano
+   const mc=p.marca;if(p.id==='arch'&&mc){if(worldTime>mc.ate||mc.m.dead)p.marca=null;else if(mc.m!==h.m&&tileDistance(p,mc.m)<=h.range&&RPCombat.clear(p,mc.m))projectile(mc.m,h.damage*.6,'arrow',null)}}else{if(p.id==='dwarf')RPCombat.cleave(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
  }else p.pendingHit=null;
  for(let m of monsters){
   if(window.RPWorld?.mirror(m))continue;if(m.cfg.front){Frontier.think(m,dt);continue}if(m.dead){if(worldTime>=m.respawn)resetMob(m);continue}if(m.passive){if(!m.step&&worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;if(tileDistance(m,m.home)>2){dx=Math.sign(m.home.gx-m.gx);dy=Math.sign(m.home.gy-m.gy)}startStep(m,dx,dy,m.cfg.speed);m.patrolAt=worldTime+2+Math.random()*4}continue}if(regionOf(m)!==regionOf(p)){m.aggro=false;m.pendingHit=0;continue}

@@ -23,7 +23,7 @@ const classe=process.argv[2]||'arch',pasta=process.argv[3]||'/tmp/hab',ZONA=12
  const livro=await p.evaluate(()=>Object.fromEntries(Object.entries(RPCombat.book[p.id]).map(([k,v])=>[k,v.name])))
  // Q com golpe mortal, para mostrar o salto da flecha de um alvo para o outro
  console.log('q',await prep());await p.evaluate(()=>{globalThis.__bd=baseDamage;baseDamage=()=>99999;p.cd.q=0;skill('q')});await filma('Q · '+livro.q,16);await p.evaluate(()=>{baseDamage=__bd});await p.waitForTimeout(500)
- console.log('e',await prep());await p.evaluate(()=>{p.cd.e=0;skill('e')});await filma('E · '+livro.e,11);await p.waitForTimeout(500)
+ console.log('e',await prep());await p.evaluate(()=>{p.cd.e=0;skill('e')});await filma('E · '+livro.e,9);await p.evaluate(()=>{p.nextAtk=0;auto=true;attack()});await filma('E · '+livro.e+' (ataque básico com a marca)',14);await p.evaluate(()=>{auto=false});await p.waitForTimeout(300)
  console.log('r',await prep());await p.evaluate(()=>{p.cd.r=0;skill('r')});await filma('R · '+livro.r,13);await p.waitForTimeout(500)
  console.log('f',await prep());await p.evaluate(()=>{p.cd.f=0;skill('f')});await filma('F · '+livro.f,24)
  fs.writeFileSync(pasta+'/quadros.json',JSON.stringify(quadros));console.log('quadros',quadros.length,'erros',j.erros.length);await j.fechar()

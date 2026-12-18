@@ -214,20 +214,33 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  // poses próprias: salva para o céu no F e salto no E (só a pose; o nível é do servidor)
  const pose=await p.evaluate(()=>{globalThis.__perto=(tipo)=>{for(const m of monsters.filter(m=>!m.passive&&!m.dead&&(!tipo||m.id===tipo)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p)).slice(0,8))for(const [dx,dy] of [[-3,0],[3,0],[0,3],[0,-3],[-2,0],[2,0]]){if(!walkable(m.gx+dx,m.gy+dy))continue;place(p,m.gx+dx,m.gy+dy);if(RPCombat.clear(p,m)){pick(m,true);return m}}return null}
   const n=p.level;__perto();p.level=30;p.mp=p.maxmp;p.cd.f=p.cd.e=0;skill('f');const f=p.action;skill('e');const e=p.action;p.level=n;return f+' '+e})
- assert.equal(pose,'alto salto')
- // Disparo de recuo fere o alvo e afasta o elfo; Flecha caçadora salta para um vizinho quando mata (aqui o golpe é forçado a ser mortal).
- const hab=await p.evaluate(async()=>{const espera=s=>new Promise(ok=>setTimeout(ok,s*1000)),n=p.level;await espera(1.3)
-  // O servidor devolve quem é teleportado; por isso a Flecha caçadora é testada de onde o elfo realmente está, depois da caçada.
-  const vivos=()=>monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.zone===12)
-  const a=vivos().filter(x=>tileDistance(p,x)<=7&&RPCombat.clear(p,x)&&vivos().some(b=>b!==x&&tileDistance(x,b)<=4&&RPCombat.clear(x,b))).sort((x,y)=>tileDistance(p,x)-tileDistance(p,y))[0]
-  let salto='sem dois monstros vizinhos à vista'
-  if(a){const feridos=new Set(),dm=damageMob,bd=baseDamage;damageMob=function(m){feridos.add(m);return dm.apply(this,arguments)};baseDamage=()=>99999
-   pick(a,true);p.hp=p.maxhp;p.mp=p.maxmp;p.cd.q=0;const usou=skill('q');await espera(1.1);baseDamage=bd;damageMob=dm
-   salto={usou,primeiro:feridos.has(a),outros:[...feridos].filter(u=>u!==a).length}}
-  const m=__perto(),x0=p.x,y0=p.y,atingidos=new Set(),dm=damageMob;damageMob=function(v){atingidos.add(v);return dm.apply(this,arguments)}
-  p.hp=p.maxhp;p.level=30;p.mp=p.maxmp;p.cd.e=0;skill('e');p.level=n;await espera(.35);const andou=Math.hypot(p.x-x0,p.y-y0),afastou=Math.hypot(p.x-m.x,p.y-m.y)>Math.hypot(x0-m.x,y0-m.y);await espera(.45);damageMob=dm
-  return {recuo:{feriu:atingidos.has(m),longe:andou>=30&&afastou},salto}})
- assert(hab.recuo.feriu&&hab.recuo.longe,'disparo de recuo '+JSON.stringify(hab))
+ assert.equal(pose,'alto attack')
+ // Marca do caçador e Flecha caçadora: a flecha salta para um vizinho quando mata (aqui o golpe é forçado a ser mortal).
+ const hab=await p.evaluate(async()=>{const espera=s=>new Promise(ok=>setTimeout(ok,s*1000)),n=p.level;await espera(2.8)// a chuva do F e a marca do E do passo anterior ainda estão no ar
+  // O servidor desfaz teleporte, então o elfo anda de verdade (walkGoal, como um clique no chão) até um monstro que tenha um vizinho a 3 casas e à vista dele.
+  const vivos=()=>monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.zone===12),par=x=>vivos().some(b=>b!==x&&tileDistance(x,b)<=3&&RPCombat.clear(x,b))
+  const chega=async()=>{let a=null
+  for(let i=0;i<150;i++){p.hp=p.maxhp
+   if(!a||a.dead||!par(a))a=vivos().filter(par).sort((x,y)=>tileDistance(p,x)-tileDistance(p,y))[0]
+   if(a&&RPCombat.clear(p,a)&&tileDistance(p,a)<=5){path=[];walkGoal=null;break}
+   if(a&&!path.length){let melhor=null
+    for(let dx=-5;dx<=5;dx++)for(let dy=-5;dy<=5;dy++){const g=center(a.gx+dx,a.gy+dy),d=Math.max(Math.abs(dx),Math.abs(dy));if(d<3||d>5||!walkable(g.gx,g.gy)||!RPCombat.clear(g,a))continue;const c=tileDistance(g,p);if(!melhor||c<melhor.c)melhor={g,c}}
+    if(melhor){walkGoal=melhor.g;path=pathfind(p,walkGoal,0,true)}}
+   await espera(.2)}
+  return a&&RPCombat.clear(p,a)&&tileDistance(p,a)<=5?a:null}
+  const a=await chega();if(!a)return {marca:{},salto:'não chegou perto de dois monstros vizinhos'}
+  await espera(.3)
+  const feridos=new Set(),dm=damageMob,bd=baseDamage;damageMob=function(m){feridos.add(m);return dm.apply(this,arguments)};baseDamage=()=>99999
+  pick(a,false);p.hp=p.maxhp;p.mp=p.maxmp;p.cd.q=0;const usou=skill('q');await espera(1.2);baseDamage=bd
+  const salto={usou,primeiro:feridos.has(a),outros:[...feridos].filter(u=>u!==a).length};feridos.clear()
+  // Marca do caçador: fere o alvo, marca o vizinho e, com a marca, o tiro básico sai em dobro (alvo e marcado)
+  await espera(.8);p.marca=null;const alvo=await chega()
+  if(!alvo){damageMob=dm;return {marca:'sem alvo com vizinho à vista',salto}}
+  pick(alvo,false);p.hp=p.maxhp;p.level=30;p.mp=p.maxmp;p.cd.e=0;skill('e');p.level=n;await espera(.9);damageMob=dm
+  const marcado=p.marca?.m,feriu=feridos.has(alvo),pj=projectile;let tiros=[];projectile=function(m){tiros.push(m);return pj.apply(this,arguments)}
+  p.nextAtk=0;pick(alvo,false);attack();await espera(.8);projectile=pj
+  return {marca:{feriu,marcou:!!marcado&&marcado!==alvo,dobro:tiros.includes(alvo)&&tiros.includes(marcado),n:tiros.length},salto}})
+ assert(hab.marca.feriu&&hab.marca.marcou&&hab.marca.dobro,'marca do caçador '+JSON.stringify(hab))
  assert(hab.salto.outros>=1,'flecha caçadora '+JSON.stringify(hab))
 })
 caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, morto-vivo imune e refletindo sombrio',async()=>{
