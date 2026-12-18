@@ -24,7 +24,7 @@ function portrait(c,out){
  const cx=out.getContext('2d');cx.clearRect(0,0,out.width,out.height);
  if(!RPFull.enabled(c.id))return;
  const id=c.id==='mage'&&costumes.mage==='skel'?'skel':c.id;const im=imgs[id]?.idle;if(!im?.naturalWidth)return;
- const [x,y,z]=RAW[id]?.portrait||(c.id==='glad'?[43,45,26]:c.id==='dwarf'?[48,20,34]:[36,17,29]);
+ const [x,y,z]=RAW[id]?.portrait||(c.id==='glad'?[43,45,26]:c.id==='dwarf'?[52,30,24]:[36,17,29]);
  // Padrão dos retratos: todos olham para a direita. Mago, piromante e anão foram desenhados olhando para a esquerda, então são espelhados.
  cx.imageSmoothingEnabled=false;cx.save();if(id==='mage'||id==='skel'||id==='dwarf'||id==='pyro'){cx.translate(out.width,0);cx.scale(-1,1)}
  cx.drawImage(im,x,y,z,z,0,0,out.width,out.height);cx.restore()

@@ -191,3 +191,33 @@ html body #ol-guide #ol-dest button,html body #ol-guide #ol-guides button{overfl
  html body #rp-mercado header small{font-size:14px}
 }
 html body #ol-guide img.ol-virado{transform:scaleX(-1)}
+
+/* ---------- HUD de baixo: barra do herói e painel da caçada ---------- */
+html body.rp-moba .rp-player,html body.rp-moba .coins{border:8px solid transparent;border-image:var(--rk-moldura-fina) 4/8px round;border-radius:0;
+ background:var(--rk-fundo) 0 0/96px 64px #24130f;background-clip:padding-box;box-shadow:0 0 0 2px #0c0605,0 6px 16px #0009;image-rendering:pixelated}
+/* retrato: quadro de latão, rosto inteiro, nível numa plaquinha no canto */
+html body.rp-moba .rp-player .rp-avatar{border:8px solid transparent;border-image:var(--rk-casa) 4 fill/8px;border-radius:0;outline:0;box-shadow:none;background:none;overflow:visible;padding:0}
+html body.rp-moba .rp-player .rp-avatar canvas{display:block;width:100%;height:100%;border-radius:0;image-rendering:pixelated}
+html body.rp-moba .rp-player .rp-avatar .rp-lvl{position:absolute;left:auto;right:-13px;bottom:-13px;top:auto;transform:none;min-width:22px;height:auto;box-sizing:border-box;border:6px solid transparent;border-image:var(--rk-bt-ouro) 6 fill/6px;border-radius:0;background:none;box-shadow:none;
+ padding:0 1px;font:400 18px/12px Jersey,monospace;color:#3a2410;text-shadow:0 1px 0 #ffe9a0;text-align:center}
+/* nome do herói: plaqueta de madeira */
+html body.rp-moba .rp-player .player-line{justify-content:flex-start;padding:0;min-height:22px}
+html body.rp-moba .rp-player .player-line b{display:inline-block;border:6px solid transparent;border-image:var(--rk-selo) 4 fill/6px;padding:0 6px;font:400 20px/14px Jersey,monospace!important;letter-spacing:.6px!important;color:#fff3c4!important;text-shadow:0 2px 0 #2a1513}
+/* teclas das habilidades: plaquinhas de madeira */
+html body.rp-moba .rp-player .skill .key{border:4px solid transparent;border-image:var(--rk-selo) 4 fill/4px;border-radius:0;background:none;box-shadow:none;color:#fff3c4;text-shadow:0 1px 0 #2a1513;font:400 15px/10px Jersey,monospace;padding:0 3px}
+html body.rp-moba .rp-player .skill{border-color:#d99a2b;box-shadow:0 0 0 2px #2a1513,0 2px 0 2px #0006}
+html body.rp-moba .rp-player .meter{border:2px solid #120807;border-radius:0;box-shadow:0 1px 0 #55322a}
+html body.rp-moba .rp-player .xp{border:2px solid #120807;border-radius:0;background:#170c0a;box-shadow:0 1px 0 #55322a}
+/* painel da caçada: título, contadores em nichos e botões em relevo */
+html body.rp-moba .coins::before{content:'Caçada';position:absolute;left:6px;top:-26px;border:6px solid transparent;border-image:var(--rk-selo) 4 fill/6px;padding:0 8px;font:400 20px/14px Jersey,monospace;letter-spacing:.6px;color:#fff3c4;text-shadow:0 2px 0 #2a1513;image-rendering:pixelated}
+html body.rp-moba .coins>span{border:4px solid transparent;border-image:var(--rk-nicho) 4 fill/4px;border-radius:0;background:none;box-shadow:none;color:#e2cfa2;font:400 15px/14px Jersey,monospace;letter-spacing:.3px;padding:0 3px;display:inline-flex;align-items:center;gap:3px;min-height:0}
+html body.rp-moba .coins>span strong{font:400 18px/14px Jersey,monospace!important;color:var(--rk-ouro);text-shadow:0 2px 0 #1a0c0a}
+html body.rp-moba .coins>span .rk-moeda{width:14px;height:14px;background-size:14px 14px;margin:0}
+html body.rp-moba .coins>button{border:6px solid transparent;border-image:var(--rk-bt-madeira) 6 fill/6px;border-radius:0;background:none;box-shadow:none;color:#fff3c4;text-shadow:0 2px 0 #2a1513;font:400 16px/12px Jersey,monospace;letter-spacing:.3px;padding:1px 3px 3px;image-rendering:pixelated;min-height:0}
+html body.rp-moba .coins>button:hover{border-image-source:var(--rk-bt-madeira-luz);color:#fff}
+html body.rp-moba .coins>button:active{border-image-source:var(--rk-bt-madeira-ap);padding:3px 3px 1px}
+html body.rp-moba .coins>#rp-inv-toggle{border:6px solid transparent!important;border-image:var(--rk-bt-ouro) 6 fill/6px!important;background:none!important;color:#3a2410!important;text-shadow:0 1px 0 #ffe9a0!important;font:400 16px/12px Jersey,monospace!important;opacity:1}
+html body.rp-moba.rp-touch .coins::before{display:none}
+html body.rp-moba:not(.rp-touch) #rp-pvp-hit{transform:translateY(-18px)}
+html body.rp-moba .coins>#rp-inv-toggle:hover{border-image-source:var(--rk-bt-ouro-luz);color:#2a1513}
+html body.rp-moba .coins>button.on,html body.rp-moba .coins>button[aria-pressed=true]{border-image-source:var(--rk-bt-verde);color:#f4ffe0;text-shadow:0 2px 0 #14251a}
