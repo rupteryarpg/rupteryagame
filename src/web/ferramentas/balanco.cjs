@@ -16,10 +16,10 @@ const forcas=require('../servidor/habilidades.json'),troca=process.argv[2]?JSON.
   for(const z of Frontier.special.filter(z=>!z.room)){const ids=[...new Set(Frontier.everyMob().filter(m=>!m.passive&&(m.cfg.zone===z.id)).map(m=>m.id))]
    for(const id of ids){const m=MOB_TYPES[id],d=t[id];if(!d)continue;const n=troca[id]||d.level||m.level||1,mudou=!!troca[id]||!!troca.formula
     const hp=mudou&&!troca.fixo?.includes(id)?js(F(n)):m.hp,dmg=mudou?js(7+2.15*n):m.dmg,alvo={def:mudou?5+js(n*.9):d.def,mdef:mudou?4+js(n*.7):d.mdef,resist:{}}
-    const r=classes.map(c=>{const s=ficha(c,n),golpe=R.calculateDamage({[s.kind]:s.atk},alvo).total,dps=golpe*ritmo(c,n),toma=R.calculateDamage({[d.kind]:dmg*.82},s).total;return {ttk:hp*1.25/dps,pct:100*toma/s.hp}})
+    const r=classes.map(c=>{const s=ficha(c,n),golpe=R.calculateDamage({[s.kind]:s.atk},alvo).total,dps=golpe*ritmo(c,n),mix=d.ataque||{[d.kind]:100},el=Object.entries(mix).filter(([k])=>!['slash','pierce','blunt'].includes(k)).sort((a,b)=>b[1]-a[1])[0]?.[0],golpeM=r=>R.calculateDamage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,dmg*.82*pc/100])),{...s,resist:r},80).total;return {ttk:hp*1.25/dps,pct:100*golpeM({})/s.hp,certo:el?100*golpeM({[el]:34})/s.hp:null,errado:el?100*golpeM({[el]:-17})/s.hp:null,el}})
     const med=k=>r.reduce((a,x)=>a+x[k],0)/r.length
-    out.push({zona:z.name,id,nome:m.name,n,vida:js(hp*1.25),ttk:+med('ttk').toFixed(1),ttkMin:+Math.min(...r.map(x=>x.ttk)).toFixed(1),ttkMax:+Math.max(...r.map(x=>x.ttk)).toFixed(1),golpePct:+med('pct').toFixed(1)})}}
+    out.push({zona:z.name,id,nome:m.name,n,vida:js(hp*1.25),ttk:+med('ttk').toFixed(1),ttkMin:+Math.min(...r.map(x=>x.ttk)).toFixed(1),ttkMax:+Math.max(...r.map(x=>x.ttk)).toFixed(1),golpePct:+med('pct').toFixed(1),el:r[0].el,certo:r[0].el?+med('certo').toFixed(1):null,errado:r[0].el?+med('errado').toFixed(1):null})}}
   return out},{forcas,troca})
  await j.fechar();linhas.sort((a,b)=>a.n-b.n)
- for(const l of linhas)console.log(String(l.n).padStart(3),l.nome.padEnd(20),l.zona.padEnd(24),'vida',String(l.vida).padStart(6),'· cai em',String(l.ttk).padStart(5),'s ('+l.ttkMin+'–'+l.ttkMax+') · golpe tira',l.golpePct+'% da vida')
+ for(const l of linhas)console.log(String(l.n).padStart(3),l.nome.padEnd(20),l.zona.padEnd(24),'vida',String(l.vida).padStart(6),'· cai em',String(l.ttk).padStart(5),'s ('+l.ttkMin+'–'+l.ttkMax+') · golpe tira',l.golpePct+'% da vida'+(l.el?' · protegido de '+l.el+' '+l.certo+'% · conjunto oposto '+l.errado+'%':''))
 })().catch(e=>{console.error(e.message);process.exit(1)})

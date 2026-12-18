@@ -1038,6 +1038,22 @@ const baseReset=resetMob;
 resetMob=function(m){baseReset(m);if(m.cfg.front)Object.assign(m,{wind:null,bite:null,seq:0,nextSkill:0,returning:false})};
 function installCombat(){
  Object.assign(window.rupteryaRPG.monsterTypes,definitions);
+ // Elementos por hunt. ataque = de que é feito o golpe do monstro, em %; resist: positivo resiste, negativo é fraqueza, 100 é imune.
+ // Cada hunt pede uma proteção: veneno (Ratazanas, Bosque, Slimes, Muralhas), gelo (Slime Azul, Céu), sagrado e arcano (Olimpo), sombrio (Estige, Hades), fogo (Hades).
+ for(const [id,ataque,resist] of [
+  ['w_rat',{pierce:100},{fire:-15,poison:20}],['w_rat_gigante',{pierce:70,poison:30},{fire:-20,blunt:-10,poison:40}],
+  ['liz',{pierce:75,poison:25},{fire:-20,ice:-10,poison:40,pierce:10}],['kob',{slash:100},{fire:-15,ice:-15,poison:20}],
+  ['lance',{pierce:100},{}],['pal',{slash:100},{}],['hammer',{blunt:100},{}],
+  ['w_slime',{blunt:40,poison:60}],['w_slime_azul',{blunt:40,ice:60}],
+  ['w_harpy',{pierce:60,magic:40},{dark:-20,holy:25,magic:15}],['w_satyr',{pierce:60,holy:40},{dark:-25,holy:30}],['w_satyr3',{magic:60,holy:40},{dark:-25,holy:35,magic:20}],
+  ['w_skeleton',{slash:60,dark:40}],['w_skull',{poison:70,dark:30}],['w_watcher',{dark:100}],
+  ['w_orc',{blunt:60,dark:40},{holy:-25,dark:30,slash:-10}],['w_witch',{poison:60,dark:40},{holy:-30,dark:40,poison:40,fire:-15}],
+  ['w_golem',{blunt:75,ice:25},{ice:40,fire:-10,pierce:20,blunt:-20}],['w_satyr2',{pierce:50,ice:50},{ice:35,fire:-25}],['w_centaur',{pierce:65,ice:35},{ice:30,fire:-25}],
+  ['w_gargoyle',{blunt:70,poison:30},{poison:40,fire:-20,pierce:15,blunt:-15}],['w_gorgon1',{poison:100},{poison:60,fire:-30}],['w_cyclops',{blunt:80,poison:20},{poison:30,fire:-25}],
+  ['w_drake',{fire:100},{fire:60,ice:-30}],['w_imp',{fire:60,dark:40},{fire:40,dark:30,holy:-30,ice:-20}],['w_cerberus',{pierce:50,fire:50},{fire:40,dark:25,holy:-25,ice:-25}],
+  ['tiny',{blunt:60,fire:40}],['fly',{fire:100}],['blood',{slash:30,dark:70}]]){
+  const t=window.rupteryaRPG.monsterTypes[id];if(!t)throw Error('Elementos: monstro sem ficha '+id);t.ataque=ataque;if(resist)t.resist=resist
+ }
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
   if(Frontier.sheltered(p))return;if(!m?.cfg?.front)return damage(m,n);
@@ -1134,7 +1150,11 @@ function openGuide(i){
   const sc=Math.min(1.4,34/(a.height||43),39/(a.width||43));
   c.imageSmoothingEnabled=false;
   c.drawImage(im,0,0,u.w,u.h,Math.round(20-(a.ax??u.w/2)*sc),Math.round(38-(a.foot||u.h)*sc),Math.round(u.w*sc),Math.round(u.h*sc));
-  li.append(v,document.createTextNode(m.name));if(m.boss)li.className='ol-elite';$('ol-mobs').append(li)
+  li.append(v,document.createTextNode(m.name));if(m.boss)li.className='ol-elite';
+  // com o que o monstro bate e a que é fraco: é o que decide a armadura e a arma da caçada
+  const t=rupteryaRPG.monsterTypes[m.id],L=rupteryaRPG.labels,bate=Object.keys(t?.ataque||{}).filter(k=>!['slash','pierce','blunt'].includes(k)).map(k=>L[k]),fraco=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>L[k]),imune=Object.entries(t?.resist||{}).filter(([,x])=>x>=100).map(([k])=>L[k]);
+  const nota=document.createElement('small');nota.style.cssText='display:block;opacity:.8;font-size:11px;line-height:1.25';nota.textContent=['Bate: '+(bate.length?'físico + '+bate.join(' e '):'físico'),fraco.length&&'Fraco: '+fraco.join(', '),imune.length&&'Imune: '+imune.join(', ')].filter(Boolean).join(' · ');li.append(nota);
+  $('ol-mobs').append(li)
  }
  $('ol-region').textContent=z.area+' · Nv. '+z.level+' · '+z.spawns.length+' criaturas';
  $('ol-travel').textContent=i===1?'Caminhar até o portão sul  ›':'Viajar para '+z.name+'  ›';

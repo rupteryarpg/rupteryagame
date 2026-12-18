@@ -39,8 +39,8 @@ caso('golpe sem uso não causa dano; com uso causa o valor da ficha',async()=>{
  const u=await entrar(),c=alvo('liz');await ir(u,c);const g=await novo(c[0])
  await u.pacote({hits:[[c[0],g,50]]});assert.equal((await mob(c[0])).hp,null)
  await u.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
- // 22 de ataque, corte, defesa 7, fraqueza 10%: 22*100/107*1.1=22,6 de 91 de vida → 18 ou 19 das 73 unidades
- const hp=(await mob(c[0])).hp;assert(hp>=54&&hp<=55,'vida '+hp)
+ // 22 de ataque, corte, defesa 7, sem fraqueza a corte: 22*100/107=20,6 de 91 de vida → 16 ou 17 das 73 unidades
+ const hp=(await mob(c[0])).hp;assert(hp>=56&&hp<=57,'vida '+hp)
 })
 caso('magias liberam por nível: Q no 1, E no 5, R no 15 e F no 20',async()=>{
  for(const [nivel,tecla,recusa] of [[1,'q',false],[4,'e',true],[5,'e',false],[14,'r',true],[15,'r',false],[19,'f',true],[20,'f',false]]){
