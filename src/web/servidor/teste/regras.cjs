@@ -113,6 +113,19 @@ caso('vender só o que existe, pelo preço do servidor',async()=>{
  const [p,q]=await Promise.all([u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}),u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'})])
  assert(p.ok);assert.equal(q.erro,'mudou');assert.equal((await heroi(u,'glad')).gold,100000)
 })
+caso('mercado: anunciar cobra 2%, outro jogador compra, o vendedor recebe; cancelar devolve; não compra o próprio anúncio',async()=>{
+ const a=await entrar('glad',{gold:500,bag:['flauta-do-satiro','chifre-de-satiro']}),c=await entrar('arch',{gold:6000,bag:[]})
+ let r=await a.jogo('mercado_anunciar',{posicao:0,item:'flauta-do-satiro',preco:5000});assert.equal(r.heroi.gold,400);assert.deepEqual(r.heroi.bag,['chifre-de-satiro'])
+ const id=r.detalhe.ofertas[0][0];assert.deepEqual(r.detalhe.ofertas[0].slice(1,3),['flauta-do-satiro',5000]);assert.equal(r.detalhe.ofertas[0][4],true)
+ assert.equal((await a.jogo('mercado_comprar',{id})).erro,'oferta_propria');assert.equal((await a.jogo('mercado_receber',{})).erro,'nada_a_receber')
+ r=await c.jogo('mercado_comprar',{id});assert.equal(r.heroi.gold,1000);assert.deepEqual(r.heroi.bag,['flauta-do-satiro']);assert.equal(r.detalhe.ofertas.length,0)
+ assert.equal((await c.jogo('mercado_comprar',{id})).erro,'oferta_acabou')
+ r=await a.jogo('mercado_listar',{});assert.equal(Number(r.detalhe.receber),5000);r=await a.jogo('mercado_receber',{});assert.equal(r.heroi.gold,5400);assert.equal(Number(r.detalhe.receber),0)
+ r=await a.jogo('mercado_anunciar',{posicao:0,item:'chifre-de-satiro',preco:30});assert.equal(r.heroi.gold,5399);const id2=r.detalhe.ofertas[0][0]
+ assert.equal((await c.jogo('mercado_cancelar',{id:id2})).erro,'oferta_acabou');r=await a.jogo('mercado_cancelar',{id:id2});assert.deepEqual(r.heroi.bag,['chifre-de-satiro']);assert.equal(r.heroi.gold,5399)
+ assert.equal((await a.jogo('mercado_anunciar',{posicao:0,item:'chifre-de-satiro',preco:0})).erro,'preco_invalido')
+ assert.equal((await b.sql(`select count(*)::int n from ${P}mercado`))[0].n,2)
+})
 caso('morte custa XP acima do nível 10; a bênção reduz de 10% para 2% e é gasta; pode descer de nível',async()=>{
  // nível 20 pede 17 200 de XP: 10% = 1 720, 2% = 344
  const u=await entrar('glad',{level:20,xp:5000,gold:1000})

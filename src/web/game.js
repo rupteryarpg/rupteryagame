@@ -1172,7 +1172,7 @@ function install(){
  $('worldMap').after(b);Salas.install(b);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar a Elarion';back.onclick=()=>roadWalk();b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 151+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-bless" title="Com a bênção, a próxima morte custa 2% do XP do nível em vez de 10%"></button><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 151+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-bless" title="Com a bênção, a próxima morte custa 2% do XP do nível em vez de 10%"></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível nem Ferro Ritual, pelo preço de venda.
@@ -1183,6 +1183,35 @@ function install(){
  $('ol-bless').onclick=()=>{if(!window.RPWorld?.live()){notify('Entre no mundo online para receber a bênção.');return}
   $('ol-bless').disabled=true;RPWorld.doing('abencoar',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{p.bencao=true;const m='Bênção recebida: a próxima morte custa 2% do XP do nível.';log(m,'good');notify(m)}pintaBencao()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaBencao()})};
  window.RPVendaEspolio=()=>{pintaVenda();pintaBencao()};
+ // Mercado entre jogadores: anúncios de venda. Anunciar custa 2% do preço; quem vende recebe o ouro em "Receber".
+ const Mercado=(()=>{
+  let d,aba='comprar',dados={ofertas:[],receber:0},busca='',aviso='';
+  const fmt=n=>Number(n).toLocaleString('pt-BR'),it=id=>Armory.book.get(id);
+  const pede=async(op,corpo={})=>{if(!window.RPWorld?.live()){aviso='Entre no mundo online para usar o mercado.';pinta();return}
+   try{const a=await RPWorld.doing(op,corpo);if(a.erro)aviso=PROB[a.erro]||Armory.problem(a.erro);else{dados=a.detalhe;aviso=a.detalhe.comprou?it(a.detalhe.comprou).name+' comprado por '+fmt(a.detalhe.preco)+'.':a.detalhe.anunciou?'Anunciado por '+fmt(a.detalhe.preco)+' · taxa de '+fmt(a.detalhe.taxa)+'.':a.detalhe.cancelou?'Anúncio cancelado: o item voltou para a mochila.':a.detalhe.recebeu?'Você recebeu '+fmt(a.detalhe.recebeu)+' de ouro das vendas.':''}}catch{aviso='Sem resposta do servidor. Tente de novo.'}pinta()};
+  const PROB={oferta_acabou:'Esse anúncio não está mais disponível.',oferta_propria:'Esse anúncio é seu.',nao_negociavel:'Este item não pode ser negociado.',preco_invalido:'Preço inválido.',limite_de_anuncios:'Limite de 20 anúncios ativos.',nada_a_receber:'Nada a receber.',cheia:'Mochila cheia.',longe_da_vila:'O mercado só funciona em Elarion.'};
+  const linha=(i,texto,botao,fn,off)=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px;background:#0f171a;padding:4px 6px';const ic=Armory.icon(i);ic.style.flex='none';
+   const t=document.createElement('div');t.style.cssText='flex:1;min-width:0;font-size:12px;line-height:1.3';t.innerHTML='<b></b><br><span style="opacity:.8"></span>';t.querySelector('b').textContent=i.name;t.querySelector('span').textContent=texto;
+   r.append(ic,t);if(botao){const b=document.createElement('button');b.type='button';b.textContent=botao;b.disabled=!!off;b.onclick=fn;r.append(b)}return r};
+  function pinta(){if(!d)return;const L=d.querySelector('#mk-l');L.replaceChildren();
+   for(const b of d.querySelectorAll('[data-aba]'))b.setAttribute('aria-pressed',String(b.dataset.aba===aba));
+   d.querySelector('#mk-q').hidden=aba!=='comprar';d.querySelector('#mk-s').textContent=aviso;d.querySelector('#mk-o').textContent=fmt(p.gold)+' de ouro';
+   const rec=d.querySelector('#mk-r');rec.hidden=!(dados.receber>0);rec.textContent='Receber '+fmt(dados.receber)+' das vendas';
+   if(aba==='comprar'){const q=busca.trim().toLowerCase(),l=dados.ofertas.filter(o=>!o[4]&&it(o[1])&&(!q||it(o[1]).name.toLowerCase().includes(q)));
+    if(!l.length)L.textContent=dados.ofertas.some(o=>!o[4])?'Nenhum anúncio com esse nome.':'Ninguém anunciou nada ainda.';
+    for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro · '+o[3],'Comprar',()=>pede('mercado_comprar',{id:o[0]}),p.gold<o[2]))}
+   else if(aba==='vender'){const bolsa=rupteryaRPG.bag();if(!bolsa.length)L.textContent='Mochila vazia.';
+    bolsa.forEach((id,n)=>{const i=it(id);if(!i||i.echo||i.premium)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.style.width='84px';e.value=Math.max(1,(i.sellGold||1)*2);
+     const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:id,preco:v})};r.append(e,b);L.append(r)})}
+   else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro','Cancelar',()=>pede('mercado_cancelar',{id:o[0]})))}}
+  function abre(){if(!town(p)){notify('O mercado só funciona em Elarion.');return}
+   if(!d){d=document.createElement('dialog');d.id='rp-mercado';d.style.cssText='background:#111b1f;color:#e9e2cf;border:1px solid #b88a3e;border-radius:6px;padding:12px;width:min(460px,94vw);font:13px/1.4 system-ui';
+    d.innerHTML='<div style="display:flex;align-items:center;gap:6px"><b style="font-size:16px;flex:1">Mercado de Elarion</b><span id="mk-o" style="color:#ffca73"></span><button id="mk-x" aria-label="Fechar">×</button></div><div style="display:flex;gap:6px;margin:8px 0"><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></div><input id="mk-q" type="search" placeholder="Buscar item" style="width:100%;box-sizing:border-box;margin-bottom:6px"><div id="mk-l" style="display:grid;gap:4px;max-height:min(50vh,360px);overflow:auto"></div><p id="mk-s" role="status" style="min-height:18px;margin:8px 0 4px;color:#ffca73"></p><button id="mk-r" hidden></button><p style="margin:6px 0 0;opacity:.7;font-size:11px">Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</p>';
+    document.body.append(d);d.querySelector('#mk-x').onclick=()=>d.close();d.querySelector('#mk-q').oninput=e=>{busca=e.target.value;pinta()};d.querySelector('#mk-r').onclick=()=>pede('mercado_receber');
+    for(const b of d.querySelectorAll('[data-aba]'))b.onclick=()=>{aba=b.dataset.aba;aviso='';pinta()}}
+   aviso='';hideGuide();d.showModal();pinta();pede('mercado_listar')}
+  return {abre}})();
+ $('ol-market').onclick=()=>Mercado.abre();window.RPMercado=Mercado;
  $('ol-sell').onclick=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);if(!l.length)return;
   if(!window.RPWorld?.live()){notify('Entre no mundo online para vender o espólio.');return}
   $('ol-sell').disabled=true;RPWorld.doing('vender_espolio',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{const msg=l.length+(l.length>1?' itens vendidos':' item vendido')+' · +'+v.toLocaleString('pt-BR')+' de ouro';log(msg,'good');notify(msg)}pintaVenda()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaVenda()})};

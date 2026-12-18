@@ -19,6 +19,14 @@ create index if not exists cat_itens_fonte on rp_pixel_private.cat_itens(fonte) 
 create table if not exists rp_pixel_private.cat_criaturas(
   id text primary key, nivel int not null, xp int not null, ouro int not null, chefe boolean not null,
   unidades int not null, vida int not null, def int not null, mdef int not null, resist jsonb not null, eco boolean not null);
+-- Mercado entre jogadores: cada linha é um anúncio. Vendido ou cancelado, a linha fica como histórico.
+create table if not exists rp_pixel_private.mercado(id bigint generated always as identity primary key,
+  vendedor uuid not null references auth.users(id) on delete cascade, nome text not null, item text not null,
+  preco bigint not null check(preco between 1 and 100000000), criado timestamptz not null default now(),
+  vendido timestamptz, comprador uuid, recebido boolean not null default false);
+create index if not exists mercado_ativos on rp_pixel_private.mercado(item,preco) where vendido is null;
+alter table rp_pixel_private.mercado enable row level security;
+revoke all on rp_pixel_private.mercado from public,anon,authenticated,service_role;
 create table if not exists rp_pixel_private.cat_espolio(criatura text not null, item text not null, chance numeric not null, primary key(criatura,item));
 alter table rp_pixel_private.cat_espolio enable row level security;
 create table if not exists rp_pixel_private.cat_herois(
@@ -335,7 +343,7 @@ declare
   conta rp_pixel_private.world_accounts%rowtype; comb rp_pixel_private.combate%rowtype; a rp_pixel_private.players%rowtype;
   ch text; c jsonb; c0 jsonb; st jsonb; f jsonb; b jsonb; res jsonb:='{}'; premios jsonb:='[]'; premio jsonb; criticos jsonb:='[]'; recusas jsonb; g jsonb; x jsonb;
   mob rp_pixel_private.olimpo_spawns%rowtype; m rp_pixel_private.cat_criaturas%rowtype; i rp_pixel_private.cat_itens%rowtype;
-  aceito numeric; dano numeric; total numeric; golpe int; grau int; unidade jsonb:='{}'; quem uuid[]; acertou boolean:=false; falhou boolean:=false; material text; risco boolean; area int; passou numeric; vivo jsonb; seg numeric; perigo numeric;
+  aceito numeric; dano numeric; total numeric; golpe int; grau int; unidade jsonb:='{}'; quem uuid[]; acertou boolean:=false; falhou boolean:=false; material text; oferta rp_pixel_private.mercado%rowtype; risco boolean; area int; passou numeric; vivo jsonb; seg numeric; perigo numeric;
   n int; k text; marca text; erro text; detalhe jsonb:='{}'; na_vila boolean; poeira int:=0; ids int[]; carteira rp_pixel_private.star_wallets%rowtype;
 begin
   if me is null or sid_in is null or coalesce(auth.jwt()->>'is_anonymous','false')='true'
@@ -554,7 +562,7 @@ begin
     if n is null or n<0 or i.id is null or i.id is distinct from payload->>'item' then erro:='mudou'; end if;
   end if;
   if erro is null and op in('equipar','retirar','auto_equipar','forjar') and agora-coalesce((st->>'luta')::numeric,0)<2 then erro:='em_combate'; end if;
-  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar','recomecar','encantar','abencoar') and not na_vila then erro:='longe_da_vila'; end if;
+  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar','recomecar','encantar','abencoar','mercado_listar','mercado_anunciar','mercado_comprar','mercado_cancelar','mercado_receber') and not na_vila then erro:='longe_da_vila'; end if;
   if erro is not null then null;
   elsif op='equipar' then
     erro:=rp_pixel_private.motivo(i,ch,(c->>'level')::int,b->'eq');
@@ -628,6 +636,55 @@ begin
     if (c->>'pots')::int<1 then erro:='sem_pocao'; else c:=c||jsonb_build_object('pots',(c->>'pots')::int-1); end if;
   elsif op='descansar' then
     if not na_vila or not exists(select from rp_town.houses where occupant=me) then erro:='sem_casa'; else st:=st||jsonb_build_object('mp',f->'mp'); end if;
+  elsif op in('mercado_listar','mercado_anunciar','mercado_comprar','mercado_cancelar','mercado_receber') then
+    -- Mercado entre jogadores (só na vila). Anunciar custa 2% do preço, pago na hora e sem devolução. Quem vende recebe o ouro em `mercado_receber`.
+    if op='mercado_anunciar' then
+      x:=b->'bolsa'->n; select * into i from rp_pixel_private.cat_itens where id=x->>0;
+      total:=floor((payload->>'preco')::numeric); golpe:=greatest(1,ceil(coalesce(total,0)*.02));
+      if n is null or n<0 or i.id is null or i.id is distinct from payload->>'item' then erro:='mudou';
+      elsif i.eco or i.premium or x->>1 is not null then erro:='nao_negociavel';
+      elsif total is null or total<1 or total>100000000 then erro:='preco_invalido';
+      elsif (select count(*) from rp_pixel_private.mercado o where o.vendedor=me and o.vendido is null)>=20 then erro:='limite_de_anuncios';
+      elsif (c->>'gold')::bigint<golpe then erro:='sem_ouro';
+      else
+        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n);c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-golpe);
+        insert into rp_pixel_private.mercado(vendedor,nome,item,preco) values(me,left(coalesce(nullif(conta.data->>'nick',''),'Aventureiro'),24),i.id,total::bigint);
+        detalhe:=jsonb_build_object('anunciou',i.id,'preco',total,'taxa',golpe);
+      end if;
+    elsif op='mercado_comprar' then
+      select * into oferta from rp_pixel_private.mercado o where o.id=(payload->>'id')::bigint and o.vendido is null for update;
+      if oferta.id is null then erro:='oferta_acabou';
+      elsif oferta.vendedor=me then erro:='oferta_propria';
+      elsif (c->>'gold')::bigint<oferta.preco then erro:='sem_ouro';
+      elsif jsonb_array_length(b->'bolsa')>=(f->>'espacos')::int then erro:='cheia';
+      else
+        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,null)));c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-oferta.preco);
+        update rp_pixel_private.mercado o set vendido=clock_timestamp(),comprador=me where o.id=oferta.id;
+        detalhe:=jsonb_build_object('comprou',oferta.item,'preco',oferta.preco,'oferta',oferta.id);
+      end if;
+    elsif op='mercado_cancelar' then
+      -- Cancelar devolve o item; a linha fica no histórico, marcada como retirada pelo próprio vendedor.
+      select * into oferta from rp_pixel_private.mercado o where o.id=(payload->>'id')::bigint and o.vendedor=me and o.vendido is null for update;
+      if oferta.id is null then erro:='oferta_acabou';
+      elsif jsonb_array_length(b->'bolsa')>=(f->>'espacos')::int then erro:='cheia';
+      else
+        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,null)));
+        update rp_pixel_private.mercado o set vendido=clock_timestamp(),comprador=me,recebido=true where o.id=oferta.id;
+        detalhe:=jsonb_build_object('cancelou',oferta.item,'oferta',oferta.id);
+      end if;
+    elsif op='mercado_receber' then
+      select coalesce(sum(o.preco),0) into total from rp_pixel_private.mercado o where o.vendedor=me and o.vendido is not null and not o.recebido;
+      if total<=0 then erro:='nada_a_receber'; else
+        update rp_pixel_private.mercado o set recebido=true where o.vendedor=me and o.vendido is not null and not o.recebido;
+        c:=c||jsonb_build_object('gold',least(1000000000,(c->>'gold')::bigint+total::bigint));detalhe:=jsonb_build_object('recebeu',total);
+      end if;
+    end if;
+    if erro is null then
+      detalhe:=coalesce(detalhe,'{}')||jsonb_build_object(
+        'ofertas',(select coalesce(jsonb_agg(jsonb_build_array(o.id,o.item,o.preco,o.nome,o.vendedor=me) order by o.item,o.preco,o.id),'[]')
+          from (select * from rp_pixel_private.mercado q where q.vendido is null order by q.criado desc limit 300) o),
+        'receber',(select coalesce(sum(o.preco),0) from rp_pixel_private.mercado o where o.vendedor=me and o.vendido is not null and not o.recebido));
+    end if;
   elsif op='encantar' then
     -- Encantamento temporário: por 4 horas o espaço ganha um elemento. Na arma, +10% do golpe como esse elemento; em escudo, capacete, armadura
     -- e calça, +5% de proteção a ele (a proteção é aplicada no jogo). Custa 10 espólios da hunt do elemento e 100 + 30 × nível da peça em ouro.
@@ -730,5 +787,5 @@ revoke all on function rp_pixel_private.inteiro(text,bigint,bigint,bigint),rp_pi
   rp_pixel_private.jogo_command(text,jsonb),public.rp_jogo(text,jsonb) from public,anon,authenticated,service_role;
 grant execute on function rp_pixel_private.jogo_command(text,jsonb),public.rp_jogo(text,jsonb) to authenticated;
 revoke all on rp_pixel_private.copia_antes_da_autoridade,rp_pixel_private.cat_itens,rp_pixel_private.cat_criaturas,rp_pixel_private.cat_herois,
-  rp_pixel_private.cat_habilidades,rp_pixel_private.cat_areas,rp_pixel_private.cat_espolio,rp_pixel_private.combate,rp_pixel_private.livro_razao,rp_pixel_private.ritmo from public,anon,authenticated,service_role;
+  rp_pixel_private.cat_habilidades,rp_pixel_private.cat_areas,rp_pixel_private.cat_espolio,rp_pixel_private.mercado,rp_pixel_private.combate,rp_pixel_private.livro_razao,rp_pixel_private.ritmo from public,anon,authenticated,service_role;
 commit;
