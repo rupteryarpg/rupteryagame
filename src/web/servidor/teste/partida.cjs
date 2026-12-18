@@ -234,8 +234,8 @@ caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, mor
  const k0=await p.evaluate(()=>p.kills);await p.evaluate(()=>{p.hp=p.maxhp;RHUNT.ligar()});await ate(n=>p.kills>n,k0,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual('arch')
  for(const [id,tipos,elite] of [[7,'w_slime,w_slime_azul',true]]){
   await p.evaluate(i=>Frontier.go(i),id);await zona(id);await p.waitForTimeout(400)
-  const z=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,fracoElite:ms.filter(m=>m.cfg.elite&&(m.cfg.level||99)<10).length}})
-  assert.deepEqual(z,{tipos,n:36,fracoElite:0})
+  const z=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,fracoElite:ms.filter(m=>m.cfg.elite&&(m.cfg.level||99)<10).length,volta:z.links.some(l=>l[2]==='inicial')}})
+  assert.deepEqual(z,{tipos,n:36,fracoElite:0,volta:true})
  }
  const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
