@@ -21,7 +21,12 @@ function emit(sheet,x,y,scale=1,options={}){
  if(fx.length>=120)fx.shift();
  fx.push({sheet,x,y,scale,duration,start,until:start+(options.life||duration),layer:options.floor?'floor':'air',...options})
 }
+// corte [x,y,ângulo]: só desenha à frente desse ponto. A flecha sai do arco sem atravessar quem atirou.
 function drawPx(c,e,now){
+ if(!e.corte)return pintaPx(c,e,now);
+ const [x,y,a]=e.corte;c.save();c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.rect(0,-900,3000,1800);c.restore();c.clip();pintaPx(c,e,now);c.restore()
+}
+function pintaPx(c,e,now){
  if(now<e.start||now>=e.until||e.follow?.dead||(e.local&&e.follow!==p))return;
  if(e.desenha){c.save();if(e.alfa)c.globalAlpha*=e.alfa;e.desenha(c,e,now);c.restore();return}
  const t=(now-e.start)/e.duration,n=OL.magic[e.sheet].n,f=(e.ritmo?Math.floor((now-e.start)*1000/e.ritmo)+(e.fase||0):Math.floor(t*n))%n;

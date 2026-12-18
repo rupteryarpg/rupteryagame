@@ -181,7 +181,7 @@ function cast(k){
  if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
  if(id==='clerig'){RPClerig.cast(k,m);log(s.name+' utilizada.','good');return true}
  if(mago(id)){const v=m&&D(p,m)<=aimRange?unit(p,m):null;RPMagos.cast(k,m,v&&(v.dx||v.dy)?v:p.facing&&(p.facing.dx||p.facing.dy)?p.facing:{dx:p.flip?-1:1,dy:0});log(s.name+' utilizada.','good');return true}
- if(k!=='e'||id==='dwarf')action(p,id==='arch'&&k==='f'?'alto':'attack',id==='arch'?.5:.46);
+ if(k!=='e'||id==='dwarf')action(p,id==='arch'&&k==='f'?'alto':'attack',id==='arch'?k==='f'?.45:.5:.46);
  RPFull.play(p,k);
  if(id==='dwarf'){if(k==='q')martelo(o,d);else if(k==='e')pedregulho(o,at);else if(k==='r')fornalha(o);else erupcao(o)}
  else if(s===taunt)shout(o);
@@ -196,27 +196,38 @@ function cast(k){
   if(k==='e'){
    dash(p,-d.dx,-d.dy,2);guard(1.2);action(p,'salto',.4);RPArte.arch.e(o,d)
   }else if(k==='f'){
-   const s=Math.abs(at.x-o.x)>4?Math.sign(at.x-o.x):p.flip?-1:1;
+   // A salva sobe do arco quando a corda solta (pose alto) e a chuva cai depois dela.
+   const s=Math.abs(at.x-o.x)>4?Math.sign(at.x-o.x):p.flip?-1:1,sol=RPArte.arch.solta(.45,'alto');
+   later(sol,()=>RPArte.arch.sobe(p));
    for(let j=0;j<3;j++){
     for(let n=0;n<9;n++){
      const a=n*2.4+j,r=20*Math.sqrt(n);
      const x=at.x+r*Math.cos(a),y=at.y+r*Math.sin(a);
-     if((n+j)%3)RPArte.arch.chuva(x,y,.1+j*.36+n*.014,s)
+     if((n+j)%3)RPArte.arch.chuva(x,y,sol+.1+j*.36+n*.014,s)
     }
-    later(.45+j*.36,()=>area(at,v=>radius(at,v,2),1.2))
+    later(sol+.45+j*.36,()=>area(at,v=>radius(at,v,2),1.2))
    }
   }else{
-   const ang=Math.atan2(at.y-o.y,at.x-o.x),fan=k==='r',r=fan?6:7;if(fan)RPArte.arch.folhas(o,d);
-   for(let j=fan?-2:0;j<=(fan?2:0);j++){
-    const a=ang+j*.26,dx=Math.cos(a),dy=Math.sin(a),len=r/Math.max(Math.abs(dx),Math.abs(dy));
-    let l=0;for(let n=.25;n<=len+.01;n+=.25){if(!walkable(o.gx+Math.round(dx*n),o.gy+Math.round(dy*n)))break;l=n}
-    RPArte.arch.tiro(o,{x:o.x+dx*l*32,y:o.y+dy*l*32},l*.058,!fan)
-   }
-   const seen=new Set();
-   for(let j=1;j<=r;j++)later(j*.058/Math.max(Math.abs(Math.cos(ang)),Math.abs(Math.sin(ang))),()=>area(o,v=>{
-    const x=v.gx-o.gx,y=v.gy-o.gy,along=x*Math.cos(ang)+y*Math.sin(ang),side=Math.abs(x*Math.sin(ang)-y*Math.cos(ang));
-    return D(o,v)===j&&along>0&&side<=(fan?along*.58+.2:.55)
-   },fan?1.75:1.95,0,seen))
+   // Q e R: tudo acontece quando a corda solta, a partir de onde o elfo está nessa hora; as flechas saem da ponta do arco.
+   const fan=k==='r',r=fan?6:7,alvo=m;
+   later(RPArte.arch.solta(.5),()=>{
+    const o=point(p),mira=valid(alvo)?point(alvo):at,ang=Math.atan2(mira.y-o.y,mira.x-o.x);
+    face(p,mira.x-p.x,mira.y-p.y);// se andou e o alvo ficou do outro lado, o arco vira junto
+    const bo=RPArte.arch.boca(p),alto=bo.y-p.y;
+    if(fan)RPArte.arch.folhas(bo,{dx:Math.cos(ang),dy:Math.sin(ang)});
+    for(let j=fan?-2:0;j<=(fan?2:0);j++){
+     const a=ang+j*.26,dx=Math.cos(a),dy=Math.sin(a),len=r/Math.max(Math.abs(dx),Math.abs(dy));
+     let l=0;for(let n=.25;n<=len+.01;n+=.25){if(!walkable(o.gx+Math.round(dx*n),o.gy+Math.round(dy*n)))break;l=n}
+     // termina na altura do arco, sobre a última casa livre; sem espaço à frente, não desenha
+     const fim={x:o.x+dx*l*32,y:o.y+dy*l*32+alto},vai=(fim.x-bo.x)*dx+(fim.y-bo.y)*dy;
+     if(vai>6)RPArte.arch.tiro(bo,fim,vai*.058/32,!fan)
+    }
+    const seen=new Set();
+    for(let j=1;j<=r;j++)later(j*.058/Math.max(Math.abs(Math.cos(ang)),Math.abs(Math.sin(ang))),()=>area(o,v=>{
+     const x=v.gx-o.gx,y=v.gy-o.gy,along=x*Math.cos(ang)+y*Math.sin(ang),side=Math.abs(x*Math.sin(ang)-y*Math.cos(ang));
+     return D(o,v)===j&&along>0&&side<=(fan?along*.58+.2:.55)
+    },fan?1.75:1.95,0,seen))
+   })
   }
  }else if(k==='q'){
   RPArte[id].q(p,d);
@@ -443,10 +454,17 @@ function remote(k,o){
   const c=center(Math.floor(o.x/32),Math.floor(o.y/32));return G.cent.f([1,2,3,4].map(i=>center(c.gx+d.dx*i,c.gy+d.dy*i)),d)
  }
  if(o.id==='arch'){
-  const A=RPArte.arch,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},s=d.dx||(o.flip?-1:1),ang=Math.atan2(d.dy,d.dx);
+  // Outro arqueiro: a pose dele dura .45 s (world-online.js); a flecha sai do arco dele quando a corda solta, de onde ele estiver.
+  const A=RPArte.arch,G=RPArte,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},s=d.dx||(o.flip?-1:1),ang=Math.atan2(d.dy,d.dx);
+  const agora=()=>o.ref?{x:o.ref.rx,y:o.ref.ry,flip:o.ref.flip}:o;
   if(k==='e')return A.e({x:o.x-d.dx*64,y:o.y-d.dy*64},d);
-  if(k==='f'){for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(o.x+d.dx*128+r*Math.cos(a),o.y+d.dy*128+r*Math.sin(a),.1+j*.36+n*.014,s)}return}
-  if(k==='r')A.folhas(o,d);const fan=k==='r';for(let j=fan?-2:0;j<=(fan?2:0);j++){const a=ang+j*.26;A.tiro(o,{x:o.x+Math.cos(a)*170,y:o.y+Math.sin(a)*170},.32,k==='q')}return
+  if(k==='f'){const sol=A.solta(.45,'alto');G.depois(sol,()=>A.sobe(agora()));for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(o.x+d.dx*128+r*Math.cos(a),o.y+d.dy*128+r*Math.sin(a),sol+.1+j*.36+n*.014,s)}return}
+  return G.depois(A.solta(.45),()=>{
+   const b=A.boca(agora());
+   if(k==='a')return A.flecha(b,{x:b.x+Math.cos(ang)*170,y:b.y+Math.sin(ang)*170},.5);
+   if(k==='r')A.folhas(b,d);
+   const fan=k==='r';for(let j=fan?-2:0;j<=(fan?2:0);j++){const a=ang+j*.26;A.tiro(b,{x:b.x+Math.cos(a)*170,y:b.y+Math.sin(a)*170},.31,k==='q')}
+  })
  }
  fx(k==='f'?'quake':k==='r'?'shield':o.id==='dwarf'?'smash':'cut',o,.52,{tone,theta})
 }

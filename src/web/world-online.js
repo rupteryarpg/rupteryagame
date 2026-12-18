@@ -39,7 +39,7 @@ function glide(o,now){
 function cue(o,c,now){
  o.animUntil=now+440;o.gesto=c.gesture?.k;const g=c.gesture,seen={...o,gesture:g,x:o.rx,y:o.ry};
  RPFull.notePeer?.(seen);
- window.RPClassFX?.cast(g.k,{id:o.class_id,x:o.rx,y:o.ry,flip:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},null)
+ window.RPClassFX?.cast(g.k,{id:o.class_id,ref:o,x:o.rx,y:o.ry,flip:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},null)
 }
 
 const URL='https://kbyxdrogqqskjpmlxrgl.supabase.co',KEY="sb_publishable_VLhB4nn_-bN_CQxlWDsj3w_gbM5ic1n";

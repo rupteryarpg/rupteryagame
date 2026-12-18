@@ -42,9 +42,8 @@ def attack():
     A(F(**P,**mira(.5),flecha=True,ux=-.6,hx=.8,cabelo=-.5))                    # puxa
     A(F(**P,**mira(1),flecha=True,ux=-1,hx=1,cabelo=-1))                        # corda cheia
     A(F(**P,**mira(1),flecha=True,ux=-1,hx=1,cabelo=-1,eye='open'))
-    def solta(a,P_):                                                            # rastro da flecha saindo
-        for k in range(9):pf(a,24+k*2,-27,'W' if k<5 else 'w')
-    A(F(**P,arco=(15,-27),ang=0,mao=(-3,-27),baixo=False,ux=0,hx=.6,cabelo=1.2,fx=solta))
+    # a corda soltou: a flecha que sai daqui é a do jogo (pvfx-fx.js → arch.boca), não um desenho do quadro
+    A(F(**P,arco=(15,-27),ang=0,mao=(-3,-27),baixo=False,ux=0,hx=.6,cabelo=1.2))
     A(F(**P,arco=(14,-27),ang=3,mao=(-2,-26),baixo=False,ux=0,cabelo=.6))
     A(F(bob=1,arco=(11,-23),ang=6,mao=(2,-21)))
     return o
@@ -55,9 +54,7 @@ def alto():                                                                     
     A(F(**P,**mira(.55,an,g,12),flecha=True,ux=-1,hx=-1,hy=-1,cabelo=.8))
     A(F(**P,**mira(1,an,g,12),flecha=True,ux=-1.5,hx=-1.5,hy=-1,cabelo=1.4,bob=1))
     A(F(**P,**mira(1,an,g,12),flecha=True,ux=-1.5,hx=-1.5,hy=-1,cabelo=1.4,bob=1))
-    def solta(a,P_):
-        for k in range(8):pf(a,17+k*1.3,-45-k*1.7,'W' if k<4 else 'w')
-    A(F(**P,arco=(10,-35),ang=an,mao=(0,-25),baixo=False,ux=-.5,hx=-1,hy=-1,cabelo=-.6,fx=solta))
+    A(F(**P,arco=(10,-35),ang=an,mao=(0,-25),baixo=False,ux=-.5,hx=-1,hy=-1,cabelo=-.6))
     A(F(**P,arco=(10,-34),ang=an+6,mao=(1,-24),baixo=False,hx=-.6,hy=-.5,cabelo=-.3))
     A(F(bob=1,arco=(11,-25),ang=-8,mao=(3,-21)))
     return o

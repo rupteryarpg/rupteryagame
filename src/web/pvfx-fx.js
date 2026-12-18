@@ -107,13 +107,30 @@ const dwarf={
 };
 
 // ───────────── Arqueiro ─────────────
+// A flecha do elfo (sprites-arch.js → archArco, medida em arte/arqueiro/exporta.py).
+const flechaArco=new Image();flechaArco.src=archArco.flecha.src;flechaArco.decode?.().catch(()=>{});
 const arch={
  toque(x,y,k=1,s=1){toca('arq-crava',x,y,1,{flip:s<0})},
- tiro(a,b,t,forte,delay=0){window.RPOlympFX.emit(forte?'arq-lamina':'arq-flecha',a.x,a.y-18,forte?1.15:1.5,{to:{x:b.x,y:b.y-18},duration:t,life:t,delay,ritmo:forte?60:40,angle:Math.atan2(b.y-a.y,b.x-a.x)});if(forte)toca('arq-corte',b.x,b.y-18,1.15,{delay:delay+t,flip:b.x<a.x})},
+ // Ponta da flecha encaixada no arco, no último quadro de corda cheia da pose. A flecha do jogo nasce aqui.
+ boca(o,pose='attack'){const b=archArco[pose],z=RAW.arch.scale;return {x:o.x+lado(o)*b.x*z,y:o.y+b.y*z}},
+ // Quanto da pose passa até a corda soltar.
+ solta:(dur,pose='attack')=>dur*archArco[pose].solta,
+ // A mesma flecha que estava no arco, com a ponta em (0,0) virada para +x e no tamanho do elfo.
+ pinta(c){if(!flechaArco.naturalWidth)return;const f=archArco.flecha,z=RAW.arch.scale;c.imageSmoothingEnabled=false;c.drawImage(flechaArco,-f.x*z,-f.y*z,f.w*z,f.h*z)},
+ flecha(a,b,t,delay=0,some=0){
+  const ang=Math.atan2(b.y-a.y,b.x-a.x);
+  window.RPOlympFX.emit('arq-flecha',a.x,a.y,1,{duration:t,life:t,delay,desenha(c,e,now){
+   const k=Math.min(1,(now-e.start)/t);if(some&&k>1-some)c.globalAlpha*=(1-k)/some;
+   c.translate(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k);c.rotate(ang);arch.pinta(c)}})
+ },
+ // Q e R: o efeito corre da boca do arco (a) até b e nada dele aparece atrás do arco.
+ tiro(a,b,t,forte,delay=0){const ang=Math.atan2(b.y-a.y,b.x-a.x);window.RPOlympFX.emit(forte?'arq-lamina':'arq-flecha',a.x,a.y,forte?1.15:1.5,{to:b,duration:t,life:t,delay,ritmo:forte?60:40,angle:ang,corte:[a.x,a.y,ang]});if(forte)toca('arq-corte',b.x,b.y,1.15,{delay:delay+t,flip:b.x<a.x})},
+ // F: três flechas sobem do arco apontado para o céu. A chuva cai depois.
+ sobe(o){const b=arch.boca(o,'alto'),s=lado(o),a0=archArco.alto.ang*Math.PI/180;[-.09,0,.1].forEach((d,i)=>{const a=a0+d;arch.flecha(b,{x:b.x+Math.cos(a)*s*190,y:b.y+Math.sin(a)*190},.24,i*.035,.35)})},
  e(o,d){toca('arq-vento',o.x,o.y-14,1.2,gira(d))},
  // As flechas vêm do lado do arqueiro.
  chuva(x,y,delay,s=1){const a=Math.atan2(116,46*s);window.RPOlympFX.emit('arq-flecha',x-46*s,y-116,1.4,{to:{x,y},duration:.26,life:.26,delay,angle:a});toca('arq-crava',x,y,1,{delay:delay+.26,ate:6,angle:a})},
- folhas(o,d){toca('arq-folhas',o.x+d.dx*10,o.y-18+d.dy*8,1.5,{...gira(d),de:3,vel:1.5})}
+ folhas(b,d){toca('arq-folhas',b.x+d.dx*10,b.y+d.dy*8,1.5,{...gira(d),de:3,vel:1.5})}
 };
 
 // ───────────── Clériga ─────────────

@@ -202,8 +202,11 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  await p.evaluate(()=>{place(p,32,24);Frontier.go(12)});await zona(12);await p.waitForTimeout(500)
  const longe=await p.evaluate(async()=>{
   const m=monsters.filter(m=>!m.passive&&!m.dead&&!m.elite).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0],q=nearestFree(p,{gx:m.gx-5,gy:m.gy,x:(m.gx-5)*32+16,y:m.gy*32+16})
-  place(p,q.gx,q.gy);pick(m,true);const d=tileDistance(p,m),vida=m.hp;p.nextAtk=0;attack();const acao=p.action;await new Promise(ok=>setTimeout(ok,900));return {d,acao,feriu:m.hp<vida||m.dead}})
+  // a flecha tem de nascer na ponta do arco (medida na arte, sprites-arch.js) e no quadro em que a corda solta
+  const antes=projectile;let tiro=null;projectile=function(alvo,...r){const v=antes.call(this,alvo,...r),s=shots[shots.length-1],b=archArco.attack,z=RAW.arch.scale,lado=p.flip?-1:1;tiro={dx:s.x-p.x-lado*b.x*z,dy:s.y-p.y-b.y*z,atraso:worldTime-p.actionStart-p.actionDur*b.solta,lado:lado===Math.sign(alvo.x-p.x||lado)};return v}
+  place(p,q.gx,q.gy);pick(m,true);const d=tileDistance(p,m),vida=m.hp;p.nextAtk=0;attack();const acao=p.action;await new Promise(ok=>setTimeout(ok,900));projectile=antes;return {d,acao,feriu:m.hp<vida||m.dead,tiro}})
  assert(longe.d>=3&&longe.acao==='attack'&&longe.feriu,'tiro de longe '+JSON.stringify(longe))
+ const t=longe.tiro;assert(t&&Math.abs(t.dx)<1.5&&Math.abs(t.dy)<1.5&&t.atraso>=-.001&&t.atraso<.07&&t.lado,'a flecha sai do arco '+JSON.stringify(t))
  await p.evaluate(()=>RHUNT.ligar());await ate(()=>p.kills>=1,null,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual('arch')
  const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
  // poses próprias: salva para o céu no F e salto no E (só a pose; o nível é do servidor)
