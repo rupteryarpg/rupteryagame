@@ -1158,7 +1158,7 @@ function openGuide(i){
   const b=document.createElement('button');b.type='button';b.dataset.guide=j;
   b.setAttribute('aria-pressed',String(index===j));
   b.innerHTML='<img alt=""><span><strong>'+g.n+'</strong><small>'+g.floors.map(v=>special[v].name).join(' · ')+'</small></span>';
-  b.firstChild.src=portrait(j,j===index?'Smile':'Talk');
+  b.firstChild.src=portrait(j,j===index?'Smile':'Talk');b.firstChild.classList.toggle('ol-virado',j===0&&j===index); // o retrato sorrindo do Aldren foi desenhado olhando para o outro lado; aqui ele é espelhado para seguir os demais
   b.onclick=()=>openGuide(g.floors[0]);$('ol-guides').append(b)
  });
  $('ol-face').src=portrait(index,'Talk');

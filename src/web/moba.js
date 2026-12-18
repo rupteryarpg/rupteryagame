@@ -25,7 +25,9 @@ function portrait(c,out){
  if(!RPFull.enabled(c.id))return;
  const id=c.id==='mage'&&costumes.mage==='skel'?'skel':c.id;const im=imgs[id]?.idle;if(!im?.naturalWidth)return;
  const [x,y,z]=RAW[id]?.portrait||(c.id==='glad'?[43,45,26]:c.id==='dwarf'?[48,20,34]:[36,17,29]);
- cx.imageSmoothingEnabled=false;cx.drawImage(im,x,y,z,z,0,0,out.width,out.height)
+ // Padrão dos retratos: todos olham para a direita. Mago e anão foram desenhados olhando para a esquerda, então são espelhados.
+ cx.imageSmoothingEnabled=false;cx.save();if(id==='mage'||id==='skel'||id==='dwarf'){cx.translate(out.width,0);cx.scale(-1,1)}
+ cx.drawImage(im,x,y,z,z,0,0,out.width,out.height);cx.restore()
 }
 function framed(c,cls){const f=make('div','rp-frame '+(cls||''));f.style.setProperty('--rp-accent',classColors[c.id]||'#c3a16d');const ca=canvas(64);f.append(ca);portrait(c,ca);return f;}
 function icon(c,k){const arte=window.RPArte?.tecla(c.id,k);if(arte){arte.className='rp-glyph';return arte}if(c.id==='sam'&&k!=='h'&&typeof samIcon==='function'){const ca=samIcon(k);ca.className='rp-glyph';return ca;}

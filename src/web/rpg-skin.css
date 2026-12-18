@@ -190,3 +190,4 @@ html body #ol-guide #ol-dest button,html body #ol-guide #ol-guides button{overfl
  html body #ol-guide #ol-dest button{padding:0 0 2px;border-width:10px;border-image-width:10px}
  html body #rp-mercado header small{font-size:14px}
 }
+html body #ol-guide img.ol-virado{transform:scaleX(-1)}
