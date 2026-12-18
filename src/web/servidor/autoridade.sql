@@ -72,7 +72,7 @@ language sql immutable set search_path to '' as $$
 $$;
 
 create or replace function rp_pixel_private.proximo_nivel(nivel int) returns int
-language sql immutable set search_path to '' as $$ select 100+(nivel-1)*55 $$;
+language sql immutable set search_path to '' as $$ select 50*nivel*nivel-150*nivel+200 $$;
 
 -- Mochila e equipamento em pares [item, marca]. A marca é a identidade do exemplar trabalhado com Poeira Estelar.
 create or replace function rp_pixel_private.abrir_bolsa(c jsonb,heroi text,nivel int) returns jsonb
