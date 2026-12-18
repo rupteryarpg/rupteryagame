@@ -39,8 +39,8 @@ caso('golpe sem uso não causa dano; com uso causa o valor da ficha',async()=>{
  const u=await entrar(),c=alvo('liz');await ir(u,c);const g=await novo(c[0])
  await u.pacote({hits:[[c[0],g,50]]});assert.equal((await mob(c[0])).hp,null)
  await u.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
- // 22 de ataque, corte, defesa 9, fraqueza 10%: 22*100/109*1.1=22,2 de 94 de vida → 17 ou 18 das 75 unidades
- const hp=(await mob(c[0])).hp;assert(hp>=56&&hp<=58,'vida '+hp)
+ // 22 de ataque, corte, defesa 7, fraqueza 10%: 22*100/107*1.1=22,6 de 91 de vida → 18 ou 19 das 73 unidades
+ const hp=(await mob(c[0])).hp;assert(hp>=54&&hp<=55,'vida '+hp)
 })
 caso('magias liberam por nível: Q no 1, E no 5, R no 15 e F no 20',async()=>{
  for(const [nivel,tecla,recusa] of [[1,'q',false],[4,'e',true],[5,'e',false],[14,'r',true],[15,'r',false],[19,'f',true],[20,'f',false]]){
@@ -80,12 +80,12 @@ caso('longe demais não acerta',async()=>{
 })
 async function abater(u,c){const g=await novo(c[0]);await b.sql(`update ${P}olimpo_spawns set hp=1,x=null,y=null where i=$1`,[c[0]]);await b.passar(u,30);return {g,r:await u.pacote({usos:[['q',0],['a',0]],hits:[[c[0],g,1]]})}}
 caso('abate paga XP, ouro e nível uma vez',async()=>{
- const u=await entrar(),c=alvo('kob');await ir(u,c);const {g,r}=await abater(u,c)
+ // Lizardman nível 2 vale 44 de XP; o Kobold nível 8 vale 110 e, na série, 114: passa dos 100 do primeiro nível.
+ const u=await entrar(),c=alvo('liz');await ir(u,c);const {g,r}=await abater(u,c)
  assert.equal(r.premios.length,1);const p=r.premios[0]
- assert.equal(p.xp,48);assert(p.ouro>=2&&p.ouro<=4,'ouro '+p.ouro);assert.equal(r.heroi.xp,48);assert.equal(r.heroi.kills,1)
+ assert.equal(p.xp,44);assert(p.ouro>=2&&p.ouro<=5,'ouro '+p.ouro);assert.equal(r.heroi.xp,44);assert.equal(r.heroi.kills,1);assert.equal(r.heroi.level,1)
  const r2=await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});assert.equal(r2.premios.length,0);assert.equal((await heroi(u,'glad')).kills,1)
- const l=alvo('liz');await ir(u,l);const r3=(await abater(u,l)).r;assert.equal(r3.heroi.level,1);assert.equal(r3.premios[0].serie,2);assert.equal(r3.premios[0].xp,35)
- const k2=b.criaturas.filter(c=>c[1]==='kob')[1];await ir(u,k2);const r4=(await abater(u,k2)).r
+ const k=alvo('kob');await ir(u,k);const r4=(await abater(u,k)).r;assert.equal(r4.premios[0].serie,2);assert.equal(r4.premios[0].xp,114)
  assert.equal(r4.premios[0].niveis,1);assert.equal(r4.heroi.level,2);assert.equal(r4.heroi.pots,6);assert.equal(r4.ficha.atk,25)
 })
 caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
@@ -96,8 +96,8 @@ caso('party divide e cada um recebe no próprio personagem',async()=>{
  const u=await entrar(),v=await entrar('arch'),c=alvo('kob');await ir(u,c);await ir(v,c)
  const g=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id
  await b.sql(`insert into ${P}party_members(user_id,party_id) values($1,$3),($2,$3)`,[u.id,v.id,g])
- const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,24)
- const s=await v.sync();assert.equal(s.premios[0].xp,24);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
+ const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,55)
+ const s=await v.sync();assert.equal(s.premios[0].xp,55);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
 caso('loja cobra, confere vila, nível e espaço',async()=>{
  const u=await entrar('glad',{gold:100})
@@ -157,13 +157,13 @@ caso('Eco pessoal nasce, apanha e paga no servidor',async()=>{
  assert(nasceu,'nenhum Eco em 900 minutos')
 })
 caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
- const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,903)
+ const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,114240)// vida do catálogo: Grifo Real nível 150
  const luta=(seq,extra)=>u.jogo('sala',{op:'fight',run:e.run,seq,x:1000,y:800,life:100,...extra})
- let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,903,'dano declarado não vale')
- r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<903&&r.hp>200,'vida '+r.hp);const hp=r.hp
+ let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,114240,'dano declarado não vale')
+ r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<114240&&r.hp>113000,'vida '+r.hp);const hp=r.hp
  r=await luta(2,{usos:[['q',0]],golpe:99});assert.equal(r.hp,hp,'sequência repetida')
  await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
- r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,567);assert.equal(r.heroi.kills,1)
+ r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,5362);assert.equal(r.heroi.kills,1)
  r=await luta(4,{});assert.equal(r.premios.length,0);await u.jogo('sala',{op:'leave',run:e.run});assert.equal((await u.jogo('sala',{op:'enter',boss:'w_gryphon'})).error,'cooldown')
 })
 caso('vitória sem resposta é paga na próxima entrada',async()=>{
@@ -262,8 +262,8 @@ caso('saque segue as chances do jogo',async()=>{
    avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is null)) then 1 else 0 end) solto
    from generate_series(1,${n}) s, lateral ${P}premiar('{"level":30,"xp":0,"gold":0,"pots":0,"kills":0,"bag":[]}'::jsonb,('{"s":'||s||'}')::jsonb,'glad',$1::jsonb,'w_gargoyle',5,0,1,false,'caca',null) p`,[JSON.stringify(f)]))[0]
  const perto=(v,e,d,o)=>assert(Math.abs(v-e)<d,o+' '+v+' ≠ '+e)
- // muralhas: nível mínimo 38, foco em XP; a gárgula é nível 38. Ouro médio (2+38·0,44+37·0,23)·0,85
- perto(Number(r.ouro),(2+38*.44+37*.23)*.85,.3,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),.11,.017,'material')
+ // muralhas: nível mínimo 90, foco em XP; a gárgula é nível 92. Ouro médio (2+92·0,44+91·0,23)·0,85
+ perto(Number(r.ouro),(2+92*.44+91*.23)*.85,1,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),.11,.017,'material')
 })
 ;(async()=>{
  b=await criar({trancar:process.argv.includes('--trancado')});let ok=0

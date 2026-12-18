@@ -31,7 +31,7 @@
       "area": "Campos do portão",
       "floor": "Exterior",
       "hint": "Lanceiros, amazonas e berserkers treinam nos acampamentos ao longo da estrada.",
-      "level": "1–8",
+      "level": "1–15",
       "kinds": [
         "liz",
         "kob",
@@ -347,7 +347,7 @@
       "area": "Pátio dos Ventos",
       "floor": "Térreo",
       "hint": "As harpias rondam as ilhas. Os sátiros arqueiros e flautistas atacam de longe.",
-      "level": "8–16",
+      "level": "15–35",
       "kinds": [
         "w_harpy",
         "w_gryphon",
@@ -656,7 +656,7 @@
       "area": "Jardins do Éter",
       "floor": "+1",
       "hint": "Os centauros investem pelos jardins. Golens fecham as pontes e os sátiros do eclipse atiram do sul.",
-      "level": "28–38",
+      "level": "60–90",
       "kinds": [
         "w_golem",
         "w_satyr2",
@@ -936,7 +936,7 @@
       "area": "Margens do Estige",
       "floor": "−1",
       "hint": "Ao norte, esqueletos, caveiras e olhos sepulcrais. Ao sul, os orcs xamãs e as bruxas.",
-      "level": "14–26",
+      "level": "35–60",
       "kinds": [
         "w_skeleton",
         "w_skull",
@@ -1215,7 +1215,7 @@
       "area": "Galeria dos Olhos",
       "floor": "−2",
       "hint": "As gárgulas descem das muralhas. Ciclopes e górgonas guardam o acesso a Hades.",
-      "level": "38–47",
+      "level": "90–130",
       "kinds": [
         "w_eye",
         "w_gargoyle",
@@ -1532,7 +1532,7 @@
       "area": "Poço das Mil Pupilas",
       "floor": "−3",
       "hint": "Ao norte, dragões filhotes, diabretes e cérberos. Ao sul, os demônios guardam o Senhor do Abismo.",
-      "level": "49–65",
+      "level": "130–180",
       "kinds": [
         "w_drake",
         "w_dragon",

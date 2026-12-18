@@ -101,8 +101,8 @@ function selectClass(i,announce=true){portalLock=0;clearSam();rings=[];selected=
 // Bichos iniciais (arte em arte/bichos, só ataque básico). bar = altura do nome sobre o sprite.
 const MOB_TYPES={w_rat:{name:'Ratazana',level:2,hp:70,xp:40,gold:7,dmg:9,speed:80,range:1,bar:30},w_rat_gigante:{name:'Ratazana Gigante',level:7,hp:150,xp:99,gold:18,dmg:21,speed:84,range:1,bar:36},
  w_slime:{name:'Slime',level:12,hp:280,xp:160,gold:28,dmg:30,speed:56,range:1,bar:28},w_slime_azul:{name:'Slime Azul',level:20,hp:480,xp:250,gold:44,dmg:46,speed:60,range:1,bar:31},
- liz:{name:'Lizardman',hp:75,xp:34,gold:7,dmg:10,speed:66,range:1},kob:{name:'Kobold Warrior',hp:95,xp:48,gold:10,dmg:13,speed:72,range:1},// Os três demônios são a hunt do sul do Hades: Pequeno 52, Voador 57 e de Sangue 63.
- fly:{name:'Demônio Voador',hp:1674,xp:649,gold:118,dmg:130,speed:96,range:3},tiny:{name:'Demônio Pequeno',hp:1456,xp:594,gold:108,dmg:119,speed:100,range:1},blood:{name:'Monstro de Sangue',hp:1955,xp:715,gold:130,dmg:142,speed:92,range:1},cat:{name:'Gato',hp:1,xp:0,gold:0,dmg:0,speed:54,range:0,passive:true}};
+ liz:{name:'Lizardman',hp:73,xp:44,gold:8,dmg:11,speed:66,range:1},kob:{name:'Kobold Warrior',hp:163,xp:110,gold:20,dmg:24,speed:72,range:1},// Os três demônios são a hunt do sul do Hades: Pequeno 150, Voador 165 e de Sangue 178.
+ fly:{name:'Demônio Voador',hp:3594,xp:1837,gold:334,dmg:362,speed:96,range:3},tiny:{name:'Demônio Pequeno',hp:3264,xp:1672,gold:304,dmg:330,speed:100,range:1},blood:{name:'Monstro de Sangue',hp:3880,xp:1980,gold:360,dmg:390,speed:92,range:1},cat:{name:'Gato',hp:1,xp:0,gold:0,dmg:0,speed:54,range:0,passive:true}};
 const portalImg=new Image(); portalImg.src="data:image/webp;base64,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";
 let portalLock=0;
 function portalAt(x,y){return Frontier.gate(x,y)}
@@ -110,7 +110,7 @@ function checkPortal(){Frontier.cross()}
 function regionOf(o){return o.gx>=88?'cursed':'jianghu'}
 function mobLOS(m,o){if(m.cfg.range<=1)return true;const dx=o.gx-m.gx,dy=o.gy-m.gy,n=Math.max(Math.abs(dx),Math.abs(dy));for(let i=1;i<=n;i++)if(!walkable(m.gx+Math.round(dx*i/n),m.gy+Math.round(dy*i/n)))return false;return true}
 
-Object.assign(MOB_TYPES,{"lance":{"name":"Lanceiro","hp":108,"xp":54,"gold":11,"dmg":13,"speed":72,"range":2},"hammer":{"name":"Berserker","hp":148,"xp":76,"gold":16,"dmg":19,"speed":69,"range":1},"pal":{"name":"Amazon","hp":132,"xp":70,"gold":15,"dmg":16,"speed":76,"range":1}});
+Object.assign(MOB_TYPES,{"lance":{"name":"Lanceiro","hp":115,"xp":77,"gold":14,"dmg":18,"speed":72,"range":2},"hammer":{"name":"Berserker","hp":273,"xp":176,"gold":32,"dmg":37,"speed":69,"range":1},"pal":{"name":"Amazon","hp":197,"xp":132,"gold":24,"dmg":29,"speed":76,"range":1}});
 function spawnAll(){Frontier.populateHunts()}
 function resetMob(m){m.warned=false;Elites.local(m);RPBestiary.clean(m);m.fullAttack=m.fullMotion=null;m.fullDash=0;m.taunter=null;m.tauntUntil=0;m.bite=null;m.stun=0;let h=nearestFree(m,m.home);if(!h){m.respawn=worldTime+1;return}place(m,h.gx,h.gy);m.hp=m.maxhp;m.dead=false;m.aggro=false;m.action=null;m.actionEnd=0;m.nextAtk=worldTime+1;m.nextPath=0;m.route=[];m.patrolAt=worldTime+1.5;m.moving=false;m.pendingHit=0;m.stun=0}
 function nearest(range=Infinity){let a=monsters.filter(m=>!m.dead&&!m.passive&&regionOf(m)===regionOf(p)&&tileDistance(p,m)*TILE<=range).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));return a[0]||null}
@@ -375,34 +375,34 @@ const units={"w_drake":{"w":158,"foot":116,"ax":83,"height":66,"width":54,"anims
 /* Os centros das áreas usam SQMs. O eixo d cresce da estrada para o fundo da área. */
 const FRONTIERS = [
  ['Posto do Carvalho','Humanoides','#efba65','O posto protege o desvio a oeste. Quebre a linha de visão da bruxa atrás das colunas.',[
- ['orc','Orc Xamã',16,1,40,'blunt','Quebra-guarda/line'],
- ['witch','Bruxa',21,4,39,'poison','Feitiço do brejo/bolt','Caldeirão tóxico/pool']]],
+ ['orc','Orc Xamã',48,1,40,'blunt','Quebra-guarda/line'],
+ ['witch','Bruxa',58,4,39,'poison','Feitiço do brejo/bolt','Caldeirão tóxico/pool']]],
  ['Bosque da Lua','Feras','#9ed795','A trilha corta duas clareiras. Saia da frente do grifo quando ele abrir as asas.',[
  ['wolf','Lobisomem',8,1,43,'slash','Garra lunar/arc','Bote selvagem/line'],
- ['harpy','Harpia',10,3,36,'pierce','Pluma cortante/bolt','Rajada de vento/fan'],
- ['gryphon','Grifo Real',13,2,57,'pierce','Rasante/line','Vendaval/ring','Chuva de penas/rain']]],
+ ['harpy','Harpia',16,3,36,'pierce','Pluma cortante/bolt','Rajada de vento/fan'],
+ ['gryphon','Grifo Real',150,2,57,'pierce','Rasante/line','Vendaval/ring','Chuva de penas/rain']]],
  ['Cemitério das Velas','Mortos-vivos','#a5cfda','Siga a alameda entre as lápides. Procure o cavaleiro junto ao mausoléu e desvie da carga.',[
- ['skeleton','Guerreiro Esqueleto',14,1,39,'slash','Corte de ossos/arc','Estocada fúnebre/line'],
- ['skull','Caveira Venenosa',19,3,33,'poison','Cuspe ácido/bolt','Névoa pútrida/pool'],
- ['watcher','Olho Sepulcral',24,4,41,'dark','Raio das almas/bolt','Sepultura/pool'],
- ['rider','Cavaleiro sem Cabeça',22,2,62,'dark','Ceifa espectral/arc','Cavalgada/line','Procissão das almas/rain']]],
+ ['skeleton','Guerreiro Esqueleto',36,1,39,'slash','Corte de ossos/arc','Estocada fúnebre/line'],
+ ['skull','Caveira Venenosa',44,3,33,'poison','Cuspe ácido/bolt','Névoa pútrida/pool'],
+ ['watcher','Olho Sepulcral',52,4,41,'dark','Raio das almas/bolt','Sepultura/pool'],
+ ['rider','Cavaleiro sem Cabeça',160,2,62,'dark','Ceifa espectral/arc','Cavalgada/line','Procissão das almas/rain']]],
  ['Galeria dos Vigias','Sentinelas arcanas','#91cccf','O caminho de pedra leva aos pedestais. Cuidado com os baús e o punho do Golem. Avance entre os disparos do olho.',[
  ['mimic','Mímico',23,1,32,'pierce','Mordida/arc','Língua de aço/line'],
  ['eye','Olho Voador',26,4,36,'dark','Pupila negra/bolt','Olhar fixo/line'],
- ['gargoyle','Gárgula',38,2,48,'blunt','Asas de pedra/fan','Queda de granito/slam']]],
+ ['gargoyle','Gárgula',92,2,48,'blunt','Asas de pedra/fan','Queda de granito/slam']]],
  ['Vale dos Cascos','Míticos','#e8d394','Atravesse o pórtico de pedra. Use as ruínas como abrigo contra os arqueiros.',[
- ['satyr','Sátiro Arqueiro',13,5,40,'pierce','Flecha de teixo/bolt','Salva/fan'],
- ['centaur','Centauro',36,2,46,'pierce','Lança solar/line','Galope/slam'],
- ['minotaur','Minotauro',38,2,55,'blunt','Chifrada/line','Machado amplo/arc','Terra partida/ring']]],
+ ['satyr','Sátiro Arqueiro',24,5,40,'pierce','Flecha de teixo/bolt','Salva/fan'],
+ ['centaur','Centauro',86,2,46,'pierce','Lança solar/line','Galope/slam'],
+ ['minotaur','Minotauro',170,2,55,'blunt','Chifrada/line','Machado amplo/arc','Terra partida/ring']]],
  ['Templo das Serpentes','Titãs e górgonas','#b6d775','As colunas dividem o pátio dos ciclopes. As três Górgonas guardam a passagem para a Medusa.',[
- ['cyclops','Ciclope',46,2,54,'blunt','Esmagar/slam','Pedregulhos/rain'],
- ['medusa','Medusa',47,4,53,'poison','Olhar de pedra/fan','Poço de víboras/pool','Chicote da serpente/ring']]],
+ ['cyclops','Ciclope',124,2,54,'blunt','Esmagar/slam','Pedregulhos/rain'],
+ ['medusa','Medusa',180,4,53,'poison','Olhar de pedra/fan','Poço de víboras/pool','Chicote da serpente/ring']]],
  ['Ninho de Cinzas','Dracônicos','#f2a264','Os filhotes guardam a subida. Aproxime-se pelos flancos para evitar o sopro do dragão.',[
- ['drake','Dragão Filhote',49,3,37,'fire','Brasa/bolt','Sopro curto/fan'],
- ['dragon','Dragão Ancião',56,3,63,'fire','Sopro de fogo/fan','Cauda de ferro/ring','Chuva de brasas/rain']]],
+ ['drake','Dragão Filhote',132,3,37,'fire','Brasa/bolt','Sopro curto/fan'],
+ ['dragon','Dragão Ancião',190,3,63,'fire','Sopro de fogo/fan','Cauda de ferro/ring','Chuva de brasas/rain']]],
  ['Fenda do Enxofre','Infernais','#ff8061','Dois Cérberos vigiam os pilares de basalto. Encontre uma brecha entre as marcas do demônio.',[
- ['imp','Diabrete',56,3,32,'fire','Faísca/bolt','Fogo rasteiro/line'],
- ['demon','Senhor do Abismo',65,3,66,'dark','Fenda sombria/line','Coroa infernal/ring','Apocalipse/rain']]]
+ ['imp','Diabrete',145,3,32,'fire','Faísca/bolt','Fogo rasteiro/line'],
+ ['demon','Senhor do Abismo',200,3,66,'dark','Fenda sombria/line','Coroa infernal/ring','Apocalipse/rain']]]
 ].map(([name,family,color,hint,rows],i)=>({
  id:i,name,family,color,hint, cx:17+30*Math.floor(i/2),sign:i%2?1:-1,
  list:rows.map(([key,name,level,range,height,kind,...powers])=>({
@@ -537,12 +537,14 @@ function mapClick(e,z){
 const biases=['drake','cyclops','demon','dragon','gargoyle','goblin','harpy','rider','orc','medusa','skull','skeleton','witch'];
 const air=['watcher','drake','eye','harpy','imp','witch'];
 const definitions=Object.create(null);
+// Vida de um monstro comum por nível. Até o 20 vale a curva antiga; depois sobe 22 por nível, para a luta durar de 4 s (nível 35) a 10 s (nível 180).
+const vidaBase=n=>n<=20?48+n*12+n*n*.29:404+22*(n-20);
 function register(a,z){
  let u=units[a.id],n=a.level,f=a.boss?1:0;
  if(a.range>=3)a.range=Math.min(7,a.range+2);
  u.scale=Math.round(a.height/u.height*128)/128;u.four=false;u.lift=air.includes(a.key)?6:0;
  u.mirror=biases.includes(a.key);RAW[a.id]=u;
- const hp=Math.round((48+n*12+n*n*.29)*(f?2.55:1)),dmg=Math.round((7+2.15*n)*(f?1.18:1));
+ const hp=Math.round(vidaBase(n)*(f?25:1)),dmg=Math.round((7+2.15*n)*(f?1.18:1));
  MOB_TYPES[a.id]=Object.assign(a,{front:true,zone:z.id,hp,dmg,gold:4+2*n+f*5*n,xp:22+11*n+f*(90+24*n),speed:Math.min(106,63+n*.68+(a.key==='wolf'?20:0)),bar:a.height+u.lift+7,hitW:Math.max(18,Math.round(u.width*u.scale*.46)),title:(f?'★ ':'')+a.name+' · '+n});
  definitions[a.id]={family:z.family,level:n,kind:a.kind,def:5+Math.round(n*.9)+f*5,mdef:4+Math.round(n*.7)+f*4,reflete:z.id===2?{dark:300}:undefined,resist:[{slash:-10,pierce:8},{fire:-15,ice:12},{holy:-50,dark:100,poison:50,blunt:-12},{blunt:-16,pierce:14},{ice:-12,nature:15},{poison:25,fire:-15},{fire:35,ice:-28},{dark:26,holy:-27,fire:18}][z.id]};
 }
@@ -555,11 +557,11 @@ Object.assign(newUnits,{"w_wolf_black":{"w":158,"ax":78,"foot":113,"width":75,"h
 // O último número, quando existe, é o nível próprio do monstro. Sem ele, vale o nível do monstro da vaga.
 for(const [key,name,slot,depths,height,kind,nivel] of [
  ["satyr1","Sátiro Esmeralda","satyr",[11],40,"pierce"],
- ["satyr2","Sátiro do Eclipse","satyr",[12],44,"pierce",32],
- ["satyr3","Sátiro Flautista","satyr",[16],40,"pierce",16],
- ['golem','Golem de Pedra','gargoyle',[24],55,'blunt',29],
- ['cerberus','Cérbero','imp',[18,20],46,'pierce',62],
- ['gorgon1','Górgona da Selva','cyclops',[11],43,'poison',42],
+ ["satyr2","Sátiro do Eclipse","satyr",[12],44,"pierce",74],
+ ["satyr3","Sátiro Flautista","satyr",[16],40,"pierce",32],
+ ['golem','Golem de Pedra','gargoyle',[24],55,'blunt',62],
+ ['cerberus','Cérbero','imp',[18,20],46,'pierce',158],
+ ['gorgon1','Górgona da Selva','cyclops',[11],43,'poison',108],
  ['gorgon2','Górgona do Breu','cyclops',[13],43,'dark'],
  ['gorgon3','Górgona de Marfim','cyclops',[20],43,'slash']
 ]){
@@ -1201,7 +1203,7 @@ function syncMaps(levels){
  for(const [id,key] of order.entries()){
   const ref=catalog[id],m=all.get(key),base=id*64;
   // O Bosque Mágico é a primeira hunt: lagartos e kobolds.
-  let z={...(ref||{name:m.name,area:m.name,floor:'Z '+m.floor,level:key==='bosque'?'1–3':'Livre',hint:key==='bosque'?'Lagartos e kobolds acampam nas clareiras. É a primeira caçada.':''}),...(HUNTS_LIVRES[key]||{}),id,key,base,solid:m.mask.join(''),links:m.doors,safe:[],spawns:[],ground:m.ground,footsteps:m.ground.map(stepSound),fires:m.fires,kinds:[]}
+  let z={...(ref||{name:m.name,area:m.name,floor:'Z '+m.floor,level:key==='bosque'?'1–15':'Livre',hint:key==='bosque'?'Lagartos e kobolds acampam nas clareiras. É a primeira caçada.':''}),...(HUNTS_LIVRES[key]||{}),id,key,base,solid:m.mask.join(''),links:m.doors,safe:[],spawns:[],ground:m.ground,footsteps:m.ground.map(stepSound),fires:m.fires,kinds:[]}
   const pt=ref?[ref.point[0],ref.point[1]-base]:m.point
   let pos=freeSpot(z,...pt)
   z.point=[pos?.[0]??32,base+(pos?.[1]??24)]
