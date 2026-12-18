@@ -211,8 +211,8 @@ function noteF(){
 function state(){
  noteF();
  const poses=[];
- // Aba escondida não simula: mantém o jogador presente, mas deixa as criaturas para quem está vendo.
- if(!document.hidden)for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room||m.cfg.dev)continue;
+ // Aba escondida sem o relógio de fundo não simula: mantém o jogador presente e deixa as criaturas para quem está vendo.
+ if(!document.hidden||window.rpFundo?.ativo)for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room||m.cfg.dev)continue;
   if(Math.abs(m.home.x-p.x)>860||Math.abs(m.home.y-p.y)>675||m.dead||poses.length>=70)continue;
   poses.push([m.index,Math.round(m.x),Math.round(m.y),worldTime<m.actionEnd?m.action:null,!!m.flip])
  }
@@ -602,7 +602,8 @@ skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;pending=[];ecoHits=[];gesture=null;lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
 // Um pedido por vez. O próximo sai logo depois da resposta, no máximo a cada 120 ms.
-async function pulse(){const at=performance.now();await tick();setTimeout(pulse,document.hidden?1500:Math.max(30,120-(performance.now()-at)))}
+// Com a aba escondida o jogo segue em segundo plano (rpFundo, em game.js): os pedidos continuam, um pouco mais espaçados.
+async function pulse(){const at=performance.now();await tick();if(document.hidden&&window.rpFundo?.ativo)window.rpFundo.depois(pulse,250);else setTimeout(pulse,document.hidden?1500:Math.max(30,120-(performance.now()-at)))}
 pulse();display();
 })();
 // @include party-ui.js

@@ -316,3 +316,7 @@ cmp dist/completo.html /tmp/rupterya-publicado.html
 - Itens: usa a família do Lanceiro (`role.monk='lance'` em [armory.js](armory.js)).
 - Servidor: [servidor/monge.sql](servidor/monge.sql) (lista de classes) + `catalogo.sql`; teto de dano em [servidor/habilidades.json](servidor/habilidades.json).
 - Jogador selecionado no mundo online ganha contorno verde (`Elites.contorno` em `drawPeer`, [world-online.js](world-online.js)); o quadrado no chão saiu.
+
+## Jogo em segundo plano
+
+Com a aba escondida o navegador para o `requestAnimationFrame`. `Fundo` (`window.rpFundo`) em [game.js](game.js) usa um Worker (`tique.js`, gravado por [build-site.cjs](build-site.cjs) em `dist/`) para seguir simulando a cada 50 ms, sem desenhar; os pedidos ao servidor (`pulse` em [world-online.js](world-online.js)) passam a ser agendados por ele. No HTML único da exportação o Worker não carrega e um temporizador comum repõe o tempo em passos de 50 ms.

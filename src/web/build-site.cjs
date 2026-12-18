@@ -78,6 +78,8 @@ module.exports = ({ template, parts, soundBank, read, editorFrame, editorEngine 
   for (const [, file] of html.matchAll(/"(a\/[a-z0-9.-]+)"/g)) assert(fs.existsSync(path.join('dist', file)), file)
   fs.writeFileSync('dist/index.html', html)
   fs.writeFileSync('dist/versao.json', JSON.stringify({ id: version }))
+  // Relógio de fundo: mantém o jogo andando com a aba escondida (ver Fundo em game.js).
+  fs.writeFileSync('dist/tique.js', 'setInterval(function(){postMessage(0)},50)\n')
   const mb = n => (n / 1e6).toFixed(2) + ' MB'
   console.log('Site', version, '· casca', Buffer.byteLength(html), 'bytes ·', fs.readdirSync(out).length, 'arquivos ·', Object.entries(stats).map(([k, n]) => k + ' ' + mb(n)).join(', '))
 }

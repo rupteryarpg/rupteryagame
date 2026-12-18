@@ -304,7 +304,25 @@ if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.d
 const FRAME=1000/75;
 let loopErrors=0;
 function loop(t){requestAnimationFrame(loop);if(t-last<FRAME-1.5)return;try{turn(t)}catch(e){if(loopErrors++<5)console.error('Quadro ignorado',e)}}
-function turn(t){let dt=Math.min(.12,Math.max(0,(t-last)/1000));last=t;if(ready&&!paused&&!window.RPMaps?.editing&&!document.body.hasAttribute('data-cover')){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);window.RPSom?.combat?.tick();updateCamera(dt);render()}}
+function turn(t){let dt=Math.min(.12,Math.max(0,(t-last)/1000));last=t;if(ready&&!paused&&!window.RPMaps?.editing&&!document.body.hasAttribute('data-cover')){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);window.RPSom?.combat?.tick();updateCamera(dt);if(!document.hidden)render()}}
+// Jogo em segundo plano. Com a aba escondida o navegador para o requestAnimationFrame e segura os temporizadores da página,
+// e o auto farm ficava parado. Um Worker (tique.js, um arquivo do site) continua marcando o tempo a cada 50 ms e o jogo segue simulando,
+// sem desenhar. Onde o Worker não existe (HTML único da exportação), um temporizador comum repõe o tempo perdido em passos de 50 ms.
+const Fundo=window.rpFundo=(()=>{
+ let w=null,fila=[];
+ function passo(){
+  if(!document.hidden)return;
+  const agora=performance.now(),n=Math.min(40,Math.floor((agora-last)/50));
+  for(let i=0;i<n;i++){try{turn(last+50)}catch(e){if(loopErrors++<5)console.error('Quadro ignorado',e)}}
+  if(n>=40)last=agora;
+  if(fila.length){const due=fila.filter(e=>agora>=e.t);fila=fila.filter(e=>agora<e.t);for(const e of due)try{e.fn()}catch(err){console.error(err)}}
+ }
+ try{w=new Worker('tique.js');w.onmessage=passo;w.onerror=e=>{e.preventDefault?.();w=null}}catch{w=null}
+ setInterval(passo,1000);
+ document.addEventListener('visibilitychange',()=>{last=performance.now();if(!document.hidden&&fila.length){const f=fila;fila=[];for(const e of f)setTimeout(e.fn,0)}});
+ // Agenda fn para daqui a ms enquanto a aba está escondida (os temporizadores da página ficam lentos demais).
+ return {depois:(fn,ms)=>{fila.push({t:performance.now()+ms,fn})},get ativo(){return !!w}}
+})();
 function eventXY(e){let b=cv.getBoundingClientRect();return{x:camera.drawX+(e.clientX-b.left)/b.width*viewport.width,y:camera.drawY+(e.clientY-b.top)/b.height*viewport.height}}
 function mobAt(o){return monsters.filter(m=>!m.dead&&!m.passive&&Math.abs(o.x-m.x)<(m.cfg.hitW||24)&&o.y<m.y+8&&o.y>m.y-(m.cfg.bar||43)).sort((a,b)=>distance(o,a)-distance(o,b))[0]}
 cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',e=>{if(!ready||p.dead)return;let o=eventXY(e);if(e.button===0){let po=WORLD.portals.find(q=>Math.abs(o.x-(q.gx*32+16))<34&&o.y>=q.gy*32-56&&o.y<=q.gy*32+22);if(po){auto=false;target=null;pendingDir=null;walkGoal=center(po.gx,po.gy);path=pathfind(p,walkGoal,0,false);clickMark={...walkGoal,life:2};return}}let m=mobAt(o);if(e.button===2||m){if(m)pick(m,e.button===2||e.pointerType==='touch'||e.button===0);else if(e.button===2){let n=nearest(240);if(n)pick(n)}return}if(e.button===0){if(window.rpMoveMode==='wasd'&&e.pointerType!=='touch'&&!document.body.classList.contains('rp-touch'))return;if(emBriga!==target)target=null;auto=false;pendingDir=null;walkGoal=o;path=pathfind(p,o,0,true);clickMark={...(path[path.length-1]||center(p.gx,p.gy)),life:2.0}}});
