@@ -50,14 +50,15 @@ left join (values ${grupos.map((g,i)=>"('"+(i+1)+"','{"+g+"}'::text[])").join(',
 update ${P}cat_itens e set atributos=(select jsonb_object_agg(key,case jsonb_typeof(value) when 'number' then to_jsonb(value::text::numeric/4)
   when 'object' then (select jsonb_object_agg(k,v::numeric/4) from jsonb_each_text(value) y(k,v)) else value end) from jsonb_each(o.atributos))
  from ${P}cat_itens o where o.id=e.eco_de;
--- Forja: três graus no primeiro atributo da lista. +5 em vida e mana, +1 nos demais.
+-- Forja: dez graus no primeiro atributo da lista. Cada grau soma 4% dele (no mínimo +1; +5 em vida e mana). Custo = (10 + 10 × nível) × grau² × (1 + raridade/2).
 insert into ${P}cat_itens(${ESQUEMA.join(',')})
 select i.id||'~'||j,i.id,i.slot,i.nivel,i.classes,i.maos,i.kit,i.premium,i.eco,i.eco_de,i.fonte,i.chance,i.raridade,i.grupo,null,i.preco,i.venda,
- case when j<3 then i.id||'~'||(j+1) end,case when j<3 then 20*(j+1) end,i.mana,i.atributos||jsonb_build_object(k.k,(i.atributos->>k.k)::numeric+j*case when k.k in('hp','mp') then 5 else 1 end)
-from ${P}cat_itens i cross join generate_series(1,3) j
+ case when j<10 then i.id||'~'||(j+1) end,case when j<10 then round((10+10*i.nivel)*(j+1)*(j+1)*(1+.5*i.raridade)) end,i.mana,
+ i.atributos||jsonb_build_object(k.k,(i.atributos->>k.k)::numeric+greatest(j*case when k.k in('hp','mp') then 5 else 1 end,floor((i.atributos->>k.k)::numeric*.04*j+.5)))
+from ${P}cat_itens i cross join generate_series(1,10) j
 cross join lateral (select k from unnest(array['atk','def','mdef','hp','mp','crit']) with ordinality u(k,o) where coalesce((i.atributos->>k)::numeric,0)<>0 order by o limit 1) k
 where i.kit and i.slot is not null and not i.premium and not i.eco;
-update ${P}cat_itens i set forja=i.id||'~1',forja_custo=20 from ${P}cat_itens g where g.id=i.id||'~1';
+update ${P}cat_itens i set forja=i.id||'~1',forja_custo=round((10+10*i.nivel)*(1+.5*i.raridade)) from ${P}cat_itens g where g.id=i.id||'~1';
 
 `+[
   tabela('cat_criaturas',['id','nivel','xp','ouro','chefe','unidades','vida','def','mdef','resist','eco'],criaturas),

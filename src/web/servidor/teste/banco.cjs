@@ -17,7 +17,7 @@ async function criar({autoridade=true,trancar=false,url}={}){
  const criaturas=JSON.parse(ler('criaturas.json'))
  for(const [i,kind,hx,hy,maxhp,cooldown] of criaturas)
   await db.query('insert into rp_pixel_private.olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values($1,$2,$3,$4,$5,$6)',[i,kind,hx,hy,maxhp,cooldown])
- if(autoridade){await db.exec(ler('../autoridade.sql'));await db.exec(ler('../catalogo.sql'));await db.exec(ler('../seguranca.sql'));await db.exec(ler('../grupo.sql'));await db.exec(ler('../niveis.sql'));await db.exec(ler('../elementos.sql'));await db.exec(ler('../faixas.sql'));await db.exec(ler('../protecoes.sql'))}
+ if(autoridade){await db.exec(ler('../autoridade.sql'));await db.exec(ler('../catalogo.sql'));await db.exec(ler('../seguranca.sql'));await db.exec(ler('../grupo.sql'));await db.exec(ler('../niveis.sql'));await db.exec(ler('../elementos.sql'));await db.exec(ler('../faixas.sql'));await db.exec(ler('../protecoes.sql'));await db.exec(ler('../catalogo.sql'))/* as migrações antigas regravam dados; o catálogo é a palavra final */}
  if(trancar)await db.exec(ler('../trancar.sql'))
  let fila=Promise.resolve()
  const emFila=db.varias?fn=>fn():fn=>{const r=fila.then(fn,fn);fila=r.catch(()=>{});return r}

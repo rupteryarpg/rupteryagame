@@ -77,6 +77,7 @@ Object.assign(data.mobs,{
    let r;
    try{r=await window.RPWorld.doing(orders[op],{item:i?.starBase||i?.id,...(Number.isInteger(key)?{posicao:key,...(op==='equip'&&Armory.aim?.()?{slot:Armory.aim()}:{})}:{slot:key})})}catch{return 'Sem resposta do servidor. Tente de novo.'}
    if(r.erro)return Armory.problem(r.erro);
+   if(op==='upgrade'&&r.detalhe?.falhou)return 'A forja falhou · o ouro e o ferro foram gastos e a peça continua como estava.';
    if(op==='use'){
      if(i.values.heal)p.hp=Math.min(p.maxhp,p.hp+i.values.heal);
      if(i.values.refill)p.mp=Math.min(p.maxmp,p.mp+i.values.refill);

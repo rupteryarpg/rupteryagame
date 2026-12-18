@@ -327,7 +327,7 @@ declare
   conta rp_pixel_private.world_accounts%rowtype; comb rp_pixel_private.combate%rowtype; a rp_pixel_private.players%rowtype;
   ch text; c jsonb; c0 jsonb; st jsonb; f jsonb; b jsonb; res jsonb:='{}'; premios jsonb:='[]'; premio jsonb; criticos jsonb:='[]'; recusas jsonb; g jsonb; x jsonb;
   mob rp_pixel_private.olimpo_spawns%rowtype; m rp_pixel_private.cat_criaturas%rowtype; i rp_pixel_private.cat_itens%rowtype;
-  aceito numeric; dano numeric; total numeric; golpe int; grau int; unidade jsonb:='{}'; quem uuid[]; acertou boolean:=false; risco boolean; area int; passou numeric; vivo jsonb; seg numeric; perigo numeric;
+  aceito numeric; dano numeric; total numeric; golpe int; grau int; unidade jsonb:='{}'; quem uuid[]; acertou boolean:=false; falhou boolean:=false; risco boolean; area int; passou numeric; vivo jsonb; seg numeric; perigo numeric;
   n int; k text; marca text; erro text; detalhe jsonb:='{}'; na_vila boolean; poeira int:=0; ids int[]; carteira rp_pixel_private.star_wallets%rowtype;
 begin
   if me is null or sid_in is null or coalesce(auth.jwt()->>'is_anonymous','false')='true'
@@ -570,15 +570,21 @@ begin
     end loop;
     if golpe=0 then erro:='nada_serve'; end if; detalhe:=jsonb_build_object('pecas',golpe);
   elsif op='forjar' then
+    -- Forja em dez graus. grau = o que a peça vai ganhar; ferros: 1 até o +3, 2 até o +6, 3 depois; do +5 em diante pode falhar
+    -- (85% no +5, menos 10 por grau): o ouro e os ferros são gastos e a peça fica como está.
     k:=payload->>'slot'; x:=b->'eq'->k;
     select * into i from rp_pixel_private.cat_itens where id=x->>0;
-    select o-1 into n from jsonb_array_elements(b->'bolsa') with ordinality e(value,o) where value->>0='ferro-ritual' order by o limit 1;
+    grau:=coalesce(nullif(split_part(i.id,'~',2),'')::int,0)+1;
+    n:=case when grau<=3 then 1 when grau<=6 then 2 else 3 end;
     if i.forja is null then erro:='forja_maxima';
-    elsif n is null then erro:='sem_ferro';
+    elsif (select count(*) from jsonb_array_elements(b->'bolsa') e where e.value->>0='ferro-ritual')<n then erro:='sem_ferro';
     elsif (c->>'gold')::bigint<i.forja_custo then erro:='sem_ouro';
     else
-      b:=jsonb_set(jsonb_set(b,'{bolsa}',(b->'bolsa')-n),array['eq',k],jsonb_build_array(i.forja,x->1));
-      c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-i.forja_custo);detalhe:=jsonb_build_object('item',i.forja,'custo',i.forja_custo);
+      b:=jsonb_set(b,'{bolsa}',(select coalesce(jsonb_agg(v.value order by v.o),'[]') from (select e.value,e.o,row_number() over(partition by e.value->>0='ferro-ritual' order by e.o) r
+        from jsonb_array_elements(b->'bolsa') with ordinality e(value,o)) v where not (v.value->>0='ferro-ritual' and v.r<=n)));
+      falhou:=grau>=5 and random()>=(85-10*(grau-5))/100.0;
+      if not falhou then b:=jsonb_set(b,array['eq',k],jsonb_build_array(i.forja,x->1)); end if;
+      c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-i.forja_custo);detalhe:=jsonb_build_object('item',i.forja,'custo',i.forja_custo,'falhou',falhou);
     end if;
   elsif op='comprar' then
     select * into i from rp_pixel_private.cat_itens where id=payload->>'item' and loja is not null;

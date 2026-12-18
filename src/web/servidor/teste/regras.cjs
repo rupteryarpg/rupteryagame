@@ -138,10 +138,20 @@ caso('equipar respeita classe, nível e duas mãos',async()=>{
  r=await u.jogo('retirar',{slot:'weapon'});assert.equal(r.ficha.atk,22);assert.equal(r.heroi.bag.at(-1),'espada-da-vigilia')
  r=await u.jogo('auto_equipar');assert.deepEqual(Object.keys(r.heroi.equipment).sort(),['chest','weapon'])
 })
-caso('forja gasta ferro e ouro, sobe um grau e para no +3',async()=>{
- const u=await entrar('glad',{gold:200,bag:['ferro-ritual','ferro-ritual','ferro-ritual','ferro-ritual'],equipment:{weapon:'espada-da-vigilia'}})
- for(let i=1;i<=3;i++){const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.equipment.weapon,'espada-da-vigilia~'+i)}
- const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.erro,'forja_maxima');assert.equal(r.heroi.gold,80);assert.equal(r.heroi.bag.length,1)
+caso('forja: dez graus, custo pelo nível e pelo grau, ferros por faixa e falha só do +5 em diante',async()=>{
+ // Espada de nível 1 comum: custo 20 × grau². Até o +4 nunca falha: 20+80+180+320 = 600 de ouro e 1+1+1+2 ferros.
+ const u=await entrar('glad',{gold:100000,bag:Array(19).fill('ferro-ritual'),equipment:{weapon:'espada-da-vigilia'}})
+ for(let i=1;i<=4;i++){const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.equipment.weapon,'espada-da-vigilia~'+i);assert.equal(r.detalhe.falhou,false)}
+ let h=await heroi(u,'glad');assert.equal(h.gold,100000-600);assert.equal(h.bag.length,19-5)
+ // +5 custa 500 e 2 ferros, com 85% de chance: falhando ou não, gasta os dois
+ const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.gold,100000-1100);assert.equal(r.heroi.bag.length,12)
+ assert.equal(r.heroi.equipment.weapon,r.detalhe.falhou?'espada-da-vigilia~4':'espada-da-vigilia~5')
+ // peça no grau máximo e falta de ferro
+ await mudar(u,'glad',{bag:['ferro-ritual'],equipment:{weapon:'espada-da-vigilia~10'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'forja_maxima')
+ await mudar(u,'glad',{bag:['ferro-ritual'],equipment:{weapon:'espada-da-vigilia~4'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'sem_ferro')
+ // o ganho é 4% do atributo por grau (mínimo +1): Hrimvald (44 de ataque) chega a 62 no +10
+ const g=await b.sql(`select (atributos->>'atk')::int a,forja_custo c from ${P}cat_itens where id in ('fio-da-geada~10','fio-da-geada~9') order by id`)
+ assert.deepEqual(g.map(x=>x.a),[62,60]);assert.equal(g[1].c,Math.round((10+600)*100*2.5))
 })
 caso('poção, descanso e renascimento',async()=>{
  const u=await entrar('mage',{pots:1});assert((await u.jogo('pocao')).ok);assert.equal((await u.jogo('pocao')).erro,'sem_pocao')
