@@ -113,6 +113,11 @@ caso('vender só o que existe, pelo preço do servidor',async()=>{
  const [p,q]=await Promise.all([u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'}),u.jogo('vender',{posicao:0,item:'eco-demon-trofeu'})])
  assert(p.ok);assert.equal(q.erro,'mudou');assert.equal((await heroi(u,'glad')).gold,100000)
 })
+caso('Casa de Caça compra todo o espólio de uma vez e deixa o resto na mochila',async()=>{
+ const u=await entrar('glad',{gold:10,bag:['flauta-do-satiro','chifre-de-satiro','espada-da-vigilia','ferro-ritual','chifre-de-satiro']})
+ const r=await u.jogo('vender_espolio',{});assert.equal(r.heroi.gold,10+3000+25+25);assert.deepEqual(r.heroi.bag,['espada-da-vigilia','ferro-ritual'])
+ assert.equal((await u.jogo('vender_espolio',{})).erro,'sem_espolio')
+})
 caso('aljava acompanha o arco de duas mãos; escudo não; e a aljava é só do arqueiro',async()=>{
  const u=await entrar('arch',{level:30,bag:['arco-de-teixo','aljava-de-sylvaren','broquel-de-carvalho']})
  let r=await u.jogo('equipar',{posicao:0,item:'arco-de-teixo'});assert.equal(r.heroi.equipment.weapon,'arco-de-teixo')

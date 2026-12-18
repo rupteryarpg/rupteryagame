@@ -1146,7 +1146,7 @@ function openGuide(i){
   b.innerHTML='<strong>'+f.name+'</strong><small>'+f.floor+' · Nv. '+f.level+' · '+HuntRules.profile(f).label+'</small>';
   b.onclick=()=>openGuide(k);$('ol-dest').append(b)
  }
- $('ol-mobs').replaceChildren();
+ $('ol-mobs').replaceChildren();window.RPVendaEspolio?.();
  for(const m of z.list){
   const li=document.createElement('li'),v=document.createElement('canvas');v.width=v.height=40;
   const a=RAW[m.id],u=a.anims.idle,im=imgs[m.id].idle,c=v.getContext('2d');
@@ -1172,9 +1172,16 @@ function install(){
  $('worldMap').after(b);Salas.install(b);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar a Elarion';back.onclick=()=>roadWalk();b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 151+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 151+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
+ // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível nem Ferro Ritual, pelo preço de venda.
+ const espolioNaMochila=()=>rupteryaRPG.bag().map(id=>Armory.book.get(id)).filter(i=>i&&!i.slot&&i.group!=='Consumíveis'&&i.id!=='ferro-ritual');
+ const pintaVenda=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);$('ol-sell').textContent=l.length?'Vender espólio · +'+v.toLocaleString('pt-BR'):'Sem espólio';$('ol-sell').disabled=!l.length};
+ window.RPVendaEspolio=pintaVenda;
+ $('ol-sell').onclick=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);if(!l.length)return;
+  if(!window.RPWorld?.live()){notify('Entre no mundo online para vender o espólio.');return}
+  $('ol-sell').disabled=true;RPWorld.doing('vender_espolio',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{const msg=l.length+(l.length>1?' itens vendidos':' item vendido')+' · +'+v.toLocaleString('pt-BR')+' de ouro';log(msg,'good');notify(msg)}pintaVenda()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaVenda()})};
  $('ol-close').onclick=hideGuide;$('ol-travel').onclick=()=>{const i=focusZone;HuntRules.confirm(special[i],()=>go(i))};
  modal.onclick=e=>{if(e.target===modal)hideGuide()};
  window.addEventListener('keydown',e=>{

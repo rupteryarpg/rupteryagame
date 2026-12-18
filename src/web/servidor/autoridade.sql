@@ -546,7 +546,7 @@ begin
     if n is null or n<0 or i.id is null or i.id is distinct from payload->>'item' then erro:='mudou'; end if;
   end if;
   if erro is null and op in('equipar','retirar','auto_equipar','forjar') and agora-coalesce((st->>'luta')::numeric,0)<2 then erro:='em_combate'; end if;
-  if erro is null and op in('vender','comprar','comprar_pocao','forjar') and not na_vila then erro:='longe_da_vila'; end if;
+  if erro is null and op in('vender','vender_espolio','comprar','comprar_pocao','forjar') and not na_vila then erro:='longe_da_vila'; end if;
   if erro is not null then null;
   elsif op='equipar' then
     erro:=rp_pixel_private.motivo(i,ch,(c->>'level')::int,b->'eq');
@@ -592,6 +592,15 @@ begin
   elsif op='vender' then
     b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n);
     c:=c||jsonb_build_object('gold',least(1000000000,(c->>'gold')::bigint+i.venda));detalhe:=jsonb_build_object('item',i.id,'ganho',i.venda);
+  elsif op='vender_espolio' then
+    -- Casa de Caça: compra de uma vez todo o espólio da mochila (o que não se veste, não é consumível nem Ferro Ritual).
+    select coalesce(sum(t.venda),0),count(*) into golpe,n from jsonb_array_elements(b->'bolsa') e join rp_pixel_private.cat_itens t on t.id=e.value->>0
+      where t.slot is null and t.grupo is distinct from 'Consumíveis' and t.id<>'ferro-ritual';
+    if n=0 then erro:='sem_espolio'; else
+      b:=jsonb_set(b,'{bolsa}',(select coalesce(jsonb_agg(e.value order by e.o),'[]') from jsonb_array_elements(b->'bolsa') with ordinality e(value,o)
+        where not exists(select from rp_pixel_private.cat_itens t where t.id=e.value->>0 and t.slot is null and t.grupo is distinct from 'Consumíveis' and t.id<>'ferro-ritual')));
+      c:=c||jsonb_build_object('gold',least(1000000000,(c->>'gold')::bigint+golpe));detalhe:=jsonb_build_object('itens',n,'ganho',golpe);
+    end if;
   elsif op='usar' then
     if i.grupo is distinct from 'Consumíveis' then erro:='nao_consumivel'; else
       b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n);detalhe:=jsonb_build_object('item',i.id);
