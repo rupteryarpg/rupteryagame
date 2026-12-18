@@ -377,25 +377,25 @@ const FRONTIERS = [
  ['gryphon','Grifo Real',13,2,57,'pierce','Rasante/line','Vendaval/ring','Chuva de penas/rain']]],
  ['Cemitério das Velas','Mortos-vivos','#a5cfda','Siga a alameda entre as lápides. Procure o cavaleiro junto ao mausoléu e desvie da carga.',[
  ['skeleton','Guerreiro Esqueleto',14,1,39,'slash','Corte de ossos/arc','Estocada fúnebre/line'],
- ['skull','Caveira Venenosa',16,3,33,'poison','Cuspe ácido/bolt','Névoa pútrida/pool'],
- ['watcher','Olho Sepulcral',19,4,41,'dark','Raio das almas/bolt','Sepultura/pool'],
+ ['skull','Caveira Venenosa',19,3,33,'poison','Cuspe ácido/bolt','Névoa pútrida/pool'],
+ ['watcher','Olho Sepulcral',24,4,41,'dark','Raio das almas/bolt','Sepultura/pool'],
  ['rider','Cavaleiro sem Cabeça',22,2,62,'dark','Ceifa espectral/arc','Cavalgada/line','Procissão das almas/rain']]],
  ['Galeria dos Vigias','Sentinelas arcanas','#91cccf','O caminho de pedra leva aos pedestais. Cuidado com os baús e o punho do Golem. Avance entre os disparos do olho.',[
  ['mimic','Mímico',23,1,32,'pierce','Mordida/arc','Língua de aço/line'],
  ['eye','Olho Voador',26,4,36,'dark','Pupila negra/bolt','Olhar fixo/line'],
- ['gargoyle','Gárgula',29,2,48,'blunt','Asas de pedra/fan','Queda de granito/slam']]],
+ ['gargoyle','Gárgula',38,2,48,'blunt','Asas de pedra/fan','Queda de granito/slam']]],
  ['Vale dos Cascos','Míticos','#e8d394','Atravesse o pórtico de pedra. Use as ruínas como abrigo contra os arqueiros.',[
- ['satyr','Sátiro Arqueiro',30,5,40,'pierce','Flecha de teixo/bolt','Salva/fan'],
- ['centaur','Centauro',34,2,46,'pierce','Lança solar/line','Galope/slam'],
+ ['satyr','Sátiro Arqueiro',13,5,40,'pierce','Flecha de teixo/bolt','Salva/fan'],
+ ['centaur','Centauro',36,2,46,'pierce','Lança solar/line','Galope/slam'],
  ['minotaur','Minotauro',38,2,55,'blunt','Chifrada/line','Machado amplo/arc','Terra partida/ring']]],
  ['Templo das Serpentes','Titãs e górgonas','#b6d775','As colunas dividem o pátio dos ciclopes. As três Górgonas guardam a passagem para a Medusa.',[
- ['cyclops','Ciclope',41,2,54,'blunt','Esmagar/slam','Pedregulhos/rain'],
+ ['cyclops','Ciclope',46,2,54,'blunt','Esmagar/slam','Pedregulhos/rain'],
  ['medusa','Medusa',47,4,53,'poison','Olhar de pedra/fan','Poço de víboras/pool','Chicote da serpente/ring']]],
  ['Ninho de Cinzas','Dracônicos','#f2a264','Os filhotes guardam a subida. Aproxime-se pelos flancos para evitar o sopro do dragão.',[
  ['drake','Dragão Filhote',49,3,37,'fire','Brasa/bolt','Sopro curto/fan'],
  ['dragon','Dragão Ancião',56,3,63,'fire','Sopro de fogo/fan','Cauda de ferro/ring','Chuva de brasas/rain']]],
  ['Fenda do Enxofre','Infernais','#ff8061','Dois Cérberos vigiam os pilares de basalto. Encontre uma brecha entre as marcas do demônio.',[
- ['imp','Diabrete',58,3,32,'fire','Faísca/bolt','Fogo rasteiro/line'],
+ ['imp','Diabrete',56,3,32,'fire','Faísca/bolt','Fogo rasteiro/line'],
  ['demon','Senhor do Abismo',65,3,66,'dark','Fenda sombria/line','Coroa infernal/ring','Apocalipse/rain']]]
 ].map(([name,family,color,hint,rows],i)=>({
  id:i,name,family,color,hint, cx:17+30*Math.floor(i/2),sign:i%2?1:-1,
@@ -546,16 +546,17 @@ for(const z of FRONTIERS)for(const a of z.list)register(a,z);
 // the level and reward curve of the ordinary creature in that slot.
 const residents=new Map(),newUnits={"w_cerberus":{"w":128,"ax":63,"foot":97,"height":71,"width":80},"w_golem":{"w":220,"ax":109,"foot":84,"height":70,"width":67},"w_gorgon1":{"w":128,"ax":51,"foot":128,"height":77,"width":65},"w_gorgon2":{"w":128,"ax":64,"foot":128,"height":77,"width":65},"w_gorgon3":{"w":128,"ax":55,"foot":128,"height":77,"width":65}};
 Object.assign(newUnits,{"w_wolf_black":{"w":158,"ax":78,"foot":113,"width":75,"height":67},"w_wolf_red":{"w":158,"ax":78,"foot":113,"width":75,"height":67},"w_wolf_white":{"w":158,"ax":78,"foot":113,"width":75,"height":67},"w_satyr1":{"w":128,"ax":61,"foot":128,"width":31,"height":75},"w_satyr2":{"w":128,"ax":56,"foot":128,"width":50,"height":89},"w_satyr3":{"w":128,"ax":63,"foot":128,"width":36,"height":76}});
-for(const [key,name,slot,depths,height,kind] of [
+// O último número, quando existe, é o nível próprio do monstro. Sem ele, vale o nível do monstro da vaga.
+for(const [key,name,slot,depths,height,kind,nivel] of [
  ["wolf_black","Lobisomem Negro","wolf",[12],43,"slash"],
  ["wolf_red","Lobisomem Rubro","wolf",[13],43,"slash"],
  ["wolf_white","Lobisomem Branco","wolf",[],43,"slash"],
  ["satyr1","Sátiro Esmeralda","satyr",[11],40,"pierce"],
- ["satyr2","Sátiro do Eclipse","satyr",[12],44,"pierce"],
- ["satyr3","Sátiro Flautista","satyr",[16],40,"pierce"],
- ['golem','Golem de Pedra','gargoyle',[24],55,'blunt'],
- ['cerberus','Cérbero','imp',[18,20],46,'pierce'],
- ['gorgon1','Górgona da Selva','cyclops',[11],43,'poison'],
+ ["satyr2","Sátiro do Eclipse","satyr",[12],44,"pierce",32],
+ ["satyr3","Sátiro Flautista","satyr",[16],40,"pierce",16],
+ ['golem','Golem de Pedra','gargoyle',[24],55,'blunt',29],
+ ['cerberus','Cérbero','imp',[18,20],46,'pierce',62],
+ ['gorgon1','Górgona da Selva','cyclops',[11],43,'poison',42],
  ['gorgon2','Górgona do Breu','cyclops',[13],43,'dark'],
  ['gorgon3','Górgona de Marfim','cyclops',[20],43,'slash']
 ]){
@@ -563,7 +564,7 @@ for(const [key,name,slot,depths,height,kind] of [
  if(!old||old.boss||!newUnits[id])throw Error('Invalid camp '+key);
  const z=FRONTIERS[old.zone];
  units[id]=newUnits[id];
- const entry={id,key,name,level:old.level,range:1,height,kind,boss:false,skills:[]};
+ const entry={id,key,name,level:nivel||old.level,range:1,height,kind,boss:false,skills:[]};
  register(entry,z);
  entry.speed=old.speed;entry.range=old.range;
  (z.residents??=[]).push(entry);

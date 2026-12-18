@@ -262,8 +262,8 @@ caso('saque segue as chances do jogo',async()=>{
    avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is null)) then 1 else 0 end) solto
    from generate_series(1,${n}) s, lateral ${P}premiar('{"level":30,"xp":0,"gold":0,"pots":0,"kills":0,"bag":[]}'::jsonb,('{"s":'||s||'}')::jsonb,'glad',$1::jsonb,'w_gargoyle',5,0,1,false,'caca',null) p`,[JSON.stringify(f)]))[0]
  const perto=(v,e,d,o)=>assert(Math.abs(v-e)<d,o+' '+v+' ≠ '+e)
- // muralhas: nível mínimo 26, foco em XP. Ouro médio (2+29·0,44+25·0,23)·0,85
- perto(Number(r.ouro),(2+29*.44+25*.23)*.85,.3,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),.11,.017,'material')
+ // muralhas: nível mínimo 38, foco em XP; a gárgula é nível 38. Ouro médio (2+38·0,44+37·0,23)·0,85
+ perto(Number(r.ouro),(2+38*.44+37*.23)*.85,.3,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),.11,.017,'material')
 })
 ;(async()=>{
  b=await criar({trancar:process.argv.includes('--trancado')});let ok=0

@@ -107,8 +107,8 @@ function reason(i,id,level,eq={}){
  return ''
 }
 // Nove espaços, como no inventário do jogo 3D. Peças dos espaços antigos continuam no save até o jogador guardar.
-const positions=['helmet','neck','weapon','chest','offhand','hands','ring','ring2','boots'];
-const retired=new Set(['back','ear','wrist','waist','legs','extra','loot']);
+const positions=['helmet','neck','weapon','chest','offhand','hands','ring','ring2','legs','boots'];
+const retired=new Set(['back','ear','wrist','waist','extra','loot']);
 // O segundo anel precisa da atualização do servidor (servidor/segundo-anel.sql).
 const ring2Live=false;
 const ringSlot=(k,i)=>k===i?.slot||k==='ring2'&&i?.slot==='ring'&&ring2Live;
@@ -628,7 +628,7 @@ const get=id=>document.getElementById('kt-'+id);
 const isOnline=()=>!!window.rpAlpha;
 const inTown=()=>Frontier.town(p);
 const raw=()=>isOnline()?cloud:{stats:rupteryaRPG.stats(),bag:rupteryaRPG.bag(),equipment:rupteryaRPG.equipment(),gold:p.gold};
-const label={weapon:'Arma',offhand:'Mão secundária',helmet:'Capacete',chest:'Armadura',legs:'Pernas',boots:'Botas',hands:'Luvas',ring:'Anel',ring2:'Anel',neck:'Colar',waist:'Cinto',ear:'Brinco',wrist:'Pulso',back:'Capa',bag:'Mochila',loot:'Loot',extra:'Extra'};
+const label={weapon:'Arma',offhand:'Mão secundária',helmet:'Capacete',chest:'Armadura',legs:'Calça',boots:'Botas',hands:'Luvas',ring:'Anel',ring2:'Anel',neck:'Colar',waist:'Cinto',ear:'Brinco',wrist:'Pulso',back:'Capa',bag:'Mochila',loot:'Loot',extra:'Extra'};
 // Category membership comes from the playable roster, including legacy heroes.
 // Keep the exact equipment permissions and the save format intact.
 const families={

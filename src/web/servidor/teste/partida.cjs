@@ -161,8 +161,15 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
  // Painel: a aliada vê o líder com retrato, vida e mana.
  await junto(v,()=>!!document.querySelector('#rp-grupo .gp .lider'))
  // Clique duplo no aliado: o líder vê "Remover da party". O minimapa está na tela.
- const alvo=await p.evaluate(()=>{const o=RPWorld.peerActors()[0]?.v;if(!o)return null;const r=cv.getBoundingClientRect();return {x:r.left+(o.rx-camera.drawX)/viewport.width*r.width,y:r.top+(o.ry-20-camera.drawY)/viewport.height*r.height}})
- assert(alvo,'aliado fora da tela');await p.mouse.dblclick(alvo.x,alvo.y);await junto(p,()=>/Remover da party/.test(document.querySelector('#rp-peer-menu:not([hidden])')?.textContent||''),4000)
+ // O aliado fica a 3 SQMs do líder, no meio da tela, longe dos painéis.
+ const onde=await p.evaluate(()=>({gx:p.gx,gy:p.gy}));await v.evaluate(o=>{const q=nearestFree(p,{gx:o.gx+3,gy:o.gy,x:(o.gx+3)*32+16,y:o.gy*32+16});place(p,q.gx,q.gy);updateCamera(0,true)},onde);await p.waitForTimeout(1500)
+ let abriu=false
+ for(let n=0;n<4&&!abriu;n++){
+  const alvo=await p.evaluate(()=>{const o=RPWorld.peerActors()[0]?.v;if(!o)return null;const r=cv.getBoundingClientRect();return {x:r.left+(o.rx-camera.drawX)/viewport.width*r.width,y:r.top+(o.ry-20-camera.drawY)/viewport.height*r.height}})
+  if(alvo){await p.mouse.dblclick(alvo.x,alvo.y);await p.waitForTimeout(500);abriu=await p.evaluate(()=>/Remover da party/.test(document.querySelector('#rp-peer-menu:not([hidden])')?.textContent||''))}
+  else await p.waitForTimeout(600)
+ }
+ assert(abriu,'o menu de party não abriu no clique duplo')
  await p.keyboard.press('Escape');assert(await p.evaluate(()=>!document.querySelector('#rp-minimapa').hidden&&!!document.querySelector('#rp-minimapa canvas')),'minimapa')
  // A posição, a vida e a mana chegam pelo status da party, então valem mesmo com o amigo fora da tela.
  const lider=await p.evaluate(()=>({x:p.x,y:p.y}))

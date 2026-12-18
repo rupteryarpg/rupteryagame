@@ -346,8 +346,8 @@
       "name": "Olimpo",
       "area": "Pátio dos Ventos",
       "floor": "Térreo",
-      "hint": "Os sátiros dominam as ilhas. A leste, dividem as pontes com minotauros.",
-      "level": "10–38",
+      "hint": "As harpias rondam as ilhas. Os sátiros arqueiros e flautistas atacam de longe.",
+      "level": "8–16",
       "kinds": [
         "w_harpy",
         "w_gryphon",
@@ -655,8 +655,8 @@
       "name": "Céu",
       "area": "Jardins do Éter",
       "floor": "+1",
-      "hint": "Siga as pegadas dos minotauros. Há sátiros entre os grupos do sul.",
-      "level": "29–38",
+      "hint": "Os centauros investem pelos jardins. Golens fecham as pontes e os sátiros do eclipse atiram do sul.",
+      "level": "28–38",
       "kinds": [
         "w_golem",
         "w_satyr2",
@@ -935,7 +935,7 @@
       "name": "Estige",
       "area": "Margens do Estige",
       "floor": "−1",
-      "hint": "Esqueletos patrulham as margens. Desconfie dos baús no caminho.",
+      "hint": "Esqueletos patrulham as margens. Caveiras venenosas e olhos sepulcrais atacam de longe.",
       "level": "14–26",
       "kinds": [
         "w_skeleton",
@@ -1214,8 +1214,8 @@
       "name": "Muralhas Vivas",
       "area": "Galeria dos Olhos",
       "floor": "−2",
-      "hint": "Ao sul ficam os golens. A leste, as górgonas guardam o acesso a Hades.",
-      "level": "26–47",
+      "hint": "As gárgulas descem das muralhas. Ciclopes e górgonas guardam o acesso a Hades.",
+      "level": "38–47",
       "kinds": [
         "w_eye",
         "w_gargoyle",
