@@ -15,7 +15,7 @@ function ler(){
 }
 // Como cada item precisa ficar no banco.
 const linhas=d=>d.itens.map(i=>{
- const loja=i.kit&&(i.slot||i.id==='ferro-ritual'||i.group==='Consumíveis')&&!i.baseId&&!i.source&&!i.premium&&i.price?'catalogo':!i.kit&&i.slot==='neck'?'encantadora':null
+ const loja=i.kit&&(i.slot||i.id==='ferro-ritual'||i.group==='Consumíveis')&&!i.baseId&&!i.source&&!i.premium&&!i.fora&&i.price?'catalogo':!i.kit&&i.slot==='neck'?'encantadora':null
  if(i.stats.kind)assert.equal(i.slot,'weapon',i.id+' define tipo de dano fora da arma')
  return {id:i.id,base:i.id.split('~')[0],slot:i.slot||null,nivel:i.level||1,classes:i.allowed?i.allowed.slice().sort():null,maos:i.hands||0,kit:!!i.kit,premium:!!i.premium,eco:!!i.echo,eco_de:i.echoOf||null,
   fonte:i.source||null,chance:i.chance??null,raridade:i.rank??0,grupo:i.group==='Consumíveis'?i.group:null,loja,preco:loja==='encantadora'?(i.level===1?24:85):i.price??0,

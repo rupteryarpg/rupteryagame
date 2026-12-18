@@ -302,7 +302,8 @@ function regiao(){
   // Bate em quem estiver ao alcance, mesmo andando, como no Tibia.
   function bater(lista){
     const alcance=rangeSQM(p.c),ao=lista.filter(m=>tileDistance(p,m)<=alcance&&Frontier.sight(p,m));
-    const m=ao.includes(target)?target:ao.sort((a,b)=>a.hp-b.hp||tileDistance(p,a)-tileDistance(p,b))[0];
+    // Quem já é o alvo continua sendo; depois dele, o alvo que estava sendo perseguido (F.fixo).
+    const m=ao.includes(target)?target:ao.includes(F.fixo)?F.fixo:ao.sort((a,b)=>a.hp-b.hp||tileDistance(p,a)-tileDistance(p,b))[0];
     if(!m)return null;
     target=m;auto=false;attack();usarHabilidades(m);return m
   }
@@ -312,7 +313,8 @@ function regiao(){
     const kite=e.tipo==='kite',vel=m=>m.cfg.speed/p.c.speed,visao=m=>({gx:m.gx,gy:m.gy,casa:m.home,vel:vel(m)});
     // 1. Puxar até juntar a quantidade escolhida. Para antes se a vida cair ou se alguém for desistir de seguir.
     if(F.fase!=='puxar'&&n<=Math.floor(quantos/4)&&(saude>.6||!n)){F.fase='puxar';F.fimPuxar=worldTime+12}
-    if(F.fase==='puxar'&&n&&(n>=quantos||saude<.5||worldTime>F.fimPuxar||atras.some(m=>tileDistance(m,m.home)>=Tatica.CASA-1)))F.fase='lutar';
+    // Herói corpo a corpo contra atirador: não adianta puxar mais, o atirador não vem. Luta com o que já acordou.
+    if(F.fase==='puxar'&&n&&(n>=quantos||saude<.5||worldTime>F.fimPuxar||rangeSQM(p.c)<=1&&atras.some(m=>m.cfg.range>1)||atras.some(m=>tileDistance(m,m.home)>=Tatica.CASA-1)))F.fase='lutar';
     if(F.fase==='puxar'){
       if(p.step){if(kite)bater(atras);return}
       const perto=dormindo.filter(m=>atras.every(a=>tileDistance(m,a.home)<Tatica.CASA));
@@ -363,11 +365,15 @@ function regiao(){
       const lugar=e.tipo==='um'?saude>.35&&Tatica.afastar({p,passo,dormindo}):Tatica.abrir({p,passo});
       if(lugar&&worldTime<(F.fimLugar||0)){andar(lugar.dir);return}
     }
-    if(juntos.length){F.espera=worldTime+1.2;F.fimLugar=worldTime+3;bater(juntos);return}
+    // O alvo escolhido fica até morrer. Sem isso, contra atiradores o mais perto mudava a cada passo e o herói ficava trocando de alvo.
+    // Na hora de escolher: o alvo atual, depois quem está encostado (o de menos vida), depois o mais perto.
+    if(!atras.includes(F.fixo))F.fixo=atras.includes(target)?target:juntos.slice().sort((a,b)=>a.hp-b.hp)[0]||atras.slice().sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0]||null;
+    const alvo=F.fixo;if(!alvo)return;
+    if(juntos.length){F.espera=worldTime+1.2;F.fimLugar=worldTime+3}
+    if(tileDistance(p,alvo)<=rangeSQM(p.c)&&Frontier.sight(p,alvo)){bater([alvo]);return}
     if(p.step)return;
     // Corpo a corpo vem até você; atirador não. Depois de uma espera curta, vai até ele.
-    const alvo=atras.sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0];if(!alvo)return;
-    if(alvo.cfg.range<=1&&worldTime<(F.espera||0)){auto=false;path=[];return}
+    if(alvo.cfg.range<=1&&worldTime<(F.espera||0)&&!juntos.length){auto=false;path=[];return}
     target=alvo;usarHabilidades(alvo);
     const rota=pathfind(p,alvo,1,true);if(rota.length)andar([Math.sign(rota[0].gx-p.gx),Math.sign(rota[0].gy-p.gy)])
   }

@@ -111,6 +111,8 @@ role.monk='lance';
 // Armaduras e acessórios vêm da família do Lanceiro; as armas do Monge são só os bastões dele.
 for(const item of entries)if(item.slot!=='weapon'&&item.allowed?.includes('lance')&&!item.allowed.includes('monk'))item.allowed.push('monk');
 for(const item of entries)if(item.allowed?.includes('mage')&&!item.allowed.includes('clerig'))item.allowed.push('clerig');
+// As capas saíram do jogo: ninguém mais veste, compra ou encontra. As que já existem podem ser vendidas.
+for(const item of entries)if(item.slot==='back'){item.allowed=[];item.classes=[];item.fora=true}
 const book=new Map(entries.map(t=>[t.id,t]));
 const extraNames={glad:'Knight',cent:'Centurião',arch:'Arqueiro',sam:'Samurai',mage:'Arcanista',pyro:'Pyromancer',clerig:'Clériga',monk:'Monge',viking:'Viking',dwarf:'Anão',hammer:'Berserker',pal:'Paladino',lance:'Lanceiro'};
 function allowedNames(i){
@@ -1042,7 +1044,7 @@ function drawList(reset=false){
  get('only').parentElement.hidden=view==='worn';
  if(!s){list.append(el('p','kt-empty',pending?'Consultando o servidor…':'Aguardando o inventário da Alpha.'));return}
  const mapId=(k,n)=>({i:book.get(k),n});
- const src=setPage?sets.map(i=>({i})):isShop?entries.map(i=>({i})):view==='worn'?Object.values(eq).map(mapId):s.bag.map(mapId);
+ const src=setPage?sets.map(i=>({i})):isShop?entries.filter(i=>!i.fora).map(i=>({i})):view==='worn'?Object.values(eq).map(mapId):s.bag.map(mapId);
  if(up){
   const priority=i=>[s.bag.includes(i.id)?0:1,Math.max(0,i.level-p.level),-score(i)];
   src.sort(({i:a},{i:b})=>{const x=priority(a),y=priority(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]});
