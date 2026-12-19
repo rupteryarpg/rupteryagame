@@ -33,7 +33,7 @@ const pyro={
 };
 
 // ───────────── Arcanista ─────────────
-// Mago (dez/2026): orbe no ataque básico, dardo arcano no Q, chuva arcana no R e poço de gravidade no F. Folhas do site, em arte/pvfx-extra.
+// Mago (dez/2026): orbe no ataque básico, dardo arcano no Q, relógio (Time stop) no R e poço de gravidade no F. Folhas do site, em arte/pvfx-extra.
 const voa=(nome,a,b,t,esc=1,delay=0)=>window.RPOlympFX.emit(nome,a.x,a.y,esc,{to:b,duration:t,life:t,delay,ritmo:20,...gira({dx:b.x-a.x,dy:b.y-a.y})});
 const mage={
  mao(o,forte){toca('arc-orbe-carga',o.x+lado(o)*15,o.y-25,forte?1:.7,{vel:1.4,flip:o.flip})},
@@ -47,8 +47,8 @@ const mage={
   // A redoma fecha no mago e se quebra quando a proteção acaba.
   toca('arc-escudo',0,6,1.15,{follow:o,local:meu,delay:.3,volta:guarda-.3,de:1,ritmo:1e6});toca('arc-escudo',0,6,1.15,{follow:o,local:meu,delay:guarda,de:1})
  },
- // Chuva arcana do R: começa no quinto quadro para o pico cair junto com o dano.
- chuva(x,y,s=1,delay=0){toca('arc-chuva',x,y+10,2,{de:5,delay,flip:s<0})},
+ // Parada no tempo (R): o relógio cobre 4 SQMs e quebra no quadro 11, a hora do atordoamento.
+ QUEBRA:.66,relogio(x,y,s=1,delay=0){toca('arc-relogio',x,y-6,3,{delay,flip:s<0,alfa:.6})},
  prende(m,seg){toca('arc-prende',0,5,1.1,{follow:m,volta:seg})},
  // Poço de gravidade do F: gira enquanto puxa e estoura no fim.
  vortice(x,y,seg,s=1){toca('arc-poco',x,y-14,1.5,{volta:seg,some:.15,flip:s<0});toca('arc-orbe-estouro',x,y-14,2,{delay:seg-.12,flip:s<0})}
@@ -157,7 +157,7 @@ const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk};
 function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<de.x-1?-1:1;if(id==='viking'&&de?.trovao)viking.choque(m.x,y,k,s);else KIT[id]?.toque?.(m.x,y,k,s)}
 
 // Ícones: o melhor quadro da própria habilidade.
-const ICONE={'a-raio':['arc-dardo',3,1.5],'a-passo':['arc-surge',7,1.2],'a-cristal':['arc-chuva',9,.95],'a-vortice':['arc-poco',5,.95],
+const ICONE={'a-raio':['arc-dardo',3,1.5],'a-passo':['arc-surge',7,1.2],'a-cristal':['arc-relogio',6,.9],'a-vortice':['arc-poco',5,.95],
  'p-cometa':['pyro-bola',1,1.15,-18,0],'p-passo':['pyro-tornado',5,1],'p-sopro':['pyro-sopro',5,.72,50,0],'p-meteoro':['pyro-meteoro',5,1],
  's-lanca':['luz-castigo',4,.95],'s-prece':['luz-cura',11,1.3],'s-solo':['luz-solo',7,1.3],'s-milagre':['luz-milagre',10,1],
  'k-corte':['aco-combo',8,1.05],'k-brado':['aco-barreira',3,1.05],'k-carga':['aco-estocada',2,1.5],'k-giro':['aco-vento',3,.95],

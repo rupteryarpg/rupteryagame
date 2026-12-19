@@ -1,1 +1,0 @@
-{"id": "arcane/arcane-rain", "name": "Arcane rain", "size": [128, 118], "pivot": [64, 94], "frames": 24, "frame_ms": 60, "loop": false, "origem": "https://pvfx.deimos.studio/fx/arcane/arcane-rain", "licenca": "CC0 1.0 (saída do PVFX Foundry)", "camada": "lit", "semente": 1880115528, "renderizador": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596"}

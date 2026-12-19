@@ -6,7 +6,7 @@ const RULES={
  mage:{
   q:{solta:.2,bate:.07,mult:2.05,salto:.6,alcance:3},
   e:{guarda:1.2,casas:2},
-  r:{solta:.16,mult:2.75,raio:3,lento:2},
+  r:{solta:.16,mult:2.75,raio:4,atordoa:2},
   f:{vida:1.5,mult:2.6,raio:1,puxa:3}
  },
  pyro:{
@@ -36,8 +36,8 @@ function meteoros(o,g,casas){
  const s=virado(o,g.x);
  return lista.map((c,i)=>{const t=r.solta+i*.085;A.pyro.meteoro(c.x,c.y,t,s,i?.85:1.35);const bate=t+A.pyro.queda;A.pyro.chao(c.x,c.y,bate+.16,r.vida-.5-i*.06,i*9);return {c,bate}})
 }
-// Chuva arcana sobre o alvo (R). O pico das lanças cai junto com o dano.
-function jardim(o,at){const g=casa(at);A.mage.chuva(g.x,g.y,virado(o,at.x),.06)}
+// Parada no tempo (R): o relógio aparece sobre o alvo e, quando quebra, atordoa todos em até 4 SQMs.
+function jardim(o,at){const g=casa(at);A.mage.relogio(g.x,g.y,virado(o,at.x),RULES.mage.r.solta)}
 const brasas=(c,espera,vida,i=0)=>A.pyro.chao(c.x,c.y,espera,vida,i*13);
 // Só o visual: usado para os outros jogadores.
 function show(k,o){
@@ -56,6 +56,8 @@ function queimar(m){
  const r=RULES.pyro.q;queimas.set(m,{faltam:r.vezes,next:worldTime+.9});
  A.pyro.arde(m,r.vezes*.9,.16)
 }
+// Atordoado: o monstro para de andar e de atacar (npc em arts.js olha m.stun).
+function atordoar(m,seg){m.stun=Math.max(m.stun||0,worldTime+seg);m.bite=null;m.step=null;A.mage.prende(m,seg)}
 function prender(m,seg){m.lentoAte=Math.max(m.lentoAte||0,worldTime+seg);A.mage.prende(m,seg)}
 const lento=o=>o!==p&&o.lentoAte>worldTime;
 function puxar(z){
@@ -84,7 +86,7 @@ function cast(k,m,d){
  }
  if(id==='mage'&&k==='r'){
   const c=casa(m);jardim(p,c);
-  later(r.solta+.1,()=>{treme(1.6);for(const v of monsters)if(vale(v)&&Math.hypot(v.gx-c.gx,v.gy-c.gy)<=r.raio+.2&&RPCombat.clear(c,v)){ferir(v,r.mult);if(!v.dead)prender(v,r.lento)}});return
+  later(r.solta+A.mage.QUEBRA,()=>{treme(1.6);for(const v of monsters)if(vale(v)&&Math.hypot(v.gx-c.gx,v.gy-c.gy)<=r.raio+.2&&RPCombat.clear(c,v)){ferir(v,r.mult);if(!v.dead)atordoar(v,r.atordoa)}});return
  }
  if(id==='mage'){const c=casa(m);A.mage.vortice(c.x,c.y,r.vida,virado(p,c.x));rasgos.push({...c,next:worldTime+.25,end:worldTime+r.vida});return}
  if(k==='r'){
