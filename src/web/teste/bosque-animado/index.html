@@ -36,7 +36,7 @@ async function abrir(n){
   blocos=[]
   for(const o of mapa.layers.find(l=>l.type==='objectgroup').objects){const g=o.gid&0x1fffffff
     if(g>=129&&g<=130||g>=139){const cx=o.x+40;blocos.push([cx-9,o.y-7,cx+9,o.y])}
-    else if(g>=131&&g<=134)blocos.push([o.x+5,o.y-11,o.x+27,o.y-1])}
+    else if(g>=131&&g<=134){const e=o.width/32;blocos.push([o.x+5*e,o.y-11*e,o.x+27*e,o.y-1])}}
   mundo=await criarBosque(cv,mapa,{},{vento:.56,extras:()=>chars.map(c=>({y:c.y,desenhar:s=>boneco(s,c)}))})
   carregando=false
 }

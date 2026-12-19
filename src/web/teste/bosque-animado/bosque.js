@@ -1,5 +1,6 @@
 /* Cópia do bosque.js do Guthierre (Bosque Animado). Mudanças só para o teste:
-   personagens entram na ordem de profundidade (opcoes.extras), gid espelhado do Tiled, isWater/objetos expostos. */
+   personagens entram na ordem de profundidade (opcoes.extras), gid espelhado do Tiled, isWater/objetos expostos,
+   e a largura/altura do objeto no Tiled vira escala (arbustos e flores menores). */
 /* Rupterya · Efeitos do bosque. Renderização em pixels nativos, sem bibliotecas. */
 async function criarBosque(canvas, mapa, imagens, opcoes={}) {
   const TAU=Math.PI*2, {sin,cos,max,min,round,floor,abs,hypot}=Math;
@@ -80,7 +81,9 @@ async function criarBosque(canvas, mapa, imagens, opcoes={}) {
   base.data.forEach((gid,i)=>floorLayer.drawImage(sprite(gid),(i%mapa.width)*mapa.tilewidth,floor(i/mapa.width)*mapa.tileheight));
   const objetos=mapa.layers.find(l=>l.type==='objectgroup').objects.map(o=>{
     const img=sprite(o.gid);
-    return {...rotulos.get(o.gid),gid:o.gid,x:o.x,y:o.y-o.height,img,phase:range(0,TAU),desvio:0,vel:0,pose:0}
+    const r=rotulos.get(o.gid);
+    // Tamanho do objeto no Tiled (largura/altura) define a escala; 1 = tamanho do atlas.
+    return {...r,gid:o.gid,x:o.x,y:o.y-o.height,img,esc:o.width/r.w,phase:range(0,TAU),desvio:0,vel:0,pose:0}
   });
   const vegetacao=objetos.filter(o=>o.art);
   function balancar(dt){
@@ -102,9 +105,10 @@ async function criarBosque(canvas, mapa, imagens, opcoes={}) {
     }
   }
   function desenharObjeto(c,o){
-    if(!o.art||!o.pose){c.drawImage(o.img,o.x,o.y);return}
+    const e=o.esc||1;
+    if(!o.art||!o.pose){c.drawImage(o.img,0,0,o.w,o.h,o.x,o.y,o.w*e,o.h*e);return}
     for(const p of o.art.poses[o.pose+o.art.zero]){
-      c.drawImage(o.img,0,p.y,o.w,p.h,o.x+p.dx/escala,o.y+p.y,o.w,p.h)
+      c.drawImage(o.img,0,p.y,o.w,p.h,o.x+round(p.dx*e)/escala,o.y+p.y*e,o.w*e,p.h*e)
     }
   }
   const sources=[];
@@ -276,7 +280,7 @@ async function criarBosque(canvas, mapa, imagens, opcoes={}) {
   }
   function draw(){
     screen.drawImage(floorLayer.canvas,0,0);drawWater();
-    const lista=objetos.map((o,i)=>({y:o.y+o.h,i,f:()=>desenharObjeto(screen,o)}));
+    const lista=objetos.map((o,i)=>({y:o.y+o.h*(o.esc||1),i,f:()=>desenharObjeto(screen,o)}));
     if(opcoes.extras)for(const e of opcoes.extras())lista.push({y:e.y,i:1e6,f:()=>e.desenhar(screen)});
     lista.sort((a,b)=>a.y-b.y||a.i-b.i);for(const q of lista)q.f();
     for(const l of leaves)drawLeaf(l)
