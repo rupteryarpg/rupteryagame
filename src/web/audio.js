@@ -202,12 +202,12 @@ const combat=(()=>{
  const cues={
   mage:{q:[[.12,'mage-q'],[.5,'mage-impacto',.74]],e:[[0,'mage-e']],r:[[.1,'mage-r',1,1,1]],f:[[0,'mage-f',1,1,1],[1.5,'mage-fim',1,1,1]]},
   pyro:{q:[[.12,'pyro-q'],[.5,'fogo',.42]],e:[[0,'pyro-e']],r:[[.08,'pyro-r']],f:[[.1,'pyro-f'],[.82,'pyro-fim',1,1,1]]},
-  monk:{q:[[.3,'mage-q',.6,1.5]],e:[],r:[[.28,'mage-fim',.8,.8]],f:[]},
+  monk:{q:[[.3,'monk-q']],e:[[0,'monk-e']],r:[[.28,'monk-r']],f:[[0,'monk-f']]},
   clerig:{q:[[.18,'mage-q',.72,1.32],[.5,'mage-contato',.6,1.2,1]],e:[[.1,'mage-e',.85,1.42]],r:[[.2,'mage-r',.6,1.38]],f:[[0,'mage-f',.8,1.3],[.42,'mage-fim',.8,1.28]]},
   viking:{q:[[.085,'raio']],e:[[0,'viking-e']],r:[[.19,'viking-r'],[.63,'viking-r',.71,1.17],[.98,'aco',.5]],f:[[0,'viking-f']]},
   glad:{q:[[.065,'corte']],e:[[.025,'provocar']],r:[[0,'avanco',.67],[.16,'escudo']],f:[0,1,2].map(i=>[.02+.33*i,'corte',.87,.9+.12*i])},
   cent:{q:[[.14,'escudo']],e:[[.025,'provocar',.94,.91]],r:[[0,'defesa']],f:[[0,'defesa',.66,.9],[.12,'escudo',.65],[.31,'escudo',.87,.79]]},
-  arch:{q:[[0,'flecha']],e:[[0,'flecha']],r:[[0,'salva']],f:[0,1,2].map(i=>[.08+i*.36,'salva',.84,1.11-i*.09])},
+  arch:{q:[[0,'arch-q']],e:[[0,'arch-e']],r:[[0,'arch-r']],f:[[.08,'arch-f']]},
   sam:{q:[[.045,'katana'],[.224,'katana',.93,1.2]],e:[[0,'avanco',.92,1.37]],r:[[.05,'katana',1,.85],[.24,'ruptura',.86,1.13]],f:[0,1,2,3,4].map(i=>[.04+.15*i,'katana',.77,.91+.09*i])},
   dwarf:{q:[[.08,'viking-r',.56,.88],[.196,'rocha']],e:[[0,'avanco'],[.17,'escudo',.95,.84]],r:[[0,'granito']],f:[[.14,'pesado',.65],[.326,'ruptura']]}
  };
