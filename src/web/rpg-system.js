@@ -256,7 +256,7 @@ Object.assign(data.mobs,{
   const item=pool[Math.floor(Math.random()*pool.length)];award(item);
  }
  const oldDamageMob=damageMob,oldDamagePlayer=damagePlayer;
- baseDamage=function(){return ensure()?s.atk:0;};
+ baseDamage=function(){return ensure()?s.atk*(window.RPGrau?.fator()||1):0;};
  damageMob=function(m,n){if(!m||m.dead||m.passive||!ensure()||!Number.isFinite(n)||n<=0)return;
   lastCombat=worldTime;n*=s.star.power;const parts={[s.kind]:n};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);

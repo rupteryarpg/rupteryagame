@@ -212,7 +212,7 @@ function upgrade(s,key,gold){
 }
 const problems={mudou:'A mochila mudou. Confira os itens.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte à vila.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
  premium:'Requer Premium ativo.',tire_o_escudo:'Remova o escudo antes de usar as duas mãos.',duas_maos:'A arma ocupa as duas mãos.',nao_equipavel:'Não equipável.',nada_serve:'Nenhum item compatível para os espaços livres.',
- forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
+ forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
 const problem=code=>problems[code]||'Não foi possível concluir.';
 function score(i){
  const a=i?.stats||{};

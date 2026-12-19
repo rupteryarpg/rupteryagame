@@ -21,12 +21,12 @@ function muzzle(m){
 let jobs=[],zones=[],lances=[],owner=null;
 const heard=new Map(),remoteMotion=new Map();
 const arte=()=>window.RPArte.clerig;
-const later=(wait,fn)=>jobs.push({at:worldTime+wait,hero:p,fn});
+const later=(wait,fn)=>{const k=window.RPGrau?.atual();jobs.push({at:worldTime+wait,hero:p,fn:k?()=>RPGrau.com(k,fn):fn})};
 const cellOf=o=>center(Math.floor(o.x/32),Math.floor(o.y/32));
 const inside=(o,v,r)=>Math.hypot(Math.floor(v.x/32)-o.gx,Math.floor(v.y/32)-o.gy)<=r+.25;
 function heal(part){
  if(!p||p.dead)return 0;
- const n=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*part));
+ const n=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*part*(window.RPGrau?.fator()||1)));
  if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+n,'#a5f28f');}
  return n
 }

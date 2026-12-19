@@ -96,7 +96,28 @@ function tune(){
 }
 tune();
 let events=[],effects=[];
-function later(delay,fn){events.push({owner:p,t:worldTime+delay,fn})}
+function later(delay,fn){const k=habAtual;events.push({owner:p,t:worldTime+delay,fn:k?()=>comGrau(k,fn):fn})}
+// Pontos de habilidade (graus.sql no servidor): 1 a cada 5 níveis; Q, E, R e F vão do grau 1 ao 10. Cada grau soma 6% ao que a habilidade faz:
+// dano (baseDamage, em rpg-system.js), cura (heal da Clériga, fornalha do Anão) ou duração (proteções e buffs). `habAtual` é a tecla da habilidade
+// que está acontecendo agora; os agendadores (later aqui, na Clériga e nos magos) guardam a tecla para o golpe atrasado contar o grau certo.
+let habAtual=null;
+const LIBERA={q:1,e:5,r:15,f:20};
+function grau(k){return Math.max(1,Math.min(10,(p?.graus?.[k]|0)||1))}
+function grausGastos(){return ['q','e','r','f'].reduce((a,k)=>a+grau(k)-1,0)}
+function pontosLivres(){return p?Math.floor(p.level/5)-grausGastos():0}
+function podeAprender(k){return !!p&&!p.dead&&pontosLivres()>0&&grau(k)<10&&p.level>=LIBERA[k]}
+function fatorGrau(k=habAtual){return k&&LIBERA[k]?1+.06*(grau(k)-1):1}
+function comGrau(k,fn){const a=habAtual;habAtual=k;try{return fn()}finally{habAtual=a}}
+// O que o grau melhora em cada habilidade (só para o texto; o efeito vem de onde ela tira o número).
+const DURACAO={'glad.e':1,'mage.e':1,'viking.q':1,'viking.e':1},CURA={'clerig.e':1},MISTO={'dwarf.r':1};
+function efeitoGrau(id,k){const c=id+'.'+k;return CURA[c]?'cura':DURACAO[c]?'duração':MISTO[c]?'dano e cura':c==='monk.f'?'dano crítico':'dano'}
+function aprender(k){
+ if(!podeAprender(k)){notify(p.level<LIBERA[k]?'Habilidade liberada no nível '+LIBERA[k]+'.':grau(k)>=10?'Grau máximo.':'Sem pontos de habilidade.');return}
+ const ok=()=>{const s=book[p.id]?.[k];notify((s?.name||k.toUpperCase())+' · grau '+grau(k));window.RPSom?.ui?.('ok');const dica=document.getElementById('rp-art-info');if(dica)dica.hidden=true;updateUI()};
+ if(!window.RPWorld?.live()){p.graus={...(p.graus||{}),[k]:grau(k)+1};ok();return}
+ RPWorld.doing('aprender',{tecla:k}).then(r=>{if(r.erro)notify(Armory.problem(r.erro));else ok()},()=>notify('Sem resposta do servidor. Tente de novo.'))
+}
+window.RPGrau={grau,pontos:pontosLivres,gastos:grausGastos,pode:podeAprender,fator:fatorGrau,com:comGrau,atual:()=>habAtual,efeito:efeitoGrau,aprender,libera:LIBERA};
 function fx(key,o,life=.4,opt={}){
  if(effects.length>=150)effects.shift();
  effects.push({key,x:o.x,y:o.y,start:worldTime+(opt.delay||0),life,...opt})
@@ -115,7 +136,7 @@ function area(o,test,mult,stun=0,seen=null){
   seen?.add(v);hit(v,n,stun)
  }
 }
-function guard(sec){p.guard=Math.max(p.guard||0,worldTime+sec)}
+function guard(sec){p.guard=Math.max(p.guard||0,worldTime+sec*fatorGrau())}
 // Monge. Passiva "Ritmo do Mestre": cada golpe básico no mesmo alvo soma um acúmulo (até 5, +6% de velocidade de ataque cada).
 // Trocar de alvo ou ficar 4 s sem bater zera. A cadência do herói (rate) já é a de 5 acúmulos; com menos, o intervalo cresce.
 const monge=(()=>{
@@ -204,7 +225,7 @@ function shout(o){
  const casas=(o,n)=>ANEL(n).map(([x,y])=>center(o.gx+x,o.gy+y)).filter(c=>walkable(c.gx,c.gy)&&clear(o,c));
  function fornalha(o,visual){
   G().dwarf.r(visual||p,4,casas(o,1).filter((c,i)=>i%2===0||!visual));if(visual)return;guard(4);
-  const cura=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12));p.hp+=cura;float(p.x,p.y-45,'+'+cura,'#86f6a3');
+  const cura=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12*fatorGrau()));p.hp+=cura;float(p.x,p.y-45,'+'+cura,'#86f6a3');
   later(.28,()=>area(o,v=>D(o,v)===1,.9))
  }
  function erupcao(o,visual){
@@ -223,7 +244,7 @@ function shout(o){
 // para a animação: hit() ignora alvos inválidos, então nenhum dano local sai dele. O dano no jogador é o servidor que decide.
 function fantasma(r){const c=center(Math.floor(r.x/TILE),Math.floor(r.y/TILE));return {...c,x:r.x,y:r.y,fantasma:true,passive:true,dead:false,hp:1,maxhp:1,cfg:{name:r.nick||'Jogador'}}}
 function cast(k){
- const antes=target,ok=castHabilidade(k);
+ const antes=target,ok=comGrau(k,()=>castHabilidade(k));
  if(target?.fantasma)target=antes?.fantasma?null:antes;
  if(ok)window.dispatchEvent(new CustomEvent('rp-habilidade',{detail:k}));
  return ok

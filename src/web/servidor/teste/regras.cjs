@@ -80,12 +80,12 @@ caso('longe demais não acerta',async()=>{
 })
 async function abater(u,c){const g=await novo(c[0]);await b.sql(`update ${P}olimpo_spawns set hp=1,x=null,y=null where i=$1`,[c[0]]);await b.passar(u,30);return {g,r:await u.pacote({usos:[['q',0],['a',0]],hits:[[c[0],g,1]]})}}
 caso('abate paga XP, ouro e nível uma vez',async()=>{
- // Lizardman nível 2 vale 44 de XP; o Kobold nível 8 vale 110 e, na série, 114: passa dos 100 do primeiro nível.
+ // Lizardman nível 2 vale 44 de XP (+2% por estar 1 nível acima do herói: 45); o Kobold nível 8 vale 110, na série 114 e, 7 níveis acima, +14%: 130.
  const u=await entrar(),c=alvo('liz');await ir(u,c);const {g,r}=await abater(u,c)
  assert.equal(r.premios.length,1);const p=r.premios[0]
- assert.equal(p.xp,44);assert(p.ouro>=2&&p.ouro<=5,'ouro '+p.ouro);assert.equal(r.heroi.xp,44);assert.equal(r.heroi.kills,1);assert.equal(r.heroi.level,1)
+ assert.equal(p.xp,45);assert(p.ouro>=2&&p.ouro<=5,'ouro '+p.ouro);assert.equal(r.heroi.xp,45);assert.equal(r.heroi.kills,1);assert.equal(r.heroi.level,1)
  const r2=await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});assert.equal(r2.premios.length,0);assert.equal((await heroi(u,'glad')).kills,1)
- const k=alvo('kob');await ir(u,k);const r4=(await abater(u,k)).r;assert.equal(r4.premios[0].serie,2);assert.equal(r4.premios[0].xp,114)
+ const k=alvo('kob');await ir(u,k);const r4=(await abater(u,k)).r;assert.equal(r4.premios[0].serie,2);assert.equal(r4.premios[0].xp,130)
  assert.equal(r4.premios[0].niveis,1);assert.equal(r4.heroi.level,2);assert.equal(r4.heroi.pots,5);assert.equal(r4.ficha.atk,25)
 })
 caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
@@ -98,8 +98,8 @@ caso('party divide e cada um recebe no próprio personagem',async()=>{
  const u=await entrar(),v=await entrar('arch'),c=alvo('kob');await ir(u,c);await ir(v,c)
  const g=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id
  await b.sql(`insert into ${P}party_members(user_id,party_id) values($1,$3),($2,$3)`,[u.id,v.id,g])
- const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,55)
- const s=await v.sync();assert.equal(s.premios[0].xp,55);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
+ const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,63)
+ const s=await v.sync();assert.equal(s.premios[0].xp,63);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
 caso('loja cobra, confere vila, nível e espaço',async()=>{
  const u=await entrar('glad',{gold:100})
@@ -416,6 +416,44 @@ caso('PvP: golpe básico e habilidades acertam jogadores; habilidade tem recarga
  r=await x.jogo('hit',{target:y.id,tecla:'q'});assert.equal(r.hit.tecla,'q')
  y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
  await falha(x.jogo('hit',{target:y.id,tecla:'e'}),/out_of_range/)
+})
+caso('pontos de habilidade: 1 a cada 5 níveis, grau até 10, tecla liberada e refazer (1ª grátis, depois paga)',async()=>{
+ const u=await entrar('glad',{level:12,gold:5000})
+ let r=await u.jogo('aprender',{tecla:'q'});assert.equal(r.erro,undefined);assert.equal(r.detalhe.grau,2)
+ r=await u.jogo('aprender',{tecla:'e'});assert.equal(r.erro,undefined)
+ r=await u.jogo('aprender',{tecla:'q'});assert.equal(r.erro,'sem_pontos','nível 12 dá só 2 pontos')
+ r=await u.jogo('aprender',{tecla:'r'});assert.equal(r.erro,'nivel_baixo')
+ r=await u.jogo('aprender',{tecla:'x'});assert.equal(r.erro,'tecla_invalida')
+ // longe da vila não refaz
+ u.y=5000;await b.sql(`update ${P}players set y=$2 where user_id=$1`,[u.id,u.y])
+ r=await u.jogo('refazer_graus');assert.equal(r.erro,'longe_da_vila')
+ u.y=784;await b.sql(`update ${P}players set y=$2 where user_id=$1`,[u.id,u.y])
+ r=await u.jogo('refazer_graus');assert.equal(r.erro,undefined);assert.equal(r.detalhe.custo,0);assert.equal(r.heroi.gold,5000)
+ r=await u.jogo('aprender',{tecla:'q'});r=await u.jogo('refazer_graus');assert.equal(r.detalhe.custo,1200);assert.equal(r.heroi.gold,3800)
+ const v=await entrar('glad',{level:200});for(let i=0;i<9;i++)assert.equal((await v.jogo('aprender',{tecla:'q'})).erro,undefined)
+ assert.equal((await v.jogo('aprender',{tecla:'q'})).erro,'grau_maximo')
+})
+caso('grau da habilidade aumenta o teto de força aceito pelo servidor (+6% por grau)',async()=>{
+ const teto=async graus=>{const u=await entrar('glad',{level:200,graus}),c=alvo('w_gargoyle');await ir(u,c);await novo(c[0])
+  await b.sql(`update ${P}combate set estado=estado||jsonb_build_object('mp',9999),quando=now() where user_id=$1`,[u.id])
+  await u.pacote({usos:[['q',0]]});return Number((await b.sql(`select estado->'hist'->-1->>1 s from ${P}combate where user_id=$1`,[u.id]))[0].s)}
+ const um=await teto({}),dez=await teto({q:10})
+ assert(Math.abs((dez-.02)/(um-.02)-1.54)<.01,'teto grau 1 '+um+' grau 10 '+dez)
+})
+caso('XP pela diferença de nível: monstro muito mais fraco dá menos, mais forte dá mais; ouro igual',async()=>{
+ const ganho=async lv=>{const u=await entrar('glad',{level:lv}),c=alvo('w_gargoyle');await ir(u,c);const m=await novo(c[0])
+  const nivel=(await b.sql(`select nivel from ${P}cat_criaturas where id='w_gargoyle'`))[0].nivel
+  return {nivel,xp:Number((await b.sql(`select ${P}xp_por_nivel($1,$2) f`,[lv,nivel]))[0].f)}}
+ const g=await ganho(1);assert(g.xp>1,'monstro acima')
+ const n=g.nivel
+ // abate de verdade: o mesmo monstro dá menos XP para quem está 40 níveis acima dele
+ const xp=async lv=>{const u=await entrar('glad',{level:lv}),c=alvo('w_gargoyle');await ir(u,c);await novo(c[0]);return (await abater(u,c)).r.premios[0]}
+ const perto=await xp(n),longe=await xp(n+40)
+ assert.equal(perto.xp,perto.raw,'no mesmo nível, XP cheio');assert.equal(longe.xp,Math.max(1,Math.round(longe.raw*.1)),'perto '+perto.xp+' longe '+longe.xp);assert(Math.abs(longe.ouro-perto.ouro)<=perto.ouro*.6,'ouro não depende do nível')
+ assert.equal(Number((await b.sql(`select ${P}xp_por_nivel($1,$2) f`,[n+10,n]))[0].f),1)
+ assert.equal(Number((await b.sql(`select ${P}xp_por_nivel($1,$2) f`,[n+30,n]))[0].f),.3)
+ assert.equal(Number((await b.sql(`select ${P}xp_por_nivel($1,$2) f`,[n+31,n]))[0].f),.1)
+ assert.equal(Number((await b.sql(`select ${P}xp_por_nivel($1,$2) f`,[n-15,n]))[0].f),1.2)
 })
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f

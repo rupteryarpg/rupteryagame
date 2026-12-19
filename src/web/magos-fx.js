@@ -17,7 +17,7 @@ const RULES={
  }
 };
 let jobs=[],chamas=[],rasgos=[],queimas=new Map(),tiros=[],dono=null;
-const later=(t,fn)=>jobs.push({at:worldTime+t,hero:p,fn});
+const later=(t,fn)=>{const k=window.RPGrau?.atual();jobs.push({at:worldTime+t,hero:p,fn:k?()=>RPGrau.com(k,fn):fn})};
 const casa=o=>center(Math.floor(o.x/32),Math.floor(o.y/32)),chave=(x,y)=>x+','+y;
 const vale=m=>m&&!m.dead&&!m.passive&&!m.returning&&(!m.cfg.front||Frontier.locate(p)?.id===m.cfg.zone);
 const ferir=(m,mult)=>damageMob(m,Armory.spellDamage()*mult);

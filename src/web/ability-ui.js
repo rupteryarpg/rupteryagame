@@ -48,6 +48,14 @@ function describe(out,c,k){
  for(const [tag,value] of [['b',keycap(k)+'  ·  '+s.name],['p',s.text],['strong',s.bonus],['small',info(s,k,c.id)]]){
   const n=document.createElement(tag);n.textContent=value;out.append(n)
  }
+ // Grau da habilidade (pontos de habilidade): só no jogo, para o herói em uso.
+ const G=window.RPGrau;
+ if(G&&G.libera[k]&&typeof p!=='undefined'&&p?.id===c.id){
+  const g=G.grau(k),pt=G.pontos(),n=document.createElement('em');n.className='rp-grau-info';
+  n.textContent='Grau '+g+'/10'+(g>1?' · +'+(g-1)*6+'% de '+G.efeito(c.id,k):'')+' · cada grau: +6% de '+G.efeito(c.id,k)+
+   (p.level<G.libera[k]?' · liberada no nível '+G.libera[k]:pt>0&&g<10?' · '+pt+(pt>1?' pontos livres':' ponto livre')+': toque no + ou Ctrl+'+k.toUpperCase():'');
+  out.append(n)
+ }
 }
 const tip=document.createElement('aside');tip.id='rp-art-info';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.append(tip);
 let timer,active;
@@ -102,6 +110,18 @@ function sync(){
    b.style.setProperty('--rp-cool',Math.min(1,remain/s.cd));b.classList.toggle('rp-no-mana',p.mp<gasto);b.classList.toggle('rp-cooling',remain>0);
    b.setAttribute('aria-disabled',String(p.dead||remain>0||p.mp<gasto));
    b.querySelector('.cool').textContent=remain>0?Math.ceil(remain):''
+   // Grau e botão de subir (pontos de habilidade). O "+" não dispara a habilidade: para o clique antes do botão.
+   const G=window.RPGrau;
+   if(G&&G.libera[k]){
+    const g=G.grau(k);let gb=b.querySelector('.rp-grau');if(!gb){gb=document.createElement('span');gb.className='rp-grau';b.append(gb)}
+    const t=g>1?String(g):'';if(gb.textContent!==t)gb.textContent=t;
+    let mais=b.querySelector('.rp-mais');const pode=G.pode(k);
+    if(pode&&!mais){
+     mais=document.createElement('span');mais.className='rp-mais';mais.textContent='+';mais.setAttribute('role','button');mais.setAttribute('aria-label','Subir o grau de '+s.name);mais.title='Subir o grau (Ctrl+'+k.toUpperCase()+')';
+     for(const ev of ['pointerdown','mousedown','touchstart'])mais.addEventListener(ev,e=>e.stopPropagation(),{passive:true});
+     mais.addEventListener('click',e=>{e.stopPropagation();e.preventDefault();G.aprender(k)});b.append(mais)
+    }else if(!pode&&mais)mais.remove()
+   }
   }
  }
 }
@@ -130,6 +150,10 @@ function lobby(c,k){
 RPCombat.glyph=glyph;RPCombat.lobby=lobby;RPCombat.sync=sync;
 const oldCast=window.RPClassFX?.cast;
 if(oldCast)window.RPClassFX.cast=function(k,o,...rest){if(o&&o!==p&&custom(o.id))return RPCombat.remote(k,o);return oldCast.call(this,k,o,...rest)};
+// Ctrl+Q/E/R/F: sobe o grau da habilidade (como no LoL), sem usar a habilidade.
+addEventListener('keydown',e=>{const k=e.key?.toLowerCase();if(!e.ctrlKey||e.altKey||e.metaKey||!['q','e','r','f'].includes(k)||!window.RPGrau||typeof p==='undefined'||!p)return;
+ const alvo=e.target;if(alvo&&(alvo.tagName==='INPUT'||alvo.tagName==='TEXTAREA'||alvo.isContentEditable))return;
+ e.preventDefault();e.stopImmediatePropagation();RPGrau.aprender(k)},true);
 if(p&&ready)sync()
 })();
 

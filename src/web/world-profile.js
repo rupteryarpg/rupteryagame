@@ -21,7 +21,7 @@ let profile={nick:'',last:'glad',characters:{}},restoring=false;
 function update(c,force){
  if(!p||restoring)return;
  const gained=c.level-p.level;profile.characters[p.id]=c;
- p.xp=c.xp;p.gold=c.gold;p.kills=c.kills;p.pots=c.pots;
+ p.xp=c.xp;p.gold=c.gold;p.kills=c.kills;p.pots=c.pots;p.graus=c.graus&&typeof c.graus==='object'?{...c.graus}:{};p.refez=c.refez|0;
  if(p.ecos)p.ecos.on=c.ecos?.on===true;
  if(gained)p.level=c.level;
  window.rupteryaRPG.sync(c,force);
@@ -46,7 +46,7 @@ window.rpAccount={
    const row=profile.characters[p.id]||{};
    wearSkin(classes[i],skin);
    p.level=n(row.level,1,1000,1);p.bencao=!!row.bencao;Ecos.restore(row);Armory.stars.load(row);p.xp=n(row.xp,0,needXP()-1,0);p.gold=n(row.gold,0,1e9,0);
-   p.kills=n(row.kills,0,1e9,0);p.pots=n(row.pots,0,1e6,5);
+   p.kills=n(row.kills,0,1e9,0);p.pots=n(row.pots,0,1e6,5);p.graus=row.graus&&typeof row.graus==='object'?{...row.graus}:{};p.refez=row.refez|0;
    window.rupteryaRPG.stats();
    if(Array.isArray(row.bag))window.rupteryaRPG.restore(row);
    p.hp=n(row.hp,1,p.maxhp,p.maxhp);p.mp=n(row.mp,0,p.maxmp,p.maxmp);
