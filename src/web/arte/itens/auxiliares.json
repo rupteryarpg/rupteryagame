@@ -1,0 +1,664 @@
+[
+{
+"id": "anel-do-meio-dia",
+"name": "Anel do Meio-Dia de Solmere",
+"base": "anel-da-fagulha",
+"slot": "ring",
+"allowed": [
+"glad",
+"cent",
+"arch",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk"
+],
+"level": 50,
+"stats": {
+"atk": 6,
+"resist": {
+"dark": 6,
+"holy": -3
+}
+}
+},
+{
+"id": "selo-da-aurora",
+"name": "Selo da Aurora de Solmere",
+"base": "anel-de-inverno",
+"slot": "ring",
+"allowed": [
+"mage",
+"pyro",
+"clerig"
+],
+"level": 50,
+"stats": {
+"mp": 40,
+"crit": 2
+}
+},
+{
+"id": "pingente-da-fonte",
+"name": "Pingente da Fonte de Solmere",
+"base": "gota-de-jade",
+"slot": "neck",
+"allowed": [
+"glad",
+"cent",
+"arch",
+"sam",
+"mage",
+"pyro",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk",
+"clerig"
+],
+"level": 50,
+"stats": {
+"hp": 40,
+"cura": 10
+}
+},
+{
+"id": "gorjal-do-juramento",
+"name": "Gorjal do Juramento de Solmere",
+"base": "asas-de-safira",
+"slot": "neck",
+"allowed": [
+"glad",
+"cent",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk"
+],
+"level": 50,
+"stats": {
+"def": 10,
+"resist": {
+"dark": 8,
+"holy": -4
+}
+}
+},
+{
+"id": "broquel-do-juramento",
+"name": "Broquel do Juramento de Solmere",
+"base": "rodela-de-aco",
+"slot": "offhand",
+"subtype": "Escudo",
+"hands": 1,
+"allowed": [
+"glad",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"lance",
+"monk"
+],
+"level": 50,
+"stats": {
+"def": 15,
+"mdef": 7
+}
+},
+{
+"id": "tomo-da-aurora",
+"name": "Tomo da Aurora de Solmere",
+"base": "tomo-de-azgarath",
+"slot": "offhand",
+"subtype": "Tomo",
+"hands": -1,
+"allowed": [
+"mage",
+"pyro"
+],
+"level": 50,
+"stats": {
+"atk": 5,
+"mp": 20,
+"elements": {
+"holy": 6
+}
+}
+},
+{
+"id": "aljava-do-sol-nascente",
+"name": "Aljava do Sol Nascente de Solmere",
+"base": "aljava-de-azgarath",
+"slot": "offhand",
+"subtype": "Aljava",
+"hands": -1,
+"allowed": [
+"arch"
+],
+"level": 50,
+"stats": {
+"atk": 6,
+"crit": 2
+}
+},
+{
+"id": "relicario-da-fonte",
+"name": "Relicário da Fonte de Solmere",
+"base": "relicario-da-aurora",
+"slot": "offhand",
+"subtype": "Relicário",
+"hands": -1,
+"allowed": [
+"clerig"
+],
+"level": 50,
+"stats": {
+"mp": 40,
+"cura": 12
+}
+},
+{
+"id": "contas-da-aurora",
+"name": "Contas da Aurora de Solmere",
+"base": "contas-de-elarion",
+"slot": "offhand",
+"subtype": "Contas",
+"hands": -1,
+"allowed": [
+"monk"
+],
+"level": 50,
+"stats": {
+"hp": 45,
+"crit": 2
+}
+},
+{
+"id": "anel-da-bigorna",
+"name": "Anel da Bigorna de Kharveth",
+"base": "anel-da-fornalha",
+"slot": "ring",
+"allowed": [
+"glad",
+"cent",
+"arch",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk"
+],
+"level": 70,
+"stats": {
+"atk": 9,
+"resist": {
+"fire": 8,
+"ice": -4
+}
+}
+},
+{
+"id": "selo-das-brasas",
+"name": "Selo das Brasas de Kharveth",
+"base": "olho-da-penumbra",
+"slot": "ring",
+"allowed": [
+"mage",
+"pyro",
+"clerig"
+],
+"level": 70,
+"stats": {
+"mp": 60,
+"crit": 3
+}
+},
+{
+"id": "pingente-do-coracao",
+"name": "Pingente do Coração de Kharveth",
+"base": "lagrima-astral",
+"slot": "neck",
+"allowed": [
+"glad",
+"cent",
+"arch",
+"sam",
+"mage",
+"pyro",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk",
+"clerig"
+],
+"level": 70,
+"stats": {
+"hp": 65,
+"cura": 16
+}
+},
+{
+"id": "gorjal-da-caldeira",
+"name": "Gorjal da Caldeira de Kharveth",
+"base": "medalha-do-sol",
+"slot": "neck",
+"allowed": [
+"glad",
+"cent",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk"
+],
+"level": 70,
+"stats": {
+"def": 14,
+"resist": {
+"fire": 10,
+"ice": -5
+}
+}
+},
+{
+"id": "relicario-da-chama",
+"name": "Relicário da Chama Sagrada de Kharveth",
+"base": "relicario-de-elarion",
+"slot": "offhand",
+"subtype": "Relicário",
+"hands": -1,
+"allowed": [
+"clerig"
+],
+"level": 70,
+"stats": {
+"mp": 65,
+"cura": 20,
+"elements": {
+"holy": 8
+}
+}
+},
+{
+"id": "contas-da-forja",
+"name": "Contas da Forja de Kharveth",
+"base": "contas-de-elarion",
+"slot": "offhand",
+"subtype": "Contas",
+"hands": -1,
+"allowed": [
+"monk"
+],
+"level": 70,
+"stats": {
+"hp": 70,
+"crit": 4
+}
+},
+{
+"id": "anel-do-oni",
+"name": "Anel do Oni de Vorgath",
+"base": "anel-da-fagulha",
+"slot": "ring",
+"allowed": [
+"glad",
+"cent",
+"arch",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk"
+],
+"level": 80,
+"stats": {
+"atk": 11,
+"crit": 2
+}
+},
+{
+"id": "selo-do-abismo",
+"name": "Selo do Abismo de Vorgath",
+"base": "olho-da-penumbra",
+"slot": "ring",
+"allowed": [
+"mage",
+"pyro",
+"clerig"
+],
+"level": 80,
+"stats": {
+"mp": 80,
+"atk": 4
+}
+},
+{
+"id": "pingente-do-sangue",
+"name": "Pingente do Sangue de Vorgath",
+"base": "gota-de-jade",
+"slot": "neck",
+"allowed": [
+"glad",
+"cent",
+"arch",
+"sam",
+"mage",
+"pyro",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk",
+"clerig"
+],
+"level": 80,
+"stats": {
+"hp": 85,
+"cura": 22
+}
+},
+{
+"id": "gorjal-do-oni",
+"name": "Gorjal do Oni de Vorgath",
+"base": "amuleto-do-ossario",
+"slot": "neck",
+"allowed": [
+"glad",
+"cent",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk"
+],
+"level": 80,
+"stats": {
+"def": 17,
+"mdef": 6,
+"resist": {
+"dark": 12,
+"holy": -6
+}
+}
+},
+{
+"id": "rodela-do-oni",
+"name": "Rodela do Oni de Vorgath",
+"base": "escudo-do-oni",
+"slot": "offhand",
+"subtype": "Escudo",
+"hands": 1,
+"allowed": [
+"pal",
+"lance",
+"monk"
+],
+"level": 80,
+"stats": {
+"def": 23,
+"mdef": 12,
+"resist": {
+"dark": 10,
+"holy": -5
+}
+}
+},
+{
+"id": "aljava-do-oni",
+"name": "Aljava do Oni de Vorgath",
+"base": "aljava-das-rupturas",
+"slot": "offhand",
+"subtype": "Aljava",
+"hands": -1,
+"allowed": [
+"arch"
+],
+"level": 80,
+"stats": {
+"atk": 9,
+"crit": 3,
+"elements": {
+"dark": 8
+}
+}
+},
+{
+"id": "relicario-do-eclipse",
+"name": "Relicário do Eclipse de Vorgath",
+"base": "relicario-de-elarion",
+"slot": "offhand",
+"subtype": "Relicário",
+"hands": -1,
+"allowed": [
+"clerig"
+],
+"level": 80,
+"stats": {
+"mp": 85,
+"cura": 26
+}
+},
+{
+"id": "contas-do-oni",
+"name": "Contas do Oni de Vorgath",
+"base": "contas-de-caelgard",
+"slot": "offhand",
+"subtype": "Contas",
+"hands": -1,
+"allowed": [
+"monk"
+],
+"level": 80,
+"stats": {
+"hp": 90,
+"crit": 5
+}
+},
+{
+"id": "anel-da-cripta",
+"name": "Anel da Cripta de Morvane",
+"base": "anel-da-fornalha",
+"slot": "ring",
+"allowed": [
+"glad",
+"cent",
+"arch",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk"
+],
+"level": 90,
+"stats": {
+"atk": 13,
+"crit": 3
+}
+},
+{
+"id": "selo-dos-esquecidos",
+"name": "Selo dos Esquecidos de Morvane",
+"base": "olho-da-penumbra",
+"slot": "ring",
+"allowed": [
+"mage",
+"pyro",
+"clerig"
+],
+"level": 90,
+"stats": {
+"mp": 100,
+"crit": 4
+}
+},
+{
+"id": "pingente-da-vigilia",
+"name": "Pingente da Vigília de Morvane",
+"base": "lagrima-astral",
+"slot": "neck",
+"allowed": [
+"glad",
+"cent",
+"arch",
+"sam",
+"mage",
+"pyro",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk",
+"clerig"
+],
+"level": 90,
+"stats": {
+"hp": 110,
+"cura": 30
+}
+},
+{
+"id": "gorjal-da-cripta",
+"name": "Gorjal da Cripta de Morvane",
+"base": "amuleto-do-ossario",
+"slot": "neck",
+"allowed": [
+"glad",
+"cent",
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"pal",
+"lance",
+"monk"
+],
+"level": 90,
+"stats": {
+"def": 20,
+"mdef": 8,
+"resist": {
+"poison": 13,
+"magic": -7
+}
+}
+},
+{
+"id": "paves-da-cripta",
+"name": "Pavês da Cripta de Morvane",
+"base": "arco-da-cripta",
+"slot": "offhand",
+"subtype": "Escudo",
+"hands": 1,
+"allowed": [
+"sam",
+"viking",
+"dwarf",
+"hammer",
+"lance",
+"monk"
+],
+"level": 90,
+"stats": {
+"def": 27,
+"mdef": 9,
+"resist": {
+"poison": 10,
+"magic": -5
+}
+}
+},
+{
+"id": "orbe-da-cripta",
+"name": "Orbe da Cripta de Morvane",
+"base": "orbe-do-ladrao-de-almas",
+"slot": "offhand",
+"subtype": "Orbe",
+"hands": -1,
+"allowed": [
+"mage",
+"pyro"
+],
+"level": 90,
+"stats": {
+"mp": 90,
+"atk": 6,
+"elements": {
+"poison": 10
+}
+}
+},
+{
+"id": "aljava-da-cripta",
+"name": "Aljava da Cripta de Morvane",
+"base": "aljava-das-rupturas",
+"slot": "offhand",
+"subtype": "Aljava",
+"hands": -1,
+"allowed": [
+"arch"
+],
+"level": 90,
+"stats": {
+"atk": 11,
+"crit": 4,
+"elements": {
+"poison": 8
+}
+}
+},
+{
+"id": "relicario-da-vigilia",
+"name": "Relicário da Vigília de Morvane",
+"base": "relicario-da-aurora",
+"slot": "offhand",
+"subtype": "Relicário",
+"hands": -1,
+"allowed": [
+"clerig"
+],
+"level": 90,
+"stats": {
+"mp": 105,
+"cura": 34
+}
+},
+{
+"id": "contas-dos-esquecidos",
+"name": "Contas dos Esquecidos de Morvane",
+"base": "contas-de-caelgard",
+"slot": "offhand",
+"subtype": "Contas",
+"hands": -1,
+"allowed": [
+"monk"
+],
+"level": 90,
+"stats": {
+"hp": 115,
+"crit": 6
+}
+}
+]

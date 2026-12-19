@@ -7,15 +7,22 @@ select l[1],l[1],nullif(l[2],''),l[3]::int,g.c,coalesce(nullif(l[5],'')::int,0),
  case when l[6] like '%c%' then 'Consumíveis' end,case l[8] when 'c' then 'catalogo' when 'e' then 'encantadora' end,l[9]::int,coalesce(nullif(l[10],'')::int,l[9]::int/2),null,null,nullif(l[11],'')::int,coalesce(nullif(l[15],''),'{}')::jsonb
 from regexp_split_to_table($itens$adaga-do-veu|weapon|30|10|1|k|2|c|930||||||{"atk":20,"bonus":{"dark":8},"kind":"slash"}
 alabarda-de-hera|weapon|45|17|2|k|3|c|1840||||||{"atk":36,"bonus":{"nature":14},"kind":"slash"}
+aljava-da-cripta|offhand|90|3|-1|k|4|c|4200||||||{"atk":11,"crit":4,"elements":{"poison":8}}
 aljava-das-rupturas|offhand|100|3|-1|k|5|c|6000||||||{"atk":10,"hp":-60,"crit":5,"elements":{"dark":10}}
 aljava-de-azgarath|offhand|70|3|-1|k|4|c|3200||||||{"atk":8,"elements":{"fire":10},"resist":{"ice":-8}}
 aljava-de-sylvaren|offhand|25|3|-1|k|2|c|520||||||{"atk":4,"elements":{"poison":6},"resist":{"poison":6,"magic":-3}}
 aljava-de-vigilmar|offhand|5|3|-1|k|0|c|90||||||{"atk":2}
+aljava-do-oni|offhand|80|3|-1|k|4|c|3300||||||{"atk":9,"crit":3,"elements":{"dark":8}}
+aljava-do-sol-nascente|offhand|50|3|-1|k|3|c|1500||||||{"atk":6,"crit":2}
 amuleto-do-ossario|neck|80|40||k|4||2430|||w_rider|0.15||{"atk":9,"resist":{"dark":11,"holy":-6}}
+anel-da-bigorna|ring|70|50||k|4|c|2210||||||{"atk":9,"resist":{"fire":8,"ice":-4}}
+anel-da-cripta|ring|90|50||k|4|c|3570||||||{"atk":13,"crit":3}
 anel-da-fagulha|ring|15|20||k|1|c|192||||||{"atk":3,"resist":{"fire":4,"ice":-2}}
 anel-da-fornalha|ring|75|33||k|4||2280|||w_dragon|0.06||{"atk":8,"resist":{"fire":10,"ice":-5}}
 anel-de-inverno|ring|50|35||k|3|c|1224||||||{"mp":42,"resist":{"ice":8,"fire":-4}}
 anel-de-morvane||1|20||k|3||1200||||||
+anel-do-meio-dia|ring|50|50||k|3|c|1280||||||{"atk":6,"resist":{"dark":6,"holy":-3}}
+anel-do-oni|ring|80|50||k|4|c|2800||||||{"atk":11,"crit":2}
 antidoto-verde||1|20||kc|0|c|16||||||
 apprentice_staff|weapon|1|6|||0||0|8|||||{"atk":5,"kind":"magic"}
 arco-da-cripta|offhand|90|29|1|k|4||3640|||w_rider|0.06||{"def":27,"mdef":9,"resist":{"poison":13,"magic":-7}}
@@ -101,6 +108,7 @@ bracelete-de-prata|wrist|10|20||k|1|c|132||||||{"def":4}
 brinco-de-sangue|ear|70|20||k|4||2130|||w_demon|0.15||{"crit":4}
 bronze_charm|extra|1||||0||0|8|||||{"mdef":4,"mp":8}
 broquel-de-carvalho|offhand|1|20|1|k|0|c|16||||||{"def":4,"mdef":1}
+broquel-do-juramento|offhand|50|33|1|k|3|c|1500||||||{"def":15,"mdef":7}
 cajado-dos-peregrinos|weapon|30|43|2|k|2|c|930||||||{"atk":27,"bonus":{"holy":10},"kind":"blunt"}
 calcas-da-lua-velada|legs|100|20||k|5|c|3636||||||{"def":15,"mdef":29,"resist":{"poison":8,"magic":-4}}
 calcas-das-mares|legs|25|35||k|2|c|468||||||{"def":5,"mdef":10,"resist":{"magic":8,"poison":-4}}
@@ -129,8 +137,12 @@ cloth_pack|bag|1||||0||0|8|||||{"capacity":4}
 codice-de-morvane|offhand|85|6|-1|k|4|c|4600||||||{"atk":8,"elements":{"dark":12},"resist":{"holy":-10}}
 colete-de-peles|chest|1|20||k|0|c|12||||||{"def":4,"mdef":2}
 colete-do-bosque|chest|10|34||k|1|c|132||||||{"def":7,"mdef":3,"resist":{"poison":10,"magic":-5}}
+contas-da-aurora|offhand|50|43|-1|k|3|c|1500||||||{"hp":45,"crit":2}
+contas-da-forja|offhand|70|43|-1|k|4|c|2600||||||{"hp":70,"crit":4}
 contas-de-caelgard|offhand|60|43|-1|k|3|c|2440||||||{"hp":60,"crit":3,"resist":{"ice":8,"fire":-6}}
 contas-de-elarion|offhand|5|43|-1|k|0|c|90||||||{"hp":20}
+contas-do-oni|offhand|80|43|-1|k|4|c|3300||||||{"hp":90,"crit":5}
+contas-dos-esquecidos|offhand|90|43|-1|k|4|c|4200||||||{"hp":115,"crit":6}
 copper_ring|ring|1||||0||0|8|||||{"atk":2,"hp":8}
 corda-de-canhamo||1|20||k|0||8||||||
 cordao-de-presa|neck|5|20||k|0|c|36||||||{"hp":10}
@@ -247,6 +259,10 @@ folha-de-urtiga|offhand|10|22|1|k|1|c|176||||||{"def":6,"mdef":2}
 garca-do-estuario|offhand|25|23|1|k|2|c|624||||||{"def":10,"mdef":3}
 garras-de-latao|hands|25|33||k|2|c|468||||||{"def":6,"mdef":3}
 gemeas-de-cinza|weapon|45|11|2|k|3|c|1840||||||{"atk":36,"bonus":{"fire":14},"kind":"blunt"}
+gorjal-da-caldeira|neck|70|21||k|4|c|2210||||||{"def":14,"resist":{"fire":10,"ice":-5}}
+gorjal-da-cripta|neck|90|21||k|4|c|3570||||||{"def":20,"mdef":8,"resist":{"poison":13,"magic":-7}}
+gorjal-do-juramento|neck|50|21||k|3|c|1280||||||{"def":10,"resist":{"dark":8,"holy":-4}}
+gorjal-do-oni|neck|80|21||k|4|c|2800||||||{"def":17,"mdef":6,"resist":{"dark":12,"holy":-6}}
 gosma-de-ossyr||1|20||k|0||24||||||
 gota-de-jade|neck|60|39||k|3|c|1464||||||{"hp":42,"resist":{"poison":10,"magic":-5}}
 grevas-da-caldeira|legs|70|37||k|4|c|2130||||||{"def":20,"mdef":9,"resist":{"fire":8,"ice":-4}}
@@ -310,6 +326,7 @@ olho-da-penumbra|ring|100|20||k|5||3636|||w_medusa|0.001||{"crit":6,"resist":{"d
 olho-do-ciclope||1|20||k|5||36000||||||
 olho-do-ossario|weapon|85|6|1|k|4|c|4300||||||{"atk":46,"bonus":{"dark":18},"kind":"magic"}
 olho-sepulcral||1|20||k|4||12000||||||
+orbe-da-cripta|offhand|90|6|-1|k|4|c|4200||||||{"mp":90,"atk":6,"elements":{"poison":10}}
 orbe-de-caelgard|offhand|60|6|-1|k|3|c|2440||||||{"mp":60,"elements":{"ice":10},"resist":{"fire":-8}}
 orbe-de-elarion|offhand|10|6|-1|k|1|c|176||||||{"mp":25,"crit":1}
 orbe-de-solmere|offhand|50|6|-1|k|3|c|1500||||||{"mp":45,"elements":{"holy":8},"resist":{"dark":8,"holy":-4}}
@@ -318,6 +335,7 @@ osso-antigo||1|20||k|0||4||||||
 osso-de-nerethis||1|20||k|0||70||||||
 ovo-draconico||1|20||k|5||60000||||||
 passos-alados|boots|50|20||k|3||1224|||w_gryphon|0.15||{"def":5,"mdef":9}
+paves-da-cripta|offhand|90|52|1|k|4|c|4200||||||{"def":27,"mdef":9,"resist":{"poison":10,"magic":-5}}
 peito-acolito-das-cinzas|chest|110|48||k|3||4160||||||{"def":21,"mdef":41,"resist":{"poison":13},"capacity":2,"mp":55}
 peito-adepto-de-arka|chest|110|47||k|3||4160||||||{"def":21,"mdef":41,"resist":{"poison":13},"capacity":2,"mp":55}
 peito-anjo-hazael|chest|170|44||k|5||12800||||||{"def":32,"mdef":63,"resist":{"fire":13,"dark":20},"capacity":6,"mp":85,"elements":{"holy":12}}
@@ -373,6 +391,10 @@ pernas-senhor-das-cinzas|legs|170|48||k|5||10400||||||{"def":25,"mdef":49,"resis
 pernas-sentinela-de-eldravya|legs|110|45||k|3||3380||||||{"def":31,"mdef":14,"resist":{"poison":10}}
 pernas-trovao-de-skaldheim|legs|170|46||k|5||10400||||||{"def":48,"mdef":21,"resist":{"fire":10,"dark":8}}
 perola-da-enseada||1|20||k|1||170||||||
+pingente-da-fonte|neck|50|20||k|3|c|1280||||||{"hp":40,"cura":10}
+pingente-da-vigilia|neck|90|20||k|4|c|3570||||||{"hp":110,"cura":30}
+pingente-do-coracao|neck|70|20||k|4|c|2210||||||{"hp":65,"cura":16}
+pingente-do-sangue|neck|80|20||k|4|c|2800||||||{"hp":85,"cura":22}
 pluma-de-fenix||1|20||k|3||700||||||
 po-ardente||1|20||k|0||14||||||
 pocao-de-mana-grande||70|20||kc|0|c|100||350||||
@@ -389,10 +411,15 @@ quebra-inverno|weapon|90|11|2|k|4|c|4550||||||{"atk":62,"bonus":{"ice":24},"kind
 rabo-de-ratazana||1|20||k|0||6||||||
 ramo-das-fontes|weapon|1|6|1|k|0|c|20||||||{"atk":5,"bonus":{"nature":3},"kind":"magic"}
 relicario-da-aurora|offhand|60|44|-1|k|3|c|2440||||||{"mp":60,"elements":{"holy":10},"resist":{"dark":8}}
+relicario-da-chama|offhand|70|44|-1|k|4|c|2600||||||{"mp":65,"cura":20,"elements":{"holy":8}}
+relicario-da-fonte|offhand|50|44|-1|k|3|c|1500||||||{"mp":40,"cura":12}
+relicario-da-vigilia|offhand|90|44|-1|k|4|c|4200||||||{"mp":105,"cura":34}
 relicario-de-elarion|offhand|5|44|-1|k|0|c|90||||||{"mp":20}
+relicario-do-eclipse|offhand|80|44|-1|k|4|c|3300||||||{"mp":85,"cura":26}
 resina-rubra||1|20||k|0||24||||||
 rocha-de-brasa||1|20||k|2||500||||||
 rodela-de-aco|offhand|5|21|1|k|0|c|48||||||{"def":5,"mdef":1}
+rodela-do-oni|offhand|80|51|1|k|4|c|3300||||||{"def":23,"mdef":12,"resist":{"dark":10,"holy":-5}}
 rolo-de-couro||1|20||k|0||16||||||
 rubi-de-sangue||1|20||k|2||1000||||||
 sabatons-do-juramento|boots|45|23||k|3|c|1104||||||{"def":8,"mdef":4,"resist":{"dark":5,"holy":-3}}
@@ -400,7 +427,11 @@ sabre-de-sal|weapon|15|8|1|k|1|c|320||||||{"atk":18,"kind":"slash"}
 saco-de-moedas||1|20||k|1||200||||||
 safira-da-mare||1|20||k|2||1000||||||
 seda-da-penumbra||1|20||k|1||84||||||
+selo-da-aurora|ring|50|6||k|3|c|1280||||||{"mp":40,"crit":2}
+selo-das-brasas|ring|70|6||k|4|c|2210||||||{"mp":60,"crit":3}
 selo-de-esmeralda|ring|30|20||k|2||558|||w_medusa|0.15||{"crit":2,"resist":{"poison":6,"magic":-3}}
+selo-do-abismo|ring|80|6||k|4|c|2800||||||{"mp":80,"atk":4}
+selo-dos-esquecidos|ring|90|6||k|4|c|3570||||||{"mp":100,"crit":4}
 shadow_katana|weapon|8|5|||0||0|29|||||{"atk":15,"kind":"slash","elements":{"dark":20},"haste":5}
 shadow_neck|neck|6||||0|e|85|23|||||{"mdef":9,"mp":18,"elements":{"dark":10},"resist":{"fire":10}}
 short_bow|weapon|1|3|2||0||0|8|||||{"atk":5,"kind":"pierce"}
@@ -413,6 +444,7 @@ steel_sword|weapon|5|1|||0||0|20|||||{"atk":13,"kind":"slash","haste":4}
 storm_hammer|weapon|8|4|||0||0|29|||||{"atk":20,"kind":"blunt","elements":{"ice":20}}
 swift_boots|boots|5||||0||0|20|||||{"def":6,"move":12}
 talho-de-brasa|weapon|75|9|1|k|4||3800|||w_dragon|0.001||{"atk":43,"bonus":{"fire":16},"kind":"slash"}
+tomo-da-aurora|offhand|50|6|-1|k|3|c|1500||||||{"atk":5,"mp":20,"elements":{"holy":6}}
 tomo-de-azgarath|offhand|70|6|-1|k|4|c|3200||||||{"atk":7,"elements":{"fire":12},"resist":{"ice":-10}}
 tomo-de-ossyr|offhand|25|6|-1|k|2|c|520||||||{"mdef":4,"mp":40,"elements":{"ice":6},"resist":{"magic":6,"poison":-3}}
 tronco-de-carvalho||1|20||k|0||6||||||
@@ -422,7 +454,7 @@ vara-de-fogo-vivo|weapon|25|6|1|k|2||780|||w_dragon|0.15||{"atk":18,"bonus":{"fi
 venom_ring|ring|5||||0||0|20|||||{"atk":3,"elements":{"poison":12}}
 vigia-da-caldeira|offhand|70|27|1|k|4|c|2840||||||{"def":22,"mdef":7,"resist":{"fire":11,"ice":-6}}
 ward_shield|offhand|6|1|||0||0|23|||||{"def":18,"mdef":12,"resist":{"holy":10,"dark":10}}$itens$,E'\n') x cross join lateral string_to_array(x,'|') l
-left join (values ('1','{cent,glad,pal}'::text[]),('2','{lance}'::text[]),('3','{arch}'::text[]),('4','{dwarf,hammer,viking}'::text[]),('5','{sam}'::text[]),('6','{clerig,mage,pyro}'::text[]),('7','{cent,glad,pal,sam}'::text[]),('8','{cent,glad,sam}'::text[]),('9','{dwarf,glad,hammer,sam,viking}'::text[]),('10','{arch,clerig,glad,mage,pyro,sam}'::text[]),('11','{dwarf,glad,hammer,viking}'::text[]),('12','{cent,dwarf,hammer,pal,viking}'::text[]),('13','{cent,dwarf,glad,hammer,pal,viking}'::text[]),('14','{cent,dwarf,glad,hammer,lance,viking}'::text[]),('15','{arch,cent}'::text[]),('16','{cent,lance}'::text[]),('17','{cent,dwarf,hammer,lance,viking}'::text[]),('18','{clerig,lance,mage,pyro}'::text[]),('19','{clerig,mage,pal,pyro}'::text[]),('20','{arch,cent,clerig,dwarf,glad,hammer,lance,mage,monk,pal,pyro,sam,viking}'::text[]),('21','{cent,dwarf,glad,hammer,lance,monk,pal,sam,viking}'::text[]),('22','{arch,clerig,lance,mage,monk,pyro,sam}'::text[]),('23','{cent,glad,lance,monk,pal}'::text[]),('24','{cent,dwarf,hammer,lance,monk,pal,viking}'::text[]),('25','{cent,pal}'::text[]),('26','{cent,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('27','{cent,dwarf,glad,hammer,lance,monk,viking}'::text[]),('28','{cent,dwarf,glad,hammer,sam,viking}'::text[]),('29','{cent,clerig,glad,mage,pal,pyro}'::text[]),('30','{arch,glad,lance,monk,pal,sam}'::text[]),('31','{arch,clerig,mage,pyro,sam}'::text[]),('32','{arch,glad,lance,monk,sam}'::text[]),('33','{dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('34','{arch,dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('35','{arch,clerig,mage,pal,pyro}'::text[]),('36','{arch,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('37','{cent,dwarf,glad,hammer,lance,monk,pal,viking}'::text[]),('38','{arch,dwarf,glad,hammer,sam,viking}'::text[]),('39','{arch,lance,monk,sam}'::text[]),('40','{clerig,dwarf,glad,hammer,mage,pyro,sam,viking}'::text[]),('41','{glad,sam}'::text[]),('42','{arch,lance,monk,pal}'::text[]),('43','{monk}'::text[]),('44','{clerig}'::text[]),('45','{glad}'::text[]),('46','{viking}'::text[]),('47','{mage}'::text[]),('48','{pyro}'::text[]),('49','{dwarf}'::text[])) g(n,c) on g.n=l[4];
+left join (values ('1','{cent,glad,pal}'::text[]),('2','{lance}'::text[]),('3','{arch}'::text[]),('4','{dwarf,hammer,viking}'::text[]),('5','{sam}'::text[]),('6','{clerig,mage,pyro}'::text[]),('7','{cent,glad,pal,sam}'::text[]),('8','{cent,glad,sam}'::text[]),('9','{dwarf,glad,hammer,sam,viking}'::text[]),('10','{arch,clerig,glad,mage,pyro,sam}'::text[]),('11','{dwarf,glad,hammer,viking}'::text[]),('12','{cent,dwarf,hammer,pal,viking}'::text[]),('13','{cent,dwarf,glad,hammer,pal,viking}'::text[]),('14','{cent,dwarf,glad,hammer,lance,viking}'::text[]),('15','{arch,cent}'::text[]),('16','{cent,lance}'::text[]),('17','{cent,dwarf,hammer,lance,viking}'::text[]),('18','{clerig,lance,mage,pyro}'::text[]),('19','{clerig,mage,pal,pyro}'::text[]),('20','{arch,cent,clerig,dwarf,glad,hammer,lance,mage,monk,pal,pyro,sam,viking}'::text[]),('21','{cent,dwarf,glad,hammer,lance,monk,pal,sam,viking}'::text[]),('22','{arch,clerig,lance,mage,monk,pyro,sam}'::text[]),('23','{cent,glad,lance,monk,pal}'::text[]),('24','{cent,dwarf,hammer,lance,monk,pal,viking}'::text[]),('25','{cent,pal}'::text[]),('26','{cent,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('27','{cent,dwarf,glad,hammer,lance,monk,viking}'::text[]),('28','{cent,dwarf,glad,hammer,sam,viking}'::text[]),('29','{cent,clerig,glad,mage,pal,pyro}'::text[]),('30','{arch,glad,lance,monk,pal,sam}'::text[]),('31','{arch,clerig,mage,pyro,sam}'::text[]),('32','{arch,glad,lance,monk,sam}'::text[]),('33','{dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('34','{arch,dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('35','{arch,clerig,mage,pal,pyro}'::text[]),('36','{arch,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('37','{cent,dwarf,glad,hammer,lance,monk,pal,viking}'::text[]),('38','{arch,dwarf,glad,hammer,sam,viking}'::text[]),('39','{arch,lance,monk,sam}'::text[]),('40','{clerig,dwarf,glad,hammer,mage,pyro,sam,viking}'::text[]),('41','{glad,sam}'::text[]),('42','{arch,lance,monk,pal}'::text[]),('43','{monk}'::text[]),('44','{clerig}'::text[]),('45','{glad}'::text[]),('46','{viking}'::text[]),('47','{mage}'::text[]),('48','{pyro}'::text[]),('49','{dwarf}'::text[]),('50','{arch,cent,dwarf,glad,hammer,lance,monk,pal,sam,viking}'::text[]),('51','{lance,monk,pal}'::text[]),('52','{dwarf,hammer,lance,monk,sam,viking}'::text[])) g(n,c) on g.n=l[4];
 -- Equipamento Eco: um quarto dos atributos da peça original.
 update rp_pixel_private.cat_itens e set atributos=(select jsonb_object_agg(key,case jsonb_typeof(value) when 'number' then to_jsonb(value::text::numeric/4)
   when 'object' then (select jsonb_object_agg(k,v::numeric/4) from jsonb_each_text(value) y(k,v)) else value end) from jsonb_each(o.atributos))

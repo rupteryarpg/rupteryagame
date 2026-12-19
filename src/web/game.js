@@ -272,7 +272,7 @@ function potion(id){
  if(id!=='pocoes')return bolsaPocao(id);
  if(p.pots<=0||worldTime<(p.pocaoAte?.vida||0))return;
  p.pocaoAte??={};p.pocaoAte.vida=worldTime+1;
- p.pots--;RPFull.play(p,"h");let n=Math.min(65,p.maxhp-p.hp);p.hp+=n;float(p.x,p.y-42,'+'+n,'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de vida pequena utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})
+ p.pots--;RPFull.play(p,"h");let n=Math.min(65+(p.rpg?.cura||0),p.maxhp-p.hp);p.hp+=n;float(p.x,p.y-42,'+'+n,'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de vida pequena utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})
 }
 // Poção da mochila (vida ou mana). Online, o servidor tira o item e devolve a mana; a vida é a do próprio jogo.
 let pocaoBusy=false;

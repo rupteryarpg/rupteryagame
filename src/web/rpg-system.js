@@ -39,7 +39,7 @@ Object.assign(data.mobs,{
  const hint=document.getElementById("rp-inv-hint");
  function message(msg){if(hint){hint.textContent=msg;hint.hidden=false;}if(p&&!p.dead)notify(msg);}
  function icon(item){if(item.kit)return Armory.icon(item);const el=document.createElement("i");el.className="rp-item-icon";el.setAttribute("aria-hidden","true");el.style.backgroundPosition=(item.index%8/7*100)+"% "+(Math.floor(item.index/8)/3*100)+"%";return el;}
- const keys={atk:"Dano",def:"Defesa física",mdef:"Defesa mágica",hp:"Vida",mp:"Mana",haste:"Vel. ataque",move:"Vel. movimento",capacity:"Espaços"};
+ const keys={atk:"Dano",def:"Defesa física",mdef:"Defesa mágica",hp:"Vida",mp:"Mana",haste:"Vel. ataque",move:"Vel. movimento",capacity:"Espaços",cura:"Cura"};
  function itemDescription(item){let a=[item.name,"Nv. "+item.level+" · "+label[item.slot]+" · "+item.rarity];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}if(item.allowed)a.push("Classe: "+item.allowed.map(id=>classes.find(c=>c.id===id)?.name||id).join(", "));return a.join(" · ");}
  let encantos={};setInterval(()=>{if(Object.keys(encantos).length)recalc()},60000);
  function recalc(){
@@ -93,7 +93,7 @@ Object.assign(data.mobs,{
    if(r.erro)return Armory.problem(r.erro);
    if(op==='upgrade'&&r.detalhe?.falhou)return 'A forja falhou · o ouro e o ferro foram gastos e a peça continua como estava.';
    if(op==='use'){
-     if(i.values.heal)p.hp=Math.min(p.maxhp,p.hp+i.values.heal);
+     if(i.values.heal)p.hp=Math.min(p.maxhp,p.hp+i.values.heal+(p.rpg?.cura||0));
      if(i.values.refill)p.mp=Math.min(p.maxmp,p.mp+i.values.refill);
      if(i.values.cure){p.cleanUntil=worldTime+12;return 'Proteção contra veneno por 12 s.'}
      return i.name+' usada.'
@@ -157,7 +157,7 @@ Object.assign(data.mobs,{
    if(op==='use'){
      const i=bag[key];if(i?.group!=='Consumíveis')return 'Não consumível.';
      {const b=pocaoBarrada(i);if(b)return b}
-     if(i.values.heal){if(p.hp>=p.maxhp)return 'Vida cheia.';p.hp=Math.min(p.maxhp,p.hp+i.values.heal)}
+     if(i.values.heal){if(p.hp>=p.maxhp)return 'Vida cheia.';p.hp=Math.min(p.maxhp,p.hp+i.values.heal+(p.rpg?.cura||0))}
      else if(i.values.refill){if(p.mp>=p.maxmp)return 'Mana cheia.';p.mp=Math.min(p.maxmp,p.mp+i.values.refill)}
      else if(i.values.cure){p.cleanUntil=worldTime+12}
      else return 'Item indisponível.';
@@ -215,7 +215,7 @@ Object.assign(data.mobs,{
   const targetStats=target&&!target.dead?data.mobs[target.id]:null;
   const signature=[p.id,p.level,...Object.values(gear).map(x=>x.id),target?.id,!!target?.dead].join("|");if(!force&&signature===lastDraw)return;lastDraw=signature;
   const st=document.getElementById("rp-rpg-stats");
-  const vals=[["Dano base",s.atk],["Tipo físico",data.labels[s.kind]],["Ataques / s",(1/s.rate).toFixed(2)],["Movimento",(s.speed/32).toFixed(2)+" SQM/s"],["Def. física",s.def],["Def. mágica",s.mdef],["Vida máxima",s.hp],["Mana máxima",s.mp]];
+  const vals=[["Dano base",s.atk],["Tipo físico",data.labels[s.kind]],["Ataques / s",(1/s.rate).toFixed(2)],["Movimento",(s.speed/32).toFixed(2)+" SQM/s"],["Def. física",s.def],["Def. mágica",s.mdef],["Vida máxima",s.hp],["Mana máxima",s.mp],...(s.cura?[["Cura","+"+s.cura+" por poção e cura"]]:[])];
   if(st){st.replaceChildren();for(const [name,value] of vals){const a=document.createElement("span"),b=document.createElement("b");a.textContent=name;b.textContent=value;st.append(a,b);}}
   const types=document.getElementById("rp-rpg-types");if(types){types.replaceChildren();const text=(v)=>{const d=document.createElement("div");d.textContent=v;types.append(d);};
    for(const [k,v] of Object.entries(s.elements))text("+"+v+"% de "+data.labels[k]);for(const [k,v] of Object.entries(s.resist))text("Resistência "+data.labels[k]+": +"+v+"%");
@@ -291,11 +291,11 @@ Object.assign(data.mobs,{
 },function getStats(base,level,equipment,data){
  const c=data.classes[base.id]||[5,5,"slash"];
  const n=Math.max(0,level-1);
- const out={atk:base.dmg+3*n,def:c[0]+n,mdef:c[1]+Math.floor(.8*n),kind:c[2],hp:base.hp+15*n,mp:base.mp+12*n,haste:0,move:0,capacity:19,crit:0,bonus:{},elements:{},resist:{}};
+ const out={atk:base.dmg+3*n,def:c[0]+n,mdef:c[1]+Math.floor(.8*n),kind:c[2],hp:base.hp+15*n,mp:base.mp+12*n,haste:0,move:0,capacity:19,crit:0,cura:0,bonus:{},elements:{},resist:{}};
  for(const item of Object.values(equipment)){
   if(!item)continue;
   const s=Armory.stars.effective(item).stats;
-  for(const k of ["atk","def","mdef","hp","mp","haste","move","capacity","crit"])out[k]+=(s[k]||0);
+  for(const k of ["atk","def","mdef","hp","mp","haste","move","capacity","crit","cura"])out[k]+=(s[k]||0);
   if(s.kind)out.kind=s.kind;
   for(const k of ["elements","resist","bonus"])for(const [type,value] of Object.entries(s[k]||{}))out[k][type]=(out[k][type]||0)+value;
  }
