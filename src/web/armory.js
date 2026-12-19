@@ -114,6 +114,13 @@ for(const item of entries)if(item.slot!=='weapon'&&item.allowed?.includes('lance
 const LOJA_ATE=20;
 // (os conjuntos de classe, do nível 110 em diante, têm `caca` e ficam só com a classe dona)
 for(const item of entries)if(!item.caca&&item.allowed?.includes('mage')&&!item.allowed.includes('clerig'))item.allowed.push('clerig');
+// Vida nas armaduras: o nível dá só +10 de vida (antes 15) e +0,25 de defesa (antes 1); o resto vem do equipamento.
+// Elmo, armadura, calça e botas somam vida pelo nível da peça (armadura 1,6×, calça 1,3×, elmo 1,1×, botas 0,9×),
+// então ir à hunt sem equipamento do nível pesa. O servidor usa os mesmos números (catálogo e fazer_ficha).
+const VIDA_PECA={chest:1.6,legs:1.3,helmet:1.1,boots:.9};
+const vidaPeca=i=>Math.round(VIDA_PECA[i.slot]*(i.level||1));
+for(const item of entries)if(item.kit&&VIDA_PECA[item.slot]){const orig=item.echoOf&&entries.find(o=>o.id===item.echoOf),v=item.echoOf?(orig?vidaPeca(orig)/4:0):vidaPeca(item);// Ecos: um quarto, como o resto dos atributos
+ if(!v)continue;item.stats={...item.stats,hp:(item.stats.hp||0)+v};if(item.values)item.values={...item.values,health:(item.values.health||0)+v}}
 const book=new Map(entries.map(t=>[t.id,t]));
 const extraNames={glad:'Knight',cent:'Centurião',arch:'Arqueiro',sam:'Samurai',mage:'Arcanista',pyro:'Pyromancer',clerig:'Clériga',monk:'Monge',viking:'Viking',dwarf:'Anão',hammer:'Berserker',pal:'Paladino',lance:'Lanceiro'};
 function allowedNames(i){

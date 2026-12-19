@@ -192,8 +192,8 @@ begin
     (select count(*) from escolhas where escolha='power') power,(select count(*) from escolhas where escolha='critical') critical,
     (select count(*) from escolhas where escolha='mana') mana,
     (select bool_or(marca=desperto) from usado) acordado into s;
-  return jsonb_build_object('atk',h.dano+3*n+coalesce(s.atk,0),'def',h.def+n+coalesce(s.def,0),'mdef',h.mdef+floor(.8*n)+coalesce(s.mdef,0),
-    'kind',coalesce(s.kind,h.tipo),'hp',h.hp+15*n+coalesce(s.hp,0),'mp',h.mp+12*n+coalesce(s.mp,0),
+  return jsonb_build_object('atk',h.dano+3*n+coalesce(s.atk,0),'def',h.def+floor(.25*n)+coalesce(s.def,0),'mdef',h.mdef+floor(.8*n)+coalesce(s.mdef,0),
+    'kind',coalesce(s.kind,h.tipo),'hp',h.hp+10*n+coalesce(s.hp,0),'mp',h.mp+12*n+coalesce(s.mp,0),
     'ritmo',greatest(.45,h.ritmo/(1+least(40,coalesce(s.haste,0))/100)),'espacos',19+coalesce(s.cap,0),
     'crit',least(100,coalesce(s.crit,0)+3*s.critical),'poder',1+.05*s.power,'regen',3.4+4*s.mana,
     'bonus',coalesce(s.bonus,'{}'),'elementos',rp_pixel_private.encanto_da_arma(coalesce(s.elem,'{}'),c),

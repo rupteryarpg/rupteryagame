@@ -271,7 +271,8 @@ Object.assign(data.mobs,{
   if(m.hp<life){Ecos.contact(m);Armory.stars.drain(life-m.hp)}
   if(m.dead){if(m.cfg.room)Salas.localWin(m);if(lastLevel!==p.level)recalc();drop(m);drawStats(true);}
  };
- damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;const ficha=data.mobs[m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),s,80),index=floaters.length;oldDamagePlayer(Armory.stars.reduce(v.total,kind,s),m);if(floaters[index]&&["fire","dark","ice","holy","nature","poison"].includes(kind))floaters[index].color=data.colors[kind];};
+ // Monstros 10% mais fortes: com a defesa vindo dos itens, ir à hunt sem o equipamento do nível pesa.
+ damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;n*=1.1;const ficha=data.mobs[m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),s,80),index=floaters.length;oldDamagePlayer(Armory.stars.reduce(v.total,kind,s),m);if(floaters[index]&&["fire","dark","ice","holy","nature","poison"].includes(kind))floaters[index].color=data.colors[kind];};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
  const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);prevUpdate(dt);};
  const oldSelect=selectClass;selectClass=function(i,announce){oldSelect(i,announce);ensure();drawStats(true);};
@@ -291,7 +292,7 @@ Object.assign(data.mobs,{
 },function getStats(base,level,equipment,data){
  const c=data.classes[base.id]||[5,5,"slash"];
  const n=Math.max(0,level-1);
- const out={atk:base.dmg+3*n,def:c[0]+n,mdef:c[1]+Math.floor(.8*n),kind:c[2],hp:base.hp+15*n,mp:base.mp+12*n,haste:0,move:0,capacity:19,crit:0,cura:0,bonus:{},elements:{},resist:{}};
+ const out={atk:base.dmg+3*n,def:c[0]+Math.floor(.25*n),mdef:c[1]+Math.floor(.8*n),kind:c[2],hp:base.hp+10*n,mp:base.mp+12*n,haste:0,move:0,capacity:19,crit:0,cura:0,bonus:{},elements:{},resist:{}};
  for(const item of Object.values(equipment)){
   if(!item)continue;
   const s=Armory.stars.effective(item).stats;
