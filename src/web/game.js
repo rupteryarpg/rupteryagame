@@ -1068,7 +1068,9 @@ function think(m,dt){
  if(m.passive)return;
  if(m.dead){if(!m.cfg.echo&&!m.cfg.room&&worldTime>=m.respawn)renasce(m);return}
  const home=tileDistance(m,m.home),d=tileDistance(m,p),sameZone=locate(p)?.id===m.cfg.zone;
- if(!sameZone||p.dead||(!m.cfg.room&&(home>Tatica.CASA||d>10))){
+ // Fugindo com pouca vida e o herói perto: não volta para casa nem recupera a vida (encurralado no limite, fica ali).
+ const foge=!m.cfg.room&&m.aggro&&m.hp>0&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)&&d<=10;
+ if(!sameZone||p.dead||(!m.cfg.room&&((home>Tatica.CASA&&!foge)||d>10))){
   m.wind=null;m.aggro=false;m.bite=null;
   if(home>0)m.returning=true;
   if(!home&&!m.step){m.returning=false;m.hp=m.maxhp;return}

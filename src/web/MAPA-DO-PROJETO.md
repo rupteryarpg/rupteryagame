@@ -191,6 +191,10 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Golpe de aliado (world-online.js → `cue`): o golpe leva o monstro que o ataque ou a habilidade mirou (`p.alvoGolpe`, posto em `attack` e `castHabilidade`), não só o alvo marcado. O alvo vale mesmo que já tenha morrido nesta tela (a morte chega antes do golpe); sem alvo, vale o monstro vivo mais perto à frente do aliado. O golpe toca no máximo 0,18 s depois de acontecer, mesmo com a posição do aliado ainda atrasada. Arqueiro e Anão aliados atiram no monstro (flecha, chuva e pedregulho).
 - Golpe de aliado: o monstro alvo (`gesture.alvo`) chega até `RPCombat.remote(k, o, m)` → `RPClerig.show` e `RPMagos.show`, que viram o aliado e mandam a magia no monstro.
 
+### Monstro fugindo com pouca vida
+- [game.js](game.js) → `think`: o monstro que foge (vida abaixo de `Tatica.FOGE`) com o herói a até 10 SQMs não volta para casa nem recupera a vida; encurralado no limite da área, fica ali. Puxado longe demais sem estar fugindo, volta e recupera, como antes.
+- [hunt.js](hunt.js) → Auto farm trava o alvo até morrer: termina quem está ferido (abaixo de 30% ou fugindo) antes de puxar outros, persegue o alvo até 12 SQMs mesmo em outra parte da caçada, não espera nem procura lugar aberto enquanto ele foge, e só desiste (troca por 8 s) se passar 6 s sem chegar mais perto.
+
 ### Corpo a corpo contra atiradores (pontes e passagens)
 - Auto farm (hunt.js, `cacar`): com atirador na briga (`cfg.range>1`), não procura lugar aberto para box/um. Antes o herói encostava, o atirador recuava
   e o herói saía 3 s atrás de espaço aberto, indo e voltando (pior em pontes).

@@ -221,7 +221,10 @@ function regiao(){
   }
 
   function podeCacar(m, raio) {
-    if (!m || m.dead || m.passive || m.returning || regionOf(m) !== F.region) return false;
+    if (!m || m.dead || m.passive || m.returning) return false;
+    // O alvo travado vale até 12 SQMs, mesmo se fugir para outra parte da caçada.
+    if (m === F.fixo && tileDistance(m, p) <= 12) return true;
+    if (regionOf(m) !== F.region) return false;
     const ate = F.bloqueados.get(m.uid);
     if (ate && worldTime < ate) return false;
     // quem está batendo em você sempre vale; os outros só dentro da área de caça
@@ -317,13 +320,15 @@ function regiao(){
     target=m;auto=false;attack();usarHabilidades(m);return m
   }
   function cacar(e){
-    const vivos=monsters.filter(m=>podeCacar(m,BUSCA)),atras=vivos.filter(m=>m.aggro&&tileDistance(m,p)<=9),dormindo=vivos.filter(m=>!m.aggro);
+    // Ferido: abaixo de 30% da vida ou fugindo. O Auto farm termina quem está assim antes de puxar outros.
+    const ferido=m=>m&&!m.dead&&m.hp<m.maxhp*Math.max(.3,Tatica.FOGE[m.id]||0);
+    const vivos=monsters.filter(m=>podeCacar(m,BUSCA)),atras=vivos.filter(m=>(m.aggro||m===F.fixo&&ferido(m))&&tileDistance(m,p)<=(m===F.fixo?12:9)),dormindo=vivos.filter(m=>!m.aggro);
     const saude=p.hp/p.maxhp,quantos=e.tipo==='um'?1:e.juntar,n=atras.length;
     const kite=e.tipo==='kite',vel=m=>m.cfg.speed/p.c.speed,visao=m=>({gx:m.gx,gy:m.gy,casa:m.home,vel:vel(m)});
     // 1. Puxar até juntar a quantidade escolhida. Para antes se a vida cair ou se alguém for desistir de seguir.
-    if(F.fase!=='puxar'&&n<=Math.floor(quantos/4)&&(saude>.6||!n)){F.fase='puxar';F.fimPuxar=worldTime+12}
+    if(F.fase!=='puxar'&&n<=Math.floor(quantos/4)&&(saude>.6||!n)&&!atras.some(ferido)){F.fase='puxar';F.fimPuxar=worldTime+12}
     // Herói corpo a corpo contra atirador: não adianta puxar mais, o atirador não vem. Luta com o que já acordou.
-    if(F.fase==='puxar'&&n&&(n>=quantos||saude<.5||worldTime>F.fimPuxar||rangeSQM(p.c)<=1&&atras.some(m=>m.cfg.range>1)||atras.some(m=>tileDistance(m,m.home)>=Tatica.CASA-1)))F.fase='lutar';
+    if(F.fase==='puxar'&&n&&(n>=quantos||saude<.5||atras.some(ferido)||worldTime>F.fimPuxar||rangeSQM(p.c)<=1&&atras.some(m=>m.cfg.range>1)||atras.some(m=>tileDistance(m,m.home)>=Tatica.CASA-1)))F.fase='lutar';
     if(F.fase==='puxar'){
       if(p.step){if(kite)bater(atras);return}
       const perto=dormindo.filter(m=>atras.every(a=>tileDistance(m,a.home)<Tatica.CASA));
@@ -372,19 +377,24 @@ function regiao(){
     F.status=e.tipo==='box'?'Box · '+juntos.length+' em volta':'Lutando · '+n;
     // Contra atirador não adianta procurar lugar aberto: ele não vem, e o herói ficava indo e voltando (pior em pontes).
     const atirador=atras.some(m=>m.cfg.range>1);
-    if(!p.step&&!juntos.length&&!atirador){
+    if(!p.step&&!juntos.length&&!atirador&&!atras.some(ferido)){
       const lugar=e.tipo==='um'?saude>.35&&Tatica.afastar({p,passo,dormindo}):Tatica.abrir({p,passo});
       if(lugar&&worldTime<(F.fimLugar||0)){andar(lugar.dir);return}
     }
     // O alvo escolhido fica até morrer. Sem isso, contra atiradores o mais perto mudava a cada passo e o herói ficava trocando de alvo.
     // Na hora de escolher: o alvo atual, depois quem está encostado (o de menos vida), depois o mais perto.
-    if(!atras.includes(F.fixo))F.fixo=atras.includes(target)?target:juntos.slice().sort((a,b)=>a.hp-b.hp)[0]||atras.slice().sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0]||null;
+    if(!atras.includes(F.fixo))F.fixo=atras.includes(target)?target:atras.find(ferido)||juntos.slice().sort((a,b)=>a.hp-b.hp)[0]||atras.slice().sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0]||null;
     const alvo=F.fixo;if(!alvo)return;
     if(juntos.length){F.espera=worldTime+1.2;F.fimLugar=worldTime+3}
-    if(tileDistance(p,alvo)<=rangeSQM(p.c)&&Frontier.sight(p,alvo)){bater([alvo]);return}
+    if(tileDistance(p,alvo)<=rangeSQM(p.c)&&Frontier.sight(p,alvo)){F.caca=null;bater([alvo]);return}
     if(p.step)return;
     // Corpo a corpo vem até você; atirador não. Depois de uma espera curta, vai até ele.
-    if(alvo.cfg.range<=1&&worldTime<(F.espera||0)&&!juntos.length){auto=false;path=[];return}
+    if(alvo.cfg.range<=1&&!ferido(alvo)&&worldTime<(F.espera||0)&&!juntos.length){auto=false;path=[];return}
+    // Perseguição: só desiste se passar 6 s sem chegar mais perto (preso atrás de algo). Aí troca de alvo por 8 s.
+    const dAlvo=tileDistance(p,alvo);
+    if(F.caca?.m!==alvo)F.caca={m:alvo,d:dAlvo,t:worldTime};
+    else if(dAlvo<F.caca.d){F.caca.d=dAlvo;F.caca.t=worldTime}
+    else if(worldTime-F.caca.t>6){F.bloqueados.set(alvo.uid,worldTime+8);F.fixo=null;F.caca=null;return}
     target=alvo;usarHabilidades(alvo);
     const rota=pathfind(p,alvo,1,true);if(rota.length)andar([Math.sign(rota[0].gx-p.gx),Math.sign(rota[0].gy-p.gy)])
   }
