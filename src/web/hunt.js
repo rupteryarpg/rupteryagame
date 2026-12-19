@@ -370,7 +370,9 @@ function regiao(){
     // 3. Corpo a corpo: num lugar aberto para o box, ou longe do resto do grupo para lutar com um só.
     const juntos=atras.filter(m=>tileDistance(p,m)<=1);
     F.status=e.tipo==='box'?'Box · '+juntos.length+' em volta':'Lutando · '+n;
-    if(!p.step&&!juntos.length){
+    // Contra atirador não adianta procurar lugar aberto: ele não vem, e o herói ficava indo e voltando (pior em pontes).
+    const atirador=atras.some(m=>m.cfg.range>1);
+    if(!p.step&&!juntos.length&&!atirador){
       const lugar=e.tipo==='um'?saude>.35&&Tatica.afastar({p,passo,dormindo}):Tatica.abrir({p,passo});
       if(lugar&&worldTime<(F.fimLugar||0)){andar(lugar.dir);return}
     }

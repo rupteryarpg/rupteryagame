@@ -256,11 +256,13 @@ function castHabilidade(k){
  const sight=clear;
  const aimRange=id==="pyro"&&k==="r"?5:mago(id)||id==='arch'&&k==='e'?7:need||1;
  let m=valid(target)?target:null;
+ // Sem monstro ao alcance, a habilidade sai na direção do alvo escolhido, não para onde o herói estava olhando.
+ const alvo=valid(target)&&!target.fantasma?target:null;
  if(!m||D(p,m)>aimRange||!sight(p,m))m=monsters.filter(v=>D(p,v)<=aimRange&&valid(v)&&sight(p,v)).sort((a,b)=>D(a,p)-D(b,p))[0]||m;
  {const rival=window.RPWorld?.alvoPvp?.();if(rival&&(!m||D(p,m)>aimRange||!sight(p,m))){const g=fantasma(rival);if(D(p,g)<=Math.max(aimRange,need||0,3))m=g}}
  if(need&&(!m||D(p,m)>need||!sight(p,m))){notify('Escolha um alvo visível em até '+need+' SQMs');return false}
  if(k==='q'&&!need&&(!m||D(p,m)>1||!sight(p,m))){notify('Aproxime-se a 1 SQM');return false}
- const o=point(p),d=m?unit(p,m):samDirection(false),at=m?point(m):o,tone=palette[id],theta=Math.atan2(d.dy,d.dx);
+ const o=point(p),d=m?unit(p,m):alvo?unit(p,alvo):samDirection(false),at=m?point(m):o,tone=palette[id],theta=Math.atan2(d.dy,d.dx);
  p.mp-=gasto;p.cd[k]=worldTime+s.cd;
  if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
  if(id==='clerig'){RPClerig.cast(k,m);log(s.name+' utilizada.','good');return true}

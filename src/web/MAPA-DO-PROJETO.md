@@ -168,6 +168,12 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Explicação das habilidades ([ability-ui.js](ability-ui.js)): no toque só aparece segurando o botão por 0,45 s.
 - Teste com celular: `iniciar({tela:{width,height,celular:true}})` liga toque e `isMobile` ([servidor/teste/navegador.cjs](servidor/teste/navegador.cjs)).
 
+### Corpo a corpo contra atiradores (pontes e passagens)
+- Auto farm (hunt.js, `cacar`): com atirador na briga (`cfg.range>1`), não procura lugar aberto para box/um. Antes o herói encostava, o atirador recuava
+  e o herói saía 3 s atrás de espaço aberto, indo e voltando (pior em pontes).
+- Habilidade sem monstro ao alcance sai na direção do alvo escolhido, não para onde o herói estava olhando (`castHabilidade` em arts.js).
+- Testado e descartado: fazer o atirador sem visão procurar casa de tiro. Melee passou a acertar menos.
+
 ### Jogando em party: golpe com alvo e monstros de teste
 - Cada golpe enviado ao servidor leva o monstro atacado (`gesture.alvo`, índice do spawn) e, no Anão, a direção (`dx`, `dy`). Quem vê o aliado
   vira o personagem para o monstro e desenha o efeito nele (`cue` em world-online.js). Migração `servidor/party-dev-e-alvo.sql`.
