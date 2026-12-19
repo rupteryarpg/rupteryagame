@@ -168,6 +168,10 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Explicação das habilidades ([ability-ui.js](ability-ui.js)): no toque só aparece segurando o botão por 0,45 s.
 - Teste com celular: `iniciar({tela:{width,height,celular:true}})` liga toque e `isMobile` ([servidor/teste/navegador.cjs](servidor/teste/navegador.cjs)).
 
+### Respawn no ritmo do Tibia
+
+- Monstro comum volta em cerca de 1 minuto: `max(60, tempo do ponto)` × um sorteio de 0,75 a 1,25 (chefes de 65 s mantêm o deles). Não nasce na frente de quem está perto (10 × 8 casas do ponto): fica para 4 a 8 s depois. Online o servidor decide ([servidor/respawn-tibia.sql](servidor/respawn-tibia.sql): `jogo_command`/`world_command` na morte e no sync); fora do online, `respawnEm` e `renasce` em [game.js](game.js).
+
 ### Guildas, ficha de jogador, rankings e GvG
 
 - Guilda ([guilda.js](guilda.js), servidor [servidor/guildas.sql](servidor/guildas.sql), porta `rp_guilda`, 40 pedidos/10 s): criar pede nível 50 e 50.000 de ouro do personagem em uso (lançado em `anotar` como `guilda`); até 30 membros; cargos Líder, Oficial e Membro. Líder e oficial convidam (convite de 60 s); o líder promove, rebaixa e passa a liderança; o oficial expulsa membros. O líder só sai por último (a guilda some).

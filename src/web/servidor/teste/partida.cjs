@@ -78,6 +78,10 @@ caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
  const recusas=j.trafego.flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
 caso('jogador e monstro batem andando',async()=>{
+ // O respawn agora leva cerca de 1 minuto (como no Tibia): os casos anteriores mataram os monstros por perto. Revive todos e,
+ // durante o caso, deixa os monstros com vida de sobra no servidor (o alvo não pode morrer no meio, senão não volta logo).
+ await sql(`update ${P}olimpo_spawns set wakes=null,hp=null,maxhp=maxhp*1000`);await p.waitForTimeout(1500)
+ try{
  // Um monstro resistente e colado, num corredor livre de outros. O jogador anda com as teclas sem largar o alvo.
  const r=await p.evaluate(async()=>{
   const z=Frontier.huntAt(p),m=monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.range===1&&m.cfg.zone===z.id).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0]
@@ -90,6 +94,7 @@ caso('jogador e monstro batem andando',async()=>{
   return {andando,levou,alvo:target===m||m.dead}
  })
  assert(r.andando>=2,'jogador bateu andando '+r.andando);assert(r.levou>=1,'monstro acertou andando '+r.levou)
+ }finally{await sql(`update ${P}olimpo_spawns set maxhp=maxhp/1000,hp=null`)}
 })
 caso('poção conta no servidor',async()=>{
  const antes=(await tela()).pots;await p.evaluate(()=>{p.hp=10;potion()});await p.waitForTimeout(300);assert.equal((await tela()).pots,antes-1);await igual()
@@ -158,13 +163,17 @@ caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
  const dividido=j.trafego.flatMap(t=>t.json?.premios||[]).filter(x=>x.partes===2);assert(dividido.length>=2)
 })
 caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',async()=>{
+ // O respawn agora leva cerca de 1 minuto (como no Tibia): os casos anteriores mataram os monstros por perto. Revive todos.
+ await j.banco.sql("update rp_pixel_private.olimpo_spawns set wakes=null,hp=null where wakes>now()");await p.waitForTimeout(1500)
  const junto=async(pg,fn,ms=20000,arg)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await pg.evaluate(fn,arg))return;await pg.waitForTimeout(200)}throw Error('esperou demais: '+fn)}
  await v.evaluate(()=>clearInterval(globalThis.__segue))
  // Painel: a aliada vê o líder com retrato, vida e mana.
  await junto(v,()=>!!document.querySelector('#rp-grupo .gp .lider'))
  // Clique duplo no aliado: abre a ficha dele (equipamento, guilda) com "Remover da party". O minimapa está na tela.
  // O aliado fica a 3 SQMs do líder, no meio da tela, longe dos painéis.
- const onde=await p.evaluate(()=>({gx:p.gx,gy:p.gy}));await v.evaluate(o=>{const q=nearestFree(p,{gx:o.gx+3,gy:o.gy,x:(o.gx+3)*32+16,y:o.gy*32+16});place(p,q.gx,q.gy);updateCamera(0,true)},onde);await p.waitForTimeout(1500)
+ const onde=await p.evaluate(()=>({gx:p.gx,gy:p.gy}));const q=await v.evaluate(o=>{const q=nearestFree(p,{gx:o.gx+3,gy:o.gy,x:(o.gx+3)*32+16,y:o.gy*32+16});place(p,q.gx,q.gy);updateCamera(0,true);return {x:p.x,y:p.y}},onde);
+ // o servidor também precisa saber do salto (senão devolve a aliada ao lugar antigo pela checagem de velocidade)
+ await sql(`update ${P}players set x=$2,y=$3,updated_at=now() where user_id=$1`,[j.contas[1].id,q.x,q.y]);await p.waitForTimeout(1500)
  let abriu=false
  for(let n=0;n<4&&!abriu;n++){
   const alvo=await p.evaluate(()=>{const o=RPWorld.peerActors()[0]?.v;if(!o)return null;const r=cv.getBoundingClientRect();return {x:r.left+(o.rx-camera.drawX)/viewport.width*r.width,y:r.top+(o.ry-20-camera.drawY)/viewport.height*r.height}})

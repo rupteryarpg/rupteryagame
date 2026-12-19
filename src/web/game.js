@@ -125,6 +125,10 @@ function mobLOS(m,o){if(m.cfg.range<=1)return true;const dx=o.gx-m.gx,dy=o.gy-m.
 
 Object.assign(MOB_TYPES,{"lance":{"name":"Lanceiro","hp":115,"xp":77,"gold":14,"dmg":18,"speed":72,"range":2},"hammer":{"name":"Berserker","hp":273,"xp":176,"gold":32,"dmg":37,"speed":69,"range":1},"pal":{"name":"Amazon","hp":197,"xp":132,"gold":24,"dmg":29,"speed":76,"range":1}});
 function spawnAll(){Frontier.populateHunts()}
+// Respawn no ritmo do Tibia (o servidor faz o mesmo online, em respawn-tibia.sql): cerca de 1 minuto, sorteado entre 75% e
+// 125%, e o monstro não nasce na frente de quem está perto (10 × 8 casas): fica para 4 a 8 s depois.
+function respawnEm(m){return Math.max(60,m.seconds||(m.cfg?.boss?65:0))*(.75+Math.random()*.5)}
+function renasce(m){const h=m.home;if(p&&!p.dead&&h&&Math.abs(p.x-h.x)<=320&&Math.abs(p.y-h.y)<=256){m.respawn=worldTime+4+Math.random()*4;return}resetMob(m)}
 function resetMob(m){m.warned=false;Elites.local(m);RPBestiary.clean(m);m.fullAttack=m.fullMotion=null;m.fullDash=0;m.taunter=null;m.tauntUntil=0;m.bite=null;m.stun=0;let h=nearestFree(m,m.home);if(!h){m.respawn=worldTime+1;return}place(m,h.gx,h.gy);m.hp=m.maxhp;m.dead=false;m.aggro=false;m.action=null;m.actionEnd=0;m.nextAtk=worldTime+1;m.nextPath=0;m.route=[];m.patrolAt=worldTime+1.5;m.moving=false;m.pendingHit=0;m.stun=0}
 function nearest(range=Infinity){let a=monsters.filter(m=>!m.dead&&!m.passive&&regionOf(m)===regionOf(p)&&tileDistance(p,m)*TILE<=range).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));return a[0]||null}
 function pick(m,on=true){target=m;auto=on;path=[];p.nextChase=0;clickMark=null}
@@ -132,7 +136,7 @@ function float(x,y,t,color){floaters.push({x,y,text:t,color,life:1.05})}
 function burst(x,y,color,n=9){for(let i=0;i<n;i++){let a=Math.random()*6.28,s=15+Math.random()*48;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.38,max:.66,color})}}
 // Abate confirmado pelo servidor. Só apresenta: XP, ouro e nível chegam prontos em `r`.
 function rpClaim(m,r){
- settle(m);m.dead=true;m.moving=false;m.pendingHit=0;m.bite=m.wind=null;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);
+ settle(m);m.dead=true;m.moving=false;m.pendingHit=0;m.bite=m.wind=null;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);
  m.reward=r.xp;m.coins=r.ouro;window.RPSom?.coin();
  if(m.cfg.elite)float(m.x,m.y-63,'+'+r.ouro+' ouro','#ffe398');
  float(m.x,m.y-47,'+'+r.xp+' XP',r.xp>r.raw?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+r.xp+' XP · +'+r.ouro+' ouro','good');
@@ -140,7 +144,7 @@ function rpClaim(m,r){
 }
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
-function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=Math.round(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+(m.seconds||6);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
+function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=Math.round(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
 function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;let val=Math.max(1,Math.round(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 // XP para passar do nível atual ao próximo: a curva do Tibia (50·n² − 150·n + 200). Igual a proximo_nivel no servidor.
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
@@ -318,7 +322,7 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
    const mc=p.marca;if(p.id==='arch'&&mc){if(worldTime>mc.ate||mc.m.dead)p.marca=null;else if(mc.m!==h.m&&tileDistance(p,mc.m)<=7&&RPCombat.clear(p,mc.m))projectile(mc.m,h.damage*.6,'arrow',null)}}else{if(p.id==='dwarf')RPCombat.cleave(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
  }else p.pendingHit=null;
  for(let m of monsters){
-  if(window.RPWorld?.mirror(m))continue;if(m.cfg.front){Frontier.think(m,dt);continue}if(m.dead){if(worldTime>=m.respawn)resetMob(m);continue}if(m.passive){if(!m.step&&worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;if(tileDistance(m,m.home)>2){dx=Math.sign(m.home.gx-m.gx);dy=Math.sign(m.home.gy-m.gy)}startStep(m,dx,dy,m.cfg.speed);m.patrolAt=worldTime+2+Math.random()*4}continue}if(regionOf(m)!==regionOf(p)){m.aggro=false;m.pendingHit=0;continue}
+  if(window.RPWorld?.mirror(m))continue;if(m.cfg.front){Frontier.think(m,dt);continue}if(m.dead){if(worldTime>=m.respawn)renasce(m);continue}if(m.passive){if(!m.step&&worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;if(tileDistance(m,m.home)>2){dx=Math.sign(m.home.gx-m.gx);dy=Math.sign(m.home.gy-m.gy)}startStep(m,dx,dy,m.cfg.speed);m.patrolAt=worldTime+2+Math.random()*4}continue}if(regionOf(m)!==regionOf(p)){m.aggro=false;m.pendingHit=0;continue}
   if(m.stun>worldTime){m.bite=null;continue}
   let d=tileDistance(m,p);if(d>18){if(m.aggro){m.aggro=false;m.pendingHit=0}continue}let homeD=tileDistance(m,m.home);if(!p.dead&&d<=3&&homeD<=6)m.aggro=true;if(d>9||homeD>7||p.dead){m.aggro=false;m.pendingHit=0;m.bite=null}if(!m.aggro&&homeD>2&&!m.step){if(worldTime>=m.nextPath||!m.route.length){m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.8}follow(m,m.route,m.cfg.speed);continue}
   if(m.step)continue;
@@ -1062,7 +1066,7 @@ function impact(m,h){
 }
 function think(m,dt){
  if(m.passive)return;
- if(m.dead){if(!m.cfg.echo&&!m.cfg.room&&worldTime>=m.respawn)resetMob(m);return}
+ if(m.dead){if(!m.cfg.echo&&!m.cfg.room&&worldTime>=m.respawn)renasce(m);return}
  const home=tileDistance(m,m.home),d=tileDistance(m,p),sameZone=locate(p)?.id===m.cfg.zone;
  if(!sameZone||p.dead||(!m.cfg.room&&(home>Tatica.CASA||d>10))){
   m.wind=null;m.aggro=false;m.bite=null;
@@ -1152,7 +1156,7 @@ function installCombat(){
   if(m.passive||m.dead||m.returning||locate(p)?.id!==m.cfg.zone||!sight(p,m))return;
   const active=m.wind||m.bite,pre=[m.action,m.actionStart,m.actionEnd,m.actionDur];
   damage(m,n);
-  if(m.dead){m.wind=m.bite=null;m.respawn=worldTime+(m.seconds||(m.cfg.boss?65:12))}
+  if(m.dead){m.wind=m.bite=null;m.respawn=worldTime+respawnEm(m)}
   else if(active)[m.action,m.actionStart,m.actionEnd,m.actionDur]=pre;
  };
  selectClass=function(...args){clearEvents();planned=null;return choose(...args)};
