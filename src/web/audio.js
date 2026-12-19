@@ -13,12 +13,16 @@ const tracks=[
  ['ceu','Céu · Jardins do Éter','Jardins suspensos',0],
  ['ninho','Ninho da Aurora','As primeiras asas',0],
  ['poco','Poço das Mil Pupilas','O olhar do abismo',0]];
-const defaultMap={inicial:0,arredores:1,olimpo:3,ceu:8,estige:4,muralhas:5,hades:6,v2:4,legacy:4,camp:2,ossuary:6,olympus:3};
+const defaultMap={inicial:0,arredores:1,bosque:1,olimpo:3,ceu:8,estige:4,muralhas:5,hades:6,v2:4,legacy:4,camp:2,ossuary:6,olympus:3,boss_room:5,gvg_arena:2};
 const mixTime={music:3,amb:2};
 const layers={music:new Map(),amb:new Map()};
 let lastArea=-1,active=-1,retryAfter=0,seqNo=0;
 const get=id=>document.getElementById(id);
 const a={music:.43,amb:.48,fx:.59,combate:.68,bichos:.61,asas:.63};
+// Ajuste fixo por canal, por cima do volume que o jogador escolheu (o salvo no navegador continua valendo).
+const trim={music:1,amb:1.2,fx:1,combate:1,bichos:1.6,asas:1.25};
+// A música toca inteira, some devagar e volta depois de um descanso; ao voltar a um mapa, continua de onde parou.
+const REST=30,FADE=4,resume=new Map();
 
 let muted=false,version='musicas',locked=false,ctx,master,bus={},key=-1,forced=-1,lastHowl=-99,lastStep=-99;
 const prefs='rp-som-vol2';
@@ -39,7 +43,7 @@ const last={},memo=new Map(),voices=new Set(),samples={
 function volume(save){
  if(save)try{localStorage.setItem(prefs,JSON.stringify({...a,muted,scoreBank:version}))}catch{}
  if(ctx){
-  for(const k of Object.keys(a))bus[k].gain.setTargetAtTime(a[k],ctx.currentTime,.022);
+  for(const k of Object.keys(a))bus[k].gain.setTargetAtTime(a[k]*trim[k],ctx.currentTime,.022);
   master.gain.setTargetAtTime(muted?0:.91,ctx.currentTime,.025)
  }
  for(const b of [get('ra-button'),get('ra-top')])if(b)b.textContent=muted?'Som off':'♫ Som';
@@ -68,7 +72,7 @@ function activate(){
   const limiter=ctx.createDynamicsCompressor();
   limiter.threshold.value=-5;limiter.knee.value=4;limiter.ratio.value=12;limiter.attack.value=.004;limiter.release.value=.16;
   master.connect(limiter);limiter.connect(ctx.destination);
-  for(const k of Object.keys(a)){bus[k]=ctx.createGain();bus[k].gain.value=a[k];bus[k].connect(master)}
+  for(const k of Object.keys(a)){bus[k]=ctx.createGain();bus[k].gain.value=a[k]*trim[k];bus[k].connect(master)}
   master.gain.value=muted?0:.91;
   follow();combat.warm(); for(const id of Object.values(samples).flat())decode(id)
  }
@@ -101,6 +105,7 @@ function retire(){
  if(!ctx)return;
  for(const pool of Object.values(layers))for(const [id,v] of pool){
   if(v.until>ctx.currentTime)continue;
+  if(v.s.position)resume.set(id,v.s.position());
   v.s.stop();v.s.disconnect();v.g.disconnect();pool.delete(id)
  }
 }
@@ -112,13 +117,35 @@ function level(v,now){
  const i=Math.floor(f);
  return v.curve[i]+(v.curve[i+1]-v.curve[i])*(f-i)
 }
+// Uma trilha que toca até o fim, desce em FADE s, descansa REST s e recomeça do início.
+function score(buffer,offset,now,out){
+ const env=ctx.createGain();env.connect(out);
+ let s=null,t0=0,from=0,dead=false;
+ function play(at,start){
+  if(dead)return;
+  const src=ctx.createBufferSource(),len=buffer.duration-start,e=env.gain;
+  src.buffer=buffer;src.connect(env);s=src;t0=at;from=start;
+  if(e.cancelAndHoldAtTime)e.cancelAndHoldAtTime(at);else e.cancelScheduledValues(at);
+  e.setValueAtTime(start>0?1:0,at);if(start===0)e.linearRampToValueAtTime(1,at+2.5);
+  e.setValueAtTime(1,Math.max(at+2.6,at+len-FADE));e.linearRampToValueAtTime(0,at+len);
+  // Só agenda o descanso quando a faixa chegou mesmo ao fim (um fim antecipado não recomeça nada).
+  src.onended=()=>{if(s===src&&!dead&&ctx.currentTime>=at+len-.5)play(ctx.currentTime+REST,0)};
+  src.start(at,start);
+ }
+ play(now,offset%buffer.duration);
+ return {buffer,
+  position:()=>{const t=ctx.currentTime-t0+from;return t>=0&&t<buffer.duration-FADE?t:0},
+  stop(t){dead=true;try{s?.stop(t)}catch{}},
+  disconnect(){s?.disconnect();env.disconnect()}}
+}
 function blend(channel,id,buffer,offset,now){
  const pool=layers[channel];
  let target=pool.get(id);
  if(!target){
-  const s=ctx.createBufferSource(),g=ctx.createGain();
-  s.buffer=buffer;s.loop=true;g.gain.value=0;s.connect(g);g.connect(bus[channel]);
-  s.start(now,offset%buffer.duration);
+  const g=ctx.createGain();g.gain.value=0;g.connect(bus[channel]);
+  let s;
+  if(channel==='music')s=score(buffer,resume.has(id)?resume.get(id):offset,now,g);
+  else{s=ctx.createBufferSource();s.buffer=buffer;s.loop=true;s.connect(g);s.start(now,offset%buffer.duration)}
   target={s,g,at:now,curve:[0],duration:1,until:Infinity};
   pool.set(id,target)
  }
@@ -324,13 +351,13 @@ const combat=(()=>{
    play(mob(id,'alerta'),m,.59,1,'aviso',1.35);
   if(id==='w_harpy'||id==='w_gryphon')enqueue(.055,mob(id,'movimento'),m,.94,1,'asa-'+id,ok);
   const lead=b.melee?(id==='w_golem'?.048:.088):.046;
-  enqueue(wind-lead,action(id,n),m,b.big?.98:.87,b.big?.9:1,'golpe-'+id,ok)
+  enqueue(wind-lead,action(id,n),m,1,b.big?.9:1,'golpe-'+id,ok)
  }
  function impact(m,hero){
   if(!p||!m)return;
   if(!hero){play('toque',p,.68,.9,'dano-jogador',.15);return}
   const dead=m.hp<=0;
-  if(catalog[m.id])play(mob(m.id,dead?'queda':'dano'),m,dead?.89:.53,1,dead?'queda':'dano',dead?.105:.135);
+  if(catalog[m.id])play(mob(m.id,dead?'queda':'dano'),m,dead?1:.9,1,dead?'queda':'dano',dead?.105:.135);
   const caster=['mage','pyro','clerig'].includes(p.id);
   if(caster){
    const projectile=shots.find(s=>s.m===m&&!s.done&&Math.hypot(s.x-m.x,s.y-(m.y-22))<23);
@@ -416,9 +443,9 @@ const combat=(()=>{
 
  function remote(m,event){
   if(!catalog[m.id]||m.passive)return;
-  if(event==='attack'||event==='attack2')play(action(m.id,number(event)),m,.87,1,'golpe-'+m.id);
-  else if(event==='death')play(mob(m.id,'queda'),m,.89,1,'queda',.105);
-  else play(mob(m.id,'dano'),m,.53,1,'dano',.135)
+  if(event==='attack'||event==='attack2')play(action(m.id,number(event)),m,1,1,'golpe-'+m.id);
+  else if(event==='death')play(mob(m.id,'queda'),m,1,1,'queda',.105);
+  else play(mob(m.id,'dano'),m,.9,1,'dano',.135)
  }
  return {basic,shot,enemy,impact,tick,wing,stepMob,pose,restart,reset,warm,remote}
 })();
