@@ -170,6 +170,10 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Explicação das habilidades ([ability-ui.js](ability-ui.js)): no toque só aparece segurando o botão por 0,45 s.
 - Teste com celular: `iniciar({tela:{width,height,celular:true}})` liga toque e `isMobile` ([servidor/teste/navegador.cjs](servidor/teste/navegador.cjs)).
 
+### Visual do Lobby (Portal dos Heróis)
+- [lobby-skin.css](lobby-skin.css), carregado depois de rpg-skin.css: o Lobby usa o kit das janelas (moldura, fundo de tábuas, faixa, linhas, nichos e botões de rpg-kit.css) e a fonte Jersey. Tem regras próprias para computador baixo (até 860 px de altura), celular em pé e celular deitado.
+- [moba.js](moba.js): cada cartão mostra o nível do herói da conta (`niveis()`, lê `RPWorld.ficha(id)`) ou Novo; a lista `#rp-lobby-kit` mostra os nomes de Q, E, R e F (clicáveis); os atributos têm barra comparada com a classe mais forte (`rp-atr`).
+
 ### Excluir personagem (Lobby)
 - Botão "Excluir personagem" no rodapé do Lobby (world-online.js, `rpLobbyEscolheu` chamado por `choose` em moba.js). Só aparece para herói com progresso.
 - Servidor: `jogo_command('excluir',{class_id})` → `excluir_personagem` (servidor/excluir-personagem.sql). Volta a nível 1, XP/ouro/abates 0, 5 poções, kit

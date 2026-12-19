@@ -667,7 +667,10 @@ function worldState(r){
   }else m.wReplica=0
  }
 }
-Object.assign(window.RPWorld,{peerActors,drawPeer,doing,registerHit,mirror,room,
+Object.assign(window.RPWorld,{
+ // Ficha de um herói da conta (nível, ouro…), para o Lobby mostrar o nível em cada cartão.
+ ficha:id=>profile?.characters?.[id]||null,
+ peerActors,drawPeer,doing,registerHit,mirror,room,
  updateMode,setMode,pvp:()=>!!self?.pvp,alvoPvp:()=>{const v=rivalPvp();return v?{id:alvoPvp,x:v.rx,y:v.ry,nick:v.nick}:null},risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,
  // Membros da party, menos eu. Quem está perto usa a posição ao vivo; os outros, a do último status.
