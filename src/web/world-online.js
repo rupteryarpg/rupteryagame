@@ -375,7 +375,7 @@ async function command(op,payload){
    }
    return true
  }catch(e){
-   const tr={safe_zone:'Zona protegida',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 151',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party'}
+   const tr={safe_zone:'Zona protegida',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 151',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar por um portal'}
    if(!payload.counter){msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}
    return false
  }finally{busy=false}

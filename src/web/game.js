@@ -499,7 +499,8 @@ function paint(first=true){
 }
 const gate=(x,y)=>doors.get(y*64+x);
 // Só a cidade é área segura. Perto dos portais não há mais imunidade por posição: quem chega por um portal
-// fica imune por 5 s (p.immune), e a imunidade acaba antes se ele atacar. nearGate guarda a regra antiga de
+// fica imune por 5 s (p.immune), e a imunidade acaba antes se ele atacar. No PvP quem confere é o servidor
+// (players.imune_ate em servidor/morte-e-portal.sql). nearGate guarda a regra antiga de
 // posição, usada só para não criar Ecos e monstros de teste em cima das entradas.
 function sheltered(o){const z=huntAt(o);return !z?.id}
 function nearGate(o){const z=huntAt(o);return !z?.id||z.safe.some(([x,y])=>Math.max(Math.abs(x-o.gx),Math.abs(y+z.base-o.gy))<3)}

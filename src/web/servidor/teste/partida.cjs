@@ -295,6 +295,21 @@ caso('excluir personagem no Lobby: herói em uso volta ao nível 1 com o kit ini
  const a=await tela();assert.deepEqual([a.level,a.gold,a.kills,a.bag],[1,0,0,inicio])
  await p.evaluate(()=>document.getElementById('rp-lobby-back').click())
 })
+caso('morrer e fechar o jogo não escapa da perda de XP',async()=>{
+ if(!await p.evaluate(()=>RPWorld.live()))await j.entrar(p,'glad')
+ const h=await p.evaluate(()=>p.id),conta=(await sql(`select user_id from ${P}world_accounts where active=$1 order by saved_at desc nulls last limit 1`,[h]))[0].user_id
+ const xp=async()=>Number((await sql(`select data->'characters'->$2->>'xp' x from ${P}world_accounts where user_id=$1`,[conta,h]))[0].x)
+ await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2],(data->'characters'->$2)||'{"level":20,"xp":5000}'),rev=rev+1 where user_id=$1`,[conta,h])
+ await ate(()=>p.level===20&&p.xp===5000)
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(1)});await zona(1);await p.waitForTimeout(600)
+ await p.evaluate(()=>{p.hp=1;p.guard=0;p.immune=0;const m=monsters.find(m=>!m.passive&&!Frontier.sheltered(m));place(p,m.gx,m.gy+1);damagePlayer(500,m)});await ate(()=>p.dead)
+ // sem clicar em Renascer: o servidor cobra assim que o jogo avisa a morte (10% do nível 20 = 1 720)
+ for(const fim=Date.now()+5000;await xp()!==3280&&Date.now()<fim;)await p.waitForTimeout(150)
+ assert.equal(await xp(),3280,'cobrou sem clicar em Renascer');await ate(()=>p.xp===3280)
+ // fecha o jogo morto e volta: vivo na cidade e sem pagar de novo
+ await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,h)
+ await ate(()=>!p.dead&&p.xp===3280&&RPWorld.live());await p.waitForTimeout(700);assert.equal(await xp(),3280)
+})
 ;(async()=>{
  j=await iniciar({trancar:true});p=j.pagina;p.setDefaultTimeout(9000);let ok=0
  for(const [nome,fn] of casos){if(process.env.SO&&!process.env.SO.split('|').some(x=>nome.includes(x)))continue;const t=Date.now();try{await fn();ok++;console.log('ok',nome,((Date.now()-t)/1000).toFixed(1)+' s')}catch(e){await p.evaluate(()=>document.querySelector('#vt-close')?.click()).catch(()=>{});console.log('FALHOU',nome,'\n ',e.message.slice(0,700));process.exitCode=1;await p.screenshot({path:'/tmp/falha.png'}).catch(()=>{});if(nome.startsWith('entra'))break}}

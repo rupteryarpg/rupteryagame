@@ -148,6 +148,29 @@ caso('morte custa XP acima do nível 10; a bênção reduz de 10% para 2% e é g
  // até o nível 10 não perde nada
  const v=await entrar('glad',{level:10,xp:300});r=await v.jogo('renascer');assert.deepEqual([r.heroi.level,r.heroi.xp],[10,300])
 })
+caso('morte vale no aviso do jogo: fechar o jogo morto ou trocar de herói não escapa; cada morte cobra uma vez',async()=>{
+ // nível 20 pede 17 200 de XP: 10% = 1 720
+ const u=await entrar('glad',{level:20,xp:5000}),xp=async()=>(await heroi(u,'glad')).xp
+ // o tempo passa: recua as marcas da morte no estado do combate
+ const passar=seg=>b.sql(`update ${P}combate set estado=estado||jsonb_strip_nulls(jsonb_build_object('vivo_em',(estado->>'vivo_em')::numeric-$2,
+   'renasceu',(estado->>'renasceu')::numeric-$2,'morte',estado->'morte'||jsonb_build_object('em',(estado->'morte'->>'em')::numeric-$2))) where user_id=$1`,[u.id,seg])
+ let r=await u.sync({morto:true,vida:0});assert.equal(r.heroi.xp,5000-1720,'cobra quando o jogo avisa a morte')
+ await u.sync({morto:true,vida:0});assert.equal(await xp(),3280,'aviso repetido não cobra de novo')
+ // fecha o jogo morto, troca de herói e volta: já pagou, não paga de novo nem escapa
+ await u.jogo('leave');await u.jogo('join',{class_id:'mage',nick:u.nick});await u.jogo('join',{class_id:'glad',nick:u.nick})
+ await u.sync({vida:100});assert.equal(await xp(),3280)
+ // morre de novo: cobra na hora; o Renascer só mostra quanto foi
+ r=await u.sync({morto:true,vida:0});assert.equal(r.heroi.xp,3280-1720)
+ r=await u.jogo('renascer');assert.equal(r.heroi.xp,1560,'Renascer não cobra de novo');assert.equal(r.detalhe.perdeu,1720)
+ // pacote antigo (ainda morto) que chega depois do Renascer não cobra
+ await u.sync({morto:true,vida:0});assert.equal(await xp(),1560)
+ // vivo; uma morte nova depois cobra outra vez e pode descer de nível: 1 560 − 1 720 = −160 → nível 19 com 15 240
+ await u.sync({vida:100});await passar(11)
+ r=await u.sync({morto:true,vida:0});assert.deepEqual([r.heroi.level,r.heroi.xp],[19,15240])
+ // a bênção comprada vale para a morte seguinte e é gasta nela: 2% do nível 19 (15 400) = 308
+ r=await u.jogo('renascer');assert.equal(r.heroi.xp,15240);await mudar(u,'glad',{bencao:true});await u.sync({vida:100});await passar(11)
+ r=await u.sync({morto:true,vida:0});assert.deepEqual([r.heroi.xp,r.heroi.bencao],[15240-308,undefined])
+})
 caso('encantamento: gasta 10 espólios e ouro, vale 4 horas e a arma passa a bater com o elemento',async()=>{
  const u=await entrar('glad',{gold:1000,bag:[...Array(12).fill('gosma-de-ossyr'),'pena-de-harpia'],equipment:{weapon:'espada-da-vigilia'}})
  assert.equal((await u.jogo('encantar',{slot:'weapon',elemento:'holy'})).erro,'sem_material')
@@ -416,6 +439,27 @@ caso('PvP: golpe básico e habilidades acertam jogadores; habilidade tem recarga
  r=await x.jogo('hit',{target:y.id,tecla:'q'});assert.equal(r.hit.tecla,'q')
  y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
  await falha(x.jogo('hit',{target:y.id,tecla:'e'}),/out_of_range/)
+})
+caso('quem chega por portal fica 5 s sem PvP; atacar um jogador ou um monstro acaba com isso',async()=>{
+ const c=alvo('w_gargoyle'),x=await entrar('glad',{level:160}),y=await entrar('glad',{level:160})
+ const imune=async u=>(await b.sql(`select imune_ate>clock_timestamp() i from ${P}players where user_id=$1`,[u.id]))[0].i
+ const chegar=async u=>{await b.sql(`update ${P}players set updated_at=updated_at-interval '300 milliseconds' where user_id=$1`,[u.id]);u.x=1040;u.y=4880;await u.sync();assert.equal(await imune(u),true,'chegada de portal dá 5 s');await ir(u,c)}
+ await ir(x,c);assert.equal(await imune(x),null,'andar não dá imunidade')
+ await chegar(y);y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
+ for(const u of [x,y])await u.jogo('team',{team:'red',hunt:true})
+ await falha(x.jogo('hit',{target:y.id}),/target_immune/)
+ // y ataca: a imunidade dele acaba e x pode responder
+ let r=await y.jogo('hit',{target:x.id});assert.equal(r.hit.target,x.id);assert.equal(await imune(y),null)
+ r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.target,y.id)
+ // nova chegada: passados os 5 s, apanha normalmente
+ await chegar(y);await b.sql(`update ${P}players set x=$2,last_hit=last_hit-interval '2 seconds' where user_id=$1`,[y.id,y.x+32]);y.x+=32;await y.sync()
+ await b.sql(`update ${P}players set last_hit=last_hit-interval '2 seconds' where user_id=$1`,[x.id])
+ await falha(x.jogo('hit',{target:y.id}),/target_immune/)
+ await b.sql(`update ${P}players set imune_ate=clock_timestamp()-interval '1 second' where user_id=$1`,[y.id])
+ r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.target,y.id)
+ // nova chegada: bater num monstro também acaba com a imunidade
+ await chegar(y);const g=await novo(c[0]);await y.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
+ assert(((await mob(c[0])).hp??Infinity)<Infinity,'o golpe acertou');assert.equal(await imune(y),null)
 })
 caso('pontos de habilidade: 1 a cada 5 níveis, grau até 10, tecla liberada e refazer (1ª grátis, depois paga)',async()=>{
  const u=await entrar('glad',{level:12,gold:5000})

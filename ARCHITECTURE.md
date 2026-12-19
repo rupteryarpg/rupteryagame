@@ -45,6 +45,7 @@ Tudo passa por [autoridade.sql](src/web/servidor/autoridade.sql), função `jogo
 
 8. **Nomes.** `nomes` liga cada nome a uma conta. Maiúscula, acento, espaço, hífen e a troca de 0 por O ou de 1 e L por I não criam um nome novo. Só valem letras latinas e números. A placa da casa usa o nome guardado no servidor.
 9. **Permissões.** Tabela, sequência e função novas em `public` nascem sem acesso para o navegador. Ao criar uma que o jogo precise usar, ligue o RLS e escreva o `grant` na própria migração.
+10. **Morte e portal.** O `sync` avisa `morto` e a perda de XP vale na hora, uma vez por morte (`custo_morte` em [morte-e-portal.sql](src/web/servidor/morte-e-portal.sql)). `renascer` só devolve quanto foi. Quem chega a uma hunt por portal fica 5 s sem PvP no servidor (`players.imune_ate`); atacar acaba antes.
 
 No cliente, a conversa com o servidor fica em [world-online.js](src/web/world-online.js): `rpc`, `state`, `registerHit`, `progress`, `award`, `doing` e `room`. Cálculos locais de dano são só previsão para a tela.
 
