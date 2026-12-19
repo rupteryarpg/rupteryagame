@@ -80,4 +80,6 @@ fs.mkdirSync('dist', { recursive: true })
 // HTML único. Serve à exportação do editor e aos testes sem servidor.
 fs.writeFileSync('dist/completo.html', html)
 require('./build-site.cjs')({ template, parts, soundBank, read, editorFrame: () => read('editor.html'), editorEngine: () => script('editor.js') })
+// Páginas de teste de arte (só leitura, fora do jogo): copiadas como estão para dist/teste
+if (fs.existsSync('teste')) fs.cpSync('teste', 'dist/teste', { recursive: true })
 console.log('Olimpo Online', Buffer.byteLength(html), 'bytes, SHA-256', crypto.createHash('sha256').update(html).digest('hex'))

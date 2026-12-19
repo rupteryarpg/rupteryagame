@@ -1,0 +1,97 @@
+{
+ "glad": {
+  "ax": 56,
+  "foot": 84,
+  "scale": 1.14,
+  "anims": {
+   "idle": {
+    "n": 14,
+    "w": 112,
+    "h": 96,
+    "file": "glad-idle.webp"
+   },
+   "walk": {
+    "n": 8,
+    "w": 112,
+    "h": 96,
+    "file": "glad-walk.webp"
+   }
+  }
+ },
+ "viking": {
+  "ax": 48,
+  "foot": 57,
+  "scale": 1.108,
+  "anims": {
+   "idle": {
+    "n": 13,
+    "w": 96,
+    "h": 64,
+    "file": "viking-idle.webp"
+   },
+   "walk": {
+    "n": 8,
+    "w": 96,
+    "h": 64,
+    "file": "viking-walk.webp"
+   }
+  }
+ },
+ "clerig": {
+  "ax": 56,
+  "foot": 84,
+  "scale": 0.8333,
+  "anims": {
+   "idle": {
+    "n": 12,
+    "w": 112,
+    "h": 96,
+    "file": "clerig-idle.webp"
+   },
+   "walk": {
+    "n": 8,
+    "w": 112,
+    "h": 96,
+    "file": "clerig-walk.webp"
+   }
+  }
+ },
+ "arch": {
+  "ax": 50,
+  "foot": 63,
+  "scale": 0.8696,
+  "anims": {
+   "idle": {
+    "n": 12,
+    "w": 100,
+    "h": 76,
+    "file": "arch-idle.webp"
+   },
+   "walk": {
+    "n": 8,
+    "w": 100,
+    "h": 76,
+    "file": "arch-walk.webp"
+   }
+  }
+ },
+ "monk": {
+  "ax": 73,
+  "foot": 70,
+  "scale": 1.3,
+  "anims": {
+   "idle": {
+    "n": 14,
+    "w": 142,
+    "h": 80,
+    "file": "monk-idle.webp"
+   },
+   "walk": {
+    "n": 8,
+    "w": 142,
+    "h": 80,
+    "file": "monk-walk.webp"
+   }
+  }
+ }
+}

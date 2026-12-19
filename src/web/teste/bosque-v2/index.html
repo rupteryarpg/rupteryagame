@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Teste · Bosque v2</title>
+<style>
+html,body{margin:0;height:100%;background:#0d1410;color:#e8e2c8;font:15px/1.3 system-ui,sans-serif;overflow:hidden;touch-action:none}
+canvas{display:block;width:100vw;height:100vh;image-rendering:pixelated}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px;background:rgba(13,20,16,.78)}
+#bar b{margin-right:6px}
+button{font:inherit;color:#f3ecd2;background:#3b2a1a;border:2px solid #8a6a3c;border-radius:6px;padding:4px 10px}
+button.on{background:#7a5424;border-color:#e0b366}
+#dica{position:fixed;left:8px;bottom:8px;padding:6px 10px;background:rgba(13,20,16,.78);border-radius:6px;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar"><b>Bosque v2</b><span id="sel"></span><button id="mapa">Ver mapa inteiro</button></div>
+<div id="dica">Setas ou WASD para andar. No celular, toque onde quer ir.</div>
+<script>
+'use strict'
+const cv=document.getElementById('c'),g=cv.getContext('2d')
+const load=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s})
+const NAMES={glad:'Knight',viking:'Viking',clerig:'Clériga',arch:'Arqueiro',monk:'Monge'}
+const START={glad:[505,330],viking:[575,440],clerig:[330,345],arch:[720,315],monk:[430,580]}
+let map,K,img={},sheet={},walls=[],objs=[],chars=[],me,keys={},goal=null,whole=false,T=32
+async function main(){
+  map=await (await fetch('bosque-32.tmj')).json()
+  K=await (await fetch('sp/personagens.json')).json()
+  for(const ts of map.tilesets)sheet[ts.firstgid]=Object.assign({im:await load(ts.image)},ts)
+  for(const [id,u] of Object.entries(K))for(const [a,v] of Object.entries(u.anims))(img[id]??={})[a]=await load('sp/'+v.file)
+  const W=map.width,H=map.height,ter=map.layers[0].data
+  // casas onde não se anda: água (linhas 4 a 7 da folha, com água em algum canto)
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=ter[y*W+x]-1,col=i%16,row=i>>4;if(row>=4&&col)walls.push([x*T+(col===15?0:8),y*T+(col===15?0:8),x*T+T-(col===15?0:8),y*T+T-(col===15?0:8)])}
+  for(const o of map.layers[1].objects){const gid=o.gid&0x1fffffff,flip=!!(o.gid&0x80000000);objs.push({gid,flip,x:o.x,y:o.y,w:o.width,h:o.height})
+    if(gid>=129&&gid<=130||gid>=139){const cx=o.x+80;walls.push([cx-18,o.y-14,cx+18,o.y])}
+    else if(gid>=131&&gid<=134)walls.push([o.x+10,o.y-22,o.x+o.width-10,o.y-2])}
+  for(const id of Object.keys(K)){const [x,y]=START[id];chars.push({id,x,y,flip:id==='viking'||id==='arch',walk:0,moving:false})}
+  me=chars[0];menu();requestAnimationFrame(loop)
+}
+function menu(){const s=document.getElementById('sel');s.innerHTML='';for(const c of chars){const b=document.createElement('button');b.textContent=NAMES[c.id];b.className=c===me?'on':'';b.onclick=()=>{me=c;goal=null;menu()};s.appendChild(b)}}
+document.getElementById('mapa').onclick=e=>{whole=!whole;e.target.textContent=whole?'Seguir personagem':'Ver mapa inteiro'}
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault()})
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0})
+let view={x:0,y:0,z:2}
+cv.addEventListener('pointerdown',e=>{goal=[e.clientX/view.z+view.x,e.clientY/view.z+view.y]})
+const hit=(x,y)=>x<6||y<10||x>map.width*T-6||y>map.height*T-2||walls.some(w=>x>w[0]-6&&x<w[2]+6&&y>w[1]-3&&y<w[3]+3)
+let last=0
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t
+  let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)
+  if(dx||dy)goal=null
+  else if(goal){dx=goal[0]-me.x;dy=goal[1]-me.y;if(Math.hypot(dx,dy)<3){goal=null;dx=dy=0}}
+  const n=Math.hypot(dx,dy);me.moving=n>0
+  if(n){const sp=105*dt,vx=dx/n*sp,vy=dy/n*sp;if(!hit(me.x+vx,me.y))me.x+=vx;if(!hit(me.x,me.y+vy))me.y+=vy;if(Math.abs(dx)>.5)me.flip=dx<0;me.walk+=dt}
+  draw(t/1000);requestAnimationFrame(loop)}
+function tile(gid){const f=Object.keys(sheet).map(Number).filter(k=>k<=gid).pop(),s=sheet[f],i=gid-f;return [s.im,(i%s.columns)*s.tilewidth,Math.floor(i/s.columns)*s.tileheight,s.tilewidth,s.tileheight]}
+function draw(time){
+  const dpr=devicePixelRatio||1;cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;g.imageSmoothingEnabled=false
+  const MW=map.width*T,MH=map.height*T
+  view.z=whole?Math.min(innerWidth/MW,innerHeight/MH):Math.max(2,Math.round(Math.min(innerWidth,innerHeight)/300))
+  const vw=innerWidth/view.z,vh=innerHeight/view.z
+  view.x=whole?(MW-vw)/2:Math.max(0,Math.min(MW-vw,me.x-vw/2));view.y=whole?(MH-vh)/2:Math.max(0,Math.min(MH-vh,me.y-vh/2-10))
+  if(vw>MW&&!whole)view.x=(MW-vw)/2;if(vh>MH&&!whole)view.y=(MH-vh)/2
+  g.setTransform(view.z*dpr,0,0,view.z*dpr,-view.x*view.z*dpr,-view.y*view.z*dpr)
+  const W=map.width,ter=map.layers[0].data
+  for(let i=0;i<ter.length;i++){const [im,sx,sy,sw,sh]=tile(ter[i]);g.drawImage(im,sx,sy,sw,sh,(i%W)*T,Math.floor(i/W)*T,T,T)}
+  const list=[...objs.map(o=>({y:o.y,f:()=>{const [im,sx,sy,sw,sh]=tile(o.gid);g.save();g.translate(o.x+(o.flip?o.w:0),o.y-o.h);if(o.flip)g.scale(-1,1);g.drawImage(im,sx,sy,sw,sh,0,0,o.w,o.h);g.restore()}})),
+    ...chars.map(c=>({y:c.y,f:()=>{const u=K[c.id],a=c===me&&c.moving?'walk':'idle',v=u.anims[a],fr=Math.floor((a==='walk'?c.walk*10:time*7))%v.n,z=u.scale
+      g.save();g.translate(Math.round(c.x),Math.round(c.y));if(c.flip)g.scale(-1,1);g.drawImage(img[c.id][a],v.w*fr,0,v.w,v.h,-Math.round(u.ax*z),-Math.round(u.foot*z),Math.round(v.w*z),Math.round(v.h*z));g.restore()}}))]
+  list.sort((a,b)=>a.y-b.y).forEach(o=>o.f())
+}
+main().catch(e=>{document.getElementById('dica').textContent='Não carregou: '+e})
+</script>
+</body>
+</html>
