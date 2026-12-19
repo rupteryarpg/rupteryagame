@@ -262,6 +262,8 @@ function castHabilidade(k){
  {const rival=window.RPWorld?.alvoPvp?.();if(rival&&(!m||D(p,m)>aimRange||!sight(p,m))){const g=fantasma(rival);if(D(p,g)<=Math.max(aimRange,need||0,3))m=g}}
  if(need&&(!m||D(p,m)>need||!sight(p,m))){notify('Escolha um alvo visível em até '+need+' SQMs');return false}
  if(k==='q'&&!need&&(!m||D(p,m)>1||!sight(p,m))){notify('Aproxime-se a 1 SQM');return false}
+ // Para os aliados verem a habilidade ir no mesmo monstro (o golpe enviado leva este alvo).
+ if(m||alvo)p.alvoGolpe={m:m||alvo,ate:worldTime+1};
  const o=point(p),d=m?unit(p,m):alvo?unit(p,alvo):samDirection(false),at=m?point(m):o,tone=palette[id],theta=Math.atan2(d.dy,d.dx);
  p.mp-=gasto;p.cd[k]=worldTime+s.cd;
  if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
@@ -566,7 +568,7 @@ function remote(k,o,m){
  if(o.id==='dwarf'){
   if(k==='a')return;
   const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},c=center(Math.floor(o.x/32),Math.floor(o.y/32)),eu={x:o.x,y:o.y,flip:o.flip};
-  return k==='q'?martelo(c,d,eu):k==='e'?pedregulho(c,{x:o.x+d.dx*112,y:o.y+d.dy*112},eu):k==='r'?fornalha(c,o):erupcao(c,eu)
+  return k==='q'?martelo(c,d,eu):k==='e'?pedregulho(c,m?{x:m.x,y:m.y}:{x:o.x+d.dx*112,y:o.y+d.dy*112},eu):k==='r'?fornalha(c,o):erupcao(c,eu)
  }
  if(k==='a'&&o.id!=='cent'&&o.id!=='arch')return;
  const tone=palette[o.id],theta=o.flip?Math.PI:0;
@@ -580,14 +582,16 @@ function remote(k,o,m){
  if(o.id==='arch'){
   // Outro arqueiro: a pose dele dura .45 s (world-online.js); a flecha sai do arco dele quando a corda solta, de onde ele estiver.
   const A=RPArte.arch,G=RPArte,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},s=d.dx||(o.flip?-1:1),ang=Math.atan2(d.dy,d.dx);
-  const agora=()=>o.ref?{x:o.ref.rx,y:o.ref.ry,flip:o.ref.flip}:o;
+  const agora=()=>o.ref?{x:o.ref.rx,y:o.ref.ry,flip:m?m.x<o.ref.rx:o.ref.flip}:o;
 
-  if(k==='f'){const sol=A.solta(.45,'alto');G.depois(sol,()=>A.sobe(agora()));for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(o.x+d.dx*128+r*Math.cos(a),o.y+d.dy*128+r*Math.sin(a),sol+.1+j*.36+n*.014,s)}return}
+  // Com o monstro do golpe, as flechas vão nele; sem ele, para a frente.
+  const alvo=m?{x:m.x,y:m.y-20}:null,cx=m?m.x:o.x+d.dx*128,cy=m?m.y:o.y+d.dy*128;
+  if(k==='f'){const sol=A.solta(.45,'alto');G.depois(sol,()=>A.sobe(agora()));for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(cx+r*Math.cos(a),cy+r*Math.sin(a),sol+.1+j*.36+n*.014,s)}return}
   return G.depois(A.solta(.45),()=>{
-   const b=A.boca(agora());
-   if(k==='a')return A.flecha(b,{x:b.x+Math.cos(ang)*170,y:b.y+Math.sin(ang)*170},.5);
+   const b=A.boca(agora()),mira=alvo?Math.atan2(alvo.y-b.y,alvo.x-b.x):ang,longe=alvo?Math.max(40,Math.hypot(alvo.x-b.x,alvo.y-b.y)):170;
+   if(k==='a')return A.flecha(b,{x:b.x+Math.cos(mira)*longe,y:b.y+Math.sin(mira)*longe},Math.max(.12,.5*longe/170));
    if(k==='r')A.folhas(b,d);
-   const fan=k==='r';for(let j=fan?-2:0;j<=(fan?2:0);j++){const a=ang+j*.26;A.tiro(b,{x:b.x+Math.cos(a)*170,y:b.y+Math.sin(a)*170},.31,k==='q')}
+   const fan=k==='r';for(let j=fan?-2:0;j<=(fan?2:0);j++){const a=mira+j*.26,l=j?Math.max(longe,170):longe;A.tiro(b,{x:b.x+Math.cos(a)*l,y:b.y+Math.sin(a)*l},Math.max(.1,.31*l/170),k==='q')}
   })
  }
  fx(k==='f'?'quake':k==='r'?'shield':o.id==='dwarf'?'smash':'cut',o,.52,{tone,theta})

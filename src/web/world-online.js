@@ -33,13 +33,17 @@ function glide(o,now){
  const speed=b===a||k>=1?0:Math.hypot(b.x-a.x,b.y-a.y)/Math.max(.05,(b.t-a.t)/1000);
  if(speed>12)o.still=now;
  o.walking=now-(o.still??-1e9)<90;o.dir=near.dir;o.flip=near.flip;
- while(o.cues.length&&o.cues[0].t<=o.head+40)cue(o,o.cues.shift(),now)
+ // O golpe toca no máximo .18 s depois de acontecer, mesmo com a posição ainda atrasada: assim ele cai junto com o dano.
+ while(o.cues.length&&o.cues[0].t<=Math.max(o.head+40,serverNow()-180))cue(o,o.cues.shift(),now)
 }
 // Golpe ou magia do outro jogador, no lugar e na hora em que ele aparece na tela.
 function cue(o,c,now){
  o.animUntil=now+440;o.gesto=c.gesture?.k;const g=c.gesture,seen={...o,gesture:g,x:o.rx,y:o.ry};
  // O golpe vem com o monstro que ele atacou (índice do spawn): o aliado vira para ele e o efeito sai nele, não no vento.
- const m=Number.isInteger(g.alvo)?monsters.find(x=>x.index===g.alvo&&!x.dead):null;
+ // Vale mesmo que ele já tenha caído aqui: a morte chega antes do golpe, que toca com o atraso da posição do aliado.
+ // Sem alvo no golpe: o monstro vivo mais perto à frente dele, até 7 SQMs.
+ let m=Number.isInteger(g.alvo)?monsters.find(x=>x.index===g.alvo):null;
+ if(!m&&g.k!=='e'){const lado=o.flip?-1:1;m=monsters.filter(x=>!x.dead&&!x.passive&&Math.hypot(x.x-o.rx,x.y-o.ry)<=224&&(x.x-o.rx)*lado>-16).sort((a,b)=>Math.hypot(a.x-o.rx,a.y-o.ry)-Math.hypot(b.x-o.rx,b.y-o.ry))[0]||null}
  if(m)o.mira={x:m.x,y:m.y,ate:now+520};
  RPFull.notePeer?.(seen);
  window.RPClassFX?.cast(g.k,{id:o.class_id,ref:o,x:o.rx,y:o.ry,flip:m?m.x<o.rx:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},m)
@@ -520,7 +524,8 @@ $id('rp-party-leave').onclick=()=>partyRequest('leave');
 // Em party o status vem a cada 0,5 s (posição, vida, mana e alvo de cada membro, servidor/grupo.sql); fora dela, a cada 2,5 s.
 // Cada um manda o próprio alvo, que o auto farm de quem segue o líder usa.
 let partyAt=0;
-function alvoGolpe(){const t=typeof target!=='undefined'?target:null;return t&&!t.dead&&Number.isInteger(t.index)&&t.index>=0?t.index:undefined}
+// O monstro do golpe: o que o ataque ou a habilidade acabou de mirar (p.alvoGolpe, posto em game.js e arts.js); senão, o alvo marcado.
+function alvoGolpe(){const u=p?.alvoGolpe,t=u&&u.ate>worldTime?u.m:typeof target!=='undefined'?target:null;return t&&Number.isInteger(t.index)&&t.index>=0?t.index:undefined}
 function myTarget(){try{return target&&!target.dead&&!target.cfg?.room&&Number.isInteger(target.index)?target.index:null}catch{return null}}
 setInterval(()=>{if(online){if(partyState?.party_id||Date.now()-partyAt>=2500){partyAt=Date.now();partyRequest('status',{alvo:myTarget(),...(window.RPDev?{dev:RPDev.lista(),golpes:RPDev.golpes()}:{})})}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
 

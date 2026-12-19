@@ -180,6 +180,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 ### Magias saem da arma
 - `RPArte.arma(o, alvo)` ([pvfx-fx.js](pvfx-fx.js), tabela `ARMA`): ponta da arma no quadro do disparo, medida nas folhas de ataque (virado para a direita, a partir do pé): Mago (22, −10) bola do cajado, Pyromancer (24, −21) mão em chamas, Clériga (30, −19) joia do cajado. Tiro básico (`projectile` em game.js), carga na mão, Q e sopro saem dali.
 - `RPArte.saida(a, b)` corta o desenho atrás da ponta (`corte`): o rastro do projétil não passa por cima de quem lança.
+- Golpe de aliado (world-online.js → `cue`): o golpe leva o monstro que o ataque ou a habilidade mirou (`p.alvoGolpe`, posto em `attack` e `castHabilidade`), não só o alvo marcado. O alvo vale mesmo que já tenha morrido nesta tela (a morte chega antes do golpe); sem alvo, vale o monstro vivo mais perto à frente do aliado. O golpe toca no máximo 0,18 s depois de acontecer, mesmo com a posição do aliado ainda atrasada. Arqueiro e Anão aliados atiram no monstro (flecha, chuva e pedregulho).
 - Golpe de aliado: o monstro alvo (`gesture.alvo`) chega até `RPCombat.remote(k, o, m)` → `RPClerig.show` e `RPMagos.show`, que viram o aliado e mandam a magia no monstro.
 
 ### Corpo a corpo contra atiradores (pontes e passagens)
