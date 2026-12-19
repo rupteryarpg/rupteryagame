@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>Teste · Bosque ao vento com personagens</title>
+<style>
+html,body{margin:0;height:100%;background:#091612;color:#e8e2c8;font:14px/1.3 system-ui,sans-serif;overflow:hidden;touch-action:none}
+#palco{position:fixed;inset:0;overflow:hidden}
+canvas{position:absolute;left:0;top:0;image-rendering:pixelated;transform-origin:0 0}
+#bar{position:fixed;left:0;right:0;top:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:7px;background:rgba(9,22,18,.82);z-index:2}
+#bar b{margin-right:4px;color:#ecd08c}
+button{font:inherit;color:#f3ecd2;background:#2b3a26;border:1px solid #6f8a52;border-radius:6px;padding:4px 9px}
+button.on{background:#7a5424;border-color:#e0b366}
+.sep{width:1px;height:22px;background:#486246;margin:0 3px}
+#dica{position:fixed;left:8px;bottom:8px;padding:6px 10px;background:rgba(9,22,18,.82);border-radius:6px;font-size:13px;z-index:2}
+</style>
+</head>
+<body>
+<div id="palco"><canvas id="c"></canvas></div>
+<div id="bar"><b>Bosque ao vento</b><span id="sel"></span><span class="sep"></span><span id="mapas"></span><span class="sep"></span><button id="rajada">Rajada</button><button id="todo">Ver mapa inteiro</button></div>
+<div id="dica">Setas ou WASD para andar, V para rajada. No celular, toque onde quer ir.</div>
+<script src="bosque.js"></script>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),cv=$('c')
+const load=s=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=s})
+const NOMES={glad:'Knight',viking:'Viking',clerig:'Clériga',arch:'Arqueiro',monk:'Monge'}
+const INICIO={glad:[252,165],viking:[287,220],clerig:[165,172],arch:[360,157],monk:[215,290]}
+const MAPAS=[['bosque-16.tmj','Mapa que você mandou'],['bosque-16-corrigido.tmj','Com posições corrigidas']]
+let K,img={},chars=[],eu,keys={},alvo=null,todo=false,mundo,mapa,blocos=[],mapaAtual=0,carregando=false
+async function abrir(n){
+  carregando=true;mapaAtual=n;menuMapas()
+  mapa=await (await fetch(MAPAS[n][0])).json()
+  blocos=[]
+  for(const o of mapa.layers.find(l=>l.type==='objectgroup').objects){const g=o.gid&0x1fffffff
+    if(g>=129&&g<=130||g>=139){const cx=o.x+40;blocos.push([cx-9,o.y-7,cx+9,o.y])}
+    else if(g>=131&&g<=134)blocos.push([o.x+5,o.y-11,o.x+27,o.y-1])}
+  mundo=await criarBosque(cv,mapa,{},{vento:.56,extras:()=>chars.map(c=>({y:c.y,desenhar:s=>boneco(s,c)}))})
+  carregando=false
+}
+function boneco(s,c){const u=K[c.id],a=c===eu&&c.moving?'walk':'idle',v=u.anims[a],z=u.scale/2
+  const fr=Math.floor(a==='walk'?c.walk*10:(mundo?.tempo||0)*7)%v.n
+  s.save();s.translate(Math.round(c.x*4)/4,Math.round(c.y*4)/4);if(c.flip)s.scale(-1,1)
+  s.drawImage(img[c.id][a],v.w*fr,0,v.w,v.h,-u.ax*z,-u.foot*z,v.w*z,v.h*z);s.restore()}
+function menu(){const s=$('sel');s.innerHTML='';for(const c of chars){const b=document.createElement('button');b.textContent=NOMES[c.id];b.className=c===eu?'on':'';b.onclick=()=>{eu=c;alvo=null;menu()};s.appendChild(b)}}
+function menuMapas(){const s=$('mapas');s.innerHTML='';MAPAS.forEach(([f,n],i)=>{const b=document.createElement('button');b.textContent=n;b.className=i===mapaAtual?'on':'';b.onclick=()=>{if(!carregando&&i!==mapaAtual)abrir(i)};s.appendChild(b)})}
+$('todo').onclick=e=>{todo=!todo;e.target.textContent=todo?'Seguir personagem':'Ver mapa inteiro'}
+$('rajada').onclick=()=>mundo?.rajada()
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key.startsWith('Arrow'))e.preventDefault();if(e.key.toLowerCase()==='v'&&!e.repeat)mundo?.rajada()})
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0})
+let cam={x:0,y:0,z:2}
+cv.addEventListener('pointerdown',e=>{const x=(e.clientX-cam.x)/cam.z,y=(e.clientY-cam.y)/cam.z;if(mundo.isWater(Math.round(x),Math.round(y)))mundo.tocar(x,y);alvo=[x,y]})
+const bate=(x,y)=>{const W=mapa.width*16,H=mapa.height*16;if(x<3||y<5||x>W-3||y>H-1)return true
+  for(const [dx,dy] of [[-3,0],[3,0],[0,-1]])if(mundo.isWater(Math.round(x+dx),Math.round(y+dy)))return true
+  return blocos.some(b=>x>b[0]-3&&x<b[2]+3&&y>b[1]-1&&y<b[3]+1)}
+let antes=0,banco=0
+function loop(t){requestAnimationFrame(loop);if(!mundo||carregando)return
+  const dt=Math.min(.12,(t-antes)/1000||0);antes=t;banco+=dt
+  let dx=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),dy=(keys.arrowdown||keys.s?1:0)-(keys.arrowup||keys.w?1:0)
+  if(dx||dy)alvo=null
+  else if(alvo){dx=alvo[0]-eu.x;dy=alvo[1]-eu.y;if(Math.hypot(dx,dy)<1.5){alvo=null;dx=dy=0}}
+  const n=Math.hypot(dx,dy);eu.moving=n>0
+  if(n){const sp=52*Math.min(dt,.05),vx=dx/n*sp,vy=dy/n*sp;let foi=false
+    if(!bate(eu.x+vx,eu.y)){eu.x+=vx;foi=true}if(!bate(eu.x,eu.y+vy)){eu.y+=vy;foi=true}
+    if(!foi)alvo=null;if(Math.abs(dx)>.3)eu.flip=dx<0;eu.walk+=dt}
+  while(banco>=1/30){mundo.step(1/30);banco-=1/30}
+  mundo.draw();camera()}
+function camera(){const W=mapa.width*16,H=mapa.height*16,topo=$('bar').offsetHeight,vw=innerWidth,vh=innerHeight-topo
+  const caber=Math.min(vw/W,vh/H);cam.z=todo?caber:Math.max(caber,Math.min(vw,vh)/150)
+  const mw=W*cam.z,mh=H*cam.z
+  cam.x=mw<=vw?(vw-mw)/2:Math.min(0,Math.max(vw-mw,vw/2-eu.x*cam.z))
+  cam.y=mh<=vh?(vh-mh)/2:Math.min(0,Math.max(vh-mh,vh/2-(eu.y-12)*cam.z))
+  cam.y+=topo;cv.style.width=mw+'px';cv.style.height=mh+'px';cv.style.left=cam.x+'px';cv.style.top=cam.y+'px'}
+async function main(){
+  K=await (await fetch('sp/personagens.json')).json()
+  for(const [id,u] of Object.entries(K))for(const [a,v] of Object.entries(u.anims))(img[id]??={})[a]=await load('sp/'+v.file)
+  for(const id of Object.keys(K)){const [x,y]=INICIO[id];chars.push({id,x,y,flip:id==='viking'||id==='arch',walk:0,moving:false})}
+  eu=chars[0];menu();await abrir(0);requestAnimationFrame(loop)}
+main().catch(e=>{$('dica').textContent='Não carregou: '+e;console.error(e)})
+</script>
+</body>
+</html>
