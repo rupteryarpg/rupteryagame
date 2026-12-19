@@ -38,7 +38,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Arqueiro · `arch` | Flecha caçadora (salta para outro alvo quando mata) | Marca do caçador (o básico também acerta o marcado) | Tiro em arco | Chuva de flechas |
 | Anão Guerreiro · `dwarf` | Martelo da forja | Pedregulho | Fornalha | Erupção |
 | Samurai · `sam` | Iaijutsu duplo | Corrida veloz | Ruptura da terra | Lua partida |
-| Arcanista · `mage` | Dardo arcano | Passo astral | Parada no tempo | Poço de gravidade |
+| Arcanista · `mage` | Dardo arcano | Parada no tempo | Chuva arcana | Poço de gravidade |
 | Pyromancer · `pyro` | Cometa | Passo de brasas | Sopro do dragão | Chuva de meteoros |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
 | Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
@@ -63,7 +63,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 3. Se a cadência mudar, sincronize o marcador `fx('seal', …)`, os atrasos de `fx('arrow', …)` e [audio.js](audio.js) → `cues.arch.f`. Confirme o ícone `rain` em [ability-ui.js](ability-ui.js) → `glyph`.
 4. Teste a 7 e 8 SQMs, com parede, mana insuficiente, recarga em andamento e mais de um alvo. Confira o texto no lobby e na barra. Em uma sessão de teste online, verifique a confirmação de morte e a recompensa apenas uma vez.
 
-Mago (dez/2026): ataque básico com o Arcane orb projectile do site (`arc-orbe`, carga e estouro), Q com o Arcane bolt flight (`arc-dardo`, o dano sai quando o dardo chega), R com o Time stop (`arc-relogio`: o relógio quebra em 0,66 s e atordoa por 2 s todos em até 4 SQMs, 275% de dano; em magos-fx.js → `atordoar`) e F com o Gravity well (`arc-poco`), que já puxa os monstros para o meio. As folhas vieram do carrinho do site e ficam em [arte/pvfx-extra](arte/pvfx-extra/LEIA.md).
+Mago (dez/2026): ataque básico com o Arcane orb projectile do site (`arc-orbe`, carga e estouro), Q com o Arcane bolt flight (`arc-dardo`, o dano sai quando o dardo chega), E com o Time stop (`arc-relogio`, no lugar do Passo astral: o relógio se forma em volta do mago, quebra em 0,66 s e atordoa por 4 s todos em até 4 SQMs, sem dano; em magos-fx.js → `atordoar`), R com a Arcane rain (`arc-chuva`) e F com o Gravity well (`arc-poco`), que já puxa os monstros para o meio. As folhas vieram do carrinho do site e ficam em [arte/pvfx-extra](arte/pvfx-extra/LEIA.md).
 
 Os efeitos de todas as classes, menos o Samurai, usam a arte do [PVFX Foundry](https://pvfx.deimos.studio), CC0. A escolha das folhas, os cortes de quadros e as cores ficam em [arte/pvfx.py](arte/pvfx.py): baixe o pacote 1.0.0, edite a lista `L` e rode `python3 -I arte/pvfx.py /pasta/do/pacote`, que regrava `pvfx-art.js`. O que só existe no site e não veio no pacote 1.0.0 fica em [arte/pvfx-extra](arte/pvfx-extra/LEIA.md), no mesmo formato de pasta; o script procura lá primeiro (hoje: `impacts/death-poof`). Onde, quando e para que lado cada folha toca fica em [pvfx-fx.js](pvfx-fx.js) → `RPArte`. Regras da casa: todo efeito vira para o lado do ataque, cada classe com as suas folhas e o mínimo de círculo no chão. O Samurai mantém os dele, que são da mesma coleção. O som fica em `cues` de [audio.js](audio.js).
 
@@ -176,6 +176,11 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
   inicial (`cat_herois.inicio`); apaga Poeira (`star_wallets`) e vitórias de chefe do herói. Nome e skin ficam. Mercado, casa, guilda e party são da conta.
   Ficha antiga copiada em `copia_antes_do_reset`; ouro sai no livro-razão como `excluido`. Recusa em combate (`team_locked_in_combat`).
   Se for o herói em uso, o cliente entra de novo (`join`).
+
+### Magias saem da arma
+- `RPArte.arma(o, alvo)` ([pvfx-fx.js](pvfx-fx.js), tabela `ARMA`): ponta da arma no quadro do disparo, medida nas folhas de ataque (virado para a direita, a partir do pé): Mago (22, −10) bola do cajado, Pyromancer (24, −21) mão em chamas, Clériga (30, −19) joia do cajado. Tiro básico (`projectile` em game.js), carga na mão, Q e sopro saem dali.
+- `RPArte.saida(a, b)` corta o desenho atrás da ponta (`corte`): o rastro do projétil não passa por cima de quem lança.
+- Golpe de aliado: o monstro alvo (`gesture.alvo`) chega até `RPCombat.remote(k, o, m)` → `RPClerig.show` e `RPMagos.show`, que viram o aliado e mandam a magia no monstro.
 
 ### Corpo a corpo contra atiradores (pontes e passagens)
 - Auto farm (hunt.js, `cacar`): com atirador na briga (`cfg.range>1`), não procura lugar aberto para box/um. Antes o herói encostava, o atirador recuava

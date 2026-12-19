@@ -152,7 +152,7 @@ function lobby(c,k){
 }
 RPCombat.glyph=glyph;RPCombat.lobby=lobby;RPCombat.sync=sync;
 const oldCast=window.RPClassFX?.cast;
-if(oldCast)window.RPClassFX.cast=function(k,o,...rest){if(o&&o!==p&&custom(o.id))return RPCombat.remote(k,o);return oldCast.call(this,k,o,...rest)};
+if(oldCast)window.RPClassFX.cast=function(k,o,...rest){if(o&&o!==p&&custom(o.id))return RPCombat.remote(k,o,rest[0]);return oldCast.call(this,k,o,...rest)};
 // Ctrl+Q/E/R/F: sobe o grau da habilidade (como no LoL), sem usar a habilidade.
 addEventListener('keydown',e=>{const k=e.key?.toLowerCase();if(!e.ctrlKey||e.altKey||e.metaKey||!['q','e','r','f'].includes(k)||!window.RPGrau||typeof p==='undefined'||!p)return;
  const alvo=e.target;if(alvo&&(alvo.tagName==='INPUT'||alvo.tagName==='TEXTAREA'||alvo.isContentEditable))return;

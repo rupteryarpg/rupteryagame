@@ -28,10 +28,10 @@ L = [
  # Arcanista
  ('arc-some', 'arcane/blink-out', None, {}), ('arc-surge', 'arcane/teleport-in', None, {}), ('arc-escudo', 'arcane/shield-shatter', None, {'pivo': (26, 50)}),
  ('arc-prende', 'status/frozen-chill', None, {'tom': ROXO}),
- # Mago (troca de dez/2026, a pedido do dono): orbe no ataque básico, dardo no Q, relógio (Time stop) no R e poço de gravidade no F. Só do site, em arte/pvfx-extra.
+ # Mago (troca de dez/2026, a pedido do dono): orbe no ataque básico, dardo no Q, relógio (Time stop) no E, chuva no R e poço de gravidade no F. Só do site, em arte/pvfx-extra.
  ('arc-orbe', 'arcane/arcane-orb-projectile-site', (4, 8), {'ponta': True}), ('arc-orbe-estouro', 'arcane/arcane-orb-projectile-site', (9, 26), {}),
  ('arc-orbe-carga', 'arcane/arcane-orb-projectile-site', (0, 3), {'pivo': (15, 26)}), ('arc-dardo', 'projectiles/arcane-bolt-flight', None, {}),
- ('arc-relogio', 'arcane/time-stop', None, {}), ('arc-poco', 'arcane/gravity-well', None, {}),
+ ('arc-chuva', 'arcane/arcane-rain', None, {}), ('arc-relogio', 'arcane/time-stop', None, {}), ('arc-poco', 'arcane/gravity-well', None, {}),
  # Knight
  ('aco-combo', 'melee/sword-combo', None, {}), ('aco-golpe', 'impacts/parry', (1, 9), {}), ('aco-barreira', 'holy/barrier-block', None, {'pivo': (20, 28)}),
  ('aco-estocada', 'melee/spear-thrust', None, {}), ('aco-vento', 'wind/whirlwind', None, {'tom': (212, .9, 1.15, (60, 200))}), ('po', 'smoke/dust-puff', None, {}),

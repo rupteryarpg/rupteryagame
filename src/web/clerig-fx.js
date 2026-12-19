@@ -40,12 +40,14 @@ function smite(o,r,mult){
 const blessed=(v,espera=0)=>arte().cura(v===p?{x:0,y:0}:v,v===p?p:null,espera);
 const crown=(sec,delay=0)=>arte().redoma(p,sec,delay);
 // Só o visual. Serve ao próprio jogador e aos que estão por perto.
-function show(k,o){
+// `m`: o monstro que a aliada atacou (vem no golpe). Com ele, a luz vai nele; sem ele, para a frente.
+function show(k,o,m){
+ if(m&&!m.dead)o.flip=m.x<o.x;
  const side=o.flip?-1:1;
  if(k==='a'||k==='q'){
-  const d=o.facing||{dx:side,dy:0},far=k==='q'?176:96,to={x:o.x+d.dx*far,y:o.y+d.dy*far-21};
-  const time=far/340;
-  arte().lanca({x:o.x+side*STAFF.x,y:o.y-STAFF.y},to,time,k==='q',STAFF.at)
+  const d=o.facing||{dx:side,dy:0},far=k==='q'?176:96,to=m&&!m.dead?{x:m.x,y:m.y-21}:{x:o.x+d.dx*far,y:o.y+d.dy*far-21};
+  const de={x:o.x+side*STAFF.x,y:o.y-STAFF.y},time=Math.max(.12,Math.hypot(to.x-de.x,to.y-de.y)/340);
+  arte().lanca(de,to,time,k==='q',STAFF.at)
  }else if(k==='e')arte().cura(o,null,RULES.e.delay);
  else if(k==='r')arte().solo(o,RULES.r.delay,RULES.r.life);
  else if(k==='f')arte().milagre(o,RULES.f.delay)

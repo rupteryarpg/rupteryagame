@@ -14,29 +14,35 @@ function toca(nome,x,y,s=1,o={}){
  const a=OL.magic[nome],{de=0,ate=a.q.length-1,volta=0,vel=1,...resto}=o;
  window.RPOlympFX.emit(nome,x,y,s,{ritmo:20/vel,fase:a.q[de],life:volta||(a.q[ate]-a.q[de])*.02/vel,...resto})
 }
+// Ponta da arma de cada classe no quadro do disparo, medida nas folhas de ataque (virado para a direita, a partir do pé):
+// a bola do cajado do Mago, a mão em chamas do Pyromancer e a joia do cajado da Clériga. As magias saem daqui.
+const ARMA={mage:[22,-10],pyro:[24,-21],clerig:[30,-19]};
+function arma(o,alvo){const [x,y]=ARMA[o.id]||[12,-21],s=alvo&&Math.abs(alvo.x-o.x)>2?Math.sign(alvo.x-o.x):lado(o);return {x:o.x+s*x,y:o.y+y}}
+// Projétil que nasce na arma: só desenha à frente da ponta, para o rastro não passar por cima de quem lança.
+const saida=(a,b)=>({corte:[a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x)],...gira({dx:b.x-a.x,dy:b.y-a.y})});
 const depois=(t,fn)=>{const de=worldTime;fila.push({at:de+t,fn})};
 let fila=[];
 function passo(){if(!fila.length)return;const ja=fila.filter(f=>worldTime>=f.at);fila=fila.filter(f=>worldTime<f.at&&f.at-worldTime<9);for(const f of ja)f.fn()}
 
 // ───────────── Pyromancer ─────────────
 const pyro={
- mao(o,forte){toca('pyro-mao',o.x+lado(o)*15,o.y-16,forte?.62:.4,{vel:1.5,flip:o.flip})},
+ mao(o,forte){const a=arma(o);toca('pyro-mao',a.x,a.y,forte?.62:.4,{vel:1.5,flip:o.flip})},
  toque(x,y,k,s=1){toca('pyro-toque',x,y,1,{flip:s<0})},
  estouro(x,y,s=1,delay=0){toca('pyro-estouro',x,y,1.35,{delay,flip:s<0})},
  arde(m,seg,espera=0){toca('pyro-arde',0,5,Math.min(1.25,Math.max(.8,alto(m)/46)),{follow:m,volta:seg,delay:espera,some:.15})},
  tornado(x,y,delay=0){toca('pyro-tornado',x,y+6,1.1,{volta:.85,delay,some:.2})},
  chao(x,y,espera,seg,fase=0){const a=OL.magic['pyro-chao'];toca('pyro-chao',x,y+13,1,{delay:espera,volta:seg,some:.3,fase:fase%a.n,floor:true})},
- sopro(o,d,espera=0){toca('pyro-sopro',o.x+d.dx*12,o.y-18+d.dy*10,d.dx&&d.dy?1.7:1.5,{...gira(d),delay:espera,volta:.82,some:.16})},
+ sopro(o,d,espera=0){const a=arma(o,{x:o.x+d.dx*32});toca('pyro-sopro',a.x,a.y+d.dy*10,d.dx&&d.dy?1.7:1.5,{...gira(d),delay:espera,volta:.82,some:.16})},
  // O meteoro bate .36 s depois de aparecer.
  // Na folha ele cai da direita para a esquerda: para atacar à direita, vira.
  queda:.36,meteoro(x,y,espera,s,esc=1.2){toca('pyro-meteoro',x,y+8,esc,{delay:espera,flip:s>0})}
 };
 
 // ───────────── Arcanista ─────────────
-// Mago (dez/2026): orbe no ataque básico, dardo arcano no Q, relógio (Time stop) no R e poço de gravidade no F. Folhas do site, em arte/pvfx-extra.
-const voa=(nome,a,b,t,esc=1,delay=0)=>window.RPOlympFX.emit(nome,a.x,a.y,esc,{to:b,duration:t,life:t,delay,ritmo:20,...gira({dx:b.x-a.x,dy:b.y-a.y})});
+// Mago (dez/2026): orbe no ataque básico, dardo arcano no Q, relógio (Time stop) no E, chuva arcana no R e poço de gravidade no F. Folhas do site, em arte/pvfx-extra.
+const voa=(nome,a,b,t,esc=1,delay=0)=>window.RPOlympFX.emit(nome,a.x,a.y,esc,{to:b,duration:t,life:t,delay,ritmo:20,...saida(a,b)});
 const mage={
- mao(o,forte){toca('arc-orbe-carga',o.x+lado(o)*15,o.y-25,forte?1:.7,{vel:1.4,flip:o.flip})},
+ mao(o,forte){const a=arma(o);toca('arc-orbe-carga',a.x,a.y,forte?1:.7,{vel:1.4,flip:o.flip})},
  toque(x,y,k,s=1,delay=0){toca('arc-orbe-estouro',x,y,.85,{delay,flip:s<0,vel:1.3})},
  flor(x,y,s=1,delay=0){toca('arc-orbe-estouro',x,y,1.2,{delay,flip:s<0})},
  // O dardo arcano do Q, do cajado ao alvo, e os saltos para os vizinhos.
@@ -47,7 +53,9 @@ const mage={
   // A redoma fecha no mago e se quebra quando a proteção acaba.
   toca('arc-escudo',0,6,1.15,{follow:o,local:meu,delay:.3,volta:guarda-.3,de:1,ritmo:1e6});toca('arc-escudo',0,6,1.15,{follow:o,local:meu,delay:guarda,de:1})
  },
- // Parada no tempo (R): o relógio cobre 4 SQMs e quebra no quadro 11, a hora do atordoamento.
+ // Chuva arcana do R: começa no quinto quadro para o pico cair junto com o dano.
+ chuva(x,y,s=1,delay=0){toca('arc-chuva',x,y+10,2,{de:5,delay,flip:s<0})},
+ // Parada no tempo (E): o relógio cobre 4 SQMs em volta do mago e quebra no quadro 11, a hora do atordoamento.
  QUEBRA:.66,relogio(x,y,s=1,delay=0){toca('arc-relogio',x,y-6,3,{delay,flip:s<0,alfa:.6})},
  prende(m,seg){toca('arc-prende',0,5,1.1,{follow:m,volta:seg})},
  // Poço de gravidade do F: gira enquanto puxa e estoura no fim.
@@ -125,7 +133,7 @@ const arch={
 const clerig={
  toque(x,y,k=1,s=1){toca('luz-toque',x,y,k,{flip:s<0})},
  impacto(x,y,forte,s){if(forte)toca('luz-castigo',x,y+24,1.15,{de:1,flip:s<0});else toca('luz-toque',x,y,.75,{flip:s<0})},
- lanca(a,b,t,forte,espera){window.RPOlympFX.emit('luz-orbe',a.x,a.y,forte?1.5:.9,{to:b,delay:espera,duration:t,life:t,ritmo:20,...gira({dx:b.x-a.x,dy:b.y-a.y})});depois(espera+t,()=>clerig.impacto(b.x,b.y,forte,b.x<a.x?-1:1))},
+ lanca(a,b,t,forte,espera){window.RPOlympFX.emit('luz-orbe',a.x,a.y,forte?1.5:.9,{to:b,delay:espera,duration:t,life:t,ritmo:20,...saida(a,b)});depois(espera+t,()=>clerig.impacto(b.x,b.y,forte,b.x<a.x?-1:1))},
  cura(o,segue,espera=0){const q=OL.magic['luz-cura'].q,sobe=(q[9]-q[5])*.02;toca('luz-cura',o.x,o.y+6,1.15,{de:5,delay:Math.max(0,espera-sobe),...(segue?{follow:segue}:{})})},
  // Luzes nas casas de fora, sem desenho no chão. As de trás ficam atrás de quem está dentro.
  solo(o,espera,seg){
@@ -157,7 +165,7 @@ const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk};
 function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<de.x-1?-1:1;if(id==='viking'&&de?.trovao)viking.choque(m.x,y,k,s);else KIT[id]?.toque?.(m.x,y,k,s)}
 
 // Ícones: o melhor quadro da própria habilidade.
-const ICONE={'a-raio':['arc-dardo',3,1.5],'a-passo':['arc-surge',7,1.2],'a-cristal':['arc-relogio',6,.9],'a-vortice':['arc-poco',5,.95],
+const ICONE={'a-raio':['arc-dardo',3,1.5],'a-passo':['arc-relogio',6,.9],'a-cristal':['arc-chuva',9,.95],'a-vortice':['arc-poco',5,.95],
  'p-cometa':['pyro-bola',1,1.15,-18,0],'p-passo':['pyro-tornado',5,1],'p-sopro':['pyro-sopro',5,.72,50,0],'p-meteoro':['pyro-meteoro',5,1],
  's-lanca':['luz-castigo',4,.95],'s-prece':['luz-cura',11,1.3],'s-solo':['luz-solo',7,1.3],'s-milagre':['luz-milagre',10,1],
  'k-corte':['aco-combo',8,1.05],'k-brado':['aco-barreira',3,1.05],'k-carga':['aco-estocada',2,1.5],'k-giro':['aco-vento',3,.95],
@@ -183,5 +191,5 @@ function tecla(id,k){
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,bate,toca,gira,rumo,depois,passo,limpa,icone,tecla}
+return {...KIT,bate,toca,gira,rumo,arma,saida,depois,passo,limpa,icone,tecla}
 })();

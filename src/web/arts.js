@@ -31,8 +31,8 @@ const book={
  f:S('Lua partida',42,22,'Executa cinco cortes cruzados sobre a área do alvo, em um raio de 1,5 casa.','5 × 75% de dano · alcance de 3 SQMs','moon')},
  mage:{
  q:S('Dardo arcano',15,3.8,'Dispara um dardo arcano no alvo. Do impacto saltam duas faíscas para os monstros vizinhos.','205% do poder mágico · 60% em até 2 vizinhos · até 7 SQMs','a-raio'),
- e:S('Passo astral',22,7,'Some numa coluna de luz e ressurge 2 casas atrás, dentro de uma redoma que se quebra no fim.','−66% de dano recebido por 1,2 s','a-passo'),
- r:S('Parada no tempo',40,13,'Um relógio arcano se forma sobre o alvo. Quando ele quebra, todos os inimigos em volta ficam atordoados.','275% do poder mágico · atordoa por 2 s · raio de 4 SQMs','a-cristal'),
+ e:S('Parada no tempo',22,7,'Um relógio arcano se forma em volta do mago. Quando ele quebra, todos os inimigos em volta ficam atordoados. Não causa dano.','Atordoa por 4 s · raio de 4 SQMs','a-passo'),
+ r:S('Chuva arcana',40,13,'Lanças de luz arcana caem sobre a área do alvo e prendem quem está no meio.','275% do poder mágico · lentidão por 2 s · raio de 3 SQMs','a-cristal'),
  f:S('Poço de gravidade',50,20,'Abre um poço de gravidade sobre o alvo. Ele puxa os monstros para o meio e implode.','Puxa em até 3 SQMs por 1,5 s · 260% de dano em 1 SQM','a-vortice')},
  pyro:{
  q:S('Cometa',15,3.8,'Arremessa uma bola de fogo que explode no alvo e o deixa queimando.','175% do poder mágico · queima 15% por 3 vezes · até 7 SQMs','p-cometa'),
@@ -557,10 +557,12 @@ function basic(o,m){
  if(o.id!=='cent')return;
  const theta=Math.atan2(m.y-o.y,m.x-o.x);fx(o.id==='dwarf'?'smash':'cut',o,.33,{theta,tone:palette[o.id],size:76})
 }
-function remote(k,o){
+// `m`: o monstro que o aliado atacou (vem no golpe). Vira o aliado para ele antes de desenhar.
+function remote(k,o,m){
+ if(m&&!m.dead){o.flip=m.x<o.x;o.facing=dir8(m.x-o.x,m.y-o.y)}
  if(o.id==='monk')return monge.mostra(k,o);
- if(o.id==='clerig')return RPClerig.show(k,o);
- if(mago(o.id))return RPMagos.show(k,o);
+ if(o.id==='clerig')return RPClerig.show(k,o,m);
+ if(mago(o.id))return RPMagos.show(k,o,m);
  if(o.id==='dwarf'){
   if(k==='a')return;
   const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},c=center(Math.floor(o.x/32),Math.floor(o.y/32)),eu={x:o.x,y:o.y,flip:o.flip};
