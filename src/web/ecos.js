@@ -165,6 +165,7 @@ const Brilho=(()=>{
    if(!colors[item.rank]||!p)return
    if(active&&active.hero===p&&worldTime-active.time<.4&&active.item.rank>item.rank)return
    active={hero:p,item,time:worldTime}
+   window.RPSom?.raro?.(item.rank)
    const [color,shade]=colors[item.rank]
    if(!card){
      card=document.createElement('div');card.id='rp-rare-drop';card.setAttribute('role','status')

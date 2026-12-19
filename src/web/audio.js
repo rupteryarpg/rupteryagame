@@ -31,14 +31,16 @@ try{
  for(const k of Object.keys(a))if(Number.isFinite(saved[k]))a[k]=Math.min(1,Math.max(0,saved[k]));
  muted=saved.muted===true;if(saved.scoreBank==='musica')version='musica';
 }catch{}
-const stats={passos:0,uivos:0,mochila:0,ouro:0,portal:0,fogueira:0,piso:null,erros:[]};
+const stats={passos:0,uivos:0,mochila:0,ouro:0,portal:0,fogueira:0,lendario:0,mitico:0,piso:null,erros:[]};
 const last={},memo=new Map(),voices=new Set(),samples={
  pedra:[1,2,3,4].map(i=>'passos/pedra-0'+i+'.wav'),
  terra:[1,2,3,4].map(i=>'passos/terra-0'+i+'.wav'),
  grama:[1,2,3,4].map(i=>'passos/grama-0'+i+'.wav'),
  uivo:['criaturas/lobisomem-01.mp3','criaturas/lobisomem-02.mp3'],
  mochila:['efeitos/mochila.wav'],ouro:[1,2,3].map(i=>'efeitos/ouro-'+i+'.wav'),
- portal:['efeitos/portal.wav'],fogueira:['efeitos/fogueira.mp3']
+ portal:['efeitos/portal.wav'],fogueira:['efeitos/fogueira.mp3'],
+ // Saque raro: toca com o cartão de item Lendário (4) ou Mítico (5).
+ lendario:['efeitos/lendario.mp3'],mitico:['efeitos/mitico.mp3']
 };
 function volume(save){
  if(save)try{localStorage.setItem(prefs,JSON.stringify({...a,muted,scoreBank:version}))}catch{}
@@ -205,7 +207,7 @@ async function fx(k,level=1,pan=0,rate=1,test=false){
  last[k]=i;
  const buf=await decode(files[i]);if(!buf||document.hidden||muted||test&&token!==preview)return;
  const s=ctx.createBufferSource(),g=ctx.createGain(),time=ctx.currentTime;
- s.buffer=buf;s.playbackRate.value=rate*(k==='portal'||k==='fogueira'?1:.978+Math.random()*.044);
+ s.buffer=buf;s.playbackRate.value=rate*(k==='portal'||k==='fogueira'||k==='lendario'||k==='mitico'?1:.978+Math.random()*.044);
  
  g.gain.value=level;s.connect(g);
  if(k==='fogueira'){
@@ -217,7 +219,11 @@ async function fx(k,level=1,pan=0,rate=1,test=false){
  s.start();if(k==="fogueira")s.stop(time+4.15);if(test)voices.add(s);s.onended=()=>voices.delete(s);
  if(k==='uivo')stats.uivos++;else if(k in stats)stats[k]++;else{stats.passos++;stats.piso=k}
 }
-let lastCoin=-9;
+let lastCoin=-9,lastRare=-9;
+function raro(rank){
+ if(!ctx||rank<4||ctx.currentTime-lastRare<1.2)return;
+ lastRare=ctx.currentTime;fx(rank>=5?'mitico':'lendario',rank>=5?.86:.78)
+}
 function coin(){
  if(!ctx||ctx.currentTime-lastCoin<.55)return;
  lastCoin=ctx.currentTime;fx('ouro',.81)
@@ -502,7 +508,7 @@ async function fireVolume(){
   else{g.gain.setTargetAtTime(gain*1.14,t,.12);if(st)st.pan.setTargetAtTime(dx/10,t,.1)}
  }
 }
-window.RPSom={step,awaken,stats,coin,combat,scene:()=>tracks[key]?.[0],activate,
+window.RPSom={step,awaken,stats,coin,raro,combat,scene:()=>tracks[key]?.[0],activate,
  state:()=>({versao:version,musica:tracks[active]?(version==='musica'&&active<8?'musica/':'musicas/')+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?'ambientes/'+tracks[active][0]+'.mp3':null,fogo:flameLoop?.g.gain.value||0,muted})};
 const ui=document.createElement('div');ui.id='ra';
 ui.innerHTML=`<button type="button" id="ra-button">♫ Som</button>
