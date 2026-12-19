@@ -11,3 +11,15 @@
 #skills .rp-glyph{image-rendering:pixelated}
 #skills #sk-f .key{color:#ffe196}
 @media(max-height:520px){#rp-art-info{font-size:11px;padding:7px 10px;width:240px}#rp-art-info p,#rp-art-info small{margin:3px 0}#rp-art-info strong{font-size:11px}}
+
+/* Cartões da habilidade (fichas em ability-ui.js): números de verdade no lugar de porcentagens. Valem na dica do jogo e no Lobby. */
+.rp-fx-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0 6px}
+.rp-fx{display:flex;flex-direction:column;gap:1px;min-width:0;padding:5px 7px;border-left:3px solid var(--fx,#8a8a8a);background:#ffffff0d;border-radius:2px}
+.rp-fx-r{font:700 9px/1.1 system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--fx,#bbb)}
+.rp-fx-v{font:700 15px/1.15 system-ui;color:#fff7e2}
+.rp-fx-n{font:10px/1.25 system-ui;color:#c9c2ad}
+.rp-fx-outro{grid-column:1/-1}.rp-fx-outro .rp-fx-v{font-size:12px;font-weight:600}
+.rp-fx-dano{--fx:#ff8a5c}.rp-fx-cura{--fx:#7fe07a}.rp-fx-alcance,.rp-fx-area{--fx:#8fd3ff}.rp-fx-controle{--fx:#c79bff}
+.rp-fx-defesa{--fx:#7fb8ff}.rp-fx-buff{--fx:#ffd666}.rp-fx-tempo{--fx:#e8d9ae}.rp-fx-custo{--fx:#9aa7b5}
+#rp-art-info .rp-fx-grade{margin:6px 0 2px}
+#rp-art-info .rp-fx-v{font-size:13px}

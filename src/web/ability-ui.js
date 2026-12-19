@@ -42,14 +42,70 @@ function glyph(id,k){
  else{arc(15,15,11,.4,5.4,mid,2);arc(16,14,9,1.4,4.6,hot,2);if(type==='spin'||type==='moon')arc(16,15,6,3.5,8.4,hot,2);line(7,23,25,6,hot,2)}
  return el
 }
+// Lê o resumo da habilidade ("195% de dano físico · 1 SQM") e devolve cartões com números de verdade, calculados com o
+// ataque e a vida do herói: o seu herói em uso (nível, itens e grau) ou, no Lobby, a classe no nível 1.
+function fichas(s,k,c){
+ const meu=typeof p!=='undefined'&&p?.id===c.id;
+ const atk=Math.max(1,Math.round(meu&&typeof baseDamage==='function'?baseDamage():c.dmg)),vida=Math.max(1,Math.round(meu?p.maxhp:c.hp));
+ const n=x=>Number(String(x).replace(',','.')),f=x=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:1});
+ const dano=pct=>Math.max(1,Math.round(atk*n(pct)/100)),vz=pct=>'≈ '+f(Math.round(n(pct)/10)/10)+'× o seu ataque';
+ const sqm=v=>f(n(v))+(n(v)===1?' SQM':' SQMs'),out=[],add=(tipo,rotulo,valor,nota='')=>out.push({tipo,rotulo,valor:String(valor),nota});
+ if(k==='space'&&c.id!=='dwarf')add('dano','Dano',atk,'por golpe');
+ for(const seg of String(s.bonus||'').split(/\s+·\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)){
+  let m;
+  if(m=seg.match(/^(\d+) × (\d+)% de dano( crítico)?$/i)){const d=dano(m[2]);add('dano','Dano',m[1]+' × '+d,(m[3]?'crítico · ':'')+d*n(m[1])+' no total')}
+  else if(m=seg.match(/^(\d+)% (?:de dano(?: físico)?|do poder mágico|do dano base)(?: (?:em|no) (.+))?$/i))add('dano','Dano',dano(m[1]),vz(m[1])+(m[2]?' · '+(m[2]==='alvo'?'no alvo':m[2]):''))
+  else if(m=seg.match(/^(\d+)% de dano por segundo$/))add('dano','Dano por segundo',dano(m[1]),vz(m[1]))
+  else if(m=seg.match(/^(\d+)% (?:de dano )?a cada ([\d,]+) s (?:no|em) (.+)$/))add('dano',m[3]==='chão'?'Dano no chão':'Dano no rastro',dano(m[1]),'a cada '+m[2]+' s')
+  else if(m=seg.match(/^(\d+)% em até (\d+) vizinhos?$/))add('dano','Salta em '+m[2]+' vizinhos',dano(m[1]),'em cada um')
+  else if(m=seg.match(/^flecha extra de (\d+)% no marcado$/))add('dano','Flecha extra',dano(m[1]),'no alvo marcado')
+  else if(m=seg.match(/^queima (\d+)% por (\d+) vezes$/))add('dano','Queimadura',m[2]+' × '+dano(m[1]),dano(m[1])*n(m[2])+' no total')
+  else if(m=seg.match(/^(\d+)% no alvo$/))add('dano','Dano no alvo',dano(m[1]),vz(m[1]))
+  else if(m=seg.match(/^(\d+)% nas laterais$/))add('dano','Nas laterais',dano(m[1]),vz(m[1]))
+  else if(m=seg.match(/^\+(\d+)% de dano nos ataques básicos$/))add('buff','Ataque básico','+'+m[1]+'%','de dano')
+  else if(m=seg.match(/^\+(\d+)% de velocidade de ataque$/))add('buff','Vel. de ataque','+'+m[1]+'%')
+  else if(m=seg.match(/^(\d+)% de roubo de vida$/))add('cura','Roubo de vida',m[1]+'%','do dano volta como vida')
+  else if(m=seg.match(/^[Cc]ura (\d+)% da vida( máxima)?( por segundo)?(?: até (\d+) SQMs?)?$/)){const v=Math.max(1,Math.round(vida*n(m[1])/100));add('cura',m[3]?'Cura por segundo':'Cura',v+' de vida',m[1]+'% da sua vida'+(m[4]?' · aliados até '+m[4]+' SQMs':''))}
+  else if(m=seg.match(/^Recupera até (\d+) de vida$/))add('cura','Cura',m[1]+' de vida')
+  else if(m=seg.match(/^(?:até|alcance de) (\d+) SQMs?$/i))add('alcance','Alcance','até '+sqm(m[1]))
+  else if(m=seg.match(/^(\d+) SQMs?$/))add('alcance','Alcance',sqm(m[1]),n(m[1])===1?'corpo a corpo':'')
+  else if(m=seg.match(/^(?:salta até|salto de) (\d+) SQMs?$/))add('alcance','Salto',sqm(m[1]))
+  else if(m=seg.match(/^raio de (\d+) SQMs?$/))add('area','Área',sqm(m[1])+' em volta')
+  else if(m=seg.match(/^linha de (\d+) SQMs?$/))add('area','Área','linha de '+sqm(m[1]))
+  else if(m=seg.match(/^leque de (\d+) SQMs?$/))add('area','Área','leque de '+sqm(m[1]))
+  else if(/^SQMs adjacentes$/.test(seg))add('area','Área','casas em volta')
+  else if(m=seg.match(/^atordoa por ([\d,]+) s$/i))add('controle','Atordoa',m[1]+' s','o monstro não anda nem ataca')
+  else if(m=seg.match(/^lentidão por ([\d,]+) s$/i))add('controle','Lentidão',m[1]+' s')
+  else if(m=seg.match(/^provoca(?:ção)? por ([\d,]+) s$/i))add('controle','Provoca',m[1]+' s','os monstros vêm em você')
+  else if(m=seg.match(/^Puxa em até (\d+) SQMs por ([\d,]+) s$/))add('controle','Puxa','de até '+sqm(m[1]),'por '+m[2]+' s')
+  else if(m=seg.match(/^[−-](\d+)% de dano(?: recebido)? por ([\d,]+) s$/))add('defesa','Proteção','−'+m[1]+'%','de dano recebido por '+m[2]+' s')
+  else if(m=seg.match(/^proteção de (\d+)% por ([\d,]+) s$/))add('defesa','Proteção','−'+m[1]+'%','de dano recebido por '+m[2]+' s')
+  else if(m=seg.match(/^dura ([\d,]+) s$/))add('tempo','Duração',m[1]+' s')
+  else if(m=seg.match(/^([\d,]+) ataques\/s$/))add('buff','Velocidade',m[1]+' por s','ataques')
+  else add('outro','',seg)
+ }
+ if(k!=='space'&&k!=='h'){
+  const gasto=s.cost&&typeof p!=='undefined'&&p?.id===c.id&&window.custoMana?custoMana(k,s.cost):s.cost;
+  if(gasto)add('custo','Mana',gasto);if(s.cd)add('custo','Recarga',f(s.cd)+' s')
+ }
+ return out
+}
 function describe(out,c,k){
  const s=entry(c,k);if(!s)return;
  out.replaceChildren();out.style.setProperty('--art',hue[c.id]);
- for(const [tag,value] of [['b',keycap(k)+'  ·  '+s.name],['p',s.text],['strong',s.bonus],['small',info(s,k,c.id)]]){
-  const n=document.createElement(tag);n.textContent=value;out.append(n)
+ const titulo=document.createElement('b');titulo.textContent=keycap(k)+'  ·  '+s.name;
+ const texto=document.createElement('p');texto.textContent=s.text;
+ const grade=document.createElement('div');grade.className='rp-fx-grade';
+ for(const x of fichas(s,k,c)){
+  const el=document.createElement('div');el.className='rp-fx rp-fx-'+x.tipo;
+  for(const [cls,txt] of [['rp-fx-r',x.rotulo],['rp-fx-v',x.valor],['rp-fx-n',x.nota]])if(txt){const e=document.createElement('span');e.className=cls;e.textContent=txt;el.append(e)}
+  grade.append(el)
  }
+ // Tipo da habilidade e o nível em que ela libera.
+ const G=window.RPGrau,nivel=G?.libera?.[k],tipo=document.createElement('small');
+ tipo.textContent=[k==='f'?(c.id==='viking'?'Passiva':'Ultimate'):k==='space'?'Ataque básico':k==='h'?'Consumível':'Habilidade',nivel>1?'libera no nível '+nivel:''].filter(Boolean).join('  ·  ');
+ out.append(titulo,texto,grade,tipo);
  // Grau da habilidade (pontos de habilidade): só no jogo, para o herói em uso.
- const G=window.RPGrau;
  if(G&&G.libera[k]&&typeof p!=='undefined'&&p?.id===c.id){
   const g=G.grau(k),pt=G.pontos(),n=document.createElement('em');n.className='rp-grau-info';
   n.textContent='Grau '+g+'/10'+(g>1?' · +'+(g-1)*6+'% de '+G.efeito(c.id,k):'')+' · cada grau: +6% de '+G.efeito(c.id,k)+
@@ -134,6 +190,8 @@ updateUI=function(){ui();sync()};
 function lobby(c,k){
  const out=by('rp-skill-detail'),bar=by('rp-lobby-abilities');
  if(!out||!bar||!book[c.id])return;
+ // A lista com os nomes das habilidades (moba.js → #rp-lobby-kit) acompanha a habilidade mostrada.
+ for(const li of document.querySelectorAll('#rp-lobby-kit li'))li.classList.toggle('active',li.dataset.skill===k);
  let f=bar.querySelector('[data-skill="f"]');if(!f){
   f=document.createElement('button');f.className='rp-lobby-ability';f.type='button';f.dataset.skill='f';
   const cap=document.createElement('span');cap.textContent=c.id==='viking'?'Passiva':'F';f.append(glyph(c.id,'f'),cap);bar.insertBefore(f,bar.querySelector('[data-skill="h"]'))

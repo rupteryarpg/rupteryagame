@@ -82,6 +82,12 @@ html body #rp-lobby #rp-skill-detail b{display:block;font:400 25px/1 Jersey,mono
 html body #rp-lobby #rp-skill-detail p{margin:0 0 8px;min-height:0}
 html body #rp-lobby #rp-skill-detail strong{display:block;color:#a6e58a;font:700 13px system-ui;margin-bottom:4px}
 html body #rp-lobby #rp-skill-detail small{display:block;color:#9ccbe6;font-size:11px}
+html body #rp-lobby #rp-skill-detail .rp-fx-grade{gap:6px;margin:8px 0 8px}
+html body #rp-lobby #rp-skill-detail .rp-fx{background:#120806b3;border-left-width:4px;padding:5px 8px 6px}
+html body #rp-lobby #rp-skill-detail .rp-fx-r{font:400 14px/1 Jersey,monospace;letter-spacing:1px;text-transform:none}
+html body #rp-lobby #rp-skill-detail .rp-fx-v{font:400 23px/1 Jersey,monospace;color:var(--lb-creme);text-shadow:0 2px 0 var(--lb-tinta)}
+html body #rp-lobby #rp-skill-detail .rp-fx-n{font-size:10.5px;color:#d9c49d}
+html body #rp-lobby #rp-skill-detail small{color:var(--lb-apagado)}
 html body #rp-lobby #rp-skill-detail em.rp-grau-info{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed #6d423a;color:var(--lb-apagado);font-size:11px}
 /* nomes das habilidades */
 html body #rp-lobby #rp-lobby-kit{list-style:none;margin:0;padding:0;display:grid;gap:4px}

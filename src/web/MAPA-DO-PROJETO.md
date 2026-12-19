@@ -174,6 +174,9 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - [lobby-skin.css](lobby-skin.css), carregado depois de rpg-skin.css: o Lobby usa o kit das janelas (moldura, fundo de tábuas, faixa, linhas, nichos e botões de rpg-kit.css) e a fonte Jersey. Tem regras próprias para computador baixo (até 860 px de altura), celular em pé e celular deitado.
 - [moba.js](moba.js): cada cartão mostra o nível do herói da conta (`niveis()`, lê `RPWorld.ficha(id)`) ou Novo; a lista `#rp-lobby-kit` mostra os nomes de Q, E, R e F (clicáveis); os atributos têm barra comparada com a classe mais forte (`rp-atr`).
 
+### Cartões das habilidades (Lobby e dica do jogo)
+- [ability-ui.js](ability-ui.js) → `fichas(s, k, c)` lê o resumo de cada habilidade (`bonus` em `book`, ex.: "195% de dano físico · 1 SQM") e troca por cartões com números de verdade: dano (ataque do herói × a porcentagem; no Lobby, o ataque da classe no nível 1), cura (vida × a porcentagem), alcance, área, controle, proteção, mana e recarga, e o nível em que a habilidade libera. Frase nova que não casar com nenhuma regra aparece como está (cartão `rp-fx-outro`). Cores em ability-ui.css (`.rp-fx-*`); no Lobby, lobby-skin.css.
+
 ### Excluir personagem (Lobby)
 - Botão "Excluir personagem" no rodapé do Lobby (world-online.js, `rpLobbyEscolheu` chamado por `choose` em moba.js). Só aparece para herói com progresso.
 - Servidor: `jogo_command('excluir',{class_id})` → `excluir_personagem` (servidor/excluir-personagem.sql). Volta a nível 1, XP/ouro/abates 0, 5 poções, kit
