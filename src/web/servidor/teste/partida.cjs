@@ -278,9 +278,26 @@ caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, mor
  }
  const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
+caso('excluir personagem no Lobby: herói em uso volta ao nível 1 com o kit inicial e entra de novo',async()=>{
+ if(!await p.evaluate(()=>RPWorld.live()))await j.entrar(p,'glad')
+ const h=await p.evaluate(()=>p.id),conta=(await sql(`select user_id from ${P}world_accounts where active=$1 order by saved_at desc nulls last limit 1`,[h]))[0].user_id
+ await sql(`update ${P}players set last_hit='-infinity',last_hurt='-infinity'`)
+ await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2],(data->'characters'->$2)||'{"level":40,"xp":10,"gold":5000,"kills":321,"pots":40}'),rev=rev+1 where user_id=$1`,[conta,h])
+ await ate(()=>p.level===40);await p.evaluate(()=>window.rpShowCharacters())
+ const aceitar=d=>d.accept();p.on('dialog',aceitar)
+ try{
+  await p.evaluate(()=>{const i=classes.findIndex(c=>c.id===p.id);document.querySelector('.rp-roster').children[i].click()})
+  await ate(()=>!document.getElementById('rp-lobby-excluir').hidden);await p.click('#rp-lobby-excluir')
+  await ate(()=>p.level===1&&RPWorld.live()&&document.getElementById('rp-lobby-excluir').hidden)
+ }finally{p.off('dialog',aceitar)}
+ const c=(await sql(`select data->'characters'->$2 c from ${P}world_accounts where user_id=$1`,[conta,h]))[0].c,inicio=(await sql(`select inicio from ${P}cat_herois where id=$1`,[h]))[0].inicio
+ assert.deepEqual([c.level,c.xp,c.gold,c.kills,c.pots,c.bag],[1,0,0,0,5,inicio])
+ const a=await tela();assert.deepEqual([a.level,a.gold,a.kills,a.bag],[1,0,0,inicio])
+ await p.evaluate(()=>document.getElementById('rp-lobby-back').click())
+})
 ;(async()=>{
  j=await iniciar({trancar:true});p=j.pagina;p.setDefaultTimeout(9000);let ok=0
- for(const [nome,fn] of casos){if(process.env.SO&&!nome.includes(process.env.SO))continue;const t=Date.now();try{await fn();ok++;console.log('ok',nome,((Date.now()-t)/1000).toFixed(1)+' s')}catch(e){await p.evaluate(()=>document.querySelector('#vt-close')?.click()).catch(()=>{});console.log('FALHOU',nome,'\n ',e.message.slice(0,700));process.exitCode=1;await p.screenshot({path:'/tmp/falha.png'}).catch(()=>{});if(nome.startsWith('entra'))break}}
+ for(const [nome,fn] of casos){if(process.env.SO&&!process.env.SO.split('|').some(x=>nome.includes(x)))continue;const t=Date.now();try{await fn();ok++;console.log('ok',nome,((Date.now()-t)/1000).toFixed(1)+' s')}catch(e){await p.evaluate(()=>document.querySelector('#vt-close')?.click()).catch(()=>{});console.log('FALHOU',nome,'\n ',e.message.slice(0,700));process.exitCode=1;await p.screenshot({path:'/tmp/falha.png'}).catch(()=>{});if(nome.startsWith('entra'))break}}
  if(j.erros.length){console.log('Erros da página:',j.erros.slice(0,5));process.exitCode=1}
  console.log('Jogo:',ok+'/'+casos.length);await j.fechar()
 })().catch(e=>{console.error(e);process.exit(1)})

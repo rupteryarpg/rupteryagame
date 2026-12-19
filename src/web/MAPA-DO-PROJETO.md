@@ -168,6 +168,13 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Explicação das habilidades ([ability-ui.js](ability-ui.js)): no toque só aparece segurando o botão por 0,45 s.
 - Teste com celular: `iniciar({tela:{width,height,celular:true}})` liga toque e `isMobile` ([servidor/teste/navegador.cjs](servidor/teste/navegador.cjs)).
 
+### Excluir personagem (Lobby)
+- Botão "Excluir personagem" no rodapé do Lobby (world-online.js, `rpLobbyEscolheu` chamado por `choose` em moba.js). Só aparece para herói com progresso.
+- Servidor: `jogo_command('excluir',{class_id})` → `excluir_personagem` (servidor/excluir-personagem.sql). Volta a nível 1, XP/ouro/abates 0, 5 poções, kit
+  inicial (`cat_herois.inicio`); apaga Poeira (`star_wallets`) e vitórias de chefe do herói. Nome e skin ficam. Mercado, casa, guilda e party são da conta.
+  Ficha antiga copiada em `copia_antes_do_reset`; ouro sai no livro-razão como `excluido`. Recusa em combate (`team_locked_in_combat`).
+  Se for o herói em uso, o cliente entra de novo (`join`).
+
 ### Corpo a corpo contra atiradores (pontes e passagens)
 - Auto farm (hunt.js, `cacar`): com atirador na briga (`cfg.range>1`), não procura lugar aberto para box/um. Antes o herói encostava, o atirador recuava
   e o herói saía 3 s atrás de espaço aberto, indo e voltando (pior em pontes).

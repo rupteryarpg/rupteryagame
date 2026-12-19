@@ -18,3 +18,5 @@ body.rp-moba #rp-online.rp-entry header b{font:700 17px Georgia,serif;letter-spa
 #rp-connection{position:fixed;z-index:1400;left:50%;top:14%;transform:translateX(-50%);background:#271d12;color:#ffdc92;border:1px solid #ba9250;padding:10px 16px;max-width:95vw;text-align:center;pointer-events:none}
 #rp-online-btn[data-lag]{color:#f5c471!important}
 @media(max-height:480px){body.rp-moba #rp-online.rp-entry{padding:12px 17px}#rp-online.rp-entry #rp-online-msg{padding:3px 0}#rp-online.rp-entry input{min-height:34px;padding:5px}#rp-online.rp-entry label{margin:3px 0}#rp-online.rp-entry form button{width:48%}#rp-online.rp-entry button+button{float:right}}
+
+#rp-lobby #rp-lobby-excluir{background:#3a1613;border:1px solid #8c3a2c;color:#f2c9b8;font-size:11px;padding:6px 10px;white-space:nowrap;margin-left:auto}#rp-lobby #rp-lobby-excluir:hover{background:#5a1e18}#rp-lobby #rp-lobby-excluir[hidden]{display:none}

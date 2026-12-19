@@ -303,6 +303,24 @@ $id('rp-reset').onclick=async()=>{
  if(r==null)return;if(r.trim().toUpperCase()!=='RESETAR'){notify('Reset cancelado.');return}
  try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte a Elarion para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
 };
+// Lobby: "Excluir personagem" volta o herói ao começo (nível 1, kit inicial, sem ouro, abates, itens nem Poeira). Nome e skin ficam.
+// Quem zera é o servidor (op excluir). Se for o herói em uso, entra de novo com a ficha nova.
+const excluirBtn=document.createElement('button');excluirBtn.type='button';excluirBtn.id='rp-lobby-excluir';excluirBtn.textContent='Excluir personagem';excluirBtn.hidden=true;
+let excluirClasse=null;
+window.rpLobbyEscolheu=c=>{if(!excluirBtn.isConnected)document.getElementById('rp-lobby-play')?.before(excluirBtn);excluirClasse=c;const v=profile?.characters?.[c.id];excluirBtn.hidden=!session||!v||!(v.level>1||v.xp>0||v.gold>0||v.kills>0||(v.equipment&&Object.keys(v.equipment).length))};
+excluirBtn.onclick=async()=>{
+ const c=excluirClasse,v=c&&profile?.characters?.[c.id];if(!v||joining)return;
+ const nome=(v.nick||c.name)+' ('+c.name+', Nv. '+(v.level||1)+')';
+ if(!confirm('Excluir '+nome+'?\n\nEle volta ao nível 1 com o kit inicial: sem ouro, abates, itens, pontos, Ecos nem Poeira. O nome e a skin ficam.\n\nNão dá para desfazer.'))return;
+ const st=document.getElementById('rp-lobby-status');lock(true);excluirBtn.disabled=true;
+ try{
+  const r=await rpc('excluir',{class_id:c.id});
+  profile=r.state;
+  if(online&&p.id===c.id){desired={c,skin:costumes[c.id]||skinList(c)[0][0],go:()=>{}};await join(v.nick||label(c))}
+  window.rpLobbyEscolheu(c);if(st)st.textContent=c.name+' recomeçou do nível 1.';msg(c.name+' recomeçou do nível 1.')
+ }catch(e){const t=/team_locked_in_combat/.test(e.message)?'Saia do combate antes de excluir.':friendly(e);if(st)st.textContent=t;msg(t)}
+ finally{excluirBtn.disabled=false;lock(false)}
+};
 window.RPWorld={play,initial,signIn,signOut,info,api,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
  last:()=>profile?.last,user:()=>{try{return session?.user?.id||JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 let modeBusy=false,returning=false,nextReturn=0,lastRiskAt=-Infinity
