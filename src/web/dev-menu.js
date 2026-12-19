@@ -1,7 +1,8 @@
 // Menu DEV (F4): cria monstros, elites e Ecos de teste a 4 SQM do jogador.
 // Só aparece para a conta do dono (comparada pelo SHA-256 do id da conta, sem guardar o id aqui).
-// Os monstros de teste existem só neste navegador: não vão para o servidor, nenhum outro jogador
-// os vê e não dão XP, ouro, Poeira nem itens. Por isso o menu não precisa de permissão no servidor.
+// Os monstros de teste não vão para o servidor e não dão XP, ouro, Poeira nem itens. Quem está na mesma party vê os de
+// teste dos outros (cópias que seguem o dono pelo status da party, a cada 0,5 s) e pode bater neles: o golpe vai para o dono,
+// que aplica e devolve a vida. Por isso o menu não precisa de permissão no servidor.
 const DevMenu=(()=>{
  const OWNER=['5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7','51c7230e42e839556c553b91dc32ed91a1605d490dcc4c0613680c47c6930c93']
  const DIST=4,GRADES=['Normal','Branco','Azul','Vermelho','Premier']
@@ -62,18 +63,18 @@ const DevMenu=(()=>{
   return {z}
  }
  // ---------- criar ----------
- function make(id,eco,z,o){
+ function make(id,eco,z,o,nivel){
   const a=MOB_TYPES[id]
   let cfg
   if(eco){
-   const spec=window.RPEcosDados[id],lv=p.level
+   const spec=window.RPEcosDados[id],lv=nivel||p.level
    cfg={...a,echo:true,name:'Eco · '+spec[0],title:'◆ Eco · '+spec[0]+' · '+lv+' · teste',zone:z.id,level:lv,
     hp:Math.round(42*lv+a.hp*.6),dmg:Math.max(1,Math.round(a.dmg*.7)),xp:0,gold:0,
     bar:Math.round(a.bar*.84),labelOffset:Math.round((a.labelOffset||a.bar)*.84),hitW:Math.round(a.hitW*.84)}
   }else cfg={...a,zone:z.id,title:(a.title||a.name)+' · teste'}
   cfg.dev=true
   const m=Ecos.actor(id,cfg,o.gx,o.gy)
-  m.index=-1000-(++serial);m.seconds=Infinity;m.devPool=monsters
+  m.index=-1000-(++serial);m.seconds=Infinity;m.devPool=monsters;m.devKind=id;m.devEco=!!eco;m.devGrade=eco?0:grade
   if(!eco&&grade)Elites.assign(m,grade)
   monsters.push(m);spawned.push(m)
   burst(m.x,m.y-20,eco?'#c9a2ff':'#9fe0ff',10)
@@ -104,6 +105,10 @@ const DevMenu=(()=>{
  // longe do servidor e das recompensas.
  function hit(m,n){
   if(m.dead||m.devDown||!Number.isFinite(n)||n<=0)return
+  if(m.devDono){// cópia de outro jogador: o golpe vai para o dono pelo status da party
+   n=Math.round(n);golpes.push({d:m.devDono,u:m.devU,n,i:crypto.randomUUID(),t:Date.now()});m.aggro=true
+   window.RPSom?.combat?.impact(m,true);float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);m.hp=Math.max(1,m.hp-n);return
+  }
   m.hp=Math.max(0,m.hp-n);m.aggro=true
   window.RPSom?.combat?.impact(m,true)
   float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6)
@@ -229,5 +234,28 @@ const DevMenu=(()=>{
  window.addEventListener('rp-hunt-travel',()=>{clear();setTimeout(refresh,50)})
  window.addEventListener('rp-map-applied',()=>{clear();setTimeout(refresh,50)})
  setInterval(()=>{button();check()},2000)
+ // ---------- party: cópias dos monstros de teste dos outros ----------
+ const espelhos=new Map(),golpes=[],vistos=new Set()
+ function lista(){return spawned.filter(m=>!m.dead&&!m.devDown).slice(0,20).map(m=>({u:m.index,k:m.devKind,e:m.devEco?1:0,g:m.devGrade||0,lv:m.cfg.level||0,x:Math.round(m.x),y:Math.round(m.y),h:Math.round(m.hp),mh:Math.round(m.maxhp)}))}
+ function meusGolpes(){const ate=Date.now()-3500;while(golpes.length&&golpes[0].t<ate)golpes.shift();return golpes.slice(-30).map(({d,u,n,i})=>({d,u,n,i}))}
+ function party(membros){
+  const eu=window.RPWorld?.user?.(),z=p&&Frontier.huntAt(p),vivos=new Set()
+  for(const mb of membros||[]){
+   if(!mb||mb.id===eu)continue
+   // golpes dos outros nos meus monstros de teste: cada um vale uma vez
+   for(const g of mb.golpes||[])if(g&&g.d===eu&&!vistos.has(g.i)){vistos.add(g.i);const m=spawned.find(x=>x.index===g.u);if(m&&Number.isFinite(+g.n)&&g.n>0&&g.n<1e6)hit(m,Math.round(g.n))}
+   for(const d of mb.dev||[]){
+    if(!z||!MOB_TYPES[d.k]||Frontier.huntAt({x:d.x,y:d.y})!==z)continue
+    const k=mb.id+'|'+d.u;vivos.add(k);let m=espelhos.get(k)
+    if(!m){hook();const gx=Math.floor(d.x/32),gy=Math.floor(d.y/32),g0=grade;grade=d.g||0;m=make(d.k,!!d.e,z,{gx,gy,x:gx*32+16,y:gy*32+16},d.lv);grade=g0
+     spawned.splice(spawned.indexOf(m),1);m.devDono=mb.id;m.devU=d.u;m.cfg={...m.cfg,title:(m.cfg.title||m.cfg.name).replace(' · teste','')+' · teste de '+(mb.nick||'aliado')};espelhos.set(k,m)}
+    m.maxhp=d.mh||m.maxhp;m.hp=Math.max(1,Math.min(m.maxhp,d.h));
+    if(Math.hypot(m.x-d.x,m.y-d.y)>48){m.x=d.x;m.y=d.y;m.gx=Math.floor(d.x/32);m.gy=Math.floor(d.y/32);m.step=null}
+   }
+  }
+  for(const [k,m] of espelhos)if(!vivos.has(k)){espelhos.delete(k);remove(m);burst(m.x,m.y-20,'#9fe0ff',6)}
+  if(vistos.size>500)vistos.clear()
+ }
+ window.RPDev={lista,golpes:meusGolpes,party}
  return {spawn,clear,toggle,live:()=>spawned.slice()}
 })()

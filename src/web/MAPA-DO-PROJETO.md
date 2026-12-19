@@ -168,6 +168,12 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Explicação das habilidades ([ability-ui.js](ability-ui.js)): no toque só aparece segurando o botão por 0,45 s.
 - Teste com celular: `iniciar({tela:{width,height,celular:true}})` liga toque e `isMobile` ([servidor/teste/navegador.cjs](servidor/teste/navegador.cjs)).
 
+### Jogando em party: golpe com alvo e monstros de teste
+- Cada golpe enviado ao servidor leva o monstro atacado (`gesture.alvo`, índice do spawn) e, no Anão, a direção (`dx`, `dy`). Quem vê o aliado
+  vira o personagem para o monstro e desenha o efeito nele (`cue` em world-online.js). Migração `servidor/party-dev-e-alvo.sql`.
+- Monstros e Ecos criados no menu Dev aparecem para a party: o status da party (a cada 0,5 s) leva `dev` (até 20) e `golpes` (até 30), válidos por 4 s.
+  `RPDev.lista/golpes/party` em dev-menu.js: as cópias seguem o dono; golpe numa cópia vai para o dono, que aplica e devolve a vida. Sem XP, ouro nem itens.
+
 ### Respawn no ritmo do Tibia
 
 - Monstro comum volta em cerca de 1 minuto: `max(60, tempo do ponto)` × um sorteio de 0,75 a 1,25 (chefes de 65 s mantêm o deles). Não nasce na frente de quem está perto (10 × 8 casas do ponto): fica para 4 a 8 s depois. Online o servidor decide ([servidor/respawn-tibia.sql](servidor/respawn-tibia.sql): `jogo_command`/`world_command` na morte e no sync); fora do online, `respawnEm` e `renasce` em [game.js](game.js).

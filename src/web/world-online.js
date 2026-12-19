@@ -38,8 +38,11 @@ function glide(o,now){
 // Golpe ou magia do outro jogador, no lugar e na hora em que ele aparece na tela.
 function cue(o,c,now){
  o.animUntil=now+440;o.gesto=c.gesture?.k;const g=c.gesture,seen={...o,gesture:g,x:o.rx,y:o.ry};
+ // O golpe vem com o monstro que ele atacou (índice do spawn): o aliado vira para ele e o efeito sai nele, não no vento.
+ const m=Number.isInteger(g.alvo)?monsters.find(x=>x.index===g.alvo&&!x.dead):null;
+ if(m)o.mira={x:m.x,y:m.y,ate:now+520};
  RPFull.notePeer?.(seen);
- window.RPClassFX?.cast(g.k,{id:o.class_id,ref:o,x:o.rx,y:o.ry,flip:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},null)
+ window.RPClassFX?.cast(g.k,{id:o.class_id,ref:o,x:o.rx,y:o.ry,flip:m?m.x<o.rx:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},m)
 }
 
 const URL='https://kbyxdrogqqskjpmlxrgl.supabase.co',KEY="sb_publishable_VLhB4nn_-bN_CQxlWDsj3w_gbM5ic1n";
@@ -206,7 +209,7 @@ let fHero=null,fReady=0;
 function noteF(){
  const until=p.cd?.f||0;
  if(fHero===p&&until>fReady&&until>worldTime&&!(gesture?.k==='f'&&Date.now()<gesture.until))
-  gesture={id:crypto.randomUUID(),k:'f',until:Date.now()+600};
+  gesture={alvo:alvoGolpe(),id:crypto.randomUUID(),k:'f',until:Date.now()+600};
  if(fHero===p&&until>fReady&&until>worldTime)used('f');
  fHero=p;fReady=until
 }
@@ -458,7 +461,7 @@ async function partyRequest(op,payload={}){
  // Um clique nunca se perde: espera a consulta automática em andamento.
  for(let i=0;i<80&&partyBusy;i++)await new Promise(ok=>setTimeout(ok,50));
  if(!online||partyBusy)return;const sequence=serial;partyBusy=true;refreshPartyControls();
- try{const next=await req('/rest/v1/rpc/rp_pixel_party',{op,payload},await access());if(sequence!==serial||!online)return;partyState=next;if(next)next.visto=performance.now();drawParty();window.dispatchEvent(new Event('rp-party'));if(op!=='status')msg(op==='invite'?'Convite enviado.':op==='accept'?'Entrou na party.':op==='leave'?'Saiu da party.':'Party atualizada.');}
+ try{const next=await req('/rest/v1/rpc/rp_pixel_party',{op,payload},await access());if(sequence!==serial||!online)return;partyState=next;if(next)next.visto=performance.now();try{window.RPDev?.party(next?.members)}catch{};drawParty();window.dispatchEvent(new Event('rp-party'));if(op!=='status')msg(op==='invite'?'Convite enviado.':op==='accept'?'Entrou na party.':op==='leave'?'Saiu da party.':'Party atualizada.');}
  catch(e){if(op!=='status'&&sequence===serial){msg(errors[e.message]||e.message);partyToast(errors[e.message]||e.message)}}
  finally{partyBusy=false;refreshPartyControls();}
 }
@@ -499,8 +502,9 @@ $id('rp-party-leave').onclick=()=>partyRequest('leave');
 // Em party o status vem a cada 0,5 s (posição, vida, mana e alvo de cada membro, servidor/grupo.sql); fora dela, a cada 2,5 s.
 // Cada um manda o próprio alvo, que o auto farm de quem segue o líder usa.
 let partyAt=0;
+function alvoGolpe(){const t=typeof target!=='undefined'?target:null;return t&&!t.dead&&Number.isInteger(t.index)&&t.index>=0?t.index:undefined}
 function myTarget(){try{return target&&!target.dead&&!target.cfg?.room&&Number.isInteger(target.index)?target.index:null}catch{return null}}
-setInterval(()=>{if(online){if(partyState?.party_id||Date.now()-partyAt>=2500){partyAt=Date.now();partyRequest('status',{alvo:myTarget()})}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
+setInterval(()=>{if(online){if(partyState?.party_id||Date.now()-partyAt>=2500){partyAt=Date.now();partyRequest('status',{alvo:myTarget(),...(window.RPDev?{dev:RPDev.lista(),golpes:RPDev.golpes()}:{})})}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
 
 // O corpo entra na ordem de profundidade do mapa, junto com criaturas e objetos. O nome fica por cima.
 // Party em azul: nome e barra de vida (os meus também, quando estou em party).
@@ -517,6 +521,7 @@ function drawPeer({v,now}){
  const casting=v.attacking||v.animUntil>now;
  const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting?(v.class_id==='arch'&&v.animUntil>now&&{f:'alto'}[v.gesto]||'attack'):null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
+ if(v.mira&&v.mira.ate>now&&!o.dead)face(o,v.mira.x-o.x,v.mira.y-o.y);
  RPFull.remote(o,v);window.RPClerig?.pose(o,v);
  // Jogador selecionado: contorno verde em volta do corpo, como o contorno dos elites (antes era um quadrado no chão).
  if(v.id===alvoPvp&&!o.dead)Elites.contorno(ctx,o,worldTime,'#ff5a4a');else if(v.id===chosen&&!o.dead)Elites.contorno(ctx,o,worldTime,'#5fe07a');
@@ -634,7 +639,7 @@ window.addEventListener('rp-map-applied',()=>{
 });
 const rawAction=action;
 action=function(actor,k,d){
- if(actor===p&&online&&['attack','attack2'].includes(k))gesture={id:crypto.randomUUID(),k:'a',until:Date.now()+510};
+ if(actor===p&&online&&['attack','attack2'].includes(k))gesture={alvo:alvoGolpe(),id:crypto.randomUUID(),k:'a',until:Date.now()+510};
  return rawAction(actor,k,d)
 };
 const rawAttack=attack;
@@ -642,7 +647,7 @@ attack=function(){const out=rawAttack();if(out===true)used('a');return out};
 const rawSkill=skill;
 skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
  if(k!=='f'&&p?.cd?.[k]!==before)used(k);
- if(online&&p?.cd?.[k]!==before)gesture={id:crypto.randomUUID(),k,until:Date.now()+600,...(p.id==='dwarf'?{dx:p.facing?.dx||0,dy:p.facing?.dy||0}:{})};
+ if(online&&p?.cd?.[k]!==before)gesture={alvo:alvoGolpe(),id:crypto.randomUUID(),k,until:Date.now()+600,...(p.id==='dwarf'?{dx:p.facing?.dx||0,dy:p.facing?.dy||0}:{})};
  return out
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
