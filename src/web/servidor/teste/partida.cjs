@@ -171,6 +171,7 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
   if(alvo){await p.mouse.dblclick(alvo.x,alvo.y);await p.waitForTimeout(500);await p.waitForSelector('#gd-inspecao[open] .gd-acoes',{timeout:4000}).catch(()=>{});abriu=await p.evaluate(()=>/Remover da party/.test(document.querySelector('#gd-inspecao[open]')?.textContent||''))}
   else await p.waitForTimeout(600)
  }
+ if(!abriu)console.log('DBG',await p.evaluate(()=>[document.querySelector('#gd-inspecao')?.open,document.querySelector('#gd-inspecao')?.textContent?.slice(0,200),!!window.RPGuilda,document.querySelector('#rp-peer-menu')?.hidden]),JSON.stringify(j.trafego.filter(x=>x.fn==='rp_guilda').slice(-3)).slice(0,500))
  assert(abriu,'a ficha do jogador não abriu no clique duplo')
  await p.evaluate(()=>document.querySelector('#gd-inspecao')?.close());assert(await p.evaluate(()=>!document.querySelector('#rp-minimapa').hidden&&!!document.querySelector('#rp-minimapa canvas')),'minimapa')
  // A posição, a vida e a mana chegam pelo status da party, então valem mesmo com o amigo fora da tela.

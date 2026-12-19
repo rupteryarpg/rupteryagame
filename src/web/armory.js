@@ -110,6 +110,8 @@ role.clerig='mage';
 role.monk='lance';
 // Armaduras e acessórios vêm da família do Lanceiro; as armas do Monge são só os bastões dele.
 for(const item of entries)if(item.slot!=='weapon'&&item.allowed?.includes('lance')&&!item.allowed.includes('monk'))item.allowed.push('monk');
+// A loja vende só o básico: equipamento até o nível 20 (e as bolsas). Acima disso, só cai dos monstros ou vem do Mercado.
+const LOJA_ATE=20;
 // (os conjuntos de classe, do nível 110 em diante, têm `caca` e ficam só com a classe dona)
 for(const item of entries)if(!item.caca&&item.allowed?.includes('mage')&&!item.allowed.includes('clerig'))item.allowed.push('clerig');
 const book=new Map(entries.map(t=>[t.id,t]));
@@ -1113,6 +1115,7 @@ function drawList(reset=false){
      else if(i.echo)add('Ver Eco',()=>{closeAll();Salas.open('w_'+i.source.slice(4),true)});
      else if(i.source)add('Ver sala',()=>{closeAll();Salas.open(i.source)});
      else if(i.caca)add('Só em caçada',()=>{},true,'Cai dos monstros de '+i.caca+' para a classe do herói');
+     else if(i.slot&&i.slot!=='bag'&&(i.level||1)>LOJA_ATE&&!i.premium)add('Só em caçada',()=>{},true,'Cai dos monstros a partir do nível '+Math.max(1,(i.level||1)-3)+' para a classe do herói · ou compre de outro jogador no Mercado');
      else if((i.slot||i.id==='ferro-ritual'||(!isOnline()&&i.group==='Consumíveis'))&&!i.premium){
        const blocked=!inTown()||p.gold<i.price||used(s.bag)>=capacity(eq);
        add(fmt(i.price)+' ouro',()=>act('buy',i.id),blocked,!inTown()?'Volte à vila':p.gold<i.price?'Ouro insuficiente':used(s.bag)>=capacity(eq)?'Mochila cheia':'Comprar '+i.name)

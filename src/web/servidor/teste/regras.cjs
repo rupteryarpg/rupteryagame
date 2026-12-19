@@ -101,10 +101,10 @@ caso('party divide e cada um recebe no próprio personagem',async()=>{
  const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,63)
  const s=await v.sync();assert.equal(s.premios[0].xp,63);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
-caso('loja cobra, confere vila, nível e espaço',async()=>{
+caso('loja cobra, confere vila, nível e espaço; equipamento acima do nível 20 não é vendido',async()=>{
  const u=await entrar('glad',{gold:100})
  let r=await u.jogo('comprar',{item:'espada-da-vigilia',preco:0});assert(r.ok);assert.equal(r.heroi.gold,80)
- for(const [item,erro] of [['coroa-inexistente','nao_vende'],['eco-demon-trofeu','nao_vende'],['espada-da-vigilia~3','nao_vende'],['alabarda-de-hera','sem_ouro'],['mochila-de-loot','nao_vende']])assert.equal((await u.jogo('comprar',{item})).erro,erro,item)
+ for(const [item,erro] of [['coroa-inexistente','nao_vende'],['eco-demon-trofeu','nao_vende'],['espada-da-vigilia~3','nao_vende'],['sabre-de-sal','sem_ouro'],['alabarda-de-hera','nao_vende'],['pingente-da-fonte','nao_vende'],['mochila-de-loot','nao_vende']])assert.equal((await u.jogo('comprar',{item})).erro,erro,item)
  r=await u.jogo('comprar_pocao',{quantas:5});assert.deepEqual([r.heroi.gold,r.heroi.pots],[58,10])
  r=await u.jogo('comprar_pocao',{quantas:-500});assert.deepEqual([r.heroi.gold,r.heroi.pots],[53,11])
  await ir(u,alvo('liz'));assert.equal((await u.jogo('comprar',{item:'espada-da-vigilia'})).erro,'longe_da_vila');assert.equal((await u.jogo('vender',{posicao:0,item:'espada-da-vigilia'})).erro,'longe_da_vila')
