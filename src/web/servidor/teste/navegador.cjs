@@ -15,7 +15,7 @@ async function abrir({responder,tela={width:1280,height:720}}={}){
  const navegador=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9']})
  const erros=[]
  async function aba(quem){
-  const contexto=await navegador.newContext({viewport:tela}),pagina=await contexto.newPage()
+  const contexto=await navegador.newContext({viewport:{width:tela.width,height:tela.height},...(tela.celular?{hasTouch:true,isMobile:true,deviceScaleFactor:tela.escala||2.6}:{})}),pagina=await contexto.newPage()
   pagina.on('pageerror',e=>erros.push(e.message+'\n'+(e.stack||'').slice(0,300)))
   pagina.on('console',m=>{if(m.type()==='error'&&/Quadro ignorado/.test(m.text()))erros.push(m.text())})
   await pagina.route(/^https?:/,async r=>{

@@ -56,8 +56,14 @@ const oldUi=updateUI;updateUI=function(){oldUi();decorate();if(!p||!ready)return
 // Existing controls keep their original event handlers; the touch stick feeds the same movement keys.
 const touch=matchMedia('(pointer: coarse), (max-width: 670px)');const stick=make('div','rp-stick'),knob=make('div','rp-stick-knob');stick.setAttribute('aria-label','Joystick de movimento');stick.append(knob);view.append(stick);let pointer=null,dirX=0,dirY=0;
 function stickMove(e){if(e.pointerId!==pointer)return;const r=stick.getBoundingClientRect(),dx=e.clientX-r.x-r.width/2,dy=e.clientY-r.y-r.height/2,len=Math.hypot(dx,dy),max=r.width*.32,scale=Math.min(1,max/Math.max(1,len));knob.style.transform='translate('+Math.round(dx*scale)+'px,'+Math.round(dy*scale)+'px)';let x=0,y=0;if(len>r.width*.12){const a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;x=Math.round(Math.cos(a));y=Math.round(Math.sin(a));}if(x===dirX&&y===dirY)return;dirX=x;dirY=y;keys.a=x<0;keys.d=x>0;keys.w=y<0;keys.s=y>0;if(x||y)pendingDir={dx:x,dy:y};else pendingDir=null;}
-function release(){if(pointer===null)return;pointer=null;dirX=dirY=0;keys.a=keys.d=keys.w=keys.s=false;pendingDir=null;knob.style.transform='';}
-stick.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e);});stick.addEventListener('pointermove',stickMove);for(const t of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(t,release);window.addEventListener('blur',release);
+function release(){if(pointer===null)return;pointer=null;dirX=dirY=0;keys.a=keys.d=keys.w=keys.s=false;pendingDir=null;knob.style.transform='';stick.classList.remove('rp-stick-solto');stick.style.left=stick.style.top=stick.style.bottom='';}
+stick.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefault();pointer=e.pointerId;stick.setPointerCapture(pointer);stickMove(e);});stick.addEventListener('pointermove',stickMove);for(const t of ['pointerup','pointercancel','lostpointercapture'])stick.addEventListener(t,release);
+// Joystick flutuante (celular.js): tocar em qualquer ponto da área esquerda de baixo põe o joystick sob o dedo.
+const zona=make('div','rp-stick-zona');zona.setAttribute('aria-hidden','true');view.insertBefore(zona,stick);
+zona.addEventListener('pointerdown',e=>{if(pointer!==null)return;e.preventDefault();pointer=e.pointerId;const vb=view.getBoundingClientRect(),m=stick.offsetWidth/2;
+ stick.classList.add('rp-stick-solto');stick.style.bottom='auto';stick.style.left=Math.round(Math.max(4,Math.min(vb.width-2*m-4,e.clientX-vb.left-m)))+'px';stick.style.top=Math.round(Math.max(4,Math.min(vb.height-2*m-4,e.clientY-vb.top-m)))+'px';
+ zona.setPointerCapture(pointer);stickMove(e);});
+zona.addEventListener('pointermove',stickMove);for(const t of ['pointerup','pointercancel','lostpointercapture'])zona.addEventListener(t,release);window.addEventListener('blur',release);
 // 100% shows 1.4 times the original field of view on each axis.
 const zoomKey='rp-olimpo-zoom-v1';
 let zoom=100,units=0,stamp=0,hideZoom;
@@ -172,3 +178,4 @@ function first(){if(!ready||!p){requestAnimationFrame(first);return;}decorate();
  else window.RPWelcome.ready();
 }requestAnimationFrame(first);
 })();
+// @include celular.js

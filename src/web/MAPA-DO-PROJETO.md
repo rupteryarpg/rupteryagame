@@ -161,6 +161,13 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Gráficos (Interface → Gráficos): **Leve** desenha o canvas com 1 amostra por eixo (`RP_Q=1` em [game.js](game.js), `image-rendering: pixelated`) e repinta o cenário a cada 0,13 s (`rpCenaIntervalo`, usado por `playScene` em [editor.js](editor.js)); **Alta** usa 2 amostras e 0,065 s. Padrão: leve em tela de toque. Salvo em `localStorage['rp-graficos']`.
 - [landscape-docks.js](landscape-docks.js): mudanças no DOM agendam a atualização no máximo a cada 250 ms (antes, a cada quadro, com leitura de layout), e a busca de painéis por `querySelectorAll` roda no máximo a cada 2 s.
 
+### Layout de celular
+
+- [celular.js](celular.js) (incluído no fim de [moba.js](moba.js)), só com `body.rp-moba.rp-touch`: menu ☰ com todos os botões do topo em grade de botões grandes; minimapa no alto (centro no modo deitado, abaixo do painel da direita em pé); painel da direita em grade (Ouro, Poções, Mochila, Auto farm, Estilo, Analisador), sem as letras de atalho do teclado.
+- Joystick flutuante ([moba.js](moba.js), `.rp-stick-zona`): tocar na área esquerda de baixo (46%×52% deitado, 47%×38% em pé) põe o joystick sob o dedo; nenhum botão fica nessa área.
+- Explicação das habilidades ([ability-ui.js](ability-ui.js)): no toque só aparece segurando o botão por 0,45 s.
+- Teste com celular: `iniciar({tela:{width,height,celular:true}})` liga toque e `isMobile` ([servidor/teste/navegador.cjs](servidor/teste/navegador.cjs)).
+
 ### Guildas, ficha de jogador, rankings e GvG
 
 - Guilda ([guilda.js](guilda.js), servidor [servidor/guildas.sql](servidor/guildas.sql), porta `rp_guilda`, 40 pedidos/10 s): criar pede nível 50 e 50.000 de ouro do personagem em uso (lançado em `anotar` como `guilda`); até 30 membros; cargos Líder, Oficial e Membro. Líder e oficial convidam (convite de 60 s); o líder promove, rebaixa e passa a liderança; o oficial expulsa membros. O líder só sai por último (a guilda some).

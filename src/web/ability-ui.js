@@ -72,10 +72,13 @@ function show(b,pin=false){
  if(pin)timer=setTimeout(hide,3100)
 }
 const hud=by('skills'),btn=e=>e.target.closest?.('#skills button[id^="sk-"]');
-hud.addEventListener('pointerover',e=>{const b=btn(e);if(b&&e.pointerType!=='touch'&&active!==b)show(b)});
+hud.addEventListener('pointerover',e=>{const b=btn(e);if(b&&e.pointerType!=='touch'&&!document.body.classList.contains('rp-touch')&&active!==b)show(b)});
 hud.addEventListener('pointerout',e=>{if(active&&!active.contains(e.relatedTarget)&&!timer)hide()});
-hud.addEventListener('click',e=>{const b=btn(e);if(b)show(b,true)},true);
-hud.addEventListener('focusin',e=>{const b=btn(e);if(b&&b.matches(':focus-visible'))show(b)});
+// No toque, a explicação só aparece ao segurar o botão (0,45 s); um toque normal só usa a habilidade.
+hud.addEventListener('click',e=>{const b=btn(e);if(b&&!document.body.classList.contains('rp-touch'))show(b,true)},true);
+let segura;hud.addEventListener('pointerdown',e=>{const b=btn(e);if(!b||e.pointerType!=='touch')return;clearTimeout(segura);segura=setTimeout(()=>show(b,true),450)});
+for(const t of ['pointerup','pointercancel','pointerleave'])hud.addEventListener(t,()=>clearTimeout(segura));
+hud.addEventListener('focusin',e=>{const b=btn(e);if(b&&b.matches(':focus-visible')&&!document.body.classList.contains('rp-touch'))show(b)});
 hud.addEventListener('focusout',hide);
 document.addEventListener('pointerdown',e=>{if(!btn(e))hide()},true);
 window.addEventListener('resize',hide);
