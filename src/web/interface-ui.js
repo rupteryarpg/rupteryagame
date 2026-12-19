@@ -87,7 +87,12 @@ function monta(){
  avisoEl=el('small','rp-if-aviso');avisoEl.setAttribute('role','status');
  const rest=el('button','','Restaurar teclas');rest.type='button';rest.onclick=()=>{RPTeclas?.restaurar();teclas();aviso('Teclas originais de volta.')};
  s3.append(lista,avisoEl,rest,el('small','','W, A, S e D só servem de atalho no movimento por clique; nos outros modos elas andam.'));
- corpo.append(s1,s2,s3);
+ const s0=el('section','rp-if');s0.append(el('h5','','Gráficos'));
+ for(const [v,t] of [['leve','Leve: mais FPS (recomendado no celular)'],['alta','Alta: mais nitidez']]){
+  const l0=el('label','rp-if-check'),r=el('input');r.type='radio';r.name='rp-graficos';r.value=v;r.checked=window.rpGraficosAtual?.()===v;
+  r.onchange=()=>{if(r.checked){window.rpGraficos?.(v);aviso(v==='leve'?'Gráficos leves.':'Gráficos em alta.')}};l0.append(r,el('span','',t));s0.append(l0);
+ }
+ corpo.append(s0,s1,s2,s3);
  teclas();pintaBotoes();
  new MutationObserver(()=>{if(!janela.hidden){pintaBotoes();teclas()}else RPTeclas?.parar()}).observe(janela,{attributes:true,attributeFilter:['hidden']});
  return true;

@@ -39,8 +39,10 @@ function update(){
  if(on!==active){active=on;body.classList.toggle('rp-landscape-docks',active);hud.hidden=!active;}
  if(!on){body.classList.remove('rp-ls-inv-open','rp-ls-hunt-open');return;}
  inv=by('rp-inv');
- if(!hunt||!hunt.isConnected){hunt=chooseHunt();if(hunt)hunt.classList.add('rp-ls-hunt');}
- if(!hpbar||!hpbar.isConnected){hpbar=chooseHealth();if(hpbar)hpbar.classList.add('rp-ls-original-health');}
+ const agora=performance.now(),procurar=agora-busca>2000
+ if((!hunt||!hunt.isConnected)&&procurar){hunt=chooseHunt();if(hunt)hunt.classList.add('rp-ls-hunt');}
+ if((!hpbar||!hpbar.isConnected)&&procurar){hpbar=chooseHealth();if(hpbar)hpbar.classList.add('rp-ls-original-health');}
+ if(procurar)busca=agora;
  const top=document.querySelector('.top'),bounds=(document.fullscreenElement||document.documentElement).getBoundingClientRect();
  const header=top?Math.ceil(top.getBoundingClientRect().bottom+4):42;
  body.style.setProperty('--rp-ls-top',Math.max(8,header)+'px');
@@ -49,9 +51,13 @@ function update(){
  else if(!document.fullscreenElement&&hud.parentElement!==body)body.append(hud);
  sync();
 }
+let busca=-1e9,adiado=0;
 function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+// Mudanças no DOM (textos de vida, números de dano) acontecem em quase todo quadro; ler o layout em cada uma
+// travava o celular. Elas agora juntam e rodam no máximo 4 vezes por segundo.
+function scheduleLater(){if(frame||adiado)return;adiado=setTimeout(()=>{adiado=0;schedule()},250);}
 mq.addEventListener?.('change',schedule);window.addEventListener('resize',schedule);document.addEventListener('fullscreenchange',schedule);
-const watch=new MutationObserver(mutations=>{if(mutations.some(m=>!hud.contains(m.target)&&!(m.target===body&&m.attributeName==='style')))schedule();});
+const watch=new MutationObserver(mutations=>{if(mutations.some(m=>!hud.contains(m.target)&&!(m.target===body&&m.attributeName==='style')))scheduleLater();});
 watch.observe(body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','class','style'],characterData:true});
 setInterval(()=>{if(active){sync();if(visible(inv)!==body.classList.contains('rp-ls-inv-open')||visible(hunt)!==body.classList.contains('rp-ls-hunt-open'))schedule();}},250);
 schedule();

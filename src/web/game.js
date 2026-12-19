@@ -3,14 +3,20 @@ const $=s=>document.getElementById(s),cv=$('game'),ctx=cv.getContext('2d');
 // Keep all game and input coordinates in world pixels. The backing store has
 // two samples per axis so small facial features survive downscaling.
 const gameSurface=$('game');
+// Gráficos: "alta" usa 2 amostras por eixo (rostos nítidos); "leve" usa 1 (4 vezes menos pixels por quadro e o
+// cenário repintado com metade da frequência). No celular o padrão é leve. Escolha em Interface → Gráficos.
+let RP_Q=(()=>{try{const v=localStorage.getItem('rp-graficos');if(v==='alta')return 2;if(v==='leve')return 1}catch{}return matchMedia('(pointer:coarse)').matches?1:2})();
 const viewport={
- get width(){return gameSurface.width/2},set width(w){gameSurface.width=2*w},
- get height(){return gameSurface.height/2},set height(h){gameSurface.height=2*h}
+ get width(){return gameSurface.width/RP_Q},set width(w){gameSurface.width=RP_Q*w},
+ get height(){return gameSurface.height/RP_Q},set height(h){gameSurface.height=RP_Q*h}
 };
 viewport.width=gameSurface.width;
 viewport.height=gameSurface.height;
-gameSurface.style.setProperty('image-rendering','auto','important');
-function cameraTransform(a,b,c,d,e,f){ctx.setTransform(2*a,2*b,2*c,2*d,2*e,2*f)}
+function rpQualidade(){gameSurface.style.setProperty('image-rendering',RP_Q===1?'pixelated':'auto','important');window.rpCenaIntervalo=RP_Q===1?.13:.065}
+rpQualidade();
+window.rpGraficos=v=>{const w=viewport.width,h=viewport.height;RP_Q=v==='leve'?1:2;try{localStorage.setItem('rp-graficos',v)}catch{}viewport.width=w;viewport.height=h;ctx.imageSmoothingEnabled=false;rpQualidade()};
+window.rpGraficosAtual=()=>RP_Q===1?'leve':'alta';
+function cameraTransform(a,b,c,d,e,f){ctx.setTransform(RP_Q*a,RP_Q*b,RP_Q*c,RP_Q*d,RP_Q*e,RP_Q*f)}
 // Tracked landmarks in the original sheets. Anchor the sampling grid to
 // the head while retaining the artist's vertical and horizontal movement.
 const headTracks={"knight":{"walk":[[60,57],[60,58],[60,56],[60,56],[60,57],[60,58],[60,56],[60,56]],"idle":[[58,57],[58,57],[58,58],[58,59],[58,60],[58,60],[58,60],[58,60],[58,60],[58,59],[58,58],[58,57],[58,57],[58,57]]},"mage":{"walk":[[61,32],[61,33],[61,32],[61,33]],"idle":[[61,32],[61,33],[61,34],[61,34],[61,34],[61,33]]},"pyro":{"walk":[[31,25],[31,26],[31,27],[31,26],[31,25],[31,26],[31,27],[31,26]],"idle":[[32,27],[32,26],[32,25],[32,24],[32,24],[32,24],[32,24],[32,25],[32,26],[32,27],[32,27],[32,27]]},"skel":{"walk":[[66,58],[66,59],[66,60],[66,58],[66,59],[66,60]],"idle":[[65,60],[65,61],[65,61],[65,62],[65,62],[65,61]]},"viking":{"walk":[[55,34],[55,33],[56,31],[56,32],[55,34],[55,33],[56,31],[56,32]],"idle":[[53,34],[53,34],[53,34],[53,34],[53,35],[53,36],[53,37],[53,37],[53,37],[53,37],[53,36],[53,35],[53,34]]},"dwarf":{"walk":[[57,43],[57,42],[57,41],[57,42],[57,43],[57,42],[57,41],[57,42]],"idle":[[59,44],[59,44],[59,44],[59,43],[59,42],[59,42],[59,42],[59,43],[59,44],[59,45]]},"huge":{"walk":[[139,93],[140,94],[140,93],[140,94],[140,94],[139,94],[139,93],[139,93]],"idle":[[138,88],[138,88],[138,89],[138,89],[138,89],[138,89],[138,89],[138,88]]}};

@@ -156,6 +156,11 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - A troca de modo respeita os dez segundos de bloqueio após atacar ou receber dano de jogador e três segundos entre mudanças. Em caso de morte no PvP, o renascimento retorna ao PvE.
 - Luta: com o PvP ligado, clicar num jogador em PvP prende o alvo (contorno vermelho; `alvoPvp` em [world-online.js](world-online.js) → `prenderPvp`, `lutarPvp`). O herói vira para ele, persegue até o alcance da classe e dá o golpe básico sozinho a cada 0,9 s. Cada habilidade usada com o alvo a até 3 SQMs (evento `rp-habilidade`, disparado por `cast` em [arts.js](arts.js) e pelo Viking) manda `hit` com `tecla`; sem monstro por perto, a habilidade mira o jogador (objeto `fantasma`, que não leva dano local). O servidor ([servidor/pvp-habilidades.sql](servidor/pvp-habilidades.sql)) confere alcance mínimo de 3 SQMs, recarga própria de 90% da do livro (`players.pvp_cd`) e dano = golpe básico × força da habilidade, no máximo 2,5×. Esc ou escolher um monstro solta o alvo; com alvo preso, o auto farm só cuida das poções.
 
+### Desempenho (celular)
+
+- Gráficos (Interface → Gráficos): **Leve** desenha o canvas com 1 amostra por eixo (`RP_Q=1` em [game.js](game.js), `image-rendering: pixelated`) e repinta o cenário a cada 0,13 s (`rpCenaIntervalo`, usado por `playScene` em [editor.js](editor.js)); **Alta** usa 2 amostras e 0,065 s. Padrão: leve em tela de toque. Salvo em `localStorage['rp-graficos']`.
+- [landscape-docks.js](landscape-docks.js): mudanças no DOM agendam a atualização no máximo a cada 250 ms (antes, a cada quadro, com leitura de layout), e a busca de painéis por `querySelectorAll` roda no máximo a cada 2 s.
+
 ### Guildas, ficha de jogador, rankings e GvG
 
 - Guilda ([guilda.js](guilda.js), servidor [servidor/guildas.sql](servidor/guildas.sql), porta `rp_guilda`, 40 pedidos/10 s): criar pede nível 50 e 50.000 de ouro do personagem em uso (lançado em `anotar` como `guilda`); até 30 membros; cargos Líder, Oficial e Membro. Líder e oficial convidam (convite de 60 s); o líder promove, rebaixa e passa a liderança; o oficial expulsa membros. O líder só sai por último (a guilda some).

@@ -2554,7 +2554,7 @@ function playScene(g,id,x,y,w,h,playerX,playerY,now,mini=false,openHome=null){
   if(mini){render(g,x,y,w,h,true);return}
   stepPatrol(dt)
   const old=cameraCache
-  if(!old||old.interior!==interior||old.id!==id||now<old.t||now-old.t>=.065||x<old.x||y<old.y||x+w>old.x+scenery.width||y+h>old.y+scenery.height||Math.abs(playerX-old.px)>16||Math.abs(playerY-old.py)>16){
+  if(!old||old.interior!==interior||old.id!==id||now<old.t||now-old.t>=(parent.rpCenaIntervalo||.065)||x<old.x||y<old.y||x+w>old.x+scenery.width||y+h>old.y+scenery.height||Math.abs(playerX-old.px)>16||Math.abs(playerY-old.py)>16){
     const sx=floor(x)-32,sy=floor(y)-32,sw=Math.ceil(w)+66,sh=Math.ceil(h)+66;
     if(scenery.width!==sw||scenery.height!==sh){scenery.width=sw;scenery.height=sh}
     layer.save()
