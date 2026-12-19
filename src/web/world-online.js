@@ -373,11 +373,47 @@ $id('rp-protect').onchange=e=>{
 function hit(){
  if(Salas.active()||Frontier.town(p)){notify('Área protegida');return}
  if(!canHit(chosen)){ui.hidden=false;msg(p.level<151?'PvP a partir do nível 151.':'Selecione um adversário em PvP fora da sua party.');return}
- command('hit',{target:chosen})
+ prenderPvp(chosen);command('hit',{target:chosen})
 }
+// PvP de verdade: com o modo PvP ligado, clicar num jogador em PvP prende o alvo, como num monstro. O herói vira para ele,
+// chega perto e bate sozinho (golpe básico a cada 0,9 s), e as habilidades usadas com ele a até 3 SQMs também o acertam.
+// O servidor decide dano, alcance e recarga (world_command → hit). Esc, escolher um monstro ou o alvo sair de PvP soltam o alvo.
+let alvoPvp=null,proxGolpe=0,perseguindo=false,proxRota=0
+const alcancePvp=id=>({arch:7,mage:3,pyro:3,clerig:3,lance:2})[id]||1
+const distPvp=v=>Math.max(Math.abs(Math.floor(p.x/32)-Math.floor(v.rx/32)),Math.abs(Math.floor(p.y/32)-Math.floor(v.ry/32)))
+function prenderPvp(id){if(!canHit(id))return false;if(alvoPvp!==id){alvoPvp=id;target=null;auto=false;notify('Atacando '+(peers.get(id)?.nick||'jogador'))}return true}
+function soltarPvp(){if(!alvoPvp)return;alvoPvp=null;if(perseguindo){path=[];perseguindo=false}}
+function rivalPvp(){
+ if(!alvoPvp)return null
+ const v=peers.get(alvoPvp)
+ if(!v||!canHit(alvoPvp)||Salas.active()||!p||p.dead){soltarPvp();return null}
+ return v
+}
+function lutarPvp(){
+ if(!online||!p||paused)return
+ if(alvoPvp&&target&&!target.dead&&!target.fantasma)soltarPvp()
+ const v=rivalPvp();if(!v||Frontier.town(p))return
+ const d=distPvp(v),alc=alcancePvp(p.id),mao=directionInput()
+ if(d<=alc){
+  if(perseguindo){path=[];perseguindo=false}
+  if(!p.step&&!path.length)face(p,v.rx-p.x,v.ry-p.y)
+  if(!busy&&!p.step&&performance.now()>=proxGolpe){proxGolpe=performance.now()+900;command('hit',{target:alvoPvp})}
+ }else if(d<=14&&!mao.dx&&!mao.dy&&(!path.length||perseguindo)&&performance.now()>=proxRota){
+  proxRota=performance.now()+450
+  const rota=pathfind(p,{x:v.rx,y:v.ry},alc)
+  if(rota?.length){path=rota;perseguindo=true}
+ }
+}
+setInterval(lutarPvp,100)
+window.addEventListener('rp-habilidade',e=>{
+ const k=e.detail;if(!['q','e','r','f'].includes(k))return
+ const v=rivalPvp();if(!v||distPvp(v)>Math.max(3,alcancePvp(p.id))||Frontier.town(p))return
+ command('hit',{target:alvoPvp,tecla:k})
+})
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&alvoPvp){soltarPvp();notify('Alvo solto')}})
 $id('rp-hit').onclick=hit;hud.onclick=hit;$id('rp-save').onclick=()=>msg(online?'O servidor já guarda cada passo seu.':'Entre para jogar');
 const prevRespawn=$id('respawn').onclick;$id('respawn').onclick=async e=>{if(online&&self?.hp===0){try{const r=await rpc('respawn');apply(r);if(self.hp===0){notify('Aguarde 8 segundos para renascer');return}}catch(err){msg(err.message);return}}prevRespawn(e);if(online)doing('renascer').then(a=>{const d=a?.detalhe;if(d?.perdeu){const m='Morte: −'+d.perdeu.toLocaleString('pt-BR')+' de XP'+(d.bencao?' (bênção usada)':'')+(d.nivel<p.level?' · nível '+d.nivel:'');notify(m);log(m,'bad')}}).catch(()=>{})};
-cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();const twice=e.button===0&&lastTap.id===v.id&&performance.now()-lastTap.t<450;lastTap={id:v.id,t:performance.now()};chosen=v.id;display();if(twice)return peerMenuOpen(v,e);notify(v.nick+' selecionado');if(e.button===2)hit();return}
+cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Frontier.interactive(eventXY(e)))return;const o=eventXY(e);const v=[...peers.values()].filter(v=>v.hp>0&&Math.abs(v.rx-o.x)<24&&o.y>v.ry-48&&o.y<v.ry+8).sort((a,b)=>Math.abs(a.rx-o.x)-Math.abs(b.rx-o.x))[0];if(v){e.preventDefault();e.stopImmediatePropagation();const twice=e.button===0&&lastTap.id===v.id&&performance.now()-lastTap.t<450;lastTap={id:v.id,t:performance.now()};chosen=v.id;display();if(twice)return peerMenuOpen(v,e);if(!prenderPvp(v.id))notify(v.nick+' selecionado');if(e.button===2)hit();return}
  // Dois cliques em si mesmo: sair da party.
  if(e.button===0&&p&&partyState?.party_id&&Math.abs(p.x-o.x)<20&&o.y>p.y-48&&o.y<p.y+8){const twice=lastTap.id==='eu'&&performance.now()-lastTap.t<450;lastTap={id:'eu',t:performance.now()};if(twice){e.preventDefault();e.stopImmediatePropagation();peerMenuOpen(null,e)}}},true);
 // Clique duplo num jogador: menu com as ações de party.
@@ -474,7 +510,7 @@ function drawPeer({v,now}){
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
  RPFull.remote(o,v);window.RPClerig?.pose(o,v);
  // Jogador selecionado: contorno verde em volta do corpo, como o contorno dos elites (antes era um quadrado no chão).
- if(v.id===chosen&&!o.dead)Elites.contorno(ctx,o,worldTime,'#5fe07a');
+ if(v.id===alvoPvp&&!o.dead)Elites.contorno(ctx,o,worldTime,'#ff5a4a');else if(v.id===chosen&&!o.dead)Elites.contorno(ctx,o,worldTime,'#5fe07a');
  sprite(ctx,o,worldTime)
 }
 const oldRender=render;render=function(){
@@ -574,7 +610,7 @@ function worldState(r){
  }
 }
 Object.assign(window.RPWorld,{peerActors,drawPeer,doing,registerHit,mirror,room,
- updateMode,setMode,pvp:()=>!!self?.pvp,risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
+ updateMode,setMode,pvp:()=>!!self?.pvp,alvoPvp:()=>{const v=rivalPvp();return v?{id:alvoPvp,x:v.rx,y:v.ry,nick:v.nick}:null},risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,
  // Membros da party, menos eu. Quem está perto usa a posição ao vivo; os outros, a do último status.
  grupo:()=>(partyState?.party_id?partyState.members:[]).filter(m=>m.id!==self?.id).map(m=>{const v=peers.get(m.id);return {...m,perto:!!v,x:v?v.rx:m.x,y:v?v.ry:m.y}}),
@@ -600,7 +636,7 @@ skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
  return out
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
-window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;pending=[];ecoHits=[];gesture=null;lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
+window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;alvoPvp=null;pending=[];ecoHits=[];gesture=null;lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
 // Um pedido por vez. O próximo sai logo depois da resposta, no máximo a cada 120 ms.
 // Com a aba escondida o jogo segue em segundo plano (rpFundo, em game.js): os pedidos continuam, um pouco mais espaçados.
 async function pulse(){const at=performance.now();await tick();if(document.hidden&&window.rpFundo?.ativo)window.rpFundo.depois(pulse,250);else setTimeout(pulse,document.hidden?1500:Math.max(30,120-(performance.now()-at)))}

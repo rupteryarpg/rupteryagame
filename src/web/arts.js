@@ -219,7 +219,16 @@ function shout(o){
   }
  }
 
+// PvP: sem monstro ao alcance, a habilidade mira o jogador escolhido (world-online.js → alvoPvp). O "fantasma" só dá a posição
+// para a animação: hit() ignora alvos inválidos, então nenhum dano local sai dele. O dano no jogador é o servidor que decide.
+function fantasma(r){const c=center(Math.floor(r.x/TILE),Math.floor(r.y/TILE));return {...c,x:r.x,y:r.y,fantasma:true,passive:true,dead:false,hp:1,maxhp:1,cfg:{name:r.nick||'Jogador'}}}
 function cast(k){
+ const antes=target,ok=castHabilidade(k);
+ if(target?.fantasma)target=antes?.fantasma?null:antes;
+ if(ok)window.dispatchEvent(new CustomEvent('rp-habilidade',{detail:k}));
+ return ok
+}
+function castHabilidade(k){
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
  const gasto=custoMana(k,s.cost);if(p.mp<gasto){notify('Mana insuficiente');return false}
  const need=id==='monk'?k==='q'||k==='f'?3:k==='e'?4:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
@@ -227,6 +236,7 @@ function cast(k){
  const aimRange=id==="pyro"&&k==="r"?5:mago(id)||id==='arch'&&k==='e'?7:need||1;
  let m=valid(target)?target:null;
  if(!m||D(p,m)>aimRange||!sight(p,m))m=monsters.filter(v=>D(p,v)<=aimRange&&valid(v)&&sight(p,v)).sort((a,b)=>D(a,p)-D(b,p))[0]||m;
+ {const rival=window.RPWorld?.alvoPvp?.();if(rival&&(!m||D(p,m)>aimRange||!sight(p,m))){const g=fantasma(rival);if(D(p,g)<=Math.max(aimRange,need||0,3))m=g}}
  if(need&&(!m||D(p,m)>need||!sight(p,m))){notify('Escolha um alvo visível em até '+need+' SQMs');return false}
  if(k==='q'&&!need&&(!m||D(p,m)>1||!sight(p,m))){notify('Aproxime-se a 1 SQM');return false}
  const o=point(p),d=m?unit(p,m):samDirection(false),at=m?point(m):o,tone=palette[id],theta=Math.atan2(d.dy,d.dx);

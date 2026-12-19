@@ -450,6 +450,8 @@ function regiao(){
       const id = escolhePocao("mana", g.mana.id);
       if (id) manaPotion(id);
     }
+    // PvP: com um jogador preso como alvo, o auto farm só cuida das poções e não troca para monstro (world-online.js luta sozinho).
+    if (window.RPWorld?.alvoPvp?.()) return;
 
     // o jogador manda: teclado ou clique no chão pausam o auto farm até ele parar
     const dir = directionInput();

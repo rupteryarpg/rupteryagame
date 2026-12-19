@@ -399,6 +399,24 @@ caso('jogar fora: some da mochila sem ouro, em qualquer lugar; peça sai uma, lo
  r=await u.jogo('descartar',{posicao:0,item:'pocao-de-mana'});assert.equal(r.erro,'mudou','a posição não bate com o item')
  r=await u.jogo('descartar',{posicao:1,item:'pocao-de-mana',quantas:100});assert.deepEqual(r.heroi.bag,['aro-de-cobre'])
 })
+caso('PvP: golpe básico e habilidades acertam jogadores; habilidade tem recarga própria e alcance de 3 SQMs',async()=>{
+ const c=alvo('w_gargoyle'),x=await entrar('glad',{level:160}),y=await entrar('glad',{level:160})
+ await ir(x,c);await ir(y,c);y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
+ for(const u of [x,y])await u.jogo('team',{team:'red',hunt:true})
+ let r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.damage,15);assert.equal(r.hit.tecla,null)
+ await falha(x.jogo('hit',{target:y.id}),/cooldown/)
+ const forca=Number((await b.sql(`select por_alvo from ${P}cat_habilidades where heroi='glad' and tecla='f'`))[0].por_alvo)
+ r=await x.jogo('hit',{target:y.id,tecla:'f'});assert.equal(r.hit.tecla,'f');assert.equal(r.hit.damage,Math.round(16*Math.min(2.5,Math.max(1,forca)))-1,'habilidade não espera o golpe básico')
+ await falha(x.jogo('hit',{target:y.id,tecla:'f'}),/cooldown/)
+ await falha(x.jogo('hit',{target:y.id,tecla:'z'}),/invalid_skill/)
+ // a 3 SQMs: habilidade alcança, golpe básico do Knight não
+ y.x+=64;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
+ await b.sql(`update ${P}players set last_hit=last_hit-interval '2 seconds' where user_id=$1`,[x.id])
+ await falha(x.jogo('hit',{target:y.id}),/out_of_range/)
+ r=await x.jogo('hit',{target:y.id,tecla:'q'});assert.equal(r.hit.tecla,'q')
+ y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
+ await falha(x.jogo('hit',{target:y.id,tecla:'e'}),/out_of_range/)
+})
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f
  const r=(await b.sql(`select avg((p.premio->>'ouro')::numeric) ouro,avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is not null)) then 1 else 0 end) equip,
