@@ -6,13 +6,13 @@
 const by=id=>document.getElementById(id),body=document.body;
 const P=()=>{try{return p}catch{return null}},pronto=()=>{try{return !!ready}catch{return false}};
 const SAVE='rp-consumiveis-v1';
-const OPCOES=['pocoes','pocao-de-vida','pocao-de-mana','antidoto-verde'];
+const OPCOES=['pocoes','pocao-de-vida-media','pocao-de-vida-grande','pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande','antidoto-verde'];
 let slots=['pocoes','pocao-de-mana'];
 try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(Array.isArray(s)&&s.length===2&&s.every(v=>OPCOES.includes(v)))slots=s}catch{}
 const arm=()=>{try{return Armory}catch{return null}};
 const item=id=>arm()?.book?.get(id==='pocoes'?'pocao-de-vida':id);
-const nome=id=>id==='pocoes'?'Poção de cura':item(id)?.name||id;
-const texto=id=>id==='pocoes'?'Cura até 65 de vida.':id==='pocao-de-mana'?'Recupera '+(item(id)?.values?.refill||45)+' de mana.':id==='pocao-de-vida'?'Recupera '+(item(id)?.values?.heal||60)+' de vida.':'Protege contra veneno por 12 s.';
+const nome=id=>id==='pocoes'?'Poção de vida pequena':item(id)?.name||id;
+const texto=id=>{if(id==='pocoes')return 'Cura até 65 de vida.';const v=item(id)?.values||{},lv=item(id)?.level>1?' Nível '+item(id).level+'.':'';return v.refill?'Recupera '+v.refill+' de mana.'+lv:v.heal?'Recupera '+v.heal+' de vida.'+lv:'Protege contra veneno por 12 s.'};
 const quantos=id=>{if(!P())return 0;if(id==='pocoes')return p.pots||0;const bag=window.rupteryaRPG?.bag?.()||[];return bag.filter(v=>v===id).length};
 function desenho(id){
  if(arm()?.icon&&item(id)){const i=arm().icon(item(id));i.classList.add('rp-cons-icon');return i}
@@ -52,8 +52,14 @@ let ocupado=false;
 function aviso(t,c='#d9cfb4'){if(P()&&typeof float==='function')float(p.x,p.y-48,t,c)}
 async function usar(n){
  if(!P()||!pronto()||p.dead||ocupado)return;const id=slots[n];
- if(id==='pocoes'){if(p.pots<=0)return aviso('Sem poções');if(p.hp>=p.maxhp)return aviso('Vida cheia');potion();updateUI();return}
+ if(id==='pocoes'){if(p.pots<=0)return aviso('Sem poções');if(p.hp>=p.maxhp)return aviso('Vida cheia');potion('pocoes');updateUI();return}
  const bag=window.rupteryaRPG?.bag?.()||[],k=bag.indexOf(id);if(k<0)return aviso('Sem '+nome(id));
+ const v=item(id)?.values||{};
+ if(v.heal||v.refill){
+  if(v.heal&&p.hp>=p.maxhp)return aviso('Vida cheia');if(v.refill&&p.mp>=p.maxmp)return aviso('Mana cheia');
+  if((item(id).level||1)>p.level)return aviso('Nível '+item(id).level);
+  bolsaPocao(id);return
+ }
  ocupado=true;try{let m=window.rupteryaRPG.change('use',k);if(m?.then)m=await m;if(m&&!/usada/.test(m))aviso(m.replace(/\.$/,''));}finally{ocupado=false;updateUI()}
 }
 const rot=n=>window.RPTeclas?RPTeclas.rotulo(n?'cons2':'cons1'):(n?'2':'1');

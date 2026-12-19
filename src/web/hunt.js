@@ -93,9 +93,9 @@
     return r;
   }
   const _potion = potion;
-  potion = function () {
+  potion = function (id) {
     const n0 = p ? p.pots : 0;
-    medirCura(() => _potion());
+    medirCura(() => _potion(id));
     if (p && p.pots < n0) {S.pocoes++;S.gastoPocoes+=5}
   };
   const _skill = skill;
@@ -139,6 +139,15 @@
     const opcoes=ESTILOS[familia()],e=escolhas[p.id]||{},tipo=opcoes[e.tipo]?e.tipo:Object.keys(opcoes)[0];
     return {tipo,juntar:Math.max(1,Math.min(MAX_JUNTAR,Math.floor(+e.juntar)||3)),nome:opcoes[tipo][0],opcoes}
   }
+  // Farm manager: em que % de vida e de mana o auto farm bebe poção, e qual tamanho prefere (0 = auto: a maior que o nível deixa).
+  // A mesma escolha vale para a tecla H e para a mana pela poção da barra. Se o tamanho escolhido acabar, usa a que tiver.
+  const TAMANHOS=['Auto','Pequena','Média','Grande'],PADRAO={vida:40,mana:20};
+  function gestor(){
+    const e=escolhas[p.id]||{},um=t=>{const pct=Number.isFinite(+e[t+'Pct'])?Math.max(0,Math.min(90,Math.round(+e[t+'Pct']/5)*5)):PADRAO[t],tam=Math.max(0,Math.min(3,Math.floor(+e[t+'Tam'])||0));
+      return {pct,tam,id:tam?POCOES[t][tam-1]:null}};
+    return {vida:um('vida'),mana:um('mana')}
+  }
+  window.RPFarm={pocao:t=>p?gestor()[t].id:null,gestor:()=>p?gestor():null};
   function escolher(novo){
     escolhas[p.id]={...escolhas[p.id],...novo};F.fase='';
     try{localStorage.setItem(guarda,JSON.stringify(escolhas))}catch{}
@@ -252,7 +261,7 @@ function regiao(){
   const id=p.id,d=tileDistance(p,m),many=vizinhos(m,2)>=2;
   const forte=m.hp>baseDamage()*6,fugir=d<=1&&m.aggro&&p.hp<p.maxhp*.55;
   const options={monk:[['r',vizinhos(p,1)>=3],['f',d<=3&&(forte||many)],['e',d>1&&d<=4],['q',d<=3]],mage:[['e',fugir],['f',d<=7&&(vizinhos(m,3)>=2||forte)],['r',d<=7&&(many||forte)],['q',d<=7]],pyro:[['e',fugir],['f',d<=7&&(many||forte)],['r',d<=5&&(vizinhos(p,5)>=2||forte)],['q',d<=7]],clerig:[['f',p.hp<p.maxhp*(vizinhos(p,2)>=4?.6:.42)],['e',p.hp<p.maxhp*.7],['r',d<=2&&vizinhos(p,2)>=2],['q',d<=7]],glad:[['r',d>1&&d<=4],['e',many&&d<=4],['f',many&&d<=2],['q',d===1]],cent:[['e',many&&d<=4],['f',many&&d<=4],['r',d===1&&p.hp<p.maxhp*.6],['q',d===1]],arch:[['e',many&&d<=7],['f',many&&d<=7],['r',many&&d<=6],['q',d<=7]],dwarf:[['r',p.hp<p.maxhp*.7||vizinhos(p,1)>=4],['f',vizinhos(p,3)>=3],['e',d>1&&d<=5],['q',d<=1]],sam:[['f',many&&d<=3],['r',many&&d<=5],['q',d<=2]]};
-  for(const [key,use] of options[id]){const s=RPCombat.book[id][key];if(use&&!window.RPNivel?.trancada(key)&&p.mp>=s.cost&&worldTime>=(p.cd[key]||0)){F.proxSkill=worldTime+.48;skill(key);break}}
+  for(const [key,use] of options[id]){const s=RPCombat.book[id][key];if(use&&!window.RPNivel?.trancada(key)&&p.mp>=custoMana(key,s.cost)&&worldTime>=(p.cd[key]||0)){F.proxSkill=worldTime+.48;skill(key);break}}
   return
  }
     if (worldTime < F.proxSkill || !m || m.dead||m.cfg.front&&(!Frontier.locate(p)||!Frontier.sight(p,m))) return;
@@ -429,15 +438,17 @@ function regiao(){
     F.tempoAtivo = (F.tempoAtivo || 0) + dt;
     S.tempoFarm += dt;
 
-    // cura
-    if (p.hp < p.maxhp * 0.4 && p.pots > 0 && worldTime >= F.proxPocao) {
+    // poções, pelo Farm manager (Y): % de vida e de mana e o tamanho preferido
+    const g = gestor();
+    if (g.vida.pct > 0 && p.hp < p.maxhp * g.vida.pct / 100 && worldTime >= F.proxPocao) {
       F.proxPocao = worldTime + 1;
-      potion();
+      const id = escolhePocao("vida", g.vida.id);
+      if (id) potion(id);
     }
-    // mana: uma Poção de Mana da mochila quando a mana fica baixa
-    if (p.mp < p.maxmp * 0.2 && worldTime >= (F.proxMana || 0) && (window.rupteryaRPG?.bag?.() || []).includes("pocao-de-mana")) {
-      F.proxMana = worldTime + 2;
-      manaPotion();
+    if (g.mana.pct > 0 && p.mp < p.maxmp * g.mana.pct / 100 && worldTime >= (F.proxMana || 0)) {
+      F.proxMana = worldTime + 1;
+      const id = escolhePocao("mana", g.mana.id);
+      if (id) manaPotion(id);
     }
 
     // o jogador manda: teclado ou clique no chão pausam o auto farm até ele parar
@@ -560,7 +571,7 @@ function regiao(){
 #rp-hunt-mobs .rw span{color:#d8ccb0}
 #rp-hunt-mobs .vazio{color:#7d877b;padding:2px 0}
 #rp-hunt-farm{margin-top:7px;padding:4px 6px;border:1px solid #3b4a3c;background:#141a15;color:#a9dcb3;min-height:20px}
-#rp-estilo{position:fixed;right:12px;bottom:118px;z-index:60;width:250px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 70px);overflow:auto;background:#1b1f1b;border:2px solid #8b7347;box-shadow:inset 0 0 0 2px #101511,2px 4px 8px #000b;color:#e2d6b8;font:12px monospace}
+#rp-estilo{position:fixed;right:12px;bottom:118px;z-index:60;width:272px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 70px);overflow:auto;background:#1b1f1b;border:2px solid #8b7347;box-shadow:inset 0 0 0 2px #101511,2px 4px 8px #000b;color:#e2d6b8;font:12px monospace}
 #rp-estilo[hidden],#rp-estilo .qt[hidden]{display:none}
 #rp-estilo header{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 9px;background:#2c2a20;border-bottom:1px solid #6d5b39}
 #rp-estilo header b{color:#f0cf86;letter-spacing:1px}
@@ -572,6 +583,12 @@ function regiao(){
 #rp-estilo small{color:#a9b2a4;font-size:11px}
 #rp-estilo .qt{display:flex;align-items:center;gap:8px;padding:0 8px 8px}
 #rp-estilo .qt span{flex:1;color:#a9b2a4}#rp-estilo .qt b{min-width:82px;text-align:center}
+#rp-estilo h5{margin:0;padding:8px 9px 0;color:#f0cf86;font:bold 11px monospace;letter-spacing:1px;text-transform:uppercase}
+#rp-estilo .pc{border-top:1px solid #6d5b39;margin-top:2px;padding-bottom:8px}
+#rp-estilo .pc .qt{padding:6px 8px 4px}#rp-estilo .pc .qt b{min-width:96px;font-size:11px}
+#rp-estilo .tm{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 8px 4px}#rp-estilo .tm button{min-width:0;font-size:11px;padding:0 2px}
+#rp-estilo .tm button[aria-pressed=true]{background:#24402a;border-color:#7fd88f;color:#d6ffdc}
+#rp-estilo .pc-nota{display:block;padding:4px 9px 0}
 @media(max-width:670px){#rp-hunt{top:48px;left:6px;width:220px;font-size:10px;max-height:calc(100dvh - 60px);overflow:auto}.rp-hunt-btn{min-height:32px;font-size:10px;padding:4px 6px}#rp-farm-badge{left:6px;bottom:6px;font-size:9px}}
 `;
   document.head.append(css);
@@ -588,16 +605,44 @@ function regiao(){
   btnHunt.title = "Analisador de hunt (tecla J)";
   btnHunt.setAttribute("aria-expanded", "false");
   const btnEstilo=document.createElement('button');
-  btnEstilo.className='rp-hunt-btn';btnEstilo.id='rp-farm-estilo';btnEstilo.title='Como o auto farm caça (tecla Y)';btnEstilo.setAttribute('aria-expanded','false');
+  btnEstilo.className='rp-hunt-btn';btnEstilo.id='rp-farm-estilo';btnEstilo.title='Farm manager: estilo de caça e poções (tecla Y)';btnEstilo.setAttribute('aria-expanded','false');
   if (coins) coins.append(btnFarm, btnEstilo, btnHunt);
-  const janela=document.createElement('section');janela.id='rp-estilo';janela.hidden=true;janela.setAttribute('role','dialog');janela.setAttribute('aria-label','Estilo de caça');
-  janela.innerHTML='<header><b>ESTILO DE CAÇA</b><button type="button" aria-label="Fechar">×</button></header><div class="op"></div><div class="qt"><span>Juntar até</span><button type="button" aria-label="Menos">−</button><b aria-live="polite"></b><button type="button" aria-label="Mais">+</button></div>';
+  const janela=document.createElement('section');janela.id='rp-estilo';janela.hidden=true;janela.setAttribute('role','dialog');janela.setAttribute('aria-label','Farm manager');
+  janela.innerHTML='<header><b>FARM MANAGER</b><button type="button" aria-label="Fechar">×</button></header><h5>Estilo de caça</h5><div class="op"></div><div class="qt"><span>Juntar até</span><button type="button" aria-label="Menos">−</button><b aria-live="polite"></b><button type="button" aria-label="Mais">+</button></div>';
   document.body.append(janela);
   const [fechar,menos,mais]=janela.querySelectorAll('button'),opcoesEl=janela.querySelector('.op'),numero=janela.querySelector('.qt b');
+  // Poções: para vida e mana, a % que dispara e o tamanho.
+  const pocoesEl=document.createElement('div');pocoesEl.className='pc';janela.append(pocoesEl);
+  function pintarPocoes(){
+    const g=gestor(),blocos=[];
+    for(const [t,rotulo] of [['vida','Poção de vida'],['mana','Poção de mana']]){
+      const c=g[t],box=document.createElement('div');box.className='pc-'+t;
+      const h=document.createElement('h5');h.textContent=rotulo;
+      const linha=document.createElement('div');linha.className='qt';
+      const txt=document.createElement('span');txt.textContent=c.pct?'Beber abaixo de':'Desligada';
+      const m=document.createElement('button'),n=document.createElement('b'),x=document.createElement('button');
+      m.type=x.type='button';m.textContent='−';x.textContent='+';m.setAttribute('aria-label','Menos');x.setAttribute('aria-label','Mais');
+      n.textContent=c.pct?c.pct+'% '+(t==='vida'?'de vida':'de mana'):'—';n.setAttribute('aria-live','polite');
+      m.disabled=c.pct<=0;x.disabled=c.pct>=90;
+      m.onclick=()=>{escolher({[t+'Pct']:c.pct-5});pintarPocoes()};x.onclick=()=>{escolher({[t+'Pct']:c.pct+5});pintarPocoes()};
+      linha.append(txt,m,n,x);
+      const tam=document.createElement('div');tam.className='tm';
+      TAMANHOS.forEach((nome,k)=>{
+        const b=document.createElement('button');b.type='button';b.textContent=nome;b.setAttribute('aria-pressed',String(c.tam===k));
+        if(k){const id=POCOES[t][k-1],lv=fichaPocao(id)?.level||1;if(lv>p.level){b.disabled=true;b.title='Nível '+lv}else b.title=(id==='pocoes'?p.pots:(window.rupteryaRPG?.bag?.()||[]).filter(v=>v===id).length)+' na mochila'}
+        else b.title='A maior que o seu nível deixa usar';
+        b.onclick=()=>{escolher({[t+'Tam']:k});pintarPocoes()};tam.append(b)
+      });
+      box.append(h,linha,tam);blocos.push(box)
+    }
+    const nota=document.createElement('small');nota.className='pc-nota';nota.textContent='Vale também para a tecla H. Se o tamanho escolhido acabar, usa a que tiver.';
+    pocoesEl.replaceChildren(...blocos,nota)
+  }
   function pintarEstilo(){
     if(!p)return;const e=estilo();
-    setTxt(btnEstilo,'Estilo: '+e.nome+(e.tipo==='kite'||e.tipo==='box'?' '+e.juntar:'')+' (Y)');
+    setTxt(btnEstilo,'Farm: '+e.nome+(e.tipo==='kite'||e.tipo==='box'?' '+e.juntar:'')+' (Y)');
     if(janela.hidden)return;
+    pintarPocoes();
     const chave=p.id+e.tipo;if(opcoesEl.dataset.k!==chave){opcoesEl.dataset.k=chave;opcoesEl.replaceChildren(...Object.entries(e.opcoes).map(([tipo,[nome,texto]])=>{
       const b=document.createElement('button'),t=document.createElement('strong'),d=document.createElement('small');b.type='button';t.textContent=nome;d.textContent=texto;b.append(t,d);
       b.setAttribute('aria-pressed',String(tipo===e.tipo));b.onclick=()=>{escolher({tipo});pintarEstilo()};return b}))}

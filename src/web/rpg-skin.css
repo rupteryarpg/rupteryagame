@@ -61,7 +61,7 @@ html body #vt #vt-close:hover,html body #rp-mercado #mk-x:hover,html body #ol-gu
 html body #vt button:disabled,html body #rp-mercado button:disabled,html body #ol-guide button:disabled,html body #kt-encanto button:disabled,html body #kt .rw-window button:disabled:not(.rw-grip):not([class*="slot"]):not([class*="cell"]){border-image-source:var(--rk-bt-off);color:#a89a8c;text-shadow:0 2px 0 #231a18;opacity:1;cursor:default}
 html body #vt button .rk-moeda,html body #rp-mercado button .rk-moeda{margin:-2px 0 -4px 5px}
 /* aba ou escolha marcada: botão afundado e dourado */
-html body #rp-mercado nav button[aria-pressed=true],html body #ol-guide button[aria-pressed=true],html body #rp-estilo .op button[aria-pressed=true],html body #rp-estilo .op button.on{border-image-source:var(--rk-bt-ouro-ap);color:#3a2410;text-shadow:0 1px 0 #ffe9a0;background:none;box-shadow:none;padding-top:3px;padding-bottom:0}
+html body #rp-mercado nav button[aria-pressed=true],html body #ol-guide button[aria-pressed=true],html body #rp-estilo .op button[aria-pressed=true],html body #rp-estilo .tm button[aria-pressed=true],html body #rp-estilo .op button.on{border-image-source:var(--rk-bt-ouro-ap);color:#3a2410;text-shadow:0 1px 0 #ffe9a0;background:none;box-shadow:none;padding-top:3px;padding-bottom:0}
 
 /* ---------- linhas de item (lojas e mercado) ---------- */
 html body #vt-rows,html body #mk-l{display:grid;gap:6px;align-content:start;padding:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#97593e #1a0c0a}
@@ -267,3 +267,14 @@ html body #kt #kt-gear .rw-hint{color:#a8a8a8}
 /* quantidade de um lote, no canto da casa (como no Tibia) */
 html body #kt .rw-cell{position:relative}
 html body #kt .rw-qtd{position:absolute;right:2px;bottom:0;font:400 16px/14px Jersey,monospace;color:#f4f4f4;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000;pointer-events:none;z-index:2}
+
+/* Jogar fora: botão vermelho (madeira rubra do kit); no segundo toque (confirmar) acende. */
+html body #kt .rw-acts button.rw-fora{border-image-source:var(--rk-bt-rubro)!important;color:#ffe2d6!important}
+html body #kt .rw-acts button.rw-fora:hover,html body #kt .rw-acts button.rw-fora[data-ok]{border-image-source:var(--rk-bt-rubro-luz)!important;color:#fff!important}
+
+/* Alquimista: compra de 1 e de 10 empilhadas, para o nome da poção caber. */
+html body #vt .vt-row:has(.rk-par){min-height:90px}
+html body #vt .vt-row .rk-par{display:grid;gap:3px;flex:none;min-width:108px}
+html body #vt .vt-row .rk-par button{min-height:0;height:36px;border-width:7px;padding:0 4px;font-size:17px;white-space:nowrap}
+html body #rp-estilo h5{color:#ffd98a;text-shadow:0 2px 0 #1a0c0a}
+html body #rp-estilo .tm button:disabled{opacity:.45}

@@ -57,9 +57,9 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
   const o=await p.evaluate(id=>{const b=Frontier.hosts.find(h=>h.id===id).building;place(p,b.x,b.y+2);updateCamera(0,true);const r=cv.getBoundingClientRect();return {x:r.left+(b.x*32+16-camera.drawX)/viewport.width*r.width,y:r.top+(b.y*32-20-camera.drawY)/viewport.height*r.height}},id)
   await p.mouse.click(o.x,o.y);await p.waitForSelector('#vt:not([hidden])')
  }
- const linha=async(nome)=>{await p.locator('#vt .vt-row',{hasText:nome}).first().locator('button').click();await p.waitForTimeout(350);return p.textContent('#vt-msg')}
+ const linha=async(nome)=>{await p.locator('#vt .vt-row',{hasText:nome}).first().locator('button').first().click();await p.waitForTimeout(350);return p.textContent('#vt-msg')}
  await loja('w_alchemist');assert.match(await linha('5 poções de vida'),/−22 ouro/);await igual()
- assert.match(await linha('Poção de mana'),/Poção de mana na mochila/);await igual()
+ assert.match(await linha('Poção de Mana Pequena'),/Poção de Mana Pequena na mochila/);await igual()
  await p.click('#vt-close');await loja('w_enchanter');assert.match(await linha('Amuleto'),/na mochila/);await igual()
  await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold;assert.match(await linha(/Ferro ritual/i),/Venda de Ferro ritual/i);assert((await tela()).gold>ouro);await igual()
  await p.click('#vt-close');const g=(await tela()).gold

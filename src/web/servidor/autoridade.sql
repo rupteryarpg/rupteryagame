@@ -288,7 +288,7 @@ create or replace function rp_pixel_private.registrar_usos(inout st jsonb,heroi 
 language plpgsql volatile set search_path to '' as $$
 declare u jsonb; k text; h rp_pixel_private.cat_habilidades%rowtype; agora numeric:=extract(epoch from clock_timestamp()); tc numeric; pronto numeric; espera numeric; forca numeric;
   mp numeric; maximo numeric:=(f->>'mp')::numeric; cd jsonb:=coalesce(st->'cd','{}'); soma numeric:=coalesce((st->>'soma')::numeric,0); piso numeric:=coalesce((st->>'piso')::numeric,0);
-  hist jsonb:=coalesce(st->'hist','[]'); x jsonb; novo jsonb:='[]';
+  hist jsonb:=coalesce(st->'hist','[]'); x jsonb; novo jsonb:='[]'; custo numeric;
 begin
   recusas:='[]';
   mp:=least(maximo,coalesce((st->>'mp')::numeric,maximo)+greatest(0,least(30,passou))*(f->>'regen')::numeric);
@@ -298,6 +298,8 @@ begin
     if not found then continue; end if;
     tc:=agora-least(4,greatest(0,coalesce((u->>1)::numeric,0)/1000));
     pronto:=coalesce((cd->>k)::numeric,0);espera:=h.recarga;forca:=h.por_alvo;
+    -- Custo de mana: o da ficha mais uma parte da mana máxima (Q 2%, E 3%, R 4%, F 5%). Mesma conta de custoMana() em arts.js.
+    custo:=h.custo+case when h.custo>0 then round(maximo*case k when 'q' then .02 when 'e' then .03 when 'r' then .04 when 'f' then .05 else 0 end) else 0 end;
     if k='a' then
       espera:=(f->>'ritmo')::numeric;
       if heroi='viking' then
@@ -307,8 +309,8 @@ begin
       espera:=espera*.95;
     end if;
     -- Folga para a variação da rede. O próximo uso conta do horário certo, então a folga não acumula.
-    if tc<pronto-(case when k='a' then .6 else .4 end) or mp+6+maximo*.08<h.custo then recusas:=recusas||to_jsonb(k);continue; end if;
-    mp:=greatest(0,mp-h.custo);
+    if tc<pronto-(case when k='a' then .6 else .4 end) or mp+6+maximo*.08<custo then recusas:=recusas||to_jsonb(k);continue; end if;
+    mp:=greatest(0,mp-custo);
     cd:=cd||jsonb_build_object(k,round(greatest(tc,pronto)+espera,3));
     if heroi='viking' then
       if k='q' then st:=st||jsonb_build_object('runa',tc+30.5); elsif k='e' then st:=st||jsonb_build_object('frenesi',tc+6.5); elsif k='f' then st:=st||jsonb_build_object('furia',tc+30.5); end if;
@@ -577,7 +579,7 @@ begin
   na_vila:=a.user_id is not null and a.y<1536;
   b:=rp_pixel_private.abrir_bolsa(c,ch,(c->>'level')::int);
   n:=(payload->>'posicao')::int;
-  if op in('equipar','vender','usar') then
+  if op in('equipar','vender','usar','descartar') then
     x:=b->'bolsa'->n;
     select * into i from rp_pixel_private.cat_itens where id=x->>0;
     if n is null or n<0 or i.id is null or i.id is distinct from payload->>'item' then erro:='mudou'; end if;
@@ -625,16 +627,24 @@ begin
     end if;
   elsif op='comprar' then
     select * into i from rp_pixel_private.cat_itens where id=payload->>'item' and loja is not null;
-    if not found then erro:='nao_vende';
-    elsif i.loja='encantadora' and (c->>'level')::int<i.nivel then erro:='nivel_baixo';
-    elsif (c->>'gold')::bigint<i.preco then erro:='sem_ouro';
-    elsif rp_pixel_private.cheia(rp_pixel_private.ids(b->'bolsa'),i.id,(f->>'espacos')::int) then erro:='cheia';
-    else b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(i.id,null)));
-      c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-i.preco);detalhe:=jsonb_build_object('item',i.id,'custo',i.preco);
+    -- Consumível sai em quantidade (até 100 de uma vez); o resto, um por compra.
+    n:=case when i.grupo='Consumíveis' then rp_pixel_private.inteiro(payload->>'quantas',1,100,1) else 1 end;
+    if i.id is null then erro:='nao_vende';
+    elsif (i.loja='encantadora' or i.grupo='Consumíveis') and (c->>'level')::int<i.nivel then erro:='nivel_baixo';
+    elsif (c->>'gold')::bigint<i.preco*n then erro:='sem_ouro';
+    elsif rp_pixel_private.ocupa(rp_pixel_private.ids(b->'bolsa')||(select jsonb_agg(to_jsonb(i.id)) from generate_series(1,n)))>(f->>'espacos')::int then erro:='cheia';
+    else b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||(select jsonb_agg(jsonb_build_array(i.id,null)) from generate_series(1,n)));
+      c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-i.preco*n);detalhe:=jsonb_build_object('item',i.id,'custo',i.preco*n,'quantas',n);
     end if;
   elsif op='vender' then
     b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n);
     c:=c||jsonb_build_object('gold',least(1000000000,(c->>'gold')::bigint+i.venda));detalhe:=jsonb_build_object('item',i.id,'ganho',i.venda);
+  elsif op='descartar' then
+    -- Jogar fora: some da mochila sem render ouro. Peça vestível sai uma por vez; num lote, até `quantas` unidades iguais.
+    golpe:=case when i.slot is null then rp_pixel_private.inteiro(payload->>'quantas',1,100,1) else 1 end;
+    detalhe:=jsonb_build_object('item',i.id,'quantas',least(golpe,(select count(*) from jsonb_array_elements(b->'bolsa') e where e.value->>0=i.id)));
+    b:=jsonb_set(b,'{bolsa}',(select coalesce(jsonb_agg(v.value order by v.o),'[]') from (select e.value,e.o,row_number() over(partition by e.value->>0=i.id order by e.o-1=n desc,e.o) r
+      from jsonb_array_elements(b->'bolsa') with ordinality e(value,o)) v where not (v.value->>0=i.id and v.r<=golpe)));
   elsif op='vender_espolio' then
     -- Casa de Caça: compra de uma vez todo o espólio da mochila (o que não se veste, não é consumível nem Ferro Ritual).
     select coalesce(sum(t.venda),0),count(*) into golpe,n from jsonb_array_elements(b->'bolsa') e join rp_pixel_private.cat_itens t on t.id=e.value->>0
@@ -645,7 +655,8 @@ begin
       c:=c||jsonb_build_object('gold',least(1000000000,(c->>'gold')::bigint+golpe));detalhe:=jsonb_build_object('itens',n,'ganho',golpe);
     end if;
   elsif op='usar' then
-    if i.grupo is distinct from 'Consumíveis' then erro:='nao_consumivel'; else
+    if i.grupo is distinct from 'Consumíveis' then erro:='nao_consumivel';
+    elsif (c->>'level')::int<i.nivel then erro:='nivel_baixo'; else
       b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n);detalhe:=jsonb_build_object('item',i.id);
       if i.mana>0 then st:=st||jsonb_build_object('mp',least((f->>'mp')::numeric,(st->>'mp')::numeric+i.mana)); end if;
     end if;

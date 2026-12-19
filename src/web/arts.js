@@ -55,6 +55,11 @@ const book={
  r:S('Machado arremessado',35,10,'Arremessa o machado em linha reta e o recupera.','240% de dano · até 5 SQMs','hammer'),
  f:S('Fúria do Berserker',0,50,'Passiva ao cair para 50% de vida ou menos. Dura 30 s e provoca sangramento nos ataques básicos.','+35% de velocidade de ataque · 12% de roubo de vida','cry')}
 };
+// Custo de mana: o da ficha mais uma parte da mana máxima (Q 2%, E 3%, R 4%, F 5%). Nos níveis altos a mana sobrava;
+// assim o gasto cresce junto com a mana e as poções de mana entram na caçada. O servidor faz a mesma conta (registrar_usos).
+const PARTE_DA_MANA={q:.02,e:.03,r:.04,f:.05};
+function custoMana(k,base){return base>0?base+Math.round(((typeof p!=='undefined'&&p)?p.maxmp:0)*(PARTE_DA_MANA[k]||0)):0}
+window.custoMana=custoMana;
 const custom=id=>['glad','cent','arch','dwarf','sam','clerig','mage','pyro','monk'].includes(id),mago=id=>id==='mage'||id==='pyro',point=o=>center(o.gx,o.gy),D=tileDistance;
 const unit=(a,b)=>dir8(b.gx-a.gx,b.gy-a.gy);
 function clear(a,b){
@@ -216,7 +221,7 @@ function shout(o){
 
 function cast(k){
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
- if(p.mp<s.cost){notify('Mana insuficiente');return false}
+ const gasto=custoMana(k,s.cost);if(p.mp<gasto){notify('Mana insuficiente');return false}
  const need=id==='monk'?k==='q'||k==='f'?3:k==='e'?4:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
  const sight=clear;
  const aimRange=id==="pyro"&&k==="r"?5:mago(id)||id==='arch'&&k==='e'?7:need||1;
@@ -225,7 +230,7 @@ function cast(k){
  if(need&&(!m||D(p,m)>need||!sight(p,m))){notify('Escolha um alvo visível em até '+need+' SQMs');return false}
  if(k==='q'&&!need&&(!m||D(p,m)>1||!sight(p,m))){notify('Aproxime-se a 1 SQM');return false}
  const o=point(p),d=m?unit(p,m):samDirection(false),at=m?point(m):o,tone=palette[id],theta=Math.atan2(d.dy,d.dx);
- p.mp-=s.cost;p.cd[k]=worldTime+s.cd;
+ p.mp-=gasto;p.cd[k]=worldTime+s.cd;
  if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
  if(id==='clerig'){RPClerig.cast(k,m);log(s.name+' utilizada.','good');return true}
  if(mago(id)){const v=m&&D(p,m)<=aimRange?unit(p,m):null;RPMagos.cast(k,m,v&&(v.dx||v.dy)?v:p.facing&&(p.facing.dx||p.facing.dy)?p.facing:{dx:p.flip?-1:1,dy:0});log(s.name+' utilizada.','good');return true}

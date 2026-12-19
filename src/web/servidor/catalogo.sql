@@ -375,7 +375,11 @@ pernas-trovao-de-skaldheim|legs|170|46||k|5||10400||||||{"def":48,"mdef":21,"res
 perola-da-enseada||1|20||k|1||170||||||
 pluma-de-fenix||1|20||k|3||700||||||
 po-ardente||1|20||k|0||14||||||
-pocao-de-mana||1|20||kc|0|c|30||45||||
+pocao-de-mana-grande||70|20||kc|0|c|100||350||||
+pocao-de-mana-media||30|20||kc|0|c|50||150||||
+pocao-de-mana||1|20||kc|0|c|20||45||||
+pocao-de-vida-grande||70|20||kc|0|c|80||||||
+pocao-de-vida-media||30|20||kc|0|c|35||||||
 pocao-de-vida||1|20||kc|0|c|30||||||
 portao-de-cobre|offhand|35|24|1|k|2||864|||w_minotaur|0.15||{"def":13,"mdef":4}
 presa-rubra||1|20||k|2||0||||||

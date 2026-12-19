@@ -72,14 +72,24 @@ Object.assign(data.mobs,{
    bag=checked.bag.map(id=>Armory.book.get(id));recalc();lastDraw="";drawBag();drawSlots();drawStats(true);return true
  }
  // Online, o servidor decide. Aqui só vai o pedido e volta a mensagem.
- const orders={equip:'equipar',remove:'retirar',quick:'auto_equipar',upgrade:'forjar',use:'usar',buy:'comprar'};
- async function request(op,key){
-   const i=op==='equip'||op==='use'?bag[key]:op==='buy'?byId[key]||Armory.book.get(key):gear[key];
+ const orders={equip:'equipar',remove:'retirar',quick:'auto_equipar',upgrade:'forjar',use:'usar',buy:'comprar',discard:'descartar'};
+ // Poção: nível mínimo e 1 s entre doses do mesmo tipo (vida ou mana), como no Tibia. A tecla H e o auto farm passam por aqui também.
+ function pocaoBarrada(i){
+   if(!i||i.group!=='Consumíveis')return '';
+   if((i.level||1)>p.level)return 'Nível '+i.level+' para usar '+i.name+'.';
+   const tipo=i.values?.heal?'vida':i.values?.refill?'mana':'';
+   if(tipo&&worldTime<(p.pocaoAte?.[tipo]||0))return 'Aguarde a poção anterior.';
+   return ''
+ }
+ function marcaPocao(i){const tipo=i.values?.heal?'vida':i.values?.refill?'mana':'';if(tipo){p.pocaoAte??={};p.pocaoAte[tipo]=worldTime+1}}
+ async function request(op,key,quantas=1){
+   const i=op==='equip'||op==='use'||op==='discard'?bag[key]:op==='buy'?byId[key]||Armory.book.get(key):gear[key];
    if(!orders[op]||op!=='quick'&&!i)return 'A mochila mudou. Confira os itens.';
    if(op==='use'&&i.values?.heal&&p.hp>=p.maxhp)return 'Vida cheia.';
    if(op==='use'&&i.values?.refill&&p.mp>=p.maxmp)return 'Mana cheia.';
+   if(op==='use'){const b=pocaoBarrada(i);if(b)return b;marcaPocao(i)}
    let r;
-   try{r=await window.RPWorld.doing(orders[op],{item:i?.starBase||i?.id,...(Number.isInteger(key)?{posicao:key,...(op==='equip'&&Armory.aim?.()?{slot:Armory.aim()}:{})}:{slot:key})})}catch{return 'Sem resposta do servidor. Tente de novo.'}
+   try{r=await window.RPWorld.doing(orders[op],{item:i?.starBase||i?.id,...(op==='discard'||op==='buy'?{quantas}:{}),...(Number.isInteger(key)?{posicao:key,...(op==='equip'&&Armory.aim?.()?{slot:Armory.aim()}:{})}:{slot:key})})}catch{return 'Sem resposta do servidor. Tente de novo.'}
    if(r.erro)return Armory.problem(r.erro);
    if(op==='upgrade'&&r.detalhe?.falhou)return 'A forja falhou · o ouro e o ferro foram gastos e a peça continua como estava.';
    if(op==='use'){
@@ -88,6 +98,8 @@ Object.assign(data.mobs,{
      if(i.values.cure){p.cleanUntil=worldTime+12;return 'Proteção contra veneno por 12 s.'}
      return i.name+' usada.'
    }
+   if(op==='discard'){const n=r.detalhe?.quantas||1;return n>1?n+' × '+i.name+' jogados fora.':i.name+' jogado fora.'}
+   if(op==='buy'&&(r.detalhe?.quantas||1)>1)return r.detalhe.quantas+' × '+i.name+' na mochila.';
    const made=Armory.book.get(r.detalhe?.item);
    return op==='equip'?'Equipado · '+i.name:op==='remove'?'Item devolvido à mochila.':op==='buy'?i.name+' na mochila.':op==='upgrade'?'Forja · '+made.name:r.detalhe.pecas===1?'1 peça equipada.':r.detalhe.pecas+' peças equipadas.'
  }
@@ -112,7 +124,7 @@ Object.assign(data.mobs,{
    if(!force&&kit===lastKit&&lastOwner===p){updateUI();return}
    lastKit=kit;restore(c);updateUI()
  }
- function change(op,key){
+ function change(op,key,quantas=1){
    if(!ensure()||p.dead)return 'Personagem indisponível.';
    if(Armory.dev&&(op==='trial'||op==='devbag')){
      const i=Armory.book.get(key);
@@ -133,7 +145,7 @@ Object.assign(data.mobs,{
      restore(v);window.rpSaveTown?.();updateUI();
      return (op==='devbag'?'Nova bolsa · ':'Equipado · ')+i.name
    }
-   if(window.RPWorld?.live())return request(op,key);
+   if(window.RPWorld?.live())return request(op,key,quantas);
    if(op!=='use'&&!Armory.dev&&!canChange())return 'Aguarde 2,5 s fora de combate.';
    const current=state();
    if(op==='upgrade'){
@@ -144,11 +156,20 @@ Object.assign(data.mobs,{
    }
    if(op==='use'){
      const i=bag[key];if(i?.group!=='Consumíveis')return 'Não consumível.';
+     {const b=pocaoBarrada(i);if(b)return b}
      if(i.values.heal){if(p.hp>=p.maxhp)return 'Vida cheia.';p.hp=Math.min(p.maxhp,p.hp+i.values.heal)}
      else if(i.values.refill){if(p.mp>=p.maxmp)return 'Mana cheia.';p.mp=Math.min(p.maxmp,p.mp+i.values.refill)}
      else if(i.values.cure){p.cleanUntil=worldTime+12}
      else return 'Item indisponível.';
-     bag.splice(key,1);drawBag();updateUI();window.rpSaveTown?.();return i.values.cure?'Proteção contra veneno por 12 s.':i.name+' usada.'
+     marcaPocao(i);bag.splice(key,1);drawBag();updateUI();window.rpSaveTown?.();return i.values.cure?'Proteção contra veneno por 12 s.':i.name+' usada.'
+   }
+   if(op==='discard'){
+    // Fora do servidor: tira da mochila local (num lote, até `quantas` iguais, a da posição primeiro).
+    const i=bag[key];if(!i)return 'A mochila mudou. Confira os itens.';
+    let n=i.slot?1:Math.max(1,Math.min(100,quantas|0)),fora=0;
+    if(n--){bag.splice(key,1);fora++}
+    for(let k=bag.length-1;k>=0&&n>0;k--)if(bag[k].id===i.id){bag.splice(k,1);n--;fora++}
+    drawBag();updateUI();window.rpSaveTown?.();return fora>1?fora+' × '+i.name+' jogados fora.':i.name+' jogado fora.'
    }
    if(op==='buy'){
     const i=Armory.book.get(key);

@@ -364,6 +364,41 @@ caso('conjuntos de classe: só a classe veste, não se compra, a armadura dá es
  assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where nivel in(110,140,170) and loja is null and kit and slot is not null and fonte is null and cardinality(classes)<>1`))[0].n,0)
  const m=await entrar('clerig',{level:170,bag:['peito-arquimago-de-arka']});assert.equal((await m.jogo('equipar',{posicao:0,item:'peito-arquimago-de-arka'})).erro,'outra_classe')
 })
+caso('custo de mana cresce com a mana máxima: o F gasta o da ficha mais 5% da mana',async()=>{
+ const u=await entrar('glad',{level:100}),c=alvo('w_gargoyle');await ir(u,c);await novo(c[0])
+ const f=(await b.sql(`select ficha,estado from ${P}combate where user_id=$1`,[u.id]))[0],max=Number(f.ficha.mp)
+ const base=(await b.sql(`select custo from ${P}cat_habilidades where heroi='glad' and tecla='f'`))[0].custo
+ await b.sql(`update ${P}combate set estado=estado||jsonb_build_object('mp',$2::numeric),quando=now() where user_id=$1`,[u.id,max])
+ const r=await u.pacote({usos:[['f',0]]});assert.deepEqual(r.recusas,[])
+ const gasto=max-Number(r.mp),esperado=base+Math.round(max*.05)
+ assert(Math.abs(gasto-esperado)<2,'gastou '+gasto+', esperado '+esperado+' (mana máxima '+max+')')
+ // com pouca mana, a mesma magia é recusada mesmo cobrindo o custo antigo
+ await b.passar(u,23);await b.sql(`update ${P}combate set estado=estado||jsonb_build_object('mp',$2::numeric),quando=now() where user_id=$1`,[u.id,base+5-max*.08-6])
+ assert.deepEqual((await u.pacote({usos:[['f',0]]})).recusas,['f'])
+})
+caso('poções: média e grande pedem nível, saem em lote de 10 e a de mana devolve a mana no servidor',async()=>{
+ const u=await entrar('glad',{level:20,gold:5000,bag:['pocao-de-mana-media']})
+ let r=await u.jogo('comprar',{item:'pocao-de-mana-media',quantas:10});assert.equal(r.erro,'nivel_baixo')
+ r=await u.jogo('usar',{posicao:0,item:'pocao-de-mana-media'});assert.equal(r.erro,'nivel_baixo')
+ r=await u.jogo('comprar',{item:'pocao-de-mana',quantas:10});assert.equal(r.erro,undefined);assert.equal(r.detalhe.quantas,10)
+ assert.equal(r.heroi.bag.filter(v=>v==='pocao-de-mana').length,10);assert.equal(r.heroi.gold,5000-200)
+ r=await u.jogo('comprar',{item:'pocao-de-mana',quantas:500});assert.equal(r.detalhe.quantas,100,'no máximo 100 por compra')
+ r=await u.jogo('comprar',{item:'aro-de-cobre',quantas:10});assert.equal(r.detalhe.quantas??1,1);assert.equal(r.heroi.bag.filter(v=>v==='aro-de-cobre').length,1,'equipamento sai um por vez')
+ const v=await entrar('glad',{level:30,gold:200,bag:['pocao-de-mana-media']})
+ r=await v.jogo('comprar',{item:'pocao-de-mana-media',quantas:10});assert.equal(r.erro,'sem_ouro')
+ await b.sql(`update ${P}combate set estado=estado||'{"mp":10}' where user_id=$1`,[v.id])
+ r=await v.jogo('usar',{posicao:0,item:'pocao-de-mana-media'});assert.equal(r.erro,undefined);assert(Number(r.mp)>=150,'mana '+r.mp);assert.equal(r.heroi.bag.length,0)
+})
+caso('jogar fora: some da mochila sem ouro, em qualquer lugar; peça sai uma, lote sai até a quantia pedida',async()=>{
+ const u=await entrar('glad',{level:30,gold:0,bag:['aro-de-cobre','pocao-de-mana','aro-de-cobre','pocao-de-mana','pocao-de-mana','pocao-de-mana']})
+ u.x=1040;u.y=5000;await b.sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[u.id,u.x,u.y])
+ let r=await u.jogo('descartar',{posicao:0,item:'aro-de-cobre',quantas:5});assert.equal(r.erro,undefined)
+ assert.deepEqual(r.heroi.bag,['pocao-de-mana','aro-de-cobre','pocao-de-mana','pocao-de-mana','pocao-de-mana']);assert.equal(r.heroi.gold,0)
+ r=await u.jogo('descartar',{posicao:2,item:'pocao-de-mana',quantas:3});assert.equal(r.detalhe.quantas,3)
+ assert.deepEqual(r.heroi.bag,['aro-de-cobre','pocao-de-mana'])
+ r=await u.jogo('descartar',{posicao:0,item:'pocao-de-mana'});assert.equal(r.erro,'mudou','a posição não bate com o item')
+ r=await u.jogo('descartar',{posicao:1,item:'pocao-de-mana',quantas:100});assert.deepEqual(r.heroi.bag,['aro-de-cobre'])
+})
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f
  const r=(await b.sql(`select avg((p.premio->>'ouro')::numeric) ouro,avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is not null)) then 1 else 0 end) equip,
