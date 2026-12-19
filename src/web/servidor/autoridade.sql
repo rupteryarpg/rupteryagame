@@ -272,10 +272,11 @@ begin
     end if;
     if rp_pixel_private.ocupa(c->'bag')<espaco and random()<(case when m.chefe then .20 else least(1,(array[.08,.12,.16,.20,.24])[grau+1]*taxa) end) then
       -- Primeiro a raridade (Comum 50%, Incomum 28%, Raro 13%, Épico 6%, Lendário 2,5%, Mítico 0,5%), depois a peça:
-      -- a mais rara que houver até a sorteada (até o nível do monstro + 3, da classe do herói), de preferência perto do nível.
+      -- a mais rara que houver até a sorteada (até o nível do monstro + 3, de qualquer classe: quem não usa vende ou troca no
+      -- Mercado), de preferência perto do nível.
       sorte:=random();
       select t.id into achado from rp_pixel_private.cat_itens t
-        where t.kit and t.base=t.id and t.fonte is null and t.slot is not null and not t.premium and t.nivel<=limite and heroi=any(t.classes)
+        where t.kit and t.base=t.id and t.fonte is null and t.slot is not null and not t.premium and t.nivel<=limite
           and t.raridade<=case when sorte<.005 then 5 when sorte<.03 then 4 when sorte<.09 then 3 when sorte<.22 then 2 when sorte<.5 then 1 else 0 end
         order by t.raridade desc,(t.nivel>=limite-30) desc,random() limit 1;
       if found then c:=jsonb_set(c,'{bag}',(c->'bag')||to_jsonb(achado));itens:=itens||to_jsonb(achado); end if;
