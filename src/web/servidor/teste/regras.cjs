@@ -455,6 +455,132 @@ caso('XP pela diferença de nível: monstro muito mais fraco dá menos, mais for
  assert.equal(Number((await b.sql(`select ${P}xp_por_nivel($1,$2) f`,[n+31,n]))[0].f),.1)
  assert.equal(Number((await b.sql(`select ${P}xp_por_nivel($1,$2) f`,[n-15,n]))[0].f),1.2)
 })
+// ───── Guildas, inspeção, rankings e GvG ─────
+const guilda=(u,op,payload={})=>u.rpc('rp_guilda',{op,payload})
+const gvg=(u,op,payload={})=>u.rpc('rp_gvg',{op,payload})
+async function fundar(nome,n=5){
+ const lider=await entrar('glad',{level:60,gold:60000});await guilda(lider,'criar',{nome})
+ const membros=[lider]
+ for(let i=1;i<n;i++){const m=await entrar(['arch','mage','monk','clerig'][i%4],{level:40});await guilda(lider,'convidar',{target:m.id});await guilda(m,'aceitar');membros.push(m)}
+ return membros
+}
+caso('guilda: criar pede nível 50 e 50.000 de ouro; convite, cargos, expulsar, liderança e sair',async()=>{
+ const pobre=await entrar('glad',{level:60,gold:100});await falha(guilda(pobre,'criar',{nome:'Pobres'}),/sem_ouro/)
+ const baixo=await entrar('glad',{level:30,gold:90000});await falha(guilda(baixo,'criar',{nome:'Baixos'}),/nivel_baixo/)
+ const l=await entrar('glad',{level:60,gold:60000})
+ await falha(guilda(l,'criar',{nome:'<script>'}),/nome_guilda_invalido/)
+ let r=await guilda(l,'criar',{nome:'Hunter'});assert.equal(r.guilda.nome,'Hunter');assert.equal(r.guilda.cargo,'lider');assert.equal(r.ouro,10000)
+ assert.equal((await b.sql(`select (data->'characters'->'glad'->>'gold')::int g from ${P}world_accounts where user_id=$1`,[l.id]))[0].g,10000)
+ const outro=await entrar('glad',{level:60,gold:60000});await falha(guilda(outro,'criar',{nome:'hunter'}),/nome_em_uso/)
+ const m=await entrar('arch',{level:10});await falha(guilda(m,'convidar',{target:l.id}),/so_lider_ou_oficial/)
+ await guilda(l,'convidar',{target:m.id});r=await guilda(m,'status');assert.equal(r.convite.guilda,'Hunter')
+ r=await guilda(m,'aceitar');assert.equal(r.guilda.cargo,'membro');assert.equal(r.guilda.membros.length,2)
+ const n2=await entrar('mage',{level:10});await falha(guilda(m,'convidar',{target:n2.id}),/so_lider_ou_oficial/)
+ await guilda(l,'promover',{target:m.id});await guilda(m,'convidar',{target:n2.id});await guilda(n2,'aceitar')
+ await falha(guilda(m,'expulsar',{target:l.id}),/sem_permissao/)
+ r=await guilda(m,'expulsar',{target:n2.id});assert.equal(r.guilda.membros.length,2)
+ await falha(guilda(l,'sair'),/passe_a_lideranca/)
+ await guilda(l,'lideranca',{target:m.id});r=await guilda(l,'status');assert.equal(r.guilda.cargo,'oficial')
+ r=await guilda(l,'sair');assert.equal(r.guilda,null)
+ // guilda e cargo aparecem para quem está perto; o nível continua na lista, mas o jogo não mostra mais no nome
+ const s=await l.sync();const eu=s.players.find(v=>v.id===m.id);assert.equal(eu.guilda,'Hunter');assert.equal(eu.cargo,'lider')
+ // cheia em 30 (o líder antigo saiu: 1 + 29)
+ await b.sql(`insert into auth.users select gen_random_uuid() from generate_series(1,29)`)
+ await b.sql(`insert into ${P}guilda_membros(user_id,guilda_id) select u.id,(select guilda_id from ${P}guilda_membros where user_id=$1) from auth.users u where not exists(select from ${P}guilda_membros g where g.user_id=u.id) and not exists(select from ${P}world_accounts w where w.user_id=u.id) limit 29`,[m.id])
+ const z=await entrar('glad',{level:10});await falha(guilda(m,'convidar',{target:z.id}),/guilda_cheia/)
+})
+caso('inspecionar mostra equipamento, guilda e poder de quem está perto; rankings de nível, poder e por classe',async()=>{
+ const [l,a]=await fundar('Vigias',2)
+ await mudar(a,a.h,{equipment:{weapon:'arco-curto'}})
+ let r=await guilda(l,'inspecionar',{target:a.id});assert.equal(r.jogador.classe,a.h);assert.equal(r.jogador.equipamento.weapon,'arco-curto');assert.equal(r.jogador.guilda,'Vigias');assert(r.jogador.poder>0)
+ a.y=5000;await b.sql(`update ${P}players set y=5000 where user_id=$1`,[a.id]);await falha(guilda(l,'inspecionar',{target:a.id}),/longe_demais/)
+ r=await guilda(l,'ranking',{tipo:'nivel'});assert(r.ranking.length>0);for(let i=1;i<r.ranking.length;i++)assert(r.ranking[i-1].nivel>=r.ranking[i].nivel)
+ r=await guilda(l,'ranking',{tipo:'nivel',classe:'mage'});assert(r.ranking.length&&r.ranking.every(v=>v.classe==='mage'))
+ r=await guilda(l,'ranking',{tipo:'poder'});assert(r.ranking.length>0);for(let i=1;i<r.ranking.length;i++)assert(r.ranking[i-1].poder>=r.ranking[i].poder)
+ await falha(guilda(l,'ranking',{tipo:'x'}),/invalid_payload/)
+})
+caso('GvG: fila de 5 casa duas guildas; arena com movimento, golpes, queda e volta na base; placar e pontos',async()=>{
+ await b.sql(`update ${P}gvg_config set sempre=false`)
+ const A=await fundar('Lobos'),B=await fundar('Corvos')
+ const hora=(await b.sql(`select ${P}gvg_aberta(now()) a`))[0].a
+ if(!hora)await falha(gvg(A[0],'inscrever',{membros:A.map(u=>u.id)}),/gvg_fechada/)
+ await b.sql(`update ${P}gvg_config set sempre=true,preparo='0 seconds'`)
+ await falha(gvg(A[1],'inscrever',{membros:A.map(u=>u.id)}),/so_lider_ou_oficial/)
+ await falha(gvg(A[0],'inscrever',{membros:A.slice(0,4).map(u=>u.id)}),/cinco_membros/)
+ let r=await gvg(A[0],'inscrever',{membros:A.map(u=>u.id)});assert.equal(r.fila.membros.length,5);assert.equal(r.partida,null)
+ r=await gvg(B[0],'inscrever',{membros:B.map(u=>u.id)});assert(r.partida,'partida criada');assert.equal(r.eu.lado,'b')
+ assert(['ponto','abates','carrinho'].includes(r.partida.modo))
+ const pid=r.partida.id
+ // todos aparecem na arena
+ for(const u of [...A,...B])await gvg(u,'sync',{x:0,y:0})
+ r=await gvg(A[0],'sync');assert.equal(r.players.length,9);assert.equal(r.players.filter(v=>v.lado==='b').length,5)
+ // movimento: perto da base vale; atravessar a arena de uma vez, não
+ const base=(await gvg(A[0],'sync')).eu
+ r=await gvg(A[0],'sync',{x:base.x+40,y:base.y});assert.equal(r.eu.x,base.x+40)
+ await new Promise(o=>setTimeout(o,250));r=await gvg(A[0],'sync',{x:1500,y:784});assert.equal(r.eu.x,base.x+40,'teleporte recusado')
+ // golpe: mesmo lado não; longe não; perto sim
+ await falha(gvg(A[0],'golpe',{target:A[1].id}),/mesmo_lado/)
+ await falha(gvg(A[0],'golpe',{target:B[0].id}),/out_of_range/)
+ await b.sql(`update ${P}gvg_lutadores set x=1040,y=784 where partida_id=$1 and user_id in($2,$3)`,[pid,A[0].id,B[0].id])
+ await b.sql(`update ${P}gvg_lutadores set hp=10 where partida_id=$1 and user_id=$2`,[pid,B[0].id])
+ r=await gvg(A[0],'golpe',{target:B[0].id});assert.equal(r.hit.knocked_out,true);assert.equal(r.eu.abates,1)
+ await falha(gvg(A[0],'golpe',{target:B[0].id}),/cooldown|pvp_not_allowed/)
+ // renasce na base 6 s depois
+ await b.sql(`update ${P}gvg_lutadores set morreu=now()-interval '7 seconds' where partida_id=$1 and user_id=$2`,[pid,B[0].id])
+ r=await gvg(B[0],'sync',{x:1040,y:784});assert.equal(r.eu.hp,100);assert.equal(r.eu.x,1712)
+ // modo tomar o ponto: só um lado no círculo soma; 100 vence
+ await b.sql(`update ${P}gvg_partidas set modo='ponto',placar_a=99.5,placar_b=0,inicio=now()-interval '10 seconds',tick=now()-interval '1 second' where id=$1`,[pid])
+ await b.sql(`update ${P}gvg_lutadores set x=1040,y=784,hp=100 where partida_id=$1 and user_id=$2`,[pid,A[1].id])
+ await b.sql(`update ${P}gvg_lutadores set x=1712,y=784 where partida_id=$1 and lado='b'`,[pid])
+ r=await gvg(A[1],'sync',{x:1040,y:784});assert.equal(r.partida.vencedor,'a')
+ const g=(await b.sql(`select s.pontos,s.vitorias from ${P}gvg_temporada_guildas s join ${P}guildas g on g.id=s.guilda_id where g.nome='Lobos'`))[0];assert.deepEqual([g.pontos,g.vitorias],[3,1])
+ const h=(await b.sql(`select pontos,abates from ${P}gvg_temporada_herois where user_id=$1`,[A[0].id]))[0];assert.deepEqual([h.pontos,h.abates],[1+3+1,1])
+ const perdeu=(await b.sql(`select pontos from ${P}gvg_temporada_herois where user_id=$1`,[B[1].id]))[0];assert.equal(perdeu.pontos,1)
+ await falha(gvg(A[0],'golpe',{target:B[1].id}),/gvg_parada/)
+ r=await guilda(A[0],'ranking',{tipo:'gvg_guildas'});assert.equal(r.ranking[0].nome,'Lobos');assert.equal(r.ranking[0].semana,3)
+ r=await guilda(A[0],'ranking',{tipo:'gvg_herois'});assert.equal(r.ranking[0].nick,A[0].nick)
+})
+caso('GvG: carrinho anda para o lado com mais gente perto; deathmatch fecha em 15 abates; W.O. sem ninguém do outro lado',async()=>{
+ await b.sql(`update ${P}gvg_config set sempre=true,preparo='0 seconds'`)
+ const A=await fundar('Ursos'),B=await fundar('Falcoes')
+ await gvg(A[0],'inscrever',{membros:A.map(u=>u.id)});let r=await gvg(B[0],'inscrever',{membros:B.map(u=>u.id)});const pid=r.partida.id
+ for(const u of [...A,...B])await gvg(u,'sync')
+ await b.sql(`update ${P}gvg_partidas set modo='carrinho',carrinho=1024,inicio=now()-interval '10 seconds',tick=now()-interval '1 second' where id=$1`,[pid])
+ await b.sql(`update ${P}gvg_lutadores set x=1024,y=784 where partida_id=$1 and user_id in($2,$3)`,[pid,A[0].id,A[1].id])
+ r=await gvg(A[0],'sync',{x:1024,y:784});assert(r.partida.carrinho>1024,'dois do lado A empurram para a direita: '+r.partida.carrinho);assert.equal(r.partida.vencedor,null)
+ await b.sql(`update ${P}gvg_lutadores set y=520 where partida_id=$1 and lado='b'`,[pid])
+ await b.sql(`update ${P}gvg_partidas set carrinho=1640,tick=now()-interval '1 second' where id=$1`,[pid])
+ await b.sql(`update ${P}gvg_lutadores set x=1640,y=784 where partida_id=$1 and user_id=$2`,[pid,A[0].id])
+ r=await gvg(A[0],'sync',{x:1640,y:784});assert.equal(r.partida.vencedor,'a')
+ // deathmatch
+ const C=await fundar('Leoes'),D=await fundar('Touros')
+ await gvg(C[0],'inscrever',{membros:C.map(u=>u.id)});r=await gvg(D[0],'inscrever',{membros:D.map(u=>u.id)});const p2=r.partida.id
+ for(const u of [...C,...D])await gvg(u,'sync')
+ await b.sql(`update ${P}gvg_partidas set modo='abates' where id=$1`,[p2])
+ await b.sql(`update ${P}gvg_lutadores set abates=14 where partida_id=$1 and user_id=$2`,[p2,D[0].id])
+ await b.sql(`update ${P}gvg_lutadores set x=1040,y=784 where partida_id=$1 and user_id in($2,$3)`,[p2,D[0].id,C[0].id])
+ await b.sql(`update ${P}gvg_lutadores set hp=5 where partida_id=$1 and user_id=$2`,[p2,C[0].id])
+ r=await gvg(D[0],'golpe',{target:C[0].id});assert.equal(r.partida.vencedor,'b');assert.equal(r.partida.placar_b,15)
+ // W.O.
+ const E=await fundar('Gatos'),F=await fundar('Ratos')
+ await gvg(E[0],'inscrever',{membros:E.map(u=>u.id)});r=await gvg(F[0],'inscrever',{membros:F.map(u=>u.id)});const p3=r.partida.id
+ await b.sql(`update ${P}gvg_partidas set inicio=now()-interval '70 seconds',tick=now()-interval '1 second' where id=$1`,[p3])
+ r=await gvg(E[1],'sync');assert.equal(r.partida.vencedor,'a')
+ // fora da janela e da arena
+ await b.sql(`update ${P}gvg_config set sempre=false`)
+})
+caso('GvG: recompensa da temporada só no fim de semana, uma vez, para quem jogou',async()=>{
+ const [u]=await fundar('Premiados',1)
+ const fds=(await b.sql(`select extract(isodow from now() at time zone 'America/Sao_Paulo') in(6,7) f`))[0].f
+ if(!fds){await falha(gvg(u,'recompensa'),/fora_do_fim_de_semana/);return}
+ await falha(gvg(u,'recompensa'),/sem_premio/)
+ const t=(await b.sql(`select ${P}gvg_temporada(now())-7 t`))[0].t,gid=(await b.sql(`select guilda_id from ${P}guilda_membros where user_id=$1`,[u.id]))[0].guilda_id
+ await b.sql(`insert into ${P}gvg_temporada_guildas(temporada,guilda_id,pontos) values($1,$2,999)`,[t,gid])
+ await b.sql(`insert into ${P}gvg_temporada_herois(temporada,user_id,nick,classe,guilda_id,pontos,partidas) values($1,$2,'x','glad',$3,999,1)`,[t,u.id,gid])
+ const antes=(await b.sql(`select (data->'characters'->'glad'->>'gold')::bigint g from ${P}world_accounts where user_id=$1`,[u.id]))[0].g
+ let r=await gvg(u,'recompensa');assert.equal(r.premio,150000);assert.equal(Number(r.ouro),Number(antes)+150000)
+ await falha(gvg(u,'recompensa'),/premio_recebido/)
+})
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f
  const r=(await b.sql(`select avg((p.premio->>'ouro')::numeric) ouro,avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is not null)) then 1 else 0 end) equip,
@@ -466,7 +592,7 @@ caso('saque segue as chances do jogo',async()=>{
 })
 ;(async()=>{
  b=await criar({trancar:process.argv.includes('--trancado')});let ok=0
- for(const [nome,fn] of casos){try{await fn();ok++}catch(e){console.log('FALHOU',nome,'\n ',e.message.split('\n').slice(0,6).join('\n  '),e.where?'\n  '+e.where.split('\n')[0]:'');process.exitCode=1}}
- console.log('Servidor:',ok+'/'+casos.length,'casos')
+ const so=process.env.SO;for(const [nome,fn] of casos){if(so&&!nome.includes(so))continue;try{await fn();ok++}catch(e){console.log('FALHOU',nome,'\n ',e.message.split('\n').slice(0,6).join('\n  '),process.env.SO?(e.stack||'').split('\n').filter(l=>l.includes('regras.cjs')).slice(0,2).join(' | '):'',e.where?'\n  '+e.where.split('\n')[0]:'');process.exitCode=1}}
+ console.log('Servidor:',ok+'/'+(so?casos.filter(c=>c[0].includes(so)).length:casos.length),'casos')
  await b.fechar()
 })()

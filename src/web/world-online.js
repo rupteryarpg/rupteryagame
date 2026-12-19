@@ -54,6 +54,8 @@ window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>onlin
  const homeState=()=>window.dispatchEvent(new Event('rp-home-state'));
 // Entrada única do servidor. O jogo manda o que o jogador fez; a resposta é o que vale.
 async function rpc(op,payload={}){return req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access())}
+// Guilda e GvG (guilda.js, gvg.js) usam as mesmas credenciais.
+async function api(fn,op,payload={}){return req('/rest/v1/rpc/'+fn,{op,payload},await access())}
 const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 151+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1, sem ouro e sem itens">Resetar personagem</button></div>';document.body.append(ui);
 const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
 const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
@@ -234,6 +236,11 @@ async function tick(){
  if(!online||busy||joining||!ready||!p)return;
  busy=true;const stamp=serial;
  try{
+  if(window.RPGvg?.active()){
+    const r=await RPGvg.sync()
+    if(stamp===serial&&online&&r){apply(r);connection(true)}
+    return
+  }
   if(Salas.active()){
     const r=await Salas.sync()
     if(stamp===serial&&online&&r){apply(r);connection(true)}
@@ -293,11 +300,12 @@ $id('rp-reset').onclick=async()=>{
  if(r==null)return;if(r.trim().toUpperCase()!=='RESETAR'){notify('Reset cancelado.');return}
  try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte a Elarion para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
 };
-window.RPWorld={play,initial,signIn,signOut,info,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
+window.RPWorld={play,initial,signIn,signOut,info,api,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
  last:()=>profile?.last,user:()=>{try{return session?.user?.id||JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 let modeBusy=false,returning=false,nextReturn=0,lastRiskAt=-Infinity
 function canHit(id){
  const v=peers.get(id)
+ if(window.RPGvg?.active())return RPGvg.podeBater(v)
  return !!(self?.pvp&&self.hp>0&&v?.pvp&&v.hp>0&&p?.level>=151&&v.level>=151&&!isPartyMember(id))
 }
 function updateMode(){
@@ -325,13 +333,13 @@ async function command(op,payload){
  if(payload.counter&&(!p.guardHunt||self?.attacker!==payload.target||!canHit(payload.target)))return false
  busy=true
  try{
-   const r=await rpc(op,payload)
+   const r=window.RPGvg?.active()&&op==='hit'?await RPGvg.golpe(payload):await rpc(op,payload)
    if(stamp!==serial||!online)return false
    apply(r)
    if(r.hit){
      const v=peers.get(r.hit.target)
      if(v){float(v.x,v.y-42,'-'+r.hit.damage,'#ffac77');burst(v.x,v.y-17,'#d9b17a',8);face(p,v.x-p.x,v.y-p.y);action(p,'attack',.45)}
-     const text=(payload.counter?'Revide · ':'PvP · ')+(v?.nick||'Adversário')+' · '+r.hit.damage+' de dano'+(r.hit.knocked_out?' · derrotado':'')
+     const text=(payload.counter?'Revide · ':window.RPGvg?.active()?'GvG · ':'PvP · ')+(v?.nick||'Adversário')+' · '+r.hit.damage+' de dano'+(r.hit.knocked_out?' · derrotado':'')
      msg(text);log(text,'bad')
    }
    return true
@@ -386,7 +394,7 @@ function soltarPvp(){if(!alvoPvp)return;alvoPvp=null;if(perseguindo){path=[];per
 function rivalPvp(){
  if(!alvoPvp)return null
  const v=peers.get(alvoPvp)
- if(!v||!canHit(alvoPvp)||Salas.active()||!p||p.dead){soltarPvp();return null}
+ if(!v||!canHit(alvoPvp)||Salas.active()&&!window.RPGvg?.active()||!p||p.dead){soltarPvp();return null}
  return v
 }
 function lutarPvp(){
@@ -425,6 +433,7 @@ function peerMenuOpen(v,e){
  if(v&&!member)rows.push(!mine||leader?['Convidar para a party',()=>partyRequest('invite',{target:v.id})]:['Só o líder da party convida']);
  if(v&&member)rows.push(leader?['Remover da party',()=>partyRequest('kick',{target:v.id})]:[v.id===partyState.leader?'Líder da sua party':'Está na sua party']);
  if(mine)rows.push(['Sair da party',()=>partyRequest('leave')]);
+ if(v&&window.RPGuilda){peerMenu.hidden=true;RPGuilda.inspecionar(v,rows);return}
  if(!rows.length)return;
  peerMenu.replaceChildren();const h=document.createElement('b');h.textContent=v?v.nick+' · Nv. '+v.level:(p.nick||p.c.name)+' · você';peerMenu.append(h);
  for(const [text,fn] of rows){const b=document.createElement(fn?'button':'span');b.textContent=text;if(fn){b.type='button';b.setAttribute('role','menuitem');b.onclick=()=>{peerMenu.hidden=true;fn()}}peerMenu.append(b)}
@@ -518,8 +527,9 @@ const oldRender=render;render=function(){
  ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);ctx.textAlign='center';ctx.font='bold 9px monospace';
  for(const v of peers.values()){
   if(!inView(v.rx-48,v.ry-80,96,100))continue;
-  const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),color=ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
-  ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick+' '+v.level,x,y-51);ctx.fillStyle=color;ctx.fillText(v.nick+' '+v.level,x,y-51);
+  const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),gvg=window.RPGvg?.active()&&v.lado,color=gvg?(v.lado===RPGvg.lado()?PARTY_NAME:'#ff8a7a'):ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
+  ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick,x,y-51);ctx.fillStyle=color;ctx.fillText(v.nick,x,y-51);
+  window.rpTagGuilda?.(ctx,v.guilda,v.cargo,x,y-62);ctx.font='bold 9px monospace';
   ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46,34*Math.max(0,Math.min(100,vida))/100,3);
  }
  ctx.restore()
@@ -643,4 +653,6 @@ async function pulse(){const at=performance.now();await tick();if(document.hidde
 pulse();display();
 })();
 // @include party-ui.js
+// @include guilda.js
+// @include gvg.js
 // @include minimapa.js

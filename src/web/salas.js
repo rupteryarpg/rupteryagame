@@ -17,6 +17,7 @@ const Salas=(()=>{
     solid,base,point:[32,base+27],safe:[],spawns:[],kinds:[],links:[],fires:[],areas:[0],list:[],footsteps:Array(3072).fill('p')}
  }
  function draw(c,z,mini=false){
+   if(z.gvg)return RPGvg.draw(c,z,mini)
    const accent=RPEcosDados[z.boss][7],y0=mini?0:z.base*32
    if(!z.paint){
      const a=z.paint=document.createElement('canvas');a.width=896;a.height=768

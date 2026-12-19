@@ -162,17 +162,17 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
  await v.evaluate(()=>clearInterval(globalThis.__segue))
  // Painel: a aliada vê o líder com retrato, vida e mana.
  await junto(v,()=>!!document.querySelector('#rp-grupo .gp .lider'))
- // Clique duplo no aliado: o líder vê "Remover da party". O minimapa está na tela.
+ // Clique duplo no aliado: abre a ficha dele (equipamento, guilda) com "Remover da party". O minimapa está na tela.
  // O aliado fica a 3 SQMs do líder, no meio da tela, longe dos painéis.
  const onde=await p.evaluate(()=>({gx:p.gx,gy:p.gy}));await v.evaluate(o=>{const q=nearestFree(p,{gx:o.gx+3,gy:o.gy,x:(o.gx+3)*32+16,y:o.gy*32+16});place(p,q.gx,q.gy);updateCamera(0,true)},onde);await p.waitForTimeout(1500)
  let abriu=false
  for(let n=0;n<4&&!abriu;n++){
   const alvo=await p.evaluate(()=>{const o=RPWorld.peerActors()[0]?.v;if(!o)return null;const r=cv.getBoundingClientRect();return {x:r.left+(o.rx-camera.drawX)/viewport.width*r.width,y:r.top+(o.ry-20-camera.drawY)/viewport.height*r.height}})
-  if(alvo){await p.mouse.dblclick(alvo.x,alvo.y);await p.waitForTimeout(500);abriu=await p.evaluate(()=>/Remover da party/.test(document.querySelector('#rp-peer-menu:not([hidden])')?.textContent||''))}
+  if(alvo){await p.mouse.dblclick(alvo.x,alvo.y);await p.waitForTimeout(500);await p.waitForSelector('#gd-inspecao[open] .gd-acoes',{timeout:4000}).catch(()=>{});abriu=await p.evaluate(()=>/Remover da party/.test(document.querySelector('#gd-inspecao[open]')?.textContent||''))}
   else await p.waitForTimeout(600)
  }
- assert(abriu,'o menu de party não abriu no clique duplo')
- await p.keyboard.press('Escape');assert(await p.evaluate(()=>!document.querySelector('#rp-minimapa').hidden&&!!document.querySelector('#rp-minimapa canvas')),'minimapa')
+ assert(abriu,'a ficha do jogador não abriu no clique duplo')
+ await p.evaluate(()=>document.querySelector('#gd-inspecao')?.close());assert(await p.evaluate(()=>!document.querySelector('#rp-minimapa').hidden&&!!document.querySelector('#rp-minimapa canvas')),'minimapa')
  // A posição, a vida e a mana chegam pelo status da party, então valem mesmo com o amigo fora da tela.
  const lider=await p.evaluate(()=>({x:p.x,y:p.y}))
  await junto(v,()=>true);const st=j.trafego.filter(t=>t.fn==='rp_pixel_party'&&t.op==='status'&&t.json?.members?.length===2).at(-1)?.json
@@ -270,7 +270,7 @@ caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, mor
 })
 ;(async()=>{
  j=await iniciar({trancar:true});p=j.pagina;p.setDefaultTimeout(9000);let ok=0
- for(const [nome,fn] of casos){const t=Date.now();try{await fn();ok++;console.log('ok',nome,((Date.now()-t)/1000).toFixed(1)+' s')}catch(e){await p.evaluate(()=>document.querySelector('#vt-close')?.click()).catch(()=>{});console.log('FALHOU',nome,'\n ',e.message.slice(0,700));process.exitCode=1;await p.screenshot({path:'/tmp/falha.png'}).catch(()=>{});if(nome.startsWith('entra'))break}}
+ for(const [nome,fn] of casos){if(process.env.SO&&!nome.includes(process.env.SO))continue;const t=Date.now();try{await fn();ok++;console.log('ok',nome,((Date.now()-t)/1000).toFixed(1)+' s')}catch(e){await p.evaluate(()=>document.querySelector('#vt-close')?.click()).catch(()=>{});console.log('FALHOU',nome,'\n ',e.message.slice(0,700));process.exitCode=1;await p.screenshot({path:'/tmp/falha.png'}).catch(()=>{});if(nome.startsWith('entra'))break}}
  if(j.erros.length){console.log('Erros da página:',j.erros.slice(0,5));process.exitCode=1}
  console.log('Jogo:',ok+'/'+casos.length);await j.fechar()
 })().catch(e=>{console.error(e);process.exit(1)})
