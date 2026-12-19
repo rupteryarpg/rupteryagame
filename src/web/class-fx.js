@@ -51,7 +51,7 @@ function pintaPx(c,e,now){
   c.save();c.globalAlpha*=(e.alfa||1)*(e.some?Math.min(1,(e.until-now)/e.some):1);spriteFx(c,e.sheet,f,x,y,e.scale,e.angle,e.flip);c.restore()
  }else spriteFx(c,e.sheet,f,x,y,e.scale,e.angle,e.flip)
 }
-const TIRO={clerig:['luz-orbe','luz-orbe',1.5,.9],pyro:['pyro-bola','pyro-bola',1.1,.6],mage:['arc-missil','arc-missil',1,.8]};
+const TIRO={clerig:['luz-orbe','luz-orbe',1.5,.9],pyro:['pyro-bola','pyro-bola',1.1,.6],mage:['arc-orbe','arc-orbe',1,1]};
 function drawProjectile(c,s,id){
  const t=TIRO[id],name=t[s.rpQ?0:1],a=OL.magic[name];if(Math.abs(s.angle||0)>1.58)c.scale(1,-1);// para a esquerda, não fica de cabeça para baixo
  // Nasce pequeno na mão e cresce: a cauda não cobre quem lançou.

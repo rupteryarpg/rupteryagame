@@ -36,20 +36,16 @@ function meteoros(o,g,casas){
  const s=virado(o,g.x);
  return lista.map((c,i)=>{const t=r.solta+i*.085;A.pyro.meteoro(c.x,c.y,t,s,i?.85:1.35);const bate=t+A.pyro.queda;A.pyro.chao(c.x,c.y,bate+.16,r.vida-.5-i*.06,i*9);return {c,bate}})
 }
-// Cristais em volta do alvo. Fixos, para todos verem o mesmo jardim.
-const JARDIM=[[0,0,1.25],[-2,-1,.8,1],[2,-1,.75],[-2,1,.75],[1,1,.85,1],[0,-2,.65,1],[3,0,.6],[-3,0,.6,1],[0,2,.8],[2,2,.65,1]];
-function jardim(o,at){
- const g=casa(at),r=RULES.mage.r,s=virado(o,at.x);
- for(const [x,y,esc,outro] of [...JARDIM].sort((a,b)=>a[1]-b[1])){const c=center(g.gx+x*s,g.gy+y);if(walkable(c.gx,c.gy))A.mage.cristal(c.x,c.y,esc,r.solta+.05*Math.hypot(x,y),outro,s)}
-}
+// Chuva arcana sobre o alvo (R). O pico das lanças cai junto com o dano.
+function jardim(o,at){const g=casa(at);A.mage.chuva(g.x,g.y,virado(o,at.x),.06)}
 const brasas=(c,espera,vida,i=0)=>A.pyro.chao(c.x,c.y,espera,vida,i*13);
 // Só o visual: usado para os outros jogadores.
 function show(k,o){
  const d=rumo(o),g={...casa(o),x:o.x,y:o.y},at={x:o.x+d.dx*128,y:o.y+d.dy*128},s=d.dx||(o.flip?-1:1);
  if(k==='a'||k==='q'){
   const forte=k==='q',n=forte?5:3,de={x:o.x+d.dx*12,y:o.y-21},to={x:o.x+d.dx*32*n,y:o.y+d.dy*32*n-21},ang=Math.atan2(d.dy,d.dx);mao(o,forte);
-  if(forte&&!fogoso(o)){A.depois(RULES.mage.q.solta,()=>{A.mage.raio(de,to);A.mage.flor(to.x,to.y,s,.07)});return}
-  const t=n*32/340;window.RPOlympFX.emit(fogoso(o)?'pyro-bola':'arc-missil',de.x,de.y,fogoso(o)?(forte?1.1:.6):.8,{to,delay:.14,duration:t,life:t,ritmo:20,...A.gira(d)});
+  if(forte&&!fogoso(o)){const t=dardoT(de,to);A.depois(RULES.mage.q.solta,()=>{A.mage.dardo(de,to,t);A.mage.flor(to.x,to.y,s,t)});return}
+  const t=n*32/340;window.RPOlympFX.emit(fogoso(o)?'pyro-bola':'arc-orbe',de.x,de.y,fogoso(o)?(forte?1.1:.6):1,{to,delay:.14,duration:t,life:t,ritmo:20,...A.gira(d)});
   A.depois(.14+t,()=>impacto(o.id,to.x,to.y,forte,0,ang))
  }else if(k==='e'){if(fogoso(o)){A.pyro.tornado(o.x,o.y);brasas(casa(o),.15,2)}else A.mage.passo({x:o.x-d.dx*64,y:o.y-d.dy*64},o,false,RULES.mage.e.guarda)}
  else if(k==='r'){mao(o,true);fogoso(o)?A.pyro.sopro(o,d,RULES.pyro.r.solta-.05):jardim(o,at)}
@@ -105,10 +101,11 @@ function cast(k,m,d){
  later(fim,()=>{for(const v of monsters)if(area.has(chave(v.gx,v.gy)))acerta(v)});
  chamas.push({cells:area,next:worldTime+fim+r.passo,end:worldTime+fim+r.vida,passo:r.passo,mult:r.brasa})
 }
-// O raio atinge na hora; duas faíscas saltam para os vizinhos.
+// O dardo arcano voa até o alvo e acerta quando chega; duas faíscas saltam para os vizinhos.
+const dardoT=(a,b)=>Math.max(RULES.mage.q.bate,Math.min(.32,Math.hypot(b.x-a.x,b.y-a.y)/620));
 function raioArcano(m){
- const r=RULES.mage.q,de={x:p.x+Math.sign(m.x-p.x)*14,y:p.y-24},at={x:m.x,y:m.y-20},s=virado(p,m.x);face(p,m.x-p.x,m.y-p.y);
- A.mage.raio(de,at);A.mage.flor(at.x,at.y,s,r.bate);later(r.bate,()=>{if(!vale(m))return;ferir(m,r.mult);saltar(m)})
+ const r=RULES.mage.q,de={x:p.x+Math.sign(m.x-p.x)*14,y:p.y-24},at={x:m.x,y:m.y-20},s=virado(p,m.x),t=dardoT(de,at);face(p,m.x-p.x,m.y-p.y);
+ A.mage.dardo(de,at,t);A.mage.flor(at.x,at.y,s,t);later(t,()=>{if(!vale(m))return;ferir(m,r.mult);saltar(m)})
 }
 function saltar(m){
  const r=RULES.mage.q,o={...casa(m),x:m.x,y:m.y};

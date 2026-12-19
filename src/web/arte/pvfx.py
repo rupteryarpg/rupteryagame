@@ -26,11 +26,12 @@ L = [
  ('pyro-chao', 'fire/ground-flames', None, {'miolo': 40}), ('pyro-sopro', 'fire/flamethrower', None, {}),
  ('pyro-meteoro', 'fire/meteor-strike', None, {}), ('pyro-arde', 'status/burning-aura', None, {}), ('pyro-mao', 'explosions/small-explosion', (0, 6), {}),
  # Arcanista
- ('arc-missil', 'projectiles/magic-missile', (5, 8), {'ponta': True}), ('arc-toque', 'projectiles/magic-missile', (10, 20), {}),
- ('arc-raio', 'arcane/arcane-beam', None, {}), ('arc-flor', 'explosions/arcane-burst', (2, 17), {}),
  ('arc-some', 'arcane/blink-out', None, {}), ('arc-surge', 'arcane/teleport-in', None, {}), ('arc-escudo', 'arcane/shield-shatter', None, {'pivo': (26, 50)}),
- ('arc-cristal', 'ice/ice-spike', None, {'tom': ROXO}), ('arc-lascas', 'ice/ice-wall', None, {'tom': ROXO}), ('arc-prende', 'status/frozen-chill', None, {'tom': ROXO}),
- ('arc-vortice', 'shadow/void-implosion', (0, 2), {'tom': (285, 1, 1, (40, 170))}), ('arc-colapso', 'shadow/void-implosion', (3, 17), {'tom': (285, 1, 1, (40, 170))}),
+ ('arc-prende', 'status/frozen-chill', None, {'tom': ROXO}),
+ # Mago (troca de dez/2026, a pedido do dono): orbe no ataque básico, dardo no Q, chuva no R e poço de gravidade no F. Só do site, em arte/pvfx-extra.
+ ('arc-orbe', 'arcane/arcane-orb-projectile-site', (4, 8), {'ponta': True}), ('arc-orbe-estouro', 'arcane/arcane-orb-projectile-site', (9, 26), {}),
+ ('arc-orbe-carga', 'arcane/arcane-orb-projectile-site', (0, 3), {'pivo': (15, 26)}), ('arc-dardo', 'projectiles/arcane-bolt-flight', None, {}),
+ ('arc-chuva', 'arcane/arcane-rain', None, {}), ('arc-poco', 'arcane/gravity-well', None, {}),
  # Knight
  ('aco-combo', 'melee/sword-combo', None, {}), ('aco-golpe', 'impacts/parry', (1, 9), {}), ('aco-barreira', 'holy/barrier-block', None, {'pivo': (20, 28)}),
  ('aco-estocada', 'melee/spear-thrust', None, {}), ('aco-vento', 'wind/whirlwind', None, {'tom': (212, .9, 1.15, (60, 200))}), ('po', 'smoke/dust-puff', None, {}),

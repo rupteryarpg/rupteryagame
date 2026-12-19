@@ -1,0 +1,1 @@
+{"id": "arcane/gravity-well", "name": "Gravity well", "size": [112, 100], "pivot": [56, 50], "frames": 24, "frame_ms": 70, "loop": true, "origem": "https://pvfx.deimos.studio/fx/arcane/gravity-well", "licenca": "CC0 1.0 (saída do PVFX Foundry)", "camada": "lit", "semente": 1510565687, "renderizador": "pvfx-fx/0.1.0+quickjs-ng-0.16.2+pixelfx-0.3.0-a841596"}

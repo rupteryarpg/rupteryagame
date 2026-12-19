@@ -38,7 +38,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Arqueiro · `arch` | Flecha caçadora (salta para outro alvo quando mata) | Marca do caçador (o básico também acerta o marcado) | Tiro em arco | Chuva de flechas |
 | Anão Guerreiro · `dwarf` | Martelo da forja | Pedregulho | Fornalha | Erupção |
 | Samurai · `sam` | Iaijutsu duplo | Corrida veloz | Ruptura da terra | Lua partida |
-| Arcanista · `mage` | Raio arcano | Passo astral | Jardim de cristal | Vórtice do vazio |
+| Arcanista · `mage` | Dardo arcano | Passo astral | Chuva arcana | Poço de gravidade |
 | Pyromancer · `pyro` | Cometa | Passo de brasas | Sopro do dragão | Chuva de meteoros |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
 | Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
@@ -62,6 +62,8 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 2. No mesmo arquivo, abra `cast(k)`, procure `id==='arch'` e depois `k==='f'`. A linha com `later(.45+j*.36` aplica o multiplicador `1.2` por salva em raio 2. Para fazer cada salva causar 130%, altere o multiplicador para `1.3` e o resumo em `book` para 130%. O laço de nove flechas desenha os projéteis. A quantidade de salvas vem do laço de três iterações.
 3. Se a cadência mudar, sincronize o marcador `fx('seal', …)`, os atrasos de `fx('arrow', …)` e [audio.js](audio.js) → `cues.arch.f`. Confirme o ícone `rain` em [ability-ui.js](ability-ui.js) → `glyph`.
 4. Teste a 7 e 8 SQMs, com parede, mana insuficiente, recarga em andamento e mais de um alvo. Confira o texto no lobby e na barra. Em uma sessão de teste online, verifique a confirmação de morte e a recompensa apenas uma vez.
+
+Mago (dez/2026): ataque básico com o Arcane orb projectile do site (`arc-orbe`, carga e estouro), Q com o Arcane bolt flight (`arc-dardo`, o dano sai quando o dardo chega), R com a Arcane rain (`arc-chuva`) e F com o Gravity well (`arc-poco`), que já puxa os monstros para o meio. As folhas vieram do carrinho do site e ficam em [arte/pvfx-extra](arte/pvfx-extra/LEIA.md).
 
 Os efeitos de todas as classes, menos o Samurai, usam a arte do [PVFX Foundry](https://pvfx.deimos.studio), CC0. A escolha das folhas, os cortes de quadros e as cores ficam em [arte/pvfx.py](arte/pvfx.py): baixe o pacote 1.0.0, edite a lista `L` e rode `python3 -I arte/pvfx.py /pasta/do/pacote`, que regrava `pvfx-art.js`. O que só existe no site e não veio no pacote 1.0.0 fica em [arte/pvfx-extra](arte/pvfx-extra/LEIA.md), no mesmo formato de pasta; o script procura lá primeiro (hoje: `impacts/death-poof`). Onde, quando e para que lado cada folha toca fica em [pvfx-fx.js](pvfx-fx.js) → `RPArte`. Regras da casa: todo efeito vira para o lado do ataque, cada classe com as suas folhas e o mínimo de círculo no chão. O Samurai mantém os dele, que são da mesma coleção. O som fica em `cues` de [audio.js](audio.js).
 

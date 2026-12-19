@@ -33,37 +33,25 @@ const pyro={
 };
 
 // ───────────── Arcanista ─────────────
-const CORPO=122;// do orbe à coroa do raio, na folha
-function raio(a,b,dur=.42){
- const A=OL.magic['arc-raio'],im=OL.art['arc-raio'],dx=b.x-a.x,dy=b.y-a.y,n=Math.max(40,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx),flip=dx<0;
- window.RPOlympFX.emit('arc-raio',a.x,a.y,1,{life:dur,desenha(c,e,now){
-  if(!im.naturalWidth)return;const t=now-e.start,[sx,sy]=A.xy[Math.floor(t*50)%A.n],cresce=Math.min(1,t/.07),L=n*cresce,fim=Math.max(0,1-(t-dur+.1)/.1);
-  c.save();c.imageSmoothingEnabled=false;c.globalAlpha*=Math.min(1,fim);c.translate(Math.round(a.x),Math.round(a.y));c.rotate(ang);if(flip)c.scale(1,-1);
-  const o=A.ax,esp=Math.min(1,fim+.25),h=Math.round(A.h*esp),y=-Math.round(A.ay*esp),peca=(de,q,x)=>{if(q>0)c.drawImage(im,sx+de,sy,q,A.h,Math.round(x),y,q,h)};
-  for(let x=14;x<L-14;x+=90)peca(o+14,Math.min(90,Math.ceil(L-14-x)),x);
-  peca(0,o+14,-o);peca(o+CORPO-14,A.w-o-CORPO+14,L-14);c.restore()
- }})
-}
+// Mago (dez/2026): orbe no ataque básico, dardo arcano no Q, chuva arcana no R e poço de gravidade no F. Folhas do site, em arte/pvfx-extra.
+const voa=(nome,a,b,t,esc=1,delay=0)=>window.RPOlympFX.emit(nome,a.x,a.y,esc,{to:b,duration:t,life:t,delay,ritmo:20,...gira({dx:b.x-a.x,dy:b.y-a.y})});
 const mage={
- mao(o,forte){toca('arc-toque',o.x+lado(o)*15,o.y-25,forte?.8:.5,{vel:1.6,ate:6})},
- toque(x,y,k,s=1,delay=0){toca('arc-toque',x,y,.9,{delay,flip:s<0})},
- flor(x,y,s=1,delay=0){toca('arc-flor',x,y,1.25,{delay,flip:s<0})},
- raio,
- salto(a,b,t){window.RPOlympFX.emit('arc-missil',a.x,a.y,.9,{to:b,duration:t,life:t,angle:Math.atan2(b.y-a.y,b.x-a.x)})},
+ mao(o,forte){toca('arc-orbe-carga',o.x+lado(o)*15,o.y-25,forte?1:.7,{vel:1.4,flip:o.flip})},
+ toque(x,y,k,s=1,delay=0){toca('arc-orbe-estouro',x,y,.85,{delay,flip:s<0,vel:1.3})},
+ flor(x,y,s=1,delay=0){toca('arc-orbe-estouro',x,y,1.2,{delay,flip:s<0})},
+ // O dardo arcano do Q, do cajado ao alvo, e os saltos para os vizinhos.
+ dardo(a,b,t,delay=0){voa('arc-dardo',a,b,t,1.1,delay)},
+ salto(a,b,t){voa('arc-dardo',a,b,t,.85)},
  passo(de,o,meu,guarda){
   toca('arc-some',de.x,de.y+4,1,{flip:o.flip});toca('arc-surge',0,4,1.1,{follow:o,local:meu,delay:.1,flip:o.flip});
   // A redoma fecha no mago e se quebra quando a proteção acaba.
   toca('arc-escudo',0,6,1.15,{follow:o,local:meu,delay:.3,volta:guarda-.3,de:1,ritmo:1e6});toca('arc-escudo',0,6,1.15,{follow:o,local:meu,delay:guarda,de:1})
  },
- cristal(x,y,esc,delay,outro,s=1){toca(outro?'arc-lascas':'arc-cristal',x,y+8,esc,{delay,flip:s<0})},
+ // Chuva arcana do R: começa no quinto quadro para o pico cair junto com o dano.
+ chuva(x,y,s=1,delay=0){toca('arc-chuva',x,y+10,2,{de:5,delay,flip:s<0})},
  prende(m,seg){toca('arc-prende',0,5,1.1,{follow:m,volta:seg})},
- vortice(x,y,seg,s=1){
-  // O braço gira de verdade enquanto puxa; no fim o próprio original colapsa.
-  window.RPOlympFX.emit('arc-vortice',x,y-22,1.5,{life:seg,ritmo:60,desenha(c,e,now){
-   const t=now-e.start,a=OL.magic['arc-vortice'];c.save();c.globalAlpha*=Math.min(1,t/.12);c.translate(Math.round(x),Math.round(y-22));c.scale(1,.86);
-   window.RPOlympFX.sprite(c,'arc-vortice',a.q[1],0,0,1.5*Math.min(1,.35+t*4)+Math.sin(t*9)*.04,-t*5.2*s,s<0);c.restore()}});
-  toca('arc-colapso',x,y-22,1.5,{delay:seg-.28,flip:s<0})
- }
+ // Poço de gravidade do F: gira enquanto puxa e estoura no fim.
+ vortice(x,y,seg,s=1){toca('arc-poco',x,y-14,1.5,{volta:seg,some:.15,flip:s<0});toca('arc-orbe-estouro',x,y-14,2,{delay:seg-.12,flip:s<0})}
 };
 
 // ───────────── Knight ─────────────
@@ -169,7 +157,7 @@ const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk};
 function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<de.x-1?-1:1;if(id==='viking'&&de?.trovao)viking.choque(m.x,y,k,s);else KIT[id]?.toque?.(m.x,y,k,s)}
 
 // Ícones: o melhor quadro da própria habilidade.
-const ICONE={'a-raio':['arc-raio',1,.62,60,0],'a-passo':['arc-surge',7,1.2],'a-cristal':['arc-cristal',4,1.1],'a-vortice':['arc-vortice',1,.98],
+const ICONE={'a-raio':['arc-dardo',3,1.5],'a-passo':['arc-surge',7,1.2],'a-cristal':['arc-chuva',9,.95],'a-vortice':['arc-poco',5,.95],
  'p-cometa':['pyro-bola',1,1.15,-18,0],'p-passo':['pyro-tornado',5,1],'p-sopro':['pyro-sopro',5,.72,50,0],'p-meteoro':['pyro-meteoro',5,1],
  's-lanca':['luz-castigo',4,.95],'s-prece':['luz-cura',11,1.3],'s-solo':['luz-solo',7,1.3],'s-milagre':['luz-milagre',10,1],
  'k-corte':['aco-combo',8,1.05],'k-brado':['aco-barreira',3,1.05],'k-carga':['aco-estocada',2,1.5],'k-giro':['aco-vento',3,.95],

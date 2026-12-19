@@ -30,10 +30,10 @@ const book={
  r:S('Ruptura da terra',40,13,'Abre uma fissura em linha reta com a katana.','315% de dano · até 5 SQMs','line'),
  f:S('Lua partida',42,22,'Executa cinco cortes cruzados sobre a área do alvo, em um raio de 1,5 casa.','5 × 75% de dano · alcance de 3 SQMs','moon')},
  mage:{
- q:S('Raio arcano',15,3.8,'Um raio contínuo liga o cajado ao alvo. Do impacto saltam duas faíscas para os monstros vizinhos.','205% do poder mágico · 60% em até 2 vizinhos · até 7 SQMs','a-raio'),
+ q:S('Dardo arcano',15,3.8,'Dispara um dardo arcano no alvo. Do impacto saltam duas faíscas para os monstros vizinhos.','205% do poder mágico · 60% em até 2 vizinhos · até 7 SQMs','a-raio'),
  e:S('Passo astral',22,7,'Some numa coluna de luz e ressurge 2 casas atrás, dentro de uma redoma que se quebra no fim.','−66% de dano recebido por 1,2 s','a-passo'),
- r:S('Jardim de cristal',40,13,'Cristais rompem o chão ao redor do alvo e prendem quem está no meio.','275% do poder mágico · lentidão por 2 s · raio de 3 SQMs','a-cristal'),
- f:S('Vórtice do vazio',50,20,'Abre um vórtice sobre o alvo. Ele puxa os monstros próximos e implode.','Puxa em até 3 SQMs por 1,5 s · 260% de dano em 1 SQM','a-vortice')},
+ r:S('Chuva arcana',40,13,'Lanças de luz arcana caem sobre a área do alvo e prendem quem está no meio.','275% do poder mágico · lentidão por 2 s · raio de 3 SQMs','a-cristal'),
+ f:S('Poço de gravidade',50,20,'Abre um poço de gravidade sobre o alvo. Ele puxa os monstros para o meio e implode.','Puxa em até 3 SQMs por 1,5 s · 260% de dano em 1 SQM','a-vortice')},
  pyro:{
  q:S('Cometa',15,3.8,'Arremessa uma bola de fogo que explode no alvo e o deixa queimando.','175% do poder mágico · queima 15% por 3 vezes · até 7 SQMs','p-cometa'),
  e:S('Passo de brasas',22,7,'Some num redemoinho de fogo, recua 2 casas e deixa o caminho em chamas.','−66% de dano recebido por 1,2 s · 30% de dano a cada 0,8 s no rastro','p-passo'),
