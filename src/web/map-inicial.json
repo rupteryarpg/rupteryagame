@@ -766,6 +766,7 @@
     {"x":30,"y":47,"k":"ctRailV"},
     {"x":34,"y":45,"k":"ctRailV"},
     {"x":34,"y":46,"k":"ctRailV"},
-    {"x":34,"y":47,"k":"ctRailV"}
+    {"x":34,"y":47,"k":"ctRailV"},
+    {"x":20,"y":27,"k":"portal","link":{"id":"esgotos","x":32,"y":17}}
   ]
 }

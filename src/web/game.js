@@ -1357,7 +1357,8 @@ function freeSpot(z,x,y,except,range=90){
 const HUNTS_LIVRES={
  bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren'},
  legacy:{name:'Catacumbas de Morvane',area:'Catacumbas de Morvane',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
- olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
+ olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'},
+ esgotos:{name:'Galerias do Esgoto',area:'Galerias do Esgoto',level:'1–20',hint:'Ratazanas perto da ponte da gárgula, slimes nos cantos mais fundos. A escada de corda volta à Praça da Fonte.'}};
 function syncMaps(levels){
  const all=new Map(levels.map(m=>[m.key,m]));
  const order=[...catalog.map(z=>z.key),...levels.map(m=>m.key).filter(k=>!catalog.some(z=>z.key===k))];
@@ -1393,7 +1394,8 @@ function syncMaps(levels){
  const citySlots=new Set()
  for(const [i,h] of hosts.entries()){
   const def=houseRef[i],b=houses.find(v=>v.id===def.id)
-  h.shopKey=def.id;h.back=h.id==='w_enchanter'?2:4;h.offset=h.id==='w_enchanter'?-1:0;h.building=null
+  // Cidade nova: cada comerciante fica atrás do balcão da sua loja (o desenho da loja já mostra o vendedor).
+  h.shopKey=def.id;h.back=4;h.offset=0;h.building=null
   if(!b)continue
   const xy=freeSpot(city,b.x+h.offset,b.y-h.back,citySlots,2)
   if(xy){h.building=b;h.x=xy[0];h.y=xy[1];citySlots.add(h.y*64+h.x)}

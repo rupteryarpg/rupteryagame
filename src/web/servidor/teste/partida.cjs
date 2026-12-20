@@ -278,6 +278,22 @@ caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, mor
  }
  const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
+caso('Esgotos: o bueiro da praça leva às galerias, ratazanas e slimes contam no servidor e a escada volta',async()=>{
+ const antes=j.trafego.length
+ await p.evaluate(()=>{Frontier.go(0)});await zona(0);await p.waitForTimeout(400)
+ const sobe=async()=>{await p.keyboard.down('ArrowUp');await p.waitForTimeout(450);await p.keyboard.up('ArrowUp')}
+ await p.evaluate(()=>place(p,20,28));await p.waitForTimeout(300);await sobe();await zona(14);await p.waitForTimeout(700)
+ const h=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {nome:z.name,nivel:z.level,tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,onde:[p.gx,p.gy-z.base],volta:z.links.some(l=>l[2]==='inicial')}})
+ assert.deepEqual(h,{nome:'Galerias do Esgoto',nivel:'1–20',tipos:'w_rat,w_rat_gigante,w_slime,w_slime_azul',n:36,onde:[32,17],volta:true})
+ await p.waitForTimeout(600)
+ const andar=async()=>Math.floor((await sql(`select y from ${P}players where user_id=$1`,[j.contas[0].id]))[0].y/2048)
+
+ assert.equal(await andar(),14,'servidor aceitou a descida')
+ const k0=await p.evaluate(()=>p.kills);await p.evaluate(()=>{p.hp=p.maxhp;RHUNT.ligar()});await ate(n=>p.kills>=n+2,k0,90000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual(await p.evaluate(()=>p.id))
+ await p.evaluate(()=>{const z=Frontier.huntAt(p);place(p,32,z.base+17)});await p.waitForTimeout(800);await sobe();await zona(0);await p.waitForTimeout(700)
+ assert.deepEqual(await p.evaluate(()=>[p.gx,p.gy]),[20,27]);assert.equal(await andar(),0,'servidor aceitou a subida')
+ const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
+})
 caso('excluir personagem no Lobby: herói em uso volta ao nível 1 com o kit inicial e entra de novo',async()=>{
  if(!await p.evaluate(()=>RPWorld.live()))await j.entrar(p,'glad')
  const h=await p.evaluate(()=>p.id),conta=(await sql(`select user_id from ${P}world_accounts where active=$1 order by saved_at desc nulls last limit 1`,[h]))[0].user_id
