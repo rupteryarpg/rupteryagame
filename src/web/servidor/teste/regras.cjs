@@ -632,13 +632,15 @@ caso('jóias: encaixes pela raridade, sorteio da jóia pela região e peça nova
  const dist=async r=>um(`select avg((s=0)::int)::float zero,avg((s=3)::int)::float tres,max(s) mx from (select ${P}joia_slots(${r}) s from generate_series(1,6000)) x`)
  let d=await dist(0);assert(d.zero>.66&&d.zero<.74,'comum sem encaixe ~70%: '+d.zero);assert(d.tres>.015&&d.tres<.045);assert.equal(d.mx,3)
  d=await dist(5);assert(d.zero>.16&&d.zero<.24,'mítico sem encaixe ~20%: '+d.zero);assert(d.tres>.12&&d.tres<.18)
- // taxa enorme: sempre grau III, só jóias da região (as de qualquer hunt vão até o II)
- const sorteio=async(area,taxa)=>(await b.sql(`select ${P}joia_sorteio($1,$2) j from generate_series(1,60)`,[area,taxa])).map(r=>r.j)
- assert.deepEqual([...new Set(await sorteio('harpias',1000))].sort(),['joia-gelo-3','joia-res-fogo-3','joia-res-sombrio-3','joia-sagrado-3'])
- assert.deepEqual([...new Set(await sorteio('esgotos',1000))].sort(),['joia-fisico-3','joia-impacto-3','joia-res-fisica-3'])
- assert.deepEqual([...new Set(await sorteio('inicial',1000))],[null]);assert.deepEqual([...new Set(await sorteio('hades',0))],[null])
- // taxa normal: ~3,5% por abate
- const n=(await sorteio('templo',1)).length;const f=(await um(`select avg((${P}joia_sorteio('templo',1) is not null)::int)::float v from generate_series(1,20000)`)).v;assert(f>.028&&f<.042,'chance por abate '+f)
+ // chance enorme: só a Grande cai e só de Elite ou Eco; nada abaixo do nível 50
+ const sorteio=async(area,taxa,nivel=90,esp=true)=>(await b.sql(`select ${P}joia_sorteio($1,$2,$3,$4) j from generate_series(1,60)`,[area,taxa,nivel,esp])).map(r=>r.j)
+ assert.deepEqual([...new Set(await sorteio('harpias',100000))].sort(),['joia-gelo-3','joia-res-fogo-3','joia-res-sombrio-3','joia-sagrado-3'])
+ assert.deepEqual([...new Set(await sorteio('esgotos',100000))].sort(),['joia-fisico-3','joia-impacto-3','joia-res-fisica-3'])
+ assert(!(await sorteio('harpias',100000,90,false)).some(j=>j?.endsWith('-3')),'Grande só de Elite ou Eco')
+ assert.deepEqual([...new Set(await sorteio('harpias',100000,49,true))],[null]);assert.deepEqual([...new Set(await sorteio('hades',0))],[null])
+ assert.deepEqual([...new Set(await sorteio('inicial',100000))],[null])
+ // chance normal: 7% a cada 100 abates de monstro comum (5 + 2), 7,5% de Elite ou Eco
+ const f=(await um(`select avg((${P}joia_sorteio('templo',1,60,false) is not null)::int)::float v from generate_series(1,200000)`)).v;assert(f>.0004&&f<.001,'chance por abate '+f)
  // guardar: peça com encaixe ganha marca na mochila e linha em c.joias; material não
  let c={bag:['ferro-ritual'],starKeys:{equipment:{},bag:{}}},achou=null
  for(let k=0;k<40&&!achou;k++){const r=(await b.sql(`select ${P}guardar($1::jsonb,'espada-da-vigilia') c`,[JSON.stringify(c)]))[0].c;const m=r.starKeys.bag['1'];if(m)achou=[m,r]}
@@ -646,14 +648,19 @@ caso('jóias: encaixes pela raridade, sorteio da jóia pela região e peça nova
  const mat=(await b.sql(`select ${P}guardar($1::jsonb,'joia-fogo-1') c`,[JSON.stringify(c)]))[0].c;assert.deepEqual(mat.starKeys.bag,{});assert.equal(mat.joias,undefined)
  // premiar usa guardar em todo saque e sorteia jóia só na hunt
  const src=(await um(`select pg_get_functiondef('${P}premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)'::regprocedure) d`)).d
- assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,5);assert(src.includes("joia_sorteio(z.chave,taxa)"))
- await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chance}','[100,0,0]') where chave='joias'`)
+ assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,5);assert(src.includes("joia_sorteio(z.chave,taxa,"))
+ await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[10000,0,0]') where chave='joias'`)
  try{
-  const pr=await um(`select (p).premio from (select ${P}premiar('{"level":10,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[]}','{}','glad','{"espacos":19,"mp":10}','w_rat',12,0,1,false,'caca',null) p) x`)
-  assert(pr.premio.itens.some(i=>/^joia-(fisico|impacto|res-fisica|critico|velocidade|roubo)-1$/.test(i)),JSON.stringify(pr.premio.itens))
+  const premio=async(cri,grau)=>(await um(`select (p).premio from (select ${P}premiar('{"level":100,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[]}','{}','glad','{"espacos":19,"mp":10}','${cri}',12,${grau},1,false,'caca',null) p) x`)).premio.itens
+  // monstro de nível 50 para cima dá jóia; abaixo, não
+  assert((await premio('w_gargoyle',0)).some(i=>/^joia-(fisico|impacto|res-fisica|critico|velocidade|roubo)-1$/.test(i)))
+  assert(!(await premio('w_rat',0)).some(i=>i.startsWith('joia-')))
+  // Grande: só a Elite
+  await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[0,0,10000]') where chave='joias'`)
+  assert(!(await premio('w_gargoyle',0)).some(i=>i.startsWith('joia-')));assert((await premio('w_gargoyle',1)).some(i=>/^joia-.+-3$/.test(i)))
   const sala=await um(`select (p).premio from (select ${P}premiar('{"level":10,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[]}','{}','glad','{"espacos":19,"mp":10}','w_rat',-1,0,1,false,'sala',null) p) x`)
   assert(!sala.premio.itens.some(i=>i.startsWith('joia-')))
- }finally{await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chance}','[2.0,1.0,0.5]') where chave='joias'`)}
+ }finally{await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[5,2,0.5]') where chave='joias'`)}
 })
 caso('jóias: Ferreiro encaixa e remove por ouro, confere o lado da peça, a ficha soma e o livro-razão registra',async()=>{
  const u=await entrar('glad',{gold:20000,equipment:{weapon:'espada-da-vigilia'},bag:['joia-fogo-2','joia-res-fogo-1','joia-critico-1','joia-fogo-2'],
@@ -724,8 +731,8 @@ caso('saque segue as chances do jogo',async()=>{
  const perto=(v,e,d,o)=>assert(Math.abs(v-e)<d,o+' '+v+' ≠ '+e)
  // muralhas: nível mínimo 90, foco em XP; a gárgula é nível 92. Ouro médio (2+92·0,44+91·0,23)·0,85
  perto(Number(r.ouro),(2+92*.44+91*.23)*.85,1,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),1-.7*.98,.025,'espólio da gárgula: lasca 30% e rubi 2%')
- // jóia: 3,5% por abate na hunt (Muralhas = Descida)
- perto(Number(r.joia),.035,.012,'jóia por abate')
+ // jóia: 7% a cada 100 abates de monstro comum de nível 50+ (Muralhas = Descida)
+ assert(Number(r.joia)<.004,'jóia por abate '+r.joia)
 })
 ;(async()=>{
  b=await criar({trancar:process.argv.includes('--trancado')});let ok=0

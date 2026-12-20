@@ -1,5 +1,5 @@
 {
- "versao": 2,
+ "versao": 3,
  "resMax": 75,
  "slotsAtaque": [
   "weapon",
@@ -53,11 +53,13 @@
    15
   ]
  ],
- "chance": [
-  2.0,
-  1.0,
+ "chancePor100": [
+  5,
+  2,
   0.5
  ],
+ "nivelMin": 50,
+ "grandeSoEliteEco": true,
  "tiers": [
   "Pequena",
   "Média",
