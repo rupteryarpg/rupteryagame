@@ -234,7 +234,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 
 ### Respawn no ritmo do Tibia
 
-- Monstro de hunt volta 30 s depois de morrer (`RESPAWN` em [game.js](game.js); no servidor, [servidor/respawn-30.sql](servidor/respawn-30.sql)). Não nasce na frente de quem está perto (10 × 8 casas do ponto): fica para 4 a 8 s depois. Sem coleira: o monstro persegue até onde o jogador for (`Tatica.CASA` é infinito) e só larga se o jogador sair da área ou ficar a mais de 10 SQMs; o servidor aceita a posição em qualquer ponto do andar, perto de quem a envia. Online o servidor decide ([servidor/respawn-tibia.sql](servidor/respawn-tibia.sql): `jogo_command`/`world_command` na morte e no sync); fora do online, `respawnEm` e `renasce` em [game.js](game.js).
+- Monstro de hunt volta 30 s depois de morrer (`RESPAWN` em [game.js](game.js); no servidor, [servidor/respawn-30.sql](servidor/respawn-30.sql)). Acabou o tempo, ele nasce, mesmo com gente perto (como no Tibia). Sem coleira: o monstro persegue até onde o jogador for (`Tatica.CASA` é infinito) e só larga se o jogador sair da área ou ficar a mais de 10 SQMs; o servidor aceita a posição em qualquer ponto do andar, perto de quem a envia. Online o servidor decide ([servidor/respawn-tibia.sql](servidor/respawn-tibia.sql): `jogo_command`/`world_command` na morte e no sync); fora do online, `respawnEm` e `renasce` em [game.js](game.js).
 
 ### Guildas, ficha de jogador, rankings e GvG
 

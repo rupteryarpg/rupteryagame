@@ -164,6 +164,9 @@ caso('recompensa por ajuda: ouro guardado, dividido na vitória, devolvido sem a
 caso('hunt: monstro volta em 30 s e não tem coleira',async()=>{
  const u=await entrar(),c=alvo('w_rat');await ir(u,c);const {r}=await abater(u,c);assert.equal(r.premios.length,1)
  const w=+(await b.sql(`select extract(epoch from wakes-now()) s from ${P}olimpo_spawns where i=$1`,[c[0]]))[0].s;assert(w>27&&w<=30.5,'respawn '+w)
+ // Acabou o tempo, nasce mesmo com o jogador do lado (sem os 4 a 8 s a mais).
+ await b.sql(`update ${P}olimpo_spawns set wakes=now()-interval '1 second' where i=$1`,[c[0]]);await u.sync()
+ assert((await b.sql(`select wakes<=now() ok from ${P}olimpo_spawns where i=$1`,[c[0]]))[0].ok,'nasceu na hora')
  // Sem coleira: a 15 casas do ponto de nascimento o servidor aceita a posição que o jogador manda (antes, só até 10).
  const d=alvo('w_rat_gigante');await novo(d[0]);u.x=d[2]*32+16+15*32;u.y=d[3]*32+16
  await b.sql(`update ${P}players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[u.id,u.x,u.y]);await u.sync()

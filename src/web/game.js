@@ -125,11 +125,10 @@ function mobLOS(m,o){if(m.cfg.range<=1)return true;const dx=o.gx-m.gx,dy=o.gy-m.
 
 Object.assign(MOB_TYPES,{"lance":{"name":"Lanceiro","hp":115,"xp":77,"gold":14,"dmg":18,"speed":72,"range":2},"hammer":{"name":"Berserker","hp":273,"xp":176,"gold":32,"dmg":37,"speed":69,"range":1},"pal":{"name":"Amazon","hp":197,"xp":132,"gold":24,"dmg":29,"speed":76,"range":1}});
 function spawnAll(){Frontier.populateHunts()}
-// Respawn no ritmo do Tibia (o servidor faz o mesmo online, em respawn-tibia.sql): cerca de 1 minuto, sorteado entre 75% e
-// 125%, e o monstro não nasce na frente de quem está perto (10 × 8 casas): fica para 4 a 8 s depois.
-// Respawn: 30 s para todo monstro de hunt (o servidor usa o mesmo tempo em servidor/respawn-30.sql). Não nasce na frente de quem está perto (renasce).
+// Respawn: 30 s para todo monstro de hunt (o servidor usa o mesmo tempo em servidor/respawn-30.sql).
 const RESPAWN=30;function respawnEm(m){return RESPAWN}
-function renasce(m){const h=m.home;if(p&&!p.dead&&h&&Math.abs(p.x-h.x)<=320&&Math.abs(p.y-h.y)<=256){m.respawn=worldTime+4+Math.random()*4;return}resetMob(m)}
+// Acabou o tempo, o monstro nasce, mesmo com gente perto (ciclo do Tibia).
+function renasce(m){resetMob(m)}
 function resetMob(m){m.warned=false;Elites.local(m);RPBestiary.clean(m);m.fullAttack=m.fullMotion=null;m.fullDash=0;m.taunter=null;m.tauntUntil=0;m.bite=null;m.stun=0;let h=nearestFree(m,m.home);if(!h){m.respawn=worldTime+1;return}place(m,h.gx,h.gy);m.hp=m.maxhp;m.dead=false;m.aggro=false;m.action=null;m.actionEnd=0;m.nextAtk=worldTime+1;m.nextPath=0;m.route=[];m.patrolAt=worldTime+1.5;m.moving=false;m.pendingHit=0;m.stun=0}
 function nearest(range=Infinity){let a=monsters.filter(m=>!m.dead&&!m.passive&&regionOf(m)===regionOf(p)&&tileDistance(p,m)*TILE<=range).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));return a[0]||null}
 function pick(m,on=true){target=m;auto=on;path=[];p.nextChase=0;clickMark=null}

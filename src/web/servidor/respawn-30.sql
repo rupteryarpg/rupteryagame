@@ -1,6 +1,6 @@
 -- Hunts: respawn de 30 s e monstro sem coleira.
---  1. Todo monstro de hunt volta 30 s depois de morrer (antes cerca de 1 minuto, sorteado entre 45 e 75 s). Continua
---     valendo a regra de não nascer na frente de quem está perto (10 × 8 casas): aí espera mais 4 a 8 s.
+--  1. Todo monstro de hunt volta 30 s depois de morrer (antes cerca de 1 minuto, sorteado entre 45 e 75 s). Acabou o
+--     tempo, ele nasce, mesmo com gente perto (antes esperava mais 4 a 8 s se houvesse alguém a até 10 × 8 casas).
 --  2. Sem coleira: o servidor aceita a posição do monstro em qualquer ponto do mesmo andar, desde que perto de quem a
 --     envia. Antes só até 10 casas do ponto de nascimento, e no kite o monstro largava o jogador.
 -- Não altera contas, personagens nem itens de ninguém. Se algum trecho não bater, nada é aplicado. Rodar de novo não muda nada.
@@ -19,6 +19,12 @@ begin
       -- Sem coleira: a posição vale em qualquer ponto do andar, perto de quem a envia.
       and abs((f->>1)::int-a.x)<880 and abs((f->>2)::int-a.y)<700;$t$];
     if (length(src)-length(replace(src,par[1],'')))/length(par[1])<>1 then raise exception 'respawn-30: posição dos monstros em world_command mudou'; end if;
+    src:=replace(src,par[1],par[2]);
+    par:=array[$t$   -- Como no Tibia: o monstro não nasce na frente de quem está perto (até 10 × 8 casas); fica para 4 a 8 s depois.
+   update rp_pixel_private.olimpo_spawns set wakes=t+make_interval(secs=>4+random()*4)
+    where wakes<=t and wakes>t-interval '3 seconds' and hy/64=floor(a.y/2048) and abs(hx*32+16-a.x)<=320 and abs(hy*32+16-a.y)<=256;
+$t$,''];
+    if (length(src)-length(replace(src,par[1],'')))/length(par[1])<>1 then raise exception 'respawn-30: regra de nascer longe em world_command mudou'; end if;
     src:=replace(src,par[1],par[2]);
    end if;
    execute src;
