@@ -392,7 +392,7 @@ classes.push({id:'monk',name:'Monge',role:'Lutador · Controle',hp:150,mp:110,dm
 const VELOCIDADE_HEROI=105;for(const c of classes)c.speed=VELOCIDADE_HEROI;
 // @include sprites-monk.js
 Object.assign(RAW,monkKit);
-// Arqueiro: pacote "Rupterya • Arqueiro" (arte/arqueiro/pacote.py; folhas de 128×92, pé em (64, 86), 40 px de altura).
+// Arqueiro aprovado (pacote "Rupterya · Arqueiro", arte/arqueiro/acoes.py; quadros de 112×96, pé em (56, 84), escala 1 = 44 px de altura).
 // @include sprites-arch.js
 Object.assign(RAW,archKit);
 const skinSets={mage:[['mage','Wizard'],['skel','Skeleton Mage']],pyro:[['pyro','Pyromancer']],glad:[['knight','Knight']],viking:[['viking','Viking']]};
@@ -1978,8 +1978,10 @@ const RPBestiary=window.RPBestiary=(()=>{
    const id=o.id==='mage'&&look==='skel'?'skel':o.id;
    const u=RAW[id],a=u.anims,live=o.action&&t<o.actionEnd;
    const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto'||o.id==='monk'&&o.action!=='attack')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
-   const n=a[k].n;
-   const f=k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(k==='idle'?7:11))%n:clamp(Math.floor((t-(o.actionStart??t))*n/(k==='death'?.85:o.actionDur||.45)),0,n-1);
+   const n=a[k].n,m=a[k].marcos;
+   // `fps` (ritmo do idle e do andar) e `marcos` (fim de cada quadro de uma ação, em fração) vêm da folha quando o pacote traz durações próprias.
+   const x=clamp((t-(o.actionStart??t))/(k==='death'?.85:o.actionDur||.45),0,.9999);
+   const f=k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(u.fps?.[k]||(k==='idle'?7:11)))%n:m?Math.max(0,m.findIndex(v=>x<v)):Math.floor(x*n);
    // No salto o corpo sobe e desce num arco; a posição no chão é a do passo longo.
    const q=o.step,arco=q?.salto?Math.round(Math.sin(Math.PI*clamp(q.elapsed/q.duration,0,1))*13):0;
    if(arco){c.save();c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(o.x),Math.round(o.y),9,3,0,0,2*Math.PI);c.fill();c.restore()}
