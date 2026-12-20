@@ -26,6 +26,8 @@ for k,(faz,esc,ritmo,troca) in BICHOS.items():
     ys,xs=np.nonzero(t0.a);alt=int(t0.FOOT-ys.min());larg=int(xs.max()-xs.min()+1)
     kit[k]={'w':W,'foot':t0.FOOT,'ax':t0.AX,'height':alt,'width':larg,'scale':esc,'mirror':False,'four':False,'lift':0,'ritmo':ritmo,'anims':an}
     print(k,'altura',alt,'largura',larg,'bytes',sum(len(a['src']) for a in an.values()))
+# Slimes do pacote Craftpix, já recortados por slimes.py.
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)),'slimes.json')):kit.update(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'slimes.json'))))
 if '--so-previa' not in sys.argv:
     open(D+'sprites-bichos.js','w').write(' const bichosKit='+json.dumps(kit,separators=(',',':'))+';\n')
 # prévia animada

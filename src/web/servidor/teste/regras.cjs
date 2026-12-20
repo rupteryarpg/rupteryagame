@@ -36,11 +36,11 @@ caso('nível, ouro e itens enviados pelo navegador são ignorados',async()=>{
  await falha(u.jogo('save',{class_id:'glad',character:{level:500,bag:[],equipment:{}},seq:9}),/invalid_operation/)
 })
 caso('golpe sem uso não causa dano; com uso causa o valor da ficha',async()=>{
- const u=await entrar(),c=alvo('liz');await ir(u,c);const g=await novo(c[0])
+ const u=await entrar(),c=alvo('w_rat');await ir(u,c);const g=await novo(c[0])
  await u.pacote({hits:[[c[0],g,50]]});assert.equal((await mob(c[0])).hp,null)
  await u.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
- // 22 de ataque, corte, defesa 7, sem fraqueza a corte: 22*100/107=20,6 de 191 de vida → 16 ou 17 das 153 unidades (73 + 80)
- const hp=(await mob(c[0])).hp;assert(hp>=136&&hp<=137,'vida '+hp)
+ // 22 de ataque, corte, defesa 6 da Ratazana, sem fraqueza a corte: 22*100/106=20,8 de 188 de vida → 16 ou 17 das 150 unidades (70 + 80)
+ const hp=(await mob(c[0])).hp;assert(hp>=133&&hp<=134,'vida '+hp)
 })
 caso('magias liberam por nível: Q no 1, E no 5, R no 15 e F no 20',async()=>{
  for(const [nivel,tecla,recusa] of [[1,'q',false],[4,'e',true],[5,'e',false],[14,'r',true],[15,'r',false],[19,'f',true],[20,'f',false]]){
@@ -80,12 +80,12 @@ caso('longe demais não acerta',async()=>{
 })
 async function abater(u,c){const g=await novo(c[0]);await b.sql(`update ${P}olimpo_spawns set hp=1,x=null,y=null where i=$1`,[c[0]]);await b.passar(u,30);return {g,r:await u.pacote({usos:[['q',0],['a',0]],hits:[[c[0],g,1]]})}}
 caso('abate paga XP, ouro e nível uma vez',async()=>{
- // Lizardman nível 2 vale 44 de XP (+2% por estar 1 nível acima do herói: 45); o Kobold nível 8 vale 110, na série 114 e, 7 níveis acima, +14%: 130.
- const u=await entrar(),c=alvo('liz');await ir(u,c);const {g,r}=await abater(u,c)
+ // Ratazana nível 2 vale 40 de XP (+2% por estar 1 nível acima do herói: 41); a Ratazana Gigante nível 7 vale 99, na série 103 e, 6 níveis acima, +12%: 115.
+ const u=await entrar(),c=alvo('w_rat');await ir(u,c);const {g,r}=await abater(u,c)
  assert.equal(r.premios.length,1);const p=r.premios[0]
- assert.equal(p.xp,45);assert(p.ouro>=2&&p.ouro<=5,'ouro '+p.ouro);assert.equal(r.heroi.xp,45);assert.equal(r.heroi.kills,1);assert.equal(r.heroi.level,1)
+ assert.equal(p.xp,41);assert(p.ouro>=2&&p.ouro<=5,'ouro '+p.ouro);assert.equal(r.heroi.xp,41);assert.equal(r.heroi.kills,1);assert.equal(r.heroi.level,1)
  const r2=await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});assert.equal(r2.premios.length,0);assert.equal((await heroi(u,'glad')).kills,1)
- const k=alvo('kob');await ir(u,k);const r4=(await abater(u,k)).r;assert.equal(r4.premios[0].serie,2);assert.equal(r4.premios[0].xp,130)
+ const k=alvo('w_rat_gigante');await ir(u,k);const r4=(await abater(u,k)).r;assert.equal(r4.premios[0].serie,2);assert.equal(r4.premios[0].xp,115)
  assert.equal(r4.premios[0].niveis,1);assert.equal(r4.heroi.level,2);assert.equal(r4.heroi.pots,5);assert.equal(r4.ficha.atk,25)
 })
 caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
@@ -95,11 +95,11 @@ caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
  await mudar(u,'glad',{kills:14,bag:[...Array(18).fill('aro-de-cobre'),'ferro-ritual']});({r}=await abater(u,c));assert(r.premios[0].itens.includes('ferro-ritual'));assert.equal(r.heroi.bag.filter(v=>v==='ferro-ritual').length,2)
 })
 caso('party divide e cada um recebe no próprio personagem',async()=>{
- const u=await entrar(),v=await entrar('arch'),c=alvo('kob');await ir(u,c);await ir(v,c)
+ const u=await entrar(),v=await entrar('arch'),c=alvo('w_rat_gigante');await ir(u,c);await ir(v,c)
  const g=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id
  await b.sql(`insert into ${P}party_members(user_id,party_id) values($1,$3),($2,$3)`,[u.id,v.id,g])
- const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,63)
- const s=await v.sync();assert.equal(s.premios[0].xp,63);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
+ const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,55)
+ const s=await v.sync();assert.equal(s.premios[0].xp,55);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
 caso('loja cobra, confere vila, nível e espaço; equipamento acima do nível 20 não é vendido',async()=>{
  const u=await entrar('glad',{gold:100})

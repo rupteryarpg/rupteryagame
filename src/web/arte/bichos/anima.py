@@ -55,7 +55,8 @@ PARDA={'b4b4b4':'bf6f4a','858585':'8a4836','5d5d5d':'5d2c28','3d3d3d':'391f21','
 RUBRO={'99e65f':'edab50','5ac54f':'e07438','33984b':'c64524','1e6f50':'8e251d','134c4c':'571c27',
  'bf6f4a':'657392','8a4836':'424c6e','5d2c28':'2a2f4e','391f21':'1a1932'}
 # id: (quadros, escala no jogo, [duração do ataque, quadro do golpe], troca de cores)
-BICHOS={'w_rat':(rato,.72,[.5,2],None),'w_rat_gigante':(rato,.9,[.55,2],PARDA),'w_slime':(lambda:slime('verde'),.85,[.66,4],None),'w_slime_azul':(lambda:slime('azul'),.95,[.66,4],None),
+# Os slimes vêm do pacote Craftpix (slimes.py → slimes.json); o slime desenhado por código (slime2.py) ficou de fora.
+BICHOS={'w_rat':(rato,.72,[.5,2],None),'w_rat_gigante':(rato,.9,[.55,2],PARDA),
 }
 if __name__=='__main__':
     from pixel import folha

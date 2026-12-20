@@ -658,7 +658,7 @@ for(const [id,base,name,nivel,espolio] of [
  ['w_gargoyle_solar','w_gargoyle','Gárgula Solar',118],
  ['w_gryphon_aurora','w_gryphon','Grifo da Aurora',124,'w_harpy'],
  ['w_gryphon_solar','w_gryphon','Grifo Solar',130,'w_harpy'],
- ['w_satyr_atrio','w_satyr','Sátiro Arqueiro',12],
+ ['w_satyr_atrio','w_satyr','Sátiro Arqueiro',48],
  ['w_centaur_patio','w_centaur','Centauro Jovem',16,'w_satyr'],
  ['w_cyclops_patio','w_cyclops','Ciclope Jovem',19,'w_satyr'],
  ['w_minotaur_patio','w_minotaur','Minotauro Jovem',21,'w_satyr'],
@@ -678,6 +678,10 @@ for(const [id,base,name,nivel,espolio] of [
  VARIANTES[id]=base;ESPOLIO_DE[id]=espolio||base; // espólio: o do original ou o de um monstro de nível parecido
 }
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
+// Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
+// Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
+const NIVEL_HUNT={w_slime:10,liz:12,kob:18,lance:32,pal:38,hammer:44};
+for(const [id,n] of Object.entries(NIVEL_HUNT))Object.assign(MOB_TYPES[id],{level:n,hp:Math.round(vidaBase(n)),dmg:Math.round(7+2.15*n),gold:4+2*n,xp:22+11*n});
 for(const m of new Set(Object.values(MOB_TYPES)))if(m.hp&&!m.passive&&!m.boss)m.hp+=80;
 
 const villagers=[['alchemist','Alquimista',12,68,46],['blacksmith','Ferreiro',16,72,39],['enchanter','Encantadora',22,68,45]];
@@ -1222,6 +1226,7 @@ const baseReset=resetMob;
 resetMob=function(m){baseReset(m);if(m.cfg.front)Object.assign(m,{wind:null,bite:null,seq:0,nextSkill:0,returning:false})};
 function installCombat(){
  Object.assign(window.rupteryaRPG.monsterTypes,definitions);
+ for(const [id,n] of Object.entries(NIVEL_HUNT))Object.assign(window.rupteryaRPG.monsterTypes[id],{level:n,def:5+Math.round(n*.9),mdef:4+Math.round(n*.7)});
  // Elementos por hunt. ataque = de que é feito o golpe do monstro, em %; resist: positivo resiste, negativo é fraqueza, 100 é imune.
  // Cada hunt pede uma proteção: veneno (Ratazanas, Bosque, Slimes, Muralhas), gelo (Slime Azul, Céu), sagrado e arcano (Olimpo), sombrio (Estige, Hades), fogo (Hades).
  for(const [id,ataque,resist] of [
@@ -1263,7 +1268,7 @@ function installCombat(){
 
 let planned=null,modal,previousPause=false,focusZone=1,lastFocus;
 const guides=[
- {n:'Aldren',role:'Batedor',floors:[17,12,14]}, // só mapas com a arte nova: Campos de Vigilmar, Ossyr e Catacumbas saíram
+ {n:'Aldren',role:'Batedor',floors:[14,12,17]}, // só mapas com a arte nova: Campos de Vigilmar, Ossyr e Catacumbas saíram
  {n:'Borin',role:'Montanhista',floors:[3,15,16]}, // Altheon saiu: os Céus começam nos Jardins do Éter
  {n:'Íris',role:'Barqueira',floors:[18,19,20,4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
@@ -1446,15 +1451,15 @@ function freeSpot(z,x,y,except,range=90){
 }
 // Hunts montadas em mapas livres. O nível mostrado aqui também vai para o servidor (cat_areas).
 const HUNTS_LIVRES={
- bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren'},
+ bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren',level:'10–20'},
  legacy:{name:'Catacumbas de Morvane',area:'Catacumbas de Morvane',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
- atrio:{name:'Átrio do Sol',area:'Ruínas de Cnossos · andar I',level:'1–15',hint:'Lanceiros, amazonas, berserkers e sátiros arqueiros entre a fonte e os leões. A abertura entre os leões desce ao Pátio das Estátuas.'},
+ atrio:{name:'Átrio do Sol',area:'Ruínas de Cnossos · andar I',level:'30–50',hint:'Lanceiros, amazonas, berserkers e sátiros arqueiros entre a fonte e os leões. A abertura entre os leões desce ao Pátio das Estátuas.'},
  estatuas:{name:'Pátio das Estátuas',area:'Ruínas de Cnossos · andar II',level:'15–22',hint:'Minotauros e ciclopes jovens no caminho das estátuas. A abertura no terraço nordeste desce ao Templo Partido.'},
  templo:{name:'Templo Partido',area:'Ruínas de Cnossos · andar III',level:'22–29',hint:'Ciclopes e minotauros do templo entre as colunas partidas. A descida fica no pátio sudoeste.'},
  labirinto:{name:'Labirinto de Astério',area:'Ruínas de Cnossos · andar IV',level:'29–35',hint:'Centauros, ciclopes e minotauros de bronze nas alas. Astério guarda o sol de bronze no centro da arena, ao norte.'},
  harpias:{name:'Campos das Harpias',area:'Campos das Harpias',level:'90–110',hint:'Harpias nos ninhos das ilhas, centauros e grifos nas pontes. O portal violeta a nordeste sobe para a Coroa da Aurora.'},
  coroa:{name:'Coroa da Aurora',area:'Coroa da Aurora',level:'110–130',hint:'Grifos e gárgulas guardam o templo. O portal do centro leva ao Trono Solar, onde fica o Grifo Solar.'},
- esgotos:{name:'Galerias do Esgoto',area:'Galerias do Esgoto',level:'1–15',hint:'Ratazanas perto da ponte, ratazanas gigantes nas galerias e slimes no fundo. Entrada pelo poço oeste da cidade.'},
+ esgotos:{name:'Galerias do Esgoto',area:'Galerias do Esgoto',level:'1–10',hint:'Ratazanas perto da ponte, ratazanas gigantes nas galerias e slimes no fundo. Entrada pelo poço oeste da cidade.'},
  olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 // Mapas com a arte antiga saíram do jogo: ninguém chega neles (guia, portais, estrada) e quem estiver lá volta a Elarion.
 // Os dados continuam (o editor F2 e os índices dos andares no servidor dependem deles).

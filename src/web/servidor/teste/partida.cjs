@@ -71,7 +71,7 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  assert.equal(await manas(),antes-1);assert(await p.evaluate(()=>p.mp>=50))
 })
 caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
- await p.evaluate(()=>{place(p,32,24);Frontier.go(17)});await zona(17);await p.waitForTimeout(500);await p.evaluate(()=>RHUNT.ligar())
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(14)});await zona(14);await p.waitForTimeout(500);await p.evaluate(()=>RHUNT.ligar())
  await ate(()=>p.kills>=4,null,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual()
  const t=await tela();assert(t.kills>=4&&(t.level>1||t.xp>0)&&t.gold>200)
  const s=await p.evaluate(()=>RHUNT.sessao());assert(s.abates>=4&&s.xp>0&&s.gold>0)
@@ -146,9 +146,9 @@ caso('o outro jogador anda sem travar na tela',async()=>{
 })
 caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
  await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)
- await p.evaluate(()=>{place(p,32,24);Frontier.go(17)});await v.evaluate(()=>{place(p,33,24);Frontier.go(17)})
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(14)});await v.evaluate(()=>{place(p,33,24);Frontier.go(14)})
  const junto=async(pg,fn,ms=25000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await pg.evaluate(fn))return;await pg.waitForTimeout(150)}throw Error('esperou demais: '+fn)}
- await zona(17);await junto(v,()=>Frontier.huntAt(p)?.id===17)
+ await zona(14);await junto(v,()=>Frontier.huntAt(p)?.id===14)
  await junto(p,()=>RPWorld.status().players===2);await junto(v,()=>RPWorld.status().players===2)
  // Convite e aceite pela interface, no meio da consulta automática do grupo.
  j.rede.atraso=150;await p.evaluate(()=>{document.querySelector('#rp-online-btn').click();document.querySelector('#rp-peers button').click();document.querySelector('#rp-party-send').click()})
@@ -267,7 +267,7 @@ caso('hunts iniciais e elementos: ratazanas sem elite no Esgoto, slime imune a v
  if(await p.evaluate(()=>p.dead)){await ate(()=>!document.getElementById('respawn').closest('[hidden]')&&document.getElementById('respawn').offsetParent!==null);await p.click('#respawn');await ate(()=>!p.dead);await p.waitForTimeout(600)}
  await p.evaluate(()=>Frontier.go(14));await zona(14);await p.waitForTimeout(600)
  const h=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {nome:z.name,nivel:z.level,tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,elites:ms.filter(m=>m.cfg.elite&&m.id.startsWith('w_rat')).length,volta:z.links.some(l=>l[2]==='inicial')}})
- assert.deepEqual(h,{nome:'Galerias do Esgoto',nivel:'1–15',tipos:'w_rat,w_rat_gigante,w_slime',n:36,elites:0,volta:true})
+ assert.deepEqual(h,{nome:'Galerias do Esgoto',nivel:'1–10',tipos:'w_rat,w_rat_gigante,w_slime',n:36,elites:0,volta:true})
  // reflexo: a ratazana passa a devolver 300% do dano de perfuração; o tiro tira vida de quem atirou
  const r=await p.evaluate(async()=>{const t=rupteryaRPG.monsterTypes.w_rat;t.reflete={pierce:300};p.hp=p.maxhp;
   const m=__perto('w_rat');p.immune=0;damageMob(m,baseDamage());const perdeu=p.maxhp-p.hp;delete t.reflete;p.hp=p.maxhp;damageMob(m,baseDamage());return {perdeu,semReflexo:p.maxhp-p.hp}})
@@ -303,7 +303,7 @@ caso('morrer e fechar o jogo não escapa da perda de XP',async()=>{
  const xp=async()=>Number((await sql(`select data->'characters'->$2->>'xp' x from ${P}world_accounts where user_id=$1`,[conta,h]))[0].x)
  await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2],(data->'characters'->$2)||'{"level":20,"xp":5000}'),rev=rev+1 where user_id=$1`,[conta,h])
  await ate(()=>p.level===20&&p.xp===5000)
- await p.evaluate(()=>{place(p,32,24);Frontier.go(17)});await zona(17);await p.waitForTimeout(600)
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(14)});await zona(14);await p.waitForTimeout(600)
  await p.evaluate(()=>{p.hp=1;p.guard=0;p.immune=0;const m=monsters.find(m=>!m.passive&&!Frontier.sheltered(m));place(p,m.gx,m.gy+1);damagePlayer(500,m)});await ate(()=>p.dead)
  // sem clicar em Renascer: o servidor cobra assim que o jogo avisa a morte (10% do nível 20 = 1 720)
  for(const fim=Date.now()+5000;await xp()!==3280&&Date.now()<fim;)await p.waitForTimeout(150)
