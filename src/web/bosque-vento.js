@@ -2,8 +2,10 @@
 // Baseado no estudo "Bosque ao vento" (bosque.js): as plantas balançam com o vento, o lago ondula e folhas caem.
 // O andar continua com 64 × 48 casas; a arte é de 16 px desenhada em dobro (32 px por casa).
 // Dados: bosque-vento-dados.json (gerado por bosque-v2/jogo/gerar.py): tiles do chão, plantas e casas bloqueadas.
-const BV=(()=>{
- const D=/* @json bosque-vento-dados.json */null
+// Vento(D, ARTE, nome) cria uma instância: o Bosque (BV) e a cidade nova (CV, em cidade-nova.js) usam o mesmo motor.
+//  D.tiles (opcional): tiles do chão em ARTE.terreno (16 × 16 por tile); sem D.tiles, ARTE.terreno já é o chão inteiro (1024 × 768).
+//  D.plantas: [folha (0 árvores, 1 extras, 2 detalhes), quadro, x, base, escala, espelhado] em pixels do andar.
+function Vento(D,ARTE,nome){
  const TAU=Math.PI*2,{sin,cos,max,min,round,floor,abs}=Math,clamp=(v,a=0,b=1)=>max(a,min(b,v))
  const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return g}
  const MW=64,MH=48,AW=1024,AH=768 // casas do andar; pixels da arte (1×)
@@ -39,10 +41,11 @@ const BV=(()=>{
  }
  async function abrir(){
   const carregar=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})
-  const [ter,a,b,d]=await Promise.all(['terreno','arvores','extras','detalhes'].map(n=>carregar(BV_ARTE[n])))
+  const [ter,a,b,d]=await Promise.all(['terreno','arvores','extras','detalhes'].map(n=>carregar(ARTE[n])))
   api.img=[a,b,d]
   chao1=tela(AW,AH)
-  D.tiles.forEach((n,i)=>chao1.drawImage(ter,(n%16)*16,floor(n/16)*16,16,16,(i%MW)*16,floor(i/MW)*16,16,16))
+  if(D.tiles)D.tiles.forEach((n,i)=>chao1.drawImage(ter,(n%16)*16,floor(n/16)*16,16,16,(i%MW)*16,floor(i/MW)*16,16,16))
+  else chao1.drawImage(ter,0,0)
   chao=tela(AW*2,AH*2);chao.drawImage(chao1.canvas,0,0,AW*2,AH*2)
   for(const p of plantas){p.phase=range(0,TAU);p.sp=sprite(p)}
   agua();fontes()
@@ -119,7 +122,7 @@ const BV=(()=>{
  // ---- desenho, chamado por render() do editor ----
  api.tile=(g,x,y)=>g.drawImage(chao.canvas,x*32,y*32,32,32,x*32,y*32,32,32)
  api.agua=(g,ox,oy,w,h)=>{if(!pix.length)return;if(x0*2-ox>w||y0*2-oy>h||x1*2-ox<0||y1*2-oy<0)return;pintarAgua();g.drawImage(ondas.canvas,x0*2-ox,y0*2-oy,ondas.canvas.width*2,ondas.canvas.height*2)}
- api.plantas=(lista,ox,oy,w,h)=>{for(const p of plantas){const ax=p.x-ox,ay=p.y-oy;if(ax>w+8||ax+p.sp.w<-8||ay<-8||ay-p.sp.h>h+8)continue;lista.push({bv:p,ax,ay,z:ay-6})}}
+ api.plantas=(lista,ox,oy,w,h)=>{for(const p of plantas){const ax=p.x-ox,ay=p.y-oy;if(ax>w+8||ax+p.sp.w<-8||ay<-8||ay-p.sp.h>h+8)continue;lista.push({bv:p,vt:api,ax,ay,z:ay-6})}}
  api.planta=(g,p,ax,ay,px,py,livre)=>{
   const s=p.sp,a=s.art,top=ay-s.h
   let fade=livre&&p.s<2&&py<ay-8&&py>top+12&&px>ax+s.w*.2&&px<ax+s.w*.8
@@ -163,6 +166,7 @@ const BV=(()=>{
     g.fillStyle=l.cor[n];g.fillRect(x+u*2,y+v*2,2,2)}
    g.globalAlpha=1}
  }
- api.pronto=abrir().catch(e=>console.error('Bosque ao vento',e))
+ api.pronto=abrir().catch(e=>console.error(nome,e))
  return api
-})()
+}
+const BV=Vento(/* @json bosque-vento-dados.json */null,BV_ARTE,'Bosque ao vento')

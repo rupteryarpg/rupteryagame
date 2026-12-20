@@ -5,6 +5,8 @@
 //  casas  [portaX, portaY, fachada, interior, loja, x, base]
 //  solidos casas bloqueadas (paredes, água, móveis, troncos e o telhado atrás de cada casa)
 // O lugar do comerciante atrás do balcão fica livre: os NPCs do jogo ficam ali (game.js → syncMaps, back = 4).
+// Chão, água, árvores, arbustos e flores usam o motor do Bosque (Vento em bosque-vento.js): a água ondula, as plantas
+// balançam com o vento e caem folhas. CN cuida das casas, das pontes e dos objetos (lampiões, fonte, bancos…).
 const CN=(()=>{
  const D=/* @json cidade-nova-dados.json */null
  const tela=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.imageSmoothingEnabled=false;return g}
@@ -12,9 +14,14 @@ const CN=(()=>{
  // nome, largura, altura e colunas de cada folha
  const FOLHAS=[['cidade',96,96,4],['arvores',80,96,2],['detalhes',32,32,4],['extras',80,96,2]]
  const PLANOS=new Set([8,9]) // pontes: deitadas no chão, por baixo de quem passa
- const objs=D.objs.map(([s,f,x,y,flip])=>({s,f,x:x*2,y:y*2,flip:!!flip,plano:s===0&&PLANOS.has(f)}))
+ const objs=D.objs.filter(o=>o[0]===0).map(([s,f,x,y,flip])=>({s,f,x:x*2,y:y*2,flip:!!flip,plano:PLANOS.has(f)}))
+ // Folhas do Vento: 0 árvores, 1 extras, 2 detalhes (aqui 1, 3 e 2).
+ const VF={1:0,3:1,2:2}
+ const plantas=D.objs.filter(o=>o[0]!==0).map(([s,f,x,y,flip])=>[VF[s],f,x*2,y*2,1,flip])
+ const CV=Vento({solidos:[],plantas},{terreno:CN_ARTE.chao,arvores:CN_ARTE.arvores,extras:CN_ARTE.extras,detalhes:CN_ARTE.detalhes},'Cidade ao vento')
+ api.vento=CV
  const casas=new Map(D.casas.map(([px,py,fa,it])=>[px+','+py,{fa,it}]))
- let img={},chao=null
+ let img={}
  const cache=new Map()
  function sprite(o){
   const key=o.s+'.'+o.f+'.'+o.flip
@@ -26,13 +33,13 @@ const CN=(()=>{
  }
  async function abrir(){
   const carregar=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})
-  const nomes=Object.keys(CN_ARTE),lista=await Promise.all(nomes.map(n=>carregar(CN_ARTE[n])))
+  const nomes=['cidade','fachadas','interiores'],lista=await Promise.all(nomes.map(n=>carregar(CN_ARTE[n])))
   nomes.forEach((n,i)=>img[n]=lista[i])
-  chao=tela(2048,1536);chao.drawImage(img.chao,0,0,2048,1536)
+  await CV.pronto;if(!CV.ok)throw new Error('vento da cidade')
   for(const o of objs)o.sp=sprite(o)
   api.ok=true
  }
- api.tile=(g,x,y)=>g.drawImage(chao.canvas,x*32,y*32,32,32,x*32,y*32,32,32)
+ api.tile=(g,x,y)=>CV.tile(g,x,y)
  // Pontes: desenhadas logo depois do chão.
  api.planos=(g,ox,oy,w,h)=>{for(const o of objs)if(o.plano){const x=o.x-ox,y=o.y-oy;if(x>w||x+o.sp.width<0||y<0||y-o.sp.height>h)continue;g.drawImage(o.sp,x,y-o.sp.height)}}
  // Objetos e árvores entram na lista do editor e são ordenados pela base, junto com as casas.

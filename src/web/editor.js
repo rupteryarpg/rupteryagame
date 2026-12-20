@@ -902,7 +902,7 @@ function rebuildRiver(){
 }
 function drawRiver(g,ox,oy,w,h){
  if(active==='bosque'&&BV.ok){BV.agua(g,ox,oy,w,h);return}
- if(active==='inicial'&&CN.ok)return
+ if(active==='inicial'&&CN.ok){CN.vento.agua(g,ox,oy,w,h);return}
  if(active==='esgotos'&&ES.ok){ES.desenha(g,ox,oy,w,h,time);return}
  if(riverDirty)rebuildRiver()
  let tick=floor(time/.15)%6
@@ -1095,7 +1095,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  if(glow[k]&&!(k==='ctLantern'&&day))for(let [dx,dy,rad,c,a] of glow[k])lamps.push({x:ax+(o.flip?-dx:dx),y:ay+dy,rad,c,a,s,k})
  }
  if(active==='bosque'&&BV.ok){if(!snapshot)BV.passo(time);BV.plantas(visible,ox,oy,w,h)}
- if(active==='inicial'&&CN.ok)CN.objetos(visible,ox,oy,w,h)
+ if(active==='inicial'&&CN.ok){if(!snapshot)CN.vento.passo(time);CN.vento.plantas(visible,ox,oy,w,h);CN.objetos(visible,ox,oy,w,h)}
  if(!snapshot&&!editor)drawSpawned(gc,visible,ox,oy,w,h)
  mist(gc,ox,oy,w,h,0)
  if(!snapshot&&!gamePass){
@@ -1103,8 +1103,8 @@ function render(gc,ox,oy,w,h,snapshot=false){
  let step=walkKey('knight',person.walk,person.moving)
  visible.push({ax:px,ay:py,k:step,z:py+1,hero:true})}
  visible.sort((a,b)=>a.z-b.z)
- for(let {k,ax,ay,s,hero,o,home,keeper,bv,cn} of visible){
- if(bv){BV.planta(gc,bv,ax,ay,px,py,!snapshot&&!editor);continue}
+ for(let {k,ax,ay,s,hero,o,home,keeper,bv,vt,cn} of visible){
+ if(bv){(vt||BV).planta(gc,bv,ax,ay,px,py,!snapshot&&!editor);continue}
  if(cn){CN.objeto(gc,cn,ax,ay);continue}
  if(keeper){parent.RPMaps.drawShopActor(gc,keeper,ax,ay,time);continue}
  if(home){drawHome(gc,o,ax,ay,snapshot);continue}
@@ -1149,6 +1149,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  }
 
  if(active==='bosque'&&BV.ok&&!snapshot)BV.folhas(gc,ox,oy,w,h)
+ if(active==='inicial'&&CN.ok&&!snapshot)CN.vento.folhas(gc,ox,oy,w,h)
  if((highlands()||isTown()||active==='esgotos')&&day){}else if(!day){gc.fillStyle=highlands()?'rgba(17,27,77,.43)':'rgba(37,29,86,.13)';gc.fillRect(0,0,w,h)}
  else {gc.globalCompositeOperation='screen';gc.fillStyle='rgba(255,208,165,.16)';gc.fillRect(0,0,w,h);gc.globalCompositeOperation='source-over'}
  mist(gc,ox,oy,w,h,1)
@@ -2623,7 +2624,7 @@ function mountKit(){
    if(e.key==='F2'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!dialog.open)resumeGame()}
  },true)
  window.addEventListener('error',e=>parent.RPMaps.problem(e.message))
- parent.RPMaps.connect({editGame,playScene,dataForPlay,decor:draw,copas:(id,ox,oy,w,h,atores,px,py)=>id==='bosque'&&active==='bosque'&&BV.ok?BV.copas(ox,oy,w,h,atores,px,py,day?null:'rgba(37,29,86,.13)'):[]})
+ parent.RPMaps.connect({editGame,playScene,dataForPlay,decor:draw,copas:(id,ox,oy,w,h,atores,px,py)=>{const v=id==='bosque'&&BV.ok?BV:id==='inicial'&&CN.ok?CN.vento:null;return v&&active===id?v.copas(ox,oy,w,h,atores,px,py,day?null:'rgba(37,29,86,.13)'):[]}})
 }
 
 async function init(){

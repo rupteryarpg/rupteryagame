@@ -1172,7 +1172,7 @@ function installCombat(){
 
 let planned=null,modal,previousPause=false,focusZone=1,lastFocus;
 const guides=[
- {n:'Aldren',role:'Batedor',floors:[1,12,11,7]},
+ {n:'Aldren',role:'Batedor',floors:[1,12,14]}, // Ossyr (7) e Catacumbas (11) saíram da lista: o Esgoto ficou com ratazanas e slimes
  {n:'Borin',role:'Montanhista',floors:[2,3]},
  {n:'Íris',role:'Barqueira',floors:[4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
