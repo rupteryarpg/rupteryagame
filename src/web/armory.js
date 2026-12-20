@@ -108,6 +108,8 @@ if(typeof module!=='undefined')module.exports={quadroMs,quadros,efeito,animar}
 role.clerig='mage';
 // O Monge usa a família do Lanceiro (lanças, alabardas e as armaduras dele): o cajado é uma arma de haste.
 role.monk='lance';
+// @include joias.js
+RPJoias.entradas(entries,rarities,Object.keys(role));
 // Armaduras e acessórios vêm da família do Lanceiro; as armas do Monge são só os bastões dele.
 for(const item of entries)if(item.slot!=='weapon'&&item.allowed?.includes('lance')&&!item.allowed.includes('monk'))item.allowed.push('monk');
 // A loja vende só o básico: equipamento até o nível 20 (e as bolsas). Acima disso, só cai dos monstros ou vem do Mercado.
@@ -227,6 +229,10 @@ const problems={mudou:'A mochila mudou. Confira os itens.',em_combate:'Aguarde 2
  premium:'Requer Premium ativo.',tire_o_escudo:'Remova o escudo antes de usar as duas mãos.',duas_maos:'A arma ocupa as duas mãos.',nao_equipavel:'Não equipável.',nada_serve:'Nenhum item compatível para os espaços livres.',
  forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
 const problem=code=>problems[code]||'Não foi possível concluir.';
+Object.assign(problems,{tem_joias:'Remova as jóias no Ferreiro antes de vender ou jogar fora.',sem_joia:'Essa jóia não está na mochila.',sem_encaixe:'Esta peça não tem encaixe livre.',
+ joia_errada:'Essa jóia não encaixa neste tipo de peça.',sem_encaixes:'Esta peça não tem encaixes.',joia_invalida:'Jóia inválida.'});
+// O que a janela de jóias usa daqui.
+const joiaCtx={inTown:()=>inTown(),problem:c=>problem(c),refresh:f=>refresh(f),icon:i=>icon(i),get book(){return book}};
 function score(i){
  const a=i?.stats||{};
  return (a.atk||0)+Object.values(a.bonus||{}).reduce((v,n)=>v+n,0)+(a.def||0)+(a.mdef||0)+(a.hp||0)/5+(a.mp||0)/5+(a.crit||0)+(a.capacity||0)
@@ -715,7 +721,7 @@ function tags(i){
  familyCache.set(i,out);return out
 }
 function itemInfo(i){
- return i.slot?[tags(i).text,statsLabel(i),stars.info(i)].filter(Boolean).join(' · '):statsLabel(i)
+ return i.slot?[tags(i).text,statsLabel(i),stars.info(i),RPJoias.texto(i)].filter(Boolean).join(' · '):statsLabel(i)
 }
 function selectedFamily(){
  return families[category]?category:familyOf(category==='mine'?p.id:category)||'all'
@@ -799,6 +805,7 @@ function icon(i){
  const pintado=typeof ICONES!=='undefined'&&ICONES.pos[ICONES.itens[i.id]];
  if(pintado){out.classList.add('rp-pintado');out.style.backgroundPosition=(-pintado[0]-1)+'px '+(-pintado[1]-1)+'px';return out}
  if(i.glyph)return ecoIcon(out,i);
+ if(i.joia)return RPJoias.icone(out,i);
  if(i.echoOf)out.style.filter=stars.awake(i)?'saturate(1.35) brightness(1.2) drop-shadow(0 0 2px #ffcc64)':'grayscale(1) brightness(1.45) contrast(1.06) drop-shadow(0 0 1px #dceeffad)';
  const [x,y]=sheet[i.baseId||i.id];
  out.style.backgroundPosition=(-32*x)+'px '+(-32*y)+'px';
@@ -824,9 +831,13 @@ function animateIcon(out,i,a){
 }
 base.onload=()=>{if(root)refresh(true)};
 function frame(i){
- const b=el('span','kt-art');b.dataset.rank=i.rank??(i.pieces?i.rarity:0);if(stars.passive(i))b.dataset.star='1';b.append(icon(i));return b
+ const b=el('span','kt-art');b.dataset.rank=i.rank??(i.pieces?i.rarity:0);if(stars.passive(i))b.dataset.star='1';b.append(icon(i));
+ // Encaixes de jóia: um losango por encaixe, cheio quando ocupado.
+ const jo=RPJoias.da(i);if(jo){const m=el('small','kt-joias','◆'.repeat(jo.p.length)+'◇'.repeat(jo.s-jo.p.length));m.setAttribute('aria-hidden','true');b.append(m)}
+ return b
 }
 function statsLabel(i){
+ if(i.joia)return RPJoias.descricao(i);
  i=stars.effective(i);
  if(i.group==='Consumíveis')return (i.values.heal?'Recupera '+i.values.heal+' de vida':i.values.refill?'Recupera '+i.values.refill+' de mana':'Protege contra veneno por 12 s')+((i.level||1)>1?' · Nível '+i.level:'');
  if(i.kit)return Object.entries(i.values).map(([k,v])=>(v<0?'−':'+')+Math.abs(v)+(k==='crit'?'%':'')+' '+({attack:'ataque',protection:'defesa',health:'PV',mana:'mana',resist:'def. mágica',crit:'crítico',capacity:'espaços',elemental:i.element?.toLowerCase()}[k]||attrs[k])).concat(Object.entries(i.stats?.elements||{}).map(([k,v])=>'+'+v+'% do golpe como '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(Object.entries(i.stats?.resist||{}).map(([k,v])=>(v>0?'+':'−')+Math.abs(v)+'% proteção a '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).join(' · ')||i.subtype;
@@ -1052,10 +1063,12 @@ function drawDetail(s){
  if(list.childNodes.length)copy.append(list);else copy.append(el('small','',statsLabel(i)));
  if(worn)copy.append(el('small','rw-vs','Comparado com '+worn.name));
  if(i.slot&&!isBag(i))copy.append(el('small','rw-who',tags(i).text));
+ if(RPJoias.tem(i))copy.append(el('small','rw-who','Jóias: '+RPJoias.texto(i)));
  const why=!picked.slot&&i.slot?reason(i,p.id,p.level,eq):'';
  if(i.slot&&retired.has(i.slot))copy.append(el('small','rw-why','Este tipo de peça saiu dos equipamentos.'));
  else if(why)copy.append(el('small','rw-why',why));
  const acts=el('div','rw-acts');
+ if(RPJoias.tem(i))acts.append(button('Jóias',()=>RPJoias.abrir(i,picked.slot?{slot:picked.slot}:{},joiaCtx)));
  if(picked.slot){
   const k=picked.slot;acts.append(button('Retirar',()=>{picked=null;act('remove',k)}));
   if(i.forge)acts.append(button('Forja',()=>tab('worn')))
@@ -1109,6 +1122,7 @@ function drawList(reset=false){
    if(why&&view!=='worn'&&(i.slot||i.pieces))copy.append(el('small','kt-why',why));
    if(up)copy.append(el('small','kt-can',worn?'Em uso · '+worn.name+' · '+statsLabel(worn):'Espaço livre'));
    if(stars.passive(i))copy.append(el('small','kt-can',stars.info(i)));
+   if(RPJoias.tem(i))copy.append(el('small','kt-can','Jóias: '+RPJoias.texto(i)));
    if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(i.echo?' · Venda '+fmt(i.sellGold)+' ouro':'')+(i.echo?i.slot?(stars.awake(i)?' · 100% do poder':' · 25% do poder'):'':' · Sala de chefe')));
    if(i.id==='ferro-ritual')copy.append(el('small','kt-can','Material da forja · 1 a cada 5 abates'));
    
@@ -1136,6 +1150,7 @@ function drawList(reset=false){
      if(isBag(i))add('Abrir',()=>showPack(bins[n].uid));
      if(i.slot)add(eq[i.slot]?'Trocar':'Equipar',()=>act('equip',n),why,why);
      else if(i.group==='Consumíveis'&&!isOnline())add('Usar',()=>act('use',n));
+     if(RPJoias.tem(i))add('Jóias',()=>RPJoias.abrir(i,{},joiaCtx));
      if(isOnline()&&i.sellGold>0&&inTown())add('Vender +'+i.sellGold,()=>act('sell',n));
    }else{
      if(i.forge){
@@ -1149,6 +1164,7 @@ function drawList(reset=false){
        if(resta>0)copy.append(el('small','kt-can','Encantado: '+ENCANTO.nomes[e.el]+(i.slot==='weapon'?' +'+ENCANTO.arma+'% do golpe':' +'+ENCANTO.protecao+'% de proteção')+' · '+(resta>=60?Math.floor(resta/60)+' h '+resta%60+' min':resta+' min')));
        add('Encantar',()=>abrirEncanto(i),!inTown()||!window.RPWorld?.live(),inTown()?'Encantamento temporário':'Encantar na vila')
      }
+     if(RPJoias.tem(i)){const k=Object.keys(eq).find(x=>eq[x]===i.id)||i.slot;add('Jóias',()=>RPJoias.abrir(i,{slot:k},joiaCtx))}
      add('✦ Poeira',()=>stars.open(i.slot));
      add('Retirar',()=>act('remove',i.slot))
    }

@@ -1316,7 +1316,7 @@ function install(){
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível nem Ferro Ritual, pelo preço de venda.
- const espolioNaMochila=()=>rupteryaRPG.bag().map(id=>Armory.book.get(id)).filter(i=>i&&!i.slot&&i.group!=='Consumíveis'&&i.id!=='ferro-ritual');
+ const espolioNaMochila=()=>rupteryaRPG.bag().map(id=>Armory.book.get(id)).filter(i=>i&&!i.slot&&i.group!=='Consumíveis'&&i.id!=='ferro-ritual'&&!i.joia);
  const pintaVenda=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);$('ol-sell').textContent=l.length?'Vender espólio · +'+v.toLocaleString('pt-BR'):'Sem espólio';$('ol-sell').disabled=!l.length};
  // Bênção: 20 de ouro por nível; a próxima morte custa 2% do XP do nível em vez de 10%, e a bênção é gasta.
  const pintaBencao=()=>{const custo=20*p.level;$('ol-bless').textContent=p.bencao?'Abençoado ✓':'Bênção · '+custo.toLocaleString('pt-BR');$('ol-bless').disabled=!!p.bencao||p.gold<custo};
@@ -1343,11 +1343,11 @@ function install(){
    const rec=d.querySelector('#mk-r');rec.hidden=!(dados.receber>0);coinText(rec,'Receber '+fmt(dados.receber)+' ouro das vendas');
    if(aba==='comprar'){const q=busca.trim().toLowerCase(),l=dados.ofertas.filter(o=>!o[4]&&it(o[1])&&(!q||it(o[1]).name.toLowerCase().includes(q)));
     if(!l.length)L.textContent=dados.ofertas.some(o=>!o[4])?'Nenhum anúncio com esse nome.':'Ninguém anunciou nada ainda.';
-    for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro · '+o[3]+(o[5]?' · ✦ com marca de Poeira':''),'Comprar',()=>pede('mercado_comprar',{id:o[0]}),p.gold<o[2]))}
+    for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro · '+o[3]+(o[5]?' · ✦ com marca de Poeira':'')+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Comprar',()=>pede('mercado_comprar',{id:o[0]}),p.gold<o[2]))}
    else if(aba==='vender'){const bolsa=rupteryaRPG.bag();if(!bolsa.length)L.textContent='Mochila vazia.';
-    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro');e.value=Math.max(1,(i.sellGold||1)*2);
-     const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.className='rk-compra';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:id,preco:v})};r.append(e,b);L.append(r)})}
-   else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro','Cancelar',()=>pede('mercado_cancelar',{id:o[0]})))}}
+    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0)+(RPJoias.texto(i)?' · '+RPJoias.texto(i):''),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro');e.value=Math.max(1,(i.sellGold||1)*2);
+     const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.className='rk-compra';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:i.starBase||id,preco:v})};r.append(e,b);L.append(r)})}
+   else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro'+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Cancelar',()=>pede('mercado_cancelar',{id:o[0]})))}}
   function abre(){if(!town(p)){notify('O mercado só funciona em Elarion.');return}
    if(!d){d=document.createElement('dialog');d.id='rp-mercado';d.setAttribute('aria-labelledby','mk-t');
     d.innerHTML='<header><div><small>Praça de Elarion · entre jogadores</small><h2 id="mk-t">Mercado de Elarion</h2></div><b id="mk-o"></b><button id="mk-x" aria-label="Fechar">×</button></header><nav><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></nav><input id="mk-q" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="mk-l"></div><p id="mk-s" role="status"></p><button id="mk-r" class="rk-compra" hidden></button><footer>Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</footer>';

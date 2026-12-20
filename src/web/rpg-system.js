@@ -40,12 +40,12 @@ Object.assign(data.mobs,{
  function message(msg){if(hint){hint.textContent=msg;hint.hidden=false;}if(p&&!p.dead)notify(msg);}
  function icon(item){if(item.kit)return Armory.icon(item);const el=document.createElement("i");el.className="rp-item-icon";el.setAttribute("aria-hidden","true");el.style.backgroundPosition=(item.index%8/7*100)+"% "+(Math.floor(item.index/8)/3*100)+"%";return el;}
  const keys={atk:"Dano",def:"Defesa física",mdef:"Defesa mágica",hp:"Vida",mp:"Mana",haste:"Vel. ataque",move:"Vel. movimento",capacity:"Espaços",cura:"Cura"};
- function itemDescription(item){let a=[item.name,"Nv. "+item.level+" · "+label[item.slot]+" · "+item.rarity];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}if(item.allowed)a.push("Classe: "+item.allowed.map(id=>classes.find(c=>c.id===id)?.name||id).join(", "));return a.join(" · ");}
+ function itemDescription(item){let a=[item.name,"Nv. "+item.level+" · "+label[item.slot]+" · "+item.rarity];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}if(item.allowed)a.push("Classe: "+item.allowed.map(id=>classes.find(c=>c.id===id)?.name||id).join(", "));if(item.joia)a.push(RPJoias.descricao(item));const jo=RPJoias.texto(item);if(jo)a.push("Jóias "+jo);return a.join(" · ");}
  let encantos={};setInterval(()=>{if(Object.keys(encantos).length)recalc()},60000);
  function recalc(){
   if(!p)return;
   const base=classes.find(c=>c.id===p.id);if(!base)return;
-  s=stats(base,p.level,gear,data);Armory.applyTraining(s,p.id);Armory.stars.apply(s,gear);
+  s=stats(base,p.level,gear,data);Armory.applyTraining(s,p.id);Armory.stars.apply(s,gear);RPJoias.aplicar(s,gear);
   // Encantamentos ativos (Armory.encanto): a arma ganha parte do golpe como o elemento; as outras peças, proteção a ele.
   for(const [slot,e] of Object.entries(encantos))if(e?.ate*1000>Date.now()&&gear[slot]){const alvo=slot==='weapon'?s.elements:s.resist;alvo[e.el]=(alvo[e.el]||0)+(slot==='weapon'?Armory.encanto.arma:Armory.encanto.protecao)}
   const oldHp=p.maxhp,oldMp=p.maxmp;
@@ -67,6 +67,8 @@ Object.assign(data.mobs,{
  function restore(saved){
    if(!ensure()||!saved)return false;
    if('encantos' in saved||'gold' in saved)encantos=saved.encantos&&typeof saved.encantos==='object'?saved.encantos:{};
+   // Jóias das peças (decididas no servidor): {marca: {s: encaixes, p: [jóias]}}.
+   if('joias' in saved||'gold' in saved)p.joias=saved.joias&&typeof saved.joias==='object'?saved.joias:{};
    const checked=Armory.normalize(saved,p.id,p.level);
    gear=Object.fromEntries(Object.entries(checked.equipment).map(([k,id])=>[k,Armory.book.get(id)]));
    bag=checked.bag.map(id=>Armory.book.get(id));recalc();lastDraw="";drawBag();drawSlots();drawStats(true);return true
@@ -108,7 +110,7 @@ Object.assign(data.mobs,{
    for(const id of r.itens){
      const i=Armory.book.get(id);if(!i)continue;
      log('Loot · '+i.name,'good');Brilho.show(i);
-     if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077');else if(!i.slot&&!i.source&&i.rank>=3){float(at.x,at.y-72,'★ '+i.name,'#ffd765');log('Espólio raro: '+i.name,'good')}
+     if(i.joia)float(at.x,at.y-72,'◆ '+i.name,RPJoias.C.tipos[i.joia.tipo].cor);else if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077');else if(!i.slot&&!i.source&&i.rank>=3){float(at.x,at.y-72,'★ '+i.name,'#ffd765');log('Espólio raro: '+i.name,'good')}
    }
    for(const id of r.perdidos){
      const i=Armory.book.get(id);if(!i)continue;
@@ -120,7 +122,7 @@ Object.assign(data.mobs,{
  // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.
  function sync(c,force){
    if(!ensure())return;
-   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,p.id]);
+   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,p.id]);
    if(!force&&kit===lastKit&&lastOwner===p){updateUI();return}
    lastKit=kit;restore(c);updateUI()
  }
@@ -213,12 +215,13 @@ Object.assign(data.mobs,{
  function drawStats(force=false){
   if(!p||!s)return;
   const targetStats=target&&!target.dead?data.mobs[target.id]:null;
-  const signature=[p.id,p.level,...Object.values(gear).map(x=>x.id),target?.id,!!target?.dead].join("|");if(!force&&signature===lastDraw)return;lastDraw=signature;
+  const signature=[p.id,p.level,...Object.values(gear).map(x=>x.id),JSON.stringify(s.joias||{}),target?.id,!!target?.dead].join("|");if(!force&&signature===lastDraw)return;lastDraw=signature;
   const st=document.getElementById("rp-rpg-stats");
   const vals=[["Dano base",s.atk],["Tipo físico",data.labels[s.kind]],["Ataques / s",(1/s.rate).toFixed(2)],["Movimento",(s.speed/32).toFixed(2)+" SQM/s"],["Def. física",s.def],["Def. mágica",s.mdef],["Vida máxima",s.hp],["Mana máxima",s.mp],...(s.cura?[["Cura","+"+s.cura+" por poção e cura"]]:[])];
   if(st){st.replaceChildren();for(const [name,value] of vals){const a=document.createElement("span"),b=document.createElement("b");a.textContent=name;b.textContent=value;st.append(a,b);}}
   const types=document.getElementById("rp-rpg-types");if(types){types.replaceChildren();const text=(v)=>{const d=document.createElement("div");d.textContent=v;types.append(d);};
-   for(const [k,v] of Object.entries(s.elements))text("+"+v+"% de "+data.labels[k]);for(const [k,v] of Object.entries(s.resist))text("Resistência "+data.labels[k]+": +"+v+"%");
+   const um=v=>String(+(+v).toFixed(1)).replace(".",",");for(const [k,v] of Object.entries(s.elements))text("+"+um(v)+"% de "+data.labels[k]);for(const [k,v] of Object.entries(s.resist))text("Resistência "+data.labels[k]+": +"+um(Math.min(RPJoias.resMax,v))+"%"+(v>RPJoias.resMax?" (máx.)":""));
+   if(s.fisico)text("Jóias: +"+um(s.fisico)+"% de dano físico");if(s.impacto)text("Jóias: +"+um(s.impacto)+"% de dano total");if(s.joias?.roubo)text("Jóias: "+um(s.joias.roubo)+"% do dano volta como vida");
    if(targetStats){text("Alvo: "+target.cfg.name+" · Nv. "+targetStats.level+" · "+targetStats.family);text("Dano: "+(targetStats.ataque?Object.entries(targetStats.ataque).map(([k,v])=>v+"% "+data.labels[k]).join(" + "):data.labels[targetStats.kind])+" | Def. "+targetStats.def+" / "+targetStats.mdef);for(const [k,v] of Object.entries(targetStats.resist))if(v)text(data.labels[k]+": "+(v>=100?"imune":v>0?"resiste "+v+"%":"fraco "+(-v)+"%"));for(const [k,v] of Object.entries(targetStats.reflete||{}))text(data.labels[k]+": reflete "+v+"%");}
   }
   const d=document.getElementById("statDmg"),sp=document.getElementById("statSpeed"),hp=document.getElementById("statHp");if(d)d.textContent=s.atk;if(sp)sp.textContent=(s.speed/32).toFixed(2)+" SQM/s";if(hp)hp.textContent=s.hp;
@@ -258,13 +261,13 @@ Object.assign(data.mobs,{
  const oldDamageMob=damageMob,oldDamagePlayer=damagePlayer;
  baseDamage=function(){return ensure()?s.atk*(window.RPGrau?.fator()||1):0;};
  damageMob=function(m,n){if(!m||m.dead||m.passive||!ensure()||!Number.isFinite(n)||n<=0)return;
-  lastCombat=worldTime;n*=s.star.power;const parts={[s.kind]:n};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;
+  lastCombat=worldTime;n*=s.star.power;const parts={[s.kind]:n};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;RPJoias.golpe(parts,s);
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   golpeForca=n/s.star.power/Math.max(1,s.atk);
   if(!window.RPWorld?.live()&&s.crit>0&&Math.random()*100<s.crit)for(const kind of Object.keys(parts))parts[kind]*=1.5;
   const alvo=data.mobs[m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo);
   // Reflexo: o monstro devolve parte do dano do elemento (ex.: morto-vivo devolve 300% do dano sombrio). O jogador defende com a própria ficha.
-  for(const [kind,pc] of Object.entries(alvo.reflete||{}))if(parts[kind]>0&&!p.dead){const volta=damage({[kind]:parts[kind]*pc/100},s,80).total;float(p.x,p.y-58,'Refletido',data.colors[kind]);oldDamagePlayer(volta,m)}
+  for(const [kind,pc] of Object.entries(alvo.reflete||{}))if(parts[kind]>0&&!p.dead){const volta=damage({[kind]:parts[kind]*pc/100},s,RPJoias.resMax).total;float(p.x,p.y-58,'Refletido',data.colors[kind]);oldDamagePlayer(volta,m)}
   if(!result.total){float(m.x,m.y-42,'Imune','#c8d0dc');return}
   const index=floaters.length;
   const life=m.hp;oldDamageMob(m,result.total);if(floaters[index]){const elemental=Object.keys(parts).find(k=>k!==s.kind)||s.kind;if(data.colors[elemental])floaters[index].color=data.colors[elemental];}
@@ -272,7 +275,7 @@ Object.assign(data.mobs,{
   if(m.dead){if(m.cfg.room)Salas.localWin(m);if(lastLevel!==p.level)recalc();drop(m);drawStats(true);}
  };
  // Monstros 10% mais fortes: com a defesa vindo dos itens, ir à hunt sem o equipamento do nível pesa.
- damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;n*=1.1;const ficha=data.mobs[m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),s,80),index=floaters.length;oldDamagePlayer(Armory.stars.reduce(v.total,kind,s),m);if(floaters[index]&&["fire","dark","ice","holy","nature","poison"].includes(kind))floaters[index].color=data.colors[kind];};
+ damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;n*=1.1;const ficha=data.mobs[m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),s,RPJoias.resMax),index=floaters.length;oldDamagePlayer(Armory.stars.reduce(v.total,kind,s),m);if(floaters[index]&&["fire","dark","ice","holy","nature","poison"].includes(kind))floaters[index].color=data.colors[kind];};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
  const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);prevUpdate(dt);};
  const oldSelect=selectClass;selectClass=function(i,announce){oldSelect(i,announce);ensure();drawStats(true);};

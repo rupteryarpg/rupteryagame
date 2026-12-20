@@ -282,3 +282,5 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
 #kt #kt-paper .rw-pet::before{content:"";position:absolute;inset:14px;opacity:.16;background:#c9c2ae;
  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h2v2H2zM8 3h2v2H8zM4 1h1v2H4zM7 1h1v2H7zM5 2h2v1H5zM3 5h6v1H3zM2 6h8v3H2zM3 9h2v2H3zM7 9h2v2H7z'/%3E%3C/svg%3E") center/contain no-repeat;
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h2v2H2zM8 3h2v2H8zM4 1h1v2H4zM7 1h1v2H7zM5 2h2v1H5zM3 5h6v1H3zM2 6h8v3H2zM3 9h2v2H3zM7 9h2v2H7z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Jóias: losangos dos encaixes no canto da peça (cheio = ocupado). */
+.kt-art{position:relative}.kt-joias{position:absolute;left:1px;bottom:0;font:700 11px/1 monospace;color:#9cf0ff;text-shadow:0 0 2px #000,0 1px 0 #000,1px 0 0 #000;letter-spacing:-2px;pointer-events:none;white-space:nowrap}

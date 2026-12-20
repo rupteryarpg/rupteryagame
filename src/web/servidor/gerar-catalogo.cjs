@@ -9,7 +9,7 @@ function ler(){
  const limpo=o=>JSON.parse(JSON.stringify(o,(k,v)=>typeof v==='function'?undefined:v))
  return limpo({itens:rupteryaRPG.items,mobs:MOB_TYPES,tipos:rupteryaRPG.monsterTypes,base:rupteryaRPG.classBase,
   classes:classes.map(c=>({id:c.id,hp:c.hp,mp:c.mp,dmg:c.dmg,rate:c.rate,range:rangeSQM(c)})),
-  espolio:Armory.espolio,livro:RPCombat.book,inicio:Armory.starting,ecos:Object.keys(RPEcosDados),
+  espolio:Armory.espolio,joias:RPJoias.C,livro:RPCombat.book,inicio:Armory.starting,ecos:Object.keys(RPEcosDados),
   areas:Frontier.special.filter(z=>!z.room).map(z=>({id:z.id,chave:z.key,nivel:parseInt(z.level,10)||1,caca:z.id>0&&z.spawns.length>0,perfil:HuntRules.profile(z)})),
   criaturas:Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m.id,m.home.gx,m.home.gy,m.cfg.units,m.seconds])})
 }
@@ -66,6 +66,8 @@ update ${P}cat_itens i set forja=i.id||'~1',forja_custo=round((10+10*i.nivel)*(1
   tabela('cat_espolio',['criatura','item','chance'],Object.entries(d.espolio).flatMap(([m,l])=>l.map(([i,c])=>[m,i,+c.toFixed(5)]))),
   tabela('cat_herois',['id','hp','mp','dano','ritmo','alcance','def','mdef','tipo','inicio'],herois),
   tabela('cat_habilidades',['heroi','tecla','custo','recarga','por_alvo'],habilidades),
+  // Jóias: tabelas de joias.json (encaixes, valores, chances, regiões, custos).
+  'create table if not exists '+P+'cat_config(chave text primary key, valor jsonb not null);\n'+tabela('cat_config',['chave','valor'],[['joias',d.joias]]),
   tabela('cat_areas',['id','chave','nivel','caca','xp','ouro'],d.areas.map(a=>[a.id,a.chave,a.nivel,a.caca,a.perfil.xp,a.perfil.gold]))
  ].join('\n')+'commit;\n'
 }
