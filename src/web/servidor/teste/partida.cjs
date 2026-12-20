@@ -263,6 +263,8 @@ caso('hunts iniciais e elementos: ratazanas sem elite no Esgoto, slime imune a v
  assert(Math.abs(el.fogo-1.3)<.02&&Math.abs(el.sagrado-1.5)<.02,'fraquezas '+JSON.stringify(el))
  await p.waitForTimeout(1500)// o caso anterior força E e F acima do nível: a recusa desses dois ainda chega aqui
  const antes=j.trafego.length
+ // o Arqueiro de nível baixo pode morrer no Bosque no fim do caso anterior: renasce antes de viajar
+ if(await p.evaluate(()=>p.dead)){await ate(()=>!document.getElementById('respawn').closest('[hidden]')&&document.getElementById('respawn').offsetParent!==null);await p.click('#respawn');await ate(()=>!p.dead);await p.waitForTimeout(600)}
  await p.evaluate(()=>Frontier.go(14));await zona(14);await p.waitForTimeout(600)
  const h=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {nome:z.name,nivel:z.level,tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,elites:ms.filter(m=>m.cfg.elite&&m.id.startsWith('w_rat')).length,volta:z.links.some(l=>l[2]==='inicial')}})
  assert.deepEqual(h,{nome:'Galerias do Esgoto',nivel:'1–15',tipos:'w_rat,w_rat_gigante,w_slime',n:36,elites:0,volta:true})

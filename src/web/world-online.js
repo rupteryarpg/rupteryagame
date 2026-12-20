@@ -640,7 +640,7 @@ function worldState(r){
  progress(r);Ecos.server(r.eco);
  for(const [i,gen,units,wait,x,y,mine,act,flip,grade] of r.mobs||[]){
   const m=lookup.get(i);if(!m)continue;
-  if(gen!==m.wGeneration){m.carry=0;m.warned=false}
+  if(gen!==m.wGeneration){m.carry=0;m.warned=false;m.wHp=null}
   if(!wait)Elites.assign(m,grade);
   const hp=Ecos.toLife(m,units);if(wait>0&&!m.dead&&gen>m.wGeneration)window.RPSom?.combat?.remote(m,'death');
   m.wGeneration=gen;
@@ -650,8 +650,10 @@ function worldState(r){
    if(target===m){target=null;auto=false;path=[]}continue
   }
   if(m.wDown){m.wDown=false;resetMob(m)}if(m.hp>hp&&x!=null&&!mine)window.RPSom?.combat?.remote(m,'hurt');
-  if(m.hp>hp)float(m.x,m.y-42,'-'+(m.hp-hp),'#ffcf8a');
-  m.hp=hp;
+  // Só mostra dano quando a vida no servidor caiu desde a última atualização (golpe de outro jogador).
+  // Se a vida do servidor não mudou, o número não se repete a cada atualização.
+  if(m.hp>hp&&(m.wHp==null||hp<m.wHp))float(m.x,m.y-42,'-'+(m.hp-hp),'#ffcf8a');
+  m.hp=hp;m.wHp=hp;
   if(x!=null&&!mine&&!m.dead){
    m.wReplica=performance.now()+900;
    m.wind=m.bite=null;m.pendingHit=0;m.aggro=false;m.returning=false;

@@ -1098,6 +1098,9 @@ function impact(m,h){
  for(const a of points)effectsList.push({a,start:worldTime+.025*tileDistance(m,a),kind:m.cfg.kind,fx:k==='ring'||k==='slam'?'swirl':m.cfg.kind==='fire'?'flame':'burst',size:k==='bolt'?45:36});
  if(effectsList.length>64)effectsList.splice(0,effectsList.length-64)
 }
+// Online quem decide a vida do monstro é o servidor: o jogo não enche a vida sozinho quando o monstro volta para casa.
+// (Se enchesse, cada atualização do servidor mostraria de novo o mesmo número de dano em cima do monstro.)
+const curaEmCasa=m=>{if(!window.RPWorld?.live())m.hp=m.maxhp};
 function think(m,dt){
  if(m.passive)return;
  if(m.dead){if(!m.cfg.echo&&!m.cfg.room&&worldTime>=m.respawn)renasce(m);return}
@@ -1107,14 +1110,14 @@ function think(m,dt){
  if(!sameZone||p.dead||(!m.cfg.room&&((home>Tatica.CASA&&!foge)||d>10))){
   m.wind=null;m.aggro=false;m.bite=null;
   if(home>0)m.returning=true;
-  if(!home&&!m.step){m.returning=false;m.hp=m.maxhp;return}
+  if(!home&&!m.step){m.returning=false;curaEmCasa(m);return}
  }
  if(m.returning){
   if(m.step)return;
-  if(home===0){m.returning=false;m.hp=m.maxhp;m.aggro=false;m.route=[];return}
+  if(home===0){m.returning=false;curaEmCasa(m);m.aggro=false;m.route=[];return}
   if(worldTime>=m.nextPath){
    m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.62;
-   if(!m.route.length&&home<=1){m.returning=false;m.aggro=false;m.hp=m.maxhp;return}
+   if(!m.route.length&&home<=1){m.returning=false;m.aggro=false;curaEmCasa(m);return}
   }
   if(m.route.length)follow(m,m.route,m.cfg.speed);return
  }
