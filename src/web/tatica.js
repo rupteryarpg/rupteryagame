@@ -3,7 +3,7 @@
 const Tatica=(()=>{
  const DIRS=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]],DIAGONAL=1.5;
  const VISAO=7,VISAO_INICIAL=5;// a que distância a criatura percebe o jogador
- const CASA=9;// SQMs que a criatura persegue longe do ponto de origem (veja think em game.js)
+ const CASA=Infinity;// Sem coleira: a criatura persegue até onde o jogador for (só larga se ele sair da área ou ficar a mais de 10 SQMs; veja think em game.js)
  const dist=(a,b)=>Math.max(Math.abs(a.gx-b.gx),Math.abs(a.gy-b.gy));
  // Casas alcançáveis a partir do jogador, com o custo em passos retos. `passo` diz se dá para sair de uma casa numa direção.
  function alcancar(p,passo,limite){

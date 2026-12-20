@@ -135,9 +135,16 @@
   const MAX_JUNTAR=8,guarda='rp-estilo-caca-v1';
   let escolhas={};try{escolhas=JSON.parse(localStorage.getItem(guarda)||'{}')||{}}catch{}
   const familia=()=>rangeSQM(p.c)>1?'longe':'perto';
+  // Alvo do bot: quem ele escolhe quando precisa de um alvo novo (o alvo atual fica até morrer).
+  const ALVOS={perto:'Mais perto',fraco:'Menos vida',forte:'Mais vida'};
   function estilo(){
     const opcoes=ESTILOS[familia()],e=escolhas[p.id]||{},tipo=opcoes[e.tipo]?e.tipo:Object.keys(opcoes)[0];
-    return {tipo,juntar:Math.max(1,Math.min(MAX_JUNTAR,Math.floor(+e.juntar)||3)),nome:opcoes[tipo][0],opcoes}
+    return {tipo,juntar:Math.max(1,Math.min(MAX_JUNTAR,Math.floor(+e.juntar)||3)),nome:opcoes[tipo][0],opcoes,alvo:ALVOS[e.alvo]?e.alvo:'perto'}
+  }
+  // Ordem de preferência entre candidatos, conforme o modo de alvo. Empate: o mais perto.
+  function ordem(modo){
+    const d=m=>tileDistance(p,m);
+    return modo==='fraco'?(a,b)=>a.hp-b.hp||d(a)-d(b):modo==='forte'?(a,b)=>b.hp-a.hp||d(a)-d(b):(a,b)=>d(a)-d(b)||a.hp-b.hp
   }
   // Farm manager: em que % de vida e de mana o auto farm bebe poção, e qual tamanho prefere (0 = auto: a maior que o nível deixa).
   // A mesma escolha vale para a tecla H e para a mana pela poção da barra. Se o tamanho escolhido acabar, usa a que tiver.
@@ -233,6 +240,12 @@ function regiao(){
   }
 
   function escolherAlvo(raio) {
+    const modo=estilo().alvo;
+    if(modo!=='perto'){
+      // Quem já está batendo em você (até 3 SQMs) vem primeiro; entre eles e entre os outros, a ordem do modo.
+      const cands=monsters.filter(m=>podeCacar(m,raio)),perigo=cands.filter(m=>m.aggro&&tileDistance(p,m)<=3);
+      return (perigo.length?perigo:cands).sort(ordem(modo))[0]||null;
+    }
     let melhor = null,
       nota = Infinity;
     for (const m of monsters) {
@@ -315,7 +328,7 @@ function regiao(){
   function bater(lista){
     const alcance=rangeSQM(p.c),ao=lista.filter(m=>tileDistance(p,m)<=alcance&&Frontier.sight(p,m));
     // Quem já é o alvo continua sendo; depois dele, o alvo que estava sendo perseguido (F.fixo).
-    const m=ao.includes(target)?target:ao.includes(F.fixo)?F.fixo:ao.sort((a,b)=>a.hp-b.hp||tileDistance(p,a)-tileDistance(p,b))[0];
+    const modo=estilo().alvo,m=ao.includes(target)?target:ao.includes(F.fixo)?F.fixo:ao.sort(modo==='perto'?(a,b)=>a.hp-b.hp||tileDistance(p,a)-tileDistance(p,b):ordem(modo))[0];
     if(!m)return null;
     target=m;auto=false;attack();usarHabilidades(m);return m
   }
@@ -383,7 +396,8 @@ function regiao(){
     }
     // O alvo escolhido fica até morrer. Sem isso, contra atiradores o mais perto mudava a cada passo e o herói ficava trocando de alvo.
     // Na hora de escolher: o alvo atual, depois quem está encostado (o de menos vida), depois o mais perto.
-    if(!atras.includes(F.fixo))F.fixo=atras.includes(target)?target:atras.find(ferido)||juntos.slice().sort((a,b)=>a.hp-b.hp)[0]||atras.slice().sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0]||null;
+    // Com "Menos vida" ou "Mais vida" escolhidos, vale a ordem do modo entre quem está atrás de você.
+    if(!atras.includes(F.fixo))F.fixo=atras.includes(target)?target:e.alvo!=='perto'?atras.slice().sort(ordem(e.alvo))[0]||null:atras.find(ferido)||juntos.slice().sort((a,b)=>a.hp-b.hp)[0]||atras.slice().sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0]||null;
     const alvo=F.fixo;if(!alvo)return;
     if(juntos.length){F.espera=worldTime+1.2;F.fimLugar=worldTime+3}
     if(tileDistance(p,alvo)<=rangeSQM(p.c)&&Frontier.sight(p,alvo)){F.caca=null;bater([alvo]);return}
@@ -603,6 +617,8 @@ function regiao(){
 #rp-estilo .tm{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 8px 4px}#rp-estilo .tm button{min-width:0;font-size:11px;padding:0 2px}
 #rp-estilo .tm button[aria-pressed=true]{background:#24402a;border-color:#7fd88f;color:#d6ffdc}
 #rp-estilo .pc-nota{display:block;padding:4px 9px 0}
+#rp-estilo .al{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px 8px}#rp-estilo .al button{min-width:0;font-size:11px;padding:0 2px}
+#rp-estilo .al button[aria-pressed=true]{background:#24402a;border-color:#7fd88f;color:#d6ffdc}
 @media(max-width:670px){#rp-hunt{top:48px;left:6px;width:220px;font-size:10px;max-height:calc(100dvh - 60px);overflow:auto}.rp-hunt-btn{min-height:32px;font-size:10px;padding:4px 6px}#rp-farm-badge{left:6px;bottom:6px;font-size:9px}}
 `;
   document.head.append(css);
@@ -625,6 +641,15 @@ function regiao(){
   janela.innerHTML='<header><b>FARM MANAGER</b><button type="button" aria-label="Fechar">×</button></header><h5>Estilo de caça</h5><div class="op"></div><div class="qt"><span>Juntar até</span><button type="button" aria-label="Menos">−</button><b aria-live="polite"></b><button type="button" aria-label="Mais">+</button></div>';
   document.body.append(janela);
   const [fechar,menos,mais]=janela.querySelectorAll('button'),opcoesEl=janela.querySelector('.op'),numero=janela.querySelector('.qt b');
+  const alvoEl=document.createElement('div');alvoEl.className='al';
+  const alvoTit=document.createElement('h5');alvoTit.textContent='Alvo do bot';
+  janela.querySelector('.qt').after(alvoTit,alvoEl);
+  function pintarAlvo(){
+    const e=estilo();alvoEl.replaceChildren(...Object.entries(ALVOS).map(([k,nome])=>{
+      const b=document.createElement('button');b.type='button';b.textContent=nome;b.setAttribute('aria-pressed',String(k===e.alvo));
+      b.title=k==='perto'?'Bate no monstro mais perto':k==='fraco'?'Bate no monstro com menos vida':'Bate no monstro com mais vida';
+      b.onclick=()=>{escolher({alvo:k});pintarAlvo()};return b}))
+  }
   // Poções: para vida e mana, a % que dispara e o tamanho.
   const pocoesEl=document.createElement('div');pocoesEl.className='pc';janela.append(pocoesEl);
   function pintarPocoes(){
@@ -656,7 +681,7 @@ function regiao(){
     if(!p)return;const e=estilo();
     setTxt(btnEstilo,'Farm: '+e.nome+(e.tipo==='kite'||e.tipo==='box'?' '+e.juntar:'')+' (Y)');
     if(janela.hidden)return;
-    pintarPocoes();
+    pintarPocoes();pintarAlvo();
     const chave=p.id+e.tipo;if(opcoesEl.dataset.k!==chave){opcoesEl.dataset.k=chave;opcoesEl.replaceChildren(...Object.entries(e.opcoes).map(([tipo,[nome,texto]])=>{
       const b=document.createElement('button'),t=document.createElement('strong'),d=document.createElement('small');b.type='button';t.textContent=nome;d.textContent=texto;b.append(t,d);
       b.setAttribute('aria-pressed',String(tipo===e.tipo));b.onclick=()=>{escolher({tipo});pintarEstilo()};return b}))}

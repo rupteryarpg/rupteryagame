@@ -37,7 +37,8 @@ const andar=(p,d)=>({gx:p.gx+d[0],gy:p.gy+d[1]})
 { // monstros: recuam mantendo a área, rodeiam sem mudar a distância, percebem de longe
  const alvo={gx:20,gy:20},m={gx:21,gy:20},casa={gx:22,gy:20},passo=passos(aberto,[alvo])
  const r=T.recuar({m,alvo,passo,casa});assert.equal(T.dist(andar(m,r),alvo),2)
- assert.equal(T.recuar({m:{gx:31,gy:20},alvo:{gx:30,gy:20},passo,casa}),null)
+ // sem coleira: longe de casa também recua
+ const longe={gx:31,gy:20};assert.equal(T.dist(andar(longe,T.recuar({m:longe,alvo:{gx:30,gy:20},passo,casa})),{gx:30,gy:20}),2)
  for(const sorte of [0,.4,.99])assert.equal(T.dist(andar(m,T.rodear({m,alvo,passo,casa,sorte})),alvo),1)
  assert.equal(T.visao({level:30,range:1}),7);assert.equal(T.visao({level:2,range:1}),5)
 }

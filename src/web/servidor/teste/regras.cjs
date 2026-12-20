@@ -161,6 +161,16 @@ caso('recompensa por ajuda: ouro guardado, dividido na vitória, devolvido sem a
  assert.deepEqual((await v.jogo('ajuda_lista')).pedidos.filter(p=>p.nick===v.nick),[],'vencido some da lista')
  r=await v.sync();assert.deepEqual(r.creditos.map(k=>[k.ouro,k.motivo]),[[200,'ajuda_devolvida']]);assert.equal(await ouro(v,'arch'),500)
 })
+caso('hunt: monstro volta em 30 s e não tem coleira',async()=>{
+ const u=await entrar(),c=alvo('w_rat');await ir(u,c);const {r}=await abater(u,c);assert.equal(r.premios.length,1)
+ const w=+(await b.sql(`select extract(epoch from wakes-now()) s from ${P}olimpo_spawns where i=$1`,[c[0]]))[0].s;assert(w>27&&w<=30.5,'respawn '+w)
+ // Sem coleira: a 15 casas do ponto de nascimento o servidor aceita a posição que o jogador manda (antes, só até 10).
+ const d=alvo('w_rat_gigante');await novo(d[0]);u.x=d[2]*32+16+15*32;u.y=d[3]*32+16
+ await b.sql(`update ${P}players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[u.id,u.x,u.y]);await u.sync()
+ await u.sync({poses:[[d[0],u.x-32,u.y,null,false]]});assert.equal((await mob(d[0])).x,u.x-32)
+ // Longe de quem envia, não.
+ await u.sync({poses:[[d[0],u.x-32*40,u.y,null,false]]});assert.equal((await mob(d[0])).x,u.x-32)
+})
 caso('loja cobra, confere vila, nível e espaço; equipamento acima do nível 20 não é vendido',async()=>{
  const u=await entrar('glad',{gold:100})
  let r=await u.jogo('comprar',{item:'espada-da-vigilia',preco:0});assert(r.ok);assert.equal(r.heroi.gold,80)

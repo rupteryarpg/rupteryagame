@@ -127,7 +127,8 @@ Object.assign(MOB_TYPES,{"lance":{"name":"Lanceiro","hp":115,"xp":77,"gold":14,"
 function spawnAll(){Frontier.populateHunts()}
 // Respawn no ritmo do Tibia (o servidor faz o mesmo online, em respawn-tibia.sql): cerca de 1 minuto, sorteado entre 75% e
 // 125%, e o monstro não nasce na frente de quem está perto (10 × 8 casas): fica para 4 a 8 s depois.
-function respawnEm(m){return Math.max(60,m.seconds||(m.cfg?.boss?65:0))*(.75+Math.random()*.5)}
+// Respawn: 30 s para todo monstro de hunt (o servidor usa o mesmo tempo em servidor/respawn-30.sql). Não nasce na frente de quem está perto (renasce).
+const RESPAWN=30;function respawnEm(m){return RESPAWN}
 function renasce(m){const h=m.home;if(p&&!p.dead&&h&&Math.abs(p.x-h.x)<=320&&Math.abs(p.y-h.y)<=256){m.respawn=worldTime+4+Math.random()*4;return}resetMob(m)}
 function resetMob(m){m.warned=false;Elites.local(m);RPBestiary.clean(m);m.fullAttack=m.fullMotion=null;m.fullDash=0;m.taunter=null;m.tauntUntil=0;m.bite=null;m.stun=0;let h=nearestFree(m,m.home);if(!h){m.respawn=worldTime+1;return}place(m,h.gx,h.gy);m.hp=m.maxhp;m.dead=false;m.aggro=false;m.action=null;m.actionEnd=0;m.nextAtk=worldTime+1;m.nextPath=0;m.route=[];m.patrolAt=worldTime+1.5;m.moving=false;m.pendingHit=0;m.stun=0}
 function nearest(range=Infinity){let a=monsters.filter(m=>!m.dead&&!m.passive&&regionOf(m)===regionOf(p)&&tileDistance(p,m)*TILE<=range).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));return a[0]||null}
@@ -324,7 +325,7 @@ function update(dt){worldTime+=dt;if(!p)return;if(RPCasa.ativo){RPCasa.passo(dt)
  for(let m of monsters){
   if(window.RPWorld?.mirror(m))continue;if(m.cfg.front){Frontier.think(m,dt);continue}if(m.dead){if(worldTime>=m.respawn)renasce(m);continue}if(m.passive){if(!m.step&&worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;if(tileDistance(m,m.home)>2){dx=Math.sign(m.home.gx-m.gx);dy=Math.sign(m.home.gy-m.gy)}startStep(m,dx,dy,m.cfg.speed);m.patrolAt=worldTime+2+Math.random()*4}continue}if(regionOf(m)!==regionOf(p)){m.aggro=false;m.pendingHit=0;continue}
   if(m.stun>worldTime){m.bite=null;continue}
-  let d=tileDistance(m,p);if(d>18){if(m.aggro){m.aggro=false;m.pendingHit=0}continue}let homeD=tileDistance(m,m.home);if(!p.dead&&d<=3&&homeD<=6)m.aggro=true;if(d>9||homeD>7||p.dead){m.aggro=false;m.pendingHit=0;m.bite=null}if(!m.aggro&&homeD>2&&!m.step){if(worldTime>=m.nextPath||!m.route.length){m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.8}follow(m,m.route,m.cfg.speed);continue}
+  let d=tileDistance(m,p);if(d>18){if(m.aggro){m.aggro=false;m.pendingHit=0}continue}let homeD=tileDistance(m,m.home);if(!p.dead&&d<=3)m.aggro=true;if(d>9||p.dead){m.aggro=false;m.pendingHit=0;m.bite=null}if(!m.aggro&&homeD>2&&!m.step){if(worldTime>=m.nextPath||!m.route.length){m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.8}follow(m,m.route,m.cfg.speed);continue}
   if(m.step)continue;
   if(m.aggro&&!p.dead){RPCombat.npc(m,dt)}else{if(worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;let t=center(m.home.gx+dx,m.home.gy+dy);m.route=pathfind(m,t,0,true);m.patrolAt=worldTime+3+Math.random()*4}
    if(m.route.length&&worldTime>=m.actionEnd&&!follow(m,m.route,48))m.route=[];
