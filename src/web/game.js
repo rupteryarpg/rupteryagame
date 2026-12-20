@@ -388,9 +388,11 @@ Object.assign(RAW,clerigKit);
 Object.assign(RAW,sacerdoteKit);
 // Monge: lutador de cajado. Arte do pacote "Monk 2D Pixel Art" (arte/monge). A cadência base já é a mais rápida; sem acúmulos da passiva o golpe sai mais devagar (ver attack()).
 classes.push({id:'monk',name:'Monge',role:'Lutador · Controle',hp:150,mp:110,dmg:20,range:43,speed:106,rate:.66,q:'Onda de Chi',e:'Passo do Vento',r:'Tremor do Templo',desc:'Mestre do cajado. Quanto mais golpeia o mesmo inimigo, mais rápido ataca. Derruba e atordoa quem estiver por perto.',type:'melee'});
+// Todos os heróis andam na mesma velocidade (105 px/s ≈ 3,28 SQM/s). O bônus de movimento do equipamento continua somando.
+const VELOCIDADE_HEROI=105;for(const c of classes)c.speed=VELOCIDADE_HEROI;
 // @include sprites-monk.js
 Object.assign(RAW,monkKit);
-// Arqueiro: elfo desenhado em arte/arqueiro (112×96, mesmo esqueleto da Clériga).
+// Arqueiro: pacote "Rupterya • Arqueiro" (arte/arqueiro/pacote.py; folhas de 128×92, pé em (64, 86), 40 px de altura).
 // @include sprites-arch.js
 Object.assign(RAW,archKit);
 const skinSets={mage:[['mage','Wizard'],['skel','Skeleton Mage']],pyro:[['pyro','Pyromancer']],glad:[['knight','Knight']],viking:[['viking','Viking']]};

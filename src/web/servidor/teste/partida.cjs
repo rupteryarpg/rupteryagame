@@ -212,8 +212,8 @@ caso('sair e voltar mantém tudo',async()=>{
 })
 caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=>{
  await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'arch','Elandor')
- const a=await p.evaluate(()=>({id:p.id,vivo:RPWorld.live(),aberto:RPFull.enabled('arch'),anims:Object.keys(RAW.arch.anims).join(),quadro:RAW.arch.w+'x'+RAW.arch.anims.idle.h,pronto:['idle','walk','attack','alto','salto','hurt','death'].every(k=>imgs.arch[k]?.naturalWidth===RAW.arch.anims[k].n*100)}))
- assert.deepEqual(a,{id:'arch',vivo:true,aberto:true,anims:'idle,walk,attack,alto,salto,hurt,death',quadro:'100x76',pronto:true})
+ const a=await p.evaluate(()=>({id:p.id,vivo:RPWorld.live(),aberto:RPFull.enabled('arch'),anims:Object.keys(RAW.arch.anims).join(),quadro:RAW.arch.w+'x'+RAW.arch.anims.idle.h,pronto:['idle','walk','attack','alto','salto','hurt','death'].every(k=>imgs.arch[k]?.naturalWidth===RAW.arch.anims[k].n*RAW.arch.w)}))
+ assert.deepEqual(a,{id:'arch',vivo:true,aberto:true,anims:'idle,walk,attack,alto,salto,hurt,death',quadro:'128x92',pronto:true})
  const antes=j.trafego.length
  await p.evaluate(()=>{place(p,32,24);Frontier.go(14)});await zona(14);await p.waitForTimeout(500)
  const longe=await p.evaluate(async()=>{

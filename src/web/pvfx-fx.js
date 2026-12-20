@@ -103,8 +103,9 @@ const dwarf={
 };
 
 // ───────────── Arqueiro ─────────────
-// A flecha do elfo (sprites-arch.js → archArco, medida em arte/arqueiro/exporta.py).
+// As flechas do arqueiro (sprites-arch.js → archArco, medidas em arte/arqueiro/pacote.py): a comum e a solar (F).
 const flechaArco=new Image();flechaArco.src=archArco.flecha.src;flechaArco.decode?.().catch(()=>{});
+const flechaSolar=new Image();flechaSolar.src=archArco.solar.src;flechaSolar.decode?.().catch(()=>{});
 const arch={
  toque(x,y,k=1,s=1){toca('arq-crava',x,y,1,{flip:s<0})},
  // Ponta da flecha encaixada no arco, no último quadro de corda cheia da pose. A flecha do jogo nasce aqui.
@@ -112,17 +113,17 @@ const arch={
  // Quanto da pose passa até a corda soltar.
  solta:(dur,pose='attack')=>dur*archArco[pose].solta,
  // A mesma flecha que estava no arco, com a ponta em (0,0) virada para +x e no tamanho do elfo.
- pinta(c){if(!flechaArco.naturalWidth)return;const f=archArco.flecha,z=RAW.arch.scale;c.imageSmoothingEnabled=false;c.drawImage(flechaArco,-f.x*z,-f.y*z,f.w*z,f.h*z)},
- flecha(a,b,t,delay=0,some=0){
+ pinta(c,solar=false){const im=solar?flechaSolar:flechaArco;if(!im.naturalWidth)return;const f=solar?archArco.solar:archArco.flecha,z=RAW.arch.scale;c.imageSmoothingEnabled=false;c.drawImage(im,-f.x*z,-f.y*z,f.w*z,f.h*z)},
+ flecha(a,b,t,delay=0,some=0,solar=false){
   const ang=Math.atan2(b.y-a.y,b.x-a.x);
   window.RPOlympFX.emit('arq-flecha',a.x,a.y,1,{duration:t,life:t,delay,desenha(c,e,now){
    const k=Math.min(1,(now-e.start)/t);if(some&&k>1-some)c.globalAlpha*=(1-k)/some;
-   c.translate(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k);c.rotate(ang);arch.pinta(c)}})
+   c.translate(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k);c.rotate(ang);arch.pinta(c,solar)}})
  },
  // Q e R: o efeito corre da boca do arco (a) até b e nada dele aparece atrás do arco.
  tiro(a,b,t,forte,delay=0){const ang=Math.atan2(b.y-a.y,b.x-a.x);window.RPOlympFX.emit(forte?'arq-lamina':'arq-flecha',a.x,a.y,forte?1.15:1.5,{to:b,duration:t,life:t,delay,ritmo:forte?60:40,angle:ang,corte:[a.x,a.y,ang]});if(forte)toca('arq-corte',b.x,b.y,1.15,{delay:delay+t,flip:b.x<a.x})},
- // F: três flechas sobem do arco apontado para o céu. A chuva cai depois.
- sobe(o){const b=arch.boca(o,'alto'),s=lado(o),a0=archArco.alto.ang*Math.PI/180;[-.09,0,.1].forEach((d,i)=>{const a=a0+d;arch.flecha(b,{x:b.x+Math.cos(a)*s*190,y:b.y+Math.sin(a)*190},.24,i*.035,.35)})},
+ // F: três flechas solares saem do arco (pose Special do pacote). A chuva cai depois.
+ sobe(o){const b=arch.boca(o,'alto'),s=lado(o),a0=archArco.alto.ang*Math.PI/180;[-.09,0,.1].forEach((d,i)=>{const a=a0+d;arch.flecha(b,{x:b.x+Math.cos(a)*s*190,y:b.y+Math.sin(a)*190},.24,i*.035,.35,true)})},
  e(o,d){toca('arq-vento',o.x,o.y-14,1.2,gira(d))},
  // As flechas vêm do lado do arqueiro.
  chuva(x,y,delay,s=1){const a=Math.atan2(116,46*s);window.RPOlympFX.emit('arq-flecha',x-46*s,y-116,1.4,{to:{x,y},duration:.26,life:.26,delay,angle:a});toca('arq-crava',x,y,1,{delay:delay+.26,ate:6,angle:a})},
