@@ -60,7 +60,8 @@ async function access(){if(!session)throw Error('Faça login');if(session.expire
 window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>online,send:async(op,house,nickname)=>{if(!online)throw Error('login');return req('/rest/v1/rpc/rp_town_houses',{op,house,nickname},await access())}};
  const homeState=()=>window.dispatchEvent(new Event('rp-home-state'));
 // Entrada única do servidor. O jogo manda o que o jogador fez; a resposta é o que vale.
-async function rpc(op,payload={}){return req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access())}
+// A última ficha do servidor fica guardada para o nível de poder do inventário (Armory.meuPoder), igual ao do ranking.
+async function rpc(op,payload={}){const r=await req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access());if(r?.ficha&&typeof r.ficha==='object')window.rpFicha={ficha:r.ficha,heroi:payload.class_id||p?.id};return r}
 // Guilda e GvG (guilda.js, gvg.js) usam as mesmas credenciais.
 async function api(fn,op,payload={}){return req('/rest/v1/rpc/'+fn,{op,payload},await access())}
 const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 50+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1, sem ouro e sem itens">Resetar personagem</button></div>';document.body.append(ui);

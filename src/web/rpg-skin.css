@@ -244,18 +244,28 @@ html body #kt #kt-gear .rw-duo{gap:8px;align-items:start}
 html body #kt #kt-gear .rw-duo section{background:#2f2f2f;border:2px solid;border-color:#191919 #5c5c5c #5c5c5c #191919;box-shadow:0 0 0 1px #0d0d0d;padding:5px}
 html body #kt #kt-gear .rw-duo h3{font:400 18px/1 Jersey,monospace;color:#c8c8c8;text-shadow:1px 1px 0 #000;border-bottom:1px solid #191919;box-shadow:0 1px 0 #555;margin:0 0 6px;padding:0 1px 4px}
 html body #kt #kt-gear .rw-duo h3 small{color:#9d9d9d}
-html body #kt #kt-paper{grid-template-columns:repeat(3,48px);gap:3px;padding:0;justify-content:center;
- grid-template-areas:"neck helmet pet" "weapon chest offhand" "ring legs ring2" "hands boots ." "nivel . cap"}
-html body #kt #kt-paper .kt-slot{gap:0}
-html body #kt #kt-paper .kt-slot .kt-art,html body #kt #kt-paper .kt-slot .kt-art.rw-placeholder,html body #kt #kt-paper .kt-slot .kt-art[data-rank="0"]{width:48px;max-width:48px;border:2px solid!important;border-color:#141414 #636363 #636363 #141414!important;border-radius:0;
+html body #kt #kt-paper,
+html body .rw-boneco{grid-template-columns:repeat(3,48px);gap:3px;padding:0;justify-content:center;
+ grid-template-areas:"neck helmet pet" "weapon chest offhand" "ring legs ring2" "hands boots ." "nivel poder cap"}
+html body #kt #kt-paper .kt-slot,
+html body .rw-boneco .kt-slot{gap:0}
+html body #kt #kt-paper .kt-slot .kt-art,html body #kt #kt-paper .kt-slot .kt-art.rw-placeholder,html body #kt #kt-paper .kt-slot .kt-art[data-rank="0"],
+html body .rw-boneco .kt-slot .kt-art,html body .rw-boneco .kt-slot .kt-art.rw-placeholder,html body .rw-boneco .kt-slot .kt-art[data-rank="0"]{width:48px;max-width:48px;border:2px solid!important;border-color:#141414 #636363 #636363 #141414!important;border-radius:0;
  background:#242424 radial-gradient(circle at 50% 45%,#333,#1c1c1c 80%)!important;box-shadow:inset 0 0 0 1px #0a0a0a}
-html body #kt #kt-paper .kt-slot.rw-full .kt-art{box-shadow:inset 0 0 0 1px var(--rc),inset 0 0 10px color-mix(in srgb,var(--rc) 28%,transparent)}
-html body #kt #kt-paper .kt-slot:hover .kt-art{border-color:#3a3a3a #b9b9b9 #b9b9b9 #3a3a3a!important}
-html body #kt #kt-paper .rw-caption{display:none}
-html body #kt #kt-paper .kt-slot.rw-locked{opacity:.55}
-html body #kt #kt-paper .kt-tibia-info{display:grid;justify-items:center;align-content:center;height:34px;border:2px solid;border-color:#141414 #636363 #636363 #141414;background:#242424;box-shadow:inset 0 0 0 1px #0a0a0a}
-html body #kt #kt-paper .kt-tibia-info small{font:400 13px/11px Jersey,monospace;color:#b4b4b4;letter-spacing:.3px}
-html body #kt #kt-paper .kt-tibia-info b{font:400 16px/13px Jersey,monospace;color:#f0f0f0;text-shadow:1px 1px 0 #000}
+html body #kt #kt-paper .kt-slot.rw-full .kt-art,
+html body .rw-boneco .kt-slot.rw-full .kt-art{box-shadow:inset 0 0 0 1px var(--rc),inset 0 0 10px color-mix(in srgb,var(--rc) 28%,transparent)}
+html body #kt #kt-paper .kt-slot:hover .kt-art,
+html body .rw-boneco .kt-slot:hover .kt-art{border-color:#3a3a3a #b9b9b9 #b9b9b9 #3a3a3a!important}
+html body #kt #kt-paper .rw-caption,
+html body .rw-boneco .rw-caption{display:none}
+html body #kt #kt-paper .kt-slot.rw-locked,
+html body .rw-boneco .kt-slot.rw-locked{opacity:.55}
+html body #kt #kt-paper .kt-tibia-info,
+html body .rw-boneco .kt-tibia-info{display:grid;justify-items:center;align-content:center;height:34px;border:2px solid;border-color:#141414 #636363 #636363 #141414;background:#242424;box-shadow:inset 0 0 0 1px #0a0a0a}
+html body #kt #kt-paper .kt-tibia-info small,
+html body .rw-boneco .kt-tibia-info small{font:400 13px/11px Jersey,monospace;color:#b4b4b4;letter-spacing:.3px}
+html body #kt #kt-paper .kt-tibia-info b,
+html body .rw-boneco .kt-tibia-info b{font:400 16px/13px Jersey,monospace;color:#f0f0f0;text-shadow:1px 1px 0 #000}
 /* mochila como um contêiner do Tibia: casas coladas, cinza, com baixo-relevo */
 html body #kt #kt-gear .rw-cargo{gap:2px}
 html body #kt #kt-gear .rw-cargo .rw-cell,html body #kt #kt-gear #kt-old .rw-cell{border-radius:0;background:#242424 radial-gradient(circle at 50% 45%,#333,#1c1c1c 80%)!important;
@@ -292,3 +302,8 @@ html body #kt-encanto #kt-joi-l{max-height:min(46dvh,380px);overflow:auto}
 html body #kt-encanto .mk-row button{flex:none;white-space:nowrap}
 html body #kt-encanto .mk-row .rk-casa{flex:none}
 html body #kt-encanto:has(#kt-joi-e){width:min(480px,96vw)}
+
+/* Inspeção (dois cliques em outro jogador): o boneco igual ao do inventário, com nível e poder. */
+html body .rw-boneco{display:grid;margin:4px auto 8px;width:max-content}
+html body .rw-boneco .kt-slot{display:grid;justify-items:center;cursor:default}
+html body .rw-boneco .kt-art{display:grid;place-items:center;aspect-ratio:1}

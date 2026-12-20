@@ -980,6 +980,43 @@ const slotName=(k,i)=>k==='offhand'?(i?.subtype||offName(p.id)):label[k];
 const statNames={atk:'Ataque',def:'Defesa',mdef:'Def. mágica',hp:'Vida',mp:'Mana',crit:'Crítico',haste:'Vel. de ataque',move:'Movimento',capacity:'Espaços',cura:'Cura'};
 let picked=null;
 function pick(v){picked=v;const s=raw();if(s)drawDetail(s)}
+// Nível de poder: um número para comparar personagens. A mesma conta do servidor (rp_pixel_private.poder, sobre a ficha):
+// ataque × 8 × (1 + elementos% + físico%) × (1 + velocidade%) × (1 + roubo de vida%) + defesa × 4 + def. mágica × 3 + vida
+// + mana × 0,5 + crítico × 6 + resistências das jóias × 10, tudo × o multiplicador de poder (estrelas e impacto).
+function poderDe(f){
+ if(!f)return 0;const soma=o=>Object.values(o||{}).reduce((a,v)=>a+(+v||0),0),n=v=>+v||0;
+ const ataque=n(f.atk)*8*(1+(soma(f.elementos)+n(f.fisico))/100)*(1+n(f.joias?.velocidade)/100)*(1+n(f.roubo)/100);
+ return Math.round((ataque+n(f.def)*4+n(f.mdef)*3+n(f.hp)+n(f.mp)*.5+n(f.crit)*6+soma(f.resist)*10)*(+f.poder||1))
+}
+// Online vale a ficha que o servidor mandou (a mesma do ranking); fora dele, a ficha local.
+function meuPoder(){
+ const r=window.rpFicha;if(r?.ficha&&r.heroi===p?.id&&window.RPWorld?.live())return poderDe(r.ficha);
+ const s=window.rupteryaRPG?.stats?.();if(!s)return 0;
+ const res={};for(const [k,v] of Object.entries(s.joias||{}))if(k.startsWith('res-'))res[k]=v;
+ return poderDe({atk:s.atk,def:s.def,mdef:s.mdef,hp:s.hp,mp:s.mp,crit:s.crit,elementos:s.elements,fisico:s.fisico,roubo:s.joias?.roubo,joias:s.joias,resist:res,poder:(s.star?.power||1)*(1+(s.impacto||0)/100)})
+}
+const curto=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+'M':n>=1e5?Math.round(n/1e3)+'k':fmt(n);
+// Boneco de outro jogador (dois cliques nele): o mesmo desenho do equipamento, com nível e poder. Só para ver.
+function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
+ const box=el('div','rw-boneco');
+ for(const k of positions){
+  const base=k==='ring2'?'ring':k,id=eq?.[k],i=id&&(book.get(id)||book.get(String(id).split('~')[0]));
+  const b=el('span','kt-slot'+(i?' rw-full':''));b.dataset.slot=k;
+  const guide=i||entries.find(a=>a.slot===base);
+  if(guide){const f=frame(guide);if(!i)f.classList.add('rw-placeholder');b.append(f)}else b.append(el('span','kt-art rw-placeholder','✧'));
+  if(i){
+   b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');
+   const jo=joias[marcas[k]],txt=jo?.s>0?RPJoias.resumo(jo):'';
+   if(jo?.s>0){const mk=el('small','kt-joias','◆'.repeat((jo.p||[]).length)+'◇'.repeat(Math.max(0,jo.s-(jo.p||[]).length)));b.firstChild.append(mk)}
+   b.title=[i.name,statsLabel(i),txt&&'Jóias '+txt].filter(Boolean).join('\n')
+  }else b.title=slotName(k,null)+' · vazio';
+  box.append(b)
+ }
+ const info=(titulo,valor,area)=>{const d=el('div','kt-tibia-info');d.style.gridArea=area;d.append(el('small','',titulo),el('b','',valor));return d};
+ const pw=info('Poder',curto(poder),'poder');pw.title='Nível de poder: '+fmt(poder);
+ box.append(info('Nível',String(nivel),'nivel'),pw);
+ return box
+}
 function drawPaper(s){
  const box=get('paper'),eq=s.equipment;
  box.replaceChildren();
@@ -1012,7 +1049,8 @@ function drawPaper(s){
  box.append(pet)
  // Como no Tibia: duas caixinhas embaixo do boneco, nível à esquerda e espaços da mochila à direita.
  const info=(titulo,valor,area)=>{const d=el('div','kt-tibia-info');d.style.gridArea=area;d.append(el('small','',titulo),el('b','',valor));return d};
- box.append(info('Nível',String(p?.level||1),'nivel'),info('Cap',used(s.bag)+'/'+capacity(eq),'cap'))
+ const pw=meuPoder(),poderBox=info('Poder',curto(pw),'poder');poderBox.title='Nível de poder: '+fmt(pw);
+ box.append(info('Nível',String(p?.level||1),'nivel'),poderBox,info('Cap',used(s.bag)+'/'+capacity(eq),'cap'))
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
  const old=Object.keys(eq).filter(k=>retired.has(k)&&book.get(eq[k])),shelf=get('old');
  shelf.hidden=!old.length;shelf.replaceChildren();
@@ -1218,5 +1256,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170)});
 
 // @include estrelas.js
-return {used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

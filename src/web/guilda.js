@@ -142,14 +142,8 @@ async function inspecionar(v,acoesParty=[]){
   d.querySelector('header b').textContent=j.nick;
   s.append(el('p',(NOME[j.classe]||j.classe)+' · Nível '+j.nivel+' · Poder '+j.poder.toLocaleString('pt-BR')+(j.guilda?' · '+CARGO[j.cargo]+' de '+j.guilda:' · Sem guilda')));
   s.append(el('h3','Equipamento'));
-  const g=el('div',null,'gd-slots'),A=typeof Armory!=='undefined'?Armory:null,nomes=A?.slots||{};
-  for(const k of ['weapon','offhand','helmet','neck','chest','hands','ring','ring2','legs','boots','back','waist','wrist','ear']){
-   const id=j.equipamento?.[k];if(!id&&!['weapon','offhand','helmet','chest','legs','boots','ring','neck'].includes(k))continue;
-   const item=id&&A?.book?.get(String(id).split('~')[0]),box=el('div',null,'gd-slot');
-   if(item)box.append(A.icon(item));
-   const t=el('div',item?item.name:'—');t.style.color=item?['#ddd','#8cdb87','#7ab8ff','#d4a6ff','#ffd073','#ff8491'][item.rank]||'#ddd':'#7e877f';
-   t.append(el('small',k==='ring2'?'Anel 2':nomes[k]||k));box.append(t);g.append(box);
-  }
+  // O mesmo boneco do inventário, com nível e poder (Armory.boneco). Passe o mouse para ver a peça e as jóias.
+  const A=typeof Armory!=='undefined'?Armory:null,g=A?.boneco?A.boneco(j.equipamento||{},{marcas:j.marcas||{},joias:j.joias||{},nivel:j.nivel,poder:j.poder}):el('div','—');
   s.append(g,el('h3','Pet'),el('p','Sem pet · os pets chegam em breve.'));
   const graus=Object.entries(j.graus||{}).filter(([,n])=>n>1);
   if(graus.length)s.append(el('p','Habilidades: '+graus.map(([k,n])=>k.toUpperCase()+' grau '+n).join(' · ')));

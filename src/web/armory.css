@@ -222,14 +222,22 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
 #kt .rw-duo section{display:flex;flex-direction:column;min-width:0;min-height:0}
 #kt .rw-duo h3{margin:0 0 7px;padding:0 2px 4px;font:20px/1 Jersey,Georgia,serif;letter-spacing:.5px;color:#f1d08a;text-shadow:1px 1px #0b1312;border-bottom:1px solid #6d5a34;display:flex;align-items:baseline;justify-content:space-between;gap:6px}
 #kt .rw-duo h3 small{font:600 11px system-ui;color:#c9b88d;font-variant-numeric:tabular-nums}
-#kt #kt-paper{flex:none;grid-template-columns:repeat(3,56px);grid-template-rows:none;grid-auto-rows:auto;gap:8px 9px;padding:2px 2px 0;align-items:start}
-#kt #kt-paper .kt-slot{translate:none;gap:3px}
-#kt #kt-paper .kt-slot .kt-art{width:56px;max-width:56px;border:1px solid #6e5a33;border-radius:3px;background:radial-gradient(circle at 50% 42%,#2b3430,#121816 75%);box-shadow:inset 0 0 0 1px #0b1110,inset 0 0 12px #000a,0 2px 0 #0007}
-#kt #kt-paper .kt-slot .rw-placeholder .kt-icon{filter:brightness(0) invert(.75);opacity:.15}
-#kt #kt-paper .kt-slot.rw-full .kt-art{border-color:var(--rc);box-shadow:inset 0 0 0 1px var(--rc),inset 0 0 16px color-mix(in srgb,var(--rc) 30%,transparent),0 0 9px color-mix(in srgb,var(--rc) 40%,transparent)}
-#kt #kt-paper .kt-slot.rw-locked{opacity:.42;cursor:not-allowed}
-#kt #kt-paper .kt-slot.rw-locked .kt-art{border-style:dashed}
-#kt #kt-paper .rw-caption{font:600 10px/1.1 system-ui;color:#cdbb8c;white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}
+#kt #kt-paper,
+.rw-boneco{flex:none;grid-template-columns:repeat(3,56px);grid-template-rows:none;grid-auto-rows:auto;gap:8px 9px;padding:2px 2px 0;align-items:start}
+#kt #kt-paper .kt-slot,
+.rw-boneco .kt-slot{translate:none;gap:3px}
+#kt #kt-paper .kt-slot .kt-art,
+.rw-boneco .kt-slot .kt-art{width:56px;max-width:56px;border:1px solid #6e5a33;border-radius:3px;background:radial-gradient(circle at 50% 42%,#2b3430,#121816 75%);box-shadow:inset 0 0 0 1px #0b1110,inset 0 0 12px #000a,0 2px 0 #0007}
+#kt #kt-paper .kt-slot .rw-placeholder .kt-icon,
+.rw-boneco .kt-slot .rw-placeholder .kt-icon{filter:brightness(0) invert(.75);opacity:.15}
+#kt #kt-paper .kt-slot.rw-full .kt-art,
+.rw-boneco .kt-slot.rw-full .kt-art{border-color:var(--rc);box-shadow:inset 0 0 0 1px var(--rc),inset 0 0 16px color-mix(in srgb,var(--rc) 30%,transparent),0 0 9px color-mix(in srgb,var(--rc) 40%,transparent)}
+#kt #kt-paper .kt-slot.rw-locked,
+.rw-boneco .kt-slot.rw-locked{opacity:.42;cursor:not-allowed}
+#kt #kt-paper .kt-slot.rw-locked .kt-art,
+.rw-boneco .kt-slot.rw-locked .kt-art{border-style:dashed}
+#kt #kt-paper .rw-caption,
+.rw-boneco .rw-caption{font:600 10px/1.1 system-ui;color:#cdbb8c;white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}
 #kt .kt-slot.rw-picked .kt-art,#kt .rw-cell.rw-picked{outline:2px solid #ffe08a;outline-offset:1px}
 #kt .rw-bagcol .rw-cargo{flex:1;min-height:120px;max-height:236px;padding:2px;gap:5px;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
 #kt .rw-cargo .rw-cell,#kt #kt-old .rw-cell{border-radius:3px;background:radial-gradient(circle at 50% 42%,#26302c,#101614 78%);box-shadow:inset 0 0 0 1px #4d4430,inset 0 0 9px #000a}
@@ -256,30 +264,46 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
 #kt .rw-acts button:enabled:hover{background:#806739}
 @container (max-width:400px){
  #kt .rw-duo{grid-template-columns:minmax(0,1fr)}
- #kt #kt-paper{justify-content:center;grid-template-columns:repeat(3,52px)}
- #kt #kt-paper .kt-slot .kt-art{width:52px;max-width:52px}
+ #kt #kt-paper,
+ .rw-boneco{justify-content:center;grid-template-columns:repeat(3,52px)}
+ #kt #kt-paper .kt-slot .kt-art,
+ .rw-boneco .kt-slot .kt-art{width:52px;max-width:52px}
  #kt .rw-bagcol .rw-cargo{max-height:150px}
  #kt .rw-detail{grid-template-columns:48px minmax(0,1fr)}
  #kt .rw-detail .rw-big{width:48px;height:48px}
  #kt .rw-acts{grid-column:1/-1;grid-auto-flow:column}
 }
 /* boneco de RPG: capacete no topo, arma | armadura | mão secundária, luvas e anéis, botas embaixo */
-#kt #kt-paper{grid-template-areas:". helmet neck" "weapon chest offhand" "hands ring ring2" ". legs ." ". boots ."}
-#kt #kt-paper .kt-slot[data-slot=helmet]{grid-area:helmet}
-#kt #kt-paper .kt-slot[data-slot=neck]{grid-area:neck}
-#kt #kt-paper .kt-slot[data-slot=weapon]{grid-area:weapon}
-#kt #kt-paper .kt-slot[data-slot=chest]{grid-area:chest}
-#kt #kt-paper .kt-slot[data-slot=offhand]{grid-area:offhand}
-#kt #kt-paper .kt-slot[data-slot=hands]{grid-area:hands}
-#kt #kt-paper .kt-slot[data-slot=ring]{grid-area:ring}
-#kt #kt-paper .kt-slot[data-slot=ring2]{grid-area:ring2}
-#kt #kt-paper .kt-slot[data-slot=legs]{grid-area:legs}
+#kt #kt-paper, botas embaixo */
+.rw-boneco{grid-template-areas:". helmet neck" "weapon chest offhand" "hands ring ring2" ". legs ." ". boots ."}
+#kt #kt-paper .kt-slot[data-slot=helmet],
+.rw-boneco .kt-slot[data-slot=helmet]{grid-area:helmet}
+#kt #kt-paper .kt-slot[data-slot=neck],
+.rw-boneco .kt-slot[data-slot=neck]{grid-area:neck}
+#kt #kt-paper .kt-slot[data-slot=weapon],
+.rw-boneco .kt-slot[data-slot=weapon]{grid-area:weapon}
+#kt #kt-paper .kt-slot[data-slot=chest],
+.rw-boneco .kt-slot[data-slot=chest]{grid-area:chest}
+#kt #kt-paper .kt-slot[data-slot=offhand],
+.rw-boneco .kt-slot[data-slot=offhand]{grid-area:offhand}
+#kt #kt-paper .kt-slot[data-slot=hands],
+.rw-boneco .kt-slot[data-slot=hands]{grid-area:hands}
+#kt #kt-paper .kt-slot[data-slot=ring],
+.rw-boneco .kt-slot[data-slot=ring]{grid-area:ring}
+#kt #kt-paper .kt-slot[data-slot=ring2],
+.rw-boneco .kt-slot[data-slot=ring2]{grid-area:ring2}
+#kt #kt-paper .kt-slot[data-slot=legs],
+.rw-boneco .kt-slot[data-slot=legs]{grid-area:legs}
 [data-slot=boots]{grid-area:boots}
 /* Pet no canto de cima, luvas entre os dois anéis */
-#kt #kt-paper{grid-template-areas:"pet helmet neck" "weapon chest offhand" "ring hands ring2" ". legs ." ". boots ."}
-#kt #kt-paper .kt-slot[data-slot=pet]{grid-area:pet}
-#kt #kt-paper .rw-pet{position:relative}
-#kt #kt-paper .rw-pet::before{content:"";position:absolute;inset:14px;opacity:.16;background:#c9c2ae;
+#kt #kt-paper, luvas entre os dois anéis */
+.rw-boneco{grid-template-areas:"pet helmet neck" "weapon chest offhand" "ring hands ring2" ". legs ." ". boots ."}
+#kt #kt-paper .kt-slot[data-slot=pet],
+.rw-boneco .kt-slot[data-slot=pet]{grid-area:pet}
+#kt #kt-paper .rw-pet,
+.rw-boneco .rw-pet{position:relative}
+#kt #kt-paper .rw-pet::before,
+.rw-boneco .rw-pet::before{content:"";position:absolute;inset:14px;opacity:.16;background:#c9c2ae;
  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h2v2H2zM8 3h2v2H8zM4 1h1v2H4zM7 1h1v2H7zM5 2h2v1H5zM3 5h6v1H3zM2 6h8v3H2zM3 9h2v2H3zM7 9h2v2H7z'/%3E%3C/svg%3E") center/contain no-repeat;
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h2v2H2zM8 3h2v2H8zM4 1h1v2H4zM7 1h1v2H7zM5 2h2v1H5zM3 5h6v1H3zM2 6h8v3H2zM3 9h2v2H3zM7 9h2v2H7z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* Jóias: losangos dos encaixes no canto da peça (cheio = ocupado). */

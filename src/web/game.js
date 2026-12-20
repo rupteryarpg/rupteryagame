@@ -1040,8 +1040,8 @@ sprite=function(c,m,t){
 const fxPng={};
 for(const k of ['flame','burst','swirl']){const im=new Image();im.src=compactEffects[k];fxPng[k]=im}
 const palette={poison:['#afe961',65],dark:['#d69dfe',252],fire:['#ff9941',0],blunt:['#ffcc78',17],pierce:['#87dff3',165],slash:['#ffd991',22]};
-const patterns={contact:['Corpo a corpo · 1 SQM',.63,1.12],
- arc:['Corte frontal · 1 SQM',.63,1.12],line:['Faixa em linha reta',.85,1.35],
+const patterns={contact:['Corpo a corpo',.63,1.12],
+ arc:['Corte frontal',.63,1.12],line:['Faixa em linha reta',.85,1.35],
  bolt:['Disparo no alvo marcado',.72,1],pool:['Zona de dano persistente',1.12,.65],
  fan:['Cone à frente',1.04,1.25],slam:['Impacto ao redor',.94,1.38],
  ring:['Anel com o centro livre',1.14,1.55],rain:['Explosão na área marcada',1.29,1.42]
@@ -1081,7 +1081,8 @@ function castAt(m,t,skill){
  face(m,t.x-m.x,t.y-m.y);
  const animation=RAW[m.id].anims.attack2&&(m.seq||0)%2?'attack2':'attack';
  const span=dur+(dur>.95?.42:.33);action(m,animation,span);
- m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy)};
+ m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy),o:center(m.gx,m.gy)};
+ avisoFx(m,m.wind);
  m.nextAtk=worldTime+dur+(m.cfg.boss?.91:1.22);
  m.nextSkill=worldTime+dur+(m.cfg.boss?2.35:m.cfg.level<8?4.4:3.2);
  m.seq=(m.seq||0)+1;return true
@@ -1092,8 +1093,22 @@ function hitTiles(m,h,force=1){
    if(h.skill.type==='pool'&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+2
  }
 }
+// Começo e fim da habilidade com os efeitos de combate do jogo (arts.js): selo no chão, tremor, fenda ou meteoro.
+function avisoFx(m,h){
+ const tom=AVISO_TOM[m.cfg.kind]||'gold',k=h.skill.type;
+ if(['pool','bolt','rain'].includes(k))RPCombat.fx('seal',h.at,h.dur,{tone:tom,size:k==='rain'?150:110});
+ else if(k==='slam'||k==='ring')RPCombat.fx('seal',h.o,h.dur,{tone:tom,size:k==='ring'?220:150});
+ else RPCombat.fx('charge',{x:m.x,y:m.y-(m.cfg.bar||40)*.5},h.dur,{tone:tom,fire:m.cfg.kind==='fire'});
+}
+function impactoFx(m,h){
+ const tom=AVISO_TOM[m.cfg.kind]||'gold',k=h.skill.type,fogo=m.cfg.kind==='fire';
+ if(k==='slam'||k==='ring')RPCombat.fx('quake',h.o,.6,{tone:tom,size:k==='ring'?260:180});
+ else if(k==='rain')for(const [x,y] of [[0,0],[-2,2],[2,-2]])RPCombat.fx(fogo?'pillar':'rift',{x:h.at.x+x*TILE,y:h.at.y+y*TILE},.5,{tone:tom,delay:.06*Math.abs(x)});
+ else if(k==='pool'||k==='bolt')RPCombat.fx(fogo?'pillar':'rift',h.at,.5,{tone:tom});
+ else RPCombat.fx('cut',{x:h.o.x+Math.cos(Math.atan2(h.at.y-h.o.y,h.at.x-h.o.x))*40,y:h.o.y+Math.sin(Math.atan2(h.at.y-h.o.y,h.at.x-h.o.x))*40},.4,{tone:tom,theta:Math.atan2(h.at.y-h.o.y,h.at.x-h.o.x),size:k==='arc'?110:140});
+}
 function impact(m,h){
- hitTiles(m,h);
+ hitTiles(m,h);if(h.o)impactoFx(m,h);
  const k=h.skill.type;
  if(k==='pool')hazards.push({m,h,next:worldTime+.72,until:worldTime+2.25});
  const points=k==='bolt'?[h.at]:h.cells.filter((_,i)=>i%Math.max(1,Math.ceil(h.cells.length/9))===0);
@@ -1139,10 +1154,42 @@ function think(m,dt){
  }
  RPCombat.npc(m,dt)
 }
+// Aviso das habilidades de chefes e Ecos: a forma da área (círculo, anel, cone, faixa) no chão, na cor do elemento,
+// enchendo de quem ataca até o impacto. O dano continua sendo pelas casas de `area()`; o desenho só mostra o formato.
+const AVISO_COR={fire:'#ff7a2e',poison:'#a6e25a',dark:'#c58cff',blunt:'#ffc46b',pierce:'#86def2',slash:'#ff6f61'};
+const AVISO_TOM={fire:'earth',poison:'venom',dark:'arcane',blunt:'gold',pierce:'ice',slash:'red'};
+function avisoForma(c,h){
+ const T=TILE,k=h.skill.type,o=h.o,a=h.at,ang=Math.atan2(a.y-o.y,a.x-o.x),m=.45;
+ const circulo=(x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2)};
+ c.beginPath();
+ if(k==='slam')circulo(o.x,o.y,(2.5+m)*T);
+ else if(k==='ring'){circulo(o.x,o.y,(4.2+m)*T);c.moveTo(o.x+(1.9-m)*T,o.y);c.arc(o.x,o.y,(1.9-m)*T,0,Math.PI*2,true)}
+ else if(k==='pool')circulo(a.x,a.y,(1.42+m)*T);
+ else if(k==='bolt')circulo(a.x,a.y,.62*T);
+ else if(k==='rain'){circulo(a.x,a.y,(1+m)*T);circulo(a.x-2*T,a.y+2*T,(1+m)*T);circulo(a.x+2*T,a.y-2*T,(1+m)*T)}
+ else{
+  const pontos=k==='line'?[[.35-m,-(.7+m)],[5.6+m,-(.7+m)],[5.6+m,.7+m],[.35-m,.7+m]]
+   :k==='fan'?[[.3-m,-(.57+m)],[5.6+m,-(4.4+m)],[5.6+m,4.4+m],[.3-m,.57+m]]
+   :null;
+  const cs=Math.cos(ang),sn=Math.sin(ang),pt=(x,y)=>[o.x+(x*cs-y*sn)*T,o.y+(x*sn+y*cs)*T];
+  if(pontos){pontos.forEach(([x,y],i)=>{const [X,Y]=pt(x,y);i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()}
+  else{c.moveTo(o.x,o.y);c.arc(o.x,o.y,(2.3+m)*T,ang-Math.PI/2,ang+Math.PI/2);c.closePath()} // arc: meia-lua à frente
+ }
+}
 function floorFX(c){
- for(const m of monsters)if(m.wind&&!m.dead){
-   c.save();c.fillStyle='#d8393944';c.strokeStyle='#ff954088'
-   for(const q of m.wind.cells){c.fillRect(q.x-15,q.y-15,30,30);c.strokeRect(q.x-14.5,q.y-14.5,29,29)}
+ for(const m of monsters)if(m.wind&&!m.dead&&m.wind.o){
+   const h=m.wind,cor=AVISO_COR[m.cfg.kind]||'#ff7a2e',t=clamp((worldTime-h.from)/h.dur,0,1),k=h.skill.type;
+   const fonte=['pool','bolt','rain'].includes(k)?h.at:h.o,alcance=(k==='ring'?4.7:k==='slam'?3:k==='pool'?1.9:k==='rain'?4.5:k==='bolt'?.7:6.2)*TILE;
+   c.save();
+   avisoForma(c,h);
+   // fundo leve e a carga crescendo de quem ataca (ou do alvo, nas magias que caem do céu)
+   c.globalAlpha=.16;c.fillStyle=cor;c.fill();
+   c.save();c.clip();c.globalAlpha=.24+(t>.82?.18*Math.sin(worldTime*40)**2:0);
+   c.beginPath();c.arc(fonte.x,fonte.y,Math.max(1,alcance*t),0,Math.PI*2);c.fill();c.restore();
+   avisoForma(c,h);
+   // contorno tracejado que corre, em duas camadas para ler em qualquer chão
+   c.globalAlpha=.9;c.lineWidth=4;c.strokeStyle='#160f14';c.setLineDash([7,5]);c.lineDashOffset=-worldTime*26;c.stroke();
+   c.lineWidth=2;c.strokeStyle=cor;c.stroke();
    c.restore()
  }
  // Each portal has its own art now (portais-art.js), so no summon effect is drawn on top of it.

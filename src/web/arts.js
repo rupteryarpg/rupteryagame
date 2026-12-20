@@ -396,6 +396,13 @@ function mover(m,d,reach){
  if(m.danca)ir(Tatica.rodear({m,alvo:p,passo,casa:m.home,sorte:Math.random()}));
  m.danca=worldTime+2.2+Math.random()*3
 }
+// Fragilizar: −30% da armadura (defesa física) do herói por 6 s. O desconto entra no dano recebido (rpg-system.js, damagePlayer).
+const FRAGIL={corte:.3,dura:6};
+function fragilizar(){
+ if(p.dead)return;const novo=!(p.fragilAte>worldTime);p.fragilAte=worldTime+FRAGIL.dura;
+ if(novo){float(p.x,p.y-64,'Fragilizado −30% armadura','#c9a2ff');log('Laser do Ciclope · armadura −30% por '+FRAGIL.dura+' s','bad')}
+ fx('seal',p,.5,{tone:'arcane',size:70})
+}
 function npc(m,dt){
  const d=D(m,p),r=m.cfg.range,melee=r===1;
  if(m.stun>worldTime||m.dead||p.dead||m.passive){m.bite=null;return}
@@ -408,7 +415,7 @@ function npc(m,dt){
    // Vale quem está encostado na hora do golpe. Correr com o monstro colado não evita o dano.
    const v=d<=1?unit(m,p):b.d;fx('spark',{x:m.x+v.dx*28,y:m.y+v.dy*28},.17,{tone:b.tone});
    if(d<=1&&clear(m,p)){
-    damagePlayer(m.cfg.dmg,m);fx('spark',p,.22,{tone:b.tone})
+    damagePlayer(m.cfg.dmg,m);fx('spark',p,.22,{tone:b.tone});if(b.laser)fragilizar()
    }
   }else{
    // O tiro comum segue o alvo. Só a área marcada no chão dá para evitar.
@@ -417,7 +424,7 @@ function npc(m,dt){
    if(b.big&&b.fire){
     for(let j=-1;j<=1;j++)fx('pillar',{x:b.at.x+24*j,y:b.at.y-11},.5,{delay:.05*Math.abs(j),tone:b.tone})
    }
-   if(b.big?radius(b.at,p,1.45)&&clear(b.o,p):d<=r+3&&clear(m,p))damagePlayer(m.cfg.dmg*(b.big?1.32:1),m)
+   if(b.big?radius(b.at,p,1.45)&&clear(b.o,p):d<=r+3&&clear(m,p)){damagePlayer(m.cfg.dmg*(b.big?1.32:1),m);if(b.laser)fragilizar()}
   }
   return
  }
@@ -433,7 +440,9 @@ function npc(m,dt){
  const big=!melee&&seq%3===2,wind=native?native.contact:m.id==='kob'?RPFull.monster(m,seq):melee?(m.id==='w_harpy'?.24:m.cfg.boss?.44:.31):big?.51:.27;
  const travel=melee?0:big&&!archer?.52:Math.hypot(m.x-at.x,m.y-at.y)/(archer?390:290),dur=wind+travel;
  action(m,RAW[m.id]?.anims?.attack2&&seq%2?'attack2':'attack',native?native.dur:m.id==='kob'?m.fullAttack.dur:Math.max(.5,wind+.22));
- m.bite={end:worldTime+dur,o,d:dir,at,melee,tone,big,fire,archer};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
+ // Laser do Ciclope (o segundo ataque, que sai do olho): quem é atingido fica Fragilizado (−30% de armadura por 6 s).
+ const laser=native?.k==='attack2'&&m.id.startsWith('w_cyclops');
+ m.bite={end:worldTime+dur,o,d:dir,at,melee,tone,big,fire,archer,laser};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
  if(melee){
   if(!native&&m.id!=='kob')fx('cut',m,wind*1.65,{tone,theta,size:92,mirror:seq%2,source:m,delay:wind*.32});
  }else{
@@ -596,5 +605,5 @@ function remote(k,o,m){
  }
  fx(k==='f'?'quake':k==='r'?'shield':o.id==='dwarf'?'smash':'cut',o,.52,{tone,theta})
 }
-return {cleave,insideFan,tick,cast,custom,book,draw,front,npc,bait,basic,tune,clear,reset,remote,fx,monge}
+return {FRAGIL,fragilizar,cleave,insideFan,tick,cast,custom,book,draw,front,npc,bait,basic,tune,clear,reset,remote,fx,monge}
 })();
