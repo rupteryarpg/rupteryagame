@@ -137,12 +137,12 @@ caso('mercado: anunciar cobra 2%, outro jogador compra, o vendedor recebe; cance
  assert.equal((await b.sql(`select marks->'abcdef0123456789abcdef01'->>'choice' m from ${P}star_wallets where owner_id=$1 and hero='arch'`,[c.id]))[0].m,'power')
  assert.equal(r.heroi.starKeys.bag[String(r.heroi.bag.indexOf('espada-da-vigilia~3'))],'abcdef0123456789abcdef01')
 })
-caso('morte custa XP acima do nível 10; a bênção reduz de 10% para 2% e é gasta; pode descer de nível',async()=>{
- // nível 20 pede 17 200 de XP: 10% = 1 720, 2% = 344
+caso('morte custa XP acima do nível 10; a bênção do Sacerdote zera a perda e é gasta; pode descer de nível',async()=>{
+ // nível 20 pede 17 200 de XP: 10% = 1 720; com a bênção, nada
  const u=await entrar('glad',{level:20,xp:5000,gold:1000})
  let r=await u.jogo('renascer');assert.equal(r.heroi.xp,5000-1720);assert.equal(r.detalhe.perdeu,1720)
  r=await u.jogo('abencoar');assert.equal(r.heroi.gold,1000-400);assert.equal(r.heroi.bencao,true);assert.equal((await u.jogo('abencoar')).erro,'ja_abencoado')
- r=await u.jogo('renascer');assert.equal(r.heroi.xp,3280-344);assert.equal(r.heroi.bencao,undefined)
+ r=await u.jogo('renascer');assert.equal(r.heroi.xp,3280);assert.equal(r.detalhe.perdeu,0);assert.equal(r.heroi.bencao,undefined)
  // sem XP no nível, desce: nível 19 pede 15 400; 100 − 1 720 = −1 620 → nível 19 com 13 780
  await mudar(u,'glad',{xp:100});r=await u.jogo('renascer');assert.deepEqual([r.heroi.level,r.heroi.xp],[19,13780])
  // até o nível 10 não perde nada
@@ -167,9 +167,9 @@ caso('morte vale no aviso do jogo: fechar o jogo morto ou trocar de herói não 
  // vivo; uma morte nova depois cobra outra vez e pode descer de nível: 1 560 − 1 720 = −160 → nível 19 com 15 240
  await u.sync({vida:100});await passar(11)
  r=await u.sync({morto:true,vida:0});assert.deepEqual([r.heroi.level,r.heroi.xp],[19,15240])
- // a bênção comprada vale para a morte seguinte e é gasta nela: 2% do nível 19 (15 400) = 308
+ // a bênção comprada vale para a morte seguinte e é gasta nela: a morte não tira XP
  r=await u.jogo('renascer');assert.equal(r.heroi.xp,15240);await mudar(u,'glad',{bencao:true});await u.sync({vida:100});await passar(11)
- r=await u.sync({morto:true,vida:0});assert.deepEqual([r.heroi.xp,r.heroi.bencao],[15240-308,undefined])
+ r=await u.sync({morto:true,vida:0});assert.deepEqual([r.heroi.xp,r.heroi.bencao],[15240,undefined])
 })
 caso('encantamento: gasta 10 espólios e ouro, vale 4 horas e a arma passa a bater com o elemento',async()=>{
  const u=await entrar('glad',{gold:1000,bag:[...Array(12).fill('gosma-de-ossyr'),'pena-de-harpia'],equipment:{weapon:'espada-da-vigilia'}})

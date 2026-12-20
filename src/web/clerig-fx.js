@@ -11,8 +11,8 @@ const RULES={
  f:{delay:.42,heal:.35,mult:2.2,radius:2,reach:7,guard:4,cd:28}
 };
 const MOTION={e:.95,r:.8,f:1.15};
-// Joia do cajado no quadro do disparo, medida na folha de ataque: 30 px à frente e 19 acima do pé.
-const STAFF={x:30,y:19,at:.222};
+// Mão da Clériga no quadro do disparo (a luz nasce nela), medida na folha de ataque do pacote: 21 px à frente e 31 acima do pé.
+const STAFF={x:21,y:31,at:.222};
 // Com o alvo colado, a luz nasce antes dele para não voltar.
 function muzzle(m){
  const side=p.flip?-1:1,ahead=m?(m.x-p.x)*side:STAFF.x+8;

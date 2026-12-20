@@ -211,7 +211,7 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  const a=await p.evaluate(()=>({id:p.id,vivo:RPWorld.live(),aberto:RPFull.enabled('arch'),anims:Object.keys(RAW.arch.anims).join(),quadro:RAW.arch.w+'x'+RAW.arch.anims.idle.h,pronto:['idle','walk','attack','alto','salto','hurt','death'].every(k=>imgs.arch[k]?.naturalWidth===RAW.arch.anims[k].n*100)}))
  assert.deepEqual(a,{id:'arch',vivo:true,aberto:true,anims:'idle,walk,attack,alto,salto,hurt,death',quadro:'100x76',pronto:true})
  const antes=j.trafego.length
- await p.evaluate(()=>{place(p,32,24);Frontier.go(12)});await zona(12);await p.waitForTimeout(500)
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(14)});await zona(14);await p.waitForTimeout(500)
  const longe=await p.evaluate(async()=>{
   const m=monsters.filter(m=>!m.passive&&!m.dead&&!m.elite).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0],q=nearestFree(p,{gx:m.gx-3,gy:m.gy,x:(m.gx-3)*32+16,y:m.gy*32+16})
   // a flecha tem de nascer na ponta do arco (medida na arte, sprites-arch.js) e no quadro em que a corda solta
@@ -228,7 +228,7 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  // Marca do caçador e Flecha caçadora: a flecha salta para um vizinho quando mata (aqui o golpe é forçado a ser mortal).
  const hab=await p.evaluate(async()=>{const espera=s=>new Promise(ok=>setTimeout(ok,s*1000)),n=p.level;await espera(2.8)// a chuva do F e a marca do E do passo anterior ainda estão no ar
   // O servidor desfaz teleporte, então o elfo anda de verdade (walkGoal, como um clique no chão) até um monstro que tenha um vizinho a 3 casas e à vista dele.
-  const vivos=()=>monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.zone===12),par=x=>vivos().some(b=>b!==x&&tileDistance(x,b)<=3&&RPCombat.clear(x,b))
+  const vivos=()=>monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.zone===14),par=x=>vivos().some(b=>b!==x&&tileDistance(x,b)<=3&&RPCombat.clear(x,b))
   const chega=async()=>{let a=null
   for(let i=0;i<150;i++){p.hp=p.maxhp
    if(!a||a.dead||!par(a))a=vivos().filter(par).sort((x,y)=>tileDistance(p,x)-tileDistance(p,y))[0]

@@ -333,7 +333,7 @@ function update(dt){worldTime+=dt;if(!p)return;if(RPCasa.ativo){RPCasa.passo(dt)
  for(let s of shots){s.life+=dt;if(s.m.dead){s.done=true;continue}s.tx=s.m.x;s.ty=s.m.y-22;let dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d<9||d<340*dt){damageMob(s.m,s.dmg);s.done=true}else{s.x+=dx/d*340*dt;s.y+=dy/d*340*dt;s.angle=Math.atan2(dy,dx)}if(s.life>2)s.done=true}shots=shots.filter(s=>!s.done);
  for(let f of floaters){f.y-=dt*26;f.life-=dt}floaters=floaters.filter(f=>f.life>0);for(let v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.life-=dt}particles=particles.filter(v=>v.life>0);for(let r of rings)r.life-=dt;rings=rings.filter(r=>r.life>0);if(worldTime>noticeT)$('notice').classList.remove('show');if(clickMark){clickMark.life-=dt;if(clickMark.life<=0)clickMark=null}if(worldTime>uiClock){updateUI();uiClock=worldTime+.1}}
 function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);if(RPCasa.ativo){RPCasa.desenhar(ctx,viewport.width,viewport.height);return}ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);Frontier.floorFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}if(p.guard>worldTime&&!['mage','pyro'].includes(p.id))ellipse(ctx,p.x,p.y,18,10,'#92c4ac22','#a9d9b5',1);if(p.boost>worldTime)ellipse(ctx,p.x,p.y,18,10,'#d0a65a22','#d8b66c',1);for(let m of monsters){if(!m.dead&&!m.cfg.town){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
- samDrawGhosts(ctx);const zc=Frontier.huntAt(p),copas=zc&&!zc.room&&window.RPKit?.copas?window.RPKit.copas(zc.key,camera.drawX,camera.drawY-zc.base*32,viewport.width,viewport.height,[...monsters.filter(m=>!m.cfg?.town),...(window.RPWorld?.peerActors?.()||[]),p].map(o=>({x:o.x??o.v?.rx,y:o.y-zc.base*32,vivo:!o.dead})),p.x,p.y-zc.base*32).map(c=>({kind:'copa',y:c.y+zc.base*32,c,base:zc.base*32})):[];let sorted=[...copas,...(Frontier.town(p)?[Object.assign(patrol(),{passive:true})]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o.kind==='copa'){o.c.desenhar(ctx,0,o.base);continue}if(o===guard){drawGuard();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);ctx.globalAlpha=1;if(!o.dead&&!o.passive){let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(o.x-barW/2),y=Math.round(o.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':window.RPWorld?.party?.()?'#3f9dff':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4)}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText(p.nick||p.c.name,Math.round(p.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(p.x),y-4);const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(p.x),y-15)}}}
+ samDrawGhosts(ctx);const zc=Frontier.huntAt(p),copas=zc&&!zc.room&&window.RPKit?.copas?window.RPKit.copas(zc.key,camera.drawX,camera.drawY-zc.base*32,viewport.width,viewport.height,[...monsters.filter(m=>!m.cfg?.town),...(window.RPWorld?.peerActors?.()||[]),p].map(o=>({x:o.x??o.v?.rx,y:o.y-zc.base*32,vivo:!o.dead})),p.x,p.y-zc.base*32).map(c=>({kind:'copa',y:c.y+zc.base*32,c,base:zc.base*32})):[];let sorted=[...copas,...(Frontier.town(p)?[Object.assign(patrol(),{passive:true}),rondaSacerdote()]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o.kind==='copa'){o.c.desenhar(ctx,0,o.base);continue}if(o===guard){drawGuard();continue}if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);ctx.globalAlpha=1;if(!o.dead&&!o.passive){let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(o.x-barW/2),y=Math.round(o.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':window.RPWorld?.party?.()?'#3f9dff':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4)}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText(p.nick||p.c.name,Math.round(p.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(p.x),y-4);const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(p.x),y-15)}}}
  for(let o of WORLD.foreground)drawProp(ctx,o,worldTime*1000);samAirFX(ctx);Frontier.effects(ctx);window.RPCombat?.draw(ctx);Frontier.labelsOnTop(ctx);for(let r of rings){ctx.globalAlpha=r.life/.48;let a=1-r.life/.48;ellipse(ctx,r.x,r.y,r.r*(.3+a*.7),r.r*(.18+a*.37),null,r.color,2);ctx.globalAlpha=1}for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
 if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='arch'&&window.RPArte){RPArte.arch.pinta(ctx);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 // O próximo quadro é agendado antes: um erro isolado não congela o jogo.
@@ -362,7 +362,10 @@ const Fundo=window.rpFundo=(()=>{
 })();
 function eventXY(e){let b=cv.getBoundingClientRect();return{x:camera.drawX+(e.clientX-b.left)/b.width*viewport.width,y:camera.drawY+(e.clientY-b.top)/b.height*viewport.height}}
 function mobAt(o){return monsters.filter(m=>!m.dead&&!m.passive&&Math.abs(o.x-m.x)<(m.cfg.hitW||24)&&o.y<m.y+8&&o.y>m.y-(m.cfg.bar||43)).sort((a,b)=>distance(o,a)-distance(o,b))[0]}
-cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',e=>{if(!ready||p.dead)return;if(RPCasa.ativo){const b=cv.getBoundingClientRect();RPCasa.clique((e.clientX-b.left)/b.width*viewport.width,(e.clientY-b.top)/b.height*viewport.height);return}let o=eventXY(e);if(e.button===0){let po=WORLD.portals.find(q=>Math.abs(o.x-(q.gx*32+16))<34&&o.y>=q.gy*32-56&&o.y<=q.gy*32+22);if(po){auto=false;target=null;pendingDir=null;walkGoal=center(po.gx,po.gy);path=pathfind(p,walkGoal,0,false);clickMark={...walkGoal,life:2};return}}let m=mobAt(o);if(e.button===2||m){if(m)pick(m,e.button===2||e.pointerType==='touch'||e.button===0);else if(e.button===2){let n=nearest(240);if(n)pick(n)}return}if(e.button===0){if(window.rpMoveMode==='wasd'&&e.pointerType!=='touch'&&!document.body.classList.contains('rp-touch'))return;if(emBriga!==target)target=null;auto=false;pendingDir=null;walkGoal=o;path=pathfind(p,o,0,true);clickMark={...(path[path.length-1]||center(p.gx,p.gy)),life:2.0}}});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+// O Sacerdote vem antes de tudo (andar, mirar, menu de outro jogador).
+cv.addEventListener('pointerdown',e=>{if(!ready||p.dead||RPCasa.ativo||e.button!==0)return;if(noSacerdote(eventXY(e))){e.stopImmediatePropagation();e.preventDefault();abrirBencao()}},true);
+cv.addEventListener('pointerdown',e=>{if(!ready||p.dead)return;if(RPCasa.ativo){const b=cv.getBoundingClientRect();RPCasa.clique((e.clientX-b.left)/b.width*viewport.width,(e.clientY-b.top)/b.height*viewport.height);return}let o=eventXY(e);if(e.button===0){let po=WORLD.portals.find(q=>Math.abs(o.x-(q.gx*32+16))<34&&o.y>=q.gy*32-56&&o.y<=q.gy*32+22);if(po){auto=false;target=null;pendingDir=null;walkGoal=center(po.gx,po.gy);path=pathfind(p,walkGoal,0,false);clickMark={...walkGoal,life:2};return}}let m=mobAt(o);if(e.button===2||m){if(m)pick(m,e.button===2||e.pointerType==='touch'||e.button===0);else if(e.button===2){let n=nearest(240);if(n)pick(n)}return}if(e.button===0){if(window.rpMoveMode==='wasd'&&e.pointerType!=='touch'&&!document.body.classList.contains('rp-touch'))return;if(emBriga!==target)target=null;auto=false;pendingDir=null;walkGoal=o;path=pathfind(p,o,0,true);clickMark={...(path[path.length-1]||center(p.gx,p.gy)),life:2.0}}});
 function updateMapMarker(){if(!p)return;const z=Frontier.huntAt(p);if(z){$('mapMarker').style.left=p.x/2048*100+'%';$('mapMarker').style.top=(p.y-z.base*32)/1536*100+'%';return}$('mapMarker').style.left=(p.x/W*100)+'%';$('mapMarker').style.top=(p.y/H*100)+'%'}
 function toggleMap(open=!mapOpen){if(open)Frontier.atlasState(Frontier.huntAt(p));mapOpen=open;paused=open;$('mapOverlay').hidden=!open;keys={};pendingDir=null;updateMapMarker()}
 $('worldMap').onclick=()=>toggleMap();$('closeMap').onclick=()=>toggleMap(false);$('atlasView').onclick=e=>{if(!ready||p.dead)return;let r=$('atlasView').getBoundingClientRect(),o={x:Math.min(W-1,Math.max(0,(e.clientX-r.left)/r.width*W)),y:Math.min(H-1,Math.max(0,(e.clientY-r.top)/r.height*H))};auto=false;target=null;if((o.x>=88*32)!==(p.gx>=88)){let po=WORLD.portals.find(q=>(q.gx>=88)===(p.gx>=88));o=center(po.gx,po.gy);notify('Caminhando até o portal')}walkGoal=o;path=pathfind(p,o,0,true);clickMark={...(path[path.length-1]||center(p.gx,p.gy)),life:2};toggleMap(false)};
@@ -381,6 +384,8 @@ classes.push({id:'clerig',name:'Clériga',role:'Suporte · Cura',hp:120,mp:150,d
 Object.assign(RAW,RUINS.sprites);
 // @include sprites-clerig.js
 Object.assign(RAW,clerigKit);
+// @include sprites-sacerdote.js
+Object.assign(RAW,sacerdoteKit);
 // Monge: lutador de cajado. Arte do pacote "Monk 2D Pixel Art" (arte/monge). A cadência base já é a mais rápida; sem acúmulos da passiva o golpe sai mais devagar (ver attack()).
 classes.push({id:'monk',name:'Monge',role:'Lutador · Controle',hp:150,mp:110,dmg:20,range:43,speed:106,rate:.66,q:'Onda de Chi',e:'Passo do Vento',r:'Tremor do Templo',desc:'Mestre do cajado. Quanto mais golpeia o mesmo inimigo, mais rápido ataca. Derruba e atordoa quem estiver por perto.',type:'melee'});
 // @include sprites-monk.js
@@ -423,6 +428,62 @@ function patrol(){
  guard.x=912+Math.round((t<7?Math.min(4,t):4-Math.min(4,t-7))*56);
  guard.y=880;
  return guard;
+}
+// Sacerdote da praça (pacote Craftpix "Priest"): dá a volta na fonte, parando em dois pontos. A posição vem do relógio
+// (todos os jogadores o veem perto do mesmo lugar); enquanto conversa, ele para e o relógio dele espera.
+// Um clique nele abre a bênção (`abencoar` no servidor): paga em ouro, a próxima morte não tira XP.
+const sacerdote={id:'w_sacerdote',x:1040,y:780,flip:false,moving:false,phase:0,passive:true,kind:'sacerdote'};
+// Rota em casas livres da praça: frente das lojas (linha 24), lados da fonte e o largo ao norte (linha 20).
+const SACERDOTE={rota:[[880,784],[1200,784],[1200,720],[1104,720],[1104,656],[976,656],[976,720],[880,720]],passo:24,pausa:{0:4,4:4},atraso:0,falando:0};
+function rondaSacerdote(){
+ const r=SACERDOTE.rota,agora=Date.now()/1000;
+ if(SACERDOTE.falando>agora){sacerdote.moving=false;sacerdote.action='talk';sacerdote.actionStart=worldTime;sacerdote.actionEnd=worldTime+1;return sacerdote}
+ sacerdote.action=null;
+ const trechos=r.map((a,i)=>{const b=r[(i+1)%r.length];return {a,b,d:Math.hypot(b[0]-a[0],b[1]-a[1]),pausa:SACERDOTE.pausa[i]||0}});
+ const volta=trechos.reduce((s,t)=>s+t.pausa+t.d/SACERDOTE.passo,0);let t=((agora-SACERDOTE.atraso)%volta+volta)%volta;
+ for(const q of trechos){
+  if(t<q.pausa){sacerdote.x=q.a[0];sacerdote.y=q.a[1];sacerdote.moving=false;return sacerdote}
+  t-=q.pausa;const dur=q.d/SACERDOTE.passo;
+  if(t<dur){const k=t/dur;sacerdote.x=Math.round(q.a[0]+(q.b[0]-q.a[0])*k);sacerdote.y=Math.round(q.a[1]+(q.b[1]-q.a[1])*k);sacerdote.moving=true;if(q.b[0]!==q.a[0])sacerdote.flip=q.b[0]<q.a[0];return sacerdote}
+  t-=dur
+ }
+ return sacerdote
+}
+function drawSacerdote(){
+ // Desenho direto da folha (o sprite() geral só conhece heróis e bichos do bestiário).
+ const a=RAW.w_sacerdote,k=sacerdote.action==='talk'?'talk':sacerdote.moving?'walk':'idle',an=a.anims[k],im=imgs.w_sacerdote?.[k],e=a.scale;
+ if(im?.naturalWidth){
+  const f=Math.floor(worldTime*(k==='walk'?11:k==='talk'?8:6))%an.n;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.fillStyle='#10171e40';ctx.beginPath();ctx.ellipse(Math.round(sacerdote.x),Math.round(sacerdote.y),10,3,0,0,2*Math.PI);ctx.fill();
+  ctx.translate(Math.round(sacerdote.x),Math.round(sacerdote.y));if(sacerdote.flip)ctx.scale(-1,1);
+  ctx.drawImage(im,f*a.w,0,a.w,an.h,Math.round(-a.w*e/2),Math.round(-a.foot*e),Math.round(a.w*e),Math.round(an.h*e));ctx.restore()
+ }
+ ctx.save();ctx.textAlign='center';ctx.font='bold 11px sans-serif';ctx.strokeStyle='#1b1a17';ctx.lineWidth=3;
+ ctx.strokeText('Sacerdote',sacerdote.x,sacerdote.y-54);ctx.fillStyle='#fff3c4';ctx.fillText('Sacerdote',sacerdote.x,sacerdote.y-54);ctx.restore();
+}
+// Clique no Sacerdote (só na cidade): fala com ele e abre a bênção.
+function noSacerdote(o){return Frontier.town(p)&&Math.abs(o.x-sacerdote.x)<=18&&o.y>=sacerdote.y-50&&o.y<=sacerdote.y+6}
+function abrirBencao(){
+ const agora=Date.now()/1000;if(!(SACERDOTE.falando>agora)){SACERDOTE.falando=agora+3600;SACERDOTE.inicio=agora}
+ sacerdote.flip=p.x<sacerdote.x;
+ let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
+ const custo=20*p.level,fmt=n=>Number(n).toLocaleString('pt-BR');
+ d.innerHTML='<header><h2>Sacerdote</h2></header><p></p><div id="kt-enc-l"></div><p id="kt-enc-s" role="status"></p><button id="kt-enc-x">Fechar</button>';
+ d.querySelector('p').textContent=p.bencao?'A luz já está com você. A sua próxima morte não vai tirar XP.':'Que a luz te guarde. Por '+fmt(custo)+' de ouro, a sua próxima morte não tira XP. A bênção acaba quando você morre.';
+ const b=document.createElement('button');b.type='button';b.className='rk-compra';b.textContent=p.bencao?'Abençoado ✓':'Receber a bênção · '+fmt(custo)+' ouro';
+ b.disabled=!!p.bencao||p.gold<custo;if(!p.bencao&&p.gold<custo)b.title='Ouro insuficiente';
+ const st=d.querySelector('#kt-enc-s');
+ b.onclick=async()=>{
+  if(!window.RPWorld?.live()){st.textContent='Entre no mundo online para receber a bênção.';return}
+  b.disabled=true;st.textContent='O Sacerdote ergue o báculo…';
+  try{const a=await RPWorld.doing('abencoar',{});if(a.erro){st.textContent=Armory.problem(a.erro);b.disabled=false;return}
+   p.bencao=true;b.textContent='Abençoado ✓';st.textContent='Bênção recebida: a próxima morte não tira XP.';log('Bênção do Sacerdote: a próxima morte não tira XP.','good');notify('Abençoado!');RPCombat.fx('seal',p,1,{tone:'gold',size:90})}
+  catch{st.textContent='Sem resposta do servidor. Tente de novo.';b.disabled=false}
+ };
+ d.querySelector('#kt-enc-l').append(b);
+ d.querySelector('#kt-enc-x').onclick=()=>d.close();
+ d.onclose=()=>{const fim=Date.now()/1000;SACERDOTE.atraso+=fim-(SACERDOTE.inicio||fim);SACERDOTE.falando=0};
+ if(!d.open)d.showModal()
 }
 function drawGuard(){
  sprite(ctx,guard,worldTime);
@@ -1364,21 +1425,18 @@ function install(){
  $('worldMap').after(b);Salas.install(b);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar a Elarion';back.onclick=()=>roadWalk();b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-bless" title="Com a bênção, a próxima morte custa 2% do XP do nível em vez de 10%"></button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível nem Ferro Ritual, pelo preço de venda.
  const espolioNaMochila=()=>rupteryaRPG.bag().map(id=>Armory.book.get(id)).filter(i=>i&&!i.slot&&i.group!=='Consumíveis'&&i.id!=='ferro-ritual'&&!i.joia);
  const pintaVenda=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);$('ol-sell').textContent=l.length?'Vender espólio · +'+v.toLocaleString('pt-BR'):'Sem espólio';$('ol-sell').disabled=!l.length};
- // Bênção: 20 de ouro por nível; a próxima morte custa 2% do XP do nível em vez de 10%, e a bênção é gasta.
- const pintaBencao=()=>{const custo=20*p.level;$('ol-bless').textContent=p.bencao?'Abençoado ✓':'Bênção · '+custo.toLocaleString('pt-BR');$('ol-bless').disabled=!!p.bencao||p.gold<custo};
- $('ol-bless').onclick=()=>{if(!window.RPWorld?.live()){notify('Entre no mundo online para receber a bênção.');return}
-  $('ol-bless').disabled=true;RPWorld.doing('abencoar',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{p.bencao=true;const m='Bênção recebida: a próxima morte custa 2% do XP do nível.';log(m,'good');notify(m)}pintaBencao()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaBencao()})};
+ // A bênção saiu daqui: agora é com o Sacerdote, que anda pela praça (abrirBencao).
  // Refazer os pontos de habilidade (graus.sql): a primeira vez é grátis, depois 100 de ouro por nível.
  const pintaGraus=()=>{const g=window.RPGrau?.gastos()||0,custo=p.refez?100*p.level:0;$('ol-graus').textContent=g?'Refazer pontos · '+(custo?custo.toLocaleString('pt-BR'):'grátis'):'Pontos: '+(window.RPGrau?.pontos()||0)+' livres';$('ol-graus').disabled=!g||p.gold<custo};
  $('ol-graus').onclick=()=>{if(!window.RPWorld?.live()){p.graus={};pintaGraus();updateUI();return}
   $('ol-graus').disabled=true;RPWorld.doing('refazer_graus',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{const m='Pontos de habilidade devolvidos: '+RPGrau.pontos()+' para distribuir.';log(m,'good');notify(m);updateUI()}pintaGraus()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaGraus()})};
- window.RPVendaEspolio=()=>{pintaVenda();pintaBencao();pintaGraus()};
+ window.RPVendaEspolio=()=>{pintaVenda();pintaGraus()};
  // Mercado entre jogadores: anúncios de venda. Anunciar custa 2% do preço; quem vende recebe o ouro em "Receber".
  const Mercado=(()=>{
   let d,aba='comprar',dados={ofertas:[],receber:0},busca='',aviso='';
@@ -2024,7 +2082,7 @@ const Sprites=(()=>{
  }
  async function first(){
   list();
-  const town=(Frontier.special?.[0]?.kinds||[]),ids=new Set([...classes.flatMap(c=>skinList(c).map(v=>v[0])),...classes.map(c=>c.id),...town,'huge']);
+  const town=(Frontier.special?.[0]?.kinds||[]),ids=new Set([...classes.flatMap(c=>skinList(c).map(v=>v[0])),...classes.map(c=>c.id),...town,'huge','w_sacerdote']);
   await Promise.all([...ids].filter(id=>queue.has(id)).map(load));
  }
  return {first,rest,load,pending:()=>queue.size}

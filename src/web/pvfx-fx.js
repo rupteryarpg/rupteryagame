@@ -16,7 +16,7 @@ function toca(nome,x,y,s=1,o={}){
 }
 // Ponta da arma de cada classe no quadro do disparo, medida nas folhas de ataque (virado para a direita, a partir do pé):
 // a bola do cajado do Mago, a mão em chamas do Pyromancer e a joia do cajado da Clériga. As magias saem daqui.
-const ARMA={mage:[22,-10],pyro:[24,-21],clerig:[30,-19]};
+const ARMA={mage:[22,-10],pyro:[24,-21],clerig:[21,-31]};
 function arma(o,alvo){const [x,y]=ARMA[o.id]||[12,-21],s=alvo&&Math.abs(alvo.x-o.x)>2?Math.sign(alvo.x-o.x):lado(o);return {x:o.x+s*x,y:o.y+y}}
 // Projétil que nasce na arma: só desenha à frente da ponta, para o rastro não passar por cima de quem lança.
 const saida=(a,b)=>({corte:[a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x)],...gira({dx:b.x-a.x,dy:b.y-a.y})});
