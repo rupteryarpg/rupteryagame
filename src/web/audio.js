@@ -248,7 +248,9 @@ const combat=(()=>{
  const history={},lastAt={},activeSounds=new Set(),queue=[],seen=new WeakMap(),landed=new WeakSet();
  let owner=null,cool={},epoch=0,previewID=0,poseCycle='',poseFrame=-1,sampleFrame=-1;
  stats.combate={};stats.asas=0;stats.criaturas={};
- const mob=(id,k)=>id+'/'+k;
+ // Variantes (Campos das Harpias, Coroa da Aurora) usam os sons do monstro original.
+ const base=id=>window.RP_VARIANTES?.[id]||id;
+ const mob=(id,k)=>base(id)+'/'+k;
  const count=name=>name.endsWith('/movimento')||name.endsWith('/ataque')||name==='mage-base'?2:old.has(name)?4:1;
  function file(name,i){
   const folder=name.includes('/')?'bestiario/':old.has(name)?'combate/':'magia/';
@@ -276,7 +278,7 @@ const combat=(()=>{
  const playing=()=>!onCover()&&audible()&&p&&!p.dead&&!get('ra-box')?.open&&!get('rp-poses')?.open&&get('rp-lobby')?.hidden!==false;
  function play(name,o=null,amount=1,rate=1,group='',limit=.075,preview=false){
   if(!name||(preview?!audible():!playing()))return;
-  const [id,event]=name.split('/'),motion=event==='movimento',wing=motion&&catalog[id]?.wing;
+  const [id,event]=name.split('/'),motion=event==='movimento',wing=motion&&catalog[base(id)]?.wing;
   const channel=wing?'asas':event?'bichos':'combate';
   if(!a[channel])return;
   const dx=o&&o!==p?(o.x-p.x)/32:0,dy=o&&o!==p?(o.y-p.y)/32:0;
@@ -342,7 +344,7 @@ const combat=(()=>{
  const number=k=>k==='strongattack'?4:Number(k.slice(-1))||1;
  const action=(id,n)=>mob(id,'ataque'+(n>1&&window.RP_BANK['bestiario/'+id+'/ataque'+n+'.mp3']?n:''));
  function enemy(m,wind,move){
-  const id=m.id,q=catalog[id],b=m.bite;if(!q||!b)return;
+  const id=m.id,q=catalog[base(id)],b=m.bite;if(!q||!b)return;
   const key=(id==='kob'?m.fullAttack?.k:null)||move||m.action||'attack';
   const n=number(key);
   const ok=()=>!m.dead&&m.bite===b&&!(m.stun>worldTime)&&!m.returning;
@@ -363,7 +365,7 @@ const combat=(()=>{
   if(!p||!m)return;
   if(!hero){play('toque',p,.68,.9,'dano-jogador',.15);return}
   const dead=m.hp<=0;
-  if(catalog[m.id])play(mob(m.id,dead?'queda':'dano'),m,dead?1:.9,1,dead?'queda':'dano',dead?.105:.135);
+  if(catalog[base(m.id)])play(mob(m.id,dead?'queda':'dano'),m,dead?1:.9,1,dead?'queda':'dano',dead?.105:.135);
   const caster=['mage','pyro','clerig'].includes(p.id);
   if(caster){
    const projectile=shots.find(s=>s.m===m&&!s.done&&Math.hypot(s.x-m.x,s.y-(m.y-22))<23);
@@ -393,13 +395,13 @@ const combat=(()=>{
  }
  // O passo de um monstro curto pode terminar antes do próximo quadro de contato.
  function stepMob(o){
-  const q=catalog[o.id];
+  const q=catalog[base(o.id)];
   if(!q||q.wing||o.dead||o.passive||!o.step||landed.has(o.step)||!playing())return;
   landed.add(o.step);
   play(mob(o.id,'movimento'),o,o.aggro?.8:.62,1,'passo-'+o.id,.17)
  }
  function wing(o,key,f){
-  const id=o.id,q=catalog[id];
+  const id=o.id,q=catalog[base(id)];
   if(!q||o.dead||o.passive||!playing()||Math.hypot(o.x-p.x,o.y-p.y)>9*32)return;
   prefetch(id);
   const token=key+':'+f;
@@ -423,7 +425,7 @@ const combat=(()=>{
   if(!running||from===f)return;
   const at=i=>from<i&&f>=i;
   if(key==='transformation'&&at(0)){fx('uivo',.75);return}
-  const q=catalog[id];
+  const q=catalog[base(id)];
   if(q){
    if(key==='death'||key==='hurt'){if(at(0))demo(mob(id,key==='death'?'queda':'dano'));return}
    if(['special','jump','transition','appear'].includes(key)){if(at(0))demo(mob(id,'alerta'));return}
@@ -448,7 +450,7 @@ const combat=(()=>{
  }
 
  function remote(m,event){
-  if(!catalog[m.id]||m.passive)return;
+  if(!catalog[base(m.id)]||m.passive)return;
   if(event==='attack'||event==='attack2')play(action(m.id,number(event)),m,1,1,'golpe-'+m.id);
   else if(event==='death')play(mob(m.id,'queda'),m,1,1,'queda',.105);
   else play(mob(m.id,'dano'),m,.9,1,'dano',.135)

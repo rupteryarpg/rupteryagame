@@ -96,6 +96,8 @@ const RPCasa=(()=>{
   return ['q','r','f','h','tab','1','2','3','4','5'].includes(k)
  }
  // Na cidade: pisou na porta, entra.
+ // Sai na hora (viagem para a hunt escolhida no guia).
+ api.sair=sair
  api.porta=o=>{
   if(casa||o!==p||o.step||o.dead||Frontier.huntAt(o)?.key!=='inicial')return false
   const c=S.find(c=>c.x===o.gx&&c.y===o.gy);if(!c)return false

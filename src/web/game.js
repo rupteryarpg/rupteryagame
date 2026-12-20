@@ -644,6 +644,26 @@ for(const [id,top] of Object.entries({
  w_centaur:64,w_cerberus:53,w_eye:60,w_watcher:61,w_gargoyle:70,w_harpy:59,w_skeleton:53,
  ...{"w_satyr1":48,"w_satyr2":52,"w_satyr3":48},w_golem:66,w_gorgon1:58,w_gorgon2:58,w_gorgon3:58
 }))MOB_TYPES[id].labelOffset=top;
+// Campos das Harpias e Coroa da Aurora: os nossos monstros em níveis mais altos.
+// Mesma arte, sons, golpes e espólio do original (RP_VARIANTES aponta para ele); nível, vida, dano, XP e ouro seguem o nível novo.
+const VARIANTES=window.RP_VARIANTES={};
+for(const [id,base,name,nivel] of [
+ ['w_harpy_tempestade','w_harpy','Harpia da Tempestade',96],
+ ['w_satyr_ventos','w_satyr2','Sátiro dos Ventos',100],
+ ['w_centaur_celeste','w_centaur','Centauro Celeste',104],
+ ['w_gryphon_nuvens','w_gryphon','Grifo das Nuvens',108],
+ ['w_harpy_dourada','w_harpy','Harpia Dourada',112],
+ ['w_gargoyle_solar','w_gargoyle','Gárgula Solar',118],
+ ['w_gryphon_aurora','w_gryphon','Grifo da Aurora',124],
+ ['w_gryphon_solar','w_gryphon','Grifo Solar',130]
+]){
+ const old=MOB_TYPES[base];if(!old||!units[base])throw Error('Variante sem original '+id);
+ units[id]=units[base];
+ const entry={id,key:old.key,name,level:nivel,range:1,height:old.height,kind:old.kind,boss:false,skills:old.skills.slice(0,2).map(s=>({...s}))};
+ register(entry,FRONTIERS[old.zone]);
+ entry.speed=old.speed;entry.range=old.range;if(old.labelOffset)entry.labelOffset=old.labelOffset;
+ VARIANTES[id]=base;
+}
 
 const villagers=[['alchemist','Alquimista',12,68,46],['blacksmith','Ferreiro',16,72,39],['enchanter','Encantadora',22,68,45]];
 for(const [k,name,x,y,h] of villagers){
@@ -1152,6 +1172,10 @@ function installCombat(){
   ['tiny',{blunt:60,fire:40}],['fly',{fire:100}],['blood',{slash:30,dark:70}]]){
   const t=window.rupteryaRPG.monsterTypes[id];if(!t)throw Error('Elementos: monstro sem ficha '+id);t.ataque=ataque;if(resist)t.resist=resist
  }
+ for(const [id,base] of Object.entries(window.RP_VARIANTES)){
+  const t=window.rupteryaRPG.monsterTypes,v=t[id],b=t[base];if(!v||!b)throw Error('Elementos: variante sem ficha '+id)
+  if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[base]||Armory.espolio.w_harpy // o Grifo Real é chefe e não tem espólio comum: os grifos dos Céus deixam penas
+ }
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
   if(Frontier.sheltered(p))return;if(!m?.cfg?.front)return damage(m,n);
@@ -1174,7 +1198,7 @@ function installCombat(){
 let planned=null,modal,previousPause=false,focusZone=1,lastFocus;
 const guides=[
  {n:'Aldren',role:'Batedor',floors:[1,12,14]}, // Ossyr (7) e Catacumbas (11) saíram da lista: o Esgoto ficou com ratazanas e slimes
- {n:'Borin',role:'Montanhista',floors:[2,3]},
+ {n:'Borin',role:'Montanhista',floors:[2,3,15,16]},
  {n:'Íris',role:'Barqueira',floors:[4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
 ];
@@ -1184,6 +1208,7 @@ function routeStep(q){
 }
 function go(i){
  if(!ready||p.dead)return;
+ if(RPCasa.ativo)RPCasa.sair(); // escolheu a hunt dentro da Casa de Caça: sai da sala e vai direto
  if(huntAt(p)?.room&&i>=0)return;
  hideGuide();if(mapOpen)toggleMap(false);
  if(huntAt(p)?.id===1||i===1&&town(p)){roadWalk();return}
@@ -1211,7 +1236,7 @@ function showGuide(i=1){
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
  if(huntAt(p)?.id===1){roadWalk();return}
  if(!town(p))travel(START,'Elarion');
- const building=OL.homes.find(h=>h.id==='ctHouse9');if(!building||insideHouse(building)){openGuide(i);return}
+ const building=OL.homes.find(h=>h.id==='ctHouse9');if(!building||RPCasa.ativo||insideHouse(building)){openGuide(i);return}
  const point=center(building.x,building.y);planned={id:i,point};routeStep(point);
  if(planned)notify('A caminho da Casa de Caça')
 }
@@ -1356,6 +1381,8 @@ function freeSpot(z,x,y,except,range=90){
 const HUNTS_LIVRES={
  bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren'},
  legacy:{name:'Catacumbas de Morvane',area:'Catacumbas de Morvane',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
+ harpias:{name:'Campos das Harpias',area:'Campos das Harpias',level:'90–110',hint:'Harpias nos ninhos das ilhas, centauros e grifos nas pontes. O portal violeta a nordeste sobe para a Coroa da Aurora.'},
+ coroa:{name:'Coroa da Aurora',area:'Coroa da Aurora',level:'110–130',hint:'Grifos e gárgulas guardam o templo. O portal do centro leva ao Trono Solar, onde fica o Grifo Solar.'},
  esgotos:{name:'Galerias do Esgoto',area:'Galerias do Esgoto',level:'1–15',hint:'Ratazanas perto da ponte, ratazanas gigantes nas galerias e slimes no fundo. Entrada pelo poço oeste da cidade.'},
  olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 function syncMaps(levels){
@@ -1707,6 +1734,8 @@ const RPBestiary=window.RPBestiary=(()=>{
  const extra=id=>Object.hasOwn(names,id);
  // Save anchors in both the gameplay and bestiary view. Distinct variants
  // are for the viewer only and have no separate monster ids on the server.
+ // Variantes dos Céus: a mesma arte e o mesmo ritmo de golpe do original.
+ for(const [id,base] of Object.entries(window.RP_VARIANTES)){if(packs[base])packs[id]=packs[base];names[id]=MOB_TYPES[id].name;for(const t of [rhythms,moves,wake,idle])if(t[base])t[id]=t[base]}
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
  RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch','monk'].includes(id)||base.enabled(id);

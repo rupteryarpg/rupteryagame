@@ -51,7 +51,7 @@
   ],
   "objects": [
     {"x":29,"y":22,"k":"skyArch","link":{"id":"ceu","x":32,"y":37}},
-    {"x":35,"y":22,"k":"riverArch","link":{"id":"estige","x":32,"y":38}},
+    {"x":35,"y":22,"k":"riverArch","link":{"id":"harpias","x":14,"y":38}},
     {"x":9,"y":14,"k":"olRopeV"},
     {"x":9,"y":32,"k":"olRopeV"},
     {"x":54,"y":14,"k":"olRopeV"},
