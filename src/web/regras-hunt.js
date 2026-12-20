@@ -7,7 +7,7 @@ const HuntRules=(()=>{
  }
  const types={arredores:'balanced',olimpo:'xp',estige:'gold',ceu:'balanced',muralhas:'xp',hades:'gold'}
  const profile=z=>profiles[types[z?.key]||'balanced']
- const gate=151
+ const gate=50
  const eligible=()=>p?.level>=gate&&!!window.RPWorld?.live()
  const pvp=()=>eligible()&&!!window.RPWorld?.pvp?.()
  const risk=()=>pvp()&&!!window.RPWorld?.risk?.()
@@ -45,7 +45,7 @@ const HuntRules=(()=>{
    $('ol-odds').textContent=description(z,mode)
    $('ol-caution').textContent=mode?
      'Fora da proteção, +20% de ouro, XP e drops ×1,5. Ecos até 1,5% por minuto. PvP livre, exceto party. AFK é arriscado. Derrota sem perda de itens.':
-     'PvE protege contra jogadores. Elites podem aparecer mesmo com Ecos desligados.'+(p.level<gate?' PvP a partir do nível 151.':'')
+     'PvE protege contra jogadores. Elites podem aparecer mesmo com Ecos desligados.'+(p.level<gate?' PvP a partir do nível 50.':'')
    pve.onclick=()=>{mode=false;guide(z)}
    battle.onclick=()=>{if(eligible()){mode=true;guide(z)}}
    check.onchange=()=>{defend=check.checked}

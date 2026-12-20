@@ -75,8 +75,9 @@ assert.deepEqual(rolled,[9200,500,200,80,20])
 math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 
 ctx.window.RPWorld={live:()=>true,pvp:()=>true,risk:()=>true}
-assert.equal(ctx.rules.pvp(),false)
-p.level=151;assert.equal(ctx.rules.pvp(),true)
+// PvP a partir do nível 50 (nível máximo 200)
+p.level=49;assert.equal(ctx.rules.pvp(),false)
+p.level=50;assert.equal(ctx.rules.pvp(),true);p.level=151
 const sample=monster(30)
 sample.cfg.zone=2
 elite.coins(sample,1,true)

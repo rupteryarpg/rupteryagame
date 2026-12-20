@@ -39,8 +39,8 @@ caso('golpe sem uso não causa dano; com uso causa o valor da ficha',async()=>{
  const u=await entrar(),c=alvo('liz');await ir(u,c);const g=await novo(c[0])
  await u.pacote({hits:[[c[0],g,50]]});assert.equal((await mob(c[0])).hp,null)
  await u.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
- // 22 de ataque, corte, defesa 7, sem fraqueza a corte: 22*100/107=20,6 de 91 de vida → 16 ou 17 das 73 unidades
- const hp=(await mob(c[0])).hp;assert(hp>=56&&hp<=57,'vida '+hp)
+ // 22 de ataque, corte, defesa 7, sem fraqueza a corte: 22*100/107=20,6 de 191 de vida → 16 ou 17 das 153 unidades (73 + 80)
+ const hp=(await mob(c[0])).hp;assert(hp>=136&&hp<=137,'vida '+hp)
 })
 caso('magias liberam por nível: Q no 1, E no 5, R no 15 e F no 20',async()=>{
  for(const [nivel,tecla,recusa] of [[1,'q',false],[4,'e',true],[5,'e',false],[14,'r',true],[15,'r',false],[19,'f',true],[20,'f',false]]){
@@ -221,7 +221,7 @@ caso('forja: dez graus, custo pelo nível e pelo grau, ferros por faixa e falha 
  await mudar(u,'glad',{bag:['ferro-ritual'],equipment:{weapon:'espada-da-vigilia~4'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'sem_ferro')
  // o ganho é 4% do atributo por grau (mínimo +1): Hrimvald (44 de ataque) chega a 62 no +10
  const g=await b.sql(`select (atributos->>'atk')::int a,forja_custo c from ${P}cat_itens where id in ('fio-da-geada~10','fio-da-geada~9') order by id`)
- assert.deepEqual(g.map(x=>x.a),[62,60]);assert.equal(g[1].c,Math.round((10+600)*100*2.5))
+ assert.deepEqual(g.map(x=>x.a),[62,60]);assert.equal(g[1].c,Math.round((10+350)*100*2.5))// Hrimvald era nível 60: na escala até 75 virou 35
 })
 caso('poção, descanso e renascimento',async()=>{
  const u=await entrar('mage',{pots:1});assert((await u.jogo('pocao')).ok);assert.equal((await u.jogo('pocao')).erro,'sem_pocao')
@@ -255,13 +255,13 @@ caso('Eco pessoal nasce, apanha e paga no servidor',async()=>{
  assert(nasceu,'nenhum Eco em 900 minutos')
 })
 caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
- const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,114240)// vida do catálogo: Grifo Real nível 150
+ const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,37240)// vida do catálogo: Grifo Real nível 50
  const luta=(seq,extra)=>u.jogo('sala',{op:'fight',run:e.run,seq,x:1000,y:800,life:100,...extra})
- let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,114240,'dano declarado não vale')
- r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<114240&&r.hp>113000,'vida '+r.hp);const hp=r.hp
+ let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,37240,'dano declarado não vale')
+ r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<37240&&r.hp>36000,'vida '+r.hp);const hp=r.hp
  r=await luta(2,{usos:[['q',0]],golpe:99});assert.equal(r.hp,hp,'sequência repetida')
  await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
- r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,5362);assert.equal(r.heroi.kills,1)
+ r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,1862);assert.equal(r.heroi.kills,1)
  r=await luta(4,{});assert.equal(r.premios.length,0);await u.jogo('sala',{op:'leave',run:e.run});assert.equal((await u.jogo('sala',{op:'enter',boss:'w_gryphon'})).error,'cooldown')
 })
 caso('vitória sem resposta é paga na próxima entrada',async()=>{
@@ -380,11 +380,11 @@ caso('conjuntos de classe: só a classe veste, não se compra, a armadura dá es
  assert.equal(Number(r.ficha.espacos),antes+6);assert.equal(Number(r.ficha.elementos.holy),12)
  // as capas saíram do catálogo
  assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where slot='back'`))[0].n,0)
- // cada classe tem 15 peças (3 faixas × 5), todas só dela
- const q=await b.sql(`select count(*)::int n,count(distinct classes)::int c from ${P}cat_itens where base=id and nivel in(110,140,170) and loja is null and kit and slot is not null and fonte is null`)
+ // cada classe tem 15 peças (3 faixas × 5), todas só dela; as faixas 110/140/170 viraram 53/64/75 (itens até o nível 75)
+ const q=await b.sql(`select count(*)::int n,count(distinct classes)::int c from ${P}cat_itens where base=id and nivel in(53,64,75) and loja is null and kit and slot is not null and fonte is null`)
  assert.equal(q[0].n,120);assert.equal(q[0].c,8)
  // nenhuma peça de conjunto serve a duas classes (a Clériga não veste o conjunto do Arcanista)
- assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where nivel in(110,140,170) and loja is null and kit and slot is not null and fonte is null and cardinality(classes)<>1`))[0].n,0)
+ assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where nivel in(53,64,75) and loja is null and kit and slot is not null and fonte is null and cardinality(classes)<>1`))[0].n,0)
  const m=await entrar('clerig',{level:170,bag:['peito-arquimago-de-arka']});assert.equal((await m.jogo('equipar',{posicao:0,item:'peito-arquimago-de-arka'})).erro,'outra_classe')
 })
 caso('custo de mana cresce com a mana máxima: o F gasta o da ficha mais 5% da mana',async()=>{

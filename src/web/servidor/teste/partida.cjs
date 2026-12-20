@@ -107,8 +107,8 @@ caso('morre e renasce na cidade',async()=>{
 caso('sala de chefe: vence e recebe uma vez',async()=>{
  await mudar({level:140,bag:[]});const k=(await tela()).kills
  await p.evaluate(()=>Salas.open('w_gryphon'));await p.waitForSelector('#sl-solo:enabled');await p.click('#sl-solo');await ate(()=>Salas.active())
- // Grifo Real nível 150: 114 240 de vida no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
- assert.equal(await p.evaluate(()=>Salas.boss().maxhp),114240);assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,114240);await sql(`update ${P}boss_rooms set health=60`)
+ // Grifo Real nível 50: 37 240 de vida no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
+ assert.equal(await p.evaluate(()=>Salas.boss().maxhp),37240);assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,37240);await sql(`update ${P}boss_rooms set health=60`)
  await p.waitForTimeout(400);await p.evaluate(()=>{const m=Salas.boss();pick(m,true);globalThis.__luta=setInterval(()=>{const q=p;q.hp=q.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
  await ate(()=>p.kills>0&&!Salas.active(),null,45000).catch(async e=>{throw Error(e.message+' '+JSON.stringify(await p.evaluate(()=>{const m=Salas.boss();return {vida:m?.hp,morto:m?.dead,dist:m?tileDistance(p,m):null,mana:Math.round(p.mp),abates:p.kills,sala:Salas.active()}}))+' '+JSON.stringify(await sql(`select health from ${P}boss_rooms`)))})
  await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500);assert.equal((await tela()).kills,k+1);await igual()

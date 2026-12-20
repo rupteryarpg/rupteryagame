@@ -12,7 +12,7 @@ const quarto=v=>typeof v==='number'?v/4:v&&typeof v==='object'?
  Object.fromEntries(Object.entries(v).map(([k,n])=>[k,quarto(n)])):v
 for(const [id,[nome,parte,comum,titulo,anel,amuleto,angulo,cor,forma]] of Object.entries(ecos)){
  const source='eco-'+id.slice(2),boss='Eco · '+nome
- const base={kit:true,echo:true,source,boss,level:150,minLevel:150,price:0,premium:false,cor,angulo}
+ const base={kit:true,echo:true,source,boss,level:68,minLevel:68,price:0,premium:false,cor,angulo} // nível 150 comprimido para a escala até 75 (nível máximo 200)
  function add(tipo,name,sellGold,rank,chance,glyph){
    entries.push({...base,id:source+'-'+tipo,name,slot:null,allowed:Object.keys(role),classes:Object.keys(role),
      rank,rarity:rarities[rank].name,sellGold,chance,stats:{},group:tipo==='trofeu'?'Troféus':'Partes de criatura',

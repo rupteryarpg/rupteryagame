@@ -63,7 +63,7 @@ window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>onlin
 async function rpc(op,payload={}){return req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access())}
 // Guilda e GvG (guilda.js, gvg.js) usam as mesmas credenciais.
 async function api(fn,op,payload={}){return req('/rest/v1/rpc/'+fn,{op,payload},await access())}
-const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 151+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1, sem ouro e sem itens">Resetar personagem</button></div>';document.body.append(ui);
+const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 50+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1, sem ouro e sem itens">Resetar personagem</button></div>';document.body.append(ui);
 const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
 const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
 function msg(s){$id('rp-online-msg').textContent=s}
@@ -337,22 +337,22 @@ let modeBusy=false,returning=false,nextReturn=0,lastRiskAt=-Infinity
 function canHit(id){
  const v=peers.get(id)
  if(window.RPGvg?.active())return RPGvg.podeBater(v)
- return !!(self?.pvp&&self.hp>0&&v?.pvp&&v.hp>0&&p?.level>=151&&v.level>=151&&!isPartyMember(id))
+ return !!(self?.pvp&&self.hp>0&&v?.pvp&&v.hp>0&&p?.level>=50&&v.level>=50&&!isPartyMember(id))
 }
 function updateMode(){
  if(!online||!p)return
- const on=!!self?.pvp&&p.level>=151
+ const on=!!self?.pvp&&p.level>=50
  btn.toggleAttribute('data-pvp',on)
  if(on)btn.textContent='PvP · '+(p.guardHunt?'Revide ON':'Revide OFF')
  else btn.textContent='Online '+(peers.size+1)
  for(const b of ui.querySelectorAll('[data-team]')){
    const active=on===(b.dataset.team==='red')
    b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active)
-   b.disabled=modeBusy||Salas.active()||(b.dataset.team==='red'&&p.level<151)
+   b.disabled=modeBusy||Salas.active()||(b.dataset.team==='red'&&p.level<50)
  }
  const guard=$id('rp-protect');guard.disabled=!on||Salas.active();guard.checked=on&&!!p.guardHunt
  const z=Frontier.huntAt(p)
- $id('rp-odds').textContent=Salas.active()?'Sala protegida':p.level<151?'PvP disponível no nível 151.':
+ $id('rp-odds').textContent=Salas.active()?'Sala protegida':p.level<50?'PvP disponível no nível 50.':
    (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Área protegida. '):'PvE · ')+
    (z?.id&&!z.room?HuntRules.description(z,on):'PvP fora da proteção concede +20% ouro, XP e drops ×1,5 e mais Ecos.')
 }
@@ -375,13 +375,13 @@ async function command(op,payload){
    }
    return true
  }catch(e){
-   const tr={safe_zone:'Zona protegida',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 151',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar por um portal'}
+   const tr={safe_zone:'Zona protegida',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar por um portal'}
    if(!payload.counter){msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}
    return false
  }finally{busy=false}
 }
 async function setMode(on){
- if(!online||joining||modeBusy||!p||p.dead||Salas.active()||on&&p.level<151)return false
+ if(!online||joining||modeBusy||!p||p.dead||Salas.active()||on&&p.level<50)return false
  if(on===!!self?.pvp)return true
  modeBusy=true;updateMode()
  const owner=p
@@ -411,7 +411,7 @@ $id('rp-protect').onchange=e=>{
 }
 function hit(){
  if(Salas.active()||Frontier.town(p)){notify('Área protegida');return}
- if(!canHit(chosen)){ui.hidden=false;msg(p.level<151?'PvP a partir do nível 151.':'Selecione um adversário em PvP fora da sua party.');return}
+ if(!canHit(chosen)){ui.hidden=false;msg(p.level<50?'PvP a partir do nível 50.':'Selecione um adversário em PvP fora da sua party.');return}
  prenderPvp(chosen);command('hit',{target:chosen})
 }
 // PvP de verdade: com o modo PvP ligado, clicar num jogador em PvP prende o alvo, como num monstro. O herói vira para ele,

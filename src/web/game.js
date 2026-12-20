@@ -442,12 +442,12 @@ const FRONTIERS = [
  ['Bosque da Lua','Feras','#9ed795','A trilha corta duas clareiras. Saia da frente do grifo quando ele abrir as asas.',[
  ['wolf','Lobisomem',8,1,43,'slash','Garra lunar/arc','Bote selvagem/line'],
  ['harpy','Harpia',16,3,36,'pierce','Pluma cortante/bolt','Rajada de vento/fan'],
- ['gryphon','Grifo Real',150,2,57,'pierce','Rasante/line','Vendaval/ring','Chuva de penas/rain']]],
+ ['gryphon','Grifo Real',50,2,57,'pierce','Rasante/line','Vendaval/ring','Chuva de penas/rain']]],
  ['Cemitério das Velas','Mortos-vivos','#a5cfda','Siga a alameda entre as lápides. Procure o cavaleiro junto ao mausoléu e desvie da carga.',[
  ['skeleton','Guerreiro Esqueleto',36,1,39,'slash','Corte de ossos/arc','Estocada fúnebre/line'],
  ['skull','Caveira Venenosa',44,3,33,'poison','Cuspe ácido/bolt','Névoa pútrida/pool'],
  ['watcher','Olho Sepulcral',52,4,41,'dark','Raio das almas/bolt','Sepultura/pool'],
- ['rider','Cavaleiro sem Cabeça',160,2,62,'dark','Ceifa espectral/arc','Cavalgada/line','Procissão das almas/rain']]],
+ ['rider','Cavaleiro sem Cabeça',55,2,62,'dark','Ceifa espectral/arc','Cavalgada/line','Procissão das almas/rain']]],
  ['Galeria dos Vigias','Sentinelas arcanas','#91cccf','O caminho de pedra leva aos pedestais. Cuidado com os baús e o punho do Golem. Avance entre os disparos do olho.',[
  ['mimic','Mímico',23,1,32,'pierce','Mordida/arc','Língua de aço/line'],
  ['eye','Olho Voador',26,4,36,'dark','Pupila negra/bolt','Olhar fixo/line'],
@@ -455,16 +455,16 @@ const FRONTIERS = [
  ['Vale dos Cascos','Míticos','#e8d394','Atravesse o pórtico de pedra. Use as ruínas como abrigo contra os arqueiros.',[
  ['satyr','Sátiro Arqueiro',24,5,40,'pierce','Flecha de teixo/bolt','Salva/fan'],
  ['centaur','Centauro',86,2,46,'pierce','Lança solar/line','Galope/slam'],
- ['minotaur','Minotauro',170,2,55,'blunt','Chifrada/line','Machado amplo/arc','Terra partida/ring']]],
+ ['minotaur','Minotauro',60,2,55,'blunt','Chifrada/line','Machado amplo/arc','Terra partida/ring']]],
  ['Templo das Serpentes','Titãs e górgonas','#b6d775','As colunas dividem o pátio dos ciclopes. As três Górgonas guardam a passagem para a Medusa.',[
  ['cyclops','Ciclope',124,2,54,'blunt','Esmagar/slam','Pedregulhos/rain'],
- ['medusa','Medusa',180,4,53,'poison','Olhar de pedra/fan','Poço de víboras/pool','Chicote da serpente/ring']]],
+ ['medusa','Medusa',65,4,53,'poison','Olhar de pedra/fan','Poço de víboras/pool','Chicote da serpente/ring']]],
  ['Ninho de Cinzas','Dracônicos','#f2a264','Os filhotes guardam a subida. Aproxime-se pelos flancos para evitar o sopro do dragão.',[
  ['drake','Dragão Filhote',132,3,37,'fire','Brasa/bolt','Sopro curto/fan'],
- ['dragon','Dragão Ancião',190,3,63,'fire','Sopro de fogo/fan','Cauda de ferro/ring','Chuva de brasas/rain']]],
+ ['dragon','Dragão Ancião',70,3,63,'fire','Sopro de fogo/fan','Cauda de ferro/ring','Chuva de brasas/rain']]],
  ['Fenda do Enxofre','Infernais','#ff8061','Dois Cérberos vigiam os pilares de basalto. Encontre uma brecha entre as marcas do demônio.',[
  ['imp','Diabrete',145,3,32,'fire','Faísca/bolt','Fogo rasteiro/line'],
- ['demon','Senhor do Abismo',200,3,66,'dark','Fenda sombria/line','Coroa infernal/ring','Apocalipse/rain']]]
+ ['demon','Senhor do Abismo',75,3,66,'dark','Fenda sombria/line','Coroa infernal/ring','Apocalipse/rain']]]
 ].map(([name,family,color,hint,rows],i)=>({
  id:i,name,family,color,hint, cx:17+30*Math.floor(i/2),sign:i%2?1:-1,
  list:rows.map(([key,name,level,range,height,kind,...powers])=>({
@@ -677,6 +677,8 @@ for(const [id,base,name,nivel,espolio] of [
  entry.speed=old.speed;entry.range=old.range;if(old.labelOffset)entry.labelOffset=old.labelOffset;
  VARIANTES[id]=base;ESPOLIO_DE[id]=espolio||base; // espólio: o do original ou o de um monstro de nível parecido
 }
+// +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
+for(const m of new Set(Object.values(MOB_TYPES)))if(m.hp&&!m.passive&&!m.boss)m.hp+=80;
 
 const villagers=[['alchemist','Alquimista',12,68,46],['blacksmith','Ferreiro',16,72,39],['enchanter','Encantadora',22,68,45]];
 for(const [k,name,x,y,h] of villagers){
@@ -1310,7 +1312,7 @@ function install(){
  $('worldMap').after(b);Salas.install(b);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar a Elarion';back.onclick=()=>roadWalk();b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 151+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-bless" title="Com a bênção, a próxima morte custa 2% do XP do nível em vez de 10%"></button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-bless" title="Com a bênção, a próxima morte custa 2% do XP do nível em vez de 10%"></button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível nem Ferro Ritual, pelo preço de venda.
