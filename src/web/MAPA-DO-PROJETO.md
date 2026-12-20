@@ -115,7 +115,7 @@ O jogo usa pixel art 2D top-down, sem chibi. Cada piso tem **64 × 48 casas de 3
 
 | ID inicial | Chave | Layout ou gerador | Conteúdo e conexões | Spawns em jogo |
 |---|---|---|---|---:|
-| 0 | `inicial` | [map-inicial.json](map-inicial.json) | Praça da Fonte, lojas, casas e saída sul | 0 |
+| 0 | `inicial` | [map-inicial.json](map-inicial.json) + [cidade-nova.js](cidade-nova.js) | Praça da Fonte (cidade nova), lojas, casas, saída sul e poço oeste para o Esgoto | 0 |
 | 1 | `arredores` | [map-arredores.json](map-arredores.json) | Estrada dos Arcos, lobos, orcs e volta ao norte | 40 |
 | 2 | `olimpo` | [map-olimpo.json](map-olimpo.json) | Olimpo atual, sobe ao Céu e desce ao Estige | 36 |
 | 3 | `ceu` | [map-ceu.json](map-ceu.json) | Jardins do Éter e atalho ao Ninho da Aurora | 19 |
@@ -128,6 +128,7 @@ O jogo usa pixel art 2D top-down, sem chibi. Cada piso tem **64 × 48 casas de 3
 | 10 | `camp` | [map-camp.json](map-camp.json) | Grandes Estepes Orc, ligação ao Ossuário | 0 |
 | 11 | `legacy` | [map-legacy.json](map-legacy.json) | Cemitério original | 0 |
 | 12 | `plain` | [editor.js](editor.js) → `blank` | Mapa livre | 0 |
+| 14 | `esgotos` | [map-esgotos.json](map-esgotos.json) + [esgotos.js](esgotos.js) | Galerias do Esgoto (Z −1): ratazanas, ratazanas gigantes e slimes; entrada pelo poço oeste da cidade (12,27), chegada na ponte (32,17), saída em (23,17) | 36 |
 
 Os layouts conservam os 233 índices de referência e o marcador do Ossuário. `syncMaps` exclui as 35 posições de chefes e mantém os índices dos 199 inimigos comuns. O editor pode acrescentar pisos e alterar grupos. [editor-realms.json](editor-realms.json) controla nomes, zonas, alturas, rotas e efeitos dos cinco reinos. O Z exibido ao jogador difere do índice numérico usado pela rede.
 
@@ -256,6 +257,8 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Para trocar prédios, preserve a fundação 7 × 6 e uma saída pela frente. Confira `stampBuilding`, `foundation`, `insideHouse`, `drawHome` e `townSurface` em [editor.js](editor.js). Verifique moitas, placas e o NPC com o telhado aberto e fechado.
 - As oito casas negociáveis usam `lots`, `houseView`, `houseRequest` e `refreshHouses` em [game.js](game.js). Trocas de dono passam por `rpHomes.send`. [town.css](town.css) estiliza a interface da cidade.
 - **Bosque Mágico (Bosque ao vento)** · O andar `bosque` usa arte própria de 16 px desenhada em dobro: [bosque-vento.js](bosque-vento.js) (`BV`) pinta o chão, a água animada, as plantas que balançam e as folhas que caem; a arte está em [bosque-vento-arte.js](bosque-vento-arte.js) e o desenho em [bosque-vento-dados.json](bosque-vento-dados.json) (tiles do chão, plantas e casas bloqueadas). Em [editor.js](editor.js), `terrainTile`, `drawRiver`, `render` e `makeSolid` chamam `BV` só nesse andar. [map-bosque.json](map-bosque.json) guarda só os tipos de piso (grama 7/36, trilha 37, água 3), a saída e os 36 pontos de monstro. Para refazer o desenho, rode o gerador do pacote de arte (fora do Git) e troque o JSON de dados e o mapa juntos.
+- **Cidade nova (Praça da Fonte)** · O andar `inicial` usa arte própria de 16 px desenhada em dobro: [cidade-nova.js](cidade-nova.js) (`CN`) pinta o chão com os canais, as pontes, os objetos, as árvores e as casas (fachada por fora, térreo por dentro); a arte está em [cidade-nova-arte.js](cidade-nova-arte.js) e o desenho em [cidade-nova-dados.json](cidade-nova-dados.json) (objetos, casas e casas bloqueadas, incluindo o telhado atrás de cada casa). As casas ficam nos mesmos lotes de [map-inicial.json](map-inicial.json); os objetos antigos desse mapa não são desenhados, só as casas e a saída sul. Os comerciantes do jogo ficam atrás do balcão de cada loja (`h.back=4` em `syncMaps`); os interiores vêm sem os NPCs desenhados. Para refazer o desenho, rode o gerador do pacote de arte (fora do Git) e troque o JSON e a arte juntos.
+- **Galerias do Esgoto** · O andar `esgotos` (14) usa [esgotos.js](esgotos.js) (`ES`): água animada por baixo das galerias, quedas, gotas, névoa, roda, registros, cofre e tochas; arte em [esgotos-arte.js](esgotos-arte.js) e desenho em [esgotos-dados.json](esgotos-dados.json) (recorte de 64 × 48 da prévia de 73 × 51: colunas 4 a 67, linhas 2 a 49). Paredes e água bloqueiam (`ES.solidos`). A entrada fica diante do poço oeste da cidade e a hunt também aparece na Casa de Caça (`HUNTS_LIVRES`, 1–15). No servidor: [servidor/esgotos.sql](servidor/esgotos.sql) (andares até o 14, chegada em (1040, 29232), área 14 e vagas 13400 a 13435).
 - **Água e clima** · Reutilize a água Flying. Em [editor.js](editor.js) veja `rebuildRiver`, `bank`, `drawRiver`, `drawTerrain`, `mist`, `fireflies`, `atmosphere` e `applyEffects`. Escureça conforme a área, preserve as margens terrosas, o recorte pixelado e a leitura dos caminhos. Use os recursos já preparados para o jogo.
 
 ### Menu DEV (F4)

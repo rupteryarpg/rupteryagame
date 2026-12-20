@@ -763,7 +763,6 @@ function houseSigns(c,atlas=false){for(const h of OL.homes)if(atlas||!insideHous
 function labelsOnTop(c){
  if(town(p)){
   houseSigns(c);
-  if(p.gy<29&&p.gx<38)tag(c,35*32+16,26*32+16,'Hunt','#ffdb77',11,true)
  }
  for(const a of doors.values())if(huntAt(a)===huntAt(p)){
   const x=a.gx*32+16,y=a.gy*32+16;
@@ -930,7 +929,6 @@ function approach(o){
  }
  for(const a of doors.values())if(huntAt(a)===huntAt(p)&&Math.abs(o.x-a.gx*32-16)<39&&o.y>=a.gy*32-62&&o.y<=a.gy*32+30)return {gate:a};
  if(!town(p))return;
- if(p.gy<29&&p.gx<38&&Math.abs(o.x-1136)<34&&Math.abs(o.y-848)<14)return hosts[3];
  const near=(a,dy)=>Math.abs(o.x-a.x*32-16)<85&&o.y>=a.y*32+dy-125&&o.y<=a.y*32+dy+32;
  return hosts.find(a=>{
   const h=a.building;if(!h)return false;
@@ -1357,6 +1355,7 @@ function freeSpot(z,x,y,except,range=90){
 const HUNTS_LIVRES={
  bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren'},
  legacy:{name:'Catacumbas de Morvane',area:'Catacumbas de Morvane',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
+ esgotos:{name:'Galerias do Esgoto',area:'Galerias do Esgoto',level:'1–15',hint:'Ratazanas perto da ponte, ratazanas gigantes nas galerias e slimes no fundo. Entrada pelo poço oeste da cidade.'},
  olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 function syncMaps(levels){
  const all=new Map(levels.map(m=>[m.key,m]));
@@ -1393,7 +1392,7 @@ function syncMaps(levels){
  const citySlots=new Set()
  for(const [i,h] of hosts.entries()){
   const def=houseRef[i],b=houses.find(v=>v.id===def.id)
-  h.shopKey=def.id;h.back=h.id==='w_enchanter'?2:4;h.offset=h.id==='w_enchanter'?-1:0;h.building=null
+  h.shopKey=def.id;h.back=4;h.offset=0;h.building=null // atrás do balcão da cidade nova (cidade-nova.js)
   if(!b)continue
   const xy=freeSpot(city,b.x+h.offset,b.y-h.back,citySlots,2)
   if(xy){h.building=b;h.x=xy[0];h.y=xy[1];citySlots.add(h.y*64+h.x)}

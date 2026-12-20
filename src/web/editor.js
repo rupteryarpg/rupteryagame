@@ -4,7 +4,12 @@ const initial="inicial";const seed=JSON.parse(parent.document.getElementById('rp
 // @include portais-art.js
 // @include bosque-vento-arte.js
 // @include bosque-vento.js
+// @include cidade-nova-arte.js
+// @include cidade-nova.js
+// @include esgotos-arte.js
+// @include esgotos.js
 db.maps.bosque=/* @json map-bosque.json */null
+db.maps.esgotos=/* @json map-esgotos.json */null
 atlas.roadGate=atlas.gate;
 const W=64,H=48,T=32,WW=W*T,HH=H*T,startX=32,startY=24,PI=Math.PI
 const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -20,12 +25,12 @@ const blank=()=>({ground:Array(W*H).fill(14),objects:[]})
 const labels=Object.fromEntries(db.list.map(o=>[o.k,o.n])),entries=Object.fromEntries(db.list.map(o=>[o.k,o]))
 const forest=new Set(db.list.filter(o=>['Bosque','Vegetação','Árvores e galhos'].includes(o.group)&&atlas[o.k][3]>58).map(o=>o.k))
 const glow=db.glow,water=v=>v===3||v===10||v===21
-const def={inicial:['Inicial','Praça da Fonte',0,0,0],arredores:['Arredores','Estrada dos Arcos',0,12,0],...Object.fromEntries(Object.entries(db.realms).map(([id,s])=>[id,[s.name,s.zone,...s.fx]])),olympus:['Olimpo','Templo de Zeus',0,15,0],v2:['Última Vigília','Cemitério 2.0',37,35,1],ossuary:['Ossuário','Subsolo do cemitério',28,19,1],camp:['Grandes Estepes Orc','Cabanas do clã',0,0,0],legacy:['Última Vigília','Cemitério original',72,78,1],bosque:['Bosque Mágico','Clareira Ancestral',28,75,0],plain:['Mapa livre','Novo terreno',0,0,0]}
+const def={inicial:['Inicial','Praça da Fonte',0,0,0],arredores:['Arredores','Estrada dos Arcos',0,12,0],...Object.fromEntries(Object.entries(db.realms).map(([id,s])=>[id,[s.name,s.zone,...s.fx]])),olympus:['Olimpo','Templo de Zeus',0,15,0],v2:['Última Vigília','Cemitério 2.0',37,35,1],ossuary:['Ossuário','Subsolo do cemitério',28,19,1],camp:['Grandes Estepes Orc','Cabanas do clã',0,0,0],legacy:['Última Vigília','Cemitério original',72,78,1],bosque:['Bosque Mágico','Clareira Ancestral',28,75,0],plain:['Mapa livre','Novo terreno',0,0,0],esgotos:['Galerias do Esgoto','Ponte da gárgula',0,0,0]}
 let active=typeof location!=="undefined"&&!seed&&(location.pathname.endsWith("/olimpo/")||new URLSearchParams(location.search).get("mapa")==="olimpo")?"olimpo":initial
 if(!seed&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('mapa')==='ossuario')active='ossuary'
 if(!seed&&typeof location!=='undefined'){
  const asked=new URLSearchParams(location.search).get('mapa')
- if(Object.hasOwn(db.realms,asked)||asked==="camp"||asked==="inicial"||asked==="arredores"||asked==="bosque")active=asked
+ if(Object.hasOwn(db.realms,asked)||asked==="camp"||asked==="inicial"||asked==="arredores"||asked==="bosque"||asked==="esgotos")active=asked
 }
 const coreMaps=Object.keys(def)
 const portalIds=new Set(['skyArch','olympArch','riverArch','stoneArch','deathArch','rootArch','dead_Scull_door_shadow1','dead_Scull_door_shadow2','dead_Scull_door_shadow3','dusk_dead_Scull_door_shadow1','portal','pn_portal','crypt','olTemple','olTree','gate','pn_gate'])
@@ -139,6 +144,8 @@ function makeSolid(map,id){
  for(let {x,y,k} of map.objects){if(k==='gate'||k==='roadGate'||k==='pn_gate'){for(let i of [x-2,x+2])if(valid(i,y))solid[idx(i,y)]=1;continue}
  let s=footprint(k);if(s)for(let j=y-s[1];j<=y;j++)for(let i=x-s[0];i<=x+s[0];i++)if(valid(i,j))solid[idx(i,j)]=1}
  if(id==='bosque')for(const c of BV.solidos)solid[c]=1
+ if(id==='inicial'){solid.fill(0);for(const c of CN.solidos)solid[c]=1}
+ if(id==='esgotos'){solid.fill(0);for(const c of ES.solidos)solid[c]=1}
  for(let o of map.objects)if(portalLink(id,map,o)&&!blockedFloor(map.ground[idx(o.x,o.y)]))solid[idx(o.x,o.y)]=0
  return solid
 }
@@ -226,6 +233,7 @@ function townLabel(g,n,x,y){
  g.fillStyle='#ffe2aa';g.fillText(n,x,y+1);g.restore()
 }
 function drawHome(gc,o,x,y,snap){
+ if(active==='inicial'&&CN.ok&&CN.casa(gc,o,x,y,false))return
  draw(gc,o.k,x,y+9,o.flip)
  if(entries[o.k].shop&&!snap&&!(gamePass&&active==='inicial'))townLabel(gc,labels[o.k],x,y-91)
 }
@@ -814,6 +822,8 @@ function tilePic(g,k,x,y,a=1){let [u,v,w,h]=atlas[k];g.globalAlpha=a;g.drawImage
 let riverTiles=[],riverDirty=true
 function terrainTile(x,y,swatch=false,gg=tc,force=null){
  if(active==='bosque'&&BV.ok&&force===null&&!swatch){BV.tile(gg,x,y);return}
+ if(active==='inicial'&&CN.ok&&force===null&&!swatch){CN.tile(gg,x,y);return}
+ if(active==='esgotos'&&ES.ok&&force===null&&!swatch){ES.tile(gg,x,y);return}
  let a=force??map.ground[idx(x,y)],ox=x*32,oy=y*32,u=hash(x,y,7363),v=hash(x,y,72)
  let R=rng(635421+167*x+3117*y),rn=n=>floor(R()*n)
  gg.imageSmoothingEnabled=false
@@ -892,6 +902,8 @@ function rebuildRiver(){
 }
 function drawRiver(g,ox,oy,w,h){
  if(active==='bosque'&&BV.ok){BV.agua(g,ox,oy,w,h);return}
+ if(active==='inicial'&&CN.ok)return
+ if(active==='esgotos'&&ES.ok){ES.desenha(g,ox,oy,w,h,time);return}
  if(riverDirty)rebuildRiver()
  let tick=floor(time/.15)%6
  for(let {x,y,d,edges,frame,ripples,rw} of riverTiles){
@@ -1038,6 +1050,7 @@ function gateway(gc,x,y,r,k){
 function render(gc,ox,oy,w,h,snapshot=false){
  gc.imageSmoothingEnabled=false
  paintSky(gc,ox,oy,w,h);gc.drawImage(terrain,-ox,-oy);drawRiver(gc,ox,oy,w,h);cascades(gc,ox,oy,w,h);realmEdges(gc,ox,oy)
+ if(active==='inicial'&&CN.ok)CN.planos(gc,ox,oy,w,h)
  let phase=time,px=round(person.x*32)-ox,py=round(person.y*32)-oy+9
  let visible=[],lamps=[],bossTag=null
  for(let o of map.objects){let {x,y,k}=o,ax=x*32+16-ox,ay=y*32+26-oy
@@ -1045,10 +1058,11 @@ function render(gc,ox,oy,w,h,snapshot=false){
  if(isHouse(k)){
   if(ax+128<0||ax-128>w||ay+26<0||ay-220>h)continue
   if(!exposed(o,snapshot)){
-   gc.fillStyle='#23112636';gc.fillRect(ax-107,ay-181,227,194)
+   if(!(active==='inicial'&&CN.ok))gc.fillStyle='#23112636',gc.fillRect(ax-107,ay-181,227,194)
    // The bottom edge of the facade is its depth anchor. The following row stays in front.
    visible.push({home:true,ax,ay:ay+6,z:ay+6,k,o})
   }else if(!snapshot){
+   if(active==='inicial'&&CN.ok)CN.casa(gc,o,ax,ay+6,true)
    if(editor){gc.fillStyle='#fff1ac99';gc.fillRect(ax-15,ay+4,30,2)}
    if(active==='inicial'&&entries[k].shop&&(editor||gamePass)){
     const keeper=parent.RPMaps.shopActor(o,editor)
@@ -1060,6 +1074,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
   }
   continue
  }
+ if(active==='inicial'&&CN.ok&&k!=='roadGate')continue // a cidade nova desenha os próprios objetos
  if(entries[k]?.t===6){if(ax>=-160&&ax<w+160&&ay>-16&&ay<h+220)showAnimation(gc,k,ax,ay,o.flip);continue}
  if(entries[k]?.flat){draw(gc,k,ax,ay+6,o.flip);continue}
  if(db.bridges[k]){if(ax>-150&&ay>-150&&ax<w+150&&ay<h+150)drawBridge(gc,k,ax,ay-10,o.flip);continue}
@@ -1080,6 +1095,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  if(glow[k]&&!(k==='ctLantern'&&day))for(let [dx,dy,rad,c,a] of glow[k])lamps.push({x:ax+(o.flip?-dx:dx),y:ay+dy,rad,c,a,s,k})
  }
  if(active==='bosque'&&BV.ok){if(!snapshot)BV.passo(time);BV.plantas(visible,ox,oy,w,h)}
+ if(active==='inicial'&&CN.ok)CN.objetos(visible,ox,oy,w,h)
  if(!snapshot&&!editor)drawSpawned(gc,visible,ox,oy,w,h)
  mist(gc,ox,oy,w,h,0)
  if(!snapshot&&!gamePass){
@@ -1087,8 +1103,9 @@ function render(gc,ox,oy,w,h,snapshot=false){
  let step=walkKey('knight',person.walk,person.moving)
  visible.push({ax:px,ay:py,k:step,z:py+1,hero:true})}
  visible.sort((a,b)=>a.z-b.z)
- for(let {k,ax,ay,s,hero,o,home,keeper,bv} of visible){
+ for(let {k,ax,ay,s,hero,o,home,keeper,bv,cn} of visible){
  if(bv){BV.planta(gc,bv,ax,ay,px,py,!snapshot&&!editor);continue}
+ if(cn){CN.objeto(gc,cn,ax,ay);continue}
  if(keeper){parent.RPMaps.drawShopActor(gc,keeper,ax,ay,time);continue}
  if(home){drawHome(gc,o,ax,ay,snapshot);continue}
  if(hero&&editor){parent.RPMaps.hero(gc,ax,ay-8);continue}
@@ -1132,7 +1149,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  }
 
  if(active==='bosque'&&BV.ok&&!snapshot)BV.folhas(gc,ox,oy,w,h)
- if((highlands()||isTown())&&day){}else if(!day){gc.fillStyle=highlands()?'rgba(17,27,77,.43)':'rgba(37,29,86,.13)';gc.fillRect(0,0,w,h)}
+ if((highlands()||isTown()||active==='esgotos')&&day){}else if(!day){gc.fillStyle=highlands()?'rgba(17,27,77,.43)':'rgba(37,29,86,.13)';gc.fillRect(0,0,w,h)}
  else {gc.globalCompositeOperation='screen';gc.fillStyle='rgba(255,208,165,.16)';gc.fillRect(0,0,w,h);gc.globalCompositeOperation='source-over'}
  mist(gc,ox,oy,w,h,1)
  gc.globalCompositeOperation='lighter'
@@ -1383,7 +1400,7 @@ function changeMap(id,viaDoor=false){
  notify(mapName(active))
 }
 function mapMenu(){
- let notes={inicial:'Praça, lojas e casas com interiores',arredores:'Ruínas, enseada e estrada da cidade',...Object.fromEntries(Object.entries(db.realms).map(([k,r])=>[k,'Z '+floorTag(k)+' · '+r.zone])),ossuary:'Catacumba do Cavaleiro sem Cabeça · Z −1',olympus:'Templo de Zeus e ninhos das harpias',v2:'Mausoléu e descida para a catacumba',camp:'Cabanas, paliçadas e caldeirões',legacy:'Primeira versão do cemitério',bosque:'Clareiras, cristais e vagalumes',plain:'Terreno para criar seu mapa'}
+ let notes={inicial:'Praça, lojas e casas com interiores',arredores:'Ruínas, enseada e estrada da cidade',...Object.fromEntries(Object.entries(db.realms).map(([k,r])=>[k,'Z '+floorTag(k)+' · '+r.zone])),ossuary:'Catacumba do Cavaleiro sem Cabeça · Z −1',olympus:'Templo de Zeus e ninhos das harpias',v2:'Mausoléu e descida para a catacumba',camp:'Cabanas, paliçadas e caldeirões',legacy:'Primeira versão do cemitério',bosque:'Clareiras, cristais e vagalumes',esgotos:'Canais, pontes e tochas debaixo da cidade',plain:'Terreno para criar seu mapa'}
  openDialog('Meus mapas',Object.keys(def).map(id=>'<button id="go'+id+'" class="choice mapOption '+(id===active?'on':'')+'"><canvas width="192" height="144" id="min'+id+'"></canvas><span><b>'+esc(mapName(id))+'</b><small>'+esc(notes[id]||(floorData(id).parent?'Z '+floorTag(id)+' · '+mapName(floorData(id).parent):'Hunt · Superfície'))+'</small></span>'+(id===active?icon('check'):'')+'</button>').join('')+'<button id="originalFly" class="choice">'+icon('maps')+'<span>Flying Islands<small>Ver a composição original animada</small></span></button><button id="makeHunt" class="createMap">Nova hunt</button><button id="makeSub" class="createMap">Novo subsolo</button><p class="muted">Cada mapa tem seu próprio salvamento neste navegador. Exporte o HTML para levar todos juntos.</p>')
  $('makeHunt').onclick=()=>newLevel(false);$('makeSub').onclick=()=>newLevel(true);$('originalFly').onclick=showFlying
  let prev=active,tmp=map,old=fx
@@ -1427,8 +1444,8 @@ function currentSpawns(id,p){
 for(let [id,p]of Object.entries(loadedWorld.maps||{}))if(Object.hasOwn(def,id))sessionCache[id]=upgradeTown(id,currentSpawns(id,p))
 projectReady=true
 if(!Object.hasOwn(def,active))active='olimpo'
-const floorData=id=>levelsData[id]||(db.realms[id]?{depth:-db.realms[id].z,parent:db.realms[id].up[3]===id?'':db.realms[id].up[3]}:null)||(id==='ossuary'?{depth:1,parent:'v2'}:{depth:0,parent:''})
-const mapName=id=>levelsData[id]?.name||db.realms[id]?.name||({inicial:'Inicial',arredores:'Arredores',olympus:'Olimpo anterior',ossuary:'Ossuário das Brumas',v2:'Cemitério 2.0',legacy:'Cemitério original',camp:'Grandes Estepes Orc',bosque:'Bosque Mágico',plain:'Mapa livre'})[id]||'Mapa indisponível'
+const floorData=id=>levelsData[id]||(db.realms[id]?{depth:-db.realms[id].z,parent:db.realms[id].up[3]===id?'':db.realms[id].up[3]}:null)||(id==='ossuary'?{depth:1,parent:'v2'}:id==='esgotos'?{depth:1,parent:'inicial'}:{depth:0,parent:''})
+const mapName=id=>levelsData[id]?.name||db.realms[id]?.name||({inicial:'Inicial',arredores:'Arredores',olympus:'Olimpo anterior',ossuary:'Ossuário das Brumas',v2:'Cemitério 2.0',legacy:'Cemitério original',camp:'Grandes Estepes Orc',bosque:'Bosque Mágico',plain:'Mapa livre',esgotos:'Galerias do Esgoto'})[id]||'Mapa indisponível'
 const fileName=()=>normal(mapName(active)).replace(/[^a-z0-9.]+/gi,'-').replace(/^-|-$/g,'')||'Hunt'
 const floorTag=id=>floorData(id).depth<0?'+'+(-floorData(id).depth):floorData(id).depth?'−'+floorData(id).depth:'0'
 function levelOptions(id){return Object.keys(def).map(k=>'<option value="'+k+'" '+(id===k?'selected':'')+'>'+esc(mapName(k))+' · '+floorTag(k)+'</option>').join('')}
@@ -2540,7 +2557,7 @@ function dataForPlay(){
      if(isHouse(o.k)&&id==='inicial')homes.push({id:o.k,x:o.x,y:o.y,shop:!!entries[o.k].shop,flip:!!o.flip,name:labels[o.k]});
      if(o.k==='pn_fire0')fires.push([o.x,o.y])
    }
-   const p=realm(id)?.home|| (id==='ossuary'?[35,37]:[32,24]);
+   const p=realm(id)?.home|| (id==='ossuary'?[35,37]:id==='esgotos'?[32,17]:[32,24]);
    levels.push({key:id,name:mapName(id),floor:floorTag(id),point:[...p],mask,doors,homes,fires,ground:layout.ground,spawns:layout.spawns})
  }
  return levels
@@ -2610,7 +2627,7 @@ function mountKit(){
 }
 
 async function init(){
- await sheet.decode();await BV.pronto;atmosphere()
+ await sheet.decode();await BV.pronto;await CN.pronto;await ES.pronto;atmosphere()
  let savedClips=new Set([...(seed?.cuts||[]),...readJSON(stateKey+'-cuts',[])])
  for(let [k,a]of Object.entries(loadedWorld.creatures||{}))try{await addCreature(k,a)}catch{}
  for(let k of savedClips)try{await register(k)}catch{}
