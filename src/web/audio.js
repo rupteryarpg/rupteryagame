@@ -3,13 +3,13 @@
 'use strict';
 const tracks=[
  ['cidade','Elarion','Guardei teu lugar',0],
- ['floresta','Campos de Vigilmar','Onde a pedra floresce',10.667],
+ ['floresta','Campos de Vigilmar','Onde a pedra floresce',0],
  ['campos-orcs','Grandes Estepes Orc','Poeira na trilha',0],
  ['olimpo','Altheon','O céu aos nossos pés',0],
  ['cemiterio','Estige · Cemitério','Flores para quem ficou',0],
- ['presa-negra','Muralhas Vivas · Presa Negra','Depois da paliçada',10.909],
+ ['presa-negra','Muralhas Vivas · Presa Negra','Depois da paliçada',0],
  ['subterraneo','Hades · Subterrâneo','Luz debaixo da terra',0],
- ['altar','Altar','Antes do primeiro passo',24],
+ ['altar','Altar','Antes do primeiro passo',0],
  ['ceu','Céu · Jardins do Éter','Jardins suspensos',0],
  ['ninho','Ninho da Aurora','As primeiras asas',0],
  ['poco','Poço das Mil Pupilas','O olhar do abismo',0]];
@@ -29,7 +29,7 @@ const prefs='rp-som-vol2';
 try{
  const saved=JSON.parse(localStorage.getItem(prefs)||localStorage.getItem('rp-som-v1')||'{}');
  for(const k of Object.keys(a))if(Number.isFinite(saved[k]))a[k]=Math.min(1,Math.max(0,saved[k]));
- muted=saved.muted===true;if(saved.scoreBank==='musica')version='musica';
+ muted=saved.muted===true;
 }catch{}
 const stats={passos:0,uivos:0,mochila:0,ouro:0,portal:0,fogueira:0,lendario:0,mitico:0,piso:null,erros:[]};
 const last={},memo=new Map(),voices=new Set(),samples={
@@ -182,7 +182,7 @@ async function follow(){
  key=next;const ticket=++seqNo,[id,map,title,offset]=tracks[next];
  retryAfter=Infinity;
  if(active===next){get('ra-where').textContent=map;get('ra-title').textContent=title;return}
- const files=[(version==='musica'&&window.RP_BANK['musica/'+id+'.mp3']?'musica/':'musicas/')+id+'.mp3','ambientes/'+id+'.mp3'];
+ const files=['musicas/'+id+'.mp3','ambientes/'+id+'.mp3'];
  const [music,amb]=await Promise.all(files.map(decode));
  if(ticket!==seqNo)return;
  if(!music||!amb){retryAfter=ctx.currentTime+4;get('ra-where').textContent='Tentando carregar '+map;return}
@@ -511,12 +511,12 @@ async function fireVolume(){
  }
 }
 window.RPSom={step,awaken,stats,coin,raro,combat,scene:()=>tracks[key]?.[0],activate,
- state:()=>({versao:version,musica:tracks[active]?(version==='musica'&&active<8?'musica/':'musicas/')+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?'ambientes/'+tracks[active][0]+'.mp3':null,fogo:flameLoop?.g.gain.value||0,muted})};
+ state:()=>({versao:version,musica:tracks[active]?'musicas/'+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?'ambientes/'+tracks[active][0]+'.mp3':null,fogo:flameLoop?.g.gain.value||0,muted})};
 const ui=document.createElement('div');ui.id='ra';
 ui.innerHTML=`<button type="button" id="ra-button">♫ Som</button>
 <dialog id="ra-box" aria-label="Sons de Rupterya">
  <header><div><small>RUPTERYA &nbsp; / &nbsp; TRILHA SONORA</small><h2 id="ra-title">Trilha do jogo</h2><span id="ra-where"></span></div><button id="ra-x" aria-label="Fechar">×</button></header>
- <div class="ra-editions" role="group" aria-label="Versão da música"><button data-score="musicas">Nova trilha</button><button data-score="musica">ElevenLabs</button></div>
+ 
  <select id="ra-select" aria-label="Ouvir um mapa"><option value="-1">Acompanhar personagem</option>${tracks.map((q,i)=>'<option value="'+i+'">'+q[1]+'</option>').join('')}</select>
  <div class="ra-vol">${Object.keys(a).map((k,i)=>'<label>'+['Música','Ambiente','Efeitos','Habilidades','Criaturas','Asas'][i]+'<input type="range" min="0" max="100" value="'+Math.round(a[k]*100)+'" data-k="'+k+'" aria-label="'+['Música','Ambiente','Efeitos','Habilidades','Criaturas','Asas'][i]+'"><output>'+Math.round(a[k]*100)+'%</output></label>').join('')}</div>
  <div class="ra-test"><canvas width="132" height="104" id="ra-wolf"></canvas><div><small>TESTAR EFEITOS</small>
@@ -569,7 +569,6 @@ box.onclose=()=>{endSample();cancelAnimationFrame(anim);if(locked){paused=paused
 button.onclick=top.onclick=open;get('ra-done').onclick=get('ra-x').onclick=close;
 get('ra-mute').onclick=()=>{muted=!muted;volume(true)};
 choose.onchange=()=>{forced=Number(choose.value);follow()};
-for(const b of box.querySelectorAll('[data-score]'))b.onclick=()=>{if(version===b.dataset.score)return;version=b.dataset.score;active=key=-1;volume(true);follow()};
 for(const r of box.querySelectorAll('input'))r.oninput=()=>{a[r.dataset.k]=r.value/100;r.nextElementSibling.textContent=r.value+'%';volume(true)};
 for(const b of box.querySelectorAll('[data-fx]'))b.onclick=()=>{
  endSample();const k=b.dataset.fx,n=preview;

@@ -345,7 +345,7 @@ Em `map-<chave>.json`, cada grupo de `spawns` tem esta forma. Este exemplo exist
 
 | Banco | Uso |
 |---|---|
-| [audio-musicas.json](audio-musicas.json), [audio-musica.json](audio-musica.json) | Nova trilha e alternativa ElevenLabs, respectivamente |
+| [audio-musicas.json](audio-musicas.json) | Trilha de fundo de cada região (11 faixas em loop, calmas e sem percussão, 2026-12-20) |
 | [audio-ambientes.json](audio-ambientes.json) | Ambientes por região |
 | [audio-combate.json](audio-combate.json), [audio-magia.json](audio-magia.json) | Golpes, projéteis e magias |
 | [audio-bestiario.json](audio-bestiario.json), [audio-criaturas.json](audio-criaturas.json) | Amostras de criaturas e efeitos especiais |
@@ -384,7 +384,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 ```
 
 4. [test-source.cjs](test-source.cjs) confere mapas, coordenadas, referências, links deste guia e reconstrução do HTML pelo modelo do editor. [test-online.cjs](test-online.cjs) simula Web Audio, mudanças de área, ações das nove classes e 41 conjuntos sonoros de criaturas. Esses testes não entram em uma conta nem validam dano real no Supabase.
-5. Abra o jogo servido, confira a abertura sem sessão, as oito fichas, o login antes da escolha do personagem e **Som → Nova trilha**. Com Playwright e Chromium instalados, `node test-entrada.cjs` valida o fluxo em navegador com respostas simuladas e sem tráfego para o Supabase. Para indicar o executável do Chromium, defina `CHROMIUM_PATH`. Para testes com personagem, use uma conta de teste autorizada. Percorra o portão nos dois sentidos, confira um portal de subida e outro de descida, abra F2, aplique e exporte. Verifique o inventário, uma habilidade por teclado e por toque e, se pertinente, a visão de um segundo jogador.
+5. Abra o jogo servido, confira a abertura sem sessão, as oito fichas, o login antes da escolha do personagem e **Som → a música da região**. Com Playwright e Chromium instalados, `node test-entrada.cjs` valida o fluxo em navegador com respostas simuladas e sem tráfego para o Supabase. Para indicar o executável do Chromium, defina `CHROMIUM_PATH`. Para testes com personagem, use uma conta de teste autorizada. Percorra o portão nos dois sentidos, confira um portal de subida e outro de descida, abra F2, aplique e exporte. Verifique o inventário, uma habilidade por teclado e por toque e, se pertinente, a visão de um segundo jogador.
 6. Faça commit dos fontes e deste guia quando necessário. Mantenha `dist/` fora do Git. A Vercel usa a raiz `src/web`, o comando `npm run build` e a saída `dist`. Após o envio à `main`, confira o commit indicado no deploy, o estado **Ready** e [o domínio do jogo](https://rupteryagame.vercel.app/).
 
 **Como conferir o arquivo entregue** · Dentro de `src/web`, após o build, estas linhas comparam a resposta pública com o HTML gerado.
