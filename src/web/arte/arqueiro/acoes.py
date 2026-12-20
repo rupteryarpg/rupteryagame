@@ -34,6 +34,32 @@ dados={k:json.load(open(os.path.join(PACOTE,k+'.json'))) for k in ('Idle','Run',
 for k,d in dados.items():assert d['cell']==[W,H] and d['anchor']==[AX,FOOT],k
 idle=quadros('sprites/Idle.png');run=quadros('sprites/Run.png');tiro=quadros('extras/Shoot_Cast.png')
 assert len(idle)==42 and len(run)==12 and len(tiro)==23
+# Peso no disparo: o pacote deixa as pernas paradas. Aqui as pernas (o que liga ao chão abaixo da virilha) ficam
+# separadas do resto: o pé da frente avança 1 px, o corpo agacha até 2 px enquanto puxa a corda e recua ao soltar.
+VIRILHA=73
+#        0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22
+DESCE= [ 0, 0, 0, 0, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1, 0, 0, 0, 0, 0, 0]
+RECUA= [ 0, 0, 0, 0, 0, 0,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-2,-2,-1,-1, 0, 0, 0]
+FRENTE=[ 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0]
+def pernas(a):
+    """Máscaras das duas pernas: pixels abaixo da virilha ligados ao chão (4 vizinhos)."""
+    m=np.zeros(a.shape,bool);pilha=[(FOOT-1,x) for x in np.nonzero(a[FOOT-1])[0]]
+    while pilha:
+        y,x=pilha.pop()
+        if y<VIRILHA or y>=H or x<0 or x>=W or m[y,x] or not a[y,x]:continue
+        m[y,x]=True;pilha+=[(y+1,x),(y-1,x),(y,x+1),(y,x-1)]
+    xs=np.nonzero(m.any(0))[0];meio=(xs.min()+xs.max())/2
+    frente=m.copy();frente[:,:int(meio)+1]=False;return m&~frente,frente
+def peso(q,i):
+    """Recompõe o quadro i do disparo: atrás o que fica abaixo da virilha (capa, ponta do arco), depois as pernas, por cima o tronco."""
+    px=np.asarray(q);a=px[...,3]>0;tras,frente=pernas(a);resto=a&~tras&~frente
+    o=np.zeros_like(px)
+    def poe(mask,dx,dy):
+        ys,xs=np.nonzero(mask);o[ys+dy,xs+dx]=px[ys,xs]
+    baixo=resto.copy();baixo[:VIRILHA]=False;cima=resto&~baixo
+    poe(baixo,RECUA[i],DESCE[i]);poe(tras,0,0);poe(frente,FRENTE[i],0);poe(cima,RECUA[i],DESCE[i])
+    return Image.fromarray(o)
+tiro=[peso(q,i) for i,q in enumerate(tiro)]
 # Fim de cada quadro do disparo, em fração da animação (o jogo estica a pose no tempo do ataque).
 fim=np.cumsum([f['durationMs'] for f in dados['Shoot']['frames']]);marcos=[round(float(v)/float(fim[-1]),4) for v in fim]
 sol=dados['Shoot']['projectile'];assert sol['frameIndex']==16 and sol['pivot']==[13,1] and sol['offsetFromFeetRight']==[28,-34]
@@ -55,9 +81,9 @@ kit={'arch':{'w':W,'foot':FOOT,'ax':AX,'height':alt,'width':larg,'scale':esc,'mi
              'anims':{k:tira(v,marcos if k in('attack','alto') else None) for k,v in an.items()}}}
 flecha=Image.open(os.path.join(PACOTE,sol['arrow'])).convert('RGBA');assert list(flecha.size)==sol['size']
 fa=np.asarray(flecha)[...,3];px=int(np.nonzero(fa[sol['pivot'][1]])[0].max())   # ponta: último pixel da linha do pivô
-pt={'x':sol['offsetFromFeetRight'][0]+px-sol['pivot'][0]+.5,'y':sol['offsetFromFeetRight'][1]+.5}
+pt={'x':sol['offsetFromFeetRight'][0]+px-sol['pivot'][0]+.5+RECUA[16],'y':sol['offsetFromFeetRight'][1]+.5+DESCE[16]}   # o tronco carrega o arco
 # Confere na arte: no quadro da soltura (Shoot, sem Cast) a ponta da flecha está nesse pixel.
-vis=np.asarray(quadros('sprites/Shoot.png')[16])[...,3];assert vis[int(FOOT+pt['y']),int(AX+pt['x'])] and not vis[int(FOOT+pt['y']),int(AX+pt['x'])+1:].any()
+vis=np.asarray(peso(quadros('sprites/Shoot.png')[16],16))[...,3];assert vis[int(FOOT+pt['y']),int(AX+pt['x'])] and not vis[int(FOOT+pt['y']),int(AX+pt['x'])+1:].any()
 f={'w':flecha.width,'h':flecha.height,'x':px+.5,'y':sol['pivot'][1]+.5,'src':webp(flecha)}
 arco={'attack':{**pt,'ang':0,'solta':solta},'alto':{**pt,'ang':0,'solta':solta},'flecha':f,'solar':f}
 print('altura',alt,'largura',larg,'escala',esc,'retrato',kit['arch']['portrait'],'fps',kit['arch']['fps'],'ponta',pt,'solta',solta)
