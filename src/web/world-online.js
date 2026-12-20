@@ -607,6 +607,11 @@ function mirror(m){
 function progress(r){
  if(r.stellar)Armory.stars.receive(r.stellar);
  for(const prize of r.premios||[])award(prize);
+ // Recompensa por ajuda (salas de chefe): ouro deixado por outra conta ou devolvido pelo servidor.
+ for(const k of r.creditos||[]){
+  const t=(k.motivo==='ajuda_recebida'?'Recompensa por ajuda'+(k.nota?.nick?' de '+k.nota.nick:''):'Recompensa por ajuda devolvida')+': +'+Math.floor(k.ouro).toLocaleString('pt-BR')+' ouro'
+  notify(t);log(t,'good')
+ }
  if(r.heroi&&r.rev>=rev){rev=r.rev;profile.characters[p.id]=r.heroi;window.rpAccount.update(r.heroi,!!r.erro)}
  for(const [i,n] of r.criticos||[]){
   const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);

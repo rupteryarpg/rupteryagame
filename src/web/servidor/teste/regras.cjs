@@ -101,6 +101,66 @@ caso('party divide e cada um recebe no próprio personagem',async()=>{
  const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,55)
  const s=await v.sync();assert.equal(s.premios[0].xp,55);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
+caso('salas de chefe: horário fixo de Brasília; luta começada termina; party de até 5',async()=>{
+ const j=async t=>(await b.sql(`select ${P}sala_janela($1::timestamptz) j`,[t]))[0].j
+ await abrirSalas(false)
+ let x=await j('2026-12-20 15:30:00+00');assert.deepEqual([x.aberta,x.fecha_em],[true,1800])// 12h30 em Brasília
+ x=await j('2026-12-20 16:30:00+00');assert.deepEqual([x.aberta,x.abre_em],[false,16200])// 13h30: abre às 18h
+ x=await j('2026-12-21 00:30:00+00');assert.deepEqual([x.aberta,x.fecha_em],[true,1800])// 21h30
+ x=await j('2026-12-21 01:30:00+00');assert.deepEqual([x.aberta,x.abre_em],[false,48600])// 22h30: abre às 12h do dia seguinte
+ const h=(await b.sql(`select extract(hour from now() at time zone 'America/Sao_Paulo')::int h`))[0].h
+ await abrirSalas(false,{horarios:[(h+2)%24]})
+ const u=await entrar('glad',{level:60,bag:[]})
+ let r=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(r.error,'fechada');assert(r.janela.abre_em>3600&&!r.janela.aberta)
+ assert.equal((await u.jogo('sala',{op:'status'})).janela.aberta,false)
+ await abrirSalas(true);const e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert(e.run)
+ await abrirSalas(false);r=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(r.run,e.run,'luta começada continua')
+ r=await u.jogo('sala',{op:'fight',run:e.run,seq:1,x:1000,y:800,life:100});assert.equal(r.hp,186200)
+ await u.jogo('sala',{op:'leave',run:e.run});await abrirSalas(true,{horarios:[12,18,21]})
+ assert((await b.sql(`select pg_get_functiondef('${P}party_command(text,jsonb)'::regprocedure) d`))[0].d.includes(">=5 then raise exception 'party_full'"))
+})
+caso('recompensa por ajuda: ouro guardado, dividido na vitória, devolvido sem ajuda, no cancelamento e no prazo',async()=>{
+ await abrirSalas()
+ const u=await entrar('glad',{level:60,bag:[],gold:5000}),v=await entrar('arch',{level:60,bag:[],gold:0}),w=await entrar('mage',{level:60,bag:[],gold:0})
+ const ouro=async(q,hh)=>(await heroi(q,hh)).gold,pend=async q=>(await b.sql(`select ouro,motivo from ${P}ouro_pendente where user_id=$1 order by ouro`,[q.id])).map(r=>[+r.ouro,r.motivo])
+ assert.equal((await u.jogo('ajuda_pedir',{boss:'w_gryphon',ouro:50})).erro,'valor_invalido')
+ assert.equal((await u.jogo('ajuda_pedir',{boss:'w_gryphon',ouro:'1e9'})).erro,'valor_invalido')
+ assert.equal((await u.jogo('ajuda_pedir',{boss:'w_rat',ouro:500})).erro,'chefe_invalido')
+ assert.equal((await u.jogo('ajuda_pedir',{boss:'w_gryphon',ouro:99999})).erro,'sem_ouro')
+ let r=await u.jogo('ajuda_pedir',{boss:'w_gryphon',ouro:1001});assert(r.ok);assert.equal(r.heroi.gold,3999);assert.equal(await ouro(u,'glad'),3999)
+ assert.equal((await u.jogo('ajuda_pedir',{boss:'w_gryphon',ouro:1001})).erro,'ja_pediu')
+ let l=await v.jogo('ajuda_lista');assert.deepEqual(l.pedidos.map(p=>[p.nick,p.boss,+p.ouro,p.meu]),[[u.nick,'w_gryphon',1001,false]]);assert.equal(l.ajuda.min,100)
+ assert.equal((await u.jogo('ajuda_lista')).pedidos[0].meu,true)
+ // Party de 3 vence: os outros dois recebem 500 cada; a sobra (1) volta para o dono.
+ const g=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id
+ await b.sql(`insert into ${P}party_members(user_id,party_id) values($1,$4),($2,$4),($3,$4)`,[u.id,v.id,w.id,g])
+ const e=await u.jogo('sala',{op:'enter',boss:'w_gryphon',party:true});await v.jogo('sala',{op:'enter',boss:'w_gryphon',party:true});await w.jogo('sala',{op:'enter',boss:'w_gryphon',party:true})
+ await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
+ r=await u.jogo('sala',{op:'fight',run:e.run,seq:1,x:1000,y:800,life:100,usos:[['q',0]],golpe:1.95});assert.equal(r.won,true)
+ assert.equal((await b.sql(`select estado from ${P}boss_ajuda where dono=$1`,[u.id]))[0].estado,'paga')
+ assert.deepEqual(await pend(v),[[500,'ajuda_recebida']]);assert.deepEqual(await pend(w),[[500,'ajuda_recebida']]);assert.deepEqual(await pend(u),[[1,'ajuda_devolvida']])
+ r=await v.sync();assert.deepEqual(r.creditos.map(k=>[k.ouro,k.motivo,k.nota.nick]),[[500,'ajuda_recebida',u.nick]]);assert.equal(await ouro(v,'arch'),500)
+ assert.deepEqual((await v.sync()).creditos,[]);assert.equal(await ouro(v,'arch'),500,'crédito entra uma vez')
+ const antes=await ouro(u,'glad');r=await u.sync();assert.equal(r.creditos[0].ouro,1);assert.equal(await ouro(u,'glad'),antes+1)
+ const log=(await b.sql(`select tipo,valor from ${P}livro_razao where tipo like 'ajuda%' and user_id in($1,$2) order by id`,[u.id,v.id])).map(r=>[r.tipo,+r.valor])
+ assert.deepEqual(log,[['ajuda_pedir',-1001],['ajuda_paga',0],['ajuda_recebida',500],['ajuda_devolvida',1]])
+ // Vitória sem ajudante: o pedido volta inteiro.
+ for(const q of [u,v,w])await q.jogo('sala',{op:'leave',run:e.run})
+ await b.sql(`delete from ${P}party_members where party_id=$1`,[g])
+ const outro=(await b.sql(`select id from ${P}cat_criaturas where chefe and id<>'w_gryphon' order by id limit 1`))[0].id
+ assert((await u.jogo('ajuda_pedir',{boss:outro,ouro:300})).ok)
+ const s=await u.jogo('sala',{op:'enter',boss:outro});await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[s.run]);await b.passar(u,30)
+ r=await u.jogo('sala',{op:'fight',run:s.run,seq:1,x:1000,y:800,life:100,usos:[['q',0]],golpe:1.95});assert.equal(r.won,true)
+ assert.equal((await b.sql(`select estado from ${P}boss_ajuda where dono=$1 and boss=$2`,[u.id,outro]))[0].estado,'devolvida')
+ r=await u.sync();assert.deepEqual(r.creditos.map(k=>[k.ouro,k.motivo]),[[300,'ajuda_devolvida']])
+ // Cancelar devolve; o prazo também (no sync do dono).
+ assert.equal((await v.jogo('ajuda_pedir',{boss:'w_gryphon',ouro:100})).erro,'cooldown')
+ assert((await v.jogo('ajuda_pedir',{boss:outro,ouro:100})).ok);assert.equal(await ouro(v,'arch'),400)
+ r=await v.jogo('ajuda_cancelar');assert(r.ok);assert.equal(await ouro(v,'arch'),500);assert.equal((await v.jogo('ajuda_cancelar')).erro,'sem_pedido')
+ assert((await v.jogo('ajuda_pedir',{boss:outro,ouro:200})).ok);await b.sql(`update ${P}boss_ajuda set expira=now()-interval '1 second' where dono=$1 and estado='aberta'`,[v.id])
+ assert.deepEqual((await v.jogo('ajuda_lista')).pedidos.filter(p=>p.nick===v.nick),[],'vencido some da lista')
+ r=await v.sync();assert.deepEqual(r.creditos.map(k=>[k.ouro,k.motivo]),[[200,'ajuda_devolvida']]);assert.equal(await ouro(v,'arch'),500)
+})
 caso('loja cobra, confere vila, nível e espaço; equipamento acima do nível 20 não é vendido',async()=>{
  const u=await entrar('glad',{gold:100})
  let r=await u.jogo('comprar',{item:'espada-da-vigilia',preco:0});assert(r.ok);assert.equal(r.heroi.gold,80)
@@ -254,11 +314,14 @@ caso('Eco pessoal nasce, apanha e paga no servidor',async()=>{
  let nasceu=0;for(let i=0;i<900&&!nasceu;i++){await st({eco_seg:59.99,eco_risco:0,caca_ate:Date.now()/1000+50});await b.sql(`update ${P}combate set quando=now()-interval '1 second' where user_id=$1`,[u.id]);await b.sql(`delete from ${P}ritmo`);if((await u.sync()).eco)nasceu=i+1}
  assert(nasceu,'nenhum Eco em 900 minutos')
 })
+const abrirSalas=(sempre=true,extra={})=>b.sql(`update ${P}cat_config set valor=valor||$1::jsonb where chave='salas'`,[JSON.stringify({sempre,...extra})])
 caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
- const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,37240)// vida do catálogo: Grifo Real nível 50
+ await abrirSalas()
+ // Vida do catálogo (Grifo Real nível 50: 37 240) ×5: a sala é feita para 5 jogadores.
+ const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,186200);assert.equal(e.max,186200)
  const luta=(seq,extra)=>u.jogo('sala',{op:'fight',run:e.run,seq,x:1000,y:800,life:100,...extra})
- let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,37240,'dano declarado não vale')
- r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<37240&&r.hp>36000,'vida '+r.hp);const hp=r.hp
+ let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,186200,'dano declarado não vale')
+ r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<186200&&r.hp>185000,'vida '+r.hp);const hp=r.hp
  r=await luta(2,{usos:[['q',0]],golpe:99});assert.equal(r.hp,hp,'sequência repetida')
  await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
  r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,1862);assert.equal(r.heroi.kills,1)
@@ -527,7 +590,7 @@ caso('guilda: criar pede nível 50 e 50.000 de ouro; convite, cargos, expulsar, 
  await guilda(l,'lideranca',{target:m.id});r=await guilda(l,'status');assert.equal(r.guilda.cargo,'oficial')
  r=await guilda(l,'sair');assert.equal(r.guilda,null)
  // guilda e cargo aparecem para quem está perto; o nível continua na lista, mas o jogo não mostra mais no nome
- const s=await l.sync();const eu=s.players.find(v=>v.id===m.id);assert.equal(eu.guilda,'Hunter');assert.equal(eu.cargo,'lider')
+ await m.sync();const s=await l.sync();const eu=s.players.find(v=>v.id===m.id)// só aparece quem falou com o servidor nos últimos 6 s;assert.equal(eu.guilda,'Hunter');assert.equal(eu.cargo,'lider')
  // cheia em 30 (o líder antigo saiu: 1 + 29)
  await b.sql(`insert into auth.users select gen_random_uuid() from generate_series(1,29)`)
  await b.sql(`insert into ${P}guilda_membros(user_id,guilda_id) select u.id,(select guilda_id from ${P}guilda_membros where user_id=$1) from auth.users u where not exists(select from ${P}guilda_membros g where g.user_id=u.id) and not exists(select from ${P}world_accounts w where w.user_id=u.id) limit 29`,[m.id])
@@ -736,7 +799,7 @@ caso('saque segue as chances do jogo',async()=>{
 })
 ;(async()=>{
  b=await criar({trancar:process.argv.includes('--trancado')});let ok=0
- const so=process.env.SO;for(const [nome,fn] of casos){if(so&&!nome.includes(so))continue;try{await fn();ok++}catch(e){console.log('FALHOU',nome,'\n ',e.message.split('\n').slice(0,6).join('\n  '),process.env.SO?(e.stack||'').split('\n').filter(l=>l.includes('regras.cjs')).slice(0,2).join(' | '):'',e.where?'\n  '+e.where.split('\n')[0]:'');process.exitCode=1}}
+ const so=process.env.SO;for(const [nome,fn] of casos){if(so&&!nome.includes(so))continue;try{await fn();ok++}catch(e){console.log('FALHOU',nome,'\n ',e.message.split('\n').slice(0,6).join('\n  '),(process.env.SO||process.env.PILHA)?(e.stack||'').split('\n').filter(l=>l.includes('regras.cjs')).slice(0,2).join(' | '):'',e.where?'\n  '+e.where.split('\n')[0]:'');process.exitCode=1}}
  console.log('Servidor:',ok+'/'+(so?casos.filter(c=>c[0].includes(so)).length:casos.length),'casos')
  await b.fechar()
 })()

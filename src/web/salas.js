@@ -4,7 +4,16 @@ const Salas=(()=>{
  const arch=['skyArch','deathArch','stoneArch','rootArch','olympArch','riverArch']
  const online=()=>!!window.RPWorld?.live()
  const day=86400000
- const msg={cooldown:'Você já venceu este chefe nas últimas 24 horas.',party:'Entre em uma party pelo painel Online.',occupied:'A party já está em outra sala. Escolha o mesmo chefe ou aguarde a saída do grupo.',ended:'O encontro terminou.',offline:'Entre no mundo primeiro.',busy:'Saia da sala anterior ou aguarde 15 segundos.'}
+ // salas.json: vida ×5 e dano ×1,25 (feito para 5 jogadores), horários fixos e limites da recompensa por ajuda.
+ // O servidor usa o mesmo arquivo (cat_config 'salas') e decide horário, vida e pagamento.
+ const CFG=/* @json salas.json */null
+ const fmt=n=>Math.floor(+n||0).toLocaleString('pt-BR')
+ const horas=()=>(janela?.horarios||CFG.horarios).map(h=>h+'h').join(', ').replace(/, ([^,]*)$/,' e $1')
+ const fechadaTxt=()=>'Salas fechadas. Abrem às '+horas()+' (Brasília), por '+CFG.duracaoMin/60+' hora.'
+ const erros={chefe_invalido:'Chefe inválido.',valor_invalido:'Ofereça entre '+fmt(CFG.ajuda.min)+' e '+fmt(CFG.ajuda.max)+' de ouro.',ja_pediu:'Você já tem um pedido aberto.',
+  cooldown:'Você já venceu este chefe nas últimas 24 horas.',sem_ouro:'Ouro insuficiente na mochila.',sem_pedido:'Nenhum pedido aberto.'}
+ let janela=null,janelaEm=0,consultando=false,pedidos=null
+ const msg={cooldown:'Você já venceu este chefe nas últimas 24 horas.',party:'Entre em uma party pelo painel Online.',occupied:'A party já está em outra sala. Escolha o mesmo chefe ou aguarde a saída do grupo.',ended:'O encontro terminou.',offline:'Entre no mundo primeiro.',busy:'Saia da sala anterior ou aguarde 15 segundos.',fechada:''}
  let leaving=null,run=null,menu,button,chosen=ids[0],echo=false,locks={},loading=false,entering=false,request=0
  function arena(id){
    const i=Frontier.special.length,base=i*64
@@ -156,10 +165,11 @@ const Salas=(()=>{
        if(net&&a.run)RPWorld.room('leave',{run:a.run}).catch(()=>{})
        return
      }
-     if(a.error){hint(msg[a.error]||'Entrada indisponível.');return}
+     if(a.error){if(a.janela)setJanela(a.janela);hint(a.error==='fechada'?fechadaTxt():msg[a.error]||'Entrada indisponível.');timers();return}
      const z=arena(id),cfg=Ecos.balance({...MOB_TYPES[id],room:true,zone:z.id})
      delete cfg.units
-     const mob=Ecos.actor(id,cfg,32,z.base+23);mob.hp=a.hp??mob.hp
+     cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX))
+     const mob=Ecos.actor(id,cfg,32,z.base+23);if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
      run={z,mob,key:a.run,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
      menu.close();button.hidden=true
      if($('rp-edit-map'))$('rp-edit-map').disabled=true
@@ -177,9 +187,72 @@ const Salas=(()=>{
      const id=b.dataset.boss,sec=Math.ceil(((locks[id]||0)-now)/1000)
      b.querySelector('small').textContent=echo?'Eco · Nv. 150+':loading?'Consultando…':sec>0?clock(sec):'Disponível'
    }
-   const wait=locks[chosen]>now
-   $('sl-solo').disabled=$('sl-party').disabled=loading||wait||entering
-   $('sl-solo').textContent=wait?'Em espera':'Entrar solo'
+   const wait=locks[chosen]>now,livre=aberta()
+   $('sl-solo').disabled=$('sl-party').disabled=loading||wait||entering||!livre
+   $('sl-solo').textContent=wait?'Em espera':livre?'Entrar solo':'Fechada'
+   const j=$('sl-janela')
+   if(j){
+     if(!online()||!janela)j.textContent=online()?'Consultando horário…':'Offline: sala liberada a qualquer hora.'
+     else if(janela.sempre)j.textContent='Salas abertas o dia todo.'
+     else j.textContent=livre?'Salas abertas · fecham em '+clock(resta('fecha_em')):'Salas fechadas · abrem em '+clock(resta('abre_em'))+' · '+horas()+' (Brasília), '+CFG.duracaoMin/60+' hora cada.'
+     j.className=livre?'sl-aberta':'sl-fechada'
+   }
+ }
+ // Horário vindo do servidor. Quando a contagem chega a zero, consulta de novo.
+ const resta=k=>Math.max(0,Math.ceil((janela?.[k]??0)-(Date.now()-janelaEm)/1000))
+ function setJanela(j){janela=j;janelaEm=Date.now()}
+ function aberta(){
+   if(!online()||!janela||janela.sempre)return true
+   const agora=janela.aberta?resta('fecha_em')>0:resta('abre_em')<=0
+   if(agora!==janela.aberta&&!consultando&&menu?.open)consultar()
+   return agora
+ }
+ async function consultar(){
+   consultando=true
+   try{const r=await RPWorld.room('status');if(r.janela)setJanela(r.janela)}catch{}
+   finally{setTimeout(()=>consultando=false,5000)}
+ }
+ // Recompensa por ajuda: o ouro sai da mochila agora e o servidor divide entre quem vencer junto.
+ async function carregarAjuda(){
+   if(!online())return
+   try{const r=await RPWorld.doing('ajuda_lista');pedidos=r.pedidos||[];if(r.janela)setJanela(r.janela)}catch{pedidos=pedidos||[]}
+   pintaAjuda()
+ }
+ async function ajuda(op,data){
+   try{
+     const r=await RPWorld.doing(op,data)
+     if(r.erro){hint(erros[r.erro]||'Não foi possível agora.');return}
+     hint(op==='ajuda_pedir'?'Recompensa oferecida: '+fmt(data.ouro)+' ouro.':'Pedido cancelado. O ouro voltou para a mochila.')
+     await carregarAjuda()
+   }catch{hint('Falha na conexão. Tente de novo.')}
+ }
+ function pintaAjuda(){
+   const box=$('sl-ajuda');if(!box)return
+   box.replaceChildren(el('h3','Recompensa por ajuda'),
+     el('p','Ofereça ouro para quem vencer este chefe com você. O ouro sai da mochila agora e é dividido entre os outros vencedores. Sem ajuda, ao cancelar ou depois de '+CFG.ajuda.horas+' h, ele volta para você.'))
+   if(!online()){box.append(el('p','Funciona no mundo online.'));return}
+   if(!pedidos){box.append(el('p','Consultando pedidos…'));return}
+   const meu=pedidos.find(v=>v.meu),linha=el('div',null,'sl-ajuda')
+   if(meu){
+     const bt=el('button','Cancelar e receber de volta')
+     linha.append(el('span','Seu pedido: '+fmt(meu.ouro)+' ouro · '+(MOB_TYPES[meu.boss]?.name||meu.boss)+' · expira em '+(meu.expira>=3600?Math.floor(meu.expira/3600)+' h '+Math.floor(meu.expira%3600/60)+' min':Math.ceil(meu.expira/60)+' min')),bt)
+     bt.onclick=()=>ajuda('ajuda_cancelar',{})
+   }else{
+     const inp=el('input'),bt=el('button','Oferecer')
+     inp.type='number';inp.min=CFG.ajuda.min;inp.max=CFG.ajuda.max;inp.step=100;inp.value=1000;inp.id='sl-ajuda-ouro';inp.setAttribute('aria-label','Ouro oferecido')
+     linha.append(inp,el('span','ouro para quem vencer '+MOB_TYPES[chosen].name+' com você'),bt)
+     bt.onclick=()=>ajuda('ajuda_pedir',{boss:chosen,ouro:Math.floor(+inp.value)})
+   }
+   box.append(linha)
+   const outros=pedidos.filter(v=>!v.meu)
+   box.append(el('h3','Pedidos abertos'))
+   if(!outros.length)box.append(el('p','Nenhum pedido agora.'))
+   for(const v of outros){
+     const l=el('div',null,'sl-loot'),quem=el('span',v.nick||'Jogador')
+     quem.append(el('small','Nv. '+v.nivel+' · '+(MOB_TYPES[v.boss]?.name||v.boss)))
+     l.append(quem,el('b',fmt(v.ouro)+' ouro'));box.append(l)
+   }
+   if(outros.length)box.append(el('p','Para ajudar, entre na party de quem pediu e escolha o mesmo chefe.'))
  }
  function paint(){
    const list=$('sl-list'),area=$('sl-detail'),a=MOB_TYPES[chosen],meta=RPEcosDados[chosen]
@@ -206,7 +279,10 @@ const Salas=(()=>{
        mode.textContent=p.level<150?'Libera no nível 150':p.level>400?'Sorteio ativo · obrigatório':t.on?'Aparecer boss  ✓  ·  Desligar':'Não aparecer boss  ·  Ativar'
      }
      mode.onclick=()=>{Ecos.choose(!Ecos.status().on);repaint()};repaint();area.append(mode)
-   }else area.append(el('p',Ecos.balance({...a}).hp.toLocaleString('pt-BR')+' PV · '+a.skills.map(v=>v.name).join('  /  ')))
+   }else{
+     area.append(el('p',fmt(Ecos.balance({...a}).hp*CFG.vidaX)+' PV · feito para 5 jogadores · '+a.skills.map(v=>v.name).join('  /  ')))
+     const j=el('p');j.id='sl-janela';area.append(j)
+   }
    area.append(el('h3',echo?'Chance por abate · PvE e PvP':'Recompensas por vitória'))
    const src=echo?'eco-'+chosen.slice(2):chosen
    const drops=Armory.entries.filter(i=>i.source===src).sort((a,b)=>b.rank-a.rank||a.chance-b.chance)
@@ -221,6 +297,7 @@ const Salas=(()=>{
      desc.append(el('small',item.rarity+' · '+(item.slot?Armory.slots[item.slot]:item.sellGold.toLocaleString('pt-BR')+' ouro')))
      line.append(Armory.icon(item),desc,chance);area.append(line)
    }
+   if(!echo){const box=el('div');box.id='sl-ajuda';area.append(box);pintaAjuda()}
    $('sl-actions').hidden=echo
    hint(echo?'Um espólio por abate. Cada peça tem um sorteio próprio. A chance de PvP vale fora da proteção.':'A espera de 24 h vale por personagem e por chefe, só após vencer. Na party, cada integrante escolhe o mesmo chefe e entra com o grupo.')
    area.scrollTop=0;timers()
@@ -238,7 +315,8 @@ const Salas=(()=>{
      const r=await RPWorld.room('status')
      if(token!==request)return
      for(const [k,seconds] of Object.entries(r.remaining))locks[k]=Date.now()+seconds*1000
-     loading=false;timers()
+     if(r.janela)setJanela(r.janela)
+     loading=false;timers();carregarAjuda()
    }catch{if(token===request)hint('Não foi possível conferir o intervalo. Reabra a janela para tentar novamente.')}
  }
  function install(after){
@@ -278,6 +356,10 @@ const Salas=(()=>{
    #sl-room #sl-solo{color:#22281f;background:#e0ba70}
    #sl-actions[hidden]{display:none}
    #sl-room #sl-actions button{white-space:nowrap}
+   #sl-room #sl-janela{font-weight:600}#sl-room .sl-aberta{color:#9fe09a!important}#sl-room .sl-fechada{color:#f2b36f!important}
+   #sl-room .sl-ajuda{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #353e3d;padding:8px 0;font-size:13px}
+   #sl-room .sl-ajuda input{width:110px;font:600 13px system-ui;background:#0f1617;color:#ffe6a9;border:1px solid #6b5a3a;border-radius:3px;padding:6px}
+   #sl-room .sl-ajuda span{flex:1;min-width:140px}
    @media(max-width:620px){
      #sl-room article{display:block}#sl-room #sl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px}
      #sl-room #sl-list button{height:53px;font-size:11px;gap:3px}

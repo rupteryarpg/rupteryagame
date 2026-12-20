@@ -6,7 +6,10 @@ const P='rp_pixel_private.',casos=[],caso=(n,f)=>casos.push([n,f])
 let j,p
 const sql=(q,v)=>j.banco.sql(q,v),ate=async(fn,arg,ms=15000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await p.evaluate(fn,arg))return;await p.waitForTimeout(120)}throw Error('esperou demais: '+fn)}
 const tela=()=>p.evaluate(()=>{const q=p;return {level:q.level,xp:q.xp,gold:q.gold,kills:q.kills,pots:q.pots,bag:rupteryaRPG.bag(),equipment:rupteryaRPG.equipment()}})
-const igual=async(classe='glad')=>{await p.waitForTimeout(450);const a=await tela(),c=await j.personagem(0,classe);for(const k of ['level','xp','gold','kills','pots','bag'])assert.deepEqual(a[k],c[k],k);assert.deepEqual(a.equipment,c.equipment)}
+// Peça com marca (encaixe de jóia) aparece no jogo como "id@marca"; no banco, a marca fica em starKeys.
+const semMarca=v=>typeof v==='string'?v.split('@')[0]:v
+const igual=async(classe='glad')=>{await p.waitForTimeout(450);const a=await tela(),c=await j.personagem(0,classe);for(const k of ['level','xp','gold','kills','pots'])assert.deepEqual(a[k],c[k],k)
+ assert.deepEqual(a.bag.map(semMarca),c.bag,'bag');assert.deepEqual(Object.fromEntries(Object.entries(a.equipment).map(([k,v])=>[k,semMarca(v)])),c.equipment)}
 const mudar=async o=>{await sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,glad}',(data->'characters'->'glad')||$1::jsonb),rev=rev+1`,[JSON.stringify(o)]);await ate(([k,v])=>JSON.stringify(p[k])===JSON.stringify(v),Object.entries(o).find(([k])=>['gold','level','pots','kills'].includes(k)))}
 const zona=id=>ate(z=>Frontier.huntAt(p)?.id===z,id)
 
@@ -105,10 +108,11 @@ caso('morre e renasce na cidade',async()=>{
  const a=(await sql(`select y from ${P}players`))[0];assert(a.y<1536,'servidor ainda fora da cidade')
 })
 caso('sala de chefe: vence e recebe uma vez',async()=>{
+ await sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
  await mudar({level:140,bag:[]});const k=(await tela()).kills
  await p.evaluate(()=>Salas.open('w_gryphon'));await p.waitForSelector('#sl-solo:enabled');await p.click('#sl-solo');await ate(()=>Salas.active())
- // Grifo Real nível 50: 37 240 de vida no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
- assert.equal(await p.evaluate(()=>Salas.boss().maxhp),37240);assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,37240);await sql(`update ${P}boss_rooms set health=60`)
+ // Grifo Real nível 50: 37 240 ×5 (sala para 5 jogadores) no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
+ assert.equal(await p.evaluate(()=>Salas.boss().maxhp),186200);assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,186200);await sql(`update ${P}boss_rooms set health=60`)
  await p.waitForTimeout(400);await p.evaluate(()=>{const m=Salas.boss();pick(m,true);globalThis.__luta=setInterval(()=>{const q=p;q.hp=q.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
  await ate(()=>p.kills>0&&!Salas.active(),null,45000).catch(async e=>{throw Error(e.message+' '+JSON.stringify(await p.evaluate(()=>{const m=Salas.boss();return {vida:m?.hp,morto:m?.dead,dist:m?tileDistance(p,m):null,mana:Math.round(p.mp),abates:p.kills,sala:Salas.active()}}))+' '+JSON.stringify(await sql(`select health from ${P}boss_rooms`)))})
  await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500);assert.equal((await tela()).kills,k+1);await igual()
