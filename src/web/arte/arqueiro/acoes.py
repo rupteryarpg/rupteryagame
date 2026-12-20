@@ -12,6 +12,7 @@ import io,os,sys,json,base64
 import numpy as np
 from PIL import Image
 AQUI=os.path.dirname(os.path.abspath(__file__));RAIZ=os.path.join(AQUI,'..','..')
+sys.path.insert(0,os.path.join(AQUI,'..'));from contorno import contorno   # contorno de 1 px, como os outros heróis
 PACOTE=sys.argv[1]
 W,H,FOOT,AX=112,96,84,56
 def quadros(rel):
@@ -26,7 +27,7 @@ def webp(im):
     return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
 def tira(qs,marcos=None):
     s=Image.new('RGBA',(W*len(qs),H))
-    for i,q in enumerate(qs):s.paste(livre(q),(i*W,0))
+    for i,q in enumerate(qs):s.paste(livre(contorno(q)),(i*W,0))
     d={'n':len(qs),'w':W,'h':H,'src':webp(s)}
     if marcos:d['marcos']=marcos
     return d
@@ -76,7 +77,7 @@ for g in (0,6,14,26,40,56,72,84,90,90,90,90):
     an['death'].append(r.crop((0,sobe,W,sobe+H)))
 a=np.asarray(base)[...,3];ys,xs=np.nonzero(a);alt=int(FOOT-ys.min());larg=int(xs.max()-xs.min()+1);esc=1.0
 topo=int(ys.min());cab=np.nonzero(a[topo:topo+16].any(0))[0];cx=int((cab.min()+cab.max())//2)
-kit={'arch':{'w':W,'foot':FOOT,'ax':AX,'height':alt,'width':larg,'scale':esc,'mirror':False,'lift':0,'four':False,'portrait':[cx-10,topo-1,20],
+kit={'arch':{'w':W,'foot':FOOT,'ax':AX,'height':alt,'width':larg,'scale':esc,'mirror':False,'lift':0,'four':False,'portrait':[cx-10,topo-1,20],'contorno':True,
              'fps':{'idle':round(1000/dados['Idle']['frameMs'],2),'walk':round(1000/dados['Run']['frames'][0]['durationMs'],2)},
              'anims':{k:tira(v,marcos if k in('attack','alto') else None) for k,v in an.items()}}}
 flecha=Image.open(os.path.join(PACOTE,sol['arrow'])).convert('RGBA');assert list(flecha.size)==sol['size']
