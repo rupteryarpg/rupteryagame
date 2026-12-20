@@ -8,6 +8,12 @@ const initial="inicial";const seed=JSON.parse(parent.document.getElementById('rp
 // @include cidade-nova.js
 // @include esgotos-arte.js
 // @include esgotos.js
+// @include submundo-arte.js
+// @include submundo.js
+// @include ceus-arte.js
+// @include ceus.js
+// Andares com a arte dos pacotes do usuário (Descida a Hades e Campos dos Céus).
+const pacote=(id=active,pronto=true)=>[SM,CE].find(m=>m.tem(id)&&(m.ok||!pronto))||null
 db.maps.bosque=/* @json map-bosque.json */null
 db.maps.esgotos=/* @json map-esgotos.json */null
 atlas.roadGate=atlas.gate;
@@ -146,6 +152,7 @@ function makeSolid(map,id){
  if(id==='bosque')for(const c of BV.solidos)solid[c]=1
  if(id==='inicial'){solid.fill(0);for(const c of CN.solidos)solid[c]=1}
  if(id==='esgotos'){solid.fill(0);for(const c of ES.solidos)solid[c]=1}
+ const pk=pacote(id,false);if(pk){solid.fill(0);for(const c of pk.solidos(id))solid[c]=1}
  for(let o of map.objects)if(portalLink(id,map,o)&&!blockedFloor(map.ground[idx(o.x,o.y)]))solid[idx(o.x,o.y)]=0
  return solid
 }
@@ -204,6 +211,7 @@ function townSurface(g,x,y,v,swatch,rn){
 }
 let cutaway=false
 function exposed(o,snap=false){
+ if(active==='inicial'&&CN.ok)return false // casas da cidade nova: por dentro é outra cena (casas.js)
  if(gamePass&&active==='inicial')return !snap&&interior?.x===o.x&&interior?.y===o.y
  if(cutaway||editor&&!snap)return true
  if(snap)return false
@@ -427,6 +435,7 @@ function realmLights(g,k,ax,ay,o,s){
 let terrainFineDirty=true,edgeFilm=null,hasLedges=false
 // Overlay only native cliff fringes and floor textures. Cache until repaint.
 function realmEdges(g,ox,oy){
+ if(pacote())return
  if(terrainFineDirty){
   terrainFineDirty=false
   const wall=(x,y)=>[30,31].includes(groundAt(x,y))
@@ -730,6 +739,7 @@ function buildSky(){
  }
 }
 function paintSky(g,ox,oy,w,h){
+ if(pacote())return
  if(skyDirty)buildSky()
  if(!skyOn){g.fillStyle='#16162a';g.fillRect(0,0,w,h);return}
  let grad=g.createLinearGradient(0,-oy,0,HH-oy)
@@ -749,6 +759,7 @@ function paintSky(g,ox,oy,w,h){
  g.globalAlpha=1;g.drawImage(crags,-ox,-oy)
 }
 function cascades(g,ox,oy,w,h){
+ if(pacote())return
  for(let [x,y]of windfalls){
  let X=x-ox,Y=y-oy;if(X<-48||Y<-168||X>w+8||Y>h+14)continue
  let t=floor(time/.15+x/32)%6
@@ -824,6 +835,7 @@ function terrainTile(x,y,swatch=false,gg=tc,force=null){
  if(active==='bosque'&&BV.ok&&force===null&&!swatch){BV.tile(gg,x,y);return}
  if(active==='inicial'&&CN.ok&&force===null&&!swatch){CN.tile(gg,x,y);return}
  if(active==='esgotos'&&ES.ok&&force===null&&!swatch){ES.tile(gg,x,y);return}
+ if(pacote()&&force===null&&!swatch){pacote().tile(gg,x,y,active);return}
  let a=force??map.ground[idx(x,y)],ox=x*32,oy=y*32,u=hash(x,y,7363),v=hash(x,y,72)
  let R=rng(635421+167*x+3117*y),rn=n=>floor(R()*n)
  gg.imageSmoothingEnabled=false
@@ -904,6 +916,7 @@ function drawRiver(g,ox,oy,w,h){
  if(active==='bosque'&&BV.ok){BV.agua(g,ox,oy,w,h);return}
  if(active==='inicial'&&CN.ok){CN.vento.agua(g,ox,oy,w,h);return}
  if(active==='esgotos'&&ES.ok){ES.desenha(g,ox,oy,w,h,time);return}
+ if(pacote()){pacote().desenha(g,ox,oy,w,h,time,active,person);return}
  if(riverDirty)rebuildRiver()
  let tick=floor(time/.15)%6
  for(let {x,y,d,edges,frame,ripples,rw} of riverTiles){
@@ -1053,7 +1066,10 @@ function render(gc,ox,oy,w,h,snapshot=false){
  if(active==='inicial'&&CN.ok)CN.planos(gc,ox,oy,w,h)
  let phase=time,px=round(person.x*32)-ox,py=round(person.y*32)-oy+9
  let visible=[],lamps=[],bossTag=null
+ // Nos andares dos pacotes a arte já traz portais, estátuas e ruínas: os objetos ficam só como dados.
+ const sm=!!pacote()
  for(let o of map.objects){let {x,y,k}=o,ax=x*32+16-ox,ay=y*32+26-oy
+ if(sm)continue
  k=portalArt(o)||k
  if(isHouse(k)){
   if(ax+128<0||ax-128>w||ay+26<0||ay-220>h)continue
@@ -1062,7 +1078,6 @@ function render(gc,ox,oy,w,h,snapshot=false){
    // The bottom edge of the facade is its depth anchor. The following row stays in front.
    visible.push({home:true,ax,ay:ay+6,z:ay+6,k,o})
   }else if(!snapshot){
-   if(active==='inicial'&&CN.ok)CN.casa(gc,o,ax,ay+6,true)
    if(editor){gc.fillStyle='#fff1ac99';gc.fillRect(ax-15,ay+4,30,2)}
    if(active==='inicial'&&entries[k].shop&&(editor||gamePass)){
     const keeper=parent.RPMaps.shopActor(o,editor)
@@ -1105,7 +1120,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  visible.sort((a,b)=>a.z-b.z)
  for(let {k,ax,ay,s,hero,o,home,keeper,bv,vt,cn} of visible){
  if(bv){(vt||BV).planta(gc,bv,ax,ay,px,py,!snapshot&&!editor);continue}
- if(cn){CN.objeto(gc,cn,ax,ay);continue}
+ if(cn){CN.objeto(gc,cn,ax,ay,time);continue}
  if(keeper){parent.RPMaps.drawShopActor(gc,keeper,ax,ay,time);continue}
  if(home){drawHome(gc,o,ax,ay,snapshot);continue}
  if(hero&&editor){parent.RPMaps.hero(gc,ax,ay-8);continue}
@@ -2628,7 +2643,7 @@ function mountKit(){
 }
 
 async function init(){
- await sheet.decode();await BV.pronto;await CN.pronto;await ES.pronto;atmosphere()
+ await sheet.decode();await BV.pronto;await CN.pronto;await ES.pronto;await SM.pronto;await CE.pronto;atmosphere()
  let savedClips=new Set([...(seed?.cuts||[]),...readJSON(stateKey+'-cuts',[])])
  for(let [k,a]of Object.entries(loadedWorld.creatures||{}))try{await addCreature(k,a)}catch{}
  for(let k of savedClips)try{await register(k)}catch{}
