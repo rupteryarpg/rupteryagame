@@ -696,6 +696,25 @@ caso('jóias: Poder Físico só no golpe físico; impacto, velocidade e resistê
  const g=(await b.sql(`select ${P}com_joias('{"poder":1,"crit":3,"ritmo":1,"elementos":{}}',$1::jsonb) g`,[JSON.stringify(c)]))[0].g
  assert.equal(Number(g.poder),1.05);assert.equal(Number(g.ritmo).toFixed(4),(1/1.03).toFixed(4));assert.equal(Number(g.roubo),1);assert.equal(Number(g.resist.physical),5.5);assert.equal(Number(g.crit),3)
 })
+caso('jóias: fusão no Ferreiro junta 4 iguais no tamanho seguinte até a Perfeita (+7%) e fica no livro-razão',async()=>{
+ const u=await entrar('glad',{gold:100,bag:[...Array(5).fill('joia-fogo-1'),...Array(3).fill('joia-gelo-1'),'joia-fogo-2',...Array(4).fill('joia-roubo-3'),...Array(4).fill('joia-sagrado-4')]})
+ assert.equal((await u.jogo('fundir_joia',{joia:'joia-gelo-1'})).erro,'poucas_joias')
+ assert.equal((await u.jogo('fundir_joia',{joia:'joia-sagrado-4'})).erro,'joia_maxima')
+ assert.equal((await u.jogo('fundir_joia',{joia:'joia-nada-1'})).erro,'joia_invalida')
+ let r=await u.jogo('fundir_joia',{joia:'joia-fogo-1'});assert.equal(r.detalhe.nova,'joia-fogo-2')
+ assert.deepEqual(r.heroi.bag.filter(v=>v.startsWith('joia-fogo')).sort(),['joia-fogo-1','joia-fogo-2','joia-fogo-2'])
+ assert.equal((await u.jogo('fundir_joia',{joia:'joia-fogo-2'})).erro,'poucas_joias')
+ // Crítico, Velocidade e Roubo de Vida chegam à Perfeita pela fusão
+ r=await u.jogo('fundir_joia',{joia:'joia-roubo-3'});assert.equal(r.detalhe.nova,'joia-roubo-4');assert.equal(r.heroi.gold,100)
+ const livro=await b.sql(`select tipo,valor,detalhe from ${P}livro_razao where user_id=$1 and tipo='fundir_joia' order by id`,[u.id])
+ assert.deepEqual(livro.map(l=>[Number(l.valor),l.detalhe.joia,l.detalhe.nova,l.detalhe.quantas]),[[0,'joia-fogo-1','joia-fogo-2',4],[0,'joia-roubo-3','joia-roubo-4',4]])
+ // a Perfeita vale 7% na ficha
+ const c={equipment:{weapon:'espada-da-vigilia'},starKeys:{equipment:{weapon:M1}},joias:{[M1]:{s:2,p:['joia-sagrado-4','joia-roubo-4']}}}
+ const g=(await b.sql(`select ${P}com_joias('{"poder":1,"crit":0,"ritmo":1,"elementos":{}}',$1::jsonb) g`,[JSON.stringify(c)]))[0].g
+ assert.equal(Number(g.elementos.holy),7);assert.equal(Number(g.roubo),7)
+ // longe da vila, não funde
+ await ir(u,alvo('w_rat'));assert.equal((await u.jogo('fundir_joia',{joia:'joia-fogo-1'})).erro,'longe_da_vila')
+})
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f
  const r=(await b.sql(`select avg((p.premio->>'ouro')::numeric) ouro,avg(case when p.premio->'itens' @> any(array(select to_jsonb(id) from ${P}cat_itens where slot is not null)) then 1 else 0 end) equip,

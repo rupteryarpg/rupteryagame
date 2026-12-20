@@ -230,9 +230,10 @@ const problems={mudou:'A mochila mudou. Confira os itens.',em_combate:'Aguarde 2
  forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
 const problem=code=>problems[code]||'Não foi possível concluir.';
 Object.assign(problems,{tem_joias:'Remova as jóias no Ferreiro antes de vender ou jogar fora.',sem_joia:'Essa jóia não está na mochila.',sem_encaixe:'Esta peça não tem encaixe livre.',
- joia_errada:'Essa jóia não encaixa neste tipo de peça.',sem_encaixes:'Esta peça não tem encaixes.',joia_invalida:'Jóia inválida.'});
+ joia_errada:'Essa jóia não encaixa neste tipo de peça.',sem_encaixes:'Esta peça não tem encaixes.',joia_invalida:'Jóia inválida.',
+ poucas_joias:'Faltam jóias iguais para a fusão.',joia_maxima:'A Perfeita é o maior tamanho.'});
 // O que a janela de jóias usa daqui.
-const joiaCtx={inTown:()=>inTown(),problem:c=>problem(c),refresh:f=>refresh(f),icon:i=>icon(i),get book(){return book}};
+const joiaCtx={inTown:()=>inTown(),problem:c=>problem(c),refresh:f=>refresh(f),icon:i=>icon(i),say:m=>say(m),get book(){return book}};
 function score(i){
  const a=i?.stats||{};
  return (a.atk||0)+Object.values(a.bonus||{}).reduce((v,n)=>v+n,0)+(a.def||0)+(a.mdef||0)+(a.hp||0)/5+(a.mp||0)/5+(a.crit||0)+(a.capacity||0)
@@ -1069,6 +1070,7 @@ function drawDetail(s){
  else if(why)copy.append(el('small','rw-why',why));
  const acts=el('div','rw-acts');
  if(RPJoias.tem(i))acts.append(button('Jóias',()=>RPJoias.abrir(i,picked.slot?{slot:picked.slot}:{},joiaCtx)));
+ if(!picked.slot&&RPJoias.podeFundir(i)){const f=button('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx));f.disabled=!inTown()||pending;f.title=inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte à vila';acts.append(f)}
  if(picked.slot){
   const k=picked.slot;acts.append(button('Retirar',()=>{picked=null;act('remove',k)}));
   if(i.forge)acts.append(button('Forja',()=>tab('worn')))
@@ -1151,6 +1153,7 @@ function drawList(reset=false){
      if(i.slot)add(eq[i.slot]?'Trocar':'Equipar',()=>act('equip',n),why,why);
      else if(i.group==='Consumíveis'&&!isOnline())add('Usar',()=>act('use',n));
      if(RPJoias.tem(i))add('Jóias',()=>RPJoias.abrir(i,{},joiaCtx));
+     if(RPJoias.podeFundir(i))add('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx),!inTown(),inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte à vila');
      if(isOnline()&&i.sellGold>0&&inTown())add('Vender +'+i.sellGold,()=>act('sell',n));
    }else{
      if(i.forge){

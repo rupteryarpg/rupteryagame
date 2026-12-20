@@ -5,9 +5,11 @@ const RPJoias=window.RPJoias=(()=>{
  const C=/* @json joias.json */null;
  const FISICOS=['slash','pierce','blunt','physical'];
  const NOMES_EL={fire:'Fogo',ice:'Gelo',holy:'Sagrado',dark:'Sombrio',poison:'Veneno',nature:'Natureza',physical:'Físico'};
- const ler=id=>{const m=/^joia-(.+)-([123])$/.exec(id||'');if(!m||!C.tipos[m[1]])return null;const t=C.tipos[m[1]],tier=+m[2];return {id,tipo:m[1],tier,t,v:t.valores[tier-1]}};
+ const ler=id=>{const m=/^joia-(.+)-([1-4])$/.exec(id||'');if(!m||!C.tipos[m[1]])return null;const t=C.tipos[m[1]],tier=+m[2];return {id,tipo:m[1],tier,t,v:t.valores[tier-1]}};
  const lado=slot=>C.slotsAtaque.includes(slot)?'ataque':C.slotsDefesa.includes(slot)?'defesa':null;
- const nome=id=>{const j=ler(id);return j?'Jóia · '+j.t.nome+' '+C.tiers[j.tier-1]:id};
+ // "Jóia Pequena de Fogo" · tamanhos: Pequena, Média, Grande e Perfeita (esta só pela fusão).
+ const nome=id=>{const j=ler(id);return j?'Jóia '+C.tiers[j.tier-1]+' de '+j.t.nome:id};
+ const curto=j=>j.t.nome+' '+C.tiers[j.tier-1].toLowerCase();
  // Texto do bônus de uma jóia: "+2% de dano de Fogo", "+1% de crítico"...
  function efeito(j){
   const v=String(j.v).replace('.',',');
@@ -22,10 +24,9 @@ const RPJoias=window.RPJoias=(()=>{
   }
   return ''
  }
- // Catálogo: 3 graus de cada tipo (Crítico, Velocidade e Roubo de Vida só até o II). Entram na lista do Arsenal antes do livro de itens.
+ // Catálogo: 4 tamanhos de cada tipo. Entram na lista do Arsenal antes do livro de itens.
  function entradas(entries,rarities,classes){
-  for(const [tipo,t] of Object.entries(C.tipos))for(let tier=1;tier<=3;tier++){
-   if(C.universal.includes(tipo)&&tier>C.universalAte)continue;
+  for(const [tipo,t] of Object.entries(C.tipos))for(let tier=1;tier<=C.tiers.length;tier++){
    const rank=C.raridadeTier[tier-1],id='joia-'+tipo+'-'+tier;
    entries.push({id,name:nome(id),group:'Materiais',subtype:'Jóia de '+t.lado,slot:null,classes:classes.slice(),allowed:classes.slice(),
     minLevel:1,level:1,rarity:rarities[rank].name,rank,hands:0,stats:{},values:{},element:null,weight:1,stackLimit:100,enchantSlots:0,
@@ -38,7 +39,7 @@ const RPJoias=window.RPJoias=(()=>{
  const hex=c=>[1,3,5].map(n=>parseInt(c.slice(n,n+2),16)),rgb=a=>'rgb('+a.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')+')';
  const mistura=(c,alvo,f)=>rgb(hex(c).map((v,n)=>v+(alvo[n]-v)*f));
  function desenho(j){
-  const r=[3,4,5][j.tier-1],pal={o:'#181720',c:j.t.cor,l:mistura(j.t.cor,[255,255,255],.5),d:mistura(j.t.cor,[0,0,0],.45),w:'#fffaf0'};
+  const r=[3,4,5,6][j.tier-1],pal={o:'#181720',c:j.t.cor,l:mistura(j.t.cor,[255,255,255],.5),d:mistura(j.t.cor,[0,0,0],.45),w:'#fffaf0'};
   const dentro=(x,y)=>j.t.lado==='ataque'?Math.abs(x)+Math.abs(y)<=r+.5&&y>=-Math.ceil(r*.6):Math.abs(x)<=r&&Math.abs(y)<=r&&Math.abs(x)+Math.abs(y)<=r*1.45;
   const g=[];
   for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){
@@ -46,8 +47,10 @@ const RPJoias=window.RPJoias=(()=>{
    g.push([x,y,y<-r*.3?'l':x<0?'c':x>0?'d':y<r*.3?'c':'d'])
   }
   g.push([-1,-Math.ceil(r*.6)+ (j.t.lado==='ataque'?0:1),'w']);
-  if(j.tier===3)for(const [x,y] of [[r+1,-r],[r+2,-r-1],[r+1,-r-2],[r,-r-1]])g.push([x,y,y===-r-1&&x===r+1?'w':'l']);
-  if(j.tier===3)g.push([r+1,-r-1,'w']);
+  // Grande: um brilho; Perfeita: dois brilhos e contorno dourado.
+  const brilho=(cx,cy)=>{for(const [x,y] of [[cx,cy+1],[cx+1,cy],[cx,cy-1],[cx-1,cy]])g.push([x,y,'l']);g.push([cx,cy,'w'])};
+  if(j.tier===3)brilho(r+1,-r-1);
+  if(j.tier===4){brilho(6,-6);brilho(-6,5);for(const q of g)if(q[2]==='o')q[2]='g';pal.g='#b8862a'}
   return {g,pal}
  }
  function icone(out,i){
@@ -94,12 +97,13 @@ const RPJoias=window.RPJoias=(()=>{
  // "◆◆◇ Fogo I, Crítico II" para listas e anúncios.
  function resumo(d){
   if(!d||!(d.s>0))return '';
-  const p=d.p||[];return '◆'.repeat(p.length)+'◇'.repeat(Math.max(0,d.s-p.length))+(p.length?' '+p.map(id=>{const j=ler(id);return j?j.t.nome+' '+C.tiers[j.tier-1]:id}).join(', '):' · '+d.s+(d.s===1?' encaixe livre':' encaixes livres'))
+  const p=d.p||[];return '◆'.repeat(p.length)+'◇'.repeat(Math.max(0,d.s-p.length))+(p.length?' '+p.map(id=>{const j=ler(id);return j?curto(j):id}).join(', '):' · '+d.s+(d.s===1?' encaixe livre':' encaixes livres'))
  }
  const texto=i=>resumo(da(i));
  function descricao(i){
   const j=ler(i.id);if(!j)return '';
-  return efeito(j)+' · encaixa em '+(j.t.lado==='ataque'?'arma ou secundária':'capacete, armadura, calça, luvas, botas, anel ou colar')+' · Ferreiro: '+C.encaixar[j.tier-1].toLocaleString('pt-BR')+' ouro'
+  const fusao=j.tier<C.tiers.length?' · '+C.fusao+' iguais viram 1 '+C.tiers[j.tier].toLowerCase()+' no Ferreiro':'';
+  return efeito(j)+fusao+' · encaixa em '+(j.t.lado==='ataque'?'arma ou secundária':'capacete, armadura, calça, luvas, botas, anel ou colar')+' · Ferreiro: '+C.encaixar[j.tier-1].toLocaleString('pt-BR')+' ouro'
  }
  // Ferreiro: encaixar e remover. `alvo` = {slot} para peça vestida; sem slot, a peça é achada na mochila pela marca na hora do pedido.
  function abrir(i,alvo,ctx){
@@ -133,8 +137,20 @@ const RPJoias=window.RPJoias=(()=>{
   for(const id of rupteryaRPG.bag()){const j=ler(id);if(j&&j.t.lado===l)contagem.set(id,(contagem.get(id)||0)+1)}
   if(!contagem.size)L.textContent='Nenhuma jóia de '+l+' na mochila. Elas caem dos monstros das hunts.';
   for(const [id,q] of [...contagem].sort()){const j=ler(id),custo=C.encaixar[j.tier-1],por=!livres?'Sem encaixe livre.':bloqueio(custo);
-   L.append(linha(id,efeito(j)+' · ×'+q,'Encaixar',custo,b=>pedir('encaixar',{joia:id},b),por,por))}
+   const r=linha(id,efeito(j)+' · ×'+q,'Encaixar',custo,b=>pedir('encaixar',{joia:id},b),por,por);
+   if(j.tier<C.tiers.length&&q>=C.fusao){const b=document.createElement('button');b.type='button';b.textContent='Fundir '+C.fusao+' → '+C.tiers[j.tier].toLowerCase();
+    const off=bloqueio(C.fundir[j.tier-1]);b.disabled=!!off;b.title=off||'Junta '+C.fusao+' iguais numa '+C.tiers[j.tier].toLowerCase();b.onclick=async()=>{await fundir(id,ctx,status);abrir(i,alvo,ctx)};r.append(b)}
+   L.append(r)}
   d.querySelector('#kt-enc-x').onclick=()=>d.close();if(!d.open)d.showModal()
  }
- return {C,ler,lado,nome,efeito,entradas,icone,da,tem,soma,aplicar,golpe,resumo,texto,descricao,abrir,resMax:C.resMax}
+// Fusão no Ferreiro: C.fusao jóias iguais (mesmo tipo e tamanho) viram uma do tamanho seguinte. O servidor confere e registra.
+ const podeFundir=i=>{const j=ler(i?.id);return !!j&&j.tier<C.tiers.length&&rupteryaRPG.bag().filter(v=>v===i.id).length>=C.fusao};
+ async function fundir(id,ctx,status){
+  const j=ler(id),diz=t=>{if(status)status.textContent=t;else ctx.say(t)};
+  if(!window.RPWorld?.live())return diz('Entre no mundo online.');
+  if(!ctx.inTown())return diz('O Ferreiro fica na vila.');
+  try{const a=await RPWorld.doing('fundir_joia',{joia:id});if(a.erro)return diz(ctx.problem(a.erro));ctx.refresh(true);diz(C.fusao+' jóias viraram '+nome(a.detalhe.nova)+'.')}
+  catch{diz('Sem resposta do servidor. Tente de novo.')}
+ }
+ return {C,ler,podeFundir,fundir,lado,nome,efeito,entradas,icone,da,tem,soma,aplicar,golpe,resumo,texto,descricao,abrir,resMax:C.resMax}
 })();
