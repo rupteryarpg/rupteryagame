@@ -1,0 +1,30 @@
+{
+  "objects": [
+    {"x":32,"y":35,"k":"stoneArch","link":{"id":"atrio","x":32,"y":37}},
+    {"x":51,"y":12,"k":"crypt","link":{"id":"templo","x":51,"y":14}}
+  ],
+  "spawns": [
+    {"k":"rpg_w_minotaur_patio","x":24,"y":35,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_centaur_patio","x":22,"y":38,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_minotaur_patio","x":21,"y":34,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":41,"y":38,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_minotaur_patio","x":40,"y":34,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":44,"y":36,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_centaur_patio","x":12,"y":33,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":11,"y":36,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":53,"y":34,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_minotaur_patio","x":50,"y":34,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_minotaur_patio","x":10,"y":22,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_centaur_patio","x":13,"y":20,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":52,"y":21,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_centaur_patio","x":52,"y":24,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":28,"y":23,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_minotaur_patio","x":27,"y":20,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_minotaur_patio","x":36,"y":23,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":37,"y":20,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_minotaur_patio","x":12,"y":10,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":13,"y":13,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_cyclops_patio","x":33,"y":12,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_minotaur_patio","x":30,"y":10,"count":1,"radius":2,"seconds":12}
+  ]
+}

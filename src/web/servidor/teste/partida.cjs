@@ -71,7 +71,7 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  assert.equal(await manas(),antes-1);assert(await p.evaluate(()=>p.mp>=50))
 })
 caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
- await p.evaluate(()=>{place(p,32,24);Frontier.go(1)});await zona(1);await p.waitForTimeout(500);await p.evaluate(()=>RHUNT.ligar())
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(17)});await zona(17);await p.waitForTimeout(500);await p.evaluate(()=>RHUNT.ligar())
  await ate(()=>p.kills>=4,null,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual()
  const t=await tela();assert(t.kills>=4&&(t.level>1||t.xp>0)&&t.gold>200)
  const s=await p.evaluate(()=>RHUNT.sessao());assert(s.abates>=4&&s.xp>0&&s.gold>0)
@@ -115,8 +115,8 @@ caso('sala de chefe: vence e recebe uma vez',async()=>{
  assert.equal((await sql(`select count(*)::int n from ${P}boss_wins where pago`))[0].n,1)
 })
 caso('Eco: o servidor cria, o jogo mostra, a vitória paga',async()=>{
- await mudar({level:200,bag:[],ecos:{on:true}});await p.evaluate(()=>Frontier.go(2));await zona(2);await p.waitForTimeout(700)
- await sql(`update ${P}combate set estado=estado||jsonb_build_object('eco',jsonb_build_object('id','teste','tipo','w_gryphon','nivel',200,'hp',900,'max',8787,'area',2,'ate',extract(epoch from now())+600))`)
+ await mudar({level:200,bag:[],ecos:{on:true}});await p.evaluate(()=>Frontier.go(19));await zona(19);await p.waitForTimeout(700)
+ await sql(`update ${P}combate set estado=estado||jsonb_build_object('eco',jsonb_build_object('id','teste','tipo','w_gryphon','nivel',200,'hp',900,'max',8787,'area',19,'ate',extract(epoch from now())+600))`)
  // sai do ponto protegido da chegada
  await p.evaluate(()=>{const z=Frontier.huntAt(p),m=monsters.find(m=>!m.passive&&!Frontier.sheltered(m));place(p,m.gx,m.gy+1)})
  await ate(()=>!!Ecos.live());assert.equal(await p.evaluate(()=>Ecos.live().maxhp),8787);const k=(await tela()).kills
@@ -146,9 +146,9 @@ caso('o outro jogador anda sem travar na tela',async()=>{
 })
 caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
  await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)
- await p.evaluate(()=>{place(p,32,24);Frontier.go(1)});await v.evaluate(()=>{place(p,33,24);Frontier.go(1)})
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(17)});await v.evaluate(()=>{place(p,33,24);Frontier.go(17)})
  const junto=async(pg,fn,ms=25000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await pg.evaluate(fn))return;await pg.waitForTimeout(150)}throw Error('esperou demais: '+fn)}
- await zona(1);await junto(v,()=>Frontier.huntAt(p)?.id===1)
+ await zona(17);await junto(v,()=>Frontier.huntAt(p)?.id===17)
  await junto(p,()=>RPWorld.status().players===2);await junto(v,()=>RPWorld.status().players===2)
  // Convite e aceite pela interface, no meio da consulta automática do grupo.
  j.rede.atraso=150;await p.evaluate(()=>{document.querySelector('#rp-online-btn').click();document.querySelector('#rp-peers button').click();document.querySelector('#rp-party-send').click()})
@@ -253,7 +253,7 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  assert(hab.marca.feriu&&hab.marca.marcou&&hab.marca.dobro,'marca do caçador '+JSON.stringify(hab))
  assert(hab.salto.outros>=1,'flecha caçadora '+JSON.stringify(hab))
 })
-caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, morto-vivo imune e refletindo sombrio',async()=>{
+caso('hunts iniciais e elementos: ratazanas sem elite no Esgoto, slime imune a veneno, morto-vivo imune e refletindo sombrio',async()=>{
  // segue como Arqueiro, logo depois do caso anterior
  const el=await p.evaluate(()=>{const d=rupteryaRPG.calculateDamage,t=rupteryaRPG.monsterTypes;return {
   veneno:d({poison:500},t.w_slime).total,gelo:d({ice:500},t.w_slime_azul).total,fogo:d({fire:100},t.w_slime).total/d({magic:100},t.w_slime).total,
@@ -263,15 +263,15 @@ caso('hunts iniciais e elementos: ratazanas sem elite, slime imune a veneno, mor
  assert(Math.abs(el.fogo-1.3)<.02&&Math.abs(el.sagrado-1.5)<.02,'fraquezas '+JSON.stringify(el))
  await p.waitForTimeout(1500)// o caso anterior força E e F acima do nível: a recusa desses dois ainda chega aqui
  const antes=j.trafego.length
- await p.evaluate(()=>Frontier.go(11));await zona(11);await p.waitForTimeout(600)
- const h=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {nome:z.name,nivel:z.level,tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,elites:ms.filter(m=>m.cfg.elite).length,volta:z.links.some(l=>l[2]==='inicial')}})
- assert.deepEqual(h,{nome:'Catacumbas de Morvane',nivel:'1–10',tipos:'w_rat,w_rat_gigante',n:36,elites:0,volta:true})
+ await p.evaluate(()=>Frontier.go(14));await zona(14);await p.waitForTimeout(600)
+ const h=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {nome:z.name,nivel:z.level,tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,elites:ms.filter(m=>m.cfg.elite&&m.id.startsWith('w_rat')).length,volta:z.links.some(l=>l[2]==='inicial')}})
+ assert.deepEqual(h,{nome:'Galerias do Esgoto',nivel:'1–15',tipos:'w_rat,w_rat_gigante,w_slime',n:36,elites:0,volta:true})
  // reflexo: a ratazana passa a devolver 300% do dano de perfuração; o tiro tira vida de quem atirou
  const r=await p.evaluate(async()=>{const t=rupteryaRPG.monsterTypes.w_rat;t.reflete={pierce:300};p.hp=p.maxhp;
   const m=__perto('w_rat');p.immune=0;damageMob(m,baseDamage());const perdeu=p.maxhp-p.hp;delete t.reflete;p.hp=p.maxhp;damageMob(m,baseDamage());return {perdeu,semReflexo:p.maxhp-p.hp}})
  assert(r.perdeu>0&&r.semReflexo===0,'reflexo '+JSON.stringify(r))
  const k0=await p.evaluate(()=>p.kills);await p.evaluate(()=>{p.hp=p.maxhp;RHUNT.ligar()});await ate(n=>p.kills>n,k0,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual('arch')
- for(const [id,tipos,elite] of [[7,'w_slime,w_slime_azul',true]]){
+ for(const [id,tipos,elite] of []){// Ossyr (slimes) saiu do jogo com a arte antiga; o slime está no Esgoto
   await p.evaluate(i=>Frontier.go(i),id);await zona(id);await p.waitForTimeout(400)
   const z=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,fracoElite:ms.filter(m=>m.cfg.elite&&(m.cfg.level||99)<10).length,volta:z.links.some(l=>l[2]==='inicial')}})
   assert.deepEqual(z,{tipos,n:36,fracoElite:0,volta:true})
@@ -301,7 +301,7 @@ caso('morrer e fechar o jogo não escapa da perda de XP',async()=>{
  const xp=async()=>Number((await sql(`select data->'characters'->$2->>'xp' x from ${P}world_accounts where user_id=$1`,[conta,h]))[0].x)
  await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2],(data->'characters'->$2)||'{"level":20,"xp":5000}'),rev=rev+1 where user_id=$1`,[conta,h])
  await ate(()=>p.level===20&&p.xp===5000)
- await p.evaluate(()=>{place(p,32,24);Frontier.go(1)});await zona(1);await p.waitForTimeout(600)
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(17)});await zona(17);await p.waitForTimeout(600)
  await p.evaluate(()=>{p.hp=1;p.guard=0;p.immune=0;const m=monsters.find(m=>!m.passive&&!Frontier.sheltered(m));place(p,m.gx,m.gy+1);damagePlayer(500,m)});await ate(()=>p.dead)
  // sem clicar em Renascer: o servidor cobra assim que o jogo avisa a morte (10% do nível 20 = 1 720)
  for(const fim=Date.now()+5000;await xp()!==3280&&Date.now()<fim;)await p.waitForTimeout(150)

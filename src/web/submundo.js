@@ -1,11 +1,13 @@
 // Descida a Hades (pacote v4): Estige, Muralhas Vivas e Hades com a arte nova do usuário.
 // Arte em 16 px por casa (piso de 1024 × 768, rio transparente), desenhada em dobro no mapa de 32 px.
 // Dados: submundo-dados.json, por andar { z, solidos (casas bloqueadas, 64 × 48), fx }
-//  fx em pixels da arte: lights [x,y,r,cor] · flames [x,y,r] · eyes [x,y,r,tipo] · falls [x,y,l,a]
+//  solidos vem em bits (base64) e vira a lista de casas na carga · fx em pixels da arte: lights [x,y,r,cor] · flames [x,y,r] · eyes [x,y,r,tipo] · falls [x,y,l,a]
 //  smoke [x,y,r] · sparks [x,y,r,altura] · gates [x,y,tipo] (subida e descida, na ordem de up/down)
 // O rio anda a 10 quadros por segundo por baixo do piso; chamas, olhos, faíscas e portais por cima.
 const SM=(()=>{
  const D=/* @json submundo-dados.json */null
+ // Casas bloqueadas: 3072 bits em base64 (um por casa, 64 × 48).
+ for(const k in D)if(typeof D[k]?.solidos==='string'){const b=atob(D[k].solidos),l=[];for(let i=0;i<3072;i++)if(b.charCodeAt(i>>3)>>(i&7)&1)l.push(i);D[k].solidos=l}
  const {abs,round,min,max,floor,ceil,cos,sin,sqrt,PI}=Math,T=PI*2,AW=1024,AH=768
  const api={ok:false,tem:id=>!!D[id],solidos:id=>D[id]?.solidos||[]}
  let img={},ctx=null,cena=null,fixo=null,fixoId='',z=0,halo=[],ultimo=''

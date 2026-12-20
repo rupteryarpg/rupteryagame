@@ -1,4 +1,4 @@
-// Campos dos Céus (pacote do usuário): Jardins do Éter, o andar "ceu" (Caelgard).
+// Campos dos Céus (pacote do usuário): Jardins do Éter, o andar "ceu" (antes Caelgard).
 // Piso em 32 px por casa (2048 × 1536, céu transparente), ilhas e nuvens do atlas do pacote.
 // Dados: ceus-dados.json → atlas e, por andar, { z, solidos (64 × 48), fx }
 //  fx: cloud [k,x,y,escala,camada] em pixels de 16 · gates [x,y,tipo] em pixels de 16
@@ -6,6 +6,8 @@
 // O céu, as nuvens e as rochas ficam por baixo; ondas, cachoeiras, plantas e portais por cima.
 const CE=(()=>{
  const D=/* @json ceus-dados.json */null,atlas=D.atlas
+ // Casas bloqueadas: 3072 bits em base64 (um por casa, 64 × 48).
+ for(const k in D)if(k!=='atlas')if(typeof D[k]?.solidos==='string'){const b=atob(D[k].solidos),l=[];for(let i=0;i<3072;i++)if(b.charCodeAt(i>>3)>>(i&7)&1)l.push(i);D[k].solidos=l}
  const {abs,round,min,max,floor,ceil,cos,sin,PI}=Math,T=PI*2,W=1024,H=768
  const api={ok:false,tem:id=>!!D[id]&&id!=='atlas',solidos:id=>api.tem(id)?D[id].solidos:[]}
  let img={},ctx=null,cena=null,fixo=null,fixoId='',z=0,halo=[],ultimo='',ceus=[]

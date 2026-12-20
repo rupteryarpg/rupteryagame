@@ -555,7 +555,9 @@ function huntCamera(z,dt,snap){
 regionOf=o=>town(o)?'village':'front-'+locate(o)?.id;
 zoneName=()=>{const z=huntAt(p);return z?.id?z.floor+' · '+z.name:'Elarion · Zona segura'};
 updateCamera=function(dt=0,snap=false){
- const z=huntAt(p);if(!z)return;activateHunt(p);huntCamera(z,dt,snap)
+ const z=huntAt(p);if(!z)return;
+ if(z.antiga&&ready&&!p.dead){travel(START,'Elarion');return} // mapa antigo: volta para a cidade
+ activateHunt(p);huntCamera(z,dt,snap)
 };
 const baseCan=canStep;
 canStep=function(o,x,y,dx,dy){
@@ -578,7 +580,7 @@ function atlasState(z){
  title.textContent=z.name+' · '+z.floor;
  const mini=document.createElement('canvas');mini.width=1024;mini.height=768;
  const c=mini.getContext('2d');c.scale(.5,.5);if(z.room)Salas.draw(c,z,true);else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
- if(z.id<2)tag(c,1040,z.id?30:1500,z.id?'↑ Cidade':'Vigilmar ↓','#ffdc8f',22);
+ if(z.id===1)tag(c,1040,30,'↑ Cidade','#ffdc8f',22);
  if(!z.id)houseSigns(c,true);
  for(const a of doors.values())if(huntAt(a)===z)tag(c,a.gx*32+16,a.gy*32+16-z.base*32,a.label,'#c2ffdf',18);
  if(z.id)for(const m of monsters)if(!m.dead){
@@ -644,25 +646,36 @@ for(const [id,top] of Object.entries({
  w_centaur:64,w_cerberus:53,w_eye:60,w_watcher:61,w_gargoyle:70,w_harpy:59,w_skeleton:53,
  ...{"w_satyr1":48,"w_satyr2":52,"w_satyr3":48},w_golem:66,w_gorgon1:58,w_gorgon2:58,w_gorgon3:58
 }))MOB_TYPES[id].labelOffset=top;
-// Campos das Harpias e Coroa da Aurora: os nossos monstros em níveis mais altos.
+// Campos das Harpias, Coroa da Aurora e Ruínas de Cnossos: os nossos monstros em outros níveis.
 // Mesma arte, sons, golpes e espólio do original (RP_VARIANTES aponta para ele); nível, vida, dano, XP e ouro seguem o nível novo.
-const VARIANTES=window.RP_VARIANTES={};
-for(const [id,base,name,nivel] of [
+const VARIANTES=window.RP_VARIANTES={},ESPOLIO_DE={};
+for(const [id,base,name,nivel,espolio] of [
  ['w_harpy_tempestade','w_harpy','Harpia da Tempestade',96],
  ['w_satyr_ventos','w_satyr2','Sátiro dos Ventos',100],
  ['w_centaur_celeste','w_centaur','Centauro Celeste',104],
- ['w_gryphon_nuvens','w_gryphon','Grifo das Nuvens',108],
+ ['w_gryphon_nuvens','w_gryphon','Grifo das Nuvens',108,'w_harpy'],
  ['w_harpy_dourada','w_harpy','Harpia Dourada',112],
  ['w_gargoyle_solar','w_gargoyle','Gárgula Solar',118],
- ['w_gryphon_aurora','w_gryphon','Grifo da Aurora',124],
- ['w_gryphon_solar','w_gryphon','Grifo Solar',130]
+ ['w_gryphon_aurora','w_gryphon','Grifo da Aurora',124,'w_harpy'],
+ ['w_gryphon_solar','w_gryphon','Grifo Solar',130,'w_harpy'],
+ ['w_satyr_atrio','w_satyr','Sátiro Arqueiro',12],
+ ['w_centaur_patio','w_centaur','Centauro Jovem',16,'w_satyr'],
+ ['w_cyclops_patio','w_cyclops','Ciclope Jovem',19,'w_satyr'],
+ ['w_minotaur_patio','w_minotaur','Minotauro Jovem',21,'w_satyr'],
+ ['w_centaur_templo','w_centaur','Centauro do Templo',23,'w_satyr3'],
+ ['w_cyclops_templo','w_cyclops','Ciclope do Templo',26,'w_satyr3'],
+ ['w_minotaur_templo','w_minotaur','Minotauro do Templo',28,'w_satyr3'],
+ ['w_centaur_labirinto','w_centaur','Centauro de Bronze',29,'w_satyr3'],
+ ['w_cyclops_labirinto','w_cyclops','Ciclope de Bronze',31,'w_satyr3'],
+ ['w_minotaur_labirinto','w_minotaur','Minotauro do Labirinto',33,'w_satyr3'],
+ ['w_asterio','w_minotaur','Astério',35,'w_satyr3']
 ]){
  const old=MOB_TYPES[base];if(!old||!units[base])throw Error('Variante sem original '+id);
  units[id]=units[base];
  const entry={id,key:old.key,name,level:nivel,range:1,height:old.height,kind:old.kind,boss:false,skills:old.skills.slice(0,2).map(s=>({...s}))};
  register(entry,FRONTIERS[old.zone]);
  entry.speed=old.speed;entry.range=old.range;if(old.labelOffset)entry.labelOffset=old.labelOffset;
- VARIANTES[id]=base;
+ VARIANTES[id]=base;ESPOLIO_DE[id]=espolio||base; // espólio: o do original ou o de um monstro de nível parecido
 }
 
 const villagers=[['alchemist','Alquimista',12,68,46],['blacksmith','Ferreiro',16,72,39],['enchanter','Encantadora',22,68,45]];
@@ -685,6 +698,7 @@ let lastDoor=null;
 function travel(point,name,walking=false){
  if(!ready||p.dead)return;
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
+ if(huntAt(center(...point))?.antiga){point=START;name='Elarion'} // mapa antigo: vai para a cidade
  const origin=huntAt(p),destination=huntAt(center(...point)),held=keys;
  if(!destination||!destination.solid.includes('0')){notify('Sem piso livre no destino');return}
  if(['v2','legacy'].includes(destination.key)&&!['v2','legacy','ossuary'].includes(origin.key))previousRoad={key:origin.key,x:p.gx,y:p.gy-origin.base};
@@ -1174,7 +1188,7 @@ function installCombat(){
  }
  for(const [id,base] of Object.entries(window.RP_VARIANTES)){
   const t=window.rupteryaRPG.monsterTypes,v=t[id],b=t[base];if(!v||!b)throw Error('Elementos: variante sem ficha '+id)
-  if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[base]||Armory.espolio.w_harpy // o Grifo Real é chefe e não tem espólio comum: os grifos dos Céus deixam penas
+  if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[ESPOLIO_DE[id]]
  }
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
@@ -1197,9 +1211,9 @@ function installCombat(){
 
 let planned=null,modal,previousPause=false,focusZone=1,lastFocus;
 const guides=[
- {n:'Aldren',role:'Batedor',floors:[1,12,14]}, // Ossyr (7) e Catacumbas (11) saíram da lista: o Esgoto ficou com ratazanas e slimes
- {n:'Borin',role:'Montanhista',floors:[2,3,15,16]},
- {n:'Íris',role:'Barqueira',floors:[4]},
+ {n:'Aldren',role:'Batedor',floors:[17,12,14]}, // só mapas com a arte nova: Campos de Vigilmar, Ossyr e Catacumbas saíram
+ {n:'Borin',role:'Montanhista',floors:[3,15,16]}, // Altheon saiu: os Céus começam nos Jardins do Éter
+ {n:'Íris',role:'Barqueira',floors:[18,19,20,4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
 ];
 function routeStep(q){
@@ -1208,6 +1222,7 @@ function routeStep(q){
 }
 function go(i){
  if(!ready||p.dead)return;
+ if(i>0&&special[i]?.antiga)return;
  if(RPCasa.ativo)RPCasa.sair(); // escolheu a hunt dentro da Casa de Caça: sai da sala e vai direto
  if(huntAt(p)?.room&&i>=0)return;
  hideGuide();if(mapOpen)toggleMap(false);
@@ -1228,10 +1243,10 @@ function hideGuide(){
  if(!modal||modal.hidden)return;
  modal.hidden=true;paused=previousPause;keys={};pendingDir=null;lastFocus?.focus?.({preventScroll:true})
 }
-function showGuide(i=1){
+function showGuide(i=12){
  if(huntAt(p)?.room){notify('Use Sair da sala para voltar à praça.');return}
  if(!ready||p.dead)return;
- if(!special[i]||!i||i>6)i=1;
+ if(!special[i]||special[i].antiga||!guides.some(g=>g.floors.includes(i)))i=12;
  if(mapOpen)toggleMap(false);
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
  if(huntAt(p)?.id===1){roadWalk();return}
@@ -1381,10 +1396,17 @@ function freeSpot(z,x,y,except,range=90){
 const HUNTS_LIVRES={
  bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren'},
  legacy:{name:'Catacumbas de Morvane',area:'Catacumbas de Morvane',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
+ atrio:{name:'Átrio do Sol',area:'Ruínas de Cnossos · andar I',level:'1–15',hint:'Lanceiros, amazonas, berserkers e sátiros arqueiros entre a fonte e os leões. A abertura entre os leões desce ao Pátio das Estátuas.'},
+ estatuas:{name:'Pátio das Estátuas',area:'Ruínas de Cnossos · andar II',level:'15–22',hint:'Minotauros e ciclopes jovens no caminho das estátuas. A abertura no terraço nordeste desce ao Templo Partido.'},
+ templo:{name:'Templo Partido',area:'Ruínas de Cnossos · andar III',level:'22–29',hint:'Ciclopes e minotauros do templo entre as colunas partidas. A descida fica no pátio sudoeste.'},
+ labirinto:{name:'Labirinto de Astério',area:'Ruínas de Cnossos · andar IV',level:'29–35',hint:'Centauros, ciclopes e minotauros de bronze nas alas. Astério guarda o sol de bronze no centro da arena, ao norte.'},
  harpias:{name:'Campos das Harpias',area:'Campos das Harpias',level:'90–110',hint:'Harpias nos ninhos das ilhas, centauros e grifos nas pontes. O portal violeta a nordeste sobe para a Coroa da Aurora.'},
  coroa:{name:'Coroa da Aurora',area:'Coroa da Aurora',level:'110–130',hint:'Grifos e gárgulas guardam o templo. O portal do centro leva ao Trono Solar, onde fica o Grifo Solar.'},
  esgotos:{name:'Galerias do Esgoto',area:'Galerias do Esgoto',level:'1–15',hint:'Ratazanas perto da ponte, ratazanas gigantes nas galerias e slimes no fundo. Entrada pelo poço oeste da cidade.'},
  olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
+// Mapas com a arte antiga saíram do jogo: ninguém chega neles (guia, portais, estrada) e quem estiver lá volta a Elarion.
+// Os dados continuam (o editor F2 e os índices dos andares no servidor dependem deles).
+const ANTIGAS=new Set(['arredores','olimpo','olympus','v2','ossuary','camp','legacy','plain']);
 function syncMaps(levels){
  const all=new Map(levels.map(m=>[m.key,m]));
  const order=[...catalog.map(z=>z.key),...levels.map(m=>m.key).filter(k=>!catalog.some(z=>z.key===k))];
@@ -1395,7 +1417,7 @@ function syncMaps(levels){
  for(const [id,key] of order.entries()){
   const ref=catalog[id],m=all.get(key),base=id*64;
   // O Bosque Mágico é a primeira hunt: lagartos e kobolds.
-  let z={...(ref||{name:m.name,area:m.name,floor:'Z '+m.floor,level:key==='bosque'?'1–15':'Livre',hint:key==='bosque'?'Lagartos e kobolds acampam nas clareiras. É a primeira caçada.':''}),...(HUNTS_LIVRES[key]||{}),id,key,base,solid:m.mask.join(''),links:m.doors,safe:[],spawns:[],ground:m.ground,footsteps:m.ground.map(stepSound),fires:m.fires,kinds:[]}
+  let z={...(ref||{name:m.name,area:m.name,floor:'Z '+m.floor,level:key==='bosque'?'1–15':'Livre',hint:key==='bosque'?'Lagartos e kobolds acampam nas clareiras. É a primeira caçada.':''}),...(HUNTS_LIVRES[key]||{}),id,key,base,antiga:ANTIGAS.has(key),solid:m.mask.join(''),links:m.doors,safe:[],spawns:[],ground:m.ground,footsteps:m.ground.map(stepSound),fires:m.fires,kinds:[]}
   const pt=ref?[ref.point[0],ref.point[1]-base]:m.point
   let pos=freeSpot(z,...pt)
   z.point=[pos?.[0]??32,base+(pos?.[1]??24)]
@@ -1467,7 +1489,7 @@ function syncMaps(levels){
 function syncButton(){
  const key=huntAt(p)?.key,btn=$('wf-hunt-exit')
  if(!btn)return;
- btn.hidden=false;
+ btn.hidden=key==='inicial'&&!!byKey.arredores?.antiga; // a estrada para Vigilmar saiu do jogo
  $('wf-open').hidden=key==='arredores'||key==='boss_room'
  btn.textContent=key==='boss_room'?'Sair da sala':key==='inicial'?'Vigilmar ↓':key==='arredores'?'↑ Cidade':'Voltar a Elarion'
  btn.title=key==='inicial'?'Caminhar até a saída sul':key==='arredores'?'Caminhar até a saída norte':'Retornar à cidade'
@@ -1486,7 +1508,7 @@ function roadWalk(column=32){
 let previousRoad=null
 function roadCross(){
  const z=huntAt(p);if(!z||Math.abs(p.gx-32)>1)return false
- if(z.key==='inicial'&&p.gy===47||z.key==='arredores'&&p.gy===64){
+ if(z.key==='inicial'&&p.gy===47&&!byKey.arredores?.antiga||z.key==='arredores'&&p.gy===64){
    const entering=z.key==='inicial'
    travel([p.gx,entering?68:42],entering?'Campos de Vigilmar':'Elarion',true);
    return true

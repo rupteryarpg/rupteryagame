@@ -12,12 +12,20 @@ const initial="inicial";const seed=JSON.parse(parent.document.getElementById('rp
 // @include submundo.js
 // @include ceus-arte.js
 // @include ceus.js
+// @include ruinas-arte.js
+// @include ruinas.js
 // Andares com a arte dos pacotes do usuário (Descida a Hades e Campos dos Céus).
-const pacote=(id=active,pronto=true)=>[SM,CE].find(m=>m.tem(id)&&(m.ok||!pronto))||null
+const pacote=(id=active,pronto=true)=>[SM,CE,RU].find(m=>m.tem(id)&&(m.ok||!pronto))||null
 db.maps.bosque=/* @json map-bosque.json */null
 db.maps.esgotos=/* @json map-esgotos.json */null
-db.maps.harpias=/* @json map-harpias.json */null
-db.maps.coroa=/* @json map-coroa.json */null
+// Mapas dos pacotes: o piso vem da arte; o chão do JSON só dá o som dos passos e é o mesmo em todas as casas.
+const chaoUnico=(m,v)=>(m.ground??=Array(3072).fill(v),m)
+db.maps.harpias=chaoUnico(/* @json map-harpias.json */null,7)
+db.maps.coroa=chaoUnico(/* @json map-coroa.json */null,7)
+db.maps.atrio=chaoUnico(/* @json map-atrio.json */null,37)
+db.maps.estatuas=chaoUnico(/* @json map-estatuas.json */null,37)
+db.maps.templo=chaoUnico(/* @json map-templo.json */null,37)
+db.maps.labirinto=chaoUnico(/* @json map-labirinto.json */null,37)
 atlas.roadGate=atlas.gate;
 const W=64,H=48,T=32,WW=W*T,HH=H*T,startX=32,startY=24,PI=Math.PI
 const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -33,12 +41,12 @@ const blank=()=>({ground:Array(W*H).fill(14),objects:[]})
 const labels=Object.fromEntries(db.list.map(o=>[o.k,o.n])),entries=Object.fromEntries(db.list.map(o=>[o.k,o]))
 const forest=new Set(db.list.filter(o=>['Bosque','Vegetação','Árvores e galhos'].includes(o.group)&&atlas[o.k][3]>58).map(o=>o.k))
 const glow=db.glow,water=v=>v===3||v===10||v===21
-const def={inicial:['Inicial','Praça da Fonte',0,0,0],arredores:['Arredores','Estrada dos Arcos',0,12,0],...Object.fromEntries(Object.entries(db.realms).map(([id,s])=>[id,[s.name,s.zone,...s.fx]])),olympus:['Olimpo','Templo de Zeus',0,15,0],v2:['Última Vigília','Cemitério 2.0',37,35,1],ossuary:['Ossuário','Subsolo do cemitério',28,19,1],camp:['Grandes Estepes Orc','Cabanas do clã',0,0,0],legacy:['Última Vigília','Cemitério original',72,78,1],bosque:['Bosque Mágico','Clareira Ancestral',28,75,0],plain:['Mapa livre','Novo terreno',0,0,0],esgotos:['Galerias do Esgoto','Ponte da gárgula',0,0,0],harpias:['Campos das Harpias','Ilhas dos ninhos',0,8,0],coroa:['Coroa da Aurora','Trono Solar',0,8,0]}
+const def={inicial:['Inicial','Praça da Fonte',0,0,0],arredores:['Arredores','Estrada dos Arcos',0,12,0],...Object.fromEntries(Object.entries(db.realms).map(([id,s])=>[id,[s.name,s.zone,...s.fx]])),olympus:['Olimpo','Templo de Zeus',0,15,0],v2:['Última Vigília','Cemitério 2.0',37,35,1],ossuary:['Ossuário','Subsolo do cemitério',28,19,1],camp:['Grandes Estepes Orc','Cabanas do clã',0,0,0],legacy:['Última Vigília','Cemitério original',72,78,1],bosque:['Bosque Mágico','Clareira Ancestral',28,75,0],plain:['Mapa livre','Novo terreno',0,0,0],esgotos:['Galerias do Esgoto','Ponte da gárgula',0,0,0],harpias:['Campos das Harpias','Ilhas dos ninhos',0,8,0],coroa:['Coroa da Aurora','Trono Solar',0,8,0],atrio:['Átrio do Sol','Ruínas de Cnossos',0,0,0],estatuas:['Pátio das Estátuas','Ruínas de Cnossos',0,0,0],templo:['Templo Partido','Ruínas de Cnossos',0,0,0],labirinto:['Labirinto de Astério','Ruínas de Cnossos',0,0,0]}
 let active=typeof location!=="undefined"&&!seed&&(location.pathname.endsWith("/olimpo/")||new URLSearchParams(location.search).get("mapa")==="olimpo")?"olimpo":initial
 if(!seed&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('mapa')==='ossuario')active='ossuary'
 if(!seed&&typeof location!=='undefined'){
  const asked=new URLSearchParams(location.search).get('mapa')
- if(Object.hasOwn(db.realms,asked)||asked==="camp"||asked==="inicial"||asked==="arredores"||asked==="bosque"||asked==="esgotos"||asked==="harpias"||asked==="coroa")active=asked
+ if(Object.hasOwn(db.realms,asked)||asked==="camp"||asked==="inicial"||asked==="arredores"||asked==="bosque"||asked==="esgotos"||["harpias","coroa","atrio","estatuas","templo","labirinto"].includes(asked))active=asked
 }
 const coreMaps=Object.keys(def)
 const portalIds=new Set(['skyArch','olympArch','riverArch','stoneArch','deathArch','rootArch','dead_Scull_door_shadow1','dead_Scull_door_shadow2','dead_Scull_door_shadow3','dusk_dead_Scull_door_shadow1','portal','pn_portal','crypt','olTemple','olTree','gate','pn_gate'])
@@ -1418,7 +1426,7 @@ function changeMap(id,viaDoor=false){
  notify(mapName(active))
 }
 function mapMenu(){
- let notes={inicial:'Praça, lojas e casas com interiores',arredores:'Ruínas, enseada e estrada da cidade',...Object.fromEntries(Object.entries(db.realms).map(([k,r])=>[k,'Z '+floorTag(k)+' · '+r.zone])),ossuary:'Catacumba do Cavaleiro sem Cabeça · Z −1',olympus:'Templo de Zeus e ninhos das harpias',v2:'Mausoléu e descida para a catacumba',camp:'Cabanas, paliçadas e caldeirões',legacy:'Primeira versão do cemitério',bosque:'Clareiras, cristais e vagalumes',esgotos:'Canais, pontes e tochas debaixo da cidade',harpias:'Ninhos nas ilhas acima dos Jardins · Z +2',coroa:'Templo e Trono Solar · Z +3',plain:'Terreno para criar seu mapa'}
+ let notes={inicial:'Praça, lojas e casas com interiores',arredores:'Ruínas, enseada e estrada da cidade',...Object.fromEntries(Object.entries(db.realms).map(([k,r])=>[k,'Z '+floorTag(k)+' · '+r.zone])),ossuary:'Catacumba do Cavaleiro sem Cabeça · Z −1',olympus:'Templo de Zeus e ninhos das harpias',v2:'Mausoléu e descida para a catacumba',camp:'Cabanas, paliçadas e caldeirões',legacy:'Primeira versão do cemitério',bosque:'Clareiras, cristais e vagalumes',esgotos:'Canais, pontes e tochas debaixo da cidade',harpias:'Ninhos nas ilhas acima dos Jardins · Z +2',coroa:'Templo e Trono Solar · Z +3',atrio:'Ruínas de Cnossos, andar I · Z −1',estatuas:'Ruínas de Cnossos, andar II · Z −2',templo:'Ruínas de Cnossos, andar III · Z −3',labirinto:'Ruínas de Cnossos, andar IV · Z −4',plain:'Terreno para criar seu mapa'}
  openDialog('Meus mapas',Object.keys(def).map(id=>'<button id="go'+id+'" class="choice mapOption '+(id===active?'on':'')+'"><canvas width="192" height="144" id="min'+id+'"></canvas><span><b>'+esc(mapName(id))+'</b><small>'+esc(notes[id]||(floorData(id).parent?'Z '+floorTag(id)+' · '+mapName(floorData(id).parent):'Hunt · Superfície'))+'</small></span>'+(id===active?icon('check'):'')+'</button>').join('')+'<button id="originalFly" class="choice">'+icon('maps')+'<span>Flying Islands<small>Ver a composição original animada</small></span></button><button id="makeHunt" class="createMap">Nova hunt</button><button id="makeSub" class="createMap">Novo subsolo</button><p class="muted">Cada mapa tem seu próprio salvamento neste navegador. Exporte o HTML para levar todos juntos.</p>')
  $('makeHunt').onclick=()=>newLevel(false);$('makeSub').onclick=()=>newLevel(true);$('originalFly').onclick=showFlying
  let prev=active,tmp=map,old=fx
@@ -1462,8 +1470,8 @@ function currentSpawns(id,p){
 for(let [id,p]of Object.entries(loadedWorld.maps||{}))if(Object.hasOwn(def,id))sessionCache[id]=upgradeTown(id,currentSpawns(id,p))
 projectReady=true
 if(!Object.hasOwn(def,active))active='olimpo'
-const floorData=id=>levelsData[id]||(db.realms[id]?{depth:-db.realms[id].z,parent:db.realms[id].up[3]===id?'':db.realms[id].up[3]}:null)||(id==='ossuary'?{depth:1,parent:'v2'}:id==='esgotos'?{depth:1,parent:'inicial'}:id==='harpias'?{depth:-2,parent:'ceu'}:id==='coroa'?{depth:-3,parent:'harpias'}:{depth:0,parent:''})
-const mapName=id=>levelsData[id]?.name||db.realms[id]?.name||({inicial:'Inicial',arredores:'Arredores',olympus:'Olimpo anterior',ossuary:'Ossuário das Brumas',v2:'Cemitério 2.0',legacy:'Cemitério original',camp:'Grandes Estepes Orc',bosque:'Bosque Mágico',plain:'Mapa livre',esgotos:'Galerias do Esgoto',harpias:'Campos das Harpias',coroa:'Coroa da Aurora'})[id]||'Mapa indisponível'
+const floorData=id=>levelsData[id]||(db.realms[id]?{depth:-db.realms[id].z,parent:db.realms[id].up[3]===id?'':db.realms[id].up[3]}:null)||(id==='ossuary'?{depth:1,parent:'v2'}:id==='esgotos'?{depth:1,parent:'inicial'}:id==='harpias'?{depth:-2,parent:'ceu'}:id==='coroa'?{depth:-3,parent:'harpias'}:id==='atrio'?{depth:1,parent:'inicial'}:id==='estatuas'?{depth:2,parent:'atrio'}:id==='templo'?{depth:3,parent:'estatuas'}:id==='labirinto'?{depth:4,parent:'templo'}:{depth:0,parent:''})
+const mapName=id=>levelsData[id]?.name||db.realms[id]?.name||({inicial:'Inicial',arredores:'Arredores',olympus:'Olimpo anterior',ossuary:'Ossuário das Brumas',v2:'Cemitério 2.0',legacy:'Cemitério original',camp:'Grandes Estepes Orc',bosque:'Bosque Mágico',plain:'Mapa livre',esgotos:'Galerias do Esgoto',harpias:'Campos das Harpias',coroa:'Coroa da Aurora',atrio:'Átrio do Sol',estatuas:'Pátio das Estátuas',templo:'Templo Partido',labirinto:'Labirinto de Astério'})[id]||'Mapa indisponível'
 const fileName=()=>normal(mapName(active)).replace(/[^a-z0-9.]+/gi,'-').replace(/^-|-$/g,'')||'Hunt'
 const floorTag=id=>floorData(id).depth<0?'+'+(-floorData(id).depth):floorData(id).depth?'−'+floorData(id).depth:'0'
 function levelOptions(id){return Object.keys(def).map(k=>'<option value="'+k+'" '+(id===k?'selected':'')+'>'+esc(mapName(k))+' · '+floorTag(k)+'</option>').join('')}
@@ -2575,7 +2583,7 @@ function dataForPlay(){
      if(isHouse(o.k)&&id==='inicial')homes.push({id:o.k,x:o.x,y:o.y,shop:!!entries[o.k].shop,flip:!!o.flip,name:labels[o.k]});
      if(o.k==='pn_fire0')fires.push([o.x,o.y])
    }
-   const p=realm(id)?.home|| (id==='ossuary'?[35,37]:id==='esgotos'?[32,17]:id==='harpias'?[14,38]:id==='coroa'?[32,40]:[32,24]);
+   const p=realm(id)?.home|| (id==='ossuary'?[35,37]:id==='esgotos'?[32,17]:id==='harpias'?[14,38]:id==='coroa'?[32,40]:id==='atrio'?[32,25]:id==='estatuas'?[32,37]:id==='templo'?[51,14]:id==='labirinto'?[11,37]:[32,24]);
    levels.push({key:id,name:mapName(id),floor:floorTag(id),point:[...p],mask,doors,homes,fires,ground:layout.ground,spawns:layout.spawns})
  }
  return levels
@@ -2645,7 +2653,7 @@ function mountKit(){
 }
 
 async function init(){
- await sheet.decode();await BV.pronto;await CN.pronto;await ES.pronto;await SM.pronto;await CE.pronto;atmosphere()
+ await sheet.decode();await BV.pronto;await CN.pronto;await ES.pronto;await SM.pronto;await CE.pronto;await RU.pronto;atmosphere()
  let savedClips=new Set([...(seed?.cuts||[]),...readJSON(stateKey+'-cuts',[])])
  for(let [k,a]of Object.entries(loadedWorld.creatures||{}))try{await addCreature(k,a)}catch{}
  for(let k of savedClips)try{await register(k)}catch{}

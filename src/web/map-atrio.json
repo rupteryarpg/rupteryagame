@@ -1,0 +1,21 @@
+{
+  "objects": [
+    {"x":32,"y":35,"k":"crypt","link":{"id":"estatuas","x":32,"y":37}}
+  ],
+  "spawns": [
+    {"k":"rpg_lance","x":24,"y":21,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_hammer","x":40,"y":21,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_pal","x":10,"y":12,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_satyr_atrio","x":10,"y":17,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_hammer","x":54,"y":12,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_lance","x":51,"y":10,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_satyr_atrio","x":8,"y":23,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_pal","x":54,"y":22,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_lance","x":13,"y":37,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_hammer","x":10,"y":36,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_w_satyr_atrio","x":50,"y":37,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_pal","x":53,"y":36,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_lance","x":25,"y":32,"count":1,"radius":2,"seconds":12},
+    {"k":"rpg_hammer","x":39,"y":32,"count":1,"radius":2,"seconds":12}
+  ]
+}

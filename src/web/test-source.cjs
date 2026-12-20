@@ -23,8 +23,11 @@ for (const [index, floor] of floors.entries()) {
 }
 for (const file of files) {
   const map = json(file)
-  assert.equal(map.ground.length, 64 * 48, file)
-  assert(map.ground.every(id => Number.isInteger(id) && id >= 0), file)
+  // Mapas dos pacotes podem vir sem o chão: o editor preenche um piso único (chaoUnico em editor.js).
+  if (map.ground) {
+    assert.equal(map.ground.length, 64 * 48, file)
+    assert(map.ground.every(id => Number.isInteger(id) && id >= 0), file)
+  } else assert(read('editor.js').includes('chaoUnico(/* @json ' + file + ' */null'), file + ' sem chão')
   for (const o of [...map.objects, ...(map.spawns || [])]) {
     assert(point(o) && o.k, file + ' ' + o.k)
     if (o.link) {
