@@ -2,6 +2,8 @@ const initial="inicial";const seed=JSON.parse(parent.document.getElementById('rp
 // @include editor-data.js
 // @include editor-atlas.js
 // @include portais-art.js
+// @include bosque-vento-arte.js
+// @include bosque-vento.js
 db.maps.bosque=/* @json map-bosque.json */null
 atlas.roadGate=atlas.gate;
 const W=64,H=48,T=32,WW=W*T,HH=H*T,startX=32,startY=24,PI=Math.PI
@@ -136,6 +138,7 @@ function makeSolid(map,id){
  for(let i=-(n>>1);i<=n>>1;i++){let a=vertical?x:x+i,b=vertical?y+i:y;if(valid(a,b))solid[idx(a,b)]=0}}
  for(let {x,y,k} of map.objects){if(k==='gate'||k==='roadGate'||k==='pn_gate'){for(let i of [x-2,x+2])if(valid(i,y))solid[idx(i,y)]=1;continue}
  let s=footprint(k);if(s)for(let j=y-s[1];j<=y;j++)for(let i=x-s[0];i<=x+s[0];i++)if(valid(i,j))solid[idx(i,j)]=1}
+ if(id==='bosque')for(const c of BV.solidos)solid[c]=1
  for(let o of map.objects)if(portalLink(id,map,o)&&!blockedFloor(map.ground[idx(o.x,o.y)]))solid[idx(o.x,o.y)]=0
  return solid
 }
@@ -810,6 +813,7 @@ soil.push('799462','ba9d79','cfbe98','845335','544741','a6463e','957560','97593e
 function tilePic(g,k,x,y,a=1){let [u,v,w,h]=atlas[k];g.globalAlpha=a;g.drawImage(sheet,u,v,w,h,x,y,w,h);g.globalAlpha=1}
 let riverTiles=[],riverDirty=true
 function terrainTile(x,y,swatch=false,gg=tc,force=null){
+ if(active==='bosque'&&BV.ok&&force===null&&!swatch){BV.tile(gg,x,y);return}
  let a=force??map.ground[idx(x,y)],ox=x*32,oy=y*32,u=hash(x,y,7363),v=hash(x,y,72)
  let R=rng(635421+167*x+3117*y),rn=n=>floor(R()*n)
  gg.imageSmoothingEnabled=false
@@ -887,6 +891,7 @@ function rebuildRiver(){
  riverDirty=false
 }
 function drawRiver(g,ox,oy,w,h){
+ if(active==='bosque'&&BV.ok){BV.agua(g,ox,oy,w,h);return}
  if(riverDirty)rebuildRiver()
  let tick=floor(time/.15)%6
  for(let {x,y,d,edges,frame,ripples,rw} of riverTiles){
@@ -1074,6 +1079,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  visible.push({ax,ay,k,o,z:ay+(k==='gate'?2:0),s})
  if(glow[k]&&!(k==='ctLantern'&&day))for(let [dx,dy,rad,c,a] of glow[k])lamps.push({x:ax+(o.flip?-dx:dx),y:ay+dy,rad,c,a,s,k})
  }
+ if(active==='bosque'&&BV.ok){if(!snapshot)BV.passo(time);BV.plantas(visible,ox,oy,w,h)}
  if(!snapshot&&!editor)drawSpawned(gc,visible,ox,oy,w,h)
  mist(gc,ox,oy,w,h,0)
  if(!snapshot&&!gamePass){
@@ -1081,7 +1087,8 @@ function render(gc,ox,oy,w,h,snapshot=false){
  let step=walkKey('knight',person.walk,person.moving)
  visible.push({ax:px,ay:py,k:step,z:py+1,hero:true})}
  visible.sort((a,b)=>a.z-b.z)
- for(let {k,ax,ay,s,hero,o,home,keeper} of visible){
+ for(let {k,ax,ay,s,hero,o,home,keeper,bv} of visible){
+ if(bv){BV.planta(gc,bv,ax,ay,px,py,!snapshot&&!editor);continue}
  if(keeper){parent.RPMaps.drawShopActor(gc,keeper,ax,ay,time);continue}
  if(home){drawHome(gc,o,ax,ay,snapshot);continue}
  if(hero&&editor){parent.RPMaps.hero(gc,ax,ay-8);continue}
@@ -1124,6 +1131,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
  gc.fillStyle='#fff3bd';gc.fillRect(ax-3,sy,7,1)}
  }
 
+ if(active==='bosque'&&BV.ok&&!snapshot)BV.folhas(gc,ox,oy,w,h)
  if((highlands()||isTown())&&day){}else if(!day){gc.fillStyle=highlands()?'rgba(17,27,77,.43)':'rgba(37,29,86,.13)';gc.fillRect(0,0,w,h)}
  else {gc.globalCompositeOperation='screen';gc.fillStyle='rgba(255,208,165,.16)';gc.fillRect(0,0,w,h);gc.globalCompositeOperation='source-over'}
  mist(gc,ox,oy,w,h,1)
@@ -2602,7 +2610,7 @@ function mountKit(){
 }
 
 async function init(){
- await sheet.decode();atmosphere()
+ await sheet.decode();await BV.pronto;atmosphere()
  let savedClips=new Set([...(seed?.cuts||[]),...readJSON(stateKey+'-cuts',[])])
  for(let [k,a]of Object.entries(loadedWorld.creatures||{}))try{await addCreature(k,a)}catch{}
  for(let k of savedClips)try{await register(k)}catch{}
