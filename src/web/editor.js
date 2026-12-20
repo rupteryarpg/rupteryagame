@@ -2606,7 +2606,7 @@ function mountKit(){
    if(e.key==='F2'){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&!dialog.open)resumeGame()}
  },true)
  window.addEventListener('error',e=>parent.RPMaps.problem(e.message))
- parent.RPMaps.connect({editGame,playScene,dataForPlay,decor:draw})
+ parent.RPMaps.connect({editGame,playScene,dataForPlay,decor:draw,copas:(id,ox,oy,w,h,atores,px,py)=>id==='bosque'&&active==='bosque'&&BV.ok?BV.copas(ox,oy,w,h,atores,px,py,day?null:'rgba(37,29,86,.13)'):[]})
 }
 
 async function init(){

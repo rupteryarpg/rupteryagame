@@ -123,11 +123,34 @@ const BV=(()=>{
  api.planta=(g,p,ax,ay,px,py,livre)=>{
   const s=p.sp,a=s.art,top=ay-s.h
   let fade=livre&&p.s<2&&py<ay-8&&py>top+12&&px>ax+s.w*.2&&px<ax+s.w*.8
-  if(fade)g.globalAlpha=.42
+  const alfa=g.globalAlpha
+  if(fade)g.globalAlpha=alfa*.42
   if(!a||!p.pose)g.drawImage(s.c,ax,top)
   else for(const q of a.lista[p.pose+a.zero])g.drawImage(s.c,0,q.y,s.w,q.h,ax+q.dx,top+q.y,s.w,q.h)
-  g.globalAlpha=1
+  g.globalAlpha=alfa
  }
+ // Copas por cima de quem está atrás da árvore (o jogo desenha os personagens depois do cenário).
+ // atores: [{x,y,vivo}] em pixels do andar. Corpo morto fica todo coberto; vivo atrás da copa fica à mostra pela metade.
+ // Árvores e plantas da frente que encostam numa copa escolhida voltam a ser desenhadas por cima dela, na ordem da base.
+ let tinta=null
+ const caixa=p=>p.s<2?[p.x+8,p.y-p.sp.h+10,p.x+p.sp.w-8,p.y]:[p.x,p.y-p.sp.h,p.x+p.sp.w,p.y]
+ const cruza=(a,b)=>a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]
+ function comTinta(g,p,x,y,px,py,cor){
+  const s=p.sp;tinta??=tela(1,1)
+  if(tinta.canvas.width<s.w+8||tinta.canvas.height<s.h){tinta.canvas.width=s.w+8;tinta.canvas.height=s.h;tinta.imageSmoothingEnabled=false}
+  tinta.clearRect(0,0,tinta.canvas.width,tinta.canvas.height);api.planta(tinta,p,4,s.h,px,py,false)
+  if(cor){tinta.globalCompositeOperation='source-atop';tinta.fillStyle=cor;tinta.fillRect(0,0,s.w+8,s.h);tinta.globalCompositeOperation='source-over'}
+  g.drawImage(tinta.canvas,0,0,s.w+8,s.h,x-4,y-s.h,s.w+8,s.h)
+ }
+ api.copas=(ox,oy,w,h,atores,px,py,cor)=>{
+  const vistas=plantas.filter(p=>!(p.x>ox+w||p.x+p.sp.w<ox||p.y<oy||p.y-p.sp.h>oy+h))
+  const sel=new Map()
+  for(const p of vistas){if(p.s>=2)continue;const top=p.y-p.sp.h;let atras=false,vivo=false
+   for(const a of atores)if(a.y<p.y-6&&a.y>top+14&&a.x>p.x+p.sp.w*.1&&a.x<p.x+p.sp.w*.9){atras=true;if(a.vivo)vivo=true}
+   if(atras)sel.set(p,vivo?.5:1)}
+  for(let mudou=sel.size>0;mudou;){mudou=false
+   for(const q of vistas)if(!sel.has(q))for(const p of sel.keys())if(q.y>p.y&&cruza(caixa(q),caixa(p))){sel.set(q,1);mudou=true;break}}
+  return [...sel].sort((a,b)=>a[0].y-b[0].y).map(([p,alfa])=>({y:p.y,desenhar:(g,dx,dy)=>{const a=g.globalAlpha;g.globalAlpha=a*alfa;comTinta(g,p,p.x+dx,p.y+dy,px,py,cor);g.globalAlpha=a}}))}
  api.folhas=(g,ox,oy,w,h)=>{
   for(const l of folhas){const x=round(l.x)*2-ox,y=round(l.y-l.z)*2-oy;if(x<-30||y<-30||x>w+30||y>h+30)continue
    const p=l.ph+l.a*l.w,roll=l.z?cos(p*1.33):.77,sc=l.size,ax=cos(l.rot),ay=sin(l.rot)
