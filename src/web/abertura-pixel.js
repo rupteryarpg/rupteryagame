@@ -331,7 +331,7 @@ function makeSky(canvas, logo) {
   }
   function frame(ms){
     loop=0
-    if(!canvas.clientWidth||document.hidden)return
+    if(!canvas.clientWidth||document.hidden||dialog.open)return
     if(canvas.getBoundingClientRect().bottom>0)paint(ms)
     if(!quiet.matches)loop=requestAnimationFrame(frame)
   }

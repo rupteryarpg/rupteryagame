@@ -61,18 +61,32 @@
     </section>
   </div>
   <dialog id="gate-access" aria-labelledby="gate-heading">
-    <div class="gate-card">
-      <button id="gate-close" aria-label="Voltar à abertura" type="button">×</button>
-      <div class="gate-emblem" aria-hidden="true"></div>
-      <h2 id="gate-heading">Entrar em Rupterya</h2>
-      <form id="rp-login">
-        <label>E-mail<input id="rp-email" type="email" placeholder="seu@email.com" required autocomplete="username" maxlength="254"></label>
-        <label>Senha<span class="gate-password"><input id="rp-pass" type="password" minlength="6" required autocomplete="current-password" placeholder="Sua senha"><button id="gate-eye" type="button" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 22 16" aria-hidden="true"><path fill-rule="evenodd" d="M7 1h8v2h3v2h2v2h2v2h-2v2h-2v2h-3v2H7v-2H4v-2H2V9H0V7h2V5h2V3h3zM7 4v1H5v2H3v2h2v2h2v1h8v-1h2V9h2V7h-2V5h-2V4zM9 5h4v1h1v4h-1v1H9v-1H8V6h1z"/></svg></button></span></label>
-        <label id="gate-repeat" hidden>Confirmar senha<input id="gate-confirm" type="password" placeholder="Repita a senha" autocomplete="new-password" disabled></label>
-        <p id="gate-msg" role="status" aria-live="polite"></p>
-        <button type="submit" class="gate-gold" id="gate-submit" disabled>Carregando…</button>
-        <div class="gate-signup"><span>Ainda não tem conta?</span> <button id="rp-register" type="button">Criar conta</button></div>
-      </form>
+    <div class="gate-cavern">
+      <div class="gate-title" role="img" aria-label="Rupterya"></div>
+      <div class="gate-card">
+        <h2 id="gate-heading" tabindex="-1" autofocus>Entrar no jogo</h2>
+        <form id="rp-login">
+          <label for="rp-email">E-mail</label>
+          <input id="rp-email" type="email" required autocomplete="username" maxlength="254" autocapitalize="none" spellcheck="false">
+          <label for="rp-pass">Senha</label>
+          <span class="gate-password">
+            <input id="rp-pass" type="password" minlength="6" required autocomplete="current-password">
+            <button id="gate-eye" type="button" aria-label="Mostrar senha" aria-pressed="false">
+              <svg width="19" height="16" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 10Q12 -4 23 10Q12 24 1 10Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3.4"/></svg>
+            </button>
+          </span>
+          <div id="gate-repeat" hidden>
+            <label for="gate-confirm">Repetir senha</label>
+            <input id="gate-confirm" type="password" autocomplete="new-password" disabled>
+          </div>
+          <div class="gate-signup"><span>Ainda não tem conta?</span><button id="rp-register" type="button">Criar conta</button></div>
+          <p id="gate-msg" role="status" aria-live="polite"></p>
+          <div class="gate-controls">
+            <button type="submit" id="gate-submit" disabled>Carregando…</button>
+            <button id="gate-close" type="button">Cancelar</button>
+          </div>
+        </form>
+      </div>
     </div>
   </dialog>
 </main>

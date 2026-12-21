@@ -52,12 +52,33 @@ const server=http.createServer((q,r)=>{
  })
  const click=selector=>p.click(selector),wait=selector=>p.waitForSelector(selector,{timeout:7000})
  const msg=()=>p.textContent('#gate-msg')
- const load=async()=>{await p.goto(url,{timeout:30000});await p.waitForSelector('#gate-submit:enabled',{state:'attached',timeout:16000})}
+ const load=async(hash='')=>{await p.goto(url+hash,{timeout:30000});await p.waitForSelector('#gate-submit:enabled',{state:'attached',timeout:16000})}
  const state=()=>p.evaluate(()=>[document.querySelector('#rp-cover').hidden,document.querySelector('#rp-lobby').hidden,RPWorld.hasSession(),RPWorld.live(),document.querySelector('#gate-access').open])
  const logout=async()=>{await wait('body[data-cover]');assert.deepEqual(await state(),[false,true,false,false,false]);assert(!(await p.evaluate(k=>localStorage.getItem(k),key)))}
  const login=async()=>{await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','verificar');await p.press('#rp-pass','Enter');await wait('#rp-lobby');assert.deepEqual(await state(),[true,false,true,false,false])}
  try{
- await load()
+ await load('#login')
+ await wait('#gate-access')
+ let fundo=''
+ for(const [width,height] of [[390,844],[844,390],[1366,768]]){
+  await p.setViewportSize({width,height})
+  const scene=await p.evaluate(async()=>{
+   const dialog=document.querySelector('#gate-access'),title=dialog.querySelector('.gate-title'),card=dialog.querySelector('.gate-card')
+   const imagens=[getComputedStyle(dialog).backgroundImage,getComputedStyle(title).backgroundImage,getComputedStyle(card).borderImageSource]
+   const fontes=await Promise.all(imagens.map(async css=>{
+    const img=new Image();img.src=css.slice(5,-2);await img.decode();return img.src
+   }))
+   const area=card.getBoundingClientRect()
+   return {bg:fontes[0],fits:dialog.scrollWidth===dialog.clientWidth&&area.top>=title.getBoundingClientRect().bottom&&area.bottom<=innerHeight}
+  })
+  assert(scene.fits,'Janela de login fora da tela em '+width+' × '+height)
+  if(width===390)fundo=scene.bg
+  else assert.notEqual(scene.bg,fundo)
+ }
+ await click('#gate-eye');assert.equal(await p.getAttribute('#rp-pass','type'),'text')
+ await click('#gate-close');await p.waitForSelector('#gate-access',{state:'hidden'})
+ await p.waitForFunction(()=>location.hash===''&&document.querySelector('#rp-pass').type==='password')
+ console.log('OK acesso direto, arte do login, retrato, paisagem e cancelamento')
 
  // Os ícones do Arsenal também são usados no Ferreiro e na mochila.
  for(const motion of ['no-preference','reduce']){
