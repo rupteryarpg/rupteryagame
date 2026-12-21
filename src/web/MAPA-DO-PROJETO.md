@@ -460,3 +460,6 @@ Com a aba escondida o navegador para o `requestAnimationFrame`. `Fundo` (`window
 - A armadura e as botas dão espaços na mochila (`stats.capacity`). `capacity(eq)` em [armory.js](armory.js) soma todas as peças vestidas; no servidor, `jogo_command` faz a mesma conta.
 - Ícones: [arte/itens/remodela.py](arte/itens/remodela.py) remodela ícones da própria folha do jogo (troca os materiais por outras rampas de cor, mantendo desenho e sombreado) e [arte/itens/conjuntos.py](arte/itens/conjuntos.py) descreve cada peça. Ocupam as linhas 18 a 27 da folha de itens.
 - As capas (espaço `back`) saíram do jogo: fora de `armory.js`, do catálogo e das contas. Servidor: [servidor/conjuntos-de-classe.sql](servidor/conjuntos-de-classe.sql).
+
+### Acabamento das crônicas e da HUD
+- `oficina.css` também aplica o kit de ferro e latão a `#sl-room` (chefes e Ecos), `.gd-win` (guilda, ranking e inspeção) e aos painéis `.rp-player`/`.coins` (personagem e caçada). As três primeiras posições do ranking ganham medalhões dourado, prateado e bronze; não muda a ordenação recebida do servidor. Mantém os sprites, raridades, atalhos, posição/escala da HUD e variante de toque.

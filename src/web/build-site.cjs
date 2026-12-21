@@ -51,7 +51,7 @@ module.exports = ({ template, parts, soundBank, read, editorFrame, editorEngine 
   let html = template.replace(/(?:<style[^>]*>[\s\S]*?<\/style>\s*)+/g, block => {
     const css = [...block.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1].trim()).join('\n')
     // Só na versão web. Mantém avisos de licença e comentários entre seletores.
-    const webCSS = css.replace(/^[ \t]*\/\*(?![!*]|[^\n]*license)[^*\n]*\*\/[ \t]*$/gim, '').replace(/^[ \t]+/gm, '').replace(/\n{2,}/g, '\n')
+    const webCSS = css.replace(/^[ \t]*\/\*(?![!*]|[^\n]*license)[^*\n]*\*\/[ \t]*$/gim, '').replace(/^[ \t]+/gm, '').replace(/\n{2,}/g, '\n').replace(/([{};])[ \t]*\n/g, '$1')
     return '<link rel="stylesheet" href="' + publish('css', split(webCSS, true), 'estilo') + '">'
   })
   html = html.replace(/<script ([^>]*)>__RUPTERYA_BLOCK_(\d+)__<\/script>/g, (_, attributes, id) => {
