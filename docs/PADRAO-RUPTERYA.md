@@ -74,12 +74,13 @@ Os efeitos seguem o material e a forma. Faça uma sombra passar pelo cajado, um 
 - `update` cuida da simulação e `render` desenha. Baseie tempos em `dt` ou `worldTime`. Para a aba oculta, verifique `Fundo` em `game.js`, sincronização e retomada. Teste Alt+Tab, reconexão, perda de foco e duplicação de recompensas. Progresso em segundo plano e imagem capturada pelo OBS são verificações distintas. Uma aba oculta pode parar de desenhar.
 - O servidor valida o que afeta economia e combate. Siga a operação do cliente em [world-online.js](../src/web/world-online.js) até a função SQL, a revisão retornada e a atualização da ficha. Em mudanças de catálogo, confira o gerador e os dados resultantes. Preserve a compatibilidade com personagens existentes.
 - O **F4** separa monstros locais de teste e mudanças persistentes. Em **Criar itens na mochila**, a busca e os filtros levam a **+ Mochila**. O catálogo oferece itens básicos sem Premium, de 1 a 100 unidades por pedido. [dev-item.sql](../src/web/servidor/dev-item.sql) valida as duas contas Dev autorizadas, a sessão e o próprio personagem ativo. Preserve capacidade do lote inteiro e encaixes via `guardar`. Teste recusa para conta comum, outro personagem, quantidade inválida e falta de espaço. Se faltar confirmação, confira a mochila antes de repetir.
+- **Dois bancos.** As prévias e o computador usam o banco de teste; mudança de banco vai primeiro para ele (`montagem.rodar` de [montar-teste.sql](../src/web/servidor/montar-teste.sql)) e só com aprovação para a produção. Erros do navegador e o botão **Bug** chegam em `rp_pixel_private.relatos` ([relatos.js](../src/web/relatos.js), [relatos.sql](../src/web/servidor/relatos.sql)). O editor F2 aparece no endereço oficial só para a conta do dono.
 - Teste alterações de banco com dados descartáveis. Registre migração e reversão. A publicação do cliente não executa SQL. Uma autorização antiga para uma operação específica não autoriza ampliar acesso nem apagar dados.
 
 <a id="comparacao"></a>
 ## Comparar a versão anterior e a nova
 
-Os testes abaixo usam simuladores ou banco local. Servir `dist` manualmente pode conectar ao Supabase compartilhado, inclusive na prévia da Vercel. Evite contas reais nos ensaios.
+Os testes abaixo usam simuladores ou banco local. Servir `dist` manualmente e a prévia da Vercel conectam ao banco de teste (`rupteryagame-teste`, com o selo "BANCO DE TESTE" na tela); só os endereços oficiais de [banco.json](../src/web/banco.json) usam a produção. Evite contas reais nos ensaios.
 
 Com Node.js 20 ou superior, comece na raiz. A instalação das dependências de teste e do Chromium só é necessária quando faltarem.
 

@@ -7,7 +7,7 @@ Se começar nesta pasta, leia as [instruções da raiz](../../AGENTS.md), o [pad
 - Trabalhe nos fontes de `src/web`. O build gera `dist/index.html` para o site dividido e `dist/completo.html` para a exportação. Preserve a ordem dos blocos, os recursos em uso, o formato de exportação e o editor F2. Confira a versão publicada antes de integrar, pois a cópia local pode estar atrás da Vercel.
 - Para janelas, consulte `oficina.css`. Para a mochila, siga `armory.js` → `drawPaper` e `inventario.js` → `animarHeroi`. Use a aparência ativa e `Armory.meuPoder()`. Preserve o ajuste das barras e o modo de toque.
 - Antes de alterar VFX, leia o [guia de efeitos](assets/VFX%20Effects/README.md). Reutilize a biblioteca particular do projeto. Se faltar, importe o pacote autorizado com o script documentado. Evite recriar efeitos existentes. Deixe credenciais, sessões, dados de contas, originais privados e pacotes sem licença de redistribuição fora do repositório público.
-- Preserve os dados do Supabase. A prévia e o cliente local comum podem acessar o mesmo banco da produção. Use os testes isolados para experimentar. Operações DEV persistentes dependem da autorização no servidor e só atingem o herói da própria conta.
+- Preserve os dados do Supabase. A prévia da Vercel e o cliente servido no computador usam o banco de teste ([banco.json](banco.json)); só os endereços oficiais do jogo usam o banco de produção. Mudança de banco vai primeiro para o de teste ([servidor/montar-teste.sql](servidor/montar-teste.sql)). Use os testes isolados para experimentar. Operações DEV persistentes dependem da autorização no servidor e só atingem o herói da própria conta.
 
 ## Como conferir
 

@@ -22,6 +22,7 @@ const DevMenu=(()=>{
   if(checked!==id)return
   allowed=ok
   if(btn)btn.hidden=!ok
+  editor()
   if(!ok){if(win)Armory.hide(win);clear()}
  }
  function button(){
@@ -29,8 +30,11 @@ const DevMenu=(()=>{
   const edit=document.getElementById('rp-edit-map');if(!edit)return
   btn=document.createElement('button');btn.className='small';btn.id='rp-dev-menu';btn.hidden=!allowed
   btn.title='Menu DEV · Monstros, nível e itens (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
-  btn.onclick=toggle;edit.after(btn)
+  btn.onclick=toggle;edit.after(btn);editor()
  }
+ // Editor de mapas (F2): no endereço oficial do jogo só a conta do dono vê; nas prévias e no computador, todos.
+ function editor(){const edit=document.getElementById('rp-edit-map');if(edit)edit.hidden=!(allowed||!window.RPBanco?.producao)}
+ window.RPEditorLiberado=()=>allowed||!window.RPBanco?.producao
  // ---------- onde aparece ----------
  function spot(z,ahead){
   // Caminho livre até a casa, sem água, portais, área segura nem outra criatura.

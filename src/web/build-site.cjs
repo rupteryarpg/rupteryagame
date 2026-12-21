@@ -64,7 +64,9 @@ module.exports = ({ template, parts, soundBank, read, editorFrame, editorEngine 
     return '<script defer src="' + code(name, text) + '"></script>'
   })
   html = split(html).replace(/<img ([^>]*src="a\/)/g, '<img loading="lazy" decoding="async" $1')
-  const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https://kbyxdrogqqskjpmlxrgl.supabase.co; font-src 'self' data:; frame-src 'self' about:; base-uri 'self'; form-action 'self'"
+  // Os dois bancos (banco.json): o jogo escolhe pelo endereço em world-online.js.
+  const bancos = Object.values(JSON.parse(read('banco.json'))).map(b => b.url).join(' ')
+  const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' ${bancos}; font-src 'self' data:; frame-src 'self' about:; base-uri 'self'; form-action 'self'`
   html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)/, (_, a, b) => a + csp + b)
 
   const version = crypto.createHash('sha256').update(html).digest('hex').slice(0, 12)

@@ -19,5 +19,5 @@ Responda em português do Brasil. Rupterya é um MMORPG 2D de navegador, visto d
 
 - Trabalhe em `src/web`. Execute `npm test`. Para interface, rode também `npm run test:navegador`. Para regras do jogo, execute `npm run test:servidor`.
 - Atualize o mapa ao mover código ou criar sistemas. Registre no padrão as decisões novas aprovadas que substituem as antigas. Distinga propostas daquilo que já está no jogo.
-- Use uma branch de trabalho. Confira a origem do deploy ativo e compare qualquer divergência com o Git. Apresente a prévia da Vercel para aprovação antes de integrar na `main` ou promover a produção. Trate alterações no banco compartilhado separadamente.
+- Use uma branch de trabalho. Confira a origem do deploy ativo e compare qualquer divergência com o Git. Apresente a prévia da Vercel para aprovação antes de integrar na `main` ou promover a produção. Trate alterações no banco separadamente: aplique primeiro no banco de teste (usado pelas prévias) e só com aprovação na produção.
 - Ao entregar, indique o que mudou, o que foi verificado, a versão ou branch, onde conferir e qualquer limite que ainda exista.
