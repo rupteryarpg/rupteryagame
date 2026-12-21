@@ -61,13 +61,16 @@ html body.rp-moba .topright button:hover:not(:disabled){border-color:var(--hud-o
 body.rp-touch #rp-party-pop,body.rp-touch #rp-party-toast{top:44px}
 
 /* HUD de RPG numa peça só (computador): retrato, vida, mana, XP, habilidades e consumíveis D e F.
-   A borda de cima é uma faixa de tijolo do próprio jogo (gerada em hud-rpg.js a partir do tileset das ruínas). */
+   A moldura tem uma silhueta escalonada. */
 html body.rp-moba.rp-hud-uma .rp-player{left:50%;right:auto;bottom:6px;transform:translateX(-50%);width:auto;max-width:calc(100vw - 24px);z-index:7;
  grid-template-columns:62px auto;grid-template-rows:auto auto auto auto auto;gap:2px 10px;padding:13px 12px 6px 9px;border-radius:6px 6px 4px 4px}
-html body.rp-moba.rp-hud-uma .rp-player:before{content:'';position:absolute;left:10px;right:10px;top:-6px;height:12px;border:1px solid var(--hud-ouro);border-radius:2px;
- background:var(--rp-tijolo,linear-gradient(#5a4a37,#3a2e22)) 0 -1px/192px 18px repeat-x;image-rendering:pixelated;box-shadow:inset 0 1px 0 #ffffff26,inset 0 -2px 0 #0007,0 2px 0 #0008}
-html body.rp-moba.rp-hud-uma .rp-player:after{content:'';position:absolute;left:50%;top:-10px;width:16px;height:16px;transform:translateX(-50%) rotate(45deg);border:2px solid var(--hud-ouro-claro);
- background:radial-gradient(circle,#ffe7a8 0 2px,#c18a3c 3px,#5b3e1d 70%);box-shadow:0 0 0 2px #2b2116,0 2px 4px #000a}
+/* A couraça externa e o miolo têm recortes escalonados; nunca recortam os controles. */
+html body.rp-moba.rp-hud-uma .rp-player:before,html body.rp-moba.rp-hud-uma .rp-player:after{
+ content:'';position:absolute;z-index:-1;pointer-events:none;
+ clip-path:polygon(0 22%,2% 22%,2% 11%,5% 11%,5% 5%,18% 5%,20% 0,80% 0,82% 5%,95% 5%,95% 11%,98% 11%,98% 22%,100% 22%,100% 78%,98% 78%,98% 86%,95% 86%,91% 100%,9% 100%,5% 86%,2% 86%,2% 78%,0 78%)
+}
+html body.rp-moba.rp-hud-uma .rp-player:before{inset:-6px -10px -5px;background:linear-gradient(165deg,#ffe1a0,#886137 28%,#d9b16d 51%,#553721 76%,#bf9556)}
+html body.rp-moba.rp-hud-uma .rp-player:after{inset:-2px -6px -1px;background:var(--of-chapa,linear-gradient(#25372c,#101e18))}
 html body.rp-moba.rp-hud-uma .rp-avatar{grid-column:1;grid-row:1/5;width:60px;height:60px;align-self:center}
 html body.rp-moba.rp-hud-uma .rp-lvl{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);min-width:20px;padding:2px 4px 1px;border:2px solid var(--hud-ouro-claro);border-radius:12px;
  background:linear-gradient(#2a3d31,#0e1714);color:#fff1c8;font:14px/1 Jersey,monospace;text-align:center;text-shadow:0 1px 0 #000;box-shadow:0 0 0 1px #2b2116;z-index:3;pointer-events:none}

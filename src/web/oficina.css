@@ -400,7 +400,11 @@ html body .gd-win .gd-linha>em{flex:none;min-width:36px;font:20px/1 Jersey,monos
 html body .gd-win .gd-linha:nth-child(1)>em{background:#b88735;border-color:#f6d382;color:#fff5cf}
 html body .gd-win .gd-linha:nth-child(2)>em{background:#626e80;border-color:#c0c9d2;color:#fff}
 html body .gd-win .gd-linha:nth-child(3)>em{background:#805039;border-color:#cf996b;color:#fff0ce}
-html body.rp-moba.rp-hud-uma .rp-player:before{background:var(--of-placa);border-radius:0}
+html body.rp-moba.rp-hud-uma .rp-player{background:none;border-image:none;border-color:transparent;box-shadow:none;isolation:isolate}
+html body.rp-moba.rp-hud-uma .rp-player .rp-avatar{border:4px solid #b99560;border-image:none;border-radius:50%;background:radial-gradient(circle,#344657,#0d121e 76%);box-shadow:0 0 0 2px #151019,0 0 0 5px #715335,inset 0 0 0 2px #17151b}
+html body.rp-moba.rp-hud-uma .rp-player .rp-avatar canvas{border-radius:50%}
+html body.rp-moba.rp-hud-uma .rp-player .player-line{justify-content:center}
+html body.rp-moba.rp-hud-uma .rp-player .player-line b{min-width:94px;text-align:center;translate:0 -7px}
 html body.rp-moba .rp-player .player-line b,html body.rp-moba .coins::before{background:var(--of-placa);border:2px solid #9c784b;border-image:none;padding:3px 8px}
 html body.rp-moba .rp-player .skill .key{background:#202b3a;border:1px solid #a78353;border-image:none;padding:2px 4px}
 html body.rp-moba .coins>span{background:#101521;border:1px solid #575c69;border-image:none;padding:4px 5px}

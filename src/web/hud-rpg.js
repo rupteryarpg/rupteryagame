@@ -109,15 +109,5 @@ createSkills=function(){build();desenhado='';tick()};
 updateUI=function(){ui();tick()};
 new MutationObserver(()=>layout()).observe(body,{attributes:true,attributeFilter:['class']});
 if(P()&&pronto())tick();else layout();
-// Faixa de tijolo do jogo para a borda de cima da HUD (mesmo tijolo das placas), escurecida e com uma linha de luz.
-function tijolo(){
- let t=null;try{t=ruinsArt.tiles}catch{}
- if(!t?.complete||!t.naturalWidth)return setTimeout(tijolo,500);
- const c=document.createElement('canvas');c.width=128;c.height=12;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
- g.drawImage(t,0,352,128,12,0,0,128,12);g.globalCompositeOperation='multiply';g.fillStyle='#8a7a64';g.fillRect(0,0,128,12);
- g.globalCompositeOperation='source-over';g.fillStyle='#e9dfae55';g.fillRect(0,0,128,1);
- body.style.setProperty('--rp-tijolo','url('+c.toDataURL()+')')
-}
-tijolo();
 window.RPConsumiveis={slots:()=>slots.slice(),usar};
 })();
