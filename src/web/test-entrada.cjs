@@ -80,7 +80,7 @@ const server=http.createServer((q,r)=>{
  await wait('#gate-access')
  console.log('OK login desde o primeiro quadro, recarga e acesso direto')
  let fundo=''
- for(const [width,height] of [[390,844],[844,390],[1366,768]]){
+ for(const [width,height] of [[390,844],[320,568],[768,1024],[568,320],[844,390],[1366,768],[1920,1080]]){
   await p.setViewportSize({width,height})
   const scene=await p.evaluate(async()=>{
    const dialog=document.querySelector('#gate-access'),title=dialog.querySelector('.gate-title'),card=dialog.querySelector('.gate-card')
@@ -88,12 +88,26 @@ const server=http.createServer((q,r)=>{
    const fontes=await Promise.all(imagens.map(async css=>{
     const img=new Image();img.src=css.slice(5,-2);await img.decode();return img.src
    }))
-   const area=card.getBoundingClientRect()
-   return {bg:fontes[0],fits:dialog.scrollWidth===dialog.clientWidth&&area.top>=title.getBoundingClientRect().bottom&&area.bottom<=innerHeight}
+   const area=card.getBoundingClientRect(),logo=title.getBoundingClientRect()
+   const centrado=r=>Math.abs(r.left+r.width/2-innerWidth/2)<1
+   return {
+    bg:fontes[0],centro:centrado(logo)&&centrado(area),
+    altura:Math.abs(area.top+area.height/2-innerHeight/2),
+    fits:dialog.scrollWidth===dialog.clientWidth&&logo.top>=0&&area.top>=logo.bottom&&area.bottom<=innerHeight
+   }
   })
   assert(scene.fits,'Janela de login fora da tela em '+width+' × '+height)
-  if(width===390)fundo=scene.bg
-  else assert.notEqual(scene.bg,fundo)
+  assert(scene.centro,'O painel e o logo devem permanecer no eixo da caverna em '+width+' × '+height)
+  if(width<height){
+   if(!fundo)fundo=scene.bg
+   assert.equal(scene.bg,fundo)
+  }else{
+   assert.notEqual(scene.bg,fundo)
+   assert(scene.altura<height*0.03,'O login deve ocupar o centro da passagem')
+  }
+  await click('#rp-register')
+  assert(await p.locator('.gate-card').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'Cadastro fora da tela em '+width+' × '+height)
+  await click('#rp-register')
  }
  await click('#gate-eye');assert.equal(await p.getAttribute('#rp-pass','type'),'text')
  await click('#gate-close');await p.waitForSelector('#gate-access',{state:'hidden'})

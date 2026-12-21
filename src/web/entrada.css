@@ -155,107 +155,159 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 
 #rp-cover button:disabled{opacity:.65;cursor:wait}
 #rp-cover #gate-load{text-align:center}
-/* A conta ocupa a tela toda. A moldura estica sem distorcer as cantoneiras. */
-#rp-cover #gate-access{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:#faf1df;background:#071224 url(arte/entrada/caverna.webp) left top/100% auto no-repeat;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-#gate-access::backdrop{background:#060c17}
-#gate-access .gate-cavern{min-height:100%;display:flex;flex-direction:column;align-items:center;padding:4dvh max(2vw,env(safe-area-inset-right)) max(12dvh,env(safe-area-inset-bottom)) min(69vw,96vw - 345px);gap:12px}
-#gate-access .gate-title{width:min(30vw,57dvh,810px);aspect-ratio:3/1;background:url(arte/entrada/rupterya.webp) center/contain no-repeat;filter:drop-shadow(0 3px 1px #140b06) drop-shadow(0 4px 8px #000b);flex:none}
-#gate-access .gate-card{margin-top:auto;width:clamp(337px,26vw,440px);max-width:100%;border:21px solid transparent;border-image:url(arte/entrada/ardosia.webp) 49 fill/21px;background:#3a3a3b;box-shadow:0 2px 2px 2px #07090ddd,0 14px 32px #02040ba8;color:#f7f1e6;font:600 15px/1.2 Tahoma,Arial,sans-serif;text-shadow:1px 1px 2px #000;padding:0 6px 5px;flex:none}
-#gate-access .gate-card h2{outline:none;display:flex;align-items:center;gap:13px;text-align:center;justify-content:center;margin:-4px 0 19px;font:bold 24px/1.25 Georgia,'Times New Roman',serif;color:#ffe7ae;letter-spacing:.01em;text-shadow:1px 2px 1px #140d09}
-#gate-access .gate-card h2:before,#gate-access .gate-card h2:after{content:"";height:2px;flex:1;background:linear-gradient(90deg,transparent,#c59e5d);box-shadow:0 1px #19191a}
-#gate-access .gate-card h2:after{transform:rotate(180deg)}
-#gate-access #rp-login{display:grid;grid-template-columns:max(25%,74px) minmax(0,1fr);gap:12px 6px;align-items:center}
+/* O arco da caverna marca o eixo da janela. Só uma pintura é baixada por orientação. */
+#rp-cover #gate-access{
+  position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
+  margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  background:#040915 url(arte/entrada/caverna.webp) center 40%/var(--largura) auto no-repeat;
+  color:#fff0ce;--largura:clamp(100vw,177.7dvh,110vw);--logo:min(32vw,56svh,540px);--respiro:clamp(8px,1.75svh,22px);
+  --folga:max(8px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+  --rebaixo:0px;--moldura:28px;--titulo:Georgia,'Times New Roman',serif
+}
+#gate-access::backdrop{background:#040915}
+#gate-access .gate-cavern{
+  display:flex;flex-direction:column;align-items:center;height:100%;
+  padding:var(--folga) max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
+  background:none
+}
+/* Os espaços acima e abaixo do painel equilibram o letreiro sem fixar a altura do formulário. */
+#gate-access .gate-cavern:before,#gate-access .gate-cavern:after{content:"";flex:1 1 0px}
+#gate-access .gate-cavern:before{flex-basis:var(--rebaixo)}
+#gate-access .gate-cavern:after{flex-basis:max(0px,var(--logo) / 3 + var(--respiro) - var(--rebaixo))}
+#gate-access .gate-title{
+  width:var(--logo);aspect-ratio:3/1;flex:none;margin-bottom:var(--respiro);
+  background:url(arte/entrada/rupterya.webp) center/contain no-repeat;
+  filter:drop-shadow(0 3px 1px #0b0503) drop-shadow(0 6px 10px #010512)
+}
+#gate-access .gate-card{
+  flex:none;width:clamp(350px,29vw,454px);max-width:100%;padding:0 6px;
+  border:var(--moldura) solid transparent;border-image:url(arte/entrada/ardosia.webp) 78 fill;
+  background:#0a1121;box-shadow:0 0 0 1px #080706,0 7px 18px #01020ccb,0 18px 54px #01030dc0;
+  font:16px/1.25 Arial,sans-serif;text-shadow:0 1px 2px #000
+}
+#gate-access .gate-card h2{
+  outline:none;display:flex;align-items:center;gap:14px;justify-content:center;
+  margin:-5px 0 19px;color:#ffe6aa;letter-spacing:.02em;
+  font:bold clamp(23px,1.8vw,29px)/1.2 var(--titulo);text-shadow:0 2px 2px #0a0202
+}
+#gate-access .gate-card h2:before,#gate-access .gate-card h2:after{
+  content:"";flex:1;height:8px;background:linear-gradient(90deg,transparent,#ecc06d);
+  clip-path:polygon(0 42%,calc(100% - 8px) 42%,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,calc(100% - 8px) 58%,0 58%)
+}
+#gate-access .gate-card h2:after{transform:scaleX(-1)}
+#gate-access #rp-login{display:grid;grid-template-columns:24% minmax(0,1fr);align-items:center;gap:13px 6px}
+#gate-access #rp-login label{font:600 17px/1.15 var(--titulo);color:#f6dfb2}
 #gate-access #gate-repeat{display:contents}
 #gate-access .gate-password{position:relative;display:block}
-#gate-access input{font:16px/1.1 Arial,sans-serif;display:block;width:100%;min-width:0;height:38px;border:1px solid;border-color:#131416 #77736a #737372 #171619;background:#202124;box-shadow:inset 1px 2px 4px #090808b0,0 -1px 0 #212123;color:#fff9eb;border-radius:1px;padding:0 10px;caret-color:#ffd883}
-#gate-access input:focus{border-color:#d5af6d;outline:1px solid #1c1611;outline-offset:0;box-shadow:inset 1px 2px 4px #08080c,0 0 5px #dfad4940}
-#gate-access input::placeholder{color:#bdbabc;font-size:14px}
-#gate-access #rp-pass{padding-right:41px}
-#gate-access #gate-eye{position:absolute;inset:2px 2px 2px auto;width:38px;color:#bab5aa}
+#gate-access input{
+  display:block;width:100%;min-width:0;height:43px;padding:0 11px;font:16px/1.15 Arial,sans-serif;
+  color:#fff6de;caret-color:#ffce68;background:#060b16;border-radius:2px;
+  border:1px solid #846338;box-shadow:inset 1px 3px 6px #02040a,0 1px #ecd09233,0 -1px #030517
+}
+#gate-access input:focus{outline:0;border-color:#f8cb79;box-shadow:inset 1px 3px 6px #02040a,0 0 7px #deb25855}
+#gate-access input:autofill{-webkit-text-fill-color:#fff6de;box-shadow:inset 0 0 0 100px #111d30}
+#gate-access input::placeholder{color:#c3c5cc;font-size:14px}
+#gate-access #rp-pass{padding-right:42px}
+#gate-access #gate-eye{position:absolute;inset:1px 1px 1px auto;width:40px;color:#d4b680}
 #gate-access #gate-eye svg{shape-rendering:auto}
-#gate-access #gate-eye:hover,#gate-access #gate-eye[aria-pressed=true]{color:#ffda85}
+#gate-access #gate-eye:hover,#gate-access #gate-eye[aria-pressed=true]{color:#ffdc89}
 #gate-access #gate-eye:focus-visible{outline-offset:-3px}
 #gate-access .gate-signup,#gate-access .gate-controls,#gate-access #gate-msg{grid-column:1/-1}
-#gate-access .gate-signup{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;margin-top:1px}
-#gate-access .gate-controls{display:flex;gap:12px;justify-content:flex-end;margin-top:4px;padding-top:17px;border-top:1px solid #171718;box-shadow:inset 0 1px #ffffff35}
-#gate-access .gate-controls button,#gate-access #rp-register{font:600 15px/1.1 Tahoma,Arial,sans-serif;min-height:37px;min-width:104px;padding:6px 14px;border:1px solid #171518;box-shadow:inset 1px 1px #95928b,inset -1px -1px #292728,inset 0 -3px #0002,0 1px 1px #0007;background:linear-gradient(#606060,#414142);text-shadow:1px 1px 1px #000;color:#fff8ea}
-#gate-access #rp-register{min-height:33px;font-size:14px}
-#gate-access #gate-submit{color:#2e1908;text-shadow:0 1px #ffefa39c;background:linear-gradient(#f8d78a,#e7b25f 50%,#d69a48 51%,#dda453);box-shadow:inset 1px 1px #fff1b4,inset -1px -1px #835122,inset 0 -3px #9b5e3b77,0 1px 1px #0006;min-width:114px}
-#gate-access button:hover:enabled{filter:brightness(1.18)}
+#gate-access .gate-controls{display:grid;grid-template-columns:1.24fr 1fr;gap:12px;margin-top:6px}
+#gate-access .gate-controls button{
+  min-width:0;min-height:44px;padding:6px 5px;font:bold 18px/1.13 var(--titulo);
+  border:1px solid #b38b50;box-shadow:inset 0 0 0 2px #0f1526,inset 0 0 0 3px #74819a66,0 2px 3px #000b;
+  background:linear-gradient(#33415a,#1d2a41 49%,#172238 51%,#23314a);color:#ffedc9;text-shadow:0 2px 2px #000
+}
+#gate-access #gate-submit{
+  background:linear-gradient(#ffebae,#f5c76b 48%,#e9aa4d 52%,#d78e36 91%,#965425);
+  color:#301708;text-shadow:0 1px #fff1baad;border-color:#f4bc61;
+  box-shadow:inset 0 0 0 2px #905622,inset 0 0 0 3px #fff3baaa,0 2px 3px #000b
+}
+#gate-access #gate-submit:disabled{font-size:14px}
+#gate-access .gate-signup{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 5px;
+  min-height:36px;margin-bottom:-9px;font-size:14px;color:#dededc
+}
+#gate-access #rp-register{font:bold 16px/1.15 var(--titulo);color:#ffce74;min-height:36px;padding:0 3px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ba8a46}
+#gate-access button:hover:enabled{filter:brightness(1.17)}
 #gate-access button:active:enabled{transform:translateY(1px);filter:brightness(.94)}
-#gate-access #gate-msg{font:600 14px/1.3 Arial,sans-serif;color:#ffb39e}
+#gate-access #gate-msg{font:600 14px/1.3 Arial,sans-serif;color:#ffb39e;overflow-wrap:anywhere}
 #gate-access #gate-msg.gate-ok{color:#b7eac2}
 #gate-access #gate-msg:empty{display:none}
-@media(min-aspect-ratio:6/5) and (min-height:800px){
- #gate-access .gate-card{margin-bottom:clamp(0px,28dvh - 224px,16dvh)}
-}
-@media(aspect-ratio < 6/5){
- #rp-cover #gate-access{--y:clamp(max(-29vw,17dvh - 43vw),48dvh - 68vw - 135px,0px);background-image:url(arte/entrada/retrato.webp);background-position:center var(--y)}
- #gate-access .gate-title{width:min(86vw,49dvh)}
- #gate-access .gate-cavern{background:linear-gradient(transparent calc(153vw + var(--y)),#071224 calc(177vw + var(--y)));padding:3dvh 12px max(4dvh,env(safe-area-inset-bottom))}
- #gate-access .gate-card{width:410px}
-}
-@media(max-width:470px){
- #gate-access .gate-card{border-width:17px;border-image-width:17px;padding:0 3px 6px}
- #gate-access .gate-signup{font-size:13px}
- #gate-access .gate-card h2{font-size:22px;margin:1px 0 15px}
- #gate-access #rp-login{grid-template-columns:max(24%,65px) minmax(0,1fr);gap:11px 4px}
- #gate-access .gate-controls{gap:10px;padding-top:14px}
- #gate-access .gate-controls button{flex:1;min-width:0;min-height:41px;padding:5px}
- #gate-access #rp-register{min-width:0;padding:6px 10px}
- #gate-access #gate-repeat label{font-size:13px;overflow-wrap:normal}
-}
-@media(max-height:660px){
- #gate-access .gate-cavern{padding-top:2dvh;padding-bottom:max(4dvh,env(safe-area-inset-bottom))}
- #gate-access .gate-card{font-size:14px}
- #gate-access #rp-login{row-gap:8px}
- #gate-access .gate-controls{padding-top:12px;margin-top:2px}
- #gate-access .gate-card h2{margin:0 0 11px}
-}
-@media(max-height:500px) and (min-aspect-ratio:6/5){
- #gate-access .gate-cavern{padding:6px max(2vw,env(safe-area-inset-right)) 12px min(66vw,96vw - 278px);gap:4px}
- #gate-access .gate-card{width:clamp(278px,33vw,346px);border-width:15px;border-image-width:15px;padding:0 4px 3px}
- #gate-access .gate-title{width:min(30vw,56dvh)}
- #gate-access .gate-card h2{font-size:19px;margin:0 0 9px}
- #gate-access input{height:33px}
- #gate-access #rp-login{row-gap:7px}
- #gate-access .gate-controls{padding-top:9px}
- #gate-access .gate-controls button,#gate-access #rp-register{min-height:31px}
-}
-@media(min-aspect-ratio:6/5) and (max-aspect-ratio:16/9){
- #rp-cover #gate-access{background-size:min(117%,178dvh) auto}
- #gate-access .gate-cavern{background:linear-gradient(transparent 58vw,#071224 65.75vw)}
-}
+/* As bordas da pintura se perdem na sombra em proporções diferentes do pôster. */
 @media(min-aspect-ratio:16/9){
- #rp-cover #gate-access{background-size:min(100vw,198dvh) auto;background-position:left 27%}
- #gate-access .gate-cavern{background:linear-gradient(to right,transparent 170dvh,#071224 197.9dvh)}
+ #rp-cover #gate-access{--largura:min(100vw,212dvh);background-position:50% 10%}
 }
-@media(min-aspect-ratio:6/5) and (max-aspect-ratio:3/2){
- #gate-access .gate-cavern{padding-top:2dvh;padding-bottom:6dvh}
- #gate-access .gate-title{width:28vw;align-self:flex-end}
+@media(min-aspect-ratio:212/100){
+ #gate-access .gate-cavern{background:linear-gradient(to right,#040915,transparent 6%,transparent 94%,#040915) center/var(--largura) 100% no-repeat}
 }
-@media(max-width:900px) and (min-aspect-ratio:6/5){
- #gate-access .gate-cavern{padding-inline-start:clamp(96vw - 285px,58vw,96vw - 224px);gap:7px}
- #gate-access .gate-card{width:clamp(224px,40vw,285px);border-width:13px;border-image-width:13px;padding:0 3px 3px}
- #gate-access #rp-login{grid-template-columns:60px minmax(0,1fr);column-gap:4px;font-size:13px}
- #gate-access .gate-controls{gap:6px}
- #gate-access .gate-controls button{flex:1;min-width:0;font-size:14px;padding:5px}
- #gate-access .gate-signup,#gate-access #rp-register{font-size:12px}
- #gate-access #rp-register{min-width:0;padding:4px 7px;white-space:nowrap}
+@media(min-aspect-ratio:6/5) and (max-aspect-ratio:162/100){
+ #gate-access .gate-cavern{
+   --sobra:max(0px,100dvh - 61.9vw);
+   background:linear-gradient(#040915 calc(var(--sobra)*.4),transparent calc(var(--sobra)*.4 + 7vw),
+     transparent calc(100% - var(--sobra)*.6 - 8vw),#040915 calc(100% - var(--sobra)*.6))
+ }
 }
-@media(max-height:410px) and (min-aspect-ratio:3/2) and (max-width:900px){
- #rp-cover #gate-access:has(#gate-repeat:not([hidden])){background-size:82vw auto;background-position:top left}
- #gate-access .gate-cavern:has(#gate-repeat:not([hidden])){background:linear-gradient(to right,transparent 64vw,#071224 82vw),linear-gradient(transparent 40vw,#071224 46vw)}
+/* A pintura vertical reúne os heróis sobre o arco. O letreiro e a janela ficam no eixo central. */
+@media(aspect-ratio < 6/5){
+ #rp-cover #gate-access{
+   --vertical:url(arte/entrada/retrato.webp);
+   background-image:var(--vertical);background-size:100% auto;background-position:center top;
+   --logo:min(78vw,40svh,450px);--rebaixo:clamp(40px,7svh,115px);--respiro:1.25svh;
+   isolation:isolate
+ }
+ #gate-access .gate-cavern:before{min-height:min(43vw,31svh)}
+ #gate-access .gate-card{width:min(88vw,408px)}
 }
-@media(max-height:350px) and (min-aspect-ratio:6/5){
- #gate-access .gate-cavern{padding-bottom:4px}
- #gate-access .gate-card h2{margin-bottom:4px}
- #gate-access #rp-login{row-gap:4px}
- #gate-access .gate-controls{padding-top:5px}
+/* Em celulares muito altos prolonga-se a passagem escura entre os heróis e a escada. */
+@media(aspect-ratio < 9/16){
+ #rp-cover #gate-access:before{
+   content:"";position:fixed;inset:auto 0 0;z-index:-1;height:42dvh;pointer-events:none;
+   background:#040915 var(--vertical) center bottom/100% auto no-repeat;
+   mask-image:linear-gradient(transparent,#000 46%)
+ }
 }
-@media(max-height:700px) and (max-width:470px) and (orientation:portrait){
- #rp-cover #gate-access{--y:clamp(-25vw,60dvh - 54vw - 250px,0px)}
- #gate-access .gate-cavern{padding-block:1.5dvh max(8px,env(safe-area-inset-bottom))}
- #gate-access .gate-title{align-self:flex-end;margin-right:3vw;width:min(65vw,41dvh)}
- #gate-access .gate-controls{padding-top:8px;margin-top:0}
+@media(max-width:640px),(max-height:620px){
+ #rp-cover #gate-access{--moldura:22px}
+ #gate-access .gate-card{padding:0 2px}
+ #gate-access .gate-card h2{font-size:22px;margin:-1px 0 14px}
+ #gate-access #rp-login{gap:10px 5px}
+ #gate-access #rp-login label{font-size:16px}
+ #gate-access #gate-repeat label{font-size:14px}
+ #gate-access .gate-signup{margin-bottom:-7px;font-size:13px}
+ #gate-access #rp-register{font-size:15px}
+ #gate-access .gate-controls{gap:9px;margin-top:4px}
+ #gate-access .gate-controls button{font-size:17px}
+}
+@media(max-width:360px){
+ #gate-access .gate-card{width:100%}
+ #gate-access .gate-signup{font-size:12px}
+}
+@media(min-aspect-ratio:6/5) and (max-width:1000px){
+ #gate-access .gate-card{width:clamp(235px,35vw,340px)}
+}
+@media(max-height:530px) and (min-aspect-ratio:6/5){
+ #rp-cover #gate-access{--logo:min(30vw,55svh);--moldura:17px;--respiro:4px}
+ #gate-access .gate-card h2{margin:-2px 0 8px;font-size:20px}
+ #gate-access .gate-signup{font-size:12px;margin:-3px 0 -7px}
+ #gate-access #rp-register{font-size:14px}
+ #gate-access #rp-login{gap:7px 4px}
+ #gate-access #rp-login label{font-size:14px}
+ #gate-access input{height:35px}
+ #gate-access .gate-controls{gap:8px;margin-top:2px}
+ #gate-access .gate-controls button{min-height:36px;font-size:16px}
+ #gate-access #gate-submit:disabled{font-size:12px}
+}
+@media(max-width:705px) and (min-aspect-ratio:6/5){
+ #rp-cover #gate-access{--moldura:14px;--largura:min(111vw,209dvh)}
+ #gate-access .gate-card{padding-inline:1px}
+ #gate-access .gate-signup{font-size:11px;column-gap:2px}
+ #gate-access #rp-register{font-size:13px}
+ #gate-access #gate-repeat label{font-size:12px}
+ #gate-access .gate-controls button{font-size:15px}
+}
+@media(max-height:365px) and (min-aspect-ratio:6/5){
+ #rp-cover #gate-access{--logo:min(28vw,44svh)}
+ #gate-access .gate-cavern:has(#gate-repeat:not([hidden])){--logo:110px}
 }
