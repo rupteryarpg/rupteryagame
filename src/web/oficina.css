@@ -424,4 +424,4 @@ html body.rp-moba.rp-touch .coins>span{padding:2px 3px;border-width:1px}
 html body :is(#sl-room,.gd-win) [data-fechar]{--luz:#f18b6e;--meio:#af4d42;--base:#913735;--pe:#4e1c24}
 html body #sl-room #sl-solo:disabled{--luz:#505362;--meio:#353747;--base:#2f313f;--pe:#1c1d29;--letra:#a1a3b1;--let-sombra:#1e1a20}
 html body .gd-win .gd-linha>em{font:700 14px/1.2 system-ui,sans-serif;text-align:center}
-html body.rp-moba:not(.rp-touch) #rp-pvp-hit{transform:translateY(-32px)}
+html body.rp-moba:not(.rp-touch) #rp-pvp-hit{transform:translate(-185px,-32px)}
