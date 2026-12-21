@@ -89,7 +89,7 @@ Nas origens, imagens e sons continuam em base64 dentro dos `.js` e `.json`. O bu
 ## Publicação
 
 1. Trabalhe em um branch. A Vercel cria um endereço de prévia.
-2. Confira a prévia. Ela usa o **mesmo banco** da produção.
+2. Confira a prévia. Ela usa o **banco de teste** (projeto Supabase `rupteryagame-teste`, com contas próprias e o selo "BANCO DE TESTE" no canto da tela). Só os endereços oficiais de [banco.json](src/web/banco.json) (`producao.hosts`) usam o banco de produção; a escolha está no começo de [world-online.js](src/web/world-online.js).
 3. Só então junte na `main`, que publica em produção.
 
-Mudança de banco vai em `src/web/servidor/`, com teste local e arquivo para desfazer.
+Mudança de banco vai em `src/web/servidor/`, com teste local e arquivo para desfazer. Aplique primeiro no banco de teste: depois de enviar o commit ao GitHub, rode no projeto de teste `select montagem.rodar('<arquivo>.sql','<commit>');`. Para montar um banco de teste do zero, rode [servidor/montar-teste.sql](src/web/servidor/montar-teste.sql) e depois `select montagem.montar('<commit>');` (nunca na produção). Só então, com aprovação, aplique na produção.

@@ -15,6 +15,7 @@ function collectParts(){
 const known=new Set(OL.floors.flatMap(a=>[...a.kinds,...a.spawns.map(x=>x[1])]));
 const original=Array.from(known).filter(id=>MOB_TYPES[id]&&RAW[id]&&!MOB_TYPES[id].passive);
 function enter(){
+ if(!(window.RPEditorLiberado?.()??false))return;
  if(!ready||!kit||!p||p.dead||editing||!$('rp-lobby')?.hidden||$('ra-box')?.open)return;
  if(mapOpen)toggleMap(false);
  if(paused||document.body.classList.contains('kit-open')){notify('Feche o painel para editar o mapa.');return}
@@ -124,7 +125,7 @@ window.RPMaps={get editing(){return editing},check,resume,exportAll,problem,
 }
 openBtn.onclick=enter;
 window.addEventListener('keydown',e=>{
- if(e.key==='F2'){
+ if(e.key==='F2'&&window.RPEditorLiberado?.()){
   e.preventDefault();e.stopImmediatePropagation();
   if(!e.repeat&&!editing)enter()
  }

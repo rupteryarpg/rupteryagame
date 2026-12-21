@@ -340,7 +340,7 @@ if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.d
 // Em monitores de 120/144 Hz, o teto evita simular e desenhar mais do que o necessário.
 const FRAME=1000/75;
 let loopErrors=0;
-function loop(t){requestAnimationFrame(loop);if(t-last<FRAME-1.5)return;try{turn(t)}catch(e){if(loopErrors++<5)console.error('Quadro ignorado',e)}}
+function loop(t){requestAnimationFrame(loop);if(t-last<FRAME-1.5)return;try{turn(t)}catch(e){if(loopErrors++<5){console.error('Quadro ignorado',e);if(typeof RPRelato!=='undefined')RPRelato.erro(e,'quadro')}}}
 function turn(t){let dt=Math.min(.12,Math.max(0,(t-last)/1000));last=t;if(ready&&!paused&&!window.RPMaps?.editing&&!document.body.hasAttribute('data-cover')){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);window.RPSom?.combat?.tick();updateCamera(dt);if(!document.hidden)render()}}
 // Jogo em segundo plano. Com a aba escondida o navegador para o requestAnimationFrame e segura os temporizadores da página,
 // e o auto farm ficava parado. Um Worker (tique.js, um arquivo do site) continua marcando o tempo a cada 50 ms e o jogo segue simulando,
@@ -350,7 +350,7 @@ const Fundo=window.rpFundo=(()=>{
  function passo(){
   if(!document.hidden)return;
   const agora=performance.now(),n=Math.min(40,Math.floor((agora-last)/50));
-  for(let i=0;i<n;i++){try{turn(last+50)}catch(e){if(loopErrors++<5)console.error('Quadro ignorado',e)}}
+  for(let i=0;i<n;i++){try{turn(last+50)}catch(e){if(loopErrors++<5){console.error('Quadro ignorado',e);if(typeof RPRelato!=='undefined')RPRelato.erro(e,'quadro')}}}
   if(n>=40)last=agora;
   if(fila.length){const due=fila.filter(e=>agora>=e.t);fila=fila.filter(e=>agora<e.t);for(const e of due)try{e.fn()}catch(err){console.error(err)}}
  }

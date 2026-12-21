@@ -49,7 +49,13 @@ function cue(o,c,now){
  window.RPClassFX?.cast(g.k,{id:o.class_id,ref:o,x:o.rx,y:o.ry,flip:m?m.x<o.rx:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},m)
 }
 
-const URL='https://kbyxdrogqqskjpmlxrgl.supabase.co',KEY="sb_publishable_VLhB4nn_-bN_CQxlWDsj3w_gbM5ic1n";
+// Banco: a produção só atende os endereços oficiais do jogo (banco.json → producao.hosts). Prévias da Vercel, o
+// computador e os testes usam o banco de TESTE (projeto rupteryagame-teste), com contas próprias.
+const BANCOS=/* @json banco.json */null,PRODUCAO=BANCOS.producao.hosts.includes(location.hostname),BANCO=PRODUCAO?BANCOS.producao:BANCOS.teste;
+const URL=BANCO.url,KEY=BANCO.chave;window.RPBanco={producao:PRODUCAO};
+if(!PRODUCAO){const selo=()=>{if(document.getElementById('rp-banco-teste'))return;const d=document.createElement('div');d.id='rp-banco-teste';d.textContent='BANCO DE TESTE';
+ d.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99999;pointer-events:none;font:700 10px system-ui;letter-spacing:.08em;color:#1b1206;background:#f2b84b;border:1px solid #6b4a12;border-radius:3px;padding:2px 6px;opacity:.85';document.body.appendChild(d)};
+ document.body?selo():addEventListener('DOMContentLoaded',selo,{once:true})}
 const $id=id=>document.getElementById(id);
 let session=null,online=false,busy=false,peers=new Map(),self=null,chosen=null,serial=0,refreshing=null;
 const storage='rp-pixel-online-session-v1';
@@ -714,4 +720,5 @@ pulse();display();
 // @include party-ui.js
 // @include guilda.js
 // @include gvg.js
+// @include relatos.js
 // @include minimapa.js

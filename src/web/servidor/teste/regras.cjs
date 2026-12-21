@@ -174,6 +174,17 @@ caso('hunt: monstro volta em 30 s e não tem coleira',async()=>{
  // Longe de quem envia, não.
  await u.sync({poses:[[d[0],u.x-32*40,u.y,null,false]]});assert.equal((await mob(d[0])).x,u.x-32)
 })
+caso('relatos: erro e bug só com login, com limite e sem repetir erro',async()=>{
+ const u=await entrar(),rel=(op,payload)=>u.rpc('rp_relato',{op,payload}),n=async()=>+(await b.sql(`select count(*) n from ${P}relatos where user_id=$1`,[u.id]))[0].n
+ assert.equal((await rel('bug',{texto:'o prêmio não apareceu',onde:{x:1,y:2},versao:'abc'})).ok,true);assert.equal(await n(),1)
+ const [r]=await b.sql(`select heroi,tipo,versao,onde from ${P}relatos where user_id=$1`,[u.id]);assert.deepEqual([r.heroi,r.tipo,r.versao,r.onde.x],['glad','bug','abc',1])
+ assert.equal((await rel('erro',{texto:'x is undefined'})).ok,true);assert.equal((await rel('erro',{texto:'x is undefined'})).repetido,true);assert.equal(await n(),2)
+ assert.equal((await rel('outro',{texto:'oi'})).erro,'invalido');assert.equal((await rel('bug',{texto:'  '})).erro,'invalido')
+ for(let i=0;i<18;i++)await rel('erro',{texto:'erro '+i});assert.equal((await rel('bug',{texto:'mais um'})).erro,'limite');assert.equal(await n(),20)
+ // Sem login, não entra; e ninguém lê a tabela pelo navegador.
+ await assert.rejects(b.db.transaction(async tx=>{await tx.exec('set local role anon');await tx.query(`select public.rp_relato('bug','{"texto":"oi"}'::jsonb)`)}))
+ await assert.rejects(b.db.transaction(async tx=>{await tx.exec('set local role authenticated');await tx.query(`select * from ${P}relatos`)}))
+})
 caso('loja cobra, confere vila, nível e espaço; equipamento acima do nível 20 não é vendido',async()=>{
  const u=await entrar('glad',{gold:100})
  let r=await u.jogo('comprar',{item:'espada-da-vigilia',preco:0});assert(r.ok);assert.equal(r.heroi.gold,80)
