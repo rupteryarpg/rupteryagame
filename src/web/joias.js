@@ -33,34 +33,21 @@ const RPJoias=window.RPJoias=(()=>{
     sellGold:C.venda[tier-1],autoSell:false,premium:false,setId:null,dropSource:null,price:0,kit:true,joia:{tipo,tier}})
   }
  }
- // Ícone em pixel art (grade 16×16 em blocos de 2 px, contorno escuro, como os ícones dos Ecos): lapidação em diamante para ataque,
- // octógono para defesa; o grau aumenta a pedra e o III ganha brilho.
- const icones=new Map();
- const hex=c=>[1,3,5].map(n=>parseInt(c.slice(n,n+2),16)),rgb=a=>'rgb('+a.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')+')';
- const mistura=(c,alvo,f)=>rgb(hex(c).map((v,n)=>v+(alvo[n]-v)*f));
- function desenho(j){
-  const r=[3,4,5,6][j.tier-1],pal={o:'#181720',c:j.t.cor,l:mistura(j.t.cor,[255,255,255],.5),d:mistura(j.t.cor,[0,0,0],.45),w:'#fffaf0'};
-  const dentro=(x,y)=>j.t.lado==='ataque'?Math.abs(x)+Math.abs(y)<=r+.5&&y>=-Math.ceil(r*.6):Math.abs(x)<=r&&Math.abs(y)<=r&&Math.abs(x)+Math.abs(y)<=r*1.45;
-  const g=[];
-  for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){
-   if(!dentro(x,y)){if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>dentro(x+a,y+b)))g.push([x,y,'o']);continue}
-   g.push([x,y,y<-r*.3?'l':x<0?'c':x>0?'d':y<r*.3?'c':'d'])
-  }
-  g.push([-1,-Math.ceil(r*.6)+ (j.t.lado==='ataque'?0:1),'w']);
-  // Grande: um brilho; Perfeita: dois brilhos e contorno dourado.
-  const brilho=(cx,cy)=>{for(const [x,y] of [[cx,cy+1],[cx+1,cy],[cx,cy-1],[cx-1,cy]])g.push([x,y,'l']);g.push([cx,cy,'w'])};
-  if(j.tier===3)brilho(r+1,-r-1);
-  if(j.tier===4){brilho(6,-6);brilho(-6,5);for(const q of g)if(q[2]==='o')q[2]='g';pal.g='#b8862a'}
-  return {g,pal}
- }
+ // Ordem fixa da arte, independente da ordem do catálogo. Cada família ocupa quatro casas do atlas.
+ const familiasGemas=Object.freeze({
+  'fisico':0,'impacto':1,'fogo':2,'gelo':3,'sagrado':4,'sombrio':5,'critico':6,'velocidade':7,'roubo':8,
+  'res-fisica':9,'res-fogo':10,'res-gelo':11,'res-sagrado':12,'res-sombrio':13,'res-veneno':14,'res-natureza':15
+ });
  function icone(out,i){
-  const j=ler(i.id);if(!j)return out;
-  if(!icones.has(i.id)){
-   const cv=document.createElement('canvas'),ctx=cv.getContext('2d');cv.width=cv.height=32;
-   const {g,pal}=desenho(j);for(const [x,y,k] of g){ctx.fillStyle=pal[k];ctx.fillRect(16+x*2-1,16+y*2-1,2,2)}
-   icones.set(i.id,'url('+cv.toDataURL()+')')
+  const j=ler(i.id);if(!j||!Object.hasOwn(familiasGemas,j.tipo))return out;
+  const linha=familiasGemas[j.tipo],casa=linha*4+j.tier-1;
+  out.classList.add('kt-gema');
+  out.style.setProperty('--gema-pos',(-32*(casa%8))+'px '+(-32*Math.floor(casa/8))+'px');
+  if(j.tier===4){
+   out.classList.add('kt-perfeita');
+   out.style.setProperty('--gema-y',(-32*linha)+'px');
+   out.style.setProperty('--gema-atraso',(-80*((9*linha)%40))+'ms');
   }
-  out.style.backgroundImage=icones.get(i.id);out.style.backgroundSize='32px 32px';out.style.backgroundPosition='center';out.style.backgroundRepeat='no-repeat';
   return out
  }
  // O que o servidor mandou para a peça (pela marca dela). Peça sem marca ou sem linha: sem encaixes.

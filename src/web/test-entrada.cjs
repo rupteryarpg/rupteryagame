@@ -38,6 +38,7 @@ const server=http.createServer((q,r)=>{
   if(q==='/auth/v1/logout'){sequence.push('logout');return r.fulfill({status:204})}
   if(q.endsWith('rp_pixel_party'))return reply({members:[]})
   if(q.endsWith('rp_town_houses'))return reply({houses:[]})
+  if(q.endsWith('rp_gvg')&&body.op==='status')return reply({aberta:false,partida:null})
   if(!q.endsWith('rp_jogo')){errors.push(q);return r.abort()}
   const {op,payload:row}=body
   sequence.push(op)
@@ -57,6 +58,34 @@ const server=http.createServer((q,r)=>{
  const login=async()=>{await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','verificar');await p.press('#rp-pass','Enter');await wait('#rp-lobby');assert.deepEqual(await state(),[true,false,true,false,false])}
  try{
  await load()
+
+ // Os ícones do Arsenal também são usados no Ferreiro e na mochila.
+ for(const motion of ['no-preference','reduce']){
+  await p.emulateMedia({reducedMotion:motion})
+  const report=await p.evaluate(async()=>{
+   const root=document.createElement('div'),urls=new Set(),casas=new Set(),linhas=new Set()
+   root.style.cssText='position:fixed;visibility:hidden;pointer-events:none'
+   document.body.append(root)
+   try{
+    const gemas=Armory.entries.filter(i=>i.joia),reduzir=matchMedia('(prefers-reduced-motion:reduce)').matches
+    const nodes=gemas.map(i=>root.appendChild(Armory.icon(i)))
+    for(const [k,node] of nodes.entries()){
+     const estilo=getComputedStyle(node),animada=gemas[k].joia.tier===4&&!reduzir
+     if((estilo.animationName==='kt-raio-gema')!==animada)throw Error(gemas[k].id)
+     if(animada)linhas.add(estilo.backgroundPositionY)
+     else casas.add(estilo.backgroundPosition)
+     urls.add(estilo.backgroundImage.slice(5,-2))
+    }
+    const tamanhos=await Promise.all([...urls].map(async url=>{
+     const img=new Image();img.src=url;await img.decode();return img.width+'x'+img.height
+    }))
+    return [gemas.length,casas.size,linhas.size,tamanhos.sort()]
+   }finally{root.remove()}
+  })
+  assert.deepEqual(report,motion==='reduce'?[64,64,0,['256x256']]:[64,48,16,['1280x512','256x256']])
+ }
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ console.log('OK 64 gemas, 16 linhas de raio e movimento reduzido')
  assert.deepEqual(await state(),[false,true,false,false,false])
  assert.equal(await p.locator('#rp-login').count(),1)
  await p.keyboard.press('F2');await p.keyboard.press('q')
@@ -69,7 +98,7 @@ const server=http.createServer((q,r)=>{
   assert.equal(await p.locator('#gate-skills article').count(),4)
   assert(!/NaN|undefined/.test(await p.textContent('#gate-sheet')))
  }
- assert.equal(await p.locator('#gate-roster button').count(),9)
+ assert.equal(await p.locator('#gate-roster button').count(),10)
  await click('.gate-brand');await p.waitForFunction(()=>document.querySelector('.gate-scroll').scrollTop===0)
  assert.equal(sequence.length,0)
  await click('.gate-login')
@@ -83,7 +112,7 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(sequence,['auth','signup'])
  await login()
  assert.deepEqual(sequence,['auth','signup','auth','load'])
- console.log('OK 9 fichas, F2, 36 habilidades, senha inválida, cadastro, confirmação de e-mail e login')
+ console.log('OK 10 fichas, F2, 40 habilidades, senha inválida, cadastro, confirmação de e-mail e login')
  await click('#rp-lobby-play');await wait('#rp-name-input');assert.equal(await p.isVisible('#rp-login'),false)
  await click('#rp-switch');await wait('#gate-access');assert.equal(sequence.at(-1),'logout')
  await login();await click('#rp-lobby-play');await wait('#rp-name-input')
