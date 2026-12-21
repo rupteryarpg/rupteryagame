@@ -38,6 +38,7 @@ const server=http.createServer((q,r)=>{
   if(q==='/auth/v1/logout'){sequence.push('logout');return r.fulfill({status:204})}
   if(q.endsWith('rp_pixel_party'))return reply({members:[]})
   if(q.endsWith('rp_town_houses'))return reply({houses:[]})
+  if(q.endsWith('rp_gvg')&&body.op==='status')return reply({aberta:false,partida:null})
   if(!q.endsWith('rp_jogo')){errors.push(q);return r.abort()}
   const {op,payload:row}=body
   sequence.push(op)
@@ -51,12 +52,81 @@ const server=http.createServer((q,r)=>{
  })
  const click=selector=>p.click(selector),wait=selector=>p.waitForSelector(selector,{timeout:7000})
  const msg=()=>p.textContent('#gate-msg')
- const load=async()=>{await p.goto(url,{timeout:30000});await p.waitForSelector('#gate-submit:enabled',{state:'attached',timeout:16000})}
+ const load=async(hash='')=>{await p.goto(url+hash,{timeout:30000});await p.waitForSelector('#gate-submit:enabled',{state:'attached',timeout:16000})}
  const state=()=>p.evaluate(()=>[document.querySelector('#rp-cover').hidden,document.querySelector('#rp-lobby').hidden,RPWorld.hasSession(),RPWorld.live(),document.querySelector('#gate-access').open])
- const logout=async()=>{await wait('body[data-cover]');assert.deepEqual(await state(),[false,true,false,false,false]);assert(!(await p.evaluate(k=>localStorage.getItem(k),key)))}
+ const logout=async()=>{await wait('body[data-cover]');await wait('#gate-access');assert.deepEqual(await state(),[false,true,false,false,true]);assert(!(await p.evaluate(k=>localStorage.getItem(k),key)))}
  const login=async()=>{await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','verificar');await p.press('#rp-pass','Enter');await wait('#rp-lobby');assert.deepEqual(await state(),[true,false,true,false,false])}
  try{
+ // Antes do primeiro script, tanto a raiz como o endereço direto devem exibir o login.
+ for(const [width,height,hash] of [[390,844,''],[1366,768,'#login']]){
+  const cold=await b.newPage({viewport:{width,height},javaScriptEnabled:false})
+  try{
+   await cold.goto(url+hash,{waitUntil:'domcontentloaded'})
+   assert(await cold.isVisible('#gate-access[open] #rp-login'))
+   assert(await cold.isHidden('#gate-guide'))
+   assert.equal(await cold.locator('#gate-world').count(),0)
+   assert(await cold.isDisabled('#gate-submit'))
+   assert((await cold.locator('#gate-access').evaluate(e=>getComputedStyle(e).backgroundImage)).includes('.webp'))
+  }finally{await cold.close()}
+ }
  await load()
+ await wait('#gate-access')
+ await p.reload({waitUntil:'domcontentloaded'})
+ await wait('#gate-submit:enabled')
+ assert(await p.isHidden('#gate-guide'))
+ await click('#gate-close')
+ await wait('.gate-login')
+ await load('#login')
+ await wait('#gate-access')
+ console.log('OK login desde o primeiro quadro, recarga e acesso direto')
+ let fundo=''
+ for(const [width,height] of [[390,844],[844,390],[1366,768]]){
+  await p.setViewportSize({width,height})
+  const scene=await p.evaluate(async()=>{
+   const dialog=document.querySelector('#gate-access'),title=dialog.querySelector('.gate-title'),card=dialog.querySelector('.gate-card')
+   const imagens=[getComputedStyle(dialog).backgroundImage,getComputedStyle(title).backgroundImage,getComputedStyle(card).borderImageSource]
+   const fontes=await Promise.all(imagens.map(async css=>{
+    const img=new Image();img.src=css.slice(5,-2);await img.decode();return img.src
+   }))
+   const area=card.getBoundingClientRect()
+   return {bg:fontes[0],fits:dialog.scrollWidth===dialog.clientWidth&&area.top>=title.getBoundingClientRect().bottom&&area.bottom<=innerHeight}
+  })
+  assert(scene.fits,'Janela de login fora da tela em '+width+' × '+height)
+  if(width===390)fundo=scene.bg
+  else assert.notEqual(scene.bg,fundo)
+ }
+ await click('#gate-eye');assert.equal(await p.getAttribute('#rp-pass','type'),'text')
+ await click('#gate-close');await p.waitForSelector('#gate-access',{state:'hidden'})
+ await p.waitForFunction(()=>location.hash===''&&document.querySelector('#rp-pass').type==='password')
+ console.log('OK acesso direto, arte do login, retrato, paisagem e cancelamento')
+
+ // Os ícones do Arsenal também são usados no Ferreiro e na mochila.
+ for(const motion of ['no-preference','reduce']){
+  await p.emulateMedia({reducedMotion:motion})
+  const report=await p.evaluate(async()=>{
+   const root=document.createElement('div'),urls=new Set(),casas=new Set(),linhas=new Set()
+   root.style.cssText='position:fixed;visibility:hidden;pointer-events:none'
+   document.body.append(root)
+   try{
+    const gemas=Armory.entries.filter(i=>i.joia),reduzir=matchMedia('(prefers-reduced-motion:reduce)').matches
+    const nodes=gemas.map(i=>root.appendChild(Armory.icon(i)))
+    for(const [k,node] of nodes.entries()){
+     const estilo=getComputedStyle(node),animada=gemas[k].joia.tier===4&&!reduzir
+     if((estilo.animationName==='kt-raio-gema')!==animada)throw Error(gemas[k].id)
+     if(animada)linhas.add(estilo.backgroundPositionY)
+     else casas.add(estilo.backgroundPosition)
+     urls.add(estilo.backgroundImage.slice(5,-2))
+    }
+    const tamanhos=await Promise.all([...urls].map(async url=>{
+     const img=new Image();img.src=url;await img.decode();return img.width+'x'+img.height
+    }))
+    return [gemas.length,casas.size,linhas.size,tamanhos.sort()]
+   }finally{root.remove()}
+  })
+  assert.deepEqual(report,motion==='reduce'?[64,64,0,['256x256']]:[64,48,16,['1280x512','256x256']])
+ }
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ console.log('OK 64 gemas, 16 linhas de raio e movimento reduzido')
  assert.deepEqual(await state(),[false,true,false,false,false])
  assert.equal(await p.locator('#rp-login').count(),1)
  await p.keyboard.press('F2');await p.keyboard.press('q')
@@ -69,8 +139,8 @@ const server=http.createServer((q,r)=>{
   assert.equal(await p.locator('#gate-skills article').count(),4)
   assert(!/NaN|undefined/.test(await p.textContent('#gate-sheet')))
  }
- assert.equal(await p.locator('#gate-roster button').count(),9)
- await click('.gate-brand');await p.waitForFunction(()=>document.querySelector('.gate-scroll').scrollTop===0)
+ assert.equal(await p.locator('#gate-roster button').count(),10)
+ await click('.gate-brand');await wait('#gate-access');await click('#gate-close');await wait('.gate-login')
  assert.equal(sequence.length,0)
  await click('.gate-login')
  await p.fill('#rp-email','teste@example.com');await p.fill('#rp-pass','incorreta');await click('#gate-submit')
@@ -83,7 +153,7 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(sequence,['auth','signup'])
  await login()
  assert.deepEqual(sequence,['auth','signup','auth','load'])
- console.log('OK 9 fichas, F2, 36 habilidades, senha inválida, cadastro, confirmação de e-mail e login')
+ console.log('OK 10 fichas, F2, 40 habilidades, senha inválida, cadastro, confirmação de e-mail e login')
  await click('#rp-lobby-play');await wait('#rp-name-input');assert.equal(await p.isVisible('#rp-login'),false)
  await click('#rp-switch');await wait('#gate-access');assert.equal(sequence.at(-1),'logout')
  await login();await click('#rp-lobby-play');await wait('#rp-name-input')
@@ -100,11 +170,11 @@ const server=http.createServer((q,r)=>{
  await wait('#rp-logout');await click('#rp-logout');await logout()
  assert(!sequence.includes('save')&&sequence.includes('leave'))
  console.log('OK saída e salvamento')
- await click('#inicio [data-enter]');await login();await click('#rp-lobby-back');await logout()
+ await login();await click('#rp-lobby-back');await logout()
  profile={characters:{mage:{level:12,nick:'Visitante'}},last:'mage',nick:'Visitante'}
  await p.evaluate(({token,key})=>localStorage.setItem(key,JSON.stringify({...token,expires_at:1})),{token,key})
- await load();await p.waitForFunction(()=>document.querySelector('.gate-login span').textContent==='Continuar')
- await click('.gate-login');await wait('#rp-lobby')
+ await load();await wait('#rp-lobby')
+ assert.equal(await p.isVisible('#gate-access'),false)
  assert.match(await p.textContent('#rp-lobby-status'),/Visitante.*12/)
  await click('#rp-lobby-play');await p.waitForFunction(()=>RPWorld.live()&&p.id==='mage'&&p.level===12)
  console.log('OK restauração de sessão, classe e nível')
@@ -112,7 +182,9 @@ const server=http.createServer((q,r)=>{
  expired=true
  await p.evaluate(({token,key})=>localStorage.setItem(key,JSON.stringify({...token,expires_at:1})),{token,key})
  await load();await wait('#gate-access');assert.match(await msg(),/terminou/)
- await p.keyboard.press('Escape');await logout()
+ await p.keyboard.press('Escape');await wait('.gate-login')
+ assert.deepEqual(await state(),[false,true,false,false,false])
+ assert(!(await p.evaluate(k=>localStorage.getItem(k),key)))
  assert.deepEqual(errors,[])
  console.log('OK expiração e retorno, nenhuma chamada real ao servidor')
  }catch(e){

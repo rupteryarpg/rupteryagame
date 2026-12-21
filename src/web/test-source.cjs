@@ -48,7 +48,8 @@ assert(!template.includes('JERSEY_DATA') && !template.includes('<!-- ENTRADA -->
 for (const id of ['rp-login', 'rp-email', 'rp-pass', 'rp-register']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'O formulário de entrada precisa de um único ' + id)
 }
-assert(parts[0][2].includes('function makeSky('), 'A abertura em pixel art precisa estar no bloco de entrada')
+assert(template.includes('<dialog id="gate-access" open') && template.includes('id="gate-guide" hidden'), 'O primeiro quadro deve mostrar a caverna')
+assert(!template.includes('id="gate-world"') && !parts[0][2].includes('function makeSky('), 'A abertura anterior voltou ao cliente')
 const restored = template.replace(/__RUPTERYA_BLOCK_(\d+)__/g, (_, i) => parts[i][2])
 assert(restored === html, 'O modelo usado pelo editor não reconstrói o jogo')
 const guide = read('MAPA-DO-PROJETO.md')

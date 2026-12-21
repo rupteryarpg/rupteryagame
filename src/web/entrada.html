@@ -1,78 +1,85 @@
 <main id="rp-cover" aria-label="Rupterya">
-  <header class="gate-top">
-    <a href="#inicio" class="gate-brand" aria-label="Rupterya · Início">
-      <svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
-        <path fill="#67392d" d="M0 5h6v2h6V4h2V2h4v2h2v3h6V5h6v7h-3v4h-4v5h-3v4h-3v3h-2v2h-2v-2h-2v-3h-3v-4H7v-5H3v-4H0z"/>
-        <path fill="#f8bd5b" d="M0 4h4v2h7v2H7v2H3V9H0zm32 0h-4v2h-7v2h4v2h4V9h3zM2 11h7v3H5v-1H2zm28 0h-7v3h4v-1h3zM6 15h4v3H8v-1H6zm20 0h-4v3h2v-1h2zM14 3h4v2h3v2h3v12h-2v3h-2v2h-2v2h-4v-2h-2v-2h-2v-3H8V7h3V5h3z"/>
-        <path fill="#fff4bb" d="M0 4h4v2H0zm28 0h4v2h-4zM14 2h4v3h3v2h3v2h-4V7h-8v2H8V7h3V5h3z"/>
-        <path fill="#12223c" d="M14 7h4v1h2v2h2v8h-2v3h-2v2h-4v-2h-2v-3h-2v-8h2V8h2z"/>
-        <path fill="#2993d2" d="M15 9h2v2h2v2h1v4h-2v2h-1v2h-2v-2h-1v-2h-2v-4h1v-2h2z"/>
-        <path fill="#59fbf4" d="M15 9h2v2h1v2h2v2h-4v4h-1v-2h-2v-4h1v-2h1z"/><path fill="white" d="M15 11h2v3h-2v2h-2v-3h2z"/>
-      </svg>
-      <span>Rupterya</span>
-    </a>
-    <nav aria-label="Menu principal">
-      <a href="#herois"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#efbb60" d="M7 1h6v2h3v2h2v11h-3v2h-3v-7h3V9h-4v5H9V9H5v2h3v7H5v-2H2V5h2V3h3z"/><path fill="#ffebaa" d="M7 3h3v4H4V5h3zm5 0h1v2h2v2h-3z"/></svg>Heróis</a>
-      <a href="#sobre"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#b67541" d="M0 4h20v13h-8v1H8v-1H0z"/><path fill="#ffe29c" d="M2 2h5v1h2v12H7v-1H2zm16 0h-5v1h-2v12h2v-1h5z"/><path fill="#b67541" d="M3 5h4v1H3zm0 3h4v1H3zm10-3h4v1h-4zm0 3h4v1h-4z"/></svg>Sobre o jogo</a>
-    </nav>
-    <div class="gate-actions">
-
-      <button class="gate-login" data-enter><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 1h9v18H9v-2h7V3H9zM7 5h2v2h2v2h2v2h-2v2H9v2H7v-3h1v-1H1V9h7V8H7z"/></svg><span>Login</span></button>
-    </div>
-  </header>
-  <div class="gate-scroll" tabindex="-1">
-    <section id="inicio" aria-label="Início">
-      <canvas id="gate-world" aria-hidden="true"></canvas>
-      <div class="gate-word">
-        <h1 aria-label="Rupterya"><canvas id="gate-logo" width="216" height="49" aria-hidden="true"></canvas></h1>
-        <p class="gate-sub">Entre o Olimpo e o Hades</p>
-        <button class="gate-gold" data-enter><svg viewBox="0 0 23 22" aria-hidden="true"><path d="M1 1h5v2h2v2h2v2h2l-4 4H6V9H4V7H2V5H1zm21 0v4h-1v2h-2v2h-2v2h-2v2h-2v2h-2v2H8v2H6v2H2v-3h2v-2h2v-2h2v-2h2v-2h2V8h2V6h2V4h2V2h2V1zM2 11h2v1h1v2H3zm6 7h2v2H8zm11-7h2v3h-2v2h-2v2h-2v2h-2v-3h2v-2h2v-2h2zm-5 2h1v2h-2v-1h1zm4 4h2v1h2v3h-4z"/></svg><span>Jogar agora</span></button>
+  <dialog id="gate-access" open aria-labelledby="gate-heading">
+    <div class="gate-cavern">
+      <div class="gate-title" role="img" aria-label="Rupterya"></div>
+      <div class="gate-card">
+        <h2 id="gate-heading" tabindex="-1" autofocus>Entrar no jogo</h2>
+        <form id="rp-login">
+          <label for="rp-email">E-mail</label>
+          <input id="rp-email" type="email" required autocomplete="username" maxlength="254" autocapitalize="none" spellcheck="false">
+          <label for="rp-pass">Senha</label>
+          <span class="gate-password">
+            <input id="rp-pass" type="password" minlength="6" required autocomplete="current-password">
+            <button id="gate-eye" type="button" aria-label="Mostrar senha" aria-pressed="false">
+              <svg width="19" height="16" viewBox="0 0 24 20" aria-hidden="true"><path d="M1 10Q12 -4 23 10Q12 24 1 10Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3.4"/></svg>
+            </button>
+          </span>
+          <div id="gate-repeat" hidden>
+            <label for="gate-confirm">Repetir senha</label>
+            <input id="gate-confirm" type="password" autocomplete="new-password" disabled>
+          </div>
+          <div class="gate-signup"><span>Ainda não tem conta?</span><button id="rp-register" type="button">Criar conta</button></div>
+          <p id="gate-msg" role="status" aria-live="polite"></p>
+          <div class="gate-controls">
+            <button type="submit" id="gate-submit" disabled>Carregando…</button>
+            <button id="gate-close" type="button">Cancelar</button>
+          </div>
+        </form>
       </div>
-      <a class="gate-down" href="#herois" aria-label="Conhecer os heróis"><svg viewBox="0 0 22 12"><path d="M1 1h4v2h4v2h4V3h4V1h4v3h-3v2h-4v2h-2v2h-2V8H8V6H4V4H1z"/></svg></a>
-    </section>
-    <section class="gate-content" id="herois" aria-labelledby="gate-heroes-title">
-      <div class="gate-inner">
-        <h2 id="gate-heroes-title">Heróis de Rupterya</h2>
-        <div id="gate-roster" role="group" aria-label="Conhecer uma classe"></div>
-        <p id="gate-load" role="status">Carregando os heróis…</p>
-        <div id="gate-sheet" hidden>
-          <article class="gate-hero">
-            <div class="gate-stage"><canvas id="gate-hero-art" width="168" height="88" aria-hidden="true"></canvas></div>
-            <h3 id="gate-name" aria-live="polite"></h3><p id="gate-role"></p>
-            <p id="gate-lore"></p>
-            <dl id="gate-stats"></dl><p id="gate-availability"></p>
-          </article>
-          <div class="gate-talents"><h3>Habilidades</h3><div id="gate-skills"></div></div>
-        </div>
-      </div>
-    </section>
-    <section class="gate-content" id="sobre" aria-labelledby="gate-about-title">
-      <div class="gate-inner">
-        <h2 id="gate-about-title">Sobre o jogo</h2>
-        <p class="gate-intro">Entre as ilhas do Olimpo e as profundezas do Hades, cada portal leva a uma nova caçada. Em Rupterya, um RPG online em pixel art, você explora esse mundo em tempo real com outros aventureiros.</p>
-        <div class="gate-journey">
-          <article><canvas width="128" height="72" aria-hidden="true"></canvas><h3>Praça da Fonte</h3><p>Comece na segurança da cidade. Visite os comerciantes, equipe seu herói e procure o responsável pela Casa de Caça. Para explorar os Arredores, siga a estrada ao sul.</p></article>
-          <article><canvas width="128" height="72" aria-hidden="true"></canvas><h3>Ilhas do Olimpo</h3><p>Enfrente harpias, centauros e sátiros entre ruínas suspensas. Suba aos Jardins do Éter ou atravesse o portal do Estige para iniciar a descida.</p></article>
-          <article><canvas width="128" height="72" aria-hidden="true"></canvas><h3>Profundezas do Hades</h3><p>Forme um grupo, atravesse as Muralhas Vivas e procure o Poço das Mil Pupilas. Guarde mana para enfrentar demônios, dragões e o Cérbero.</p></article>
-        </div>
-        <button class="gate-gold" data-enter><span>Jogar agora</span></button>
-        <a href="#inicio" class="gate-home">Voltar ao início</a>
-      </div>
-    </section>
-  </div>
-  <dialog id="gate-access" aria-labelledby="gate-heading">
-    <div class="gate-card">
-      <button id="gate-close" aria-label="Voltar à abertura" type="button">×</button>
-      <div class="gate-emblem" aria-hidden="true"></div>
-      <h2 id="gate-heading">Entrar em Rupterya</h2>
-      <form id="rp-login">
-        <label>E-mail<input id="rp-email" type="email" placeholder="seu@email.com" required autocomplete="username" maxlength="254"></label>
-        <label>Senha<span class="gate-password"><input id="rp-pass" type="password" minlength="6" required autocomplete="current-password" placeholder="Sua senha"><button id="gate-eye" type="button" aria-label="Mostrar senha" aria-pressed="false"><svg viewBox="0 0 22 16" aria-hidden="true"><path fill-rule="evenodd" d="M7 1h8v2h3v2h2v2h2v2h-2v2h-2v2h-3v2H7v-2H4v-2H2V9H0V7h2V5h2V3h3zM7 4v1H5v2H3v2h2v2h2v1h8v-1h2V9h2V7h-2V5h-2V4zM9 5h4v1h1v4h-1v1H9v-1H8V6h1z"/></svg></button></span></label>
-        <label id="gate-repeat" hidden>Confirmar senha<input id="gate-confirm" type="password" placeholder="Repita a senha" autocomplete="new-password" disabled></label>
-        <p id="gate-msg" role="status" aria-live="polite"></p>
-        <button type="submit" class="gate-gold" id="gate-submit" disabled>Carregando…</button>
-        <div class="gate-signup"><span>Ainda não tem conta?</span> <button id="rp-register" type="button">Criar conta</button></div>
-      </form>
     </div>
   </dialog>
+  <div id="gate-guide" hidden>
+    <header class="gate-top">
+      <a href="#login" class="gate-brand" aria-label="Rupterya · Entrar">
+        <svg viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+          <path fill="#67392d" d="M0 5h6v2h6V4h2V2h4v2h2v3h6V5h6v7h-3v4h-4v5h-3v4h-3v3h-2v2h-2v-2h-2v-3h-3v-4H7v-5H3v-4H0z"/>
+          <path fill="#f8bd5b" d="M0 4h4v2h7v2H7v2H3V9H0zm32 0h-4v2h-7v2h4v2h4V9h3zM2 11h7v3H5v-1H2zm28 0h-7v3h4v-1h3zM6 15h4v3H8v-1H6zm20 0h-4v3h2v-1h2zM14 3h4v2h3v2h3v12h-2v3h-2v2h-2v2h-4v-2h-2v-2h-2v-3H8V7h3V5h3z"/>
+          <path fill="#fff4bb" d="M0 4h4v2H0zm28 0h4v2h-4zM14 2h4v3h3v2h3v2h-4V7h-8v2H8V7h3V5h3z"/>
+          <path fill="#12223c" d="M14 7h4v1h2v2h2v8h-2v3h-2v2h-4v-2h-2v-3h-2v-8h2V8h2z"/>
+          <path fill="#2993d2" d="M15 9h2v2h2v2h1v4h-2v2h-1v2h-2v-2h-1v-2h-2v-4h1v-2h2z"/>
+          <path fill="#59fbf4" d="M15 9h2v2h1v2h2v2h-4v4h-1v-2h-2v-4h1v-2h1z"/><path fill="white" d="M15 11h2v3h-2v2h-2v-3h2z"/>
+        </svg>
+        <span>Rupterya</span>
+      </a>
+      <nav aria-label="Menu principal">
+        <a href="#herois"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#efbb60" d="M7 1h6v2h3v2h2v11h-3v2h-3v-7h3V9h-4v5H9V9H5v2h3v7H5v-2H2V5h2V3h3z"/><path fill="#ffebaa" d="M7 3h3v4H4V5h3zm5 0h1v2h2v2h-3z"/></svg>Heróis</a>
+        <a href="#sobre"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="#b67541" d="M0 4h20v13h-8v1H8v-1H0z"/><path fill="#ffe29c" d="M2 2h5v1h2v12H7v-1H2zm16 0h-5v1h-2v12h2v-1h5z"/><path fill="#b67541" d="M3 5h4v1H3zm0 3h4v1H3zm10-3h4v1h-4zm0 3h4v1h-4z"/></svg>Sobre o jogo</a>
+      </nav>
+      <div class="gate-actions">
+
+        <button class="gate-login" data-enter><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M9 1h9v18H9v-2h7V3H9zM7 5h2v2h2v2h2v2h-2v2H9v2H7v-3h1v-1H1V9h7V8H7z"/></svg><span>Login</span></button>
+      </div>
+    </header>
+    <div class="gate-scroll" tabindex="-1">
+      <section class="gate-content" id="herois" aria-labelledby="gate-heroes-title">
+        <div class="gate-inner">
+          <h2 id="gate-heroes-title">Heróis de Rupterya</h2>
+          <div id="gate-roster" role="group" aria-label="Conhecer uma classe"></div>
+          <p id="gate-load" role="status">Carregando os heróis…</p>
+          <div id="gate-sheet" hidden>
+            <article class="gate-hero">
+              <div class="gate-stage"><canvas id="gate-hero-art" width="168" height="88" aria-hidden="true"></canvas></div>
+              <h3 id="gate-name" aria-live="polite"></h3><p id="gate-role"></p>
+              <p id="gate-lore"></p>
+              <dl id="gate-stats"></dl><p id="gate-availability"></p>
+            </article>
+            <div class="gate-talents"><h3>Habilidades</h3><div id="gate-skills"></div></div>
+          </div>
+        </div>
+      </section>
+      <section class="gate-content" id="sobre" aria-labelledby="gate-about-title">
+        <div class="gate-inner">
+          <h2 id="gate-about-title">Sobre o jogo</h2>
+          <p class="gate-intro">Entre as ilhas do Olimpo e as profundezas do Hades, cada portal leva a uma nova caçada. Em Rupterya, um RPG online em pixel art, você explora esse mundo em tempo real com outros aventureiros.</p>
+          <div class="gate-journey">
+            <article><canvas width="128" height="72" aria-hidden="true"></canvas><h3>Praça da Fonte</h3><p>Comece na segurança da cidade. Visite os comerciantes, equipe seu herói e procure o responsável pela Casa de Caça. Para explorar os Arredores, siga a estrada ao sul.</p></article>
+            <article><canvas width="128" height="72" aria-hidden="true"></canvas><h3>Ilhas do Olimpo</h3><p>Enfrente harpias, centauros e sátiros entre ruínas suspensas. Suba aos Jardins do Éter ou atravesse o portal do Estige para iniciar a descida.</p></article>
+            <article><canvas width="128" height="72" aria-hidden="true"></canvas><h3>Profundezas do Hades</h3><p>Forme um grupo, atravesse as Muralhas Vivas e procure o Poço das Mil Pupilas. Guarde mana para enfrentar demônios, dragões e o Cérbero.</p></article>
+          </div>
+          <button class="gate-gold" data-enter><span>Jogar agora</span></button>
+          <a href="#login" class="gate-home">Voltar à entrada</a>
+        </div>
+      </section>
+    </div>
+  </div>
 </main>

@@ -35,8 +35,7 @@
     ctx.drawImage(im,f*a.w,0,a.w,an.h,Math.round(-(a.ax??a.w/2)*z),Math.round(-a.foot*z),Math.round(a.w*z),Math.round(an.h*z))
     ctx.restore()
   }
-// @include abertura-pixel.js
-  const sky=makeSky(el('gate-world'),el('gate-logo'))
+  const guide=el('gate-guide')
   const create=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e}
   const roster=el('gate-roster'),art=el('gate-hero-art'),heroes=el('herois')
   let sheetHero=null,frame=0,canSee=false,register=false,waiting=false,account=false,checking=false,booted=false
@@ -48,7 +47,7 @@
   }
   function breathe(){
     clearInterval(frame)
-    if(canSee&&!root.hidden&&!reduced.matches&&RAW[skinList(sheetHero)[0][0]]?.anims?.idle?.n>1)frame=setInterval(()=>pose(performance.now()),150)
+    if(sheetHero&&canSee&&!dialog.open&&!root.hidden&&!reduced.matches&&RAW[skinList(sheetHero)[0][0]]?.anims?.idle?.n>1)frame=setInterval(()=>pose(performance.now()),150)
     pose(0)
   }
   new IntersectionObserver(([item])=>{canSee=item.isIntersecting;breathe()}).observe(art)
@@ -107,10 +106,10 @@
   function mode(isNew) {
     register=isNew;screenMessage('');setVisible(false)
     repeat.disabled=!register;repeat.required=register;repeat.value=''
-    pwd.value='';pwd.placeholder=register?'Mínimo de 6 caracteres':'Sua senha'
+    pwd.value='';pwd.placeholder=register?'Mín. 6 caracteres':''
     pwd.autocomplete=register?'new-password':'current-password'
     el('gate-repeat').hidden=!register
-    el('gate-heading').textContent=register?'Criar conta':'Entrar em Rupterya'
+    el('gate-heading').textContent=register?'Criar conta':'Entrar no jogo'
     switcher.textContent=register?'Fazer login':'Criar conta'
     switcher.previousElementSibling.textContent=register?'Já tem uma conta?':'Ainda não tem conta?'
     update()
@@ -125,9 +124,15 @@
   }
   function enter(note=''){
     if(account){openRoster();return}
-    if(!dialog.open){mode(false);dialog.showModal()}
+    if(!dialog.open){
+      guide.hidden=true
+      mode(false)
+      dialog.showModal()
+      dialog.scrollTop=0
+      clearInterval(frame)
+    }
     if(note)screenMessage(note)
-    email.focus({preventScroll:true})
+    if(matchMedia('(pointer:fine)').matches)email.focus({preventScroll:true})
   }
   function openRoster(){
     if(!booted||!window.RPWorld?.hasSession())return
@@ -143,12 +148,12 @@
   function home(note=''){
     account=false;root.hidden=false;document.body.setAttribute('data-cover','')
     document.querySelector('.shell').inert=true
-    scroller.scrollTop=0;form.reset();mode(false)
-    sky.run();breathe()
-    if(note)enter(note)
-    else root.querySelector('.gate-login').focus({preventScroll:true})
+    scroller.scrollTop=0
+    form.reset()
+    enter(note)
   }
   function navigate(id){
+    if(id==='login'){enter();return}
     const target=el(id)
     if(!target)return
     scroller.scrollTo({top:target.offsetTop,behavior:reduced.matches?'instant':'smooth'})
@@ -159,17 +164,25 @@
   root.querySelectorAll('[data-enter]').forEach(b=>b.onclick=()=>enter())
   el('gate-close').onclick=()=>{if(!waiting)dialog.close()}
   dialog.oncancel=e=>{if(waiting)e.preventDefault()}
-  dialog.onclose=()=>{pwd.value='';repeat.value='';setVisible(false)}
+  dialog.onclose=()=>{
+    pwd.value='';repeat.value='';setVisible(false)
+    if(!root.hidden&&!dialog.open){
+      guide.hidden=false
+      breathe()
+      root.querySelector('.gate-login').focus({preventScroll:true})
+    }
+    if(location.hash==='#login')history.replaceState(history.state,'',location.pathname+location.search)
+  }
   eye.onclick=()=>setVisible(pwd.type==='password')
   switcher.onclick=()=>{mode(!register);(email.value?pwd:email).focus()}
-  dialog.onclick=e=>{if(e.target===dialog&&!waiting)dialog.close()}
+  window.addEventListener('hashchange',()=>{if(location.hash==='#login'&&!root.hidden&&!dialog.open)enter()})
   const nav=[...root.querySelectorAll('nav a')]
+  nav[0].classList.add('current')
   scroller.onscroll=()=>{
     const now=scroller.scrollTop+scroller.clientHeight*.43
     const current=now>=el('sobre').offsetTop?'#sobre':now>=heroes.offsetTop?'#herois':''
     for(const a of nav)a.classList.toggle('current',a.hash===current)
   }
-  root.querySelector('.gate-emblem').append(root.querySelector('.gate-brand svg').cloneNode(true))
   form.onsubmit=async e=>{
     e.preventDefault()
     if(waiting||!booted||checking)return
@@ -188,10 +201,13 @@
   },true)
   const shell=document.querySelector('.shell')
   shell.inert=true
+  // A caverna já está aberta no HTML. Ative o foco modal sem esperar o jogo ou a sessão.
+  dialog.removeAttribute('open')
+  dialog.showModal()
+  if(matchMedia('(pointer:fine)').matches)email.focus({preventScroll:true})
   update()
   window.RPWelcome={home,dismiss,async ready(){
     booted=true;checking=true;update()
-    sky.ready()
     try{setupGuide()}catch(e){console.error(e);el('gate-load').textContent='Não foi possível abrir o guia. Recarregue a página.'}
     try{
       const logged=await window.RPWorld.initial()
