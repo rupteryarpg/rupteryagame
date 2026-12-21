@@ -465,3 +465,5 @@ Com a aba escondida o navegador para o `requestAnimationFrame`. `Fundo` (`window
 - `oficina.css` também aplica o kit de ferro e latão a `#sl-room` (chefes e Ecos), `.gd-win` (guilda, ranking e inspeção) e aos painéis `.rp-player`/`.coins` (personagem e caçada). As três primeiras posições do ranking ganham medalhões dourado, prateado e bronze; não muda a ordenação recebida do servidor. Mantém os sprites, raridades, atalhos, posição/escala da HUD e variante de toque.
 
 - Na HUD de computador, as duas camadas decorativas em `hud-acabamento.css` formam a couraça recortada; o retrato circular e a placa do nome são estilizados em `oficina.css`. O recorte não atinge botões ou controles.
+
+- O inventário `#kt-gear` usa textura de madeira, molduras de latão do kit e um selo decorativo da ferraria no espaço livre da janela. O selo não representa um item nem recebe cliques.

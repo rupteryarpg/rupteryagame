@@ -331,15 +331,25 @@ html body #kt #kt-catalog .kt-row:nth-child(even){background:#1b2130}
 html body #kt #kt-catalog .kt-row:is(:hover,:focus-within){background:#2b3948}
 html body #kt #kt-catalog .kt-copy strong{font:400 20px/1.03 var(--of-tipo);overflow-wrap:anywhere}
 html body #kt #kt-catalog .kt-copy small{color:#c2cbd0}
-html body #kt #kt-gear .rw-content{background:var(--of-chapa);color:var(--of-papel)}
-html body #kt #kt-gear .rw-duo section,html body #kt #kt-gear #kt-detail{
- background:#171c2a;border-color:#0b0d18 #47505d #47505d #0b0d18;box-shadow:0 0 0 1px #0b0c11
+/* Inventário: lambril de nogueira, molduras de latão e selo da ferraria. */
+html body #kt #kt-gear .rw-content{
+ background:linear-gradient(90deg,#151927a8,#1c202ec4 50%,#151927a8),var(--rk-fundo) 0 0/96px 64px;
+ color:var(--of-papel)
 }
-html body #kt #kt-gear .rw-duo h3{color:var(--of-ouro);border-bottom-color:#6b5843;box-shadow:none}
+html body #kt #kt-gear .rw-content:after{content:'';flex:1;min-height:0;pointer-events:none;opacity:.75;
+ background:var(--rk-bigorna) center/40px 40px no-repeat,radial-gradient(circle,#141924 0 22px,#ad8953 23px 25px,#292430 26px 28px,#665133 29px 30px,transparent 31px),linear-gradient(90deg,transparent,#a88550,transparent) center/88% 2px no-repeat;image-rendering:pixelated
+}
+html body #kt #kt-gear .rw-duo section,html body #kt #kt-gear #kt-detail{
+ background:linear-gradient(160deg,#212938ef,#111522ec),var(--rk-fundo) 0 0/96px 64px;
+ border:4px solid transparent;border-image:var(--rk-moldura-fina) 4/4px round;flex:none
+}
+html body #kt #kt-gear .rw-duo h3{color:var(--of-ouro);border-bottom-color:#8c6e46;background:var(--of-placa);box-shadow:none;padding:5px}
 html body #kt #kt-gear :is(.rw-duo h3 small,.rw-hint){color:var(--of-nevoa)}
 html body #kt #kt-gear .rw-cargo .rw-cell,html body #kt #kt-gear #kt-old .rw-cell{
- background:radial-gradient(#2e3443,#111521);border-color:#0c0e14 #495065 #495065 #0c0e14
+ background:radial-gradient(#353b45,#121620 80%)!important;
+ box-shadow:inset 2px 2px #0b0d14,inset -2px -2px #625541,inset 0 0 0 3px color-mix(in srgb,var(--rc,#242424) 45%,#242424)!important
 }
+html body #kt #kt-gear .rw-cargo .rw-empty{opacity:.82}
 @container(max-width:410px){
  html body #kt #kt-catalog nav button,html body #kt #kt-catalog #kt-families button.kt-family,
  html body #kt #kt-catalog .kt-actions button{font-size:16px;padding-inline:1px;overflow-wrap:normal}
