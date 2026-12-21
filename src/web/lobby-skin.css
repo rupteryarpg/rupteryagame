@@ -1,200 +1,241 @@
-/* Lobby (Portal dos Heróis) com a mesma cara das janelas do jogo: moldura de madeira com cantoneiras, lambril escuro,
-   faixa no cabeçalho, linhas e nichos, botões em relevo e a fonte Jersey. As imagens vêm de rpg-kit.css (arte/ui/kit.py),
-   mostradas em 2x sem suavizar. Só aparência: a montagem fica em moba.js (createRoster, choose) e o nível em RPWorld.ficha. */
-html body #rp-lobby{--lb-creme:#fbeecb;--lb-ouro:#ffd666;--lb-apagado:#b89f7d;--lb-tinta:#2a1513;--lb-fundo:#1d0f0d;
- background:#0b0706f2;color:var(--lb-creme)}
-html body #rp-lobby .rp-lobby-scene{background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--rp-class,#dfb858) 18%,#3a2418) 0%,#1c100c 46%,#070403 88%);opacity:1}
-
-/* ---------- janela ---------- */
-html body #rp-lobby .rp-lobby-window{width:min(1140px,100%);border:18px solid transparent;border-image:var(--rk-moldura) 9/18px round;border-radius:0;
- background:var(--rk-fundo) 0 0/96px 64px #24130f;box-shadow:0 22px 70px #000c;image-rendering:pixelated;padding:4px 10px 10px;gap:12px}
-html body #rp-lobby .rp-lobby-head{margin:-4px -10px 0;padding:10px 16px 14px;border:0;align-items:center;
- background:var(--rk-faixa) 0 100%/96px 32px repeat-x,#884f3b;image-rendering:pixelated}
-html body #rp-lobby .rp-lobby-head small{font:400 16px/1 Jersey,monospace;letter-spacing:3px;color:#ffe8a8;text-shadow:0 2px 0 var(--lb-tinta)}
-html body #rp-lobby .rp-lobby-head h2{font:400 clamp(32px,4vw,46px)/.95 Jersey,monospace;letter-spacing:1px;margin:4px 0 0;color:var(--lb-creme);text-shadow:0 3px 0 var(--lb-tinta),0 0 18px #0007}
-
-/* ---------- botões do kit ---------- */
-html body #rp-lobby #rp-lobby-back,html body #rp-lobby #rp-lobby-excluir,html body #rp-lobby #rp-lobby-play,html body #rp-lobby .skin-nav #rp-poses-open{
- border:12px solid transparent;border-image:var(--rk-bt-madeira) 6 fill/12px;border-radius:0;background:none;box-shadow:none;image-rendering:pixelated;
- padding:0 8px 3px;min-height:36px;box-sizing:border-box;cursor:pointer;font:400 21px/1 Jersey,monospace;letter-spacing:.5px;color:#fff3c4;text-shadow:0 2px 0 var(--lb-tinta)}
-html body #rp-lobby #rp-lobby-back:enabled:hover,html body #rp-lobby .skin-nav #rp-poses-open:hover{background:none;border-image-source:var(--rk-bt-madeira-luz)}
-html body #rp-lobby #rp-lobby-back:enabled:active,html body #rp-lobby .skin-nav #rp-poses-open:active{border-image-source:var(--rk-bt-madeira-ap)}
-html body #rp-lobby #rp-lobby-play{border-image-source:var(--rk-bt-ouro);min-height:56px;padding:0 22px 4px;font-size:30px;color:#3a2410;text-shadow:0 1px 0 #ffeeb0}
-html body #rp-lobby #rp-lobby-play:enabled:hover{border-image-source:var(--rk-bt-ouro-luz);background:none}
-html body #rp-lobby #rp-lobby-play:enabled:active{border-image-source:var(--rk-bt-ouro-ap)}
-html body #rp-lobby #rp-lobby-play:disabled{border-image-source:var(--rk-bt-off);color:#a89a8c;text-shadow:none}
-html body #rp-lobby #rp-lobby-excluir{border-image-source:var(--rk-bt-rubro);font-size:18px;color:#ffe2d6;margin-left:auto}
-html body #rp-lobby #rp-lobby-excluir:hover{border-image-source:var(--rk-bt-rubro-luz);background:none}
-html body #rp-lobby #rp-lobby-excluir[hidden]{display:none}
-
-/* ---------- grade ---------- */
-html body #rp-lobby .rp-lobby-grid{grid-template-columns:minmax(170px,232px) minmax(220px,1fr) minmax(250px,300px);gap:12px;overflow:auto;min-height:0;scrollbar-width:thin}
-
-/* ---------- lista de classes: linhas de madeira ---------- */
-html body #rp-lobby .rp-roster{gap:4px}
-html body #rp-lobby .rp-class-card{border:8px solid transparent;border-image:var(--rk-linha) 4 fill/8px;border-radius:0;background:none;box-shadow:none;
- image-rendering:pixelated;padding:0 2px;min-height:44px;gap:9px;color:var(--lb-creme);transition:filter .12s,transform .12s}
-html body #rp-lobby .rp-class-card:hover{filter:brightness(1.14)}
-html body #rp-lobby .rp-class-card b{font:400 21px/1 Jersey,monospace;letter-spacing:.3px;color:var(--lb-creme);text-shadow:0 2px 0 var(--lb-tinta)}
-html body #rp-lobby .rp-class-card small{font:11px/1.2 system-ui;color:var(--lb-apagado);margin-top:3px}
-html body #rp-lobby .rp-class-card.active{filter:brightness(1.1);box-shadow:none;outline:2px solid var(--lb-ouro);outline-offset:-3px}
-html body #rp-lobby .rp-class-card.active b{color:var(--lb-ouro)}
-html body #rp-lobby .rp-class-card.active:after{content:'';position:absolute;right:-12px;top:50%;width:9px;height:9px;margin-top:-5px;transform:rotate(45deg);
- background:var(--lb-ouro);box-shadow:0 0 0 2px var(--lb-tinta),0 0 8px var(--lb-ouro)}
-html body #rp-lobby .rp-class-card .rp-nv{margin-left:auto;flex:none;font:400 19px/1 Jersey,monospace;font-style:normal;color:var(--lb-ouro);text-shadow:0 2px 0 var(--lb-tinta);padding-right:2px}
-html body #rp-lobby .rp-class-card .rp-nv.novo{color:var(--lb-apagado);font-size:16px}
-/* retrato na casa de item, com a luz da classe atrás */
-html body #rp-lobby .rp-frame{box-sizing:border-box;width:48px;height:48px;border:8px solid transparent;border-image:var(--rk-casa) 4/8px;border-radius:0;box-shadow:none;image-rendering:pixelated;
- background:radial-gradient(circle,color-mix(in srgb,var(--rp-accent,#dfb858) 70%,#fff) 0%,var(--rp-accent,#806040) 38%,#2a1610 100%) padding-box}
-html body #rp-lobby .rp-frame:before,html body #rp-lobby .rp-frame:after{display:none}
-
-/* ---------- palco ---------- */
-html body #rp-lobby .rp-stage{border:8px solid transparent;border-image:var(--rk-nicho) 4/8px;border-radius:0;box-shadow:none;image-rendering:pixelated;
- background:radial-gradient(ellipse at 50% 56%,color-mix(in srgb,var(--rp-class,#dfb858) 26%,transparent) 0%,transparent 52%),
-  radial-gradient(ellipse at 50% 112%,#4a2c1e 0%,#2a1712 44%,var(--lb-fundo) 78%) padding-box;min-height:420px}
-html body #rp-lobby .rp-stage-glow{background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--rp-class,#dfb858) 22%,transparent) 0%,transparent 48%)}
-html body #rp-lobby .rp-stage-plinth{display:none}
-html body #rp-lobby .rp-stage-caption{min-height:112px;padding:12px 14px 12px;background:linear-gradient(transparent,#140a08e6 32%)}
-html body #rp-lobby .rp-stage-caption>span{font:400 17px/1 Jersey,monospace;letter-spacing:3px;color:var(--lb-ouro);text-shadow:0 2px 0 var(--lb-tinta)}
-html body #rp-lobby .rp-stage-caption h3{font:400 clamp(38px,4.4vw,52px)/.95 Jersey,monospace;letter-spacing:1px;margin:2px 0 4px;color:var(--lb-creme);text-shadow:0 3px 0 var(--lb-tinta),0 0 20px #000a}
-html body #rp-lobby .rp-stage-caption p{font:13px/1.4 system-ui;color:#e6d3ae;max-width:46ch;margin:0 auto}
-/* skins e animações: plaquinha de madeira acima do nome */
-html body #rp-lobby .skin-nav{gap:4px;background:none;border:0;padding:0;border-radius:0}
-html body #rp-lobby .skin-nav>button:not(#rp-poses-open),html body #rp-lobby .skin-nav button:not(#rp-poses-open){width:auto;height:auto;border:12px solid transparent;border-image:var(--rk-bt-madeira) 6 fill/12px;background:none;border-radius:0;
- min-width:36px;min-height:36px;padding:0 0 3px;font:400 22px/1 Jersey,monospace;color:#fff3c4;text-shadow:0 2px 0 var(--lb-tinta);image-rendering:pixelated}
-html body #rp-lobby .skin-nav #rp-poses-open{flex:none;font-size:19px;min-height:36px;padding:0 10px 3px}
-html body #rp-lobby #rp-poses-open strong{font:inherit;color:inherit;min-width:0}
-html body #rp-lobby #rp-poses-open strong:before{content:'▶';font-size:12px;margin-right:7px;color:var(--lb-ouro)}
-html body #rp-lobby #rp-poses-open strong[data-action]:after{color:#f1d9a6;font:12px/1.1 system-ui}
-
-/* ---------- habilidades e atributos ---------- */
-html body #rp-lobby .rp-class-skills{border:8px solid transparent;border-image:var(--rk-nicho) 4 fill/8px;border-radius:0;background:none;image-rendering:pixelated;padding:6px 8px 8px;gap:10px}
-html body #rp-lobby .rp-class-skills>small{font:400 19px/1 Jersey,monospace;letter-spacing:3px;color:var(--lb-ouro);text-shadow:0 2px 0 #0008;border-bottom:2px solid #5a3a26;padding:2px 0 7px}
-html body #rp-lobby #rp-lobby-abilities{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-html body #rp-lobby .rp-lobby-ability{border:0;background:none;padding:2px 0 0;gap:3px;color:var(--lb-apagado);font:400 15px/1 Jersey,monospace;transition:transform .12s}
-html body #rp-lobby .rp-lobby-ability:hover{transform:translateY(-2px)}
-html body #rp-lobby .rp-lobby-ability .rp-glyph{border:2px solid #120806;box-shadow:0 0 0 2px #6d423a,0 3px 0 #0009;background:#120806}
-html body #rp-lobby .rp-lobby-ability.active{background:none;color:var(--lb-ouro);transform:translateY(-2px)}
-html body #rp-lobby .rp-lobby-ability.active .rp-glyph{box-shadow:0 0 0 2px var(--lb-ouro),0 0 12px color-mix(in srgb,var(--lb-ouro) 60%,transparent),0 3px 0 #0009}
-html body #rp-lobby #rp-skill-detail{min-height:136px;border:8px solid transparent;border-image:var(--rk-linha) 4 fill/8px round;background:none;image-rendering:pixelated;
- padding:4px 6px;font:13px/1.45 system-ui;color:#f1e2c0}
-html body #rp-lobby #rp-skill-detail b{display:block;font:400 25px/1 Jersey,monospace;color:var(--lb-ouro);text-shadow:0 2px 0 var(--lb-tinta);margin-bottom:6px}
-html body #rp-lobby #rp-skill-detail p{margin:0 0 8px;min-height:0}
-html body #rp-lobby #rp-skill-detail strong{display:block;color:#a6e58a;font:700 13px system-ui;margin-bottom:4px}
-html body #rp-lobby #rp-skill-detail small{display:block;color:#9ccbe6;font-size:11px}
-html body #rp-lobby #rp-skill-detail .rp-fx-grade{gap:6px;margin:8px 0 8px}
-html body #rp-lobby #rp-skill-detail .rp-fx{background:#120806b3;border-left-width:4px;padding:5px 8px 6px}
-html body #rp-lobby #rp-skill-detail .rp-fx-r{font:400 14px/1 Jersey,monospace;letter-spacing:1px;text-transform:none}
-html body #rp-lobby #rp-skill-detail .rp-fx-v{font:400 23px/1 Jersey,monospace;color:var(--lb-creme);text-shadow:0 2px 0 var(--lb-tinta)}
-html body #rp-lobby #rp-skill-detail .rp-fx-n{font-size:10.5px;color:#d9c49d}
-html body #rp-lobby #rp-skill-detail small{color:var(--lb-apagado)}
-html body #rp-lobby #rp-skill-detail em.rp-grau-info{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed #6d423a;color:var(--lb-apagado);font-size:11px}
-/* nomes das habilidades */
-html body #rp-lobby #rp-lobby-kit{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-html body #rp-lobby #rp-lobby-kit li{display:flex;align-items:center;gap:8px;cursor:pointer;padding:3px 4px;border-bottom:1px solid #3d2418;font:400 18px/1 Jersey,monospace;color:#e9d2a4}
-html body #rp-lobby #rp-lobby-kit li:hover{color:var(--lb-creme);background:#ffffff08}
-html body #rp-lobby #rp-lobby-kit b{display:grid;place-items:center;width:22px;height:22px;flex:none;border:2px solid #120806;box-shadow:0 0 0 1px #6d423a;background:#2a1712;color:var(--lb-apagado);font:400 16px/1 Jersey,monospace}
-html body #rp-lobby #rp-lobby-kit li.active{color:var(--lb-ouro)}
-html body #rp-lobby #rp-lobby-kit li.active b{background:linear-gradient(#ffe48a,#e0a02e);color:#3a2410;box-shadow:0 0 0 1px var(--lb-ouro),0 0 8px color-mix(in srgb,var(--lb-ouro) 55%,transparent)}
-html body #rp-lobby #rp-lobby-base{gap:8px;margin-top:auto;font-size:12px;padding-top:4px}
-html body #rp-lobby #rp-lobby-base>div{display:grid;grid-template-columns:62px 1fr 64px;align-items:center;gap:8px;border:0;padding:0;color:var(--lb-apagado)}
-html body #rp-lobby #rp-lobby-base span{font:400 17px/1 Jersey,monospace;color:#e9d2a4}
-html body #rp-lobby #rp-lobby-base i{display:block;height:10px;border:2px solid #120806;box-shadow:0 0 0 1px #6d423a;image-rendering:pixelated}
-html body #rp-lobby #rp-lobby-base b{text-align:right;font:400 19px/1 Jersey,monospace;color:var(--lb-creme);text-shadow:0 2px 0 var(--lb-tinta)}
-html body #rp-lobby .rp-atr-vida{--c:linear-gradient(#ff8a7a,#d33f37 55%,#9a231f)}
-html body #rp-lobby .rp-atr-mana{--c:linear-gradient(#9cc8ff,#3f7fe0 55%,#24519c)}
-html body #rp-lobby .rp-atr-ataque{--c:linear-gradient(#ffe48a,#e8a92e 55%,#a36e18)}
-html body #rp-lobby .rp-atr-alcance{--c:linear-gradient(#b9f09a,#5db04a 55%,#33702a)}
-html body #rp-lobby #rp-lobby-base .rp-atr i{background:linear-gradient(90deg,transparent calc(var(--v)*100%),#2a1712 calc(var(--v)*100%)),var(--c)}
-
-/* ---------- rodapé ---------- */
-html body #rp-lobby .rp-lobby-foot{border-top:2px solid #5a3a26;padding-top:10px;gap:12px}
-html body #rp-lobby .rp-lobby-foot span#rp-lobby-status{display:inline-block;border:8px solid transparent;border-image:var(--rk-nicho) 4 fill/8px;image-rendering:pixelated;
- padding:2px 6px;font:400 21px/1 Jersey,monospace;color:var(--lb-creme);text-shadow:0 2px 0 #000a}
-
-/* ---------- computador com pouca altura (notebook 1366×768) ---------- */
-@media(min-width:701px) and (max-height:860px) and (min-height:521px){
- html body #rp-lobby .rp-lobby-window{gap:8px}
- html body #rp-lobby .rp-lobby-head{padding:6px 14px 10px}
- html body #rp-lobby .rp-lobby-head small{font-size:14px}
- html body #rp-lobby .rp-lobby-head h2{font-size:34px}
- html body #rp-lobby #rp-lobby-back{min-height:32px;font-size:19px}
- html body #rp-lobby .rp-roster{gap:3px}
- html body #rp-lobby .rp-class-card{min-height:34px}
- html body #rp-lobby .rp-class-card b{font-size:19px}
- html body #rp-lobby .rp-class-card small{font-size:10px;margin-top:1px}
- html body #rp-lobby .rp-frame{width:42px;height:42px}
- html body #rp-lobby .rp-stage{min-height:0}
- html body #rp-lobby .rp-stage-caption{min-height:92px;padding:8px 12px}
- html body #rp-lobby .rp-stage-caption h3{font-size:40px}
- html body #rp-lobby .rp-class-skills{gap:7px}
- html body #rp-lobby #rp-skill-detail{min-height:0}
- html body #rp-lobby #rp-skill-detail b{font-size:22px;margin-bottom:4px}
- html body #rp-lobby #rp-skill-detail p{margin-bottom:5px}
- html body #rp-lobby #rp-lobby-kit{gap:2px}
- html body #rp-lobby #rp-lobby-kit li{font-size:16px;padding:2px 4px}
- html body #rp-lobby #rp-lobby-kit b{width:19px;height:19px;font-size:14px}
- html body #rp-lobby #rp-lobby-base{gap:5px}
- html body #rp-lobby .rp-lobby-foot{padding-top:8px}
- html body #rp-lobby #rp-lobby-play{min-height:48px;font-size:26px}
+/* Portal dos Heróis. A moldura, a madeira e os botões são os das outras janelas. */
+#rp-lobby{
+ position:fixed;inset:0;z-index:1000;display:grid;place-items:center;isolation:isolate;
+ grid-template:100% / 100%;padding:clamp(4px,1.5vh,18px);background:#080713;color:#fff1c9;
+ --sol:#ffda82;--sombra:#0a0712;--zinco:#c7d0dc;
+ font:20px/1 Jersey,monospace;text-shadow:0 2px var(--sombra)
 }
-/* ---------- celular em pé ---------- */
-@media(max-width:700px) and (orientation:portrait){
- html body #rp-lobby .rp-lobby-window{border-width:12px;border-image-width:12px;padding:2px 6px 8px;gap:8px}
- html body #rp-lobby .rp-lobby-head{margin:-2px -6px 0;padding:6px 10px 10px}
- html body #rp-lobby .rp-lobby-head small{font-size:12px;letter-spacing:2px}
- html body #rp-lobby .rp-lobby-head h2{font-size:24px}
- html body #rp-lobby #rp-lobby-kit{display:none}
- html body #rp-lobby #rp-lobby-back{font-size:17px;min-height:32px}
- html body #rp-lobby .rp-class-card{flex:0 0 92px;min-height:84px;padding:0;gap:2px}
- html body #rp-lobby .rp-class-card.active{transform:translateY(-2px)}
- html body #rp-lobby .rp-class-card.active:after{top:-4px;right:-4px;margin:0}
- html body #rp-lobby .rp-class-card b{font-size:15px}
- html body #rp-lobby .rp-class-card .rp-nv{margin:0 auto;font-size:14px;padding:0}
- html body #rp-lobby .rp-class-card.active .rp-nv{padding:0}
- html body #rp-lobby .rp-stage{min-height:0;height:clamp(190px,31dvh,250px)}
- html body #rp-lobby .rp-stage-caption{min-height:64px;padding:4px 6px}
- html body #rp-lobby .rp-stage-caption>span{font-size:12px}
- html body #rp-lobby .rp-stage-caption h3{font-size:30px}
- html body #rp-lobby .rp-stage-caption p{font-size:11px}
- html body #rp-lobby #rp-skill-detail{min-height:96px;font-size:12px}
- html body #rp-lobby #rp-skill-detail b{font-size:21px}
- html body #rp-lobby #rp-lobby-base{grid-template-columns:1fr 1fr;gap:6px 10px}
- html body #rp-lobby #rp-lobby-base>div{grid-template-columns:48px 1fr 40px;gap:5px}
- html body #rp-lobby #rp-lobby-base span{font-size:15px}
- html body #rp-lobby #rp-lobby-base b{font-size:16px}
- html body #rp-lobby .rp-lobby-foot{flex-wrap:wrap}
- html body #rp-lobby #rp-lobby-play{width:100%;min-height:50px;font-size:26px}
+#rp-lobby [hidden],#rp-lobby[hidden]{display:none!important}
+.rp-lobby-scene{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse,#483344,#0e0b17e6 78%),var(--rk-fundo) center/96px 64px}
+.rp-lobby-window{
+ position:relative;display:grid;grid-template: auto minmax(0,1fr) auto/minmax(0,1fr);
+ width:min(1370px,100%,calc(144dvh + 148px));height:min(100%,898px);padding:0 10px 10px;gap:10px;
+ border:16px solid transparent;border-image:var(--rk-moldura) 9/16px round;
+ image-rendering:pixelated
 }
-/* ---------- celular deitado ---------- */
-@media(orientation:landscape) and (max-height:520px){
- html body #rp-lobby .rp-lobby-window{border-width:12px;border-image-width:12px;padding:2px 6px 6px;gap:6px}
- html body #rp-lobby .rp-lobby-head{margin:-2px -6px 0;padding:4px 10px 8px}
- html body #rp-lobby .rp-lobby-head small{font-size:11px;letter-spacing:2px}
- html body #rp-lobby .rp-lobby-head h2{font-size:24px}
- html body #rp-lobby #rp-lobby-kit{display:none}
- html body #rp-lobby #rp-lobby-back{font-size:16px;min-height:30px}
- html body #rp-lobby .rp-lobby-grid{grid-template-columns:minmax(128px,25%) minmax(150px,1fr) minmax(200px,36%);gap:6px}
- html body #rp-lobby .rp-class-card{min-height:40px;border-width:6px;border-image-width:6px;gap:5px}
- html body #rp-lobby .rp-class-card b{font-size:15px}
- html body #rp-lobby .rp-class-card small{display:none}
- html body #rp-lobby .rp-class-card .rp-nv{font-size:14px}
- html body #rp-lobby .rp-frame{width:38px;height:38px;border-width:6px;border-image-width:6px}
- html body #rp-lobby .rp-stage{min-height:200px}
- html body #rp-lobby .rp-stage-caption{min-height:58px;padding:3px 4px}
- html body #rp-lobby .rp-stage-caption>span{font-size:11px}
- html body #rp-lobby .rp-stage-caption h3{font-size:26px}
- html body #rp-lobby .rp-stage-caption p{font-size:10px}
- html body #rp-lobby .rp-class-skills{padding:3px 5px 5px;gap:5px}
- html body #rp-lobby .rp-class-skills>small{font-size:14px;padding-bottom:4px}
- html body #rp-lobby .rp-lobby-ability{font-size:12px}
- html body #rp-lobby #rp-skill-detail{min-height:60px;font-size:10px;padding:2px 4px}
- html body #rp-lobby #rp-skill-detail b{font-size:17px;margin-bottom:3px}
- html body #rp-lobby #rp-lobby-base{grid-template-columns:1fr 1fr;gap:4px 8px}
- html body #rp-lobby #rp-lobby-base>div{grid-template-columns:42px 1fr 34px;gap:4px}
- html body #rp-lobby #rp-lobby-base span{font-size:13px}
- html body #rp-lobby #rp-lobby-base b{font-size:14px}
- html body #rp-lobby #rp-lobby-base i{height:7px}
- html body #rp-lobby .rp-lobby-foot span#rp-lobby-status{font-size:16px}
- html body #rp-lobby #rp-lobby-play{min-height:40px;font-size:21px;padding:0 14px 3px}
+.rp-lobby-head,.rp-lobby-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#rp-lobby .rp-lobby-head{margin:0 -10px;padding:9px 84px 11px 16px;background:var(--of-placa)}
+.rp-lobby-head small{display:block;font:16px/1 Jersey,monospace;letter-spacing:2.5px;color:var(--sol)}
+.rp-lobby-head h2{font:clamp(28px,3vw,40px)/.96 Jersey,monospace;letter-spacing:.6px;margin:3px 0 0;text-shadow:0 3px #150d1c}
+html body #ra-button.ra-home{top:max(calc((100dvh - 898px)/2 + 32px),calc(1.5vh + 30px));right:calc(max((100vw - min(1370px,144dvh + 148px))/2,1.5vh) + 28px);font:18px/1 Jersey,monospace;padding:9px;border-radius:0;background:#202535;border:1px solid #ad8452}
+#rp-lobby :is(.rp-roster,.rp-class-skills,.rp-lobby-grid){scrollbar-width:thin;scrollbar-color:#b28b54 #11111c;overscroll-behavior:contain}
+.rp-lobby-grid{display:grid;grid-template-columns:21% minmax(0,1fr) 28%;grid-template-rows:minmax(0,1fr);min-height:0;gap:12px}
+.rp-lobby-foot{border-top:2px solid #735136;padding-top:9px}
+#rp-lobby #rp-lobby-status{color:#fce8be;padding:4px 8px;font:21px/1 Jersey,monospace;overflow-wrap:anywhere}
+html body #rp-lobby .rp-lobby-foot #rp-lobby-play{font-size:27px;padding:6px 22px 10px;min-width:184px}
+html body #rp-lobby #rp-lobby-excluir{font:18px/1 Jersey,monospace;padding:9px 12px;background:#47202a;color:#ffbca2;border:1px solid #a95740}
+html body #rp-lobby #rp-lobby-excluir:hover{background:#7c302c}
+
+/* Retratos e placas. A seleção não ultrapassa a borda da lista. */
+.rp-roster{display:grid;grid-auto-rows:minmax(58px,1fr);grid-template-columns:minmax(0,1fr);overflow:auto;gap:5px}
+.rp-class-card{
+ display:flex;position:relative;align-items:center;gap:9px;text-align:left;padding:4px 10px 4px 6px;
+ min-width:0;min-height:0;border:2px solid #0b0a12;border-radius:0;color:inherit;
+ background:linear-gradient(110deg,#383345aa,#171c2cde),var(--rk-fundo) center/96px 64px;
+ box-shadow:inset 0 0 0 1px #665449,inset 0 3px #565361,inset 0 -4px #12111e;image-rendering:pixelated
+}
+.rp-class-card span{min-width:0}
+.rp-class-card b,.rp-class-card small{display:block;text-shadow:0 2px #100d17}
+.rp-class-card b{font:clamp(18px,1.65vw,24px)/1 Jersey,monospace;letter-spacing:.3px}
+.rp-class-card small{font:12px/1.2 system-ui;color:var(--zinco);margin-top:3px}
+.rp-class-card .rp-nv{flex:none;margin-left:auto;font:19px/1 Jersey,monospace;color:var(--sol)}
+.rp-class-card .novo{font-size:17px;color:#b3b9c6}
+.rp-class-card.active{border-color:#ffd071;background:linear-gradient(105deg,#76262cde,#401d2ccb),var(--rk-fundo) 0 0/96px 64px;box-shadow:inset 0 0 0 2px #79372a,inset 0 4px #c46739,inset 0 -5px #29131d,0 2px 2px #0008}
+.rp-class-card.active b,.rp-class-card.active .novo{color:var(--sol)}
+.rp-frame{display:grid;flex:none;width:clamp(42px,6.6dvh,58px);aspect-ratio:1;border:4px solid transparent;border-image:var(--rk-casa) 4/4px;
+ background:radial-gradient(circle,var(--rp-accent),#2c1b29 73%);box-shadow:0 0 0 2px #120d1b}
+.rp-frame canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+
+/* A escada e a sombra do herói compartilham a mesma âncora mesmo ao recortar o cenário. */
+.rp-stage{
+ display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;
+ position:relative;overflow:hidden;border:5px solid transparent;border-image:var(--rk-moldura-fina) 4/5px round;
+ background:#10111a;box-shadow:0 2px #080814;min-height:0
+}
+.rp-santuario{grid-area:1/1;
+ min-height:0;position:relative;isolation:isolate;overflow:hidden;
+ background:#151727 url(arte/entrada/santuario.webp) 50% 61%/cover no-repeat;image-rendering:pixelated
+}
+#rp-stage-sprite{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center 61%;image-rendering:pixelated}
+.rp-stage-caption{grid-row:2;border-top:2px solid #875b3f;box-shadow:inset 0 2px #120e14;
+ background:linear-gradient(#171620aa,#0e0e17cb),var(--rk-fundo) top center/96px 64px;
+ text-align:center;padding:24px 14px 13px}
+.rp-stage-caption span{display:block;text-transform:uppercase;letter-spacing:2.5px;font:16px/1 Jersey,monospace;color:var(--sol)}
+.rp-stage-caption h3{margin:3px 0 5px;color:#fff0cb;font:clamp(32px,3.4vw,46px)/.94 Jersey,monospace;letter-spacing:.6px;text-shadow:0 3px #0b0911}
+.rp-stage-caption p{font:14px/1.4 system-ui;color:#ded7cb;margin:0 auto;max-width:54ch;text-wrap:balance;min-height:2.8em}
+#rp-lobby .skin-nav{display:flex;align-items:center;justify-content:center;grid-row:1;grid-column:1;place-self:end center;transform:translateY(40%);z-index:1}
+#rp-lobby .skin-nav>button:not(#rp-poses-open){color:#ffe3a3;background:#211923;border:2px solid #ad8452;width:36px;height:38px;font:30px/.9 Jersey,monospace;padding:0}
+html body #rp-lobby .skin-nav #rp-poses-open{font:19px/1 Jersey,monospace;min-height:36px;padding:4px 14px 6px}
+#rp-poses-open strong{font:inherit}
+#rp-poses-open strong:before{content:'▶';font-size:11px;margin-right:8px;color:var(--sol)}
+#rp-poses-open strong[data-action]:after{display:inline;margin-left:8px;font:15px/1 Jersey,monospace;color:#f5d69e}
+
+/* Os números da habilidade vêm de fichas(), também usada pela dica de combate. */
+.rp-class-skills{
+ display:flex;flex-direction:column;gap:10px;min-width:0;overflow-y:auto;
+ border:5px solid transparent;border-image:var(--rk-moldura-fina) 4/5px round;
+ padding:10px 12px 14px;background:linear-gradient(#10131bee,#16151add),var(--rk-fundo) 0 0/96px 64px
+}
+.rp-class-skills>*{flex:none}
+.rp-class-skills>small{display:flex;gap:9px;align-items:center;font:22px/1 Jersey,monospace;color:#f3ce86;letter-spacing:1px}
+.rp-class-skills>small:after{content:'';flex:auto;height:1px;background:#806146;box-shadow:0 1px #04020b}
+.rp-class-skills>small:last-of-type{margin-top:auto}
+#rp-lobby-abilities{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.rp-lobby-ability{display:flex;align-items:center;flex-direction:column;gap:3px;min-width:0;cursor:pointer;
+ font:16px/1 Jersey,monospace;border:0;padding:2px 0;background:none;color:#caba9c}
+.rp-lobby-ability .rp-glyph{display:block;width:min(100%,48px);height:auto;aspect-ratio:1;image-rendering:pixelated;
+ border:2px solid #0a0912;box-shadow:0 0 0 1px #957956,0 3px 0 #06060a;border-radius:50%;background:#0d080a}
+.rp-lobby-ability.active{color:var(--sol)}
+.rp-lobby-ability.active .rp-glyph{box-shadow:0 0 0 2px #ffda80,0 0 0 4px #643723}
+#rp-skill-detail{padding:10px 11px;background:linear-gradient(#272939da,#191d29e0),var(--rk-fundo) 0 0/96px 64px;
+ border:1px solid #705139;box-shadow:inset 0 2px #545061,inset 0 -3px #10111c,0 0 0 2px #08080d}
+#rp-skill-detail b{display:block;font:25px/1 Jersey,monospace;color:var(--sol)}
+#rp-skill-detail p{margin:7px 0 0;font:13px/1.42 system-ui;color:#e5deda}
+#rp-skill-detail small,#rp-skill-detail em{display:block;font:12px/1.2 system-ui;color:#cbc5b9}
+#rp-skill-detail em{color:#b2dccb;margin-top:5px}
+#rp-lobby-kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 6px;padding:0;margin:0;list-style:none}
+#rp-lobby-kit button{display:flex;align-items:center;width:100%;gap:6px;text-align:left;padding:3px 0;
+ border:none;background:none;color:#e6d6bb;font:17px/1 Jersey,monospace}
+#rp-lobby-kit b{display:grid;place-items:center;width:21px;flex:none;height:22px;
+ color:#e4c79c;background:#2e2424;border:1px solid #795737;font:16px/1 Jersey,monospace}
+#rp-lobby-kit .active button{color:var(--sol)}
+#rp-lobby-kit .active b{color:#261413;background:#f1c571}
+#rp-lobby-base{display:grid;gap:6px;--icon:18px}
+.rp-atr{display:grid;grid-template-columns:82px 1fr 54px;gap:5px;align-items:center}
+.rp-atr span{display:flex;gap:7px;align-items:center;font:18px/1 Jersey,monospace;color:#ddcfb9}
+.rp-atr b{text-align:right;font:20px/1 Jersey,monospace}
+.rp-atr i{height:10px;background:#080810;box-shadow:0 0 0 1px #604d3e,inset 0 1px #090710;padding:1px}
+.rp-atr i:after{content:'';display:block;height:100%;background:var(--bar);box-shadow:inset 0 2px #ffffff52,inset 0 -2px #09071160;width:calc(var(--v) * 100%)}
+.rp-atr-vida{--bar:#b7413c}.rp-atr-mana{--bar:#4270ad}.rp-atr-ataque{--bar:#ca8d3a}.rp-atr-alcance{--bar:#51886d}
+
+@media(max-height:840px),(max-width:1150px){
+ .rp-class-skills{gap:6px;padding:7px 10px}
+ #rp-skill-detail{padding:8px 10px}
+ #rp-skill-detail p{line-height:1.32;margin-top:5px}
+ #rp-skill-detail .rp-fx-grade{margin:6px 0 3px}
+ #rp-skill-detail .rp-fx{padding:4px 0}
+ #rp-lobby-base{gap:3px}
+ #rp-lobby-kit{row-gap:0}
+ .rp-lobby-window{gap:8px;padding-bottom:7px}
+ .rp-lobby-head h2{font-size:34px}
+ .rp-lobby-foot{padding-top:6px}
+}
+@media(max-width:1140px){
+ .rp-class-card{padding:4px 6px;gap:6px}
+ .rp-class-card b{font-size:19px}
+ .rp-frame{width:41px}
+ .rp-class-card .rp-nv{font-size:16px}
+ .rp-class-card small{font-size:10px;line-height:1.1}
+ .rp-lobby-grid{grid-template-columns:23% minmax(0,1fr) 30%;gap:7px}
+ .rp-stage-caption p{font-size:13px}
+}
+@media(max-height:740px){
+ .rp-lobby-window{gap:6px;border-width:12px;border-image-width:12px}
+ #rp-lobby .rp-lobby-head{padding:5px 84px 6px 12px}
+ html body #ra-button.ra-home{top:calc(1.5vh + 22px)}
+ .rp-roster{grid-auto-rows:minmax(52px,1fr);gap:3px}
+ .rp-frame{width:40px}
+ .rp-stage-caption{padding:21px 10px 9px}
+ .rp-stage-caption h3{font-size:32px}
+ .rp-stage-caption p{font-size:13px}
+ .rp-class-skills{gap:5px}
+ .rp-class-skills>small{font-size:20px}
+ .rp-lobby-ability .rp-glyph{max-width:40px}
+ #rp-skill-detail .rp-fx-v{font-size:21px}
+ #rp-skill-detail b{font-size:22px}
+ #rp-lobby-base{grid-template-columns:1fr 1fr;gap:4px 16px}
+ .rp-atr{grid-template-columns:minmax(0,1fr) auto;gap:3px}
+ .rp-atr i{grid-column:1/-1;grid-row:2;height:6px}
+ .rp-atr b,.rp-atr span{font-size:16px;gap:4px}
+}
+@media(max-width:910px) and (min-height:541px),(max-width:700px){
+ .rp-lobby-window{width:100%;border-width:9px;border-image-width:9px;gap:6px;padding:0 6px 5px}
+ #rp-lobby .rp-lobby-head{margin:0 -6px;padding:8px 67px 9px 8px}
+ .rp-lobby-head small{font-size:13px;letter-spacing:1.2px}
+ .rp-lobby-head h2{font-size:clamp(21px,5.8vw,31px)}
+ html body #rp-lobby #rp-lobby-back{padding:3px 7px 5px;font-size:17px;min-height:32px;white-space:nowrap}
+ html body #ra-button.ra-home{right:calc(1.5vh + 15px);top:calc(1.5vh + 21px);font-size:16px;padding:7px 5px}
+ .rp-lobby-grid{display:flex;flex-direction:column;overflow-y:auto;gap:7px}
+ .rp-lobby-grid>*{flex:none}
+ .rp-roster{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:auto;gap:4px}
+ .rp-class-card{flex-direction:column;gap:3px;text-align:center;padding:5px 0 6px}
+ .rp-class-card b{font-size:clamp(15px,3.6vw,19px);letter-spacing:0}
+ .rp-class-card small,.rp-class-card .novo{display:none}
+ .rp-class-card .rp-nv:not(.novo){position:absolute;top:2px;right:1px;padding:1px 3px;background:#100b11e8;font-size:14px}
+ .rp-frame{width:38px}
+ .rp-santuario{aspect-ratio:3/2}
+ .rp-stage{grid-template-rows:auto auto}
+ .rp-stage-caption{padding:22px 8px 10px}
+ .rp-stage-caption h3{font-size:31px}
+ .rp-stage-caption p{min-height:0;font-size:13px;line-height:1.3}
+ .rp-class-skills{overflow:visible;padding:10px;gap:9px}
+ #rp-lobby-abilities{max-width:430px;width:100%;align-self:center}
+ .rp-lobby-foot{gap:6px;flex-wrap:wrap;padding-top:4px}
+ #rp-lobby #rp-lobby-status{flex:auto;font-size:16px;padding:1px 2px}
+ html body #rp-lobby #rp-lobby-excluir{font-size:16px;padding:6px}
+ html body #rp-lobby .rp-lobby-foot #rp-lobby-play{min-width:0;font-size:21px;padding:5px 10px 8px}
+}
+@media(max-width:490px){
+ .rp-lobby-head small{display:none}
+ #rp-lobby .rp-lobby-head h2{margin:0}
+ html body #ra-button.ra-home{top:calc(1.5vh + 17px)}
+ .rp-lobby-foot:has(#rp-lobby-excluir:not([hidden])) #rp-lobby-status{flex-basis:100%;text-align:center}
+ .rp-lobby-foot #rp-lobby-excluir{margin-left:0}
+ .rp-lobby-foot #rp-lobby-play{flex:auto}
+}
+@media(max-height:540px) and (min-width:701px){
+ .rp-lobby-window{width:100%;padding:0 6px 5px;border-width:8px;border-image-width:8px;gap:4px}
+ #rp-lobby .rp-lobby-head{margin:0 -6px;padding:4px 72px 5px 10px}
+ .rp-lobby-head small,.rp-class-card small,.rp-stage-caption span{display:none}
+ .rp-lobby-head h2{margin:0;font-size:24px}
+ html body #ra-button.ra-home{top:calc(1.5vh + 12px);right:calc(1.5vh + 16px);font-size:16px;padding:6px}
+ .rp-lobby-grid{grid-template-columns:20% minmax(0,1fr) 32%}
+ .rp-class-card{padding:2px 4px;gap:4px}
+ .rp-class-card b{font-size:16px}
+ .rp-frame{width:31px}
+ .rp-roster{grid-auto-rows:minmax(41px,1fr)}
+ .rp-stage-caption{padding:15px 6px 5px;max-height:28dvh;overflow:auto}
+ .rp-stage-caption h3{font-size:24px;margin:3px}
+ .rp-stage-caption p{font-size:11px;line-height:1.2;min-height:0}
+ html body #rp-lobby :is(.skin-nav #rp-poses-open,#rp-lobby-back,#rp-lobby-excluir,.rp-lobby-foot #rp-lobby-play){padding:3px 8px 6px;font-size:17px;min-height:30px;min-width:0}
+ .rp-lobby-foot{padding-top:3px}
+ #rp-lobby #rp-lobby-status{font-size:16px}
+}
+
+/* Custos em uma linha. Habilidades de vários efeitos aproveitam a largura da ficha. */
+.rp-class-skills{container-type:inline-size}
+@container(min-width:250px){
+ #rp-skill-detail :is(.rp-fx-custo,.rp-fx-recarga){
+  --icon:19px;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px;padding:4px 0 2px
+ }
+ #rp-skill-detail :is(.rp-fx-custo,.rp-fx-recarga) .rp-fx-v{font-size:20px}
+ #rp-skill-detail .rp-fx-grade:has(>:nth-child(5)) .rp-fx-r{font-size:16px}
+}
+@media(min-height:741px) and (max-height:830px){
+ .rp-class-skills:has(.rp-fx:nth-child(5)) #rp-lobby-base{grid-template-columns:1fr 1fr;gap:4px 14px}
+ .rp-class-skills:has(.rp-fx:nth-child(5)) .rp-atr{grid-template-columns:1fr auto;gap:3px}
+ .rp-class-skills:has(.rp-fx:nth-child(5)) .rp-atr i{grid-column:1/-1;grid-row:2;height:7px}
+}
+html body #rp-lobby header.rp-lobby-head button#rp-lobby-back{min-height:36px;font-size:19px;padding:5px 10px 7px}
+body:has(#ra-button[hidden]) #rp-lobby .rp-lobby-head,body.rp-touch #rp-lobby .rp-lobby-head{padding-right:10px}
+@media(max-width:490px),(max-height:540px){
+ html body #rp-lobby header.rp-lobby-head button#rp-lobby-back{min-height:30px;font-size:16px;padding:4px 7px 6px}
+}
+
+@media(min-width:911px) and (max-height:820px){
+ .rp-class-skills:has(.rp-fx:nth-child(5)) #rp-skill-detail .rp-fx{padding-block:2px}
+ .rp-class-skills:has(.rp-fx:nth-child(5)) #rp-skill-detail .rp-fx-v{font-size:20px}
+}
+
+/* As chamas dividem a escala e a âncora do piso. Cada quadro tem 360 × 240 px. */
+.rp-santuario,#rp-cover .gate-stage{position:relative;overflow:hidden;container-type:size}
+.rp-santuario:before,#rp-cover .gate-stage:before{
+ content:'';position:absolute;top:61%;left:50%;transform:translate(-50%,-61%);
+ width:max(100cqw,150cqh);aspect-ratio:3/2;pointer-events:none;image-rendering:pixelated;
+ background:url(arte/entrada/chamas.webp) 0 0/400% 100% no-repeat
+}
+#rp-cover .gate-stage canvas{position:relative}
+@keyframes rp-chamas{to{background-position:133.333333% 0}}
+@media(prefers-reduced-motion:no-preference){
+ .rp-santuario:before,#rp-cover .gate-stage:before{animation:rp-chamas .52s steps(4,end) infinite}
 }

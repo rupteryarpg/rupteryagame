@@ -20,12 +20,16 @@
   function drawCharacter(ctx,id,x,y,height,ms) {
     const a=RAW[id],an=a?.anims?.idle,im=imgs[id]?.idle
     if(!an||!im?.naturalWidth)return
-    // Three legacy classes have a 1px placeholder instead of an idle sheet.
+    // O ícone é pintado depois da criação do canvas quando só existe a imagem provisória de 1 px.
     if(an.h<2){
       const icon=RPCombat.glyph(id,id==='cent'?'q':id==='arch'?'r':'f')
       const size=Math.round(height*.9)
       ctx.imageSmoothingEnabled=false
-      ctx.drawImage(icon,x-Math.round(size/2),y-size,size,size)
+      const paint=()=>{
+        if(ctx.canvas!==art||skinList(sheetHero)[0][0]===id)ctx.drawImage(icon,x-Math.round(size/2),y-size,size,size)
+      }
+      icon.addEventListener('pronto',paint,{once:true})
+      paint()
       return
     }
     const z=height/(a.height||an.h*.55)
@@ -43,7 +47,9 @@
     if(!sheetHero)return
     const g=art.getContext('2d')
     g.clearRect(0,0,168,88)
-    drawCharacter(g,skinList(sheetHero)[0][0],84,76,63,t)
+    g.fillStyle='#170f2499'
+    g.beginPath();g.ellipse(84,54,16,3,0,0,Math.PI*2);g.fill()
+    drawCharacter(g,skinList(sheetHero)[0][0],84,54,41,t)
   }
   function breathe(){
     clearInterval(frame)

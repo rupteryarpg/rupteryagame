@@ -70,23 +70,23 @@ function fichas(s,k,c){
   else if(m=seg.match(/^(?:até|alcance de) (\d+) SQMs?$/i))add('alcance','Alcance','até '+sqm(m[1]))
   else if(m=seg.match(/^(\d+) SQMs?$/))add('alcance','Alcance',sqm(m[1]),n(m[1])===1?'corpo a corpo':'')
   else if(m=seg.match(/^(?:salta até|salto de) (\d+) SQMs?$/))add('alcance','Salto',sqm(m[1]))
-  else if(m=seg.match(/^raio de (\d+) SQMs?$/))add('area','Área',sqm(m[1])+' em volta')
-  else if(m=seg.match(/^linha de (\d+) SQMs?$/))add('area','Área','linha de '+sqm(m[1]))
-  else if(m=seg.match(/^leque de (\d+) SQMs?$/))add('area','Área','leque de '+sqm(m[1]))
+  else if(m=seg.match(/^raio de (\d+) SQMs?$/))add('area','Área',sqm(m[1]),'de raio')
+  else if(m=seg.match(/^linha de (\d+) SQMs?$/))add('area','Área',sqm(m[1]),'em linha')
+  else if(m=seg.match(/^leque de (\d+) SQMs?$/))add('area','Área',sqm(m[1]),'em leque')
   else if(/^SQMs adjacentes$/.test(seg))add('area','Área','casas em volta')
   else if(m=seg.match(/^atordoa por ([\d,]+) s$/i))add('controle','Atordoa',m[1]+' s','o monstro não anda nem ataca')
   else if(m=seg.match(/^lentidão por ([\d,]+) s$/i))add('controle','Lentidão',m[1]+' s')
   else if(m=seg.match(/^provoca(?:ção)? por ([\d,]+) s$/i))add('controle','Provoca',m[1]+' s','os monstros vêm em você')
   else if(m=seg.match(/^Puxa em até (\d+) SQMs por ([\d,]+) s$/))add('controle','Puxa','de até '+sqm(m[1]),'por '+m[2]+' s')
-  else if(m=seg.match(/^[−-](\d+)% de dano(?: recebido)? por ([\d,]+) s$/))add('defesa','Proteção','−'+m[1]+'%','de dano recebido por '+m[2]+' s')
-  else if(m=seg.match(/^proteção de (\d+)% por ([\d,]+) s$/))add('defesa','Proteção','−'+m[1]+'%','de dano recebido por '+m[2]+' s')
+  else if(m=seg.match(/^[−-](\d+)% de dano(?: recebido)? por ([\d,]+) s$/))add('defesa','Defesa','−'+m[1]+'%','de dano recebido por '+m[2]+' s')
+  else if(m=seg.match(/^proteção de (\d+)% por ([\d,]+) s$/))add('defesa','Defesa','−'+m[1]+'%','de dano recebido por '+m[2]+' s')
   else if(m=seg.match(/^dura ([\d,]+) s$/))add('tempo','Duração',m[1]+' s')
   else if(m=seg.match(/^([\d,]+) ataques\/s$/))add('buff','Velocidade',m[1]+' por s','ataques')
   else add('outro','',seg)
  }
  if(k!=='space'&&k!=='h'){
   const gasto=s.cost&&typeof p!=='undefined'&&p?.id===c.id&&window.custoMana?custoMana(k,s.cost):s.cost;
-  if(gasto)add('custo','Mana',gasto);if(s.cd)add('custo','Recarga',f(s.cd)+' s')
+  if(gasto)add('custo','Mana',gasto);if(s.cd)add('recarga','Recarga',f(s.cd)+' s')
  }
  return out
 }
@@ -104,7 +104,8 @@ function describe(out,c,k){
  // Tipo da habilidade e o nível em que ela libera.
  const G=window.RPGrau,nivel=G?.libera?.[k],tipo=document.createElement('small');
  tipo.textContent=[k==='f'?(c.id==='viking'?'Passiva':'Ultimate'):k==='space'?'Ataque básico':k==='h'?'Consumível':'Habilidade',nivel>1?'libera no nível '+nivel:''].filter(Boolean).join('  ·  ');
- out.append(titulo,texto,grade,tipo);
+ out.append(titulo,texto,grade);
+ if(k!=='q'||nivel>1||out.id!=='rp-skill-detail')out.append(tipo);
  // Grau da habilidade (pontos de habilidade): só no jogo, para o herói em uso.
  if(G&&G.libera[k]&&typeof p!=='undefined'&&p?.id===c.id){
   const g=G.grau(k),pt=G.pontos(),n=document.createElement('em');n.className='rp-grau-info';
@@ -191,7 +192,10 @@ function lobby(c,k){
  const out=by('rp-skill-detail'),bar=by('rp-lobby-abilities');
  if(!out||!bar||!book[c.id])return;
  // A lista com os nomes das habilidades (moba.js → #rp-lobby-kit) acompanha a habilidade mostrada.
- for(const li of document.querySelectorAll('#rp-lobby-kit li'))li.classList.toggle('active',li.dataset.skill===k);
+ for(const li of document.querySelectorAll('#rp-lobby-kit li')){
+  li.classList.toggle('active',li.dataset.skill===k);
+  li.firstElementChild.setAttribute('aria-pressed',String(li.dataset.skill===k));
+ }
  let f=bar.querySelector('[data-skill="f"]');if(!f){
   f=document.createElement('button');f.className='rp-lobby-ability';f.type='button';f.dataset.skill='f';
   const cap=document.createElement('span');cap.textContent=c.id==='viking'?'Passiva':'F';f.append(glyph(c.id,'f'),cap);bar.insertBefore(f,bar.querySelector('[data-skill="h"]'))
@@ -200,11 +204,12 @@ function lobby(c,k){
   const key=b.dataset.skill;
   if(!b.dataset.arts){
    b.dataset.arts='1';b.removeAttribute('title');
+   b.setAttribute('aria-label',keycap(key)+' · '+entry(c,key).name);
    if(custom(c.id)&&book[c.id][key])b.querySelector('canvas')?.replaceWith(glyph(c.id,key));
    b.onpointerenter=e=>{if(e.pointerType!=='touch')lobby(c,key)};
    b.onclick=()=>lobby(c,key)
   }
-  b.classList.toggle('active',key===k)
+  b.classList.toggle('active',key===k);b.setAttribute('aria-pressed',String(key===k))
  }
  describe(out,c,k)
 }

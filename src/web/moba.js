@@ -97,26 +97,30 @@ cv.addEventListener('wheel',e=>{
  clearTimeout(hideZoom);hideZoom=setTimeout(()=>indicator.hidden=true,850)
 },{passive:false});
 new ResizeObserver(()=>requestAnimationFrame(resize)).observe(view);touch.addEventListener?.('change',resize);requestAnimationFrame(resize);
-const lobby=make('section','rp-lobby');lobby.id='rp-lobby';lobby.hidden=true;lobby.setAttribute('role','dialog');lobby.setAttribute('aria-modal','true');lobby.setAttribute('aria-labelledby','rp-lobby-title');lobby.innerHTML='<div class="rp-lobby-scene"></div><div class="rp-lobby-window"><header class="rp-lobby-head"><div><small>RUPTERYA / PORTAL DOS HERÓIS</small><h2 id="rp-lobby-title">Escolha seu personagem</h2></div><button type="button" id="rp-lobby-back">Voltar</button></header><div class="rp-lobby-grid"><nav class="rp-roster" aria-label="Classes"></nav><div class="rp-stage"><div class="rp-stage-glow"></div><div class="rp-stage-plinth"></div><canvas id="rp-stage-sprite" width="144" height="128"></canvas><div class="rp-stage-caption"><span id="rp-stage-role"></span><h3 id="rp-stage-name"></h3><p id="rp-stage-desc"></p></div></div><div class="rp-class-skills"><small>HABILIDADES</small><div id="rp-lobby-abilities"></div><div id="rp-skill-detail" aria-live="polite"></div><ol id="rp-lobby-kit" aria-label="Habilidades da classe"></ol><div id="rp-lobby-base"></div></div></div><footer class="rp-lobby-foot"><span id="rp-lobby-status">Selecione uma classe para ver suas habilidades.</span><button id="rp-lobby-play" type="button">Ir para a aventura</button></footer></div>';
+const lobby=make('section','rp-lobby');lobby.id='rp-lobby';lobby.hidden=true;lobby.setAttribute('role','dialog');lobby.setAttribute('aria-modal','true');lobby.setAttribute('aria-labelledby','rp-lobby-title');lobby.innerHTML='<div class="rp-lobby-scene"></div><div class="rp-lobby-window"><header class="rp-lobby-head"><div><small>RUPTERYA · PORTAL DOS HERÓIS</small><h2 id="rp-lobby-title">Escolha seu personagem</h2></div><button type="button" id="rp-lobby-back">Voltar</button></header><div class="rp-lobby-grid"><nav class="rp-roster" aria-label="Classes"></nav><div class="rp-stage"><div class="rp-santuario"><canvas id="rp-stage-sprite" width="360" height="240" aria-hidden="true"></canvas></div><div class="rp-stage-caption"><span id="rp-stage-role"></span><h3 id="rp-stage-name"></h3><p id="rp-stage-desc"></p></div></div><div class="rp-class-skills"><small>Habilidades</small><div id="rp-lobby-abilities"></div><div id="rp-skill-detail" aria-live="polite"></div><ol id="rp-lobby-kit" aria-label="Habilidades da classe"></ol><small>Atributos da classe</small><div id="rp-lobby-base"></div></div></div><footer class="rp-lobby-foot"><span id="rp-lobby-status">Selecione uma classe para ver suas habilidades.</span><button id="rp-lobby-play" type="button">Ir para a aventura</button></footer></div>';
 document.body.append(lobby);const roster=lobby.querySelector('.rp-roster'),stage=$('rp-stage-sprite'),stageCtx=stage.getContext('2d');stageCtx.imageSmoothingEnabled=false;let previewIndex=0,previewSkill='q',entered=false,opened=false,prevPause=false,prevFocus=null,rosterReady=false,previewFrame=0;
 function hasVeteran(){if(!Armory.dev&&!window.RP_LOCAL)return !!window.RPWorld?.veteran();try{return !!JSON.parse(localStorage.getItem('rp-olimpo-profile-v1'))?.characters?.cent}catch{return false}}function createRoster(){if(rosterReady)return;rosterReady=true;for(const [i,c] of classes.entries()){const b=make('button','rp-class-card');b.type='button';b.dataset.index=i;if(!RPFull.enabled(c.id)){b.hidden=true;b.dataset.pending='true';}b.append(framed(c));const t=make('span');const name=make('b');name.textContent=c.name;const role=make('small');role.textContent=c.role;t.append(name,role);b.append(t);b.append(make('em','rp-nv'));b.onclick=()=>choose(i);roster.append(b);}}
 // Nível de cada herói da conta no cartão (Nv. 12) ou Novo. Fora do jogo online (editor), sem número.
 function niveis(){for(const b of roster.children){const c=classes[+b.dataset.index],e=b.querySelector('.rp-nv');if(!e||!c)continue;const f=window.RPWorld?.ficha?.(c.id);e.hidden=!window.RPWorld?.ficha;e.textContent=f?.level?'Nv. '+f.level:'Novo';e.classList.toggle('novo',!f?.level)}}
-function showAbility(k){previewSkill=k;for(const li of $('rp-lobby-kit').children)li.classList.toggle('active',li.dataset.skill===k);window.RPCombat.lobby(classes[previewIndex],k)}
-function choose(i){if(!RPFull.enabled(classes[i]?.id))i=0;previewIndex=i;changeLook(0);const c=classes[i];window.rpLobbyEscolheu?.(c);niveis();lobby.style.setProperty('--rp-class',classColors[c.id]);for(const b of roster.children)b.classList.toggle('active',+b.dataset.index===i);$('rp-stage-role').textContent=c.role;$('rp-stage-name').textContent=c.name;$('rp-stage-desc').textContent=c.desc;const abilities=$('rp-lobby-abilities');abilities.replaceChildren();for(const k of names){const btn=make('button','rp-lobby-ability');btn.type='button';btn.dataset.skill=k;btn.title=k==='space'?'Ataque básico':k==='h'?'Poção':c[k];btn.setAttribute('aria-label',btn.title);btn.append(icon(c,k));const cap=make('span');cap.textContent=k==='space'?'ATK':k.toUpperCase();btn.append(cap);btn.onclick=()=>showAbility(k);abilities.append(btn);}// Nomes das quatro habilidades, clicáveis: os ícones não mostram o nome.
-const kit=$('rp-lobby-kit');kit.replaceChildren();for(const k of ['q','e','r','f']){if(!c[k])continue;const li=make('li');li.dataset.skill=k;const tecla=make('b');tecla.textContent=k.toUpperCase();const nome=make('span');nome.textContent=c[k];li.append(tecla,nome);li.onclick=()=>showAbility(k);kit.append(li)}
+function showAbility(k){previewSkill=k;window.RPCombat.lobby(classes[previewIndex],k)}
+function choose(i){if(!RPFull.enabled(classes[i]?.id))i=0;previewIndex=i;changeLook(0);const c=classes[i];window.rpLobbyEscolheu?.(c);niveis();lobby.style.setProperty('--rp-class',classColors[c.id]);for(const b of roster.children){
+ const active=+b.dataset.index===i;
+ b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
+ if(active&&!b.hidden)b.scrollIntoView({block:'nearest',inline:'nearest'});
+}
+$('rp-stage-role').textContent=c.role;$('rp-stage-name').textContent=c.name;$('rp-stage-desc').textContent=c.desc;const abilities=$('rp-lobby-abilities');abilities.replaceChildren();for(const k of names){const btn=make('button','rp-lobby-ability');btn.type='button';btn.dataset.skill=k;btn.title=k==='space'?'Ataque básico':k==='h'?'Poção':c[k];btn.setAttribute('aria-label',btn.title);btn.append(icon(c,k));const cap=make('span');cap.textContent=k==='space'?'ATK':k.toUpperCase();btn.append(cap);btn.onclick=()=>showAbility(k);abilities.append(btn);}// Nomes das quatro habilidades, clicáveis: os ícones não mostram o nome.
+const kit=$('rp-lobby-kit');kit.replaceChildren();for(const k of ['q','e','r','f']){if(!c[k])continue;const li=make('li');li.dataset.skill=k;const tecla=make('b');tecla.textContent=k.toUpperCase();const nome=make('span');nome.textContent=RPCombat.book[c.id]?.[k]?.name||c[k];const op=make('button');op.type='button';op.append(tecla,nome);op.onclick=()=>showAbility(k);li.append(op);kit.append(li)}
 const base=$('rp-lobby-base');base.replaceChildren();// Atributos com barra: o tamanho compara com a classe mais forte naquele atributo.
 const vivas=classes.filter(x=>RPFull.enabled(x.id)),teto=f=>Math.max(...vivas.map(f));
 for(const [n,v,max,k,txt] of [['Vida',c.hp,teto(x=>x.hp),'vida'],['Mana',c.mp,teto(x=>x.mp),'mana'],['Ataque',c.dmg,teto(x=>x.dmg),'ataque'],['Alcance',rangeSQM(c),teto(x=>rangeSQM(x)),'alcance',rangeSQM(c)+' SQM']]){const row=make('div','rp-atr rp-atr-'+k);const l=make('span');l.textContent=n;const bar=make('i');bar.style.setProperty('--v',Math.max(.08,v/max).toFixed(3));const r=make('b');r.textContent=txt||v;row.append(l,bar,r);base.append(row);}showAbility(previewSkill);if(!Armory.dev&&!window.RP_LOCAL){$('rp-lobby-status').textContent=window.RPWorld?.info(c)||'Mundo online';$('rp-lobby-play').textContent=entered&&p?.id===c.id?'Continuar aventura':'Jogar online';return}if(window.RP_LOCAL){$('rp-lobby-status').textContent='Olimpo · Progresso neste dispositivo';$('rp-lobby-play').textContent='Jogar';return}$('rp-lobby-play').textContent=entered&&p?.id===c.id?'Continuar aventura':'Ir para a aventura';}
 const nav=make('div','skin-nav');
 nav.innerHTML='<button type="button" aria-label="Skin anterior">‹</button><strong aria-live="polite"></strong><button type="button" aria-label="Próxima skin">›</button>';
-stage.parentNode.append(nav);
+stage.closest('.rp-stage').append(nav);
 const gallery=document.createElement('button');gallery.type='button';gallery.id='rp-poses-open';
 gallery.setAttribute('aria-label','Ver animações');
 gallery.append(nav.querySelector('strong'));nav.insertBefore(gallery,nav.lastChild);
 gallery.onclick=()=>window.RPPoses?.open(classes[previewIndex].id,skinList(classes[previewIndex])[look][0]);
-stage.width=352;stage.height=244;
-stageCtx.imageSmoothingEnabled=false;
+
 let look=0;
 function changeLook(step){
  const c=classes[previewIndex],arr=skinList(c);
@@ -128,30 +132,36 @@ if(arr.length>1)gallery.querySelector('strong').dataset.action='Ver animações'
  nav.firstChild.hidden=nav.lastChild.hidden=arr.length===1;
 }
 nav.firstChild.onclick=()=>changeLook(-1);nav.lastChild.onclick=()=>changeLook(1);
-// Foot midpoint and typical visible idle height in source pixels.
-// One scale per animation keeps the breathing motion and ignores transparent margins.
-const altarPose={
- knight:[55.5,33.5],glad:[47.5,38.5],cent:[48.5,34.5],
- mage:[65,54],pyro:[32.5,46.5],skel:[63,72],
- clerig:[56,48],monk:[73,52],viking:[53.5,36.5],viking:[48,35.5],dwarf:[63.5,48.5],
- arch:[50,46],lance:[67.5,40.5],pal:[53.5,38.5],sam:[48.5,32.5]
-};
+// O centro da pedra fica a 61% da altura da cena. A arte estática é uma camada CSS.
+// A prévia só redesenha o sprite quando muda o quadro, a classe ou a aparência.
+const quiet=matchMedia('(prefers-reduced-motion: reduce)');
+let lastPose='';
 function animate(t){
  if(!opened)return;
- const c=classes[previewIndex],id=skinList(c)[look][0],a=RAW[id],an=a.anims.idle,im=imgs[id].idle;
- const g=stageCtx;g.clearRect(0,0,352,244);
- const frame=Math.floor(t/110)%39;
- g.drawImage(ruinsArt.altar,224*frame,0,224,288,54,0,244,314);
- g.fillStyle='#39321966';g.beginPath();g.ellipse(176,154,36,9,0,0,Math.PI*2);g.fill();
- const f=Math.floor(t/150)%an.n;
- const [footX,height]=[a.ax,a.height];
- const z=100/height;
- g.save();
- g.translate(176,154);
- if(a.mirror??drawnFacingLeft.has(id))g.scale(-1,1);
- g.drawImage(im,f*a.w,0,a.w,an.h,Math.round(-footX*z),Math.round(-a.foot*z),Math.round(a.w*z),Math.round(an.h*z));
- g.restore();
  previewFrame=requestAnimationFrame(animate);
+ const c=classes[previewIndex],id=skinList(c)[look][0],a=RAW[id],an=a.anims.idle,im=imgs[id].idle;
+ const f=quiet.matches?0:Math.floor(t/150)%an.n;
+ const pose=id+':'+f;
+ if(pose===lastPose||!im.complete||!im.naturalWidth)return;
+ if(an.h<2||!a.height){
+  lastPose=pose;
+  const glyph=RPCombat.glyph(c.id,'q');
+  const paint=()=>{
+   if(lastPose!==pose)return;
+   stageCtx.clearRect(0,0,stage.width,stage.height);
+   stageCtx.drawImage(glyph,146,78,68,68);
+  };
+  glyph.addEventListener('pronto',paint,{once:true});paint();return;
+ }
+ lastPose=pose;
+ // O cajado do Monge é mais largo que as demais armas.
+ const g=stageCtx,z=(c.id==='monk'?78:88)/a.height,x=stage.width/2,y=Math.round(stage.height*.61);
+ g.clearRect(0,0,stage.width,stage.height);
+ g.save();g.translate(x,y);
+ g.fillStyle='#200f2885';g.beginPath();g.ellipse(0,0,37,7,0,0,Math.PI*2);g.fill();
+ if(a.mirror??drawnFacingLeft.has(id))g.scale(-1,1);
+ g.drawImage(im,f*a.w,0,a.w,an.h,Math.round(-a.ax*z),Math.round(-a.foot*z),Math.round(a.w*z),Math.round(an.h*z));
+ g.restore();
 }
 
 function close(){if(!opened)return;opened=false;lobby.hidden=true;cancelAnimationFrame(previewFrame);paused=prevPause||mapOpen;keys={};pendingDir=null;release();if(prevFocus?.isConnected)prevFocus.focus({preventScroll:true});}

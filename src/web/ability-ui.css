@@ -1,25 +1,45 @@
-#rp-art-info{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(285px,94vw);pointer-events:none;background:linear-gradient(145deg,#20272cfb,#10161afb);border:1px solid #595446;border-top:2px solid var(--art);border-radius:8px;padding:12px 14px;box-shadow:0 6px 24px #0009;color:#f7efdf;text-align:left;font:500 13px/1.38 system-ui}
+#rp-art-info{position:fixed;z-index:2147483000;box-sizing:border-box;width:min(318px,94vw);pointer-events:none;background:linear-gradient(145deg,#20272cfb,#10161afb);border:1px solid #595446;border-top:2px solid var(--art);border-radius:8px;padding:12px 14px;box-shadow:0 6px 24px #0009;color:#f7efdf;text-align:left;font:500 13px/1.38 system-ui}
 #rp-art-info[hidden]{display:none!important}
 #rp-art-info b{display:block;color:var(--art);font-size:15px}
 #rp-art-info p{margin:6px 0;color:#e4e3db}
 #rp-art-info strong,#rp-skill-detail strong{display:block;color:#a4ebc1;font-size:12px;line-height:1.32}
 #rp-art-info small{display:block;margin-top:8px;color:#a4cfee;font-size:11px;border-top:1px solid #ffffff21;padding-top:6px}
-#rp-skill-detail{overflow:auto}
-#rp-lobby-abilities{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-#rp-lobby-abilities>button{min-width:0}
-#rp-lobby-abilities .rp-glyph{max-width:100%}
 #skills .rp-glyph{image-rendering:pixelated}
 #skills #sk-f .key{color:#ffe196}
 @media(max-height:520px){#rp-art-info{font-size:11px;padding:7px 10px;width:240px}#rp-art-info p,#rp-art-info small{margin:3px 0}#rp-art-info strong{font-size:11px}}
 
-/* Cartões da habilidade (fichas em ability-ui.js): números de verdade no lugar de porcentagens. Valem na dica do jogo e no Lobby. */
-.rp-fx-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:8px 0 6px}
-.rp-fx{display:flex;flex-direction:column;gap:1px;min-width:0;padding:5px 7px;border-left:3px solid var(--fx,#8a8a8a);background:#ffffff0d;border-radius:2px}
-.rp-fx-r{font:700 9px/1.1 system-ui;letter-spacing:1px;text-transform:uppercase;color:var(--fx,#bbb)}
-.rp-fx-v{font:700 15px/1.15 system-ui;color:#fff7e2}
-.rp-fx-n{font:10px/1.25 system-ui;color:#c9c2ad}
-.rp-fx-outro{grid-column:1/-1}.rp-fx-outro .rp-fx-v{font-size:12px;font-weight:600}
-.rp-fx-dano{--fx:#ff8a5c}.rp-fx-cura{--fx:#7fe07a}.rp-fx-alcance,.rp-fx-area{--fx:#8fd3ff}.rp-fx-controle{--fx:#c79bff}
-.rp-fx-defesa{--fx:#7fb8ff}.rp-fx-buff{--fx:#ffd666}.rp-fx-tempo{--fx:#e8d9ae}.rp-fx-custo{--fx:#9aa7b5}
-#rp-art-info .rp-fx-grade{margin:6px 0 2px}
-#rp-art-info .rp-fx-v{font-size:13px}
+/* Ficha compartilhada pelo altar e pelo HUD. Atlas de doze ícones de 16 px. */
+.rp-fx-grade{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;margin:7px 0}
+.rp-fx{
+ display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;align-items:center;column-gap:7px;
+ min-width:0;overflow-wrap:anywhere;padding:5px 0;border-top:1px solid #83664585;text-shadow:0 2px #0d0c18
+}
+.rp-fx:before,.rp-atr span:before,#gate-stats dt:before{
+ content:'';display:block;width:var(--icon,26px);height:var(--icon,26px);grid-row:1/3;
+ background:url(arte/entrada/insignias.webp) calc(var(--i,11) * 100% / 11) center/1200% 100% no-repeat;
+ image-rendering:pixelated;filter:drop-shadow(0 2px #090917)
+}
+.rp-fx-r{font:17px/1 Jersey,monospace;letter-spacing:.4px;color:var(--fx,#ffdc92)}
+.rp-fx-v{font:24px/.95 Jersey,monospace;color:#fff3d5}
+.rp-fx-n{grid-column:1/-1;font:11px/1.25 system-ui;color:#dccfba;margin-top:3px}
+.rp-fx-outro{grid-column:1/-1}.rp-fx-outro .rp-fx-v{font-size:18px}
+.rp-fx-dano,.rp-atr-ataque{--i:0;--fx:#ffa67a}
+.rp-fx-area{--i:1;--fx:#7aebd2}
+.rp-fx-custo,.rp-atr-mana{--i:2;--fx:#85d4ff}
+.rp-fx-recarga{--i:3}
+.rp-fx-defesa{--i:4;--fx:#a5c7ff}
+.rp-fx-cura{--i:5;--fx:#8ef29d}
+.rp-fx-alcance,.rp-atr-alcance{--i:6;--fx:#ffbe8b}
+.rp-fx-controle{--i:7;--fx:#d8adff}
+.rp-fx-buff{--i:8}
+.rp-fx-tempo{--i:9}
+.rp-atr-vida{--i:10}
+#rp-art-info{--icon:20px}
+#rp-art-info .rp-fx{column-gap:5px;padding:3px 0}
+#rp-art-info .rp-fx-r{font-size:15px}
+#rp-art-info .rp-fx-v{font-size:19px}
+#rp-art-info .rp-fx-n{font-size:10px}
+@media(max-height:450px){
+ #rp-art-info .rp-fx{padding:2px 0}
+ #rp-art-info .rp-fx-v{font-size:16px}
+}

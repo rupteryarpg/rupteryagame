@@ -168,6 +168,33 @@ const server=http.createServer((q,r)=>{
  await login()
  assert.deepEqual(sequence,['auth','signup','auth','load'])
  console.log('OK 10 fichas, F2, 40 habilidades, senha inválida, cadastro, confirmação de e-mail e login')
+ // O altar usa uma imagem separada do sprite. Confira ambos e os controles de cada classe.
+ const altar=await p.evaluate(async()=>{
+  const palco=document.querySelector('.rp-santuario'),canvas=document.querySelector('#rp-stage-sprite')
+  const bg=new Image();bg.src=getComputedStyle(palco).backgroundImage.slice(5,-2)
+  await bg.decode()
+  const cards=[...document.querySelectorAll('.rp-class-card')].filter(b=>b.offsetWidth)
+  const atual=cards.find(b=>b.getAttribute('aria-pressed')==='true')
+  for(const card of cards){
+   card.click()
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+   const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
+   if(!pixels.some((v,i)=>i%4===3&&v===255))throw Error('Herói vazio em '+card.innerText)
+   const bar=document.getElementById('rp-lobby-abilities')
+   if(bar.children.length!==6)throw Error('Habilidades de '+card.innerText)
+   for(const b of bar.children){
+    b.click()
+    if(!b.ariaLabel||b.getAttribute('aria-pressed')!=='true')throw Error('Seleção da habilidade')
+    const info=document.getElementById('rp-skill-detail')
+    if(!info.querySelector('.rp-fx')||/NaN|undefined/.test(info.textContent))throw Error('Ficha de '+b.ariaLabel)
+   }
+  }
+  atual.click()
+  document.querySelector('#rp-lobby-abilities [data-skill="q"]').click()
+  return [bg.naturalWidth,bg.naturalHeight,canvas.clientHeight>0,cards.length]
+ })
+ assert.deepEqual(altar,[360,240,true,8])
+ console.log('OK altar, oito personagens e seis fichas por classe')
  await click('#rp-lobby-play');await wait('#rp-name-input');assert.equal(await p.isVisible('#rp-login'),false)
  await click('#rp-switch');await wait('#gate-access');assert.equal(sequence.at(-1),'logout')
  await login();await click('#rp-lobby-play');await wait('#rp-name-input')
