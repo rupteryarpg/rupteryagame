@@ -901,7 +901,27 @@ async function houseRequest(op,lot=currentLot){
  }catch(e){if(seq===revision){onlineKnown=false;onlineFailed=true;status='Sem resposta do registro. Tente atualizar.'}}
  finally{busyLot=false;if(currentLot&&!shop.hidden&&connected())houseView(currentLot,status)}
 }
-function openWindow(title,subtitle){
+// O balcão usa a mesma sala e a mesma sequência de repouso do NPC da praça.
+// O registro de casas divide esta janela com o comércio e não tem vendedor.
+function balcao(id){
+ const cena=$('vt-scene')
+ if(shop.dataset.merchant===id)return
+ shop.dataset.merchant=id
+ cena.hidden=!id
+ if(!id)return
+ const frame=RAW[id].anims.idle
+ const sala={w_blacksmith:6,w_alchemist:7,w_enchanter:8}[id]
+ const sprites=cena.firstElementChild
+ cena.style.backgroundImage='url("'+CASAS_ARTE.salas+'")'
+ cena.style.backgroundPosition=(-((sala%5)*336+121)*2)+'px -572px'
+ sprites.style.backgroundImage='url("'+frame.src+'")'
+ sprites.style.width=frame.w+'px'
+ sprites.style.setProperty('--frames',frame.n)
+ sprites.style.setProperty('--end',-frame.n*frame.w+'px')
+ sprites.style.setProperty('--cycle',(frame.n/7)+'s')
+}
+function openWindow(title,subtitle,id=''){
+ balcao(id)
  if(shop.hidden){
   shopWasPaused=paused;shopFocus=document.activeElement;
   planned=null;keys={};pendingDir=walkGoal=clickMark=null;path=[];auto=false;target=null;
@@ -937,7 +957,9 @@ function row(name,note,label,fn,off=false,item=null){
  if(label){
   const button=document.createElement('button');button.type='button';coinText(button,label);button.disabled=!!off;
   if(/ ouro$/.test(label))button.className=label[0]==='+'?'rk-vende':'rk-compra';
-  button.onclick=fn;line.append(button)
+  button.onclick=fn
+  if(item&&/ ouro$/.test(label))button.setAttribute('aria-label',(label[0]==='+'?'Vender ':'Comprar ')+name+' por '+label.replace(/^\+/,''))
+  line.append(button)
  }
  $('vt-rows').append(line)
 }
@@ -972,11 +994,26 @@ function houseView(lot,status='',confirm=false){
  if(!online&&!Armory.dev&&!window.RP_LOCAL)row('Jogar com outras contas','Entre para ver as casas compartilhadas.','Online',()=>{closeWindow();if($('rp-online').hidden)$('rp-online-btn').click()});
  $('vt-msg').textContent=status||(!busyLot&&live?.mine?'Morador · '+live.nick:'')
 }
+// Quantidades diferentes na mesma linha. Cada botão mantém sua ação original.
+function mostrarPrecos(linha,lote,qt){
+ const unidade=linha.querySelector('button'),par=document.createElement('div')
+ par.className='rk-par'
+ for(const [b,n] of [[unidade,1],[lote,qt]]){
+  const valor=b.textContent
+  const tag=document.createElement('span')
+  tag.className='vt-qty'
+  tag.textContent='×'+n
+  b.setAttribute('aria-label','Comprar '+n+' × '+linha.querySelector('b').textContent+' por '+valor)
+  b.prepend(tag)
+  par.append(b)
+ }
+ linha.append(par)
+}
 function trade(id,status=''){
  const r=window.rupteryaRPG,bag=r.bag(),gear=r.equipment(),cap=r.stats().capacity,owner=p;
  const at=i=>Armory.book.get(i)||r.items.find(a=>a.id===i);
  const market={w_alchemist:['Poções','Alquimista'],w_enchanter:['Amuletos','Encantadora'],w_blacksmith:['Vender itens','Ferreiro']};
- openWindow(market[id][0],market[id][1]+' · Praça central');
+ openWindow(market[id][0],market[id][1]+' · Elarion',id);
  let busy=false;
  const refresh=msg=>{trade(id,msg);updateUI();window.rpSaveTown?.()};
  const price=i=>i.level===1?24:85;
@@ -994,7 +1031,12 @@ function trade(id,status=''){
  };
  if(id==='w_alchemist'){
    // Pequena de vida: contador `pots` (1 ou 5). As outras vão para a mochila, 1 ou 10 de uma vez; média e grande pedem nível.
-   for(const [n,cost] of [[1,5],[5,22]])row(n===1?'Poção de vida pequena':'5 poções de vida pequenas','Recupera até 65 de vida por dose · Tecla H',cost+' ouro',()=>commit(cost,null,n+(n===1?' poção comprada':' poções compradas')+' · −'+cost+' ouro',n,'comprar_pocao',{quantas:n}),p.gold<cost,{rk:n===1?'pocao-vida':'pocao-vida rk-x5'});
+   const pequena=(n,cost)=>()=>commit(cost,null,n+(n===1?' poção comprada':' poções compradas')+' · −'+cost+' ouro',n,'comprar_pocao',{quantas:n})
+   row('Poção de Vida Pequena','Recupera até 65 de vida · Tecla H','5 ouro',pequena(1,5),p.gold<5,{rk:'pocao-vida'})
+   const cinco=document.createElement('button')
+   cinco.type='button';cinco.className='rk-compra';cinco.disabled=p.gold<22
+   coinText(cinco,'22 ouro');cinco.onclick=pequena(5,22)
+   mostrarPrecos($('vt-rows').lastElementChild,cinco,5)
    const conta=id=>bag.filter(i=>i===id).length;
    for(const id of ['pocao-de-vida-media','pocao-de-vida-grande','pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande']){
     const i=at(id);if(!i)continue;
@@ -1003,10 +1045,11 @@ function trade(id,status=''){
     const compra=q=>()=>commit(i.price*q,bag.concat(Array(q).fill(id)),q+' × '+i.name+' na mochila · −'+(i.price*q).toLocaleString('pt-BR')+' ouro',0,'comprar',{item:id,quantas:q});
     row(i.name,nota,i.price+' ouro',compra(1),baixo||p.gold<i.price||Armory.full(bag,id,cap),i);
     const linha=$('vt-rows').lastElementChild,dez=document.createElement('button');dez.type='button';dez.className='rk-compra';
-    coinText(dez,'×10 · '+(i.price*10).toLocaleString('pt-BR')+' ouro');dez.disabled=baixo||p.gold<i.price*10||Armory.used(bag.concat(Array(10).fill(id)))>cap;dez.onclick=compra(10);
-    const par=document.createElement('div');par.className='rk-par';par.append(linha.querySelector('button'),dez);linha.append(par)
+    coinText(dez,(i.price*10).toLocaleString('pt-BR')+' ouro');dez.disabled=baixo||p.gold<i.price*10||Armory.used(bag.concat(Array(10).fill(id)))>cap;dez.onclick=compra(10);
+    mostrarPrecos(linha,dez,10)
+    if(baixo)linha.classList.add('vt-locked')
    }
-   status||='Você tem '+p.pots+' poções de vida pequenas. Média e grande pedem nível 30 e 70.'
+   status||='Poções de vida pequenas · '+p.pots+' em estoque'
  }else if(id==='w_enchanter'){
    for(const item of r.items.filter(a=>!a.kit&&a.slot==='neck')){
     const cost=price(item),name=item.name.replace('Colar','Amuleto');
@@ -1023,6 +1066,7 @@ function trade(id,status=''){
    status||='Itens equipados ficam com você.'
  }
  row('Equipamentos e forja','Compre por classe ou melhore as peças em uso.','Catálogo',()=>{closeWindow();Armory.open('shop',id==='w_enchanter'?'neck':'')},false,{rk:'bigorna'});
+ $('vt-rows').lastElementChild.classList.add('vt-catalogo')
  $('vt-msg').textContent=status
 }
 function approach(o){
@@ -1059,7 +1103,7 @@ function interact(o){
 
 function installTown(){
  shop=document.createElement('div');shop.id='vt';shop.hidden=true;shop.setAttribute('role','dialog');shop.setAttribute('aria-modal','true');shop.setAttribute('aria-labelledby','vt-title');
- shop.innerHTML='<section><header><div><small id="vt-sub"></small><h2 id="vt-title"></h2></div><b id="vt-funds"></b><button id="vt-close" aria-label="Fechar">×</button></header><div id="vt-rows"></div><footer id="vt-msg" role="status"></footer></section>';
+ shop.innerHTML='<section><header><span id="vt-scene" aria-hidden="true" hidden><i></i></span><div><small id="vt-sub"></small><h2 id="vt-title"></h2></div><b id="vt-funds"></b><button id="vt-close" aria-label="Fechar">×</button></header><div id="vt-rows"></div><footer id="vt-msg" role="status"></footer></section>';
  document.querySelector('.shell').append(shop);
  $('vt-close').onclick=closeWindow;shop.onclick=e=>{if(e.target===shop)closeWindow()};
  window.addEventListener('keydown',e=>{
@@ -1389,6 +1433,7 @@ function openGuide(i){
   const b=document.createElement('button');b.type='button';b.dataset.guide=j;
   b.setAttribute('aria-pressed',String(index===j));
   b.innerHTML='<img alt=""><span><strong>'+g.n+'</strong><small>'+g.floors.map(v=>special[v].name).join(' · ')+'</small></span>';
+  b.title=g.floors.map(v=>special[v].name).join(' · ');
   b.firstChild.src=portrait(j,j===index?'Smile':'Talk');b.firstChild.classList.toggle('ol-virado',j===0&&j===index); // o retrato sorrindo do Aldren foi desenhado olhando para o outro lado; aqui ele é espelhado para seguir os demais
   b.onclick=()=>openGuide(g.floors[0]);$('ol-guides').append(b)
  });

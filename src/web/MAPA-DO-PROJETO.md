@@ -391,7 +391,7 @@ Preserve as contas, os personagens, as políticas de acesso e os controles de se
 ## 6. Build, testes e publicação
 
 1. Confira `git status` e a revisão atual da `main` em `rupteryarpg/rupteryagame`. Consulte o último deploy de produção em `rupteryagame` na Vercel. O outro projeto chamado `rupterya` tem finalidade diferente.
-2. Edite os arquivos de origem. [index.html](index.html) é o modelo com a ordem dos 26 blocos. O [build-site.cjs](build-site.cjs) divide o resultado em arquivos com cache para o site. [build.cjs](build.cjs) injeta CSS, expande os comentários `@include` e `@json`, monta o áudio, o editor e o modelo interno `rp-source`. Preserve `data-rp-part`, `data-src`, `@@BEGIN_ENGINE@@` e `@@END_ENGINE@@`. A ordem importa porque vários módulos estendem funções globais.
+2. Edite os arquivos de origem. [index.html](index.html) é o modelo com a ordem dos 26 blocos. O [build-site.cjs](build-site.cjs) divide o resultado em arquivos com cache para o site e compacta a indentação e os comentários isolados do CSS, preservando a exportação completa. [build.cjs](build.cjs) injeta CSS, expande os comentários `@include` e `@json`, monta o áudio, o editor e o modelo interno `rp-source`. Preserve `data-rp-part`, `data-src`, `@@BEGIN_ENGINE@@` e `@@END_ENGINE@@`. A ordem importa porque vários módulos estendem funções globais.
 3. Na raiz do repositório, execute os comandos abaixo. A opção `--bind` mantém o servidor de teste restrito à máquina local.
 
 ```sh
@@ -416,7 +416,9 @@ cmp dist/completo.html /tmp/rupterya-publicado.html
 ## Cara de RPG das janelas (kit de madeira)
 
 - `arte/ui/kit.py` desenha as peças em pixel art (moldura com cantoneiras de latão, quadro fino, lambril, tábua de cabeçalho, botões madeira/ouro/verde/vermelho, nicho, casa de item, moeda, poções, bigorna) com a paleta dos bancos da praça e grava `rpg-kit.css` (variáveis `--rk-*`). Rode `python3 arte/ui/kit.py` depois de mexer nele.
-- `rpg-skin.css` aplica o kit: lojas da praça (`#vt`), Mercado (`#rp-mercado`), Casa de Caça (`#ol-guide`), Encantamento (`#kt-encanto`), janelas de equipamento (`#kt .rw-window`), Estilo de caça (`#rp-estilo`), Analisador (`#rp-hunt`), cartão de habilidade e barra de cima. Só aparência; é o último estilo de `index.html`.
+- `rpg-skin.css` aplica o kit: lojas da praça (`#vt`), Mercado (`#rp-mercado`), Casa de Caça (`#ol-guide`), Encantamento (`#kt-encanto`), janelas de equipamento (`#kt .rw-window`), Estilo de caça (`#rp-estilo`), Analisador (`#rp-hunt`), cartão de habilidade e barra de cima. A camada de acabamento é carregada depois.
+- [oficina.css](oficina.css) fecha a lista de estilos de `index.html`. Usa o kit, a fonte Jersey e as cores de Elarion no acesso, na seleção de personagem, na barra superior, no catálogo, nos equipamentos, nas lojas, no Mercado e na Casa de Caça. As abas do catálogo acompanham o tamanho da janela.
+- Em [game.js](game.js), `balcao` usa os quadros de repouso de cada vendedor e o interior da própria loja. A animação respeita a preferência por movimento reduzido. `mostrarPrecos` mantém a unidade e o lote na mesma linha de produto. As compras continuam usando as ações do servidor.
 - `coinText(el,texto)` em `game.js` (também `window.rkCoin`) troca a palavra "ouro" pela moeda desenhada e mantém a palavra para leitores de tela.
 - As placas das casas de Elarion e a placa "Hunt" são de madeira: `signArt(texto,cor,tamanho,true)`. Os portais continuam com a placa de pedra.
 - Segundo anel: `ring2Live=true` em `armory.js`; no servidor, `servidor/segundo-anel.sql` (aplicado em produção).

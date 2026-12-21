@@ -1,0 +1,367 @@
+/* Elarion. Ferro azulado, veios de nogueira, filetes de latão e esmalte verde.
+   Peças do kit original em tamanho inteiro. As chapas têm luz no topo e sombra no pé. */
+:root {
+ --of-noite:#10121e; --of-papel:#fff1c9; --of-ouro:#ffda80;
+ --of-nevoa:#c3ccce; --of-menta:#92ead1;
+ --of-tipo:Jersey,monospace;
+
+ --of-chapa:linear-gradient(90deg,#141823c9,#202331db 48%,#141823d9),var(--rk-fundo) 0 0/96px 64px;
+ --of-placa:linear-gradient(#21303bdf,#0f1623ee),var(--rk-faixa) 0 100%/96px 32px;
+ --of-costura:inset 0 2px #62707e59,inset 0 -2px #0b0913,0 2px #0006;
+
+}
+html body :is(#vt,#ol-guide){background:#060716c7}
+html body #rp-mercado::backdrop,html body #kt-encanto::backdrop{background:#060716c7}
+html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto),
+html body #rp-lobby .rp-lobby-window,html body #kt .rw-window {
+ background:var(--of-chapa);background-color:var(--of-noite);background-clip:padding-box;
+ color:var(--of-papel);box-shadow:0 0 0 2px #0c0710,0 6px #070613a6,0 12px 24px #0009
+}
+html body #vt>section,html body #rp-mercado {width:min(684px,96vw);max-height:94dvh;padding:0 12px 10px;min-width:0;overflow:hidden}
+html body #vt>section{display:flex;flex-direction:column}
+html body #vt:not([data-merchant^=w_])>section{width:min(520px,96vw)}
+html body :is(#vt,#ol-guide) section>header,html body :is(#rp-mercado,#kt-encanto)>header,
+html body #rp-lobby .rp-lobby-head,html body #kt .rw-window>.rw-bar {
+ position:relative;background:var(--of-placa);border:0;border-bottom:2px solid #a57b4f;box-shadow:var(--of-costura)
+}
+html body #vt section>header,html body #rp-mercado>header,html body #ol-guide section>header{
+ gap:12px;margin:0 -12px 10px;padding:10px 14px;flex:none;min-height:64px
+}
+html body #vt header h2,html body #rp-mercado header h2,html body #ol-guide header h2 {
+ font:400 36px/.98 var(--of-tipo);letter-spacing:.4px;color:var(--of-papel);
+ text-shadow:0 3px #0b0913,2px 0 #0b0913,-2px 0 #0b0913
+}
+html body #vt header small,html body #rp-mercado header small{
+ color:var(--of-ouro);letter-spacing:1.7px;font:400 16px/1.05 var(--of-tipo);margin:0 0 3px
+}
+html body #vt #vt-funds,html body #rp-mercado #mk-o {
+ font:400 24px/1 var(--of-tipo);border:2px solid;border-image:none;border-color:#0b0b12 #725638 #856744 #0b0b12;
+ background:#100f1b;padding:6px 8px;gap:3px;box-shadow:inset 0 0 0 2px #241f29;color:var(--of-ouro)
+}
+html body #vt #vt-funds .rk-moeda,html body #rp-mercado #mk-o .rk-moeda{order:-1;margin:0 4px 0 0}
+/* A arte do comerciante termina no próprio balcão. Só a animação visível tem relógio. */
+html body #vt[data-merchant^=w_] header{padding:0 14px 0 0;min-height:92px}
+#vt-scene{
+ display:block;position:relative;flex:0 0 174px;overflow:hidden;height:94px;
+ image-rendering:pixelated;background-repeat:no-repeat;background-size:3360px 3072px;
+ box-shadow:inset 0 4px #110a1455
+}
+#vt-scene[hidden],#vt[hidden] #vt-scene{display:none}
+#vt-scene:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#09071652,#0d0d2066 53%,#18212c)}
+#vt-scene i{position:absolute;bottom:-7px;left:48%;margin-left:-48px;height:96px;image-rendering:pixelated;
+ background-repeat:no-repeat;transform-origin:50% 80%;transform:scale(1.28);filter:drop-shadow(2px 3px #100813b5);
+ animation:of-balcao var(--cycle) steps(var(--frames),end) infinite}
+#vt[data-merchant=w_enchanter] #vt-scene i{margin-left:-64px;transform:scale(1.15)}
+@keyframes of-balcao {to{background-position-x:var(--end)}}
+@media(prefers-reduced-motion:reduce){#vt-scene i{animation:none}}
+html body #vt[data-merchant^=w_] #vt-sub{color:var(--of-menta)}
+html body #vt[data-merchant=w_blacksmith] #vt-sub{color:#ffb580}
+html body #vt[data-merchant=w_enchanter] #vt-sub{color:#dfb4ff}
+
+/* Botões de metal, bordas em dois tons. O relevo se inverte ao pressionar. */
+html body :is(#vt,#rp-mercado,#kt-encanto,#ol-guide) button,
+html body #rp-lobby :is(#rp-lobby-back,#rp-lobby-play,.skin-nav #rp-poses-open),
+html body #kt :is(#kt-catalog,#kt-gear,#kt-bag) button:where([data-tab],.kt-family,.kt-actions button,.rw-buttons button,.rw-strip button,#kt-equip-all,#kt-forge,#kt-browse),
+html body #gate-access .gate-controls button {
+ --luz:#78889a;--meio:#374559;--base:#2c3547;--pe:#171b2a;--letra:#ffefcd;--let-sombra:#080b13;
+ min-height:38px;padding:5px 12px 7px;
+ font:400 21px/1 var(--of-tipo);letter-spacing:.35px;
+ border:2px solid #0b0911!important;border-radius:0!important;border-image:none!important;
+ background:linear-gradient(var(--meio) 0 49%,var(--base) 49%)!important;color:var(--letra)!important;
+ box-shadow:inset 2px 2px var(--luz),inset -2px -4px var(--pe),inset 0 -6px #0002,0 2px #07061099!important;
+ text-shadow:0 2px var(--let-sombra)!important;opacity:1;image-rendering:pixelated
+}
+html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,
+html body #rp-lobby .rp-lobby-foot #rp-lobby-play,html body #gate-access .gate-controls #gate-submit,
+html body #kt #kt-gear button#kt-equip-all,html body #kt-encanto button.rk-compra{
+ --luz:#fff3ab;--meio:#ffcd63;--base:#edac43;--pe:#a25824;--letra:#351b16;--let-sombra:#ffe497ab
+}
+html body #vt button.rk-vende,html body #rp-mercado #mk-r,html body #vt .vt-catalogo button{
+ --luz:#8be1ba;--meio:#367c6a;--base:#296456;--pe:#143337;--letra:#f3ffde;--let-sombra:#102229
+}
+html body #vt #vt-close,html body #rp-mercado #mk-x,html body #ol-guide #ol-close{
+ --luz:#f18b6e;--meio:#af4d42;--base:#913735;--pe:#4e1c24;--letra:#fff6d7;
+ width:36px;height:36px;min-height:36px;padding:0 0 4px;font:400 30px/1 var(--of-tipo)
+}
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog) button[aria-pressed=true]{
+ --luz:#6cb19d;--meio:#244c4d;--base:#1c4246;--pe:#162431;--letra:#fff3bf;
+ outline:2px solid #ecb969;outline-offset:-2px
+}
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access) button:enabled:hover{
+ filter:brightness(1.14);cursor:pointer
+}
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access) button:enabled:active:not(.rw-grip){
+ filter:brightness(.92);translate:0 1px
+}
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear) button:disabled:not(.kt-slot,.rw-cell){
+ --luz:#505362;--meio:#353747;--base:#2f313f;--pe:#1c1d29;--letra:#a1a3b1;--let-sombra:#1e1a20;
+ cursor:not-allowed;opacity:1;filter:none
+}
+html body :is(#vt,#rp-mercado,#ol-guide,#kt,#rp-lobby,#gate-access,.topright) :is(button,input,select):focus-visible {
+ outline:2px solid #ffdc89;outline-offset:1px
+}
+/* As linhas crescem com a descrição, inclusive com o texto ampliado no celular. */
+html body #vt #vt-rows,html body #rp-mercado #mk-l {
+ display:flex;flex-direction:column;gap:5px;min-height:0;max-height:none;
+ padding:2px;overflow:auto;scrollbar-color:#b48b56 #10111c;color:var(--of-nevoa);font:400 18px/1.15 var(--of-tipo)
+}
+html body #rp-mercado #mk-l{min-height:min(88px,18dvh);max-height:50dvh}
+html body #vt #vt-rows .vt-row,html body #rp-mercado #mk-l .mk-row,html body #kt-encanto .mk-row {
+ display:flex;flex:none;align-items:center;min-height:62px;height:auto;gap:12px;padding:7px 10px;
+ background:#222534;box-shadow:var(--of-costura);border:2px solid #090b14;border-image:none
+}
+html body #vt #vt-rows .vt-row:nth-child(even),html body #rp-mercado #mk-l .mk-row:nth-child(even){background-color:#252a39}
+html body #vt #vt-rows .vt-row:is(:hover,:focus-within),html body #rp-mercado #mk-l .mk-row:is(:hover,:focus-within){background:#303a47;box-shadow:var(--of-costura),inset 3px 0 #e4ac5e}
+html body #vt #vt-rows .vt-row b,html body #rp-mercado .mk-txt b,html body #kt-encanto .mk-txt b {
+ font:400 23px/1.02 var(--of-tipo);color:var(--of-papel);overflow-wrap:anywhere
+}
+html body #vt #vt-rows .vt-row small,html body #rp-mercado .mk-txt small,html body #kt-encanto .mk-txt small{
+ font:400 17px/1.08 var(--of-tipo);color:var(--of-nevoa);margin-top:3px;text-shadow:0 1px #000
+}
+html body #vt #vt-rows .vt-locked small{color:#efb38f}
+html body #vt .vt-row>button,html body #rp-mercado .mk-row>button {min-width:105px}
+html body #vt .vt-row .rk-par{display:flex;gap:6px;min-width:0}
+html body #vt .vt-row .rk-par button{
+ display:flex;align-items:center;justify-content:center;
+ width:108px;min-height:40px;padding:3px 6px 5px;letter-spacing:0;font-size:21px
+}
+html body #vt .vt-row .rk-par .vt-qty{font:400 17px/1 var(--of-tipo);padding-right:6px;border-right:2px solid #32180b42;margin:0 auto 0 1px}
+html body #vt .vt-row .rk-par .rk-moeda{margin:0 0 0 4px}
+html body #vt .vt-row .rk-par button:disabled .rk-moeda{filter:saturate(.15)}
+html body #vt #vt-rows .vt-catalogo{background:#1b3338;border-color:#0b1016}
+html body #vt #vt-rows .rp-item-icon{margin:6px;outline:2px solid #a97a40;outline-offset:4px;box-shadow:0 0 0 4px #110e17}
+html body #vt #vt-msg,html body #rp-mercado footer,html body #rp-mercado #mk-s{
+ flex:none;padding:8px 6px 2px;font:400 17px/1.12 var(--of-tipo);color:#dfcdaa;
+ margin:7px 0 0;border-top:2px solid #6c5147;text-align:center
+}
+html body #vt #vt-msg:empty{display:none}
+html body #rp-mercado #mk-s{color:var(--of-menta)}
+html body #rp-mercado nav button{min-width:0;white-space:normal}
+html body #rp-mercado input,html body #kt-encanto select {
+ background:#121420;box-shadow:inset 2px 2px #080a12;
+ border:2px solid #725643;border-image:none;padding:7px 10px;color:#fff3ce
+}
+html body #rp-mercado input::placeholder{color:#afb1c2}
+html body #rp-mercado #mk-q{font:400 21px/1 var(--of-tipo);text-align:left}
+
+/* Loja compacta. Os dois preços nunca ficam em cima da descrição. */
+@media(max-width:640px){
+ html body #vt{padding:0}
+ html body #vt>section,html body #rp-mercado{padding:0 6px 6px;max-height:96dvh;width:min(97vw,570px);border-width:12px;border-image-width:12px}
+ html body #vt #vt-rows .vt-row,html body #rp-mercado #mk-l .mk-row,html body #kt-encanto .mk-row{gap:7px;padding:6px}
+ html body #vt #vt-rows .vt-row b,html body #rp-mercado .mk-txt b{font-size:20px}
+ html body #vt #vt-rows .vt-row small,html body #rp-mercado .mk-txt small{font-size:16px}
+ html body #vt section>header,html body #rp-mercado>header,html body #vt[data-merchant^=w_] header{
+  padding:6px 7px;margin:0 -6px 6px;gap:6px;min-height:60px
+ }
+ html body #vt header h2,html body #rp-mercado header h2{font-size:26px}
+ html body #vt header small,html body #rp-mercado header small{font-size:14px;letter-spacing:.6px}
+ html body #vt #vt-funds,html body #rp-mercado #mk-o{font-size:19px;padding:6px 4px;gap:0}
+ html body #vt .vt-row .rk-par{flex-direction:column;gap:3px}
+ html body #vt .vt-row .rk-par button{width:99px;min-height:35px;padding-inline:5px;font-size:19px}
+ html body #vt .vt-row>button,html body #rp-mercado .mk-row>button{min-width:78px;font-size:19px;padding-inline:6px}
+ html body #rp-mercado nav button{font-size:18px;padding:5px 1px 7px}
+ html body #rp-mercado #mk-l .mk-row:has(input){display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+ html body #rp-mercado .mk-row:has(input) .mk-txt{grid-column:2/-1}
+ html body #rp-mercado .mk-row input{grid-column:2;width:100%;min-width:0}
+ html body #vt[data-merchant^=w_] header{padding-left:0}
+ #vt-scene{flex-basis:86px;height:78px;margin:-6px 0}
+ #vt-scene i,#vt[data-merchant=w_enchanter] #vt-scene i{transform:scale(1);bottom:-14px}
+ #vt[data-merchant=w_enchanter] #vt-scene i{margin-left:-81px}
+}
+@media(max-width:440px) {
+ html body #vt header #vt-sub{font-size:13px;letter-spacing:.25px}
+ html body #vt[data-merchant^=w_] header{display:grid;grid-template-columns:76px 1fr 36px;grid-template-rows:auto auto;gap:2px 6px}
+ html body #vt[data-merchant^=w_] #vt-scene{width:76px;grid-row:1/3}
+ html body #vt[data-merchant^=w_] #vt-close{grid-column:3;grid-row:1/3}
+ html body #vt[data-merchant^=w_] #vt-funds{font-size:17px;justify-self:start;margin:0;padding:0;background:none;border:0;box-shadow:none}
+ html body #vt[data-merchant^=w_] #vt-funds .rk-moeda{width:14px;height:14px;background-size:contain}
+ html body #rp-mercado #mk-t{font-size:22px}
+ html body #rp-mercado header small{display:none}
+}
+@media(max-width:360px){
+ html body #vt #vt-rows .vt-row:has(.rk-par){display:grid;grid-template-columns:42px 1fr}
+ html body #vt .vt-row .rk-par{grid-column:1/-1;flex-direction:row;gap:6px}
+ html body #vt .vt-row .rk-par button{width:100%;min-width:0}
+ html body #vt #vt-rows .vt-row b,html body #rp-mercado .mk-txt b{font-size:18px}
+}
+@media(max-height:510px) {
+ html body #vt>section,html body #rp-mercado{max-height:98dvh;border-width:9px;border-image-width:9px;padding-bottom:5px}
+ html body #vt section>header,html body #vt[data-merchant^=w_] header,html body #rp-mercado>header{min-height:42px;padding-block:4px;margin-bottom:4px}
+ html body #vt header h2,html body #rp-mercado header h2{font-size:24px}
+ html body #vt #vt-sub,html body #rp-mercado header small{display:none}
+ #vt-scene{height:52px;flex-basis:110px;margin:0}
+ #vt-scene i,#vt[data-merchant=w_enchanter] #vt-scene i{bottom:-11px;transform:scale(.73)}
+ html body #rp-mercado nav{margin-bottom:4px}
+ html body #vt #vt-msg,html body #rp-mercado footer,html body #rp-mercado #mk-s{font-size:15px;margin-top:3px;padding:3px 0 0}
+ html body #rp-mercado #mk-l{min-height:0;max-height:none}
+ html body #rp-mercado{overflow:auto}
+}
+
+/* Casa de Caça. Os destinos ficam juntos e os controles continuam acessíveis ao rolar. */
+html body #ol-guide section{width:min(774px,97vw);padding:0 12px 10px;scrollbar-width:thin;scrollbar-color:#bb8d59 #111624}
+html body #ol-guide section>header{min-height:50px;padding:6px 12px}
+html body #ol-guide header h2{font-size:31px}
+html body #ol-guide #ol-guides button{min-height:52px;height:auto;padding:3px 6px 5px}
+html body #ol-guide #ol-guides button small{display:none}
+html body #ol-guide #ol-guides button span{display:block;overflow:visible}
+html body #ol-guide #ol-guides button strong{font-size:22px}
+html body #ol-guide #ol-guides button[aria-pressed=true] *,
+html body #ol-guide #ol-dest button[aria-pressed=true] *{color:var(--of-ouro);text-shadow:0 2px #0c131f}
+html body #ol-guide #ol-dest button{height:auto;padding:6px 8px 8px;text-align:center;line-height:1;overflow-wrap:anywhere}
+html body #ol-guide #ol-dest button small{font:400 16px/1.06 var(--of-tipo);color:var(--of-nevoa)}
+html body #ol-guide .ol-chat,html body #ol-guide #ol-rules,html body #ol-guide #ol-mobs{
+ border:2px solid #090b13;border-image:none;background:#191c29;box-shadow:var(--of-costura);margin:6px 0
+}
+html body #ol-guide .ol-chat{padding:6px 12px;min-height:0;gap:12px;background:linear-gradient(90deg,#253344,#171a27 55%)}
+html body #ol-guide #ol-face{width:72px;height:72px;object-fit:contain}
+html body #ol-guide #ol-words{margin:3px 0 0;color:#ebddc6;font:400 19px/1.08 var(--of-tipo)}
+html body #ol-guide #ol-rules{padding:7px 10px}
+html body #ol-guide #ol-rules button{padding:5px 10px 6px;min-height:32px}
+html body #ol-guide #ol-rules #ol-pvp[aria-pressed=true]{--meio:#943c40;--base:#702937;--luz:#df7364}
+html body #ol-guide #ol-odds{font:400 18px/1 var(--of-tipo);color:var(--of-menta)}
+html body #ol-guide #ol-region{margin:9px 0 4px}
+html body #ol-guide #ol-mobs{max-height:min(27dvh,208px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+html body #ol-guide #ol-mobs li{display:grid;grid-template-columns:44px 1fr;align-items:center;
+ padding:7px 6px 8px;background:#222736;box-shadow:none;border:0;font:400 19px/1.05 var(--of-tipo)}
+html body #ol-guide #ol-mobs canvas{grid-row:1/3}
+html body #ol-guide #ol-mobs li small{grid-column:2;padding:0;margin:0;color:var(--of-nevoa);font:400 12px/1.35 system-ui,sans-serif!important;overflow-wrap:anywhere}
+html body #ol-guide footer{gap:5px;display:flex;flex-wrap:wrap;position:sticky;z-index:1;bottom:-10px;background:#131622;padding:6px 0 8px;margin:0}
+html body #ol-guide footer button{flex:1;min-width:0;padding:4px 5px 7px;font:400 17px/1 var(--of-tipo)}
+html body #ol-guide footer #ol-travel{font-size:21px;white-space:normal;flex:auto;min-width:min(230px,100%);width:auto}
+@media(max-width:684px){
+ html body #ol-guide section{padding:0 6px 5px}
+ html body #ol-guide section>header{margin:0 -6px 6px}
+ html body #ol-guide #ol-guides button{flex-direction:column;padding:3px 1px 5px;gap:1px}
+ html body #ol-guide #ol-guides button strong{font-size:18px}
+ html body #ol-guide #ol-guides button img{height:40px}
+ html body #ol-guide #ol-mobs{grid-template-columns:1fr}
+ html body #ol-guide .ol-chat{padding:6px;gap:6px}
+ html body #ol-guide #ol-face{width:60px;height:60px}
+ html body #ol-guide #ol-words{font-size:17px}
+ html body #ol-guide #ol-dest{gap:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body #ol-guide #ol-dest button{padding:5px 2px 7px}
+ html body #ol-guide #ol-dest button strong{font-size:18px}
+ html body #ol-guide #ol-dest button:last-child:nth-child(odd){grid-column:1/-1}
+ html body #ol-guide #ol-dest button small{font-size:15px}
+ html body #ol-guide footer #ol-travel{flex:0 0 100%;order:-1}
+ html body #ol-guide footer button{font-size:16px;padding-inline:1px}
+}
+@media(max-height:590px){
+ html body #ol-guide section{display:block;max-height:98dvh;border-width:10px;border-image-width:10px}
+ html body #ol-guide #ol-guides button{flex-direction:row}
+ html body #ol-guide #ol-face{height:52px}
+ html body #ol-guide #ol-mobs{max-height:none}
+ html body #ol-guide footer{position:relative;bottom:0}
+}
+
+/* Acesso e salão dos heróis. O nome e o comando de animação têm espaço próprio. */
+html body #gate-access .gate-card h2{font:400 31px/1 var(--of-tipo);letter-spacing:.45px}
+html body #gate-access #rp-login label{font:400 21px/1 var(--of-tipo)}
+html body #gate-access .gate-signup{font:400 18px/1 var(--of-tipo)}
+html body #gate-access #rp-register{font:400 20px/1 var(--of-tipo)}
+html body #gate-access input{font-size:16px;border-radius:0;box-shadow:inset 2px 3px #050715}
+html body #gate-access .gate-controls button:disabled{filter:grayscale(.8);opacity:.7}
+html body #rp-lobby .rp-stage{
+ background:radial-gradient(ellipse at 50% 40%,#284255,#172235 49%,#0b0e19 80%);
+ grid-template-rows:minmax(0,1fr) auto auto
+}
+html body #rp-lobby .rp-stage:before{
+ content:"";position:absolute;top:12%;left:10%;width:2px;height:2px;background:#ffdb9e;
+ box-shadow:1px 0 #ffdb9e,-1px 0 #ffdb9e,0 1px #ffdb9e,0 -1px #ffdb9e,
+ 9vw 1vh #ecf7ff96,11vw 15vh #ffec98,18vw -1vh #889da8,24vw 3vh #f8f2d9,3vw 6vh #867e72,
+ 4vw 16vh #8293a3,2vw 33vh #c09b68,15vw 22vh #d1edf3,22vw 16vh #6e8197,
+ 28vw 20vh #c1c3db,30vw 6vh #d4af7a,26vw 34vh #c1c3db;pointer-events:none
+}
+html body #rp-lobby .rp-stage-caption{min-height:0;padding:8px 12px 12px;background:linear-gradient(transparent,#0c0e1a)}
+html body #rp-lobby .rp-stage-caption p{color:#d4dce3}
+html body #rp-lobby .rp-class-card,html body #rp-lobby .rp-class-skills,html body #rp-lobby #rp-skill-detail,
+html body #rp-lobby .rp-lobby-foot span#rp-lobby-status{
+ border-image:none;border-color:transparent;background:#222939;box-shadow:inset 0 0 0 2px #0b0b15,inset 0 4px #545f6a,inset 0 -5px #111423
+}
+html body #rp-lobby .rp-class-card.active{background:#1b4244;outline-color:#efba62}
+html body #rp-lobby .rp-class-card:not(.active) :is(.rp-nv.novo,small){color:#bccacf}
+html body #rp-lobby .rp-class-skills{background:#111521;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#927954 #10111c}
+html body #rp-lobby #rp-skill-detail{flex:none;max-height:none;overflow:visible}
+html body #rp-lobby #rp-skill-detail .rp-fx{background:#0f1420}
+html body #rp-lobby .rp-lobby-foot span#rp-lobby-status{background:#161b27;color:var(--of-papel)}
+html body #rp-lobby .rp-lobby-foot #rp-lobby-play{font-size:26px;padding:5px 20px 8px;min-width:180px}
+html body #rp-lobby .rp-lobby-foot #rp-lobby-play:disabled{filter:grayscale(1);opacity:.7}
+@media(min-width:761px) and (min-height:541px){
+ html body #rp-lobby .rp-lobby-grid{grid-template-rows:minmax(0,1fr)}
+ html body #rp-lobby .rp-stage{height:100%;min-height:0;row-gap:6px}
+ html body #rp-lobby #rp-stage-sprite{width:100%;height:100%;object-fit:contain;min-height:0}
+}
+@media(max-width:760px),(max-height:620px){
+ html body #rp-lobby .skin-nav #rp-poses-open,html body #rp-lobby #rp-lobby-back{font-size:18px;min-height:34px;padding:3px 8px 6px}
+ html body #rp-lobby .rp-stage-caption{padding:3px 6px}
+ html body #rp-lobby .rp-lobby-foot #rp-lobby-play{font-size:22px;min-width:0;padding:5px 12px 7px}
+}
+@media(max-height:530px),(max-width:360px){
+ html body #gate-access .gate-card h2{font-size:22px}
+ html body #gate-access #rp-login label{font-size:17px}
+ html body #gate-access .gate-signup{font-size:15px}
+ html body #gate-access #rp-register{font-size:17px}
+ html body #gate-access .gate-controls button{font-size:18px;min-height:34px;padding:3px 4px 5px}
+}
+
+/* Equipamento. As abas acompanham a largura da janela redimensionável. */
+html body #kt #kt-catalog .rw-content{container-type:inline-size}
+html body #kt #kt-catalog nav{display:grid;gap:3px;grid-template-columns:.97fr 1fr 1.02fr 1.15fr .8fr}
+html body #kt #kt-catalog nav button[data-tab],html body #kt #kt-catalog #kt-families button.kt-family,
+html body #kt #kt-catalog .kt-actions button,html body #kt #kt-gear :is(.rw-buttons,.rw-strip) button{
+ min-width:0;padding:4px 3px 6px;font:400 18px/1 var(--of-tipo);letter-spacing:0;white-space:normal
+}
+html body #kt #kt-catalog #kt-families button.kt-family{gap:2px}
+html body #kt #kt-catalog .kt-actions button{min-width:76px}
+html body #kt #kt-catalog .kt-actions button:disabled{
+ --luz:#555d69;--meio:#323946;--base:#2b313e;--pe:#171d28;--letra:#bcc2ca
+}
+html body #kt #kt-catalog nav{align-items:stretch}
+html body #kt #kt-catalog button[aria-pressed=true]{
+ --luz:#5cb49f;--meio:#265957;--base:#1a4244;--pe:#13212e;--letra:#fff1b0;outline:2px solid #efb85d
+}
+html body #kt #kt-catalog #kt-filters :is(input,select){
+ border:1px solid #786655!important;background:#121724!important;color:#e1e4da!important;box-shadow:inset 2px 2px #080910;border-radius:0
+}
+html body #kt #kt-catalog #kt-filters input::placeholder{color:#bec9cd}
+html body #kt #kt-catalog .kt-row{background:#232937;box-shadow:var(--of-costura)}
+html body #kt #kt-catalog .kt-row:nth-child(even){background:#1b2130}
+html body #kt #kt-catalog .kt-row:is(:hover,:focus-within){background:#2b3948}
+html body #kt #kt-catalog .kt-copy strong{font:400 20px/1.03 var(--of-tipo);overflow-wrap:anywhere}
+html body #kt #kt-catalog .kt-copy small{color:#c2cbd0}
+html body #kt #kt-gear .rw-content{background:var(--of-chapa);color:var(--of-papel)}
+html body #kt #kt-gear .rw-duo section,html body #kt #kt-gear #kt-detail{
+ background:#171c2a;border-color:#0b0d18 #47505d #47505d #0b0d18;box-shadow:0 0 0 1px #0b0c11
+}
+html body #kt #kt-gear .rw-duo h3{color:var(--of-ouro);border-bottom-color:#6b5843;box-shadow:none}
+html body #kt #kt-gear :is(.rw-duo h3 small,.rw-hint){color:var(--of-nevoa)}
+html body #kt #kt-gear .rw-cargo .rw-cell,html body #kt #kt-gear #kt-old .rw-cell{
+ background:radial-gradient(#2e3443,#111521);border-color:#0c0e14 #495065 #495065 #0c0e14
+}
+@container(max-width:410px){
+ html body #kt #kt-catalog nav button,html body #kt #kt-catalog #kt-families button.kt-family,
+ html body #kt #kt-catalog .kt-actions button{font-size:16px;padding-inline:1px;overflow-wrap:normal}
+ html body #kt #kt-catalog .kt-copy strong{font-size:18px}
+ html body #kt #kt-catalog .kt-actions button{min-width:64px}
+ html body #kt #kt-catalog nav button[data-tab]{font-size:15px}
+}
+@container(max-width:310px){
+ html body #kt #kt-catalog nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body #kt #kt-catalog nav button[data-tab]{min-height:30px}
+}
+
+/* Barra do mapa. Preserva as posições salvas e o menu de toque. */
+html body .shell>header.top{background:var(--of-placa);box-shadow:inset 0 -2px #a77d50,0 2px #0b0a13}
+html body .shell>header.top h1{font:400 26px/1 var(--of-tipo);letter-spacing:1px;color:var(--of-ouro);text-shadow:0 2px #0a0c16}
+html body .shell>header.top .status{color:var(--of-menta);text-shadow:0 1px #0d111b}
+html body .shell>header.top button.small,html body .shell>header.top #rp-move-settings{
+ font:400 17px/1 var(--of-tipo)!important;letter-spacing:.2px;
+ background:linear-gradient(#344353 49%,#273143 49%)!important;color:var(--of-papel)!important;
+ box-shadow:inset 2px 2px #637389,inset -2px -3px #161923!important;
+ border:2px solid #0b0c14!important;border-image:none!important;border-radius:0!important;
+ padding:3px 7px 5px;text-shadow:0 2px #0b0c14;min-height:33px
+}
+html body .shell>header.top #wf-open.small{background:linear-gradient(#326b60 49%,#25544e 49%)!important;box-shadow:inset 2px 2px #63a992,inset -2px -3px #163138!important}
+html body .shell>header.top :is(button.small,#rp-move-settings):hover{filter:brightness(1.18)}
+html body .shell>header.top :is(button.small,#rp-move-settings):active{filter:brightness(.88)}
