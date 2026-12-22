@@ -11,9 +11,7 @@
 }
 /* @folhas-vivas */
 html[data-rp-animar=nao]{--kt-animar:none}
-@media(prefers-reduced-motion:reduce){
- html:not([data-rp-animar=sim]){--kt-animar:none}
-}
+html[data-rp-animar=nao] .kt-icon[data-vivo]::after{display:none}
 .kt-icon[data-vivo]::after{animation:var(--kt-animar,kt-reflexo) 3200ms steps(32,end) var(--fase-viva) infinite}
 /* Só nas artes sem faixa própria. O reflexo segue os pixels opacos do desenho. */
 :is(.kt-icon:not([data-vivo]),#vt .rp-item-icon,#vt .rk-pocao-vida)::after{

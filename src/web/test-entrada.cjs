@@ -127,13 +127,13 @@ const server=http.createServer((q,r)=>{
    root.style.cssText='position:fixed;visibility:hidden;pointer-events:none'
    document.body.append(root)
    try{
-    const gemas=Armory.entries.filter(i=>i.joia),reduzir=matchMedia('(prefers-reduced-motion:reduce)').matches
+    const gemas=Armory.entries.filter(i=>i.joia)
     const nodes=gemas.map(i=>root.appendChild(Armory.icon(i)))
     for(const [k,node] of nodes.entries()){
      const estilo=getComputedStyle(node),fx=getComputedStyle(node,'::after')
-     if(fx.animationName!==(reduzir?'none':'kt-reflexo'))throw Error(gemas[k].id)
+     if(fx.animationName!=='kt-reflexo')throw Error(gemas[k].id)
      casas.add(estilo.backgroundPosition)
-     if(!reduzir)linhas.add(fx.backgroundImage+' '+fx.backgroundPositionY)
+     linhas.add(fx.backgroundImage+' '+fx.backgroundPositionY)
      urls.add(fx.backgroundImage.slice(5,-2))
      urls.add(estilo.backgroundImage.slice(5,-2))
     }
@@ -143,7 +143,7 @@ const server=http.createServer((q,r)=>{
     return [gemas.length,casas.size,linhas.size,tamanhos.sort()]
    }finally{root.remove()}
   })
-  assert.deepEqual(report,[64,64,motion==='reduce'?0:64,['1024x1536','1024x512','256x256']])
+  assert.deepEqual(report,[64,64,64,['1024x1536','1024x512','256x256']])
  }
  await p.emulateMedia({reducedMotion:'no-preference'})
  console.log('OK 64 gemas, 64 reflexos e movimento reduzido')
@@ -286,6 +286,8 @@ const server=http.createServer((q,r)=>{
    const casas=one('#kt-cargo').children
    if(casas[5].getBoundingClientRect().top-casas[0].getBoundingClientRect().bottom<1)throw Error('Molduras da mochila sobrepostas')
    const titulo=one('.rw-bar strong')
+   const cab=one('.rw-bagcol h3')
+   if(!cab.querySelector('.rp-efeitos')||cab.scrollWidth>cab.clientWidth+1)throw Error('Atalho de efeitos fora da mochila')
    const abas=[...document.querySelectorAll('#kt-gear .rw-tabs button')]
    if(abas.some(b=>b.scrollWidth>b.clientWidth+1))throw Error('O texto das abas ultrapassou o botão')
    if(innerWidth>600&&abas.some(b=>getComputedStyle(b,'::before').display==='none'))throw Error('Ícones ausentes')
@@ -299,9 +301,45 @@ const server=http.createServer((q,r)=>{
  const mudou=async()=>p.waitForFunction(v=>document.querySelector('#kt-avatar').dataset.pose!==v,await pose(),{timeout:3000})
  await mudou()
  await p.emulateMedia({reducedMotion:'reduce'})
+ // Reprodução do vídeo. Sem tocar em Interface, abra o catálogo de Magos ao lado da mochila.
+ await mudou()
+ assert.equal(await p.inputValue('#rp-animacoes'),'sim')
+ await click('#kt-browse')
+ await click('#kt-families [data-family=magos]')
+ const cajado='#kt-rows [data-id="olho-do-ossario"] .kt-icon'
+ await p.locator(cajado).evaluate(i=>i.scrollIntoView({block:'center'}))
+ await p.mouse.move(4,100)
+ const pixels=async sel=>{
+  const clip=await p.locator(sel).first().boundingBox(),quadros=new Set()
+  for(let i=0;i<25&&quadros.size<3;i++){
+   quadros.add((await p.screenshot({clip})).toString('base64'))
+   await p.waitForTimeout(100)
+  }
+  assert(quadros.size>=3,'Imagem parada em '+sel)
+ }
+ await pixels(cajado)
+ await pixels('#kt-cargo .kt-icon')
+ await click('#kt-catalog .rp-efeitos')
+ assert.equal(await p.getAttribute('#kt-gear .rp-efeitos','data-ativo'),'false')
+ assert.equal(await p.inputValue('#rp-animacoes'),'nao')
+ await click('#kt-catalog .rw-x')
+ await click('#kt-gear .rp-efeitos')
+ await mudou()
+ await click('#kt-hud-toggle')
+ await p.selectOption('#rp-animacoes','auto')
+ await click('#kt-hud-toggle')
+ await wait('#kt-idle[data-ativo=false]')
  const parado=await pose()
  await p.waitForTimeout(420)
  assert.equal(await pose(),parado)
+ await click('#kt-hud-toggle')
+ await p.selectOption('#rp-animacoes','sim')
+ await click('#kt-hud-toggle')
+ await mudou()
+ await click('#kt-hud-toggle')
+ await p.selectOption('#rp-animacoes','auto')
+ await click('#kt-hud-toggle')
+ await wait('#kt-idle[data-ativo=false]')
  await click('#kt-idle')
  await mudou()
  await click('#kt-idle')
@@ -382,16 +420,19 @@ const server=http.createServer((q,r)=>{
  })
  assert.deepEqual(vivos,[64,false,true])
  await p.emulateMedia({reducedMotion:'reduce'})
+ await wait('html[data-rp-animar=nao]')
  assert.equal(await p.evaluate(()=>{
   const a=Armory.icon(Armory.book.get('joia-roubo-4'));document.body.append(a)
   const nome=getComputedStyle(a,'::after').animationName;a.remove();return nome
  }),'none')
  await p.emulateMedia({reducedMotion:'no-preference'})
+ await wait('html[data-rp-animar=sim]')
  console.log('OK efeitos de equipamento, Ecos, 64 joias e movimento reduzido')
  // Um nome de animação correto não basta. Confira os quadros, a repetição e o controle no jogo.
  const efeito=sel=>p.locator(sel).first().evaluate(i=>getComputedStyle(i,'::after').animationName)
  const comum='#kt-cargo .kt-icon'
  await p.emulateMedia({reducedMotion:'reduce'})
+ await wait('html[data-rp-animar=nao]')
  assert.equal(await efeito(comum),'none')
  await click('#kt-hud-toggle')
  await p.selectOption('#rp-animacoes','sim')

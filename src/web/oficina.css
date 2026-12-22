@@ -445,6 +445,21 @@ html body #kt #kt-gear :is(.rw-duo small,.rw-hint){color:var(--of-nevoa);font:16
 html body #kt #kt-gear #kt-idle{
  width:25px;height:23px;padding:0;color:#ffda95;background:var(--of-veios);border:1px solid #986637;font:bold 13px/1 sans-serif
 }
+html body #kt :is(#kt-catalog,#kt-gear) button.rp-efeitos{
+ flex:none;width:auto;min-height:23px;height:23px;padding:0 5px;color:#ffda95;background:var(--of-veios);border:1px solid #986637;
+ font:16px/1 Jersey;white-space:nowrap;text-shadow:1px 1px #160b06;cursor:pointer
+}
+html body #kt .rw-window :is(#kt-idle,button.rp-efeitos){display:inline-flex;align-items:center;justify-content:center;gap:5px}
+#kt :is(#kt-idle,.rp-efeitos)::before{
+ content:"";width:9px;height:10px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)
+}
+#kt :is(#kt-idle,.rp-efeitos)[data-ativo=true]::before{
+ clip-path:none;background:linear-gradient(to right,currentColor 3px,transparent 3px 6px,currentColor 6px)
+}
+@container(max-width:388px){
+ html body #kt #kt-gear button.rp-efeitos{font-size:0;gap:0;width:24px}
+}
+html body #kt :is(#kt-catalog,#kt-gear) button.rp-efeitos:is(:hover,[data-ativo=false]){border-color:#ffcf70;color:#fff2bc}
 #kt #kt-lote[hidden]{display:none}
 #kt #kt-quantas{width:56px;padding:2px;color:#ffe0a2;background:#1b100d;border:1px solid #956237;font:17px/1 Jersey}
 #kt #kt-gear #kt-paper{

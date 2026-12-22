@@ -6,10 +6,22 @@ const SAVE='rp-interface-v1',$=id=>document.getElementById(id),body=document.bod
 let cfg={bl:true,ocultos:[]};
 try{cfg={...cfg,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 const salva=()=>{try{localStorage.setItem(SAVE,JSON.stringify(cfg))}catch{}};
-// A opção explícita vale para o mesmo navegador, inclusive depois de mudar de orientação.
+// Um estado efetivo para as folhas CSS, o personagem da mochila e o cenário da loja.
+// Só consulte a preferência do sistema quando o jogador escolher esse modo.
+const reduzido=matchMedia('(prefers-reduced-motion: reduce)');
+const modoAtual=()=>['auto','nao'].includes(cfg.animar)?cfg.animar:'sim';
 function movimento(){
- document.documentElement.dataset.rpAnimar=['sim','nao'].includes(cfg.animar)?cfg.animar:'auto';
+ const modo=modoAtual(),ativo=modo==='sim'||(modo==='auto'&&!reduzido.matches);
+ document.documentElement.dataset.rpAnimar=ativo?'sim':'nao';
+ if($('rp-animacoes'))$('rp-animacoes').value=modo;
+ for(const b of document.querySelectorAll('#kt .rp-efeitos')){
+  b.dataset.ativo=String(ativo);
+  b.title=(ativo?'Pausar':'Animar')+' efeitos de itens e lojas';
+  b.setAttribute('aria-label',b.title)
+ }
 }
+function definirMovimento(modo){cfg.animar=modo;movimento();salva()}
+reduzido.addEventListener('change',()=>{if(modoAtual()==='auto')movimento()});
 movimento();
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
 const desk=()=>body.classList.contains('rp-moba')&&!body.classList.contains('rp-touch');
@@ -104,10 +116,16 @@ function monta(){
  for(const [v,t] of [['auto','Seguir o sistema'],['sim','Ligadas'],['nao','Desligadas']]){
   const opt=el('option','',t);opt.value=v;modo.append(opt)
  }
- modo.value=document.documentElement.dataset.rpAnimar;
- modo.onchange=()=>{cfg.animar=modo.value;movimento();salva()};
+ modo.onchange=()=>definirMovimento(modo.value);
  anim.append(rotuloAnim,modo);
  corpo.append(s0,anim,s1,s2,s3);
+ for(const alvo of [$('kt-load'),$('kt-catalog')?.querySelector('.rw-min')]){
+  if(!alvo)continue;
+  const atalho=el('button','rp-efeitos','Efeitos');atalho.type='button';
+  atalho.onclick=()=>definirMovimento(document.documentElement.dataset.rpAnimar==='sim'?'nao':'sim');
+  alvo.before(atalho)
+ }
+ movimento();
  teclas();pintaBotoes();
  new MutationObserver(()=>{if(!janela.hidden){pintaBotoes();teclas()}else RPTeclas?.parar()}).observe(janela,{attributes:true,attributeFilter:['hidden']});
  return true;

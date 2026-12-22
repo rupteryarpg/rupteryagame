@@ -342,14 +342,12 @@ const FRAME=1000/75;
 let loopErrors=0;
 function loop(t){requestAnimationFrame(loop);if(t-last<FRAME-1.5)return;try{turn(t)}catch(e){if(loopErrors++<5)console.error('Quadro ignorado',e)}}
 let ultimoBalcao=0
-const reduzirLoja=matchMedia('(prefers-reduced-motion: reduce)')
 function turn(t){
  const dt=Math.min(.12,Math.max(0,(t-last)/1000));last=t;
  if(!ready||window.RPMaps?.editing||document.body.hasAttribute('data-cover'))return;
  if(paused){
   // Mantenha só o cenário em movimento atrás da loja. Nenhum passo de simulação.
-  const modo=document.documentElement.dataset.rpAnimar
-  if(!document.hidden&&!mapOpen&&t-ultimoBalcao>=95&&$('vt')?.hidden===false&&$('vt').dataset.merchant&&(modo==='sim'||modo!=='nao'&&!reduzirLoja.matches)){
+  if(!document.hidden&&!mapOpen&&t-ultimoBalcao>=95&&$('vt')?.hidden===false&&$('vt').dataset.merchant&&document.documentElement.dataset.rpAnimar!=='nao'){
    ultimoBalcao=t;render()
   }
   return

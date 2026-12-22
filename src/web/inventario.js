@@ -37,15 +37,14 @@ function vitals(){
   bar.style.setProperty('--fill',bound(100*v/(max||1),0,100)+'%')
  }
 }
-const movimentoReduzido=matchMedia('(prefers-reduced-motion: reduce)')
-const animado=()=>layout.idle??!movimentoReduzido.matches
+// O botão em Equipado ainda pode pausar ou retomar só o personagem.
+const animado=()=>layout.idle??(document.documentElement.dataset.rpAnimar!=='nao')
 function animarHeroi(){
  if(!p||!shown(gearWin)||gearWin.folded||document.hidden)return
  const canvas=get('avatar'),id=costumes[p.id]||p.id,info=RAW[id],an=info?.anims?.idle,im=imgs[id]?.idle
  const btn=get('idle'),ativo=animado()
  if(btn.dataset.ativo!==String(ativo)){
   btn.dataset.ativo=ativo
-  btn.textContent=ativo?'Ⅱ':'▶'
   btn.title=ativo?'Pausar animação do personagem':'Animar personagem'
   btn.setAttribute('aria-label',btn.title)
  }
