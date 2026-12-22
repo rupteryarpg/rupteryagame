@@ -161,6 +161,137 @@ const monk={
  r(o){FENDAS.forEach(([dx,dy],i)=>toca('mg-fenda',o.x+dx*7,o.y+7+dy*6,1,{...gira({dx,dy}),floor:true,vel:1.5,delay:i%2*.03}))},
  f(o,d,j){const n=(j%3-1)*7;toca('aco-estocada',o.x+d.dx*36-d.dy*n,o.y-18+d.dy*28+d.dx*n,1.25,{...gira(d),vel:1.8})}
 };
+
+// ───────────── Monstros ─────────────
+// Quem chama é RPCombat.npc (arts.js: comeca e bate) e as habilidades dos chefes (game.js: aviso e estoura). Só desenha: o tempo do golpe vem de lá
+// e o efeito se encaixa nele. A maioria já traz o rastro da arma no próprio sprite; esses ganham só a marca no herói, para não haver dois cortes.
+//  boca: de onde sai, no quadro do disparo (px à frente e acima do pé, virado para a direita, já com a altura de quem voa).
+//  tiro: folha que voa · raio: feixe contínuo do olho · bate: marca em quem levou · area: golpe forte marcado no chão · garra: corte que o sprite não tem.
+const FOGO={tiro:'pyro-bola',esc:.6,bate:'fogo',area:'meteoro'},SOMBRA={tiro:'mb-sombra',esc:1,carga:'arc-orbe-carga',bate:'sombra',area:'tentaculo'},
+ ACIDO={tiro:'mb-acido',esc:1,bate:'acido',area:'poca'},OLHAR={raio:true,carga:'arc-orbe-carga',bate:'sombra',area:'tentaculo'};
+const FERA={
+ // Vorgath
+ inf_condenado:{garra:'mb-garra',boca:[20,24]},inf_ardente:{garra:'mb-garra-fogo',boca:[20,24]},
+ inf_diabrete:{...FOGO,boca:[11,50]},inf_cranio:{...FOGO,boca:[8,14]},inf_olho:{...OLHAR,boca:[6,35]},inf_anciao:{...SOMBRA,boca:[21,50]},
+ // Bosque, Cursed, Nerethis e Altheon
+ liz:{bate:'talho'},kob:{bate:'talho'},w_orc:{bate:'talho'},w_skeleton:{bate:'talho'},w_rider:{bate:'talho',area:'tentaculo'},w_minotaur:{bate:'talho'},
+ w_rat:{bate:'talho',y:11},w_rat_gigante:{bate:'talho',y:13},w_slime:{bate:'acido',y:16},w_slime_azul:{bate:'bolha',y:18},
+ w_witch:{...ACIDO,boca:[10,25]},w_skull:{...ACIDO,boca:[40,13]},w_watcher:{...OLHAR,boca:[8,35]},
+ w_harpy:{bate:'arranha'},w_gryphon:{bate:'arranha'},
+ w_satyr:{tiro:'arq-flecha',esc:1,bate:'flecha',area:'salva',boca:[14,24]},w_satyr3:{tiro:'luz-orbe',esc:.8,bate:'luz',area:'castigo',boca:[10,25]},
+ // Demais
+ w_satyr1:{tiro:'arq-lamina',esc:.8,bate:'vento',area:'salva',boca:[14,26]},w_satyr2:{tiro:'arc-dardo',esc:.8,carga:'arc-orbe-carga',bate:'arcano',area:'salva',boca:[20,34]},
+ w_eye:{...OLHAR,boca:[8,33]},w_drake:{...FOGO,boca:[15,28]},w_imp:{...FOGO,boca:[34,20]},fly:{...FOGO,boca:[8,16]},
+ // o sprite destes três já solta o jato ou a labareda: o tiro nasce na ponta dele
+ w_medusa:{...ACIDO,boca:[54,25]},w_dragon:{...FOGO,boca:[60,15],sopro:[44,36],perto:'arranha'},w_demon:{...SOMBRA,carga:null,boca:[24,20]},
+ w_wolf:{bate:'arranha'},w_gargoyle:{bate:'arranha'},blood:{bate:'arranha'},w_mimic:{bate:'talho',y:14},w_cerberus:{bate:'talho'},
+ w_centaur:{bate:'talho'},w_gorgon1:{bate:'acido'},w_gorgon2:{bate:'talho'},w_gorgon3:{bate:'talho'},
+ tiny:{bate:'talho',y:12},lance:{bate:'talho'},pal:{bate:'talho'},hammer:{bate:'pancada'},w_golem:{bate:'pancada'},w_cyclops:{bate:'pancada'}
+};
+const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
+const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...(TIPO[m.cfg.kind]||SOMBRA),boca:[12,24]}:{bate:'talho'});
+const alvoDe=o=>({x:o.x,y:o.y-18});
+// Onde o golpe marca o herói: na metade do corpo virada para quem bateu.
+const MARCA={
+ talho:(x,y,s,o)=>toca('mb-talho',x-6*s,y,.7,{flip:s<0,vel:1.3,...o}),arranha:(x,y,s,o)=>toca('mb-arranha',x-3*s,y,.8,{flip:s<0,vel:1.15,...o}),
+ pancada:(x,y,s,o)=>toca('pyro-toque',x-6*s,y,.8,{flip:s<0,de:1,ate:8,vel:1.2,...o}),
+ sombra:(x,y,s,o)=>toca('mb-sombra-bate',x-3*s,y,.7,{flip:s<0,ate:6,vel:1.2,...o}),
+ acido:(x,y,s,o)=>toca('mb-acido-bate',x-2*s,y,1,{flip:s<0,ate:9,vel:1.2,...o}),bolha:(x,y,s,o)=>toca('mb-bolha',x-2*s,y,.8,{flip:s<0,de:2,ate:7,...o}),
+ flecha:(x,y,s,o)=>toca('arq-crava',x-2*s,y,1,{flip:s<0,ate:7,...o}),vento:(x,y,s,o)=>toca('arq-corte',x,y,.9,{flip:s<0,ate:5,...o}),
+ fogo:(x,y,s,o)=>toca('pyro-toque',x-6*s,y,.8,{flip:s<0,de:1,ate:8,vel:1.2,...o}),luz:(x,y,s,o)=>toca('luz-toque',x,y,.8,{flip:s<0,...o}),arcano:(x,y,s,o)=>toca('arc-orbe-estouro',x,y,.75,{flip:s<0,ate:9,vel:1.2,...o})
+};
+// Golpe forte no ponto marcado: cada folha começa antes para o pico cair junto com o dano (pico em segundos).
+const QUEDA={
+ meteoro:{pico:.36,tom:'earth',toca:(a,s,o)=>toca('pyro-meteoro',a.x,a.y+8,1,{flip:s>0,ate:16,some:.2,...o})},
+ poca:{pico:.21,tom:'venom',toca:(a,s,o)=>toca('mb-acido-chao',a.x,a.y+8,1,{flip:s<0,floor:true,ate:21,vel:1.15,...o})},
+ castigo:{pico:.16,tom:'gold',toca:(a,s,o)=>toca('luz-castigo',a.x,a.y+8,1,{flip:s<0,floor:true,...o})},
+ tentaculo:{pico:.4,tom:'arcane',toca:(a,s,o)=>[[0,-12],[-25,6],[25,8]].forEach(([x,y],i)=>toca('mb-tentaculo',a.x+x,a.y+y+4,1,{flip:i===2,floor:!i,ate:17,...o}))}
+};
+// Feixe do olho até o alvo: a boca do feixe fica no olho, o miolo se repete e a bola da ponta acende no alvo.
+function feixe(c,now,ini,a,b,perto){
+ const A=OL.magic['mb-raio'],im=OL.art['mb-raio'];if(!im?.naturalWidth)return;
+ const D=Math.hypot(b.x-a.x,b.y-a.y),z=D<64?.5:.75,longe=D*(perto?1:Math.min(1,.3+(now-ini)/.09)),L=longe/z,[sx,sy]=A.xy[Math.floor((now-ini)*1000/20)%A.n],ponta=122,cauda=A.w-A.ax-ponta+26;
+ c.translate(Math.round(a.x),Math.round(a.y));c.rotate(Math.atan2(b.y-a.y,b.x-a.x));c.scale(z,z);c.imageSmoothingEnabled=false;
+ const tira=(de,w,x)=>w>0&&c.drawImage(im,sx+de,sy,w,A.h,Math.round(x),-A.ay,w,A.h);
+ const fim=L-26,cabo=Math.min(A.ax+44,A.ax+Math.max(0,fim));tira(0,cabo,-A.ax);
+ for(let x=44;x<fim;x+=48)tira(A.ax+44,Math.min(48,fim-x),x);
+ tira(A.w-cauda,cauda,fim)
+}
+// De onde sai o golpe, agora: acompanha o monstro se ele der um passo no meio.
+const boca=(m,f,s)=>({x:m.x+s*(f.boca?.[0]||12),y:m.y-(f.boca?.[1]||22)});
+const mob={
+ // Cor do selo no chão, igual à do efeito que vai cair ali.
+ tom:m=>QUEDA[fera(m).area]?.tom||'leaf',
+ // b: o golpe em curso (arts.js). vento: segundos até sair. voo: segundos no ar; 0 no golpe de perto.
+ comeca(m,b,vento,voo){
+  const f=fera(m),de=worldTime,s=lado(m),fim=de+vento+voo,firme=()=>!m.dead&&!(m.stun>worldTime),vivo=()=>firme()&&m.bite===b,ate=()=>firme()&&(m.bite===b||worldTime>=fim-.03);
+  // Encostado, quem solta o jato pelo próprio sprite (ou pega com a garra) não precisa do tiro: ele nasceria do outro lado do herói.
+  const colado=f.boca?.[0]>30&&Math.hypot(p.x-m.x,p.y-m.y)<f.boca[0]+16;
+  b.arte={f,s,colado};
+  if(f.garra){// o corte passa na frente da mão e o quadro mais forte (o terceiro) cai no contato
+   const q=OL.magic[f.garra].q[3]*.02;return toca(f.garra,b.d.dx*f.boca[0],-f.boca[1]+b.d.dy*18,1,{follow:m,flip:s<0,delay:Math.max(0,vento-q),se:ate})}
+  if(!f.tiro&&!f.raio||colado&&!b.big)return;
+  // De perto não há voo: o disparo atravessa o último décimo antes do dano.
+  const t=b.melee?.12:voo,sai=de+vento-(b.melee?.12:0),grande=b.big&&QUEDA[f.area];
+  if(f.carga)toca(f.carga,s*f.boca[0],-f.boca[1],.7,{follow:m,flip:s<0,ate:3,vel:Math.max(.6,.18/Math.max(.08,sai-de)),delay:Math.max(0,sai-de-.3),se:vivo});
+  if(grande)return grande.toca(b.at,s,{delay:Math.max(0,fim-de-grande.pico),se:ate});
+  const mira=()=>b.big?b.at:alvoDe(p),lados=f.area==='salva'&&b.big?[-1,0,1]:[0];
+  for(const j of lados){
+   let a=null;
+   window.RPOlympFX.emit(f.tiro||'mb-raio',m.x,m.y,1,{delay:sai-de,life:t+(f.raio?.09:0),se:f.raio?ate:vivo,desenha(c,e,now){
+    a??=boca(m,f,s);const k=mira(),d=unitario(a,k),z={x:k.x+d.y*j*18,y:(b.big?k.y-10:k.y)-d.x*j*18};
+    if(f.raio)return feixe(c,now,e.start,boca(m,f,s),z,b.melee);
+    const u=Math.min(1,(now-e.start)/t),x=a.x+(z.x-a.x)*u,y=a.y+(z.y-a.y)*u,g=gira({dx:z.x-a.x,dy:z.y-a.y}),A=OL.magic[f.tiro];
+    // Nada aparece atrás da boca: o rastro não cobre quem atirou.
+    c.beginPath();c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(z.y-a.y,z.x-a.x));c.rect(0,-60,900,120);c.restore();c.clip();
+    window.RPOlympFX.sprite(c,f.tiro,Math.floor((now-e.start)*50)%A.n,x,y,f.esc*(b.big?1.2:1),g.angle,g.flip)}})
+  }
+ },
+ // Hora do dano. acertou: o herói levou o golpe.
+ bate(m,b,acertou){
+  const f=b.arte?.f||fera(m),s=b.at&&Math.abs(p.x-m.x)<2?lado(m):Math.sign(p.x-m.x)||lado(m);
+  if(b.big&&QUEDA[f.area]||f.garra)return;
+  if(b.big&&f.area==='salva')return [-1,0,1].forEach(j=>{const d=unitario(m,b.at);MARCA[f.bate](b.at.x+d.y*j*18,b.at.y-10-d.x*j*18,s,{})});
+  if(acertou&&!b.laser)MARCA[b.arte?.colado&&f.perto||f.bate]?.(0,-(f.y||18),s,{follow:p})
+ },
+ fragil(){MARCA.sombra(0,-20,1,{follow:p})},
+ // Habilidades dos chefes e Ecos: a área já aparece no chão (avisoForma). Aqui só a carga, na boca ou na arma, e o que cai do céu.
+ aviso(m,h){
+  const f=fera(m),s=lado(m),k=h.skill.type,vivo=()=>!m.dead&&!(m.stun>worldTime)&&(m.wind===h||worldTime>=h.end-.03);
+  if(f.carga)toca(f.carga,s*f.boca[0],-f.boca[1],1,{follow:m,flip:s<0,ate:3,vel:.6,delay:Math.max(0,h.dur-.3),se:vivo});
+  const q=QUEDA[f.area];if(!q||!['rain','pool','bolt'].includes(k))return;
+  for(const [x,y] of k==='rain'?[[0,0],[-2,2],[2,-2]]:[[0,0]])q.toca({x:h.at.x+x*32,y:h.at.y+y*32},s,{delay:Math.max(0,h.dur-q.pico)+.05*Math.abs(x),se:vivo})
+ },
+ // casas: até nove pontos da área, para o golpe cobrir o desenho do chão.
+ estoura(m,h,casas){
+  const f=fera(m),k=h.skill.type,s=Math.sign(h.at.x-m.x)||lado(m),fogo=m.cfg.kind==='fire';
+  if(QUEDA[f.area]&&['rain','pool','bolt'].includes(k))return;
+  if(k==='rain'){for(const [x,y] of [[0,0],[-2,2],[2,-2]])toca('luz-penas',h.at.x+x*32,h.at.y+y*32-44,1,{de:3,ate:17,delay:.05*Math.abs(x)});return}
+  if(fogo&&(k==='fan'||k==='line')){const a=boca(m,{boca:f.sopro||f.boca},s);return toca('pyro-sopro',a.x,a.y,1.4,{...gira({dx:Math.max(170,Math.abs(h.at.x-a.x))*s,dy:h.at.y-8-a.y}),volta:.6,some:.16,floor:true})}
+  // Investida rasante: uma rajada só, na direção do golpe.
+  if(k==='line'&&m.cfg.kind==='pierce'){const u=unitario(h.o,h.at);return toca('arq-vento',h.o.x+u.x*96,h.o.y-14+u.y*96,1.6,{...gira({dx:u.x,dy:u.y}),vel:.8})}
+  if(k==='slam'||k==='ring')if(m.cfg.kind==='blunt')toca('mg-impacto',h.o.x,h.o.y+6,1);
+  // Folha larga cobre duas casas: metade delas basta.
+  if(k==='arc')casas=casas.filter(c=>Math.hypot(c.x-h.o.x,c.y-h.o.y)>45);
+  else if(casas.length>5&&['dark','blunt'].includes(m.cfg.kind))casas=casas.filter((_,i)=>i%2===0);
+  casas.forEach(c=>{const x=c.x,y=c.y,o={delay:.02*Math.hypot(x-m.x,y-m.y)/32,flip:x<m.x,floor:y<p.y-4}; // o que nasce atrás do herói passa por trás dele
+   if(fogo)toca('an-lava',x,y+8,1,{...o,de:2});else if(m.cfg.kind==='dark')toca('mb-tentaculo',x,y+6,1,{...o,de:2,vel:1.4});
+   else if(m.cfg.kind==='poison')toca('mb-acido-bate',x,y-4,1,o);else if(m.cfg.kind==='blunt')toca('an-espinho',x,y+9,.62,{...o,vel:1.25});
+   else if(k==='ring'||k==='fan')toca('aco-vento',x,y+8,.8,{...o,volta:.5,some:.2});else toca('mb-arranha',x,y-12,1,o)})
+ }
+};
+const unitario=(a,b)=>{const x=b.x-a.x,y=b.y-a.y,n=Math.hypot(x,y)||1;return {x:x/n,y:y/n}};
+
+// ───────────── Moradores da casa ─────────────
+// Desenha direto (a cena da casa é redesenhada a cada quadro). x,y e t são os mesmos do sprite; fase é o `phase` dele. Raro e pequeno: um toque a cada poucos segundos.
+function morador(c,id,x,y,t,fase=0,flip=false){
+ const s=flip?-1:1,q=(nome,k,dx,dy,z=1)=>{const a=OL.magic[nome];if(k>=0&&k<a.n)window.RPOlympFX.sprite(c,nome,k,x+dx*s,y-dy,z,0,flip)};
+ const quando=(cada,de=0)=>Math.floor((((t+fase-de)%cada+cada)%cada)*50);
+ if(id==='w_blacksmith'){// a martelada bate no quadro 2 da animação (7 quadros a 7 por segundo): faíscas grandes uma vez a cada quatro
+  q('aco-golpe',quando(4,2/7)+OL.magic['aco-golpe'].q[2],-12,18,.6)}
+ else if(id==='w_enchanter')q('arc-orbe-estouro',quando(6)+OL.magic['arc-orbe-estouro'].q[8],4,24,.6);
+ else if(id==='huge'||id==='w_hunt')q('mb-brilho',quando(7),16,8,.6)
+}
 const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk};
 // O golpe no corpo do monstro, com a folha da classe.
 function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<de.x-1?-1:1;if(id==='viking'&&de?.trovao)viking.choque(m.x,y,k,s);else KIT[id]?.toque?.(m.x,y,k,s)}
@@ -192,5 +323,5 @@ function tecla(id,k){
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,bate,toca,gira,rumo,arma,saida,depois,passo,limpa,icone,tecla}
+return {...KIT,mob,morador,bate,toca,gira,rumo,arma,saida,depois,passo,limpa,icone,tecla}
 })();

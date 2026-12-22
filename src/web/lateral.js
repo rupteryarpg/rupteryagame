@@ -70,7 +70,7 @@ const Lateral=(()=>{
   c.drawImage(img.casaParede,x0,yh-96)
   c.drawImage(img.casaChao,x0,yh)
   for(const m of Z.moradores){const id=m.arte||m.id;if(!imgs[id]?.idle)continue
-   sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t)}
+   sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t);RPArte.morador?.(c,id,m.x*T+16,yh+22,t,m.x*.37,!!m.flip)}
   // Nome de cada morador sobre a cabeça, como as placas das lojas.
   c.font='bold 10px monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410'
   for(const m of Z.moradores){const nome=MOB_TYPES[m.id]?.name;if(!nome)continue
