@@ -190,11 +190,12 @@ caso('hunt: monstro volta em 30 s e não tem coleira',async()=>{
  await b.sql(`update ${P}olimpo_spawns set wakes=now()-interval '1 second' where i=$1`,[c[0]]);await u.sync()
  assert((await b.sql(`select wakes<=now() ok from ${P}olimpo_spawns where i=$1`,[c[0]]))[0].ok,'nasceu na hora')
  // Sem coleira: a 15 casas do ponto de nascimento o servidor aceita a posição que o jogador manda (antes, só até 10).
- const d=alvo('w_rat_gigante');await novo(d[0]);u.x=d[2]*32+16+15*32;u.y=d[3]*32+16
+ const d=alvo('w_rat_gigante');await novo(d[0]);const lado=d[2]<32?1:-1;u.x=d[2]*32+16+lado*15*32; // 15 casas para dentro do mapa
+ u.y=d[3]*32+16
  await b.sql(`update ${P}players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[u.id,u.x,u.y]);await u.sync()
  await u.sync({poses:[[d[0],u.x-32,u.y,null,false]]});assert.equal((await mob(d[0])).x,u.x-32)
  // Longe de quem envia, não.
- await u.sync({poses:[[d[0],u.x-32*40,u.y,null,false]]});assert.equal((await mob(d[0])).x,u.x-32)
+ await u.sync({poses:[[d[0],u.x+(u.x>1024?-1:1)*32*40,u.y,null,false]]});assert.equal((await mob(d[0])).x,u.x-32)
 })
 caso('relatos: erro e bug só com login, com limite e sem repetir erro',async()=>{
  const u=await entrar(),rel=(op,payload)=>u.rpc('rp_relato',{op,payload}),n=async()=>+(await b.sql(`select count(*) n from ${P}relatos where user_id=$1`,[u.id]))[0].n

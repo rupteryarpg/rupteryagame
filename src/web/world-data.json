@@ -340,23 +340,18 @@
       "key": "olimpo",
       "base": 128,
       "point": [
-        32,
-        152
+        3,
+        138
       ],
       "name": "Altheon",
-      "area": "Pátio dos Ventos",
-      "floor": "Térreo",
-      "hint": "As harpias rondam as ilhas. Os sátiros arqueiros e flautistas atacam de longe.",
+      "area": "Jardins de Altheon",
+      "floor": "Altheon",
+      "hint": "Harpias nos jardins, sátiros arqueiros na subida e flautistas no templo suspenso. Atiradores: não fique parado.",
       "level": "15–35",
       "kinds": [
         "w_harpy",
-        "w_gryphon",
-        "w_satyr1",
-        "w_satyr3",
         "w_satyr",
-        "w_satyr2",
-        "w_centaur",
-        "w_minotaur"
+        "w_satyr3"
       ],
       "spawns": [
         [
@@ -929,21 +924,20 @@
       "key": "estige",
       "base": 256,
       "point": [
-        32,
-        296
+        3,
+        266
       ],
       "name": "Nerethis",
       "area": "Margens do Estige",
-      "floor": "−1",
-      "hint": "Ao norte, esqueletos, caveiras e olhos sepulcrais. Ao sul, os orcs xamãs e as bruxas.",
+      "floor": "Submundo",
+      "hint": "Esqueletos, caveiras venenosas e olhos sepulcrais na margem. Orcs xamãs e bruxas guardam a cripta.",
       "level": "35–60",
       "kinds": [
         "w_skeleton",
         "w_skull",
         "w_watcher",
-        "w_rider",
-        "w_mimic",
-        "w_eye"
+        "w_orc",
+        "w_witch"
       ],
       "spawns": [
         [
