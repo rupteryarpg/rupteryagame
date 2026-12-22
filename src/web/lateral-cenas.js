@@ -48,6 +48,6 @@ const LateralCenas=(()=>{
   if(C.rodape)repete(c,img[C.rodape],cx-rel*1.2,yh+142,cx,vw)
   if(C.alto)repete(c,img[C.alto],cx-rel*1.15,cy,cx,vw)
   solta(c,C,x0,cx,cy,vw,vh,t)}
- api.mini=(c,k,x0,yh)=>{const C=CENAS[k];if(!C?.pronta){api.carrega(k);return}c.save();c.beginPath();c.rect(x0,yh-110,2048,280);c.clip();c.fillStyle=C.fundo;c.fillRect(x0,yh-110,2048,110);c.drawImage(img[C.chao],x0-MARGEM,yh);c.drawImage(img[C.plano],x0-MARGEM,yh-ALTURA);c.restore()}
+ api.mini=(c,k,x0,yh)=>{const C=CENAS[k];if(!C?.pronta){api.carrega(k);return false}c.save();c.beginPath();c.rect(x0,yh-110,2048,280);c.clip();c.fillStyle=C.fundo;c.fillRect(x0,yh-110,2048,110);c.drawImage(img[C.chao],x0-MARGEM,yh);c.drawImage(img[C.plano],x0-MARGEM,yh-ALTURA);c.restore();return true}
  return api
 })();

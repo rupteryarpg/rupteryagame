@@ -9,17 +9,27 @@
 // Arte da casa em lateral-arte.js e a de cada mapa em lateral-arte-<mapa>.js, 1 px da arte = 1 px do jogo: o herói (40 px) é a régua. Rocha de 1 casa
 // = 32 px, monstro humano do mesmo tamanho. Não ampliar o cenário: em dobro o herói parecia pequeno demais.
 const Lateral=(()=>{
- const T=32,LINHAS=5,ALTO=180,VISTA=290,{floor,round,max,min,abs,sin}=Math
- const VAGAS=[["inf_condenado",26,9],["inf_condenado",19,10],["inf_condenado",9,10],["inf_condenado",16,8],["inf_condenado",13,12],["inf_condenado",22,12],["inf_condenado",22,8],["inf_diabrete",34,9],["inf_diabrete",38,12],["inf_diabrete",30,10],["inf_diabrete",44,8],["inf_diabrete",40,9],["inf_diabrete",42,12],["inf_cranio",57,8],["inf_cranio",56,12],["inf_cranio",53,9],["inf_cranio",47,10],["inf_cranio",51,12],["inf_olho",19,36],["inf_olho",23,32],["inf_olho",7,36],["inf_olho",17,33],["inf_olho",14,36],["inf_olho",11,34],["inf_ardente",37,34],["inf_ardente",31,36],["inf_ardente",42,34],["inf_ardente",29,32],["inf_ardente",25,35],["inf_ardente",34,32],["inf_ardente",44,36],["inf_anciao",54,33],["inf_anciao",59,32],["inf_anciao",50,33],["inf_anciao",59,36],["inf_anciao",46,33]]
+ const T=32,LINHAS=5,VISTA=290,{floor,round,max,min,abs}=Math
+ const VAGAS={
+  legacy:[["w_rat",40,9],["w_rat",20,11],["w_rat",30,8],["w_rat",48,11],["w_rat",35,12],["w_rat",10,8],["w_rat",44,12],["w_rat",15,11],["w_rat",25,10],["w_rat",44,8],["w_rat",35,8],["w_rat",54,8],["w_rat",54,12],["w_rat",59,10],["w_rat",10,12],["w_rat",50,8],["w_rat",31,12],["w_rat",18,8],["w_rat",26,32],["w_rat",14,33],["w_rat",19,35],["w_rat",12,36],["w_rat",8,32],["w_rat",7,36],["w_rat_gigante",49,34],["w_rat_gigante",53,34],["w_rat_gigante",46,36],["w_rat_gigante",58,32],["w_rat_gigante",42,36],["w_rat_gigante",37,36],["w_rat_gigante",23,35],["w_rat_gigante",35,32],["w_rat_gigante",31,33],["w_rat_gigante",46,32],["w_rat_gigante",57,36],["w_rat_gigante",42,32]],
+  bosque:[["liz",15,8],["liz",24,10],["liz",34,9],["liz",39,11],["liz",44,10],["liz",29,8],["liz",18,12],["liz",11,9],["liz",8,12],["liz",30,12],["liz",19,8],["liz",14,12],["liz",26,12],["kob",58,8],["kob",49,9],["kob",53,11],["kob",47,12],["kob",59,12],["liz",15,34],["liz",20,32],["liz",24,33],["liz",11,33],["liz",19,36],["kob",34,33],["kob",32,36],["kob",40,35],["kob",51,36],["kob",29,32],["kob",44,32],["kob",27,36],["kob",57,33],["kob",51,32],["kob",59,36],["kob",46,35],["kob",38,32],["kob",55,36]],
+  olimpo:[["w_harpy",9,8],["w_harpy",33,8],["w_harpy",24,9],["w_harpy",39,11],["w_harpy",12,10],["w_harpy",17,12],["w_harpy",29,12],["w_harpy",29,8],["w_harpy",35,11],["w_harpy",19,9],["w_harpy",9,12],["w_satyr",52,10],["w_satyr",55,12],["w_satyr",44,9],["w_satyr",59,9],["w_satyr",46,12],["w_satyr",37,8],["w_satyr",55,8],["w_satyr",26,32],["w_satyr",17,33],["w_satyr",11,34],["w_satyr",8,32],["w_satyr",22,33],["w_satyr",15,36],["w_satyr3",48,33],["w_satyr3",41,33],["w_satyr3",57,34],["w_satyr3",36,34],["w_satyr3",51,35],["w_satyr3",20,36],["w_satyr3",32,34],["w_satyr3",45,35],["w_satyr3",25,36],["w_satyr3",53,32],["w_satyr3",29,36],["w_satyr3",39,36]],
+  estige:[["w_skeleton",18,11],["w_skeleton",20,8],["w_skeleton",24,12],["w_skeleton",12,11],["w_skeleton",26,9],["w_skeleton",15,8],["w_skeleton",10,8],["w_skull",42,12],["w_skull",39,8],["w_skull",29,11],["w_skull",33,10],["w_skull",36,12],["w_skull",44,9],["w_watcher",56,8],["w_watcher",48,12],["w_watcher",55,12],["w_watcher",52,8],["w_watcher",48,8],["w_watcher",23,32],["w_watcher",12,32],["w_watcher",21,35],["w_watcher",14,36],["w_orc",27,32],["w_orc",41,33],["w_orc",29,35],["w_orc",36,33],["w_orc",33,36],["w_orc",25,36],["w_orc",44,35],["w_witch",50,33],["w_witch",57,35],["w_witch",52,36],["w_witch",38,36],["w_witch",59,32],["w_witch",54,33],["w_witch",48,36]],
+  hades:[["inf_condenado",26,9],["inf_condenado",19,10],["inf_condenado",9,10],["inf_condenado",16,8],["inf_condenado",13,12],["inf_condenado",22,12],["inf_condenado",22,8],["inf_diabrete",34,9],["inf_diabrete",38,12],["inf_diabrete",30,10],["inf_diabrete",44,8],["inf_diabrete",40,9],["inf_diabrete",42,12],["inf_cranio",57,8],["inf_cranio",56,12],["inf_cranio",53,9],["inf_cranio",47,10],["inf_cranio",51,12],["inf_olho",19,36],["inf_olho",23,32],["inf_olho",7,36],["inf_olho",17,33],["inf_olho",14,36],["inf_olho",11,34],["inf_ardente",37,34],["inf_ardente",31,36],["inf_ardente",42,34],["inf_ardente",29,32],["inf_ardente",25,35],["inf_ardente",34,32],["inf_ardente",44,36],["inf_anciao",54,33],["inf_anciao",59,32],["inf_anciao",50,33],["inf_anciao",59,36],["inf_anciao",46,33]]}
+ const hunt=(passo,vaga0,cena,nomes,vagas)=>({passo,vaga0,chegada:[3,10],faixas:nomes.map((nome,i)=>({y0:i?32:8,x0:0,x1:63,cena:cena+(i+1),nome})),
+  passagens:[{x:63,y0:8,para:[2,34]},{x:0,y0:32,para:[61,10]}],vagas:vagas.map(([k,x,y])=>({k:'rpg_'+k,x,y,count:1,radius:0,seconds:30}))})
  const ZONAS={
   // Casa do jogador: base inicial, zona segura. Os moradores ficam na linha do fundo, cada um com a própria mesa (já vem na arte deles).
   inicial:{passo:1,chegada:[32,24],faixas:[{y0:21,x0:24,x1:39,cena:'casa',nome:'Casa'}],vagas:[],
    moradores:[{id:'w_blacksmith',x:26},{id:'w_alchemist',x:30},{id:'w_enchanter',x:34},{id:'w_hunt',x:38,arte:'huge'}]},
-  // Vorgath (130–180): dois trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para casa é pelo botão
-  // IR PARA CASA. A chegada fica na ponta esquerda do primeiro.
-  hades:{passo:4,chegada:[3,10],faixas:[{y0:8,x0:0,x1:63,cena:'vorgath1',nome:'Portões de Vorgath'},{y0:32,x0:0,x1:63,cena:'vorgath2',nome:'Campos de Lava'}],
-   passagens:[{x:63,y0:8,para:[2,34]},{x:0,y0:32,para:[61,10]}],
-   vagas:VAGAS.map(([k,x,y])=>({k:'rpg_'+k,x,y,count:1,radius:0,seconds:30}))}
+  // Hunts: dois trechos cada, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para casa é pelo botão
+  // IR PARA CASA. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
+  // vistos de cima continuam com as deles, porque a versão anterior do jogo ainda as usa.
+  legacy:hunt(3,15000,'cursed',['Alameda das Velas','Fundo do Cemitério'],VAGAS.legacy),
+  bosque:hunt(0,15100,'bosque',['Clareira de Sylvaren','Raízes Antigas'],VAGAS.bosque),
+  olimpo:hunt(3,15200,'altheon',['Jardins de Altheon','Templo Suspenso'],VAGAS.olimpo),
+  estige:hunt(4,15300,'nerethis',['Margens do Estige','Cripta Submersa'],VAGAS.estige),
+  hades:hunt(4,10000,'vorgath',['Portões de Vorgath','Campos de Lava'],VAGAS.hades)
  }
  const img={},api={zonas:ZONAS,linhas:LINHAS}
  api.pronto=Promise.all(Object.entries(LATERAL_ARTE).map(async([k,src])=>{const i=new Image();i.src=src;await i.decode();img[k]=i})).then(()=>{api.ok=true}).catch(e=>console.error('Lateral',e))
@@ -72,21 +82,22 @@ const Lateral=(()=>{
   if(f.cena==='casa')casa(c,z,f,cx,cy,vw,vh,t)
   else{LateralCenas.fundo(c,f.cena,f.x0*T,(z.base+f.y0)*T,cx,cy,vw,vh,t);for(const g of de(z).faixas)LateralCenas.carrega(g.cena)} // o trecho vizinho já fica pronto
   c.restore()}
- // Por cima dos personagens: penumbra na borda de baixo, para o chão não acabar seco.
+ // Por cima dos personagens: o primeiro plano da cena; na casa, uma penumbra na borda de baixo, para o chão não acabar seco.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{if(!api.ok)return
   const f=api.faixa(z,foco);if(f.cena!=='casa'){c.save();c.imageSmoothingEnabled=false;LateralCenas.frente(c,f.cena,f.x0*T,(z.base+f.y0)*T,cx,cy,vw,vh,worldTime);c.restore();return}
   const g=c.createLinearGradient(0,cy+vh-36,0,cy+vh)
   g.addColorStop(0,'#18182000');g.addColorStop(1,'#181820cc')
   c.fillStyle=g;c.fillRect(cx,cy+vh-36,vw,36)}
- // Miniatura para o mapa (toque no mapa para caminhar): a faixa inteira, sem a câmera.
- api.mini=(c,z,foco,t)=>{if(!api.ok)return
+ // Miniatura para o mapa (toque no mapa para caminhar): a faixa inteira, sem a câmera. Devolve false enquanto a arte não chegou.
+ api.mini=(c,z,foco,t)=>{if(!api.ok)return false
+  let ok=true
   c.save();c.translate(0,-z.base*T);c.fillStyle='#131116';c.fillRect(0,z.base*T,2048,1536)
   const Z=de(z);for(const f of Z.faixas){const yh=(z.base+f.y0)*T
    if(f.cena==='casa'){const x0=(f.x0+f.x1+1)*T/2-320;c.drawImage(img.casaParede,x0,yh-96);c.drawImage(img.casaChao,x0,yh)}
-   else LateralCenas.mini(c,f.cena,f.x0*T,yh)}
-  c.restore()}
+   else ok=LateralCenas.mini(c,f.cena,f.x0*T,yh)&&ok}
+  c.restore();return ok}
  api.nome=(z,o)=>api.faixa(z,o).nome
- // Só para conferir arte pelo console: Lateral.trocaCena('cursed1') mostra essa cena no lugar da faixa n de Vorgath.
+ // Só para conferir arte pelo console: Lateral.trocaCena('cursed1') mostra essa cena no lugar da faixa n do mapa.
  api.trocaCena=(k,n=0,mapa='hades')=>{if(!LateralCenas.CENAS[k])return Object.keys(LateralCenas.CENAS);ZONAS[mapa].faixas[n].cena=k;return LateralCenas.carrega(k)}
  return api
 })();

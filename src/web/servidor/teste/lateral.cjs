@@ -16,7 +16,15 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await j.banco.sql(`update rp_pixel_private.olimpo_spawns set maxhp=maxhp/50,hp=null where kind like 'inf%'`)
   assert.equal((await onde())[0],'inicial')
   // mapas antigos fechados: nem pelo guia nem por viagem direta
-  await p.evaluate(()=>Frontier.go(12));assert.equal((await onde())[0],'inicial')
+  await p.evaluate(()=>Frontier.go(14));assert.equal((await onde())[0],'inicial')
+  // cada hunt nova: o servidor aceita a chegada, os monstros nascem e o servidor conhece todos
+  for(const [id,chave,base] of [[11,'legacy',704],[12,'bosque',768],[2,'olimpo',128],[4,'estige',256]]){
+   await p.evaluate(i=>Frontier.go(i),id);await p.waitForTimeout(1800);assert.deepEqual(await onde(),[chave,3,base+10])
+   const s=await servidor();assert(Math.abs(s.x-112)<48&&Math.abs(s.y-((base+10)*32+16))<48,chave+' recusado '+JSON.stringify(s))
+   const ids=await p.evaluate(()=>monsters.map(m=>[m.index,m.id])),b=new Map((await j.banco.sql('select i,kind from rp_pixel_private.olimpo_spawns')).map(v=>[v.i,v.kind]))
+   assert(ids.length>=35&&ids.every(([i,k])=>b.get(i)===k),'vagas de '+chave)
+   await p.evaluate(()=>{p.immune=worldTime+9;p.atacadoEm=null;document.querySelector('#rp-casa').click()});await p.waitForTimeout(1200);assert.equal((await onde())[0],'inicial')
+  }
   await p.evaluate(()=>Frontier.go(6));await p.waitForTimeout(2500)
   assert.deepEqual(await onde(),['hades',3,394]);let s=await servidor();assert(Math.abs(s.x-112)<48&&Math.abs(s.y-12624)<48,'servidor '+JSON.stringify(s))
   // caça automática anda, mata e o servidor paga

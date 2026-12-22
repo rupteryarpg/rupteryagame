@@ -1408,14 +1408,14 @@ function installCombat(){
 }
 
 let planned=null,modal,previousPause=false,focusZone=1,lastFocus;
-// Na visão lateral só Vorgath está aberto: Caio, o mestre de caça da casa, leva até lá. As listas antigas voltam
+// Caio, o mestre de caça da casa, leva às hunts na visão lateral, da mais fraca para a mais forte. As listas antigas voltam
 // conforme os mapas forem refeitos (e valem nos testes de regras, com window.RP_MAPAS_ANTIGOS).
 const guides=window.RP_MAPAS_ANTIGOS?[
  {n:'Aldren',role:'Batedor',floors:[14,12,17]}, // só mapas com a arte nova: Campos de Vigilmar, Ossyr e Catacumbas saíram
  {n:'Borin',role:'Montanhista',floors:[3,15,16]}, // Altheon saiu: os Céus começam nos Jardins do Éter
  {n:'Íris',role:'Barqueira',floors:[18,19,20,4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
-]:[{n:'Caio',role:'Mestre de caça',floors:[6]}];
+]:[{n:'Caio',role:'Mestre de caça',floors:[11,12,2,4,6]}];
 const PRIMEIRA_HUNT=guides[0].floors[0];
 function routeStep(q){
  target=null;auto=false;pendingDir=null;keys={};walkGoal=q;path=pathfind(p,q,0,true);clickMark={...q,life:2};
@@ -1599,8 +1599,8 @@ function freeSpot(z,x,y,except,range=90){
 }
 // Hunts montadas em mapas livres. O nível mostrado aqui também vai para o servidor (cat_areas).
 const HUNTS_LIVRES={
- bosque:{name:'Bosque de Sylvaren',area:'Bosque de Sylvaren',level:'10–20'},
- legacy:{name:'Catacumbas de Morvane',area:'Catacumbas de Morvane',level:'1–10',hint:'Ratazanas perto do portão, ratazanas gigantes no fundo. Só mordem: boa caçada para começar.'},
+ bosque:{name:'Bosque de Sylvaren',area:'Clareira de Sylvaren',level:'10–20',floor:'Bosque',hint:'Lagartos na clareira, kobolds entre as raízes antigas. Siga para a direita: a mata fecha e eles ficam mais fortes.'},
+ legacy:{name:'Morvane',area:'Alameda das Velas',level:'1–10',floor:'Cursed',hint:'Ratazanas na alameda, ratazanas gigantes no fundo do cemitério. Só mordem: boa caçada para começar.'},
  atrio:{name:'Átrio do Sol',area:'Ruínas de Cnossos · andar I',level:'30–50',hint:'Lanceiros, amazonas, berserkers e sátiros arqueiros entre a fonte e os leões. A abertura entre os leões desce ao Pátio das Estátuas.'},
  estatuas:{name:'Pátio das Estátuas',area:'Ruínas de Cnossos · andar II',level:'15–22',hint:'Minotauros e ciclopes jovens no caminho das estátuas. A abertura no terraço nordeste desce ao Templo Partido.'},
  templo:{name:'Templo Partido',area:'Ruínas de Cnossos · andar III',level:'22–29',hint:'Ciclopes e minotauros do templo entre as colunas partidas. A descida fica no pátio sudoeste.'},
@@ -1611,10 +1611,10 @@ const HUNTS_LIVRES={
  olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 // Mapas com a arte antiga saíram do jogo: ninguém chega neles (guia, portais, estrada) e quem estiver lá volta a Elarion.
 // Os dados continuam (o editor F2 e os índices dos andares no servidor dependem deles).
-// Visão lateral (dez/2026): os mapas vistos de cima fecham até serem refeitos. Só a casa e Vorgath ficam abertos.
+// Visão lateral (dez/2026): os mapas vistos de cima fecham até serem refeitos. Abertos: a casa e as hunts de lateral.js.
 // window.RP_MAPAS_ANTIGOS reabre as hunts antigas para os testes de regras, que ainda rodam nelas (servidor/teste).
-const FECHADAS=['bosque','esgotos','ceu','estige','muralhas','harpias','coroa','atrio','estatuas','templo','labirinto'];
-const ANTIGAS=new Set(['arredores','olimpo','olympus','v2','ossuary','camp','legacy','plain',...(window.RP_MAPAS_ANTIGOS?[]:FECHADAS)]);
+const FECHADAS=['esgotos','ceu','muralhas','harpias','coroa','atrio','estatuas','templo','labirinto'];
+const ANTIGAS=new Set(['arredores','olympus','v2','ossuary','camp','plain',...(window.RP_MAPAS_ANTIGOS?[]:FECHADAS)]);
 function syncMaps(levels){
  levels=Lateral.niveis(levels); // andares da visão lateral: faixa, portas e vagas saem de lateral.js
  const all=new Map(levels.map(m=>[m.key,m]));
@@ -1631,9 +1631,9 @@ function syncMaps(levels){
   let pos=freeSpot(z,...pt)
   z.point=[pos?.[0]??32,base+(pos?.[1]??24)]
   if(pos)z.safe.push(pos);
-  if(id===2)z.hint='Os sátiros dominam as ilhas. Observe a passagem entre as pontes.'
+  if(id===2&&!Lateral.zonas[key])z.hint='Os sátiros dominam as ilhas. Observe a passagem entre as pontes.'
   if(id===3)z.hint='Há sátiros entre os grupos do sul. Cuidado com os golens.'
-  if(id===6)z.hint='Os filhotes vigiam os flancos. Procure os cérberos ao sul.'
+  if(id===6&&!Lateral.zonas[key])z.hint='Os filhotes vigiam os flancos. Procure os cérberos ao sul.'
   special.push(z);byKey[key]=z
  }
  for(const z of special){
@@ -1662,7 +1662,7 @@ function syncMaps(levels){
  }
  for(const z of special){
    if(!z.id)continue;
-   if(z.id>6)index=12000+(z.id-7)*200;// cada mapa livre tem a sua faixa de vagas: mexer em um não renumera os outros
+   if(Lateral.de(z))index=Lateral.zonas[z.key].vaga0;else if(z.id>6)index=12000+(z.id-7)*200;// cada mapa livre tem a sua faixa de vagas: mexer em um não renumera os outros
    const taken=new Set(z.links.map(([x,y])=>y*64+x))
    for(const [x,y]of z.safe)taken.add(y*64+x)
    for(const s of all.get(z.key).spawns){
@@ -1685,7 +1685,7 @@ function syncMaps(levels){
      if(n>=s.count)break
      if(taken.has(y*64+x))continue
      taken.add(y*64+x)
-     const i=slot&&!n?slot[0]:index++,group=slot?.[4]??((x>=32?1:0)+(y>=24?2:0));
+     const i=slot&&!n&&!Lateral.de(z)?slot[0]:index++,group=slot?.[4]??((x>=32?1:0)+(y>=24?2:0));
      z.spawns.push([i,id,x,y+z.base,group,s.seconds])
      n++
     }
