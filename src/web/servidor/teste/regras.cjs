@@ -390,7 +390,7 @@ caso('Eco despertado vale 100% por uma hora e volta a 25%',async()=>{
  assert.equal((await u.sync({rev:-1})).ficha.atk,antes)
 })
 caso('Eco pessoal nasce, apanha e paga no servidor',async()=>{
- const u=await entrar('glad',{level:150,bag:[],ecos:{on:true}}),c=alvo('w_imp');await ir(u,c);await novo(c[0])
+ const u=await entrar('glad',{level:150,bag:[],ecos:{on:true}}),c=alvo('inf_diabrete');await ir(u,c);await novo(c[0])
  const st=async o=>b.sql(`update ${P}combate set estado=estado||$2::jsonb where user_id=$1`,[u.id,JSON.stringify(o)])
  await st({eco:{id:'abc',tipo:'w_dragon',nivel:150,hp:50,max:8793,area:Math.floor(u.y/2048),ate:Date.now()/1000+700}})
  let r=await u.pacote({eco:[['abc',5]]});assert.equal(r.eco.hp,50,'sem uso não há dano')

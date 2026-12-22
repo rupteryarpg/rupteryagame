@@ -3,7 +3,8 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const DIST=path.join(__dirname,'..','..','dist')
 const TIPOS={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',json:'application/json',webp:'image/webp',png:'image/png',svg:'image/svg+xml',ttf:'font/ttf',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg'}
-async function abrir({responder,tela={width:1280,height:720}}={}){
+// antigos: reabre as caçadas vistas de cima (fechadas ao jogador desde a visão lateral), para os testes de regras que rodam nelas.
+async function abrir({responder,antigos,tela={width:1280,height:720}}={}){
  const {chromium}=require('playwright')
  const site=http.createServer((q,r)=>{
   const nome=decodeURIComponent(q.url.split('?')[0]),arquivo=path.join(DIST,nome.endsWith('/')?nome+'index.html':nome)
@@ -16,6 +17,7 @@ async function abrir({responder,tela={width:1280,height:720}}={}){
  const erros=[]
  async function aba(quem){
   const contexto=await navegador.newContext({viewport:{width:tela.width,height:tela.height},...(tela.celular?{hasTouch:true,isMobile:true,deviceScaleFactor:tela.escala||2.6}:{})}),pagina=await contexto.newPage()
+  if(antigos)await pagina.addInitScript(()=>{window.RP_MAPAS_ANTIGOS=true})
   pagina.on('pageerror',e=>erros.push(e.message+'\n'+(e.stack||'').slice(0,300)))
   pagina.on('console',m=>{if(m.type()==='error'&&/Quadro ignorado/.test(m.text()))erros.push(m.text())})
   await pagina.route(/^https?:/,async r=>{

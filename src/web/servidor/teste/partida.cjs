@@ -342,7 +342,7 @@ caso('morrer e fechar o jogo não escapa da perda de XP',async()=>{
  await ate(()=>!p.dead&&p.xp===3280&&RPWorld.live());await p.waitForTimeout(700);assert.equal(await xp(),3280)
 })
 ;(async()=>{
- j=await iniciar({trancar:true});p=j.pagina;p.setDefaultTimeout(9000);let ok=0
+ j=await iniciar({antigos:true,trancar:true});p=j.pagina;p.setDefaultTimeout(9000);let ok=0
  for(const [nome,fn] of casos){if(process.env.SO&&!process.env.SO.split('|').some(x=>nome.includes(x)))continue;const t=Date.now();try{await fn();ok++;console.log('ok',nome,((Date.now()-t)/1000).toFixed(1)+' s')}catch(e){await p.evaluate(()=>document.querySelector('#vt-close')?.click()).catch(()=>{});console.log('FALHOU',nome,'\n ',e.message.slice(0,700));process.exitCode=1;await p.screenshot({path:'/tmp/falha.png'}).catch(()=>{});if(nome.startsWith('entra'))break}}
  if(j.erros.length){console.log('Erros da página:',j.erros.slice(0,5));process.exitCode=1}
  console.log('Jogo:',ok+'/'+casos.length);await j.fechar()

@@ -110,3 +110,10 @@ npm run test:navegador
 Registre a próxima decisão aprovada na seção correspondente, substituindo a orientação superada. Ligue a decisão ao arquivo que a implementa e a uma forma de conferi-la. Guarde informações transitórias, como links de prévia e resultados de testes, na entrega da tarefa.
 
 Ao publicar, confira a branch e o commit da Vercel e compare `dist/versao.json` com o `/versao.json` do endereço em avaliação. Se a prévia estiver protegida por login, indique essa limitação. Aguarde aprovação da prévia antes de integrar na produção.
+
+## Visão lateral (pedido do dono em 22/12/2026, em prévia)
+
+- O jogo passa para mapa de lado: chão em 60% da tela, fundo nos 40% de cima, movimento por casas.
+- O herói é a régua. Cenário, moradores e monstros usam o mesmo tamanho de pixel que ele; nada ampliado em dobro.
+- A base inicial é a casa do jogador. Os moradores ficam só com as mesas da própria arte, sem balcão na frente.
+- Mapas antigos ficam fechados até serem refeitos nesta visão.

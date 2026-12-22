@@ -115,7 +115,10 @@ function selectClass(i,announce=true){portalLock=0;clearSam();rings=[];selected=
 const MOB_TYPES={w_rat:{name:'Ratazana',level:2,hp:70,xp:40,gold:7,dmg:9,speed:80,range:1,bar:30},w_rat_gigante:{name:'Ratazana Gigante',level:7,hp:150,xp:99,gold:18,dmg:21,speed:84,range:1,bar:36},
  w_slime:{name:'Slime',level:12,hp:280,xp:160,gold:28,dmg:30,speed:56,range:1,bar:28},w_slime_azul:{name:'Slime Azul',level:20,hp:480,xp:250,gold:44,dmg:46,speed:60,range:1,bar:31},
  liz:{name:'Lizardman',hp:73,xp:44,gold:8,dmg:11,speed:66,range:1},kob:{name:'Kobold Warrior',hp:163,xp:110,gold:20,dmg:24,speed:72,range:1},// Os três demônios são a hunt do sul do Hades: Pequeno 150, Voador 165 e de Sangue 178.
- fly:{name:'Demônio Voador',hp:3594,xp:1837,gold:334,dmg:362,speed:96,range:3},tiny:{name:'Demônio Pequeno',hp:3264,xp:1672,gold:304,dmg:330,speed:100,range:1},blood:{name:'Monstro de Sangue',hp:3880,xp:1980,gold:360,dmg:390,speed:92,range:1},cat:{name:'Gato',hp:1,xp:0,gold:0,dmg:0,speed:54,range:0,passive:true}};
+ fly:{name:'Demônio Voador',hp:3594,xp:1837,gold:334,dmg:362,speed:96,range:3},tiny:{name:'Demônio Pequeno',hp:3264,xp:1672,gold:304,dmg:330,speed:100,range:1},blood:{name:'Monstro de Sangue',hp:3880,xp:1980,gold:360,dmg:390,speed:92,range:1},cat:{name:'Gato',hp:1,xp:0,gold:0,dmg:0,speed:54,range:0,passive:true},
+ // Vorgath na visão lateral (pacote GandalfHardcore Hell): as mesmas faixas de força dos monstros antigos do andar (132 a 178).
+ inf_condenado:{name:'Condenado',hp:2868,xp:1474,gold:268,dmg:291,speed:92,range:1,bar:52},inf_diabrete:{name:'Diabrete Rubro',hp:3154,xp:1617,gold:294,dmg:319,speed:106,range:5,bar:52},inf_cranio:{name:'Crânio Ardente',hp:3264,xp:1672,gold:304,dmg:330,speed:100,range:4,bar:60},
+ inf_olho:{name:'Olho do Abismo',hp:3440,xp:1760,gold:320,dmg:347,speed:100,range:5,bar:52},inf_ardente:{name:'Condenado em Chamas',hp:3594,xp:1837,gold:334,dmg:362,speed:96,range:1,bar:54},inf_anciao:{name:'Ancião do Abismo',hp:3880,xp:1980,gold:360,dmg:390,speed:92,range:4,bar:62}};
 const portalImg=new Image(); portalImg.src="data:image/webp;base64,UklGRowLAABXRUJQVlA4TIALAAAvn8IfEF+gKJKk5nLgmwxQeEAK3pHAFzGKIklqLmde4AMtmEePokZSGKqAagBB+P8eSuY/AEjdtdAY4uawf9Zeb93w/Ki6++E8oChI24Bp/QvfURARE0BTK4BgXHJDciw3ANs2YPQC0uOvNOiwbNHoVV9GAkGbaRgj+i/BbSRHkmJ3zxsCVZmdVWse4EcC3jyWbdtqQ7rDBDIyjfQARv3M6YkITnuunw6MwYDWj5c1gzSyFdOcXSgzpyGDvaOorLk+rgZE9B+CJMltm3HOLYOCQDg8oHn9ApjpxZzw0Qsc7gbDFy9+6DeXwb540VwJNtC7pQnYQW8Kts/bH4Ct825cHxkYE8Z5sXm/koBx7V+3zQtCDgE+/HUdgGnerUzAuIBFmXDNq8C89GN55+0JGEsFl2neocFLBcs2rwKrYHM98wI7A1mY65kXp4rUkzOEuJ55N1OBsUJwuJ55RRmJJ2ds9bdtXgleMWf1XfP2B5NIaPW+efNJBNzqnfMqMHcmavUicMw7kOQ8RSnMdcuLrkY7dYgTQXPLi/krarQLT85bBM0t72EOBkMd4kTQbPEWHD30IU4EzRZvxdFDHuJEcLnmnYiZySCybPEWHj1OP1iILFu8wFOP0w8WIsszrwT/cCGyTPNK8I8WIss37+cIfr0Q6QT45g2H49cLkZ07jPMecBxEXnGd8x5wOoicfjXPO5ANIiea5m3TvHWa16d57f99PDbu9ULk1I6h2lvbLG+us7zRZ3nVZnlv8r968SDjw8+H8L3YW2qb5LXf6iSvRp/kFbVJ3nbTF97H4DzD0b3d5HA+Uuz1Um9zvGalzvGSWpnjbSI2ydtIX3ifg5OMR3dPf6fzyESp11KpNMUrIZc6xXujGFe49zgcNsVb2w0xHg0cxXXfO9F5BFel18zKRjO8JNqb4W030g+f4m1N1GZ4S23tZ8R4NFDUcuShX8/iX6vSq3FogpeIYvZtgrftZZ/grVsv2gSvl9IaxRfe1+DIjZbz0BlRSr3CMe7hva0Xcn7gvdtezAXvrXXbehnvNffSbmQQb8cOc980mo1tSqmXiLRXCe5tPVH7rcK9dczw3rLWuudwr2XP3q5iGO/gh+X3Pe2t2+eI9R7SXK6C9Q49b71yhXtr7UnMFe4tZa072OHeaMn9cV1QbfC+XxgLlr0K1vuiVK4K9Y61Xi4E9b6IY77CvV582+5iBe6N0dzrdcmodjP65yHtXcWQ3mMSrYf0HqMhpPdVZBnvze6l1sUqfjyi5dJzVOL9hyJd3Mtw760NXRTubeN04QL3lvpoVXpwr+fedckr3Ksacq40ITrkE8bj2XP+mJNlj/hKfVQ2x5d65X3JlwmpfaxkkAAd2rsseG9rrYM/Md67tXbtXQzuda/1SvkTwb1mnotbxntFVaMvmH5M5OF4OYQy7zBdWFgc7t1qu5JlNbg3+1pW+jgvcK9Z8nyJKnCvSC8tmPE4Bw0ZjpY0LuMSBa3M29pdlnCOF7i3lsf1EoKc4d6cvbhEMrjXYkgfpBrhXhLWGCQKwksnt5gTUTQTtl/PiLKuQu+j0qIaCe8tdb0oywRv9rx7De9VDZGUJ3iJNKqwQrx7GNngw37ijZYQRMfzuVJvT1R4wXvL6kGJJngt5TOznPFeVQ2kYnhvIxFVihAvvQeR6+eP05UWZZF83P+u89YeCxne+1tKosQTvDEYC+uC9wpHJdYz3tvuJMwE8xJ4575VEiWWF/vtdd61XohYDO/NdiYVneBVDarCE7xEovtLeO+jMhELzEvg/tL3t/ouQhT9eDzUedN6ViLNeG8MzKwywSusxCKG917fRXoL3lvXHjGhvOJdsm8lkZDEy+9hP9R5LQUhUcd7oyoTa8F7RZiINOO910/UE8N7i/eEFpRXvEv2zY2JVOlwPBR6w+CNjveqCpPEiveSEpGo471VeQcb3uuO9Yor8DcLw/jLr7QfKr08eOWC9xILkX5UvHfd01zwXo9MxDHjvfZpLxreG3mYn8b1SO16DF4VvPcitHcdvPjiR8V7PTCRWsF7jZlIYsZ7lYjocDtfGxm8rHjvJx28hPf+ojxcn/DepL2YJ3iNaJhHEV4k+/vwkPHeT4NXFe9NQyKQy/nXxr/ivYGpV2Z4hxxSQ9J/hUhjKnhv2L0aIt6bhpsJ1QmXk/foOuf7Qx/3De+VwbsWSB2QPxlWr17x3rB7zQzv/TRcnaLivWciIRaa4NXde294r+zeb7VC2jTEnAITs9cN7+XujcnzBK+QxGAR71VhEVbBe4W7l+g2YzyY6f7cQDF45yYVYSq1wb2fuHuzrwXuDcwk2VLGe4VZomqEeykQayQWuHdRUSbaIOPP1cTnt7dPrKJ0fxHKvMNJvNdaJ3iJybM73EtCvFiIBvcuZ1I1VT160eNxJYh3EnjcTwzKGun+3CNunVdY+VK3De4VEWb36nDv5Sz8nj9lg3sTi+7jr/jvq6qafCNCeHsEn8abXTWhZzscD3XecyA9U93wXgpRz6U8CtybOPK7J89w7ydWThYsgr1D0SIzQbyDwIf9RCEzJWrj/nelN1A8032b4D1bPNftUfFetp67471RP9ws2AzvYqZKGO/nucGH/cQgyZTpNux/l3rPiwW6t4b3ajbaw3sXO9/L6o73fsT395zM8N4UUwpBBeQFgTv3j1P42HsxP6HOy9mCPFvDe8XPfN0eG96betu6FrzXjVZPySZczrOnGFRB3rHBh/3Es7+KPgC4zPvhFrSH9757YGozvG50b3WteG+ye3VPNsFL724hKso7EO8TuezxEH8aVZX3fgjvfU87d4Z3Nb63R614bwr3rbhnvNdoXXOwiPKGLfC9V1OKyjJG4BLvGD+fN7x3taC3Htp77FHx3qT3rbo73mtU/+tmhvPSPDLk6bjO7gFc4D1ERAT2Do0v4L2/GD9be1Sw99jqjvcG2h6ezIDew/nbt71waKDQ27lBenjvmnUI702BqbfhvfvVaVurY72H1pKS4b33oXCIquyqyaOnPbx3TXvPhvcmHZrhlec+3Re8V/sLq6eM8CLJs67JLJxOFKqy596/EtME72qqRM8J3qT7C22C95M+W611glepPdwd4m1I42b7+uTkaKq8j2KmjPa+eDWhvD+K+qMZ3sDPttUZXu4VB3k70uRxWgJCUOJ9rGYR582D8/64KV6lZ5vj5X16gnnzb47/D2GCM1HhfbgZ0Jtmjjcp0xyvUmtzvNzaA+cdEDn1Tq/+AwriKaTA+/A0ydub5O1N8gZ6TvJSa0jvQMiJ/9w673AAxFPeAb/2PqtP8tbVJnlX00leU5rkPXPDeelL5YeVfpM/h7npxfsB/Peu195vdZa3rrO8yWZ5g87yKuO8mH3Ie/qXQz8hNsJ6731M89Zp3jTNG6Z5FefFPBH33y/+19E47sFwGeXFFPnn99e95q4deOY9deNf4p5MmOTthxjzcqrfH3PoVodmEpO8dPUtEsCQ/9ISZQaHvAhXNJyOtNWDuStWli/ebBbBZnEGst6Uci9fvMksEnaAvE+cojfdxA2bYVnkxclp+vo+8fhAwptXnyDLIG8P4D6y+0TVm+5YTMCR++MNlRTqCAhRvemOxcRcg7wEPgmdnqN60x2L6Tpcf7wIvb4PAeZTSOhNspiuzfXFm4Jp2QNgdymqIN2buNWj+eJ9AEYAh6vE2N1v5sZicsb7bgfEBefeRJXFxeSL9xG4izlPLXg216H54n0GjmPJBogFT+c6h7zP7mICYJ2ErcBcd7wvehSd5+J9IlSrd8n7eM4T94mIrd4XbwWYonoTt3qXvC/mvJX2Jme8VTtgZWOyS95Xc95KxmSXvO/mvNDquTe55H05582fakx2x1vTo5JW74u3GKxavS/ecnBs9b54fwOYW70v3t8Bpt7ki/e3gA/XF+/vAW+uld4GNF+8Vr80";
 let portalLock=0;
 function portalAt(x,y){return Frontier.gate(x,y)}
@@ -333,10 +336,10 @@ function update(dt){worldTime+=dt;if(!p)return;if(RPCasa.ativo){RPCasa.passo(dt)
  for(let s of shots){s.life+=dt;if(s.m.dead){s.done=true;continue}s.tx=s.m.x;s.ty=s.m.y-22;let dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d<9||d<340*dt){damageMob(s.m,s.dmg);s.done=true}else{s.x+=dx/d*340*dt;s.y+=dy/d*340*dt;s.angle=Math.atan2(dy,dx)}if(s.life>2)s.done=true}shots=shots.filter(s=>!s.done);
  for(let f of floaters){f.y-=dt*26;f.life-=dt}floaters=floaters.filter(f=>f.life>0);for(let v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.life-=dt}particles=particles.filter(v=>v.life>0);for(let r of rings)r.life-=dt;rings=rings.filter(r=>r.life>0);if(worldTime>noticeT)$('notice').classList.remove('show');if(clickMark){clickMark.life-=dt;if(clickMark.life<=0)clickMark=null}if(worldTime>uiClock){updateUI();uiClock=worldTime+.1}}
 function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);Frontier.floorFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}if(p.guard>worldTime&&!['mage','pyro'].includes(p.id))ellipse(ctx,p.x,p.y,18,10,'#92c4ac22','#a9d9b5',1);if(p.boost>worldTime)ellipse(ctx,p.x,p.y,18,10,'#d0a65a22','#d8b66c',1);for(let m of monsters){if(!m.dead&&!m.cfg.town){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead&&!RPCasa.ativo){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
- samDrawGhosts(ctx);const zc=Frontier.huntAt(p),copas=zc&&!zc.room&&window.RPKit?.copas?window.RPKit.copas(zc.key,camera.drawX,camera.drawY-zc.base*32,viewport.width,viewport.height,[...monsters.filter(m=>!m.cfg?.town),...(window.RPWorld?.peerActors?.()||[]),p].map(o=>({x:o.x??o.v?.rx,y:o.y-zc.base*32,vivo:!o.dead})),p.x,p.y-zc.base*32).map(c=>({kind:'copa',y:c.y+zc.base*32,c,base:zc.base*32})):[];let sorted=[...copas,...(Frontier.town(p)?[Object.assign(patrol(),{passive:true}),rondaSacerdote()]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o.kind==='copa'){o.c.desenhar(ctx,0,o.base);continue}if(o===guard){drawGuard();continue}if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
+ samDrawGhosts(ctx);const zc=Frontier.huntAt(p),copas=zc&&!zc.room&&!Lateral.de(zc)&&window.RPKit?.copas?window.RPKit.copas(zc.key,camera.drawX,camera.drawY-zc.base*32,viewport.width,viewport.height,[...monsters.filter(m=>!m.cfg?.town),...(window.RPWorld?.peerActors?.()||[]),p].map(o=>({x:o.x??o.v?.rx,y:o.y-zc.base*32,vivo:!o.dead})),p.x,p.y-zc.base*32).map(c=>({kind:'copa',y:c.y+zc.base*32,c,base:zc.base*32})):[];let sorted=[...copas,...(Frontier.town(p)?[...(Lateral.de(zc)?[]:[Object.assign(patrol(),{passive:true})]),rondaSacerdote()]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o.kind==='copa'){o.c.desenhar(ctx,0,o.base);continue}if(o===guard){drawGuard();continue}if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
   if(o!==p||!RPCasa.ativo)o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);
   ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o===p?RPCasa.foco():o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':window.RPWorld?.party?.()?'#3f9dff':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4)}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
- for(let o of WORLD.foreground)drawProp(ctx,o,worldTime*1000);samAirFX(ctx);Frontier.effects(ctx);window.RPCombat?.draw(ctx);Frontier.labelsOnTop(ctx);for(let r of rings){ctx.globalAlpha=r.life/.48;let a=1-r.life/.48;ellipse(ctx,r.x,r.y,r.r*(.3+a*.7),r.r*(.18+a*.37),null,r.color,2);ctx.globalAlpha=1}for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
+ for(let o of WORLD.foreground)drawProp(ctx,o,worldTime*1000);if(Lateral.de(zc))Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);window.RPCombat?.draw(ctx);Frontier.labelsOnTop(ctx);for(let r of rings){ctx.globalAlpha=r.life/.48;let a=1-r.life/.48;ellipse(ctx,r.x,r.y,r.r*(.3+a*.7),r.r*(.18+a*.37),null,r.color,2);ctx.globalAlpha=1}for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
 if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='arch'&&window.RPArte){RPArte.arch.pinta(ctx);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.stroke||'#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 // O próximo quadro é agendado antes: um erro isolado não congela o jogo.
 // Em monitores de 120/144 Hz, o teto evita simular e desenhar mais do que o necessário.
@@ -452,7 +455,8 @@ function patrol(){
 // Um clique nele abre a bênção (`abencoar` no servidor): paga em ouro, a próxima morte não tira XP.
 const sacerdote={id:'w_sacerdote',x:1040,y:780,flip:false,moving:false,phase:0,passive:true,kind:'sacerdote'};
 // Rota em casas livres da praça: frente das lojas (linha 24), lados da fonte e o largo ao norte (linha 20).
-const SACERDOTE={rota:[[880,784],[1200,784],[1200,720],[1104,720],[1104,656],[976,656],[976,720],[880,720]],passo:24,pausa:{0:4,4:4},atraso:0,falando:0};
+// Na casa (visão lateral) a ronda passa entre os balcões e o tapete: linhas 23 e 25.
+const SACERDOTE={rota:[[816,752],[1232,752],[1232,816],[1104,816],[1104,752],[944,752],[944,816],[816,816]],passo:24,pausa:{0:4,4:4},atraso:0,falando:0};
 function rondaSacerdote(){
  const r=SACERDOTE.rota,agora=Date.now()/1000;
  if(SACERDOTE.falando>agora){sacerdote.moving=false;sacerdote.action='talk';sacerdote.actionStart=worldTime;sacerdote.actionEnd=worldTime+1;return sacerdote}
@@ -511,6 +515,8 @@ function drawGuard(){
  ctx.fillStyle='#ffe5a4';ctx.fillText('Guarda da Cidade',guard.x,guard.y-65);ctx.restore();
 }
 
+// @include lateral-arte.js
+// @include lateral.js
 const Frontier=(()=>{
 const units={"w_drake":{"w":158,"foot":116,"ax":83,"height":66,"width":54,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_centaur":{"w":148,"foot":83,"ax":80,"height":59,"width":71,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_cyclops":{"w":245,"foot":115,"ax":119,"height":70,"width":68,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_demon":{"w":162,"foot":146,"ax":71,"height":85,"width":102,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_dragon":{"w":144,"foot":82,"ax":89,"height":65,"width":92,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_eye":{"w":150,"foot":117,"ax":75,"height":76,"width":66,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_gargoyle":{"w":144,"foot":94,"ax":75,"height":74,"width":78,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_goblin":{"w":116,"foot":71,"ax":62,"height":43,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_gryphon":{"w":112,"foot":86,"ax":50,"height":61,"width":59,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_harpy":{"w":96,"foot":78,"ax":46,"height":48,"width":40,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_rider":{"w":150,"foot":137,"ax":72,"height":102,"width":74,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_imp":{"w":128,"foot":45,"ax":66,"height":34,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_orc":{"w":150,"foot":68,"ax":82,"height":50,"width":36,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_medusa":{"w":150,"foot":109,"ax":82,"height":55,"width":60,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_mimic":{"w":96,"foot":81,"ax":54,"height":50,"width":56,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_minotaur":{"w":128,"foot":116,"ax":58,"height":78,"width":73,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_skull":{"w":160,"foot":72,"ax":80,"height":43,"width":51,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_satyr":{"w":96,"foot":81,"ax":52,"height":55,"width":50,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_watcher":{"w":128,"foot":112,"ax":59,"height":72,"width":66,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_skeleton":{"w":89,"foot":77,"ax":46,"height":65,"width":44,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_wolf":{"w":158,"foot":113,"ax":78,"height":67,"width":75,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_witch":{"w":125,"foot":117,"ax":66,"height":67,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_alchemist":{"w":96,"foot":80,"ax":48,"height":66,"width":75,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_blacksmith":{"w":96,"foot":79,"ax":42,"height":54,"width":67,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_enchanter":{"w":128,"foot":80,"ax":64,"height":70,"width":121,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true}};
 /* Os centros das áreas usam SQMs. O eixo d cresce da estrada para o fundo da área. */
@@ -620,23 +626,25 @@ function activateHunt(o){
 function paintHunt(z){
  if(!z)return;
  if(z.room)return Salas.draw(ctx,z);
+ if(Lateral.de(z))return Lateral.desenha(ctx,z,p,camera.drawX,camera.drawY,viewport.width,viewport.height,worldTime);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(camera.drawX,camera.drawY);
  const casa=z.id===0?RPCasa.proxima(OL.homes):null;
  window.RPKit.playScene(ctx,z.key,camera.drawX,camera.drawY-z.base*32,viewport.width,viewport.height,p.x,p.y-z.base*32,performance.now()/1000,false,casa);
  ctx.restore();if(casa)RPCasa.desenhar(ctx,casa)
 }
 function huntCamera(z,dt,snap){
- const foco=RPCasa.foco(),aimX=clamp(foco.x-viewport.width/2,0,Math.max(0,2048-viewport.width));
- const aimY=z.base*32+clamp(foco.y-z.base*32-18-viewport.height/2,0,Math.max(0,1536-viewport.height));
+ const foco=RPCasa.foco(),lado=Lateral.de(z)?Lateral.camera(z,foco,viewport.width,viewport.height):null;
+ const aimX=lado?lado.x:clamp(foco.x-viewport.width/2,0,Math.max(0,2048-viewport.width));
+ const aimY=lado?lado.y:z.base*32+clamp(foco.y-z.base*32-18-viewport.height/2,0,Math.max(0,1536-viewport.height));
  const k=snap?1:1-Math.exp(-dt*15),shake=samCameraOffset();
  camera.x+=(aimX-camera.x)*k;camera.y+=(aimY-camera.y)*k;
  camera.drawX=Math.round(camera.x)+shake.x;camera.drawY=Math.round(camera.y)+shake.y
 }
 regionOf=o=>town(o)?'village':'front-'+locate(o)?.id;
-zoneName=()=>{const z=huntAt(p);return z?.id?z.floor+' · '+z.name:'Elarion · Zona segura'};
+zoneName=()=>{const z=huntAt(p);return z?.id?(Lateral.de(z)?Lateral.nome(z,p):z.floor)+' · '+z.name:'Casa · Zona segura'};
 updateCamera=function(dt=0,snap=false){
  const z=huntAt(p);if(!z)return;
- if(z.antiga&&ready&&!p.dead){travel(START,'Elarion');return} // mapa antigo: volta para a cidade
+ if(z.antiga&&ready&&!p.dead){travel(START,'Casa');return} // mapa fechado: volta para casa
  activateHunt(p);huntCamera(z,dt,snap)
 };
 const baseCan=canStep;
@@ -659,7 +667,7 @@ function atlasState(z){
  atlas.classList.add('wf-special');
  title.textContent=z.name+' · '+z.floor;
  const mini=document.createElement('canvas');mini.width=1024;mini.height=768;
- const c=mini.getContext('2d');c.scale(.5,.5);if(z.room)Salas.draw(c,z,true);else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
+ const c=mini.getContext('2d');c.scale(.5,.5);if(z.room)Salas.draw(c,z,true);else if(Lateral.de(z))Lateral.mini(c,z,p,worldTime);else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
  if(z.id===1)tag(c,1040,30,'↑ Cidade','#ffdc8f',22);
  if(!z.id)houseSigns(c,true);
  for(const a of doors.values())if(huntAt(a)===z)tag(c,a.gx*32+16,a.gy*32+16-z.base*32,a.label,'#c2ffdf',18);
@@ -784,7 +792,7 @@ let lastDoor=null;
 function travel(point,name,walking=false){
  if(!ready||p.dead)return;
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
- if(huntAt(center(...point))?.antiga){point=START;name='Elarion'} // mapa antigo: vai para a cidade
+ if(huntAt(center(...point))?.antiga){point=START;name='Casa'} // mapa fechado: vai para casa
  const origin=huntAt(p),destination=huntAt(center(...point)),held=keys;
  if(!destination||!destination.solid.includes('0')){notify('Sem piso livre no destino');return}
  if(['v2','legacy'].includes(destination.key)&&!['v2','legacy','ossuary'].includes(origin.key))previousRoad={key:origin.key,x:p.gx,y:p.gy-origin.base};
@@ -1032,7 +1040,7 @@ function trade(id,status=''){
  const r=window.rupteryaRPG,bag=r.bag(),gear=r.equipment(),cap=r.stats().capacity,owner=p;
  const at=i=>Armory.book.get(i)||r.items.find(a=>a.id===i);
  const market={w_alchemist:['Poções','Alquimista'],w_enchanter:['Amuletos','Encantadora'],w_blacksmith:['Vender itens','Ferreiro']};
- openWindow(market[id][0],market[id][1]+' · Elarion',id);
+ openWindow(market[id][0],market[id][1]+' · Casa',id);
  let busy=false;
  const refresh=msg=>{trade(id,msg);updateUI();window.rpSaveTown?.()};
  const price=i=>i.level===1?24:85;
@@ -1096,6 +1104,7 @@ function approach(o){
  }
  for(const a of doors.values())if(huntAt(a)===huntAt(p)&&Math.abs(o.x-a.gx*32-16)<39&&o.y>=a.gy*32-62&&o.y<=a.gy*32+30)return {gate:a};
  if(!town(p))return;
+ const morador=Lateral.alvo(o,zone,hosts);if(morador)return morador;
  const perto=h=>{
   if(!h)return false
   if(naPlaca(o,h))return true
@@ -1365,7 +1374,8 @@ function installCombat(){
   ['w_golem',{blunt:75,ice:25},{ice:40,fire:-10,pierce:20,blunt:-20}],['w_satyr2',{pierce:50,ice:50},{ice:35,fire:-25}],['w_centaur',{pierce:65,ice:35},{ice:30,fire:-25}],
   ['w_gargoyle',{blunt:70,poison:30},{poison:40,fire:-20,pierce:15,blunt:-15}],['w_gorgon1',{poison:100},{poison:60,fire:-30}],['w_cyclops',{blunt:80,poison:20},{poison:30,fire:-25}],
   ['w_drake',{fire:100},{fire:60,ice:-30}],['w_imp',{fire:60,dark:40},{fire:40,dark:30,holy:-30,ice:-20}],['w_cerberus',{pierce:50,fire:50},{fire:40,dark:25,holy:-25,ice:-25}],
-  ['tiny',{blunt:60,fire:40}],['fly',{fire:100}],['blood',{slash:30,dark:70}]]){
+  ['tiny',{blunt:60,fire:40}],['fly',{fire:100}],['blood',{slash:30,dark:70}],
+  ['inf_condenado',{blunt:70,dark:30}],['inf_diabrete',{fire:60,dark:40}],['inf_cranio',{fire:100}],['inf_olho',{dark:100}],['inf_ardente',{blunt:40,fire:60}],['inf_anciao',{dark:70,fire:30}]]){
   const t=window.rupteryaRPG.monsterTypes[id];if(!t)throw Error('Elementos: monstro sem ficha '+id);t.ataque=ataque;if(resist)t.resist=resist
  }
  for(const [id,base] of Object.entries(window.RP_VARIANTES)){
@@ -1392,12 +1402,15 @@ function installCombat(){
 }
 
 let planned=null,modal,previousPause=false,focusZone=1,lastFocus;
-const guides=[
+// Na visão lateral só Vorgath está aberto: Caio, o mestre de caça da casa, leva até lá. As listas antigas voltam
+// conforme os mapas forem refeitos (e valem nos testes de regras, com window.RP_MAPAS_ANTIGOS).
+const guides=window.RP_MAPAS_ANTIGOS?[
  {n:'Aldren',role:'Batedor',floors:[14,12,17]}, // só mapas com a arte nova: Campos de Vigilmar, Ossyr e Catacumbas saíram
  {n:'Borin',role:'Montanhista',floors:[3,15,16]}, // Altheon saiu: os Céus começam nos Jardins do Éter
  {n:'Íris',role:'Barqueira',floors:[18,19,20,4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
-];
+]:[{n:'Caio',role:'Mestre de caça',floors:[6]}];
+const PRIMEIRA_HUNT=guides[0].floors[0];
 function routeStep(q){
  target=null;auto=false;pendingDir=null;keys={};walkGoal=q;path=pathfind(p,q,0,true);clickMark={...q,life:2};
  if(!path.length&&!same(p,q)){notify('Caminho bloqueado');planned=null}
@@ -1410,7 +1423,7 @@ function go(i){
  hideGuide();if(mapOpen)toggleMap(false);
  if(huntAt(p)?.id===1||i===1&&town(p)){roadWalk();return}
  if(i===1)return;
- if(i<1){travel(START,'Elarion');return}
+ if(i<1){travel(START,'Casa');return}
  const dest=specialById(i);
  if(dest)travel(dest.point,dest.floor+' · '+dest.name)
 }
@@ -1425,14 +1438,14 @@ function hideGuide(){
  if(!modal||modal.hidden)return;
  modal.hidden=true;paused=previousPause;keys={};pendingDir=null;lastFocus?.focus?.({preventScroll:true})
 }
-function showGuide(i=12){
+function showGuide(i=PRIMEIRA_HUNT){
  if(huntAt(p)?.room){notify('Use Sair da sala para voltar à praça.');return}
  if(!ready||p.dead)return;
- if(!special[i]||special[i].antiga||!guides.some(g=>g.floors.includes(i)))i=12;
+ if(!special[i]||special[i].antiga||!guides.some(g=>g.floors.includes(i)))i=PRIMEIRA_HUNT;
  if(mapOpen)toggleMap(false);
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
  if(huntAt(p)?.id===1){roadWalk();return}
- if(!town(p))travel(START,'Elarion');
+ if(!town(p))travel(START,'Casa');
  const building=OL.homes.find(h=>h.id==='ctHouse9');if(!building||RPCasa.ativo){openGuide(i);return}
  const point=center(building.x,building.y);planned={id:i,point};routeStep(point);
  if(planned)notify('A caminho da Casa de Caça')
@@ -1493,7 +1506,7 @@ function install(){
  installCombat();installTown();
  const b=document.createElement('button');b.id='wf-open';b.className='small';b.textContent='Hunt';b.title='Ir à Casa de Caça (B)';b.onclick=()=>showGuide();
  $('worldMap').after(b);Salas.install(b);
- const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar a Elarion';back.onclick=()=>roadWalk();b.after(back);
+ const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar para casa';back.onclick=()=>roadWalk();b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
  modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
@@ -1528,9 +1541,9 @@ function install(){
     bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0)+(RPJoias.texto(i)?' · '+RPJoias.texto(i):''),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro');e.value=Math.max(1,(i.sellGold||1)*2);
      const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.className='rk-compra';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:i.starBase||id,preco:v})};r.append(e,b);L.append(r)})}
    else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro'+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Cancelar',()=>pede('mercado_cancelar',{id:o[0]})))}}
-  function abre(){if(!town(p)){notify('O mercado só funciona em Elarion.');return}
+  function abre(){if(!town(p)){notify('O mercado só funciona em casa.');return}
    if(!d){d=document.createElement('dialog');d.id='rp-mercado';d.setAttribute('aria-labelledby','mk-t');
-    d.innerHTML='<header><div><small>Praça de Elarion · entre jogadores</small><h2 id="mk-t">Mercado de Elarion</h2></div><b id="mk-o"></b><button id="mk-x" aria-label="Fechar">×</button></header><nav><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></nav><input id="mk-q" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="mk-l"></div><p id="mk-s" role="status"></p><button id="mk-r" class="rk-compra" hidden></button><footer>Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</footer>';
+    d.innerHTML='<header><div><small>Sua casa · entre jogadores</small><h2 id="mk-t">Mercado</h2></div><b id="mk-o"></b><button id="mk-x" aria-label="Fechar">×</button></header><nav><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></nav><input id="mk-q" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="mk-l"></div><p id="mk-s" role="status"></p><button id="mk-r" class="rk-compra" hidden></button><footer>Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</footer>';
     document.body.append(d);d.querySelector('#mk-x').onclick=()=>d.close();d.querySelector('#mk-q').oninput=e=>{busca=e.target.value;pinta()};d.querySelector('#mk-r').onclick=()=>pede('mercado_receber');
     for(const b of d.querySelectorAll('[data-aba]'))b.onclick=()=>{aba=b.dataset.aba;aviso='';pinta()}}
    aviso='';hideGuide();d.showModal();pinta();pede('mercado_listar')}
@@ -1592,8 +1605,12 @@ const HUNTS_LIVRES={
  olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 // Mapas com a arte antiga saíram do jogo: ninguém chega neles (guia, portais, estrada) e quem estiver lá volta a Elarion.
 // Os dados continuam (o editor F2 e os índices dos andares no servidor dependem deles).
-const ANTIGAS=new Set(['arredores','olimpo','olympus','v2','ossuary','camp','legacy','plain']);
+// Visão lateral (dez/2026): os mapas vistos de cima fecham até serem refeitos. Só a casa e Vorgath ficam abertos.
+// window.RP_MAPAS_ANTIGOS reabre as hunts antigas para os testes de regras, que ainda rodam nelas (servidor/teste).
+const FECHADAS=['bosque','esgotos','ceu','estige','muralhas','harpias','coroa','atrio','estatuas','templo','labirinto'];
+const ANTIGAS=new Set(['arredores','olimpo','olympus','v2','ossuary','camp','legacy','plain',...(window.RP_MAPAS_ANTIGOS?[]:FECHADAS)]);
 function syncMaps(levels){
+ levels=Lateral.niveis(levels); // andares da visão lateral: faixa, portas e vagas saem de lateral.js
  const all=new Map(levels.map(m=>[m.key,m]));
  const order=[...catalog.map(z=>z.key),...levels.map(m=>m.key).filter(k=>!catalog.some(z=>z.key===k))];
  special.length=0;doors.clear();
@@ -1632,6 +1649,7 @@ function syncMaps(levels){
   h.shopKey=def.id;h.back=4;h.offset=0;h.building=b||null;h.rua=false
   if(b){h.x=b.x;h.y=b.y}
  }
+ Lateral.moradores(hosts);
  for(let l of lotBook){
    let def=houseRef.filter(h=>!h.shop)[l.id-1],h=houses.find(h=>!h.shop&&h.x===def.x&&h.y===def.y);
    l.hidden=!h
@@ -1670,6 +1688,7 @@ function syncMaps(levels){
    z.kinds=[...new Set([...source.filter(k=>z.spawns.some(a=>a[1]===k)),...z.spawns.map(a=>a[1])])]
  }
  WORLD.rows=order.length*64;tileMap.length=WORLD.blocked.length=zones.length=WORLD.rows
+ WORLD.portals=Lateral.portais(special)
  for(let i=0;i<WORLD.rows;i++)if(!tileMap[i]){tileMap[i]=Array(64).fill('wall');WORLD.blocked[i]=Array(64).fill(1)}
 }
 function syncButton(){
@@ -1677,7 +1696,7 @@ function syncButton(){
  if(!btn)return;
  btn.hidden=key==='inicial'&&!!byKey.arredores?.antiga; // a estrada para Vigilmar saiu do jogo
  $('wf-open').hidden=key==='arredores'||key==='boss_room'
- btn.textContent=key==='boss_room'?'Sair da sala':key==='inicial'?'Vigilmar ↓':key==='arredores'?'↑ Cidade':'Voltar a Elarion'
+ btn.textContent=key==='boss_room'?'Sair da sala':key==='inicial'?'Vigilmar ↓':key==='arredores'?'↑ Cidade':'Voltar para casa'
  btn.title=key==='inicial'?'Caminhar até a saída sul':key==='arredores'?'Caminhar até a saída norte':'Retornar à cidade'
 }
 function roadWalk(column=32){
@@ -1702,7 +1721,7 @@ function roadCross(){
  if(['v2','legacy'].includes(z.key)&&p.gy-z.base===47){
    const old=previousRoad&&byKey[previousRoad.key]
    if(old&&old!==z)travel([previousRoad.x,previousRoad.y+old.base],old.name,true)
-   else travel(START,'Elarion',true)
+   else travel(START,'Casa',true)
    return true
  }
  return false
@@ -1933,6 +1952,9 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-bichos.js
  Object.assign(packs,bichosKit);
  for(const [id,u] of Object.entries(bichosKit)){names[id]=MOB_TYPES[id].name;rhythms[id]=[u.ritmo]}
+// @include sprites-inferno.js
+ Object.assign(packs,infernoKit);
+ for(const [id,u] of Object.entries(infernoKit)){names[id]=MOB_TYPES[id].name;rhythms[id]=[u.ritmo]}
  // Monstros que saíram do jogo (Goblin, variações do Lobisomem) ainda têm arte no pacote, mas não têm ficha.
  for(const id of Object.keys(OL.restored))if(MOB_TYPES[id])names[id]=MOB_TYPES[id].name;else delete packs[id];
  const idle={w_wolf:'idlehuman',w_wolf_black:'idlehuman',w_wolf_red:'idlehuman',w_wolf_white:'idlehuman',w_mimic:'appear'};

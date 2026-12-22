@@ -8,9 +8,9 @@
         32,
         24
       ],
-      "name": "Elarion",
-      "area": "Zona segura",
-      "floor": "Cidade",
+      "name": "Casa",
+      "area": "Sua base",
+      "floor": "Casa",
       "hint": "",
       "level": "",
       "kinds": [],
@@ -1525,20 +1525,21 @@
       "key": "hades",
       "base": 384,
       "point": [
-        32,
-        392
+        3,
+        394
       ],
       "name": "Vorgath",
-      "area": "Poço das Mil Pupilas",
-      "floor": "−3",
-      "hint": "Ao norte, dragões filhotes, diabretes e cérberos. Ao sul, os demônios guardam o Senhor do Abismo.",
+      "area": "Portões de Vorgath",
+      "floor": "Inferno",
+      "hint": "Condenados, diabretes e crânios ardentes guardam os Portões. O portal da ponta direita leva aos Campos de Lava, onde ficam os olhos do abismo, os condenados em chamas e os anciões.",
       "level": "130–180",
       "kinds": [
-        "w_drake",
-        "w_dragon",
-        "w_imp",
-        "w_cerberus",
-        "w_demon"
+        "inf_condenado",
+        "inf_diabrete",
+        "inf_cranio",
+        "inf_olho",
+        "inf_ardente",
+        "inf_anciao"
       ],
       "spawns": [
         [

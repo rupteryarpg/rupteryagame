@@ -128,13 +128,13 @@ O jogo usa pixel art 2D top-down, sem chibi. Cada piso tem **64 × 48 casas de 3
 
 | ID inicial | Chave | Layout ou gerador | Conteúdo e conexões | Spawns em jogo |
 |---|---|---|---|---:|
-| 0 | `inicial` | [map-inicial.json](map-inicial.json) + [cidade-nova.js](cidade-nova.js) | Praça da Fonte (cidade nova), lojas, casas, saída sul e poço oeste para o Esgoto | 0 |
+| 0 | `inicial` | [lateral.js](lateral.js) → `ZONAS.inicial` | **Casa do jogador (visão lateral)**: ferreiro, alquimista, encantadora e mestre de caça. A Praça da Fonte continua nos arquivos, só no editor | 0 |
 | 1 | `arredores` | [map-arredores.json](map-arredores.json) | Estrada dos Arcos, lobos, orcs e volta ao norte | 40 |
 | 2 | `olimpo` | [map-olimpo.json](map-olimpo.json) | Olimpo atual, sobe ao Céu e desce ao Estige | 36 |
 | 3 | `ceu` | [map-ceu.json](map-ceu.json) + [ceus.js](ceus.js) | Jardins do Éter e atalho ao Ninho da Aurora | 19 |
 | 4 | `estige` | [map-estige.json](map-estige.json) + [submundo.js](submundo.js) | Z −1, entre Olimpo e Muralhas | 33 |
 | 5 | `muralhas` | [map-muralhas.json](map-muralhas.json) + [submundo.js](submundo.js) | Z −2, olhos, górgonas e passagem para Hades | 36 |
-| 6 | `hades` | [map-hades.json](map-hades.json) + [submundo.js](submundo.js) | Z −3, infernais e Poço das Mil Pupilas | 35 |
+| 6 | `hades` | [lateral.js](lateral.js) → `ZONAS.hades` | **Vorgath (visão lateral, 130–180)**: Portões de Vorgath e Campos de Lava, seis criaturas do pacote infernal | 36 |
 | 7 | `olympus` | [map-olympus.json](map-olympus.json) | Olimpo anterior, com atalhos internos | 0 |
 | 8 | `v2` | [editor.js](editor.js) → `baseScene` | Cemitério 2.0, estrada sul, acesso à catacumba | 0 |
 | 9 | `ossuary` | [editor.js](editor.js) → `ossuary` | Ossuário das Brumas | 0 |
@@ -150,6 +150,14 @@ O jogo usa pixel art 2D top-down, sem chibi. Cada piso tem **64 × 48 casas de 3
 | 20 | `labirinto` | [map-labirinto.json](map-labirinto.json) + [ruinas.js](ruinas.js) | Andar IV · Labirinto de Astério (29–35), com Astério na arena | 42 |
 
 Os layouts conservam os 233 índices de referência e o marcador do Ossuário. `syncMaps` exclui as 35 posições de chefes e mantém os índices dos 199 inimigos comuns. O editor pode acrescentar pisos e alterar grupos. [editor-realms.json](editor-realms.json) controla nomes, zonas, alturas, rotas e efeitos dos cinco reinos. O Z exibido ao jogador difere do índice numérico usado pela rede.
+
+### Visão lateral (dez/2026, em prévia)
+
+- [lateral.js](lateral.js) (`Lateral`): cada andar é uma ou mais faixas de 5 linhas por até 64 colunas. O movimento continua por casas; mudam só a forma do mapa, a câmera (`camera`, `escala`) e o desenho (`desenha`). Para refazer um mapa, acrescente a chave em `ZONAS`, a cena e tire a chave de `FECHADAS` em [game.js](game.js).
+- Proporção: 1 px da arte = 1 px do jogo e o herói (40 px) é a régua. O chão fica em 60% da altura da tela.
+- Arte: [lateral-arte.js](lateral-arte.js) e [sprites-inferno.js](sprites-inferno.js), geradas fora do repositório. O pacote original (GandalfHardcore Hell) não pode ser redistribuído.
+- Mapas vistos de cima: fechados ao jogador (`FECHADAS`). `window.RP_MAPAS_ANTIGOS` reabre só para os testes de regras (`iniciar({antigos:true})`).
+- Servidor: [visao-lateral.sql](servidor/visao-lateral.sql) (chegada, portais, criaturas, espólio e vagas 10000 a 10035) e [desfazer-visao-lateral.sql](servidor/desfazer-visao-lateral.sql). Teste: [lateral.cjs](servidor/teste/lateral.cjs).
 
 ### Encontros e recompensas
 

@@ -73,7 +73,9 @@ function resize(){
  const b=view.getBoundingClientRect();
  if(b.width<100||b.height<100)return;
  const base=Math.max(1/2.4,Math.min(1/1.25,240/Math.min(b.width,b.height)));
- const scale=Math.min(2048/b.width,1536/b.height,Math.min(base,880/b.width,590/b.height)*140/zoom);
+ // Visão lateral (lateral.js): câmera mais perto, com o chão em 60% da altura. A escala muda ao trocar de mapa.
+ const lateral=p&&Lateral.de(Frontier.huntAt(p));
+ const scale=lateral?Lateral.escala(b.width,b.height,zoom):Math.min(2048/b.width,1536/b.height,Math.min(base,880/b.width,590/b.height)*140/zoom);
  const w=Math.round(b.width*scale),h=Math.round(b.height*scale);
  if(viewport.width!==w||viewport.height!==h){
   viewport.width=w;viewport.height=h;ctx.imageSmoothingEnabled=false;
@@ -96,7 +98,7 @@ cv.addEventListener('wheel',e=>{
  resize();indicator.textContent='Zoom  '+zoom+'%';indicator.hidden=false;
  clearTimeout(hideZoom);hideZoom=setTimeout(()=>indicator.hidden=true,850)
 },{passive:false});
-new ResizeObserver(()=>requestAnimationFrame(resize)).observe(view);touch.addEventListener?.('change',resize);requestAnimationFrame(resize);
+new ResizeObserver(()=>requestAnimationFrame(resize)).observe(view);window.addEventListener('rp-hunt-travel',()=>resize());touch.addEventListener?.('change',resize);requestAnimationFrame(resize);
 const lobby=make('section','rp-lobby');lobby.id='rp-lobby';lobby.hidden=true;lobby.setAttribute('role','dialog');lobby.setAttribute('aria-modal','true');lobby.setAttribute('aria-labelledby','rp-lobby-title');lobby.innerHTML='<div class="rp-lobby-scene"></div><div class="rp-lobby-window"><header class="rp-lobby-head"><div><small>RUPTERYA · PORTAL DOS HERÓIS</small><h2 id="rp-lobby-title">Escolha seu personagem</h2></div><button type="button" id="rp-lobby-back">Voltar</button></header><div class="rp-lobby-grid"><nav class="rp-roster" aria-label="Classes"></nav><div class="rp-stage"><div class="rp-santuario"><canvas id="rp-stage-sprite" width="360" height="240" aria-hidden="true"></canvas></div><div class="rp-stage-caption"><span id="rp-stage-role"></span><h3 id="rp-stage-name"></h3><p id="rp-stage-desc"></p></div></div><div class="rp-class-skills"><small>Habilidades</small><div id="rp-lobby-abilities"></div><div id="rp-skill-detail" aria-live="polite"></div><ol id="rp-lobby-kit" aria-label="Habilidades da classe"></ol><small>Atributos da classe</small><div id="rp-lobby-base"></div></div></div><footer class="rp-lobby-foot"><span id="rp-lobby-status">Selecione uma classe para ver suas habilidades.</span><button id="rp-lobby-play" type="button">Ir para a aventura</button></footer></div>';
 document.body.append(lobby);const roster=lobby.querySelector('.rp-roster'),stage=$('rp-stage-sprite'),stageCtx=stage.getContext('2d');stageCtx.imageSmoothingEnabled=false;let previewIndex=0,previewSkill='q',entered=false,opened=false,prevPause=false,prevFocus=null,rosterReady=false,previewFrame=0;
 function hasVeteran(){if(!Armory.dev&&!window.RP_LOCAL)return !!window.RPWorld?.veteran();try{return !!JSON.parse(localStorage.getItem('rp-olimpo-profile-v1'))?.characters?.cent}catch{return false}}function createRoster(){if(rosterReady)return;rosterReady=true;for(const [i,c] of classes.entries()){const b=make('button','rp-class-card');b.type='button';b.dataset.index=i;if(!RPFull.enabled(c.id)){b.hidden=true;b.dataset.pending='true';}b.append(framed(c));const t=make('span');const name=make('b');name.textContent=c.name;const role=make('small');role.textContent=c.role;t.append(name,role);b.append(t);b.append(make('em','rp-nv'));b.onclick=()=>choose(i);roster.append(b);}}
