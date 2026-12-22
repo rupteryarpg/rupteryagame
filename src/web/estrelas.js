@@ -70,7 +70,7 @@ const stars=(()=>{
    const k=passive(i)
    return [i?.echoOf?(awake(i)?'Desperto · 100%':'Eco · 25%'):'',k?'✦ '+names[k].join(' · '):''].filter(Boolean).join(' · ')
  }
- function apply(st,gear){
+ function apply(st,gear,simular=false){
    const n={}
    for(const item of Object.values(gear)){const k=passive(item);if(k)n[k]=(n[k]||0)+1}
    st.crit=Math.min(100,st.crit+(n.critical||0)*3)
@@ -78,7 +78,7 @@ const stars=(()=>{
      freedom:Math.min(.7,(n.freedom||0)*.35),physical:(n.physical||0)*.06,element:(n.element||0)*.06,death:(n.death||0)*.08}
    st.move=Math.min(30,st.move+(n.stride||0)*5)
    st.speed=classes.find(c=>c.id===p.id).speed*(1+st.move/100)
-   p.starActive=active()
+   if(!simular)p.starActive=active()
  }
  function reduce(n,kind,s){
    const family=['slash','pierce','blunt','physical'].includes(kind)?'physical':['dark','death'].includes(kind)?'death':'element'

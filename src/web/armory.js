@@ -166,11 +166,6 @@ Object.assign(problems,{tem_joias:'Remova as jóias no Ferreiro antes de vender 
  poucas_joias:'Faltam jóias iguais para a fusão.',joia_maxima:'A Perfeita é o maior tamanho.'});
 // O que a janela de jóias usa daqui.
 const joiaCtx={inTown:()=>inTown(),problem:c=>problem(c),refresh:f=>refresh(f),icon:i=>icon(i),say:m=>say(m),get book(){return book}};
-function score(i){
- const a=i?.stats||{};
- return (a.atk||0)+Object.values(a.bonus||{}).reduce((v,n)=>v+n,0)+(a.def||0)+(a.mdef||0)+(a.hp||0)/5+(a.mp||0)/5+(a.crit||0)+(a.capacity||0)
-}
-
 // O endereço DEV usa outro perfil e não inicia a conexão de conta.
 const dev=false;
 const fields={level:['Nível',1000],magic:['Magic Level',500],magicDistance:['Magic Distance',500],sword:['Sword',500],distance:['Distance',500]};
@@ -802,8 +797,8 @@ function setup(){
  get('cargo').dataset.pack=main;
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);
  get('browse').onclick=()=>tab('shop');get('browse').textContent=dev?'Itens DEV':'Catálogo';get('forge').onclick=()=>tab('worn');
- get('status').onclick=()=>{if(shown(attributes)&&!attributes.folded)hide(attributes);else reveal(attributes)};
- attributes=widget('attributes','Atributos',{width:230,height:205,minW:187,minH:128});
+ get('status').onclick=()=>{if(shown(attributes)&&!attributes.folded)hide(attributes);else abrirAtributos()};
+ attributes=widget('attributes','Atributos',{width:418,height:545,minW:303,minH:205});
  attributes.body.innerHTML='<b id="kt-hero"></b><div id="kt-stats"></div>';
  catalog=widget('catalog',dev?'Itens DEV':'Catálogo',{width:493,height:517,minW:287,minH:305});
  catalog.body.innerHTML=` <main><nav><button data-tab="bag">Mochila</button><button data-tab="shop">Catálogo</button><button data-tab="up">Para upar</button><button data-tab="sets">Conjuntos</button><button data-tab="worn">Forja</button></nav>
@@ -874,7 +869,7 @@ function quickPick(s){
   const i=book.get(id);if(!i?.slot||retired.has(i.slot)||i.slot==='bag'||reason(i,p.id,p.level,eq))return;
   const k=i.slot==='ring'&&eq.ring?'ring2':i.slot;
   if(eq[k]||k==='ring2'&&!ring2Live)return;
-  const v=score(i);if(v>top){top=v;best=n}
+  const v=projetar(s,k,i.id).ganho;if(v>top){top=v;best=n}
  });
  return best
 }
@@ -930,22 +925,8 @@ const slotName=(k,i)=>k==='offhand'?(i?.subtype||offName(p.id)):k==='ring'?'Anel
 const statNames={atk:'Ataque',def:'Defesa',mdef:'Def. mágica',hp:'Vida',mp:'Mana',crit:'Crítico',haste:'Vel. de ataque',move:'Movimento',capacity:'Espaços',cura:'Cura'};
 let picked=null;
 function pick(v){picked=v;const s=raw();if(s)drawDetail(s)}
-// Nível de poder: um número para comparar personagens. A mesma conta do servidor (rp_pixel_private.poder, sobre a ficha):
-// ataque × 8 × (1 + elementos% + físico%) × (1 + velocidade%) × (1 + roubo de vida%) + defesa × 4 + def. mágica × 3 + vida
-// + mana × 0,5 + crítico × 6 + resistências das jóias × 10, tudo × o multiplicador de poder (estrelas e impacto).
-function poderDe(f){
- if(!f)return 0;const soma=o=>Object.values(o||{}).reduce((a,v)=>a+(+v||0),0),n=v=>+v||0;
- const ataque=n(f.atk)*8*(1+(soma(f.elementos)+n(f.fisico))/100)*(1+n(f.joias?.velocidade)/100)*(1+n(f.roubo)/100);
- return Math.round((ataque+n(f.def)*4+n(f.mdef)*3+n(f.hp)+n(f.mp)*.5+n(f.crit)*6+soma(f.resist)*10)*(+f.poder||1))
-}
-// Online vale a ficha que o servidor mandou (a mesma do ranking); fora dele, a ficha local.
-function meuPoder(){
- const r=window.rpFicha;if(r?.ficha&&r.heroi===p?.id&&window.RPWorld?.live())return poderDe(r.ficha);
- const s=window.rupteryaRPG?.stats?.();if(!s)return 0;
- const res={};for(const [k,v] of Object.entries(s.joias||{}))if(k.startsWith('res-'))res[k]=v;
- return poderDe({atk:s.atk,def:s.def,mdef:s.mdef,hp:s.hp,mp:s.mp,crit:s.crit,elementos:s.elements,fisico:s.fisico,roubo:s.joias?.roubo,joias:s.joias,resist:res,poder:(s.star?.power||1)*(1+(s.impacto||0)/100)})
-}
-const curto=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+'M':n>=1e5?Math.round(n/1e3)+'k':fmt(n);
+// @include poder.js
+const curto=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',')+'M':fmt(n);
 // Boneco de outro jogador (dois cliques nele): o mesmo desenho do equipamento, com nível e poder. Só para ver.
 function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
  const box=el('div','rw-boneco');
@@ -992,9 +973,9 @@ function drawPaper(s){
    describe(b,i?i.name:slotName(k,i),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k,i).toLowerCase());
    box.append(b)
  }
- const ator=el('div','rw-actor'),heroi=anterior||el('canvas','rw-avatar'),placa=el('span','','Poder ');
+ const ator=el('div','rw-actor'),heroi=anterior||el('canvas','rw-avatar'),placa=button('Poder ',abrirAtributos,'kt-cell');
  heroi.id='kt-avatar';heroi.setAttribute('aria-hidden','true');
- placa.id='kt-power';placa.append(el('b'));ator.append(heroi,placa);box.append(ator);
+ placa.id='kt-power';placa.setAttribute('aria-controls','kt-attributes');placa.append(el('b'));ator.append(heroi,placa);box.append(ator);
  atualizarPoder(placa)
  vitals();animarHeroi()
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
@@ -1011,10 +992,7 @@ function drawPaper(s){
   row.append(button('Guardar todas',async()=>{for(const k of old)if(raw()?.equipment[k])await act('remove',k)}));
   shelf.append(row)
  }
- const st=s.stats||{},v=get('stats');v.replaceChildren();
- for(const [title,n] of [['Ataque',st.atk],['Defesa',st.def],['Def. mágica',st.mdef],['Crítico',(st.crit||0)+'%'],['Vida',p.maxhp],['Mana',p.maxmp],...(st.cura?[['Cura','+'+st.cura]]:[])]){
-  const b=el('div','',title);b.append(el('b','',String(n??0)));v.append(b)
- }
+ if(shown(attributes))atributos(s)
  get('main').textContent='Bolsas';
  const can=quickPick(s);get('quick').disabled=can<0||pending;
  get('quick').title=can<0?'Nenhum item compatível para os espaços livres.':'Preencher os espaços livres com itens da mochila';
@@ -1041,19 +1019,17 @@ function drawDetail(s){
  copy.append(legenda);
  const target=!picked.slot&&i.slot==='ring'&&ring2Live&&eq.ring&&!eq.ring2?'ring2':i.slot;
  const worn=!picked.slot&&i.slot&&!isBag(i)?book.get(eq[target]):null;
- const a=stars.effective(i).stats||{},w=worn?stars.effective(worn).stats||{}:{};
- const list=el('ul','rw-diff');
- for(const [k,name] of Object.entries(statNames)){
-  const x=+a[k]||0,y=+w[k]||0;if(!x&&!y)continue;
-  const unit=['crit','haste','move'].includes(k)?'%':'';
-  const li=el('li','',name+' '+(x>0?'+':'')+x+unit);
-  if(worn&&x!==y)li.append(el('b',x>y?'up':'down',(x>y?' ▲ +':' ▼ ')+(x-y)+unit));
-  list.append(li)
- }
- if(list.childNodes.length)copy.append(list);else copy.append(el('small','',statsLabel(i)));
- if(worn)copy.append(el('small','rw-vs','Comparado com '+worn.name));
- if(RPJoias.tem(i))copy.append(el('small','rw-who','Jóias: '+RPJoias.texto(i)));
  const why=!picked.slot&&i.slot?reason(i,p.id,p.level,eq):'';
+ if(i.slot&&!isBag(i)&&!retired.has(i.slot)){
+  const a=stars.effective(i).stats||{},partes=[]
+  for(const [k,nome] of Object.entries(statNames))if(a[k])partes.push(nome+' '+(a[k]>0?'+':'')+atributo(k,a[k]))
+  for(const [k,nome] of [['bonus','Dano'],['elements','Dano'],['resist','Resist.']])
+   for(const [tipo,v] of Object.entries(a[k]||{}))partes.push(nome+' '+(rupteryaRPG.labels[tipo]||tipo)+' '+sinal(v)+(k==='bonus'?'':'%'))
+  copy.append(el('small','rw-base',partes.join(' · ')))
+  if(worn)copy.append(el('small','rw-vs','No lugar de '+worn.name))
+  if(!why)comparar(copy,s,i,picked.slot||target,!!picked.slot)
+ }else copy.append(el('small','',statsLabel(i)));
+ if(RPJoias.tem(i))copy.append(el('small','rw-who','Jóias: '+RPJoias.texto(i)));
  if(i.slot&&retired.has(i.slot))copy.append(el('small','rw-why','Este tipo de peça saiu dos equipamentos.'));
  else if(why)copy.append(el('small','rw-why',why));
  const acts=el('div','rw-acts');
@@ -1065,7 +1041,7 @@ function drawDetail(s){
  }else if(i.slot&&!retired.has(i.slot)&&!isBag(i)){
   const go=button(target==='ring2'?'Equipar no 2º anel':'Equipar',()=>{aim=target==='ring2'?'ring2':'';act('equip',n)});
   go.disabled=!!why||pending;mainAction(go);
-  if(i.slot==='ring'&&ring2Live&&target!=='ring2')acts.append(button('No 2º anel',()=>{aim='ring2';act('equip',n)}))
+  if(!why&&i.slot==='ring'&&ring2Live&&target!=='ring2')acts.append(button('No 2º anel',()=>{aim='ring2';act('equip',n)}))
  }else if(i.group==='Consumíveis'&&!isOnline())mainAction(button('Usar',()=>act('use',n)));
  if(!picked.slot&&n>=0&&!isBag(i))jogarFora(acts,n,i,s.bag.filter(id=>id===s.bag[n]).length);
  box.append(art,copy,acts)
@@ -1098,17 +1074,21 @@ function drawList(reset=false){
  get('only').parentElement.hidden=view==='worn';
  if(!s){list.append(el('p','kt-empty',pending?'Consultando o servidor…':'Aguardando o inventário da Alpha.'));return}
  const mapId=(k,n)=>({i:book.get(k),n});
- const src=setPage?sets.map(i=>({i})):isShop?entries.map(i=>({i})):view==='worn'?Object.values(eq).map(mapId):s.bag.map(mapId);
+ let src=setPage?sets.map(i=>({i})):isShop?entries.map(i=>({i})):view==='worn'?Object.entries(eq).map(([pos,id])=>({i:book.get(id),pos})):s.bag.map(mapId);
  if(up){
-  const priority=i=>[s.bag.includes(i.id)?0:1,Math.max(0,i.level-p.level),-score(i)];
-  src.sort(({i:a},{i:b})=>{const x=priority(a),y=priority(b);return x[0]-y[0]||x[1]-y[1]||x[2]-y[2]});
+  // As peças futuras são comparadas com a ficha e o equipamento no mesmo nível.
+  src=src.filter(({i})=>i.slot&&!retired.has(i.slot)&&!isBag(i)&&!reason(i,p.id,Math.max(i.level,p.level),eq))
+  for(const r of src){
+   const i=r.i;r.pos=i.slot==='ring'&&ring2Live&&eq.ring&&!eq.ring2?'ring2':i.slot
+   r.troca=projetar(s,r.pos,i.id,Math.max(i.level,p.level))
+  }
+  src=src.filter(r=>r.troca.ganho>0).sort((a,b)=>a.troca.nivel-b.troca.nivel||b.troca.ganho-a.troca.ganho)
  }
  if(families[category]&&!up)src.sort(({i:a},{i:b})=>byFamily(a,b));
  let count=0;
- for(const {i,n} of src){
+ for(const {i,n,pos,troca} of src){
    if(!i||criar&&i.premium)continue;
-   const worn=book.get(eq[i.slot]);
-   if(up&&(!i.slot||i.premium||!i.allowed.includes(p.id)||score(i)<=score(worn)))continue;
+   const worn=book.get(eq[pos||i.slot]);
    const level=i.level||i.minLevel,rank=i.rank??(i.pieces?i.rarity:0),color=rarities[rank].color;
    if(!accepts(i))continue;
    const info=tags(i),allowed=info.allowed;
@@ -1130,7 +1110,10 @@ function drawList(reset=false){
    }
    if(!setPage)copy.append(el('div','kt-desc',statsLabel(i)));
    if(why&&view!=='worn'&&(i.slot||i.pieces))copy.append(el('small','kt-why',why));
-   if(up)copy.append(el('small','kt-can',worn?'Em uso · '+worn.name+' · '+statsLabel(worn):'Espaço livre'));
+   if(up){
+    copy.append(el('small','kt-can',worn?'No lugar de '+worn.name:'Espaço livre'))
+    mostrarGanho(copy,troca.nivel===p.level?'Ao equipar':'No nível '+troca.nivel,troca)
+   }
    if(stars.passive(i))copy.append(el('small','kt-can',stars.info(i)));
    if(RPJoias.tem(i))copy.append(el('small','kt-can','Jóias: '+RPJoias.texto(i)));
    if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(i.echo?' · Venda '+fmt(i.sellGold)+' ouro':'')+(i.echo?i.slot?(stars.awake(i)?' · 100% do poder':' · 25% do poder'):'':' · Sala de chefe')));
@@ -1142,7 +1125,7 @@ function drawList(reset=false){
    else if(criar)add('+ Mochila',()=>criarItem(i),false,'Criar '+i.name+' na sua mochila')
    else if(isShop){
      const idx=s.bag.indexOf(i.id);
-     if(eq[i.slot]===i.id)add('Retirar',()=>act('remove',i.slot));
+     if(eq[pos||i.slot]===i.id)add('Retirar',()=>act('remove',pos||i.slot));
      else if(dev&&i.slot&&!i.premium){
        const ok=i.allowed.includes(p.id);
        add(!ok?'Outra classe':i.level>p.level?'Nv. '+i.level+' + equipar':'Equipar',()=>act('trial',i.id),!ok,!ok?why:'DEV · Testar sem custo e ajustar o nível se necessário')
@@ -1168,7 +1151,8 @@ function drawList(reset=false){
      if(i.forge){
        const f=i.forge,stock=s.bag.filter(k=>k==='ferro-ritual').length;
        copy.append(el('small','kt-can',f.gain+' · '+f.ferro+' Ferro Ritual ('+stock+') + '+f.cost.toLocaleString('pt-BR')+' ouro'+(f.chance<1?' · '+Math.round(f.chance*100)+'% de chance':'')));
-       add('Forjar +'+((i.tier||0)+1),()=>act('upgrade',i.slot),!inTown()||stock<f.ferro||p.gold<f.cost,'Melhorar na vila');
+       mostrarGanho(copy,'Se der certo',projetar(s,pos,stars.tagged(f.id,i.starTag)))
+       add('Forjar +'+((i.tier||0)+1),()=>act('upgrade',pos),!inTown()||stock<f.ferro||p.gold<f.cost,'Melhorar na vila');
        if(stock<f.ferro)add('Ver ferro',()=>tab('shop','','Ferro Ritual'))
      }else if(i.tier===FORJA.graus)copy.append(el('small','kt-can','Forja máxima'));
      if(ENCANTO.slots.includes(i.slot)){
@@ -1176,9 +1160,9 @@ function drawList(reset=false){
        if(resta>0)copy.append(el('small','kt-can','Encantado: '+ENCANTO.nomes[e.el]+(i.slot==='weapon'?' +'+ENCANTO.arma+'% do golpe':' +'+ENCANTO.protecao+'% de proteção')+' · '+(resta>=60?Math.floor(resta/60)+' h '+resta%60+' min':resta+' min')));
        add('Encantar',()=>abrirEncanto(i),!inTown()||!window.RPWorld?.live(),inTown()?'Encantamento temporário':'Encantar na vila')
      }
-     if(RPJoias.tem(i)){const k=Object.keys(eq).find(x=>eq[x]===i.id)||i.slot;add('Jóias',()=>RPJoias.abrir(i,{slot:k},joiaCtx))}
+     if(RPJoias.tem(i))add('Jóias',()=>RPJoias.abrir(i,{slot:pos},joiaCtx))
      add('✦ Poeira',()=>stars.open(i.slot));
-     add('Retirar',()=>act('remove',i.slot))
+     add('Retirar',()=>act('remove',pos))
    }
    row.append(frame(i),copy,actions);list.append(row);count++
  }
@@ -1195,7 +1179,7 @@ function refresh(force=false){
  const showing=[...windows.values()].some(w=>!w.external&&shown(w));
  if(!showing)return;
  if(!gameReady()){closeAll();return}
- const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment)].join('|');
+ const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment),JSON.stringify(window.rpFicha),JSON.stringify(p.joias)].join('|');
  if(!force&&last===key){vitals();return}last=key;tip.hidden=true;
  get('level').textContent='Nv. '+p.level;
  get('hero').textContent=p.c.name+' · Nv. '+p.level;
@@ -1227,5 +1211,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170);setInterval(animarHeroi,1000/6)});
 
 // @include estrelas.js
-return {poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {escalaPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

@@ -51,7 +51,7 @@ O personagem aparece entre as duas colunas de equipamento. A mochila fica ao lad
 | 5 | Botas | Segundo anel |
 
 - Em [armory.js](../src/web/armory.js), `drawPaper` monta a janela. Em [inventario.js](../src/web/inventario.js), `animarHeroi` usa o repouso real da aparência ativa, a 6 quadros por segundo. O fundo do sprite é transparente. O santuário pertence à seleção. Respeite pausa manual, movimento reduzido e janela fechada, minimizada ou oculta.
-- O **Poder** fica na placa sob os pés. Reutilize `Armory.meuPoder()`, que usa a ficha online do herói ativo ou os atributos locais. Confira `poderDe` em `armory.js` e `getStats` em [rpg-system.js](../src/web/rpg-system.js) para entender o efeito de nível e equipamento. Evite fórmula paralela ou valor repetido no rodapé. Teste ao equipar, retirar e trocar de personagem.
+- O **Poder** fica na placa sob os pés. Reutilize `Armory.meuPoder()`, que usa a ficha online do herói ativo ou os atributos locais. Confira `poderDe` em [poder.js](../src/web/poder.js) e `prever` em [rpg-system.js](../src/web/rpg-system.js) para entender o efeito de nível e equipamento. A escala visível vale dez vezes a pontuação inteira da API. Use a mesma conversão no ranking e na inspeção. A placa abre Atributos. Mostre o antes e o depois da troca com sinais, além das cores. Evite fórmula paralela ou valor repetido no rodapé. Teste ao equipar, retirar e trocar de personagem.
 - Preserve abas, quantidade usada e capacidade, nome, classe, nível, vida, mana, comparação, encaixes, ouro, Poeira Estelar e ações contextuais. Confira item incompatível, bolsa cheia, pilha de 100 e dois anéis. A placa e o sprite devem caber sem cobrir os dez espaços.
 
 | Fundo de cima para baixo | Ordem do catálogo |

@@ -22,7 +22,7 @@ function atualizarPoder(placa){
  ultimaFicha=window.rpFicha
  const valor=meuPoder(),texto=curto(valor)
  if(placa.firstElementChild.textContent!==texto)placa.firstElementChild.textContent=texto
- const dica='Nível de poder · '+fmt(valor)
+ const dica='Poder '+fmt(valor)+' · Ver atributos e cálculo'
  if(placa.title!==dica)placa.title=dica
 }
 function vitals(){

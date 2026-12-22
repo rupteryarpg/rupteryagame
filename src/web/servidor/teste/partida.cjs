@@ -17,7 +17,7 @@ caso('catálogo do banco em dia com o jogo',async()=>{
  const {ler,conferir}=require('../gerar-catalogo.cjs'),d=await p.evaluate(ler);await conferir(d,sql)
  assert.deepEqual((await sql(`select id,nivel,xp,ouro,vida,def,mdef from ${P}cat_criaturas order by id`)).length,Object.values(d.mobs).filter((m,i)=>!m.passive&&d.tipos[Object.keys(d.mobs)[i]]).length)
 })
-caso('ficha e dano iguais na tela e no servidor (270 combinações)',async()=>{
+caso('ficha, Poder e dano iguais na tela e no servidor (270 combinações)',async()=>{
  const builds=await p.evaluate(()=>{
   let s=7;const r=n=>(s=(Math.imul(s,1664525)+1013904223)>>>0)%n,out=[]
   for(const c of classes)for(const level of [1,12,34,80,160,400])for(let k=0;k<5;k++){
@@ -26,13 +26,14 @@ caso('ficha e dano iguais na tela e no servidor (270 combinações)',async()=>{
    const f=rupteryaRPG.stats(),alvos=Object.keys(rupteryaRPG.monsterTypes).filter((_,i)=>i%5===k),parts={[f.kind]:f.atk}
    for(const [t,v] of Object.entries(f.elements))parts[t]=(parts[t]||0)+f.atk*v/100
    for(const [t,v] of Object.entries(f.bonus))parts[t]=(parts[t]||0)+v
-   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id]).total]))})
+   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,poder:Armory.meuPoder(),dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id]).total]))})
   }
   selectClass(0,false);return out
  })
  for(const b of builds){
   const r=(await sql(`with a as (select ${P}abrir_bolsa($1::jsonb,$2,$3) b), c as (select ${P}fechar_bolsa($1::jsonb,b) c from a), f as (select c,${P}fazer_ficha(gen_random_uuid(),$2,c) f from c)
-   select c,f,(select jsonb_object_agg(id,round(10*${P}forca(f,m))) from ${P}cat_criaturas m where id=any($4)) d from f`,[JSON.stringify({level:b.level,equipment:b.equipment,bag:['ferro-ritual']}),b.heroi,b.level,Object.keys(b.dano)]))[0],onde=b.heroi+' '+b.level+' '+JSON.stringify(b.equipment)
+   select c,f,${P}poder(f) poder,(select jsonb_object_agg(id,round(10*${P}forca(f,m))) from ${P}cat_criaturas m where id=any($4)) d from f`,[JSON.stringify({level:b.level,equipment:b.equipment,bag:['ferro-ritual']}),b.heroi,b.level,Object.keys(b.dano)]))[0],onde=b.heroi+' '+b.level+' '+JSON.stringify(b.equipment)
+  assert.equal(b.poder,r.poder*10,onde+' Poder')
   assert.deepEqual(r.c.equipment,b.vestiu,onde);assert.deepEqual(r.c.bag.slice().sort(),b.mochila.slice().sort(),onde)
   for(const [k,s] of [['atk','atk'],['def','def'],['mdef','mdef'],['hp','hp'],['mp','mp'],['rate','ritmo'],['capacity','espacos'],['crit','crit']])assert(Math.abs(b.f[k]-Number(r.f[s]))<1e-6,onde+' '+k+': tela '+b.f[k]+', servidor '+r.f[s])
   assert.equal(r.f.kind,b.f.kind);for(const id in b.dano)assert(Math.abs(b.dano[id]-r.d[id])<=1,onde+' em '+id+': '+b.dano[id]+' ≠ '+r.d[id])
@@ -68,7 +69,13 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  await p.click('#vt-close');await loja('w_enchanter');assert.match(await linha('Amuleto'),/na mochila/);await igual()
  await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold;assert.match(await linha(/Ferro ritual/i),/Venda de Ferro ritual/i);assert((await tela()).gold>ouro);await igual()
  await p.click('#vt-close');const g=(await tela()).gold
+ await p.evaluate(()=>Armory.open('gear'))
+ await p.click('#kt-forge')
+ const previsto=Number(await p.getAttribute('#kt-rows [data-id="espada-da-vigilia"] .pw-troca','data-poder'))
+ await p.click('#kt-catalog .rw-x')
+ await p.click('#kt-gear .rw-x')
  assert.match(await p.evaluate(()=>rupteryaRPG.change('upgrade','weapon')),/Forja/);const t=await tela();assert.equal(t.equipment.weapon,'espada-da-vigilia~1');assert.equal(t.gold,g-20)
+ assert.equal(await p.evaluate(()=>Armory.meuPoder()),previsto,'Previsão da forja')
  assert.match(await p.evaluate(()=>rupteryaRPG.change('buy','pocao-de-mana')),/na mochila/);await igual()
  // Espaço 2 (tecla 2): poção de mana. O servidor tira uma Poção de Mana da mochila e a mana sobe.
  const manas=async()=>(await tela()).bag.filter(i=>i==='pocao-de-mana').length,antes=await manas()

@@ -468,13 +468,43 @@ html body #kt :is(#kt-catalog,#kt-gear) button.rp-efeitos:is(:hover,[data-ativo=
  grid-template-areas:"helmet actor weapon" "chest actor offhand" "hands actor neck" "legs actor ring" "boots actor ring2"
 }
 #kt-paper .rw-actor{grid-area:actor;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
-#kt-paper #kt-power{
+html body #kt #kt-gear #kt-paper #kt-power{
  display:flex;flex-direction:column;align-items:center;justify-content:center;
- width:min(96px,100%);height:52px;padding-bottom:6px;box-sizing:border-box;
+ width:min(96px,100%);height:52px;padding:0 0 6px;box-sizing:border-box;border:0;letter-spacing:0;
  background:url(arte/entrada/poder.webp) center/100% 100% no-repeat;image-rendering:pixelated;
  color:#ffda95;font:17px/15px Jersey;text-shadow:1px 2px #10090d
 }
-#kt-paper #kt-power b{font:22px/18px Jersey;color:#fff1be}
+#kt-paper #kt-power:hover{filter:brightness(1.2)}
+#kt-paper #kt-power b{font:21px/18px Jersey;color:#fff1be}
+#kt #kt-attributes .rw-content{container-type:inline-size;overflow:auto;padding:10px;color:#eed8b4;font:18px/1.1 Jersey}
+#kt #kt-hero{color:#ffe1a1;font:21px/1 Jersey}
+#kt #kt-stats{display:block;line-height:1.1}
+#kt .pw-total,#kt .pw-nivel{padding:7px 9px;background:#1a0f0bcc;border-block:1px solid #976338}
+#kt .pw-total{display:flex;align-items:center;justify-content:space-between;font:25px/1 Jacquard,Jersey;color:#ffda95}
+#kt .pw-total strong{font:26px/1 Jersey;color:#ffdd81}
+#kt #kt-stats table{border-collapse:collapse;width:100%;margin:6px 0;font:inherit;background:#170e0a6b}
+#kt #kt-stats th span,#kt .pw-arredonda{font-size:15px;color:#d2b694}
+#kt .pw-arredonda{text-align:right}
+#kt #kt-stats :is(td,th){padding:5px 2px;text-align:right;font-weight:400;border-bottom:1px solid #72503680}
+#kt #kt-stats th:first-child{text-align:left}
+#kt #kt-stats thead{color:#e5b670}
+#kt #kt-stats tbody tr:nth-child(odd){background:#160c0970}
+#kt #kt-stats td:nth-child(4){color:#fff5d6}
+#kt #kt-stats td:last-child,#kt #kt-stats summary,#kt .pw-nivel strong{color:#ffd37f}
+#kt .pw-nota,#kt #kt-stats p{margin:7px 0}
+#kt .pw-nivel strong{display:block;margin-bottom:3px;font:19px/1 Jersey}
+#kt #kt-stats summary,#kt .pw-extra summary{cursor:pointer;padding:8px 0;font-size:19px;color:#ffd37f}
+#kt .pw-extra summary{padding:3px 0;font-size:16px}
+#kt .pw-troca{font:17px/1.12 Jersey;padding:3px 0;color:#ffe1a4}
+#kt .pw-troca b:first-child{color:#ffe080}
+#kt .pw-deltas>div{display:grid;grid-template-columns:minmax(72px,1fr) auto minmax(52px,auto);gap:5px;padding:2px 4px;background:#140c09a6;font:16px/1.1 Jersey;color:#ffedcd}
+#kt .pw-deltas b{text-align:right}
+#kt .pw-mais{color:#98e596}
+#kt .pw-menos{color:#ff9984}
+@container(max-width:358px){
+ #kt #kt-stats table,#kt #kt-stats th span{font-size:15px}
+ #kt-paper #kt-power b{font-size:16px}
+}
 #kt-paper .rw-avatar{display:block;max-width:100%;height:auto;max-height:136px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 #kt #kt-paper .rw-caption{display:none}
 html body #kt #kt-gear #kt-paper .kt-slot{width:100%;min-width:0;aspect-ratio:1;gap:0;display:block}

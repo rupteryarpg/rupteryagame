@@ -125,7 +125,7 @@ async function rankings(s){
    let nome,info,valor;
    if(tipo==='gvg_guildas'){nome=v.nome;info=v.membros+' membros · '+v.vitorias+'V '+v.empates+'E '+v.derrotas+'D · total '+v.total;valor=v.semana+' pts'}
    else if(tipo==='gvg_herois'){nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+' · '+v.abates+' abates · '+v.partidas+' partidas';valor=v.semana+' pts'}
-   else{nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+(tipo==='poder'?' · Nv. '+v.nivel:'');valor=tipo==='poder'?v.poder.toLocaleString('pt-BR'):'Nv. '+v.nivel}
+   else{nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+(tipo==='poder'?' · Nv. '+v.nivel:'');valor=tipo==='poder'?Armory.escalaPoder(v.poder).toLocaleString('pt-BR'):'Nv. '+v.nivel}
    const t=el('span',nome);t.append(el('small',' · '+info));l.append(t,el('b',valor));lista.append(l);
   });
   if(tipo.startsWith('gvg'))s.append(el('p','Semana de sábado a sexta. No fim de semana, quem jogou pega o prêmio na janela da GvG.'));
@@ -140,10 +140,11 @@ async function inspecionar(v,acoesParty=[]){
  const s=el('section');
  if(j){
   d.querySelector('header b').textContent=j.nick;
-  s.append(el('p',(NOME[j.classe]||j.classe)+' · Nível '+j.nivel+' · Poder '+j.poder.toLocaleString('pt-BR')+(j.guilda?' · '+CARGO[j.cargo]+' de '+j.guilda:' · Sem guilda')));
+  const poder=Armory.escalaPoder(j.poder);
+  s.append(el('p',(NOME[j.classe]||j.classe)+' · Nível '+j.nivel+' · Poder '+poder.toLocaleString('pt-BR')+(j.guilda?' · '+CARGO[j.cargo]+' de '+j.guilda:' · Sem guilda')));
   s.append(el('h3','Equipamento'));
   // O mesmo boneco do inventário, com nível e poder (Armory.boneco). Passe o mouse para ver a peça e as jóias.
-  const A=typeof Armory!=='undefined'?Armory:null,g=A?.boneco?A.boneco(j.equipamento||{},{marcas:j.marcas||{},joias:j.joias||{},nivel:j.nivel,poder:j.poder}):el('div','—');
+  const g=Armory.boneco(j.equipamento||{},{marcas:j.marcas||{},joias:j.joias||{},nivel:j.nivel,poder});
   s.append(g,el('h3','Pet'),el('p','Sem pet · os pets chegam em breve.'));
   const graus=Object.entries(j.graus||{}).filter(([,n])=>n>1);
   if(graus.length)s.append(el('p','Habilidades: '+graus.map(([k,n])=>k.toUpperCase()+' grau '+n).join(' · ')));
