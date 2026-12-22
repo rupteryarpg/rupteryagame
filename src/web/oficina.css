@@ -442,6 +442,11 @@ html body #kt #kt-gear .rw-duo h3{
  display:flex;align-items:center;justify-content:space-between;color:var(--of-ouro);font:26px/1 Jacquard,Jersey;margin:0 0 10px;border:none;text-shadow:1px 2px #0c080c;padding:0
 }
 html body #kt #kt-gear :is(.rw-duo small,.rw-hint){color:var(--of-nevoa);font:16px/1.1 Jersey}
+html body #kt #kt-gear #kt-idle{
+ width:25px;height:23px;padding:0;color:#ffda95;background:var(--of-veios);border:1px solid #986637;font:bold 13px/1 sans-serif
+}
+#kt #kt-lote[hidden]{display:none}
+#kt #kt-quantas{width:56px;padding:2px;color:#ffe0a2;background:#1b100d;border:1px solid #956237;font:17px/1 Jersey}
 #kt #kt-gear #kt-paper{
  display:grid;align-items:center;align-content:space-between;flex:1;gap:6px 5px;padding:0;
  grid-template-columns:min(23%,46px) minmax(0,1fr) min(23%,46px);grid-template-rows:repeat(5,auto);

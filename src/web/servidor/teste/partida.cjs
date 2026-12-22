@@ -61,7 +61,9 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
   await p.mouse.click(o.x,o.y);await p.waitForSelector('#vt:not([hidden])')
  }
  const linha=async(nome)=>{await p.locator('#vt .vt-row',{hasText:nome}).first().locator('button').first().click();await p.waitForTimeout(350);return p.textContent('#vt-msg')}
- await loja('w_alchemist');assert.match(await linha('5 poções de vida'),/−22 ouro/);await igual()
+ await loja('w_alchemist')
+ await p.getByRole('button',{name:/Comprar 5 × Poção de Vida Pequena/}).click()
+ await ate(()=>document.querySelector('#vt-msg').textContent.includes('−22 ouro'));await igual()
  assert.match(await linha('Poção de Mana Pequena'),/Poção de Mana Pequena na mochila/);await igual()
  await p.click('#vt-close');await loja('w_enchanter');assert.match(await linha('Amuleto'),/na mochila/);await igual()
  await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold;assert.match(await linha(/Ferro ritual/i),/Venda de Ferro ritual/i);assert((await tela()).gold>ouro);await igual()

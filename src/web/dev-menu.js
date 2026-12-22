@@ -1,8 +1,8 @@
-// Menu DEV (F4): cria monstros, elites e Ecos de teste a 4 SQM do jogador.
+// Menu DEV (F4): monstros locais, nível e itens do próprio herói. O servidor autoriza nível e itens.
 // Só aparece para a conta do dono (comparada pelo SHA-256 do id da conta, sem guardar o id aqui).
 // Os monstros de teste não vão para o servidor e não dão XP, ouro, Poeira nem itens. Quem está na mesma party vê os de
 // teste dos outros (cópias que seguem o dono pelo status da party, a cada 0,5 s) e pode bater neles: o golpe vai para o dono,
-// que aplica e devolve a vida. Por isso o menu não precisa de permissão no servidor.
+// que aplica e devolve a vida. Os itens da mochila passam pelo servidor, ao contrário desses monstros.
 const DevMenu=(()=>{
  const OWNER=['5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7','51c7230e42e839556c553b91dc32ed91a1605d490dcc4c0613680c47c6930c93']
  const DIST=4,GRADES=['Normal','Branco','Azul','Vermelho','Premier']
@@ -28,7 +28,7 @@ const DevMenu=(()=>{
   if(btn)return
   const edit=document.getElementById('rp-edit-map');if(!edit)return
   btn=document.createElement('button');btn.className='small';btn.id='rp-dev-menu';btn.hidden=!allowed
-  btn.title='Menu DEV: criar monstros de teste (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
+  btn.title='Menu DEV · Monstros, nível e itens (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
   btn.onclick=toggle;edit.after(btn)
  }
  // ---------- onde aparece ----------
@@ -199,7 +199,8 @@ const DevMenu=(()=>{
   const st=document.createElement('style');st.textContent=css;document.head.append(st)
   win=Armory.widget('dev','Menu DEV',{width:340,height:Math.min(560,innerHeight-90),minW:250,minH:200})
   const B=win.body
-  B.innerHTML='<p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
+  B.innerHTML='<button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
+   '<p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
    '<div class="dv-row"><span>Grau (elite)</span>'+GRADES.map((g,i)=>'<button type="button" class="dv" data-grade="'+i+'">'+g+'</button>').join('')+'</div>'+
    '<div class="dv-row"><span>Quantidade</span>'+[1,3,5].map(n=>'<button type="button" class="dv" data-count="'+n+'">'+n+'</button>').join('')+'</div>'+
    '<div class="dv-row"><span>Meu nível</span>'+[1,10,50,100,150,200].map(n=>'<button type="button" class="dv" data-nivel="'+n+'">'+n+'</button>').join('')+'</div>'+
@@ -209,6 +210,10 @@ const DevMenu=(()=>{
    '<h4>Ecos</h4><div class="dv-list dv-echo"></div>'+
    '<h4>Todos os monstros</h4><input type="search" class="dv-q" placeholder="Buscar pelo nome"><div class="dv-list dv-all"></div>'+
    '<div class="dv-foot"><button type="button" class="dv dv-clear">Remover os de teste</button></div>'
+  B.querySelector('.dv-itens').onclick=()=>{
+   if(!itens())return say('Entre no mundo online para criar itens.',true)
+   Armory.hide(win);Armory.open('criar')
+  }
   for(const b of B.querySelectorAll('[data-grade]'))b.onclick=()=>{grade=+b.dataset.grade;refresh()}
   for(const b of B.querySelectorAll('[data-count]'))b.onclick=()=>{count=+b.dataset.count;refresh()}
   // Nível de teste: muda o nível do personagem ativo no servidor (só a conta do dono é aceita lá) e recarrega o jogo.
@@ -256,6 +261,7 @@ const DevMenu=(()=>{
   for(const [k,m] of espelhos)if(!vivos.has(k)){espelhos.delete(k);remove(m);burst(m.x,m.y-20,'#9fe0ff',6)}
   if(vistos.size>500)vistos.clear()
  }
- window.RPDev={lista,golpes:meusGolpes,party}
+ const itens=()=>allowed&&!!checked&&checked===window.RPWorld?.user()&&RPWorld.live()
+ window.RPDev={lista,golpes:meusGolpes,party,itens}
  return {spawn,clear,toggle,live:()=>spawned.slice()}
 })()

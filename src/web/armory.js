@@ -775,7 +775,7 @@ function setup(){
  gearWin.body.innerHTML=`
   <nav class="rw-tabs" aria-label="Inventário"><button id="kt-itens" aria-current="page">Itens</button><button id="kt-status">Atributos</button><button id="kt-main">Bolsas</button><button id="kt-browse">Catálogo</button></nav>
   <div class="rw-duo">
-   <section class="rw-eq"><h3>Equipado</h3><div id="kt-paper"></div></section>
+   <section class="rw-eq"><h3>Equipado<button type="button" id="kt-idle" aria-controls="kt-avatar" aria-label="Animar personagem"></button></h3><div id="kt-paper"></div></section>
    <section class="rw-bagcol"><h3>Mochila <small id="kt-load"></small></h3>
     <div class="rw-cargo" id="kt-cargo"></div>
     <div class="rw-vitals"><div><span id="kt-nick"></span><small id="kt-level"></small></div><div id="kt-life"></div><div id="kt-mana"></div></div>
@@ -784,6 +784,7 @@ function setup(){
   <div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div>
   <div class="rw-strip"><span id="kt-gold"></span></div>
   <div class="rw-buttons"><button id="kt-quick">Equipar tudo</button><button id="kt-forge">Forja</button><button id="kt-sell">Vender</button></div>`;
+ get('idle').onclick=()=>{layout.idle=!animado();remember();animarHeroi()}
  get('itens').onclick=()=>{picked=null;get('cargo').scrollTop=0;refresh(true)};
  get('sell').onclick=()=>{
   if(!inTown())return say('Volte à vila para vender ao Ferreiro.');
@@ -802,7 +803,7 @@ function setup(){
  catalog.body.innerHTML=` <main><nav><button data-tab="bag">Mochila</button><button data-tab="shop">Catálogo</button><button data-tab="up">Para upar</button><button data-tab="sets">Conjuntos</button><button data-tab="worn">Forja</button></nav>
  <div id="kt-families" role="group" aria-label="Classes de equipamento"></div>
  <div id="kt-filters"><select id="kt-group" aria-label="Filtrar por herói"></select><select id="kt-slot" aria-label="Filtrar por espaço"></select><input type="search" id="kt-search" placeholder="Pesquisar" aria-label="Pesquisar itens" autocomplete="off"></div>
- <div id="kt-counter"><span></span><label><input type="checkbox" id="kt-only"> Posso usar agora</label></div>
+ <div id="kt-counter"><span></span><label hidden id="kt-lote">Qtd. <input id="kt-quantas" type="number" min="1" max="100" value="1" step="1" required></label><label><input type="checkbox" id="kt-only"> Posso usar agora</label></div>
  <div id="kt-rows"></div></main>
  <footer><span id="kt-msg" role="status"></span><span id="kt-count"></span></footer>`;
 
@@ -822,11 +823,15 @@ function setup(){
  }
 }
 function tab(v,part='',query=''){
+ if(v==='criar'){
+  if(!window.RPDev?.itens())return
+  get('quantas').value=1
+ }
  view=v;slot=part;q=lower(query);only=false;category=['shop','up','sets'].includes(v)?'mine':'all';
  get('only').checked=false;get('group').value=category;get('slot').value=slot;get('search').value=query;
- catalog.title.textContent=({shop:dev?'Itens DEV':'Catálogo',sets:'Conjuntos',up:'Para upar',worn:'Forja',bag:'Conteúdo das bolsas'})[v];
+ catalog.title.textContent=({criar:'DEV · Criar itens',shop:dev?'Itens DEV':'Catálogo',sets:'Conjuntos',up:'Para upar',worn:'Forja',bag:'Conteúdo das bolsas'})[v];
  reveal(catalog);refresh(true);get('rows').scrollTop=0;
- get('msg').textContent=({worn:'Melhore as peças em uso na vila.',shop:dev?'DEV · Equipar é grátis. O nível pode subir.':inTown()?'Clique no preço para comprar.':'Volte à vila para comprar.',up:'Melhorias para sua classe.',sets:'Veja as peças de cada conjunto.',bag:'Todas as mochilas · Selecione uma peça.'})[view]
+ get('msg').textContent=({criar:'Destino · Mochila de '+(p.nick||p.c.name),worn:'Melhore as peças em uso na vila.',shop:dev?'DEV · Equipar é grátis. O nível pode subir.':inTown()?'Clique no preço para comprar.':'Volte à vila para comprar.',up:'Melhorias para sua classe.',sets:'Veja as peças de cada conjunto.',bag:'Todas as mochilas · Selecione uma peça.'})[view]
 }
 function say(msg){
  if(!msg)return;
@@ -841,7 +846,7 @@ function closeAll(){
  syncButton()
 }
 function open(v='gear',part=''){
- if(!root||!gameReady())return;
+ if(!root||!gameReady()||v==='criar'&&!window.RPDev?.itens())return;
  if(isOnline()&&!alphaSend){document.getElementById('rp-online').hidden=false;notify('Entre com seu personagem para equipar.');return}
  reveal(gearWin);refresh(true);
  if(v==='pack')showPack();
@@ -958,7 +963,7 @@ function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
 }
 // @include inventario.js
 function drawPaper(s){
- const box=get('paper'),eq=s.equipment;
+ const box=get('paper'),eq=s.equipment,anterior=get('avatar');
  box.replaceChildren();
  for(const k of ['helmet','chest','hands','legs','boots','weapon','offhand','neck','ring','ring2']){
    const base=k==='ring2'?'ring':k,locked=k==='ring2'&&!ring2Live,i=book.get(eq[k]);
@@ -981,11 +986,11 @@ function drawPaper(s){
    describe(b,i?i.name:slotName(k,i),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k,i).toLowerCase());
    box.append(b)
  }
- const ator=el('div','rw-actor'),heroi=el('canvas','rw-avatar'),placa=el('span','','Poder ');
+ const ator=el('div','rw-actor'),heroi=anterior||el('canvas','rw-avatar'),placa=el('span','','Poder ');
  heroi.id='kt-avatar';heroi.setAttribute('aria-hidden','true');
  placa.id='kt-power';placa.append(el('b'));ator.append(heroi,placa);box.append(ator);
  atualizarPoder(placa)
- vitals()
+ vitals();animarHeroi()
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
  const old=Object.keys(eq).filter(k=>retired.has(k)&&book.get(eq[k])),shelf=get('old');
  shelf.hidden=!old.length;shelf.replaceChildren();
@@ -1059,9 +1064,29 @@ function drawDetail(s){
  if(!picked.slot&&n>=0&&!isBag(i))jogarFora(acts,n,i,s.bag.filter(id=>id===s.bag[n]).length);
  box.append(art,copy,acts)
 }
+let criando=false
+async function criarItem(i){
+ if(criando||view!=='criar'||!window.RPDev?.itens())return
+ const campo=get('quantas'),quantas=campo.valueAsNumber,heroi=p
+ if(!campo.reportValidity())return
+ criando=true
+ try{
+  say('Criando '+quantas+' × '+i.name+'…')
+  const a=await RPWorld.doing('dev_item',{item:i.id,quantas,class_id:p.id})
+  if(heroi!==p)return
+  if(a.erro)return say(a.erro==='sem_permissao'?'Conta sem permissão para criar itens.':problem(a.erro))
+  if(!a.ok||!a.heroi||a.detalhe?.item!==i.id||a.detalhe.quantas!==quantas)throw Error('sem_confirmacao')
+  refresh(true)
+  say(quantas+' × '+i.name+' na mochila.')
+ }catch(e){
+  if(heroi===p)say(e.message==='invalid_operation'?'Criação ainda indisponível no servidor.':'Sem confirmação. Confira a mochila antes de repetir.')
+ }finally{criando=false}
+}
 function drawList(reset=false){
  const list=get('rows'),s=raw(),eq=s?.equipment||{},y=reset?0:list.scrollTop;list.replaceChildren();
- const setPage=view==='sets',up=view==='up',isShop=view==='shop'||up;
+ const criar=view==='criar',setPage=view==='sets',up=view==='up',isShop=view==='shop'||up||criar;
+ get('lote').hidden=!criar
+ if(criar&&!window.RPDev?.itens()){hide(catalog);return}
  for(const b of root.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(view===b.dataset.tab));
  syncFamilies();get('slot').disabled=setPage;
  get('only').parentElement.hidden=view==='worn';
@@ -1075,7 +1100,7 @@ function drawList(reset=false){
  if(families[category]&&!up)src.sort(({i:a},{i:b})=>byFamily(a,b));
  let count=0;
  for(const {i,n} of src){
-   if(!i)continue;
+   if(!i||criar&&i.premium)continue;
    const worn=book.get(eq[i.slot]);
    if(up&&(!i.slot||i.premium||!i.allowed.includes(p.id)||score(i)<=score(worn)))continue;
    const level=i.level||i.minLevel,rank=i.rank??(i.pieces?i.rarity:0),color=rarities[rank].color;
@@ -1083,7 +1108,7 @@ function drawList(reset=false){
    const info=tags(i),allowed=info.allowed;
    if(slot&&(slot==='other'?i.slot:i.slot!==slot))continue;
    const siblings=sets.find(z=>z.id===i.setId);
-   if(q&&!lower([i.name,i.oldName,i.boss,i.subtype,i.group,info.text,siblings?.name,slots[i.slot],rarities[rank].name].join(' ')).includes(q))continue;
+   if(q&&!lower([i.name,criar?i.id:'',i.oldName,i.boss,i.subtype,i.group,info.text,siblings?.name,slots[i.slot],rarities[rank].name].join(' ')).includes(q))continue;
    const why=setPage?i.pieces.map(k=>reason(book.get(k),p.id,p.level,eq)).find(Boolean):reason(i,p.id,p.level,eq);
    if(only&&why)continue;
    const row=el('article','kt-row');row.dataset.id=i.id;row.style.setProperty('--rank',color);
@@ -1108,6 +1133,7 @@ function drawList(reset=false){
    const actions=el('div','kt-actions');
    const add=(t,fn,off=false,tip='')=>{const b=button(t,fn);b.disabled=!!off||pending;b.title=tip||t;actions.append(b)};
    if(setPage){add('Ver peças',()=>{const group=category;tab('shop','',i.name);selectFamily(group)})}
+   else if(criar)add('+ Mochila',()=>criarItem(i),false,'Criar '+i.name+' na sua mochila')
    else if(isShop){
      const idx=s.bag.indexOf(i.id);
      if(eq[i.slot]===i.id)add('Retirar',()=>act('remove',i.slot));
@@ -1192,7 +1218,7 @@ document.addEventListener('click',e=>{
  if(!e.target.closest?.('#rp-inv-toggle'))return;
  e.preventDefault();e.stopImmediatePropagation();toggle()
 },true);
-document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170)});
+document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170);setInterval(animarHeroi,1000/6)});
 
 // @include estrelas.js
 return {poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};

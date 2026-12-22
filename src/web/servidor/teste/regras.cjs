@@ -256,6 +256,46 @@ caso('encantamento: gasta 10 espólios e ouro, vale 4 horas e a arma passa a bat
 caso('nível de teste do menu DEV: recusado para quem não é o dono',async()=>{
  const u=await entrar('glad',{level:3});assert.equal((await u.jogo('dev_nivel',{nivel:100})).erro,'sem_permissao');assert.equal((await heroi(u,'glad')).level,3)
 })
+caso('dev_item: permissão da sessão, lote inteiro, marca e capacidade da mochila',async()=>{
+ const ler=f=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')
+ const u=await entrar('glad',{bag:[],equipment:{},level:5,gold:73}),outro=await entrar('glad',{bag:[]})
+ const item='olho-do-ossario',dados={class_id:'glad',item,quantas:1}
+ const pedir=(v={})=>u.jogo('dev_item',{...dados,...v})
+ assert.equal((await pedir()).erro,'sem_permissao')
+ const instalar=ler('dev-item.sql'),tirar=ler('desfazer-dev-item.sql')
+ await b.db.exec(instalar)
+ // Somente no banco descartável, autoriza a conta gerada para o teste.
+ const conta=require('node:crypto').createHash('sha256').update(u.id).digest('hex')
+ const local=instalar.replace(/[a-f0-9]{64}/,conta)
+ await b.db.exec(tirar)
+ try{
+  await b.db.exec(local)
+  assert.equal((await outro.jogo('dev_item',dados)).erro,'sem_permissao')
+  assert.equal((await pedir({user_id:outro.id})).erro,'mudou')
+  assert.equal((await pedir({class_id:'mage'})).erro,'mudou')
+  for(const quantas of [null,-1,0,1.5,101,'2'])assert.equal((await pedir({quantas})).erro,'quantidade_invalida')
+  for(const id of ['item-inexistente','espada-da-vigilia~1'])assert.equal((await pedir({item:id})).erro,'item_invalido')
+  const antes=await heroi(u,'glad'),res=await pedir({quantas:2})
+  assert(res.ok);assert.deepEqual(res.heroi.bag,[item,item])
+  assert.deepEqual(res.heroi.equipment,antes.equipment)
+  assert.deepEqual([res.heroi.gold,res.heroi.level],[73,5])
+  assert.deepEqual((await heroi(outro,'glad')).bag,[])
+  const pot='pocao-de-vida'
+  assert((await pedir({item:pot,quantas:99})).ok)
+  const cheio=await pedir({quantas:16})
+  assert.equal(cheio.heroi.bag.length,117)
+  for(const [pos,marca] of Object.entries(cheio.heroi.starKeys.bag)){
+   assert.equal(cheio.heroi.bag[pos],item)
+   assert(cheio.heroi.joias[marca].s>0)
+  }
+  assert.equal((await pedir({item:pot,quantas:2})).erro,'cheia')
+  assert.deepEqual(await heroi(u,'glad'),cheio.heroi)
+  assert((await pedir({item:pot})).ok)
+  assert.equal((await pedir()).erro,'cheia')
+  await u.jogo('join',{class_id:'glad',nick:u.nick})
+  assert.equal((await heroi(u,'glad')).bag.length,118)
+ }finally{await b.db.exec(tirar);await b.db.exec(instalar)}
+})
 caso('resetar personagem: nível 1, sem ouro e sem itens, só com a confirmação',async()=>{
  const u=await entrar('glad',{level:40,xp:900,gold:5000,kills:77,bag:['flauta-do-satiro','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia'}})
  assert.equal((await u.jogo('recomecar',{})).erro,'sem_confirmacao');assert.equal((await heroi(u,'glad')).level,40)

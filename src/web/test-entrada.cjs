@@ -294,6 +294,27 @@ const server=http.createServer((q,r)=>{
   })
   assert.deepEqual(painel,[['helmet','chest','hands','legs','boots'],['weapon','offhand','neck','ring','ring2'],true,true,true,true,true,true])
  }
+ // O inventário anima a aparência atual sem exigir mudança de atributos.
+ const pose=()=>p.getAttribute('#kt-avatar','data-pose')
+ const mudou=async()=>p.waitForFunction(v=>document.querySelector('#kt-avatar').dataset.pose!==v,await pose(),{timeout:3000})
+ await mudou()
+ await p.emulateMedia({reducedMotion:'reduce'})
+ const parado=await pose()
+ await p.waitForTimeout(420)
+ assert.equal(await pose(),parado)
+ await click('#kt-idle')
+ await mudou()
+ await click('#kt-idle')
+ const pausa=await pose()
+ await p.waitForTimeout(420)
+ assert.equal(await pose(),pausa)
+ await click('#kt-idle')
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ await p.keyboard.press('F4')
+ assert(!await p.isVisible('#kt-dev'))
+ assert(!await p.isVisible('#kt-lote'))
+ assert(!sequence.includes('dev_item'))
+ console.log('OK repouso, controle de movimento e menu DEV fechado para conta comum')
  // Verifica os componentes da janela após a separação dos recursos pelo build.
  const artes=await p.evaluate(async()=>{
   const fontes=[['#kt-power','backgroundImage'],['#kt-gear','backgroundImage'],['#kt-gear','borderImageSource'],['#kt-itens','backgroundImage','::before'],['#kt-life','borderImageSource'],['#kt-forge','borderImageSource'],['#kt-quick','borderImageSource']]

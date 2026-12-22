@@ -36,9 +36,22 @@ function vitals(){
   bar.textContent=txt;bar.title=label+' · '+txt
   bar.style.setProperty('--fill',bound(100*v/(max||1),0,100)+'%')
  }
+}
+const movimentoReduzido=matchMedia('(prefers-reduced-motion: reduce)')
+const animado=()=>layout.idle??!movimentoReduzido.matches
+function animarHeroi(){
+ if(!p||!shown(gearWin)||gearWin.folded||document.hidden)return
  const canvas=get('avatar'),id=costumes[p.id]||p.id,info=RAW[id],an=info?.anims?.idle,im=imgs[id]?.idle
+ const btn=get('idle'),ativo=animado()
+ if(btn.dataset.ativo!==String(ativo)){
+  btn.dataset.ativo=ativo
+  btn.textContent=ativo?'Ⅱ':'▶'
+  btn.title=ativo?'Pausar animação do personagem':'Animar personagem'
+  btn.setAttribute('aria-label',btn.title)
+ }
  if(!canvas||!im?.naturalWidth||!an)return
- const f=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.floor(performance.now()/170)%an.n
+ if(!ativo&&canvas.dataset.pose?.startsWith(id+'/'))return
+ const f=ativo?Math.floor(performance.now()*6/1000)%an.n:0
  const pose=id+'/'+f
  if(canvas.dataset.pose===pose)return
  canvas.dataset.pose=pose
