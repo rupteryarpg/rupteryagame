@@ -1184,8 +1184,8 @@ const patterns={contact:['Corpo a corpo',.63,1.12],
  fan:['Cone à frente',1.04,1.25],slam:['Impacto ao redor',.94,1.38],
  ring:['Anel com o centro livre',1.14,1.55],rain:['Explosão na área marcada',1.29,1.42]
 };
-let effectsList=[],hazards=[];
-const clearEvents=()=>{effectsList=[];hazards=[];for(const m of monsters)if(m.cfg.front){m.wind=null;m.aggro=false;m.returning=false;m.nextSkill=0}};
+let hazards=[];
+const clearEvents=()=>{hazards=[];for(const m of monsters)if(m.cfg.front){m.wind=null;m.aggro=false;m.returning=false;m.nextSkill=0}};
 function sight(a,b){
  const dx=b.gx-a.gx,dy=b.gy-a.gy,n=Math.max(Math.abs(dx),Math.abs(dy));
  for(let step=1;step<=n;step++)if(!walkable(a.gx+Math.round(dx*step/n),a.gy+Math.round(dy*step/n)))return false;
@@ -1220,7 +1220,7 @@ function castAt(m,t,skill){
  const animation=RAW[m.id].anims.attack2&&(m.seq||0)%2?'attack2':'attack';
  const span=dur+(dur>.95?.42:.33);action(m,animation,span);
  m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy),o:center(m.gx,m.gy)};
- avisoFx(m,m.wind);
+ RPArte.mob.aviso(m,m.wind);
  m.nextAtk=worldTime+dur+(m.cfg.boss?.91:1.22);
  m.nextSkill=worldTime+dur+(m.cfg.boss?2.35:m.cfg.level<8?4.4:3.2);
  m.seq=(m.seq||0)+1;return true
@@ -1231,27 +1231,12 @@ function hitTiles(m,h,force=1){
    if(h.skill.type==='pool'&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+2
  }
 }
-// Começo e fim da habilidade com os efeitos de combate do jogo (arts.js): selo no chão, tremor, fenda ou meteoro.
-function avisoFx(m,h){
- const tom=AVISO_TOM[m.cfg.kind]||'gold',k=h.skill.type;
- if(['pool','bolt','rain'].includes(k))RPCombat.fx('seal',h.at,h.dur,{tone:tom,size:k==='rain'?150:110});
- else if(k==='slam'||k==='ring')RPCombat.fx('seal',h.o,h.dur,{tone:tom,size:k==='ring'?220:150});
- else RPCombat.fx('charge',{x:m.x,y:m.y-(m.cfg.bar||40)*.5},h.dur,{tone:tom,fire:m.cfg.kind==='fire'});
-}
-function impactoFx(m,h){
- const tom=AVISO_TOM[m.cfg.kind]||'gold',k=h.skill.type,fogo=m.cfg.kind==='fire';
- if(k==='slam'||k==='ring')RPCombat.fx('quake',h.o,.6,{tone:tom,size:k==='ring'?260:180});
- else if(k==='rain')for(const [x,y] of [[0,0],[-2,2],[2,-2]])RPCombat.fx(fogo?'pillar':'rift',{x:h.at.x+x*TILE,y:h.at.y+y*TILE},.5,{tone:tom,delay:.06*Math.abs(x)});
- else if(k==='pool'||k==='bolt')RPCombat.fx(fogo?'pillar':'rift',h.at,.5,{tone:tom});
- else RPCombat.fx('cut',{x:h.o.x+Math.cos(Math.atan2(h.at.y-h.o.y,h.at.x-h.o.x))*40,y:h.o.y+Math.sin(Math.atan2(h.at.y-h.o.y,h.at.x-h.o.x))*40},.4,{tone:tom,theta:Math.atan2(h.at.y-h.o.y,h.at.x-h.o.x),size:k==='arc'?110:140});
-}
 function impact(m,h){
- hitTiles(m,h);if(h.o)impactoFx(m,h);
+ hitTiles(m,h);
  const k=h.skill.type;
  if(k==='pool')hazards.push({m,h,next:worldTime+.72,until:worldTime+2.25});
- const points=k==='bolt'?[h.at]:h.cells.filter((_,i)=>i%Math.max(1,Math.ceil(h.cells.length/9))===0);
- for(const a of points)effectsList.push({a,start:worldTime+.025*tileDistance(m,a),kind:m.cfg.kind,fx:k==='ring'||k==='slam'?'swirl':m.cfg.kind==='fire'?'flame':'burst',size:k==='bolt'?45:36});
- if(effectsList.length>64)effectsList.splice(0,effectsList.length-64)
+ // Uma casa a cada tantas, no máximo nove: o desenho cobre a área sem virar parede de efeito (pvfx-fx.js).
+ RPArte.mob.estoura(m,h,k==='bolt'?[h.at]:h.cells.filter((_,i)=>i%Math.max(1,Math.ceil(h.cells.length/9))===0))
 }
 // Online quem decide a vida do monstro é o servidor: o jogo não enche a vida sozinho quando o monstro volta para casa.
 // (Se enchesse, cada atualização do servidor mostraria de novo o mesmo número de dano em cima do monstro.)
@@ -1295,7 +1280,6 @@ function think(m,dt){
 // Aviso das habilidades de chefes e Ecos: a forma da área (círculo, anel, cone, faixa) no chão, na cor do elemento,
 // enchendo de quem ataca até o impacto. O dano continua sendo pelas casas de `area()`; o desenho só mostra o formato.
 const AVISO_COR={fire:'#ff7a2e',poison:'#a6e25a',dark:'#c58cff',blunt:'#ffc46b',pierce:'#86def2',slash:'#ff6f61'};
-const AVISO_TOM={fire:'earth',poison:'venom',dark:'arcane',blunt:'gold',pierce:'ice',slash:'red'};
 function avisoForma(c,h){
  const T=TILE,k=h.skill.type,o=h.o,a=h.at,ang=Math.atan2(a.y-o.y,a.x-o.x),m=.45;
  const circulo=(x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2)};
@@ -1353,7 +1337,6 @@ function effects(c){
    }else flash(c,'burst',m.cfg.kind,.32,{x,y},22);
   }
  }
- for(const v of effectsList)flash(c,v.fx,v.kind,(worldTime-v.start)/.53,v.a,v.size);
  c.restore()
 }
 const baseReset=resetMob;
@@ -1394,7 +1377,6 @@ function installCombat(){
  selectClass=function(...args){clearEvents();planned=null;return choose(...args)};
  update=function(dt){
    step(dt);if(!p)return;
-   effectsList=effectsList.filter(v=>worldTime-v.start<.56);
    hazards=hazards.filter(a=>!a.m.dead&&a.until>worldTime&&locate(p)?.id===a.m.cfg.zone);
    for(const h of hazards)if(worldTime>=h.next){hitTiles(h.m,h.h,.62);h.next=worldTime+.72}
    progressRoute()
@@ -1972,6 +1954,8 @@ const RPBestiary=window.RPBestiary=(()=>{
  for(const [id,u] of Object.entries(infernoKit)){names[id]=MOB_TYPES[id].name;rhythms[id]=[u.ritmo]}
  // Monstros que saíram do jogo (Goblin, variações do Lobisomem) ainda têm arte no pacote, mas não têm ficha.
  for(const id of Object.keys(OL.restored))if(MOB_TYPES[id])names[id]=MOB_TYPES[id].name;else delete packs[id];
+ // A arte destes dois olha para a esquerda: sem isto o Demônio Voador e o Crânio Ardente andavam e atacavam de costas.
+ for(const id of ['fly','inf_cranio'])packs[id].mirror=true;
  const idle={w_wolf:'idlehuman',w_wolf_black:'idlehuman',w_wolf_red:'idlehuman',w_wolf_white:'idlehuman',w_mimic:'appear'};
  const rest=new WeakMap(),events=new WeakMap(),mirror=new Map();
  const pose=(k,start,dur)=>({k,start,dur});
@@ -2046,7 +2030,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   else if(!actor&&valid(intro,t)&&!o.returning&&!o.bite&&o.aggro)clip=intro;
   else if(valid(event,t)&&(actor||((o.bite||event.resolved)&&!(o.stun>t)&&!o.returning)))clip=event;
   else if(hot&&o.action==='hurt')clip=pose('hurt',o.actionStart??t,o.actionDur||.24);
-  else if(hot&&o.action.startsWith('attack')&&!event&&!(o.stun>t))clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
+  else if(hot&&o.action.startsWith('attack')&&!valid(event,t)&&!(o.stun>t))clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
   else if(walk){
    k=snake(id)&&!o.aggro?'walk':a.run?'run':a.flying?'flying':a.move?'move':a.walk?'walk':'idle';
    fps=k==='run'?12:k==='flying'?9:id==='huge'?7:10;

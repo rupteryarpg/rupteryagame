@@ -23,12 +23,9 @@ const cut=(pixels,cols,col,row)=>{
 }
 // Quadros já usados em combate, do PVFX Foundry (CC0). Preserve a cadência de q,
 // sem ler o pacote completo ou usar um filtro de interpolação no navegador.
-const pvfx=read('pvfx-art.js')
+const PVFX=new Function(read('pvfx-art.js')+';return PVFX')()
 function fx(name){
- const line=pvfx.split('\n').find(s=>s.startsWith('"'+name+'":'))
- const meta=key=>JSON.parse(line.match(new RegExp('\\b'+key+':(.*?),(?:[a-z]+):'))[1])
- const w=meta('w'),h=meta('h'),xy=meta('xy'),q=meta('q')
- const src=rgba(line.match(/base64,([\w+/=]+)/)[1]),width=Math.max(...xy.map(p=>p[0]))+w
+ const {w,h,xy,q,src:data}=PVFX[name],src=rgba(data.split('base64,')[1]),width=Math.max(...xy.map(p=>p[0]))+w
  return {w,h,seq:q.slice(0,-1).map(f=>{
   const [x,y]=xy[f],pixels=[]
   for(let b=0;b<h;b++)for(let a=0;a<w;a++){
