@@ -23,6 +23,12 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
    const s=await servidor();assert(Math.abs(s.x-112)<48&&Math.abs(s.y-((base+10)*32+16))<48,chave+' recusado '+JSON.stringify(s))
    const ids=await p.evaluate(()=>monsters.map(m=>[m.index,m.id])),b=new Map((await j.banco.sql('select i,kind from rp_pixel_private.olimpo_spawns')).map(v=>[v.i,v.kind]))
    assert(ids.length>=35&&ids.every(([i,k])=>b.get(i)===k),'vagas de '+chave)
+   // perto do fim (posto lá nos dois lados), anda até a ponta e o servidor aceita o trecho 2; volta pela outra ponta
+   await j.banco.sql(`update rp_pixel_private.players set x=1936,y=$2,updated_at=now()-interval '1 minute' where user_id=$1`,[j.contas[0].id,(base+10)*32+16]);await p.evaluate(y=>place(p,60,y),base+10);await p.waitForTimeout(600)
+   for(const [x,y,ex,ey] of [[63,base+10,2,base+34],[0,base+34,61,base+10]]){
+    for(let k=0;k<40&&Math.abs((await onde())[2]-ey)>3;k++){await p.evaluate(([x,y])=>{if(Math.abs(p.gy-y)>5||p.step)return;p.hp=p.maxhp;target=null;auto=false;walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)},[x,y]);await p.waitForTimeout(300)}
+    await p.waitForTimeout(1500);const o=await onde(),v=await servidor();assert(Math.abs(o[2]-ey)<4&&Math.abs(o[1]-ex)<5&&Math.abs(v.x/32-o[1])<3&&Math.abs(v.y/32-o[2])<3,'passagem de '+chave+' '+o+' servidor '+JSON.stringify(v))
+   }
    await p.evaluate(()=>{p.immune=worldTime+9;p.atacadoEm=null;document.querySelector('#rp-casa').click()});await p.waitForTimeout(1200);assert.equal((await onde())[0],'inicial')
   }
   await p.evaluate(()=>Frontier.go(6));await p.waitForTimeout(2500)
