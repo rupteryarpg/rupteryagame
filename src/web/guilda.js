@@ -125,8 +125,8 @@ async function rankings(s){
    let nome,info,valor;
    if(tipo==='gvg_guildas'){nome=v.nome;info=v.membros+' membros · '+v.vitorias+'V '+v.empates+'E '+v.derrotas+'D · total '+v.total;valor=v.semana+' pts'}
    else if(tipo==='gvg_herois'){nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+' · '+v.abates+' abates · '+v.partidas+' partidas';valor=v.semana+' pts'}
-   else{nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+(tipo==='poder'?' · Nv. '+v.nivel:'');valor=tipo==='poder'?Armory.escalaPoder(v.poder).toLocaleString('pt-BR'):'Nv. '+v.nivel}
-   const t=el('span',nome);t.append(el('small',' · '+info));l.append(t,el('b',valor));lista.append(l);
+   else{nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+(tipo==='poder'?' · Nv. '+v.nivel:'');valor=tipo==='poder'?Armory.numeroPoder(Armory.escalaPoder(v.poder)):'Nv. '+v.nivel}
+   const t=el('span',nome),total=el('b');total.append(valor);t.append(el('small',' · '+info));l.append(t,total);lista.append(l);
   });
   if(tipo.startsWith('gvg'))s.append(el('p','Semana de sábado a sexta. No fim de semana, quem jogou pega o prêmio na janela da GvG.'));
  }catch(e){lista.textContent=erro(e)}
@@ -141,7 +141,9 @@ async function inspecionar(v,acoesParty=[]){
  if(j){
   d.querySelector('header b').textContent=j.nick;
   const poder=Armory.escalaPoder(j.poder);
-  s.append(el('p',(NOME[j.classe]||j.classe)+' · Nível '+j.nivel+' · Poder '+poder.toLocaleString('pt-BR')+(j.guilda?' · '+CARGO[j.cargo]+' de '+j.guilda:' · Sem guilda')));
+  const resumo=el('p',(NOME[j.classe]||j.classe)+' · Nível '+j.nivel+' · Poder ')
+  resumo.append(Armory.numeroPoder(poder),j.guilda?' · '+CARGO[j.cargo]+' de '+j.guilda:' · Sem guilda')
+  s.append(resumo)
   s.append(el('h3','Equipamento'));
   // O mesmo boneco do inventário, com nível e poder (Armory.boneco). Passe o mouse para ver a peça e as jóias.
   const g=Armory.boneco(j.equipamento||{},{marcas:j.marcas||{},joias:j.joias||{},nivel:j.nivel,poder});

@@ -493,6 +493,37 @@ const server=http.createServer((q,r)=>{
  assert.equal(await poder(),inicial)
  await p.evaluate(()=>{window.rpFicha={heroi:p.id,ficha:{atk:50,def:20,mdef:10,hp:200,mp:166}};Armory.refresh()})
  assert.equal(await poder(),7930)
+ // As faixas usam o total visível. Confira os dois lados de cada limite.
+ const cores=await p.evaluate(()=>{
+  const caixa=document.createElement('div'),lista=[]
+  document.body.append(caixa)
+  try{
+   for(let n=0;n<100000;n+=10000){
+    const a=caixa.appendChild(Armory.numeroPoder(n)),b=caixa.appendChild(Armory.numeroPoder(n+9999))
+    const cor=getComputedStyle(a).color
+    if(cor!==getComputedStyle(b).color||a.getAnimations().length)throw Error('Faixa '+n)
+    lista.push(cor)
+   }
+   return new Set(lista).size
+  }finally{caixa.remove()}
+ })
+ assert.equal(cores,10)
+ const simularPoder=valor=>p.evaluate(n=>{window.rpFicha={heroi:p.id,ficha:{hp:n/10}};Armory.refresh()},valor)
+ const arco='#kt-power .pw-valor'
+ await simularPoder(100000)
+ assert.equal(await p.locator(arco).evaluate(e=>getComputedStyle(e).animationName),'none')
+ assert.match(await p.locator(arco).evaluate(e=>getComputedStyle(e).backgroundImage),/gradient/)
+ await simularPoder(100010)
+ const estadoArco=()=>p.locator(arco).evaluate(e=>getComputedStyle(e).backgroundPositionX)
+ assert.equal(await p.locator(arco).evaluate(e=>getComputedStyle(e).animationDuration),'12s')
+ await p.waitForFunction(([sel,x])=>getComputedStyle(document.querySelector(sel)).backgroundPositionX!==x,[arco,await estadoArco()])
+ await click('#kt-gear .rp-efeitos')
+ assert.equal(await p.locator(arco).evaluate(e=>getComputedStyle(e).animationName),'none')
+ await click('#kt-gear .rp-efeitos')
+ await simularPoder(96540)
+ assert.equal(await p.getAttribute(arco,'data-faixa'),'9')
+ assert.equal(await p.locator(arco).evaluate(e=>getComputedStyle(e).backgroundImage),'none')
+ console.log('OK dez cores de Poder, gradiente, ciclo, pausa e retorno ao dourado')
  await p.evaluate(()=>{delete window.rpFicha;Armory.refresh()})
  assert.equal(await poder(),inicial)
  console.log('OK seis raridades e poder abaixo do herói ao equipar, retirar e receber a ficha online')

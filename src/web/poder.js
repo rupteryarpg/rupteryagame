@@ -1,6 +1,18 @@
 // Uma unidade do ranking da API vale dez pontos visíveis. O servidor arredonda
 // uma única vez, depois de aplicar os multiplicadores à soma inteira.
 const escalaPoder=n=>10*(Number(n)||0)
+// Recebe o total visível, já convertido. A cor independe do texto abreviado.
+function numeroPoder(valor,texto=fmt(valor)){
+ const no=el('span','pw-valor',texto)
+ no.dataset.faixa=Math.min(10,Math.floor(Math.max(0,valor)/10000))
+ if(valor>100000){
+  // Retome a mesma fase quando o inventário for reconstruído.
+  const tempo=document.timeline?.currentTime??performance.now()
+  no.style.setProperty('--pw-fase',-(tempo%12000)+'ms')
+  no.classList.add('pw-ciclo')
+ }
+ return no
+}
 const pesos={atk:80,def:40,mdef:30,hp:10,mp:5,crit:60}
 const somarValores=o=>Object.values(o||{}).reduce((a,v)=>a+(+v||0),0)
 function contaPoder(f){
@@ -46,7 +58,8 @@ function projetar(s,slot,id,nivel=p.level){
 function mostrarGanho(copy,titulo,r){
  const linha=el('div','pw-troca',titulo+' · Poder ')
  linha.dataset.poder=r.total
- linha.append(el('b','',fmt(r.total)),el('b',corGanho(r.ganho),r.ganho?' ('+sinal(r.ganho)+')':' (=)'))
+ const total=el('b');total.append(numeroPoder(r.total))
+ linha.append(total,el('b',corGanho(r.ganho),r.ganho?' ('+sinal(r.ganho)+')':' (=)'))
  copy.append(linha)
 }
 function comparar(copy,s,i,slot,retirar){
@@ -89,7 +102,7 @@ function atributos(s){
  const box=get('stats'),aberto=box.querySelector('details')?.open
  const f=fichaAtual(s.stats),base=rupteryaRPG.prever({}),c=contaPoder(f)
  const faixa=el('div','pw-total','Poder')
- faixa.append(el('strong','',fmt(c.total)))
+ const total=el('strong');total.append(numeroPoder(c.total));faixa.append(total)
  const t=el('table'),tr=t.createTHead().insertRow()
  for(const titulo of ['Atributo','Base','Bônus','Total','Poder'])tr.append(el('th','',titulo))
  const corpo=t.createTBody()

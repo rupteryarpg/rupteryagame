@@ -944,7 +944,7 @@ function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
   box.append(b)
  }
  const info=(titulo,valor,area)=>{const d=el('div','kt-tibia-info');d.style.gridArea=area;d.append(el('small','',titulo),el('b','',valor));return d};
- const pw=info('Poder',curto(poder),'poder');pw.title='Nível de poder: '+fmt(poder);
+ const pw=info('Poder','','poder');pw.lastElementChild.append(numeroPoder(poder,curto(poder)));pw.title='Nível de poder: '+fmt(poder);
  box.append(info('Nível',String(nivel),'nivel'),pw);
  return box
 }
@@ -1211,5 +1211,5 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170);setInterval(animarHeroi,1000/6)});
 
 // @include estrelas.js
-return {escalaPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

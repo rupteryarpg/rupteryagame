@@ -490,6 +490,30 @@ html body #kt #kt-gear #kt-paper #kt-power{
 #kt #kt-stats thead{color:#e5b670}
 #kt #kt-stats tbody tr:nth-child(odd){background:#160c0970}
 #kt #kt-stats td:nth-child(4){color:#fff5d6}
+/* Apenas o número do Poder total. Variações de atributo e diferenças mantêm seus sinais. */
+.pw-valor{display:inline-block;white-space:nowrap;color:#fff1cf}
+.pw-valor[data-faixa="1"]{color:#9fe989}
+.pw-valor[data-faixa="2"]{color:#89caff}
+.pw-valor[data-faixa="3"]{color:#c9a2ff}
+.pw-valor[data-faixa="4"]{color:#ffadcb}
+.pw-valor[data-faixa="5"]{color:#ffb36e}
+.pw-valor[data-faixa="6"]{color:#62efd3}
+.pw-valor[data-faixa="7"]{color:#f29cff}
+.pw-valor[data-faixa="8"]{color:#ff897e}
+.pw-valor[data-faixa="9"]{color:#ffda65}
+.pw-valor[data-faixa="10"]{color:#fff0a8}
+@supports (background-clip:text) or (-webkit-background-clip:text){
+ @media (forced-colors:none){
+  .pw-valor[data-faixa="10"]{
+   background-image:repeating-linear-gradient(90deg,#ff9996 0%,#ffda7b 8%,#bef18b 16%,#74efda 24%,#88caff 32%,#caadff 40%,#ff9ad1 46%,#ff9996 50%);
+   background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+   text-shadow:none;filter:drop-shadow(1px 1px #10070a)
+  }
+  html[data-rp-animar=sim] .pw-ciclo{animation:pw-arco 12s linear var(--pw-fase) infinite}
+ }
+}
+/* 75% do deslocamento disponível equivale a uma repetição da faixa de cores. */
+@keyframes pw-arco{to{background-position:75% 0}}
 #kt #kt-stats td:last-child,#kt #kt-stats summary,#kt .pw-nivel strong{color:#ffd37f}
 #kt .pw-nota,#kt #kt-stats p{margin:7px 0}
 #kt .pw-nivel strong{display:block;margin-bottom:3px;font:19px/1 Jersey}
