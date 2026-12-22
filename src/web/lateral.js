@@ -5,8 +5,8 @@
 //  · ZONAS: uma entrada por chave de andar. Cada faixa tem a linha do horizonte (y0), as colunas (x0 a x1) e a cena.
 //  · nivel(): troca máscara, portas e vagas do andar pelos da faixa antes de syncMaps (game.js).
 //  · camera(): horizonte a 40% da tela; em tela baixa (celular deitado) desce junto com o herói.
-//  · desenha(): fundo em camadas, paredão, chão, moradores. frente(): o que passa por cima dos heróis.
-// Arte em lateral-arte.js, 1 px da arte = 1 px do jogo: o herói (40 px) é a régua. Rocha de 1 casa
+//  · desenha(): cenário (lateral-cenas.js, uma cena por chave) e moradores. frente(): o que passa por cima dos heróis.
+// Arte da casa em lateral-arte.js e a de cada mapa em lateral-arte-<mapa>.js, 1 px da arte = 1 px do jogo: o herói (40 px) é a régua. Rocha de 1 casa
 // = 32 px, monstro humano do mesmo tamanho. Não ampliar o cenário: em dobro o herói parecia pequeno demais.
 const Lateral=(()=>{
  const T=32,LINHAS=5,ALTO=180,VISTA=290,{floor,round,max,min,abs,sin}=Math
@@ -17,7 +17,7 @@ const Lateral=(()=>{
    moradores:[{id:'w_blacksmith',x:26},{id:'w_alchemist',x:30},{id:'w_enchanter',x:34},{id:'w_hunt',x:38,arte:'huge'}]},
   // Vorgath (130–180): dois trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para casa é pelo botão
   // IR PARA CASA. A chegada fica na ponta esquerda do primeiro.
-  hades:{passo:4,chegada:[3,10],faixas:[{y0:8,x0:0,x1:63,cena:0,nome:'Portões de Vorgath'},{y0:32,x0:0,x1:63,cena:1,nome:'Campos de Lava'}],
+  hades:{passo:4,chegada:[3,10],faixas:[{y0:8,x0:0,x1:63,cena:'vorgath1',nome:'Portões de Vorgath'},{y0:32,x0:0,x1:63,cena:'vorgath2',nome:'Campos de Lava'}],
    passagens:[{x:63,y0:8,para:[2,34]},{x:0,y0:32,para:[61,10]}],
    vagas:VAGAS.map(([k,x,y])=>({k:'rpg_'+k,x,y,count:1,radius:0,seconds:30}))}
  }
@@ -54,31 +54,6 @@ const Lateral=(()=>{
   const m=f.cena==='casa'?(document.body.classList.contains('rp-touch')?180:70):130,a=x0-m,b=x1-vw+m
   const x=a>b?(x0+x1-vw)/2:max(a,min(b,foco.x-vw/2))
   return {x,y,horizonte:yh}}
- const camadas=[['longe',.06,-8],['meio',.14,-4],['perto',.28,0]]
- function inferno(c,z,f,cx,cy,vw,vh,t){
-  const yh=(z.base+f.y0)*T,n=f.cena+1
-  c.fillStyle='#c83e04';c.fillRect(cx,cy,vw,max(0,yh-cy))
-  // O céu e as montanhas: a linha 154 da camada fica no horizonte; cada camada anda numa fração da câmera.
-  const topo=yh-154
-  if(topo>cy){c.fillStyle='#c83e04';c.fillRect(cx,cy,vw,topo-cy)}
-  for(let x=floor(cx/1024)*1024;x<cx+vw;x+=1024)c.drawImage(img.ceu,x,topo)
-  for(const [k,fr,dy] of camadas){const base=cx*(1-fr);for(let x=base+floor((cx-base)/1024)*1024;x<cx+vw;x+=1024)c.drawImage(img[k],round(x),topo+dy)}
-  // Paredão na linha do horizonte e chão (do horizonte para baixo). Abaixo do chão, rocha escura.
-  c.fillStyle='#131116';c.fillRect(cx,yh+ALTO-2,vw,max(0,cy+vh-yh-ALTO+2))
-  c.drawImage(img['chao'+n],f.x0*T,yh)
-  const py=yh-128+6
-  c.drawImage(img['parede'+n],f.x0*T,py)
-  // Depois das pontas o cenário continua e some no escuro.
-  const e0=f.x0*T,e1=(f.x1+1)*T
-  for(const [e,s,ax] of [[e0,-1,e0-2048],[e1,1,e1]])if(s<0?cx<e:cx+vw>e){
-   c.drawImage(img['chao'+n],ax,yh);c.drawImage(img['parede'+n],ax,py)
-   const g=c.createLinearGradient(e,0,e+s*150,0);g.addColorStop(0,'#13111600');g.addColorStop(1,'#131116');c.fillStyle=g
-   s<0?c.fillRect(cx,cy,e-cx,vh):c.fillRect(e,cy,cx+vw-e,vh)}
-  const q=floor(t*8)%5
-  for(const [x,y] of LATERAL_DADOS.quedas[f.cena])c.drawImage(img.lava,q*32,0,32,128,f.x0*T+x,py+y,32,128)
-  const g=floor(t*10)
-  for(const [i,[x,y]] of LATERAL_DADOS.fogos[f.cena].entries())c.drawImage(img.fogo,((g+i*2)%6)*32,0,32,32,f.x0*T+x-16,py+y-32,32,32)
- }
  function casa(c,z,f,cx,cy,vw,vh,t){
   const Z=de(z),yh=(z.base+f.y0)*T,x0=(f.x0+f.x1+1)*T/2-320
   c.fillStyle='#181820';c.fillRect(cx,cy,vw,vh)
@@ -94,19 +69,24 @@ const Lateral=(()=>{
  // Cenário da faixa onde o herói está. O contexto já vem deslocado pela câmera (coordenadas do mundo).
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{if(!api.ok)return
   const f=api.faixa(z,foco);c.save();c.imageSmoothingEnabled=false
-  ;(f.cena==='casa'?casa:inferno)(c,z,f,cx,cy,vw,vh,t);c.restore()}
+  if(f.cena==='casa')casa(c,z,f,cx,cy,vw,vh,t)
+  else{LateralCenas.fundo(c,f.cena,f.x0*T,(z.base+f.y0)*T,cx,cy,vw,vh,t);for(const g of de(z).faixas)LateralCenas.carrega(g.cena)} // o trecho vizinho já fica pronto
+  c.restore()}
  // Por cima dos personagens: penumbra na borda de baixo, para o chão não acabar seco.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{if(!api.ok)return
-  const f=api.faixa(z,foco),g=c.createLinearGradient(0,cy+vh-36,0,cy+vh)
-  g.addColorStop(0,f.cena==='casa'?'#18182000':'#13111600');g.addColorStop(1,f.cena==='casa'?'#181820cc':'#131116cc')
+  const f=api.faixa(z,foco);if(f.cena!=='casa'){c.save();c.imageSmoothingEnabled=false;LateralCenas.frente(c,f.cena,f.x0*T,(z.base+f.y0)*T,cx,cy,vw,vh,worldTime);c.restore();return}
+  const g=c.createLinearGradient(0,cy+vh-36,0,cy+vh)
+  g.addColorStop(0,'#18182000');g.addColorStop(1,'#181820cc')
   c.fillStyle=g;c.fillRect(cx,cy+vh-36,vw,36)}
  // Miniatura para o mapa (toque no mapa para caminhar): a faixa inteira, sem a câmera.
  api.mini=(c,z,foco,t)=>{if(!api.ok)return
   c.save();c.translate(0,-z.base*T);c.fillStyle='#131116';c.fillRect(0,z.base*T,2048,1536)
   const Z=de(z);for(const f of Z.faixas){const yh=(z.base+f.y0)*T
    if(f.cena==='casa'){const x0=(f.x0+f.x1+1)*T/2-320;c.drawImage(img.casaParede,x0,yh-96);c.drawImage(img.casaChao,x0,yh)}
-   else{c.drawImage(img['chao'+(f.cena+1)],0,yh);c.drawImage(img['parede'+(f.cena+1)],0,yh-122)}}
+   else LateralCenas.mini(c,f.cena,f.x0*T,yh)}
   c.restore()}
  api.nome=(z,o)=>api.faixa(z,o).nome
+ // Só para conferir arte pelo console: Lateral.trocaCena('cursed1') mostra essa cena no lugar da faixa n de Vorgath.
+ api.trocaCena=(k,n=0,mapa='hades')=>{if(!LateralCenas.CENAS[k])return Object.keys(LateralCenas.CENAS);ZONAS[mapa].faixas[n].cena=k;return LateralCenas.carrega(k)}
  return api
 })();
