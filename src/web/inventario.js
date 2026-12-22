@@ -1,0 +1,45 @@
+// Compartilha o relógio de refresh do inventário. Mede a silhueta uma vez por
+// folha, em todos os quadros de repouso, para o personagem não saltar no painel.
+const silhuetas={helmet:'elmo-do-vigia',chest:'cota-do-vigia',hands:'manoplas-do-vigia',legs:'grevas-do-vigia',boots:'botas-do-vigia',neck:'gota-de-jade',ring:'anel-da-fagulha'}
+const recortes=new WeakMap()
+function limites(im,w,h,n){
+ if(recortes.has(im))return recortes.get(im)
+ const folha=el('canvas');folha.width=w*n;folha.height=h
+ const ctx=folha.getContext('2d')
+ ctx.drawImage(im,0,0)
+ const px=ctx.getImageData(0,0,folha.width,h).data
+ let l=w,r=-1,t=h,b=-1
+ for(let y=0;y<h;y++)for(let x=0;x<folha.width;x++){
+  if(!px[(y*folha.width+x)*4+3])continue
+  l=Math.min(l,x%w);r=Math.max(r,x%w);t=Math.min(t,y);b=Math.max(b,y)
+ }
+ const v=r<0?[0,0,w,h]:[l,t,r-l+1,b-t+1]
+ recortes.set(im,v);return v
+}
+function vitals(){
+ if(!shown(gearWin)||gearWin.folded||document.hidden)return
+ const nome=p.nick?p.nick+' · '+p.c.name:p.c.name,tag=get('nick')
+ if(tag.textContent!==nome)tag.textContent=tag.title=nome
+ for(const [key,v,max,label] of [['life',p.hp,p.maxhp,'Vida'],['mana',p.mp,p.maxmp,'Mana']]){
+  const bar=get(key),txt=Math.ceil(v)+' / '+max
+  if(bar.textContent===txt)continue
+  bar.textContent=txt;bar.title=label+' · '+txt
+  bar.style.setProperty('--fill',bound(100*v/(max||1),0,100)+'%')
+ }
+ const canvas=get('avatar'),id=costumes[p.id]||p.id,info=RAW[id],an=info?.anims?.idle,im=imgs[id]?.idle
+ if(!canvas||!im?.naturalWidth||!an)return
+ const f=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.floor(performance.now()/170)%an.n
+ const pose=id+'/'+f
+ if(canvas.dataset.pose===pose)return
+ canvas.dataset.pose=pose
+ if(an.h<2){
+  const icon=window.RPArte?.tecla(p.id,'space')
+  if(icon){icon.className='rw-avatar';canvas.replaceWith(icon)}
+  return
+ }
+ const [x,y,w,h]=limites(im,info.w,an.h,an.n)
+ canvas.width=w;canvas.height=h;canvas.style.width=w*3+'px'
+ const g=canvas.getContext('2d');g.imageSmoothingEnabled=false
+ if(info.mirror??drawnFacingLeft.has(id)){g.translate(w,0);g.scale(-1,1)}
+ g.drawImage(im,f*info.w+x,y,w,h,0,0,w,h)
+}

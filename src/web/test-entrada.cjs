@@ -17,7 +17,7 @@ const server=http.createServer((q,r)=>{
  const url='http://127.0.0.1:'+server.address().port+'/'
  const key='rp-pixel-online-session-v1'
  const token={access_token:'stub',refresh_token:'stub-refresh',expires_in:3600,user:{id:'test-only'}}
- let profile={characters:{},last:'glad',nick:''},expired=false
+ let kit,profile={characters:{},last:'glad',nick:''},expired=false
  await p.route(/^https?:/,async r=>{
   const req=r.request(), u=new URL(req.url());if(u.hostname==='127.0.0.1')return r.continue()
   const q=u.pathname, body=req.postDataJSON()||{}
@@ -45,8 +45,13 @@ const server=http.createServer((q,r)=>{
   if(op==='load')return reply({state:profile})
   if(op==='join'){
    profile.last=row.class_id;profile.nick=row.nick;profile.characters[row.class_id]??={nick:row.nick,level:1}
-   return reply({state:profile})
+   return reply({state:profile,rev:0})
   }
+  if(op==='equipar'){
+   const bag=kit.bag.slice(),weapon=bag.splice(row.posicao,1)[0]
+   return reply({heroi:{...kit,bag,equipment:{weapon}},rev:1})
+  }
+  if(op==='retirar'&&row.slot==='weapon')return reply({heroi:kit,rev:2})
   if(op==='sync')return reply({self:{x:row.x,y:row.y,id:'test-only',hp:100,team:'none',kills:0,deaths:0},players:[],shares:[],mobs:[]})
   return reply({})
  })
@@ -173,6 +178,10 @@ const server=http.createServer((q,r)=>{
   const palco=document.querySelector('.rp-santuario'),canvas=document.querySelector('#rp-stage-sprite')
   const bg=new Image();bg.src=getComputedStyle(palco).backgroundImage.slice(5,-2)
   await bg.decode()
+  const ataques=classes.flatMap(c=>['space','q','e','r','f'].map(key=>RPArte.tecla(c.id,key)))
+  await new Promise(resolve=>requestAnimationFrame(resolve))
+  const imagens=ataques.map(icon=>icon.toDataURL())
+  if(new Set(imagens).size!==50)throw Error('Confira os 50 ícones de combate')
   const cards=[...document.querySelectorAll('.rp-class-card')].filter(b=>b.offsetWidth)
   const atual=cards.find(b=>b.getAttribute('aria-pressed')==='true')
   for(const card of cards){
@@ -203,6 +212,44 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(await state(),[true,true,true,true,false])
  assert(sequence.includes('join')&&sequence.includes('sync'))
  console.log('OK troca de conta, nome, criação, entrada, estado',await p.evaluate(()=>[p.nick,p.id,Frontier.huntAt(p).key,RPSom.scene()]))
+ // O cliente recebe a peça equipada do servidor simulado.
+ kit=await p.evaluate(()=>({level:p.level,gold:p.gold,xp:p.xp,kills:p.kills,pots:p.pots,nick:p.nick,bag:rupteryaRPG.bag(),equipment:rupteryaRPG.equipment()}))
+ await p.keyboard.press('i')
+ await wait('#kt-avatar')
+ for(const [width,height] of [[390,844],[320,568],[1366,768]]){
+  await p.setViewportSize({width,height})
+  await p.waitForFunction(()=>{const a=document.querySelector('#kt-avatar'),r=document.querySelector('#kt-gear').getBoundingClientRect();return a?.dataset.pose&&r.right<=innerWidth&&r.width>Math.min(290,innerWidth-10)})
+  const painel=await p.evaluate(()=>{
+   const one=s=>document.querySelector('#kt-gear '+s)
+   const canvas=one('#kt-avatar'),c=canvas.getBoundingClientRect(),game=one('.rw-content')
+   const ordered=[...one('#kt-paper').querySelectorAll('[data-slot]')].map(x=>({id:x.dataset.slot,r:x.getBoundingClientRect()})).sort((a,b)=>a.r.top-b.r.top)
+   const left=ordered.filter(a=>a.r.right<=c.left+1),right=ordered.filter(a=>a.r.left>=c.right-1)
+   const titulo=one('.rw-bar strong')
+   const pix=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
+   return [left.map(a=>a.id),right.map(a=>a.id),pix.some(x=>x!==0),pix.some((x,n)=>n%4===3&&x===0),game.scrollWidth<=game.clientWidth+1,titulo.scrollWidth<=titulo.clientWidth+1,one('#kt-life').textContent.endsWith('/ '+p.maxhp),one('#kt-mana').textContent.endsWith('/ '+p.maxmp)]
+  })
+  assert.deepEqual(painel,[['helmet','chest','hands','legs','boots'],['weapon','offhand','neck','ring','ring2'],true,true,true,true,true,true])
+ }
+ await p.locator('#kt-cargo button.rw-cell').first().click()
+ assert.equal(await p.textContent('#kt-primary'),'Equipar')
+ await click('#kt-primary')
+ await wait('#kt-paper [data-slot=weapon].rw-full')
+ assert.equal(await p.evaluate(()=>rupteryaRPG.equipment().weapon),kit.bag[0])
+ await click('#kt-paper [data-slot=weapon]')
+ assert.equal(await p.textContent('#kt-primary'),'Retirar')
+ await click('#kt-primary')
+ await wait('#kt-paper [data-slot=weapon]:not(.rw-full)')
+ assert.deepEqual(await p.evaluate(()=>rupteryaRPG.bag()),kit.bag)
+ await click('#kt-gear .rw-min')
+ assert(await p.isHidden('#kt-avatar'))
+ await click('#kt-gear .rw-min')
+ await wait('#kt-avatar')
+ await click('#kt-sell')
+ await wait('#vt[data-merchant=w_blacksmith] button.rk-vende')
+ assert(!sequence.includes('vender'))
+ await click('#vt-close')
+ if(await p.isVisible('#kt-gear'))await click('#kt-gear .rw-x')
+ console.log('OK inventário em três larguras, dez posições, personagem, equipar, retirar e consultar venda')
  await p.keyboard.press('F2');await p.waitForFunction(()=>RPMaps.editing)
  await p.waitForTimeout(400);await p.keyboard.press('F2');await p.waitForFunction(()=>!RPMaps.editing)
  console.log('OK editor F2')

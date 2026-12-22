@@ -227,15 +227,3 @@ body:has(#ra-button[hidden]) #rp-lobby .rp-lobby-head,body.rp-touch #rp-lobby .r
  .rp-class-skills:has(.rp-fx:nth-child(5)) #rp-skill-detail .rp-fx-v{font-size:20px}
 }
 
-/* As chamas dividem a escala e a âncora do piso. Cada quadro tem 360 × 240 px. */
-.rp-santuario,#rp-cover .gate-stage{position:relative;overflow:hidden;container-type:size}
-.rp-santuario:before,#rp-cover .gate-stage:before{
- content:'';position:absolute;top:61%;left:50%;transform:translate(-50%,-61%);
- width:max(100cqw,150cqh);aspect-ratio:3/2;pointer-events:none;image-rendering:pixelated;
- background:url(arte/entrada/chamas.webp) 0 0/400% 100% no-repeat
-}
-#rp-cover .gate-stage canvas{position:relative}
-@keyframes rp-chamas{to{background-position:133.333333% 0}}
-@media(prefers-reduced-motion:no-preference){
- .rp-santuario:before,#rp-cover .gate-stage:before{animation:rp-chamas .52s steps(4,end) infinite}
-}

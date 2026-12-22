@@ -144,7 +144,7 @@ function reason(i,id,level,eq={}){
  if(i.slot==='offhand'&&i.hands!==-1&&book.get(eq.weapon)?.hands===2)return 'A arma ocupa as duas mãos';
  return ''
 }
-// Nove espaços, como no inventário do jogo 3D. Peças dos espaços antigos continuam no save até o jogador guardar.
+// Dez espaços de equipamento. Peças dos espaços antigos continuam no save até o jogador guardar.
 const positions=['helmet','neck','weapon','chest','offhand','hands','ring','ring2','legs','boots'];
 const retired=new Set(['back','ear','wrist','waist','extra','loot']);
 // O segundo anel precisa da atualização do servidor (servidor/segundo-anel.sql).
@@ -376,7 +376,10 @@ function flow(){
   }else if(w.id==='analysis'||w.id==='meter'){x=14;y=top+(w.id==='meter'?(document.body.classList.contains('rp-touch')?101:38):5)}
   else if(w.id==='battle'){x=edge-W;y=top+(innerHeight<525?92:65);if(shown(windows.get('gear'))&&!layout.gear?.free&&innerWidth>655)x=leftDock-W-8}
   else if(w.id==='hud'||w.id==='train'||w.id==='stellar'){x=(innerWidth-W)/2;y=(innerHeight-H)/2}
-  if(w.id==='gear'&&!a.height&&innerHeight<520)height=Math.min(height,(innerHeight-top-6)/z);
+  if(w.id==='gear'&&!a.height){
+   if(Math.min(width,(innerWidth-8)/z)<=445)height=666;
+   if(innerHeight<520)height=Math.min(height,(innerHeight-top-6)/z)
+  }
   place(w,x,y,width,height);
   if(w.id==='gear'||w.pack){
    const rect=rbox(w);
@@ -692,7 +695,7 @@ const get=id=>document.getElementById('kt-'+id);
 const isOnline=()=>!!window.rpAlpha;
 const inTown=()=>Frontier.town(p);
 const raw=()=>isOnline()?cloud:{stats:rupteryaRPG.stats(),bag:rupteryaRPG.bag(),equipment:rupteryaRPG.equipment(),gold:p.gold};
-const label={weapon:'Arma',offhand:'Mão secundária',helmet:'Capacete',chest:'Armadura',legs:'Calça',boots:'Botas',hands:'Luvas',ring:'Anel',ring2:'Anel',neck:'Colar',waist:'Cinto',ear:'Brinco',wrist:'Pulso',back:'Capa',bag:'Mochila',loot:'Loot',extra:'Extra'};
+const label={weapon:'Arma',offhand:'Mão secundária',helmet:'Capacete',chest:'Peitoral',legs:'Coxa',boots:'Botas',hands:'Luvas',ring:'Anel',ring2:'Anel',neck:'Colar',waist:'Cinto',ear:'Brinco',wrist:'Pulso',back:'Capa',bag:'Mochila',loot:'Loot',extra:'Extra'};
 // Category membership comes from the playable roster, including legacy heroes.
 // Keep the exact equipment permissions and the save format intact.
 const families={
@@ -849,10 +852,30 @@ function statsLabel(i){
 function setup(){
  loadLayout();layer=el('div');layer.id='kt';root=layer;document.body.append(layer);
  tip=el('div','rw-tip');tip.hidden=true;tell=el('div','rw-toast');tell.hidden=true;tell.setAttribute('role','status');layer.append(tip,tell);
- // Janela no estilo do inventário 3D: equipamento e mochila lado a lado, com o cartão do item embaixo.
+ // O inventário usa a mesma escala e a mesma posição salvas pelo jogador.
  if(!layout.gearV6){delete layout.gear;layout.gearV6=1;remember()}
- gearWin=widget('gear','Equipamentos',{width:476,height:650,minW:250,minH:240});
- gearWin.body.innerHTML='<div class="rw-duo"><section class="rw-eq"><h3>Equipamento</h3><div id="kt-paper"></div></section><section class="rw-bagcol"><h3>Mochila <small id="kt-load"></small></h3><div class="rw-cargo" id="kt-cargo"></div></section></div><div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div><div class="rw-strip"><span id="kt-gold"></span><button id="kt-status">Atributos</button><button id="kt-forge">Forja</button></div><div class="rw-buttons"><button id="kt-main">Bolsas</button><button id="kt-browse">Catálogo</button><button id="kt-quick">Equipar tudo</button></div>';
+ gearWin=widget('gear','Inventário',{width:520,height:700,minW:320,minH:240,foldH:58});
+ gearWin.head.firstChild.replaceWith(icon(book.get('mochila-de-couro')||entries.find(isBag)));
+ gearWin.body.innerHTML=`
+  <nav class="rw-tabs" aria-label="Inventário"><button id="kt-itens" aria-current="page">Itens</button><button id="kt-status">Atributos</button><button id="kt-main">Bolsas</button><button id="kt-browse">Catálogo</button></nav>
+  <div class="rw-duo">
+   <section class="rw-eq"><h3>Equipado</h3><div id="kt-paper"></div></section>
+   <section class="rw-bagcol"><h3>Mochila <small id="kt-load"></small></h3>
+    <div class="rw-cargo" id="kt-cargo"></div>
+    <div class="rw-vitals"><div><span id="kt-nick"></span><small id="kt-level"></small></div><div id="kt-life"></div><div id="kt-mana"></div></div>
+   </section>
+  </div>
+  <div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div>
+  <div class="rw-strip"><span id="kt-gold"></span><span id="kt-power"></span></div>
+  <div class="rw-buttons"><button id="kt-quick">Equipar tudo</button><button id="kt-forge">Forja</button><button id="kt-sell">Vender</button></div>`;
+ get('itens').onclick=()=>{picked=null;get('cargo').scrollTop=0;refresh(true)};
+ get('sell').onclick=()=>{
+  if(!inTown())return say('Volte à vila para vender ao Ferreiro.');
+  if(isOnline())return tab('bag');
+  tip.hidden=true;
+  Frontier.trade('w_blacksmith')
+ };
+ get('sell').title='Conferir os preços de venda na vila';
  get('cargo').dataset.pack=main;
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);
  get('browse').onclick=()=>tab('shop');get('browse').textContent=dev?'Itens DEV':'Catálogo';get('forge').onclick=()=>tab('worn');
@@ -876,7 +899,7 @@ function setup(){
  get('search').oninput=e=>{q=lower(e.target.value.trim());drawList(true)};
 
  const entry=document.getElementById('rp-inv-toggle');
- if(entry){entry.textContent='Equipar (I)';entry.title='Equipamentos · I';entry.setAttribute('aria-controls','kt-gear');entry.removeAttribute('aria-haspopup')}
+ if(entry){entry.textContent='Inventário (I)';entry.title='Equipamentos · I';entry.setAttribute('aria-controls','kt-gear');entry.removeAttribute('aria-haspopup')}
  stars.setupStars();training();hudControls();
  if(dev){
    const b=button('Itens DEV',()=>open('shop'),'small');b.id='kt-items-dev';get('hud-toggle').after(b)
@@ -976,7 +999,7 @@ async function act0(op,key,destination=main){
 }
 
 const offName=id=>['mage','pyro','clerig'].includes(id)?'Grimório':id==='viking'?'Segundo machado':'Escudo';
-const slotName=(k,i)=>k==='offhand'?(i?.subtype||offName(p.id)):label[k];
+const slotName=(k,i)=>k==='offhand'?(i?.subtype||offName(p.id)):k==='ring'?'Anel 1':k==='ring2'?'Anel 2':label[k];
 const statNames={atk:'Ataque',def:'Defesa',mdef:'Def. mágica',hp:'Vida',mp:'Mana',crit:'Crítico',haste:'Vel. de ataque',move:'Movimento',capacity:'Espaços',cura:'Cura'};
 let picked=null;
 function pick(v){picked=v;const s=raw();if(s)drawDetail(s)}
@@ -1017,10 +1040,11 @@ function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
  box.append(info('Nível',String(nivel),'nivel'),pw);
  return box
 }
+// @include inventario.js
 function drawPaper(s){
  const box=get('paper'),eq=s.equipment;
  box.replaceChildren();
- for(const k of positions){
+ for(const k of ['helmet','chest','hands','legs','boots','weapon','offhand','neck','ring','ring2']){
    const base=k==='ring2'?'ring':k,locked=k==='ring2'&&!ring2Live,i=book.get(eq[k]);
    const b=button('',()=>{
     if(locked)return say('O segundo anel chega com a próxima atualização do servidor.');
@@ -1029,7 +1053,7 @@ function drawPaper(s){
    },'kt-slot');
    b.dataset.slot=k;
    if(locked)b.classList.add('rw-locked');
-   const guide=i||entries.find(a=>a.slot===base&&(!a.classes||a.classes.includes(p.id)))||entries.find(a=>a.slot===base);
+   const guide=i||book.get(silhuetas[base])||entries.find(a=>a.slot===base&&a.allowed?.includes(p.id))||entries.find(a=>a.slot===base);
    if(guide){
     const holder=frame(guide);
     if(!i)holder.classList.add('rw-placeholder');
@@ -1041,16 +1065,9 @@ function drawPaper(s){
    describe(b,i?i.name:slotName(k,i),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k,i).toLowerCase());
    box.append(b)
  }
- // Pet: só o espaço por enquanto. Ainda não existem pets no jogo nem regra no servidor.
- const pet=button('',()=>say('Os pets ainda não existem no jogo. O espaço já está reservado.'),'kt-slot rw-locked');
- pet.dataset.slot='pet';
- pet.append(el('span','kt-art rw-placeholder rw-pet',''),el('span','rw-caption','Pet'));
- describe(pet,'Pet','Em breve','Os pets ainda não existem no jogo');
- box.append(pet)
- // Como no Tibia: duas caixinhas embaixo do boneco, nível à esquerda e espaços da mochila à direita.
- const info=(titulo,valor,area)=>{const d=el('div','kt-tibia-info');d.style.gridArea=area;d.append(el('small','',titulo),el('b','',valor));return d};
- const pw=meuPoder(),poderBox=info('Poder',curto(pw),'poder');poderBox.title='Nível de poder: '+fmt(pw);
- box.append(info('Nível',String(p?.level||1),'nivel'),poderBox,info('Cap',used(s.bag)+'/'+capacity(eq),'cap'))
+ const heroi=el('canvas','rw-avatar');heroi.id='kt-avatar';heroi.setAttribute('aria-hidden','true');box.append(heroi)
+ const pw=meuPoder();get('power').textContent='Poder '+curto(pw);get('power').title='Nível de poder · '+fmt(pw)
+ vitals()
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
  const old=Object.keys(eq).filter(k=>retired.has(k)&&book.get(eq[k])),shelf=get('old');
  shelf.hidden=!old.length;shelf.replaceChildren();
@@ -1077,6 +1094,7 @@ function drawPaper(s){
 function drawDetail(s){
  const box=get('detail');if(!box)return;
  box.replaceChildren();
+ get('primary')?.remove();get('quick').hidden=false;
  for(const x of root.querySelectorAll('.rw-picked'))x.classList.remove('rw-picked');
  let i=null,n=-1;
  if(picked?.slot)i=book.get(s.equipment[picked.slot]);
@@ -1087,7 +1105,7 @@ function drawDetail(s){
  const art=frame(i);art.classList.add('rw-big');
  const copy=el('div','rw-copy');copy.append(el('h4','',i.name));
  const type=i.slot?(i.slot==='offhand'?offName(p.id):label[i.slot]||slots[i.slot]):i.group;
- copy.append(el('small','',[type,'Nv. '+(i.level||i.minLevel||1),rarities[rank]?.name,i.hands===2?'2 mãos':''].filter(Boolean).join(' · ')));
+ copy.append(el('small','',[type,'Nv. '+(i.level||i.minLevel||1),rarities[rank]?.name,i.hands===2?'2 mãos':'',i.slot&&!isBag(i)?tags(i).text:''].filter(Boolean).join(' · ')));
  const target=!picked.slot&&i.slot==='ring'&&ring2Live&&eq.ring&&!eq.ring2?'ring2':i.slot;
  const worn=!picked.slot&&i.slot&&!isBag(i)?book.get(eq[target]):null;
  const a=stars.effective(i).stats||{},w=worn?stars.effective(worn).stats||{}:{};
@@ -1101,22 +1119,21 @@ function drawDetail(s){
  }
  if(list.childNodes.length)copy.append(list);else copy.append(el('small','',statsLabel(i)));
  if(worn)copy.append(el('small','rw-vs','Comparado com '+worn.name));
- if(i.slot&&!isBag(i))copy.append(el('small','rw-who',tags(i).text));
  if(RPJoias.tem(i))copy.append(el('small','rw-who','Jóias: '+RPJoias.texto(i)));
  const why=!picked.slot&&i.slot?reason(i,p.id,p.level,eq):'';
  if(i.slot&&retired.has(i.slot))copy.append(el('small','rw-why','Este tipo de peça saiu dos equipamentos.'));
  else if(why)copy.append(el('small','rw-why',why));
  const acts=el('div','rw-acts');
+ const mainAction=b=>{b.id='kt-primary';get('quick').hidden=true;get('quick').before(b)};
  if(RPJoias.tem(i))acts.append(button('Jóias',()=>RPJoias.abrir(i,picked.slot?{slot:picked.slot}:{},joiaCtx)));
  if(!picked.slot&&RPJoias.podeFundir(i)){const f=button('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx));f.disabled=!inTown()||pending;f.title=inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte à vila';acts.append(f)}
  if(picked.slot){
-  const k=picked.slot;acts.append(button('Retirar',()=>{picked=null;act('remove',k)}));
-  if(i.forge)acts.append(button('Forja',()=>tab('worn')))
+  const k=picked.slot;mainAction(button('Retirar',()=>{picked=null;act('remove',k)}));
  }else if(i.slot&&!retired.has(i.slot)&&!isBag(i)){
   const go=button(target==='ring2'?'Equipar no 2º anel':'Equipar',()=>{aim=target==='ring2'?'ring2':'';act('equip',n)});
-  go.disabled=!!why||pending;acts.append(go);
+  go.disabled=!!why||pending;mainAction(go);
   if(i.slot==='ring'&&ring2Live&&target!=='ring2')acts.append(button('No 2º anel',()=>{aim='ring2';act('equip',n)}))
- }else if(i.group==='Consumíveis'&&!isOnline())acts.append(button('Usar',()=>act('use',n)));
+ }else if(i.group==='Consumíveis'&&!isOnline())mainAction(button('Usar',()=>act('use',n)));
  if(!picked.slot&&n>=0&&!isBag(i))jogarFora(acts,n,i,s.bag.filter(id=>id===s.bag[n]).length);
  box.append(art,copy,acts)
 }
@@ -1225,12 +1242,12 @@ function refresh(force=false){
  if(!showing)return;
  if(!gameReady()){closeAll();return}
  const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment)].join('|');
- if(!force&&last===key)return;last=key;tip.hidden=true;
- gearWin.badge.textContent='Nv. '+p.level;
+ if(!force&&last===key){vitals();return}last=key;tip.hidden=true;
+ get('level').textContent='Nv. '+p.level;
  get('hero').textContent=p.c.name+' · Nv. '+p.level;
  get('gold').textContent=fmt(p.gold)+' ouro';get('count').textContent=s?used(s.bag)+'/'+capacity(s.equipment):'';
  if(s){reconcile(s);drawPaper(s);drawPacks(s);stars.update()}
- else{get('paper').textContent=pending?'Sincronizando…':'Reabra para sincronizar.';get('quick').disabled=true;get('stats').replaceChildren();discardBags()}
+ else{get('paper').textContent=pending?'Sincronizando…':'Reabra para sincronizar.';get('primary')?.remove();get('quick').hidden=false;get('quick').disabled=true;get('detail').replaceChildren();get('stats').replaceChildren();discardBags()}
  if(shown(catalog))drawList()
 }
 window.addEventListener('keydown',e=>{

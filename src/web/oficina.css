@@ -1,14 +1,15 @@
-/* Elarion. Pedra de Cnossos, nogueira, bronze e couro tingido.
-   Peças do kit original em tamanho inteiro. As chapas têm luz no topo e sombra no pé. */
+/* Catedral. Pedra, ameixa e vinho. */
+@font-face{font-family:Jacquard;src:url(data:font/woff2;base64,JACQUARD_DATA) format("woff2");font-display:swap}
 :root {
- --of-noite:#10121e; --of-papel:#fff1c9; --of-ouro:#ffda80;
- --of-nevoa:#c3ccce; --of-menta:#92ead1;
+ --of-noite:#10121e; --of-papel:#ece1cd; --of-ouro:#ffe5ad;
+ --of-nevoa:#cdbbcb; --of-menta:#92ead1;
  --of-tipo:Jersey,monospace;
 
- --of-chapa:linear-gradient(90deg,#0b0f19c7,#1b1e2bd1 48%,#0b0f19c7),var(--rk-fundo) 0 0/96px 64px;
+ --of-chapa:url(arte/entrada/ardosia-vinho.webp) 0 0/160px 120px;
+ --of-rim:url(arte/entrada/catedral.webp);
  --of-pedra:url(arte/entrada/muralha.webp) center/256px 72px;
- --of-placa:linear-gradient(#15192598,#0c0e17cd),var(--of-pedra);
- --of-costura:inset 0 2px #62707e59,inset 0 -2px #0b0913,0 2px #0006;
+ --of-placa:linear-gradient(90deg,#1c111d,#572636 45%,#572636 55%,#1c111d);
+ --of-costura:inset 0 1px #a18058,inset 0 -1px #aa895c,0 2px #0e0c14;
 
 }
 html body :is(#vt,#ol-guide){background:#060716c7}
@@ -29,7 +30,7 @@ html body #vt section>header,html body #rp-mercado>header,html body #ol-guide se
  gap:12px;margin:0 -12px 10px;padding:10px 14px;flex:none;min-height:64px
 }
 html body #vt header h2,html body #rp-mercado header h2,html body #ol-guide header h2 {
- font:400 36px/.98 var(--of-tipo);letter-spacing:.4px;color:var(--of-papel);
+ font:400 36px/.98 Jacquard,Jersey;letter-spacing:.4px;color:var(--of-papel);
  text-shadow:0 3px #0b0913,2px 0 #0b0913,-2px 0 #0b0913
 }
 html body #vt header small,html body #rp-mercado header small{
@@ -61,25 +62,24 @@ html body #vt[data-merchant=w_enchanter] #vt-sub{color:#dfb4ff}
 
 /* Botões de metal, bordas em dois tons. O relevo se inverte ao pressionar. */
 html body :is(#vt,#rp-mercado,#kt-encanto,#ol-guide) button,
+html body :is(#rp-estilo,#rp-hunt) button:where(:not(.rw-grip)),
 html body #rp-lobby :is(#rp-lobby-back,#rp-lobby-play,.skin-nav #rp-poses-open),
-html body #kt :is(#kt-catalog,#kt-gear,#kt-bag) button:where([data-tab],.kt-family,.kt-actions button,.rw-buttons button,.rw-strip button,#kt-equip-all,#kt-forge,#kt-browse),
+html body #kt :is(#kt-catalog,#kt-gear,#kt-bag) button:where([data-tab],.kt-family,.kt-actions button,.rw-buttons button,.rw-acts button,.rw-strip button),
+html body #kt .rw-window :is(.rw-min,.rw-x,.rw-tools button,.rw-scale button),
 html body #gate-access .gate-controls button,
 html body :is(#sl-room,.gd-win) button,html body.rp-moba .coins>button,html body.rp-moba .coins>#rp-inv-toggle {
- --luz:#727581;--meio:#393b49;--base:#2b2d3c;--pe:#13111b;--letra:#ffefcd;--let-sombra:#080b13;
+ --luz:#996276;--meio:#5c3c52;--base:#4c2e44;--pe:#2c1427;--letra:#f8ead7;--let-sombra:#160d10;--linha:#846678;
  min-height:38px;padding:5px 12px 7px;
  font:400 21px/1 var(--of-tipo);letter-spacing:.35px;
  border:2px solid #0b0911!important;border-radius:0!important;border-image:none!important;
  background:linear-gradient(var(--meio) 0 49%,var(--base) 49%)!important;color:var(--letra)!important;
- box-shadow:inset 2px 2px var(--luz),inset -2px -4px var(--pe),inset 0 -6px #0002,0 2px #07061099!important;
+ box-shadow:inset 0 2px var(--luz),inset 0 -3px var(--pe),0 0 0 1px var(--linha),0 3px #080509!important;
  text-shadow:0 2px var(--let-sombra)!important;opacity:1;image-rendering:pixelated
 }
 html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,
 html body #rp-lobby .rp-lobby-foot #rp-lobby-play,html body #gate-access .gate-controls #gate-submit,
-html body #kt #kt-gear button#kt-equip-all,html body #kt-encanto button.rk-compra,html body #sl-room #sl-solo,html body .gd-win .gd-ok,html body.rp-moba .coins>#rp-inv-toggle{
- --luz:#ffeda3;--meio:#efba60;--base:#de9d43;--pe:#844324;--letra:#351b16;--let-sombra:#ffe497ab
-}
-html body #vt button.rk-vende,html body #rp-mercado #mk-r,html body #vt .vt-catalogo button{
- --luz:#8be1ba;--meio:#367c6a;--base:#296456;--pe:#143337;--letra:#f3ffde;--let-sombra:#102229
+html body #kt #kt-gear :is(#kt-primary,#kt-quick),html body #kt-encanto button.rk-compra,html body #sl-room #sl-solo,html body .gd-win .gd-ok,html body.rp-moba .coins>#rp-inv-toggle{
+ --luz:#d27664;--meio:#943945;--base:#71222e;--pe:#40101b;--letra:#ffeebc;--let-sombra:#160d10;--linha:#edbe70
 }
 html body #vt #vt-close,html body #rp-mercado #mk-x,html body #ol-guide #ol-close,html body #sl-room #sl-close,html body .gd-win [data-fechar]{
  --luz:#f18b6e;--meio:#af4d42;--base:#913735;--pe:#4e1c24;--letra:#fff6d7;
@@ -281,41 +281,22 @@ html body #kt #kt-catalog .kt-actions button,html body #kt #kt-gear :is(.rw-butt
 }
 html body #kt #kt-catalog #kt-families button.kt-family{gap:2px}
 html body #kt #kt-catalog .kt-actions button{min-width:76px}
-html body #kt #kt-catalog .kt-actions button:disabled{
+html body #kt #kt-catalog .kt-actions button:disabled,html body #kt #kt-gear :is(#kt-primary,#kt-quick):disabled{
  --luz:#555d69;--meio:#323946;--base:#2b313e;--pe:#171d28;--letra:#bcc2ca
 }
 html body #kt #kt-catalog nav{align-items:stretch}
 html body #kt #kt-catalog button[aria-pressed=true]{
- --luz:#5cb49f;--meio:#265957;--base:#1a4244;--pe:#13212e;--letra:#fff1b0;outline:2px solid #efb85d
+ --luz:#b66950;--meio:#702931;--base:#501f2b;--pe:#2a101b;--letra:#fff1b0;outline:2px solid #efb85d
 }
 html body #kt #kt-catalog #kt-filters :is(input,select){
  border:1px solid #786655!important;background:#121724!important;color:#e1e4da!important;box-shadow:inset 2px 2px #080910;border-radius:0
 }
 html body #kt #kt-catalog #kt-filters input::placeholder{color:#bec9cd}
-html body #kt #kt-catalog .kt-row{background:#232937;box-shadow:var(--of-costura)}
-html body #kt #kt-catalog .kt-row:nth-child(even){background:#1b2130}
-html body #kt #kt-catalog .kt-row:is(:hover,:focus-within){background:#2b3948}
+html body #kt #kt-catalog .kt-row{background:#2b2130;box-shadow:var(--of-costura)}
+html body #kt #kt-catalog .kt-row:nth-child(even){background:#1e1927}
+html body #kt #kt-catalog .kt-row:is(:hover,:focus-within){background:#3b2433}
 html body #kt #kt-catalog .kt-copy strong{font:400 20px/1.03 var(--of-tipo);overflow-wrap:anywhere}
 html body #kt #kt-catalog .kt-copy small{color:#c2cbd0}
-/* Inventário: lambril de nogueira, molduras de latão e selo da ferraria. */
-html body #kt #kt-gear .rw-content{
- background:linear-gradient(90deg,#111524b2,#151621b8 50%,#111524b2),var(--rk-fundo) 0 0/96px 64px;
- color:var(--of-papel)
-}
-html body #kt #kt-gear .rw-content:after{content:'';flex:1;min-height:0;pointer-events:none;opacity:.75;
- background:var(--rk-bigorna) center/40px 40px no-repeat,radial-gradient(circle,#141924 0 22px,#ad8953 23px 25px,#292430 26px 28px,#665133 29px 30px,transparent 31px),linear-gradient(90deg,transparent,#a88550,transparent) center/88% 2px no-repeat,linear-gradient(#110f1b 0%,#14152596 50%,#100e19 100%),var(--of-pedra);image-rendering:pixelated
-}
-html body #kt #kt-gear .rw-duo section,html body #kt #kt-gear #kt-detail{
- background:linear-gradient(160deg,#212938ef,#111522ec),var(--rk-fundo) 0 0/96px 64px;
- border:4px solid transparent;border-image:var(--rk-moldura-fina) 4/4px round;flex:none
-}
-html body #kt #kt-gear .rw-duo h3{color:var(--of-ouro);border-bottom-color:#8c6e46;background:var(--of-placa);box-shadow:none;padding:5px}
-html body #kt #kt-gear :is(.rw-duo h3 small,.rw-hint){color:var(--of-nevoa)}
-html body #kt #kt-gear .rw-cargo .rw-cell,html body #kt #kt-gear #kt-old .rw-cell{
- background:radial-gradient(#353b45,#121620 80%)!important;
- box-shadow:inset 2px 2px #0b0d14,inset -2px -2px #625541,inset 0 0 0 3px color-mix(in srgb,var(--rc,#242424) 45%,#242424)!important
-}
-html body #kt #kt-gear .rw-cargo .rw-empty{opacity:.82}
 @container(max-width:410px){
  html body #kt #kt-catalog nav button,html body #kt #kt-catalog #kt-families button.kt-family,
  html body #kt #kt-catalog .kt-actions button{font-size:16px;padding-inline:1px;overflow-wrap:normal}
@@ -334,17 +315,17 @@ html body .shell>header.top h1{font:400 26px/1 var(--of-tipo);letter-spacing:1px
 html body .shell>header.top .status{color:var(--of-menta);text-shadow:0 1px #0d111b}
 html body .shell>header.top button.small,html body .shell>header.top #rp-move-settings{
  font:400 17px/1 var(--of-tipo)!important;letter-spacing:.2px;
- background:linear-gradient(#344353 49%,#273143 49%)!important;color:var(--of-papel)!important;
- box-shadow:inset 2px 2px #637389,inset -2px -3px #161923!important;
+ background:linear-gradient(#59374e 49%,#472b40 49%)!important;color:var(--of-papel)!important;
+ box-shadow:inset 2px 2px #986174,inset -2px -3px #2a1227!important;
  border:2px solid #0b0c14!important;border-image:none!important;border-radius:0!important;
  padding:3px 7px 5px;text-shadow:0 2px #0b0c14;min-height:33px
 }
-html body .shell>header.top #wf-open.small{background:linear-gradient(#326b60 49%,#25544e 49%)!important;box-shadow:inset 2px 2px #63a992,inset -2px -3px #163138!important}
+html body .shell>header.top #wf-open.small{background:linear-gradient(#923340 49%,#661f2b 49%)!important;box-shadow:inset 2px 2px #ce805e,inset -2px -3px #3a111c!important}
 html body .shell>header.top :is(button.small,#rp-move-settings):hover{filter:brightness(1.18)}
 html body .shell>header.top :is(button.small,#rp-move-settings):active{filter:brightness(.88)}
 
 /* Crônicas de Elarion e HUD: acabamento, sem mudar as regras ou os controles. */
-html body :is(#sl-room,.gd-win){box-sizing:border-box;max-width:96vw;max-height:94dvh;border:12px solid transparent;border-image:var(--rk-moldura) 9/12px round;border-radius:0;scrollbar-width:thin;scrollbar-color:#b48b56 #10111c}
+html body :is(#sl-room,.gd-win){box-sizing:border-box;max-width:96vw;max-height:94dvh;border:12px solid transparent;border-image:var(--of-rim) 18/14px round;border-radius:0;scrollbar-width:thin;scrollbar-color:#b48b56 #10111c}
 html body #sl-room{width:min(820px,96vw)}
 html body .gd-win{width:min(680px,96vw)}
 html body :is(#sl-room,.gd-win)::backdrop{background:#060716b8}
@@ -405,3 +386,122 @@ html body :is(#sl-room,.gd-win) [data-fechar]{--luz:#f18b6e;--meio:#af4d42;--bas
 html body #sl-room #sl-solo:disabled{--luz:#505362;--meio:#353747;--base:#2f313f;--pe:#1c1d29;--letra:#a1a3b1;--let-sombra:#1e1a20}
 html body .gd-win .gd-linha>em{font:700 14px/1.2 system-ui,sans-serif;text-align:center}
 html body.rp-moba:not(.rp-touch) #rp-pvp-hit{transform:translate(-185px,-32px)}
+
+/* Catedral. Molduras e ações em comum com o inventário. */
+html body #rp-estilo{background:var(--of-chapa)}
+html body.rp-moba #rp-hunt.rw-attached{background:var(--of-chapa)!important;border:8px solid transparent!important;border-image:var(--of-rim) 18/10px round!important}
+html body #rp-hunt #rp-eco-panel{background:#170f1b;border:1px solid #604456;padding:7px}
+html body #rp-hunt select{background:#201a29;border-color:#846678}
+html body #rp-hunt .rw{border-color:#100a14;box-shadow:0 1px #493245}
+html body #rp-estilo :is(.tm,.al) button{font:14px/1 Jersey;letter-spacing:0;min-height:32px}
+html body #rp-estilo :is(.tm,.al) button[aria-pressed=true]{--meio:#863341;--base:#642030;--linha:#e6b568;--letra:#ffe6a3}
+html body #rp-estilo header,html body #rp-hunt #rp-hunt-head{background:var(--of-placa);box-shadow:var(--of-costura)}
+html body #rp-estilo .op button:is([aria-pressed=true],.on){--meio:#943945;--base:#71222e;--linha:#edbe70}
+html body #rp-estilo .op button:is([aria-pressed=true],.on) *{color:var(--of-ouro);text-shadow:0 1px #140b11}
+html body #rp-estilo header button,html body #rp-hunt #rp-hunt-close{--meio:#76342f;--base:#602524;--luz:#b76555;--pe:#30151a}
+html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto,#sl-room,.gd-win,#rp-estilo,#rp-hunt),html body #kt .rw-window,html body #rp-lobby .rp-lobby-window{
+ border-image:var(--of-rim) 18/14px round;background-clip:border-box;background-color:#201a29
+}
+html body #kt .rw-window .rw-bar :is(.rw-min,.rw-x){
+ min-width:25px;width:25px;height:25px;min-height:25px;padding:0 0 3px;font:21px/1 Jersey
+}
+html body #kt .rw-window .rw-bar .rw-x,html body #kt #kt-gear .rw-acts .rw-fora{
+ --meio:#76342f;--base:#602524;--luz:#b76555;--pe:#30151a;--linha:#42202b
+}
+html body #kt #kt-gear .rw-acts .rw-fora[data-ok]{--meio:#b13422;--base:#982018;--linha:#ffbc73}
+html body :is(.gd-win,#sl-room)>header :is(h2,strong),html body #rp-lobby .rp-lobby-head h2,html body #kt .rw-window .rw-bar strong{
+ font-family:Jacquard,Jersey,monospace;font-weight:400;color:var(--of-ouro)
+}
+html body #kt #kt-gear{border-width:15px;border-image-width:18px}
+html body #kt #kt-gear .rw-bar{container-type:inline-size;height:50px;min-height:0;gap:9px;padding:3px 9px 5px}
+html body #kt #kt-gear.rw-folded .rw-bar{height:28px;padding:0 4px}
+html body #kt #kt-gear .rw-bar strong{text-align:center;font-size:clamp(28px,10cqi,39px);text-shadow:2px 2px #100915,-1px -1px #100915}
+html body #kt #kt-gear.rw-folded .rw-bar strong{font-size:26px}
+#kt-gear .rw-badge{display:none}
+#kt-gear.rw-folded .rw-bar>.kt-icon{transform:scale(.7)}
+html body #kt #kt-gear .rw-content{
+ container-type:inline-size;gap:11px;padding:12px 5px 6px;font:18px/1.1 Jersey;color:var(--of-papel);text-shadow:1px 2px #08070b
+}
+#kt-gear .rw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-bottom:2px solid #846678;flex:none}
+html body #kt #kt-gear .rw-tabs button{
+ background:#221b2c;border:1px solid #563e55;border-image:none;box-shadow:0 0 0 1px #100915;
+ padding:6px 1px 9px;font:18px/1 Jersey;color:var(--of-nevoa);text-shadow:1px 2px #0c0a0b;min-height:38px
+}
+html body #kt #kt-gear .rw-tabs #kt-itens{
+ background:#4b2635;color:#ffeab9;box-shadow:inset 0 -2px #ccad76,inset 0 2px #643749;clip-path:polygon(0 20%,8px 0,calc(100% - 8px) 0,100% 20%,100% 100%,0 100%)
+}
+html body #kt #kt-gear .rw-duo{grid-template-columns:minmax(0,.91fr) minmax(0,1fr);gap:10px;align-items:stretch}
+html body #kt #kt-gear .rw-duo section,html body #kt #kt-gear #kt-detail{
+ padding:11px 10px;background:#160e1ad4;border:0;border-radius:0;box-shadow:inset 0 0 0 2px #110b14,inset 0 0 0 3px #543d4b,0 0 0 1px #110b14;flex:none
+}
+html body #kt #kt-gear .rw-duo h3{
+ display:flex;align-items:center;justify-content:space-between;color:var(--of-ouro);font:26px/1 Jacquard,Jersey;margin:0 0 10px;border:none;text-shadow:1px 2px #0c080c;padding:0
+}
+html body #kt #kt-gear :is(.rw-duo small,#kt-power,.rw-hint){color:var(--of-nevoa);font:16px/1.1 Jersey}
+#kt #kt-gear #kt-paper{
+ display:grid;align-items:center;align-content:space-between;flex:1;gap:6px 5px;padding:0;
+ grid-template-columns:min(23%,46px) minmax(0,1fr) min(23%,46px);grid-template-rows:repeat(5,auto);
+ grid-template-areas:"helmet actor weapon" "chest actor offhand" "hands actor neck" "legs actor ring" "boots actor ring2"
+}
+#kt-paper .rw-avatar{grid-area:actor;display:block;justify-self:center;max-width:100%;height:auto;max-height:136px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#kt #kt-paper .rw-caption{display:none}
+html body #kt #kt-gear #kt-paper .kt-slot{width:100%;min-width:0;aspect-ratio:1;gap:0;display:block}
+html body #kt #kt-gear #kt-paper .kt-slot .kt-art,html body #kt #kt-gear .rw-cargo .rw-cell{
+ width:100%;max-width:none;min-width:0;min-height:0;height:auto;aspect-ratio:1;overflow:hidden;
+ border:0!important;border-radius:0;background:linear-gradient(135deg,#08080b77,#3833423d),#120f19!important;
+ box-shadow:0 0 0 1px #0d0810,inset 2px 2px #060408b3,inset -2px -2px #563e55!important
+}
+html body #kt #kt-gear #kt-paper .rw-full .kt-art,html body #kt #kt-gear .rw-cargo button.rw-cell{
+ background:radial-gradient(ellipse at 54% 52%,#c2c1bb1c,#0001),#120f19!important;
+ box-shadow:0 0 0 1px #0d0810,inset 1px 1px color-mix(in srgb,var(--rc,#564057) 42%,#564057),inset -2px -2px #05040a99!important
+}
+#kt #kt-gear .rw-cargo .rw-empty{opacity:1}
+#kt #kt-gear .rw-duo :is(.rw-cell,.kt-art){grid-template:100% / 100%;min-width:0;min-height:0}
+#kt #kt-gear #kt-paper .rw-placeholder .kt-icon{opacity:.22}
+#kt #kt-gear .rw-cargo .kt-art{border:none!important;box-shadow:none;background:none!important}
+#kt #kt-gear #kt-cargo{
+ grid-template-columns:repeat(5,minmax(0,1fr));min-height:0;max-height:204px;flex:1 1 0;gap:5px;padding:2px;
+ scrollbar-color:#977364 #130e17
+}
+#kt #kt-gear .rw-vitals{display:grid;gap:6px;margin-top:10px}
+.rw-vitals>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#kt-nick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--of-ouro)}
+#kt-level{flex:none}
+#kt-life,#kt-mana{
+ --t:#ac3628;height:17px;text-align:center;font:16px/15px Jersey;color:#fffae8;box-shadow:0 0 0 1px #04040b,0 1px 0 1px #564057;
+ background:linear-gradient(#fff4 0 19%,#0000 20% 55%,#0003 55%) left/var(--fill) 100% no-repeat,linear-gradient(to right,var(--t) var(--fill),#080811 var(--fill))
+}
+#kt-mana{--t:#246aad}
+html body #kt #kt-gear .rw-strip{justify-content:space-between;border:0;min-height:20px;padding:0}
+html body #kt #kt-gear .rw-buttons{gap:8px}
+html body #kt #kt-gear .rw-buttons button{font-size:21px;min-height:40px;padding:4px 2px 7px}
+html body #kt #kt-gear .rw-buttons [hidden]{display:none}
+html body #kt #kt-gear .rw-acts button{font:16px/1 Jersey;padding:5px 6px 7px;min-height:30px;max-width:118px;white-space:normal}
+html body #kt #kt-gear .rw-acts:empty{display:none}
+html body #kt #kt-gear .rw-acts{gap:6px}
+html body #kt #kt-gear .rw-copy h4{font:21px/1 Jersey}
+html body #kt #kt-gear .rw-copy{gap:2px}
+html body #kt #kt-gear #kt-detail{padding-block:9px}
+html body #kt #kt-gear .rw-detail:has(.rw-hint){min-height:74px}
+html body #kt #kt-gear .rw-copy :is(small,ul){font:16px/1.05 Jersey}
+html body #kt #kt-gear .rw-diff{display:flex;flex-wrap:wrap;gap:3px 9px}
+html body #kt #kt-gear .rw-copy small{overflow-wrap:anywhere}
+html body #kt #kt-gear .st-launch{background:#281c30;border:1px solid #67465b;color:#dfc4ef;font:17px/1 Jersey;margin-top:auto;flex:none}
+@container(max-width:414px){
+ html body #kt #kt-gear .rw-duo{gap:6px}
+ html body #kt #kt-gear .rw-duo section{padding:8px 6px}
+ html body #kt #kt-gear .rw-duo h3{font-size:23px;margin-bottom:8px}
+ html body #kt #kt-gear .rw-tabs button{font-size:16px;padding-inline:0;min-height:34px}
+ html body #kt #kt-gear .rw-buttons button{font-size:17px}
+ html body #kt #kt-gear #kt-cargo{gap:3px}
+ html body #kt #kt-gear .rw-vitals{font-size:16px}
+ html body #kt #kt-gear .rw-acts{display:flex;flex-wrap:wrap;grid-column:1/-1}
+}
+@container(max-width:385px){
+ #kt-gear .rw-duo .kt-icon{transform:scale(.8)}
+}
+@container(max-width:332px){
+ #kt-gear .rw-duo .kt-icon{transform:scale(.64)}
+ html body #kt #kt-gear #kt-cargo{gap:2px;min-height:105px}
+ html body #kt #kt-gear .rw-qtd{font-size:13px;line-height:11px}
+}

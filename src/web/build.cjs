@@ -44,9 +44,10 @@ function editor() {
 
 // The editor needs the unfilled template in rp-source to export a playable game.
 const jersey = fs.readFileSync('jersey-10.ttf').toString('base64')
-const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '-->').replace(
+const jacquard = fs.readFileSync('jacquard-12.woff2').toString('base64')
+const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '\n' + read('OFL-Jacquard12.txt') + '-->').replace(
   /<style data-src="([a-z0-9-]+\.css)"><\/style>/g,
-  (_, name) => '<style data-src="' + name + '">\n' + read(name).replace('JERSEY_DATA', () => jersey)
+  (_, name) => '<style data-src="' + name + '">\n' + read(name).replace('JERSEY_DATA', () => jersey).replace('JACQUARD_DATA', () => jacquard)
     .replace(/url\((arte\/entrada\/[a-z-]+\.webp)\)/g, (_, file) => 'url(data:image/webp;base64,' + fs.readFileSync(file).toString('base64') + ')') + '\n</style>'
 )
 const custom = new Map([

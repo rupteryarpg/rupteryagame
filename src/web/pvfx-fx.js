@@ -182,7 +182,7 @@ function icone(tipo){
   const cx=(x0+x1)/2,cy=(y0+y1)/2,k=Math.min(s,58/Math.max(1,Math.min(x1-x0,y1-y0)));c.drawImage(o,Math.round(32-cx*k),Math.round(32-cy*k),Math.round(a.w*k),Math.round(a.h*k));el.dispatchEvent(new Event('pronto'))};
  if(im.complete&&im.naturalWidth)queueMicrotask(tinta);else im.addEventListener('load',tinta,{once:true});return el
 }
-// Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/icones.py), desenhada em 2× para ficar nítida.
+// Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/habilidades.cjs), desenhada em 2× para ficar nítida.
 const folhaIcones=new Image();folhaIcones.src=ICONES.src;
 // A folha entra uma vez só no CSS; cada item pintado (poções) só diz a posição.
 {const st=document.createElement('style');st.textContent='.kt-icon.rp-pintado{background:url('+ICONES.src+') no-repeat;image-rendering:pixelated}';document.head.append(st)}
