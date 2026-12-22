@@ -80,7 +80,7 @@ function tune(){
  }
  for(const [id,c] of Object.entries(MOB_TYPES)){
   if(c.passive)continue;
-  const reach=id.startsWith('w_satyr')?7:({'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,fly:5})[id]||1;
+  const reach=id.startsWith('w_satyr')?7:({'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,fly:5,inf_diabrete:5,inf_cranio:4,inf_olho:5,inf_anciao:4})[id]||1;
   c.range=reach;
   // Os seis chefes e seus Ecos usam as três habilidades de FRONTIERS.
   if(c.boss)continue;
