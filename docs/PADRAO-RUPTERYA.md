@@ -117,3 +117,4 @@ Ao publicar, confira a branch e o commit da Vercel e compare `dist/versao.json` 
 - O herói é a régua. Cenário, moradores e monstros usam o mesmo tamanho de pixel que ele; nada ampliado em dobro.
 - A base inicial é a casa do jogador. Os moradores ficam só com as mesas da própria arte, sem balcão na frente.
 - Mapas antigos ficam fechados até serem refeitos nesta visão.
+- Nenhum portal nos mapas novos, por enquanto. Para voltar, botão IR PARA CASA, que funciona após 20 segundos sem receber ataque.

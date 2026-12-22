@@ -26,13 +26,21 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   const heroi=await j.personagem(0,'mage');assert(heroi.kills>=2,'abates no servidor '+heroi.kills)
   // todas as casas livres alcançam o portal (nada de herói ou monstro preso)
   assert.equal(await p.evaluate(()=>{let n=0;for(let y=392;y<397;y++)for(let x=0;x<64;x++)if(!walkable(x,y))n++;for(let y=416;y<421;y++)for(let x=0;x<64;x++)if(!walkable(x,y))n++;return n}),0)
-  // portal da ponta: anda até ele pelo servidor e cai nos Campos de Lava; volta pelo outro
+  // sem portal nem placa: andar até o fim da faixa (qualquer linha) passa para os Campos de Lava, e o mesmo na volta
+  assert.equal(await p.evaluate(()=>WORLD.portals.length),0)
   const atravessa=async(x,y,destino)=>{for(let k=0;k<120;k++){const [z,gx,gy]=await onde();if(Math.abs(gy-destino[2])<3&&Math.abs(gx-destino[1])<3)break
     await p.evaluate(([x,y])=>{target=null;auto=false;if(!path.length&&!p.step){walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)}},[x,y]);await p.waitForTimeout(500)}
-   await p.waitForTimeout(1500);const o=await onde(),s=await servidor();assert(Math.abs(o[1]-destino[1])<3&&Math.abs(o[2]-destino[2])<3,'portal '+o);assert(Math.abs(s.x/32-o[1])<2.5&&Math.abs(s.y/32-o[2])<2.5,'servidor recusou o portal '+JSON.stringify(s))}
-  await atravessa(63,394,['hades',2,418]);await atravessa(0,418,['hades',61,394])
-  await p.evaluate(()=>Frontier.go(0));await p.waitForTimeout(2000);assert.equal((await onde())[0],'inicial')
+   await p.waitForTimeout(1500);const o=await onde(),s=await servidor();assert(Math.abs(o[1]-destino[1])<3&&Math.abs(o[2]-destino[2])<3,'passagem '+o);assert(Math.abs(s.x/32-o[1])<2.5&&Math.abs(s.y/32-o[2])<2.5,'servidor recusou a passagem '+JSON.stringify(s))}
+  await atravessa(63,396,['hades',2,418]);await atravessa(0,416,['hades',61,394])
+  // IR PARA CASA: preso por 20 s depois de um ataque (o botão Hunt também), liberado depois
+  await p.evaluate(()=>{p.immune=0;const m=monsters.find(m=>!m.dead);damagePlayer(5,m)})
+  await p.waitForFunction(()=>/IR PARA CASA · (20|19) s/.test(document.querySelector('#rp-casa').textContent))
+  await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.evaluate(()=>Frontier.showGuide());assert.equal((await onde())[0],'hades')
+  await p.evaluate(()=>{p.atacadoEm=worldTime-18.5});await p.evaluate(()=>document.querySelector('#rp-casa').click());assert.equal((await onde())[0],'hades')
+  await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{}}) // nenhum monstro acerta enquanto o tempo acaba
+  await p.waitForFunction(()=>document.querySelector('#rp-casa').textContent==='IR PARA CASA')
+  await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.waitForTimeout(2000);assert.equal((await onde())[0],'inicial');assert.equal(await p.isVisible('#rp-casa'),false)
   s=await servidor();assert(s.y<1536,'servidor em casa')
-  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, Vorgath, caça automática, portais dos dois trechos e volta')
+  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, Vorgath, caça automática, passagem entre os trechos e IR PARA CASA com 20 s')
  }finally{await j.fechar()}
 })().catch(e=>{console.error('FALHOU lateral:',String(e.message).slice(0,600));process.exitCode=1})

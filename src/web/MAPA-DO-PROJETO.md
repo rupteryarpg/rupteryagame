@@ -157,6 +157,7 @@ Os layouts conservam os 233 índices de referência e o marcador do Ossuário. `
 - Proporção: 1 px da arte = 1 px do jogo e o herói (40 px) é a régua. O chão fica em 60% da altura da tela.
 - Arte: [lateral-arte.js](lateral-arte.js) e [sprites-inferno.js](sprites-inferno.js), geradas fora do repositório. O pacote original (GandalfHardcore Hell) não pode ser redistribuído.
 - Mapas vistos de cima: fechados ao jogador (`FECHADAS`). `window.RP_MAPAS_ANTIGOS` reabre só para os testes de regras (`iniciar({antigos:true})`).
+- Sem portais por enquanto (pedido do dono): `passagens` liga os trechos quando o herói anda até o fim da faixa. A volta é o botão **IR PARA CASA** (`irParaCasa` em [game.js](game.js)), liberado 20 s depois do último ataque recebido (`p.atacadoEm`). O tempo é contado no navegador.
 - Servidor: [visao-lateral.sql](servidor/visao-lateral.sql) (chegada, portais, criaturas, espólio e vagas 10000 a 10035) e [desfazer-visao-lateral.sql](servidor/desfazer-visao-lateral.sql). Teste: [lateral.cjs](servidor/teste/lateral.cjs).
 
 ### Encontros e recompensas

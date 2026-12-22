@@ -1531,7 +1531,7 @@
       "name": "Vorgath",
       "area": "Portões de Vorgath",
       "floor": "Inferno",
-      "hint": "Condenados, diabretes e crânios ardentes guardam os Portões. O portal da ponta direita leva aos Campos de Lava, onde ficam os olhos do abismo, os condenados em chamas e os anciões.",
+      "hint": "Condenados, diabretes e crânios ardentes guardam os Portões. Siga até o fim, à direita, para chegar aos Campos de Lava, onde ficam os olhos do abismo, os condenados em chamas e os anciões.",
       "level": "130–180",
       "kinds": [
         "inf_condenado",

@@ -13,13 +13,12 @@ const Lateral=(()=>{
  const VAGAS=[["inf_condenado",26,9],["inf_condenado",19,10],["inf_condenado",9,10],["inf_condenado",16,8],["inf_condenado",13,12],["inf_condenado",22,12],["inf_condenado",22,8],["inf_diabrete",34,9],["inf_diabrete",38,12],["inf_diabrete",30,10],["inf_diabrete",44,8],["inf_diabrete",40,9],["inf_diabrete",42,12],["inf_cranio",57,8],["inf_cranio",56,12],["inf_cranio",53,9],["inf_cranio",47,10],["inf_cranio",51,12],["inf_olho",19,36],["inf_olho",23,32],["inf_olho",7,36],["inf_olho",17,33],["inf_olho",14,36],["inf_olho",11,34],["inf_ardente",37,34],["inf_ardente",31,36],["inf_ardente",42,34],["inf_ardente",29,32],["inf_ardente",25,35],["inf_ardente",34,32],["inf_ardente",44,36],["inf_anciao",54,33],["inf_anciao",59,32],["inf_anciao",50,33],["inf_anciao",59,36],["inf_anciao",46,33]]
  const ZONAS={
   // Casa do jogador: base inicial, zona segura. Os moradores ficam na linha do fundo, cada um com a própria mesa (já vem na arte deles).
-  inicial:{passo:1,chegada:[32,24],faixas:[{y0:21,x0:24,x1:39,cena:'casa',nome:'Casa'}],portas:[],vagas:[],
-   moradores:[{id:'w_blacksmith',x:26},{id:'w_alchemist',x:30},{id:'w_enchanter',x:34},{id:'w_hunt',x:38,arte:'huge'}],
-   portais:[]},
-  // Vorgath (130–180): dois trechos ligados por portal. A chegada fica na ponta esquerda do primeiro.
+  inicial:{passo:1,chegada:[32,24],faixas:[{y0:21,x0:24,x1:39,cena:'casa',nome:'Casa'}],vagas:[],
+   moradores:[{id:'w_blacksmith',x:26},{id:'w_alchemist',x:30},{id:'w_enchanter',x:34},{id:'w_hunt',x:38,arte:'huge'}]},
+  // Vorgath (130–180): dois trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para casa é pelo botão
+  // IR PARA CASA. A chegada fica na ponta esquerda do primeiro.
   hades:{passo:4,chegada:[3,10],faixas:[{y0:8,x0:0,x1:63,cena:0,nome:'Portões de Vorgath'},{y0:32,x0:0,x1:63,cena:1,nome:'Campos de Lava'}],
-   portas:[[0,10,'inicial',32,24],[63,10,'hades',2,34],[0,34,'hades',61,10]],
-   portais:[{x:0,y:10,k:'ptCidade'},{x:63,y:10,k:'ptHades'},{x:0,y:34,k:'ptHades'}],
+   passagens:[{x:63,y0:8,para:[2,34]},{x:0,y0:32,para:[61,10]}],
    vagas:VAGAS.map(([k,x,y])=>({k:'rpg_'+k,x,y,count:1,radius:0,seconds:30}))}
  }
  const img={},api={zonas:ZONAS,linhas:LINHAS}
@@ -34,20 +33,16 @@ const Lateral=(()=>{
  // Dados do andar no formato que syncMaps espera (os mesmos campos do editor).
  api.nivel=m=>{const Z=ZONAS[m.key];if(!Z)return m
   return {...m,mask:Array.from({length:48},(_,y)=>Array.from({length:64},(_,x)=>livre(Z,x,y)?'0':'1').join('')),
-   doors:Z.portas,spawns:Z.vagas,ground:Array(3072).fill(Z.passo),fires:[],point:Z.chegada,homes:[]}}
+   doors:(Z.passagens||[]).flatMap(q=>Array.from({length:LINHAS},(_,i)=>[q.x,q.y0+i,m.key,...q.para])),spawns:Z.vagas,ground:Array(3072).fill(Z.passo),fires:[],point:Z.chegada,homes:[]}}
  api.niveis=levels=>levels.map(api.nivel)
  // Moradores da casa: cada comerciante ganha um ponto de referência (como a antiga loja) para o clique e para os testes.
  api.moradores=hosts=>{const Z=ZONAS.inicial,y=Z.faixas[0].y0
   for(const m of Z.moradores){const h=hosts.find(h=>h.id===m.id);if(h){h.x=m.x;h.y=y;h.rua=false;h.building={id:'lt-'+m.id,x:m.x,y,w:0,h:0,lateral:true}}}}
- // Clique ou aproximação: devolve o morador (ou o portal da caça) perto do ponto.
+ // Clique ou aproximação: devolve o morador perto do ponto.
  api.alvo=(o,z,hosts)=>{const Z=de(z);if(!Z?.moradores)return null
   const yh=(z.base+Z.faixas[0].y0)*T
   for(const m of Z.moradores){const x=m.x*T+16;if(abs(o.x-x)<=46&&o.y>=yh-60&&o.y<=yh+34)return hosts.find(h=>h.id===m.id)}
   return null}
- // Portais desenhados na ordem dos personagens (game.js → render), com a arte temática do jogo (portais-art.js, 6 quadros por portal).
- api.portais=special=>special.flatMap(z=>(de(z)?.portais||[]).map(q=>({gx:q.x,gy:q.y+z.base,k:q.k,lateral:true})))
- api.portal=(c,o)=>{const im=img[o.k];if(!api.ok||!im)return
-  const w=im.width/6,f=floor(performance.now()/130)%6;c.drawImage(im,f*w,0,w,im.height,round(o.x-w/2),round(o.y+12-im.height),w,im.height)}
  // Altura do que se vê, em pixels do jogo: mais perto que na visão de cima, para o herói não ficar pequeno.
  // Em tela em pé, garante 9 casas de largura.
  api.escala=(larg,alt,zoom)=>max(VISTA/alt,290/larg)*100/min(180,max(90,zoom))
@@ -73,9 +68,12 @@ const Lateral=(()=>{
   c.drawImage(img['chao'+n],f.x0*T,yh)
   const py=yh-128+6
   c.drawImage(img['parede'+n],f.x0*T,py)
-  // Depois das pontas do mapa, rocha fechada.
-  const e0=f.x0*T,e1=(f.x1+1)*T;c.fillStyle='#131116'
-  if(cx<e0)c.fillRect(cx,cy,e0-cx,vh);if(cx+vw>e1)c.fillRect(e1,cy,cx+vw-e1,vh)
+  // Depois das pontas o cenário continua e some no escuro.
+  const e0=f.x0*T,e1=(f.x1+1)*T
+  for(const [e,s,ax] of [[e0,-1,e0-2048],[e1,1,e1]])if(s<0?cx<e:cx+vw>e){
+   c.drawImage(img['chao'+n],ax,yh);c.drawImage(img['parede'+n],ax,py)
+   const g=c.createLinearGradient(e,0,e+s*150,0);g.addColorStop(0,'#13111600');g.addColorStop(1,'#131116');c.fillStyle=g
+   s<0?c.fillRect(cx,cy,e-cx,vh):c.fillRect(e,cy,cx+vw-e,vh)}
   const q=floor(t*8)%5
   for(const [x,y] of LATERAL_DADOS.quedas[f.cena])c.drawImage(img.lava,q*32,0,32,128,f.x0*T+x,py+y,32,128)
   const g=floor(t*10)
@@ -112,4 +110,3 @@ const Lateral=(()=>{
  api.nome=(z,o)=>api.faixa(z,o).nome
  return api
 })();
-function drawPortal(c,o){if(o.lateral)Lateral.portal(c,o)}

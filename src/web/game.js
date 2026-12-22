@@ -148,7 +148,7 @@ function rpClaim(m,r){
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
 function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=Math.round(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
-function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;let val=Math.max(1,Math.round(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
+function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.atacadoEm=worldTime;let val=Math.max(1,Math.round(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 // XP para passar do nível atual ao próximo: a curva do Tibia (50·n² − 150·n + 200). Igual a proximo_nivel no servidor.
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
@@ -576,7 +576,7 @@ function paint(first=true){
    WORLD.blocked[r]=tileMap[r].map(c=>+(c==='wall'))
   }
   for(const [gx,y,key,x2,y2] of z.links){
-   const target=byKey[key],gy=y+z.base;
+   const target=byKey[key],gy=y+z.base;if(Lateral.de(z)){doors.set(gy*64+gx,{gx,gy,dest:[x2,y2+target.base],label:Lateral.nome(target,{gy:y2+target.base}),passagem:true});continue}
    const label=key===z.key?(key==='ceu'?'Ninho da Aurora':key==='hades'?'Poço das Mil Pupilas':'Atalho'):target.name;
    doors.set(gy*64+gx,{gx,gy,dest:[x2,y2+target.base],label});
   }
@@ -670,7 +670,7 @@ function atlasState(z){
  const c=mini.getContext('2d');c.scale(.5,.5);if(z.room)Salas.draw(c,z,true);else if(Lateral.de(z))Lateral.mini(c,z,p,worldTime);else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
  if(z.id===1)tag(c,1040,30,'↑ Cidade','#ffdc8f',22);
  if(!z.id)houseSigns(c,true);
- for(const a of doors.values())if(huntAt(a)===z)tag(c,a.gx*32+16,a.gy*32+16-z.base*32,a.label,'#c2ffdf',18);
+ for(const a of doors.values())if(!a.passagem&&huntAt(a)===z)tag(c,a.gx*32+16,a.gy*32+16-z.base*32,a.label,'#c2ffdf',18);
  if(z.id)for(const m of monsters)if(!m.dead){
   c.fillStyle=m.cfg.boss?'#ffd765':'#fa785b';c.strokeStyle='#2b1823';c.lineWidth=3;c.beginPath();c.arc(m.x,m.y-z.base*32,m.cfg.boss?10:6,0,2*Math.PI);c.fill();c.stroke()
  }
@@ -894,7 +894,7 @@ function labelsOnTop(c){
  if(town(p)){
   houseSigns(c);
  }
- for(const a of doors.values())if(huntAt(a)===huntAt(p)){
+ for(const a of doors.values())if(!a.passagem&&huntAt(a)===huntAt(p)){
   const x=a.gx*32+16,y=a.gy*32+16;
   if(inView(x-70,y-132,140,142))tag(c,x,y-116,a.label,'#7fe0b8')
  }
@@ -1102,7 +1102,7 @@ function approach(o){
   const column=Math.floor(o.x/32),row=Math.floor(o.y/32)-zone.base;
   if(Math.abs(column-32)<=1&&row===(zone.id?3:44))return {road:true,column}
  }
- for(const a of doors.values())if(huntAt(a)===huntAt(p)&&Math.abs(o.x-a.gx*32-16)<39&&o.y>=a.gy*32-62&&o.y<=a.gy*32+30)return {gate:a};
+ for(const a of doors.values())if(!a.passagem&&huntAt(a)===huntAt(p)&&Math.abs(o.x-a.gx*32-16)<39&&o.y>=a.gy*32-62&&o.y<=a.gy*32+30)return {gate:a};
  if(!town(p))return;
  const morador=Lateral.alvo(o,zone,hosts);if(morador)return morador;
  const perto=h=>{
@@ -1445,7 +1445,7 @@ function showGuide(i=PRIMEIRA_HUNT){
  if(mapOpen)toggleMap(false);
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
  if(huntAt(p)?.id===1){roadWalk();return}
- if(!town(p))travel(START,'Casa');
+ if(!town(p)){irParaCasa();return} // mesma regra do botão: 20 s sem receber ataque
  const building=OL.homes.find(h=>h.id==='ctHouse9');if(!building||RPCasa.ativo){openGuide(i);return}
  const point=center(building.x,building.y);planned={id:i,point};routeStep(point);
  if(planned)notify('A caminho da Casa de Caça')
@@ -1688,17 +1688,32 @@ function syncMaps(levels){
    z.kinds=[...new Set([...source.filter(k=>z.spawns.some(a=>a[1]===k)),...z.spawns.map(a=>a[1])])]
  }
  WORLD.rows=order.length*64;tileMap.length=WORLD.blocked.length=zones.length=WORLD.rows
- WORLD.portals=Lateral.portais(special)
  for(let i=0;i<WORLD.rows;i++)if(!tileMap[i]){tileMap[i]=Array(64).fill('wall');WORLD.blocked[i]=Array(64).fill(1)}
 }
 function syncButton(){
  const key=huntAt(p)?.key,btn=$('wf-hunt-exit')
  if(!btn)return;
- btn.hidden=key==='inicial'&&!!byKey.arredores?.antiga; // a estrada para Vigilmar saiu do jogo
+ btn.hidden=!!byKey.arredores?.antiga&&key!=='boss_room'; // para casa: botão na tela (irParaCasa); // a estrada para Vigilmar saiu do jogo
  $('wf-open').hidden=key==='arredores'||key==='boss_room'
  btn.textContent=key==='boss_room'?'Sair da sala':key==='inicial'?'Vigilmar ↓':key==='arredores'?'↑ Cidade':'Voltar para casa'
  btn.title=key==='inicial'?'Caminhar até a saída sul':key==='arredores'?'Caminhar até a saída norte':'Retornar à cidade'
 }
+// Botão IR PARA CASA: só depois de 20 s sem receber ataque (monstro, chefe ou jogador). p.atacadoEm é marcado em damagePlayer
+// e, no PvP, em world-online.js → apply. O botão "Hunt" (B) fora de casa segue a mesma regra.
+const CASA_ESPERA=20;
+const casaFalta=()=>p?.atacadoEm==null?0:Math.max(0,Math.ceil(p.atacadoEm+CASA_ESPERA-worldTime));
+function irParaCasa(){
+ if(!ready||paused||!p||p.dead||town(p)||huntAt(p)?.room)return false;
+ const s=casaFalta();if(s){notify('Fique '+s+' s sem receber ataque para ir para casa');return false}
+ if(mapOpen)toggleMap(false);go(-1);return true
+}
+const casaBtn=document.createElement('button');casaBtn.id='rp-casa';casaBtn.type='button';casaBtn.hidden=true;casaBtn.onclick=()=>irParaCasa();
+document.querySelector('.arena-panel').append(casaBtn);
+setInterval(()=>{
+ const z=ready&&p&&huntAt(p),off=!z||!z.id||!!z.room||!!p.dead;if(casaBtn.hidden!==off)casaBtn.hidden=off;if(off)return;
+ const s=casaFalta(),t=s?'IR PARA CASA · '+s+' s':'IR PARA CASA';
+ if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Libera após 20 s sem receber ataque':'Voltar para casa'}
+},200);
 function roadWalk(column=32){
  if(!ready||paused||p.dead)return
  const key=huntAt(p)?.key
