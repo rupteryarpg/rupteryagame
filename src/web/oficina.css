@@ -424,7 +424,7 @@ html body #kt #kt-gear.rw-folded .rw-bar strong{font-size:26px}
 #kt-gear .rw-badge{display:none}
 #kt-gear.rw-folded .rw-bar>.kt-icon{transform:scale(.7)}
 html body #kt #kt-gear .rw-content{
- container-type:inline-size;gap:11px;padding:12px 5px 6px;font:18px/1.1 Jersey;color:var(--of-papel);text-shadow:1px 2px #08070b
+ container-type:inline-size;gap:8px;padding:12px 5px 6px;font:18px/1.1 Jersey;color:var(--of-papel);text-shadow:1px 2px #08070b
 }
 #kt-gear .rw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-bottom:2px solid #966339;flex:none}
 html body #kt #kt-gear .rw-tabs button{
@@ -441,13 +441,21 @@ html body #kt #kt-gear .rw-duo section,html body #kt #kt-gear #kt-detail{
 html body #kt #kt-gear .rw-duo h3{
  display:flex;align-items:center;justify-content:space-between;color:var(--of-ouro);font:26px/1 Jacquard,Jersey;margin:0 0 10px;border:none;text-shadow:1px 2px #0c080c;padding:0
 }
-html body #kt #kt-gear :is(.rw-duo small,#kt-power,.rw-hint){color:var(--of-nevoa);font:16px/1.1 Jersey}
+html body #kt #kt-gear :is(.rw-duo small,.rw-hint){color:var(--of-nevoa);font:16px/1.1 Jersey}
 #kt #kt-gear #kt-paper{
  display:grid;align-items:center;align-content:space-between;flex:1;gap:6px 5px;padding:0;
  grid-template-columns:min(23%,46px) minmax(0,1fr) min(23%,46px);grid-template-rows:repeat(5,auto);
  grid-template-areas:"helmet actor weapon" "chest actor offhand" "hands actor neck" "legs actor ring" "boots actor ring2"
 }
-#kt-paper .rw-avatar{grid-area:actor;display:block;justify-self:center;max-width:100%;height:auto;max-height:136px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+#kt-paper .rw-actor{grid-area:actor;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+#kt-paper #kt-power{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ width:min(96px,100%);height:52px;padding-bottom:6px;box-sizing:border-box;
+ background:url(arte/entrada/poder.webp) center/100% 100% no-repeat;image-rendering:pixelated;
+ color:#ffda95;font:17px/15px Jersey;text-shadow:1px 2px #10090d
+}
+#kt-paper #kt-power b{font:22px/18px Jersey;color:#fff1be}
+#kt-paper .rw-avatar{display:block;max-width:100%;height:auto;max-height:136px;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 #kt #kt-paper .rw-caption{display:none}
 html body #kt #kt-gear #kt-paper .kt-slot{width:100%;min-width:0;aspect-ratio:1;gap:0;display:block}
 html body #kt #kt-gear #kt-paper .kt-slot .kt-art,html body #kt #kt-gear .rw-cargo .rw-cell{
@@ -456,15 +464,14 @@ html body #kt #kt-gear #kt-paper .kt-slot .kt-art,html body #kt #kt-gear .rw-car
  box-shadow:0 1px #664127!important
 }
 html body #kt #kt-gear #kt-paper .rw-full .kt-art,html body #kt #kt-gear .rw-cargo button.rw-cell{
- background:var(--of-casa),radial-gradient(ellipse at 54% 55%,#3c3431,#141219 74%)!important;
- box-shadow:0 1px #7e532f,inset 0 0 0 3px color-mix(in srgb,var(--rc,#9e7947) 40%,transparent)!important
+ background:#130e10!important;box-shadow:0 1px #674125!important
 }
 #kt #kt-gear .rw-cargo .rw-empty{opacity:1}
 #kt #kt-gear .rw-duo :is(.rw-cell,.kt-art){grid-template:100% / 100%;min-width:0;min-height:0}
 #kt #kt-gear #kt-paper .rw-placeholder .kt-icon{opacity:.33;filter:grayscale(1) sepia(.65) brightness(1.25)}
 #kt #kt-gear .rw-cargo .kt-art{border:none!important;box-shadow:none;background:none!important}
 #kt #kt-gear #kt-cargo{
- grid-template-columns:repeat(5,minmax(0,1fr));min-height:0;max-height:204px;flex:1 1 0;gap:5px;padding:2px;
+ grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:max-content;aspect-ratio:5/4;width:100%;min-height:0;max-height:204px;flex:1 0 auto;gap:5px;padding:2px;
  scrollbar-color:#977364 #130e17
 }
 #kt #kt-gear .rw-vitals{display:grid;gap:6px;margin-top:10px}
@@ -485,6 +492,7 @@ html body #kt #kt-gear .rw-acts:empty{display:none}
 html body #kt #kt-gear .rw-acts{gap:6px}
 html body #kt #kt-gear .rw-copy h4{font:21px/1 Jersey}
 html body #kt #kt-gear .rw-copy{gap:2px}
+#kt #kt-gear .rw-rank{font-weight:400;color:var(--rc)}
 html body #kt #kt-gear #kt-detail{padding-block:9px}
 html body #kt #kt-gear .rw-detail:has(.rw-hint){min-height:74px}
 html body #kt #kt-gear .rw-copy :is(small,ul){font:16px/1.05 Jersey}
@@ -505,6 +513,7 @@ html body #kt #kt-gear .st-launch{background:linear-gradient(#28150888,#130d0bc4
  #kt-gear .rw-duo .kt-icon{transform:scale(.8)}
 }
 @container(max-width:332px){
+ #kt-paper #kt-power b{font-size:18px}
  #kt-gear .rw-duo .kt-icon{transform:scale(.64)}
  html body #kt #kt-gear #kt-cargo{gap:2px;min-height:105px}
  html body #kt #kt-gear .rw-qtd{font-size:13px;line-height:11px}
@@ -527,7 +536,7 @@ html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,.coins
 #kt #kt-forge{--x:50%}
 #kt #kt-sell{--x:62.5%}
 #kt #kt-gold{--x:75%}
-#kt #kt-gear :is(.rw-picked,.rw-picked>.kt-art):not(.kt-slot){outline:2px solid #ffc45a;outline-offset:-1px}
+#kt #kt-gear :is(.rw-picked,.rw-picked>.kt-art):not(.kt-slot){outline:2px solid #fff6dd;outline-offset:0}
 html body.rp-moba.rp-hud-pc .rp-player .rp-avatar{overflow:visible;border-color:transparent;box-shadow:none}
 html body.rp-moba.rp-hud-pc .rp-player .rp-avatar::after,body.rp-hud-pc #rp-minimapa:not(.fechado)::before{
  content:"";position:absolute;inset:-9px;pointer-events:none;background:url(arte/entrada/aro.webp) center/contain no-repeat;image-rendering:pixelated

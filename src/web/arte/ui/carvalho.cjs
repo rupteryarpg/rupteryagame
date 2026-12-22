@@ -360,3 +360,81 @@ botao(true);botao(false)
  `,{...metal,1:'24212a',2:'34313d',3:'514b52',4:'827672',5:'bcac92'})
  a.save('asa-hud')
 }
+
+// Seis engastes, na ordem do catálogo. A luz sobe do fundo até o bisel.
+// As marcas na borda superior deixam o centro livre para a silhueta do item.
+{
+ const size=42,a=tela(size,size*6)
+ const cores=[
+  '14151b 1b1c24 22252e 2b2e38 353a44 454952 4a4a52 777984 a7a7a8 d9d5c7',
+  '081d1b 092a21 0a3629 0e4532 15573d 1c6848 12543d 248656 53d885 b0ffc0',
+  '0c162c 0e203f 0f2c57 11396f 154988 1b5ca2 194778 217dd2 59baff bef5ff',
+  '1b0e2e 2a1443 381857 4b206e 61278b 7836a5 562080 9136d8 c079ff f4ccff',
+  '28120b 391b0b 50250c 692f0b 853e0e a95612 8f3c0c d8770e ffb529 fff1a1',
+  '2c0b19 401021 571128 73162b 961d33 b32739 8e132b da2442 ff5a62 ffcc9e'
+ ]
+ const marcas=['',
+  'kslsk .kkk.',
+  '..kak.. .kswsk. ..ksk.. ...k...',
+  '.l..w..l. ks.ksk.sk .klwawlk. ..kslsk.. ....k....',
+  '....w.... w..kwk..w lkklalkkl slwlalwls .klllllk. ..kkkkk..',
+  'w....w....w .lk.kwk.kl. .slklalkls. ..klawalk.. ...klalk... ....klk.... .....k.....'
+ ]
+ for(const [r,list] of cores.entries()){
+  const p=list.split(' '),top=r*size,k='100b11'
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const u=Math.min(x,41-x),v=Math.min(y,41-y),d=Math.min(u,v),c=u+v
+   const grain=((x*11+y*17)%7<2)?1:0
+   const l=Math.min(5,Math.max(0,Math.floor((y+u*1.3-16+grain*3)/10)))
+   let tone=p[l]
+   if(d===3)tone=p[0]
+   if(d===2)tone=p[x===2||y===2?6:7]
+   if(d===1)tone=p[y===1||x===1||v+u<=9?8:7]
+   if(d===0)tone=k
+   if(c<7&&d>0)tone=p[c===6?6:c===5?8:7]
+   if(c<4)tone=c===3?p[9]:k
+   if(r>0&&d===1&&c>6&&c<10)tone=p[9]
+   if(r>2&&d>2&&c===8)tone=p[7]
+   if(r>2&&d>1&&c===7)tone=k
+   a.put(x,top+y,tone)
+  }
+  if(r){
+   const str=marcas[r],left=Math.floor((size-str.indexOf(' '))/2)
+   a.stamp(left,top,str,{k,s:p[6],a:p[7],l:p[8],w:p[9]})
+  }
+ }
+ a.save('raridades')
+}
+// Placa de poder em nogueira, com cantoneiras de bronze e dois pés curtos.
+{
+ const a=tela(48,26)
+ for(const [x,y,w,h,c] of [[4,1,40,23,'120c0c'],[3,2,42,21,'140d10'],[4,2,40,20,'704127'],[5,2,38,1,'c88943'],[5,3,38,1,'8d5325'],[5,4,38,17,'1c1010'],[6,5,36,14,'321a13'],[6,5,36,1,'522a17'],[5,20,38,1,'a46730'],[4,21,40,1,'61321b'],[6,22,36,1,'351a11']])a.rect(x,y,w,h,c)
+ for(let j=0;j<34;j++)a.rect(6+rng(29),6+rng(13),2+rng(6),1,['381e14','281611','432416'][rng(3)])
+ for(const f of [1,-1]){
+  const x=f===1?0:47
+  a.stamp(x,0,`
+  ...kkk........
+  ..kwhgkkkkkkk.
+  ..kgockgoocooc
+  .kgggbktbttttt
+  .kobtskkk.....
+  .kctkk........
+  .kbsk.........
+  .ktsk.........
+  `,metal,f)
+  for(let y=8;y<17;y++)a.stamp(x,y,'.kbsk',metal,f)
+  a.stamp(x,16,`
+  .kock.........
+  .khgbk........
+  kgggockkk.....
+  khwtgckgobtttb
+  kgocobkbhcocbg
+  kbttttkbtssttt
+  kkkkkkksssssss
+  .kbtkkk.......
+  .ktsk.........
+  .kkk..........
+  `,metal,f)
+ }
+ a.save('poder')
+}

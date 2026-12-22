@@ -16,8 +16,18 @@ function limites(im,w,h,n){
  const v=r<0?[0,0,w,h]:[l,t,r-l+1,b-t+1]
  recortes.set(im,v);return v
 }
+// Uma nova ficha online pode chegar depois de a janela já mostrar as peças.
+let ultimaFicha
+function atualizarPoder(placa){
+ ultimaFicha=window.rpFicha
+ const valor=meuPoder(),texto=curto(valor)
+ if(placa.firstElementChild.textContent!==texto)placa.firstElementChild.textContent=texto
+ const dica='Nível de poder · '+fmt(valor)
+ if(placa.title!==dica)placa.title=dica
+}
 function vitals(){
  if(!shown(gearWin)||gearWin.folded||document.hidden)return
+ if(ultimaFicha!==window.rpFicha&&get('power'))atualizarPoder(get('power'))
  const nome=p.nick?p.nick+' · '+p.c.name:p.c.name,tag=get('nick')
  if(tag.textContent!==nome)tag.textContent=tag.title=nome
  for(const [key,v,max,label] of [['life',p.hp,p.maxhp,'Vida'],['mana',p.mp,p.maxmp,'Mana']]){

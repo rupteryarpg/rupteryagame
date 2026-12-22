@@ -661,7 +661,7 @@ function tags(i){
  familyCache.set(i,out);return out
 }
 function itemInfo(i){
- return i.slot?[tags(i).text,statsLabel(i),stars.info(i),RPJoias.texto(i)].filter(Boolean).join(' · '):statsLabel(i)
+ return [rarities[rankOf(i)]?.name,i.slot&&tags(i).text,statsLabel(i),i.slot&&stars.info(i),i.slot&&RPJoias.texto(i)].filter(Boolean).join(' · ')
 }
 function selectedFamily(){
  return families[category]?category:familyOf(category==='mine'?p.id:category)||'all'
@@ -751,7 +751,7 @@ function icon(i){
  return itemVivo(out,anims.idx[12*y+x])
 }
 function frame(i){
- const b=el('span','kt-art');b.dataset.rank=i.rank??(i.pieces?i.rarity:0);if(stars.passive(i))b.dataset.star='1';b.append(icon(i));
+ const b=el('span','kt-art');b.dataset.rank=rankOf(i);if(stars.passive(i))b.dataset.star='1';b.append(icon(i));
  // Encaixes de jóia: um losango por encaixe, cheio quando ocupado.
  const jo=RPJoias.da(i);if(jo){const m=el('small','kt-joias','◆'.repeat(jo.p.length)+'◇'.repeat(jo.s-jo.p.length));m.setAttribute('aria-hidden','true');b.append(m)}
  return b
@@ -782,7 +782,7 @@ function setup(){
    </section>
   </div>
   <div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div>
-  <div class="rw-strip"><span id="kt-gold"></span><span id="kt-power"></span></div>
+  <div class="rw-strip"><span id="kt-gold"></span></div>
   <div class="rw-buttons"><button id="kt-quick">Equipar tudo</button><button id="kt-forge">Forja</button><button id="kt-sell">Vender</button></div>`;
  get('itens').onclick=()=>{picked=null;get('cargo').scrollTop=0;refresh(true)};
  get('sell').onclick=()=>{
@@ -947,7 +947,7 @@ function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
    b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');
    const jo=joias[marcas[k]],txt=jo?.s>0?RPJoias.resumo(jo):'';
    if(jo?.s>0){const mk=el('small','kt-joias','◆'.repeat((jo.p||[]).length)+'◇'.repeat(Math.max(0,jo.s-(jo.p||[]).length)));b.firstChild.append(mk)}
-   b.title=[i.name,statsLabel(i),txt&&'Jóias '+txt].filter(Boolean).join('\n')
+   b.title=[i.name,rarities[rankOf(i)]?.name,statsLabel(i),txt&&'Jóias '+txt].filter(Boolean).join('\n')
   }else b.title=slotName(k,null)+' · vazio';
   box.append(b)
  }
@@ -981,8 +981,10 @@ function drawPaper(s){
    describe(b,i?i.name:slotName(k,i),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k,i).toLowerCase());
    box.append(b)
  }
- const heroi=el('canvas','rw-avatar');heroi.id='kt-avatar';heroi.setAttribute('aria-hidden','true');box.append(heroi)
- const pw=meuPoder();get('power').textContent='Poder '+curto(pw);get('power').title='Nível de poder · '+fmt(pw)
+ const ator=el('div','rw-actor'),heroi=el('canvas','rw-avatar'),placa=el('span','','Poder ');
+ heroi.id='kt-avatar';heroi.setAttribute('aria-hidden','true');
+ placa.id='kt-power';placa.append(el('b'));ator.append(heroi,placa);box.append(ator);
+ atualizarPoder(placa)
  vitals()
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
  const old=Object.keys(eq).filter(k=>retired.has(k)&&book.get(eq[k])),shelf=get('old');
@@ -1021,7 +1023,11 @@ function drawDetail(s){
  const art=frame(i);art.classList.add('rw-big');
  const copy=el('div','rw-copy');copy.append(el('h4','',i.name));
  const type=i.slot?(i.slot==='offhand'?offName(p.id):label[i.slot]||slots[i.slot]):i.group;
- copy.append(el('small','',[type,'Nv. '+(i.level||i.minLevel||1),rarities[rank]?.name,i.hands===2?'2 mãos':'',i.slot&&!isBag(i)?tags(i).text:''].filter(Boolean).join(' · ')));
+ const legenda=el('small','',[type,'Nv. '+(i.level||i.minLevel||1)].filter(Boolean).join(' · '));
+ legenda.append(' · ',el('b','rw-rank',rarities[rank].name));
+ if(i.hands===2)legenda.append(' · 2 mãos');
+ if(i.slot&&!isBag(i))legenda.append(' · '+tags(i).text);
+ copy.append(legenda);
  const target=!picked.slot&&i.slot==='ring'&&ring2Live&&eq.ring&&!eq.ring2?'ring2':i.slot;
  const worn=!picked.slot&&i.slot&&!isBag(i)?book.get(eq[target]):null;
  const a=stars.effective(i).stats||{},w=worn?stars.effective(worn).stats||{}:{};

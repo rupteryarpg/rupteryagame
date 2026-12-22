@@ -280,6 +280,11 @@ const server=http.createServer((q,r)=>{
    const canvas=one('#kt-avatar'),c=canvas.getBoundingClientRect(),game=one('.rw-content')
    const ordered=[...one('#kt-paper').querySelectorAll('[data-slot]')].map(x=>({id:x.dataset.slot,r:x.getBoundingClientRect()})).sort((a,b)=>a.r.top-b.r.top)
    const left=ordered.filter(a=>a.r.right<=c.left+1),right=ordered.filter(a=>a.r.left>=c.right-1)
+   const placa=one('#kt-paper #kt-power'),r=placa.getBoundingClientRect()
+   if(r.top<c.bottom||Math.abs(r.left+r.right-c.left-c.right)>2||placa.scrollWidth>placa.clientWidth+1)throw Error('Poder fora do centro ou cortado')
+   if(document.querySelectorAll('#kt-power').length!==1||!placa.textContent.startsWith('Poder '))throw Error('Placa de poder duplicada ou sem rótulo')
+   const casas=one('#kt-cargo').children
+   if(casas[5].getBoundingClientRect().top-casas[0].getBoundingClientRect().bottom<1)throw Error('Molduras da mochila sobrepostas')
    const titulo=one('.rw-bar strong')
    const abas=[...document.querySelectorAll('#kt-gear .rw-tabs button')]
    if(abas.some(b=>b.scrollWidth>b.clientWidth+1))throw Error('O texto das abas ultrapassou o botão')
@@ -291,14 +296,36 @@ const server=http.createServer((q,r)=>{
  }
  // Verifica os componentes da janela após a separação dos recursos pelo build.
  const artes=await p.evaluate(async()=>{
-  const fontes=[['#kt-gear','backgroundImage'],['#kt-gear','borderImageSource'],['#kt-itens','backgroundImage','::before'],['#kt-life','borderImageSource'],['#kt-forge','borderImageSource'],['#kt-quick','borderImageSource']]
+  const fontes=[['#kt-power','backgroundImage'],['#kt-gear','backgroundImage'],['#kt-gear','borderImageSource'],['#kt-itens','backgroundImage','::before'],['#kt-life','borderImageSource'],['#kt-forge','borderImageSource'],['#kt-quick','borderImageSource']]
   return Promise.all(fontes.map(async ([sel,k,pseudo])=>{
    const css=getComputedStyle(document.querySelector(sel),pseudo)[k]
    const im=new Image();im.src=css.slice(5,-2);await im.decode()
    return [im.naturalWidth,im.naturalHeight]
   }))
  })
- assert.deepEqual(artes,[[144,96],[48,48],[144,16],[24,10],[40,24],[40,24]])
+ assert.deepEqual(artes,[[48,26],[144,96],[48,48],[144,16],[24,10],[40,24],[40,24]])
+ // Verifica cada raridade no componente de inspeção, sem alterar o equipamento.
+ const molduras=await p.evaluate(async()=>{
+  const casa='.kt-art:not(.rw-placeholder)',armas=['espada-da-vigilia','sabre-de-sal','adaga-do-veu','fio-da-geada','olho-do-ossario','lua-de-kuro']
+  const amostra=document.createElement('div')
+  amostra.hidden=true;document.body.append(amostra)
+  try{
+   const pos=[]
+   for(const id of armas){
+    const ficha=Armory.boneco({weapon:id})
+    amostra.replaceChildren(ficha)
+    const estilo=getComputedStyle(ficha.querySelector(casa),'::before')
+    if(!pos.length){
+     const im=new Image();im.src=estilo.backgroundImage.slice(5,-2);await im.decode()
+     if(im.width!==42||im.height!==252)throw Error('Folha de raridades inválida')
+     if(getComputedStyle(ficha.querySelector('.rw-placeholder'),'::before').backgroundImage!=='none')throw Error('Fundo de raridade em espaço vazio')
+    }
+    pos.push(estilo.backgroundPositionY)
+   }
+   return pos
+  }finally{amostra.remove()}
+ })
+ assert.deepEqual(molduras,['0%','20%','40%','60%','80%','100%'])
  // Usa ícones do catálogo em um recorte de teste sem criar posse ou enviar comandos.
  const vivos=await p.evaluate(async()=>{
   const todos=Armory.entries.filter(i=>i.kit&&(i.rank>=3||i.joia))
@@ -340,16 +367,30 @@ const server=http.createServer((q,r)=>{
  }),'none')
  await p.emulateMedia({reducedMotion:'no-preference'})
  console.log('OK efeitos de equipamento, Ecos, 64 joias e movimento reduzido')
+ const poder=()=>p.evaluate(()=>{
+  const placa=document.querySelector('#kt-power'),valor=Armory.meuPoder()
+  if(placa.textContent!=='Poder '+valor.toLocaleString('pt-BR'))throw Error('Poder diferente da ficha')
+  return valor
+ })
+ const inicial=await poder()
  await p.locator('#kt-cargo button.rw-cell').first().click()
+ assert(await p.textContent('#kt-detail .rw-rank'))
  assert.equal(await p.textContent('#kt-primary'),'Equipar')
  await click('#kt-primary')
  await wait('#kt-paper [data-slot=weapon].rw-full')
  assert.equal(await p.evaluate(()=>rupteryaRPG.equipment().weapon),kit.bag[0])
+ assert(await poder()>inicial)
  await click('#kt-paper [data-slot=weapon]')
  assert.equal(await p.textContent('#kt-primary'),'Retirar')
  await click('#kt-primary')
  await wait('#kt-paper [data-slot=weapon]:not(.rw-full)')
  assert.deepEqual(await p.evaluate(()=>rupteryaRPG.bag()),kit.bag)
+ assert.equal(await poder(),inicial)
+ await p.evaluate(()=>{window.rpFicha={heroi:p.id,ficha:{atk:50,def:20,mdef:10,hp:200,mp:166}};Armory.refresh()})
+ assert.equal(await poder(),793)
+ await p.evaluate(()=>{delete window.rpFicha;Armory.refresh()})
+ assert.equal(await poder(),inicial)
+ console.log('OK seis raridades e poder abaixo do herói ao equipar, retirar e receber a ficha online')
  await click('#kt-gear .rw-min')
  assert(await p.isHidden('#kt-avatar'))
  await click('#kt-gear .rw-min')
