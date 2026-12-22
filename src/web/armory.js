@@ -751,10 +751,19 @@ function icon(i){
  out.style.backgroundPosition=(-32*x)+'px '+(-32*y)+'px';
  return itemVivo(out,anims.idx[12*y+x])
 }
-function frame(i){
+function encaixes(b,jo){
+ if(!jo?.s)return;
+ const linha=el('span','kt-joias');linha.setAttribute('aria-hidden','true');
+ for(let n=0;n<jo.s;n++){
+  const id=jo.p?.[n],gema=el('i',id?'kt-cravada':'');
+  if(id)gema.style.setProperty('--joia',RPJoias.ler(id)?.t.cor||'#ffdb8a');
+  linha.append(gema)
+ }
+ b.append(linha)
+}
+function frame(i,jo=RPJoias.da(i)){
  const b=el('span','kt-art');b.dataset.rank=rankOf(i);if(stars.passive(i))b.dataset.star='1';b.append(icon(i));
- // Encaixes de jóia: um losango por encaixe, cheio quando ocupado.
- const jo=RPJoias.da(i);if(jo){const m=el('small','kt-joias','◆'.repeat(jo.p.length)+'◇'.repeat(jo.s-jo.p.length));m.setAttribute('aria-hidden','true');b.append(m)}
+ encaixes(b,jo);
  return b
 }
 function statsLabel(i){
@@ -933,12 +942,11 @@ function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
  for(const k of positions){
   const base=k==='ring2'?'ring':k,id=eq?.[k],i=id&&(book.get(id)||book.get(String(id).split('~')[0]));
   const b=el('span','kt-slot'+(i?' rw-full':''));b.dataset.slot=k;
-  const guide=i||entries.find(a=>a.slot===base);
-  if(guide){const f=frame(guide);if(!i)f.classList.add('rw-placeholder');b.append(f)}else b.append(el('span','kt-art rw-placeholder','✧'));
+  const guide=i||entries.find(a=>a.slot===base),jo=i&&joias[marcas[k]];
+  if(guide){const f=frame(guide,jo||null);if(!i)f.classList.add('rw-placeholder');b.append(f)}else b.append(el('span','kt-art rw-placeholder','✧'));
   if(i){
    b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');
-   const jo=joias[marcas[k]],txt=jo?.s>0?RPJoias.resumo(jo):'';
-   if(jo?.s>0){const mk=el('small','kt-joias','◆'.repeat((jo.p||[]).length)+'◇'.repeat(Math.max(0,jo.s-(jo.p||[]).length)));b.firstChild.append(mk)}
+   const txt=RPJoias.resumo(jo);
    b.title=[i.name,rarities[rankOf(i)]?.name,statsLabel(i),txt&&'Jóias '+txt].filter(Boolean).join('\n')
   }else b.title=slotName(k,null)+' · vazio';
   box.append(b)

@@ -584,11 +584,11 @@ html body #kt #kt-gear .st-launch{background:linear-gradient(#28150888,#130d0bc4
  html body #kt #kt-gear .rw-acts{display:flex;flex-wrap:wrap;grid-column:1/-1}
 }
 @container(max-width:385px){
- #kt-gear .rw-duo .kt-icon{transform:scale(.8)}
+ #kt-gear .rw-duo{--escala-item:.8}
 }
 @container(max-width:332px){
  #kt-paper #kt-power b{font-size:18px}
- #kt-gear .rw-duo .kt-icon{transform:scale(.64)}
+ #kt-gear .rw-duo{--escala-item:.64}
  html body #kt #kt-gear #kt-cargo{gap:2px;min-height:105px}
  html body #kt #kt-gear .rw-qtd{font-size:13px;line-height:11px}
 }

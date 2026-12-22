@@ -76,10 +76,11 @@ const RPJoias=window.RPJoias=(()=>{
   for(const k of Object.keys(parts)){if(s.fisico&&FISICOS.includes(k))parts[k]*=1+s.fisico/100;if(s.impacto)parts[k]*=1+s.impacto/100}
   return parts
  }
- // "◆◆◇ Fogo I, Crítico II" para listas e anúncios.
+ // Ocupação e nomes das joias para detalhes, leitura por voz e anúncios.
  function resumo(d){
   if(!d||!(d.s>0))return '';
-  const p=d.p||[];return '◆'.repeat(p.length)+'◇'.repeat(Math.max(0,d.s-p.length))+(p.length?' '+p.map(id=>{const j=ler(id);return j?curto(j):id}).join(', '):' · '+d.s+(d.s===1?' encaixe livre':' encaixes livres'))
+  const p=d.p||[],livres=d.s-p.length;
+  return [p.length+'/'+d.s,livres>0&&livres+(livres===1?' encaixe livre':' encaixes livres'),p.map(id=>{const j=ler(id);return j?curto(j):id}).join(', ')].filter(Boolean).join(' · ')
  }
  const texto=i=>resumo(da(i));
  function descricao(i){

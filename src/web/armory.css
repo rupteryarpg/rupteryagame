@@ -339,5 +339,32 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
 .rw-boneco .rw-pet::before{content:"";position:absolute;inset:14px;opacity:.16;background:#c9c2ae;
  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h2v2H2zM8 3h2v2H8zM4 1h1v2H4zM7 1h1v2H7zM5 2h2v1H5zM3 5h6v1H3zM2 6h8v3H2zM3 9h2v2H3zM7 9h2v2H7z'/%3E%3C/svg%3E") center/contain no-repeat;
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h2v2H2zM8 3h2v2H8zM4 1h1v2H4zM7 1h1v2H7zM5 2h2v1H5zM3 5h6v1H3zM2 6h8v3H2zM3 9h2v2H3zM7 9h2v2H7z'/%3E%3C/svg%3E") center/contain no-repeat}
-/* Jóias: losangos dos encaixes no canto da peça (cheio = ocupado). */
-.kt-art{position:relative}.kt-joias{position:absolute;left:1px;bottom:0;font:700 11px/1 monospace;color:#9cf0ff;text-shadow:0 0 2px #000,0 1px 0 #000,1px 0 0 #000;letter-spacing:-2px;pointer-events:none;white-space:nowrap}
+/* Encaixes no bisel inferior, com espaço para a arte e a animação de 32 px. */
+.kt-art{position:relative}
+.kt-art:has(>.kt-joias){container:encaixes / inline-size}
+#kt-gear .rw-duo .kt-icon,.kt-art:has(>.kt-joias)>.kt-icon{
+ --escala:min(var(--escala-item,1),var(--limite-item,1));transform:scale(var(--escala))
+}
+.kt-joias{
+ position:absolute;inset:auto 0 1px;width:max-content;margin:auto;display:flex;gap:2px;
+ pointer-events:none;background:#130b10;padding:0 2px;box-shadow:0 1px #130b10
+}
+.kt-joias>i{
+ width:var(--encaixe,5px);height:var(--encaixe,5px);background:var(--joia,#08060b);border:1px solid var(--joia,#c19a6b);
+ clip-path:polygon(20% 0,80% 0,80% 20%,100% 20%,100% 80%,80% 80%,80% 100%,20% 100%,20% 80%,0 80%,0 20%,20% 20%)
+}
+.kt-joias>.kt-cravada{border-top-color:#fff1cf;border-bottom-color:color-mix(in srgb,var(--joia) 60%,#150b13);box-shadow:inset 1px 1px #fff5}
+@container encaixes (width < 44px){
+ .kt-joias{bottom:0}
+ .kt-icon{translate:0 min(0px,50cqi - 16px * var(--escala) - var(--encaixe,5px))}
+}
+@container encaixes (width < 37px){
+ .kt-joias,.kt-icon{--encaixe:4px;--limite-item:.9}
+}
+@container encaixes (width < 33px){
+ .kt-icon{--limite-item:.75}
+}
+@container encaixes (width < 28px){
+ .kt-joias,.kt-icon{--encaixe:3px;--limite-item:.64}
+ .kt-joias>i{clip-path:none}
+}

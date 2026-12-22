@@ -285,6 +285,19 @@ const server=http.createServer((q,r)=>{
    if(document.querySelectorAll('#kt-power').length!==1||!placa.textContent.startsWith('Poder '))throw Error('Placa de poder duplicada ou sem rótulo')
    const casas=one('#kt-cargo').children
    if(casas[5].getBoundingClientRect().top-casas[0].getBoundingClientRect().bottom<1)throw Error('Molduras da mochila sobrepostas')
+   // Usa uma peça de inspeção nos dois tamanhos reais, sem mexer no estado da mochila.
+   const ficha=Armory.boneco({weapon:'arma-arquimago-de-arka'},{marcas:{weapon:'teste'},joias:{teste:{s:3,p:['joia-gelo-2']}}})
+   const arma=ficha.querySelector('[data-slot=weapon]'),arte=arma.querySelector('.kt-art')
+   const linha=arte.querySelector('.kt-joias'),icone=arte.querySelector('.kt-icon')
+   if(linha.children.length!==3||linha.querySelectorAll('.kt-cravada').length!==1||!arma.title.includes('1/3'))throw Error('Ocupação das joias incorreta')
+   for(const original of [one('#kt-paper [data-slot=weapon] .kt-art'),one('#kt-cargo .kt-art')]){
+    original.replaceWith(arte)
+    try{
+     const f=arte.getBoundingClientRect(),i=icone.getBoundingClientRect(),j=linha.getBoundingClientRect()
+     if(!j.height||j.top<i.bottom-.1||i.top<f.top-.1||j.bottom>f.bottom+.1||Math.abs(j.left+j.right-f.left-f.right)>1)throw Error('Encaixes fora da borda ou sobre a arte')
+     if(getComputedStyle(linha.firstChild).backgroundColor===getComputedStyle(linha.lastChild).backgroundColor)throw Error('Joia e encaixe livre indistinguíveis')
+    }finally{arte.replaceWith(original)}
+   }
    const titulo=one('.rw-bar strong')
    const cab=one('.rw-bagcol h3')
    if(!cab.querySelector('.rp-efeitos')||cab.scrollWidth>cab.clientWidth+1)throw Error('Atalho de efeitos fora da mochila')
