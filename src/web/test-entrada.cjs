@@ -37,7 +37,8 @@ const server=http.createServer((q,r)=>{
   if(req.headers().authorization!=='Bearer stub')errors.push('wrong authorization')
   if(q==='/auth/v1/logout'){sequence.push('logout');return r.fulfill({status:204})}
   if(q.endsWith('rp_pixel_party'))return reply({members:[]})
-  if(q.endsWith('rp_town_houses'))return reply({houses:[]})
+  if(q.endsWith('rp_town_houses'))return reply({homes:[]})
+  if(q.endsWith('rp_guilda')&&body.op==='status')return reply({guilda:null,convite:null})
   if(q.endsWith('rp_gvg')&&body.op==='status')return reply({aberta:false,partida:null})
   if(!q.endsWith('rp_jogo')){errors.push(q);return r.abort()}
   const {op,payload:row}=body
@@ -584,6 +585,45 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(quadros.slice(0,3),[13,12,true])
  assert(quadros[3]>1&&quadros[4])
  console.log('OK mochila, venda, 32 quadros do cajado, 12 da tocha e luz dos lampiões')
+ // A cidade continua no quadro enquanto o herói anda pelo mesmo interior visto da rua.
+ const volta=await p.evaluate(()=>[p.gx,p.gy])
+ const rua=async(x,y)=>p.evaluate(([x,y])=>{place(p,x,y);updateCamera(0,true);render()},[x,y])
+ await rua(34,35)
+ assert(!await p.evaluate(()=>RPCasa.aberta({x:39,y:34})))
+ await rua(38,35)
+ assert(await p.evaluate(()=>RPCasa.aberta({x:39,y:34})&&!RPCasa.ativo))
+ const tocarMapa=async(x,y)=>{
+  const pos=await p.evaluate(([x,y])=>{
+   const r=cv.getBoundingClientRect()
+   return [r.x+(x-camera.drawX)*r.width/viewport.width,r.y+(y-camera.drawY)*r.height/viewport.height]
+  },[x,y])
+  await p.mouse.click(...pos)
+ }
+ const porta=39*32+16,soleira=34*32+16
+ await tocarMapa(porta,soleira-38)
+ await p.waitForFunction(()=>RPCasa.estado()?.pe.y===5)
+ assert(await p.evaluate(()=>RPCasa.foco().y<p.y&&RPCasa.aberta({x:39,y:34})))
+ await tocarMapa(porta,soleira-96)
+ await wait('#ol-guide')
+ await click('#ol-close')
+ await tocarMapa(porta+104,soleira-88)
+ await p.waitForFunction(()=>RPCasa.estado()?.emCima&&!RPCasa.estado().trav)
+ await p.keyboard.press('Escape')
+ await p.waitForFunction(()=>!RPCasa.ativo&&!p.step&&p.gy===35)
+ await p.keyboard.down('ArrowUp')
+ try{await p.waitForFunction(()=>RPCasa.estado()?.pe.y===2)}
+ finally{await p.keyboard.up('ArrowUp')}
+ await p.keyboard.press('e')
+ await wait('#ol-guide')
+ await click('#ol-close')
+ await p.keyboard.press('Escape')
+ await p.waitForFunction(()=>!RPCasa.ativo&&!p.step&&p.gy===35)
+ await rua(25,24)
+ await tocarMapa(25*32+16+108,21*32+16-34)
+ await wait('#vt[data-merchant=w_blacksmith]')
+ await click('#vt-close')
+ await rua(...volta)
+ console.log('OK placa lateral, aproximação, balcão, mezanino e saída para a rua')
  await p.keyboard.press('F2');await p.waitForFunction(()=>RPMaps.editing)
  await p.waitForTimeout(400);await p.keyboard.press('F2');await p.waitForFunction(()=>!RPMaps.editing)
  console.log('OK editor F2')

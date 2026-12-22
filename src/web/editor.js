@@ -221,8 +221,8 @@ function townSurface(g,x,y,v,swatch,rn){
 }
 let cutaway=false
 function exposed(o,snap=false){
- if(active==='inicial'&&CN.ok)return false // casas da cidade nova: por dentro é outra cena (casas.js)
  if(gamePass&&active==='inicial')return !snap&&interior?.x===o.x&&interior?.y===o.y
+ if(active==='inicial'&&CN.ok)return false
  if(cutaway||editor&&!snap)return true
  if(snap)return false
  let x=floor(person.x),y=floor(person.y)
@@ -1095,7 +1095,7 @@ function render(gc,ox,oy,w,h,snapshot=false){
    visible.push({home:true,ax,ay:ay+6,z:ay+6,k,o})
   }else if(!snapshot){
    if(editor){gc.fillStyle='#fff1ac99';gc.fillRect(ax-15,ay+4,30,2)}
-   if(active==='inicial'&&entries[k].shop&&(editor||gamePass)){
+   if(active==='inicial'&&!CN.ok&&entries[k].shop&&(editor||gamePass)){
     const keeper=parent.RPMaps.shopActor(o,editor)
     if(keeper){
      const x=keeper.x*32+16-ox,y=keeper.y*32+26-oy

@@ -1,11 +1,5 @@
-// Casas da Praça da Fonte por dentro (cidade v2.1). Cada casa tem térreo e mezanino, desenhados como uma cena própria.
-// Entra-se pisando na porta da casa (andar inicial). Lá dentro o herói anda na grade da sala (21 colunas); no mundo ele
-// continua parado na porta, na área segura da cidade, então o servidor não precisa saber da sala.
-// Lojas: o NPC do jogo fica atrás do balcão (casa 10,0 da sala). E, espaço ou clique no balcão abre a loja
-// (na Casa de Caça, o guia do Aldren). Escada: E ao pé dela ou clique nela; o andar troca no ponto mais escuro da travessia.
-// Sair: pisar na soleira, clicar nela ou Esc.
-// Dados: casas-salas.json (do pacote "Casas da Praça da Fonte" v2.1); arte: casas-arte.js.
-// Ligações em game.js: update (RPCasa.porta / RPCasa.passo), render (RPCasa.desenhar), teclado (RPCasa.tecla).
+// A sala usa a mesma soleira na rua, a pé e no mezanino. O servidor mantém a posição na porta.
+// A grade local de 16 px conserva os obstáculos, as escadas e os balcões de casas-salas.json.
 const RPCasa=(()=>{
  const S=/* @json casas-salas.json */null
  const {floor,abs,max,min,round,sin,cos,PI}=Math,clamp=(v,a=0,b=1)=>max(a,min(b,v))
@@ -13,7 +7,7 @@ const RPCasa=(()=>{
  ;(async()=>{for(const k of ['salas','escadas']){const i=new Image();i.src=CASAS_ARTE[k];await i.decode();img[k]=i}})().catch(e=>console.error('Casas',e))
  for(const c of S)for(const s of c.salas)s.livre=new Set(s.w)
  const api={get ativo(){return !!casa}}
- let casa=null,emCima=false,pe={x:0,y:0},mov=null,rota=[],sentido=1,passoT=0,trav=null,t=0,tela={x:0,y:0,s:2}
+ let casa=null,emCima=false,pe={x:0,y:0},mov=null,rota=[],sentido=1,trav=null,vista=null
  const sala=()=>casa?.salas[+emCima]
  const livre=(x,y,s=sala())=>x>=0&&x<21&&y>=0&&s.livre.has(x+y*21)
  const em=q=>!!q&&q[0]===pe.x&&q[1]===pe.y
@@ -26,16 +20,43 @@ const RPCasa=(()=>{
    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=n%21+dx,v=floor(n/21)+dy,k=u+v*21;if(pai.has(k)||!livre(u,v,s))continue;pai.set(k,n);fila.push(k)}}
   return null
  }
- function host(){return casa.loja?Frontier.hosts.find(a=>a.shopKey===casa.k):null}
+ function host(c=casa){return c.loja?Frontier.hosts.find(a=>a.shopKey===c.k):null}
+ // O centro da saída (10,8) coincide com o centro da porta no mapa.
+ for(const c of S){
+  c.z=c.loja ? .8 : 1
+  c.ox=c.x*32+16-168*c.z;c.oy=c.y*32+16-216*c.z
+ }
+ api.proxima=casas=>{
+  vista=casa||img.salas&&S.find(c=>{
+   const x=abs(p.x-c.x*32-16),y=p.y-c.y*32-16
+   return x<=144&&y>=-144&&y<=76&&casas.some(h=>h.x===c.x&&h.y===c.y)
+  })||null
+  return vista
+ }
+ api.aberta=h=>vista?.x===h.x&&vista.y===h.y
+ api.foco=()=>{
+  if(!casa)return p
+  const q=posicao()
+  return {x:casa.ox+q.x*casa.z,y:casa.oy+q.y*casa.z}
+ }
+ api.alvo=o=>{
+  if(!vista||casa)return null
+  const {x,y,escada,balcao}=local(o,vista,vista.salas[0])
+  if(escada||balcao||livre(x,y,vista.salas[0]))return vista
+ }
+
  function entrar(c){
-  casa=c;emCima=false;pe={x:c.salas[0].en[0],y:c.salas[0].en[1]};mov=null;rota=[];trav=null
-  path=[];walkGoal=null;auto=false;target=null;pendingDir=null;keys={};p.moving=false
-  notify(c.nome)
+  casa=vista=c;emCima=false;sentido=p.flip?-1:1;const {en,ex}=sala()
+  pe={x:ex[0],y:ex[1]};mov={x:en[0],y:en[1],p:0};rota=[];trav=null
+  path=[];walkGoal=null;auto=false;target=null;pendingDir=null;p.moving=false
+  // A tecla mantida na rua continua movendo o herói depois da soleira.
+  for(const k of Object.keys(keys))if(!moveKeys.includes(k))delete keys[k]
+  clickMark=null;notify(c.nome+(c.loja?" · E no balcão":"")+" · Esc para sair")
  }
  function sair(){
   if(!casa)return
-  const c=casa;casa=null;emCima=false;mov=null;rota=[];trav=null;keys={};pendingDir=null;path=[];walkGoal=null;auto=false
-  place(p,c.x,c.y+1);p.dir=0;updateCamera(0,true)
+  const c=casa;casa=null;emCima=false;mov=null;rota=[];trav=null;pendingDir=null;path=[];walkGoal=null;auto=false
+  if(!startStep(p,0,1,p.c.speed))place(p,c.x,c.y+1);p.dir=0
  }
  // Balcão: a loja do NPC desta casa.
  function falar(){
@@ -52,7 +73,7 @@ const RPCasa=(()=>{
   return {x:dir*dx,y:emCima?h:-h}
  }
  function escada(dt){
-  trav.tempo=min(DUR,trav.tempo+dt);passoT+=dt
+  trav.tempo=min(DUR,trav.tempo+dt)
   const alto=(trav.sobe?trav.tempo:DUR-trav.tempo)>=TROCA
   if(alto!==emCima){emCima=alto;pe={x:sala().s[0],y:sala().s[1]};notify(casa.nome+(emCima?' · Mezanino':' · Térreo'))}
   sentido=sala().sp[2]*(emCima===trav.sobe?-1:1)
@@ -76,7 +97,7 @@ const RPCasa=(()=>{
   if(trav)return
   const ex=casa.salas[0].ex
   if(emCima){if(em(sala().s))trocar(irSaida);else ir(...sala().s,()=>trocar(irSaida));return}
-  if(em(ex)||em(casa.salas[0].en)&&!ir(...ex))return sair()
+  if(em(ex)&&!mov)return sair()
   ir(ex[0],ex[1],sair)
  }
  api.agir=()=>{
@@ -84,7 +105,7 @@ const RPCasa=(()=>{
   const s=sala()
   if(em(s.s))return trocar()
   if(s.c&&em(s.c))return falar()
-  if(!emCima&&(em(s.en)||em(s.ex)))return sair()
+  if(!emCima&&(em(s.en)||em(s.ex)))return irSaida()
   if(s.c&&abs(pe.x-s.c[0])<=2&&abs(pe.y-s.c[1])<=1)return ir(s.c[0],s.c[1],falar)
   ir(s.s[0],s.s[1],trocar)
  }
@@ -99,34 +120,43 @@ const RPCasa=(()=>{
  // Sai na hora (viagem para a hunt escolhida no guia).
  api.sair=sair
  api.porta=o=>{
-  if(casa||o!==p||o.step||o.dead||Frontier.huntAt(o)?.key!=='inicial')return false
+  if(casa||!img.salas||o!==p||o.step||o.dead||Frontier.huntAt(o)?.key!=='inicial')return false
   const c=S.find(c=>c.x===o.gx&&c.y===o.gy);if(!c)return false
   entrar(c);return true
  }
  api.passo=dt=>{
-  t+=dt;if(!casa)return
+  if(!casa)return
+  if(p.dead||p.gx!==casa.x||p.gy!==casa.y){casa=vista=mov=trav=null;rota=[];return}
+  if(worldTime>noticeT)$('notice').classList.remove('show')
   if(trav)return escada(dt)
   if(!mov){
-   const d=directionInput()
+   const dir=directionInput(),d=dir.dx||dir.dy||!pendingDir?dir:pendingDir
+   pendingDir=null
    if(d.dx||d.dy){rota=[];const dx=d.dx?Math.sign(d.dx):0,dy=dx?0:Math.sign(d.dy);if(livre(pe.x+dx,pe.y+dy))mov={x:pe.x+dx,y:pe.y+dy,p:0}}
    else if(rota.length)seguir()
   }
   if(!mov)return
   if(mov.x!==pe.x)sentido=Math.sign(mov.x-pe.x)
-  passoT+=dt;mov.p+=dt*6.5
+  mov.p+=dt*6.5
   if(mov.p>=1){
    pe={x:mov.x,y:mov.y};mov=null
    if(!rota.length&&!emCima&&em(casa.salas[0].ex))return sair()
    seguir()
   }
  }
- api.clique=(cx,cy)=>{
+ function local(o,c,s){
+  const ax=(o.x-c.ox)/c.z,ay=(o.y-c.oy)/c.z,x=floor(ax/16),y=floor((ay-80)/16)
+  const [sx,sy]=s.sp
+  return {x,y,ax,ay,escada:ax>=sx&&ax<sx+48&&ay>=sy+8&&ay<sy+80,
+   balcao:s.c&&abs(x-s.c[0])<=2&&y<s.c[1]&&y>=-2}
+ }
+ api.clique=(o,entrando=false)=>{
   if(!casa||trav)return
-  const ax=(cx-tela.x)/tela.s,ay=(cy-tela.y)/tela.s,s=sala(),x=floor(ax/16),y=floor((ay-80)/16)
-  const [x0,y0,dir]=s.sp,u=dir>0?floor(ax-x0):47-floor(ax-x0),v=floor(ay-y0)
-  if(u>=0&&u<48&&v>=8&&v<80)return ir(s.s[0],s.s[1],trocar)
-  if(s.c&&abs(x-s.c[0])<=2&&y<=s.c[1]-1&&y>=-2)return ir(s.c[0],s.c[1],falar)
-  if(!emCima&&s.ex&&abs(x-s.ex[0])<=1&&y>=s.ex[1])return irSaida()
+  const s=sala(),{x,y,ax,ay,escada,balcao}=local(o,casa,s)
+  if(escada)return ir(...s.s,trocar)
+  if(balcao)return ir(...s.c,falar)
+  if(!emCima&&s.ex&&abs(x-s.ex[0])<=1&&y>=s.ex[1])return entrando||irSaida()
+  if(ax<0||ax>336||ay<0||ay>230)return irSaida()
   irPerto(x,y)
  }
  function posicao(){
@@ -135,7 +165,7 @@ const RPCasa=(()=>{
   return {x:(m?pe.x+(m.x-pe.x)*f:pe.x)*16+8,y:80+(m?pe.y+(m.y-pe.y)*f:pe.y)*16+8}
  }
  function efeito(g,[tipo,x,y]){
-  const pot=tipo==='pot',lt=round((t%7.2)*1e6)/1e6%7.2,fase=lt*2*PI/2.4
+  const pot=tipo==='pot',lt=round((worldTime%7.2)*1e6)/1e6%7.2,fase=lt*2*PI/2.4
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(round(x),round(y),w,h)}
   for(let i=-6;i<=6;i++){const u=fase*4+i*.53,v=sin(u)+.62*sin(fase*7-i*.7)+.4*cos(fase*11+i),h=round((pot?3:6)+v*(pot?1.2:2.1)-abs(i)*.29)
    if(h>0){rect(x+i,y-h,1,h,'#d65418');rect(x+i,y-round(h*.7),1,round(h*.7),'#f69d27');if(h>3)rect(x+i,y-round(h*.32),1,round(h*.32),'#ffe87f')}}
@@ -144,35 +174,25 @@ const RPCasa=(()=>{
   for(let j=0;j<4;j++){g.globalAlpha=(.09+.022*sin(fase*4))*(1-.2*j);rect(x-8-j*2,y+j*2,16+4*j,2,'#f7ae49')}
   g.globalAlpha=1
  }
- // Desenha a sala no lugar do mundo. w × h: tamanho da tela do jogo.
- api.desenhar=(g,w,h)=>{
-  g.fillStyle='#181820';g.fillRect(0,0,w,h)
-  if(!casa||!img.salas)return
-  // A barra do herói ocupa o pé da tela: a sala fica nos 3/4 de cima.
-  const s=min(2,(w-12)/336,h*.74/256)
-  tela={s,x:round((w-336*s)/2),y:round(h*.05)}
-  const id=casa.d+15*Number(emCima),sl=sala()
-  g.save();g.imageSmoothingEnabled=false;g.translate(tela.x,tela.y);g.scale(s,s)
+ // Mesma arte e mesmos atores antes e depois de pisar na porta.
+ api.desenhar=(g,c)=>{
+  const andar=Number(c===casa&&emCima),id=c.d+15*andar,sl=c.salas[andar]
+  g.save();g.imageSmoothingEnabled=false;g.translate(c.ox,c.oy);g.scale(c.z,c.z)
   g.drawImage(img.salas,id%5*336,floor(id/5)*256,336,256,0,0,336,256)
   for(const e of sl.e)efeito(g,e)
-  // NPC da loja atrás do balcão.
-  const hs=!emCima&&host()
-  if(hs){g.save();g.translate(10*16+8,80+8+5);g.scale(.5,.5);RPMaps.drawShopActor(g,{id:hs.id,x:-99,y:-99,phase:0},0,0,worldTime);g.restore()}
+  const hs=!andar&&host(c)
+  if(hs)RPMaps.drawShopActor(g,{id:hs.id,x:c.x,y:c.y,phase:0},hs.id==='w_hunt'?143:168,93,worldTime)
+  if(!casa){g.restore();return}
   const pos=posicao(),[x0,y0,dir]=sl.sp
   g.save()
   if(trav){g.beginPath();g.rect(dir>0?x0-64:x0,y0-64,112,emCima?138:144);g.clip()}
-  const andando=!!mov||!!trav,heroi={...p,x:0,y:0,moving:andando,flip:sentido<0,dir:0,action:null,dead:false}
-  g.save();g.translate(round(pos.x),round(pos.y));g.scale(.5,.5);sprite(g,heroi,worldTime);g.restore()
+  const andando=!!mov||!!trav,heroi={...p,appearance:costumes[p.id],x:0,y:0,moving:andando,flip:sentido<0,dir:0,action:null,dead:false}
+  g.translate(round(pos.x),round(pos.y));g.scale(1/c.z,1/c.z)
+  ellipse(g,0,0,13,5,"#242b2266");sprite(g,heroi,worldTime)
   g.restore()
   // Corrimão da frente por cima do herói perto da escada.
   if(img.escadas&&pos.y<y0+79&&pos.x>=x0-24&&pos.x<=x0+72){g.save();g.translate(dir>0?x0:x0+48,y0);g.scale(dir,1);g.drawImage(img.escadas,48,emCima?80:0,48,80,0,0,48,80);g.restore()}
-  if(trav){const luz=clamp((abs(progresso()-TROCA)-.025)/.145);if(luz<1){g.globalAlpha=1-luz;g.fillStyle='#181820';g.fillRect(-tela.x/s,-tela.y/s,w/s,h/s);g.globalAlpha=1}}
   g.restore()
-  // Dica no rodapé.
-  const dica=em(sl.s)?(emCima?'E · Descer':'E · Subir'):sl.c&&em(sl.c)?'E · Falar':!emCima&&em(casa.salas[0].ex)?'Saindo…':'E · '+(emCima?'Escada':sl.c?'Balcão':'Escada')+' · Esc · Sair'
-  const txt=casa.nome+(emCima?' · Mezanino':'')+' — '+dica
-  g.font='bold 11px system-ui,sans-serif';const tw=g.measureText(txt).width+16,ty=tela.y+256*s+4
-  g.fillStyle='#000a';g.fillRect(round(w/2-tw/2),ty,round(tw),18);g.fillStyle='#f3e3b5';g.textAlign='center';g.fillText(txt,w/2,ty+13);g.textAlign='left'
  }
  api.estado=()=>casa&&{casa:casa.nome,emCima,pe,trav:!!trav,rota:rota.length}
  return api
