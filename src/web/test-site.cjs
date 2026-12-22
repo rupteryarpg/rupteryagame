@@ -22,8 +22,9 @@ for (const file of files) {
   assert(!/base64,[A-Za-z0-9+/=]{2000}/.test(text), 'Imagem ou som embutido em ' + file)
 }
 const start = files.filter(f => /\.(js|css)$/.test(f)).reduce((n, f) => n + fs.statSync(path.join('dist/a', f)).size, 0)
-// 2,64 MB desde a visão lateral (casa, Vorgath de lado e seis criaturas: +16 KB). Antes, 2,62 MB no combate v2.
-assert(start < 2.64e6, 'O código inicial passou de 2,64 MB')
+// 2,66 MB com os dez cenários de lado (motor das cenas e a lista de camadas de cada uma), as vagas das hunts novas e o PVFX dos monstros;
+// a arte dos cenários fica em arquivos à parte, baixados só na chegada. Antes, 2,64 MB na primeira visão lateral.
+assert(start < 2.66e6, 'O código inicial passou de 2,66 MB')
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele

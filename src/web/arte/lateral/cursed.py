@@ -36,7 +36,7 @@ def cursed1():
     c.camada('perto',m,.5,-132)
     c.camada('bruma2',bruma(1300,22,8,'7f5a8c',.55),.62,-19,-3,.42)
     c.chao,cam=chao(LARG,CHAO,41,P_LAJE,P_MATO,tam=19,centro=86,meia=38,solta=17,mistura=P_TERRA,abertura=[(420+MARGEM,26,60),(1060+MARGEM,40,64)],var=.8,gasto=.3)
-    corte(c.chao,172,P_ROCHA[:6],'0b0b18',6)
+    corte(c.chao,170,P_ROCHA[:6],'0b0b18',6)
     p=c.poe
     p(peca('dead'),-90);p(peca('redtree'),-20,5);p(peca('birch'),70,2);p(peca('rock'),30,8)
     for x,k in ((130,LAPIDES[0]),(170,LAPIDES[2]),(212,LAPIDES[5])): p(peca(k),x,6)
@@ -72,7 +72,7 @@ def cursed2():
     c.camada('perto',m,.5,-132)
     c.camada('bruma2',bruma(1300,24,18,'5f8696',.6),.62,-20,-3,.42)
     c.chao,cam=chao(LARG,CHAO,141,pal('121629 1a2036 232b44 2e3851 3b475f 4b5970 627287 8293a0'),P_MATO2,tam=20,centro=84,meia=34,solta=19,mistura=pal('161427 221c33 2f2740 3d334e 4f425e 635673 7f7390'),poucas=.42,var=.8,gasto=.4)
-    corte(c.chao,172,pal('10142a 182038 232d4a 31405e 445672'),'090b16',16)
+    corte(c.chao,170,pal('10142a 182038 232d4a 31405e 445672'),'090b16',16)
     l=lago(560,30,5,pal('0f2436 143344 1d4756 2a6068 418080 6fa79a'),(250,'cfe0c0'));cola(c.plano,l,560+MARGEM,HOR-24);
     p=c.poe;D='dusk_dead_'
     p(peca('dead2'),250,1);p(peca('thorn'),330,3);p(peca(D+'Broken_tree_shadow1_1'),300,9)
@@ -92,7 +92,7 @@ def cursed2():
     p(peca(D+'Pile_sculls_shadow1'),1350,8)
     # ruína tomada pelos espinhos e o rei soterrado
     p(peca(D+'Ruin_shadow1_1'),1450,6);p(peca(D+'Thorn_plant_shadow1_1'),1520,7);p(peca('brazier'),1400,8)
-    p(peca(D+'Lich_shadow1'),1640,12)
+    p(rocha(silhueta(196,82,lambda u:math.sin(math.pi*u)**.6*(.78+.2*math.sin(u*9)),6,6,20),66,pal('10142a 192140 252f50 344464 4a5e7c 677d95'),22,desce=.5),1640,8);p(peca(D+'Lich_shadow1'),1640,12)
     p(peca('dead'),1745,1);p(peca(D+'Ruin_shadow1_2'),1770,8);p(peca('brazier'),1552,9)
     for x,k,d in ((1840,2,7),(1880,9,5)): p(peca(LAPIDES[k]),x,d)
     c.fecha(capim(LARG,22,112,P_MATO2,1.1,(3,11)))

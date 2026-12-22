@@ -319,6 +319,6 @@ def chao(w,h,seed,p_caminho,p_mato,tipo='lajes',tam=17,centro=78,meia=44,solta=1
 def corte(o,y0,p_terra,cor_fim,seed,pedra=None):
     """embaixo do chão: borda de terra com pedras que some no escuro (só aparece em tela em pé)"""
     h,w=o.shape[:2];e=y0+(linha(w,40,seed,3,False,.6)-.5)*9;yy=np.arange(h)[:,None];m=yy>=e
-    r=rocha(np.ones((h,w),bool),seed+2,p_terra,15,.7,contorno=False,volume=0);f=np.clip((yy-e)/(h-y0-6),0,1)+(bay(h,w)-.5)*.16;q=(np.floor(np.clip(f,0,.999)*6)/6)[...,None]
-    r[...,:3]=(r[...,:3]*(1-q)+pal(cor_fim)[0]*q);o[m]=r[m];s=(yy>=e)&(yy<e+3);o[s,:3]=(o[s,:3]*.45).astype(np.uint8);return o
+    r=rocha(np.ones((h,w),bool),seed+2,p_terra,15,.7,contorno=False,volume=0);f=np.clip((yy-e-6)/(h-y0-10),0,1)**1.3+(bay(h,w)-.5)*.16;q=(np.floor(np.clip(f,0,.999)*6)/6)[...,None]
+    r[...,:3]=(r[...,:3]*(1-q)+pal(cor_fim)[0]*q);o[m]=r[m];s=(yy>=e)&(yy<e+2);o[s,:3]=(o[s,:3]*.45).astype(np.uint8);return o
 def grava(o,arq): pil(o).save(arq)

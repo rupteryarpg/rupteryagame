@@ -26,7 +26,7 @@ def gigante(w,h,seed,p,r0=30,inclina=0,raizes=5,galhos_=True):
     if galhos_:
         for k in range(2):
             y=h*(.12+.22*r.random());s=1 if k else -1;galhos(o,cx+inclina*.7+s*r0*.5,y,(-.35 if s>0 else -2.8),54,r0*.26,p,seed+k*5,3)
-    m=o[...,3]>0;n=fbm(w,h,16,30,seed+31,2);yy,xx=np.mgrid[0:h,0:w];esq=m&~np.roll(m,5,1);g=m&(n>.70)&(xx<cx+r0*.1)|esq&(n>.50);t=.25+.6*ruido(w,h,4,3,seed+33);v=tinta(t,P_MATO[1:7],.3);o[g]=v[g]
+    m=o[...,3]>0;n=fbm(w,h,16,30,seed+31,2);yy,xx=np.mgrid[0:h,0:w];esq=m&~np.roll(m,5,1);g=m&(n>.70)&(xx<cx+r0*.1)|esq&(n>.50);g=nd.median_filter(quebra(g,seed+35,7,11),3)&m;t=.12+.75*ruido(w,h,2.6,4.5,seed+33)-.25*(np.roll(g,-2,0)<g)+.3*(np.roll(g,2,0)<g);v=tinta(t,P_MATO[1:7],.25);o[g]=v[g]
     return o
 def arvore(L,h,seed,p=P_COPA,tr=P_TRONCO,r0=11):
     """árvore adulta do bosque: tronco com raízes e copa larga nas cores da folha original"""
@@ -98,7 +98,7 @@ def bosque1():
     m=vazio(1500,56);cola(m,moitas(1500,56,31,P_COPA2,'6aa862',.42,13),0,0);c.camada('moitas1',m,.30,-50)
     m=fileira(1900,300,41,'2f6a4c',.36,6,(17,25),topo=186);cola(m,moitas(1900,60,45,P_COPA2,'2f6a4c',.22,14),0,246);c.camada('perto',m,.52,-292)
     c.chao,_=chao(LARG,CHAO,641,P_TERRA,pal('13302f 184641 1b5921 1f6b25 2c7f2a 439c23 5cae2e 7ac131'),tipo='terra',centro=86,meia=34,solta=18,tufos=.7)
-    corte(c.chao,172,pal('1e1428 31203a 432334 5f3433 713446 8a5a40'),'101c1e',66)
+    corte(c.chao,170,pal('1e1428 31203a 432334 5f3433 713446 8a5a40'),'101c1e',66)
     for x,al,s in ((500,250,9),(1330,190,10)): # riacho na beira do caminho
         l=lago(al*2,24,s,pal('0d2b4a 12456a 1d6684 2f8f98 5fbfa6 b8ecc0'));cola(c.plano,l,x-al+MARGEM,HOR-19)
     p=c.poe
@@ -133,7 +133,7 @@ def bosque2():
     m=fileira(1900,300,141,'16384a',.36,6,(18,27),P_TRONCO_S,P_AZUL,186);cola(m,moitas(1900,60,145,P_AZUL,'16384a',.25,14),0,246);c.camada('perto',m,.52,-292)
     MT=pal('0f2632 13363c 17483f 1b5c42 2a7648 4a9450 78b45c b4d878')
     c.chao,_=chao(LARG,CHAO,741,pal('2b2433 3a2f3a 4a3b40 5c4a46 72604f 8a765a a28e68 bba87a'),MT,tipo='terra',centro=84,meia=32,solta=22,poucas=.34,tufos=.7)
-    corte(c.chao,172,pal('17142a 231c38 33263f 47334a 5e4452 705660'),'0a141c',76)
+    corte(c.chao,170,pal('17142a 231c38 33263f 47334a 5e4452 705660'),'0a141c',76)
     cola(c.plano,lago(460,26,19,pal('0b2038 0f3550 185470 2a8090 5fc0b0 c8f8d8')),1010+MARGEM,HOR-21)
     T2=pal('17142a 281c38 3b2742 523547 6b4650 855a56 a2755f c0946c dbb67e');CP2=pal('10152e 15223a 14343e 17483f 1b5c42 24704a 3a8a4e 5fa858 8cc468 b8dc7c');p=c.poe;az=lambda s:cogumelo(s,'14506a 1f86a0 45c4c8 a8f8e0')
     p(arvore(130,140,211,CP2,T2,10),285,6);p(peca('ruina35'),370,8);p(az(1.1),426,10);p(az(.8),444,11);p(samambaia(50,30,23,MT[2:]),470,9)

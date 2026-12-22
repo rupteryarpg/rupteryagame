@@ -50,7 +50,7 @@ def nerethis1():
     for x,k in ((420,'fly_Ruins_grass_shadow3'),(1330,'fly_Ruins_grass_shadow1')): base(m,nevoa(troca(peca(k),AZUL,0,.8),'142a38',.4),x,132,True)
     c.camada('perto',m,.55,-140)
     c.chao,_=chao(LARG,CHAO,241,P_LAJE,P_MUSGO,tam=15,centro=82,meia=52,solta=15,mistura=P_TERRA,poucas=.30,var=.75,gasto=.4)
-    corte(c.chao,172,P_ROCHA[:6],'06080f',26)
+    corte(c.chao,170,P_ROCHA[:6],'06080f',26)
     cola(c.plano,lago(420,26,25,P_AGUA),500+MARGEM,HOR-20);base(c.plano,barco(),640+MARGEM,HOR-2)
     p=c.poe
     p(estalagmite(150,170,11,P_ROCHA),-80,6);p(estalagmite(90,80,12,P_ROCHA),30,8);p(peca('dead_Dead_tree_shadow1_1'),130,6)
@@ -85,17 +85,18 @@ def nerethis2():
     for x in (300,1010,1500): base(m,nevoa(estalagmite(130,120,x,P_ROCHA),'142a38',.35),x,142,True)
     c.camada('perto',m,.55,-138)
     c.chao,_=chao(LARG,CHAO,341,P_LAJE,P_TERRA,tam=16,centro=80,meia=46,solta=20,mistura=P_MUSGO,poucas=.34,var=.75,gasto=.5)
-    corte(c.chao,172,P_ROCHA[:6],'06080f',36)
-    cola(c.plano,lago(360,26,45,P_AGUA),1180+MARGEM,HOR-20)
+    corte(c.chao,170,P_ROCHA[:6],'06080f',36)
+    # marco: a cripta que afundou no rio
+    cr=encurta(peca('crypt'),108,160)[:112];cr=troca(cr,AZUL,0,.86);base(c.plano,cr,1345+MARGEM,HOR-8);cola(c.plano,lago(420,22,45,P_AGUA),1140+MARGEM,HOR-16)
     p=c.poe
     p(peca('curse_Tentacle_plant_shadow1_1'),270,7);p(peca('lamp'),350,6);p(estalagmite(130,150,21,P_ROCHA),440,6);p(peca('curse_Bones_shadow1_2'),516,9)
     # a serpente do rio, só ossos; o dragão de pedra; o rei soterrado
     p(troca(peca('oceano12'),P_OSSO),600,8);p(troca(peca('fly_Rock_grass_shadow2'),AZUL,0,.8),682,8);p(peca('dead_Dead_tree_shadow1_1'),750,6)
     p(peca('brazier'),826,11);p(troca(peca('ctDragon'),AZUL,.02,.9),900,8);p(peca('brazier'),974,11)
     p(troca(peca('fly_Ruins_grass_shadow1'),AZUL,0,.9),1070,6);p(peca('curse_Tentacle_plant_shadow1_3'),1130,8)
-    for x in (1190,1345,1510): p(peca('pier'),x,6)
-    p(peca('light'),1260,9);p(peca('curse_Spike_plant_shadow1_2'),1428,8)
-    p(peca('dusk_dead_Lich_shadow1'),1640,12);p(peca('candles'),1556,11);p(peca('candles'),1722,11)
+    for x in (1190,1500): p(peca('pier'),x,6)
+    p(peca('light'),1260,9);p(peca('curse_Tentacle_plant_shadow1_3'),1452,8)
+    p(rocha(silhueta(196,82,lambda u:math.sin(math.pi*u)**.6*(.78+.2*math.sin(u*9)),5,6,20),65,P_ROCHA,22,desce=.5),1640,8);p(peca('dusk_dead_Lich_shadow1'),1640,12);p(peca('candles'),1556,11);p(peca('candles'),1722,11)
     p(estalagmite(110,120,23,P_ROCHA),1790,6);p(peca('lamp'),1862,6)
     c.fecha(capim(LARG,14,312,P_MUSGO,.5,(3,8)))
     c.rodape=rodape(1700,371,pal('06080f 0c121a 131e27 1d2f36 2c4649'),dens=.7)

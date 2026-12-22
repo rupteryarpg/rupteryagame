@@ -13,3 +13,29 @@
 - Coisas "micro" perto do personagem.
 
 ## Proposto (esperando aprovação)
+
+### Método dos cenários de lado (22/12/2026). Revisado pelo coordenador; o dono ainda não aprovou
+- **Onde fica.** Pincéis em `src/web/arte/lateral/pincel.py`, montagem e entradas em `cena.py`, um script por mapa (`cursed.py`, `altheon.py`, `nerethis.py`, `bosque.py`, `vorgath.py`). O jogo desenha por `src/web/lateral-cenas.js`; a arte sai em `src/web/lateral-arte-<mapa>.js`.
+- **Rodar.** `python3 cursed.py cursed2` faz só a prévia (`work/mapas/p-*.png` e `q-*.png`); `python3 cursed.py` desenha tudo e grava o arquivo do jogo. Bosque leva uns 90 s, os outros poucos segundos. No console do jogo, `Lateral.trocaCena('cursed1')` troca a cena da faixa.
+- **Medidas.** Trecho de 2048 px mais 144 de cada lado. Em tela deitada só aparecem 116 px acima do horizonte: marco com mais de ~120 px perde o topo. Corte linhas do miolo do prédio (`encurta`) ou enterre o pé. Em tela em pé aparecem ~240 px e o corte da terra embaixo do chão (`corte`).
+- **Ordem das camadas.** Céu .03 · nuvens .05–.08 · longe .10 · meio .24 · perto .50 · chão e plano 1 · bocas de caverna por cima do herói · capim do rodapé 1,2 · copa ou estalactite no alto 1,15. Entre meio e perto, uma `bruma`. Cada camada mais funda puxa mais para a cor do ar (`nevoa`: .7, .55, .4, .25).
+- **Respiro.** Árvore de fundo em grupos com clareira entre eles; se o céu some atrás da mata, tire árvores.
+- **Rocha** (`rocha`): pedras de tamanhos misturados, luz de cima e da esquerda, manchas grandes de sombra e pé escuro. Sem essas manchas vira muro. **Casca de tronco**: fios compridos; ruído quadrado vira xadrez de tile (recusado na revisão). **Musgo**: borda entortada com `quebra`.
+- **Pontas do trecho.** O herói pisa até x=2047: rocha que fecha o caminho só depois disso. `entrada(c,1,...)` faz a boca, `fechada=` faz a encosta sem passagem.
+- **Objeto visto de cima** (rei soterrado, estátua) flutua de lado: ponha um monte de pedra atrás ou no pé.
+- **Nada de lava ou água sob o herói** nas entradas; dentro da caverna, só brilho de brasa no fundo ou água além da última casa.
+
+### Mapas propostos (marcos, entrada e luz)
+| Mapa | Luz e paleta | Marcos | Passagem do trecho 1 para o 2 |
+| --- | --- | --- | --- |
+| Cursed | 1: crepúsculo roxo e carmim, lua. 2: noite azul-petróleo | portão de ferro, mausoléu com anjos, fonte · lago com lua, árvore morta gigante, rei soterrado | caverna de pedra roxa |
+| Altheon | 1: manhã azul. 2: tarde lilás e pêssego | árvore do cristal, templo azul e ouro · árvore rosa, dragão, templo com trepadeira | escadaria e arco de mármore partidos |
+| Nerethis | gruta quase preta, rio ciano atrás, rocha malva | barca, templo e anjos · serpente de osso, dragão de pedra, cripta no rio, rei soterrado | gruta alagada |
+| Bosque | 1: verde-limão com feixes de luz. 2: verde-azulado com cogumelos azuis | troncos gigantes, ídolo de pedra · árvore oca, árvore sobre a ruína | descida entre raízes gigantes |
+| Vorgath | laranja e carmim, montanhas do pacote | portão partido · queda de lava, vulcão, lago de lava, esqueleto colossal | garganta com brasa no fundo |
+
+### Para um mapa novo
+1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
+2. Copie o script do mapa mais parecido, troque paletas, céu e o que está em pé; escolha 3 marcos e uma entrada própria. Não repita a árvore, a lua ou a entrada de outro mapa.
+3. Prévia, crítica ao lado de ref1 e ref2, correção. Depois jogo rodando em 1280×720, 844×390 e 390×844, começo, meio e fim.
+4. Inclua `lateral-arte-<mapa>.js` em `game.js`, o `LATERAL_<MAPA>` em `lateral-cenas.js` e a chave `cena` em `ZONAS`.

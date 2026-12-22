@@ -68,8 +68,7 @@ def bruma(w,h,seed,cor,cheia=.5):
     n=fbm(w,h,130,9,seed,3,True);y=np.arange(h)[:,None]/h;t=n+np.sin(np.pi*y)*.42-.62+cheia*.3;o=vazio(w,h);m=t+(bay(h,w)-.5)*.10>.12;o[m,:3]=pal(cor)[0];o[m,3]=255;return o
 def rodape(w,seed,p,h=48,dens=1.5,extra=None):
     """primeiro plano escuro na beira de baixo: capim alto em silhueta, com respiros"""
-    o=vazio(w,h);y=h-19+(linha(w,60,seed,3,True)-.5)*12;yy=np.arange(h)[:,None];m=yy>=y;o[m,:3]=p[0];o[m,3]=255
-    cola(o,capim(w,h-14,seed+1,p,dens,(7,h-16),.7,70),0,0)
+    o=vazio(w,h);cola(o,capim(w,h-10,seed+1,p,dens,(7,h-18),.7,70),0,0)
     r=random.Random(seed)
     for e in (extra or []): base(o,e[0],e[1],h+e[2],True)
     return o
@@ -200,4 +199,7 @@ def roda(mapa,cenas,nota):
     """python3 <mapa>.py [cena...]: com nomes, só desenha a prévia dessas; sem nomes, desenha tudo e grava o arquivo do jogo"""
     import sys
     q=sys.argv[1:];C=[f() for f in cenas if not q or f.__name__ in q];ver(C)
-    if not q:exporta(mapa,C,{},nota)
+    if not q:
+        exporta(mapa,C,{},nota);P='/home/claude/work/mapas/'
+        if os.path.exists(P+'regua.png'): # folha de contato: os dois trechos inteiros, com herói e monstros
+            G=gente();L=[(G[(i*2)%3 if i%2==0 else 3+i%3],60+i*180,(75,40,120,100,152)[i%5]) for i in range(12)];T=[c.tira(L) for c in C];grava(np.concatenate([T[0],np.zeros((8,2308,4),np.uint8)+255,T[1]],0),P+'contato-'+mapa+'.png')

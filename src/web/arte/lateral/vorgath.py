@@ -88,7 +88,7 @@ def vorgath1():
     for x,w,h,s in ((90,170,96,1),(520,230,120,2),(980,150,80,3),(1300,260,112,4),(1700,140,90,5)): base(m,nevoa(agulha(w,h,s*11),'7a2414',.42),x,126,True)
     m1=np.arange(130)[:,None]>=112+(linha(1900,120,8,3,True)-.5)*30;cola(m,nevoa(rocha(m1,9,P_ROCHA,16,musgo=P_CROSTA[2:6],contorno=False),'7a2414',.38),0,0);c.camada('picos',m,.46,-118)
     c.chao,_=chao(LARG,CHAO,841,P_LAJE,pal('17090c 260c10 3a1016 52151a 6e1b1c 8a2520 a83826'),tam=21,centro=84,meia=46,solta=17,mistura=pal('170f10 251718 351f1e 482926 5e352e 78463a 94604c'),var=.8,gasto=.45,tufos=.45)
-    corte(c.chao,172,P_ROCHA[:6],'0c080a',86);rachas(c,3,16)
+    corte(c.chao,170,P_ROCHA[:6],'0c080a',86);rachas(c,3,16)
     p=c.poe
     p(pico(200,200,31,n=5),-70,8);p(t(15,3,2),70,8);p(coluna(118,3),150,8);p(t(9,8),205,9);p(t(10,8,2),250,8);p(coluna(74,4),318,9)
     p(t(15,4,2,2),400,7);p(vela(),452,9);p(pico(150,96,32),540,8);p(arv_d(),640,8);p(coluna(124,5),710,8)
@@ -130,7 +130,7 @@ def vorgath2():
     for x,w,h,s in ((200,150,84,1),(760,190,104,2),(1180,130,70,3),(1560,220,110,4)): base(m,nevoa(agulha(w,h,s*13+4),'6a2014',.36),x,136,True)
     m1=np.arange(140)[:,None]>=126+(linha(1900,120,18,3,True)-.5)*32;cola(m,nevoa(rocha(m1,19,P_ROCHA,16,musgo=P_CROSTA[2:6],contorno=False),'6a2014',.32),0,0);c.camada('picos',m,.50,-126)
     c.chao,_=chao(LARG,CHAO,941,pal('120e11 1b161a 261f23 32292d 3f3437 4e4141 60504c 78655e'),pal('17090c 260c10 3e1016 5a1518 7a1e1c 9a2e1e b84824'),tam=24,centro=82,meia=40,solta=22,mistura=pal('170f10 251718 351f1e 482926 5e352e 78463a 94604c'),poucas=.30,var=.9,gasto=.5,tufos=.5)
-    corte(c.chao,172,P_ROCHA[:6],'0c080a',96);rachas(c,7,46)
+    corte(c.chao,170,P_ROCHA[:6],'0c080a',96);rachas(c,7,46)
     for x,al in ((560,210),(1500,230)): cola(c.plano,rio_lava(al*2,26,x),x-al+MARGEM,HOR-21)
     # queda de lava saindo do penhasco
     Q=queda(26,82,3);W,H=300,170;pts=[(0,170),(8,140),(30,120),(44,84),(62,92),(80,40),(96,8),(118,-20),(140,30),(160,44),(182,2),(204,-20),(226,40),(240,70),(262,76),(276,120),(296,146),(300,170)]
