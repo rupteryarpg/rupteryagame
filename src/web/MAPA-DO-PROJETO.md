@@ -323,6 +323,8 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 Aplique [servidor/dev-item.sql](servidor/dev-item.sql) no banco após as migrações de joias e lotes. A operação `dev_item` de `rp_jogo` confere a sessão, a classe ativa e as duas contas de teste de `dev_nivel`. Cada uma só pode receber na própria mochila. A operação calcula o espaço para o lote inteiro, usa `guardar` para sortear os encaixes e retorna a revisão salva. Os itens entram na economia como os demais. [servidor/desfazer-dev-item.sql](servidor/desfazer-dev-item.sql) desliga a operação e preserva os itens já entregues. O deploy da Vercel não executa a migração.
 
 
+- Nas prévias, a conta de teste do dono também é DEV: `OWNER_TESTE` em [dev-menu.js](dev-menu.js) e [dev-teste.sql](servidor/dev-teste.sql), que só entra no banco de teste.
+
 ### Editor F2 e persistência
 
 [editor.html](editor.html) contém o quadro do editor. [editor.js](editor.js) controla a edição. [editor-mount.js](editor-mount.js) conecta o jogo ao quadro por `RPMaps` e `RPKit`.

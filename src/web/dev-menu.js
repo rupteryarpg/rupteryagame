@@ -5,6 +5,8 @@
 // que aplica e devolve a vida. Os itens da mochila passam pelo servidor, ao contrário desses monstros.
 const DevMenu=(()=>{
  const OWNER=['5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7','51c7230e42e839556c553b91dc32ed91a1605d490dcc4c0613680c47c6930c93']
+ // Conta do dono no banco de teste (prévias): só vale fora do endereço oficial. No servidor, servidor/dev-teste.sql.
+ const OWNER_TESTE=['c1484623c947a560828bf6a02f9e07a9e3ad566471cc7ff9a23f86a06c8770be']
  const DIST=4,GRADES=['Normal','Branco','Azul','Vermelho','Premier']
  let allowed=false,checked=null,btn=null,win=null,grade=0,count=1,protect=true,serial=0,query=''
  const spawned=[]
@@ -18,7 +20,7 @@ const DevMenu=(()=>{
   if(id===checked)return
   checked=id
   let ok=false
-  try{ok=!!id&&!!crypto.subtle&&OWNER.includes(await hash(id))}catch{}
+  try{ok=!!id&&!!crypto.subtle&&(window.RPBanco?.producao===false?[...OWNER,...OWNER_TESTE]:OWNER).includes(await hash(id))}catch{}
   if(checked!==id)return
   allowed=ok
   if(btn)btn.hidden=!ok
