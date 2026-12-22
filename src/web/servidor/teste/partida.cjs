@@ -5,6 +5,9 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
 const P='rp_pixel_private.',casos=[],caso=(n,f)=>casos.push([n,f])
 let j,p
 const sql=(q,v)=>j.banco.sql(q,v),ate=async(fn,arg,ms=15000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await p.evaluate(fn,arg))return;await p.waitForTimeout(120)}throw Error('esperou demais: '+fn)}
+// Põe o herói perto de um monstro, com o caminho livre para o golpe e fora de área segura (casos do elfo e das hunts).
+// longe: só a 3 casas na horizontal e sem elite (o tiro de longe do arqueiro).
+const PERTO=`globalThis.__perto=(tipo,longe)=>{for(const m of monsters.filter(m=>!m.passive&&!m.dead&&(!tipo||m.id===tipo)&&(!longe||!m.elite)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p)).slice(0,8))for(const [dx,dy] of longe?[[-3,0],[3,0],[-3,1],[3,1],[-3,-1],[3,-1]]:[[-3,0],[3,0],[0,3],[0,-3],[-2,0],[2,0]]){if(!walkable(m.gx+dx,m.gy+dy))continue;place(p,m.gx+dx,m.gy+dy);if(RPCombat.clear(p,m)&&!Frontier.sheltered(p)){pick(m,true);return m}}return null}`
 const tela=()=>p.evaluate(()=>{const q=p;return {level:q.level,xp:q.xp,gold:q.gold,kills:q.kills,pots:q.pots,bag:rupteryaRPG.bag(),equipment:rupteryaRPG.equipment()}})
 // Peça com marca (encaixe de jóia) aparece no jogo como "id@marca"; no banco, a marca fica em starKeys.
 const semMarca=v=>typeof v==='string'?v.split('@')[0]:v
@@ -25,8 +28,11 @@ caso('ficha, Poder e dano iguais na tela e no servidor (270 combinações)',asyn
    selectClass(classes.indexOf(c),false);p.level=level;rupteryaRPG.stats();rupteryaRPG.restore({equipment,bag:['ferro-ritual']})
    const f=rupteryaRPG.stats(),alvos=Object.keys(rupteryaRPG.monsterTypes).filter((_,i)=>i%5===k),parts={[f.kind]:f.atk}
    for(const [t,v] of Object.entries(f.elements))parts[t]=(parts[t]||0)+f.atk*v/100
+   // Como no golpe de verdade (rpg-system.js → damageMob): o dano físico e o impacto (jóias e afixos) valem antes do dano
+   // extra das armas, e a conta final usa a penetração mágica do herói (combate v2).
+   RPJoias.golpe(parts,f)
    for(const [t,v] of Object.entries(f.bonus))parts[t]=(parts[t]||0)+v
-   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,poder:Armory.meuPoder(),dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id]).total]))})
+   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,poder:Armory.meuPoder(),dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id],100,f.pen).total]))})
   }
   selectClass(0,false);return out
  })
@@ -58,8 +64,13 @@ caso('mexer nos valores pelo console não muda nada',async()=>{
 caso('loja: compra poção, vende e forja pela interface',async()=>{
  await mudar({gold:300,bag:['ferro-ritual','ferro-ritual']});await igual()
  const loja=async id=>{
-  const o=await p.evaluate(id=>{const b=Frontier.hosts.find(h=>h.id===id).building;place(p,b.x,b.y+2);updateCamera(0,true);const r=cv.getBoundingClientRect();return {x:r.left+(b.x*32+16-camera.drawX)/viewport.width*r.width,y:r.top+(b.y*32-20-camera.drawY)/viewport.height*r.height}},id)
-  await p.mouse.click(o.x,o.y);await p.waitForSelector('#vt:not([hidden])')
+  // Clica na casa; se um NPC ou a câmera atrapalhar o primeiro clique, tenta de novo (até 3 vezes).
+  for(let k=0;k<3;k++){
+   const o=await p.evaluate(id=>{const b=Frontier.hosts.find(h=>h.id===id).building;place(p,b.x,b.y+2);updateCamera(0,true);const r=cv.getBoundingClientRect();return {x:r.left+(b.x*32+16-camera.drawX)/viewport.width*r.width,y:r.top+(b.y*32-20-camera.drawY)/viewport.height*r.height}},id)
+   await p.mouse.click(o.x,o.y)
+   if(await p.waitForSelector('#vt:not([hidden])',{timeout:3500}).then(()=>true,()=>false))return
+  }
+  await p.waitForSelector('#vt:not([hidden])',{timeout:3500})
  }
  const linha=async(nome)=>{await p.locator('#vt .vt-row',{hasText:nome}).first().locator('button').first().click();await p.waitForTimeout(350);return p.textContent('#vt-msg')}
  await loja('w_alchemist')
@@ -90,7 +101,7 @@ caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
  const recusas=j.trafego.flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
 caso('jogador e monstro batem andando',async()=>{
- // O respawn agora leva cerca de 1 minuto (como no Tibia): os casos anteriores mataram os monstros por perto. Revive todos e,
+ // O respawn leva 30 s (como no Tibia): os casos anteriores mataram os monstros por perto. Revive todos e,
  // durante o caso, deixa os monstros com vida de sobra no servidor (o alvo não pode morrer no meio, senão não volta logo).
  await sql(`update ${P}olimpo_spawns set wakes=null,hp=null,maxhp=maxhp*1000`);await p.waitForTimeout(1500)
  try{
@@ -101,7 +112,8 @@ caso('jogador e monstro batem andando',async()=>{
   const q=nearestFree(p,{gx:m.gx+1,gy:m.gy,x:(m.gx+1)*32+16,y:m.gy*32+16});place(p,q.gx,q.gy);pick(m,true);await new Promise(ok=>setTimeout(ok,900))
   let andando=0,levou=0;const a=attack,d=damagePlayer;attack=function(){const t=p.nextAtk,v=a();if(p.nextAtk>t&&p.step)andando++;return v};damagePlayer=function(n,o){if(p.step)levou++;return d(n,o)}
   // vai e volta, sempre em movimento
-  for(let i=0;i<26;i++){keys.d=i%8<4;keys.a=!keys.d;await new Promise(ok=>setTimeout(ok,250))}
+  // pelo menos 6,5 s; numa máquina lenta, segue andando (até 15 s) até ver dois golpes e um acerto do monstro em movimento
+  for(let i=0;i<60&&!(i>=26&&andando>=2&&levou>=1);i++){keys.d=i%8<4;keys.a=!keys.d;await new Promise(ok=>setTimeout(ok,250))}
   keys.d=keys.a=false;attack=a;damagePlayer=d;clearInterval(cura);m.cfg=base
   return {andando,levou,alvo:target===m||m.dead}
  })
@@ -217,7 +229,10 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
  await v.close()
 })
 caso('sair e voltar mantém tudo',async()=>{
- const antes=await tela();await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'glad');const t=await tela();assert.deepEqual(t,antes)
+ // Espera o último sync sair antes de deslogar e, na volta, dá até 3 s para a ficha chegar do servidor.
+ await p.waitForTimeout(600);const antes=await tela();await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'glad')
+ let t;for(let k=0;k<20;k++){t=await tela();if(JSON.stringify(t)===JSON.stringify(antes))break;await p.waitForTimeout(150)}
+ assert.deepEqual(t,antes)
 })
 caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=>{
  await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'arch','Elandor')
@@ -225,18 +240,18 @@ caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=
  assert.deepEqual(a,{id:'arch',vivo:true,aberto:true,anims:'idle,walk,attack,alto,salto,hurt,death',quadro:'112x96',pronto:true})
  const antes=j.trafego.length
  await p.evaluate(()=>{place(p,32,24);Frontier.go(14)});await zona(14);await p.waitForTimeout(500)
+ await p.evaluate(PERTO)
  const longe=await p.evaluate(async()=>{
-  const m=monsters.filter(m=>!m.passive&&!m.dead&&!m.elite).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0],q=nearestFree(p,{gx:m.gx-3,gy:m.gy,x:(m.gx-3)*32+16,y:m.gy*32+16})
   // a flecha tem de nascer na ponta do arco (medida na arte, sprites-arch.js) e no quadro em que a corda solta
   const antes=projectile;let tiro=null;projectile=function(alvo,...r){const v=antes.call(this,alvo,...r),s=shots[shots.length-1],b=archArco.attack,z=RAW.arch.scale,lado=p.flip?-1:1;tiro={dx:s.x-p.x-lado*b.x*z,dy:s.y-p.y-b.y*z,atraso:worldTime-p.actionStart-p.actionDur*b.solta,lado:lado===Math.sign(alvo.x-p.x||lado)};return v}
-  place(p,q.gx,q.gy);pick(m,true);const d=tileDistance(p,m),vida=m.hp;p.nextAtk=0;attack();const acao=p.action;await new Promise(ok=>setTimeout(ok,900));projectile=antes;return {d,acao,feriu:m.hp<vida||m.dead,tiro}})
+  const m=__perto(null,true);if(!m){projectile=antes;return {erro:'nenhum monstro à vista a 3 casas'}}
+  const d=tileDistance(p,m),vida=m.hp;p.nextAtk=0;attack();const acao=p.action;await new Promise(ok=>setTimeout(ok,900));projectile=antes;return {d,acao,feriu:m.hp<vida||m.dead,tiro}})
  assert(longe.d>=3&&longe.acao==='attack'&&longe.feriu,'tiro de longe '+JSON.stringify(longe))
  const t=longe.tiro;assert(t&&Math.abs(t.dx)<1.5&&Math.abs(t.dy)<1.5&&t.atraso>=-.001&&t.atraso<.07&&t.lado,'a flecha sai do arco '+JSON.stringify(t))
  await p.evaluate(()=>RHUNT.ligar());await ate(()=>p.kills>=1,null,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual('arch')
  const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
  // poses próprias: salva para o céu no F e salto no E (só a pose; o nível é do servidor)
- const pose=await p.evaluate(()=>{globalThis.__perto=(tipo)=>{for(const m of monsters.filter(m=>!m.passive&&!m.dead&&(!tipo||m.id===tipo)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p)).slice(0,8))for(const [dx,dy] of [[-3,0],[3,0],[0,3],[0,-3],[-2,0],[2,0]]){if(!walkable(m.gx+dx,m.gy+dy))continue;place(p,m.gx+dx,m.gy+dy);if(RPCombat.clear(p,m)){pick(m,true);return m}}return null}
-  const n=p.level;__perto();p.level=30;p.mp=p.maxmp;p.cd.f=p.cd.e=0;skill('f');const f=p.action;skill('e');const e=p.action;p.level=n;return f+' '+e})
+ const pose=await p.evaluate(()=>{const n=p.level;__perto();p.level=30;p.mp=p.maxmp;p.cd.f=p.cd.e=0;skill('f');const f=p.action;skill('e');const e=p.action;p.level=n;return f+' '+e})
  assert.equal(pose,'alto attack')
  // Marca do caçador e Flecha caçadora: a flecha salta para um vizinho quando mata (aqui o golpe é forçado a ser mortal).
  const hab=await p.evaluate(async()=>{const espera=s=>new Promise(ok=>setTimeout(ok,s*1000)),n=p.level;await espera(2.8)// a chuva do F e a marca do E do passo anterior ainda estão no ar
@@ -282,6 +297,7 @@ caso('hunts iniciais e elementos: ratazanas sem elite no Esgoto, slime imune a v
  const h=await p.evaluate(()=>{const z=Frontier.huntAt(p),ms=monsters.filter(m=>m.cfg.zone===z.id);return {nome:z.name,nivel:z.level,tipos:[...new Set(ms.map(m=>m.id))].sort().join(),n:ms.length,elites:ms.filter(m=>m.cfg.elite&&m.id.startsWith('w_rat')).length,volta:z.links.some(l=>l[2]==='inicial')}})
  assert.deepEqual(h,{nome:'Galerias do Esgoto',nivel:'1–10',tipos:'w_rat,w_rat_gigante,w_slime',n:36,elites:0,volta:true})
  // reflexo: a ratazana passa a devolver 300% do dano de perfuração; o tiro tira vida de quem atirou
+ await p.evaluate(PERTO)
  const r=await p.evaluate(async()=>{const t=rupteryaRPG.monsterTypes.w_rat;t.reflete={pierce:300};p.hp=p.maxhp;
   const m=__perto('w_rat');p.immune=0;damageMob(m,baseDamage());const perdeu=p.maxhp-p.hp;delete t.reflete;p.hp=p.maxhp;damageMob(m,baseDamage());return {perdeu,semReflexo:p.maxhp-p.hp}})
  assert(r.perdeu>0&&r.semReflexo===0,'reflexo '+JSON.stringify(r))

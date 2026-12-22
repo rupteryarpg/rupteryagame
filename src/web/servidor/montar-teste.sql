@@ -1,7 +1,7 @@
 -- Monta o banco de TESTE (projeto Supabase rupteryagame-teste) com a mesma estrutura da produção, sem dados de ninguém.
 -- Nunca rode isto na produção. O banco de teste baixa os arquivos do próprio repositório (público) no commit indicado
 -- e roda na mesma ordem de servidor/teste/banco.cjs: retrato da estrutura, vagas de criatura, migrações, catálogo,
--- combate v2, afixos, dev_item, relatos e trancar.
+-- combate v2, afixos, graus de forja com afixo, dev_item, relatos e trancar.
 --   1. Rode este arquivo inteiro uma vez (cria o esquema `montagem`, só do dono).
 --   2. select montagem.montar('<commit>');            -- banco novo, do zero
 --      select montagem.rodar('<arquivo>.sql','<commit>');  -- depois, para aplicar só uma migração nova
@@ -74,7 +74,7 @@ begin
   perform montagem.vagas(ref,true);
   perform montagem.vagas_antigas();
   perform montagem.rodar('catalogo.sql',ref);   -- as migrações antigas regravam dados; o catálogo é a palavra final
-  foreach f in array array['combate-v2','afixos','dev-item','relatos'] loop perform montagem.rodar(f||'.sql',ref); end loop;
+  foreach f in array array['combate-v2','afixos','catalogo-forja-afixos','dev-item','relatos'] loop perform montagem.rodar(f||'.sql',ref); end loop;
   perform montagem.rodar('trancar.sql',ref);
   return 'montado em '||ref;
 end $$;
