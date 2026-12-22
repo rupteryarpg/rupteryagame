@@ -86,7 +86,29 @@ caso('abate paga XP, ouro e nível uma vez',async()=>{
  assert.equal(p.xp,41);assert(p.ouro>=2&&p.ouro<=5,'ouro '+p.ouro);assert.equal(r.heroi.xp,41);assert.equal(r.heroi.kills,1);assert.equal(r.heroi.level,1)
  const r2=await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});assert.equal(r2.premios.length,0);assert.equal((await heroi(u,'glad')).kills,1)
  const k=alvo('w_rat_gigante');await ir(u,k);const r4=(await abater(u,k)).r;assert.equal(r4.premios[0].serie,2);assert.equal(r4.premios[0].xp,115)
- assert.equal(r4.premios[0].niveis,1);assert.equal(r4.heroi.level,2);assert.equal(r4.heroi.pots,5);assert.equal(r4.ficha.atk,25)
+ assert.equal(r4.premios[0].niveis,1);assert.equal(r4.heroi.level,2);assert.equal(r4.heroi.pots,5);assert.equal(r4.ficha.atk,24)// Knight é tanque: +2,2 de ataque por nível (combate-v2.sql)
+})
+caso('combate v2: papéis, tipo da magia, penetração, afixos e Poder com os itens',async()=>{
+ const n=await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'mage','{"level":11,"equipment":{},"bag":[]}'::jsonb) m,
+   ${P}fazer_ficha(gen_random_uuid(),'dwarf','{"level":11,"equipment":{},"bag":[]}'::jsonb) d,
+   ${P}fazer_ficha(gen_random_uuid(),'viking','{"level":11,"equipment":{},"bag":[]}'::jsonb) v`)
+ const {m,d,v}=n[0],h=Object.fromEntries((await b.sql(`select id,dano,hp,mp,def,mdef from ${P}cat_herois where id in('mage','dwarf','viking')`)).map(x=>[x.id,x]))
+ // Arcanista: dano mágico, cresce 3,6 de ataque e 0,8 de def. mágica por nível, bate com mágico e ignora 25% da def. mágica
+ assert.equal(m.papel,'magico');assert.equal(m.kind,'magic');assert.equal(m.pen,25);assert.equal(Number(m.atk),h.mage.dano+36);assert.equal(Number(m.mp),h.mage.mp+150)
+ // Anão: tanque, mais vida e defesa; Viking: dano físico, +5% de crítico
+ assert.equal(d.papel,'tanque');assert.equal(Number(d.hp),h.dwarf.hp+140);assert.equal(Number(d.def),h.dwarf.def+6);assert.equal(v.papel,'fisico');assert.equal(Number(v.crit),5)
+ // Penetração: o mesmo golpe mágico tira mais de um monstro com def. mágica
+ const g=await b.sql(`select ${P}forca('{"atk":100,"poder":1,"kind":"magic","pen":25}'::jsonb,c) com,${P}forca('{"atk":100,"poder":1,"kind":"magic"}'::jsonb,c) sem from ${P}cat_criaturas c where c.mdef>0 limit 1`)
+ assert(Number(g[0].com)>Number(g[0].sem),'penetração aumenta o golpe mágico')
+ // Afixos: peça rara ganhou linhas a mais (com a marca) e a forja dela também; rodar de novo não soma outra vez
+ const antes=(await b.sql(`select atributos a from ${P}cat_itens where id='vara-de-fogo-vivo'`))[0].a
+ assert.equal(Number(antes.afixos),1);assert(Object.keys(antes).length>=5,'raro com duas linhas a mais')
+ assert.equal(Number((await b.sql(`select atributos a from ${P}cat_itens where id='vara-de-fogo-vivo~3'`))[0].a.afixos),1)
+ await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','afixos.sql'),'utf8'))
+ assert.deepEqual((await b.sql(`select atributos a from ${P}cat_itens where id='vara-de-fogo-vivo'`))[0].a,antes)
+ // Poder conta o dano extra de elemento e a resistência dos itens
+ const p=await b.sql(`select ${P}poder('{"atk":10,"def":0,"mdef":0,"hp":0,"mp":0}'::jsonb) a,${P}poder('{"atk":10,"def":0,"mdef":0,"hp":0,"mp":0,"bonus":{"fire":5},"resist_itens":3}'::jsonb) b`)
+ assert.equal(p[0].b-p[0].a,5*8+3*10)
 })
 caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
  const u=await entrar('glad',{kills:4,bag:[]}),c=alvo('liz');await ir(u,c);let {r}=await abater(u,c);assert(r.premios[0].itens.includes('ferro-ritual'));assert(r.heroi.bag.includes('ferro-ritual'))
@@ -542,10 +564,11 @@ caso('PvP: golpe básico e habilidades acertam jogadores; habilidade tem recarga
  const c=alvo('w_gargoyle'),x=await entrar('glad',{level:160}),y=await entrar('glad',{level:160})
  await ir(x,c);await ir(y,c);y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
  for(const u of [x,y])await u.jogo('team',{team:'red',hunt:true})
- let r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.damage,15);assert.equal(r.hit.tecla,null)
+ // PvP pelo papel (combate-v2.sql): Knight é tanque, bate 13 e tira 4 do golpe de outro tanque.
+ let r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.damage,9);assert.equal(r.hit.tecla,null)
  await falha(x.jogo('hit',{target:y.id}),/cooldown/)
  const forca=Number((await b.sql(`select por_alvo from ${P}cat_habilidades where heroi='glad' and tecla='f'`))[0].por_alvo)
- r=await x.jogo('hit',{target:y.id,tecla:'f'});assert.equal(r.hit.tecla,'f');assert.equal(r.hit.damage,Math.round(16*Math.min(2.5,Math.max(1,forca)))-1,'habilidade não espera o golpe básico')
+ r=await x.jogo('hit',{target:y.id,tecla:'f'});assert.equal(r.hit.tecla,'f');assert.equal(r.hit.damage,Math.round(13*Math.min(2.5,Math.max(1,forca)))-4,'habilidade não espera o golpe básico')
  await falha(x.jogo('hit',{target:y.id,tecla:'f'}),/cooldown/)
  await falha(x.jogo('hit',{target:y.id,tecla:'z'}),/invalid_skill/)
  // a 3 SQMs: habilidade alcança, golpe básico do Knight não

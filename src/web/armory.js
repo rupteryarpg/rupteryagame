@@ -55,6 +55,9 @@ const VIDA_PECA={chest:1.6,legs:1.3,helmet:1.1,boots:.9};
 const vidaPeca=i=>Math.round(VIDA_PECA[i.slot]*(i.level||1));
 for(const item of entries)if(item.kit&&VIDA_PECA[item.slot]){const orig=item.echoOf&&entries.find(o=>o.id===item.echoOf),v=item.echoOf?(orig?vidaPeca(orig)/4:0):vidaPeca(item);// Ecos: um quarto, como o resto dos atributos
  if(!v)continue;item.stats={...item.stats,hp:(item.stats.hp||0)+v};if(item.values)item.values={...item.values,health:(item.values.health||0)+v}}
+// Afixos pela raridade (ver afixos.js). Vêm antes da troca de nível: os valores seguem o nível original da peça.
+// @include afixos.js
+RPAfixos.aplicar(entries);
 // Nível máximo 200: o nível pedido pelos itens vai até 75. Até o 20 nada muda; acima, 20 + (nível − 20) × 55 ÷ 150
 // (170 → 75, 100 → 49, Ecos 150 → 68). Vem depois da vida das peças: os atributos continuam os mesmos, só o nível pedido cai.
 const nivelItem=v=>v<=20?v:20+Math.round((v-20)*55/150);
@@ -770,7 +773,7 @@ function statsLabel(i){
  if(i.joia)return RPJoias.descricao(i);
  i=stars.effective(i);
  if(i.group==='Consumíveis')return (i.values.heal?'Recupera '+i.values.heal+' de vida':i.values.refill?'Recupera '+i.values.refill+' de mana':'Protege contra veneno por 12 s')+((i.level||1)>1?' · Nível '+i.level:'');
- if(i.kit)return Object.entries(i.values).map(([k,v])=>(v<0?'−':'+')+Math.abs(v)+(k==='crit'?'%':'')+' '+({attack:'ataque',protection:'defesa',health:'PV',mana:'mana',resist:'def. mágica',crit:'crítico',capacity:'espaços',elemental:i.element?.toLowerCase()}[k]||attrs[k])).concat(Object.entries(i.stats?.elements||{}).map(([k,v])=>'+'+v+'% do golpe como '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(Object.entries(i.stats?.resist||{}).map(([k,v])=>(v>0?'+':'−')+Math.abs(v)+'% proteção a '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).join(' · ')||i.subtype;
+ if(i.kit)return Object.entries(i.values).map(([k,v])=>(v<0?'−':'+')+Math.abs(v)+(k==='crit'?'%':'')+' '+({attack:'ataque',protection:'defesa',health:'PV',mana:'mana',resist:'def. mágica',crit:'crítico',capacity:'espaços',elemental:i.element?.toLowerCase()}[k]||attrs[k])).concat(Object.entries(i.stats?.elements||{}).map(([k,v])=>'+'+v+'% do golpe como '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(Object.entries(i.stats?.resist||{}).map(([k,v])=>(v>0?'+':'−')+Math.abs(v)+'% proteção a '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(i.afixos?['Afixos: '+RPAfixos.linhas(i.afixos).map(x=>x[0]).join(', ')+(i.afixosFracao?' (¼ no Eco)':'')]:[]).join(' · ')||i.subtype;
  const names={atk:'ataque',def:'defesa',mdef:'def. mágica',hp:'PV',mp:'mana',capacity:'espaços',haste:'% vel. de ataque',move:'% movimento'};
  return Object.entries(i.stats).map(([k,v])=>names[k]?'+'+v+' '+names[k]:k==='kind'?'':Object.entries(v).map(([a,val])=>'+'+val+'% '+a).join(' ')).filter(Boolean).join(' · ')
 }
@@ -1029,11 +1032,18 @@ function drawDetail(s){
  const worn=!picked.slot&&i.slot&&!isBag(i)?book.get(eq[target]):null;
  const why=!picked.slot&&i.slot?reason(i,p.id,p.level,eq):'';
  if(i.slot&&!isBag(i)&&!retired.has(i.slot)){
-  const a=stars.effective(i).stats||{},partes=[]
-  for(const [k,nome] of Object.entries(statNames))if(a[k])partes.push(nome+' '+(a[k]>0?'+':'')+atributo(k,a[k]))
-  for(const [k,nome] of [['bonus','Dano'],['elements','Dano'],['resist','Resist.']])
-   for(const [tipo,v] of Object.entries(a[k]||{}))partes.push(nome+' '+(rupteryaRPG.labels[tipo]||tipo)+' '+sinal(v)+(k==='bonus'?'':'%'))
-  copy.append(el('small','rw-base',partes.join(' · ')))
+  // Cada linha ligada a um tipo de dano vem na cor dele (físico branco, mágico roxo, fogo laranja, sagrado dourado, veneno verde…).
+  const a=stars.effective(i).stats||{},partes=[],C=window.RPCombate,tinta=(t,k)=>k&&C?C.tinta(t,k):document.createTextNode(t)
+  const cor={def:'physical',mdef:'magic',fisico:'physical'}
+  if(a.kind)partes.push(tinta('Tipo '+(C?C.nome(a.kind):a.kind).toLowerCase(),a.kind))
+  for(const [k,nome] of Object.entries(statNames))if(a[k])partes.push(tinta(nome+' '+(a[k]>0?'+':'')+atributo(k,a[k]),cor[k]))
+  if(a.fisico)partes.push(tinta('Dano físico +'+a.fisico+'%','physical'))
+  if(a.roubo)partes.push(tinta('Roubo de vida +'+a.roubo+'%'))
+  for(const [k,nome] of [['bonus','Dano'],['elements','Golpe como'],['resist','Resist.']])
+   for(const [tipo,v] of Object.entries(a[k]||{}))partes.push(tinta(nome+' '+((C?C.nome(tipo):rupteryaRPG.labels[tipo])||tipo).toLowerCase()+' '+sinal(v)+(k==='bonus'?'':'%'),tipo))
+  const base=el('small','rw-base');partes.forEach((x,n)=>{if(n)base.append(' · ');base.append(x)});copy.append(base)
+  if(i.afixos){const f=i.afixosFracao||1,lin=RPAfixos.linhas(Object.fromEntries(Object.entries(i.afixos).map(([k,v])=>[k,typeof v==='number'?+(v*f).toFixed(2):Object.fromEntries(Object.entries(v).map(([e,n])=>[e,+(n*f).toFixed(2)]))])))
+   const af=el('small','rw-afixos');af.append('Afixos de '+rarities[rank].name.toLowerCase()+': ');lin.forEach(([t,k],n)=>{if(n)af.append(' · ');af.append(tinta(t,k))});copy.append(af)}
   if(worn)copy.append(el('small','rw-vs','No lugar de '+worn.name))
   if(!why)comparar(copy,s,i,picked.slot||target,!!picked.slot)
  }else copy.append(el('small','',statsLabel(i)));

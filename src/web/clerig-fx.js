@@ -27,7 +27,8 @@ const inside=(o,v,r)=>Math.hypot(Math.floor(v.x/32)-o.gx,Math.floor(v.y/32)-o.gy
 function heal(part){
  if(!p||p.dead)return 0;
  // Itens com Cura (colares e relicários) somam pontos fixos a cada cura recebida.
- const n=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*part*(window.RPGrau?.fator()||1))+(p.rpg?.cura||0));
+ // Papel de suporte da Clériga: +20% em toda cura dela.
+ const n=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*part*(window.RPGrau?.fator()||1)*(1+(window.RPCombate?.papel('clerig').curaPct||0)/100))+(p.rpg?.cura||0));
  if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+n,'#a5f28f');}
  return n
 }

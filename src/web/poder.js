@@ -20,8 +20,9 @@ function contaPoder(f){
  const mult=+f.poder||1,res=somarValores(f.resist)
  const parcelas={}
  for(const [k,peso] of Object.entries(pesos))parcelas[k]=(+f[k]||0)*peso
- parcelas.atk*=(1+extra/100)*(1+vel/100)*(1+roubo/100)
- parcelas.res=res*100
+ // Dano extra de elemento das armas conta como ataque; resistência dos itens conta como a das jóias (servidor: poder em combate-v2.sql).
+ parcelas.atk=((+f.atk||0)+somarValores(f.bonus))*pesos.atk*(1+extra/100)*(1+vel/100)*(1+roubo/100)
+ parcelas.res=(res+(+f.resist_itens||0))*100
  const valor=somarValores(parcelas)*mult/10
  return {total:escalaPoder(Math.round(valor+Number.EPSILON*valor*4)),parcelas,extra,vel,roubo,mult,res}
 }
@@ -29,7 +30,7 @@ const poderDe=f=>f?contaPoder(f).total:0
 function fichaLocal(s){
  const resist={}
  for(const [k,v] of Object.entries(s.joias||{}))if(k.startsWith('res-'))resist[k]=v
- return {...s,elementos:s.elements,roubo:s.joias?.roubo,resist,poder:(s.star?.power||1)*(1+(s.impacto||0)/100)}
+ return {...s,elementos:s.elements,roubo:(+s.joias?.roubo||0)+(+s.rouboItens||0),resist,resist_itens:s.resistItens||0,poder:(s.star?.power||1)*(1+(s.impacto||0)/100)}
 }
 function fichaAtual(s){
  const r=window.rpFicha
@@ -116,7 +117,7 @@ function atributos(s){
  box.replaceChildren(faixa,t)
  const ajuste=c.total-Object.values(c.parcelas).reduce((v,n)=>v+Math.round(n*c.mult),0)
  if(ajuste)box.append(el('div','pw-arredonda','Arredondamento '+sinal(ajuste)))
- if(c.res)box.append(el('div','pw-nota','Resistências das joias · '+sinal(Math.round(c.parcelas.res*c.mult))+' Poder'))
+ if(c.res||c.parcelas.res)box.append(el('div','pw-nota','Resistências das jóias e dos itens · '+sinal(Math.round(c.parcelas.res*c.mult))+' Poder'))
  if(s.stats.cura)box.append(el('div','pw-nota','Cura · +'+fmt(s.stats.cura)+' de vida por cura ou poção'))
  const reducao=k=>fmt(Math.round(1000*f[k]/(100+f[k]))/10)+'%'
  box.append(el('div','pw-nota','Redução pela defesa · '+reducao('def')+' física e '+reducao('mdef')+' mágica, antes das resistências.'))
