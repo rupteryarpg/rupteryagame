@@ -43,12 +43,7 @@ const RPJoias=window.RPJoias=(()=>{
   const linha=familiasGemas[j.tipo],casa=linha*4+j.tier-1;
   out.classList.add('kt-gema');
   out.style.setProperty('--gema-pos',(-32*(casa%8))+'px '+(-32*Math.floor(casa/8))+'px');
-  if(j.tier===4){
-   out.classList.add('kt-perfeita');
-   out.style.setProperty('--gema-y',(-32*linha)+'px');
-   out.style.setProperty('--gema-atraso',(-80*((9*linha)%40))+'ms');
-  }
-  return out
+  return itemVivo(out,anims.joias+casa)
  }
  // O que o servidor mandou para a peça (pela marca dela). Peça sem marca ou sem linha: sem encaixes.
  const da=i=>i?.starTag&&p?.joias?.[i.starTag]&&p.joias[i.starTag].s>0?p.joias[i.starTag]:null;

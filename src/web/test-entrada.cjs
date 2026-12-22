@@ -130,10 +130,11 @@ const server=http.createServer((q,r)=>{
     const gemas=Armory.entries.filter(i=>i.joia),reduzir=matchMedia('(prefers-reduced-motion:reduce)').matches
     const nodes=gemas.map(i=>root.appendChild(Armory.icon(i)))
     for(const [k,node] of nodes.entries()){
-     const estilo=getComputedStyle(node),animada=gemas[k].joia.tier===4&&!reduzir
-     if((estilo.animationName==='kt-raio-gema')!==animada)throw Error(gemas[k].id)
-     if(animada)linhas.add(estilo.backgroundPositionY)
-     else casas.add(estilo.backgroundPosition)
+     const estilo=getComputedStyle(node),fx=getComputedStyle(node,'::after')
+     if(fx.animationName!==(reduzir?'none':'kt-reflexo'))throw Error(gemas[k].id)
+     casas.add(estilo.backgroundPosition)
+     if(!reduzir)linhas.add(fx.backgroundImage+' '+fx.backgroundPositionY)
+     urls.add(fx.backgroundImage.slice(5,-2))
      urls.add(estilo.backgroundImage.slice(5,-2))
     }
     const tamanhos=await Promise.all([...urls].map(async url=>{
@@ -142,10 +143,10 @@ const server=http.createServer((q,r)=>{
     return [gemas.length,casas.size,linhas.size,tamanhos.sort()]
    }finally{root.remove()}
   })
-  assert.deepEqual(report,motion==='reduce'?[64,64,0,['256x256']]:[64,48,16,['1280x512','256x256']])
+  assert.deepEqual(report,[64,64,motion==='reduce'?0:64,['1024x1536','1024x512','256x256']])
  }
  await p.emulateMedia({reducedMotion:'no-preference'})
- console.log('OK 64 gemas, 16 linhas de raio e movimento reduzido')
+ console.log('OK 64 gemas, 64 reflexos e movimento reduzido')
  assert.deepEqual(await state(),[false,true,false,false,false])
  assert.equal(await p.locator('#rp-login').count(),1)
  await p.keyboard.press('F2');await p.keyboard.press('q')
@@ -298,6 +299,47 @@ const server=http.createServer((q,r)=>{
   }))
  })
  assert.deepEqual(artes,[[144,96],[48,48],[144,16],[24,10],[40,24],[40,24]])
+ // Usa ícones do catálogo em um recorte de teste sem criar posse ou enviar comandos.
+ const vivos=await p.evaluate(async()=>{
+  const todos=Armory.entries.filter(i=>i.kit&&(i.rank>=3||i.joia))
+  const folhas=new Map(),temp=document.createElement('div')
+  temp.style.cssText='position:fixed;left:-100px;top:0;pointer-events:none'
+  document.body.append(temp)
+  try{
+   const imagens=new Map()
+   for(const item of todos){
+    const icon=Armory.icon(item),n=icon.dataset.vivo
+    if(!n)throw Error('Sem efeito em '+item.id)
+    const linha=-parseInt(icon.style.getPropertyValue('--linha-viva'),10)
+    if(linha<0||linha%32!==0)throw Error('Linha de ícone incorreta em '+item.id)
+    if(!imagens.has(n)){
+     temp.append(icon)
+     const css=getComputedStyle(icon,'::after'),img=new Image()
+     if(css.animationName!=='kt-reflexo')throw Error('Sem movimento em '+item.id)
+     img.src=css.backgroundImage.slice(5,-2)
+     imagens.set(n,img)
+    }
+    folhas.set(n,Math.max(linha+32,folhas.get(n)||0))
+   }
+   await Promise.all([...imagens].map(async ([n,img])=>{
+    await img.decode()
+    if(img.naturalWidth!==32*32||img.naturalHeight<folhas.get(n))throw Error('Folha incompleta '+n)
+   }))
+   const comum=Armory.icon(Armory.book.get('espada-da-vigilia'))
+   const arma=Armory.book.get('olho-do-ossario')
+   const marcada=Armory.icon({...arma,id:arma.id+'~teste',baseId:arma.id})
+   const linha=icon=>[icon.dataset.vivo,icon.style.getPropertyValue('--linha-viva')].join('/')
+   return [todos.filter(i=>i.joia).length,comum.hasAttribute('data-vivo'),linha(marcada)===linha(Armory.icon(arma))]
+  }finally{temp.remove()}
+ })
+ assert.deepEqual(vivos,[64,false,true])
+ await p.emulateMedia({reducedMotion:'reduce'})
+ assert.equal(await p.evaluate(()=>{
+  const a=Armory.icon(Armory.book.get('joia-roubo-4'));document.body.append(a)
+  const nome=getComputedStyle(a,'::after').animationName;a.remove();return nome
+ }),'none')
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ console.log('OK efeitos de equipamento, Ecos, 64 joias e movimento reduzido')
  await p.locator('#kt-cargo button.rw-cell').first().click()
  assert.equal(await p.textContent('#kt-primary'),'Equipar')
  await click('#kt-primary')

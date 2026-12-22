@@ -467,6 +467,12 @@ Com a aba escondida o navegador para o `requestAnimationFrame`. `Fundo` (`window
 
 - No computador, o retrato com vida e mana fica no alto à esquerda. O alvo aparece no centro superior e o minimapa circular à direita. [minimapa.js](minimapa.js) indica os aliados distantes no aro. No rodapé, XP, habilidades e poções formam uma fileira com duas pontas de ferro e bronze (`asa-hud.webp`). Em **Interface → Mover barras e habilidades**, ajuste cada bloco separadamente. Ao voltar ao modo de toque, as habilidades retomam o desenho radial, o XP volta ao retrato e o minimapa volta ao recorte retangular.
 
+### Ícones animados do inventário
+
+- A função `icon` em [armory.js](armory.js) usa a casa do desenho original em `sheet`. Cada casa aponta para uma faixa em [itens-vivos.json](itens-vivos.json). Forja, marcas e Ecos reutilizam a arte de origem. [joias.js](joias.js) mapeia as 64 lapidações na mesma ordem das gemas estáticas.
+- [armory.css](armory.css) mantém o ícone de 32 × 32 e coloca por cima uma faixa transparente de 32 quadros. O ciclo dura 3,2 s. A preferência de movimento reduzido congela os adornos. Espaços vazios e filtros de categoria ficam estáticos. O navegador pede as folhas usadas pela interface. [build.cjs](build.cjs) também inclui as folhas na exportação do editor.
+- [arte/itens/vivos.cjs](arte/itens/vivos.cjs) define acabamentos, pontos da empunhadura e da ponta, paletas e máscaras. Reaproveita os quadros de `arc-poco`, `vk-faisca` e `pyro-arde` do PVFX Foundry presentes em [pvfx-art.js](pvfx-art.js). A Espada da Guarda Real e o Machado do Trovão mantêm Luz no combate. O raio é um detalhe do ícone. Para atualizar as folhas após trocar os desenhos, rode `node arte/itens/vivos.cjs` com ImageMagick na pasta do cliente. Inclua o índice e os WebP gerados na mesma alteração. O build normal usa os arquivos prontos.
+
 ### Inventário e acabamento em madeira
 - [armory.js](armory.js) organiza `#kt-gear`. À esquerda ficam capacete, peitoral, luvas, coxa e botas. À direita ficam arma, mão secundária, colar e dois anéis. O escudo pode mudar de acordo com a classe. As chaves de equipamento, o cálculo de capacidade e o salvamento continuam os mesmos.
 - [inventario.js](inventario.js) entra pelo marcador de inclusão de armory.js. O personagem usa a folha de repouso da aparência em uso, recortada sem cenário. O desenho e as barras de vida e mana usam a atualização da janela. A animação respeita movimento reduzido e para com a janela minimizada ou fechada.

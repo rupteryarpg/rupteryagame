@@ -42,12 +42,24 @@ function editor() {
   return frame.replace(markers, () => '@@BEGIN_ENGINE@@\n' + source + '@@END_ENGINE@@')
 }
 
+// Uma regra por folha para o navegador só pedir as que os itens exibidos usam.
+function folhasVivas(){
+  const { idx, joias, rows } = json('itens-vivos.json')
+  assert(Math.max(...idx)<joias && joias%rows===0)
+  const n = Math.ceil((joias+64)/rows)
+  return Array.from({length:n},(_,p)=>{
+    const src = fs.readFileSync('arte/itens/vivos-'+String.fromCharCode(97+p)+'.webp')
+    return '.kt-icon[data-vivo="'+p+'"]::after{background-image:url(data:image/webp;base64,'+src.toString('base64')+')}'
+  }).join('\n')
+}
+
 // The editor needs the unfilled template in rp-source to export a playable game.
 const jersey = fs.readFileSync('jersey-10.ttf').toString('base64')
 const jacquard = fs.readFileSync('jacquard-12.woff2').toString('base64')
 const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '\n' + read('OFL-Jacquard12.txt') + '-->').replace(
   /<style data-src="([a-z0-9-]+\.css)"><\/style>/g,
   (_, name) => '<style data-src="' + name + '">\n' + read(name).replace('JERSEY_DATA', () => jersey).replace('JACQUARD_DATA', () => jacquard)
+    .replace('/* @folhas-vivas */', folhasVivas)
     .replace(/url\((arte\/entrada\/[a-z-]+\.webp)\)/g, (_, file) => 'url(data:image/webp;base64,' + fs.readFileSync(file).toString('base64') + ')') + '\n</style>'
 )
 const custom = new Map([
