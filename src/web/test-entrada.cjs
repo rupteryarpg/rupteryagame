@@ -225,11 +225,24 @@ const server=http.createServer((q,r)=>{
    const ordered=[...one('#kt-paper').querySelectorAll('[data-slot]')].map(x=>({id:x.dataset.slot,r:x.getBoundingClientRect()})).sort((a,b)=>a.r.top-b.r.top)
    const left=ordered.filter(a=>a.r.right<=c.left+1),right=ordered.filter(a=>a.r.left>=c.right-1)
    const titulo=one('.rw-bar strong')
+   const abas=[...document.querySelectorAll('#kt-gear .rw-tabs button')]
+   if(abas.some(b=>b.scrollWidth>b.clientWidth+1))throw Error('O texto das abas ultrapassou o botão')
+   if(innerWidth>600&&abas.some(b=>getComputedStyle(b,'::before').display==='none'))throw Error('Ícones ausentes')
    const pix=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
    return [left.map(a=>a.id),right.map(a=>a.id),pix.some(x=>x!==0),pix.some((x,n)=>n%4===3&&x===0),game.scrollWidth<=game.clientWidth+1,titulo.scrollWidth<=titulo.clientWidth+1,one('#kt-life').textContent.endsWith('/ '+p.maxhp),one('#kt-mana').textContent.endsWith('/ '+p.maxmp)]
   })
   assert.deepEqual(painel,[['helmet','chest','hands','legs','boots'],['weapon','offhand','neck','ring','ring2'],true,true,true,true,true,true])
  }
+ // Verifica os componentes da janela após a separação dos recursos pelo build.
+ const artes=await p.evaluate(async()=>{
+  const fontes=[['#kt-gear','backgroundImage'],['#kt-gear','borderImageSource'],['#kt-itens','backgroundImage','::before'],['#kt-life','borderImageSource'],['#kt-forge','borderImageSource'],['#kt-quick','borderImageSource']]
+  return Promise.all(fontes.map(async ([sel,k,pseudo])=>{
+   const css=getComputedStyle(document.querySelector(sel),pseudo)[k]
+   const im=new Image();im.src=css.slice(5,-2);await im.decode()
+   return [im.naturalWidth,im.naturalHeight]
+  }))
+ })
+ assert.deepEqual(artes,[[144,96],[48,48],[144,16],[24,10],[40,24],[40,24]])
  await p.locator('#kt-cargo button.rw-cell').first().click()
  assert.equal(await p.textContent('#kt-primary'),'Equipar')
  await click('#kt-primary')

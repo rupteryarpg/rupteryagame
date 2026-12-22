@@ -1,14 +1,19 @@
-/* Catedral. Pedra, ameixa e vinho. */
+/* Carvalho. Madeira, bronze e âmbar. */
 @font-face{font-family:Jacquard;src:url(data:font/woff2;base64,JACQUARD_DATA) format("woff2");font-display:swap}
 :root {
- --of-noite:#10121e; --of-papel:#ece1cd; --of-ouro:#ffe5ad;
- --of-nevoa:#cdbbcb; --of-menta:#92ead1;
+ --of-noite:#10121e; --of-papel:#ffefd4; --of-ouro:#ffe2a1;
+ --of-nevoa:#e2caac; --of-menta:#92ead1;
  --of-tipo:Jersey,monospace;
 
- --of-chapa:url(arte/entrada/ardosia-vinho.webp) 0 0/160px 120px;
- --of-rim:url(arte/entrada/catedral.webp);
+ --of-chapa:url(arte/entrada/carvalho.webp) 0 0/288px 192px;
+ --of-veios:url(arte/entrada/nogueira.webp) center/288px 64px;
+ --of-tecla:url(arte/entrada/tecla-noz.webp);
+ --of-mel:url(arte/entrada/tecla-mel.webp);
+ --of-casa:url(arte/entrada/encaixe.webp) center/100% 100% no-repeat;
+ --of-icones:url(arte/entrada/icones-carvalho.webp);
+ --of-rim:url(arte/entrada/cantos.webp);
  --of-pedra:url(arte/entrada/muralha.webp) center/256px 72px;
- --of-placa:linear-gradient(90deg,#1c111d,#572636 45%,#572636 55%,#1c111d);
+ --of-placa:linear-gradient(90deg,#1b0c07a8,#3c1c0d22 42% 58%,#1b0c07a8),var(--of-veios);
  --of-costura:inset 0 1px #a18058,inset 0 -1px #aa895c,0 2px #0e0c14;
 
 }
@@ -60,33 +65,33 @@ html body #vt[data-merchant^=w_] #vt-sub{color:var(--of-menta)}
 html body #vt[data-merchant=w_blacksmith] #vt-sub{color:#ffb580}
 html body #vt[data-merchant=w_enchanter] #vt-sub{color:#dfb4ff}
 
-/* Botões de metal, bordas em dois tons. O relevo se inverte ao pressionar. */
+/* Botões em madeira, com luz nas fibras e aro de bronze. */
 html body :is(#vt,#rp-mercado,#kt-encanto,#ol-guide) button,
 html body :is(#rp-estilo,#rp-hunt) button:where(:not(.rw-grip)),
-html body #rp-lobby :is(#rp-lobby-back,#rp-lobby-play,.skin-nav #rp-poses-open),
+html body #ra-button:where(.ra-home),html body #rp-lobby :is(#rp-lobby-back,#rp-lobby-play,.skin-nav #rp-poses-open),
 html body #kt :is(#kt-catalog,#kt-gear,#kt-bag) button:where([data-tab],.kt-family,.kt-actions button,.rw-buttons button,.rw-acts button,.rw-strip button),
 html body #kt .rw-window :is(.rw-min,.rw-x,.rw-tools button,.rw-scale button),
 html body #gate-access .gate-controls button,
 html body :is(#sl-room,.gd-win) button,html body.rp-moba .coins>button,html body.rp-moba .coins>#rp-inv-toggle {
- --luz:#996276;--meio:#5c3c52;--base:#4c2e44;--pe:#2c1427;--letra:#f8ead7;--let-sombra:#160d10;--linha:#846678;
+ --luz:#c58548;--meio:#915326;--base:#633217;--pe:#35190e;--letra:#fff0c7;--let-sombra:#221006;--moldura:var(--of-tecla);
  min-height:38px;padding:5px 12px 7px;
  font:400 21px/1 var(--of-tipo);letter-spacing:.35px;
- border:2px solid #0b0911!important;border-radius:0!important;border-image:none!important;
- background:linear-gradient(var(--meio) 0 49%,var(--base) 49%)!important;color:var(--letra)!important;
- box-shadow:inset 0 2px var(--luz),inset 0 -3px var(--pe),0 0 0 1px var(--linha),0 3px #080509!important;
+ border:2px solid transparent!important;border-radius:0!important;border-image:var(--moldura) 8/11px stretch!important;
+ background:linear-gradient(color-mix(in srgb,var(--meio) 72%,transparent) 0 46%,color-mix(in srgb,var(--base) 73%,transparent) 50%),var(--of-veios)!important;color:var(--letra)!important;
+ box-shadow:inset 0 3px var(--luz),inset 0 -4px var(--pe),0 2px #100903!important;
  text-shadow:0 2px var(--let-sombra)!important;opacity:1;image-rendering:pixelated
 }
 html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,
 html body #rp-lobby .rp-lobby-foot #rp-lobby-play,html body #gate-access .gate-controls #gate-submit,
 html body #kt #kt-gear :is(#kt-primary,#kt-quick),html body #kt-encanto button.rk-compra,html body #sl-room #sl-solo,html body .gd-win .gd-ok,html body.rp-moba .coins>#rp-inv-toggle{
- --luz:#d27664;--meio:#943945;--base:#71222e;--pe:#40101b;--letra:#ffeebc;--let-sombra:#160d10;--linha:#edbe70
+ --luz:#ffea8b;--meio:#ffdf77;--base:#ffb539;--pe:#894414;--letra:#321a0a;--let-sombra:#ffdb78;--moldura:var(--of-mel);text-shadow:0 1px #ffe294!important
 }
 html body #vt #vt-close,html body #rp-mercado #mk-x,html body #ol-guide #ol-close,html body #sl-room #sl-close,html body .gd-win [data-fechar]{
  --luz:#f18b6e;--meio:#af4d42;--base:#913735;--pe:#4e1c24;--letra:#fff6d7;
  width:36px;height:36px;min-height:36px;padding:0 0 4px;font:400 30px/1 var(--of-tipo)
 }
 html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#sl-room,.gd-win) button[aria-pressed=true],html body.rp-moba .coins>button:is(.on,[aria-pressed=true]){
- --luz:#b66950;--meio:#702931;--base:#501f2b;--pe:#2a101b;--letra:#fff3bf;
+ --luz:#efa944;--meio:#b46e28;--base:#864419;--pe:#2a101b;--letra:#fff3bf;
  outline:2px solid #ecb969;outline-offset:-2px
 }
 html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win,.coins) button:enabled:hover{
@@ -105,15 +110,15 @@ html body :is(#vt,#rp-mercado,#ol-guide,#kt,#rp-lobby,#gate-access,.topright,#sl
 /* As linhas crescem com a descrição, inclusive com o texto ampliado no celular. */
 html body #vt #vt-rows,html body #rp-mercado #mk-l {
  display:flex;flex-direction:column;gap:5px;min-height:0;max-height:none;
- padding:2px;overflow:auto;scrollbar-color:#b48b56 #10111c;color:var(--of-nevoa);font:400 18px/1.15 var(--of-tipo)
+ padding:2px;overflow:auto;scrollbar-color:#b48b56 #180f0b;color:var(--of-nevoa);font:400 18px/1.15 var(--of-tipo)
 }
 html body #rp-mercado #mk-l{min-height:min(88px,18dvh);max-height:50dvh}
 html body #vt #vt-rows .vt-row,html body #rp-mercado #mk-l .mk-row,html body #kt-encanto .mk-row {
  display:flex;flex:none;align-items:center;min-height:62px;height:auto;gap:12px;padding:7px 10px;
- background:#222534;box-shadow:var(--of-costura);border:2px solid #090b14;border-image:none
+ background:#37241a;box-shadow:var(--of-costura);border:2px solid #090b14;border-image:none
 }
-html body #vt #vt-rows .vt-row:nth-child(even),html body #rp-mercado #mk-l .mk-row:nth-child(even){background-color:#252a39}
-html body #vt #vt-rows .vt-row:is(:hover,:focus-within),html body #rp-mercado #mk-l .mk-row:is(:hover,:focus-within){background:#303a47;box-shadow:var(--of-costura),inset 3px 0 #e4ac5e}
+html body #vt #vt-rows .vt-row:nth-child(even),html body #rp-mercado #mk-l .mk-row:nth-child(even){background-color:#2e2018}
+html body #vt #vt-rows .vt-row:is(:hover,:focus-within),html body #rp-mercado #mk-l .mk-row:is(:hover,:focus-within){background:#52301c;box-shadow:var(--of-costura),inset 3px 0 #e4ac5e}
 html body #vt #vt-rows .vt-row b,html body #rp-mercado .mk-txt b,html body #kt-encanto .mk-txt b {
  font:400 23px/1.02 var(--of-tipo);color:var(--of-papel);overflow-wrap:anywhere
 }
@@ -130,7 +135,7 @@ html body #vt .vt-row .rk-par button{
 html body #vt .vt-row .rk-par .vt-qty{font:400 17px/1 var(--of-tipo);padding-right:6px;border-right:2px solid #32180b42;margin:0 auto 0 1px}
 html body #vt .vt-row .rk-par .rk-moeda{margin:0 0 0 4px}
 html body #vt .vt-row .rk-par button:disabled .rk-moeda{filter:saturate(.15)}
-html body #vt #vt-rows .vt-catalogo{background:#1b3338;border-color:#0b1016}
+html body #vt #vt-rows .vt-catalogo{background:#383326;border-color:#0b1016}
 html body #vt #vt-rows .rp-item-icon{margin:6px;outline:2px solid #a97a40;outline-offset:4px;box-shadow:0 0 0 4px #110e17}
 html body #vt #vt-msg,html body #rp-mercado footer,html body #rp-mercado #mk-s{
  flex:none;padding:8px 6px 2px;font:400 17px/1.12 var(--of-tipo);color:#dfcdaa;
@@ -213,7 +218,7 @@ html body #ol-guide #ol-dest button[aria-pressed=true] *{color:var(--of-ouro);te
 html body #ol-guide #ol-dest button{height:auto;padding:6px 8px 8px;text-align:center;line-height:1;overflow-wrap:anywhere}
 html body #ol-guide #ol-dest button small{font:400 16px/1.06 var(--of-tipo);color:var(--of-nevoa)}
 html body #ol-guide .ol-chat,html body #ol-guide #ol-rules,html body #ol-guide #ol-mobs{
- border:2px solid #090b13;border-image:none;background:#191c29;box-shadow:var(--of-costura);margin:6px 0
+ border:2px solid #090b13;border-image:none;background:#261912;box-shadow:var(--of-costura);margin:6px 0
 }
 html body #ol-guide .ol-chat{padding:6px 12px;min-height:0;gap:12px;background:linear-gradient(90deg,#253344,#171a27 55%)}
 html body #ol-guide #ol-face{width:72px;height:72px;object-fit:contain}
@@ -225,10 +230,10 @@ html body #ol-guide #ol-odds{font:400 18px/1 var(--of-tipo);color:var(--of-menta
 html body #ol-guide #ol-region{margin:9px 0 4px}
 html body #ol-guide #ol-mobs{max-height:min(27dvh,208px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
 html body #ol-guide #ol-mobs li{display:grid;grid-template-columns:44px 1fr;align-items:center;
- padding:7px 6px 8px;background:#222736;box-shadow:none;border:0;font:400 19px/1.05 var(--of-tipo)}
+ padding:7px 6px 8px;background:#372619;box-shadow:none;border:0;font:400 19px/1.05 var(--of-tipo)}
 html body #ol-guide #ol-mobs canvas{grid-row:1/3}
 html body #ol-guide #ol-mobs li small{grid-column:2;padding:0;margin:0;color:var(--of-nevoa);font:400 12px/1.35 system-ui,sans-serif!important;overflow-wrap:anywhere}
-html body #ol-guide footer{gap:5px;display:flex;flex-wrap:wrap;position:sticky;z-index:1;bottom:-10px;background:#131622;padding:6px 0 8px;margin:0}
+html body #ol-guide footer{gap:5px;display:flex;flex-wrap:wrap;position:sticky;z-index:1;bottom:-10px;background:#1c130e;padding:6px 0 8px;margin:0}
 html body #ol-guide footer button{flex:1;min-width:0;padding:4px 5px 7px;font:400 17px/1 var(--of-tipo)}
 html body #ol-guide footer #ol-travel{font-size:21px;white-space:normal;flex:auto;min-width:min(230px,100%);width:auto}
 @media(max-width:684px){
@@ -286,15 +291,15 @@ html body #kt #kt-catalog .kt-actions button:disabled,html body #kt #kt-gear :is
 }
 html body #kt #kt-catalog nav{align-items:stretch}
 html body #kt #kt-catalog button[aria-pressed=true]{
- --luz:#b66950;--meio:#702931;--base:#501f2b;--pe:#2a101b;--letra:#fff1b0;outline:2px solid #efb85d
+ --luz:#efa944;--meio:#b46e28;--base:#864419;--pe:#2a101b;--letra:#fff1b0;outline:2px solid #efb85d
 }
 html body #kt #kt-catalog #kt-filters :is(input,select){
- border:1px solid #786655!important;background:#121724!important;color:#e1e4da!important;box-shadow:inset 2px 2px #080910;border-radius:0
+ border:1px solid #786655!important;background:#1c1613!important;color:#e1e4da!important;box-shadow:inset 2px 2px #080910;border-radius:0
 }
 html body #kt #kt-catalog #kt-filters input::placeholder{color:#bec9cd}
-html body #kt #kt-catalog .kt-row{background:#2b2130;box-shadow:var(--of-costura)}
-html body #kt #kt-catalog .kt-row:nth-child(even){background:#1e1927}
-html body #kt #kt-catalog .kt-row:is(:hover,:focus-within){background:#3b2433}
+html body #kt #kt-catalog .kt-row{background:#37241a;box-shadow:var(--of-costura)}
+html body #kt #kt-catalog .kt-row:nth-child(even){background:#2a1d16}
+html body #kt #kt-catalog .kt-row:is(:hover,:focus-within){background:#4a2c19}
 html body #kt #kt-catalog .kt-copy strong{font:400 20px/1.03 var(--of-tipo);overflow-wrap:anywhere}
 html body #kt #kt-catalog .kt-copy small{color:#c2cbd0}
 @container(max-width:410px){
@@ -315,17 +320,17 @@ html body .shell>header.top h1{font:400 26px/1 var(--of-tipo);letter-spacing:1px
 html body .shell>header.top .status{color:var(--of-menta);text-shadow:0 1px #0d111b}
 html body .shell>header.top button.small,html body .shell>header.top #rp-move-settings{
  font:400 17px/1 var(--of-tipo)!important;letter-spacing:.2px;
- background:linear-gradient(#59374e 49%,#472b40 49%)!important;color:var(--of-papel)!important;
- box-shadow:inset 2px 2px #986174,inset -2px -3px #2a1227!important;
+ background:linear-gradient(#a4541b44 48%,#260c0566 50%),var(--of-veios)!important;color:var(--of-papel)!important;
+ box-shadow:inset 2px 2px #b67b40,inset -2px -3px #371706!important;
  border:2px solid #0b0c14!important;border-image:none!important;border-radius:0!important;
  padding:3px 7px 5px;text-shadow:0 2px #0b0c14;min-height:33px
 }
-html body .shell>header.top #wf-open.small{background:linear-gradient(#923340 49%,#661f2b 49%)!important;box-shadow:inset 2px 2px #ce805e,inset -2px -3px #3a111c!important}
+html body .shell>header.top #wf-open.small{background:linear-gradient(#a16127 49%,#7d3b0c 49%)!important;box-shadow:inset 2px 2px #ce805e,inset -2px -3px #3a111c!important}
 html body .shell>header.top :is(button.small,#rp-move-settings):hover{filter:brightness(1.18)}
 html body .shell>header.top :is(button.small,#rp-move-settings):active{filter:brightness(.88)}
 
 /* Crônicas de Elarion e HUD: acabamento, sem mudar as regras ou os controles. */
-html body :is(#sl-room,.gd-win){box-sizing:border-box;max-width:96vw;max-height:94dvh;border:12px solid transparent;border-image:var(--of-rim) 18/14px round;border-radius:0;scrollbar-width:thin;scrollbar-color:#b48b56 #10111c}
+html body :is(#sl-room,.gd-win){box-sizing:border-box;max-width:96vw;max-height:94dvh;border:12px solid transparent;border-image:var(--of-rim) 16/22px round;border-radius:0;scrollbar-width:thin;scrollbar-color:#b48b56 #180f0b}
 html body #sl-room{width:min(820px,96vw)}
 html body .gd-win{width:min(680px,96vw)}
 html body :is(#sl-room,.gd-win)::backdrop{background:#060716b8}
@@ -335,23 +340,23 @@ html body .gd-win>header b{font:28px/1 Jersey,monospace;color:var(--of-ouro);tex
 html body :is(#sl-room,.gd-win) button{font:18px/1.1 Jersey,monospace;min-height:35px;padding:6px 10px 8px;white-space:normal}
 html body :is(#sl-room #sl-close,.gd-win [data-fechar]){min-width:36px;padding:0 0 4px;display:grid;place-items:center;font-size:24px}
 html body .gd-win .gd-mal{--luz:#f18b6e;--meio:#af4d42;--base:#913735;--pe:#4e1c24}
-html body :is(#sl-room,.gd-win) :is(input,select){background:#121724;color:var(--of-papel);border:2px solid #786655;border-radius:0;box-shadow:inset 2px 2px #080910;font:17px/1.15 Jersey,monospace;max-width:100%}
+html body :is(#sl-room,.gd-win) :is(input,select){background:#1c1613;color:var(--of-papel);border:2px solid #786655;border-radius:0;box-shadow:inset 2px 2px #080910;font:17px/1.15 Jersey,monospace;max-width:100%}
 html body #sl-room article{grid-template-columns:230px minmax(0,1fr)}
-html body #sl-list{background:#111521;border-right:2px solid #6c5147;padding:8px;gap:6px}
+html body #sl-list{background:#201610;border-right:2px solid #6c5147;padding:8px;gap:6px}
 html body #sl-list button{min-height:66px;gap:9px;padding:5px 7px;font-size:17px}
 html body #sl-list button span,html body #sl-room .sl-loot span{min-width:0;overflow-wrap:anywhere}
 html body #sl-list button canvas{background:#111620;border:2px solid #4e5159;box-sizing:content-box}
 html body #sl-list button small{font:15px/1.1 Jersey,monospace;color:var(--of-menta);letter-spacing:0}
-html body #sl-detail{height:clamp(380px,63dvh,552px);scrollbar-color:#b48b56 #10111c}
+html body #sl-detail{background:#170d07a6;height:clamp(380px,63dvh,552px);scrollbar-color:#b48b56 #180f0b}
 html body #sl-room h2{font:32px/1 Jersey,monospace;text-shadow:0 2px #0b0913}
 html body #sl-room #sl-detail>small{font:16px/1 Jersey,monospace;letter-spacing:1px}
 html body :is(#sl-room,.gd-win) h3{font:22px/1.15 Jersey,monospace;color:var(--of-ouro)}
-html body #sl-room #sl-janela{border:1px solid #725638;padding:7px 9px;background:#171821}
-html body #sl-room .sl-loot,html body .gd-win .gd-linha{border:2px solid #090b14;border-radius:0;background:var(--of-chapa);box-shadow:var(--of-costura);padding:8px 10px;margin:4px 0;gap:10px}
-html body #sl-room .sl-loot:nth-child(even),html body .gd-win .gd-linha:nth-child(even){background:#1b2230}
+html body #sl-room #sl-janela{border:1px solid #725638;padding:7px 9px;background:#291d16}
+html body #sl-room .sl-loot,html body .gd-win .gd-linha{border:2px solid #090b14;border-radius:0;background:#38241a;box-shadow:var(--of-costura);padding:8px 10px;margin:4px 0;gap:10px}
+html body #sl-room .sl-loot:nth-child(even),html body .gd-win .gd-linha:nth-child(even){background:#281c14}
 html body #sl-room .sl-loot b,html body .gd-win .gd-linha b{font:20px/1 Jersey,monospace;color:var(--of-ouro);white-space:nowrap}
 html body .gd-win .gd-acoes{margin:4px 0 10px}
-html body .gd-win .gd-linha.eu{outline:1px solid #bd965d;outline-offset:-2px;background:#41242a}
+html body .gd-win .gd-linha.eu{outline:1px solid #bd965d;outline-offset:-2px;background:#643614}
 html body .gd-win .gd-linha:has(>em){margin:0;min-height:44px}
 html body .gd-win .gd-linha>em{flex:none;min-width:36px;font:20px/1 Jersey,monospace;padding:5px 3px;background:#121622;color:#c7ccd5;border:1px solid #505a6b}
 html body .gd-win .gd-linha:nth-child(1)>em{background:#b88735;border-color:#f6d382;color:#fff5cf}
@@ -364,10 +369,10 @@ html body.rp-moba.rp-hud-uma .rp-player .player-line{justify-content:center}
 html body.rp-moba.rp-hud-uma .rp-player .player-line b{min-width:94px;text-align:center;translate:0 -7px}
 html body.rp-moba .rp-player .player-line b,html body.rp-moba .coins::before{background:var(--of-placa);border:2px solid #9c784b;border-image:none;padding:3px 8px}
 html body.rp-moba .rp-player .skill .key{background:#202b3a;border:1px solid #a78353;border-image:none;padding:2px 4px}
-html body.rp-moba .coins>span{background:#101521;border:1px solid #575c69;border-image:none;padding:4px 5px}
+html body.rp-moba .coins>span{background:#191310;border:1px solid #575c69;border-image:none;padding:4px 5px}
 html body.rp-moba .coins>button,html body.rp-moba .coins>#rp-inv-toggle{padding:5px 7px 7px!important;font:16px/1 Jersey,monospace!important;min-height:0}
 html body.rp-moba .coins::before{top:-24px}
-html body.rp-moba.rp-hud-uma .rp-player .rp-cons{background:#101521!important;border-radius:0!important;border-color:#746e64!important}
+html body.rp-moba.rp-hud-uma .rp-player .rp-cons{background:#191310!important;border-radius:0!important;border-color:#746e64!important}
 @media(max-width:620px){
  html body :is(#sl-room,.gd-win){border-width:8px;border-image-width:8px}
  html body #sl-room article{display:block}
@@ -387,32 +392,32 @@ html body #sl-room #sl-solo:disabled{--luz:#505362;--meio:#353747;--base:#2f313f
 html body .gd-win .gd-linha>em{font:700 14px/1.2 system-ui,sans-serif;text-align:center}
 html body.rp-moba:not(.rp-touch) #rp-pvp-hit{transform:translate(-185px,-32px)}
 
-/* Catedral. Molduras e ações em comum com o inventário. */
+/* Carvalho. Molduras e ações em comum com o inventário. */
 html body #rp-estilo{background:var(--of-chapa)}
-html body.rp-moba #rp-hunt.rw-attached{background:var(--of-chapa)!important;border:8px solid transparent!important;border-image:var(--of-rim) 18/10px round!important}
-html body #rp-hunt #rp-eco-panel{background:#170f1b;border:1px solid #604456;padding:7px}
-html body #rp-hunt select{background:#201a29;border-color:#846678}
-html body #rp-hunt .rw{border-color:#100a14;box-shadow:0 1px #493245}
+html body.rp-moba #rp-hunt.rw-attached{background:var(--of-chapa)!important;border:8px solid transparent!important;border-image:var(--of-rim) 16/16px round!important}
+html body #rp-hunt #rp-eco-panel{background:#22170f;border:1px solid #795232;padding:7px}
+html body #rp-hunt select{background:#211711;border-color:#966339}
+html body #rp-hunt .rw{border-color:#100a14;box-shadow:0 1px #56391e}
 html body #rp-estilo :is(.tm,.al) button{font:14px/1 Jersey;letter-spacing:0;min-height:32px}
-html body #rp-estilo :is(.tm,.al) button[aria-pressed=true]{--meio:#863341;--base:#642030;--linha:#e6b568;--letra:#ffe6a3}
+html body #rp-estilo :is(.tm,.al) button[aria-pressed=true]{--meio:#ad6519;--base:#8d4716;--letra:#ffe6a3}
 html body #rp-estilo header,html body #rp-hunt #rp-hunt-head{background:var(--of-placa);box-shadow:var(--of-costura)}
-html body #rp-estilo .op button:is([aria-pressed=true],.on){--meio:#943945;--base:#71222e;--linha:#edbe70}
+html body #rp-estilo .op button:is([aria-pressed=true],.on){--meio:#aa6225;--base:#814019;}
 html body #rp-estilo .op button:is([aria-pressed=true],.on) *{color:var(--of-ouro);text-shadow:0 1px #140b11}
 html body #rp-estilo header button,html body #rp-hunt #rp-hunt-close{--meio:#76342f;--base:#602524;--luz:#b76555;--pe:#30151a}
 html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto,#sl-room,.gd-win,#rp-estilo,#rp-hunt),html body #kt .rw-window,html body #rp-lobby .rp-lobby-window{
- border-image:var(--of-rim) 18/14px round;background-clip:border-box;background-color:#201a29
+ border-image:var(--of-rim) 16/22px round;background-clip:border-box;background-color:#2b190e;image-rendering:pixelated
 }
 html body #kt .rw-window .rw-bar :is(.rw-min,.rw-x){
  min-width:25px;width:25px;height:25px;min-height:25px;padding:0 0 3px;font:21px/1 Jersey
 }
 html body #kt .rw-window .rw-bar .rw-x,html body #kt #kt-gear .rw-acts .rw-fora{
- --meio:#76342f;--base:#602524;--luz:#b76555;--pe:#30151a;--linha:#42202b
+ --meio:#76342f;--base:#602524;--luz:#b76555;--pe:#30151a;
 }
-html body #kt #kt-gear .rw-acts .rw-fora[data-ok]{--meio:#b13422;--base:#982018;--linha:#ffbc73}
+html body #kt #kt-gear .rw-acts .rw-fora[data-ok]{--meio:#b13422;--base:#982018;}
 html body :is(.gd-win,#sl-room)>header :is(h2,strong),html body #rp-lobby .rp-lobby-head h2,html body #kt .rw-window .rw-bar strong{
  font-family:Jacquard,Jersey,monospace;font-weight:400;color:var(--of-ouro)
 }
-html body #kt #kt-gear{border-width:15px;border-image-width:18px}
+html body #kt #kt-gear{border-width:15px;border-image-width:30px}
 html body #kt #kt-gear .rw-bar{container-type:inline-size;height:50px;min-height:0;gap:9px;padding:3px 9px 5px}
 html body #kt #kt-gear.rw-folded .rw-bar{height:28px;padding:0 4px}
 html body #kt #kt-gear .rw-bar strong{text-align:center;font-size:clamp(28px,10cqi,39px);text-shadow:2px 2px #100915,-1px -1px #100915}
@@ -422,17 +427,17 @@ html body #kt #kt-gear.rw-folded .rw-bar strong{font-size:26px}
 html body #kt #kt-gear .rw-content{
  container-type:inline-size;gap:11px;padding:12px 5px 6px;font:18px/1.1 Jersey;color:var(--of-papel);text-shadow:1px 2px #08070b
 }
-#kt-gear .rw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-bottom:2px solid #846678;flex:none}
+#kt-gear .rw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-bottom:2px solid #966339;flex:none}
 html body #kt #kt-gear .rw-tabs button{
- background:#221b2c;border:1px solid #563e55;border-image:none;box-shadow:0 0 0 1px #100915;
+ background:linear-gradient(#2e13096b,#130806a8),var(--of-veios);border:1px solid #815631;border-image:none;box-shadow:inset 0 2px #885832,inset 0 -3px #2a1007,0 0 0 1px #170b06;
  padding:6px 1px 9px;font:18px/1 Jersey;color:var(--of-nevoa);text-shadow:1px 2px #0c0a0b;min-height:38px
 }
 html body #kt #kt-gear .rw-tabs #kt-itens{
- background:#4b2635;color:#ffeab9;box-shadow:inset 0 -2px #ccad76,inset 0 2px #643749;clip-path:polygon(0 20%,8px 0,calc(100% - 8px) 0,100% 20%,100% 100%,0 100%)
+ background:linear-gradient(#e9821359,#a051100f),var(--of-veios);color:#fff4bf;box-shadow:inset 0 -3px #ffbd4e,inset 0 2px #ffcd6c;clip-path:polygon(0 20%,8px 0,calc(100% - 8px) 0,100% 20%,100% 100%,0 100%)
 }
 html body #kt #kt-gear .rw-duo{grid-template-columns:minmax(0,.91fr) minmax(0,1fr);gap:10px;align-items:stretch}
 html body #kt #kt-gear .rw-duo section,html body #kt #kt-gear #kt-detail{
- padding:11px 10px;background:#160e1ad4;border:0;border-radius:0;box-shadow:inset 0 0 0 2px #110b14,inset 0 0 0 3px #543d4b,0 0 0 1px #110b14;flex:none
+ padding:11px 10px;background:linear-gradient(#1a100cc7,#190f0cb0),var(--of-chapa);border:0;border-radius:0;box-shadow:inset 0 0 0 2px #150b06,inset 0 0 0 3px #926334,0 1px 0 1px #855331;flex:none
 }
 html body #kt #kt-gear .rw-duo h3{
  display:flex;align-items:center;justify-content:space-between;color:var(--of-ouro);font:26px/1 Jacquard,Jersey;margin:0 0 10px;border:none;text-shadow:1px 2px #0c080c;padding:0
@@ -448,16 +453,16 @@ html body #kt #kt-gear :is(.rw-duo small,#kt-power,.rw-hint){color:var(--of-nevo
 html body #kt #kt-gear #kt-paper .kt-slot{width:100%;min-width:0;aspect-ratio:1;gap:0;display:block}
 html body #kt #kt-gear #kt-paper .kt-slot .kt-art,html body #kt #kt-gear .rw-cargo .rw-cell{
  width:100%;max-width:none;min-width:0;min-height:0;height:auto;aspect-ratio:1;overflow:hidden;
- border:0!important;border-radius:0;background:linear-gradient(135deg,#08080b77,#3833423d),#120f19!important;
- box-shadow:0 0 0 1px #0d0810,inset 2px 2px #060408b3,inset -2px -2px #563e55!important
+ border:0!important;border-radius:0;background:var(--of-casa),linear-gradient(135deg,#251b17 38%,#2f231d 39% 49%,#231a16 50% 70%,#30221b 71%)!important;image-rendering:pixelated;
+ box-shadow:0 1px #664127!important
 }
 html body #kt #kt-gear #kt-paper .rw-full .kt-art,html body #kt #kt-gear .rw-cargo button.rw-cell{
- background:radial-gradient(ellipse at 54% 52%,#c2c1bb1c,#0001),#120f19!important;
- box-shadow:0 0 0 1px #0d0810,inset 1px 1px color-mix(in srgb,var(--rc,#564057) 42%,#564057),inset -2px -2px #05040a99!important
+ background:var(--of-casa),radial-gradient(ellipse at 54% 55%,#3c3431,#141219 74%)!important;
+ box-shadow:0 1px #7e532f,inset 0 0 0 3px color-mix(in srgb,var(--rc,#9e7947) 40%,transparent)!important
 }
 #kt #kt-gear .rw-cargo .rw-empty{opacity:1}
 #kt #kt-gear .rw-duo :is(.rw-cell,.kt-art){grid-template:100% / 100%;min-width:0;min-height:0}
-#kt #kt-gear #kt-paper .rw-placeholder .kt-icon{opacity:.22}
+#kt #kt-gear #kt-paper .rw-placeholder .kt-icon{opacity:.33;filter:grayscale(1) sepia(.65) brightness(1.25)}
 #kt #kt-gear .rw-cargo .kt-art{border:none!important;box-shadow:none;background:none!important}
 #kt #kt-gear #kt-cargo{
  grid-template-columns:repeat(5,minmax(0,1fr));min-height:0;max-height:204px;flex:1 1 0;gap:5px;padding:2px;
@@ -468,7 +473,7 @@ html body #kt #kt-gear #kt-paper .rw-full .kt-art,html body #kt #kt-gear .rw-car
 #kt-nick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--of-ouro)}
 #kt-level{flex:none}
 #kt-life,#kt-mana{
- --t:#ac3628;height:17px;text-align:center;font:16px/15px Jersey;color:#fffae8;box-shadow:0 0 0 1px #04040b,0 1px 0 1px #564057;
+ --t:#ac3628;height:17px;text-align:center;font:16px/15px Jersey;color:#fffae8;box-shadow:0 0 0 1px #04040b,0 1px 0 1px #966438;
  background:linear-gradient(#fff4 0 19%,#0000 20% 55%,#0003 55%) left/var(--fill) 100% no-repeat,linear-gradient(to right,var(--t) var(--fill),#080811 var(--fill))
 }
 #kt-mana{--t:#246aad}
@@ -486,7 +491,7 @@ html body #kt #kt-gear .rw-detail:has(.rw-hint){min-height:74px}
 html body #kt #kt-gear .rw-copy :is(small,ul){font:16px/1.05 Jersey}
 html body #kt #kt-gear .rw-diff{display:flex;flex-wrap:wrap;gap:3px 9px}
 html body #kt #kt-gear .rw-copy small{overflow-wrap:anywhere}
-html body #kt #kt-gear .st-launch{background:#281c30;border:1px solid #67465b;color:#dfc4ef;font:17px/1 Jersey;margin-top:auto;flex:none}
+html body #kt #kt-gear .st-launch{background:linear-gradient(#28150888,#130d0bc4),var(--of-chapa);border:1px solid #956535;color:#f4d8a8;font:17px/1 Jersey;margin-top:auto;flex:none}
 @container(max-width:414px){
  html body #kt #kt-gear .rw-duo{gap:6px}
  html body #kt #kt-gear .rw-duo section{padding:8px 6px}
@@ -504,4 +509,48 @@ html body #kt #kt-gear .st-launch{background:#281c30;border:1px solid #67465b;co
  #kt-gear .rw-duo .kt-icon{transform:scale(.64)}
  html body #kt #kt-gear #kt-cargo{gap:2px;min-height:105px}
  html body #kt #kt-gear .rw-qtd{font-size:13px;line-height:11px}
+}
+
+/* Encaixes e glifos funcionam sem inserir novos alvos de clique. */
+html body #kt #kt-gear .rw-buttons button{border-image-width:14px!important;min-height:43px}
+html body #kt #kt-gear .rw-buttons button:disabled,html body #rp-lobby #rp-lobby-play:disabled,
+html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,.coins,#rp-estilo) button:disabled{
+ --moldura:var(--of-tecla);filter:saturate(.18) brightness(.86);text-shadow:0 1px #100a08!important
+}
+#kt #kt-gear :where(.rw-tabs button,#kt-sell,#kt-forge,#kt-gold)::before{
+ content:"";display:inline-block;width:22px;height:22px;border:0;border-radius:0;
+ vertical-align:middle;margin:-3px 5px 0 0;image-rendering:pixelated;pointer-events:none;
+ background:var(--of-icones) var(--x,0) 0/900% 100% no-repeat
+}
+#kt #kt-status{--x:12.5%}
+#kt #kt-main{--x:25%}
+#kt #kt-browse{--x:37.5%}
+#kt #kt-forge{--x:50%}
+#kt #kt-sell{--x:62.5%}
+#kt #kt-gold{--x:75%}
+#kt #kt-gear :is(.rw-picked,.rw-picked>.kt-art):not(.kt-slot){outline:2px solid #ffc45a;outline-offset:-1px}
+html body.rp-moba.rp-hud-uma .rp-player .rp-avatar{overflow:visible;border-color:transparent;box-shadow:none}
+html body.rp-moba.rp-hud-uma .rp-player .rp-avatar::after{
+ content:"";position:absolute;inset:-9px;pointer-events:none;background:url(arte/entrada/aro.webp) center/contain no-repeat;image-rendering:pixelated
+}
+@container(max-width:415px){
+ #kt #kt-gear .rw-tabs button::before{width:16px;height:16px;margin-right:3px}
+ #kt #kt-gear :is(#kt-sell,#kt-forge)::before{width:18px;height:18px;margin-right:2px}
+}
+@container(max-width:338px){
+ #kt #kt-gear .rw-tabs button::before{display:none}
+}
+@container(max-width:324px){
+ html body #kt #kt-gear .rw-buttons #kt-quick{font-size:15px}
+ #kt #kt-gear :is(#kt-sell,#kt-forge)::before{display:none}
+}
+
+
+#kt-life,#kt-mana{border-image:url(arte/entrada/ponteira.webp) 4 6/7px 10px stretch;image-rendering:pixelated}
+@container(min-width:405px){
+ #kt-gear .rw-bar strong::before,#kt-gear .rw-bar strong::after{
+  content:"";display:inline-block;width:64px;height:32px;margin:0 11px;vertical-align:middle;
+  background:var(--of-icones) 100% 0/450% 100% no-repeat;image-rendering:pixelated
+ }
+ #kt-gear .rw-bar strong::after{transform:scaleX(-1)}
 }

@@ -31,8 +31,8 @@ html body #rp-lobby #rp-lobby-excluir:hover{background:#7c302c}
 .rp-class-card{
  display:flex;position:relative;align-items:center;gap:9px;text-align:left;padding:4px 10px 4px 6px;
  min-width:0;min-height:0;border:2px solid #0b0a12;border-radius:0;color:inherit;
- background:linear-gradient(110deg,#383345aa,#171c2cde),var(--rk-fundo) center/96px 64px;
- box-shadow:inset 0 0 0 1px #665449,inset 0 3px #565361,inset 0 -4px #12111e;image-rendering:pixelated
+ background:linear-gradient(110deg,#2f15079c,#210d08bf),var(--of-veios);
+ box-shadow:inset 0 0 0 1px #665449,inset 0 3px #835027,inset 0 -4px #1c100a;image-rendering:pixelated
 }
 .rp-class-card span{min-width:0}
 .rp-class-card b,.rp-class-card small{display:block;text-shadow:0 2px #100d17}
@@ -40,7 +40,7 @@ html body #rp-lobby #rp-lobby-excluir:hover{background:#7c302c}
 .rp-class-card small{font:12px/1.2 system-ui;color:var(--zinco);margin-top:3px}
 .rp-class-card .rp-nv{flex:none;margin-left:auto;font:19px/1 Jersey,monospace;color:var(--sol)}
 .rp-class-card .novo{font-size:17px;color:#b3b9c6}
-.rp-class-card.active{border-color:#ffd071;background:linear-gradient(105deg,#76262cde,#401d2ccb),var(--rk-fundo) 0 0/96px 64px;box-shadow:inset 0 0 0 2px #79372a,inset 0 4px #c46739,inset 0 -5px #29131d,0 2px 2px #0008}
+.rp-class-card.active{border-color:#ffd071;background:linear-gradient(105deg,#ff8f1b55,#4c22068a),var(--of-veios);box-shadow:inset 0 0 0 2px #77441a,inset 0 4px #d48a33,inset 0 -5px #2c1205,0 2px 2px #0008}
 .rp-class-card.active b,.rp-class-card.active .novo{color:var(--sol)}
 .rp-frame{display:grid;flex:none;width:clamp(42px,6.6dvh,58px);aspect-ratio:1;border:4px solid transparent;border-image:var(--rk-casa) 4/4px;
  background:radial-gradient(circle,var(--rp-accent),#2c1b29 73%);box-shadow:0 0 0 2px #120d1b}
@@ -58,7 +58,7 @@ html body #rp-lobby #rp-lobby-excluir:hover{background:#7c302c}
 }
 #rp-stage-sprite{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center 61%;image-rendering:pixelated}
 .rp-stage-caption{grid-row:2;border-top:2px solid #875b3f;box-shadow:inset 0 2px #120e14;
- background:linear-gradient(#171620aa,#0e0e17cb),var(--rk-fundo) top center/96px 64px;
+ background:linear-gradient(#311c0e9c,#170e0abd),var(--of-chapa);
  text-align:center;padding:24px 14px 13px}
 .rp-stage-caption span{display:block;text-transform:uppercase;letter-spacing:2.5px;font:16px/1 Jersey,monospace;color:var(--sol)}
 .rp-stage-caption h3{margin:3px 0 5px;color:#fff0cb;font:clamp(32px,3.4vw,46px)/.94 Jersey,monospace;letter-spacing:.6px;text-shadow:0 3px #0b0911}
@@ -74,7 +74,7 @@ html body #rp-lobby .skin-nav #rp-poses-open{font:19px/1 Jersey,monospace;min-he
 .rp-class-skills{
  display:flex;flex-direction:column;gap:10px;min-width:0;overflow-y:auto;
  border:5px solid transparent;border-image:var(--rk-moldura-fina) 4/5px round;
- padding:10px 12px 14px;background:linear-gradient(#10131bee,#16151add),var(--rk-fundo) 0 0/96px 64px
+ padding:10px 12px 14px;background:linear-gradient(#20150dd1,#140f0cbd),var(--of-chapa)
 }
 .rp-class-skills>*{flex:none}
 .rp-class-skills>small{display:flex;gap:9px;align-items:center;font:22px/1 Jersey,monospace;color:#f3ce86;letter-spacing:1px}
@@ -87,8 +87,8 @@ html body #rp-lobby .skin-nav #rp-poses-open{font:19px/1 Jersey,monospace;min-he
  border:2px solid #0a0912;box-shadow:0 0 0 1px #957956,0 3px 0 #06060a;border-radius:50%;background:#0d080a}
 .rp-lobby-ability.active{color:var(--sol)}
 .rp-lobby-ability.active .rp-glyph{box-shadow:0 0 0 2px #ffda80,0 0 0 4px #643723}
-#rp-skill-detail{padding:10px 11px;background:linear-gradient(#272939da,#191d29e0),var(--rk-fundo) 0 0/96px 64px;
- border:1px solid #705139;box-shadow:inset 0 2px #545061,inset 0 -3px #10111c,0 0 0 2px #08080d}
+#rp-skill-detail{padding:10px 11px;background:linear-gradient(#41230899,#261408ab),var(--of-chapa);
+ border:1px solid #705139;box-shadow:inset 0 2px #805733,inset 0 -3px #10111c,0 0 0 2px #08080d}
 #rp-skill-detail b{display:block;font:25px/1 Jersey,monospace;color:var(--sol)}
 #rp-skill-detail p{margin:7px 0 0;font:13px/1.42 system-ui;color:#e5deda}
 #rp-skill-detail small,#rp-skill-detail em{display:block;font:12px/1.2 system-ui;color:#cbc5b9}
