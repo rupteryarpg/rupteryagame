@@ -1,12 +1,23 @@
-# Rupterya
+# Rupterya | Como continuar o projeto
 
-Antes de editar, leia [MAPA-DO-PROJETO.md](src/web/MAPA-DO-PROJETO.md) e [as instruções do cliente](src/web/AGENTS.md). O guia reúne as 36 habilidades, as áreas do mundo, o editor F2, o combate, os sons, a interface e o contrato com o servidor.
+Responda em português do Brasil. Rupterya é um MMORPG 2D de navegador, visto de cima, com pixel art 16-bit de RPG antigo e atmosfera sombria. Preserve a identidade visual e o que já funciona. Trabalhe no escopo pedido.
 
-- Leia [ARCHITECTURE.md](ARCHITECTURE.md): o que o navegador pode decidir, como o site é dividido e quando cada arquivo carrega.
-- Trabalhe em um branch e confira a prévia da Vercel antes da `main`. Não calcule recompensa, ouro ou item só no navegador.
-- A raiz do cliente publicado é `src/web`. Rode `cd src/web && npm test`.
-- Confira a branch e a origem do deploy ativo antes de publicar. Se a produção divergir do Git, compare as duas versões antes de integrar.
-- Atualize o guia quando o código mudar de lugar ou ganhar um novo sistema.
-- Preserve os dados do Supabase. Não inclua segredos, sessões de usuários ou pacotes de arte privados no Git.
+## Antes da primeira edição
 
-O servidor decide XP, ouro, itens e dano. Antes de mexer em regra de jogo, leia "Como o servidor decide" em [ARCHITECTURE.md](ARCHITECTURE.md) e rode `npm run test:servidor`.
+1. Confira a branch, as alterações locais e o último commit. Para continuar a frente de arte, localize `arte/interface-pixel` ou a branch que já recebeu essas mudanças. Se a cópia estiver antiga, compare as versões antes de editar. Preserve o trabalho local.
+2. Leia o [padrão do Rupterya](docs/PADRAO-RUPTERYA.md), as [instruções do cliente](src/web/AGENTS.md) e o [mapa do projeto](src/web/MAPA-DO-PROJETO.md). Use o índice para localizar a classe, a tecla, o mapa, a janela ou a operação afetada. Confira no código que entra no build.
+3. Leia a [arquitetura](ARCHITECTURE.md) para entender o carregamento do site e a divisão entre navegador e servidor. Antes de alterar uma regra, consulte a seção “Como o servidor decide”.
+
+## Decisões que devem sobreviver a cada sessão
+
+- Use os sprites e tiles do jogo como régua. Mantenha os pixels nítidos, o chão em 32 × 32, as proporções dos heróis e o apoio dos pés. Evite chibi, render 3D, pintura lisa e enfeites repetidos.
+- Interface de carvalho e nogueira, moldura de bronze, ação principal em mel. Preserve o espaço do mapa, o altar de pedra sem tochas e o herói em repouso no centro dos equipamentos, com o Poder sob os pés.
+- Em mudanças visuais, compare antes e depois no computador e no celular. O [roteiro de capturas locais](docs/PADRAO-RUPTERYA.md#comparacao) abre o cliente verdadeiro sem contas reais. Se o pedido for experimentar uma direção, mostre a proposta antes de aplicá-la ao restante do jogo.
+- O servidor decide XP, ouro, itens e dano. Preserve os dados do Supabase, inclusive durante testes locais. Mantenha segredos, sessões, arquivos de contas e pacotes de arte privados fora do Git.
+
+## Antes de entregar
+
+- Trabalhe em `src/web`. Execute `npm test`. Para interface, rode também `npm run test:navegador`. Para regras do jogo, execute `npm run test:servidor`.
+- Atualize o mapa ao mover código ou criar sistemas. Registre no padrão as decisões novas aprovadas que substituem as antigas. Distinga propostas daquilo que já está no jogo.
+- Use uma branch de trabalho. Confira a origem do deploy ativo e compare qualquer divergência com o Git. Apresente a prévia da Vercel para aprovação antes de integrar na `main` ou promover a produção. Trate alterações no banco compartilhado separadamente.
+- Ao entregar, indique o que mudou, o que foi verificado, a versão ou branch, onde conferir e qualquer limite que ainda exista.

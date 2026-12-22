@@ -1,9 +1,14 @@
-# Instruções para qualquer IA que trabalhar em Rupterya
+# Cliente e servidor de Rupterya
 
-Leia primeiro o [mapa do projeto](MAPA-DO-PROJETO.md). Para habilidades, procure a classe e a tecla na seção 1 e confirme o código de execução. Para mapas, localize a chave na seção 2. Ao alterar o código, mantenha o guia sincronizado.
+Se começar nesta pasta, leia as [instruções da raiz](../../AGENTS.md), o [padrão visual e técnico](../../docs/PADRAO-RUPTERYA.md) e o [mapa do projeto](MAPA-DO-PROJETO.md). Para habilidades, procure a classe e a tecla na seção 1 e confirme a execução. Para mapas, localize a chave na seção 2. Atualize o guia se o código mudar de lugar.
 
-Trabalhe em `src/web`. Execute `npm test` antes de enviar. A pasta `dist` é gerada: `index.html` é a casca do site e `completo.html` é o HTML único da exportação. Preserve os dados no Supabase, o editor F2, o formato da exportação e os recursos em uso. Mantenha credenciais, arquivos de conta e pacotes originais fora do repositório público.
+## O que editar
 
-# Rupterya source instructions
+- Trabalhe nos fontes de `src/web`. O build gera `dist/index.html` para o site dividido e `dist/completo.html` para a exportação. Preserve a ordem dos blocos, os recursos em uso, o formato de exportação e o editor F2. Confira a versão publicada antes de integrar, pois a cópia local pode estar atrás da Vercel.
+- Para janelas, consulte `oficina.css`. Para a mochila, siga `armory.js` → `drawPaper` e `inventario.js` → `animarHeroi`. Use a aparência ativa e `Armory.meuPoder()`. Preserve o ajuste das barras e o modo de toque.
+- Antes de alterar VFX, leia o [guia de efeitos](assets/VFX%20Effects/README.md). Reutilize a biblioteca particular do projeto. Se faltar, importe o pacote autorizado com o script documentado. Evite recriar efeitos existentes. Deixe credenciais, sessões, dados de contas, originais privados e pacotes sem licença de redistribuição fora do repositório público.
+- Preserve os dados do Supabase. A prévia e o cliente local comum podem acessar o mesmo banco da produção. Use os testes isolados para experimentar. Operações DEV persistentes dependem da autorização no servidor e só atingem o herói da própria conta.
 
-Before adding or modifying VFX, read [assets/VFX Effects/README.md](assets/VFX%20Effects/README.md). Use the owner's private VFX library, and import it with the documented script when missing. Do not invent or regenerate existing asset effects unnecessarily. Preserve the latest Vercel source and existing gameplay systems; this GitHub checkout may lag production. Do not publish unverified original asset packs.
+## Como conferir
+
+Execute `npm test` antes de enviar. Para interface, use `npm run test:navegador` e o [roteiro de comparação](../../docs/PADRAO-RUPTERYA.md#comparacao). Para regras, leia [Como o servidor decide](../../ARCHITECTURE.md#como-o-servidor-decide) e rode `npm run test:servidor`. Se um teste não puder rodar, informe o motivo e a cobertura que faltou.

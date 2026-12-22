@@ -14,9 +14,11 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Editor F2, pincéis e exportação | [editor.js](editor.js) → `bind`, `editAt`, `dataForPlay` | [editor-mount.js](editor-mount.js) → `resume`, `exportAll` |
 | Chefes de sala e Ecos | [salas.js](salas.js), [ecos.js](ecos.js) e [eco-painel.js](eco-painel.js) | [eco-itens.js](eco-itens.js) e [salas.sql](servidor/salas.sql) |
 | Guilda, ficha de jogador, rankings e GvG 5×5 | [guilda.js](guilda.js) e [gvg.js](gvg.js) (incluídos no fim de [world-online.js](world-online.js)) | [servidor/guildas.sql](servidor/guildas.sql) → `guilda_command`, `gvg_command`, `gvg_passo` |
-| Menu DEV (F4), monstros de teste | [dev-menu.js](dev-menu.js) → `spawn`, `spot`, `hit`, `hook` | [world-online.js](world-online.js) → `user`, `state` (ignora `cfg.dev`) |
+| Menu DEV (F4), monstros e criação de itens | [dev-menu.js](dev-menu.js) → `spawn`, `spot`, `hit`, `hook`. [armory.js](armory.js) → `criarItem` | [world-online.js](world-online.js) → `user`, `state` (ignora `cfg.dev`), [dev-item.sql](servidor/dev-item.sql) → `dev_item` |
 | Criatura ou boss | [game.js](game.js) → `MOB_TYPES`, `RPBestiary`, `syncMaps` | [arts.js](arts.js) → `tune`, `npc` |
 | Itens, equipamento, loot ou mochila | [armory.js](armory.js) → `entries`, `starting`, `slots` | [rpg-system.js](rpg-system.js) → `equip`, `drop`, [inventory.js](inventory.js) |
+| Personagem em repouso e Poder no inventário | [inventario.js](inventario.js) → `animarHeroi`, `atualizarPoder` | [armory.js](armory.js) → `drawPaper`, `meuPoder`, [armory.css](armory.css) |
+| Conferir o visual no computador e no celular | [Capturas locais](servidor/teste/referencias.cjs) | [Padrão e instruções](../../docs/PADRAO-RUPTERYA.md#comparacao), [testes da interface](test-entrada.cjs) |
 | Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [pvfx-fx.js](pvfx-fx.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |
 | Música, ataque, passos ou asas | [audio.js](audio.js) → `tracks`, `scene`, `cues`, `catalog` | [Ordem das amostras](audio-order.json) |
 | Login, multiplayer, grupo ou casas online | [world-online.js](world-online.js) → `signIn`, `join`, `rpc`, `partyRequest`, `rpHomes` | [world-profile.js](world-profile.js) → `rpAccount` |
