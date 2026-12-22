@@ -21,11 +21,21 @@ language sql immutable set search_path to '' as $$
         ||(select jsonb_object_agg(e,coalesce((a->k->>e)::numeric,0)+n::numeric*f) from jsonb_each_text(v) y(e,n))
     end),'{}') from jsonb_each(x) w(k,v))||jsonb_build_object('afixos',f)
 $$;
-revoke all on function rp_pixel_private.somar_afixos(jsonb,jsonb,numeric) from public,anon,authenticated;
-with m(id,x) as (select key,value from jsonb_each($afixos$${json}$afixos$::jsonb))
+-- Mapa dos afixos (para desfazer-combate-v2.sql saber o que tirar).
+create or replace function rp_pixel_private.afixos_mapa() returns jsonb language sql immutable set search_path to '' as $f$ select $afixos$${json}$afixos$::jsonb $f$;
+-- Ao desfazer: tira as chaves (e elementos) que os afixos criaram e que ficaram em zero.
+create or replace function rp_pixel_private.sem_zeros(a jsonb,x jsonb) returns jsonb language sql immutable set search_path to '' as $$
+  select coalesce(jsonb_object_agg(k,v2),'{}') from (
+    select k,case when jsonb_typeof(v)='object' and x ? k then (select coalesce(jsonb_object_agg(e,n),'{}') from jsonb_each(v) y(e,n)
+        where not (n::text::numeric=0 and x->k ? e)) else v end v2
+    from jsonb_each(a) z(k,v) where not (jsonb_typeof(v)='number' and v::text::numeric=0 and x ? k)) w
+  where not (v2='{}'::jsonb and x ? k)
+$$;
+revoke all on function rp_pixel_private.somar_afixos(jsonb,jsonb,numeric),rp_pixel_private.afixos_mapa(),rp_pixel_private.sem_zeros(jsonb,jsonb) from public,anon,authenticated;
+with m(id,x) as (select key,value from jsonb_each(rp_pixel_private.afixos_mapa()))
 update rp_pixel_private.cat_itens i set atributos=rp_pixel_private.somar_afixos(i.atributos,m.x,1)
 from m where i.base=m.id and i.eco_de is null and not i.atributos ? 'afixos';
-with m(id,x) as (select key,value from jsonb_each($afixos$${json}$afixos$::jsonb))
+with m(id,x) as (select key,value from jsonb_each(rp_pixel_private.afixos_mapa()))
 update rp_pixel_private.cat_itens i set atributos=rp_pixel_private.somar_afixos(i.atributos,m.x,.25)
 from m where i.eco_de=m.id and not i.atributos ? 'afixos';
 `
