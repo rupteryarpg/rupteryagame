@@ -401,7 +401,7 @@ const FRAGIL={corte:.3,dura:6};
 function fragilizar(){
  if(p.dead)return;const novo=!(p.fragilAte>worldTime);p.fragilAte=worldTime+FRAGIL.dura;
  if(novo){float(p.x,p.y-64,'Fragilizado −30% armadura','#c9a2ff');log('Laser do Ciclope · armadura −30% por '+FRAGIL.dura+' s','bad')}
- fx('seal',p,.5,{tone:'arcane',size:70})
+ RPArte.mob.fragil()
 }
 function npc(m,dt){
  const d=D(m,p),r=m.cfg.range,melee=r===1;
@@ -413,18 +413,15 @@ function npc(m,dt){
   m.bite=null;RPBestiary.finish(m);if(m.id==='kob'&&m.fullAttack)m.fullAttack.committed=true;
   if(b.melee){
    // Vale quem está encostado na hora do golpe. Correr com o monstro colado não evita o dano.
-   const v=d<=1?unit(m,p):b.d;fx('spark',{x:m.x+v.dx*28,y:m.y+v.dy*28},.17,{tone:b.tone});
-   if(d<=1&&clear(m,p)){
-    damagePlayer(m.cfg.dmg,m);fx('spark',p,.22,{tone:b.tone});if(b.laser)fragilizar()
-   }
+   const acerta=d<=1&&clear(m,p);
+   if(acerta){damagePlayer(m.cfg.dmg,m);if(b.laser)fragilizar()}
+   RPArte.mob.bate(m,b,acerta)
   }else{
    // O tiro comum segue o alvo. Só a área marcada no chão dá para evitar.
    if(!b.big)b.at=point(p);
-   if((m.id==='w_eye'||m.id==='w_watcher'))fx('impact',b.at,.22,{spriteId:m.id,big:b.big,tone:b.tone});else if(m.id==='w_satyr1'||m.id==='w_satyr2')fx('impact',b.at,.32,{spriteId:m.id,big:b.big,tone:b.tone});else fx(b.archer?'spark':'impact',b.at,.46,{tone:b.tone,fire:b.fire,size:b.big?89:47});
-   if(b.big&&b.fire){
-    for(let j=-1;j<=1;j++)fx('pillar',{x:b.at.x+24*j,y:b.at.y-11},.5,{delay:.05*Math.abs(j),tone:b.tone})
-   }
-   if(b.big?radius(b.at,p,1.45)&&clear(b.o,p):d<=r+3&&clear(m,p)){damagePlayer(m.cfg.dmg*(b.big?1.32:1),m);if(b.laser)fragilizar()}
+   const acerta=b.big?radius(b.at,p,1.45)&&clear(b.o,p):d<=r+3&&clear(m,p);
+   RPArte.mob.bate(m,b,acerta);
+   if(acerta){damagePlayer(m.cfg.dmg*(b.big?1.32:1),m);if(b.laser)fragilizar()}
   }
   return
  }
@@ -433,32 +430,18 @@ function npc(m,dt){
  mover(m,d,reach);
  if(worldTime<m.nextAtk||worldTime<m.actionEnd&&m.action!=='hurt'||D(m,p)>r||!clear(m,p))return;
  face(m,p.x-m.x,p.y-m.y);
- const o=point(m),at=point(p),dir=unit(o,at),theta=Math.atan2(dir.dy,dir.dx);
+ const o=point(m),at=point(p),dir=unit(o,at);
  const seq=m.seq||0; m.seq=seq+1;const native=RPBestiary.start(m,seq,d);
- const fire=m.cfg.kind==='fire'||m.id==='fly',archer=m.id.startsWith('w_satyr');
- const tone=melee?(m.id==='w_harpy'?'ice':m.cfg.kind==='blunt'?'earth':'red'):archer?'leaf':fire?'earth':m.cfg.kind==='poison'?'venom':'arcane';
+ const archer=m.id.startsWith('w_satyr');
  const big=!melee&&seq%3===2,wind=native?native.contact:m.id==='kob'?RPFull.monster(m,seq):melee?(m.id==='w_harpy'?.24:m.cfg.boss?.44:.31):big?.51:.27;
  const travel=melee?0:big&&!archer?.52:Math.hypot(m.x-at.x,m.y-at.y)/(archer?390:290),dur=wind+travel;
  action(m,RAW[m.id]?.anims?.attack2&&seq%2?'attack2':'attack',native?native.dur:m.id==='kob'?m.fullAttack.dur:Math.max(.5,wind+.22));
  // Laser do Ciclope (o segundo ataque, que sai do olho): quem é atingido fica Fragilizado (−30% de armadura por 6 s).
  const laser=native?.k==='attack2'&&m.id.startsWith('w_cyclops');
- m.bite={end:worldTime+dur,o,d:dir,at,melee,tone,big,fire,archer,laser};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
- if(melee){
-  if(!native&&m.id!=='kob')fx('cut',m,wind*1.65,{tone,theta,size:92,mirror:seq%2,source:m,delay:wind*.32});
- }else{
-  fx('charge',o,wind,{tone,source:m,fire});
-  if(big)fx('seal',at,dur,{tone,source:m,size:88});
-  if(big&&!archer&&!['w_eye','w_watcher'].includes(m.id)){
-   if(fire)fx('meteor',{x:at.x-98,y:at.y-159},travel,{source:m,tone,fire,to:at,delay:wind});
-   else if(tone==='venom')for(let j=-1;j<=1;j++)fx('orb',{x:o.x+j*15,y:o.y},travel,{source:m,tone,to:{x:at.x+j*18,y:at.y},delay:wind});
-   else fx('rift',at,travel,{tone,source:m,delay:wind});
-  }else fx(archer?'arrow':'orb',o,travel,{source:m,tone,fire,to:big?at:p,delay:wind,big});
-  if(archer&&big)for(const side of [-1,1])fx('arrow',o,travel,{tone,to:{x:at.x+dir.dy*side*28,y:at.y-dir.dx*side*28},source:m,delay:wind})
- }
-}
-const sheets={};
-for(const [key,n] of Object.entries({a_orb:4,a_hit:7,f_orb:4,f_blast:8,f_flame:6,f_mark:4,f_smoke:6,f_meteor:4,f_pillar:6,a_rift:6})){
- const im=new Image();im.src=compactEffects[key];sheets[key]={im,n}
+ m.bite={end:worldTime+dur,o,d:dir,at,melee,big,laser};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
+ // Desenho do golpe em pvfx-fx.js (RPArte.mob). O selo no chão marca a área do golpe forte, que dá para evitar.
+ if(big)fx('seal',at,dur,{tone:RPArte.mob.tom(m),source:m,size:88});
+ RPArte.mob.comeca(m,m.bite,wind,travel)
 }
 const colors={gold:['#902d1d','#ec7028','#ffd562','#fff9cd'],ice:['#234794','#2fabea','#99efff','#effeff'],earth:['#852324','#dc4a1a','#ffb13a','#ffe8ba'],red:['#75152b','#e03c41','#ff9268','#fff2c0'],arcane:['#462279','#8955dd','#c698ff','#fff3ff'],leaf:['#1e6254','#4ec486','#c1ec84','#faffd8'],venom:['#3a6b19','#84cc22','#d5fa52','#faffbc']};
 const atlas=new Map();
@@ -519,36 +502,19 @@ function frame(kind,tone,i){
  }
  atlas.set(id,el);return el
 }
-function draw(c){
+// chao: selos, anéis e tremores vão por baixo dos personagens (class-fx.js chama antes de desenhá-los).
+function draw(c,chao=false){
  c.save();c.imageSmoothingEnabled=false;
  for(const e of effects){
-  const t=(worldTime-e.start)/e.life;if(t<0||t>=1)continue;
+  const t=(worldTime-e.start)/e.life,ground=['ring','quake','seal'].includes(e.key);if(t<0||t>=1||ground!==chao)continue;
   let x=e.follow?.x??e.x,y=e.follow?.y??e.y,ang=e.theta||0;
   if(e.to){ang=Math.atan2(e.to.y-y,e.to.x-x);x+=(e.to.x-x)*t;y+=(e.to.y-y)*t}
   if(!inView(x-160,y-160,320,320))continue;
-  if(RPBestiary.projectile(c,e,x,y,ang,t))continue;const key=e.key,tone=e.tone||'gold',n=Math.floor(t*12),size=e.size||({arrow:32,roar:118,shield:54,alert:26,spark:29,smash:73,wind:63}[key]||74);
-  const ground=['ring','quake','seal'].includes(key);
+  const key=e.key,tone=e.tone||'gold',n=Math.floor(t*12),size=e.size||({arrow:32,roar:118,shield:54,alert:26,spark:29,smash:73,wind:63}[key]||74);
   c.save();c.translate(Math.round(x),Math.round(y-(ground?0:key==='roar'?29:key==='alert'?(e.follow.cfg.bar||40)+16:17)));
   c.globalAlpha=Math.min(1,(1-t)*4);
-  if(key==='rift'||key==='meteor'||key==='pillar'){
-   const {im,n}=sheets[{rift:'a_rift',meteor:'f_meteor',pillar:'f_pillar'}[key]];
-   if(im.naturalWidth){
-    const h=im.naturalHeight,w=key==='rift'?h:im.naturalWidth/n,count=Math.max(1,Math.floor(im.naturalWidth/w));
-    const ix=Math.min(count-1,Math.floor(t*count)),scale=key==='meteor'?2:key==='pillar'?2:72/w;
-    c.drawImage(im,ix*w,0,w,h,-w*scale/2,-h*scale/2,w*scale,h*scale)
-   }
-  }else if(key==='orb'||key==='charge'||key==='impact'){
-   const impact=key==='impact',sheet=sheets[e.fire?(impact?'f_blast':'f_orb'):(impact?'a_hit':'a_orb')],im=sheet.im;
-   if(tone==='venom')c.filter='hue-rotate(205deg)';
-   const w=impact?size:key==='charge'?9+15*t:e.big?31:20;
-   if(key==='orb')for(let i=1;i<5;i++){c.fillStyle=colors[tone][3-i%3];c.fillRect(Math.round(-Math.cos(ang)*i*5),Math.round(-Math.sin(ang)*i*5),6-i,6-i)}
-   if(im.naturalWidth){const sw=im.naturalWidth/sheet.n,idx=Math.floor((impact?t:t*3%1)*sheet.n);c.drawImage(im,idx*sw,0,sw,im.naturalHeight,-w/2,-w/2,w,w)}
-   else c.drawImage(frame('spark',tone,n),-w/2,-w/2,w,w)
-  }else{
-   if(!ground)c.rotate(ang);if(e.mirror)c.scale(1,-1);
-   if(key==='smash')c.translate(20,0);
-   c.drawImage(frame(key,tone,n),-size/2,-size/2,size,size)
-  }
+  if(!ground)c.rotate(ang);if(key==='smash')c.translate(20,0);
+  c.drawImage(frame(key,tone,n),-size/2,-size/2,size,size);
   c.restore()
  }
  c.restore()

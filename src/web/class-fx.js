@@ -27,7 +27,8 @@ function drawPx(c,e,now){
  const [x,y,a]=e.corte;c.save();c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.rect(0,-900,3000,1800);c.restore();c.clip();pintaPx(c,e,now);c.restore()
 }
 function pintaPx(c,e,now){
- if(now<e.start||now>=e.until||e.follow?.dead||(e.local&&e.follow!==p))return;
+ // se: condição do efeito (o golpe do monstro foi interrompido? some na hora).
+ if(now<e.start||now>=e.until||e.follow?.dead||(e.local&&e.follow!==p)||e.se&&!e.se())return;
  if(e.desenha){c.save();if(e.alfa)c.globalAlpha*=e.alfa;e.desenha(c,e,now);c.restore();return}
  const t=(now-e.start)/e.duration,n=OL.magic[e.sheet].n,f=(e.ritmo?Math.floor((now-e.start)*1000/e.ritmo)+(e.fase||0):Math.floor(t*n))%n;
  const follow=e.follow?.tracked||e.follow;
@@ -82,7 +83,7 @@ function trackShots(){
  for(const [s,id] of live)if(!now.has(s)){live.delete(s);impact(id,s.tx,s.ty,!!s.rpQ,s.angle||0)}
 }
 const air=samAirFX;samAirFX=function(c){air(c);trackShots();const now=clock();effects=effects.filter(a=>worldTime<a.start+a.duration);for(const a of effects){const t=(worldTime-a.start)/a.duration;if(t<0||t>=1)continue;const x=a.projectile?a.x+(a.to.x-a.x)*t:a.x,y=a.projectile?a.y+(a.to.y-a.y)*t:a.y;legacyFrame(c,a.kind,a.id,a.projectile?3:Math.floor(t*sheets[a.kind].n),x,y,a.size)}fx=fx.filter(e=>now<e.until);for(const e of fx)if(e.layer==='air')drawPx(c,e,now)};
-if(typeof samGroundFX==='function'){const ground=samGroundFX;samGroundFX=function(c){ground(c);const now=clock();for(const e of fx)if(e.layer==='floor')drawPx(c,e,now)}}
+if(typeof samGroundFX==='function'){const ground=samGroundFX;samGroundFX=function(c){ground(c);window.RPCombat?.draw(c,true);const now=clock();for(const e of fx)if(e.layer==='floor')drawPx(c,e,now)}}
 if(!window.rpAlphaTick){
  const a=attack;attack=function(){const ok=a();if(ok&&p&&(p.id==='mage'||p.id==='pyro'))RPMagos.mao(p,false);return ok};
 }
