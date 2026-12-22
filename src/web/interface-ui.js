@@ -6,6 +6,11 @@ const SAVE='rp-interface-v1',$=id=>document.getElementById(id),body=document.bod
 let cfg={bl:true,ocultos:[]};
 try{cfg={...cfg,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 const salva=()=>{try{localStorage.setItem(SAVE,JSON.stringify(cfg))}catch{}};
+// A opção explícita vale para o mesmo navegador, inclusive depois de mudar de orientação.
+function movimento(){
+ document.documentElement.dataset.rpAnimar=['sim','nao'].includes(cfg.animar)?cfg.animar:'auto';
+}
+movimento();
 const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
 const desk=()=>body.classList.contains('rp-moba')&&!body.classList.contains('rp-touch');
 
@@ -92,7 +97,17 @@ function monta(){
   const l0=el('label','rp-if-check'),r=el('input');r.type='radio';r.name='rp-graficos';r.value=v;r.checked=window.rpGraficosAtual?.()===v;
   r.onchange=()=>{if(r.checked){window.rpGraficos?.(v);aviso(v==='leve'?'Gráficos leves.':'Gráficos em alta.')}};l0.append(r,el('span','',t));s0.append(l0);
  }
- corpo.append(s0,s1,s2,s3);
+ const anim=el('section','rp-if'),modo=el('select');
+ modo.id='rp-animacoes';
+ const rotuloAnim=el('label','','Animações de itens e lojas');
+ rotuloAnim.htmlFor=modo.id;
+ for(const [v,t] of [['auto','Seguir o sistema'],['sim','Ligadas'],['nao','Desligadas']]){
+  const opt=el('option','',t);opt.value=v;modo.append(opt)
+ }
+ modo.value=document.documentElement.dataset.rpAnimar;
+ modo.onchange=()=>{cfg.animar=modo.value;movimento();salva()};
+ anim.append(rotuloAnim,modo);
+ corpo.append(s0,anim,s1,s2,s3);
  teclas();pintaBotoes();
  new MutationObserver(()=>{if(!janela.hidden){pintaBotoes();teclas()}else RPTeclas?.parar()}).observe(janela,{attributes:true,attributeFilter:['hidden']});
  return true;

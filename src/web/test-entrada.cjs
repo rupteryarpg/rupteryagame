@@ -388,6 +388,34 @@ const server=http.createServer((q,r)=>{
  }),'none')
  await p.emulateMedia({reducedMotion:'no-preference'})
  console.log('OK efeitos de equipamento, Ecos, 64 joias e movimento reduzido')
+ // Um nome de animação correto não basta. Confira os quadros, a repetição e o controle no jogo.
+ const efeito=sel=>p.locator(sel).first().evaluate(i=>getComputedStyle(i,'::after').animationName)
+ const comum='#kt-cargo .kt-icon'
+ await p.emulateMedia({reducedMotion:'reduce'})
+ assert.equal(await efeito(comum),'none')
+ await click('#kt-hud-toggle')
+ await p.selectOption('#rp-animacoes','sim')
+ assert.equal(await efeito(comum),'kt-lustre')
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('rp-interface-v1')).animar),'sim')
+ await p.selectOption('#rp-animacoes','nao')
+ await p.emulateMedia({reducedMotion:'no-preference'})
+ assert.equal(await efeito(comum),'none')
+ await p.selectOption('#rp-animacoes','auto')
+ await click('#kt-hud-toggle')
+ assert.equal(await efeito(comum),'kt-lustre')
+ const ciclo=await p.evaluate(()=>{
+  const icon=Armory.icon(Armory.book.get('olho-do-ossario'))
+  document.body.append(icon)
+  try{
+   const a=icon.getAnimations({subtree:true}).find(v=>v.animationName==='kt-reflexo')
+   a.pause()
+   return Array.from({length:33},(_,k)=>{
+    a.currentTime=3200+100*k+50+a.effect.getTiming().delay
+    return parseFloat(getComputedStyle(icon,'::after').backgroundPositionX)
+   })
+  }finally{icon.remove()}
+ })
+ assert.deepEqual(ciclo,Array.from({length:33},(_,k)=>-32*(k%32)||0))
  const poder=()=>p.evaluate(()=>{
   const placa=document.querySelector('#kt-power'),valor=Armory.meuPoder()
   if(placa.textContent!=='Poder '+valor.toLocaleString('pt-BR'))throw Error('Poder diferente da ficha')
@@ -418,10 +446,44 @@ const server=http.createServer((q,r)=>{
  await wait('#kt-avatar')
  await click('#kt-sell')
  await wait('#vt[data-merchant=w_blacksmith] button.rk-vende')
+ const venda='#vt-rows .kt-icon'
+ assert.equal(await efeito(venda),'kt-lustre')
+ const inicioLoja=await p.evaluate(()=>worldTime)
+ const observar=sel=>p.locator(sel).first().evaluate(i=>getComputedStyle(i,'::after').clipPath)
+ await p.waitForFunction(([sel,antes])=>getComputedStyle(document.querySelector(sel),'::after').clipPath!==antes,[venda,await observar(venda)])
+ assert.equal(await p.evaluate(()=>worldTime),inicioLoja,'A loja não deve avançar o combate')
  assert(!sequence.includes('vender'))
  await click('#vt-close')
  if(await p.isVisible('#kt-gear'))await click('#kt-gear .rw-x')
  console.log('OK inventário em três larguras, dez posições, personagem, equipar, retirar e consultar venda')
+ // Uma tocha temporária do editor na cidade. Nada é salvo no mapa.
+ const editor=await (await p.$('#rp-editor')).contentFrame()
+ const quadros=await editor.evaluate(async()=>{
+  const k='pvfx35',f=db.vfx[k],obj={x:30,y:24,k},g=document.createElement('canvas').getContext('2d')
+  await imagemEfeito(k).decode()
+  const anterior=time,desenhos=[],lampioes=[],lista=[]
+  CN.objetos(lista,0,0,2048,1536)
+  const poste=lista.find(v=>v.cn.f===0).cn
+  const desenhar=g.drawImage.bind(g)
+  g.drawImage=(im,...args)=>{
+   if(im===imagemEfeito(k))desenhos.push(args.slice(0,2).join(','))
+   desenhar(im,...args)
+  }
+  map.objects.push(obj)
+  try{
+   for(let i=0;i<=f.xy.length;i++){
+    time=(i+.3)*f.ms/1000
+    render(g,obj.x*32-16,obj.y*32-24,64,64,true)
+    g.clearRect(0,0,192,120)
+    CN.objeto(g,poste,0,112,time)
+    lampioes.push(g.canvas.toDataURL())
+   }
+   return [desenhos.length,new Set(desenhos).size,desenhos[0]===desenhos.at(-1),new Set(lampioes).size,lampioes[0]===lampioes.at(-1)]
+  }finally{time=anterior;map.objects.pop()}
+ })
+ assert.deepEqual(quadros.slice(0,3),[13,12,true])
+ assert(quadros[3]>1&&quadros[4])
+ console.log('OK mochila, venda, 32 quadros do cajado, 12 da tocha e luz dos lampiões')
  await p.keyboard.press('F2');await p.waitForFunction(()=>RPMaps.editing)
  await p.waitForTimeout(400);await p.keyboard.press('F2');await p.waitForFunction(()=>!RPMaps.editing)
  console.log('OK editor F2')

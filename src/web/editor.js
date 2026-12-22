@@ -231,12 +231,16 @@ function exposed(o,snap=false){
 const loadedEffects=new Map()
 // No site as imagens são arquivos separados. No HTML completo elas vêm em base64.
 const picture=v=>v.includes('.')?v:(v.startsWith('UklG')?'data:image/webp;base64,':'data:image/png;base64,')+v
-function showAnimation(g,k,x,y,flip=false){
- let f=db.vfx[k],img=loadedEffects.get(k)
+function imagemEfeito(k){
+ let img=loadedEffects.get(k)
  if(!img&&typeof Image!=='undefined'){
- img=new Image();img.src=picture(f.src)
+ img=new Image();img.src=picture(db.vfx[k].src)
  loadedEffects.set(k,img)
  if(loadedEffects.size>96)loadedEffects.delete(loadedEffects.keys().next().value)}
+ return img
+}
+function showAnimation(g,k,x,y,flip=false){
+ const f=db.vfx[k],img=imagemEfeito(k)
  if(!img?.width){draw(g,k,x,y,flip);return}
  let [u,v]=f.xy[floor(time*1000/f.ms)%f.xy.length],a=round(x-f.w*.5)
  if(flip){g.save();g.translate(a+f.w,0);g.scale(-1,1);a=0}
@@ -1079,6 +1083,8 @@ function render(gc,ox,oy,w,h,snapshot=false){
  // Nos andares dos pacotes a arte já traz portais, estátuas e ruínas: os objetos ficam só como dados.
  const sm=!!pacote()
  for(let o of map.objects){let {x,y,k}=o,ax=x*32+16-ox,ay=y*32+26-oy
+ // Os efeitos colocados no F2 são camadas vivas, inclusive sobre um piso pronto.
+ if(entries[k]?.t===6){if(ax>=-160&&ax<w+160&&ay>-16&&ay<h+220)showAnimation(gc,k,ax,ay,o.flip);continue}
  if(sm)continue
  k=portalArt(o)||k
  if(isHouse(k)){
@@ -1100,7 +1106,6 @@ function render(gc,ox,oy,w,h,snapshot=false){
   continue
  }
  if(active==='inicial'&&CN.ok&&k!=='roadGate')continue // a cidade nova desenha os próprios objetos
- if(entries[k]?.t===6){if(ax>=-160&&ax<w+160&&ay>-16&&ay<h+220)showAnimation(gc,k,ax,ay,o.flip);continue}
  if(entries[k]?.flat){draw(gc,k,ax,ay+6,o.flip);continue}
  if(db.bridges[k]){if(ax>-150&&ay>-150&&ax<w+150&&ay<h+150)drawBridge(gc,k,ax,ay-10,o.flip);continue}
  if(ax<-240||ax>w+240||ay<-160||ay>h+390)continue

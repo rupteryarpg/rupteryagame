@@ -46,8 +46,24 @@ const CN=(()=>{
  api.objetos=(lista,ox,oy,w,h)=>{for(const o of objs){if(o.plano)continue;const x=o.x-ox,y=o.y-oy
   if(x>w+8||x+o.sp.width<-8||y<-8||y-o.sp.height>h+8)continue;lista.push({cn:o,ax:x,ay:y,z:y-4})}}
  // A fonte (quadro 3) solta gotas, como na prévia.
+ // O lampião tem uma janela de 8 × 6 pixels. Recorte apenas o fogo da tocha do editor.
+ const vidros=[]
+ function lampiao(g,o,x,y,t){
+  const f=db.vfx.pvfx35,img=imagemEfeito('pvfx35')
+  if(!img?.naturalWidth)return
+  const n=Math.floor(t*1000/f.ms+o.x/32+o.y/64)%f.xy.length
+  if(!vidros[n]){
+   const [u,v]=f.xy[n],a=tela(8,6)
+   a.fillStyle=['#c57532','#da8636','#e9a346','#d68135'][n%4];a.fillRect(0,0,8,6)
+   a.drawImage(img,u+4,v+8,16,24,0,0,8,6)
+   vidros[n]=a.canvas
+  }
+  const bx=x+(o.flip?112:64),by=y-94
+  g.drawImage(vidros[n],bx,by,16,12)
+ }
  api.objeto=(g,o,x,y,t=0)=>{
   g.drawImage(o.sp,x,y-o.sp.height)
+  if(o.f===0){lampiao(g,o,x,y,t);return}
   if(o.f!==3)return
   const bx=x+96,by=y-48
   for(let i=0;i<12;i++){const q=(t*1.22+i/12)%1,u=bx+2*Math.round((i%2?-1:1)*(8+q*9)),v=by+2*(-29+Math.round(q*q*10-3*Math.sin(Math.PI*q)))

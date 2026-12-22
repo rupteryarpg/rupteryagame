@@ -101,7 +101,7 @@ npm run test:navegador
 
 1. `npm test` recompila os fontes e confere o site, os mapas e a exportação. Gere as capturas sempre após o build.
 2. [referencias.cjs](../src/web/servidor/teste/referencias.cjs) abre o jogo em Chromium com PGlite em memória. Cada execução informa uma nova pasta temporária com seis PNGs. Compare os pares de seleção, HUD e inventário em 1440 × 900 e 390 × 844. O Pyromancer de teste usa equipamento inicial e leva as seis raridades na mochila. NPCs e efeitos do cenário podem mudar de posição.
-3. A captura usa movimento reduzido. Confira também o ciclo de repouso e os efeitos em movimento. Teste teclado, toque, redimensionamento e orientação horizontal. Verifique se caracteres acentuados, valores, foco, áreas de toque e botões continuam legíveis e acessíveis.
+3. Cada PNG registra um instante do jogo em movimento. Para verificar os ciclos, use o teste de navegador e confira **Interface → Animações de itens e lojas** com e sem movimento reduzido. O controle do personagem em Equipado é independente. Teste teclado, toque, redimensionamento e orientação horizontal. Verifique acentos, valores, foco e botões.
 4. Para mudança de regra, rode também `npm run test:servidor`. Se alterar dados de item, criatura, classe, habilidade ou mapa, siga o [procedimento do catálogo](../ARCHITECTURE.md#como-o-servidor-decide) e revise as diferenças antes de publicar.
 
 ## Como manter este guia vivo

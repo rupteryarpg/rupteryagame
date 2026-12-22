@@ -23,12 +23,12 @@ async function capturar(tela) {
     await pagina.evaluate(() => document.fonts.ready)
     await pagina.screenshot({
       path: path.join(pasta, nome + (tela.celular ? '-celular' : '') + '.png'),
-      animations: 'disabled', scale: 'css'
+      scale: 'css'
     })
   }
 
   try {
-    await pagina.emulateMedia({ reducedMotion: 'reduce' })
+    await pagina.emulateMedia({ reducedMotion: 'no-preference' })
     await jogo.entrar(pagina, 'pyro', 'Aster')
     await pagina.waitForFunction(() => RPWorld.live())
     // Mesmo caminho de sincronização de partida.cjs, com um herói descartável.

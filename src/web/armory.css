@@ -10,11 +10,24 @@
  background-position:0 var(--linha-viva);background-repeat:no-repeat;image-rendering:pixelated
 }
 /* @folhas-vivas */
-@media(prefers-reduced-motion:no-preference){
- .kt-icon[data-vivo]::after{animation:kt-reflexo 3200ms steps(32,end) var(--fase-viva) infinite}
+html[data-rp-animar=nao]{--kt-animar:none}
+@media(prefers-reduced-motion:reduce){
+ html:not([data-rp-animar=sim]){--kt-animar:none}
+}
+.kt-icon[data-vivo]::after{animation:var(--kt-animar,kt-reflexo) 3200ms steps(32,end) var(--fase-viva) infinite}
+/* Só nas artes sem faixa própria. O reflexo segue os pixels opacos do desenho. */
+:is(.kt-icon:not([data-vivo]),#vt .rp-item-icon,#vt .rk-pocao-vida)::after{
+ content:"";display:var(--kt-animar,block);width:100%;height:100%;background:inherit;background-color:transparent;image-rendering:pixelated;
+ pointer-events:none;filter:brightness(1.8) saturate(.75);
+ animation:var(--kt-animar,kt-lustre) 3200ms steps(22,end) var(--fase-viva,0ms) infinite
+}
+#vt .rk-pocao-vida::after{position:absolute;inset:-2px;width:auto;height:auto;background:var(--rk-pocao-vida) center/32px 32px no-repeat}
+@keyframes kt-lustre{
+ 0%{clip-path:polygon(-18% 0,0 0,-50% 100%,-68% 100%)}
+ 75%,100%{clip-path:polygon(150% 0,168% 0,118% 100%,100% 100%)}
 }
 @keyframes kt-reflexo{from{background-position-x:0}to{background-position-x:-1024px}}
-.rw-placeholder .kt-icon[data-vivo]::after,#kt-families .kt-icon[data-vivo]::after{display:none}
+.rw-placeholder .kt-icon::after,#kt-families .kt-icon::after{display:none!important}
 .kt-art,.kt-void{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid #6d6957;border-radius:3px;background-color:#152322;box-shadow:inset 0 0 9px #030d0d99;background-position:center;image-rendering:pixelated}
 /* Uma única folha de seis fundos. O ícone e os encaixes ficam acima do bisel. */
 .kt-art[data-rank="0"]{--faixa:0%}

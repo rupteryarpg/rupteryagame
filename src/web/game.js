@@ -341,7 +341,23 @@ if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.d
 const FRAME=1000/75;
 let loopErrors=0;
 function loop(t){requestAnimationFrame(loop);if(t-last<FRAME-1.5)return;try{turn(t)}catch(e){if(loopErrors++<5)console.error('Quadro ignorado',e)}}
-function turn(t){let dt=Math.min(.12,Math.max(0,(t-last)/1000));last=t;if(ready&&!paused&&!window.RPMaps?.editing&&!document.body.hasAttribute('data-cover')){const steps=Math.max(1,Math.ceil(dt/.04));for(let i=0;i<steps;i++)update(dt/steps);window.RPSom?.combat?.tick();updateCamera(dt);if(!document.hidden)render()}}
+let ultimoBalcao=0
+const reduzirLoja=matchMedia('(prefers-reduced-motion: reduce)')
+function turn(t){
+ const dt=Math.min(.12,Math.max(0,(t-last)/1000));last=t;
+ if(!ready||window.RPMaps?.editing||document.body.hasAttribute('data-cover'))return;
+ if(paused){
+  // Mantenha só o cenário em movimento atrás da loja. Nenhum passo de simulação.
+  const modo=document.documentElement.dataset.rpAnimar
+  if(!document.hidden&&!mapOpen&&t-ultimoBalcao>=95&&$('vt')?.hidden===false&&$('vt').dataset.merchant&&(modo==='sim'||modo!=='nao'&&!reduzirLoja.matches)){
+   ultimoBalcao=t;render()
+  }
+  return
+ }
+ const steps=Math.max(1,Math.ceil(dt/.04));
+ for(let i=0;i<steps;i++)update(dt/steps);
+ window.RPSom?.combat?.tick();updateCamera(dt);if(!document.hidden)render()
+}
 // Jogo em segundo plano. Com a aba escondida o navegador para o requestAnimationFrame e segura os temporizadores da página,
 // e o auto farm ficava parado. Um Worker (tique.js, um arquivo do site) continua marcando o tempo a cada 50 ms e o jogo segue simulando,
 // sem desenhar. Onde o Worker não existe (HTML único da exportação), um temporizador comum repõe o tempo perdido em passos de 50 ms.
@@ -605,7 +621,7 @@ function paintHunt(z){
  if(!z)return;
  if(z.room)return Salas.draw(ctx,z);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(camera.drawX,camera.drawY);
- window.RPKit.playScene(ctx,z.key,camera.drawX,camera.drawY-z.base*32,viewport.width,viewport.height,p.x,p.y-z.base*32,worldTime,false,z.id===0?OL.homes.find(insideHouse):null);
+ window.RPKit.playScene(ctx,z.key,camera.drawX,camera.drawY-z.base*32,viewport.width,viewport.height,p.x,p.y-z.base*32,performance.now()/1000,false,z.id===0?OL.homes.find(insideHouse):null);
  ctx.restore()
 }
 function huntCamera(z,dt,snap){

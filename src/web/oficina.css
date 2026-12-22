@@ -57,10 +57,9 @@ html body #vt[data-merchant^=w_] header{padding:0 14px 0 0;min-height:92px}
 #vt-scene:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#09071652,#0d0d2066 53%,#18212c)}
 #vt-scene i{position:absolute;bottom:-7px;left:48%;margin-left:-48px;height:96px;image-rendering:pixelated;
  background-repeat:no-repeat;transform-origin:50% 80%;transform:scale(1.28);filter:drop-shadow(2px 3px #100813b5);
- animation:of-balcao var(--cycle) steps(var(--frames),end) infinite}
+ animation:var(--kt-animar,of-balcao) var(--cycle) steps(var(--frames),end) infinite}
 #vt[data-merchant=w_enchanter] #vt-scene i{margin-left:-64px;transform:scale(1.15)}
 @keyframes of-balcao {to{background-position-x:var(--end)}}
-@media(prefers-reduced-motion:reduce){#vt-scene i{animation:none}}
 html body #vt[data-merchant^=w_] #vt-sub{color:var(--of-menta)}
 html body #vt[data-merchant=w_blacksmith] #vt-sub{color:#ffb580}
 html body #vt[data-merchant=w_enchanter] #vt-sub{color:#dfb4ff}
@@ -293,7 +292,8 @@ html body #kt #kt-catalog nav{align-items:stretch}
 html body #kt #kt-catalog button[aria-pressed=true]{
  --luz:#efa944;--meio:#b46e28;--base:#864419;--pe:#2a101b;--letra:#fff1b0;outline:2px solid #efb85d
 }
-html body #kt #kt-catalog #kt-filters :is(input,select){
+html body #kt #rp-animacoes{font:400 20px/1.1 var(--of-tipo);min-height:34px;width:100%}
+html body #kt #kt-catalog #kt-filters :is(input,select),html body #kt #rp-animacoes{
  border:1px solid #786655!important;background:#1c1613!important;color:#e1e4da!important;box-shadow:inset 2px 2px #080910;border-radius:0
 }
 html body #kt #kt-catalog #kt-filters input::placeholder{color:#bec9cd}
