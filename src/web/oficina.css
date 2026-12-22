@@ -362,17 +362,16 @@ html body .gd-win .gd-linha>em{flex:none;min-width:36px;font:20px/1 Jersey,monos
 html body .gd-win .gd-linha:nth-child(1)>em{background:#b88735;border-color:#f6d382;color:#fff5cf}
 html body .gd-win .gd-linha:nth-child(2)>em{background:#626e80;border-color:#c0c9d2;color:#fff}
 html body .gd-win .gd-linha:nth-child(3)>em{background:#805039;border-color:#cf996b;color:#fff0ce}
-html body.rp-moba.rp-hud-uma .rp-player{background:none;border-image:none;border-color:transparent;box-shadow:none;isolation:isolate}
-html body.rp-moba.rp-hud-uma .rp-player .rp-avatar{border:4px solid #b99560;border-image:none;border-radius:50%;background:radial-gradient(circle,#344657,#0d121e 76%);box-shadow:0 0 0 2px #151019,0 0 0 5px #715335,inset 0 0 0 2px #17151b}
-html body.rp-moba.rp-hud-uma .rp-player .rp-avatar canvas{border-radius:50%}
-html body.rp-moba.rp-hud-uma .rp-player .player-line{justify-content:center}
-html body.rp-moba.rp-hud-uma .rp-player .player-line b{min-width:94px;text-align:center;translate:0 -7px}
-html body.rp-moba .rp-player .player-line b,html body.rp-moba .coins::before{background:var(--of-placa);border:2px solid #9c784b;border-image:none;padding:3px 8px}
-html body.rp-moba .rp-player .skill .key{background:#202b3a;border:1px solid #a78353;border-image:none;padding:2px 4px}
+
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar{border:4px solid #b99560;border-image:none;border-radius:50%;background:radial-gradient(circle,#344657,#0d121e 76%);box-shadow:0 0 0 2px #151019,0 0 0 5px #715335,inset 0 0 0 2px #17151b}
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar canvas{border-radius:50%}
+
+html body.rp-moba.rp-touch .rp-player .player-line b,html body.rp-moba .coins::before{background:var(--of-placa);border:2px solid #9c784b;border-image:none;padding:3px 8px}
+
 html body.rp-moba .coins>span{background:#191310;border:1px solid #575c69;border-image:none;padding:4px 5px}
 html body.rp-moba .coins>button,html body.rp-moba .coins>#rp-inv-toggle{padding:5px 7px 7px!important;font:16px/1 Jersey,monospace!important;min-height:0}
 html body.rp-moba .coins::before{top:-24px}
-html body.rp-moba.rp-hud-uma .rp-player .rp-cons{background:#191310!important;border-radius:0!important;border-color:#746e64!important}
+html body.rp-moba.rp-hud-pc .rp-hud-acoes .rp-cons{background:#191310!important;border-radius:0!important;border-color:#746e64!important}
 @media(max-width:620px){
  html body :is(#sl-room,.gd-win){border-width:8px;border-image-width:8px}
  html body #sl-room article{display:block}
@@ -529,8 +528,8 @@ html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,.coins
 #kt #kt-sell{--x:62.5%}
 #kt #kt-gold{--x:75%}
 #kt #kt-gear :is(.rw-picked,.rw-picked>.kt-art):not(.kt-slot){outline:2px solid #ffc45a;outline-offset:-1px}
-html body.rp-moba.rp-hud-uma .rp-player .rp-avatar{overflow:visible;border-color:transparent;box-shadow:none}
-html body.rp-moba.rp-hud-uma .rp-player .rp-avatar::after{
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar{overflow:visible;border-color:transparent;box-shadow:none}
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar::after,body.rp-hud-pc #rp-minimapa:not(.fechado)::before{
  content:"";position:absolute;inset:-9px;pointer-events:none;background:url(arte/entrada/aro.webp) center/contain no-repeat;image-rendering:pixelated
 }
 @container(max-width:415px){

@@ -44,16 +44,25 @@ window.addEventListener('rp-map-applied',()=>guardado.clear());
 function ponto(x,y,cor,r){g.fillStyle='#0b100e';g.fillRect(x-r-1,y-r-1,2*r+3,2*r+3);g.fillStyle=cor;g.fillRect(x-r,y-r,2*r+1,2*r+1)}
 function desenha(){
  const z=area();box.hidden=!z;if(!z||fechado)return;
- pinta(z);const m=guardado.get(chave(z)),lw=VW/ZOOM,lh=VH/ZOOM,px=p.x,py=p.y-z.base*32;
- const ox=clamp(px-lw/2,0,2048-lw),oy=clamp(py-lh/2,0,1536-lh);
- g.imageSmoothingEnabled=false;g.fillStyle='#0d1512';g.fillRect(0,0,VW,VH);
- if(m)g.drawImage(m,ox*GUARDA,oy*GUARDA,lw*GUARDA,lh*GUARDA,0,0,VW,VH);
+ const redondo=document.body.classList.contains('rp-hud-pc'),w=redondo?VH:VW;
+ if(tela.width!==w)tela.width=w;
+ pinta(z);const m=guardado.get(chave(z)),lw=w/ZOOM,lh=VH/ZOOM,px=p.x,py=p.y-z.base*32;
+ const ox=redondo?px-lw/2:clamp(px-lw/2,0,2048-lw),oy=redondo?py-lh/2:clamp(py-lh/2,0,1536-lh);
+ g.imageSmoothingEnabled=false;g.fillStyle='#0d1512';g.fillRect(0,0,w,VH);
+ if(m)g.drawImage(m,ox*GUARDA,oy*GUARDA,lw*GUARDA,lh*GUARDA,0,0,w,VH);
  // Amigos da party na mesma área. Quem está fora da janela fica preso na borda.
  for(const a of window.RPWorld?.grupo?.()||[]){
   if(!a.online||!Number.isFinite(a.x)||!Number.isFinite(a.y))continue;
   let mesma=false;try{mesma=Frontier.huntAt({gy:Math.floor(a.y/32)})===z}catch{}
   if(!mesma)continue;
-  const x=(a.x-ox)*ZOOM,y=(a.y-z.base*32-oy)*ZOOM,fora=x<3||y<3||x>VW-4||y>VH-4;
+  const x=(a.x-ox)*ZOOM,y=(a.y-z.base*32-oy)*ZOOM;
+  if(redondo){
+   // Mantém os aliados distantes no aro, na direção em que estão.
+   const c=VH/2,d=Math.max(1,Math.hypot(x-c,y-c)/(c-5));
+   ponto(Math.round(c+(x-c)/d),Math.round(c+(y-c)/d),d>1?'#9fd2ff':'#3f9dff',d>1?1:2);
+   continue
+  }
+  const fora=x<3||y<3||x>VW-4||y>VH-4;
   ponto(Math.round(clamp(x,3,VW-4)),Math.round(clamp(y,3,VH-4)),fora?'#9fd2ff':'#3f9dff',fora?1:2)
  }
  ponto(Math.round((px-ox)*ZOOM),Math.round((py-oy)*ZOOM),'#fff6d0',2)

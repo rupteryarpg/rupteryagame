@@ -348,6 +348,7 @@ function place(w,x,y,width,height){
 }
 function flow(){
  if(!layer)return;
+ const pc=document.body.classList.contains('rp-hud-pc');
  const edge=innerWidth-12,top=(innerHeight<525?42:60),dock=innerHeight<525?6:86;
  const bags=[...windows.values()].filter(w=>w.pack&&shown(w)&&!layout[w.id]?.free);
  let previous=null,leftDock=edge,remaining=bags.length;
@@ -373,8 +374,16 @@ function flow(){
    if(x<4)x=innerWidth>620?9:4;
    if(w.id==='attributes'&&shown(windows.get('catalog')))x=10;
    if(!a.height)height=Math.min(height,(innerHeight-top-8)/z)
-  }else if(w.id==='analysis'||w.id==='meter'){x=14;y=top+(w.id==='meter'?(document.body.classList.contains('rp-touch')?101:38):5)}
-  else if(w.id==='battle'){x=edge-W;y=top+(innerHeight<525?92:65);if(shown(windows.get('gear'))&&!layout.gear?.free&&innerWidth>655)x=leftDock-W-8}
+  }else if(w.id==='analysis'||w.id==='meter'){
+   x=14;
+   // O resumo ocupa o canto esquerdo. Em janelas estreitas termina acima dos atalhos.
+   const margem=innerWidth<=900?92:20;
+   y=pc?152:top+(w.id==='meter'?101:5);
+   if(pc&&w.id==='meter')y=Math.max(y,innerHeight-Math.max(330,height)*z-margem)
+  }else if(w.id==='battle'){
+   x=edge-W;y=top+(pc?(innerHeight<=620?154:194):innerHeight<525?92:65);
+   if(shown(windows.get('gear'))&&!layout.gear?.free&&innerWidth>655)x=leftDock-W-8
+  }
   else if(w.id==='hud'||w.id==='train'||w.id==='stellar'){x=(innerWidth-W)/2;y=(innerHeight-H)/2}
   if(w.id==='gear'&&!a.height){
    if(Math.min(width,(innerWidth-8)/z)<=445)height=666;
@@ -463,7 +472,7 @@ function describe(b,title,line,hint){
  b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!dragging)tooltip(b,title,line,hint)};
  b.onpointerleave=b.onblur=()=>{tip.hidden=true};b.onfocus=()=>{if(b.matches(':focus-visible'))tooltip(b,title,line,hint)}
 }
-const bars=[['vida','.rp-player','Vida e mana'],['skills','#skills','Habilidades'],['acoes','.coins','Ações'],['vitals','#rp-landscape-vitals','Vida e mana']];
+const bars=[['vida','.rp-player','Vida e mana'],['skills','.rp-hud-acoes, #skills','Habilidades'],['acoes','.coins','Ações'],['vitals','#rp-landscape-vitals','Vida e mana']];
 function applyBars(){
  for(const [key,selector] of bars){
   const b=document.querySelector(selector);if(!b)continue;

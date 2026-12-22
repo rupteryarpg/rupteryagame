@@ -1,5 +1,5 @@
 /* Acabamento da HUD: molduras no estilo da tela de seleção de personagem (verde escuro, filete dourado duplo e cantoneiras),
-   números na fonte Jersey do jogo e convite de party na tela. Só muda aparência; posição e tamanho ficam nos arquivos de cada painel. */
+   números na fonte Jersey do jogo e convite de party na tela. Inclui a disposição da HUD no computador. */
 :root{--hud-ouro:#c9a15e;--hud-ouro-claro:#ecd08f;--hud-ouro-escuro:#6f5a36;--hud-fundo:#13211c;--hud-fundo2:#0b1411;--hud-texto:#efe3c4;
  --hud-cantos:linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) left 2px top 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) left 2px top 2px/2px 8px no-repeat,
   linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) right 2px top 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) right 2px top 2px/2px 8px no-repeat,
@@ -60,51 +60,97 @@ html body.rp-moba .topright button:hover:not(:disabled){border-color:var(--hud-o
 @media(prefers-reduced-motion:reduce){#rp-party-pop,#rp-party-toast p{animation:none}}
 body.rp-touch #rp-party-pop,body.rp-touch #rp-party-toast{top:44px}
 
-/* HUD de RPG numa peça só (computador): retrato, vida, mana, XP, habilidades e consumíveis D e F.
-   A moldura tem uma silhueta escalonada. */
-html body.rp-moba.rp-hud-uma .rp-player{left:50%;right:auto;bottom:6px;transform:translateX(-50%);width:auto;max-width:calc(100vw - 24px);z-index:7;
- grid-template-columns:62px auto;grid-template-rows:auto auto auto auto auto;gap:2px 10px;padding:13px 12px 6px 9px;border-radius:6px 6px 4px 4px}
-/* A couraça externa e o miolo têm recortes escalonados; nunca recortam os controles. */
-html body.rp-moba.rp-hud-uma .rp-player:before,html body.rp-moba.rp-hud-uma .rp-player:after{
- content:'';position:absolute;z-index:-1;pointer-events:none;
- clip-path:polygon(0 22%,2% 22%,2% 11%,5% 11%,5% 5%,18% 5%,20% 0,80% 0,82% 5%,95% 5%,95% 11%,98% 11%,98% 22%,100% 22%,100% 78%,98% 78%,98% 86%,95% 86%,91% 100%,9% 100%,5% 86%,2% 86%,2% 78%,0 78%)
+/* Retrato e atalhos têm âncoras independentes na arena do computador. */
+html body.rp-moba.rp-hud-pc .rp-player{
+ top:11px;left:13px;bottom:auto;right:auto;width:242px;z-index:7;
+ grid-template-columns:60px minmax(0,1fr);grid-template-rows:16px 16px 18px;
+ padding:6px 12px 6px 0;gap:2px 5px;
+ background:none;box-shadow:none;border:none;border-radius:0;isolation:isolate
 }
-html body.rp-moba.rp-hud-uma .rp-player:before{inset:-6px -10px -5px;background:linear-gradient(165deg,#ffe1a0,#886137 28%,#d9b16d 51%,#553721 76%,#bf9556)}
-html body.rp-moba.rp-hud-uma .rp-player:after{inset:-2px -6px -1px;background:var(--of-chapa,linear-gradient(#25372c,#101e18))}
-html body.rp-moba.rp-hud-uma .rp-avatar{grid-column:1;grid-row:1/5;width:60px;height:60px;align-self:center}
-html body.rp-moba.rp-hud-uma .rp-lvl{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);min-width:20px;padding:2px 4px 1px;border:2px solid var(--hud-ouro-claro);border-radius:12px;
- background:linear-gradient(#2a3d31,#0e1714);color:#fff1c8;font:14px/1 Jersey,monospace;text-align:center;text-shadow:0 1px 0 #000;box-shadow:0 0 0 1px #2b2116;z-index:3;pointer-events:none}
-html body.rp-moba.rp-hud-uma .rp-player .player-line{grid-column:2;grid-row:1;justify-content:space-between;padding:0 2px}
-html body.rp-moba.rp-hud-uma .rp-player .player-line b{font:700 11px Georgia,'Times New Roman',serif;letter-spacing:.6px;color:var(--hud-ouro-claro)}
-html body.rp-moba.rp-hud-uma .rp-player #level{display:none}
-html body.rp-moba.rp-hud-uma .rp-hud-acoes{grid-column:2;grid-row:2;display:flex;align-items:center;gap:9px;padding:2px 0 7px}
-html body.rp-moba.rp-hud-uma .rp-player .meter.hp{grid-column:2;grid-row:3}
-html body.rp-moba.rp-hud-uma .rp-player .meter.mp{grid-column:2;grid-row:4}
-html body.rp-moba.rp-hud-uma .rp-player .meter{height:12px;border-color:var(--hud-ouro-escuro);box-shadow:inset 0 1px 3px #000,0 0 0 1px #0a120f}
-html body.rp-moba.rp-hud-uma .rp-player .meter span{font:14px/10px Jersey,monospace;letter-spacing:.5px;text-shadow:0 1px 0 #000}
-html body.rp-moba.rp-hud-uma .rp-player .xp{grid-column:1/-1;grid-row:5;height:5px;margin-top:4px;border:1px solid #4d4128;background:#0a120f}
-html body.rp-moba.rp-hud-uma .rp-player .xp i{background:linear-gradient(90deg,#8e7346,var(--hud-ouro-claro))}
-html body.rp-moba.rp-hud-uma .rp-player .xp-label{display:none}
-html body.rp-moba.rp-hud-uma #skills{position:static;transform:none;background:none;padding:0;gap:6px;zoom:1!important;translate:none!important;border-radius:0;align-items:center}
-html body.rp-moba.rp-hud-uma #skills .skill{width:42px;height:42px}
-html body.rp-moba.rp-hud-uma #skills .skill[data-kind=space]{width:48px;height:48px}
-html body.rp-moba.rp-hud-uma #sk-h{display:none!important}
-html body.rp-moba.rp-hud-uma #rp-consumiveis{display:flex;gap:6px;padding-left:9px;border-left:1px solid var(--hud-ouro-escuro);box-shadow:-1px 0 0 #0a120f}
+.rp-hud-pc .rp-player::before{
+ content:"";position:absolute;inset:0 0 0 28px;z-index:-1;pointer-events:none;
+ background:linear-gradient(#21130999,#190f09a6),var(--of-veios);
+ border:6px solid transparent;border-image:var(--of-rim) 16/12px;image-rendering:pixelated
+}
+html body.rp-hud-pc .rp-player .rp-avatar{grid-row:1/4;grid-column:1;width:60px;height:60px;align-self:center}
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar .rp-lvl{
+ z-index:3;bottom:-12px;right:-12px;min-width:25px;padding:0 3px;line-height:19px;
+ text-shadow:1px 1px #000;background:#2d1a10;border:2px solid #c78c43;color:#ffe69e!important;border-radius:15px;box-shadow:0 0 0 2px #190f09
+}
+.rp-hud-pc #level{display:none}
+html body.rp-moba.rp-hud-pc .rp-player .player-line{grid-row:3;min-height:0;justify-content:center}
+html body.rp-moba.rp-hud-pc .rp-player .player-line b{border:none;background:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:18px!important}
+html body.rp-moba.rp-hud-pc .rp-player .meter{height:16px;border:1px solid #120905;box-shadow:0 1px #af7946}
+.rp-hud-pc .rp-player .hp{grid-row:1}
+.rp-hud-pc .rp-player .mp{grid-row:2}
+html body.rp-hud-pc .rp-player .meter span{font:15px/14px Jersey;text-shadow:0 1px 1px #000;letter-spacing:.4px}
+body.rp-hud-pc #rp-minimapa{top:10px;bottom:auto}
+.rp-hud-pc #rp-minimapa:not(.fechado){border:3px double #cca15e;border-radius:50%;background:var(--of-chapa);box-shadow:0 0 0 2px #211412}
+.rp-hud-pc #rp-minimapa canvas{width:126px;border-radius:50%}
+.rp-hud-pc #target{left:50%;right:auto;transform:translateX(-50%);width:25%;max-width:288px;background:var(--of-chapa);border:3px solid transparent;border-image:var(--of-rim) 16/10px;image-rendering:pixelated;text-align:center;color:#ffe6b0;font:16px/1 Jersey}
+.rp-hud-pc #targetHp{background:linear-gradient(#df5b39,#8d1f1a)}
+body.rp-hud-pc #view #target:not([hidden])~#notice{top:68px!important;bottom:auto!important}
+@media(max-width:800px){.rp-hud-pc #target{left:56%}}
+html body.rp-hud-pc :is(#kt-meter,#battle-log){
+ background:linear-gradient(#160d09db,#180e09cc),var(--of-chapa);border-color:#c59b5b;border-radius:0
+}
+.rp-hud-pc :is(#kt-meter,#battle-log) #bl-list button:not([aria-pressed=true]){background:#52362199;border-color:#6d4d2f}
+.rp-hud-pc .rp-bl-sec h4 button{background:#2a180d}
+html body.rp-hud-pc .area-tag{top:157px;left:auto;right:14px;background:var(--of-placa);font:15px/1 Jersey;letter-spacing:.7px;padding:4px 8px}
+body.rp-hud-pc:has(#rp-minimapa.fechado) .area-tag{top:52px}
+.rp-hud-acoes{
+ display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:center;position:absolute;
+ bottom:5px;left:50%;transform:translateX(-50%);z-index:7;pointer-events:auto;
+ padding:0 10px 10px;isolation:isolate;image-rendering:pixelated;--lado:40px
+}
+.rp-hud-acoes::before{
+ content:"";position:absolute;inset:11px 0 0;z-index:-1;background:linear-gradient(#140c0699,#130a068c),var(--of-chapa);
+ border:5px solid transparent;border-image:var(--of-rim) 16/10px
+}
+body.rp-hud-pc .rp-hud-acoes :is(.xp,.xp-label){grid-area:1/1/2/-1;height:14px;min-width:0;margin:0 12px;border-radius:0}
+body.rp-hud-pc .rp-hud-acoes .xp{border:1px solid #dbad5d;box-shadow:0 0 0 2px #140e08;background:#211710}
+body.rp-hud-pc .rp-hud-acoes .xp i{display:block;height:100%;background:linear-gradient(#f4d06c,#995a19)}
+body.rp-hud-pc .rp-hud-acoes .xp-label{display:block;overflow:hidden;text-overflow:ellipsis;color:#fff8d4;z-index:1;text-align:center;font:15px/14px Jersey;white-space:nowrap;text-shadow:0 1px #000,1px 0 #000,-1px 0 #000}
+body.rp-hud-pc .rp-hud-acoes .xp-label span:first-child{display:none}
+body.rp-hud-pc .rp-hud-acoes #xpText::before{content:"XP "}
+body.rp-hud-pc #skills{position:static;transform:none;background:none;padding:0;gap:5px;align-items:center}
+.rp-hud-pc #skills::before,.rp-hud-pc #skills::after{
+ content:"";position:absolute;bottom:0;width:48px;height:64px;pointer-events:none;
+ background:url(arte/entrada/asa-hud.webp) center/contain no-repeat
+}
+.rp-hud-pc #skills::before{right:calc(100% - 6px)}
+.rp-hud-pc #skills::after{left:calc(100% - 6px);transform:scaleX(-1)}
+.rp-hud-pc #skills .rp-mais{top:-6px;left:5px;width:18px;height:17px}
+body.rp-hud-pc #sk-h{display:none!important}
+html body.rp-hud-pc .rp-hud-acoes .skill{
+ width:var(--lado)!important;height:var(--lado)!important;border-radius:0!important;
+ border:2px solid #b18a50!important;box-shadow:0 0 0 2px #100c0b
+}
+html body.rp-hud-pc .rp-hud-acoes .skill :is(.cool,.rp-glyph),body.rp-hud-pc .skill.rp-cooling::after{border-radius:0}
+html body.rp-hud-pc .rp-hud-acoes .skill .key{
+ bottom:-8px;background:#26170e;border:1px solid #976539;border-radius:0;padding:0 3px;
+ font:15px/13px Jersey;min-width:16px;color:#fff1c8;text-shadow:1px 1px #170b06
+}
+body.rp-hud-pc #rp-consumiveis{display:flex;gap:7px;padding-left:8px;border-left:1px solid #956635}
+@media(max-width:900px){.rp-hud-acoes{left:min(50%,100% - 395px)}}
+@media(max-height:620px),(max-width:900px){
+ .rp-hud-acoes{--lado:35px}
+ body.rp-hud-pc #rp-minimapa canvas{width:90px;height:90px}
+ html body.rp-hud-pc .area-tag{top:120px}
+}
+
 #rp-consumiveis{display:none}
-html body.rp-moba.rp-hud-uma .rp-cons{width:38px!important;height:38px!important;border-radius:5px!important;background:radial-gradient(circle at 50% 40%,#2a3a31,#0d1613 75%)!important;border-color:#a9a7a0!important;box-shadow:0 0 0 2px #2b2b27,inset 0 0 0 1px #e4e1d6,0 3px 6px #0009}
-html body.rp-moba.rp-hud-uma .rp-cons .rp-cons-art{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:4px;pointer-events:none}
-html body.rp-moba.rp-hud-uma .rp-cons .rp-cons-art>*{transform:scale(1.25);image-rendering:pixelated}
-html body.rp-moba.rp-hud-uma .rp-cons canvas.rp-cons-icon{width:32px;height:32px;transform:none;border-radius:4px}
-html body.rp-moba.rp-hud-uma .rp-cons-n{position:absolute;right:-5px;top:-6px;min-width:15px;padding:1px 3px 0;border:1px solid var(--hud-ouro);border-radius:8px;background:#0e1714;color:#fff1c8;font:12px/1 Jersey,monospace;text-align:center;z-index:5;pointer-events:none}
-html body.rp-moba.rp-hud-uma .rp-cons-troca{position:absolute;left:-5px;top:-6px;width:14px;height:14px;display:grid;place-items:center;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:#17231e;color:var(--hud-ouro-claro);font-size:9px;line-height:1;z-index:5;cursor:pointer}
-html body.rp-moba.rp-hud-uma .rp-cons-troca:hover{border-color:var(--hud-ouro);color:#fff}
-html body.rp-moba.rp-hud-uma .rp-cons.rp-vazio .rp-cons-art{filter:grayscale(1) brightness(.55)}
-html body.rp-moba.rp-hud-uma .rp-cons .key{color:#e9e6dc}
-html body.rp-moba.rp-hud-uma .coins{z-index:6}
-@media(max-height:620px){html body.rp-moba.rp-hud-uma #skills .skill{width:36px;height:36px}html body.rp-moba.rp-hud-uma #skills .skill[data-kind=space]{width:40px;height:40px}html body.rp-moba.rp-hud-uma .rp-cons{width:32px!important;height:32px!important}html body.rp-moba.rp-hud-uma .rp-avatar{width:50px;height:50px}html body.rp-moba.rp-hud-uma .rp-player{grid-template-columns:52px auto}}
-@media(max-width:900px){html body.rp-moba.rp-hud-uma .rp-player{left:12px;transform:none}}
+body.rp-hud-pc .rp-cons .rp-cons-art{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:4px;pointer-events:none}
+body.rp-hud-pc .rp-cons .rp-cons-art>*{transform:scale(1.25);image-rendering:pixelated}
+body.rp-hud-pc .rp-cons canvas.rp-cons-icon{width:32px;height:32px;transform:none;border-radius:4px}
+body.rp-hud-pc .rp-cons-n{position:absolute;right:-5px;top:-6px;min-width:15px;padding:1px 3px 0;border:1px solid var(--hud-ouro);border-radius:8px;background:#0e1714;color:#fff1c8;font:12px/1 Jersey,monospace;text-align:center;z-index:5;pointer-events:none}
+body.rp-hud-pc .rp-cons-troca{position:absolute;left:-5px;top:-6px;width:14px;height:14px;display:grid;place-items:center;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:#17231e;color:var(--hud-ouro-claro);font-size:9px;line-height:1;z-index:5;cursor:pointer}
+body.rp-hud-pc .rp-cons-troca:hover{border-color:var(--hud-ouro);color:#fff}
+body.rp-hud-pc .rp-cons.rp-vazio .rp-cons-art{filter:grayscale(1) brightness(.55)}
+body.rp-hud-pc .coins{z-index:6}
+
 /* Menu de troca do consumível. */
-#rp-cons-menu{position:fixed;z-index:80;width:250px;display:grid;gap:4px;padding:10px;background:var(--hud-cantos),linear-gradient(165deg,#22372ef8,#0c1613f8 80%);border:1px solid var(--hud-ouro);border-radius:5px;box-shadow:var(--hud-moldura);color:var(--hud-texto)}
+#rp-cons-menu{position:fixed;z-index:80;width:250px;display:grid;gap:4px;padding:10px;background:linear-gradient(#1b100ad9,#190e08e9),var(--of-chapa);border:1px solid var(--hud-ouro);border-radius:5px;box-shadow:var(--hud-moldura);color:var(--hud-texto)}
 #rp-cons-menu[hidden]{display:none}
 #rp-cons-menu small{font:700 10px Georgia,'Times New Roman',serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--hud-ouro);padding:0 2px 4px;border-bottom:1px solid #4d4128}
 #rp-cons-menu button{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:8px;padding:4px;border:1px solid transparent;border-radius:3px;background:none;color:inherit;text-align:left;cursor:pointer}
@@ -126,7 +172,7 @@ html body.rp-moba.rp-hud-uma .coins{z-index:6}
 #kt #kt-hud .rp-if-tecla button.ouvindo{border-color:#ffdf82;color:#ffdf82;background:#3d3423;font:11px system-ui,sans-serif}
 #kt #kt-hud .rp-if-aviso{min-height:14px;color:#ffdf82}
 html body.rp-moba .coins>.rp-oculto{display:none!important}
-html body.rp-moba.rp-hud-uma .rw-adjust[data-adjust=skills]{display:none!important}
+
 /* Battle Log dentro do Analisador. */
 html body.rp-moba.rp-bl-dentro #battle-log{display:none!important}
 .rp-bl-sec{margin:0 0 6px}

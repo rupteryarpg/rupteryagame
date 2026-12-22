@@ -214,11 +214,66 @@ const server=http.createServer((q,r)=>{
  console.log('OK troca de conta, nome, criação, entrada, estado',await p.evaluate(()=>[p.nick,p.id,Frontier.huntAt(p).key,RPSom.scene()]))
  // O cliente recebe a peça equipada do servidor simulado.
  kit=await p.evaluate(()=>({level:p.level,gold:p.gold,xp:p.xp,kills:p.kills,pots:p.pots,nick:p.nick,bag:rupteryaRPG.bag(),equipment:rupteryaRPG.equipment()}))
+ // O retrato e a barra são independentes. Reutilizar os controles evita duplicar atalhos.
+ await p.setViewportSize({width:1366,height:768})
+ await wait('.rp-hud-pc .rp-hud-acoes #skills')
+ const checkHud=async()=>{
+  await p.waitForFunction(()=>document.querySelector('#rp-minimapa canvas')?.width===126)
+  const hud=await p.evaluate(()=>{
+   const box=s=>document.querySelector(s).getBoundingClientRect()
+   const hero=box('.rp-player'),slots=box('.rp-hud-acoes'),mapa=box('#rp-minimapa')
+   const xp=box('.rp-hud-acoes .xp'),skills=box('#skills')
+   const botoes=[...document.querySelectorAll('.rp-hud-acoes .skill')].filter(b=>b.offsetWidth)
+   return [hero.left<50&&hero.top<100,slots.height<84&&slots.bottom>innerHeight-35,
+    Math.abs(slots.left+slots.width/2-innerWidth/2)<3,slots.right<box('.coins').left,hero.right<mapa.left&&mapa.top<100,
+    mapa.width===mapa.height,xp.height>=12&&xp.bottom<skills.top,botoes.length,
+    botoes.every(b=>b.getBoundingClientRect().top===skills.top),document.querySelectorAll('#rp-consumiveis .rp-cons').length]
+  })
+  assert.deepEqual(hud,[true,true,true,true,true,true,true,7,true,2])
+ }
+ await checkHud()
+ await click('#rp-minimapa button')
+ await wait('#rp-minimapa.fechado')
+ await click('#rp-minimapa button')
+ await wait('#rp-minimapa canvas')
+ await click('.rp-cons-troca')
+ await wait('#rp-cons-menu [role=menuitem].on')
+ await click('#rp-cons-menu [role=menuitem].on')
+ await p.waitForSelector('#rp-cons-menu',{state:'hidden'})
+ // O Battle Log aberto antes ocultava a vida do alvo durante o combate.
+ const alvo=await p.evaluate(()=>{
+  const node=id=>document.getElementById(id)
+  const log=node('battle-log'),target=node('target')
+  const fecharLog=log.hidden,fecharAlvo=target.hidden
+  log.hidden=target.hidden=false
+  const t=target.getBoundingClientRect()
+  const visivel=t.height>0&&Math.abs(t.left+t.width/2-innerWidth/2)<2&&t.top<100
+  log.hidden=fecharLog;target.hidden=fecharAlvo
+  return visivel
+ })
+ assert(alvo)
+ await click('#kt-hud-toggle')
+ await click('#kt-arrange')
+ await wait('.rw-adjust[data-adjust=vida]')
+ const atalho=p.locator('.rw-adjust[data-adjust=skills]')
+ const antes=await atalho.boundingBox(),retrato=await p.locator('.rp-player').boundingBox()
+ const x=antes.x+antes.width/2,y=antes.y+antes.height/2
+ await p.mouse.move(x,y);await p.mouse.down();await p.mouse.move(x-50,y-60,{steps:3});await p.mouse.up()
+ await click('#kt-done')
+ const depois=await p.locator('.rp-hud-acoes').boundingBox()
+ assert(Math.abs(depois.x-antes.x+50)<2&&Math.abs(depois.y-antes.y+60)<2)
+ assert.deepEqual(await p.locator('.rp-player').boundingBox(),retrato)
+ await click('#kt-hud-toggle');await click('#kt-reset');await click('#kt-hud-toggle')
+ await checkHud()
+ console.log('OK HUD compacta, minimapa, seleção de consumível e arraste individual')
  await p.keyboard.press('i')
  await wait('#kt-avatar')
  for(const [width,height] of [[390,844],[320,568],[1366,768]]){
   await p.setViewportSize({width,height})
   await p.waitForFunction(()=>{const a=document.querySelector('#kt-avatar'),r=document.querySelector('#kt-gear').getBoundingClientRect();return a?.dataset.pose&&r.right<=innerWidth&&r.width>Math.min(290,innerWidth-10)})
+  if(width<600){
+   await p.waitForFunction(()=>document.querySelector('.rp-player .xp')&&!document.querySelector('.rp-hud-acoes')&&document.querySelectorAll('#skills .rp-cons').length===2)
+  }else await checkHud()
   const painel=await p.evaluate(()=>{
    const one=s=>document.querySelector('#kt-gear '+s)
    const canvas=one('#kt-avatar'),c=canvas.getBoundingClientRect(),game=one('.rw-content')

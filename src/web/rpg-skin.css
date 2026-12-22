@@ -203,9 +203,7 @@ html body.rp-moba .rp-player .rp-avatar .rp-lvl{position:absolute;left:auto;righ
 /* nome do herói: plaqueta de madeira */
 html body.rp-moba .rp-player .player-line{justify-content:flex-start;padding:0;min-height:22px}
 html body.rp-moba .rp-player .player-line b{display:inline-block;border:6px solid transparent;border-image:var(--rk-selo) 4 fill/6px;padding:0 6px;font:400 20px/14px Jersey,monospace!important;letter-spacing:.6px!important;color:#fff3c4!important;text-shadow:0 2px 0 #2a1513}
-/* teclas das habilidades: plaquinhas de madeira */
-html body.rp-moba .rp-player .skill .key{border:4px solid transparent;border-image:var(--rk-selo) 4 fill/4px;border-radius:0;background:none;box-shadow:none;color:#fff3c4;text-shadow:0 1px 0 #2a1513;font:400 15px/10px Jersey,monospace;padding:0 3px}
-html body.rp-moba .rp-player .skill{border-color:#d99a2b;box-shadow:0 0 0 2px #2a1513,0 2px 0 2px #0006}
+
 html body.rp-moba .rp-player .meter{border:2px solid #120807;border-radius:0;box-shadow:0 1px 0 #55322a}
 html body.rp-moba .rp-player .xp{border:2px solid #120807;border-radius:0;background:#170c0a;box-shadow:0 1px 0 #55322a}
 /* painel da caçada: título, contadores em nichos e botões em relevo */
@@ -223,14 +221,14 @@ html body.rp-moba .coins>#rp-inv-toggle:hover{border-image-source:var(--rk-bt-ou
 html body.rp-moba .coins>button.on,html body.rp-moba .coins>button[aria-pressed=true]{border-image-source:var(--rk-bt-verde);color:#f4ffe0;text-shadow:0 2px 0 #14251a}
 
 /* Experiência: barra mais alta com o número por cima (quanto tem, quanto precisa e quanto falta). */
-html body.rp-moba.rp-hud-uma .rp-player .xp,html body.rp-moba .rp-player .xp{height:13px;margin-top:4px;position:relative}
+html body.rp-moba .rp-player .xp{height:13px;margin-top:4px;position:relative}
 html body.rp-moba .rp-player .xp i{display:block;height:100%}
-html body.rp-moba.rp-hud-uma .rp-player .xp-label,html body.rp-moba .rp-player .xp-label{display:block;height:13px;margin:-13px 0 0;padding:0;text-align:center;pointer-events:none;z-index:2;
+html body.rp-moba .rp-player .xp-label{display:block;height:13px;margin:-13px 0 0;padding:0;text-align:center;pointer-events:none;z-index:2;
  font:400 14px/13px Jersey,monospace;letter-spacing:.5px;color:#fff3c4;text-shadow:0 1px 0 #1a0c0a,1px 0 0 #1a0c0a,-1px 0 0 #1a0c0a;white-space:nowrap;overflow:hidden}
 html body.rp-moba .rp-player .xp-label span:first-child{display:none}
 html body.rp-moba .rp-player .xp-label #xpText::before{content:'XP '}
 html body.rp-moba.rp-touch .rp-player .xp-label{font-size:11px}
-html body.rp-moba.rp-hud-uma:not(.rp-touch) .rp-player .xp-label{grid-column:1/-1}
+
 html body.rp-moba.rp-touch .coins>button{min-height:24px;line-height:14px!important;padding:2px 4px 4px!important;font-size:15px!important;color:#fff3c4}
 html body.rp-moba.rp-touch .coins{height:auto;max-height:none;overflow:visible}
 html body.rp-moba.rp-touch .coins>span{border-width:3px;border-image-width:3px;font-size:12px;padding:0 2px;gap:2px}

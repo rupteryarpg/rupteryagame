@@ -35,7 +35,7 @@
 #bl-list button[aria-pressed=true] em{background:linear-gradient(to right,#ff7666 var(--bl-life),#2c1112 var(--bl-life))}
 #battle-log #bl-list button:hover{outline:1px solid #b2985f;outline-offset:-2px}
 #view #target{pointer-events:none}
-#view:has(#battle-log:not([hidden])) #target{display:none!important}
+body:not(.rp-hud-pc) #view:has(#battle-log:not([hidden])) #target{display:none!important}
 @media(max-width:800px),(max-height:560px),(pointer:coarse){
  #battle-log{width:158px;top:47px;right:6px;padding:3px}
  #battle-log #bl-fold{font-size:13px}

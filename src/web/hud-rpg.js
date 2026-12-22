@@ -1,6 +1,5 @@
-// HUD de RPG numa peça só (computador): retrato com nível, vida, mana, XP, habilidades e dois espaços de consumível,
-// no jeito do League of Legends. O 1º espaço usa D quando o movimento é por clique (no WASD o D anda, então vale o 1);
-// o 2º usa F. A habilidade que ficava no F passou para o G. O H continua bebendo a poção de cura.
+// No computador o retrato tem sua própria posição. XP, habilidades e consumíveis
+// formam uma barra móvel. No toque os mesmos controles voltam ao desenho radial.
 (()=>{
 'use strict';
 const by=id=>document.getElementById(id),body=document.body;
@@ -73,15 +72,19 @@ window.addEventListener('keydown',e=>{
  if(n<0)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)usar(n)
 },true);
 
-// Peça única: o painel do jogador recebe a fileira de habilidades e os consumíveis.
 const acts=document.createElement('div');acts.className='rp-hud-acoes';
 function layout(){
- const player=document.querySelector('.rp-player'),skills=by('skills'),hud=document.querySelector('.hud');if(!player||!skills||!hud)return;
+ const player=document.querySelector('.rp-player'),skills=by('skills');if(!player||!skills)return;
  const desk=body.classList.contains('rp-moba')&&!body.classList.contains('rp-touch');
- body.classList.toggle('rp-hud-uma',desk);
- if(desk&&skills.parentElement!==acts){acts.append(skills,box);const line=player.querySelector('.player-line');line?line.after(acts):player.append(acts)}
- else if(!desk&&skills.parentElement===acts){hud.insertBefore(skills,hud.querySelector('.coins'));acts.remove()}
- // No celular os dois espaços de poção ficam junto dos botões de habilidade (moba.css posiciona).
+ body.classList.toggle('rp-hud-pc',desk);
+ if(desk&&skills.parentElement!==acts){
+  skills.style.zoom=skills.style.translate='';
+  acts.append(player.querySelector('.xp'),player.querySelector('.xp-label'),skills,box);
+  player.after(acts)
+ }else if(!desk&&skills.parentElement===acts){
+  player.append(acts.querySelector('.xp'),acts.querySelector('.xp-label'));
+  acts.replaceWith(skills);lista.hidden=true
+ }
  if(!desk&&box.parentElement!==skills)skills.append(box)
  if(!player.querySelector('.rp-lvl')){const a=player.querySelector('.rp-avatar');if(a){const l=document.createElement('b');l.className='rp-lvl';a.append(l)}}
 }
