@@ -11,6 +11,8 @@
 - Portais no mapa: "não quero esses portais feios no mapa".
 - Balcões na frente dos NPCs da casa.
 - Coisas "micro" perto do personagem.
+- (22/12/2026) Rio em faixas chapadas, sem margem e com corte reto: "os rios estão feios".
+- (22/12/2026) Cenário sem movimento: "ta mto parado as coisas não se movem". Quem dá movimento é o agente `animador-de-mapas`; deixe separado do `plano` o que vai balançar.
 
 ## Proposto (esperando aprovação)
 
