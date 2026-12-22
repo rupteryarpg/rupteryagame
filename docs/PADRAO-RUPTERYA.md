@@ -118,3 +118,4 @@ Ao publicar, confira a branch e o commit da Vercel e compare `dist/versao.json` 
 - A base inicial é a casa do jogador. Os moradores ficam só com as mesas da própria arte, sem balcão na frente.
 - Mapas antigos ficam fechados até serem refeitos nesta visão.
 - Nenhum portal nos mapas novos, por enquanto. Para voltar, botão IR PARA CASA, que funciona após 20 segundos sem receber ataque.
+- Monstro novo: a arte entra olhando para a **direita** (muito pacote vem para a esquerda) e quem tem pernas precisa de caminhada própria, sem deslizar parado. Conferir andando para os dois lados antes da prévia.

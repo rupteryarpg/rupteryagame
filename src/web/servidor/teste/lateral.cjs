@@ -21,6 +21,11 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   assert.deepEqual(await onde(),['hades',3,394]);let s=await servidor();assert(Math.abs(s.x-112)<48&&Math.abs(s.y-12624)<48,'servidor '+JSON.stringify(s))
   // caça automática anda, mata e o servidor paga
   await p.evaluate(()=>{setInterval(()=>{p.hp=p.maxhp},50);RHUNT.ligar()});const xp=await p.evaluate(()=>p.gold)
+  // caminhada: quem anda para a esquerda vira para a esquerda; nenhum monstro com pernas anda usando a arte de parado
+  const passo=await p.evaluate(async()=>{const r={certo:0,errado:0},ant=new Map();for(let i=0;i<120;i++){await new Promise(o=>setTimeout(o,100))
+    for(const m of monsters){const x=ant.get(m);if(x!=null&&!m.dead&&(!m.action||worldTime>=m.actionEnd)&&Math.abs(m.x-x)>3)(m.x<x)===!!m.flip?r.certo++:r.errado++;ant.set(m,m.x)}}
+   return {...r,semPasso:['inf_condenado','inf_ardente','inf_diabrete','inf_anciao'].filter(k=>RAW[k].anims.walk.src===RAW[k].anims.idle.src)}})
+  assert(passo.certo>5&&passo.errado<=passo.certo*.1,'caminhada '+JSON.stringify(passo));assert.deepEqual(passo.semPasso,[])
   await ate(()=>p.kills>=2,null,120000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(1500)
   assert(await p.evaluate(g=>p.gold>g,xp),'ouro do servidor')
   const heroi=await j.personagem(0,'mage');assert(heroi.kills>=2,'abates no servidor '+heroi.kills)
@@ -29,7 +34,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   // sem portal nem placa: andar até o fim da faixa (qualquer linha) passa para os Campos de Lava, e o mesmo na volta
   assert.equal(await p.evaluate(()=>WORLD.portals.length),0)
   const atravessa=async(x,y,destino)=>{for(let k=0;k<120;k++){const [z,gx,gy]=await onde();if(Math.abs(gy-destino[2])<3&&Math.abs(gx-destino[1])<3)break
-    await p.evaluate(([x,y])=>{target=null;auto=false;if(!path.length&&!p.step){walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)}},[x,y]);await p.waitForTimeout(500)}
+    await p.evaluate(([x,y])=>{if(Math.abs(p.gy-y)>5)return;target=null;auto=false;if(!path.length&&!p.step){walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)}},[x,y]);await p.waitForTimeout(500)}
    await p.waitForTimeout(1500);const o=await onde(),s=await servidor();assert(Math.abs(o[1]-destino[1])<3&&Math.abs(o[2]-destino[2])<3,'passagem '+o);assert(Math.abs(s.x/32-o[1])<2.5&&Math.abs(s.y/32-o[2])<2.5,'servidor recusou a passagem '+JSON.stringify(s))}
   await atravessa(63,396,['hades',2,418]);await atravessa(0,416,['hades',61,394])
   // IR PARA CASA: preso por 20 s depois de um ataque (o botão Hunt também), liberado depois
