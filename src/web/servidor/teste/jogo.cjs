@@ -14,7 +14,7 @@ async function iniciar(opcoes={}){
   try{const json=await u.rpc(fn,corpo);await espera();if(corpo.op==='sync'&&Math.random()<perda)return {status:504,json:{message:'timeout'}};trafego.push({fn,op:corpo.op,corpo:corpo.payload,json,ms:performance.now()-t0,quando:Date.now(),quem});return {json}}
   catch(e){trafego.push({fn,op:corpo.op,erro:e.message});return {status:400,json:{message:e.message}}}
  }
- const n=await abrir({responder,tela:opcoes.tela})
+ const n=await abrir({responder,tela:opcoes.tela,preparar:opcoes.preparar})
  async function entrar(pagina,classe,nome='Aurora'){
   if(!await pagina.isVisible('#gate-access'))await pagina.click('.gate-login')
   await pagina.fill('#rp-email','a@b.co');await pagina.fill('#rp-pass','verificar');await pagina.press('#rp-pass','Enter')

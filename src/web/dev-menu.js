@@ -258,13 +258,15 @@ const DevMenu=(()=>{
     if(!m){hook();const gx=Math.floor(d.x/32),gy=Math.floor(d.y/32),g0=grade;grade=d.g||0;m=make(d.k,!!d.e,z,{gx,gy,x:gx*32+16,y:gy*32+16},d.lv);grade=g0
      spawned.splice(spawned.indexOf(m),1);m.devDono=mb.id;m.devU=d.u;m.cfg={...m.cfg,title:(m.cfg.title||m.cfg.name).replace(' · teste','')+' · teste de '+(mb.nick||'aliado')};espelhos.set(k,m)}
     m.maxhp=d.mh||m.maxhp;m.hp=Math.max(1,Math.min(m.maxhp,d.h));
-    if(Math.hypot(m.x-d.x,m.y-d.y)>48){m.x=d.x;m.y=d.y;m.gx=Math.floor(d.x/32);m.gy=Math.floor(d.y/32);m.step=null}
+    // Os passos e golpes chegam como lances (luta-junta.js); este status, a cada meio segundo, só corrige quem se perdeu.
+    const dono=window.RPWorld?.par?.(mb.id),junto=dono&&RPLuta.novo(dono),fora=Math.hypot(m.x-d.x,m.y-d.y);
+    if(fora>(junto?160:48)){m.x=d.x;m.y=d.y;m.gx=Math.floor(d.x/32);m.gy=Math.floor(d.y/32);m.step=null;m.fila=[]}
    }
   }
   for(const [k,m] of espelhos)if(!vivos.has(k)){espelhos.delete(k);remove(m);burst(m.x,m.y-20,'#9fe0ff',6)}
   if(vistos.size>500)vistos.clear()
  }
  const itens=()=>allowed&&!!checked&&checked===window.RPWorld?.user()&&RPWorld.live()
- window.RPDev={lista,golpes:meusGolpes,party,itens}
+ window.RPDev={lista,golpes:meusGolpes,party,itens,meus:()=>spawned}
  return {spawn,clear,toggle,live:()=>spawned.slice()}
 })()

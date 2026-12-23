@@ -6,6 +6,7 @@
 --   h  golpe ou habilidade de herói, com o lugar mirado
 --   m  golpe ou habilidade de monstro. Só vale de quem controla o monstro agora (olimpo_spawns.owner_id ou boss_rooms.driver)
 --   s  estado posto num monstro (atordoar, prender, provocar)
+--   d  passo de monstro de teste do menu Dev, só entre quem está em party
 -- Aqui não passam vida de monstro, prêmio, conta nem item. O dano no herói continua sendo calculado no jogo de cada um, como sempre foi.
 -- Entre um sync e outro, lutando junto, vai um pedido leve (op 'luta') só com os lances: chega mais rápido e quase não pesa no servidor.
 -- Os lances vivem 2,5 s numa tabela sem histórico (unlogged). Um erro aqui nunca derruba o pedido: ele volta sem os lances.
@@ -37,9 +38,12 @@ begin
         where jsonb_typeof(q.value) in ('array','object') or (jsonb_typeof(q.value)='string' and length(q.value#>>'{}')>40)) then continue; end if;
       num:=(e->>0)::bigint; tipo:=e->>2;
       if num is null or num<=ult or tipo is null then continue; end if;
-      if tipo in ('m','s') then
+      if tipo in ('m','s','d') then
         bicho:=(e->>3)::int;
-        if na_sala then
+        -- Monstro de teste do menu Dev: não está no banco e só existe na tela da party (party-dev-e-alvo.sql).
+        if tipo='d' or bicho>=500000 then
+          if not exists(select from rp_pixel_private.party_members pm where pm.user_id=me) then continue; end if;
+        elsif na_sala then
           if tipo='m' and not dono then continue; end if;
         elsif not exists(select from rp_pixel_private.olimpo_spawns s where s.i=bicho and s.generation=(e->>4)::int and (tipo='s' or s.owner_id=me)) then continue; end if;
       elsif tipo<>'h' then continue; end if;

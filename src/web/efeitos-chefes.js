@@ -24,7 +24,7 @@ const CHEFES={
   fan:{golpe({m,h,s,e}){// três raios em leque saem dos olhos e a pedra sobe por onde passam
     const [ox,oy]=fera(m).olho,ini=worldTime;emit('me-olhar',m.x,m.y,{life:.55,desenha(c,ev,now){const a={x:m.x+s*ox,y:m.y-oy};for(const j of [-1,0,1]){const b={x:h.o.x+s*176,y:h.o.y-10+j*44};c.save();raioDe('me-olhar',c,now,ini,a,b);c.restore()}}});
     for(const j of [-1,0,1])e('me-poeira',h.o.x+s*(118+j*j*10),h.o.y+6+j*34,{delay:.1,piso:j<0,flip:s<0});
-    if(!p.dead&&h.cells.some(q=>q.gx===p.gx&&q.gy===p.gy))e('me-pedra',0,0,{follow:p,delay:.12})}},
+    for(const a of [p,...window.RPLuta?.vizinhos()||[]])if(!a.dead&&h.cells.some(q=>q.gx===a.gx&&q.gy===a.gy))e('me-pedra',0,0,{follow:a,delay:.12})}},
   pool:{aviso({h,s,t,se,e}){e('cai-acido',h.at.x,h.at.y+4,{bate:t,flip:s<0,se})},golpe({h,e}){e('me-poca',h.at.x,h.at.y+6,{volta:2.25,some:.4,surge:.2,piso:true});e('me-nuvem',h.at.x,h.at.y+8,{volta:2.25,some:.6,surge:.4,alfa:.75})}},
   ring:{golpe({o,e}){e('me-onda',o.x,o.y+4);for(const s of lados){e('me-chicote',o.x+s*20,o.y+4,{flip:s<0,bate:.02});e('me-espinhos',o.x+s*66,o.y+8,{flip:s<0,delay:.04})}}}},
  w_dragon:{usa:['dr-sopro','pyro-chao','dr-anel','dr-coluna','mi-racha','pyro-meteoro'],

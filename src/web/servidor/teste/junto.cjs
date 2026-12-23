@@ -73,7 +73,9 @@ caso('sala de chefe em party: a mesma habilidade nas duas telas, na mesma hora, 
  const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const c of j.contas)await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,c.id])
  for(const q of [a,b])await junto(q,()=>RPWorld.party())
  for(const q of [a,b]){await q.evaluate(()=>{Frontier.go(-1)});await espera(900);await q.evaluate(()=>Salas.open('w_dragon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
- await a.evaluate(()=>{const m=Salas.boss();place(p,m.gx-1,m.gy);path=[]});await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+1,m.gy);path=[]});await eventos();await espera(15000)
+ await a.evaluate(()=>{const m=Salas.boss();place(p,m.gx-1,m.gy);path=[]});await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+1,m.gy);path=[]});await eventos()
+ // O anel do dragão não pega quem está colado nele: espera até os dois terem apanhado.
+ await espera(12000);for(const q of [a,b])await junto(q,()=>__ev.some(e=>e.k==='dano'),null,25000).catch(()=>{})
  const [x,y]=await eventos(),dono=x.some(e=>e.k!=='dano'&&!e.copia)?[x,y]:[y,x],w=pares(...dono,'wind'),g2=pares(...dono,'bite'),n=w.n+g2.n,fim=[...w.fim,...g2.fim].sort((p,q)=>p-q)
  assert(w.n>=3,'só '+w.n+' habilidades na outra tela');assert(w.so+g2.so<=1,(w.so+g2.so)+' golpes não apareceram');assert(fim[fim.length>>1]<260,'diferença de '+Math.round(fim[fim.length>>1])+' ms')
  for(const [q,e] of [['A',x],['B',y]])assert(e.some(v=>v.k==='dano'),q+' não levou dano do chefe')

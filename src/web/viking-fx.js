@@ -13,7 +13,7 @@ function bindHands(){
  RPFull.current=(c,o,t,pos,layer)=>{
   if(layer==='rear'||!(chargedUntil.get(o)>now()||o.fullStorm>t)||o.dead)return;
   c.save();c.translate(Math.round(o.x),Math.round(o.y));if(o.flip)c.scale(-1,1);
-  c.translate(Math.round((pos[0]-48)*1.108),Math.round((pos[1]-57)*1.108));corrente(c);c.restore()
+  const z=RPFull.kits.viking.scale;c.translate(Math.round((pos[0]-48)*z),Math.round((pos[1]-57)*z));corrente(c);c.restore()
  }
 }
 function runeFx(o){storm(o,'q')}function frenzyFx(o){

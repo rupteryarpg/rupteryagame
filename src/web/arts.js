@@ -416,14 +416,14 @@ function resolve(m){
  if(b.melee){
   // Vale quem está encostado na hora do golpe. Correr com o monstro colado não evita o dano.
   const acerta=!b.longe&&!q.dead&&D(m,q)<=1+folga&&clear(m,q);
-  if(acerta&&eu){damagePlayer(m.cfg.dmg,m);if(b.laser)fragilizar()}
-  RPArte.mob.bate(m,b,acerta,q)
+  if(acerta&&eu)RPLuta.fere(b,()=>{damagePlayer(m.cfg.dmg,m);if(b.laser)fragilizar()});
+  RPArte.mob.bate(m,b,acerta)
  }else{
   // O tiro comum segue o alvo. Só a área marcada no chão dá para evitar, e ela pega quem estiver dentro, não só quem levou a mira.
   if(!b.big&&!b.longe)b.at=point(q);
   const dentro=o=>!o.dead&&radius(b.at,o,1.45)&&clear(b.o,o),acerta=b.big?dentro(q):!b.longe&&!q.dead&&D(m,q)<=m.cfg.range+3+folga&&clear(m,q);
-  RPArte.mob.bate(m,b,acerta,q);
-  if(b.big?dentro(p):acerta&&eu){damagePlayer(m.cfg.dmg*(b.big?1.32:1),m);if(b.laser)fragilizar()}
+  RPArte.mob.bate(m,b,acerta);
+  if(b.big?dentro(p):acerta&&eu)RPLuta.fere(b,()=>{damagePlayer(m.cfg.dmg*(b.big?1.32:1),m);if(b.laser)fragilizar()})
  }
 }
 // Quanto dura e quando solta cada golpe. corta: segundos que já passaram quando o aviso chegou de outra tela.
@@ -458,12 +458,12 @@ function npc(m,dt,q=RPLuta.alvo(m)){
  m.bite.dito=true;RPLuta.anuncia(m,0,seq,o,at,wind,travel,(big?1:0)+(laser?2:0),q)
 }
 // O mesmo golpe, avisado pela tela que controla o monstro. vento e voo são os de lá; corta desconta o tempo da viagem do aviso.
-function repeteGolpe(m,{seq,o,at,vento,voo,corta,big,laser,quem,longe}){
+function repeteGolpe(m,{seq,o,at,vento,voo,corta,big,laser,quem,longe,prova}){
  const melee=m.cfg.range===1,q=quem;m.seq=seq+1;face(m,at.x-o.x,at.y-o.y);
  const {native}=ritmo(m,seq,tileDistance(o,at),o,at,big,corta);
  // O corte come primeiro a espera e depois o voo.
  const w=Math.max(.04,vento-corta),v=Math.max(0,voo-Math.max(0,corta-vento+.04));
- m.bite={end:worldTime+w+v,o,d:unit(o,at),at,melee,big,laser,quem:q,copia:true,longe};
+ m.bite={end:worldTime+w+v,o,d:unit(o,at),at,melee,big,laser,quem:q,copia:true,longe,prova};
  window.RPSom?.combat?.enemy(m,w,native?.k);m.nextAtk=worldTime+Math.max(w+v+.49,m.cfg.boss?1.37:1.72);
  RPArte.mob.comeca(m,m.bite,w,v)
 }

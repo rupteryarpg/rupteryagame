@@ -35,3 +35,5 @@ const gerais = Object.fromEntries(config.headers.find(h => h.source === '/(.*)')
 assert.equal(gerais['X-Frame-Options'], 'SAMEORIGIN')
 assert.equal(gerais['Content-Security-Policy'], "frame-ancestors 'self'")
 console.log('Site dividido OK ·', files.length, 'arquivos ·', links, 'endereços conferidos · código', (start / 1e6).toFixed(2), 'MB')
+// O canal ao vivo da party (ao-vivo.js) fala por WebSocket com os mesmos bancos: a página precisa permitir wss, senão ele nunca liga.
+{const pagina=require('node:fs').readFileSync(require('node:path').join(__dirname,'dist/index.html'),'utf8');for(const b of Object.values(require('./banco.json')))assert(pagina.includes(b.url.replace('https:','wss:')),'connect-src sem '+b.url)}
