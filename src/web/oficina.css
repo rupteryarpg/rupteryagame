@@ -635,7 +635,7 @@ html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,.coins
 #kt #kt-gold{--x:75%}
 #kt #kt-gear :is(.rw-picked,.rw-picked>.kt-art):not(.kt-slot){outline:2px solid #fff6dd;outline-offset:0}
 html body.rp-moba.rp-hud-pc .rp-player .rp-avatar{overflow:visible;border-color:transparent;box-shadow:none}
-html body.rp-moba.rp-hud-pc .rp-player .rp-avatar::after,body.rp-hud-pc #rp-minimapa:not(.fechado)::before{
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar::after{
  content:"";position:absolute;inset:-9px;pointer-events:none;background:url(arte/entrada/aro.webp) center/contain no-repeat;image-rendering:pixelated
 }
 @container(max-width:415px){
@@ -660,11 +660,11 @@ html body.rp-moba.rp-hud-pc .rp-player .rp-avatar::after,body.rp-hud-pc #rp-mini
  #kt-gear .rw-bar strong::after{transform:scaleX(-1)}
 }
 
-/* Botão IR PARA CASA (game.js → irParaCasa): embaixo do minimapa, com as teclas do kit; escuro e com contagem enquanto o herói
+/* Botão IR PARA CASA (game.js → irParaCasa): no canto de cima, embaixo do nome do lugar, com as teclas do kit; escuro e com contagem enquanto o herói
    foi atacado há menos de 20 s. No celular deitado fica entre o painel e os botões Alvo e PvP; em tela baixa, à esquerda deles. */
 html body #rp-casa{
  --luz:#ffea8b;--meio:#ffdf77;--base:#ffb539;--pe:#894414;--letra:#321a0a;--moldura:var(--of-mel);
- position:absolute;z-index:7;top:196px;right:14px;box-sizing:border-box;min-width:138px;min-height:36px;padding:4px 10px 6px;white-space:nowrap;cursor:pointer;
+ position:absolute;z-index:7;top:46px;right:14px;box-sizing:border-box;min-width:138px;min-height:36px;padding:4px 10px 6px;white-space:nowrap;cursor:pointer;
  font:400 19px/1 var(--of-tipo);letter-spacing:.35px;border:2px solid transparent;border-radius:0;border-image:var(--moldura) 8/11px stretch;
  background:linear-gradient(color-mix(in srgb,var(--meio) 72%,transparent) 0 46%,color-mix(in srgb,var(--base) 73%,transparent) 50%),var(--of-veios);color:var(--letra);
  box-shadow:inset 0 3px var(--luz),inset 0 -4px var(--pe),0 2px #100903;text-shadow:none;image-rendering:pixelated
@@ -672,11 +672,11 @@ html body #rp-casa{
 html body #rp-casa.espera{--luz:#7a5234;--meio:#5a3a26;--base:#41281a;--pe:#24120a;--letra:#e6cfa8;--moldura:var(--of-tecla);cursor:default}
 html body #rp-casa[hidden]{display:none}
 html body #rp-casa:not(.espera):hover{filter:brightness(1.08)}
-html body.rp-touch #rp-casa{top:234px;right:8px;font-size:17px;min-width:118px}
+html body.rp-touch #rp-casa{top:calc(var(--rp-coins-fim,150px) + 8px);right:8px;font-size:17px;min-width:118px}
 @media(orientation:landscape){html body.rp-touch #rp-casa{top:138px}}
 @media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-casa{right:114px}}
 /* Celular em pé: o aviso ocupa a coluna à esquerda do botão, sem passar por cima dele. */
-@media(orientation:portrait){html body.rp-touch .arena-panel:has(#rp-casa:not([hidden])) #notice{top:234px!important;left:8px;right:134px;width:fit-content;margin:0 auto;transform:none}}
+@media(orientation:portrait){html body.rp-touch .arena-panel:has(#rp-casa:not([hidden])) #notice{top:calc(var(--rp-coins-fim,150px) + 8px)!important;left:8px;right:134px;width:fit-content;margin:0 auto;transform:none}}
 /* Ofícios da casa (oficios.js): janela da forja, das jóias e da Encantadora; brilho na tela depois de uma melhoria. */
 html body #kt-encanto.of-janela{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
 html body #kt-encanto.of-janela .of-lista{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}

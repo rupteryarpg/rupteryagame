@@ -220,24 +220,19 @@ const server=http.createServer((q,r)=>{
  await p.setViewportSize({width:1366,height:768})
  await wait('.rp-hud-pc .rp-hud-acoes #skills')
  const checkHud=async()=>{
-  await p.waitForFunction(()=>document.querySelector('#rp-minimapa canvas')?.width===126)
   const hud=await p.evaluate(()=>{
    const box=s=>document.querySelector(s).getBoundingClientRect()
-   const hero=box('.rp-player'),slots=box('.rp-hud-acoes'),mapa=box('#rp-minimapa')
+   const hero=box('.rp-player'),slots=box('.rp-hud-acoes'),lugar=box('.area-tag')
    const xp=box('.rp-hud-acoes .xp'),skills=box('#skills')
    const botoes=[...document.querySelectorAll('.rp-hud-acoes .skill')].filter(b=>b.offsetWidth)
    return [hero.left<50&&hero.top<100,slots.height<84&&slots.bottom>innerHeight-35,
-    Math.abs(slots.left+slots.width/2-innerWidth/2)<3,slots.right<box('.coins').left,hero.right<mapa.left&&mapa.top<100,
-    mapa.width===mapa.height,xp.height>=12&&xp.bottom<skills.top,botoes.length,
+    Math.abs(slots.left+slots.width/2-innerWidth/2)<3,slots.right<box('.coins').left,hero.right<lugar.left&&lugar.top<100,
+    !document.querySelector('#rp-minimapa'),xp.height>=12&&xp.bottom<skills.top,botoes.length,
     botoes.every(b=>b.getBoundingClientRect().top===skills.top),document.querySelectorAll('#rp-consumiveis .rp-cons').length]
   })
   assert.deepEqual(hud,[true,true,true,true,true,true,true,7,true,2])
  }
  await checkHud()
- await click('#rp-minimapa button')
- await wait('#rp-minimapa.fechado')
- await click('#rp-minimapa button')
- await wait('#rp-minimapa canvas')
  await click('.rp-cons-troca')
  await wait('#rp-cons-menu [role=menuitem].on')
  await click('#rp-cons-menu [role=menuitem].on')
@@ -267,7 +262,7 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(await p.locator('.rp-player').boundingBox(),retrato)
  await click('#kt-hud-toggle');await click('#kt-reset');await click('#kt-hud-toggle')
  await checkHud()
- console.log('OK HUD compacta, minimapa, seleção de consumível e arraste individual')
+ console.log('OK HUD compacta, sem minimapa, seleção de consumível e arraste individual')
  await p.keyboard.press('i')
  await wait('#kt-avatar')
  for(const [width,height] of [[390,844],[320,568],[1366,768]]){

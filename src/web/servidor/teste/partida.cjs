@@ -195,7 +195,7 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
  await v.evaluate(()=>clearInterval(globalThis.__segue))
  // Painel: a aliada vê o líder com retrato, vida e mana.
  await junto(v,()=>!!document.querySelector('#rp-grupo .gp .lider'))
- // Clique duplo no aliado: abre a ficha dele (equipamento, guilda) com "Remover da party". O minimapa está na tela.
+ // Clique duplo no aliado: abre a ficha dele (equipamento, guilda) com "Remover da party".
  // O aliado fica a 3 SQMs do líder, no meio da tela, longe dos painéis.
  const onde=await p.evaluate(()=>({gx:p.gx,gy:p.gy}));const q=await v.evaluate(o=>{const q=nearestFree(p,{gx:o.gx+3,gy:o.gy,x:(o.gx+3)*32+16,y:o.gy*32+16});place(p,q.gx,q.gy);updateCamera(0,true);return {x:p.x,y:p.y}},onde);
  // o servidor também precisa saber do salto (senão devolve a aliada ao lugar antigo pela checagem de velocidade)
@@ -208,7 +208,7 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
  }
  if(!abriu)console.log('DBG',await p.evaluate(()=>[document.querySelector('#gd-inspecao')?.open,document.querySelector('#gd-inspecao')?.textContent?.slice(0,200),!!window.RPGuilda,document.querySelector('#rp-peer-menu')?.hidden]),JSON.stringify(j.trafego.filter(x=>x.fn==='rp_guilda').slice(-3)).slice(0,500))
  assert(abriu,'a ficha do jogador não abriu no clique duplo')
- await p.evaluate(()=>document.querySelector('#gd-inspecao')?.close());assert(await p.evaluate(()=>!document.querySelector('#rp-minimapa').hidden&&!!document.querySelector('#rp-minimapa canvas')),'minimapa')
+ await p.evaluate(()=>document.querySelector('#gd-inspecao')?.close());
  // A posição, a vida e a mana chegam pelo status da party, então valem mesmo com o amigo fora da tela.
  const lider=await p.evaluate(()=>({x:p.x,y:p.y}))
  await junto(v,()=>true);const st=j.trafego.filter(t=>t.fn==='rp_pixel_party'&&t.op==='status'&&t.json?.members?.length===2).at(-1)?.json

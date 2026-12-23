@@ -1,7 +1,6 @@
 // Layout de celular (tela de toque, body.rp-moba.rp-touch), no padrão dos RPGs de celular:
 // - joystick flutuante: toque em qualquer ponto da metade esquerda de baixo e ele nasce sob o dedo (moba.js);
 //   nessa área não fica nenhum botão, então o polegar não aperta nada sem querer;
-// - minimapa no alto, fora da área do polegar;
 // - os botões do topo (Hunt, Chefes, Guilda, Som...) ficam num menu ☰ com botões grandes;
 // - painel da direita compacto: ouro e poções numa linha, Mochila / Auto farm / Estilo / Análise em grade 2×2;
 // - sem as letras de atalho do teclado nos botões, e a explicação da habilidade só ao segurar (ability-ui.js).
@@ -21,9 +20,6 @@ body.rp-moba.rp-touch.rp-menu-aberto #rp-menu-btn{grid-column:1/-1;order:-1!impo
 body.rp-moba.rp-touch .rp-stick-zona{position:absolute;left:0;bottom:0;width:46%;height:52%;z-index:3;touch-action:none}
 body.rp-moba.rp-touch .rp-stick{z-index:4;opacity:.55;transition:opacity .15s}
 body.rp-moba.rp-touch .rp-stick.rp-stick-solto{opacity:1;transition:none}
-body.rp-moba.rp-touch #rp-minimapa{top:6px!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)}
-body.rp-moba.rp-touch #rp-minimapa canvas{width:112px!important;height:84px!important}
-body.rp-moba.rp-touch #rp-minimapa button{width:26px;height:22px}
 body.rp-moba.rp-touch #ra-button{display:none!important}
 body.rp-moba.rp-touch .hud .coins{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;max-width:none!important;max-height:none!important;height:auto!important;overflow:visible!important;font-size:11px!important;width:min(186px,46vw)!important;padding:5px!important;align-items:stretch}
 body.rp-moba.rp-touch .hud .coins>span{font-size:12px;white-space:nowrap;justify-content:center}
@@ -31,7 +27,6 @@ body.rp-moba.rp-touch .hud .coins>span:nth-of-type(2){display:none!important}
 body.rp-moba.rp-touch .hud .coins>button{position:static!important;width:auto!important;min-height:34px;margin:0!important;padding:3px 4px!important;font-size:11px!important;line-height:1.15;white-space:normal;transform:none!important}
 @media(orientation:portrait){
  body.rp-moba.rp-touch .rp-stick-zona{width:47%;height:38%}
- body.rp-moba.rp-touch #rp-minimapa{top:auto!important;bottom:auto!important;left:auto!important;right:6px!important;transform:none;top:calc(var(--rp-coins-fim,150px) + 6px)!important}
 }
 `;document.head.append(css);
 
@@ -54,7 +49,7 @@ function limpa(){
  if(!body.classList.contains('rp-touch'))return;
  for(const b of document.querySelectorAll('.coins>button')){const t=b.firstChild;if(t&&t.nodeType===3&&tirar.test(t.data))t.data=t.data.replace(tirar,'')}
  const inv=by('rp-inv-toggle');if(inv&&inv.firstChild?.nodeType===3&&/^Equipar/.test(inv.firstChild.data))inv.firstChild.data='Mochila';
- // No retrato, o minimapa fica logo abaixo do painel da direita.
+ // No retrato, o botão IR PARA CASA fica logo abaixo do painel da direita (oficina.css).
  const c=document.querySelector('.coins'),a=document.querySelector('.arena-panel');
  if(c&&a){const fim=c.getBoundingClientRect().bottom-a.getBoundingClientRect().top;if(fim>0)a.style.setProperty('--rp-coins-fim',Math.round(fim)+'px')}
 }

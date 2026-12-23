@@ -84,9 +84,6 @@ html body.rp-moba.rp-hud-pc .rp-player .meter{height:16px;border:1px solid #1209
 .rp-hud-pc .rp-player .hp{grid-row:1}
 .rp-hud-pc .rp-player .mp{grid-row:2}
 html body.rp-hud-pc .rp-player .meter span{font:15px/14px Jersey;text-shadow:0 1px 1px #000;letter-spacing:.4px}
-body.rp-hud-pc #rp-minimapa{top:10px;bottom:auto}
-.rp-hud-pc #rp-minimapa:not(.fechado){border:3px double #cca15e;border-radius:50%;background:var(--of-chapa);box-shadow:0 0 0 2px #211412}
-.rp-hud-pc #rp-minimapa canvas{width:126px;border-radius:50%}
 .rp-hud-pc #target{left:50%;right:auto;transform:translateX(-50%);width:25%;max-width:288px;background:var(--of-chapa);border:3px solid transparent;border-image:var(--of-rim) 16/10px;image-rendering:pixelated;text-align:center;color:#ffe6b0;font:16px/1 Jersey}
 .rp-hud-pc #targetHp{background:linear-gradient(#df5b39,#8d1f1a)}
 body.rp-hud-pc #view #target:not([hidden])~#notice{top:68px!important;bottom:auto!important}
@@ -96,8 +93,7 @@ html body.rp-hud-pc :is(#kt-meter,#battle-log){
 }
 .rp-hud-pc :is(#kt-meter,#battle-log) #bl-list button:not([aria-pressed=true]){background:#52362199;border-color:#6d4d2f}
 .rp-hud-pc .rp-bl-sec h4 button{background:#2a180d}
-html body.rp-hud-pc .area-tag{top:157px;left:auto;right:14px;background:var(--of-placa);font:15px/1 Jersey;letter-spacing:.7px;padding:4px 8px}
-body.rp-hud-pc:has(#rp-minimapa.fechado) .area-tag{top:52px}
+html body.rp-hud-pc .area-tag{top:10px;left:auto;right:14px;background:var(--of-placa);font:15px/1 Jersey;letter-spacing:.7px;padding:4px 8px}
 .rp-hud-acoes{
  display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:center;position:absolute;
  bottom:5px;left:50%;transform:translateX(-50%);z-index:7;pointer-events:auto;
@@ -135,8 +131,6 @@ body.rp-hud-pc #rp-consumiveis{display:flex;gap:7px;padding-left:8px;border-left
 @media(max-width:900px){.rp-hud-acoes{left:min(50%,100% - 395px)}}
 @media(max-height:620px),(max-width:900px){
  .rp-hud-acoes{--lado:35px}
- body.rp-hud-pc #rp-minimapa canvas{width:90px;height:90px}
- html body.rp-hud-pc .area-tag{top:120px}
 }
 
 #rp-consumiveis{display:none}

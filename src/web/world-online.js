@@ -725,4 +725,3 @@ pulse();display();
 // @include guilda.js
 // @include gvg.js
 // @include relatos.js
-// @include minimapa.js

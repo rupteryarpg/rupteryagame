@@ -36,7 +36,7 @@ Use [oficina.css](../src/web/oficina.css) como referência para inventário, loj
 
 Use Jacquard nos títulos com espaço e Jersey em botões, valores e textos pequenos. Teste “Inventário”, “Atributos”, “Poções” e números longos. Diferencie seleção, foco de teclado, pressionado, indisponível e ação destrutiva pelo contorno, contraste e texto. Mantenha a ordem, os filtros e os destaques pessoais do ranking, com medalhões para os três primeiros. Em chefes, preserve acesso a horários, recompensas, ajuda e entrada em grupo.
 
-**HUD.** Mantenha o centro do mapa livre. No computador, retrato, nível, vida e mana no alto à esquerda, alvo no alto ao centro e minimapa à direita. XP, habilidades, atalhos e poções ficam numa faixa curta no rodapé. Preserve o arraste de cada bloco, atalhos e posições salvas. No toque, mantenha o direcional e os comandos ao alcance dos polegares. Confira [hud-rpg.js](../src/web/hud-rpg.js), [hud-acabamento.css](../src/web/hud-acabamento.css), [teclas.js](../src/web/teclas.js) e [mobile-hud.css](../src/web/mobile-hud.css).
+**HUD.** Mantenha o centro do mapa livre. No computador, retrato, nível, vida e mana no alto à esquerda, alvo no alto ao centro e o nome do lugar à direita. O minimapa saiu a pedido do dono (23/12/2026): "tira o minimapa também do jogo". XP, habilidades, atalhos e poções ficam numa faixa curta no rodapé. Preserve o arraste de cada bloco, atalhos e posições salvas. No toque, mantenha o direcional e os comandos ao alcance dos polegares. Confira [hud-rpg.js](../src/web/hud-rpg.js), [hud-acabamento.css](../src/web/hud-acabamento.css), [teclas.js](../src/web/teclas.js) e [mobile-hud.css](../src/web/mobile-hud.css).
 
 ### Inventário, itens e Poder
 
