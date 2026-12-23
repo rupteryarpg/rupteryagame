@@ -230,9 +230,9 @@ def fonte(c,x,dy):
     fo=peca('font').copy();q=fo[...,:3].astype(int);m=(q[...,1]>q[...,0]+22)&(np.abs(q[...,2]-q[...,1])<34)&(np.arange(90)[:,None]>48);m=nd.binary_closing(m,iterations=1)&(fo[...,3]>0);fo[m]=0;c.poe(PC.recorte_de_sol(fo,'ffb07c',(1,-1),.5,1),x,dy);ys,xs=np.where(m);y0,x0=ys.min(),xs.min()
     ag=Rio.da_mascara(m[y0:ys.max()+1,x0:xs.max()+1],x-43+x0,dy-90+y0,1043);ag.mapa(vazio(LARG,HOR+28),0,dict(p='1b2f4c 24435c 2d5369 38697c 4c8894 6cb0b0 a0d4cc e4fff4'.split(),e=['e4fff4','a0d4cc'],v=[4,7],b='e4fff4'),fundo=2.2,raso=1.0,rasura=3,longe=0,beira_forte=.35);c.mapas.append(ag.p);n=len(c.mapas)-1
     return lambda:(c.op('a',n),c.op('g',[[x-23,dy-71,dy-23],[x+23,dy-71,dy-23],[x-15,dy-45,dy-18],[x+14,dy-45,dy-17]],'#a0d4cc'))
-def frente(c,seed,rp,folhas_p,ex=(),dens=1.0,n=2):
+def frente(c,seed,rp,folhas_p,ex=(),dens=1.0,n=2,gira=0):
     """moldura: capim alto que balança e silhuetas na beira de baixo, galho escuro no alto"""
-    c.camada('rodape',rodape(1700,seed,rp,dens=dens,extra=[(troca(a,rp,0,.9),x,y) for a,x,y in ex]),1.2,142,frente=True);capim_da_frente(c,seed+3,rp);c.camada('alto',alto_escuro(1408,74,seed+5,rp[:4],(lambda o,x,y,s:folhagem(o,x,y,11,7,folhas_p,s,folha=3)) if folhas_p is not None else None,n),1.15,topo=True,frente=True)
+    c.camada('rodape',rodape(1700,seed,rp,dens=dens,extra=[(troca(a,rp,0,.9),x,y) for a,x,y in ex]),1.2,142,frente=True);capim_da_frente(c,seed+3,rp);c.camada('alto',np.roll(alto_escuro(1408,74,seed+5,rp[:4],(lambda o,x,y,s:folhagem(o,x,y,11,7,folhas_p,s,folha=3)) if folhas_p is not None else None,n),gira,1),1.15,topo=True,frente=True)
 # ---------- trecho 1 ----------
 def cursed1():
     c=Noite('cursed1','8c5484','0a0816',sx=-.55,sy=.30,k=(.60,.56,.70),amb=(.84,.79,.92));c.vaos=[336,912,1712];SX=322
@@ -272,7 +272,7 @@ def cursed1():
     c.fecha();PC.deita_sombras(c);c.anoitece(230,120);derrama(c,V,CX,12,8,100,-.36,.7,.95);sombra_da_frente(c.terra,-BARRA,.34);c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.ga,yb,cr,[junco(9+i*2,1090+i,P_REL[2:],None,6,14) for i in range(3)],1091,(8,18));c.manchas(4,164,'ff9c80',.17,9,45,64,.50);c.manchas(4,164,'160c28',.34,-20,47,64,.46,0)
     agua_();c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc);relva_viva(c,1051,P_REL[1:],yb,lambda x:not(1040<x<1600 or 20<x<220 or 760<x<830),46,16,(4,10),.5,2.4)
     almas(c,[('f',-40,-22,40),('a',300,2,56),('b',470,4,46),('f',700,-24,56),('a',900,2,50),('f',1010,-26,60),('b',1660,4,60),('a',1760,3,50),('f',1960,-30,56),('b',2110,2,40)])
-    c.op('h',c.FG);c.op('l',c.LZ);c.nevoa(.94,-40,54,'d08c9c',.26,12,11,frente=True);LB=peca(LAPIDES[1]);frente(c,71,pal('0a0716 140d24 221634 341f42 4c2a4c'),None,((LB,360,10),(peca('rail'),388,14),(peca('ruinrail'),420,14),(peca(LAPIDES[9]),1130,8),(peca('fallen'),1460,10)));c.nevoa(1.04,16,150,'b87c98',.21,28,12,frente=True)
+    c.op('h',c.FG);c.op('l',c.LZ);c.nevoa(.94,-40,54,'d08c9c',.26,12,11,frente=True);LB=peca(LAPIDES[1]);frente(c,71,pal('0a0716 140d24 221634 341f42 4c2a4c'),None,((LB,360,10),(peca('rail'),388,14),(peca('ruinrail'),420,14),(peca(LAPIDES[9]),1130,8),(peca('fallen'),1460,10)),n=1,gira=141);c.nevoa(1.04,16,150,'b87c98',.21,28,12,frente=True)
     c.solta('vagalume',22,[['ffc84a','fff4b0'],['ff8a5a','ffd8a0']],-70,150);c.solta('folha',34,[['982a36','e67048'],['c4463e','faa462'],['681a2e','b83c40']],-90,152);c.solta('poeira',16,['ffd8b0','e8a0a0'],-100,130)
     c.op('e','bando',17,-96,'#1a0f2a',9);c.op('e','olhos',14,'#ffb060',430,-30,3.4)
     c.sons=[['fogo',AX,200,.45],['fonte',790,170,.6],['fogo',118,140,.3],['fogo',1528,190,.4],['fogo',1960,170,.35],['vento',1024,1400,.5]];return enxuga(c)
