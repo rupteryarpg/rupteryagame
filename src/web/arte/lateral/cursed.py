@@ -81,16 +81,6 @@ def cursed1():
     c.op('e','bando',17,-100,'#0d0c1c',9);c.op('e','olhos',14,'#ffb060',470,-26,3.4)
     c.sons=[['fogo',1194,170,.5],['fonte',1602,170,.6],['fogo',560,120,.2],['fogo',1520,100,.2],['fogo',2068,120,.25],['vento',1024,1400,.5]]
     return c
-def ordena(c,ga,*gs):
-    """árvores (ga), depois o plano parado e, por cima dele, os outros grupos, na ordem"""
-    c.f.append(c.f.pop(next(i for i,o in enumerate(c.f) if o is ga.o)));c.op('i','plano',-MARGEM,-HOR)
-    for g in gs:c.f.append(c.f.pop(next(i for i,o in enumerate(c.f) if o is g.o)))
-def miudos(c,seed,p,yb,pecas=(),onde=lambda x:True):
-    """capim e flores que respondem ao vento: a fileira do pé das peças e tufos soltos no chão"""
-    cap,a=segue(capim(LARG,22,seed,p,1.1,(3,11)),np.clip(yb,-6,6)*.8);c.faixa('capim',cap,1,a-13,[cap.shape[0]-1,2,2.4,3,5],32,0,-MARGEM);g=c.grupo();r=random.Random(seed);T=[junco(9+i*2,seed+i,p[2:],None,6,14) for i in range(4)];F=[peca(k) for k in pecas]
-    for k in range(66):
-        x=r.randrange(-130,2180);y=r.choice((r.randrange(12,40),r.randrange(136,168)));a=T[r.randrange(4)] if r.random()<.76 or not F else F[r.randrange(len(F))]
-        if onde(x):g.poe(a,x,y,raiz(a,2.2,3,4,1))
 def cursed2():
     c=Palco('cursed2','10142a','090b16');c.vaos=[340,1388,1736];AR2='3c5575';D='dusk_dead_'
     s=ceu(1024,300,'10142a 141a36 1a2445 223256 2c4468 3b5a7a 53768c 78979a a8b9a4',17,.05,.6,1.5);cola(s,lua(27),352,176);c.camada('ceu',s,.03,-292)

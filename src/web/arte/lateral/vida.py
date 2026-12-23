@@ -174,7 +174,9 @@ def crua(k):
     a,K=atlas();x,y,w,h=K[k][:4];o=a[y:y+h,x:x+w].copy();o[...,3]=np.where(o[...,3]>140,255,0);return o
 def em_quadros(ks):
     """quadros do atlas lado a lado, com o mesmo recorte para todos"""
-    L=[crua(k) for k in ks];m=np.any([a[...,3]>0 for a in L],0);ys=np.where(m.any(1))[0];xs=np.where(m.any(0))[0];return np.concatenate([a[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1] for a in L],1)
+    L=[crua(k) for k in ks];H=max(a.shape[0] for a in L);W=max(a.shape[1] for a in L);Q=[vazio(W,H) for _ in L]
+    for o,a in zip(Q,L):base(o,a,W//2,H) # folhas de tamanhos diferentes: alinha pelo pé
+    L=Q;m=np.any([a[...,3]>0 for a in L],0);ys=np.where(m.any(1))[0];xs=np.where(m.any(0))[0];return np.concatenate([a[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1] for a in L],1)
 # ---------- luzes que se mexem ----------
 def lampiao(c,g,x,dy,luz=(42,'#ffd84a'),lado=1,cor=None):
     """poste com a lanterna pendurada na corrente: o poste fica, a lanterna balança e leva a luz junto"""
@@ -376,6 +378,16 @@ def porta(a,m,p,ferro=None,seed=3,sombra_=4,ripas=0):
             for dx,dy in ((0,-1),(-1,0),(1,0),(-1,1),(1,1),(0,2)):o[min(h-1,Y+dy),max(0,min(w-1,X+dx)),:3]=q[-1 if dy<1 else -2]
     z=u<.8;o[z,:3]=p[0];z=(xx-c>=.8)&(xx-c<1.8);o[z,:3]=np.clip(o[z,:3]*1.25,0,255).astype(np.uint8);mm=m[y0:y1,x0:x1];d=nd.distance_transform_edt(np.pad(mm,1))[1:-1,1:-1];cima=np.cumsum(mm,0)
     k=np.where(cima<=sombra_,.50,1)*np.where((d<=1.5),.62,1);o[...,:3]=(o[...,:3]*k[...,None]).astype(np.uint8);r=a[y0:y1,x0:x1];r[mm]=o[mm];return a
+def ordena(c,ga,*gs):
+    """árvores (ga), depois o plano parado e, por cima dele, os outros grupos, na ordem"""
+    tira_=lambda g:c.f.append(c.f.pop(next(i for i,o in enumerate(c.f) if o is g.o)));tira_(ga);c.op('i','plano',-MARGEM,-HOR)
+    for g in gs:tira_(g)
+def miudos(c,seed,p,yb,onde=lambda x:True,n=66,alto=22,alt=(3,11),dens=1.1,desvio=2.4):
+    """capim que responde ao vento: a fileira do pé das peças e tufos soltos no chão"""
+    cap,a=segue(capim(LARG,alto,seed,p,dens,alt),np.clip(yb,-6,6)*.8);c.faixa('capim',cap,1,a-alto+9,[cap.shape[0]-1,2,desvio,3,5],32,0,-MARGEM);g=c.grupo();r=random.Random(seed);T=[junco(9+i*2,seed+i,p[2:],None,6,14) for i in range(4)]
+    for k in range(n):
+        x=r.randrange(-130,2180);y=r.choice((r.randrange(12,40),r.randrange(136,168)));a=T[r.randrange(4)]
+        if onde(x):g.poe(a,x,y,raiz(a,2.2,3,4,1))
 def barreira(c,g,L):
     """fim do mapa: peças em fila, do fundo para a frente, depois da última casa. L=[(imagem, x, y do pé, perfil ou None)]"""
     for a,x,y,pf in sorted(L,key=lambda q:q[2]):
