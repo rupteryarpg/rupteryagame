@@ -13,6 +13,7 @@ A régua é `python3 src/web/ferramentas/regua.py`. Ela mede a peça e mostra, n
 | Personagem e monstro | Pacote RPG/Fantasy Characters (Mattz Art), que dá o traço do jogo | `boneco` |
 | Laço animado | Parado e andar do mesmo pacote | `laco` |
 | Efeito (magia, golpe, projétil) | Os 244 efeitos originais da biblioteca pixelfx (MIT), que é o padrão escolhido pelo dono | [regua-efeito.mjs](../src/web/ferramentas/regua-efeito.mjs) |
+| Ícone de habilidade | Os 192 ícones das quatro folhas que o dono mandou em 23/12/2026 | [regua-icones.py](../src/web/ferramentas/regua-icones.py) |
 | Monstro sobre o chão do mapa | Os que se leem bem nos mapas atuais | `leitura` |
 
 Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`. O que ele recusar entra com o nome começado por `recusado`.
@@ -64,7 +65,19 @@ Quem faz é o agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md). A ba
 ### Som
 - [ ] Duração, volume médio e pico iguais aos dos vizinhos do mesmo tipo; laço sem estalo (`ferramentas/oficina_som.py`).
 
+### Ícone de habilidade
+- [ ] 32 × 32 px, sem moldura própria (quem emoldura é a casa da doca), com o fundo na cor do golpe: aço, fogo, gelo, sagrado, sombra, natureza, vento.
+- [ ] Um desenho só, grande e reconhecível, virado para cima e para a direita, com fio claro e contorno escuro.
+- [ ] `python3 ferramentas/regua-icones.py`: `vivo` 46 a 82, `luz` 72 a 159, `salto` até 166, `fio` até 11,3, `detalhe` 21 a 47, `centro` -80 a 71. São as medidas de 9 em cada 10 das referências ([regua-icones.json](regua-icones.json)).
+- [ ] `igual` até 72 dentro da mesma classe: dois golpes do mesmo herói não se confundem na barra.
+- [ ] Visto na doca do computador (72 px) e no celular (54 px), ao lado dos outros quatro da classe.
+
 ### Interface
-- [ ] Comparar com a janela aprovada em `oficina.css`, em 1280 × 720 e 390 × 844: mesmo tamanho de letra, mesma borda, nada cortado.
+- [ ] Só peças do kit de ferro e ouro (`arte/ui/ferro.py`): 1 px da arte = 2 px na tela, 1,5 em tela pequena, 1 no celular. Nada de borda arredondada, sombra difusa ou degradê liso.
+- [ ] Letra Jersey nos textos e Jacquard nos títulos; nenhum texto na letra do sistema.
+- [ ] Botão grande na tecla, botão pequeno na plaqueta: o texto não encosta na borda nem quebra em três linhas.
+- [ ] Ação principal em ouro, perigo e fechar em rubro, desligado apagado; a escolhida fica acesa.
+- [ ] Vida, mana e XP legíveis sem ler o número: cor, altura do líquido e pulso abaixo de 30%.
+- [ ] Fotografar em 1280 × 720, 1366 × 641, 1920 × 969, 390 × 844 e 844 × 390: mesmo tamanho de letra, mesma borda, nada cortado, nada por cima do herói, da ficha ou do resumo da hunt.
 - [ ] HUD no celular: `node ferramentas/hud-celular.cjs` sem nenhum botão coberto, em pé e deitado.
 - [ ] Dano, vida, mana e cura em número inteiro, na tela e por dentro; chance e porcentagem com uma casa no máximo (3,5%): `node ferramentas/sem-decimais.cjs` joga com cada classe e confere.

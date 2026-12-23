@@ -1,27 +1,27 @@
 #wf-open{border-color:#bc9c5e!important;color:#fee3a2!important}
-#wf-book{position:fixed;inset:0;background:#080f10c9;display:grid;place-items:center;z-index:1000000;color:#e9e4d2;padding:10px;font:14px system-ui,sans-serif}
+#wf-book{position:fixed;inset:0;background:#08090dc9;display:grid;place-items:center;z-index:1000000;color:#e9e4d2;padding:10px;font:14px system-ui,sans-serif}
 #wf-book [hidden],#wf-book[hidden]{display:none!important}
-#wf-book section{width:min(830px,97vw);height:min(665px,95dvh);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#15231f;border:1px solid #a18a56;box-shadow:inset 0 0 0 4px #101713,0 14px 60px #000a;padding:6px}
-#wf-book header,#wf-book footer{display:flex;align-items:center;gap:18px;padding:8px 13px;border-bottom:1px solid #625b40}
+#wf-book section{width:min(830px,97vw);height:min(665px,95dvh);display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#12141e;border:1px solid #a18a56;box-shadow:inset 0 0 0 4px #0e0f14,0 14px 60px #000a;padding:6px}
+#wf-book header,#wf-book footer{display:flex;align-items:center;gap:18px;padding:8px 13px;border-bottom:1px solid #393c52}
 #wf-book h2{font:bold 25px Georgia,serif;margin:0;color:#ffe9b9}
 #wf-book header small{letter-spacing:2px;color:#bba777}
-#wf-book button{font:600 13px system-ui;color:#f5dfb0;padding:9px 14px;background:#1a2c26;border:1px solid #806e49;border-radius:2px;cursor:pointer;box-shadow:none;min-height:0}
-#wf-book button:hover,#wf-book button:focus-visible{background:#344235;outline:1px solid #beaa73}
+#wf-book button{font:600 13px system-ui;color:#f5dfb0;padding:9px 14px;background:#191a24;border:1px solid #474b66;border-radius:2px;cursor:pointer;box-shadow:none;min-height:0}
+#wf-book button:hover,#wf-book button:focus-visible{background:#2d2e39;outline:1px solid #beaa73}
 #wf-book #wf-close{margin-left:auto;font:23px/1 system-ui;padding:3px 8px}
 #wf-body{display:grid;grid-template-columns:210px minmax(0,1fr);overflow:hidden}
-#wf-book nav{overflow:auto;background:#101d1a;display:flex;flex-direction:column;gap:4px;padding:11px 9px}
-#wf-book nav button{display:grid;text-align:left;gap:2px;flex:1 0 52px;align-content:center;border:1px solid transparent;border-left:3px solid var(--stripe);color:#d6dbce;background:#1b2924}
-#wf-book nav button[aria-pressed=true]{border-color:var(--stripe);background:#334236;color:#fff1c7}
+#wf-book nav{overflow:auto;background:#0f1018;display:flex;flex-direction:column;gap:4px;padding:11px 9px}
+#wf-book nav button{display:grid;text-align:left;gap:2px;flex:1 0 52px;align-content:center;border:1px solid transparent;border-left:3px solid var(--stripe);color:#d6dbce;background:#181923}
+#wf-book nav button[aria-pressed=true]{border-color:var(--stripe);background:#2c2e39;color:#fff1c7}
 #wf-content{overflow-y:auto;overscroll-behavior:contain}
 #wf-hero{height:132px;position:relative;overflow:hidden;isolation:isolate;display:grid;align-items:end;border-bottom:1px solid #7d704f}
 #wf-hero canvas,#wf-hero:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;z-index:-2}
-#wf-hero:after{content:"";background:linear-gradient(0deg,#0e1816f5,transparent 99%);z-index:-1}
+#wf-hero:after{content:"";background:linear-gradient(0deg,#0c0d14f5,transparent 99%);z-index:-1}
 #wf-hero div{padding:15px 21px;text-shadow:1px 2px 2px #000}
 #wf-hero small{font-weight:bold;color:var(--ink-zone);text-transform:uppercase;letter-spacing:1.1px}
 #wf-hero h2{font-size:30px;margin-top:3px}
 #wf-book small{font-size:11px}
 #wf-list{padding:0 17px}
-.wf-entry{display:grid;grid-template-columns:78px 1fr 1.15fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #35443c}
+.wf-entry{display:grid;grid-template-columns:78px 1fr 1.15fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #2e2f3a}
 .wf-entry canvas{max-width:100%;image-rendering:pixelated}
 .wf-entry strong{display:block;color:#f0dcae;font:700 17px Georgia,serif;margin-bottom:5px}
 .wf-entry small,#wf-book nav small{color:#b2c4b5}
@@ -29,8 +29,8 @@
 .wf-powers{display:grid;gap:5px;font-size:12px;line-height:1.22}
 .wf-powers i{display:block;font:11px system-ui;color:#adc3b9}
 #wf-content p{margin:13px 20px;color:#c9c6ae;font-size:13px;line-height:1.42}
-#wf-book footer{border-top:1px solid #625b40;border-bottom:0;justify-content:flex-end}
-#wf-book #wf-go{background:#dabb77;color:#1d2116;border-color:#f7dc9f}
+#wf-book footer{border-top:1px solid #393c52;border-bottom:0;justify-content:flex-end}
+#wf-book #wf-go{background:#dabb77;color:#13141c;border-color:#f7dc9f}
 /* --mapa: largura sobre altura do quadro (atlasState em game.js). */
 #mapOverlay{z-index:99999}#mapOverlay .world-card{max-width:min(95vw,calc((100dvh - 170px)*var(--mapa,1.2)));padding:9px}#mapOverlay .atlas-view{aspect-ratio:var(--mapa,1.2)}#mapOverlay #atlasImage{width:100%;height:100%}
 @media(max-height:570px),(max-width:680px){

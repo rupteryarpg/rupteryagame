@@ -104,14 +104,14 @@ setInterval(()=>{if(run&&run.eu?.hp===0){path=[];p.moving=false;keys={}}},60);
 const css=document.createElement('style');css.textContent=`
 #gv-hud{position:fixed;left:50%;top:52px;transform:translateX(-50%);z-index:60;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;font:700 13px system-ui;color:#fff3d4;text-shadow:0 1px 2px #000}
 #gv-hud[hidden]{display:none}
-#gv-hud .gv-placar{display:flex;align-items:center;gap:10px;padding:6px 14px;background:#101719e8;border:1px solid #a98b56;border-radius:4px}
+#gv-hud .gv-placar{display:flex;align-items:center;gap:10px;padding:6px 14px;background:#0e0f15e8;border:1px solid #a98b56;border-radius:4px}
 #gv-hud .gv-a{color:#8cc6ff}#gv-hud .gv-b{color:#ff9c8c}
 #gv-hud .gv-n{font:700 22px Georgia;min-width:32px;text-align:center}
-#gv-hud small{font:600 12px system-ui;color:#f1e6c8;padding:2px 9px;background:#101719e8;border-radius:3px}
-#gv-hud .gv-barra{width:240px;height:8px;background:#22201b;border:1px solid #6c5a3a;position:relative}
+#gv-hud small{font:600 12px system-ui;color:#f1e6c8;padding:2px 9px;background:#0e0f15e8;border-radius:3px}
+#gv-hud .gv-barra{width:240px;height:8px;background:#17181d;border:1px solid #3b3e54;position:relative}
 #gv-hud .gv-barra i{position:absolute;top:0;bottom:0;width:4px;background:#ffd56a;margin-left:-2px}
-#gv-hud .gv-vida{width:160px;height:7px;background:#1b1512;border:1px solid #6c5a3a}#gv-hud .gv-vida i{display:block;height:100%;background:#59d36b}
-#gv-hud .gv-grande{font:700 24px Georgia;padding:8px 18px;background:#101719ee;border:1px solid #c6a161;border-radius:4px}
+#gv-hud .gv-vida{width:160px;height:7px;background:#0f1117;border:1px solid #3b3e54}#gv-hud .gv-vida i{display:block;height:100%;background:#59d36b}
+#gv-hud .gv-grande{font:700 24px Georgia;padding:8px 18px;background:#0e0f15ee;border:1px solid #c6a161;border-radius:4px}
 #gv-sair{pointer-events:auto;font:600 11px system-ui;padding:4px 9px;background:#2b2222;color:#ffc6b8;border:1px solid #8a3a33;border-radius:3px;cursor:pointer}
 `;document.head.append(css);
 const H=el('div');H.id='gv-hud';H.hidden=true;H.setAttribute('role','status');document.body.append(H);

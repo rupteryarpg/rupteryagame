@@ -225,10 +225,10 @@ const server=http.createServer((q,r)=>{
    const hero=box('.rp-player'),slots=box('.rp-hud-acoes'),lugar=box('.area-tag')
    const xp=box('.rp-hud-acoes .xp'),skills=box('#skills')
    const botoes=[...document.querySelectorAll('.rp-hud-acoes .skill')].filter(b=>b.offsetWidth)
-   return [hero.left<50&&hero.top<100,slots.height<84&&slots.bottom>innerHeight-35,
+   return [hero.left<50&&hero.top<100,slots.height<190&&slots.bottom>innerHeight-35,
     Math.abs(slots.left+slots.width/2-innerWidth/2)<3,slots.right<box('.coins').left,hero.right<lugar.left&&lugar.top<100,
     !document.querySelector('#rp-minimapa'),xp.height>=12&&xp.bottom<skills.top,botoes.length,
-    botoes.every(b=>b.getBoundingClientRect().top===skills.top),document.querySelectorAll('#rp-consumiveis .rp-cons').length]
+    botoes.every(b=>Math.abs(b.getBoundingClientRect().top-skills.top)<1)&&document.querySelectorAll('.rp-hud-acoes .rp-globo canvas').length===2,document.querySelectorAll('#rp-consumiveis .rp-cons').length]
   })
   assert.deepEqual(hud,[true,true,true,true,true,true,true,7,true,2])
  }
@@ -371,7 +371,7 @@ const server=http.createServer((q,r)=>{
    return [im.naturalWidth,im.naturalHeight]
   }))
  })
- assert.deepEqual(artes,[[48,26],[144,96],[48,48],[144,16],[24,10],[40,24],[40,24]])
+ assert.deepEqual(artes,[[48,26],[48,32],[60,60],[144,16],[24,10],[28,22],[28,22]])
  // Verifica cada raridade no componente de inspeção, sem alterar o equipamento.
  const molduras=await p.evaluate(async()=>{
   const casa='.kt-art:not(.rw-placeholder)',armas=['espada-da-vigilia','sabre-de-sal','adaga-do-veu','fio-da-geada','olho-do-ossario','lua-de-kuro']

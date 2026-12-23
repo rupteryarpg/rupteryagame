@@ -1,38 +1,37 @@
 /* Dungeons (dungeon.js): botão da entrada e do baú, painel do andar e janela de confirmação. */
 html body #rp-dg{
- --luz:#d8b4ff;--meio:#a86be0;--base:#7a3fb5;--pe:#33175a;--letra:#fff3ff;--moldura:var(--of-tecla);
+ --letra:#fff3ff;--moldura:url(arte/entrada/ferro-tecla-violeta.webp);
  position:absolute;z-index:8;top:240px;right:14px;box-sizing:border-box;min-width:138px;min-height:40px;padding:5px 12px 7px;white-space:nowrap;cursor:pointer;
- font:400 20px/1 var(--of-tipo);letter-spacing:.35px;border:2px solid transparent;border-image:var(--moldura) 8/11px stretch;color:var(--letra);
- background:linear-gradient(color-mix(in srgb,var(--meio) 78%,transparent) 0 46%,color-mix(in srgb,var(--base) 80%,transparent) 50%),var(--of-veios);
- box-shadow:inset 0 3px var(--luz),inset 0 -4px var(--pe),0 2px #100903,0 0 18px #a86be0aa;text-shadow:0 2px #2a1040;image-rendering:pixelated;animation:dg-chama 1.6s ease-in-out infinite
+ font:400 20px/1 var(--of-tipo);letter-spacing:.35px;border:2px solid transparent;border-image:var(--moldura) 7 fill/14px stretch;color:var(--letra);
+ background:none;text-shadow:0 2px #2a1040;image-rendering:pixelated;animation:dg-chama 1.6s ease-in-out infinite
 }
 html body #rp-dg[hidden],html body #rp-dg-info[hidden]{display:none}
 html body #rp-dg:hover{filter:brightness(1.12)}
 html body.rp-touch #rp-dg{top:276px;right:8px;font-size:18px}
-@keyframes dg-chama{50%{box-shadow:inset 0 3px var(--luz),inset 0 -4px var(--pe),0 2px #100903,0 0 30px 3px #b884f0}}
+@keyframes dg-chama{50%{box-shadow:inset 0 3px var(--luz),inset 0 -4px var(--pe),0 2px #06070a,0 0 30px 3px #b884f0}}
 #rp-dg-info{position:absolute;z-index:7;top:64px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:5px 12px 6px;pointer-events:none;white-space:nowrap;
- font:400 18px/1 Jersey,system-ui;color:#ffe9c4;background:linear-gradient(#2b1c16f0,#170f0df0);border:2px solid #8d6536;border-radius:4px;box-shadow:0 0 0 2px #120b09,0 4px 10px #0008}
+ font:400 18px/1 Jersey,system-ui;color:#ffe9c4;background:linear-gradient(#171821f0,#170f0df0);border:2px solid #8d6536;border-radius:4px;box-shadow:0 0 0 2px #090a0e,0 4px 10px #0008}
 #rp-dg-info b{font-weight:400;font-size:21px;color:#ffd98a}
 #rp-dg-info time{color:#bda989}
 #rp-dg-info .dg-estado{color:#ff9d8f}#rp-dg-info .dg-estado.livre{color:#8ee59d}
-.dg-pips{display:flex;gap:5px}.dg-pips i{width:11px;height:11px;transform:rotate(45deg);border:2px solid var(--g);background:#150e0c}
+.dg-pips{display:flex;gap:5px}.dg-pips i{width:11px;height:11px;transform:rotate(45deg);border:2px solid var(--g);background:#0b0c12}
 .dg-pips .aqui{background:var(--g);box-shadow:0 0 8px var(--g)}.dg-pips .limpo{opacity:.45;background:var(--g)}
-#rp-dg-janela{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:3px solid #c98a3a;border-radius:5px;color:#ffefd4;background:linear-gradient(#2e1e17,#160e0c 60%);
- box-shadow:0 0 0 3px #120b09,0 0 0 5px #6d4a2a,0 14px 50px #000c;font:400 18px/1.25 Jersey,system-ui}
+#rp-dg-janela{width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:0;border:3px solid #c98a3a;border-radius:5px;color:#ffefd4;background:linear-gradient(#181a23,#160e0c 60%);
+ box-shadow:0 0 0 3px #090a0e,0 0 0 5px #6d4a2a,0 14px 50px #000c;font:400 18px/1.25 Jersey,system-ui}
 #rp-dg-janela::backdrop{background:#07040cb8}
 #rp-dg-janela header{display:grid;gap:4px;padding:14px 16px 12px;text-align:center;background:radial-gradient(circle at 50% 120%,#7a3fb588,transparent 70%),#1d1311;border-bottom:2px solid #6d4a2a}
 #rp-dg-janela header small{font-size:16px;letter-spacing:2px;text-transform:uppercase;color:#c79bff}
-#rp-dg-janela h2{margin:0;font:400 34px/1 Jacquard,Jersey,serif;color:#ffe2a1;text-shadow:0 3px #120b09}
+#rp-dg-janela h2{margin:0;font:400 34px/1 Jacquard,Jersey,serif;color:#ffe2a1;text-shadow:0 3px #090a0e}
 #rp-dg-janela header span{color:#a9e6b4}#rp-dg-janela .dg-fraco{color:#ff9d8f}
 #rp-dg-janela ol{list-style:none;margin:0;padding:12px 16px;display:grid;gap:5px}
 #rp-dg-janela ol li{display:grid;grid-template-columns:14px auto 1fr;gap:0 9px;align-items:center;padding:4px 9px;border-left:3px solid var(--g);background:linear-gradient(90deg,color-mix(in srgb,var(--g) 20%,transparent),transparent 75%)}
 #rp-dg-janela ol i{width:10px;height:10px;transform:rotate(45deg);background:var(--g);box-shadow:0 0 7px var(--g)}
 #rp-dg-janela ol b{font-weight:400;color:var(--g);white-space:nowrap}#rp-dg-janela ol span{color:#e6d3b4;text-align:right}
 #rp-dg-janela .dg-loot{margin:0;padding:10px 16px 12px 34px;border-top:1px solid #6d4a2a88;color:#e8d3a8;font-size:17px}
-#rp-dg-janela footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-top:2px solid #6d4a2a;background:#120b09}
+#rp-dg-janela footer{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-top:2px solid #6d4a2a;background:#090a0e}
 #rp-dg-janela footer small{flex:1 1 150px;font-size:16px;color:#bda989}
-#rp-dg-janela button{min-height:42px;padding:6px 16px 8px;cursor:pointer;font:400 20px/1 Jersey,system-ui;color:#f3dfbb;background:linear-gradient(#5a3a26 46%,#41281a 50%);border:2px solid #a87848;border-radius:3px;box-shadow:inset 0 2px #7a5234,inset 0 -3px #24120a}
-#rp-dg-janela .dg-vai{color:#321a0a;background:linear-gradient(#ffdf77 46%,#ffb539 50%);border-color:#ffe9a8;box-shadow:inset 0 2px #fff3b0,inset 0 -3px #894414}
+#rp-dg-janela button{min-height:42px;padding:6px 16px 8px;cursor:pointer;font:400 20px/1 Jersey,system-ui;color:#f3dfbb;background:linear-gradient(#2d3041 46%,#20222e 50%);border:2px solid #a87848;border-radius:3px;box-shadow:inset 0 2px #7a5234,inset 0 -3px #0f1019}
+#rp-dg-janela .dg-vai{color:#141520;background:linear-gradient(#ffdf77 46%,#ffb539 50%);border-color:#ffe9a8;box-shadow:inset 0 2px #fff3b0,inset 0 -3px #894414}
 #rp-dg-janela button:hover{filter:brightness(1.1)}#rp-dg-janela button:focus-visible{outline:2px solid #fff6dd;outline-offset:2px}
 /* Celular em pé: painel à esquerda e botão perto do polegar, sem tapar a entrada nem o baú. */
 @media(orientation:portrait){html body.rp-touch #rp-dg{top:auto;right:auto;left:10px;bottom:158px}}

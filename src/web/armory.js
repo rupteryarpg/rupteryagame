@@ -298,7 +298,13 @@ function flow(){
    // O resumo ocupa o canto esquerdo. Em janelas estreitas termina acima dos atalhos.
    const margem=innerWidth<=900?92:20;
    y=pc?152:top+(w.id==='meter'?101:5);
-   if(pc&&w.id==='meter')y=Math.max(y,innerHeight-Math.max(330,height)*z-margem)
+   if(w.id==='meter'){
+    // Computador: acaba acima da asa do globo de vida quando não cabe ao lado dela. Celular: embaixo dos globos e do nome do lugar.
+    const caixa=s=>{const e=document.querySelector(s),r=e?.getBoundingClientRect();return r?.width?r:null},doca=pc&&caixa('.rp-hud-acoes');
+    // Com party na tela, os quadros dela ficam entre o retrato e este painel, que fica mais baixo.
+    if(pc){const base=doca&&x+Math.max(W,222*z)>doca.left?doca.top+8:innerHeight-margem,g=caixa('#rp-grupo'),alto=g?Math.max(150,Math.min(330,(base-g.bottom-3)/z)):330;w.node.style.setProperty('--bl-alto',alto+'px');y=Math.max(y,base-Math.max(alto,height)*z)}
+    else for(const s of ['.rp-player','#zoneTag','#rp-grupo']){const r=caixa(s);if(r&&r.left<x+W)y=Math.max(y,r.bottom+4)}
+   }
   }else if(w.id==='battle'){
    x=edge-W;y=top+(pc?(innerHeight<=620?154:194):innerHeight<525?92:65);
    // Celular e tablet: embaixo, e a lista abre para cima. No alto ele cobria os botões Farm e Analisador. Em pé fica sobre o analógico; deitado, ao lado das habilidades.
@@ -465,7 +471,8 @@ function hudControls(){
  let frameId;
  const resize=()=>{cancelAnimationFrame(frameId);frameId=requestAnimationFrame(()=>{loadLayout();applyBars();flow();if(edited)editBars(true)})};
  window.addEventListener('resize',resize);
- document.addEventListener('fullscreenchange',resize)
+ document.addEventListener('fullscreenchange',resize);
+ let tinhaParty=null;window.addEventListener('rp-party',()=>setTimeout(()=>{const n=document.getElementById('rp-grupo')?.childElementCount||0;if(n!==tinhaParty){tinhaParty=n;flow()}},60))
 }
 
 // As mochilas organizam a lista de posse existente. Só esta lista concede itens.
@@ -507,7 +514,7 @@ function showPack(id=main,toggle=false){
  const i=packInfo(id,s);if(id!==main&&!i)return;
  let w=packs.get(id);
  if(!w){
-  w=widget('pack-'+id,id===main?'Mochila':i.name,{width:256,height:id===main?264:191,minW:162,minH:114,pack:true});
+  w=widget('pack-'+id,id===main?'Mochila':i.name,{width:256,height:id===main?276:203,minW:162,minH:114,pack:true});
   w.node.dataset.pack=id;w.body.innerHTML='<div class="rw-cargo"></div><div class="rw-tools"></div>';
   packs.set(id,w)
  }
@@ -750,7 +757,7 @@ function icon(i){
  }
  // Poções: arte pintada em icones-art.js, a mesma família dos ícones das habilidades.
  const pintado=typeof ICONES!=='undefined'&&ICONES.pos[ICONES.itens[i.id]];
- if(pintado){out.classList.add('rp-pintado');out.style.backgroundPosition=(-pintado[0]-1)+'px '+(-pintado[1]-1)+'px';return out}
+ if(pintado){out.classList.add('rp-pintado');out.style.backgroundPosition=-pintado[0]+'px '+-pintado[1]+'px';return out}
  if(i.glyph)return itemVivo(ecoIcon(out,i),i.glyph==='trofeu'?anims.trofeu:null);
  if(i.joia)return RPJoias.icone(out,i);
  if(i.echoOf)out.style.filter=stars.awake(i)?'saturate(1.35) brightness(1.2) drop-shadow(0 0 2px #ffcc64)':'grayscale(1) brightness(1.45) contrast(1.06) drop-shadow(0 0 1px #dceeffad)';

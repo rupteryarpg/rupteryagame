@@ -49,10 +49,10 @@ html body #vt button,html body #rp-mercado button,html body #ol-guide button,htm
 html body #vt button:enabled:hover,html body #rp-mercado button:enabled:hover,html body #ol-guide button:enabled:hover,html body #kt-encanto button:enabled:hover,html body #kt .rw-window button:enabled:not(.rw-grip):not(.kt-slot):not(.kt-cell):not(.st-launch):not([class*="slot"]):not([class*="cell"]):hover,html body #rp-estilo button:hover,html body #rp-hunt button:hover{border-image-source:var(--rk-bt-madeira-luz);background:none;color:#fff}
 html body #vt button:enabled:active,html body #rp-mercado button:enabled:active,html body #ol-guide button:enabled:active,html body #kt-encanto button:enabled:active,html body #kt .rw-window button:enabled:not(.rw-grip):not(.kt-slot):not(.kt-cell):not(.st-launch):not([class*="slot"]):not([class*="cell"]):active,html body #rp-estilo button:active,html body #rp-hunt button:active{border-image-source:var(--rk-bt-madeira-ap);padding:3px 6px 0}
 /* comprar/confirmar: ouro; vender: verde; fechar: vermelho */
-html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,html body #kt #kt-equip-all,html body #kt-encanto button.rk-compra{border-image-source:var(--rk-bt-ouro);color:#3a2410;text-shadow:0 1px 0 #ffe9a0}
+html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,html body #kt #kt-equip-all,html body #kt-encanto button.rk-compra{border-image-source:var(--rk-bt-ouro);color:#1a1c26;text-shadow:0 1px 0 #ffe9a0}
 html body #vt button.rk-compra:enabled:hover,html body #rp-mercado button.rk-compra:enabled:hover,html body #ol-guide #ol-travel:hover{border-image-source:var(--rk-bt-ouro-luz);color:#2a1513;filter:none}
 html body #vt button.rk-compra:enabled:active,html body #rp-mercado button.rk-compra:enabled:active,html body #ol-guide #ol-travel:active{border-image-source:var(--rk-bt-ouro-ap)}
-html body #vt button.rk-vende{border-image-source:var(--rk-bt-verde);color:#f4ffe0;text-shadow:0 2px 0 #14251a}
+html body #vt button.rk-vende{border-image-source:var(--rk-bt-verde);color:#f4ffe0;text-shadow:0 2px 0 #13141e}
 html body #vt button.rk-vende:enabled:hover{border-image-source:var(--rk-bt-verde-luz)}
 html body #vt button.rk-vende:enabled:active{border-image-source:var(--rk-bt-verde-ap)}
 html body #vt #vt-close,html body #rp-mercado #mk-x,html body #ol-guide #ol-close,html body #kt .rw-window .rw-x,html body #rp-estilo header button,html body #rp-hunt #rp-hunt-close{
@@ -61,7 +61,7 @@ html body #vt #vt-close:hover,html body #rp-mercado #mk-x:hover,html body #ol-gu
 html body #vt button:disabled,html body #rp-mercado button:disabled,html body #ol-guide button:disabled,html body #kt-encanto button:disabled,html body #kt .rw-window button:disabled:not(.rw-grip):not([class*="slot"]):not([class*="cell"]){border-image-source:var(--rk-bt-off);color:#a89a8c;text-shadow:0 2px 0 #231a18;opacity:1;cursor:default}
 html body #vt button .rk-moeda,html body #rp-mercado button .rk-moeda{margin:-2px 0 -4px 5px}
 /* aba ou escolha marcada: botão afundado e dourado */
-html body #rp-mercado nav button[aria-pressed=true],html body #ol-guide button[aria-pressed=true],html body #rp-estilo .op button[aria-pressed=true],html body #rp-estilo .tm button[aria-pressed=true],html body #rp-estilo .op button.on{border-image-source:var(--rk-bt-ouro-ap);color:#3a2410;text-shadow:0 1px 0 #ffe9a0;background:none;box-shadow:none;padding-top:3px;padding-bottom:0}
+html body #rp-mercado nav button[aria-pressed=true],html body #ol-guide button[aria-pressed=true],html body #rp-estilo .op button[aria-pressed=true],html body #rp-estilo .tm button[aria-pressed=true],html body #rp-estilo .op button.on{border-image-source:var(--rk-bt-ouro-ap);color:#1a1c26;text-shadow:0 1px 0 #ffe9a0;background:none;box-shadow:none;padding-top:3px;padding-bottom:0}
 
 /* ---------- linhas de item (lojas e mercado) ---------- */
 html body #vt-rows,html body #mk-l{display:grid;gap:6px;align-content:start;padding:2px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#97593e #1a0c0a}
@@ -88,7 +88,7 @@ html body #mk-q[hidden],html body #mk-r[hidden]{display:none}
 html body #ol-guide section{color:var(--rk-creme)}
 html body #ol-guide #ol-guides button,html body #ol-guide #ol-dest button{font:13px/1.2 system-ui,sans-serif;text-shadow:0 1px 0 #2a1513;padding:0 2px 2px;letter-spacing:0}
 html body #ol-guide #ol-guides button b,html body #ol-guide #ol-dest button b,html body #ol-guide #ol-guides button strong,html body #ol-guide #ol-dest button strong{font:400 20px/1 Jersey,monospace;letter-spacing:.3px}
-html body #ol-guide #ol-guides button[aria-pressed=true] *,html body #ol-guide #ol-dest button[aria-pressed=true] *{color:#3a2410;text-shadow:none}
+html body #ol-guide #ol-guides button[aria-pressed=true] *,html body #ol-guide #ol-dest button[aria-pressed=true] *{color:#1a1c26;text-shadow:none}
 html body #ol-guide small{color:#e2cfa2}
 html body #ol-guide .ol-chat,html body #ol-guide #ol-rules,html body #ol-guide #ol-mobs{border:8px solid transparent;border-image:var(--rk-nicho) 4 fill/8px;background:none;image-rendering:pixelated}
 html body #ol-guide #ol-name{font:400 22px/1 Jersey,monospace;color:var(--rk-ouro);text-shadow:0 2px 0 #1a0c0a}
@@ -123,7 +123,7 @@ html body #rp-estilo button,html body #rp-hunt button{border-width:8px;border-im
 html body #rp-estilo header button,html body #rp-hunt #rp-hunt-close,html body #rp-hunt .rw-min{width:24px;min-width:24px;height:24px;min-height:24px;padding:0 0 3px;font-size:18px;display:grid;place-items:center}
 html body #rp-estilo .op button{text-align:left;font:12px/1.25 system-ui,sans-serif;padding:2px 4px 4px;text-shadow:0 1px 0 #2a1513;letter-spacing:0;width:100%}
 html body #rp-estilo .op button b{display:block;font:400 20px/1 Jersey,monospace;letter-spacing:.3px}
-html body #rp-estilo .op button[aria-pressed=true] *,html body #rp-estilo .op button.on *{color:#3a2410;text-shadow:none}
+html body #rp-estilo .op button[aria-pressed=true] *,html body #rp-estilo .op button.on *{color:#1a1c26;text-shadow:none}
 html body #rp-hunt .rw{border-bottom:2px solid #170c0a;box-shadow:0 1px 0 #3a221c}
 html body #rp-hunt .rw span{color:#dcc7a0}
 html body #rp-hunt .rw b{font:400 18px/1 Jersey,monospace;letter-spacing:.3px}
@@ -148,7 +148,7 @@ html body #ol-guide #ol-guides button{height:auto;min-height:62px;align-items:ce
 html body #ol-guide #ol-guides img{width:40px;height:44px}
 /* casas de equipamento e da mochila: fundo de madeira escura e aro de latão */
 html body #kt .kt-slot .kt-art{background:radial-gradient(circle at 50% 42%,#3a221c,#170c0a 75%);border-color:#8a5a2c;border-radius:0}
-html body #kt .rw-cell{background:radial-gradient(circle at 50% 42%,#33201a,#150b09 78%);border-radius:0}
+html body #kt .rw-cell{background:radial-gradient(circle at 50% 42%,#1b1d27,#150b09 78%);border-radius:0}
 html body #kt .rw-caption{color:#dcc7a0}
 html body #kt #kt-detail{border-width:4px;border-image-width:4px}
 html body #kt .rw-strip{min-height:0;padding-top:2px;padding-bottom:2px}
@@ -178,7 +178,7 @@ html body #kt-enc-l button{text-align:left}
 html body #kt-enc-s{min-height:18px;color:var(--rk-ouro)}
 html body #kt-enc-x{margin-top:4px}
 html body #kt .kt-art[data-rank="0"],html body #kt .kt-art.rw-placeholder,html body #kt .kt-void{background:radial-gradient(circle at 50% 42%,#3a221c,#170c0a 75%)!important;border-color:#8a5a2c!important;border-radius:0}
-html body #kt .rw-cargo .rw-cell,html body #kt #kt-old .rw-cell{background:radial-gradient(circle at 50% 42%,#33201a,#150b09 78%)!important;border-radius:0}
+html body #kt .rw-cargo .rw-cell,html body #kt #kt-old .rw-cell{background:radial-gradient(circle at 50% 42%,#1b1d27,#150b09 78%)!important;border-radius:0}
 html body #kt .rw-detail{min-height:58px;padding:4px 6px}
 html body #ol-guide footer{background:var(--rk-fundo) 0 0/96px 64px #24130f;image-rendering:pixelated;padding-top:6px;box-shadow:0 -2px 0 #170c0a}
 html body #ol-guide #ol-dest button,html body #ol-guide #ol-guides button{overflow:hidden;overflow-wrap:anywhere}
@@ -199,7 +199,7 @@ html body.rp-moba .rp-player,html body.rp-moba .coins{border:8px solid transpare
 html body.rp-moba .rp-player .rp-avatar{border:8px solid transparent;border-image:var(--rk-casa) 4 fill/8px;border-radius:0;outline:0;box-shadow:none;background:none;overflow:visible;padding:0}
 html body.rp-moba .rp-player .rp-avatar canvas{display:block;width:100%;height:100%;border-radius:0;image-rendering:pixelated}
 html body.rp-moba .rp-player .rp-avatar .rp-lvl{position:absolute;left:auto;right:-13px;bottom:-13px;top:auto;transform:none;min-width:22px;height:auto;box-sizing:border-box;border:6px solid transparent;border-image:var(--rk-bt-ouro) 6 fill/6px;border-radius:0;background:none;box-shadow:none;
- padding:0 1px;font:400 18px/12px Jersey,monospace;color:#3a2410;text-shadow:0 1px 0 #ffe9a0;text-align:center}
+ padding:0 1px;font:400 18px/12px Jersey,monospace;color:#1a1c26;text-shadow:0 1px 0 #ffe9a0;text-align:center}
 /* nome do herói: plaqueta de madeira */
 html body.rp-moba .rp-player .player-line{justify-content:flex-start;padding:0;min-height:22px}
 html body.rp-moba .rp-player .player-line b{display:inline-block;border:6px solid transparent;border-image:var(--rk-selo) 4 fill/6px;padding:0 6px;font:400 20px/14px Jersey,monospace!important;letter-spacing:.6px!important;color:#fff3c4!important;text-shadow:0 2px 0 #2a1513}
@@ -214,11 +214,11 @@ html body.rp-moba .coins>span .rk-moeda{width:14px;height:14px;background-size:1
 html body.rp-moba .coins>button{border:6px solid transparent;border-image:var(--rk-bt-madeira) 6 fill/6px;border-radius:0;background:none;box-shadow:none;color:#fff3c4;text-shadow:0 2px 0 #2a1513;font:400 16px/12px Jersey,monospace;letter-spacing:.3px;padding:1px 3px 3px;image-rendering:pixelated;min-height:0}
 html body.rp-moba .coins>button:hover{border-image-source:var(--rk-bt-madeira-luz);color:#fff}
 html body.rp-moba .coins>button:active{border-image-source:var(--rk-bt-madeira-ap);padding:3px 3px 1px}
-html body.rp-moba .coins>#rp-inv-toggle{border:6px solid transparent!important;border-image:var(--rk-bt-ouro) 6 fill/6px!important;background:none!important;color:#3a2410!important;text-shadow:0 1px 0 #ffe9a0!important;font:400 16px/12px Jersey,monospace!important;opacity:1}
+html body.rp-moba .coins>#rp-inv-toggle{border:6px solid transparent!important;border-image:var(--rk-bt-ouro) 6 fill/6px!important;background:none!important;color:#1a1c26!important;text-shadow:0 1px 0 #ffe9a0!important;font:400 16px/12px Jersey,monospace!important;opacity:1}
 html body.rp-moba.rp-touch .coins::before{display:none}
 html body.rp-moba:not(.rp-touch) #rp-pvp-hit{transform:translateY(-18px)}
 html body.rp-moba .coins>#rp-inv-toggle:hover{border-image-source:var(--rk-bt-ouro-luz);color:#2a1513}
-html body.rp-moba .coins>button.on,html body.rp-moba .coins>button[aria-pressed=true]{border-image-source:var(--rk-bt-verde);color:#f4ffe0;text-shadow:0 2px 0 #14251a}
+html body.rp-moba .coins>button.on,html body.rp-moba .coins>button[aria-pressed=true]{border-image-source:var(--rk-bt-verde);color:#f4ffe0;text-shadow:0 2px 0 #13141e}
 
 /* Experiência: barra mais alta com o número por cima (quanto tem, quanto precisa e quanto falta). */
 html body.rp-moba .rp-player .xp{height:13px;margin-top:4px;position:relative}
@@ -266,8 +266,8 @@ html body #rp-estilo .tm button:disabled{opacity:.45}
 
 /* Pontos de habilidade: grau no canto do botão e "+" dourado em cima quando há ponto livre. */
 html body .skill .rp-grau{position:absolute;left:3px;bottom:2px;z-index:3;font:bold 11px/1 monospace;color:#ffe9a8;text-shadow:0 1px 0 #000,1px 0 0 #000,-1px 0 0 #000,0 -1px 0 #000;pointer-events:none}
-html body .skill .rp-mais{position:absolute;left:50%;top:-15px;transform:translateX(-50%);z-index:5;width:22px;height:18px;display:grid;place-items:center;border:2px solid #3b2410;border-radius:4px;
- background:linear-gradient(#ffe08a,#d39a2c);color:#3b2410;font:bold 15px/1 monospace;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 1px #fff3c4 inset,0 0 8px #ffcf5a;animation:rp-mais 1.1s ease-in-out infinite}
+html body .skill .rp-mais{position:absolute;left:50%;top:-15px;transform:translateX(-50%);z-index:5;width:22px;height:18px;display:grid;place-items:center;border:2px solid #1a1c26;border-radius:4px;
+ background:linear-gradient(#ffe08a,#d39a2c);color:#1a1c26;font:bold 15px/1 monospace;cursor:pointer;pointer-events:auto;box-shadow:0 0 0 1px #fff3c4 inset,0 0 8px #ffcf5a;animation:rp-mais 1.1s ease-in-out infinite}
 @keyframes rp-mais{50%{transform:translateX(-50%) translateY(-2px);box-shadow:0 0 0 1px #fff3c4 inset,0 0 14px #ffd76a}}
 #rp-art-info .rp-grau-info{display:block;margin-top:6px;font-style:normal;color:#ffd98a;font-size:12px}
 

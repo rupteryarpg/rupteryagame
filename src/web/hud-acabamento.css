@@ -1,26 +1,26 @@
 /* Acabamento da HUD: molduras no estilo da tela de seleção de personagem (verde escuro, filete dourado duplo e cantoneiras),
    números na fonte Jersey do jogo e convite de party na tela. Inclui a disposição da HUD no computador. */
-:root{--hud-ouro:#c9a15e;--hud-ouro-claro:#ecd08f;--hud-ouro-escuro:#6f5a36;--hud-fundo:#13211c;--hud-fundo2:#0b1411;--hud-texto:#efe3c4;
+:root{--hud-ouro:#c9a15e;--hud-ouro-claro:#ecd08f;--hud-ouro-escuro:#6f5a36;--hud-fundo:#11121c;--hud-fundo2:#0a0b11;--hud-texto:#efe3c4;
  --hud-cantos:linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) left 2px top 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) left 2px top 2px/2px 8px no-repeat,
   linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) right 2px top 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro-claro),var(--hud-ouro-claro)) right 2px top 2px/2px 8px no-repeat,
   linear-gradient(var(--hud-ouro),var(--hud-ouro)) left 2px bottom 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro),var(--hud-ouro)) left 2px bottom 2px/2px 8px no-repeat,
   linear-gradient(var(--hud-ouro),var(--hud-ouro)) right 2px bottom 2px/8px 2px no-repeat,linear-gradient(var(--hud-ouro),var(--hud-ouro)) right 2px bottom 2px/2px 8px no-repeat;
- --hud-moldura:inset 0 0 0 1px #0a120f,inset 0 0 0 2px var(--hud-ouro-escuro),inset 0 1px 0 3px #ffffff0d,0 6px 16px #000a}
+ --hud-moldura:inset 0 0 0 1px #090a0f,inset 0 0 0 2px var(--hud-ouro-escuro),inset 0 1px 0 3px #ffffff0d,0 6px 16px #000a}
 
 /* Os números de SQM que mudavam ao andar saem da tela. */
 #mapCoords,.mapcoords{display:none!important}
 
 /* Moldura comum dos painéis. */
 html body.rp-moba .rp-player,html body.rp-moba .coins,html body.rp-moba #kt-meter,html body.rp-moba #battle-log,html body.rp-moba .area-tag{
- background:var(--hud-cantos),linear-gradient(165deg,#1d3028f4,var(--hud-fundo2) 78%);border:1px solid var(--hud-ouro);border-radius:4px;box-shadow:var(--hud-moldura);color:var(--hud-texto)}
+ background:var(--hud-cantos),linear-gradient(165deg,#1b1d27f4,var(--hud-fundo2) 78%);border:1px solid var(--hud-ouro);border-radius:4px;box-shadow:var(--hud-moldura);color:var(--hud-texto)}
 
 /* Nome da área: faixa com título serifado, como na seleção de personagem. */
 html body.rp-moba .area-tag{padding:5px 12px 5px 22px;font:700 10px/1.2 Georgia,'Times New Roman',serif;letter-spacing:1.6px;color:var(--hud-ouro-claro);text-shadow:0 1px 0 #000;
- background:linear-gradient(45deg,transparent 3px,var(--hud-ouro) 3px,var(--hud-ouro) 5px,transparent 5px) 8px 50%/8px 8px no-repeat,linear-gradient(-45deg,transparent 3px,var(--hud-ouro) 3px,var(--hud-ouro) 5px,transparent 5px) 8px 50%/8px 8px no-repeat,var(--hud-cantos),linear-gradient(165deg,#1d3028f4,var(--hud-fundo2) 78%)}
+ background:linear-gradient(45deg,transparent 3px,var(--hud-ouro) 3px,var(--hud-ouro) 5px,transparent 5px) 8px 50%/8px 8px no-repeat,linear-gradient(-45deg,transparent 3px,var(--hud-ouro) 3px,var(--hud-ouro) 5px,transparent 5px) 8px 50%/8px 8px no-repeat,var(--hud-cantos),linear-gradient(165deg,#1b1d27f4,var(--hud-fundo2) 78%)}
 
 /* Painel do personagem. */
 html body.rp-moba .rp-player{border-radius:5px;padding:9px}
-html body.rp-moba .rp-avatar{border-color:var(--hud-ouro-claro);box-shadow:0 0 0 3px #3b301d,0 0 0 4px var(--hud-ouro),inset 0 0 0 2px #2a2216,0 3px 8px #000a}
+html body.rp-moba .rp-avatar{border-color:var(--hud-ouro-claro);box-shadow:0 0 0 3px #1f212d,0 0 0 4px var(--hud-ouro),inset 0 0 0 2px #171820,0 3px 8px #000a}
 
 /* Medidor de caça e registro de batalha. */
 html body.rp-moba #kt-meter{padding:8px 10px}
@@ -29,31 +29,31 @@ html body.rp-moba #battle-log{padding:5px}
 
 /* Ouro, abates e poções: números na fonte do jogo, cada um numa pastilha. */
 html body.rp-moba .coins{padding:8px;gap:5px 6px}
-html body.rp-moba .coins>span{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid #4d4128;border-radius:3px;background:#0a120fcc;color:#cdbf98;font-size:10px;line-height:1}
+html body.rp-moba .coins>span{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border:1px solid #292c3b;border-radius:3px;background:#090a0fcc;color:#cdbf98;font-size:10px;line-height:1}
 html body.rp-moba .coins>span strong{font:18px/1 Jersey,monospace;color:var(--hud-ouro-claro);text-shadow:0 1px 0 #000;font-variant-numeric:tabular-nums}
-html body.rp-moba .coins button{background:linear-gradient(#2c3c31,#18231e);border:1px solid var(--hud-ouro-escuro);box-shadow:inset 0 1px 0 #ffffff14,inset 0 -1px 0 #0006;color:#ecdcb6}
+html body.rp-moba .coins button{background:linear-gradient(#262834,#15161e);border:1px solid var(--hud-ouro-escuro);box-shadow:inset 0 1px 0 #ffffff14,inset 0 -1px 0 #0006;color:#ecdcb6}
 html body.rp-moba .coins button:hover{border-color:var(--hud-ouro);color:#fff3d2}
 
 /* Barra do topo: botões com o mesmo filete. */
-html body.rp-moba .top{background:linear-gradient(#24372e,#121c18);border-bottom:2px solid var(--hud-ouro);box-shadow:0 1px 0 #000,0 3px 10px #0007}
-html body.rp-moba .topright button{background:linear-gradient(#223229,#141e1a);border-color:var(--hud-ouro-escuro);box-shadow:inset 0 1px 0 #ffffff12}
+html body.rp-moba .top{background:linear-gradient(#20222e,#0f1118);border-bottom:2px solid var(--hud-ouro);box-shadow:0 1px 0 #000,0 3px 10px #0007}
+html body.rp-moba .topright button{background:linear-gradient(#1e1f2b,#11121a);border-color:var(--hud-ouro-escuro);box-shadow:inset 0 1px 0 #ffffff12}
 html body.rp-moba .topright button:hover:not(:disabled){border-color:var(--hud-ouro);color:#fff3d2}
 
 /* Convite de party na tela. */
 #rp-party-pop{position:fixed;z-index:70;top:68px;left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));display:grid;justify-items:center;gap:4px;padding:14px 16px 12px;text-align:center;
- background:var(--hud-cantos),linear-gradient(165deg,#22372ef8,#0c1613f8 80%);border:1px solid var(--hud-ouro);border-radius:5px;box-shadow:var(--hud-moldura),0 0 0 4px #0b120f99;color:var(--hud-texto);font:13px/1.3 system-ui,sans-serif;animation:rp-pop-in .25s ease-out}
+ background:var(--hud-cantos),linear-gradient(165deg,#1f212df8,#0b0c12f8 80%);border:1px solid var(--hud-ouro);border-radius:5px;box-shadow:var(--hud-moldura),0 0 0 4px #090a0f99;color:var(--hud-texto);font:13px/1.3 system-ui,sans-serif;animation:rp-pop-in .25s ease-out}
 #rp-party-pop[hidden]{display:none}
 #rp-party-pop small{font:700 10px/1 Georgia,'Times New Roman',serif;letter-spacing:2px;text-transform:uppercase;color:var(--hud-ouro)}
 #rp-party-pop b{font:24px/1 Jersey,monospace;color:var(--hud-ouro-claro);text-shadow:0 2px 0 #000;overflow-wrap:anywhere}
-#rp-party-pop i{display:block;width:100%;height:4px;margin:6px 0 4px;background:#0a120f;border:1px solid #4d4128}
+#rp-party-pop i{display:block;width:100%;height:4px;margin:6px 0 4px;background:#090a0f;border:1px solid #292c3b}
 #rp-party-pop em{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8e7346,var(--hud-ouro-claro))}
 #rp-party-pop div{display:flex;gap:8px}
-#rp-party-pop button{min-width:104px;min-height:32px;padding:5px 12px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:linear-gradient(#2c3c31,#18231e);color:#ecdcb6;font:600 12px system-ui,sans-serif;cursor:pointer}
-#rp-party-pop button.ok{border-color:var(--hud-ouro);background:linear-gradient(#5a7a43,#344c29);color:#fff6da}
+#rp-party-pop button{min-width:104px;min-height:32px;padding:5px 12px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:linear-gradient(#262834,#15161e);color:#ecdcb6;font:600 12px system-ui,sans-serif;cursor:pointer}
+#rp-party-pop button.ok{border-color:var(--hud-ouro);background:linear-gradient(#5a7a43,#292c3b);color:#fff6da}
 #rp-party-pop button:hover{filter:brightness(1.15)}
 #rp-party-toast{position:fixed;z-index:69;top:68px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none}
 #rp-party-pop:not([hidden])~#rp-party-toast{top:200px}
-#rp-party-toast p{margin:0;padding:7px 14px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:#0f1a16f2;box-shadow:0 4px 12px #0009;color:var(--hud-texto);font:12px system-ui,sans-serif;transition:opacity .4s,transform .4s;animation:rp-pop-in .2s ease-out}
+#rp-party-toast p{margin:0;padding:7px 14px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:#0d0f16f2;box-shadow:0 4px 12px #0009;color:var(--hud-texto);font:12px system-ui,sans-serif;transition:opacity .4s,transform .4s;animation:rp-pop-in .2s ease-out}
 #rp-party-toast p.fora{opacity:0;transform:translateY(-6px)}
 @keyframes rp-pop-in{from{opacity:0;transform:translate(-50%,-8px)}}
 #rp-party-toast p{animation-name:rp-toast-in}@keyframes rp-toast-in{from{opacity:0;transform:translateY(-6px)}}
@@ -69,30 +69,30 @@ html body.rp-moba.rp-hud-pc .rp-player{
 }
 .rp-hud-pc .rp-player::before{
  content:"";position:absolute;inset:0 0 0 28px;z-index:-1;pointer-events:none;
- background:linear-gradient(#21130999,#190f09a6),var(--of-veios);
- border:6px solid transparent;border-image:var(--of-rim) 16/12px;image-rendering:pixelated
+ background:linear-gradient(#0e0f1699,#0b0c12a6),var(--of-veios);
+ border:6px solid transparent;border-image:var(--of-fina) 10/20px;image-rendering:pixelated
 }
 html body.rp-hud-pc .rp-player .rp-avatar{grid-row:1/4;grid-column:1;width:60px;height:60px;align-self:center}
 html body.rp-moba.rp-hud-pc .rp-player .rp-avatar .rp-lvl{
  z-index:3;bottom:-12px;right:-12px;min-width:25px;padding:0 3px;line-height:19px;
- text-shadow:1px 1px #000;background:#2d1a10;border:2px solid #c78c43;color:#ffe69e!important;border-radius:15px;box-shadow:0 0 0 2px #190f09
+ text-shadow:1px 1px #000;background:#141621;border:2px solid #c78c43;color:#ffe69e!important;border-radius:15px;box-shadow:0 0 0 2px #0b0c12
 }
 .rp-hud-pc #level{display:none}
 html body.rp-moba.rp-hud-pc .rp-player .player-line{grid-row:3;min-height:0;justify-content:center}
 html body.rp-moba.rp-hud-pc .rp-player .player-line b{border:none;background:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:18px!important}
-html body.rp-moba.rp-hud-pc .rp-player .meter{height:16px;border:1px solid #120905;box-shadow:0 1px #af7946}
+html body.rp-moba.rp-hud-pc .rp-player .meter{height:16px;border:1px solid #08080c;box-shadow:0 1px #af7946}
 .rp-hud-pc .rp-player .hp{grid-row:1}
 .rp-hud-pc .rp-player .mp{grid-row:2}
 html body.rp-hud-pc .rp-player .meter span{font:15px/14px Jersey;text-shadow:0 1px 1px #000;letter-spacing:.4px}
-.rp-hud-pc #target{left:50%;right:auto;transform:translateX(-50%);width:25%;max-width:288px;background:var(--of-chapa);border:3px solid transparent;border-image:var(--of-rim) 16/10px;image-rendering:pixelated;text-align:center;color:#ffe6b0;font:16px/1 Jersey}
+.rp-hud-pc #target{left:50%;right:auto;transform:translateX(-50%);width:25%;max-width:288px;background:var(--of-chapa);border:6px solid transparent;border-image:var(--of-fina) 10/20px;image-rendering:pixelated;text-align:center;color:#ffe6b0;font:16px/1 Jersey}
 .rp-hud-pc #targetHp{background:linear-gradient(#df5b39,#8d1f1a)}
 body.rp-hud-pc #view #target:not([hidden])~#notice{top:68px!important;bottom:auto!important}
 @media(max-width:800px){.rp-hud-pc #target{left:56%}}
 html body.rp-hud-pc :is(#kt-meter,#battle-log){
- background:linear-gradient(#160d09db,#180e09cc),var(--of-chapa);border-color:#c59b5b;border-radius:0
+ background:linear-gradient(#0a0b11db,#0b0c12cc),var(--of-chapa);border-color:#c59b5b;border-radius:0
 }
-.rp-hud-pc :is(#kt-meter,#battle-log) #bl-list button:not([aria-pressed=true]){background:#52362199;border-color:#6d4d2f}
-.rp-hud-pc .rp-bl-sec h4 button{background:#2a180d}
+.rp-hud-pc :is(#kt-meter,#battle-log) #bl-list button:not([aria-pressed=true]){background:#292b3a99;border-color:#6d4d2f}
+.rp-hud-pc .rp-bl-sec h4 button{background:#12131d}
 html body.rp-hud-pc .area-tag{top:10px;left:auto;right:14px;background:var(--of-placa);font:15px/1 Jersey;letter-spacing:.7px;padding:4px 8px}
 .rp-hud-acoes{
  display:grid;grid-template-columns:auto auto;gap:6px 10px;align-items:center;position:absolute;
@@ -100,22 +100,16 @@ html body.rp-hud-pc .area-tag{top:10px;left:auto;right:14px;background:var(--of-
  padding:0 10px 10px;isolation:isolate;image-rendering:pixelated;--lado:40px
 }
 .rp-hud-acoes::before{
- content:"";position:absolute;inset:11px 0 0;z-index:-1;background:linear-gradient(#140c0699,#130a068c),var(--of-chapa);
- border:5px solid transparent;border-image:var(--of-rim) 16/10px
+ content:"";position:absolute;inset:11px 0 0;z-index:-1;background:linear-gradient(#08090e99,#08090d8c),var(--of-chapa);
+ border:0
 }
 body.rp-hud-pc .rp-hud-acoes :is(.xp,.xp-label){grid-area:1/1/2/-1;height:14px;min-width:0;margin:0 12px;border-radius:0}
-body.rp-hud-pc .rp-hud-acoes .xp{border:1px solid #dbad5d;box-shadow:0 0 0 2px #140e08;background:#211710}
+body.rp-hud-pc .rp-hud-acoes .xp{border:1px solid #dbad5d;box-shadow:0 0 0 2px #090a0f;background:#10111a}
 body.rp-hud-pc .rp-hud-acoes .xp i{display:block;height:100%;background:linear-gradient(#f4d06c,#995a19)}
 body.rp-hud-pc .rp-hud-acoes .xp-label{display:block;overflow:hidden;text-overflow:ellipsis;color:#fff8d4;z-index:1;text-align:center;font:15px/14px Jersey;white-space:nowrap;text-shadow:0 1px #000,1px 0 #000,-1px 0 #000}
 body.rp-hud-pc .rp-hud-acoes .xp-label span:first-child{display:none}
 body.rp-hud-pc .rp-hud-acoes #xpText::before{content:"XP "}
 body.rp-hud-pc #skills{position:static;transform:none;background:none;padding:0;gap:5px;align-items:center}
-.rp-hud-pc #skills::before,.rp-hud-pc #skills::after{
- content:"";position:absolute;bottom:0;width:48px;height:64px;pointer-events:none;
- background:url(arte/entrada/asa-hud.webp) center/contain no-repeat
-}
-.rp-hud-pc #skills::before{right:calc(100% - 6px)}
-.rp-hud-pc #skills::after{left:calc(100% - 6px);transform:scaleX(-1)}
 .rp-hud-pc #skills .rp-mais{top:-6px;left:5px;width:18px;height:17px}
 body.rp-hud-pc #sk-h{display:none!important}
 html body.rp-hud-pc .rp-hud-acoes .skill{
@@ -124,8 +118,8 @@ html body.rp-hud-pc .rp-hud-acoes .skill{
 }
 html body.rp-hud-pc .rp-hud-acoes .skill :is(.cool,.rp-glyph),body.rp-hud-pc .skill.rp-cooling::after{border-radius:0}
 html body.rp-hud-pc .rp-hud-acoes .skill .key{
- bottom:-8px;background:#26170e;border:1px solid #976539;border-radius:0;padding:0 3px;
- font:15px/13px Jersey;min-width:16px;color:#fff1c8;text-shadow:1px 1px #170b06
+ bottom:-8px;background:#11121c;border:1px solid #976539;border-radius:0;padding:0 3px;
+ font:15px/13px Jersey;min-width:16px;color:#fff1c8;text-shadow:1px 1px #090a0f
 }
 body.rp-hud-pc #rp-consumiveis{display:flex;gap:7px;padding-left:8px;border-left:1px solid #956635}
 @media(max-width:900px){.rp-hud-acoes{left:min(50%,100% - 395px)}}
@@ -137,33 +131,33 @@ body.rp-hud-pc #rp-consumiveis{display:flex;gap:7px;padding-left:8px;border-left
 body.rp-hud-pc .rp-cons .rp-cons-art{display:grid;place-items:center;width:100%;height:100%;overflow:hidden;border-radius:4px;pointer-events:none}
 body.rp-hud-pc .rp-cons .rp-cons-art>*{transform:scale(1.25);image-rendering:pixelated}
 body.rp-hud-pc .rp-cons canvas.rp-cons-icon{width:32px;height:32px;transform:none;border-radius:4px}
-body.rp-hud-pc .rp-cons-n{position:absolute;right:-5px;top:-6px;min-width:15px;padding:1px 3px 0;border:1px solid var(--hud-ouro);border-radius:8px;background:#0e1714;color:#fff1c8;font:12px/1 Jersey,monospace;text-align:center;z-index:5;pointer-events:none}
-body.rp-hud-pc .rp-cons-troca{position:absolute;left:-5px;top:-6px;width:14px;height:14px;display:grid;place-items:center;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:#17231e;color:var(--hud-ouro-claro);font-size:9px;line-height:1;z-index:5;cursor:pointer}
+body.rp-hud-pc .rp-cons-n{position:absolute;right:-5px;top:-6px;min-width:15px;padding:1px 3px 0;border:1px solid var(--hud-ouro);border-radius:8px;background:#0c0d14;color:#fff1c8;font:12px/1 Jersey,monospace;text-align:center;z-index:5;pointer-events:none}
+body.rp-hud-pc .rp-cons-troca{position:absolute;left:-5px;top:-6px;width:14px;height:14px;display:grid;place-items:center;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:#14151e;color:var(--hud-ouro-claro);font-size:9px;line-height:1;z-index:5;cursor:pointer}
 body.rp-hud-pc .rp-cons-troca:hover{border-color:var(--hud-ouro);color:#fff}
 body.rp-hud-pc .rp-cons.rp-vazio .rp-cons-art{filter:grayscale(1) brightness(.55)}
 body.rp-hud-pc .coins{z-index:6}
 
 /* Menu de troca do consumível. */
-#rp-cons-menu{position:fixed;z-index:80;width:250px;display:grid;gap:4px;padding:10px;background:linear-gradient(#1b100ad9,#190e08e9),var(--of-chapa);border:1px solid var(--hud-ouro);border-radius:5px;box-shadow:var(--hud-moldura);color:var(--hud-texto)}
+#rp-cons-menu{position:fixed;z-index:80;width:250px;display:grid;gap:4px;padding:10px;background:linear-gradient(#0c0d14d9,#0b0c12e9),var(--of-chapa);border:1px solid var(--hud-ouro);border-radius:5px;box-shadow:var(--hud-moldura);color:var(--hud-texto)}
 #rp-cons-menu[hidden]{display:none}
-#rp-cons-menu small{font:700 10px Georgia,'Times New Roman',serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--hud-ouro);padding:0 2px 4px;border-bottom:1px solid #4d4128}
+#rp-cons-menu small{font:700 10px Georgia,'Times New Roman',serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--hud-ouro);padding:0 2px 4px;border-bottom:1px solid #292c3b}
 #rp-cons-menu button{display:grid;grid-template-columns:38px 1fr;align-items:center;gap:8px;padding:4px;border:1px solid transparent;border-radius:3px;background:none;color:inherit;text-align:left;cursor:pointer}
 #rp-cons-menu button:hover{border-color:var(--hud-ouro-escuro);background:#ffffff0a}
 #rp-cons-menu button.on{border-color:var(--hud-ouro);background:#c9a15e1a}
-#rp-cons-menu .rp-cons-art{display:grid;place-items:center;width:36px;height:36px;border:1px solid #6d6a60;border-radius:4px;background:#0d1613;overflow:hidden}
+#rp-cons-menu .rp-cons-art{display:grid;place-items:center;width:36px;height:36px;border:1px solid #6d6a60;border-radius:4px;background:#0b0c13;overflow:hidden}
 #rp-cons-menu canvas.rp-cons-icon{width:32px;height:32px}
 #rp-cons-menu b{display:block;font:600 12px system-ui,sans-serif;color:#f3e6c4}
 #rp-cons-menu em{display:block;font:11px/1.3 system-ui,sans-serif;font-style:normal;color:#b7ad92}
 /* Janela Interface: teclas de atalho, Battle Log no Analisador e botões visíveis. */
-#kt #kt-hud .rp-if{display:grid;gap:5px;padding-top:9px;border-top:1px solid #4d4128}
+#kt #kt-hud .rp-if{display:grid;gap:5px;padding-top:9px;border-top:1px solid #292c3b}
 #kt #kt-hud .rp-if h5{margin:0;font:700 11px Georgia,'Times New Roman',serif;letter-spacing:1.3px;text-transform:uppercase;color:#d9b56b}
 #kt #kt-hud .rp-if-check{display:flex;align-items:center;gap:7px;font-size:12px;color:#e8dcc0;cursor:pointer}
 #kt #kt-hud .rp-if-check input{accent-color:#c9a15e;width:15px;height:15px;margin:0}
 #kt #kt-hud .rp-if-botoes{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
 #kt #kt-hud .rp-if-teclas{display:grid;gap:3px}
 #kt #kt-hud .rp-if-tecla{display:grid;grid-template-columns:1fr 74px;align-items:center;gap:6px;font-size:12px;color:#e8dcc0}
-#kt #kt-hud .rp-if-tecla button{min-height:24px;padding:2px 6px;border:1px solid #8b7e53;border-radius:3px;background:linear-gradient(#333d35,#1e2822);color:#fff1c8;font:15px/1 Jersey,monospace;letter-spacing:.5px}
-#kt #kt-hud .rp-if-tecla button.ouvindo{border-color:#ffdf82;color:#ffdf82;background:#3d3423;font:11px system-ui,sans-serif}
+#kt #kt-hud .rp-if-tecla button{min-height:24px;padding:2px 6px;border:1px solid #8b7e53;border-radius:3px;background:linear-gradient(#333d35,#1a1b22);color:#fff1c8;font:15px/1 Jersey,monospace;letter-spacing:.5px}
+#kt #kt-hud .rp-if-tecla button.ouvindo{border-color:#ffdf82;color:#ffdf82;background:#222431;font:11px system-ui,sans-serif}
 #kt #kt-hud .rp-if-aviso{min-height:14px;color:#ffdf82}
 html body.rp-moba .coins>.rp-oculto{display:none!important}
 
@@ -175,11 +169,11 @@ html body.rp-moba.rp-bl-dentro #battle-log{display:none!important}
 html body #kt-meter.rp-com-bl{min-width:216px;min-height:min(330px,calc(100vh - 250px))}
 .rp-bl-sec[hidden],.rp-bl-sec.rp-bl-vazio #bl-list{display:none}
 .rp-bl-sec h4{display:flex;align-items:center;justify-content:space-between;margin:2px 0 3px}
-.rp-bl-sec h4 button{padding:2px 6px;min-height:20px;border:1px solid #877048;border-radius:2px;background:#17231e;color:#f4d28c;font:11px monospace;cursor:pointer}
+.rp-bl-sec h4 button{padding:2px 6px;min-height:20px;border:1px solid #877048;border-radius:2px;background:#14151e;color:#f4d28c;font:11px monospace;cursor:pointer}
 .rp-bl-sec.rp-bl-vazio h4:after{content:'Nenhum monstro por perto';font:10px system-ui,sans-serif;color:#9d9a86}
 .rp-bl-sec.rp-bl-vazio h4 button{display:none}
 .rp-bl-sec #bl-list,.rp-bl-sec #bl-list[hidden]{display:block!important;max-height:none;overflow:visible}
-.rp-bl-sec #bl-list button{width:100%;margin:2px 0 0;padding:5px 5px;display:grid;grid-template-columns:7px minmax(0,1fr) auto;align-items:center;text-align:left;gap:5px;font-size:12px;color:#f0e8d5;background-color:#314238;border:1px solid transparent;border-radius:2px;white-space:nowrap;cursor:pointer}
+.rp-bl-sec #bl-list button{width:100%;margin:2px 0 0;padding:5px 5px;display:grid;grid-template-columns:7px minmax(0,1fr) auto;align-items:center;text-align:left;gap:5px;font-size:12px;color:#f0e8d5;background-color:#2a2c39;border:1px solid transparent;border-radius:2px;white-space:nowrap;cursor:pointer}
 .rp-bl-sec #bl-list button[aria-pressed=true]{color:#fff1df;border-color:#ff544d;background-color:#623434}
 .rp-bl-sec #bl-list button:hover{outline:1px solid #b2985f;outline-offset:-2px}
 /* Canto de redimensionar do Analisador maior e fácil de achar. */

@@ -92,7 +92,7 @@ const Lateral=(()=>{
    sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t);RPArte.morador?.(c,id,m.x*T+16,yh+22,t,m.x*.37,!!m.flip)}
   LateralCenas.lista(c,{},VAPOR,f.x0*T,yh,cx,cy,vw,vh,t)
   // Nome de cada morador sobre a cabeça, como as placas das lojas.
-  c.font='bold 10px monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410'
+  c.font='13px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410'
   for(const m of Z.moradores){const nome=MOB_TYPES[m.id]?.name;if(!nome)continue
    const x=m.x*T+16,y=yh-42;c.strokeText(nome,x,y);c.fillStyle='#f4db9d';c.fillText(nome,x,y)}
  }

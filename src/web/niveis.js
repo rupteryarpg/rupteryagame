@@ -14,7 +14,7 @@ skill=function(k){
  return lancar.apply(this,arguments)
 };
 const css=document.createElement('style');
-css.textContent='.skill .rp-cadeado{position:absolute;inset:0;z-index:6;display:grid;place-items:center;border-radius:inherit;background:#0a0e0cd9;color:#ffd98a;font:700 10px/1.05 system-ui;font-style:normal;text-align:center;text-shadow:0 1px 0 #000;pointer-events:none}';
+css.textContent='.skill .rp-cadeado{position:absolute;inset:0;z-index:6;display:grid;place-items:center;border-radius:inherit;background:#09090cd9;color:#ffd98a;font:700 10px/1.05 system-ui;font-style:normal;text-align:center;text-shadow:0 1px 0 #000;pointer-events:none}';
 document.head.append(css);
 let visto={heroi:null,nivel:0};
 function marca(){

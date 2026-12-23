@@ -316,7 +316,7 @@ const nomes={t:-1,larg:new Map(),lugar:new Map()};
 function lugarNome(o){
  if(nomes.t!==worldTime){
   nomes.t=worldTime;const f=p,caixas=[[f.x-24,f.y-61,f.x+24,f.y-46]],antes=nomes.lugar,peso=m=>m===target?-1e6:(m.cfg.elite||m.cfg.boss?-1e4:0)+Math.hypot(m.x-f.x,m.y-f.y);
-  nomes.lugar=new Map();ctx.font='9px monospace';
+  nomes.lugar=new Map();ctx.font='12px Jersey,monospace';
   for(const m of monsters.filter(m=>!m.dead&&!m.passive&&m.cfg&&Math.abs(m.x-f.x)<viewport.width&&Math.abs(m.y-f.y)<viewport.height&&mesmoTrecho(m,p)).sort((a,b)=>peso(a)-peso(b))){
    const n=m.cfg.title||m.cfg.name;let w=nomes.larg.get(n);if(!w)nomes.larg.set(n,w=ctx.measureText(n).width/2+3);
    const y=m.y-(m.cfg.labelOffset||m.cfg.bar||45)-3,d=[Math.max(0,antes.get(m)??0),0,10].find(d=>!caixas.some(c=>m.x-w<c[2]&&m.x+w>c[0]&&y-d-9<c[3]&&y-d+1>c[1]));
@@ -328,9 +328,9 @@ function lugarNome(o){
 function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
  samDrawGhosts(ctx);const zc=Frontier.huntAt(p);let sorted=[...(Frontier.town(p)?[rondaSacerdote()]:[]),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)&&mesmoTrecho(m,p)),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
   o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);
-  ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':window.RPWorld?.party?.()?'#3f9dff':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){const sobe=lugarNome(o);if(sobe>=0){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe)}}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
+  ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));if(o===RPInterface.chefe())continue;RPInterface.barra(ctx,x,y,barW,o.hp/o.maxhp,enemy?o.cfg?.boss||o.cfg?.echo?'chefe':o.cfg?.elite?'elite':'monstro':window.RPWorld?.party?.()?'party':'eu');if(enemy){const sobe=lugarNome(o);if(sobe>=0){ctx.font='12px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe)}}else{ctx.font='13px Jersey,monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
  Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
-if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='arch'&&window.RPArte){RPArte.arch.pinta(ctx);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.stroke||'#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
+if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='arch'&&window.RPArte){RPArte.arch.pinta(ctx);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='16px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.stroke||'#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 // O próximo quadro é agendado antes: um erro isolado não congela o jogo.
 // Em monitores de 120/144 Hz, o teto evita simular e desenhar mais do que o necessário.
 const FRAME=1000/75;
@@ -458,7 +458,7 @@ function drawSacerdote(){
   ctx.translate(Math.round(sacerdote.x),Math.round(sacerdote.y));if(sacerdote.flip)ctx.scale(-1,1);
   ctx.drawImage(im,f*a.w,0,a.w,an.h,Math.round(-a.w*e/2),Math.round(-a.foot*e),Math.round(a.w*e),Math.round(an.h*e));ctx.restore()
  }
- ctx.save();ctx.textAlign='center';ctx.font='bold 11px sans-serif';ctx.strokeStyle='#1b1a17';ctx.lineWidth=3;
+ ctx.save();ctx.textAlign='center';ctx.font='14px Jersey,monospace';ctx.strokeStyle='#1b1a17';ctx.lineWidth=3;
  ctx.strokeText('Sacerdote',sacerdote.x,sacerdote.y-54);ctx.fillStyle='#fff3c4';ctx.fillText('Sacerdote',sacerdote.x,sacerdote.y-54);ctx.restore();
 }
 // Clique no Sacerdote (só em casa): fala com ele e abre a bênção.
@@ -1035,7 +1035,7 @@ sprite=function(c,m,t){
  c.translate(Math.round(m.x),Math.round(m.y));const z=a.scale;
  if(!m.dead&&!m.silhueta){ellipse(c,0,0,Math.min(26,Math.round(a.width*z*.37)),4,'#17151e65')}
  if(m.passive&&!m.cfg.town){
-   c.font='bold 9px monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1d2823';c.fillStyle='#fff0b5';
+   c.font='12px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1d2823';c.fillStyle='#fff0b5';
    c.strokeText(m.cfg.name,0,-m.cfg.bar);c.fillText(m.cfg.name,0,-m.cfg.bar)
  }
  if(m.dead)c.globalAlpha*=clamp((1.22-age)/.45,0,1);
@@ -1151,8 +1151,9 @@ function think(m,dt){
 function effects(c){
  if(p.gy<topY)return;
  c.save();
- for(const m of monsters)if(m.wind&&!m.dead){
-  const y=m.y-(m.cfg.labelOffset||m.cfg.bar)-16;c.font='bold 9px monospace';c.strokeStyle='#191720';c.lineWidth=3;c.textAlign='center';c.fillStyle=palette[m.cfg.kind];
+ // O chefe que está na barra do alto da tela fala por lá.
+ for(const m of monsters)if(m.wind&&!m.dead&&m!==RPInterface.chefe()){
+  const y=m.y-(m.cfg.labelOffset||m.cfg.bar)-16;c.font='12px Jersey,monospace';c.strokeStyle='#191720';c.lineWidth=3;c.textAlign='center';c.fillStyle=palette[m.cfg.kind];
   c.strokeText(m.wind.skill.name,m.x,y);c.fillText(m.wind.skill.name,m.x,y)
  }
  c.restore()
@@ -1525,7 +1526,7 @@ const RPFull=window.RPFull=(()=>{
   c.save();c.translate(Math.round(o.x),Math.round(o.y)-16);
   c.textAlign='center';c.lineWidth=4;c.font='bold 19px sans-serif';c.strokeStyle='#111720';c.fillStyle=z?'#ffd580':hero?'#9cdaff':'#ffad91';
   const glyph=z?'!':hero?'◆':'◇';c.strokeText(glyph,0,6);c.fillText(glyph,0,6);
-  if(z&&o.cfg&&!o.cfg.town){c.font='bold 10px sans-serif';c.strokeText(o.cfg.name,0,-17);c.fillText(o.cfg.name,0,-17)}
+  if(z&&o.cfg&&!o.cfg.town){c.font='13px Jersey,monospace';c.strokeText(o.cfg.name,0,-17);c.fillText(o.cfg.name,0,-17)}
   c.restore()
  }
  function render(c,o,t){

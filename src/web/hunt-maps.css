@@ -1,6 +1,6 @@
 #wf-book .wf-destination{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:2px;flex:0 0 58px}
 #wf-book .wf-destination button[data-z]{padding:6px 5px 6px 9px;border-left:3px solid var(--stripe)}
-#wf-book .wf-destination .wf-jump{background:linear-gradient(#dabb77,#bd944a);color:#241a09;align-items:center;padding:6px 9px;border:1px solid #f6d999;font-weight:750;text-align:center}
+#wf-book .wf-destination .wf-jump{background:linear-gradient(#dabb77,#bd944a);color:#0f1018;align-items:center;padding:6px 9px;border:1px solid #f6d999;font-weight:750;text-align:center}
 #wf-book .wf-destination .wf-jump:hover{background:#f6d999}
 #wf-book .wf-destination b{font-size:14px;color:#ffedc2}
 #wf-book .wf-destination button small{font-size:10px}

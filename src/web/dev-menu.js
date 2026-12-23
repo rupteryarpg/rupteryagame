@@ -156,16 +156,16 @@ const DevMenu=(()=>{
 #kt-dev h4{margin:4px 0 0;font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:#d8b56a}
 #kt-dev .dv-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 #kt-dev .dv-row>span{color:#a99c7d;min-width:74px}
-#kt-dev button.dv{background:#1b2321;color:#efe3c4;border:1px solid #6f5c36;border-radius:2px;padding:3px 7px;font:12px system-ui;cursor:pointer}
-#kt-dev button.dv:hover{border-color:#d8b56a;background:#25302c}
-#kt-dev button.dv.on{background:#4a3b1d;border-color:#e7c674;color:#fff3cf}
+#kt-dev button.dv{background:#17181e;color:#efe3c4;border:1px solid #6f5c36;border-radius:2px;padding:3px 7px;font:12px system-ui;cursor:pointer}
+#kt-dev button.dv:hover{border-color:#d8b56a;background:#202129}
+#kt-dev button.dv.on{background:#242634;border-color:#e7c674;color:#fff3cf}
 #kt-dev button.dv small{color:#a99c7d;margin-left:4px}
 #kt-dev .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 #kt-dev .dv-list button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#kt-dev input[type=search]{width:100%;box-sizing:border-box;background:#111816;color:#efe3c4;border:1px solid #6f5c36;padding:4px 6px;font:12px system-ui}
+#kt-dev input[type=search]{width:100%;box-sizing:border-box;background:#0f0f15;color:#efe3c4;border:1px solid #6f5c36;padding:4px 6px;font:12px system-ui}
 #kt-dev label{display:flex;gap:6px;align-items:center;color:#d9ccaa}
 #kt-dev .dv-say{min-height:16px;color:#9fe0b0}#kt-dev .dv-say.bad{color:#ff9a8a}
-#kt-dev .dv-foot{display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid #3a3424;padding-top:6px}`
+#kt-dev .dv-foot{display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid #212330;padding-top:6px}`
  function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n}
  function pick(id,eco){
   const a=MOB_TYPES[id],b=el('button','dv')

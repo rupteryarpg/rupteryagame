@@ -1,11 +1,11 @@
 /* Landscape-only enhancement; keep original mobile portrait and desktop layouts. */
 body.rp-landscape-docks{--rp-ls-rail:clamp(136px,20.5vw,236px);--rp-ls-top:44px;--rp-ls-bottom:clamp(67px,21vh,100px)}
 #rp-landscape-vitals{display:none}
-body.rp-landscape-docks #rp-landscape-vitals:not([hidden]){position:fixed;display:grid;top:var(--rp-ls-top);left:50%;transform:translateX(-50%);width:min(290px,36vw);box-sizing:border-box;z-index:19;padding:4px 6px;gap:2px;border:1px solid #9c814e;background:#151e1eea;color:#f1deaf;box-shadow:0 2px 7px #0009;pointer-events:none;line-height:1.1;font:700 10px monospace}
+body.rp-landscape-docks #rp-landscape-vitals:not([hidden]){position:fixed;display:grid;top:var(--rp-ls-top);left:50%;transform:translateX(-50%);width:min(290px,36vw);box-sizing:border-box;z-index:19;padding:4px 6px;gap:2px;border:1px solid #9c814e;background:#12131aea;color:#f1deaf;box-shadow:0 2px 7px #0009;pointer-events:none;line-height:1.1;font:700 10px monospace}
 .rp-ls-name{display:flex;align-items:center;justify-content:space-between;min-width:0;gap:4px}
 .rp-ls-name b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rp-ls-name>span{white-space:nowrap;color:#e8c983}
-.rp-ls-meter,.rp-ls-xp{position:relative;overflow:hidden;background:#0d1212;border:1px solid #4a4434;height:12px;box-sizing:border-box}
+.rp-ls-meter,.rp-ls-xp{position:relative;overflow:hidden;background:#0b0c0f;border:1px solid #2d2f40;height:12px;box-sizing:border-box}
 .rp-ls-meter>i,.rp-ls-xp>i{position:absolute;display:block;left:0;top:0;bottom:0;width:0;transition:width 90ms linear}
 .rp-ls-hp>i{background:linear-gradient(#bb6053,#78382f)}
 .rp-ls-mp>i{background:linear-gradient(#5c9abc,#315a82)}

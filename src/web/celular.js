@@ -13,10 +13,10 @@ body.rp-moba:not(.rp-touch) #rp-menu-btn{display:none!important}
 #rp-menu-btn{font:700 15px system-ui;min-width:44px;min-height:32px}
 body.rp-moba.rp-touch.rp-menu-aberto .topright{position:fixed!important;z-index:95;top:max(42px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));left:auto;
  display:grid!important;grid-template-columns:repeat(3,minmax(92px,1fr));gap:6px;padding:10px;max-height:calc(100dvh - 54px);overflow:auto;
- background:#171f22f5;border:1px solid #a98b56;border-radius:6px;box-shadow:0 10px 40px #000c}
+ background:#14151df5;border:1px solid #a98b56;border-radius:6px;box-shadow:0 10px 40px #000c}
 body.rp-moba.rp-touch.rp-menu-aberto .topright>*:not(.status):not(kbd){display:flex!important;order:0!important;margin:0!important;width:auto!important;align-items:center;justify-content:center;min-height:44px;font-size:14px!important;padding:6px 8px!important;white-space:normal;text-align:center}
 body.rp-moba.rp-touch.rp-menu-aberto .topright>.status,body.rp-moba.rp-touch.rp-menu-aberto .topright kbd{display:none!important}
-body.rp-moba.rp-touch.rp-menu-aberto #rp-menu-btn{grid-column:1/-1;order:-1!important;background:#403a2a}
+body.rp-moba.rp-touch.rp-menu-aberto #rp-menu-btn{grid-column:1/-1;order:-1!important;background:#252836}
 body.rp-moba.rp-touch .rp-stick-zona{position:absolute;left:0;bottom:0;width:46%;height:52%;z-index:3;touch-action:none}
 body.rp-moba.rp-touch .rp-stick{z-index:4;opacity:.55;transition:opacity .15s}
 body.rp-moba.rp-touch .rp-stick.rp-stick-solto{opacity:1;transition:none}

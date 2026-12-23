@@ -10,11 +10,11 @@ const NOME={monk:'Monge',clerig:'Clériga',pyro:'Pyromancer',dwarf:'Anão',mage:
 const css=document.createElement('style');css.textContent=`
 #rp-grupo{position:absolute;left:14px;top:max(232px,34vh);z-index:7;display:flex;flex-direction:column;gap:5px;pointer-events:auto;width:178px}
 #rp-grupo[hidden]{display:none}
-#rp-grupo .gp{position:relative;display:grid;grid-template-columns:38px 1fr;gap:2px 6px;align-items:center;padding:4px 6px 4px 4px;background:linear-gradient(#18221ef0,#101714f0);border:1px solid #8c7447;border-radius:3px;box-shadow:0 2px 5px #0008,inset 0 0 0 1px #0d1310;color:#efe2c2;font:600 10px/1.15 system-ui;cursor:default}
-#rp-grupo .gp canvas{grid-row:1/4;width:36px;height:36px;image-rendering:pixelated;border:2px solid var(--c);border-radius:2px;background:#0b100e;box-shadow:inset 0 0 6px #000}
+#rp-grupo .gp{position:relative;display:grid;grid-template-columns:38px 1fr;gap:2px 6px;align-items:center;padding:4px 6px 4px 4px;background:linear-gradient(#15161df0,#0e0f14f0);border:1px solid #8c7447;border-radius:3px;box-shadow:0 2px 5px #0008,inset 0 0 0 1px #0b0c10;color:#efe2c2;font:600 10px/1.15 system-ui;cursor:default}
+#rp-grupo .gp canvas{grid-row:1/4;width:36px;height:36px;image-rendering:pixelated;border:2px solid var(--c);border-radius:2px;background:#090a0e;box-shadow:inset 0 0 6px #000}
 #rp-grupo .gp b{display:flex;gap:4px;align-items:baseline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px;color:#fff3d4;text-shadow:0 1px #000}
 #rp-grupo .gp b small{font-size:9px;color:#c9b88f;font-weight:600}
-#rp-grupo .gp i{display:block;height:5px;background:#0b0f0d;border:1px solid #2a2a22;border-radius:1px;overflow:hidden}
+#rp-grupo .gp i{display:block;height:5px;background:#090a0d;border:1px solid #2a2a22;border-radius:1px;overflow:hidden}
 #rp-grupo .gp i em{display:block;height:100%;width:var(--v);transition:width .4s}
 #rp-grupo .gp i.v em{background:linear-gradient(#ff7462,#b5231f)}
 #rp-grupo .gp i.m em{background:linear-gradient(#69b8ff,#2251b8)}
@@ -29,12 +29,12 @@ body.rp-touch #rp-grupo .gp canvas{width:28px;height:28px}
 body.rp-touch #rp-grupo .gp b{font-size:10px}
 @media(orientation:landscape) and (max-height:520px){body.rp-touch #rp-grupo{top:84px}}
 #atlasView .rp-amigo{position:absolute;z-index:4;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;pointer-events:none}
-#atlasView .rp-amigo canvas{width:26px;height:26px;image-rendering:pixelated;border:2px solid var(--c);border-radius:50%;background:#101714;box-shadow:0 2px 4px #000a}
-#atlasView .rp-amigo span{margin-top:1px;padding:1px 4px;border-radius:2px;background:#101714e6;border:1px solid var(--c);color:#fff3d4;font:700 10px/1.2 system-ui;white-space:nowrap}
+#atlasView .rp-amigo canvas{width:26px;height:26px;image-rendering:pixelated;border:2px solid var(--c);border-radius:50%;background:#0e0f14;box-shadow:0 2px 4px #000a}
+#atlasView .rp-amigo span{margin-top:1px;padding:1px 4px;border-radius:2px;background:#0e0f14e6;border:1px solid var(--c);color:#fff3d4;font:700 10px/1.2 system-ui;white-space:nowrap}
 #atlasView .rp-amigo:after{content:'';width:0;height:0;border:5px solid transparent;border-top-color:var(--c);margin-top:-1px}
 #atlasView .rp-amigo.off{filter:grayscale(1)}
 #rp-amigos-fora{position:absolute;left:8px;bottom:8px;z-index:4;display:flex;flex-direction:column;gap:3px;pointer-events:none}
-#rp-amigos-fora span{padding:2px 6px;border-radius:2px;background:#101714e6;border:1px solid #8c7447;color:#efe2c2;font:600 10px/1.3 system-ui}
+#rp-amigos-fora span{padding:2px 6px;border-radius:2px;background:#0e0f14e6;border:1px solid #8c7447;color:#efe2c2;font:600 10px/1.3 system-ui}
 `;document.head.append(css);
 
 // Retrato do rosto, do mesmo recorte do retrato do jogador.

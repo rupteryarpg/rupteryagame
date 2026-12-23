@@ -12,7 +12,15 @@ A referência é um MMORPG de fantasia sombria visto de cima, em pixel art 16-bi
 - **Desenho.** Observe um vizinho no próprio mapa antes de escolher textura, luz e espessura do contorno. Use sombras em blocos, contraste na silhueta e luz nas bordas que distinguem materiais. Evite chibi, volumes de 3D, aerógrafo, halos difusos e contraste tão baixo que esconda o caminho.
 - **Personagens.** Conserve proporções, direção do olhar, arma e distância dos pés ao chão. Verifique repouso, caminhada e golpe quadro a quadro. Calcule o recorte para o ciclo inteiro, mantenha um ponto de apoio fixo e deixe espaço para arma, tecido e magia. Confira a troca de aparência.
 - **Composição.** Dê profundidade com piso, vegetação, cantos e sombras do próprio conjunto. Deixe uma área tranquila atrás de texto e personagem. Evite repetir bandeiras, runas, brasões e luzes em todas as superfícies. O altar aprovado não tem velas nem tochas.
-- **Origem.** Procure primeiro no atlas, nas folhas e nos pacotes autorizados do projeto. Referências externas ajudam a entender escala, desenho e ritmo. Confira a licença antes de incorporar material. Para efeitos, siga o [guia de VFX](../src/web/assets/VFX%20Effects/README.md).
+- **Origem.** Procure primeiro no atlas, nas folhas e nos pacotes autorizados do projeto. Referências externas ajudam a entender escala, desenho e ritmo. Confira a licença antes de incorporar material.
+
+### Efeitos
+
+A biblioteca [pixelfx](../src/web/arte/pixelfx) é a base de todos os efeitos, dos que já existiam e dos novos (decisão do dono, 23/12/2026: "queremos que o modelo do pixelfx vire o protagonista"). O que ela não tem é criado no mesmo desenho, em `arte/pixelfx/rupterya/`, pelo agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md) e o checklist da [régua](REGUA-DE-ARTE.md). A licença é MIT: o aviso de direitos autorais fica junto dos arquivos e sai na página do jogo. PVFX Foundry, VFX low poly e as folhas antigas saíram do jogo; do PVFX resta só o brilho dos ícones de itens.
+
+### Chefes
+
+Chefe tem de 122 a 149 px de altura, contra uns 40 do herói. Chega por um portal, salta do fundo, muda de ritmo abaixo de metade da vida (fúria) e cai com explosão e feixe de saque. Cada um tem três golpes com nome e desenho próprios, e o aviso no chão vem antes do dano.
 
 ### Santuário e habilidades
 
@@ -22,21 +30,23 @@ O guia de heróis é público. Para jogar, mantenha login antes da escolha do pe
 
 Em habilidades, confirme a classe e a tecla em [arts.js](../src/web/arts.js), siga a execução do golpe e confira `fichas` em [ability-ui.js](../src/web/ability-ui.js). Dê prioridade ao efeito real. Mostre dano, defesa, cura ou controle conforme o caso, alcance ou formato em SQM, custo e recarga. Diferencie estimativa de valor garantido. Verifique se os ícones e as teclas ATK, Q, E, R, F e H correspondem ao que acontece em jogo.
 
-## Interface de madeira
+## Interface de ferro e ouro
 
-Use [oficina.css](../src/web/oficina.css) como referência para inventário, lojas, guilda, rankings, chefes, caçada e novas janelas. O acabamento em madeira substituiu o fundo vinho. Reaproveite os materiais de [arte/entrada](../src/web/arte/entrada) e os cantos que mantêm o tamanho enquanto o centro se estende.
+Pedido do dono em 23/12/2026: "Ui como mu online Path do exiles porém em pixel art", com barras, ícones, botões, inventário e lojas mais old school. A madeira saiu. Toda janela nova usa o kit de [arte/ui/ferro.py](../src/web/arte/ui/ferro.py), ligado em [oficina.css](../src/web/oficina.css) e [interface.css](../src/web/interface.css): ferro negro no corpo, ouro velho no fio, couro acolchoado no fundo, joia só no canto da moldura e nos globos.
 
 | Uso | Material e variável |
 | --- | --- |
-| Painel e cabeçalho | Carvalho `--of-chapa` e nogueira `--of-veios` |
-| Moldura, divisórias e espaços | Bronze `--of-rim`, encaixe `--of-casa`, sombra `--of-noite` |
-| Ação principal e secundária | Mel `--of-mel` e noz `--of-tecla` |
+| Painel e cabeçalho | Couro `--of-chapa` e ferro escovado `--of-veios` |
+| Moldura, divisórias e espaços | Ferro com fio de ouro `--of-rim`, casa `--of-casa`, sombra `--of-noite` |
+| Ação principal e secundária | Tecla de ouro `--of-mel` e tecla de ferro `--of-tecla`; em botão pequeno, a plaqueta `--of-p-*` |
 | Texto, destaque e apoio | Marfim `--of-papel` #ffefd4, ouro `--of-ouro` #ffe2a1 e névoa `--of-nevoa` #e2caac |
 | Ganhos e confirmação | Menta `--of-menta` #92ead1 |
 
 Use Jacquard nos títulos com espaço e Jersey em botões, valores e textos pequenos. Teste “Inventário”, “Atributos”, “Poções” e números longos. Diferencie seleção, foco de teclado, pressionado, indisponível e ação destrutiva pelo contorno, contraste e texto. Mantenha a ordem, os filtros e os destaques pessoais do ranking, com medalhões para os três primeiros. Em chefes, preserve acesso a horários, recompensas, ajuda e entrada em grupo.
 
-**HUD.** Mantenha o centro do mapa livre. No computador, retrato, nível, vida e mana no alto à esquerda, alvo no alto ao centro e o nome do lugar à direita. O minimapa saiu a pedido do dono (23/12/2026): "tira o minimapa também do jogo". XP, habilidades, atalhos e poções ficam numa faixa curta no rodapé. Preserve o arraste de cada bloco, atalhos e posições salvas. No toque, mantenha o direcional e os comandos ao alcance dos polegares. Confira [hud-rpg.js](../src/web/hud-rpg.js), [hud-acabamento.css](../src/web/hud-acabamento.css), [teclas.js](../src/web/teclas.js) e [mobile-hud.css](../src/web/mobile-hud.css).
+**HUD.** Mantenha o centro do mapa livre. No computador, vida e mana são dois globos no rodapé com XP, poções e golpes entre eles; retrato, nome e nível no alto à esquerda; alvo ou chefe no alto ao centro; nome do lugar e IR PARA CASA à direita. No celular, os globos ficam na ficha do herói e os comandos ao alcance dos polegares. O minimapa saiu a pedido do dono (23/12/2026): "tira o minimapa também do jogo". Preserve o arraste de cada bloco, os atalhos e as posições salvas. Confira [interface.js](../src/web/interface.js), [interface.css](../src/web/interface.css), [hud-rpg.js](../src/web/hud-rpg.js), [teclas.js](../src/web/teclas.js) e [mobile-hud.css](../src/web/mobile-hud.css).
+
+**Ícones.** Os de habilidade têm 32 × 32 px, fundo da cor do golpe, desenho grande em relevo com fio claro e contorno escuro. Passam por `ferramentas/regua-icones.py`. Os dos botões têm 16 × 16 px.
 
 ### Inventário, itens e Poder
 
@@ -58,7 +68,7 @@ O personagem aparece entre as duas colunas de equipamento. A mochila fica ao lad
 | --- | --- |
 | ![Seis fundos reais de raridade](../src/web/arte/entrada/raridades.webp) | 1. Comum, cinza<br>2. Incomum, verde<br>3. Raro, azul<br>4. Épico, violeta<br>5. Lendário, âmbar<br>6. Mítico, carmim |
 
-O ícone de 32 × 32 fica sobre o encaixe de 42 × 42. Preserve as marcas nos cantos e o nome da raridade no detalhe. Marfim indica seleção e madeira vazia indica vaga. Mantenha livres os encaixes à esquerda e a contagem à direita.
+O ícone de 32 × 32 fica sobre o encaixe de 42 × 42. Preserve as marcas nos cantos e o nome da raridade no detalhe. Marfim indica seleção e casa de ferro vazia indica vaga. Mantenha livres os encaixes à esquerda e a contagem à direita.
 
 Os efeitos seguem o material e a forma. Faça uma sombra passar pelo cajado, um arco elétrico percorrer o fio da espada ou um reflexo atravessar a faceta da joia. Compare o primeiro quadro com o ciclo completo. O item precisa ser identificável com a animação pausada. Veja [gerador de efeitos](../src/web/arte/itens/vivos.cjs), [joias.js](../src/web/joias.js) e [armory.css](../src/web/armory.css). A faixa atual tem 32 quadros em 3,2 s. Só regenere as folhas alteradas, revisando o resultado e a licença dos insumos.
 

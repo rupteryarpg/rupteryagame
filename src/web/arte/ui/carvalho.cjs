@@ -21,6 +21,8 @@ function tela(w,h){
   for(let j=0;j<rows.length;j++)for(let i=0;i<rows[j].length;i++)put(ax+fx*i,ay+fy*j,pal[rows[j][i]])
  }
  function save(name){
+  // Estas peças de madeira saíram do jogo em 23/12/2026 (agora é o kit de ferro, arte/ui/ferro.py).
+  if(['carvalho','nogueira','tecla-noz','tecla-mel','encaixe','cantos','aro','asa-hud'].includes(name))return
   execFileSync('convert',['-size',w+'x'+h,'-depth','8','rgba:-','-define','webp:lossless=true',path.join(out,name+'.webp')],{input:pixels})
  }
  return {put,stamp,rect,save}

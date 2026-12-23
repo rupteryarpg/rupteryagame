@@ -582,17 +582,17 @@ function regiao(){
   const css = document.createElement("style");
   css.textContent = `
 .rp-hunt-btn{border-radius:0;border:1px solid #ae8843;background:#242520;box-shadow:inset 0 0 0 1px #131512;color:#e6c58a;padding:6px 9px;font:700 11px monospace}
-.rp-hunt-btn.on{background:#24402a;border-color:#7fd88f;color:#c9ffd2;box-shadow:inset 0 0 0 1px #0c1a10,0 0 10px #5fd27a66}
-#rp-farm-badge{position:absolute;left:12px;bottom:9px;z-index:3;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 9px;background:#0f2416e6;border:1px solid #6fd486;border-radius:3px;font:700 10px monospace;color:#d6ffdc;letter-spacing:.5px;box-shadow:0 0 12px #3fbf5f55}
+.rp-hunt-btn.on{background:#232533;border-color:#7fd88f;color:#c9ffd2;box-shadow:inset 0 0 0 1px #0c0d14,0 0 10px #5fd27a66}
+#rp-farm-badge{position:absolute;left:12px;bottom:9px;z-index:3;pointer-events:none;display:flex;align-items:center;gap:7px;padding:5px 9px;background:#11121be6;border:1px solid #6fd486;border-radius:3px;font:700 10px monospace;color:#d6ffdc;letter-spacing:.5px;box-shadow:0 0 12px #3fbf5f55}
 #rp-farm-badge[hidden]{display:none}
 #rp-farm-badge i{width:8px;height:8px;background:#6dff8e;box-shadow:0 0 8px #6dff8e;animation:rpPulse 1s steps(2) infinite}
 #rp-farm-badge small{font-weight:400;color:#a9dcb3;letter-spacing:0}
 @keyframes rpPulse{50%{opacity:.25}}
-#rp-hunt{position:fixed;left:12px;top:65px;z-index:24;width:250px;max-width:calc(100vw - 20px);background:#1b1f1b;border:2px solid #8b7347;box-shadow:inset 0 0 0 2px #101511,2px 4px 8px #000b;color:#e2d6b8;font:11px monospace}
+#rp-hunt{position:fixed;left:12px;top:65px;z-index:24;width:250px;max-width:calc(100vw - 20px);background:#1b1f1b;border:2px solid #8b7347;box-shadow:inset 0 0 0 2px #0e0e12,2px 4px 8px #000b;color:#e2d6b8;font:11px monospace}
 #rp-hunt[hidden]{display:none}
-#rp-hunt-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 7px;background:#2c2a20;border-bottom:1px solid #6d5b39;cursor:move;user-select:none;touch-action:none}
+#rp-hunt-head{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 7px;background:#1c1d26;border-bottom:1px solid #3b3e54;cursor:move;user-select:none;touch-action:none}
 #rp-hunt-head b{color:#f0cf86;letter-spacing:1px}
-#rp-hunt-head button{border-radius:0;padding:1px 6px;font:700 10px monospace;background:#1d201b;border-color:#6d5b39}
+#rp-hunt-head button{border-radius:0;padding:1px 6px;font:700 10px monospace;background:#1d201b;border-color:#3b3e54}
 #rp-hunt-body{padding:6px 8px 8px}
 #rp-hunt .rw{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dotted #33382f}
 #rp-hunt .rw span{color:#a9b2a4}
@@ -601,27 +601,27 @@ function regiao(){
 #rp-hunt h4{margin:8px 0 3px;font:700 10px monospace;color:#c9a96a;letter-spacing:1.5px;text-transform:uppercase}
 #rp-hunt-mobs .rw span{color:#d8ccb0}
 #rp-hunt-mobs .vazio{color:#7d877b;padding:2px 0}
-#rp-hunt-farm{margin-top:7px;padding:4px 6px;border:1px solid #3b4a3c;background:#141a15;color:#a9dcb3;min-height:20px}
-#rp-estilo{position:fixed;right:12px;bottom:118px;z-index:60;width:272px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 70px);overflow:auto;background:#1b1f1b;border:2px solid #8b7347;box-shadow:inset 0 0 0 2px #101511,2px 4px 8px #000b;color:#e2d6b8;font:12px monospace}
+#rp-hunt-farm{margin-top:7px;padding:4px 6px;border:1px solid #333440;background:#111216;color:#a9dcb3;min-height:20px}
+#rp-estilo{position:fixed;right:12px;bottom:118px;z-index:60;width:272px;max-width:calc(100vw - 20px);max-height:calc(100dvh - 70px);overflow:auto;background:#1b1f1b;border:2px solid #8b7347;box-shadow:inset 0 0 0 2px #0e0e12,2px 4px 8px #000b;color:#e2d6b8;font:12px monospace}
 #rp-estilo[hidden],#rp-estilo .qt[hidden]{display:none}
-#rp-estilo header{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 9px;background:#2c2a20;border-bottom:1px solid #6d5b39}
+#rp-estilo header{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 4px 9px;background:#1c1d26;border-bottom:1px solid #3b3e54}
 #rp-estilo header b{color:#f0cf86;letter-spacing:1px}
-#rp-estilo button{border-radius:0;border:1px solid #6d5b39;background:#1d201b;color:#e2d6b8;font:inherit;min-width:36px;min-height:34px}
+#rp-estilo button{border-radius:0;border:1px solid #3b3e54;background:#1d201b;color:#e2d6b8;font:inherit;min-width:36px;min-height:34px}
 #rp-estilo button:disabled{opacity:.4}
 #rp-estilo .op{display:grid;gap:6px;padding:8px}
 #rp-estilo .op button{display:grid;gap:3px;text-align:left;padding:8px 10px}
-#rp-estilo .op button[aria-pressed=true]{background:#24402a;border-color:#7fd88f;color:#d6ffdc}
+#rp-estilo .op button[aria-pressed=true]{background:#232533;border-color:#7fd88f;color:#d6ffdc}
 #rp-estilo small{color:#a9b2a4;font-size:11px}
 #rp-estilo .qt{display:flex;align-items:center;gap:8px;padding:0 8px 8px}
 #rp-estilo .qt span{flex:1;color:#a9b2a4}#rp-estilo .qt b{min-width:82px;text-align:center}
 #rp-estilo h5{margin:0;padding:8px 9px 0;color:#f0cf86;font:bold 11px monospace;letter-spacing:1px;text-transform:uppercase}
-#rp-estilo .pc{border-top:1px solid #6d5b39;margin-top:2px;padding-bottom:8px}
+#rp-estilo .pc{border-top:1px solid #3b3e54;margin-top:2px;padding-bottom:8px}
 #rp-estilo .pc .qt{padding:6px 8px 4px}#rp-estilo .pc .qt b{min-width:96px;font-size:11px}
 #rp-estilo .tm{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 8px 4px}#rp-estilo .tm button{min-width:0;font-size:11px;padding:0 2px}
-#rp-estilo .tm button[aria-pressed=true]{background:#24402a;border-color:#7fd88f;color:#d6ffdc}
+#rp-estilo .tm button[aria-pressed=true]{background:#232533;border-color:#7fd88f;color:#d6ffdc}
 #rp-estilo .pc-nota{display:block;padding:4px 9px 0}
 #rp-estilo .al{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 8px 8px}#rp-estilo .al button{min-width:0;font-size:11px;padding:0 2px}
-#rp-estilo .al button[aria-pressed=true]{background:#24402a;border-color:#7fd88f;color:#d6ffdc}
+#rp-estilo .al button[aria-pressed=true]{background:#232533;border-color:#7fd88f;color:#d6ffdc}
 @media(max-width:670px){#rp-hunt{top:48px;left:6px;width:220px;font-size:10px;max-height:calc(100dvh - 60px);overflow:auto}.rp-hunt-btn{min-height:32px;font-size:10px;padding:4px 6px}#rp-farm-badge{left:6px;bottom:6px;font-size:9px}}
 `;
   document.head.append(css);

@@ -16,21 +16,21 @@ let estado=null,aba='guilda',filtro='',tipo='nivel';
 window.RPGuildaEstado=()=>estado;
 
 const css=document.createElement('style');css.textContent=`
-.gd-win{width:min(560px,96vw);max-height:92dvh;padding:0;background:#171f22;color:#dfdac7;border:1px solid #a98b56;box-shadow:0 8px 55px #000b;font:13px system-ui;overflow:auto}
+.gd-win{width:min(560px,96vw);max-height:92dvh;padding:0;background:#14151d;color:#dfdac7;border:1px solid #a98b56;box-shadow:0 8px 55px #000b;font:13px system-ui;overflow:auto}
 .gd-win::backdrop{background:#0709119e}
-.gd-win header{position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;padding:9px 12px;background:#111819;border-bottom:1px solid #665433}
+.gd-win header{position:sticky;top:0;z-index:2;display:flex;gap:6px;align-items:center;padding:9px 12px;background:#0f1015;border-bottom:1px solid #665433}
 .gd-win header b{font:700 18px Georgia;color:#ffdf96;margin-right:auto}
-.gd-win button{font:600 12px system-ui;border:1px solid #544e41;background:#232d2d;color:#e9d3a0;cursor:pointer;padding:7px 10px;min-height:30px;border-radius:3px}
-.gd-win button:enabled:hover,.gd-win button[aria-pressed=true]{background:#403a2a;color:#ffe6a9;border-color:#c6a161}
+.gd-win button{font:600 12px system-ui;border:1px solid #383a48;background:#1e1f27;color:#e9d3a0;cursor:pointer;padding:7px 10px;min-height:30px;border-radius:3px}
+.gd-win button:enabled:hover,.gd-win button[aria-pressed=true]{background:#252836;color:#ffe6a9;border-color:#c6a161}
 .gd-win button:disabled{opacity:.55;cursor:default}
-.gd-win .gd-ok{background:#e0ba70;color:#22281f}
+.gd-win .gd-ok{background:#e0ba70;color:#1b1c22}
 .gd-win .gd-mal{border-color:#8a3a33;color:#ffb3a8}
 .gd-win section{padding:12px 14px}
 .gd-win h3{font:600 13px system-ui;color:#f3c875;margin:12px 0 6px}
 .gd-win p{margin:6px 0;color:#c4c9be;line-height:1.45}
-.gd-win input,.gd-win select{background:#0f1617;color:#efe2c2;border:1px solid #6a5a3c;padding:7px;border-radius:3px;font:13px system-ui}
+.gd-win input,.gd-win select{background:#0d0e14;color:#efe2c2;border:1px solid #3b3e54;padding:7px;border-radius:3px;font:13px system-ui}
 .gd-lista{display:grid;gap:4px}
-.gd-linha{display:flex;gap:8px;align-items:center;padding:6px 8px;background:#1e2828;border:1px solid #2f3a37;border-radius:3px}
+.gd-linha{display:flex;gap:8px;align-items:center;padding:6px 8px;background:#1a1b22;border:1px solid #282a32;border-radius:3px}
 .gd-linha.eu{border-color:#c6a161;background:#2a2a21}
 .gd-linha span{flex:1;min-width:0;overflow-wrap:anywhere}
 .gd-linha small{color:#a9b7a5}
@@ -38,7 +38,7 @@ const css=document.createElement('style');css.textContent=`
 .gd-on{width:8px;height:8px;border-radius:50%;background:#56d06a;flex:none}.gd-off{background:#5b5f5b}
 .gd-abas{display:flex;gap:4px;flex-wrap:wrap;padding:8px 14px 0}
 .gd-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-.gd-slot{display:flex;gap:7px;align-items:center;padding:5px;background:#1e2828;border:1px solid #2f3a37;border-radius:3px;min-height:40px}
+.gd-slot{display:flex;gap:7px;align-items:center;padding:5px;background:#1a1b22;border:1px solid #282a32;border-radius:3px;min-height:40px}
 .gd-slot small{display:block;color:#93a39a;font-size:10px}
 .gd-slot .kt-icon{flex:none}
 .gd-acoes{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}

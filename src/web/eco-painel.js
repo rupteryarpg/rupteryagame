@@ -5,11 +5,11 @@
  bloco.innerHTML='<div><b>Ecos da hunt</b><span id="rp-eco-nivel"></span></div><select id="rp-eco-modo" aria-label="Aparição de chefes"><option value="off">Não aparecer boss</option><option value="on">Aparecer boss</option></select><small id="rp-eco-aviso" role="status"></small>'
  const css=document.createElement('style')
  css.textContent=`
- #rp-eco-panel{margin:0 0 6px;padding:6px 5px;color:#dfcfac;border:1px solid #735d3a;background:#201f1a;font:11px system-ui}
+ #rp-eco-panel{margin:0 0 6px;padding:6px 5px;color:#dfcfac;border:1px solid #3d4158;background:#16171c;font:11px system-ui}
  #rp-eco-panel div{display:flex;justify-content:space-between;align-items:center;gap:2px}
  #rp-eco-panel b{color:#ffd57f;font:700 11px system-ui}
  #rp-eco-nivel{font:600 10px monospace;color:#d4c6a5}
- #rp-eco-panel select{display:block;box-sizing:border-box;width:100%;border:1px solid #59775c;color:#ceebbf;background:#1a3026;font:600 11px system-ui;margin:5px 0;padding:4px 0;cursor:pointer}
+ #rp-eco-panel select{display:block;box-sizing:border-box;width:100%;border:1px solid #59775c;color:#ceebbf;background:#1a1c26;font:600 11px system-ui;margin:5px 0;padding:4px 0;cursor:pointer}
  #rp-eco-panel select:disabled{opacity:1;cursor:default}
  #rp-eco-panel[data-ativo="1"] select{border-color:#9073af;background:#291f38;color:#edd8ff}
  #rp-eco-panel small{display:block;font:10px/1.3 system-ui;color:#c6ba9f}

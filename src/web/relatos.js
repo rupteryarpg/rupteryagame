@@ -32,9 +32,9 @@ const RPRelato=(()=>{
     '<textarea maxlength="1000" rows="6" placeholder="Ex.: matei o Grifo e o prêmio não apareceu"></textarea><small></small>'+
     '<div><button type="button" value="fechar">Fechar</button><button type="button" value="enviar">Enviar</button></div></form>';
    document.body.appendChild(caixa);
-   const st=document.createElement('style');st.textContent='#rp-relato{max-width:420px;width:calc(100vw - 32px);background:#1b1610;color:#f3e6c8;border:2px solid #85714c;border-radius:6px;padding:12px;font:13px system-ui}'+
+   const st=document.createElement('style');st.textContent='#rp-relato{max-width:420px;width:calc(100vw - 32px);background:#0e0f17;color:#f3e6c8;border:2px solid #85714c;border-radius:6px;padding:12px;font:13px system-ui}'+
     '#rp-relato::backdrop{background:#0008}#rp-relato h3{margin:0 0 6px;font-size:15px;color:#ffdd9b}#rp-relato p{margin:0 0 8px;color:#cdbb95}'+
-    '#rp-relato textarea{width:100%;box-sizing:border-box;background:#0f0c08;color:#f3e6c8;border:1px solid #6b5a3a;border-radius:3px;padding:6px;font:13px system-ui;resize:vertical}'+
+    '#rp-relato textarea{width:100%;box-sizing:border-box;background:#08080c;color:#f3e6c8;border:1px solid #3a3e54;border-radius:3px;padding:6px;font:13px system-ui;resize:vertical}'+
     '#rp-relato small{display:block;min-height:16px;margin:4px 0;color:#f2b36f}#rp-relato div{display:flex;gap:8px;justify-content:flex-end}'+
     '#rp-relato button{background:#2a2921;color:#ffdd9b;border:1px solid #85714c;border-radius:3px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}';
    document.head.appendChild(st);

@@ -1,26 +1,33 @@
-/* Carvalho. Madeira, bronze e âmbar. */
+/* Janelas de ferro negro e ouro velho. A arte vem de arte/ui/ferro.py; o HUD e as molduras ficam em interface.css. */
 @font-face{font-family:Jacquard;src:url(data:font/woff2;base64,JACQUARD_DATA) format("woff2");font-display:swap}
 :root {
  --of-noite:#10121e; --of-papel:#ffefd4; --of-ouro:#ffe2a1;
  --of-nevoa:#e2caac; --of-menta:#92ead1;
  --of-tipo:Jersey,monospace;
 
- --of-chapa:url(arte/entrada/carvalho.webp) 0 0/288px 192px;
- --of-veios:url(arte/entrada/nogueira.webp) center/288px 64px;
- --of-tecla:url(arte/entrada/tecla-noz.webp);
- --of-mel:url(arte/entrada/tecla-mel.webp);
- --of-casa:url(arte/entrada/encaixe.webp) center/100% 100% no-repeat;
+ --of-chapa:url(arte/entrada/ferro-couro.webp) 0 0/96px 64px;
+ --of-veios:url(arte/entrada/ferro-chapa.webp) 0 0/96px 64px;
+ --of-tecla:url(arte/entrada/ferro-tecla-ferro.webp);
+ --of-mel:url(arte/entrada/ferro-tecla-ouro.webp);
+ --of-rubro:url(arte/entrada/ferro-tecla-rubro.webp);
+ --of-verde:url(arte/entrada/ferro-tecla-verde.webp);
+ --of-ativa:url(arte/entrada/ferro-tecla-ativa.webp);
+ --of-apagado:url(arte/entrada/ferro-tecla-apagado.webp);
+ --of-p-ferro:url(arte/entrada/ferro-plaqueta-ferro.webp);--of-p-ouro:url(arte/entrada/ferro-plaqueta-ouro.webp);--of-p-rubro:url(arte/entrada/ferro-plaqueta-rubro.webp);--of-p-verde:url(arte/entrada/ferro-plaqueta-verde.webp);
+ --of-p-ativa:url(arte/entrada/ferro-plaqueta-ativa.webp);--of-p-violeta:url(arte/entrada/ferro-plaqueta-violeta.webp);--of-p-apagado:url(arte/entrada/ferro-plaqueta-apagado.webp);
+ --of-casa:url(arte/entrada/ferro-casa.webp) center/100% 100% no-repeat;
  --of-icones:url(arte/entrada/icones-carvalho.webp);
- --of-rim:url(arte/entrada/cantos.webp);
+ --of-rim:url(arte/entrada/ferro-janela.webp);
+ --of-fina:url(arte/entrada/ferro-fina.webp);
  --of-pedra:url(arte/entrada/muralha.webp) center/256px 72px;
- --of-placa:linear-gradient(90deg,#1b0c07a8,#3c1c0d22 42% 58%,#1b0c07a8),var(--of-veios);
- --of-costura:inset 0 1px #a18058,inset 0 -1px #aa895c,0 2px #0e0c14;
+ --of-placa:linear-gradient(#0006,#0000 40%,#0005),var(--of-veios);
+ --of-costura:inset 0 0 0 1px #3a3040,inset 0 1px #393c52,0 2px #07060a;
 
 }
 html body :is(#vt,#ol-guide){background:#060716c7}
 html body #rp-mercado::backdrop,html body #kt-encanto::backdrop{background:#060716c7}
 html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto),
-html body #rp-lobby .rp-lobby-window,html body #kt .rw-window,html body :is(#sl-room,.gd-win),html body #mapOverlay .world-card,html body.rp-moba :is(.rp-player,.coins) {
+html body #rp-lobby .rp-lobby-window,html body #kt .rw-window,html body :is(#sl-room,.gd-win),html body #mapOverlay .world-card {
  background:var(--of-chapa);background-color:var(--of-noite);background-clip:padding-box;
  color:var(--of-papel);box-shadow:0 0 0 2px #0c0710,0 6px #070613a6,0 12px 24px #0009
 }
@@ -42,7 +49,7 @@ html body #vt header small,html body #rp-mercado header small{
  color:var(--of-ouro);letter-spacing:1.7px;font:400 16px/1.05 var(--of-tipo);margin:0 0 3px
 }
 html body #vt #vt-funds,html body #rp-mercado #mk-o {
- font:400 24px/1 var(--of-tipo);border:2px solid;border-image:none;border-color:#0b0b12 #725638 #856744 #0b0b12;
+ font:400 24px/1 var(--of-tipo);border:2px solid;border-image:none;border-color:#0b0b12 #725638 #474b66 #0b0b12;
  background:#100f1b;padding:6px 8px;gap:3px;box-shadow:inset 0 0 0 2px #241f29;color:var(--of-ouro)
 }
 html body #vt #vt-funds .rk-moeda,html body #rp-mercado #mk-o .rk-moeda{order:-1;margin:0 4px 0 0}
@@ -71,53 +78,52 @@ html body #ra-button:where(.ra-home),html body #rp-lobby :is(#rp-lobby-back,#rp-
 html body #kt :is(#kt-catalog,#kt-gear,#kt-bag) button:where([data-tab],.kt-family,.kt-actions button,.rw-buttons button,.rw-acts button,.rw-strip button),
 html body #kt .rw-window :is(.rw-min,.rw-x,.rw-tools button,.rw-scale button),
 html body #gate-access .gate-controls button,
-html body :is(#sl-room,.gd-win) button,html body #mapOverlay #closeMap,html body.rp-moba .coins>button,html body.rp-moba .coins>#rp-inv-toggle {
- --luz:#c58548;--meio:#915326;--base:#633217;--pe:#35190e;--letra:#fff0c7;--let-sombra:#221006;--moldura:var(--of-tecla);
- min-height:38px;padding:5px 12px 7px;
+html body :is(#sl-room,.gd-win) button,html body #mapOverlay #closeMap {
+ --letra:#f2dfb4;--let-sombra:#07060a;--moldura:var(--of-tecla);--mp:var(--of-p-ferro);
+ min-height:38px;padding:5px 14px 8px;
  font:400 21px/1 var(--of-tipo);letter-spacing:.35px;
- border:2px solid transparent!important;border-radius:0!important;border-image:var(--moldura) 8/11px stretch!important;
- background:linear-gradient(color-mix(in srgb,var(--meio) 72%,transparent) 0 46%,color-mix(in srgb,var(--base) 73%,transparent) 50%),var(--of-veios)!important;color:var(--letra)!important;
- box-shadow:inset 0 3px var(--luz),inset 0 -4px var(--pe),0 2px #100903!important;
- text-shadow:0 2px var(--let-sombra)!important;opacity:1;image-rendering:pixelated
+ border:2px solid transparent!important;border-radius:0!important;border-image:var(--moldura) 7 fill/14px stretch!important;
+ background:none!important;color:var(--letra)!important;box-shadow:none!important;
+ text-shadow:0 2px var(--let-sombra),1px 0 var(--let-sombra),-1px 0 var(--let-sombra)!important;opacity:1;image-rendering:pixelated
 }
 html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,
 html body #rp-lobby .rp-lobby-foot #rp-lobby-play,html body #gate-access .gate-controls #gate-submit,
-html body #kt #kt-gear :is(#kt-primary,#kt-quick),html body #kt-encanto button.rk-compra,html body #sl-room #sl-solo,html body .gd-win .gd-ok,html body.rp-moba .coins>#rp-inv-toggle{
- --luz:#ffea8b;--meio:#ffdf77;--base:#ffb539;--pe:#894414;--letra:#321a0a;--let-sombra:#ffdb78;--moldura:var(--of-mel);text-shadow:0 1px #ffe294!important
+html body #kt #kt-gear :is(#kt-primary,#kt-quick),html body #kt-encanto button.rk-compra,html body #sl-room #sl-solo,html body .gd-win .gd-ok{
+ --moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;
 }
 html body #vt #vt-close,html body #rp-mercado #mk-x,html body #ol-guide #ol-close,html body #sl-room #sl-close,html body .gd-win [data-fechar]{
- --luz:#f18b6e;--meio:#af4d42;--base:#913735;--pe:#4e1c24;--letra:#fff6d7;
+ --moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;
  width:36px;height:36px;min-height:36px;padding:0 0 4px;font:400 30px/1 var(--of-tipo)
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#sl-room,.gd-win) button[aria-pressed=true],html body.rp-moba .coins>button:is(.on,[aria-pressed=true]){
- --luz:#efa944;--meio:#b46e28;--base:#864419;--pe:#2a101b;--letra:#fff3bf;
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#sl-room,.gd-win) button[aria-pressed=true]{
+ --moldura:var(--of-ativa);--mp:var(--of-p-ativa);--letra:#fff0bc;
  outline:2px solid #ecb969;outline-offset:-2px
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win,.coins) button:enabled:hover{
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win) button:enabled:hover{
  filter:brightness(1.14);cursor:pointer
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win,.coins) button:enabled:active:not(.rw-grip){
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win) button:enabled:active:not(.rw-grip){
  filter:brightness(.92);translate:0 1px
 }
 html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#sl-room,.gd-win) button:disabled:not(.kt-slot,.rw-cell){
- --luz:#505362;--meio:#353747;--base:#2f313f;--pe:#1c1d29;--letra:#a1a3b1;--let-sombra:#1e1a20;
+ --moldura:var(--of-apagado);--mp:var(--of-p-apagado);--letra:#8f8d99;
  cursor:not-allowed;opacity:1;filter:none
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt,#rp-lobby,#gate-access,.topright,#sl-room,.gd-win,.coins) :is(button,input,select):focus-visible {
+html body :is(#vt,#rp-mercado,#ol-guide,#kt,#rp-lobby,#gate-access,.topright,#sl-room,.gd-win) :is(button,input,select):focus-visible {
  outline:2px solid #ffdc89;outline-offset:1px
 }
 /* As linhas crescem com a descrição, inclusive com o texto ampliado no celular. */
 html body #vt #vt-rows,html body #rp-mercado #mk-l {
  display:flex;flex-direction:column;gap:5px;min-height:0;max-height:none;
- padding:2px;overflow:auto;scrollbar-color:#b48b56 #180f0b;color:var(--of-nevoa);font:400 18px/1.15 var(--of-tipo)
+ padding:2px;overflow:auto;scrollbar-color:#b48b56 #0b0c13;color:var(--of-nevoa);font:400 18px/1.15 var(--of-tipo)
 }
 html body #rp-mercado #mk-l{min-height:min(88px,18dvh);max-height:50dvh}
 html body #vt #vt-rows .vt-row,html body #rp-mercado #mk-l .mk-row,html body #kt-encanto .mk-row {
  display:flex;flex:none;align-items:center;min-height:62px;height:auto;gap:12px;padding:7px 10px;
- background:#37241a;box-shadow:var(--of-costura);border:2px solid #090b14;border-image:none
+ background:#1d1e29;box-shadow:var(--of-costura);border:2px solid #090b14;border-image:none
 }
-html body #vt #vt-rows .vt-row:nth-child(even),html body #rp-mercado #mk-l .mk-row:nth-child(even){background-color:#2e2018}
-html body #vt #vt-rows .vt-row:is(:hover,:focus-within),html body #rp-mercado #mk-l .mk-row:is(:hover,:focus-within){background:#52301c;box-shadow:var(--of-costura),inset 3px 0 #e4ac5e}
+html body #vt #vt-rows .vt-row:nth-child(even),html body #rp-mercado #mk-l .mk-row:nth-child(even){background-color:#191a24}
+html body #vt #vt-rows .vt-row:is(:hover,:focus-within),html body #rp-mercado #mk-l .mk-row:is(:hover,:focus-within){background:#272938;box-shadow:var(--of-costura),inset 3px 0 #e4ac5e}
 html body #vt #vt-rows .vt-row b,html body #rp-mercado .mk-txt b,html body #kt-encanto .mk-txt b {
  font:400 23px/1.02 var(--of-tipo);color:var(--of-papel);overflow-wrap:anywhere
 }
@@ -131,21 +137,21 @@ html body #vt .vt-row .rk-par button{
  display:flex;align-items:center;justify-content:center;
  width:108px;min-height:40px;padding:3px 6px 5px;letter-spacing:0;font-size:21px
 }
-html body #vt .vt-row .rk-par .vt-qty{font:400 17px/1 var(--of-tipo);padding-right:6px;border-right:2px solid #32180b42;margin:0 auto 0 1px}
+html body #vt .vt-row .rk-par .vt-qty{font:400 17px/1 var(--of-tipo);padding-right:6px;border-right:2px solid #14162142;margin:0 auto 0 1px}
 html body #vt .vt-row .rk-par .rk-moeda{margin:0 0 0 4px}
 html body #vt .vt-row .rk-par button:disabled .rk-moeda{filter:saturate(.15)}
-html body #vt #vt-rows .vt-catalogo{background:#383326;border-color:#0b1016}
+html body #vt #vt-rows .vt-catalogo{background:#212330;border-color:#0b1016}
 html body #vt #vt-rows .rp-item-icon{margin:6px;outline:2px solid #a97a40;outline-offset:4px;box-shadow:0 0 0 4px #110e17}
 html body #vt #vt-msg,html body #rp-mercado footer,html body #rp-mercado #mk-s{
  flex:none;padding:8px 6px 2px;font:400 17px/1.12 var(--of-tipo);color:#dfcdaa;
- margin:7px 0 0;border-top:2px solid #6c5147;text-align:center
+ margin:7px 0 0;border-top:2px solid #3f435b;text-align:center
 }
 html body #vt #vt-msg:empty{display:none}
 html body #rp-mercado #mk-s{color:var(--of-menta)}
 html body #rp-mercado nav button{min-width:0;white-space:normal}
 html body #rp-mercado input,html body #kt-encanto select {
  background:#121420;box-shadow:inset 2px 2px #080a12;
- border:2px solid #725643;border-image:none;padding:7px 10px;color:#fff3ce
+ border:2px solid #40445c;border-image:none;padding:7px 10px;color:#fff3ce
 }
 html body #rp-mercado input::placeholder{color:#afb1c2}
 html body #rp-mercado #mk-q{font:400 21px/1 var(--of-tipo);text-align:left}
@@ -217,22 +223,22 @@ html body #ol-guide #ol-dest button[aria-pressed=true] *{color:var(--of-ouro);te
 html body #ol-guide #ol-dest button{height:auto;padding:6px 8px 8px;text-align:center;line-height:1;overflow-wrap:anywhere}
 html body #ol-guide #ol-dest button small{font:400 16px/1.06 var(--of-tipo);color:var(--of-nevoa)}
 html body #ol-guide .ol-chat,html body #ol-guide #ol-rules,html body #ol-guide #ol-mobs{
- border:2px solid #090b13;border-image:none;background:#261912;box-shadow:var(--of-costura);margin:6px 0
+ border:2px solid #090b13;border-image:none;background:#12141e;box-shadow:var(--of-costura);margin:6px 0
 }
 html body #ol-guide .ol-chat{padding:6px 12px;min-height:0;gap:12px;background:linear-gradient(90deg,#253344,#171a27 55%)}
 html body #ol-guide #ol-face{width:72px;height:72px;object-fit:contain}
 html body #ol-guide #ol-words{margin:3px 0 0;color:#ebddc6;font:400 19px/1.08 var(--of-tipo)}
 html body #ol-guide #ol-rules{padding:7px 10px}
 html body #ol-guide #ol-rules button{padding:5px 10px 6px;min-height:32px}
-html body #ol-guide #ol-rules #ol-pvp[aria-pressed=true]{--meio:#943c40;--base:#702937;--luz:#df7364}
+html body #ol-guide #ol-rules #ol-pvp[aria-pressed=true]{--moldura:var(--of-rubro);--mp:var(--of-p-rubro)}
 html body #ol-guide #ol-odds{font:400 18px/1 var(--of-tipo);color:var(--of-menta)}
 html body #ol-guide #ol-region{margin:9px 0 4px}
 html body #ol-guide #ol-mobs{max-height:min(27dvh,208px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
 html body #ol-guide #ol-mobs li{display:grid;grid-template-columns:44px 1fr;align-items:center;
- padding:7px 6px 8px;background:#372619;box-shadow:none;border:0;font:400 19px/1.05 var(--of-tipo)}
+ padding:7px 6px 8px;background:#1c1e29;box-shadow:none;border:0;font:400 19px/1.05 var(--of-tipo)}
 html body #ol-guide #ol-mobs canvas{grid-row:1/3}
-html body #ol-guide #ol-mobs li small{grid-column:2;padding:0;margin:0;color:var(--of-nevoa);font:400 12px/1.35 system-ui,sans-serif!important;overflow-wrap:anywhere}
-html body #ol-guide footer{gap:5px;display:flex;flex-wrap:wrap;position:sticky;z-index:1;bottom:-10px;background:#1c130e;padding:6px 0 8px;margin:0}
+html body #ol-guide #ol-mobs li small{grid-column:2;padding:0;margin:0;color:var(--of-nevoa);font:400 15px/1.16 Jersey,monospace!important;letter-spacing:.2px;overflow-wrap:anywhere}
+html body #ol-guide footer{gap:5px;display:flex;flex-wrap:wrap;position:sticky;z-index:1;bottom:-10px;background:#0e0f16;padding:6px 0 8px;margin:0}
 html body #ol-guide footer button{flex:1;min-width:0;padding:4px 5px 7px;font:400 17px/1 var(--of-tipo)}
 html body #ol-guide footer #ol-travel{font-size:21px;white-space:normal;flex:auto;min-width:min(230px,100%);width:auto}
 /* Cartões das caçadas: miniatura do cenário em cima, nome e nível embaixo. Verde: do nível do herói; âmbar: acima; apagado: já passou. */
@@ -309,20 +315,19 @@ html body #kt #kt-catalog .kt-actions button,html body #kt #kt-gear :is(.rw-butt
 html body #kt #kt-catalog #kt-families button.kt-family{gap:2px}
 html body #kt #kt-catalog .kt-actions button{min-width:76px}
 html body #kt #kt-catalog .kt-actions button:disabled,html body #kt #kt-gear :is(#kt-primary,#kt-quick):disabled{
- --luz:#555d69;--meio:#323946;--base:#2b313e;--pe:#171d28;--letra:#bcc2ca
-}
+ --moldura:var(--of-apagado);--mp:var(--of-p-apagado);--letra:#8f8d99;}
 html body #kt #kt-catalog nav{align-items:stretch}
 html body #kt #kt-catalog button[aria-pressed=true]{
- --luz:#efa944;--meio:#b46e28;--base:#864419;--pe:#2a101b;--letra:#fff1b0;outline:2px solid #efb85d
+ --moldura:var(--of-ativa);--mp:var(--of-p-ativa);--letra:#fff0bc;outline:2px solid #efb85d
 }
 html body #kt #rp-animacoes{font:400 20px/1.1 var(--of-tipo);min-height:34px;width:100%}
 html body #kt #kt-catalog #kt-filters :is(input,select),html body #kt #rp-animacoes{
- border:1px solid #786655!important;background:#1c1613!important;color:#e1e4da!important;box-shadow:inset 2px 2px #080910;border-radius:0
+ border:1px solid #786655!important;background:#101118!important;color:#e1e4da!important;box-shadow:inset 2px 2px #080910;border-radius:0
 }
 html body #kt #kt-catalog #kt-filters input::placeholder{color:#bec9cd}
-html body #kt #kt-catalog .kt-row{background:#37241a;box-shadow:var(--of-costura)}
-html body #kt #kt-catalog .kt-row:nth-child(even){background:#2a1d16}
-html body #kt #kt-catalog .kt-row:is(:hover,:focus-within){background:#4a2c19}
+html body #kt #kt-catalog .kt-row{background:#1d1e29;box-shadow:var(--of-costura)}
+html body #kt #kt-catalog .kt-row:nth-child(even){background:#171820}
+html body #kt #kt-catalog .kt-row:is(:hover,:focus-within){background:#232532}
 html body #kt #kt-catalog .kt-copy strong{font:400 20px/1.03 var(--of-tipo);overflow-wrap:anywhere}
 html body #kt #kt-catalog .kt-copy small{color:#c2cbd0}
 @container(max-width:410px){
@@ -341,27 +346,19 @@ html body #kt #kt-catalog .kt-copy small{color:#c2cbd0}
 html body .shell>header.top{background:var(--of-placa);box-shadow:inset 0 -2px #a77d50,0 2px #0b0a13}
 html body .shell>header.top h1{font:400 26px/1 var(--of-tipo);letter-spacing:1px;color:var(--of-ouro);text-shadow:0 2px #0a0c16}
 html body .shell>header.top .status{color:var(--of-menta);text-shadow:0 1px #0d111b}
-html body .shell>header.top button.small,html body .shell>header.top #rp-move-settings{
- font:400 17px/1 var(--of-tipo)!important;letter-spacing:.2px;
- background:linear-gradient(#a4541b44 48%,#260c0566 50%),var(--of-veios)!important;color:var(--of-papel)!important;
- box-shadow:inset 2px 2px #b67b40,inset -2px -3px #371706!important;
- border:2px solid #0b0c14!important;border-image:none!important;border-radius:0!important;
- padding:3px 7px 5px;text-shadow:0 2px #0b0c14;min-height:33px
-}
-html body .shell>header.top #wf-open.small{background:linear-gradient(#a16127 49%,#7d3b0c 49%)!important;box-shadow:inset 2px 2px #ce805e,inset -2px -3px #3a111c!important}
 html body .shell>header.top :is(button.small,#rp-move-settings):hover{filter:brightness(1.18)}
 html body .shell>header.top :is(button.small,#rp-move-settings):active{filter:brightness(.88)}
 
 /* Crônicas de Elarion e HUD: acabamento, sem mudar as regras ou os controles. */
 /* Mapa grande (M): a mesma madeira das outras janelas. */
 html body #mapOverlay{background:#060716c7}
-html body #mapOverlay .world-card{box-sizing:border-box;border:12px solid transparent;border-image:var(--of-rim) 16/22px round;border-radius:0}
+html body #mapOverlay .world-card{box-sizing:border-box;border:12px solid transparent;border-image:var(--of-rim) 22/44px round;border-radius:0}
 html body #mapOverlay .world-head{padding:8px 12px}
-html body #mapOverlay .world-head h2{font:30px/1 Jersey,monospace;margin:0;color:var(--of-ouro);text-shadow:0 2px #0b0913}
+html body #mapOverlay .world-head h2{font:31px/1 Jacquard,Jersey,monospace;margin:0;color:var(--of-ouro);text-shadow:0 2px #0b0913}
 html body #mapOverlay .world-legend{font:17px/1.2 Jersey,monospace;color:var(--of-nevoa);margin:7px 2px}
 html body #mapOverlay .atlas-view{border:2px solid #0b0b12;outline:2px solid #725638;border-radius:0;margin:2px}
 html body #mapOverlay #closeMap{font:19px/1.1 Jersey,monospace;padding:6px 12px 8px}
-html body :is(#sl-room,.gd-win){box-sizing:border-box;max-width:96vw;max-height:94dvh;border:12px solid transparent;border-image:var(--of-rim) 16/22px round;border-radius:0;scrollbar-width:thin;scrollbar-color:#b48b56 #180f0b}
+html body :is(#sl-room,.gd-win){box-sizing:border-box;max-width:96vw;max-height:94dvh;border:12px solid transparent;border-image:var(--of-rim) 22/44px round;border-radius:0;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
 html body #sl-room{width:min(820px,96vw)}
 html body .gd-win{width:min(680px,96vw)}
 html body :is(#sl-room,.gd-win)::backdrop{background:#060716b8}
@@ -370,43 +367,35 @@ html body #sl-room>footer{position:static;border-bottom:0;border-top:2px solid #
 html body .gd-win>header b{font:28px/1 Jersey,monospace;color:var(--of-ouro);text-shadow:0 2px #0b0913}
 html body :is(#sl-room,.gd-win) button{font:18px/1.1 Jersey,monospace;min-height:35px;padding:6px 10px 8px;white-space:normal}
 html body :is(#sl-room #sl-close,.gd-win [data-fechar]){min-width:36px;padding:0 0 4px;display:grid;place-items:center;font-size:24px}
-html body .gd-win .gd-mal{--luz:#f18b6e;--meio:#af4d42;--base:#913735;--pe:#4e1c24}
-html body :is(#sl-room,.gd-win) :is(input,select){background:#1c1613;color:var(--of-papel);border:2px solid #786655;border-radius:0;box-shadow:inset 2px 2px #080910;font:17px/1.15 Jersey,monospace;max-width:100%}
+html body .gd-win .gd-mal{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;}
+html body :is(#sl-room,.gd-win) :is(input,select){background:#101118;color:var(--of-papel);border:2px solid #786655;border-radius:0;box-shadow:inset 2px 2px #080910;font:17px/1.15 Jersey,monospace;max-width:100%}
 html body #sl-room article{grid-template-columns:230px minmax(0,1fr)}
-html body #sl-list{background:#201610;border-right:2px solid #6c5147;padding:8px;gap:6px}
+html body #sl-list{background:#10111a;border-right:2px solid #3f435b;padding:8px;gap:6px}
 html body #sl-list button{min-height:66px;gap:9px;padding:5px 7px;font-size:17px}
 html body #sl-list button span,html body #sl-room .sl-loot span{min-width:0;overflow-wrap:anywhere}
 html body #sl-list button canvas{background:#111620;border:2px solid #4e5159;box-sizing:content-box}
 html body #sl-list button small{font:15px/1.1 Jersey,monospace;color:var(--of-menta);letter-spacing:0}
-html body #sl-detail{background:#170d07a6;height:clamp(380px,63dvh,552px);scrollbar-color:#b48b56 #180f0b}
+html body #sl-detail{background:#0a0b10a6;height:clamp(380px,63dvh,552px);scrollbar-color:#b48b56 #0b0c13}
 html body #sl-room h2{font:32px/1 Jersey,monospace;text-shadow:0 2px #0b0913}
 html body #sl-room #sl-detail>small{font:16px/1 Jersey,monospace;letter-spacing:1px}
 html body :is(#sl-room,.gd-win) h3{font:22px/1.15 Jersey,monospace;color:var(--of-ouro)}
-html body #sl-room #sl-janela{border:1px solid #725638;padding:7px 9px;background:#291d16}
-html body #sl-room .sl-loot,html body .gd-win .gd-linha{border:2px solid #090b14;border-radius:0;background:#38241a;box-shadow:var(--of-costura);padding:8px 10px;margin:4px 0;gap:10px}
-html body #sl-room .sl-loot:nth-child(even),html body .gd-win .gd-linha:nth-child(even){background:#281c14}
+html body #sl-room #sl-janela{border:1px solid #725638;padding:7px 9px;background:#161820}
+html body #sl-room .sl-loot,html body .gd-win .gd-linha{border:2px solid #090b14;border-radius:0;background:#1d1f2a;box-shadow:var(--of-costura);padding:8px 10px;margin:4px 0;gap:10px}
+html body #sl-room .sl-loot:nth-child(even),html body .gd-win .gd-linha:nth-child(even){background:#141520}
 html body #sl-room .sl-loot b,html body .gd-win .gd-linha b{font:20px/1 Jersey,monospace;color:var(--of-ouro);white-space:nowrap}
 html body .gd-win .gd-acoes{margin:4px 0 10px}
-html body .gd-win .gd-linha.eu{outline:1px solid #bd965d;outline-offset:-2px;background:#643614}
+html body .gd-win .gd-linha.eu{outline:1px solid #bd965d;outline-offset:-2px;background:#2a2d3d}
 html body .gd-win .gd-linha:has(>em){margin:0;min-height:44px}
 html body .gd-win .gd-linha>em{flex:none;min-width:36px;font:20px/1 Jersey,monospace;padding:5px 3px;background:#121622;color:#c7ccd5;border:1px solid #505a6b}
 html body .gd-win .gd-linha:nth-child(1)>em{background:#b88735;border-color:#f6d382;color:#fff5cf}
 html body .gd-win .gd-linha:nth-child(2)>em{background:#626e80;border-color:#c0c9d2;color:#fff}
 html body .gd-win .gd-linha:nth-child(3)>em{background:#805039;border-color:#cf996b;color:#fff0ce}
 
-html body.rp-moba.rp-hud-pc .rp-player .rp-avatar{border:4px solid #b99560;border-image:none;border-radius:50%;background:radial-gradient(circle,#344657,#0d121e 76%);box-shadow:0 0 0 2px #151019,0 0 0 5px #715335,inset 0 0 0 2px #17151b}
-html body.rp-moba.rp-hud-pc .rp-player .rp-avatar canvas{border-radius:50%}
-
-html body.rp-moba.rp-touch .rp-player .player-line b,html body.rp-moba .coins::before{background:var(--of-placa);border:2px solid #9c784b;border-image:none;padding:3px 8px}
-
-html body.rp-moba .coins>span{background:#191310;border:1px solid #575c69;border-image:none;padding:4px 5px}
-html body.rp-moba .coins>button,html body.rp-moba .coins>#rp-inv-toggle{padding:5px 7px 7px!important;font:16px/1 Jersey,monospace!important;min-height:0}
-html body.rp-moba .coins::before{top:-24px}
-html body.rp-moba.rp-hud-pc .rp-hud-acoes .rp-cons{background:#191310!important;border-radius:0!important;border-color:#746e64!important}
+html body.rp-moba.rp-hud-pc .rp-hud-acoes .rp-cons{background:#0e0f15!important;border-radius:0!important;border-color:#746e64!important}
 @media(max-width:620px){
  html body :is(#sl-room,.gd-win){border-width:8px;border-image-width:8px}
  html body #sl-room article{display:block}
- html body #sl-list{border-right:0;border-bottom:2px solid #6c5147}
+ html body #sl-list{border-right:0;border-bottom:2px solid #3f435b}
  html body #sl-list button{min-height:53px;gap:4px;font-size:15px;padding:3px}
  html body #sl-list button small{font-size:13px}
  html body #sl-list button canvas{width:34px;height:33px}
@@ -415,39 +404,38 @@ html body.rp-moba.rp-hud-pc .rp-hud-acoes .rp-cons{background:#191310!important;
  html body .gd-win .gd-linha>em{min-width:29px;font-size:18px}
  html body .gd-win .gd-acoes button{font-size:16px;padding:5px 6px 7px}
 }
-html body.rp-moba.rp-touch .coins>button{padding:3px 4px 5px!important;border-width:2px!important;min-height:24px}
-html body.rp-moba.rp-touch .coins>span{padding:2px 3px;border-width:1px}
-html body :is(#sl-room,.gd-win) [data-fechar]{--luz:#f18b6e;--meio:#af4d42;--base:#913735;--pe:#4e1c24}
-html body #sl-room #sl-solo:disabled{--luz:#505362;--meio:#353747;--base:#2f313f;--pe:#1c1d29;--letra:#a1a3b1;--let-sombra:#1e1a20}
+html body :is(#sl-room,.gd-win) [data-fechar]{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;}
+html body #sl-room #sl-solo:disabled{--moldura:var(--of-apagado);--mp:var(--of-p-apagado);--letra:#8f8d99;}
 html body .gd-win .gd-linha>em{font:700 14px/1.2 system-ui,sans-serif;text-align:center}
-html body.rp-moba:not(.rp-touch) #rp-pvp-hit{transform:translate(-185px,-32px)}
+
 
 /* Carvalho. Molduras e ações em comum com o inventário. */
 html body #rp-estilo{background:var(--of-chapa)}
-html body.rp-moba #rp-hunt.rw-attached{background:var(--of-chapa)!important;border:8px solid transparent!important;border-image:var(--of-rim) 16/16px round!important}
-html body #rp-hunt #rp-eco-panel{background:#22170f;border:1px solid #795232;padding:7px}
-html body #rp-hunt select{background:#211711;border-color:#966339}
-html body #rp-hunt .rw{border-color:#100a14;box-shadow:0 1px #56391e}
+html body.rp-moba #rp-hunt.rw-attached{background:var(--of-chapa)!important;border:10px solid transparent!important;border-image:var(--of-fina) 10/20px round!important}
+html body #rp-hunt #rp-eco-panel{background:#10111a;border:1px solid #795232;padding:7px}
+html body #rp-hunt select{background:#10121b;border-color:#966339}
+html body #rp-hunt .rw{border-color:#100a14;box-shadow:0 1px #292b3b}
 html body #rp-estilo :is(.tm,.al) button{font:14px/1 Jersey;letter-spacing:0;min-height:32px}
-html body #rp-estilo :is(.tm,.al) button[aria-pressed=true]{--meio:#ad6519;--base:#8d4716;--letra:#ffe6a3}
+html body #rp-estilo :is(.tm,.al) button[aria-pressed=true]{--moldura:var(--of-ativa);--mp:var(--of-p-ativa);--letra:#fff0bc}
 html body #rp-estilo header,html body #rp-hunt #rp-hunt-head{background:var(--of-placa);box-shadow:var(--of-costura)}
-html body #rp-estilo .op button:is([aria-pressed=true],.on){--meio:#aa6225;--base:#814019;}
+html body #rp-estilo .op button:is([aria-pressed=true],.on){--moldura:var(--of-ativa);--mp:var(--of-p-ativa)}
 html body #rp-estilo .op button:is([aria-pressed=true],.on) *{color:var(--of-ouro);text-shadow:0 1px #140b11}
-html body #rp-estilo header button,html body #rp-hunt #rp-hunt-close{--meio:#76342f;--base:#602524;--luz:#b76555;--pe:#30151a}
-html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto,#sl-room,.gd-win,#rp-estilo,#rp-hunt),html body #kt .rw-window,html body #rp-lobby .rp-lobby-window{
- border-image:var(--of-rim) 16/22px round;background-clip:border-box;background-color:#2b190e;image-rendering:pixelated
+html body #rp-estilo header button,html body #rp-hunt #rp-hunt-close{--moldura:var(--of-rubro);--mp:var(--of-p-rubro)}
+html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto,#sl-room,.gd-win),html body #kt #kt-gear,html body #mapOverlay .world-card,html body #rp-lobby .rp-lobby-window{
+ border:18px solid transparent;border-image:var(--of-rim) 22/44px round;background-clip:padding-box;background-color:#13141e;image-rendering:pixelated
+}
+html body :is(#rp-estilo,#rp-hunt),html body #kt .rw-window:not(#kt-gear){
+ border:10px solid transparent;border-image:var(--of-fina) 10/20px round;background-clip:padding-box;background-color:#13141e;image-rendering:pixelated
 }
 html body #kt .rw-window .rw-bar :is(.rw-min,.rw-x){
  min-width:25px;width:25px;height:25px;min-height:25px;padding:0 0 3px;font:21px/1 Jersey
 }
-html body #kt .rw-window .rw-bar .rw-x,html body #kt #kt-gear .rw-acts .rw-fora{
- --meio:#76342f;--base:#602524;--luz:#b76555;--pe:#30151a;
-}
-html body #kt #kt-gear .rw-acts .rw-fora[data-ok]{--meio:#b13422;--base:#982018;}
+html body #kt .rw-window .rw-bar .rw-x,html body #kt #kt-gear .rw-acts .rw-fora{--moldura:var(--of-rubro);--mp:var(--of-p-rubro)}
+html body #kt #kt-gear .rw-acts .rw-fora[data-ok]{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);filter:brightness(1.25)}
 html body :is(.gd-win,#sl-room)>header :is(h2,strong),html body #rp-lobby .rp-lobby-head h2,html body #kt .rw-window .rw-bar strong{
  font-family:Jacquard,Jersey,monospace;font-weight:400;color:var(--of-ouro)
 }
-html body #kt #kt-gear{border-width:15px;border-image-width:30px}
+
 html body #kt #kt-gear .rw-bar{container-type:inline-size;height:50px;min-height:0;gap:9px;padding:3px 9px 5px}
 html body #kt #kt-gear.rw-folded .rw-bar{height:28px;padding:0 4px}
 html body #kt #kt-gear .rw-bar strong{text-align:center;font-size:clamp(28px,10cqi,39px);text-shadow:2px 2px #100915,-1px -1px #100915}
@@ -459,15 +447,13 @@ html body #kt #kt-gear .rw-content{
 }
 #kt-gear .rw-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;border-bottom:2px solid #966339;flex:none}
 html body #kt #kt-gear .rw-tabs button{
- background:linear-gradient(#2e13096b,#130806a8),var(--of-veios);border:1px solid #815631;border-image:none;box-shadow:inset 0 2px #885832,inset 0 -3px #2a1007,0 0 0 1px #170b06;
+ background:none;border:2px solid transparent;border-image:var(--of-tecla) 7 fill/14px stretch;box-shadow:none;
  padding:6px 1px 9px;font:18px/1 Jersey;color:var(--of-nevoa);text-shadow:1px 2px #0c0a0b;min-height:38px
 }
-html body #kt #kt-gear .rw-tabs #kt-itens{
- background:linear-gradient(#e9821359,#a051100f),var(--of-veios);color:#fff4bf;box-shadow:inset 0 -3px #ffbd4e,inset 0 2px #ffcd6c;clip-path:polygon(0 20%,8px 0,calc(100% - 8px) 0,100% 20%,100% 100%,0 100%)
-}
+html body #kt #kt-gear .rw-tabs #kt-itens{border-image-source:var(--of-ativa);color:#fff0bc}
 html body #kt #kt-gear .rw-duo{grid-template-columns:minmax(0,.91fr) minmax(0,1fr);gap:10px;align-items:stretch}
 html body #kt #kt-gear .rw-duo section,html body #kt #kt-gear #kt-detail{
- padding:11px 10px;background:linear-gradient(#1a100cc7,#190f0cb0),var(--of-chapa);border:0;border-radius:0;box-shadow:inset 0 0 0 2px #150b06,inset 0 0 0 3px #926334,0 1px 0 1px #855331;flex:none
+ padding:11px 10px;background:#0c0b11c9;border:0;border-radius:0;box-shadow:inset 0 0 0 2px #07060a,inset 0 0 0 3px #6b4d28,inset 0 0 0 4px #14131b;flex:none
 }
 html body #kt #kt-gear .rw-duo h3{
  display:flex;align-items:center;justify-content:space-between;color:var(--of-ouro);font:26px/1 Jacquard,Jersey;margin:0 0 10px;border:none;text-shadow:1px 2px #0c080c;padding:0
@@ -478,7 +464,7 @@ html body #kt #kt-gear #kt-idle{
 }
 html body #kt :is(#kt-catalog,#kt-gear) button.rp-efeitos{
  flex:none;width:auto;min-height:23px;height:23px;padding:0 5px;color:#ffda95;background:var(--of-veios);border:1px solid #986637;
- font:16px/1 Jersey;white-space:nowrap;text-shadow:1px 1px #160b06;cursor:pointer
+ font:16px/1 Jersey;white-space:nowrap;text-shadow:1px 1px #090a0f;cursor:pointer
 }
 html body #kt .rw-window :is(#kt-idle,button.rp-efeitos){display:inline-flex;align-items:center;justify-content:center;gap:5px}
 #kt :is(#kt-idle,.rp-efeitos)::before{
@@ -510,16 +496,16 @@ html body #kt #kt-gear #kt-paper #kt-power{
 #kt #kt-attributes .rw-content{container-type:inline-size;overflow:auto;padding:10px;color:#eed8b4;font:18px/1.1 Jersey}
 #kt #kt-hero{color:#ffe1a1;font:21px/1 Jersey}
 #kt #kt-stats{display:block;line-height:1.1}
-#kt .pw-total,#kt .pw-nivel{padding:7px 9px;background:#1a0f0bcc;border-block:1px solid #976338}
+#kt .pw-total,#kt .pw-nivel{padding:7px 9px;background:#0c0d14cc;border-block:1px solid #976338}
 #kt .pw-total{display:flex;align-items:center;justify-content:space-between;font:25px/1 Jacquard,Jersey;color:#ffda95}
 #kt .pw-total strong{font:26px/1 Jersey;color:#ffdd81}
-#kt #kt-stats table{border-collapse:collapse;width:100%;margin:6px 0;font:inherit;background:#170e0a6b}
+#kt #kt-stats table{border-collapse:collapse;width:100%;margin:6px 0;font:inherit;background:#0b0c126b}
 #kt #kt-stats th span,#kt .pw-arredonda{font-size:15px;color:#d2b694}
 #kt .pw-arredonda{text-align:right}
 #kt #kt-stats :is(td,th){padding:5px 2px;text-align:right;font-weight:400;border-bottom:1px solid #72503680}
 #kt #kt-stats th:first-child{text-align:left}
 #kt #kt-stats thead{color:#e5b670}
-#kt #kt-stats tbody tr:nth-child(odd){background:#160c0970}
+#kt #kt-stats tbody tr:nth-child(odd){background:#0a0b1170}
 #kt #kt-stats td:nth-child(4){color:#fff5d6}
 /* Apenas o número do Poder total. Variações de atributo e diferenças mantêm seus sinais. */
 .pw-valor{display:inline-block;white-space:nowrap;color:#fff1cf}
@@ -552,7 +538,7 @@ html body #kt #kt-gear #kt-paper #kt-power{
 #kt .pw-extra summary{padding:3px 0;font-size:16px}
 #kt .pw-troca{font:17px/1.12 Jersey;padding:3px 0;color:#ffe1a4}
 #kt .pw-troca b:first-child{color:#ffe080}
-#kt .pw-deltas>div{display:grid;grid-template-columns:minmax(72px,1fr) auto minmax(52px,auto);gap:5px;padding:2px 4px;background:#140c09a6;font:16px/1.1 Jersey;color:#ffedcd}
+#kt .pw-deltas>div{display:grid;grid-template-columns:minmax(72px,1fr) auto minmax(52px,auto);gap:5px;padding:2px 4px;background:#090a0fa6;font:16px/1.1 Jersey;color:#ffedcd}
 #kt .pw-deltas b{text-align:right}
 #kt .pw-mais{color:#98e596}
 #kt .pw-menos{color:#ff9984}
@@ -565,8 +551,8 @@ html body #kt #kt-gear #kt-paper #kt-power{
 html body #kt #kt-gear #kt-paper .kt-slot{width:100%;min-width:0;aspect-ratio:1;gap:0;display:block}
 html body #kt #kt-gear #kt-paper .kt-slot .kt-art,html body #kt #kt-gear .rw-cargo .rw-cell{
  width:100%;max-width:none;min-width:0;min-height:0;height:auto;aspect-ratio:1;overflow:hidden;
- border:0!important;border-radius:0;background:var(--of-casa),linear-gradient(135deg,#251b17 38%,#2f231d 39% 49%,#231a16 50% 70%,#30221b 71%)!important;image-rendering:pixelated;
- box-shadow:0 1px #664127!important
+ border-radius:0;border:0 solid transparent!important;border-image:url(arte/entrada/ferro-casa.webp) 4 fill/8px stretch!important;background:none!important;image-rendering:pixelated;
+ box-shadow:none!important
 }
 html body #kt #kt-gear #kt-paper .rw-full .kt-art,html body #kt #kt-gear .rw-cargo button.rw-cell{
  background:#130e10!important;box-shadow:0 1px #674125!important
@@ -603,7 +589,7 @@ html body #kt #kt-gear .rw-detail:has(.rw-hint){min-height:74px}
 html body #kt #kt-gear .rw-copy :is(small,ul){font:16px/1.05 Jersey}
 html body #kt #kt-gear .rw-diff{display:flex;flex-wrap:wrap;gap:3px 9px}
 html body #kt #kt-gear .rw-copy small{overflow-wrap:anywhere}
-html body #kt #kt-gear .st-launch{background:linear-gradient(#28150888,#130d0bc4),var(--of-chapa);border:1px solid #956535;color:#f4d8a8;font:17px/1 Jersey;margin-top:auto;flex:none}
+html body #kt #kt-gear .st-launch{background:linear-gradient(#10111a88,#0a0b10c4),var(--of-chapa);border:1px solid #956535;color:#f4d8a8;font:17px/1 Jersey;margin-top:auto;flex:none}
 @container(max-width:414px){
  html body #kt #kt-gear .rw-duo{gap:6px}
  html body #kt #kt-gear .rw-duo section{padding:8px 6px}
@@ -627,8 +613,8 @@ html body #kt #kt-gear .st-launch{background:linear-gradient(#28150888,#130d0bc4
 /* Encaixes e glifos funcionam sem inserir novos alvos de clique. */
 html body #kt #kt-gear .rw-buttons button{border-image-width:14px!important;min-height:43px}
 html body #kt #kt-gear .rw-buttons button:disabled,html body #rp-lobby #rp-lobby-play:disabled,
-html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,.coins,#rp-estilo) button:disabled{
- --moldura:var(--of-tecla);filter:saturate(.18) brightness(.86);text-shadow:0 1px #100a08!important
+html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,#rp-estilo) button:disabled{
+ --moldura:var(--of-apagado);--mp:var(--of-p-apagado);--letra:#8f8d99;filter:none
 }
 #kt #kt-gear :where(.rw-tabs button,#kt-sell,#kt-forge,#kt-gold)::before{
  content:"";display:inline-block;width:22px;height:22px;border:0;border-radius:0;
@@ -642,10 +628,6 @@ html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,.coins
 #kt #kt-sell{--x:62.5%}
 #kt #kt-gold{--x:75%}
 #kt #kt-gear :is(.rw-picked,.rw-picked>.kt-art):not(.kt-slot){outline:2px solid #fff6dd;outline-offset:0}
-html body.rp-moba.rp-hud-pc .rp-player .rp-avatar{overflow:visible;border-color:transparent;box-shadow:none}
-html body.rp-moba.rp-hud-pc .rp-player .rp-avatar::after{
- content:"";position:absolute;inset:-9px;pointer-events:none;background:url(arte/entrada/aro.webp) center/contain no-repeat;image-rendering:pixelated
-}
 @container(max-width:415px){
  #kt #kt-gear .rw-tabs button::before{width:16px;height:16px;margin-right:3px}
  #kt #kt-gear :is(#kt-sell,#kt-forge)::before{width:18px;height:18px;margin-right:2px}
@@ -671,30 +653,28 @@ html body.rp-moba.rp-hud-pc .rp-player .rp-avatar::after{
 /* Botão IR PARA CASA (game.js → irParaCasa): no canto de cima, embaixo do nome do lugar, com as teclas do kit; escuro e com contagem enquanto o herói
    foi atacado há menos de 20 s. No celular deitado fica entre o painel e os botões Alvo e PvP; em tela baixa, à esquerda deles. */
 html body #rp-casa{
- --luz:#ffea8b;--meio:#ffdf77;--base:#ffb539;--pe:#894414;--letra:#321a0a;--moldura:var(--of-mel);
+ --moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;
  position:absolute;z-index:7;top:46px;right:14px;box-sizing:border-box;min-width:138px;min-height:36px;padding:4px 10px 6px;white-space:nowrap;cursor:pointer;
- font:400 19px/1 var(--of-tipo);letter-spacing:.35px;border:2px solid transparent;border-radius:0;border-image:var(--moldura) 8/11px stretch;
- background:linear-gradient(color-mix(in srgb,var(--meio) 72%,transparent) 0 46%,color-mix(in srgb,var(--base) 73%,transparent) 50%),var(--of-veios);color:var(--letra);
- box-shadow:inset 0 3px var(--luz),inset 0 -4px var(--pe),0 2px #100903;text-shadow:none;image-rendering:pixelated
+ font:400 19px/1 var(--of-tipo);letter-spacing:.35px;border:2px solid transparent;border-radius:0;border-image:var(--moldura) 7 fill/14px stretch;
+ background:none;color:var(--letra);
+ text-shadow:0 2px var(--let-sombra),1px 0 var(--let-sombra),-1px 0 var(--let-sombra);image-rendering:pixelated
 }
-html body #rp-casa.espera{--luz:#7a5234;--meio:#5a3a26;--base:#41281a;--pe:#24120a;--letra:#e6cfa8;--moldura:var(--of-tecla);cursor:default}
+html body #rp-casa.espera{cursor:default}
 html body #rp-casa[hidden]{display:none}
 html body #rp-casa:not(.espera):hover{filter:brightness(1.08)}
 html body.rp-touch #rp-casa{top:calc(var(--rp-coins-fim,150px) + 8px);right:8px;font-size:17px;min-width:118px}
 @media(orientation:landscape){html body.rp-touch #rp-casa{top:138px}}
 @media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-casa{right:114px}}
-/* Celular em pé: o aviso ocupa a coluna à esquerda do botão, sem passar por cima dele. */
-@media(orientation:portrait){html body.rp-touch .arena-panel:has(#rp-casa:not([hidden])) #notice{top:calc(var(--rp-coins-fim,150px) + 8px)!important;left:8px;right:134px;width:fit-content;margin:0 auto;transform:none}}
 /* Ofícios da casa (oficios.js): janela da forja, das jóias e da Encantadora; brilho na tela depois de uma melhoria. */
 html body #kt-encanto.of-janela{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
 html body #kt-encanto.of-janela .of-lista{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
 html body #kt-encanto .of-texto{font-size:13px;opacity:.86;margin:4px 0 8px}
 html body #kt-encanto .of-custo{display:block;color:#e9cf96}
 html body #kt-encanto .of-ressoa{color:#ffd75a}
-html body #kt-encanto .of-energia{display:block;height:6px;margin-top:4px;background:#2a1a10;border:1px solid #8a6a3a;image-rendering:pixelated}
+html body #kt-encanto .of-energia{display:block;height:6px;margin-top:4px;background:#13151f;border:1px solid #8a6a3a;image-rendering:pixelated}
 html body #kt-encanto .of-energia i{display:block;height:100%;width:var(--of-e);background:linear-gradient(90deg,#ff8a3d,#ffd75a)}
 html body #kt-encanto .of-linhas{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-html body #kt-encanto button.of-linha-b{font-size:12px;padding:2px 6px;min-height:0;background:#2a1a10}
+html body #kt-encanto button.of-linha-b{font-size:12px;padding:2px 6px;min-height:0;background:#13151f}
 html body #kt-encanto button.of-selada{outline:1px solid #ffd75a}
 html body .of-brilho{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;cursor:pointer;
  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--of-cor) 55%,transparent) 0,color-mix(in srgb,var(--of-cor) 18%,transparent) 28%,#0000 62%);
@@ -702,7 +682,7 @@ html body .of-brilho{position:fixed;inset:0;z-index:2147483000;display:grid;plac
 html body .of-brilho.of-falha{background:radial-gradient(circle,#4a4a4a66 0,#0000 55%)}
 html body .of-brilho.of-sai{animation:of-sai .6s ease-in both}
 html body .of-faiscas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
-html body .of-caixa{position:relative;text-align:center;color:#fff3d6;text-shadow:0 2px 0 #1a0c05,0 0 18px var(--of-cor);font-family:inherit;animation:of-salta .7s cubic-bezier(.2,1.6,.4,1) both}
+html body .of-caixa{position:relative;text-align:center;color:#fff3d6;text-shadow:0 2px 0 #0a0b11,0 0 18px var(--of-cor);font-family:inherit;animation:of-salta .7s cubic-bezier(.2,1.6,.4,1) both}
 html body .of-caixa .of-tipo{display:block;font-size:16px;letter-spacing:2px;text-transform:uppercase;color:var(--of-cor)}
 html body .of-caixa .of-titulo{display:block;font-size:clamp(26px,5vw,46px);line-height:1.1}
 html body .of-caixa .of-linha{display:block;font-size:18px;margin-top:6px}

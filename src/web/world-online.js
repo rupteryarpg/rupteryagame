@@ -469,7 +469,7 @@ cv.addEventListener('pointerdown',e=>{if(!online||paused||Frontier.town(p)&&Fron
 // Clique duplo num jogador: menu com as ações de party.
 let lastTap={id:null,t:0};
 const peerMenu=document.createElement('div');peerMenu.id='rp-peer-menu';peerMenu.hidden=true;peerMenu.setAttribute('role','menu');document.body.append(peerMenu);
-{const st=document.createElement('style');st.textContent='#rp-peer-menu{position:fixed;z-index:100000;min-width:168px;padding:5px;display:grid;gap:4px;background:linear-gradient(#1b2621f7,#101714f7);border:1px solid #a68956;border-radius:4px;box-shadow:0 6px 16px #000a;color:#efe2c2;font:600 12px/1.2 system-ui}#rp-peer-menu[hidden]{display:none}#rp-peer-menu b{padding:3px 6px 5px;border-bottom:1px solid #5d5136;color:#fff3d4;font-size:12px;white-space:nowrap}#rp-peer-menu button{all:unset;box-sizing:border-box;width:100%;padding:8px 9px;border-radius:3px;cursor:pointer;color:#efe2c2;font:600 12px/1.2 system-ui}#rp-peer-menu button:hover,#rp-peer-menu button:focus-visible{background:#33463a;color:#fff}#rp-peer-menu span{padding:6px 9px;color:#a9a48d;font-weight:500}';document.head.append(st)}
+{const st=document.createElement('style');st.textContent='#rp-peer-menu{position:fixed;z-index:100000;min-width:168px;padding:5px;display:grid;gap:4px;background:linear-gradient(#171821f7,#0e0f14f7);border:1px solid #a68956;border-radius:4px;box-shadow:0 6px 16px #000a;color:#efe2c2;font:600 12px/1.2 system-ui}#rp-peer-menu[hidden]{display:none}#rp-peer-menu b{padding:3px 6px 5px;border-bottom:1px solid #34374b;color:#fff3d4;font-size:12px;white-space:nowrap}#rp-peer-menu button{all:unset;box-sizing:border-box;width:100%;padding:8px 9px;border-radius:3px;cursor:pointer;color:#efe2c2;font:600 12px/1.2 system-ui}#rp-peer-menu button:hover,#rp-peer-menu button:focus-visible{background:#2c2e3c;color:#fff}#rp-peer-menu span{padding:6px 9px;color:#a9a48d;font-weight:500}';document.head.append(st)}
 function peerMenuOpen(v,e){
  const mine=!!partyState?.party_id,leader=mine&&partyState.leader===self?.id,member=!!v&&isPartyMember(v.id),rows=[];
  if(v&&!member)rows.push(!mine||leader?['Convidar para a party',()=>partyRequest('invite',{target:v.id})]:['Só o líder da party convida']);
@@ -487,7 +487,7 @@ window.addEventListener('keydown',e=>{if(e.key==='Escape')peerMenu.hidden=true})
 window.addEventListener('keydown',e=>{if(!online||paused||/INPUT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key.toLowerCase()==='v'){e.preventDefault();hit()}},true);
 
 // Party: authenticated server-side membership, invitations and leader controls.
-const partyStyle=document.createElement('style');partyStyle.textContent='#rp-party{margin-top:8px;padding:7px;border:1px solid #957b50;background:#1b2621;color:#ebd7ae;font-size:11px}#rp-party-members{display:grid;gap:4px;margin:4px 0}#rp-party-status,#rp-party-invite,#rp-party-out{margin:4px 0;line-height:1.4}.rp-party-member{display:flex;align-items:center;justify-content:space-between;gap:6px}.rp-party-member span{overflow-wrap:anywhere}#rp-party button{min-height:29px;margin:2px;border:1px solid #856c42;background:#2b372d;color:#eedbb6}#rp-party-invite span{display:block;color:#f6cf83}#rp-party-invite:empty,#rp-party-out:empty{display:none}';
+const partyStyle=document.createElement('style');partyStyle.textContent='#rp-party{margin-top:8px;padding:7px;border:1px solid #957b50;background:#171821;color:#ebd7ae;font-size:11px}#rp-party-members{display:grid;gap:4px;margin:4px 0}#rp-party-status,#rp-party-invite,#rp-party-out{margin:4px 0;line-height:1.4}.rp-party-member{display:flex;align-items:center;justify-content:space-between;gap:6px}.rp-party-member span{overflow-wrap:anywhere}#rp-party button{min-height:29px;margin:2px;border:1px solid #856c42;background:#25262f;color:#eedbb6}#rp-party-invite span{display:block;color:#f6cf83}#rp-party-invite:empty,#rp-party-out:empty{display:none}';
 document.head.append(partyStyle);
 const partyBox=document.createElement('section');partyBox.id='rp-party';partyBox.innerHTML='<b>Party (4 jogadores)</b><div id="rp-party-status"></div><div id="rp-party-members"></div><div id="rp-party-invite"></div><div id="rp-party-out"></div><button id="rp-party-send" type="button">Convidar alvo</button><button id="rp-party-leave" type="button">Sair da party</button>';
 $id('rp-connected').append(partyBox);
@@ -583,12 +583,12 @@ function drawPeer({v,now}){
 }
 const oldRender=render;render=function(){
  oldRender();if(!online||!p||!peers.size)return;
- ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);ctx.textAlign='center';ctx.font='bold 9px monospace';
+ ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);ctx.textAlign='center';ctx.font='12px Jersey,monospace';
  for(const v of peers.values()){
   if(!inView(v.rx-48,v.ry-80,96,100))continue;
   const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),gvg=window.RPGvg?.active()&&v.lado,color=gvg?(v.lado===RPGvg.lado()?PARTY_NAME:'#ff8a7a'):ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
   ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick,x,y-51);ctx.fillStyle=color;ctx.fillText(v.nick,x,y-51);
-  window.rpTagGuilda?.(ctx,v.guilda,v.cargo,x,y-62);ctx.font='bold 9px monospace';
+  window.rpTagGuilda?.(ctx,v.guilda,v.cargo,x,y-62);ctx.font='12px Jersey,monospace';
   ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46,34*Math.max(0,Math.min(100,vida))/100,3);
  }
  ctx.restore()

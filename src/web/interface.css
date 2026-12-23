@@ -1,0 +1,373 @@
+/* HUD de ferro e ouro (pedido do dono em 23/12/2026: MU Online e Path of Exile em pixel art). Último estilo da página: manda na aparência do HUD.
+   --px é o tamanho de 1 pixel de arte na tela. As medidas da doca vêm de arte/ui/ferro.py (ferro.json): globos em 56 e 399,46 · casas em 94, 131,
+   177, 214, 251, 288 e 325 · canal da experiência em 94,41 (268 × 7). Quem põe os globos e a barra do chefe é interface.js. */
+:root{--px:2px;--if-letra:#f4e4bd;--if-ouro:#ffd98a;--if-sombra:0 1px #06050a,1px 0 #06050a,-1px 0 #06050a,0 -1px #06050a,0 2px #06050a}
+@media(max-width:1010px),(max-height:610px){:root{--px:1.5px}}
+
+/* ───────── Globos ───────── */
+.rp-globo{position:absolute;width:calc(54*var(--px));height:calc(54*var(--px));z-index:0;pointer-events:none;display:grid;place-content:center;text-align:center;border-radius:50%;isolation:isolate}
+.rp-globo canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+.rp-globo b,.rp-globo small{display:block;font:400 calc(12*var(--px))/1 Jersey,monospace;color:#fff6e4;text-shadow:var(--if-sombra);font-variant-numeric:tabular-nums}
+.rp-globo small{font-size:calc(8*var(--px));color:#e9d9c4;margin-top:calc(1*var(--px))}
+.rp-globo-mana small{color:#cfe4ff}
+.rp-globo:is([data-casas="6"],[data-casas="7"]) b{font-size:calc(9.5*var(--px))}
+.rp-globo.rp-pouco b{animation:if-pouco .7s steps(2) infinite}
+@keyframes if-pouco{50%{color:#ff9a86}}
+
+/* ───────── Doca do computador ───────── */
+html body.rp-hud-pc .rp-hud-acoes{display:block;width:calc(456*var(--px));height:calc(90*var(--px));left:50%;bottom:0;padding:0;pointer-events:none;--lado:calc(36*var(--px))}
+html body.rp-hud-pc .rp-hud-acoes::before{inset:0;z-index:1;border:0;background:url(arte/entrada/ferro-doca.webp) 0 0/100% 100% no-repeat;pointer-events:none;image-rendering:pixelated}
+html body.rp-hud-pc .rp-hud-acoes :is(#skills,#rp-consumiveis,.rp-globo){pointer-events:auto}
+html body.rp-hud-pc .rp-globo{top:calc(19*var(--px))}
+html body.rp-hud-pc .rp-globo-vida{left:calc(29*var(--px))}
+html body.rp-hud-pc .rp-globo-mana{left:calc(372*var(--px))}
+html body.rp-hud-pc .rp-hud-acoes :is(.xp,.xp-label){position:absolute;left:calc(94*var(--px));top:calc(41*var(--px));width:calc(268*var(--px));height:calc(7*var(--px));margin:0;border:0;box-shadow:none;z-index:2}
+html body.rp-hud-pc .rp-hud-acoes .xp{background:#0b090e;overflow:hidden}
+html body.rp-hud-pc .rp-hud-acoes .xp i{display:block;height:100%;background:linear-gradient(#ffeaa2 0 14%,#efb63f 14% 43%,#c07a1e 43% 71%,#7c4312 71%)}
+html body.rp-hud-pc .rp-hud-acoes .xp::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 2px),#07060acc calc(10% - 2px) 10%)}
+html body.rp-hud-pc .rp-hud-acoes .xp-label{color:#fff5d2;font:15px/14px Jersey,monospace;text-shadow:var(--if-sombra);line-height:calc(7*var(--px))}
+html body.rp-hud-pc .rp-hud-acoes #skills{position:absolute;left:calc(177*var(--px));top:calc(51*var(--px));display:flex!important;align-items:flex-start!important;height:var(--lado)!important;gap:calc(1*var(--px));padding:0;margin:0;z-index:2;background:none}
+html body.rp-hud-pc .rp-hud-acoes #skills::before,html body.rp-hud-pc .rp-hud-acoes #skills::after{content:none}
+html body.rp-hud-pc .rp-hud-acoes #rp-consumiveis{position:absolute;left:calc(94*var(--px));top:calc(51*var(--px));display:flex;gap:calc(1*var(--px));padding:0;border:0;z-index:2}
+html body.rp-hud-pc .rp-hud-acoes .skill{position:relative;width:var(--lado)!important;height:var(--lado)!important;min-width:0;padding:0!important;border:calc(2*var(--px)) solid transparent!important;box-shadow:none!important;background:#0c0a10 padding-box!important;overflow:visible;cursor:pointer}
+html body.rp-hud-pc .rp-hud-acoes .skill .rp-glyph{position:absolute;inset:0;width:100%!important;height:100%!important;margin:0;border:0;border-radius:0;image-rendering:pixelated}
+html body.rp-hud-pc .rp-hud-acoes .skill:hover:not([aria-disabled=true])::before{content:"";position:absolute;inset:0;z-index:3;box-shadow:inset 0 0 0 calc(1*var(--px)) #ffe9a8;pointer-events:none}
+html body.rp-hud-pc .rp-hud-acoes .skill:active .rp-glyph{filter:brightness(.8)}
+html body.rp-hud-pc .rp-hud-acoes .skill .cool{inset:0;font:calc(14*var(--px))/1 Jersey,monospace;color:#fff;text-shadow:var(--if-sombra);z-index:4}
+html body.rp-hud-pc .rp-hud-acoes .skill.rp-no-mana .rp-glyph{filter:grayscale(.7) brightness(.6) sepia(.4) hue-rotate(170deg)}
+html body.rp-hud-pc .rp-hud-acoes .skill .key{left:calc(-1*var(--px));right:auto;top:auto;bottom:calc(-1*var(--px));transform:none;min-width:calc(9*var(--px));height:auto;padding:0 4px 1px;background:none;border:4px solid transparent;border-image:url(arte/entrada/ferro-etiqueta.webp) 4 fill/4px stretch;font:15px/11px Jersey,monospace;color:#ffe7ad;text-shadow:0 1px #06050a;z-index:5;box-shadow:none;border-radius:0}
+html body.rp-hud-pc .rp-hud-acoes .rp-mana-cost{left:auto;right:1px;top:0;bottom:auto;width:auto;height:auto;min-width:0;padding:0;background:none;border:0;box-shadow:none;font:16px/14px Jersey,monospace;color:#a9d6ff;text-shadow:var(--if-sombra);z-index:5}
+html body.rp-hud-pc .rp-hud-acoes .skill .rp-cadeado{inset:0;border-radius:0;background:#08070cc7;font:400 calc(9*var(--px))/1 Jersey,monospace;color:#cfc6b2;text-shadow:var(--if-sombra);z-index:4}
+html body.rp-hud-pc .rp-hud-acoes .rp-trancada .rp-glyph{filter:grayscale(.85) brightness(.75)}
+html body.rp-hud-pc .rp-hud-acoes .rp-trancada .rp-mana-cost{display:none}
+html body.rp-hud-pc .rp-hud-acoes .skill .rp-mais{top:0;left:0;width:20px;height:18px;z-index:6}
+html body.rp-moba.rp-hud-pc .rp-hud-acoes .rp-cons{background:#0c0a10 padding-box!important}
+html body.rp-hud-pc .rp-cons .rp-cons-art{position:absolute;inset:0;border-radius:0;width:100%;height:100%;background:radial-gradient(circle at 50% 60%,#33263a,#120e17 74%)}
+html body.rp-hud-pc .rp-cons .rp-cons-art>*{transform:scale(calc(var(--px)/1px))}
+html body.rp-hud-pc .rp-cons canvas.rp-cons-icon{border-radius:0;transform:scale(calc(var(--px)/1px))}
+html body.rp-hud-pc .rp-cons-n{right:1px;top:auto;bottom:-1px;min-width:0;padding:0;border:0;background:none;border-radius:0;font:20px/18px Jersey,monospace;color:#fff;text-shadow:var(--if-sombra)}
+html body.rp-hud-pc .rp-cons-troca{left:auto;right:0;top:0;width:18px;height:16px;border:0;border-radius:0;background:#0b090ea8;color:#ffd98a;font-size:11px}
+@supports not (width:calc(1px*(2px/1px))){html body.rp-hud-pc .rp-cons .rp-cons-art>*,html body.rp-hud-pc .rp-cons canvas.rp-cons-icon{transform:scale(2)}}
+
+/* ───────── Retrato e nome (computador) ───────── */
+html body.rp-moba.rp-hud-pc .rp-player{display:grid;grid-template-columns:88px auto;grid-template-rows:1fr;align-items:center;gap:0;top:8px;left:8px;width:auto;min-width:206px;max-width:270px;height:88px;padding:0;background:none;border:0;box-shadow:none}
+html body.rp-moba.rp-hud-pc .rp-player::before{content:"";position:absolute;inset:18px 0 18px 46px;z-index:-1;border:10px solid transparent;border-image:url(arte/entrada/ferro-fina.webp) 10 fill/20px stretch;background:var(--of-chapa) padding-box;background-color:#13141e}
+html body.rp-moba.rp-hud-pc .rp-player .meter{display:none!important}
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar{grid-area:1/1;position:relative;width:88px;height:88px;border:0;border-radius:0;box-shadow:none;background:radial-gradient(circle,#3a4258 0 20px,#12131c 29px,#0000 30px);overflow:visible;padding:0;display:grid;place-items:center}
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar canvas{width:58px;height:58px;border-radius:50%;image-rendering:pixelated}
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar::after{content:"";position:absolute;inset:0;background:url(arte/entrada/ferro-retrato.webp) 0 0/88px 88px no-repeat;image-rendering:pixelated;pointer-events:none}
+html body.rp-moba.rp-hud-pc .rp-player .rp-avatar .rp-lvl{right:-2px;bottom:4px;min-width:28px;height:auto;padding:0 3px 1px;line-height:16px;background:none;border:5px solid transparent;border-image:url(arte/entrada/ferro-etiqueta.webp) 5 fill/5px stretch;border-radius:0;box-shadow:none;font:18px/14px Jersey,monospace;color:#ffe7ad!important;text-shadow:0 1px #06050a;z-index:3}
+html body.rp-moba.rp-hud-pc .rp-player .player-line{grid-area:1/2;display:block;min-height:0;padding:0 18px 2px 2px;text-align:left}
+html body.rp-moba.rp-hud-pc .rp-player .player-line b{display:block;font:400 24px/22px Jersey,monospace!important;color:var(--if-letra);text-shadow:var(--if-sombra);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border:0;background:none;padding:0}
+
+/* ───────── Painel de ações: ouro, abates e quatro botões com ícone ───────── */
+html body.rp-moba .coins{background:var(--of-chapa) padding-box;background-color:#13141e;border:10px solid transparent;border-image:url(arte/entrada/ferro-fina.webp) 10/20px round;border-radius:0;box-shadow:none;image-rendering:pixelated;padding:0}
+html body.rp-moba .coins::before{content:none}
+html body.rp-moba .coins>span{display:flex;align-items:center;gap:5px;background:none;border:0;padding:0 2px;font:17px/18px Jersey,monospace;color:#c9bd9f;text-shadow:var(--if-sombra);font-size:0}
+html body.rp-moba .coins>span strong{font:400 20px/18px Jersey,monospace;color:var(--if-ouro);text-shadow:var(--if-sombra);font-variant-numeric:tabular-nums}
+html body.rp-moba .coins>span .rk-moeda:not(#rp-nada),html body.rp-moba .coins>span:nth-of-type(2)::before{content:"";flex:none;width:16px;height:16px;margin:0;background:url(arte/entrada/ferro-icones.webp) calc(-16px*20) 0/auto 16px;image-rendering:pixelated}
+html body.rp-moba .coins>span:nth-of-type(2)::before{background-position-x:calc(-16px*18)}
+html body.rp-moba .coins>span:nth-of-type(3){display:none!important}
+html body.rp-moba:not(.rp-touch) .coins{--bt:38px;right:4px;bottom:4px;width:auto;max-width:none;display:grid!important;grid-template-columns:repeat(4,var(--bt));gap:4px 3px;justify-content:center;border-width:9px}
+@media(max-width:1240px){html body.rp-moba:not(.rp-touch) .coins{--bt:34px;border-width:7px;gap:3px 2px}}
+html body.rp-moba:not(.rp-touch) .coins>span:nth-of-type(1){grid-column:1/4}
+html body.rp-moba:not(.rp-touch) .coins>span:nth-of-type(2){grid-column:4;justify-content:flex-end}
+/* Botão com ícone: a chapa é a mesma dos outros; o texto continua no botão para leitor de tela e dica do mouse. */
+.rp-ico{--i:0}
+.rp-ico[data-icone=auto]{--i:1}.rp-ico[data-icone=estilo]{--i:2}.rp-ico[data-icone=analise]{--i:3}.rp-ico[data-icone=mapa]{--i:4}.rp-ico[data-icone=hunt]{--i:5}.rp-ico[data-icone=chefes]{--i:6}.rp-ico[data-icone=guilda]{--i:7}
+.rp-ico[data-icone=ranking]{--i:8}.rp-ico[data-icone=gvg]{--i:9}.rp-ico[data-icone=lobby]{--i:10}.rp-ico[data-icone=online]{--i:11}.rp-ico[data-icone=interface]{--i:12}.rp-ico[data-icone=som]{--i:13}.rp-ico[data-icone=tela]{--i:14}
+.rp-ico[data-icone=bug]{--i:15}.rp-ico[data-icone=mov]{--i:16}.rp-ico[data-icone=alvo]{--i:17}.rp-ico[data-icone=pvp]{--i:18}.rp-ico[data-icone=menu]{--i:21}.rp-ico[data-icone=treino]{--i:23}
+html body.rp-moba :is(.coins>button,.mobile-pad>button).rp-ico:not(#rp-nada){position:relative!important;width:var(--bt,40px)!important;height:var(--bt,40px)!important;min-width:0!important;min-height:0!important;padding:0!important;margin:0!important;font-size:0!important;line-height:0!important;transform:none!important;border:2px solid transparent!important;border-image:var(--of-tecla) 7 fill/14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;image-rendering:pixelated;cursor:pointer}
+html body.rp-moba :is(.coins>button,.mobile-pad>button).rp-ico:not(#rp-nada)::before{content:"";position:absolute;left:50%;top:50%;width:32px;height:32px;margin:-17px 0 0 -16px;background:url(arte/entrada/ferro-icones.webp) calc(var(--i)*-32px) 0/auto 32px;image-rendering:pixelated;pointer-events:none}
+html body.rp-moba:not(.rp-touch) .coins>button.rp-ico[data-tecla]:not([data-tecla=""])::after{content:attr(data-tecla);position:absolute;right:3px;bottom:2px;font:400 15px/12px Jersey,monospace;color:#ffe7ad;text-shadow:var(--if-sombra)}
+html body.rp-moba .coins>button.rp-ico:not(#rp-nada):is(.on,[aria-pressed=true],[aria-expanded=true]){border-image-source:var(--of-ativa)!important;filter:drop-shadow(0 0 4px #ffb84a)}
+html body.rp-moba .coins>#rp-farm-toggle.rp-ico.on:not(#rp-nada){border-image-source:var(--of-verde)!important;filter:drop-shadow(0 0 5px #6fdc7a)}
+html body.rp-moba :is(.coins>button,.mobile-pad>button).rp-ico:not(#rp-nada):hover{filter:brightness(1.18)}
+html body.rp-moba :is(.coins>button,.mobile-pad>button).rp-ico:not(#rp-nada):active{filter:brightness(.85)}
+html body.rp-moba .coins>#rp-inv-toggle.rp-ico:not(#rp-nada){background:none!important;color:#0000!important;font-size:0!important;border-image:var(--of-tecla) 7 fill/14px stretch!important;box-shadow:none!important;padding:0!important}
+html body.rp-moba .coins>#rp-inv-toggle.rp-ico[aria-expanded=true]:not(#rp-nada){border-image-source:var(--of-ativa)!important}
+html body.rp-moba .mobile-pad>#rp-pvp-hit.rp-ico:not(#rp-nada){border-image-source:var(--of-rubro)!important}
+html body.rp-moba:not(.rp-touch) .mobile-pad{--bt:38px;position:absolute;right:4px;bottom:88px;left:auto;top:auto;width:auto;height:auto;padding:0;background:none;border:0;box-shadow:none}
+
+/* ───────── Barra do topo ───────── */
+html body .shell>header.top{background:var(--of-veios);border:0;border-bottom:2px solid #c68c30;box-shadow:inset 0 2px #545a6e,inset 0 -2px #07060a,0 2px #3a1f0f,0 4px #07060a;image-rendering:pixelated}
+html body .shell>header.top h1{font:400 28px/1 Jersey,monospace;letter-spacing:2px;color:#fbdd84;text-shadow:var(--if-sombra),0 3px #663a16}
+html body .shell>header.top .crest{background:none;border:0;box-shadow:none;width:34px;height:34px;transform:none}
+html body .shell>header.top .crest>*{display:none}
+html body .shell>header.top .crest::before{content:"";display:block;width:32px;height:32px;background:url(arte/entrada/ferro-icones.webp) calc(-32px*7) 0/auto 32px;image-rendering:pixelated;transform:none}
+html body .shell>header.top .topright{gap:3px;align-items:center}
+html body .shell>header.top .topright :is(button.small,#rp-move-settings){position:relative;font:400 18px/1 Jersey,monospace!important;letter-spacing:.3px;min-height:36px;height:36px;padding:0 10px 3px!important;margin:0;border:2px solid transparent!important;border-image:var(--of-tecla) 7 fill/14px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--if-letra)!important;text-shadow:var(--if-sombra);image-rendering:pixelated;white-space:nowrap}
+html body .shell>header.top .topright #wf-open.small{border-image-source:var(--of-mel)!important;color:#fff6d6!important;background:none!important}
+html body .shell>header.top .topright .rp-ico::before{content:"";flex:none;display:inline-block;vertical-align:middle;width:32px;height:32px;margin:-6px 1px -3px -7px;background:url(arte/entrada/ferro-icones.webp) calc(var(--i)*-32px) 0/auto 32px;image-rendering:pixelated}
+html body .shell>header.top .topright :is(.rp-ico.rp-so,#rp-nada){font-size:0!important;width:40px;padding:0!important}
+html body .shell>header.top .topright :is(.rp-ico.rp-so,#rp-nada)::before{position:absolute;left:50%;top:50%;margin:-17px 0 0 -16px}
+html body .shell>header.top .topright [hidden]{display:none!important}
+html body .shell>header.top .topright :is(button.small,#rp-move-settings):hover{filter:brightness(1.2)}
+html body .shell>header.top .topright :is(button.small,#rp-move-settings):active{filter:brightness(.85)}
+html body .shell>header.top .status{color:#a4d298;font:400 16px/1 Jersey,monospace;text-shadow:var(--if-sombra)}
+@media(max-width:1240px){html body:not(.rp-touch) .shell>header.top .topright .rp-ico:not(.rp-so)::before{display:none}}
+
+/* ───────── Barra do chefe ───────── */
+#rp-chefe{position:absolute;z-index:7;left:50%;top:2px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));height:64px;pointer-events:none;border:0 solid transparent;border-width:0 88px;border-image:url(arte/entrada/ferro-chefe.webp) 0 44 fill/0 88px stretch;image-rendering:pixelated;box-sizing:border-box}
+#rp-chefe[hidden]{display:none}
+.rp-chefe-vida{position:absolute;left:-28px;right:-28px;top:16px;height:16px;background:#0f0a10;overflow:hidden}
+.rp-chefe-vida i{position:absolute;left:0;top:0;bottom:0;width:100%}
+.rp-chefe-vida .rastro{background:#ffd7a8}
+.rp-chefe-vida .cheia{background:linear-gradient(#ff8a62 0 13%,#e03a2c 13% 50%,#a5141f 50% 82%,#5c0912 82%)}
+.rp-furia .rp-chefe-vida .cheia{background:linear-gradient(#ffd27a 0 13%,#f0741c 13% 50%,#b8330f 50% 82%,#641208 82%)}
+.rp-eco .rp-chefe-vida .cheia{background:linear-gradient(#c3ecff 0 13%,#3f9bf2 13% 50%,#1f63d6 50% 82%,#0c1a5c 82%)}
+#rp-chefe :is(b,em){position:absolute;top:14px;font:400 18px/18px Jersey,monospace;font-style:normal;text-shadow:var(--if-sombra);white-space:nowrap;z-index:1}
+#rp-chefe b{left:-20px;color:#ffe3a0;letter-spacing:.4px}
+#rp-chefe em{right:-20px;color:#fff4e2;font-variant-numeric:tabular-nums}
+#rp-chefe small{position:absolute;left:-88px;right:-88px;top:40px;text-align:center;font:400 19px/1 Jersey,monospace;color:#ffb48a;text-shadow:var(--if-sombra)}
+html body.rp-com-chefe #target{display:none!important}
+html body.rp-com-chefe #view #notice{top:70px!important;bottom:auto!important}
+html body .rp-hud-pc #target,html body.rp-hud-pc #target{border:10px solid transparent;border-image:url(arte/entrada/ferro-fina.webp) 10/20px round;background:var(--of-chapa) padding-box;background-color:#13141e;font:400 19px/1 Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);padding:2px 8px 4px}
+html body.rp-hud-pc .target-bar{height:10px;border:2px solid #07060a;box-shadow:0 0 0 1px #7a4c26;background:#0f0a10;border-radius:0;margin-top:4px}
+html body.rp-hud-pc #targetHp{height:100%;background:linear-gradient(#ff8a62 0 17%,#e03a2c 17% 60%,#8e131b 60%)}
+
+/* ───────── Celular ───────── */
+html body.rp-moba.rp-touch .rp-player{--px:1px;display:block;width:150px!important;height:112px;padding:0!important;margin:0;background:none!important;border:0!important;border-image:none!important;box-shadow:none!important;top:4px;left:4px}
+html body.rp-moba.rp-touch .rp-player::before{content:"";position:absolute;left:0;top:0;width:148px;height:76px;z-index:1;pointer-events:none;background:url(arte/entrada/ferro-aro-vida.webp) 0 0/76px 76px no-repeat,url(arte/entrada/ferro-aro-mana.webp) 72px 0/76px 76px no-repeat;image-rendering:pixelated}
+html body.rp-moba.rp-touch .rp-globo{top:11px}
+html body.rp-moba.rp-touch .rp-globo-vida{left:11px}
+html body.rp-moba.rp-touch .rp-globo-mana{left:83px}
+html body.rp-moba.rp-touch .rp-globo b{font-size:17px}
+html body.rp-moba.rp-touch .rp-globo small{font-size:12px;margin-top:0}
+html body.rp-moba.rp-touch .rp-globo:is([data-casas="6"],[data-casas="7"]) b{font-size:14px}
+html body.rp-moba.rp-touch .rp-player :is(.meter,.rp-avatar){display:none!important}
+html body.rp-moba.rp-touch .rp-player .player-line{position:absolute;left:0;top:74px;width:148px;height:22px;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:0 8px;box-sizing:border-box;background:none;border:5px solid transparent;border-image:url(arte/entrada/ferro-etiqueta.webp) 5 fill/5px stretch;border-width:0 5px}
+html body.rp-moba.rp-touch .rp-player .player-line b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:400 16px/18px Jersey,monospace!important;color:var(--if-letra);text-shadow:var(--if-sombra);background:none!important;border:0!important;padding:0!important;margin:0}
+html body.rp-moba.rp-touch .rp-player #level{display:block!important;flex:none;font:400 14px/18px Jersey,monospace;color:var(--if-ouro);text-shadow:var(--if-sombra)}
+html body.rp-moba.rp-touch .rp-player :is(.xp,.xp-label){position:absolute!important;left:2px;top:97px;width:144px;height:12px;margin:0;border:0;z-index:2}
+html body.rp-moba.rp-touch .rp-player .xp{background:#0b090e;border:1px solid #96601f;box-shadow:0 0 0 1px #07060a;box-sizing:border-box}
+html body.rp-moba.rp-touch .rp-player .xp i{display:block;height:100%;background:linear-gradient(#ffeaa2 0 18%,#e0a035 18% 60%,#8a4c14 60%)}
+html body.rp-moba.rp-touch .rp-player .xp-label{display:block;text-align:center;font:400 13px/11px Jersey,monospace;color:#fff5d2;text-shadow:var(--if-sombra);background:none;overflow:hidden;white-space:nowrap}
+html body.rp-moba.rp-touch .rp-player .xp-label span:first-child{display:none}
+html body.rp-moba.rp-touch .hud .coins{display:grid!important;grid-template-columns:repeat(4,38px)!important;gap:3px!important;width:auto!important;max-width:none!important;padding:0!important;right:4px;left:auto!important;top:4px;bottom:auto;border-width:7px}
+html body.rp-moba.rp-touch .hud .coins>span{font-size:0!important}
+html body.rp-moba.rp-touch .hud .coins>span:nth-of-type(1){grid-column:1/5;justify-content:flex-start}
+html body.rp-moba.rp-touch .hud .coins>span strong{font-size:18px}
+html body.rp-moba.rp-touch .coins>button.rp-ico:not(#rp-nada){width:38px!important;height:42px!important}
+html body.rp-moba.rp-touch .coins>button.rp-ico:not(#rp-nada)::before{width:24px;height:24px;margin:-18px 0 0 -12px;background-size:auto 24px;background-position:calc(var(--i)*-24px) 0}
+html body.rp-moba.rp-touch .coins>button.rp-ico:not(#rp-nada)::after{content:attr(data-nome);position:absolute;left:0;right:0;bottom:3px;font:400 12px/11px Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);text-align:center}
+html body.rp-moba.rp-touch .mobile-pad>button.rp-ico:not(#rp-nada){width:42px!important;height:42px!important}
+html body.rp-moba.rp-touch .mobile-pad>button.rp-ico:not(#rp-nada)::before{width:32px;height:32px}
+/* Botões de habilidade do celular: chapa quadrada com o aro de ouro, no mesmo lugar de sempre. */
+html body.rp-moba.rp-touch .skills .skill{border:3px solid transparent!important;border-image:url(arte/entrada/ferro-casa-ouro.webp) 3 fill/4px stretch!important;border-radius:0!important;box-shadow:none!important;background:none!important;overflow:visible;image-rendering:pixelated}
+html body.rp-moba.rp-touch .skills .skill .rp-glyph,html body.rp-moba.rp-touch .skills .skill canvas{border-radius:0!important;image-rendering:pixelated}
+html body.rp-moba.rp-touch .skills .skill :is(.cool,.rp-cadeado),html body.rp-moba.rp-touch .skill.rp-cooling::after{border-radius:0!important}
+html body.rp-moba.rp-touch .skills .skill .cool{font:400 26px/1 Jersey,monospace;text-shadow:var(--if-sombra)}
+html body.rp-moba.rp-touch .skills .skill .rp-cadeado{font:400 17px/1 Jersey,monospace;color:#cfc6b2;text-shadow:var(--if-sombra);background:#08070cc7}
+html body.rp-moba.rp-touch .skills .rp-mana-cost{left:auto;right:1px;top:-2px;width:auto;height:auto;min-width:0;padding:0;background:none;border:0;box-shadow:none;font:400 15px/14px Jersey,monospace;color:#a9d6ff;text-shadow:var(--if-sombra)}
+html body.rp-moba.rp-touch .skills .skill .key{display:none}
+html body.rp-moba.rp-touch .rp-cons-n:not(#rp-nada){position:absolute;right:1px!important;left:auto!important;top:auto!important;bottom:-1px!important;width:auto!important;height:auto!important;min-width:0!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;font:400 18px/16px Jersey,monospace;color:#fff;text-shadow:var(--if-sombra)}
+html body.rp-touch #rp-chefe{width:min(400px,calc(100% - 340px));height:48px;border-width:0 66px;border-image-width:0 66px}
+html body.rp-touch .rp-chefe-vida{left:-21px;right:-21px;top:12px;height:12px}
+html body.rp-touch #rp-chefe :is(b,em){top:10px;font-size:14px;line-height:15px}
+html body.rp-touch #rp-chefe b{left:-17px}html body.rp-touch #rp-chefe em{right:-17px}
+html body.rp-touch #rp-chefe small{left:-66px;right:-66px;top:30px;font-size:15px}
+@media(orientation:portrait){html body.rp-touch #rp-chefe{top:118px;width:min(370px,calc(100% - 8px))}html body.rp-touch.rp-com-chefe #view #notice{top:170px!important}html body.rp-touch.rp-com-chefe :is(#kt-meter,.area-tag){display:none!important}}
+
+/* ───────── Painéis pequenos com a moldura fina ───────── */
+html body :is(#kt-meter,#battle-log,#rp-online,#ra-box,#rp-relato,#rp-cons-menu,#rp-party-pop,#rp-art-info,#rp-peer-menu){border:10px solid transparent!important;border-image:url(arte/entrada/ferro-fina.webp) 10/20px round!important;border-radius:0!important;background:var(--of-chapa) padding-box!important;background-color:#13141e!important;box-shadow:none!important;image-rendering:pixelated}
+html body.rp-moba .area-tag{border:0 solid transparent;border-width:0 12px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;background:none!important;box-shadow:none;border-radius:0;height:34px;line-height:32px;padding:0 14px;font:400 18px/32px Jersey,monospace!important;letter-spacing:.8px;color:var(--if-ouro);text-shadow:var(--if-sombra);image-rendering:pixelated}
+html body.rp-moba .area-tag::before{content:none}
+html body.rp-moba #notice{border:0 solid transparent;border-width:0 10px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;background:none;border-radius:0;box-shadow:none;padding:5px 16px 7px;font:400 18px/20px Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);image-rendering:pixelated}
+
+/* ───────── Botões das janelas que tinham estilo próprio ───────── */
+html body :is(#ra-box,#rp-online,#rp-relato,#rp-party-pop,#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log,#rp-confirma) button:not(.rw-grip),html body #kt #kt-hud :is(.rw-content>button,.rp-if button,.rw-scale button){
+ --moldura:var(--of-tecla);--mp:var(--of-p-ferro);--letra:#f2dfb4;
+ border:2px solid transparent!important;border-image:var(--mp) 4 fill/8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;min-height:30px;height:auto;padding:4px 9px 6px!important;
+ font:400 18px/1 Jersey,monospace!important;letter-spacing:.2px;color:var(--letra)!important;text-shadow:var(--if-sombra)!important;image-rendering:pixelated;cursor:pointer}
+/* Botões pequenos das outras janelas: a plaqueta, que deixa espaço para o texto. */
+html body :is(#ol-guide #ol-rules button,#kt .rw-window .rw-bar :is(.rw-min,.rw-x),#kt #kt-gear .rw-acts button,#kt .rw-tools button,#kt #kt-catalog button:not(.rw-grip),.gd-win .gd-acoes button,.gd-win .gd-linha button,#sl-room .sl-loot button,#kt-encanto button.of-linha-b,#vt .vt-row .rk-par button){border-image:var(--mp,var(--of-p-ferro)) 4 fill/8px stretch!important}
+html body :is(#ra-box #ra-done,#rp-party-pop button.ok,#rp-relato button.ok,#rp-relato [data-enviar]){--mp:var(--of-p-ouro);--letra:#fff6d6}
+html body :is(#ra-box,#rp-online,#rp-hunt,#rp-estilo) button:is([aria-pressed=true],.on,.ra-playing,.active){--mp:var(--of-p-ativa);--letra:#fff0bc}
+html body :is(#ra-box #ra-x,#rp-online header button,#rp-hunt #rp-hunt-close,#rp-estilo header button){--mp:var(--of-p-rubro);width:32px;min-width:32px;height:32px;min-height:32px;padding:0 0 3px!important;font-size:22px!important}
+html body :is(#ra-box,#rp-online,#rp-relato,#rp-party-pop,#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log) button:not(.rw-grip):hover{filter:brightness(1.2)}
+html body :is(#ra-box,#rp-online,#rp-relato,#rp-party-pop,#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log) button:disabled{--mp:var(--of-p-apagado);--letra:#8f8d99;filter:none}
+
+/* ───────── Letra do jogo nas janelas que usavam a do sistema ───────── */
+html body :is(#rp-estilo,#rp-hunt,#rp-online,#ra-box,#rp-relato,#kt-meter,#battle-log,.gd-win,#kt-hud,#rp-peer-menu,#rp-party-pop,#rp-cons-menu,#rp-grupo) :is(p,label,span,small,b,strong,h2,h3,h4,h5,select,option,output,summary,li,em,td,th,textarea,input,div){font-family:Jersey,monospace!important;letter-spacing:.2px}
+html body :is(#rp-estilo,#rp-hunt,#rp-online,#ra-box,#rp-relato,.gd-win,#kt-hud):not(#rp-nada) :is(p,label,span,select,output,summary,li,td,th,textarea,input,small,b,strong){font-size:16px;line-height:1.12;text-transform:none}
+html body :is(#rp-estilo,#rp-hunt,#kt-hud,#rp-online,#ra-box):not(#rp-nada) :is(h3,h4,h5){font-size:18px!important;line-height:1.1;color:var(--if-ouro);text-shadow:var(--if-sombra);text-transform:none;letter-spacing:.4px}
+html body :is(#rp-estilo header b,#rp-hunt #rp-hunt-head b,#rp-online header strong,#kt-hud .rw-bar strong):not(#rp-nada){font-size:21px!important;color:var(--if-ouro);text-shadow:var(--if-sombra)}
+html body #ra-box h2{font-size:27px;color:var(--if-ouro);text-shadow:var(--if-sombra)}
+html body #ra-box canvas{background:radial-gradient(ellipse at 50% 100%,#3a3048,#0d0b12 86%);box-shadow:0 0 0 2px #07060a,0 0 0 3px #6b4d28;border-radius:0}
+html body #ra-box input[type=range]{accent-color:#e9b851}
+html body :is(#ra-box,#rp-online,#rp-relato,#rp-hunt,#rp-estilo,.gd-win,#kt-hud) :is(select,textarea,input:not([type=range],[type=checkbox],[type=radio])){background:#0d0b12!important;color:#f2dfb4!important;border:2px solid #07060a!important;outline:1px solid #6b4d28;outline-offset:0;border-radius:0!important;box-shadow:inset 2px 2px #050408;padding:5px 7px}
+html body :is(#ra-box,#rp-online,#rp-relato,#rp-hunt,#rp-estilo,.gd-win,#kt-hud,#ol-guide) input:is([type=checkbox],[type=radio]){accent-color:#c68c30}
+/* Farm manager: cabe na tela de 720 px. */
+html body #rp-estilo{bottom:98px;right:8px;width:286px;max-height:calc(100dvh - 158px);scrollbar-width:thin;scrollbar-color:#96601f #0d0b12}
+html body #rp-estilo .op{gap:4px;padding:6px 8px}
+html body #rp-estilo .op button{display:grid;gap:1px;width:100%;text-align:left;padding:5px 10px 7px!important;line-height:1.05!important}
+html body #rp-estilo .op button small{color:#c9bd9f;text-shadow:none}
+html body #rp-estilo h5{padding:6px 9px 0}
+html body #rp-estilo .qt{padding:3px 8px 4px}
+html body #rp-estilo .qt span{color:#c9bd9f}
+html body #rp-estilo .qt b{color:#fff1c8}
+html body #rp-estilo :is(.tm,.al){padding:2px 8px 4px;gap:3px}
+html body #rp-estilo :is(.tm,.al) button{font-size:16px!important;padding:3px 0 5px!important;min-height:28px;letter-spacing:0;white-space:nowrap}
+html body #rp-estilo .qt button{min-width:34px;min-height:28px;padding:0 0 2px!important}
+html body #rp-estilo .pc{padding-bottom:4px}
+html body #kt #kt-hud .rw-content>button{flex:none;width:100%;white-space:normal;line-height:1.05!important}
+html body #rp-lobby #rp-lobby-excluir{border:2px solid transparent!important;border-image:var(--of-p-rubro) 4 fill/8px stretch!important;background:none!important;box-shadow:none!important;border-radius:0;color:#ffe9d8!important;font:400 19px/1 Jersey,monospace;text-shadow:var(--if-sombra);padding:6px 12px 8px;image-rendering:pixelated}
+
+/* Nome do lugar e aviso no celular: abaixo do painel dos globos. */
+html body.rp-moba.rp-touch .area-tag{top:118px;left:4px;max-width:150px;height:26px;line-height:24px!important;padding:0 6px;font-size:14px!important;letter-spacing:.2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-width:0 10px;border-image-width:0 18px}
+html body.rp-touch #rp-banco-teste{left:4px;top:auto;bottom:3px;transform:none}
+/* Dica do item: a borda continua na cor da raridade. */
+html body #kt .fi-dica{border-radius:0;border-width:2px;box-shadow:0 0 0 2px #07060a,0 0 0 4px #6b4d28,0 0 0 6px #07060a,0 0 18px -2px var(--rc)}
+/* Resumo da hunt e lista de monstros. */
+html body :is(#kt-meter,#battle-log):not(#rp-nada){font:400 16px/1.15 Jersey,monospace;color:var(--if-letra)}
+html body :is(#kt-meter,#battle-log):not(#rp-nada) :is(b,span,small,strong,em,p,div,li,h4){font-size:16px;line-height:1.15}
+html body #kt-meter:not(#rp-nada) header b{font-size:18px;color:var(--if-ouro)}
+html body :is(#bl-list,.rp-bl-sec #bl-list) button:not(.rw-grip):not(#rp-nada){--mp:var(--of-p-apagado);--letra:#efe6d2;font-size:16px!important;padding:3px 6px 5px!important;min-height:28px;background:none!important}
+html body :is(#bl-list,.rp-bl-sec #bl-list) button[aria-pressed=true]:not(#rp-nada){--mp:var(--of-p-rubro);--letra:#ffe9d8}
+html body #battle-log.rw-attached #bl-fold:not(#rp-nada){border-image:none!important;padding:2px 4px!important;min-height:22px;color:var(--if-ouro)!important}
+html body #battle-log.rw-attached header{align-items:center;gap:4px;min-height:24px}
+html body.rp-touch #battle-log.rw-attached{border-width:7px!important;border-image-width:16px!important}
+html body.rp-touch #battle-log.rw-attached header button:not(#bl-fold):not(#rp-nada){min-height:24px;padding:1px 7px 3px!important;font-size:16px!important}
+html body.rp-touch #kt-meter.rw-attached{border-width:7px!important;border-image-width:16px!important}
+/* ───────── Textos que ainda usavam a letra do sistema (lista tirada da tela) ───────── */
+html body :is(#ol-rules label,#ol-caution,#kt-counter span,#kt-counter label,#kt-catalog #kt-msg,#kt-catalog #kt-count,.rp-grau-info):not(#rp-nada){font:400 16px/1.12 Jersey,monospace}
+html body :is(#sl-detail>p,#sl-ajuda>p,#sl-ajuda .sl-ajuda>span,#sl-janela,#sl-hint,#kt-encanto .of-texto,#rp-art-info>p,#rp-stage-desc,#rp-skill-detail>p):not(#rp-nada){font:400 17px/1.16 Jersey,monospace;letter-spacing:.2px}
+html body #sl-detail .sl-loot>span:not(#rp-nada){font:400 19px/1.05 Jersey,monospace}
+html body :is(#ol-mobs small,#ol-mobs .rp-tipo,#sl-detail .sl-loot small,#kt-encanto .of-ressoa,#kt-rows .kt-copy small,#kt-rows .kt-copy .kt-kind,#kt-rows .kt-desc,#kt-pack-base .rw-limit,.rp-fx-n,#rp-art-info>small,#rp-lobby .rp-class-card small,#mapOverlay .eyebrow):not(#rp-nada){font:400 15px/1.14 Jersey,monospace;letter-spacing:.2px}
+html body #kt-pack-base .rw-lock:not(#rp-nada){font:400 20px/1 Jersey,monospace}
+html body .skill .rp-mais:not(#rp-nada){font-family:Jersey,monospace}
+html body #mapOverlay .eyebrow:not(#rp-nada){letter-spacing:1.6px}
+/* Título de janela: a mesma letra das lojas em guilda, GvG, ranking e ofícios. */
+html body :is(.gd-win>header b,#kt-encanto h2):not(#rp-nada){font:400 29px/1 Jacquard,Jersey,monospace!important;letter-spacing:.4px;color:var(--if-ouro);text-shadow:0 2px #07060a,1px 1px #07060a}
+/* Bolsa: janela pequena, título na letra lisa e botões na plaqueta. */
+html body #kt .rw-window[data-pack] .rw-bar strong:not(#rp-nada){font:400 19px/1 Jersey,monospace;letter-spacing:.3px}
+html body #kt .rw-window[data-pack] .rw-tools button:not(#rp-nada){font:400 16px/1 Jersey,monospace;padding:3px 8px 5px;min-height:26px}
+/* Lista de chefes: nome em duas linhas cabe na tecla. */
+html body #sl-list button:not(#rp-nada){min-height:68px;line-height:1}
+html body #sl-list button small:not(#rp-nada){display:block;margin-top:3px;line-height:1}
+@media(max-width:620px){html body #sl-list button:not(#rp-nada),html body #sl-list button :is(span,b,strong):not(#rp-nada){font-size:17px;min-height:0;line-height:.98}html body #sl-room #sl-list button:not(#rp-nada){height:auto;min-height:64px;padding:5px 5px 7px}html body #sl-list button small:not(#rp-nada){font-size:14px}}
+/* Lista de monstros vazia dentro do resumo da hunt: o aviso desce uma linha. */
+html body .rp-bl-sec.rp-bl-vazio h4{flex-wrap:wrap;gap:0 6px}
+html body .rp-bl-sec.rp-bl-vazio h4:after{font:400 15px/1.1 Jersey,monospace;color:#b9b2a0;flex-basis:100%}
+html body #rp-hunt #rp-hunt-head button:not(#rp-nada){height:26px;min-height:26px;padding:1px 8px 4px!important;font-size:17px!important;line-height:1!important;display:grid;place-content:center}
+html body #rp-hunt #rp-hunt-head :is(#rp-hunt-close,.rw-min):not(#rp-nada){width:26px;min-width:26px;padding:0 0 3px!important;font-size:20px!important}
+html body #kt-meter.rp-com-bl{min-width:204px;min-height:min(var(--bl-alto,330px),calc(100vh - 250px))}
+/* ───────── Party: retrato, vida e mana de cada um ───────── */
+html body #rp-grupo{left:8px;top:98px;width:206px;gap:0}
+html body #rp-grupo .gp{grid-template-columns:36px 1fr;gap:1px 7px;padding:1px 5px 2px 2px;border:7px solid transparent;border-image:url(arte/entrada/ferro-fina.webp) 10/16px round;border-radius:0;background:var(--of-chapa) padding-box;background-color:#13141e;box-shadow:none;color:var(--if-letra);image-rendering:pixelated}
+html body #rp-grupo .gp canvas{width:36px;height:36px;border:0;outline:1px solid var(--c);outline-offset:0;border-radius:0;box-shadow:none;background:#0d0b12}
+html body #rp-grupo .gp b{font:400 17px/15px Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);padding-right:34px}
+html body #rp-grupo .gp b small{font-size:14px;color:var(--if-ouro)}
+html body #rp-grupo .gp i{height:8px;box-sizing:border-box;border:1px solid #07060a;outline:1px solid #545a6e;outline-offset:-1px;background:#120e14;border-radius:0}
+html body #rp-grupo .gp i.v em{background:linear-gradient(#ff8a62 0 17%,#e03a2c 17% 60%,#8e131b 60%)}
+html body #rp-grupo .gp i.m em{background:linear-gradient(#90d2ff 0 17%,#2468dc 17% 60%,#102472 60%)}
+html body #rp-grupo .gp s{right:4px;top:2px;font:400 14px/14px Jersey,monospace;color:#a4d298;text-shadow:var(--if-sombra)}
+html body #rp-grupo .gp.longe s{color:#ffd27a}
+html body #rp-grupo .gp .lider{left:-6px;top:-9px;font-size:16px;color:#fbdd84;text-shadow:var(--if-sombra)}
+html body.rp-touch #rp-grupo{left:4px;top:148px;width:142px;gap:0}
+html body.rp-touch #rp-grupo .gp{grid-template-columns:26px 1fr;gap:0 5px;padding:0 3px 1px 1px;border-width:5px;border-image-width:12px}
+html body.rp-touch #rp-grupo .gp canvas{width:26px;height:26px}
+html body.rp-touch #rp-grupo .gp b{font-size:14px;line-height:12px;padding-right:0}
+html body.rp-touch #rp-grupo .gp b small{font-size:12px}
+html body.rp-touch #rp-grupo .gp i{height:6px}
+html body.rp-touch #rp-grupo .gp s{font-size:12px;line-height:12px;right:2px;top:0}
+/* Celular deitado: a party ao lado dos globos; a barra do chefe anda um pouco para a direita. */
+@media(orientation:landscape){html body.rp-touch #rp-grupo{left:156px;top:4px;width:126px}html body.rp-touch:has(#rp-grupo:not([hidden])) #rp-chefe{left:calc(50% + 46px);width:min(340px,calc(100% - 490px))}}
+/* Celular deitado com o Analisador ou o inventário aberto: vida, mana e XP em faixa, no lugar dos globos. */
+html body.rp-landscape-docks #rp-landscape-vitals:not([hidden]){border:6px solid transparent;border-image:url(arte/entrada/ferro-fina.webp) 10/14px round;background:var(--of-chapa) padding-box;background-color:#13141e;box-shadow:none;padding:0 3px 2px;gap:3px;font:400 15px/13px Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);image-rendering:pixelated}
+html body .rp-ls-name>span{color:var(--if-ouro)}
+html body :is(.rp-ls-meter,.rp-ls-xp){border:1px solid #07060a;outline:1px solid #545a6e;outline-offset:0;background:#120e14;height:13px}
+html body .rp-ls-xp{height:10px}
+html body .rp-ls-hp>i{background:linear-gradient(#ff8a62 0 17%,#e03a2c 17% 60%,#8e131b 60%)}
+html body .rp-ls-mp>i{background:linear-gradient(#90d2ff 0 17%,#2468dc 17% 60%,#102472 60%)}
+html body .rp-ls-xp>i{background:linear-gradient(#fff0a8 0 20%,#d39a34 20% 60%,#7d4d16 60%)}
+html body .rp-ls-meter>span{font:400 14px/11px Jersey,monospace;color:#fff6dc;text-shadow:var(--if-sombra)}
+html body .rp-ls-xp>span{font:400 12px/8px Jersey,monospace;color:#fff6dc;text-shadow:var(--if-sombra)}
+/* Telas baixas: o menu da poção rola e as janelas dos ofícios usam a altura toda. */
+html body #rp-cons-menu{box-sizing:border-box;max-height:calc(100dvh - 16px);overflow:auto;scrollbar-width:thin;scrollbar-color:#96601f #0d0b12;overscroll-behavior:contain}
+html body #kt-encanto button.of-linha-b:not(#rp-nada){font:400 15px/1 Jersey,monospace;padding:3px 7px 5px}
+@media(max-height:500px){
+ html body #kt-encanto.of-janela{max-height:97dvh}
+ html body #kt-encanto .of-texto:not(#rp-nada){font-size:16px;line-height:1.05;margin:2px 0 5px}
+ html body #kt-encanto>header{padding-block:4px}
+ html body #kt-encanto.of-janela .of-lista{flex:1 1 auto}
+ html body #kt-encanto.of-janela>button{margin-top:5px}
+}
+/* Celular em pé: os quatro botões do pé da Casa de Caça em duas fileiras, sem quebrar o texto. */
+@media(max-width:684px){html body #ol-guide footer button:not(#ol-travel):not(#rp-nada){flex:1 1 calc(50% - 5px);padding-inline:2px}}
+/* Celular deitado: VIAJAR e ENTRAR ficam sempre à vista, no pé da janela que rola. */
+@media(max-height:500px) and (orientation:landscape){
+ html body #ol-guide footer:not(#rp-nada){position:sticky;bottom:-10px;z-index:2;flex-wrap:nowrap;padding:5px 0 7px;border-top:2px solid #6b4d28;background:var(--of-chapa);background-color:#0e0f16}
+ html body #ol-guide footer #ol-travel:not(#rp-nada){min-width:190px;font-size:19px}
+ html body #ol-guide footer button:not(#rp-nada){flex:1 1 auto;font-size:16px;white-space:nowrap;padding-inline:3px}
+ html body #sl-room>footer:not(#rp-nada){position:sticky;bottom:0;z-index:2;padding:4px 10px}
+ html body #sl-room #sl-hint:not(#rp-nada){font-size:14px;line-height:1}
+}
+/* Botão da dungeon no computador: no meio, acima da doca. */
+html body.rp-hud-pc #rp-dg{top:auto;right:auto;left:50%;bottom:calc(98*var(--px));translate:-50% 0}
+/* ───────── Derrota ───────── */
+html body.rp-moba .death{background:radial-gradient(circle at 50% 44%,#3a0a10b0,#07060bd9 70%);gap:12px;padding:16px;box-sizing:border-box;text-align:center}
+html body .death h2{font:400 clamp(34px,6vw,54px)/1 Jacquard,Jersey,monospace;color:#ff9a78;text-shadow:0 3px #2a0508,2px 0 #07060a,-2px 0 #07060a,0 -2px #07060a}
+html body .death>span{max-width:460px;font:400 19px/1.15 Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra)}
+html body .death button{min-width:180px;min-height:46px;padding:7px 26px 11px;border:2px solid transparent;border-image:var(--of-mel) 7 fill/14px stretch;border-radius:0;background:none;box-shadow:none;font:400 24px/1 Jersey,monospace;color:#fff6d6;text-shadow:var(--if-sombra);image-rendering:pixelated;cursor:pointer}
+html body .death button:hover{filter:brightness(1.15)}
+/* ───────── GvG: placar, carrinho e vida da partida ───────── */
+html body #gv-hud{top:56px;gap:4px;font:400 18px/1 Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);max-width:calc(100vw - 12px)}
+html body #gv-hud .gv-placar{gap:12px;padding:6px 24px 9px;border:0 solid transparent;border-width:0 12px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;background:none;border-radius:0;image-rendering:pixelated;white-space:nowrap}
+html body #gv-hud .gv-n{font:400 30px/1 Jersey,monospace;min-width:26px}
+html body #gv-hud small{font:400 17px/1 Jersey,monospace;background:none;padding:0 2px;color:var(--if-ouro)}
+html body #gv-hud :is(.gv-barra,.gv-vida){height:10px;border:1px solid #07060a;outline:1px solid #6b4d28;background:#120e14}
+html body #gv-hud .gv-barra i{width:6px;margin-left:-3px;background:#ffd98a;box-shadow:0 0 0 1px #07060a}
+html body #gv-hud .gv-vida i{background:linear-gradient(#b8f08a 0 20%,#4fb84c 20% 60%,#1f6a34 60%)}
+html body #gv-hud .gv-grande{font:400 44px/1 Jacquard,Jersey,monospace;color:var(--if-ouro);padding:8px 40px 14px;border:0 solid transparent;border-width:0 12px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;background:none;border-radius:0;image-rendering:pixelated}
+html body #gv-hud #gv-sair{border:2px solid transparent;border-image:var(--of-p-rubro) 4 fill/8px stretch;border-radius:0;background:none;font:400 17px/1 Jersey,monospace;color:#ffe9d8;text-shadow:var(--if-sombra);padding:4px 10px 6px;image-rendering:pixelated}
+html body.rp-touch #gv-hud{font-size:15px}
+html body.rp-touch #gv-hud .gv-placar{gap:7px;padding:4px 14px 7px}
+html body.rp-touch #gv-hud .gv-n{font-size:23px;min-width:20px}
+html body.rp-touch #gv-hud small{font-size:15px}
+/* O resumo da hunt não serve na arena: sai da frente do placar. */
+html body:has(#gv-hud:not([hidden])) #kt-meter{display:none!important}
+@media(orientation:portrait){
+ html body.rp-touch #gv-hud{top:205px;width:calc(100vw - 16px)}
+ html body.rp-touch #gv-hud .gv-placar{display:grid;grid-template-columns:minmax(0,1fr) auto auto minmax(0,1fr);gap:3px 8px;width:100%;box-sizing:border-box;padding:6px 16px 9px}
+ html body.rp-touch #gv-hud .gv-placar>span{overflow:hidden;text-overflow:ellipsis}
+ html body.rp-touch #gv-hud .gv-placar>span:first-child{text-align:right}
+ html body.rp-touch #gv-hud .gv-placar small{grid-column:1/-1;grid-row:2;text-align:center}
+}
+/* Menu de troca da poção. */
+html body #rp-cons-menu small{font-size:17px;letter-spacing:.3px;text-transform:none;color:var(--if-ouro)}
+html body #rp-cons-menu b{font-size:18px;line-height:1.05;color:#f4e4bd}
+html body #rp-cons-menu em{font-size:15px;line-height:1.1;color:#c9bd9f}
+html body #rp-cons-menu button{border:2px solid transparent;border-radius:0;padding:3px}
+html body #rp-cons-menu button:hover,html body #rp-cons-menu button.on{border-color:#c68c30;background:#ffffff0a}
+html body #rp-cons-menu .rp-cons-art{border:4px solid transparent;border-image:url(arte/entrada/ferro-casa.webp) 4 fill/8px stretch;border-radius:0;background:none}
+/* ───────── Dungeon: janela de entrada e painel do andar ───────── */
+html body #rp-dg-janela{border:18px solid transparent;border-image:var(--of-rim) 22/44px round;border-radius:0;background:var(--of-chapa) padding-box;background-color:#13141e;box-shadow:none;image-rendering:pixelated}
+html body #rp-dg-janela header{background:radial-gradient(circle at 50% 130%,#7a3fb599,transparent 70%),var(--of-veios);border-bottom:2px solid #96601f}
+html body #rp-dg-janela footer{background:#0b0a10;border-top:2px solid #6b4d28}
+html body #rp-dg-janela button{border:2px solid transparent;border-image:var(--of-tecla) 7 fill/14px stretch;border-radius:0;background:none;box-shadow:none;color:#f2dfb4;text-shadow:var(--if-sombra);padding:6px 18px 9px;image-rendering:pixelated}
+html body #rp-dg-janela{width:min(500px,96vw);max-width:96vw}
+html body #rp-dg-janela footer{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+html body #rp-dg-janela footer small{flex:1 1 130px;white-space:nowrap;font:400 17px/1 Jersey,monospace}
+html body #rp-dg-janela footer button{flex:0 1 auto;min-width:112px}
+@media(max-width:480px){html body #rp-dg-janela footer small{flex-basis:100%;text-align:center}html body #rp-dg-janela footer button{flex:1 1 0}}
+html body #rp-dg-janela .dg-vai{border-image-source:url(arte/entrada/ferro-tecla-violeta.webp);color:#fff3ff}
+html body #rp-dg-info{border:0 solid transparent;border-width:0 12px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;background:none;box-shadow:none;border-radius:0;font-family:Jersey,monospace;text-shadow:var(--if-sombra);padding:6px 14px 8px;image-rendering:pixelated}
+/* Celular: o painel do andar e os avisos ficam onde não tapam a ficha do herói nem o resumo da hunt. */
+@media(orientation:landscape) and (max-height:520px){
+ html body.rp-touch #rp-dg-info:not(#rp-nada){top:4px;left:50%;transform:translateX(-50%);font-size:16px;gap:8px;padding:4px 12px 6px}
+ html body.rp-touch:has(#rp-grupo:not([hidden])) #rp-dg-info:not(#rp-nada){left:calc(50% + 46px)}
+ html body.rp-moba.rp-touch #view #notice:not(#rp-nada){top:44px!important;bottom:auto!important;left:50%;right:auto;transform:translateX(-50%);max-width:min(430px,48vw)}
+ html body.rp-touch.rp-com-chefe #view #notice:not(#rp-nada){top:70px!important}
+ html body #rp-dg-janela footer{position:sticky;bottom:0;z-index:1;padding:7px 14px}
+}
+@media(orientation:portrait){
+ html body.rp-touch #rp-dg-info:not(#rp-nada){top:calc(var(--rp-coins-fim,150px) + 50px);bottom:auto;left:auto;right:6px;transform:none;flex-wrap:wrap;justify-content:center;width:196px;box-sizing:border-box;gap:4px 9px;padding:6px 8px 9px;font-size:16px}
+ html body.rp-touch .arena-panel #notice:not(#rp-nada){top:calc(var(--rp-coins-fim,150px) + 50px)!important;bottom:auto!important;left:auto;right:6px;margin:0;width:max-content;max-width:min(214px,56vw);transform:none;font-size:16px;line-height:17px;padding:5px 9px 8px}
+ html body.rp-touch #rp-dg:not(#rp-nada){left:50%;right:auto;top:auto;bottom:222px;translate:-50% 0}
+ html body.rp-touch .arena-panel:has(#rp-dg-info:not([hidden])) #notice:not(#rp-nada){top:calc(var(--rp-coins-fim,150px) + 104px)!important}
+}
+html body.rp-touch #kt-meter header{white-space:nowrap;gap:3px}
+html body.rp-touch #kt-meter header b:not(#rp-nada){flex:none;font-size:17px}
+html body.rp-touch #kt-meter header span:not(#rp-nada){flex:1 1 0;min-width:0;text-align:right;font-size:14px;overflow:hidden;text-overflow:ellipsis}
