@@ -50,8 +50,9 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
    for(let k=0;k<40&&Math.abs((await onde())[2]-ey)>3;k++){await p.evaluate(([x,y,b])=>{if(p.step)return;target=null;auto=false;walkGoal=center(x,b+y);path=pathfind(p,walkGoal,0,true)},[x,y,base]);await p.waitForTimeout(250)}
    await p.waitForTimeout(1200);o=await onde();s=await jogador();assert(Math.abs(o[1]-ex)<5&&Math.abs(o[2]-ey)<4&&Math.abs(s.y/32-base-o[2])<3,'descida '+(n+1)+': '+o+' '+JSON.stringify(s));await foto('andar'+(n+2))
   }
-  // baú fechado enquanto o Premier vive
-  assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'premier')
+  // o baú não abre de longe nem enquanto o Premier vive
+  assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'longe_bau')
+  await poe(11,42,base);assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'premier')
   await limpa(3);await ate(()=>RPDungeon.estado().corrida.premier===false);await poe(11,42,base);await ate(()=>document.querySelector('#rp-dg').textContent==='ABRIR O BAÚ');await foto('bau')
   const h0=await heroi();await p.click('#rp-dg');await ate(()=>RPDungeon.estado().corrida?.bau);const h1=await heroi()
   assert(h1.gold>h0.gold,'ouro do baú');const novos=h1.bag.slice(h0.bag.length).map(i=>typeof i==='string'?i:i[0]);assert(novos.length>=1,'itens do baú '+JSON.stringify(novos))

@@ -132,6 +132,8 @@ begin
     return jsonb_build_object('ok',true,'x',a.x,'y',a.y);
   elsif payload->>'acao'='bau' then
     if d.vaga is null then return '{"erro":"fora"}'; end if;
+    -- O baú fica no covil (quarto andar): só abre para quem chegou até ele.
+    if abs(a.x-348)>160 or abs(mod(a.y::numeric,2048)-1344)>160 then return '{"erro":"longe_bau"}'; end if;
     premier:=20075+d.vaga*100;
     if not exists(select from rp_pixel_private.olimpo_spawns s where s.i=premier and s.wakes>t) then return '{"erro":"premier"}'; end if;
     update rp_pixel_private.dungeon_visitas w set bau=true where w.user_id=me and w.heroi=ch and w.corrida=d.corrida and not w.bau;
