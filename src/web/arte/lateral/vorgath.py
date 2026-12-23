@@ -163,17 +163,20 @@ def peca_do_trono():
     E=[(470,144),(462,147),(454,153),(448,160),(444,168),(442,176),(440,179),(443,186),(445,194),(448,200),(431,198),(428,205),(428,263),(440,264),(470,277),(520,280)];I=[(471,146),(466,152),(462,157),(459,163),(458,170),(459,177),(461,184),(466,191),(472,198),(479,203),(484,204),(485,190),(485,175),(488,173),(492,184),(495,193),(496,181),(495,170),(498,169),(502,182),(506,191),(506,178),(505,166),(508,166),(511,176),(514,185),(515,178),(518,168),(520,160)]
     P=I+[(1041-x,y) for x,y in reversed(I)]+[(1041-x,y) for x,y in E]+list(reversed(E));a=folha('submundo-arte.js','piso2')[144:282,428:614].copy();m=poligono(186,138,[(x-428,y-144) for x,y in P])&(a[...,3]>127);a[~m]=0;a[m,3]=255;return a
 def assento():
-    """o assento de pedra negra na boca da caveira, com braços de osso e brasa atrás"""
-    w,h=42,34;o=vazio(w,h);yy,xx=np.mgrid[0:h,0:w].astype(float);X=np.abs(xx-(w-1)/2);t=.10+.80*(yy/h)**1.2-.018*X+(fbm(w,h,7,9,3,3)-.5)*.5;o[:]=tinta(np.clip(t,.02,.80),pal('1a0608 3a0c0a 6a1408 a8300c e0641a ffb040'),.3)
-    enc=(X<10.5-.05*yy)&(yy>5)&(yy<26);t=.46-.020*(xx-w/2)+(fbm(w,h,8,8,5,2)-.5)*.3+.25*(X>8.6)-.3*((np.abs(X-6)<.6)&(yy>9));o[enc]=tinta(np.clip(t,.03,.99),P_BAS,.12)[enc]
-    for y0,y1,l,k in ((20,25,14,.72),(25,30,15,.34),(30,34,18,.60)):z=(yy>=y0)&(yy<y1)&(X<l);t=k-.012*(xx-w/2)+(ruido(w,h,8,3,y0)-.5)*.3+.18*(yy<y0+1);o[z]=tinta(np.clip(t,.03,.99),P_BAS,.12)[z]
-    for s in (-1,1):z=(np.abs(xx-(w-1)/2-s*14)<2.6)&(yy>13)&(yy<26);o[z]=tinta(np.clip(.62-.1*(xx-(w-1)/2-s*14)+(ruido(w,h,3,4,9)-.5)*.3,.03,.99),P_OSSO,.1)[z]
-    return o
+    """a cadeira de Hades na boca da caveira: encosto alto em ponta, almofada carmim, braços com caveira e o breu em volta"""
+    w,h=42,34;o=vazio(w,h);yy,xx=np.mgrid[0:h,0:w].astype(float);cx=(w-1)/2;X=np.abs(xx-cx);o[:]=[*pal('0c060c')[0],255];z=(yy>24)&(ruido(w,h,6,4,3)>.44);o[z,:3]=pal('2a0c10')[0]
+    enc=(X<9.5)&(yy>4+X*.55)&(yy<27);t=.44-.022*(xx-cx)+(fbm(w,h,8,8,5,2)-.5)*.26;o[enc]=tinta(np.clip(t,.03,.99),P_BAS,.10)[enc];e=enc&((X>7.6)|(yy<7+X*.55));o[e]=tinta(np.clip(.60-.02*(xx-cx)+(ruido(w,h,4,4,7)-.5)*.3,.03,.99),pal('3a1c12 6e3a1c a8642a d89a48 f8d890'),.1)[e]
+    p=(X<5.6)&(yy>9+X*.5)&(yy<20);o[p]=tinta(np.clip(.62-.05*(xx-cx)-.02*(yy-9)-.3*((xx.astype(int)+yy.astype(int)*1)%5==0),.03,.99),pal('3c0a12 6a121c 9c2028 cc4038 f07850'),.1)[p]
+    z=(X<11)&(yy>=20)&(yy<24);o[z]=tinta(np.clip(.78-.12*(yy-20)-.02*(xx-cx),.03,.99),pal('3c0a12 6a121c 9c2028 cc4038 f07850'),.1)[z];z=(X<12.5)&(yy>=24)&(yy<30);o[z]=tinta(np.clip(.54-.05*(yy-24)-.02*(xx-cx)-.3*((xx.astype(int)%6)==0),.03,.99),P_BAS,.1)[z]
+    for s in (-1,1):
+        u=xx-cx-s*13;z=(np.abs(u)<2.4)&(yy>16)&(yy<30);o[z]=tinta(np.clip(.50-.08*u,.03,.99),P_BAS,.1)[z];z=(u*u+(yy-15)**2<9);o[z]=tinta(np.clip(.80-.09*u-.06*(yy-15),.03,.99),P_OSSO,.1)[z]
+        for k in (-1,1):o[15,int(cx+s*13+k)+(s>0),:3]=pal('120608')[0]
+    z=(yy>=30)&(X<17);o[z]=tinta(np.clip(.62-.10*(yy-30)-.01*(xx-cx),.03,.99),P_BAS,.1)[z];return o
 def estrado_do_trono(w,seed):
     """três degraus largos de basalto, gastos, com veio de brasa nas juntas"""
     h=30;o=vazio(w,h);yy,xx=np.mgrid[0:h,0:w].astype(float);X=np.abs(xx-(w-1)/2)
     for i,(y0,y1,l) in enumerate(((0,10,w/2-34),(10,20,w/2-17),(20,30,w/2-1))):
-        lb=l-5*(ruido(2,h,2,5,seed+i)[:,:1]);z=(yy>=y0)&(yy<y1)&(X<lb);t=.44+(fbm(w,h,30,7,seed+i,3)-.5)*.6-.14*(xx/w-.5);t=np.where(yy<y0+4,t+.24,t);t=np.where(yy<y0+1,t+.12,t);t=np.where(yy>y1-2,t-.24,t);j=((xx+i*17+3*ruido(w,h,9,5,seed+5))%34<1.2)&(yy>=y0+4);t=np.where(j,.04,t);o[z]=tinta(np.clip(t,.03,.99),P_BAS,.14)[z];b=z&j&(fbm(w,h,40,20,seed+9,2)>.55);o[b,:3]=P_LV[2]
+        lb=l-5*(ruido(2,h,2,5,seed+i)[:,:1]);z=(yy>=y0)&(yy<y1)&(X<lb);t=.44+(fbm(w,h,30,7,seed+i,3)-.5)*.6-.14*(xx/w-.5);t=np.where(yy<y0+4,t+.24,t);t=np.where(yy<y0+1,t+.12,t);t=np.where(yy>y1-2,t-.24,t);j=((xx+i*17+3*ruido(w,h,9,5,seed+5))%34<1.2)&(yy>=y0+4);t=np.where(j,.08,t);t=np.where((yy>=y0+4)&(yy<y0+6),t-.12,t);o[z]=tinta(np.clip(t,.03,.99),P_BAS,.14)[z]
     return contorna(o,'08070c')
 def ovo(h,seed,p,racha=0):
     """ovo de dragão: casca de escamas, luz fria de cima e o clarão da lava por baixo. racha: brasa nas trincas"""
@@ -235,12 +238,23 @@ def basalto(w,h,seed,p=None,n=9):
     for a,x,l in sorted(L,key=lambda q:-q[0]):
         a=int(max(6,min(h-1,a)));yy,xx=np.mgrid[0:a,0:l].astype(float);t=np.where(xx<l*.30,.40,np.where(xx<l*.72,.62,.26))+(ruido(l,a,3,18,seed+x+9)-.5)*.34-.26*(yy/h);t=np.where(yy<4-1.6*np.abs(xx/l-.5),.86,t);t=np.where(((yy+x*3)%23)<1,t-.24,t);t=np.where((xx<1)|(xx>=l-1),.05,t);c=vazio(l,a);c[:]=tinta(np.clip(t,.02,.99),p,.14);cola(o,c,x,h-a)
     return contorna(o,'%02x%02x%02x'%tuple(p[0]))
+def queda_de_basalto(w,h,seed,l,y):
+    """paredão de colunas por onde a lava desce: dos lados elas sobem, no meio um rasgo baixo com o lábio na linha y"""
+    p=P_MOR;r=random.Random(seed);o=vazio(w,h);L=[];x=0
+    while x<w-6:
+        e=r.randrange(8,17);u=(x+e/2)/w;d=abs(x+e/2-w/2);a=h*(math.sin(math.pi*min(1,max(0,u)))**.42)*(.74+.26*r.random())
+        if d<l/2+5:a=h-y-r.randrange(0,3)
+        elif d<l/2+20:a=max(a,h-y*.35-r.randrange(0,8))
+        L.append((min(a,h-1),x,e));x+=e-r.randrange(0,3)
+    for a,x,e in sorted(L,key=lambda q:-q[0]):
+        a=int(max(6,a));yy,xx=np.mgrid[0:a,0:e].astype(float);qb=(ruido(2,a,2,17,seed+x)[:,:1]>.80);t=np.where(xx<e*.30,.44,np.where(xx<e*.70,.60,.26))+(ruido(e,a,3,20,seed+x+9)-.5)*.36-.22*(yy/h)-.20*qb;t=np.where(yy<5-1.8*np.abs(xx/e-.5),.84,t);t=np.where(((yy+x*5+2*np.sin(xx))%27)<1,t-.22,t);t=np.where((xx<1)|(xx>=e-1),.06,t);c=vazio(e,a);c[:]=tinta(np.clip(t,.02,.99),p,.14);cola(o,c,x,h-a)
+    return contorna(o,'%02x%02x%02x'%tuple(p[0]))[1:-1,1:-1]
 def ceu_do_trono():
-    s=ceu(1024,300,'0c0710 150a18 220e22 34122a 54182c 82262a b8402a e87a3c',9,.06,.5,1.55);yy,xx=np.mgrid[0:300,0:1024].astype(float);X=xx-392;Y=yy-206;d=np.hypot(X,Y);a=np.arctan2(Y,X);r_=ruido(256,4,9,2,7,True)[0][((a+3.1416)/6.2832*255).astype(int)];B=bay(300,1024);z=(d<27+30*r_**2)&(np.clip(1-(d-25)/(30*r_**2+3),0,1)>B);s[z,:3]=pal('c8502a')[0];z=(d<33+9*r_)&(np.clip(1-(d-25)/(11*r_+4),0,1)>B*.8);s[z,:3]=pal('ffb050')[0];z=d<28.6;s[z,:3]=pal('fff2c0')[0];z=np.hypot(X+.8,Y+.8)<26;s[z,:3]=pal('0a060c')[0];return s
+    s=ceu(1024,300,'0c0710 150a18 220e22 34122a 54182c 82262a b8402a e87a3c',9,.08,.12,1.55);yy,xx=np.mgrid[0:300,0:1024].astype(float);X=xx-392;Y=yy-206;d=np.hypot(X,Y);a=np.arctan2(Y,X);r_=ruido(256,4,9,2,7,True)[0][((a+3.1416)/6.2832*255).astype(int)];B=bay(300,1024);z=(d<27+30*r_**2)&(np.clip(1-(d-25)/(30*r_**2+3),0,1)>B);s[z,:3]=pal('c8502a')[0];z=(d<33+9*r_)&(np.clip(1-(d-25)/(11*r_+4),0,1)>B*.8);s[z,:3]=pal('ffb050')[0];z=d<28.6;s[z,:3]=pal('fff2c0')[0];z=np.hypot(X+.8,Y+.8)<26;s[z,:3]=pal('0a060c')[0];return s
 def vorgath3():
-    from pecas import contraforte,rochedos,luz_,cresce
+    from pecas import contraforte,rochedos,luz_,cresce,listras
     c=Palco('vorgath3','2a0e1c','0a090d');c.im['*quadros']=QUADROS;c.vaos=[336,976,1712];AR='5a1c2c'
-    c.camada('ceu',ceu_do_trono(),.03,-292);F=luz_(fumo(),(.42,.30,.44),(8,2,14),.7);c.camada('fumo',F,.05,-250,4.2)
+    c.camada('ceu',ceu_do_trono(),.03,-292);c.camada('fumo',listras(1024,190,835,pal('220c18 3c1622 5e2028 8a2e2a'),24,(110,380),(4,14)),.05,-262,4.2)
     c.camada('longe',rochedos(1024,120,31,[(70,170,.60,.2),(230,130,.92,0),(420,150,.52,.8),(600,190,.86,.1),(760,120,.58,.9),(900,170,.96,.3)],p=P_MOR,cor_='6a2230',f=.56,df=.16),.14,-106)
     q1=queda(15,70,41,pal('7a2018 a8301a d85420 f08a34 fcc060 fff0a8'),8,topo=2,larga=1.1,fios=(2.4,30),veloz=1,espuma=.6);q2=queda(9,52,43,pal('7a2018 a8301a d85420 f08a34 fcc060 fff0a8'),8,topo=2,larga=1.1,fios=(2.2,26),veloz=1,espuma=.5);c.quadros([(q1,8,316,-24,8),(q2,8,520,-24,8,3),(q1,8,700,-22,8,5),(q2,8,980,-24,8,2)],.14,1024);c.op('n',.15,-130,110,'#b83a1c',.18,3,833,64,.48,1)
     m=vazio(1408,150)
@@ -253,13 +267,13 @@ def vorgath3():
     ag=lambda w,h,s:nevoa(basalto(w,h,s,P_MOR),'2c1018',.14);es=t(15,3,2)
     global P_ROCHA,P_CROSTA,P_MT;guarda_=(P_ROCHA,P_CROSTA,P_MT);P_ROCHA=P_BAS;P_CROSTA=pal('100e14 1c1a22 2a2832 3a3743 4e4a56 66616c 837d86 a49ea4');P_MT=pal('121016 1c1a20 28262d 37343c 48454c 5c595f 747076')
     try:rio,yb,cr=rio_de_lava(c,[(-144,-42),(100,-40),(420,-46),(700,-42),(960,-40),(1180,-50),(1345,-46),(1510,-50),(1760,-40),(2000,-44),(2192,-42)],[(-144,-6),(100,-4),(420,2),(700,-4),(960,-4),(1180,4),(1345,-6),(1510,4),(1760,-3),(2000,0),(2192,-5)],8301,[(330,86,-54),(976,84,-55),(1700,86,-56)],pedras=((-30,-20,8),(130,-14,8),(210,-26,7),(470,-14,9),(560,-28,7),(820,-14,8),(880,-26,6),(1110,-16,8),(1260,-24,7),(1430,-24,7),(1590,-16,8),(1840,-18,8),(1930,-28,7),(2040,-14,9)),
-        quedas=((500,34,-36),(1186,40,-38),(1504,40,-38)),longe=[(ag(90,60,51),-60,2,None),(ag(80,52,52),190,2,None),(ag(80,54,54),700,2,None),(ag(90,50,55),860,2,None),(ag(100,66,57),1640,2,None),(ag(100,60,59),1900,2,None),(ag(120,80,58),2100,2,None)])
+        quedas=((500,34,-36),(1186,40,-38),(1504,40,-38)),longe=[(ag(90,60,51),-60,2,None),(ag(80,52,52),190,2,None),(ag(80,54,54),700,2,None),(ag(80,50,55),850,2,None),(ag(76,60,57),1594,2,None),(ag(100,60,59),1900,2,None),(ag(120,80,58),2100,2,None)])
     finally:P_ROCHA,P_CROSTA,P_MT=guarda_
     g=c.f[-1] if 0 else None
     # os paredões de onde a lava cai: um atrás do ninho e um de cada lado do trono
     Q=[]
     for x,w,h,s,l in ((500,170,118,61,30),(1186,150,132,63,36),(1504,150,132,65,36)):
-        pen=penhasco(w,h,8331+s,P_MOR,P_BAS[2:7],(w//2,l+8,26),17);H,W=pen.shape[:2];yy,xx=np.mgrid[0:H,0:W].astype(float);k=np.clip(1-np.abs(np.abs(xx-W/2)-l*.55)/24.,0,1)*(yy>26);q_=(np.floor(np.clip(k+(bay(H,W)-.5)*.3,0,.999)*4)/4)[...,None];z=pen[...,3]>0;pen[z,:3]=np.clip(pen[...,:3]*(1+.4*q_)+np.array([84,22,4])*q_,0,255).astype(np.uint8)[z];y=int(rio.yt[x-rio.xa])+10;c.fixo('queda%d'%x,pen,x-W//2,y-H);lb=labio(pen,W//2,9);q=queda(l,H-lb+6,8333+s,P_LV,8,topo=5,fios=(2.8,28),veloz=1,espuma=.85);Q.append((q,8,x,y+8,11,s%7));c.op('v',[[x-14,y-6,40,8,'#4a1c20',5,10,4],[x+16,y-6,44,9,'#5a2422',5,11,4]])
+        pen=queda_de_basalto(w,h,8331+s,l,26);H,W=pen.shape[:2];yy,xx=np.mgrid[0:H,0:W].astype(float);k=np.clip(1-np.abs(np.abs(xx-W/2)-l*.55)/24.,0,1)*(yy>26);q_=(np.floor(np.clip(k+(bay(H,W)-.5)*.3,0,.999)*4)/4)[...,None];z=pen[...,3]>0;pen[z,:3]=np.clip(pen[...,:3]*(1+.4*q_)+np.array([84,22,4])*q_,0,255).astype(np.uint8)[z];y=int(rio.yt[x-rio.xa])+10;c.fixo('queda%d'%x,pen,x-W//2,y-H);lb=labio(pen,W//2,9);q=queda(l,H-lb+6,8333+s,P_LV,8,topo=5,fios=(2.8,28),veloz=1,espuma=.85);Q.append((q,8,x,y+8,11,s%7));c.op('v',[[x-14,y-6,40,8,'#4a1c20',5,10,4],[x+16,y-6,44,9,'#5a2422',5,11,4]])
     c.quadros(Q);i=next(i for i,o in enumerate(c.f) if o[0]=='i' and o[1]=='margem')
     p=c.poe;g=c.grupo();vq=velas_q();VQ=[];V=lambda x,dy:(VQ.append((vq,6,x,dy,8,x%5)),c.LZ.append([x,dy-44,34,'#ff9a3a']),c.LZ.append([x,dy+4,38,'#ff9a3a',.36]));tr=luz_(arv_d(),(.7,.66,.8),(6,4,12),.6);pe=lambda a,x,dy,d=1.8:(g.poe(a,x,dy,raiz(a,d,3,7,1)),c.sombra(a,x,dy))
     p(basalto(90,62,71),214,8);pe(es,176,8);p(basalto(70,50,73),440,8);V(478,10)
@@ -267,7 +281,7 @@ def vorgath3():
     n1,meio,n2,casca_=ninho();p(n1,640,14);p(costela(64,5),558,10);p(costela(56,9,1),728,10);pe(tr,806,8,1.4);p(basalto(80,66,75),872,8);p(casca_,722,16);p(recorta(casca_[:, :14]),574,17)
     # marco: o trono
     T_=peca_do_trono();vz=138-int(np.where(T_[...,3].any(1))[0].max())-1;T_=T_[:138-vz];p(basalto(110,96,77),1240,6);p(basalto(110,96,79),1450,6);p(T_,1345,14-vz);p(estrado_do_trono(276,81),1345,42,True,.5);br=lambda x,dy,r=50:(braseiro(c,x,dy,'v',.8,r,cor=lambda a:troca(a,P_BAS,.02,.95)));br(1196,30);br(1494,30);p(basalto(70,44,83),1092,9);V(1130,11);V(1562,11);p(obelisco(62,13),1612,9)
-    p(basalto(110,80,85),1830,8);pe(es,1886,8);p(obelisco(70,15),1930,9);V(1974,10);p(basalto(130,104,87),2050,8)
+    p(basalto(110,80,85),1850,8);pe(es,1806,8);p(obelisco(70,15),1930,9);V(1974,10);p(basalto(130,104,87),2050,8)
     c.fecha();passagem3(c,-1,g2:=c.grupo());c.fecha();final(c,yb,rio,1071,rc,c.vaos);c.im['plano']=c.plano;gc=c.grupo();tu=[junco(8+i*2,1080+i,P_PO,None,6,13) for i in range(4)];crista(c,gc,yb,cr,tu[:3],1083,(9,22));ordena(c,gc,g,g2);c.quadros(VQ)
     # o que vive no trono e no ninho: brasa dos olhos, assento, correntes frouxas e o ovo que treme
     from dungeon_vorgath import olhos_do_demonio

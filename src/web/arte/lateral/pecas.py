@@ -92,6 +92,20 @@ def sol_de_lado(a,cor_='ffd890',f=.34,lado=-1,esp=3,sombra_k=.78):
     """beira acesa do lado do sol e o outro lado na sombra, em degraus"""
     m=a[...,3]>127;h,w=m.shape;xx=np.arange(w)[None];e=np.where(m.any(1),m.argmax(1),0)[:,None];d=np.where(m.any(1),w-1-m[:,::-1].argmax(1),0)[:,None];u=(xx-e)/np.maximum(1,d-e);u=u if lado<0 else 1-u;o=a.astype(float);c=pal(cor_)[0].astype(float)
     k=1-np.floor(np.clip((u-.52)/.48+(bay(h,w)-.5)*.3,0,.999)*4)/4*(1-sombra_k);o[...,:3]*=k[...,None];q=m&(np.roll(~m,esp if lado<0 else -esp,1)|(xx-e<esp if lado<0 else d-xx<esp))&(luma(a)>70);o[q,:3]=o[q,:3]*(1-f)+c*f;r=a.copy();r[...,:3]=np.clip(o[...,:3],0,255);r[~m]=0;return r
+def recorte_de_sol(a,cor_='ffe6a0',de=(1,-1),f=.80,esp=2,so_claro=0):
+    """contraluz: a beira virada para o sol perde o contorno escuro e acende, um pouco menos a cada px para dentro. de: para que lado o sol está"""
+    m=a[...,3]>127;h,w=m.shape;o=a.astype(float);c=pal(cor_)[0].astype(float);P=np.pad(m,esp+1);n=fbm(w,h,16,16,w+h,2);dentro=np.zeros((h,w))
+    for k in range(1,esp+1):
+        for dx,dy in ((de[0]*k,0),(0,de[1]*k),(de[0]*k,de[1]*k)):
+            if (dx,dy)==(0,0):continue
+            v=P[esp+1+dy:esp+1+dy+h,esp+1+dx:esp+1+dx+w];dentro=np.maximum(dentro,np.where(m&~v,1-(k-1)/esp,0))
+    z=dentro*(n>.34)*f;o[...,:3]=o[...,:3]*(1-z[...,None])+c*z[...,None];r=a.copy();r[...,:3]=np.clip(o[...,:3],0,255);r[~m]=0;return r
+def listras(w,h,seed,p,n=14,lar=(40,190),alt=(2,6)):
+    """nuvens finas e compridas de fim de dia: manchas chapadas de borda nítida, em dois ou três tons. Repete na largura"""
+    r=random.Random(seed);o=vazio(w,h)
+    for k in range(n):
+        L=r.randrange(*lar);A=r.randrange(*alt);H=A*2+6;yy,xx=np.mgrid[0:H,0:L].astype(float);u=xx/(L-1.);e=A*np.sin(np.pi*u)**.6*(.55+.9*linha(L,L*.22,seed+k*3,3));y=yy-H/2-(linha(L,L*.5,seed+k*5,2)-.5)*4;m=(y>-e*.8)&(y<e*.45);t=np.where(y<-e*.25,.85,np.where(y<e*.12,.5,.15));c=vazio(L,H);q=m&(np.sin(np.pi*u)>.05);c[q]=p[np.clip((t*len(p)).astype(int),0,len(p)-1)][q].repeat(1,0) if 0 else np.concatenate([p[np.clip((t*len(p)).astype(int),0,len(p)-1)],np.full((H,L,1),255,np.uint8)],2)[q];cola(o,c,int((k+r.random())*w/n),int(r.random()**1.0*(h-H)),True)
+    return o
 def sombra_longa(c,img,x,dy,sx=.62,sy=.30,k=(.66,.62,.74),comp=1.0,borda=1):
     """a silhueta da peça deitada no chão, do lado contrário do sol. sx e sy: quanto anda para o lado e para a frente a cada px de altura"""
     m=img[...,3]>127;h,w=m.shape;o=c.terra;H,W=o.shape[:2];ys,xs=np.where(m);alt=(h-1-ys)*comp;X0=x-w//2+MARGEM;Y=(BARRA+dy-1+alt*sy);X=X0+xs+alt*sx;S=np.zeros((H,W),bool)
@@ -105,10 +119,10 @@ def deita_sombras(c):
 # ---------- pincéis das ruínas ----------
 PAREDAO=pal('2f2629 43363a 574849 6c5a55 836e60 9c856e b69d7f d0b794 e6d2ae');TIJOLO=pal('3a2c2a 55433c 6f5a4c 86705c 9b846c b09a7e c4b092 d8c8a8');CAPA=pal('5a4a44 7d6a5a a2917c b8a78e c9baa0 d6c9b0 e6dbc2 f6efdc')
 HERA=pal('1f2a20 2f3d28 44522f 5d6a38 7a8544 9aa257 bcbf78');OCRE=pal('4a3420 6e4c26 94682c b98a3a d8ae58')
-def pavimento(w,h,seed,p,areia,tam=42,ach=.50,centro=88,meia=48,solta=20,falta=.05,lasca=.16,persp=(.46,1.12),mancha=2.4,var=1.1,fixa=(),abre=(),miolo=None,fundo=3.2,fora=0,mato=0):
+def pavimento(w,h,seed,p,areia,tam=42,ach=.50,centro=88,meia=48,solta=20,falta=.05,lasca=.16,persp=(.46,1.12),mancha=2.4,var=1.1,fixa=(),abre=(),miolo=None,fundo=3.2,fora=0,mato=0,junta=.34):
     """lajes de forma livre, menores ao longe. Na beira o piso acaba pedra por pedra: onde falta laje aparece a areia, mais funda, com a
        grossura da pedra de cima. fixa: [(x0,x1,centro,meia)] · abre: [(x,meia largura)] onde as lajes chegam até o fundo ·
-       miolo(xx,yy): cor extra por cima da laje (mosaico) · fundo: px de sombra da beira · fora=1: a areia fica no meio e as lajes, em volta · mato=1: no lugar da areia, relva"""
+       miolo(xx,yy): cor extra por cima da laje (mosaico) · fundo: px de sombra da beira · fora=1: a areia fica no meio e as lajes, em volta · mato=1: no lugar da areia, relva · junta: parte das juntas que é funda"""
     r=np.random.RandomState(seed);pts=[];y=-tam*.4
     while y<h+tam:
         s=tam*(persp[0]+(persp[1]-persp[0])*min(1,max(0,(y-BARRA)/(h-BARRA-46))));x=-tam*r.rand()*2
@@ -124,7 +138,7 @@ def pavimento(w,h,seed,p,areia,tam=42,ach=.50,centro=88,meia=48,solta=20,falta=.
     # laje quebrada: um canto dela some
     a=r.rand(n)*6.283;q=((xx-P[i,0])*np.cos(a)[i]+(yy-P[i,1])/ach*np.sin(a)[i])/tam+(ruido(w,h,6,5,seed+8)-.5)*.3;T&=~((r.rand(n)<lasca+.5*(np.abs(e)<solta*.8))[i]&(q>.16));T=nd.median_filter(T,3)
     N=len(p);dy=(yy-P[i,1])/(tam*ach);dx=(xx-P[i,0])/tam;t=N*.55+((r.rand(n)-.5)*2*var)[i]+(fbm(w,h,120,46,seed+9,3)-.5)*mancha*1.6+(ruido(w,h,7,4,seed+10)-.5)*.9
-    b=f<4.2;l=-(dx*.7+dy*1.1);t=np.where(b&(l>.12),t+1.15,t);t=np.where(b&(l<-.16),t-.95,t);t=np.where(ruido(w,h,5,3,seed+11)>.90,t-1.1,t);t=np.where(f<1.55,np.where(ruido(w,h,9,5,seed+12)<.30,2.2,.9),np.maximum(1.7,t));K=np.clip(t,0,N-1).astype(int);o=vazio(w,h);o[...,3]=255;o[...,:3]=p[K]
+    b=f<3.6;l=-(dx*.7+dy*1.1);t=np.where(b&(l>.12),t+.85,t);t=np.where(b&(l<-.16),t-.75,t);t=np.where(ruido(w,h,5,3,seed+11)>.90,t-1.1,t);t=np.where(f<1.45,np.where(ruido(w,h,26,12,seed+12)<junta,.95,1.9),np.maximum(2.05,t));K=np.clip(t,0,N-1).astype(int);o=vazio(w,h);o[...,3]=255;o[...,:3]=p[K]
     if miolo is not None:miolo(o,T,f)
     s=relva(w,h,areia,seed+13,1.0) if mato else terra(w,h,areia,seed+13,1.3);A=areia[np.clip(s,0,len(areia)-1)];o[~T,:3]=A[~T]
     # a grossura da laje de cima e a sombra dela na areia; do outro lado, areia que subiu na pedra
@@ -186,6 +200,20 @@ def muro(L,h,seed,p=TIJOLO,capa=CAPA,topo=None,queda_=.7,capeado=.62,verde=HERA,
 def quebra_topo(a,seed,y,lado=1,claro=None,inc=.8):
     """parte a peça na diagonal a partir da linha y, com a fratura clara"""
     h,w=a.shape[:2];xx=np.arange(w);l=(a[...,3]>0).any(0).nonzero()[0];u=(xx-l.min())/max(1,l.max()-l.min());c=y+(u if lado>0 else 1-u)*inc*w*.6+(ruido(w,2,4,2,seed)[0]-.5)*7;yy=np.arange(h)[:,None];o=a.copy();o[yy<c]=0;m=o[...,3]>0;b=m&(~np.roll(m,1,0)|~np.roll(m,2,0)|~np.roll(m,3,0));b[0]=False;t=.75+.3*(ruido(w,h,4,3,seed+1)-.5);q=tinta(np.clip(t,0,.99),CAPA[3:] if claro is None else claro,.2);o[b]=q[b];return contorna(maior(o,1),'2a2028')
+def gasta(a,seed,passo=(7,21),forca=1):
+    """degrau e quina pisados por séculos: cada trecho curto da peça sobe ou desce 1 px, e a linha comprida deixa de existir"""
+    h,w=a.shape[:2];o=a.copy();r=random.Random(seed);x=0
+    while x<w:
+        l=r.randrange(*passo);d=r.choice((-1,0,0,1))*forca
+        if d:o[:,x:x+l]=np.roll(a[:,x:x+l],d,0);o[(0 if d>0 else h-1),x:x+l]=0
+        x+=l
+    return o
+def ferida(a,seed,n,p=None,raio=(4,11)):
+    """lascas grandes arrancadas da beira de cima e das quinas"""
+    p=CAPA if p is None else p;o=a.copy();h,w=a.shape[:2];r=random.Random(seed);m=a[...,3]>0;b=m&~nd.binary_erosion(m);ys,xs=np.where(b);yy,xx=np.mgrid[0:h,0:w]
+    for _ in range(n):
+        i=r.randrange(len(xs));R_=r.uniform(*raio);z=quebra(np.pad(((xx-xs[i])/R_)**2+((yy-ys[i])/(R_*.7))**2<1,3),seed+i,2,5)[3:-3,3:-3];o[z]=0;e=nd.binary_dilation(z,iterations=2)&(o[...,3]>0);o[e]=tinta(.30+.5*ruido(w,h,4,3,seed+i),p,.2)[e]
+    return o
 def fuste(alt=1.0,seed=1,tipo='coluna',quebrada=0,trinca_=2,verde=.62,inclina=0,luz=None):
     """coluna canelada do mapa antigo em altura própria, com rachadura, hera e topo partido. Nenhuma sai igual à outra"""
     a=R(tipo);h=a.shape[0];y0,y1=(18,60) if tipo=='coluna' else (24,70);n=int(round(h*(alt-1)))
@@ -262,7 +290,7 @@ def mosaico(rx,ry,seed,agua=0,gasto=.40):
     return o
 def assenta_mosaico(c,x,y,a,seed=3,f=.86):
     """mistura o mosaico com as lajes: onde ele gastou aparece a pedra, e uma sombra fina em volta o põe dentro do piso"""
-    h,w=a.shape[:2];X=x-w//2+MARGEM;Y=y-h//2+BARRA;s=c.terra[Y:Y+h,X:X+w];m=a[...,3]>0;d=nd.binary_dilation(m)&~m;s[d,:3]=(s[d,:3]*.70).astype(np.uint8);v=(bay(h,w)>1-f)|(ruido(w,h,6,4,seed)>.3);z=m&v;s[z,:3]=(a[z,:3]*.92+s[z,:3]*.08).astype(np.uint8)
+    h,w=a.shape[:2];X=x-w//2+MARGEM;Y=y-h//2+BARRA;s=c.terra[Y:Y+h,X:X+w];m=a[...,3]>0;d=nd.binary_dilation(m)&~m;s[d,:3]=(s[d,:3]*.70).astype(np.uint8);v=nd.median_filter((fbm(w,h,11,6,seed,2)>.5+(f-1)*-.0-.5*f+.12).astype(np.uint8),3)>0;z=m&v;s[z,:3]=(a[z,:3]*.92+s[z,:3]*.08).astype(np.uint8)
 def templo_partido(porta_=None,ferro='5a3a1e 8a5a2a c08a3c e8b850 fff0a8',corta=((92,106),(153,161))):
     """o templo grande do mapa antigo: porta fechada, frontão rachado de alto a baixo, com o lado direito cedendo, e um pedaço que caiu"""
     a=R('templo');h,w=a.shape[:2];m=np.zeros((h,w),bool);m[81:144,67:110]=True;a=porta(a,m,pal('1e1a1a 332a26 4c4034 655640 80704e 9c8c64') if porta_ is None else porta_,pal(ferro),7);W=w+8;H=h+8;o=vazio(W,H);cola(o,a,2,6);yy,xx=np.mgrid[0:H,0:W].astype(float)

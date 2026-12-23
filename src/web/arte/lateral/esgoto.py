@@ -18,7 +18,7 @@ def E_(k,claro=1.0):
 def limpo(p,k):return np.clip(p.astype(float)*k,0,255).astype(np.uint8)
 def parede(m,seed):
     """tijolo miúdo com fiadas de pedra e escorrido de água, mais escuro e verde no pé"""
-    H,W=m.shape;a=alvenaria(m,seed,TJ,(8,11),(13,25),.26,2.6,0,.05);b=alvenaria(m,seed+3,PD,(11,16),(20,40),.20,2.8,0,.03);yy=np.arange(H)[:,None];f=(fbm(W,H,90,34,seed+5,3)>.60)|(yy>HOR-52+7*(linha(W,30,seed+6,3)-.5)*2);a[f&m]=b[f&m]
+    H,W=m.shape;a=alvenaria(m,seed,TJ,(8,11),(13,25),.26,2.6,0,0);b=alvenaria(m,seed+3,PD,(11,16),(20,40),.20,2.8,0,0);yy=np.arange(H)[:,None];f=(fbm(W,H,90,34,seed+5,3)>.60)|(yy>HOR-52+7*(linha(W,30,seed+6,3)-.5)*2);a[f&m]=b[f&m]
     e=np.clip((ruido(W,H,9,90,seed+7)-.62)*3,0,1)*np.clip((yy-HOR+130)/60.,0,1);k=1-np.floor((e+(bay(H,W)-.5)*.2)*5)/5*.40;a[m,:3]=(a[m,:3]*np.broadcast_to(k,(H,W))[m][:,None]).astype(np.uint8);z=m&(fbm(W,H,30,18,seed+8,3)+np.clip((yy-HOR+70)/90.,-.3,.35)>.76);t=.2+.6*ruido(W,H,3,3,seed+9);v=tinta(t,MUSGO[:6],.3);o=a.copy();o[z,:3]=(a[z,:3]*.45+v[z,:3]*.55).astype(np.uint8);return o
 def pilar_(h,w,seed,p=PD):
     """pilastra de pedra em blocos, com capa e base, como as do mapa antigo"""
@@ -148,6 +148,18 @@ def lascas_do_rombo(c,xs,seed):
     for x in xs:
         for s in (-1,1):
             for k in range(3):w=r.randrange(18,44);h=r.randrange(9,20);c.poe(rocha(silhueta(w,h,lambda u:math.sin(math.pi*min(1,max(0,u)))**.6*.9,seed+k,2,8),seed+k+int(x),TJ if k%2 else PD,11,.8,musgo=MUSGO[2:],volume=.8,desce=.4),x+s*(88+k*15+r.randrange(6)),8+k%2*3)
+def desmoronado(c,lado,seed):
+    """ponta fechada: o teto da galeria caiu. Rocha, blocos com reboco e uma grade torta descem da parede até a frente, em pedras inteiras"""
+    X=(lambda x:x) if lado>0 else (lambda x:2047-x);E=(lambda a:a) if lado>0 else vira;r=random.Random(seed);L=[]
+    m=forma(210,300,[(210,30),(150,40),(112,70),(86,120),(70,176),(40,214),(20,262),(14,299),(210,299)],seed,7,18);a=rocha(m,seed+1,ROX,27,.9,volume=.8,desce=.30,mist=.5,musgo=MUSGO[2:]);c.poe(E(a),X(2150),14,False)
+    for y in range(24,186,15):
+        for k in range(3):q=r.randrange(18,38)+k*4;x=2078+k*34+int(y*.06)+r.randrange(-9,9);g=PD if r.random()<.42 else ROX;s=rocha(silhueta(q*2,int(q*1.25),lambda v:math.sin(math.pi*min(1,max(0,v)))**.42*.92,seed+y+k,2.4,9),seed+y+k,g,max(12,q*.8),.85,volume=.9,desce=.5,musgo=MUSGO[2:] if k%2 else None);L.append((y+r.randrange(-3,4),x,s))
+    b=vazio(56,64);G=pal('0c1012 1c2426 343f3e 55625a 84917c')
+    for x in range(4,52,9):tubo(b,[(x,62,1.7),(x+7,4,1.6)],G,x)
+    for y in (14,44):tubo(b,[(2,y+4,1.8),(54,y-1,1.8)],G,y)
+    L.append((92,2098,deita(b,18)))
+    for y,x,s in sorted(L,key=lambda q:q[0]):
+        s=E(s);sombra(c.chao[-CHAO:],X(x)+MARGEM+2,y+1,s.shape[1]*.5,5,.55);base(c.terra,s,X(x)+MARGEM,y+3+BARRA)
 def esgoto1():
     c=Gal('esgoto1','060d10','06090b',(.40,.44,.45));c.vaos=[336,976,1712];fundo_comum(c,41);chao_(c,1141);ralos(c,((180,104),(640,132),(1240,96),(1540,140),(1900,110)))
     mo=[(336,88,-46),(976,88,-46),(1712,88,-46)];rio=canal(c,1521,[(-144,-38),(400,-38),(1024,-39),(1600,-38),(2192,-38)],[(-144,-7),(400,-7),(1024,-6),(1600,-7),(2192,-7)],mo)
@@ -170,11 +182,11 @@ def esgoto1():
     B=lambda k,x,dy,v=0,f=1.55:c.poe(vira(E_(k,f)) if v else E_(k,f),x,dy)
     for x,dy in ((60,13),(80,17),(868,14),(1100,14),(1616,15),(1828,16)):B('barril',x,dy,x%2)
     for x,dy in ((40,15),(890,18),(1122,18),(1594,18)):B('caixa',x,dy,x%3==0)
-    c.poe(E_('barril',1.5)[:16],890,-4,False);c.poe(peca('dead_Bones_shadow1_7'),470,13);c.poe(peca('dead_Bones_shadow1_3'),1260,14);c.poe(peca('skulls'),1520,14);lascas_do_rombo(c,c.vaos,1621);c.fecha()
+    c.poe(E_('barril',1.5)[:16],890,-4,False);c.poe(escuro(peca('dead_Bones_shadow1_7'),.62),470,13);c.poe(escuro(peca('dead_Bones_shadow1_3'),.62),1260,14);c.poe(escuro(peca('skulls'),.62),1520,14);lascas_do_rombo(c,c.vaos,1621);c.fecha()
     # luz de rua: o bueiro em cima da chegada e outros dois ao longo da galeria
     c.luz(30,-120,200,RUA,.75,1.1);c.luz(40,60,150,RUA,.50,.5);c.luz(700,70,130,RUA,.30,.5);c.luz(1470,70,130,RUA,.30,.5)
     for x,y in c.T_:tocha_(c,x,y)
-    encosta(c,-1,1631,FIM_);passagem_g(c,1);c.antes.append(lambda:None);c.acaba(76,64,teto=1.5)
+    desmoronado(c,-1,1631);passagem_g(c,1);c.acaba(76,64,teto=1.5)
     c.camada('feixe',feixes(1641,[(-70,-262,44,.36,350),(-20,-262,24,.36,330),(600,-262,26,.30,380),(1380,-262,28,.30,380)],RUA),1,-HOR,0,.13,.5);fim_de_cena(c,71)
     c.op('g',[[x,-88,int(rio.yt[x-rio.xa])+r.randrange(10,28)] for x in (96,520,600,740,800,1106,1240,1580,1900,2060)]+[[x,-112,r.randrange(20,150)] for x in range(80,2000,171)],'#a8ecc8',frente=True)
     c.solta('poeira',16,['cfeadc','ffd890'],-104,130);c.solta('brasa',8,['ffd35a','ff9a3a','8a3a1a'],-90,20,frente=False);c.op('e','olhos',9,'#ff5a3a',1158,-58,3.4);c.op('e','bando',17,-88,'#050a0a',11);c.op('e','peixe',9,12,['#1a4a44','#9adcb8','#eafff0'],0)
@@ -200,23 +212,40 @@ def comporta(w=58,h=78,aberta=14,seed=5):
     c=b&(yy<h-aberta);t=.46-.20*(xx/w)+(ruido(w,h,2.4,20,seed+1)-.5)*.3+(fbm(w,h,16,16,seed+2,2)-.5)*.3;t=np.where((yy.astype(int)%17)<3,t+.18,t);t=np.where((yy.astype(int)%17)==3,t-.24,t);t=np.where(np.abs(xx-w/2)<3,t+.12,t);t=np.where(yy>h-aberta-3,t-.2,t);o[c]=tinta(np.clip(t,.03,.99),FERRO,.14)[c];f=c&(fbm(w,h,10,14,seed+3,3)>.60);o[f]=tinta(np.clip(t+.05,.03,.99),pal('241008 4a2410 7a421c a86830 cc9450'),.2)[f];g=c&((yy.astype(int)%17)==1)&((xx.astype(int)%9)==2);o[g,:3]=FERRO[5]
     return contorna(o,'0a0c0c')
 def tabuado(c,x0,x1,seed):
-    """a ponte: tábuas atravessadas por cima do canal, com cinta de ferro nas pontas, pregos, falhas e a água por baixo da beira"""
-    H=CHAO+BARRA;w=x1-x0;yb=BARRA-4;ye=BARRA+176;r=random.Random(seed);o=c.terra;X0=x0+MARGEM;cen=w/2.;yy=np.arange(ye-yb);x=0
-    som=o[yb:ye,X0-7:X0+w+7,:3];som[:, :7]=(som[:, :7]*.55).astype(np.uint8);som[:, -7:]=(som[:, -7:]*.55).astype(np.uint8);bas=tinta(np.clip(.10+(ruido(w,ye-yb,16,3,seed)-.5)*.3,.01,.99)*np.ones((ye-yb,w)),pal('050c0e 0a1c20 103236 1c5450'),.3);o[yb:ye,X0:X0+w]=bas
-    while x<w-4:
-        l=min(w-x,r.randrange(8,15));y0=r.randrange(0,5);y1=(ye-yb)-r.randrange(0,9);t0=.52+(r.random()-.5)*.36;g=ruido(l+2,ye-yb,2.2,30,seed+x);tor=((linha(ye-yb,26,seed+x,2)-.5)*2.2).round().astype(int);falta=r.random()<.05
-        for i in range(l-1):
-            for y in range(y0,y1):
-                if falta and 40<y<96:continue
-                u=(y/(ye-yb));X=int(round(cen+(x+i-cen)*(.955+.045*u)))+tor[y];
-                if not 0<=X<w:continue
-                t=t0+(g[y,i]-.5)*.42+.14*(i==0)-.24*(i>=l-2)-.10*(1-u);o[yb+y,X0+X]=[*MADR[max(0,min(6,int(t*7)))],255]
-        for y in (y0+7,(ye-yb)//2+r.randrange(-6,6),y1-10):
-            X=int(round(cen+(x+l//2-cen)*(.955+.045*y/(ye-yb))));o[yb+y:yb+y+2,X0+X:X0+X+2,:3]=FERRO[4];o[yb+y+1,X0+X+1,:3]=MADR[0]
-        x+=l
-    for s in (0,1): # cintas de ferro e sombra no encontro com a pedra
-        a=X0-1 if s==0 else X0+w-6;q=np.s_[yb+2:ye-6,a:a+7];t=.50-.09*np.arange(7)[None]+(ruido(7,ye-yb-8,4,9,seed+s)-.5)*.3;o[q]=tinta(np.clip(t,.05,.99),FERRO,.12)
-        for y in range(yb+12,ye-12,19):o[y:y+2,a+2:a+5,:3]=COBRE[5];o[y+2,a+2:a+5,:3]=COBRE[1]
+    """a ponte de madeira por cima do canal: quatro lances de tábuas curtas, que crescem para a frente e nunca emendam na mesma linha, vigas nas
+       bordas de trás e da frente, cinta de ferro dos lados, pregos, uma ou outra tábua faltando com a água lá embaixo"""
+    w=x1-x0;yb=BARRA-3;L=[34,41,48,55];r=random.Random(seed);o=c.terra;X0=x0+MARGEM;cen=w/2.;tot=sum(L);y=0
+    for s in (-1,1): # sombra da ponte na pedra dos dois lados
+        q=o[yb:yb+tot,(X0-9 if s<0 else X0+w):(X0 if s<0 else X0+w+9),:3];q[:]=(q*.55).astype(np.uint8)
+    fora=lambda yy_:int(round(9*(1-yy_/tot)))
+    for i,h in enumerate(L):
+        x=-r.randrange(0,9);esc=.80+.42*i/3
+        while x<w:
+            l=int(r.randrange(9,16)*esc);t0=.66+(r.random()-.5)*.24;g=ruido(l+2,h,2.4,20,seed+x*3+i*97);falta=False;d=r.randrange(0,3);e=r.randrange(0,2)
+            for j in range(h):
+                f_=fora(y+j)
+                for k in range(l):
+                    X=x+k
+                    if not f_<=X<w-f_:continue
+                    if falta or j<d and i and r.random()<.0:u=.10+.25*(NZ_[(y+j)%64,(X*2)%2336]-.3);v=pal('050c0e 0a1c20 103236 1c5450')[max(0,min(3,int(u*6)))]
+                    else:
+                        t_=t0+(g[j,k]-.5)*.34+.10*(k==0)-.26*(k>=l-1)+.16*(j<1)-.30*(j>=h-2)-.05*(3-i)*.6;t_=t_-.12 if j==h-3 else t_;v=MADR[max(0,min(6,int(t_*7)))]
+                    o[yb+y+j,X0+X]=[*v,255]
+            if not falta:
+                for j in (4,h-7):
+                    X=x+l//2
+                    if fora(y+j)+3<X<w-fora(y+j)-3:o[yb+y+j:yb+y+j+2,X0+X:X0+X+2,:3]=MADR[1];o[yb+y+j,X0+X,:3]=FERRO[4]
+            x+=l
+        y+=h
+    for j in range(tot): # cintas de ferro dos lados, acompanhando a perspectiva
+        f_=fora(j)
+        for k in range(6):
+            t_=.62-.11*k+(NZ_[j%64,k*7]-.5)*.3
+            for X,m in ((X0+f_+k-1,0),(X0+w-f_-6+k,0)):o[yb+j,X]=[*FERRO[max(0,min(5,int(t_*6)))],255]
+        if j%23==11:
+            for X in (X0+f_+1,X0+w-f_-4):o[yb+j:yb+j+2,X:X+2,:3]=COBRE[5]
+    v=o[yb+tot:yb+tot+11,X0:X0+w];H,W=v.shape[:2];yy=np.arange(H)[:,None];t_=.50-.045*yy+(ruido(W,H,30,2.4,seed+5)-.5)*.4+.22*(yy<1);v[:]=tinta(np.clip(np.broadcast_to(t_,(H,W)),.02,.99),MADR,.12) # viga da frente: a ponte tem grossura
+    v=o[yb+tot+11:yb+tot+24,X0:X0+w,:3];v[:]=(v*.35).astype(np.uint8)
 def poca_slime(c,x,y,rx,ry,p,seed):
     """poça de slime acesa: fundo escuro, borda grossa e um clarão que respira"""
     w=rx*2+22;h=ry*2+14;yy,xx=np.mgrid[0:h,0:w].astype(float);m=quebra(((xx-w/2)/rx)**2+((yy-h/2)/ry)**2<1,seed,5,13);r=random.Random(seed)
@@ -243,7 +272,7 @@ def esgoto2():
     q=queda(31,52,2597,ESP_,8,topo=3,larga=1.35,fios=(2.6,28),espuma=1.2);c.quedas.append((q,8,1345,-6,12));rio.queda(1345,52,-14,1.0);c.vapor+=[[1345+d_,-12,34,9,'#b8ecd0',5,9+abs(d_)%3,4] for d_ in (-30,-8,14,34)];c.luz(1345,-34,150,'5ae8c0',.75);c.luz(1345,20,170,'5ae8c0',.35,.45)
     hera(p,2601,MUSGO,.62,(4,30),onde=(yy<HOR-64)&(ruido(LARG,ALT,60,40,2603)>.55));c.fundos.append(('muro',p,-MARGEM,-HOR))
     # poças de slime
-    for x,y,rx,ry,pl,sd in ((236,128,40,9,SL_V,3),(520,58,34,7,SL_A,5),(700,126,58,12,SL_V,7),(880,72,30,7,SL_V,9),(1160,136,44,10,SL_A,11),(1530,68,36,8,SL_V,13),(1570,140,40,9,SL_A,15),(1846,118,54,12,SL_V,17),(1980,64,34,8,SL_A,19)):poca_slime(c,x,y,rx,ry,pl,sd)
+    for x,y,rx,ry,pl,sd in ((236,128,40,9,SL_V,3),(520,58,34,7,SL_A,5),(700,126,58,12,SL_V,7),(880,72,30,7,SL_V,9),(1160,136,44,10,SL_A,11),(1520,68,36,8,SL_V,13),(1540,140,40,9,SL_A,15),(1846,118,54,12,SL_V,17),(1980,64,34,8,SL_A,19)):poca_slime(c,x,y,rx,ry,pl,sd)
     yb,cr=nossa_margem(c,[rio],2611,None,rampa=46,relevo=.5,limiar=-12);meio_fio(c,yb,2613,onde=lambda x:not 1236<x<1456)
     ba=lambda L:balaustre_(c,c.PC,L);ba([-20,34,88,140,196,250]);ba([484,536,588]);ba([800,852,902]);ba([1120,1172,1224]);ba([1240,1292,1345,1398,1452]);ba([1500,1552]);ba([1800,1854,1908,1962,2010])
     B=lambda k,x,dy,v=0,f=1.55:c.poe(vira(E_(k,f)) if v else E_(k,f),x,dy)
@@ -255,9 +284,9 @@ def esgoto2():
         R_=roda_dagua();n=8;W=R_.shape[1]//n;H=78+0;a=np.concatenate([ilumina(R_[:H,q*W:(q+1)*W],campo(W,H,c.fontes,c.amb,690-W//2,-108),tinge=.05,teto=1.5) for q in range(n)],1);b=recorta(a) if 0 else a
         c.quadros([(b,n,690,-108+H,9)]);e=vazio(26,60);tubo(e,[(13,62,5),(13,34,4.4),(13,6,4)],MADR,5);e[2:12,5:21][e[2:12,5:21,3]==0]=[*FERRO[2],255];e=contorna(e,'120a08');e=indexa(c.banha(e,677,-62),24);c.fixo('eixo',e,676,-64)
         c.quadros([(linha_dagua(112,81,falha=.2),2,690,-29,2.6),(linha_dagua(92,87,falha=.4),2,690,-25,1.9,1)]);cq=queda(13,20,2701,ESP_,8,topo=3,larga=1.3,fios=(2,16),espuma=.8);c.quadros([(cq,8,742,-82,12)])
-    c.antes.append(roda);rio.queda(690,86,-28,.55);c.luz(690,-50,120,'8af0d0',.30)
+    c.antes.append(roda);rio.queda(690,86,-28,.55);c.luz(690,-56,118,'ffdca8',.95,1.0);c.luz(690,40,150,RUA,.34,.5)
     for x,y in ((100,-66),(500,-66),(888,-66),(1130,-66),(1812,-66)):tocha_(c,x,y,.95)
-    encosta(c,1,2631,lambda m,s:parede2(m,s));passagem_g(c,-1);c.acaba(76,64,teto=1.5)
+    desmoronado(c,1,2631);passagem_g(c,-1);c.acaba(76,64,teto=1.5);c.camada('feixe',feixes(2641,[(700,-262,40,.02,300),(662,-262,18,.02,290)],RUA),1,-HOR,0,.14,.5)
     for A,l1,l2 in c.SL:c.mapas.append(A);c.op('a',len(c.mapas)-1);c.LZ+=[l1,l2]
     V=valvula();c.quadros([(V,6,560,-88,3),(V,6,836,-88,3,2),(V,6,1900,-88,3,4),(V,6,190,-76,2)]);
     for x in (560,836,1900):c.LZ.append([x,-104,26,'#4ae0b0'])

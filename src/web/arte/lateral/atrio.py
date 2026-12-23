@@ -19,7 +19,7 @@ def arcada(c,x0,n,seed,vao=66,pe=22,mola=-44,alto=-104,cai=(),pano=None):
     L=n*vao+(n+1)*pe;W=L+40;H=150;yy,xx=np.mgrid[0:H,0:W].astype(float);Y=yy-H;X=xx-20;m=(X>=0)&(X<L)&(Y>=alto)&(Y<8);V=np.zeros((H,W),bool);F=[]
     for i in range(n):
         cx=pe+vao/2+i*(vao+pe);r=vao/2;v=(np.abs(X-cx)<r)&(Y>=mola)|(np.hypot(X-cx,(Y-mola)*1.04)<r)&(Y<mola);V|=v;F.append((cx,v))
-    topo=alto+np.zeros(W);R_=np.random.RandomState(seed);topo=topo+8*np.clip((linha(W,40,seed,3)-.52)*5,0,1)+(linha(W,6,seed+1,2)-.5)*3
+    topo=alto+np.zeros(W);R_=np.random.RandomState(seed);topo=topo+17*np.clip((linha(W,34,seed,3)-.50)*6,0,1)+(linha(W,6,seed+1,2)-.5)*4
     for i in cai:
         cx=pe+vao/2+i*(vao+pe);u=np.abs(np.arange(W)-20-cx)/(vao/2+pe*.45);topo=np.where(u<1,np.maximum(topo,mola+6-26*u**2.2-10*(linha(W,13,seed+i,2)-.5)),topo)
     m&=Y>=topo[None]
@@ -78,9 +78,9 @@ P_CERO2=pal('5a6034 74803e 929a50 b0b266 cccb84 e4e2a8')
 def atrio1():
     LZ_=lambda a:luz_(a,(1.02,1.02,1.04),(4,6,12),.92,.94)
     c=Sitio('atrio1','b4dae0','4a3c3a',sx=-.70,sy=.26,k=(.70,.72,.84),luz=LZ_);c.vaos=[336,1072,1712];AR='dcecec'
-    c.camada('ceu',ceu(1024,300,'6aaed6 84c0de a0d0e2 bcdee4 d6e8e2 ececdc fae8d2 ffe4cc',45,.05,.45,1.7),.02,-292);NU=pal('a8b8d0 c8d0dc e6e2e0 f8f0e4 ffffff');c.camada('altas',soltas(1024,130,47,NU,6,(100,260),(16,40),(.6,-.7)),.04,-240,3.0);c.camada('nuvens',bancos(1024,70,49,NU,5,(170,300),(30,62),(.6,-.7)),.07,-104,2.0)
+    c.camada('ceu',ceu(1024,300,'62a8d4 7cbadc 9acce2 b8dce4 d4e8e2 ecebda fae6cc ffdcc0',45,.07,.12,1.7),.02,-292);NU=pal('a8b8d0 c8d0dc e6e2e0 f8f0e4 ffffff');c.camada('altas',soltas(1024,130,47,NU,6,(100,260),(16,40),(.6,-.7)),.04,-240,3.0);c.camada('nuvens',bancos(1024,70,49,NU,5,(170,300),(30,62),(.6,-.7)),.07,-104,2.0)
     # o mar da manhã: ilhas, galeras que derivam e o brilho da água
-    s=serra(1024,54,51,pal('8aa8c4 9cb6cc b2c6d4 c8d6da'),alt=.8,esc=120,pe=('d6e6e6',.35));s[:, 520:700]=0;c.camada('ilhas',s,.08,-74);M=mar(256,34,53,MARE);c.quadros([(M,6,x+128,2,3.2,x//256) for x in (0,256,512,768)],.13,1024)
+    PI=pal('6888a8 7e9cb8 92acc2 a6bcca b8cad2 cad6d8 dce2de eceee4 faf6ea');s=rochedos(1024,58,51,[(90,250,.62,.2),(180,150,.92,0),(300,120,.40,.8),(610,120,.36,.3),(850,210,.80,0),(960,150,.48,.6)],p=PI,cor_='c8dfe6',f=.40,df=.10);c.camada('ilhas',s,.08,-76);M=mar(256,34,53,MARE);c.quadros([(M,6,x+128,2,3.2,x//256) for x in (0,256,512,768)],.13,1024)
     b1=nevoa(vela_de_barco(1.0,3),AR,.30);b2=nevoa(vela_de_barco(.7,5,AZ_),AR,.42);c.op('b',1.2,5.2,.1,[['p',.13,1024,[[c.peca(b1),300,-54]]]],26,64.);c.op('b',.9,4.4,.6,[['p',.13,1024,[[c.peca(b2),720,-46]]]],-18,53.);c.nevoa(.16,-44,34,'f4f4e8',.34,3,53)
     # terraço da frente do mar: ciprestes e colunas claras
     m=vazio(1408,96);cola(m,colina(1408,38,57,pal('8a9a7a 9cab86 b2bd98 c8ceac'),.6,230),0,58)
@@ -168,13 +168,13 @@ def vaso_flor(seed,cor_=('a03468 d05a90 f09cc0 ffe0ec'),r=9):
 def atrio2():
     LZ_=lambda a:luz_(a,(1.05,1.04,1.02),(8,8,8),1.02,.90)
     c=Sitio('atrio2','78b8e4','3a3a34',sx=.16,sy=.13,k=(.66,.70,.80),luz=LZ_);c.vaos=[336,976,1712];AR='c4deea'
-    c.camada('ceu',ceu(1024,300,'2a6cbc 357cca 468ed6 60a4e0 82bae8 a8d0ee cce4f0 e8f2ee',55,.05,.45,1.7),.02,-292);NU=pal('8aa8d0 b0c8e4 d6e4f0 f2f6f8 ffffff');c.camada('altas',soltas(1024,150,57,ar(NU,'8abce6',.20),5,(120,260),(30,66),(-.1,-.95)),.05,-250,3.4);c.camada('nuvens',bancos(1024,124,59,NU,5,(200,340),(64,118),(-.15,-.95)),.08,-128,2.4)
-    c.camada('serra',serra(1024,58,61,pal('6a90b4 7ea2c0 96b6cc b0c8d4 c6d6d8'),alt=.8,esc=130,pe=('c8dce4',.4)),.12,-48)
+    c.camada('ceu',ceu(1024,300,'2664b8 3074c6 4088d4 589ee0 7ab6e8 a2ceee c8e4f2 e8f4f0',55,.06,.12,1.7),.02,-292);NU=pal('8aa8d0 b0c8e4 d6e4f0 f2f6f8 ffffff');c.camada('altas',soltas(1024,150,57,ar(NU,'8abce6',.20),5,(120,260),(30,66),(-.1,-.95)),.05,-250,3.4);c.camada('nuvens',bancos(1024,124,59,NU,5,(200,340),(64,118),(-.15,-.95)),.08,-128,2.4)
+    PI=pal('4a78a0 5c8ab0 7098ba 86a8c2 9cb8ca b2c6d0 c6d4d6 dce4dc f0f2e6');c.camada('serra',rochedos(1024,84,61,[(80,240,.60,.2),(240,210,.88,0),(420,200,.56,.7),(600,240,.80,.1),(790,190,.52,.8),(930,230,.94,.2)],p=PI,mato=pal('3e6a5a 52806a 6a967a 88ae8c'),cor_='a4ccea',f=.46,df=.14),.12,-66)
     # a colina sagrada, com o templo no alto, a escada em zigue-zague e os ciprestes
     w=1408;h=124;yy,xx=np.mgrid[0:h,0:w].astype(float);u=np.abs(np.arange(w)-704.);pr=h-(16+10*linha(w,90,63,3,True)+ (48*np.clip(1-np.maximum(0,u-120)/210.,0,1)**1.15)+5*(linha(w,18,64,3,True)-.5));m=yy>=pr[None];co=escarpa(m,65,pal('5c5a50 78746a 948e7c b0a890 c8bfa4 dcd4b8 eee8d0'),4,9,.4);v=m&((yy-pr[None])<7+16*fbm(w,h,60,30,66,3))|m&(fbm(w,h,44,18,67,3,True)>.60);co[v,:3]=RELVA[2:7][np.clip((fbm(w,h,16,6,68,3)*5.4-.4).astype(int),0,4)][v]
     for k in range(5):y0=h-14-k*10;d=1 if k%2 else -1;x0=704-44*d+k*3*d;tubo(co,[(x0,y0,1.6),(x0+88*d-k*6*d,y0-10,1.6)],pal('8a8474 c8c0aa ece6d2 fffdf0'),k,contorno=False)
-    co=nevoa(co,AR,.30);te=nevoa(templinho(10),AR,.14);base(co,te,704,int(pr[704])+3);c.camada('colina',co,.30,-112);g=c.grupo(.30,1408)
-    for x,k in ((520,'cipreste'),(548,'cipreste_medio'),(590,'cipreste'),(822,'cipreste_medio'),(858,'cipreste'),(900,'oliveira2'),(440,'oliveira'),(80,'cipreste'),(112,'cipreste_medio'),(260,'oliveira'),(1150,'cipreste'),(1300,'oliveira2')):a=nevoa(LZ_(R(k)),AR,.36);y=int(pr[x])-112+9;g.poe(a[int(a.shape[0]*.12):],x,y,raiz(a,1.8,3,9,.6 if 'oli' in k else .9,0))
+    co=nevoa(co,AR,.30);te=nevoa(templinho(10),AR,.14);base(co,te,704,int(pr[704])+3);c.camada('colina',co,.30,-97);g=c.grupo(.30,1408)
+    for x,k in ((520,'cipreste'),(548,'cipreste_medio'),(590,'cipreste'),(822,'cipreste_medio'),(858,'cipreste'),(900,'oliveira2'),(440,'oliveira'),(80,'cipreste'),(112,'cipreste_medio'),(260,'oliveira'),(1150,'cipreste'),(1300,'oliveira2')):a=nevoa(LZ_(R(k)),AR,.36);y=int(pr[x])-97+9;g.poe(a[int(a.shape[0]*.12):],x,y,raiz(a,1.8,3,9,.6 if 'oli' in k else .9,0))
     m2=vazio(1408,70);cola(m2,nevoa(colina(1408,40,69,RELVA[2:],.62,190),AR,.14),0,30);c.camada('jardim',m2,.52,-52);g=c.grupo(.52,1408)
     for x,k in ((60,'oliveira'),(330,'cipreste'),(362,'cipreste_medio'),(394,'cipreste'),(760,'oliveira2'),(1010,'cipreste_medio'),(1044,'cipreste'),(1230,'oliveira')):a=nevoa(LZ_(R(k)),AR,.18);g.poe(a,x,12,raiz(a,2.2,3,9,.6 if 'oli' in k else .9,0))
     c.terra,T=pavimento(LARG,CHAO+BARRA,511,MARM,RELVA,tam=46,centro=92+BARRA,meia=54,solta=20,falta=.04,lasca=.08,fixa=PASSA(-1,92,46)+FIM(92),abre=((640,120),(1344,140)),mato=1);assenta_mosaico(c,640,74,mosaico(176,56,73),5);rachado(c.terra,T,515,60,'7a7a80');corte(c.terra,170+BARRA,PAREDAO[:7],'3a3a34',516)
@@ -183,14 +183,14 @@ def atrio2():
     fio=poe_fonte(c,640,15);c.LZ.append([640,-85,30,'#fff0a0'])
     c.em(R('atena'),470,12);c.em(vira(R('atena')),808,12);c.cipreste('cipreste_medio',440,6);c.cipreste('cipreste_medio',842,6)
     # marco: a escadaria larga com a colunata no alto
-    e=vazio(LARG,ALT);escada_frente(e,1344,10,-46,122,88,8,MARM,75,1.,.86,.55,1.2);es=recorta(e)
+    e=vazio(LARG,ALT);escada_frente(e,1344,10,-46,122,88,8,MARM,75,1.,.86,.55,1.2);es=hera(gasta(recorta(e),77,(12,23)),79,RELVA[1:],.50,(4,30),cheia=.7)
     for x,sd,q in ((1206,81,0),(1246,83,0),(1442,85,0),(1482,87,16)):c.em(fuste(.90,sd,quebrada=q),x,-40,0)
-    c.em(muro(120,46,541,topo=lambda u:.62+.38*min(1,u*2),p=MARM[:7],capa=MARM,verde=RELVA[1:],alt=(12,16),larg=(20,40)),1200,8);c.em(muro(120,46,543,topo=lambda u:1-.36*max(0,u-.5)*2,p=MARM[:7],capa=MARM,verde=RELVA[1:],alt=(12,16),larg=(20,40)),1488,8);c.em(es,1344,12,0,1);c.em(R('leao'),1206,18);c.em(vira(R('leao')),1482,18)
+    c.em(muro(120,46,541,topo=lambda u:.62+.38*min(1,u*2),p=MARM[:7],capa=MARM,verde=RELVA[1:],alt=(12,16),larg=(20,40)),1200,8);c.em(muro(120,46,543,topo=lambda u:1-.36*max(0,u-.5)*2,p=MARM[:7],capa=MARM,verde=RELVA[1:],alt=(12,16),larg=(20,40)),1488,8);c.em(es,1344,12,0,1);c.em(cresce(R('blocos'),.7,3),1420,-6,0);c.em(cresce(R('toco2'),.7,5),1282,-18,0);c.em(R('leao'),1206,18);c.em(vira(R('leao')),1482,18)
     for x,dy,sd,co_ in ((1262,-42,3,0),(1426,-42,5,1),(1160,14,7,1),(1530,14,9,0),(560,18,11,1),(720,18,13,0),(210,14,15,1),(1840,14,17,0),(900,13,19,0)):
         a,p=vaso_flor(sd,('a03468 d05a90 f09cc0 ffe0ec','b84820 e87838 fcb060 ffecc0')[co_]);c.em(a,x,dy,.6);c.vivo(p,x,dy-14,raiz(p,1.8,3,6,.95,0),c.gb,0)
-    c.oliveira('oliveira',1890,9);c.em(R('filosofo'),1800,10);c.em(R('toco'),1954,14);c.cipreste('cipreste_alto',2030,8);c.cipreste('cipreste',160,6);c.oliveira('oliveira2',236,9,1);c.em(R('altar'),1088,14);c.em(R('vasos'),1122,16);c.em(R('caida'),1580,15)
+    c.oliveira('oliveira',1890,9);c.em(R('filosofo'),1814,10);c.em(R('toco'),1954,14);c.cipreste('cipreste_alto',2030,8);c.cipreste('cipreste',160,6);c.oliveira('oliveira2',210,9,1);c.em(R('altar'),1088,14);c.em(R('vasos'),1122,16);c.em(R('caida'),1580,15)
     for x,dy,k in ((502,13,3),(776,13,5),(1060,13,9),(1600,13,11),(1772,13,13),(1860,14,15),(1990,14,17),(120,14,19)):c.moita(x,dy,k,p=RELVA[1:])
-    c.fecha();passagem(c,-1);fecho(c,1,905);deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.gb,yb,cr,[junco(9+i*2,1590+i,RELVA[2:],None,6,14) for i in range(3)],1591,(6,14));c.im['plano']=c.plano;ordena(c,c.ga,c.gb);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q[0]=='a')));c.quadros(fio);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q is c.gc.o)))
+    c.fecha();passagem(c,-1);fecho(c,1,905);deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.ga,yb,cr,[junco(9+i*2,1590+i,RELVA[2:],None,6,14) for i in range(3)],1591,(6,14));c.im['plano']=c.plano;ordena(c,c.ga,c.gb);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q[0]=='a')));c.quadros(fio);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q is c.gc.o)))
     final(c,yb,5151,RELVA[1:],pal('142820 1e3a28 2c5230 3f6c38 5c8a46'),('1e3a58',.20),folhas=(('d05a90','ffe0ec'),('5c8a40','bcd47c'),('f09cc0','ffffff')),po=('ffffff','fff6c0'));c.solta('borboleta',5,[['ffffff','4a5a7a'],['ffc850','5a3a1e'],['f49ac0','4a2038']],-40,70);c.op('e','bando',10,-94,'#ffffff',7,'a');c.op('e','bando',21,-76,'#e8f0f8',6,'a')
     c.sons=[['fonte',640,260,.8],['vento',1024,1400,.4]];return c
 if __name__=='__main__':roda_vivo('atrio',[atrio1,atrio2],'Arte dos dois trechos do Átrio do Sol, feita com as peças do próprio mapa antigo.')
