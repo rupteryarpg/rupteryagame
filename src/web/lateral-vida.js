@@ -56,6 +56,8 @@ const LateralVida=(()=>{
    c.drawImage(P.C[((Q[i]||0)+P.n)*P.k+(u>>9)],u&511,0,l,P.R,X,Y+P.y0,l,P.R)})}}
  T.q=(c,K,o,V)=>{const [,f,rep,L]=o;for(const [s,n,x,y,r,a=0] of L){const [sx,sy,w,hh]=K.D.s[s];cada(V,f,rep,x,w,X=>c.drawImage(K.folha,sx+(floor(V.t*r+a)%n)*w,sy,w,hh,X,V.yh+y+V.oy,w,hh))}}
  T.b=(c,K,o,V)=>{const y=V.oy,x=V.x0;if(!V.fixo){V.oy+=round(o[1]*sin(TAU*(V.t/o[2]+o[3])));if(o[5])V.x0+=round(o[5]*sin(TAU*V.t/o[6]))}for(const s of o[4])T[s[0]](c,K,s,V);V.oy=y;V.x0=x}
+ // Cai devagar e recomeça do alto (pedaço de castelo no rasgo da Fenda): [peça, x, y de cima, y de baixo, segundos, atraso de 0 a 1, vaivém].
+ T.d=(c,K,o,V)=>{for(const [s,x,ya,yb,P,a,z] of o[1]){const S=peca(K,s),u=mod(V.t/P+a,1),X=round(V.x0+x+z*sin(TAU*(2*u+a))),Y=round(V.yh+V.oy+ya+(yb-ya)*u);if(X+S.w>V.cx&&X<V.cx+V.vw&&Y+S.h>V.cy&&Y<V.cy+V.vh)c.drawImage(K.folha,S.x,S.y,S.w,S.h,X,Y,S.w,S.h)}}
  // Água, só na área visível. Mapa: vermelho = tom (0 fora d'água), verde = espuma, azul = agitação. refl: o que está em pé atrás, já virado.
  const CURVA=Int16Array.from({length:1024},(_,i)=>{const s=(i-512)/128;return round(16*(s<-1.1?-1.5:s<.55?s*.75:s<.95?.6+(s-.55)*3:s<1.5?2.2:3))})
  const i32=L=>Int32Array.from(L,c=>cor32(c)|0)

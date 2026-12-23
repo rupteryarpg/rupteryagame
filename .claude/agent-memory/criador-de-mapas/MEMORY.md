@@ -164,6 +164,24 @@
 | nerethis1 Margens do Estige | boca da gruta ao longe, contraluz ciano; areia negra molhada e tábuas | caveira que verte o rio, barca de Caronte, templo afogado entre anjos, cais com guindaste | 10, 30, 52 |
 | nerethis2 Cripta Submersa | cascata e veio ciano, azul-violeta; basalto com fósseis | santa afogada, serpente de osso, dragão e cripta, costelas do leviatã | 11, 31, 50 |
 
+### Salas de chefe: Cume dos Ventos, Caldeira Ancestral e Trono da Fenda (23/12/2026). O dono ainda não viu
+- **Onde fica.** `colosso.py` (pincéis), `cume.py`, `caldeira.py` e `fenda.py`, uma cena cada. `python3 fenda.py` refaz a sala inteira em menos de 1 min.
+- **Marco colossal se modela, não se amplia.** `Barro`: `tubo`, `bola`, `chapa` (volumes que se fundem), `fura` (vê-se o que está atrás), `pedra` (vira rocha facetada), `pinta` (luz, sombra própria, neve, paleta curta). Crânio, garras, trono, correntes e ovo saíram daí no primeiro rascunho.
+- **Cabe em 116 px.** Na tela deitada só aparecem 116 px acima do horizonte: olho, dentes, quebra do trono e boca do ninho ficam abaixo disso; chifre, ponta do trono e garra ao longe sobem até 250 px e fazem a tela em pé.
+- **Uma peça diz quem mora ali.** O ninho lia como casco de barco até entrar um ovo do tamanho de dois heróis e galhos para todo lado. A caveira só leu quando a boca ficou escura por trás dos dentes.
+- **O rasgo não pode ser da cor do céu.** Céu violeta escondia o rasgo violeta; com o céu cinza-ardósia ele saltou. Lasca de vidro precisa de cor por dentro: só com o contorno parece papel recortado.
+- **Piso por sala.** Rocha em camadas (`piso_do_cume`), lava em cordas (`lava_fria`), placas que racham em raio a partir do trono (`piso_rachado`). Contraste em 30 a 34% no miolo.
+- **Sombra de contato** com `sombra_do_pe`, que segue o pé de verdade da peça; `assenta_largo` deixava uma faixa pontilhada reta na linha do fundo.
+- **Movimento.** Nuvem ou fumaça que corre + sombra no chão (`manchas`, .22) + pó rasteiro (`rajadas`, .18) levaram de 1 a 5% para 8 a 14%. Acima de .28 vira véu e apaga o desenho.
+- **Aresta reta.** Coluna de basalto e grade de ferro estouram `reta`: cada tambor 1 px fora do prumo, barra torta e quebrada (8,7 para 2,7 e 5,4 para 3,9).
+- **Fraco ainda.** No celular em pé, embaixo do piso da Caldeira e da Fenda fica preto. O grifo é marrom e o ninho também: a madeira foi puxada para o cinza frio, e a cabeça branca e o contorno é que o separam na primeira linha.
+
+| Sala | Luz | Marco | Pontas |
+| --- | --- | --- | --- |
+| cume1 | manhã fria, sol baixo atrás do ninho | ninho de troncos e ossos entre duas garras de pedra, com o ovo | abismo de nuvens · costão com neve |
+| caldeira1 | clarão da lava, céu vermelho | crânio de dragão de 500 px com o tesouro aos pés | tubos de basalto que pendem e que sobem |
+| fenda1 | cinza-ardósia com o rasgo violeta | trono partido na frente do céu rachado, quatro correntes | portão com grade · vazio com pedaços do castelo |
+
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
 2. Copie o script do mapa mais parecido, troque paletas, céu e o que está em pé; escolha 3 marcos e uma entrada própria. Não repita a árvore, a lua ou a entrada de outro mapa.
