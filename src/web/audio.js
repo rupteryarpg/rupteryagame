@@ -28,6 +28,8 @@ const tracks=[
  ['ninho','Campos das Harpias','As primeiras asas',0,'harpias'],
  ['poco','Muralhas de Kharveth','O olhar do abismo',0,'muralhas'],
  ['ninho','Coroa da Aurora','As primeiras asas',0,'coroa']];
+// Salas de chefe e GvG tocam o ambiente do mapa com o mesmo clima.
+const SALA={cume:'harpias',ocaso:'cursed',bronze:'cnossos',jardim:'muralhas',caldeira:'vorgath',fenda:'vorgath',gvg:'atrio'};
 const fundo=q=>'ambientes/'+(q[4]||q[0])+'.mp3';
 // Laços novos (ferramentas/som-ambientes.py) levam 0,2 s de sobra em cada ponta: repete só o miolo, que tem segundos inteiros.
 function gira(s,id){
@@ -114,7 +116,7 @@ function scene(){
  // Mapa de lado: vale o nome da cena (vorgath1 → vorgath), na faixa inteira. As áreas por coordenada abaixo são dos mapas vistos de cima.
  const masmorra=/^dg\d/.test(z.key),lado=typeof Lateral!=='undefined'&&Lateral.de(z);
  if(masmorra||lado){
-  const nome=masmorra?'dungeon':Lateral.faixa(z,p).cena.replace(/\d+$/,''),i=tracks.findIndex(q=>q[4]===nome);
+  const cena=masmorra?'dungeon':Lateral.faixa(z,p).cena.replace(/\d+$/,''),nome=SALA[cena]||cena,i=tracks.findIndex(q=>q[4]===nome);
   return lastArea=i<0?area:i
  }
  const x=p.gx,y=p.gy-z.base;
@@ -549,7 +551,7 @@ const lugar=new Map();
 function fontes(){
  if(muted||onCover()||get('rp-lobby')?.hidden===false||typeof Lateral==='undefined'||typeof p==='undefined'||!p)return [];
  const z=Frontier.huntAt(p);if(!z||!Lateral.de(z))return [];
- const f=Lateral.faixa(z,p),v=LateralCenas.CENAS[f.cena]?.vida,x=p.x-f.x0*32,soma={};
+ const f=Lateral.faixa(z,p),v=LateralCenas.CENAS[f.cena]?.vida,x=p.x-Lateral.origem(f),soma={};
  // Andar espelhado da dungeon: as posições viram junto com o cenário. A entrada sorteada da dungeon também soa (dungeon.js).
  const lista=(f.sons||v?.sons||(v?.fogos||[]).map(q=>[/_queda$/.test(q[0])?'lavaqueda':'fogo',q[2],300,.8])).map(q=>f.espelho?[q[0],2048-q[1],q[2],q[3]]:q);
  for(const [tipo,sx,raio,vol=1] of [...lista,...window.RPDungeon?.sons(z,f)||[]]){

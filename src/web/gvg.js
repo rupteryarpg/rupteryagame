@@ -16,61 +16,28 @@ const aviso=t=>{try{notify(t)}catch{}};
 const el=(tag,txt,cl)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cl)x.className=cl;return x};
 let st=null,run=null,escolha=new Set(),fim=0;
 
-// ───── Arena: 64x48 casas, chão de x 8 a 55 e y 14 a 33, quatro pilares 2x2 (igual a gvg_piso no servidor) ─────
-const piso=(x,y)=>x>=8&&x<=55&&y>=14&&y<=33&&!((x===19||x===20||x===43||x===44)&&(y===17||y===18||y===29||y===30));
+// ───── Arena: uma faixa de lado, colunas 8 a 55 e linhas 22 a 26, dentro do que o servidor aceita (gvg_piso). A arte é a cena gvg1. ─────
 function arena(){
- const i=Frontier.special.length,base=i*64;let solid='';
- for(let y=0;y<48;y++)for(let x=0;x<64;x++)solid+=piso(x,y)?'0':'1';
- return {id:i,key:'gvg_arena',room:true,gvg:true,name:'Arena da GvG',floor:'GvG',area:'Arena',solid,base,point:[10,base+24],safe:[],spawns:[],kinds:[],links:[],fires:[],areas:[0],list:[],footsteps:Array(3072).fill('p')};
+ const i=Frontier.special.length,base=i*64,Z=Lateral.zonas.gvg_arena;
+ return {id:i,key:'gvg_arena',room:true,gvg:true,name:'Arena da GvG',floor:'GvG',area:'Arena',solid:Lateral.solido('gvg_arena'),base,point:[Z.chegada[0],base+Z.chegada[1]],safe:[],spawns:[],kinds:[],links:[],fires:[],areas:[0],list:[],footsteps:Array(3072).fill('p')};
 }
+// O servidor larga os cinco de cada time um pouco além da última linha: traz para dentro da faixa.
+const linha=y=>Math.max(22,Math.min(26,Math.floor(y/32)));
 const COR={a:'#4fa3ff',b:'#ff6a55'};
-function pintarFundo(z){
- const a=z.paint=document.createElement('canvas');a.width=2048;a.height=1536;const g=a.getContext('2d');g.imageSmoothingEnabled=false;
- const r=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
- r(0,0,2048,1536,'#0f121b');
- const pedra=['#383b43','#3d3f47','#34373f','#41434b','#393c44'];
- for(let y=12;y<=35;y++)for(let x=6;x<=57;x++){
-  const u=x*32,v=y*32,n=((x*19+y*13+x*y)*41)%97;
-  if(!piso(x,y)){
-   // muro de tijolos (a mesma textura das salas de chefe), só na borda do chão
-   const borda=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].some(([i,j])=>piso(x+i,y+j));
-   if(!borda)continue;
-   for(let j=0;j<2;j++){const d=(j+y)%2?8:0;r(u,v+j*16,32,15,'#232634');for(let k=-d;k<32;k+=16){r(u+Math.max(0,k),v+j*16,Math.min(15,32-Math.max(0,k)),14,(k+j+x)%3?'#2b2f3e':'#262a38');r(u+Math.max(0,k),v+j*16,Math.min(15,32-Math.max(0,k)),2,'#3b3f4f')}r(u,v+j*16+14,32,2,'#181c25')}
-   if(piso(x,y+1))r(u,v+29,32,3,'#98764b');
-   continue;
-  }
-  r(u,v,31,31,pedra[n%5]);r(u+1,v+1,29,1,'#5a5c64');r(u,v+30,31,1,'#26282f');r(u+n%23+3,v+n%19+3,3,2,'#2c2f36');
-  // metade de cada time com um tom
-  if(x<=15)r(u,v,31,31,'#4fa3ff12');if(x>=48)r(u,v,31,31,'#ff6a5512');
- }
- // trilho do carrinho e círculo do ponto (o desenho de cada modo vem por cima, ao vivo)
- for(let x=400;x<=1648;x+=16){r(x,780,10,3,'#6b5536');r(x,792,10,3,'#6b5536')}
- for(let x=400;x<=1648;x+=32)r(x,776,4,22,'#4d3b25');
- g.save();g.translate(1040,784);g.scale(1,.82);g.strokeStyle='#a28258';g.lineWidth=3;g.beginPath();g.arc(0,0,112,0,7);g.stroke();
- g.strokeStyle='#ffdc9555';g.lineWidth=1;for(let i=0;i<16;i++){g.rotate(Math.PI/8);g.strokeRect(-2,104,4,14)}g.restore();
- const prop=(id,x,y)=>{try{RPKit.decor(g,id,x*32+16,y*32+16)}catch{}};
- for(const [x,y] of [[19,17],[43,17],[19,29],[43,29]]){r(x*32,y*32,64,64,'#2a2d36');r(x*32+2,y*32+2,60,4,'#4a4c55');prop('olColumn',x,y+1);prop('olColumn',x+1,y+1)}
- for(const y of [16,32]){prop('olStandard',10,y);prop('olStandard',53,y)}
- for(const y of [15,33])for(const x of [24,39])prop('olPyre',x,y);
- // bases: um tapete com a cor do time
- for(const [lado,x] of [['a',336],['b',1712]]){g.fillStyle=COR[lado]+'40';g.fillRect(x-56,784-90,112,180);g.strokeStyle=COR[lado];g.lineWidth=2;g.strokeRect(x-56,784-90,112,180)}
-}
 function carrinho(c,x,y){
  const r=(a,b,w,h,cor)=>{c.fillStyle=cor;c.fillRect(Math.round(x+a),Math.round(y+b),w,h)};
  r(-26,-30,52,24,'#6e4a28');r(-26,-30,52,3,'#9a6b3a');for(const k of [-18,-2,14])r(k,-28,2,20,'#4e331b');
  r(-28,-8,56,4,'#3c2a18');r(-22,-36,44,7,'#b8933f');r(-22,-36,44,2,'#e2c066');
  for(const k of [-18,14]){r(k-6,-6,12,12,'#2a2118');r(k-4,-4,8,8,'#6a5844');r(k-1,-1,2,2,'#c9b48e')}
 }
+// Por cima do cenário e por baixo dos heróis: o círculo do ponto, cortado na beira do chão, ou o carrinho.
 function draw(c,z,mini=false){
- if(!z.paint)pintarFundo(z);
- const y0=mini?0:z.base*32;c.save();c.imageSmoothingEnabled=false;c.drawImage(z.paint,0,y0);
- const pt=run?.partida;
- if(pt?.modo==='ponto'){
-  const t=performance.now()/1000,dono=run.dono;c.save();c.translate(1040,y0+784);c.scale(1,.82);
-  c.fillStyle=(dono?COR[dono]:'#ffdc95')+(dono?'38':'18');c.beginPath();c.arc(0,0,112,0,7);c.fill();
-  c.strokeStyle=dono?COR[dono]:'#ffdc95';c.globalAlpha=.6+.3*Math.sin(t*4);c.lineWidth=3;c.beginPath();c.arc(0,0,112,0,7);c.stroke();c.restore();
+ const y0=mini?0:z.base*32,pt=run?.partida;if(!pt)return;c.save();c.imageSmoothingEnabled=false;
+ if(pt.modo==='ponto'){
+  const t=performance.now()/1000,dono=run.dono,cor=dono?COR[dono]:'#ffdc95';c.beginPath();c.rect(256,y0+704,1536,160);c.clip();c.beginPath();c.arc(1040,y0+784,112,0,7);
+  c.fillStyle=cor+(dono?'38':'18');c.fill();c.strokeStyle=cor;c.globalAlpha=.6+.3*Math.sin(t*4);c.lineWidth=3;c.stroke();
  }
- if(pt?.modo==='carrinho'){const x=run.carro??pt.carrinho;carrinho(c,x,y0+800)}
+ if(pt.modo==='carrinho')carrinho(c,run.carro??pt.carrinho,y0+800);
  c.restore();
 }
 
@@ -82,7 +49,7 @@ function entrar(r){
  const z=arena();run={z,partida:r.partida,eu:r.eu,y0:z.base*32,hero:p,carro:r.partida.carrinho,dono:null,mortoAte:0};
  if(by('gv-janela')?.open)by('gv-janela').close();
  Frontier.enterRoom(z,null);
- place(p,Math.floor(r.eu.x/32),z.base+Math.floor(r.eu.y/32));path=[];
+ place(p,Math.floor(r.eu.x/32),z.base+linha(r.eu.y));path=[];
  hud(true);aviso('GvG · '+MODO[r.partida.modo]+' · '+r.partida.nome_a+' × '+r.partida.nome_b);
  try{log('GvG · '+MODO[r.partida.modo]+' · '+DICA[r.partida.modo],'good')}catch{}
 }
@@ -96,7 +63,7 @@ function sair(avisar=true){
 window.addEventListener('rp-hunt-travel',()=>{if(run&&!run.saindo&&Frontier.huntAt(p)!==run.z)sair(false)});
 function corrigir(eu){
  if(!eu||!run)return;const x=eu.x,y=eu.y+run.y0;
- if(Math.hypot(p.x-x,p.y-y)>96){place(p,Math.floor(x/32),Math.floor(y/32));path=[]}
+ if(Math.hypot(p.x-x,p.y-y)>96){place(p,Math.floor(x/32),run.z.base+linha(eu.y));path=[]}
 }
 async function sync(){
  const r0=run;if(!r0||r0.saindo)return null;

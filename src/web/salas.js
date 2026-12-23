@@ -1,7 +1,6 @@
 // O piso da arena existe só durante o encontro e não é exportado pelo editor.
 const Salas=(()=>{
  const ids=Object.keys(window.RPEcosDados),names=['Cume dos Ventos','Cripta do Ocaso','Átrio de Bronze','Jardim de Pedra','Caldeira Ancestral','Trono da Fenda']
- const arch=['skyArch','deathArch','stoneArch','rootArch','olympArch','riverArch']
  const online=()=>!!window.RPWorld?.live()
  const day=86400000
  // salas.json: vida ×5 e dano ×1,25 (feito para 5 jogadores), horários fixos e limites da recompensa por ajuda.
@@ -15,64 +14,13 @@ const Salas=(()=>{
  let janela=null,janelaEm=0,consultando=false,pedidos=null
  const msg={cooldown:'Você já venceu este chefe nas últimas 24 horas.',party:'Entre em uma party pelo painel Online.',occupied:'A party já está em outra sala. Escolha o mesmo chefe ou aguarde a saída do grupo.',ended:'O encontro terminou.',offline:'Entre no mundo primeiro.',busy:'Saia da sala anterior ou aguarde 15 segundos.',fechada:''}
  let leaving=null,run=null,menu,button,chosen=ids[0],echo=false,locks={},loading=false,entering=false,request=0
+ // Cada chefe tem a sua arena de lado (arte/lateral/): a zona é uma só, e a cena é trocada na entrada.
+ const cenas=['cume1','ocaso1','bronze1','jardim1','caldeira1','fenda1']
  function arena(id){
-   const i=Frontier.special.length,base=i*64
-   let solid=''
-   for(let y=0;y<48;y++)for(let x=0;x<64;x++){
-     const a=Math.abs(x-32),b=Math.abs(y-24)
-     solid+=a<=9&&b<=7&&a+b<=13?'0':'1'
-   }
-   return {id:i,key:'boss_room',room:true,boss:id,name:names[ids.indexOf(id)],floor:'Sala',area:MOB_TYPES[id].name,
-    solid,base,point:[32,base+27],safe:[],spawns:[],kinds:[],links:[],fires:[],areas:[0],list:[],footsteps:Array(3072).fill('p')}
- }
- function draw(c,z,mini=false){
-   if(z.gvg)return RPGvg.draw(c,z,mini)
-   const accent=RPEcosDados[z.boss][7],y0=mini?0:z.base*32
-   if(!z.paint){
-     const a=z.paint=document.createElement('canvas');a.width=896;a.height=768
-     const g=a.getContext('2d');g.imageSmoothingEnabled=false
-     const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
-     const inside=(x,y)=>z.solid[64*y+x]==='0'
-     const stone=['#313641','#373a45','#333943','#393e49','#343845']
-     rect(0,0,896,768,'#0f121b')
-     for(let y=15;y<=32;y++)for(let x=21;x<=43;x++){
-       const u=(x-18)*32,v=(y-12)*32,n=((x*19+y*13+x*y)*41)%97
-       if(!inside(x,y)){
-         if(!inside(x,y+1)&&!inside(x,y+2)&&!inside(x,y-1)&&!inside(x-1,y)&&!inside(x+1,y))continue
-         for(let j=0;j<2;j++){
-           rect(u,v+j*16,31,15,'#232634');rect(u,v+j*16,31,2,'#3b3f4f');rect(u+1,v+j*16+12,30,3,'#181c25')
-         }
-         if(inside(x,y+1))rect(u,v+29,32,2,'#98764b')
-         continue
-       }
-       rect(u,v,31,31,stone[n%5]);rect(u+1,v+1,29,1,'#555861');rect(u,v+30,31,1,'#242632')
-       rect(u+n%23+3,v+n%19+3,3,2,'#292d38')
-       if(!inside(x-1,y)||!inside(x+1,y)||!inside(x,y-1)||!inside(x,y+1)){
-         rect(u+3,v+3,25,25,'#242735');g.strokeStyle='#846e50';g.strokeRect(u+4.5,v+4.5,22,22)
-         rect(u+14,v+14,4,4,accent+'aa')
-       }
-     }
-     g.save();g.translate(464,400);g.scale(1,.82)
-     for(const r of [87,126,133])ellipse(g,0,0,r,r,null,r===126?'#a28258':accent+'66',2)
-     for(let i=0;i<16;i++){
-       g.rotate(Math.PI/8);rect(-2,93,4,i%2?11:24,accent+'9b');rect(-2,127,4,4,'#ffdc95')
-     }
-     g.rotate(Math.PI/4);g.strokeStyle=accent+'66';g.strokeRect(-60,-60,120,120);g.rotate(Math.PI/4);g.strokeRect(-60,-60,120,120);g.restore()
-     const prop=(id,x,y)=>RPKit.decor(g,id,(x-18)*32+16,(y-12)*32+16)
-     prop(arch[ids.indexOf(z.boss)],32,16)
-     for(const side of [-1,1]){
-       for(const y of [19,24,29])prop('olColumn',32+side*10,y)
-       for(const x of [3,6])prop('olStandard',32+side*x,16)
-       for(const y of [18,31])prop('olPyre',32+side*8,y)
-     }
-   }
-   c.save();c.imageSmoothingEnabled=false;c.fillStyle='#0f121b';c.fillRect(0,y0,2048,1536);c.drawImage(z.paint,576,y0+384)
-   for(const x of [784,1296])for(const y of [574,990]){
-      const v=y0+y,g=c.createRadialGradient(x,v,1,x,v,70)
-      g.addColorStop(0,accent+'90');g.addColorStop(1,accent+'00');c.globalAlpha=.64+.14*Math.sin(worldTime*4+x+y)
-      c.fillStyle=g;c.fillRect(x-70,v-70,140,140)
-   }
-   c.restore()
+   const i=Frontier.special.length,base=i*64,n=ids.indexOf(id),Z=Lateral.zonas.boss_room
+   Object.assign(Z.faixas[0],{cena:cenas[n],nome:names[n]})
+   return {id:i,key:'boss_room',room:true,boss:id,name:names[n],floor:'Sala',area:MOB_TYPES[id].name,
+    solid:Lateral.solido('boss_room'),base,point:[Z.chegada[0],base+Z.chegada[1]],safe:[],spawns:[],kinds:[],links:[],fires:[],areas:[0],list:[],footsteps:Array(3072).fill('p')}
  }
  function reset(){
    request++;if(menu?.open)menu.close()
@@ -169,7 +117,7 @@ const Salas=(()=>{
      const z=arena(id),cfg=Ecos.balance({...MOB_TYPES[id],room:true,zone:z.id})
      delete cfg.units
      cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX))
-     const mob=Ecos.actor(id,cfg,32,z.base+23);if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
+     const mob=Ecos.actor(id,cfg,38,z.base+24);if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
      run={z,mob,key:a.run,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
      menu.close();button.hidden=true
      if($('rp-edit-map'))$('rp-edit-map').disabled=true
@@ -381,5 +329,5 @@ const Salas=(()=>{
    },true)
    setInterval(()=>{if(menu.open){if(p.dead)menu.close();else timers()}},500)
  }
- return {install,open,exit,reset,tick,hit,localWin,draw,sync,active:()=>!!run,boss:()=>run?.mob}
+ return {install,open,exit,reset,tick,hit,localWin,sync,active:()=>!!run,boss:()=>run?.mob}
 })()

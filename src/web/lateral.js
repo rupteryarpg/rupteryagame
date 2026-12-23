@@ -46,7 +46,11 @@ const Lateral=(()=>{
   ceu:hunt(0,15700,'eter',['Jardins do Éter','Ponte do Eclipse'],VAGAS.ceu),
   harpias:hunt(0,15800,'harpias',['Campos das Harpias','Ninhal da Tempestade'],VAGAS.harpias),
   muralhas:hunt(4,15900,'muralhas',['Muralhas Vivas','Olhos de Kharveth'],VAGAS.muralhas),
-  coroa:hunt(0,16000,'coroa',['Escadaria da Aurora','Trono Solar'],VAGAS.coroa)
+  coroa:hunt(0,16000,'coroa',['Escadaria da Aurora','Trono Solar'],VAGAS.coroa),
+  // Salas de chefe (salas.js troca a cena e o nome na entrada) e arena da GvG (gvg.js). Uma faixa só, sem passagem; `origem` é a coluna onde
+  // começa a cena, que é mais larga que o chão. As colunas da GvG são as que o servidor aceita (gvg_piso).
+  boss_room:{passo:4,chegada:[15,24],faixas:[{y0:22,x0:12,x1:51,origem:0,cena:'cume1',nome:'Sala de chefe'}],vagas:[]},
+  gvg_arena:{passo:3,chegada:[10,24],faixas:[{y0:22,x0:8,x1:55,origem:0,cena:'gvg1',nome:'Arena da GvG'}],vagas:[]}
  }
  const img={},api={zonas:ZONAS,linhas:LINHAS}
  api.pronto=Promise.all(Object.entries(LATERAL_ARTE).map(async([k,src])=>{const i=new Image();i.src=src;await i.decode();img[k]=i})).then(()=>{api.ok=true}).catch(e=>console.error('Lateral',e))
@@ -57,6 +61,10 @@ const Lateral=(()=>{
  api.faixa=(z,o)=>faixa(z,(o.gy??floor(o.y/T))-z.base)
  const ocupado=(Z,x,y)=>Z.moradores?.some(m=>y===Z.faixas[0].y0&&abs(x-m.x)<=1)
  const livre=(Z,x,y)=>Z.faixas.some(f=>y>=f.y0&&y<f.y0+LINHAS&&x>=f.x0&&x<=f.x1)&&!ocupado(Z,x,y)
+ // Onde começa a cena de uma faixa, em pixels do mundo.
+ const origem=api.origem=f=>(f.origem??f.x0)*T
+ // Chão de uma zona em texto (0 livre, 1 parede), linha por linha: salas de chefe e GvG montam o andar na hora.
+ api.solido=k=>Array.from({length:3072},(_,i)=>livre(ZONAS[k],i%64,i>>6)?'0':'1').join('')
  // Dados do andar no formato que syncMaps espera (os mesmos campos do editor).
  api.nivel=m=>{const Z=ZONAS[m.key];if(!Z)return m
   return {...m,mask:Array.from({length:48},(_,y)=>Array.from({length:64},(_,x)=>livre(Z,x,y)?'0':'1').join('')),
@@ -107,13 +115,13 @@ const Lateral=(()=>{
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{if(!api.ok)return
   const f=api.faixa(z,foco);c.save();c.imageSmoothingEnabled=false
   if(f.cena==='casa')casa(c,z,f,cx,cy,vw,vh,t)
-  else{const x0=f.x0*T,yh=(z.base+f.y0)*T;naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t,f.tinta))
+  else{const x0=origem(f),yh=(z.base+f.y0)*T;naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t,f.tinta))
    for(const g of de(z).faixas)LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
    window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)}
   c.restore()}
  // Por cima dos personagens: o primeiro plano da cena; na casa, a poeira e uma penumbra na borda de baixo, para o chão não acabar seco.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{if(!api.ok)return
-  const f=api.faixa(z,foco),lar=f.cena==='casa',x0=f.x0*T;c.save();c.imageSmoothingEnabled=false
+  const f=api.faixa(z,foco),lar=f.cena==='casa',x0=origem(f);c.save();c.imageSmoothingEnabled=false
   if(lar){c.beginPath();c.rect(meio(f)+64,cy,512,vh);c.clip();vive(c,2,z,f,cx,cy,vw,vh,worldTime)}else naCena(c,f,x0,cx,vw,x=>LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,x,cy,vw,vh,worldTime))
   c.restore();if(!lar)return
   const g=c.createLinearGradient(0,cy+vh-36,0,cy+vh)
@@ -125,7 +133,7 @@ const Lateral=(()=>{
   c.save();c.translate(0,-z.base*T);c.fillStyle='#131116';c.fillRect(0,z.base*T,2048,1536)
   const Z=de(z);for(const f of Z.faixas){const yh=(z.base+f.y0)*T
    if(f.cena==='casa'){const x0=meio(f);c.drawImage(img.casaParede,x0,yh-96);c.drawImage(img.casaChao,x0,yh)}
-   else ok=LateralCenas.mini(c,f.cena,f.x0*T,yh)&&ok}
+   else ok=LateralCenas.mini(c,f.cena,origem(f),yh)&&ok}
   c.restore();return ok}
  api.nome=(z,o)=>api.faixa(z,o).nome
  // Só para conferir arte pelo console: Lateral.trocaCena('cursed1') mostra essa cena no lugar da faixa n do mapa.

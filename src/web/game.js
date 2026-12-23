@@ -555,6 +555,13 @@ function drawGuard(){
 // @include lateral-arte-harpias.js
 // @include lateral-arte-coroa.js
 // @include lateral-arte-muralhas.js
+// @include lateral-arte-cume.js
+// @include lateral-arte-ocaso.js
+// @include lateral-arte-bronze.js
+// @include lateral-arte-jardim.js
+// @include lateral-arte-caldeira.js
+// @include lateral-arte-fenda.js
+// @include lateral-arte-gvg.js
 // @include lateral-arte-dg-bosque.js
 // @include lateral-arte-dg-cursed.js
 // @include lateral-arte-dg-altheon.js
@@ -674,8 +681,7 @@ function activateHunt(o){
 }
 function paintHunt(z){
  if(!z)return;
- if(z.room)return Salas.draw(ctx,z);
- if(Lateral.de(z))return Lateral.desenha(ctx,z,p,camera.drawX,camera.drawY,viewport.width,viewport.height,worldTime);
+ if(Lateral.de(z)){Lateral.desenha(ctx,z,p,camera.drawX,camera.drawY,viewport.width,viewport.height,worldTime);if(z.gvg)RPGvg.draw(ctx,z);return}
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(camera.drawX,camera.drawY);
  const casa=z.id===0?RPCasa.proxima(OL.homes):null;
  window.RPKit.playScene(ctx,z.key,camera.drawX,camera.drawY-z.base*32,viewport.width,viewport.height,p.x,p.y-z.base*32,performance.now()/1000,false,casa);
@@ -718,7 +724,7 @@ function atlasState(z){
  atlas.classList.add('wf-special');
  title.textContent=z.name+' · '+z.floor;
  const mini=document.createElement('canvas');mini.width=1024;mini.height=768;
- const c=mini.getContext('2d');c.scale(.5,.5);if(z.room)Salas.draw(c,z,true);else if(Lateral.de(z))Lateral.mini(c,z,p,worldTime);else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
+ const c=mini.getContext('2d');c.scale(.5,.5);if(Lateral.de(z)){Lateral.mini(c,z,p,worldTime);if(z.gvg)RPGvg.draw(c,z,true)}else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true);
  if(z.id===1)tag(c,1040,30,'↑ Cidade','#ffdc8f',22);
  if(!z.id)houseSigns(c,true);
  for(const a of doors.values())if(!a.passagem&&huntAt(a)===z)tag(c,a.gx*32+16,a.gy*32+16-z.base*32,a.label,'#c2ffdf',18);
