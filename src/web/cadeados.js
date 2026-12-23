@@ -45,7 +45,7 @@ const RPCadeado=(()=>{
   let n=max;
   const resumo=el('p','rp-cad-resumo');
   const faixa=document.createElement('input');faixa.type='range';faixa.min=1;faixa.max=max;faixa.value=max;faixa.setAttribute('aria-label','Quantidade para vender');
-  const pinta=()=>{n=Math.max(1,Math.min(max,faixa.valueAsNumber||1));resumo.replaceChildren();resumo.append('Vender '+n+(max>1?' de '+max:'')+' · ');moeda(el('span','rk-vende'),'+'+(venda*n).toLocaleString('pt-BR')+' ouro').childNodes.forEach(x=>resumo.append(x))};
+  const pinta=()=>{n=Math.max(1,Math.min(max,faixa.valueAsNumber||1));resumo.replaceChildren();resumo.append('Vender '+n+(max>1?' de '+max:'')+' · ');resumo.append(...moeda(el('span','rk-vende'),'+'+(venda*n).toLocaleString('pt-BR')+' ouro').childNodes)};
   if(max>1){faixa.oninput=pinta;corpo.append(faixa)}
   corpo.append(resumo);pinta();
   const acoes=el('div','gd-acoes');
@@ -87,8 +87,8 @@ const RPCadeado=(()=>{
  // Botão de cadeado para uma linha/menu. onToggle(trancar:boolean) chama o servidor.
  function botao(i,onToggle){
   const t=trancado(i);
-  const b=button(t?'Destrancar':'Trancar',()=>onToggle(!t),'rk-cadeado-btn'+(t?' rk-trancado':''));
-  b.title=t?'Trancar/destrancar: item trancado não vende, não é jogado fora nem anunciado':'Trancar para não vender, jogar fora ou anunciar sem querer';
+  const b=button('',()=>onToggle(!t),'rk-cadeado-btn'+(t?' rk-trancado':'')),nome=t?'Destrancar':'Trancar';b.append(el('i'),el('span','',nome));b.setAttribute('aria-label',nome+' '+i.name);
+  b.title=t?'Trancado: não vende, não é jogado fora nem anunciado. Toque para abrir':'Trancar para não vender, jogar fora ou anunciar sem querer';
   return b
  }
 
