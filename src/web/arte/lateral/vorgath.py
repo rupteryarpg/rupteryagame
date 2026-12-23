@@ -94,7 +94,7 @@ def rio_de_lava(c,topo,baixo,seed,morros,fim=None,pedras=(),quedas=(),longe=(),s
 def bolhas(c):
     for per,y in ((2.3,0),(3.1,0),(4.7,0)):c.op('e','bolha',per,y,['#d9270e','#ff7312','#77101b','#ffe890'],0)
 def final(c,yb,rio,s,rc,vaos):
-    c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,222,'e0500c',.30,6,s,48,.50)
+    c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,222,'e0500c',.36,7,s,48,.48)
     c.op('v',[[v+dx,-46+abs(dx)//12,44,10,cor,5,9+dx%3,3] for v in vaos for dx,cor in ((-62,'#7a3020'),(8,'#94401f'),(66,'#6a2a1c'))])
     for x,y in rc:c.LZ.append([x,y,20,'#ff6a1a',.45])
     c.op('l',[[x,-24,130,'#8a2a08'] for x in range(-60,2220,190) if not any(abs(x-v)<100 for v in vaos)])
@@ -118,8 +118,8 @@ def vorgath1():
 def fecho(c,yb,s1,s2,extra,n,ate=2300):
     """o que fecha a cena: capim, chamas, luzes, bolhas, cinza, brasas e a beira escura da frente"""
     miudos(c,s1,P_CROSTA[:7],yb,lambda x:x<ate,n=60,alto=14,alt=(2,8),dens=.7,desvio=1.8);c.op('h',c.FG);c.op('l',c.LZ);bolhas(c)
-    c.camada('rodape',rodape(1700,s2,pal('0c080a 170c0f 2a1014 45161a 6a2220'),dens=1.0,extra=[(escuro(t(15,3,2) if i!=1 else t(15,4,2,2),.5),x,y) for i,(x,y) in enumerate(extra)]),1.2,142,frente=True);c.nevoa(1.05,20,146,'a8401c',.30,15,s1+3,frente=True);c.nevoa(1.0,-80,130,'d8702c',.24,10,s1+4,frente=True)
-    c.solta('brasa',n+34,['ffd35a','ff9a3a','e0501a'],-110,150);c.solta('poeira',26,['8a6a60','5a3a34','b08a7a'],-110,150);c.op('e','bando',23,-98,'#1a0808',10)
+    c.camada('rodape',rodape(1700,s2,pal('0c080a 170c0f 2a1014 45161a 6a2220'),dens=1.0,extra=[(escuro(t(15,3,2) if i!=1 else t(15,4,2,2),.5),x,y) for i,(x,y) in enumerate(extra)]),1.2,142,frente=True);c.nevoa(1.05,6,172,'a8401c',.34,15,s1+3,frente=True);c.nevoa(1.0,-80,130,'d8702c',.24,10,s1+4,frente=True)
+    c.solta('brasa',n+44,['ffd35a','ff9a3a','e0501a'],-110,150);c.solta('poeira',26,['8a6a60','5a3a34','b08a7a'],-110,150);c.op('e','bando',23,-98,'#1a0808',10)
 def vulcao():
     """o vulcão ao longe: monte parado e, à parte, os veios de lava que descem em 8 quadros"""
     m=vazio(420,170);u=np.arange(420)/419.;h0=np.clip(1-np.abs(u-.5)/.5,0,1)**1.5*168;h0=np.minimum(h0,112+5*np.sin(np.arange(420)*.4))+(linha(420,18,5,3)-.5)*9*(h0>6)

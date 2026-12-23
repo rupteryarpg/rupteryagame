@@ -125,9 +125,9 @@ const LateralVida=(()=>{
  T.h=(c,K,o,V)=>{for(const [x,y,r,k,l] of o[1]){const F=chama(r,k),X=V.x0+x,Y=V.yh+y+V.oy;if(X+40<V.cx||X-40>V.cx+V.vw)continue
    c.drawImage(F.c,(floor(V.t*11+x)&15)*F.w,0,F.w,F.h,X-(F.w>>1),Y-F.h+1,F.w,F.h);if(l)V.luz.push([X,Y-round(r*8),l,HALO[k],x])
    if(r>.6)for(let i=0;i<3;i++){const s=mod(V.t*.6+x*.178+i/3,1);c.fillStyle='#'+BRASA[k][s<.6?5:3];c.fillRect(round(X+4*r*sin(V.t*3+i*2)),round(Y-r*(12+s*24)),1,s<.5?2:1)}}}
- // Névoa em dois lençóis que se cruzam. Com malha pequena vira mancha de sol ou sombra de nuvem no chão.
+ // Névoa em dois lençóis que se cruzam, de beira ondulada: reta, ela vira um retângulo translúcido. Com malha pequena vira mancha de sol ou de sombra no chão.
  const lencol=(cor,H,s,m,k)=>pronto('n'+cor+H+s+m,()=>{const g=tela(512,H),a=ruido(512,64,m,m>>2,s),b=ruido(512,64,m>>1,max(2,m>>3),s+3),d=ruido(512,64,max(8,m>>2),max(2,m>>4),s+7);g.fillStyle=cor
-  for(let y=0;y<H;y++)for(let x=0;x<512;x++){const i=(floor(y*64/H)&63)<<9|x,v=(.5*a[i]+.32*b[i]+.18*d[i])/255,z=(v-k)*min(1,sin(PI*(y+.5)/H)*1.6),l=m<128?2*min(2,floor(z*17+BAY[(y&3)<<2|x&3]/16)):floor(z*13+BAY[(y&3)<<2|x&3]/16);if(l>0){g.globalAlpha=min(1,l*.25);g.fillRect(x,y,1,1)}}
+  for(let y=0;y<H;y++)for(let x=0;x<512;x++){const i=(floor(y*64/H)&63)<<9|x,v=(.5*a[i]+.32*b[i]+.18*d[i])/255,e=m<128?min(1,sin(PI*(y+.5)/H)*1.6):max(0,1-(((y+.5)/H-.5-.09*sin(x*TAU/256+s))/(.26+NC[(s*9&63)<<8|x&255]/1600))**2)**.7,z=(v-k)*e,l=m<128?2*min(2,floor(z*17+BAY[(y&3)<<2|x&3]/16)):floor(z*13+BAY[(y&3)<<2|x&3]/16);if(l>0){g.globalAlpha=min(1,l*.25);g.fillRect(x,y,1,1)}}
   return g.canvas})
  T.n=(c,K,o,V)=>{const [,f,y,H,cor,al,v,s,m=128,k=.36,som]=o;if(som)c.globalCompositeOperation='lighter';for(let i=0;i<2;i++){const N=lencol(cor,H,s+i*13,m,k),w=512,z=i?-.55:1;let X=(f===1?V.x0:V.cx-V.rel*f)+V.t*v*z+i*211+(m<128?7*sin(V.t*.6+i*2)+9*rajada(200+i*300,V.t):0);X=V.cx-w+mod(X-V.cx+w,w)
    c.globalAlpha=al*(.84+.16*sin(V.t*.5+i*2+s));for(;X<V.cx+V.vw;X+=w)c.drawImage(N,round(X),V.yh+y+V.oy+(m<128?0:round(2*sin(V.t*.37+i*3+s))))}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
