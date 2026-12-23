@@ -28,15 +28,16 @@ begin
   return arq;
 end $$;
 
--- Vagas de criatura de servidor/teste/criaturas.json. As do Esgoto, dos Céus e das Ruínas (13400–14799) entram depois
--- das migrações, como em banco.cjs.
+-- Vagas de criatura de servidor/teste/criaturas.json (mapas de hoje) e criaturas-antigas.json (mapas vistos de cima: as migrações da
+-- época precisam delas, e sem-mapas-antigos.sql tira todas no fim). As do Esgoto, dos Céus, das Ruínas (13400–14799) e dos mapas de lado (15000 em diante)
+-- entram depois das migrações, como em banco.cjs.
 create or replace function montagem.vagas(ref text,tardias boolean) returns int language plpgsql as $$
 declare n int;
 begin
   insert into rp_pixel_private.olimpo_spawns(i,kind,hx,hy,maxhp,cooldown)
   select (e->>0)::int,e->>1,(e->>2)::int,(e->>3)::int,(e->>4)::int,(e->>5)::int
-    from jsonb_array_elements(montagem.baixar('teste/criaturas.json',ref)::jsonb) e
-   where ((e->>0)::int between 13400 and 14799)=tardias
+    from jsonb_array_elements(montagem.baixar('teste/criaturas.json',ref)::jsonb||montagem.baixar('teste/criaturas-antigas.json',ref)::jsonb) e
+   where ((e->>0)::int between 13400 and 14799 or (e->>0)::int>=15000 or e->>1 like 'inf\_%')=tardias   -- igual a banco.cjs
   on conflict(i) do update set kind=excluded.kind,hx=excluded.hx,hy=excluded.hy,maxhp=excluded.maxhp,cooldown=excluded.cooldown;
   get diagnostics n=row_count;return n;
 end $$;
@@ -74,7 +75,7 @@ begin
   perform montagem.vagas(ref,true);
   perform montagem.vagas_antigas();
   perform montagem.rodar('catalogo.sql',ref);   -- as migrações antigas regravam dados; o catálogo é a palavra final
-  foreach f in array array['combate-v2','afixos','catalogo-forja-afixos','dev-item','relatos','visao-lateral','visao-lateral-hunts','dungeon','visao-lateral-mapas','pvp-batalha','salas-lateral','oficios','dev-teste'] loop perform montagem.rodar(f||'.sql',ref); end loop;
+  foreach f in array array['combate-v2','afixos','catalogo-forja-afixos','dev-item','relatos','visao-lateral','visao-lateral-hunts','dungeon','visao-lateral-mapas','pvp-batalha','salas-lateral','oficios','sem-mapas-antigos','dev-teste'] loop perform montagem.rodar(f||'.sql',ref); end loop;
   perform montagem.rodar('trancar.sql',ref);
   return 'montado em '||ref;
 end $$;

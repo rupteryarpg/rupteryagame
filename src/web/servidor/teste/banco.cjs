@@ -14,7 +14,8 @@ async function conectar(url){
 async function criar({autoridade=true,trancar=false,url}={}){
  const db=url?await conectar(url):new (require('@electric-sql/pglite').PGlite)()
  await db.exec(ler('base.sql'))
- // criaturas-antigas.json: vagas dos mapas vistos de cima que viraram mapas de lado. Continuam no banco (a versão anterior do jogo as usa).
+ // criaturas-antigas.json: vagas dos mapas vistos de cima, que saíram do jogo. Só entram para as migrações da época rodarem;
+ // sem-mapas-antigos.sql tira todas no fim, e os testes usam as de criaturas.json (os mapas de hoje).
  const novas=JSON.parse(ler('criaturas.json')),ids=new Set(novas.map(c=>c[0])),criaturas=[...novas,...JSON.parse(ler('criaturas-antigas.json')).filter(c=>!ids.has(c[0]))]
  // As vagas do Esgoto, dos Céus e das Ruínas (13400–14799) entram pelas próprias migrações, com a vida da época;
  // as de hoje (criaturas.json) só no fim, para a história das migrações não brigar com o catálogo novo.
@@ -22,7 +23,7 @@ async function criar({autoridade=true,trancar=false,url}={}){
  for(const [i,kind,hx,hy,maxhp,cooldown] of criaturas.filter(c=>!depois(c)))
   await db.query('insert into rp_pixel_private.olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values($1,$2,$3,$4,$5,$6)',[i,kind,hx,hy,maxhp,cooldown])
  if(autoridade){await db.exec(ler('../autoridade.sql'));await db.exec(ler('../catalogo.sql'));await db.exec(ler('../seguranca.sql'));await db.exec(ler('../grupo.sql'));await db.exec(ler('../niveis.sql'));await db.exec(ler('../elementos.sql'));await db.exec(ler('../faixas.sql'));await db.exec(ler('../pvp-habilidades.sql'));await db.exec(ler('../graus.sql'));await db.exec(ler('../guildas.sql'));await db.exec(ler('../respawn-tibia.sql'));await db.exec(ler('../party-dev-e-alvo.sql'));await db.exec(ler('../excluir-personagem.sql'));await db.exec(ler('../morte-e-portal.sql'));await db.exec(ler('../esgotos.sql'));await db.exec(ler('../ceus.sql'));await db.exec(ler('../ruinas.sql'));await db.exec(ler('../nivel-200.sql'));await db.exec(ler('../joias.sql'));await db.exec(ler('../joias-fusao.sql'));await db.exec(ler('../poder-e-inspecao.sql'));await db.exec(ler('../joias-drop.sql'));await db.exec(ler('../hunts-niveis.sql'));await db.exec(ler('../bencao.sql'));await db.exec(ler('../salas-horarios.sql'));await db.exec(ler('../respawn-30.sql'));for(const [i,kind,hx,hy,maxhp,cooldown] of criaturas.filter(depois))await db.query('insert into rp_pixel_private.olimpo_spawns(i,kind,hx,hy,maxhp,cooldown) values($1,$2,$3,$4,$5,$6) on conflict(i) do update set kind=excluded.kind,hx=excluded.hx,hy=excluded.hy,maxhp=excluded.maxhp,cooldown=excluded.cooldown',[i,kind,hx,hy,maxhp,cooldown]);/* protecoes.sql saiu da pilha: ela só gravava dados que o catálogo já traz e exigia as capas, que saíram do jogo */await db.exec(ler('../catalogo.sql'))/* as migrações antigas regravam dados; o catálogo é a palavra final */;await db.exec(ler('../combate-v2.sql'));await db.exec(ler('../afixos.sql'))/* combate v2: papéis, penetração, Poder, PvP e afixos */;await db.exec(ler('../catalogo-forja-afixos.sql'))/* graus de forja com afixo; aqui não muda nada, o catálogo já vem em dia */}
- if(autoridade){await db.exec(ler('../dev-item.sql'));await db.exec(ler('../relatos.sql'));await db.exec(ler('../visao-lateral.sql'));await db.exec(ler('../visao-lateral-hunts.sql'));await db.exec(ler('../dungeon.sql'));await db.exec(ler('../visao-lateral-mapas.sql'));await db.exec(ler('../pvp-batalha.sql'));await db.exec(ler('../salas-lateral.sql'));await db.exec(ler('../oficios.sql'))}
+ if(autoridade){await db.exec(ler('../dev-item.sql'));await db.exec(ler('../relatos.sql'));await db.exec(ler('../visao-lateral.sql'));await db.exec(ler('../visao-lateral-hunts.sql'));await db.exec(ler('../dungeon.sql'));await db.exec(ler('../visao-lateral-mapas.sql'));await db.exec(ler('../pvp-batalha.sql'));await db.exec(ler('../salas-lateral.sql'));await db.exec(ler('../oficios.sql'));await db.exec(ler('../sem-mapas-antigos.sql'))}
  if(trancar)await db.exec(ler('../trancar.sql'))
  let fila=Promise.resolve()
  const emFila=db.varias?fn=>fn():fn=>{const r=fila.then(fn,fn);fila=r.catch(()=>{});return r}
@@ -43,7 +44,7 @@ async function criar({autoridade=true,trancar=false,url}={}){
   return {id,sid,lease,rpc,jogo:(op,payload={})=>rpc('rp_jogo',{op,payload:{lease,...payload}})}
  }
  const sql=(q,v)=>emFila(()=>db.query(q,v).then(r=>r.rows))
- return {db,sql,usuario,criaturas,fechar:()=>db.close(),trancado:trancar,trancar:()=>emFila(()=>db.exec(ler('../trancar.sql'))),
+ return {db,sql,usuario,criaturas:novas,fechar:()=>db.close(),trancado:trancar,trancar:()=>emFila(()=>db.exec(ler('../trancar.sql'))),
   // Adianta o relógio do combate de um jogador, para testar recarga e mana sem esperar.
   passar:(u,seg)=>sql(`update rp_pixel_private.combate set quando=quando-make_interval(secs=>$2::float8),
     estado=estado||jsonb_build_object('cd',(select coalesce(jsonb_object_agg(key,value::numeric-$2::numeric),'{}') from jsonb_each_text(coalesce(estado->'cd','{}'))),
