@@ -23,7 +23,7 @@ const LateralCenas=(()=>{
  function repete(c,i,x,y,cx,vw){const w=i.width;for(x=cx+((x-cx)%w+w)%w-w;x<cx+vw;x+=w)if(x+w>cx)c.drawImage(i,round(x),y)}
  // Desenhos parados: camada que se repete e imagem fixa da faixa.
  const T=LateralVida.T
- T.c=(c,k,[,n,f,y,der,al,resp,vai],V)=>{const w=k.im[n].width;c.globalAlpha=al*(resp?1-resp*(.5+.5*sin(V.t*.42)*cos(V.t*.17)):1);for(let X=V.cx+LateralVida.mod(-V.rel*f+V.t*der+(vai?vai*sin(V.t*.23):0),w)-w;X<V.cx+V.vw;X+=w)LateralVida.ladrilha(c,k,n,round(X),V.yh+y,V);c.globalAlpha=1}
+ T.c=(c,k,[,n,f,y,der,al,resp,vai],V)=>{const w=k.im[n].width;c.globalAlpha=al*(resp?1-resp*(.5+.5*sin(V.t*.42)*cos(V.t*.17)):1);for(let X=V.cx+LateralVida.mod(-V.rel*f+V.t*der+(vai?vai*sin(V.t*.23):0),w)-w;X<V.cx+V.vw;X+=w)LateralVida.ladrilha(c,k,n,round(X),y===null?V.cy:V.yh+y,V);c.globalAlpha=1}
  T.i=(c,k,[,n,x,y],V)=>LateralVida.ladrilha(c,k,n,V.x0+x,V.yh+y,V)
  const vista=(k,x0,yh,cx,cy,vw,vh,t)=>({k,x0,yh,cx,cy,vw,vh,t,rel:cx-x0+FOLGA,oy:0,luz:[]})
  // As poses e a água de cena que ninguém vê há 20 s são soltas.

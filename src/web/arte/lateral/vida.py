@@ -3,7 +3,7 @@
 # As peças que se mexem vão juntas numa folha só; a água vai em dois mapas (_agua e _refl); os números, em _dados.
 import base64,io,json,hashlib,sys
 from cena import *
-BARRA=34 # linhas de chão acima do horizonte, para a margem do rio
+BARRA=60 # linhas de chão acima do horizonte, para a margem do rio e os morros
 HP=pal('653637 864639 a9603b c38349 dfa35e f2c575') # seixos da margem do lago de Sylvaren
 def lerp(pts,x):
     """curva suave por pontos (x,y)"""
@@ -34,7 +34,7 @@ class Grupo:
         h,w=img.shape[:2];s.o[3].append([s.p.peca(img,perfil,luz),int(round(x))-w//2,int(y)]+([1] if vira else []));return s
 class Palco:
     def __init__(s,chave,fundo,baixo):
-        s.chave=chave;s.fundo=fundo;s.baixo=baixo;s.f=[];s.g=[];s.im={};s.pecas=[];s._id={};s.mapas=[];s.sons=[];s.plano=vazio(LARG,HOR+28);s.terra=None;s.fila=[];s.frente=[];s.vida={}
+        s.chave=chave;s.fundo=fundo;s.baixo=baixo;s.f=[];s.g=[];s.im={};s.pecas=[];s._id={};s.mapas=[];s.sons=[];s.FG=[];s.LZ=[];s.plano=vazio(LARG,HOR+28);s.terra=None;s.fila=[];s.vaos=[]
     @property
     def chao(s):return None if s.terra is None else s.terra[BARRA:] # do horizonte para baixo; as BARRA linhas de cima são a nossa margem
     def op(s,*o,frente=False):o=list(o);(s.g if frente else s.f).append(o);return o
@@ -43,8 +43,8 @@ class Palco:
         if k not in s._id:s._id[k]=len(s.pecas);s.pecas.append([img,list(perfil) if perfil is not None else None,luz])
         return s._id[k]
     # -- desenhos --
-    def camada(s,nome,img,f,y=None,deriva=0,alfa=1,resp=0,vai=0,frente=False):
-        s.im[nome]=img;return s.op('c',nome,f,-img.shape[0] if y is None else y,deriva,alfa,resp,vai,frente=frente)
+    def camada(s,nome,img,f,y=None,deriva=0,alfa=1,resp=0,vai=0,frente=False,topo=False):
+        s.im[nome]=img;return s.op('c',nome,f,None if topo else -img.shape[0] if y is None else y,deriva,alfa,resp,vai,frente=frente) # topo: preso no alto da tela
     def fixo(s,nome,img,x=0,y=None,frente=False):
         """imagem parada da faixa (fração 1); x em px do mapa"""
         s.im[nome]=img;return s.op('i',nome,x,-img.shape[0] if y is None else y,frente=frente)
@@ -77,6 +77,20 @@ class Palco:
     def sombra(s,img,x,dy,k=.6):
         """sombra de contato no chão para peça que fica fora do plano"""
         l=(img[-4:,:,3]>0).any(0).nonzero()[0];x+=MARGEM;c=x-img.shape[1]//2+(l.min()+l.max())/2;larg=min(74,max(8,(l.max()-l.min())*.58+4));sombra(s.chao[-CHAO:],c+3,dy+1,larg,min(8,max(3,larg*.16)),k)
+    def confere(s,meia=75,baixa=34):
+        """os vãos guardam lugar para as entradas de dungeon: avisa se há peça alta ou água dentro de um deles"""
+        for v in s.vaos:
+            m=s.plano[HOR-150:HOR,v-meia+MARGEM:v+meia+MARGEM,3]>0;q=[]
+            if m.any() and 150-m.any(1).argmax()>baixa:q.append('plano %d px'%(150-m.any(1).argmax()))
+            for o in s.f:
+                if o[0]=='p' and o[1]==1 and not o[2]:
+                    for i,x,y,*_ in o[3]:
+                        h,w=s.pecas[i][0].shape[:2]
+                        if x<v+meia and x+w>v-meia and -y>baixa and h>baixa:q.append('peça %dx%d em x=%d'%(w,h,x+w//2))
+            for a in s.mapas:
+                z=a['agua'][:,max(0,v-meia-a['x']):max(0,v+meia-a['x']),3]
+                if z.any():q.append('água')
+            print('  vão',s.chave,v,'livre' if not q else 'OCUPADO: '+', '.join(q))
     # -- gravação --
     def folha(s):
         """empacota as peças em prateleiras"""
@@ -95,7 +109,6 @@ class Palco:
             L.append(e)
         return o,L
     def exporta(s):
-        for (i,x,y) in s.frente:s.g.insert(0,['p',1,0,[[s.peca(i),x,y]]])
         d={'f':s.f,'g':s.g};im=dict(s.im)
         if s.pecas:im['folha'],d['s']=s.folha()
         if s.mapas:
@@ -104,6 +117,13 @@ class Palco:
                 h,w=m['agua'].shape[:2];A[y:y+h,:w]=m['agua'];R[y:y+h,:w]=m['refl'];d['a'].append([m['x'],m['y'],w,h,0,y,m['est']]);y+=h
             im['agua']=A;im['refl']=R
         im['dados']=texto_img(json.dumps(d,separators=(',',':')));return im
+RIO0='081522 0a1f2f|0d3343 11505b|23747d|5fa598|92dbbb|ddffe9';RIO2='460c1a|77101b|98171a|b61c13|d9270e|f23b0c|fd5011|ff7312|ff9718|ffd342|fff48a'
+def quadros_do_rio(n,cores):
+    """os 12 quadros de 128 x 128 do rio das caves (submundo-arte.js); cada grupo de cores vira um nível (vezes 16)"""
+    a=folha('submundo-arte.js','rio%d'%n);o=np.full(a.shape[:2]+(4,),255,np.uint8);k=np.zeros(a.shape[:2],np.uint8)
+    for i,g in enumerate(cores.split('|')):
+        for c in pal(g):k[(a[...,:3]==c).all(-1)]=i
+    o[...,:3]=(k*16)[...,None];return o
 def texto_img(t):
     """texto dentro de uma imagem: os números da cena baixam com a arte, não com o código inicial"""
     b=t.encode('latin-1');w=128;n=len(b);h=(n+w*3-1)//(w*3);a=np.zeros(h*w*3,np.uint8);a[:n]=np.frombuffer(b,np.uint8);o=np.full((h,w,4),255,np.uint8);o[...,:3]=a.reshape(h,w,3);return o
@@ -119,7 +139,7 @@ def grava_mapa(mapa,palcos,nota):
             if n[0]=='*':arte[mapa+'_'+n[1:]]=uri(a)
             else:arte[p.chave+'_'+n]=uri(a)
             nomes.append(n)
-        cenas[p.chave]=dict(fundo='#'+p.fundo,baixo='#'+p.baixo,arte=nomes,vida=dict(sons=p.sons))
+        cenas[p.chave]=dict(fundo='#'+p.fundo,baixo='#'+p.baixo,arte=nomes,vida=dict(sons=p.sons,vaos=p.vaos));p.confere()
     usados={(mapa+'_'+n[1:] if n[0]=='*' else k+'_'+n) for k,c in cenas.items() if 'arte' in c for n in c['arte']}
     if all('arte' in c for c in cenas.values()):arte={k:v for k,v in arte.items() if k in usados}
     open(arq,'w',encoding='utf8').write('// '+nota+'\n// Gerado por arte/lateral/'+mapa+'.py. Não editar à mão.\nconst '+N+'='+json.dumps(dict(arte=arte,cenas=dict(sorted(cenas.items()))),separators=(',',':'))+';\n')
@@ -133,9 +153,64 @@ def raiz(img,desvio=2.0,poses=3,tufo=9,preso=.92,solto=0):
     h=img.shape[0];return [int(h*preso),int(h*solto),desvio,poses,tufo]
 def penduro(img,desvio=2.0,poses=3,tufo=0,preso=0,solto=1.0):
     h=img.shape[0];return [int(h*preso),max(int(h*preso)+1,int(h*solto)),desvio,poses,tufo]
+def segue(tira_,curva,margem=0):
+    """desloca cada coluna de uma tira pela curva (y) dada"""
+    h,w=tira_.shape[:2];d=np.round(curva).astype(int);a=int(d.min());H=h+int(d.max())-a;o=vazio(w,H)
+    for x in range(w):o[d[x]-a:d[x]-a+h,x]=tira_[:,x]
+    return o,a
+def penhasco(w,h,seed,p,musgo,boca,tam=15):
+    """rochedo por onde a cascata desce: mais alto dos lados, com o lábio baixo no meio. boca=(centro, largura, y do lábio)"""
+    c,l,y=boca
+    def f(u):
+        x=u*w;a=math.sin(math.pi*min(1,max(0,u)))**.42;b=.86+.10*math.sin(u*11+seed)+.06*math.sin(u*23)
+        q=max(0,1-abs(x-c)/(l*.72));return a*b*(1-q)+min(a*b,(h-y)/h)*q
+    m=quebra(silhueta(w,h,f,seed,3,14),seed+3,3,10);return rocha(m,seed,p,tam,.72,musgo=musgo,volume=.6,desce=.4)
 def apara(tira_,ini,fim,seed=3):
     """deixa a tira só entre as colunas ini e fim, com a ponta rala"""
     r=np.random.RandomState(seed);x=np.arange(tira_.shape[1]);k=np.minimum(x-ini,fim-x)/26.;o=tira_.copy();o[:,r.rand(len(x))>k]=0;return o
+# ---------- luzes que se mexem ----------
+def lampiao(c,g,x,dy,luz=(42,'#ffd84a'),lado=1,cor=None):
+    """poste com a lanterna pendurada na corrente: o poste fica, a lanterna balança e leva a luz junto"""
+    a=peca('lamp') if cor is None else cor(peca('lamp'));l=a[13:42,25:41].copy();p=a.copy();p[13:,25:]=0
+    if lado<0:p=vira(p);l=vira(l)
+    c.poe(p,x,dy);h,w=a.shape[:2];esq=x-w//2+(25 if lado>0 else 0);g.o[3].append([c.peca(l,[0,14,2.4,4,0],[8 if lado>0 else 7,19,luz[0],luz[1]]),esq,dy-h+13]);c.LZ.append([x+(12 if lado>0 else -12),dy+6,int(luz[0]*.95),luz[1],.36])
+def braseiro(c,x,dy,k='c',r=.8,raio=46,nome='brazier',cor=None):
+    """pedestal com fogo vivo no lugar da chama pintada"""
+    a=peca(nome).copy();y=22 if nome=='brazier' else 3
+    if nome=='brazier':
+        R,G,B=[a[...,i].astype(int) for i in range(3)];m=(G>R+22)&(np.arange(a.shape[0])[:,None]<24);a[m]=0
+    if cor is not None:a=cor(a)
+    c.poe(a,x,dy);c.FG.append([x,dy-a.shape[0]+y-(0 if nome=='brazier' else 0),r,k,raio]);c.LZ.append([x,dy+5,int(raio*.9),HALO_[k],.34])
+HALO_=dict(v='#ff9a3a',a='#4aa8e8',c='#3fe0d0',m='#b060f0',g='#7ce060')
+def velas(c,x,dy,k='v',raio=26,chao_=1):
+    """o maço de velas do Cursed, cada uma com a sua chama"""
+    a=peca('candles').copy();R,G,B=[a[...,i].astype(int) for i in range(3)];m=(R>215)&(B<130)&(R-B>90);a[m]=0;c.poe(a,x,dy);h,w=a.shape[:2]
+    for i,(u,v) in enumerate(((2,13),(8,8),(12,15),(17,11))):c.FG.append([x-w//2+u,dy-h+v-1,.2,k,raio if i==1 else 0])
+    if chao_:c.LZ.append([x,dy+3,int(raio*1.1),HALO_[k],.36])
+def lanterna(c,x,dy,luz=(30,'#ffd84a'),nome='light',cor=None):
+    a=peca(nome) if cor is None else cor(peca(nome));c.poe(a,x,dy);c.LZ+=[[x,dy-a.shape[0]+(11 if nome=='light' else 9),luz[0],luz[1]],[x,dy+4,luz[0],luz[1],.36]]
+def reflexo(img,cor='0a2c3c',f=.58,fim=46,seed=5,some=.72):
+    """a peça virada, escurecida e em farrapos, para pôr logo abaixo dela na água; balança com [0,altura,...]"""
+    S=img[::-1];h,w=S.shape[:2];k=np.arange(h)[:,None]/h;R=S.copy();R[...,:3]=(S[...,:3]*(1-f)+pal(cor)[0]*f);R[(S[...,3]<128)|(k*1.25+(fbm(w,h,16,2.4,seed,2)-.5)*1.1>some)]=0;return R[:fim]
+def linha_dagua(w,seed,cor='c2f2e6',cor2='6fc8c8',falha=.42):
+    """dois quadros da espuma que corre no pé de quem boia: tracinhos de tamanhos diferentes"""
+    L=[]
+    for q in range(2):
+        r=random.Random(seed+q*7);o=vazio(w,3);x=2
+        while x<w-6:
+            l=r.randrange(2,9)
+            if r.random()>falha:y=r.randrange(0,2);o[y,x:x+l,:3]=pal(cor if r.random()<.6 else cor2)[0];o[y,x:x+l,3]=255
+            x+=l+r.randrange(1,5)
+        L.append(o)
+    return np.concatenate(L,1)
+def fogo_fatuo():
+    """os dois quadros da chama azul do cemitério antigo, lado a lado"""
+    a,b=peca('spirit20'),peca('spirit21');h=max(a.shape[0],b.shape[0]);w=max(a.shape[1],b.shape[1]);o=vazio(w*2,h);base(o,a,w//2,h);base(o,b,w+w//2,h);return o
+def fantasma(k='0'):
+    a,b=peca('spirit%s0'%k),peca('spirit%s1'%k);h=max(a.shape[0],b.shape[0]);w=max(a.shape[1],b.shape[1]);o=vazio(w*2,h);cola(o,a,(w-a.shape[1])//2,0);cola(o,b,w+(w-b.shape[1])//2,0);return o
+def tingida(a,cor,f,y0,y1):
+    """clarão da água na pedra: puxa para a cor, mais forte perto da linha y1, em pontilhado"""
+    h,w=a.shape[:2];yy=np.arange(h)[:,None];k=np.clip((yy-y0)/max(1,y1-y0),0,1)*f;q=(np.floor(np.clip(k+(bay(h,w)-.5)*.14,0,.999)*7)/7)[...,None];o=a.copy();o[...,:3]=(a[...,:3]*(1-q)+pal(cor)[0]*q).round();return o
 # ---------- rio ----------
 def seixos(o,xs,ys,seed,p=HP,tam=(3,6),falha=.12):
     """fileira de pedrinhas redondas ao longo de uma linha, como a margem do lago de Sylvaren"""
@@ -154,7 +229,7 @@ def beira_longe(W,yt,seed,p_terra,p_mato,p_seixo=HP,alt=(6,13),campo=12,fios=1.0
     """barranco do outro lado do rio: campo de mato no alto, parede de terra ou pedra, seixos na linha d'água.
        Devolve a imagem (com a linha y=0 do vetor em `y0`)"""
     y0=int(min(yt)-alt[1]-campo-26);H=int(max(yt)-y0+4);o=vazio(W,H);xx=np.arange(W);yy=np.arange(H)[:,None]+y0
-    e=np.clip(np.minimum(xx,W-1-xx)/pontas,0,1);e=e*e*(3-2*e) # nas pontas o barranco baixa até a água
+    pe,pd=pontas if isinstance(pontas,tuple) else (pontas,pontas);e=np.clip(np.minimum(xx/pe if pe else xx*0+1.,(W-1-xx)/pd if pd else xx*0+1.),0,1);e=e*e*(3-2*e) # nas pontas o barranco baixa até a água (0 = segue para fora da tela)
     a=(alt[0]+(alt[1]-alt[0])*linha(W,70,seed,3)+2*(linha(W,9,seed+1,2)-.5))*e;cima=yt-a;fim=cima-campo*(.55+.9*linha(W,120,seed+2,3))*e-1
     m=(yy>=cima)&(yy<yt+1);par=(rocha(m,seed+3,p_terra,9,.7,contorno=False,volume=0,desce=.6) if pedra else escarpa(m,seed+3,p_terra,2,5,.55,False));o[m]=par[m]
     g=(yy>=fim)&(yy<cima);k=relva(W,H,p_mato,seed+4,.9);o[g,:3]=p_mato[np.clip(k,0,len(p_mato)-1)][g];o[g,3]=255
@@ -180,20 +255,27 @@ def beira_longe(W,yt,seed,p_terra,p_mato,p_seixo=HP,alt=(6,13),campo=12,fios=1.0
     return o,y0
 class Rio:
     """corpo d'água da faixa. topo e baixo: pontos (x,y) da linha do outro lado e da nossa, em px do mapa e do horizonte"""
-    def __init__(s,topo,baixo,seed,tortos=(3.2,2.4),pontas=True):
+    def __init__(s,topo,baixo,seed,tortos=(3.2,2.4),morros=(),rampa=84):
+        """morros: [(x, meia largura, y da crista)] a nossa margem sobe e o rio passa escondido por trás"""
         s.xa=int(topo[0][0]);s.xb=int(topo[-1][0]);s.W=s.xb-s.xa;x=np.arange(s.W)+s.xa;s.seed=seed
         s.yt=lerp(topo,x)+(linha(s.W,64,seed,4,g=.6)-.5)*2*tortos[0];s.yb=lerp(baixo,x)+(linha(s.W,48,seed+1,4,g=.6)-.5)*2*tortos[1]
+        for x0,l,y in morros:u=np.clip((np.abs(x-x0-14*(linha(s.W,90,seed+int(x0),2)-.5))-l)/rampa,0,1);u=u*u*(3-2*u);s.yb=s.yb*u+(y+(linha(s.W,60,seed+2,3)-.5)*7)*(1-u)
         s.y0=int(np.floor(s.yt.min()))-1;s.h=int(np.ceil(s.yb.max()))-s.y0+2;yy=np.arange(s.h)[:,None]+s.y0;s.m=(yy>=s.yt)&(yy<=s.yb);s.pedras=[];s.jatos=[];s.sombras=[];s.calmo=[];s.luzes=[];s.forca=1
-    def pedra(s,x,y,rx,ry=None):s.pedras.append((x,y,rx,ry or max(1.5,rx*.42)));return s
+    @classmethod
+    def da_mascara(k,m,xa,y0,seed):
+        """água de forma livre (gruta alagada, tanque de fonte): m é a máscara, com o canto em (xa,y0)"""
+        s=k.__new__(k);s.m=m;s.h,s.W=m.shape;s.xa=int(xa);s.xb=s.xa+s.W;s.y0=int(y0);s.seed=seed;s.yt=np.where(m.any(0),m.argmax(0),s.h-1)+s.y0+0.;s.yb=s.y0+s.h-1.-np.where(m.any(0),m[::-1].argmax(0),0);s.livre=True;s.pedras=[];s.jatos=[];s.sombras=[];s.calmo=[];return s
+    livre=False
+    def pedra(s,x,y,rx,ry=None,f=1.0):s.pedras.append((x,y,rx,ry or max(1.5,rx*.42),f));return s
     def queda(s,x,larg,y,f=1.0):s.jatos.append((x,larg,y,f));return s
     def mapa(s,atras,x,est,tons=9,fundo=1.2,raso=4.0,rasura=6.0,longe=1.4,mistura='0d3a5a',m_f=.34,escala=1.15,tinge=.10,ceu_=None,beira_forte=1.0,agita=1.0):
         """atras: o que está em pé atrás (HOR+28 linhas, faixa inteira); ceu_: paleta do céu no reflexo, do longe ao perto"""
         W,h=s.W,s.h;yy,xx=np.mgrid[0:h,0:W].astype(float);m=s.m;baixo=(yy+s.y0)>s.yb;cima=(yy+s.y0)<s.yt
-        db=nd.distance_transform_edt(~baixo);dt=nd.distance_transform_edt(~cima);n1=fbm(W,h,70,12,s.seed+5,3)-.5;n2=fbm(W,h,16,4,s.seed+6,2)-.5
+        db=nd.distance_transform_edt(np.pad(m,1))[1:-1,1:-1] if s.livre else nd.distance_transform_edt(~baixo);dt=db if s.livre else nd.distance_transform_edt(~cima);n1=fbm(W,h,70,12,s.seed+5,3)-.5;n2=fbm(W,h,16,4,s.seed+6,2)-.5
         t=fundo+raso*np.exp(-(db+n2*5)/rasura)+longe*np.exp(-dt/2.6)*.0+longe*np.exp(-np.abs(dt-9)/9)*.5+n1*2.2*.8;t-=1.3*np.exp(-dt/1.6)
         f=140*beira_forte*np.exp(-np.maximum(0,db-1)/1.5)+110*beira_forte*np.exp(-np.maximum(0,dt-1)/1.1);g=118*agita+n1*60
-        for (x0,y0,rx,ry) in s.pedras:
-            dx=(xx+s.xa-x0)/(rx+.6);dy=(yy+s.y0-y0)/(ry+.4);d=np.hypot(dx,dy)-1;f+=np.where(d>-.4,250*np.exp(-np.maximum(0,d)*rx/1.25),0);u=(xx+s.xa-x0)/(rx*4.5);e=(u>0)&(u<1)&(np.abs(yy+s.y0-y0)<ry*.9+u*3+1);f+=np.where(e,95*(1-u),0);t-=1.0*np.exp(-np.maximum(0,d)*rx/3.);g+=40*np.exp(-np.maximum(0,d)*rx/6)
+        for (x0,y0,rx,ry,fo) in s.pedras:
+            dx=(xx+s.xa-x0)/(rx+.6);dy=(yy+s.y0-y0)/(ry+.4);d=np.hypot(dx,dy)-1;f+=np.where(d>-.4,250*fo*np.exp(-np.maximum(0,d)*rx/1.25),0);u=(xx+s.xa-x0)/(rx*4.5);e=(u>0)&(u<1)&(np.abs(yy+s.y0-y0)<ry*.9+u*3+1);f+=np.where(e,95*(1-u),0);t-=1.0*np.exp(-np.maximum(0,d)*rx/3.);g+=40*np.exp(-np.maximum(0,d)*rx/6)
         for (x0,l,y0,q) in s.jatos:
             dx=np.maximum(0,np.abs(xx+s.xa-x0)-l/2)/1.6;dy=np.maximum(0,(yy+s.y0-y0))*1.25;d=np.hypot(dx,dy);f+=255*q*np.exp(-d/8.);g+=110*q*np.exp(-d/24.);t+=2.6*q*np.exp(-d/16.)
         for (x0,l,k) in s.sombras:t-=k*np.exp(-((xx+s.xa-x0)/l)**2)
@@ -210,7 +292,7 @@ class Rio:
         if v.any():
             q=Image.fromarray(R[...,:3],'RGB').quantize(28,dither=Image.Dither.NONE).convert('RGB');R[v,:3]=np.array(q)[v]
         s.p=dict(agua=A,refl=R,x=int(s.xa),y=int(s.y0),est=est);return s.p
-def queda(w,h,seed,p,n=8,borda=2.5,topo=7,larga=1.12,fios=(2.4,30),veloz=2):
+def queda(w,h,seed,p,n=8,borda=2.5,topo=7,larga=1.12,fios=(2.4,30),veloz=2,espuma=1.0):
     """cascata em n quadros que se repetem: fios em duas velocidades, lábio aceso no alto e fervura no pé. p do escuro ao claro"""
     W=int(w*larga)+18;P=h//2*2;o=vazio(W*n,h+10);xx=np.arange(W)-(W-1)/2;np_=len(p)
     def tex(dx,dy,s): # repete em P linhas
@@ -227,7 +309,7 @@ def queda(w,h,seed,p,n=8,borda=2.5,topo=7,larga=1.12,fios=(2.4,30),veloz=2):
             if cur[x]>0:f[:,x]=np.roll(f[:,x],cur[x],0);f[:cur[x],x]=0
         # fervura
         for k in range(int(w/2.6)):
-            a=r.random();x=(k+.5)/(w/2.6)*2-1;fase=(q/n+((k*7)%11)/11)%1;R=2.2+2.8*math.sin(math.pi*fase)+(1-abs(x))*1.6;cx=x*(w/2+4)*larga+W/2;cy=h+3-math.sin(math.pi*fase)*4-(1-abs(x))*1.5
+            a=r.random();x=(k+.5)/(w/2.6)*2-1;fase=(q/n+((k*7)%11)/11)%1;R=(2.2+2.8*math.sin(math.pi*fase)+(1-abs(x))*1.6)*espuma;cx=x*(w/2+4)*larga+W/2;cy=h+3-(math.sin(math.pi*fase)*4+(1-abs(x))*1.5)*espuma
             Y,X=np.mgrid[0:h+10,0:W];d=((X-cx)/(R*1.15))**2+((Y-cy)/R)**2;mm=d<1;c=p[-1] if fase<.55 else p[-2];f[mm,:3]=c;b=mm&(Y>cy+R*.30);f[b,:3]=p[-3];f[mm,3]=255
         r=random.Random(seed+1)
         for k in range(int(w/3)): # gotas que pulam
@@ -235,20 +317,48 @@ def queda(w,h,seed,p,n=8,borda=2.5,topo=7,larga=1.12,fios=(2.4,30),veloz=2):
             if 0<=X<W and 0<=Y<h+10:f[Y,X,:3]=p[-1];f[Y,X,3]=255
         r=random.Random(seed);cola(o,f,q*W,0)
     return o
-def nossa_margem(c,rios,seed,p_seixo=HP,rampa=80,tam=(3,6),falha=.16):
-    """o chão termina na curva de cada rio, com seixos na beira; devolve a linha de cima do chão (y por coluna da faixa)"""
-    yb=(linha(LARG,60,seed,3)-.5)*3-1
+def nossa_margem(c,rios,seed,p_seixo=HP,rampa=80,tam=(3,6),falha=.16,relevo=1.0):
+    """o chão termina na curva de cada rio, com seixos na beira; onde a curva passa por cima do rio vira morro.
+       Devolve a linha de cima do chão (y por coluna da faixa) e as colunas de crista (morro)"""
+    yb=(linha(LARG,60,seed,3)-.5)*3-1;agua=np.zeros(LARG,bool)
     for r in rios:
-        a=r.xa+MARGEM;b=a+r.W;yb[max(0,a):b]=r.yb[max(0,-a):r.W][:LARG-max(0,a)]
+        a=r.xa+MARGEM;b=a+r.W;i,j=max(0,-a),min(r.W,LARG-a);yb[a+i:a+j]=r.yb[i:j];agua[a+i:a+j]=(r.yb>r.yt+1.5)[i:j]
         for x0,s,v in ((a,-1,r.yb[0]),(b-1,1,r.yb[-1])):
             for k in range(rampa):
                 x=x0+s*(k+1)
                 if 0<=x<LARG:u=(1-(k+1)/rampa)**2;yb[x]=yb[x]*(1-u)+v*u
-    yy=np.arange(CHAO+BARRA)[:,None]-BARRA;c.terra[yy<yb]=0
+    H=CHAO+BARRA;yy=np.arange(H)[:,None]-BARRA;d=yy-yb;alto=np.clip((-yb-8)/26,0,1)
+    # luz do morro: crista acesa, lado direito na sombra, em degraus pontilhados
+    g=np.gradient(nd.gaussian_filter1d(yb,9));k=1+relevo*alto*(.20*np.exp(-np.maximum(0,d)/4.)-(.30*np.clip(g*1.7,-.35,1))*np.exp(-np.maximum(0,d)/34.));k=np.round((k+(bay(H,LARG)-.5)*.07)*14)/14
+    c.terra[...,:3]=np.clip(c.terra[...,:3]*k[...,None],0,255).astype(np.uint8);c.terra[yy<yb]=0
     if p_seixo is not None:
         for r in rios:
-            sx=[x for x in range(max(0,r.xa+MARGEM+6),min(LARG,r.xb+MARGEM-6))];seixos(c.terra,sx,[yb[x]+BARRA for x in sx],seed+9,p_seixo,tam,falha)
-    return yb
+            sx=[x for x in range(max(0,r.xa+MARGEM+6),min(LARG,r.xb+MARGEM-6)) if agua[x]];seixos(c.terra,sx,[yb[x]+BARRA for x in sx],seed+9,p_seixo,tam,falha)
+    return yb,(yb<-12)&~agua
+def crista(c,g,yb,onde,pecas,seed,passo=(5,13),desvio=2.2):
+    """capim na linha de cima dos morros, tufo a tufo, para o vento correr pela crista"""
+    r=random.Random(seed);x=0
+    while x<LARG:
+        if onde[x]:a=pecas[r.randrange(len(pecas))];g.poe(a,x-MARGEM,int(yb[x])+3,raiz(a,desvio,3,4,1))
+        x+=r.randrange(*passo)
+def ponta(lado):
+    """posição espelhada: o fim do trecho 1 (lado 1) e o começo do trecho 2 (-1) usam as mesmas medidas"""
+    return (lambda x:x) if lado>0 else (lambda x:2047-x)
+def barreira(c,g,L):
+    """fim do mapa: peças em fila, do fundo para a frente, depois da última casa. L=[(imagem, x, y do pé, perfil ou None)]"""
+    for a,x,y,pf in sorted(L,key=lambda q:q[2]):
+        if y<CHAO-60:c.sombra(a,x,y)
+        g.poe(a,x,y,pf)
+FIM=lambda centro:((LARG-MARGEM-6,LARG,centro+BARRA,-26),) # o caminho se fecha no mato depois da última casa
+PASSA=lambda lado,centro,meia:((LARG-MARGEM-190,LARG,centro+BARRA,meia),) if lado>0 else ((0,MARGEM+190,centro+BARRA,meia),)
+def placa(seed,p,musgo=None,h=40):
+    """placa de madeira com ponta de seta, para a direita: o caminho segue"""
+    w=40;o=vazio(w,h+2);yy,xx=np.mgrid[0:h+2,0:w].astype(float);n=ruido(w,h+2,3,14,seed);m=(np.abs(xx-15.5)<2.6)&(yy>3);o[m]=tinta(.30+.45*n-.10*(xx-15),p[:6],.2)[m]
+    b=(yy>=8)&(yy<20)&(xx>=3)&(xx<34-np.abs(yy-13.5)*.95);t=.62+.45*(ruido(w,h+2,16,1.8,seed+1)-.5)-.022*(yy-8);o[b]=tinta(t,p[2:],.2)[b];o[b&(yy<9),:3]=p[-1];o[b&(yy>=19),:3]=p[2];o[b&(np.abs(yy-14)<.6)&(ruido(w,h+2,7,3,seed+2)>.35),:3]=p[3]
+    for x,y in ((13,10),(18,10),(13,17),(18,17)):o[y,x,:3]=p[0]
+    if musgo is not None:
+        z=(o[...,3]>0)&(yy>h-9+4*ruido(w,h+2,3,9,seed+4));o[z]=tinta(.3+.6*ruido(w,h+2,3,3,seed+5),musgo,.2)[z]
+    return contorna(o,'%02x%02x%02x'%tuple(p[0]))
 def nenufares(c,rio,L,seed,n,xs):
     """folhas boiando em dois compassos. L: desenhos; xs: faixas (de, até) onde se juntam"""
     r=random.Random(seed);G=([],[])
@@ -258,7 +368,7 @@ def nenufares(c,rio,L,seed,n,xs):
 def pedras_do_rio(c,rio,p,musgo,nome='pedras'):
     """desenha as pedras do leito no lugar em que o mapa da água pôs a espuma"""
     pd=vazio(LARG,HOR+28)
-    for i,(x,y,rx,ry) in enumerate(rio.pedras):base(pd,rocha(silhueta(int(rx*2.3),int(rx*1.5),lambda u:math.sin(math.pi*u)**.5*.86,i+5,1.5,7),i+31,p,9,musgo=musgo,contorno=True),x+MARGEM,HOR+y+3)
+    for i,(x,y,rx,ry,_) in enumerate(rio.pedras):base(pd,rocha(silhueta(int(rx*2.3),int(rx*1.5),lambda u:math.sin(math.pi*u)**.5*.86,i+5,1.5,7),i+31,p,9,musgo=musgo,contorno=True),x+MARGEM,HOR+y+3)
     m=pd[...,3].any(0).nonzero()[0];l=pd[...,3].any(1).nonzero()[0];c.fixo(nome,recorta(pd),int(m[0])-MARGEM,int(l[0])-HOR)
 def nenufar(seed,p,flor=None,w=13):
     """folha de nenúfar vista de lado, com corte e flor"""

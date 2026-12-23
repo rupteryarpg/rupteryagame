@@ -92,7 +92,8 @@ def atlas():
         im=Image.open(io.BytesIO(base64.b64decode(re.search(r'data:image/\w+;base64,([A-Za-z0-9+/=]+)',t).group(1)))).convert('RGBA');_A=(np.array(im),k)
     return _A
 def peca(k):
-    a,K=atlas();x,y,w,h=K[k][:4];o=a[y:y+h,x:x+w].copy();o[...,3]=np.where(o[...,3]>140,255,0);return recorta(o)
+    """peça do atlas do jogo; a quinta medida diz quantos pixels da folha há por pixel do mapa antigo (sem ela a peça saía cortada)"""
+    a,K=atlas();x,y,w,h=K[k][:4];d=K[k][4] if len(K[k])>4 else 1;o=a[y:y+h*d,x:x+w*d].copy();o[...,3]=np.where(o[...,3]>140,255,0);return recorta(o)
 def folha(arq,nome):
     """folha de um arquivo *-arte.js"""
     import base64,io
@@ -288,18 +289,22 @@ def relva(w,h,p,seed,tufos=1.0):
             k[y,x-1:x+2]=np.maximum(0,k[y,x-1:x+2]-1) if y+1>=h else k[y,x-1:x+2]
             if y+1<h:k[y+1,x-1:x+2]=np.maximum(0,k[y+1,x-1:x+2]-1)
     return k
-def chao(w,h,seed,p_caminho,p_mato,tipo='lajes',tam=17,centro=78,meia=44,solta=16,abertura=None,abaixo=None,escuro_topo=0,mistura=None,poucas=.0,tufos=1.0,**kw):
+def chao(w,h,seed,p_caminho,p_mato,tipo='lajes',tam=17,centro=78,meia=44,solta=16,abertura=None,abaixo=None,escuro_topo=0,mistura=None,poucas=.0,tufos=1.0,fixa=(),**kw):
     """faixa de chão: mato em cima e embaixo, caminho no meio com borda quebrada. Devolve RGBA e a máscara do caminho.
        abertura: [(x,meia largura,até y)] trechos em que o caminho sobe até o fundo (entrada, escada)
-       mistura: paleta de terra batida que aparece entre as lajes"""
+       mistura: paleta de terra batida que aparece entre as lajes
+       fixa: [(x0,x1,centro,meia)] trechos em que o caminho tem linha e largura certas (a passagem para o trecho vizinho)"""
     k1=lajes(w,h,tam,p_caminho,seed+1,**kw) if tipo=='lajes' else terra(w,h,p_caminho,seed+1);k2=relva(w,h,p_mato,seed+2,tufos)
     yy,xx=np.mgrid[0:h,0:w].astype(float);c=centro+(linha(w,190,seed+5,3,False,.5)-.5)*46;m=meia+(linha(w,120,seed+6,3,False,.5)-.5)*34
+    livre=np.zeros(w)
+    for x0,x1,ce,me in fixa:
+        x=np.arange(w);u=np.clip(1-np.maximum(x0-x,x-x1)/150,0,1);u=u*u*(3-2*u);c=c*(1-u)+ce*u;m=m*(1-u)+me*u;livre=np.maximum(livre,u)
     b=(fbm(w,h,26,13,seed+7,4,g=.62)-.5)*2*solta;d=np.abs(yy-c)-m
     for (ax,al,ay) in (abertura or []):
         d=np.where(yy<ay,np.minimum(d,np.abs(xx-ax)-al*(1+.4*yy/max(1,ay))),d)
     d=d+b;cam=d<0
     if poucas: # ilhas de mato no meio
-        cam&=~(fbm(w,h,40,15,seed+8,3)>1-poucas)
+        cam&=~(fbm(w,h,40,15,seed+8,3)>1-poucas*(1-livre))
     cam=nd.median_filter(cam,3);o=vazio(w,h);o[...,3]=255;k=np.where(cam,k1,k2)
     if mistura is not None:
         z=cam&(fbm(w,h,70,24,seed+31,3)+np.clip(-d/200,-.1,.1)*-1>.54);k3=terra(w,h,mistura,seed+33)

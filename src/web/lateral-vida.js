@@ -65,8 +65,8 @@ const LateralVida=(()=>{
    c.drawImage(P.C[((Q[i]||0)+P.n)*P.k+(u>>9)],u&511,0,l,P.R,X,Y+P.y0,l,P.R)})}}
  // Quadros lado a lado na folha. [f, rep, [[peça do 1º quadro, quadros, x, y, por segundo, atraso]]]
  T.q=(c,K,o,V)=>{const [,f,rep,L]=o;for(const [s,n,x,y,r,a=0] of L){const [sx,sy,w,hh]=K.D.s[s];cada(V,f,rep,x,w,X=>c.drawImage(K.folha,sx+(floor(V.t*r+a)%n)*w,sy,w,hh,X,V.yh+y+V.oy,w,hh))}}
- // Grupo que boia ou flutua: [altura, período, fase, [desenhos]]
- T.b=(c,K,o,V)=>{const y=V.oy;V.oy+=V.fixo?0:round(o[1]*sin(TAU*(V.t/o[2]+o[3])));for(const s of o[4])T[s[0]](c,K,s,V);V.oy=y}
+ // Grupo que boia ou flutua: [altura, período, fase, [desenhos], deriva de lado, período dela]
+ T.b=(c,K,o,V)=>{const y=V.oy,x=V.x0;if(!V.fixo){V.oy+=round(o[1]*sin(TAU*(V.t/o[2]+o[3])));if(o[5])V.x0+=round(o[5]*sin(TAU*V.t/o[6]))}for(const s of o[4])T[s[0]](c,K,s,V);V.oy=y;V.x0=x}
  // ---- água ----
  // K.D.a: [x, y, larg, alt, x no mapa, y no mapa, estilo]. Mapa (imagem _agua): vermelho = tom (0 fora d'água), verde = espuma, azul = agitação.
  // Reflexo (imagem _refl): o que está em pé atrás, já virado e escurecido. Estilo: {p: paleta, e: [espuma...], v: [px/s, px/s], b: cor do brilho}
@@ -76,21 +76,27 @@ const LateralVida=(()=>{
   const m=le(K.im.agua),A={x,y,w,h:hh,e,T:new Uint8Array(n),F:new Uint8Array(n),B:new Uint8Array(n),Y:new Uint8Array(w),R:new Int32Array(le(K.im.refl).buffer),P:i32(e.p),E:i32(e.e),g:e.b?cor32(e.b)|0:0,an:[],br:[],q:-1}
   for(let i=0;i<n;i++){A.T[i]=m[4*i];A.F[i]=m[4*i+1];A.B[i]=m[4*i+2]}
   for(let i=0;i<w;i++){let j=0;while(j<hh&&!A.T[j*w+i])j++;A.Y[i]=min(j,hh-1)}
+  if(e.q&&K.im.quadros){const q=K.im.quadros;if(!K.Q){const g=tela(128,1536,1);g.drawImage(q,0,0);const d=g.getImageData(0,0,128,1536).data;K.Q=new Uint8Array(196608);for(let i=0;i<196608;i++)K.Q[i]=d[4*i]+8>>4}A.Q=K.Q}
   return A}
  const molha=(A,x,y)=>x>=0&&y>=0&&x<A.w&&y<A.h&&A.T[y*A.w+x]>0
  const anela=(A,x,y,s,t)=>{if(A.an.length<20&&molha(A,round(x),round(y)))A.an.push([round(x),round(y),t,s])}
  const ANT=new Int16Array(4096)
  // Um quadro d'água. s: encontro de duas correntes de manchas; a crista acesa é a beira de cima de cada onda.
- function corre(A,xa,n,s1,s2,s3,ond,k,rf,cr){const {w,h:H,T:M,F,B,Y,R,P,E,b:buf}=A,np=P.length-1,ne=E.length-1;let o=0;ANT.fill(999)
+ function corre(A,xa,n,s1,s2,s3,ond,k,rf,cr,Q,qf){const {w,h:H,T:M,F,B,Y,R,P,E,b:buf}=A,np=P.length-1,ne=E.length-1;let o=0;ANT.fill(999)
   for(let y=0;y<H;y++){const by=(y&3)<<2;for(let x=xa,z=0;z<n;x++,z++,o++){const i=y*w+x|0,m=M[i];if(m===0){buf[o]=0;ANT[z]=999;continue}
    const yl=y-Y[x]+64|0,a=NA[(yl&63)<<8|x+y-s1&255],b=NB[(yl+23&63)<<8|x-s2&255],g=B[i],c=NC[(yl+9&63)<<8|x-s3&255],d=SEN[x*7+yl*26-ond&255]
    const s=((a+b-255)*(g+(c>>1))>>7)+(d>>3),f=F[i],ac=s>cr&&ANT[z]<=cr;ANT[z]=s
    if(f>0){const q=f+(a>>1)-(b>>2)+(d>>3);if(q>214){buf[o]=E[q>240?0:ne];continue}}
-   const u=s*2+512;let v=m+k*CURVA[u<0?0:u>1023?1023:u]+(BAY[by|x&3]>>1)>>4;if(ac)v+=2;v=v<0?0:v>np?np:v
+   const u=s*2+512;let v=m+k*CURVA[u<0?0:u>1023?1023:u]+(BAY[by|x&3]>>1)>>4;if(ac)v+=2;if(Q&&c>88)v+=Q[qf|(yl&127)<<7|x-s1&127]*(c>150?2:1)>>1;v=v<0?0:v>np?np:v
    if(s<rf){const r=R[i+(d*(g+30)>>13)+(b-128>>6)|0];if(r<0){buf[o]=s<rf-46?r:(r>>1&0x7f7f7f)+(P[v]>>1&0x7f7f7f)|0xff000000;continue}}
    buf[o]=P[v]}}}
- function pinta(A,xa,n,t,V){const {h:H,Y,P,e,b:buf}=A,[v1,v2]=e.v,s2=floor(t*v2),ond=floor(t*46),np=P.length-1
-  corre(A,xa,n,floor(t*v1),s2,floor(t*v1*.35),ond,e.k??1,e.r??40,e.c??70)
+ // Lava: os quadros do Hades antigo, em dois lençóis que se misturam para a repetição de 128 px sumir. Tom 4 = neutro.
+ function ferve(A,xa,n,s1,s2,Q,q1,q2){const {w,h:H,T:M,F,Y,P,E,b:buf}=A,np=P.length-1;let o=0
+  for(let y=0;y<H;y++)for(let x=xa,z=0;z<n;x++,z++,o++){const i=y*w+x|0,m=M[i];if(m===0){buf[o]=0;continue}
+   const yl=y-Y[x]+64|0,c=NC[(yl&63)<<8|x-(s1>>1)&255],g=c<96?0:c>160?64:c-96,v=(Q[q1|(yl&127)<<7|x-s1&127]*g+Q[q2|(yl+53&127)<<7|x-s2+71&127]*(64-g)>>6)+(m+(NA[(yl&63)<<8|x-s2&255]>>4)>>4)-4
+   buf[o]=F[i]+(NB[(yl&63)<<8|x-s2&255]>>1)>200?E[0]:P[v<0?0:v>np?np:v]}}
+ function pinta(A,xa,n,t,V){const {h:H,Y,P,e,b:buf}=A,[v1,v2]=e.v,s2=floor(t*v2),ond=floor(t*46),np=P.length-1,qf=floor(t*10)%12
+  if(e.f)ferve(A,xa,n,floor(t*v1),s2,A.Q,qf<<14,(qf+5)%12<<14);else corre(A,xa,n,floor(t*v1),s2,floor(t*v1*.35),ond,e.k??1,e.r??40,e.c??70,A.Q,qf<<14)
   const gota=(x,y,c)=>{x=round(x);y=round(y);if(x>=xa&&x<xa+n&&molha(A,x,y))buf[y*n+x-xa]=c}
   // Brilhos: traços que nascem, correm com a água e somem; às vezes viram estrela.
   if(A.g){if(A.br.length<n/34){const x=xa+floor(h(t*7.3+A.br.length)*n),y=floor(h(t*3.1+A.br.length*5)*H);if(molha(A,x-4,y)&&molha(A,x+4,y))A.br.push([x,y,t,.6+h(x+t)*.9,1+h(y+t)*3])}
@@ -121,8 +127,8 @@ const LateralVida=(()=>{
   for(const [X,Y,r,cor,s] of V.luz)acende(c,X,Y,r,cor,s,V.t,V);V.luz.length=0;c.globalAlpha=1;c.globalCompositeOperation='source-over'}
  // Chamas das caves (submundo.js) em 16 quadros prontos. [x, y do pé, tamanho, cor, raio da luz]
  const BRASA={v:['8b1120','dd2410','ff4a0c','ff7811','ffa10b','ffca24','fff18c','fffddb'],a:['243058','264e8d','2578b7','52bddb','6decf2','80fff9','acfff6','effff7'],c:['0f4a4e','137a74','1fae9c','3fe0d0','7cf5dc','b4ffe8','dcfff4','f6fffc'],m:['3a1458','6a2a8e','9a48c4','c878ea','e6a8ff','f4ccff','fbe6ff','ffffff'],g:['16401e','2a7a2c','4fae3a','84d850','b4f06a','d8ff98','f0ffcc','ffffff']},HALO={v:'#ff9a3a',a:'#4aa8e8',c:'#3fe0d0',m:'#b060f0',g:'#7ce060'}
- const chama=(r,k)=>pronto('f'+r+k,()=>{const w=round(14*r)+7|1,H=ceil(21*r)+2,g=tela(w*16,H),m=w>>1
-  for(let q=0;q<16;q++){const f=q*TAU/16;for(let i=0;i<4;i++){const l=r*(6.4-i*1.5),a=round(r*(17-3*i+sin(f*2+i)*2.6));if(l<.3)break
+ const chama=(r,k)=>pronto('f'+r+k,()=>{const e=r<.35?1.75:1,w=round(14*r)+7|1,H=ceil(21*r*e)+2,g=tela(w*16,H),m=w>>1
+  for(let q=0;q<16;q++){const f=q*TAU/16;for(let i=0;i<4;i++){const l=r*(6.4-i*1.5),a=round(r*e*(17-3*i+sin(f*2+i)*2.6));if(l<.3)break
    for(let j=0;j<a;j++){const z=j/a,u=round((sin(f*2-z*5)+sin(z*7+f))*z*2.4*r),v=round(l*(1-z)*(.85+.15*sin(z*8+f)));g.fillStyle='#'+BRASA[k][i*2+(z<.75?1:0)];g.fillRect(q*w+m+u-v,H-1-j,2*v+1,1)}}}
   return {c:g.canvas,w,h:H}})
  T.h=(c,K,o,V)=>{for(const [x,y,r,k,l] of o[1]){const F=chama(r,k),X=V.x0+x,Y=V.yh+y+V.oy;if(X+40<V.cx||X-40>V.cx+V.vw)continue
