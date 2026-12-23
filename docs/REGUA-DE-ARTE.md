@@ -11,7 +11,8 @@ A régua é `python3 src/web/ferramentas/regua.py`. Ela mede a peça e mostra, n
 | Cenário e tileset | Imagens que o dono mandou (vale com pinheiros, campo enevoado), High Forest da Anokolisa no itch.io, tileset Ancient Ruins (Rafael Matos) e os trechos do jogo que já estão no padrão novo | `cena` |
 | Item e ícone | Folha original de itens do jogo, linhas 0 a 13 (168 ícones) | `item` |
 | Personagem e monstro | Pacote RPG/Fantasy Characters (Mattz Art), que dá o traço do jogo | `boneco` |
-| Laço animado | Parado e andar do mesmo pacote; efeitos do PVFX Foundry (pvfx.deimos.studio) | `laco` |
+| Laço animado | Parado e andar do mesmo pacote | `laco` |
+| Efeito (magia, golpe, projétil) | Os 244 efeitos originais da biblioteca pixelfx (MIT), que é o padrão escolhido pelo dono | [regua-efeito.mjs](../src/web/ferramentas/regua-efeito.mjs) |
 | Monstro sobre o chão do mapa | Os que se leem bem nos mapas atuais | `leitura` |
 
 Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`. O que ele recusar entra com o nome começado por `recusado`.
@@ -50,7 +51,15 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] `tranco` até 3,1: nenhum quadro salta (piscada é a exceção).
 - [ ] `mexe` de 12% a 66% da peça por quadro; `parados` 0 ou 1; `pe` no lugar.
 - [ ] Cenário inteiro: perto de 9% da tela mudando por quadro (`ferramentas/movimento.py`).
-- [ ] Efeito: olhar quadro por quadro, para a direita e para a esquerda, saindo da arma, mão, boca ou olho.
+
+### Efeito (magia, golpe, projétil, chefe)
+Quem faz é o agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md). A base de todos é a pixelfx, em `src/web/arte/pixelfx/`.
+- [ ] Existe na biblioteca? Então é o dela, com cor, tamanho e ritmo nossos ([efeitos-lista.mjs](../src/web/arte/efeitos-lista.mjs)). Não existe? Criado em `rupterya/`, no mesmo contrato.
+- [ ] `check.mjs rupterya/<nome>` sem `fail`: cabe na tela dele, termina limpo ou fecha o laço, não é sorteado a cada vez.
+- [ ] `node ferramentas/regua-efeito.mjs <nome>` dentro da faixa: `chapado` até 79 no golpe e 41 no laço (linha e luz, não massa de tinta), `claro` 1,9 ou mais, `brilho` 6,8 ou mais, `tons` 13 ou mais, `ataque` até 67 (bate rápido, some devagar), `sobra` até 0,2, `emenda` até 1,4. Os números ficam em [regua-efeito.json](regua-efeito.json).
+- [ ] Quadro por quadro em `ferramentas/prova-efeitos.mjs`: nada cortado na borda, impacto visível, fim limpo.
+- [ ] No jogo em `ferramentas/prova-golpes.cjs`, para a direita e para a esquerda: sai da arma, mão, boca ou olho; bate no instante do dano; não tapa o herói; lê bem em chão claro e escuro.
+- [ ] Lado a lado com o efeito mais parecido da biblioteca, com o que o dela faz melhor escrito e corrigido.
 
 ### Som
 - [ ] Duração, volume médio e pico iguais aos dos vizinhos do mesmo tipo; laço sem estalo (`ferramentas/oficina_som.py`).

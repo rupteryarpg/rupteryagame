@@ -12,7 +12,10 @@ export function create(o){
     for(let i=0;i<n;i++){const a=(frente?0:Math.PI)+Math.PI*i/n,x=Math.cos(a)*r,y=Math.sin(a)*r*SY,v=.75+.25*Math.sin(a*7+t*22);for(let j=0;j<g;j++)p.dot(x*(1-j/r),y*(1-j/r)+(frente?-j*.3:j*.3),C[j===0?(q<.3?6:5):j===1?5:3],k*v);if(forca===1&&i%5===0)p.light(x,y,C[4],.5*k)}}
   },
   drawBack(p){this.anel(p,false)},
-  draw(p){this.anel(p,true);if(t<.1){p.disc(0,-3,15*(1-t/.14),C[6],.9);sparkle(p,0,-4,26*(1-t/.12)+2,C[6],C[4])}
+  draw(p){this.anel(p,true);if(t<.12){const k=1-t/.12,r=17*k+2;// O clarão: miolo branco, coroa colorida que se abre e raios no chão, sem massa de uma cor só.
+    for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const d=Math.hypot(x,y*1.25)/r;if(d<=1)p.dot(x,y-3,C[d<.34?6:d<.58?5:d<.8?4:3],d<.58?1:1-(d-.58)*1.1)}
+    for(let i=0;i<14;i++){const a=(i+rand(i,o.seed)*.6)/14*TAU,l=(16+26*rand(i,7))*(1.15-k*.5);for(let j=r*.8;j<l;j++)p.dot(Math.cos(a)*j,-3+Math.sin(a)*j*.42,C[j<l*.5?6:j<l*.75?4:3],1-j/l*.7)}
+    sparkle(p,0,-4,24*k+4,C[6],C[4])}
    for(let i=0;i<14;i++){const a=rand(i,o.seed)*TAU,r=o.reach*(.25+.7*rand(i,4)),q=t-.1-r/o.reach*.36;if(q>0&&q<.6)sparkle(p,Math.cos(a)*r,Math.sin(a)*r*SY-q*16,3.6*Math.sin(Math.PI*q/.6),C[6],C[4])}
    ps.draw(p);lights.draw(p)}}
 }

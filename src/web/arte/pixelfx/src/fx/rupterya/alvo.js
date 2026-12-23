@@ -11,5 +11,5 @@ export function draw(p,t,o){
  for(let q=0;q<4;q++){const a=g+q*TAU/4+TAU/8,co=Math.cos(a),si=Math.sin(a),r=R+7-aperta*4;for(let j=0;j<6;j++)for(const s of [-1,1]){const w=j*.75*s,rr=r+j-3;p.px(co*rr-si*w,cy+si*rr+co*w,C[j<2?7:j<4?6:4])}p.light(co*r,cy+si*r,C[5],.5)}
  // Mira no peito.
  for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]])for(let j=3;j<7;j++)p.dot(dx*j,cy+dy*j,C[j<5?7:5],.9);
- p.glowRing(0,cy,R,C[4],.2+.14*aperta);if(aperta>.8)sparkle(p,0,cy,4,C[7],C[5])
+ p.glowRing(0,cy,R,C[4],.34+.2*aperta);for(let i=0;i<8;i++){const a=i/8*TAU+g;p.light(Math.cos(a)*R,cy+Math.sin(a)*R,C[3],.4)}if(aperta>.8)sparkle(p,0,cy,4,C[7],C[5])
 }

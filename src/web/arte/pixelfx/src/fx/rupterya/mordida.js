@@ -8,7 +8,7 @@ export function create(o){
  const fila=desvio=>Array.from({length:7-(desvio?1:0)},(_,i)=>{const u=(i+(desvio?.5:0))/6*2-1,a=Math.abs(u);return {x:u*W,l:(a>.38&&a<.75?15:a>.8?7:9)+R.range(-1,1),w:4.4-(a>.8?1:0),arco:(1-u*u)*6}})
  const cima=fila(0),baixo=fila(1);let t=0,bateu=false
  return {update(dt){t+=dt
-   if(!bateu&&t>=FECHA){bateu=true;lights.add(0,0,46,C[4],.95,.2);lights.add(0,0,20,C[6],.8,.12)
+   if(!bateu&&t>=FECHA){bateu=true;lights.add(0,0,46,S[1],.6,.22);lights.add(0,0,18,C[5],.45,.12)
     for(let i=0;i<16;i++){const a=R.range(0,6.283),v=R.range(110,270);ps.spawn(P.SPARK,Math.cos(a)*8,Math.sin(a)*5,Math.cos(a)*v,Math.sin(a)*v*.8-30,R.range(.14,.34))}
     for(let i=0;i<7;i++)bits.add({kind:B.DRIP,x:R.range(-W*.8,W*.8),y:R.range(-5,6),vx:R.range(-55,55),vy:R.range(-90,-15),g:.6,life:R.range(.35,.6),c:S[2]})}
    ps.update(dt);bits.update(dt);lights.update(dt)},
@@ -24,6 +24,6 @@ export function create(o){
      if(ant)p.line(ant[0],ant[1],d.x,base+s,C[3],some*.9);ant=[d.x,base+s]}
     p.glow(0,s*(vao+12+abre),24,C[3],.13*some)
    }
-   if(bateu&&t<FECHA+.07){const u=1-(t-FECHA)/.07;sparkle(p,0,0,24*u+4,C[6],C[4]);p.line(-W-6,0,W+6,0,C[6],u)}
+   if(bateu&&t<FECHA+.07){const u=1-(t-FECHA)/.07;sparkle(p,0,0,24*u+4,C[6],C[4]);p.line(-W-6,0,W+6,0,C[6],u);p.line(-W,1,W,1,S[1],u*.8)}
    bits.draw(p);ps.draw(p);lights.draw(p)}}
 }
