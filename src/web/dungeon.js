@@ -102,6 +102,8 @@ const RPDungeon=window.RPDungeon=(()=>{
  }
  // O covil aparece espelhado: o canto do baú (x 1700 na arte) fica a 348 px da ponta esquerda.
  const lugarBau=()=>{const z=aqui()||Frontier.special[G.area];return {x:2048-1700,y:(z.base+L[3])*T+30}}
+ // Para o minimapa e o mapa grande: a entrada aberta ou o baú à espera, em px do mundo.
+ const marca=z=>entrada&&!entrada.foi&&entrada.mapa===z.id?{x:xEntrada(),y:(z.base+Lateral.zonas[z.key].faixas[entrada.f-1].y0)*T,nome:'Dungeon · '+entrada.M.nome}:corrida&&zona(z.id)&&premierCaiu()&&!corrida.bau?{...lugarBau(),nome:'Baú do Premier'}:null
  let relogio=0;const agora=()=>Date.now()+relogio
  // ---------- clique e janela ----------
  function alvo(o){
@@ -163,5 +165,5 @@ const RPDungeon=window.RPDungeon=(()=>{
  window.addEventListener('rp-hunt-travel',()=>{indo=null;fecha()})
  // Sopro grave que sai da entrada aberta (audio.js → fontes).
  const sons=(z,f)=>entrada&&!entrada.foi&&entrada.mapa===z.id&&Lateral.zonas[z.key].faixas[entrada.f-1]===f?[['dg',xEntrada(),380,.9]]:[]
- return {G,zona,sons,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
+ return {G,zona,sons,marca,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
 })();

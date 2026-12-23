@@ -703,6 +703,8 @@ function atlasState(z){
  if(z.id===1)tag(c,1040,30,'↑ Cidade','#ffdc8f',22);
  if(!z.id)houseSigns(c,true);
  for(const a of doors.values())if(!a.passagem&&huntAt(a)===z)tag(c,a.gx*32+16,a.gy*32+16-z.base*32,a.label,'#c2ffdf',18);
+ const dg=window.RPDungeon?.marca(z);if(dg){const y=dg.y-z.base*32; // letreiro acima da faixa e um ponto roxo na porta
+  c.fillStyle='#c77dff';c.strokeStyle='#1c0f26';c.lineWidth=6;c.beginPath();c.arc(dg.x,y-18,17,0,2*Math.PI);c.fill();c.stroke();tag(c,clamp(dg.x,330,1718),y-140,dg.nome,'#e2b8ff',46)}
  if(z.id)for(const m of monsters)if(!m.dead){
   c.fillStyle=m.cfg.boss?'#ffd765':'#fa785b';c.strokeStyle='#2b1823';c.lineWidth=3;c.beginPath();c.arc(m.x,m.y-z.base*32,m.cfg.boss?10:6,0,2*Math.PI);c.fill();c.stroke()
  }
