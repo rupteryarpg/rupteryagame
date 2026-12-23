@@ -251,6 +251,13 @@ def queda_de_basalto(w,h,seed,l,y):
     return contorna(o,'%02x%02x%02x'%tuple(p[0]))[1:-1,1:-1]
 def ceu_do_trono():
     s=ceu(1024,300,'0c0710 150a18 220e22 34122a 54182c 82262a b8402a e87a3c',9,.08,.12,1.55);yy,xx=np.mgrid[0:300,0:1024].astype(float);X=xx-392;Y=yy-206;d=np.hypot(X,Y);a=np.arctan2(Y,X);r_=ruido(256,4,9,2,7,True)[0][((a+3.1416)/6.2832*255).astype(int)];B=bay(300,1024);z=(d<27+30*r_**2)&(np.clip(1-(d-25)/(30*r_**2+3),0,1)>B);s[z,:3]=pal('c8502a')[0];z=(d<33+9*r_)&(np.clip(1-(d-25)/(11*r_+4),0,1)>B*.8);s[z,:3]=pal('ffb050')[0];z=d<28.6;s[z,:3]=pal('fff2c0')[0];z=np.hypot(X+.8,Y+.8)<26;s[z,:3]=pal('0a060c')[0];return s
+def pe_na_lava(a,seed,l):
+    """cada coluna entra na lava numa altura própria, com o pé em brasa: o paredão deixa de acabar em linha reta"""
+    H,W=a.shape[:2];r=random.Random(seed);n=np.zeros(W,int);x=0
+    while x<W:e=r.randrange(7,17);n[x:x+e]=r.choice((0,1,2,4,6,8,3));x+=e
+    n[np.abs(np.arange(W)-W/2)<l/2+4]=0;u=np.abs(np.arange(W)-W/2)/(W/2);n=n+np.round(9*np.clip((u-.72)/.28,0,1)**1.5).astype(int);yy=np.arange(H)[:,None];o=a.copy();o[yy>=H-n[None]]=0;m=o[...,3]>0;d=(H-n[None])-1-yy
+    for k,c_ in ((0,'fcc060'),(1,'f07a24'),(2,'b83a14'),(3,'6e2010')):z=m&(d==k)&(np.abs(np.arange(W)-W/2)>=l/2+2)[None];o[z,:3]=pal(c_)[0]
+    return o
 def olhos_do_trono(n=10,W=112,H=26):
     """as brasas dos olhos no lugar dos olhos da peça: o miolo clareia e o aro acende aos poucos, sem salto. Devolve os quadros e o canto dentro do rosto"""
     from dungeon_vorgath import poligono,LAV
@@ -284,7 +291,7 @@ def vorgath3():
     # os paredões de onde a lava cai: um atrás do ninho e um de cada lado do trono
     Q=[]
     for x,w,h,s,l in ((500,170,118,61,30),(1186,150,132,63,36),(1504,150,132,65,36)):
-        pen=queda_de_basalto(w,h,8331+s,l,26);H,W=pen.shape[:2];yy,xx=np.mgrid[0:H,0:W].astype(float);k=np.clip(1-np.abs(np.abs(xx-W/2)-l*.55)/24.,0,1)*(yy>26);q_=(np.floor(np.clip(k+(bay(H,W)-.5)*.3,0,.999)*4)/4)[...,None];z=pen[...,3]>0;pen[z,:3]=np.clip(pen[...,:3]*(1+.4*q_)+np.array([84,22,4])*q_,0,255).astype(np.uint8)[z];y=int(rio.yt[x-rio.xa])+10;c.fixo('queda%d'%x,pen,x-W//2,y-H);lb=labio(pen,W//2,9);q=queda(l,H-lb+6,8333+s,P_LV,8,topo=5,fios=(2.8,28),veloz=1,espuma=.85);Q.append((q,8,x,y+8,11,s%7));c.op('v',[[x-14,y-6,40,8,'#4a1c20',5,10,4],[x+16,y-6,44,9,'#5a2422',5,11,4]])
+        pen=queda_de_basalto(w,h,8331+s,l,26);H,W=pen.shape[:2];yy,xx=np.mgrid[0:H,0:W].astype(float);k=np.clip(1-np.abs(np.abs(xx-W/2)-l*.55)/24.,0,1)*(yy>26);q_=(np.floor(np.clip(k+(bay(H,W)-.5)*.3,0,.999)*4)/4)[...,None];z=pen[...,3]>0;pen[z,:3]=np.clip(pen[...,:3]*(1+.4*q_)+np.array([84,22,4])*q_,0,255).astype(np.uint8)[z];y=int(rio.yt[x-rio.xa])+10;pen=pe_na_lava(pen,8351+s,l);c.fixo('queda%d'%x,pen,x-W//2,y-H);lb=labio(pen,W//2,9);q=queda(l,H-lb+6,8333+s,P_LV,8,topo=5,fios=(2.8,28),veloz=1,espuma=.85);Q.append((q,8,x,y+8,11,s%7));c.op('v',[[x-14,y-6,40,8,'#4a1c20',5,10,4],[x+16,y-6,44,9,'#5a2422',5,11,4]])
     c.quadros(Q);i=next(i for i,o in enumerate(c.f) if o[0]=='i' and o[1]=='margem')
     p=c.poe;g=c.grupo();vq=velas_q();VQ=[];V=lambda x,dy:(VQ.append((vq,6,x,dy,8,x%5)),c.LZ.append([x,dy-44,34,'#ff9a3a']),c.LZ.append([x,dy+4,38,'#ff9a3a',.36]));tr=luz_(arv_d(),(.7,.66,.8),(6,4,12),.6);pe=lambda a,x,dy,d=1.8:(g.poe(a,x,dy,raiz(a,d,3,7,1)),c.sombra(a,x,dy))
     p(basalto(90,62,71),214,8);pe(es,176,8);p(basalto(70,50,73),440,8);V(478,10)
