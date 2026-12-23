@@ -23,9 +23,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   // de longe o servidor recusa
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'entrar'}))).erro,'longe')
   // posto perto da entrada nos dois lados
-  const linha=(e.f===1?8:32)+2,poe=async(x,y,base)=>{for(let k=0;k<8;k++){
-   await sql(`update rp_pixel_private.players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[eu(),x*32+16,(base+y)*32+16]);await p.evaluate(([x,y])=>{path=[];walkGoal=null;place(p,x,y)},[x,base+y]);await p.waitForTimeout(500)
-   const s=await jogador(),o=await onde();if(Math.abs(s.x-x*32-16)<70&&Math.abs(o[1]-x)<3&&Math.abs(o[2]-y)<3)return}throw Error('não consegui posicionar em '+x+','+y)}
+  const linha=(e.f===1?8:32)+2,poe=(x,y,base)=>j.por(p,x,base+y)
   await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await foto('entrada')
   await p.click('#rp-dg');await p.waitForSelector('#rp-dg-janela[open]');await p.waitForTimeout(250);await foto('janela')
   assert.match(await p.textContent('#rp-dg-janela'),/Raízes Profundas.*Elite Branco.*Elite Azul.*Elite Vermelho.*Premier/s)

@@ -26,6 +26,16 @@ async function iniciar(opcoes={}){
   for(let k=0;k<60&&!(await pagina.evaluate(()=>RPWorld.live()));k++)await pagina.waitForTimeout(100)
  }
  const personagem=async(quem,classe)=>(await banco.sql("select data->'characters'->$2 c from rp_pixel_private.world_accounts where user_id=$1",[contas[quem].id,classe]))[0]?.c
- return {...n,rede,banco,contas,trafego,entrar,personagem,fechar:async()=>{await n.fechar();await banco.fechar()}}
+ // Põe o herói numa casa nos dois lados. Um pedido que já estava no caminho pode puxá-lo de volta: repete até jogo e servidor concordarem.
+ async function por(pagina,x,y,quem=0){
+  for(let k=0;k<8;k++){
+   await banco.sql(`update rp_pixel_private.players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[contas[quem].id,x*32+16,y*32+16])
+   await pagina.evaluate(([x,y])=>{path=[];walkGoal=null;place(p,x,y)},[x,y]);await pagina.waitForTimeout(500)
+   const [s]=await banco.sql('select x,y from rp_pixel_private.players where user_id=$1',[contas[quem].id]),[gx,gy]=await pagina.evaluate(()=>[p.gx,p.gy])
+   if(Math.abs(s.x-x*32-16)<70&&Math.abs(s.y-y*32-16)<70&&Math.abs(gx-x)<3&&Math.abs(gy-y)<3)return
+  }
+  throw Error('não consegui posicionar em '+x+','+y)
+ }
+ return {...n,rede,banco,contas,trafego,entrar,por,personagem,fechar:async()=>{await n.fechar();await banco.fechar()}}
 }
 module.exports={iniciar}
