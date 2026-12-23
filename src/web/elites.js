@@ -119,7 +119,7 @@ const Elites=(()=>{
    if(alert&&(worldTime>=until||p.dead||Frontier.town(p)))alert.hidden=true
    if(p.dead||Frontier.town(p))return
    const dg=!!window.RPDungeon?.zona(Frontier.huntAt(p)?.id) // lá todos são elite: só o Premier merece aviso
-   const near=monsters.filter(m=>m.cfg.elite&&(!dg||m.cfg.elite===4)&&!m.dead&&!m.warned&&tileDistance(m,p)<=10)
+   const near=monsters.filter(m=>m.cfg.elite&&(!dg||m.cfg.elite===4)&&!m.dead&&!m.warned&&tileDistance(m,p)<=10&&mesmoTrecho(m,p))
    if(!near.length)return
    near.sort((a,b)=>b.cfg.elite-a.cfg.elite)
    const m=near[0],tier=rows[m.cfg.elite]

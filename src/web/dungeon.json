@@ -37,7 +37,8 @@
   "4": {
    "tema": "nerethis",
    "nome": "Poço dos Afogados",
-   "nivel": 60,
+   "nivel": 70,
+   "party": true,
    "especies": [["w_skeleton", "w_skull"], ["w_skull", "w_watcher"], ["w_watcher", "w_witch"], ["w_witch"]],
    "premier": "w_golem",
    "vaos": [[10, 30, 52], [11, 31, 50]]
@@ -46,6 +47,7 @@
    "tema": "vorgath",
    "nome": "Forja do Abismo",
    "nivel": 180,
+   "party": true,
    "especies": [["inf_condenado", "inf_diabrete"], ["inf_cranio", "inf_condenado"], ["inf_olho", "inf_ardente"], ["inf_ardente"]],
    "premier": "inf_anciao",
    "vaos": [[10, 37, 52], [10, 33, 53]]

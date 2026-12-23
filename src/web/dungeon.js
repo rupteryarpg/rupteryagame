@@ -130,7 +130,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(aberto||!entrada||entrada.foi)return
   const M=entrada.M,d=el('dialog');d.id='rp-dg-janela';d.dataset.tema=M.tema;d.setAttribute('aria-label',M.nome)
   const nome=id=>MOB_TYPES[id]?.name||id,fraco=p.level<M.nivel
-  const topo=el('header','');topo.append(el('small','','Dungeon'),el('h2','',M.nome),el('span',fraco?'dg-fraco':'','Nível '+M.nivel+' ou mais'+(fraco?' · você é '+p.level:'')));d.append(topo)
+  const topo=el('header','');topo.append(el('small','','Dungeon'),el('h2','',M.nome),el('span',fraco?'dg-fraco':'','Nível '+M.nivel+' ou mais'+(M.party?', melhor em party':'')+(fraco?' · você é '+p.level:'')));d.append(topo)
   const lista=el('ol','');for(let n=0;n<4;n++){const li=el('li','');li.style.setProperty('--g',COR[n+1]);const quem=n===3?[M.premier]:[...new Set(M.especies[n])];li.append(el('i',''),el('b','',n===3?'Fundo · Premier':'Andar '+(n+1)+' · Elite '+GRAU[n+1]),el('span','',quem.map(nome).join(', ')));lista.append(li)}
   d.append(lista)
   const loot=el('ul','dg-loot');for(const t of ['Saque e XP ×1,5, com o dobro da chance de peça rara','Baú do Premier: uma peça da sua classe, Rara ou melhor','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)

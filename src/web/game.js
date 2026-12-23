@@ -123,7 +123,7 @@ const portalImg=new Image(); portalImg.src="data:image/webp;base64,UklGRowLAABXR
 let portalLock=0;
 function portalAt(x,y){return Frontier.gate(x,y)}
 function checkPortal(){Frontier.cross()}
-function regionOf(o){return o.gx>=88?'cursed':'jianghu'}
+function regionOf(o){return o.gx>=88?'cursed':'jianghu'}let mesmoTrecho=()=>true;
 function mobLOS(m,o){if(m.cfg.range<=1)return true;const dx=o.gx-m.gx,dy=o.gy-m.gy,n=Math.max(Math.abs(dx),Math.abs(dy));for(let i=1;i<=n;i++)if(!walkable(m.gx+Math.round(dx*i/n),m.gy+Math.round(dy*i/n)))return false;return true}
 
 Object.assign(MOB_TYPES,{"lance":{"name":"Lanceiro","hp":115,"xp":77,"gold":14,"dmg":18,"speed":72,"range":2},"hammer":{"name":"Berserker","hp":273,"xp":176,"gold":32,"dmg":37,"speed":69,"range":1},"pal":{"name":"Amazon","hp":197,"xp":132,"gold":24,"dmg":29,"speed":76,"range":1}});
@@ -133,7 +133,7 @@ const RESPAWN=30;function respawnEm(m){return RESPAWN}
 // Acabou o tempo, o monstro nasce, mesmo com gente perto (ciclo do Tibia).
 function renasce(m){resetMob(m)}
 function resetMob(m){m.warned=false;Elites.local(m);RPBestiary.clean(m);m.fullAttack=m.fullMotion=null;m.fullDash=0;m.taunter=null;m.tauntUntil=0;m.bite=null;m.stun=0;let h=nearestFree(m,m.home);if(!h){m.respawn=worldTime+1;return}place(m,h.gx,h.gy);m.hp=m.maxhp;m.dead=false;m.aggro=false;m.action=null;m.actionEnd=0;m.nextAtk=worldTime+1;m.nextPath=0;m.route=[];m.patrolAt=worldTime+1.5;m.moving=false;m.pendingHit=0;m.stun=0}
-function nearest(range=Infinity){let a=monsters.filter(m=>!m.dead&&!m.passive&&regionOf(m)===regionOf(p)&&tileDistance(p,m)*TILE<=range).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));return a[0]||null}
+function nearest(range=Infinity){let a=monsters.filter(m=>!m.dead&&!m.passive&&regionOf(m)===regionOf(p)&&mesmoTrecho(m,p)&&tileDistance(p,m)*TILE<=range).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));return a[0]||null}
 function pick(m,on=true){target=m;auto=on;path=[];p.nextChase=0;clickMark=null}
 function float(x,y,t,color){floaters.push({x,y,text:t,color,life:1.05})}
 function burst(x,y,color,n=9){for(let i=0;i<n;i++){let a=Math.random()*6.28,s=15+Math.random()*48;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.38,max:.66,color})}}
@@ -673,6 +673,8 @@ function huntCamera(z,dt,snap){
  camera.drawX=Math.round(camera.x)+shake.x;camera.drawY=Math.round(camera.y)+shake.y
 }
 regionOf=o=>town(o)?'village':'front-'+locate(o)?.id;
+// Nos mapas de lado, os trechos (e os andares da dungeon) dividem a mesma área, mas não há caminho a pé entre eles.
+mesmoTrecho=(a,b)=>{const z=locate(b);return !Lateral.de(z)||Lateral.faixa(z,a)===Lateral.faixa(z,b)};
 zoneName=()=>{const z=huntAt(p);return z?.id?(Lateral.de(z)?Lateral.nome(z,p):z.floor)+' · '+z.name:'Casa · Zona segura'};
 updateCamera=function(dt=0,snap=false){
  const z=huntAt(p);if(!z)return;
