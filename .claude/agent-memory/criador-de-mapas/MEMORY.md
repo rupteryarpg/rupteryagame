@@ -6,6 +6,7 @@
 - (22/12/2026) Manter o estilo 16-bit da arte que o jogo já tem nos mapas Cursed, Altheon, Nerethis e Bosque Mágico (Sylvaren).
 - (22/12/2026) Referências de composição: `docs/referencias/README.md`.
 - (23/12/2026) A visão de lado fica: "A gente vai continuar na versão de lado". Só isso foi dito; nenhum cenário foi elogiado pelo nome.
+- (23/12/2026, 10h56) O estilo dos 16 trechos novos virou o padrão de todos os mapas: "agora reafaa os mapas antigos seguindo o padrão do novo estilo de mapas, e coloca no game". Vale para o estilo; nenhum trecho foi elogiado pelo nome.
 
 ## Recusado pelo dono (não repetir)
 - Paredões quadrados e tileset montado em grade em Vorgath: "essas paredes quadrados que veio não era pra estar no mapa, era pra você utilizar o que for proveitoso para criar um cenário igual nos jogos sidescroller".
@@ -19,7 +20,7 @@
 
 ### Método dos cenários de lado (22/12/2026). Revisado pelo coordenador; o dono ainda não aprovou
 - **Onde fica.** Pincéis em `src/web/arte/lateral/pincel.py`, montagem e entradas em `cena.py`, um script por mapa (`cursed.py`, `altheon.py`, `nerethis.py`, `bosque.py`, `vorgath.py`). O jogo desenha por `src/web/lateral-cenas.js`; a arte sai em `src/web/lateral-arte-<mapa>.js`.
-- **Rodar.** `python3 cursed.py cursed2` faz só a prévia (`work/mapas/p-*.png` e `q-*.png`); `python3 cursed.py` desenha tudo e grava o arquivo do jogo. Bosque leva uns 90 s, os outros poucos segundos. No console do jogo, `Lateral.trocaCena('cursed1')` troca a cena da faixa.
+- **Rodar.** `python3 cursed.py cursed2` redesenha só essa cena e grava no arquivo do jogo; sem nome, faz as duas. De 30 a 60 s por trecho. No console do jogo, `Lateral.trocaCena('cursed1')` troca a cena da faixa.
 - **Medidas.** Trecho de 2048 px mais 144 de cada lado. Em tela deitada só aparecem 116 px acima do horizonte: marco com mais de ~120 px perde o topo. Corte linhas do miolo do prédio (`encurta`) ou enterre o pé. Em tela em pé aparecem ~240 px e o corte da terra embaixo do chão (`corte`).
 - **Ordem das camadas.** Céu .03 · nuvens .05–.08 · longe .10 · meio .24 · perto .50 · chão e plano 1 · bocas de caverna por cima do herói · capim do rodapé 1,2 · copa ou estalactite no alto 1,15. Entre meio e perto, uma `bruma`. Cada camada mais funda puxa mais para a cor do ar (`nevoa`: .7, .55, .4, .25).
 - **Respiro.** Árvore de fundo em grupos com clareira entre eles; se o céu some atrás da mata, tire árvores.
@@ -31,9 +32,7 @@
 ### Mapas propostos (marcos, entrada e luz)
 | Mapa | Luz e paleta | Marcos | Passagem do trecho 1 para o 2 |
 | --- | --- | --- | --- |
-| Cursed | 1: crepúsculo roxo e carmim, lua. 2: noite azul-petróleo | portão de ferro, mausoléu com anjos, fonte · lago com lua, árvore morta gigante, rei soterrado | caverna de pedra roxa |
 | Altheon | 1: manhã azul. 2: tarde lilás e pêssego | árvore do cristal, templo azul e ouro · árvore rosa, dragão, templo com trepadeira | escadaria e arco de mármore partidos |
-| Nerethis | gruta quase preta, rio ciano atrás, rocha malva | barca, templo e anjos · serpente de osso, dragão de pedra, cripta no rio, rei soterrado | gruta alagada |
 | Bosque | 1: verde-limão com feixes de luz. 2: verde-azulado com cogumelos azuis | troncos gigantes, ídolo de pedra · árvore oca, árvore sobre a ruína | descida entre raízes gigantes |
 | Vorgath | refeito em 23/12/2026: ver "Portões de Vorgath e Campos de Lava refeitos" | | |
 
@@ -147,6 +146,23 @@
 | bosque2 Raízes Antigas | verde-azulado, contraluz; musgo, raiz com fio de luz, vau | árvore de rosto, cogumelos gigantes, arco engolido, raiz-mãe | 10, 30, 53 |
 | altheon1 Jardins de Altheon | meio-dia azul; laje de mármore gasta com relva na junta, rosa de mosaico | fonte do grifo, templo de quina, árvore do cristal, aqueduto | 10, 33, 53 |
 | altheon2 Templo Suspenso | tarde lilás e pêssego; lajes soltas, pétalas, espelho d'água | árvore de cristal, dragão enroscado, templo com trepadeira | 10, 30, 49 |
+
+### Cursed e Nerethis no padrão novo (23/12/2026). O dono ainda não viu
+- **Onde fica.** `cursed.py` e `nerethis.py`, refeitos por cima de `ceus.py`, `pecas.py` e da classe `Noite` de `cnossos.py` (luz de cada vela, lampião e veio assada na arte). `dungeon_nerethis.py` ainda importa `tetos, colunas, estalagmite, barca`: não mudar.
+- **Marco que cabe na tela.** No computador só aparecem 116 px acima do horizonte. Ponha nessa altura o que dá nome à peça (rosto, vitral, frontão, sino) e deixe sair pelo alto o resto (torre, copa, ponta da coroa). Capela, árvore, templo e caveira só funcionaram depois de baixados.
+- **Peça do atlas em tamanho de colosso.** `PC.cresce` guarda as cores (o rei com a coroa de ouro) e `amplia` repinta numa paleta (serpente, dragão, caveira). Até 1,9 vez fica nítida. Coluna fina ampliada vira cano: desenhe com `alvenaria` e `ogiva` (`ruina_gotica`).
+- **Pisos novos, sem corte repetido.** `calcada` (pedra solta que acaba pedra por pedra, com `crava_lapides`, `folhas_no_chao` e `cera_no_chao`), `degraus` de pedra musgosa com poças da lua, `areia_do_estige` com `molhado`, `mare` e `estrado_na_areia`, `basalto_fossil` com `veio` (o caminho aceso segue as fendas).
+- **Luz no chão.** `derrama` deita o vitral no piso na cor de cada vidro. O sol e a boca da gruta dão a contraluz (`recorte_de_sol`).
+- **Erros que cometi aqui.** Tábua atravessada em pé lê como cerca caída: tábua de chão é deitada ao longo do caminho. Junta de ferro a cada 8 px vira arame farpado: `tambores` com passo de 19 a 30. Folha em silhueta no galho do alto vira borrão: galho pelado. Galho do alto na frente do portão confunde: `gira` leva a camada para o respiro. Camada `c` de fração 1 começa em x = -130: corte as 14 primeiras colunas.
+- **Custo.** Cada maço de velas somava uma luz por quadro; com o clarão assado, a Alameda caiu de 16 para 8 a 13 ms por quadro, dentro do que os outros trechos novos gastam.
+- **Fraco ainda.** Anjo caído do começo de `cursed2` lê como entulho. A proa afundada do cais (`nerethis1`) é escura. Nas fotos de Morvane o sol quase sempre fica atrás de árvore ou anjo. Em pé, embaixo da rocha fica preto, como nos outros.
+
+| Trecho | Luz e chão | Marcos | Vãos (colunas) |
+| --- | --- | --- | --- |
+| cursed1 Alameda das Velas | sol baixo carmim à direita; calçada roxa com lápides deitadas, folha vermelha e cera | portão de ferro, árvore dos lampiões, capela de vitral aceso, dois anjos | 10, 28, 53 |
+| cursed2 Fundo do Cemitério | lua à esquerda, azul-petróleo; terra molhada, degraus musgosos e poças | cruz celta, campanário afundado com sino que balança, árvore de raiz, rei esqueleto e a mão que fecha o caminho | 10, 43, 54 |
+| nerethis1 Margens do Estige | boca da gruta ao longe, contraluz ciano; areia negra molhada e tábuas | caveira que verte o rio, barca de Caronte, templo afogado entre anjos, cais com guindaste | 10, 30, 52 |
+| nerethis2 Cripta Submersa | cascata e veio ciano, azul-violeta; basalto com fósseis | santa afogada, serpente de osso, dragão e cripta, costelas do leviatã | 11, 31, 50 |
 
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
