@@ -53,7 +53,7 @@ S={
  'inf_diabrete/queda':lambda:mix(1.10,(c(p('brasa-apaga',0,.7,1,300)),0,-4),(c(p('olh-estouro',.07,.34,1,60)),0,-6),(c(fita(p('dia-grito',1.62,2.55,4,300),1,-9)),.02,-1)),
  'inf_diabrete/movimento-1':lambda:mix(.30,(c(hp(p('dia-asa',.985,1.31,4,50),70)),0,0)),
  'inf_diabrete/movimento-2':lambda:mix(.30,(c(hp(fita(p('dia-asa',.955,1.13,4,40),-1),70)),.13,0),(c(hp(p('dia-asa',.755,.87,4,30),70)),0,-3)),
- # Crânio em Chamas: dentes que batem, osso oco, sopro de fogo
+ # Crânio Ardente: dentes que batem, osso oco, sopro de fogo
  'inf_cranio/alerta':lambda:mix(.72,(sala(mix(.62,*bate((0,0,0),(.088,-1,-2),(.168,1,-1),(.242,-1,-3),(.312,0,-2),(.378,2,-4),(.440,-1,-3))),.2,.3,4200),0,0),(c(p('cra-chama',1.2,1.8,60,250)),0,-17)),
  'inf_cranio/ataque-1':lambda:mix(.75,(A(-1),.004,-9),(c(hp(p('sopro-dragao',.07,.82,100,300),110)),0,0),(c(hp(p('brasa-apaga',.02,.6,100,320),1200)),0,-8)),
  'inf_cranio/ataque-2':lambda:mix(.75,(C(-2),.004,-9),(B(-1),.055,-12),(solta(c(hp(fita(p('cra-sopro',.40,1.25,100,350),2),120)),.2,-14),0,0),(c(hp(p('brasa-apaga',.02,.6,100,300),400)),0,-5)),
