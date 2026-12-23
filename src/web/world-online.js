@@ -54,7 +54,7 @@ function cue(o,c,now){
  if(!m&&g.k!=='e'){const lado=o.flip?-1:1;m=monsters.filter(x=>!x.dead&&!x.passive&&Math.hypot(x.x-o.rx,x.y-o.ry)<=224&&(x.x-o.rx)*lado>-16).sort((a,b)=>Math.hypot(a.x-o.rx,a.y-o.ry)-Math.hypot(b.x-o.rx,b.y-o.ry))[0]||null}
  if(m)o.mira={x:m.x,y:m.y,ate:now+520};
  RPFull.notePeer?.(seen);
- window.RPClassFX?.cast(g.k,{id:o.class_id,ref:o,x:o.rx,y:o.ry,flip:m?m.x<o.rx:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},m)
+ window.RPClassFX?.cast(g.k,{id:o.class_id,appearance:o.outfit,ref:o,x:o.rx,y:o.ry,flip:m?m.x<o.rx:o.flip,facing:g.dx||g.dy?dir8(+g.dx||0,+g.dy||0):null},m)
 }
 
 // Banco: a produção só atende os endereços oficiais do jogo (banco.json → producao.hosts). Prévias da Vercel, o

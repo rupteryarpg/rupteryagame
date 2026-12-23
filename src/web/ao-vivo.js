@@ -33,21 +33,20 @@ const Vivo=(()=>{
   if(ws.readyState===1&&now-bate>25000){bate=now;fala(ws,'heartbeat',{},'phoenix')}
  }
  setInterval(cuida,500);
- // Fora da produção, o selo BANCO DE TESTE diz se o canal está ligado. Com #canal no endereço, confere sem entrar na conta se os dois
- // projetos do Supabase aceitam o canal (entra num canal vazio, manda uma mensagem para si mesmo e sai).
- if(!PRODUCAO){
-  const base='BANCO DE TESTE',selo=t=>{const e=document.getElementById('rp-banco-teste');if(e&&e.textContent!==t)e.textContent=t};
-  if(location.hash==='#canal'){
-   const nota={};
-   for(const [nome,b] of [['teste',BANCOS.teste],['jogo',BANCOS.producao]]){
-    const w=new WebSocket(b.url.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+b.chave+'&vsn=1.0.0'),topic='realtime:rp-sonda-'+crypto.randomUUID(),diz=x=>{nota[nome]=x;selo('CANAL '+Object.entries(nota).map(v=>v.join(': ')).join(' · '))};
-    let t=0;const manda=(event,payload)=>w.send(JSON.stringify({topic,event,payload,ref:'1',join_ref:'1'}));diz('…');
-    w.onopen=()=>manda('phx_join',{config:{broadcast:{self:true,ack:false},presence:{key:''},private:false}});
-    w.onerror=()=>nota[nome]==='…'&&diz('recusado');setTimeout(()=>{if(nota[nome]==='…')diz('sem resposta');w.close()},9000);
-    w.onmessage=m=>{const o=JSON.parse(m.data);if(o.event==='phx_reply'&&!t){if(o.payload?.status!=='ok')return diz('recusado');t=performance.now();manda('broadcast',{type:'broadcast',event:'v',payload:{}})}
-     else if(o.event==='broadcast'){diz('ok '+R(performance.now()-t)+' ms');w.close()}}
-   }
-  }else setInterval(()=>selo(base+(grupo()?pronto?' · PARTY AO VIVO':' · PARTY SEM CANAL':'')),1000)
+ // Quem quer saber se o canal está ligado: linha "Ao vivo" no quadro da party (botão Online) e, nas prévias, também o selo do banco de teste.
+ {const linha=document.createElement('div');linha.id='rp-party-canal';linha.style.margin='4px 0';partyBox.querySelector('#rp-party-members').before(linha);
+  setInterval(()=>{const g=!!grupo(),t=g?pronto?'Ao vivo: ligado':'Ao vivo: desligado, usando o modo antigo':'';if(linha.textContent!==t)linha.textContent=t;
+   const e=!PRODUCAO&&document.getElementById('rp-banco-teste'),s='BANCO DE TESTE'+(g?pronto?' · PARTY AO VIVO':' · PARTY SEM CANAL':'');if(e&&e.textContent!==s)e.textContent=s},1000)}
+ // Com #canal no endereço, confere sem entrar na conta se o Supabase aceita o canal: entra num canal vazio, manda uma mensagem para si e sai.
+ if(location.hash==='#canal'){
+  const nota=document.createElement('div');nota.id='rp-sonda';nota.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100001;padding:6px 10px;background:#171821;border:1px solid #a68956;color:#efe2c2;font:600 13px system-ui';
+  const diz=x=>nota.textContent='Canal ao vivo: '+x,topic='realtime:rp-sonda-'+crypto.randomUUID();diz('conferindo…');document.body.append(nota);
+  const w=new WebSocket(URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+KEY+'&vsn=1.0.0'),manda=(event,payload)=>w.send(JSON.stringify({topic,event,payload,ref:'1',join_ref:'1'}));
+  let t=0,fim=false;const acaba=x=>{if(fim)return;fim=true;diz(x);try{w.close()}catch{}};
+  w.onopen=()=>manda('phx_join',{config:{broadcast:{self:true,ack:false},presence:{key:''},private:false}});
+  w.onerror=()=>acaba('recusado');setTimeout(()=>acaba('sem resposta'),9000);
+  w.onmessage=m=>{const o=JSON.parse(m.data);if(o.event==='phx_reply'&&!t){if(o.payload?.status!=='ok')return acaba('recusado');t=performance.now();manda('broadcast',{type:'broadcast',event:'v',payload:{}})}
+   else if(o.event==='broadcast')acaba('ok, '+R(performance.now()-t)+' ms')}
  }
  // ── Envio ──
  function manda(...e){

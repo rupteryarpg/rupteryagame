@@ -7,18 +7,20 @@ const pct=(l,q)=>{if(!l.length)return null;const s=[...l].sort((a,b)=>a-b);retur
 const espera=ms=>new Promise(ok=>setTimeout(ok,ms))
 // Realtime do Supabase de mentira: canais, entrega em ordem, atraso e travadas como numa conexão TCP com perda.
 function canais(rede){
- const salas=new Map(),conta={enviadas:0,entregues:0}
+ const salas=new Map(),abertos=new Set(),conta={enviadas:0,entregues:0}
  const demora=()=>rede.meia*(.7+Math.random()*.6)+(Math.random()<rede.falha?rede.trava*(.6+Math.random()*.8):0)
- return {conta,liga(contexto){return contexto.routeWebSocket(/supabase\.co\/realtime/,ws=>{
-  const meus=new Set();let sobe=0,desce=0;const eu={manda:o=>{const t=Math.max(desce,Date.now()+demora());desce=t;setTimeout(()=>{try{ws.send(JSON.stringify(o))}catch{}},t-Date.now())}}
+ // queda: fecha tudo e recusa quem tentar de novo, com o erro do Supabase quando passa do limite.
+ return {conta,queda(v){rede.fora=v;if(v)for(const w of [...abertos])w.close({code:1011,reason:'tenant_events'})},liga(contexto){return contexto.routeWebSocket(/supabase\.co\/realtime/,ws=>{
+  abertos.add(ws);const meus=new Set();let sobe=0,desce=0;const eu={manda:o=>{const t=Math.max(desce,Date.now()+demora());desce=t;setTimeout(()=>{try{ws.send(JSON.stringify(o))}catch{}},t-Date.now())}}
   ws.onMessage(m=>{const t=Math.max(sobe,Date.now()+demora());sobe=t;setTimeout(()=>{
    const o=JSON.parse(m)
+   if(o.event==='phx_join'&&rede.fora)return eu.manda({topic:o.topic,event:'phx_reply',ref:o.ref,payload:{status:'error',response:{reason:'too_many_connections'}}})
    if(o.event==='phx_join'){if(!salas.has(o.topic))salas.set(o.topic,new Set());salas.get(o.topic).add(eu);meus.add(o.topic);return eu.manda({topic:o.topic,event:'phx_reply',ref:o.ref,payload:{status:'ok',response:{}}})}
    if(o.event==='heartbeat')return eu.manda({topic:o.topic,event:'phx_reply',ref:o.ref,payload:{status:'ok',response:{}}})
    if(o.event==='phx_leave')return salas.get(o.topic)?.delete(eu)
    if(o.event==='broadcast'){conta.enviadas++;for(const q of salas.get(o.topic)||[])if(q!==eu){conta.entregues++;q.manda({topic:o.topic,event:'broadcast',ref:null,payload:o.payload})}}
   },t-Date.now())})
-  ws.onClose(()=>{for(const s of meus)salas.get(s)?.delete(eu)})
+  ws.onClose(()=>{abertos.delete(ws);for(const s of meus)salas.get(s)?.delete(eu)})
  })}}
 }
 async function duo({hunt=14,classes:[a,b]=['monk','mage'],niveis=60,rede={meia:35,falha:.035,trava:260},tempoReal=true}={}){
@@ -85,6 +87,7 @@ if(require.main===module)(async()=>{
  const [V,O]=await Promise.all([t.v,t.o].map(g=>g.evaluate(()=>__L))),r=analisa(V,O,seg)
  r.mensagens_por_s=+((t.vivo.conta.enviadas+t.vivo.conta.entregues-e0)/seg).toFixed(1);r.pedidos_por_s=+((t.trafego.length-n0)/seg).toFixed(1)
  const s=t.trafego.slice(n0).filter(x=>x.op==='sync'&&x.json);r.resposta_kb=+(s.reduce((a,x)=>a+JSON.stringify(x.json).length,0)/Math.max(1,s.length)/1024).toFixed(1)
+ r.quadro_da_party=await t.v.evaluate(()=>document.getElementById('rp-party-canal').textContent)
  if(process.env.FOTO)await t.v.screenshot({path:process.env.FOTO})
  console.log(JSON.stringify(r,null,1));if(t.erros.length)console.log('ERROS',[...new Set(t.erros)].slice(0,4).join('\n').slice(0,900));await t.fechar();process.exit(t.erros.length?1:0)
 })().catch(e=>{console.error(e);process.exit(1)})

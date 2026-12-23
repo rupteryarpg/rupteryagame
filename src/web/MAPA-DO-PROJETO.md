@@ -279,6 +279,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Monstro: cada tela só simula os ataques contra o próprio herói. Quem cuida do monstro (`owner_id`) avisa os outros, e eles tocam o mesmo golpe com `m.bite`/`m.wind` marcados `visto:true, quem:aliado`. Esses nunca dão dano (`npc` em arts.js e `think` em game.js descartam). Os desenhos (`RPArte.mob`) miram `b.quem`/`h.quem`. Ataque ou habilidade nova de monstro que passe por `RPArte.mob.comeca/bate/aviso/estoura` já aparece para a party.
 - Movimento (`track`, `glide`): o passo chega com começo e fim, então a tela não espera o próximo. Se a rede engasga, o aliado segue no mesmo rumo por até 0,25 s e corrige sem saltar.
 - Cota: o plano gratuito do Supabase dá 2 milhões de mensagens por mês. Dois jogadores lutando sem parar gastam de 13 a 21 por segundo (cada envio conta para quem manda e para quem recebe), perto de 26 a 42 horas por mês. O espaço entre envios cresce com o tamanho da party (`escoa`).
+- Para saber se está ligado: botão Online → quadro da party → "Ao vivo: ligado". O endereço do jogo com `#canal` no fim confere o Supabase sem entrar na conta. `servidor/teste/sem-canal.cjs` derruba o canal no meio da luta: o jogo segue pela consulta e religa sozinho.
 - Testes: `node servidor/teste/duo.cjs 30` mede o que um vê do outro (HUNT, CLASSES e SEM_CANAL=1 para comparar); `node servidor/teste/aliado.cjs` confere os seis chefes nas duas telas.
 
 ### Jogando em party: golpe com alvo e monstros de teste
