@@ -16,21 +16,39 @@ def painel(m,seed):
     """parede de mármore azul em placas grandes, com veio claro"""
     H,W=m.shape;o=alvenaria(m,seed,AZ,(24,33),(38,78),.10,1.6,0,.02);v=np.abs(fbm(W,H,60,34,seed+21,4,g=.6)-.5);z=m&(v<.010)&(ruido(W,H,30,30,seed+22)>.42)&(o[...,:3].sum(-1)>70);o[z,:3]=np.clip(o[z,:3]*1.35+14,0,255).astype(np.uint8);return o
 def ladrilho(w,h,seed,p,linhas,torto=1.2):
-    """lajes de mármore em fileiras que crescem para a frente. linhas: altura de cada fileira. Devolve o índice de cor e a máscara das juntas"""
-    r=np.random.RandomState(seed);yy,xx=np.mgrid[0:h,0:w].astype(float);yy2=yy+(ruido(w,h,40,20,seed)-.5)*torto;k=np.zeros((h,w));J=np.zeros((h,w),bool);y=0;n=len(p)
+    """lajes de mármore em fileiras que crescem para a frente. linhas: altura de cada fileira. Devolve o índice de cor, a máscara das juntas, o número de cada placa e a posição (0 a 1) dentro dela"""
+    r=np.random.RandomState(seed);yy,xx=np.mgrid[0:h,0:w].astype(float);yy2=yy+(ruido(w,h,40,20,seed)-.5)*torto;k=np.zeros((h,w));J=np.zeros((h,w),bool);I=np.zeros((h,w),int);U=np.zeros((2,h,w));y=0;n=len(p)
     for q,l in enumerate(linhas):
         z=(yy2>=y)&(yy2<y+l);x=[-l*2.*r.rand()]
         while x[-1]<w+l*3:x.append(x[-1]+l*r.uniform(1.9,2.7))
-        x=np.array(x);c=np.clip(np.searchsorted(x,xx[z]+(yy2[z]-y)*.12)-1,0,len(x)-2);dx=xx[z]+(yy2[z]-y)*.12-x[c];L=(x[1:]-x[:-1])[c];dy=yy2[z]-y;tom=(r.rand(len(x))-.5)[c]*1.5+((c+q)%2)*.9-.4;v=n*.46+tom;v=np.where(dy<1.4,v+1.2,v);v=np.where(l-dy<1.8,v-1.1,v);v=np.where(L-dx<1.6,v-.8,v);j=(dx<1)|(dy<.8);k[z]=v;J[z]=j;y+=l
-    k=k+(fbm(w,h,50,16,seed+1,3)-.5)*3.0+(ruido(w,h,6,3,seed+2)-.5)*.9;return np.where(J,.4,np.maximum(1,k)).clip(0,n-1).astype(int),J
+        x=np.array(x);c=np.clip(np.searchsorted(x,xx[z]+(yy2[z]-y)*.12)-1,0,len(x)-2);dx=xx[z]+(yy2[z]-y)*.12-x[c];L=(x[1:]-x[:-1])[c];dy=yy2[z]-y;tom=(r.rand(len(x))-.5)[c]*1.5+((c+q)%2)*.9-.4;v=n*.46+tom;v=np.where(dy<1.4,v+1.2,v);v=np.where(l-dy<1.8,v-1.1,v);v=np.where(L-dx<1.6,v-.8,v);j=(dx<1)|(dy<.8);k[z]=v;J[z]=j;I[z]=q*4000+c;U[0][z]=dx/L;U[1][z]=dy/l;y+=l
+    k=k+(fbm(w,h,50,16,seed+1,3)-.5)*3.0+(ruido(w,h,6,3,seed+2)-.5)*.9;return np.where(J,.4,np.maximum(1,k)).clip(0,n-1).astype(int),J,I,U
+def falhas(o,J,I,U,seed,y,q=.10,meia=.15):
+    """placas que faltam ou quebraram: a terra aparece na forma da placa, funda, com a espessura da placa de cima, caco solto e musgo nas juntas em volta.
+       q: parte do piso sem placa · meia: parte com placa quebrada na diagonal"""
+    H,W=J.shape;r=np.random.RandomState(seed);f=fbm(W,H,84,30,seed+2,3,g=.6)+.12*np.clip((y-150)/24.,0,1);n=I.max()+1;ar=np.bincount(I.ravel(),minlength=n);F=np.bincount(I.ravel(),f.ravel(),n)/np.maximum(1,ar)+(r.rand(n)-.5)*.10
+    od=np.argsort(-F);ac=np.cumsum(ar[od])/ar.sum();fa=np.zeros(n,bool);fa[od[ac<q]]=True;me=np.zeros(n,bool);me[od[(ac>=q)&(ac<q+meia)]]=True;an=r.rand(n)*6.283;d=((U[0]-.5)*np.cos(an)[I]+(U[1]-.5)*np.sin(an)[I])+(ruido(W,H,5,4,seed+3)-.5)*.34
+    m=fa[I]|(me[I]&(d>(r.rand(n)*.34-.06)[I]));m=quebra(m,seed+5,1.6,5);m=nd.median_filter(m,3);T=(TERRA*.66+pal('16244a')[0]*.34).astype(np.uint8);t=T[np.clip(terra(W,H,TERRA,seed,.8)-1,0,7)]
+    mu=(fbm(W,H,46,20,seed+7,3)>.56)&nd.binary_dilation(m,iterations=9)&~m;z=mu&nd.binary_dilation(J,iterations=1)&(ruido(W,H,4,3,seed+8)>.34);o[z,:3]=MUS[np.clip((1.2+3.2*ruido(W,H,3,2,seed+9)).astype(int),0,4)][z] # musgo na junta
+    o[m,:3]=t[m]
+    for k_,c in ((3,.52),(2,None),(1,None)): # a espessura da placa de cima e a sombra dela no buraco
+        z=m&~np.roll(m,k_,0)
+        if c:o[z,:3]=(o[z,:3]*c).astype(np.uint8)
+        else:o[z,:3]=PISO[1 if k_==1 else 0]
+    z=m&~np.roll(m,1,1);o[z,:3]=(o[z,:3]*.6).astype(np.uint8);b=~m&np.roll(m,1,0)&(ruido(W,H,6,3,seed+11)>.22);o[b,:3]=PISO[6];b=~m&np.roll(m,-1,0);o[b,:3]=(o[b,:3]*.8).astype(np.uint8)
+    ys,xs=np.where(nd.binary_erosion(m,iterations=3)&(np.arange(H)[:,None]>8)&(np.arange(H)[:,None]<H-8))
+    for i in r.permutation(len(ys))[:int(len(ys)*.011)]: # cacos de mármore
+        a=r.randint(3,8);h=r.randint(2,4);c=r.randint(3,6);X=int(xs[i]);Y_=int(ys[i]);e=r.randint(0,2)
+        for j in range(h):x0=X+(j*e);o[Y_+j,x0:x0+a-j,:3]=PISO[min(7,c+1) if j==0 else c-1]
+        o[Y_+h,X:X+a,:3]=T[0]
 def salao(c,seed,yb=-28,mosaico=()):
     """piso de mármore com filetes de ouro, rachado, com terra que entrou pelas brechas"""
-    H=CHAO+BARRA;L_=[9,10,11,12,13,14,16,17,18,20,21,23,24,26,27,29];k,J=ladrilho(LARG,H,seed,PISO,L_);o=vazio(LARG,H);o[...,:3]=PISO[k];o[...,3]=255;Y=np.cumsum([0]+L_);yy,xx=np.mgrid[0:H,0:LARG]
+    H=CHAO+BARRA;L_=[9,10,11,12,13,14,16,17,18,20,21,23,24,26,27,29];k,J,I,U=ladrilho(LARG,H,seed,PISO,L_);o=vazio(LARG,H);o[...,:3]=PISO[k];o[...,3]=255;Y=np.cumsum([0]+L_);yy,xx=np.mgrid[0:H,0:LARG]
     for i in (6,12): # filetes
         y=Y[i];z=(np.abs(yy-y-(ruido(LARG,H,40,20,seed)-.5)*-1.2)<1.6)&(fbm(LARG,H,70,30,seed+3+i,3)>.40);o[z]=tinta(.45+.45*ruido(LARG,H,9,3,seed+4),OURO[1:6],.2)[z]
     for x,y,a in mosaico: # disco solar deitado, meio gasto
         q=np.repeat(a,3,0)[::5];h,w=q.shape[:2];X=int(x+MARGEM-w//2);Y0=int(y+BARRA-h//2);g=(fbm(w,h,24,12,seed+7,3)>.38)&(q[...,3]>0);s=o[Y0:Y0+h,X:X+w];s[g,:3]=(s[g,:3]*.42+q[g,:3]*.58).astype(np.uint8)
-    t=TERRA[np.clip(terra(LARG,H,TERRA,seed+9,.8),0,7)];f=fbm(LARG,H,90,30,seed+11,4,g=.6)+.16*np.exp(-np.maximum(0,yy-BARRA)/14.)+.20*np.clip((yy-BARRA-146)/24.,0,1);m=f>.60;m=nd.median_filter(m,3);o[m,:3]=t[m];b=m&~np.roll(m,1,0);o[b,:3]=TERRA[6];b=~m&np.roll(m,-1,0);o[b,:3]=(o[b,:3]*.6).astype(np.uint8);b=~m&np.roll(m,1,0);o[b,:3]=(o[b,:3]*.55).astype(np.uint8);trinca(o,seed+13,PISO,70,comp=(18,60))
+    falhas(o,J,I,U,seed+9,yy-BARRA);trinca(o,seed+13,PISO,70,comp=(18,60))
     c.terra=o;corte(c.terra,170+BARRA,TERRA[:6],'0a0a14',seed+15);y=np.arange(H)[:,None]-BARRA;l=yb+(linha(LARG,40,seed+17,3)-.5)*4;f=np.clip((4-y)/(4-yb),0,1)+(bay(H,LARG)-.5)*.16;q=(np.floor(np.clip(f,0,1)*6)/6*.60)[...,None];c.terra[...,:3]=np.where(y[...,None]<6,(c.terra[...,:3]*(1-q)+pal('16264e')[0]*q),c.terra[...,:3]).astype(np.uint8);c.terra[y<l]=0
 def vitral(w,h,seed,tema=0,quebrado=.06):
     """janela alta em arco com chumbo e vidro aceso: losango alado (0), sol (1) ou folhas de luz (2). Devolve a janela, a cor lisa e a máscara"""
