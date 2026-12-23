@@ -4,7 +4,7 @@
 // Cada linha: mapa, cena e o ponto do trecho (px) que fica no meio. Rode de novo quando o cenário mudar.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright')
-const LISTA=[['legacy','cursed1',1180],['esgotos','esgoto2',700],['bosque','bosque2',420],['templo','cnossos2',1000],['olimpo','altheon1',1150],['atrio','atrio2',700],['estige','nerethis2',900],['ceu','eter2',1420],['harpias','harpias1',1750],['muralhas','muralhas2',620],['coroa','coroa2',900],['hades','vorgath2',900]]
+const LISTA=[['legacy','cursed1',1240],['esgotos','esgoto2',700],['bosque','bosque2',690],['templo','cnossos2',1000],['olimpo','altheon1',1330],['atrio','atrio2',700],['estige','nerethis1',655],['ceu','eter2',1420],['harpias','harpias1',1750],['muralhas','muralhas2',620],['coroa','coroa2',900],['hades','vorgath2',1370]]
 // Canto de cada morador na cena `casa`: esquerda e alto do recorte, em px, contados da coluna 24 e do pé da parede.
 const CANTOS=[[-42,-56],[176,-86],[284,-92]],BW=90,BH=50
 const W=172,H=58,Z=2,web=path.join(__dirname,'..'),le=f=>fs.readFileSync(path.join(web,f),'utf8')

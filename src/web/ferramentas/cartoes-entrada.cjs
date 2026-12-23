@@ -3,14 +3,14 @@
 // Cada linha: onde é, coluna do herói e linha dentro do andar. Rode de novo quando um desses cenários mudar.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),{iniciar}=require('../servidor/teste/jogo.cjs')
-const CENAS=[{casa:1,x:30},{caca:6,x:40,y:34},{chefe:'w_dragon',x:27}],W=256,H=144
+const CENAS=[{casa:1,x:30},{caca:6,x:40,y:34},{chefe:'w_dragon',x:33}],W=256,H=144
 ;(async()=>{const j=await iniciar({tela:{width:1280,height:720}}),p=j.pagina;let sai=1;try{
  await j.entrar(p,'glad','Heitor');await p.waitForTimeout(1500)
  await j.banco.sql(`update rp_pixel_private.cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
  await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};const P=CanvasRenderingContext2D.prototype;P.fillText=P.strokeText=()=>{}})
  const fotos=[]
  for(const c of CENAS){
-  if(c.casa){await p.evaluate(()=>irParaCasa?.());await p.waitForTimeout(3000);await p.evaluate(x=>place(p,x,Math.round(p.gy)),c.x)}
+  if(c.casa)await p.evaluate(x=>place(p,x,p.gy),c.x) // o herói entra no jogo já em casa
   else if(c.caca){await p.evaluate(i=>{p.maxhp=p.hp=1e5;Frontier.go(i)},c.caca);await p.waitForTimeout(3500);await j.por(p,c.x,c.caca*64+c.y)}
   else{await p.evaluate(async id=>{Salas.open();await new Promise(r=>setTimeout(r,900));document.querySelectorAll('#sl-list button')[Object.keys(RPEcosDados).indexOf(id)].click();await new Promise(r=>setTimeout(r,300));document.querySelector('#sl-solo').click()},c.chefe)
    await p.waitForTimeout(3500);await p.evaluate(x=>{const b=Frontier.huntAt(p).base,m=Salas.boss();place(p,x,b+25);place(m,x+6,b+24)},c.x)}
