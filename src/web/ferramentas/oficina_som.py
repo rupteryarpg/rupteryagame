@@ -115,6 +115,6 @@ def grava(sons,grupo):
         assert c.startswith(grupo+'/');b[c]=base64.b64encode(v).decode()
         if c not in o:
             irmaos=[i for i,q in enumerate(o) if q.startswith(grupo+'/')];o.insert(irmaos[-1]+1 if irmaos else len(o),c)
-    ind=next((n for n in (1,2,4) if txt.startswith('{\n'+' '*n+'"')),None)
+    ind=next((n for n in (1,2,4) if txt.startswith('{\n'+' '*n+'"')),2 if len(b)==len(sons) else None)
     json.dump(b,open(arq,'w'),ensure_ascii=False,indent=ind);open(arq,'a').write('\n' if txt.endswith('\n') else '')
     json.dump(o,open(f'{WEB}/audio-order.json','w'),ensure_ascii=False,indent=2);open(f'{WEB}/audio-order.json','a').write('\n')

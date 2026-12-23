@@ -3,13 +3,13 @@
 Uso: python3 som-monstros.py [pasta de prova] [--grava] [filtro]
 Sem --grava só escreve os MP3 na pasta de prova. Com --grava, troca as chaves em audio-bestiario.json e audio-order.json.
 Relógio do golpe (audio.js, enemy): de perto o som começa 0,088 s antes do contato; de longe, 0,046 s antes de o tiro sair.
-No golpe em área (ataque2) o efeito cai no chão 0,52 s depois do tiro, ou seja, aos 0,566 s do arquivo."""
+No golpe em área, ataque2 é só o que cai no chão: começa 0,09 s antes da hora do dano, no ponto marcado. O tiro usa o ataque comum."""
 import sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from oficina_som import *
-c=cheio;TIRO,CAI=.046,.566
+c=cheio;TIRO,CAI=.046,.09
 # tipo: (duração, volume médio, teto do pico, volume percebido K), a régua dos 41 monstros que o jogo já tinha
-TIPO=dict(alerta=(.80,-21.6,-6,-21),ataque=(.75,-22,-5,-19.4),ataque2=(1.35,-22,-4.5,-18.5),dano=(.40,-21.9,-7.5,-21.3),movimento=(.27,-22.4,-7,-23.2),queda=(1.10,-22,-5,-18.3))
+TIPO=dict(alerta=(.80,-21.6,-6,-21),ataque=(.75,-22,-5,-19.4),ataque2=(.95,-21.5,-4.5,-18),dano=(.40,-21.9,-7.5,-21.3),movimento=(.27,-22.4,-7,-23.2),queda=(1.10,-22,-5,-18.3))
 def ruido(d,a,b,s=1):return c(bp(np.random.default_rng(s).standard_normal(int(d*SR)),a,b))
 def cinza(d,s=3):
     """Corpo que vira cinza: chiado fino que cresce e some."""
@@ -48,7 +48,7 @@ S={
  'inf_diabrete/alerta':lambda:mix(.80,(c(fita(p('dia-riso',.035,.88,2,60),1)),0,0)),
  'inf_diabrete/ataque-1':lambda:mix(.75,(c(fita(p('dia-grito',.085,.21,4,60),3)),0,-7),(c(hp(p('dia-cuspe',.165,.95,95,340),90)),0,0),(forma(ruido(.34,2200,8000),[(0,-26),(.09,0),(.34,-30)]),0,-14),(c(borda(p('combate/fogo-3'),70,100)),0,-9)),
  'inf_diabrete/ataque-2':lambda:mix(.75,(c(fita(p('dia-riso',1.77,1.885,4,30),3)),0,-7),(c(hp(fita(p('cra-chama',2.40,2.98,90,220),3),90)),0,0),(c(borda(p('combate/fogo-1'),70,100)),0,-9),(forma(ruido(.34,2500,9000,2),[(0,-26),(.09,0),(.34,-30)]),0,-14)),
- 'inf_diabrete/ataque2':lambda:mix(1.35,(c(fita(p('dia-grito',.085,.55,3,150),-1,4)),0,-6),(c(hp(p('dia-cuspe',.19,.62,5,200),80)),0,-4),(c(p('dia-cuspe',.08,.55,1,1)[::-1]),CAI-.47,-9),*meteoro(CAI,1)),
+ 'inf_diabrete/ataque2':lambda:mix(.95,(c(p('dia-cuspe',.17,.30,1,1)[::-1]),0,-10),*meteoro(CAI,1)),
  'inf_diabrete/dano':lambda:mix(.40,(c(fita(p('dia-grito',.075,.50,8,170),3,-3)),0,0)),
  'inf_diabrete/queda':lambda:mix(1.10,(c(p('brasa-apaga',0,.7,1,300)),0,-4),(c(p('olh-estouro',.07,.34,1,60)),0,-6),(c(fita(p('dia-grito',1.62,2.55,4,300),1,-9)),.02,-1)),
  'inf_diabrete/movimento-1':lambda:mix(.30,(c(hp(p('dia-asa',.985,1.31,4,50),70)),0,0)),
@@ -57,7 +57,7 @@ S={
  'inf_cranio/alerta':lambda:mix(.72,(sala(mix(.62,*bate((0,0,0),(.088,-1,-2),(.168,1,-1),(.242,-1,-3),(.312,0,-2),(.378,2,-4),(.440,-1,-3))),.2,.3,4200),0,0),(c(p('cra-chama',1.2,1.8,60,250)),0,-17)),
  'inf_cranio/ataque-1':lambda:mix(.75,(A(-1),.004,-9),(c(hp(p('sopro-dragao',.07,.82,100,300),110)),0,0),(c(hp(p('brasa-apaga',.02,.6,100,320),1200)),0,-8)),
  'inf_cranio/ataque-2':lambda:mix(.75,(C(-2),.004,-9),(B(-1),.055,-12),(solta(c(hp(fita(p('cra-sopro',.40,1.25,100,350),2),120)),.2,-14),0,0),(c(hp(p('brasa-apaga',.02,.6,100,300),400)),0,-5)),
- 'inf_cranio/ataque2':lambda:mix(1.35,(B(-3),.004,-9),(A(-3),.07,-10),(satura(c(hp(fita(p('cra-sopro',.05,.52,35,220),-3),80)),1.4),0,-8),(c(fita(p('cra-sopro',.1,.6,1,1)[::-1],2)),CAI-.44,-14),*meteoro(CAI,-2)),
+ 'inf_cranio/ataque2':lambda:mix(.95,(c(fita(p('cra-sopro',.1,.22,1,1)[::-1],2)),0,-10),*meteoro(CAI,-2),(c(p('ossos-cai',.46,1.12,2,120)),CAI+.05,-8)),
  'inf_cranio/dano':lambda:mix(.40,(c(fita(p('ossos-cai',.46,.80,2,90),1)),0,0),(A(1),.03,-5),(C(0),.10,-6),(B(2),.165,-9),(c(p('ard-golpe',.2,.56,30,120)),0,-9)),
  'inf_cranio/queda':lambda:mix(1.10,(c(p('brasa-apaga',0,.75,12,350)),0,-5),(c(p('ossos-cai',.44,1.12,3,120)),.03,0),(c(p('ossos-cai',.045,.4,3,150)),.20,-6),(c(hp(p('cra-quebra',1.72,2.5,8,220),400)),.36,-7),(B(-4),.47,-8),(C(-5),.68,-11)),
  'inf_cranio/movimento-1':lambda:mix(.32,(c(hp(p('cra-chama',2.42,2.80,90,170),180)),0,0),(c(hp(p('brasa-apaga',.6,.95,60,120),2500)),0,-16)),
@@ -66,7 +66,7 @@ S={
  'inf_olho/alerta':lambda:mix(.80,(c(hp(fita(p('olh-gemido',.36,1.12,3,200),-1),60)),0,0),(c(p('olh-molhado',1.42,1.62,2,60)),.03,-9)),
  'inf_olho/ataque-1':lambda:mix(.75,(solta(c(pico(hp(p('olh-raio',.413,1.12,1,220),75),900,6)),.14),0,0)),
  'inf_olho/ataque-2':lambda:mix(.75,(solta(c(pico(hp(fita(p('olh-raio',1.94,2.66,1,220),1),75),1100,6)),.14),0,0)),
- 'inf_olho/ataque2':lambda:mix(1.35,(forma(c(pico(hp(fita(p('olh-raio',.42,1.05,30,60),-6,5),70),900,5)),[(0,-14),(.05,-6),(.45,0),(.52,-20)]),0,-4),*tentaculo(CAI)),
+ 'inf_olho/ataque2':lambda:mix(.95,*tentaculo(CAI)),
  'inf_olho/dano':lambda:mix(.40,(c(p('olh-molhado',1.435,1.72,3,110)),0,0),(c(p('olh-estouro',.09,.35,6,120)),.03,-5),(c(hp(fita(p('olh-gemido',.42,.85,12,180),-1,-5),90)),0,-5)),
  'inf_olho/queda':lambda:mix(1.10,(c(p('olh-estouro',.06,.62,1,120)),0,0),(c(p('olh-molhado',1.66,2.06,4,90)),.30,-7),(c(p('olh-molhado',1.42,1.62,4,60)),.62,-12),(c(fita(p('olh-gemido',.5,1.5,5,300),2,-7)),.02,-7)),
  'inf_olho/movimento-1':lambda:mix(.30,(c(p('olh-molhado',1.68,1.99,12,80)),0,0),(c(p('combate/pena-2')),0,-12)),
@@ -75,7 +75,7 @@ S={
  'inf_anciao/alerta':lambda:mix(1.10,(c(pico(hp(p('anc-voz',.80,1.95,40,320),90),620,4)),0,0),(c(hp(fita(p('fera-rosna',.10,.95,120,300),-5),130)),.10,-5)),
  'inf_anciao/ataque-1':lambda:mix(.75,(c(p('anc-passo',1.675,1.92,2,80)),TIRO-.03,-12),(c(agudo(hp(p('sussurro-magia',.46,1.28,100,340),80),1500,7)),0,0),(c(pico(hp(p('anc-magia',.66,1.6,100,330),60),350,5)),0,-7),(forma(sussurro(.65),[(0,-18),(.10,0),(.65,-24)]),0,-8)),
  'inf_anciao/ataque-2':lambda:mix(.75,(c(p('anc-passo',2.208,2.42,2,80)),TIRO-.03,-12),(c(agudo(hp(fita(p('sussurro-magia',.50,1.36,100,340),2),80),1500,7)),0,0),(c(hp(p('anc-voz',1.0,1.45,90,190),100)),0,-7),(forma(sussurro(.65,9),[(0,-18),(.10,0),(.65,-24)]),0,-8)),
- 'inf_anciao/ataque2':lambda:mix(1.35,(c(fita(p('anc-passo',1.675,1.95,1,90),-4)),TIRO-.03,-2),(c(hp(p('anc-voz',.50,1.06,25,80),60)),.02,-4),(forma(sussurro(.6,4),[(0,-20),(.5,0),(.6,-26)]),0,-9),*tentaculo(CAI,-3)),
+ 'inf_anciao/ataque2':lambda:mix(.95,*tentaculo(CAI,-3),(c(pico(hp(p('anc-magia',.74,1.6,3,330),55),350,5)),CAI-.07,-5),(forma(sussurro(.8,4),[(0,-8),(.09,0),(.8,-30)]),0,-10)),
  'inf_anciao/dano':lambda:mix(.42,(c(hp(fita(p('fera-rosna',.12,.54,25,190),-2,-6),150)),0,0),(c(pico(hp(p('anc-voz',1.02,1.5,25,200),140),650,5)),0,-3),(c(pico(hp(p('anc-dor2',.03,.46,18,180),160),800,5)),0,-7)),
  'inf_anciao/queda':lambda:mix(1.10,(c(hp(fita(p('anc-morte',0,1.0,6,330),0,-5),60)),0,0),(c(p('anc-passo',.475,.66,1,60)),.42,-8),(c(fita(p('anc-passo',1.055,1.25,1,60),2)),.60,-11),(cinza(.8,6),.3,-13)),
  'inf_anciao/movimento-1':lambda:mix(.27,(c(p('anc-passo',.472,.73,1,70)),0,0),(c(fita(p('passos/pedra-01'),-4)),.012,-4)),
