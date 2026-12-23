@@ -46,7 +46,7 @@ def ar_do_cursed(c,s,cor1,cor2,a1=.29,a2=.27):
 def cursed1():
     c=Palco('cursed1',NOITE,'0b0b18');c.vaos=[336,912,1712]
     s=ceu(1024,300,'13142b 1a1936 231f46 32275a 47326c 63407a 85507f a9647f cc8482 e6a78c',7,.05,.6,1.5);cola(s,lua(27),352,176);c.camada('ceu',s,.03,-292)
-    c.camada('nuvens',nuvens(1024,64,5,pal('38295a 51366e 74497f a0647f c98a88 e8b79c'),5),.06,-84,3.2)
+    c.camada('nuvens',nuvens(1024,64,5,pal('38295a 51366e 74497f a0647f c98a88 e8b79c'),7),.06,-84,3.2)
     c.camada('longe',serra(1024,80,21,pal('4a3569 59407a 704e86 8a5f8f a8769a'),alt=.92,esc=130,pe=('8b5c8c',.3)),.10,-70)
     longe(c,1024,31,'6a4a7c',.70,['birch','oak','sapling','birch','redtree','dead'],12,5,108,pal('4a3666 563f72 634a7e 755889'),.24,-116,'meio',34,1.6);c.nevoa(.34,-52,46,'b088b0',.42,4.5,3)
     longe(c,1408,37,'472f62',.45,['birch','dead','dead2','redtree','oak','elm'],7,4,124,pal('2a2046 33274f 412f5a 523b6b'),.5,-134,'perto',14,2.2,26);c.nevoa(.62,-40,44,'9a74a6',.34,-6,8)
@@ -84,7 +84,7 @@ def cursed1():
 def cursed2():
     c=Palco('cursed2','10142a','090b16');c.vaos=[336,1392,1744];AR2='3c5575';D='dusk_dead_'
     s=ceu(1024,300,'10142a 141a36 1a2445 223256 2c4468 3b5a7a 53768c 78979a a8b9a4',17,.05,.6,1.5);cola(s,lua(27),352,176);c.camada('ceu',s,.03,-292)
-    c.camada('nuvens',nuvens(1024,64,15,pal('1f2b4c 2c3f63 40587a 5f7d92 8fa8a8 c3ceb6'),5),.06,-104,2.8)
+    c.camada('nuvens',nuvens(1024,64,18,pal('1f2b4c 2c3f63 40587a 5f7d92 8fa8a8 c3ceb6'),7),.06,-104,2.8)
     c.camada('longe',serra(1024,84,61,pal('2b3f62 36506f 466680 5f8292 86a3a4'),alt=.95,esc=110,pe=('5a7d90',.3)),.10,-74)
     longe(c,1024,131,AR2,.68,['dead','dead2','oak','spruce','thorn','dead'],12,5,108,pal('2a3f5e 34506c 42637a 547889'),.24,-116,'meio',30,1.6);c.nevoa(.34,-54,48,'9ac0c4',.40,4.5,13)
     longe(c,1408,137,'243a58',.45,['dead','dead2','thorn','birch','oak'],7,4,124,pal('16203a 1d2b48 283b58 36506a'),.5,-134,'perto',14,2.2,20,(D+'Ruin_shadow1_3',D+'Bones_shadow1_9',D+'Bones_shadow1_10'));c.nevoa(.62,-40,44,'7aa4b0',.34,-6,18)

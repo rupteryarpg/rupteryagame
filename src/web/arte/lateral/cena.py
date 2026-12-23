@@ -74,10 +74,13 @@ def rodape(w,seed,p,h=48,dens=1.5,extra=None):
     return o
 # ---------- fundo ----------
 def nuvens(w,h,seed,p,n=9):
-    """bancos de nuvem baixos e compridos, com a borda de cima acesa pela lua. Repete na largura"""
+    """nuvens gordas de noite, de tamanhos bem diferentes, com a borda de cima acesa pela lua. Repete na largura.
+       Bolinha solta sai: em fila ela vira colar de contas ou um risco escuro no céu"""
     r=random.Random(seed);o=vazio(w,h)
     for k in range(n):
-        W=r.randrange(150,360);H=r.randrange(16,34);c=recorta(cumulo(W,int(H*1.5),seed*7+k,p,luz=(.2,-.95),n=int(W/8),chato=.35,teto=.62));H=c.shape[0];cola(o,c,int((k+r.random()*.7)*w/n),int(r.random()**1.3*(h-H)),True)
+        W=r.randrange(96,250);H=r.randrange(24,44) if k%2 else r.randrange(16,26);c=cumulo(W,int(H*1.3),seed*7+k,p,luz=(.2,-.95),n=int(W/6),chato=.4,teto=.8)
+        l,q=nd.label(c[...,3]>0);a=nd.sum(c[...,3]>0,l,range(1,q+1)) if q else [];c[np.isin(l,[i+1 for i in range(q) if a[i]<max(170,max(a)*.3)])]=0;c=recorta(c)[:h]
+        cola(o,c,int((k+r.random()*.6)*w/n),int(r.random()*(h-c.shape[0])),True)
     return o
 def mata(w,h,seed,cor,f,lista,n,grupos=5,abre=.55,desce=8):
     """árvores do atlas em grupos, com clareiras entre eles, puxadas para a cor do ar. Repete na largura"""
