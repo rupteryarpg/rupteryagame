@@ -429,11 +429,11 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory dist
 5. Abra o jogo servido, confira a abertura sem sessão, as oito fichas, o login antes da escolha do personagem e **Som → a música da região**. Com Playwright e Chromium instalados, `node test-entrada.cjs` valida o fluxo em navegador com respostas simuladas e sem tráfego para o Supabase. Para indicar o executável do Chromium, defina `CHROMIUM_PATH`. Para testes com personagem, use uma conta de teste autorizada. Percorra o portão nos dois sentidos, confira um portal de subida e outro de descida, abra F2, aplique e exporte. Verifique o inventário, uma habilidade por teclado e por toque e, se pertinente, a visão de um segundo jogador.
 6. Faça commit dos fontes e deste guia quando necessário. Mantenha `dist/` fora do Git. A Vercel usa a raiz `src/web`, o comando `npm run build` e a saída `dist`. Após o envio à `main`, confira o commit indicado no deploy, o estado **Ready** e [o domínio do jogo](https://rupteryagame.vercel.app/).
 
-**Como conferir o arquivo entregue** · Dentro de `src/web`, após o build, estas linhas comparam a resposta pública com o HTML gerado.
+**Como conferir o arquivo entregue** · Dentro de `src/web`, após o build, estas linhas comparam a versão publicada com a gerada (o `id` tem de ser igual).
 
 ```sh
-curl -fsSL https://rupteryagame.vercel.app/ -o /tmp/rupterya-publicado.html
-cmp dist/completo.html /tmp/rupterya-publicado.html
+curl -fsSL https://rupteryagame.vercel.app/versao.json
+cat dist/versao.json
 ```
 
 **Arquivos históricos** · Os arquivos `online.js`, `mobile-profile.js`, `items.html`, `items.json`, `items.svg` e `inventory-skin.webp` foram preservados para consulta. O build atual usa a lista de blocos em `index.html` e os módulos descritos acima. Para login e multiplayer, comece por `world-online.js`.

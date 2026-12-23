@@ -16,7 +16,7 @@ npm test
 python3 -m http.server 4173 --directory dist --bind 127.0.0.1
 ```
 
-Abra [a página de teste](http://127.0.0.1:4173/). Para gerar somente o cliente, use `npm run build`. O site fica em `dist/index.html` com os arquivos em `dist/a/` e precisa de um servidor local. O HTML único fica em `dist/completo.html`. Veja [ARCHITECTURE.md](ARCHITECTURE.md). O cliente continua apontando para o Supabase do jogo mesmo quando servido localmente. Os testes automatizados rodam sem acessar contas.
+Abra [a página de teste](http://127.0.0.1:4173/). Para gerar somente o cliente, use `npm run build`. O site fica em `dist/index.html` com os arquivos em `dist/a/` e precisa de um servidor local. O HTML único dos testes fica em `dist-teste/completo.html` e não vai para o site. Veja [ARCHITECTURE.md](ARCHITECTURE.md). O cliente continua apontando para o Supabase do jogo mesmo quando servido localmente. Os testes automatizados rodam sem acessar contas.
 
 ## Estrutura do projeto
 

@@ -9,6 +9,8 @@ assert(Buffer.byteLength(html) < 120000, 'A casca HTML cresceu demais')
 assert(!/script-src[^;]*unsafe-inline/.test(html), 'O site não deve permitir código embutido')
 assert(!/<[^>]+\son[a-z]+=/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), 'Use addEventListener no lugar de atributos on…')
 assert.equal(JSON.parse(fs.readFileSync('dist/versao.json')).id, /rupterya-versao" content="([^"]+)/.exec(html)[1])
+// Tudo o que está em dist/ vai para o site: nada além da casca, da versão, do relógio e da pasta a/.
+assert.deepEqual(fs.readdirSync('dist').sort(), ['a', 'index.html', 'tique.js', 'versao.json'], 'Arquivo a mais no site publicado')
 const files = fs.readdirSync('dist/a')
 const known = new Set(files)
 let links = 0

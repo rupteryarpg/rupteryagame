@@ -1,5 +1,6 @@
 node_modules/
 dist/
+dist-teste/
 .env*
 .vercel/
 __pycache__/
