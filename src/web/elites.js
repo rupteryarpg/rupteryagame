@@ -11,7 +11,8 @@ const Elites=(()=>{
  const localRoll=()=>{const n=Math.random()*10000;return n<20?4:n<100?3:n<300?2:n<800?1:0}
  // Monstro abaixo do nível 10 não vira elite: as primeiras hunts são só de bichos comuns. A mesma regra está no servidor (elementos.sql).
  const nivel=m=>m.cfg.level??window.rupteryaRPG?.monsterTypes?.[m.id]?.level??99
- const valid=m=>m&&!m.passive&&!m.cfg.boss&&!m.cfg.echo&&!m.cfg.room&&!!m.cfg.zone&&nivel(m)>=10
+ // Na dungeon o grau é fixo por andar e vale para qualquer nível (servidor/dungeon.sql).
+ const valid=m=>m&&!m.passive&&!m.cfg.boss&&!m.cfg.echo&&!m.cfg.room&&!!m.cfg.zone&&(nivel(m)>=10||!!window.RPDungeon?.zona(m.cfg.zone))
  function assign(m,grade=0){
    if(!valid(m))return
    const a=m.baseCreature??={...m.cfg}
@@ -117,7 +118,8 @@ const Elites=(()=>{
    next=worldTime+.24
    if(alert&&(worldTime>=until||p.dead||Frontier.town(p)))alert.hidden=true
    if(p.dead||Frontier.town(p))return
-   const near=monsters.filter(m=>m.cfg.elite&&!m.dead&&!m.warned&&tileDistance(m,p)<=10)
+   const dg=!!window.RPDungeon?.zona(Frontier.huntAt(p)?.id) // lá todos são elite: só o Premier merece aviso
+   const near=monsters.filter(m=>m.cfg.elite&&(!dg||m.cfg.elite===4)&&!m.dead&&!m.warned&&tileDistance(m,p)<=10)
    if(!near.length)return
    near.sort((a,b)=>b.cfg.elite-a.cfg.elite)
    const m=near[0],tier=rows[m.cfg.elite]

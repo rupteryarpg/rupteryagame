@@ -588,6 +588,7 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_rat',2,40,7,false,150,188,6,3,'{"fire":-15,"poison":20}',false),
 ('w_rat_gigante',7,99,18,false,230,288,11,6,'{"fire":-20,"blunt":-10,"poison":40}',false),
 ('w_rider',55,2037,389,true,29350,41090,60,47,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',true),
+('w_rider_cripta',16,198,36,false,394,493,19,15,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
 ('w_satyr',24,286,52,false,572,715,27,21,'{"dark":-25,"holy":30}',false),
 ('w_satyr1',24,286,52,false,572,715,27,21,'{"ice":-12,"nature":15}',false),
 ('w_satyr2',74,836,152,false,1672,2090,72,56,'{"ice":35,"fire":-25}',false),
@@ -595,7 +596,9 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_satyr_atrio',48,550,100,false,1100,1375,48,38,'{"dark":-25,"holy":30}',false),
 ('w_satyr_ventos',100,1122,204,false,2244,2805,95,74,'{"ice":35,"fire":-25}',false),
 ('w_skeleton',36,418,76,false,836,1045,37,29,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
+('w_skeleton_cripta',10,132,24,false,277,346,14,11,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
 ('w_skull',44,506,92,false,1012,1265,45,35,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
+('w_skull_cripta',12,154,28,false,314,393,16,12,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
 ('w_slime',10,132,24,false,277,346,14,11,'{"poison":100,"nature":40,"pierce":35,"slash":20,"fire":-30,"ice":-15}',false),
 ('w_slime_azul',20,250,44,false,560,700,22,16,'{"ice":100,"poison":40,"pierce":35,"slash":20,"fire":-35,"magic":-15}',false),
 ('w_watcher',52,594,108,false,1188,1485,52,40,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
@@ -728,7 +731,13 @@ insert into rp_pixel_private.cat_espolio(criatura,item,chance) values
 ('w_minotaur_labirinto','flauta-do-satiro',0.00333),
 ('w_asterio','chifre-de-satiro',0.3),
 ('w_asterio','perola-da-enseada',0.04),
-('w_asterio','flauta-do-satiro',0.00333);
+('w_asterio','flauta-do-satiro',0.00333),
+('w_skeleton_cripta','osso-de-nerethis',0.3),
+('w_skeleton_cripta','barra-de-prata',0.04),
+('w_skull_cripta','cranio-de-nerethis',0.3),
+('w_skull_cripta','barra-de-prata',0.04),
+('w_rider_cripta','osso-de-nerethis',0.3),
+('w_rider_cripta','barra-de-prata',0.04);
 
 delete from rp_pixel_private.cat_herois;
 insert into rp_pixel_private.cat_herois(id,hp,mp,dano,ritmo,alcance,def,mdef,tipo,inicio) values
@@ -800,7 +809,8 @@ create table if not exists rp_pixel_private.cat_config(chave text primary key, v
 delete from rp_pixel_private.cat_config;
 insert into rp_pixel_private.cat_config(chave,valor) values
 ('joias','{"versao":3,"resMax":75,"slotsAtaque":["weapon","offhand"],"slotsDefesa":["helmet","chest","legs","hands","boots","ring","ring2","neck"],"slotsPorRaridade":[[70,20,7,3],[70,20,7,3],[70,20,7,3],[50,30,14,6],[35,35,20,10],[20,35,30,15]],"chancePor100":[5,2,0.5],"nivelMin":50,"grandeSoEliteEco":true,"tiers":["Pequena","Média","Grande","Perfeita"],"raridadeTier":[1,2,3,4],"venda":[100,400,1500,6000],"encaixar":[500,2000,8000,32000],"remover":[750,3000,12000,48000],"fusao":4,"fundir":[0,0,0],"tipos":{"fisico":{"nome":"Poder Físico","lado":"ataque","efeito":"fisico","valores":[2,3.5,5,7],"cor":"#d8c9a8"},"impacto":{"nome":"Impacto","lado":"ataque","efeito":"impacto","valores":[2,3.5,5,7],"cor":"#c98f4a"},"fogo":{"nome":"Fogo","lado":"ataque","efeito":"elemento","el":"fire","valores":[2,3.5,5,7],"cor":"#ff6a2a"},"gelo":{"nome":"Gelo","lado":"ataque","efeito":"elemento","el":"ice","valores":[2,3.5,5,7],"cor":"#7fd6ff"},"sagrado":{"nome":"Sagrado","lado":"ataque","efeito":"elemento","el":"holy","valores":[2,3.5,5,7],"cor":"#ffe27a"},"sombrio":{"nome":"Sombrio","lado":"ataque","efeito":"elemento","el":"dark","valores":[2,3.5,5,7],"cor":"#a46bff"},"critico":{"nome":"Crítico","lado":"ataque","efeito":"critico","valores":[1,2,3,7],"cor":"#ff4d6d"},"velocidade":{"nome":"Velocidade","lado":"ataque","efeito":"velocidade","valores":[2,3,5,7],"cor":"#7dffb0"},"roubo":{"nome":"Roubo de Vida","lado":"ataque","efeito":"roubo","valores":[1,1.5,2,7],"cor":"#c3132f"},"res-fisica":{"nome":"Resistência Física","lado":"defesa","efeito":"resist","el":"physical","valores":[2,3.5,5,7],"cor":"#b9b2a4"},"res-fogo":{"nome":"Resistência ao Fogo","lado":"defesa","efeito":"resist","el":"fire","valores":[2,3.5,5,7],"cor":"#ff8a4a"},"res-gelo":{"nome":"Resistência ao Gelo","lado":"defesa","efeito":"resist","el":"ice","valores":[2,3.5,5,7],"cor":"#9ee4ff"},"res-sagrado":{"nome":"Resistência Sagrada","lado":"defesa","efeito":"resist","el":"holy","valores":[2,3.5,5,7],"cor":"#fff0a8"},"res-sombrio":{"nome":"Resistência Sombria","lado":"defesa","efeito":"resist","el":"dark","valores":[2,3.5,5,7],"cor":"#8a5ad8"},"res-veneno":{"nome":"Resistência ao Veneno","lado":"defesa","efeito":"resist","el":"poison","valores":[2,3.5,5,7],"cor":"#8be04a"},"res-natureza":{"nome":"Resistência à Natureza","lado":"defesa","efeito":"resist","el":"nature","valores":[2,3.5,5,7],"cor":"#4fc77a"}},"regioes":{"ceus":["res-sombrio","res-fogo","sagrado","gelo"],"descida":["res-sagrado","res-gelo","sombrio","fogo"],"ruinas":["res-veneno","res-natureza","fogo"],"bosque":["res-fisica","fisico","impacto"]},"areas":{"ceu":"ceus","harpias":"ceus","coroa":"ceus","estige":"descida","muralhas":"descida","hades":"descida","atrio":"ruinas","estatuas":"ruinas","templo":"ruinas","labirinto":"ruinas","bosque":"bosque","esgotos":"bosque"},"universal":["critico","velocidade","roubo"],"universalAte":2}'),
-('salas','{"versao":1,"vidaX":5,"danoX":1.25,"horarios":[12,18,21],"duracaoMin":60,"fuso":"America/Sao_Paulo","sempre":false,"ajuda":{"min":100,"max":5000000,"horas":3}}');
+('salas','{"versao":1,"vidaX":5,"danoX":1.25,"horarios":[12,18,21],"duracaoMin":60,"fuso":"America/Sao_Paulo","sempre":false,"ajuda":{"min":100,"max":5000000,"horas":3}}'),
+('dungeons','{"versao":1,"janelaMin":30,"abertaMin":20,"chance":80,"duracaoMin":30,"vagas":12,"area":21,"indice":20000,"linhas":[1,14,27,40],"lugares":[[0,12,2],[1,18,4],[2,24,1],[3,31,5],[4,37,3],[5,44,1],[6,50,4],[7,57,2],[25,51,15],[26,45,17],[27,39,14],[28,32,18],[29,26,16],[30,19,14],[31,13,17],[32,6,15],[50,12,28],[51,18,30],[52,24,27],[53,31,31],[54,37,29],[55,44,27],[56,50,30],[57,57,28],[75,21,42],[76,33,41],[77,29,43],[78,12,41]],"mapas":{"2":{"tema":"altheon","nome":"Relicário Partido","nivel":38,"especies":[["w_eye","w_centaur_labirinto"],["w_centaur_labirinto","w_cyclops_labirinto"],["w_cyclops_labirinto","w_minotaur_labirinto"],["w_minotaur_labirinto"]],"premier":"w_asterio","vaos":[[20,34,48],[18,32,46]]},"4":{"tema":"nerethis","nome":"Poço dos Afogados","nivel":60,"especies":[["w_skeleton","w_skull"],["w_skull","w_watcher"],["w_watcher","w_witch"],["w_witch"]],"premier":"w_golem","vaos":[[20,34,48],[18,32,46]]},"6":{"tema":"vorgath","nome":"Forja do Abismo","nivel":180,"especies":[["inf_condenado","inf_diabrete"],["inf_cranio","inf_condenado"],["inf_olho","inf_ardente"],["inf_ardente"]],"premier":"inf_anciao","vaos":[[20,34,48],[18,32,46]]},"11":{"tema":"cursed","nome":"Catacumbas de Morvane","nivel":15,"especies":[["w_skeleton_cripta","w_rat_gigante"],["w_skull_cripta","w_skeleton_cripta"],["w_skeleton_cripta","w_skull_cripta"],["w_skeleton_cripta"]],"premier":"w_rider_cripta","vaos":[[20,34,48],[18,32,46]]},"12":{"tema":"bosque","nome":"Raízes Profundas","nivel":25,"especies":[["kob","liz"],["w_slime_azul","kob"],["w_mimic","w_slime_azul"],["w_mimic"]],"premier":"w_minotaur_templo","vaos":[[20,34,48],[18,32,46]]}}}');
 
 delete from rp_pixel_private.cat_areas;
 insert into rp_pixel_private.cat_areas(id,chave,nivel,caca,xp,ouro) values
@@ -824,5 +834,17 @@ insert into rp_pixel_private.cat_areas(id,chave,nivel,caca,xp,ouro) values
 (17,'atrio',30,true,1,1),
 (18,'estatuas',15,true,1,1),
 (19,'templo',22,true,1,1),
-(20,'labirinto',29,true,1,1);
+(20,'labirinto',29,true,1,1),
+(21,'dg0',1,false,1,1.6),
+(22,'dg1',1,false,1,1.6),
+(23,'dg2',1,false,1,1.6),
+(24,'dg3',1,false,1,1.6),
+(25,'dg4',1,false,1,1.6),
+(26,'dg5',1,false,1,1.6),
+(27,'dg6',1,false,1,1.6),
+(28,'dg7',1,false,1,1.6),
+(29,'dg8',1,false,1,1.6),
+(30,'dg9',1,false,1,1.6),
+(31,'dg10',1,false,1,1.6),
+(32,'dg11',1,false,1,1.6);
 commit;

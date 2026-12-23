@@ -76,15 +76,20 @@ const Lateral=(()=>{
   for(const m of Z.moradores){const nome=MOB_TYPES[m.id]?.name;if(!nome)continue
    const x=m.x*T+16,y=yh-42;c.strokeText(nome,x,y);c.fillStyle='#f4db9d';c.fillText(nome,x,y)}
  }
+ // Faixa com `espelho` (andares pares da dungeon): o cenário é virado em torno do meio dela. `tinta` escurece o cenário, nunca os personagens.
+ const naCena=(c,f,x0,cx,vw,fn)=>{if(!f.espelho)return fn(cx);c.save();c.translate(2*x0+2048,0);c.scale(-1,1);fn(2*x0+2048-cx-vw);c.restore()}
  // Cenário da faixa onde o herói está. O contexto já vem deslocado pela câmera (coordenadas do mundo).
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{if(!api.ok)return
   const f=api.faixa(z,foco);c.save();c.imageSmoothingEnabled=false
   if(f.cena==='casa')casa(c,z,f,cx,cy,vw,vh,t)
-  else{LateralCenas.fundo(c,f.cena,f.x0*T,(z.base+f.y0)*T,cx,cy,vw,vh,t);for(const g of de(z).faixas)LateralCenas.carrega(g.cena)} // o trecho vizinho já fica pronto
+  else{const x0=f.x0*T,yh=(z.base+f.y0)*T;naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t))
+   if(f.tinta){c.globalCompositeOperation='multiply';c.fillStyle=f.tinta;c.fillRect(cx,cy,vw,vh);c.globalCompositeOperation='source-over'}
+   for(const g of de(z).faixas)LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
+   window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)}
   c.restore()}
  // Por cima dos personagens: o primeiro plano da cena; na casa, uma penumbra na borda de baixo, para o chão não acabar seco.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{if(!api.ok)return
-  const f=api.faixa(z,foco);if(f.cena!=='casa'){c.save();c.imageSmoothingEnabled=false;LateralCenas.frente(c,f.cena,f.x0*T,(z.base+f.y0)*T,cx,cy,vw,vh,worldTime);c.restore();return}
+  const f=api.faixa(z,foco);if(f.cena!=='casa'){c.save();c.imageSmoothingEnabled=false;const x0=f.x0*T;naCena(c,f,x0,cx,vw,x=>LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,x,cy,vw,vh,worldTime));c.restore();return}
   const g=c.createLinearGradient(0,cy+vh-36,0,cy+vh)
   g.addColorStop(0,'#18182000');g.addColorStop(1,'#181820cc')
   c.fillStyle=g;c.fillRect(cx,cy+vh-36,vw,36)}
