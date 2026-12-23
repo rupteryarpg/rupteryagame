@@ -35,7 +35,7 @@
 | Altheon | 1: manhã azul. 2: tarde lilás e pêssego | árvore do cristal, templo azul e ouro · árvore rosa, dragão, templo com trepadeira | escadaria e arco de mármore partidos |
 | Nerethis | gruta quase preta, rio ciano atrás, rocha malva | barca, templo e anjos · serpente de osso, dragão de pedra, cripta no rio, rei soterrado | gruta alagada |
 | Bosque | 1: verde-limão com feixes de luz. 2: verde-azulado com cogumelos azuis | troncos gigantes, ídolo de pedra · árvore oca, árvore sobre a ruína | descida entre raízes gigantes |
-| Vorgath | laranja e carmim, montanhas do pacote | portão partido · queda de lava, vulcão, lago de lava, esqueleto colossal | garganta com brasa no fundo |
+| Vorgath | refeito em 23/12/2026: ver "Portões de Vorgath e Campos de Lava refeitos" | | |
 
 ### Dungeons (23/12/2026). O coordenador gostou da entrada do Bosque e da chegada do Relicário; o dono ainda não viu
 - **Onde fica.** `dungeon.py` tem os pincéis de interior, a luz, as pontas do trecho e a gravação. Um `dungeon_<tema>.py` por tema, e `dungeon_entradas.py` com as cinco entradas e o baú. Rodar: `python3 dungeon.py altheon`, `python3 dungeon.py altheon dg_altheon2`, `python3 dungeon.py entradas`. Cada tema leva uns 30 s com as camadas caras já guardadas em `/tmp/dg-guarda`.
@@ -102,6 +102,22 @@
 | Esgoto 1, Galerias | tochas, tijolo quente | arcos com queda, canos de cobre, balaustrada de corrente | pedra gasta com tijolo à mostra | pilar com fogo |
 | Esgoto 2, Poço da Roda | verde-azulado frio | roda que gira, cabeça de leão com queda, ponte, slimes | pedra molhada | pilar com fogo; teto caído fecha a direita |
 | Vorgath 3, Trono de Hades | eclipse, cinza frio e lava | trono com chifres, ninho de ovos, três quedas de lava | basalto em hexágonos | dois obeliscos com corrente |
+
+### Portões de Vorgath e Campos de Lava refeitos (23/12/2026). O dono ainda não viu
+- **O que muda.** Os dois trechos antigos passam ao padrão do Trono de Hades e contam uma descida: fim de tarde de cinza, vulcão vivo, eclipse. Tudo em `vorgath.py`; o Trono não mudou.
+- **Pincéis novos em `vorgath.py`.** `Entalhe` faz escultura de chapas em qualquer tamanho sem engordar o pixel (guarda sem cabeça, elmo, espada). `corrente_gigante`, `portao_colossal`, `ariete`, `estrada_de_cinza` (pedra que aflora da duna), `crosta_de_basalto` (placas soltas com fresta acesa), `vulcao_vivo` com `rios_do_vulcao` e `jorro`, `macico_da_queda`, `ossada_colossal`, `corredor_de_costelas`.
+- **Medir a cor do piso antes de pintar.** Piso liso em várias cores contra cada monstro, pela `leitura`, deu o alvo em um minuto: cinza `7e7a7c` para o Condenado e violeta-acinzentado `72707e` para o Ancião. Névoa avermelhada na frente rouba de 3 a 5 pontos.
+- **Fresta acesa e o pé.** A fresta apaga em volta do meio da casa, então ninguém pisa em lava.
+- **Marco e moldura competem.** Só aparecem 116 px acima do horizonte deitado: a boca do vulcão fica a 70 px, o arco nasce a 16 px do chão para a curva entrar no quadro, e a moldura de rocha desce no máximo 34 px.
+- **Erros que cometi aqui.** Pedra em fiada na estrada leu como muro; cinza com ruído muito esticado leu como madeira; duna com o pé cortado em linha reta subiu `reta` para 5,0; pegadas todas acesas pareciam colar de luzes (agora as velhas são carvão). Rodar dois trechos do mesmo mapa ao mesmo tempo faz um apagar o outro no arquivo: gere em sequência.
+- **Malha das manchas.** `c.manchas` e `op('n',...)` só aparecem no jogo com malha 32, 64 ou 128: com 44, 46, 48 ou 56 o motor (`lateral-vida.js`) não desenha nada e não avisa. Conferido em 23/12/2026. Coroa 1 e 2, Muralhas 1 e 2 e o Trono usam 48, então as manchas deles nunca apareceram.
+- **Números finais.** Portões: `reta` 3,7, `repete` 13,8, `detalhe` 28,9, movimento 5,0 a 7,2%. Campos: 1,9, 14,0, 24,9, de 3,2 a 9,9%. `corpo` do Condenado 27,2 e do Ancião 27,5.
+- **Fraco ainda.** O pano do portão ainda lembra tijolo de perto; em pé, embaixo do chão continua preto.
+
+| Trecho | Luz e paleta | Marcos | Piso | Passagem |
+| --- | --- | --- | --- | --- |
+| Vorgath 1, Portões | sol pálido atrás da cinza, malva e dourado | colosso sem cabeça, portão arrombado com ponte partida atrás, aríete que balança | estrada de pedra afundada na cinza, ossos e pegadas de fogo | costelas de gigante com braseiro |
+| Vorgath 2, Campos de Lava | vermelho do vulcão, basalto violeta | vulcão com três rios de lava, queda larga, gigante preso na rocha com a mão no caminho | placas de basalto com fresta acesa | costelas à esquerda; obeliscos com corrente à direita |
 
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
