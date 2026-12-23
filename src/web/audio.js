@@ -570,7 +570,7 @@ function lugares(){
   }
  }
 }
-window.RPSom={step,awaken,stats,coin,raro,combat,scene:()=>tracks[key]?.[0],activate,
+window.RPSom={step,awaken,stats,coin,raro,fx,combat,scene:()=>tracks[key]?.[0],activate,
  state:()=>({versao:version,musica:tracks[active]?'musicas/'+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?fundo(tracks[active]):null,lugares:Object.fromEntries([...lugar].map(([k,v])=>[k,[v.g?.gain.value||0,v.pan?.pan.value||0]])),fogo:flameLoop?.g.gain.value||0,muted})};
 const ui=document.createElement('div');ui.id='ra';
 ui.innerHTML=`<button type="button" id="ra-button">♫ Som</button>
