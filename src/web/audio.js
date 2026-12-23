@@ -12,7 +12,21 @@ const tracks=[
  ['altar','Altar','Antes do primeiro passo',0],
  ['ceu','Céu · Jardins do Éter','Jardins suspensos',0],
  ['ninho','Ninho da Aurora','As primeiras asas',0],
- ['poco','Poço das Mil Pupilas','O olhar do abismo',0]];
+ ['poco','Poço das Mil Pupilas','O olhar do abismo',0],
+ // Mapas de lado: a música é a que o mapa já tinha; o quinto campo é o ambiente próprio, com o nome da cena.
+ ['cidade','Casa','Guardei teu lugar',0,'casa'],
+ ['cemiterio','Morvane','Flores para quem ficou',0,'cursed'],
+ ['floresta','Bosque de Sylvaren','Onde a pedra floresce',0,'bosque'],
+ ['olimpo','Altheon','O céu aos nossos pés',0,'altheon'],
+ ['cemiterio','Nerethis','Flores para quem ficou',0,'nerethis'],
+ ['subterraneo','Vorgath','Luz debaixo da terra',0,'vorgath'],
+ ['subterraneo','Dungeon','Luz debaixo da terra',0,'dungeon']];
+const fundo=q=>'ambientes/'+(q[4]||q[0])+'.mp3';
+// Laços novos (ferramentas/som-ambientes.py) levam 0,2 s de sobra em cada ponta: repete só o miolo, que tem segundos inteiros.
+function gira(s,id){
+ s.loop=true;
+ if(id.startsWith('lugares/')||tracks.some(q=>q[4]&&fundo(q)===id)){s.loopStart=.2;s.loopEnd=.2+Math.floor(s.buffer.duration)}
+}
 const defaultMap={inicial:0,arredores:1,bosque:1,olimpo:3,ceu:8,estige:4,muralhas:5,hades:6,v2:4,legacy:4,camp:2,ossuary:6,olympus:3,boss_room:5,gvg_arena:2};
 const mixTime={music:3,amb:2};
 const layers={music:new Map(),amb:new Map()};
@@ -87,8 +101,14 @@ function scene(){
  if(typeof p==='undefined'||!p||typeof Frontier==='undefined')return 7;
  const z=Frontier.huntAt(p);
  if(!z)return lastArea>=0?lastArea:0;
- const x=p.gx,y=p.gy-z.base;
  let area=defaultMap[z.key]??0;
+ // Mapa de lado: vale o nome da cena (vorgath1 → vorgath), na faixa inteira. As áreas por coordenada abaixo são dos mapas vistos de cima.
+ const masmorra=/^dungeon/.test(z.key),lado=typeof Lateral!=='undefined'&&Lateral.de(z);
+ if(masmorra||lado){
+  const nome=masmorra?'dungeon':Lateral.faixa(z,p).cena.replace(/\d+$/,''),i=tracks.findIndex(q=>q[4]===nome);
+  return lastArea=i<0?area:i
+ }
+ const x=p.gx,y=p.gy-z.base;
  // A margem de saída evita alternar a trilha na borda de uma área.
  if(z.key==='arredores'){
   const d=Math.min(Math.hypot(x-33,y-13),Math.hypot(x-52,y-36));
@@ -147,7 +167,7 @@ function blend(channel,id,buffer,offset,now){
   const g=ctx.createGain();g.gain.value=0;g.connect(bus[channel]);
   let s;
   if(channel==='music')s=score(buffer,resume.has(id)?resume.get(id):offset,now,g);
-  else{s=ctx.createBufferSource();s.buffer=buffer;s.loop=true;s.connect(g);s.start(now,offset%buffer.duration)}
+  else{s=ctx.createBufferSource();s.buffer=buffer;gira(s,id);s.connect(g);s.start(now,offset%buffer.duration)}
   target={s,g,at:now,curve:[0],duration:1,until:Infinity};
   pool.set(id,target)
  }
@@ -182,7 +202,7 @@ async function follow(){
  key=next;const ticket=++seqNo,[id,map,title,offset]=tracks[next];
  retryAfter=Infinity;
  if(active===next){get('ra-where').textContent=map;get('ra-title').textContent=title;return}
- const files=['musicas/'+id+'.mp3','ambientes/'+id+'.mp3'];
+ const files=['musicas/'+id+'.mp3',fundo(tracks[next])];
  const [music,amb]=await Promise.all(files.map(decode));
  if(ticket!==seqNo)return;
  if(!music||!amb){retryAfter=ctx.currentTime+4;get('ra-where').textContent='Tentando carregar '+map;return}
@@ -191,7 +211,7 @@ async function follow(){
  blend('amb',files[1],amb,0,now);
  active=next;
  get('ra-where').textContent=map;get('ra-title').textContent=title;
- for(const name of memo.keys())if(/^(musicas?|ambientes)\//.test(name)&&!files.includes(name))memo.delete(name)
+ for(const name of memo.keys())if(/^(musicas?|ambientes|lugares)\//.test(name)&&!files.includes(name))memo.delete(name)
 }
 function travelMusic(){
  combat.reset();forced=-1;choose.value='-1';lastArea=-1;
@@ -229,7 +249,7 @@ function coin(){
  lastCoin=ctx.currentTime;fx('ouro',.81)
 }
 const combat=(()=>{
- const catalog={"liz":{"name":"Lizardman","move":"walk","wing":false,"frames":[2,7],"first":"attack","second":"attack2","label":"Escamas e garras"},"kob":{"name":"Kobold Warrior","move":"run","wing":false,"frames":[1,5],"first":"attack1","second":"attack2","label":"Corrida de cota leve"},"w_goblin":{"name":"Goblin","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Passos furtivos"},"lance":{"name":"Lanceiro","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":null,"label":"Estocada"},"hammer":{"name":"Berserker","move":"walk","wing":false,"frames":[1,4],"first":"attack","second":null,"label":"Golpe de martelo"},"pal":{"name":"Amazon","move":"walk","wing":false,"frames":[1,4],"first":"attack","second":null,"label":"Investida"},"w_orc":{"name":"Orc Mascarado","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":null,"label":"Golpe brutal"},"w_witch":{"name":"Bruxa","move":"move","wing":false,"frames":[2],"first":"attack","second":null,"label":"Maldição"},"blood":{"name":"Blood Monster","move":"walk","wing":false,"frames":[1,5],"first":"attack","second":"attack2","label":"Investida viscosa"},"fly":{"name":"Flying Demon","move":"walk","wing":true,"frames":[1],"first":"attack","second":null,"label":"Sopro de enxofre"},"tiny":{"name":"Tiny Demon","move":"walk","wing":false,"frames":[2,6],"first":"attack","second":"attack2","label":"Arranhão"},"w_wolf":{"name":"Lobisomem","move":"run","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Bote"},"w_wolf_black":{"name":"Lobisomem Negro","move":"run","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Bote sombrio"},"w_wolf_white":{"name":"Lobisomem Branco","move":"run","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Bote glacial"},"w_wolf_red":{"name":"Lobisomem Rubro","move":"run","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Bote rubro"},"w_satyr1":{"name":"Sátiro Esmeralda","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Flecha da mata"},"w_satyr2":{"name":"Sátiro do Eclipse","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Flecha do eclipse"},"w_satyr3":{"name":"Sátiro Flautista","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Nota encantada"},"w_satyr":{"name":"Sátiro Arqueiro","move":"walk","wing":false,"frames":[0,4],"first":"attack","second":null,"label":"Disparo"},"w_centaur":{"name":"Centauro","move":"run","wing":false,"frames":[0,4],"first":"attack","second":null,"label":"Galope e corte"},"w_harpy":{"name":"Harpia","move":"move","wing":true,"frames":[2],"first":"attack","second":null,"label":"Rasante"},"w_minotaur":{"name":"Minotauro","move":"walk","wing":false,"frames":[0,4],"first":"attack","second":"attack2","label":"Machadada"},"w_gryphon":{"name":"Grifo Real","move":"move","wing":true,"frames":[1],"first":"attack","second":"attack2","label":"Bote do grifo"},"w_golem":{"name":"Golem de Pedra","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Ruptura de pedra"},"w_skeleton":{"name":"Guerreiro Esqueleto","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Lâmina de ossos"},"w_skull":{"name":"Caveira Venenosa","move":"walk","wing":false,"frames":[1,5],"first":"attack","second":null,"label":"Cuspe tóxico"},"w_watcher":{"name":"Olho Sepulcral","move":"idle","wing":true,"frames":[2],"first":"attack","second":null,"label":"Pulso sepulcral"},"w_rider":{"name":"Cavaleiro sem Cabeça","move":"run","wing":false,"frames":[0,2],"first":"attack","second":null,"label":"Corte espectral"},"w_mimic":{"name":"Mímico","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Mordida do baú"},"w_eye":{"name":"Olho Voador","move":"idle","wing":true,"frames":[2],"first":"attack","second":null,"label":"Raio ocular"},"w_gargoyle":{"name":"Gárgula","move":"move","wing":true,"frames":[2],"first":"attack","second":"attack2","label":"Garras de pedra"},"w_cyclops":{"name":"Ciclope","move":"walk","wing":false,"frames":[1,7],"first":"attack","second":"attack2","label":"Pancada"},"w_gorgon1":{"name":"Górgona da Selva","move":"walk","wing":false,"frames":[1,7],"first":"attack","second":"attack2","label":"Bote da selva"},"w_gorgon3":{"name":"Górgona de Marfim","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":"attack2","label":"Bote de marfim"},"w_medusa":{"name":"Medusa","move":"move","wing":false,"frames":[1],"first":"attack","second":"attack2","label":"Petrificação"},"w_gorgon2":{"name":"Górgona do Breu","move":"walk","wing":false,"frames":[1,7],"first":"attack","second":"attack2","label":"Bote do breu"},"w_drake":{"name":"Dragão Filhote","move":"move","wing":true,"frames":[1],"first":"attack","second":null,"label":"Bolha de fogo"},"w_imp":{"name":"Diabrete","move":"move","wing":false,"frames":[1,4],"first":"attack","second":null,"label":"Centelha"},"w_dragon":{"name":"Dragão Ancião","move":"run","wing":false,"frames":[1,5],"first":"attack","second":"attack2","label":"Mordida de dragão"},"w_cerberus":{"name":"Cérbero","move":"run","wing":false,"frames":[0,4],"first":"attack","second":null,"label":"Mordida tripla"},"w_demon":{"name":"Senhor do Abismo","move":"flying","wing":true,"frames":[2],"first":"attack","second":null,"label":"Chama do abismo"}};
+ const catalog={"liz":{"name":"Lizardman","move":"walk","wing":false,"frames":[2,7],"first":"attack","second":"attack2","label":"Escamas e garras"},"kob":{"name":"Kobold Warrior","move":"run","wing":false,"frames":[1,5],"first":"attack1","second":"attack2","label":"Corrida de cota leve"},"w_goblin":{"name":"Goblin","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Passos furtivos"},"lance":{"name":"Lanceiro","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":null,"label":"Estocada"},"hammer":{"name":"Berserker","move":"walk","wing":false,"frames":[1,4],"first":"attack","second":null,"label":"Golpe de martelo"},"pal":{"name":"Amazon","move":"walk","wing":false,"frames":[1,4],"first":"attack","second":null,"label":"Investida"},"w_orc":{"name":"Orc Mascarado","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":null,"label":"Golpe brutal"},"w_witch":{"name":"Bruxa","move":"move","wing":false,"frames":[2],"first":"attack","second":null,"label":"Maldição"},"blood":{"name":"Blood Monster","move":"walk","wing":false,"frames":[1,5],"first":"attack","second":"attack2","label":"Investida viscosa"},"fly":{"name":"Flying Demon","move":"walk","wing":true,"frames":[1],"first":"attack","second":null,"label":"Sopro de enxofre"},"tiny":{"name":"Tiny Demon","move":"walk","wing":false,"frames":[2,6],"first":"attack","second":"attack2","label":"Arranhão"},"w_wolf":{"name":"Lobisomem","move":"run","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Bote"},"w_wolf_black":{"name":"Lobisomem Negro","move":"run","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Bote sombrio"},"w_wolf_white":{"name":"Lobisomem Branco","move":"run","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Bote glacial"},"w_wolf_red":{"name":"Lobisomem Rubro","move":"run","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Bote rubro"},"w_satyr1":{"name":"Sátiro Esmeralda","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Flecha da mata"},"w_satyr2":{"name":"Sátiro do Eclipse","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Flecha do eclipse"},"w_satyr3":{"name":"Sátiro Flautista","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Nota encantada"},"w_satyr":{"name":"Sátiro Arqueiro","move":"walk","wing":false,"frames":[0,4],"first":"attack","second":null,"label":"Disparo"},"w_centaur":{"name":"Centauro","move":"run","wing":false,"frames":[0,4],"first":"attack","second":null,"label":"Galope e corte"},"w_harpy":{"name":"Harpia","move":"move","wing":true,"frames":[2],"first":"attack","second":null,"label":"Rasante"},"w_minotaur":{"name":"Minotauro","move":"walk","wing":false,"frames":[0,4],"first":"attack","second":"attack2","label":"Machadada"},"w_gryphon":{"name":"Grifo Real","move":"move","wing":true,"frames":[1],"first":"attack","second":"attack2","label":"Bote do grifo"},"w_golem":{"name":"Golem de Pedra","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Ruptura de pedra"},"w_skeleton":{"name":"Guerreiro Esqueleto","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":"attack2","label":"Lâmina de ossos"},"w_skull":{"name":"Caveira Venenosa","move":"walk","wing":false,"frames":[1,5],"first":"attack","second":null,"label":"Cuspe tóxico"},"w_watcher":{"name":"Olho Sepulcral","move":"idle","wing":true,"frames":[2],"first":"attack","second":null,"label":"Pulso sepulcral"},"w_rider":{"name":"Cavaleiro sem Cabeça","move":"run","wing":false,"frames":[0,2],"first":"attack","second":null,"label":"Corte espectral"},"w_mimic":{"name":"Mímico","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":null,"label":"Mordida do baú"},"w_eye":{"name":"Olho Voador","move":"idle","wing":true,"frames":[2],"first":"attack","second":null,"label":"Raio ocular"},"w_gargoyle":{"name":"Gárgula","move":"move","wing":true,"frames":[2],"idle":[1],"first":"attack","second":"attack2","label":"Garras de pedra"},"w_cyclops":{"name":"Ciclope","move":"walk","wing":false,"frames":[1,7],"first":"attack","second":"attack2","label":"Pancada"},"w_gorgon1":{"name":"Górgona da Selva","move":"walk","wing":false,"frames":[1,7],"first":"attack","second":"attack2","label":"Bote da selva"},"w_gorgon3":{"name":"Górgona de Marfim","move":"walk","wing":false,"frames":[2,8],"first":"attack","second":"attack2","label":"Bote de marfim"},"w_medusa":{"name":"Medusa","move":"move","wing":false,"frames":[1],"first":"attack","second":"attack2","label":"Petrificação"},"w_gorgon2":{"name":"Górgona do Breu","move":"walk","wing":false,"frames":[1,7],"first":"attack","second":"attack2","label":"Bote do breu"},"w_drake":{"name":"Dragão Filhote","move":"move","wing":true,"frames":[1],"first":"attack","second":null,"label":"Bolha de fogo"},"w_imp":{"name":"Diabrete","move":"move","wing":false,"frames":[1,4],"first":"attack","second":null,"label":"Centelha"},"w_dragon":{"name":"Dragão Ancião","move":"run","wing":false,"frames":[1,5],"first":"attack","second":"attack2","label":"Mordida de dragão"},"w_cerberus":{"name":"Cérbero","move":"run","wing":false,"frames":[0,4],"first":"attack","second":null,"label":"Mordida tripla"},"w_demon":{"name":"Senhor do Abismo","move":"flying","wing":true,"frames":[2],"first":"attack","second":null,"label":"Chama do abismo"},"inf_condenado":{"name":"Condenado","move":"walk","wing":false,"frames":[3,7],"first":"attack","second":null,"avisa":true,"label":"Unhas da alma penada"},"inf_ardente":{"name":"Condenado em Chamas","move":"walk","wing":false,"frames":[3,7],"first":"attack","second":null,"avisa":true,"label":"Golpe em brasa"},"inf_diabrete":{"name":"Diabrete Rubro","move":"walk","wing":true,"frames":[1,5],"idle":[4],"first":"attack","second":"area","avisa":true,"label":"Cuspe de fogo"},"inf_cranio":{"name":"Crânio Ardente","move":"walk","wing":true,"frames":[1],"first":"attack","second":"area","avisa":true,"label":"Sopro entre os dentes"},"inf_olho":{"name":"Olho do Abismo","move":"walk","wing":true,"frames":[4],"first":"attack","second":"area","avisa":true,"label":"Raio do abismo"},"inf_anciao":{"name":"Ancião do Abismo","move":"walk","wing":false,"frames":[0,4],"first":"attack","second":"area","avisa":true,"label":"Magia sussurrada"},"w_rat":{"name":"Ratazana","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":null,"avisa":true,"label":"Mordida"},"w_rat_gigante":{"name":"Ratazana Gigante","move":"walk","wing":false,"frames":[0,3],"first":"attack","second":null,"avisa":true,"label":"Mordida funda"},"w_slime":{"name":"Slime","move":"walk","wing":false,"frames":[2,6],"first":"attack","second":null,"avisa":true,"label":"Tapa ácido"},"w_slime_azul":{"name":"Slime Azul","move":"walk","wing":false,"frames":[2,6],"first":"attack","second":null,"avisa":true,"label":"Tapa de bolha"}};
  const keys=['q','e','r','f'];
  // Tempo, arquivo, ganho, altura e origem no alvo. A mesma sequência serve à audição.
  const cues={
@@ -245,7 +265,7 @@ const combat=(()=>{
   dwarf:{q:[[.08,'viking-r',.56,.88],[.196,'rocha']],e:[[0,'avanco'],[.17,'escudo',.95,.84]],r:[[0,'granito']],f:[[.14,'pesado',.65],[.326,'ruptura']]}
  };
  const old=new Set(['aco','toque','arco','rocha','fogo','pesado','raio','garra','mordida']);
- const history={},lastAt={},activeSounds=new Set(),queue=[],seen=new WeakMap(),landed=new WeakSet();
+ const history={},lastAt={},activeSounds=new Set(),queue=[],seen=new WeakMap(),viu=new WeakMap(),landed=new WeakSet();
  let owner=null,cool={},epoch=0,previewID=0,poseCycle='',poseFrame=-1,sampleFrame=-1;
  stats.combate={};stats.asas=0;stats.criaturas={};
  // Variantes (Campos das Harpias, Coroa da Aurora) usam os sons do monstro original.
@@ -270,7 +290,8 @@ const combat=(()=>{
  function prefetch(id){
   if(prepared.has(id)||!ctx)return;
   prepared.add(id);
-  for(const k of ['movimento','ataque','dano','queda']){
+  const q=catalog[base(id)];
+  for(const k of ['movimento','ataque','dano','queda',q.avisa&&'alerta',q.second==='area'&&'ataque2'].filter(Boolean)){
    const name=mob(id,k);for(let j=1;j<=count(name);j++)decode(file(name,j))
   }
  }
@@ -359,7 +380,9 @@ const combat=(()=>{
    play(mob(id,'alerta'),m,.59,1,'aviso',1.35);
   if(id==='w_harpy'||id==='w_gryphon')enqueue(.055,mob(id,'movimento'),m,.94,1,'asa-'+id,ok);
   const lead=b.melee?(id==='w_golem'?.048:.088):.046;
-  enqueue(wind-lead,action(id,n),m,1,b.big?.9:1,'golpe-'+id,ok)
+  enqueue(wind-lead,action(id,n),m,1,b.big?.9:1,'golpe-'+id,ok);
+  // Golpe em área: o que cai no chão tem som próprio, no ponto marcado e na hora do dano.
+  if(b.big&&q.second==='area')enqueue(b.end-worldTime-.09,mob(id,'ataque2'),b.at,1,1,'area-'+id,()=>!m.dead&&!(m.stun>worldTime)&&!m.returning)
  }
  function impact(m,hero){
   if(!p||!m)return;
@@ -404,14 +427,15 @@ const combat=(()=>{
   const id=o.id,q=catalog[base(id)];
   if(!q||o.dead||o.passive||!playing()||Math.hypot(o.x-p.x,o.y-p.y)>9*32)return;
   prefetch(id);
+  // Quem tem `avisa` grita ao perceber o herói: uma vez por perseguição, um bicho de cada vez.
+  if(q.avisa&&o.aggro){if(worldTime-(viu.get(o)??-9)>6)play(mob(id,'alerta'),o,.85,1,'viu',1.1);viu.set(o,worldTime)}
   const token=key+':'+f;
   if(seen.get(o)===token)return;
   seen.set(o,token);
   if(['transition','special','appear','jump'].includes(key)&&f===0&&o.aggro)play(mob(id,'alerta'),o,.71,1,'alerta-'+id,1.2);
   if(!q.wing){if(o.step&&q.frames.includes(f)&&['run','walk','move','dash'].includes(key))stepMob(o);return}
   if(!['idle','walk','move','flying'].includes(key)||id==='w_demon'&&key!=='flying')return;
-  const down=id==='w_gargoyle'&&key==='idle'?1:q.frames[0];
-  if(f===down)play(mob(id,'movimento'),o,o.aggro?.94:.79,1,'asa-'+id,.32)
+  if((key==='idle'&&q.idle||q.frames).includes(f))play(mob(id,'movimento'),o,o.aggro?.94:.79,1,'asa-'+id,.32)
  }
  // A galeria e o painel usam as mesmas marcações dos ataques em combate.
  function restart(){
@@ -430,7 +454,7 @@ const combat=(()=>{
    if(key==='death'||key==='hurt'){if(at(0))demo(mob(id,key==='death'?'queda':'dano'));return}
    if(['special','jump','transition','appear'].includes(key)){if(at(0))demo(mob(id,'alerta'));return}
    if(['run','walk','move','flying','dash'].includes(key)||key==='idle'&&q.wing&&id!=='w_demon'){
-    const contacts=id==='w_gargoyle'&&key==='idle'?[1]:q.frames;
+    const contacts=key==='idle'&&q.idle||q.frames;
     if(contacts.some(i=>at(i%n)))demo(mob(id,'movimento'));return
    }
    if(key==='attack2'&&id==='w_cyclops'){
@@ -510,8 +534,42 @@ async function fireVolume(){
   else{g.gain.setTargetAtTime(gain*1.14,t,.12);if(st)st.pan.setTargetAtTime(dx/10,t,.1)}
  }
 }
+// Sons presos a um lugar nos mapas de lado: LateralCenas.CENAS[cena].vida.sons=[[tipo, x em px da faixa, raio em px, volume 0 a 1]]; na casa, faixa.sons.
+// Um laço por tipo: vários fogos perto somam num só, com o estéreo no meio deles. Tocam os quatro mais fortes.
+const lugar=new Map();
+function fontes(){
+ if(muted||onCover()||get('rp-lobby')?.hidden===false||typeof Lateral==='undefined'||typeof p==='undefined'||!p)return [];
+ const z=Frontier.huntAt(p);if(!z||!Lateral.de(z))return [];
+ const f=Lateral.faixa(z,p),v=LateralCenas.CENAS[f.cena]?.vida,x=p.x-f.x0*32,soma={};
+ for(const [tipo,sx,raio,vol=1] of f.sons||v?.sons||(v?.fogos||[]).map(q=>[/_queda$/.test(q[0])?'lavaqueda':'fogo',q[2],300,.8])){
+  const k=1-Math.abs(sx-x)/raio;if(!(k>0)||!window.RP_BANK['lugares/'+tipo+'.mp3'])continue;
+  const g=(vol*k*k*(3-2*k))**2,t=soma[tipo]??=[0,0];t[0]+=g;t[1]+=g*(sx-x)
+ }
+ return Object.entries(soma).map(([tipo,[g,s]])=>[tipo,Math.min(1,Math.sqrt(g)),s/g]).sort((a,b)=>b[1]-a[1]).slice(0,4)
+}
+function lugares(){
+ if(!ctx||document.hidden)return;
+ const t=ctx.currentTime,lista=fontes();
+ for(const [tipo,v] of lugar)if(!lista.some(q=>q[0]===tipo)){
+  lugar.delete(tipo);if(v.s){v.g.gain.setTargetAtTime(0,t,.16);v.s.stop(t+1.2)}
+ }
+ for(const [tipo,g,dx] of lista){
+  const v=lugar.get(tipo),id='lugares/'+tipo+'.mp3';
+  if(v?.s){v.g.gain.setTargetAtTime(g*1.1,t,.2);v.pan?.pan.setTargetAtTime(Math.max(-.8,Math.min(.8,dx/420)),t,.15)}
+  else if(!v){
+   const n={};lugar.set(tipo,n);
+   decode(id).then(b=>{
+    if(!b||lugar.get(tipo)!==n){if(!b)setTimeout(()=>lugar.get(tipo)===n&&lugar.delete(tipo),5000);return}
+    const s=ctx.createBufferSource(),e=ctx.createGain(),pan=ctx.createStereoPanner?.();
+    s.buffer=b;gira(s,id);e.gain.value=0;s.connect(e);if(pan){e.connect(pan);pan.connect(bus.amb)}else e.connect(bus.amb);
+    s.onended=()=>{s.disconnect();e.disconnect();pan?.disconnect()};
+    s.start(0,Math.random()*(b.duration-.5));Object.assign(n,{s,g:e,pan});lugares()
+   })
+  }
+ }
+}
 window.RPSom={step,awaken,stats,coin,raro,combat,scene:()=>tracks[key]?.[0],activate,
- state:()=>({versao:version,musica:tracks[active]?'musicas/'+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?'ambientes/'+tracks[active][0]+'.mp3':null,fogo:flameLoop?.g.gain.value||0,muted})};
+ state:()=>({versao:version,musica:tracks[active]?'musicas/'+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?fundo(tracks[active]):null,lugares:Object.fromEntries([...lugar].map(([k,v])=>[k,[v.g?.gain.value||0,v.pan?.pan.value||0]])),fogo:flameLoop?.g.gain.value||0,muted})};
 const ui=document.createElement('div');ui.id='ra';
 ui.innerHTML=`<button type="button" id="ra-button">♫ Som</button>
 <dialog id="ra-box" aria-label="Sons de Rupterya">
@@ -608,5 +666,5 @@ for(const k of ['pointerdown','keydown','touchend'])window.addEventListener(k,ac
 document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else ctx.resume().catch(()=>{})});
 window.addEventListener('rp-hunt-travel',event=>{if(!event.detail?.walking)fx('portal',.72);travelMusic();fireVolume()});
 const lobby=get('rp-lobby');if(lobby)new MutationObserver(()=>{combat.reset();follow()}).observe(lobby,{attributes:true,attributeFilter:['hidden']});
-setInterval(()=>{buttons();follow();fireVolume()},185);volume(false);buttons()
+setInterval(()=>{buttons();follow();fireVolume();lugares()},185);volume(false);buttons()
 })();

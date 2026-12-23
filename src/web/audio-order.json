@@ -545,5 +545,14 @@
   "bestiario/w_slime_azul/dano.mp3",
   "bestiario/w_slime_azul/queda.mp3",
   "bestiario/w_slime_azul/movimento-1.mp3",
-  "bestiario/w_slime_azul/movimento-2.mp3"
+  "bestiario/w_slime_azul/movimento-2.mp3",
+  "lugares/barco.mp3",
+  "lugares/dg.mp3",
+  "lugares/fogo.mp3",
+  "lugares/fonte.mp3",
+  "lugares/lava.mp3",
+  "lugares/lavaqueda.mp3",
+  "lugares/queda.mp3",
+  "lugares/rio.mp3",
+  "lugares/vento.mp3"
 ]
