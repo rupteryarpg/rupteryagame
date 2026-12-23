@@ -151,7 +151,7 @@ def dg_nerethis1():
     ga=cadeia(34,gaiola());g.pendura(ga,1172,-114,[0,ga.shape[0],3.0,4,0]);bal=cadeia(40,peca('ctBarrel')[:20]);
     for x,h in ((460,60),(640,44),(940,72),(1404,50),(1590,80),(1790,56)):k=corrente(h,COB,gancho=1 if h<70 else None);g.pendura(k,x,-116,[0,k.shape[0],2.8,4,0])
     barril=troca(peca('ctBarrel'),MAD,.05,1)[:22];c.op('b',1.6,4.2,.3,[['p',1,0,[[c.peca(barril),700,-40]]]],5,19.);c.op('b',1.2,3.7,.7,[['p',1,0,[[c.peca(peca('ctPlanks')[:12]),1210,-28]]]],7,23.)
-    c.op('h',c.FG) if c.FG else None;c.op('l',c.LZ+c.brilho+[[2150,66,80,'#1c6a78']]);c.nevoa(1.0,-34,46,'8ccfd4',.18,6,23);frente_comum(c);jamba(c,1511,FIM,tinge='3a9aa8')
+    c.op('h',c.FG) if c.FG else None;c.op('l',c.LZ+c.brilho+[[2150,66,80,'#1c6a78']]);c.nevoa(1.0,-22,40,'8ccfd4',.12,6,23);frente_comum(c);jamba(c,1511,FIM,tinge='3a9aa8')
     r=random.Random(5);c.op('g',[[x,-112,int(rio.yt[x-rio.xa])+r.randrange(12,34)] for x in range(210,1960,83)]+[[x,-112,r.randrange(20,150)] for x in range(80,2000,151)],'#a8e4e6',frente=True)
     c.solta('brasa',10,['bcf2e8','40a4ae','1f7c8a'],-90,120);c.solta('poeira',10,['93d2d2','bcf2e8'],-100,120);c.op('e','peixe',8,14,['#1a3c4a','#9adcd8','#dffff4'],0);c.op('e','bando',21,-88,'#04070c',11);c.op('e','olhos',17,'#7ff0dc',1172,-40,3.2)
     c.sons=[['rio',340,320,.5],['queda',792,190,.35],['rio',860,280,.45],['rio',1180,240,.4],['rio',1480,320,.5],['rio',1840,260,.45],['queda',2106,200,.45],['vento',60,420,.2]]
@@ -188,7 +188,7 @@ def dg_nerethis2():
     for x,h in ((560,64),(800,52),(930,88),(1240,34),(1400,40),(1500,70),(1590,58)):k=corrente(h,COB,gancho=1 if h<70 else None);g.pendura(k,x,-118,[0,k.shape[0],2.8,4,0])
     barril=troca(peca('ctBarrel'),MAD,.05,1)[:22];c.op('b',1.6,4.2,.3,[['p',1,0,[[c.peca(barril),520,-34]]]],5,19.)
     ff=fogo_fatuo();c.alma([(fantasma('0'),2,760,-22,60,6,27,'#3fc8c0',44),(fantasma('0'),2,980,-30,46,6,33,'#3fc8c0',44),(ff,2,1140,-26,40,6,22,'#4aa8e8',34),(ff,2,420,-24,40,5,25,'#4aa8e8',34),(fantasma('0'),2,1560,-24,36,5,29,'#3fc8c0',44)])
-    c.op('l',c.LZ+c.brilho+[[1233,-64,17,'#8ff4ff'],[1233,-64,8,'#e6fffa']]);c.nevoa(1.0,-34,50,'7fd0d8',.24,6,23);frente_comum(c);r=random.Random(5);c.op('g',[[x,-112,int(rio.yt[x-rio.xa])+r.randrange(12,40)] for x in range(230,1650,79)]+[[x,-112,r.randrange(20,150)] for x in range(80,2000,151)],'#a8e4e6',frente=True)
+    c.op('l',c.LZ+c.brilho+[[1233,-64,17,'#8ff4ff'],[1233,-64,8,'#e6fffa']]);c.nevoa(1.0,-20,42,'7fd0d8',.14,6,23);frente_comum(c);r=random.Random(5);c.op('g',[[x,-112,int(rio.yt[x-rio.xa])+r.randrange(12,40)] for x in range(230,1650,79)]+[[x,-112,r.randrange(20,150)] for x in range(80,2000,151)],'#a8e4e6',frente=True)
     c.nevoa(1.05,60,100,'5aa0ac',.08,-9,29,frente=True);c.solta('brasa',16,['bcf2e8','5fd8e0','1f7c8a'],-96,100);c.solta('poeira',10,['93d2d2','bcf2e8'],-100,120);c.op('e','peixe',7,16,['#1a3c4a','#9adcd8','#dffff4'],0)
     c.sons=[['rio',400,380,.45],['queda',1006,280,.5],['rio',860,320,.4],['rio',1330,380,.55],['queda',460,170,.3],['vento',70,420,.2]]
     return c

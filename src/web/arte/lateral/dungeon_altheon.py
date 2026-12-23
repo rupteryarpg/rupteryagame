@@ -102,6 +102,9 @@ def asa_ouro(f=1.5,seed=3):
     """asa dourada, feita da asa do anjo do templo"""
     a=peca('olWing');q=a[2:62,0:52].copy();q[52:,40:]=0;return amplia(maior(q),f,OURO,seed,detalhe=.12,suave=.5)
 def areia(h,seed,w=5):return queda(w,h,seed,pal('5a4a3a 7a664e 9a8464 baa480 d8c69c f0e2bc fff6dc'),8,topo=2,larga=1.3,fios=(1.4,16),espuma=.5)
+def so_cristal(k):
+    """o cristal do atlas sem a relva e a sombra do pé"""
+    a=peca('fly_Crystael%d'%k).copy();r,g,b=[a[...,i].astype(int) for i in range(3)];a[(b<r+22)|(b<80)|(g>b+16)]=0;return contorna(maior(a,1),'0c2c44')
 def lascas(c,L,cor_=CR):
     """pedaços de cristal que flutuam, cada um no seu compasso. L=[(x,y,peça,altura,período)]"""
     for i,(x,y,a,am,per) in enumerate(L):c.op('b',am,per,i*.37,[['p',1,0,[[c.peca(a,None,[a.shape[1]//2,a.shape[0]//2,int(max(a.shape)*.9),'#'+cor_]),int(x)-a.shape[1]//2,int(y)-a.shape[0]//2]]]])
@@ -146,7 +149,7 @@ def dg_altheon1():
     c.acaba();c.camada('feixe',feixes(1355,[(-130,-250,34,.80,260),(-86,-262,48,.70,285),(-24,-262,24,.62,275)],'fff2c0'),1,-HOR,0,.24,.4);c.camada('feixe2',feixes(1357,[(520,-60,40,.55,110),(652,-66,54,.55,120),(790,-60,38,.55,110)],'cfe8ff'),1,-HOR,0,.13,.5)
     q1=areia(116,1361);q2=areia(110,1363,4);c.quadros([(q1,8,1176,4,12),(q2,8,1508,4,12,3),(q2,8,1230,6,12,5)]);g=c.grupo()
     for x,y,s in ((400,-110,3),(1700,-112,5),(1896,-112,7)):e=estandarte(26,68,AZ[1:],s,OURO,2,OURO);g.pendura(e,x,y,[5,e.shape[0],2.2,3,6])
-    L1=[recorta(peca('fly_Crystael%d'%k)) for k in (4,3,7)];lascas(c,[(926,-54,L1[0],3,4.6),(956,-72,L1[1],4,5.8),(1566,-58,L1[2],3,5.2),(1540,-74,L1[1],4,6.4)])
+    L1=[so_cristal(k) for k in (4,3,8)];lascas(c,[(926,-54,L1[0],3,4.6),(956,-72,L1[1],4,5.8),(1566,-58,L1[2],3,5.2),(1540,-74,L1[1],4,6.4)])
     c.op('h',c.FG);c.op('l',c.LZ+c.brilho+[[2150,66,76,'#1c6a90']]);c.nevoa(1.0,-14,54,NEV,.13,6,23);frente_comum(c);jamba(c,1365,FIM,tinge='4a90c0')
     c.solta('poeira',34,['ffe2a0','fffbd8','bcf6fa'],-108,130);c.op('e','bando',27,-88,'#0a1024',10)
     c.sons=[['vento',60,440,.35],['fogo',470,110,.2],['fogo',866,110,.2],['vento',1300,600,.2]]
@@ -199,7 +202,7 @@ def dg_altheon2():
     encosta(c,-1,2371,FIM);encosta(c,1,2373,FIM);c.acaba();c.camada('raio',radiais(2375,1350,-58,46,240,22,'bcf6fa'),1,-HOR,0,.16,.6)
     c.quadros([(gema(),8,1350,0,7)]);g=c.grupo()
     for i,(Q,sd) in enumerate((([(70,136,8),(44,118,7),(36,92,5.5),(50,70,3.6),(60,62,1.6)],1),([(150,136,8),(176,118,7),(184,92,5.5),(170,70,3.6),(160,62,1.6)],2),([(110,138,7),(104,122,6),(108,106,4),(112,96,1.6)],3))):o=garra(Q,0,2381+i);ys=np.where(o.any((1,2)))[0];xs=np.where(o.any((0,2)))[0];g.poe(contorna(recorta(o),'1c0e08'),1350-110+(xs[0]+xs[-1])//2,9-(140-ys[-1]))
-    L1=[recorta(peca('fly_Crystael%d'%k)) for k in (4,3,7,8,9)];lascas(c,[(1284,-92,L1[0],4,4.6),(1418,-98,L1[4],5,5.6),(1438,-70,L1[1],3,4.1),(1262,-62,L1[3],4,6.1),(1300,-30,L1[2],3,5.0),(1406,-28,L1[4],3,5.3),(1230,-96,L1[2],5,6.8),(1470,-104,L1[2],5,7.2)])
+    L1=[so_cristal(k) for k in (4,3,3,8,9)];lascas(c,[(1284,-92,L1[0],4,4.6),(1418,-98,L1[4],5,5.6),(1438,-70,L1[1],3,4.1),(1262,-62,L1[3],4,6.1),(1300,-30,L1[2],3,5.0),(1406,-28,L1[4],3,5.3),(1230,-96,L1[2],5,6.8),(1470,-104,L1[2],5,7.2)])
     for x,y,s in ((530,-122,3),(748,-122,5),(1580,-116,7)):e=estandarte(28,72,AZ[1:],s,OURO,2,OURO);g.pendura(e,x,y,[5,e.shape[0],2.2,3,6])
     q1=areia(140,2391);q2=areia(126,2393,4);c.quadros([(q1,8,930,6,12),(q2,8,1096,4,12,3),(q2,8,476,2,12,5)]);c.op('h',c.FG);c.op('l',c.LZ+c.brilho);c.nevoa(1.0,-14,54,'8ad0e8',.15,6,23);frente_comum(c)
     c.solta('poeira',36,['bcf6fa','f4ffff','ffe2a0'],-108,130);c.solta('brasa',12,['f4ffff','78dcf0','1e80b8'],-100,30,frente=False)
