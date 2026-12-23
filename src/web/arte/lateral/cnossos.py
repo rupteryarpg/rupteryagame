@@ -104,7 +104,7 @@ def cnossos1():
     A=cresce(R('atena'),1.38,3)
     c.em(R('rochas'),-66,10);c.cipreste('cipreste_medio',-10,6);c.em(R('arco'),84,9);c.cipreste('cipreste_alto',186,6);c.em(R('blocos'),240,13);c.moita(214,13,3)
     # marco: a escadaria com o altar no alto e as duas Atenas gigantes
-    c.em(R('altar'),650,-34,0);c.em(fuste(.72,3),596,-32,0);c.em(fuste(.72,9,quebrada=12),706,-32,0);c.em(muro(66,38,131,topo=lambda u:.7+.3*u),562,8);c.em(muro(66,38,137,topo=lambda u:1-.35*u),738,8);c.em(hera(gasta(R('escadao'),7,(13,23)),9,q=.52,comp=(4,24)),650,16,0);c.em(cresce(R('blocos'),.62,3),690,2,0)
+    c.em(R('altar'),650,-34,0);c.em(fuste(.72,3),596,-32,0);c.em(fuste(.72,9,quebrada=12),706,-32,0);c.em(muro(66,38,131,topo=lambda u:.7+.3*u),562,8);c.em(muro(66,38,137,topo=lambda u:1-.35*u),738,8);c.em(hera(gasta(R('escadao'),7,(8,16)),9,q=.52,comp=(4,24)),650,16,0);c.em(cresce(R('blocos'),.62,3),690,2,0)
     c.em(A,474,16);c.em(vira(A),826,16);c.em(R('leao'),566,24);c.em(vira(R('leao')),734,24);c.cipreste('cipreste_medio',906,6);c.em(fuste(.8,5,quebrada=6),950,8);c.moita(610,20,5);c.moita(700,21,8);c.moita(420,13,11,r=11);c.moita(980,12,13)
     # marco: a cabeça colossal caída debaixo da oliveira
     c.oliveira('oliveira',1200,8);c.em(cresce(R('cabeca'),1.5,5),1292,18);c.em(R('filosofo'),1406,9);c.em(fuste(1.0,8,'coluna_alta'),1474,8);c.em(fuste(1.0,11,quebrada=22),1528,9);c.em(R('caida'),1588,15);c.moita(1236,18,15,r=11);c.moita(1352,18,17);c.moita(1500,12,19)
@@ -174,7 +174,9 @@ def portal_cego(k,tipo,seed):
     a=R(k).copy();h,w=a.shape[:2]
     if k=='arcao':m=(luma(a)<47)&(a[...,3]>0);l,n=nd.label(m);t=nd.sum(m,l,range(1,n+1));m=nd.binary_fill_holes(nd.binary_opening(l==int(np.argmax(t))+1,iterations=2));m&=np.arange(h)[:,None]<93
     else:m=nd.binary_fill_holes(nd.binary_closing(np.pad(a[...,3]>0,((0,1),(0,0)),constant_values=True),iterations=1))[:-1]&~(a[...,3]>0);m&=(np.arange(w)[None]>20)&(np.arange(w)[None]<w-22);m=nd.binary_dilation(m)&((a[...,3]==0)|(luma(a)<60));a[m,3]=255
-    return fecha_vao(a,m,tipo,seed)
+    a=fecha_vao(a,m,tipo,seed)
+    if k=='arcao':gasta_faixa(a,94,None,seed+3) # degrau pisado
+    return a
 def chifres(w,h,seed,p=CAPA,faixa_=0):
     """os chifres sagrados de Cnossos em pedra: um bloco com duas pontas curvas que abrem e voltam para dentro. faixa_: cinta de ouro no bloco"""
     o=vazio(w,h);b=max(6,int(h*.26));r0=w*.135
@@ -242,14 +244,16 @@ def cnossos3():
     c.camada('muros2',labirinto_longe(1408,104,47,'1a264c',.36,2,(38,82),7),.46,-88);c.quadros([(fg,6,x,y,10,x%5) for x,y in ((140,-34),(388,-48),(700,-30),(930,-52),(1210,-38))],.46,1408);g=c.grupo(.46,1408)
     for x,k in ((250,'cipreste'),(278,'cipreste_medio'),(560,'cipreste'),(1060,'cipreste_medio'),(1086,'cipreste'),(1340,'cipreste')):a=nevoa(luz_(R(k),(.36,.46,.62),(2,6,18),.7),'1a264c',.30);g.poe(a,x,10,raiz(a,2.0,3,11,.9,0))
     c.nevoa(.6,-42,42,'5474b4',.24,-5,35)
-    c.terra,T=ladrilho_palacio(LARG,CHAO+BARRA,311,[(P_LAJE1,.5),(P_CINZENTO,.5),(P_BARRO,.10)],AREIA1,MEANDRO_COR,fixa=((-140,60),(560,810),(1190,1466),(1780,1960)));assenta_mosaico(c,1328,96,mosaico(140,43,53),5);rachado(c.terra,T,315,170);corte(c.terra,170+BARRA,PAREDAO[:7],'1a1424',316)
+    c.terra,T=ladrilho_palacio(LARG,CHAO+BARRA,311,[(P_LAJE1,.5),(P_CINZENTO,.5),(P_BARRO,.10)],AREIA1,MEANDRO_COR,fixa=((-140,60),(560,810),(1190,1466),(1780,1960)));c.terra=pisado(c.terra,331,.35);assenta_mosaico(c,1328,96,mosaico(140,43,53),5);rachado(c.terra,T,315,170);corte(c.terra,170+BARRA,PAREDAO[:7],'1a1424',316)
     yb,cr=nossa_margem(c,[],3111,elevacoes=[(-90,60,-10),(120,60,-8),(368,84,-17),(690,200,-5),(1008,84,-17),(1328,200,-5),(1648,84,-17),(1900,120,-5)],limiar=-6,lasca=(TIJOLO,8,HERA[1:]))
     M=lambda L,h,s,f=None,**k:muro(L,h,s,topo=f,alt=(11,16),larg=(18,38),capeado=.8,queda_=.5,**k)
     c.cipreste('cipreste_medio',128,4);c.cipreste('cipreste',92,4);c.em(M(110,80,331,lambda u:min(1,.5+u*1.6)*(1-.78*max(0,u-.52)*2)),236,8,0);c.em(M(120,86,333,lambda u:1-.66*max(0,u-.45)*1.8),-88,8,0);c.em(chifres(44,28,13),216,-70,0);tocha(c,206,-34);tocha(c,-98,-36)
     # muralha 1: portais cegos e o machado duplo
     c.em(M(214,82,341,lambda u:.35+.65*min(1,u*3.2)),566,8,0);c.em(M(168,82,343,lambda u:1-.6*max(0,u-.68)*3),842,8,0);c.em(M(84,62,347),704,7,0);c.em(chifres(46,30,3),620,-71,0);c.em(portal_cego('arco',1,5),536,10);c.em(portal_cego('arco',2,7),856,10);c.em(labrys(),692,15,0,1);tocha(c,626,-34);tocha(c,758,-34)
     # marco: a porta de Astério, com os dois guardas de pedra
-    c.em(M(150,84,351,lambda u:.4+.6*min(1,u*2.4)),1160,8,0);c.em(M(150,84,353,lambda u:1-.62*max(0,u-.6)*2.5),1496,8,0);c.em(portal_cego('arcao',0,9),1328,12,0);G=de_pedra(monstro('w_minotaur'),f=1.42,dx=12);c.em(G,1210,17);c.em(vira(G),1446,17);c.em(chifres(54,34,5),1122,-73,0);c.em(chifres(54,34,7),1536,-73,0);tocha(c,1262,-38,1.1);tocha(c,1394,-38,1.1)
+    c.em(M(150,84,351,lambda u:.4+.6*min(1,u*2.4)),1160,8,0);c.em(M(150,84,353,lambda u:1-.62*max(0,u-.6)*2.5),1496,8,0);c.em(portal_cego('arcao',0,9),1328,12,0);
+    for x,h_,s in ((1300,30,3),(1312,46,5),(1322,24,7),(1346,38,9),(1357,26,11)):a=cipo(h_,s,HERA,.55);c.pendura(a,x,-78+abs(x-1328)//4,penduro(a,2.4,4,0)) # o mato já desce pela porta
+    G=de_pedra(monstro('w_minotaur'),f=1.42,dx=12);c.em(G,1210,17);c.em(vira(G),1446,17);c.em(chifres(54,34,5),1122,-73,0);c.em(chifres(54,34,7),1536,-73,0);tocha(c,1262,-38,1.1);tocha(c,1394,-38,1.1)
     # fim: os chifres sagrados e o muro que atravessa o caminho
     c.em(M(330,86,361,lambda u:.45+.55*min(1,u*3)),1890,8,0);c.em(chifres(118,84,11,CAPA[:7],1),1858,18);c.em(portal_cego('arco',1,13),2016,10);tocha(c,1768,-34,.8);tocha(c,1948,-36,.8);c.em(R('vasos'),1784,18);c.em(R('altar'),1858,24)
     for x,dy,k in ((452,13,3),(604,14,5),(790,14,7),(1092,13,9),(1290,16,11),(1372,16,13),(1580,13,15),(1730,13,17),(1960,15,19),(286,13,21),(170,13,23)):c.moita(x,dy,k)

@@ -130,7 +130,7 @@ def E_CH():
 RASA=pal('0c2628 17484a 2a736c 57ac94 b8f0d4')
 def chao_(c,seed,umido,buraco,pocas,tam):
     """calçamento pequeno e gasto: tijolo aparecendo nos buracos, água nas juntas e poças rasas"""
-    c.terra,_=paralelepipedo(LARG,CHAO+BARRA,seed,PD,TJ,LAMA,RASA,umido=umido,buraco=buraco,musgo=MUSGO,corte_=tam);pocas_rasas(c,pocas,RASA,seed+31);corte(c.terra,170+BARRA,TJ[:6],'060a0c',seed+27)
+    c.terra,_=paralelepipedo(LARG,CHAO+BARRA,seed,PD,TJ,LAMA,RASA,umido=umido,buraco=buraco,musgo=MUSGO,corte_=tam);c.terra=pisado(c.terra,seed+41,.58);pocas_rasas(c,pocas,RASA,seed+31);corte(c.terra,170+BARRA,TJ[:6],'060a0c',seed+27)
 def ralos(c,L):
     a=E_('ralo',1.7)
     for x,y in L:X=x-a.shape[1]//2+MARGEM;Y=y-a.shape[0]//2+BARRA;sombra(c.terra,x+MARGEM,y+BARRA,20,11,.6);cola(c.terra,a,X,Y)
@@ -189,7 +189,7 @@ def esgoto1():
     # luz de rua: o bueiro em cima da chegada e outros dois ao longo da galeria
     c.luz(30,-120,200,RUA,.75,1.1);c.luz(40,60,150,RUA,.50,.5);c.luz(700,70,130,RUA,.30,.5);c.luz(1470,70,130,RUA,.30,.5)
     for x,y in c.T_:tocha_(c,x,y)
-    desmoronado(c,-1,1631);passagem_g(c,1);c.acaba(76,64,teto=1.5)
+    desmoronado(c,-1,1631);passagem_g(c,1);c.acaba(72,44,teto=1.5)
     c.camada('feixe',feixes(1641,[(-70,-262,44,.36,350),(-20,-262,24,.36,330),(600,-262,26,.30,380),(1380,-262,28,.30,380)],RUA),1,-HOR,0,.13,.5);fim_de_cena(c,71)
     c.op('g',[[x,-88,int(rio.yt[x-rio.xa])+r.randrange(10,28)] for x in (96,520,600,740,800,1106,1240,1580,1900,2060)]+[[x,-112,r.randrange(20,150)] for x in range(80,2000,171)],'#a8ecc8',frente=True)
     c.solta('poeira',16,['cfeadc','ffd890'],-104,130);c.solta('brasa',8,['ffd35a','ff9a3a','8a3a1a'],-90,20,frente=False);c.op('e','olhos',9,'#ff5a3a',1158,-58,3.4);c.op('e','bando',17,-88,'#050a0a',11);c.op('e','peixe',9,12,['#1a4a44','#9adcb8','#eafff0'],0)
@@ -289,7 +289,7 @@ def esgoto2():
         c.quadros([(linha_dagua(112,81,falha=.2),2,690,-29,2.6),(linha_dagua(92,87,falha=.4),2,690,-25,1.9,1)]);cq=queda(13,20,2701,ESP_,8,topo=3,larga=1.3,fios=(2,16),espuma=.8);c.quadros([(cq,8,742,-82,12)])
     c.antes.append(roda);rio.queda(690,86,-28,.55);c.luz(690,-56,118,'ffdca8',.95,1.0);c.luz(690,40,150,RUA,.34,.5)
     for x,y in ((100,-66),(500,-66),(888,-66),(1130,-66),(1812,-66)):tocha_(c,x,y,.95)
-    desmoronado(c,1,2631);passagem_g(c,-1);c.acaba(76,64,teto=1.5);c.camada('feixe',feixes(2641,[(700,-262,40,.02,300),(662,-262,18,.02,290)],RUA),1,-HOR,0,.14,.5)
+    desmoronado(c,1,2631);passagem_g(c,-1);c.acaba(72,44,teto=1.5);c.camada('feixe',feixes(2641,[(700,-262,40,.02,300),(662,-262,18,.02,290)],RUA),1,-HOR,0,.14,.5)
     for A,l1,l2 in c.SL:c.mapas.append(A);c.op('a',len(c.mapas)-1);c.LZ+=[l1,l2]
     V=valvula();c.quadros([(V,6,560,-88,3),(V,6,836,-88,3,2),(V,6,1900,-88,3,4),(V,6,190,-76,2)]);
     for x in (560,836,1900):c.LZ.append([x,-104,26,'#4ae0b0'])

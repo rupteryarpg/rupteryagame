@@ -33,10 +33,14 @@ def arcada(c,x0,n,seed,vao=66,pe=22,mola=-44,alto=-104,cai=(),pano=None):
     for i in range(n+1): # imposta: o friso do pé do arco
         a=20+i*(vao+pe)-3;b=a+pe+6;z=M&(xx>=a)&(xx<b)&(Y>=mola-1)&(Y<mola+6);t=.80-.09*(Y-mola)+(ruido(W,H,9,4,seed+i+40)-.5)*.3;o[z]=tinta(np.clip(t,.05,.99),CAPA,.12)[z];z2=(xx>=a)&(xx<b)&(Y>=mola-1)&(Y<mola+6)&V&((xx<a+3)|(xx>=b-3));o[z2]=tinta(np.clip(t-.1,.05,.99),CAPA,.12)[z2]
     z=M&(Y<alto+15)&(Y>=alto+9);den=((xx.astype(int)//5)%2==0);o[z&den,:3]=CAPA[5];o[z&~den,:3]=CAPA[1];z=M&(Y<alto+9);t=.86-.05*(Y-alto)+(ruido(W,H,14,4,seed+60)-.5)*.3;o[z]=tinta(np.clip(t,.05,.99),CAPA[1:],.12)[z]
-    b=M&nd.binary_dilation((~m)&(Y<-20),iterations=2);o[b]=tinta(.62+.36*ruido(W,H,5,4,seed+61),CAPA[2:],.2)[b];k=1-.20*np.clip((X-(X//(vao+pe))*(vao+pe)-pe*.55)/pe,0,1)*(X%(vao+pe)<pe);o[M,:3]=(o[M,:3]*k[M][:,None]).astype(np.uint8);trinca(o,seed+63,CAPA,int(n*2.2),comp=(12,40));o=contorna(o,'3a2e30');hera(o,seed+65,HERA,.60,(4,34),cheia=.9);return o,x0-20-1,[x0+cx for cx,_ in F],[x0+pe/2+i*(vao+pe) for i in range(n+1)]
+    b=M&nd.binary_dilation((~m)&(Y<-20),iterations=2);o[b]=tinta(.62+.36*ruido(W,H,5,4,seed+61),CAPA[2:],.2)[b];k=1-.20*np.clip((X-(X//(vao+pe))*(vao+pe)-pe*.55)/pe,0,1)*(X%(vao+pe)<pe);o[M,:3]=(o[M,:3]*k[M][:,None]).astype(np.uint8);trinca(o,seed+63,CAPA,int(n*2.2),comp=(12,40));q=vao+pe;o=gasta(tambores(o,seed+71,H+mola+7,H,[(20+i*q-6,20+i*q+pe+6) for i in range(n+1)],(9,18)),seed+73,(9,21));o=contorna(o,'3a2e30');hera(o,seed+65,HERA,.60,(4,34),cheia=.9);return o,x0-20-1,[x0+cx for cx,_ in F],[x0+pe/2+i*(vao+pe) for i in range(n+1)]
 def poe_arcada(c,x0,n,seed,**k):
     a,x,V,P=arcada(c,x0,n,seed,**k);h,w=a.shape[:2];c.em(a,x+w//2,1+0*h);return V,P
-def bandeira(c,x,y,h,seed,p,signo,g=None,w=26):e=estandarte(w,h,p,seed,OU_,signo,MASTRO);(g or c.gb).pendura(c.luz(e),x,y,[4,e.shape[0],2.8,4,5])
+def bandeira(c,x,y,h,seed,p,signo,g=None,w=26):
+    """estandarte com o pano ondulado: a beira faz curva, não régua"""
+    e=np.pad(estandarte(w,h,p,seed,OU_,signo,MASTRO),((0,0),(3,3),(0,0)));q=e.copy()
+    for j in range(6,e.shape[0]):e[j]=np.roll(q[j],int(round((1.1+1.1*min(1,j/h))*math.sin(j/5.6+seed))),0)
+    (g or c.gb).pendura(c.luz(e),x,y,[4,e.shape[0],2.8,4,5])
 def lancas(n=5,seed=3):
     """cavalete de lanças com dois escudos encostados"""
     w,h=66,74;o=vazio(w,h);r=random.Random(seed);M_=MASTRO
@@ -191,7 +195,7 @@ def atrio2():
     fio=poe_fonte(c,640,15);c.LZ.append([640,-85,30,'#fff0a0'])
     c.em(R('atena'),470,12);c.em(vira(R('atena')),808,12);c.cipreste('cipreste_medio',440,6);c.cipreste('cipreste_medio',842,6)
     # marco: a escadaria larga com a colunata no alto
-    e=vazio(LARG,ALT);escada_frente(e,1344,10,-46,122,88,8,MARM,75,1.,.86,.55,1.2);es=hera(gasta(recorta(e),77,(12,23)),79,RELVA[1:],.50,(4,30),cheia=.7)
+    e=vazio(LARG,ALT);escada_frente(e,1344,10,-46,122,88,8,MARM,75,1.,.86,.55,1.2);es=hera(ferida(gasta(recorta(e),77,(7,17)),78,9,MARM[2:],(4,9)),79,RELVA[1:],.50,(4,30),cheia=.8)
     for x,sd,q in ((1206,81,0),(1246,83,0),(1442,85,0),(1482,87,16)):c.em(fuste(.90,sd,quebrada=q),x,-40,0)
     c.em(muro(120,46,541,topo=lambda u:.62+.38*min(1,u*2),p=MARM[:7],capa=MARM,verde=RELVA[1:],alt=(12,16),larg=(20,40)),1200,8);c.em(muro(120,46,543,topo=lambda u:1-.36*max(0,u-.5)*2,p=MARM[:7],capa=MARM,verde=RELVA[1:],alt=(12,16),larg=(20,40)),1488,8);c.em(es,1344,12,0,1);c.em(cresce(R('blocos'),.7,3),1420,-6,0);c.em(cresce(R('toco2'),.7,5),1282,-18,0);c.em(R('leao'),1206,18);c.em(vira(R('leao')),1482,18)
     for x,dy,sd,co_ in ((1262,-42,3,0),(1426,-42,5,1),(1160,14,7,1),(1530,14,9,0),(560,18,11,1),(720,18,13,0),(210,14,15,1),(1840,14,17,0),(900,13,19,0)):
