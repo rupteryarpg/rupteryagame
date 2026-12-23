@@ -215,13 +215,13 @@ const stars=(()=>{
    root.append(group)
    const key=selected,i=book.get(s.equipment[key]),cur=passive(i)
    const title=el('div','st-title')
-   title.append(el('small','',slots[key]+(i.echoOf?(awake(i)?' · Eco desperto · 100%':' · Eco · 25%'):'')),el('strong','',i.name),el('small','',statsLabel(i)))
+   title.append(el('small','',slots[key]+(i.echoOf?(awake(i)?' · Eco desperto · 100%':' · Eco · 25%'):'')),el('strong','',i.name),fichaChips(i))
    root.append(title)
    if(i.echoOf){
      const box=el('div','st-boost'),line=el('strong'),btn=button(awake(i)?'Desperto':'Despertar Eco',()=>use('awaken',key,i.id))
      line.id='kt-st-clock';btn.id='kt-st-awaken'
      box.append(btn,line,el('small','','1 peça por personagem a cada 24 h. Poder de 100% por 1 h, mesmo com o jogo fechado. Sem custo.'))
-     if(!awake(i))box.append(el('small','','Com 100% · '+statsLabel(book.get(i.echoOf))))
+     if(!awake(i))box.append(el('small','','Com 100%:'),fichaChips(book.get(i.echoOf)))
      root.append(box)
    }
    root.append(el('h4','',cur?'Trocar passiva':'Escolha uma passiva'))

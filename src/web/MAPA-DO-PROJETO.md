@@ -18,6 +18,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Menu DEV (F4), monstros e criação de itens | [dev-menu.js](dev-menu.js) → `spawn`, `spot`, `hit`, `hook`. [armory.js](armory.js) → `criarItem` | [world-online.js](world-online.js) → `user`, `state` (ignora `cfg.dev`), [dev-item.sql](servidor/dev-item.sql) → `dev_item` |
 | Criatura ou boss | [game.js](game.js) → `MOB_TYPES`, `RPBestiary`, `syncMaps` | [arts.js](arts.js) → `tune`, `npc` |
 | Itens, equipamento, loot ou mochila | [armory.js](armory.js) → `entries`, `starting`, `slots` | [rpg-system.js](rpg-system.js) → `equip`, `drop`, [inventory.js](inventory.js) |
+| Ficha do item (dica do mouse, painel do toque, etiquetas das listas) | [ficha.js](ficha.js) → `linhasItem`, `fichaDica`, `fichaSecoes`, `fichaChips`; [ficha.css](ficha.css) | [armory.js](armory.js) → `tooltip`, `describe`, `drawDetail`; ícones em [arte/ui/atributos.py](arte/ui/atributos.py) → `arte/entrada/atributos.webp` |
 | Personagem em repouso e Poder no inventário | [inventario.js](inventario.js) → `animarHeroi`, `atualizarPoder` | [armory.js](armory.js) → `drawPaper`, `meuPoder`, [armory.css](armory.css) |
 | Conferir o visual no computador e no celular | [Capturas locais](servidor/teste/referencias.cjs) | [Padrão e instruções](../../docs/PADRAO-RUPTERYA.md#comparacao), [testes da interface](test-entrada.cjs) |
 | Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [pvfx-fx.js](pvfx-fx.js), [class-fx.js](class-fx.js), [vfx-poly.js](vfx-poly.js) |

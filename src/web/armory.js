@@ -391,17 +391,25 @@ function widget(id,name,options={}){
  }
  return w
 }
-function tooltip(e,title,line,hint){
- tip.replaceChildren(el('b','',title),el('span','',line||''),el('small','',hint||''));tip.hidden=false;
- const b=e.getBoundingClientRect();
- tip.style.left=bound(b.right+235<innerWidth?b.right+5:b.left-232,5,innerWidth-235)+'px';
- tip.style.top=bound(b.top,6,innerHeight-tip.offsetHeight-7)+'px'
+// Com o item (i), a dica é a ficha desenhada (ficha.js); sem ele, título e texto. A frase inteira fica para o leitor de tela.
+function tooltip(e,title,line,hint,i,op){
+ tip.classList.toggle('fi-caixa',!!i);
+ if(i)tip.replaceChildren(fichaDica(i,{...(typeof op==='function'?op():op),hint}));
+ else tip.replaceChildren(el('b','',title),el('span','',line||''),el('small','',hint||''));
+ tip.hidden=false;
+ const b=e.getBoundingClientRect(),w=tip.offsetWidth+8,j=i&&e.closest('.rw-window,#kt-gear,#kt-catalog')?.getBoundingClientRect();
+ // A ficha fica fora da janela, sem tapar os itens; sem espaço dos lados, encosta na casa.
+ const x=j&&j.left>w?j.left-w:j&&innerWidth-j.right>w?j.right+8:b.right+w<innerWidth?b.right+6:b.left-w+2;
+ tip.style.left=bound(x,5,innerWidth-w)+'px';
+ tip.style.top=bound(b.top-(i?20:0),6,innerHeight-tip.offsetHeight-7)+'px'
 }
-function describe(b,title,line,hint){
+function describe(b,title,line,hint,i,op){
  b.setAttribute('aria-label',[title,line,hint].filter(Boolean).join(' · '));
- b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!dragging)tooltip(b,title,line,hint)};
- b.onpointerleave=b.onblur=()=>{tip.hidden=true};b.onfocus=()=>{if(b.matches(':focus-visible'))tooltip(b,title,line,hint)}
+ b.onpointerenter=e=>{if(e.pointerType==='mouse'&&!dragging)tooltip(b,title,line,hint,i,op)};
+ b.onpointerleave=b.onblur=()=>{tip.hidden=true};b.onfocus=()=>{if(b.matches(':focus-visible'))tooltip(b,title,line,hint,i,op)}
 }
+// Lugar que a peça da mochila ocuparia: o segundo anel, se estiver livre; senão o dela.
+const lugarDe=(i,eq)=>i.slot==='ring'&&ring2Live&&eq.ring&&!eq.ring2?'ring2':i.slot;
 const bars=[['vida','.rp-player','Vida e mana'],['skills','.rp-hud-acoes, #skills','Habilidades'],['acoes','.coins','Ações'],['vitals','#rp-landscape-vitals','Vida e mana']];
 function applyBars(){
  for(const [key,selector] of bars){
@@ -575,7 +583,7 @@ function makeCell({id:key,n,uid},s){
  if(container)b.dataset.container=uid;
  b.append(frame(i));if(container)b.append(el('small','rw-nest',String(bins.filter(t=>isBag(book.get(t.id))).findIndex(t=>t.uid===uid)+2)+'▾'));
  if(i.slot&&(why||old))b.append(el('small','rw-lock','!'));
- describe(b,i.name,itemInfo(i),container?'Abrir mochila · Arraste para o espaço para equipar':old?'Este tipo de peça saiu dos equipamentos':i.slot?why||'Toque para ver · Toque duplo para equipar':'Arraste para outra mochila');
+ describe(b,i.name,itemInfo(i),container?'Abrir mochila · Arraste para o espaço para equipar':old?'Este tipo de peça saiu dos equipamentos':i.slot?why||'Toque para ver · Toque duplo para equipar':'Arraste para outra mochila',i,()=>{const s=raw();return {troca:s&&i.slot&&!isBag(i)&&!old&&!why?lugarDe(i,s.equipment||{}):''}});
  if(picked?.uid===uid)b.classList.add('rw-picked');
  cellEvents(b,{uid,item:i});return b
 }
@@ -938,6 +946,7 @@ const statNames={atk:'Ataque',def:'Defesa',mdef:'Def. mágica',hp:'Vida',mp:'Man
 let picked=null;
 function pick(v){picked=v;const s=raw();if(s)drawDetail(s)}
 // @include poder.js
+// @include ficha.js
 const curto=n=>n>=1e6?(n/1e6).toFixed(2).replace('.',',')+'M':fmt(n);
 // Boneco de outro jogador (dois cliques nele): o mesmo desenho do equipamento, com nível e poder. Só para ver.
 function boneco(eq,{marcas={},joias={},nivel=1,poder=0}={}){
@@ -981,7 +990,7 @@ function drawPaper(s){
    if(i){b.classList.add('rw-full');b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');cellEvents(b,{slot:k,item:i});b.ondblclick=()=>act('remove',k)}
    if(picked?.slot===k)b.classList.add('rw-picked');
    b.append(el('span','rw-caption',slotName(k,i)));
-   describe(b,i?i.name:slotName(k,i),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k,i).toLowerCase());
+   describe(b,i?i.name:slotName(k,i),i?itemInfo(i):locked?'Em breve':'Espaço livre',locked?'Chega com a atualização do servidor':i?'Toque para ver · Toque duplo para retirar':'Escolher '+slotName(k,i).toLowerCase(),i);
    box.append(b)
  }
  const ator=el('div','rw-actor'),heroi=anterior||el('canvas','rw-avatar'),placa=button('Poder ',abrirAtributos,'kt-cell');
@@ -998,7 +1007,7 @@ function drawPaper(s){
   for(const k of old){
    const i=book.get(eq[k]),c=button('',()=>act('remove',k),'rw-cell');
    c.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');c.append(frame(i));
-   describe(c,i.name,(label[k]||slots[k])+' · '+itemInfo(i),'Toque para guardar na mochila');row.append(c)
+   describe(c,i.name,(label[k]||slots[k])+' · '+itemInfo(i),'Toque para guardar na mochila',i);row.append(c)
   }
   row.append(button('Guardar todas',async()=>{for(const k of old)if(raw()?.equipment[k])await act('remove',k)}));
   shelf.append(row)
@@ -1028,26 +1037,14 @@ function drawDetail(s){
  if(i.hands===2)legenda.append(' · 2 mãos');
  if(i.slot&&!isBag(i))legenda.append(' · '+tags(i).text);
  copy.append(legenda);
- const target=!picked.slot&&i.slot==='ring'&&ring2Live&&eq.ring&&!eq.ring2?'ring2':i.slot;
+ const target=picked.slot?i.slot:lugarDe(i,eq);
  const worn=!picked.slot&&i.slot&&!isBag(i)?book.get(eq[target]):null;
  const why=!picked.slot&&i.slot?reason(i,p.id,p.level,eq):'';
  if(i.slot&&!isBag(i)&&!retired.has(i.slot)){
-  // Cada linha ligada a um tipo de dano vem na cor dele (físico branco, mágico roxo, fogo laranja, sagrado dourado, veneno verde…).
-  const a=stars.effective(i).stats||{},partes=[],C=window.RPCombate,tinta=(t,k)=>k&&C?C.tinta(t,k):document.createTextNode(t)
-  const cor={def:'physical',mdef:'magic',fisico:'physical'}
-  if(a.kind)partes.push(tinta('Tipo '+(C?C.nome(a.kind):a.kind).toLowerCase(),a.kind))
-  for(const [k,nome] of Object.entries(statNames))if(a[k])partes.push(tinta(nome+' '+(a[k]>0?'+':'')+atributo(k,a[k]),cor[k]))
-  if(a.fisico)partes.push(tinta('Dano físico +'+a.fisico+'%','physical'))
-  if(a.roubo)partes.push(tinta('Roubo de vida +'+a.roubo+'%'))
-  for(const [k,nome] of [['bonus','Dano'],['elements','Golpe como'],['resist','Resist.']])
-   for(const [tipo,v] of Object.entries(a[k]||{}))partes.push(tinta(nome+' '+((C?C.nome(tipo):rupteryaRPG.labels[tipo])||tipo).toLowerCase()+' '+sinal(v)+(k==='bonus'?'':'%'),tipo))
-  const base=el('small','rw-base');partes.forEach((x,n)=>{if(n)base.append(' · ');base.append(x)});copy.append(base)
-  if(i.afixos){const f=i.afixosFracao||1,lin=RPAfixos.linhas(Object.fromEntries(Object.entries(i.afixos).map(([k,v])=>[k,typeof v==='number'?+(v*f).toFixed(2):Object.fromEntries(Object.entries(v).map(([e,n])=>[e,+(n*f).toFixed(2)]))])))
-   const af=el('small','rw-afixos');af.append('Afixos de '+rarities[rank].name.toLowerCase()+': ');lin.forEach(([t,k],n)=>{if(n)af.append(' · ');af.append(tinta(t,k))});copy.append(af)}
+  copy.append(fichaSecoes(i));
   if(worn)copy.append(el('small','rw-vs','No lugar de '+worn.name))
   if(!why)comparar(copy,s,i,picked.slot||target,!!picked.slot)
- }else copy.append(el('small','',statsLabel(i)));
- if(RPJoias.tem(i))copy.append(el('small','rw-who','Jóias: '+RPJoias.texto(i)));
+ }else copy.append(isBag(i)?fichaSecoes(i):fichaUso(i));
  if(i.slot&&retired.has(i.slot))copy.append(el('small','rw-why','Este tipo de peça saiu dos equipamentos.'));
  else if(why)copy.append(el('small','rw-why',why));
  const acts=el('div','rw-acts');
@@ -1126,7 +1123,7 @@ function drawList(reset=false){
     copy.lastElementChild.append(badge);
     row.dataset.families=info.groups.join(' ')
    }
-   if(!setPage)copy.append(el('div','kt-desc',statsLabel(i)));
+   if(!setPage)copy.append(i.slot&&!isBag(i)?fichaChips(i):el('div','kt-desc',statsLabel(i)));
    if(why&&view!=='worn'&&(i.slot||i.pieces))copy.append(el('small','kt-why',why));
    if(up){
     copy.append(el('small','kt-can',worn?'No lugar de '+worn.name:'Espaço livre'))
