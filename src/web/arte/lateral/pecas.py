@@ -59,8 +59,21 @@ _R=dict(
 _G={}
 def R(k):
     """peça das ruínas pelo nome, cópia nova"""
-    if k not in _G:_G[k]=_R[k]()
+    if k not in _G:
+        a=_R[k]()
+        for y0,y1 in GASTO.get(k,()):gasta_faixa(a,y0,y1,len(k)*7+abs(y0))
+        _G[k]=a
     return _G[k].copy()
+GASTO={'atena':((-15,None),),'leao':((-22,None),),'altar':((0,15),(-10,None)),'filosofo':((-12,None),)} # pedestais: a quina que as mãos e a chuva comeram
+def gasta_faixa(a,y0,y1,seed,passo=(6,14)):
+    """como gasta(), só numa faixa de linhas da peça e sem abrir buraco nela"""
+    s=a[y0:y1];o=s.copy();r=random.Random(seed);x=d=0
+    while x<a.shape[1]:
+        l=r.randrange(*passo);d=r.choice([q for q in (-1,0,1) if q!=d]);q=s[:,x:x+l]
+        if d>0:o[1:,x:x+l]=q[:-1]
+        elif d<0:o[:-1,x:x+l]=q[1:]
+        x+=l
+    a[y0:y1]=o;return a
 # ---------- luz e tamanho ----------
 def beirada(a,cor_='2a2028',T=78):
     """fecha com 1 px escuro só onde a beira da peça ficou clara"""
@@ -201,12 +214,17 @@ def quebra_topo(a,seed,y,lado=1,claro=None,inc=.8):
     """parte a peça na diagonal a partir da linha y, com a fratura clara"""
     h,w=a.shape[:2];xx=np.arange(w);l=(a[...,3]>0).any(0).nonzero()[0];u=(xx-l.min())/max(1,l.max()-l.min());c=y+(u if lado>0 else 1-u)*inc*w*.6+(ruido(w,2,4,2,seed)[0]-.5)*7;yy=np.arange(h)[:,None];o=a.copy();o[yy<c]=0;m=o[...,3]>0;b=m&(~np.roll(m,1,0)|~np.roll(m,2,0)|~np.roll(m,3,0));b[0]=False;t=.75+.3*(ruido(w,h,4,3,seed+1)-.5);q=tinta(np.clip(t,0,.99),CAPA[3:] if claro is None else claro,.2);o[b]=q[b];return contorna(maior(o,1),'2a2028')
 def gasta(a,seed,passo=(7,21),forca=1):
-    """degrau e quina pisados por séculos: cada trecho curto da peça sobe ou desce 1 px, e a linha comprida deixa de existir"""
-    h,w=a.shape[:2];o=a.copy();r=random.Random(seed);x=0
+    """degrau e quina pisados por séculos: cada trecho curto da peça sobe ou desce 1 px, sempre diferente do vizinho, e a linha comprida deixa de existir"""
+    h,w=a.shape[:2];o=a.copy();r=random.Random(seed);x=0;d=0
     while x<w:
-        l=r.randrange(*passo);d=r.choice((-1,0,0,1))*forca
-        if d:o[:,x:x+l]=np.roll(a[:,x:x+l],d,0);o[(0 if d>0 else h-1),x:x+l]=0
+        l=r.randrange(*passo);d=r.choice([q for q in (-1,0,1) if q!=d])
+        if d:o[:,x:x+l]=np.roll(a[:,x:x+l],d*forca,0);o[(0 if d>0 else h-1),x:x+l]=0
         x+=l
+    return o
+def tambores(a,seed,y0=0,y1=None,fatias=None,passo=(8,17)):
+    """pedras empilhadas que saíram do prumo: cada tambor de coluna, ou fiada de pilar, vai 1 px para um lado, diferente do de baixo. fatias=[(x0,x1)]"""
+    o=a.copy();y1=a.shape[0] if y1 is None else y1
+    for i,(x0,x1) in enumerate(fatias or [(0,a.shape[1])]):s=a[y0:y1,x0:x1];o[y0:y1,x0:x1]=gasta(s.transpose(1,0,2),seed+i*7,passo).transpose(1,0,2)
     return o
 def ferida(a,seed,n,p=None,raio=(4,11)):
     """lascas grandes arrancadas da beira de cima e das quinas"""
@@ -222,6 +240,7 @@ def fuste(alt=1.0,seed=1,tipo='coluna',quebrada=0,trinca_=2,verde=.62,inclina=0,
         m=a[y0:y1];a=np.concatenate([a[:y0]]+[m]*(n//len(m))+[m[:n%len(m)]]+[a[y0:]],0)
     if seed%2 and tipo=='coluna_alta':a=vira(a)
     H,W=a.shape[:2];t=(fbm(W,H,14,24,seed,3)-.5)*.5;k=1+np.floor((t+(bay(H,W)-.5)*.05)*9)/9;v=a[...,3]>0;a[v,:3]=np.clip(a[v,:3]*k[v][:,None],0,255).astype(np.uint8);trinca(a,seed+3,CAPA,trinca_,comp=(12,34))
+    a=tambores(np.pad(a,((0,0),(1,1),(0,0))),seed+9,15,a.shape[0]-13,None,(12,23))
     if quebrada:a=quebra_topo(a,seed+5,quebrada,1 if seed%2 else -1)
     if verde:hera(a,seed+7,HERA,verde,(3,18))
     if inclina:a=deita(a,inclina)
@@ -330,19 +349,19 @@ def assenta_mosaico(c,x,y,a,seed=3,f=.86):
     h,w=a.shape[:2];X=x-w//2+MARGEM;Y=y-h//2+BARRA;s=c.terra[Y:Y+h,X:X+w];m=a[...,3]>0;d=nd.binary_dilation(m)&~m;s[d,:3]=(s[d,:3]*.70).astype(np.uint8);v=nd.median_filter((fbm(w,h,11,6,seed,2)>.5+(f-1)*-.0-.5*f+.12).astype(np.uint8),3)>0;z=m&v;s[z,:3]=(a[z,:3]*.92+s[z,:3]*.08).astype(np.uint8)
 def templo_partido(porta_=None,ferro='5a3a1e 8a5a2a c08a3c e8b850 fff0a8',corta=((92,106),(153,161))):
     """o templo grande do mapa antigo: porta fechada, frontão rachado de alto a baixo, com o lado direito cedendo, e um pedaço que caiu"""
-    a=R('templo');h,w=a.shape[:2];m=np.zeros((h,w),bool);m[81:144,67:110]=True;a=porta(a,m,pal('1e1a1a 332a26 4c4034 655640 80704e 9c8c64') if porta_ is None else porta_,pal(ferro),7);W=w+8;H=h+8;o=vazio(W,H);cola(o,a,2,6);yy,xx=np.mgrid[0:H,0:W].astype(float)
+    a=R('templo');h,w=a.shape[:2];a[74:148]=tambores(a[74:148],31,0,74,[(8,66),(111,w-8)],(9,17));m=np.zeros((h,w),bool);m[81:144,67:110]=True;a=porta(a,m,pal('1e1a1a 332a26 4c4034 655640 80704e 9c8c64') if porta_ is None else porta_,pal(ferro),7);W=w+8;H=h+8;o=vazio(W,H);cola(o,a,2,6);yy,xx=np.mgrid[0:H,0:W].astype(float)
     P=[(118,0),(112,14),(121,24),(110,38),(119,50),(108,62),(114,80)];ys=np.arange(H);cx=np.interp(ys,[q[1] for q in P],[q[0] for q in P])+(ruido(W,H,2,3,5)[:,0]-.5)*3;D=(xx>cx[:,None])&(yy<78);q=o.copy();q[~D]=0;vao_=D&(o[...,3]>0)&(xx<cx[:,None]+6);o[D]=0;t=vazio(W,H);cola(t,q,3,5);o[vao_,:3]=pal('1c1418')[0];o[vao_,3]=255;cola(o,t,0,0)
     can=(xx-160)-(yy-54)*.7+(ruido(W,H,9,9,7)-.5)*14>0;z=can&(yy<64)&(xx>146);cai=o.copy();cai[~z]=0;o[z]=0;b=(o[...,3]>0)&nd.binary_dilation(z,iterations=2);o[b]=tinta(.6+.35*ruido(W,H,4,3,9),CAPA[2:],.2)[b]
     m=o[...,3]>0;e=nd.binary_dilation(vao_&(o[...,:3].sum(-1)<90),iterations=1)&m&(o[...,:3].sum(-1)>=90)&(xx<cx[:,None]+4);o[e,:3]=np.clip(o[e,:3]*1.15+14,0,255).astype(np.uint8);trinca(o,11,CAPA,9,comp=(14,44))
     for y0,y1 in sorted(corta,reverse=True):o=encurta(o,y0+6,y1+6)
-    return recorta(o),recorta(cai)
+    o=hera(gasta(o,33,(8,19)),35,HERA,.58,(4,26));return recorta(o),recorta(cai)
 def monstro(chave,quadro=0,anim='idle'):
     """figura de um monstro do jogo (sprites-packs.js), para virar estátua"""
     import base64,io
     t=open(WEB+'/sprites-packs.js',encoding='utf8').read();i=t.index('"%s":{'%chave);j=t.index('"%s":{"n"'%anim,i);n=int(re.match(r'"%s":\{"n":(\d+)'%anim,t[j:]).group(1));m=re.compile(r'data:image/\w+;base64,([A-Za-z0-9+/=]+)').search(t,j);a=np.array(Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert('RGBA'));w=a.shape[1]//n;a=a[:,quadro*w:(quadro+1)*w].copy();a[...,3]=np.where(a[...,3]>140,255,0);return recorta(a)
 def de_pedra(a,p=CAPA,f=1.5,seed=3,musgo=HERA,chao_=(88,17),dx=0):
     """vira estátua: perde a cor, ganha a pedra, cresce e sobe num pedestal com musgo"""
-    b=troca(a,p,.02,1);b=cresce(b,f,seed,9,.05,'241c22');trinca(b,seed+1,p,5,comp=(8,26));w,h=chao_;W=max(w+4,b.shape[1])+2*abs(dx);o=vazio(W,b.shape[0]+h-3);yy,xx=np.mgrid[0:h,0:w].astype(float);t=.60-.16*yy/h-.16*(xx/w)+(fbm(w,h,16,7,seed+2,3)-.5)*.5;t=np.where((yy<2)|((yy>=5)&(yy<6)),t+.24,t);t=np.where((yy==4)|(yy>h-3),t-.30,t);q=vazio(w,h);q[:]=tinta(np.clip(t,.03,.99),p,.15);q[5:h-3,[0,1,-1,-2]]=0;base(o,contorna(q,'241c22'),W//2,o.shape[0]);base(o,b,W//2+dx,b.shape[0]);
+    b=troca(a,p,.02,1);b=cresce(b,f,seed,9,.05,'241c22');trinca(b,seed+1,p,5,comp=(8,26));w,h=chao_;W=max(w+4,b.shape[1])+2*abs(dx);o=vazio(W,b.shape[0]+h-3);yy,xx=np.mgrid[0:h,0:w].astype(float);t=.60-.16*yy/h-.16*(xx/w)+(fbm(w,h,16,7,seed+2,3)-.5)*.5;t=np.where((yy<2)|((yy>=5)&(yy<6)),t+.24,t);t=np.where((yy==4)|(yy>h-3),t-.30,t);q=vazio(w,h);q[:]=tinta(np.clip(t,.03,.99),p,.15);q[5:h-3,[0,1,-1,-2]]=0;q=ferida(gasta(np.pad(q,((1,1),(0,0),(0,0))),seed+7,(6,15)),seed+8,5,p,(3,7));trinca(q,seed+9,p,3,comp=(6,16));base(o,contorna(q,'241c22'),W//2,o.shape[0]+1);base(o,b,W//2+dx,b.shape[0]);
     if musgo is not None:hera(o,seed+5,musgo,.60,(2,12))
     return o
 # ---------- três pisos que não são laje quebrada ----------
@@ -469,3 +488,7 @@ def basalto_de_cima(w,h,seed,p,po,brasa=None,centro=88,meia=66,solta=18,falta=.0
     if brasa is not None:
         Q=fbm(w,h,70,30,seed+11,3);z=(f[:h]<1.5)&(Q>np.quantile(Q,1-acesas))&T&(al[i[:h]]<=2)&(yy[:h]>BARRA+16)&(yy[:h]<BARRA+158)&(fbm(w,h,14,9,seed+12,2)>.40);k=np.clip((ruido(w,h,9,6,seed+14)*3.4+1.4).astype(int),1,len(brasa)-2);o[z,:3]=brasa[k][z];br=z;v=nd.binary_dilation(z,iterations=1)&~z&T;o[v,:3]=np.clip(o[v,:3]*.72+brasa[1]*.34,0,255).astype(np.uint8)
     return o,T,br
+def pisado(o,seed,k=.5,centro=92,meia=62,cores=0):
+    """onde todo mundo passa a junta entope e a pedra alisa: na faixa do caminho o contraste cai em manchas largas, sem borrar nenhum pixel. Chão quieto no
+       meio e pedra marcada nas beiras, para o monstro saltar aos olhos. k = quanto cai no miolo da mancha"""
+    H,W=o.shape[:2];yy=np.arange(H)[:,None]-BARRA;c=centro+(linha(W,210,seed,3)-.5)*34;g=np.clip((1-np.abs(yy-c[None])/meia)*1.9,0,1)*np.clip((fbm(W,H,150,44,seed+1,3)-.26)*3.4,0,1);g=np.floor(np.clip(g+(bay(H,W)-.5)*.16,0,.999)*5)/4*k;q=o[...,:3].astype(float);m=nd.uniform_filter(q,(17,31,0));o=o.copy();o[...,:3]=np.clip(m+(q-m)*(1-g[...,None]),0,255).astype(np.uint8);return indexa(o,cores) if cores else o
