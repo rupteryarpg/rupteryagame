@@ -103,9 +103,10 @@ const LateralVida=(()=>{
    A.br=A.br.filter(g=>t-g[2]<g[3]&&t>=g[2]);for(const [x,y,t0,l,r] of A.br){const v=sin((t-t0)/l*PI),q=round(v*r),X=x+(t-t0)*v1*.6;for(let j=-q;j<=q;j++)gota(X+j,y,abs(j)===q&&q?P[np-1]:A.g);if(r>3.2&&v>.85){gota(X,y-1,P[np]);gota(X,y+1,P[np])}}}
   A.an=A.an.filter(r=>t-r[2]<1.5*r[3]);for(const [x,y,t0,s] of A.an)for(let j=0;j<2;j++){const q=(t-t0-.26*j)/(1.4*s);if(q<0||q>=1)continue;const r=(1-(1-q)**1.6)*13*s+1,l=ceil(r*6.3)
    for(let z=0;z<l;z++){const u=z/l*TAU;if(cos(u*3+x+j)+.56*sin(u*5+y)>=-.98+1.45*q)gota(x+cos(u)*r,y+sin(u)*r*.4,P[max(0,np-floor(q*4))])}}
-  if(e.l){const [f,x,rep,l,cor]=e.l,X=mod(x-V.rel*f,rep)+V.cx-V.x0-A.x,c1=cor32(cor)|0
-   for(let y=0;y<H;y++)for(let i=-40;i<=40;i++){const x=round(X)+i,p=y-(Y[x]||0);if(x<xa||x>=xa+n||p<0||!molha(A,x,y))continue
-    const a=NA[(p*2&63)<<8|x*2-s2*2&255],b=SEN[x*9+p*40-ond*2&255];if(abs(i)<(l+p*.32)*(.35+a/210)&&b>-50-p)buf[y*n+x-xa]=abs(i)<l*.5||b>70?c1:P[np]}}
+  // A lua na água: um traço por linha, mais largo perto de nós, que treme e falha.
+  if(e.l){const [f,x,rep,l,cor]=e.l,X=round(mod(x-V.rel*f,rep)+V.cx-V.x0-A.x),c1=cor32(cor)|0,q=floor(t*5),y0=Y[min(A.w-1,max(0,X))]
+   for(let p=1;y0+p<H;p++){const n1=h(p*3.7+q*.31+floor(q/3+p*.4)),r=round((l+p*.2)*(.25+.85*n1));if(n1<.2)continue;const c=X+round(2.4*sin(p*.8-t*2.1)+1.6*sin(p*.37+t*1.3))
+    for(let i=-r;i<=r;i++)gota(c+i,y0+p,abs(i)>r-2?P[np-1]:c1);if(n1>.55)for(const s of [-1,1])for(let i=0;i<2+n1*4;i++)gota(c+s*(r+3+floor(9*h(p+s+q*.2))+i),y0+p,P[np-1])}}
  }
  T.a=(c,K,o,V)=>{const A=(K.A??=[])[o[1]]??=abreAgua(K,K.D.a[o[1]]),X=V.x0+A.x,Y=V.yh+A.y+V.oy
   let xa=max(0,V.cx-X),xb=min(A.w,V.cx+V.vw-X);if(xb<=xa)return
@@ -158,8 +159,8 @@ const LateralVida=(()=>{
    let Y=y1-H+q*vy+2*sin(q*3.1+i),f=floor(q*5+i)&3,al=1,xx=X
    if(u>tf){const r=u-tf;if(r>2.4)return;al=r>1.6?.45:1;f=0;if(o.p?.[i]!==k){(o.p??=[])[i]=k;o.m??=[];o.m[i]=pinga(K,V,X,V.yh+Y,.7)}if(o.m?.[i])xx+=r*9}
    const cr=o[3][i%o[3].length],xq=round(xx),yq=round(V.yh+Y);c.globalAlpha=al;FOLHA[f].forEach(([a,b,l,m],j)=>{c.fillStyle=cr[j];c.fillRect(xq+a,yq+b,l,m)})},
-  vagalume(c,K,V,i,W,o){const s=h(i+.7),t=V.t*(.5+s*.6),b=max(0,sin(t*2.2+i*2.1)*.64+.36);if(b<.06)return;const X=round(V.casa(h(i+.3)*W+cos(i+t)*15+5*sin(1.75*t),W)),Y=round(V.yh+o[4]+h(i+.5)*(o[5]-o[4])+9*sin(t*1.42+i)),cr=o[3][i%o[3].length],r=s>.6?13:8
-   c.globalCompositeOperation='lighter';c.globalAlpha=b;c.drawImage(halo(cr[0],r),X-r,Y-r);if(b>.5)c.drawImage(halo(cr[0],4),X-4,Y-4);c.globalCompositeOperation='source-over';c.globalAlpha=min(1,b*1.6);c.fillStyle=cr[1];c.fillRect(X,Y,1+(s>.4),1+(s>.75));if(b>.9&&s>.5){c.globalAlpha=.7;c.fillRect(X-2,Y,5,1);c.fillRect(X,Y-2,1,5)}},
+  vagalume(c,K,V,i,W,o){const s=h(i+.7),t=V.t*(.5+s*.6),b=max(0,sin(t*2.2+i*2.1)*.64+.36);if(b<.06)return;const X=round(V.casa(h(i+.3)*W+cos(i+t)*15+5*sin(1.75*t),W)),Y=round(V.yh+o[4]+h(i+.5)*(o[5]-o[4])+9*sin(t*1.42+i)),cr=o[3][i%o[3].length],r=s>.55?15:10
+   c.globalCompositeOperation='lighter';c.globalAlpha=b;c.drawImage(halo(cr[0],r),X-r,Y-r);if(b>.4)c.drawImage(halo(cr[0],5),X-5,Y-5);c.globalCompositeOperation='source-over';c.globalAlpha=min(1,b*1.6);c.fillStyle=cr[1];c.fillRect(X,Y,1+(s>.4),1+(s>.75));if(b>.9&&s>.5){c.globalAlpha=.7;c.fillRect(X-2,Y,5,1);c.fillRect(X,Y-2,1,5)}},
   brasa(c,K,V,i,W,o){const P=4+h(i)*4,k=floor(V.t/P+h(i+.5)),u=V.t/P+h(i+.5)-k,s=i+k*.37,X=V.casa(h(s+.3)*W+u*30+6*sin(u*9+i),W),Y=o[5]-u*(o[5]-o[4])*(.5+h(s)*.5);c.globalAlpha=min(1,(1-u)*2.2,u*8);c.fillStyle=o[3][min(2,floor(u*3))];const z=u<.5&&i%3===0?2:1;c.fillRect(round(X),round(V.yh+Y),z,z)},
   // Borboleta: voa em volta das flores, bate asa e às vezes para.
   borboleta(c,K,V,i,W,o){const t=V.t*(.5+h(i)*.3)+i*9,X=round(V.casa(h(i+.3)*W+26*sin(t*.7)+11*sin(t*1.9+i),W)),Y=round(V.yh+o[4]+h(i+.5)*(o[5]-o[4])+7*sin(t*1.3)+3*abs(sin(t*4))),a=sin(t*.31)>.72?0:floor(V.t*9+i)&1,cr=o[3][i%o[3].length];c.fillStyle=cr[0];if(a){c.fillRect(X-1,Y-2,1,3);c.fillRect(X+1,Y-2,1,3)}else{c.fillRect(X-2,Y-1,2,2);c.fillRect(X+1,Y-1,2,2)}c.fillStyle=cr[1];c.fillRect(X,Y-1,1,3)},

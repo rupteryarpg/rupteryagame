@@ -106,7 +106,7 @@ def peda(n,s=()):
     class R:pedras=[q for q in n.pedras if q[0] not in s]
     return R
 def chao_de_nerethis(c,rio,seed,lado,p1,p2,**kw):
-    yb,cr=nossa_margem(c,[rio],seed,SN,falha=.1,lasca=(P_ROCHA,15,P_MUSGO[3:]));g=c.grupo();tu=[junco(8+i*2,seed+i,P_MUSGO[2:],None,6,13) for i in range(4)];return yb,cr,tu
+    yb,cr=nossa_margem(c,[rio],seed,SN,falha=.1,lasca=(P_ROCHA,15,P_MUSGO[3:]));tu=[junco(8+i*2,seed+i,P_MUSGO[2:],None,6,13) for i in range(4)];return yb,cr,tu
 def nerethis1():
     c=Palco('nerethis1',BREU,'06080f');comum(c,100);c.im['quadros']=quadros_do_rio(0,RIO0);c.vaos=[345,990,1690]
     c.camada('margem1',paredao(1024,130,5,P_ROCHA,'1c3c4c',.46,84,60,((180,1,90,70),(620,2,90,84),(910,3,80,64))),.30,-160)
@@ -128,7 +128,6 @@ def nerethis1():
     for x,y,rx in ((40,-14,8),(190,-14,9),(214,-24,6),(476,-14,8),(560,-22,7),(836,-14,9),(872,-24,6),(1130,-14,8),(1500,-14,8),(1560,-26,7),(1838,-14,8),(1880,-26,7),(2060,-18,8)):rio.pedra(x,y,rx)
     rio.calmo+=[(710,160,.3)];rio.mapa(atras,0,EST,ceu_=pal('3a7280 1f5464 123c4c 0b2838 071826'),mistura='0a2434',m_f=.44,fundo=1.1,raso=3.6,rasura=6.5,longe=2.6);c.mapas.append(rio.p);c.op('a',0)
     pedras_do_rio(c,rio,PF,P_CAMPO[2:]);clarao(c,[x for x in range(-60,2200,200) if not any(abs(x-v)<110 for v in c.vaos)])
-    ff=fogo_fatuo();c.alma([(ff,2,110,-26,46,5,23,'#4aa8e8',34),(ff,2,1180,-34,50,6,29,'#4aa8e8',34),(ff,2,1900,-24,54,5,26,'#4aa8e8',34)])
     poe_barca(c,712,-9);yb,cr,tu=chao_de_nerethis(c,rio,3121,1,0,0)
     p=c.poe;g=c.grupo();crista(c,g,yb,cr,tu[:3],3127,(8,20));sg=lambda W,H,s:estalagmite(W,H,s,P_ROCHA)
     p(sg(150,170,11),-80,6);p(sg(90,80,12),24,8);dt=peca('dead_Dead_tree_shadow1_1');g.poe(dt,126,6,raiz(dt,1.8,4,18,.72,0));c.sombra(dt,126,6);lampiao(c,g,218,6)
@@ -139,14 +138,17 @@ def nerethis1():
     anjo=encurta(troca(peca('olWing'),AZUL,.12,.93),92,104);p(anjo,1148,6);p(te,1280,9);p(vira(anjo),1412,6);braseiro(c,1209,11);braseiro(c,1353,11)
     lampiao(c,g,1506,6);tt(1,1562,8);p(peca('curse_Bones_shadow1_4'),1786,9);p(cinzento(peca('fly_Ruins_grass_shadow1')),1836,7);p(peca('dead_Grave_shadow1_4'),1896,8);p(peca('dead_Grave_shadow1_10'),1934,6)
     dt2=peca('dead_Dead_tree_shadow1_2');g.poe(dt2,2002,6,raiz(dt2,1.6,3,18,.72,0));c.sombra(dt2,2002,6);p(peca('dead_Grave_shadow1_9'),2056,6);p(peca('dead_Grave_shadow1_1'),2096,8);p(sg(120,104,13),2160,6)
-    c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['plano']=c.plano;c.op('i','plano',-MARGEM,-HOR);c.f.append(c.f.pop(next(i for i,o in enumerate(c.f) if o is g.o)))
+    c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,176,'2fa0b0',.17,5,61,32,.53);c.im['plano']=c.plano;c.op('i','plano',-MARGEM,-HOR);c.f.append(c.f.pop(next(i for i,o in enumerate(c.f) if o is g.o)))
     g=c.grupo();passarela(c,1,g,3131);cap,a=segue(capim(LARG,14,212,P_MUSGO,.8,(3,9)),np.clip(yb,-6,6)*.8);c.faixa('capim',cap,1,a-6,[cap.shape[0]-1,0,2,3,5],32,0,-MARGEM)
     g=c.grupo();r=random.Random(37)
     for k in range(52):x=r.randrange(-120,2180);y=r.choice((r.randrange(12,36),r.randrange(142,168)));a=tu[r.randrange(4)];g.poe(a,x,y,raiz(a,2,3,4,1))
-    c.op('h',c.FG);c.op('l',c.LZ);final_de_nerethis(c,rio,271,23,29,6,10,.9)
+    c.op('h',c.FG);c.op('l',c.LZ);almas(c,[(150,1),(300,0),(440,1),(640,0),(940,1),(1060,0),(1300,1),(1600,0),(1700,1),(1830,0),(2050,1)]);final_de_nerethis(c,rio,271,23,29,6,10,.9)
     c.op('e','bando',21,-84,'#05080e',11);c.op('e','peixe',8,14,['#1a3c4a','#9adcd8','#dffff4'],0)
     c.sons=[['rio',90,330,.5],['rio',660,330,.55],['rio',1300,330,.5],['rio',1540,200,.4],['rio',1980,330,.5],['barco',712,200,.6],['fogo',1209,130,.4],['fogo',1353,130,.4],['vento',1024,1400,.2]]
     return c
+def almas(c,L):
+    """as almas que esperam a barca vagam na margem, com fogo-fátuo entre elas. L=[(x, 0 alma ou 1 fogo)]"""
+    fa=fantasma('0');ff=fogo_fatuo();r=random.Random(len(L)*7);c.alma([((ff,2,x,-20-r.randrange(12),40+r.randrange(24),6,13+r.random()*4,'#4aa8e8',38) if k else (fa,2,x,2+r.randrange(4),44+r.randrange(22),5,15+r.random()*4,'#3fe0d0',34)) for x,k in L])
 def final_de_nerethis(c,rio,s,n1,n2,v1,v2,dens):
     """o que passa por cima de todos: névoa, capim da beira, estalactites, gotas e pontos acesos"""
     c.nevoa(.94,-40,40,'7fc4cc',.22,v1,n1);c.camada('rodape',rodape(1700,s,pal('06080f 0c121a 131e27 1d2f36 2c4649'),dens=dens),1.2,142,frente=True)
@@ -180,18 +182,17 @@ def nerethis2():
     s=c.peca
     for a,x,y,f_,am in ((sa_,762,-12,.0,1.2),(sb_,884,-10,.35,1.0)):
         h,w=a.shape[:2];X=x-w//2;c.op('b',am,5.4,f_,[['p',1,0,[[s(reflexo(a,fim=28),[0,24,3,4,5]),X,y]]],['p',1,0,[[s(a),X,y-h]]]])
-    ff=fogo_fatuo();c.alma([(ff,2,120,-28,44,5,24,'#4aa8e8',34),(ff,2,1190,-26,46,6,28,'#4aa8e8',34),(ff,2,1840,-24,50,5,25,'#4aa8e8',34)])
     yb,cr,tu=chao_de_nerethis(c,rio,3331,-1,0,0);p=c.poe;g=c.grupo();crista(c,g,yb,cr,tu[:3],3337,(8,20));sg=lambda W,H,s_:estalagmite(W,H,s_,P_ROCHA);T=[tentaculo(k) for k in (1,2,3)];tt=lambda k,x,dy:(g.poe(T[k-1][0],x,dy,T[k-1][1]),c.sombra(T[k-1][0],x,dy))
     p(sg(120,104,19),-112,6);tt(3,182,8);tt(1,234,7);lampiao(c,g,464,6);p(peca('curse_Bones_shadow1_2'),520,9);p(cinzento(peca('fly_Rock_grass_shadow2')),660,8)
     dt=peca('dead_Dead_tree_shadow1_1');g.poe(dt,882,6,raiz(dt,1.8,4,18,.72,0));c.sombra(dt,882,6)
     braseiro(c,1100,11);dg=troca(peca('ctDragon'),AZUL,.02,.9);p(rocha(silhueta(104,30,lambda u:math.sin(math.pi*u)**.5*.9,31,3,12),67,P_ROCHA,13,desce=.5),1168,9);p(dg,1168,-3,False);braseiro(c,1236,11)
     p(cinzento(peca('fly_Ruins_grass_shadow1')),1290,6);lanterna(c,1322,9);p(peca('pier'),1464,7);tt(3,1506,8)
     p(rocha(silhueta(196,82,lambda u:math.sin(math.pi*u)**.6*(.78+.2*math.sin(u*9)),5,6,20),65,P_ROCHA,22,desce=.5),1800,8);p(peca('dusk_dead_Lich_shadow1'),1800,12);velas(c,1704,11);velas(c,1894,11);c.LZ+=[[1791,-60,9,'#3fe0d0'],[1809,-60,9,'#3fe0d0']];lampiao(c,g,1930,6);p(sg(90,80,23),2010,6);p(peca('pier'),2062,8)
-    c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['plano']=c.plano;c.op('i','plano',-MARGEM,-HOR);c.f.append(c.f.pop(next(i for i,o in enumerate(c.f) if o is g.o)))
+    c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,176,'2fa0b0',.17,5,61,32,.53);c.im['plano']=c.plano;c.op('i','plano',-MARGEM,-HOR);c.f.append(c.f.pop(next(i for i,o in enumerate(c.f) if o is g.o)))
     g=c.grupo();passarela(c,-1,g,3131);cap,a=segue(capim(LARG,14,312,P_MUSGO,.6,(3,8)),np.clip(yb,-6,6)*.8);cap=apara(cap,-40,LARG-130);c.faixa('capim',cap,1,a-6,[cap.shape[0]-1,0,2,3,5],32,0,-MARGEM)
     g=c.grupo();r=random.Random(39)
     for k in range(48):x=r.randrange(-120,2050);y=r.choice((r.randrange(12,36),r.randrange(142,168)));a=tu[r.randrange(4)];g.poe(a,x,y,raiz(a,2,3,4,1))
-    c.op('h',c.FG);c.op('l',c.LZ);final_de_nerethis(c,rio,371,33,39,-6,-9,.7)
+    c.op('h',c.FG);c.op('l',c.LZ);almas(c,[(-60,1),(170,0),(330,1),(430,0),(700,1),(930,0),(1050,1),(1250,0),(1580,1),(1680,0),(1880,1),(2040,0)]);final_de_nerethis(c,rio,371,33,39,-6,-9,.7)
     c.op('e','bando',23,-84,'#05080e',11);c.op('e','peixe',9,14,['#1a3c4a','#9adcd8','#dffff4'],0)
     c.sons=[['queda',592,300,.8],['queda',1966,240,.6],['rio',60,330,.5],['rio',760,260,.5],['rio',1300,330,.5],['rio',1830,300,.45],['fogo',1100,130,.4],['fogo',1236,130,.4],['rio',2130,200,.6],['vento',1024,1400,.2]]
     return c

@@ -85,8 +85,9 @@ class Palco:
             for o in s.f:
                 if o[0]=='p' and o[1]==1 and not o[2]:
                     for i,x,y,*_ in o[3]:
-                        h,w=s.pecas[i][0].shape[:2]
-                        if x<v+meia and x+w>v-meia and -y>baixa and h>baixa:q.append('peça %dx%d em x=%d'%(w,h,x+w//2))
+                        a=s.pecas[i][0];h,w=a.shape[:2];z=a[max(0,-150-y):,max(0,v-meia-x):max(0,v+meia-x),3]>0
+                        if h>baixa and (y>-150 or h>-150-y):
+                            if z.any() and -(max(y,-150)+z.any(1).argmax())>baixa:q.append('peça %dx%d em x=%d'%(w,h,x+w//2))
             for a in s.mapas:
                 z=a['agua'][:,max(0,v-meia-a['x']):max(0,v+meia-a['x']),3]
                 if z.any():q.append('água')
@@ -168,6 +169,12 @@ def penhasco(w,h,seed,p,musgo,boca,tam=15):
 def apara(tira_,ini,fim,seed=3):
     """deixa a tira só entre as colunas ini e fim, com a ponta rala"""
     r=np.random.RandomState(seed);x=np.arange(tira_.shape[1]);k=np.minimum(x-ini,fim-x)/26.;o=tira_.copy();o[:,r.rand(len(x))>k]=0;return o
+def crua(k):
+    """peça do atlas na caixa inteira, sem recorte: serve para pôr quadros de animação lado a lado sem tremer"""
+    a,K=atlas();x,y,w,h=K[k][:4];o=a[y:y+h,x:x+w].copy();o[...,3]=np.where(o[...,3]>140,255,0);return o
+def em_quadros(ks):
+    """quadros do atlas lado a lado, com o mesmo recorte para todos"""
+    L=[crua(k) for k in ks];m=np.any([a[...,3]>0 for a in L],0);ys=np.where(m.any(1))[0];xs=np.where(m.any(0))[0];return np.concatenate([a[ys[0]:ys[-1]+1,xs[0]:xs[-1]+1] for a in L],1)
 # ---------- luzes que se mexem ----------
 def lampiao(c,g,x,dy,luz=(42,'#ffd84a'),lado=1,cor=None):
     """poste com a lanterna pendurada na corrente: o poste fica, a lanterna balança e leva a luz junto"""
