@@ -69,7 +69,7 @@ def casa(P=32):
     y+=.08*feq(largo('caldeirao',P,11,centro=.7,fatia=5,troca=1.2),[(80,-24),(250,-3),(700,0),(1500,-3),(4000,-18)])*[[.6,1.25]]*onda(P,12,-8)
     y=um(y+.06*feq(largo('grilos',P,21,fatia=5,troca=1.4),[(1500,-50),(3000,-6),(4300,0),(5600,-8),(9000,-30)])*onda(P,22,-6))
     for t,q,l,g in ((3.5,V('madeira',1.58,1.98,s=-3),-.55,-2),(10.2,V('madeira',3.08,3.86,s=0),.45,-5),(17.4,V('madeira',2.28,2.48,s=-4),-.2,-3),(22.8,V('madeira',1.0,1.36,s=-1),.7,-1),(28.6,V('madeira',3.4,3.86,s=-5),-.7,-3)):poe(y,q,t,l,g,.45,.35,2600)
-    return fecha(y,-24,-7)
+    return fecha(y,-26,-9) # casa é lugar de ficar: no volume do ambiente de cidade que tocava antes
 def vorgath(P=32):
     """Fundo do inferno: vento quente, terra que ronca e, longe, almas em coro."""
     y=.62*feq(largo('vulcao',P,1,fatia=5,troca=1.6,afina=(-5,-3)),[(25,-24),(50,-4),(200,1),(600,0),(1500,-7),(5000,-22)])*onda(P,2,-7)
@@ -110,7 +110,7 @@ def bosque(P=40):
     B=hp(le('passaros'),1900,4)[int(2.55*SR):int(4.05*SR)]
     for t,s,l,g,(u,v) in ((8.2,0,.55,-7,(0,1.5)),(18.8,-2,-.65,-10,(.35,1.5)),(25.6,2,.2,-12,(0,.8)),(35.2,1,-.4,-8,(0,1.5))):
         z=borda(B[int(u*SR):int(v*SR)],25,200);poe(y,fita(z,s) if s else z,t,l,g,.9,.4,5500,25)
-    return fecha(y,-26.5,-8)
+    return fecha(y,-31,-11) # calmo como a floresta que ele aprovou, que mede o mesmo volume percebido
 def dungeon(P=36):
     """Masmorra funda: ronco de caverna, gotas, corrente e alguma coisa grande respirando longe."""
     y=.50*feq(largo('vulcao',P,51,fatia=4,troca=1.5,afina=(-8,-6)),[(30,-26),(60,-6),(160,1),(420,0),(900,-9),(3000,-26)])*onda(P,52,-7)
