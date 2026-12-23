@@ -10,7 +10,7 @@ const ids = new Set()
 const mundo = json('mundo.json')
 assert.equal(mundo.length, json('dungeon.json').area, 'As dungeons começam logo depois do último andar de mundo.json')
 assert.equal(new Set(mundo.map(m => m.key)).size, mundo.length, 'Andar repetido')
-const noNavegador = { LATERAL_ARTE: {}, document: {}, window: {}, Image: class {}, console }
+const noNavegador = { LateralCenas: { carrega() {} }, document: {}, window: {}, console }
 require('node:vm').runInNewContext(read('lateral.js') + ';this.Lateral=Lateral', noNavegador)
 const { zonas, solido, linhas } = noNavegador.Lateral
 for (const [andar, m] of mundo.entries()) {

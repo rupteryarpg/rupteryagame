@@ -110,7 +110,7 @@
 - **Fresta acesa e o pé.** A fresta apaga em volta do meio da casa, então ninguém pisa em lava.
 - **Marco e moldura competem.** Só aparecem 116 px acima do horizonte deitado: a boca do vulcão fica a 70 px, o arco nasce a 16 px do chão para a curva entrar no quadro, e a moldura de rocha desce no máximo 34 px.
 - **Erros que cometi aqui.** Pedra em fiada na estrada leu como muro; cinza com ruído muito esticado leu como madeira; duna com o pé cortado em linha reta subiu `reta` para 5,0; pegadas todas acesas pareciam colar de luzes (agora as velhas são carvão). Rodar dois trechos do mesmo mapa ao mesmo tempo faz um apagar o outro no arquivo: gere em sequência.
-- **Malha das manchas.** `c.manchas` e `op('n',...)` só aparecem no jogo com malha 32, 64 ou 128: com 44, 46, 48 ou 56 o motor (`lateral-vida.js`) não desenha nada e não avisa. Conferido em 23/12/2026. Coroa 1 e 2, Muralhas 1 e 2 e o Trono usam 48, então as manchas deles nunca apareceram.
+- **Malha das manchas.** Com malha 44, 46, 48 ou 56 o motor não desenhava nada. Corrigido em 23/12/2026 em `lateral-vida.js` (`ruido` acerta a malha para caber um número inteiro de vezes): qualquer valor funciona. Em Coroa, Muralhas e Trono, que usavam 48 sem ninguém ver, a transparência caiu para .10 a .14: com o valor antigo a mancha lavava o piso.
 - **Números finais.** Portões: `reta` 3,7, `repete` 13,8, `detalhe` 28,9, movimento 5,0 a 7,2%. Campos: 1,9, 14,0, 24,9, de 3,2 a 9,9%. `corpo` do Condenado 27,2 e do Ancião 27,5.
 - **Fraco ainda.** O pano do portão ainda lembra tijolo de perto; em pé, embaixo do chão continua preto.
 
@@ -118,6 +118,15 @@
 | --- | --- | --- | --- | --- |
 | Vorgath 1, Portões | sol pálido atrás da cinza, malva e dourado | colosso sem cabeça, portão arrombado com ponte partida atrás, aríete que balança | estrada de pedra afundada na cinza, ossos e pegadas de fogo | costelas de gigante com braseiro |
 | Vorgath 2, Campos de Lava | vermelho do vulcão, basalto violeta | vulcão com três rios de lava, queda larga, gigante preso na rocha com a mão no caminho | placas de basalto com fresta acesa | costelas à esquerda; obeliscos com corrente à direita |
+
+### Casa do jogador (23/12/2026). O dono ainda não viu
+- **Onde fica.** `casa.py` gera a cena `casa` em `lateral-arte.js` (15 s, 278 KB). A sala tem 512 px (x = 0 é a coluna 24) e 264 px de arte de cada lado, para a tela larga. Marcos: janela com o vale e a lua, lareira com o crânio do dragão, cortina violeta com círculo que gira, forja, escada; em pé aparecem o teto de toras e o porão.
+- **O que se vê de verdade.** No computador (1280×720) a barra de cima come o alto: só 92 px acima do horizonte aparecem, não 116. O marco inteiro cabe entre -90 e 0.
+- **Paisagem dentro de janela.** Camadas com fração de .86 a .965. Fração baixa prende a camada à tela e a lua sai da janela conforme o aparelho. Lugar: `x + 130 - 121*(1-f)`.
+- **Assoalho em leque.** `tabuas` traz as tábuas da parede para a frente, abrindo com a perspectiva: `reta` 2,4 a 3,6, contra 33,7 da casa antiga. Serve também para o teto.
+- **Chão que todo herói lê.** Meça com os sprites das classes (`tira-sprites.cjs`); em `herois.png` só os três primeiros são heróis, o resto é monstro. A Clériga é toda escura: com o chão abaixo de uns (70,45,32) ela some.
+- **Erros que cometi aqui.** Crânio de frente lê como caveira de gente: de perfil lê como dragão. Nó da madeira em anel parece número. `manchas` laranja no chão parece fumaça suja; o clarão do fogo ficou melhor em quadros de pontilhado (`clarao`). Desgaste escuro no tapete parece mofo. Viga escura no alto da tela some atrás da barra e rouba o marco. Peça com linhas vazias embaixo sobe na parede: use `recorta`.
+- **Fraco ainda.** O movimento dá de 2,7 a 4,8% da tela por quadro, conforme a rajada (Esgoto 1 dá 3,6 e o Labirinto 2,9 na mesma conta). No celular deitado, os painéis cobrem quase toda a parede.
 
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.

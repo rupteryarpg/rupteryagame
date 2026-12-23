@@ -10,7 +10,7 @@ const TELA={pc:[516,290],cel:[628,290],pe:[290,628],tira:[2308,290],tirape:[2308
  const le=f=>fs.readFileSync(W+f,'utf8'),L=chaves.split(',')
  // Só a arte dos mapas pedidos entra de verdade; os outros ficam vazios. Vorgath acompanha a dungeon dele, que usa a mesma lava.
  const cen=le('lateral-cenas.js'),mapas=[...cen.matchAll(/([a-z_]+):(LATERAL_[A-Z_]+)/g)].map(q=>[q[1],q[2]]),quer=m=>L.some(k=>k.replace(/\d$/,'')===m)||m==='vorgath'&&L.some(k=>k.startsWith('dg_vorgath'))
- let js='';for(const [m,c] of mapas)js+=quer(m)?le('lateral-arte-'+m.replace('_','-')+'.js'):`const ${c}={arte:{},cenas:{}};\n`
+ let js='';for(const [m,c] of mapas)js+=quer(m)?le(m==='casa'?'lateral-arte.js':'lateral-arte-'+m.replace('_','-')+'.js'):`const ${c}={arte:{},cenas:{}};\n`
  if(process.env.ENT&&fs.existsSync(W+'lateral-arte-entradas.js'))js+=le('lateral-arte-entradas.js')+'window.ENTR=LATERAL_ENTRADAS;\n';js+=le('lateral-vida.js')+cen+';window.LateralCenas=LateralCenas;window.LateralVida=LateralVida;'
  const regua='data:image/png;base64,'+fs.readFileSync(W+'arte/lateral/herois.png').toString('base64')
  await pg.setContent('<body style="margin:0;background:#333"></body>');await pg.addScriptTag({content:js})
