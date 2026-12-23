@@ -225,7 +225,7 @@ function shout(o){
  const casas=(o,n)=>ANEL(n).map(([x,y])=>center(o.gx+x,o.gy+y)).filter(c=>walkable(c.gx,c.gy)&&clear(o,c));
  function fornalha(o,visual){
   G().dwarf.r(visual||p,4,casas(o,1).filter((c,i)=>i%2===0||!visual));if(visual)return;guard(4);
-  const cura=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12*fatorGrau()));p.hp+=cura;float(p.x,p.y-45,'+'+cura,'#86f6a3');
+  const cura=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12*fatorGrau()));p.hp+=cura;float(p.x,p.y-45,'+'+paraCima(cura),'#86f6a3');
   later(.28,()=>area(o,v=>D(o,v)===1,.9))
  }
  function erupcao(o,visual){

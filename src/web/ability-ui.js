@@ -46,9 +46,9 @@ function glyph(id,k){
 // ataque e a vida do herói: o seu herói em uso (nível, itens e grau) ou, no Lobby, a classe no nível 1.
 function fichas(s,k,c){
  const meu=typeof p!=='undefined'&&p?.id===c.id;
- const atk=Math.max(1,Math.round(meu&&typeof baseDamage==='function'?baseDamage():c.dmg)),vida=Math.max(1,Math.round(meu?p.maxhp:c.hp));
+ const bruto=meu&&typeof baseDamage==='function'?baseDamage():c.dmg,atk=Math.max(1,paraCima(bruto)),vida=meu?p.maxhp:c.hp;
  const n=x=>Number(String(x).replace(',','.')),f=x=>Number(x).toLocaleString('pt-BR',{maximumFractionDigits:1});
- const dano=pct=>Math.max(1,Math.round(atk*n(pct)/100)),vz=pct=>'≈ '+f(Math.round(n(pct)/10)/10)+'× o seu ataque';
+ const dano=pct=>Math.max(1,paraCima(bruto*n(pct)/100)),vz=pct=>pct+'% do seu ataque';
  const sqm=v=>f(n(v))+(n(v)===1?' SQM':' SQMs'),out=[],add=(tipo,rotulo,valor,nota='')=>out.push({tipo,rotulo,valor:String(valor),nota});
  if(k==='space'&&c.id!=='dwarf')add('dano','Dano',atk,'por golpe');
  for(const seg of String(s.bonus||'').split(/\s+·\s+/).map(x=>x.trim().replace(/\.$/,'')).filter(Boolean)){
@@ -65,7 +65,7 @@ function fichas(s,k,c){
   else if(m=seg.match(/^\+(\d+)% de dano nos ataques básicos$/))add('buff','Ataque básico','+'+m[1]+'%','de dano')
   else if(m=seg.match(/^\+(\d+)% de velocidade de ataque$/))add('buff','Vel. de ataque','+'+m[1]+'%')
   else if(m=seg.match(/^(\d+)% de roubo de vida$/))add('cura','Roubo de vida',m[1]+'%','do dano volta como vida')
-  else if(m=seg.match(/^[Cc]ura (\d+)% da vida( máxima)?( por segundo)?(?: até (\d+) SQMs?)?$/)){const v=Math.max(1,Math.round(vida*n(m[1])/100));add('cura',m[3]?'Cura por segundo':'Cura',v+' de vida',m[1]+'% da sua vida'+(m[4]?' · aliados até '+m[4]+' SQMs':''))}
+  else if(m=seg.match(/^[Cc]ura (\d+)% da vida( máxima)?( por segundo)?(?: até (\d+) SQMs?)?$/)){const v=Math.max(1,paraCima(vida*n(m[1])/100));add('cura',m[3]?'Cura por segundo':'Cura',v+' de vida',m[1]+'% da sua vida'+(m[4]?' · aliados até '+m[4]+' SQMs':''))}
   else if(m=seg.match(/^Recupera até (\d+) de vida$/))add('cura','Cura',m[1]+' de vida')
   else if(m=seg.match(/^(?:até|alcance de) (\d+) SQMs?$/i))add('alcance','Alcance','até '+sqm(m[1]))
   else if(m=seg.match(/^(\d+) SQMs?$/))add('alcance','Alcance',sqm(m[1]),n(m[1])===1?'corpo a corpo':'')

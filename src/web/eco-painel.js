@@ -38,7 +38,7 @@
    ver.type='button';ver.style.cssText='width:100%;margin-top:5px;padding:4px;font-size:11px;color:#e9cf91'
    ver.onclick=()=>Salas.open(undefined,true)
    const risk=document.createElement('small')
-   risk.textContent='⚠ Elites sempre podem surgir. O Premier tem aura dourada e causa 2,6× o dano.'
+   risk.textContent='⚠ Elites sempre podem surgir. O Premier tem aura dourada e causa 160% a mais de dano.'
    risk.style.cssText='margin-top:6px;color:#efbf93'
    bloco.append(ver,risk);root.prepend(bloco)
    const panel=$('rp-hunt')

@@ -132,7 +132,7 @@ const Elites=(()=>{
    }
    alert.style.color=m.cfg.elite===4?arco(worldTime):tier.color;alert.textContent='⚠ '+m.cfg.name+' · '+tileDistance(m,p)+' SQMs'+(near.length>1?' · +'+(near.length-1)+' mais forte(s)':'')
    const note=document.createElement('div');note.style.cssText='font:11px system-ui;color:#f1dfbc'
-   note.textContent='Vida ×'+tier.hp.toLocaleString('pt-BR')+' · Dano ×'+tier.dmg.toLocaleString('pt-BR')+' · '+tier.dust+' de Poeira Estelar'
+   const mais=x=>'+'+paraCima((x-1)*100)+'% de ';note.textContent=mais(tier.hp)+'vida · '+mais(tier.dmg)+'dano · '+tier.dust+' de Poeira Estelar'
    alert.append(note);alert.hidden=false;until=worldTime+4
  }
  window.addEventListener('rp-hunt-travel',()=>{if(alert)alert.hidden=true;next=0})

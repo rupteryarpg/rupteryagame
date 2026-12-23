@@ -29,7 +29,7 @@ function heal(part){
  // Itens com Cura (colares e relicários) somam pontos fixos a cada cura recebida.
  // Papel de suporte da Clériga: +20% em toda cura dela.
  const n=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*part*(window.RPGrau?.fator()||1)*(1+(window.RPCombate?.papel('clerig').curaPct||0)/100))+(p.rpg?.cura||0));
- if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+n,'#a5f28f');}
+ if(n>0){p.hp+=n;float(p.x,p.y-45,'+'+paraCima(n),'#a5f28f');}
  return n
 }
 function smite(o,r,mult){

@@ -58,3 +58,4 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 ### Interface
 - [ ] Comparar com a janela aprovada em `oficina.css`, em 1280 × 720 e 390 × 844: mesmo tamanho de letra, mesma borda, nada cortado.
 - [ ] HUD no celular: `node ferramentas/hud-celular.cjs` sem nenhum botão coberto, em pé e deitado.
+- [ ] Dano, vida e mana só em número inteiro, arredondado para cima: `node ferramentas/sem-decimais.cjs` joga com cada classe e lê tudo o que aparece.

@@ -667,7 +667,7 @@ function worldState(r){
   if(m.wDown){m.wDown=false;resetMob(m)}if(m.hp>hp&&x!=null&&!mine)window.RPSom?.combat?.remote(m,'hurt');
   // Só mostra dano quando a vida no servidor caiu desde a última atualização (golpe de outro jogador).
   // Se a vida do servidor não mudou, o número não se repete a cada atualização.
-  if(m.hp>hp&&(m.wHp==null||hp<m.wHp))float(m.x,m.y-42,'-'+(m.hp-hp),'#ffcf8a');
+  if(m.hp>hp&&(m.wHp==null||hp<m.wHp))float(m.x,m.y-42,'-'+paraCima(m.hp-hp),'#ffcf8a');
   m.hp=hp;m.wHp=hp;
   if(x!=null&&!mine&&!m.dead){
    m.wReplica=performance.now()+900;

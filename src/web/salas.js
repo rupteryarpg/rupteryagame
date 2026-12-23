@@ -7,7 +7,7 @@ const Salas=(()=>{
  // salas.json: vida ×5 e dano ×1,25 (feito para 5 jogadores), horários fixos e limites da recompensa por ajuda.
  // O servidor usa o mesmo arquivo (cat_config 'salas') e decide horário, vida e pagamento.
  const CFG=/* @json salas.json */null
- const fmt=n=>Math.floor(+n||0).toLocaleString('pt-BR')
+ const fmt=n=>paraCima(+n||0).toLocaleString('pt-BR')
  const horas=()=>(janela?.horarios||CFG.horarios).map(h=>h+'h').join(', ').replace(/, ([^,]*)$/,' e $1')
  const fechadaTxt=()=>'Salas fechadas. Abrem às '+horas()+' (Brasília), por '+CFG.duracaoMin/60+' hora.'
  const erros={chefe_invalido:'Chefe inválido.',valor_invalido:'Ofereça entre '+fmt(CFG.ajuda.min)+' e '+fmt(CFG.ajuda.max)+' de ouro.',ja_pediu:'Você já tem um pedido aberto.',

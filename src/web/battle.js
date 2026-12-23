@@ -68,7 +68,7 @@ function options(){
     b.querySelector('strong').textContent=(m.cfg.boss?'★ ':'')+name;
     b.querySelector('small').textContent=d+' sqm';
     b.setAttribute('aria-pressed',String(selected));b.setAttribute('aria-label','Atacar '+name+' · '+hp+'% de vida');
-    b.style.setProperty('--bl-life',hp+'%');b.title=name+' · '+m.hp+'/'+m.maxhp+' PV';
+    b.style.setProperty('--bl-life',hp+'%');b.title=name+' · '+paraCima(m.hp)+'/'+paraCima(m.maxhp)+' PV';
     if(selected&&!collapsed){if(b.offsetTop<list.scrollTop)list.scrollTop=b.offsetTop;else if(b.offsetTop+b.offsetHeight>list.scrollTop+list.clientHeight)list.scrollTop=b.offsetTop+b.offsetHeight-list.clientHeight}
   }
  }

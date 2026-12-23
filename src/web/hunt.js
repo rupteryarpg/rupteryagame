@@ -8,7 +8,7 @@
   const BUSCA = 30; // se não houver nada perto, procura até esta distância
   const naDungeon = () => !!window.RPDungeon?.zona(huntArea()?.id); // lá ninguém renasce: procura no andar inteiro
   const CUSTO = { q: 15, e: 22, r: 40 };
-  const fmtN = (n) => Math.round(n).toLocaleString("pt-BR");
+  const fmtN = (n) => Math.round(n).toLocaleString("pt-BR"),fmtVida = (n) => paraCima(n).toLocaleString("pt-BR");
   const fmtT = (s) => {
     s = Math.max(0, Math.floor(s));
     const h = Math.floor(s / 3600),
@@ -762,11 +762,11 @@ function regiao(){
     {const lucro=S.gold+S.espolio-S.gastoPocoes;setTxt(campos.espolio,fmtN(S.espolio));setTxt(campos.gasto,fmtN(S.gastoPocoes));setTxt(campos.lucro,(lucro<0?'−':'')+fmtN(Math.abs(lucro)));setTxt(campos.lucroh,S.tempo>=10?(lucro<0?'−':'')+fmtN(Math.abs(lucro)/S.tempo*3600):'-')}
     setTxt(campos.abates, fmtN(S.abates));
     setTxt(campos.abatesh, porHora(S.abates));
-    setTxt(campos.dano, fmtN(S.danoCausado));
-    setTxt(campos.dps, S.tempo >= 1 ? (S.danoCausado / S.tempo).toFixed(1).replace(".", ",") : "-");
-    setTxt(campos.maior, S.maiorGolpe ? fmtN(S.maiorGolpe) + " · " + S.maiorGolpeEm : "-");
-    setTxt(campos.recebido, fmtN(S.danoRecebido));
-    setTxt(campos.cura, fmtN(S.cura));
+    setTxt(campos.dano, fmtVida(S.danoCausado));
+    setTxt(campos.dps, S.tempo >= 1 ? fmtVida(S.danoCausado / S.tempo) : "-");
+    setTxt(campos.maior, S.maiorGolpe ? fmtVida(S.maiorGolpe) + " · " + S.maiorGolpeEm : "-");
+    setTxt(campos.recebido, fmtVida(S.danoRecebido));
+    setTxt(campos.cura, fmtVida(S.cura));
     setTxt(campos.pocoes, fmtN(S.pocoes));
     setTxt(campos.niveis, fmtN(S.niveis));
     setTxt(campos.mortes, fmtN(S.mortes));

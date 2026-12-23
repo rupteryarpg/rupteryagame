@@ -127,3 +127,4 @@ Pedidos do dono na noite de 22/12/2026 (em prévia):
 - **Cenário com vida.** Nada de mapa parado: água, vento, névoa, chama e bicho se mexem. Rio com margem natural, sem faixa chapada nem corte reto.
 - **Ficha do item.** Atributos com ícone e cor, separados por grupo (principal, atributos, proteções, afixos, jóias), com o que muda ao trocar. Nada de frase corrida.
 - **Régua (23/12/2026).** Toda arte, item e laço animado é medido e comparado com as referências antes da entrega, pelo checklist de [REGUA-DE-ARTE.md](REGUA-DE-ARTE.md).
+- **Números na tela (23/12/2026).** Dano, vida e mana aparecem só em número inteiro, sempre arredondado para cima, em qualquer lugar: número que salta, barra, alvo, poção, cura, analisador, atributos e ficha. Use `paraCima` (game.js); `float` já aplica. Multiplicador de vida ou dano vira porcentagem ("+60% de vida", nunca "×1,6").

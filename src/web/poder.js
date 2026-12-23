@@ -119,7 +119,7 @@ function atributos(s){
  if(ajuste)box.append(el('div','pw-arredonda','Arredondamento '+sinal(ajuste)))
  if(c.res||c.parcelas.res)box.append(el('div','pw-nota','Resistências das jóias e dos itens · '+sinal(Math.round(c.parcelas.res*c.mult))+' Poder'))
  if(s.stats.cura)box.append(el('div','pw-nota','Cura · +'+fmt(s.stats.cura)+' de vida por cura ou poção'))
- const reducao=k=>fmt(Math.round(1000*f[k]/(100+f[k]))/10)+'%'
+ const reducao=k=>fmt(paraCima(100*f[k]/(100+f[k])))+'%'
  box.append(el('div','pw-nota','Redução pela defesa · '+reducao('def')+' física e '+reducao('mdef')+' mágica, antes das resistências.'))
  if(p.level<200){
   const prox=rupteryaRPG.prever(s.equipment,p.level+1),lin=el('div','pw-nivel')
