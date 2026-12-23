@@ -126,3 +126,4 @@ Pedidos do dono na noite de 22/12/2026 (em prévia):
 - **Dungeon.** A entrada aparece em lugar sorteado. Lá dentro o saque é melhor, os monstros são mais fortes e todos são elite, do grau 1 ao máximo, sempre com um Premier no fundo.
 - **Cenário com vida.** Nada de mapa parado: água, vento, névoa, chama e bicho se mexem. Rio com margem natural, sem faixa chapada nem corte reto.
 - **Ficha do item.** Atributos com ícone e cor, separados por grupo (principal, atributos, proteções, afixos, jóias), com o que muda ao trocar. Nada de frase corrida.
+- **Régua (23/12/2026).** Toda arte, item e laço animado é medido e comparado com as referências antes da entrega, pelo checklist de [REGUA-DE-ARTE.md](REGUA-DE-ARTE.md).

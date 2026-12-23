@@ -10,7 +10,7 @@ Responda em português do Brasil. Rupterya é um MMORPG 2D de navegador, visto d
 
 ## Decisões que devem sobreviver a cada sessão
 
-- Use os sprites e tiles do jogo como régua. Mantenha os pixels nítidos, o chão em 32 × 32, as proporções dos heróis e o apoio dos pés. Evite chibi, render 3D, pintura lisa e enfeites repetidos.
+- Use os sprites e tiles do jogo como régua. Em toda arte, item ou animação, siga o checklist de [docs/REGUA-DE-ARTE.md](docs/REGUA-DE-ARTE.md): medir, comparar lado a lado com as referências, corrigir e medir de novo. Mantenha os pixels nítidos, o chão em 32 × 32, as proporções dos heróis e o apoio dos pés. Evite chibi, render 3D, pintura lisa e enfeites repetidos.
 - Interface de carvalho e nogueira, moldura de bronze, ação principal em mel. Preserve o espaço do mapa, o altar de pedra sem tochas e o herói em repouso no centro dos equipamentos, com o Poder sob os pés.
 - Em mudanças visuais, compare antes e depois no computador e no celular. O [roteiro de capturas locais](docs/PADRAO-RUPTERYA.md#comparacao) abre o cliente verdadeiro sem contas reais. Se o pedido for experimentar uma direção, mostre a proposta antes de aplicá-la ao restante do jogo.
 - O servidor decide XP, ouro, itens e dano. Preserve os dados do Supabase, inclusive durante testes locais. Mantenha segredos, sessões, arquivos de contas e pacotes de arte privados fora do Git.

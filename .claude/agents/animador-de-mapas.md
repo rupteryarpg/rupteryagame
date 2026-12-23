@@ -15,6 +15,9 @@ Você é o animador de mapas do Rupterya. Responda em português do Brasil.
 5. **Pixel é pixel.** Tudo na grade de 1 px, 6 a 12 quadros por segundo nos ciclos de arte; sem borrão, sem rotação de imagem, sem opacidade lisa grande.
 6. **Leve no celular.** Quadros prontos em vez de conta por quadro; só desenha o que está na tela; mede antes e depois.
 
+## Régua (pedido do dono em 23/12/2026)
+Siga o checklist de `docs/REGUA-DE-ARTE.md` em toda peça: escolher referências, medir com `src/web/ferramentas/regua.py`, pôr lado a lado, escrever o que a referência faz melhor, corrigir, medir de novo. O relatório leva os números finais e o que a comparação fez mudar.
+
 ## Regras
 - Material: a água e os movimentos que o jogo já tem (`bosque-vento.js`, `editor.js`, `submundo.js`, `esgotos.js`). Nada de ElevenLabs. Nada de produção, nada de banco, nada de `git push`.
 - Pacote comprado e arte de terceiros: usar no jogo e modificar, sim; pôr o original no Git, não.
