@@ -35,8 +35,10 @@ module.exports = ({ template, parts, soundBank, read }) => {
       .replace(/"((?:iVBORw0KGgo|UklGR)[A-Za-z0-9+/=]+)"/g, (all, data) =>
         '"' + url(publish(data.startsWith('UklG') ? 'webp' : 'png', Buffer.from(data, 'base64'))) + '"')
   }
+  // Os desenhos dos efeitos saem de um Worker (Folhas, em class-fx.js); aqui ele ganha o nome com o hash.
+  const forno = publish('js', read('efeitos-forno.js'), 'efeitos-forno')
   const code = (name, text) => {
-    const result = split(text).trim() + '\n'
+    const result = split(text).replace("'efeitos-forno.js'", () => "'" + forno + "'").trim() + '\n'
     new vm.Script(result, { filename: name })
     return publish('js', result, name)
   }

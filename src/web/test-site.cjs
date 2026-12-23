@@ -17,11 +17,12 @@ for (const file of files) {
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex').slice(0, 12), file.split('.').at(-2), file)
   if (!/\.(js|css|html)$/.test(file)) continue
   const text = bytes.toString()
-  const pattern = file.endsWith('.css') ? /url\(["']?([a-z0-9-]*\.?[a-f0-9]{12}\.[a-z0-9]+)["']?\)/g : /["'(]a\/([a-z0-9.-]+\.[a-z0-9]+)/g
+  const pattern = file.endsWith('.css') ? /url\(["']?([a-z0-9-]*\.?[a-f0-9]{12}\.[a-z0-9]+)["']?\)/g : /["'(]a\/((?:[a-z0-9-]+\.)?[a-f0-9]{12}\.[a-z0-9]+)/g
   for (const [, name] of text.matchAll(pattern)) { assert(known.has(name), file + ' → ' + name); links++ }
   assert(!/base64,[A-Za-z0-9+/=]{2000}/.test(text), 'Imagem ou som embutido em ' + file)
 }
-const start = files.filter(f => /\.(js|css)$/.test(f)).reduce((n, f) => n + fs.statSync(path.join('dist/a', f)).size, 0)
+// O forno dos efeitos (efeitos-forno) não conta: roda num Worker e é baixado depois que a página abre.
+const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-forno')).reduce((n, f) => n + fs.statSync(path.join('dist/a', f)).size, 0)
 // 1,63 MB desde que os mapas vistos de cima e o editor deles saíram (23/12/2026); eram 2,78 MB. A arte dos cenários, das salas de chefe e das
 // dungeons e os sons ficam em arquivos à parte, baixados só quando são usados.
 assert(start < 1.75e6, 'O código inicial passou de 1,75 MB')

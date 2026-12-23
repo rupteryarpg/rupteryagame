@@ -486,21 +486,7 @@ function awaken(o){
  if(d>12)return;lastHowl=ctx.currentTime;
  fx('uivo',1.05/(1+.08*d),dx/11);
 }
-const flame=new Image();flame.src=compactEffects.f_flame;
-function drawFire(c,x,y,scale,t){
- if(!flame.naturalWidth)return;
- const f=Math.floor(t*9)%6;
- c.save();c.translate(Math.round(x),Math.round(y));c.scale(scale,scale);c.imageSmoothingEnabled=false;
- c.fillStyle='#2a181ba6';c.fillRect(-12,-3,24,7);c.fillRect(-8,-5,16,11);
- for(const dir of [1,-1]){
-  c.save();c.scale(dir,1);
-  for(let j=-5;j<5;j++){c.fillStyle='#3f2220';c.fillRect(2*j,-Math.floor(j*.7)-2,2,5);
-   c.fillStyle=j<0?'#a25b33':'#ef873e';c.fillRect(2*j,-Math.floor(j*.7)-1,2,2)}
-  c.restore()
- }
- c.drawImage(flame,f*16,0,16,16,-18,-33,36,36);
- c.drawImage(flame,(f+3)%6*16,0,16,16,-15,-20,22,22);c.restore()
-}
+const quadroFx=(g,nome,x,y,t)=>{const a=window.RPOlympFX?.efeitos[nome];if(a)RPOlympFX.sprite(g,nome,Math.min(a.l?1e9:a.n-1,Math.floor(t*50))%a.n,x,y)};
 let flameLoop,loadingFire=false;
 async function fireVolume(){
  if(!ctx||document.hidden||typeof p==='undefined'||!p)return;
@@ -582,10 +568,9 @@ function animate(now){
  if(!box.open)return;
  const g=get('ra-wolf').getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,132,104);
  const t=Math.max(0,(now-since)/1000);
- if(kind==='fogueira'&&t<4.15){drawFire(g,66,83,2,t);anim=requestAnimationFrame(animate);return}
- if(kind==='portal'&&t<1.45&&typeof OL!=='undefined'&&OL.art?.['portal-summon']){
-  const spr=OL.magic['portal-summon'],f=Math.min(spr.n-1,Math.floor(t/1.45*spr.n)),[x,y]=spr.xy[f];
-  g.drawImage(OL.art['portal-summon'],x,y,spr.w,spr.h,21,0,90,104);
+ if(kind==='fogueira'&&t<4.15){quadroFx(g,'fogueira',66,88,t);anim=requestAnimationFrame(animate);return}
+ if(kind==='portal'&&t<1.45){
+  quadroFx(g,'chegada',66,96,t);
   anim=requestAnimationFrame(animate);return
  }
  if(typeof ready!=='undefined'&&ready&&typeof RPFull!=='undefined'&&RPFull.kits?.w_wolf){

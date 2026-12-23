@@ -1,4 +1,4 @@
-// Arcanista e Pyromancer · o que cada habilidade faz. A ficha (custo, recarga e texto) fica em arts.js → book e os desenhos em pvfx-fx.js → RPArte.
+// Arcanista e Pyromancer · o que cada habilidade faz. A ficha (custo, recarga e texto) fica em arts.js → book e os desenhos em efeitos.js → RPArte.
 window.RPMagos=(()=>{
 'use strict';
 const A=RPArte;
@@ -34,7 +34,7 @@ const VOLTA=[[0,0],[-2,0],[1,1],[1,-1],[-1,-1],[2,0],[-1,1],[0,2],[0,-2]];
 function meteoros(o,g,casas){
  const r=RULES.pyro.f,lista=[...casas];for(const [x,y] of VOLTA){if(lista.length>=r.quantos)break;const c=center(g.gx+x,g.gy+y);if(walkable(c.gx,c.gy)&&!lista.some(q=>q.gx===c.gx&&q.gy===c.gy))lista.push(c)}
  const s=virado(o,g.x);
- return lista.map((c,i)=>{const t=r.solta+i*.085;A.pyro.meteoro(c.x,c.y,t,s,i?.85:1.35);const bate=t+A.pyro.queda;A.pyro.chao(c.x,c.y,bate+.16,r.vida-.5-i*.06,i*9);return {c,bate}})
+ return lista.map((c,i)=>{const t=r.solta+i*.085;A.pyro.meteoro(c.x,c.y,t,s,!i);const bate=t+A.pyro.queda;A.pyro.chao(c.x,c.y,bate+.16,r.vida-.5-i*.06,i*9);return {c,bate}})
 }
 // Chuva arcana sobre o alvo (R). O pico das lanças cai junto com o dano.
 function jardim(o,at){const g=casa(at);A.mage.chuva(g.x,g.y,virado(o,at.x),.06)}

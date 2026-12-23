@@ -1,6 +1,6 @@
 // Clériga · Q Lança de luz, E Prece de cura, R Solo sagrado, F Milagre da aurora.
 // A ficha (custo, recarga e texto) fica em arts.js → book.clerig. Aqui está o que executa.
-// Os desenhos vêm de pvfx-fx.js → RPArte.clerig.
+// Os desenhos vêm de efeitos.js → RPArte.clerig.
 // Aliados: o gesto chega pelo servidor e cada cliente aplica a própria cura. Ninguém altera a vida de outro jogador.
 window.RPClerig=(()=>{
 'use strict';

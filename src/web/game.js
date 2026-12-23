@@ -1,4 +1,4 @@
-// @include sprites-compacteffects.js
+// @include sprites-base.js
 const $=s=>document.getElementById(s),cv=$('game'),ctx=cv.getContext('2d');
 // Keep all game and input coordinates in world pixels. The backing store has
 // two samples per axis so small facial features survive downscaling.
@@ -109,7 +109,7 @@ function sprite(c,o,now){if(o.samFreeze&&worldTime<o.samFreeze.until)now=o.samFr
 function action(o,state,dur){if(state==="death"){o.fullMotion=o.fullAttack=null;o.fullBless=0}o.action=state;o.actionStart=worldTime;o.actionEnd=worldTime+dur;o.actionDur=dur}
 function log(txt,cls=''){let el=document.createElement('div');el.className=cls;el.textContent=txt;$('log').prepend(el);while($('log').children.length>25)$('log').lastChild.remove()}
 function notify(t){$('notice').textContent=t;$('notice').classList.add('show');noticeT=worldTime+2.1}
-function selectClass(i,announce=true){portalLock=0;clearSam();rings=[];selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou em casa como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
+function selectClass(i,announce=true){portalLock=0;clearSam();selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou em casa como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
 
 // Bichos iniciais (arte em arte/bichos, só ataque básico). bar = altura do nome sobre o sprite.
 const MOB_TYPES={w_rat:{name:'Ratazana',level:2,hp:70,xp:40,gold:7,dmg:9,speed:80,range:1,bar:30},w_rat_gigante:{name:'Ratazana Gigante',level:7,hp:150,xp:99,gold:18,dmg:21,speed:84,range:1,bar:36},
@@ -165,35 +165,16 @@ function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
 function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m)||p.id==='arch'&&window.RPArte&&(face(p,m.x-p.x,m.y-p.y),RPArte.arch.boca(p))||(p.id==='mage'||p.id==='pyro')&&window.RPArte?.arma&&(face(p,m.x-p.x,m.y-p.y),RPArte.arma(p,m))||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}
-function attack(){if(p.fullMotion?.k==="throw"&&worldTime<p.fullMotion.start+RPFull.catchTime)return false;if(p.dead||p.samDash||worldTime<(p.samLock||0)||worldTime<p.nextAtk)return false;let m=target&&!target.dead?target:nearest(rangeSQM(p.c)*TILE);if(!m||tileDistance(p,m)>rangeSQM(p.c)||Frontier.sheltered(p)){if(target&&!target.dead)auto=true;return false}if(!RPCombat.clear(p,m)||m.passive)return false;RPCombat.basic(p,m);target=m;p.alvoGolpe={m,ate:worldTime+1};face(p,m.x-p.x,m.y-p.y);const ritmo=p.c.rate*(p.id==='monk'?RPCombat.monge.ritmo(m):1);p.nextAtk=worldTime+ritmo;action(p,p.id==='monk'&&RPCombat.monge.alterna()?'attack2':'attack',Math.min(.5,ritmo*.72));p.pendingHit={m,dir:{...p.facing},at:worldTime+RPFull.onBasic(p),melee:p.id==='mage'&&p.meleeAt!=null&&p.meleeAt===p.actionStart,damage:baseDamage()*(p.boost>worldTime?1.35:1),range:rangeSQM(p.c)};window.RPSom?.combat?.basic(p.pendingHit);if(p.id==='sam'){let o=samOrigin(),d=p.facing||samDirection();samSchedule(.035,()=>samVFX('basic',p,d,.405,{scale:.74,forward:12,vertical:-15,follow:true}));}return true}
-function skill(key){if(p.id==='sam')return samCast(key);if(p.dead||!p.cd||worldTime<p.cd[key])return;let cost={q:15,e:22,r:40}[key],cool={q:3.8,e:7,r:13}[key];if(p.mp<cost){notify('Mana insuficiente');return}let c=p.c,m=target&&!target.dead?target:nearest(c.type==='ranged'?7*TILE:c.range+24), hit=(key!=='e');if(key==='q'&&!m&&c.type!=='aoe'){notify('Selecione um inimigo próximo');return}if(key==='q'&&m&&tileDistance(p,m)>(c.type==='ranged'?7:rangeSQM(c)+1)&&c.type!=='aoe'){notify('Alvo fora do alcance');return}if(key==='r'&&c.type==='ranged'&&c.id!=='pyro'&&(!m||tileDistance(p,m)>7)){notify('Selecione um inimigo próximo');return}p.mp-=cost;p.cd[key]=worldTime+cool;if(m)face(p,m.x-p.x,m.y-p.y);if(hit)action(p,'attack',.55);if(key==='q'){if(c.type==='ranged')projectile(m,Armory.spellDamage()*2.05);else if(c.type==='aoe'){for(let v of monsters)if(!v.dead&&tileDistance(p,v)<=2)damageMob(v,baseDamage()*1.85);ringFX(p.x,p.y,77,'#e6c08a')}else{damageMob(m,baseDamage()*1.95);ringFX(m.x,m.y,25,'#f5d9a2');if(c.type==='tank'&&!m.dead){m.stun=worldTime+1.3;m.pendingHit=0}}}else if(key==='e'){if(c.type==='tank'||c.id==='glad'){p.guard=worldTime+4;if(c.id==='pal'){p.hp=Math.min(p.maxhp,p.hp+45);float(p.x,p.y-44,'+45','#a5e29a')}ringFX(p.x,p.y,31,'#a9d7b1')}else if(c.id==='viking'){p.boost=worldTime+5;ringFX(p.x,p.y,40,'#e6b86e')}else{let dx=m?m.x-p.x:(p.flip?-1:1),dy=m?m.y-p.y:0;if(c.type==='ranged'){dx=-dx;dy=-dy}if(Math.abs(dx)<Math.abs(dy)*.4)dx=0;if(Math.abs(dy)<Math.abs(dx)*.4)dy=0;dash(p,dx,dy,2);p.guard=worldTime+1.2;ringFX(p.x,p.y,28,'#cce5d1')}}else{let center=c.type==='ranged'&&c.id!=='pyro'?m:p, radius=c.type==='ranged'&&c.id!=='pyro'?83:105;for(let v of monsters)if(!v.dead&&tileDistance(center,v)<=Math.round(radius/TILE))damageMob(v,Armory.spellDamage()*2.75);ringFX(center.x,center.y,radius,'#edc16d');if(c.type==='tank')p.guard=worldTime+3}log(c[key]+' utilizada.','good')}
-// Samurai VFX runtime: frame-based source atlases (PVFX Foundry + palette-adapted Warrior).
-// @include sprites-sam_atlas.js
-const samImages={};
-let samFX=[],samGhosts=[],samCracks=[],samRifts=[],samEvents=[],samShake=null;
-const SAM_PALETTE={dark:'#28445d',blue:'#469aaf',cyan:'#8ce6e4',white:'#fff5d6',gold:'#d6aa6d',red:'#c55b46'};
-const samDuration=(name,start=0,end=SAM_ATLAS[name].frames.length)=>SAM_ATLAS[name].frames.slice(start,end).reduce((a,f)=>a+f[4],0);
-async function loadSamFX(){await Promise.all(Object.entries(SAM_ATLAS).map(([k,v])=>new Promise((resolve,reject)=>{let im=new Image();samImages[k]=im;im.onload=resolve;im.onerror=reject;im.src=v.src})))}
-function clearSam(){samFX=[];samGhosts=[];samCracks=[];samRifts=[];samEvents=[];samShake=null;if(p){p.samDash=null;p.samLock=0;p.samFreeze=null}}
+function attack(){if(p.fullMotion?.k==="throw"&&worldTime<p.fullMotion.start+RPFull.catchTime)return false;if(p.dead||p.samDash||worldTime<(p.samLock||0)||worldTime<p.nextAtk)return false;let m=target&&!target.dead?target:nearest(rangeSQM(p.c)*TILE);if(!m||tileDistance(p,m)>rangeSQM(p.c)||Frontier.sheltered(p)){if(target&&!target.dead)auto=true;return false}if(!RPCombat.clear(p,m)||m.passive)return false;target=m;p.alvoGolpe={m,ate:worldTime+1};face(p,m.x-p.x,m.y-p.y);const ritmo=p.c.rate*(p.id==='monk'?RPCombat.monge.ritmo(m):1);p.nextAtk=worldTime+ritmo;action(p,p.id==='monk'&&RPCombat.monge.alterna()?'attack2':'attack',Math.min(.5,ritmo*.72));p.pendingHit={m,dir:{...p.facing},at:worldTime+RPFull.onBasic(p),melee:p.id==='mage'&&p.meleeAt!=null&&p.meleeAt===p.actionStart,damage:baseDamage()*(p.boost>worldTime?1.35:1),range:rangeSQM(p.c)};window.RPSom?.combat?.basic(p.pendingHit);if(p.id==='sam'){const d=p.facing||samDirection();samSchedule(.035,()=>RPArte.sam.basico(p,d))}return true}
+// Q, E e R do Samurai. As das outras classes ficam em arts.js e viking-fx.js, que embrulham esta função.
+function skill(key){if(p.id==='sam')return samCast(key)}
+// ───────── Samurai: Q, E e R. Os desenhos ficam em efeitos.js → RPArte.sam. ─────────
+let samGhosts=[],samEvents=[],samShake=null;
+function clearSam(){samGhosts=[];samEvents=[];samShake=null;if(p){p.samDash=null;p.samLock=0;p.samFreeze=null}}
 function dir8(dx,dy){if(!dx&&!dy)return {dx:1,dy:0};let a=Math.round(Math.atan2(dy,dx)/(Math.PI/4))*Math.PI/4;return {dx:Math.round(Math.cos(a)),dy:Math.round(Math.sin(a))}}
 function samDirection(useTarget=true){let k=directionInput();if(k.dx||k.dy)return k;if(useTarget){let m=target&&!target.dead&&tileDistance(p,target)<=7?target:null;if(m)return dir8(m.gx-p.gx,m.gy-p.gy)}return p.facing||{dx:p.flip?-1:1,dy:0}}
 function samOrigin(){return {...center(p.gx,p.gy)}}
 function samSchedule(delay,fn){samEvents.push({at:worldTime+delay,owner:p,fn})}
-function samUnit(d){let n=Math.hypot(d.dx,d.dy)||1;return {x:d.dx/n,y:d.dy/n}}
-function samOffset(o,d,forward=0,vertical=0){let u=samUnit(d);return {x:o.x+u.x*forward,y:o.y+u.y*forward+vertical}}
-function samVFX(type,o,d,life,extra={}){let a=SAM_ATLAS[type];if(!a)return;let start=extra.start||0,end=extra.end||a.frames.length;let duration=life||samDuration(type,start,end);let f={type,x:o.x,y:o.y,dx:d.dx,dy:d.dy,born:worldTime,life:duration,start,end,...extra};samFX.push(f);return f}
-function samSample(f){let a=SAM_ATLAS[f.type],elapsed=clamp(worldTime-f.born,0,f.life),total=samDuration(f.type,f.start,f.end),time=elapsed/Math.max(.001,f.life)*total;for(let i=f.start;i<f.end;i++){if(time<a.frames[i][4])return i;time-=a.frames[i][4]}return f.end-1}
-function samFrame(c,name,index,x,y,d={dx:1,dy:0},opts={}){let a=SAM_ATLAS[name],im=samImages[name];if(!a||!im?.complete)return;let f=a.frames[index];if(!f||!f[5])return;let pivot=opts.pivot||a.pivot,sx=opts.sx||opts.scale||1,sy=opts.sy||opts.scale||1;let [px,py]=pivot;c.save();c.globalAlpha*=opts.alpha??1;c.imageSmoothingEnabled=false;c.translate(Math.round(x),Math.round(y));c.rotate(Math.atan2(d.dy,d.dx));if(opts.mirror)c.scale(1,-1);c.drawImage(im,f[0],f[1],f[2],f[3],Math.round(-px*sx),Math.round(-py*sy),Math.round(f[2]*sx),Math.round(f[3]*sy));c.restore()}
-function samDrawFx(c,f){let idx=samSample(f),pos={x:f.x,y:f.y},d=f;
- if(f.follow&&p&&!p.dead)pos={x:p.x,y:p.y};
- if(f.type==='beam'){
-  let age=worldTime-f.born,dist=Math.hypot(f.dx,f.dy)*TILE,travel=Math.max(.10,(f.length-1)*.065),hold=travel+.045;let lead=Math.min(f.length*dist,dist*(1+age/.065));pos=samOffset(f,f,lead,-14);idx=age<hold?1+Math.min(2,Math.floor(age/hold*3)):4+Math.min(4,Math.floor((age-hold)/Math.max(.04,f.life-hold)*5));let bounds=SAM_ATLAS.beam.frames[idx][5];if(!bounds)return;
-  // Anchor the actual bright edge to the currently affected SQM instead of the sheet's center.
-  samFrame(c,f.type,idx,pos.x,pos.y,d,{sx:1.48,sy:1.8,pivot:[bounds[2]-5,32],alpha:1});return;
- }
- if(f.type==='lines'&&f.follow){pos=samOffset(pos,d,-15,-16)}else pos=samOffset(pos,d,f.forward||0,f.vertical||0);
- samFrame(c,f.type,idx,pos.x,pos.y,d,f);
-}
 function samCells(o,d,length,width=0){
  const cells=[],den=d.dx*d.dx+d.dy*d.dy;let end=0;
  for(let n=1;n<=length;n++){if(!walkable(o.gx+d.dx*n,o.gy+d.dy*n))break;end=n}
@@ -206,7 +187,7 @@ function samCells(o,d,length,width=0){
   if(clear)cells.push({...center(x,y),distance:f});
  }return {cells,spine,length:end};
 }
-function samImpact(m,d,heavy=false){if(!m)return;samVFX('spark',{x:m.x,y:m.y-17},d,heavy?.31:.23,{scale:heavy?.73:.51});
+function samImpact(m,d,heavy=false){if(!m)return;RPArte.sam.toque(m.x,m.y-17,1,d.dx<0?-1:1);
  if(!m.dead)m.samFreeze={at:worldTime,until:worldTime+(heavy?.065:.037)};if(p&&!p.dead)p.samFreeze={at:worldTime,until:worldTime+(heavy?.065:.037)};
 }
 function samHitCells(cells,mult,hit=new Set(),d=p.facing||{dx:1,dy:0},heavy=false){let count=0;for(let m of monsters){if(m.dead||hit.has(m.uid)||!cells.some(t=>same(t,m)))continue;hit.add(m.uid);damageMob(m,baseDamage()*mult);samImpact(m,d,heavy);count++}return count}
@@ -220,62 +201,44 @@ function samCast(key){
  samStopMove();p.facing=d;face(p,d.dx*32,d.dy*32);p.mp-=cost;p.cd[key]=worldTime+cool;
  if(key==='q'){
   p.samLock=worldTime+.53;p.nextAtk=Math.max(p.nextAtk,p.samLock);action(p,'attack',.27);
-  samVFX('flash',o,d,.23,{scale:.56,forward:8,vertical:-20,end:5});
-  // Warrior double-slash frames 2 and 6 are the two brightest cutting strokes.
-  samSchedule(.03,()=>samVFX('dual',o,d,.45,{scale:.88,forward:31,vertical:-15}));
+  RPArte.sam.q(o,d);
   samSchedule(.12,()=>samHitCells(area.cells,.95,new Set(),d));
   samSchedule(.24,()=>action(p,'attack',.25));
   samSchedule(.30,()=>samHitCells(area.cells,.95,new Set(),d));
  }else if(key==='e'){
   p.action=null;p.actionEnd=0;p.samDash={...d,remaining:3,nextGhost:worldTime,steps:0};p.guard=Math.max(p.guard,worldTime+.65);
-  samVFX('flash',o,d,.20,{scale:.52,vertical:-14,end:5});
-  samVFX('lines',o,d,.48,{scale:1.03,follow:true});samDashNext();
+  RPArte.sam.e(p,d);samDashNext();
  }else{
   p.samLock=worldTime+.8;p.nextAtk=Math.max(p.nextAtk,p.samLock);action(p,'attack',.68);
-  samVFX('charge',o,d,.24,{scale:.74,forward:8,vertical:-24,end:5});
-  samSchedule(.03,()=>samVFX('heavy',o,d,.49,{scale:1.22,forward:8,vertical:-12,end:7}));
+  // O corte pesado bate em .24 s; a lâmina corre o chão a .065 s por casa e cada casa racha quando ela passa.
+  RPArte.sam.r(o,d,area.spine,.065);
   samSchedule(.24,()=>{
-   let duration=.065*(area.length-1),hit=new Set();
-   samVFX('beam',o,d,.52,{start:1,end:9,length:area.length});
-   samRifts.push({x:o.x,y:o.y,dx:d.dx,dy:d.dy,length:area.length,born:worldTime,life:7.0,travel:duration+.065});
+   const hit=new Set();
    samShake={born:worldTime,life:.30,amp:3};
    for(let i=0;i<area.spine.length;i++)samSchedule(i*.065,()=>{
-    let t=area.spine[i];samCracks.push({x:t.x,y:t.y,dx:d.dx,dy:d.dy,born:worldTime,life:7.0});
-    samVFX('rocks',t,d,.47,{scale:.70,start:2,end:12});
     samHitCells(area.cells.filter(c=>Math.ceil(c.distance)===i+1),3.15,hit,d,true);
-    if(i===area.spine.length-1)samVFX('burst',t,d,.53,{scale:.67,start:1,end:12});
    });
   });
  }
  log(p.c[key]+' utilizada.','good');updateUI();
 }
 function samDashNext(){let q=p.samDash;if(!q)return false;if(q.remaining<=0||!startStep(p,q.dx,q.dy,410)){
- samVFX('dust',p,q,.36,{scale:.70,mirror:false});p.samDash=null;p.samLock=worldTime+.06;p.nextAtk=Math.max(p.nextAtk,p.samLock);return false}
- q.remaining--;q.steps++;samVFX('dust',{x:p.step.fx,y:p.step.fy},q,.43,{scale:.75,forward:-4});return true
+ p.samDash=null;p.samLock=worldTime+.06;p.nextAtk=Math.max(p.nextAtk,p.samLock);return false}
+ q.remaining--;q.steps++;return true
 }
 function updateSam(){
- samFX=samFX.filter(e=>worldTime-e.born<e.life);samGhosts=samGhosts.filter(e=>worldTime-e.born<e.life);samCracks=samCracks.filter(e=>worldTime-e.born<e.life);samRifts=samRifts.filter(e=>worldTime-e.born<e.life);
+ samGhosts=samGhosts.filter(e=>worldTime-e.born<e.life);
  let due=samEvents.filter(e=>e.at<=worldTime);samEvents=samEvents.filter(e=>e.at>worldTime);for(let e of due)if(e.owner===p&&!p.dead)e.fn();
  if(p.dead){p.samDash=null;return}
  if(p.samDash){let q=p.samDash;if(worldTime>=q.nextGhost){samGhosts.push({o:{id:'sam',x:p.x,y:p.y,flip:p.flip,moving:true,phase:0,ghost:true},born:worldTime,life:.25,stamp:worldTime});q.nextGhost=worldTime+.040}if(!p.step)samDashNext()}
 }
-function samGroundFX(c){
- for(let f of samRifts){let age=worldTime-f.born,u=samUnit(f),dist=Math.hypot(f.dx,f.dy)*TILE*f.length,offset=Math.hypot(f.dx,f.dy)*TILE*.50;
-  if(!inView(f.x-dist-40,f.y-dist-40,dist*2+80,dist*2+80))continue;
-  let idx=age<f.travel?Math.min(6,Math.floor(age/f.travel*7)):age<f.travel+.32?7+Math.min(5,Math.floor((age-f.travel)/.32*6)):12;
-  let a=Math.min(1,(f.life-age)/1.1),pos=samOffset(f,f,offset,0);
-  // Source fissure opens from the left; keep its dark frame as a temporary ground scar.
-  samFrame(c,'rift',idx,pos.x,pos.y,f,{sx:dist/100,sy:1.45,alpha:a});
- }
- for(let f of samFX)if(f.type==='dust')samDrawFx(c,f);
-}
+// Camadas dos efeitos: class-fx.js e viking-fx.js desenham nelas, embaixo e em cima dos personagens.
+function samGroundFX(c){}
+function samAirFX(c){}
 const ghostCanvas=document.createElement('canvas');ghostCanvas.width=128;ghostCanvas.height=112;const ghostCtx=ghostCanvas.getContext('2d');ghostCtx.imageSmoothingEnabled=false;
 function samDrawGhosts(c){for(let f of samGhosts){let a=(1-(worldTime-f.born)/f.life)*.66;ghostCtx.clearRect(0,0,128,112);sprite(ghostCtx,{...f.o,x:64,y:84},f.stamp);ghostCtx.save();ghostCtx.globalCompositeOperation='source-atop';ghostCtx.fillStyle='#6cc8f7';ghostCtx.globalAlpha=.72;ghostCtx.fillRect(0,0,128,112);ghostCtx.restore();c.save();c.globalAlpha=a;c.drawImage(ghostCanvas,Math.round(f.o.x-64),Math.round(f.o.y-84));c.restore()}}
-function samAirFX(c){for(let f of samFX)if(f.type!=='dust')samDrawFx(c,f)}
-function samIcon(key){let canvas=document.createElement('canvas');canvas.width=32;canvas.height=32;canvas.className='sam-icon';let c=canvas.getContext('2d');c.imageSmoothingEnabled=false;c.fillStyle='#182a38';c.fillRect(1,1,30,30);let name={space:'basic',q:'dual',e:'lines',r:'beam'}[key],idx={space:3,q:2,e:2,r:2}[key],f=SAM_ATLAS[name].frames[idx],b=f[5];if(b){let w=b[2]-b[0],h=b[3]-b[1],scale=Math.min(27/w,27/h);c.drawImage(samImages[name],f[0]+b[0],f[1]+b[1],w,h,Math.round(16-w*scale/2),Math.round(16-h*scale/2),Math.round(w*scale),Math.round(h*scale))}if(key==='r'){let a=SAM_ATLAS.rift.frames[12],b=a[5];c.drawImage(samImages.rift,a[0]+b[0],a[1]+b[1],b[2]-b[0],b[3]-b[1],2,24,28,7)}return canvas}
 function samCameraOffset(){if(!samShake)return {x:0,y:0};let age=worldTime-samShake.born;if(age>=samShake.life){samShake=null;return {x:0,y:0}}let power=samShake.amp*(1-age/samShake.life);return{x:Math.round(Math.sin(age*94)*power),y:Math.round(Math.cos(age*81)*power*.7)}}
 
-let rings=[];function ringFX(x,y,r,color){rings.push({x,y,r,color,life:.48});burst(x,y-5,color,20)}
 // Poções em três tamanhos, com nível mínimo e 1 s entre doses do mesmo tipo. A pequena de vida é o contador `pots`;
 // as outras ficam na mochila e passam por rupteryaRPG.change('use'), que confere nível e espera. H e o auto farm usam a escolha do Farm manager (hunt.js).
 const POCOES={vida:['pocoes','pocao-de-vida-media','pocao-de-vida-grande'],mana:['pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande']};
@@ -291,7 +254,7 @@ function potion(id){
  if(id!=='pocoes')return bolsaPocao(id);
  if(p.pots<=0||worldTime<(p.pocaoAte?.vida||0))return;
  p.pocaoAte??={};p.pocaoAte.vida=worldTime+1;
- p.pots--;RPFull.play(p,"h");const n=ganha(p,'hp',65+(p.rpg?.cura||0));float(p.x,p.y-42,'+'+n,'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de vida pequena utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})
+ p.pots--;RPFull.play(p,"h");const n=ganha(p,'hp',65+(p.rpg?.cura||0));float(p.x,p.y-42,'+'+n,'#a5e29a');RPArte.pocao(p,'vida');log('Poção de vida pequena utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})
 }
 // Poção da mochila (vida ou mana). Online, o servidor tira o item e devolve a mana; a vida é a do próprio jogo.
 let pocaoBusy=false;
@@ -301,8 +264,8 @@ function bolsaPocao(id){
  const hero=p,hp=p.hp,mp=p.mp;pocaoBusy=true;
  Promise.resolve(window.rupteryaRPG.change('use',n)).then(msg=>{
   if(hero!==p)return;
-  if(p.hp>hp){RPFull.play(p,'h');float(p.x,p.y-42,'+'+paraCima(p.hp-hp),'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log(i.name+' utilizada.','good')}
-  else if(p.mp>mp){RPFull.play(p,'h');float(p.x,p.y-42,'+'+paraCima(p.mp-mp),'#7ac8ff');ringFX(p.x,p.y,25,'#5ab4ff');log(i.name+' utilizada.','good')}
+  if(p.hp>hp){RPFull.play(p,'h');float(p.x,p.y-42,'+'+paraCima(p.hp-hp),'#a5e29a');RPArte.pocao(p,'vida');log(i.name+' utilizada.','good')}
+  else if(p.mp>mp){RPFull.play(p,'h');float(p.x,p.y-42,'+'+paraCima(p.mp-mp),'#7ac8ff');RPArte.pocao(p,'mana');log(i.name+' utilizada.','good')}
   else if(msg&&!/Aguarde a poção/.test(msg))log(msg,'bad');updateUI()
  }).finally(()=>{pocaoBusy=false})
 }
@@ -312,7 +275,7 @@ function manaPotion(id){
  if(!id){log('Sem poção de mana. Compre com o Alquimista, em casa.','bad');return}
  bolsaPocao(id)
 }
-function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,'Cura até 65 de vida']];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.querySelector('.symbol').replaceWith(samIcon(k));b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
+function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,'Cura até 65 de vida']];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
 function updateUI(){if(!p)return;for(let [id,v,max] of [['hp',p.hp,p.maxhp],['mp',p.mp,p.maxmp]]){$(id+'Fill').style.width=clamp(v/max*100,0,100)+'%';$(id+'Text').textContent=paraCima(v)+' / '+paraCima(max)}$('xpFill').style.width=p.xp/needXP()*100+'%';{const falta=Math.max(0,needXP()-p.xp),n=v=>Math.round(v).toLocaleString('pt-BR');$('xpText').textContent=n(p.xp)+' / '+n(needXP())+' · faltam '+n(falta)}$('playerName').textContent=p.nick||p.c.name;$('level').textContent='Nv. '+p.level;$('gold').textContent=p.gold;$('kills').textContent=p.kills;$('pots').textContent=p.pots;$('alive').textContent=zoneName()+' · '+monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(m,p)<=9).length+' criaturas próximas';let z=zoneName();if(z!==currentZone){currentZone=z;$('zoneTag').textContent=z.toUpperCase();if(ready)notify(z)}$('mapCoords').textContent='SQM '+p.gx+', '+p.gy;updateMapMarker();$('target').hidden=!target||target.dead;if(target&&!target.dead){$('targetName').textContent=target.cfg.name+' · '+paraCima(target.hp)+'/'+paraCima(target.maxhp);$('targetHp').style.width=target.hp/target.maxhp*100+'%'}for(let k of ['q','e','r']){let t=p.cd[k]-worldTime;$('sk-'+k).querySelector('.cool').textContent=t>0?Math.ceil(t):''}$('sk-h').disabled=p.pots<=0||p.dead}
 let emBriga=null;
 function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites.warn();
@@ -346,7 +309,7 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
   }
  }
  for(let s of shots){s.life+=dt;if(s.m.dead){s.done=true;continue}s.tx=s.m.x;s.ty=s.m.y-22;let dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d<9||d<340*dt){damageMob(s.m,s.dmg);s.done=true}else{s.x+=dx/d*340*dt;s.y+=dy/d*340*dt;s.angle=Math.atan2(dy,dx)}if(s.life>2)s.done=true}shots=shots.filter(s=>!s.done);
- for(let f of floaters){f.y-=dt*26;f.life-=dt}floaters=floaters.filter(f=>f.life>0);for(let v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.life-=dt}particles=particles.filter(v=>v.life>0);for(let r of rings)r.life-=dt;rings=rings.filter(r=>r.life>0);if(worldTime>noticeT)$('notice').classList.remove('show');if(clickMark){clickMark.life-=dt;if(clickMark.life<=0)clickMark=null}if(worldTime>uiClock){updateUI();uiClock=worldTime+.1}}
+ for(let f of floaters){f.y-=dt*26;f.life-=dt}floaters=floaters.filter(f=>f.life>0);for(let v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.life-=dt}particles=particles.filter(v=>v.life>0);if(worldTime>noticeT)$('notice').classList.remove('show');if(clickMark){clickMark.life-=dt;if(clickMark.life<=0)clickMark=null}if(worldTime>uiClock){updateUI();uiClock=worldTime+.1}}
 // Nomes dos monstros sem um por cima do outro. Uma vez por quadro, na ordem alvo, elite ou chefe e mais perto do herói, cada nome
 // ocupa o seu lugar ou sobe uma linha; quem não acha espaço fica só com a barra de vida. Devolve quanto sobe, ou -1.
 const nomes={t:-1,larg:new Map(),lugar:new Map()};
@@ -362,11 +325,11 @@ function lugarNome(o){
  }
  return nomes.lugar.get(o)??0
 }
-function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);Frontier.floorFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}if(p.guard>worldTime&&!['mage','pyro'].includes(p.id))ellipse(ctx,p.x,p.y,18,10,'#92c4ac22','#a9d9b5',1);if(p.boost>worldTime)ellipse(ctx,p.x,p.y,18,10,'#d0a65a22','#d8b66c',1);for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
+function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
  samDrawGhosts(ctx);const zc=Frontier.huntAt(p);let sorted=[...(Frontier.town(p)?[rondaSacerdote()]:[]),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)&&mesmoTrecho(m,p)),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
   o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);
   ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':window.RPWorld?.party?.()?'#3f9dff':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){const sobe=lugarNome(o);if(sobe>=0){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe)}}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
- Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);window.RPCombat?.draw(ctx);for(let r of rings){ctx.globalAlpha=r.life/.48;let a=1-r.life/.48;ellipse(ctx,r.x,r.y,r.r*(.3+a*.7),r.r*(.18+a*.37),null,r.color,2);ctx.globalAlpha=1}for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
+ Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
 if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='arch'&&window.RPArte){RPArte.arch.pinta(ctx);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.stroke||'#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 // O próximo quadro é agendado antes: um erro isolado não congela o jogo.
 // Em monitores de 120/144 Hz, o teto evita simular e desenhar mais do que o necessário.
@@ -422,7 +385,7 @@ window.addEventListener('keyup',e=>{keys[inputKey(e)]=false});window.addEventLis
 for(let b of document.querySelectorAll('[data-dir]')){let k=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;let d=directionInput();if(d.dx||d.dy)pendingDir=d};b.onpointerup=b.onpointercancel=()=>keys[k]=false}
 $('mobileTarget').onclick=()=>{let m=nearest(9*TILE);if(m)pick(m,false)};$('mobileAttack').onclick=()=>{if(!target)target=nearest(9*TILE);if(target)auto=true;attack()};$('reset').onclick=()=>selectClass(selected);$('respawn').onclick=()=>{clearSam();p.dead=false;p.hp=p.maxhp;p.mp=p.maxmp;let h=nearestFree(p,center(...START));if(h)place(p,h.gx,h.gy);pendingDir=null;updateCamera(0,true);p.actionEnd=0;p.action=null;p.pendingHit=null;target=null;auto=false;path=[];window.RPClassFX?.clear();window.RPCombat?.reset();shots=[];walkGoal=clickMark=null;
  window.dispatchEvent(new CustomEvent('rp-hunt-travel',{detail:h}));$('death').classList.remove('show');log('Você renasceu.','good');updateUI()};$('full').onclick=async()=>{document.body.classList.toggle('fullscreen');try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}$('full').textContent=document.body.classList.contains('fullscreen')?'⛶ Sair da tela cheia':'⛶ Tela cheia'};document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.body.classList.remove('fullscreen');$('full').textContent='⛶ Tela cheia'}});
-window.gridDebug={tileMap,walkable,zone:()=>zoneName(),samurai:()=>({dash:!!p?.samDash,fx:samFX.map(e=>e.type),cracks:samCracks.map(e=>({x:e.x,y:e.y})),ghosts:samGhosts.length}),state:()=>({player:p?{gx:p.gx,gy:p.gy,x:p.x,y:p.y,step:p.step,dead:p.dead,kills:p.kills}:null,monsters:monsters.map(m=>({gx:m.gx,gy:m.gy,x:m.x,y:m.y,step:m.step,dead:m.dead})),path:path.map(t=>({gx:t.gx,gy:t.gy})),ready}),route:(gx,gy)=>pathfind(p,center(gx,gy),0,true)};
+window.gridDebug={tileMap,walkable,zone:()=>zoneName(),samurai:()=>({dash:!!p?.samDash,ghosts:samGhosts.length}),state:()=>({player:p?{gx:p.gx,gy:p.gy,x:p.x,y:p.y,step:p.step,dead:p.dead,kills:p.kills}:null,monsters:monsters.map(m=>({gx:m.gx,gy:m.gy,x:m.x,y:m.y,step:m.step,dead:m.dead})),path:path.map(t=>({gx:t.gx,gy:t.gy})),ready}),route:(gx,gy)=>pathfind(p,center(gx,gy),0,true)};
 
  classes.push({id:'mage',name:'Arcanista',role:'Dano mágico (mágico)',hp:100,mp:155,dmg:19,range:185,speed:108,rate:.83,q:'Dardo arcano',e:'Parada no tempo',r:'Chuva arcana',desc:'Canaliza energia em orbes, dardos e chuva arcana, para o tempo dos inimigos e puxa grupos de inimigos com um poço de gravidade.',type:'ranged'});
  classes.push(...[{"id":"pyro","name":"Pyromancer","role":"Dano mágico (fogo)","hp":105,"mp":145,"dmg":24,"range":160,"speed":104,"rate":0.92,"q":"Bola de fogo","e":"Passo de brasas","r":"Inferno","desc":"Mago especializado em chamas e explosões de fogo em área.","type":"ranged"},{"id":"dwarf","name":"Anão Guerreiro","role":"Tanque · Dano físico (corte)","hp":190,"mp":70,"dmg":26,"range":43,"speed":90,"rate":0.88,"q":"Fende-rocha","e":"Avanço da forja","r":"Ruptura da montanha","desc":"Abre fendas com o machado de duas lâminas. Provoca inimigos e interrompe ataques para proteger o grupo.","type":"melee"}]);
@@ -514,7 +477,7 @@ function abrirBencao(){
   if(!window.RPWorld?.live()){st.textContent='Entre no mundo online para receber a bênção.';return}
   b.disabled=true;st.textContent='O Sacerdote ergue o báculo…';
   try{const a=await RPWorld.doing('abencoar',{});if(a.erro){st.textContent=Armory.problem(a.erro);b.disabled=false;return}
-   p.bencao=true;b.textContent='Abençoado ✓';st.textContent='Bênção recebida: a próxima morte não tira XP.';log('Bênção do Sacerdote: a próxima morte não tira XP.','good');notify('Abençoado!');RPCombat.fx('seal',p,1,{tone:'gold',size:90})}
+   p.bencao=true;b.textContent='Abençoado ✓';st.textContent='Bênção recebida: a próxima morte não tira XP.';log('Bênção do Sacerdote: a próxima morte não tira XP.','good');notify('Abençoado!');RPArte.selo(p,1.6);RPArte.clerig.cura(p,p,.35)}
   catch{st.textContent='Sem resposta do servidor. Tente de novo.';b.disabled=false}
  };
  d.querySelector('#kt-enc-l').append(b);
@@ -822,7 +785,7 @@ function travel(point,name){
  clearEvents();window.RPCombat?.reset();window.RPClassFX?.clear();activateHunt(center(...point));
  const q=nearestFree(p,center(...point));if(!q)return;
  clearSam();keys={};target=null;auto=false;path=[];walkGoal=clickMark=pendingDir=null;
- shots=[];rings=[];particles=[];floaters=[];p.pendingHit=null;p.slowUntil=0;place(p,q.gx,q.gy);
+ shots=[];particles=[];floaters=[];p.pendingHit=null;p.slowUntil=0;place(p,q.gx,q.gy);
  lastDoor=gate(q.gx,q.gy);portalLock=worldTime+.35;
  window.RPClassFX?.teleport(q.x,q.y);
  window.dispatchEvent(new CustomEvent('rp-hunt-travel',{detail:q}));
@@ -1080,9 +1043,8 @@ sprite=function(c,m,t){
  const y=m.dead?0:a.lift||0;
  c.drawImage(sheet,frame*a.w,0,a.w,an.h,-Math.round(a.ax*z),-Math.round(a.foot*z)-y,Math.round(a.w*z),Math.round(an.h*z));c.restore()
 };
-const fxPng={};
-for(const k of ['flame','burst','swirl']){const im=new Image();im.src=compactEffects[k];fxPng[k]=im}
-const palette={poison:['#afe961',65],dark:['#d69dfe',252],fire:['#ff9941',0],blunt:['#ffcc78',17],pierce:['#87dff3',165],slash:['#ffd991',22]};
+// Cor do nome da habilidade, por elemento.
+const palette={poison:'#afe961',dark:'#d69dfe',fire:'#ff9941',blunt:'#ffcc78',pierce:'#87dff3',slash:'#ffd991'};
 const patterns={contact:['Corpo a corpo',.63,1.12],
  arc:['Corte frontal',.63,1.12],line:['Faixa em linha reta',.85,1.35],
  bolt:['Disparo no alvo marcado',.72,1],pool:['Zona de dano persistente',1.12,.65],
@@ -1140,7 +1102,7 @@ function impact(m,h){
  hitTiles(m,h);
  const k=h.skill.type;
  if(k==='pool')hazards.push({m,h,next:worldTime+.72,until:worldTime+2.25});
- // Uma casa a cada tantas, no máximo nove: o desenho cobre a área sem virar parede de efeito (pvfx-fx.js).
+ // Uma casa a cada tantas, no máximo nove: o desenho cobre a área sem virar parede de efeito (efeitos-feras.js).
  RPArte.mob.estoura(m,h,k==='bolt'?[h.at]:h.cells.filter((_,i)=>i%Math.max(1,Math.ceil(h.cells.length/9))===0))
 }
 // Online quem decide a vida do monstro é o servidor: o jogo não enche a vida sozinho quando o monstro volta para casa.
@@ -1182,65 +1144,13 @@ function think(m,dt){
  }
  RPCombat.npc(m,dt)
 }
-// Aviso das habilidades de chefes e Ecos: a forma da área (círculo, anel, cone, faixa) no chão, na cor do elemento,
-// enchendo de quem ataca até o impacto. O dano continua sendo pelas casas de `area()`; o desenho só mostra o formato.
-const AVISO_COR={fire:'#ff7a2e',poison:'#a6e25a',dark:'#c58cff',blunt:'#ffc46b',pierce:'#86def2',slash:'#ff6f61'};
-function avisoForma(c,h){
- const T=TILE,k=h.skill.type,o=h.o,a=h.at,ang=Math.atan2(a.y-o.y,a.x-o.x),m=.45;
- const circulo=(x,y,r)=>{c.moveTo(x+r,y);c.arc(x,y,r,0,Math.PI*2)};
- c.beginPath();
- if(k==='slam')circulo(o.x,o.y,(2.5+m)*T);
- else if(k==='ring'){circulo(o.x,o.y,(4.2+m)*T);c.moveTo(o.x+(1.9-m)*T,o.y);c.arc(o.x,o.y,(1.9-m)*T,0,Math.PI*2,true)}
- else if(k==='pool')circulo(a.x,a.y,(1.42+m)*T);
- else if(k==='bolt')circulo(a.x,a.y,.62*T);
- else if(k==='rain'){circulo(a.x,a.y,(1+m)*T);circulo(a.x-2*T,a.y+2*T,(1+m)*T);circulo(a.x+2*T,a.y-2*T,(1+m)*T)}
- else{
-  const pontos=k==='line'?[[.35-m,-(.7+m)],[5.6+m,-(.7+m)],[5.6+m,.7+m],[.35-m,.7+m]]
-   :k==='fan'?[[.3-m,-(.57+m)],[5.6+m,-(4.4+m)],[5.6+m,4.4+m],[.3-m,.57+m]]
-   :null;
-  const cs=Math.cos(ang),sn=Math.sin(ang),pt=(x,y)=>[o.x+(x*cs-y*sn)*T,o.y+(x*sn+y*cs)*T];
-  if(pontos){pontos.forEach(([x,y],i)=>{const [X,Y]=pt(x,y);i?c.lineTo(X,Y):c.moveTo(X,Y)});c.closePath()}
-  else{c.moveTo(o.x,o.y);c.arc(o.x,o.y,(2.3+m)*T,ang-Math.PI/2,ang+Math.PI/2);c.closePath()} // arc: meia-lua à frente
- }
-}
-function floorFX(c){
- for(const m of monsters)if(m.wind&&!m.dead&&m.wind.o){
-   const h=m.wind,cor=AVISO_COR[m.cfg.kind]||'#ff7a2e',t=clamp((worldTime-h.from)/h.dur,0,1),k=h.skill.type;
-   const fonte=['pool','bolt','rain'].includes(k)?h.at:h.o,alcance=(k==='ring'?4.7:k==='slam'?3:k==='pool'?1.9:k==='rain'?4.5:k==='bolt'?.7:6.2)*TILE;
-   c.save();
-   avisoForma(c,h);
-   // fundo leve e a carga crescendo de quem ataca (ou do alvo, nas magias que caem do céu)
-   c.globalAlpha=.16;c.fillStyle=cor;c.fill();
-   c.save();c.clip();c.globalAlpha=.24+(t>.82?.18*Math.sin(worldTime*40)**2:0);
-   c.beginPath();c.arc(fonte.x,fonte.y,Math.max(1,alcance*t),0,Math.PI*2);c.fill();c.restore();
-   avisoForma(c,h);
-   // contorno tracejado que corre, em duas camadas para ler em qualquer chão
-   c.globalAlpha=.9;c.lineWidth=4;c.strokeStyle='#160f14';c.setLineDash([7,5]);c.lineDashOffset=-worldTime*26;c.stroke();
-   c.lineWidth=2;c.strokeStyle=cor;c.stroke();
-   c.restore()
- }
- // Each portal has its own art now (portais-art.js), so no summon effect is drawn on top of it.
-}
-function flash(c,k,col,age,a,size){
- const im=fxPng[k];if(!im?.naturalWidth||age<0||age>=1)return;
- c.save();c.imageSmoothingEnabled=false;if(col!=='fire')c.filter='hue-rotate('+palette[col][1]+'deg)';
- c.drawImage(im,32*Math.floor(age*(k==='flame'?6:8)),0,32,32,Math.round(a.x-size/2),Math.round(a.y-size/2)-7,size,size);c.restore()
-}
+// Nome da habilidade em cima do chefe enquanto ela carrega. A área e os efeitos ficam em efeitos-feras.js e efeitos-chefes.js.
 function effects(c){
  if(p.gy<topY)return;
- c.save();c.imageSmoothingEnabled=false;
+ c.save();
  for(const m of monsters)if(m.wind&&!m.dead){
-  const h=m.wind,t=clamp((worldTime-h.from)/h.dur,0,.999),color=palette[m.cfg.kind][0];
-  c.font='bold 9px monospace';c.strokeStyle='#191720';c.lineWidth=3;c.textAlign='center';c.fillStyle=color;
-  c.strokeText(h.skill.name,m.x,m.y-m.cfg.bar-16);c.fillText(h.skill.name,m.x,m.y-m.cfg.bar-16);
-  if(h.skill.type==='bolt'){
-   const an=RAW[m.id].anims.projectile,im=imgs[m.id].projectile;
-   const k=Math.max(0,(t-.28)/.72),x=Math.round(m.x+(h.at.x-m.x)*k),y=Math.round(m.y-23+(h.at.y-m.y+9)*k);
-   if(an&&im?.naturalWidth){
-     c.save();c.translate(x,y);c.rotate(Math.atan2(h.at.y-m.y,h.at.x-m.x)+(m.id==='w_drake'||m.id==='w_witch'?Math.PI:0));
-     c.drawImage(im,Math.floor(k*an.n)*an.w,0,an.w,an.h,-an.w/2,-an.h/2,an.w,an.h);c.restore()
-   }else flash(c,'burst',m.cfg.kind,.32,{x,y},22);
-  }
+  const y=m.y-(m.cfg.labelOffset||m.cfg.bar)-16;c.font='bold 9px monospace';c.strokeStyle='#191720';c.lineWidth=3;c.textAlign='center';c.fillStyle=palette[m.cfg.kind];
+  c.strokeText(m.wind.skill.name,m.x,y);c.fillText(m.wind.skill.name,m.x,y)
  }
  c.restore()
 }
@@ -1513,7 +1423,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,floorFX,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.
@@ -1583,7 +1493,7 @@ const RPFull=window.RPFull=(()=>{
    f=age<release?Math.floor(age/release*4):age<catchTime?4+Math.floor((age-release)/.74*6):10+Math.floor((age-catchTime)/.26*5)
   }else if(dur>0)f=Math.floor(age/dur*n);
   else f=Math.floor(phase*(key==='run'?13:key==='walk'?10:7))%n;
-  if(key==='buffsword'&&f>6&&f<10)f=10;// o clarão da folha dá lugar ao brado de pvfx-fx.js
+  if(key==='buffsword'&&f>6&&f<10)f=10;// o clarão da folha dá lugar ao brado de efeitos.js
   return {id:actor,k:key,f:clamp(f,0,n-1)}
  }
  function draw(c,id,key,f,x,y,z,flip=false){
@@ -1941,4 +1851,4 @@ window.addEventListener('rp-hunt-travel',()=>{
  const z=ready&&p&&Frontier.huntAt(p);
  for(const id of new Set(z?.kinds||[]))Sprites.load(id).catch(e=>console.warn(id,e))
 });
-async function init(){await Promise.all([loadWorld(),loadSamFX()]);await Sprites.first();for(let [i,c] of classes.entries()){let b=document.createElement('button');b.className='class';let v=document.createElement('canvas');v.width=78;v.height=59;let cx=v.getContext('2d');cx.imageSmoothingEnabled=false;let a=RAW[c.id],an=a.anims.idle;let scl=1.15;cx.drawImage(imgs[c.id].idle,0,0,a.w,an.h,Math.round(39-a.w*scl/2),Math.round(52-a.foot*scl),Math.round(a.w*scl),Math.round(an.h*scl));b.append(v);let n=document.createElement('b');n.textContent=c.name;b.append(n);let r=document.createElement('small');r.textContent=c.role;b.append(r);b.onclick=()=>{if(i!==selected)selectClass(i)};$('classes').append(b)}if(document.readyState==='loading')await new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}));Frontier.install();ready=true;selectClass(0,false);requestAnimationFrame(loop);Sprites.rest()}init().catch(e=>{$('alive').textContent='Erro ao carregar sprites';console.error(e)});
+async function init(){await loadWorld();await Sprites.first();for(let [i,c] of classes.entries()){let b=document.createElement('button');b.className='class';let v=document.createElement('canvas');v.width=78;v.height=59;let cx=v.getContext('2d');cx.imageSmoothingEnabled=false;let a=RAW[c.id],an=a.anims.idle;let scl=1.15;cx.drawImage(imgs[c.id].idle,0,0,a.w,an.h,Math.round(39-a.w*scl/2),Math.round(52-a.foot*scl),Math.round(a.w*scl),Math.round(an.h*scl));b.append(v);let n=document.createElement('b');n.textContent=c.name;b.append(n);let r=document.createElement('small');r.textContent=c.role;b.append(r);b.onclick=()=>{if(i!==selected)selectClass(i)};$('classes').append(b)}if(document.readyState==='loading')await new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}));Frontier.install();ready=true;selectClass(0,false);requestAnimationFrame(loop);Sprites.rest()}init().catch(e=>{$('alive').textContent='Erro ao carregar sprites';console.error(e)});

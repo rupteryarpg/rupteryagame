@@ -8,8 +8,10 @@ const assert = require('node:assert/strict')
 process.chdir(__dirname)
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
 const json = file => JSON.parse(read(file))
+// Um arquivo incluído pode incluir outros (class-fx.js → efeitos.js → efeitos-feras.js).
+const inclui = file => read(file).replace(/^\/\/ @include ([a-z0-9_-]+\.js)\n/gm, (_, path) => inclui(path))
 function script(file) {
-  const source = read(file).replace(/^\/\/ @include ([a-z0-9_-]+\.js)\n/gm, (_, path) => read(path))
+  const source = inclui(file)
   return source.replace(/\/\* @json ([a-z0-9-]+\.json) \*\/null/g, (_, path) => JSON.stringify(json(path)))
 }
 
@@ -78,6 +80,7 @@ assert(!html.includes('sb_secret_') && !html.includes('service_role'))
 fs.rmSync('dist', { recursive: true, force: true })
 fs.mkdirSync('dist', { recursive: true })
 // HTML único, para os testes sem servidor.
-fs.writeFileSync('dist/completo.html', html)
+// O forno dos efeitos vai dentro dele, como texto: sem servidor não há Worker, e o jogo monta as folhas na própria página.
+fs.writeFileSync('dist/completo.html', html.replace('</body>', () => '<script type="text/plain" id="rp-forno">' + read('efeitos-forno.js').replace(/<\/script/gi, '<\\/script') + '</script></body>'))
 require('./build-site.cjs')({ template, parts, soundBank, read })
 console.log('Olimpo Online', Buffer.byteLength(html), 'bytes, SHA-256', crypto.createHash('sha256').update(html).digest('hex'))

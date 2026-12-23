@@ -95,7 +95,7 @@ function tune(){
  }
 }
 tune();
-let events=[],effects=[];
+let events=[];
 function later(delay,fn){const k=habAtual;events.push({owner:p,t:worldTime+delay,fn:k?()=>comGrau(k,fn):fn})}
 // Pontos de habilidade (graus.sql no servidor): 1 a cada 5 níveis; Q, E, R e F vão do grau 1 ao 10. Cada grau soma 6% ao que a habilidade faz:
 // dano (baseDamage, em rpg-system.js), cura (heal da Clériga, fornalha do Anão) ou duração (proteções e buffs). `habAtual` é a tecla da habilidade
@@ -118,17 +118,12 @@ function aprender(k){
  RPWorld.doing('aprender',{tecla:k}).then(r=>{if(r.erro)notify(Armory.problem(r.erro));else ok()},()=>notify('Sem resposta do servidor. Tente de novo.'))
 }
 window.RPGrau={grau,pontos:pontosLivres,gastos:grausGastos,pode:podeAprender,fator:fatorGrau,com:comGrau,atual:()=>habAtual,efeito:efeitoGrau,aprender,libera:LIBERA};
-function fx(key,o,life=.4,opt={}){
- if(effects.length>=150)effects.shift();
- effects.push({key,x:o.x,y:o.y,start:worldTime+(opt.delay||0),life,...opt})
-}
-// O impacto de cada classe fica em pvfx-fx.js.
-const luz=id=>['glad','dwarf','cent','viking','arch','monk'].includes(id);
+// O desenho de cada golpe fica em efeitos.js (RPArte).
 function hit(v,n,stun=0,forca=1){
  if(!valid(v))return;
  damageMob(v,n);
  if(stun&&!v.dead){v.stun=Math.max(v.stun||0,worldTime+stun);v.bite=v.wind=null;v.pendingHit=0}
- if(luz(p.id))RPArte.bate(p.id,v,forca,p);else fx('spark',v,.27,{tone:palette[p.id]})
+ RPArte.bate(p.id,v,forca,p)
 }
 function area(o,test,mult,stun=0,seen=null){
  const n=baseDamage()*mult;
@@ -151,7 +146,7 @@ const monge=(()=>{
  const em=(o,d,v)=>{const dx=v.gx-o.gx,dy=v.gy-o.gy,n=Math.hypot(d.dx,d.dy)||1,ao=(dx*d.dx+dy*d.dy)/n,lado=Math.abs(dx*d.dy-dy*d.dx)/n;return ao>=.9&&ao<=3.1&&lado<.6};
  const celula=o=>({gx:Math.floor(o.x/32),gy:Math.floor(o.y/32)});
  function usa(k,o,d){
-  // Todos os efeitos vêm do banco PVFX do jogo (pvfx-fx.js → monk).
+  // Os desenhos ficam em efeitos.js → monk.
   if(k==='q'){action(p,'sopro',.72);RPArte.monk.q(p,d);later(.34,()=>area(o,v=>em(celula(o),d,v),1.85))}
   else if(k==='e'){
    // Salto: nuvem na decolagem, voo curto por cima de quem estiver no caminho e impacto no chão na chegada.
@@ -187,7 +182,7 @@ function shout(o){
   if(D(o,m)>5||!valid(m)||!clear(o,m)||window.RPWorld?.mirror(m))continue;
   m.aggro=true;m.nextPath=0;m.route=[];m.tauntUntil=worldTime+5;m.taunter=p;
   m.wind=m.bite=null;m.pendingHit=0;m.actionEnd=worldTime;
-  fx('alert',m,.84,{follow:m,delay:.37});count++
+  RPArte.alerta(m,.3);count++
  }
  float(p.x,p.y-55,'Provocação · '+count,'#ffd57a')
 }
@@ -218,7 +213,7 @@ function shout(o){
   const t=G().dwarf.e(visual||p,alvo);if(visual)return;guard(2);trava(.2);
   later(t,()=>{shake(false);let num=0;
    for(const v of monsters){if(!valid(v)||D(alvo,v)>1||!clear(alvo,v))continue;hit(v,baseDamage()*1.35,0,1);if(!valid(v)||window.RPWorld?.mirror(v))continue;
-    v.aggro=true;v.taunter=p;v.tauntUntil=worldTime+3;v.nextPath=0;v.wind=v.bite=null;v.pendingHit=0;v.actionEnd=worldTime;v.route=[];fx('alert',v,.7,{follow:v,tone:'gold'});num++}
+    v.aggro=true;v.taunter=p;v.tauntUntil=worldTime+3;v.nextPath=0;v.wind=v.bite=null;v.pendingHit=0;v.actionEnd=worldTime;v.route=[];RPArte.alerta(v);num++}
    if(num)float(p.x,p.y-53,'Provocação · '+num,'#ffcf74')})
  }
  const ANEL=n=>{const l=[];for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)if(Math.max(Math.abs(x),Math.abs(y))===n)l.push([x,y]);return l};
@@ -275,12 +270,12 @@ function castHabilidade(k){
  else if(id==='dwarf'){if(k==='q')martelo(o,d);else if(k==='e')pedregulho(o,at);else if(k==='r')fornalha(o);else erupcao(o)}
  else if(s===taunt)shout(o);
  else if(id==='sam'){
-  fx('seal',at,.91,{tone,size:100});
+  // Cinco cortes, cada um de um lado, e a meia-lua que fecha a área com o último.
   for(let j=0;j<5;j++){
-   const a=theta+j*2.4;
-   fx('cut',at,.31,{tone,theta:a,size:111,delay:j*.15});
+   RPArte.sam.corte(at,theta+j*2.4,.07+j*.15);
    later(.13+j*.15,()=>area(at,v=>radius(at,v,1.5),.75))
   }
+  RPArte.sam.lua(at,d.dx||(p.flip?-1:1),.55)
  }else if(id==='arch'){
   if(k==='e'){
    // Marca do caçador: a flecha acerta o alvo e o inimigo mais próximo dele fica marcado por 8 s.
@@ -294,7 +289,7 @@ function castHabilidade(k){
     later(t,()=>{
      hit(alvo,baseDamage()*1.1);
      const presa=monsters.filter(u=>u!==alvo&&valid(u)&&D(alvo,u)<=5&&D(p,u)<=7&&clear(p,u)).sort((a,b)=>D(a,alvo)-D(b,alvo))[0];
-     if(presa){p.marca={m:presa,ate:worldTime+8};float(presa.x,presa.y-52,'◎ Marcado','#ffd765');RPArte.arch.tiro(fim,{x:presa.x,y:presa.y-18},.12,false)}
+     if(presa){p.marca={m:presa,ate:worldTime+8};RPArte.arch.marca(presa,8);float(presa.x,presa.y-52,'◎ Marcado','#ffd765');RPArte.arch.tiro(fim,{x:presa.x,y:presa.y-18},.12,false)}
     })
    })
   }else if(k==='q'){
@@ -321,7 +316,7 @@ function castHabilidade(k){
   }else if(k==='f'){
    // A salva sobe do arco quando a corda solta (pose alto) e a chuva cai depois dela.
    const s=Math.abs(at.x-o.x)>4?Math.sign(at.x-o.x):p.flip?-1:1,sol=RPArte.arch.solta(.45,'alto');
-   later(sol,()=>RPArte.arch.sobe(p));
+   later(sol,()=>RPArte.arch.sobe(p));for(let j=0;j<3;j++)RPArte.arch.salva(at.x,at.y,sol+.45+j*.36,s);
    for(let j=0;j<3;j++){
     for(let n=0;n<9;n++){
      const a=n*2.4+j,r=20*Math.sqrt(n);
@@ -360,7 +355,7 @@ function castHabilidade(k){
   RPArte.glad.r(o,{...end,flip:p.flip},d);
   later(.2,()=>{shake(false);area(end,v=>front(end,d,v),1.45,1.2)})
  }else if(k==='r'){
-  guard(5);RPArte.cent.r(p);fx('shield',o,.76,{tone,follow:p})
+  guard(5);RPArte.cent.r(p)
  }else if(id==='glad'){
   for(let j=0;j<3;j++)later(j*.33,()=>{RPArte.glad.f(p,j);later(.14,()=>area(point(p),v=>radius(p,v,2),1.15))})
  }else if(id==='cent'){
@@ -439,85 +434,8 @@ function npc(m,dt){
  // Laser do Ciclope (o segundo ataque, que sai do olho): quem é atingido fica Fragilizado (−30% de armadura por 6 s).
  const laser=native?.k==='attack2'&&m.id.startsWith('w_cyclops');
  m.bite={end:worldTime+dur,o,d:dir,at,melee,big,laser};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
- // Desenho do golpe em pvfx-fx.js (RPArte.mob). O selo no chão marca a área do golpe forte, que dá para evitar.
- if(big)fx('seal',at,dur,{tone:RPArte.mob.tom(m),source:m,size:88});
+ // Desenho do golpe em efeitos-feras.js (RPArte.mob). A área do golpe forte acende no chão e dá para evitar.
  RPArte.mob.comeca(m,m.bite,wind,travel)
-}
-const colors={gold:['#902d1d','#ec7028','#ffd562','#fff9cd'],ice:['#234794','#2fabea','#99efff','#effeff'],earth:['#852324','#dc4a1a','#ffb13a','#ffe8ba'],red:['#75152b','#e03c41','#ff9268','#fff2c0'],arcane:['#462279','#8955dd','#c698ff','#fff3ff'],leaf:['#1e6254','#4ec486','#c1ec84','#faffd8'],venom:['#3a6b19','#84cc22','#d5fa52','#faffbc']};
-const atlas=new Map();
-function frame(kind,tone,i){
- const id=kind+tone+i;if(atlas.has(id))return atlas.get(id);
- const el=document.createElement('canvas');el.width=el.height=80;
- const g=el.getContext('2d'),pal=colors[tone]||colors.gold,t=i/11,pi=Math.PI,cos=Math.cos,sin=Math.sin;
- function dot(x,y,k,w=1){g.fillStyle=pal[k];g.fillRect(Math.round(40+x-w*.5),Math.round(40+y-w*.5),w,w)}
- function line(x,y,u,v,k,w=1){const n=Math.ceil(Math.max(1,Math.abs(u-x),Math.abs(v-y)));for(let j=0;j<=n;j++)dot(x+(u-x)*j/n,y+(v-y)*j/n,k,w)}
- function ray(a,r,l,k,w=1,z=1){line(cos(a)*r,sin(a)*r*z,cos(a)*(r+l),sin(a)*(r+l)*z,k,w)}
- function star(x,y,s){line(x-s,y,x+s,y,2);line(x,y-s*1.5,x,y+s*1.5,2);dot(x,y,3,3)}
- const fade=Math.sin(pi*t);
- if(kind==='cut'||kind==='spin'){
-  const spin=kind==='spin',s=spin?2:1;
-  for(let j=0;j<s;j++)for(let q=0;q<=104;q++){
-   const u=q/104,a=(spin?t*6.28+j*pi:-1.45+t*4.75)-(1-u)*2.54;
-   if(!spin&&Math.abs(a)>1.4)continue;
-   const w=Math.floor((spin?5:7)*fade*sin(u*2.99)),r=30+4*u;
-   for(let b=-w;b<=1;b++)dot(cos(a)*(r+b),sin(a)*(r+b)*(spin?.64:1),b===1?0:b===0?3:b>=-2?2:b<-w*.7?0:1);
-   if(u>.27&&u<.94)dot(cos(a)*(r-w-3),sin(a)*(r-w-3)*(spin?.64:1),1);
-  }
-  if(t>.32&&t<.79)star(29,0,Math.round(fade*4))
- }else if(kind==='roar'){
-  for(let j=0;j<3;j++){
-   const u=(i-2*j)/8;if(u<0||u>=1)continue;
-   for(let a=-1.02;a<1.04;a+=.025)for(const side of [-1,1]){
-    const r=8+29*(1-(1-u)**2),x=r*cos(a)*side,y=r*sin(a)*.82,b=Math.max(1,Math.ceil((1-u)*4*(1-Math.abs(a))));
-    dot(x,y,0,b+2);dot(x+side,y,1,b);dot(x+2*side,y,3)
-   }
-  }
-  for(let n=0;n<16;n++){const a=n*2.4;if(Math.abs(cos(a))>.37)ray(a,10+t*23,5*(1-t),2)}
- }else if(kind==='shield'){
-  for(let y=-29;y<29;y++){const r=19-Math.max(0,y-3)*.69;
-   for(const s of [-1,1]){dot(s*r,y,0,4);dot(s*r,y,2,2);dot(s*(r-3),y,1)}
-  }
-  line(-19,-28,19,-28,3,2);line(0,-23,0,18,2,2);line(-13,-8,13,-8,2,2);star(0,-8,6)
- }else if(kind==='ring'||kind==='seal'||kind==='quake'){
-  const r=kind==='seal'?35:8+28*Math.sqrt(t);
-  for(let j=0;j<165;j++){
-   const a=j*pi/82;if(j%22<3)continue;
-   const x=r*cos(a),y=r*sin(a)*.74;
-   dot(x,y,0,3);dot(x,y,2,1);if(j%22===5)star(x,y,2)
-  }
-  if(kind==='quake')for(let j=0;j<9;j++){const a=j*2.4;ray(a,2,r-4,0,3,.74);ray(a,4,r-6,1,1,.74);ray(a+.15,r*.46,7,2,1,.74)}
- }else if(kind==='alert'){
-  line(0,-19,0,3,0,10);line(0,-18,0,3,2,6);line(-1,-17,-1,-2,3,2);dot(0,13,0,10);dot(0,13,3,6)
- }else if(kind==='arrow'){
-  line(-32,0,23,0,0,4);line(-32,0,26,0,2,2);
-  for(const d of [-1,1]){line(30,0,16,8*d,3,3);line(22,0,15,5*d,2,3);line(-18,0,-30,6*d,1,4)}
- }else if(kind==='wind'){
-  for(let y=-23;y<25;y+=6){const x=57*t-30+sin(y*3)*6;line(x,y,x-17*fade,y,2,2);dot(x,y,3,2)}
- }else{
-  for(let j=0;j<14;j++){
-   const a=j*2.4,r=3+t*(21+j%5*3);
-   ray(a,r,8*fade,1,3);ray(a,r,6*fade,3);if(j%4===0)star(cos(a)*r,sin(a)*r,2)
-  }
-  if(i<6)star(0,0,17-i*2)
- }
- atlas.set(id,el);return el
-}
-// chao: selos, anéis e tremores vão por baixo dos personagens (class-fx.js chama antes de desenhá-los).
-function draw(c,chao=false){
- c.save();c.imageSmoothingEnabled=false;
- for(const e of effects){
-  const t=(worldTime-e.start)/e.life,ground=['ring','quake','seal'].includes(e.key);if(t<0||t>=1||ground!==chao)continue;
-  let x=e.follow?.x??e.x,y=e.follow?.y??e.y,ang=e.theta||0;
-  if(e.to){ang=Math.atan2(e.to.y-y,e.to.x-x);x+=(e.to.x-x)*t;y+=(e.to.y-y)*t}
-  if(!inView(x-160,y-160,320,320))continue;
-  const key=e.key,tone=e.tone||'gold',n=Math.floor(t*12),size=e.size||({arrow:32,roar:118,shield:54,alert:26,spark:29,smash:73,wind:63}[key]||74);
-  c.save();c.translate(Math.round(x),Math.round(y-(ground?0:key==='roar'?29:key==='alert'?(e.follow.cfg.bar||40)+16:17)));
-  c.globalAlpha=Math.min(1,(1-t)*4);
-  if(!ground)c.rotate(ang);if(key==='smash')c.translate(20,0);
-  c.drawImage(frame(key,tone,n),-size/2,-size/2,size,size);
-  c.restore()
- }
- c.restore()
 }
 const update0=update;
 update=function(dt){update0(dt);tick()};
@@ -525,15 +443,10 @@ function tick(){
  const due=events.filter(e=>worldTime>=e.t);
  events=events.filter(e=>worldTime<e.t&&e.owner===p);
  for(const e of due)if(e.owner===p&&!p.dead)e.fn();
- effects=effects.filter(e=>worldTime<e.start+e.life&&(!e.source||(!e.source.dead&&e.source.bite&&!(e.source.stun>worldTime))))
 };
-function reset(){events=[];effects=[];for(const m of monsters){m.taunter=null;m.tauntUntil=0;m.bite=null}}
+function reset(){events=[];for(const m of monsters){m.taunter=null;m.tauntUntil=0;m.bite=null}}
 const choose=selectClass;selectClass=function(...args){reset();const v=choose(...args);tune();return v};
 window.addEventListener('rp-hunt-travel',reset);
-function basic(o,m){
- if(o.id!=='cent')return;
- const theta=Math.atan2(m.y-o.y,m.x-o.x);fx(o.id==='dwarf'?'smash':'cut',o,.33,{theta,tone:palette[o.id],size:76})
-}
 // `m`: o monstro que o aliado atacou (vem no golpe). Vira o aliado para ele antes de desenhar.
 function remote(k,o,m){
  if(m&&!m.dead){o.flip=m.x<o.x;o.facing=dir8(m.x-o.x,m.y-o.y)}
@@ -545,13 +458,12 @@ function remote(k,o,m){
   const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},c=center(Math.floor(o.x/32),Math.floor(o.y/32)),eu={x:o.x,y:o.y,flip:o.flip};
   return k==='q'?martelo(c,d,eu):k==='e'?pedregulho(c,m?{x:m.x,y:m.y}:{x:o.x+d.dx*112,y:o.y+d.dy*112},eu):k==='r'?fornalha(c,o):erupcao(c,eu)
  }
- if(k==='a'&&o.id!=='cent'&&o.id!=='arch')return;
- const tone=palette[o.id],theta=o.flip?Math.PI:0;
+ if(k==='a'&&o.id!=='arch')return;
  if(k!=='a'&&(o.id==='glad'||o.id==='cent')){
   const G=RPArte,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
   if(k==='e')return G.glad.e(o);if(k==='q')return G[o.id].q(o,d);
   if(o.id==='glad'){if(k==='r')return G.glad.r({x:o.x-d.dx*96,y:o.y-d.dy*96},o,d);for(let i=0;i<3;i++)G.depois(i*.33,()=>G.glad.f(o,i));return}
-  if(k==='r'){G.cent.r(o);return fx('shield',o,.74,{tone})}
+  if(k==='r')return G.cent.r(o);
   const c=center(Math.floor(o.x/32),Math.floor(o.y/32));return G.cent.f([1,2,3,4].map(i=>center(c.gx+d.dx*i,c.gy+d.dy*i)),d)
  }
  if(o.id==='arch'){
@@ -561,7 +473,7 @@ function remote(k,o,m){
 
   // Com o monstro do golpe, as flechas vão nele; sem ele, para a frente.
   const alvo=m?{x:m.x,y:m.y-20}:null,cx=m?m.x:o.x+d.dx*128,cy=m?m.y:o.y+d.dy*128;
-  if(k==='f'){const sol=A.solta(.45,'alto');G.depois(sol,()=>A.sobe(agora()));for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(cx+r*Math.cos(a),cy+r*Math.sin(a),sol+.1+j*.36+n*.014,s)}return}
+  if(k==='f'){const sol=A.solta(.45,'alto');G.depois(sol,()=>A.sobe(agora()));for(let j=0;j<3;j++)A.salva(cx,cy,sol+.45+j*.36,s);for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(cx+r*Math.cos(a),cy+r*Math.sin(a),sol+.1+j*.36+n*.014,s)}return}
   return G.depois(A.solta(.45),()=>{
    const b=A.boca(agora()),mira=alvo?Math.atan2(alvo.y-b.y,alvo.x-b.x):ang,longe=alvo?Math.max(40,Math.hypot(alvo.x-b.x,alvo.y-b.y)):170;
    if(k==='a')return A.flecha(b,{x:b.x+Math.cos(mira)*longe,y:b.y+Math.sin(mira)*longe},Math.max(.12,.5*longe/170));
@@ -569,7 +481,15 @@ function remote(k,o,m){
    const fan=k==='r';for(let j=fan?-2:0;j<=(fan?2:0);j++){const a=mira+j*.26,l=j?Math.max(longe,170):longe;A.tiro(b,{x:b.x+Math.cos(a)*l,y:b.y+Math.sin(a)*l},Math.max(.1,.31*l/170),k==='q')}
   })
  }
- fx(k==='f'?'quake':k==='r'?'shield':o.id==='dwarf'?'smash':'cut',o,.52,{tone,theta})
+ // Outro samurai: os mesmos golpes, sem dano.
+ if(o.id==='sam'){
+  const S=RPArte.sam,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},eu={x:o.x,y:o.y,flip:o.flip,ref:o.ref};
+  if(k==='q')return S.q(eu,d);if(k==='e')return S.e(o.ref||eu,d);
+  if(k==='r')return S.r(eu,d,[1,2,3,4,5].map(i=>({x:o.x+d.dx*32*i,y:o.y+d.dy*32*i})),.065);
+  const at=m?{x:m.x,y:m.y}:{x:o.x+d.dx*64,y:o.y+d.dy*64},ang=Math.atan2(d.dy,d.dx);for(let j=0;j<5;j++)S.corte(at,ang+j*2.4,.07+j*.15);S.lua(at,d.dx||(o.flip?-1:1),.55)
+ }
 }
-return {FRAGIL,fragilizar,cleave,insideFan,tick,cast,custom,book,draw,front,npc,bait,basic,tune,clear,reset,remote,fx,monge}
+// Casas livres a até r de um ponto: a área que o golpe forte de um monstro vai pegar.
+function casasEm(o,r){const l=[];for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++){const c=center(o.gx+x,o.gy+y);if(Math.hypot(x,y)<=r+.001&&walkable(c.gx,c.gy))l.push(c)}return l}
+return {FRAGIL,fragilizar,cleave,insideFan,tick,cast,custom,book,front,npc,bait,tune,clear,reset,remote,casasEm,monge}
 })();

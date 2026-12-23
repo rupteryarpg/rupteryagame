@@ -153,18 +153,16 @@ const Ecos=(()=>{
  return {server,paid,live:()=>live,balance,toUnits,toLife,actor,status,choose,restore,snapshot,contact,clear,tick}
 })()
 
-// Aura presa aos pés do personagem. Só o saque recebido dispara o efeito.
+// Saque raro: um feixe de luz na cor da raridade sobe de quem recebeu, e o aviso com o item aparece no alto. O desenho é de efeitos.js (RPArte.raro).
 const Brilho=(()=>{
  const colors={3:['#c38bff','#6c36db'],4:['#ffda72','#fa8c1a'],5:['#ff737e','#d51a4e']}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- // Oito quadros do redemoinho compacto de Rupterya.
- const swirl=new Image()
- swirl.src=compactEffects.swirl
  let active=null,card
  function show(item){
    if(!colors[item.rank]||!p)return
    if(active&&active.hero===p&&worldTime-active.time<.4&&active.item.rank>item.rank)return
    active={hero:p,item,time:worldTime}
+   if(!reduced.matches)RPArte.raro(p,item.rank)
    window.RPSom?.raro?.(item.rank)
    const [color,shade]=colors[item.rank]
    if(!card){
@@ -180,34 +178,11 @@ const Brilho=(()=>{
    card.replaceChildren(Armory.icon(item),text)
    if(!reduced.matches)card.animate([{opacity:.5,translate:'0 8px'},{opacity:1,translate:'0 0'}],{duration:200})
  }
- function draw(c){
+ function draw(){
    if(!active)return
-   const {hero,item,time}=active,t=worldTime-time
+   const {hero,time}=active,t=worldTime-time
    if(t>3.2||p!==hero||p.dead){active=null;card.style.display='none';return}
    card.style.opacity=clamp((3.2-t)*2,0,1)
-   if(reduced.matches||t>2.5)return
-   const [light,dark]=colors[item.rank],a=Math.min(1,t*7,(2.5-t)*1.8),pulse=(1+Math.sin(t*6))/2
-   c.save();c.translate(Math.round(p.x),Math.round(p.y));c.globalCompositeOperation='lighter'
-   const glow=c.createRadialGradient(0,-20,5,0,-20,47)
-   glow.addColorStop(0,light+'55');glow.addColorStop(.54,dark+'65');glow.addColorStop(1,dark+'00')
-   c.fillStyle=glow;c.globalAlpha=a*(.58+.36*pulse);c.fillRect(-48,-70,96,100)
-   c.globalAlpha=a*.79
-   if(t<.68&&swirl.naturalWidth){
-     c.save();c.imageSmoothingEnabled=false
-     c.filter='hue-rotate('+({3:253,4:26,5:339}[item.rank])+'deg)'
-     c.globalAlpha=a*.68;c.drawImage(swirl,32*Math.floor(8*t/.68),0,32,32,-40,-54,80,80)
-     c.restore()
-   }
-   const r=18+4*pulse
-   ellipse(c,0,0,r,r*.43,null,light,1.5)
-   if(t<.7){c.globalAlpha=a*(1-t/.7);ellipse(c,0,0,20+50*t,9+24*t,null,light,2)}
-   for(let i=0;i<23;i++){
-     const v=(t*.66+i/23)%1,angle=i*2.4+t*1.9,x=Math.round(Math.cos(angle)*(17+10*v)),y=Math.round(Math.sin(angle)*9-69*v)
-     c.globalAlpha=a*Math.sin(Math.PI*v);c.fillStyle=i%4?light:'#fff2dc'
-     c.fillRect(x,y,2,2)
-     if(i%4===0){c.fillRect(x-2,y,6,1);c.fillRect(x,y-3,1,7)}
-   }
-   c.restore()
  }
  return {show,draw}
 })()
