@@ -103,6 +103,15 @@
 | Esgoto 2, Poço da Roda | verde-azulado frio | roda que gira, cabeça de leão com queda, ponte, slimes | pedra molhada | pilar com fogo; teto caído fecha a direita |
 | Vorgath 3, Trono de Hades | eclipse, cinza frio e lava | trono com chifres, ninho de ovos, três quedas de lava | basalto em hexágonos | dois obeliscos com corrente |
 
+### Casa do jogador (23/12/2026). O dono ainda não viu
+- **Onde fica.** `casa.py` gera a cena `casa` em `lateral-arte.js` (15 s, 278 KB). A sala tem 512 px (x = 0 é a coluna 24) e 264 px de arte de cada lado, para a tela larga. Marcos: janela com o vale e a lua, lareira com o crânio do dragão, cortina violeta com círculo que gira, forja, escada; em pé aparecem o teto de toras e o porão.
+- **O que se vê de verdade.** No computador (1280×720) a barra de cima come o alto: só 92 px acima do horizonte aparecem, não 116. O marco inteiro cabe entre -90 e 0.
+- **Paisagem dentro de janela.** Camadas com fração de .86 a .965. Fração baixa prende a camada à tela e a lua sai da janela conforme o aparelho. Lugar: `x + 130 - 121*(1-f)`.
+- **Assoalho em leque.** `tabuas` traz as tábuas da parede para a frente, abrindo com a perspectiva: `reta` 2,4 a 3,6, contra 33,7 da casa antiga. Serve também para o teto.
+- **Chão que todo herói lê.** Meça com os sprites das classes (`tira-sprites.cjs`); em `herois.png` só os três primeiros são heróis, o resto é monstro. A Clériga é toda escura: com o chão abaixo de uns (70,45,32) ela some.
+- **Erros que cometi aqui.** Crânio de frente lê como caveira de gente: de perfil lê como dragão. Nó da madeira em anel parece número. `manchas` laranja no chão parece fumaça suja; o clarão do fogo ficou melhor em quadros de pontilhado (`clarao`). Desgaste escuro no tapete parece mofo. Viga escura no alto da tela some atrás da barra e rouba o marco. Peça com linhas vazias embaixo sobe na parede: use `recorta`.
+- **Fraco ainda.** O movimento dá de 2,7 a 4,8% da tela por quadro, conforme a rajada (Esgoto 1 dá 3,6 e o Labirinto 2,9 na mesma conta). No celular deitado, os painéis cobrem quase toda a parede.
+
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
 2. Copie o script do mapa mais parecido, troque paletas, céu e o que está em pé; escolha 3 marcos e uma entrada própria. Não repita a árvore, a lua ou a entrada de outro mapa.
