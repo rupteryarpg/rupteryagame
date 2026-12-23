@@ -1,4 +1,4 @@
-"""Animações dos bichos iniciais: idle 6, walk 6, attack 6, hurt 3, death 6. Só ataque básico."""
+"""Animações dos bichos iniciais: idle 8 (rato) ou 6, walk 6, attack 6, hurt 3, death 6. Só ataque básico."""
 import math
 import rato2,slime2,goblin2
 S,C,pi=math.sin,math.cos,math.pi
@@ -7,7 +7,8 @@ def passo(p,amp,alto=2):   # pé: apoio vai para trás, balanço volta levantand
     return (amp-2*amp*p/.5,0) if p<.5 else (-amp+2*amp*(p-.5)/.5,round(alto*S(pi*(p-.5)/.5)))
 def rato():
     F=rato2.frame;B=((8,0),(5,0),(-9,0),(-12,0));A={}
-    A['idle']=[F(bob=[0,0,1,1,1,0][i],rabo=[0,.3,.6,.8,.5,.2][i],olho='fechado' if i==4 else 'aberto') for i in range(6)]
+    # respira, fareja e balança o rabo sem parar: nenhum quadro repetido e nenhum salto (régua: emenda e tranco perto de 1)
+    A['idle']=[F(bob=.5-.5*C(2*pi*i/8),corcunda=.7*S(2*pi*i/8),rabo=.25+1.0*S(2*pi*i/8),hx=.9*S(2*pi*i/8+.9),hy=.6*C(2*pi*i/8+.4),olho='fechado' if i==5 else 'aberto') for i in range(8)]
     def pernas(p):
         o=[]
         for (x0,_),f in zip(B,(0,.5,.5,0)):
