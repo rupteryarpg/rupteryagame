@@ -1,6 +1,20 @@
 # Cenas vivas da visão lateral: separa do fundo o que se mexe (planta, copa, cipó, lanterna, água, queda, ilha) e grava os
 # dados que lateral-vida.js desenha. Um Palco é uma lista de desenhos em ordem: `f` (atrás de quem anda) e `g` (na frente).
 # As peças que se mexem vão juntas numa folha só; a água vai em dois mapas (_agua e _refl); os números, em _dados.
+#
+# Formato dos desenhos (o que `op` guarda e LateralVida.T desenha). f = fração da câmera (1 = preso na faixa); rep = largura em que se repete.
+#  ['c',img,f,y|None=alto da tela,px/s,transparência,respira,vaivém]   ['i',img,x,y]
+#  ['p',f,rep,[[peça,x,y,virada?]],alto?]      peça da folha: [x,y,larg,alt,perfil?,[luz x,luz y,raio,cor]?]
+#  ['f',img,f,y|None,perfil,pedaço,px/s,x]     perfil: [y preso,y solto,desvio em px,poses de cada lado,tufo em px (0 = peça dura)]
+#  ['q',f,rep,[[peça do 1º quadro,quadros,x,y,por segundo,atraso]]]     ['b',altura,período,fase,[desenhos],de lado,período]   ['a',nº da água]
+#  ['n',f,y,altura,cor,transparência,px/s,semente,malha=128,corte=.36,soma?]   malha < 128: manchas de sol ou de sombra no chão
+#  ['l',[[x,y,raio,cor,achatamento?]]]         ['h',[[x,y do pé,tamanho,'v|a|c|m|g',raio da luz]]]
+#  ['v',[[x,y,altura,abertura,cor,bolas,px/s,raio]],f,rep]             ['z',[[peça,quadros,x,y,dx,dy,período,cor,raio]]]
+#  ['s','folha|vagalume|brasa|borboleta|poeira',quantas a cada 640 px,cores,y mais alto,y mais baixo]     ['g',[[x,y de onde cai,y onde bate]],cor]
+#  ['e',tipo,período em s,y,...]: bando (cor, ritmo, 'm' morcego ou 'a' ave), peixe e bolha (cores, nº da água), estrela (cor),
+#                                 olhos (cor, x, y, duração), pedra (cores, x, largura, y da lava)
+#  água: [x,y,larg,alt,x no mapa,y no mapa,{p: paleta do fundo ao brilho, e: [espuma], v: [px/s, px/s], b: brilho, k: força da onda, r: quanto reflete,
+#         c: onde a crista acende, q: usa os quadros do rio das caves, f: lava, l: [f,x,rep,largura,cor] da lua}]
 import base64,io,json,hashlib,sys
 from cena import *
 BARRA=60 # linhas de chão acima do horizonte, para a margem do rio e os morros
@@ -129,22 +143,16 @@ def texto_img(t):
     """texto dentro de uma imagem: os números da cena baixam com a arte, não com o código inicial"""
     b=t.encode('latin-1');w=128;n=len(b);h=(n+w*3-1)//(w*3);a=np.zeros(h*w*3,np.uint8);a[:n]=np.frombuffer(b,np.uint8);o=np.full((h,w,4),255,np.uint8);o[...,:3]=a.reshape(h,w,3);return o
 def grava_mapa(mapa,palcos,nota):
-    """troca no arquivo do jogo só as cenas dadas; o resto do arquivo fica como está"""
+    """troca no arquivo do jogo só as cenas dadas; o resto do arquivo fica como está. `arte` do mapa: imagens que servem aos dois trechos (nome com *)"""
     N='LATERAL_'+mapa.upper();arq=WEB+'/lateral-arte-'+mapa+'.js';arte={};cenas={}
     try:
         t=open(arq,encoding='utf8').read();v=json.loads(t[t.index('{'):t.rindex('}')+1]);arte,cenas=v['arte'],v['cenas']
     except Exception:pass
     for p in palcos:
-        arte={k:v for k,v in arte.items() if not k.startswith(p.chave+'_')};im=p.exporta();nomes=[]
-        for n,a in im.items():
-            if n[0]=='*':arte[mapa+'_'+n[1:]]=uri(a)
-            else:arte[p.chave+'_'+n]=uri(a)
-            nomes.append(n)
-        cenas[p.chave]=dict(fundo='#'+p.fundo,baixo='#'+p.baixo,arte=nomes,vida=dict(sons=p.sons,vaos=p.vaos));p.confere()
-    usados={(mapa+'_'+n[1:] if n[0]=='*' else k+'_'+n) for k,c in cenas.items() if 'arte' in c for n in c['arte']}
-    if all('arte' in c for c in cenas.values()):arte={k:v for k,v in arte.items() if k in usados}
-    open(arq,'w',encoding='utf8').write('// '+nota+'\n// Gerado por arte/lateral/'+mapa+'.py. Não editar à mão.\nconst '+N+'='+json.dumps(dict(arte=arte,cenas=dict(sorted(cenas.items()))),separators=(',',':'))+';\n')
-    print(arq,sum(len(v) for v in arte.values())//1024,'KB',{k:len(v)//1024 for k,v in arte.items()})
+        im=p.exporta();arte.update({n[1:]:uri(a) for n,a in im.items() if n[0]=='*'})
+        cenas[p.chave]=dict(fundo='#'+p.fundo,baixo='#'+p.baixo,vida=dict(sons=p.sons,vaos=p.vaos),arte={n:uri(a) for n,a in im.items() if n[0]!='*'});p.confere()
+    open(arq,'w',encoding='utf8').write('// '+nota+' Gerado por arte/lateral/'+mapa+'.py. Não editar à mão.\nconst '+N+'='+json.dumps(dict(arte=arte,cenas=dict(sorted(cenas.items()))),separators=(',',':'))+';\n')
+    L=dict(arte);L.update({k+'_'+n:v for k,c in cenas.items() for n,v in c['arte'].items()});print(arq,sum(len(v) for v in L.values())//1024,'KB',{k:len(v)//1024 for k,v in L.items()})
 def roda_vivo(mapa,cenas,nota):
     """python3 <mapa>.py [cena...]: redesenha as cenas dadas (ou todas) e grava no arquivo do jogo"""
     q=sys.argv[1:];grava_mapa(mapa,[f() for f in cenas if not q or f.__name__ in q],nota)
