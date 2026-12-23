@@ -127,6 +127,9 @@ Pedidos do dono na noite de 22/12/2026 (em prévia):
 - **Cenário com vida.** Nada de mapa parado: água, vento, névoa, chama e bicho se mexem. Rio com margem natural, sem faixa chapada nem corte reto.
 - **Ficha do item.** Atributos com ícone e cor, separados por grupo (principal, atributos, proteções, afixos, jóias), com o que muda ao trocar. Nada de frase corrida.
 - **Régua (23/12/2026).** Toda arte, item e laço animado é medido e comparado com as referências antes da entrega, pelo checklist de [REGUA-DE-ARTE.md](REGUA-DE-ARTE.md).
-- **Números na tela (23/12/2026).** Dano, vida e mana aparecem só em número inteiro, sempre arredondado para cima, em qualquer lugar: número que salta, barra, alvo, poção, cura, analisador, atributos e ficha. Use `paraCima` (game.js); `float` já aplica. Multiplicador de vida ou dano vira porcentagem ("+60% de vida", nunca "×1,6").
+- **Números (23/12/2026).** São dois grupos, e cada um tem a sua regra:
+  - **Dano, vida, mana e cura são inteiros**, na tela e por dentro do jogo. Dano sobe para o próximo inteiro (`paraCima`). Regeneração e roubo de vida chegam aos pedaços: some por `ganha(quem, 'hp' ou 'mp', quanto)`, que guarda a fração e entrega ponto por ponto. Não escreva `p.hp += fração`.
+  - **Chance e porcentagem podem ter decimal**, com uma casa no máximo e vírgula: a jóia Média de 3,5% aparece como 3,5%. Use `porCento`. Multiplicador de vida ou dano vira porcentagem ("+60% de vida", nunca "×1,6").
+  - As três funções ficam em game.js, e `float` já aplica a regra ao número que salta. Confira com `node ferramentas/sem-decimais.cjs`.
 - **Chegada no PvP (23/12/2026).** Fora de casa não há área protegida. Só fica imune, por 5 s, quem chega a uma hunt com o PvP ligado; bateu em qualquer coisa, perde; a próxima só 1 min 30 s depois. Passar de trecho, entrar na dungeon e trocar de andar não dão imunidade.
 - **Atalhos de poção (23/12/2026).** A barra mostra a poção que o herói tem e quantas restam, aceita arrastar da mochila e recebe a poção escolhida no bot.

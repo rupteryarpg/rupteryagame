@@ -111,8 +111,9 @@ const DevMenu=(()=>{
  // longe do servidor e das recompensas.
  function hit(m,n){
   if(m.dead||m.devDown||!Number.isFinite(n)||n<=0)return
+  n=paraCima(n)
   if(m.devDono){// cópia de outro jogador: o golpe vai para o dono pelo status da party
-   n=Math.round(n);golpes.push({d:m.devDono,u:m.devU,n,i:crypto.randomUUID(),t:Date.now()});m.aggro=true
+   golpes.push({d:m.devDono,u:m.devU,n,i:crypto.randomUUID(),t:Date.now()});m.aggro=true
    window.RPSom?.combat?.impact(m,true);float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);m.hp=Math.max(1,m.hp-n);return
   }
   m.hp=Math.max(0,m.hp-n);m.aggro=true

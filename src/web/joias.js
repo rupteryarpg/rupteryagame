@@ -17,7 +17,7 @@ const RPJoias=window.RPJoias=(()=>{
  // Texto do bônus de uma jóia: "+2% de dano de Fogo", "+1% de crítico"...
  function efeito(j,l){
   if(!l)return j.t.ataque===j.t.defesa?efeito(j,'ataque')+' em qualquer peça':efeito(j,'ataque')+' na arma · '+efeito(j,'defesa')+' nas outras peças';
-  const v=paraCima(j.v),t=efeitoDe(j,l); // a Média vale 3,5 por dentro e aparece como 4: na tela, dano e vida só em inteiro
+  const v=porCento(j.v),t=efeitoDe(j,l);
   switch(t.efeito){
    case 'fisico':return '+'+v+'% de dano físico';
    case 'impacto':return '+'+v+'% de dano total';

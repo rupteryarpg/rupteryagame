@@ -88,15 +88,15 @@ const stars=(()=>{
  }
  function drain(dmg){
    if(p?.dead||!(dmg>0)||!p.rpg?.star?.leech)return
-   p.hp=Math.min(p.maxhp,p.hp+dmg*p.rpg.star.leech)
+   ganha(p,'hp',dmg*p.rpg.star.leech)
  }
  function tick(dt){
    if(!p)return
    if(p.starActive!==active()&&p.rpg)refreshStats()
    const b=p.rpg?.star
    if(p.dead||!b)return
-   if(b.life)p.hp=Math.min(p.maxhp,p.hp+dt*b.life)
-   if(b.mana)p.mp=Math.min(p.maxmp,p.mp+dt*b.mana)
+   if(b.life)ganha(p,'hp',dt*b.life)
+   if(b.mana)ganha(p,'mp',dt*b.mana)
  }
  function speed(mult){return p.slowUntil>worldTime?mult*(1-.25*(1-(p.rpg?.star?.freedom||0))):mult}
  function refreshStats(){

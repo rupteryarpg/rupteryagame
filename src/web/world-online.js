@@ -628,7 +628,7 @@ function progress(r){
   const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);
   if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c')
  }
- if(r.recusas?.length||r.mp!=null&&!usos.length&&Math.abs(p.mp-r.mp)>p.maxmp*.12)p.mp=Math.min(p.maxmp,Math.max(0,+r.mp));
+ if(r.recusas?.length||r.mp!=null&&!usos.length&&Math.abs(p.mp-r.mp)>p.maxmp*.12)p.mp=Math.min(p.maxmp,Math.max(0,Math.round(+r.mp)));
 }
 function award(r){
  const m=r.modo==='eco'?Ecos.live():r.modo==='sala'?Salas.boss():lookup.get(r.i);

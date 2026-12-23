@@ -252,8 +252,8 @@ Object.assign(data.mobs,{
   const vals=[["Papel",pp.nome],["Passiva",pp.passiva],["Dano base",s.atk],["Tipo de dano",[C.nome(s.kind)+" ("+C.canal(s.kind).toLowerCase()+")",s.kind]],["Ataques / s",(1/s.rate).toFixed(2)],["Movimento",(s.speed/32).toFixed(2)+" SQM/s"],["Def. física",[s.def,"physical"]],["Def. mágica",[s.mdef,"magic"]],["Vida máxima",s.hp],["Mana máxima",s.mp],...(s.crit?[["Crítico",s.crit+"%"]]:[]),...(s.cura?[["Cura","+"+s.cura+" por poção e cura"]]:[])];
   if(st){st.replaceChildren();for(const [name,value] of vals){const a=document.createElement("span"),b=document.createElement("b");a.textContent=name;if(Array.isArray(value))b.append(C.tinta(String(value[0]),value[1]));else b.textContent=value;st.append(a,b);}}
   const types=document.getElementById("rp-rpg-types");if(types){types.replaceChildren();const text=(...partes)=>{const d=document.createElement("div");for(const x of partes)d.append(typeof x==="string"?x:x);types.append(d);};
-   const t=(v,k)=>C.tinta(v,k),um=v=>String(paraCima(+v));
-   for(const [k,v] of Object.entries(s.bonus||{}))text(t("+"+um(v)+" de dano "+C.nome(k).toLowerCase(),k));
+   const t=(v,k)=>C.tinta(v,k),um=porCento;
+   for(const [k,v] of Object.entries(s.bonus||{}))text(t("+"+paraCima(v)+" de dano "+C.nome(k).toLowerCase(),k));
    for(const [k,v] of Object.entries(s.elements))text(t("+"+um(v)+"% do golpe como "+C.nome(k).toLowerCase(),k));
    for(const [k,v] of Object.entries(s.resist))if(v)text(t("Resistência a "+C.nome(k).toLowerCase()+": "+(v>0?"+":"")+um(Math.min(RPJoias.resMax,v))+"%"+(v>RPJoias.resMax?" (máx.)":""),k));
    if(s.fisico)text(t("+"+um(s.fisico)+"% de dano físico","physical"));if(s.impacto)text("+"+um(s.impacto)+"% de dano total");if(s.star?.leech)text(um(s.star.leech*100)+"% do dano volta como vida");

@@ -137,7 +137,17 @@ function nearest(range=Infinity){let a=monsters.filter(m=>!m.dead&&!m.passive&&r
 function pick(m,on=true){target=m;auto=on;path=[];p.nextChase=0;clickMark=null}
 // Dano, vida e mana na tela: sempre número inteiro, arredondado para cima (pedido do dono, 23/12/2026). Por dentro a conta segue com a fração.
 const paraCima=n=>Math.ceil(n-1e-6)||0
-function float(x,y,t,color){floaters.push({x,y,text:String(t).replace(/\d+\.\d+(e-\d+)?/g,v=>paraCima(+v)),color,life:1.05})}
+// Chance e porcentagem: no máximo uma casa, com vírgula (3,5 · 12). É o único número de combate que pode ter decimal.
+const porCento=v=>String(Math.round(v*10)/10||0).replace('.',',')
+// Vida, mana, dano e cura são pontos inteiros também por dentro. O que chega aos pedaços (regeneração, roubo de vida)
+// fica guardado em `sobra` até fechar um ponto; daí entra o ponto inteiro. Devolve quantos pontos entraram.
+function ganha(o,k,q){
+ const max=o['max'+k],antes=o[k],s=o.sobra||(o.sobra={});
+ if(!(q>0)||antes>=max){if(antes>=max)s[k]=0;return 0}
+ const t=(s[k]||0)+q,n=Math.floor(t+1e-9);s[k]=Math.max(0,t-n);
+ o[k]=Math.min(max,Math.round(antes)+n);return o[k]-antes
+}
+function float(x,y,t,color){floaters.push({x,y,text:String(t).replace(/(\d+\.\d+(?:e-\d+)?)(%?)/g,(_,v,s)=>s?porCento(+v)+s:paraCima(+v)),color,life:1.05})}
 function burst(x,y,color,n=9){for(let i=0;i<n;i++){let a=Math.random()*6.28,s=15+Math.random()*48;particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.28+Math.random()*.38,max:.66,color})}}
 // Abate confirmado pelo servidor. Só apresenta: XP, ouro e nível chegam prontos em `r`.
 function rpClaim(m,r){
@@ -281,7 +291,7 @@ function potion(id){
  if(id!=='pocoes')return bolsaPocao(id);
  if(p.pots<=0||worldTime<(p.pocaoAte?.vida||0))return;
  p.pocaoAte??={};p.pocaoAte.vida=worldTime+1;
- p.pots--;RPFull.play(p,"h");let n=Math.min(65+(p.rpg?.cura||0),p.maxhp-p.hp);p.hp+=n;float(p.x,p.y-42,'+'+paraCima(n),'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de vida pequena utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})
+ p.pots--;RPFull.play(p,"h");const n=ganha(p,'hp',65+(p.rpg?.cura||0));float(p.x,p.y-42,'+'+n,'#a5e29a');ringFX(p.x,p.y,25,'#a5e29a');log('Poção de vida pequena utilizada.','good');if(window.RPWorld?.live())window.RPWorld.doing('pocao').catch(()=>{})
 }
 // Poção da mochila (vida ou mana). Online, o servidor tira o item e devolve a mana; a vida é a do próprio jogo.
 let pocaoBusy=false;
@@ -308,7 +318,7 @@ let emBriga=null;
 function update(dt){worldTime+=dt;if(!p)return;if(RPCasa.ativo){RPCasa.passo(dt);return}Ecos.tick(dt);Salas.tick();Elites.warn();
  advance(p,dt);for(let m of monsters)advance(m,dt);updateSam();checkPortal();if(RPCasa.porta(p))return;
  if(!p.dead){
-  p.mp=Math.min(p.maxmp,p.mp+dt*3.4);if(!monsters.some(m=>!m.dead&&m.aggro&&tileDistance(m,p)<4))p.hp=Math.min(p.maxhp,p.hp+dt*1.6);
+  ganha(p,'mp',dt*3.4);if(!monsters.some(m=>!m.dead&&m.aggro&&tileDistance(m,p)<4))ganha(p,'hp',dt*1.6);
   let dir=directionInput(),manual=dir.dx||dir.dy;if(manual){auto=false;path=[];walkGoal=null;clickMark=null}
   if(!p.step&&!p.samDash&&worldTime>=(p.samLock||0)){
    if(manual||pendingDir){let d=manual?dir:pendingDir;pendingDir=null;auto=false;path=[];clickMark=null;startStep(p,d.dx,d.dy,p.c.speed)}
