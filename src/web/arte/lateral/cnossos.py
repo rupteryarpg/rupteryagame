@@ -75,12 +75,12 @@ def final(c,yb,seed,mato,rod,man=('4a4058',.32),n=104,sol=('ffe8a0',.13),folhas=
     if man:c.manchas(4,164,man[0],man[1],15,seed+3,64,.50,0)
     if sol:c.manchas(4,164,sol[0],sol[1],2.5,seed+7,64,.54)
     c.camada('rodape',rodape_ruina(1700,seed+5,rod),1.2,130,frente=True);capim_da_frente(c,seed+15,rod);c.solta('folha',14,[list(q) for q in folhas],-60,152);c.solta('poeira',44,list(po),-100,140)
-def capim_da_frente(c,seed,p,rep=1700,q=(6,11)):
+def capim_da_frente(c,seed,p,rep=1700,q=(5,9)):
     """touceiras altas do primeiro plano, em grupos com respiro, que o vento dobra na frente de todos"""
-    g=c.grupo(1.2,rep,True);r=random.Random(seed);T=[junco(r.randrange(34,54),seed+i,p[1:],None,8,26) for i in range(5)];T=[(a,raiz(a,4.2,4,5,.95,0)) for a in T];x=0
+    g=c.grupo(1.2,rep,True);r=random.Random(seed);T=[junco(r.randrange(30,50),seed+i,p[:-1],None,9,46) for i in range(5)];T=[(a,raiz(a,4.2,4,5,.95,0)) for a in T];x=0
     while x<rep-60:
-        for k in range(r.randrange(*q)):a,pf=T[r.randrange(5)];g.poe(a,x+k*r.randrange(8,13),190,pf)
-        x+=r.randrange(150,300)
+        for k in range(r.randrange(*q)):a,pf=T[r.randrange(5)];g.poe(a,x+k*r.randrange(11,17),190,pf)
+        x+=r.randrange(170,320)
 def galhos_do_alto(c,L,p,seed,rep=1500,flor=None):
     """galho que entra pelo alto da tela e balança: emoldura a cena sem cobrir ninguém. L=[(x,largura,altura,lado)]"""
     g=c.grupo(1.15,rep,True,1)
