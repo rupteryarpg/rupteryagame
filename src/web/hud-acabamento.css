@@ -191,3 +191,5 @@ html body #kt-meter.rp-com-bl{min-width:216px;min-height:min(330px,calc(100vh - 
 /* Canto de redimensionar do Analisador maior e fácil de achar. */
 body #rp-hunt.rw-attached button.rw-grip{width:22px!important;height:22px!important;background:linear-gradient(135deg,transparent 0 48%,#c9a15e 48% 56%,transparent 56% 66%,#c9a15e 66% 74%,transparent 74%)!important;cursor:nwse-resize}
 #kt #kt-hud .rw-content>button{min-height:28px;padding:5px 8px;line-height:1.2;height:auto}
+/* Aviso de elite no celular em pé: entre o chão e os botões. No alto ele tapava a vida e o inventário. */
+@media(max-width:649px) and (min-height:525px){html body #elite-alert{top:auto!important;bottom:222px!important;max-width:88%!important}}

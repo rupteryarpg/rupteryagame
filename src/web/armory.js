@@ -301,7 +301,12 @@ function flow(){
    if(pc&&w.id==='meter')y=Math.max(y,innerHeight-Math.max(330,height)*z-margem)
   }else if(w.id==='battle'){
    x=edge-W;y=top+(pc?(innerHeight<=620?154:194):innerHeight<525?92:65);
-   if(shown(windows.get('gear'))&&!layout.gear?.free&&innerWidth>655)x=leftDock-W-8
+   // Celular e tablet: embaixo, e a lista abre para cima. No alto ele cobria os botões Farm e Analisador. Em pé fica sobre o analógico; deitado, ao lado das habilidades.
+   if(!pc){
+    const s=document.getElementById('skills')?.getBoundingClientRect(),deitado=innerHeight<525,base=deitado?innerHeight-8:(s?.height?s.top:innerHeight-171)-5;
+    if(!a.height)height=Math.min(height,Math.max(w.minH,(base-(deitado?150:290))/z)) // acaba abaixo do resumo da hunt
+    x=deitado?(s?.width?s.left:innerWidth-190)-W-10:10;y=base-(w.folded||document.getElementById('bl-list').hidden?w.foldH:height)*z
+   }else if(shown(windows.get('gear'))&&!layout.gear?.free&&innerWidth>655)x=leftDock-W-8
   }
   else if(w.id==='hud'||w.id==='train'||w.id==='stellar'){x=(innerWidth-W)/2;y=(innerHeight-H)/2}
   if(w.id==='gear'&&!a.height){
