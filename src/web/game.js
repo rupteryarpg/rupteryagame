@@ -1661,7 +1661,7 @@ function syncMaps(levels){
   const ref=catalog[id],m=all.get(key),base=id*64;
   // O Bosque Mágico é a primeira hunt: lagartos e kobolds.
   let z={...(ref||{name:m.name,area:m.name,floor:'Z '+m.floor,level:key==='bosque'?'1–15':'Livre',hint:key==='bosque'?'Lagartos e kobolds acampam nas clareiras. É a primeira caçada.':''}),...(HUNTS_LIVRES[key]||{}),id,key,base,antiga:ANTIGAS.has(key),solid:m.mask.join(''),links:m.doors,safe:[],spawns:[],ground:m.ground,footsteps:m.ground.map(stepSound),fires:m.fires,kinds:[]}
-  const pt=ref?[ref.point[0],ref.point[1]-base]:m.point
+  const pt=ref&&!Lateral.zonas[key]?[ref.point[0],ref.point[1]-base]:m.point
   let pos=freeSpot(z,...pt)
   z.point=[pos?.[0]??32,base+(pos?.[1]??24)]
   if(pos)z.safe.push(pos);

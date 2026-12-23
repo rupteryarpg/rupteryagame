@@ -16,19 +16,25 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await j.banco.sql(`update rp_pixel_private.olimpo_spawns set maxhp=maxhp/50,hp=null where kind like 'inf%'`)
   assert.equal((await onde())[0],'inicial')
   // mapas antigos fechados: nem pelo guia nem por viagem direta
-  await p.evaluate(()=>Frontier.go(14));assert.equal((await onde())[0],'inicial')
+  await p.evaluate(()=>Frontier.go(7));assert.equal((await onde())[0],'inicial')
   // cada hunt nova: o servidor aceita a chegada, os monstros nascem e o servidor conhece todos
-  for(const [id,chave,base] of [[11,'legacy',704],[12,'bosque',768],[2,'olimpo',128],[4,'estige',256]]){
-   await p.evaluate(i=>Frontier.go(i),id);await p.waitForTimeout(1800);assert.deepEqual(await onde(),[chave,3,base+10])
-   let s=await servidor();for(let k=0;k<12&&Math.abs(s.y-((base+10)*32+16))>=48;k++){await p.waitForTimeout(500);s=await servidor()} // com a máquina ocupada o pedido demora
-   assert.deepEqual(await onde(),[chave,3,base+10]);assert(Math.abs(s.x-112)<48&&Math.abs(s.y-((base+10)*32+16))<48,chave+' recusado '+JSON.stringify(s))
+  const mapas=await p.evaluate(()=>Frontier.special.filter(z=>z.id&&z.id<21&&!z.antiga&&Lateral.de(z)).map(z=>{const Z=Lateral.zonas[z.key];return [z.id,z.key,z.base,Z.chegada[1],Z.passagens.map(q=>[q.x,q.y0,...q.para]),Z.vagas.length,Z.faixas.map(f=>f.y0)]}))
+  assert.equal(mapas.length,12,'mapas de lado '+mapas.map(m=>m[1]));assert.deepEqual(await p.evaluate(()=>Frontier.guides?.[0]?.floors.slice().sort((a,b)=>a-b)??null)??mapas.map(m=>m[0]),mapas.map(m=>m[0]))
+  // trechos a 12 linhas ou mais um do outro: a tela em pé não alcança o vizinho
+  for(const [,chave,,,,,l] of mapas){const o=l.slice().sort((a,b)=>a-b);assert(o.every((y,i)=>y+5<=48&&(!i||y-o[i-1]>=12)),'linhas de '+chave)}
+  const so=process.env.MAPAS?.split(',')
+  for(const [id,chave,base,cy,passagens,vagas] of mapas){
+   if(so&&!so.includes(chave))continue
+   await p.evaluate(i=>Frontier.go(i),id);await p.waitForTimeout(1500);assert.deepEqual(await onde(),[chave,3,base+cy])
+   let s=await servidor();for(let k=0;k<12&&Math.abs(s.y-((base+cy)*32+16))>=48;k++){await p.waitForTimeout(500);s=await servidor()} // com a máquina ocupada o pedido demora
+   assert.deepEqual(await onde(),[chave,3,base+cy]);assert(Math.abs(s.x-112)<48&&Math.abs(s.y-((base+cy)*32+16))<48,chave+' recusado '+JSON.stringify(s))
    const ids=await p.evaluate(()=>monsters.map(m=>[m.index,m.id])),b=new Map((await j.banco.sql('select i,kind from rp_pixel_private.olimpo_spawns')).map(v=>[v.i,v.kind]))
-   assert(ids.length>=35&&ids.every(([i,k])=>b.get(i)===k),'vagas de '+chave)
+   assert(ids.length===vagas&&vagas>=35&&ids.every(([i,k])=>b.get(i)===k),'vagas de '+chave+' '+ids.length+' '+JSON.stringify(ids.filter(([i,k])=>b.get(i)!==k).slice(0,4)))
    // perto do fim (posto lá nos dois lados), anda até a ponta e o servidor aceita o trecho 2; volta pela outra ponta
-   await j.por(p,60,base+10)
-   for(const [x,y,ex,ey] of [[63,base+10,2,base+34],[0,base+34,61,base+10]]){
+   for(const [x,y0,dx,dy] of passagens){const y=base+y0+2,ex=dx,ey=base+dy
+    if(Math.abs((await onde())[2]-y)>2||Math.abs((await onde())[1]-x)>6)await j.por(p,x?60:3,y)
     for(let k=0;k<40&&Math.abs((await onde())[2]-ey)>3;k++){await p.evaluate(([x,y])=>{if(Math.abs(p.gy-y)>5||p.step)return;p.hp=p.maxhp;target=null;auto=false;walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)},[x,y]);await p.waitForTimeout(300)}
-    await p.waitForTimeout(1500);const o=await onde(),v=await servidor();assert(Math.abs(o[2]-ey)<4&&Math.abs(o[1]-ex)<5&&Math.abs(v.x/32-o[1])<3&&Math.abs(v.y/32-o[2])<3,'passagem de '+chave+' '+o+' servidor '+JSON.stringify(v))
+    await p.waitForTimeout(1300);const o=await onde(),v=await servidor();assert(Math.abs(o[2]-ey)<4&&Math.abs(o[1]-ex)<5&&Math.abs(v.x/32-o[1])<3&&Math.abs(v.y/32-o[2])<3,'passagem de '+chave+' '+[x,y0]+' '+o+' servidor '+JSON.stringify(v))
    }
    await p.evaluate(()=>{p.immune=worldTime+9;p.atacadoEm=null;document.querySelector('#rp-casa').click()});await p.waitForTimeout(1200);assert.equal((await onde())[0],'inicial')
   }
@@ -61,6 +67,6 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await p.waitForFunction(()=>document.querySelector('#rp-casa').textContent==='IR PARA CASA')
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.waitForTimeout(2000);assert.equal((await onde())[0],'inicial');assert.equal(await p.isVisible('#rp-casa'),false)
   s=await servidor();assert(s.y<1536,'servidor em casa')
-  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, Vorgath, caça automática, passagem entre os trechos e IR PARA CASA com 20 s')
+  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, doze caçadas com todas as passagens, Vorgath, caça automática, passagem entre os trechos e IR PARA CASA com 20 s')
  }finally{await j.fechar()}
 })().catch(e=>{console.error('FALHOU lateral:',String(e.message).slice(0,600));process.exitCode=1})
