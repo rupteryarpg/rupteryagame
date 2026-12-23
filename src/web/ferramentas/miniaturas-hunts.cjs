@@ -3,7 +3,7 @@
 // Cada linha: mapa, cena e o ponto do trecho (px) que fica no meio. Rode de novo quando o cenário mudar.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright')
-const LISTA=[['legacy','cursed1',1180],['esgotos','esgoto2',700],['bosque','bosque2',420],['templo','cnossos2',1000],['olimpo','altheon1',1150],['atrio','atrio2',900],['estige','nerethis2',900],['ceu','eter2',900],['harpias','harpias1',900],['muralhas','muralhas2',900],['coroa','coroa2',900],['hades','vorgath2',900]]
+const LISTA=[['legacy','cursed1',1180],['esgotos','esgoto2',700],['bosque','bosque2',420],['templo','cnossos2',1000],['olimpo','altheon1',1150],['atrio','atrio2',700],['estige','nerethis2',900],['ceu','eter2',1420],['harpias','harpias1',1750],['muralhas','muralhas2',620],['coroa','coroa2',900],['hades','vorgath2',900]]
 const W=172,H=58,Z=2,web=path.join(__dirname,'..'),le=f=>fs.readFileSync(path.join(web,f),'utf8')
 ;(async()=>{
  const nav=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}),pg=await nav.newPage();await pg.setContent('<body></body>')
