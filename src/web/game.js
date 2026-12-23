@@ -2212,6 +2212,7 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include casas.js
 // @include dev-menu.js
 // Primeiro o que aparece ao entrar: heróis e moradores da cidade. O bestiário chega em segundo plano, um por vez.
+// @include variantes-cor.js
 const Sprites=(()=>{
  const queue=new Map();
  function list(){
@@ -2225,7 +2226,7 @@ const Sprites=(()=>{
  function load(id){
   const a=queue.get(id);if(!a)return Promise.resolve();
   queue.delete(id);
-  return Promise.all(Object.entries(a.anims).map(([name,v])=>one(imgs[id][name],v.src)))
+  return Promise.all(Object.entries(a.anims).map(([name,v])=>one(imgs[id][name],v.src).then(()=>{imgs[id][name]=RPCor.tinge(id,imgs[id][name])})))
  }
  async function rest(){
   for(const id of [...queue.keys()]){
