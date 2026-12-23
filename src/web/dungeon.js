@@ -10,7 +10,7 @@ const RPDungeon=window.RPDungeon=(()=>{
  const L=G.linhas,meio=n=>L[n]+2
  // As passagens alternam de lado: o andar 1 acaba à direita, o 2 à esquerda, o 3 à direita.
  const PASSAGENS=[{x:63,y0:L[0],para:[60,meio(1)]},{x:63,y0:L[1],para:[60,meio(0)]},{x:0,y0:L[1],para:[3,meio(2)]},{x:0,y0:L[2],para:[3,meio(1)]},{x:63,y0:L[2],para:[60,meio(3)]},{x:63,y0:L[3],para:[60,meio(2)]}]
- for(let v=0;v<G.vagas;v++)Lateral.zonas['dg'+v]={passo:4,chegada:[3,meio(0)],vagas:[],passagens:PASSAGENS,faixas:L.map((y0,n)=>({y0,x0:0,x1:63,cena:'vorgath1',nome:'Andar '+(n+1),espelho:n%2===1}))}
+ for(let v=0;v<G.vagas;v++)Lateral.zonas['dg'+v]={passo:4,chegada:[3,meio(0)],vagas:[],passagens:PASSAGENS,faixas:L.map((y0,n)=>({y0,x0:0,x1:63,cena:'',nome:'Andar '+(n+1),espelho:n%2===1}))}
  const niveis=Lateral.niveis
  Lateral.niveis=l=>[...niveis(l),...Array.from({length:G.vagas},(_,v)=>Lateral.nivel({key:'dg'+v,name:'Dungeon',floor:'Dungeon',homes:[]}))]
  const zona=i=>i>=G.area&&i<G.area+G.vagas?Frontier.special[i]:null

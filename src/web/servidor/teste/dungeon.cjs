@@ -49,6 +49,12 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
    await limpa(n);await ate(n=>RPDungeon.vivos(n)===0,n);await poe(x?60:3,y,base)
    for(let k=0;k<40&&Math.abs((await onde())[2]-ey)>3;k++){await p.evaluate(([x,y,b])=>{if(p.step)return;target=null;auto=false;walkGoal=center(x,b+y);path=pathfind(p,walkGoal,0,true)},[x,y,base]);await p.waitForTimeout(250)}
    await p.waitForTimeout(1200);o=await onde();s=await jogador();assert(Math.abs(o[1]-ex)<5&&Math.abs(o[2]-ey)<4&&Math.abs(s.y/32-base-o[2])<3,'descida '+(n+1)+': '+o+' '+JSON.stringify(s));await foto('andar'+(n+2))
+   if(n)continue
+   // sai do jogo no meio da corrida: volta em casa e, pela mesma entrada, cai na mesma dungeon com os elites que restavam
+   await p.evaluate(()=>{p.atacadoEm=null;document.querySelector('#rp-logout').click()});await p.waitForSelector('body[data-cover]');await j.entrar(p,'monk');assert.equal((await onde())[0],'inicial')
+   await p.evaluate(()=>Frontier.go(12));await ate(()=>RPDungeon.estado().entrada?.foi===false);await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await p.click('#rp-dg');await p.click('#rp-dg-janela .dg-vai')
+   await ate(()=>RPDungeon.estado().corrida&&monsters.length===28);assert.equal((await onde())[0],'dg'+v)
+   await ate(()=>RPDungeon.vivos(0)===0&&RPDungeon.vivos(1)===8);assert.equal(await p.evaluate(()=>Lateral.faixa(Frontier.huntAt(p),p).cena),'dg_bosque1')
   }
   // o baú não abre de longe nem enquanto o Premier vive
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'longe_bau')
