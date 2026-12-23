@@ -682,7 +682,7 @@ function huntCamera(z,dt,snap){
 regionOf=o=>town(o)?'village':'front-'+locate(o)?.id;
 // Nos mapas de lado, os trechos (e os andares da dungeon) dividem a mesma área, mas não há caminho a pé entre eles.
 mesmoTrecho=(a,b)=>{const z=locate(b);return !Lateral.de(z)||Lateral.faixa(z,a)===Lateral.faixa(z,b)};
-zoneName=()=>{const z=huntAt(p);return z?.id?(Lateral.de(z)?Lateral.nome(z,p):z.floor)+' · '+z.name:'Casa · Zona segura'};
+zoneName=()=>{const z=huntAt(p);if(!z?.id)return 'Casa · Zona segura';const t=Lateral.de(z)?Lateral.nome(z,p):z.floor;return t===z.name?t:t+' · '+z.name};
 updateCamera=function(dt=0,snap=false){
  const z=huntAt(p);if(!z)return;
  if(z.antiga&&ready&&!p.dead){travel(START,'Casa');return} // mapa fechado: volta para casa

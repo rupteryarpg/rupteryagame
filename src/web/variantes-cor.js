@@ -18,6 +18,8 @@ const RPCor=(()=>{
    w_centaur_patio:r(PELE,T.jovem,4),w_cyclops_patio:r(PELE,T.jovem),w_minotaur_patio:r(PELE,T.jovem),
    w_centaur_templo:r(PELE,T.marmore,4),w_cyclops_templo:[...r(PELE,T.marmore),...r(VERDE,l('3a1024 641c34 982c40 cc4c50 f08c70'))],w_minotaur_templo:[...r(PELE,T.marmore),...r(ACO,OURO)],
    w_centaur_labirinto:[...r(PELE,T.bronze,4),...r(ACO,OURO)],w_cyclops_labirinto:[...r(PELE,T.bronze),...r(VERDE,l('1a1c34 2c3050 444c74 6c78a0 a0b0cc'))],w_minotaur_labirinto:r(PELE,T.bronze),w_asterio:[...r(PELE,T.ebano),...r(ACO,OURO)],
+   // Cérbero: o índigo do pacote sumia no basalto do Trono de Hades (régua `leitura`: corpo 20,7 e claro 2,1; em violeta, 32 e 16)
+   w_cerberus:[['1a1932','241f4c'],...r(ACO,l('3e3a70 6a68a8 989ad0 bec6ee e8eeff ffffff'))],
    w_skeleton_cripta:r(CINZA,l('17241c 2c4032 4c6a4e 7e9e76 b6cfa0')),w_skull_cripta:[...r(CINZA,l('17241c 2c4032 4c6a4e 7e9e76 b6cfa0')),...r(VERDE,l('2a1548 4f2a86 7b46c4 ad7bea e3c8ff'))],w_rider_cripta:r(VERDE,l('102a5c 1b4f9c 2f7fd6 5fb4f0 b9e6ff'))}
  const num=h=>parseInt(h,16)
  // Devolve a folha tingida (um canvas que se passa por imagem) ou a própria imagem quando não há troca.
