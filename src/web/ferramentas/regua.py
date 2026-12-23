@@ -127,6 +127,8 @@ def julga(tipo,m,D):
     for k in NOTA[tipo]:
         f=faixa(tipo,k,D)
         if f and k in m:r[k]='abaixo' if m[k]<f[0]-1e-9 and k not in PIOR else 'acima' if m[k]>f[1]+1e-9 else ''
+    if tipo=='leitura':                                                   # contraste a mais nunca é defeito; claridade igual à do chão passa quando a cor separa
+        r={k:'' if v=='acima' or (k=='claro' and m['corpo']>=27) else v for k,v in r.items()}
     return r
 def mostra(tipo,nome,m,D):
     j=julga(tipo,m,D);print('\n'+nome)

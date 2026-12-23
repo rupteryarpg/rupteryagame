@@ -32,7 +32,7 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] `chapado` até 18 e `detalhe` de 12 a 32: nem papel, nem ruído.
 - [ ] Céu, longe, meio, chão e primeiro plano separados pela cor; moldura escura nas laterais.
 - [ ] Chão encontra o fundo com capim, pedra e sombra, sem linha.
-- [ ] `leitura` de cada monstro do mapa sobre o chão onde ele nasce.
+- [ ] `leitura` de cada monstro do mapa sobre o chão onde ele nasce: `corpo` 15 ou mais e `silhueta` 67 ou mais; `claro` abaixo de 12,4 só passa quando a cor separa (`corpo` 27 ou mais). Se não passar, muda o chão ou a cor do monstro ([variantes-cor.js](../src/web/variantes-cor.js)).
 
 ### Item e ícone
 - [ ] Ocupa 28 a 32 px no maior lado, como os originais.
