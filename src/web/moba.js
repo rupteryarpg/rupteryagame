@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id), make=(tag,cls)=>{const el=document.createElement(tag);if(cls)el.className=cls;return el;};
 const root=document.body, arena=document.querySelector('.arena-panel'),view=$('view'),hud=document.querySelector('.hud'),skills=$('skills'),coins=document.querySelector('.coins'),top=document.querySelector('.topright');
-if(!arena||!view||!hud||!skills||!top)return;root.classList.add('rp-moba');
+if(!arena||!view||!hud||!skills||!top)return;root.classList.add('rp-moba');document.documentElement.classList.add('rp-raiz');
 const details={
  monk:[['Golpe de cajado','Golpe corpo a corpo. Bater no mesmo alvo acumula velocidade de ataque (Ritmo do Mestre).','slash','#8fe3ff'],['Onda de Chi','Estocada de energia azul: 185% de dano na linha de 3 SQMs à frente.','line','#8fe3ff'],['Passo do Vento','Salta até 3 casas por cima dos inimigos e cai com um impacto no chão: 120% de dano em quem estava no caminho e ao lado da queda.','wind','#bfe9ff'],['Tremor do Templo','Bate o cajado no chão e racha o solo em volta: 220% nas casas vizinhas e atordoa por 3 s.','quake','#e6c98a']],
  clerig:[['Centelha sagrada','Projétil de luz de até 3 SQMs.','arrow','#ffe27a'],['Lança de luz','Projétil sagrado com 185% do dano base. Cura 4% da vida ao acertar.','arrow','#ffe27a'],['Prece de cura','Cura 18% da vida da party em até 4 SQMs.','heal','#99dbab'],['Solo sagrado','Rosácea de luz por 5 s: cura aliados e fere inimigos em até 2 SQMs.','holy','#f8da7e']],

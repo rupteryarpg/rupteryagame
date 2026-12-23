@@ -60,9 +60,11 @@ function icones(){for(const id in ICONE){const b=$(id);if(!b)continue;const [i,n
  // O desenho já diz o que é: o símbolo que vinha no texto sai.
  const t=b.firstChild;if(t?.nodeType===3&&/^[^\p{L}\d]+/u.test(t.data)&&/\p{L}/u.test(t.data))t.data=t.data.replace(/^[^\p{L}\d]+/u,'')}}
 // ───────────── Onde cada peça fica ─────────────
+// O que está aberto vira classe no body: regra com :has() obrigava o navegador a refazer o estilo da página a cada mudança.
+const estados=()=>{for(const [c,id] of [['rp-com-party','rp-grupo'],['rp-na-gvg','gv-hud'],['rp-no-andar','rp-dg-info'],['rp-com-log','battle-log']]){const e=$(id),v=!!e&&!e.hidden;if(corpo.classList.contains(c)!==v)corpo.classList.toggle(c,v)}};
 function lugar(){
  const pc=corpo.classList.contains('rp-hud-pc'),casa=pc?document.querySelector('.rp-hud-acoes'):document.querySelector('.rp-player');if(casa&&vida.el.parentElement!==casa)casa.prepend(vida.el,mana.el);
- const v=$('view');if(v&&chefe.parentElement!==v)v.append(chefe)
+ const v=$('view');if(v&&chefe.parentElement!==v)v.append(chefe);estados()
 }
 let antes=0,lento=0;
 function quadro(agora){

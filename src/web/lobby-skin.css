@@ -217,7 +217,7 @@ html body #rp-lobby .skin-nav #rp-poses-open{font:19px/1 Jersey,monospace;min-he
  .rp-class-skills:has(.rp-fx:nth-child(5)) .rp-atr i{grid-column:1/-1;grid-row:2;height:7px}
 }
 html body #rp-lobby header.rp-lobby-head button#rp-lobby-back{min-height:36px;font-size:19px;padding:5px 10px 7px}
-body:has(#ra-button[hidden]) #rp-lobby .rp-lobby-head,body.rp-touch #rp-lobby .rp-lobby-head{padding-right:10px}
+body.rp-sem-som #rp-lobby .rp-lobby-head,body.rp-touch #rp-lobby .rp-lobby-head{padding-right:10px}
 @media(max-width:490px),(max-height:540px){
  html body #rp-lobby header.rp-lobby-head button#rp-lobby-back{min-height:30px;font-size:16px;padding:4px 7px 6px}
 }

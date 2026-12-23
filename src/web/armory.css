@@ -169,7 +169,7 @@ body #rp-farm-badge{display:none!important}
 #kt-meter.rw-attached header span{margin-left:auto}
 #battle-log.rw-attached{box-sizing:border-box;display:flex;flex-direction:column;gap:1px}
 #battle-log.rw-attached #bl-list{flex:1;max-height:none}
-#battle-log:has(#bl-list[hidden]) .rw-grip{visibility:hidden}
+#battle-log.bl-fechado .rw-grip{visibility:hidden}
 #battle-log.rw-attached #bl-fold{padding:6px 2px;cursor:grab}
 #battle-log.rw-attached .rw-handle{font:16px system-ui;color:#eac07d}
 body.rp-moba #rp-hunt.rw-attached{box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden!important}
@@ -341,8 +341,8 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 3h2v2H2zM8 3h2v2H8zM4 1h1v2H4zM7 1h1v2H7zM5 2h2v1H5zM3 5h6v1H3zM2 6h8v3H2zM3 9h2v2H3zM7 9h2v2H7z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* Encaixes no bisel inferior, com espaço para a arte e a animação de 32 px. */
 .kt-art{position:relative}
-.kt-art:has(>.kt-joias){container:encaixes / inline-size}
-#kt-gear .rw-duo .kt-icon,.kt-art:has(>.kt-joias)>.kt-icon{
+.kt-art.kt-com-joias{container:encaixes / inline-size}
+#kt-gear .rw-duo .kt-icon,.kt-art.kt-com-joias>.kt-icon{
  --escala:min(var(--escala-item,1),var(--limite-item,1));transform:scale(var(--escala))
 }
 .kt-joias{

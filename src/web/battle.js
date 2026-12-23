@@ -18,7 +18,7 @@ function options(){
    return order
  }
  function show(){
-  list.hidden=collapsed;fold.setAttribute('aria-expanded',String(!collapsed));
+  list.hidden=collapsed;box.classList.toggle('bl-fechado',collapsed);fold.setAttribute('aria-expanded',String(!collapsed));
   fold.querySelector('span').textContent=order.length+(collapsed?' ▸':' ▾')
  }
  fold.onclick=()=>{collapsed=!collapsed;show()};

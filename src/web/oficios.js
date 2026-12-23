@@ -28,12 +28,12 @@ const RPOficios=window.RPOficios=(()=>{
  }
 
  // ─── efeito na tela: brilho, faíscas de pixel e o número do Poder ───
- let camada;
+ let camada,solta=null;
  function efeito(tipo,o={}){
   const cores={forja:'#ffb347',joia:o.cor||'#9ee4ff',encanto:'#b77cff',falha:'#8a8a8a'};
   const cor=o.cor||cores[tipo]||'#ffd75a',falhou=tipo==='falha';
   window.RPSom?.oficio?.(tipo==='forja'?'fundicao':tipo==='falha'?'forja-falha':tipo,tipo==='forja'?.9:.8);
-  camada?.remove();
+  solta?.();camada?.remove();
   camada=el('div','of-brilho'+(falhou?' of-falha':''));camada.style.setProperty('--of-cor',cor);camada.setAttribute('role','status');
   const tela=document.createElement('canvas');tela.className='of-faiscas';
   const caixa=el('div','of-caixa');
@@ -41,12 +41,18 @@ const RPOficios=window.RPOficios=(()=>{
   if(o.linha)caixa.append(el('span','of-linha',o.linha));
   const pw=el('div','of-poder');caixa.append(pw);
   camada.append(tela,caixa);document.body.append(camada);
+  // Com a janela da forja aberta (dialog), só a camada de cima do navegador aparece na frente dela.
+  if(camada.showPopover){camada.popover='manual';camada.showPopover()}
   // O Poder chega com a ficha nova do servidor: mostra antes → depois assim que ela muda.
   const antes=o.antes;
   setTimeout(()=>{const d=meuPoder();if(antes>0&&d>0&&!falhou){pw.append('Poder ',numeroPoder(antes),' → ',numeroPoder(d));if(d>antes)pw.append(el('b','of-ganho',' +'+fmt(d-antes)))}},450);
   faiscas(tela,cor,falhou);
   const fim=setTimeout(()=>{camada?.classList.add('of-sai');setTimeout(()=>camada?.remove(),600)},falhou?2200:3200);
-  camada.onclick=()=>{clearTimeout(fim);camada.remove()};
+  // Um toque fecha antes da hora, sem apertar o botão que está embaixo. O aviso anterior, se houver, já soltou os toques dele.
+  const minha=camada,fecha=e=>{e.preventDefault();e.stopImmediatePropagation();clearTimeout(fim);minha.remove();if(e.type==='click')solta()};
+  solta=()=>{for(const t of ['pointerdown','click'])removeEventListener(t,fecha,true);clearTimeout(prazo);solta=null};
+  for(const t of ['pointerdown','click'])addEventListener(t,fecha,true);
+  const prazo=setTimeout(()=>solta?.(),falhou?2700:3700);
  }
  // Faíscas quadradas (pixel art) que saltam do centro e caem; na falha, fumaça cinza que sobe.
  function faiscas(c,cor,falhou){

@@ -2,7 +2,7 @@
 // Confere que tela e servidor fazem a mesma conta e que o jogador consegue jogar do começo ao fim.
 'use strict'
 const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
-const P='rp_pixel_private.',casos=[],caso=(n,f)=>casos.push([n,f])
+const P='rp_pixel_private.',casos=[],caso=(n,f)=>casos.push([n,f]),VIDA_SALA=37240*require('../../salas.json').vidaX
 let j,p
 const sql=(q,v)=>j.banco.sql(q,v),ate=async(fn,arg,ms=15000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await p.evaluate(fn,arg))return;await p.waitForTimeout(120)}throw Error('esperou demais: '+fn)}
 // Põe o herói perto de um monstro, com o caminho livre para o golpe e fora de área segura (casos do elfo e das hunts).
@@ -133,8 +133,8 @@ caso('sala de chefe: vence e recebe uma vez',async()=>{
  await sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
  await mudar({level:140,bag:[]});const k=(await tela()).kills
  await p.evaluate(()=>Salas.open('w_gryphon'));await p.waitForSelector('#sl-solo:enabled');await p.click('#sl-solo');await ate(()=>Salas.active())
- // Grifo Real nível 50: 37 240 ×5 (sala para 5 jogadores) no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
- assert.equal(await p.evaluate(()=>Salas.boss().maxhp),186200);assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,186200);await sql(`update ${P}boss_rooms set health=60`)
+ // Grifo Real nível 50: 37 240 × vidaX (sala para 5 jogadores, salas.json) no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
+ assert.equal(await p.evaluate(()=>Salas.boss().maxhp),VIDA_SALA);assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,VIDA_SALA);await sql(`update ${P}boss_rooms set health=60`)
  await p.waitForTimeout(400);await p.evaluate(()=>{const m=Salas.boss();pick(m,true);globalThis.__luta=setInterval(()=>{const q=p;q.hp=q.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
  await ate(()=>p.kills>0&&!Salas.active(),null,45000).catch(async e=>{throw Error(e.message+' '+JSON.stringify(await p.evaluate(()=>{const m=Salas.boss();return {vida:m?.hp,morto:m?.dead,dist:m?tileDistance(p,m):null,mana:Math.round(p.mp),abates:p.kills,sala:Salas.active()}}))+' '+JSON.stringify(await sql(`select health from ${P}boss_rooms`)))})
  await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500);assert.equal((await tela()).kills,k+1);await igual()

@@ -309,7 +309,7 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
   }
  }
  for(let s of shots){s.life+=dt;if(s.m.dead){s.done=true;continue}s.tx=s.m.x;s.ty=s.m.y-22;let dx=s.tx-s.x,dy=s.ty-s.y,d=Math.hypot(dx,dy);if(d<9||d<340*dt){damageMob(s.m,s.dmg);s.done=true}else{s.x+=dx/d*340*dt;s.y+=dy/d*340*dt;s.angle=Math.atan2(dy,dx)}if(s.life>2)s.done=true}shots=shots.filter(s=>!s.done);
- for(let f of floaters){f.y-=dt*26;f.life-=dt}floaters=floaters.filter(f=>f.life>0);for(let v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.life-=dt}particles=particles.filter(v=>v.life>0);if(worldTime>noticeT)$('notice').classList.remove('show');if(clickMark){clickMark.life-=dt;if(clickMark.life<=0)clickMark=null}if(worldTime>uiClock){updateUI();uiClock=worldTime+.1}}
+ for(let f of floaters){f.y-=dt*26;f.life-=dt}floaters=floaters.filter(f=>f.life>0);for(let v of particles){v.x+=v.vx*dt;v.y+=v.vy*dt;v.life-=dt}particles=particles.filter(v=>v.life>0);if(worldTime>noticeT&&$('notice').classList.contains('show'))$('notice').classList.remove('show');if(clickMark){clickMark.life-=dt;if(clickMark.life<=0)clickMark=null}if(worldTime>uiClock){updateUI();uiClock=worldTime+.1}}
 // Nomes dos monstros sem um por cima do outro. Uma vez por quadro, na ordem alvo, elite ou chefe e mais perto do herói, cada nome
 // ocupa o seu lugar ou sobe uma linha; quem não acha espaço fica só com a barra de vida. Devolve quanto sobe, ou -1.
 const nomes={t:-1,larg:new Map(),lugar:new Map()};

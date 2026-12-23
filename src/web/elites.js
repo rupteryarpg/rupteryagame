@@ -127,11 +127,10 @@ const Elites=(()=>{
    if(!alert){
      alert=document.createElement('aside');alert.id='elite-alert'
      alert.setAttribute('role','alert')
-     alert.style.cssText='position:absolute;top:7%;left:50%;transform:translateX(-50%);pointer-events:none;z-index:26;max-width:72%;width:max-content;background:#151620f2;text-align:center;padding:6px 12px;border:1px solid currentColor;border-radius:3px;font:bold 12px/1.4 system-ui'
      $('view').append(alert)
    }
    alert.style.color=m.cfg.elite===4?arco(worldTime):tier.color;alert.textContent='⚠ '+m.cfg.name+' · '+tileDistance(m,p)+' SQMs'+(near.length>1?' · +'+(near.length-1)+' mais forte(s)':'')
-   const note=document.createElement('div');note.style.cssText='font:11px system-ui;color:#f1dfbc'
+   const note=document.createElement('div')
    const mais=x=>'+'+paraCima((x-1)*100)+'% de ';note.textContent=mais(tier.hp)+'vida · '+mais(tier.dmg)+'dano · '+tier.dust+' de Poeira Estelar'
    alert.append(note);alert.hidden=false;until=worldTime+4
  }

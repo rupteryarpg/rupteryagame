@@ -619,7 +619,7 @@ for(const b of box.querySelectorAll('[data-fx]'))b.onclick=()=>{
 };
 box.addEventListener('keydown',e=>e.stopPropagation());box.addEventListener('pointerdown',e=>e.stopPropagation());
 function buttons(){
- const l=get('rp-lobby'),home=l&&!l.hidden;button.hidden=!home&&top.offsetWidth>0;
+ const l=get('rp-lobby'),home=l&&!l.hidden;button.hidden=!home&&top.offsetWidth>0;document.body.classList.toggle('rp-sem-som',button.hidden);
  button.classList.toggle('ra-home',!!home)
 }
 function watchPacks(){
