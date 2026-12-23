@@ -235,6 +235,27 @@ html body #ol-guide #ol-mobs li small{grid-column:2;padding:0;margin:0;color:var
 html body #ol-guide footer{gap:5px;display:flex;flex-wrap:wrap;position:sticky;z-index:1;bottom:-10px;background:#1c130e;padding:6px 0 8px;margin:0}
 html body #ol-guide footer button{flex:1;min-width:0;padding:4px 5px 7px;font:400 17px/1 var(--of-tipo)}
 html body #ol-guide footer #ol-travel{font-size:21px;white-space:normal;flex:auto;min-width:min(230px,100%);width:auto}
+/* Cartões das caçadas: miniatura do cenário em cima, nome e nível embaixo. Verde: do nível do herói; âmbar: acima; apagado: já passou. */
+html body #ol-guide #ol-dest{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}
+html body #ol-guide #ol-dest .ol-carta{display:grid;grid-template-rows:auto 1fr auto;align-items:center;gap:1px;padding:4px 4px 6px;min-height:0;overflow:hidden}
+html body #ol-guide .ol-carta>i{display:block;height:52px;background-color:#1b1a26;background-position:50% 0;image-rendering:pixelated;box-shadow:inset 0 0 0 1px #090b13,inset 0 -10px 10px -8px #090b13a0}
+html body #ol-guide .ol-carta strong{font-size:18px;line-height:.98;padding-top:2px}
+html body #ol-guide #ol-dest .ol-carta small{color:var(--of-menta);font-size:16px}
+html body #ol-guide #ol-dest .ol-carta[data-nivel=acima] small{color:#ffb46a}
+html body #ol-guide #ol-dest .ol-carta[data-nivel=abaixo] small{color:#b9a48c}
+html body #ol-guide .ol-carta[aria-pressed=true]>i{box-shadow:inset 0 0 0 2px var(--of-ouro)}
+@media(min-width:900px){
+ html body #ol-guide section{width:min(1060px,97vw);display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;column-gap:10px;align-content:start}
+ html body #ol-guide :is(section>header,#ol-guides,footer){grid-column:1/3}
+ html body #ol-guide footer{grid-row:6}
+ html body #ol-guide #ol-dest{grid-column:1;grid-row:3/6;align-content:start;margin-top:6px;grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body #ol-guide :is(.ol-chat,#ol-rules,#ol-region,#ol-mobs){grid-column:2}
+ html body #ol-guide .ol-chat{grid-row:3}
+ html body #ol-guide #ol-rules{grid-row:4}
+ html body #ol-guide #ol-region{margin:2px 0 4px}
+ html body #ol-guide .ol-lista{grid-column:2;grid-row:5;min-height:0;display:flex;flex-direction:column}
+ html body #ol-guide #ol-mobs{grid-template-columns:1fr;max-height:min(34dvh,300px);margin:0 0 6px}
+}
 @media(max-width:684px){
  html body #ol-guide section{padding:0 6px 5px}
  html body #ol-guide section>header{margin:0 -6px 6px}
@@ -245,9 +266,11 @@ html body #ol-guide footer #ol-travel{font-size:21px;white-space:normal;flex:aut
  html body #ol-guide .ol-chat{padding:6px;gap:6px}
  html body #ol-guide #ol-face{width:60px;height:60px}
  html body #ol-guide #ol-words{font-size:17px}
- html body #ol-guide #ol-dest{gap:4px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- html body #ol-guide #ol-dest button{padding:5px 2px 7px}
- html body #ol-guide #ol-dest button strong{font-size:18px}
+ html body #ol-guide #ol-dest{gap:4px;grid-template-columns:repeat(3,minmax(0,1fr));max-height:40dvh;overflow:auto;touch-action:pan-y}
+ html body #ol-guide .ol-carta>i{height:38px}
+ html body #ol-guide #ol-dest .ol-carta{padding:3px 3px 5px}
+ html body #ol-guide #ol-dest .ol-carta strong{font-size:15px}
+ html body #ol-guide #ol-dest .ol-carta small{font-size:14px}
  html body #ol-guide #ol-dest button:last-child:nth-child(odd){grid-column:1/-1}
  html body #ol-guide #ol-dest button small{font-size:15px}
  html body #ol-guide footer #ol-travel{flex:0 0 100%;order:-1}

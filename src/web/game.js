@@ -1496,7 +1496,7 @@ function openGuide(i){
  focusZone=i;
  const z=special[i],index=guides.findIndex(g=>g.floors.includes(i)),who=guides[index];
  const portrait=(j,state)=>OL.art['NPC_'+(j+1)+'-'+state].src;
- $('ol-guides').replaceChildren();
+ $('ol-guides').replaceChildren();$('ol-guides').hidden=guides.length<2;
  guides.forEach((g,j)=>{
   const b=document.createElement('button');b.type='button';b.dataset.guide=j;
   b.setAttribute('aria-pressed',String(index===j));
@@ -1510,8 +1510,10 @@ function openGuide(i){
  $('ol-words').textContent=z.hint;HuntRules.guide(z,fresh);
  $('ol-dest').replaceChildren();
  for(const k of who.floors){
-  const f=special[k],b=document.createElement('button');b.dataset.floor=f.key;b.setAttribute('aria-pressed',String(k===i));
-  b.innerHTML='<strong>'+f.name+'</strong><small>'+f.floor+' · Nv. '+f.level+' · '+HuntRules.profile(f).label+'</small>';
+  // Cartão da caçada: miniatura do cenário (miniaturas.css), nome e faixa de nível, na cor do que ela é para este herói.
+  const f=special[k],b=document.createElement('button'),[de,ate]=f.level.split('–').map(Number);b.dataset.floor=f.key;b.className='ol-carta';b.setAttribute('aria-pressed',String(k===i));
+  b.dataset.nivel=p.level<de?'acima':p.level>ate?'abaixo':'certo';b.title=f.name+' · Nv. '+f.level+' · '+HuntRules.profile(f).label+(p.level<de?' · acima do seu nível':p.level>ate?' · abaixo do seu nível':' · boa para o seu nível');
+  b.innerHTML='<i></i><strong>'+f.name+'</strong><small>Nv. '+f.level+'</small>';
   b.onclick=()=>openGuide(k);$('ol-dest').append(b)
  }
  $('ol-mobs').replaceChildren();window.RPVendaEspolio?.();
@@ -1533,11 +1535,11 @@ function openGuide(i){
    grupos.forEach((g,i)=>{if(i)nota.append(' · ');nota.append(...g)})}li.append(nota);
   $('ol-mobs').append(li)
  }
- $('ol-region').textContent=z.area+' · Nv. '+z.level+' · '+z.spawns.length+' criaturas';
+ $('ol-region').textContent=z.name+' · Nv. '+z.level+' · '+z.spawns.length+' criaturas de '+new Set(z.spawns.map(a=>a[1])).size+' tipos';
  $('ol-travel').textContent=i===1?'Caminhar até o portão sul  ›':'Viajar para '+z.name+'  ›';
  $('ol-travel').dataset.travel=z.key;
  $('ol-mobs').scrollTop=0;
- $('ol-guides').children[index].focus({preventScroll:true})
+ const carta=$('ol-dest').querySelector('[aria-pressed=true]');(guides.length<2?carta:$('ol-guides').children[index]).focus({preventScroll:true});carta.scrollIntoView({block:'nearest'})
 }
 function install(){
  installCombat();installTown();
@@ -1545,7 +1547,7 @@ function install(){
  $('worldMap').after(b);Salas.install(b);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Voltar para casa';back.onclick=()=>roadWalk();b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível nem Ferro Ritual, pelo preço de venda.
