@@ -34,9 +34,9 @@ const W=WORLD.cols*32,H=WORLD.rows*32;
 // A smaller native-pixel viewport gives a ~1.79x zoom without softening sprite art.
 const camera={x:0,y:0,drawX:0,drawY:0};
 // Escala de cada herói para todos ficarem do tamanho do Monge (1.3, o mesmo pixel dele, em quem vem da Mattz Art), e a altura da barra
-// de vida de quem usa chapéu ou chifres. Medidas em docs/PADRAO-RUPTERYA.md.
-const RP_ESCALA={glad:1.3,glow:1.3,bright:1.3,viking:1.3,mage:1,skel:.7,pyro:1,clerig:.65};
-const barraHeroi=(id,look)=>id==='mage'?look==='skel'?54:58:id==='viking'?53:47;
+// de vida de quem usa chapéu, chifres ou auréola. Medidas em docs/PADRAO-RUPTERYA.md.
+const RP_ESCALA={glad:1.3,glow:1.3,bright:1.3,viking:1.3,mage:1,skel:.7,pyro:1,clerig:1.4};
+const barraHeroi=(id,look)=>id==='mage'?look==='skel'?54:58:id==='viking'?53:id==='clerig'?59:47;
 function updateCamera(){}
 const TILE=32,COLS=W/TILE,ROWS=H/TILE,DIAGONAL_DELAY=1.5;
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]];
