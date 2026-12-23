@@ -1,0 +1,84 @@
+// Cadeados e venda por quantidade. Roda no escopo de armory.js (usa el, button, icon, rankOf, rarities, book) e abre para o jogo
+// inteiro em window.RPCadeado. O servidor decide de verdade (venda-cadeados.sql); aqui é a tela: selo de cadeado, barra de
+// quantidade e a pergunta antes de vender equipamento ou item acima de Raro.
+const RPCadeado=(()=>{
+ const locks=()=>p?.locks&&typeof p.locks==='object'?p.locks:{};
+ // Peça vestível tranca pela marca (Poeira Estelar); o que empilha, pelo tipo ('#'||id).
+ const marca=i=>i?.starTag||(i&&!i.slot?'#'+(i.starBase||i.id):null);
+ const trancado=i=>{const k=marca(i);return !!k&&!!locks()[k]};
+ // Equipamento ou item acima de Raro (raridade 3+) pede confirmação antes de vender.
+ const bom=i=>!!i&&(i.slot!=null||rankOf(i)>=3);
+ const nomeRank=i=>rarities[rankOf(i)]?.name||'';
+
+ // Selo de cadeado numa casa ou num frame de item.
+ function selo(frame,i){
+  const tem=frame.querySelector('.rw-cadeado');
+  if(trancado(i)){frame.classList.add('rw-trancado');if(!tem)frame.append(el('span','rw-cadeado'))}
+  else{frame.classList.remove('rw-trancado');tem?.remove()}
+  return frame
+ }
+
+ // Janela com a moldura do kit. Devolve {win, corpo, fechar} e já abre.
+ function janela(titulo){
+  const d=document.createElement('dialog');d.className='gd-win rp-cadeado-win';
+  d.innerHTML='<header><b></b><button type="button" data-fechar aria-label="Fechar">×</button></header><section></section>';
+  d.querySelector('header b').textContent=titulo;
+  document.body.append(d);
+  const fechar=()=>{d.close();d.remove()};
+  d.querySelector('[data-fechar]').onclick=fechar;
+  d.addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()},true);
+  d.addEventListener('close',()=>d.isConnected&&d.remove());
+  d.showModal();
+  return {win:d,corpo:d.querySelector('section'),fechar}
+ }
+
+ const moeda=(b,txt)=>{(window.rkCoin||((e,t)=>e.append(t)))(b,txt);return b};
+
+ // Barra para escolher quanto vender (1 até max). onVender(n) faz a venda. Para peça única (max 1) é só confirmar.
+ function barra(i,max,venda,onVender){
+  const {corpo,fechar}=janela('Vender '+i.name);
+  const linha=el('div','gd-linha');linha.append(icon(i),el('b','',i.name));corpo.append(linha);
+  let n=max;
+  const resumo=el('p','rp-cad-resumo');
+  const faixa=document.createElement('input');faixa.type='range';faixa.min=1;faixa.max=max;faixa.value=max;faixa.setAttribute('aria-label','Quantidade para vender');
+  const pinta=()=>{n=Math.max(1,Math.min(max,faixa.valueAsNumber||1));resumo.replaceChildren();resumo.append('Vender '+n+(max>1?' de '+max:'')+' · ');moeda(el('span','rk-vende'),'+'+(venda*n).toLocaleString('pt-BR')+' ouro').childNodes.forEach(x=>resumo.append(x))};
+  if(max>1){faixa.oninput=pinta;corpo.append(faixa)}
+  corpo.append(resumo);pinta();
+  const acoes=el('div','gd-acoes');
+  const ok=button('Vender',()=>{fechar();onVender(n)},'gd-ok');
+  acoes.append(ok,button('Cancelar',fechar));corpo.append(acoes);
+  ok.focus()
+ }
+
+ // Pergunta de confirmação para equipamento ou item acima de Raro. Para empilhável, a barra já é a confirmação.
+ function confirmar(i,venda,onOk){
+  const {corpo,fechar}=janela('Vender '+i.name);
+  const linha=el('div','gd-linha');linha.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');
+  linha.append(icon(i),el('b','',i.name));corpo.append(linha);
+  corpo.append(el('p','rp-cad-resumo',(i.slot?'Equipamento':nomeRank(i))+' · você vai receber '+venda.toLocaleString('pt-BR')+' de ouro.'));
+  const acoes=el('div','gd-acoes');
+  const ok=button('Vender mesmo assim',()=>{fechar();onOk()},'gd-ok');
+  acoes.append(ok,button('Manter',fechar));corpo.append(acoes);
+  ok.focus()
+ }
+
+ // Decide o fluxo de venda. venderN(n) é quem chama o servidor; trava(valor) liga/desliga o cadeado.
+ //  i: item · max: quantas iguais existem · venda: ouro por unidade · venderN · say: mostra aviso.
+ function vender({i,max,venda,venderN,say}){
+  if(trancado(i))return say?.('Item trancado. Abra o cadeado para vender.');
+  if(!i.slot&&max>1)return barra(i,max,venda,venderN);      // empilhável: barra até o máximo
+  if(bom(i))return confirmar(i,venda,()=>venderN(1));        // equipamento ou acima de Raro: pergunta
+  venderN(1)                                                 // resto: direto
+ }
+
+ // Botão de cadeado para uma linha/menu. onToggle(trancar:boolean) chama o servidor.
+ function botao(i,onToggle){
+  const t=trancado(i);
+  const b=button(t?'Destrancar':'Trancar',()=>onToggle(!t),'rk-cadeado-btn'+(t?' rk-trancado':''));
+  b.title=t?'Trancar/destrancar: item trancado não vende, não é jogado fora nem anunciado':'Trancar para não vender, jogar fora ou anunciar sem querer';
+  return b
+ }
+
+ return {marca,trancado,bom,selo,barra,confirmar,vender,botao};
+})();
+window.RPCadeado=RPCadeado;

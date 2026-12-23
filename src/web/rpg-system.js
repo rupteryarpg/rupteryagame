@@ -99,6 +99,8 @@ Object.assign(data.mobs,{
    if('encantos' in saved||'gold' in saved)encantos=saved.encantos&&typeof saved.encantos==='object'?saved.encantos:{};
    // Jóias das peças (decididas no servidor): {marca: {s: encaixes, p: [jóias]}}.
    if('joias' in saved||'gold' in saved)p.joias=saved.joias&&typeof saved.joias==='object'?saved.joias:{};
+   // Cadeados (servidor): {marca ou '#id': true}. Item trancado não vende, não é jogado fora nem anunciado.
+   if('locks' in saved||'gold' in saved)p.locks=saved.locks&&typeof saved.locks==='object'?saved.locks:{};
    const checked=Armory.normalize(saved,p.id,p.level);
    gear=Object.fromEntries(Object.entries(checked.equipment).map(([k,id])=>[k,Armory.book.get(id)]));
    bag=checked.bag.map(id=>Armory.book.get(id));recalc();lastDraw="";drawBag();drawSlots();drawStats(true);return true
@@ -152,7 +154,7 @@ Object.assign(data.mobs,{
  // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.
  function sync(c,force){
    if(!ensure())return;
-   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,p.id]);
+   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,p.id]);
    if(!force&&kit===lastKit&&lastOwner===p){updateUI();return}
    lastKit=kit;restore(c);updateUI()
  }

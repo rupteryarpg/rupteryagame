@@ -692,3 +692,16 @@ html body .of-caixa .of-ganho{color:#8ee04f}
 @keyframes of-sai{to{opacity:0}}
 @keyframes of-salta{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){html body .of-brilho,html body .of-caixa{animation:none}}
+
+/* Cadeados e venda por quantidade (cadeados.js). Selo de cadeado, janela da barra e o botão de trancar. */
+html body #kt .rw-cell .rw-cadeado,html body #kt .kt-slot .rw-cadeado{position:absolute;right:2px;top:2px;width:13px;height:13px;z-index:6;image-rendering:pixelated;pointer-events:none;
+ background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' shape-rendering='crispEdges'%3E%3Cpath fill='%2314110a' d='M1 3h7v6H1z'/%3E%3Cpath fill='%23e9b851' d='M2 4h5v4H2z'/%3E%3Cpath fill='%2314110a' d='M4 5h1v2H4z'/%3E%3Cpath fill='none' stroke='%2314110a' stroke-width='1' d='M2.5 3.5V2.5a2 2 0 0 1 4 0v1'/%3E%3C/svg%3E");filter:drop-shadow(0 1px 0 #000a)}
+html body #kt .rw-cell.rw-trancado,html body #kt .kt-slot.rw-trancado{box-shadow:inset 0 0 0 2px #e9b85199}
+html body .rp-cadeado-win section{display:flex;flex-direction:column;gap:9px;padding:12px 14px}
+html body .rp-cadeado-win .gd-linha{display:flex;align-items:center;gap:10px}
+html body .rp-cadeado-win .gd-linha .kt-icon{width:34px;height:34px}
+html body .rp-cadeado-win .rp-cad-resumo{font:18px/1.2 Jersey,monospace;color:var(--of-papel);margin:0}
+html body .rp-cadeado-win input[type=range]{width:100%;accent-color:#e9b851;height:22px}
+html body .rp-cadeado-win .gd-acoes{display:flex;gap:8px;margin-top:2px}
+html body #vt .vt-row .rk-cadeado-btn{min-width:0;padding:6px 8px;margin-left:6px}
+html body #vt .vt-row .rk-cadeado-btn.rk-trancado{color:#1b1c22;background:#e3b96f;border-color:#8a6a33}

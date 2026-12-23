@@ -970,11 +970,18 @@ function trade(id,status=''){
  }else{
    for(const key of new Set(bag)){
     const i=at(key),n=bag.filter(k=>k===key).length,cost=i.kit?i.sellGold:Math.min(35,5+3*i.level);
-    const next=bag.slice();next.splice(next.indexOf(key),1);
-    row(i.name+(n>1?' ×'+n:''),'Nv. '+i.level+' · Vender uma unidade','+'+cost+' ouro',()=>commit(-cost,next,'Venda de '+i.name+' · +'+cost+' ouro',0,'vender',{posicao:bag.indexOf(key),item:i.starBase||i.id}),false,i)
+    const travado=window.RPCadeado?.trancado(i);
+    const nota=(travado?'Trancado · ':'')+'Nv. '+i.level+(!i.slot&&n>1?' · venda quanto quiser':' · vender uma unidade');
+    // Tira `q` cópias do item (a primeira primeiro) para o modo local; online quem decide é o servidor.
+    const venderN=q=>{const next=bag.slice();for(let k=0,r=q;r>0&&k<next.length;)next[k]===key?(next.splice(k,1),r--):k++;
+     commit(-cost*q,next,(q>1?q+' × ':'')+'Venda de '+i.name+' · +'+(cost*q).toLocaleString('pt-BR')+' ouro',0,'vender',{posicao:bag.indexOf(key),item:i.starBase||i.id,quantas:q})};
+    row(i.name+(n>1?' ×'+n:''),nota,'+'+cost+' ouro',
+     ()=>window.RPCadeado?RPCadeado.vender({i,max:n,venda:cost,venderN,say:refresh}):venderN(1),travado,i)
+    const linha=$('vt-rows').lastElementChild;
+    if(window.RPCadeado)linha.append(RPCadeado.botao(i,trancar=>commit(0,null,trancar?'Item trancado.':'Cadeado aberto.',0,trancar?'trancar':'destrancar',{posicao:bag.indexOf(key),item:i.starBase||i.id})))
    }
    if(!bag.length)row('Mochila vazia','Volte com itens das caçadas.');
-   status||='Itens equipados ficam com você.'
+   status||='Trancar um item protege de venda, de jogar fora e do Mercado.'
  }
  // Ofícios da casa (oficios.js): cada morador com o seu serviço.
  const oficio=(nome,nota,o,icone)=>row(nome,nota,'Abrir',()=>{closeWindow();Armory.oficios.abrir(o)},false,icone);
@@ -1321,7 +1328,9 @@ function install(){
     if(!l.length)L.textContent=dados.ofertas.some(o=>!o[4])?'Nenhum anúncio com esse nome.':'Ninguém anunciou nada ainda.';
     for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro · '+o[3]+(o[5]?' · ✦ com marca de Poeira':'')+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Comprar',()=>pede('mercado_comprar',{id:o[0]}),p.gold<o[2]))}
    else if(aba==='vender'){const bolsa=rupteryaRPG.bag();if(!bolsa.length)L.textContent='Mochila vazia.';
-    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0)+(RPJoias.texto(i)?' · '+RPJoias.texto(i):''),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro');e.value=Math.max(1,(i.sellGold||1)*2);
+    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;
+     if(window.RPCadeado?.trancado(i)){const r=linha(i,'Trancado · abra o cadeado no Ferreiro para anunciar','',null);L.append(r);return}
+     const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0)+(RPJoias.texto(i)?' · '+RPJoias.texto(i):''),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro');e.value=Math.max(1,(i.sellGold||1)*2);
      const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.className='rk-compra';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:i.starBase||id,preco:v})};r.append(e,b);L.append(r)})}
    else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro'+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Cancelar',()=>pede('mercado_cancelar',{id:o[0]})))}}
   function abre(){if(!town(p)){notify('O mercado só funciona em casa.');return}

@@ -585,7 +585,7 @@ function makeCell({id:key,n,uid},s){
  b.ondblclick=()=>{if(!container)quick()};
  b.dataset.id=i.id;b.dataset.index=n;b.dataset.uid=uid;b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');
  if(container)b.dataset.container=uid;
- b.append(frame(i));if(container)b.append(el('small','rw-nest',String(bins.filter(t=>isBag(book.get(t.id))).findIndex(t=>t.uid===uid)+2)+'▾'));
+ b.append(frame(i));if(!container)window.RPCadeado?.selo(b,i);if(container)b.append(el('small','rw-nest',String(bins.filter(t=>isBag(book.get(t.id))).findIndex(t=>t.uid===uid)+2)+'▾'));
  if(i.slot&&(why||old))b.append(el('small','rw-lock','!'));
  describe(b,i.name,itemInfo(i),container?'Abrir mochila · Arraste para o espaço para equipar':old?'Este tipo de peça saiu dos equipamentos':i.slot?why||'Toque para ver · Toque duplo para equipar':window.RPConsumiveis?.cabe(i.id)?'Arraste para o atalho 1 ou 2, ou toque duplo':'Arraste para outra mochila',i,()=>{const s=raw();return {troca:s&&i.slot&&!isBag(i)&&!old&&!why?lugarDe(i,s.equipment||{}):''}});
  if(picked?.uid===uid)b.classList.add('rw-picked');
@@ -884,6 +884,16 @@ function toggle(){
 }
 function bindAlpha(fn,account){owner=account;serial++;pending=false;cloud=null;alphaSend=fn;act('read')}
 function disconnect(){serial++;pending=false;alphaSend=cloud=null;closeAll();discardBags()}
+// Cadeado e venda pela mochila: vão direto ao servidor (RPWorld.doing) e redesenham o inventário com a ficha que voltar.
+async function cadeadoDoing(op,data){
+ if(!window.RPWorld?.live())return say('Entre no mundo online.');
+ if(pending)return;pending=true;refresh(true);
+ try{const r=await window.RPWorld.doing(op,data);if(r?.erro)say(problem(r.erro));
+  else if(op==='vender')say((r.detalhe?.quantas>1?r.detalhe.quantas+' × ':'')+'Vendido · +'+(r.detalhe?.ganho||0).toLocaleString('pt-BR')+' ouro');
+  else say(op==='trancar'?'Item trancado.':'Cadeado aberto.')}
+ catch{say('Sem resposta do servidor. Tente de novo.')}
+ finally{pending=false;refresh(true)}
+}
 async function act(op,key,destination=main){
  try{return await act0(op,key,destination)}finally{aim=''}
 }
@@ -1064,6 +1074,13 @@ function drawDetail(s){
  }else if(!picked.slot&&window.RPConsumiveis?.cabe(i.id))mainAction(button('Pôr no atalho',()=>say(RPConsumiveis.por(i.id))));
  else if(i.group==='Consumíveis'&&!isOnline())mainAction(button('Usar',()=>act('use',n)));
  if(!picked.slot&&n>=0&&!isBag(i))jogarFora(acts,n,i,s.bag.filter(id=>id===s.bag[n]).length);
+ // Cadeado e venda pela mochila (online). Vender equipamento ou item acima de Raro passa pela pergunta; empilhável, pela barra.
+ if(window.RPCadeado&&window.RPWorld?.live()&&!isBag(i)&&(picked.slot||n>=0)){
+  const onde=picked.slot?{slot:picked.slot}:{posicao:n};
+  acts.append(RPCadeado.botao(i,v=>cadeadoDoing(v?'trancar':'destrancar',{...onde,item:i.starBase||i.id})));
+  if(!picked.slot&&i.sellGold>0&&inTown()&&!RPCadeado.trancado(i))
+   acts.append(button('Vender +'+i.sellGold,()=>RPCadeado.vender({i,max:s.bag.filter(id=>id===s.bag[n]).length,venda:i.sellGold,say,venderN:q=>cadeadoDoing('vender',{posicao:n,item:i.starBase||i.id,quantas:q})})));
+ }
  box.append(art,copy,acts)
 }
 let criando=false
@@ -1194,7 +1211,7 @@ function refresh(force=false){
  const showing=[...windows.values()].some(w=>!w.external&&shown(w));
  if(!showing)return;
  if(!gameReady()){closeAll();return}
- const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment),JSON.stringify(window.rpFicha),JSON.stringify(p.joias)].join('|');
+ const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment),JSON.stringify(window.rpFicha),JSON.stringify(p.joias),JSON.stringify(p.locks)].join('|');
  if(!force&&last===key){vitals();return}last=key;tip.hidden=true;
  get('level').textContent='Nv. '+p.level;
  get('hero').textContent=p.c.name+' · Nv. '+p.level;
@@ -1227,5 +1244,6 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 
 // @include estrelas.js
 // @include oficios.js
+// @include cadeados.js
 return {oficios:RPOficios,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();
