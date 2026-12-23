@@ -153,12 +153,16 @@ caso('recompensa por ajuda: ouro guardado, dividido na vitória, devolvido sem a
  assert.equal((await u.jogo('ajuda_pedir',{boss:'w_gryphon',ouro:1001})).erro,'ja_pediu')
  let l=await v.jogo('ajuda_lista');assert.deepEqual(l.pedidos.map(p=>[p.nick,p.boss,+p.ouro,p.meu]),[[u.nick,'w_gryphon',1001,false]]);assert.equal(l.ajuda.min,100)
  assert.equal((await u.jogo('ajuda_lista')).pedidos[0].meu,true)
- // Party de 3 vence: os outros dois recebem 500 cada; a sobra (1) volta para o dono.
+ // Party de 3 vence: os outros dois recebem 500 cada; a sobra (1) volta para o dono. Antes, a arena de lado: cada um aparece para os outros
+ // onde está, nas colunas 12 a 51, e o chefe também.
  const g=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id
  await b.sql(`insert into ${P}party_members(user_id,party_id) values($1,$4),($2,$4),($3,$4)`,[u.id,v.id,w.id,g])
  const e=await u.jogo('sala',{op:'enter',boss:'w_gryphon',party:true});await v.jogo('sala',{op:'enter',boss:'w_gryphon',party:true});await w.jogo('sala',{op:'enter',boss:'w_gryphon',party:true})
+ const luta=(q,seq,x,pose)=>q.jogo('sala',{op:'fight',run:e.run,seq,x,y:800,life:100,...(pose?{pose}:{})})
+ await luta(u,1,400,[1600,780,true,'attack']);r=await luta(v,1,1650);assert.deepEqual(r.players.find(q=>q.id===u.id).x,400);assert.deepEqual(r.pose.slice(0,2),[1600,780])
+ assert.equal((await luta(u,2,90)).players.find(q=>q.id===v.id).x,1650);assert.equal((await luta(v,2,1650)).players.find(q=>q.id===u.id).x,384,'fora da arena fica na beira')
  await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
- r=await u.jogo('sala',{op:'fight',run:e.run,seq:1,x:1000,y:800,life:100,usos:[['q',0]],golpe:1.95});assert.equal(r.won,true)
+ r=await u.jogo('sala',{op:'fight',run:e.run,seq:3,x:1000,y:800,life:100,usos:[['q',0]],golpe:1.95});assert.equal(r.won,true)
  assert.equal((await b.sql(`select estado from ${P}boss_ajuda where dono=$1`,[u.id]))[0].estado,'paga')
  assert.deepEqual(await pend(v),[[500,'ajuda_recebida']]);assert.deepEqual(await pend(w),[[500,'ajuda_recebida']]);assert.deepEqual(await pend(u),[[1,'ajuda_devolvida']])
  r=await v.sync();assert.deepEqual(r.creditos.map(k=>[k.ouro,k.motivo,k.nota.nick]),[[500,'ajuda_recebida',u.nick]]);assert.equal(await ouro(v,'arch'),500)
