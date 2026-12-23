@@ -255,11 +255,13 @@ def beira_longe(W,yt,seed,p_terra,p_mato,p_seixo=HP,alt=(6,13),campo=12,fios=1.0
     return o,y0
 class Rio:
     """corpo d'água da faixa. topo e baixo: pontos (x,y) da linha do outro lado e da nossa, em px do mapa e do horizonte"""
-    def __init__(s,topo,baixo,seed,tortos=(3.2,2.4),morros=(),rampa=84):
-        """morros: [(x, meia largura, y da crista)] a nossa margem sobe e o rio passa escondido por trás"""
+    def __init__(s,topo,baixo,seed,tortos=(3.2,2.4),morros=(),rampa=84,fim=None):
+        """fim: (x, y) a partir de x a água dobra para a frente até y e fecha o caminho.
+           morros: [(x, meia largura, y da crista)] a nossa margem sobe e o rio passa escondido por trás"""
         s.xa=int(topo[0][0]);s.xb=int(topo[-1][0]);s.W=s.xb-s.xa;x=np.arange(s.W)+s.xa;s.seed=seed
         s.yt=lerp(topo,x)+(linha(s.W,64,seed,4,g=.6)-.5)*2*tortos[0];s.yb=lerp(baixo,x)+(linha(s.W,48,seed+1,4,g=.6)-.5)*2*tortos[1]
         for x0,l,y in morros:u=np.clip((np.abs(x-x0-14*(linha(s.W,90,seed+int(x0),2)-.5))-l)/rampa,0,1);u=u*u*(3-2*u);s.yb=s.yb*u+(y+(linha(s.W,60,seed+2,3)-.5)*7)*(1-u)
+        if fim:u=np.maximum(0,x-fim[0]+5*(linha(s.W,26,seed+5,2)-.5)*(x>fim[0]-20));k=1-np.exp(-(u/17.)**1.25);s.yb=s.yb*(1-k)+(fim[1]+(linha(s.W,30,seed+6,3)-.5)*7)*k
         s.y0=int(np.floor(s.yt.min()))-1;s.h=int(np.ceil(s.yb.max()))-s.y0+2;yy=np.arange(s.h)[:,None]+s.y0;s.m=(yy>=s.yt)&(yy<=s.yb);s.pedras=[];s.jatos=[];s.sombras=[];s.calmo=[];s.luzes=[];s.forca=1
     @classmethod
     def da_mascara(k,m,xa,y0,seed):
@@ -282,13 +284,13 @@ class Rio:
         for (x0,l,k) in s.calmo:g*=1-k*np.exp(-((xx+s.xa-x0)/l)**2)
         A=vazio(W,h);A[...,0]=np.where(m,np.clip(t*16,1,tons*16-1),0);A[...,1]=np.where(m,np.clip(f,0,255),0);A[...,2]=np.where(m,np.clip(g,20,255),0);A[...,3]=np.where(m,255,0)
         # reflexo: cada coluna virada na própria linha d'água, puxada para a cor do fundo e em poucas cores
-        R=vazio(W,h);cx=np.arange(W)+s.xa+MARGEM;ok=(cx>=0)&(cx<atras.shape[1]);cc=np.clip(cx,0,atras.shape[1]-1);linha_=np.round(s.yt).astype(int)
+        ha=min(h,64);R=vazio(W,h);cx=np.arange(W)+s.xa+MARGEM;ok=(cx>=0)&(cx<atras.shape[1]);cc=np.clip(cx,0,atras.shape[1]-1);linha_=np.round(s.yt).astype(int)
         k=yy-(linha_-s.y0);sy=(HOR+linha_-2-np.round(k*escala)).astype(int);v=(k>=0)&(sy>=0)&m&ok;S=atras[np.clip(sy,0,atras.shape[0]-1),np.broadcast_to(cc,(h,W))]
         op=S[...,3]>127
         if ceu_ is not None:
-            u=np.clip(k/max(1,h)*1.0+n1*.5,0,.999);c=tinta(u,ceu_,.12);S=np.where(op[...,None],S,c);op=op|(k>=0)
+            u=np.clip(k/max(1,ha)*1.0+n1*.5,0,.999);c=tinta(u,ceu_,.12);S=np.where(op[...,None],S,c);op=op|(k>=0)
         cor=S[...,:3]*(1-m_f)+pal(mistura)[0]*m_f;som=np.clip(k/9,0,1)*.22+.80;cor=cor*som[...,None]
-        some=1.02-k/h*.95-.55*np.exp(-db/4.)+(fbm(W,h,22,3.2,s.seed+8,3)-.5)*1.5+(bay(h,W)-.5)*.12;v&=op&(some>.42);R[v,:3]=np.clip(cor,0,255)[v];R[v,3]=255
+        some=1.02-k/ha*.95-.55*np.exp(-db/4.)+(fbm(W,h,22,3.2,s.seed+8,3)-.5)*1.5+(bay(h,W)-.5)*.12;v&=op&(some>.42);R[v,:3]=np.clip(cor,0,255)[v];R[v,3]=255
         if v.any():
             q=Image.fromarray(R[...,:3],'RGB').quantize(28,dither=Image.Dither.NONE).convert('RGB');R[v,:3]=np.array(q)[v]
         s.p=dict(agua=A,refl=R,x=int(s.xa),y=int(s.y0),est=est);return s.p
@@ -317,7 +319,7 @@ def queda(w,h,seed,p,n=8,borda=2.5,topo=7,larga=1.12,fios=(2.4,30),veloz=2,espum
             if 0<=X<W and 0<=Y<h+10:f[Y,X,:3]=p[-1];f[Y,X,3]=255
         r=random.Random(seed);cola(o,f,q*W,0)
     return o
-def nossa_margem(c,rios,seed,p_seixo=HP,rampa=80,tam=(3,6),falha=.16,relevo=1.0):
+def nossa_margem(c,rios,seed,p_seixo=HP,rampa=80,tam=(3,6),falha=.16,relevo=1.0,lasca=None):
     """o chão termina na curva de cada rio, com seixos na beira; onde a curva passa por cima do rio vira morro.
        Devolve a linha de cima do chão (y por coluna da faixa) e as colunas de crista (morro)"""
     yb=(linha(LARG,60,seed,3)-.5)*3-1;agua=np.zeros(LARG,bool)
@@ -330,11 +332,18 @@ def nossa_margem(c,rios,seed,p_seixo=HP,rampa=80,tam=(3,6),falha=.16,relevo=1.0)
     H=CHAO+BARRA;yy=np.arange(H)[:,None]-BARRA;d=yy-yb;alto=np.clip((-yb-8)/26,0,1)
     # luz do morro: crista acesa, lado direito na sombra, em degraus pontilhados
     g=np.gradient(nd.gaussian_filter1d(yb,9));k=1+relevo*alto*(.20*np.exp(-np.maximum(0,d)/4.)-(.30*np.clip(g*1.7,-.35,1))*np.exp(-np.maximum(0,d)/34.));k=np.round((k+(bay(H,LARG)-.5)*.07)*14)/14
-    c.terra[...,:3]=np.clip(c.terra[...,:3]*k[...,None],0,255).astype(np.uint8);c.terra[yy<yb]=0
+    c.terra[...,:3]=np.clip(c.terra[...,:3]*k[...,None],0,255).astype(np.uint8);morro=(yb<-12)&~agua
+    if lasca is not None: # beira de rocha na crista: lasca=(paleta, altura, musgo)
+        p,al,mu=lasca;m=(yy>=yb)&(yy<yb+al*(.45+.9*linha(LARG,34,seed+3,3)))&morro;rr=escarpa(m,seed+4,p,3,6,.7,True);c.terra[m]=rr[m];z=m&(yy<yb+1.5+3*linha(LARG,13,seed+5,2)*(linha(LARG,40,seed+6,2)>.42));c.terra[z]=tinta(.5+.5*ruido(LARG,H,3,3,seed+7),mu,.2)[z]
+    c.terra[yy<yb]=0
     if p_seixo is not None:
         for r in rios:
-            sx=[x for x in range(max(0,r.xa+MARGEM+6),min(LARG,r.xb+MARGEM-6)) if agua[x]];seixos(c.terra,sx,[yb[x]+BARRA for x in sx],seed+9,p_seixo,tam,falha)
-    return yb,(yb<-12)&~agua
+            P=[]
+            for x in range(max(1,r.xa+MARGEM+6),min(LARG,r.xb+MARGEM-6)):
+                if agua[x]:
+                    n=max(1,int(abs(yb[x]-yb[x-1]))) if agua[x-1] else 1;P+=[(x-1+(k+1)/n,yb[x-1]+(yb[x]-yb[x-1])*(k+1)/n if n>1 else yb[x]) for k in range(n)] # em barranco íngreme, uma pedra por pixel de subida
+            seixos(c.terra,[q[0] for q in P],[q[1]+BARRA for q in P],seed+9,p_seixo,tam,falha)
+    return yb,morro
 def crista(c,g,yb,onde,pecas,seed,passo=(5,13),desvio=2.2):
     """capim na linha de cima dos morros, tufo a tufo, para o vento correr pela crista"""
     r=random.Random(seed);x=0
@@ -344,6 +353,22 @@ def crista(c,g,yb,onde,pecas,seed,passo=(5,13),desvio=2.2):
 def ponta(lado):
     """posição espelhada: o fim do trecho 1 (lado 1) e o começo do trecho 2 (-1) usam as mesmas medidas"""
     return (lambda x:x) if lado>0 else (lambda x:2047-x)
+def porta(a,m,p,ferro=None,seed=3,sombra_=4,ripas=0):
+    """fecha um vão com duas folhas de porta. m: máscara do vão na peça; p: paleta da folha; ferro: paleta das cintas"""
+    ys,xs=np.where(m);y0,y1,x0,x1=ys.min(),ys.max()+1,xs.min(),xs.max()+1;h=y1-y0;w=x1-x0;yy,xx=np.mgrid[0:h,0:w].astype(float);c=(w-1)/2.;u=np.abs(xx-c);q=pal(ferro) if isinstance(ferro,str) else ferro
+    t=.46+(ruido(w,h,3 if ripas else 7,16 if ripas else 6,seed)-.5)*.42-.10*(xx-c)/w-.10*yy/h
+    if ripas:t=np.where(np.floor(xx/ripas)!=np.floor((xx-1)/ripas),t-.26,t)
+    else:
+        e=np.minimum(np.minimum(u-1.5,w/2-2.5-u),np.minimum(yy-6,h-4-yy));t=np.where((e>=1)&(e<2),t-.22,np.where((e>=2)&(e<3),t+.18,t))
+    o=tinta(np.clip(t,.02,.98),p,.15)
+    if q is not None:
+        for f_ in (.24,.74):
+            b=(yy>=int(h*f_))&(yy<int(h*f_)+3);o[b,:3]=q[1];b2=(yy==int(h*f_));o[b2,:3]=q[-2];b3=b&(xx%5==2)&(yy==int(h*f_)+1);o[b3,:3]=q[-1]
+        for s in (-1,1):
+            X=int(round(c+s*3.4));Y=int(h*.52)
+            for dx,dy in ((0,-1),(-1,0),(1,0),(-1,1),(1,1),(0,2)):o[min(h-1,Y+dy),max(0,min(w-1,X+dx)),:3]=q[-1 if dy<1 else -2]
+    z=u<.8;o[z,:3]=p[0];z=(xx-c>=.8)&(xx-c<1.8);o[z,:3]=np.clip(o[z,:3]*1.25,0,255).astype(np.uint8);mm=m[y0:y1,x0:x1];d=nd.distance_transform_edt(np.pad(mm,1))[1:-1,1:-1];cima=np.cumsum(mm,0)
+    k=np.where(cima<=sombra_,.50,1)*np.where((d<=1.5),.62,1);o[...,:3]=(o[...,:3]*k[...,None]).astype(np.uint8);r=a[y0:y1,x0:x1];r[mm]=o[mm];return a
 def barreira(c,g,L):
     """fim do mapa: peças em fila, do fundo para a frente, depois da última casa. L=[(imagem, x, y do pé, perfil ou None)]"""
     for a,x,y,pf in sorted(L,key=lambda q:q[2]):

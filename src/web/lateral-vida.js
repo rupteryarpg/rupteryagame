@@ -73,8 +73,8 @@ const LateralVida=(()=>{
  const CURVA=Int16Array.from({length:1024},(_,i)=>{const s=(i-512)/128;return round(16*(s<-1.1?-1.5:s<.55?s*.75:s<.95?.6+(s-.55)*3:s<1.5?2.2:3))})
  const i32=L=>Int32Array.from(L,c=>cor32(c)|0)
  function abreAgua(K,a){const [x,y,w,hh,mx,my,e]=a,n=w*hh,le=im=>{const g=tela(w,hh,1);g.drawImage(im,mx,my,w,hh,0,0,w,hh);return g.getImageData(0,0,w,hh).data}
-  const m=le(K.im.agua),A={x,y,w,h:hh,e,T:new Uint8Array(n),F:new Uint8Array(n),B:new Uint8Array(n),Y:new Uint8Array(w),R:new Int32Array(le(K.im.refl).buffer),P:i32(e.p),E:i32(e.e),g:e.b?cor32(e.b)|0:0,an:[],br:[],q:-1}
-  for(let i=0;i<n;i++){A.T[i]=m[4*i];A.F[i]=m[4*i+1];A.B[i]=m[4*i+2]}
+  const m=le(K.im.agua),A={x,y,w,h:hh,e,T:new Uint8Array(n),F:new Uint8Array(n),B:new Uint8Array(n),Y:new Uint8Array(w),R:new Int32Array(le(K.im.refl).buffer),P:i32(e.p),E:i32(e.e),g:e.b?cor32(e.b)|0:0,an:[],br:[],q:-1,I:new Int16Array(hh).fill(w),J:new Int16Array(hh)}
+  for(let i=0;i<n;i++){if(m[4*i]){const x=i%w,y=(i-x)/w;A.I[y]=min(A.I[y],x);A.J[y]=x+1}A.T[i]=m[4*i];A.F[i]=m[4*i+1];A.B[i]=m[4*i+2]}
   for(let i=0;i<w;i++){let j=0;while(j<hh&&!A.T[j*w+i])j++;A.Y[i]=min(j,hh-1)}
   if(e.q&&K.im.quadros){const q=K.im.quadros;if(!K.Q){const g=tela(128,1536,1);g.drawImage(q,0,0);const d=g.getImageData(0,0,128,1536).data;K.Q=new Uint8Array(196608);for(let i=0;i<196608;i++)K.Q[i]=d[4*i]+8>>4}A.Q=K.Q}
   return A}
@@ -82,8 +82,8 @@ const LateralVida=(()=>{
  const anela=(A,x,y,s,t)=>{if(A.an.length<20&&molha(A,round(x),round(y)))A.an.push([round(x),round(y),t,s])}
  const ANT=new Int16Array(4096)
  // Um quadro d'água. s: encontro de duas correntes de manchas; a crista acesa é a beira de cima de cada onda.
- function corre(A,xa,n,s1,s2,s3,ond,k,rf,cr,Q,qf){const {w,h:H,T:M,F,B,Y,R,P,E,b:buf}=A,np=P.length-1,ne=E.length-1;let o=0;ANT.fill(999)
-  for(let y=0;y<H;y++){const by=(y&3)<<2;for(let x=xa,z=0;z<n;x++,z++,o++){const i=y*w+x|0,m=M[i];if(m===0){buf[o]=0;ANT[z]=999;continue}
+ function corre(A,xa,n,s1,s2,s3,ond,k,rf,cr,Q,qf){const {w,h:H,T:M,F,B,Y,R,P,E,I,J,b:buf}=A,np=P.length-1,ne=E.length-1;ANT.fill(999)
+  for(let y=0;y<H;y++){const by=(y&3)<<2,fim=min(n,J[y]-xa);for(let z=max(0,I[y]-xa),x=xa+z,o=y*n+z;z<fim;x++,z++,o++){const i=y*w+x|0,m=M[i];if(m===0){buf[o]=0;ANT[z]=999;continue}
    const yl=y-Y[x]+64|0,a=NA[(yl&63)<<8|x+y-s1&255],b=NB[(yl+23&63)<<8|x-s2&255],g=B[i],c=NC[(yl+9&63)<<8|x-s3&255],d=SEN[x*7+yl*26-ond&255]
    const s=((a+b-255)*(g+(c>>1))>>7)+(d>>3),f=F[i],ac=s>cr&&ANT[z]<=cr;ANT[z]=s
    if(f>0){const q=f+(a>>1)-(b>>2)+(d>>3);if(q>214){buf[o]=E[q>240?0:ne];continue}}
@@ -91,8 +91,8 @@ const LateralVida=(()=>{
    if(s<rf){const r=R[i+(d*(g+30)>>13)+(b-128>>6)|0];if(r<0){buf[o]=s<rf-46?r:(r>>1&0x7f7f7f)+(P[v]>>1&0x7f7f7f)|0xff000000;continue}}
    buf[o]=P[v]}}}
  // Lava: os quadros do Hades antigo, em dois lençóis que se misturam para a repetição de 128 px sumir. Tom 4 = neutro.
- function ferve(A,xa,n,s1,s2,Q,q1,q2){const {w,h:H,T:M,F,Y,P,E,b:buf}=A,np=P.length-1;let o=0
-  for(let y=0;y<H;y++)for(let x=xa,z=0;z<n;x++,z++,o++){const i=y*w+x|0,m=M[i];if(m===0){buf[o]=0;continue}
+ function ferve(A,xa,n,s1,s2,Q,q1,q2){const {w,h:H,T:M,F,Y,P,E,I,J,b:buf}=A,np=P.length-1
+  for(let y=0;y<H;y++)for(let z=max(0,I[y]-xa),x=xa+z,o=y*n+z,fim=min(n,J[y]-xa);z<fim;x++,z++,o++){const i=y*w+x|0,m=M[i];if(m===0){buf[o]=0;continue}
    const yl=y-Y[x]+64|0,c=NC[(yl&63)<<8|x-(s1>>1)&255],g=c<96?0:c>160?64:c-96,v=(Q[q1|(yl&127)<<7|x-s1&127]*g+Q[q2|(yl+53&127)<<7|x-s2+71&127]*(64-g)>>6)+(m+(NA[(yl&63)<<8|x-s2&255]>>4)>>4)-4
    buf[o]=F[i]+(NB[(yl&63)<<8|x-s2&255]>>1)>200?E[0]:P[v<0?0:v>np?np:v]}}
  function pinta(A,xa,n,t,V){const {h:H,Y,P,e,b:buf}=A,[v1,v2]=e.v,s2=floor(t*v2),ond=floor(t*46),np=P.length-1,qf=floor(t*10)%12
@@ -111,7 +111,7 @@ const LateralVida=(()=>{
   let xa=max(0,V.cx-X),xb=min(A.w,V.cx+V.vw-X);if(xb<=xa)return
   const q=floor(V.t*(leve()?6:12));if(q!==A.q||xa<A.xa||xb>A.xb){A.q=q;xa=max(0,floor(xa)-30);xb=min(A.w,ceil(xb)+30);const n=xb-xa
    if(!A.c||A.n!==n){A.c=tela(n,A.h);A.i=A.c.createImageData(n,A.h);A.b=new Int32Array(A.i.data.buffer);A.n=n}
-   A.xa=xa;A.xb=xb;pinta(A,xa,n,V.t,V);A.c.putImageData(A.i,0,0)}
+   if(xa!==A.xa)A.b.fill(0);A.xa=xa;A.xb=xb;pinta(A,xa,n,V.t,V);A.c.putImageData(A.i,0,0)}
   c.drawImage(A.c.canvas,X+A.xa,Y)}
  // Anel onde algo cai: procura a água naquele ponto do mundo.
  const pinga=(K,V,X,Y,s=.8)=>{for(const A of K.A||[])if(A&&molha(A,round(X-V.x0-A.x),round(Y-V.yh-A.y))){anela(A,X-V.x0-A.x,Y-V.yh-A.y,s,V.t);return true}return false}
