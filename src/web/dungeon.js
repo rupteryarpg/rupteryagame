@@ -161,5 +161,7 @@ const RPDungeon=window.RPDungeon=(()=>{
  }
  setInterval(tique,200)
  window.addEventListener('rp-hunt-travel',()=>{indo=null;fecha()})
- return {G,zona,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
+ // Sopro grave que sai da entrada aberta (audio.js → fontes).
+ const sons=(z,f)=>entrada&&!entrada.foi&&entrada.mapa===z.id&&Lateral.zonas[z.key].faixas[entrada.f-1]===f?[['dg',xEntrada(),380,.9]]:[]
+ return {G,zona,sons,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
 })();
