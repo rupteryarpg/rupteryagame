@@ -110,7 +110,7 @@
 - **Fresta acesa e o pé.** A fresta apaga em volta do meio da casa, então ninguém pisa em lava.
 - **Marco e moldura competem.** Só aparecem 116 px acima do horizonte deitado: a boca do vulcão fica a 70 px, o arco nasce a 16 px do chão para a curva entrar no quadro, e a moldura de rocha desce no máximo 34 px.
 - **Erros que cometi aqui.** Pedra em fiada na estrada leu como muro; cinza com ruído muito esticado leu como madeira; duna com o pé cortado em linha reta subiu `reta` para 5,0; pegadas todas acesas pareciam colar de luzes (agora as velhas são carvão). Rodar dois trechos do mesmo mapa ao mesmo tempo faz um apagar o outro no arquivo: gere em sequência.
-- **Malha das manchas.** Com malha 44, 46, 48 ou 56 o motor não desenhava nada. Corrigido em 23/12/2026 em `lateral-vida.js` (`ruido` acerta a malha para caber um número inteiro de vezes): qualquer valor funciona. Em Coroa, Muralhas e Trono, que usavam 48 sem ninguém ver, a transparência caiu para .10 a .14: com o valor antigo a mancha lavava o piso.
+- **Malha das manchas.** Com malha 44, 46, 48 ou 56 o motor não desenhava nada. Corrigido em 23/12/2026 em `lateral-vida.js` (`ruido` acerta a malha para caber um número inteiro de vezes): qualquer valor funciona. Em Coroa e Muralhas, que usavam 48 sem ninguém ver, a transparência caiu para .10 a .14: com o valor antigo a mancha lavava o piso. No Trono ela saiu: luz laranja no chão tirava a leitura do Diabrete e do monstro voador.
 - **Números finais.** Portões: `reta` 3,7, `repete` 13,8, `detalhe` 28,9, movimento 5,0 a 7,2%. Campos: 1,9, 14,0, 24,9, de 3,2 a 9,9%. `corpo` do Condenado 27,2 e do Ancião 27,5.
 - **Fraco ainda.** O pano do portão ainda lembra tijolo de perto; em pé, embaixo do chão continua preto.
 
