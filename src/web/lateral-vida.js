@@ -10,7 +10,8 @@ const LateralVida=(()=>{
  const pulso=(a,d)=>a>0&&a<d?sin(PI*a/d)**2:0
  const rajada=(x,t)=>{const q=t-x/238;return .83*pulso(mod(q+89.6,9),3.1)+.39*pulso(mod(q+85.6,9),2.45)}
  const vento=(x,t,p)=>{const f=TAU*(t-x/238)/9;return tanh(.37*(.92*sin(3*f+p)+.31*sin(5*f+1.7*p)+.18*sin(2*f+.7*p)+.15+2.25*rajada(x,t)))}
- function ruido(w,hh,dx,dy,s){const X=w/dx,Y=hh/dy,o=new Uint8Array(w*hh),g=Array.from({length:X*Y},(_,i)=>h(i+s*97.3)),f=u=>u*u*(3-2*u)
+ // A malha é acertada para caber um número inteiro de vezes: com 48 em 512 a conta dava vazio e a mancha não aparecia.
+ function ruido(w,hh,dx,dy,s){const X=max(1,round(w/dx)),Y=max(1,round(hh/dy)),o=new Uint8Array(w*hh);dx=w/X;dy=hh/Y;const g=Array.from({length:X*Y},(_,i)=>h(i+s*97.3)),f=u=>u*u*(3-2*u)
   for(let y=0,i=0;y<hh;y++)for(let x=0;x<w;x++,i++){const p=floor(x/dx),q=floor(y/dy),u=f(x/dx-p),v=f(y/dy-q),r=(p+1)%X,d=q*X,e=(q+1)%Y*X
    o[i]=255.9*((g[d+p]*(1-u)+g[d+r]*u)*(1-v)+(g[e+p]*(1-u)+g[e+r]*u)*v)}
   return o}

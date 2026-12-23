@@ -58,7 +58,7 @@ def rio_de_lava(c,topo,baixo,seed,morros,fim=None,pedras=(),quedas=(),longe=(),s
 def bolhas(c):
     for per,y in ((2.3,0),(3.1,0),(4.7,0)):c.op('e','bolha',per,y,['#d9270e','#ff7312','#77101b','#ffe890'],0)
 def final(c,yb,rio,s,rc,vaos):
-    c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,222,'e0500c',.36,7,s,48,.48)
+    c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,222,'e0500c',.13,7,s,48,.48)
     c.op('v',[[v+dx,-46+abs(dx)//12,44,10,cor,5,9+dx%3,3] for v in vaos for dx,cor in ((-62,'#7a3020'),(8,'#94401f'),(66,'#6a2a1c'))])
     for x,y in rc:c.LZ.append([x,y,20,'#ff6a1a',.45])
     c.op('l',[[x,-24,130,'#8a2a08'] for x in range(-60,2220,190) if not any(abs(x-v)<100 for v in vaos)])
