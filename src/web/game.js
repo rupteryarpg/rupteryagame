@@ -342,7 +342,7 @@ function lugarNome(o){
  if(nomes.t!==worldTime){
   nomes.t=worldTime;const f=RPCasa.foco(),caixas=[[f.x-24,f.y-61,f.x+24,f.y-46]],antes=nomes.lugar,peso=m=>m===target?-1e6:(m.cfg.elite||m.cfg.boss?-1e4:0)+Math.hypot(m.x-f.x,m.y-f.y);
   nomes.lugar=new Map();ctx.font='9px monospace';
-  for(const m of monsters.filter(m=>!m.dead&&!m.passive&&m.cfg&&Math.abs(m.x-f.x)<viewport.width&&Math.abs(m.y-f.y)<viewport.height).sort((a,b)=>peso(a)-peso(b))){
+  for(const m of monsters.filter(m=>!m.dead&&!m.passive&&m.cfg&&Math.abs(m.x-f.x)<viewport.width&&Math.abs(m.y-f.y)<viewport.height&&mesmoTrecho(m,p)).sort((a,b)=>peso(a)-peso(b))){
    const n=m.cfg.title||m.cfg.name;let w=nomes.larg.get(n);if(!w)nomes.larg.set(n,w=ctx.measureText(n).width/2+3);
    const y=m.y-(m.cfg.labelOffset||m.cfg.bar||45)-3,d=[Math.max(0,antes.get(m)??0),0,10].find(d=>!caixas.some(c=>m.x-w<c[2]&&m.x+w>c[0]&&y-d-9<c[3]&&y-d+1>c[1]));
    nomes.lugar.set(m,d??-1);if(d!==undefined)caixas.push([m.x-w,y-d-9,m.x+w,y-d+1])
@@ -350,8 +350,8 @@ function lugarNome(o){
  }
  return nomes.lugar.get(o)??0
 }
-function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);Frontier.floorFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}if(p.guard>worldTime&&!['mage','pyro'].includes(p.id))ellipse(ctx,p.x,p.y,18,10,'#92c4ac22','#a9d9b5',1);if(p.boost>worldTime)ellipse(ctx,p.x,p.y,18,10,'#d0a65a22','#d8b66c',1);for(let m of monsters){if(!m.dead&&!m.cfg.town){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead&&!RPCasa.ativo){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
- samDrawGhosts(ctx);const zc=Frontier.huntAt(p),copas=zc&&!zc.room&&!Lateral.de(zc)&&window.RPKit?.copas?window.RPKit.copas(zc.key,camera.drawX,camera.drawY-zc.base*32,viewport.width,viewport.height,[...monsters.filter(m=>!m.cfg?.town),...(window.RPWorld?.peerActors?.()||[]),p].map(o=>({x:o.x??o.v?.rx,y:o.y-zc.base*32,vivo:!o.dead})),p.x,p.y-zc.base*32).map(c=>({kind:'copa',y:c.y+zc.base*32,c,base:zc.base*32})):[];let sorted=[...copas,...(Frontier.town(p)?[...(Lateral.de(zc)?[]:[Object.assign(patrol(),{passive:true})]),rondaSacerdote()]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o.kind==='copa'){o.c.desenhar(ctx,0,o.base);continue}if(o===guard){drawGuard();continue}if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
+function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);Frontier.floorFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}if(p.guard>worldTime&&!['mage','pyro'].includes(p.id))ellipse(ctx,p.x,p.y,18,10,'#92c4ac22','#a9d9b5',1);if(p.boost>worldTime)ellipse(ctx,p.x,p.y,18,10,'#d0a65a22','#d8b66c',1);for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead&&!RPCasa.ativo){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
+ samDrawGhosts(ctx);const zc=Frontier.huntAt(p),copas=zc&&!zc.room&&!Lateral.de(zc)&&window.RPKit?.copas?window.RPKit.copas(zc.key,camera.drawX,camera.drawY-zc.base*32,viewport.width,viewport.height,[...monsters.filter(m=>!m.cfg?.town),...(window.RPWorld?.peerActors?.()||[]),p].map(o=>({x:o.x??o.v?.rx,y:o.y-zc.base*32,vivo:!o.dead})),p.x,p.y-zc.base*32).map(c=>({kind:'copa',y:c.y+zc.base*32,c,base:zc.base*32})):[];let sorted=[...copas,...(Frontier.town(p)?[...(Lateral.de(zc)?[]:[Object.assign(patrol(),{passive:true})]),rondaSacerdote()]:[]),...WORLD.props.filter(o=>inView(o.x-o.w/2,o.y-o.h,o.w,o.h)),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)&&mesmoTrecho(m,p)),...WORLD.portals.map(o=>({...o,x:o.gx*32+16,y:o.gy*32+15,kind:'portal'})),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o.kind==='copa'){o.c.desenhar(ctx,0,o.base);continue}if(o===guard){drawGuard();continue}if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.kind==='prop'){drawProp(ctx,o,worldTime*1000);continue}if(o.kind==='portal'){drawPortal(ctx,o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
   if(o!==p||!RPCasa.ativo)o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);
   ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o===p?RPCasa.foco():o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?47+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):47)));ctx.fillStyle='#18221ee8';ctx.fillRect(x-1,y-1,barW+2,5);ctx.fillStyle=enemy?'#b85645':window.RPWorld?.party?.()?'#3f9dff':'#76b977';ctx.fillRect(x,y,Math.max(0,Math.round(barW*o.hp/o.maxhp)),3);if(enemy){const sobe=lugarNome(o);if(sobe>=0){ctx.font='9px monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe)}}else{ctx.font='bold 10px monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
  for(let o of WORLD.foreground)drawProp(ctx,o,worldTime*1000);if(Lateral.de(zc))Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);window.RPCombat?.draw(ctx);Frontier.labelsOnTop(ctx);for(let r of rings){ctx.globalAlpha=r.life/.48;let a=1-r.life/.48;ellipse(ctx,r.x,r.y,r.r*(.3+a*.7),r.r*(.18+a*.37),null,r.color,2);ctx.globalAlpha=1}for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
@@ -1446,7 +1446,7 @@ const guides=window.RP_MAPAS_ANTIGOS?[
  {n:'Borin',role:'Montanhista',floors:[3,15,16]}, // Altheon saiu: os Céus começam nos Jardins do Éter
  {n:'Íris',role:'Barqueira',floors:[18,19,20,4]},
  {n:'Caio',role:'Sentinela',floors:[5,6]}
-]:[{n:'Caio',role:'Mestre de caça',floors:[11,12,2,4,6]}];
+]:[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,3,15,5,16,6]}];
 const PRIMEIRA_HUNT=guides[0].floors[0];
 function routeStep(q){
  target=null;auto=false;pendingDir=null;keys={};walkGoal=q;path=pathfind(p,q,0,true);clickMark={...q,life:2};
@@ -1632,19 +1632,22 @@ function freeSpot(z,x,y,except,range=90){
 const HUNTS_LIVRES={
  bosque:{name:'Bosque de Sylvaren',area:'Clareira de Sylvaren',level:'10–20',floor:'Bosque',hint:'Lagartos na clareira, kobolds entre as raízes antigas. Siga para a direita: a mata fecha e eles ficam mais fortes.'},
  legacy:{name:'Morvane',area:'Alameda das Velas',level:'1–10',floor:'Cursed',hint:'Ratazanas na alameda, ratazanas gigantes no fundo do cemitério. Só mordem: boa caçada para começar.'},
- atrio:{name:'Átrio do Sol',area:'Ruínas de Cnossos · andar I',level:'30–50',hint:'Lanceiros, amazonas, berserkers e sátiros arqueiros entre a fonte e os leões. A abertura entre os leões desce ao Pátio das Estátuas.'},
- estatuas:{name:'Pátio das Estátuas',area:'Ruínas de Cnossos · andar II',level:'15–22',hint:'Minotauros e ciclopes jovens no caminho das estátuas. A abertura no terraço nordeste desce ao Templo Partido.'},
- templo:{name:'Templo Partido',area:'Ruínas de Cnossos · andar III',level:'22–29',hint:'Ciclopes e minotauros do templo entre as colunas partidas. A descida fica no pátio sudoeste.'},
+ esgotos:{name:'Galerias do Esgoto',area:'Galerias do Esgoto',level:'5–20',floor:'Esgoto',hint:'Ratazanas gigantes e slimes verdes nas galerias; no Poço da Roda, os slimes azuis. Eles resistem a corte e perfuração e odeiam fogo: o verde é imune a veneno, o azul a gelo.'},
+ templo:{name:'Ruínas de Cnossos',area:'Pátio das Estátuas',level:'15–35',floor:'Cnossos',hint:'Três trechos, do mais fraco ao mais forte: os jovens no Pátio das Estátuas, os do Templo Partido com os sátiros esmeralda e os de bronze no Labirinto, onde Astério espera no fim.'},
+ atrio:{name:'Átrio do Sol',area:'Arcos do Átrio',level:'30–50',floor:'Átrio',hint:'Lanceiros e amazonas treinam sob os arcos. Na fonte, berserkers de perto e sátiros arqueiros de longe: não fique parado.'},
+ ceu:{name:'Jardins do Éter',area:'Jardins do Éter',level:'60–90',floor:'Éter',hint:'Golens de pedra e sátiros do eclipse nos jardins. Na Ponte do Eclipse, os sátiros dividem o caminho com os centauros.'},
+ harpias:{name:'Campos das Harpias',area:'Campos das Harpias',level:'90–110',floor:'Céus',hint:'Harpias da tempestade e sátiros dos ventos nos campos. No Ninhal, centauros celestes e grifos das nuvens.'},
+ muralhas:{name:'Muralhas de Kharveth',area:'Muralhas Vivas',level:'90–130',floor:'Kharveth',hint:'Gárgulas e górgonas da selva guardam as Muralhas Vivas. Nos Olhos de Kharveth, as górgonas do breu e do marfim e os ciclopes.'},
+ coroa:{name:'Coroa da Aurora',area:'Escadaria da Aurora',level:'110–130',floor:'Céus',hint:'Harpias douradas e gárgulas solares na escadaria. No Trono Solar, os grifos da aurora e o Grifo Solar.'},
+ hades:{name:'Vorgath',area:'Portões de Vorgath',level:'130–180',floor:'Inferno',hint:'Condenados, diabretes e crânios ardentes nos Portões. Nos Campos de Lava, olhos do abismo, condenados em chamas e anciões. No fim, o Trono de Hades: dragões filhotes, cérberos e demônios.'},
+ estatuas:{name:'Pátio das Estátuas',area:'Ruínas de Cnossos · andar II',level:'15–22',hint:'Minotauros e ciclopes jovens no caminho das estátuas.'},
  labirinto:{name:'Labirinto de Astério',area:'Ruínas de Cnossos · andar IV',level:'29–35',hint:'Centauros, ciclopes e minotauros de bronze nas alas. Astério guarda o sol de bronze no centro da arena, ao norte.'},
- harpias:{name:'Campos das Harpias',area:'Campos das Harpias',level:'90–110',hint:'Harpias nos ninhos das ilhas, centauros e grifos nas pontes. O portal violeta a nordeste sobe para a Coroa da Aurora.'},
- coroa:{name:'Coroa da Aurora',area:'Coroa da Aurora',level:'110–130',hint:'Grifos e gárgulas guardam o templo. O portal do centro leva ao Trono Solar, onde fica o Grifo Solar.'},
- esgotos:{name:'Galerias do Esgoto',area:'Galerias do Esgoto',level:'1–10',hint:'Ratazanas perto da ponte, ratazanas gigantes nas galerias e slimes no fundo. Entrada pelo poço oeste da cidade.'},
  olympus:{name:'Ossyr, o Reino Dissolvido',area:'Ossyr, o Reino Dissolvido',level:'10–25',hint:'Slimes resistem a corte e perfuração e odeiam fogo. O verde é imune a veneno, o azul é imune a gelo.'}};
 // Mapas com a arte antiga saíram do jogo: ninguém chega neles (guia, portais, estrada) e quem estiver lá volta a Elarion.
 // Os dados continuam (o editor F2 e os índices dos andares no servidor dependem deles).
 // Visão lateral (dez/2026): os mapas vistos de cima fecham até serem refeitos. Abertos: a casa e as hunts de lateral.js.
 // window.RP_MAPAS_ANTIGOS reabre as hunts antigas para os testes de regras, que ainda rodam nelas (servidor/teste).
-const FECHADAS=['esgotos','ceu','muralhas','harpias','coroa','atrio','estatuas','templo','labirinto'];
+const FECHADAS=['estatuas','labirinto']; // os andares II e IV de Cnossos viraram trechos de `templo`
 const ANTIGAS=new Set(['arredores','olympus','v2','ossuary','camp','plain',...(window.RP_MAPAS_ANTIGOS?[]:FECHADAS)]);
 function syncMaps(levels){
  levels=Lateral.niveis(levels); // andares da visão lateral: faixa, portas e vagas saem de lateral.js
@@ -1663,7 +1666,7 @@ function syncMaps(levels){
   z.point=[pos?.[0]??32,base+(pos?.[1]??24)]
   if(pos)z.safe.push(pos);
   if(id===2&&!Lateral.zonas[key])z.hint='Os sátiros dominam as ilhas. Observe a passagem entre as pontes.'
-  if(id===3)z.hint='Há sátiros entre os grupos do sul. Cuidado com os golens.'
+  if(id===3&&!Lateral.zonas[key])z.hint='Há sátiros entre os grupos do sul. Cuidado com os golens.'
   if(id===6&&!Lateral.zonas[key])z.hint='Os filhotes vigiam os flancos. Procure os cérberos ao sul.'
   special.push(z);byKey[key]=z
  }

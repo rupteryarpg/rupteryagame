@@ -5,7 +5,8 @@ delete from rp_pixel_private.cat_itens;
 insert into rp_pixel_private.cat_itens(id,base,slot,nivel,classes,maos,kit,premium,eco,eco_de,fonte,chance,raridade,grupo,loja,preco,venda,forja,forja_custo,mana,atributos)
 select l[1],l[1],nullif(l[2],''),l[3]::int,g.c,coalesce(nullif(l[5],'')::int,0),l[6] like '%k%',l[6] like '%p%',l[6] like '%e%',nullif(l[14],''),nullif(l[12],''),nullif(l[13],'')::numeric,l[7]::int,
  case when l[6] like '%c%' then 'Consumíveis' end,case l[8] when 'c' then 'catalogo' when 'e' then 'encantadora' end,l[9]::int,coalesce(nullif(l[10],'')::int,l[9]::int/2),null,null,nullif(l[11],'')::int,coalesce(nullif(l[15],''),'{}')::jsonb
-from regexp_split_to_table($itens$adaga-do-veu|weapon|24|10|1|k|2||930||||||{"atk":20,"bonus":{"dark":14},"kind":"slash","fisico":4,"afixos":1}
+from regexp_split_to_table($itens$aco-estelar||1|20||k|2||0|300|||||
+adaga-do-veu|weapon|24|10|1|k|2||930||||||{"atk":20,"bonus":{"dark":14},"kind":"slash","fisico":4,"afixos":1}
 alabarda-de-hera|weapon|29|17|2|k|3||1840||||||{"atk":36,"bonus":{"nature":14},"kind":"slash","haste":2,"fisico":4,"crit":2,"afixos":1}
 aljava-da-cripta|offhand|46|3|-1|k|4||4200||||||{"atk":11,"crit":7,"elements":{"poison":8},"resist":{"ice":6},"hp":112,"afixos":1}
 aljava-das-rupturas|offhand|49|3|-1|k|5||6000||||||{"atk":10,"hp":64,"crit":8,"elements":{"dark":10},"resist":{"holy":7},"cura":32,"afixos":1}
@@ -285,10 +286,6 @@ iron_katana|weapon|1|5|||0||0|8|||||{"atk":6,"kind":"slash"}
 iron_shield|offhand|1|1|||0||0|8|||||{"def":9,"mdef":3}
 iron_spear|weapon|1|2|||0||0|8|||||{"atk":7,"kind":"pierce"}
 iron_sword|weapon|1|1|||0||0|8|||||{"atk":6,"kind":"slash"}
-joia-critico-1||1|20||k|1||0|100|||||
-joia-critico-2||1|20||k|2||0|400|||||
-joia-critico-3||1|20||k|3||0|1500|||||
-joia-critico-4||1|20||k|4||0|6000|||||
 joia-fisico-1||1|20||k|1||0|100|||||
 joia-fisico-2||1|20||k|2||0|400|||||
 joia-fisico-3||1|20||k|3||0|1500|||||
@@ -301,42 +298,18 @@ joia-gelo-1||1|20||k|1||0|100|||||
 joia-gelo-2||1|20||k|2||0|400|||||
 joia-gelo-3||1|20||k|3||0|1500|||||
 joia-gelo-4||1|20||k|4||0|6000|||||
-joia-impacto-1||1|20||k|1||0|100|||||
-joia-impacto-2||1|20||k|2||0|400|||||
-joia-impacto-3||1|20||k|3||0|1500|||||
-joia-impacto-4||1|20||k|4||0|6000|||||
-joia-res-fisica-1||1|20||k|1||0|100|||||
-joia-res-fisica-2||1|20||k|2||0|400|||||
-joia-res-fisica-3||1|20||k|3||0|1500|||||
-joia-res-fisica-4||1|20||k|4||0|6000|||||
-joia-res-fogo-1||1|20||k|1||0|100|||||
-joia-res-fogo-2||1|20||k|2||0|400|||||
-joia-res-fogo-3||1|20||k|3||0|1500|||||
-joia-res-fogo-4||1|20||k|4||0|6000|||||
-joia-res-gelo-1||1|20||k|1||0|100|||||
-joia-res-gelo-2||1|20||k|2||0|400|||||
-joia-res-gelo-3||1|20||k|3||0|1500|||||
-joia-res-gelo-4||1|20||k|4||0|6000|||||
-joia-res-natureza-1||1|20||k|1||0|100|||||
-joia-res-natureza-2||1|20||k|2||0|400|||||
-joia-res-natureza-3||1|20||k|3||0|1500|||||
-joia-res-natureza-4||1|20||k|4||0|6000|||||
-joia-res-sagrado-1||1|20||k|1||0|100|||||
-joia-res-sagrado-2||1|20||k|2||0|400|||||
-joia-res-sagrado-3||1|20||k|3||0|1500|||||
-joia-res-sagrado-4||1|20||k|4||0|6000|||||
-joia-res-sombrio-1||1|20||k|1||0|100|||||
-joia-res-sombrio-2||1|20||k|2||0|400|||||
-joia-res-sombrio-3||1|20||k|3||0|1500|||||
-joia-res-sombrio-4||1|20||k|4||0|6000|||||
-joia-res-veneno-1||1|20||k|1||0|100|||||
-joia-res-veneno-2||1|20||k|2||0|400|||||
-joia-res-veneno-3||1|20||k|3||0|1500|||||
-joia-res-veneno-4||1|20||k|4||0|6000|||||
-joia-roubo-1||1|20||k|1||0|100|||||
-joia-roubo-2||1|20||k|2||0|400|||||
-joia-roubo-3||1|20||k|3||0|1500|||||
-joia-roubo-4||1|20||k|4||0|6000|||||
+joia-magico-1||1|20||k|1||0|100|||||
+joia-magico-2||1|20||k|2||0|400|||||
+joia-magico-3||1|20||k|3||0|1500|||||
+joia-magico-4||1|20||k|4||0|6000|||||
+joia-natureza-1||1|20||k|1||0|100|||||
+joia-natureza-2||1|20||k|2||0|400|||||
+joia-natureza-3||1|20||k|3||0|1500|||||
+joia-natureza-4||1|20||k|4||0|6000|||||
+joia-prisma-1||1|20||k|1||0|100|||||
+joia-prisma-2||1|20||k|2||0|400|||||
+joia-prisma-3||1|20||k|3||0|1500|||||
+joia-prisma-4||1|20||k|4||0|6000|||||
 joia-sagrado-1||1|20||k|1||0|100|||||
 joia-sagrado-2||1|20||k|2||0|400|||||
 joia-sagrado-3||1|20||k|3||0|1500|||||
@@ -345,10 +318,10 @@ joia-sombrio-1||1|20||k|1||0|100|||||
 joia-sombrio-2||1|20||k|2||0|400|||||
 joia-sombrio-3||1|20||k|3||0|1500|||||
 joia-sombrio-4||1|20||k|4||0|6000|||||
-joia-velocidade-1||1|20||k|1||0|100|||||
-joia-velocidade-2||1|20||k|2||0|400|||||
-joia-velocidade-3||1|20||k|3||0|1500|||||
-joia-velocidade-4||1|20||k|4||0|6000|||||
+joia-veneno-1||1|20||k|1||0|100|||||
+joia-veneno-2||1|20||k|2||0|400|||||
+joia-veneno-3||1|20||k|3||0|1500|||||
+joia-veneno-4||1|20||k|4||0|6000|||||
 kabuto-do-oni|helmet|42|38||k|4||2430||||||{"def":15,"mdef":7,"resist":{"dark":6,"holy":-3},"hp":188,"mp":67,"crit":3,"afixos":1}
 lagrima-astral|neck|49|19||k|5||3636||||||{"mp":158,"resist":{"magic":14,"poison":-7,"ice":7},"cura":32,"crit":3,"afixos":1}
 lanca-do-vale|weapon|1|16|1|k|0|c|20||||||{"atk":8,"kind":"pierce"}
@@ -385,6 +358,7 @@ mochila-do-viajante|bag|10|20||k|1|c|100||||||{"capacity":11}
 moedas-de-ouro||1|20||k|0||2||||||
 nature_quiver|extra|6|3|||0||0|23|||||{"atk":7,"elements":{"nature":15}}
 nucleo-de-ossyr||1|20||k|3||3000||||||
+nucleo-de-ruptura||1|20||k|4||0|1500|||||
 nucleo-de-sangue||1|20||k|4||0||||||
 olho-da-penumbra|ring|49|20||k|5||3636|||w_medusa|0.001||{"crit":9,"resist":{"dark":12,"holy":-6,"fire":7},"fisico":6,"roubo":2,"afixos":1}
 olho-do-ciclope||1|20||k|5||36000||||||
@@ -491,6 +465,7 @@ sabre-de-sal|weapon|15|8|1|k|1|c|320||||||{"atk":18,"kind":"slash","roubo":1,"af
 saco-de-moedas||1|20||k|1||200||||||
 safira-da-mare||1|20||k|2||1000||||||
 seda-da-penumbra||1|20||k|1||84||||||
+selo-arcano||1|20||k|3||0|800|||||
 selo-da-aurora|ring|31|6||k|3||1280||||||{"mp":40,"crit":4,"resist":{"holy":5},"roubo":1,"afixos":1}
 selo-das-brasas|ring|38|6||k|4||2210||||||{"mp":60,"crit":5,"roubo":2,"resist":{"fire":5},"afixos":1}
 selo-de-esmeralda|ring|24|20||k|2||558|||w_medusa|0.15||{"crit":2,"resist":{"poison":6,"magic":-3},"roubo":1,"fisico":4,"afixos":1}
@@ -808,7 +783,7 @@ insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo)
 create table if not exists rp_pixel_private.cat_config(chave text primary key, valor jsonb not null);
 delete from rp_pixel_private.cat_config;
 insert into rp_pixel_private.cat_config(chave,valor) values
-('joias','{"versao":3,"resMax":75,"slotsAtaque":["weapon","offhand"],"slotsDefesa":["helmet","chest","legs","hands","boots","ring","ring2","neck"],"slotsPorRaridade":[[70,20,7,3],[70,20,7,3],[70,20,7,3],[50,30,14,6],[35,35,20,10],[20,35,30,15]],"chancePor100":[5,2,0.5],"nivelMin":50,"grandeSoEliteEco":true,"tiers":["Pequena","Média","Grande","Perfeita"],"raridadeTier":[1,2,3,4],"venda":[100,400,1500,6000],"encaixar":[500,2000,8000,32000],"remover":[750,3000,12000,48000],"fusao":4,"fundir":[0,0,0],"tipos":{"fisico":{"nome":"Poder Físico","lado":"ataque","efeito":"fisico","valores":[2,3.5,5,7],"cor":"#d8c9a8"},"impacto":{"nome":"Impacto","lado":"ataque","efeito":"impacto","valores":[2,3.5,5,7],"cor":"#c98f4a"},"fogo":{"nome":"Fogo","lado":"ataque","efeito":"elemento","el":"fire","valores":[2,3.5,5,7],"cor":"#ff6a2a"},"gelo":{"nome":"Gelo","lado":"ataque","efeito":"elemento","el":"ice","valores":[2,3.5,5,7],"cor":"#7fd6ff"},"sagrado":{"nome":"Sagrado","lado":"ataque","efeito":"elemento","el":"holy","valores":[2,3.5,5,7],"cor":"#ffe27a"},"sombrio":{"nome":"Sombrio","lado":"ataque","efeito":"elemento","el":"dark","valores":[2,3.5,5,7],"cor":"#a46bff"},"critico":{"nome":"Crítico","lado":"ataque","efeito":"critico","valores":[1,2,3,7],"cor":"#ff4d6d"},"velocidade":{"nome":"Velocidade","lado":"ataque","efeito":"velocidade","valores":[2,3,5,7],"cor":"#7dffb0"},"roubo":{"nome":"Roubo de Vida","lado":"ataque","efeito":"roubo","valores":[1,1.5,2,7],"cor":"#c3132f"},"res-fisica":{"nome":"Resistência Física","lado":"defesa","efeito":"resist","el":"physical","valores":[2,3.5,5,7],"cor":"#b9b2a4"},"res-fogo":{"nome":"Resistência ao Fogo","lado":"defesa","efeito":"resist","el":"fire","valores":[2,3.5,5,7],"cor":"#ff8a4a"},"res-gelo":{"nome":"Resistência ao Gelo","lado":"defesa","efeito":"resist","el":"ice","valores":[2,3.5,5,7],"cor":"#9ee4ff"},"res-sagrado":{"nome":"Resistência Sagrada","lado":"defesa","efeito":"resist","el":"holy","valores":[2,3.5,5,7],"cor":"#fff0a8"},"res-sombrio":{"nome":"Resistência Sombria","lado":"defesa","efeito":"resist","el":"dark","valores":[2,3.5,5,7],"cor":"#8a5ad8"},"res-veneno":{"nome":"Resistência ao Veneno","lado":"defesa","efeito":"resist","el":"poison","valores":[2,3.5,5,7],"cor":"#8be04a"},"res-natureza":{"nome":"Resistência à Natureza","lado":"defesa","efeito":"resist","el":"nature","valores":[2,3.5,5,7],"cor":"#4fc77a"}},"regioes":{"ceus":["res-sombrio","res-fogo","sagrado","gelo"],"descida":["res-sagrado","res-gelo","sombrio","fogo"],"ruinas":["res-veneno","res-natureza","fogo"],"bosque":["res-fisica","fisico","impacto"]},"areas":{"ceu":"ceus","harpias":"ceus","coroa":"ceus","estige":"descida","muralhas":"descida","hades":"descida","atrio":"ruinas","estatuas":"ruinas","templo":"ruinas","labirinto":"ruinas","bosque":"bosque","esgotos":"bosque"},"universal":["critico","velocidade","roubo"],"universalAte":2}'),
+('joias','{"versao":4,"resMax":75,"slotsAtaque":["weapon","offhand"],"slotsDefesa":["helmet","chest","legs","hands","boots","ring","ring2","neck"],"slotsPorRaridade":[[70,20,7,3],[70,20,7,3],[70,20,7,3],[50,30,14,6],[35,35,20,10],[20,35,30,15]],"chancePor100":[5,2,0.5],"nivelMin":20,"grandeSoEliteEco":true,"tiers":["Pequena","Média","Grande","Perfeita"],"raridadeTier":[1,2,3,4],"venda":[100,400,1500,6000],"encaixar":[300,1200,5000,20000],"remover":[750,3000,12000,48000],"fusao":4,"fundir":[0,0,0],"tipos":{"fisico":{"nome":"Poder Físico","lado":"ataque","efeito":"fisico","valores":[2,3.5,5,7],"cor":"#d8c9a8"},"impacto":{"nome":"Impacto","lado":"ataque","efeito":"impacto","valores":[2,3.5,5,7],"cor":"#c98f4a"},"fogo":{"nome":"Fogo","lado":"ataque","efeito":"elemento","el":"fire","valores":[2,3.5,5,7],"cor":"#ff6a2a"},"gelo":{"nome":"Gelo","lado":"ataque","efeito":"elemento","el":"ice","valores":[2,3.5,5,7],"cor":"#7fd6ff"},"sagrado":{"nome":"Sagrado","lado":"ataque","efeito":"elemento","el":"holy","valores":[2,3.5,5,7],"cor":"#ffe27a"},"sombrio":{"nome":"Sombrio","lado":"ataque","efeito":"elemento","el":"dark","valores":[2,3.5,5,7],"cor":"#a46bff"},"critico":{"nome":"Crítico","lado":"ataque","efeito":"critico","valores":[1,2,3,7],"cor":"#ff4d6d"},"velocidade":{"nome":"Velocidade","lado":"ataque","efeito":"velocidade","valores":[2,3,5,7],"cor":"#7dffb0"},"roubo":{"nome":"Roubo de Vida","lado":"ataque","efeito":"roubo","valores":[1,1.5,2,7],"cor":"#c3132f"},"res-fisica":{"nome":"Resistência Física","lado":"defesa","efeito":"resist","el":"physical","valores":[2,3.5,5,7],"cor":"#b9b2a4"},"res-fogo":{"nome":"Resistência ao Fogo","lado":"defesa","efeito":"resist","el":"fire","valores":[2,3.5,5,7],"cor":"#ff8a4a"},"res-gelo":{"nome":"Resistência ao Gelo","lado":"defesa","efeito":"resist","el":"ice","valores":[2,3.5,5,7],"cor":"#9ee4ff"},"res-sagrado":{"nome":"Resistência Sagrada","lado":"defesa","efeito":"resist","el":"holy","valores":[2,3.5,5,7],"cor":"#fff0a8"},"res-sombrio":{"nome":"Resistência Sombria","lado":"defesa","efeito":"resist","el":"dark","valores":[2,3.5,5,7],"cor":"#8a5ad8"},"res-veneno":{"nome":"Resistência ao Veneno","lado":"defesa","efeito":"resist","el":"poison","valores":[2,3.5,5,7],"cor":"#8be04a"},"res-natureza":{"nome":"Resistência à Natureza","lado":"defesa","efeito":"resist","el":"nature","valores":[2,3.5,5,7],"cor":"#4fc77a"},"magico":{"nome":"Mágico","lado":"ataque","efeito":"elemento","el":"magic","valores":[2,3.5,5,7],"cor":"#b77cff"},"veneno":{"nome":"Veneno","lado":"ataque","efeito":"elemento","el":"poison","valores":[2,3.5,5,7],"cor":"#8ee04f"},"natureza":{"nome":"Natureza","lado":"ataque","efeito":"elemento","el":"nature","valores":[2,3.5,5,7],"cor":"#c9a35b"},"res-magico":{"nome":"Resistência Mágica","lado":"defesa","efeito":"resist","el":"magic","valores":[2,3.5,5,7],"cor":"#b77cff"}},"regioes":{"ceus":["sombrio","fogo","sagrado","gelo"],"descida":["sagrado","gelo","sombrio","fogo"],"ruinas":["veneno","natureza","fogo","magico"],"bosque":["fisico","natureza","veneno"]},"areas":{"ceu":"ceus","harpias":"ceus","coroa":"ceus","estige":"descida","muralhas":"descida","hades":"descida","atrio":"ruinas","estatuas":"ruinas","templo":"ruinas","labirinto":"ruinas","bosque":"bosque","esgotos":"bosque"},"universal":["prisma"],"universalAte":2,"ressonancia":{"minimo":3,"bonus":25},"cores":{"fisico":{"nome":"Física","cor":"#f2ead8","ataque":"fisico","defesa":"res-fisica","valores":[2,3.5,5,7],"arte":0},"magico":{"nome":"Mágica","cor":"#b77cff","ataque":"magico","defesa":"res-magico","valores":[2,3.5,5,7],"arte":5},"fogo":{"nome":"de Fogo","cor":"#ff8a3d","ataque":"fogo","defesa":"res-fogo","valores":[2,3.5,5,7],"arte":2},"gelo":{"nome":"de Gelo","cor":"#7fd8ff","ataque":"gelo","defesa":"res-gelo","valores":[2,3.5,5,7],"arte":3},"sagrado":{"nome":"Sagrada","cor":"#ffd75a","ataque":"sagrado","defesa":"res-sagrado","valores":[2,3.5,5,7],"arte":4},"sombrio":{"nome":"Sombria","cor":"#e0566e","ataque":"sombrio","defesa":"res-sombrio","valores":[2,3.5,5,7],"arte":8},"natureza":{"nome":"da Natureza","cor":"#c9a35b","ataque":"natureza","defesa":"res-natureza","valores":[2,3.5,5,7],"arte":1},"veneno":{"nome":"Venenosa","cor":"#8ee04f","ataque":"veneno","defesa":"res-veneno","valores":[2,3.5,5,7],"arte":14},"prisma":{"nome":"Prismática","cor":"#ffffff","ataque":"velocidade","defesa":"velocidade","valores":[2,3,5,7],"arte":7}},"antigos":{"impacto":"fisico","res-fisica":"fisico","res-fogo":"fogo","res-gelo":"gelo","res-sagrado":"sagrado","res-sombrio":"sombrio","res-veneno":"veneno","res-natureza":"natureza","critico":"prisma","velocidade":"prisma","roubo":"prisma"}}'),
 ('salas','{"versao":1,"vidaX":5,"danoX":1.25,"horarios":[12,18,21],"duracaoMin":60,"fuso":"America/Sao_Paulo","sempre":false,"ajuda":{"min":100,"max":5000000,"horas":3}}'),
 ('dungeons','{"versao":1,"janelaMin":30,"abertaMin":20,"chance":80,"duracaoMin":30,"vagas":12,"area":21,"indice":20000,"linhas":[1,14,27,40],"lugares":[[0,12,2],[1,18,4],[2,24,1],[3,31,5],[4,37,3],[5,44,1],[6,50,4],[7,57,2],[25,51,15],[26,45,17],[27,39,14],[28,32,18],[29,26,16],[30,19,14],[31,13,17],[32,6,15],[50,12,28],[51,18,30],[52,24,27],[53,31,31],[54,37,29],[55,44,27],[56,50,30],[57,57,28],[75,21,42],[76,33,41],[77,29,43],[78,12,41]],"mapas":{"2":{"tema":"altheon","nome":"Relicário Partido","nivel":38,"especies":[["w_eye","w_centaur_labirinto"],["w_centaur_labirinto","w_cyclops_labirinto"],["w_cyclops_labirinto","w_minotaur_labirinto"],["w_minotaur_labirinto"]],"premier":"w_asterio","vaos":[[10,33,53],[10,30,49]]},"4":{"tema":"nerethis","nome":"Poço dos Afogados","nivel":70,"party":true,"especies":[["w_skeleton","w_skull"],["w_skull","w_watcher"],["w_watcher","w_witch"],["w_witch"]],"premier":"w_golem","vaos":[[10,30,52],[11,31,50]]},"6":{"tema":"vorgath","nome":"Forja do Abismo","nivel":180,"party":true,"especies":[["inf_condenado","inf_diabrete"],["inf_cranio","inf_condenado"],["inf_olho","inf_ardente"],["inf_ardente"]],"premier":"inf_anciao","vaos":[[10,37,52],[10,33,53]]},"11":{"tema":"cursed","nome":"Catacumbas de Morvane","nivel":15,"especies":[["w_skeleton_cripta","w_rat_gigante"],["w_skull_cripta","w_skeleton_cripta"],["w_skeleton_cripta","w_skull_cripta"],["w_skeleton_cripta"]],"premier":"w_rider_cripta","vaos":[[10,28,53],[10,43,54]]},"12":{"tema":"bosque","nome":"Raízes Profundas","nivel":25,"especies":[["kob","liz"],["w_slime_azul","kob"],["w_mimic","w_slime_azul"],["w_mimic"]],"premier":"w_minotaur_templo","vaos":[[10,33,53],[10,30,53]]}}}');
 
@@ -828,12 +803,12 @@ insert into rp_pixel_private.cat_areas(id,chave,nivel,caca,xp,ouro) values
 (11,'legacy',1,true,1,1),
 (12,'bosque',10,true,1,1),
 (13,'plain',1,false,1,1),
-(14,'esgotos',1,true,1,1),
+(14,'esgotos',5,true,1,1),
 (15,'harpias',90,true,1,1),
 (16,'coroa',110,true,1,1),
 (17,'atrio',30,true,1,1),
 (18,'estatuas',15,true,1,1),
-(19,'templo',22,true,1,1),
+(19,'templo',15,true,1,1),
 (20,'labirinto',29,true,1,1),
 (21,'dg0',1,false,1,1.6),
 (22,'dg1',1,false,1,1.6),

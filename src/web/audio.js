@@ -20,7 +20,14 @@ const tracks=[
  ['olimpo','Altheon','O céu aos nossos pés',0,'altheon'],
  ['cemiterio','Nerethis','Flores para quem ficou',0,'nerethis'],
  ['subterraneo','Vorgath','Luz debaixo da terra',0,'vorgath'],
- ['subterraneo','Dungeon','Luz debaixo da terra',0,'dungeon']];
+ ['subterraneo','Dungeon','Luz debaixo da terra',0,'dungeon'],
+ ['subterraneo','Galerias do Esgoto','Luz debaixo da terra',0,'esgoto'],
+ ['altar','Ruínas de Cnossos','Antes do primeiro passo',0,'cnossos'],
+ ['campos-orcs','Átrio do Sol','Poeira na trilha',0,'atrio'],
+ ['ceu','Jardins do Éter','Jardins suspensos',0,'eter'],
+ ['ninho','Campos das Harpias','As primeiras asas',0,'harpias'],
+ ['poco','Muralhas de Kharveth','O olhar do abismo',0,'muralhas'],
+ ['ninho','Coroa da Aurora','As primeiras asas',0,'coroa']];
 const fundo=q=>'ambientes/'+(q[4]||q[0])+'.mp3';
 // Laços novos (ferramentas/som-ambientes.py) levam 0,2 s de sobra em cada ponta: repete só o miolo, que tem segundos inteiros.
 function gira(s,id){
