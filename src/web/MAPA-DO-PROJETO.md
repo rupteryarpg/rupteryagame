@@ -9,7 +9,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Dano, defesa, crítico, resistências | [rpg-system.js](rpg-system.js) → `damageMob`, `calculateDamage`, `getStats` | [Combate online](world-online.js) → `registerHit`, `worldState` |
 | Papéis das classes, cores por tipo de dano, afixos dos itens | [rpg-system.js](rpg-system.js) → `RPCombate` (`TIPOS`, `PAPEIS`, `CLASSE`, `tinta`), `partir`; [afixos.js](afixos.js) → `RPAfixos` | [servidor/combate-v2.sql](servidor/combate-v2.sql), [servidor/afixos.sql](servidor/afixos.sql) (gerado por [gerar-afixos.cjs](servidor/gerar-afixos.cjs)) |
 | Atributos iniciais e classe | [game.js](game.js) → `classes`, `classes.push`, `selectClass` | [rpg-system.js](rpg-system.js) → `data.classes` |
-| Caminho, movimento, câmera, teclado | [game.js](game.js) → `pathfind`, `canStep`, `advance`, `updateCamera`, `inputKey` | [Controles móveis](moba.js) |
+| Caminho, movimento, câmera, teclado | [game.js](game.js) → `pathfind`, `canStep`, `advance`, `updateCamera`, `juntoDoHeroi` (câmera presa ao pixel do herói), `inputKey` | [Controles móveis](moba.js) |
 | Casa do jogador, moradores e lojas | [lateral.js](lateral.js) → `ZONAS.inicial` | [game.js](game.js) → `hosts`, `interact`, `trade` |
 | Caçada, trecho ou passagem | [Tabela de andares](#mapas), [mundo.json](mundo.json) e [lateral.js](lateral.js) → `ZONAS` | [game.js](game.js) → `montaMundo`, `travel`, `cross` |
 | Cenário de um mapa ou de uma sala de chefe | [arte/lateral](arte/lateral), um script por mapa | [lateral-cenas.js](lateral-cenas.js), [docs/REGUA-DE-ARTE.md](../../docs/REGUA-DE-ARTE.md) |

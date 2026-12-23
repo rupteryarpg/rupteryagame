@@ -106,7 +106,7 @@ def Q(cabeca=(0,0),torso=(0,0),quadril=(0,0),mao=None,arco=None,perto=None,longe
     return dict(cabeca=cabeca,torso=torso,quadril=quadril,mao=mao or torso,arco=arco or torso,perto=perto,longe=longe,bp=bp,bl=bl,puxado=puxado,flecha=flecha,solto=solto,olho=olho,branco=branco,capa=capa,cabelo=cabelo,baixo=baixo,cima=cima)
 # ANDAR: 8 quadros. Cada pé faz a volta inteira (apoia na frente, recua no chão, levanta atrás, passa pelo outro no ar), meio ciclo depois do outro.
 # Meio da sola: 53.5 48.5... recua uns 5 px por quadro no chão e volta uns 6 px por quadro no ar. O corpo desce 2 px no passo aberto, como no Knight.
-C=['apoio','atras','ponta','recolhe','passa','alcanca','frente','recebe'];B8=[0,1,2,1,0,1,2,1]
+C=['apoio','atras','ponta','recolhe','passa','alcanca','frente','recebe'];B8=[0,1,1,0,0,1,1,0]
 BP=[None,'p_f1','p_f2','p_f1',None,'p_t1','p_t2','p_t1'];BL=['l_m','l_t1','l_t2','l_t1','l_m','l_f1','l_f2','l_f1'];AN=[22,19,17,16,17,19,22,24]
 ANDAR=[Q(cabeca=(0,B8[i]),torso=(0,B8[i]),quadril=(0,B8[i]),bp=BP[i],bl=BL[i],baixo=AN[i],
          perto=C[i],longe=C[(i+4)%8],capa=('anda',[0,.5,1,.55][i%4]),cabelo=[0,-1,-1,0,0,-1,-1,0][i]) for i in range(8)]

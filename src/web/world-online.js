@@ -586,10 +586,10 @@ const oldRender=render;render=function(){
  ctx.save();cameraTransform(1,0,0,1,-camera.drawX,-camera.drawY);ctx.textAlign='center';ctx.font='12px Jersey,monospace';
  for(const v of peers.values()){
   if(!inView(v.rx-48,v.ry-80,96,100))continue;
-  const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),gvg=window.RPGvg?.active()&&v.lado,color=gvg?(v.lado===RPGvg.lado()?PARTY_NAME:'#ff8a7a'):ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
-  ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick,x,y-51);ctx.fillStyle=color;ctx.fillText(v.nick,x,y-51);
-  window.rpTagGuilda?.(ctx,v.guilda,v.cargo,x,y-62);ctx.font='12px Jersey,monospace';
-  ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46,34*Math.max(0,Math.min(100,vida))/100,3);
+  const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),sobe=barraHeroi(v.class_id,v.outfit)-47,gvg=window.RPGvg?.active()&&v.lado,color=gvg?(v.lado===RPGvg.lado()?PARTY_NAME:'#ff8a7a'):ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
+  ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick,x,y-51-sobe);ctx.fillStyle=color;ctx.fillText(v.nick,x,y-51-sobe);
+  window.rpTagGuilda?.(ctx,v.guilda,v.cargo,x,y-62-sobe);ctx.font='12px Jersey,monospace';
+  ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47-sobe,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46-sobe,34*Math.max(0,Math.min(100,vida))/100,3);
  }
  ctx.restore()
 };
