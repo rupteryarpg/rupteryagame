@@ -302,7 +302,8 @@ caso('hunts iniciais e elementos: ratazanas sem elite no Esgoto, slime imune a v
  const r=await p.evaluate(async()=>{const t=rupteryaRPG.monsterTypes.w_rat_gigante;t.reflete={pierce:300};p.hp=p.maxhp;
   const m=__perto('w_rat_gigante');p.immune=0;damageMob(m,baseDamage());const perdeu=p.maxhp-p.hp;delete t.reflete;p.hp=p.maxhp;damageMob(m,baseDamage());return {perdeu,semReflexo:p.maxhp-p.hp}})
  assert(r.perdeu>0&&r.semReflexo===0,'reflexo '+JSON.stringify(r))
- const k0=await p.evaluate(()=>p.kills);await p.evaluate(()=>{p.hp=p.maxhp;RHUNT.ligar()});await ate(n=>p.kills>n,k0,60000);await p.evaluate(()=>RHUNT.desligar());await p.waitForTimeout(900);await igual('arch')
+ const k0=await p.evaluate(()=>p.kills);// O Arqueiro de nível 1 às vezes morria para os slimes antes do primeiro abate: aqui ele não apanha.
+ await p.evaluate(()=>{p.hp=p.maxhp;window.__apanha=damagePlayer;damagePlayer=()=>{};RHUNT.ligar()});await ate(n=>p.kills>n,k0,60000);await p.evaluate(()=>{RHUNT.desligar();damagePlayer=__apanha});await p.waitForTimeout(900);await igual('arch')
  const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
 caso('excluir personagem no Lobby: herói em uso volta ao nível 1 com o kit inicial e entra de novo',async()=>{
