@@ -150,7 +150,7 @@ function upgrade(s,key,gold){
  if(Math.random()>=f.chance)return {equipment:s.equipment,bag,cost:f.cost,message:'A forja falhou · a peça continua '+i.name};
  return {equipment:{...s.equipment,[key]:stars.tagged(f.id,i.starTag)},bag,cost:f.cost,message:'Forja · '+book.get(f.id).name+' · '+f.gain}
 }
-const problems={mudou:'A mochila mudou. Confira os itens.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte para casa.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
+const problems={mudou:'A mochila mudou. Confira os itens.',trancado:'Item trancado. Abra o cadeado para vender, jogar fora ou anunciar.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte para casa.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
  premium:'Requer Premium ativo.',tire_o_escudo:'Remova o escudo antes de usar as duas mãos.',duas_maos:'A arma ocupa as duas mãos.',nao_equipavel:'Não equipável.',nada_serve:'Nenhum item compatível para os espaços livres.',
  forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
 const problem=code=>problems[code]||'Não foi possível concluir.';
@@ -1073,7 +1073,7 @@ function drawDetail(s){
   if(!why&&i.slot==='ring'&&ring2Live&&target!=='ring2')acts.append(button('No 2º anel',()=>{aim='ring2';act('equip',n)}))
  }else if(!picked.slot&&window.RPConsumiveis?.cabe(i.id))mainAction(button('Pôr no atalho',()=>say(RPConsumiveis.por(i.id))));
  else if(i.group==='Consumíveis'&&!isOnline())mainAction(button('Usar',()=>act('use',n)));
- if(!picked.slot&&n>=0&&!isBag(i))jogarFora(acts,n,i,s.bag.filter(id=>id===s.bag[n]).length);
+ if(!picked.slot&&n>=0&&!isBag(i)&&!window.RPCadeado?.trancado(i))jogarFora(acts,n,i,s.bag.filter(id=>id===s.bag[n]).length);
  // Cadeado e venda pela mochila (online). Vender equipamento ou item acima de Raro passa pela pergunta; empilhável, pela barra.
  if(window.RPCadeado&&window.RPWorld?.live()&&!isBag(i)&&(picked.slot||n>=0)){
   const onde=picked.slot?{slot:picked.slot}:{posicao:n};

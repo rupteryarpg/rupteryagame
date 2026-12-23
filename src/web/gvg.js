@@ -67,9 +67,9 @@ function corrigir(eu){
 }
 async function sync(){
  const r0=run;if(!r0||r0.saindo)return null;
- const pacote={x:Math.round(p.x),y:Math.round(p.y-r0.y0),dir:p.dir|0,flip:!!p.flip,moving:!!p.moving};
+ const pacote={x:Math.round(p.x),y:Math.round(p.y-r0.y0),dir:p.dir|0,flip:!!p.flip,moving:!!p.moving,...RPLuta.pacote()};
  let r;try{r=await pedir('sync',pacote)}catch(e){return null}
- if(r0!==run)return null;
+ RPLuta.entregue();if(r0!==run)return null;
  return receber(r);
 }
 function receber(r){
@@ -90,7 +90,7 @@ function receber(r){
  }
  if(run.partida.vencedor&&!fim){fim=performance.now();resultado()}
  hud(true);
- return {agora:r.agora,players:(r.players||[]).map(v=>({...v,y:v.y+run.y0,pvp:false,level:v.level||1}))};
+ return {agora:r.agora,luta:r.luta,players:(r.players||[]).map(v=>({...v,y:v.y+run.y0,pvp:false,level:v.level||1}))};
 }
 async function golpe(payload){
  const r=await pedir('golpe',{target:payload.target,tecla:payload.tecla});

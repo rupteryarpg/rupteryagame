@@ -45,13 +45,20 @@ const brasas=(c,espera,vida,i=0)=>A.pyro.chao(c.x,c.y,espera,vida,i*13);
 // `m`: o monstro que o aliado atacou (vem no golpe). Com ele, a magia vai nele; sem ele, para a frente.
 function show(k,o,m){
  if(m&&!m.dead){o.flip=m.x<o.x;o.facing=dir8(m.x-o.x,m.y-o.y)}
- const d=rumo(o),g={...casa(o),x:o.x,y:o.y},at=m&&!m.dead?{x:m.x,y:m.y}:{x:o.x+d.dx*128,y:o.y+d.dy*128},s=d.dx||(o.flip?-1:1);
+ // Área e fenda caem no lugar que o aliado mirou (o.mira); tiro vai no monstro, onde ele aparece aqui.
+ const d=rumo(o),at=o.mira||(m&&!m.dead?{x:m.x,y:m.y}:{x:o.x+d.dx*128,y:o.y+d.dy*128}),s=d.dx||(o.flip?-1:1);
  if(k==='a'||k==='q'){
-  const forte=k==='q',n=forte?5:3,to=m&&!m.dead?{x:m.x,y:m.y-20}:{x:o.x+d.dx*32*n,y:o.y+d.dy*32*n-21},de=A.arma(o,to),ang=Math.atan2(to.y-de.y,to.x-de.x);mao(o,forte);
+  const forte=k==='q',n=forte?5:3,to=m&&!m.dead?RPCombat.segueAlvo(m,-20):o.mira?{x:o.mira.x,y:o.mira.y-20}:{x:o.x+d.dx*32*n,y:o.y+d.dy*32*n-21},de=A.arma(o,to),ang=Math.atan2(to.y-de.y,to.x-de.x);mao(o,forte);
   if(forte&&!fogoso(o)){const t=dardoT(de,to);A.depois(RULES.mage.q.solta,()=>{A.mage.dardo(de,to,t);A.mage.flor(to.x,to.y,s,t)});return}
-  const t=n*32/340;window.RPOlympFX.emit(fogoso(o)?'pyro-bola':'arc-orbe',de.x,de.y,fogoso(o)?(forte?1.1:.6):1,{to,delay:.14,duration:t,life:t,ritmo:20,...A.saida(de,to)});
+  // O orbe voa do cajado até o alvo na mesma velocidade do de quem lançou: perto chega logo, longe demora mais.
+  const t=Math.max(.06,Math.hypot(to.x-de.x,to.y-de.y)/340);window.RPOlympFX.emit(fogoso(o)?(forte?'pyro-bolao':'pyro-bola'):'arc-orbe',de.x,de.y,{to,delay:.14,duration:t,life:t,...A.saida(de,to)});
   A.depois(.14+t,()=>impacto(o.id,to.x,to.y,forte,0,ang))
- }else if(k==='e'){if(fogoso(o)){A.pyro.tornado(o.x,o.y);brasas(casa(o),.15,2)}else relogio(o)}
+ }else if(k==='e'){
+  if(!fogoso(o))return relogio(o);
+  // Passo de fogo: o tornado fica onde ele estava e as brasas marcam o caminho até onde ele parou.
+  const a=o.de||o,b=o.mira||a,n=Math.round(Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y))/32);A.pyro.tornado(a.x,a.y);if(o.tracked)A.pyro.arde(o,RULES.pyro.e.guarda);
+  for(let i=0;i<Math.max(1,n);i++)brasas(casa({x:a.x+(b.x-a.x)*(n?i/n:0),y:a.y+(b.y-a.y)*(n?i/n:0)}),.08+i*.05,RULES.pyro.e.vida,i)
+ }
  else if(k==='r'){mao(o,true);fogoso(o)?A.pyro.sopro(o,d,RULES.pyro.r.solta-.05):jardim(o,at)}
  else if(k==='f'){mao(o,true);fogoso(o)?meteoros(o,{...casa(at)},[casa(at)]):A.mage.vortice(at.x,at.y,RULES.mage.f.vida,s)}
 }
@@ -61,8 +68,8 @@ function queimar(m){
  A.pyro.arde(m,r.vezes*.9,.16)
 }
 // Atordoado: o monstro para de andar e de atacar (npc em arts.js olha m.stun).
-function atordoar(m,seg){m.stun=Math.max(m.stun||0,worldTime+seg);m.bite=null;m.step=null;A.mage.prende(m,seg)}
-function prender(m,seg){m.lentoAte=Math.max(m.lentoAte||0,worldTime+seg);A.mage.prende(m,seg)}
+function atordoar(m,seg){m.stun=Math.max(m.stun||0,worldTime+seg);m.bite=m.wind=null;m.step=null;A.mage.prende(m,seg);RPLuta.estado(m,'t',seg)}
+function prender(m,seg){m.lentoAte=Math.max(m.lentoAte||0,worldTime+seg);A.mage.prende(m,seg);RPLuta.estado(m,'l',seg)}
 const lento=o=>o!==p&&o.lentoAte>worldTime;
 function puxar(z){
  for(const m of monsters){
@@ -75,6 +82,7 @@ function puxar(z){
 // ───────────── conjuração ─────────────
 function cast(k,m,d){
  const id=p.id,r=RULES[id][k],o=center(p.gx,p.gy),de={x:p.x,y:p.y};
+ p.mira={k,t:worldTime,o:de,at:m&&(k==='q'||k==='r'&&id==='mage'||k==='f')?{x:m.x,y:m.y}:null,d};
  if(k!=='e'){action(p,'attack',.55);mao(p,true)}
  if(k==='q'){
   if(id==='mage'){later(r.solta,()=>{if(m&&!m.dead)raioArcano(m)});return}
@@ -85,7 +93,7 @@ function cast(k,m,d){
   later(A.mage.QUEBRA,()=>{treme(1.2);for(const v of monsters)if(vale(v)&&Math.hypot(v.gx-c.gx,v.gy-c.gy)<=r.raio+.2&&RPCombat.clear(c,v))atordoar(v,r.atordoa)});return
  }
  if(k==='e'){
-  dash(p,-d.dx,-d.dy,r.casas);p.guard=Math.max(p.guard||0,worldTime+r.guarda);
+  dash(p,-d.dx,-d.dy,r.casas);p.mira.at={x:p.x,y:p.y};p.guard=Math.max(p.guard||0,worldTime+r.guarda);
   if(id==='mage'){A.mage.passo(de,p,true,r.guarda);return}
   const cells=[];for(let x=o.gx,y=o.gy;;x=x-d.dx,y=y-d.dy){cells.push(center(x,y));if(x===p.gx&&y===p.gy||cells.length>r.casas)break}
   if(cells.length>1)cells.pop();// a casa de chegada fica livre para o mago
@@ -143,5 +151,5 @@ function tick(){
 const up=update;update=function(dt){up(dt);A.passo();if(p)tick()};
 const anda=advance;advance=function(o,dt){return anda(o,o&&lento(o)?dt*.45:dt)};
 window.addEventListener('rp-hunt-travel',clear);
-return {cast,show,mao,impacto,clear,rules:RULES,estado:()=>({chamas:chamas.length,rasgos:rasgos.length,queimas:queimas.size})}
+return {cast,show,mao,impacto,clear,puxar,rules:RULES,estado:()=>({chamas:chamas.length,rasgos:rasgos.length,queimas:queimas.size})}
 })();

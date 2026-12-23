@@ -122,7 +122,7 @@ window.RPGrau={grau,pontos:pontosLivres,gastos:grausGastos,pode:podeAprender,fat
 function hit(v,n,stun=0,forca=1){
  if(!valid(v))return;
  damageMob(v,n);
- if(stun&&!v.dead){v.stun=Math.max(v.stun||0,worldTime+stun);v.bite=v.wind=null;v.pendingHit=0}
+ if(stun&&!v.dead){v.stun=Math.max(v.stun||0,worldTime+stun);v.bite=v.wind=null;v.pendingHit=0;RPLuta.estado(v,'t',stun)}
  RPArte.bate(p.id,v,forca,p)
 }
 function area(o,test,mult,stun=0,seen=null){
@@ -152,7 +152,7 @@ const monge=(()=>{
    // Salto: nuvem na decolagem, voo curto por cima de quem estiver no caminho e impacto no chão na chegada.
    // Fere quem estava nas 3 casas do salto e quem está ao lado da queda; cada inimigo apanha uma vez.
    const de=point(p),sx=Math.sign(d.dx),sy=Math.sign(d.dy),noCaminho=v=>{for(let i=1;i<=3;i++)if(v.gx===de.gx+sx*i&&v.gy===de.gy+sy*i)return true;return false};
-   salto(p,sx,sy,3,VOO);action(p,'pulo',VOO);p.samLock=Math.max(p.samLock||0,worldTime+VOO+.1);RPArte.monk.salto(de);
+   salto(p,sx,sy,3,VOO);if(p.mira)p.mira.at=point(p);action(p,'pulo',VOO);p.samLock=Math.max(p.samLock||0,worldTime+VOO+.1);RPArte.monk.salto(de);
    later(VOO,()=>{if(p.dead)return;const aqui=point(p);shake(false);RPArte.monk.impacto(aqui);action(p,'queda',.32);p.actionStart=worldTime-.32*4.2/7;
     area(aqui,v=>D(aqui,v)<=1||noCaminho(v),1.2)})
   }
@@ -169,19 +169,23 @@ const monge=(()=>{
  function mostra(k,o){
   const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
   if(k==='q')RPArte.monk.q(o,d);
-  else if(k==='e'){const r=o.ref;RPArte.monk.salto({x:o.x,y:o.y});events.push({owner:p,t:worldTime+VOO,fn:()=>RPArte.monk.impacto({x:r?.rx??o.x,y:r?.ry??o.y})})}
+  else if(k==='e'){const r=o.ref,fim=o.mira;RPArte.monk.salto(o.de||{x:o.x,y:o.y});events.push({owner:p,t:worldTime+VOO,fn:()=>RPArte.monk.impacto(fim||{x:r?.rx??o.x,y:r?.ry??o.y})})}
   else if(k==='r'){const at={x:o.x,y:o.y};events.push({owner:p,t:worldTime+.3,fn:()=>RPArte.monk.r(at)})}
   else if(k==='f')for(let j=0;j<7;j++)events.push({owner:p,t:worldTime+j*.12,fn:()=>RPArte.monk.f(o,d,j)})
  }
  return {ritmo,alterna,acumulos,usa,mostra}
 })();
+function provoca(m,seg){
+ m.tauntUntil=worldTime+seg;m.taunter=p;RPLuta.estado(m,'p',seg);if(window.RPWorld?.mirror(m))return;
+ m.aggro=true;m.nextPath=0;m.route=[];m.wind=m.bite=null;m.pendingHit=0;m.actionEnd=worldTime
+}
 function shout(o){
  RPArte.glad.e(p);
  guard(3);let count=0;
  for(const m of monsters){
-  if(D(o,m)>5||!valid(m)||!clear(o,m)||window.RPWorld?.mirror(m))continue;
-  m.aggro=true;m.nextPath=0;m.route=[];m.tauntUntil=worldTime+5;m.taunter=p;
-  m.wind=m.bite=null;m.pendingHit=0;m.actionEnd=worldTime;
+  if(D(o,m)>5||!valid(m)||!clear(o,m))continue;
+  // Monstro que a tela de um aliado controla também é provocado: quem controla recebe o aviso e o manda para cá.
+  provoca(m,5);
   RPArte.alerta(m,.3);count++
  }
  float(p.x,p.y-55,'Provocação · '+count,'#ffd57a')
@@ -212,8 +216,8 @@ function shout(o){
  function pedregulho(o,alvo,visual){
   const t=G().dwarf.e(visual||p,alvo);if(visual)return;guard(2);trava(.2);
   later(t,()=>{shake(false);let num=0;
-   for(const v of monsters){if(!valid(v)||D(alvo,v)>1||!clear(alvo,v))continue;hit(v,baseDamage()*1.35,0,1);if(!valid(v)||window.RPWorld?.mirror(v))continue;
-    v.aggro=true;v.taunter=p;v.tauntUntil=worldTime+3;v.nextPath=0;v.wind=v.bite=null;v.pendingHit=0;v.actionEnd=worldTime;v.route=[];RPArte.alerta(v);num++}
+   for(const v of monsters){if(!valid(v)||D(alvo,v)>1||!clear(alvo,v))continue;hit(v,baseDamage()*1.35,0,1);if(!valid(v))continue;
+    provoca(v,3);RPArte.alerta(v);num++}
    if(num)float(p.x,p.y-53,'Provocação · '+num,'#ffcf74')})
  }
  const ANEL=n=>{const l=[];for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)if(Math.max(Math.abs(x),Math.abs(y))===n)l.push([x,y]);return l};
@@ -261,6 +265,8 @@ function castHabilidade(k){
  if(m||alvo)p.alvoGolpe={m:m||alvo,ate:worldTime+1};
  const o=point(p),d=m?unit(p,m):alvo?unit(p,alvo):samDirection(false),at=m?point(m):o,tone=palette[id],theta=Math.atan2(d.dy,d.dx);
  p.mp-=gasto;p.cd[k]=worldTime+s.cd;
+ // Para a tela dos aliados: de onde saiu, o lugar mirado e a direção (luta-junta.js).
+ {const a=m||alvo;p.mira={k,t:worldTime,o:{x:p.x,y:p.y},at:a?{x:a.x,y:a.y}:null,d}}
  if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
  if(id==='clerig'){RPClerig.cast(k,m);log(s.name+' utilizada.','good');return true}
  if(mago(id)){const v=m&&D(p,m)<=aimRange?unit(p,m):null;RPMagos.cast(k,m,v&&(v.dx||v.dy)?v:p.facing&&(p.facing.dx||p.facing.dy)?p.facing:{dx:p.flip?-1:1,dy:0});log(s.name+' utilizada.','good');return true}
@@ -351,7 +357,7 @@ function castHabilidade(k){
   RPArte[id].q(p,d);
   later(.18,()=>area(o,v=>front(o,d,v),id==='cent'?1.65:1.95,id==='cent'?1.3:0))
  }else if(id==='glad'&&k==='r'){
-  dash(p,d.dx,d.dy,3);const end=point(p);if(D(o,end))p.fullRush={dx:o.x-end.x,dy:o.y-end.y};
+  dash(p,d.dx,d.dy,3);const end=point(p);p.mira.at=end;if(D(o,end))p.fullRush={dx:o.x-end.x,dy:o.y-end.y};
   RPArte.glad.r(o,{...end,flip:p.flip},d);
   later(.2,()=>{shake(false);area(end,v=>front(end,d,v),1.45,1.2)})
  }else if(k==='r'){
@@ -367,31 +373,33 @@ function castHabilidade(k){
 }
 const previous=skill;
 skill=function(k){if(p&&custom(p.id)&&(p.id!=='sam'||k==='f')&&book[p.id][k])return cast(k);return previous(k)};
-function bait(m){return m.taunter===p&&worldTime<m.tauntUntil}
+function bait(m,q=p){return m.taunter===q&&worldTime<m.tauntUntil}
 // Casa livre encostada no jogador. Com o box cheio, os outros esperam na segunda fila.
-let lotado=false,lotadoEm=-1;
-function cercado(){
- if(lotadoEm!==worldTime){lotadoEm=worldTime;lotado=true;for(let dx=-1;dx<=1&&lotado;dx++)for(let dy=-1;dy<=1;dy++)if((dx||dy)&&walkable(p.gx+dx,p.gy+dy)&&!occupied(p.gx+dx,p.gy+dy,p)){lotado=false;break}}
- return lotado
+let lotadoEm=-1;const lotados=new Map();
+function cercado(q=p){
+ if(lotadoEm!==worldTime){lotadoEm=worldTime;lotados.clear()}
+ if(!lotados.has(q)){let l=true;for(let dx=-1;dx<=1&&l;dx++)for(let dy=-1;dy<=1;dy++)if((dx||dy)&&walkable(q.gx+dx,q.gy+dy)&&!occupied(q.gx+dx,q.gy+dy,p)){l=false;break}lotados.set(q,l)}
+ return lotados.get(q)
 }
 // Movimento no estilo Tibia: persegue, cerca ou foge com pouca vida. Atirador para no alcance e fecha a box. Anda mesmo com o golpe em curso.
-function mover(m,d,reach){
+// q: quem ele enfrenta, este herói ou o de outro jogador (luta-junta.js).
+function mover(m,d,reach,q=p){
  if(m.step||m.cfg.boss&&m.wind||m.puxadoAte>worldTime)return;
- const passo=(gx,gy,dx,dy)=>canStep(m,gx,gy,dx,dy),ir=v=>!!v&&startStep(m,v[0],v[1],m.cfg.speed),ve=a=>clear(a,p);
- if(!bait(m)&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)){if(d<7)ir(Tatica.recuar({m,alvo:p,passo,casa:m.home}));return}
- if(d>reach||!clear(m,p)){
-  if(d===2&&reach===1&&cercado())return;
-  if(worldTime>=(m.nextPath||0)){m.route=pathfind(m,p,clear(m,p)?reach:1,true);m.nextPath=worldTime+(m.route.length?.3:.9)}
+ const passo=(gx,gy,dx,dy)=>canStep(m,gx,gy,dx,dy),ir=v=>!!v&&startStep(m,v[0],v[1],m.cfg.speed),ve=a=>clear(a,q);
+ if(!bait(m,q)&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)){if(d<7)ir(Tatica.recuar({m,alvo:q,passo,casa:m.home}));return}
+ if(d>reach||!clear(m,q)){
+  if(d===2&&reach===1&&cercado(q))return;
+  if(worldTime>=(m.nextPath||0)){m.route=pathfind(m,q,clear(m,q)?reach:1,true);m.nextPath=worldTime+(m.route.length?.3:.9)}
   if(m.route?.length){if(m.id==='kob'&&d===2&&!(m.fullDash>worldTime))m.fullDash=worldTime+.32;follow(m,m.route,m.cfg.speed)}
   return
  }
  m.route=[];
  if(m.bite||worldTime<(m.danca||0))return;
  if(reach>1){
-  ir(Tatica.fechar({m,alvo:p,passo,ve,outros:monsters.filter(o=>o!==m&&!o.dead&&!o.passive&&o.aggro&&D(o,p)<=5)}));
+  ir(Tatica.fechar({m,alvo:q,passo,ve,outros:monsters.filter(o=>o!==m&&!o.dead&&!o.passive&&o.aggro&&D(o,q)<=5)}));
   m.danca=worldTime+.5+Math.random()*.7;return
  }
- if(m.danca)ir(Tatica.rodear({m,alvo:p,passo,casa:m.home,sorte:Math.random()}));
+ if(m.danca)ir(Tatica.rodear({m,alvo:q,passo,casa:m.home,sorte:Math.random()}));
  m.danca=worldTime+2.2+Math.random()*3
 }
 // Fragilizar: −30% da armadura (defesa física) do herói por 6 s. O desconto entra no dano recebido (rpg-system.js, damagePlayer).
@@ -401,44 +409,63 @@ function fragilizar(){
  if(novo){float(p.x,p.y-64,'Fragilizado −30% armadura','#c9a2ff');log('Laser do Ciclope · armadura −30% por '+FRAGIL.dura+' s','bad')}
  RPArte.mob.fragil()
 }
-function npc(m,dt){
- const d=D(m,p),r=m.cfg.range,melee=r===1;
- if(m.stun>worldTime||m.dead||p.dead||m.passive){m.bite=null;return}
- const reach=bait(m)?1:Math.min(r,Tatica.MANTEM[m.id]||1);
+// O golpe chega. Cada jogo fere só o próprio herói; no dos outros aparece a marca. A cópia (monstro que outra tela controla) dá uma casa de
+// folga, porque o lugar dela aqui é o de um instante atrás.
+function resolve(m){
+ const b=m.bite,q=b.quem||p,eu=q===p,folga=b.copia?1:0;m.bite=null;RPBestiary.finish(m);if(m.id==='kob'&&m.fullAttack)m.fullAttack.committed=true;
+ if(b.melee){
+  // Vale quem está encostado na hora do golpe. Correr com o monstro colado não evita o dano.
+  const acerta=!b.longe&&!q.dead&&D(m,q)<=1+folga&&clear(m,q);
+  if(acerta&&eu){damagePlayer(m.cfg.dmg,m);if(b.laser)fragilizar()}
+  RPArte.mob.bate(m,b,acerta,q)
+ }else{
+  // O tiro comum segue o alvo. Só a área marcada no chão dá para evitar, e ela pega quem estiver dentro, não só quem levou a mira.
+  if(!b.big&&!b.longe)b.at=point(q);
+  const dentro=o=>!o.dead&&radius(b.at,o,1.45)&&clear(b.o,o),acerta=b.big?dentro(q):!b.longe&&!q.dead&&D(m,q)<=m.cfg.range+3+folga&&clear(m,q);
+  RPArte.mob.bate(m,b,acerta,q);
+  if(b.big?dentro(p):acerta&&eu){damagePlayer(m.cfg.dmg*(b.big?1.32:1),m);if(b.laser)fragilizar()}
+ }
+}
+// Quanto dura e quando solta cada golpe. corta: segundos que já passaram quando o aviso chegou de outra tela.
+function ritmo(m,seq,d,o,at,big,corta=0){
+ const r=m.cfg.range,melee=r===1,native=RPBestiary.start(m,seq,d,worldTime-corta),archer=m.id.startsWith('w_satyr');
+ const wind=native?native.contact:m.id==='kob'?RPFull.monster(m,seq):melee?(m.id==='w_harpy'?.24:m.cfg.boss?.44:.31):big?.51:.27;
+ if(corta&&!native&&m.id==='kob'&&m.fullAttack)m.fullAttack.start-=corta;
+ action(m,RAW[m.id]?.anims?.attack2&&seq%2?'attack2':'attack',native?native.dur:m.id==='kob'?m.fullAttack.dur:Math.max(.5,wind+.22));
+ if(corta){m.actionStart-=corta;m.actionEnd-=corta}
+ return {native,wind,travel:melee?0:big&&!archer?.52:Math.hypot(m.x-at.x,m.y-at.y)/(archer?390:290),
+  // Laser do Ciclope (o segundo ataque, que sai do olho): quem é atingido fica Fragilizado (−30% de armadura por 6 s).
+  laser:native?.k==='attack2'&&m.id.startsWith('w_cyclops')}
+}
+function npc(m,dt,q=RPLuta.alvo(m)){
+ const d=D(m,q),r=m.cfg.range,melee=r===1;
+ if(m.stun>worldTime||m.dead||q.dead||m.passive){m.bite=null;return}
+ const reach=bait(m,q)?1:Math.min(r,Tatica.MANTEM[m.id]||1);
  if(m.bite){
-  const b=m.bite;
-  if(worldTime<b.end){mover(m,d,reach);return}
-  m.bite=null;RPBestiary.finish(m);if(m.id==='kob'&&m.fullAttack)m.fullAttack.committed=true;
-  if(b.melee){
-   // Vale quem está encostado na hora do golpe. Correr com o monstro colado não evita o dano.
-   const acerta=d<=1&&clear(m,p);
-   if(acerta){damagePlayer(m.cfg.dmg,m);if(b.laser)fragilizar()}
-   RPArte.mob.bate(m,b,acerta)
-  }else{
-   // O tiro comum segue o alvo. Só a área marcada no chão dá para evitar.
-   if(!b.big)b.at=point(p);
-   const acerta=b.big?radius(b.at,p,1.45)&&clear(b.o,p):d<=r+3&&clear(m,p);
-   RPArte.mob.bate(m,b,acerta);
-   if(acerta){damagePlayer(m.cfg.dmg*(b.big?1.32:1),m);if(b.laser)fragilizar()}
-  }
+  if(worldTime<m.bite.end)mover(m,d,reach,q);else resolve(m);
   return
  }
- if(!m.aggro&&d<=(m.cfg.boss?7:Tatica.visao(m.cfg))&&clear(m,p))m.aggro=true;
+ if(!m.aggro&&d<=(m.cfg.boss?7:Tatica.visao(m.cfg))&&clear(m,q))m.aggro=true;
  if(!m.aggro||RPBestiary.awaken(m))return;
- mover(m,d,reach);
- if(worldTime<m.nextAtk||worldTime<m.actionEnd&&m.action!=='hurt'||D(m,p)>r||!clear(m,p))return;
- face(m,p.x-m.x,p.y-m.y);
- const o=point(m),at=point(p),dir=unit(o,at);
- const seq=m.seq||0; m.seq=seq+1;const native=RPBestiary.start(m,seq,d);
- const archer=m.id.startsWith('w_satyr');
- const big=!melee&&seq%3===2,wind=native?native.contact:m.id==='kob'?RPFull.monster(m,seq):melee?(m.id==='w_harpy'?.24:m.cfg.boss?.44:.31):big?.51:.27;
- const travel=melee?0:big&&!archer?.52:Math.hypot(m.x-at.x,m.y-at.y)/(archer?390:290),dur=wind+travel;
- action(m,RAW[m.id]?.anims?.attack2&&seq%2?'attack2':'attack',native?native.dur:m.id==='kob'?m.fullAttack.dur:Math.max(.5,wind+.22));
- // Laser do Ciclope (o segundo ataque, que sai do olho): quem é atingido fica Fragilizado (−30% de armadura por 6 s).
- const laser=native?.k==='attack2'&&m.id.startsWith('w_cyclops');
- m.bite={end:worldTime+dur,o,d:dir,at,melee,big,laser};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
+ mover(m,d,reach,q);
+ if(worldTime<m.nextAtk||worldTime<m.actionEnd&&m.action!=='hurt'||D(m,q)>r||!clear(m,q))return;
+ face(m,q.x-m.x,q.y-m.y);
+ const o=point(m),at=point(q),seq=m.seq||0;m.seq=seq+1;
+ const big=!melee&&seq%3===2,{native,wind,travel,laser}=ritmo(m,seq,d,o,at,big),dur=wind+travel;
+ m.bite={end:worldTime+dur,o,d:unit(o,at),at,melee,big,laser,quem:q};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
  // Desenho do golpe em efeitos-feras.js (RPArte.mob). A área do golpe forte acende no chão e dá para evitar.
- RPArte.mob.comeca(m,m.bite,wind,travel)
+ RPArte.mob.comeca(m,m.bite,wind,travel);
+ m.bite.dito=true;RPLuta.anuncia(m,0,seq,o,at,wind,travel,(big?1:0)+(laser?2:0),q)
+}
+// O mesmo golpe, avisado pela tela que controla o monstro. vento e voo são os de lá; corta desconta o tempo da viagem do aviso.
+function repeteGolpe(m,{seq,o,at,vento,voo,corta,big,laser,quem,longe}){
+ const melee=m.cfg.range===1,q=quem;m.seq=seq+1;face(m,at.x-o.x,at.y-o.y);
+ const {native}=ritmo(m,seq,tileDistance(o,at),o,at,big,corta);
+ // O corte come primeiro a espera e depois o voo.
+ const w=Math.max(.04,vento-corta),v=Math.max(0,voo-Math.max(0,corta-vento+.04));
+ m.bite={end:worldTime+w+v,o,d:unit(o,at),at,melee,big,laser,quem:q,copia:true,longe};
+ window.RPSom?.combat?.enemy(m,w,native?.k);m.nextAtk=worldTime+Math.max(w+v+.49,m.cfg.boss?1.37:1.72);
+ RPArte.mob.comeca(m,m.bite,w,v)
 }
 const update0=update;
 update=function(dt){update0(dt);tick()};
@@ -451,23 +478,27 @@ function reset(){events=[];for(const m of monsters){m.taunter=null;m.tauntUntil=
 const choose=selectClass;selectClass=function(...args){reset();const v=choose(...args);tune();return v};
 window.addEventListener('rp-hunt-travel',reset);
 // `m`: o monstro que o aliado atacou (vem no golpe). Vira o aliado para ele antes de desenhar.
+// Alvo que anda: o tiro do aliado segue o monstro até acertar, como o tiro do próprio jogador.
+const segueAlvo=(m,dy)=>({get x(){return m.x},get y(){return m.y+dy}});
+// o.de, o.mira: de onde saiu e o lugar que o aliado mirou (luta-junta.js). Sem eles (jogo antigo), vale o palpite de antes.
+// o.tracked: o efeito que acompanha o corpo segue o aliado. Sem isso a redoma e o brilho ficavam parados no ar quando ele andava.
 function remote(k,o,m){
- if(m&&!m.dead){o.flip=m.x<o.x;o.facing=dir8(m.x-o.x,m.y-o.y)}
+ if(m&&!m.dead&&!o.de){o.flip=m.x<o.x;o.facing=dir8(m.x-o.x,m.y-o.y)}
+ // Golpe básico de perto: a marca da arma no monstro, na hora em que ela encosta.
+ if(k==='a'&&['glad','cent','dwarf','sam','monk'].includes(o.id)){if(m&&!m.dead){const de={x:o.x,y:o.y};RPArte.depois(.16,()=>{if(!m.dead)RPArte.bate(o.id,m,.8,de)})}return}
  if(o.id==='monk')return monge.mostra(k,o);
  if(o.id==='clerig')return RPClerig.show(k,o,m);
  if(mago(o.id))return RPMagos.show(k,o,m);
  if(o.id==='dwarf'){
-  if(k==='a')return;
-  const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},c=center(Math.floor(o.x/32),Math.floor(o.y/32)),eu={x:o.x,y:o.y,flip:o.flip};
-  return k==='q'?martelo(c,d,eu):k==='e'?pedregulho(c,m?{x:m.x,y:m.y}:{x:o.x+d.dx*112,y:o.y+d.dy*112},eu):k==='r'?fornalha(c,o):erupcao(c,eu)
+  const u=o.de||o,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},c=center(Math.floor(u.x/32),Math.floor(u.y/32)),eu={x:u.x,y:u.y,flip:o.flip};
+  return k==='q'?martelo(c,d,eu):k==='e'?pedregulho(c,o.mira?o.mira:m?{x:m.x,y:m.y}:{x:o.x+d.dx*112,y:o.y+d.dy*112},eu):k==='r'?fornalha(c,o):erupcao(c,eu)
  }
- if(k==='a'&&o.id!=='arch')return;
  if(k!=='a'&&(o.id==='glad'||o.id==='cent')){
   const G=RPArte,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
   if(k==='e')return G.glad.e(o);if(k==='q')return G[o.id].q(o,d);
-  if(o.id==='glad'){if(k==='r')return G.glad.r({x:o.x-d.dx*96,y:o.y-d.dy*96},o,d);for(let i=0;i<3;i++)G.depois(i*.33,()=>G.glad.f(o,i));return}
+  if(o.id==='glad'){if(k==='r')return G.glad.r(o.de||{x:o.x-d.dx*96,y:o.y-d.dy*96},o.mira?{...o.mira,flip:o.flip}:o,d);for(let i=0;i<3;i++)G.depois(i*.33,()=>G.glad.f(o,i));return}
   if(k==='r')return G.cent.r(o);
-  const c=center(Math.floor(o.x/32),Math.floor(o.y/32));return G.cent.f([1,2,3,4].map(i=>center(c.gx+d.dx*i,c.gy+d.dy*i)),d)
+  const u=o.de||o,c=center(Math.floor(u.x/32),Math.floor(u.y/32));return G.cent.f([1,2,3,4].map(i=>center(c.gx+d.dx*i,c.gy+d.dy*i)),d)
  }
  if(o.id==='arch'){
   // Outro arqueiro: a pose dele dura .45 s (world-online.js); a flecha sai do arco dele quando a corda solta, de onde ele estiver.
@@ -475,24 +506,26 @@ function remote(k,o,m){
   const agora=()=>o.ref?{x:o.ref.rx,y:o.ref.ry,flip:m?m.x<o.ref.rx:o.ref.flip}:o;
 
   // Com o monstro do golpe, as flechas vão nele; sem ele, para a frente.
-  const alvo=m?{x:m.x,y:m.y-20}:null,cx=m?m.x:o.x+d.dx*128,cy=m?m.y:o.y+d.dy*128;
+  const alvo=m?{x:m.x,y:m.y-20}:o.mira?{x:o.mira.x,y:o.mira.y-20}:null,cx=o.mira?o.mira.x:m?m.x:o.x+d.dx*128,cy=o.mira?o.mira.y:m?m.y:o.y+d.dy*128;
   if(k==='f'){const sol=A.solta(.45,'alto');G.depois(sol,()=>A.sobe(agora()));for(let j=0;j<3;j++)A.salva(cx,cy,sol+.45+j*.36,s);for(let j=0;j<3;j++)for(let n=0;n<9;n++){const a=n*2.4+j,r=20*Math.sqrt(n);if((n+j)%3)A.chuva(cx+r*Math.cos(a),cy+r*Math.sin(a),sol+.1+j*.36+n*.014,s)}return}
   return G.depois(A.solta(.45),()=>{
+   if(m&&!m.dead&&alvo){alvo.x=m.x;alvo.y=m.y-20}
    const b=A.boca(agora()),mira=alvo?Math.atan2(alvo.y-b.y,alvo.x-b.x):ang,longe=alvo?Math.max(40,Math.hypot(alvo.x-b.x,alvo.y-b.y)):170;
    if(k==='a')return A.flecha(b,{x:b.x+Math.cos(mira)*longe,y:b.y+Math.sin(mira)*longe},Math.max(.12,.5*longe/170));
    if(k==='r')A.folhas(b,d);
-   const fan=k==='r';for(let j=fan?-2:0;j<=(fan?2:0);j++){const a=mira+j*.26,l=j?Math.max(longe,170):longe;A.tiro(b,{x:b.x+Math.cos(a)*l,y:b.y+Math.sin(a)*l},Math.max(.1,.31*l/170),k==='q')}
+   const fan=k==='r';for(let j=fan?-2:0;j<=(fan?2:0);j++){const a=mira+j*.26,l=j?Math.max(longe,170):longe;A.tiro(b,{x:b.x+Math.cos(a)*l,y:b.y+Math.sin(a)*l},Math.max(.1,.31*l/170),k==='q'||k==='e')}
   })
  }
  // Outro samurai: os mesmos golpes, sem dano.
  if(o.id==='sam'){
-  const S=RPArte.sam,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},eu={x:o.x,y:o.y,flip:o.flip,ref:o.ref};
+  const S=RPArte.sam,u=o.de||o,d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0},eu={x:u.x,y:u.y,flip:o.flip,ref:o.ref};
   if(k==='q')return S.q(eu,d);if(k==='e')return S.e(o.ref||eu,d);
-  if(k==='r')return S.r(eu,d,[1,2,3,4,5].map(i=>({x:o.x+d.dx*32*i,y:o.y+d.dy*32*i})),.065);
-  const at=m?{x:m.x,y:m.y}:{x:o.x+d.dx*64,y:o.y+d.dy*64},ang=Math.atan2(d.dy,d.dx);for(let j=0;j<5;j++)S.corte(at,ang+j*2.4,.07+j*.15);S.lua(at,d.dx||(o.flip?-1:1),.55)
+  if(k==='r')return S.r(eu,d,[1,2,3,4,5].map(i=>({x:u.x+d.dx*32*i,y:u.y+d.dy*32*i})),.065);
+  const at=o.mira?o.mira:m?{x:m.x,y:m.y}:{x:o.x+d.dx*64,y:o.y+d.dy*64},ang=Math.atan2(d.dy,d.dx);for(let j=0;j<5;j++)S.corte(at,ang+j*2.4,.07+j*.15);S.lua(at,d.dx||(o.flip?-1:1),.55)
  }
 }
 // Casas livres a até r de um ponto: a área que o golpe forte de um monstro vai pegar.
 function casasEm(o,r){const l=[];for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++){const c=center(o.gx+x,o.gy+y);if(Math.hypot(x,y)<=r+.001&&walkable(c.gx,c.gy))l.push(c)}return l}
-return {FRAGIL,fragilizar,cleave,insideFan,tick,cast,custom,book,front,npc,bait,tune,clear,reset,remote,casasEm,monge}
+return {segueAlvo,FRAGIL,fragilizar,cleave,insideFan,tick,cast,custom,book,front,npc,resolve,repeteGolpe,bait,tune,clear,reset,remote,casasEm,monge}
 })();
+// @include luta-junta.js

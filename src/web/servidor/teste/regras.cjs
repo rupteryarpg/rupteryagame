@@ -477,6 +477,42 @@ caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
  r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,1862);assert.equal(r.heroi.kills,1)
  r=await luta(4,{});assert.equal(r.premios.length,0);await u.jogo('sala',{op:'leave',run:e.run});assert.equal((await u.jogo('sala',{op:'enter',boss:'w_gryphon'})).error,'cooldown')
 })
+caso('luta junta: golpe de monstro só vale de quem o controla e chega uma vez a quem está perto',async()=>{
+ const pos=async(u,x,y)=>{u.x=x;u.y=y;await b.sql(`update ${P}players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[u.id,x,y]);await u.sync()}
+ const d=b.criaturas.find(c=>c[1]==='w_rat_gigante'),i=d[0],x=d[2]*32+16,y=d[3]*32+16,g=await novo(i),de=(r,w)=>(r.luta||[]).find(l=>l[0]===w.id)
+ const u=await entrar(),v=await entrar(),longe=await entrar();await pos(u,x+32,y);await pos(v,x+96,y);await pos(longe,x>1000?x-1300:x+1300,y)
+ await b.sql(`update ${P}olimpo_spawns set owner_id=null,seen=null where i=$1`,[i])
+ const poses=[[i,x,y,null,false]],golpe=(n,ger=g,bicho=i)=>[n,40,'m',bicho,ger,0,0,d[2],d[3],d[2]+1,d[3],300,0,0,u.id]
+ let r=await u.sync({poses,vp:80,lances:[golpe(1)]});assert.equal(r.mobs.find(m=>m[0]===i)[6],true,'u devia controlar o monstro')
+ r=await v.sync();let l=de(r,u);assert(l,'v não recebeu os lances de u');assert.equal(l[1],80);assert.equal(l[2].length,1)
+ {const [gravado,n,t0,tipo,...resto]=l[2][0];assert.deepEqual([n,tipo,...resto.slice(0,3)],[1,'m',i,g,0]);assert.equal(gravado-t0,40);assert(r.agora>=gravado)}
+ // reenvio não repete, e o que já foi ouvido não volta
+ await u.sync({poses,lances:[golpe(1)]});assert.equal(de(await v.sync(),u)[2].length,1);assert.equal(de(await v.sync({ouvi:r.agora+200}),u)[2].length,0)
+ // v não controla o monstro: o golpe inventado some; a habilidade dele e o atordoar passam
+ await v.sync({poses,lances:[golpe(5),[6,0,'h','q',i,10,20,30,40,1,0],[7,0,'s',i,g,'t',1500]]});assert.deepEqual(de(await u.sync({poses}),v)[2].map(e=>e[3]),['h','s'])
+ // geração velha, monstro que não existe, tipo desconhecido, objeto no meio e texto comprido: nada passa
+ r=await v.sync();await u.sync({poses,lances:[golpe(7,g+9),golpe(8,g,999999),[9,0,'x',1,1,1],'nada',[10,0,'h',{a:1},1,1],[11,0,'h','q'.repeat(60),1,1]]});assert.deepEqual(de(await v.sync({ouvi:r.agora+125}),u)[2],[])
+ // pedido leve, entre um sync e outro: leva e traz só os lances, com as mesmas regras; quem não fez sync não vê ninguém
+ r=await u.jogo('luta',{vp:55,lances:[golpe(30),golpe(31,g+9)]});assert.deepEqual(Object.keys(r).sort(),['agora','luta']);r=await v.jogo('luta',{ouvi:r.agora-5,lances:[golpe(32)]})
+ assert.deepEqual([de(r,u)[1],...de(r,u)[2].filter(e=>e[1]>=30).map(e=>e[1])],[55,30]);assert(!de(await u.jogo('luta',{}),v)[2].some(e=>e[1]===32),'golpe inventado passou no pedido leve')
+ {const w=await entrar();await b.sql(`delete from ${P}luta where user_id=$1`,[w.id]);assert.deepEqual(Object.keys(await w.jogo('luta',{lances:[golpe(33)]})),['agora'])}await falha(u.jogo('luta',{lease:crypto.randomUUID()}),/session_replaced/)
+ // pacote torto não derruba o pedido, e quem está longe não recebe nada
+ assert((await u.sync({poses,lances:[['x','y','m','z','w']]})).self);assert.equal(de(await longe.sync(),u),undefined)
+ await falha(b.db.transaction(async tx=>{await tx.exec('set local role authenticated');await tx.query(`select * from ${P}luta`)}),/permission denied/)
+ await novo(i)
+})
+caso('luta junta: na sala de chefe só quem controla o chefe avisa o golpe; quem abre o mapa passa o controle',async()=>{
+ await abrirSalas();const u=await entrar('glad',{level:60}),v=await entrar('arch',{level:60}),[g]=await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id])
+ for(const w of [u,v])await b.sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,w.id])
+ const e=await u.jogo('sala',{op:'enter',boss:'w_gryphon',party:true}),f=await v.jogo('sala',{op:'enter',boss:'w_gryphon',party:true});assert.equal(e.run,f.run)
+ const luta=(w,seq,extra={})=>w.jogo('sala',{op:'fight',run:e.run,seq,x:1000,y:800,life:100,pose:[1200,784,false,null],...extra}),magia=n=>[n,30,'m',-1,0,1,0,37,24,38,24,850,0,0,null]
+ let r=await luta(u,1);assert.equal(r.mine,true);await luta(v,1);r=await luta(u,2,{lances:[magia(1)]});assert.equal(r.players.length,1);assert(r.players[0].t>0&&r.agora>0)
+ r=await luta(v,2,{lances:[magia(1)]});assert.equal(r.mine,false);assert.deepEqual(r.luta[0][2].map(l=>l.slice(3,7)),[['m',-1,0,1]])
+ r=await luta(u,3);assert.deepEqual(r.luta[0][2],[],'golpe inventado por quem não controla passou')
+ // u abre o mapa: v passa a controlar na hora, e continua com ele quando u volta
+ r=await luta(u,4,{pausa:true});assert.equal(r.mine,false);assert.equal((await luta(v,3)).mine,true);assert.equal((await luta(u,5)).mine,false)
+ for(const w of [u,v])await w.jogo('sala',{op:'leave',run:e.run})
+})
 caso('vitória sem resposta é paga na próxima entrada',async()=>{
  const u=await entrar('glad',{level:60});await b.sql(`insert into ${P}boss_wins(player,hero,boss,won_at,run) values($1,'glad','w_rider',now(),gen_random_uuid())`,[u.id])
  let r=await u.jogo('join',{class_id:'glad',nick:u.nick});assert.equal(r.premios[0].criatura,'w_rider');assert.equal(r.state.characters.glad.kills,1)
@@ -500,7 +536,7 @@ caso('vinte compras ao mesmo tempo com saldo para uma',async()=>{
 })
 caso('limite de pedidos por conta, sem afetar as outras',async()=>{
  const u=await entrar(),v=await entrar();let barrados=0
- for(let i=0;i<140;i++)try{await u.jogo('pocao')}catch(e){assert.match(e.message,/rapido_demais/);barrados++}
+ for(let i=0;i<220;i++)try{await u.jogo('pocao')}catch(e){assert.match(e.message,/rapido_demais/);barrados++}
  assert(barrados>15,'barrados '+barrados);assert((await v.jogo('pocao')).ok)
  await b.sql(`update ${P}ritmo set inicio=now()-interval '11 seconds' where user_id=$1`,[u.id]);await u.sync()
 })
@@ -508,8 +544,8 @@ caso('o limite vale para carregar, party, casas e pedidos recusados',async()=>{
  const barra=async(fn,teto)=>{let ok=0,barrados=0;for(let i=0;i<teto+15;i++)try{await fn();ok++}catch(e){if(/rapido_demais/.test(e.message))barrados++;else ok++}assert.equal(ok,teto);assert.equal(barrados,15)}
  const zerar=u=>b.sql(`delete from ${P}ritmo where user_id=$1`,[u.id])
  const u=await entrar();await zerar(u)
- await barra(()=>u.jogo('load'),120);await zerar(u)
- await barra(()=>u.jogo('vender',{lease:crypto.randomUUID(),posicao:0}),120)
+ await barra(()=>u.jogo('load'),200);await zerar(u)
+ await barra(()=>u.jogo('vender',{lease:crypto.randomUUID(),posicao:0}),200)
  await barra(()=>u.rpc('rp_pixel_party',{op:'status'}),40);await zerar(u)
  await barra(()=>u.rpc('rp_pixel_party',{op:'invite',payload:{target:crypto.randomUUID()}}),40)
  await barra(()=>u.rpc('rp_town_houses',{op:'list'}),20)

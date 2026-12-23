@@ -46,7 +46,7 @@ function show(k,o,m){
  if(m&&!m.dead)o.flip=m.x<o.x;
  const side=o.flip?-1:1;
  if(k==='a'||k==='q'){
-  const d=o.facing||{dx:side,dy:0},far=k==='q'?176:96,to=m&&!m.dead?{x:m.x,y:m.y-21}:{x:o.x+d.dx*far,y:o.y+d.dy*far-21};
+  const d=o.facing||{dx:side,dy:0},far=k==='q'?176:96,to=m&&!m.dead?RPCombat.segueAlvo(m,-21):o.mira?{x:o.mira.x,y:o.mira.y-21}:{x:o.x+d.dx*far,y:o.y+d.dy*far-21};
   const de={x:o.x+side*STAFF.x,y:o.y-STAFF.y},time=Math.max(.12,Math.hypot(to.x-de.x,to.y-de.y)/340);
   arte().lanca(de,to,time,k==='q',STAFF.at)
  }else if(k==='e')arte().cura(o,null,RULES.e.delay);

@@ -86,7 +86,11 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  await ate(()=>document.querySelector('#vt-msg').textContent.includes('−22 ouro'));await igual()
  assert.match(await linha('Poção de Mana Pequena'),/Poção de Mana Pequena na mochila/);await igual()
  await p.click('#vt-close');await loja('w_enchanter');assert.match(await linha('Amuleto'),/na mochila/);await igual()
- await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold;assert.match(await linha(/Ferro ritual/i),/Venda de Ferro ritual/i);assert((await tela()).gold>ouro);await igual()
+ await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold
+ // Dois iguais: abre a barra de quantidade. Vende só um e o outro fica para a forja, logo abaixo.
+ await p.locator('#vt .vt-row',{hasText:/Ferro ritual/i}).first().locator('button').first().click();await p.waitForSelector('.rp-cadeado-win[open] input[type=range]')
+ await p.evaluate(()=>{const f=document.querySelector('.rp-cadeado-win input[type=range]');f.value=1;f.dispatchEvent(new Event('input'))});await p.click('.rp-cadeado-win .gd-ok')
+ await ate(()=>/Venda de Ferro ritual/i.test(document.querySelector('#vt-msg').textContent));assert((await tela()).gold>ouro);assert.equal((await tela()).bag.filter(i=>i==='ferro-ritual').length,1);await igual()
  await p.click('#vt-close');const g=(await tela()).gold
  await p.evaluate(()=>Armory.open('gear'))
  await p.click('#kt-forge')

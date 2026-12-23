@@ -54,7 +54,7 @@ const mob={
  comeca(m,b,vento,voo){
   const f=fera(m),de=worldTime,s=lado(m),fim=de+vento+voo,firme=()=>!m.dead&&!(m.stun>worldTime),vivo=()=>firme()&&m.bite===b,ate=()=>firme()&&(m.bite===b||worldTime>=fim-.03);
   // Encostado, quem solta o jato pelo próprio sprite não precisa do tiro: ele nasceria do outro lado do herói.
-  const colado=f.boca?.[0]>30&&Math.hypot(p.x-m.x,p.y-m.y)<f.boca[0]+16;
+  const q=b.quem||p,colado=f.boca?.[0]>30&&!b.longe&&Math.hypot(q.x-m.x,q.y-m.y)<f.boca[0]+16;
   b.arte={f,s,colado};
   if(b.big)Areas.avisa(RPCombat.casasEm(b.at,1.45),b.at,vento+voo,TOM[f.area]||'leaf',()=>firme()&&m.bite===b);
   if(!f.tiro&&!f.raio||colado&&!b.big)return;
@@ -62,7 +62,7 @@ const mob={
   const t=b.melee?.12:voo,sai=de+vento-(b.melee?.12:0);
   if(f.carga&&b.big)toca('ca-'+f.carga,s*f.boca[0],-f.boca[1],{follow:m,flip:s<0,delay:Math.max(0,sai-de-.32),se:vivo});
   if(b.big&&f.area!=='salva')return queda(f.area,b.at,s,fim-de,ate);
-  const mira=()=>b.big?b.at:alvoDe(p),lados=b.big?[-1,0,1]:[0];
+  const mira=()=>b.big?b.at:b.longe?alvoDe(b.at):alvoDe(q),lados=b.big?[-1,0,1]:[0];
   for(const j of lados){
    let a=null;
    emit(f.tiro||'mb-raio',m.x,m.y,{delay:sai-de,life:t+(f.raio?.09:0),se:f.raio?ate:vivo,desenha(c,e,now){
@@ -74,13 +74,13 @@ const mob={
     window.RPOlympFX.sprite(c,f.tiro,Math.floor((now-e.start)*50)%A.n,a.x+(z.x-a.x)*u,a.y+(z.y-a.y)*u,giraXY(z.x-a.x,z.y-a.y))}})
   }
  },
- // Hora do dano. acertou: o herói levou o golpe.
- bate(m,b,acertou){
-  const f=b.arte?.f||fera(m),s=b.at&&Math.abs(p.x-m.x)<2?lado(m):Math.sign(p.x-m.x)||lado(m);
+ // Hora do dano. acertou: o herói q levou o golpe (q pode ser o de outro jogador).
+ bate(m,b,acertou,q=p){
+  const f=b.arte?.f||fera(m),s=b.at&&Math.abs(q.x-m.x)<2?lado(m):Math.sign(q.x-m.x)||lado(m);
   if(b.big&&f.area!=='salva')return;
   if(b.big)return [-1,0,1].forEach(j=>{const d=unitario(m,b.at);marca(f.bate,b.at.x+d.y*j*18,b.at.y-10-d.x*j*18,s)});
   if(!acertou||b.laser)return;
-  marca(b.arte?.colado&&f.perto||f.bate,0,-(f.y||19),s,{follow:p});if(f.peso)toca('mb-poeira',0,3,{follow:p})
+  marca(b.arte?.colado&&f.perto||f.bate,0,-(f.y||19),s,{follow:q});if(f.peso)toca('mb-poeira',0,3,{follow:q})
  },
  fragil(){marca('bt-sombra',0,-20,1,{follow:p})},
  // Habilidades dos chefes e Ecos (efeitos-chefes.js): a carga e o que cai do céu começam no aviso; o resto, na hora do dano.

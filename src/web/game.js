@@ -69,7 +69,8 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function tileDistance(a,b){let u=atCell(a),v=atCell(b);return Math.max(Math.abs(u.gx-v.gx),Math.abs(u.gy-v.gy))}
 function rangeSQM(c){return ['arch','mage','pyro','clerig'].includes(c.id)?3:1}
-function occupied(gx,gy,self){return [p,...monsters].some(o=>o&&o!==self&&!o.dead&&!(self===p&&o.id==='cat')&&((o.gx===gx&&o.gy===gy)||(o.step&&o.step.fgx===gx&&o.step.fgy===gy)))}
+// Monstro também não pisa na casa dos outros jogadores (luta-junta.js). Herói passa pelo outro, como sempre.
+function occupied(gx,gy,self){const em=o=>o&&o!==self&&!o.dead&&!(self===p&&o.id==='cat')&&((o.gx===gx&&o.gy===gy)||(o.step&&o.step.fgx===gx&&o.step.fgy===gy));return !!em(p)||monsters.some(em)||self!==p&&!!window.RPLuta?.vizinhos().some(em)}
 function canStep(o,gx,gy,dx,dy){return !!(dx||dy)&&!(o!==p&&portalAt(gx+dx,gy+dy))&&terrainStep(gx,gy,dx,dy)&&!occupied(gx+dx,gy+dy,o)}
 function place(o,gx,gy){Object.assign(o,center(gx,gy));o.step=null;o.moving=false}
 function settle(o){if(o.step)place(o,o.gx,o.gy)}
@@ -198,7 +199,7 @@ function samCast(key){
  let d=samDirection(key!=='e'),o=samOrigin(),area;
  if(key==='e'){if(!canStep(p,p.gx,p.gy,d.dx,d.dy)){notify('Caminho bloqueado');return}}
  else{area=samCells(o,d,key==='q'?2:5,key==='q'?1:1.15);if(!area.length){notify('Caminho bloqueado');return}}
- samStopMove();p.facing=d;face(p,d.dx*32,d.dy*32);p.mp-=cost;p.cd[key]=worldTime+cool;
+ samStopMove();p.facing=d;face(p,d.dx*32,d.dy*32);p.mp-=cost;p.cd[key]=worldTime+cool;p.mira={k:key,t:worldTime,o:{x:p.x,y:p.y},at:null,d};
  if(key==='q'){
   p.samLock=worldTime+.53;p.nextAtk=Math.max(p.nextAtk,p.samLock);action(p,'attack',.27);
   RPArte.sam.q(o,d);
@@ -300,11 +301,12 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
    const mc=p.marca;if(p.id==='arch'&&mc){if(worldTime>mc.ate||mc.m.dead)p.marca=null;else if(mc.m!==h.m&&tileDistance(p,mc.m)<=7&&RPCombat.clear(p,mc.m))projectile(mc.m,h.damage*.6,'arrow',null)}}else{if(p.id==='dwarf')RPCombat.cleave(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
  }else p.pendingHit=null;
  for(let m of monsters){
-  if(window.RPWorld?.mirror(m))continue;if(m.cfg.front){Frontier.think(m,dt);continue}if(m.dead){if(worldTime>=m.respawn)renasce(m);continue}if(m.passive){if(!m.step&&worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;if(tileDistance(m,m.home)>2){dx=Math.sign(m.home.gx-m.gx);dy=Math.sign(m.home.gy-m.gy)}startStep(m,dx,dy,m.cfg.speed);m.patrolAt=worldTime+2+Math.random()*4}continue}if(regionOf(m)!==regionOf(p)){m.aggro=false;m.pendingHit=0;continue}
+  // Quem outra tela controla só anda e repete os golpes (luta-junta.js). q: quem o monstro enfrenta, este herói ou o de um aliado.
+  if(window.RPWorld?.mirror(m)){RPLuta.copia(m);continue}const q=RPLuta.alvo(m);if(m.cfg.front){Frontier.think(m,dt,q);continue}if(m.dead){if(worldTime>=m.respawn)renasce(m);continue}if(m.passive){if(!m.step&&worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;if(tileDistance(m,m.home)>2){dx=Math.sign(m.home.gx-m.gx);dy=Math.sign(m.home.gy-m.gy)}startStep(m,dx,dy,m.cfg.speed);m.patrolAt=worldTime+2+Math.random()*4}continue}if(regionOf(m)!==regionOf(q)){m.aggro=false;m.pendingHit=0;continue}
   if(m.stun>worldTime){m.bite=null;continue}
-  let d=tileDistance(m,p);if(d>18){if(m.aggro){m.aggro=false;m.pendingHit=0}continue}let homeD=tileDistance(m,m.home);if(!p.dead&&d<=3)m.aggro=true;if(d>9||p.dead){m.aggro=false;m.pendingHit=0;m.bite=null}if(!m.aggro&&homeD>2&&!m.step){if(worldTime>=m.nextPath||!m.route.length){m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.8}follow(m,m.route,m.cfg.speed);continue}
+  let d=tileDistance(m,q);if(d>18){if(m.aggro){m.aggro=false;m.pendingHit=0}continue}let homeD=tileDistance(m,m.home);if(!q.dead&&d<=3)m.aggro=true;if(d>9||q.dead){m.aggro=false;m.pendingHit=0;m.bite=null}if(!m.aggro&&homeD>2&&!m.step){if(worldTime>=m.nextPath||!m.route.length){m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.8}follow(m,m.route,m.cfg.speed);continue}
   if(m.step)continue;
-  if(m.aggro&&!p.dead){RPCombat.npc(m,dt)}else{if(worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;let t=center(m.home.gx+dx,m.home.gy+dy);m.route=pathfind(m,t,0,true);m.patrolAt=worldTime+3+Math.random()*4}
+  if(m.aggro&&!q.dead){RPCombat.npc(m,dt,q)}else{if(worldTime>=m.patrolAt){let dx=Math.floor(Math.random()*3)-1,dy=Math.floor(Math.random()*3)-1;let t=center(m.home.gx+dx,m.home.gy+dy);m.route=pathfind(m,t,0,true);m.patrolAt=worldTime+3+Math.random()*4}
    if(m.route.length&&worldTime>=m.actionEnd&&!follow(m,m.route,48))m.route=[];
   }
  }
@@ -875,7 +877,7 @@ function openWindow(title,subtitle,id=''){
  coinText($('vt-funds'),p.gold.toLocaleString('pt-BR')+' ouro');$('vt-rows').replaceChildren();$('vt-msg').textContent='';
  $('vt-close').focus({preventScroll:true})
 }
-function closeWindow(){
+function closeWindow(){window.RPCadeado?.fecha();
  if(shop.hidden)return;
  shop.hidden=true;paused=shopWasPaused||mapOpen;keys={};pendingDir=null;shopFocus?.focus?.({preventScroll:true})
 }
@@ -921,10 +923,13 @@ function mostrarPrecos(linha,lote,qt){
  }
  linha.append(par)
 }
+let lojaAberta='';
 function trade(id,status=''){
  const r=window.rupteryaRPG,bag=r.bag(),gear=r.equipment(),cap=r.stats().capacity,owner=p;
  const at=i=>Armory.book.get(i)||r.items.find(a=>a.id===i);
  const market={w_alchemist:['Poções','Alquimista'],w_enchanter:['Amuletos','Encantadora'],w_blacksmith:['Vender itens','Ferreiro']};
+ // Vendeu ou trancou: a lista volta na mesma altura, para seguir vendendo dali.
+ const topo=!shop.hidden&&lojaAberta===id?$('vt-rows').scrollTop:0;lojaAberta=id;requestAnimationFrame(()=>{if(topo&&lojaAberta===id&&!shop.hidden)$('vt-rows').scrollTop=topo});
  openWindow(market[id][0],market[id][1]+' · Casa',id);
  let busy=false;
  const refresh=msg=>{trade(id,msg);updateUI();window.rpSaveTown?.()};
@@ -1091,12 +1096,22 @@ function area(m,t,type){
 // O corpo do chefe acompanha a habilidade: o dragão baforando no sopro, o minotauro girando o machado no corte.
 const POSE_CHEFE={w_dragon:{fan:'attack2',ring:'attack',rain:'attack2'},w_medusa:{fan:'attack',pool:'attack2',ring:'attack2'},w_minotaur:{line:'attack2',arc:'attack',ring:'attack'},w_gryphon:{line:'attack2',ring:'attack',rain:'attack'}};
 function castAt(m,t,skill){
- const [desc,dur,factor]=patterns[skill.type],cells=area(m,t,skill.type);
+ const o=center(m.gx,m.gy),at=center(t.gx,t.gy),dur=patterns[skill.type][1];if(!prepara(m,skill,o,at,dur,0))return false;
+ m.wind.dito=true;RPLuta.anuncia(m,1,(m.cfg.skills||[]).indexOf(skill),o,at,dur,0,(m.seq-1)%2,t);return true
+}
+// A mesma habilidade, avisada pela tela que controla o chefe: a área, a pose e os efeitos são os mesmos, e ela acaba junto.
+function repeteMagia(m,i,o,at,dur,corta,par){
+ const skill=m.cfg.skills?.[i];m.seq=par;if(!skill||!patterns[skill.type]||!prepara(m,skill,o,at,dur,corta))return false;
+ m.wind.copia=true;m.rotation=(i+1)%m.cfg.skills.length;return true
+}
+// corta: segundos que já tinham passado quando o aviso chegou de outra tela.
+function prepara(m,skill,o,t,dur,corta){
+ const [desc,cheio,factor]=patterns[skill.type],cells=area({gx:o.gx,gy:o.gy,cfg:m.cfg},t,skill.type);
  if(!cells.length)return false;
- face(m,t.x-m.x,t.y-m.y);
+ face(m,t.x-o.x,t.y-o.y);
  const animation=POSE_CHEFE[m.id]?.[skill.type]||(RAW[m.id].anims.attack2&&(m.seq||0)%2?'attack2':'attack');
- const span=dur+(dur>.95?.42:.33);action(m,animation,span);
- m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy),o:center(m.gx,m.gy)};
+ const span=cheio+(cheio>.95?.42:.33);action(m,animation,span);if(corta){m.actionStart-=corta;m.actionEnd-=corta}
+ m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy),o:center(o.gx,o.gy)};
  RPArte.mob.aviso(m,m.wind);
  m.nextAtk=worldTime+dur+(m.cfg.boss?.91:1.22);
  // Chefe: uma habilidade logo depois da outra, e mais depressa quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele).
@@ -1119,20 +1134,22 @@ function impact(m,h){
 // Online quem decide a vida do monstro é o servidor: o jogo não enche a vida sozinho quando o monstro volta para casa.
 // (Se enchesse, cada atualização do servidor mostraria de novo o mesmo número de dano em cima do monstro.)
 const curaEmCasa=m=>{if(!window.RPWorld?.live())m.hp=m.maxhp};
-function think(m,dt){
+// Habilidade de cópia: a hora do dano é a mesma, e cada jogo fere só o próprio herói (hitTiles).
+function resolve(m){const h=m.wind;m.wind=null;if(h)impact(m,h)}
+function think(m,dt,q=p){
  if(m.passive)return;
  if(m.dead){if(!m.cfg.echo&&!m.cfg.room&&worldTime>=m.respawn)renasce(m);return}
- const home=tileDistance(m,m.home),d=tileDistance(m,p),sameZone=locate(p)?.id===m.cfg.zone;
+ const home=tileDistance(m,m.home),d=tileDistance(m,q),sameZone=locate(q)?.id===m.cfg.zone;
  // Fugindo com pouca vida e o herói perto: não volta para casa nem recupera a vida (encurralado no limite, fica ali).
  const foge=!m.cfg.room&&m.aggro&&m.hp>0&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)&&d<=10;
- if(!sameZone||p.dead||(!m.cfg.room&&((home>Tatica.CASA&&!foge)||d>10))){
+ if(!sameZone||q.dead||(!m.cfg.room&&((home>Tatica.CASA&&!foge)||d>10))){
   m.wind=null;m.aggro=false;m.bite=null;
   if(home>0)m.returning=true;
   if(!home&&!m.step){m.returning=false;curaEmCasa(m);return}
  }
  // Voltando para casa ele continua valendo como alvo (pedido do dono, 23/12/2026). Quem apanha ou é provocado no caminho (aggro), ou vê o
  // herói de novo, larga a volta e luta. Só começa a voltar a mais de 10 casas e a visão é de 5 a 7: não fica trocando de ideia no meio.
- else if(m.returning&&(m.aggro||d<=(m.cfg.boss?7:Tatica.visao(m.cfg))&&sight(m,p))){m.returning=false;m.aggro=true;m.route=[];m.nextPath=0}
+ else if(m.returning&&(m.aggro||d<=(m.cfg.boss?7:Tatica.visao(m.cfg))&&sight(m,q))){m.returning=false;m.aggro=true;m.route=[];m.nextPath=0}
  if(m.returning){
   if(m.step||m.stun>worldTime)return;
   if(home===0){m.returning=false;curaEmCasa(m);m.aggro=false;m.route=[];return}
@@ -1142,21 +1159,21 @@ function think(m,dt){
   }
   if(m.route.length)follow(m,m.route,m.cfg.speed);return
  }
- if(!sameZone||p.dead)return;
+ if(!sameZone||q.dead)return;
  if(m.stun>worldTime){m.wind=m.bite=null;return}
  if(m.cfg.boss){
    if(m.wind){
      if(worldTime>=m.wind.end){impact(m,m.wind);m.wind=null}
      return
    }
-   if(!m.bite&&!m.step&&m.aggro&&d<=8&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,p)){
+   if(!m.bite&&!m.step&&m.aggro&&d<=8&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,q)){
      const skill=m.cfg.skills[m.rotation||0]
      m.rotation=((m.rotation||0)+1)%m.cfg.skills.length
-     if(skill&&castAt(m,p,skill))return
+     if(skill&&castAt(m,RPLuta.alvoMagia(m),skill))return
      m.nextSkill=worldTime+.6
    }
  }
- RPCombat.npc(m,dt)
+ RPCombat.npc(m,dt,q)
 }
 // Nome da habilidade em cima do chefe enquanto ela carrega. A área e os efeitos ficam em efeitos-feras.js e efeitos-chefes.js.
 function effects(c){
@@ -1305,8 +1322,9 @@ function install(){
  modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
- // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível nem Ferro Ritual, pelo preço de venda.
- const espolioNaMochila=()=>rupteryaRPG.bag().map(id=>Armory.book.get(id)).filter(i=>i&&!i.slot&&i.group!=='Consumíveis'&&i.id!=='ferro-ritual'&&!i.joia);
+ // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível, jóia nem material da Forja, pelo preço de venda. Trancado fica.
+ const MATERIAIS=['ferro-ritual','aco-estelar','selo-arcano','nucleo-de-ruptura'];
+ const espolioNaMochila=()=>rupteryaRPG.bag().map(id=>Armory.book.get(id)).filter(i=>i&&!i.slot&&i.group!=='Consumíveis'&&!MATERIAIS.includes(i.id)&&!i.joia&&!window.RPCadeado?.trancado(i));
  const pintaVenda=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);$('ol-sell').textContent=l.length?'Vender espólio · +'+v.toLocaleString('pt-BR'):'Sem espólio';$('ol-sell').disabled=!l.length};
  // A bênção é com o Sacerdote, que anda pela casa (abrirBencao).
  // Refazer os pontos de habilidade (graus.sql): a primeira vez é grátis, depois 100 de ouro por nível.
@@ -1347,7 +1365,8 @@ function install(){
  $('ol-market').onclick=()=>Mercado.abre();window.RPMercado=Mercado;
  $('ol-sell').onclick=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);if(!l.length)return;
   if(!window.RPWorld?.live()){notify('Entre no mundo online para vender o espólio.');return}
-  $('ol-sell').disabled=true;RPWorld.doing('vender_espolio',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{const msg=l.length+(l.length>1?' itens vendidos':' item vendido')+' · +'+v.toLocaleString('pt-BR')+' de ouro';log(msg,'good');notify(msg)}pintaVenda()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaVenda()})};
+  const vende=()=>{$('ol-sell').disabled=true;RPWorld.doing('vender_espolio',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{const msg=l.length+(l.length>1?' itens vendidos':' item vendido')+' · +'+v.toLocaleString('pt-BR')+' de ouro';log(msg,'good');notify(msg)}pintaVenda()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaVenda()})};
+  window.RPCadeado?RPCadeado.confirmarLote(l,v,vende):vende()};
  $('ol-close').onclick=hideGuide;$('ol-travel').onclick=()=>{const i=focusZone;HuntRules.confirm(special[i],()=>go(i))};
  modal.onclick=e=>{if(e.target===modal)hideGuide()};
  window.addEventListener('keydown',e=>{
@@ -1440,7 +1459,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.

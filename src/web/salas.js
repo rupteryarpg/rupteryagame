@@ -71,12 +71,12 @@ const Salas=(()=>{
    if(!r.packet){
      r.packet={run:r.key,seq:++r.seq,golpe:Math.round(r.force*1e4)/1e4,
        x:Math.round(p.x),y:Math.round(p.y-y0),moving:!!p.moving,flip:!!p.flip,life:Math.ceil(100*p.hp/p.maxhp),
-       pose:[Math.round(m.x),Math.round(m.y-y0),!!m.flip,m.actionEnd>worldTime?m.action:null]}
+       pose:[m.gx*32+16,m.gy*32+16-y0,!!m.flip,m.actionEnd>worldTime?m.action:null],...(paused?{pausa:true}:{})}
      r.sent=r.damage;r.damage=0;r.force=0
    }
-   const result=await RPWorld.room('fight',r.packet)
+   const result=await RPWorld.room('fight',{...r.packet,...RPLuta.pacote()})
    if(r!==run||r.left||p.dead)return
-   r.packet=null
+   r.packet=null;RPLuta.entregue()
    if(result.error){exit();notify(msg[result.error]||'Sala encerrada.');return}
    m.hp=result.hp
    if(!m.hp){
@@ -85,19 +85,15 @@ const Salas=(()=>{
      if(!m.dead){settle(m);m.dead=true;m.bite=m.wind=null;action(m,'death',.85)}
      won(r)
    }else if(!result.mine&&result.pose){
+     // A tela de outro jogador controla o chefe: aqui ele anda junto e repete cada golpe e habilidade avisada (luta-junta.js).
      const [x,y,flip,act]=result.pose
-     m.wReplica=performance.now()+650;m.wind=m.bite=null;m.flip=flip
-     const gx=Math.floor(x/32),gy=Math.floor(y/32)+r.z.base
-     if(walkable(gx,gy)){
-       const far=Math.hypot(x-m.x,y+y0-m.y)>120
-       if(far)place(m,gx,gy)
-       else if(m.x!==x||m.y!==y+y0){
-         m.gx=gx;m.gy=gy;m.step={fx:m.x,fy:m.y,fgx:gx,fgy:gy,tx:x,ty:y+y0,elapsed:0,duration:.19}
-       }
-     }
-     if(act&&worldTime>=m.actionEnd)action(m,act,.42)
-   }else m.wReplica=0
-   return {players:result.players.map(v=>({...v,y:v.y+y0}))}
+     if(!RPWorld.mirror(m))RPLuta.vira(m)
+     m.wReplica=performance.now()+900
+     if(walkable(Math.floor(x/32),Math.floor(y/32)+r.z.base))RPLuta.segue(m,x,y+y0)
+     if(!m.step&&!m.bite&&!m.wind)m.flip=flip
+     if(act==='hurt'&&!m.bite&&!m.wind&&worldTime>=m.actionEnd)action(m,act,.2)
+   }else{if(m.wReplica)m.fila=[];m.wReplica=0}
+   return {agora:result.agora,luta:result.luta,players:result.players.map(v=>({...v,y:v.y+y0}))}
  }
  async function enter(party){
    if(entering||run||loading||p.dead||echo||locks[chosen]>Date.now())return

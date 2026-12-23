@@ -32,6 +32,10 @@ const RPCadeado=(()=>{
   return {win:d,corpo:d.querySelector('section'),fechar}
  }
 
+ // Saiu da loja, viajou ou morreu com a pergunta aberta: ela some junto, sem vender nada.
+ const fecha=()=>{for(const d of document.querySelectorAll('dialog.rp-cadeado-win'))d.remove()};
+ window.addEventListener('rp-hunt-travel',fecha);
+
  const moeda=(b,txt)=>{(window.rkCoin||((e,t)=>e.append(t)))(b,txt);return b};
 
  // Barra para escolher quanto vender (1 até max). onVender(n) faz a venda. Para peça única (max 1) é só confirmar.
@@ -62,6 +66,15 @@ const RPCadeado=(()=>{
   ok.focus()
  }
 
+ // Espólio inteiro de uma vez (Casa de Caça): com item acima de Raro no meio, mostra quais são antes de vender.
+ function confirmarLote(itens,total,onOk){
+  const bons=itens.filter(i=>rankOf(i)>=3);if(!bons.length)return onOk();
+  const {corpo,fechar}=janela('Vender espólio'),conta=new Map();for(const i of bons)conta.set(i.id,[i,(conta.get(i.id)?.[1]||0)+1]);
+  for(const [i,n] of [...conta.values()].slice(0,6)){const linha=el('div','gd-linha');linha.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');linha.append(icon(i),el('b','',i.name+(n>1?' ×'+n:'')));corpo.append(linha)}
+  corpo.append(el('p','rp-cad-resumo','Vai junto com '+itens.length+(itens.length>1?' itens':' item')+' por '+total.toLocaleString('pt-BR')+' de ouro.'+(conta.size>6?' E mais '+(conta.size-6)+' tipos acima de Raro.':'')));
+  const acoes=el('div','gd-acoes'),ok=button('Vender tudo',()=>{fechar();onOk()},'gd-ok');acoes.append(ok,button('Manter',fechar));corpo.append(acoes);ok.focus()
+ }
+
  // Decide o fluxo de venda. venderN(n) é quem chama o servidor; trava(valor) liga/desliga o cadeado.
  //  i: item · max: quantas iguais existem · venda: ouro por unidade · venderN · say: mostra aviso.
  function vender({i,max,venda,venderN,say}){
@@ -79,6 +92,6 @@ const RPCadeado=(()=>{
   return b
  }
 
- return {marca,trancado,bom,selo,barra,confirmar,vender,botao};
+ return {marca,trancado,bom,selo,barra,confirmar,confirmarLote,vender,botao,fecha};
 })();
 window.RPCadeado=RPCadeado;

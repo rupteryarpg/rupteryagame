@@ -201,8 +201,10 @@ const NOMES=Object.keys(EFEITOS),abre=l=>NOMES.filter(n=>l.some(q=>n===q||n.star
 function prepara(){
  if(typeof p==='undefined'||!p)return;
  const perto=new Set();for(const m of monsters)if(!m.passive&&m.cfg&&typeof mesmoTrecho==='function'&&m.cfg.zone===Frontier.huntAt?.(p)?.id)for(const n of mob.usa(m))perto.add(n);
- Folhas.pede([...abre(USA[p.id]||[]),...perto,...abre(['alerta','atordoado','chegada','pocao','nivel'])])
+ Folhas.pede([...abre(USA[p.id]||[]),...perto,...abre(['alerta','atordoado','chegada','pocao','nivel']),...(window.RPWorld?.pares?.()||[]).flatMap(v=>abre(USA[v.class_id]||[]))])
 }
+// Chegou outro jogador: os efeitos da classe dele ficam prontos antes da primeira magia, senão o começo dela não aparecia aqui.
+const chegaAliado=id=>Folhas.pede(abre(USA[id]||[]));
 // Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/habilidades.cjs), desenhada em 2× para ficar nítida.
 const folhaIcones=new Image();folhaIcones.src=ICONES.src;
 // A folha entra uma vez só no CSS; cada item pintado (poções) só diz a posição.
@@ -213,5 +215,5 @@ function tecla(id,k){
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,prepara,alerta,atordoado,selo,chegada,pocao,nivel,raro}
+return {...KIT,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
 })();
