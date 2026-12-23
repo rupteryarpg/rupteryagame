@@ -249,25 +249,25 @@ def deita(a,graus):
     """gira a peça poucos graus sem borrar"""
     i=Image.fromarray(a,'RGBA').rotate(graus,Image.NEAREST,expand=True);o=np.array(i);o[...,3]=np.where(o[...,3]>127,255,0);return recorta(o)
 def ramo(w,h,seed,p,tr=None,lado=1,folhas=1.0):
-    """galho de oliveira que entra pelo alto da tela, com folhas finas em cachos"""
-    o=vazio(w,h);r=random.Random(seed);tr=pal('1c1512 2e231c 4a382a 6b523c') if tr is None else tr;P=[(2,3,3.6)];x,y,a=2.,3.,.16
-    while x<w*.86 and len(P)<9:a+=(r.random()-.42)*.30;x+=w*.13*math.cos(a);y+=w*.13*math.sin(a);P.append((x,min(h-8,y),max(.8,3.6*(1-x/w))))
-    tubo(o,P,tr,seed,casca=.4,fios=3);L=[]
-    for i,(x,y,_) in enumerate(P[1:]):
-        for k in range(3):b=(r.random()-.5)*2.4+.6;c=r.uniform(8,20);L.append((x,y,b,c))
-    F=[]
-    for x,y,b,c in L:
-        for j in range(int(c)):
-            u=j/c;X=x+math.cos(b)*j;Y=y+math.sin(b)*j*.8+u*u*4
-            if j%2==0 and r.random()<folhas:F.append((X,Y,b+r.choice((-.9,.9))+(r.random()-.5)*.5,r.uniform(3.2,6.2),r.random()))
-            if j%3==0:o[int(min(h-1,max(0,Y))),int(min(w-1,max(0,X)))]=[*tr[1],255]
+    """galho de oliveira que entra pelo alto da tela: pau torto que afina, raminhos para baixo e para os lados e folha fina em cachos cheios"""
+    o=vazio(w,h);r=random.Random(seed);tr=pal('1c1512 2e231c 4a382a 6b523c') if tr is None else tr;P=[(0,2,5.2)];x,y,a=0.,2.,.10
+    while x<w*.80 and len(P)<9:a=max(-.15,min(.55,a+(r.random()-.42)*.40));x+=w*.12*math.cos(a);y+=w*.12*math.sin(a);P.append((x,min(h*.42,y),max(1.,5.2*(1-x/w)**1.2)))
+    R_=[]
+    for i,(x,y,l) in enumerate(P[1:]): # raminhos: mais compridos perto do tronco
+        for k in range(2+(i%2)):b=r.choice((r.uniform(.5,1.7),r.uniform(.9,2.0),r.uniform(-.2,.5)));c=r.uniform(.5,1)*(h-y)*(.95-.45*i/len(P));R_.append((x+r.uniform(-4,4),y,b,c))
+    for x,y,b,c in R_:tubo(o,[(x,y,1.5),(x+math.cos(b)*c*.5,y+math.sin(b)*c*.45,1.1),(x+math.cos(b)*c*.85,min(h-3,y+math.sin(b)*c),.7)],tr,seed,contorno=False)
+    tubo(o,P,tr,seed,casca=.4,fios=3);F=[]
+    for x,y,b,c in R_+[(q[0],q[1],r.uniform(-.3,.6),14) for q in P[2:]]:
+        for j in range(int(c*1.15)):
+            u=j/(c*1.15);X=x+math.cos(b)*c*.9*u+r.uniform(-4,4);Y=y+math.sin(b)*c*u+r.uniform(-3,3)
+            if r.random()<folhas:F.append((X,Y,b+r.uniform(-1.3,1.3),r.uniform(4,7.4),r.random()))
     F.sort(key=lambda q:q[4])
     for X,Y,b,c,z in F:
         for j in range(int(c)):
-            e=1.3*math.sin(math.pi*min(1,(j+.6)/c))
+            e=1.5*math.sin(math.pi*min(1,(j+.6)/c))
             for s in (0,1):
                 u=int(X+math.cos(b)*j-math.sin(b)*s*e*.7);v=int(Y+math.sin(b)*j+math.cos(b)*s*e*.7)
-                if 0<=u<w and 0<=v<h:o[v,u,:3]=p[min(len(p)-1,int((.18+.50*z+.30*(s==0)-.10*(v/h))*len(p)))];o[v,u,3]=255
+                if 0<=u<w and 0<=v<h:o[v,u,:3]=p[min(len(p)-1,int((.12+.56*z+.26*(s==0)-.14*(v/h))*len(p)))];o[v,u,3]=255
     return o if lado>0 else vira(o)
 def contraforte(w,h,seed,p=PAREDAO,mato=None,capa=1,luz=-1):
     """um bico do rochedo do mapa antigo: estrias em pé que abrem para baixo, patamares, topo claro e torto, um lado no sol e o outro na sombra"""

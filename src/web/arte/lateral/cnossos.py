@@ -67,13 +67,32 @@ def fecho(c,lado,seed,tipo='rocha'):
 SEBE=pal('0e1e16 16301e 224628 33603a 4c8046 6ea256 9cc474 cfe4a0')
 CLARA=pal('6a5a50 8c7a6a ab9883 c2b098 d4c4aa e2d5bc efe5ce faf4e4')
 P_CERO=pal('6a5a34 84703c 9c8646 b59e56 ccb86c e0d08a')
-def final(c,yb,seed,mato,rod,man=('4a4058',.22),n=74,folhas=(('5d6a38','9aa257'),('7a8544','bcbf78')),po=('fff6dc','f0d898')):
+def final(c,yb,seed,mato,rod,man=('4a4058',.32),n=104,sol=('ffe8a0',.13),folhas=(('5d6a38','9aa257'),('7a8544','bcbf78')),po=('fff6dc','f0d898')):
     """capim, sombra de nuvem, poeira e a beira escura da frente"""
     miudos(c,seed,mato,yb,lambda x:not any(abs(x-a)<l for a,l,_ in c.ocup),n=n,alto=16,alt=(2,8),dens=.8);f=c.f;cp=f.pop(next(i for i,o in enumerate(f) if o[0]=='f' and o[1]=='capim'));f.insert(next(i for i,o in enumerate(f) if o[0]=='i' and o[1]=='plano'),cp);f.append(f.pop(next(i for i,o in enumerate(f) if o is c.gc.o)))
     if c.FG:c.op('h',c.FG)
     if c.LZ:c.op('l',c.LZ)
-    if man:c.manchas(4,164,man[0],man[1],10,seed+3,64,.50,0)
-    c.camada('rodape',rodape_ruina(1700,seed+5,rod),1.2,130,frente=True);c.solta('folha',9,[list(q) for q in folhas],-60,152);c.solta('poeira',30,list(po),-100,140)
+    if man:c.manchas(4,164,man[0],man[1],15,seed+3,64,.50,0)
+    if sol:c.manchas(4,164,sol[0],sol[1],2.5,seed+7,64,.54)
+    c.camada('rodape',rodape_ruina(1700,seed+5,rod),1.2,130,frente=True);capim_da_frente(c,seed+15,rod);c.solta('folha',14,[list(q) for q in folhas],-60,152);c.solta('poeira',44,list(po),-100,140)
+def capim_da_frente(c,seed,p,rep=1700,q=(6,11)):
+    """touceiras altas do primeiro plano, em grupos com respiro, que o vento dobra na frente de todos"""
+    g=c.grupo(1.2,rep,True);r=random.Random(seed);T=[junco(r.randrange(34,54),seed+i,p[1:],None,8,26) for i in range(5)];T=[(a,raiz(a,4.2,4,5,.95,0)) for a in T];x=0
+    while x<rep-60:
+        for k in range(r.randrange(*q)):a,pf=T[r.randrange(5)];g.poe(a,x+k*r.randrange(8,13),190,pf)
+        x+=r.randrange(150,300)
+def galhos_do_alto(c,L,p,seed,rep=1500,flor=None):
+    """galho que entra pelo alto da tela e balança: emoldura a cena sem cobrir ninguém. L=[(x,largura,altura,lado)]"""
+    g=c.grupo(1.15,rep,True,1)
+    for i,(x,w,h,l) in enumerate(L):
+        a=ramo(w,h,seed+i*3,p,lado=l)
+        if flor:
+            C=pal(flor);r=random.Random(seed+i);m=np.argwhere(a[...,3]>0)
+            for _ in range(int(w*h/60)):
+                y,x_=m[r.randrange(len(m))]
+                for dx,dy,k in ((0,0,3),(1,0,2),(-1,0,2),(0,1,1),(0,-1,2),(1,1,1)):
+                    if 0<=y+dy<h and 0<=x_+dx<w:a[y+dy,x_+dx]=[*C[k],255]
+        a=contorna(a,'%02x%02x%02x'%tuple((p[0]*.6).astype(int)));g.pendura(a,x,-6,[4,a.shape[0],3.4,4,7])
 @guarda
 def rodape_ruina(w,seed,p,h=60):
     """primeiro plano escuro: moitas altas e baixas, pedra quebrada e capim, em grupos com respiro entre eles. Repete na largura"""
@@ -143,7 +162,7 @@ def cnossos2():
     for x,sd,q in ((1560,41,0),(1606,43,0),(1652,45,0),(1702,47,24)):c.em(fuste(1.04,sd,'coluna_alta',quebrada=q),x,10)
     c.em(cresce(R('cabeca'),1.0,7),1770,15);c.oliveira('oliveira',1850,8,1);c.moita(1734,14,43);c.moita(1810,14,45)
     c.fecha();passagem(c,-1);passagem(c,1);deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);PM=ar(P_CERO,'a06040',.22);crista(c,c.ga,yb,cr,[junco(8+i*2,1290+i,PM,None,6,14) for i in range(3)],1291,(7,17));c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc)
-    final(c,yb,2151,PM,pal('241820 38242a 4e3430 664a38 846646'),('5a2c40',.20),folhas=(('8a7038','d8b860'),('6a6a38','c0a858')),po=('fff0c0','ffd080'));c.camada('raio',raios(1024,250,45,'ffe8a8',6,.5),.10,-250,0,.16,.6,7);c.op('e','bando',15,-90,'#5a3a48',7,'a')
+    final(c,yb,2151,PM,pal('241820 38242a 4e3430 664a38 846646'),('4a2440',.30),sol=('ffb048',.15),folhas=(('8a7038','d8b860'),('6a6a38','c0a858')),po=('fff0c0','ffd080'));galhos_do_alto(c,((60,130,74,1),(560,96,54,-1),(1010,140,82,1)),pal('241c1c 3a3026 524630 6c5e3a 8c7c4a b8a266'),2171);c.camada('raio',raios(1024,250,45,'ffe8a8',6,.5),.10,-250,0,.16,.6,7);c.op('e','bando',15,-90,'#5a3a48',7,'a')
     c.sons=[['vento',1024,1400,.45]];return c
 # ---------- noite do labirinto ----------
 class Noite(Sitio):
@@ -260,7 +279,7 @@ def cnossos3():
     c.em(R('toco2'),930,12);c.em(R('blocos'),1560,14)
     c.fecha();passagem(c,-1);deita_sombras(c);c.fecha();c.acende(110,30,150,'8fb0ff',.10,.5,None,0)
     fim_do_labirinto(c);c.anoitece();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc);PN=ar(P_CERO,'26386c',.66)
-    final(c,yb,3151,PN,pal('080a16 10142a 1a2242 28345c 3a4a78'),None,folhas=(('2f4a5a','5f86a0'),('3a4c6a','7890b8')),po=('b8ccf4','ffd890'));c.op('l',c.brilho);c.nevoa(1.0,-18,58,'6a88c8',.20,7,37);c.nevoa(1.06,60,100,'6a88c8',.08,-9,39,frente=True)
-    c.solta('vagalume',14,[['d8e860','fdffb0'],['7fb0ff','e0f0ff']],-70,140);c.op('e','bando',17,-94,'#0a0c1c',11);c.op('e','estrela',26,-108,'#dce8ff');c.op('e','olhos',14,'#ffb060',856,-30,3.2)
+    final(c,yb,3151,PN,pal('080a16 10142a 1a2242 28345c 3a4a78'),('060a24',.30),sol=('7fa4f0',.07),folhas=(('2f4a5a','5f86a0'),('3a4c6a','7890b8')),po=('b8ccf4','ffd890'));c.op('l',c.brilho);c.nevoa(1.0,-18,58,'6a88c8',.28,13,37);c.nevoa(1.06,60,100,'6a88c8',.05,-13,39,frente=True)
+    c.solta('vagalume',24,[['d8e860','fdffb0'],['7fb0ff','e0f0ff']],-70,140);c.op('e','bando',17,-94,'#0a0c1c',11);c.op('e','estrela',26,-108,'#dce8ff');c.op('e','olhos',14,'#ffb060',856,-30,3.2)
     c.sons=[['fogo',692,170,.35],['fogo',1328,180,.4],['fogo',1858,170,.35],['vento',1024,1400,.4]];return c
 if __name__=='__main__':roda_vivo('cnossos',[cnossos1,cnossos2,cnossos3],'Arte dos três trechos das Ruínas de Cnossos, feita com as peças do próprio mapa antigo.')
