@@ -103,7 +103,7 @@ function scene(){
  if(!z)return lastArea>=0?lastArea:0;
  let area=defaultMap[z.key]??0;
  // Mapa de lado: vale o nome da cena (vorgath1 → vorgath), na faixa inteira. As áreas por coordenada abaixo são dos mapas vistos de cima.
- const masmorra=/^dungeon/.test(z.key),lado=typeof Lateral!=='undefined'&&Lateral.de(z);
+ const masmorra=/^dg\d/.test(z.key),lado=typeof Lateral!=='undefined'&&Lateral.de(z);
  if(masmorra||lado){
   const nome=masmorra?'dungeon':Lateral.faixa(z,p).cena.replace(/\d+$/,''),i=tracks.findIndex(q=>q[4]===nome);
   return lastArea=i<0?area:i
@@ -541,7 +541,9 @@ function fontes(){
  if(muted||onCover()||get('rp-lobby')?.hidden===false||typeof Lateral==='undefined'||typeof p==='undefined'||!p)return [];
  const z=Frontier.huntAt(p);if(!z||!Lateral.de(z))return [];
  const f=Lateral.faixa(z,p),v=LateralCenas.CENAS[f.cena]?.vida,x=p.x-f.x0*32,soma={};
- for(const [tipo,sx,raio,vol=1] of f.sons||v?.sons||(v?.fogos||[]).map(q=>[/_queda$/.test(q[0])?'lavaqueda':'fogo',q[2],300,.8])){
+ // Andar espelhado da dungeon: as posições viram junto com o cenário. A entrada sorteada da dungeon também soa (dungeon.js).
+ const lista=(f.sons||v?.sons||(v?.fogos||[]).map(q=>[/_queda$/.test(q[0])?'lavaqueda':'fogo',q[2],300,.8])).map(q=>f.espelho?[q[0],2048-q[1],q[2],q[3]]:q);
+ for(const [tipo,sx,raio,vol=1] of [...lista,...window.RPDungeon?.sons(z,f)||[]]){
   const k=1-Math.abs(sx-x)/raio;if(!(k>0)||!window.RP_BANK['lugares/'+tipo+'.mp3'])continue;
   const g=(vol*k*k*(3-2*k))**2,t=soma[tipo]??=[0,0];t[0]+=g;t[1]+=g*(sx-x)
  }
@@ -568,7 +570,7 @@ function lugares(){
   }
  }
 }
-window.RPSom={step,awaken,stats,coin,raro,combat,scene:()=>tracks[key]?.[0],activate,
+window.RPSom={step,awaken,stats,coin,raro,fx,combat,scene:()=>tracks[key]?.[0],activate,
  state:()=>({versao:version,musica:tracks[active]?'musicas/'+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?fundo(tracks[active]):null,lugares:Object.fromEntries([...lugar].map(([k,v])=>[k,[v.g?.gain.value||0,v.pan?.pan.value||0]])),fogo:flameLoop?.g.gain.value||0,muted})};
 const ui=document.createElement('div');ui.id='ra';
 ui.innerHTML=`<button type="button" id="ra-button">♫ Som</button>

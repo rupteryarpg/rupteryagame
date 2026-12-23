@@ -36,13 +36,18 @@ console.log('Bestiário validado',Object.keys(catalog).length);
 // Mapas de lado: a música de sempre com o ambiente da cena, sem regra por coordenada, e os sons presos a lugares.
 const faixa={x0:0,cena:''},CENAS={vorgath2:{vida:{sons:[['lava',1056,400,.9],['fogo',1100,200],['inexistente',1056,300,1]]}},nerethis1:{vida:{fogos:[['x_queda',6,1010,8,9],['tocha',4,1080,8,9]]}}};
 world.Lateral={de:z=>z.lado,faixa:()=>faixa};world.LateralCenas={CENAS};floor.lado=true;
-for(const [key,cena,musica,amb] of [['inicial','casa','cidade','casa'],['legacy','cursed1','cemiterio','cursed'],['bosque','bosque2','floresta','bosque'],['olimpo','altheon1','olimpo','altheon'],['estige','nerethis1','cemiterio','nerethis'],['hades','vorgath2','subterraneo','vorgath'],['dungeon','dungeon1','subterraneo','dungeon'],['dungeon2','vorgath1','subterraneo','dungeon'],['ceu','ceu1','ceu','ceu']]){
+for(const [key,cena,musica,amb] of [['inicial','casa','cidade','casa'],['legacy','cursed1','cemiterio','cursed'],['bosque','bosque2','floresta','bosque'],['olimpo','altheon1','olimpo','altheon'],['estige','nerethis1','cemiterio','nerethis'],['hades','vorgath2','subterraneo','vorgath'],['dg0','dg_bosque1','subterraneo','dungeon'],['dg11','vorgath1','subterraneo','dungeon'],['ceu','ceu1','ceu','ceu']]){
  // gx e gy no meio do antigo Poço das Mil Pupilas e do Ninho: na faixa de lado não podem trocar a trilha
  floor.key=key;faixa.cena=cena;hero.gx=33;hero.gy=key==='ceu'?10:40;hero.x=1056;events['rp-hunt-travel']({detail:{walking:true}});await advance();
  const s=a.state();assert.equal(s.musica,'musicas/'+musica+'.mp3',key);assert.equal(s.ambiente,'ambientes/'+amb+'.mp3',key);
  events.interval();await wait();assert.deepEqual(Object.keys(a.state().lugares).sort(),({vorgath2:['fogo','lava'],nerethis1:['fogo','lavaqueda']})[cena]||[],cena)
 }
-faixa.cena='vorgath2';hero.x=200;events.interval();assert.deepEqual(Object.keys(a.state().lugares),[]);hero.x=288;floor.lado=false;
+faixa.cena='vorgath2';hero.x=200;events.interval();assert.deepEqual(Object.keys(a.state().lugares),[]);
+// Andar espelhado da dungeon: a lava de 300 passa a soar em 1748 (2048 − 300). E a entrada sorteada, que dungeon.js informa, soa onde abriu.
+const soa=async x=>{hero.x=x;events.interval();await wait();return Object.keys(a.state().lugares).sort()};
+CENAS.vorgath2.vida.sons=[['lava',300,200,.9]];assert.deepEqual(await soa(300),['lava']);faixa.espelho=true;assert.deepEqual(await soa(300),[]);assert.deepEqual(await soa(1748),['lava']);delete faixa.espelho;
+world.RPDungeon={sons:()=>[['dg',900,380,.9]]};assert.deepEqual(await soa(900),['dg']);delete world.RPDungeon;assert.deepEqual(await soa(900),[]);
+hero.x=288;floor.lado=false;
 // Golpe em área com som próprio na hora do dano, e o aviso de quem percebe o herói.
 {const o={id:'inf_olho',x:288,y:288,seq:3,aggro:true,bite:{big:true,at:{x:300,y:288},end:world.worldTime+.74}};c.enemy(o,.2,'attack');await advance();c.wing(o,'walk',4);await advance();const r=stats.criaturas.inf_olho;assert(r.ataque2===1&&r.alerta===1,JSON.stringify(r))}
 assert.equal(stats.erros.length,0);console.log('OK',scripts.length,'scripts, 11 trilhas, 7 ambientes de lado, sons de lugar, 36 habilidades, asas / ataque / dano / queda, ouro, passos.',sources,'fontes simuladas')
