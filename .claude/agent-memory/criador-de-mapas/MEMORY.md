@@ -5,6 +5,7 @@
 - (22/12/2026) O herói é a régua do tamanho de tudo.
 - (22/12/2026) Manter o estilo 16-bit da arte que o jogo já tem nos mapas Cursed, Altheon, Nerethis e Bosque Mágico (Sylvaren).
 - (22/12/2026) Referências de composição: `docs/referencias/README.md`.
+- (23/12/2026) A visão de lado fica: "A gente vai continuar na versão de lado". Só isso foi dito; nenhum cenário foi elogiado pelo nome.
 
 ## Recusado pelo dono (não repetir)
 - Paredões quadrados e tileset montado em grade em Vorgath: "essas paredes quadrados que veio não era pra estar no mapa, era pra você utilizar o que for proveitoso para criar um cenário igual nos jogos sidescroller".
@@ -52,6 +53,29 @@
 | Relicário Partido (Altheon) | vitrais e cristais | três vitrais, disco solar quebrado, areia que escorre, cacos no ar | cristal rachado preso em garras de ouro |
 | Poço dos Afogados (Nerethis) | água ciana e lampiões | barco virado, navio afundado, tritão, ponte de corda, jaula | ossada do leviatã saindo da água |
 | Forja do Abismo (Vorgath) | lava e fornalhas | cadinho que derrama, bigorna gigante, engrenagens, dragões de ferro | fornalha com rosto de demônio |
+
+### Oito trechos que voltaram (23/12/2026): Cnossos 1 a 3, Átrio 1 e 2, Esgoto 1 e 2, Trono de Hades. O dono ainda não viu
+- **Onde fica.** `pecas.py` é a base (peças das folhas antigas, luz, muros, pisos, desgaste); `cnossos.py`, `atrio.py` e `esgoto.py` são os mapas; o Trono é `vorgath3` em `vorgath.py`. `python3 cnossos.py cnossos3` refaz só essa cena.
+- **Peça do mapa antigo.** `R('atena')`, `R('leao')`, `R('arco')` devolvem a peça recortada pelo contorno. `cresce` amplia sem borrar, `luz_` e `sol_de_lado` põem na hora do dia, `fuste` faz coluna em que nenhuma sai igual, `de_pedra(monstro(...))` vira estátua.
+- **Um sol por cena.** `Sitio(sx, sy, k)` joga a sombra comprida de cada peça para o mesmo lado. `Noite` e `Gal` multiplicam a arte pela luz da lua e das tochas.
+- **Cada mapa com o seu piso.** `pavimento` (laje quebrada), `paralelepipedo` com `pocas_rasas`, `ladrilho_palacio` (meandro), `basalto_de_cima` (brasa na junta). Repetir o corte do piso faz mapas diferentes parecerem o mesmo lugar, mesmo com outra cor.
+- **Chão quieto.** `pisado` baixa o contraste na faixa por onde se anda e deixa a pedra marcada nas beiras. É o que as referências fazem, e o monstro escuro aparece.
+- **Quina gasta.** `gasta`, `gasta_faixa` e `tambores` movem 1 px a cada trecho curto: degrau, pedestal e coluna deixam de ser régua. Baixou `reta` de 6,2 para 3,8 na porta do Labirinto.
+- **Vento.** Cnossos 1 e 2 mexiam 1,4% da tela por quadro; com sombra de nuvem que corre, mancha de sol, touceira na frente e galho no alto passaram a 9%. O Labirinto, de noite, ficou em 4%.
+- **Erros que cometi aqui.** Fiada reta de pedra no chão lê como parede, e fiada em arco lê como cortina: use pedra solta. Moita e copa cortadas pela beira da própria imagem ficam quadradas: dê margem à tela. Queda de lava no horizonte sem rocha atrás parece bastão. Passarela que sobe até um arco precisa de poça e sombra para parecer chão. Peça parada na mesma ordem em dois mapas (poste, vaso, muro, oliveira) parece o mesmo mapa.
+- **Régua e checklist** (pedido do dono em 23/12/2026: "use uma régua para medir seus trabalhos"). Por trecho: 1 rascunho; 2 `ferramentas/regua.py cena` em 3 vistas; 3 lado a lado com as referências e com o mapa antigo; 4 escrever o que a referência faz melhor e corrigir; 5 régua de novo; 6 `movimento.py` e `regua.py laco`; 7 celular em pé; 8 jogo rodando.
+- **Peso.** Até 450 KB por trecho. Cada trecho soma perto de 1 KB de nomes de arquivo ao código inicial, que tem teto em `test-site.cjs`.
+
+| Trecho | Luz e paleta | Marcos | Piso | Passagem |
+| --- | --- | --- | --- | --- |
+| Cnossos 1, Pátio das Estátuas | tarde, bege e rochedo pálido | duas Atenas gigantes, escadaria com leões, cabeça caída | laje bege | dois postes com ânforas |
+| Cnossos 2, Templo Partido | pôr do sol, contraluz | templo rachado, colunata, mosaico | laje dourada | os mesmos postes, nas duas pontas |
+| Cnossos 3, Labirinto | noite azul com lua e tochas | machado duplo, porta com minotauros, chifres sagrados | ladrilho com meandro | postes à esquerda; muralha fecha a direita |
+| Átrio 1, Arcos | manhã clara, mar atrás | arcada com estandartes, leão e Atena, alvos e bonecos | areia de treino com laje em volta | duas colunas com guirlanda |
+| Átrio 2, Átrio do Sol | meio-dia, mármore e relva | fonte do sol, escadaria com leões, templo na colina | mármore na relva | guirlanda à esquerda; sebe fecha a direita |
+| Esgoto 1, Galerias | tochas, tijolo quente | arcos com queda, canos de cobre, balaustrada de corrente | pedra gasta com tijolo à mostra | pilar com fogo |
+| Esgoto 2, Poço da Roda | verde-azulado frio | roda que gira, cabeça de leão com queda, ponte, slimes | pedra molhada | pilar com fogo; teto caído fecha a direita |
+| Vorgath 3, Trono de Hades | eclipse, cinza frio e lava | trono com chifres, ninho de ovos, três quedas de lava | basalto em hexágonos | dois obeliscos com corrente |
 
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
