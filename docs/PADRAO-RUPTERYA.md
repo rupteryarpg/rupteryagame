@@ -112,12 +112,12 @@ Registre a próxima decisão aprovada na seção correspondente, substituindo a 
 
 Ao publicar, confira a branch e o commit da Vercel e compare `dist/versao.json` com o `/versao.json` do endereço em avaliação. Se a prévia estiver protegida por login, indique essa limitação. Aguarde aprovação da prévia antes de integrar na produção.
 
-## Visão lateral (pedido do dono em 22/12/2026, em prévia)
+## Visão lateral (pedido do dono em 22/12/2026)
 
 - O jogo passa para mapa de lado: chão em 60% da tela, fundo nos 40% de cima, movimento por casas.
 - O herói é a régua. Cenário, moradores e monstros usam o mesmo tamanho de pixel que ele; nada ampliado em dobro.
 - A base inicial é a casa do jogador. Os moradores ficam só com as mesas da própria arte, sem balcão na frente.
-- Mapas antigos ficam fechados até serem refeitos nesta visão.
+- Todas as caçadas, a casa, as salas de chefe e a arena da GvG foram refeitas nesta visão, e os mapas vistos de cima foram excluídos (23/12/2026).
 - Nenhum portal nos mapas novos, por enquanto. Para voltar, botão IR PARA CASA, que funciona após 20 segundos sem luta: quem bate ou apanha, de monstro ou de jogador, está em batalha e precisa ir para um lugar sem monstros (23/12/2026).
 - Monstro novo: a arte entra olhando para a **direita** (muito pacote vem para a esquerda) e quem tem pernas precisa de caminhada própria, sem deslizar parado. Conferir andando para os dois lados antes da prévia.
 

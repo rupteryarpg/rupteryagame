@@ -1,6 +1,6 @@
 # Rupterya | Como continuar o projeto
 
-Responda em português do Brasil. Rupterya é um MMORPG 2D de navegador, visto de cima, com pixel art 16-bit de RPG antigo e atmosfera sombria. Preserve a identidade visual e o que já funciona. Trabalhe no escopo pedido.
+Responda em português do Brasil. Rupterya é um MMORPG 2D de navegador, visto de lado, com pixel art 16-bit de RPG antigo e atmosfera sombria. Preserve a identidade visual e o que já funciona. Trabalhe no escopo pedido.
 
 ## Antes da primeira edição
 
