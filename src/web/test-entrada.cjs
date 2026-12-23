@@ -220,6 +220,7 @@ const server=http.createServer((q,r)=>{
  await p.setViewportSize({width:1366,height:768})
  await wait('.rp-hud-pc .rp-hud-acoes #skills')
  const checkHud=async()=>{
+  await wait('.rp-hud-acoes .rp-globo-mana canvas') // os globos mudam de lugar em até 0,6 s
   const hud=await p.evaluate(()=>{
    const box=s=>document.querySelector(s).getBoundingClientRect()
    const hero=box('.rp-player'),slots=box('.rp-hud-acoes'),lugar=box('.area-tag')
