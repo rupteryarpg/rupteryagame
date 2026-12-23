@@ -53,19 +53,33 @@ const Tatica=(()=>{
   return melhor&&{dir:melhor.primeiro}
  }
  // ───────────── Monstros ─────────────
- // Distância que cada tipo procura manter, como no Tibia: quem não está aqui vem para cima, mesmo atirando.
+ // Até que distância cada atirador chega. Quem não está aqui vem para cima, mesmo atirando. Atirador não dá kite (pedido do dono,
+ // 23/12/2026): entra no alcance, fecha a box e bate; quando o herói encosta, fica.
  const MANTEM={w_witch:4,w_eye:4,w_watcher:4,w_satyr:4,w_satyr1:4,w_satyr2:4,w_satyr3:4};
- // Fração de vida em que a criatura foge.
- const FOGE={w_goblin:.18,w_orc:.12,kob:.12,w_witch:.15};
+ // Fração de vida em que a criatura foge. Só corpo a corpo: atirador fugindo não dava para alcançar.
+ const FOGE={w_goblin:.18,w_orc:.12,kob:.12};
  const visao=c=>Math.max(c.level>=8?VISAO:VISAO_INICIAL,c.range||1);
- // Passo para longe do alvo, sem sair da área da criatura. `ve` confirma que ela ainda enxerga o alvo.
- function recuar({m,alvo,passo,casa,ve=null}){
+ // Passo para longe do alvo, sem sair da área da criatura. Só para quem foge com pouca vida.
+ function recuar({m,alvo,passo,casa}){
   const d=dist(m,alvo);let melhor=null,nota=0;
   for(const [dx,dy] of DIRS){
    if(!passo(m.gx,m.gy,dx,dy))continue;
-   const a={gx:m.gx+dx,gy:m.gy+dy},ganho=dist(a,alvo)-d;if(ganho<0||dist(a,casa)>CASA||ve&&!ve(a))continue;
+   const a={gx:m.gx+dx,gy:m.gy+dy},ganho=dist(a,alvo)-d;if(ganho<0||dist(a,casa)>CASA)continue;
    const v=ganho*2+(Math.abs(a.gx-alvo.gx)+Math.abs(a.gy-alvo.gy))*.1-(dx&&dy?.6:0);
    if(ganho>0&&v>nota){nota=v;melhor=[dx,dy]}
+  }
+  return melhor
+ }
+ // Atirador no alcance: passo para o lado do alvo onde há menos gente, até a turma cercar o herói (a box fica a 2 casas dele).
+ // Nunca aumenta a distância, e com o herói encostado não sai do lugar. `ve` confirma que ele ainda enxerga o alvo.
+ function fechar({m,alvo,passo,outros=[],ve=null}){
+  const d=dist(m,alvo);if(d<2)return null;
+  const lado=a=>Math.atan2(a.gy-alvo.gy,a.gx-alvo.gx),folga=a=>outros.reduce((v,o)=>{const g=Math.abs(lado(a)-lado(o));return Math.min(v,g,Math.PI*2-g)},Math.PI);
+  let melhor=null,nota=folga(m)+.12;
+  for(const [dx,dy] of DIRS){
+   if(!passo(m.gx,m.gy,dx,dy))continue;
+   const a={gx:m.gx+dx,gy:m.gy+dy},da=dist(a,alvo);if(da<2||da>d||ve&&!ve(a))continue;
+   const v=folga(a);if(v>nota){nota=v;melhor=[dx,dy]}
   }
   return melhor
  }
@@ -74,5 +88,5 @@ const Tatica=(()=>{
   const d=dist(m,alvo),op=DIRS.slice(0,4).filter(([dx,dy])=>{const a={gx:m.gx+dx,gy:m.gy+dy};return passo(m.gx,m.gy,dx,dy)&&dist(a,alvo)===d&&dist(a,casa)<=CASA});
   return op.length?op[Math.min(op.length-1,Math.floor(sorte*op.length))]:null
  }
- return {CASA,MANTEM,FOGE,dist,alcancar,fugir,afastar,abrir,visao,recuar,rodear}
+ return {CASA,MANTEM,FOGE,dist,alcancar,fugir,afastar,abrir,visao,recuar,fechar,rodear}
 })();

@@ -42,4 +42,16 @@ const andar=(p,d)=>({gx:p.gx+d[0],gy:p.gy+d[1]})
  for(const sorte of [0,.4,.99])assert.equal(T.dist(andar(m,T.rodear({m,alvo,passo,casa,sorte})),alvo),1)
  assert.equal(T.visao({level:30,range:1}),7);assert.equal(T.visao({level:2,range:1}),5)
 }
-console.log('OK · kite, box, um por vez e movimento dos monstros')
+{ // atirador: entra no alcance, cerca o herói e nunca abre distância; com o herói encostado, fica
+ const livre=mapa(Array(5).fill('.'.repeat(60))),alvo={gx:30,gy:2},turma=[[34,0],[34,1],[34,2],[34,3],[34,4],[33,2],[33,1]].map(([gx,gy])=>({gx,gy}))
+ let parados=0
+ for(let volta=0;volta<60&&parados<turma.length;volta++){parados=0
+  for(const m of turma){const outros=turma.filter(o=>o!==m),v=T.fechar({m,alvo,outros,passo:passos(livre,[alvo,...outros])})
+   if(!v){parados++;continue}
+   const antes=T.dist(m,alvo);Object.assign(m,andar(m,v));assert(T.dist(m,alvo)<=antes,'atirador abriu distância');assert(T.dist(m,alvo)>=2,'atirador encostou')}}
+ assert.equal(parados,turma.length,'a box não assentou')
+ for(const lado of [m=>m.gx<alvo.gx,m=>m.gx>alvo.gx,m=>m.gy<alvo.gy,m=>m.gy>alvo.gy])assert(turma.some(lado),'sobrou lado aberto: '+JSON.stringify(turma))
+ for(const m of [{gx:31,gy:2},{gx:29,gy:1}])assert.equal(T.fechar({m,alvo,outros:turma,passo:passos(livre,[alvo])}),null)
+ for(const id of Object.keys(T.MANTEM))assert(!T.FOGE[id],id+' atira e foge')
+}
+console.log('OK · kite do herói, box, um por vez e movimento dos monstros')

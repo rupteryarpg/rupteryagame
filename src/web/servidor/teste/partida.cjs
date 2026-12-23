@@ -121,6 +121,23 @@ caso('jogador e monstro batem andando',async()=>{
  assert(r.andando>=2,'jogador bateu andando '+r.andando);assert(r.levou>=1,'monstro acertou andando '+r.levou)
  }finally{await sql(`update ${P}olimpo_spawns set maxhp=maxhp/1000,hp=null`)}
 })
+caso('atirador não foge do corpo a corpo: fica, bate e cerca',async()=>{
+ // O herói do teste é fraco para Nerethis: os golpes são contados, mas não tiram vida.
+ await p.evaluate(()=>{globalThis.__golpes=[];globalThis.__dano=damagePlayer;damagePlayer=(v,o)=>{__golpes.push(o?.uid)};if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(400);await p.evaluate(()=>{place(p,32,24);Frontier.go(4)});await zona(4);await p.waitForTimeout(1500)
+ const [quem,x,y]=await p.evaluate(()=>{const m=monsters.filter(m=>!m.passive&&!m.dead&&Tatica.MANTEM[m.id]).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0];return [m.uid,m.gx,m.gy]})
+ await j.por(p,x+2,y);await p.waitForTimeout(600)
+ const r=await p.evaluate(async quem=>{
+  const m=monsters.find(m=>m.uid===quem),vida=setInterval(()=>{m.hp=m.maxhp},40)
+  const espera=t=>new Promise(ok=>setTimeout(ok,t));let fugiu=0,colado=0,n=0;__golpes=[]
+  let am=[m.gx,m.gy]
+  // o herói fica atrás dele por 6 s; numa máquina lenta, até 14 s
+  for(const t0=performance.now();performance.now()-t0<14000&&!(performance.now()-t0>6000&&__golpes.includes(quem));){await espera(40);n++
+   if(m.gx!==am[0]||m.gy!==am[1]){if(tileDistance(m,p)>Math.max(Math.abs(am[0]-p.gx),Math.abs(am[1]-p.gy)))fugiu++;am=[m.gx,m.gy]}
+   if(tileDistance(m,p)>1){if(!p.step){walkGoal={gx:m.gx,gy:m.gy};path=pathfind(p,m,1,true)}}else colado++}
+  clearInterval(vida);damagePlayer=__dano;path=[];walkGoal=null;return {quem:m.cfg.name,fugiu,levou:__golpes.filter(u=>u===quem).length,colado:colado/n}},quem)
+ await p.evaluate(()=>Frontier.go(14));await zona(14);await p.waitForTimeout(500)
+ assert.equal(r.fugiu,0,JSON.stringify(r));assert(r.levou>=1,'não bateu '+JSON.stringify(r));assert(r.colado>.7,'não deu para encostar '+JSON.stringify(r))
+})
 caso('poção conta no servidor',async()=>{
  const antes=(await tela()).pots;await p.evaluate(()=>{p.hp=10;potion()});await p.waitForTimeout(300);assert.equal((await tela()).pots,antes-1);await igual()
 })

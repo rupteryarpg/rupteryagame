@@ -374,7 +374,7 @@ function cercado(){
  if(lotadoEm!==worldTime){lotadoEm=worldTime;lotado=true;for(let dx=-1;dx<=1&&lotado;dx++)for(let dy=-1;dy<=1;dy++)if((dx||dy)&&walkable(p.gx+dx,p.gy+dy)&&!occupied(p.gx+dx,p.gy+dy,p)){lotado=false;break}}
  return lotado
 }
-// Movimento no estilo Tibia: persegue, cerca, mantém distância ou foge. Anda mesmo com o golpe em curso.
+// Movimento no estilo Tibia: persegue, cerca ou foge com pouca vida. Atirador para no alcance e fecha a box. Anda mesmo com o golpe em curso.
 function mover(m,d,reach){
  if(m.step||m.cfg.boss&&m.wind||m.puxadoAte>worldTime)return;
  const passo=(gx,gy,dx,dy)=>canStep(m,gx,gy,dx,dy),ir=v=>!!v&&startStep(m,v[0],v[1],m.cfg.speed),ve=a=>clear(a,p);
@@ -386,8 +386,11 @@ function mover(m,d,reach){
   return
  }
  m.route=[];
- if(d<reach){ir(Tatica.recuar({m,alvo:p,passo,casa:m.home,ve}));return}
  if(m.bite||worldTime<(m.danca||0))return;
+ if(reach>1){
+  ir(Tatica.fechar({m,alvo:p,passo,ve,outros:monsters.filter(o=>o!==m&&!o.dead&&!o.passive&&o.aggro&&D(o,p)<=5)}));
+  m.danca=worldTime+.5+Math.random()*.7;return
+ }
  if(m.danca)ir(Tatica.rodear({m,alvo:p,passo,casa:m.home,sorte:Math.random()}));
  m.danca=worldTime+2.2+Math.random()*3
 }

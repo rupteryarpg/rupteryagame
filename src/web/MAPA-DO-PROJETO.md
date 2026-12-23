@@ -264,10 +264,11 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Laser do Ciclope (segundo ataque dos ciclopes, `w_cyclops*`, em [arts.js](arts.js)): quem é atingido fica **Fragilizado**, −30% de armadura (defesa física) por 6 s (`RPCombat.FRAGIL`, aplicado no dano recebido em `damagePlayer`).
 
 ### Monstro fugindo com pouca vida
-- [game.js](game.js) → `think`: o monstro que foge (vida abaixo de `Tatica.FOGE`) com o herói a até 10 SQMs não volta para casa nem recupera a vida; encurralado no limite da área, fica ali. Puxado longe demais sem estar fugindo, volta e recupera, como antes.
+- [game.js](game.js) → `think`: o monstro que foge (vida abaixo de `Tatica.FOGE`; hoje só Kobold e Orc Xamã, com 12%) com o herói a até 10 SQMs não volta para casa nem recupera a vida; encurralado no limite da área, fica ali. Puxado longe demais sem estar fugindo, volta e recupera, como antes.
 - [hunt.js](hunt.js) → Auto farm trava o alvo até morrer: termina quem está ferido (abaixo de 30% ou fugindo) antes de puxar outros, persegue o alvo até 12 SQMs mesmo em outra parte da caçada, não espera nem procura lugar aberto enquanto ele foge, e só desiste (troca por 8 s) se passar 6 s sem chegar mais perto.
 
 ### Corpo a corpo contra atiradores (pontes e passagens)
+- **Atirador não dá kite** (pedido do dono, 23/12/2026). Sátiros, Olho Sepulcral, Olho do labirinto e Bruxa entram no alcance (até 4 casas, `MANTEM` em [tatica.js](tatica.js)), cercam o herói entre 2 e 4 casas (`Tatica.fechar`, um passo a cada 0,5 a 1,2 s, para o lado com menos gente) e batem. Nenhum passo aumenta a distância; com o herói encostado, ficam. A Bruxa também deixou de fugir com pouca vida. Os outros atiradores já vinham para cima. Knight de nível 35 no Altheon, 90 s de auto farm com o mesmo equipamento: de 7 abates e uma morte para 26 abates vivo; tempo encostado no alvo, de 21% para 81%.
 - Auto farm (hunt.js, `cacar`): com atirador na briga (`cfg.range>1`), não procura lugar aberto para box/um. Antes o herói encostava, o atirador recuava
   e o herói saía 3 s atrás de espaço aberto, indo e voltando (pior em pontes).
 - Habilidade sem monstro ao alcance sai na direção do alvo escolhido, não para onde o herói estava olhando (`castHabilidade` em arts.js).
