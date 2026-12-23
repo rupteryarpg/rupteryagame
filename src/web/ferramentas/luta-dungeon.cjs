@@ -1,5 +1,5 @@
 // Mede a dificuldade de uma dungeon: um herói do nível pedido, com o melhor equipamento até a raridade pedida, luta sozinho no auto farm.
-// node ferramentas/luta-dungeon.cjs <mapa 11|12|2|4|6> <classe> <nivel> [minutos=6] [raridade 0 a 5=2]   ·   GRANDES=80 leva 80 poções grandes de vida
+// node ferramentas/luta-dungeon.cjs <mapa 11|12|2|4|6> <classe> <nivel> [minutos=6] [raridade 0 a 5=2]   ·   GRANDES=80 leva 80 poções grandes de vida · OLHO=1 mostra o que ele faz a cada 5 s
 const {iniciar}=require('../servidor/teste/jogo.cjs')
 const mapa=+process.argv[2],classe=process.argv[3],nivel=+process.argv[4],MIN=+(process.argv[5]||6),RAR=+(process.argv[6]||2)
 ;(async()=>{const j=await iniciar({}),p=j.pagina,sql=j.banco.sql,eu=()=>j.contas[0].id;p.setDefaultTimeout(20000);const ate=(f,a,ms=20000)=>p.waitForFunction(f,a,{timeout:ms,polling:200})
