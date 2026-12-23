@@ -28,11 +28,15 @@ def rasgo(p,P,seed,ferro=True,larg=13):
 def rocha_preta(m,seed,tam=24):return rocha(m,seed,ROC,tam,.8,volume=.7,desce=.2,contorno=False)
 NEG=pal('060508 0f0c11 1a161c 29242b 3c363f 565059 7c747b b0a6a4')
 def bigorna(w,h,seed,quente=1,p=NEG):
-    """bigorna de gigante: chifre, mesa, cintura e pé, com o ferro em brasa em cima"""
-    o=vazio(w+4,h+16);P=[(2,h*.16),(w*.20,h*.05),(w*.30,0),(w*.98,0),(w*.98,h*.20),(w*.80,h*.28),(w*.70,h*.42),(w*.69,h*.60),(w*.84,h*.78),(w*.88,h-1),(w*.20,h-1),(w*.24,h*.78),(w*.38,h*.60),(w*.36,h*.40),(w*.26,h*.30),(w*.12,h*.27)];m=poligono(w+4,h+16,[(x+2,y+14) for x,y in P]);yy,xx=np.mgrid[0:h+16,0:w+4].astype(float);y=yy-14;t=.50-.16*(xx/w-.5)-.24*np.clip((y-h*.2)/(h*.8),0,1)+(fbm(w+4,h+16,14,8,seed,3)-.5)*.5+(ruido(w+4,h+16,22,1.6,seed+1)-.5)*.16;t=np.where(y<h*.08,.80+(fbm(w+4,h+16,9,3,seed+2,2)-.5)*.3,t);t=np.where((y>=h*.08)&(y<h*.11),t-.28,t);t=np.where((y>h*.20)&(y<h*.40),t-.16,t);t=np.where((y>h*.76)&(y<h*.82),t+.26,t)
-    o[m]=tinta(np.clip(t,.03,.99),p,.18)[m];o=contorna(o,'070508')
+    """bigorna de gigante, de lado: chifre à esquerda, mesa, cintura e pé. quente: lingote em brasa na mesa, com o clarão dele no aço"""
+    C=[(.0,.13),(.05,.07),(.12,.03),(.22,0),(1,0),(1,.27),(.88,.31),(.78,.38),(.71,.48),(.69,.58),(.73,.67),(.85,.74),(.89,.79),(.89,1),(.17,1),(.17,.79),(.21,.74),(.34,.67),(.38,.58),(.36,.48),(.30,.40),(.21,.33),(.11,.26),(.04,.20)];W=w+4;H=h+16;m=poligono(W,H,[(x*w+2,y*h+14) for x,y in C]);yy,xx=np.mgrid[0:H,0:W].astype(float);u=(xx-2)/w;v=(yy-14)/h;n=(fbm(W,H,13,8,seed,3)-.5)*.42+(ruido(W,H,16,1.7,seed+1)-.5)*.14
+    t=np.select([v<.085,v<.115,v<.30,v<.67,v<.79,v<.83],[.84,.16,.56-.14*u,.34-.55*np.abs(u-.50),.50-.18*np.abs(u-.5),.76],.40-.16*(u-.5))+n;t=np.where((v>=.27)&(v<.33)&(u>.2),t-.22,t);t=np.where((u<.22)&(v>.04)&(v<.13),t+.16,t);o=vazio(W,H);o[m]=tinta(np.clip(t,.03,.99),p,.16)[m]
     if quente:
-        X=int(w*.36);W=int(w*.42);z=np.zeros(o.shape[:2],bool);z[6:15,X:X+W]=True;z=quebra(z,seed+5,1.2,8);yy,xx=np.mgrid[0:o.shape[0],0:o.shape[1]].astype(float);t=.95-.055*(yy-6)-.35*np.abs((xx-X)/W-.5)+(fbm(o.shape[1],o.shape[0],8,4,seed+6,2)-.5)*.3;o[z]=tinta(np.clip(t,.03,.99),LAV[2:],.2)[z];b=nd.binary_dilation(z)&~z&(o[...,3]==0);o[b,:3]=LAV[0];o[b,3]=255
+        d=np.hypot(xx-2-w*.60,(yy-12)*1.25)/(w*.62);g=np.clip(1-d,0,1)**1.3*np.where(v<.10,1.,np.where(v<.30,.62,np.where(v<.67,.12,.46)));g=np.floor((g+(bay(H,W)-.5)*.10)*9)/9;z=m&(g>0);o[z,:3]=np.clip(o[z,:3]*(1+g[z][:,None]*.3)+np.array([255,116,28])*g[z][:,None]*.62,0,255).astype(np.uint8)
+        e=m&~np.roll(m,1,1);o[e,:3]=np.clip(o[e,:3]*.6+np.array([196,72,20])*.5,0,255).astype(np.uint8)
+    o=contorna(o,'060508')
+    if quente:
+        X=int(w*.42);L=int(w*.38);z=np.zeros(o.shape[:2],bool);z[6:15,X:X+L]=True;z=quebra(z,seed+5,1.2,8);yy,xx=np.mgrid[0:o.shape[0],0:o.shape[1]].astype(float);t=.95-.055*(yy-6)-.35*np.abs((xx-X)/L-.5)+(fbm(o.shape[1],o.shape[0],8,4,seed+6,2)-.5)*.3;o[z]=tinta(np.clip(t,.03,.99),LAV[2:],.2)[z];b=nd.binary_dilation(z)&~z&(o[...,3]==0);o[b,:3]=LAV[0];o[b,3]=255
     return o
 def martelo(w=54,h=44,seed=3,corda=60):
     """martelo de forja pendurado por duas correntes"""
@@ -150,14 +154,14 @@ def dg_vorgath1():
     tun=forma(LARG,ALT,MP([(2046,14),(2048,-44),(2072,-80),(2114,-96),(2160,-98),(2210,-88),(2210,14)]),1575,6,14);es=espessura(p,tun,1577,15);p[es]=breu(es,'070304','c8480e')[es];musgo_em(p,1579,CRO[2:7],.50,(2,6))
     for i,P in enumerate(([(546,12),(538,-40),(552,-92),(590,-128),(650,-134),(696,-104),(700,-50),(694,12)],[(1104,12),(1096,-50),(1112,-108),(1160,-140),(1216,-136),(1256,-100),(1262,-44),(1252,12)],[(1592,12),(1586,-44),(1600,-92),(1644,-120),(1694,-104),(1716,-60),(1712,12)])):rasgo(p,P,1581+i*3)
     boca_de_forno(c,p,574,-58,38,52,1591);boca_de_forno(c,p,1654,-66,44,60,1593);torre_de_ferro(p,1084,250,26,1597,-1);torre_de_ferro(p,1990,250,30,1601,-1)
-    P=c.poe;P(bigorna(112,62,3),1180,10);P(dragao(),1584,10,k=.5);P(vira(dragao()),1732,11,k=.5);P(pilar_ferro(),548,8);P(pilar_ferro(),700,8);mo=lambda W,H,s:rocha(silhueta(W,H,lambda u:math.sin(math.pi*min(1,max(0,u)))**.6*(.75+.25*math.sin(u*11+s)),s,3,9),s,ROC,13,.8,musgo=CRO[2:7]);P(mo(90,26,5),236,10);P(mo(70,20,7),1106,11);P(mo(110,30,9),1328,10);P(mo(60,18,11),1940,11);P(bigorna(40,24,5,0),640,11);P(peca('dead_Bones_shadow1_7'),860,11);P(peca('dead_Bones_shadow1_3'),1420,12);P(peca('ctBarrel'),672,12);c.fecha()
+    P=c.poe;bg=bigorna(122,66,3);t=vazio(LARG,ALT);base(t,bg,1182+MARGEM,HOR+10);projeta(p,t[...,3]>0,7,5,.42,5);c.acesa(bg,1182,10);sombra(c.chao,1184+MARGEM,12,62,7,.5);P(dragao(),1584,10,k=.5);P(vira(dragao()),1732,11,k=.5);P(pilar_ferro(),548,8);P(pilar_ferro(),700,8);mo=lambda W,H,s:rocha(silhueta(W,H,lambda u:math.sin(math.pi*min(1,max(0,u)))**.6*(.75+.25*math.sin(u*11+s)),s,3,9),s,ROC,13,.8,musgo=CRO[2:7]);P(mo(90,26,5),236,10);P(mo(70,20,7),1106,11);P(mo(110,30,9),1328,10);P(mo(60,18,11),1940,11);P(bigorna(40,24,5,0),640,11);P(peca('dead_Bones_shadow1_7'),860,11);P(peca('dead_Bones_shadow1_3'),1420,12);P(peca('ctBarrel'),672,12);c.fecha()
     for x,y,w,s in ((900,96,110,3),(1470,118,96,5),(420,120,92,7)):grelha(c,x,y,w,36,s)
-    c.luz(1190,-56,150,CEU_,.85,.85,44,.6);c.luz(-60,-150,300,CEU_,1.35,.95);c.luz(80,-30,210,CEU_,.7);c.luz(130,30,190,CEU_,.55,.45);c.luz(880,-40,180,CEU_,.7,1.,70,.6)
+    c.luz(1194,-58,150,CEU_,.85,.85,46,.6);c.luz(-60,-150,300,CEU_,1.35,.95);c.luz(80,-30,210,CEU_,.7);c.luz(130,30,190,CEU_,.55,.45);c.luz(880,-40,180,CEU_,.7,1.,70,.6)
     encosta(c,-1,1611,FIM);descida(c,1613,LAJE,ROC,'070304','d8500e',borda=ROC[1:],junta=19,tam=(6,11));acaba(c);c.camada('feixe',feixes(1615,[(-130,-250,34,.80,260),(-86,-262,48,.70,285)],'ffc880'),1,-HOR,0,.16,.4)
     g=c.grupo();cad=cadinho();c.op('p',1,0,[[c.peca(cad,[0,cad.shape[0],1.6,3,0]),846,-184]]);qd=lavaqueda(12,40,1617);c.quadros([(qd,8,927,-24,10)]);E1=engrenagem(35,16,8,BRZ,1619);E2=engrenagem(23,16,8,FER,1621);c.quadros([(E1,8,640,-52+36,9),(E2,8,694,-34+20,9,4)])
-    mt=martelo(56,44,1623,74);c.op('b',5,3.4,0,[['p',1,0,[[c.peca(mt),1190-28,-168]]]])
+    mt=martelo(56,44,1623,74);c.op('b',5,3.4,0,[['p',1,0,[[c.peca(mt),1196-28,-172]]]])
     for x,h in ((250,58),(330,40),(486,70),(760,64),(1010,50),(1346,72),(1430,46),(1524,60),(1770,54),(1860,72)):k=corrente(h,pal('0b090d 26222a 504a52 928c90'),gancho=1 if h<60 else None);g.pendura(k,x,-116,[0,k.shape[0],2.6,4,0])
-    c.op('v',[[1190,-64,40,8,'#5a3a34',5,12,3],[574,-60,46,8,'#3a2826',4,9,3],[928,-26,26,6,'#ffb060',4,10,2]]);c.op('h',[[574,-10,.7,'v',0],[1654,-10,.9,'v',0]]);c.op('l',c.brilho+[[2150,66,96,'#c8480e']]);c.nevoa(1.0,-20,50,'c04a1c',.13,7,23);frente_comum(c);jamba(c,1625,FIM,tinge='c04a18')
+    c.op('v',[[1200,-66,40,8,'#5a3a34',5,12,3],[574,-60,46,8,'#3a2826',4,9,3],[928,-26,26,6,'#ffb060',4,10,2]]);c.op('h',[[574,-10,.7,'v',0],[1654,-10,.9,'v',0]]);c.op('l',c.brilho+[[2150,66,96,'#c8480e']]);c.nevoa(1.0,-20,50,'c04a1c',.13,7,23);frente_comum(c);jamba(c,1625,FIM,tinge='c04a18')
     c.solta('brasa',30,['ffdc62','ff7a18','b02a0a'],-110,150);c.solta('poeira',10,['c06a48','ffab2e'],-100,130);c.op('e','pedra',9,-118,['#2a1a1d','#73352f','#ffab2e','#f57a18'],760,260,-24);c.op('e','bolha',4,0,['#fff6b4','#ff9718','#d9270e','#ffd342'],0)
     c.sons=[['lava',360,300,.5],['lava',760,260,.5],['lavaqueda',928,240,.5],['lava',1430,280,.5],['lava',1840,260,.45],['fogo',574,140,.4],['fogo',1654,140,.4],['vento',60,420,.2]]
     return c
@@ -190,16 +194,16 @@ def dg_vorgath2():
     def tampo(w,h): # chapa de ferro com moldura e rebites
         yy,xx=np.mgrid[0:h,0:w].astype(float);u=np.abs(xx-(w-1)/2);t=.46-.10*(1-yy/h)+(ruido(w,h,30,1.8,2615)-.5)*.20+(fbm(w,h,26,12,2617,3)-.5)*.34;q=np.minimum(w/2-4-u-(1-yy/23.)*6,np.minimum(yy-1,22-yy));t=np.where((q>=4)&(q<5),t-.24,t);t=np.where(q<4,t+.12,t);g=(q>=1)&(q<3)&((xx.astype(int)%9)<2);t=np.where(g,.92,t);return tinta(np.clip(t,.03,.99),FER,.18)
     estrado(c,1700,94,2619,tampo,lambda w,h:chapa(np.ones((h,w),bool),2621),'070508')
-    P(mo(84,26,5),1270,12);P(mo(84,26,6),1430,12);P(dragao(),1130,12,k=.5);P(vira(dragao()),1572,12,k=.5);P(pilar_ferro(),1666,9);P(pilar_ferro(),1752,9);P(escuro(peca('dead_Pile_sculls_shadow1'),.72),1250,13);P(peca('skulls'),1440,14);P(mo(120,34,7),210,10);P(mo(70,20,9),560,12);P(mo(96,28,11),1860,11);P(bigorna(76,44,5,0),1846,13);P(peca('dead_Bones_shadow1_6'),720,12);P(peca('dead_Bones_shadow1_9'),860,11);P(peca('dead_Bones_shadow1_10'),892,11);P(peca('dead_Bones_shadow1_12'),1036,12);c.fecha()
+    P(mo(84,26,5),1270,12);P(mo(84,26,6),1430,12);P(dragao(),1130,12,k=.5);P(vira(dragao()),1572,12,k=.5);P(pilar_ferro(),1650,9);P(pilar_ferro(),1756,9);P(escuro(peca('dead_Pile_sculls_shadow1'),.72),1250,13);P(peca('skulls'),1440,14);P(mo(120,34,7),210,10);P(mo(70,20,9),560,12);P(mo(96,28,11),1860,11);P(bigorna(76,44,5,0),1846,13);P(peca('dead_Bones_shadow1_6'),720,12);P(peca('dead_Bones_shadow1_9'),860,11);P(peca('dead_Bones_shadow1_10'),892,11);P(peca('dead_Bones_shadow1_12'),1036,12);c.fecha()
     po=vazio(130,14);y2,x2=np.mgrid[0:14,0:130].astype(float);mm=quebra(((x2-65)/54.)**2+((y2-5)/4.4)**2<1,2611,2.4,12);po[mm]=tinta(np.clip(.62+(fbm(130,14,22,4,2613,3)-.5)*.9+.3*(1-np.abs(x2-65)/65),.02,.99),LAV,.3)[mm];b_=nd.binary_dilation(mm,iterations=1)&~mm;po[b_,:3]=LAV[0];po[b_,3]=255;cola(c.brasa,po,1350-65+MARGEM,BARRA-1) # poça rente à boca: acaba antes da primeira casa
     for x,y,w,s in ((540,112,110,3),(980,124,96,5),(1560,118,104,7)):grelha(c,x,y,w,34,s)
-    c.luz(1350,-10,330,LUZ,1.0,.80,110);c.luz(1350,26,330,LUZ,.80,.34);c.luz(72,-80,170,CEU_,.9,.9);c.luz(1708,-24,90,LUZ,.55);encosta(c,-1,2621,FIM);encosta(c,1,2623,FIM);acaba(c)
+    c.luz(1350,-10,330,LUZ,1.0,.80,110);c.luz(1350,26,330,LUZ,.80,.34);c.luz(72,-80,170,CEU_,.9,.9);c.luz(1650,-58,120,CEU_,.95,.95);c.luz(1756,-58,120,CEU_,.95,.95);c.luz(1702,28,130,CEU_,.75,.42);encosta(c,-1,2621,FIM);encosta(c,1,2623,FIM);acaba(c)
     q,X0,Y0=garganta_do_demonio(D);c.quadros([(q,8,dx+X0+33,dy+Y0+62,9)]);q,X0,Y0=olhos_do_demonio();c.quadros([(q,8,dx+X0+56,dy+Y0+26,6)]);g=c.grupo()
     for x,h in ((300,64),(420,48),(540,80),(660,52),(780,70),(910,44),(1030,84),(1110,56),(1660,40),(1800,60)):k=corrente(h,pal('0b090d 26222a 504a52 928c90'),gancho=1 if h<62 else None);g.pendura(k,x,-118,[0,k.shape[0],2.6,4,0])
     qd=lavaqueda(16,118,2625);qe=lavaqueda(9,110,2627);c.quadros([(qd,8,760,-34,10),(qe,8,1086,-28,10,3)]);E1=engrenagem(28,16,8,BRZ,2629);c.quadros([(E1,8,1610,-74+28,8),(E1,8,1900,-60+28,8,4)])
-    c.op('v',[[1206,-96,40,10,'#4a2c28',5,11,4],[1494,-96,40,10,'#4a2c28',5,12,4],[752,-38,26,6,'#ffb060',4,10,2],[1350,-16,54,12,'#6a2a18',5,14,3]]);c.op('h',[[1200,-8,.7,'v',0],[1500,-8,.7,'v',0],[1254,-4,.8,'v',40],[1446,-4,.8,'v',40]])
+    c.op('v',[[1206,-96,40,10,'#4a2c28',5,11,4],[1494,-96,40,10,'#4a2c28',5,12,4],[752,-38,26,6,'#ffb060',4,10,2],[1350,-16,54,12,'#6a2a18',5,14,3]]);c.op('h',[[1200,-8,.7,'v',0],[1500,-8,.7,'v',0],[1254,-4,.8,'v',40],[1446,-4,.8,'v',40],[1650,-46,.9,'v',44],[1756,-46,.9,'v',44]])
     c.op('l',c.brilho+[[dx+80,dy+86,20,'#ff6a1a'],[dx+110,dy+86,20,'#ff6a1a'],[760,-34,60,'#ffae58'],[1086,-28,44,'#ffae58']]);c.nevoa(1.0,-20,54,'c04a1c',.18,7,23);frente_comum(c);c.nevoa(1.05,60,100,'8a2c14',.10,-9,29,frente=True)
     c.solta('brasa',44,['ffdc62','ff7a18','b02a0a'],-112,150);c.solta('poeira',10,['c06a48','ffab2e'],-100,130);c.op('e','pedra',7,-118,['#2a1a1d','#73352f','#ffab2e','#f57a18'],360,560,-22);c.op('e','bolha',3.4,0,['#fff6b4','#ff9718','#d9270e','#ffd342'],0)
-    c.sons=[['lava',420,340,.5],['lavaqueda',760,280,.55],['lava',900,300,.5],['lavaqueda',1086,200,.35],['fogo',1350,380,.7],['vento',72,420,.2]]
+    c.sons=[['lava',420,340,.5],['lavaqueda',760,280,.55],['lava',900,300,.5],['lavaqueda',1086,200,.35],['fogo',1350,380,.7],['fogo',1702,150,.3],['vento',72,420,.2]]
     return c
 CENAS=[dg_vorgath1,dg_vorgath2]

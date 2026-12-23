@@ -54,11 +54,14 @@ def pelos(o,m,p,seed,n,comp=(5,20),onde=None):
                 o[Y,X,:3]=p[max(1,min(len(p)-1,int(len(p)*.62*(1-j/c))+1))];o[Y,X,3]=255
                 if j<c*.35:o[Y,X+1,:3]=p[1];o[Y,X+1,3]=255
 # ---------- luz ----------
-def indexa(a,n):
-    """fecha a imagem em n cores, sem pontilhado: o arquivo encolhe e as manchas ficam limpas"""
-    m=a[...,3]>127;o=a.copy();o[...,3]=np.where(m,255,0)
+def indexa(a,n,peso=.5):
+    """fecha a imagem em n cores, sem pontilhado: o arquivo encolhe e as manchas ficam limpas. Cada cor vota pela raiz de quantas vezes
+       aparece: a madeira de um barril ou o vidro de um vitral não somem no meio da pedra"""
+    m=a[...,3]>127;o=np.zeros_like(a);o[...,3]=np.where(m,255,0)
     if not m.any():return o
-    px=a[m][:,:3];q=Image.fromarray(px[None],'RGB').quantize(n,method=Image.Quantize.MEDIANCUT,kmeans=2,dither=Image.Dither.NONE).convert('RGB');o[m,:3]=np.asarray(q)[0];o[~m]=0;return o
+    px=a[m][:,:3].astype(np.uint32);c,i,k=np.unique(px[:,0]<<16|px[:,1]<<8|px[:,2],return_inverse=True,return_counts=True);C=np.stack([c>>16,c>>8&255,c&255],1).astype(np.uint8)
+    if len(C)<=n:o[m,:3]=C[i];return o
+    r=np.repeat(C,np.maximum(1,(k**peso).astype(int)),0);q=Image.fromarray(r[None],'RGB').quantize(n,method=Image.Quantize.MEDIANCUT,kmeans=3,dither=Image.Dither.NONE);P=np.array(q.getpalette()[:n*3],np.uint8).reshape(-1,3);o[m,:3]=P[cKDTree(P.astype(float)*[.8,1.1,.7]).query(C.astype(float)*[.8,1.1,.7])[1]][i];return o
 def aquieta(a,lim=70,r=3):
     """no escuro o grão não aparece, mas pesa no arquivo: ali cada ponto vira o tom do meio da vizinhança"""
     C,i=np.unique(a[...,:3].reshape(-1,3),axis=0,return_inverse=True);i=i.reshape(a.shape[:2]);t=np.argsort(C.astype(int)@np.array([3,6,1]));k=np.empty(len(C),int);k[t]=np.arange(len(C));f=nd.median_filter(k[i],size=r,mode='nearest');z=(a[...,3]>0)&(a[...,:3].max(-1)<lim)&(nd.minimum_filter(a[...,3],r)>0);o=a.copy();o[z,:3]=C[t][f[z]];return o
@@ -275,11 +278,11 @@ def amplia(a,f,p,seed,detalhe=.16,pont=.20,suave=.7,contorno=True,ini=0,fim=1):
     i=nd.distance_transform_edt(~m,return_distances=False,return_indices=True);l=l[i[0],i[1]];g=nd.gaussian_filter(l,suave*.5);L=nd.zoom(g,(H/h,W/w),order=3,mode='nearest')[:H,:W];M=nd.zoom(nd.gaussian_filter(m.astype(float),suave),(H/h,W/w),order=3,mode='nearest')[:H,:W]+(fbm(W,H,5,5,seed+3,2)-.5)*.22>.5
     t=ini+(fim-ini)*L+(fbm(W,H,6,5,seed,2)-.5)*detalhe*1.6+(fbm(W,H,34,26,seed+1,2)-.5)*detalhe*1.4;k=np.clip(t*len(p)+(bay(H,W)-.5)*pont,0,len(p)-1).astype(int);k=limpa(k);o=vazio(W,H);o[M,:3]=p[k[M]];o[M,3]=255;return contorna(o,'%02x%02x%02x'%tuple(p[0])) if contorno else o
 # ---------- lugar do baú ----------
-def estrado(c,x,w,seed,topo,frente,cor_,y0=12,h=23,e=7,torto=1.4,inset=6):
+def estrado(c,x,w,seed,topo,frente,cor_,y0=12,h=23,e=7,torto=1.4,inset=6,acende_=1.18):
     """plataforma baixa vista um pouco de cima, no chão: o jogo põe o pé do baú em y=30, no meio do tampo. topo(largura,altura) e
        frente(largura,altura) devolvem a textura; cor_ é o contorno"""
-    W=w+10;H=h+e+3;yy,xx=np.mgrid[0:H,0:W].astype(float);u=np.abs(xx-(W-1)/2);tp=quebra((u<w/2-inset*(1-yy/h))&(yy<h)&(yy>=1),seed,torto,8)&(yy<h);fr=(yy>=h)&(yy<h+e-(ruido(W,2,7,2,seed+1)[0]>.62)*1)&(u<w/2-.5+(ruido(2,H,2,3,seed+2)[:,:1]-.5)*2);o=vazio(W,H);t=topo(W,H);f=frente(W,H);o[tp]=t[tp];o[fr]=f[fr]
-    b=tp&(yy>=h-1);o[b,:3]=np.minimum(255,o[b,:3]*1.32+14).astype(np.uint8);b=fr&(yy<h+1);o[b,:3]=(o[b,:3]*.66).astype(np.uint8);X=x-W//2+MARGEM;Y=y0+BARRA;sombra(c.terra,x+MARGEM,Y+h+e,w*.56,5,.5);cola(c.terra,contorna(o,cor_),X-1,Y-1)
+    W=w+16;H=h+e+8;yy,xx=np.mgrid[0:H,0:W].astype(float);u=np.abs(xx-(W-1)/2);tp=quebra((u<w/2-inset*(1-yy/h))&(yy<h+1)&(yy>=1),seed,torto,9)&(yy<h+3);fim=np.where(tp.any(0),H-1-tp[::-1].argmax(0),-1);d=yy-fim[None];fr=(fim[None]>=0)&(d>0)&(d<=e-(ruido(W,2,7,2,seed+1)[0]>.62)*1);o=vazio(W,H);t=topo(W,H);f=frente(W,H);o[tp]=t[tp];o[fr]=f[fr]
+    b=tp&(d>-1);o[b,:3]=np.minimum(255,o[b,:3]*acende_+10).astype(np.uint8);b=fr&(d<=1);o[b,:3]=(o[b,:3]*.62).astype(np.uint8);X=x-W//2+MARGEM;Y=y0+BARRA;sombra(c.terra,x+MARGEM,Y+h+e,w*.56,5,.5);cola(c.terra,contorna(o,cor_),X-1,Y-1)
 # ---------- pontas do trecho ----------
 def encosta(c,lado,seed,pinta,P=((-150,-120),(-104,-84),(-70,-36),(-44,2),(-30,24),(-40,66),(-26,108),(-46,150),(-38,186),(-62,230),(-150,230)),frente=None,pe=None):
     """fecha a faixa depois da última casa: a parede do fundo dobra e vem até a frente. pinta(mascara, semente) devolve a pedra.
@@ -378,7 +381,7 @@ class Dg(Palco):
             if s.leito:pedras_do_rio(s,s.rio,*s.leito)
         # o que só aparece com o celular em pé (alto da parede e corte da terra) escurece e perde o grão: é mais da metade do peso
         ch=indexa(s.banha(s.terra,-MARGEM,-BARRA,**k),piso);y=BARRA+172;ch=aquieta(ch,82);ch[y:]=indexa(aquieta(ch[y:],256,5),14);s.fixo('chao',ch,-MARGEM,-BARRA)
-        p=s.banha(s.plano,-MARGEM,-HOR,**k);cola(p,s.vivo,0,0);y=HOR-122;f=np.clip((y-np.arange(y))/120.,0,1)[:,None]+(bay(y,LARG)-.5)*.12;f=1-np.floor(np.clip(f,0,1)*9)/9*.62;p[:y,:,:3]=(p[:y,:,:3]*f[...,None]).astype(np.uint8);p=aquieta(indexa(p,cores),82);p[:y]=aquieta(indexa(p[:y],26),256,5);s.plano=p;s.fixo('plano',p,-MARGEM,-HOR)
+        p=s.banha(s.plano,-MARGEM,-HOR,**k);y=HOR-122;f=np.clip((y-np.arange(y))/120.,0,1)[:,None]+(bay(y,LARG)-.5)*.12;f=1-np.floor(np.clip(f,0,1)*9)/9*.62;p[:y,:,:3]=(p[:y,:,:3]*f[...,None]).astype(np.uint8);p=aquieta(indexa(p,cores),82);p[:y]=aquieta(indexa(p[:y],26),256,5);v=indexa(s.vivo,48);v[:y]=escuro(v[:y],.7);cola(p,v,0,0);s.plano=p;s.fixo('plano',p,-MARGEM,-HOR)
 def peca_crua(k):
     """peça do atlas sem aparar a sobra, para quadros de animação que precisam do mesmo tamanho"""
     a,K=atlas();x,y,w,h=K[k][:4];d=K[k][4] if len(K[k])>4 else 1;o=a[y:y+h*d,x:x+w*d].copy();o[...,3]=np.where(o[...,3]>140,255,0);return o
