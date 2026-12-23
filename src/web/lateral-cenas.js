@@ -32,7 +32,7 @@ const LateralCenas=(()=>{
  // Por cima dos personagens.
  api.frente=(c,k,...v)=>{if(CENAS[k]?.pronta)api.lista(c,K[k],K[k].D.g,...v)}
  // Miniatura para o mapa: só o que está preso na faixa.
- api.mini=(c,k,x0,yh)=>{const C=CENAS[k],s=K[k];if(!C?.pronta){api.carrega(k);return false}c.save();c.beginPath();c.rect(x0,yh-110,2048,280);c.clip();c.fillStyle=C.fundo;c.fillRect(x0,yh-110,2048,110)
+ api.mini=(c,k,x0,yh)=>{const C=CENAS[k],s=K[k];if(!C?.pronta){api.carrega(k);return false}c.save();c.beginPath();c.rect(x0,yh-110,2048,280);c.clip();c.fillStyle=C.fundo;c.fillRect(x0,yh-110,2048,150)
   const V={...vista([],x0,yh,x0,yh-110,2048,280,s.usada||1),fixo:1};for(const o of s.D.f)if('iab'.includes(o[0])||'pfq'.includes(o[0])&&o[o[0]==='f'?2:1]===1)T[o[0]](c,s,o,V);c.restore();return true}
  return api
 })();

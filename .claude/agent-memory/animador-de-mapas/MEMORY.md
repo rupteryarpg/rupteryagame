@@ -14,3 +14,26 @@
 - Nerethis: 3,1% e 4,2%.
 
 ## Proposto (esperando aprovação)
+Tudo abaixo está na branch `visao-lateral/movimento` (22/12/2026), à espera da prévia. Nada disso foi aprovado ainda.
+
+### Como ficou cada mapa
+- Bosque: rio com corrente, cascata que nasce do lábio da pedra, copas e plantas ao vento, borboletas de dia e vagalumes à noite.
+- Nerethis: Estige ciano atrás de lombadas, barca que boia com a lanterna presa, quedas que vêm do teto, almas e fogo-fátuo.
+- Cursed: névoa em duas camadas, almas entre os túmulos, lago com a lua que treme, velas e braseiros acesos.
+- Altheon: ilhas que flutuam com quedas, fonte viva, estandartes, beira de ilha com lombadas e recortes por onde se vê o vazio.
+- Vorgath: rio e queda de lava com os quadros do Hades antigo, vulcão com veios que descem, brasas e fumaça.
+- Casa: lareira, lanternas do teto que balançam, luz das janelas, vapor do caldeirão e poeira.
+- Pontas dos trechos: passagem aberta com um marco pequeno (placa, cerca com dois pilares, colunas baixas, passarela, braseiros e costelas). Três vãos por trecho para as entradas de dungeon (`vida.vaos`).
+
+### O que funcionou
+- Rio nunca acaba em corte: a nossa margem sobe numa lombada e cobre a água. No fim do mapa a água dá a volta e fecha o caminho.
+- Cascata nasce do lábio da pedra (`labio`) ou do teto. No meio da rocha parece um retângulo colado. No celular em pé vê-se 250 px acima do horizonte: conferir sempre.
+- Névoa precisa de beira ondulada. Com beira reta ela vira o "retângulo translúcido" que o dono recusou.
+- Linha do horizonte reta demais incomoda: lombadas, pedra na crista e tufos quebram.
+- Movimento pequeno em muita coisa rende mais que muito movimento em poucas: capim, manchas de luz no chão, névoa e copa somam mais que as partículas.
+- Peça que balança sai do fundo antes: imagem fixa com a peça dentro deixa fantasma.
+
+### O que custou caro
+- `drawImage` de um canvas muito largo: 11 a 19 ms por quadro. Em pedaços de 512 px caiu para menos de 1 ms.
+- Poses de faixa comprida pesam pela altura: capim que acompanhava a margem do fim do mapa gastou 11 MB. Cortar a faixa onde não há capim.
+- Medir custo com a máquina ocupada engana. `ferramentas/movimento.py` mede o movimento; para o custo, repetir as mesmas fases e ficar com o menor tempo de cada uma.
