@@ -6,10 +6,8 @@
 #wf-book .wf-destination button small{font-size:10px}
 #wf-book #wf-go{font-weight:bold}
 #wf-open{color:#ffde8f;border-color:#b3954a}
-#wf-hunt-exit[hidden],.wf-special .wf-marker,.wf-special .atlas-label{display:none!important}
+#wf-hunt-exit[hidden]{display:none!important}
 #wf-hunt-exit{white-space:nowrap;color:#f8df9d}
-#atlasView.wf-special{aspect-ratio:4/3;max-height:69dvh;max-width:min(100%,92dvh);margin:auto}
-#atlasView.wf-special img{width:100%;height:100%;object-fit:fill;max-height:none}
 @media (max-height:540px),(max-width:770px){
  #wf-book .wf-destination{flex-basis:48px}
  #wf-book .wf-destination button[data-z]{padding:2px 3px}

@@ -18,6 +18,12 @@ for (const [andar, m] of mundo.entries()) {
   const z = zonas[m.key], chao = solido(m.key)
   assert(z && m.name && m.floor, 'Andar sem mapa: ' + m.key)
   assert.equal(chao.length, 64 * 48)
+  // Mapa grande (M): cada casa do chão vai para o quadro e volta a mesma.
+  const lugar = { key: m.key, base: andar * 64 }
+  for (const f of z.faixas) for (let y = f.y0; y < f.y0 + linhas; y++) for (let x = f.x0; x <= f.x1; x++) {
+    const [a, b] = noNavegador.Lateral.noQuadro(lugar, { x: x * 32 + 16, y: (lugar.base + y) * 32 + 16, gy: lugar.base + y })
+    assert.equal(noNavegador.Lateral.doQuadro(lugar, a, b).join(), [x, lugar.base + y].join(), 'Toque no mapa cai em outra casa: ' + m.key)
+  }
   const livre = (x, y) => chao[y * 64 + x] === '0'
   assert(livre(...z.chegada), m.key + ': chegada na parede')
   for (const q of z.passagens || []) for (let i = 0; i < linhas; i++) assert(livre(q.x, q.y0 + i) && livre(...q.para), m.key + ': passagem na parede')

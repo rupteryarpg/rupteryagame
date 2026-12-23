@@ -95,7 +95,7 @@ function pintarMapa(){
   if(!k){const el=document.createElement('div');el.className='rp-amigo';el.innerHTML='<canvas width="26" height="26"></canvas><span></span>';view.append(el);k={el,id:''};marcas.set(m.id,k)}
   if(k.id!==m.class_id){k.id=m.class_id;retrato(m.class_id,k.el.querySelector('canvas'));k.el.style.setProperty('--c',COR[m.class_id]||'#c3a16d')}
   k.el.querySelector('span').textContent=(m.leader?'★ ':'')+m.nick;k.el.classList.toggle('off',!m.online);
-  k.el.style.left=(m.x/2048*100)+'%';k.el.style.top=((m.y-z.base*32)/1536*100)+'%'
+  const [a,b]=Lateral.noQuadro(z,m);k.el.style.left=a*100+'%';k.el.style.top=b*100+'%'
  }
  for(const [id,k] of marcas)if(!fica.has(id)){k.el.remove();marcas.delete(id)}
 }

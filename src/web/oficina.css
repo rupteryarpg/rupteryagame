@@ -20,7 +20,7 @@
 html body :is(#vt,#ol-guide){background:#060716c7}
 html body #rp-mercado::backdrop,html body #kt-encanto::backdrop{background:#060716c7}
 html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto),
-html body #rp-lobby .rp-lobby-window,html body #kt .rw-window,html body :is(#sl-room,.gd-win),html body.rp-moba :is(.rp-player,.coins) {
+html body #rp-lobby .rp-lobby-window,html body #kt .rw-window,html body :is(#sl-room,.gd-win),html body #mapOverlay .world-card,html body.rp-moba :is(.rp-player,.coins) {
  background:var(--of-chapa);background-color:var(--of-noite);background-clip:padding-box;
  color:var(--of-papel);box-shadow:0 0 0 2px #0c0710,0 6px #070613a6,0 12px 24px #0009
 }
@@ -28,7 +28,7 @@ html body #vt>section,html body #rp-mercado {width:min(684px,96vw);max-height:94
 html body #vt>section{display:flex;flex-direction:column}
 html body #vt:not([data-merchant^=w_])>section{width:min(520px,96vw)}
 html body :is(#vt,#ol-guide) section>header,html body :is(#rp-mercado,#kt-encanto)>header,
-html body #rp-lobby .rp-lobby-head,html body #kt .rw-window>.rw-bar,html body :is(#sl-room,.gd-win)>header,html body #sl-room>footer {
+html body #rp-lobby .rp-lobby-head,html body #kt .rw-window>.rw-bar,html body :is(#sl-room,.gd-win)>header,html body #sl-room>footer,html body #mapOverlay .world-head {
  position:relative;background:var(--of-placa);border:0;border-bottom:2px solid #a57b4f;box-shadow:var(--of-costura)
 }
 html body #vt section>header,html body #rp-mercado>header,html body #ol-guide section>header{
@@ -71,7 +71,7 @@ html body #ra-button:where(.ra-home),html body #rp-lobby :is(#rp-lobby-back,#rp-
 html body #kt :is(#kt-catalog,#kt-gear,#kt-bag) button:where([data-tab],.kt-family,.kt-actions button,.rw-buttons button,.rw-acts button,.rw-strip button),
 html body #kt .rw-window :is(.rw-min,.rw-x,.rw-tools button,.rw-scale button),
 html body #gate-access .gate-controls button,
-html body :is(#sl-room,.gd-win) button,html body.rp-moba .coins>button,html body.rp-moba .coins>#rp-inv-toggle {
+html body :is(#sl-room,.gd-win) button,html body #mapOverlay #closeMap,html body.rp-moba .coins>button,html body.rp-moba .coins>#rp-inv-toggle {
  --luz:#c58548;--meio:#915326;--base:#633217;--pe:#35190e;--letra:#fff0c7;--let-sombra:#221006;--moldura:var(--of-tecla);
  min-height:38px;padding:5px 12px 7px;
  font:400 21px/1 var(--of-tipo);letter-spacing:.35px;
@@ -353,6 +353,14 @@ html body .shell>header.top :is(button.small,#rp-move-settings):hover{filter:bri
 html body .shell>header.top :is(button.small,#rp-move-settings):active{filter:brightness(.88)}
 
 /* Crônicas de Elarion e HUD: acabamento, sem mudar as regras ou os controles. */
+/* Mapa grande (M): a mesma madeira das outras janelas. */
+html body #mapOverlay{background:#060716c7}
+html body #mapOverlay .world-card{box-sizing:border-box;border:12px solid transparent;border-image:var(--of-rim) 16/22px round;border-radius:0}
+html body #mapOverlay .world-head{padding:8px 12px}
+html body #mapOverlay .world-head h2{font:30px/1 Jersey,monospace;margin:0;color:var(--of-ouro);text-shadow:0 2px #0b0913}
+html body #mapOverlay .world-legend{font:17px/1.2 Jersey,monospace;color:var(--of-nevoa);margin:7px 2px}
+html body #mapOverlay .atlas-view{border:2px solid #0b0b12;outline:2px solid #725638;border-radius:0;margin:2px}
+html body #mapOverlay #closeMap{font:19px/1.1 Jersey,monospace;padding:6px 12px 8px}
 html body :is(#sl-room,.gd-win){box-sizing:border-box;max-width:96vw;max-height:94dvh;border:12px solid transparent;border-image:var(--of-rim) 16/22px round;border-radius:0;scrollbar-width:thin;scrollbar-color:#b48b56 #180f0b}
 html body #sl-room{width:min(820px,96vw)}
 html body .gd-win{width:min(680px,96vw)}

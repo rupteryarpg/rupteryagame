@@ -109,13 +109,21 @@ const Lateral=(()=>{
  // Por cima dos personagens: o primeiro plano da cena.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{const f=api.faixa(z,foco),x0=origem(f);c.save();c.imageSmoothingEnabled=false
   naCena(c,f,x0,cx,vw,x=>LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,x,cy,vw,vh,worldTime));c.restore()}
- // Miniatura para o mapa (toque no mapa para caminhar): a faixa inteira, sem a câmera. Devolve false enquanto a arte não chegou.
- api.mini=(c,z,foco,t)=>{
-  let ok=true
-  c.save();c.translate(0,-z.base*T);c.fillStyle='#131116';c.fillRect(0,z.base*T,2048,1536)
-  for(const f of de(z).faixas){const x0=origem(f),yh=(z.base+f.y0)*T
-   c.save();c.beginPath();c.rect(x0,yh-110,f.cena==='casa'?(f.x1+1)*T-x0:2048,280);c.clip();ok=LateralCenas.mini(c,f.cena,x0,yh)&&ok;c.restore()} // a arte da casa passa das 16 colunas
-  c.restore();return ok}
+ // Mapa grande (M): as faixas uma embaixo da outra, sem vazio entre elas. `quadro` dá o tamanho em px; `noQuadro` leva um ponto do mundo para lá
+ // (de 0 a 1) e `doQuadro` devolve a casa tocada. `mini` pinta o cenário e devolve false enquanto falta arte de alguma faixa.
+ const CEU=110,ALTO=280,VAO=28
+ api.quadro=z=>{const F=de(z).faixas,f=F[0];return {w:f.cena==='casa'?(f.x1-f.x0+1)*T:2048,h:F.length*(ALTO+VAO)-VAO}}
+ api.noQuadro=(z,o)=>{const q=api.quadro(z),f=api.faixa(z,o);return [(o.x-origem(f))/q.w,(de(z).faixas.indexOf(f)*(ALTO+VAO)+CEU+o.y-(z.base+f.y0)*T)/q.h]}
+ api.doQuadro=(z,a,b)=>{const q=api.quadro(z),F=de(z).faixas,y=b*q.h,n=max(0,min(F.length-1,floor(y/(ALTO+VAO)))),f=F[n]
+  return [max(f.x0,min(f.x1,floor((a*q.w+origem(f))/T))),z.base+f.y0+max(0,min(LINHAS-1,floor((y-n*(ALTO+VAO)-CEU)/T)))]}
+ api.mini=(c,z)=>{const q=api.quadro(z);let ok=true;c.fillStyle='#131116';c.fillRect(0,0,q.w,q.h)
+  for(const [n,f] of de(z).faixas.entries()){c.save();c.translate(0,n*(ALTO+VAO)+CEU);c.beginPath();c.rect(0,-CEU,q.w,ALTO);c.clip()
+   if(f.espelho){c.translate(2048,0);c.scale(-1,1)}
+   const tem=LateralCenas.mini(c,f.cena,0,0);ok=tem&&ok
+   // A casa vai inteira, com a paisagem da janela e os moradores.
+   if(tem&&f.cena==='casa'){LateralCenas.fundo(c,'casa',0,0,0,-CEU,q.w,ALTO,worldTime);c.translate(-origem(f),-(z.base+f.y0)*T);casa(c,z,f,origem(f),(z.base+f.y0)*T-CEU,q.w,ALTO,worldTime)}
+   c.restore()}
+  return ok}
  api.nome=(z,o)=>api.faixa(z,o).nome
  // Só para conferir arte pelo console: Lateral.trocaCena('cursed1') mostra essa cena no lugar da faixa n do mapa.
  api.trocaCena=(k,n=0,mapa='hades')=>{if(!LateralCenas.CENAS[k])return Object.keys(LateralCenas.CENAS);ZONAS[mapa].faixas[n].cena=k;return LateralCenas.carrega(k)}

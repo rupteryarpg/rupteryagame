@@ -437,7 +437,7 @@ cmp dist/completo.html /tmp/rupterya-publicado.html
 - [oficina.css](oficina.css) fecha a lista de estilos de `index.html`. Aplica o acabamento de carvalho, os títulos Jacquard e os controles em Jersey no acesso, na seleção de personagem, na barra superior, no catálogo, nos equipamentos, nas lojas, no Mercado e na Casa de Caça. As abas do catálogo acompanham o tamanho da janela.
 - Em [game.js](game.js), `balcao` usa os quadros de repouso de cada vendedor e o interior da própria loja. O vendedor segue o controle de animações de itens e lojas. `mostrarPrecos` mantém a unidade e o lote na mesma linha de produto. As compras continuam usando as ações do servidor.
 - `coinText(el,texto)` em `game.js` (também `window.rkCoin`) troca a palavra "ouro" pela moeda desenhada e mantém a palavra para leitores de tela.
-- As placas do mapa (M) são de pedra: `signArt(texto,cor,tamanho)`.
+- Mapa grande (M): `atlasState` e `mapClick` em [game.js](game.js) mostram os trechos do lugar um embaixo do outro, com monstros, Ecos e a entrada de dungeon; na casa, a sala inteira com os moradores. A conta de ida e volta é `quadro`, `noQuadro` e `doQuadro` em [lateral.js](lateral.js); amigos ([party-ui.js](party-ui.js)) e o marcador do herói usam a mesma. Tocar num ponto caminha até lá. As placas são de pedra: `signArt(texto,cor,tamanho)`.
 - Segundo anel: `ring2Live=true` em `armory.js`; no servidor, `servidor/segundo-anel.sql` (aplicado em produção).
 
 ## Monge (`monk`)
@@ -482,7 +482,7 @@ Com a aba escondida o navegador para o `requestAnimationFrame`. `Fundo` (`window
 ### Acabamento das crônicas e da HUD
 - `oficina.css` também aplica o acabamento de carvalho, nogueira e bronze a `#sl-room` (chefes e Ecos), `.gd-win` (guilda, ranking e inspeção) e aos painéis `.rp-player`/`.coins` (personagem e caçada). As três primeiras posições do ranking ganham medalhões dourado, prateado e bronze; não muda a ordenação recebida do servidor. Mantém os sprites, raridades, atalhos, posição/escala da HUD e variante de toque.
 
-- No computador, o retrato com vida e mana fica no alto à esquerda. O alvo aparece no centro superior; à direita, o nome do lugar e o botão IR PARA CASA. No rodapé, XP, habilidades e poções formam uma fileira com duas pontas de ferro e bronze (`asa-hud.webp`). Em **Interface → Mover barras e habilidades**, ajuste cada bloco separadamente. Ao voltar ao modo de toque, as habilidades retomam o desenho radial, o XP volta ao retrato e o minimapa volta ao recorte retangular.
+- No computador, o retrato com vida e mana fica no alto à esquerda. O alvo aparece no centro superior; à direita, o nome do lugar e o botão IR PARA CASA. No rodapé, XP, habilidades e poções formam uma fileira com duas pontas de ferro e bronze (`asa-hud.webp`). Em **Interface → Mover barras e habilidades**, ajuste cada bloco separadamente. Ao voltar ao modo de toque, as habilidades retomam o desenho radial, o XP volta ao retrato.
 
 ### Animações de itens, lojas e tochas
 

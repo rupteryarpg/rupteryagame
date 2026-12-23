@@ -412,7 +412,7 @@ cv.addEventListener('contextmenu',e=>e.preventDefault());
 // O Sacerdote vem antes de tudo (andar, mirar, menu de outro jogador).
 cv.addEventListener('pointerdown',e=>{if(!ready||p.dead||e.button!==0)return;if(noSacerdote(eventXY(e))){e.stopImmediatePropagation();e.preventDefault();abrirBencao()}},true);
 cv.addEventListener('pointerdown',e=>{if(!ready||p.dead)return;let o=eventXY(e);let m=mobAt(o);if(e.button===2||m){if(m)pick(m,e.button===2||e.pointerType==='touch'||e.button===0);else if(e.button===2){let n=nearest(240);if(n)pick(n)}return}if(e.button===0){if(window.rpMoveMode==='wasd'&&e.pointerType!=='touch'&&!document.body.classList.contains('rp-touch'))return;if(emBriga!==target)target=null;auto=false;pendingDir=null;walkGoal=o;path=pathfind(p,o,0,true);clickMark={...(path[path.length-1]||center(p.gx,p.gy)),life:2.0}}});
-function updateMapMarker(){if(!p)return;const z=Frontier.huntAt(p);if(z){$('mapMarker').style.left=p.x/2048*100+'%';$('mapMarker').style.top=(p.y-z.base*32)/1536*100+'%'}}
+function updateMapMarker(){if(!p)return;const z=Frontier.huntAt(p);if(z){const [a,b]=Lateral.noQuadro(z,p),m=$('mapMarker').style;m.left=a*100+'%';m.top=b*100+'%'}}
 function toggleMap(open=!mapOpen){if(open)Frontier.atlasState(Frontier.huntAt(p));mapOpen=open;paused=open;$('mapOverlay').hidden=!open;keys={};pendingDir=null;updateMapMarker()}
 $('worldMap').onclick=()=>toggleMap();$('closeMap').onclick=()=>toggleMap(false);
 const moveKeys=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','numpad1','numpad2','numpad3','numpad4','numpad6','numpad7','numpad8','numpad9'];
@@ -683,22 +683,24 @@ canStep=function(o,x,y,dx,dy){
  return baseCan(o,x,y,dx,dy)
 };
 function atlasState(z){
- const atlas=$('atlasView'),title=document.querySelector('.world-head h2'),legend=document.querySelectorAll('.world-legend');
- atlas.classList.add('wf-special');
- title.textContent=z.name+' · '+z.floor;
- const mini=document.createElement('canvas');mini.width=1024;mini.height=768;
- const c=mini.getContext('2d');c.scale(.5,.5);Lateral.mini(c,z,p,worldTime);if(z.gvg)RPGvg.draw(c,z,true);
- const dg=window.RPDungeon?.marca(z);if(dg){const y=dg.y-z.base*32; // letreiro acima da faixa e um ponto roxo na porta
-  c.fillStyle='#c77dff';c.strokeStyle='#1c0f26';c.lineWidth=6;c.beginPath();c.arc(dg.x,y-18,17,0,2*Math.PI);c.fill();c.stroke();tag(c,clamp(dg.x,330,1718),y-140,dg.nome,'#e2b8ff',46)}
+ const title=document.querySelector('.world-head h2'),legend=document.querySelectorAll('.world-legend');
+ title.textContent=z.name===z.floor?z.name:z.name+' · '+z.floor;
+ const q=Lateral.quadro(z),e=z.id?.5:1,mini=document.createElement('canvas');mini.width=q.w*e;mini.height=q.h*e;$('mapOverlay').style.setProperty('--mapa',q.w/q.h);
+ const c=mini.getContext('2d'),em=o=>{const [a,b]=Lateral.noQuadro(z,o);return [a*q.w,b*q.h]};c.scale(e,e);
+ // Falta arte de algum trecho: pinta o que há e tenta de novo, com o mapa aberto.
+ if(!Lateral.mini(c,z))setTimeout(()=>{if(mapOpen&&huntAt(p)===z)atlasState(z)},400);
+ if(z.gvg){c.save();c.translate(...em({x:0,y:z.base*32}));RPGvg.draw(c,z,true);c.restore()}
+ const dg=window.RPDungeon?.marca(z);if(dg){const [x,y]=em(dg); // letreiro no céu do trecho e um ponto roxo na porta
+  c.fillStyle='#c77dff';c.strokeStyle='#1c0f26';c.lineWidth=6;c.beginPath();c.arc(x,y-18,17,0,2*Math.PI);c.fill();c.stroke();tag(c,clamp(x,330,1718),y-80,dg.nome,'#e2b8ff',46)}
  if(z.id)for(const m of monsters)if(!m.dead){
-  c.fillStyle=m.cfg.boss?'#ffd765':'#fa785b';c.strokeStyle='#2b1823';c.lineWidth=3;c.beginPath();c.arc(m.x,m.y-z.base*32,m.cfg.boss?10:6,0,2*Math.PI);c.fill();c.stroke()
+  c.fillStyle=m.cfg.boss?'#ffd765':'#fa785b';c.strokeStyle='#2b1823';c.lineWidth=3;c.beginPath();c.arc(...em(m),m.cfg.boss?10:6,0,2*Math.PI);c.fill();c.stroke()
  }
  $('atlasImage').src=mini.toDataURL();$('atlasImage').alt=z.name;
  legend[0].textContent=z.area+' · Toque no terreno para caminhar.';
- if(legend[1])legend[1].textContent=!z.id?'Fale com o mestre da Casa de Caça para viajar.':z.gvg?'':z.room?'Dourado · Chefe da sala':'Vermelho · Monstros     Dourado · Ecos'
+ if(legend[1])legend[1].textContent=!z.id?'Fale com o mestre da Casa de Caça para viajar.':z.gvg?'':z.room?'Dourado: chefe da sala':'Vermelho: monstros · Dourado: Ecos'
 }
 function mapClick(e,z){
- const b=$('atlasView').getBoundingClientRect(),x=clamp(Math.floor((e.clientX-b.left)/b.width*64),0,63),y=clamp(Math.floor((e.clientY-b.top)/b.height*48),0,47)+z.base;
+ const b=$('atlasImage').getBoundingClientRect(),[x,y]=Lateral.doQuadro(z,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);
  toggleMap(false);
  if(!z.id&&interact(center(x,y)))return;
  if(!walkable(x,y)){notify('Ponto bloqueado');return}
