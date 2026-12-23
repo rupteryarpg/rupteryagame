@@ -140,7 +140,7 @@ Object.assign(data.mobs,{
    for(const id of r.itens){
      const i=Armory.book.get(id);if(!i)continue;
      log('Loot · '+i.name,'good');Brilho.show(i);
-     if(i.joia)float(at.x,at.y-72,'◆ '+i.name,RPJoias.C.tipos[i.joia.tipo].cor);else if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077');else if(!i.slot&&!i.source&&i.rank>=3){float(at.x,at.y-72,'★ '+i.name,'#ffd765');log('Espólio raro: '+i.name,'good')}
+     if(i.joia)float(at.x,at.y-72,'◆ '+i.name,(RPJoias.C.cores?.[i.joia.tipo]||RPJoias.C.tipos[i.joia.tipo]||{}).cor);else if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077');else if(!i.slot&&!i.source&&i.rank>=3){float(at.x,at.y-72,'★ '+i.name,'#ffd765');log('Espólio raro: '+i.name,'good')}
    }
    for(const id of r.perdidos){
      const i=Armory.book.get(id);if(!i)continue;

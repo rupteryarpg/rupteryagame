@@ -74,7 +74,7 @@ begin
   perform montagem.vagas(ref,true);
   perform montagem.vagas_antigas();
   perform montagem.rodar('catalogo.sql',ref);   -- as migrações antigas regravam dados; o catálogo é a palavra final
-  foreach f in array array['combate-v2','afixos','catalogo-forja-afixos','dev-item','relatos','visao-lateral','visao-lateral-hunts','dev-teste','oficios'] loop perform montagem.rodar(f||'.sql',ref); end loop;
+  foreach f in array array['combate-v2','afixos','catalogo-forja-afixos','dev-item','relatos','visao-lateral','visao-lateral-hunts','dungeon','dev-teste','oficios'] loop perform montagem.rodar(f||'.sql',ref); end loop;
   perform montagem.rodar('trancar.sql',ref);
   return 'montado em '||ref;
 end $$;

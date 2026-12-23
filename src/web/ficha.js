@@ -1,0 +1,114 @@
+// Ficha do item: o que a peça dá, em linhas com ícone e cor, no lugar da frase corrida. Serve à dica do mouse (fichaDica),
+// ao painel do toque (fichaSecoes) e às listas (fichaChips). Entra dentro de armory.js e usa as tabelas dele.
+// Os ícones são uma fila de 16 px em arte/entrada/atributos.webp, na ordem de IC (gerada por arte/ui/atributos.py).
+const IC=['atk','def','mdef','hp','mp','crit','haste','move','capacity','cura','roubo','fisico','fire','ice','holy','dark','poison','nature','magic','physical','afixo','encaixe','estrela','conjunto','peso','ouro','nivel'];
+const CORES_ATRIB={atk:'#ffb36b',def:'#a9cdf2',mdef:'#c3a4ff',hp:'#ff8a90',mp:'#74bcff',crit:'#ffa65c',haste:'#74ead6',move:'#b9e87e',capacity:'#e6be8c',cura:'#86eba4',roubo:'#ff7d95',fisico:'#f2ead8'};
+const NOMES_ATRIB={...statNames,roubo:'Roubo de vida',fisico:'Dano físico'};
+const ATRIB_PCT=new Set(['crit','haste','move','roubo','fisico']),CORPO_ITEM=['atk','def','mdef'],ORDEM_ATRIB=[...CORPO_ITEM,'hp','mp','crit','haste','roubo','fisico','cura','move','capacity'];
+const icAtrib=(k,cls='')=>{const e=el('i','fi-ic'+(cls?' '+cls:''));e.setAttribute('aria-hidden','true');e.style.setProperty('--n',Math.max(0,IC.indexOf(k)));return e};
+const casas=n=>Math.round(n*100)/100;
+// Uma linha por atributo, sem repetir: a parte dos afixos sai separada (g:'afixo') e o resto é o que a peça tem de fábrica.
+function linhasItem(i){
+ const e=stars.effective(i),t=e.stats||{},f=e.afixosFracao||1,A=e.afixos||{},C=window.RPCombate,L=[];
+ const nomeEl=k=>((C?C.nome(k):rupteryaRPG.labels[k])||k),danoDe=k=>{const n=nomeEl(k).toLowerCase();return 'Dano '+(['fogo','gelo','veneno','natureza'].includes(n)?'de ':'')+n},cor=k=>C?C.cor(k):'#f2ead8',ic=k=>IC.includes(k)?k:'physical';
+ const poe=(g,k,v,nome,un,c)=>{v=casas(v);if(v)L.push({g,ic:ic(k),cor:c||CORES_ATRIB[k]||cor(k),nome,v,un,txt:(g==='corpo'?v<0?'−':'':v>0?'+':'−')+fmt(Math.abs(v))+un})};
+ const numero=(g,k,v)=>poe(g,k,v,NOMES_ATRIB[k],ATRIB_PCT.has(k)?'%':'');
+ const dano=(g,o)=>{for(const [k,v] of Object.entries(o||{}))poe(g,k,v,danoDe(k),'')};
+ const guarda=(g,o)=>{for(const [k,v] of Object.entries(o||{}))poe(g,k,v,g==='afixo'?'Resist. '+nomeEl(k).toLowerCase():nomeEl(k),'%')};
+ const menos=(o,a)=>Object.fromEntries(Object.entries(o||{}).map(([k,v])=>[k,v-(a?.[k]||0)*f]));
+ for(const k of ORDEM_ATRIB)if(t[k])numero(CORPO_ITEM.includes(k)?'corpo':'atrib',k,t[k]-(typeof A[k]==='number'?A[k]*f:0));
+ dano('dano',menos(t.bonus,A.bonus));
+ for(const [k,v] of Object.entries(t.elements||{}))poe('dano',k,v,'Golpe vira '+nomeEl(k).toLowerCase(),'%');
+ guarda('resist',menos(t.resist,A.resist));
+ for(const [k,v] of Object.entries(A))if(k==='resist')guarda('afixo',Object.fromEntries(Object.entries(v).map(([a,n])=>[a,n*f])));else if(k==='bonus')dano('afixo',Object.fromEntries(Object.entries(v).map(([a,n])=>[a,n*f])));else numero('afixo',k,v*f);
+ return L
+}
+const linhaAtrib=(l,cls='fi-l')=>{const d=el('div',cls+(l.v<0?' fi-ruim':''));d.style.setProperty('--c',l.cor);d.append(icAtrib(l.ic),el('span','',l.nome),el('b','',l.txt));return d};
+const tituloFicha=(txt,ic)=>{const h=el('div','fi-tit');if(ic)h.append(icAtrib(ic));h.append(el('span','',txt));return h};
+// Seções da peça: atributo principal em destaque, atributos, dano, proteções, afixos e encaixes.
+function fichaSecoes(i){
+ const box=el('div','fi-secoes'),L=linhasItem(i),de=g=>L.filter(l=>l.g===g),e=stars.effective(i),C=window.RPCombate;
+ const corpo=de('corpo');
+ if(corpo.length){
+  const c=el('div','fi-corpo');
+  for(const l of corpo){const d=el('div','fi-peca');d.style.setProperty('--c',l.cor);const t=el('div','');t.append(el('b','',l.txt),el('small','',l.nome));d.append(icAtrib(l.ic,'g'),t);c.append(d)}
+  if(e.stats?.kind&&corpo.some(l=>l.ic==='atk')){const k=e.stats.kind,d=el('div','fi-peca fi-tipo');d.style.setProperty('--c',C?.cor(k)||'#f2ead8');const t=el('div','');t.append(el('b','',C?.nome(k)||k),el('small','','Tipo do golpe'));d.append(icAtrib(IC.includes(k)?k:'physical','g'),t);c.append(d)}
+  box.append(c)
+ }
+ const atrib=[...de('atrib'),...de('dano')];
+ if(atrib.length){const g=el('div','fi-grade');for(const l of atrib)g.append(linhaAtrib(l));box.append(g)}
+ const res=de('resist');
+ if(res.length){box.append(tituloFicha('Proteções'));const g=el('div','fi-chips');for(const l of res){const d=linhaAtrib(l,'fi-chip');d.title=(l.v<0?'Você toma mais dano de ':'Você toma menos dano de ')+l.nome.toLowerCase();g.append(d)}box.append(g)}
+ const af=de('afixo');
+ if(af.length){box.append(tituloFicha(e.afixosFracao?'Afixos do Eco (¼)':af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af)g.append(linhaAtrib(l));box.append(g)}
+ const jo=RPJoias.da(i);
+ if(jo?.s>0){
+  box.append(tituloFicha('Jóias '+(jo.p||[]).length+'/'+jo.s,'encaixe'));const g=el('div','fi-joias');
+  for(let n=0;n<jo.s;n++){const id=jo.p?.[n],j=id&&RPJoias.ler(id),d=el('div',j?'':'fi-livre');if(j){d.style.setProperty('--joia',j.t.cor||'#ffdb8a');d.append(el('i','fi-gema'),el('span','',RPJoias.nome(id).replace(/^Jóia /,'')),el('b','',RPJoias.efeito(j,RPJoias.lado(i.slot)||'defesa')))}else d.append(icAtrib('encaixe'),el('span','','Encaixe livre'));g.append(d)}
+  box.append(g)
+ }
+ const estrela=stars.info(i);
+ if(estrela){const d=el('div','fi-estrela');d.append(icAtrib('estrela'),el('span','',estrela.replace(/✦ /g,'')));box.append(d)}
+ return box
+}
+// Linha curta para listas: ícone e número; o nome completo fica no título de cada etiqueta.
+function fichaChips(i){
+ const L=linhasItem(i);if(!L.length)return el('div','kt-desc',statsLabel(i));
+ const g=el('div','kt-desc fi-chips fi-curta'),k=stars.effective(i).stats?.kind;g.setAttribute('aria-label',statsLabel(i));
+ for(const l of L){const d=el('div','fi-chip'+(l.g==='afixo'?' fi-af':'')+(l.v<0?' fi-ruim':''));d.style.setProperty('--c',l.cor);d.title=l.nome+' '+l.txt+(l.g==='afixo'?' · afixo':l.g==='resist'?' de proteção':'')+(l.ic==='atk'&&k&&window.RPCombate?' · '+RPCombate.nome(k):'');d.append(icAtrib(l.ic),el('b','',l.txt));g.append(d)}
+ return g
+}
+// O que muda na ficha do herói ao vestir a peça: Poder e, de cada atributo, só a diferença.
+function fichaTroca(s,i,slot){
+ const r=projetar(s,slot,i.id),box=el('div','fi-troca'),t=el('div','fi-poder'),atual=book.get(s.equipment[slot]);
+ t.append(el('span','',atual?'Se trocar':'Se equipar'),el('b',r.ganho>0?'fi-sobe':r.ganho<0?'fi-desce':'',(r.ganho>0?'▲ ':r.ganho<0?'▼ ':'= ')+(r.ganho?fmt(Math.abs(r.ganho))+' Poder':'mesmo Poder')));box.append(t);
+ const g=el('div','fi-chips');
+ const poe=(ic,nome,d,un)=>{if(!d)return;const c=el('div','fi-chip '+(d>0?'fi-sobe':'fi-desce'));c.title=nome;c.append(icAtrib(ic),el('b','',(d>0?'+':'−')+fmt(casas(Math.abs(d)))+un));g.append(c)};
+ for(const [k,nome] of Object.entries(statNames))poe(k,nome,(+r.depois[k]||0)-(+r.antes[k]||0),ATRIB_PCT.has(k)?'%':'');
+ for(const [k,un] of [['bonus',''],['resist','%']]){const de=s.stats[k]||{},para=k==='resist'?r.resistencias||{}:r.depois[k]||{};for(const a of new Set([...Object.keys(de),...Object.keys(para)]))poe(IC.includes(a)?a:'physical',(k==='bonus'?'Dano de ':'Proteção a ')+(window.RPCombate?RPCombate.nome(a).toLowerCase():a),(para[a]||0)-(de[a]||0),un)}
+ if(g.childNodes.length)box.append(g);
+ return box
+}
+function fichaTopo(i){
+ const rank=rankOf(i),top=el('div','fi-topo'),art=frame(i),t=el('div','fi-nome');art.classList.add('fi-arte');
+ t.append(el('b','',i.name));
+ const l=el('div','fi-sob');l.append(el('span','fi-rar',rarities[rank].name),el('span','',i.slot?(i.slot==='offhand'?offName(p.id):label[i.slot]||slots[i.slot]):i.joia?i.subtype:i.group));
+ if(i.hands===2)l.append(el('span','','2 mãos'));t.append(l);
+ if(i.slot&&!isBag(i)){const nv=i.level||i.minLevel||1,q=tags(i),d=el('div','fi-req');d.append(el('span',p&&nv>p.level?'fi-falta':'','Nível '+nv),el('span',p&&!q.common&&!q.allowed.includes(p.id)?'fi-falta':'',q.text));t.append(d)}
+ top.append(art,t);return top
+}
+// Poções e jóias: o efeito em destaque e, na jóia, onde encaixa e quanto custa.
+// Ícone de cada cor de jóia (joias.json → cores): o do elemento que ela dá na arma; a Prismática, velocidade.
+const IC_JOIA={fisico:'fisico',prisma:'haste',magico:'magic',fogo:'fire',gelo:'ice',sagrado:'holy',sombrio:'dark',veneno:'poison',natureza:'nature'};
+function fichaUso(i){
+ const box=el('div','fi-secoes'),v=i.values||{},j=i.joia&&RPJoias.ler(i.id);
+ const peca=(ic,cor,num,txt)=>{const c=el('div','fi-corpo fi-um'),d=el('div','fi-peca'),t=el('div','');d.style.setProperty('--c',cor);t.append(el('b','',num),el('small','',txt));d.append(icAtrib(ic,'g'),t);c.append(d);box.append(c)};
+ const linha=(ic,nome,val,cor)=>linhaAtrib({ic,nome,txt:val,cor,v:1});
+ if(j){
+  const [num,...resto]=RPJoias.efeito(j,'ataque').split(' '),k=IC.includes(IC_JOIA[j.tipo])?IC_JOIA[j.tipo]:'physical';
+  peca(k,j.t.cor||'#ffdb8a',num,resto.join(' '));
+  const g=el('div','fi-grade');g.append(linha('encaixe','Encaixa em','qualquer peça','#e8c079'),linha('def','Fora da arma',RPJoias.efeito(j,'defesa'),'#e8c079'),linha('ouro','Encaixar no Ferreiro',fmt(RPJoias.C.encaixar[j.tier-1]),'#ffe08a'));
+  if(j.tier<RPJoias.C.tiers.length)g.append(linha('nivel',RPJoias.C.fusao+' iguais viram','1 '+RPJoias.C.tiers[j.tier].toLowerCase(),'#ffc56b'));
+  box.append(g)
+ }else if(v.heal)peca('hp',CORES_ATRIB.hp,'+'+fmt(v.heal),'de vida ao beber');
+ else if(v.refill)peca('mp',CORES_ATRIB.mp,'+'+fmt(v.refill),'de mana ao beber');
+ else if(v.cure)peca('poison','#8ee04f','12 s','sem sofrer veneno');
+ else if(statsLabel(i))box.append(el('div','fi-texto',statsLabel(i)));
+ return box
+}
+// Dica do mouse. op: {hint, troca:slot onde a peça entraria, dela:true se já está vestida}
+function fichaDica(i,op={}){
+ const box=el('div','fi-dica'),rank=rankOf(i),s=raw();box.dataset.rank=rank;box.style.setProperty('--rc',rarities[rank]?.color||'#c2c7d1');
+ box.append(fichaTopo(i));
+ const sec=fichaSecoes(i);
+ if(sec.childNodes.length)box.append(sec);else{const u=fichaUso(i);if(u.childNodes.length)box.append(u)}
+ const conj=i.setId&&sets.find(z=>z.id===i.setId);
+ if(conj&&s){const veste=Object.values(s.equipment||{}).filter(id=>book.get(id)?.setId===i.setId).length,d=el('div','fi-conj');d.append(icAtrib('conjunto'),el('span','',conj.name),el('b','',veste+'/'+(conj.pieces?.length||5)));box.append(d)}
+ if(op.troca&&s)try{box.append(fichaTroca(s,i,op.troca))}catch(e){console.warn('Comparação',e)}
+ const pe=el('div','fi-pe');
+ if(i.sellGold){const v=el('span','');v.append(icAtrib('ouro'),fmt(i.sellGold));v.title='Valor de venda';pe.append(v)}
+ if(i.weight){const v=el('span','');v.append(icAtrib('peso'),fmt(i.weight));v.title='Peso';pe.append(v)}
+ if(op.hint)pe.append(el('small','',op.hint));
+ if(pe.childNodes.length)box.append(pe);
+ return box
+}

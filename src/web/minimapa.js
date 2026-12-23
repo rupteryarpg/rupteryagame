@@ -1,4 +1,4 @@
-// Minimapa: o mapa em volta do jogador e, em party, só os amigos. Monstros e outros jogadores não aparecem.
+// Minimapa: o mapa em volta do jogador, a entrada de dungeon aberta e, em party, só os amigos. Monstros e outros jogadores não aparecem.
 // A área inteira é pintada uma vez por mapa (a 1/4 do tamanho) e guardada; depois só se recorta a janela.
 // Clicar abre o mapa grande (M). O botão do canto esconde ou mostra, e a escolha fica salva.
 (()=>{
@@ -29,7 +29,7 @@ estado();
 
 const guardado=new Map();let pedido=null;
 const area=()=>{try{return typeof p!=='undefined'&&p&&ready?Frontier.huntAt(p):null}catch{return null}};
-const chave=z=>z.room?'sala-'+z.id+'-'+z.key:z.key;
+const chave=z=>z.room?'sala-'+z.id+'-'+z.key:z.tema?z.key+'-'+z.tema:z.key; // o andar da dungeon troca de tema a cada corrida
 // Pinta a área inteira uma vez, um instante depois da entrada, para não pesar na troca de mapa.
 function pinta(z){
  const k=chave(z);if(guardado.has(k)||pedido===k)return;pedido=k;
@@ -50,21 +50,20 @@ function desenha(){
  const ox=redondo?px-lw/2:clamp(px-lw/2,0,2048-lw),oy=redondo?py-lh/2:clamp(py-lh/2,0,1536-lh);
  g.imageSmoothingEnabled=false;g.fillStyle='#0d1512';g.fillRect(0,0,w,VH);
  if(m)g.drawImage(m,ox*GUARDA,oy*GUARDA,lw*GUARDA,lh*GUARDA,0,0,w,VH);
- // Amigos da party na mesma área. Quem está fora da janela fica preso na borda.
+ // Quem está fora da janela fica preso na borda (no minimapa redondo, no aro), na direção em que está.
+ const marca=(ax,ay,cor,longe,r=1)=>{let x=(ax-ox)*ZOOM,y=(ay-z.base*32-oy)*ZOOM,fora;
+  if(redondo){const c=VH/2,d=Math.max(1,Math.hypot(x-c,y-c)/(c-5));fora=d>1;x=c+(x-c)/d;y=c+(y-c)/d}
+  else{fora=x<3||y<3||x>VW-4||y>VH-4;x=clamp(x,3,VW-4);y=clamp(y,3,VH-4)}
+  ponto(Math.round(x),Math.round(y),fora?longe:cor,fora?r:2)};
+ // Amigos da party na mesma área.
  for(const a of window.RPWorld?.grupo?.()||[]){
   if(!a.online||!Number.isFinite(a.x)||!Number.isFinite(a.y))continue;
   let mesma=false;try{mesma=Frontier.huntAt({gy:Math.floor(a.y/32)})===z}catch{}
   if(!mesma)continue;
-  const x=(a.x-ox)*ZOOM,y=(a.y-z.base*32-oy)*ZOOM;
-  if(redondo){
-   // Mantém os aliados distantes no aro, na direção em que estão.
-   const c=VH/2,d=Math.max(1,Math.hypot(x-c,y-c)/(c-5));
-   ponto(Math.round(c+(x-c)/d),Math.round(c+(y-c)/d),d>1?'#9fd2ff':'#3f9dff',d>1?1:2);
-   continue
-  }
-  const fora=x<3||y<3||x>VW-4||y>VH-4;
-  ponto(Math.round(clamp(x,3,VW-4)),Math.round(clamp(y,3,VH-4)),fora?'#9fd2ff':'#3f9dff',fora?1:2)
+  marca(a.x,a.y,'#3f9dff','#9fd2ff')
  }
+ // Entrada de dungeon aberta neste mapa (ou o baú do Premier à espera), piscando.
+ const q=window.RPDungeon?.marca(z);if(q){const cor=worldTime%1<.5?'#c77dff':'#f3dcff';marca(q.x,q.y,cor,cor,2)}
  ponto(Math.round((px-ox)*ZOOM),Math.round((py-oy)*ZOOM),'#fff6d0',2)
 }
 setInterval(desenha,120);

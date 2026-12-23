@@ -20,7 +20,7 @@ const Lateral=(()=>{
   passagens:[{x:63,y0:8,para:[2,34]},{x:0,y0:32,para:[61,10]}],vagas:vagas.map(([k,x,y])=>({k:'rpg_'+k,x,y,count:1,radius:0,seconds:30}))})
  const ZONAS={
   // Casa do jogador: base inicial, zona segura. Os moradores ficam na linha do fundo, cada um com a própria mesa (já vem na arte deles).
-  inicial:{passo:1,chegada:[32,24],faixas:[{y0:21,x0:24,x1:39,cena:'casa',nome:'Casa'}],vagas:[],
+  inicial:{passo:1,chegada:[32,24],faixas:[{y0:21,x0:24,x1:39,cena:'casa',nome:'Casa',sons:[['fogo',82,280,.7]]}],vagas:[],
    moradores:[{id:'w_blacksmith',x:26},{id:'w_alchemist',x:30},{id:'w_enchanter',x:34},{id:'w_hunt',x:38,arte:'huge'}]},
   // Hunts: dois trechos cada, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para casa é pelo botão
   // IR PARA CASA. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
@@ -64,27 +64,41 @@ const Lateral=(()=>{
   const m=f.cena==='casa'?(document.body.classList.contains('rp-touch')?180:70):130,a=x0-m,b=x1-vw+m
   const x=a>b?(x0+x1-vw)/2:max(a,min(b,foco.x-vw/2))
   return {x,y,horizonte:yh}}
+ // O que vive na casa, com os desenhos das cenas (x contado da parede): atrás dos moradores lareira, lanternas e janelas; depois o vapor do
+ // caldeirão; por cima de tudo a poeira.
+ const LAR={im:{},S:[],D:{s:[[0,0,16,29,[0,29,1.6,2,0],[8,20,36,'#ffd06a']]]}},VIVE=[
+  [['h',[[139,-1,.4,'v'],[152,-1,.42,'v'],[146,-1,.62,'v',52]]],['p',1,0,[190,330,480].map(x=>[0,x-8,-65])],
+   ['l',[...[86,182,327,405,437,491,530,562].flatMap(x=>[[x,-18,22,'#ffdc78'],[x+5,17,26,'#e8a848',.42]]),[146,15,70,'#ff8a2a',.34],[403,12,20,'#6ee06a'],[259,-10,13,'#58c8ff']]]],
+  [['v',[[403,9,34,5,'#a8e89a',4,9,2]]]],
+  [['s','poeira',40,['#ffe9b0','#f0c878','#fff6d8'],-62,140]]]
+ const meio=f=>(f.x0+f.x1+1)*T/2-320,vive=(c,i,z,f,...v)=>LateralCenas.lista(c,LAR,VIVE[i],meio(f),(z.base+f.y0)*T,...v)
  function casa(c,z,f,cx,cy,vw,vh,t){
-  const Z=de(z),yh=(z.base+f.y0)*T,x0=(f.x0+f.x1+1)*T/2-320
-  c.fillStyle='#181820';c.fillRect(cx,cy,vw,vh)
-  c.drawImage(img.casaParede,x0,yh-96)
-  c.drawImage(img.casaChao,x0,yh)
+  const Z=de(z),yh=(z.base+f.y0)*T,x0=meio(f)
+  LAR.folha=img.casaLuz
+  LateralCenas.monta(0,'casa',c,cx,cy,vw,vh,t,(B,...q)=>{B.fillStyle='#181820';B.fillRect(...q);B.drawImage(img.casaParede,x0,yh-96);B.drawImage(img.casaChao,x0,yh);vive(B,0,z,f,...q,t)})
   for(const m of Z.moradores){const id=m.arte||m.id;if(!imgs[id]?.idle)continue
    sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t);RPArte.morador?.(c,id,m.x*T+16,yh+22,t,m.x*.37,!!m.flip)}
+  vive(c,1,z,f,cx,cy,vw,vh,t)
   // Nome de cada morador sobre a cabeça, como as placas das lojas.
   c.font='bold 10px monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410'
   for(const m of Z.moradores){const nome=MOB_TYPES[m.id]?.name;if(!nome)continue
    const x=m.x*T+16,y=yh-42;c.strokeText(nome,x,y);c.fillStyle='#f4db9d';c.fillText(nome,x,y)}
  }
+ // Faixa com `espelho` (andares pares da dungeon): o cenário é virado em torno do meio dela. `tinta` escurece o cenário, nunca os personagens.
+ const naCena=(c,f,x0,cx,vw,fn)=>{if(!f.espelho)return fn(cx);c.save();c.translate(2*x0+2048,0);c.scale(-1,1);fn(2*x0+2048-cx-vw);c.restore()}
  // Cenário da faixa onde o herói está. O contexto já vem deslocado pela câmera (coordenadas do mundo).
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{if(!api.ok)return
   const f=api.faixa(z,foco);c.save();c.imageSmoothingEnabled=false
   if(f.cena==='casa')casa(c,z,f,cx,cy,vw,vh,t)
-  else{LateralCenas.fundo(c,f.cena,f.x0*T,(z.base+f.y0)*T,cx,cy,vw,vh,t);for(const g of de(z).faixas)LateralCenas.carrega(g.cena)} // o trecho vizinho já fica pronto
+  else{const x0=f.x0*T,yh=(z.base+f.y0)*T;naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t,f.tinta))
+   for(const g of de(z).faixas)LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
+   window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)}
   c.restore()}
- // Por cima dos personagens: o primeiro plano da cena; na casa, uma penumbra na borda de baixo, para o chão não acabar seco.
+ // Por cima dos personagens: o primeiro plano da cena; na casa, a poeira e uma penumbra na borda de baixo, para o chão não acabar seco.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{if(!api.ok)return
-  const f=api.faixa(z,foco);if(f.cena!=='casa'){c.save();c.imageSmoothingEnabled=false;LateralCenas.frente(c,f.cena,f.x0*T,(z.base+f.y0)*T,cx,cy,vw,vh,worldTime);c.restore();return}
+  const f=api.faixa(z,foco),lar=f.cena==='casa',x0=f.x0*T;c.save();c.imageSmoothingEnabled=false
+  if(lar){c.beginPath();c.rect(meio(f)+64,cy,512,vh);c.clip();vive(c,2,z,f,cx,cy,vw,vh,worldTime)}else naCena(c,f,x0,cx,vw,x=>LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,x,cy,vw,vh,worldTime))
+  c.restore();if(!lar)return
   const g=c.createLinearGradient(0,cy+vh-36,0,cy+vh)
   g.addColorStop(0,'#18182000');g.addColorStop(1,'#181820cc')
   c.fillStyle=g;c.fillRect(cx,cy+vh-36,vw,36)}
@@ -93,7 +107,7 @@ const Lateral=(()=>{
   let ok=true
   c.save();c.translate(0,-z.base*T);c.fillStyle='#131116';c.fillRect(0,z.base*T,2048,1536)
   const Z=de(z);for(const f of Z.faixas){const yh=(z.base+f.y0)*T
-   if(f.cena==='casa'){const x0=(f.x0+f.x1+1)*T/2-320;c.drawImage(img.casaParede,x0,yh-96);c.drawImage(img.casaChao,x0,yh)}
+   if(f.cena==='casa'){const x0=meio(f);c.drawImage(img.casaParede,x0,yh-96);c.drawImage(img.casaChao,x0,yh)}
    else ok=LateralCenas.mini(c,f.cena,f.x0*T,yh)&&ok}
   c.restore();return ok}
  api.nome=(z,o)=>api.faixa(z,o).nome

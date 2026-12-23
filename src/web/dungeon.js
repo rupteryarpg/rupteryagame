@@ -1,0 +1,169 @@
+// Dungeons. Uma entrada abre num lugar sorteado de cada hunt (o servidor escolhe lugar e hora) e leva a um andar só do jogador, ou da
+// party dele. Quatro andares que descem em zigue-zague: Elite Branco, Azul, Vermelho e, no fundo, o Premier e um baú.
+// Regras em dungeon.json (o mesmo arquivo vai para o servidor: servidor/dungeon.sql). Aqui fica só o que se vê e se clica.
+//  · zonas 'dg0' a 'dg11': os andares 21 a 32 do mundo, vazios até alguém entrar (povoa)
+//  · desenha: a entrada no cenário, o baú e o que falta neles · tique: painel, botão e janela · servidor: o `dg` de cada sincronização
+const RPDungeon=window.RPDungeon=(()=>{
+ const G=/* @json dungeon.json */null,T=32,GRAU=['','Branco','Azul','Vermelho','Premier'],COR=['','#f3fbff','#56adff','#ff636c','#ffd24a']
+ const ARTE=typeof LATERAL_ENTRADAS==='object'?LATERAL_ENTRADAS:{},img={}
+ let entrada=null,corrida=null,pedindo=false,indo=null,aberto=null,saindo=0,avisada=''
+ const L=G.linhas,meio=n=>L[n]+2
+ // As passagens alternam de lado: o andar 1 acaba à direita, o 2 à esquerda, o 3 à direita.
+ const PASSAGENS=[{x:63,y0:L[0],para:[60,meio(1)]},{x:63,y0:L[1],para:[60,meio(0)]},{x:0,y0:L[1],para:[3,meio(2)]},{x:0,y0:L[2],para:[3,meio(1)]},{x:63,y0:L[2],para:[60,meio(3)]},{x:63,y0:L[3],para:[60,meio(2)]}]
+ for(let v=0;v<G.vagas;v++)Lateral.zonas['dg'+v]={passo:4,chegada:[3,meio(0)],vagas:[],passagens:PASSAGENS,faixas:L.map((y0,n)=>({y0,x0:0,x1:63,cena:'',nome:'Andar '+(n+1),espelho:n%2===1}))}
+ const niveis=Lateral.niveis
+ Lateral.niveis=l=>[...niveis(l),...Array.from({length:G.vagas},(_,v)=>Lateral.nivel({key:'dg'+v,name:'Dungeon',floor:'Dungeon',homes:[]}))]
+ const zona=i=>i>=G.area&&i<G.area+G.vagas?Frontier.special[i]:null
+ const aqui=()=>zona(Frontier.huntAt(p)?.id)
+ const andar=o=>{const z=zona(Frontier.huntAt(o)?.id);return z?L.indexOf(Lateral.faixa(z,o).y0):-1}
+ // Quantos elites restam por andar e se o Premier vive: quem conta é o servidor, que vê o andar inteiro.
+ const vivos=n=>corrida?.vivos?.[n]??0,premierCaiu=()=>corrida?.premier===false
+ const mm=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+ const erros={fechada:'A entrada já fechou.',longe:'Chegue mais perto da entrada.',longe_bau:'Chegue mais perto do baú.',ja_foi:'Este herói já explorou esta dungeon. Espere a próxima entrada abrir.',cheias:'Todas as dungeons estão ocupadas. Tente de novo em instantes.',offline:'Sem conexão com o servidor.',premier:'O Premier ainda guarda o baú.',vazio:'Você já abriu este baú.',fora:'A dungeon acabou.'}
+ // Cenas do tema: galeria nos três primeiros andares, covil no último. Cada andar é mais escuro e quente que o de cima.
+ const TINTA=[null,'#d8d0e6','#c9a8a4',null]
+ function cena(z,tema){const f=Lateral.zonas[z.key].faixas,C=LateralCenas.CENAS,g='dg_'+tema;f.forEach((a,n)=>{const k=g+(n===3?2:1);a.cena=C[k]?k:tema+(n===3?2:1);a.tinta=TINTA[n]});return f.map(a=>LateralCenas.carrega(a.cena))}
+ function povoa(v,mapa){
+  const z=Frontier.special[G.area+v],M=G.mapas[mapa]
+  z.name=M.nome;z.floor='Dungeon';z.level=String(M.nivel);z.tema=M.tema
+  z.spawns=G.lugares.map(([i,x,y])=>{const n=Math.floor(i/25),e=M.especies[n];return [G.indice+v*100+i,i===75?M.premier:e[i%25%e.length],x,y+z.base,n,86400]})
+  z.kinds=[...new Set(z.spawns.map(s=>s[1]))];cena(z,M.tema)
+  Lateral.zonas[z.key].faixas.forEach((f,n)=>{f.nome='Andar '+(n+1)+' · '+(n===3?'Covil do Premier':'Elite '+GRAU[n+1])})
+  Frontier.repovoar(z)
+  // O grau é fixo por andar: já aparece antes de o servidor confirmar cada um.
+  for(const m of Frontier.everyMob())if(m.cfg.zone===z.id)Elites.assign(m,grau(m.index))
+ }
+ const grau=i=>i%100===75?4:Math.min(3,1+Math.floor(i%100/25))
+ // Vai para a posição que o servidor já gravou. A sincronização seguinte só confirma.
+ function vai(x,y,nome){Frontier.travel([Math.floor(x/T),Math.floor(y/T)],nome,true)}
+ async function pede(acao){
+  if(pedindo)return null;pedindo=true
+  try{const r=await RPWorld.doing('dungeon',{acao});if(r.erro){notify(erros[r.erro]||'Não foi possível agora.');return null}return r}
+  catch(e){notify('Sem resposta do servidor. Tente de novo.');return null}
+  finally{pedindo=false}
+ }
+ async function entrar(){
+  fecha();const r=await pede('entrar');if(!r)return
+  const d=r.dungeon;corrida={...d,bau:false,premier:true,vivos:[8,8,8,4]};entrada=null;povoa(d.v,d.mapa);vai(d.x,d.y,G.mapas[d.mapa].nome)
+  log('Você desceu para '+G.mapas[d.mapa].nome+'. Todos aqui são elite.','bad')
+ }
+ async function sair(){
+  if(casaFaltaDg())return
+  const r=await pede('sair');if(!r)return
+  corrida=null;saindo=worldTime+3;vai(r.x,r.y,Frontier.huntAt({gy:Math.floor(r.y/T)})?.name||'Casa')
+ }
+ const casaFaltaDg=()=>{const s=p?.atacadoEm==null?0:Math.max(0,Math.ceil(p.atacadoEm+20-worldTime));if(s)notify('Fique '+s+' s sem receber ataque para sair');return s}
+ async function bau(){
+  const r=await pede('bau');if(!r)return
+  if(corrida)corrida.bau=true
+  const b=r.bau,nomes=(b.itens||[]).map(id=>rupteryaRPG.items.find(i=>i.id===id)?.name||RPJoias.nome(id))
+  float(lugarBau().x,lugarBau().y-34,'+'+b.ouro+' ouro','#ffe398');window.RPSom?.fx?.('ouro',.9)
+  notify('Baú do Premier: '+[...nomes,b.ouro.toLocaleString('pt-BR')+' de ouro','20 de Poeira Estelar'].join(', '))
+  log('Baú do Premier: '+[...nomes,b.ouro.toLocaleString('pt-BR')+' de ouro','20 de Poeira Estelar'].join(', '),'good')
+  if(b.perdidos?.length)log('Mochila cheia: '+b.perdidos.length+' item(ns) do baú ficaram para trás','bad')
+  window.rupteryaRPG.received?.({...b,criatura:M()?.premier},p)
+ }
+ const M=()=>corrida?G.mapas[corrida.mapa]:null
+ // ---------- sincronização ----------
+ function servidor(r){
+  const z=Frontier.huntAt(p),dg=r.dg
+  if(zona(z?.id)){
+   entrada=null
+   if(dg?.fora){if(!saindo||worldTime>saindo){saindo=worldTime+5;notify('A dungeon acabou.');corrida=null;pede('sair').then(q=>q&&vai(q.x,q.y,'Casa'))}return}
+   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa)}else Object.assign(corrida,dg)}
+   return
+  }
+  corrida=null;const M=G.mapas[z?.id]
+  if(!M||!dg||!('j' in dg)){entrada=null;return}
+  if(!entrada||entrada.j!==dg.j||entrada.mapa!==z.id){
+   entrada={...dg,mapa:z.id,M}
+   const k=z.id+'/'+dg.j
+   if(!dg.foi&&avisada!==k){avisada=k;const f=Lateral.zonas[z.key].faixas[dg.f-1];notify('Uma dungeon se abriu em '+f.nome+': '+M.nome);log('Dungeon aberta em '+f.nome+': '+M.nome+' (nível '+M.nivel+' ou mais)','good')}
+  }else Object.assign(entrada,dg)
+ }
+ // ---------- desenho ----------
+ function imagem(k){const a=ARTE[k];if(!a)return null;if(!img[k]){img[k]=new Image();img[k].src=a.src}return img[k].complete&&img[k].naturalWidth?img[k]:null}
+ const xEntrada=()=>entrada.x*T+16
+ function brilho(c,x,y,r,cor,t){const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,cor);g.addColorStop(1,'transparent');c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.34+.12*Math.sin(t*2.1);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()}
+ function placa(c,x,y,a,b,cor){c.font='9px monospace';c.textAlign='center';c.lineWidth=2;c.strokeStyle='#1a1210';c.strokeText(a,x,y);c.fillStyle=cor;c.fillText(a,x,y);if(b){c.strokeText(b,x,y+10);c.fillStyle='#e8d9bd';c.fillText(b,x,y+10)}}
+ function desenha(c,z,f,x0,yh,cx,cy,vw,vh,t){
+  if(entrada&&entrada.mapa===z.id&&Lateral.zonas[z.key].faixas[entrada.f-1]===f){
+   const x=x0+xEntrada();if(x+90<cx||x-90>cx+vw)return
+   const A=ARTE[entrada.M.tema],i=imagem(entrada.M.tema),y=yh+17 // o pé entra no chão: a copa e a cruz cabem na tela deitada
+   if(i){const X=Math.round(x-A.w/2),q=Math.floor(t*8)%A.n;c.drawImage(i,q*A.w,0,A.w,A.h,X,y-A.h,A.w,A.h);if(A.luz&&!entrada.foi)brilho(c,X+A.luz[0],y-A.h+A.luz[1],A.luz[2],A.luz[3],t)}
+   else{c.fillStyle='#120c12';c.beginPath();c.ellipse(x,y-26,30,34,0,Math.PI,0);c.rect(x-30,y-26,60,26);c.fill();brilho(c,x,y-24,46,'#c98a3a',t)}
+   placa(c,Math.round(x),yh-70,entrada.M.nome,entrada.foi?'Já explorada':'Dungeon · fecha em '+mm(entrada.fim-agora()),entrada.foi?'#b8ab98':'#ffd98a')
+  }else if(corrida&&zona(z.id)&&f===Lateral.zonas[z.key].faixas[3]&&premierCaiu()){
+   const l=lugarBau(),A=ARTE.bau,i=imagem('bau'),q=corrida.bau?1:0
+   if(i)c.drawImage(i,q*A.w,0,A.w,A.h,Math.round(l.x-A.w/2),l.y-A.h,A.w,A.h)
+   else{c.fillStyle='#6b3f22';c.fillRect(l.x-16,l.y-20,32,20);c.fillStyle='#ffd573';c.fillRect(l.x-16,l.y-13,32,2);c.fillRect(l.x-2,l.y-15,4,6)}
+   if(!corrida.bau){brilho(c,l.x,l.y-12,40,'#ffcf5a',t);placa(c,l.x,l.y-34+Math.round(Math.sin(t*3)*2),'Baú do Premier','','#ffe08a')}
+  }
+ }
+ // O covil aparece espelhado: o canto do baú (x 1700 na arte) fica a 348 px da ponta esquerda.
+ const lugarBau=()=>{const z=aqui()||Frontier.special[G.area];return {x:2048-1700,y:(z.base+L[3])*T+30}}
+ // Para o minimapa e o mapa grande: a entrada aberta ou o baú à espera, em px do mundo.
+ const marca=z=>entrada&&!entrada.foi&&entrada.mapa===z.id?{x:xEntrada(),y:(z.base+Lateral.zonas[z.key].faixas[entrada.f-1].y0)*T,nome:'Dungeon · '+entrada.M.nome}:corrida&&zona(z.id)&&premierCaiu()&&!corrida.bau?{...lugarBau(),nome:'Baú do Premier'}:null
+ let relogio=0;const agora=()=>Date.now()+relogio
+ // ---------- clique e janela ----------
+ function alvo(o){
+  if(entrada&&Frontier.huntAt(p)?.id===entrada.mapa&&!entrada.foi){const z=Frontier.huntAt(p),f=Lateral.zonas[z.key].faixas[entrada.f-1],yh=(z.base+f.y0)*T;return Lateral.faixa(z,p)===f&&Math.abs(o.x-xEntrada())<52&&o.y>yh-96&&o.y<yh+26}
+  if(corrida&&!corrida.bau&&andar(p)===3&&premierCaiu()){const l=lugarBau();return Math.abs(o.x-l.x)<26&&o.y>l.y-34&&o.y<l.y+10}
+  return false
+ }
+ const pertoEntrada=()=>{if(!entrada||entrada.foi||!p||p.dead)return false;const z=Frontier.huntAt(p);return z?.id===entrada.mapa&&Lateral.faixa(z,p)===Lateral.zonas[z.key].faixas[entrada.f-1]&&Math.abs(p.gx-entrada.x)<=2&&p.gy-z.base-Lateral.faixa(z,p).y0<=3}
+ const pertoBau=()=>corrida&&!corrida.bau&&andar(p)===3&&premierCaiu()&&Math.abs(p.x-lugarBau().x)<=80
+ function clique(){
+  if(pertoEntrada())return janela();if(pertoBau())return bau()
+  const z=Frontier.huntAt(p),q=entrada?center(entrada.x,z.base+Lateral.faixa(z,p).y0+1):center(Math.floor(lugarBau().x/T),z.base+L[3]+1)
+  indo={ate:worldTime+20,x:q.gx};Frontier.routeStep(q)
+ }
+ // Descer só com o andar limpo (o servidor confere). Subir é livre.
+ function barra(o){
+  const n=andar(o);if(n<0||n>2)return false;const desce=n===1?o.gx===0:o.gx===63;if(!desce)return false
+  const q=vivos(n);if(!q)return false
+  notify(q===1?'Falta 1 elite neste andar para a descida abrir':'Faltam '+q+' elites neste andar para a descida abrir');return true
+ }
+ const el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e}
+ function fecha(){aberto?.close();aberto=null}
+ function janela(){
+  if(aberto||!entrada||entrada.foi)return
+  const M=entrada.M,d=el('dialog');d.id='rp-dg-janela';d.dataset.tema=M.tema;d.setAttribute('aria-label',M.nome)
+  const nome=id=>MOB_TYPES[id]?.name||id,fraco=p.level<M.nivel
+  const topo=el('header','');topo.append(el('small','','Dungeon'),el('h2','',M.nome),el('span',fraco?'dg-fraco':'','Nível '+M.nivel+' ou mais'+(M.party?', melhor em party':'')+(fraco?' · você é '+p.level:'')));d.append(topo)
+  const lista=el('ol','');for(let n=0;n<4;n++){const li=el('li','');li.style.setProperty('--g',COR[n+1]);const quem=n===3?[M.premier]:[...new Set(M.especies[n])];li.append(el('i',''),el('b','',n===3?'Fundo · Premier':'Andar '+(n+1)+' · Elite '+GRAU[n+1]),el('span','',quem.map(nome).join(', ')));lista.append(li)}
+  d.append(lista)
+  const loot=el('ul','dg-loot');for(const t of ['Saque e XP ×1,5, com o dobro da chance de peça rara','Baú do Premier: uma peça da sua classe, Rara ou melhor','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
+  const pe=el('footer',''),vai=el('button','dg-vai','Entrar'),nao=el('button','','Agora não'),r=el('small','','');vai.type=nao.type='button';vai.onclick=entrar;nao.onclick=fecha;pe.append(r,nao,vai);d.append(pe)
+  d.onclose=()=>{d.remove();if(aberto===d)aberto=null};d.onclick=e=>{if(e.target===d)fecha()};d.conta=r
+  document.body.append(d);aberto=d;d.showModal();vai.focus();conta()
+ }
+ const conta=()=>{if(aberto)aberto.conta.textContent='A entrada fecha em '+mm(entrada?entrada.fim-agora():0)}
+ // ---------- painel ----------
+ const botao=el('button','');botao.id='rp-dg';botao.type='button';botao.hidden=true;botao.onclick=()=>botao.acao?.()
+ const painel=el('aside','');painel.id='rp-dg-info';painel.hidden=true;painel.setAttribute('aria-live','polite')
+ document.querySelector('.arena-panel').append(botao,painel)
+ let desenhado=''
+ function tique(){
+  if(typeof ready==='undefined'||!ready||!p||typeof Frontier==='undefined')return
+  if(entrada&&agora()>=entrada.fim)entrada=null
+  const z=aqui();let txt='',ac=null
+  if(pertoEntrada()){txt='ENTRAR NA DUNGEON';ac=janela;if(indo){indo=null;janela()}}
+  else if(pertoBau()){txt='ABRIR O BAÚ';ac=bau;if(indo){indo=null;bau()}}
+  else if(z&&premierCaiu()){txt='VOLTAR AO MAPA';ac=sair}
+  if(indo&&(worldTime>indo.ate||!path.length&&!p.step&&p.gx!==indo.x))indo=null
+  if(aberto){if(!entrada||p.dead||!pertoEntrada())fecha();else conta()}
+  if(botao.hidden!==!txt)botao.hidden=!txt;if(txt&&botao.textContent!==txt)botao.textContent=txt;botao.acao=ac
+  const n=z&&corrida?andar(p):-1;if(painel.hidden!==(n<0))painel.hidden=n<0
+  if(n<0){desenhado='';return}
+  const q=vivos(n),k=[n,q,Math.ceil((corrida.fim-agora())/1000),premierCaiu(),corrida.bau].join('/');if(k===desenhado)return;desenhado=k
+  const pips=el('span','dg-pips');for(let a=0;a<4;a++){const i=el('i',a===n?'aqui':vivos(a)?'':'limpo');i.style.setProperty('--g',COR[a+1]);i.title=a===3?'Covil do Premier':'Andar '+(a+1);pips.append(i)}
+  const estado=n===3?(premierCaiu()?(corrida.bau?'Dungeon vencida':'O baú abriu!'):'Derrote o Premier'):q?(q===1?'Falta 1 elite':'Faltam '+q+' elites'):'Descida aberta '+(n===1?'←':'→')
+  painel.replaceChildren(el('b','',n===3?'Covil':'Andar '+(n+1)),pips,el('span','dg-estado'+(q?'':' livre'),estado),el('time','',mm(corrida.fim-agora())))
+ }
+ setInterval(tique,200)
+ window.addEventListener('rp-hunt-travel',()=>{indo=null;fecha()})
+ // Sopro grave que sai da entrada aberta (audio.js → fontes).
+ const sons=(z,f)=>entrada&&!entrada.foi&&entrada.mapa===z.id&&Lateral.zonas[z.key].faixas[entrada.f-1]===f?[['dg',xEntrada(),380,.9]]:[]
+ return {G,zona,sons,marca,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
+})();

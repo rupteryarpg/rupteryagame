@@ -652,7 +652,7 @@ async function room(op,data={}){
  return r
 }
 function worldState(r){
- progress(r);Ecos.server(r.eco);
+ progress(r);Ecos.server(r.eco);window.RPDungeon?.servidor(r);
  for(const [i,gen,units,wait,x,y,mine,act,flip,grade] of r.mobs||[]){
   const m=lookup.get(i);if(!m)continue;
   if(gen!==m.wGeneration){m.carry=0;m.warned=false;m.wHp=null}

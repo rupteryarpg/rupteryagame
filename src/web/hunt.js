@@ -6,6 +6,7 @@
 
   const LEASH = 14; // SQMs em volta do ponto de caça
   const BUSCA = 30; // se não houver nada perto, procura até esta distância
+  const naDungeon = () => !!window.RPDungeon?.zona(huntArea()?.id); // lá ninguém renasce: procura no andar inteiro
   const CUSTO = { q: 15, e: 22, r: 40 };
   const fmtN = (n) => Math.round(n).toLocaleString("pt-BR");
   const fmtT = (s) => {
@@ -190,6 +191,7 @@ function regiao(){
     }
     return null
   }
+  const vazio = () => naDungeon() ? 'Andar limpo · siga para a descida' : 'Esperando monstros nascerem';
   function setAnchor() {
     F.anchor = { gx: p.gx, gy: p.gy };
     F.region = regiao();
@@ -231,12 +233,12 @@ function regiao(){
     if (!m || m.dead || m.passive || m.returning) return false;
     // O alvo travado vale até 12 SQMs, mesmo se fugir para outra parte da caçada.
     if (m === F.fixo && tileDistance(m, p) <= 12) return true;
-    if (regionOf(m) !== F.region) return false;
+    if (regionOf(m) !== F.region || !mesmoTrecho(m, p)) return false;
     const ate = F.bloqueados.get(m.uid);
     if (ate && worldTime < ate) return false;
     // quem está batendo em você sempre vale; os outros só dentro da área de caça
     if (m.aggro && tileDistance(m, p) <= 4) return true;
-    return tileDistance(m, raio ? p : F.anchor) <= (raio || LEASH);
+    return tileDistance(m, raio ? p : F.anchor) <= (raio && naDungeon() ? 64 : raio || LEASH);
   }
 
   function escolherAlvo(raio) {
@@ -361,7 +363,7 @@ function regiao(){
       if(!n){
         target=null;auto=false;
         if(tileDistance(p,F.anchor)>1){F.status='Voltando ao ponto de caça';if(!path.length&&!p.step)andarAte(F.anchor)}
-        else F.status='Esperando monstros nascerem';
+        else F.status=vazio();
         return
       }
       F.fase='lutar'
@@ -535,7 +537,7 @@ function regiao(){
             F.status = "Voltando ao ponto de caça";
           } else {
             F.voltando = false;
-            F.status = "Esperando monstros nascerem";
+            F.status = vazio();
           }
         }
       }

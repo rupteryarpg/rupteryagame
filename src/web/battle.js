@@ -9,8 +9,7 @@
  function active(){return ready&&p&&!p.dead&&!mapOpen&&!paused&&!document.body.classList.contains('kit-open')&&!panel()&&(!window.rpAlpha||window.rpAlpha.status().connected)}
  function nearby(m){
   if(!m||m.dead||m.passive||m.hp<=0||m.returning||tileDistance(m,p)>14)return false;
-  if(regionOf(m)===regionOf(p))return true;
-  return false
+  return regionOf(m)===regionOf(p)&&mesmoTrecho(m,p)
  }
 function options(){
    const visible=monsters.filter(nearby);
