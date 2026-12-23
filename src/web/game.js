@@ -521,6 +521,7 @@ function drawGuard(){
 // @include lateral-arte-altheon.js
 // @include lateral-arte-nerethis.js
 // @include lateral-arte-bosque.js
+// @include lateral-vida.js
 // @include lateral-cenas.js
 // @include lateral.js
 const Frontier=(()=>{
