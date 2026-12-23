@@ -11,8 +11,23 @@ def mar(w,h,seed,p,n=6):
         f=q/n;t=.66-.52*yy;s=sum(np.roll(a,int(round(w*f*(1 if k%2 else -1)))*0+int(round(9*math.sin(6.2832*(f+k/3.)))),1)*(.5+.5*math.cos(6.2832*(f+k/3.))) for k,a in enumerate(A))/1.5;t=t+(s-.5)*.62;b=(np.roll(B,int(6*math.sin(6.2832*f)),1)+.25*math.sin(6.2832*f)*(np.arange(w)%7<3)>.86-.10*(1-yy));t=np.where(b,.97,t);o[:,q*w:(q+1)*w]=tinta(np.clip(t,.02,.99),p,.35)
     return o
 def vela_de_barco(s=1.,seed=1,pano=CAR):
-    """galera ao longe, com a vela quadrada"""
-    w,h=int(40*s),int(38*s);o=vazio(w,h);yy,xx=np.mgrid[0:h,0:w].astype(float);u=(xx-w/2)/(w*.42);c=(np.abs(u)<1)&(yy>h-7*s+3*s*u*u*-1+0)&(yy<h-1-2*s*u*u);o[c]=tinta(np.clip(.5-.3*(yy-h+7*s)/(7*s)+(ruido(w,h,9,1.4,seed)-.5)*.4,.02,.99),MASTRO,.2)[c];o[int(3*s):int(h-6*s),w//2]=[*MASTRO[1],255];v=(np.abs(xx-w/2-1)<w*.30*(1-.10*np.abs(yy-h*.42)/(h*.3)))&(yy>5*s)&(yy<h-11*s);t=.70-.25*np.abs(xx-w*.42)/(w*.3)+(ruido(w,h,5,20,seed+1)-.5)*.3;o[v]=tinta(np.clip(t,.02,.99),pano[1:],.15)[v];z=v&(np.abs(((xx-w/2)/6.).astype(int)%2)==0)&(yy>h*.2);o[z,:3]=np.minimum(255,o[z,:3]*1.0+18).astype(np.uint8);return o
+    """galera ao longe: casco curvo com popa e proa erguidas, remos, vela inflada com faixas claras e um sol, verga, cordas e flâmula"""
+    w,h=int(56*s),int(48*s);o=vazio(w,h);yy,xx=np.mgrid[0:h,0:w].astype(float);X=(xx+.5)/s-28;Y=(yy+.5)/s;R_=ruido(w,h,7,1.6,seed);VELA_=pal('9a8468 c4ae8a e2d2ae f6ecd0 fffaea')
+    u=X/24;alto=36.5-9*np.clip(-u-.55,0,1)**1.25*2.6-6*np.clip(u-.6,0,1)**1.3*2.4;baixo=43.5-4.6*u**2-2.5*np.clip(np.abs(u)-.75,0,1);c=(np.abs(u)<1)&(Y>alto)&(Y<baixo)
+    t=.62-.42*(Y-alto)/7+(R_-.5)*.26;o[c]=tinta(np.clip(t,.03,.99),MASTRO,.15)[c];b=c&(Y<alto+1.3);o[b]=tinta(np.clip(.86-.10*u,.1,.99),OU_,.1)[b]
+    for k in range(-5,6): # remos: sobem da água, inclinados para trás
+        l=(np.abs(X-(k*3.4-(Y-39)*.55))<.55)&(Y>38.5)&(Y<45.5);o[l]=[*MASTRO[4],255]
+    o[(np.abs(X-1)<.6)&(Y>3)&(Y<37)]=[*MASTRO[1],255]
+    v_=(Y-8)/21;meia=14.5+1.9*np.sin(np.pi*np.clip(v_,0,1))-1.2*v_;x_=(X-1.8)/meia;base_=29-3.2*(1-x_**2);v=(np.abs(x_)<1)&(Y>8+.8*x_**2)&(Y<base_)   # pano inflado: laterais abertas e barra em arco
+    t=.74-.30*np.clip(x_*.8+.25,-.4,1.2)-.16*np.abs(v_-.45)+.10*(np.abs((x_*5)%1-.5)<.12)*-1+(R_-.5)*.12;faixa=(v_>.70)&(v_<.86)|(v_<.10)
+    o[v]=np.where(faixa[...,None],tinta(np.clip(t+.10,.05,.99),VELA_,.1),tinta(np.clip(t,.05,.99),pano,.1))[v];d=np.hypot(X-2.2,(Y-16.6)*1.05);r=v&(d<4.1);o[r]=tinta(np.clip(.95-.10*d-.05*(X-2),.1,.99),OU_,.1)[r]
+    an=np.arctan2(Y-16.6,X-2.2);q=v&(d>=4.1)&(d<6.4)&(np.cos(an*8)>.35);o[q]=tinta(np.full((h,w),.72),OU_,.1)[q]
+    y=(np.abs(Y-7.6-.02*X)<.8)&(np.abs(X-1.8)<16);o[y]=[*MASTRO[2],255]
+    for x0,y0,x1,y1 in ((1,5,-22,33),(1,5,22,33)): # cordas
+        for k in range(int(40*s)):
+            f=k/(40*s);a,b_=int((x0+(x1-x0)*f+28)*s),int((y0+(y1-y0)*f)*s)
+            if 0<=a<w and 0<=b_<h and not o[b_,a,3]:o[b_,a]=[*MASTRO[3],150]
+    p=(X>1)&(X<9)&(np.abs(Y-3.4-.7*np.sin(X*.9))<1.3-(X-1)*.10);o[p]=[*pano[3],255];return o
 def arcada(c,x0,n,seed,vao=66,pe=22,mola=-44,alto=-104,cai=(),pano=None):
     """arcada clara de n vãos a partir de x0: pilares, aduelas, cornija com dentes e o alto comido pelo tempo. cai: vãos cujo arco desabou.
        Devolve os meios dos vãos e dos pilares"""
@@ -85,7 +100,7 @@ def atrio1():
     c.camada('ceu',ceu(1024,300,'62a8d4 7cbadc 9acce2 b8dce4 d4e8e2 ecebda fae6cc ffdcc0',45,.07,.12,1.7),.02,-292);NU=pal('a8b8d0 c8d0dc e6e2e0 f8f0e4 ffffff');c.camada('altas',soltas(1024,130,47,NU,6,(100,260),(16,40),(.6,-.7)),.04,-240,3.0);c.camada('nuvens',bancos(1024,70,49,NU,5,(170,300),(30,62),(.6,-.7)),.07,-104,2.0)
     # o mar da manhã: ilhas, galeras que derivam e o brilho da água
     PI=pal('6888a8 7e9cb8 92acc2 a6bcca b8cad2 cad6d8 dce2de eceee4 faf6ea');s=rochedos(1024,58,51,[(90,250,.62,.2),(180,150,.92,0),(300,120,.40,.8),(610,120,.36,.3),(850,210,.80,0),(960,150,.48,.6)],p=PI,cor_='c8dfe6',f=.40,df=.10);c.camada('ilhas',s,.08,-76);M=mar(256,34,53,MARE);c.quadros([(M,6,x+128,2,3.2,x//256) for x in (0,256,512,768)],.13,1024)
-    b1=nevoa(vela_de_barco(1.0,3),AR,.30);b2=nevoa(vela_de_barco(.7,5,AZ_),AR,.42);c.op('b',1.2,5.2,.1,[['p',.13,1024,[[c.peca(b1),300,-54]]]],26,64.);c.op('b',.9,4.4,.6,[['p',.13,1024,[[c.peca(b2),720,-46]]]],-18,53.);c.nevoa(.16,-44,34,'f4f4e8',.34,3,53)
+    b1=nevoa(vela_de_barco(1.0,3),AR,.30);b2=nevoa(vela_de_barco(.7,5,AZ_),AR,.42);c.op('b',1.2,5.2,.1,[['p',.13,1024,[[c.peca(b1),300,-62]]]],26,64.);c.op('b',.9,4.4,.6,[['p',.13,1024,[[c.peca(b2),720,-52]]]],-18,53.);c.nevoa(.16,-44,34,'f4f4e8',.34,3,53)
     # terraço da frente do mar: ciprestes e colunas claras
     m=vazio(1408,96);cola(m,colina(1408,38,57,pal('8a9a7a 9cab86 b2bd98 c8ceac'),.6,230),0,58)
     for x,k in ((210,fuste(.9,62)),(248,fuste(.9,63,quebrada=14)),(900,fuste(.85,64)),(940,fuste(.85,65)),(980,fuste(.85,66,quebrada=20))):base(m,nevoa(LZ_(k),AR,.34),x,94,True)
