@@ -27,6 +27,8 @@ async function abrir({responder,tela={width:1280,height:720},preparar}={}){
    try{const {status=200,json}=await responder(u.pathname+u.search,req.postDataJSON()||{},quem);return await r.fulfill(json===undefined?{status:204}:{status,json})}
    catch(e){if(!/closed|handled/i.test(e.message))erros.push('responder: '+e.message);return r.abort().catch(()=>{})}
   })
+  // Endereço que as regras de segurança da página (CSP) barram: no jogo publicado ele não funcionaria.
+  await pagina.addInitScript(()=>addEventListener('securitypolicyviolation',e=>console.error('Quadro ignorado: CSP barrou '+e.blockedURI)))
   await pagina.goto(url,{timeout:60000})
   await pagina.waitForSelector('#gate-submit:enabled',{state:'attached',timeout:60000})
   return pagina

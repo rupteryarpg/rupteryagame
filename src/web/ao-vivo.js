@@ -39,8 +39,8 @@ const Vivo=(()=>{
    const e=!PRODUCAO&&document.getElementById('rp-banco-teste'),s='BANCO DE TESTE'+(g?pronto?' · PARTY AO VIVO':' · PARTY SEM CANAL':'');if(e&&e.textContent!==s)e.textContent=s},1000)}
  // Com #canal no endereço, confere sem entrar na conta se o Supabase aceita o canal: entra num canal vazio, manda uma mensagem para si e sai.
  if(location.hash==='#canal'){
-  const nota=document.createElement('div');nota.id='rp-sonda';nota.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:100001;padding:6px 10px;background:#171821;border:1px solid #a68956;color:#efe2c2;font:600 13px system-ui';
-  const diz=x=>nota.textContent='Canal ao vivo: '+x,topic='realtime:rp-sonda-'+crypto.randomUUID();diz('conferindo…');document.body.append(nota);
+  const nota=document.createElement('div');nota.id='rp-sonda';nota.style.cssText='position:fixed;left:50%;top:8px;transform:translateX(-50%);z-index:2147483647;margin:0;right:auto;bottom:auto;padding:6px 10px;background:#171821;border:1px solid #a68956;color:#efe2c2;font:600 13px system-ui';
+  const diz=x=>nota.textContent='Canal ao vivo: '+x,topic='realtime:rp-sonda-'+crypto.randomUUID();diz('conferindo…');document.documentElement.append(nota);try{nota.popover='manual';nota.showPopover()}catch{} // por cima da tela de entrada
   const w=new WebSocket(URL.replace(/^http/,'ws')+'/realtime/v1/websocket?apikey='+KEY+'&vsn=1.0.0'),manda=(event,payload)=>w.send(JSON.stringify({topic,event,payload,ref:'1',join_ref:'1'}));
   let t=0,fim=false;const acaba=x=>{if(fim)return;fim=true;diz(x);try{w.close()}catch{}};
   w.onopen=()=>manda('phx_join',{config:{broadcast:{self:true,ack:false},presence:{key:''},private:false}});
