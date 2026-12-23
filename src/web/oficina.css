@@ -651,3 +651,30 @@ html body #rp-casa[hidden]{display:none}
 html body #rp-casa:not(.espera):hover{filter:brightness(1.08)}
 html body.rp-touch #rp-casa{top:234px;right:8px;font-size:17px;min-width:118px}
 @media(orientation:landscape){html body.rp-touch #rp-casa{top:138px}}
+/* Ofícios da casa (oficios.js): janela da forja, das jóias e da Encantadora; brilho na tela depois de uma melhoria. */
+html body #kt-encanto.of-janela{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
+html body #kt-encanto.of-janela .of-lista{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
+html body #kt-encanto .of-texto{font-size:13px;opacity:.86;margin:4px 0 8px}
+html body #kt-encanto .of-custo{display:block;color:#e9cf96}
+html body #kt-encanto .of-ressoa{color:#ffd75a}
+html body #kt-encanto .of-energia{display:block;height:6px;margin-top:4px;background:#2a1a10;border:1px solid #8a6a3a;image-rendering:pixelated}
+html body #kt-encanto .of-energia i{display:block;height:100%;width:var(--of-e);background:linear-gradient(90deg,#ff8a3d,#ffd75a)}
+html body #kt-encanto .of-linhas{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+html body #kt-encanto button.of-linha-b{font-size:12px;padding:2px 6px;min-height:0;background:#2a1a10}
+html body #kt-encanto button.of-selada{outline:1px solid #ffd75a}
+html body .of-brilho{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;cursor:pointer;
+ background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--of-cor) 55%,transparent) 0,color-mix(in srgb,var(--of-cor) 18%,transparent) 28%,#0000 62%);
+ animation:of-entra .5s ease-out both}
+html body .of-brilho.of-falha{background:radial-gradient(circle,#4a4a4a66 0,#0000 55%)}
+html body .of-brilho.of-sai{animation:of-sai .6s ease-in both}
+html body .of-faiscas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+html body .of-caixa{position:relative;text-align:center;color:#fff3d6;text-shadow:0 2px 0 #1a0c05,0 0 18px var(--of-cor);font-family:inherit;animation:of-salta .7s cubic-bezier(.2,1.6,.4,1) both}
+html body .of-caixa .of-tipo{display:block;font-size:16px;letter-spacing:2px;text-transform:uppercase;color:var(--of-cor)}
+html body .of-caixa .of-titulo{display:block;font-size:clamp(26px,5vw,46px);line-height:1.1}
+html body .of-caixa .of-linha{display:block;font-size:18px;margin-top:6px}
+html body .of-caixa .of-poder{font-size:18px;margin-top:8px;min-height:22px}
+html body .of-caixa .of-ganho{color:#8ee04f}
+@keyframes of-entra{0%{opacity:0;filter:brightness(3)}30%{opacity:1;filter:brightness(1.8)}100%{opacity:1;filter:none}}
+@keyframes of-sai{to{opacity:0}}
+@keyframes of-salta{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){html body .of-brilho,html body .of-caixa{animation:none}}

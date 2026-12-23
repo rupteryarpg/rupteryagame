@@ -464,5 +464,10 @@
   "bestiario/w_wolf_white/dano.mp3",
   "bestiario/w_wolf_white/movimento-1.mp3",
   "bestiario/w_wolf_white/movimento-2.mp3",
-  "bestiario/w_wolf_white/queda.mp3"
+  "bestiario/w_wolf_white/queda.mp3",
+  "efeitos/forja.mp3",
+  "efeitos/fundicao.mp3",
+  "efeitos/forja-falha.mp3",
+  "efeitos/joia.mp3",
+  "efeitos/encanto.mp3"
 ]
