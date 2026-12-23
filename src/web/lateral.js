@@ -90,8 +90,7 @@ const Lateral=(()=>{
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{if(!api.ok)return
   const f=api.faixa(z,foco);c.save();c.imageSmoothingEnabled=false
   if(f.cena==='casa')casa(c,z,f,cx,cy,vw,vh,t)
-  else{const x0=f.x0*T,yh=(z.base+f.y0)*T;naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t))
-   if(f.tinta){c.globalCompositeOperation='multiply';c.fillStyle=f.tinta;c.fillRect(cx,cy,vw,vh);c.globalCompositeOperation='source-over'}
+  else{const x0=f.x0*T,yh=(z.base+f.y0)*T;naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t,f.tinta))
    for(const g of de(z).faixas)LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
    window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)}
   c.restore()}
