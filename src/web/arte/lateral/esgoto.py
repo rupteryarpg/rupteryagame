@@ -140,6 +140,7 @@ class Gal(Dg):
 def fim_de_cena(c,s,extra=()):
     g=c.grupo()
     for a,x,y,pf,*l in c.PC:g.o[3].append([c.peca(c.banha(a,int(x),int(y)),pf,l[0] if l else None),int(x),int(y)])
+    c.manchas(-52,196,'58d0b0',.11,3,s+9,64,.55) # reflexo da água dançando no piso
     c.op('h',c.FG);c.op('l',c.LZ+c.brilho);c.nevoa(1.0,-20,44,'7ad8b4',.12,6,s+3);c.camada('*rodape',rodape_galeria(1700,48,61,pal('05090a 0a1112 131c1b 1e2a27 2c3a33')),1.2,142,frente=True);c.camada('*alto',cipo_do_teto(1412,58,71),1.15,topo=True,frente=True)
     g=c.grupo(1.15,1412,True,1);r=random.Random(73);K=[corrente(h,pal('06090b 141c1e 2a3634 4a5a50'),gancho=i%2) for i,h in enumerate((24,40,54,32))];V=[cipo(h,i,pal('07100c 122416 24441f 3e6c2c 5c8c3a'),.45) for i,h in enumerate((26,40,52,34))]
     for i in range(14):a=(V if i%3 else K)[i%4];g.pendura(a,int((i+r.random()*.7)*101),r.randrange(2,14),penduro(a,2.8,4,0))

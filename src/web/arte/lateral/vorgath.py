@@ -251,6 +251,15 @@ def queda_de_basalto(w,h,seed,l,y):
     return contorna(o,'%02x%02x%02x'%tuple(p[0]))[1:-1,1:-1]
 def ceu_do_trono():
     s=ceu(1024,300,'0c0710 150a18 220e22 34122a 54182c 82262a b8402a e87a3c',9,.08,.12,1.55);yy,xx=np.mgrid[0:300,0:1024].astype(float);X=xx-392;Y=yy-206;d=np.hypot(X,Y);a=np.arctan2(Y,X);r_=ruido(256,4,9,2,7,True)[0][((a+3.1416)/6.2832*255).astype(int)];B=bay(300,1024);z=(d<27+30*r_**2)&(np.clip(1-(d-25)/(30*r_**2+3),0,1)>B);s[z,:3]=pal('c8502a')[0];z=(d<33+9*r_)&(np.clip(1-(d-25)/(11*r_+4),0,1)>B*.8);s[z,:3]=pal('ffb050')[0];z=d<28.6;s[z,:3]=pal('fff2c0')[0];z=np.hypot(X+.8,Y+.8)<26;s[z,:3]=pal('0a060c')[0];return s
+def olhos_do_trono(n=10,W=112,H=26):
+    """as brasas dos olhos no lugar dos olhos da peça: o miolo clareia e o aro acende aos poucos, sem salto. Devolve os quadros e o canto dentro do rosto"""
+    from dungeon_vorgath import poligono,LAV
+    o=vazio(W*n,H);B=bay(H,W);P=(((71,80),(76,81),(88,87),(84,90),(78,88)),((119,80),(114,81),(102,87),(106,90),(112,88)));m=np.zeros((H,W),bool)
+    for p in P:m|=poligono(W,H,[(x-40,y-72) for x,y in p])
+    d=nd.distance_transform_edt(m);f=nd.distance_transform_edt(~m)
+    for q in range(n):
+        s=1-abs(2*q/n-1);a=vazio(W,H);a[m]=tinta(np.clip(.44+.10*d+.30*s,.02,.99),LAV[2:],.5)[m];g=~m&(f<=1.5);a[g]=tinta(np.clip(.18+.34*s+0*d,.02,.99),LAV[1:],.6)[g];g=~m&(f>1.5)&(f<=2.6)&(s*.9>B);a[g,:3]=LAV[1];a[g,3]=255;cola(o,a,q*W,0)
+    return o,40,72
 def vorgath3():
     from pecas import contraforte,rochedos,luz_,cresce,listras
     c=Palco('vorgath3','2a0e1c','0a090d');c.im['*quadros']=QUADROS;c.vaos=[336,976,1712];AR='5a1c2c'
@@ -286,8 +295,7 @@ def vorgath3():
     p(basalto(110,80,85),1850,8);pe(es,1806,8);p(obelisco(70,15),1930,9);V(1974,10);p(basalto(130,104,87),2050,8)
     c.fecha();passagem3(c,-1,g2:=c.grupo());c.fecha();final(c,yb,rio,1071,rc,c.vaos);c.im['plano']=c.plano;gc=c.grupo();tu=[junco(8+i*2,1080+i,P_PO,None,6,13) for i in range(4)];crista(c,gc,yb,cr,tu[:3],1083,(9,22));ordena(c,gc,g,g2);c.quadros(VQ)
     # o que vive no trono e no ninho: brasa dos olhos, assento, correntes frouxas e o ovo que treme
-    from dungeon_vorgath import olhos_do_demonio
-    ox,oy=1345-93,14-138;q,X0,Y0=olhos_do_demonio();c.fixo('assento',indexa_(assento(),24),1345-21,oy+(268-144)-34+2);c.quadros([(q,8,ox+(425-428)+X0+56,oy+(136-144)+Y0+26,6)]);gk=c.grupo()
+    ox,oy=1345-93,14-138;q,X0,Y0=olhos_do_trono();c.fixo('assento',indexa_(assento(),24),1345-21,oy+(268-144)-34+2);c.quadros([(q,10,ox+(425-428)+X0+56,oy+(136-144)+Y0+26,7)]);gk=c.grupo()
     for x0,x1,y,d,s in ((1146,1262,-34,-30,16),(1428,1544,-64,30,16)):k,a=cadeia_deitada(x1-x0,s,d);gk.pendura(k,(x0+x1)//2,y+min(0,0)+a,[0,k.shape[0],2.2,3,0])
     for x in (1146,1544):c.fixo('marco%d'%x,obelisco(58,x),x-14,-50)
     f=lambda a,x,y:['p',1,0,[[c.peca(a),int(x-a.shape[1]//2),int(y-a.shape[0])]]];c.op('b',.7,1.9,.1,[f(meio,652,6)],1,.9);c.fixo('beira',recorta(n2),640-n2.shape[1]//2+int(np.where(n2[...,3].any(0))[0][0]),14-42+int(np.where(n2[...,3].any(1))[0][0])+4)

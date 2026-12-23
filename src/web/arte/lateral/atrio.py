@@ -102,7 +102,7 @@ def atrio1():
     c.em(lancas(5,15),1860,16);c.em(escudo(12,AZ_,17,2),1822,18);c.em(R('vasos'),1920,17);c.em(R('altar'),110,16);c.em(R('vasos'),146,18);c.em(escudo(11,CAR,19,1),66,17)
     for x,dy,k in ((20,14,3),(196,14,5),(560,14,7),(850,14,9),(1010,13,11),(1170,13,13),(1430,15,15),(1640,13,17),(1960,14,19)):c.moita(x,dy,k)
     c.fecha();passagem_atrio(c,1);fecho(c,-1,903,'arcada');deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc)
-    final(c,yb,4151,P_CERO2,pal('1e2430 303a40 465248 62704e 86905c'),('4a5a78',.20),folhas=(('5d8a48','a8c470'),('e8a0b0','ffd8dc')),po=('ffffff','fff0d0'));c.op('e','bando',11,-88,'#ffffff',6,'a');c.op('e','bando',19,-64,'#6a7a90',6,'a')
+    final(c,yb,4151,P_CERO2,pal('1e2430 303a40 465248 62704e 86905c'),('4a5a78',.28),sol=('fff0c0',.12),folhas=(('5d8a48','a8c470'),('e8a0b0','ffd8dc')),po=('ffffff','fff0d0'));c.op('e','bando',11,-88,'#ffffff',6,'a');c.op('e','bando',19,-64,'#6a7a90',6,'a')
     c.sons=[['vento',1024,1400,.55],['rio',1024,1400,.14]];return c
 def passagem_atrio(c,lado):
     """o caminho segue para o outro pátio entre duas colunas claras presas por uma guirlanda de louro, com um canteiro florido. Mesmas medidas nas
@@ -203,6 +203,6 @@ def atrio2():
     c.oliveira('oliveira',1890,9);c.em(R('filosofo'),1814,10);c.em(R('toco'),1954,14);c.cipreste('cipreste_alto',2030,8);c.cipreste('cipreste',160,6);c.oliveira('oliveira2',210,9,1);c.em(R('altar'),1088,14);c.em(R('vasos'),1122,16);c.em(R('caida'),1580,15)
     for x,dy,k in ((502,13,3),(776,13,5),(1060,13,9),(1600,13,11),(1772,13,13),(1860,14,15),(1990,14,17),(120,14,19)):c.moita(x,dy,k,p=RELVA[1:])
     c.fecha();passagem_atrio(c,-1);c.verde=RELVA[1:];fecho(c,1,905,'jardim');deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.ga,yb,cr,[junco(9+i*2,1590+i,RELVA[2:],None,6,14) for i in range(3)],1591,(6,14));c.im['plano']=c.plano;ordena(c,c.ga,c.gb);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q[0]=='a')));c.quadros(fio);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q is c.gc.o)))
-    final(c,yb,5151,RELVA[1:],pal('142820 1e3a28 2c5230 3f6c38 5c8a46'),('1e3a58',.20),folhas=(('d05a90','ffe0ec'),('5c8a40','bcd47c'),('f09cc0','ffffff')),po=('ffffff','fff6c0'));c.solta('borboleta',5,[['ffffff','4a5a7a'],['ffc850','5a3a1e'],['f49ac0','4a2038']],-40,70);c.op('e','bando',10,-94,'#ffffff',7,'a');c.op('e','bando',21,-76,'#e8f0f8',6,'a')
+    final(c,yb,5151,RELVA[1:],pal('142820 1e3a28 2c5230 3f6c38 5c8a46'),('1e3a58',.30),sol=('ffffc0',.11),folhas=(('d05a90','ffe0ec'),('5c8a40','bcd47c'),('f09cc0','ffffff')),po=('ffffff','fff6c0'));galhos_do_alto(c,((150,118,64,1),(980,104,58,-1)),pal('16301c 24522a 36743a 54964a 7cb65e b0d884'),5171,1700,'a02c68 d04c90 f088bc ffdcec');c.solta('borboleta',5,[['ffffff','4a5a7a'],['ffc850','5a3a1e'],['f49ac0','4a2038']],-40,70);c.op('e','bando',10,-94,'#ffffff',7,'a');c.op('e','bando',21,-76,'#e8f0f8',6,'a')
     c.sons=[['fonte',640,260,.8],['vento',1024,1400,.4]];return c
 if __name__=='__main__':roda_vivo('atrio',[atrio1,atrio2],'Arte dos dois trechos do Átrio do Sol, feita com as peças do próprio mapa antigo.')
