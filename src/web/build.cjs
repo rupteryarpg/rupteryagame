@@ -79,8 +79,11 @@ assert(html.includes('rpc/rp_jogo'))
 assert(!html.includes('sb_secret_') && !html.includes('service_role'))
 fs.rmSync('dist', { recursive: true, force: true })
 fs.mkdirSync('dist', { recursive: true })
-// HTML único, para os testes sem servidor.
+// HTML único, só para os testes sem servidor. É o jogo inteiro num arquivo, então fica fora de dist/: tudo o que está em dist/ vai para o site.
 // O forno dos efeitos vai dentro dele, como texto: sem servidor não há Worker, e o jogo monta as folhas na própria página.
-fs.writeFileSync('dist/completo.html', html.replace('</body>', () => '<script type="text/plain" id="rp-forno">' + read('efeitos-forno.js').replace(/<\/script/gi, '<\\/script') + '</script></body>'))
+if (!process.env.VERCEL) {
+  fs.mkdirSync('dist-teste', { recursive: true })
+  fs.writeFileSync('dist-teste/completo.html', html.replace('</body>', () => '<script type="text/plain" id="rp-forno">' + read('efeitos-forno.js').replace(/<\/script/gi, '<\\/script') + '</script></body>'))
+}
 require('./build-site.cjs')({ template, parts, soundBank, read })
 console.log('Olimpo Online', Buffer.byteLength(html), 'bytes, SHA-256', crypto.createHash('sha256').update(html).digest('hex'))

@@ -1,5 +1,5 @@
 const vm=require('vm'),fs=require('fs'),assert=require('assert');
-const html=fs.readFileSync('dist/completo.html','utf8');
+const html=fs.readFileSync('dist-teste/completo.html','utf8');
 const scripts=Array.from(html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g))
 for (const [i,m] of scripts.entries())if(!m[1].includes('type='))new vm.Script(m[2],{filename:'parte'+i});
 const els={},events={},nod=()=>({open:false,hidden:false,offsetWidth:18,style:{},querySelectorAll:()=>[],prepend(){},append(){},addEventListener(){},setAttribute(){},classList:{toggle(){}}}), get=id=>els[id]??=nod();

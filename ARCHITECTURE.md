@@ -58,7 +58,7 @@ No cliente, a conversa com o servidor fica em [world-online.js](src/web/world-on
 | Saída | Uso |
 |---|---|
 | `dist/index.html` + `dist/a/` | Site publicado. O HTML é só a casca, sem código nem dados embutidos |
-| `dist/completo.html` | HTML único, usado pela exportação do editor e por testes sem servidor |
+| `dist-teste/completo.html` | HTML único, só para testes sem servidor. Não é publicado |
 
 - [build.cjs](src/web/build.cjs) junta os módulos. [build-site.cjs](src/web/build-site.cjs) separa tudo em arquivos com o hash do conteúdo no nome.
 - `/a/` tem cache de um ano. Arquivo que não mudou mantém o nome e não é baixado de novo. A casca e `versao.json` são sempre conferidos.

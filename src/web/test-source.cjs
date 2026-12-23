@@ -33,7 +33,7 @@ for (const [andar, m] of mundo.entries()) {
   }
 }
 for (const k of ['boss_room', 'gvg_arena']) { const [x, y] = zonas[k].chegada; assert.equal(solido(k)[y * 64 + x], '0', k) }
-const html = read('dist/completo.html')
+const html = read('dist-teste/completo.html')
 const parts = [...html.matchAll(/<script data-rp-part="(\d+)"[^>]*>([\s\S]*?)<\/script>/g)]
 assert.equal(parts.length, 22)
 const template = html.replace(/(<script data-rp-part="\d+"[^>]*>)[\s\S]*?(<\/script>)/g, '$1$2')
