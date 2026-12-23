@@ -536,6 +536,13 @@ function drawGuard(){
 // @include lateral-arte-altheon.js
 // @include lateral-arte-nerethis.js
 // @include lateral-arte-bosque.js
+// @include lateral-arte-cnossos.js
+// @include lateral-arte-atrio.js
+// @include lateral-arte-esgoto.js
+// @include lateral-arte-eter.js
+// @include lateral-arte-harpias.js
+// @include lateral-arte-coroa.js
+// @include lateral-arte-muralhas.js
 // @include lateral-arte-dg-bosque.js
 // @include lateral-arte-dg-cursed.js
 // @include lateral-arte-dg-altheon.js
