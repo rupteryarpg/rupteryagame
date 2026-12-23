@@ -200,6 +200,12 @@ def arvore_de_cristal(seed,p_tr,p_co,W=440,H=300):
     return o,C,(0,-84)
 def poe_copa(c,g,C,x,dy,desvio=2.6):
     for a,dx,y in C:h,w=a.shape[:2];g.o[3].append([c.peca(a,[int(h*.10),h,desvio,4,11]),int(x+dx-w//2),int(dy+y-h//2)])
+def assenta_solto(c,x,dy,meia,ry,k,seed):
+    """sombra no pé da peça larga, como `assenta_largo`, com a beira torta: a da frente não corre reta em cima da laje clara"""
+    T=c.terra;h=T.shape[0];yy,xx=grade(LARG,h);d=np.abs(xx-MARGEM-x)/meia;e=(yy-BARRA-dy)/ry;z=quebra((e>-1.2)&(e<np.clip(1-d**4,0,1))&(d<1),seed,4,13);z&=T[...,3]>0;d_=nd.binary_erosion(z,iterations=1);q=d_|(z&(((xx+yy)%2)==0));T[q,:3]=(T[q,:3]*k).astype(np.uint8)
+def pano(w,h,seed,signo):
+    """estandarte azul de barra de ouro, com a beira puída: nenhum lado cai a prumo"""
+    a=estandarte(w,h,AZUL[1:],seed,OURO,signo);return tambores(np.pad(a,((0,0),(1,1),(0,0))),seed+3,5,a.shape[0]-1,None,(8,18))
 def coluna(h,r,p,seed,q=0,canal=4):
     """coluna canelada em tambores que saíram do prumo: nenhum lado corre reto. q: topo partido, para um lado ou para o outro"""
     a=pilar(h,r,p,seed,quebrado=q,canal=canal);return tambores(np.pad(a,((0,0),(1,1),(0,0))),seed+5,3 if q else 12,h-12,None,(13,25))
@@ -256,14 +262,14 @@ def altheon1():
     # ---- a árvore da entrada
     planta(c,c.ga,arvore_grande('fly_Tree1_1',1.62,TRO,COPA,481),34,9,3.2);c.em(coluna(96,12,MAR,483,1,5),176,12);flor_do_mapa(c,'fly_Plant1_1',214,12,2.4);flor_do_mapa(c,'fly_Bush1_1',126,13);c.em(bloco(46,24,485,MAR[:7],-8),232,17)
     # ---- marco: a fonte do grifo, entre dois mastros de mármore com estandarte
-    fo,ag,(ax,ay),fi=fonte_do_grifo(5,MAR,AZUL);h,w=fo.shape[:2];XF=704;assenta_largo(c,XF,15,132,9);c.em(fo,XF,17,.8,1);R_=Rio.da_mascara(ag,XF-w//2+ax,17-h+ay,487);R_.jatos=[(XF-44,20,17-31,.5),(XF+44,20,17-31,.5)];R_.mapa(vazio(LARG,HOR+28),0,dict(p='1a5a86 2478a2 3896ba 58b4ce 80d0de aae6ea daf8f6 ffffff'.split(),e=['ffffff','daf8f6'],v=[5,8],b='ffffff'),fundo=2.4,raso=1.4,rasura=4,longe=.4,beira_forte=.4);c.mapas.append(R_.p)
+    fo,ag,(ax,ay),fi=fonte_do_grifo(5,MAR,AZUL);h,w=fo.shape[:2];XF=704;assenta_solto(c,XF,15,134,10,.62,489);gasta_faixa(fo,h-47,None,495,(7,16));c.em(fo,XF,17,.8,1);R_=Rio.da_mascara(ag,XF-w//2+ax,17-h+ay,487);R_.jatos=[(XF-44,20,17-31,.5),(XF+44,20,17-31,.5)];R_.mapa(vazio(LARG,HOR+28),0,dict(p='1a5a86 2478a2 3896ba 58b4ce 80d0de aae6ea daf8f6 ffffff'.split(),e=['ffffff','daf8f6'],v=[5,8],b='ffffff'),fundo=2.4,raso=1.4,rasura=4,longe=.4,beira_forte=.4);c.mapas.append(R_.p)
     for x,sd,sg in ((476,491,2),(934,493,1)):
-        c.em(coluna(168,13,MAR,sd,0,5),x,14);e=estandarte(38,88,AZUL[:7],sd,OURO,sg);c.gb.pendura(e,x,-112,[2,e.shape[0],3.4,4,6]);c.em(sebe(52,26,sd+2,RELVA[:7],'4a4ca0 7a80d0 b0b8f0 e8ecff'),x+(26 if x<700 else -26),16)
+        c.em(coluna(168,13,MAR,sd,0,5),x,14);e=pano(38,88,sd,sg);c.gb.pendura(e,x,-112,[2,e.shape[0],3.4,4,6]);c.em(sebe(52,26,sd+2,RELVA[:7],'4a4ca0 7a80d0 b0b8f0 e8ecff'),x+(26 if x<700 else -26),16)
     # ---- marco: o templo colossal, visto de quina
-    te,VA=templo_colossal(811,MAR,AZUL,OURO,partidas={2:.52,4:.80},lado_={2:.62,3:.34,4:.70},mato=HERA_,flor=FLOR);XT=1380;h,w=te.shape[:2];te=beira_acesa(te,'fffdf0',(-1,-1),.5,1);assenta_largo(c,XT,14,238,10);c.em(te,XT,15,.8,1)
+    te,VA=templo_colossal(811,MAR,AZUL,OURO,partidas={2:.52,4:.80},lado_={2:.62,3:.34,4:.70},mato=HERA_,flor=FLOR);XT=1380;h,w=te.shape[:2];te=beira_acesa(te,'fffdf0',(-1,-1),.5,1);assenta_solto(c,XT,14,240,11,.62,497);gasta_faixa(te,h-36,None,499,(7,16));c.em(te,XT,15,.8,1)
     for i,(x,y,s) in enumerate(VA[:4]):
         if i==1:continue
-        e=estandarte(int(38*s),int(118*s),AZUL[1:],821+i,OURO,1+i%2);c.gb.pendura(e,XT-w//2+x,15-h+y,[2,e.shape[0],3.4,4,5])
+        e=pano(int(38*s),int(118*s),821+i,1+i%2);c.gb.pendura(e,XT-w//2+x,15-h+y,[2,e.shape[0],3.4,4,5])
     for x,y,w_,h_,g in ((1238,19,40,20,-9),(1292,22,28,15,12),(1560,18,46,24,7),(1604,20,30,16,-14)):c.em(bloco(w_,h_,x,MAR[:7],g),x,y)
     c.em(vira(coluna(62,10,MAR,831,1,4)),1608,13)
     for x in (1206,1530):braseiro(c,x,22,'c',.8,44,'olPyre')
