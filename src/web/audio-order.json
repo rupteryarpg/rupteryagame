@@ -554,5 +554,10 @@
   "lugares/lavaqueda.mp3",
   "lugares/queda.mp3",
   "lugares/rio.mp3",
-  "lugares/vento.mp3"
+  "lugares/vento.mp3",
+  "efeitos/forja.mp3",
+  "efeitos/fundicao.mp3",
+  "efeitos/forja-falha.mp3",
+  "efeitos/joia.mp3",
+  "efeitos/encanto.mp3"
 ]

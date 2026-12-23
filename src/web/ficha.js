@@ -44,9 +44,10 @@ function fichaSecoes(i){
  const jo=RPJoias.da(i);
  if(jo?.s>0){
   box.append(tituloFicha('Jóias '+(jo.p||[]).length+'/'+jo.s,'encaixe'));const g=el('div','fi-joias');
-  for(let n=0;n<jo.s;n++){const id=jo.p?.[n],j=id&&RPJoias.ler(id),d=el('div',j?'':'fi-livre');if(j){d.style.setProperty('--joia',j.t.cor||'#ffdb8a');d.append(el('i','fi-gema'),el('span','',RPJoias.nome(id).replace(/^Jóia /,'')),el('b','',RPJoias.efeito(j)))}else d.append(icAtrib('encaixe'),el('span','','Encaixe livre'));g.append(d)}
+  for(let n=0;n<jo.s;n++){const id=jo.p?.[n],j=id&&RPJoias.ler(id),d=el('div',j?'':'fi-livre');if(j){d.style.setProperty('--joia',j.t.cor||'#ffdb8a');d.append(el('i','fi-gema'),el('span','',RPJoias.nome(id).replace(/^Jóia /,'')),el('b','',RPJoias.efeito(j,RPJoias.lado(i.slot)||'defesa')))}else d.append(icAtrib('encaixe'),el('span','','Encaixe livre'));g.append(d)}
   box.append(g)
  }
+ if(e.infusao){const d=el('div','fi-estrela');d.append(icAtrib(IC.includes(e.infusao)?e.infusao:'magic'),el('span','','Arma infundida · '+(C?C.nome(e.infusao):e.infusao)));box.append(d)}
  const estrela=stars.info(i);
  if(estrela){const d=el('div','fi-estrela');d.append(icAtrib('estrela'),el('span','',estrela.replace(/✦ /g,'')));box.append(d)}
  return box
@@ -84,9 +85,11 @@ function fichaUso(i){
  const peca=(ic,cor,num,txt)=>{const c=el('div','fi-corpo fi-um'),d=el('div','fi-peca'),t=el('div','');d.style.setProperty('--c',cor);t.append(el('b','',num),el('small','',txt));d.append(icAtrib(ic,'g'),t);c.append(d);box.append(c)};
  const linha=(ic,nome,val,cor)=>linhaAtrib({ic,nome,txt:val,cor,v:1});
  if(j){
-  const [num,...resto]=RPJoias.efeito(j).split(' '),k=IC_JOIA[j.tipo]||(IC.includes(j.t.el)?j.t.el:'physical');
-  peca(k,j.t.cor||'#ffdb8a',num,resto.join(' '));
-  const g=el('div','fi-grade');g.append(linha('encaixe','Encaixa em',j.t.lado==='ataque'?'arma ou secundária':'armaduras, anel ou colar','#e8c079'),linha('ouro','Encaixar no Ferreiro',fmt(RPJoias.C.encaixar[j.tier-1]),'#ffe08a'));
+  // A mesma jóia faz uma coisa na arma e outra nas demais peças (joias.json → cores).
+  for(const [l,onde] of j.t.ataque===j.t.defesa?[['ataque','em qualquer peça']]:[['ataque','na arma ou na secundária'],['defesa','nas outras peças']]){
+   const t=RPJoias.C.tipos[l==='ataque'?j.t.ataque:j.t.defesa]||{},[num,...resto]=RPJoias.efeito(j,l).split(' ');
+   peca(IC_JOIA[l==='ataque'?j.t.ataque:j.t.defesa]||(l==='defesa'?'def':IC.includes(t.el)?t.el:'physical'),j.t.cor||'#ffdb8a',num,resto.join(' ')+' '+onde)}
+  const g=el('div','fi-grade');g.append(linha('ouro','Encaixar no Ferreiro',fmt(RPJoias.C.encaixar[j.tier-1]),'#ffe08a'));
   if(j.tier<RPJoias.C.tiers.length)g.append(linha('nivel',RPJoias.C.fusao+' iguais viram','1 '+RPJoias.C.tiers[j.tier].toLowerCase(),'#ffc56b'));
   box.append(g)
  }else if(v.heal)peca('hp',CORES_ATRIB.hp,'+'+fmt(v.heal),'de vida ao beber');

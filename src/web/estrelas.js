@@ -62,9 +62,11 @@ const stars=(()=>{
  }
  function awake(i){return !!i?.echoOf&&!!i.starTag&&!!p&&active()===i.starTag&&wallet().marks[i.starTag]?.piece===primary(i)}
  function effective(i){
-   if(!awake(i))return i
+   // As linhas da própria peça e a infusão (oficios.js) valem por cima do catálogo.
+   const peca=x=>window.RPOficios?RPOficios.peca(x):x
+   if(!awake(i))return peca(i)
    const v=book.get(i.echoOf)
-   return {...i,stats:v.stats,values:v.values}
+   return peca({...i,stats:v.stats,values:v.values})
  }
  function info(i){
    const k=passive(i)
@@ -244,7 +246,8 @@ const stars=(()=>{
  }
  function setupStars(){
    panel=widget('stellar','Poeira Estelar',{width:392,height:574,minW:278,minH:230})
-   const launch=button('',()=>open(),'st-launch')
+   // A Poeira é serviço da Alquimista (oficios.js): o botão do inventário só mostra o saldo fora de casa.
+   const launch=button('',()=>inTown()?open():say('A Alquimista da sua casa cuida da Poeira Estelar.'),'st-launch')
    launch.id='kt-st-launch';launch.append(vial(),el('span','','Poeira Estelar'),el('b','','0'))
    gearWin.body.append(launch)
    setInterval(timers,500)

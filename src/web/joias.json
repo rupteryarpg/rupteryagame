@@ -1,5 +1,5 @@
 {
- "versao": 3,
+ "versao": 4,
  "resMax": 75,
  "slotsAtaque": [
   "weapon",
@@ -58,7 +58,7 @@
   2,
   0.5
  ],
- "nivelMin": 50,
+ "nivelMin": 20,
  "grandeSoEliteEco": true,
  "tiers": [
   "Pequena",
@@ -79,10 +79,10 @@
   6000
  ],
  "encaixar": [
-  500,
-  2000,
-  8000,
-  32000
+  300,
+  1200,
+  5000,
+  20000
  ],
  "remover": [
   750,
@@ -299,30 +299,83 @@
     7
    ],
    "cor": "#4fc77a"
+  },
+  "magico": {
+   "nome": "Mágico",
+   "lado": "ataque",
+   "efeito": "elemento",
+   "el": "magic",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "cor": "#b77cff"
+  },
+  "veneno": {
+   "nome": "Veneno",
+   "lado": "ataque",
+   "efeito": "elemento",
+   "el": "poison",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "cor": "#8ee04f"
+  },
+  "natureza": {
+   "nome": "Natureza",
+   "lado": "ataque",
+   "efeito": "elemento",
+   "el": "nature",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "cor": "#c9a35b"
+  },
+  "res-magico": {
+   "nome": "Resistência Mágica",
+   "lado": "defesa",
+   "efeito": "resist",
+   "el": "magic",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "cor": "#b77cff"
   }
  },
  "regioes": {
   "ceus": [
-   "res-sombrio",
-   "res-fogo",
+   "sombrio",
+   "fogo",
    "sagrado",
    "gelo"
   ],
   "descida": [
-   "res-sagrado",
-   "res-gelo",
+   "sagrado",
+   "gelo",
    "sombrio",
    "fogo"
   ],
   "ruinas": [
-   "res-veneno",
-   "res-natureza",
-   "fogo"
+   "veneno",
+   "natureza",
+   "fogo",
+   "magico"
   ],
   "bosque": [
-   "res-fisica",
    "fisico",
-   "impacto"
+   "natureza",
+   "veneno"
   ]
  },
  "areas": {
@@ -340,9 +393,143 @@
   "esgotos": "bosque"
  },
  "universal": [
-  "critico",
-  "velocidade",
-  "roubo"
+  "prisma"
  ],
- "universalAte": 2
+ "universalAte": 2,
+ "ressonancia": {
+  "minimo": 3,
+  "bonus": 25
+ },
+ "cores": {
+  "fisico": {
+   "nome": "Física",
+   "cor": "#f2ead8",
+   "ataque": "fisico",
+   "defesa": "res-fisica",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "arte": 0
+  },
+  "magico": {
+   "nome": "Mágica",
+   "cor": "#b77cff",
+   "ataque": "magico",
+   "defesa": "res-magico",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "arte": 5
+  },
+  "fogo": {
+   "nome": "de Fogo",
+   "cor": "#ff8a3d",
+   "ataque": "fogo",
+   "defesa": "res-fogo",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "arte": 2
+  },
+  "gelo": {
+   "nome": "de Gelo",
+   "cor": "#7fd8ff",
+   "ataque": "gelo",
+   "defesa": "res-gelo",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "arte": 3
+  },
+  "sagrado": {
+   "nome": "Sagrada",
+   "cor": "#ffd75a",
+   "ataque": "sagrado",
+   "defesa": "res-sagrado",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "arte": 4
+  },
+  "sombrio": {
+   "nome": "Sombria",
+   "cor": "#e0566e",
+   "ataque": "sombrio",
+   "defesa": "res-sombrio",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "arte": 8
+  },
+  "natureza": {
+   "nome": "da Natureza",
+   "cor": "#c9a35b",
+   "ataque": "natureza",
+   "defesa": "res-natureza",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "arte": 1
+  },
+  "veneno": {
+   "nome": "Venenosa",
+   "cor": "#8ee04f",
+   "ataque": "veneno",
+   "defesa": "res-veneno",
+   "valores": [
+    2,
+    3.5,
+    5,
+    7
+   ],
+   "arte": 14
+  },
+  "prisma": {
+   "nome": "Prismática",
+   "cor": "#ffffff",
+   "ataque": "velocidade",
+   "defesa": "velocidade",
+   "valores": [
+    2,
+    3,
+    5,
+    7
+   ],
+   "arte": 7
+  }
+ },
+ "antigos": {
+  "impacto": "fisico",
+  "res-fisica": "fisico",
+  "res-fogo": "fogo",
+  "res-gelo": "gelo",
+  "res-sagrado": "sagrado",
+  "res-sombrio": "sombrio",
+  "res-veneno": "veneno",
+  "res-natureza": "natureza",
+  "critico": "prisma",
+  "velocidade": "prisma",
+  "roubo": "prisma"
+ }
 }
