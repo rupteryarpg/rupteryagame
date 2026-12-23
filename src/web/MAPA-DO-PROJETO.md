@@ -167,6 +167,13 @@ Os layouts conservam os 233 índices de referência e o marcador do Ossuário. `
 - Sem portais por enquanto (pedido do dono): `passagens` liga os trechos quando o herói anda até o fim da faixa. A volta é o botão **IR PARA CASA** (`irParaCasa` em [game.js](game.js)), liberado 20 s depois do último ataque recebido (`p.atacadoEm`). O tempo é contado no navegador.
 - Servidor: [visao-lateral.sql](servidor/visao-lateral.sql) (chegada, portais, criaturas, espólio e vagas 10000 a 10035) e [desfazer-visao-lateral.sql](servidor/desfazer-visao-lateral.sql). Teste: [lateral.cjs](servidor/teste/lateral.cjs).
 
+### Dungeons (dez/2026, em prévia)
+
+- Regras em [dungeon.json](dungeon.json), a mesma cópia para o jogo e para o banco (`cat_config` chave `dungeons`): tempo da entrada, chance, duração, criaturas por andar, Premier, lugares dos monstros (`lugares`) e colunas onde a entrada pode abrir (`vaos`, trecho 1 e trecho 2).
+- Jogo: [dungeon.js](dungeon.js) (`RPDungeon`). Cria os andares 21 a 32 (`dg0` a `dg11`), vazios até alguém entrar; `povoa` põe as criaturas do tema; `desenha` mostra a entrada no cenário e o baú; `barra` fecha a descida com elite vivo; `servidor` lê o `dg` de cada sincronização; `janela` é a confirmação. Estilo em [dungeon.css](dungeon.css). Andares pares usam a cena espelhada (`espelho` em [lateral.js](lateral.js)).
+- Servidor: [dungeon.sql](servidor/dungeon.sql). `dungeon_entrada` sorteia lugar e hora por período (igual para todos), `dungeon_command` (operação `dungeon`: `entrar`, `sair`, `bau`) confere lugar, hora e vaga, reserva um andar para o jogador ou a party e o repovoa; `elite_grade` dá o grau pela vaga (20000 a 21199: andar 1 Branco, 2 Azul, 3 Vermelho, vaga 75 Premier); quem morre lá não renasce; `premiar` paga ×1,5 e dobra a chance de raridade; `dungeon_bau` sorteia o baú. Volta: [desfazer-dungeon.sql](servidor/desfazer-dungeon.sql). Fechar tudo sem desfazer: `chance` 0 em `cat_config`.
+- Mudou `dungeon.json`: `npm run catalogo` e troque a linha de `cat_config` em `dungeon.sql`. Teste: [dungeon.cjs](servidor/teste/dungeon.cjs) (`FOTOS=/caminho/prefixo` grava as telas).
+
 ### Encontros e recompensas
 
 - Cada personagem controla os Ecos pelo Analisador ou em **Chefes → Ecos da hunt**. Do nível 150 ao 400 a opção começa desligada. A partir do 401 o sorteio fica ativo. Cada minuto em combate em uma hunt dá 1% de chance em PvE e até 1,5% em PvP. Os seis resultados são equiprováveis. Entrar em outro mapa ou mudar a opção encerra o encontro atual.
