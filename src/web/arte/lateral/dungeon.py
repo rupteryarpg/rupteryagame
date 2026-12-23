@@ -274,6 +274,12 @@ def amplia(a,f,p,seed,detalhe=.16,pont=.20,suave=.7,contorno=True,ini=0,fim=1):
     # a cor de dentro escorre para fora antes de ampliar, para a beira não escurecer
     i=nd.distance_transform_edt(~m,return_distances=False,return_indices=True);l=l[i[0],i[1]];g=nd.gaussian_filter(l,suave*.5);L=nd.zoom(g,(H/h,W/w),order=3,mode='nearest')[:H,:W];M=nd.zoom(nd.gaussian_filter(m.astype(float),suave),(H/h,W/w),order=3,mode='nearest')[:H,:W]+(fbm(W,H,5,5,seed+3,2)-.5)*.22>.5
     t=ini+(fim-ini)*L+(fbm(W,H,6,5,seed,2)-.5)*detalhe*1.6+(fbm(W,H,34,26,seed+1,2)-.5)*detalhe*1.4;k=np.clip(t*len(p)+(bay(H,W)-.5)*pont,0,len(p)-1).astype(int);k=limpa(k);o=vazio(W,H);o[M,:3]=p[k[M]];o[M,3]=255;return contorna(o,'%02x%02x%02x'%tuple(p[0])) if contorno else o
+# ---------- lugar do baú ----------
+def estrado(c,x,w,seed,topo,frente,cor_,y0=12,h=23,e=7,torto=1.4,inset=6):
+    """plataforma baixa vista um pouco de cima, no chão: o jogo põe o pé do baú em y=30, no meio do tampo. topo(largura,altura) e
+       frente(largura,altura) devolvem a textura; cor_ é o contorno"""
+    W=w+10;H=h+e+3;yy,xx=np.mgrid[0:H,0:W].astype(float);u=np.abs(xx-(W-1)/2);tp=quebra((u<w/2-inset*(1-yy/h))&(yy<h)&(yy>=1),seed,torto,8)&(yy<h);fr=(yy>=h)&(yy<h+e-(ruido(W,2,7,2,seed+1)[0]>.62)*1)&(u<w/2-.5+(ruido(2,H,2,3,seed+2)[:,:1]-.5)*2);o=vazio(W,H);t=topo(W,H);f=frente(W,H);o[tp]=t[tp];o[fr]=f[fr]
+    b=tp&(yy>=h-1);o[b,:3]=np.minimum(255,o[b,:3]*1.32+14).astype(np.uint8);b=fr&(yy<h+1);o[b,:3]=(o[b,:3]*.66).astype(np.uint8);X=x-W//2+MARGEM;Y=y0+BARRA;sombra(c.terra,x+MARGEM,Y+h+e,w*.56,5,.5);cola(c.terra,contorna(o,cor_),X-1,Y-1)
 # ---------- pontas do trecho ----------
 def encosta(c,lado,seed,pinta,P=((-150,-120),(-104,-84),(-70,-36),(-44,2),(-30,24),(-40,66),(-26,108),(-46,150),(-38,186),(-62,230),(-150,230)),frente=None,pe=None):
     """fecha a faixa depois da última casa: a parede do fundo dobra e vem até a frente. pinta(mascara, semente) devolve a pedra.
@@ -425,27 +431,22 @@ def vaos(P,seed,a=6,d=17):
 def uri_(a):
     """webp sem perdas; o esforço 3 dá o mesmo tamanho do 6 nestas imagens, em um terço do tempo"""
     b=io.BytesIO();pil(a).save(b,'WEBP',lossless=True,quality=70,method=3,exact=False);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()
+def le_arte(arq):
+    """o objeto gravado num lateral-arte-*.js (a linha que começa com const)"""
+    try:l=next(l for l in open(arq,encoding='utf8') if l.startswith('const '));return json.loads(l[l.index('{'):l.rindex('}')+1])
+    except Exception:return dict(arte={},cenas={})
 def grava_dg(tema,palcos,nota):
-    """como vida.grava_mapa, para lateral-arte-dg-<tema>.js. As imagens com * no nome servem às duas cenas do tema"""
-    mapa='dg_'+tema;N='LATERAL_DG_'+tema.upper();arq=WEB+'/lateral-arte-dg-'+tema+'.js';arte={};cenas={}
-    try: # o que já está no arquivo e não vai ser refeito agora
-        L=open(arq,encoding='utf8').read().split('\n');v=json.loads(L[2][L[2].index('{'):L[2].rindex('}')+1]);arte,cenas=v['arte'],v['cenas']
-        for l in L[3:]:
-            m=re.match(r'\w+\.arte\.(\w+)=\w+\.arte\.(\w+);',l)
-            if m:arte[m[1]]=arte[m[2]]
-    except Exception:pass
+    """como vida.grava_mapa, para lateral-arte-dg-<tema>.js: troca só as cenas dadas. `arte` do tema: imagens que servem às duas cenas (nome com *).
+       Os quadros da lava são os mesmos do mapa de cima: em vez de baixar outra vez, o arquivo aponta para eles"""
+    N='LATERAL_DG_'+tema.upper();arq=WEB+'/lateral-arte-dg-'+tema+'.js';v=le_arte(arq);arte,cenas=v['arte'],v['cenas'];cima=le_arte(WEB+'/lateral-arte-'+tema+'.js')['arte'];leve=lambda n,a:uri(a) if n in ('agua','refl','folha') else uri_(a)
     for p in palcos:
-        arte={k:v for k,v in arte.items() if not k.startswith(p.chave+'_')};im=p.exporta();nomes=[]
-        for n,a in im.items():arte[mapa+'_'+n[1:] if n[0]=='*' else p.chave+'_'+n]=uri(a) if n in ('quadros','agua','refl','folha') else uri_(a);nomes.append(n)
-        cenas[p.chave]=dict(fundo='#'+p.fundo,baixo='#'+p.baixo,arte=nomes,vida=dict(sons=p.sons,vaos=p.vaos))
-    usados={(mapa+'_'+n[1:] if n[0]=='*' else k+'_'+n) for k,c in cenas.items() for n in c['arte']};arte={k:v for k,v in arte.items() if k in usados}
-    visto={};igual=[] # imagem igual nas duas cenas vai uma vez só
-    for k in sorted(arte):
-        if arte[k] in visto:igual.append((k,visto[arte[k]]))
-        else:visto[arte[k]]=k
-    fica={k:v for k,v in arte.items() if k not in dict(igual)}
-    open(arq,'w',encoding='utf8').write('// '+nota+'\n// Gerado por arte/lateral/dungeon.py '+tema+'. Não editar à mão.\nconst '+N+'='+json.dumps(dict(arte=fica,cenas=dict(sorted(cenas.items()))),separators=(',',':'))+';\n'+''.join('%s.arte.%s=%s.arte.%s;\n'%(N,a,N,b) for a,b in igual))
-    print(os.path.basename(arq),os.path.getsize(arq)//1024,'KB',{k[len(mapa):]:len(v)//1024 for k,v in fica.items() if len(v)>2048})
+        im=p.exporta();arte.update({n[1:]:leve(n[1:],a) for n,a in im.items() if n[0]=='*'})
+        cenas[p.chave]=dict(fundo='#'+p.fundo,baixo='#'+p.baixo,vida=dict(sons=p.sons,vaos=p.vaos),arte={n:leve(n,a) for n,a in im.items() if n[0]!='*'})
+    fio=''
+    if any('*quadros' in p.im for p in palcos) or 'quadros' in arte or cima.get('quadros'):
+        if cima.get('quadros') and tema=='vorgath':arte.pop('quadros',None);fio='%s.arte.quadros=LATERAL_%s.arte.quadros;\n'%(N,tema.upper())
+    open(arq,'w',encoding='utf8').write('// '+nota+' Gerado por arte/lateral/dungeon.py '+tema+'. Não editar à mão.\nconst '+N+'='+json.dumps(dict(arte=arte,cenas=dict(sorted(cenas.items()))),separators=(',',':'))+';\n'+fio)
+    L=dict(arte);L.update({k[-1]+'_'+n:u for k,c in cenas.items() for n,u in c['arte'].items()});print(os.path.basename(arq),round(os.path.getsize(arq)/1000),'KB',{k:len(u)//1000 for k,u in L.items() if len(u)>2000})
 if __name__=='__main__':
     q=sys.argv[1:]
     if not q:sys.exit(__doc__ or 'Uso: python3 dungeon.py <%s|entradas> [cena...]'%'|'.join(TEMAS))

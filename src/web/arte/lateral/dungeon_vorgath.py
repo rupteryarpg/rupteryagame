@@ -78,7 +78,7 @@ def forja_perto(w,h,seed,cor_,f):
 QF=None
 def fundo_comum(c):
     global QF
-    c.im['quadros']=quadros_do_rio(2,RIO2);c.camada('*ceu',ceu(1024,300,'070304 120506 230808 3a0c0a 5c160a 86280c b4460e d8701c',6,.12,.5,1.3),.03,-292);c.camada('*forja1',forja_longe(1024,240,41,'7a2a10',.66),.13,-232)
+    c.im['*quadros']=quadros_do_rio(2,RIO2);c.camada('*ceu',ceu(1024,300,'070304 120506 230808 3a0c0a 5c160a 86280c b4460e d8701c',6,.12,.5,1.3),.03,-292);c.camada('*forja1',forja_longe(1024,240,41,'7a2a10',.66),.13,-232)
     if QF is None:QF=[queda(w,130,81+w,pal('7a2a10 9c3a12 c05414 dc7a24 f0a444 f8c874'),8,topo=2,larga=1.05,fios=(2.6,34),veloz=1,espuma=.4) for w in (20,10)]
     c.quadros([(QF[0],8,300,-22,8),(QF[1],8,690,-22,8,3),(QF[1],8,960,-22,8,5)],.13,1024);c.nevoa(.24,-90,86,NEV,.34,4,3);c.camada('*forja2',forja_perto(1408,250,53,'2a0c0a',.40),.42,-242);c.nevoa(.55,-54,48,'e0641e',.24,6,7)
 def rio_de_lava(c,seed,topo,baixo,pedras=()):
@@ -187,10 +187,12 @@ def dg_vorgath2():
         t=vazio(LARG,ALT);tubo(t,curva(MP([(x+s*66,-30,R),(x+s*30,-44,R),(x+s*4,-78,R),(x,-130,R),(x,-280,R)])),FER,2591+x,casca=.28);q=(t[...,3]>0)&((yy.astype(int)%52)<6)&(yy<HOR-90);t[q]=tinta(np.clip(.62-.4*(xx-MARGEM-x)/R*.5-.12*((yy.astype(int)%52)>4),.05,.99),BRZ,.15)[q];t[np.arange(ALT)[:,None].repeat(LARG,1)>HOR-8]=0;projeta(p,t[...,3]>0,6,7,.45,5);cola(p,contorna(t,'070508')[1:-1,1:-1],0,0)
     boca_de_forno(c,p,1200,-40,30,44,2595,.7);boca_de_forno(c,p,1500,-40,30,44,2597,.7);torre_de_ferro(p,1590,250,30,2599,1);torre_de_ferro(p,1930,250,30,2601,-1);musgo_em(p,2603,CRO[2:7],.50,(2,6))
     D=demonio();dx=1350-95;dy=10-D.shape[0];na_parede(p,D,dx+MARGEM,dy+HOR,8,8,.4);P=c.poe;mo=lambda W,H,s:rocha(silhueta(W,H,lambda u:math.sin(math.pi*min(1,max(0,u)))**.6*(.75+.25*math.sin(u*11+s)),s,3,9),s,ROC,13,.8,musgo=CRO[2:7])
-    laje=vazio(84,22);y2,x2=np.mgrid[0:22,0:84].astype(float);mm=(y2>=1+(np.abs(x2-41.5)>36)*4)&(np.abs(x2-41.5)<40);t=.52-.004*x2-.28*(y2>10)+.26*(y2<3)+(fbm(84,22,12,5,2615,2)-.5)*.4;laje[mm]=tinta(np.clip(t,.03,.99),FER,.2)[mm];r_=mm&(y2>12)&(y2<15)&((x2.astype(int)%9)<2);laje[r_,:3]=FER[7];P(contorna(laje,'070508'),1708,21,True,.5) # estrado do baú
+    def tampo(w,h): # chapa de ferro com moldura e rebites
+        yy,xx=np.mgrid[0:h,0:w].astype(float);u=np.abs(xx-(w-1)/2);t=.46-.10*(1-yy/h)+(ruido(w,h,30,1.8,2615)-.5)*.20+(fbm(w,h,26,12,2617,3)-.5)*.34;q=np.minimum(w/2-4-u-(1-yy/23.)*6,np.minimum(yy-1,22-yy));t=np.where((q>=4)&(q<5),t-.24,t);t=np.where(q<4,t+.12,t);g=(q>=1)&(q<3)&((xx.astype(int)%9)<2);t=np.where(g,.92,t);return tinta(np.clip(t,.03,.99),FER,.18)
+    estrado(c,1700,94,2619,tampo,lambda w,h:chapa(np.ones((h,w),bool),2621),'070508')
     P(mo(84,26,5),1270,12);P(mo(84,26,6),1430,12);P(dragao(),1130,12,k=.5);P(vira(dragao()),1572,12,k=.5);P(pilar_ferro(),1666,9);P(pilar_ferro(),1752,9);P(escuro(peca('dead_Pile_sculls_shadow1'),.72),1250,13);P(peca('skulls'),1440,14);P(mo(120,34,7),210,10);P(mo(70,20,9),560,12);P(mo(96,28,11),1860,11);P(bigorna(76,44,5,0),1846,13);P(peca('dead_Bones_shadow1_6'),720,12);P(peca('dead_Bones_shadow1_9'),860,11);P(peca('dead_Bones_shadow1_10'),892,11);P(peca('dead_Bones_shadow1_12'),1036,12);c.fecha()
-    po=vazio(150,24);y2,x2=np.mgrid[0:24,0:150].astype(float);mm=quebra(((x2-75)/58.)**2+((y2-11)/6.)**2<1,2611,3,12);po[mm]=tinta(np.clip(.62+(fbm(150,24,22,4,2613,3)-.5)*.9+.3*(1-np.abs(x2-75)/75),.02,.99),LAV,.3)[mm];b_=nd.binary_dilation(mm,iterations=2)&~mm;po[b_,:3]=LAV[0];po[b_,3]=255;cola(c.brasa,po,1350-75+MARGEM,BARRA+1) # poça ao pé da boca
-    for x,y,w,s in ((560,112,110,3),(980,96,96,5),(1350,112,124,7)):grelha(c,x,y,w,40 if x==1350 else 34,s)
+    po=vazio(130,14);y2,x2=np.mgrid[0:14,0:130].astype(float);mm=quebra(((x2-65)/54.)**2+((y2-5)/4.4)**2<1,2611,2.4,12);po[mm]=tinta(np.clip(.62+(fbm(130,14,22,4,2613,3)-.5)*.9+.3*(1-np.abs(x2-65)/65),.02,.99),LAV,.3)[mm];b_=nd.binary_dilation(mm,iterations=1)&~mm;po[b_,:3]=LAV[0];po[b_,3]=255;cola(c.brasa,po,1350-65+MARGEM,BARRA-1) # poça rente à boca: acaba antes da primeira casa
+    for x,y,w,s in ((540,112,110,3),(980,124,96,5),(1560,118,104,7)):grelha(c,x,y,w,34,s)
     c.luz(1350,-10,330,LUZ,1.0,.80,110);c.luz(1350,26,330,LUZ,.80,.34);c.luz(72,-80,170,CEU_,.9,.9);c.luz(1708,-24,90,LUZ,.55);encosta(c,-1,2621,FIM);encosta(c,1,2623,FIM);acaba(c)
     q,X0,Y0=garganta_do_demonio(D);c.quadros([(q,8,dx+X0+33,dy+Y0+62,9)]);q,X0,Y0=olhos_do_demonio();c.quadros([(q,8,dx+X0+56,dy+Y0+26,6)]);g=c.grupo()
     for x,h in ((300,64),(420,48),(540,80),(660,52),(780,70),(910,44),(1030,84),(1110,56),(1660,40),(1800,60)):k=corrente(h,pal('0b090d 26222a 504a52 928c90'),gancho=1 if h<62 else None);g.pendura(k,x,-118,[0,k.shape[0],2.6,4,0])

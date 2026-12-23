@@ -187,7 +187,11 @@ def dg_altheon2():
     P(monte(120,24,2341),1236,11);P(monte(104,20,2343),1472,11)
     for i,(w,y) in enumerate(((214,13),(180,5),(146,-3))): # degraus do altar
         d=vazio(w+4,12);yy2,xx2=np.mgrid[0:12,0:w+4].astype(float);mm=(xx2>1)&(xx2<w+2)&(yy2<11);t=.60-.0012*xx2+.24*(yy2<3)-.26*(yy2>8)+(fbm(w+4,12,14,5,2345+i,2)-.5)*.4;d[mm]=tinta(np.clip(t,.02,.99),MAR,.15)[mm];z=mm&(yy2>=5)&(yy2<8)&(fbm(w+4,12,40,12,2349+i,2)>.36);d[z]=tinta(.5+.4*ruido(w+4,12,6,3,2351+i),OURO[1:6],.2)[z];P(contorna(d,'141a2e'),1350,y)
-    pl=vazio(80,21);yy2,xx2=np.mgrid[0:21,0:80].astype(float);m_=(yy2>=1+(np.abs(xx2-39.5)>34)*4)&(np.abs(xx2-39.5)<38);t=.64-.004*xx2-.28*(yy2>9)+.20*(yy2<4)+(fbm(80,21,9,5,2361,2)-.5)*.4;pl[m_]=tinta(np.clip(t,.02,.99),MAR,.2)[m_];z=m_&(yy2>=9)&(yy2<12);pl[z]=tinta(.5+.4*ruido(80,21,6,3,2363),OURO[1:6],.2)[z];c.poe(contorna(pl,'141a2e'),1706,21,True,.5) # pedestal do baú
+    def tampo(w,h): # mármore com filete de ouro e losango no meio
+        yy,xx=np.mgrid[0:h,0:w].astype(float);u=np.abs(xx-(w-1)/2);t=.70-.12*(1-yy/h)+(fbm(w,h,26,10,2361,3)-.5)*.40-.0012*xx;o=tinta(np.clip(t,.04,.99),MAR,.2);q=np.minimum(w/2-9-u-(1-yy/23.)*5,np.minimum(yy-3,19-yy));z=((q>=0)&(q<1.6))|(np.abs(u/15.+np.abs(yy-11)/6.5-1)<.12);o[z]=tinta(.45+.45*ruido(w,h,8,4,2363),OURO[1:6],.2)[z];return o
+    def frisa(w,h):
+        yy,xx=np.mgrid[0:h,0:w].astype(float);o=tinta(np.clip(.50+(fbm(w,h,20,8,2365,2)-.5)*.4,.04,.99),MAR,.2);z=(yy>=25)&(yy<28);o[z]=tinta(.35+.5*((xx.astype(int)%9)<5)*np.ones((h,1))*.6+.2*ruido(w,h,5,3,2367),OURO[1:6],.2)[z];return o
+    estrado(c,1700,92,2369,tampo,frisa,'141a2e')
     P(coluna_caida(130,13,2353),560,13);P(monte(110,26,2355),900,12);P(monte(70,18,2357),1600,12);P(peca('olStandard'),1828,8);P(peca('olStandard'),1940,8);c.fecha();musgo_em(p,2359,MUS,.62,(1,5))
     for x,dy in ((282,12),(1212,14),(1490,14),(1660,12),(1752,12)):P_=peca('olPyre');c.poe(P_,x,dy);c.FG.append([x,dy-P_.shape[0]+4,.8,'a' if x<1600 else 'v',34]);c.luz(x,dy-34,90,CR if x<1600 else 'ffc060',.6,.9,None,.6)
     c.fecha();poe_cristal(c,[(1262,13,46,46,5),(1440,14,50,52,7),(1418,16,26,24,9),(1290,16,24,22,11),(960,12,36,32,13),(500,12,30,26,15),(2050,12,38,34,17)])

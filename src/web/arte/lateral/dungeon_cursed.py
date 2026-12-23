@@ -137,7 +137,9 @@ def dg_cursed2():
     en=lambda W,H,s:rocha(silhueta(W,H,lambda u:math.sin(math.pi*min(1,max(0,u)))**.6*(.75+.25*math.sin(u*11+s)),s,3,9),s,CLA,13,.75,desce=.4)
     P(en(84,20,5),1268,10);P(en(96,24,6),1440,11);P(asa,1470,12);P(en(44,14,8),1498,14);al=peca('altar').copy();al[:18]=0;al=recorta(al);P(al,1350,13);P(peca('dead_Pile_sculls_shadow1'),1224,11);P(peca('skulls'),1392,14);P(peca('skulls'),1316,15)
     ossos_no_chao(c,(('dead_Bones_shadow1_6',470,11),('dead_Bones_shadow1_7',760,11),('dead_Bones_shadow1_3',1120,12),('dead_Bones_shadow1_15',1560,12),('dead_Bones_shadow1_1',980,12),('dead_Bones_shadow1_12',1880,11)))
-    pl=vazio(76,20);yy2,xx2=np.mgrid[0:20,0:76].astype(float);m_=(yy2>=2+(np.abs(xx2-37.5)>31)*4)&(np.abs(xx2-37.5)<36);t=.62-.004*(xx2)-.30*(yy2>9)+.20*(yy2<4)+(fbm(76,20,9,5,2233,2)-.5)*.4;t=np.where((yy2>=9)&(yy2<10),.05,t);pl[m_]=tinta(np.clip(t,0,.99),CLA[1:],.2)[m_];c.poe(contorna(pl,'0e1022'),1706,21,True,.5) # o pedestal do baú
+    def tampo(w,h): # tampa de túmulo gasta, com moldura entalhada
+        yy,xx=np.mgrid[0:h,0:w].astype(float);u=np.abs(xx-(w-1)/2);t=.62-.10*(1-yy/h)+(fbm(w,h,22,10,2233,3)-.5)*.5-.0015*xx;q=np.minimum(w/2-9-u-(1-yy/23.)*5,np.minimum(yy-3,19-yy));t=np.where((q>=0)&(q<1.2),t-.30,t);t=np.where((q>=1.2)&(q<2.2),t+.16,t);o=tinta(np.clip(t,.04,.99),CLA[1:],.2);trinca(o,2235,CLA,2,comp=(14,30));return o
+    estrado(c,1700,90,2237,tampo,lambda w,h:alvenaria(np.ones((h,w),bool),2239,CLA,(30,31),(16,30)),'0b0c1c')
     for x,dy,q in ((300,12,.7),(596,12,.8),(816,12,.8),(1176,12,.7),(1536,12,.7),(1668,13,.8),(1748,13,.8),(1980,12,.8),(142,12,.7)):velinhas(c,x,dy,26,q)
     braseiro_(c,1246,12,.8);braseiro_(c,1454,12,.8);c.fecha();
     c.FG.append([1350,-20,2.1,'c',0]);c.luz(1350,-14,250,FOGO,.82,.80,96);c.luz(1350,24,300,FOGO,.62,.34);c.luz(70,-80,150,'9ab4dc',.8,.9);c.luz(1706,-24,80,VELA,.7)

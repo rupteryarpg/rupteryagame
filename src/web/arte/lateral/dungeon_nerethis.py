@@ -171,8 +171,15 @@ def dg_nerethis2():
     for x,y in cai_do_vao(livre,[r.randrange(220,1640) for _ in range(40)],-1):e=vazio(24,64);l=r.randrange(18,58);tubo(e,[(12,-3,r.uniform(5,9)),(12+r.uniform(-1,1),l*.5,r.uniform(2.4,4.4)),(12,l,.7)],ROC,x,casca=.5);cola(p,e,x-12+MARGEM,y+HOR-3)
     PC=[];P=c.poe;sg=lambda W,H,s:estalagmite(W,H,s,ROC)
     P(sg(110,120,11),238,9);P(sg(60,46,12),470,10);P(sg(70,40,13),1010,11);P(sg(96,96,14),1626,9);P(sg(44,30,15),1960,11);P(sg(130,110,16),2000,9);P(casco_virado(),884,12);P(troca(peca('oceano0'),COB,.1,1),1090,13);P(peca('ctBarrel'),1796,12);P(peca('ctBarrel'),1822,13);P(peca('ctCrate'),1850,12);P(troca(peca('oceano17'),OSSO,0,1),540,13);P(peca('dead_Bones_shadow1_7'),1150,12);P(peca('dead_Bones_shadow1_3'),1480,13);P(peca('oceano1'),1900,11);P(peca('oceano13'),330,12);P(peca('oceano33'),812,13)
-    pl=vazio(86,24);yy2,xx2=np.mgrid[0:24,0:86].astype(float) # estrado do baú, de tábuas
-    pl=np.concatenate([tabuas(84,2493,MAD[1:],11),vazio(84,4)],0);tub=vazio(90,20);tubo(tub,[(2,13,2.6),(45,14,3.0),(88,13,2.6)],MAD,3);cola(pl,tub[:, 3:87],0,0,atras=True);c.poe(maior(pl),1708,21,True,.5)
+    def tampo(w,h): # tábuas velhas, uma ao lado da outra, com pregos e veio
+        r=np.random.RandomState(2493);xs=[0]
+        while xs[-1]<w:xs.append(xs[-1]+r.randint(9,15))
+        xs=np.array(xs);yy,xx=np.mgrid[0:h,0:w].astype(float);X=np.clip(xx+(xx-w/2)*(1-yy/23.)*.10,0,w-1);k=np.searchsorted(xs,X,side='right')-1;d=X-xs[k];t=.50+(r.rand(len(xs))[k]-.5)*.30+(ruido(w,h,2.4,16,2495)-.5)*.5-.10*(1-yy/h);t=np.where(d<1,.06,t);t=np.where((d>=1)&(d<2),t+.12,t);o=tinta(np.clip(t,.03,.99),MAD[1:],.15)
+        for a,b_ in zip(xs,xs[1:]):
+            for y in (4,18):
+                if a+4<w:o[y,int(a+(b_-a)/2),:3]=MAD[0]
+        return o
+    estrado(c,1700,94,2497,tampo,lambda w,h:tampo(w,h)[::-1]//2+np.array([0,0,0,128],np.uint8),'0c080e',torto=2.0)
     cais(c,1220,1470,2491,8,56,PC);lanterna_no_poste(c,PC,740,11,50);lanterna_no_poste(c,PC,1752,12,46);c.fecha();c.luz(70,-80,160,'8cc8c4',.8,.9);c.luz(1330,-46,330,CI,.62,.75,120);c.luz(1330,26,320,CI,.70,.34);c.luz(1540,-40,150,CI,.5,.8,70)
     encosta(c,-1,2501,FIM);encosta(c,1,2503,FIM);c.acaba();q1=queda(9,150,2507,ESP,8,topo=2,larga=1.4,fios=(1.8,20),espuma=.8);q2=queda(26,150,2509,ESP,8,topo=2,larga=1.1,fios=(2.4,26),espuma=.9);c.quadros([(q1,8,460,-30,12),(q2,8,1006,-42,12,3),(q1,8,1606,-26,12,5)]);c.op('v',[[448,-34,18,5,'#c8f4ee',4,7,2],[992,-46,24,6,'#c8f4ee',5,8,3],[1022,-46,22,6,'#c8f4ee',4,8,3]]);rio.jatos
     g=c.grupo()

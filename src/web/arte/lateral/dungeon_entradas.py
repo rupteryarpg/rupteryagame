@@ -1,5 +1,5 @@
-# As cinco bocas de dungeon que aparecem nos mapas de cima e o baú. Cada boca é uma peça avulsa de 150 x 140 px em 6 quadros (8 por segundo):
-# a linha do horizonte passa PE px acima do pé, e o que está abaixo dela assenta no chão. Uso: python3 dungeon.py entradas
+# As cinco bocas de dungeon que aparecem nos mapas de cima e o baú. Cada boca é uma peça avulsa de 150 x 135 px em 6 quadros (8 por segundo):
+# a linha do horizonte passa PE_JOGO px acima do pé, e o que está abaixo dela assenta no chão. Uso: python3 dungeon.py entradas
 from dungeon import *
 from bosque import cogumelo,orelhas,P_COPA,P_MATO,samambaia
 import dungeon_bosque as B,dungeon_cursed as C,dungeon_altheon as A,dungeon_nerethis as N,dungeon_vorgath as V
@@ -199,6 +199,7 @@ def bau():
     for x,y in ((9,6),(36,3),(21,2),(30,7)): # estrelas
         o[y,x-1:x+2]=(*O_[4],255);o[y-1:y+2,x]=(*O_[4],255);o[y,x]=(255,255,255,255)
     m=o[...,3]==255;q=contorna(np.where(m[...,None],o,0).astype(np.uint8),'160a0c')[1:-1,1:-1];z=q[...,3]==0;q[z]=o[z];L.append(q);return L
+PE_JOGO=7;TIRA=dict(bosque=101,cursed=92,altheon=92,nerethis=92,vorgath=92) # o jogo põe o pé 7 px abaixo do horizonte: saem 5 linhas do miolo reto do vão, para o alto continuar inteiro na tela
 BOCAS=dict(bosque=boca_bosque,cursed=boca_cursed,altheon=boca_altheon,nerethis=boca_nerethis,vorgath=boca_vorgath)
 def grava(so=()):
     arq=WEB+'/lateral-arte-entradas.js';d={}
@@ -206,7 +207,7 @@ def grava(so=()):
     except Exception:pass
     for k,f in BOCAS.items():
         if so and k not in so:continue
-        F,b,l=f();a=np.concatenate([apara_(q) for q in F],1);op=a[...,3]==255;c=indexa(a,72);a[op]=c[op];y=H-PE;d[k]=dict(src=uri(a),w=W,h=H,n=Q,pe=PE,boca=[b[0],b[1]+y,b[2],b[3]],luz=[l[0],l[1]+y,l[2],l[3]]);grava_png(a,k)
+        F,b,l=f();t=TIRA[k];n=PE-PE_JOGO;a=np.concatenate([encurta(apara_(q),t,t+n) for q in F],1);op=a[...,3]==255;c=indexa(a,72);a[op]=c[op];y=H-PE;r=lambda v:v+y-(n if v+y>=t+n else 0);d[k]=dict(src=uri(a),w=W,h=H-n,n=Q,pe=PE_JOGO,boca=[b[0],r(b[1]),b[2],r(b[1]+b[3])-r(b[1])],luz=[l[0],r(l[1]),l[2],l[3]]);grava_png(a,k)
     if not so or 'bau' in so:L=bau();a=np.concatenate(L,1);d['bau']=dict(src=uri(a),w=L[0].shape[1],h=L[0].shape[0],n=2,pe=2);grava_png(a,'bau')
     open(arq,'w',encoding='utf8').write('// Bocas de dungeon para os mapas de cima e o baú do Covil, desenhadas com a rocha, a cantaria e as plantas dos próprios mapas.\\n// Gerado por arte/lateral/dungeon.py entradas. Não editar à mão. n quadros lado a lado; pe = linhas que ficam abaixo do horizonte; boca e luz em px dentro do quadro.\\nconst LATERAL_ENTRADAS='.replace('\\n','\n')+json.dumps({k:d[k] for k in (*BOCAS,'bau') if k in d},separators=(',',':'))+';\n');print(os.path.basename(arq),os.path.getsize(arq)//1024,'KB',{k:len(v['src'])//1024 for k,v in d.items()})
 def grava_png(a,k):
