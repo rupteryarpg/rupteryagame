@@ -92,29 +92,202 @@ const RPOficios=window.RPOficios=(()=>{
   catch{st.textContent='Sem resposta do servidor. Tente de novo.';b.disabled=false;return null}
  }
 
- // Ferreiro: forja. Mostra o próximo grau, os materiais, a chance e a Energia do Ferreiro.
- function forja(){
-  const {lista,st}=janela('Ferreiro · forja','Cada grau soma 4% do atributo principal. Do +5 ao +7 a forja pede Aço Estelar e do +8 ao +10 Núcleo de Ruptura. Do +5 em diante ela pode falhar: a peça não perde nada e guarda Energia do Ferreiro; com a barra cheia o grau seguinte não falha. No +3, +6 e +9 a peça ganha um encaixe de jóia.');
-  for(const [k,i] of vestidas()){
-   const f=i.forge,j=da(i)||{},g=(i.tier||0)+1;
-   if(!f){if(i.tier===FORJA.graus)lista.append(linha(i,i.name,'Forja máxima.'));continue}
-   const mat=MATERIAL(g),fer=conta('ferro-ritual'),tm=mat?conta(mat):1,e=j.e||0,chance=e>=100?1:f.chance;
-   const r=linha(i,i.name+' → +'+g,f.gain+(g%3===0&&g<10?' · abre um encaixe':''));
-   const custo=el('small','of-custo');
-   custo.append(fer+'/'+f.ferro+' Ferro Ritual'+(mat?' · '+tm+'/1 '+nomeItem(mat):'')+' · '+fmt(f.cost)+' ouro · '+Math.round(chance*100)+'% de chance');
-   r.querySelector('.mk-txt').append(custo);
-   if(g>=5){const barra=el('span','of-energia');barra.style.setProperty('--of-e',e+'%');barra.title='Energia do Ferreiro: '+e+'/100';barra.append(el('i'));r.querySelector('.mk-txt').append(barra)}
-   const falta=fer<f.ferro?'Falta Ferro Ritual.':tm<1?'Falta '+nomeItem(mat)+'.':bloqueio(f.cost);
-   const b=button('Forjar +'+g,async()=>{
-    const res=await pedir('forjar',{slot:k},b,st);if(!res)return;
-    const d=res.a.detalhe||{};
-    if(d.falhou)efeito('falha',{titulo:i.name+' continua +'+(g-1),linha:'Energia do Ferreiro '+(d.energia||0)+'/100'});
-    else efeito('forja',{titulo:nomeItem(d.item),linha:d.encaixe?'Novo encaixe de jóia!':f.gain,antes:res.antes});
-    forja()
-   },'rk-compra');
-   b.disabled=!!falta;if(falta)b.title=falta;r.append(b);lista.append(r)
+ // ─── bigorna e mesa: o palco de cada ofício, com encaixe para a peça ───
+ // O palco é a arte de arte/oficios/bancadas.py (a própria casa, com a bigorna ou a mesa na frente), em 256 × 124 px de arte.
+ // Tudo que fica por cima dele (encaixes, materiais, efeitos) é posto em px de arte e vira porcentagem, para escalar junto.
+ const AW=256,AH=124,pc=(x,y,w,h)=>'left:'+x/AW*100+'%;top:'+y/AH*100+'%;width:'+w/AW*100+'%;height:'+h/AH*100+'%';
+ const BANCA={
+  forja:{peca:[113,38,30,30],mats:[[28,92],[64,92],[164,92],[200,92]],fx:[128,62],titulo:'Bigorna'},
+  poeira:{peca:[113,63,30,30],vidro:[160,68,22,26],fx:[128,84],titulo:'Mesa da Alquimista'}
+ };
+ // Imbuimentos: ícone da ficha (atributos.webp) e o número do bônus. As regras ficam no servidor (cat_config 'imbuimento').
+ const IMB={power:['atk','+5%','Dano'],critical:['crit','+3%','Crítico'],leech:['roubo','3%','Vampirismo'],physical:['physical','−6%','Físico'],
+  element:['magic','−6%','Elemental'],death:['dark','−8%','Trevas'],mana:['mp','+4/s','Mana'],vitality:['hp','+3/s','Vida'],stride:['move','+5%','Passos'],freedom:['haste','−35%','Lentidão']};
+ let banca=null; // {tipo, tag, onde:{slot}|{posicao}, escolha}
+ const lentas=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+ // As peças que podem ir para o encaixe: do corpo e da mochila (só equipamento).
+ function pecas(tipo){
+  const s=raw();if(!s)return [];const out=[];
+  for(const k of positions){const i=book.get(s.equipment?.[k]);if(i?.slot&&i.slot!=='bag'&&!i.joia)out.push({i,onde:{slot:k},corpo:true})}
+  (s.bag||[]).forEach((id,n)=>{const i=book.get(id);if(i?.slot&&i.slot!=='bag'&&!i.joia&&!i.pieces)out.push({i,onde:{posicao:n},corpo:false})});
+  return tipo==='forja'?out.filter(x=>x.i.forge||x.i.tier===FORJA.graus):out
+ }
+ const chave=x=>x.i.starTag||JSON.stringify(x.onde);
+ // A peça escolhida, achada de novo a cada desenho: a posição na mochila muda quando os materiais saem.
+ function escolhida(tipo){const l=pecas(tipo);return banca&&l.find(x=>chave(x)===banca.chave)||null}
+ function janelaBanca(tipo){
+  let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
+  d.innerHTML='';d.className='of-janela of-banca of-'+tipo;
+  const B=BANCA[tipo],cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));
+  const x=button('×',()=>d.close(),'of-x');x.id='kt-enc-x';x.setAttribute('aria-label','Fechar');
+  cab.append(el('h2','',B.titulo),ouro,x);
+  const palco=el('div','of-palco'),tela=document.createElement('canvas');tela.className='of-fx';tela.width=AW;tela.height=AH;palco.append(tela);
+  const st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');
+  d.append(cab,palco,el('div','of-info'),el('div','of-escolhas'),el('div','of-acoes'),el('div','of-bandeja'),st);
+  if(!d.open)d.showModal();
+  window.RPFolhas?.pede(tipo==='forja'?['aco-golpe','bt-ouro','brilho','po']:['ca-arcano','brilho-arcano','bt-arcano']);
+  return d
+ }
+ // Encaixe: um botão sobre o palco. Recebe a peça arrastada ou, no toque, a peça marcada na bandeja.
+ function encaixe(palco,caixa,conteudo,rotulo,ao){
+  const b=el('button','of-encaixe');b.type='button';b.style.cssText=pc(...caixa);b.setAttribute('aria-label',rotulo);if(conteudo)b.append(conteudo);else b.classList.add('of-vazio');
+  b.onclick=ao;palco.append(b);return b
+ }
+ // Arrastar com o dedo ou o mouse (pointer events): solta sobre o encaixe para pôr a peça. Um toque sem arrastar só marca.
+ function arrastavel(nodo,x,tipo,d){
+  nodo.addEventListener('pointerdown',e=>{
+   if(e.button>0)return;const x0=e.clientX,y0=e.clientY;let fantasma=null;
+   const mexe=ev=>{if(!fantasma&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<8)return;
+    if(!fantasma){fantasma=frame(x.i);fantasma.classList.add('of-fantasma');d.append(fantasma);d.querySelector('.of-encaixe')?.classList.add('of-espera')}
+    fantasma.style.left=ev.clientX-d.getBoundingClientRect().left-21+'px';fantasma.style.top=ev.clientY-d.getBoundingClientRect().top-21+'px'};
+   const solta=ev=>{removeEventListener('pointermove',mexe);removeEventListener('pointerup',solta);removeEventListener('pointercancel',solta);
+    if(!fantasma)return;fantasma.remove();d.querySelector('.of-encaixe')?.classList.remove('of-espera');nodo.dataset.arrastou='1';
+    const alvo=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.of-encaixe');if(alvo)poe(tipo,x)};
+   addEventListener('pointermove',mexe);addEventListener('pointerup',solta);addEventListener('pointercancel',solta)
+  })
+ }
+ function poe(tipo,x){banca={...banca,tipo,chave:chave(x),marcada:null,escolha:null};window.RPSom?.oficio?.(tipo==='forja'?'forja':'joia',.45);desenha(tipo)}
+ function bandeja(d,tipo,atual){
+  const caixa=d.querySelector('.of-bandeja');caixa.replaceChildren();
+  for(const [corpo,nome,ic] of [[true,'Corpo','def'],[false,'Mochila','capacity']]){
+   const l=pecas(tipo).filter(x=>x.corpo===corpo);if(!l.length)continue;
+   const g=el('div','of-grupo');g.append(el('span','of-rot',''));g.firstChild.append(icAtrib(ic),nome);
+   for(const x of l){
+    const b=el('button','of-peca');b.type='button';b.append(frame(x.i));b.title=x.i.name;b.setAttribute('aria-label',x.i.name+(corpo?' · vestida':' · mochila'));
+    b.setAttribute('aria-pressed',String(banca?.marcada===chave(x)||atual&&chave(atual)===chave(x)));
+    b.onclick=()=>{if(b.dataset.arrastou){delete b.dataset.arrastou;return}
+     // Toque: marca a peça; o encaixe pisca e o próximo toque nele põe. Sem nada no encaixe, já põe direto.
+     if(!atual)return poe(tipo,x);banca={...banca,marcada:chave(x)};desenha(tipo)};
+    arrastavel(b,x,tipo,d);g.append(b)
+   }
+   caixa.append(g)
   }
-  window.RPSom?.oficio?.('forja',.55)
+  if(!caixa.children.length)caixa.append(el('small','of-nada',tipo==='forja'?'Nenhuma peça para forjar.':'Nenhuma peça para imbuir.'))
+ }
+ function desenha(tipo){
+  const d=document.getElementById('kt-encanto');if(!d?.open||!d.classList.contains('of-'+tipo))return;
+  const palco=d.querySelector('.of-palco');for(const n of [...palco.children])if(!n.classList.contains('of-fx'))n.remove();
+  d.querySelector('.of-bolsa').lastChild.textContent=fmt(p.gold||0);
+  const x=escolhida(tipo),B=BANCA[tipo],marcada=banca?.marcada&&pecas(tipo).find(y=>chave(y)===banca.marcada);
+  const ao=()=>{if(marcada)poe(tipo,marcada)};
+  const e=encaixe(palco,B.peca,x?frame(x.i):null,x?x.i.name:'Encaixe da peça: arraste uma peça para cá',ao);
+  if(marcada)e.classList.add('of-espera');
+  bandeja(d,tipo,x);
+  (tipo==='forja'?bigorna:mesa)(d,palco,x)
+ }
+ // Materiais em volta da bigorna: desenho, "tenho/preciso", aceso quando tem.
+ function material(palco,pos,i,tem,precisa){
+  const m=el('div','of-mat'+(tem>=precisa?' of-tem':''));m.style.cssText=pc(pos[0],pos[1],30,28);m.title=(i?.name||'')+': '+tem+' de '+precisa;
+  const c=el('span','kt-art');if(i)c.append(icon(i));m.append(c,el('b','',fmt(Math.min(tem,99999))+'/'+fmt(precisa)));palco.append(m);return tem>=precisa
+ }
+ function ganhos(atual,prox){
+  const k=l=>l.g+'/'+l.ic+'/'+l.nome,a=new Map(linhasItem(atual).map(l=>[k(l),l])),g=el('div','of-ganho');
+  for(const l of linhasItem(prox)){const v=l.v-(a.get(k(l))?.v||0);if(!v)continue;
+   const c=el('span','fi-chip fi-sobe');c.style.setProperty('--c',l.cor);c.title=l.nome;c.append(icAtrib(l.ic),el('b','',(v>0?'+':'−')+fmt(Math.abs(v))+l.un));g.append(c)}
+  return g
+ }
+ function bigorna(d,palco,x){
+  const info=d.querySelector('.of-info'),acoes=d.querySelector('.of-acoes'),st=d.querySelector('.of-st');info.replaceChildren();acoes.replaceChildren();d.querySelector('.of-escolhas').replaceChildren();
+  const B=BANCA.forja,i=x?.i,f=i?.forge,j=da(i)||{},g=(i?.tier||0)+1,mat=f&&MATERIAL(g);
+  // Os encaixes dos materiais ficam no chão mesmo sem peça, apagados, para mostrar o que a bigorna pede.
+  const tem=[material(palco,B.mats[0],book.get('ferro-ritual'),conta('ferro-ritual'),f?.ferro||0),
+   mat?material(palco,B.mats[3],book.get(mat),conta(mat),1):true];
+  if(!f){
+   info.append(el('div','of-vazia',i?'Forja máxima: +'+FORJA.graus:'Arraste uma peça para a bigorna'));
+   const b=button('Forjar',()=>{},'of-acao');b.disabled=true;acoes.append(b);return
+  }
+  const e=j.e||0,chance=e>=100?1:f.chance,prox=stars.tagged(f.id,i.starTag);
+  const grau=el('div','of-grau');grau.append(el('b','',i.tier?'+'+i.tier:'+0'),el('i','of-seta','→'),el('b','of-novo','+'+g));
+  const meta=el('div','of-meta'),ch=el('span','of-chance'+(chance<1?' of-risco':''));ch.style.setProperty('--of-p',chance*100+'%');ch.title='Chance de dar certo';ch.append(el('b','',Math.round(chance*100)+'%'));meta.append(ch);
+  if(g>=5){const en=el('span','of-energia');en.style.setProperty('--of-e',e+'%');en.title='Energia do Ferreiro: '+e+'/100. Com 100, o próximo grau não falha.';en.append(el('i'),el('b','',e+'/100'));meta.append(en)}
+  if(g%3===0&&g<10){const ex=el('span','of-extra');ex.append(icAtrib('encaixe'),'+1');ex.title='Ganha um encaixe de jóia';meta.append(ex)}
+  info.append(grau,ganhos(peca(i),peca(prox)),meta);
+  const custo=el('span','of-custo'+(p.gold>=f.cost?'':' of-falta'));custo.append(icAtrib('ouro'),fmt(f.cost));
+  const falta=!tem[0]?problem('sem_ferro'):!tem[1]?'Falta '+nomeItem(mat)+'.':bloqueio(f.cost);
+  const b=button('Forjar',async()=>{
+   const res=await pedir('forjar',x.onde.slot?{slot:x.onde.slot}:{posicao:x.onde.posicao,item:i.starBase||i.id},b,st);if(!res)return;
+   const dt=res.a.detalhe||{};if(dt.marca)banca={...banca,chave:dt.marca};
+   martelada(d,!dt.falhou,()=>{
+    if(dt.falhou)efeito('falha',{titulo:i.name+' continua +'+(g-1),linha:'Energia do Ferreiro '+(dt.energia||0)+'/100'});
+    else efeito('forja',{titulo:nomeItem(dt.item),linha:dt.encaixe?'Novo encaixe de jóia!':f.gain,antes:x.corpo?res.antes:0});
+    st.textContent='';desenha('forja')
+   })
+  },'of-acao');
+  b.disabled=!!falta;if(falta){b.title=falta;st.textContent=falta}else st.textContent='';
+  acoes.append(custo,b)
+ }
+ // ─── efeitos do palco: biblioteca pixelfx (RPOlympFX), no mesmo pixel do palco ───
+ function toca(tela,lista,fim){
+  const c=tela.getContext('2d'),F=window.RPOlympFX,t0=performance.now();c.imageSmoothingEnabled=false;
+  const dur=Math.max(...lista.map(([n,,,de=0])=>de+((F?.efeitos[n]?.q?.at(-1)||30)*20)));
+  (function passo(){
+   const t=performance.now()-t0;c.clearRect(0,0,AW,AH);
+   for(const [n,x,y,de=0,o={}] of lista){const a=F?.efeitos[n];if(!a||t<de)continue;const k=Math.floor((t-de)/20);if(k>=a.q.at(-1))continue;
+    let q=0;while(a.q[q+1]<=k)q++;F.sprite(c,n,k,x,y,o)}
+   if(t<dur&&tela.isConnected)requestAnimationFrame(passo);else{c.clearRect(0,0,AW,AH);fim?.()}
+  })()
+ }
+ function martelada(d,deu,fim){
+  const tela=d.querySelector('.of-fx'),[x,y]=BANCA.forja.fx;
+  if(lentas())return fim();
+  const m=el('i','of-martelo');d.querySelector('.of-palco').append(m);
+  window.RPSom?.oficio?.('forja',.7);
+  setTimeout(()=>toca(tela,[['aco-golpe',x,y+4],['bt-ouro',x-6,y+2,40],['bt-ouro',x+8,y,120,{flip:true}],deu?['brilho',x,y+6,160]:['po',x,y+10,120]],()=>{m.remove()}),260);
+  setTimeout(fim,deu?620:520)
+ }
+ function imbuir(d,fim){
+  const tela=d.querySelector('.of-fx'),B=BANCA.poeira,[x,y]=B.fx,v=B.vidro;
+  if(lentas())return fim();
+  // a Poeira sai do frasco em grãos e cai dentro da peça
+  const c=tela.getContext('2d'),t0=performance.now(),vx=v[0]+v[2]/2,vy=v[1]+4,grao=Array.from({length:46},(_,n)=>({d:n*9+Math.random()*30,a:Math.random()*.6+.7,s:Math.random()*16-8}));
+  window.RPSom?.oficio?.('encanto',.7);
+  (function passo(){
+   const t=performance.now()-t0;c.clearRect(0,0,AW,AH);
+   for(const g of grao){const u=Math.min(1,Math.max(0,(t-g.d)/560));if(u<=0||u>=1)continue;const px=vx+(x-vx)*u+g.s*Math.sin(u*Math.PI),py=vy+(y-vy)*u-34*g.a*Math.sin(u*Math.PI);
+    c.fillStyle=u<.85?(g.s>0?'#b48cf4':'#e6d8ff'):'#ffffff';c.globalAlpha=1-u*.4;c.fillRect(px|0,py|0,1+(u<.3),1)}
+   c.globalAlpha=1;if(t<1000&&tela.isConnected)requestAnimationFrame(passo);else toca(tela,[['brilho-arcano',x,y+8],['bt-arcano',x,y-4,60]],null)
+  })();
+  setTimeout(fim,1050)
+ }
+ // ─── mesa da Alquimista: imbuimento ───
+ function mesa(d,palco,x){
+  const info=d.querySelector('.of-info'),esc=d.querySelector('.of-escolhas'),acoes=d.querySelector('.of-acoes'),st=d.querySelector('.of-st');
+  info.replaceChildren();esc.replaceChildren();acoes.replaceChildren();
+  const C=stars.config(),B=BANCA.poeira,po=stars.saldo();
+  // Encaixe da Poeira: o frasco, cheio quando dá para pagar.
+  const v=el('div','of-vidro'+(po>=C.poeira?' of-tem':''));v.style.cssText=pc(...B.vidro);v.title='Poeira Estelar: '+po+' de '+C.poeira;v.append(el('i'),el('b','',fmt(po)+'/'+C.poeira));palco.append(v);
+  const i=x?.i;
+  if(!i){info.append(el('div','of-vazia','Arraste uma peça para a mesa'));const b=button('Imbuir',()=>{},'of-acao');b.disabled=true;acoes.append(b);return}
+  const cur=stars.passive(i),resta=stars.resta(i);
+  const topo=el('div','of-imb-atual');
+  if(cur){const t=el('span','of-relogio'+(resta<C.aviso?' of-fim':''));t.title='Tempo de caça que resta';t.append(icAtrib(IMB[cur][0]),el('b','',IMB[cur][1]),stars.relogio(resta));topo.append(t)}
+  else topo.append(el('span','of-sem','Sem imbuimento'));
+  info.append(topo,el('small','of-dura','12 h de caça · só com a peça vestida'));
+  const ops=stars.opcoes(i);if(!banca.escolha||!ops.includes(banca.escolha))banca.escolha=cur&&ops.includes(cur)?cur:ops[0];
+  for(const k of ops){
+   const [ic,num,nome]=IMB[k],b=el('button','of-imb');b.type='button';b.setAttribute('aria-pressed',String(banca.escolha===k));b.title=stars.nome(k)[0]+': '+stars.nome(k)[1];
+   b.append(icAtrib(ic,'g'),el('b','',num),el('small','',nome));if(cur===k)b.append(el('i','of-ativo','✦'));
+   b.onclick=()=>{banca.escolha=k;desenha('poeira')};esc.append(b)
+  }
+  const ouro=C.ouro+C.ouroNivel*(i.level||1),custo=el('span','of-custo');
+  const cp=el('span',po>=C.poeira?'':'of-falta');cp.append(el('i','of-pingo'),fmt(C.poeira));const co=el('span',p.gold>=ouro?'':'of-falta');co.append(icAtrib('ouro'),fmt(ouro));custo.append(cp,co);
+  const renova=cur===banca.escolha,falta=po<C.poeira?problem('sem_poeira'):bloqueio(ouro);
+  const b=button(renova?'Renovar':cur?'Trocar':'Imbuir',async()=>{
+   const res=await pedir('inscrever',{...x.onde,item:i.starBase||i.id,escolha:banca.escolha},b,st);if(!res)return;
+   if(res.a.detalhe?.marca)banca={...banca,chave:res.a.detalhe.marca};
+   imbuir(d,()=>{efeito('encanto',{titulo:i.name,linha:stars.nome(banca.escolha)[0]+' · 12 h de caça',cor:'#b48cf4',antes:x.corpo?res.antes:0});st.textContent='';desenha('poeira')})
+  },'of-acao');
+  b.disabled=!!falta;st.textContent=falta||(cur&&!renova?'Trocar apaga o imbuimento atual.':renova?'Renovar volta para 12 h, sem somar.':'');if(falta)b.title=falta;
+  acoes.append(custo,b);
+  // O Eco vestido continua despertando aqui, como antes (1 vez a cada 24 h, por 1 hora).
+  if(i.echoOf&&x.corpo){const w=stars.wait(),a=button(stars.awake(i)?'Desperto':'Despertar Eco',()=>stars.despertar(x.onde.slot,i.id).then(()=>desenha('poeira')),'of-eco');a.disabled=!!w||stars.awake(i);a.title=w?'Nova ativação em '+stars.relogio(w/1000):'Poder de 100% por 1 hora';acoes.append(a)}
+ }
+ function bancada(tipo,o){
+  if(!p||!gameReady?.())return;
+  banca={tipo,chave:banca?.tipo===tipo?banca.chave:null,marcada:null,escolha:null};
+  if(o?.slot||o?.posicao!==undefined){const x=pecas(tipo).find(y=>JSON.stringify(y.onde)===JSON.stringify(o.slot?{slot:o.slot}:{posicao:o.posicao}));if(x)banca.chave=chave(x)}
+  janelaBanca(tipo);desenha(tipo);window.RPSom?.oficio?.(tipo==='forja'?'forja':'encanto',.4);
+  if(tipo==='poeira'&&online())RPWorld.doing('estrelas').then(()=>desenha('poeira')).catch(()=>{})
  }
 
  // Ferreiro: jóias das peças vestidas e fusão das que estão na mochila.
@@ -176,6 +349,8 @@ const RPOficios=window.RPOficios=(()=>{
   window.RPSom?.oficio?.('encanto',.4)
  }
 
- const abrir=o=>o==='forja'?forja():o==='joias'?joias():o==='encanto'?encanto():o==='poeira'?stars.open():null;
- return {abrir,peca,efeito,da}
+ const abrir=(o,peca)=>o==='forja'||o==='poeira'?bancada(o,peca):o==='joias'?joias():o==='encanto'?encanto():null;
+ // Quando a mochila ou a carteira de Poeira mudam com a janela aberta, ela se desenha de novo.
+ const atualiza=()=>{if(banca)desenha(banca.tipo)};
+ return {abrir,peca,efeito,da,atualiza}
 })();

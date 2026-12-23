@@ -995,10 +995,10 @@ function trade(id,status=''){
  // Ofícios da casa (oficios.js): cada morador com o seu serviço.
  const oficio=(nome,nota,o,icone)=>row(nome,nota,'Abrir',()=>{closeWindow();Armory.oficios.abrir(o)},false,icone);
  if(id==='w_blacksmith'){
-  oficio('Forja','Do +1 ao +10. Aço Estelar no +5, Núcleo de Ruptura no +8 e um encaixe novo no +3, +6 e +9.','forja',{rk:'bigorna'});
+  oficio('Bigorna','Ponha a peça na bigorna e forje do +1 ao +10.','forja',{rk:'bigorna'});
   oficio('Jóias','Encaixe, retire e funda jóias. A cor vira dano na arma e resistência nas outras peças.','joias',at('joia-prisma-3'));
  }else if(id==='w_enchanter')oficio('Encantamento','Reencante os afixos, sele as linhas boas e infunda o elemento da arma.','encanto',at('selo-arcano'));
- else if(id==='w_alchemist')oficio('Poeira Estelar','Passivas das peças Eco e o despertar.','poeira',at('nucleo-de-ruptura'));
+ else if(id==='w_alchemist')oficio('Imbuimento','Mesa da Alquimista: 12 h de bônus na peça, com Poeira Estelar.','poeira',at('nucleo-de-ruptura'));
  row(id==='w_blacksmith'?'Equipamentos':'Catálogo','Compre peças por classe.','Catálogo',()=>{closeWindow();Armory.open('shop',id==='w_enchanter'?'neck':'')},false,{rk:'bigorna'});
  $('vt-rows').lastElementChild.classList.add('vt-catalogo')
  $('vt-msg').textContent=status

@@ -1,7 +1,13 @@
 // Incluído em Armory. O catálogo continua imutável. Cada exemplar trabalhado
 // recebe uma identidade própria, inclusive ao ir para a mochila ou passar pela forja.
 const stars=(()=>{
- const cost=10,hour=3600000,day=24*hour
+ const hour=3600000,day=24*hour
+ // Imbuimento (antes "passiva"): custo e duração vêm do servidor (cat_config 'imbuimento', servidor/bigorna.sql); estes são só
+ // os números de antes da primeira resposta. O tempo de cada peça fica em marks[marca].resta (segundos de caça que sobram) e
+ // corre só fora de casa, com a peça vestida e o jogo aberto; `contado` é quando o servidor contou pela última vez.
+ const PADRAO={poeira:20,ouro:100,ouroNivel:30,duracao:43200,aviso:1800,escolhas:null}
+ const config=()=>({...PADRAO,...(wallet().imbuimento||{})})
+ const cost=()=>config().poeira
  const attack=['power','critical','leech'],defense=['physical','element','death'],jewelry=['mana','vitality'],step=['stride','freedom']
  const choices={weapon:attack,hands:attack,wrist:attack,helmet:defense,chest:defense,offhand:defense,back:defense,
    ring:jewelry,neck:jewelry,ear:jewelry,legs:step,boots:step}
@@ -17,8 +23,8 @@ const stars=(()=>{
   stride:['Passos leves','+5% de velocidade de movimento'],
   freedom:['Passos livres','−35% na intensidade da lentidão']
  }
- const options=k=>choices[k]||['vitality','mana','physical']
- const errors={dust:'Falta Poeira Estelar.',same:'Esta passiva já está ativa.',invalid:'Passiva incompatível.',cooldown:'Aguarde a recarga do personagem.',not_echo:'Escolha um equipamento Eco.',changed:'A peça mudou. Selecione de novo.'}
+ const options=k=>config().escolhas?.[k]||choices[k]||config().escolhas?.outros||['vitality','mana','physical']
+ const errors={dust:'Falta Poeira Estelar.',same:'Este imbuimento já está ativo.',invalid:'Passiva incompatível.',cooldown:'Aguarde a recarga do personagem.',not_echo:'Escolha um equipamento Eco.',changed:'A peça mudou. Selecione de novo.'}
  const online=()=>!!window.RPWorld?.live()
  const offline=()=>dev||!!window.RP_LOCAL
  const fresh=()=>({dust:0,marks:{},start:0,tag:null,revision:0})
@@ -58,8 +64,16 @@ const stars=(()=>{
  function passive(i){
    if(!i?.starTag||!p)return
    const info=wallet().marks[i.starTag]
-   if(info&&info.piece===primary(i)&&info.slot===i.slot&&options(i.slot).includes(info.choice))return info.choice
+   if(info&&info.piece===primary(i)&&info.slot===i.slot&&options(i.slot).includes(info.choice)&&resta(i)>0)return info.choice
  }
+ const vestida=i=>Object.values(raw()?.equipment||{}).includes(i?.id)
+ // Segundos de caça que sobram. Entre duas contas do servidor, desconta aqui o tempo caçando com a peça vestida.
+ function resta(i){
+   const b=wallet(),info=i?.starTag&&b.marks[i.starTag];if(!info||!(info.resta>0))return 0
+   const passou=b.contado&&vestida(i)&&!inTown()?Math.max(0,(now()-b.contado)/1000):0
+   return Math.max(0,info.resta-passou)
+ }
+ const relogio=s=>{s=Math.ceil(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h?h+'h'+String(m).padStart(2,'0'):m?m+' min':s+' s'}
  function awake(i){return !!i?.echoOf&&!!i.starTag&&!!p&&active()===i.starTag&&wallet().marks[i.starTag]?.piece===primary(i)}
  function effective(i){
    // As linhas da própria peça e a infusão (oficios.js) valem por cima do catálogo.
@@ -70,7 +84,7 @@ const stars=(()=>{
  }
  function info(i){
    const k=passive(i)
-   return [i?.echoOf?(awake(i)?'Desperto · 100%':'Eco · 25%'):'',k?'✦ '+names[k].join(' · '):''].filter(Boolean).join(' · ')
+   return [i?.echoOf?(awake(i)?'Desperto · 100%':'Eco · 25%'):'',k?'✦ '+names[k].join(' · ')+' · '+relogio(resta(i)):''].filter(Boolean).join(' · ')
  }
  function apply(st,gear,simular=false){
    const n={}
@@ -90,9 +104,12 @@ const stars=(()=>{
    if(p?.dead||!(dmg>0)||!p.rpg?.star?.leech)return
    ganha(p,'hp',dmg*p.rpg.star.leech)
  }
+ let acaba=0
  function tick(dt){
    if(!p)return
    if(p.starActive!==active()&&p.rpg)refreshStats()
+   // Imbuimento que acabou aqui sai da ficha local na hora; o servidor confirma na próxima conta.
+   if((acaba+=dt)>5){acaba=0;const g=raw()?.equipment||{};if(Object.values(g).some(id=>{const i=book.get(id),c=i?.starTag&&wallet().marks[i.starTag];return c?.choice&&c.resta>0&&!(resta(i)>0)}))refreshStats()}
    const b=p.rpg?.star
    if(p.dead||!b)return
    if(b.life)ganha(p,'hp',dt*b.life)
@@ -113,6 +130,7 @@ const stars=(()=>{
    if(s.earned)gained(s.earned)
    if(changed)refreshStats()
    if(shown(panel))render()
+   window.RPOficios?.atualiza()
  }
  function gained(n){
    const t='+'+n+' Poeira Estelar'
@@ -120,8 +138,10 @@ const stars=(()=>{
  }
  function localDust(n){if(offline()&&n){wallet().dust+=n;gained(n);window.rpSaveTown?.()}}
  let panel,selected,choice,loading=false,note='',lastView=''
+ // A Poeira é serviço da mesa da Alquimista (oficios.js). A janela antiga só sobra para o modo sem servidor.
  function open(part){
    if(!p||p.dead||!gameReady())return
+   if(window.RPOficios&&!offline())return inTown()?RPOficios.abrir('poeira'):say('A Alquimista da sua casa cuida da Poeira Estelar.')
    selected=part;choice=null;note='';reveal(panel);render()
    if(online()){
      const owner=p
@@ -144,7 +164,7 @@ const stars=(()=>{
    const b=wallet(),i=book.get(expected)
    if(!i?.slot||(!offline()&&!online()))return
    if(op==='awaken'&&(!i.echoOf||wait()>0))return
-   if(op==='inscribe'&&(!options(key).includes(pick)||pick===passive(i)||b.dust<cost))return
+   if(op==='inscribe'&&(!options(key).includes(pick)||b.dust<cost()))return
    loading=true;note='Confirmando…';render()
    try{
      if(online()){
@@ -156,12 +176,12 @@ const stars=(()=>{
      }else{
        const item=mark(key,state),tag=item.starTag,piece=primary(item)
        const old=b.marks[tag]||{}
-       b.marks[tag]={piece,slot:key,choice:op==='inscribe'?pick:old.choice}
-       if(op==='awaken'){b.start=Date.now();b.tag=tag}else b.dust-=cost
+       b.marks[tag]={...old,piece,slot:item.slot,choice:op==='inscribe'?pick:old.choice,...(op==='inscribe'?{resta:config().duracao}:{})}
+       if(op==='awaken'){b.start=Date.now();b.tag=tag}else b.dust-=cost()
        refreshStats()
      }
      window.rpSaveTown?.()
-     choice=null;note=op==='awaken'?'Eco desperto · 100% de poder por 1 hora.':'Passiva ativa · '+names[pick][0]
+     choice=null;note=op==='awaken'?'Eco desperto · 100% de poder por 1 hora.':'Imbuimento · '+names[pick][0]
      log(note,'good')
      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)window.RPCombat?.fx('ring',p,.72,{tone:'ice',size:105})
    }catch{
@@ -226,7 +246,7 @@ const stars=(()=>{
      if(!awake(i))box.append(el('small','','Com 100%:'),fichaChips(book.get(i.echoOf)))
      root.append(box)
    }
-   root.append(el('h4','',cur?'Trocar passiva':'Escolha uma passiva'))
+   root.append(el('h4','',cur?'Trocar imbuimento':'Escolha um imbuimento'))
    const list=el('div','st-options')
    for(const k of options(key)){
      const spec=names[k],btn=button('',()=>{choice=k;note='';render()})
@@ -237,10 +257,10 @@ const stars=(()=>{
    }
    root.append(list)
    const pick=choice
-   const applyBtn=button((cur?'Substituir':'Ativar')+' por '+cost+' ✦',()=>use('inscribe',key,i.id,pick),'st-spend')
-   applyBtn.disabled=loading||b.dust<cost||!pick||pick===cur
+   const applyBtn=button((cur?'Substituir':'Imbuir')+' por '+cost()+' ✦',()=>use('inscribe',key,i.id,pick),'st-spend')
+   applyBtn.disabled=loading||b.dust<cost()||!pick
    applyBtn.id='kt-st-spend'
-   const feedback=el('small','st-note',note|| (b.dust<cost?'Faltam '+(cost-b.dust)+' de Poeira Estelar.':cur?'Trocar remove a passiva anterior.':'Uma passiva por peça, ativa enquanto equipada.'))
+   const feedback=el('small','st-note',note|| (b.dust<cost()?'Faltam '+(cost()-b.dust)+' de Poeira Estelar.':cur?'Trocar apaga o imbuimento atual.':'Um imbuimento por peça, por 12 h de caça.'))
    feedback.setAttribute('role','status')
    root.append(applyBtn,feedback);root.scrollTop=scroll;timers()
  }
@@ -257,5 +277,6 @@ const stars=(()=>{
    if(badge)badge.textContent=fmt(wallet().dust)
    if(shown(panel))render()
  }
- return {load,pack,unpack,receive,localDust,tagged,passive,active,awake,effective,info,apply,reduce,drain,tick,speed,setupStars,open,update,wait}
+ return {load,pack,unpack,receive,localDust,tagged,passive,active,awake,effective,info,apply,reduce,drain,tick,speed,setupStars,open,update,wait,
+  resta,relogio,config,opcoes:i=>options(i.slot),nome:k=>names[k],saldo:()=>wallet().dust,despertar:(slot,id)=>use('awaken',slot,id)}
 })()

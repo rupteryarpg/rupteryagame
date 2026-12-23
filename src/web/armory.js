@@ -156,7 +156,8 @@ const problems={mudou:'A mochila mudou. Confira os itens.',em_combate:'Aguarde 2
 const problem=code=>problems[code]||'Não foi possível concluir.';
 Object.assign(problems,{tem_joias:'Remova as jóias no Ferreiro antes de vender ou jogar fora.',sem_joia:'Essa jóia não está na mochila.',sem_encaixe:'Esta peça não tem encaixe livre.',
  joia_errada:'Essa jóia não encaixa neste tipo de peça.',sem_encaixes:'Esta peça não tem encaixes.',joia_invalida:'Jóia inválida.',
- poucas_joias:'Faltam jóias iguais para a fusão.',joia_maxima:'A Perfeita é o maior tamanho.'});
+ poucas_joias:'Faltam jóias iguais para a fusão.',joia_maxima:'A Perfeita é o maior tamanho.',
+ sem_aco:'Falta Aço Estelar.',sem_nucleo:'Falta Núcleo de Ruptura.',sem_poeira:'Falta Poeira Estelar.',imbuimento_invalido:'Este imbuimento não serve nesta peça.'});
 // O que a janela de jóias usa daqui.
 const joiaCtx={poder:()=>meuPoder(),inTown:()=>inTown(),problem:c=>problem(c),refresh:f=>refresh(f),icon:i=>icon(i),say:m=>say(m),get book(){return book}};
 // O endereço DEV usa outro perfil e não inicia a conexão de conta.
@@ -779,6 +780,9 @@ function encaixes(b,jo){
 function frame(i,jo=RPJoias.da(i)){
  const b=el('span','kt-art');b.dataset.rank=rankOf(i);if(stars.passive(i))b.dataset.star='1';b.append(icon(i));
  encaixes(b,jo);
+ // Imbuimento: o tempo de caça que resta, no canto da peça; nos últimos 30 minutos, em rubro.
+ const r=b.dataset.star&&stars.resta(i);
+ if(r>0){const t=el('span','kt-imb'+(r<stars.config().aviso?' kt-imb-fim':''),stars.relogio(r));t.setAttribute('aria-label','Imbuimento: '+stars.relogio(r)+' de caça');b.append(t)}
  return b
 }
 function statsLabel(i){
@@ -820,7 +824,7 @@ function setup(){
  get('sell').title='Conferir os preços de venda em casa';
  get('cargo').dataset.pack=main;
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);
- get('browse').onclick=()=>tab('shop');get('browse').textContent=dev?'Itens DEV':'Catálogo';get('forge').onclick=()=>tab('worn');
+ get('browse').onclick=()=>tab('shop');get('browse').textContent=dev?'Itens DEV':'Catálogo';get('forge').onclick=()=>RPOficios.abrir('forja');
  get('status').onclick=()=>{if(shown(attributes)&&!attributes.folded)hide(attributes);else abrirAtributos()};
  attributes=widget('attributes','Atributos',{width:418,height:545,minW:303,minH:205});
  attributes.body.innerHTML='<b id="kt-hero"></b><div id="kt-stats"></div>';
@@ -834,7 +838,7 @@ function setup(){
 
  mountFamilies();
  for(const [id,name] of Object.entries({'':'Todos os tipos',...slots,other:'Não equipáveis'}))get('slot').add(new Option(name,id));
- for(const b of root.querySelectorAll('[data-tab]'))b.onclick=()=>tab(b.dataset.tab);
+ for(const b of root.querySelectorAll('[data-tab]'))b.onclick=()=>b.dataset.tab==='worn'?RPOficios.abrir('forja'):tab(b.dataset.tab);
  get('group').onchange=e=>selectFamily(e.target.value);
  get('slot').onchange=e=>{slot=e.target.value;if(slot==='other')category='all';drawList(true)};
  get('only').onchange=e=>{only=e.target.checked;drawList(true)};
@@ -1165,6 +1169,7 @@ function drawList(reset=false){
      if(isBag(i))add('Abrir',()=>showPack(bins[n].uid));
      if(i.slot)add(eq[i.slot]?'Trocar':'Equipar',()=>act('equip',n),why,why);
      else if(i.group==='Consumíveis'&&!isOnline())add('Usar',()=>act('use',n));
+     if(i.forge&&inTown())add('Forjar',()=>RPOficios.abrir('forja',{posicao:n}));
      if(RPJoias.tem(i))add('Jóias',()=>RPJoias.abrir(i,{},joiaCtx));
      if(RPJoias.podeFundir(i))add('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx),!inTown(),inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para casa');
      if(isOnline()&&i.sellGold>0&&inTown())add('Vender +'+i.sellGold,()=>act('sell',n));
@@ -1177,6 +1182,7 @@ function drawList(reset=false){
        mostrarGanho(copy,'Se der certo',projetar(s,pos,stars.tagged(f.id,i.starTag)))
      }else if(i.tier===FORJA.graus)copy.append(el('small','kt-can','Forja máxima'));
      const inf=RPOficios.peca(i).infusao;if(inf)copy.append(el('small','kt-can','Arma infundida: '+ENCANTO.nomes[inf]));
+     if(i.forge)add('Forjar',()=>RPOficios.abrir('forja',{slot:pos}),!inTown(),inTown()?'Abrir na bigorna':'Volte para casa');
      add('Retirar',()=>act('remove',pos))
    }
    row.append(frame(i),copy,actions);list.append(row);count++

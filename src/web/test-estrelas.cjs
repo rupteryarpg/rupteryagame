@@ -25,9 +25,16 @@ star.load({})
 const echo=entries.find(i=>i.echoOf&&i.slot==='weapon')
 assert.ok(echo)
 const tag='ab'.repeat(12),key=star.tagged(echo.id,tag),piece=book.get(key)
+// Imbuimento (servidor/bigorna.sql): só vale com tempo de caça sobrando em `resta`; sem ele, a peça volta ao normal.
 p.stardust={revision:1,dust:2,marks:{[tag]:{choice:'leech',piece:echo.id,slot:echo.slot}},start:5000,now:5000,received:0,tag}
+assert.equal(star.passive(piece),undefined)
+p.stardust.marks[tag].resta=43200
 assert.equal(star.passive(echo),undefined)
 assert.equal(star.passive(piece),'leech')
+assert.equal(star.resta(piece),43200)
+assert.equal(star.relogio(43200),'12h00')
+assert.equal(star.relogio(1500),'25 min')
+assert.equal(star.config().poeira,20)
 assert.equal(star.effective(piece).stats,book.get(echo.echoOf).stats)
 assert.equal(star.effective(echo).stats,echo.stats)
 const save=star.pack({equipment:{weapon:key},bag:[echo.id]})
