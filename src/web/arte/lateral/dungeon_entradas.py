@@ -1,12 +1,13 @@
 # As cinco bocas de dungeon que aparecem nos mapas de cima e o baú. Cada boca é uma peça avulsa de 150 x 135 px em 6 quadros (8 por segundo):
-# a linha do horizonte passa PE_JOGO px acima do pé, e o que está abaixo dela assenta no chão. Uso: python3 dungeon.py entradas
+# a linha do horizonte passa PE px acima da última linha, e o que está abaixo dela assenta no chão. Uso: python3 dungeon.py entradas
 from dungeon import *
 from bosque import cogumelo,orelhas,P_COPA,P_MATO,samambaia
 import dungeon_bosque as B,dungeon_cursed as C,dungeon_altheon as A,dungeon_nerethis as N,dungeon_vorgath as V
-W=150;H=140;PE=12;CW=MARGEM+W+60;Q=6;TAU=6.283185
+W=150;H=145;PE=17;CW=MARGEM+W+60;Q=6;TAU=6.283185
 nova=lambda:vazio(CW,ALT)
 MPE=lambda L:[(q[0]+MARGEM,q[1]+HOR)+tuple(q[2:]) for q in L]
 def apara_(o):return o[HOR+PE-H:HOR+PE,MARGEM:MARGEM+W].copy()
+baixa=lambda L,k=.92:[(q[0],q[1]*k if q[1]<0 else q[1])+tuple(q[2:]) for q in L]
 def fm(P,seed=None,a=4,d=12,reta=False):return forma(CW,ALT,MPE(P),seed,a,d,reta=reta)
 def xy():yy,xx=np.mgrid[0:ALT,0:CW].astype(float);return xx-MARGEM,yy-HOR
 def bem(o,a,x,dy):base(o,a,x+MARGEM,HOR+dy)
@@ -32,10 +33,24 @@ def degraus(o,w,cx,y0,l0,l1,H_,p,seed,k0,k1,cor_,f):
 def chao_sombra(o,x0,x1,y=2,h=7,a=92):
     """sombra de contato no chão, meio transparente"""
     X,Y=xy();cx=(x0+x1)/2;l=(x1-x0)/2;d=((X-cx)/l)**2+((Y-y)/h)**2;m=(o[...,3]==0)&(d<1)&(Y>-3)&((d<.7)|((X+Y)%2==0));o[m]=(8,8,16,a)
-def capim_no_pe(o,p,seed,L,h=13,dens=1.5):
-    """tufos na frente do pé, para o chão subir na peça. L=[(x0,x1,dy)]"""
-    for i,(a,b,dy) in enumerate(L):
-        c=capim(b-a+20,h,seed+i,p,dens,(3,h-2));k=np.minimum(np.arange(c.shape[1]),c.shape[1]-1-np.arange(c.shape[1]))/12.;c[:,np.random.RandomState(seed+i).rand(c.shape[1])>k+.15]=0;cola(o,c,a-10+MARGEM,HOR+dy-h)
+def assenta(o,p,ped,seed,L,vao,h=12,dens=1.6,n=9,musgo=None):
+    """o pé no chão do mapa: a terra come a base em dentes, a sombra de contato escorre e, na frente, pedra solta e tufos em alturas diferentes.
+       A peça nunca termina numa linha. p: capim do mapa · ped: paleta da pedra solta · L=[(x0,x1)] onde nasce capim · vao=(x0,x1): soleira, mais limpa"""
+    X,Y=xy();r=np.random.RandomState(seed);so=(X[0]>vao[0])&(X[0]<vao[1]);e=ruido(CW,2,11,2,seed)[0]*4.2+ruido(CW,2,3.2,2,seed+1)[0]*2.8-1.6;e=np.clip(np.where(so,e*.45,e).round(),0,5);o[(Y>11-e[None])]=0
+    fr=[] # pedra solta: longe da soleira, meio enterrada, cada uma com a sua sombra
+    for i in range(n):
+        a=r.randint(6,16);x=r.choice((r.uniform(L[0][0]+8,vao[0]-3),r.uniform(vao[1]+3,L[-1][1]-8)));fr.append((int(12+r.randint(-1,5)),x,rocha(silhueta(a,max(4,int(a*(.42+.2*r.rand()))),lambda u:math.sin(math.pi*min(1,max(0,u)))**.5*.95,seed+i,1,5),seed+i,ped,max(8,a),.8,musgo=musgo,volume=.8,desce=.5)))
+    for y,x,a in sorted(fr,key=lambda q:q[0]):
+        z=(np.abs(X-x)<a.shape[1]/2+.5)&(Y>=y-1)&(Y<y+1)&(o[...,3]!=255);o[z]=(6,6,14,150);bem(o,a,x,y)
+    c=o[...,3]==255
+    for k,al in ((5,34),(4,58),(3,92),(2,124),(1,150)):z=np.roll(c,k,0)&~c&(Y>3)&((np.roll(c,(k,1),(0,1))&np.roll(c,(k,-1),(0,1)))|(k<3));o[z&(o[...,3]<al)]=(6,6,14,al)
+    d=((X-W/2)/(W/2-3))**2+((Y-8)/9.)**2;o[(o[...,3]==0)&(d<1)&(Y>-1)&((d<.62)|((X+Y)%2==0))]=(8,8,16,64);i=0;T=[]
+    for x0,x1 in L:
+        x=x0
+        while x<x1:
+            l=r.randint(11,23);T.append((int(np.clip(12+r.randint(-4,6),8,PE)),x,l,i));x+=l*(.45+.5*r.rand());i+=1
+    for y,x,l,i in sorted(T):
+        g=int(h*(.72+.5*r.rand()));c=capim(l,g,seed+40+i,p,dens,(3,g-1));k=np.minimum(np.arange(l),l-1-np.arange(l))/6.;c[:,r.rand(l)>k+.25]=0;q=(ruido(l,2,3,2,seed+70+i)[0]*3.2).astype(int);c[np.arange(g)[:,None]>=g-q[None]]=0;cola(o,c,x+MARGEM,HOR+y-g)
 def balanca(a,u):
     """peça pendurada: a ponta de baixo anda u px"""
     h=a.shape[0];o=np.zeros_like(a)
@@ -78,7 +93,7 @@ def boca_bosque():
         subir(f,((70,-10,40,0,4),(80,-14,36,.35,5),(76,-6,46,.68,4),(22,-6,22,.2,3),(126,-8,24,.6,3)),q,('e0fff2','8ff0dc','45c4c8','1f86a0'))
         for x,y in ((20,-6),(122,-7),(137,0)): # o chapéu dos cogumelos respira
             if s>.6:z=(np.hypot(X-x,(Y-y)*1.2)<9)&(f[...,1]>150)&(f[...,2]>150);f[z,:3]=np.clip(f[z,:3]*1.0+18,0,255).astype(np.uint8)
-        capim_no_pe(f,P_MATO[1:],71,((-4,52,PE),(98,154,PE)),13,1.7);chao_sombra(f,2,148);F.append(f)
+        assenta(f,P_MATO[1:],pal('1b2430 2b3742 3e4c52 566560 72816f 93a083'),71,((-4,55),(95,152)),(57,95),13,1.8,6,P_MATO[3:]);F.append(f)
     return F,(52,-68,46,74),(75,-22,54,'#45c4c8')
 def boca_cursed():
     """cripta tombada: frontão de pedra, porta arrombada e a escada que desce entre velas"""
@@ -109,7 +124,7 @@ def boca_cursed():
             for i,(u,y) in enumerate(((2,13),(8,8),(12,15),(17,11))):chaminha(f,x-wv//2+u,dy-hv+y-1,(q+i*2)%Q,.72)
         for x,y,r in ((16,-4,24),(134,-9,24)): # a vela esquenta a pedra
             d=np.hypot(X-x,(Y-y)*1.1)/r;k=np.floor((np.clip(1-d,0,1)*(.34+.10*s)+(bay(ALT,CW)-.5)*.10)*8)/8;z=(k>0)&(f[...,3]==255)&~w;f[z,:3]=np.clip(f[z,:3]*(1+k[z][:,None]*.4)+np.array([255,150,60])*k[z][:,None]*.30,0,255).astype(np.uint8)
-        subir(f,((70,-10,34,.1,3),(82,-14,36,.55,4)),q,('dcfff4','7cf5dc','1fae9c'));capim_no_pe(f,pal('17142b 231a37 351d3f 4a2242 632a48 84344c a84452'),47,((-4,46,PE),(108,154,PE)),11,1.3);chao_sombra(f,4,148);F.append(f)
+        subir(f,((70,-10,34,.1,3),(82,-14,36,.55,4)),q,('dcfff4','7cf5dc','1fae9c'));assenta(f,pal('17142b 231a37 351d3f 4a2242 632a48 84344c a84452'),K,47,((-2,50),(100,152)),(54,98),11,1.4,11);F.append(f)
     return F,(53,-60,46,68),(76,-20,50,'#3fe0d0')
 def en_(a_,b_,s):return rocha(silhueta(a_,b_,lambda u:.8+.15*math.sin(u*9+s) if .06<u<.94 else .3,s,1.2,6),s,A.MAR,10,.8,desce=.5)
 def boca_altheon():
@@ -132,17 +147,17 @@ def boca_altheon():
             if (q+i*2)%Q==0:
                 for dx,dy in ((0,0),(1,0),(-1,0),(0,1),(0,-1),(2,0),(-2,0),(0,2),(0,-2)):
                     if f[y+dy+HOR,x+dx+MARGEM,3]==255:f[y+dy+HOR,x+dx+MARGEM,:3]=U[6] if abs(dx)+abs(dy)<2 else U[5]
-        subir(f,((68,-8,44,0,4),(80,-12,40,.4,4),(74,-4,50,.7,5)),q,('fffbd8','ffe88c','c08c2c'));capim_no_pe(f,R[:7],41,((-4,50,PE),(98,154,PE)),12,1.5);chao_sombra(f,2,150);F.append(f)
+        subir(f,((68,-8,44,0,4),(80,-12,40,.4,4),(74,-4,50,.7,5)),q,('fffbd8','ffe88c','c08c2c'));assenta(f,R[:7],M,41,((-4,60),(92,154)),(58,93),15,2.3,9,R[2:]);F.append(f)
     return F,(53,-64,46,72),(75,-22,56,'#ffcf74')
 def boca_nerethis():
     """boca de gruta que pinga: rocha malva, estalactites, fios de água na beira e a luz ciana funda"""
-    R=N.ROC;o=nova();X,Y=xy();m=fm([(4,13),(5,-6),(12,-40),(34,-84),(58,-106),(84,-111),(108,-97),(130,-62),(143,-20),(147,13)],3,5,15)&(Y<11+(ruido(CW,2,9,2,4)[0]-.5)*5);a=rocha(m,5,R,21,.8,volume=.8,desce=.35,musgo=N.LIMO[2:]);o[m]=a[m]
+    R=N.ROC;o=nova();X,Y=xy();m=fm(baixa([(4,13),(5,-6),(12,-40),(34,-84),(58,-106),(84,-111),(108,-97),(130,-62),(143,-20),(147,13)]),3,5,15)&(Y<11+(ruido(CW,2,9,2,4)[0]-.5)*5);a=rocha(m,5,R,21,.8,volume=.8,desce=.35,musgo=N.LIMO[2:]);o[m]=a[m]
     fi=m&(ruido(CW,ALT,3,60,7)>.80)&(ruido(CW,ALT,4,7,9)>.35);o[fi,:3]=np.clip(o[fi,:3]*.7+pal('4aa8b0')[0]*.32,0,255).astype(np.uint8)
-    v=fm([(47,12),(42,-18),(48,-46),(62,-63),(78,-67),(94,-60),(106,-42),(110,-16),(104,12)],11,3.4,11)&(Y<PE);w=espessura(o,v,13,11,.22,.58);topo=[(x,int(np.where(w[:,x+MARGEM])[0][0])-HOR) for x in range(46,108) if w[:,x+MARGEM].any()]
+    v=fm(baixa([(47,12),(42,-18),(48,-46),(62,-63),(78,-67),(94,-60),(106,-42),(110,-16),(104,12)],.94),11,3.4,11)&(Y<12);w=espessura(o,v,13,11,.22,.58);topo=[(x,int(np.where(w[:,x+MARGEM])[0][0])-HOR) for x in range(46,108) if w[:,x+MARGEM].any()]
     es=nova();r=random.Random(5)
     for x,y in topo[3:-3:7]:l=r.randrange(8,21);tubo(es,MPE([(x,y-5,r.uniform(3,4.6)),(x+r.uniform(-.6,.6),y+l*.5,r.uniform(1.6,2.4)),(x,y+l,.6)]),R,x,casca=.5)
     for a_,b_,s,x,dy in ((44,40,5,8,11),(34,26,7,140,11),(26,18,9,34,12),(24,16,11,116,12)):bem(o,estalagmite_(a_,b_,s),x,dy)
-    bem(o,troca(peca('oceano3'),pal('0a1c28 10384a 1c5a6c 3a8894 78c0c0'),0,1)[10:,4:30],131,12);AG=[queda(l,h,17+l,N.ESP,Q,topo=1,larga=1.2,fios=(1.5,14),espuma=.55) for l,h in ((5,58),(3,62),(7,52))];F=[]
+    bem(o,estalagmite_(20,24,15),126,12);bem(o,estalagmite_(14,15,17),104,12);AG=[queda(l,h,17+l,N.ESP,Q,topo=1,larga=1.2,fios=(1.5,14),espuma=.55) for l,h in ((5,54),(3,58),(7,48))];F=[]
     for q in range(Q):
         s=.5+.5*math.sin(q/Q*TAU);f=o.copy();tunel(f,w,77,2,4,'050a12','3cc0cc',.80+.18*s,19,R[:7],0,4.);degraus(f,w,77,9,24,9,(4,3,3,2,2),N.LAJE,21,.86,.34,'5fd8e0',.8+.2*s);acende_borda(f,w,'4cc0cc',.40+.12*s,2)
         po=w&(((X-77)/29.)**2+((Y-10)/4.2)**2<1);t=.45+.3*np.sin(X/5.+q/Q*TAU+Y)+(fbm(CW,ALT,12,2.4,23,2)-.5)*.5;f[po]=tinta(np.clip(t,.03,.99),pal('0b2433 14506a 2a8c9c 5fc4c8 b4eee6'),.2)[po]
@@ -152,18 +167,18 @@ def boca_nerethis():
         for i,(x,y) in enumerate(((52,-40),(70,-46),(90,-44),(104,-26))): # gota que cresce na ponta e cai
             u=(q/Q+i*.27)%1;yy=y+(0 if u<.3 else int(52*((u-.3)/.7)**2))
             if yy<8:f[yy+HOR:yy+HOR+(1 if u<.3 else 3),x+MARGEM]=(*pal('c8f4ee')[0],255)
-        subir(f,((72,-6,30,.2,4),(86,-10,34,.6,4)),q,('bcf2e8','40a4ae','1f7c8a'));capim_no_pe(f,pal('0e141d 1b2932 2e484c 3f5f5d 5a7f76 86a796'),25,((-4,46,PE),(104,154,PE)),11,1.3);chao_sombra(f,2,150);F.append(f)
+        subir(f,((72,-6,30,.2,4),(86,-10,34,.6,4)),q,('bcf2e8','40a4ae','1f7c8a'));assenta(f,pal('0e141d 1b2932 2e484c 3f5f5d 5a7f76 86a796'),R,25,((-2,48),(103,152)),(52,102),11,1.4,12,N.LIMO[2:]);F.append(f)
     return F,(48,-62,58,70),(77,-20,58,'#4cc8d4')
 def estalagmite_(a,b,s):return N.estalagmite(a,b,s,N.ROC)
 def boca_vorgath():
     """garganta de rocha preta com dentes de pedra e brasa no fundo"""
     R=V.ROC;K=V.CRO;o=nova();X,Y=xy()
-    pt=[(3,13),(5,-10),(10,-42),(17,-30),(25,-78),(33,-66),(43,-96),(54,-84),(66,-113),(80,-94),(93,-105),(104,-78),(114,-88),(123,-54),(132,-62),(142,-20),(147,13)];m=quebra(poligono(CW,ALT,MPE(pt)),3,3.4,9)&(Y<11+(ruido(CW,2,9,2,4)[0]-.5)*5);a=rocha(m,5,R,17,1.15,volume=.8,desce=.35,musgo=K[2:7]);o[m]=a[m]
-    v=fm([(42,12),(35,-14),(42,-42),(58,-58),(76,-62),(94,-56),(109,-40),(116,-14),(109,12)],11,3.2,10)&(Y<PE);w=espessura(o,v,13,11,.26,.60);de=nova();r=random.Random(7);D=pal('140b0c 2e1a1a 553230 84544a b5836c dcb494 f6dcc0')
+    pt=[(3,13),(5,-10),(10,-42),(17,-30),(25,-78),(33,-66),(43,-96),(54,-84),(66,-113),(80,-94),(93,-105),(104,-78),(114,-88),(123,-54),(132,-62),(142,-20),(147,13)];m=quebra(poligono(CW,ALT,MPE(baixa(pt,.915))),3,3.4,9)&(Y<11+(ruido(CW,2,9,2,4)[0]-.5)*5);a=rocha(m,5,R,17,1.15,volume=.8,desce=.35,musgo=K[2:7]);o[m]=a[m]
+    v=fm(baixa([(42,12),(35,-14),(42,-42),(58,-58),(76,-62),(94,-56),(109,-40),(116,-14),(109,12)],.94),11,3.2,10)&(Y<12);w=espessura(o,v,13,11,.26,.60);de=nova();r=random.Random(7);D=pal('140b0c 2e1a1a 553230 84544a b5836c dcb494 f6dcc0')
     for x,l,g in ((47,15,4.2),(56,22,5.0),(67,17,4.4),(77,25,5.4),(87,18,4.6),(97,22,5.0),(106,13,4.0)):y=[int(np.where(w[:,x+MARGEM])[0][0])-HOR][0];tubo(de,curva(MPE([(x,y-6,g),(x+(75-x)*.03,y+l*.45,g*.66),(x+(75-x)*.08,y+l,.6)])),D,x,casca=.4)
     for x,l,g in ((41,17,4.6),(50,12,4.0),(103,13,4.0),(111,18,4.6)):tubo(de,curva(MPE([(x,13,g),(x+(75-x)*.05,12-l*.5,g*.7),(x+(75-x)*.10,12-l,.6)])),D,x+9,casca=.4)
     br=nova();r=random.Random(9)
-    for x,y,c,a_ in ((20,-40,30,1.2),(30,-62,26,1.9),(124,-34,28,2.0),(116,-66,22,1.2),(60,-78,22,.6),(94,-76,24,2.4)): # veios de brasa na rocha
+    for x,y,c,a_ in ((20,-38,30,1.2),(30,-58,26,1.9),(124,-32,28,2.0),(116,-61,22,1.2),(60,-73,22,.6),(94,-71,24,2.4)): # veios de brasa na rocha
         for i in range(c):
             a_+=(r.random()-.5)*.7;x+=math.cos(a_)*.9;y+=math.sin(a_)*.9;g=1-abs(i/c-.5)*2;XX=int(x)+MARGEM;YY=int(y)+HOR
             if o[YY,XX,3] and not v[YY,XX]:br[YY,XX]=(*V.LAV[int(2+3.6*g)],255)
@@ -172,7 +187,7 @@ def boca_vorgath():
         s=.5+.5*math.sin(q/Q*TAU);f=o.copy();tunel(f,w,75,2,4,'0c0406','ff7a1c',.84+.18*s,19,R[:7],0,4.);degraus(f,w,75,11,29,10,(5,4,3,2,2),V.LAJE,21,.80,.34,'ff7a1c',.85+.15*s);acende_borda(f,w,'ff7a26',.50+.14*s,2.2);cola(f,br,0,0)
         if s>.5:z=br[...,3]>0;f[z,:3]=np.clip(f[z,:3]*1.0+np.array([20,34,10]),0,255).astype(np.uint8)
         cola(f,de,0,0);z=(de[...,3]>0)&(Y>-52);k=np.clip((Y+52)/60.,0,1)*(.30+.10*s);k=np.floor((k+(bay(ALT,CW)-.5)*.12)*8)/8;f[z,:3]=np.clip(f[z,:3]*(1-k[z][:,None]*.4)+np.array([255,110,30])*k[z][:,None]*.42,0,255).astype(np.uint8)
-        subir(f,((62,-4,58,0,5),(74,-8,64,.22,6),(86,-4,56,.45,5),(70,-10,70,.62,7),(92,-6,60,.82,5)),q,('fff6b4','ffdc62','ff7a18','b02a0a'));capim_no_pe(f,pal('17090c 2b0e12 45121a 6e1b1c 8f2420 b23a22'),25,((-4,40,PE),(110,154,PE)),10,1.1);chao_sombra(f,2,150);F.append(f)
+        subir(f,((62,-4,58,0,5),(74,-8,64,.22,6),(86,-4,56,.45,5),(70,-10,70,.62,7),(92,-6,60,.82,5)),q,('fff6b4','ffdc62','ff7a18','b02a0a'));assenta(f,pal('17090c 2b0e12 45121a 6e1b1c 8f2420 b23a22'),R,25,((-2,42),(108,152)),(45,105),10,1.2,12,K[2:7]);F.append(f)
     return F,(42,-52,66,60),(75,-18,62,'#ff7a26')
 def bau():
     """o cofre das Galerias do Esgoto (as mesmas madeiras e ferragens), refeito de frente em 1 px, fechado e aberto com ouro aceso"""
@@ -199,7 +214,8 @@ def bau():
     for x,y in ((9,6),(36,3),(21,2),(30,7)): # estrelas
         o[y,x-1:x+2]=(*O_[4],255);o[y-1:y+2,x]=(*O_[4],255);o[y,x]=(255,255,255,255)
     m=o[...,3]==255;q=contorna(np.where(m[...,None],o,0).astype(np.uint8),'160a0c')[1:-1,1:-1];z=q[...,3]==0;q[z]=o[z];L.append(q);return L
-PE_JOGO=7;TIRA=dict(bosque=101,cursed=92,altheon=92,nerethis=92,vorgath=92) # o jogo põe o pé 7 px abaixo do horizonte: saem 5 linhas do miolo reto do vão, para o alto continuar inteiro na tela
+# O jogo põe a última linha PE px abaixo do horizonte e mostra 116 px acima dele em tela deitada: saem 10 linhas do miolo reto (vão ou tronco), para o alto caber.
+TIRA=dict(bosque=((-86,5),(-27,5)),cursed=((-30,10),),altheon=((-30,10),),nerethis=(),vorgath=())
 BOCAS=dict(bosque=boca_bosque,cursed=boca_cursed,altheon=boca_altheon,nerethis=boca_nerethis,vorgath=boca_vorgath)
 def com_sombra(a):
     H,W=a.shape[:2];o=np.zeros_like(a);o[:-1]=a[1:];yy,xx=np.mgrid[0:H,0:W];z=(o[...,3]==0)&(yy>=H-3)&(np.abs(xx-W/2+.5)<W/2-1-(yy-H+3)*1.5);o[z]=(8,6,12,120);return o
@@ -209,7 +225,12 @@ def grava(so=()):
     except Exception:pass
     for k,f in BOCAS.items():
         if so and k not in so:continue
-        F,b,l=f();t=TIRA[k];n=PE-PE_JOGO;a=np.concatenate([encurta(apara_(q),t,t+n) for q in F],1);op=a[...,3]==255;c=indexa(a,72);a[op]=c[op];y=H-PE;r=lambda v:v+y-(n if v+y>=t+n else 0);d[k]=dict(src=uri(a),w=W,h=H-n,n=Q,pe=PE_JOGO,boca=[b[0],r(b[1]),b[2],r(b[1]+b[3])-r(b[1])],luz=[l[0],r(l[1]),l[2],l[3]]);grava_png(a,k)
+        F,b,l=f();T=[(y+H-PE,q) for y,q in TIRA[k]];va=H-135-sum(q for _,q in T);r=lambda v:v+H-PE-va-sum(min(q,max(0,v+H-PE-t)) for t,q in T);L=[] # va: linhas vazias do alto
+        for q in F:
+            q=apara_(q)
+            for t,n in sorted(T,reverse=True):q=encurta(q,t,t+n)
+            assert not q[:va,:,3].any();L.append(q[va:])
+        a=np.concatenate(L,1);op=a[...,3]==255;c=indexa(a,72);a[op]=c[op];d[k]=dict(src=uri(a),w=W,h=L[0].shape[0],n=Q,pe=PE,boca=[b[0],r(b[1]),b[2],r(b[1]+b[3])-r(b[1])],luz=[l[0],r(l[1]),l[2],l[3]]);grava_png(a,k)
     if not so or 'bau' in so:L=[com_sombra(q) for q in bau()];a=np.concatenate(L,1);d['bau']=dict(src=uri(a),w=L[0].shape[1],h=L[0].shape[0],n=2,pe=2);grava_png(a,'bau')
     open(arq,'w',encoding='utf8').write('// Bocas de dungeon para os mapas de cima e o baú do Covil, desenhadas com a rocha, a cantaria e as plantas dos próprios mapas.\\n// Gerado por arte/lateral/dungeon.py entradas. Não editar à mão. n quadros lado a lado; pe = linhas que ficam abaixo do horizonte; boca e luz em px dentro do quadro.\\nconst LATERAL_ENTRADAS='.replace('\\n','\n')+json.dumps({k:d[k] for k in (*BOCAS,'bau') if k in d},separators=(',',':'))+';\n');print(os.path.basename(arq),os.path.getsize(arq)//1024,'KB',{k:len(v['src'])//1024 for k,v in d.items()})
 def grava_png(a,k):
