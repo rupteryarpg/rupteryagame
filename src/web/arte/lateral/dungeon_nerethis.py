@@ -3,7 +3,7 @@ from dungeon import *
 from nerethis import tetos,colunas,estalagmite,barca
 NOTA='Arte da dungeon Poço dos Afogados (Nerethis): rocha, água, madeira e correntes desenhadas aqui; sereias, ossada, âncora e barco do atlas do jogo.'
 ROC=pal('0d0b13 1a1420 2a1f2b 3e2d39 583f4a 7a565d a47876 cba096');FUN=pal('070a12 0e1420 172231 233446 34495c 4d6676 73909a a4bfc0');LAJE=pal('0f131d 191f2a 242c38 313b48 414e5c 56666f 70838a 93a6a8');LIMO=pal('0c1a1e 12282a 1a3a38 265048 38705e 5a9a7c 90c8a0')
-MAD=pal('120c12 23171b 3a282a 573d36 775644 9a7454 c09a70');COB=pal('0a0f16 1c2832 3a4c58 688490');CORDA=pal('1c1614 4a3a2a 7c6440 b09462');PED=pal('0c1620 182a38 284456 406478 648c9c 96b8bc d0e4dc');OSSO=pal('0e1418 202c32 3e4e52 6c7e78 a0ac98 d4d8bc f4f4dc')
+MAD=pal('120c12 23171b 3a282a 573d36 775644 9a7454 c09a70');MADQ=pal('1a0d0c 341a14 583020 844c2e b07244 d49c62 ecc48c');COB=pal('0a0f16 1c2832 3a4c58 688490');CORDA=pal('1c1614 4a3a2a 7c6440 b09462');PED=pal('0c1620 182a38 284456 406478 648c9c 96b8bc d0e4dc');OSSO=pal('0e1418 202c32 3e4e52 6c7e78 a0ac98 d4d8bc f4f4dc')
 AGUA_=dict(est=dict(p='040b14 061826 092838 0d3e50 14596a 1f7c8a 40a4ae 7ad2d2 bcf2e8 f0fffa'.split(),e=['eafff8','86d6d2'],v=[10,18],b='dffff4',r=34,k=.95),ceu_=pal('3c8c98 1f5c6c 113c4e 0a2838 071826'),mistura='08222e',m_f=.40,fundo=1.2,raso=3.8,rasura=6.5,longe=2.4)
 CI='5fd8e0';LAMP='ffd070';NEV='5aa8b8';ESP=pal('14505e 1f7c8a 40a4ae 7ad2d2 b4eee6 e6fffa')
 @guarda
@@ -43,14 +43,39 @@ def rio_do_poco(c,seed,topo,baixo,pedras=()):
     for q in pedras:rio.pedra(*q)
     for x in range(rio.xa+60,rio.xb-40,150):c.luz(x,-24,150,'2f9cac',.55,.9)
     return rio
-def tabuas(w,seed,p=MAD,esp=7):
-    """beira de uma passarela: pontas das tábuas, uma a uma, gastas e com falhas"""
-    o=vazio(w,esp+5);r=random.Random(seed);x=0
-    while x<w-4:
-        l=r.randrange(7,13);h=esp+r.randrange(-1,2)
-        if r.random()>.07:
-            yy,xx=np.mgrid[0:h,0:l-1].astype(float);t=.62-.24*(yy>2)-.16*(yy/h)+(r.random()-.5)*.3+(ruido(l-1,h,2,5,seed+x)-.5)*.3;t[0]+=.12;a=vazio(l-1,h);a[...]=tinta(np.clip(t,.02,.99),p[1:],.15);cola(o,a,x,r.randrange(0,2));o[h-1:h,x:x+l-1,:3]=p[0]
-        x+=l
+def tabuas(w,seed,p=MADQ,fundo=13,frente=5):
+    """passarela vista um pouco de cima: tábuas atravessadas, uma a uma, com veio, pregos e falhas; a beira da frente mostra a grossura"""
+    H=fundo+frente+2;o=vazio(w,H);r=random.Random(seed);x=1
+    while x<w-6:
+        l=min(w-2-x,r.randrange(7,13));y0=r.randrange(0,3);e=frente-r.randrange(0,2);t0=.50+(r.random()-.5)*.26
+        if r.random()>.06:
+            yy,xx=np.mgrid[0:H,0:l].astype(float);t=t0+(ruido(l,H,2.0,11,seed+x)-.5)*.44-.12*(1-yy/fundo);t=np.where(xx<1,t+.14,t);t=np.where(xx>=l-1,t-.18,t);t=np.where((yy>=fundo-1)&(yy<fundo),t+.22,t);t=np.where(yy>=fundo,.26+(ruido(l,H,2,3,seed+x+3)-.5)*.3-.04*(yy-fundo),t);m=(yy>=y0)&(yy<fundo+e);a=vazio(l,H);a[m]=tinta(np.clip(t,.03,.99),p,.15)[m]
+            for y in (y0+2,fundo-3):a[y,l//2,:3]=p[0]
+            cola(o,a,x,0)
+        x+=l+(r.random()<.35)
+    return contorna(o,'0c080e')
+def ponte_de_corda(w,barriga,seed,p=MADQ):
+    """ponte pênsil velha: tábuas com falhas, uma pendurada, corrimão de corda dos dois lados e limo escorrendo. O tablado nasce na linha 20"""
+    r=random.Random(seed);H=barriga+44;u=np.arange(w)/(w-1.);y=20+4*barriga*u*(1-u);o=vazio(w,H);t=vazio(w,H);L=lambda a,X,Y,c:(a.__setitem__((int(Y),int(X),slice(0,3)),c),a.__setitem__((int(Y),int(X),3),255)) if 0<=X<w and 0<=Y<H else None
+    for X in range(w): # corrimão de trás
+        L(o,X,y[X]-15+2*u[X]*(1-u[X])*8,CORDA[2 if (X//2)%2 else 1])
+        if X%15==5:
+            for j in range(int(y[X]-14+2*u[X]*(1-u[X])*8),int(y[X])+1):L(o,X,j,CORDA[1])
+    X=1
+    while X<w-6:
+        l=r.randrange(5,8);q=r.random();Y=int(round(y[min(w-1,X+l//2)]))
+        if q>.11:
+            c=r.choice((2,3,3,4));t[Y:Y+5,X:X+l]=(*p[c],255);t[Y,X:X+l,:3]=p[min(6,c+2)];t[Y+4:Y+6,X:X+l]=(*p[1],255);t[Y+1:Y+4,X+l-1,:3]=p[c-1]
+            if r.random()<.6:t[Y+2,X+1:X+l-2,:3]=p[c-1]
+        elif q>.05:t[Y+2:Y+13,X+1:X+4]=(*p[2],255);t[Y+2:Y+13,X+1,:3]=p[4]
+        X+=l+1
+    t=contorna(t,'0c080e')[1:-1,1:-1];cola(o,t,0,0)
+    for X in range(w): # corda da frente, por baixo das tábuas e o corrimão
+        L(o,X,y[X]+5,CORDA[1]);Y=y[X]-11+4*u[X]*(1-u[X])*5;L(o,X,Y,CORDA[3 if (X//2)%2 else 2]);L(o,X,Y+1,CORDA[0])
+        if X%15==12:
+            for j in range(int(Y)+1,int(y[X])+6):L(o,X,j,CORDA[2 if j%3 else 3])
+        if r.random()<.10:
+            for j in range(r.randrange(3,11)):L(o,X,y[X]+6+j,LIMO[max(2,6-j//2)])
     return o
 def estaca(h,seed,p=MAD,corda=1,r=3.6):
     """poste torto fincado na água ou no chão, com corda enrolada e limo no pé"""
@@ -68,17 +93,22 @@ def corda_caida(x0,y0,x1,y1,barriga,p=CORDA):
     return o,int(x0)-1,a
 def cais(c,x0,x1,seed,dy=6,passo=62,g=None):
     """passarela de madeira na beira da água, com postes e corda de um a outro"""
-    w=x1-x0;c.poe(tabuas(w,seed),(x0+x1)//2,dy+4,False);r=random.Random(seed);P=[]
+    w=x1-x0;c.poe(tabuas(w,seed),(x0+x1)//2,dy+5,True,.5);r=random.Random(seed);P=[]
     for i,x in enumerate(range(x0+4,x1,passo)):h=r.randrange(30,40);e=estaca(h,seed+i);c.poe(e,x,dy+6);P.append((x,dy+6-h+8))
+    for x in range(x0+34,x1-10,passo):c.poe(estaca(r.randrange(20,27),seed+x,corda=0,r=2.8),x,dy-9,False)
     for (a,b),(d,e) in zip(P,P[1:]):
         if r.random()<.85:o,X,Y=corda_caida(a+3,b,d-3,e,r.randrange(5,10));g.append((o,X,Y,[0,max(3,o.shape[0]),2.0,3,0]))
-def casco_virado(w=104,seed=3):
-    """barco de borco: o casco para cima, com tábuas, quilha e craca"""
-    _,q=barca();a=q[::-1].copy();a=maior(a);h,W=a.shape[:2];a=troca(a,MAD,.02,.98);r=random.Random(seed);m=a[...,3]>0
-    for _ in range(26):
-        x=r.randrange(4,W-4);ys=np.where(m[:,x])[0]
-        if len(ys)>4:y=ys[0]+r.randrange(1,max(2,len(ys)-2));a[y,x:x+2,:3]=pal('9ab4a8')[0];a[y+1 if y+1<h else y,x:x+2,:3]=pal('48605c')[0]
-    z=m&(np.arange(h)[:,None]>h-9+6*ruido(W,2,6,2,seed)[0]);a[z]=tinta(.2+.6*ruido(W,h,3,4,seed+1),LIMO[1:6],.2)[z];return contorna(a,'0c080e')
+def casco_virado(w=112,h=43,seed=3,p=MADQ):
+    """barco de borco: quilha no alto, tabuado que corre da proa à popa, borda grossa embaixo, rombo, craca e limo"""
+    W=w+6;H=h+4;yy,xx=np.mgrid[0:H,0:W].astype(float);u=(xx-3)/w;s=np.clip(np.abs(2*u-1.04)/1.04,0,1);alto=np.maximum(1,(h-10)*np.clip(1-s**3.0,0,1)**.60);borda=h-5-5*s**3;v=(borda-yy)/alto;dentro=(u>=0)&(u<=1);m=(v>=0)&(v<=1)&dentro;k=np.floor(v*6);f=v*6-k;r=np.random.RandomState(seed);jun=np.abs(u-r.rand(8)[np.clip(k,0,7).astype(int)]*.8-.1)*w<.6;o=vazio(W,H)
+    t=.26+.40*np.clip(v,0,1)-.16*(u-.40)+(ruido(W,H,22,1.9,seed+1)-.5)*.30+(r.rand(8)[np.clip(k,0,7).astype(int)]-.5)*.14;t=np.where((f*alto/6<1)|jun,.06,t);t=np.where((f*alto/6>=1)&(f*alto/6<2),t+.10,t);o[m]=tinta(np.clip(t,.03,.99),p[:6],.15)[m]
+    q=dentro&(yy>=borda-alto-3)&(yy<borda-alto+1)&(u>.10)&(u<.93);t=.74-.14*(yy-borda+alto+3)+(ruido(W,H,9,3,seed+2)-.5)*.2;o[q]=tinta(np.clip(t,.03,.99),p,.15)[q]
+    q=dentro&(yy>=borda-1)&(yy<borda+3);t=.70-.15*(yy-borda+1)+(ruido(W,H,12,3,seed+3)-.5)*.24;o[q]=tinta(np.clip(t,.03,.99),p,.15)[q];q=dentro&(yy>=borda+3)&(yy<h);o[q]=(*pal('0a0810')[0],255)
+    q=quebra(((u-.66)*w/11.)**2+((yy-h*.60)/6.5)**2<1,seed+7,3.0,5)&m;e=nd.binary_dilation(q)&~q&m;o[e,:3]=p[5];o[q,:3]=pal('0a0810')[0];R=random.Random(seed) # rombo com lasca
+    for _ in range(24):
+        x=R.randrange(6,W-6);y=R.randrange(6,h-8)
+        if o[y,x,3] and not q[y,x]:o[y,x:x+2,:3]=pal('9ab4a8')[0];o[y+1,x:x+2,:3]=pal('48605c')[0]
+    z=(o[...,3]>0)&(yy>h-7+9*ruido(W,2,7,2,seed)[0]);o[z]=tinta(.10+.55*ruido(W,H,2.4,4,seed+1),LIMO[1:6],.2)[z];return contorna(o,'0c080e')
 def gaiola(seed=3):
     """gaiola de ferro com ossos dentro, para pendurar"""
     w,h=34,58;o=vazio(w,h);p=COB;f=caveira(OSSO,0)
@@ -123,7 +153,7 @@ def dg_nerethis1():
     c=Dg('dg_nerethis1','04070e','05070d',(.40,.45,.54));c.LZ=[];fundo_comum(c);piso(c,1341);pocas(c,((250,120,52,8,3),(620,62,44,6,5),(900,136,60,9,7),(1240,84,50,7,9),(1530,118,56,8,11),(1800,58,40,6,13)))
     rio=rio_do_poco(c,1421,[(150,-44),(330,-50),(560,-54),(800,-48),(1010,-46),(1260,-52),(1480,-55),(1700,-49),(1900,-46),(2010,-44)],[(150,-10),(330,-5),(560,-3),(800,-7),(1010,-6),(1260,-3),(1480,-2),(1700,-6),(1900,-5),(2010,-9)],((300,-16,8),(362,-36,6),(690,-18,8),(760,-34,7),(1100,-16,9),(1430,-14,8),(1590,-36,7),(1670,-16,8),(1880,-20,7)))
     # dentro da água: a sereia afundada, o barco virado e o que restou de um casco
-    se=troca(peca('oceano31')[:92],PED,.02,.98);c.mergulha('sereia',se,1476,-20);ca=casco_virado();c.mergulha('casco',ca[:-3],392,-26);na=troca(peca('oceano27')[:60],MAD,.05,1);c.mergulha('nau',na,884,-22)
+    se=troca(peca('oceano31')[:92],PED,.02,.98);c.mergulha('sereia',se,1476,-20);ca=casco_virado();c.mergulha('casco',ca[:-8],392,-24);na=troca(peca('oceano27')[:60],MAD,.05,1);c.mergulha('nau',na,884,-22)
     c.leito=None;nossa_margem(c,[rio],1451,pal('1a1420 34262f 523d47 74565c 98787a bc9c96'),rampa=40)
     # paredão com a arcada natural
     a=rocha_molhada(pe_parede(np.ones((ALT,LARG),bool),1459),1461)
@@ -140,20 +170,21 @@ def dg_nerethis1():
         w=150;h=40;m=np.zeros((ALT,LARG),bool);m[HOR-128:HOR-128+h,790-w//2+MARGEM:790+w//2+MARGEM]=True;m&=((xx-MARGEM-790)/(w/2.))**2*.0+np.abs(xx-MARGEM-790)/(w/2.)<1-((yy-HOR+128)/h)*.10;
     g_=alvenaria(m,1481,PED[:6],(11,14),(16,28));arc=(yy-HOR+128)>h-7-6*(1-((xx-MARGEM-790)/(w/2.))**2);g_[m&arc,:3]=(g_[m&arc,:3]*.45).astype(np.uint8);projeta(p,m,4,8,.5,5);p[m]=g_[m];musgo_em(p,1483,LIMO[2:],.30,(3,10),(np.abs(xx-MARGEM-790)<78)&(yy<HOR-90))
     PC=[];P=c.poe;sg=lambda W,H,s:estalagmite(W,H,s,ROC)
-    P(sg(80,62,11),560,9);P(sg(60,46,12),1046,10);P(sg(90,70,13),1300,9);P(sg(70,54,14),1690,9);P(sg(44,30,15),1960,11);P(troca(peca('oceano0'),COB,.1,1),1062,13);P(peca('ctBarrel'),536,11);P(peca('ctBarrel'),1326,12);P(peca('ctCrate'),1352,12);P(peca('oceano13'),232,11);P(peca('oceano18'),1232,12);P(peca('oceano2'),1712,11);P(troca(peca('oceano17'),OSSO,0,1),1120,13);P(peca('dead_Bones_shadow1_7'),1900,12);P(peca('oceano10'),660,13)
-    cais(c,250,470,1491,7,54,PC);cais(c,1380,1600,1493,7,54,PC);cais(c,1760,1920,1495,7,52,PC);lanterna_no_poste(c,PC,610,9);lanterna_no_poste(c,PC,1010,10,50);lanterna_no_poste(c,PC,1640,9)
-    c.fecha();c.luz(-70,-160,290,'a6dcd6',1.3,.95);c.luz(60,-40,210,'8cc8c8',.95);c.luz(120,30,170,'8cc8c8',.45,.45);c.luz(790,-60,150,'bff4f0',.8,1.1,70,.6)
+    P(sg(80,62,11),560,9);P(sg(60,46,12),1046,10);P(sg(70,54,14),1690,9);P(sg(44,30,15),1960,11);P(troca(peca('oceano0'),COB,.1,1),1062,13);P(peca('ctBarrel'),536,11);P(peca('ctBarrel'),1330,12);P(peca('ctCrate'),1357,12);P(peca('oceano13'),232,11);P(peca('oceano18'),1232,12);P(peca('oceano2'),1712,11);P(troca(peca('oceano17'),OSSO,0,1),1120,13);P(peca('dead_Bones_shadow1_7'),1900,12);P(peca('oceano10'),660,13)
+    cais(c,250,470,1491,7,54,PC);cais(c,1380,1600,1493,7,54,PC);cais(c,1760,1920,1495,7,52,PC);lanterna_no_poste(c,PC,610,9);lanterna_no_poste(c,PC,1010,10,50);lanterna_no_poste(c,PC,1292,10,48);lanterna_no_poste(c,PC,1640,9)
+    c.antes.append(lambda:c.op('b',1.3,5.4,.2,[['p',1,0,[[c.peca(c.banha(ponte_de_corda(204,15,1487),1072,-70)),1072,-70]]]]))
+    c.fecha();c.luz(1172,-60,120,'bff4f0',.55,.9);c.luz(-70,-160,290,'a6dcd6',1.3,.95);c.luz(60,-40,210,'8cc8c8',.95);c.luz(120,30,170,'8cc8c8',.45,.45);c.luz(790,-60,150,'bff4f0',.8,1.1,70,.6)
     encosta(c,-1,1501,FIM);descida(c,1503,PED,ROC,'04070e','247c8c',borda=ROC[1:],junta=19,tam=(6,11));c.acaba()
     c.camada('feixe',feixes(1505,[(-120,-250,34,.80,260),(-80,-262,46,.70,285),(760,-100,26,.02,120),(800,-100,40,-.04,126)],'c8f4ee'),1,-HOR,0,.17,.4)
     q1=queda(7,96,1507,ESP,8,topo=2,larga=1.4,fios=(1.6,18),espuma=.8);q2=queda(16,160,1509,ESP,8,topo=3,larga=1.1,fios=(2.2,22),espuma=.8);c.quadros([(q1,8,792,-18,12),(q2,8,2106,60,12)]);c.op('v',[[786,-24,18,5,'#c8f4ee',4,7,2],[2098,52,20,5,'#8ccfd4',4,7,3]])
     g=c.grupo()
     for a,x,y,pf,*l in PC:g.o[3].append([c.peca(a,pf,l[0] if l else None),int(x),int(y)])
-    ga=cadeia(34,gaiola());g.pendura(ga,1172,-114,[0,ga.shape[0],3.0,4,0]);bal=cadeia(40,peca('ctBarrel')[:20]);
-    for x,h in ((460,60),(640,44),(940,72),(1404,50),(1590,80),(1790,56)):k=corrente(h,COB,gancho=1 if h<70 else None);g.pendura(k,x,-116,[0,k.shape[0],2.8,4,0])
-    barril=troca(peca('ctBarrel'),MAD,.05,1)[:22];c.op('b',1.6,4.2,.3,[['p',1,0,[[c.peca(barril),700,-40]]]],5,19.);c.op('b',1.2,3.7,.7,[['p',1,0,[[c.peca(peca('ctPlanks')[:12]),1210,-28]]]],7,23.)
+    ga=cadeia(34,gaiola());g.pendura(ga,1846,-110,[0,ga.shape[0],3.0,4,0]);bal=cadeia(40,peca('ctBarrel')[:20]);
+    for x,h in ((460,60),(640,44),(940,72),(1404,50),(1590,80),(1776,50)):k=corrente(h,COB,gancho=1 if h<70 else None);g.pendura(k,x,-116,[0,k.shape[0],2.8,4,0])
+    barril=troca(peca('ctBarrel'),MAD,.05,1)[:22];c.op('b',1.6,4.2,.3,[['p',1,0,[[c.peca(barril),700,-40]]]],5,19.);c.op('b',1.2,3.7,.7,[['p',1,0,[[c.peca(peca('ctPlanks')[:12]),1216,-20]]]],7,23.)
     c.op('h',c.FG) if c.FG else None;c.op('l',c.LZ+c.brilho+[[2150,66,80,'#1c6a78']]);c.nevoa(1.0,-22,40,'8ccfd4',.12,6,23);frente_comum(c);jamba(c,1511,FIM,tinge='3a9aa8')
     r=random.Random(5);c.op('g',[[x,-112,int(rio.yt[x-rio.xa])+r.randrange(12,34)] for x in range(210,1960,83)]+[[x,-112,r.randrange(20,150)] for x in range(80,2000,151)],'#a8e4e6',frente=True)
-    c.solta('brasa',10,['bcf2e8','40a4ae','1f7c8a'],-90,120);c.solta('poeira',10,['93d2d2','bcf2e8'],-100,120);c.op('e','peixe',8,14,['#1a3c4a','#9adcd8','#dffff4'],0);c.op('e','bando',21,-88,'#04070c',11);c.op('e','olhos',17,'#7ff0dc',1172,-40,3.2)
+    c.solta('brasa',10,['bcf2e8','40a4ae','1f7c8a'],-90,120);c.solta('poeira',10,['93d2d2','bcf2e8'],-100,120);c.op('e','peixe',8,14,['#1a3c4a','#9adcd8','#dffff4'],0);c.op('e','bando',21,-88,'#04070c',11);c.op('e','olhos',17,'#7ff0dc',1846,-40,3.2)
     c.sons=[['rio',340,320,.5],['queda',792,190,.35],['rio',860,280,.45],['rio',1180,240,.4],['rio',1480,320,.5],['rio',1840,260,.45],['queda',2106,200,.45],['vento',60,420,.2]]
     return c
 def leviata():

@@ -342,7 +342,7 @@ def dobra(b,w):
 class Dg(Palco):
     """Palco fechado. Guarda as fontes de luz para banhar parede e chão no fim e põe tudo na ordem: fundo, margem, água, chão, parede.
        fontes: [(x,y,raio,cor,força,achata)] assadas na arte · brilho: [[x,y,raio,'#cor',achata]] halo que respira no jogo"""
-    def __init__(s,chave,fundo,baixo,amb):super().__init__(chave,fundo,baixo);s.amb=amb;s.fontes=[];s.brilho=[];s.T=[];s.rio=None;s.mar=None;s.agua=None;s.fundos=[];s.quedas=[];s.vapor=[];s.leito=None;s.nagua=[];s.vivo=vazio(LARG,ALT)
+    def __init__(s,chave,fundo,baixo,amb):super().__init__(chave,fundo,baixo);s.amb=amb;s.fontes=[];s.brilho=[];s.T=[];s.rio=None;s.mar=None;s.agua=None;s.fundos=[];s.quedas=[];s.vapor=[];s.leito=None;s.nagua=[];s.antes=[];s.vivo=vazio(LARG,ALT)
     def luz(s,x,y,r,c,f=1.,z=.8,halo=None,chao_=0):
         """fonte de verdade: assa na parede e, com halo, também respira no jogo; chao_: a poça de luz no piso"""
         s.fontes.append((x,y,r,c,f,z))
@@ -374,8 +374,10 @@ class Dg(Palco):
             for a,x,y,pf in s.T:g.poe(a,x,y,pf);base(atras,a,x+MARGEM,HOR+y)
             if s.mar:a,y0=s.mar;a=indexa(s.banha(a,s.rio.xa,y0,**k),48);cola(atras,a,s.rio.xa+MARGEM,HOR+y0);s.fixo('margem',a,s.rio.xa,y0)
             for q in s.quedas:base(atras,q[0][:,:q[0].shape[1]//q[1]],q[2]+MARGEM,HOR+q[3])
-            s.rio.mapa(atras,0,**s.agua);s.mapas.append(s.rio.p);s.op('a',len(s.mapas)-1)
-            s.molhadas(**k)
+            if s.agua['est'].get('f'):mapa_de_lava(s.rio,s.agua['est'])
+            else:s.rio.mapa(atras,0,**s.agua)
+            s.mapas.append(s.rio.p);s.op('a',len(s.mapas)-1);s.molhadas(**k)
+            for f in s.antes:f() # o que fica por cima da água e por trás da parede
             if s.quedas:s.quadros(s.quedas)
             if s.vapor:s.op('v',s.vapor)
             if s.leito:pedras_do_rio(s,s.rio,*s.leito)
