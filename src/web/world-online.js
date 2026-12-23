@@ -80,7 +80,8 @@ function msg(s){$id('rp-online-msg').textContent=s}
 function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id('rp-connected').hidden=!online;hud.hidden=!online;const st=document.querySelector('.status');if(st)st.textContent=online?'Online · '+(peers.size+1)+' próximo(s)':'Entre para jogar';if(!online){btn.removeAttribute('data-pvp');return}updateMode()
  $id('rp-score').textContent='Vida PvP '+(self?.hp??100)+'% · K/D '+(self?.kills??0)+'/'+(self?.deaths??0);
 const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values()){const b=document.createElement('button');b.textContent=v.nick+' · Nv. '+v.level+' · '+(v.pvp?'PvP':'PvE')+' · '+v.hp+'%';b.className=v.id===chosen?'active':'';b.onclick=()=>{chosen=v.id;display()};list.append(b)}if(!peers.size)list.textContent='Nenhum jogador próximo.';$id('rp-hit').disabled=!canHit(chosen);refreshPartyControls();}
-function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.atacadoEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id,o=track(v,old);if(fresh){o.cues.push({t:o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}peers=next;if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
+let imuneVista=0; // cada imunidade que o servidor dá vale uma vez aqui: quem bateu não volta a ficar imune por uma resposta atrasada
+function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id,o=track(v,old);if(fresh){o.cues.push({t:o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}peers=next;if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gestos=[];
 // Golpes à espera de ir para o servidor. Cada um fica até o servidor confirmar que recebeu (e mais .3 s, para quem
@@ -363,8 +364,8 @@ function updateMode(){
  const guard=$id('rp-protect');guard.disabled=!on||Salas.active();guard.checked=on&&!!p.guardHunt
  const z=Frontier.huntAt(p)
  $id('rp-odds').textContent=Salas.active()?'Sala protegida':p.level<50?'PvP disponível no nível 50.':
-   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Área protegida. '):'PvE · ')+
-   (z?.id&&!z.room?HuntRules.description(z,on):'PvP fora da proteção concede +20% ouro, XP e drops ×1,5 e mais Ecos.')
+   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Vale ao sair de casa. '):'PvE · ')+
+   (z?.id&&!z.room?HuntRules.description(z,on):'PvP nas hunts concede +20% ouro, XP e drops ×1,5 e mais Ecos.')
 }
 async function command(op,payload){
  const stamp=serial
@@ -378,6 +379,7 @@ async function command(op,payload){
    if(stamp!==serial||!online)return false
    apply(r)
    if(r.hit){
+     p.immune=0;if(!window.RPGvg?.active())p.batalhaEm=worldTime
      const v=peers.get(r.hit.target)
      if(v){float(v.x,v.y-42,'-'+r.hit.damage,'#ffac77');burst(v.x,v.y-17,'#d9b17a',8);face(p,v.x-p.x,v.y-p.y);action(p,'attack',.45)}
      const text=(payload.counter?'Revide · ':window.RPGvg?.active()?'GvG · ':'PvP · ')+(v?.nick||'Adversário')+' · '+r.hit.damage+' de dano'+(r.hit.knocked_out?' · derrotado':'')
@@ -385,7 +387,7 @@ async function command(op,payload){
    }
    return true
  }catch(e){
-   const tr={safe_zone:'Zona protegida',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar por um portal'}
+   const tr={safe_zone:'Em casa ninguém é atacado',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar'}
    if(!payload.counter){msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}
    return false
  }finally{busy=false}
@@ -398,7 +400,7 @@ async function setMode(on){
  try{
    if(owner!==p||!online||!await command('team',{team:on?'red':'none',hunt:true})||!!self?.pvp!==on)return false
    if(!on)p.guardHunt=false
-   const note=on?'PvP ativo · Você pode ser atacado fora da proteção.':'PvE ativo · Sem ataques de jogadores.'
+   const note=on?'PvP ativo · Você pode ser atacado em qualquer hunt.':'PvE ativo · Sem ataques de jogadores.'
    notify(note);log(note,on?'bad':'good')
    return true
  }catch{notify('Não foi possível confirmar o modo.');return false}

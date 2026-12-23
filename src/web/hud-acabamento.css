@@ -193,3 +193,6 @@ body #rp-hunt.rw-attached button.rw-grip{width:22px!important;height:22px!import
 #kt #kt-hud .rw-content>button{min-height:28px;padding:5px 8px;line-height:1.2;height:auto}
 /* Aviso de elite no celular em pé: entre o chão e os botões. No alto ele tapava a vida e o inventário. */
 @media(max-width:649px) and (min-height:525px){html body #elite-alert{top:auto!important;bottom:222px!important;max-width:88%!important}}
+/* Poção arrastada por cima do atalho. */
+html body .rp-cons.rw-drop{outline:2px solid #fff094!important;outline-offset:1px}
+html body #rp-cons-menu button:disabled{opacity:.45;cursor:default}

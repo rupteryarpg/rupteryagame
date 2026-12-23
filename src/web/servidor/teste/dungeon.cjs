@@ -30,6 +30,9 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   await p.click('#rp-dg-janela .dg-vai');await ate(()=>RPDungeon.zona(Frontier.huntAt(p).id));await p.waitForTimeout(1500)
   let o=await onde();assert.match(o[0],/^dg\d+$/);assert(Math.abs(o[1]-3)<3&&o[2]===3,'chegada '+o);const v=+o[0].slice(2),base=(21+v)*64,vaga=20000+v*100
   let s=await jogador();assert(Math.abs(s.x-112)<64&&Math.abs(s.y-(base*32+112))<64,'servidor '+JSON.stringify(s))
+  // entrar na dungeon não dá imunidade, nem no servidor nem no jogo
+  const imune=async()=>(await sql('select imune_ate>clock_timestamp() i from rp_pixel_private.players where user_id=$1',[j.contas[0].id]))[0].i||false
+  assert.equal(await imune(),false);assert.equal(await p.evaluate(()=>worldTime<(p.immune||0)),false)
   // todos elites, no grau do andar, e só um Premier, no fundo
   await ate(()=>monsters.length===28&&monsters.every(m=>m.cfg.elite>0))
   const graus=await p.evaluate(()=>monsters.map(m=>[(m.index%100)/25|0,m.cfg.elite]));for(let n=0;n<3;n++)assert(graus.filter(g=>g[0]===n).every(g=>g[1]===n+1),'grau do andar '+(n+1))
@@ -51,7 +54,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
    await p.waitForTimeout(1200);o=await onde();s=await jogador();assert(Math.abs(o[1]-ex)<5&&Math.abs(o[2]-ey)<4&&Math.abs(s.y/32-base-o[2])<3,'descida '+(n+1)+': '+o+' '+JSON.stringify(s));await foto('andar'+(n+2))
    if(n)continue
    // sai do jogo no meio da corrida: volta em casa e, pela mesma entrada, cai na mesma dungeon com os elites que restavam
-   await p.evaluate(()=>{p.atacadoEm=null;document.querySelector('#rp-logout').click()});await p.waitForSelector('body[data-cover]');await j.entrar(p,'monk');assert.equal((await onde())[0],'inicial')
+   await p.evaluate(()=>{p.batalhaEm=null;document.querySelector('#rp-logout').click()});await p.waitForSelector('body[data-cover]');await j.entrar(p,'monk');assert.equal((await onde())[0],'inicial')
    await p.evaluate(()=>Frontier.go(12));await ate(()=>RPDungeon.estado().entrada?.foi===false);await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await p.click('#rp-dg');await p.click('#rp-dg-janela .dg-vai')
    await ate(()=>RPDungeon.estado().corrida&&monsters.length===28);assert.equal((await onde())[0],'dg'+v)
    await ate(()=>RPDungeon.vivos(0)===0&&RPDungeon.vivos(1)===8);assert.equal(await p.evaluate(()=>Lateral.faixa(Frontier.huntAt(p),p).cena),'dg_bosque1')
@@ -65,7 +68,10 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   const peca=(await sql('select raridade,classes,nivel from rp_pixel_private.cat_itens where id=any($1) and slot is not null order by raridade desc limit 1',[novos.map(i=>String(i).split('~')[0])]))[0];assert(peca&&peca.raridade>=2&&(!peca.classes||peca.classes.includes('monk')),'peça do baú '+JSON.stringify(peca))
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'vazio')
   // volta ao mapa, na porta por onde entrou, e a mesma entrada não serve de novo depois que a corrida acaba
-  await ate(()=>document.querySelector('#rp-dg').textContent==='VOLTAR AO MAPA');await p.evaluate(()=>{p.atacadoEm=null});await p.click('#rp-dg');await ate(()=>Frontier.huntAt(p).key==='bosque');await p.waitForTimeout(900)
+  await ate(()=>document.querySelector('#rp-dg').textContent==='VOLTAR AO MAPA');
+  // subir para a hunt com o PvP ligado dá os 5 s, se a última foi há mais de 1 min 30 s
+  await sql(`update rp_pixel_private.players set hunt_pvp=true,team='red',imune_ganho=null where user_id=$1`,[j.contas[0].id])
+  await p.evaluate(()=>{p.batalhaEm=null});await p.click('#rp-dg');await ate(()=>Frontier.huntAt(p).key==='bosque');await ate(()=>p.level<50||p.immune>worldTime,null,4000);assert.equal(await imune(),await p.evaluate(()=>p.level>=50));await p.waitForTimeout(900)
   o=await onde();assert(Math.abs(o[1]-e.x)<4,'volta '+o);await sql(`update rp_pixel_private.dungeons set fecha=now()-interval '1 second'`);await ate(()=>RPDungeon.estado().entrada?.foi===true);await foto('explorada')
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'entrar'}))).erro,'ja_foi')
   assert.deepEqual(j.erros,[]);console.log('dungeon: ok · baú',novos.join(', '),'· raridade',peca.raridade)

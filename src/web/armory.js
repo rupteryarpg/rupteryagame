@@ -544,6 +544,7 @@ function cellEvents(b,payload){
    const drop=highlight,dragged=!!ghost;clean();
    if(!dragged)return;suppressClick();ev.preventDefault();
    if(!drop||b===drop)return;
+   if(drop.classList.contains('rp-cons'))return say(payload.slot?'Este espaço é só para poções.':RPConsumiveis.por(payload.item.id,Number(drop.dataset.slot)));
    const s=raw();if(!s)return;
    reconcile(s);
    const key=drop.dataset.slot,pack=drop.dataset.container??drop.dataset.pack;
@@ -568,6 +569,7 @@ function makeCell({id:key,n,uid},s){
   // O clique abre outra mochila, sem trocar a equipada.
   if(container)return showPack(uid,true);
   if(i.slot&&!old)return act('equip',n);
+  if(window.RPConsumiveis?.cabe(i.id))return say(RPConsumiveis.por(i.id));
   if(i.group==='Consumíveis'&&!isOnline())return act('use',n);
   say(i.name+' · '+i.group+' · '+i.sellGold+' ouro')
  };
@@ -577,7 +579,7 @@ function makeCell({id:key,n,uid},s){
  if(container)b.dataset.container=uid;
  b.append(frame(i));if(container)b.append(el('small','rw-nest',String(bins.filter(t=>isBag(book.get(t.id))).findIndex(t=>t.uid===uid)+2)+'▾'));
  if(i.slot&&(why||old))b.append(el('small','rw-lock','!'));
- describe(b,i.name,itemInfo(i),container?'Abrir mochila · Arraste para o espaço para equipar':old?'Este tipo de peça saiu dos equipamentos':i.slot?why||'Toque para ver · Toque duplo para equipar':'Arraste para outra mochila',i,()=>{const s=raw();return {troca:s&&i.slot&&!isBag(i)&&!old&&!why?lugarDe(i,s.equipment||{}):''}});
+ describe(b,i.name,itemInfo(i),container?'Abrir mochila · Arraste para o espaço para equipar':old?'Este tipo de peça saiu dos equipamentos':i.slot?why||'Toque para ver · Toque duplo para equipar':window.RPConsumiveis?.cabe(i.id)?'Arraste para o atalho 1 ou 2, ou toque duplo':'Arraste para outra mochila',i,()=>{const s=raw();return {troca:s&&i.slot&&!isBag(i)&&!old&&!why?lugarDe(i,s.equipment||{}):''}});
  if(picked?.uid===uid)b.classList.add('rw-picked');
  cellEvents(b,{uid,item:i});return b
 }
@@ -1051,7 +1053,8 @@ function drawDetail(s){
   const go=button(target==='ring2'?'Equipar no 2º anel':'Equipar',()=>{aim=target==='ring2'?'ring2':'';act('equip',n)});
   go.disabled=!!why||pending;mainAction(go);
   if(!why&&i.slot==='ring'&&ring2Live&&target!=='ring2')acts.append(button('No 2º anel',()=>{aim='ring2';act('equip',n)}))
- }else if(i.group==='Consumíveis'&&!isOnline())mainAction(button('Usar',()=>act('use',n)));
+ }else if(!picked.slot&&window.RPConsumiveis?.cabe(i.id))mainAction(button('Pôr no atalho',()=>say(RPConsumiveis.por(i.id))));
+ else if(i.group==='Consumíveis'&&!isOnline())mainAction(button('Usar',()=>act('use',n)));
  if(!picked.slot&&n>=0&&!isBag(i))jogarFora(acts,n,i,s.bag.filter(id=>id===s.bag[n]).length);
  box.append(art,copy,acts)
 }

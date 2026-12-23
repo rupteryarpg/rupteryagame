@@ -6,7 +6,7 @@
     "build": "node build.cjs",
     "test": "node build.cjs && node test-site.cjs && node test-source.cjs && node test-online.cjs && node test-ecos.cjs && node test-estrelas.cjs && node test-tatica.cjs",
     "test:navegador": "node test-entrada.cjs",
-    "test:servidor": "node servidor/teste/regras.cjs && node servidor/teste/partida.cjs && node servidor/teste/lateral.cjs && node servidor/teste/magos.cjs && node servidor/teste/dungeon.cjs",
+    "test:servidor": "node servidor/teste/regras.cjs && node servidor/teste/partida.cjs && node servidor/teste/lateral.cjs && node servidor/teste/magos.cjs && node servidor/teste/dungeon.cjs && node servidor/teste/atalhos.cjs",
     "catalogo": "node servidor/gerar-catalogo.cjs"
   }
 }

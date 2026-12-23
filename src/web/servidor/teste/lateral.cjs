@@ -36,7 +36,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
     for(let k=0;k<40&&Math.abs((await onde())[2]-ey)>3;k++){await p.evaluate(([x,y])=>{if(Math.abs(p.gy-y)>5||p.step)return;p.hp=p.maxhp;target=null;auto=false;walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)},[x,y]);await p.waitForTimeout(300)}
     await p.waitForTimeout(1300);const o=await onde(),v=await servidor();assert(Math.abs(o[2]-ey)<4&&Math.abs(o[1]-ex)<5&&Math.abs(v.x/32-o[1])<3&&Math.abs(v.y/32-o[2])<3,'passagem de '+chave+' '+[x,y0]+' '+o+' servidor '+JSON.stringify(v))
    }
-   await p.evaluate(()=>{p.immune=worldTime+9;p.atacadoEm=null;document.querySelector('#rp-casa').click()});await p.waitForTimeout(1200);assert.equal((await onde())[0],'inicial')
+   await p.evaluate(()=>{p.immune=worldTime+9;p.batalhaEm=null;document.querySelector('#rp-casa').click()});await p.waitForTimeout(1200);assert.equal((await onde())[0],'inicial')
   }
   await p.evaluate(()=>Frontier.go(6));await p.waitForTimeout(2500)
   assert.deepEqual(await onde(),['hades',3,394]);let s=await servidor();assert(Math.abs(s.x-112)<48&&Math.abs(s.y-12624)<48,'servidor '+JSON.stringify(s))
@@ -58,12 +58,14 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
     await p.evaluate(([x,y])=>{if(Math.abs(p.gy-y)>5)return;target=null;auto=false;if(!path.length&&!p.step){walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)}},[x,y]);await p.waitForTimeout(500)}
    await p.waitForTimeout(1500);const o=await onde(),s=await servidor();assert(Math.abs(o[1]-destino[1])<3&&Math.abs(o[2]-destino[2])<3,'passagem '+o);assert(Math.abs(s.x/32-o[1])<2.5&&Math.abs(s.y/32-o[2])<2.5,'servidor recusou a passagem '+JSON.stringify(s))}
   await atravessa(63,396,['hades',2,418]);await atravessa(0,416,['hades',61,394])
-  // IR PARA CASA: preso por 20 s depois de um ataque (o botão Hunt também), liberado depois
-  await p.evaluate(()=>{p.immune=0;const m=monsters.find(m=>!m.dead);damagePlayer(5,m)})
+  // chegar, passar de trecho e lutar em PvE nunca dão imunidade
+  assert.equal(await p.evaluate(()=>worldTime<(p.immune||0)),false)
+  // IR PARA CASA: em batalha por 20 s depois de apanhar ou de bater (o botão Hunt também), liberado depois
+  await p.evaluate(()=>{const m=monsters.find(m=>!m.dead);p.batalhaEm=null;damageMob(m,3);if(p.batalhaEm!==worldTime)throw Error('bater não marcou batalha');p.batalhaEm=null;damagePlayer(5,m)})
   await p.waitForFunction(()=>/IR PARA CASA · (20|1\d) s/.test(document.querySelector('#rp-casa').textContent))
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.evaluate(()=>Frontier.showGuide());assert.equal((await onde())[0],'hades')
   // nenhum monstro acerta enquanto o tempo acaba: um golpe agora recomeçaria os 20 s
-  await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};p.atacadoEm=worldTime-18.5;document.querySelector('#rp-casa').click()});assert.equal((await onde())[0],'hades')
+  await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};window.damageMob=damageMob=()=>{};p.batalhaEm=worldTime-18.5;document.querySelector('#rp-casa').click()});assert.equal((await onde())[0],'hades')
   await p.waitForFunction(()=>document.querySelector('#rp-casa').textContent==='IR PARA CASA')
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.waitForTimeout(2000);assert.equal((await onde())[0],'inicial');assert.equal(await p.isVisible('#rp-casa'),false)
   s=await servidor();assert(s.y<1536,'servidor em casa')

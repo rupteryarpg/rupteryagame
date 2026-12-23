@@ -207,6 +207,7 @@ function regiao(){
     F.ultimoWalkGoal = null;
     F.voltando = false;
     setAnchor();
+    window.RPConsumiveis?.doBot('vida');window.RPConsumiveis?.doBot('mana');
     notify(huntArea().room?'Auto farm ligado':HuntRules.pvp()?'⚠ PvP · Jogadores e elites podem te matar. Revide '+(p.guardHunt?'ligado':'desligado')+'.':'⚠ Auto farm · Elites podem surgir e matar seu personagem.');
     log(huntArea().room?'Auto farm ligado.':'⚠ Elites brancos, azuis, vermelhos e Premier podem surgir durante o farm. O Premier, de aura dourada, é o mais forte.',huntArea().room?'good':'bad');
     pintar();
@@ -646,8 +647,9 @@ function regiao(){
   const alvoEl=document.createElement('div');alvoEl.className='al';
   const alvoTit=document.createElement('h5');alvoTit.textContent='Alvo do bot';
   janela.querySelector('.qt').after(alvoTit,alvoEl);
+  // A janela se atualiza sozinha várias vezes por segundo. Só redesenha o que mudou: trocar o botão no meio do toque perdia o clique.
   function pintarAlvo(){
-    const e=estilo();alvoEl.replaceChildren(...Object.entries(ALVOS).map(([k,nome])=>{
+    const e=estilo(),k=p.id+e.alvo;if(alvoEl.dataset.k===k)return;alvoEl.dataset.k=k;alvoEl.replaceChildren(...Object.entries(ALVOS).map(([k,nome])=>{
       const b=document.createElement('button');b.type='button';b.textContent=nome;b.setAttribute('aria-pressed',String(k===e.alvo));
       b.title=k==='perto'?'Bate no monstro mais perto':k==='fraco'?'Bate no monstro com menos vida':'Bate no monstro com mais vida';
       b.onclick=()=>{escolher({alvo:k});pintarAlvo()};return b}))
@@ -655,7 +657,8 @@ function regiao(){
   // Poções: para vida e mana, a % que dispara e o tamanho.
   const pocoesEl=document.createElement('div');pocoesEl.className='pc';janela.append(pocoesEl);
   function pintarPocoes(){
-    const g=gestor(),blocos=[];
+    const g=gestor(),blocos=[],qtd=Object.values(POCOES).flat().map(id=>id==='pocoes'?p.pots:(window.rupteryaRPG?.bag?.()||[]).filter(v=>v===id).length);
+    const chave=JSON.stringify([p.id,p.level,g,qtd]);if(pocoesEl.dataset.k===chave)return;pocoesEl.dataset.k=chave;
     for(const [t,rotulo] of [['vida','Poção de vida'],['mana','Poção de mana']]){
       const c=g[t],box=document.createElement('div');box.className='pc-'+t;
       const h=document.createElement('h5');h.textContent=rotulo;
@@ -672,11 +675,11 @@ function regiao(){
         const b=document.createElement('button');b.type='button';b.textContent=nome;b.setAttribute('aria-pressed',String(c.tam===k));
         if(k){const id=POCOES[t][k-1],lv=fichaPocao(id)?.level||1;if(lv>p.level){b.disabled=true;b.title='Nível '+lv}else b.title=(id==='pocoes'?p.pots:(window.rupteryaRPG?.bag?.()||[]).filter(v=>v===id).length)+' na mochila'}
         else b.title='A maior que o seu nível deixa usar';
-        b.onclick=()=>{escolher({[t+'Tam']:k});pintarPocoes()};tam.append(b)
+        b.onclick=()=>{escolher({[t+'Tam']:k});window.RPConsumiveis?.doBot(t);pintarPocoes()};tam.append(b)
       });
       box.append(h,linha,tam);blocos.push(box)
     }
-    const nota=document.createElement('small');nota.className='pc-nota';nota.textContent='Vale também para a tecla H. Se o tamanho escolhido acabar, usa a que tiver.';
+    const nota=document.createElement('small');nota.className='pc-nota';nota.textContent='Vale também para a tecla H. A poção escolhida vai para o atalho, com quantas restam. Se acabar, usa a que tiver.';
     pocoesEl.replaceChildren(...blocos,nota)
   }
   function pintarEstilo(){

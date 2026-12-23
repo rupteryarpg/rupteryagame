@@ -149,8 +149,8 @@ function rpClaim(m,r){
 }
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
-function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
-function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.atacadoEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
+function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p){p.immune=0;p.batalhaEm=worldTime}n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
+function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.batalhaEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 // XP para passar do nível atual ao próximo: a curva do Tibia (50·n² − 150·n + 200). Igual a proximo_nivel no servidor.
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
@@ -621,13 +621,11 @@ function paint(first=true){
  }
 }
 const gate=(x,y)=>doors.get(y*64+x);
-// Só a cidade é área segura. Perto dos portais não há mais imunidade por posição: quem chega por um portal
-// fica imune por 5 s (p.immune), e a imunidade acaba antes se ele atacar. No PvP quem confere é o servidor
-// (players.imune_ate em servidor/morte-e-portal.sql). nearGate guarda a regra antiga de
-// posição, usada só para não criar Ecos e monstros de teste em cima das entradas.
+// Só a casa é área segura. Imune por 5 s só quem chega a uma hunt com o PvP ligado, e a próxima só 1 min 30 s depois; bateu em
+// qualquer coisa, acabou. Quem decide é o servidor (servidor/pvp-batalha.sql) e o jogo só mostra: world-online.js → apply (self.imune).
+// nearGate guarda a regra antiga de posição, usada só para não criar Ecos e monstros de teste em cima das entradas.
 function sheltered(o){const z=huntAt(o);return !z?.id}
 function nearGate(o){const z=huntAt(o);return !z?.id||z.safe.some(([x,y])=>Math.max(Math.abs(x-o.gx),Math.abs(y+z.base-o.gy))<3)}
-window.addEventListener('rp-hunt-travel',()=>setTimeout(()=>{if(p&&!p.dead&&huntAt(p)?.id){p.immune=worldTime+5;float(p.x,p.y-56,'Imune por 5 s','#9fd2ff')}},0));
 const pools=new Map();
 let poolID=0;
 function populateHunts(past){
@@ -1742,13 +1740,14 @@ function syncButton(){
  btn.textContent=key==='boss_room'?'Sair da sala':key==='inicial'?'Vigilmar ↓':key==='arredores'?'↑ Cidade':'Voltar para casa'
  btn.title=key==='inicial'?'Caminhar até a saída sul':key==='arredores'?'Caminhar até a saída norte':'Retornar à cidade'
 }
-// Botão IR PARA CASA: só depois de 20 s sem receber ataque (monstro, chefe ou jogador). p.atacadoEm é marcado em damagePlayer
-// e, no PvP, em world-online.js → apply. O botão "Hunt" (B) fora de casa segue a mesma regra.
+// Botão IR PARA CASA: fora de batalha. Quem bate ou apanha, de monstro ou de jogador, fica em batalha por 20 s (p.batalhaEm: damageMob,
+// damagePlayer e, no PvP, world-online.js → apply e command). Para sair, vá para um lugar sem monstros. No PvP o servidor confere
+// (servidor/pvp-batalha.sql). O botão "Hunt" (B) segue a mesma regra.
 const CASA_ESPERA=20;
-const casaFalta=()=>p?.atacadoEm==null?0:Math.max(0,Math.ceil(p.atacadoEm+CASA_ESPERA-worldTime));
+const casaFalta=()=>p?.batalhaEm==null?0:Math.max(0,Math.ceil(p.batalhaEm+CASA_ESPERA-worldTime));
 function irParaCasa(){
  if(!ready||paused||!p||p.dead||town(p)||huntAt(p)?.room)return false;
- const s=casaFalta();if(s){notify('Fique '+s+' s sem receber ataque para ir para casa');return false}
+ const s=casaFalta();if(s){notify('Em batalha: vá para um lugar sem monstros e espere '+s+' s');return false}
  if(mapOpen)toggleMap(false);go(-1);return true
 }
 const casaBtn=document.createElement('button');casaBtn.id='rp-casa';casaBtn.type='button';casaBtn.hidden=true;casaBtn.onclick=()=>irParaCasa();
@@ -1756,7 +1755,7 @@ document.querySelector('.arena-panel').append(casaBtn);
 setInterval(()=>{
  const z=ready&&p&&huntAt(p),off=!z||!z.id||!!z.room||!!p.dead;if(casaBtn.hidden!==off)casaBtn.hidden=off;if(off)return;
  const s=casaFalta(),t=s?'IR PARA CASA · '+s+' s':'IR PARA CASA';
- if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Libera após 20 s sem receber ataque':'Voltar para casa'}
+ if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 20 s depois do último golpe dado ou recebido':'Voltar para casa'}
 },200);
 function roadWalk(column=32){
  if(!ready||paused||p.dead)return

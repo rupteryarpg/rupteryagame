@@ -299,7 +299,7 @@ const Salas=(()=>{
    }
    if(!echo){const box=el('div');box.id='sl-ajuda';area.append(box);pintaAjuda()}
    $('sl-actions').hidden=echo
-   hint(echo?'Um espólio por abate. Cada peça tem um sorteio próprio. A chance de PvP vale fora da proteção.':'A espera de 24 h vale por personagem e por chefe, só após vencer. Na party, cada integrante escolhe o mesmo chefe e entra com o grupo.')
+   hint(echo?'Um espólio por abate. Cada peça tem um sorteio próprio. A chance de PvP vale em qualquer hunt.':'A espera de 24 h vale por personagem e por chefe, só após vencer. Na party, cada integrante escolhe o mesmo chefe e entra com o grupo.')
    area.scrollTop=0;timers()
  }
  async function open(id=chosen,showEcho=false){

@@ -45,7 +45,7 @@ const HuntRules=(()=>{
    check.disabled=pending||!mode;check.checked=mode&&defend
    $('ol-odds').textContent=description(z,mode)
    $('ol-caution').textContent=mode?
-     'Fora da proteção, +20% de ouro, XP e drops ×1,5. Ecos até 1,5% por minuto. PvP livre, exceto party. AFK é arriscado. Derrota sem perda de itens.':
+     '+20% de ouro, XP e drops ×1,5. Ecos até 1,5% por minuto. PvP livre, exceto party. AFK é arriscado. Derrota sem perda de itens.':
      'PvE protege contra jogadores. Elites podem aparecer mesmo com Ecos desligados.'+(p.level<gate?' PvP a partir do nível 50.':'')
    pve.onclick=()=>{mode=false;guide(z)}
    battle.onclick=()=>{if(eligible()){mode=true;guide(z)}}

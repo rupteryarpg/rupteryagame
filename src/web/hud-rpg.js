@@ -6,13 +6,27 @@ const by=id=>document.getElementById(id),body=document.body;
 const P=()=>{try{return p}catch{return null}},pronto=()=>{try{return !!ready}catch{return false}};
 const SAVE='rp-consumiveis-v1';
 const OPCOES=['pocoes','pocao-de-vida-media','pocao-de-vida-grande','pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande','antidoto-verde'];
-let slots=['pocoes','pocao-de-mana'];
-try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(Array.isArray(s)&&s.length===2&&s.every(v=>OPCOES.includes(v)))slots=s}catch{}
+// 'auto-vida' e 'auto-mana' mostram e bebem a melhor poção que o herói tem e pode usar, a mesma do auto farm em "Auto".
+const AUTO=['auto-vida','auto-mana'];
+let slots=AUTO.slice();
+try{const s=JSON.parse(localStorage.getItem(SAVE)||'null');if(Array.isArray(s)&&s.length===2&&s.every(v=>OPCOES.includes(v)||AUTO.includes(v)))slots=s}catch{}
+const tipoDe=id=>AUTO.includes(id)?id.slice(5):POCOES.vida.includes(id)?'vida':POCOES.mana.includes(id)?'mana':null;
 const arm=()=>{try{return Armory}catch{return null}};
 const item=id=>arm()?.book?.get(id==='pocoes'?'pocao-de-vida':id);
 const nome=id=>id==='pocoes'?'Poção de vida pequena':item(id)?.name||id;
 const texto=id=>{if(id==='pocoes')return 'Cura até 65 de vida.';const v=item(id)?.values||{},lv=item(id)?.level>1?' Nível '+item(id).level+'.':'';return v.refill?'Recupera '+v.refill+' de mana.'+lv:v.heal?'Recupera '+v.heal+' de vida.'+lv:'Protege contra veneno por 12 s.'};
 const quantos=id=>{if(!P())return 0;if(id==='pocoes')return p.pots||0;const bag=window.rupteryaRPG?.bag?.()||[];return bag.filter(v=>v===id).length};
+// O que está no espaço agora: a poção escolhida ou, se ela acabou, outra do mesmo tipo que o herói tenha.
+function atual(n){const id=slots[n],t=tipoDe(id);if(!t||!AUTO.includes(id)&&quantos(id)>0)return id;return P()&&escolhePocao(t)||(AUTO.includes(id)?POCOES[t][0]:id)}
+const doTipo=t=>{const n=slots.findIndex(v=>tipoDe(v)===t);return n<0?(t==='mana'?1:0):n};
+// Põe a poção no espaço n (ou, sem n, no espaço do tipo dela) e devolve o aviso para a tela.
+function por(id,n){
+ if(id==='pocao-de-vida')id='pocoes';if(!OPCOES.includes(id)&&!AUTO.includes(id))return 'Este espaço é só para poções.';
+ const lv=AUTO.includes(id)?1:id==='pocoes'?1:item(id)?.level||1;if(P()&&lv>p.level)return nome(id)+' só a partir do nível '+lv+'.';
+ n??=tipoDe(id)?doTipo(tipoDe(id)):1;if(slots[1-n]===id)slots[1-n]=slots[n];slots[n]=id;
+ try{localStorage.setItem(SAVE,JSON.stringify(slots))}catch{}
+ lista.hidden=true;desenhado='';tick();return nome(atual(n))+' na tecla '+rot(n)+' · '+quantos(atual(n))+' na mochila'
+}
 function desenho(id){
  if(arm()?.icon&&item(id)){const i=arm().icon(item(id));i.classList.add('rp-cons-icon');return i}
  let c=null;try{c=RPCombat.glyph(P()?.id,'h')}catch{}if(c){c.classList.add('rp-cons-icon');return c}
@@ -35,11 +49,12 @@ function menu(n,ancora){
  const t=document.createElement('small');t.textContent='Espaço '+rot(n)+' · escolha o consumível';lista.append(t);
  for(const id of OPCOES){
   if(!item(id))continue;
-  const o=document.createElement('button');o.type='button';o.setAttribute('role','menuitem');o.className=slots[n]===id?'on':'';
+  const o=document.createElement('button');o.type='button';o.setAttribute('role','menuitem');o.className=atual(n)===id?'on':'';
   const a=document.createElement('span');a.className='rp-cons-art';a.append(desenho(id));
   const nm=document.createElement('b');nm.textContent=nome(id);const ds=document.createElement('em');ds.textContent=texto(id)+' · '+quantos(id)+' na mochila';
   const w=document.createElement('span');w.append(nm,ds);o.append(a,w);
-  o.onclick=()=>{slots[n]=id;if(slots[1-n]===id)slots[1-n]=OPCOES.find(v=>v!==id&&item(v))||'pocoes';try{localStorage.setItem(SAVE,JSON.stringify(slots))}catch{}lista.hidden=true;desenhado='';tick()};
+  if(P()&&id!=='pocoes'&&(item(id).level||1)>p.level){o.disabled=true;ds.textContent='Nível '+item(id).level}
+  o.onclick=()=>por(id,n);
   lista.append(o)
  }
  lista.hidden=false;const r=ancora.getBoundingClientRect();
@@ -50,7 +65,7 @@ document.addEventListener('pointerdown',e=>{if(!lista.hidden&&!e.target.closest(
 let ocupado=false;
 function aviso(t,c='#d9cfb4'){if(P()&&typeof float==='function')float(p.x,p.y-48,t,c)}
 async function usar(n){
- if(!P()||!pronto()||p.dead||ocupado)return;const id=slots[n];
+ if(!P()||!pronto()||p.dead||ocupado)return;const id=atual(n);
  if(id==='pocoes'){if(p.pots<=0)return aviso('Sem poções');if(p.hp>=p.maxhp)return aviso('Vida cheia');potion('pocoes');updateUI();return}
  const bag=window.rupteryaRPG?.bag?.()||[],k=bag.indexOf(id);if(k<0)return aviso('Sem '+nome(id));
  const v=item(id)?.values||{};
@@ -92,10 +107,10 @@ let desenhado='';
 function tick(){
  layout();if(!P())return;
  const lv=player=>player?.querySelector('.rp-lvl');const l=lv(document.querySelector('.rp-player'));if(l)l.textContent=p.level;
- const marca=slots.join('|')+'|'+p.id;
- if(marca!==desenhado){desenhado=marca;botoes.forEach((b,n)=>{const id=slots[n];b.querySelector('.rp-cons-art').replaceChildren(desenho(id));b.setAttribute('aria-label',nome(id)+'. '+texto(id)+' Botão direito ou ▾ troca o item.');b.title=nome(id)+' — '+texto(id)})}
+ const agora=[atual(0),atual(1)],marca=agora.join('|')+'|'+p.id;
+ if(marca!==desenhado){desenhado=marca;botoes.forEach((b,n)=>{const id=agora[n];b.querySelector('.rp-cons-art').replaceChildren(desenho(id));b.setAttribute('aria-label',nome(id)+'. '+texto(id)+' Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.');b.title=nome(id)+' — '+texto(id)})}
  botoes.forEach((b,n)=>{
-  const id=slots[n],q=quantos(id);b.querySelector('.rp-cons-n').textContent=q;
+  const id=agora[n],q=quantos(id);b.querySelector('.rp-cons-n').textContent=q;
   b.querySelector('.key').textContent=rot(n);
   b.classList.toggle('rp-vazio',q<=0);b.setAttribute('aria-disabled',String(q<=0||p.dead))
  });
@@ -112,5 +127,7 @@ createSkills=function(){build();desenhado='';tick()};
 updateUI=function(){ui();tick()};
 new MutationObserver(()=>layout()).observe(body,{attributes:true,attributeFilter:['class']});
 if(P()&&pronto())tick();else layout();
-window.RPConsumiveis={slots:()=>slots.slice(),usar};
+// O auto farm põe na barra a poção que ele bebe: a do tamanho escolhido no Farm manager ou, em "Auto", a melhor que houver.
+const doBot=t=>por(window.RPFarm?.pocao(t)||'auto-'+t);
+window.RPConsumiveis={slots:()=>slots.slice(),agora:()=>[atual(0),atual(1)],usar,por,doBot,cabe:id=>OPCOES.includes(id)||id==='pocao-de-vida'};
 })();

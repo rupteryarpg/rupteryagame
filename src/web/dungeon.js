@@ -52,7 +52,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   const r=await pede('sair');if(!r)return
   corrida=null;saindo=worldTime+3;vai(r.x,r.y,Frontier.huntAt({gy:Math.floor(r.y/T)})?.name||'Casa')
  }
- const casaFaltaDg=()=>{const s=p?.atacadoEm==null?0:Math.max(0,Math.ceil(p.atacadoEm+20-worldTime));if(s)notify('Fique '+s+' s sem receber ataque para sair');return s}
+ const casaFaltaDg=()=>{const s=p?.batalhaEm==null?0:Math.max(0,Math.ceil(p.batalhaEm+20-worldTime));if(s)notify('Em batalha: fique longe dos monstros por '+s+' s para sair');return s}
  async function bau(){
   const r=await pede('bau');if(!r)return
   if(corrida)corrida.bau=true

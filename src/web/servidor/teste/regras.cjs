@@ -633,26 +633,36 @@ caso('PvP: golpe básico e habilidades acertam jogadores; habilidade tem recarga
  y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
  await falha(x.jogo('hit',{target:y.id,tecla:'e'}),/out_of_range/)
 })
-caso('quem chega por portal fica 5 s sem PvP; atacar um jogador ou um monstro acaba com isso',async()=>{
- const c=alvo('w_gargoyle'),x=await entrar('glad',{level:160}),y=await entrar('glad',{level:160})
- const imune=async u=>(await b.sql(`select imune_ate>clock_timestamp() i from ${P}players where user_id=$1`,[u.id]))[0].i
- const chegar=async u=>{await b.sql(`update ${P}players set updated_at=updated_at-interval '300 milliseconds' where user_id=$1`,[u.id]);u.x=1040;u.y=4880;await u.sync();assert.equal(await imune(u),true,'chegada de portal dá 5 s');await ir(u,c)}
- await ir(x,c);assert.equal(await imune(x),null,'andar não dá imunidade')
- await chegar(y);y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
+caso('PvP: imune 5 s só ao chegar numa hunt com o PvP ligado, uma vez a cada 1 min 30 s; bater acaba com ela; PvE, trecho e zona antiga não protegem',async()=>{
+ const c=alvo('w_gargoyle'),x=await entrar('glad',{level:160}),y=await entrar('glad',{level:160}),CHEGADA=[1040,4880]
+ const imune=async u=>!!(await b.sql(`select imune_ate>clock_timestamp() i from ${P}players where user_id=$1`,[u.id]))[0].i
+ const poe=async(u,px,py)=>{await b.sql(`update ${P}players set x=$2,y=$3,updated_at=clock_timestamp()-interval '300 milliseconds' where user_id=$1`,[u.id,px,py]);u.x=px;u.y=py}
+ const anda=async(u,px,py)=>{u.x=px;u.y=py;const r=await u.sync();return [Math.round(r.self.x),Math.round(r.self.y),r]}
+ const chegar=async u=>{await poe(u,1040,784);const [,yy,r]=await anda(u,...CHEGADA);assert.equal(yy,CHEGADA[1],'chegada aceita');return r}
+ const passou=(u,s)=>b.sql(`update ${P}players set imune_ganho=imune_ganho-make_interval(secs=>$2),imune_ate=imune_ate-make_interval(secs=>$2),last_hit=last_hit-make_interval(secs=>$2),last_hurt=last_hurt-make_interval(secs=>$2) where user_id=$1`,[u.id,s])
+ await ir(x,c);assert.equal(await imune(x),false,'andar não dá')
+ let r=await chegar(y);assert.equal(await imune(y),false,'chegar em PvE não dá');assert.equal(r.self.imune,null)
  for(const u of [x,y])await u.jogo('team',{team:'red',hunt:true})
- await falha(x.jogo('hit',{target:y.id}),/target_immune/)
+ assert.equal(await imune(y),false,'ligar o PvP dentro da hunt não dá')
+ r=await chegar(y);assert.equal(await imune(y),true);assert.equal(r.self.imune.length,2);assert(r.self.imune[1]>4000&&r.self.imune[1]<=5000,'falta '+r.self.imune)
+ await ir(y,c);await poe(y,y.x+32,y.y);await y.sync();await falha(x.jogo('hit',{target:y.id}),/target_immune/)
  // y ataca: a imunidade dele acaba e x pode responder
- let r=await y.jogo('hit',{target:x.id});assert.equal(r.hit.target,x.id);assert.equal(await imune(y),null)
+ r=await y.jogo('hit',{target:x.id});assert.equal(r.hit.target,x.id);assert.equal(await imune(y),false)
  r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.target,y.id)
- // nova chegada: passados os 5 s, apanha normalmente
- await chegar(y);await b.sql(`update ${P}players set x=$2,last_hit=last_hit-interval '2 seconds' where user_id=$1`,[y.id,y.x+32]);y.x+=32;await y.sync()
- await b.sql(`update ${P}players set last_hit=last_hit-interval '2 seconds' where user_id=$1`,[x.id])
- await falha(x.jogo('hit',{target:y.id}),/target_immune/)
- await b.sql(`update ${P}players set imune_ate=clock_timestamp()-interval '1 second' where user_id=$1`,[y.id])
+ // os dois estão em batalha: o servidor não deixa ir para casa; 20 s depois, deixa
+ for(const u of [x,y]){const antes=[u.x,u.y];await poe(u,...antes);assert.equal((await anda(u,1040,784))[1],Math.round(antes[1]),'em batalha fica na hunt');u.x=antes[0];u.y=antes[1]}
+ await passou(y,21);await poe(y,y.x,y.y);assert.equal((await anda(y,1040,784))[1],784,'20 s sem luta: vai para casa')
+ // de volta antes de 1 min 30 s: chega sem imunidade e apanha; depois de 1 min 30 s ganha outra
+ await chegar(y);assert.equal(await imune(y),false,'segunda chegada antes de 1 min 30 s')
+ await passou(y,70);await chegar(y);assert.equal(await imune(y),true,'passou 1 min 30 s')
+ // bater num monstro também acaba com a imunidade
+ await ir(y,c);const g=await novo(c[0]);await y.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
+ assert(((await mob(c[0])).hp??Infinity)<Infinity,'o golpe acertou');assert.equal(await imune(y),false)
+ // passar de trecho na mesma hunt não dá imunidade
+ await passou(y,95);await poe(y,2032,24912);assert.equal((await anda(y,80,25680))[1],25680,'passagem aceita');assert.equal(await imune(y),false,'trecho não dá')
+ // não existe mais zona protegida fora de casa: no lugar da chegada antiga (casa 32,199) o golpe vale
+ await passou(x,20);await poe(x,32*32+16,199*32+16+64);await poe(y,33*32+16,199*32+16+64);await x.sync();await y.sync()
  r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.target,y.id)
- // nova chegada: bater num monstro também acaba com a imunidade
- await chegar(y);const g=await novo(c[0]);await y.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
- assert(((await mob(c[0])).hp??Infinity)<Infinity,'o golpe acertou');assert.equal(await imune(y),null)
 })
 caso('pontos de habilidade: 1 a cada 5 níveis, grau até 10, tecla liberada e refazer (1ª grátis, depois paga)',async()=>{
  const u=await entrar('glad',{level:12,gold:5000})
