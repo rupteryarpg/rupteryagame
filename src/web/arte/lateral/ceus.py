@@ -54,8 +54,8 @@ def aurora(w,h,seed,cores,base_=.80,sobe=.30,forca=1.0,raio_=5):
     """fita de luz: pé nítido e cortina de raios que some para cima, em degraus de transparência. cores do pé ao alto. Repete na largura"""
     x=np.arange(w);yy=np.arange(h)[:,None];y0=h*base_-h*sobe*.5*(1+np.sin(x/w*12.566+seed))*.8-(linha(w,140,seed,3,True)-.5)*h*sobe
     b=.25+1.25*np.clip(linha(w,raio_*3,seed+1,3,True)*.6+linha(w,90,seed+2,2,True)*.9-.42,0,1);L=h*(.20+.55*linha(w,60,seed+3,2,True));d=y0-yy
-    I=np.where(d>=0,np.exp(-d/L),np.exp(d/2.2))*b*forca*onda(yy/(h*.42));p=pal(cores);k=np.clip(np.floor(I*5+(bay(h,w)-.5)*.9),0,4).astype(int);o=vazio(w,h)
-    c=np.clip(d/(h*.72)*len(p)+(bay(h,w)-.5)*.8,0,len(p)-1).astype(int);o[...,:3]=p[c];o[...,3]=np.array([0,44,84,124,164])[k];o[k==0]=0;return o
+    I=np.where(d>=0,np.exp(-d/L),np.exp(d/2.2))*b*forca*onda(yy/(h*.42));p=pal(cores);k=np.clip(np.floor(I*10+(bay(h,w)-.5)*.9),0,9).astype(int);o=vazio(w,h)
+    c=np.clip(d/(h*.72)*len(p)+(bay(h,w)-.5)*.8,0,len(p)-1).astype(int);o[...,:3]=p[c];o[...,3]=np.array([0,26,46,64,84,104,122,138,152,164])[k];o[k==0]=0;return o
 def degrau_alfa(I,B,niveis=(0,40,80,120,165,210)):
     """intensidade 0..1 vira transparência em degraus pontilhados: brilho sem degradê liso"""
     n=len(niveis)-1;return np.array(niveis)[np.clip(np.floor(I*n+(B-.5)*.8+.5),0,n).astype(int)]
@@ -73,13 +73,14 @@ def firmamento(cores,seed,curva=1.,faixas=.05,w=1024,h=300):
 def abismo(cores,seed=5,h=400,w=256):
     """o céu que continua embaixo da ilha: só aparece com o celular em pé"""
     return ceu(w,h,cores,seed,.04,.6)
-def fundo_da_ilha(c,seed,p,y0=170,ponta=(16,52),relva_=None):
-    """embaixo do chão a rocha acaba em pontas e o céu aparece por baixo"""
+def fundo_da_ilha(c,seed,p,y0=170,ponta=(16,52),relva_=None,cols=None):
+    """embaixo do chão a rocha acaba em pontas e o céu aparece por baixo. cols: só nestas colunas (o resto do chão fica como está)"""
     H,W=c.terra.shape[:2];yy=np.arange(H)[:,None]-BARRA;x=np.arange(W);topo=y0+(linha(W,38,seed,3)-.5)*8;r=random.Random(seed);b=ponta[0]*.7+ponta[0]*.8*linha(W,26,seed+1,3,g=.7)
     for _ in range(W//62):cx=r.randrange(W);l=r.randrange(16,52);k=r.uniform(*ponta);b=np.maximum(b,k*np.clip(1-np.abs(x-cx)/l,0,1)**1.15)
-    m=(yy>=topo)&(yy<np.minimum(topo+b,H-BARRA-1));a=escarpa(m,seed+2,p,3,7,.7,True);c.terra[yy>=topo]=0;c.terra[m]=a[m];s=m&(yy<topo+3);c.terra[s,:3]=(c.terra[s,:3]*.55).astype(np.uint8)
+    on=np.ones(W,bool) if cols is None else cols;m=(yy>=topo)&(yy<np.minimum(topo+b,H-BARRA-1))&on;a=escarpa(m,seed+2,p,3,7,.7,True);c.terra[(yy>=topo)&on]=0;c.terra[m]=a[m];s=m&(yy<topo+3);c.terra[s,:3]=(c.terra[s,:3]*.55).astype(np.uint8)
     if relva_ is not None:
         for X in range(0,W,2):
+            if not on[X]:continue
             y=int(topo[X]+BARRA);l=r.randrange(1,7) if r.random()<.6 else 0
             for j in range(l):
                 if y+j<H:c.terra[y+j,X,:3]=relva_[max(0,len(relva_)-3-j//2)];c.terra[y+j,X,3]=255
@@ -179,7 +180,17 @@ def enche(a,p,seed):
     """fecha os vãos da nuvem: o que fica embaixo do contorno de cima vira corpo na sombra, com a base curva"""
     m=a[...,3]>0;h,w=m.shape
     if not m.any():return a
-    yy=np.arange(h)[:,None];tem=m.any(0);top=np.where(tem,m.argmax(0),h);xs=np.where(tem)[0];u=(np.arange(w)-(xs[0]+xs[-1])/2)/max(1,(xs[-1]-xs[0])/2);e=h-1-m[::-1].argmax(0);b=e+np.maximum(0,h-2+(linha(w,14,seed,2)-.5)*5-e)*np.clip(1-np.abs(u)**5,0,1)*np.clip((1-np.abs(u))*9,0,1);z=(yy>=top)&(yy<=b)&tem&~m;n=len(p);k=np.clip(1.35-(yy-top)/h*1.3+(fbm(w,h,16,8,seed+1,2)-.5)*1.6,0,n-1).astype(int);o=a.copy();o[z,:3]=p[limpa(k)[z]];o[z,3]=255;au=np.abs(u)+(ruido(w,h,9,7,seed+5)-.5)*.10;t0=top.min();o[(au>.74)&(yy<t0+(h-t0)*np.clip((au-.74)/.26,0,1)**2*.92)]=0;return o
+    yy=np.arange(h)[:,None];tem=m.any(0);top=np.where(tem,m.argmax(0),h);xs=np.where(tem)[0];u=(np.arange(w)-(xs[0]+xs[-1])/2)/max(1,(xs[-1]-xs[0])/2);e=h-1-m[::-1].argmax(0);b=e+np.maximum(0,h-2+(linha(w,14,seed,2)-.5)*5-e)*np.clip(1-np.abs(u)**5,0,1)*np.clip((1-np.abs(u))*9,0,1);z=(yy>=top)&(yy<=b)&tem&~m;n=len(p);k=np.clip(1.35-(yy-top)/h*1.3+(fbm(w,h,16,8,seed+1,2)-.5)*1.6,0,n-1).astype(int);o=a.copy();o[z,:3]=p[limpa(k)[z]];o[z,3]=255;au=np.abs(u)+(ruido(w,h,9,7,seed+5)-.5)*.10;t0=top.min();o[(au>.74)&(yy<t0+(h-t0)*np.clip((au-.74)/.26,0,1)**2*.92)]=0
+    al=np.concatenate([[False],(o[...,3]>0).any(0),[False]]);ini=np.where(~al[:-1]&al[1:])[0];fim_=np.where(al[:-1]&~al[1:])[0]
+    for i,f in zip(ini,fim_): # cada pedaço acaba redondo, nunca em parede reta
+        r=int(min(20+seed%7,(f-i)*.5));
+        if r<3:o[:,i:f]=0;continue
+        for a_,s_ in ((i,1),(f-1,-1)):
+            ys=np.where(o[:,a_+s_*r if 0<=a_+s_*r<w else a_,3])[0]
+            if not len(ys):continue
+            c=(ys[0]*.42+ys[-1]*.58);hh=max(c-ys[0],ys[-1]-c)+1
+            for q in range(r):l=hh*math.sqrt(max(0,1-((r-q)/r)**2));x=a_+s_*q;o[:max(0,int(c-l)),x]=0;o[int(c+l)+1:,x]=0
+    R=7 if h>40 else 5;Y,X=np.mgrid[-R:R+1,-R:R+1];al=np.pad(o[...,3]>0,R);al=nd.binary_opening(al,X*X+Y*Y<=R*R+1)[R:-R,R:-R];o[~al]=0;return o # quina de bolota cortada também arredonda
 def corre_nuvem(w,h,seed,p,n,lar,alt,luz=(-.45,-.8),chato=.62,teto=1.0):
     """fileira de nuvens gordas de tamanhos soltos, com a beira de cima acesa. Repete na largura"""
     r=random.Random(seed);o=vazio(w,h)
@@ -281,6 +292,70 @@ def tabuleiro(w,h,seed,p,linhas,mato=None,falta=.03,escuro_=None,torto=5.):
     f=r.rand(n)[I]<falta;f=nd.median_filter(quebra(f&~J,seed+5,3,8),3);e=escuro_ if escuro_ is not None else p[0];tt=(fbm(w,h,16,8,seed+6,2)*3).astype(int);o[f,:3]=np.stack([p[1],p[2],p[2]])[np.clip(tt,0,2)][f];z=f&~np.roll(f,3,0);o[z,:3]=e;b=~f&np.roll(f,1,0);o[b,:3]=p[-2]
     if mato is not None:z=(nd.binary_dilation(J)|nd.binary_dilation(f)&~f)&(fbm(w,h,70,30,seed+7,3)>.60)&(ruido(w,h,5,3,seed+8)>.34);o[z,:3]=mato[np.clip((1+4*ruido(w,h,3,2,seed+9)).astype(int),0,len(mato)-1)][z]
     o=entorta(o,seed+15);trinca(o,seed+11,p,w//56,comp=(18,56));return o
+def reparte(x0,x1,ys,seed,larg=(2,5),dobra_=.30):
+    """divide a passarela em placas de tamanhos diferentes, com as divisas nas divisas das casas do jogo (32 px): quem para no meio da casa
+       tem sempre pedra embaixo do pé. ys: as divisas de y. Algumas placas pegam duas fileiras. Devolve [(x0, y0, x1, y1, fileira)]"""
+    r=random.Random(seed);a=int(math.ceil(x0/32));b=int(x1//32);n=len(ys)-1;oc=[[False]*(b-a) for _ in range(n)];L=[];corte_=[set() for _ in range(n)]
+    for f in range(n):
+        x=0
+        while x<b-a:
+            if oc[f][x]:x+=1;continue
+            m=1
+            while x+m<b-a and not oc[f][x+m]:m+=1
+            l=min(m,r.randrange(larg[0],larg[1]+1));l=m if m-l==1 and m<=larg[1]+1 else l
+            if f and l>1 and x+l in corte_[f-1] and x+l<b-a:l=l-1 if l>2 else min(m,l+1) # as juntas de duas fileiras não se alinham
+            d=2 if f+1<n and l>=3 and r.random()<dobra_ and not any(oc[f+1][x:x+l]) else 1
+            for q in range(d):
+                for i in range(l):oc[f+q][x+i]=True
+                corte_[f+q].add(x+l)
+            L.append(((a+x)*32,ys[f],(a+x+l)*32,ys[f+d],f+d-1));x+=l
+    return L
+def placa_solta(W,h,seed,p,face=7,ponta_=0,mato=None,junta=True,contorno='0a0e2a'):
+    """uma laje de mármore que se soltou da ponte: tampo gasto, quina acesa, face quebrada embaixo e canto lascado.
+       ponta_: quanto a rocha desce em bico por baixo. O tampo tem W x h; devolve a peça com a face"""
+    H=h+face+int(ponta_)+6;w=W+4;yy,xx=grade(w,H);r=random.Random(seed);sl=.12;y=yy-2;u=xx-2-sl*(h-y);u=u+sl*h*.5;j=[r.uniform(-1.6,1.6) for _ in range(4)];m=(u>=j[0]*y/h)&(u<=W-1-j[1]*y/h)&(y>=j[2]*u/W+max(0,-j[2]))&(y<=h-1-max(0,j[3])+j[3]*u/W)
+    for cx,cy,q in ((0,0,.45),(W,0,.45),(0,h,.55),(W,h,.55)): # cantos lascados
+        if r.random()<q:k=r.uniform(4,min(13,W*.16));m&=(np.abs(u-cx)+np.abs(y-cy)*r.uniform(1.2,2.0))>k
+    m=quebra(m,seed+1,1.5,6);m=nd.median_filter(m,3);pe=np.where(m.any(0),H-1-m[::-1].argmax(0),-1)
+    U=u/W;t=.60+(r.random()-.5)*.20+(fbm(w,H,90,30,seed+3,3)-.5)*.60+(ruido(w,H,9,4,seed+4)-.5)*.10-.06*(U-.5);J=np.zeros((H,w),bool);n=max(1,int(round(W/52))) if junta else 1
+    for i in range(1,n):
+        x0=W*i/n+r.uniform(-7,7);J|=(np.abs(u-x0-2.2*np.sin(y*.35+i))<.75)&(ruido(w,H,5,6,seed+20+i)<.86);t=t+(u>x0)*r.uniform(-.09,.09)
+    if h>40:y0=h*r.uniform(.44,.58);J|=(np.abs(y-y0-1.6*np.sin(u*.08+seed))<.75)&(ruido(w,H,9,5,seed+31)<.84);t=t+(y>y0)*r.uniform(-.09,.09)
+    cima=m&~np.roll(m,1,0);t=np.where(cima,t+.20,t);t=np.where(m&~np.roll(m,1,1),t+.10,t);t=np.where(m&~np.roll(m,-1,1),t-.14,t);o=vazio(w,H);o[m]=aquieta(cheia(w,H,p,t,None,.10),256,3)[m];o[J&m,:3]=p[1];z=m&~np.roll(m,-1,0);o[z,:3]=p[-1]
+    c_=(xx-w/2)/(w/2);b=face*(.62+.66*linha(w,11,seed+5,3))+ponta_*np.clip(1-np.abs(xx[0]-w*r.uniform(.35,.65))/(w*.42),0,1)**1.2*(.55+.75*linha(w,7,seed+6,2));f=(pe[None]>=0)&(yy>pe)&(yy<=pe+b);tf=.36+(ruido(w,H,5,13,seed+7)-.5)*.44-.024*(yy-pe[None])-.08*c_;tf=np.where(yy-pe[None]<2,tf-.12,tf);o[f]=cheia(w,H,p[:-2],tf)[f];trinca(o,seed+8,p,W//60,comp=(8,22))
+    if mato is not None:
+        for x in range(2,w-2):
+            if pe[x]>0 and r.random()<.34 and ruido(w,2,17,2,seed+9)[0][x]>.55:
+                for q in range(r.randrange(2,8)):
+                    if pe[x]+q<H:o[pe[x]+q,x,:3]=mato[max(0,len(mato)-2-q//2)];o[pe[x]+q,x,3]=255
+    return contorna(o,contorno)
+def despedaca(tex,L,seed,p,folga=(2.5,4.2),face=(6,10),sobe=3,frente=None,faceta=(17,11),mato=None,contorno='121b46'):
+    """o tabuleiro da ponte partido em cacos que se afastaram: a borda de cada caco tem quinas, e a junta do piso continua de um para o outro.
+       tex: o piso inteiro, na medida do chão · L: divisão de `reparte` · frente: daqui para a frente a rocha desce em bico por baixo.
+       A fresta é maior entre as fileiras, para o vazio aparecer além da
+       face do caco de trás. Devolve [(peça, x, y do alto, fileira, casas)], em px do mapa, do fundo para a frente"""
+    H,W=tex.shape[:2];r=random.Random(seed);x0=min(q[0] for q in L)-26+MARGEM;x1=max(q[2] for q in L)+26+MARGEM;y0=min(q[1] for q in L)-8+BARRA;y1=max(q[3] for q in L)+8+BARRA;x0=max(0,x0);x1=min(W,x1);P=[];I=[];fx,fy=faceta
+    for b in range(int((y1-y0)/fy)+2):
+        for a in range(int((x1-x0)/fx)+2):X=x0+(a+r.uniform(-.1,1.1))*fx;Y=y0+(b+r.uniform(-.1,1.1))*fy;P.append((X,Y*1.45));I.append(next((k for k,q in enumerate(L) if q[0]<=X-MARGEM<q[2] and q[1]<=Y-BARRA<q[3]),-1))
+    yy,xx=np.mgrid[y0:y1,x0:x1].astype(float);k=np.array(I)[cKDTree(np.array(P)).query(np.stack([xx.ravel(),(yy*1.45).ravel()],1))[1]].reshape(yy.shape);S=[]
+    for i in sorted(range(len(L)),key=lambda i:(L[i][3],L[i][0])):
+        q=L[i];m=k==i;m=nd.distance_transform_edt(np.pad(m,1),sampling=(.60,1.))[1:-1,1:-1]>r.uniform(*folga);m=nd.median_filter(m,3)
+        if m.sum()<60:continue
+        a,b=np.where(m.any(1))[0][[0,-1]];e,f=np.where(m.any(0))[0][[0,-1]];fa=r.randrange(*face);po=r.randrange(8,24) if frente is not None and q[3]>=frente else 0;m=np.pad(m[a:b+1,e:f+1],((2,fa+po+6),(2,2)));h,w=m.shape;t=vazio(w,h);o=vazio(w,h);cola(t,tex[y0+a-2:y0+a-2+h,x0+e-2:x0+e-2+w],0,0)
+        g=1+r.uniform(-.10,.07);al=r.randrange(-sobe,sobe+1);g-=al*.018;o[m]=t[m];o[m,3]=255;o[m,:3]=np.clip(t[m][:,:3]*g,0,255);z=m&(~np.roll(m,1,0)|~np.roll(m,1,1));o[z,:3]=np.clip(o[z,:3]*.72+p[-1]*.28,0,255);z=m&~np.roll(m,-1,1);o[z,:3]=(o[z,:3]*.86).astype(np.uint8);z=m&~np.roll(m,-1,0);o[z,:3]=np.clip(o[z,:3]*.52+p[-2]*.48,0,255)
+        pr=np.full((h,w),99);u=(np.arange(w)-w*r.uniform(.35,.65))/(w*.46);lim=fa*(.62+.66*linha(w,11,seed+i,3))+po*np.clip(1-np.abs(u),0,1)**1.2*(.55+.75*linha(w,7,seed+i+3,2))
+        for d in range(fa+po+5,0,-1):z=np.roll(m,d,0);z[:d]=False;pr[z]=d
+        z=~m&(pr<=lim[None]);tf=.36+(ruido(w,h,8,18,seed+i)-.5)*.34-.024*pr-.06*u[None];tf=np.where(pr<2.5,tf-.08,tf);o[z]=cheia(w,h,p[:-2],tf,None,.1)[z]
+        if mato is not None and r.random()<.55:
+            n=ruido(w,2,17,2,seed+i+9)[0]
+            for x in range(2,w-2):
+                if r.random()<.36 and n[x]>.55:
+                    ys=np.where(m[:,x])[0]
+                    if len(ys):
+                        for d in range(r.randrange(2,8)):
+                            if ys[-1]+d<h:o[ys[-1]+d,x,:3]=mato[max(0,len(mato)-2-d//2)];o[ys[-1]+d,x,3]=255
+        S.append((contorna(o,contorno),int(x0+e-3-MARGEM),int(y0+a-3-BARRA+al),q[4],((q[2]-q[0])//32,round((q[3]-q[1])/32))))
+    return S
 def balaustre2(h,p,seed):
     """um balaústre de mármore torneado, gasto"""
     w=9;o=vazio(w,h);yy,xx=grade(w,h);u=yy/(h-1);l=1.5+2.4*np.sin(np.clip((u-.16)/.60,0,1)*np.pi)**1.3+1.6*(u<.12)+1.8*(u>.86);X=xx-4;m=np.abs(X)<=l;t=.70-.13*X/1.2*.8+(ruido(w,h,4,5,seed)-.5)*.3;t=np.where((u>.12)&(u<.17),t-.25,t);o[m]=cheia(w,h,p,t)[m];return o
@@ -324,6 +399,31 @@ def arcos(w,h,seed,p,vao=128,pe=44,cor_=None):
     yy,xx=grade(w,h);L=vao+pe;u=np.abs(((xx+L/2)%L)-L/2);r=vao/2;y0=10;m=np.where(yy<y0+r,(u/r)**2+((y0+r-yy)/r)**2<1,u<r-(yy-y0-r)*.03);m=quebra(m,seed,2,12);a=alvenaria(~m,seed+1,p,(9,14),(18,38),.2,3.4,0,.02);d=nd.distance_transform_edt(~m);an=np.arctan2(np.maximum(0,y0+r-yy),u+.01);z=(d>0)&(d<11+1.5*(np.floor(an*9)%2))&(yy<y0+r+4);t=.70-.05*d+(ruido(w,h,7,7,seed+3)-.5)*.4-.4*((an*9)%1<.12);a[z]=cheia(w,h,p,t)[z];k=.62-.30*np.clip(yy/h,0,1);k=np.floor((k+(bay(h,w)-.5)*.04)*16)/16;a[...,:3]=(a[...,:3]*k[...,None]).astype(np.uint8)
     if cor_:f=np.clip((yy/h-.35)/.65,0,1);q=(np.floor((f+(bay(h,w)-.5)*.10)*8)/8)[...,None];q=np.clip(q,0,1);a[...,:3]=np.where(a[...,3:]>0,a[...,:3]*(1-q)+pal(cor_)[0]*q,0).astype(np.uint8)
     return a
+# ---------- mosaico ----------
+def tessela(w,h,seed,lx=4,ly=3):
+    """tom de cada pedrinha de um mosaico (-.5 a .5), em fiadas que ondulam de leve e sem junta marcada: de longe é um pano só"""
+    yy,xx=np.mgrid[0:h,0:w];l=(yy+(ruido(w,h,40,14,seed)*4).astype(int))//ly;k=(xx+(l*7)%lx+(ruido(w,h,26,9,seed+1)*4).astype(int))//lx;return np.random.RandomState(seed+2).rand(512,1024)[l%512,k%1024]-.5
+def caiu(o,z,d,seed,cama,cores):
+    """onde as pedrinhas soltaram: a cama de argamassa, funda, com sombra na beira de cima e umas pedrinhas perdidas em volta"""
+    H,W=z.shape;ts=tessela(W,H,seed+5);t=.56+(fbm(W,H,14,6,seed,2)-.5)*.5+.34*ts;v=o.copy();o[z]=cheia(W,H,cama,t,None,.05)[z];fica=z&(ts>.36);o[fica]=v[fica];s=z&~fica&~np.roll(z,1,0);o[s,:3]=cama[0];b=~z&np.roll(z,1,0);o[b,:3]=cama[-1];ys,xs=np.where(nd.binary_dilation(z,iterations=9)&~nd.binary_dilation(z,iterations=1));r=random.Random(seed)
+    for _ in range(len(xs)//70):i=r.randrange(len(xs));y,x=ys[i],xs[i];o[y:y+2,x:x+2,:3]=r.choice(cores);o[min(H-1,y+2),x:x+2,:3]=cama[0]
+def faixa_de_mosaico(o,yc,esp,seed,claro,azul,ouro,cama,rombos=(),passo=30,onde=None):
+    """faixa de tesselas embutida no piso: campo azul com a onda de ouro e um ponto claro em cada vale, filete claro e de ouro nas duas
+       beiras. yc: linha do meio (y por coluna) · rombos=[(x da coluna, meia largura)]: os poucos lugares em que ela falta · onde: máscara"""
+    H,W=o.shape[:2];yy,xx=np.mgrid[0:H,0:W].astype(float);d=yy-yc[None];e=esp/2.;b=np.abs(d);ts=tessela(W,H,seed);ga=(fbm(W,H,90,40,seed+3,3)-.5);m=b<e
+    if onde is not None:m&=onde
+    a=e-3.4;A=a*.66;fa=2*np.pi*xx/passo;q=cheia(W,H,azul,.50+.26*ts+.55*ga,None,.05);z=np.abs(d-A*np.sin(fa))/np.sqrt(1+(A*2*np.pi/passo*np.cos(fa))**2)<1.15;q[z]=cheia(W,H,ouro,.70+.28*ts+.4*ga,None,.05)[z]
+    s=np.where(np.floor(xx/passo*2)%2==0,1,-1);X=((xx/passo)%.5-.25)*passo;z=(X/2.3)**2+((d+s*a*.42)/1.5)**2<1;q[z]=cheia(W,H,azul,.86+.2*ts,None,.05)[z]
+    z=(b>=e-3.2)&(b<e-2.0);q[z]=cheia(W,H,ouro,.60+.3*ts+.4*ga,None,.05)[z];z=(b>=e-2.0)&(b<e-.9);q[z]=cheia(W,H,claro,.84+.24*ts+.3*ga,None,.05)[z];z=b>=e-.9;q[z,:3]=np.where((d<0)[z][:,None],cama[1],cama[-1]);fa_=z&(ruido(W,H,9,40,seed+7)>.66);q[fa_]=o[fa_];o[m]=q[m] # o rejunte some aqui e ali
+    for i,(x,l) in enumerate(rombos):z=((xx-x-3*np.sin(d*.8))/l)**2+(d/(e*1.6))**2+ts*1.1+(fbm(W,H,15,8,seed+40+i,2)-.5)*.8<.95;caiu(o,z&m,d,seed+50+i,cama,[azul[3],azul[2],ouro[4]])
+def medalhao(o,cx,cy,rx,ry,seed,claro,azul,ouro,cama,falta=()):
+    """o sol no eixo do templo, em mosaico: aro azul com pontos de ouro, dezesseis raios e o disco. Deitado no chão (ry menor que rx)"""
+    H,W=o.shape[:2];yy,xx=np.mgrid[0:H,0:W].astype(float);X=(xx-cx)/rx;Y=(yy-cy)/ry;r=np.hypot(X,Y);an=np.arctan2(Y,X);ts=tessela(W,H,seed);ga=fbm(W,H,60,30,seed+3,3)-.5;m=r<1;q=cheia(W,H,claro,.80+.20*ts+.5*ga,None,.05)
+    n=16;k=np.round(an/(2*np.pi/n));da=np.abs(an-k*2*np.pi/n)*r;comp=np.where(k%2==0,.76,.58);z=(r>.30)&(r<comp)&(da<.074*np.clip(1-(r-.30)/(comp-.30),0,1)**.8+.008);q[z]=cheia(W,H,ouro,.62+.26*ts+.4*ga+.10*(k%2==0),None,.05)[z];z=(r<.30);q[z]=cheia(W,H,azul,.50+.26*ts,None,.05)[z];z=r<.245;q[z]=cheia(W,H,ouro,.74-.16*(X+Y)/.25+.22*ts,None,.05)[z];z=r<.12;q[z]=cheia(W,H,ouro,.90+.12*ts,None,.05)[z]
+    z=(r>.80);q[z]=cheia(W,H,azul,.48+.26*ts+.5*ga,None,.05)[z];n=28;k=np.round(an/(2*np.pi/n));da=np.abs(an-k*2*np.pi/n);z=(np.abs(r-.892)<.030)&(da<.052);q[z]=cheia(W,H,ouro,.80+.2*ts,None,.05)[z]
+    for a,b,p,t in ((.795,.825,ouro,.62),(.958,.985,ouro,.66)):z=(r>=a)&(r<b);q[z]=cheia(W,H,p,t+.3*ts+.4*ga,None,.05)[z]
+    z=r>=.985;q[z,:3]=np.where((Y<0)[z][:,None],cama[0],cama[-1]);o[m]=q[m]
+    for i,(a,b,l) in enumerate(falta):z=m&(((X-a)/l)**2+((Y-b)/(l*1.1))**2+ts*1.1+(fbm(W,H,15,8,seed+40+i,2)-.5)*.8<.95);caiu(o,z,Y,seed+50+i,cama,[azul[3],ouro[4],claro[4]])
 # ---------- marcos do Éter ----------
 def anel3d(o,cx,cy,R,eixo,phi,p,g=2,so=None):
     """aro de metal visto em perspectiva: gira `phi` em torno de um eixo inclinado; so=1 metade da frente, -1 a de trás"""
@@ -465,6 +565,15 @@ def chuva(seed,cor_,w=128,h=160,n=10,gotas=30,comp=(7,15)):
             for j in range(l):X=int(x-w*q/n-j*-.40*-1+0)%w;Y=int(y+2*h*q/n+j)%h;o[Y,q*w+X,:3]=p[c];o[Y,q*w+X,3]=255
     return o
 def cai_chuva(c,folha_,n,f,ys,por_s,frente,rep=128):c.quadros([(folha_,n,rep//2,y,por_s) for y in ys],f,rep,frente=frente)
+def respinga(c,seed,n,cores,y0=12,y1=168,por_s=11):
+    """a chuva batendo no chão: a gota salta, abre um anel achatado e some. Cada ponto no seu tempo, e só os da tela são desenhados"""
+    p=pal(cores);F=['...........|.....2.....|....232....|.....3.....|...........|...........','...2...2...|....3.3....|.....3.....|....131....|...........|...........','...........|..2.....2..|...3.3.3...|..1.....1..|...13.31...|...........','...........|...........|..12...21..|.1.......1.|..12...21..|...........','...........|..1.....1..|1.........1|1.........1|..1.....1..|...........'];S=vazio(11*9,6);r=random.Random(seed);L=[]
+    for q,k in enumerate(F):
+        for y,l in enumerate(k.split('|')):
+            for x,v in enumerate(l):
+                if v!='.':S[y,q*11+x,:3]=p[int(v)-1];S[y,q*11+x,3]=255
+    while len(L)<n:x=r.randrange(-130,2180);y=int(y0+(y1-y0)*r.random()**.8);L.append((S,9,x,y,por_s+r.random()*3,r.randrange(9)))
+    c.quadros(L)
 def raio(w,h,seed,p,cor_nuvem,quadros_=5,vazios=70):
     """relâmpago ao longe: a nuvem acende por trás e o risco aparece em dois quadros. A folha tem a largura toda (2048) para o resto do ciclo ser vazio"""
     o=vazio(2048,h);yy,xx=grade(w,h);r=random.Random(seed);nz=fbm(w,h,26,16,seed,3);luz=np.clip(1-np.hypot((xx-w/2)/(w*.5),(yy-h*.26)/(h*.34)),0,1)*(.45+1.0*nz);B=bay(h,w);pc=pal(cor_nuvem);R=[]
@@ -690,9 +799,39 @@ def enxuga(c,n=250):
     def poupa(a):al=np.unique(a[...,3]);return indexa(a,n) if set(al.tolist())<={0,255} else a
     for k in ('chao','plano'):c.im[k]=poupa(c.im[k])
     f=c.folha;c.folha=lambda:(lambda a,d:(poupa(a),d))(*f());return c
-def chao_calmo(c,seed,p_cam,p_mato,moitas=30,pe=.70,folhas=None,longe=None,**k):
-    """chão em manchas largas: a relva acaba em pontas na beira e os tufos são poucos e inteiros. Escurece na frente. Devolve a máscara do caminho"""
-    c.terra,cam=chao(LARG,CHAO+BARRA,seed,p_cam,p_mato,tufos=0,**k);lis=aquieta(c.terra,256,3);c.terra[~cam]=lis[~cam]
+def clareiras(seed,L,trilha=(86,30,40),solta=16,ilhas=.14,fixa=()):
+    """máscara de chão batido que não é estrada: clareiras largas ligadas por uma trilha estreita que serpenteia.
+       L=[(x, y, rx, ry)] em px do mapa · trilha=(y do meio, meia largura, quanto sobe e desce) · ilhas: parte com relva por dentro"""
+    H=CHAO+BARRA;yy,xx=np.mgrid[0:H,0:LARG].astype(float);yy-=BARRA;xx-=MARGEM;c=trilha[0]+(linha(LARG,170,seed,3)-.5)*2*trilha[2];m=trilha[1]*(.8+.5*linha(LARG,90,seed+1,3));livre=np.zeros(LARG)
+    for x0,x1,ce,me in fixa:x=np.arange(LARG);u=onda(1-np.maximum(x0-x,x-x1)/150);c=c*(1-u)+(ce-BARRA)*u;m=m*(1-u)+me*u;livre=np.maximum(livre,u)
+    d=np.abs(yy-c)-m
+    for x,y,rx,ry in L:e=(np.hypot((xx-x)/rx,(yy-y)/ry)-1)*ry;k=14.;h=np.clip(.5+.5*(d-e)/k,0,1);d=d*(1-h)+e*h-k*h*(1-h) # as manchas se fundem sem bico
+    cam=d+(fbm(LARG,H,30,14,seed+3,4,g=.62)-.5)*2*solta<0
+    if ilhas:cam&=~((fbm(LARG,H,42,15,seed+4,3)>1-ilhas*(1-livre)-.22)&(d>-26))
+    return nd.median_filter(cam,3)
+def chao_de(cam,seed,p_cam,p_mato,tipo='lajes',tam=17,mistura=None,**k):
+    """chão com a máscara dada (como pincel.chao, que só sabe fazer faixa): terra batida ou laje onde cam, relva no resto, sombra e luz na beira"""
+    h,w=cam.shape;k1=terra(w,h,p_cam,seed+1) if tipo=='terra' else lajes(w,h,tam,p_cam,seed+1,**k);k2=relva(w,h,p_mato,seed+2,0);o=vazio(w,h);o[...,3]=255;k=np.where(cam,k1,k2);s1=cam&(~np.roll(cam,1,0)|~np.roll(cam,2,0)|~np.roll(cam,3,0));s1[:3]=False;k=np.where(s1,np.maximum(0,k-2),k);k=np.where(~cam&np.roll(cam,-1,0),np.maximum(0,k-1),k);k=np.where(~cam&np.roll(cam,1,0),np.minimum(len(p_mato)-1,k+3),k)
+    o[...,:3]=np.where(cam[...,None],p_cam[np.clip(k,0,len(p_cam)-1)],p_mato[np.clip(k,0,len(p_mato)-1)])
+    if mistura is not None:z=cam&(fbm(w,h,70,24,seed+31,3)>.54);o[z,:3]=mistura[np.clip(terra(w,h,mistura,seed+33),0,len(mistura)-1)][z]
+    return o,cam
+def lajedo(w,h,seed,p,mato,face=6):
+    """pedra chata que aflora no chão batido: o tampo claro e gasto, a quina acesa, a face baixa na sombra e capim no pé. Anda-se por cima"""
+    H=h+face+4;o=vazio(w,H);yy,xx=grade(w,H);cx=w/2;cy=h/2+1;X=(xx-cx)/(w/2-2);Y=(yy-cy)/(h/2);an=np.arctan2(Y,X);r=np.hypot(X,Y);r=np.maximum(r*.90,(np.abs(X)**3.2+np.abs(Y)**3.2)**(1/3.2));q=np.random.RandomState(seed);B=.86+.13*np.interp((an+np.pi)/(2*np.pi)*9,np.arange(10),(lambda v:np.append(v,v[0]))(q.rand(9)*2-1));m=(r+(fbm(w,H,9,6,seed,2)-.5)*.30<B)&(yy<h+2);m=nd.binary_opening(m,iterations=1)
+    pe=np.where(m.any(0),H-1-m[::-1].argmax(0),-1);f=(pe[None]>=0)&(yy>pe)&(yy<=pe+face*(.55+.75*linha(w,13,seed+2,3)))&(yy>cy)
+    t=.70+(fbm(w,H,38,12,seed+3,3)-.5)*.55-.10*X+(ruido(w,H,7,3,seed+4)-.5)*.10;t=np.where(m&~np.roll(m,1,0),t+.16,t);t=np.where(m&~np.roll(m,-1,0),.92,t);o[m]=aquieta(cheia(w,H,p,t,None,.10),256,3)[m];tf=.34+(ruido(w,H,5,9,seed+5)-.5)*.42-.05*(yy-pe[None]);o[f]=cheia(w,H,p,tf)[f];trinca(o,seed+6,p,max(1,w//44),comp=(8,20));o=contorna(o,'%02x%02x%02x'%tuple(p[1]))
+    if mato is not None:
+        r_=random.Random(seed+7)
+        for x in range(3,w-2):
+            if pe[x]>cy and r_.random()<.42:
+                y=int(pe[x]+face*.8)+1
+                for j in range(r_.randrange(2,7)):
+                    if 0<=y-j<o.shape[0]:o[y-j,x+1,:3]=mato[min(len(mato)-1,1+j)];o[y-j,x+1,3]=255
+    return recorta(o)
+def chao_calmo(c,seed,p_cam,p_mato,moitas=30,pe=.70,folhas=None,longe=None,cam_=None,**k):
+    """chão em manchas largas: a relva acaba em pontas na beira e os tufos são poucos e inteiros. Escurece na frente. Devolve a máscara do
+       caminho. cam_: máscara pronta (clareiras), no lugar da faixa"""
+    c.terra,cam=chao(LARG,CHAO+BARRA,seed,p_cam,p_mato,tufos=0,**k) if cam_ is None else chao_de(cam_,seed,p_cam,p_mato,**k);lis=aquieta(c.terra,256,3);c.terra[~cam]=lis[~cam]
     if k.get('tipo')=='terra':c.terra[cam]=lis[cam]
     franja(c.terra,cam,p_mato,seed+3,(2,7),.72);r=random.Random(seed+4);T=folhas or [junco(9+i*2,seed+i,p_mato[2:],None,7+i,12+i*2) for i in range(4)];c.tufos=T;P=[]
     for _ in range(moitas*8):
@@ -705,6 +844,9 @@ def chao_calmo(c,seed,p_cam,p_mato,moitas=30,pe=.70,folhas=None,longe=None,**k):
     if longe: # o fundo do chão já pega a cor do ar: quanto mais perto do horizonte, mais perto do céu
         yy=np.arange(c.terra.shape[0])[:,None]-BARRA;f=np.clip(1-(yy+18)/62.,0,1)**1.3*longe[1];q=(np.floor((f+(bay(c.terra.shape[0],LARG)-.5)*.045)*18+.5)/18)[...,None];q=np.clip(q,0,1);c.terra[...,:3]=(c.terra[...,:3]*(1-q)+pal(longe[0])[0]*q).astype(np.uint8)
     return cam
+def sombra_da_frente(a,y,k=.28,y0=122,alcance=46.,onde=None):
+    """a beira da frente escurece aos poucos e fecha o quadro, como nas referências. y: altura do mapa na primeira linha da peça"""
+    h,w=a.shape[:2];f=np.clip((np.arange(h)[:,None]+y-y0)/alcance,0,1)*k;f=1-np.floor((f+(bay(h,w)-.5)*.04)*18)/18;f=np.clip(f,0,1);f=f if onde is None else np.where(onde,f,1.);a[...,:3]=(a[...,:3]*f[...,None]).astype(np.uint8);return a
 def luz_na_crista(c,yb,cor_,f=.55,seed=3):
     """fio de luz na beira de trás do chão, com falhas: separa a relva do fundo"""
     n=ruido(LARG,2,17,2,seed)[0];cr=pal(cor_)[0]
@@ -715,12 +857,12 @@ def luz_na_crista(c,yb,cor_,f=.55,seed=3):
 def assenta_largo(c,x,dy,meia,ry=9,k=.62):
     """sombra de peça larga (ninho, templo, muralha): acompanha a peça inteira e assenta o pé no chão"""
     T=c.terra;H=T.shape[0];yy,xx=np.mgrid[0:H,0:LARG].astype(float);d=np.abs(xx-MARGEM-x)/meia;e=(yy-BARRA-dy)/ry;b=np.clip(1-d**6,0,1);z=(e>-1.2)&(e<b*(1+.35*(ruido(LARG,H,24,20,int(x)%97)-.5)))&(d<1);q=z&((e<.45)|(((xx+yy)%2)==0))&(T[...,3]>0);T[q,:3]=(T[q,:3]*k).astype(np.uint8)
-def relva_viva(c,seed,p,yb,onde=lambda x:True,n=36,alto=18,alt=(4,11),dens=.55,desvio=2.4,tufo=46):
+def relva_viva(c,seed,p,yb,onde=lambda x:True,n=36,alto=18,alt=(4,11),dens=.55,desvio=2.4,tufo=46,frente=True):
     """capim que responde ao vento, em moitas com respiro entre elas, no pé das peças e solto no chão"""
     cap=capim(LARG,alto,seed,p,dens,alt,.6,tufo);cap[:,yb>30]=0;X=np.arange(LARG)-MARGEM;cap[:,[not onde(x) for x in X]]=0;cap,a=segue(cap,np.where(yb>5,np.minimum(yb,30),np.clip(yb,-6,6)*.8));c.faixa('capim',cap,1,a-alto+9,[cap.shape[0]-1,2,desvio,3,5],32,0,-MARGEM);g=c.grupo();r=random.Random(seed);T=[junco(10+i*2,seed+i,p[1:],None,7,14) for i in range(4)]
     for k in range(n):
         x=r.randrange(-130,2180);y=r.choice((r.randrange(12,34),r.randrange(142,168)));a=T[r.randrange(4)]
-        if onde(x):g.poe(a,x,y,raiz(a,desvio,3,4,1))
+        if onde(x) and (frente or y<27):g.poe(a,x,y,raiz(a,desvio,3,4,1))
 def alto_escuro(w,h,seed,p,folhas=None,n=4,comp=(46,84)):
     """galhos em silhueta que entram pelo alto da tela, em poucos lugares, para emoldurar. folhas=função(o,x,y,semente). Repete na largura"""
     o=vazio(w*2,h);r=random.Random(seed)

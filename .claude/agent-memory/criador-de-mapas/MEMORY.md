@@ -53,8 +53,34 @@
 | Poço dos Afogados (Nerethis) | água ciana e lampiões | barco virado, navio afundado, tritão, ponte de corda, jaula | ossada do leviatã saindo da água |
 | Forja do Abismo (Vorgath) | lava e fornalhas | cadinho que derrama, bigorna gigante, engrenagens, dragões de ferro | fornalha com rosto de demônio |
 
+### Régua e checklist (pedido do dono em 23/12/2026)
+- **Palavras dele.** "use uma régua para medir seus trabalhos", "sempre comparar seu trabalho com outros para ver o que melhorar", "faça um checklist para os passos".
+- **Checklist por trecho.** 1. rascunho · 2. `ferramentas/regua.py cena` em quatro vistas · 3. lado a lado com as referências e com a foto do mapa antigo · 4. escrever o que a referência faz melhor e corrigir · 5. régua de novo · 6. `regua.py laco` nos ciclos e `movimento.py` · 7. `regua.py leitura` dos monstros do trecho · 8. celular em pé e deitado.
+- **Como medir.** Sem personagens na tela, porque as referências não têm: cinco grifos ou centauros somam de 1 a 3 pontos de `detalhe`. Meça por faixa de altura antes de cortar: o excesso costuma estar no céu e no horizonte, não no chão.
+- **De onde vem cada reprovação.** `repete`: pontilhado de céu e de nuvem alta. `detalhe`: relva de fio de 1 px, estrela demais, aurora em poucos degraus de transparência, prédio de longe com contorno escuro. `reta`: junta de piso, corrimão e faixa pintada.
+
+### Céus e Muralhas (23/12/2026). O coordenador gostou do eclipse, da tempestade e dos olhos; o dono ainda não viu
+- **Onde fica.** `ceus.py` tem os pincéis dos quatro mapas; `eter.py`, `harpias.py`, `coroa.py` e `muralhas.py`, dois trechos cada. `python3 eter.py eter2` refaz um trecho.
+- **Chão que não é estrada.** Os quatro primeiros saíram com a mesma faixa clara no capim. Agora: `clareiras` (manchas que se fundem, ligadas por trilha), `despedaca` (o piso partido em cacos, com o vazio nas frestas), `lajedo` (pedra que aflora) e `faixa_de_mosaico` com `medalhao`.
+- **O pé cai no meio da casa** (x = 32k + 16; y = 16, 48, 80, 112 e 144). Fresta e buraco ficam nas divisas de 32 px, com `reparte`.
+- **Peso.** Imagem com mais de 256 cores perde a paleta no webp e dobra de tamanho. `enxuga(c)` fecha cada trecho e cortou de 540 para 336 KB sem mudança visível.
+- **Profundidade.** Relva do fundo puxada para a cor do ar (`longe=`), fio de luz na crista (`luz_na_crista`), sombra larga no pé da peça grande (`assenta_largo`), beira da frente escura (`sombra_da_frente`) e galho escuro no alto (`alto_escuro`). Foi o que mais aproximou das referências.
+- **Erros que já cometi aqui.** Filete de 3 px no piso parece risco. Placa retangular em fileira parece muro. Raiz vermelha lisa caindo da muralha parece sangue: trance e puxe para o rosado. Nuvem com bolota cortada pela caixa acaba em parede reta (`enche` arredonda). Raios do sol que batem todos juntos dão tranco: faça a luz dar a volta. Copa sobre penhasco pede `alto_de`, senão flutua.
+- **Fraco ainda.** `muralhas2` é o mais pesado de desenhar (de 10 a 30% acima do Nerethis 1, conforme a medida). Em pé, embaixo da rocha das Muralhas fica preto, como nos outros mapas.
+
+| Trecho | Luz e chão | Marcos | Vãos (colunas) |
+| --- | --- | --- | --- |
+| eter1 Jardins do Éter | anil com estrelas; relva turquesa, praia de areia branca | lago com ilha de cristal no ar, flores de cristal gigantes, guardiã de asas | 8, 31, 52 |
+| eter2 Ponte do Eclipse | noite, aurora; ponte de mármore que se parte em placas no vazio | eclipse, templo redondo partido, máquina do eclipse | 10, 33, 54 |
+| harpias1 Campos das Harpias | verde-azulado; clareiras de terra com lajedo, galho e pena | cascata, ninho gigante, árvores laranja | 8, 27, 47 |
+| harpias2 Ninhal da Tempestade | cinza-verde, relâmpago ao longe; laje molhada e poças | moinho, ninho colossal com ovos, bandeiras rasgadas | 9, 28, 50 |
+| coroa1 Escadaria da Aurora | roxo ao pêssego; laje rosada em praça | escadaria com o sol, tanque de lótus, montanha do trono | 7, 26, 52 |
+| coroa2 Trono Solar | pêssego e ouro; mármore com o mosaico do sol | templo azul com o sol atrás, espelhos d'água, dois grifos | 7, 22, 53 |
+| muralhas1 Muralhas Vivas | neblina rosada; laje cinza-azulada | torre das gárgulas, colosso petrificado, lagos vermelho-escuros | 8, 30, 51 |
+| muralhas2 Olhos de Kharveth | violeta frio; laje azulada | olho gigante que pisca e acompanha, portão de osso, jardim de estátuas | 9, 29, 53 |
+
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
 2. Copie o script do mapa mais parecido, troque paletas, céu e o que está em pé; escolha 3 marcos e uma entrada própria. Não repita a árvore, a lua ou a entrada de outro mapa.
-3. Prévia, crítica ao lado de ref1 e ref2, correção. Depois jogo rodando em 1280×720, 844×390 e 390×844, começo, meio e fim.
+3. Prévia, checklist da régua (acima), correção. Escolha a forma do chão antes de tudo: ela não pode ser a do mapa vizinho. Depois jogo rodando em 1280×720, 844×390 e 390×844, começo, meio e fim.
 4. Inclua `lateral-arte-<mapa>.js` em `game.js`, o `LATERAL_<MAPA>` em `lateral-cenas.js` e a chave `cena` em `ZONAS`.
