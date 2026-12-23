@@ -1,6 +1,6 @@
 // Um efeito da lista vira folha de quadros. Roda igual no Node (conferência, régua) e no Worker do jogo (efeitos-forno.js).
 // Cada quadro sai recortado; `f` são os da frente, `t` os de trás do personagem: [x na folha, y na folha, largura, altura, x e y a partir do ponto de apoio].
-import {createFrame,clearFrame,createFx,composite,PAL,stockActor,painterFor} from './pixelfx/src/core/index.js'
+import {createFrame,clearFrame,createFx,composite,PAL,stockActor,painterFor,hex} from './pixelfx/src/core/index.js'
 export const TIQUE=20 // o relógio dos efeitos no jogo anda de 20 em 20 ms; `r` é quantos tiques dura cada quadro
 const paleta=c=>c===undefined?undefined:typeof c==='string'?PAL[c]:c
 // Efeito feito para o boneco da biblioteca: aqui ele recebe a silhueta sem as cores do corpo e só desenha o que é dele (chama, faísca, contorno).
@@ -26,12 +26,14 @@ export function* quadros(e,mod){
  if(e.corpo==='solto')for(const q of [a,b]){const P=painterFor(q);P.mask=P.outline=()=>{}}
  const recorta=f=>{composite(f,saida,null);let x0=w,y0=h,x1=-1,y1=-1;for(let y=0,i=3;y<h;y++)for(let x=0;x<w;x++,i+=4)if(saida[i]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return 0;const l=x1-x0+1,al=y1-y0+1,p=new Uint8ClampedArray(l*al*4);for(let j=0;j<al;j++)p.set(saida.subarray(((y0+j)*w+x0)*4,((y0+j)*w+x0+l)*4),j*l*4);return {l,al,ox:x0+X0,oy:y0+Y0,p}}
+ // Efeito tingido (Eco de um chefe): o brilho também muda de cor, mesmo onde o efeito acende uma luz de cor fixa.
+ const T=e.tinta&&hex(paleta(e.cores)[Math.floor(paleta(e.cores).length*.62)]),tinge=f=>{if(!T)return;const L=f.light;for(let i=0;i<L.length;i++){const l=L[i];if(!(l&0xffffff))continue;const k=Math.max(l&255,l>>>8&255,l>>>16&255)/255;L[i]=(l&0xff000000)|Math.round((T&255)*k)|Math.round((T>>>8&255)*k)<<8|Math.round((T>>>16&255)*k)<<16}}
  let t=0
  for(const [at,r] of tempos(e,m)){while(t<at-1e-6){const s=Math.min(1/60,at-t);inst.update(s);t+=s}
-  clearFrame(a);let tras=0;if(dois){clearFrame(b);inst.draw(b,'back');borda(b);tras=recorta(b);inst.draw(a,'front')}else inst.draw(a);borda(a);yield {r,frente:recorta(a),tras}}
+  clearFrame(a);let tras=0;if(dois){clearFrame(b);inst.draw(b,'back');tinge(b);borda(b);tras=recorta(b);inst.draw(a,'front')}else inst.draw(a);tinge(a);borda(a);yield {r,frente:recorta(a),tras}}
 }
 // Nome de variante: `efeito%tinta~altura@graus`, por exemplo pyro-arde~80 (num monstro de 80 px), aco-corte@45, pyro-meteoro%gelo (no Eco do dragão).
-export function variante(lista,nome,tintas={}){const [,base,cor,alt,graus]=/^([^~@%]+)(?:%([a-z]+))?(?:~(\d+))?(?:@(-?\d+))?$/.exec(nome),e=lista[base];return {...e,...(cor?{cores:tintas[cor]}:{}),...(alt?{alt:+alt}:{}),...(graus?{graus:+graus}:{})}}
+export function variante(lista,nome,tintas={}){const [,base,cor,alt,graus]=/^([^~@%]+)(?:%([a-z]+))?(?:~(\d+))?(?:@(-?\d+))?$/.exec(nome),e=lista[base];return {...e,...(cor?{cores:tintas[cor],tinta:true}:{}),...(alt?{alt:+alt}:{}),...(graus?{graus:+graus}:{})}}
 export function assa(e,mod){
  const f=[],t=[],pecas=[];for(const q of quadros(e,mod)){for(const [lista,v] of [[f,q.frente],[t,q.tras]]){if(!v){lista.push(0);continue}const r=[0,0,v.l,v.al,v.ox,v.oy];lista.push(r);pecas.push([r,v.p])}}
  // Prateleiras: do mais alto ao mais baixo, até 1024 px de largura (ou a do maior quadro).

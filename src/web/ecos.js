@@ -74,7 +74,7 @@ const Ecos=(()=>{
    const a=MOB_TYPES[id],spec=catalogue[id]
    const cfg={...a,echo:true,name:'Eco · '+spec[0],title:'◆ Eco · '+spec[0]+' · '+level,zone:z.id,level,
      hp:Math.round(42*level+a.hp*.6),dmg:Math.max(1,Math.round(a.dmg*.7)),xp:Math.round(a.xp*.65+level*10),gold:Math.round(a.gold*.7),
-     bar:Math.round(a.bar*.84),labelOffset:Math.round((a.labelOffset||a.bar)*.84),hitW:Math.round(a.hitW*.84)}
+     bar:a.bar,labelOffset:a.labelOffset||a.bar,hitW:a.hitW}
    live=actor(id,cfg,x,y)
    pool=monsters;pool.push(live)
    exit=worldTime+720
@@ -138,15 +138,26 @@ const Ecos=(()=>{
  const original=sprite
  sprite=function(c,m,t){
    if(!m.cfg?.echo)return original(c,m,t)
-   const spec=catalogue[m.id]
-   c.save()
-   try{
-     const x=Math.round(m.x),y=Math.round(m.y)
-     c.translate(x,y);c.scale(.84,.84);c.translate(-x,-y)
-     c.imageSmoothingEnabled=false
-     c.filter='hue-rotate('+spec[6]+'deg) saturate(1.65) brightness(1.18) drop-shadow(0 0 2px '+spec[7]+')'
-     original(c,m,t)
-   }finally{c.restore()}
+   const normal=imgs[m.id]
+   imgs[m.id]=tingida(m.id)
+   try{original(c,m,t)}finally{imgs[m.id]=normal}
+ }
+ // A arte do Eco é a do chefe com a cor girada e um fio de luz em volta, feita uma vez por folha. O filtro do canvas custava caro a cada quadro e não existe no Safari.
+ const tintas={}
+ function tingida(id){
+   const de=imgs[id],para=tintas[id]??={}
+   for(const k in de){
+     const im=de[k];if(para[k]&&para[k].de===im||!im?.width)continue
+     const c=document.createElement('canvas'),g=c.getContext('2d',{willReadFrequently:true}),w=c.width=c.naturalWidth=im.naturalWidth||im.width,h=c.height=c.naturalHeight=im.naturalHeight||im.height
+     g.drawImage(im,0,0);const d=g.getImageData(0,0,w,h),q=new Uint32Array(d.data.buffer),src=q.slice(),a=catalogue[id][6]*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a),n=parseInt(catalogue[id][7].slice(1),16),luz=((190<<24)|(n&255)<<16|n&0xff00|n>>16)>>>0,cor=new Map()
+     const gira=v=>{let r=v&255,g=v>>>8&255,b=v>>>16&255
+       const R=r*(.213+cs*.787-sn*.213)+g*(.715-cs*.715-sn*.715)+b*(.072-cs*.072+sn*.928),G=r*(.213-cs*.213+sn*.143)+g*(.715+cs*.285+sn*.14)+b*(.072-cs*.072-sn*.283),B=r*(.213-cs*.213-sn*.787)+g*(.715-cs*.715+sn*.715)+b*(.072+cs*.928+sn*.072)
+       const m=(R+G+B)/3,f=x=>Math.max(0,Math.min(255,Math.round((m+(x-m)*1.45)*1.12+3)));return (0xff000000|f(B)<<16|f(G)<<8|f(R))>>>0}
+     for(let i=0;i<src.length;i++){const v=src[i];if(v>>>24>127){let t=cor.get(v);if(t===undefined)cor.set(v,t=gira(v));q[i]=t}
+       else{const x=i%w;if(x&&src[i-1]>>>24>127||x<w-1&&src[i+1]>>>24>127||src[i-w]>>>24>127||src[i+w]>>>24>127)q[i]=luz}}
+     g.putImageData(d,0,0);c.de=im;para[k]=c
+   }
+   return para
  }
  window.addEventListener('rp-hunt-travel',clear)
  window.addEventListener('rp-map-applied',clear)

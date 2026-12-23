@@ -104,12 +104,6 @@ function paint(t){
   const flight=step===null?t0-RPFull.release:(f-3.5)*.74/6,r=flight<.42?flight/.42:1-(flight-.42)/.32;
   RPFull.axe(g,x+46+187*r,110-12*Math.sin(r*Math.PI),1,flight,2.4)
  }
- if(eye&&f>=4){
-  const elapsed=(step===null?t0:(f+.5)*dur/a.n)-4.23*dur/a.n;
-  const shot={spriteId:actor,x:x+25,y:134,to:{x:340,y:126}},r=elapsed/.32;
-  if(r>=0&&r<1)RPBestiary.projectile(g,{...shot,key:'orb'},shot.x+(340-shot.x)*r,134-8*r,0,r);
-  if(elapsed>=.32&&elapsed<.54)RPBestiary.projectile(g,{...shot,key:'impact'},340,126,0,(elapsed-.32)/.22)
- }
  get('.poses-viewbar span').textContent='Quadro '+(f+1)+' / '+a.n;
  get('.poses-progress i').style.width=(f+1)/a.n*100+'%';
  req=requestAnimationFrame(paint)

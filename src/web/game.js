@@ -1080,16 +1080,19 @@ function area(m,t,type){
  }
  return tiles
 }
+// O corpo do chefe acompanha a habilidade: o dragão baforando no sopro, o minotauro girando o machado no corte.
+const POSE_CHEFE={w_dragon:{fan:'attack2',ring:'attack',rain:'attack2'},w_medusa:{fan:'attack',pool:'attack2',ring:'attack2'},w_minotaur:{line:'attack2',arc:'attack',ring:'attack'},w_gryphon:{line:'attack2',ring:'attack',rain:'attack'}};
 function castAt(m,t,skill){
  const [desc,dur,factor]=patterns[skill.type],cells=area(m,t,skill.type);
  if(!cells.length)return false;
  face(m,t.x-m.x,t.y-m.y);
- const animation=RAW[m.id].anims.attack2&&(m.seq||0)%2?'attack2':'attack';
+ const animation=POSE_CHEFE[m.id]?.[skill.type]||(RAW[m.id].anims.attack2&&(m.seq||0)%2?'attack2':'attack');
  const span=dur+(dur>.95?.42:.33);action(m,animation,span);
  m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy),o:center(m.gx,m.gy)};
  RPArte.mob.aviso(m,m.wind);
  m.nextAtk=worldTime+dur+(m.cfg.boss?.91:1.22);
- m.nextSkill=worldTime+dur+(m.cfg.boss?2.35:m.cfg.level<8?4.4:3.2);
+ // Chefe: uma habilidade logo depois da outra, e mais depressa quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele).
+ m.nextSkill=worldTime+dur+(m.cfg.boss?m.hp<m.maxhp*.5?1.25:1.9:m.cfg.level<8?4.4:3.2);
  m.seq=(m.seq||0)+1;return true
 }
 function hitTiles(m,h,force=1){
@@ -1631,6 +1634,9 @@ const RPBestiary=window.RPBestiary=(()=>{
  // are for the viewer only and have no separate monster ids on the server.
  // Variantes dos Céus: a mesma arte e o mesmo ritmo de golpe do original.
  for(const [id,base] of Object.entries(window.RP_VARIANTES)){if(packs[base])packs[id]=packs[base];names[id]=MOB_TYPES[id].name;for(const t of [rhythms,moves,wake,idle])if(t[base])t[id]=t[base]}
+ // Os seis chefes têm arte própria, de 3 a 4 vezes a altura do herói (arte/chefes.py). As variantes das hunts seguem com a do pacote.
+// @include sprites-chefes.js
+ for(const [id,u] of Object.entries(chefesKit)){packs[id]=u;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
  RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch','monk'].includes(id)||base.enabled(id);
@@ -1752,7 +1758,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   if(o.dead&&o.cfg?.front)c.globalAlpha*=clamp((1.22-age)/.4,0,1);
   const x=o.x+v.dx,y=o.y+v.dy;
   if(!o.dead&&!o.silhueta){
-   c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(x),Math.round(v.id==="dwarf"&&v.dy<0&&!v.dx?o.y:y),Math.min(25,Math.round(u.width*z*.34)),4,0,0,2*Math.PI);c.fill()
+   c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(x),Math.round(v.id==="dwarf"&&v.dy<0&&!v.dx?o.y:y),Math.min(o.cfg?.boss?64:25,Math.round(u.width*z*(o.cfg?.boss?.42:.34))),o.cfg?.boss?9:4,0,0,2*Math.PI);c.fill()
   }
   if(v.id==='w_watcher')c.filter='hue-rotate(72deg)';
   RPFull.draw(c,v.id,v.k,v.f,x,y-(o.dead?0:u.lift),z,v.flip);window.RPSom?.combat?.wing(o,v.k,v.f);

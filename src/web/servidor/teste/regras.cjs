@@ -1,6 +1,8 @@
 // Regras do servidor num banco local. Cada caso tenta o uso normal e a trapaça correspondente.
 'use strict'
 const assert=require('node:assert/strict')
+// Vida do Grifo Real numa sala de chefe: a da ficha vezes o multiplicador de salas.json.
+const VIDA_SALA=37240*require('../../salas.json').vidaX
 const {criar}=require('./banco.cjs')
 const casos=[],caso=(nome,fn)=>casos.push([nome,fn])
 let b
@@ -137,7 +139,7 @@ caso('salas de chefe: horário fixo de Brasília; luta começada termina; party 
  assert.equal((await u.jogo('sala',{op:'status'})).janela.aberta,false)
  await abrirSalas(true);const e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert(e.run)
  await abrirSalas(false);r=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(r.run,e.run,'luta começada continua')
- r=await u.jogo('sala',{op:'fight',run:e.run,seq:1,x:1000,y:800,life:100});assert.equal(r.hp,186200)
+ r=await u.jogo('sala',{op:'fight',run:e.run,seq:1,x:1000,y:800,life:100});assert.equal(r.hp,VIDA_SALA)
  await u.jogo('sala',{op:'leave',run:e.run});await abrirSalas(true,{horarios:[12,18,21]})
  assert((await b.sql(`select pg_get_functiondef('${P}party_command(text,jsonb)'::regprocedure) d`))[0].d.includes(">=5 then raise exception 'party_full'"))
 })
@@ -451,10 +453,10 @@ const abrirSalas=(sempre=true,extra={})=>b.sql(`update ${P}cat_config set valor=
 caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
  await abrirSalas()
  // Vida do catálogo (Grifo Real nível 50: 37 240) ×5: a sala é feita para 5 jogadores.
- const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,186200);assert.equal(e.max,186200)
+ const u=await entrar('glad',{level:60,bag:[]}),e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(e.hp,VIDA_SALA);assert.equal(e.max,VIDA_SALA)
  const luta=(seq,extra)=>u.jogo('sala',{op:'fight',run:e.run,seq,x:1000,y:800,life:100,...extra})
- let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,186200,'dano declarado não vale')
- r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<186200&&r.hp>185000,'vida '+r.hp);const hp=r.hp
+ let r=await luta(1,{damage:5000,golpe:99});assert.equal(r.hp,VIDA_SALA,'dano declarado não vale')
+ r=await luta(2,{usos:[['f',0]],golpe:99});assert(r.hp<VIDA_SALA&&r.hp>VIDA_SALA-1200,'vida '+r.hp);const hp=r.hp
  r=await luta(2,{usos:[['q',0]],golpe:99});assert.equal(r.hp,hp,'sequência repetida')
  await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
  r=await luta(3,{usos:[['q',0]],golpe:1.95});assert.equal(r.won,true);assert.equal(r.premios[0].xp,1862);assert.equal(r.heroi.kills,1)

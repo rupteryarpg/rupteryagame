@@ -15,7 +15,7 @@ const marcas=Object.fromEntries(Object.entries(cores).map(([n,c],i)=>['bt-'+n,{f
 const cargas=Object.fromEntries(['fogo','sombra','acido','arcano','luz','gelo','raio'].map(n=>['ca-'+n,{fx:'arcane/spell-charge',cores:n==='fogo'?'fire':cores[n],pivo:[15,-22],de:.7,ate:1.2}]))
 const tiros=Object.fromEntries(['sombra','acido','arcano','luz','gelo'].map(n=>['tr-'+n,{fx:'projectiles/plasma-shot',cores:cores[n],o:{size:5},r:2}]))
 // Cores que o jogo pede na hora, para o Eco de um chefe: o mesmo efeito com outra rampa (`nome%gelo`).
-export const TINTAS={gelo:'ice',raio:'electric',agua:'cyber',ambar:'gold',rosa:['#2a0a24','#5c1a50','#9c2f8a','#d957c0','#f08ae0','#ffc0f2','#ffffff'],sombra:VAZIO}
+export const TINTAS={gelo:'ice',raio:'electric',agua:'cyber',ambar:'gold',verde:'poison',rosa:['#2a0a24','#5c1a50','#9c2f8a','#d957c0','#f08ae0','#ffc0f2','#ffffff'],sombra:VAZIO}
 const talho=(cores,x={})=>({fx:'melee/sword-slash',cores,o:{radius:26},pivo:[24,-24],ate:.5,...x}),garra=(cores,x={})=>({fx:'melee/claw-swipe',cores,pivo:[38,-24],ate:.7,...x})
 export const LISTA={
  ...marcas,...cargas,...tiros,
@@ -140,9 +140,10 @@ export const LISTA={
  'me-pedra':{fx:'status/petrified',passos:[[1.2,3],[3.8,4,1.6]]},
  'me-poca':{fx:'nature/toxic-puddle',o:{width:44},r:4},
  'me-nuvem':{fx:'nature/poison-cloud',r:5},
+ 'me-onda':{fx:'rupterya/onda',cores:'poison',o:{reach:142},semente:4},
  'me-chicote':{fx:'nature/vine-whip',cores:'poison',pico:.42},
  'me-espinhos':{fx:'nature/thorns',ate:2},
- 'dr-sopro':{fx:'fire/flamethrower',o:{reach:158},margem:50,r:3},
+ 'dr-sopro':{fx:'fire/fire-breath',o:{spread:.3,speed:500},margem:110,r:3},
  'dr-anel':{fx:'fire/fire-ring',o:{reach:134},margem:46,passos:[[1,2],[2.8,5]],ate:2.8},
  'dr-coluna':{fx:'fire/flame-pillar',o:{height:104},pico:.55,de:.4,passos:[[1,2],[2.4,5]],ate:2.4},
  'de-tentaculos':{fx:'shadow/shadow-tendrils',cores:VAZIO,pico:.34,passos:[[1,2],[2.8,5]]},
@@ -151,6 +152,11 @@ export const LISTA={
  'de-chamas':{fx:'shadow/shadow-flames',cores:VAZIO,semente:5,r:4},
  'de-explosao':{fx:'shadow/dark-explosion',cores:VAZIO,pico:.52,passos:[[1.2,2],[3,5]]},
  'de-buraco':{fx:'shadow/black-hole',cores:VAZIO,pivo:[0,-44],r:3,ate:1.2},
+ 'ch-portal':{fx:'spawn/spawn-portal',cores:'fire',o:{width:44},margem:30,r:3},
+ 'ch-onda':{fx:'rupterya/onda',cores:'fire',o:{reach:110},semente:8},
+ 'ch-furia':{fx:'status/rage',corpo:'vazio',r:3},
+ 'ch-fim':{fx:'explosions/plasma-explosion',cores:'gold',ate:1.3},
+ 'ch-saque':{fx:'pickups/loot-beam',cores:'gold',r:4},
  // ── De todos
  alerta:{fx:'ui/exclamation',ate:1.3,r:2},
  atordoado:{fx:'status/stunned',r:4},

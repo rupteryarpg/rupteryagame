@@ -24,7 +24,7 @@ const saida=(a,b)=>({corte:[a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x)],...giraXY(b.x-a
 const voa=(nome,a,b,t,o={})=>emit(nome,a.x,a.y,{to:b,duration:t,life:t,...saida(a,b),...o});
 const depois=(t,fn)=>{const de=worldTime;fila.push({at:de+t,fn})};
 let fila=[];
-function passo(){if(!fila.length)return;const ja=fila.filter(f=>worldTime>=f.at);fila=fila.filter(f=>worldTime<f.at&&f.at-worldTime<9);for(const f of ja)f.fn()}
+function passo(){mob.vigia();if(!fila.length)return;const ja=fila.filter(f=>worldTime>=f.at);fila=fila.filter(f=>worldTime<f.at&&f.at-worldTime<9);for(const f of ja)f.fn()}
 // A carga na arma acompanha quem conjura: `forte` acende o orbe inteiro, o ataque básico só um lampejo.
 const carga=(tom,o,forte)=>{const [x,y]=ARMA[o.id],s=lado(o);forte?toca('ca-'+tom,s*x,y,{follow:o,flip:s<0}):toca('bt-'+tom,s*x,y,{follow:o,flip:s<0,ate:.2})};
 
