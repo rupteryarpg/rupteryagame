@@ -320,7 +320,7 @@ caso('dev_item: permissão da sessão, lote inteiro, marca e capacidade da mochi
   assert.equal(cheio.heroi.bag.length,117)
   for(const [pos,marca] of Object.entries(cheio.heroi.starKeys.bag)){
    assert.equal(cheio.heroi.bag[pos],item)
-   assert(cheio.heroi.joias[marca].s>0)
+   const jo=cheio.heroi.joias[marca];assert(jo.s>0||jo.a,'marca sem encaixe nem linha própria')
   }
   assert.equal((await pedir({item:pot,quantas:2})).erro,'cheia')
   assert.deepEqual(await heroi(u,'glad'),cheio.heroi)
@@ -355,20 +355,62 @@ caso('equipar respeita classe, nível e duas mãos',async()=>{
  r=await u.jogo('retirar',{slot:'weapon'});assert.equal(r.ficha.atk,22);assert.equal(r.heroi.bag.at(-1),'espada-da-vigilia')
  r=await u.jogo('auto_equipar');assert.deepEqual(Object.keys(r.heroi.equipment).sort(),['chest','weapon'])
 })
-caso('forja: dez graus, custo pelo nível e pelo grau, ferros por faixa e falha só do +5 em diante',async()=>{
+caso('forja: dez graus, custo pelo nível e pelo grau, Aço Estelar e Núcleo, energia que garante e encaixe nos marcos',async()=>{
  // Espada de nível 1 comum: custo 20 × grau². Até o +4 nunca falha: 20+80+180+320 = 600 de ouro e 1+1+1+2 ferros.
  const u=await entrar('glad',{gold:100000,bag:Array(19).fill('ferro-ritual'),equipment:{weapon:'espada-da-vigilia'}})
- for(let i=1;i<=4;i++){const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.equipment.weapon,'espada-da-vigilia~'+i);assert.equal(r.detalhe.falhou,false)}
+ for(let i=1;i<=4;i++){const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.equipment.weapon,'espada-da-vigilia~'+i);assert.equal(r.detalhe.falhou,false);assert.equal(r.detalhe.encaixe,i===3)}
  let h=await heroi(u,'glad');assert.equal(h.gold,100000-600);assert.equal(h.bag.length,19-5)
- // +5 custa 500 e 2 ferros, com 85% de chance: falhando ou não, gasta os dois
- const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.gold,100000-1100);assert.equal(r.heroi.bag.length,12)
- assert.equal(r.heroi.equipment.weapon,r.detalhe.falhou?'espada-da-vigilia~4':'espada-da-vigilia~5')
- // peça no grau máximo e falta de ferro
+ const m=h.starKeys.equipment.weapon;assert.match(m,/^[0-9a-f]{24}$/);assert.equal(h.joias[m].s,1,'o +3 abre um encaixe')
+ // +5 pede também 1 Aço Estelar; sem ele nada é gasto
+ assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'sem_aco');assert.equal((await heroi(u,'glad')).gold,100000-600)
+ await mudar(u,'glad',{bag:[...Array(14).fill('ferro-ritual'),'aco-estelar']})
+ const r=await u.jogo('forjar',{slot:'weapon'});assert.equal(r.heroi.gold,100000-1100);assert.equal(r.heroi.bag.length,12);assert(!r.heroi.bag.includes('aco-estelar'))
+ assert.equal(r.heroi.equipment.weapon,r.detalhe.falhou?'espada-da-vigilia~4':'espada-da-vigilia~5');assert.equal(r.detalhe.energia,r.detalhe.falhou?20:0)
+ // cada falha guarda 20 de energia; com 100 o grau seguinte não falha e ela zera
+ await mudar(u,'glad',{gold:9e6,bag:[...Array(3).fill('ferro-ritual'),'nucleo-de-ruptura'],equipment:{weapon:'espada-da-vigilia~9'},joias:{[m]:{s:0,p:[],e:100}}})
+ const c=await u.jogo('forjar',{slot:'weapon'});assert.equal(c.detalhe.falhou,false);assert.equal(c.heroi.equipment.weapon,'espada-da-vigilia~10');assert.equal(c.heroi.joias[m].e,undefined);assert.deepEqual(c.heroi.bag,[])
+ let falhas=0;for(let k=0;k<40&&!falhas;k++){await mudar(u,'glad',{gold:9e6,bag:[...Array(3).fill('ferro-ritual'),'nucleo-de-ruptura'],equipment:{weapon:'espada-da-vigilia~9'},joias:{[m]:{s:0,p:[],e:90}}})
+  const x=await u.jogo('forjar',{slot:'weapon'});if(x.detalhe.falhou){falhas++;assert.equal(x.heroi.joias[m].e,100,'energia para em 100');assert.equal(x.heroi.equipment.weapon,'espada-da-vigilia~9')}}
+ assert(falhas,'o +10 pode falhar')
+ // peça no grau máximo, falta de ferro e falta de Núcleo
  await mudar(u,'glad',{bag:['ferro-ritual'],equipment:{weapon:'espada-da-vigilia~10'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'forja_maxima')
  await mudar(u,'glad',{bag:['ferro-ritual'],equipment:{weapon:'espada-da-vigilia~4'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'sem_ferro')
+ await mudar(u,'glad',{bag:Array(3).fill('ferro-ritual'),equipment:{weapon:'espada-da-vigilia~7'}});assert.equal((await u.jogo('forjar',{slot:'weapon'})).erro,'sem_nucleo')
  // o ganho é 4% do atributo por grau (mínimo +1): Hrimvald (44 de ataque) chega a 62 no +10
  const g=await b.sql(`select (atributos->>'atk')::int a,forja_custo c from ${P}cat_itens where id in ('fio-da-geada~10','fio-da-geada~9') order by id`)
  assert.deepEqual(g.map(x=>x.a),[62,60]);assert.equal(g[1].c,Math.round((10+350)*100*2.5))// Hrimvald era nível 60: na escala até 75 virou 35
+})
+caso('Encantadora: reencantar dobra o custo e respeita a linha selada, selar gasta Selo Arcano, infundir troca o elemento da arma',async()=>{
+ const it=(await b.sql(`select i.id,i.nivel,i.classes,i.atributos,${P}afixos_mapa()->i.id a from ${P}cat_itens i where i.slot='weapon' and 'glad'=any(i.classes) and i.id not like '%~%' and not i.eco and not coalesce(i.premium,false) and (select count(*) from jsonb_object_keys(${P}afixos_mapa()->i.id))>=2 order by i.nivel limit 1`))[0]
+ const cl='glad',custo=100+30*it.nivel,u=await entrar(cl,{level:100,gold:1e6,bag:['selo-arcano','selo-arcano',...Array(10).fill('escama-de-dragao')],equipment:{weapon:it.id}})
+ const pedir=(op,o={})=>u.jogo(op,{slot:'weapon',item:it.id,...o}),linhas=Object.keys(it.a)
+ assert.equal((await pedir('reencantar',{item:'espada-da-vigilia~9'})).erro,'mudou')
+ // selar uma linha gasta um selo; a última linha solta não pode ser selada
+ let r=await pedir('selar',{linha:linhas[0]});assert.equal(r.detalhe.selada,true);assert.equal(r.heroi.bag.filter(i=>i==='selo-arcano').length,1);const m=r.heroi.starKeys.equipment.weapon
+ assert.deepEqual(r.heroi.joias[m].a,it.a);assert.deepEqual(r.heroi.joias[m].sel,[linhas[0]])
+ if(linhas.length===2)assert.equal((await pedir('selar',{linha:linhas[1]})).erro,'selo_maximo')
+ assert.equal((await pedir('selar',{linha:'nada'})).erro,'mudou')
+ // reencantar: a selada fica, o número de linhas também; o custo dobra a cada vez até 8×
+ let ouro=1e6;for(let v=0;v<5;v++){r=await pedir('reencantar');const c=custo*2**Math.min(3,v);ouro-=c;assert.equal(r.detalhe.custo,c);assert.equal(r.heroi.gold,ouro)
+  const a=r.heroi.joias[m].a;assert.deepEqual(a[linhas[0]],it.a[linhas[0]]);assert.equal(Object.keys(a).length,linhas.length);assert.equal(r.heroi.joias[m].r,v+1)}
+ // a ficha conta as linhas da peça, não as do catálogo
+ await b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2,'joias',$3,'a'],'{"crit":9}'::jsonb),rev=rev+1 where user_id=$1`,[u.id,cl,m])
+ const f=(await b.sql(`select ${P}atributos_peca(i,'{"a":{"crit":9}}'::jsonb) a from ${P}cat_itens i where id=$1`,[it.id]))[0].a;assert.equal(Number(f.crit),9)
+ // destravar é grátis
+ await mudar(u,cl,{joias:{[m]:{s:0,p:[],a:it.a,sel:[linhas[0]],r:3}}});r=await pedir('selar',{linha:linhas[0]});assert.equal(r.detalhe.selada,false);assert.deepEqual(r.heroi.joias[m].sel,[])
+ // infundir: 10 espólios da hunt do elemento; de novo no mesmo elemento, não
+ assert.equal((await pedir('infundir',{elemento:'nada'})).erro,'elemento_invalido');assert.equal((await pedir('infundir',{elemento:'ice'})).erro,'sem_material')
+ r=await pedir('infundir',{elemento:'fire'});assert.equal(r.heroi.joias[m].el,'fire');assert(!r.heroi.bag.includes('escama-de-dragao'));assert.equal((await pedir('infundir',{elemento:'fire'})).erro,'ja_infundida')
+ const e=(await b.sql(`select ${P}atributos_peca(i,'{"el":"fire"}'::jsonb) a from ${P}cat_itens i where id=$1`,[it.id]))[0].a;assert.deepEqual(Object.keys(e.elements),['fire']);assert(e.elements.fire>=10)
+ // sem ouro e longe da casa
+ await mudar(u,cl,{gold:5});assert.equal((await pedir('reencantar')).erro,'sem_ouro');await ir(u,alvo('w_rat'));assert.equal((await pedir('reencantar')).erro,'longe_da_vila')
+})
+caso('Ofícios: as jóias antigas viram a cor equivalente em conta e Mercado, e as peças que já existiam ficam iguais',async()=>{
+ // gravado direto na conta, como estava antes da migração: a entrada no jogo já não aceita os nomes antigos
+ const u=await entrar('glad',{gold:500,bag:[]});await mudar(u,'glad',{bag:['joia-critico-2','joia-res-fogo-3','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia~3'},starKeys:{equipment:{weapon:M1},bag:{}},joias:{[M1]:{s:2,p:['joia-impacto-1','joia-roubo-4']}}})
+ await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','oficios.sql'),'utf8'))
+ const h=await heroi(u,'glad');assert.deepEqual(h.bag,['joia-prisma-2','joia-fogo-3','espada-da-vigilia']);assert.deepEqual(h.joias[M1],{s:2,p:['joia-fisico-1','joia-prisma-4']});assert.equal(h.equipment.weapon,'espada-da-vigilia~3');assert.equal(h.gold,500)
+ assert.equal(Number((await um(`select count(*) n from ${P}world_accounts where data::text ~ '"joia-(critico|velocidade|roubo|impacto|res-[a-z]+)-'`)).n),0)
 })
 caso('poção, descanso e renascimento',async()=>{
  const u=await entrar('mage',{pots:1});assert((await u.jogo('pocao')).ok);assert.equal((await u.jogo('pocao')).erro,'sem_pocao')
@@ -783,13 +825,14 @@ caso('jóias: encaixes pela raridade, sorteio da jóia pela região e peça nova
  const dist=async r=>um(`select avg((s=0)::int)::float zero,avg((s=3)::int)::float tres,max(s) mx from (select ${P}joia_slots(${r}) s from generate_series(1,6000)) x`)
  let d=await dist(0);assert(d.zero>.66&&d.zero<.74,'comum sem encaixe ~70%: '+d.zero);assert(d.tres>.015&&d.tres<.045);assert.equal(d.mx,3)
  d=await dist(5);assert(d.zero>.16&&d.zero<.24,'mítico sem encaixe ~20%: '+d.zero);assert(d.tres>.12&&d.tres<.18)
- // chance enorme: só a Grande cai e só de Elite ou Eco; nada abaixo do nível 50
+ // chance enorme: só a Grande cai e só de Elite ou Eco; nada abaixo do nível 20
  const sorteio=async(area,taxa,nivel=90,esp=true)=>(await b.sql(`select ${P}joia_sorteio($1,$2,$3,$4) j from generate_series(1,60)`,[area,taxa,nivel,esp])).map(r=>r.j)
- assert.deepEqual([...new Set(await sorteio('harpias',100000))].sort(),['joia-gelo-3','joia-res-fogo-3','joia-res-sombrio-3','joia-sagrado-3'])
- assert.deepEqual([...new Set(await sorteio('esgotos',100000))].sort(),['joia-fisico-3','joia-impacto-3','joia-res-fisica-3'])
+ assert.deepEqual([...new Set(await sorteio('harpias',100000))].sort(),['joia-fogo-3','joia-gelo-3','joia-sagrado-3','joia-sombrio-3'])
+ assert.deepEqual([...new Set(await sorteio('esgotos',100000))].sort(),['joia-fisico-3','joia-natureza-3','joia-veneno-3'])
  assert(!(await sorteio('harpias',100000,90,false)).some(j=>j?.endsWith('-3')),'Grande só de Elite ou Eco')
- assert.deepEqual([...new Set(await sorteio('harpias',100000,49,true))],[null]);assert.deepEqual([...new Set(await sorteio('hades',0))],[null])
- assert.deepEqual([...new Set(await sorteio('inicial',100000))],[null])
+ assert.deepEqual([...new Set(await sorteio('harpias',100000,19,true))],[null]);assert.deepEqual([...new Set(await sorteio('hades',0))],[null])
+ // área sem região (dungeon chama pela área de origem): qualquer uma das nove cores
+ assert((await sorteio('inicial',100000)).every(j=>/^joia-(fisico|magico|fogo|gelo|sagrado|sombrio|natureza|veneno|prisma)-3$/.test(j)))
  // chance normal: 7% a cada 100 abates de monstro comum (5 + 2), 7,5% de Elite ou Eco
  const f=(await um(`select avg((${P}joia_sorteio('templo',1,60,false) is not null)::int)::float v from generate_series(1,200000)`)).v;assert(f>.0004&&f<.001,'chance por abate '+f)
  // guardar: peça com encaixe ganha marca na mochila e linha em c.joias; material não
@@ -799,12 +842,12 @@ caso('jóias: encaixes pela raridade, sorteio da jóia pela região e peça nova
  const mat=(await b.sql(`select ${P}guardar($1::jsonb,'joia-fogo-1') c`,[JSON.stringify(c)]))[0].c;assert.deepEqual(mat.starKeys.bag,{});assert.equal(mat.joias,undefined)
  // premiar usa guardar em todo saque e sorteia jóia só na hunt
  const src=(await um(`select pg_get_functiondef('${P}premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)'::regprocedure) d`)).d
- assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,5);assert(src.includes("joia_sorteio(z.chave,taxa,"))
+ assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,6);assert(src.includes("joia_sorteio(z.chave,taxa,"))
  await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[10000,0,0]') where chave='joias'`)
  try{
   const premio=async(cri,grau)=>(await um(`select (p).premio from (select ${P}premiar('{"level":100,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[]}','{}','glad','{"espacos":19,"mp":10}','${cri}',12,${grau},1,false,'caca',null) p) x`)).premio.itens
-  // monstro de nível 50 para cima dá jóia; abaixo, não
-  assert((await premio('w_gargoyle',0)).some(i=>/^joia-(fisico|impacto|res-fisica|critico|velocidade|roubo)-1$/.test(i)))
+  // monstro de nível 20 para cima dá jóia; abaixo, não
+  assert((await premio('w_gargoyle',0)).some(i=>/^joia-(fisico|natureza|veneno|prisma)-1$/.test(i)))
   assert(!(await premio('w_rat',0)).some(i=>i.startsWith('joia-')))
   // Grande: só a Elite
   await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[0,0,10000]') where chave='joias'`)
@@ -813,25 +856,25 @@ caso('jóias: encaixes pela raridade, sorteio da jóia pela região e peça nova
   assert(!sala.premio.itens.some(i=>i.startsWith('joia-')))
  }finally{await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[5,2,0.5]') where chave='joias'`)}
 })
-caso('jóias: Ferreiro encaixa e remove por ouro, confere o lado da peça, a ficha soma e o livro-razão registra',async()=>{
- const u=await entrar('glad',{gold:20000,equipment:{weapon:'espada-da-vigilia'},bag:['joia-fogo-2','joia-res-fogo-1','joia-critico-1','joia-fogo-2'],
+caso('jóias: Ferreiro encaixa qualquer cor em qualquer peça; o lugar decide o efeito, a ficha soma e o livro-razão registra',async()=>{
+ const u=await entrar('glad',{gold:20000,equipment:{weapon:'espada-da-vigilia'},bag:['joia-fogo-2','joia-gelo-1','joia-prisma-1','joia-fogo-2'],
   starKeys:{equipment:{weapon:M1},bag:{}},joias:{[M1]:{s:2,p:[]}}})
  const pedir=(op,o)=>u.jogo(op,{slot:'weapon',item:'espada-da-vigilia',marca:M1,...o})
- assert.equal((await pedir('encaixar',{joia:'joia-res-fogo-1'})).erro,'joia_errada')
+ assert.equal((await pedir('encaixar',{joia:'joia-res-fogo-1'})).erro,'joia_invalida')
  assert.equal((await pedir('encaixar',{joia:'joia-fogo-2',marca:M2})).erro,'mudou')
  assert.equal((await pedir('encaixar',{joia:'joia-sagrado-3'})).erro,'sem_joia')
  assert.equal((await pedir('encaixar',{joia:"joia-x'-1"})).erro,'joia_invalida')
- let r=await pedir('encaixar',{joia:'joia-fogo-2'});assert.equal(r.heroi.gold,18000);assert.deepEqual(r.heroi.joias[M1].p,['joia-fogo-2'])
- assert.deepEqual(r.heroi.bag,['joia-fogo-2','joia-res-fogo-1','joia-critico-1']);assert.equal(Number(r.ficha.elementos.fire),3.5)
- const crit0=Number(r.ficha.crit)
- r=await pedir('encaixar',{joia:'joia-critico-1'});assert.equal(r.heroi.gold,17500);assert.equal(Number(r.ficha.crit),crit0+1)
+ let r=await pedir('encaixar',{joia:'joia-fogo-2'});assert.equal(r.heroi.gold,20000-1200);assert.deepEqual(r.heroi.joias[M1].p,['joia-fogo-2'])
+ assert.deepEqual(r.heroi.bag,['joia-fogo-2','joia-gelo-1','joia-prisma-1']);assert.equal(Number(r.ficha.elementos.fire),3.5)
+ const ritmo0=Number(r.ficha.ritmo)
+ r=await pedir('encaixar',{joia:'joia-prisma-1'});assert.equal(r.heroi.gold,18500);assert(Number(r.ficha.ritmo)<ritmo0,'a Prismática acelera o ataque')
  assert.equal((await pedir('encaixar',{joia:'joia-fogo-2'})).erro,'sem_encaixe')
  assert.equal((await pedir('tirar_joia',{indice:2})).erro,'mudou')
- r=await pedir('tirar_joia',{indice:0});assert.equal(r.heroi.gold,14500);assert.deepEqual(r.heroi.joias[M1].p,['joia-critico-1']);assert.deepEqual(r.heroi.bag,['joia-fogo-2','joia-res-fogo-1','joia-fogo-2'])
+ r=await pedir('tirar_joia',{indice:0});assert.equal(r.heroi.gold,15500);assert.deepEqual(r.heroi.joias[M1].p,['joia-prisma-1']);assert.deepEqual(r.heroi.bag,['joia-fogo-2','joia-gelo-1','joia-fogo-2'])
  assert.equal(r.ficha.elementos.fire,undefined)
  await mudar(u,'glad',{gold:100});assert.equal((await pedir('tirar_joia',{indice:0})).erro,'sem_ouro')
  const livro=await b.sql(`select tipo,valor,detalhe from ${P}livro_razao where user_id=$1 and tipo in('encaixar','tirar_joia') order by id`,[u.id])
- assert.deepEqual(livro.map(l=>[l.tipo,Number(l.valor),l.detalhe.joia,l.detalhe.marca]),[['encaixar',-2000,'joia-fogo-2',M1],['encaixar',-500,'joia-critico-1',M1],['tirar_joia',-3000,'joia-fogo-2',M1]])
+ assert.deepEqual(livro.map(l=>[l.tipo,Number(l.valor),l.detalhe.joia,l.detalhe.marca]),[['encaixar',-1200,'joia-fogo-2',M1],['encaixar',-300,'joia-prisma-1',M1],['tirar_joia',-3000,'joia-fogo-2',M1]])
  // peça sem encaixes, longe da vila
  await mudar(u,'glad',{gold:20000});assert.equal((await u.jogo('encaixar',{slot:'weapon',item:'espada-da-vigilia',marca:M2,joia:'joia-fogo-2'})).erro,'mudou')
  await ir(u,alvo('w_rat'));assert.equal((await pedir('encaixar',{joia:'joia-fogo-2'})).erro,'longe_da_vila')
@@ -846,30 +889,34 @@ caso('jóias: peça com jóia não vende nem vai fora; espólio não leva jóias
  r=await c.jogo('mercado_comprar',{id:o[0]});assert.deepEqual(r.heroi.bag,['espada-da-vigilia']);assert.equal(r.heroi.starKeys.bag['0'],M2);assert.deepEqual(r.heroi.joias[M2],{s:1,p:['joia-fogo-1']})
  assert.deepEqual(r.detalhe.joias,{s:1,p:['joia-fogo-1']})
 })
-caso('jóias: Poder Físico só no golpe físico; impacto, velocidade e resistências na ficha',async()=>{
+caso('jóias: Poder Físico só no golpe físico; a mesma cor bate na arma e protege na armadura, e três dela rendem 25% a mais',async()=>{
  const f=o=>JSON.stringify({atk:100,poder:1,kind:'slash',elementos:{},bonus:{},...o})
  const forca=async o=>Number((await b.sql(`select ${P}forca($1::jsonb,c) v from ${P}cat_criaturas c where id='w_rat'`,[f(o)]))[0].v)
  assert.equal((await forca({fisico:5})/await forca({})).toFixed(4),'1.0500');assert.equal((await forca({kind:'fire',fisico:5})/await forca({kind:'fire'})).toFixed(4),'1.0000')
- const c={equipment:{weapon:'espada-da-vigilia',helmet:'x'},starKeys:{equipment:{weapon:M1,helmet:M2}},joias:{[M1]:{s:3,p:['joia-impacto-3','joia-velocidade-2','joia-roubo-1']},[M2]:{s:2,p:['joia-res-fisica-2','joia-res-fisica-1']}}}
- const g=(await b.sql(`select ${P}com_joias('{"poder":1,"crit":3,"ritmo":1,"elementos":{}}',$1::jsonb) g`,[JSON.stringify(c)]))[0].g
- assert.equal(Number(g.poder),1.05);assert.equal(Number(g.ritmo).toFixed(4),(1/1.03).toFixed(4));assert.equal(Number(g.roubo),1);assert.equal(Number(g.resist.physical),5.5);assert.equal(Number(g.crit),3)
+ const com=async(arma,elmo)=>{const c={equipment:{weapon:'espada-da-vigilia',helmet:'x'},starKeys:{equipment:{weapon:M1,helmet:M2}},joias:{[M1]:{s:3,p:arma},[M2]:{s:3,p:elmo}}}
+  return (await b.sql(`select ${P}com_joias('{"poder":1,"crit":3,"ritmo":1,"elementos":{}}',$1::jsonb) g`,[JSON.stringify(c)]))[0].g}
+ let g=await com(['joia-gelo-3','joia-prisma-2'],['joia-fogo-2','joia-fisico-1'])
+ assert.equal(Number(g.elementos.ice),5);assert.equal(Number(g.ritmo).toFixed(4),(1/1.03).toFixed(4));assert.equal(Number(g.resist.fire),3.5);assert.equal(Number(g.resist.physical),2);assert.equal(Number(g.crit),3);assert.equal(g.elementos.fire,undefined)
+ // ressonância: três jóias da mesma cor, em qualquer lugar, valem 25% a mais
+ g=await com(['joia-fogo-1','joia-fogo-2'],['joia-fogo-3']);assert.equal(Number(g.elementos.fire),6.88);assert.equal(Number(g.resist.fire),5*1.25)
+ g=await com(['joia-fogo-1'],['joia-fogo-3']);assert.equal(Number(g.elementos.fire),2);assert.equal(Number(g.resist.fire),5)
 })
 caso('jóias: fusão no Ferreiro junta 4 iguais no tamanho seguinte até a Perfeita (+7%) e fica no livro-razão',async()=>{
- const u=await entrar('glad',{gold:100,bag:[...Array(5).fill('joia-fogo-1'),...Array(3).fill('joia-gelo-1'),'joia-fogo-2',...Array(4).fill('joia-roubo-3'),...Array(4).fill('joia-sagrado-4')]})
+ const u=await entrar('glad',{gold:100,bag:[...Array(5).fill('joia-fogo-1'),...Array(3).fill('joia-gelo-1'),'joia-fogo-2',...Array(4).fill('joia-prisma-3'),...Array(4).fill('joia-sagrado-4')]})
  assert.equal((await u.jogo('fundir_joia',{joia:'joia-gelo-1'})).erro,'poucas_joias')
  assert.equal((await u.jogo('fundir_joia',{joia:'joia-sagrado-4'})).erro,'joia_maxima')
  assert.equal((await u.jogo('fundir_joia',{joia:'joia-nada-1'})).erro,'joia_invalida')
  let r=await u.jogo('fundir_joia',{joia:'joia-fogo-1'});assert.equal(r.detalhe.nova,'joia-fogo-2')
  assert.deepEqual(r.heroi.bag.filter(v=>v.startsWith('joia-fogo')).sort(),['joia-fogo-1','joia-fogo-2','joia-fogo-2'])
  assert.equal((await u.jogo('fundir_joia',{joia:'joia-fogo-2'})).erro,'poucas_joias')
- // Crítico, Velocidade e Roubo de Vida chegam à Perfeita pela fusão
- r=await u.jogo('fundir_joia',{joia:'joia-roubo-3'});assert.equal(r.detalhe.nova,'joia-roubo-4');assert.equal(r.heroi.gold,100)
+ // a Prismática chega à Perfeita pela fusão
+ r=await u.jogo('fundir_joia',{joia:'joia-prisma-3'});assert.equal(r.detalhe.nova,'joia-prisma-4');assert.equal(r.heroi.gold,100)
  const livro=await b.sql(`select tipo,valor,detalhe from ${P}livro_razao where user_id=$1 and tipo='fundir_joia' order by id`,[u.id])
- assert.deepEqual(livro.map(l=>[Number(l.valor),l.detalhe.joia,l.detalhe.nova,l.detalhe.quantas]),[[0,'joia-fogo-1','joia-fogo-2',4],[0,'joia-roubo-3','joia-roubo-4',4]])
+ assert.deepEqual(livro.map(l=>[Number(l.valor),l.detalhe.joia,l.detalhe.nova,l.detalhe.quantas]),[[0,'joia-fogo-1','joia-fogo-2',4],[0,'joia-prisma-3','joia-prisma-4',4]])
  // a Perfeita vale 7% na ficha
- const c={equipment:{weapon:'espada-da-vigilia'},starKeys:{equipment:{weapon:M1}},joias:{[M1]:{s:2,p:['joia-sagrado-4','joia-roubo-4']}}}
+ const c={equipment:{weapon:'espada-da-vigilia'},starKeys:{equipment:{weapon:M1}},joias:{[M1]:{s:2,p:['joia-sagrado-4','joia-prisma-4']}}}
  const g=(await b.sql(`select ${P}com_joias('{"poder":1,"crit":0,"ritmo":1,"elementos":{}}',$1::jsonb) g`,[JSON.stringify(c)]))[0].g
- assert.equal(Number(g.elementos.holy),7);assert.equal(Number(g.roubo),7)
+ assert.equal(Number(g.elementos.holy),7);assert.equal(Number(g.ritmo).toFixed(4),(1/1.07).toFixed(4))
  // longe da vila, não funde
  await ir(u,alvo('w_rat'));assert.equal((await u.jogo('fundir_joia',{joia:'joia-fogo-1'})).erro,'longe_da_vila')
 })
