@@ -30,7 +30,8 @@ const FERA={
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
 const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...(TIPO[m.cfg.kind]||SOMBRA),boca:[12,24]}:{bate:'mb-talho'});
-const alvoDe=o=>({x:o.x,y:o.y-18}),unitario=(a,b)=>{const x=b.x-a.x,y=b.y-a.y,n=Math.hypot(x,y)||1;return {x:x/n,y:y/n}};
+// Quem leva: o herói desta tela ou o aliado (b.quem, golpe visto pelo canal ao vivo).
+const lugarDe=o=>({x:o.rx??o.x,y:o.ry??o.y}),alvoDe=o=>{const q=lugarDe(o);return {x:q.x,y:q.y-18}},unitario=(a,b)=>{const x=b.x-a.x,y=b.y-a.y,n=Math.hypot(x,y)||1;return {x:x/n,y:y/n}};
 // Cor do aviso no chão, igual à do efeito que vai cair ali.
 const TOM={'cai-fogo':'fire','cai-acido':'poison','cai-luz':'gold','cai-sombra':'dark',salva:'leaf'};
 // Golpe forte no ponto marcado: o efeito começa antes para o pico cair junto com o dano.
@@ -52,9 +53,9 @@ const mob={
  usa(m){const f=fera(m);return [f.tiro,f.raio&&'mb-raio',f.carga&&'ca-'+f.carga,f.bate,f.perto,f.area!=='salva'&&f.area,f.peso&&'mb-poeira',...(m.cfg.boss?CHEFES[chefe(m)]?.usa||[]:[])].filter(Boolean)},
  // b: o golpe em curso (arts.js). vento: segundos até sair. voo: segundos no ar; 0 no golpe de perto.
  comeca(m,b,vento,voo){
-  const f=fera(m),de=worldTime,s=lado(m),fim=de+vento+voo,firme=()=>!m.dead&&!(m.stun>worldTime),vivo=()=>firme()&&m.bite===b,ate=()=>firme()&&(m.bite===b||worldTime>=fim-.03);
+  const f=fera(m),de=worldTime,s=lado(m),q=b.quem||p,lq=lugarDe(q),fim=de+vento+voo,firme=()=>!m.dead&&!(m.stun>worldTime),vivo=()=>firme()&&m.bite===b,ate=()=>firme()&&(m.bite===b||worldTime>=fim-.03);
   // Encostado, quem solta o jato pelo próprio sprite não precisa do tiro: ele nasceria do outro lado do herói.
-  const colado=f.boca?.[0]>30&&Math.hypot(p.x-m.x,p.y-m.y)<f.boca[0]+16;
+  const colado=f.boca?.[0]>30&&Math.hypot(lq.x-m.x,lq.y-m.y)<f.boca[0]+16;
   b.arte={f,s,colado};
   if(b.big)Areas.avisa(RPCombat.casasEm(b.at,1.45),b.at,vento+voo,TOM[f.area]||'leaf',()=>firme()&&m.bite===b);
   if(!f.tiro&&!f.raio||colado&&!b.big)return;
@@ -62,7 +63,7 @@ const mob={
   const t=b.melee?.12:voo,sai=de+vento-(b.melee?.12:0);
   if(f.carga&&b.big)toca('ca-'+f.carga,s*f.boca[0],-f.boca[1],{follow:m,flip:s<0,delay:Math.max(0,sai-de-.32),se:vivo});
   if(b.big&&f.area!=='salva')return queda(f.area,b.at,s,fim-de,ate);
-  const mira=()=>b.big?b.at:alvoDe(p),lados=b.big?[-1,0,1]:[0];
+  const mira=()=>b.big?b.at:alvoDe(q),lados=b.big?[-1,0,1]:[0];
   for(const j of lados){
    let a=null;
    emit(f.tiro||'mb-raio',m.x,m.y,{delay:sai-de,life:t+(f.raio?.09:0),se:f.raio?ate:vivo,desenha(c,e,now){
@@ -76,11 +77,11 @@ const mob={
  },
  // Hora do dano. acertou: o herói levou o golpe.
  bate(m,b,acertou){
-  const f=b.arte?.f||fera(m),s=b.at&&Math.abs(p.x-m.x)<2?lado(m):Math.sign(p.x-m.x)||lado(m);
+  const q=b.quem||p,dx=lugarDe(q).x-m.x,f=b.arte?.f||fera(m),s=b.at&&Math.abs(dx)<2?lado(m):Math.sign(dx)||lado(m);
   if(b.big&&f.area!=='salva')return;
   if(b.big)return [-1,0,1].forEach(j=>{const d=unitario(m,b.at);marca(f.bate,b.at.x+d.y*j*18,b.at.y-10-d.x*j*18,s)});
   if(!acertou||b.laser)return;
-  marca(b.arte?.colado&&f.perto||f.bate,0,-(f.y||19),s,{follow:p});if(f.peso)toca('mb-poeira',0,3,{follow:p})
+  marca(b.arte?.colado&&f.perto||f.bate,0,-(f.y||19),s,{follow:q});if(f.peso)toca('mb-poeira',0,3,{follow:q})
  },
  fragil(){marca('bt-sombra',0,-20,1,{follow:p})},
  // Habilidades dos chefes e Ecos (efeitos-chefes.js): a carga e o que cai do céu começam no aviso; o resto, na hora do dano.

@@ -405,6 +405,7 @@ function npc(m,dt){
  const d=D(m,p),r=m.cfg.range,melee=r===1;
  if(m.stun>worldTime||m.dead||p.dead||m.passive){m.bite=null;return}
  const reach=bait(m)?1:Math.min(r,Tatica.MANTEM[m.id]||1);
+ if(m.bite?.visto)m.bite=null;// era o ataque contra um aliado, só para ver (ao-vivo.js)
  if(m.bite){
   const b=m.bite;
   if(worldTime<b.end){mover(m,d,reach);return}

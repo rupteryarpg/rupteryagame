@@ -201,7 +201,8 @@ const NOMES=Object.keys(EFEITOS),abre=l=>NOMES.filter(n=>l.some(q=>n===q||n.star
 function prepara(){
  if(typeof p==='undefined'||!p)return;
  const perto=new Set();for(const m of monsters)if(!m.passive&&m.cfg&&typeof mesmoTrecho==='function'&&m.cfg.zone===Frontier.huntAt?.(p)?.id)for(const n of mob.usa(m))perto.add(n);
- Folhas.pede([...abre(USA[p.id]||[]),...perto,...abre(['alerta','atordoado','chegada','pocao','nivel'])])
+ // Também as classes de quem está perto: sem isso a primeira magia do aliado saía cortada, com a folha ainda sendo montada.
+ Folhas.pede([...abre(USA[p.id]||[]),...(window.RPWorld?.classesPerto?.()||[]).flatMap(c=>abre(USA[c]||[])),...perto,...abre(['alerta','atordoado','chegada','pocao','nivel'])])
 }
 // Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/habilidades.cjs), desenhada em 2× para ficar nítida.
 const folhaIcones=new Image();folhaIcones.src=ICONES.src;

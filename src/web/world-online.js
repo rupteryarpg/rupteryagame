@@ -12,7 +12,10 @@ function track(v,old){
  const t=v.t??(skew===Infinity?performance.now():serverNow()),o=old||{id:v.id,rx:v.x,ry:v.y,trail:[],cues:[],delay:260,head:null,frame:0,animUntil:0,walking:false};
  const last=o.trail.at(-1),pose={t,x:v.x,y:v.y,moving:!!v.moving,dir:v.dir,flip:!!v.flip};
  if(last&&(Math.hypot(v.x-last.x,v.y-last.y)>240||last.t<t-4000||o.hp<=0&&v.hp>0)){o.trail=[];o.head=null}
- if(!o.trail.length)o.trail.push(pose);
+ // Aliado no canal ao vivo (ao-vivo.js): os passos dele já estão na trilha. A consulta só corrige se ele parou em outro lugar.
+ const vivo=o.vivo>performance.now()-10000;if(!vivo)o.aoVivo=false;
+ if(vivo&&o.trail.length&&(t<last.t+300||Math.hypot(v.x-last.x,v.y-last.y)<40)){}
+ else if(!o.trail.length)o.trail.push(pose);
  else if(t>last.t+1){
   // Atraso necessário: quanto a trilha anterior já estava velha quando esta posição chegou.
   const need=clamp(serverNow()-last.t+25,150,900);
@@ -29,12 +32,17 @@ function glide(o,now){
  else o.head+=dt*1000*clamp(1+(aim-o.head)/450,.75,1.3);
  const r=o.trail;while(r.length>2&&r[1].t<=o.head)r.shift();
  const a=r[0],b=r[1]||a,k=b===a?1:clamp((o.head-a.t)/(b.t-a.t),0,1),near=k<.5?a:b;
- o.rx=a.x+(b.x-a.x)*k;o.ry=a.y+(b.y-a.y)*k;
+ // Correção de rota sem salto: fora do ritmo, o corpo alcança o ponto certo correndo, em vez de pular até ele.
+ // Aliado ao vivo no fim do último passo conhecido, sem aviso de que parou: a rede engasgou. Ele segue no mesmo rumo por até um quarto de segundo.
+ const u=r.at(-1),segue=o.aoVivo&&!u.parou&&u.vx!=null&&o.head>u.t?Math.min(250,o.head-u.t):0;
+ const px=segue?u.x+u.vx*segue:a.x+(b.x-a.x)*k,py=segue?u.y+u.vy*segue:a.y+(b.y-a.y)*k,ex=px-o.rx,ey=py-o.ry,falta=Math.hypot(ex,ey),anda=Math.max(230,falta*9)*dt+.5;
+ if(falta>anda&&falta<160){o.rx+=ex/falta*anda;o.ry+=ey/falta*anda}else{o.rx=px;o.ry=py}
  const speed=b===a||k>=1?0:Math.hypot(b.x-a.x,b.y-a.y)/Math.max(.05,(b.t-a.t)/1000);
- if(speed>12)o.still=now;
+ if(speed>12||segue&&segue<250&&(u.vx||u.vy))o.still=now;
  o.walking=now-(o.still??-1e9)<90;o.dir=near.dir;o.flip=near.flip;
  // O golpe toca no máximo .18 s depois de acontecer, mesmo com a posição ainda atrasada: assim ele cai junto com o dano.
- while(o.cues.length&&o.cues[0].t<=Math.max(o.head+40,serverNow()-180))cue(o,o.cues.shift(),now)
+ // Atrasado demais (a aba voltou do fundo): não toca tudo de uma vez.
+ while(o.cues.length&&o.cues[0].t<=Math.max(o.head+(o.aoVivo?8:40),serverNow()-180)){const c=o.cues.shift();if(c.t<serverNow()-2500)continue;c.fn?c.fn():cue(o,c,now)}
 }
 // Golpe ou magia do outro jogador, no lugar e na hora em que ele aparece na tela.
 function cue(o,c,now){
@@ -80,12 +88,12 @@ function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id(
  $id('rp-score').textContent='Vida PvP '+(self?.hp??100)+'% · K/D '+(self?.kills??0)+'/'+(self?.deaths??0);
 const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values()){const b=document.createElement('button');b.textContent=v.nick+' · Nv. '+v.level+' · '+(v.pvp?'PvP':'PvE')+' · '+v.hp+'%';b.className=v.id===chosen?'active':'';b.onclick=()=>{chosen=v.id;display()};list.append(b)}if(!peers.size)list.textContent='Nenhum jogador próximo.';$id('rp-hit').disabled=!canHit(chosen);refreshPartyControls();}
 let imuneVista=0; // cada imunidade que o servidor dá vale uma vez aqui: quem bateu não volta a ficar imune por uma resposta atrasada
-function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id,o=track(v,old);if(fresh){o.cues.push({t:o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}peers=next;if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
+function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id,o=track(v,old);if(fresh){if(!Vivo.jaVi(o,v.gesture.id))o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gestos=[];
 // Golpes à espera de ir para o servidor. Cada um fica até o servidor confirmar que recebeu (e mais .3 s, para quem
 // consulta logo depois ainda ver) ou até 2,5 s. Antes era uma vaga só, de .5 s: com a rede lenta, golpes sumiam.
-function gesto(g){gestos.push({...g,until:Date.now()+(g.k==='f'?600:2500)});if(gestos.length>3)gestos.shift()}
+function gesto(g){Vivo.golpe(g);gestos.push({...g,until:Date.now()+(g.k==='f'?600:2500)});if(gestos.length>3)gestos.shift()}
 function proximoGesto(){const t=Date.now();while(gestos.length&&(t>gestos[0].until||gestos[0].ok&&t-gestos[0].ok>300))gestos.shift();return gestos[0]||null}
 // pending: golpes por criatura [índice, geração, força]. usos: ataques e habilidades [tecla, instante].
 let pending=[],usos=[],ecoHits=[],inFlight=null,lookup=new Map(),lastUpdate=0,rev=-1;
@@ -546,7 +554,9 @@ let partyAt=0;
 // Monstro da caçada: o número dele (igual em todas as telas). Monstro de teste do menu Dev (número negativo, de cada tela):
 // 500000 + o número dele, se é meu; 700000 + o número no jogo do dono, se é a cópia do de outro (veja monstroDoGolpe).
 function alvoGolpe(){
- const u=p?.alvoGolpe,t=u&&u.ate>worldTime?u.m:typeof target!=='undefined'?target:null;
+ const u=p?.alvoGolpe;return numeroDoMonstro(u&&u.ate>worldTime?u.m:typeof target!=='undefined'?target:null)
+}
+function numeroDoMonstro(t){
  if(!t||!Number.isInteger(t.index))return undefined;
  if(t.index>=0)return t.index<500000?t.index:undefined;
  const n=Math.abs(t.devDono?t.devU:t.index);return Number.isInteger(n)&&n<200000?(t.devDono?700000:500000)+n:undefined
@@ -557,6 +567,7 @@ function monstroDoGolpe(o,alvo){
  if(alvo<700000){const u=-(alvo-500000);return monsters.find(x=>x.devDono===o.id&&x.devU===u)||null}
  const u=-(alvo-700000);return monsters.find(x=>!x.devDono&&x.cfg?.dev&&x.index===u)||monsters.find(x=>x.devU===u&&x.devDono!==o.id)||null
 }
+// @include ao-vivo.js
 function myTarget(){try{return target&&!target.dead&&!target.cfg?.room&&Number.isInteger(target.index)?target.index:null}catch{return null}}
 setInterval(()=>{if(online){if(partyState?.party_id||Date.now()-partyAt>=2500){partyAt=Date.now();partyRequest('status',{alvo:myTarget(),...(window.RPDev?{dev:RPDev.lista(),golpes:RPDev.golpes()}:{})})}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
 
@@ -573,7 +584,7 @@ function peerActors(){
 }
 function drawPeer({v,now}){
  const casting=v.attacking||v.animUntil>now;
- const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting?(v.class_id==='arch'&&v.animUntil>now&&{f:'alto'}[v.gesto]||'attack'):null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:.45};
+ const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting?(v.class_id==='arch'&&v.animUntil>now&&{f:'alto'}[v.gesto]||'attack'):v.dorAte>now?'hurt':null,actionStart:worldTime-(v.animUntil>now?.44-(v.animUntil-now)/1000:v.dorAte>now&&!casting?.24-(v.dorAte-now)/1000:.17),actionEnd:worldTime+.1,actionDur:!casting&&v.dorAte>now?.24:.45};
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
  if(v.mira&&v.mira.ate>now&&!o.dead)face(o,v.mira.x-o.x,v.mira.y-o.y);
  RPFull.remote(o,v);window.RPClerig?.pose(o,v);
@@ -672,7 +683,7 @@ function worldState(r){
   m.hp=hp;m.wHp=hp;
   if(x!=null&&!mine&&!m.dead){
    m.wReplica=performance.now()+900;
-   m.wind=m.bite=null;m.pendingHit=0;m.aggro=false;m.returning=false;
+   if(!m.wind?.visto)m.wind=null;if(!m.bite?.visto)m.bite=null;m.pendingHit=0;m.aggro=false;m.returning=false;
    const gx=Math.floor(x/32),gy=Math.floor(y/32),d=Math.hypot(m.x-x,m.y-y);
    if(d>125)place(m,gx,gy);
    // Alvo repetido mantém o passo em curso. A duração acompanha o ritmo em que as posições mudam de verdade.
@@ -680,6 +691,8 @@ function worldState(r){
     const at=performance.now(),gap=clamp((at-(m.wMovedAt||at-260))/1000,.15,.6);m.wMovedAt=at;m.wGap=(m.wGap||gap)*.6+gap*.4;
     m.gx=gx;m.gy=gy;m.step={fx:m.x,fy:m.y,fgx:gx,fgy:gy,tx:x,ty:y,elapsed:0,duration:m.wGap*1.4}
    }
+   // Ataque que já veio pelo canal ao vivo: o corpo está no meio dele.
+   if(m.vistoAte>worldTime)continue;
    m.flip=!!flip;if(act&&act!=='hurt'&&(!m.action||worldTime>=m.actionEnd))window.RPSom?.combat?.remote(m,act);
    if(act&&(!m.action||worldTime>=m.actionEnd))action(m,act,.38)
   }else m.wReplica=0
@@ -688,6 +701,7 @@ function worldState(r){
 Object.assign(window.RPWorld,{
  // Ficha de um herói da conta (nível, ouro…), para o Lobby mostrar o nível em cada cartão.
  ficha:id=>profile?.characters?.[id]||null,
+ aoVivo:()=>Vivo.estado(),classesPerto:()=>[...new Set([...peers.values()].map(v=>v.class_id))],
  peerActors,drawPeer,doing,registerHit,mirror,room,
  updateMode,setMode,pvp:()=>!!self?.pvp,alvoPvp:()=>{const v=rivalPvp();return v?{id:alvoPvp,x:v.rx,y:v.ry,nick:v.nick}:null},risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,

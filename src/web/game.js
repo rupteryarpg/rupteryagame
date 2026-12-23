@@ -1133,6 +1133,7 @@ function think(m,dt){
  }
  if(!sameZone||p.dead)return;
  if(m.stun>worldTime){m.wind=m.bite=null;return}
+ if(m.wind?.visto)m.wind=null;// era a habilidade contra um aliado, só para ver (ao-vivo.js)
  if(m.cfg.boss){
    if(m.wind){
      if(worldTime>=m.wind.end){impact(m,m.wind);m.wind=null}

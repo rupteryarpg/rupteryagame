@@ -86,7 +86,7 @@ const Salas=(()=>{
      won(r)
    }else if(!result.mine&&result.pose){
      const [x,y,flip,act]=result.pose
-     m.wReplica=performance.now()+650;m.wind=m.bite=null;m.flip=flip
+     m.wReplica=performance.now()+650;if(!m.wind?.visto)m.wind=null;if(!m.bite?.visto)m.bite=null;if(!(m.vistoAte>worldTime))m.flip=flip
      const gx=Math.floor(x/32),gy=Math.floor(y/32)+r.z.base
      if(walkable(gx,gy)){
        const far=Math.hypot(x-m.x,y+y0-m.y)>120
@@ -95,7 +95,7 @@ const Salas=(()=>{
          m.gx=gx;m.gy=gy;m.step={fx:m.x,fy:m.y,fgx:gx,fgy:gy,tx:x,ty:y+y0,elapsed:0,duration:.19}
        }
      }
-     if(act&&worldTime>=m.actionEnd)action(m,act,.42)
+     if(act&&worldTime>=m.actionEnd&&!(m.vistoAte>worldTime))action(m,act,.42)
    }else m.wReplica=0
    return {players:result.players.map(v=>({...v,y:v.y+y0}))}
  }

@@ -274,6 +274,13 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Habilidade sem monstro ao alcance sai na direção do alvo escolhido, não para onde o herói estava olhando (`castHabilidade` em arts.js).
 - Testado e descartado: fazer o atirador sem visão procurar casa de tiro. Melee passou a acertar menos.
 
+### Jogando em party: canal ao vivo
+- [ao-vivo.js](ao-vivo.js) (dentro de world-online.js): quem está na mesma party e perto recebe na hora, pelo Realtime do Supabase, cada passo, golpe, ataque e habilidade de monstro contra o aliado e o dano que ele levou. O nome do canal leva o código da party, que só os membros recebem. **É só imagem:** vida, dano, XP e posição que valem continuam vindo de `rp_jogo`, e a cura da Clériga continua saindo da consulta. Sem o canal, a tela volta sozinha a usar a consulta (cada ~120 ms).
+- Monstro: cada tela só simula os ataques contra o próprio herói. Quem cuida do monstro (`owner_id`) avisa os outros, e eles tocam o mesmo golpe com `m.bite`/`m.wind` marcados `visto:true, quem:aliado`. Esses nunca dão dano (`npc` em arts.js e `think` em game.js descartam). Os desenhos (`RPArte.mob`) miram `b.quem`/`h.quem`. Ataque ou habilidade nova de monstro que passe por `RPArte.mob.comeca/bate/aviso/estoura` já aparece para a party.
+- Movimento (`track`, `glide`): o passo chega com começo e fim, então a tela não espera o próximo. Se a rede engasga, o aliado segue no mesmo rumo por até 0,25 s e corrige sem saltar.
+- Cota: o plano gratuito do Supabase dá 2 milhões de mensagens por mês. Dois jogadores lutando sem parar gastam de 13 a 21 por segundo (cada envio conta para quem manda e para quem recebe), perto de 26 a 42 horas por mês. O espaço entre envios cresce com o tamanho da party (`escoa`).
+- Testes: `node servidor/teste/duo.cjs 30` mede o que um vê do outro (HUNT, CLASSES e SEM_CANAL=1 para comparar); `node servidor/teste/aliado.cjs` confere os seis chefes nas duas telas.
+
 ### Jogando em party: golpe com alvo e monstros de teste
 - Cada golpe enviado ao servidor leva o monstro atacado (`gesture.alvo`, índice do spawn) e, no Anão, a direção (`dx`, `dy`). Quem vê o aliado
   vira o personagem para o monstro e desenha o efeito nele (`cue` em world-online.js). Migração `servidor/party-dev-e-alvo.sql`.
