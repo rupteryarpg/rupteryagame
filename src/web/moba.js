@@ -156,8 +156,8 @@ function animate(t){
   glyph.addEventListener('pronto',paint,{once:true});paint();return;
  }
  lastPose=pose;
- // O cajado do Monge é mais largo que as demais armas.
- const g=stageCtx,z=(c.id==='monk'?78:88)/a.height,x=stage.width/2,y=Math.round(stage.height*.61);
+ // Todos na proporção do jogo: do tamanho do Monge, e o Anão mais baixo. 1.765 é o que cabe com o cajado do Monge.
+ const g=stageCtx,z=a.scale*1.765,x=stage.width/2,y=Math.round(stage.height*.61);
  g.clearRect(0,0,stage.width,stage.height);
  g.save();g.translate(x,y);
  g.fillStyle='#200f2885';g.beginPath();g.ellipse(0,0,37,7,0,0,Math.PI*2);g.fill();

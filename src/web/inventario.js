@@ -60,7 +60,7 @@ function animarHeroi(){
   return
  }
  const [x,y,w,h]=limites(im,info.w,an.h,an.n)
- canvas.width=w;canvas.height=h;canvas.style.width=w*3+'px'
+ canvas.width=w;canvas.height=h;canvas.style.width=Math.round(w*3*info.scale/RAW.monk.scale)+'px'
  const g=canvas.getContext('2d');g.imageSmoothingEnabled=false
  if(info.mirror??drawnFacingLeft.has(id)){g.translate(w,0);g.scale(-1,1)}
  g.drawImage(im,f*info.w+x,y,w,h,0,0,w,h)
