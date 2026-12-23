@@ -144,10 +144,10 @@ const server=http.createServer((q,r)=>{
     return [gemas.length,casas.size,linhas.size,tamanhos.sort()]
    }finally{root.remove()}
   })
-  assert.deepEqual(report,[64,64,64,['1024x1536','1024x512','256x256']])
+  assert.deepEqual(report,[36,36,36,['1024x1536','1024x512','256x256']]) // nove cores em quatro tamanhos
  }
  await p.emulateMedia({reducedMotion:'no-preference'})
- console.log('OK 64 gemas, 64 reflexos e movimento reduzido')
+ console.log('OK 36 gemas, 36 reflexos e movimento reduzido')
  assert.deepEqual(await state(),[false,true,false,false,false])
  assert.equal(await p.locator('#rp-login').count(),1)
  await p.keyboard.press('F2');await p.keyboard.press('q')
@@ -432,16 +432,16 @@ const server=http.createServer((q,r)=>{
    return [todos.filter(i=>i.joia).length,comum.hasAttribute('data-vivo'),linha(marcada)===linha(Armory.icon(arma))]
   }finally{temp.remove()}
  })
- assert.deepEqual(vivos,[64,false,true])
+ assert.deepEqual(vivos,[36,false,true])
  await p.emulateMedia({reducedMotion:'reduce'})
  await wait('html[data-rp-animar=nao]')
  assert.equal(await p.evaluate(()=>{
-  const a=Armory.icon(Armory.book.get('joia-roubo-4'));document.body.append(a)
+  const a=Armory.icon(Armory.book.get('joia-prisma-4'));document.body.append(a)
   const nome=getComputedStyle(a,'::after').animationName;a.remove();return nome
  }),'none')
  await p.emulateMedia({reducedMotion:'no-preference'})
  await wait('html[data-rp-animar=sim]')
- console.log('OK efeitos de equipamento, Ecos, 64 joias e movimento reduzido')
+ console.log('OK efeitos de equipamento, Ecos, 36 jóias e movimento reduzido')
  // Um nome de animação correto não basta. Confira os quadros, a repetição e o controle no jogo.
  const efeito=sel=>p.locator(sel).first().evaluate(i=>getComputedStyle(i,'::after').animationName)
  const comum='#kt-cargo .kt-icon'
