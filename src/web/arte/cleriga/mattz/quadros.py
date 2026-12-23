@@ -24,9 +24,12 @@ def vestido(xl,xr,yl,yr,meio=0.,top=57,dx=0):
             if c:r[(x,y)]=c
     return r
 # ---------- cabelo: a mecha comprida ondula em colunas inteiras, então nunca abre buraco ----------
-def cabelo(amp,fase,sobe=0.,cab=(0,0),tor=(0,0),estica=0.):
+def cabelo(amp,fase,sobe=0.,cab=(0,0),tor=(0,0),estica=0.,rabo=None):
+    """rabo = descida da ponta (meio, ponta), para a mecha chegar um pouco depois da cabeça em vez de ondular sozinha"""
     r={}
     for (x,y),c in CABELO.items():
+        if rabo:
+            r[(x+cab[0],y+(cab[1] if x>=38 else rabo[0] if x>=32 else rabo[1]))]=c;continue
         k=max(0,(42-x)/14);dy=-sobe*k**1.3+amp*k*(math.sin(fase+2.2*k)-(math.sin(2.2*k) if amp and sobe==0 else 0));r[(x+cab[0]-round(estica*k),y+round(dy)+cab[1])]=c
     if estica:
         for (x,y) in list(r):
@@ -54,9 +57,13 @@ PERTO={ # antebraço e mão da frente
 'f2':(L((54,40,"66662"),(55,40,"6666244"),(56,41,"2666241"),(57,43,"B7741")),L((54,47,"AC"),(55,47,"ACH"),(56,48,"ACI"),(57,48,"AH"))),
 'peito':(L((54,38,"26667"),(55,38,"6666624"),(56,38,"26666241"),(57,39,"BB7741"),(58,41,"EE")),L((53,46,"AC"),(54,45,"AAAC"),(55,45,"ACCH"),(56,46,"EEE"))),
 'chao':(L((54,38,"2667"),(55,38,"667"),(56,38,"667"),(57,37,"4441")),L((58,37,"ACH"),(59,37,"ACCH")))}
-def Q(cab=(0,0),tor=(0,0),aur=None,bp='solto',mp=None,mao=(55,53),cet=((55,47),(55,66)),luz=False,saia=None,top=57,qx=0,meio=0.,perto=None,longe=None,cabelo_=(0,0.,0.,0.),olho=False,branco=False,aurluz=False,semcetro=False,atras=False,pes=(0,0)):
-    d=dict(locals());d['aur']=cab if aur is None else aur;d['mp']=mp or tor;return d
+def Q(cab=(0,0),tor=(0,0),aur=None,bp='solto',mp=None,mao=(55,53),cet=((55,47),(55,66)),luz=False,saia=None,top=57,qx=0,meio=0.,perto=None,longe=None,cabelo_=(0,0.,0.,0.),olho=False,branco=False,aurluz=False,semcetro=False,atras=False,pes=(0,0),rig=False,incl=0,rabo=None,gcab=0):
+    """rig = corpo de cima inteiro desce junto (cetro, mão e braço do desenho, sem redesenhar); incl = quanto o ombro passa da cintura; gcab = graus que a cabeça pende"""
+    if rig:mao=(55+tor[0],53+tor[1]);cet=((55+tor[0],47+tor[1]),(55+tor[0],66+tor[1]))
+    d=dict(locals());d['aur']=cab if aur is None else aur;d['mp']=mp or (tor[0]+incl,tor[1]);return d
 Z=dict(aureola=0,cabelo=1,ombro_longe=3,antebraco_longe=3.5,coxa_longe=4,bota_longe=5,coxa_perto=6,bota_perto=7,saia=8,torso=9,cabeca=10,olho_perto=11,olho_longe=12,cetro=13,mao_longe=14,antebraco_perto=15,mao_perto=16,ombro_perto=17)
+def tomba(p,t,k):
+    return {(x+t[0]+round(k*(56-y)/7),y+t[1]):c for (x,y),c in p.items()}
 _perna=perna
 def perna(pose,lado):
     """ela é mais baixa que o Arqueiro: o pé que passa fica 1 px mais atrás, para não dar pulo"""
@@ -64,7 +71,7 @@ def perna(pose,lado):
 def pecas(q):
     o={};A=lambda p,g:anda(p,*(q[g] if isinstance(g,str) else g));luz=q['aurluz']
     if q['aur'] is not False:o['aureola']={k:({'8':'4','4':'5','5':'G'}.get(c,c) if luz else c) for k,c in A(AUREOLA,'aur').items()}
-    o['cabelo']={**A(FUNDO,'tor'),**cabelo(q['cabelo_'][0],q['cabelo_'][1],q['cabelo_'][2],q['cab'] if q['cab'][1]<=q['tor'][1] else (q['cab'][0],q['cab'][1]),q['tor'],q['cabelo_'][3])}
+    o['cabelo']={**tomba(FUNDO,q['tor'],q['incl']),**cabelo(q['cabelo_'][0],q['cabelo_'][1],q['cabelo_'][2],q['cab'],q['tor'],q['cabelo_'][3],q['rabo'])}
     if q['perto']:
         o['coxa_perto'],o['bota_perto']=perna(q['perto'],'perto');o['coxa_longe'],o['bota_longe']=perna(q['longe'],'longe')
     else:o['bota_perto'],o['bota_longe']=anda(SAPATO_P,q['pes'][0]),anda(SAPATO_L,q['pes'][1])
@@ -72,15 +79,17 @@ def pecas(q):
     if q['perto']:                                                    # perna que sairia pelo lado do vestido fica por baixo do pano
         barra=max(y for _,y in o['saia'])
         for n in('coxa_perto','coxa_longe','bota_perto','bota_longe'):o[n]={k:c for k,c in o[n].items() if k[1]>=barra-(5 if q['longe']=='erguida' else 1)}
-    o['torso'],o['cabeca']=A(TORSO,'tor'),A(CABECA,'cab')
+    o['torso'],o['cabeca']=tomba(TORSO,q['tor'],q['incl']),A(CABECA,'cab')
     f=q['olho'];o['olho_perto'],o['olho_longe']=A(FECHA_P if f else OLHO_P,'cab'),A(FECHA_L if f else OLHO_L,'cab')
-    h=q['mao'];parada=h==(55,53)
+    if q['gcab']:                                                     # cabeça pendida: rosto e olhos giram juntos em torno do pescoço
+        t=gira({**CABECA,**(FECHA_P if f else OLHO_P),**(FECHA_L if f else OLHO_L)},q['gcab'],48,49);o['cabeca']=anda(t,*q['cab']);del o['olho_perto'],o['olho_longe']
+    h=q['mao'];parada=h==(55,53) or q['rig']
     if not q['semcetro']:
-        (a,b),(c,d)=q['cet'];o['cetro']=dict(CETRO) if ((a,b),(c,d))==((55,47),(55,66)) and not q['luz'] else cetro(a,b,c,d,q['luz'])
-    o['ombro_longe']=A(OMBRO_L,'tor')
-    o['antebraco_longe']=dict(ANTE_L) if parada else manga(*h,*q['tor'])
+        (a,b),(c,d)=q['cet'];o['cetro']=anda(CETRO,*q['tor']) if q['rig'] and not q['luz'] else dict(CETRO) if ((a,b),(c,d))==((55,47),(55,66)) and not q['luz'] else cetro(a,b,c,d,q['luz'])
+    s_=(q['tor'][0]+q['incl'],q['tor'][1]);o['ombro_longe']=anda(OMBRO_L,*s_)
+    o['antebraco_longe']=anda(ANTE_L,*(q['tor'] if q['rig'] else (0,0))) if parada else manga(*h,*s_)
     o['mao_longe']=anda(MAO_L,h[0]-55,h[1]-53)
-    a,m=PERTO[q['bp']];o['antebraco_perto'],o['mao_perto']=A(a,'mp'),A(m,'mp');o['ombro_perto']=A(OMBRO_P,'tor')
+    a,m=PERTO[q['bp']];o['antebraco_perto'],o['mao_perto']=A(a,'mp'),A(m,'mp');o['ombro_perto']=anda(OMBRO_P,*s_)
     return sorted([(n,3.2 if n=='cetro' and q['atras'] else Z[n],{k:c for k,c in p.items() if 0<=k[1]<=CHAO and 0<=k[0]<W}) for n,p in o.items() if p],key=lambda t:t[1])
 def junta(q):
     r={}

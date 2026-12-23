@@ -63,6 +63,8 @@ PERNA={
 'joelho_longe':[(66,46,"1112223"),(67,46,"111222223"),(68,46,"111222223"),(68,57,"LLm"),(69,46,"1112222223"),(69,57,"LLlm")]}
 PERNA['parado_perto']=[(59,42,"11223"),(60,42,"11223"),(61,42,"11223"),(62,42,"1123"),(63,42,"1123"),(64,41,"LLlm"),(65,41,"LLlm"),(66,41,"Llm"),(67,41,"Llm"),(68,40,"LLlm"),(69,39,"LLLlm")]
 PERNA['parado_longe']=[(59,46,"11223"),(60,47,"11223"),(61,48,"1123"),(62,49,"1123"),(63,49,"1123"),(64,50,"LLlm"),(65,50,"LLlm"),(66,50,"Llm"),(67,50,"Llm"),(68,50,"LLlm"),(69,50,"LLLlm")]
+PERNA['bote_perto']=[(64,38,"LLlm"),(65,37,"LLlm"),(66,35,"LLLlm"),(67,34,"LLlm"),(68,33,"LLLlm"),(69,33,"LLLLlm")]
+PERNA['bote_longe']=[(64,53,"LLLlm"),(65,54,"LLlm"),(66,55,"LLlm"),(67,55,"LLlm"),(68,55,"LLlm"),(69,55,"LLLLlm")]
 TOM={'perto':{'1':'D','2':'D','3':'K','L':'I','l':'I','m':'D'},'longe':{'1':'K','2':'K','3':'K','L':'D','l':'K','m':'K'}}
 def perna(pose,lado):
     px=L(*PERNA[pose]);T=TOM[lado];return {k:T[c] for k,c in px.items() if c.isdigit()},{k:T[c] for k,c in px.items() if not c.isdigit()}
