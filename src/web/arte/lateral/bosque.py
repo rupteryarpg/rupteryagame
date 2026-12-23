@@ -113,7 +113,7 @@ def passagem(c,lado,g,mo,p_placa,p_musgo,flor):
     g.poe(mo,X(1958),8,pf);g.poe(pl,X(2010),9);c.sombra(pl,X(2010),9);g.poe(mo,X(2062),7,pf);g.poe(flor,X(1984),11,raiz(flor,2,3,4,1));g.poe(flor,X(2036),12,raiz(flor,2,3,4,1))
     b=mo[:22];g.poe(b,X(1990),176,raiz(b,1.2,2,7,.95,.1));g.poe(flor,X(2018),177,raiz(flor,2,3,4,1));g.poe(b,X(2098),177,raiz(b,1.2,2,7,.95,.1))
 def bosque1():
-    c=Palco('bosque1','8fc46a','101c1e');A='a9cf72';c.vaos=[330,1075,1700]
+    c=Palco('bosque1','8fc46a','101c1e');A='a9cf72';c.vaos=[336,1072,1712]
     c.camada('ceu',ceu(1024,300,'4f9a5e 63a95f 7db863 97c768 b2d674 cbe288 e2eda2 f2f6bf',5,.12,.6,1.1),.03,-292)
     t,m=fileira2(1024,300,11,A,.74,9,(6,11),topo=210);c.camada('longe',t,.10,-292);c.faixa('copa1',m,.10,-292,[172,262,1.4,2,14],64)
     c.camada('luz',raios(1024,250,3,'fbf8c0',7),.16,-250,0,.30,.55,5)
@@ -196,7 +196,7 @@ def orelhas(o,L,cor='0e3a50 14506a 1f86a0 45c4c8 a8f8e0'):
         h=int(w*.52);yy,xx=np.mgrid[0:h+3,0:w].astype(float);cx=(w-1)/2;m=((xx-cx)/(w/2))**2+((yy-h)/h)**2<=1.02;m&=yy<=h;a=vazio(w,h+3);t=.86-.34*(xx-cx)/(w/2)-.30*(yy/h);a[m]=tinta(t,p[1:],.15)[m];z=m&(yy>=h);a[z,:3]=p[4];z=(yy==h+1)&(np.abs(xx-cx)<w*.32);a[z,:3]=p[0];a[z,3]=255
         s=o[y+h:y+h+6,x-w//2+1:x+w//2];k=s[...,3]>0;s[k,:3]=(s[k,:3]*.55).astype(np.uint8);cola(o,contorna(a,'0a1c28'),x-w//2-1,y-1)
 def bosque2():
-    c=Palco('bosque2','1b4a58','0a141c');A='3f8a86';c.vaos=[335,985,1700]
+    c=Palco('bosque2','1b4a58','0a141c');A='3f8a86';c.vaos=[336,976,1712]
     c.camada('ceu',ceu(1024,300,'12283c 163648 1b4a58 226068 2f7a78 479688 6cb498 9ad0a8',15,.12,.6,1.1),.03,-292)
     t,m=fileira2(1024,300,111,A,.72,8,(6,12),P_TRONCO_S,P_AZUL,210);c.camada('longe',t,.10,-292);c.faixa('copa1',m,.10,-292,[172,262,1.4,2,14],64)
     c.camada('luz',raios(1024,250,13,'b6f0d0',6,-.5),.16,-250,0,.20,.6,6)
