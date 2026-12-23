@@ -651,3 +651,5 @@ html body #rp-casa[hidden]{display:none}
 html body #rp-casa:not(.espera):hover{filter:brightness(1.08)}
 html body.rp-touch #rp-casa{top:234px;right:8px;font-size:17px;min-width:118px}
 @media(orientation:landscape){html body.rp-touch #rp-casa{top:138px}}
+/* Celular em pé: o aviso ocupa a coluna à esquerda do botão, sem passar por cima dele. */
+@media(orientation:portrait){html body.rp-touch .arena-panel:has(#rp-casa:not([hidden])) #notice{top:234px!important;left:8px;right:134px;width:fit-content;margin:0 auto;transform:none}}
