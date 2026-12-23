@@ -156,7 +156,7 @@ O jogo usa pixel art 2D top-down, sem chibi. Cada piso tem **64 × 48 casas de 3
 
 Os layouts conservam os 233 índices de referência e o marcador do Ossuário. `syncMaps` exclui as 35 posições de chefes e mantém os índices dos 199 inimigos comuns. O editor pode acrescentar pisos e alterar grupos. [editor-realms.json](editor-realms.json) controla nomes, zonas, alturas, rotas e efeitos dos cinco reinos. O Z exibido ao jogador difere do índice numérico usado pela rede.
 
-### Visão lateral (dez/2026, em prévia)
+### Visão lateral (no ar desde 23/12/2026)
 
 - [lateral.js](lateral.js) (`Lateral`): cada andar é uma ou mais faixas de 5 linhas por até 64 colunas. O movimento continua por casas; mudam só a forma do mapa, a câmera (`camera`, `escala`) e o desenho (`desenha`). Para refazer um mapa, acrescente a chave em `ZONAS`, a cena e tire a chave de `FECHADAS` em [game.js](game.js).
 - Proporção: 1 px da arte = 1 px do jogo e o herói (40 px) é a régua. O chão fica em 60% da altura da tela.
@@ -172,11 +172,15 @@ Os layouts conservam os 233 índices de referência e o marcador do Ossuário. `
 - Arte da casa: [lateral-arte.js](lateral-arte.js). Criaturas de Vorgath: [sprites-inferno.js](sprites-inferno.js); o Diabrete Rubro é redesenhado por [arte/bichos/diabrete.py](arte/bichos/diabrete.py) (36 px, luz e asa que bate); o Demônio Pequeno e o Monstro de Sangue, por [arte/bichos/pequenos.py](arte/bichos/pequenos.py) (em `restored`, olymp.js).
 - Variantes com cor própria: [variantes-cor.js](variantes-cor.js) troca a paleta das criaturas que usam a mesma arte (as do Templo em mármore, as do Labirinto em bronze, harpias, grifos, centauro celeste, cripta). A troca é feita uma vez, quando a folha carrega (`Sprites.load`).
 - Régua de arte: [ferramentas/regua.py](ferramentas/regua.py) mede cenário, item, personagem, laço e o contraste do monstro com o chão contra as referências de [docs/regua.json](../../docs/regua.json). O passo a passo está em [docs/REGUA-DE-ARTE.md](../../docs/REGUA-DE-ARTE.md).
-- Mapas vistos de cima: fechados ao jogador (`FECHADAS`). `window.RP_MAPAS_ANTIGOS` reabre só para os testes de regras (`iniciar({antigos:true})`).
+- Doze caçadas, da mais fraca à mais forte (`guides` em [game.js](game.js), textos em `HUNTS_LIVRES`): Morvane 1–10, Esgoto 5–20, Bosque 10–20, Ruínas de Cnossos 15–35 (três trechos), Altheon 15–35, Átrio do Sol 30–50, Nerethis 35–60, Jardins do Éter 60–90, Campos das Harpias 90–110, Muralhas de Kharveth 90–130, Coroa da Aurora 110–130 e Vorgath 130–180 (três trechos). As sete que voltaram e o Trono de Hades são de 23/12/2026, em prévia.
+- Casa de Caça: um cartão por caçada com a miniatura do cenário ([ferramentas/miniaturas-hunts.cjs](ferramentas/miniaturas-hunts.cjs) gera [miniaturas.css](miniaturas.css)); o nível sai verde quando serve ao herói, âmbar quando é acima e apagado quando já passou.
+- Monstro de outro trecho não aparece na tela (`mesmoTrecho` em `render`): os trechos ficam a 12 linhas ou mais um do outro.
+- Outros mapas vistos de cima: fechados ao jogador (`FECHADAS`). `window.RP_MAPAS_ANTIGOS` reabre só para os testes de regras (`iniciar({antigos:true})`).
 - Sem portais por enquanto (pedido do dono): `passagens` liga os trechos quando o herói anda até o fim da faixa. A volta é o botão **IR PARA CASA** (`irParaCasa` em [game.js](game.js)), liberado 20 s depois do último ataque recebido (`p.atacadoEm`). O tempo é contado no navegador.
-- Servidor: [visao-lateral.sql](servidor/visao-lateral.sql) (chegada, portais, criaturas, espólio e vagas 10000 a 10035) e [desfazer-visao-lateral.sql](servidor/desfazer-visao-lateral.sql). Teste: [lateral.cjs](servidor/teste/lateral.cjs).
+- Servidor: [visao-lateral.sql](servidor/visao-lateral.sql) (chegada, portais, criaturas, espólio e vagas 10000 a 10035) e [desfazer-visao-lateral.sql](servidor/desfazer-visao-lateral.sql). Teste: [lateral.cjs](servidor/teste/lateral.cjs) (`MAPAS=templo,ceu` roda só esses).
+- Mapas que voltaram: [visao-lateral-mapas.sql](servidor/visao-lateral-mapas.sql) (chegadas, passagens, 288 vagas de 15400 a 16099 e de 10036 a 10099, nível do Esgoto e de Cnossos) e [desfazer-visao-lateral-mapas.sql](servidor/desfazer-visao-lateral-mapas.sql). Entra depois de `dungeon.sql`. As vagas do servidor seguem a ordem de `VAGAS` em [lateral.js](lateral.js): num mapa que já está no ar, monstro novo entra no fim da lista.
 
-### Dungeons (dez/2026, em prévia)
+### Dungeons (no ar desde 23/12/2026)
 
 - Regras em [dungeon.json](dungeon.json), a mesma cópia para o jogo e para o banco (`cat_config` chave `dungeons`): tempo da entrada, chance, duração, criaturas por andar, Premier, lugares dos monstros (`lugares`) e colunas onde a entrada pode abrir (`vaos`, trecho 1 e trecho 2).
 - Jogo: [dungeon.js](dungeon.js) (`RPDungeon`). Cria os andares 21 a 32 (`dg0` a `dg11`), vazios até alguém entrar; `povoa` põe as criaturas do tema; `desenha` mostra a entrada no cenário e o baú; `barra` fecha a descida com elite vivo; `servidor` lê o `dg` de cada sincronização; `marca` diz onde está a entrada (ou o baú) para o minimapa e o mapa grande; `janela` é a confirmação. Estilo em [dungeon.css](dungeon.css). Andares pares usam a cena espelhada (`espelho` em [lateral.js](lateral.js)).
