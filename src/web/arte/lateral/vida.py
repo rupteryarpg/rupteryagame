@@ -8,6 +8,7 @@
 #  ['f',img,f,y|None,perfil,pedaço,px/s,x]     perfil: [y preso,y solto,desvio em px,poses de cada lado,tufo em px (0 = peça dura)]
 #  ['q',f,rep,[[peça do 1º quadro,quadros,x,y,por segundo,atraso]]]     ['b',altura,período,fase,[desenhos],de lado,período]   ['a',nº da água]
 #  ['n',f,y,altura,cor,transparência,px/s,semente,malha=128,corte=.36,soma?]   malha < 128: manchas de sol ou de sombra no chão
+#  ['d',[[peça,x,y de cima,y de baixo,segundos,atraso 0 a 1,vaivém em px]]]     cai devagar e recomeça do alto
 #  ['l',[[x,y,raio,cor,achatamento?]]]         ['h',[[x,y do pé,tamanho,'v|a|c|m|g',raio da luz]]]
 #  ['v',[[x,y,altura,abertura,cor,bolas,px/s,raio]],f,rep]             ['z',[[peça,quadros,x,y,dx,dy,período,cor,raio]]]
 #  ['s','folha|vagalume|brasa|borboleta|poeira',quantas a cada 640 px,cores,y mais alto,y mais baixo]     ['g',[[x,y de onde cai,y onde bate]],cor]
