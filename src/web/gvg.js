@@ -107,7 +107,7 @@ const css=document.createElement('style');css.textContent=`
 #gv-hud .gv-placar{display:flex;align-items:center;gap:10px;padding:6px 14px;background:#101719e8;border:1px solid #a98b56;border-radius:4px}
 #gv-hud .gv-a{color:#8cc6ff}#gv-hud .gv-b{color:#ff9c8c}
 #gv-hud .gv-n{font:700 22px Georgia;min-width:32px;text-align:center}
-#gv-hud small{font:600 11px system-ui;color:#d7ccb0}
+#gv-hud small{font:600 12px system-ui;color:#f1e6c8;padding:2px 9px;background:#101719e8;border-radius:3px}
 #gv-hud .gv-barra{width:240px;height:8px;background:#22201b;border:1px solid #6c5a3a;position:relative}
 #gv-hud .gv-barra i{position:absolute;top:0;bottom:0;width:4px;background:#ffd56a;margin-left:-2px}
 #gv-hud .gv-vida{width:160px;height:7px;background:#1b1512;border:1px solid #6c5a3a}#gv-hud .gv-vida i{display:block;height:100%;background:#59d36b}

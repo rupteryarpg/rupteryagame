@@ -111,14 +111,16 @@ const Lateral=(()=>{
   naCena(c,f,x0,cx,vw,x=>LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,x,cy,vw,vh,worldTime));c.restore()}
  // Mapa grande (M): as faixas uma embaixo da outra, sem vazio entre elas. `quadro` dá o tamanho em px; `noQuadro` leva um ponto do mundo para lá
  // (de 0 a 1) e `doQuadro` devolve a casa tocada. `mini` pinta o cenário e devolve false enquanto falta arte de alguma faixa.
- const CEU=110,ALTO=280,VAO=28
- api.quadro=z=>{const F=de(z).faixas,f=F[0];return {w:f.cena==='casa'?(f.x1-f.x0+1)*T:2048,h:F.length*(ALTO+VAO)-VAO}}
- api.noQuadro=(z,o)=>{const q=api.quadro(z),f=api.faixa(z,o);return [(o.x-origem(f))/q.w,(de(z).faixas.indexOf(f)*(ALTO+VAO)+CEU+o.y-(z.base+f.y0)*T)/q.h]}
+ // Casa e arenas mostram só a parte com arte; as arenas, com quatro colunas de folga de cada lado do chão.
+ const CEU=110,ALTO=280,VAO=28,esq=f=>f.origem==null?origem(f):(f.x0-4)*T,larg=f=>f.cena==='casa'?(f.x1-f.x0+1)*T:f.origem==null?2048:(f.x1-f.x0+9)*T
+ api.quadro=z=>{const F=de(z).faixas,f=F[0];return {w:larg(f),h:F.length*(ALTO+VAO)-VAO}}
+ api.noQuadro=(z,o)=>{const q=api.quadro(z),f=api.faixa(z,o);return [(o.x-esq(f))/q.w,(de(z).faixas.indexOf(f)*(ALTO+VAO)+CEU+o.y-(z.base+f.y0)*T)/q.h]}
  api.doQuadro=(z,a,b)=>{const q=api.quadro(z),F=de(z).faixas,y=b*q.h,n=max(0,min(F.length-1,floor(y/(ALTO+VAO)))),f=F[n]
-  return [max(f.x0,min(f.x1,floor((a*q.w+origem(f))/T))),z.base+f.y0+max(0,min(LINHAS-1,floor((y-n*(ALTO+VAO)-CEU)/T)))]}
+  return [max(f.x0,min(f.x1,floor((a*q.w+esq(f))/T))),z.base+f.y0+max(0,min(LINHAS-1,floor((y-n*(ALTO+VAO)-CEU)/T)))]}
  api.mini=(c,z)=>{const q=api.quadro(z);let ok=true;c.fillStyle='#131116';c.fillRect(0,0,q.w,q.h)
   for(const [n,f] of de(z).faixas.entries()){c.save();c.translate(0,n*(ALTO+VAO)+CEU);c.beginPath();c.rect(0,-CEU,q.w,ALTO);c.clip()
    if(f.espelho){c.translate(2048,0);c.scale(-1,1)}
+   c.translate(origem(f)-esq(f),0)
    const tem=LateralCenas.mini(c,f.cena,0,0);ok=tem&&ok
    // A casa vai inteira, com a paisagem da janela e os moradores.
    if(tem&&f.cena==='casa'){LateralCenas.fundo(c,'casa',0,0,0,-CEU,q.w,ALTO,worldTime);c.translate(-origem(f),-(z.base+f.y0)*T);casa(c,z,f,origem(f),(z.base+f.y0)*T-CEU,q.w,ALTO,worldTime)}
