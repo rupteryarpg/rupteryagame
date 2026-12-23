@@ -117,7 +117,7 @@ def rodape_mar(w,h,seed,p):
     return o
 def frente_comum(c):
     c.camada('*rodape',rodape_mar(1700,48,61,pal('060918 0b1026 131b3a 1e2a52 30406e')),1.2,142,frente=True)
-    a=abobada(1410,58,71,pal('060918 0a1024 111a38 1a284e 263a68 3a5486'),3,8,42);H,W=a.shape[:2];m=a[...,3]>0;b=m&~np.roll(m,-6,0);b&=np.arange(H)[:,None]<H-1;z=b&(fbm(W,H,60,30,75,2,True)>.36);a[z]=tinta(.35+.4*ruido(W,H,9,3,77),pal('1c1012 3c220e 6a4416 98702a c09a48'),.2)[z];c.camada('*alto',a,1.15,topo=True,frente=True)
+    a=abobada(1410,58,71,pal('060918 0a1024 111a38 1a284e 263a68 3a5486'),3,8,42);H,W=a.shape[:2];m=a[...,3]>0;fim=np.where(m.any(0),H-1-m[::-1].argmax(0),-1);d=fim[None]-np.arange(H)[:,None];tem=nd.median_filter((fbm(W,H,70,200,75,2,True)>.40)&(ruido(W,H,13,200,79)>.10),(1,5));ouro=pal('1c1012 3c220e 6e4818 a4762e d8ac50 f8e09a');dn=(np.arange(W)%7)[None]<4;t=np.select([d==0,d==1,d==2,d==3,d==4,d==5],[0,2,3+dn*1,3,5,0],-1);z=m&tem&(t>=0)&(np.arange(H)[:,None]>3);a[z,:3]=ouro[t][z];c.camada('*alto',a,1.15,topo=True,frente=True)
     g=c.grupo(1.15,1410,True,1);r=random.Random(73);K=[corrente(h,pal('120c10 3c220e 7a521c b48a38'),gancho=0) for h in (24,38,52)]
     for i in range(7):a=K[i%3];g.pendura(a,int((i+r.random()*.7)*201),r.randrange(-4,4),penduro(a,2.6,4,0))
 FIM=lambda m,s:painel(m,s)

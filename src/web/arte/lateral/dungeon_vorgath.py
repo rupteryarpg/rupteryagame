@@ -3,7 +3,7 @@ from dungeon import *
 NOTA='Arte da dungeon Forja do Abismo (Vorgath): rocha, ferro, engrenagens e lava desenhados aqui; o rosto da fornalha, os dragões e os quadros da lava são das cavernas do Hades do próprio jogo.'
 ROC=pal('0c080b 181014 261a1d 392428 502e2e 6e3c36 93533f c07a50');CRO=pal('17090c 2b0e12 45121a 6e1b1c 8f2420 b23a22 d6622a f0963c');FER=pal('0b090d 17141a 26222a 38333c 504a52 6e6870 928c90 beb8b6');BRZ=pal('1a0c0c 38190f 5e2e14 8e4e1e c07a30 e8b058 ffe09a')
 LAJE=pal('110d11 1c171b 2a2428 3a3237 4c4248 61555a 786a6c 948482');LAV=pal('4a0a0a 7d1409 b02a0a dc4c0c f57a18 ffab2e ffdc62 fff6b4');FUL=pal('120709 220c0c 3a120e 5a1c12 7e2c16');LUZ='ff7a26';CEU_='ffae58';NEV='b8421a'
-AGUA_=dict(est=dict(p=RIO2.replace('|',' ').split(),e=['2a0a0c'],v=[9,15],q=1,f=1),mistura='460c1a',m_f=.5,fundo=4.1,raso=-1.6,rasura=5,longe=0,beira_forte=.75)
+AGUA_=dict(est=LAVA)
 PEC={}
 def demonio():
     e=((45,9),(41,15),(35,22),(33,32),(34,42),(38,52),(46,60),(55,66),(58,60),(59,42),(63,36),(68,52),(70,40),(73,33),(79,52),(80,36),(83,32),(89,48),(95,23));o_=((38,12),(30,18),(22,26),(18,35),(16,46),(18,57),(24,67),(31,77),(40,87),(49,96),(57,103),(60,110),(61,120),(62,128),(70,134))
@@ -96,9 +96,13 @@ def rio_de_lava(c,seed,topo,baixo,pedras=()):
     for q in pedras:rio.pedra(*q)
     for x in range(rio.xa+50,rio.xb-30,130):c.luz(x,-22,170,LUZ,.62,.95)
     return rio
+def rochedo(R,seed):
+    """rochedo no meio da lava: bicos de alturas diferentes, o pé em brasa e a beira de baixo torta"""
+    r=random.Random(seed);w=int(R*2.7);h=int(R*(1.35+.55*r.random()));P=[(.5+(r.random()-.5)*.26,.96,.36)]+[(.16+.68*r.random(),.42+.36*r.random(),.17+.12*r.random()) for _ in range(2+(R>14))];m=silhueta(w,h,lambda u:max([.20*math.sin(math.pi*min(1,max(0,u)))**.5]+[q*max(0,1-abs(u-c)/l)**.85 for c,q,l in P]),seed,max(1.,R*.09),6);yy=np.arange(h)[:,None];m&=yy<h-1-2.6*ruido(w,2,5,2,seed+3)[0];a=rocha(m,seed,ROC,max(7,R*.62),1.1,volume=.8,desce=.5)
+    fim=np.where(m.any(0),h-1-m[::-1].argmax(0),-1);d=fim[None]-yy;k=np.clip(1-d/(3.5+R*.26),0,1)*m;t=k+(bay(h,w)-.5)*.30;z=m&(t>.42);a[z,:3]=LAV[np.clip((t*7.2-1.2).astype(int),1,6)][z];return a
 def pedras_quentes(c,L):
-    """pedras no leito da lava, com o pé aceso. L=[(x,y,rx)]"""
-    for i,(x,y,R) in enumerate(L):a=rocha(silhueta(int(R*2.4),int(R*1.7),lambda u:math.sin(math.pi*min(1,max(0,u)))**.5*.86,i+5,1.5,7),i+31,ROC,9,musgo=None);h=a.shape[0];z=(a[...,3]>0)&(np.arange(h)[:,None]>h-4);a[z,:3]=LAV[3];c.fundos_.append((a,x,y))
+    """rochedos no leito da lava. L=[(x,y,rx)]"""
+    for i,(x,y,R) in enumerate(L):c.fundos_.append((rochedo(R+3 if R<13 else R,int(x)%97+i),x,y+1))
 def rachas(c,seed,n=26,y=(30,160)):
     """veios de brasa no calçamento"""
     r=random.Random(seed);H,W=c.terra.shape[:2];o=c.brasa
@@ -146,7 +150,8 @@ def torre_de_ferro(p,x,h,w,seed,tubo_=1):
     if tubo_:t=vazio(LARG,ALT);X=x+tubo_*(w//2+9);tubo(t,[(X+MARGEM,HOR+8,6),(X+MARGEM,HOR-60,6),(X+MARGEM,-4,6)],FER,seed+3,casca=.25);z=t[...,3]>0;q=((yy.astype(int)%46)<5)&(np.abs(xx-MARGEM-X)<9)&(yy<HOR+6);t[q]=tinta(np.clip(.62-.05*(xx-MARGEM-X)-.10*((yy.astype(int)%46)>3),.05,.99),BRZ,.15)[q];projeta(p,t[...,3]>0,4,5,.5,3);cola(p,contorna(t,'070508')[1:-1,1:-1],0,0)
 def dg_vorgath1():
     c=Forja('dg_vorgath1','070304','070406',(.40,.38,.42));fundo_comum(c);piso(c,1441);rachas(c,1443,30);rio=rio_de_lava(c,1521,[(150,-36),(280,-40),(380,-52),(480,-38),(720,-44),(860,-58),(980,-50),(1060,-38),(1320,-42),(1420,-56),(1530,-40),(1750,-40),(1840,-52),(1930,-38),(2010,-36)],[(150,-12),(280,-14),(390,0),(490,-10),(720,-12),(850,-1),(940,-2),(1050,-12),(1320,-12),(1440,2),(1540,-10),(1750,-12),(1850,1),(1940,-10),(2010,-12)])
-    for x,y,R in ((268,-24,9),(330,-36,20),(440,-16,11),(760,-26,12),(812,-42,8),(1000,-20,22),(1350,-24,10),(1400,-40,9),(1500,-26,24),(1780,-22,10),(1896,-30,20)):rio.pedra(x,y,R);pedras_quentes(c,[(x,y,R)])
+    for x,y,R in ((268,-24,9),(330,-36,20),(440,-16,11),(760,-26,12),(812,-42,8),(1000,-20,22),(1350,-24,10),(1400,-40,9),(1500,-26,24),(1780,-22,10),(1896,-30,20)):rio.pedra(x,y,R*1.12,R*.30,.9);pedras_quentes(c,[(x,y,R)])
+    rio.queda(927,14,-27,.8)
     nossa_margem(c,[rio],1551,None,rampa=40,relevo=.6)
     a=rocha_preta(pe_parede(np.ones((ALT,LARG),bool),1559),1561)
     v=vaos([[(204,14),(196,-40),(222,-84),(288,-108),(380,-114),(460,-102),(508,-68),(520,-26),(510,14)],[(712,14),(704,-46),(738,-94),(820,-114),(930,-118),(1020,-104),(1060,-64),(1066,-22),(1056,14)],[(1306,14),(1298,-46),(1328,-92),(1400,-112),(1480,-108),(1544,-80),(1562,-34),(1552,14)],[(1738,14),(1730,-42),(1760,-84),(1826,-106),(1892,-98),(1936,-62),(1946,-22),(1940,14)]],1563,8,19);livre=espessura(a,v,1565,14,.30,.70);a[livre]=0;contraluz(a,livre,'ff8a2c',.55,2.1);p=c.plano=a;yy,xx=np.mgrid[0:ALT,0:LARG].astype(float)
@@ -181,7 +186,8 @@ def olhos_do_demonio(n=8,W=112,H=26):
     return o,40,72
 def dg_vorgath2():
     c=Forja('dg_vorgath2','060203','060305',(.33,.31,.37));fundo_comum(c);piso(c,2441);rachas(c,2443,44);rio=rio_de_lava(c,2521,[(190,-36),(320,-42),(480,-56),(620,-46),(800,-54),(960,-64),(1100,-52),(1200,-40)],[(190,-12),(320,-12),(480,1),(620,-9),(800,-3),(960,2),(1100,-8),(1200,-14)])
-    for x,y,R in ((300,-24,10),(400,-34,22),(560,-22,12),(690,-28,16),(860,-44,10),(920,-22,24),(1060,-26,12)):rio.pedra(x,y,R);pedras_quentes(c,[(x,y,R)])
+    for x,y,R in ((300,-24,10),(400,-34,22),(560,-22,12),(690,-28,16),(860,-44,10),(920,-22,24),(1060,-26,12)):rio.pedra(x,y,R*1.12,R*.30,.9);pedras_quentes(c,[(x,y,R)])
+    rio.queda(760,20,-37,.9);rio.queda(1086,11,-31,.8)
     nossa_margem(c,[rio],2551,None,rampa=40,relevo=.6);a=rocha_preta(pe_parede(np.ones((ALT,LARG),bool),2559),2561)
     v=vaos([[(246,14),(236,-44),(262,-96),(340,-134),(470,-156),(640,-166),(820,-176),(960,-168),(1080,-140),(1140,-96),(1160,-40),(1150,14)]],2563,9,22);livre=espessura(a,v,2565,17,.30,.70);a[livre]=0;contraluz(a,livre,'ff8a2c',.55,2.1);p=c.plano=a;yy,xx=np.mgrid[0:ALT,0:LARG].astype(float)
     m=forma(LARG,ALT,MP([(6,10),(2,-46),(18,-86),(58,-108),(98,-104),(130,-78),(140,-36),(134,10)]),2567,5,15);es=espessura(p,m,2569,11);u=tinta(np.clip(.92-np.hypot((xx-MARGEM-70)/80.,(yy-HOR+112)/74.)*.85+(fbm(LARG,ALT,20,16,2571,3)-.5)*.2,0,.99),pal('0c0406 220a0a 48140c 802a0c c0560e ec9234'),.5);p[es]=u[es];e=vazio(LARG,ALT);escada_frente(e,72,9,-86,54,31,11,LAJE,2573,.60,.98,.60,2.0);e[~(m&(nd.distance_transform_edt(m)>3))]=0;cola(p,e,0,0)
