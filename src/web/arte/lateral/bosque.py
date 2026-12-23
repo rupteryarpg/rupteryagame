@@ -141,7 +141,7 @@ def bosque1():
     PE=pal('1d2630 2a3640 3d4a4e 56635c 74806a 98a07e bcbf96');pen=penhasco(178,112,1731,PE,P_MATO[2:],(92,40,24),15);base(atras,pen,522+MARGEM,HOR-24);c.fixo('rochedo',pen,522-pen.shape[1]//2,-24-pen.shape[0])
     g=c.grupo();cv=[cipo(h,s,P_COPA[2:9],.5) for h,s in ((30,3),(22,5),(38,8))]
     for x,y,i in ((468,-92,0),(484,-104,1),(490,-108,2),(564,-104,2),(576,-98,0),(588,-84,1)):g.pendura(cv[i],x,y,penduro(cv[i],2.6,4,0))
-    q=queda(34,64,1741,P_QUEDA,8);nq=q.shape[1]//8;base(atras,q[:,:nq],525+MARGEM,HOR-17)
+    q=queda(34,24+pen.shape[0]-labio(pen,525-522+pen.shape[1]//2)-17-10,1741,P_QUEDA,8);nq=q.shape[1]//8;base(atras,q[:,:nq],525+MARGEM,HOR-17)
     for x,y,rx in ((474,-12,9),(580,-20,7),(596,-6,8),(692,-22,6),(812,-14,7),(900,-24,8),(926,-14,9),(1222,-22,7),(1398,-28,6),(1508,-12,8),(1588,-26,6),(1836,-20,8),(1905,-28,6),(2042,-14,9),(2092,-26,7)):rio.pedra(x,y,rx)
     rio.queda(525,40,-21);rio.sombras+=[(740,34,1.0),(1530,38,1.0),(1880,40,.6)];rio.calmo+=[(1480,120,.45),(860,80,.35),(1940,110,.4)]
     rio.mapa(atras,0,AGUA,ceu_=pal('d2e68c a9cf72 74b37c 3a8a86 12607c 0a4470'),mistura='06305c',m_f=.38);c.mapas.append(rio.p);c.op('a',len(c.mapas)-1)
@@ -219,7 +219,7 @@ def bosque2():
     lon,y0=beira_longe(rio.W,rio.yt,2731,pal('1a1428 2b2038 40304a 5a4654 7a6462 988472 b4a484'),MT,SX,alt=(6,12),campo=13,raizes=T2,pontas=0);c.fixo('margem',lon,rio.xa,y0);cola(atras,lon,rio.xa+MARGEM,HOR+y0)
     # o córrego que desce em dois degraus de pedra e entra no rio
     pd=penhasco(176,92,2741,PR,MT[2:],(92,40,30),14);base(atras,pd,1168+MARGEM,HOR-22);c.fixo('degraus',pd,1168-pd.shape[1]//2,-22-pd.shape[0]);QA=pal('0e3a50 165a70 20808c 3aa8a8 7ad8c8 b8f4e0 f0fff8')
-    q1=queda(22,28,2751,QA,8,topo=4,fios=(2.4,20),espuma=.55);q2=queda(44,26,2753,QA,8,topo=4,fios=(2.6,20),espuma=.62);la=rocha(silhueta(66,12,lambda u:.55+.35*math.sin(math.pi*u),7,2,9),2755,PR,10,musgo=MT[3:]);base(atras,q2[:,:q2.shape[1]//8],1172+MARGEM,HOR-15)
+    q1=queda(22,22+pd.shape[0]-labio(pd,1170-1168+pd.shape[1]//2,8)-41-10,2751,QA,8,topo=4,fios=(2.4,20),espuma=.55);q2=queda(44,26,2753,QA,8,topo=4,fios=(2.6,20),espuma=.62);la=rocha(silhueta(66,12,lambda u:.55+.35*math.sin(math.pi*u),7,2,9),2755,PR,10,musgo=MT[3:]);base(atras,q2[:,:q2.shape[1]//8],1172+MARGEM,HOR-15)
     c.quadros([(q1,8,1170,-41,11)]);c.fixo('laje',la,1172-33,-52);c.quadros([(q2,8,1172,-15,11,3)]);cv=[cipo(h_,s,CP2[2:9],.5) for h_,s in ((24,3),(17,5),(30,8))];g=c.grupo()
     for x,y,i in ((1122,-88,0),(1134,-94,2),(1206,-96,1),(1218,-90,0),(1230,-80,1)):g.pendura(cv[i],x,y,penduro(cv[i],2.4,4,0))
     ru=peca('ruina35');base(atras,ru,512+MARGEM,HOR-13)

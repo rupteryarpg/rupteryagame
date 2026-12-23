@@ -94,7 +94,7 @@ def rio_de_lava(c,topo,baixo,seed,morros,fim=None,pedras=(),quedas=(),longe=(),s
 def bolhas(c):
     for per,y in ((2.3,0),(3.1,0),(4.7,0)):c.op('e','bolha',per,y,['#d9270e','#ff7312','#77101b','#ffe890'],0)
 def final(c,yb,rio,s,rc,vaos):
-    c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,222,'e0500c',.30,6,s,48,.50)
+    c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,222,'e0500c',.36,7,s,48,.48)
     c.op('v',[[v+dx,-46+abs(dx)//12,44,10,cor,5,9+dx%3,3] for v in vaos for dx,cor in ((-62,'#7a3020'),(8,'#94401f'),(66,'#6a2a1c'))])
     for x,y in rc:c.LZ.append([x,y,20,'#ff6a1a',.45])
     c.op('l',[[x,-24,130,'#8a2a08'] for x in range(-60,2220,190) if not any(abs(x-v)<100 for v in vaos)])
@@ -115,11 +115,11 @@ def vorgath1():
     c.fecha();passagem(c,1,g2:=c.grupo());c.fecha();final(c,yb,rio,871,rc,c.vaos);c.im['plano']=c.plano;gc=c.grupo();tu=[junco(8+i*2,880+i,P_MT[2:],None,6,13) for i in range(4)];crista(c,gc,yb,cr,tu[:3],883,(9,22));ordena(c,gc,g,g2);c.quadros(VQ)
     fecho(c,yb,885,875,[(240,-16),(900,-14),(1380,-15)],24);c.sons=[['lava',60,340,.5],['lava',620,330,.5],['lava',962,300,.6],['lava',1420,300,.5],['lava',1950,330,.5],['fogo',2086,130,.4],['vento',1024,1400,.3]]
     return c
-def fecho(c,yb,s1,s2,extra,n):
+def fecho(c,yb,s1,s2,extra,n,ate=2300):
     """o que fecha a cena: capim, chamas, luzes, bolhas, cinza, brasas e a beira escura da frente"""
-    miudos(c,s1,P_CROSTA[:7],yb,n=60,alto=14,alt=(2,8),dens=.7,desvio=1.8);c.op('h',c.FG);c.op('l',c.LZ);bolhas(c)
-    c.camada('rodape',rodape(1700,s2,pal('0c080a 170c0f 2a1014 45161a 6a2220'),dens=1.0,extra=[(escuro(t(15,3,2) if i!=1 else t(15,4,2,2),.5),x,y) for i,(x,y) in enumerate(extra)]),1.2,142,frente=True);c.nevoa(1.05,20,146,'a8401c',.30,15,s1+3,frente=True);c.nevoa(1.0,-80,130,'d8702c',.24,10,s1+4,frente=True)
-    c.solta('brasa',n+34,['ffd35a','ff9a3a','e0501a'],-110,150);c.solta('poeira',26,['8a6a60','5a3a34','b08a7a'],-110,150);c.op('e','bando',23,-98,'#1a0808',10)
+    miudos(c,s1,P_CROSTA[:7],yb,lambda x:x<ate,n=60,alto=14,alt=(2,8),dens=.7,desvio=1.8);c.op('h',c.FG);c.op('l',c.LZ);bolhas(c)
+    c.camada('rodape',rodape(1700,s2,pal('0c080a 170c0f 2a1014 45161a 6a2220'),dens=1.0,extra=[(escuro(t(15,3,2) if i!=1 else t(15,4,2,2),.5),x,y) for i,(x,y) in enumerate(extra)]),1.2,142,frente=True);c.nevoa(1.05,6,172,'a8401c',.34,15,s1+3,frente=True);c.nevoa(1.0,-80,130,'d8702c',.24,10,s1+4,frente=True)
+    c.solta('brasa',n+44,['ffd35a','ff9a3a','e0501a'],-110,150);c.solta('poeira',26,['8a6a60','5a3a34','b08a7a'],-110,150);c.op('e','bando',23,-98,'#1a0808',10)
 def vulcao():
     """o vulcão ao longe: monte parado e, à parte, os veios de lava que descem em 8 quadros"""
     m=vazio(420,170);u=np.arange(420)/419.;h0=np.clip(1-np.abs(u-.5)/.5,0,1)**1.5*168;h0=np.minimum(h0,112+5*np.sin(np.arange(420)*.4))+(linha(420,18,5,3)-.5)*9*(h0>6)
@@ -142,16 +142,17 @@ def vorgath2():
     c.terra,_=chao(LARG,CHAO+BARRA,941,pal('120e11 1b161a 261f23 32292d 3f3437 4e4141 60504c 78655e'),pal('17090c 260c10 3e1016 5a1518 7a1e1c 9a2e1e b84824'),tam=24,centro=82+BARRA,meia=40,solta=22,mistura=P_TB,poucas=.30,var=.9,gasto=.5,tufos=.5,fixa=PASSA(-1,88,42));corte(c.terra,170+BARRA,P_ROCHA[:6],'0c080a',96);rc=rachas(c,7,40)
     es=t(15,3,2);e2=t(15,4,2,2);ag=lambda w,h,sd:nevoa(pico(w,h,sd,n=3),'4a1410',.18)
     # o penhasco de onde a lava despenca: um rasgo no alto, sem gruta
-    pen=penhasco(250,128,8231,P_ROCHA,P_CROSTA[2:6],(125,48,44),18);Q=queda(38,66,8233,pal('77101b b61c13 f23b0c fd5011 ff7312 ff9718 ffd342 fff48a'),8,topo=5,fios=(2.8,28),espuma=.9);h,w=pen.shape[:2];yy,xx=np.mgrid[0:h,0:w].astype(float)
+    pen=penhasco(250,128,8231,P_ROCHA,P_CROSTA[2:6],(125,48,44),18);h,w=pen.shape[:2];yy,xx=np.mgrid[0:h,0:w].astype(float)
     k=np.clip(1-np.abs(np.abs(xx-125)-21)/26.,0,1)*(yy>44)*(.6+.4*yy/h);q_=(np.floor(np.clip(k+(bay(h,w)-.5)*.3,0,.999)*4)/4)[...,None];z=pen[...,3]>0;pen[z,:3]=np.clip(pen[...,:3]*(1+.5*q_)+np.array([70,16,0])*q_,0,255).astype(np.uint8)[z] # clarão da queda na pedra dos lados
     rio,yb,cr=rio_de_lava(c,[(-144,-42),(60,-40),(300,-37),(560,-44),(800,-50),(960,-44),(1100,-38),(1340,-46),(1560,-48),(1720,-40),(1900,-45),(2192,-44)],[(-144,-6),(60,-3),(220,-6),(520,0),(780,6),(920,1),(1200,-3),(1420,4),(1580,3),(1840,-2),(2000,-4),(2192,-6)],8201,[(336,86,-54),(1064,84,-55),(1700,86,-56)],fim=(2074,150),
         pedras=((-40,-20,8),(110,-14,9),(200,-24,6),(500,-14,9),(560,-28,7),(650,-14,8),(700,-26,6),(905,-22,8),(940,-10,7),(1220,-16,8),(1300,-26,7),(1390,-12,9),(1500,-24,8),(1590,-14,7),(1850,-18,8),(1960,-26,7),(2020,-12,8)),quedas=((800,42,-40),),longe=[(ag(90,52,51),-60,2,None),(ag(80,44,52),180,2,None),(ag(110,62,53),540,2,None),(ag(90,50,55),1240,2,None),(ag(110,60,57),1440,2,None),(ag(100,56,59),1930,2,None),(ag(90,50,58),2140,2,None),(es,60,1,raiz(es,1.6,2,7)),(es,630,1,raiz(es,1.6,2,7)),(es,1340,1,raiz(es,1.6,2,7)),(es,1860,1,raiz(es,1.6,2,7)),(pen,800,-24,None)])
+    Q=queda(38,-26-10-(int(rio.yt[800-rio.xa]+12)-pen.shape[0]+labio(pen,125)),8233,pal('77101b b61c13 f23b0c fd5011 ff7312 ff9718 ffd342 fff48a'),8,topo=5,fios=(2.8,28),espuma=.9)
     c.quadros([(Q,8,800,-26,11)]);c.op('v',[[782,-44,40,9,'#5a2018',5,10,4],[820,-44,44,10,'#6a2818',5,11,4]]);c.op('e','pedra',9,-120,['#2a1214','#6e2f22','#ffd342','#ff9718'],690,60,-24)
     p=c.poe;g=c.grupo();vq=velas_q();VQ=[];V=lambda x,dy:(VQ.append((vq,6,x,dy,8,x%5)),c.LZ.append([x,dy-44,34,'#ff9a3a']),c.LZ.append([x,dy+4,38,'#ff9a3a',.36]));pe=lambda a,x,dy,d=1.8:(g.poe(a,x,dy,raiz(a,d,3,7,1)),c.sombra(a,x,dy));tr=arv_d()
     p(coluna(94,9),206,8);pe(es,166,8);pe(es,440,8);p(pico(120,86,41),508,8);V(574,9);p(coluna(60,10),628,8);p(t(9,7),690,10);p(t(10,8,2),926,9);pe(tr,962,8,1.4)
     p(coluna(94,11),1176,8);pe(es,1232,8);V(1288,9);pe(tr,1342,8,1.4);p(t(10,7),1390,8);p(ossada(),1506,10);c.LZ+=[[1488,-66,9,'#ff7a2a'],[1500,-65,9,'#ff7a2a']];p(t(13,6,2,3),1830,9);V(1888,9);p(pico(140,94,43),1966,8);p(coluna(80,12),2040,8)
     c.fecha();passagem(c,-1,g2:=c.grupo());c.fecha();final(c,yb,rio,971,rc,c.vaos);c.im['plano']=c.plano;gc=c.grupo();tu=[junco(8+i*2,980+i,P_MT[2:],None,6,13) for i in range(4)];crista(c,gc,yb,cr,tu[:3],983,(9,22));ordena(c,gc,g,g2);c.quadros(VQ);c.LZ+=[[800,-20,80,'#d8480c'],[800,8,90,'#c8400c',.35]]
-    fecho(c,yb,985,975,[(420,-16),(1100,-14),(1640,-15)],30);c.sons=[['lavaqueda',800,320,.9],['lava',60,330,.5],['lava',560,260,.5],['lava',1320,330,.6],['lava',1560,240,.5],['lava',2060,330,.6],['fogo',-39,130,.4],['vento',1024,1400,.3]]
+    fecho(c,yb,985,975,[(420,-16),(1100,-14),(1640,-15)],30,2056);c.sons=[['lavaqueda',800,320,.9],['lava',60,330,.5],['lava',560,260,.5],['lava',1320,330,.6],['lava',1560,240,.5],['lava',2060,330,.6],['fogo',-39,130,.4],['vento',1024,1400,.3]]
     return c
 FUMO=fumo();QUADROS=quadros_do_rio(2,RIO2)
 if __name__=='__main__': roda_vivo('vorgath',[vorgath1,vorgath2],'Arte dos dois trechos de Vorgath: rocha, lava e chão desenhados aqui; montanhas, colossos, espinhos e montes saem do pacote GandalfHardcore Hell (uso e modificação liberados no jogo; o pacote original não é redistribuído).')

@@ -172,8 +172,11 @@ def penhasco(w,h,seed,p,musgo,boca,tam=15):
     c,l,y=boca
     def f(u):
         x=u*w;a=math.sin(math.pi*min(1,max(0,u)))**.42;b=.86+.10*math.sin(u*11+seed)+.06*math.sin(u*23)
-        q=max(0,1-abs(x-c)/(l*.72));return a*b*(1-q)+min(a*b,(h-y)/h)*q
+        q=min(1,1.7*max(0,1-abs(x-c)/(l*.8)));return a*b*(1-q)+min(a*b,(h-y)/h)*q
     m=quebra(silhueta(w,h,f,seed,3,14),seed+3,3,10);return rocha(m,seed,p,tam,.72,musgo=musgo,volume=.6,desce=.4)
+def labio(img,x,meia=11):
+    """linha em que o rochedo acaba na boca da cascata: a água nasce daí, nunca do meio da pedra"""
+    return int(np.median([(img[:,k,3]>127).argmax() for k in range(x-meia,x+meia+1)]))
 def apara(tira_,ini,fim,seed=3):
     """deixa a tira só entre as colunas ini e fim, com a ponta rala"""
     r=np.random.RandomState(seed);x=np.arange(tira_.shape[1]);k=np.minimum(x-ini,fim-x)/26.;o=tira_.copy();o[:,r.rand(len(x))>k]=0;return o
@@ -402,7 +405,8 @@ def ordena(c,ga,*gs):
     for g in gs:tira_(g)
 def miudos(c,seed,p,yb,onde=lambda x:True,n=66,alto=22,alt=(3,11),dens=1.1,desvio=2.4):
     """capim que responde ao vento: a fileira do pé das peças e tufos soltos no chão"""
-    cap,a=segue(capim(LARG,alto,seed,p,dens,alt),np.where(yb>5,yb,np.clip(yb,-6,6)*.8));c.faixa('capim',cap,1,a-alto+9,[cap.shape[0]-1,2,desvio,3,5],32,0,-MARGEM);g=c.grupo();r=random.Random(seed);T=[junco(9+i*2,seed+i,p[2:],None,6,14) for i in range(4)]
+    cap=capim(LARG,alto,seed,p,dens,alt);cap[:,yb>30]=0 # onde a água fecha o mapa não há capim
+    cap,a=segue(cap,np.where(yb>5,np.minimum(yb,30),np.clip(yb,-6,6)*.8));c.faixa('capim',cap,1,a-alto+9,[cap.shape[0]-1,2,desvio,3,5],32,0,-MARGEM);g=c.grupo();r=random.Random(seed);T=[junco(9+i*2,seed+i,p[2:],None,6,14) for i in range(4)]
     for k in range(n):
         x=r.randrange(-130,2180);y=r.choice((r.randrange(12,40),r.randrange(136,168)));a=T[r.randrange(4)]
         if onde(x):g.poe(a,x,y,raiz(a,2.2,3,4,1))
