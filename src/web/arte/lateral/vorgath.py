@@ -255,15 +255,17 @@ def vorgath3():
     from pecas import contraforte,rochedos,luz_,cresce,listras
     c=Palco('vorgath3','2a0e1c','0a090d');c.im['*quadros']=QUADROS;c.vaos=[336,976,1712];AR='5a1c2c'
     c.camada('ceu',ceu_do_trono(),.03,-292);c.camada('fumo',listras(1024,190,835,pal('220c18 3c1622 5e2028 8a2e2a'),24,(110,380),(4,14)),.05,-262,4.2)
-    c.camada('longe',rochedos(1024,120,31,[(70,170,.60,.2),(230,130,.92,0),(420,150,.52,.8),(600,190,.86,.1),(760,120,.58,.9),(900,170,.96,.3)],p=P_MOR,cor_='6a2230',f=.56,df=.16),.14,-106)
-    q1=queda(15,70,41,pal('7a2018 a8301a d85420 f08a34 fcc060 fff0a8'),8,topo=2,larga=1.1,fios=(2.4,30),veloz=1,espuma=.6);q2=queda(9,52,43,pal('7a2018 a8301a d85420 f08a34 fcc060 fff0a8'),8,topo=2,larga=1.1,fios=(2.2,26),veloz=1,espuma=.5);c.quadros([(q1,8,316,-24,8),(q2,8,520,-24,8,3),(q1,8,700,-22,8,5),(q2,8,980,-24,8,2)],.14,1024);c.op('n',.15,-130,110,'#b83a1c',.18,3,833,64,.48,1)
+    lg=rochedos(1024,120,31,[(70,170,.60,.2),(230,150,.92,0),(420,150,.52,.8),(600,200,.86,.1),(760,120,.58,.9),(900,180,.96,.3)],p=P_MOR,cor_='561a26',f=.70,df=.12);c.camada('longe',lg,.14,-106)
+    LV=pal('7a2018 a8301a d85420 f08a34 fcc060 fff0a8');q1=queda(13,70,41,LV,8,topo=2,larga=1.1,fios=(2.4,30),veloz=1,espuma=.6);q2=queda(8,46,43,LV,8,topo=2,larga=1.1,fios=(2.2,26),veloz=1,espuma=.5);tl=lambda x:-106+int((lg[:,x-4:x+5,3].min(1)>0).argmax())+5 # a lava nasce no alto de cada rochedo
+    c.quadros([(q1,8,224,tl(224)+70,8),(q2,8,424,tl(424)+46,8,3),(q1,8,612,tl(612)+70,8,5),(q2,8,930,tl(930)+46,8,2)],.14,1024);c.op('n',.15,-130,110,'#b83a1c',.18,3,833,64,.48,1)
     m=vazio(1408,150)
     for x,w,h,s in ((110,150,92,1),(420,200,126,2),(700,120,70,3),(930,170,104,4),(1230,190,132,5)):base(m,nevoa(basalto(w,h,s*11,P_MOR),'3a1220',.34),x,148,True)
     c.camada('basaltos',m,.44,-134);g=c.grupo(.44,1408);C=lambda a:nevoa(a,'3a1220',.26)
-    for x,w,s,y in ((262,196,34,-92),(560,170,28,-78),(814,150,26,-70),(1080,176,34,-86)):k,a=cadeia_deitada(w,s);g.pendura(C(k),x,y+a,[0,k.shape[0],2.0,3,0])
+    tp=lambda x:-134+int((m[:,x,3]>0).argmax())+6 # cada corrente sai do topo de uma coluna e chega no de outra
+    for x0,x1,s in ((146,352,26),(488,672,22),(730,872,18),(984,1168,26)):k,a=cadeia_deitada(x1-x0,s,tp(x1)-tp(x0));g.pendura(C(k),(x0+x1)//2,tp(x0)+a-3,[0,k.shape[0],2.0,3,0])
     c.nevoa(.6,-60,50,'c04828',.22,5,835)
-    from pecas import pavimento,rachado
-    c.terra,T=pavimento(LARG,CHAO+BARRA,1041,P_CINZA,P_PO,tam=36,ach=.52,centro=86+BARRA,meia=62,solta=20,falta=.08,lasca=.20,persp=(.50,1.12),mancha=2.2,fixa=PASSA(-1,88,42)+FIM(86));rachado(c.terra,T,1045,110,'101014');corte(c.terra,170+BARRA,P_BAS[:6],'0a090d',1046);rc=rachas(c,9,22)
+    from pecas import basalto_de_cima
+    c.terra,_,br=basalto_de_cima(LARG,CHAO+BARRA,1041,P_CINZA,P_PO,P_LAVA[1:],centro=88+BARRA,meia=66,solta=20,falta=.04,fixa=PASSA(-1,88,46)+FIM(86));corte(c.terra,170+BARRA,P_BAS[:6],'0a090d',1046);l_,n_=nd.label(nd.binary_dilation(br,iterations=5));rc=[(int(x)-MARGEM,int(y)-BARRA) for y,x in nd.center_of_mass(br,l_,range(1,n_+1))] # luz só onde há brasa na junta
     ag=lambda w,h,s:nevoa(basalto(w,h,s,P_MOR),'2c1018',.14);es=t(15,3,2)
     global P_ROCHA,P_CROSTA,P_MT;guarda_=(P_ROCHA,P_CROSTA,P_MT);P_ROCHA=P_BAS;P_CROSTA=pal('100e14 1c1a22 2a2832 3a3743 4e4a56 66616c 837d86 a49ea4');P_MT=pal('121016 1c1a20 28262d 37343c 48454c 5c595f 747076')
     try:rio,yb,cr=rio_de_lava(c,[(-144,-42),(100,-40),(420,-46),(700,-42),(960,-40),(1180,-50),(1345,-46),(1510,-50),(1760,-40),(2000,-44),(2192,-42)],[(-144,-6),(100,-4),(420,2),(700,-4),(960,-4),(1180,4),(1345,-6),(1510,4),(1760,-3),(2000,0),(2192,-5)],8301,[(330,86,-54),(976,84,-55),(1700,86,-56)],pedras=((-30,-20,8),(130,-14,8),(210,-26,7),(470,-14,9),(560,-28,7),(820,-14,8),(880,-26,6),(1110,-16,8),(1260,-24,7),(1430,-24,7),(1590,-16,8),(1840,-18,8),(1930,-28,7),(2040,-14,9)),

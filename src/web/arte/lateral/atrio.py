@@ -25,7 +25,7 @@ def arcada(c,x0,n,seed,vao=66,pe=22,mola=-44,alto=-104,cai=(),pano=None):
     m&=Y>=topo[None]
     if 0 in cai or True: # as pontas da arcada acabam em pedra solta
         for s in (0,1):u=(np.arange(W)-20) if s==0 else (L+20-np.arange(W));m&=~((u[None]<(9*ruido(W,H,7,12,seed+5+s)[:, :]))&(Y<mola+10))
-    m=quebra(m,seed+3,1.5,8);M=m&~V;o=alvenaria(M,seed+7,pal('6a5a50 8c7a6a ab9883 c2b098 d4c4aa e2d5bc efe5ce faf4e4'),(12,17),(20,42),.14,1.8,0,.01)
+    m=quebra(m,seed+3,1.5,8);M=m&~V;o=alvenaria(M,seed+7,CLARA,(12,17),(20,42),.14,1.8,0,.01)
     for i,(cx,v) in enumerate(F): # aduelas
         d=nd.distance_transform_edt(~v);an=np.arctan2(np.maximum(0,mola-Y),np.abs(X-cx)+.01);z=M&(d>0)&(d<=11+1.6*(ruido(W,H,6,6,seed+i)-.5))&(Y<mola+2);k=np.floor(an/(math.pi/2)*5.5);f=(an/(math.pi/2)*5.5)%1;t=.66+(R_.rand(40)[(k+(X>cx)*9+i*3).astype(int)%40]-.5)*.30-.10*np.sign(X-cx)+(fbm(W,H,7,6,seed+i+20,2)-.5)*.34;t=np.where((np.minimum(f,1-f)*17<1.0)|(d>10),.08,t);t=np.where(d<2,t+.14,t);o[z]=tinta(np.clip(t,.02,.99),CAPA,.12)[z];z=M&(d<=1.4)&(d>0);o[z,:3]=CAPA[1]
         q=vazio(15,22);y2,x2=np.mgrid[0:22,0:15].astype(float);kq=(np.abs(x2-7)<4.4+(21-y2)*.12);q[kq]=tinta(np.clip(.78-.03*y2-.03*(x2-7),.1,.99),CAPA[1:],.1)[kq]
@@ -97,9 +97,17 @@ def atrio1():
     c.em(R('leao'),1210,20);c.em(R('atena'),1300,14);c.em(lancas(4,9),1390,15);c.em(alvo(17,11),1530,15);c.em(boneco(13),1590,16);c.em(R('vasos'),1262,18);c.em(R('altar'),1462,16)
     c.em(lancas(5,15),1860,16);c.em(escudo(12,AZ_,17,2),1822,18);c.em(R('vasos'),1920,17);c.em(R('altar'),110,16);c.em(R('vasos'),146,18);c.em(escudo(11,CAR,19,1),66,17)
     for x,dy,k in ((20,14,3),(196,14,5),(560,14,7),(850,14,9),(1010,13,11),(1170,13,13),(1430,15,15),(1640,13,17),(1960,14,19)):c.moita(x,dy,k)
-    c.fecha();passagem(c,1);fecho(c,-1,903);deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc)
+    c.fecha();passagem_atrio(c,1);fecho(c,-1,903,'arcada');deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc)
     final(c,yb,4151,P_CERO2,pal('1e2430 303a40 465248 62704e 86905c'),('4a5a78',.20),folhas=(('5d8a48','a8c470'),('e8a0b0','ffd8dc')),po=('ffffff','fff0d0'));c.op('e','bando',11,-88,'#ffffff',6,'a');c.op('e','bando',19,-64,'#6a7a90',6,'a')
     c.sons=[['vento',1024,1400,.55],['rio',1024,1400,.14]];return c
+def passagem_atrio(c,lado):
+    """o caminho segue para o outro pátio entre duas colunas claras presas por uma guirlanda de louro, com um canteiro florido. Mesmas medidas nas
+       duas pontas; nada dos postes e ânforas de Cnossos"""
+    X=ponta(lado);E=lambda a:a if lado>0 else vira(a);M=lambda a:luz_(a,(1.04,1.04,1.04),(8,8,10),.80)
+    c.em(E(muro(150,17,885,topo=lambda u:.8+.2*min(1,u*3),p=CLARA,capa=CAPA,verde=RELVA[1:],capeado=1,alt=(12,17),larg=(22,40),entulho=0)),X(2094),9)
+    for x,r,s in ((2036,8,3),(2062,10,5),(2092,9,7),(2122,11,9),(2152,9,11)):p=vaso_flor(s,('a03468 d05a90 f09cc0 ffe0ec','c8ccd4 e4e8ec ffffff ffffff')[s%4==3],r)[1];c.vivo(p,X(x),-5,raiz(p,1.8,3,6,.95,0),c.gb,0)
+    for x,s,q in ((2052,91,0),(2136,93,0)):c.em(E(M(fuste(.98,s,verde=.70,quebrada=q))),X(x),16)
+    g,l=guirlanda(78,15,95,RELVA[1:],'a03468 d05a90 f09cc0 ffe0ec','14305a 21467e 3a70b0 6aa0d8');c.gb.pendura(c.luz(g),X(2094),-60,[l,g.shape[0],2.2,3,5]);a,p=vaso_flor(97,'a03468 d05a90 f09cc0 ffe0ec',9);a=luz_(cresce(a,1.15,3),(.96,.98,1),(4,4,4),.86);v=vazio(max(a.shape[1],p.shape[1])+2,a.shape[0]+p.shape[0]-6);base(v,a,v.shape[1]//2,v.shape[0]);cola(v,p,(v.shape[1]-p.shape[1])//2,0);v=c.luz(v);c.gc.poe(v,X(2070),166,raiz(v,1.6,3,6,.42,0));c.contato(a,X(2070),166);sombra_longa(c,v,X(2070),166,c.sx,c.sy,c.k,.7)
 def riscos_de_areia(o,T,seed):
     """areia penteada pelo rastelo e pisada: linhas curvas de sombra e luz, e pegadas"""
     H,W=T.shape;yy,xx=np.mgrid[0:H,0:W].astype(float);y=yy+7*np.sin(xx/90.+seed)+4*np.sin(xx/37.)+(fbm(W,H,60,20,seed,2)-.5)*14;l=(y%6.);v=(fbm(W,H,110,30,seed+1,3)>.50)&~T&(yy>BARRA+14)&(yy<H-52);z=v&(l<1);o[z,:3]=(o[z,:3]*.88).astype(np.uint8);z=v&(l>=1)&(l<2);o[z,:3]=np.minimum(255,o[z,:3]*1.05+3).astype(np.uint8);r=random.Random(seed)
@@ -171,10 +179,10 @@ def atrio2():
     c.camada('ceu',ceu(1024,300,'2664b8 3074c6 4088d4 589ee0 7ab6e8 a2ceee c8e4f2 e8f4f0',55,.06,.12,1.7),.02,-292);NU=pal('8aa8d0 b0c8e4 d6e4f0 f2f6f8 ffffff');c.camada('altas',soltas(1024,150,57,ar(NU,'8abce6',.20),5,(120,260),(30,66),(-.1,-.95)),.05,-250,3.4);c.camada('nuvens',bancos(1024,124,59,NU,5,(200,340),(64,118),(-.15,-.95)),.08,-128,2.4)
     PI=pal('4a78a0 5c8ab0 7098ba 86a8c2 9cb8ca b2c6d0 c6d4d6 dce4dc f0f2e6');c.camada('serra',rochedos(1024,84,61,[(80,240,.60,.2),(240,210,.88,0),(420,200,.56,.7),(600,240,.80,.1),(790,190,.52,.8),(930,230,.94,.2)],p=PI,mato=pal('3e6a5a 52806a 6a967a 88ae8c'),cor_='a4ccea',f=.46,df=.14),.12,-66)
     # a colina sagrada, com o templo no alto, a escada em zigue-zague e os ciprestes
-    w=1408;h=124;yy,xx=np.mgrid[0:h,0:w].astype(float);u=np.abs(np.arange(w)-704.);pr=h-(16+10*linha(w,90,63,3,True)+ (48*np.clip(1-np.maximum(0,u-120)/210.,0,1)**1.15)+5*(linha(w,18,64,3,True)-.5));m=yy>=pr[None];co=escarpa(m,65,pal('5c5a50 78746a 948e7c b0a890 c8bfa4 dcd4b8 eee8d0'),4,9,.4);v=m&((yy-pr[None])<7+16*fbm(w,h,60,30,66,3))|m&(fbm(w,h,44,18,67,3,True)>.60);co[v,:3]=RELVA[2:7][np.clip((fbm(w,h,16,6,68,3)*5.4-.4).astype(int),0,4)][v]
+    w=1408;h=168;yy,xx=np.mgrid[0:h,0:w].astype(float);u=np.abs(np.arange(w)-704.);pr=h-(16+10*linha(w,90,63,3,True)+ (41*np.clip(1-np.maximum(0,u-120)/210.,0,1)**1.15)+5*(linha(w,18,64,3,True)-.5));m=yy>=pr[None];co=escarpa(m,65,pal('5c5a50 78746a 948e7c b0a890 c8bfa4 dcd4b8 eee8d0'),4,9,.4);v=m&((yy-pr[None])<7+16*fbm(w,h,60,30,66,3))|m&(fbm(w,h,44,18,67,3,True)>.60);co[v,:3]=RELVA[2:7][np.clip((fbm(w,h,16,6,68,3)*5.4-.4).astype(int),0,4)][v]
     for k in range(5):y0=h-14-k*10;d=1 if k%2 else -1;x0=704-44*d+k*3*d;tubo(co,[(x0,y0,1.6),(x0+88*d-k*6*d,y0-10,1.6)],pal('8a8474 c8c0aa ece6d2 fffdf0'),k,contorno=False)
-    co=nevoa(co,AR,.30);te=nevoa(templinho(10),AR,.14);base(co,te,704,int(pr[704])+3);c.camada('colina',co,.30,-97);g=c.grupo(.30,1408)
-    for x,k in ((520,'cipreste'),(548,'cipreste_medio'),(590,'cipreste'),(822,'cipreste_medio'),(858,'cipreste'),(900,'oliveira2'),(440,'oliveira'),(80,'cipreste'),(112,'cipreste_medio'),(260,'oliveira'),(1150,'cipreste'),(1300,'oliveira2')):a=nevoa(LZ_(R(k)),AR,.36);y=int(pr[x])-97+9;g.poe(a[int(a.shape[0]*.12):],x,y,raiz(a,1.8,3,9,.6 if 'oli' in k else .9,0))
+    co=nevoa(co,AR,.30);te=nevoa(templinho(10),AR,.14);base(co,te,704,int(pr[704])+3);c.camada('colina',co,.30,-141);g=c.grupo(.30,1408)
+    for x,k in ((520,'cipreste'),(548,'cipreste_medio'),(590,'cipreste'),(822,'cipreste_medio'),(858,'cipreste'),(900,'oliveira2'),(440,'oliveira'),(80,'cipreste'),(112,'cipreste_medio'),(260,'oliveira'),(1150,'cipreste'),(1300,'oliveira2')):a=nevoa(LZ_(R(k)),AR,.36);y=int(pr[x])-141+9;a=a[:int(a.shape[0]*.88)];g.poe(a,x,y-4,raiz(a,1.8,3,9,.6 if 'oli' in k else .9,0))
     m2=vazio(1408,70);cola(m2,nevoa(colina(1408,40,69,RELVA[2:],.62,190),AR,.14),0,30);c.camada('jardim',m2,.52,-52);g=c.grupo(.52,1408)
     for x,k in ((60,'oliveira'),(330,'cipreste'),(362,'cipreste_medio'),(394,'cipreste'),(760,'oliveira2'),(1010,'cipreste_medio'),(1044,'cipreste'),(1230,'oliveira')):a=nevoa(LZ_(R(k)),AR,.18);g.poe(a,x,12,raiz(a,2.2,3,9,.6 if 'oli' in k else .9,0))
     c.terra,T=pavimento(LARG,CHAO+BARRA,511,MARM,RELVA,tam=46,centro=92+BARRA,meia=54,solta=20,falta=.04,lasca=.08,fixa=PASSA(-1,92,46)+FIM(92),abre=((640,120),(1344,140)),mato=1);assenta_mosaico(c,640,74,mosaico(176,56,73),5);rachado(c.terra,T,515,60,'7a7a80');corte(c.terra,170+BARRA,PAREDAO[:7],'3a3a34',516)
@@ -190,7 +198,7 @@ def atrio2():
         a,p=vaso_flor(sd,('a03468 d05a90 f09cc0 ffe0ec','b84820 e87838 fcb060 ffecc0')[co_]);c.em(a,x,dy,.6);c.vivo(p,x,dy-14,raiz(p,1.8,3,6,.95,0),c.gb,0)
     c.oliveira('oliveira',1890,9);c.em(R('filosofo'),1814,10);c.em(R('toco'),1954,14);c.cipreste('cipreste_alto',2030,8);c.cipreste('cipreste',160,6);c.oliveira('oliveira2',210,9,1);c.em(R('altar'),1088,14);c.em(R('vasos'),1122,16);c.em(R('caida'),1580,15)
     for x,dy,k in ((502,13,3),(776,13,5),(1060,13,9),(1600,13,11),(1772,13,13),(1860,14,15),(1990,14,17),(120,14,19)):c.moita(x,dy,k,p=RELVA[1:])
-    c.fecha();passagem(c,-1);fecho(c,1,905);deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.ga,yb,cr,[junco(9+i*2,1590+i,RELVA[2:],None,6,14) for i in range(3)],1591,(6,14));c.im['plano']=c.plano;ordena(c,c.ga,c.gb);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q[0]=='a')));c.quadros(fio);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q is c.gc.o)))
+    c.fecha();passagem_atrio(c,-1);c.verde=RELVA[1:];fecho(c,1,905,'jardim');deita_sombras(c);c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.ga,yb,cr,[junco(9+i*2,1590+i,RELVA[2:],None,6,14) for i in range(3)],1591,(6,14));c.im['plano']=c.plano;ordena(c,c.ga,c.gb);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q[0]=='a')));c.quadros(fio);c.f.append(c.f.pop(next(i for i,q in enumerate(c.f) if q is c.gc.o)))
     final(c,yb,5151,RELVA[1:],pal('142820 1e3a28 2c5230 3f6c38 5c8a46'),('1e3a58',.20),folhas=(('d05a90','ffe0ec'),('5c8a40','bcd47c'),('f09cc0','ffffff')),po=('ffffff','fff6c0'));c.solta('borboleta',5,[['ffffff','4a5a7a'],['ffc850','5a3a1e'],['f49ac0','4a2038']],-40,70);c.op('e','bando',10,-94,'#ffffff',7,'a');c.op('e','bando',21,-76,'#e8f0f8',6,'a')
     c.sons=[['fonte',640,260,.8],['vento',1024,1400,.4]];return c
 if __name__=='__main__':roda_vivo('atrio',[atrio1,atrio2],'Arte dos dois trechos do Átrio do Sol, feita com as peças do próprio mapa antigo.')

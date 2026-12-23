@@ -48,12 +48,24 @@ def passagem(c,lado):
     X=ponta(lado);p=hera(R('poste'),5,q=.40);E=lambda a:a if lado>0 else vira(a)
     c.em(E(muro(108,24,881,topo=lambda u:1-.5*u)),X(1996),9);c.em(E(p),X(2078),20);c.em(E(R('vasos')),X(2054),20);c.moita(X(2100),21,7,r=8)
     q=c.luz(E(encurta(p,18,40)));c.gc.poe(q,X(2066),166);sombra_longa(c,q,X(2066),166,c.sx,c.sy,c.k,.7);c.contato(q,X(2066),166);c.moita(X(2090),168,9,c.gc,8)
-def fecho(c,lado,seed):
-    """fim da linha: o rochedo desce até a frente e uma coluna caída atravessa o caminho, sempre depois da última casa"""
+def fecho(c,lado,seed,tipo='rocha'):
+    """fim da linha, sempre depois da última casa. rocha: o rochedo desce até a frente · arcada: um pedaço da arcada desabou no caminho ·
+       jardim: a sebe tomou conta"""
     X=(lambda x:2047-x) if lado<0 else (lambda x:x);r=random.Random(seed);E=(lambda a:a) if lado>0 else vira
-    L=[(R('rochas'),2136,34),(R('caida'),2098,62),(cresce(R('rochas'),1.25,seed),2172,96),(R('blocos'),2106,112),(R('rochas'),2142,146),(R('toco'),2100,158)]
-    for a,x,y in L:a=c.luz(E(a));(c.gc if y>20 else c.gb).poe(a,X(x),y);c.contato(a,X(x),y);sombra_longa(c,a,X(x),y,c.sx,c.sy,c.k,.6)
-    for k in range(9):x=2088+r.randrange(0,90);c.moita(X(x),r.randrange(30,176),seed+k,c.gc,r.randrange(6,11))
+    if tipo=='rocha':L=[(R('rochas'),2136,34),(R('caida'),2098,62),(cresce(R('rochas'),1.25,seed),2172,96),(R('blocos'),2106,112),(R('rochas'),2142,146),(R('toco'),2100,158)]
+    elif tipo=='arcada':
+        L=[(muro(120,84,seed,topo=lambda u:.22+.78*u,p=CLARA,capa=CAPA,alt=(12,17),larg=(20,42)),2152,14),(cresce(R('caida'),1.15,3),2108,66),(R('toco2'),2182,74)]
+        for k,(x,y,w,h,g) in enumerate(((2118,30,44,22,-8),(2168,40,52,26,6),(2096,48,30,16,14),(2150,62,58,28,-14),(2112,90,46,24,9),(2166,98,60,32,-5),(2094,108,30,18,-20),(2136,124,56,28,12),(2182,132,50,30,-9),(2104,146,42,24,-6),(2152,160,62,32,8),(2106,174,34,20,18))):L.append((bloco(w,h,seed+k,gira=g),x,y))
+    else:
+        L=[(R('oliveira2'),2154,24),(R('toco2'),2096,72)]
+        for k,(x,y,w,h) in enumerate(((2120,34,78,44),(2172,56,96,58),(2112,88,70,42),(2166,104,104,64),(2102,136,72,44),(2160,152,110,66),(2106,172,76,42))):a=sebe(w,h,seed+k,SEBE,(None,'a03468 d05a90 f09cc0 ffe0ec','c8ccd4 e4e8ec ffffff ffffff')[k%3]);a=c.luz(a);x+=0;c.gc.poe(a,X(x),y,raiz(a,2.0,3,8,.95,.0));c.contato(a,X(x),y);sombra_longa(c,a,X(x),y,c.sx,c.sy,c.k,.6)
+    for a,x,y in L:
+        a=c.luz(E(a));(c.gc if y>20 else c.gb).poe(a,X(x),y);c.contato(a,X(x),y);sombra_longa(c,a,X(x),y,c.sx,c.sy,c.k,.6)
+    c.gc.o[3].sort(key=lambda q:q[2]+c.pecas[q[0]][0].shape[0])
+    if tipo!='jardim':
+        for k in range(9):x=2088+r.randrange(0,90);c.moita(X(x),r.randrange(30,176),seed+k,c.gc,r.randrange(6,11))
+SEBE=pal('0e1e16 16301e 224628 33603a 4c8046 6ea256 9cc474 cfe4a0')
+CLARA=pal('6a5a50 8c7a6a ab9883 c2b098 d4c4aa e2d5bc efe5ce faf4e4')
 P_CERO=pal('6a5a34 84703c 9c8646 b59e56 ccb86c e0d08a')
 def final(c,yb,seed,mato,rod,man=('4a4058',.22),n=74,folhas=(('5d6a38','9aa257'),('7a8544','bcbf78')),po=('fff6dc','f0d898')):
     """capim, sombra de nuvem, poeira e a beira escura da frente"""
@@ -74,6 +86,7 @@ def rodape_ruina(w,seed,p,h=60):
         W=r.randrange(40,96);H=r.randrange(10,24);a=rocha(silhueta(W,H,lambda u:math.sin(math.pi*min(1,max(0,u)))**.5*(.72+.25*math.sin(u*9+k)),seed+k,2.4,9),seed+k,p[:-1],13,.75,desce=.5);d=r.randrange(-90,90)
         for q in (0,w):base(o,a,x+d+q,h+2)
     o=dobra(o,w);c=capim(w,h-8,seed+1,p[1:],1.2,(6,h-26),.7,110);cola(o,c,0,8,atras=True);return o
+P_CINZENTO=pal('5a5452 7e7672 968e88 aaa29a bcb4aa ccc4b8 dcd4c8 ece6da');P_BARRO=pal('4a2620 703a2e 8e5040 a8664e bc8066 cea084 dec0a4 eedcc4');MEANDRO_COR=(pal('b8a88c d0c0a2 e4d6b8 f2e8d0'),pal('1c3a4c 2c5266 3c6a7e 588898'),pal('7a4a2a 9c6838 bc8a4c d8ae6c'))
 P_LAJE1=pal('75644f a08d78 b8a791 c7b9a2 d3c7b0 dfd4be eae1cd f6f0e0');AREIA1=pal('6a5842 84704f 9d875f b39b70 c4ad82 d2bd95 dfcda8 ecdfc0')
 def cnossos1():
     c=Sitio('cnossos1','8ab2cc','3a2e2a');c.vaos=[336,1072,1712];AR='d8ccb6'
@@ -229,17 +242,17 @@ def cnossos3():
     c.camada('muros2',labirinto_longe(1408,104,47,'1a264c',.36,2,(38,82),7),.46,-88);c.quadros([(fg,6,x,y,10,x%5) for x,y in ((140,-34),(388,-48),(700,-30),(930,-52),(1210,-38))],.46,1408);g=c.grupo(.46,1408)
     for x,k in ((250,'cipreste'),(278,'cipreste_medio'),(560,'cipreste'),(1060,'cipreste_medio'),(1086,'cipreste'),(1340,'cipreste')):a=nevoa(luz_(R(k),(.36,.46,.62),(2,6,18),.7),'1a264c',.30);g.poe(a,x,10,raiz(a,2.0,3,11,.9,0))
     c.nevoa(.6,-42,42,'5474b4',.24,-5,35)
-    c.terra,T=pavimento(LARG,CHAO+BARRA,311,P_LAJE1,AREIA1,tam=38,centro=92+BARRA,meia=60,solta=18,falta=.05,fixa=PASSA(-1,92,46)+FIM(92),abre=((690,60),(1328,130),(1860,60)));assenta_mosaico(c,1328,96,mosaico(140,43,53),5);rachado(c.terra,T,315,170);corte(c.terra,170+BARRA,PAREDAO[:7],'1a1424',316)
+    c.terra,T=ladrilho_palacio(LARG,CHAO+BARRA,311,[(P_LAJE1,.5),(P_CINZENTO,.5),(P_BARRO,.10)],AREIA1,MEANDRO_COR,fixa=((-140,60),(560,810),(1190,1466),(1780,1960)));assenta_mosaico(c,1328,96,mosaico(140,43,53),5);rachado(c.terra,T,315,170);corte(c.terra,170+BARRA,PAREDAO[:7],'1a1424',316)
     yb,cr=nossa_margem(c,[],3111,elevacoes=[(-90,60,-10),(120,60,-8),(368,84,-17),(690,200,-5),(1008,84,-17),(1328,200,-5),(1648,84,-17),(1900,120,-5)],limiar=-6,lasca=(TIJOLO,8,HERA[1:]))
     M=lambda L,h,s,f=None,**k:muro(L,h,s,topo=f,alt=(11,16),larg=(18,38),capeado=.8,queda_=.5,**k)
-    c.cipreste('cipreste_medio',196,6);c.em(M(76,46,331,lambda u:1-.7*u),252,8,0);c.cipreste('cipreste',70,6)
+    c.cipreste('cipreste_medio',128,4);c.cipreste('cipreste',92,4);c.em(M(110,80,331,lambda u:min(1,.5+u*1.6)*(1-.78*max(0,u-.52)*2)),236,8,0);c.em(M(120,86,333,lambda u:1-.66*max(0,u-.45)*1.8),-88,8,0);c.em(chifres(44,28,13),216,-70,0);tocha(c,206,-34);tocha(c,-98,-36)
     # muralha 1: portais cegos e o machado duplo
     c.em(M(214,82,341,lambda u:.35+.65*min(1,u*3.2)),566,8,0);c.em(M(168,82,343,lambda u:1-.6*max(0,u-.68)*3),842,8,0);c.em(M(84,62,347),704,7,0);c.em(chifres(46,30,3),620,-71,0);c.em(portal_cego('arco',1,5),536,10);c.em(portal_cego('arco',2,7),856,10);c.em(labrys(),692,15,0,1);tocha(c,626,-34);tocha(c,758,-34)
     # marco: a porta de Astério, com os dois guardas de pedra
     c.em(M(150,84,351,lambda u:.4+.6*min(1,u*2.4)),1160,8,0);c.em(M(150,84,353,lambda u:1-.62*max(0,u-.6)*2.5),1496,8,0);c.em(portal_cego('arcao',0,9),1328,12,0);G=de_pedra(monstro('w_minotaur'),f=1.42,dx=12);c.em(G,1210,17);c.em(vira(G),1446,17);c.em(chifres(54,34,5),1122,-73,0);c.em(chifres(54,34,7),1536,-73,0);tocha(c,1262,-38,1.1);tocha(c,1394,-38,1.1)
     # fim: os chifres sagrados e o muro que atravessa o caminho
     c.em(M(330,86,361,lambda u:.45+.55*min(1,u*3)),1890,8,0);c.em(chifres(118,84,11,CAPA[:7],1),1858,18);c.em(portal_cego('arco',1,13),2016,10);tocha(c,1768,-34,.8);tocha(c,1948,-36,.8);c.em(R('vasos'),1784,18);c.em(R('altar'),1858,24)
-    for x,dy,k in ((452,13,3),(604,14,5),(790,14,7),(1092,13,9),(1290,16,11),(1372,16,13),(1580,13,15),(1730,13,17),(1960,15,19),(262,13,21)):c.moita(x,dy,k)
+    for x,dy,k in ((452,13,3),(604,14,5),(790,14,7),(1092,13,9),(1290,16,11),(1372,16,13),(1580,13,15),(1730,13,17),(1960,15,19),(286,13,21),(170,13,23)):c.moita(x,dy,k)
     c.em(R('toco2'),930,12);c.em(R('blocos'),1560,14)
     c.fecha();passagem(c,-1);deita_sombras(c);c.fecha();c.acende(110,30,150,'8fb0ff',.10,.5,None,0)
     fim_do_labirinto(c);c.anoitece();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc);PN=ar(P_CERO,'26386c',.66)

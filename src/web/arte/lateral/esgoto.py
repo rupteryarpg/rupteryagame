@@ -120,16 +120,17 @@ def rodape_galeria(w,h,seed,p):
 @guarda
 def cipo_do_teto(w,h,seed):
     """abóbada escura do primeiro plano com raízes e limo pendurados"""
-    a=abobada(w,h,seed,pal('050809 0a0f10 121919 1c2624 2a3631 3c4a40'),4,8,40);m=a[...,3]>0;pelos(a,m,pal('0a120c 14241a 24401f 3a6228'),seed+1,int(w/16),(4,18));return a
+    a=abobada(w,h,seed,pal('050809 0a0f10 121919 1c2624 2a3631 3c4a40'),4,6,27);m=a[...,3]>0;pelos(a,m,pal('0a120c 14241a 24401f 3a6228'),seed+1,int(w/16),(4,18));return a
 def fundo_comum(c,s):
     c.camada('*ceu',ceu(1024,300,'04080a 060d10 0a1618 0e2222 143230 1e4640 2c5c50 3c7060',6,.10,.5,1.3),.03,-292);c.camada('*arcos1',galeria_longe(1024,250,s+1,'1c4a42',.62,7,48,46,96,TJ[:7]),.16,-250);c.nevoa(.26,-84,80,'4ab090',.20,4,3)
     c.camada('*arcos2',galeria_longe(1408,262,s+3,'0c2422',.40,6,88,40,112,TJ[:7]),.44,-258);fg=E_CH();c.quadros([(fg,6,x,y,10,x%5) for x,y in ((118,-58),(588,-60),(1056,-58),(1290,-56))],.44,1408);c.nevoa(.55,-50,50,'5ac0a0',.24,6,7)
 def E_CH():
     from cnossos import chamas_longe
     return chamas_longe()
-def chao_(c,seed,yb0=-4):
-    c.terra,T=pavimento(LARG,CHAO+BARRA,seed,PD,LAMA,tam=33,ach=.54,centro=86+BARRA,meia=70,solta=14,falta=.10,lasca=.16,persp=(.52,1.10),mancha=2.8,fundo=2);H=CHAO+BARRA
-    z=T&(fbm(LARG,H,60,22,seed+21,3)>.56)&(ruido(LARG,H,3,2,seed+22)>.62);c.terra[z,:3]=MUSGO[np.clip((2+3.4*ruido(LARG,H,4,3,seed+23)).astype(int),0,5)][z];rachado(c.terra,T,seed+25,80,'1a1a16');corte(c.terra,170+BARRA,TJ[:6],'060a0c',seed+27);return T
+RASA=pal('0c2628 17484a 2a736c 57ac94 b8f0d4')
+def chao_(c,seed,umido,buraco,pocas,tam):
+    """calçamento pequeno e gasto: tijolo aparecendo nos buracos, água nas juntas e poças rasas"""
+    c.terra,_=paralelepipedo(LARG,CHAO+BARRA,seed,PD,TJ,LAMA,RASA,umido=umido,buraco=buraco,musgo=MUSGO,corte_=tam);pocas_rasas(c,pocas,RASA,seed+31);corte(c.terra,170+BARRA,TJ[:6],'060a0c',seed+27)
 def ralos(c,L):
     a=E_('ralo',1.7)
     for x,y in L:X=x-a.shape[1]//2+MARGEM;Y=y-a.shape[0]//2+BARRA;sombra(c.terra,x+MARGEM,y+BARRA,20,11,.6);cola(c.terra,a,X,Y)
@@ -151,17 +152,19 @@ def lascas_do_rombo(c,xs,seed):
 def desmoronado(c,lado,seed):
     """ponta fechada: o teto da galeria caiu. Rocha, blocos com reboco e uma grade torta descem da parede até a frente, em pedras inteiras"""
     X=(lambda x:x) if lado>0 else (lambda x:2047-x);E=(lambda a:a) if lado>0 else vira;r=random.Random(seed);L=[]
-    m=forma(210,300,[(210,30),(150,40),(112,70),(86,120),(70,176),(40,214),(20,262),(14,299),(210,299)],seed,7,18);a=rocha(m,seed+1,ROX,27,.9,volume=.8,desce=.30,mist=.5,musgo=MUSGO[2:]);c.poe(E(a),X(2150),14,False)
-    for y in range(24,186,15):
+    m=forma(210,300,[(210,30),(150,40),(112,70),(86,120),(70,176),(40,214),(20,262),(14,299),(210,299)],seed,7,18);a=rocha(m,seed+1,ROX,27,.9,volume=.8,desce=.30,mist=.5,musgo=MUSGO[2:]);a[np.arange(300)[:,None]>288-12*ruido(210,2,17,2,seed+3)[0]]=0;c.poe(E(a),X(2150),14,False)
+    for y in range(9,186,12):
         for k in range(3):q=r.randrange(18,38)+k*4;x=2078+k*34+int(y*.06)+r.randrange(-9,9);g=PD if r.random()<.42 else ROX;s=rocha(silhueta(q*2,int(q*1.25),lambda v:math.sin(math.pi*min(1,max(0,v)))**.42*.92,seed+y+k,2.4,9),seed+y+k,g,max(12,q*.8),.85,volume=.9,desce=.5,musgo=MUSGO[2:] if k%2 else None);L.append((y+r.randrange(-3,4),x,s))
     b=vazio(56,64);G=pal('0c1012 1c2426 343f3e 55625a 84917c')
     for x in range(4,52,9):tubo(b,[(x,62,1.7),(x+7,4,1.6)],G,x)
     for y in (14,44):tubo(b,[(2,y+4,1.8),(54,y-1,1.8)],G,y)
     L.append((92,2098,deita(b,18)))
     for y,x,s in sorted(L,key=lambda q:q[0]):
-        s=E(s);sombra(c.chao[-CHAO:],X(x)+MARGEM+2,y+1,s.shape[1]*.5,5,.55);base(c.terra,s,X(x)+MARGEM,y+3+BARRA)
+        s=E(s);sombra(c.chao[-CHAO:],X(x)+MARGEM+2,y+1,s.shape[1]*.5,5,.55)
+        if y<25:c.poe(s,X(x),y+2,False)
+        else:base(c.terra,s,X(x)+MARGEM,y+3+BARRA)
 def esgoto1():
-    c=Gal('esgoto1','060d10','06090b',(.40,.44,.45));c.vaos=[336,976,1712];fundo_comum(c,41);chao_(c,1141);ralos(c,((180,104),(640,132),(1240,96),(1540,140),(1900,110)))
+    c=Gal('esgoto1','060d10','06090b',(.48,.46,.42));c.vaos=[336,976,1712];fundo_comum(c,41);chao_(c,1141,.34,.22,((92,140,46,9),(430,66,38,6),(790,128,60,11),(1130,150,34,7),(1404,78,48,8),(1800,146,56,10),(2010,70,34,6)),1.66);ralos(c,((180,104),(640,132),(1240,96),(1540,140),(1900,110)))
     mo=[(336,88,-46),(976,88,-46),(1712,88,-46)];rio=canal(c,1521,[(-144,-38),(400,-38),(1024,-39),(1600,-38),(2192,-38)],[(-144,-7),(400,-7),(1024,-6),(1600,-7),(2192,-7)],mo)
     m=pe_na_agua(c,np.ones((ALT,LARG),bool))
     for i,x in enumerate(c.vaos):m=rombo(m,x,104,1531+i*5)
@@ -255,7 +258,7 @@ def parede2(m,seed):
     """rocha morena da galeria velha com remendos de tijolo"""
     H,W=m.shape;a=rocha(m,seed,ROX,20,.95,contorno=False,volume=.4,desce=.2,mist=.5);b=parede(m,seed+5);x=np.arange(W)[None];f=(fbm(W,H,130,80,seed+7,3)>.50);d=nd.distance_transform_edt(~f);o=a.copy();o[f&m]=b[f&m];z=m&(d>0)&(d<4);o[z,:3]=(o[z,:3]*.55).astype(np.uint8);z=m&(fbm(W,H,26,20,seed+9,3)>.64);v=tinta(.2+.6*ruido(W,H,3,3,seed+11),MUSGO[:6],.3);o[z,:3]=(o[z,:3]*.5+v[z,:3]*.5).astype(np.uint8);return o
 def esgoto2():
-    c=Gal('esgoto2','050c10','05080a',(.34,.43,.46));c.SL=[];c.BO=[];c.vaos=[368,1008,1680];fundo_comum(c,41);T=chao_(c,2141);ralos(c,((560,126),(1130,100)))
+    c=Gal('esgoto2','040b12','04070b',(.27,.41,.52));c.SL=[];c.BO=[];c.vaos=[368,1008,1680];fundo_comum(c,41);chao_(c,2141,.56,.17,((96,82,40,8),(420,150,50,9),(620,88,34,6),(964,150,44,8),(1010,58,40,6),(1300,104,60,11),(1410,152,38,7),(1690,74,44,8),(1716,150,48,9),(2040,140,44,9)),2.05);ralos(c,((560,126),(1130,100)))
     mo=[(368,88,-46),(1008,88,-46),(1680,88,-46)];rio=canal(c,2521,[(-144,-38),(500,-39),(690,-42),(1100,-39),(1345,-34),(1600,-39),(2192,-38)],[(-144,-7),(500,-6),(690,-3),(1100,-7),(1345,-1),(1600,-7),(2192,-7)],mo,((770,-20,8,2.6),(600,-16,7,2.4),(1236,-16,9,3),(1462,-14,8,3),(1880,-22,8,2.6)))
     tabuado(c,1240,1452,2527);m=pe_na_agua(c,np.ones((ALT,LARG),bool))
     for i,x in enumerate(c.vaos):m=rombo(m,x,104,2531+i*5)
