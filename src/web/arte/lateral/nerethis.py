@@ -170,7 +170,8 @@ def nerethis2():
     for x,k in ((90,3),(720,3),(1260,3),(1880,3)):a,pf=tentaculo(k);longe_(a,x,2,pf)
     for x in (820,1722):a=peca('dead_Dead_tree_shadow1_2');longe_(a,x,3,raiz(a,1.4,3,16,.7,0))
     margem_do_estige(c,rio,atras,3311,(8,16))
-    q1=queda(58,92,3321,P_CASC,8,topo=0,fios=(2.6,34));q2=queda(34,92,3323,P_CASC,8,topo=0,fios=(2.4,30));base(atras,q1[:,:q1.shape[1]//8],592+MARGEM,HOR-36);base(atras,q2[:,:q2.shape[1]//8],1966+MARGEM,HOR-32)
+    q1=queda(58,236,3321,P_CASC,8,topo=0,fios=(2.6,34));q2=queda(34,236,3323,P_CASC,8,topo=0,fios=(2.4,30)) # vêm do teto: no celular em pé vê-se até lá
+    base(atras,q1[:,:q1.shape[1]//8],592+MARGEM,HOR-36);base(atras,q2[:,:q2.shape[1]//8],1966+MARGEM,HOR-32)
     rio.queda(592,66,-40).queda(1966,40,-38)
     for x,y,rx in ((-20,-20,8),(150,-14,8),(220,-24,6),(486,-14,8),(530,-24,7),(662,-24,8),(900,-24,6),(1120,-14,8),(1190,-22,7),(1290,-14,8),(1500,-22,7),(1740,-14,8),(1850,-22,8),(2010,-14,8)):rio.pedra(x,y,rx)
     # a serpente do rio sai da água inteira: a cabeça e o arco num lugar, a corcova do rabo mais adiante

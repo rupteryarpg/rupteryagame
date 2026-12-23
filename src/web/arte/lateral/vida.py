@@ -172,8 +172,11 @@ def penhasco(w,h,seed,p,musgo,boca,tam=15):
     c,l,y=boca
     def f(u):
         x=u*w;a=math.sin(math.pi*min(1,max(0,u)))**.42;b=.86+.10*math.sin(u*11+seed)+.06*math.sin(u*23)
-        q=max(0,1-abs(x-c)/(l*.72));return a*b*(1-q)+min(a*b,(h-y)/h)*q
+        q=min(1,1.7*max(0,1-abs(x-c)/(l*.8)));return a*b*(1-q)+min(a*b,(h-y)/h)*q
     m=quebra(silhueta(w,h,f,seed,3,14),seed+3,3,10);return rocha(m,seed,p,tam,.72,musgo=musgo,volume=.6,desce=.4)
+def labio(img,x,meia=11):
+    """linha em que o rochedo acaba na boca da cascata: a água nasce daí, nunca do meio da pedra"""
+    return int(np.median([(img[:,k,3]>127).argmax() for k in range(x-meia,x+meia+1)]))
 def apara(tira_,ini,fim,seed=3):
     """deixa a tira só entre as colunas ini e fim, com a ponta rala"""
     r=np.random.RandomState(seed);x=np.arange(tira_.shape[1]);k=np.minimum(x-ini,fim-x)/26.;o=tira_.copy();o[:,r.rand(len(x))>k]=0;return o
