@@ -70,3 +70,5 @@ O dono ainda não ouviu. Demonstrações em `/home/claude/work/som/final/10-…`
 - Tons das músicas: `ceu` Sol maior, `ninho` e `poco` Ré#, `altar` Dó maior ou Mi menor, `campos-orcs` Lá, `subterraneo` Dó maior ou Lá menor, `olimpo` Ré maior.
 - O MP3 decodificado não bate igual nas duas pontas do laço: girar o círculo e escolher a melhor volta tira o degrau. `bosque` e `altheon` ainda têm um degrau pequeno.
 - Preço real na ElevenLabs: 1,6 crédito por segundo de som e perto de 2 por chamada do sandbox.
+- Medidores prontos em `/home/claude/work/som/amb2` (fora do Git): `regua2.py` (tabela), `parecidos.py` (par a par), `detalhes.py` (detalhe contra o fundo), `estalos.py` (volta do laço), `folga.py` (ambiente contra a luta), `prova5.py` (teste por escolha).
+- Mais fracos dos sete, na minha medida: o acorde da Coroa, que na rajada ainda puxa para o assombrado, e a asa das Harpias e o pano do Átrio, que o modelo confunde com passos.
