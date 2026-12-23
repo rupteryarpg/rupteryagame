@@ -284,6 +284,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 ### Respawn no ritmo do Tibia
 
 - Monstro de hunt volta 30 s depois de morrer (`RESPAWN` em [game.js](game.js); no servidor, [servidor/respawn-30.sql](servidor/respawn-30.sql)). Acabou o tempo, ele nasce, mesmo com gente perto (como no Tibia). Sem coleira: o monstro persegue até onde o jogador for (`Tatica.CASA` é infinito) e só larga se o jogador sair da área ou ficar a mais de 10 SQMs; o servidor aceita a posição em qualquer ponto do andar, perto de quem a envia. Online o servidor decide ([servidor/respawn-tibia.sql](servidor/respawn-tibia.sql): `jogo_command`/`world_command` na morte e no sync); fora do online, `respawnEm` e `renasce` em [game.js](game.js).
+- **Bicho longe de onde nasceu nunca fica imune** (23/12/2026). `state` em [world-online.js](world-online.js) manda a posição de quem está perto do herói agora, não de quem nasceu perto, e a resposta do sync traz quem nasceu perto, quem está perto agora e quem veio nessas posições ([servidor/bicho-longe.sql](servidor/bicho-longe.sql), volta em desfazer-bicho-longe.sql): o golpe conta e a vida e a morte chegam em todas as telas. Voltando para casa (`m.returning`, em `think` de [game.js](game.js)) ele continua valendo como alvo e volta a lutar se apanha, é provocado ou vê o herói. Testes: casos "bicho…" e "quem não puxou…" em partida.cjs e "bicho longe…" em regras.cjs.
 
 ### Guildas, ficha de jogador, rankings e GvG
 

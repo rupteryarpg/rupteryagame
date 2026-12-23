@@ -235,8 +235,9 @@ function state(){
  noteF();
  const poses=[];
  // Aba escondida sem o relógio de fundo não simula: mantém o jogador presente e deixa as criaturas para quem está vendo.
+ // Vai quem está perto do herói agora, tenha nascido onde for: o servidor só aceita golpe perto da última posição que recebeu.
  if(!document.hidden||window.rpFundo?.ativo)for(const m of monsters){if(m.passive||m.cfg.echo||m.cfg.room||m.cfg.dev)continue;
-  if(Math.abs(m.home.x-p.x)>860||Math.abs(m.home.y-p.y)>675||m.dead||poses.length>=70)continue;
+  if(Math.abs(m.x-p.x)>860||Math.abs(m.y-p.y)>675||m.dead||poses.length>=70)continue;
   poses.push([m.index,Math.round(m.x),Math.round(m.y),worldTime<m.actionEnd?m.action:null,!!m.flip])
  }
  if(!inFlight&&(pending.length||usos.length||ecoHits.length))inFlight={batch:++batch,hits:pending.splice(0,32),usos:usos.splice(0,40),eco:ecoHits.splice(0,4)};
@@ -484,7 +485,7 @@ function peerMenuOpen(v,e){
 }
 document.addEventListener('pointerdown',e=>{if(!peerMenu.hidden&&!e.target.closest('#rp-peer-menu')&&performance.now()-lastTap.t>60)peerMenu.hidden=true},true);
 window.addEventListener('keydown',e=>{if(e.key==='Escape')peerMenu.hidden=true});
-window.addEventListener('keydown',e=>{if(!online||paused||/INPUT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key.toLowerCase()==='v'){e.preventDefault();hit()}},true);
+window.addEventListener('keydown',e=>{if(!online||paused||/INPUT|TEXTAREA/.test(e.target?.tagName||''))return;if(e.key?.toLowerCase()==='v'){e.preventDefault();hit()}},true);
 
 // Party: authenticated server-side membership, invitations and leader controls.
 const partyStyle=document.createElement('style');partyStyle.textContent='#rp-party{margin-top:8px;padding:7px;border:1px solid #957b50;background:#171821;color:#ebd7ae;font-size:11px}#rp-party-members{display:grid;gap:4px;margin:4px 0}#rp-party-status,#rp-party-invite,#rp-party-out{margin:4px 0;line-height:1.4}.rp-party-member{display:flex;align-items:center;justify-content:space-between;gap:6px}.rp-party-member span{overflow-wrap:anywhere}#rp-party button{min-height:29px;margin:2px;border:1px solid #856c42;background:#25262f;color:#eedbb6}#rp-party-invite span{display:block;color:#f6cf83}#rp-party-invite:empty,#rp-party-out:empty{display:none}';

@@ -8,7 +8,7 @@
  const panel=()=>['rp-online','rp-inv','rp-lobby','ol-guide','vt'].some(id=>{const el=$(id);return el&&!el.hidden&&getComputedStyle(el).display!=='none'});
  function active(){return ready&&p&&!p.dead&&!mapOpen&&!paused&&!document.body.classList.contains('kit-open')&&!panel()&&(!window.rpAlpha||window.rpAlpha.status().connected)}
  function nearby(m){
-  if(!m||m.dead||m.passive||m.hp<=0||m.returning||tileDistance(m,p)>14)return false;
+  if(!m||m.dead||m.passive||m.hp<=0||tileDistance(m,p)>14)return false;
   return regionOf(m)===regionOf(p)&&mesmoTrecho(m,p)
  }
 function options(){
@@ -94,13 +94,13 @@ function options(){
  const original=render;
  render=function(){
    original();
-   if(target&&(target.dead||p.dead||target.passive||target.returning||!monsters.includes(target))){target=null;auto=false;path=[]}
+   if(target&&(target.dead||p.dead||target.passive||!monsters.includes(target))){target=null;auto=false;path=[]}
    if(target)mark(target);
    if(performance.now()>refresh){sync();refresh=performance.now()+100}
  };
  if(!window.rpAlpha){
    const oldPick=pick;
-   pick=function(m,on=true){if(m?.passive||m?.returning)return;if(p?.pendingHit&&p.pendingHit.m!==m)p.pendingHit=null;return oldPick(m,on)}
+   pick=function(m,on=true){if(m?.passive)return;if(p?.pendingHit&&p.pendingHit.m!==m)p.pendingHit=null;return oldPick(m,on)}
  }
  $('mobileTarget').onclick=next;
 })();

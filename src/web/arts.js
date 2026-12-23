@@ -69,7 +69,7 @@ function clear(a,b){
 }
 function front(a,d,b){return D(a,b)===1&&(b.gx-a.gx)*d.dx+(b.gy-a.gy)*d.dy>0}
 const radius=(o,v,r)=>Math.hypot(o.gx-v.gx,o.gy-v.gy)<=r+.001;
-const valid=m=>m&&!m.dead&&!m.passive&&!m.returning&&(!m.cfg.front||Frontier.locate(p)?.id===m.cfg.zone);
+const valid=m=>m&&!m.dead&&!m.passive&&(!m.cfg.front||Frontier.locate(p)?.id===m.cfg.zone);
 const palette={glad:'gold',cent:'ice',dwarf:'earth',arch:'leaf',sam:'ice',viking:'earth',clerig:'gold',monk:'ice'};
 function tune(){
  for(const c of classes){

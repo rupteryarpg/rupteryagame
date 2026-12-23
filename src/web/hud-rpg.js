@@ -81,7 +81,7 @@ const livre=e=>!(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,texta
 window.addEventListener('keydown',e=>{
  if(!livre(e)||!P()||!pronto())return;
  let flag=false;try{flag=paused||mapOpen}catch{}if(flag)return;
- const k=e.key.toLowerCase();let n=-1;
+ const k=e.key?.toLowerCase();let n=-1;
  // As teclas escolhidas pelo jogador chegam aqui como 1 e 2 (teclas.js faz a troca).
  if(k==='1')n=0;else if(k==='2')n=1;
  if(n<0)return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)usar(n)

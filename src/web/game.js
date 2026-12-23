@@ -379,7 +379,8 @@ function updateMapMarker(){if(!p)return;const z=Frontier.huntAt(p);if(z){const [
 function toggleMap(open=!mapOpen){if(open)Frontier.atlasState(Frontier.huntAt(p));mapOpen=open;paused=open;$('mapOverlay').hidden=!open;keys={};pendingDir=null;updateMapMarker()}
 $('worldMap').onclick=()=>toggleMap();$('closeMap').onclick=()=>toggleMap(false);
 const moveKeys=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','numpad1','numpad2','numpad3','numpad4','numpad6','numpad7','numpad8','numpad9'];
-function inputKey(e){return /^Numpad[1-9]$/.test(e.code)?e.code.toLowerCase():e.key.toLowerCase()}
+// O preenchimento automático de senha do navegador dispara keydown sem `key`: vira tecla nenhuma.
+function inputKey(e){return /^Numpad[1-9]$/.test(e.code)?e.code.toLowerCase():(e.key||'').toLowerCase()}
 window.addEventListener('keydown',e=>{let k=inputKey(e);if(k==='tab')return;if(window.rpMoveMode==='click'&&!document.body.classList.contains('rp-touch')&&moveKeys.includes(k)){e.preventDefault();return;}if(k==='m'||(k==='escape'&&mapOpen)){e.preventDefault();if(!e.repeat)toggleMap();return}if(mapOpen)return;if([...moveKeys,' ','tab','q','e','r','h'].includes(k)){e.preventDefault();keys[k]=true;if(moveKeys.includes(k)){if(!e.repeat){let d=directionInput();if(d.dx||d.dy)pendingDir=d}return}if(e.repeat||!ready)return;if(k==='tab'){let alive=monsters.filter(m=>!m.dead&&!m.passive&&inView(m.x-16,m.y-45,32,50)).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));if(alive.length)pick(alive[(alive.indexOf(target)+1)%alive.length],false)}else if(['q','e','r'].includes(k))skill(k);else if(k==='h')potion();else if(k===' ')attack()}});
 window.addEventListener('keyup',e=>{keys[inputKey(e)]=false});window.addEventListener('blur',()=>{keys={};pendingDir=null});
 for(let b of document.querySelectorAll('[data-dir]')){let k=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;let d=directionInput();if(d.dx||d.dy)pendingDir=d};b.onpointerup=b.onpointercancel=()=>keys[k]=false}
@@ -1129,8 +1130,11 @@ function think(m,dt){
   if(home>0)m.returning=true;
   if(!home&&!m.step){m.returning=false;curaEmCasa(m);return}
  }
+ // Voltando para casa ele continua valendo como alvo (pedido do dono, 23/12/2026). Quem apanha ou é provocado no caminho (aggro), ou vê o
+ // herói de novo, larga a volta e luta. Só começa a voltar a mais de 10 casas e a visão é de 5 a 7: não fica trocando de ideia no meio.
+ else if(m.returning&&(m.aggro||d<=(m.cfg.boss?7:Tatica.visao(m.cfg))&&sight(m,p))){m.returning=false;m.aggro=true;m.route=[];m.nextPath=0}
  if(m.returning){
-  if(m.step)return;
+  if(m.step||m.stun>worldTime)return;
   if(home===0){m.returning=false;curaEmCasa(m);m.aggro=false;m.route=[];return}
   if(worldTime>=m.nextPath){
    m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.62;
@@ -1194,7 +1198,7 @@ function installCombat(){
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
   if(Frontier.sheltered(p))return;if(!m?.cfg?.front)return damage(m,n);
-  if(m.passive||m.dead||m.returning||locate(p)?.id!==m.cfg.zone||!sight(p,m))return;
+  if(m.passive||m.dead||locate(p)?.id!==m.cfg.zone||!sight(p,m))return;
   const active=m.wind||m.bite,pre=[m.action,m.actionStart,m.actionEnd,m.actionDur];
   damage(m,n);
   if(m.dead){m.wind=m.bite=null;m.respawn=worldTime+respawnEm(m)}
@@ -1356,7 +1360,7 @@ function install(){
    }
    e.stopImmediatePropagation();if(!['Enter',' '].includes(e.key))e.preventDefault();return
   }
-  if(e.key.toLowerCase()==='b'&&!e.repeat&&!paused){e.preventDefault();e.stopImmediatePropagation();showGuide()}
+  if(e.key?.toLowerCase()==='b'&&!e.repeat&&!paused){e.preventDefault();e.stopImmediatePropagation();showGuide()}
  },true);
  cv.addEventListener('pointerdown',e=>{
   if(!ready||p.dead||paused)return;const o=eventXY(e);
