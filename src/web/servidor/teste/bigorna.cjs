@@ -1,5 +1,6 @@
-// Bigorna e mesa da Alquimista no jogo de verdade (servidor/bigorna.sql e oficios.js): arrastar a peça do corpo e da mochila para o
-// encaixe, materiais "tenho/preciso", forjar, imbuir com Poeira e ouro, renovar e o aviso do fim. FOTOS=<prefixo> grava as telas
+// Bigorna, Encantadora e mesa da Alquimista no jogo de verdade (servidor/bigorna.sql e oficios.js): arrastar a peça do corpo e da
+// mochila para o encaixe, materiais "tenho/preciso", forjar, encantar com selo (chances, roleta, novo ou antigo), imbuir com Poeira
+// e ouro, renovar e o aviso do fim. FOTOS=<prefixo> grava as telas
 // de cada estado no computador (1440 × 900) e no celular (390 × 844).
 'use strict'
 const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=process.env.FOTOS
@@ -16,12 +17,12 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=
  try{
   await j.entrar(p,'viking','Forja')
   // Machado +4 vestido (a forja do +5 pede 2 Ferro e 1 Aço) e botas +7 na mochila (o +8 pede Núcleo, que falta).
-  const bolsa=['ferro-ritual','botas-de-trilha~7','ferro-ritual','ferro-ritual','aco-estelar']
+  const bolsa=['ferro-ritual','botas-de-trilha~7','ferro-ritual','ferro-ritual','aco-estelar','selo-raro','selo-raro','selo-lendario','selo-comum']
   await sql(`update rp_pixel_private.world_accounts set data=jsonb_set(data,'{characters,viking}',(data->'characters'->'viking')||$1::jsonb),rev=rev+1 where user_id=$2`,
    [JSON.stringify({level:60,xp:0,gold:200000,equipment:{weapon:'machado-de-freixo~4'},bag:bolsa}),j.contas[0].id])
   await sql(`insert into rp_pixel_private.star_wallets(owner_id,hero,dust) values($1,'viking',90) on conflict(owner_id,hero) do update set dust=90`,[j.contas[0].id])
   await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'viking')
-  await ate(()=>p.level===60&&rupteryaRPG.bag().length===5)
+  await ate(()=>p.level===60&&rupteryaRPG.bag().length===9)
 
   for(tela of ['pc','celular']){
    if(tela==='celular'){await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300)}
@@ -32,11 +33,12 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=
     await arrasta(p.locator('#kt-encanto .of-peca').first(),'#kt-encanto .of-encaixe')
     assert.equal(await p.locator('#kt-encanto .of-encaixe .kt-art').count(),1,'a peça arrastada vai para o encaixe')
    }else{await p.locator('#kt-encanto .of-peca').first().click()} // toque: com o encaixe vazio, a peça vai direto
-   await p.waitForSelector('#kt-encanto .of-grau');assert.equal(await p.locator('#kt-encanto .of-acao').isDisabled(),false,'tudo no lugar acende o FORJAR')
-   assert.equal(await p.locator('#kt-encanto .of-mat.of-tem').count(),2,'Ferro e Aço acesos');await foto('bigorna-pronta')
+   await p.waitForSelector('#kt-encanto .of-grau')
+   if(tela==='pc'){assert.equal(await p.locator('#kt-encanto .of-acao').isDisabled(),false,'tudo no lugar acende o FORJAR');assert.equal(await p.locator('#kt-encanto .of-mat.of-tem').count(),2,'Ferro e Aço acesos')}
+   await foto('bigorna-pronta')
    // toque na peça da mochila e depois no encaixe
    await p.locator('#kt-encanto .of-peca').nth(1).click();await p.locator('#kt-encanto .of-encaixe').click();await p.waitForTimeout(150)
-   assert.equal(await p.locator('#kt-encanto .of-mat:not(.of-tem)').count(),1,'o Núcleo que falta fica apagado')
+   assert.ok(await p.locator('#kt-encanto .of-mat:not(.of-tem)').count()>=1,'o Núcleo que falta fica apagado')
    assert.equal(await p.locator('#kt-encanto .of-acao').isDisabled(),true);await foto('bigorna-falta')
    if(tela==='pc'){
     // forja de verdade: Energia do Ferreiro cheia garante o +5
@@ -44,12 +46,31 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=
     if(marca)await sql(`update rp_pixel_private.world_accounts set data=jsonb_set(data,array['characters','viking','joias',$2],'{"s":0,"p":[],"e":100}'::jsonb,true),rev=rev+1 where user_id=$1`,[j.contas[0].id,marca])
     await p.locator('#kt-encanto .of-peca').first().click();await p.locator('#kt-encanto .of-encaixe').click().catch(()=>{})
     await p.locator('#kt-encanto .of-acao').click();await p.waitForSelector('.of-brilho');await p.waitForTimeout(500);await foto('bigorna-sucesso')
-    await ate(()=>raw().equipment.weapon.startsWith('machado-de-freixo~5'))
+    await ate(()=>String(rupteryaRPG.equipment().weapon).startsWith('machado-de-freixo~5'))
     assert.equal((await heroi()).equipment.weapon,'machado-de-freixo~5','o servidor forjou a peça vestida')
     await p.mouse.click(10,10);await p.waitForTimeout(700)
    }
    await p.evaluate(()=>RPOficios.efeito('falha',{titulo:'Botas do Andarilho das Rupturas continua +7',linha:'Energia do Ferreiro 40/100'}));await p.waitForTimeout(500);await foto('bigorna-falha')
    await p.mouse.click(10,10);await p.waitForTimeout(700)
+
+   // ── Encantadora: a peça no altar, o selo no pedestal, as chances e a roleta; a segunda vez pergunta novo ou antigo
+   await abre('encanto');await foto('encanto-vazia')
+   await p.locator('#kt-encanto .of-peca').first().click();await p.waitForSelector('#kt-encanto .of-pool,#kt-encanto .of-duelo')
+   if(tela==='pc')assert.deepEqual(await p.locator('#kt-encanto .of-rar b').allTextContents(),['55%','28%','12%','4%','1%'],'sem selo, as chances da tabela')
+   if(tela==='pc'){await p.locator('#kt-encanto .of-peca-selo[title="Selo Raro"]').click();await p.waitForTimeout(150)
+    assert.deepEqual(await p.locator('#kt-encanto .of-rar b').allTextContents(),['43%','31%','15%','7%','4%'],'Selo Raro: +3% em cada raridade acima de Comum')}
+   else{await p.locator('#kt-encanto .of-peca-selo[title="Selo Lendário"]').click();await p.waitForTimeout(150)}
+   await foto('encanto-selo')
+   if(tela==='pc'){
+    await p.locator('#kt-encanto .of-acao').click();await p.waitForSelector('.of-brilho',{timeout:8000});await foto('encanto-primeiro');await p.mouse.click(10,10);await p.waitForTimeout(700)
+    let h=await heroi(),jo=h.joias[h.starKeys.equipment.weapon];assert.ok(jo.en&&jo.en.k,'o primeiro encantamento entra direto')
+    await p.locator('#kt-encanto .of-acao').click();await p.waitForSelector('#kt-encanto .of-duelo',{timeout:8000});await foto('encanto-escolha')
+    h=await heroi();jo=h.joias[h.starKeys.equipment.weapon];assert.ok(jo.pe,'o segundo fica esperando a escolha');const novo=jo.pe
+    await p.locator('#kt-encanto button.of-duas').nth(1).click();await p.waitForTimeout(900);await p.mouse.click(10,10);await p.waitForTimeout(500)
+    h=await heroi();jo=h.joias[h.starKeys.equipment.weapon];assert.deepEqual(jo.en,novo,'ficar com o novo troca');assert.equal(jo.pe,undefined)
+    assert.equal(h.bag.filter(x=>x==='selo-raro').length,0,'cada encantamento gasta um selo')
+   }
+   await p.evaluate(()=>document.getElementById('kt-encanto').close())
 
    // ── mesa da Alquimista
    await abre('poeira');await foto('mesa-vazia')

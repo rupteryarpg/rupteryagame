@@ -8,6 +8,11 @@
 --     cobram de novo. Quando acaba, a peça volta ao normal. Peça vendida no Mercado leva o tempo que resta (marca_dados).
 --  3. Peças que já tinham passiva ganham 12 horas cheias agora e depois acabam como as outras.
 --  4. A inscrição antiga pela função da Poeira (stellar_command 'inscribe', 10 de Poeira e para sempre) sai.
+--  5. Encantadora nova: um encantamento por peça, com raridade (Comum, Incomum, Raro, Épico, Lendário). `encantar_rolar` gasta
+--     ouro e, se vier, um selo (Comum, Incomum, Raro, Arcano = Épico, Lendário): cada nível de selo soma 1% em cada raridade
+--     acima de Comum (cat_config 'encantamento'). Peça que já tem encantamento guarda o novo em c.joias[marca].pe até o jogador
+--     escolher (`encantar_escolher`, novo=true fica com o novo). atributos_peca soma c.joias[marca].en na ficha.
+--     Selos caem de Elite pelo grau (1 Comum, 2 Incomum, 3 Raro, 4 Arcano) e o Lendário de chefe (30%) e de Eco (10%).
 -- O Despertar do Eco continua igual. Se algum trecho não bater, nada é aplicado. Rodar de novo não muda nada.
 -- Volta: desfazer-bigorna.sql.
 
@@ -17,7 +22,7 @@ alter table rp_pixel_private.copia_bigorna enable row level security;
 revoke all on rp_pixel_private.copia_bigorna from public,anon,authenticated;
 insert into rp_pixel_private.copia_bigorna(nome,def)
 select p.oid::regprocedure::text,pg_get_functiondef(p.oid) from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname='rp_pixel_private' and p.proname in('jogo_command','ficha_base','stellar_command')
+ where n.nspname='rp_pixel_private' and p.proname in('jogo_command','ficha_base','stellar_command','atributos_peca','premiar')
 on conflict(nome) do nothing;
 
 -- Tabela do imbuimento. `escolhas`: bônus possíveis por tipo de peça (as chaves de estrelas.js); `outros` para o que não está na lista.
@@ -29,6 +34,20 @@ insert into rp_pixel_private.cat_config(chave,valor) values('imbuimento',$cfg${"
 on conflict(chave) do nothing;
 
 alter table rp_pixel_private.star_wallets add column if not exists contado timestamptz;
+
+-- Selos da Encantadora (o Selo Arcano já existe e é o Épico).
+insert into rp_pixel_private.cat_itens(id,base,slot,nivel,classes,maos,kit,premium,eco,eco_de,fonte,chance,raridade,grupo,loja,preco,venda,forja,forja_custo,mana,atributos)
+select v.id,v.id,null,1,f.classes,0,true,false,false,null,null,null,v.r,f.grupo,null,0,v.venda,null,null,null,'{}'::jsonb
+from rp_pixel_private.cat_itens f,(values('selo-comum',0,60),('selo-incomum',1,150),('selo-raro',2,350),('selo-lendario',4,2000)) v(id,r,venda)
+where f.id='selo-arcano'
+on conflict(id) do update set raridade=excluded.raridade,venda=excluded.venda,grupo=excluded.grupo;
+-- Encantadora: chances da raridade (Comum a Lendário, em %), multiplicador do valor, bônus de cada selo e o que cada peça pode
+-- ganhar (as mesmas listas de afixos.js → POOL). A mesma tabela fica em oficios.js (ENCANTO_CFG) para a tela mostrar.
+insert into rp_pixel_private.cat_config(chave,valor) values('encantamento',$cfg${"versao":1,"chances":[55,28,12,4,1],"mult":[1,1.25,1.5,2,2.6],
+ "selos":{"selo-comum":1,"selo-incomum":2,"selo-raro":3,"selo-arcano":4,"selo-lendario":5},"ouro":100,"ouroNivel":30,
+ "pool":{"weapon":["crit","haste","fisico","roubo","bonus"],"offhand":["hp","cura","crit","resist"],"helmet":["hp","mp","resist","crit"],"chest":["hp","resist","mp"],
+  "legs":["hp","resist","move"],"hands":["crit","haste","hp","resist"],"boots":["move","hp","resist"],"ring":["crit","roubo","fisico","hp","mp","resist"],"neck":["mp","cura","hp","resist","crit"]}}$cfg$::jsonb)
+on conflict(chave) do nothing;
 
 do $migration$
 declare src text; antes text; p1 int; p2 int;
@@ -51,13 +70,112 @@ begin
   execute src;
  end if;
 
+ -- O encantamento da peça entra na ficha.
+ src:=pg_get_functiondef('rp_pixel_private.atributos_peca(rp_pixel_private.cat_itens,jsonb)'::regprocedure);
+ if position($a$jo->'en'$a$ in src)=0 then
+  antes:=src;src:=replace(src,$a$  e:=jo->>'el';$a$,$b$  if jsonb_typeof(jo->'en')='object' and jo->'en' ? 'k' then
+    a:=rp_pixel_private.somar_afixos(a,case when jo->'en'->>'k' in('bonus','resist') then jsonb_build_object(jo->'en'->>'k',jsonb_build_object(jo->'en'->>'e',(jo->'en'->>'v')::numeric))
+      else jsonb_build_object(jo->'en'->>'k',(jo->'en'->>'v')::numeric) end,1);
+  end if;
+  e:=jo->>'el';$b$);
+  if src=antes then raise exception 'bigorna: atributos_peca mudou'; end if;
+  execute src;
+ end if;
+
+ -- Selos por raridade: de Elite pelo grau, o Lendário de chefe e de Eco.
+ src:=pg_get_functiondef('rp_pixel_private.premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)'::regprocedure);
+ if position('selo-lendario' in src)=0 then
+  antes:=src;src:=replace(src,$a$case when grau>0 and random()<least(1,.15*taxa) then 'selo-arcano' end,case when m.chefe then 'nucleo-de-ruptura' end],null) loop$a$,
+    $b$case when grau>0 and random()<least(1,.15*taxa) then (array['selo-comum','selo-incomum','selo-raro','selo-arcano'])[least(grau,4)] end,case when m.chefe then 'nucleo-de-ruptura' end,
+        case when m.chefe and random()<least(1,.3*taxa) then 'selo-lendario' end],null) loop$b$);
+  if src=antes then raise exception 'bigorna: saque de selos mudou'; end if;
+  antes:=src;src:=replace(src,$a$    if random()<least(1,.2*taxa) and not rp_pixel_private.cheia(c->'bag','nucleo-de-ruptura',espaco) then$a$,
+    $b$    if random()<least(1,.1*taxa) and not rp_pixel_private.cheia(c->'bag','selo-lendario',espaco) then
+      c:=rp_pixel_private.guardar(c,'selo-lendario');itens:=itens||to_jsonb('selo-lendario'::text); end if;
+    if random()<least(1,.2*taxa) and not rp_pixel_private.cheia(c->'bag','nucleo-de-ruptura',espaco) then$b$);
+  if src=antes then raise exception 'bigorna: saque do Eco mudou'; end if;
+  execute src;
+ end if;
+
  src:=pg_get_functiondef('rp_pixel_private.jogo_command(text,jsonb)'::regprocedure);
  if position('cat_config where chave=''imbuimento''' in src)=0 then
-  antes:=src;src:=replace(src,$a$carteira rp_pixel_private.star_wallets%rowtype;$a$,$b$carteira rp_pixel_private.star_wallets%rowtype; onde int; acabou boolean:=false; corre numeric;$b$);
+  antes:=src;src:=replace(src,$a$carteira rp_pixel_private.star_wallets%rowtype;$a$,$b$carteira rp_pixel_private.star_wallets%rowtype; onde int; acabou boolean:=false; corre numeric; en_k text; en_r int; en_v numeric;$b$);
   if src=antes then raise exception 'bigorna: declarações mudaram'; end if;
   -- A mesa da Alquimista fica em casa.
-  antes:=src;src:=replace(src,$a$'reencantar','selar','infundir') and not na_vila$a$,$b$'reencantar','selar','infundir','inscrever') and not na_vila$b$);
+  antes:=src;src:=replace(src,$a$'reencantar','selar','infundir') and not na_vila$a$,$b$'reencantar','selar','infundir','inscrever','encantar_rolar','encantar_escolher') and not na_vila$b$);
   if src=antes then raise exception 'bigorna: lista da casa mudou'; end if;
+  antes:=src;src:=replace(src,$a$'forjar','reencantar','selar','infundir') then$a$,$b$'forjar','reencantar','selar','infundir','encantar_rolar','encantar_escolher') then$b$);
+  if src=antes then raise exception 'bigorna: recálculo da ficha mudou'; end if;
+  antes:=src;src:=replace(src,$a$t.id not in('ferro-ritual','aco-estelar','selo-arcano','nucleo-de-ruptura')$a$,$b$t.id not in('ferro-ritual','aco-estelar','selo-arcano','nucleo-de-ruptura','selo-comum','selo-incomum','selo-raro','selo-lendario')$b$);
+  if src=antes then raise exception 'bigorna: venda de espólio mudou'; end if;
+  -- Encantadora nova.
+  antes:=src;src:=replace(src,$a$  elsif op in('reencantar','selar','infundir') then$a$,$b$  elsif op in('encantar_rolar','encantar_escolher') then
+    -- Encantadora: um encantamento por peça (c.joias[marca].en = {k, v, r, e}), na peça vestida (`slot`) ou da mochila (`posicao`).
+    -- encantar_rolar: ouro (100 + 30 × nível) e, se vier `selo`, 1 selo; a raridade sai das chances de cat_config 'encantamento'
+    -- com +1% por nível do selo em cada raridade acima de Comum (o Comum perde o que as outras ganham). O tipo sai da lista da
+    -- peça e o valor é o de afixos.js × multiplicador da raridade. Com encantamento na peça, o novo espera em .pe.
+    -- encantar_escolher: `novo` true fica com o novo; false mantém o antigo. Enquanto houver escolha, não rola de novo.
+    g:=(select valor from rp_pixel_private.cat_config where chave='encantamento');
+    onde:=case when payload ? 'posicao' then n end;
+    if payload ? 'posicao' then x:=b->'bolsa'->onde; else k:=payload->>'slot'; x:=b->'eq'->k; end if;
+    select * into i from rp_pixel_private.cat_itens where id=x->>0;
+    if i.id is null or i.id is distinct from payload->>'item' or (payload ? 'posicao' and (onde is null or onde<0)) then erro:='mudou';
+    elsif g->'pool'->i.slot is null or coalesce(i.eco,false) then erro:='nao_encanta';
+    else
+      marca:=coalesce(x->>1,left(replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),24));
+      jo:=coalesce(case when jsonb_typeof(c->'joias'->marca)='object' then c->'joias'->marca end,jsonb_build_object('s',0,'p','[]'::jsonb));
+      if op='encantar_escolher' then
+        if jsonb_typeof(jo->'pe') is distinct from 'object' then erro:='sem_escolha';
+        elsif coalesce((payload->>'novo')::boolean,false) then detalhe:=jsonb_build_object('item',i.id,'marca',marca,'ficou','novo','en',jo->'pe','antes',jo->'en');jo:=(jo-'pe')||jsonb_build_object('en',jo->'pe');
+        else detalhe:=jsonb_build_object('item',i.id,'marca',marca,'ficou','antigo','en',jo->'en');jo:=jo-'pe';
+        end if;
+      else
+        material:=nullif(payload->>'selo','');grau:=coalesce((g->'selos'->>material)::int,0);
+        golpe:=(g->>'ouro')::int+(g->>'ouroNivel')::int*coalesce(i.nivel,1);
+        if jsonb_typeof(jo->'pe')='object' then erro:='escolha_pendente';
+        elsif material is not null and (grau=0 or not exists(select from jsonb_array_elements(b->'bolsa') e where e.value->>0=material)) then erro:='sem_selo';
+        elsif (c->>'gold')::bigint<golpe then erro:='sem_ouro';
+        else
+          if material is not null then
+            b:=jsonb_set(b,'{bolsa}',(select coalesce(jsonb_agg(v.value order by v.o),'[]') from (select e.value,e.o,row_number() over(partition by e.value->>0=material order by e.o) r
+              from jsonb_array_elements(b->'bolsa') with ordinality e(value,o)) v where not (v.value->>0=material and v.r=1)));
+          end if;
+          -- a peça fica com a marca, no lugar dela (a mochila só perdeu o selo; a posição da peça é procurada pela marca)
+          if onde is not null then
+            onde:=coalesce((select (e.o-1)::int from jsonb_array_elements(b->'bolsa') with ordinality e(value,o) where e.value->>1=marca limit 1),
+              case when material is not null and exists(select from jsonb_array_elements(c->'bag') with ordinality e(value,o) where e.value#>>'{}'=material and e.o-1<onde) then onde-1 else onde end);
+            b:=jsonb_set(b,array['bolsa',onde::text],jsonb_build_array(i.id,marca));
+          else b:=jsonb_set(b,array['eq',k],jsonb_build_array(i.id,marca)); end if;
+          total:=random()*100;en_r:=0;dano:=0;
+          for n in reverse 4..1 loop
+            dano:=dano+(g->'chances'->>n)::numeric+grau;
+            if total<dano then en_r:=n;exit; end if;
+          end loop;
+          select x2 into en_k from jsonb_array_elements_text(g->'pool'->i.slot) x2 order by random() limit 1;
+          n:=greatest(1,coalesce(i.nivel,1));
+          en_v:=case en_k when 'hp' then round(4+n*1.2) when 'mp' then round(3+n*.8) when 'crit' then 1+floor(n/40.0) when 'haste' then 2+floor(n/50.0)
+            when 'move' then 2+floor(n/60.0) when 'cura' then round(2+n*.3) when 'fisico' then 3+floor(n/30.0) when 'roubo' then 1+floor(n/60.0)
+            when 'resist' then 3+floor(n/25.0) when 'bonus' then round(1+n*.15) end;
+          en_v:=greatest(1,round(en_v*(g->'mult'->>en_r)::numeric));
+          x:=jsonb_build_object('k',en_k,'v',en_v,'r',en_r);
+          if en_k='bonus' then x:=x||jsonb_build_object('e',coalesce((select key from jsonb_each(case when jsonb_typeof(i.atributos->'bonus')='object' then i.atributos->'bonus' else '{}' end) limit 1),
+            (array['fire','ice','holy','dark','nature','poison','magic'])[1+floor(random()*7)::int]));
+          elsif en_k='resist' then x:=x||jsonb_build_object('e',(array['fire','ice','holy','dark','nature','poison','magic'])[1+floor(random()*7)::int]); end if;
+          if jsonb_typeof(jo->'en')='object' then jo:=jo||jsonb_build_object('pe',x);detalhe:=jsonb_build_object('item',i.id,'marca',marca,'novo',x,'atual',jo->'en','pendente',true,'custo',golpe,'selo',material);
+          else jo:=jo||jsonb_build_object('en',x);detalhe:=jsonb_build_object('item',i.id,'marca',marca,'novo',x,'pendente',false,'custo',golpe,'selo',material); end if;
+          c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-golpe);
+        end if;
+      end if;
+      if erro is null then
+        if op='encantar_escolher' then
+          if onde is not null then b:=jsonb_set(b,array['bolsa',onde::text],jsonb_build_array(i.id,marca)); else b:=jsonb_set(b,array['eq',k],jsonb_build_array(i.id,marca)); end if;
+          perform rp_pixel_private.anotar(me,ch,op,(c->>'gold')::bigint,(c->>'gold')::bigint,detalhe);
+        end if;
+        c:=c||jsonb_build_object('joias',coalesce(case when jsonb_typeof(c->'joias')='object' then c->'joias' end,'{}')||jsonb_build_object(marca,jo));
+      end if;
+    end if;
+  elsif op in('reencantar','selar','infundir') then$b$);
+  if src=antes then raise exception 'bigorna: trecho da Encantadora mudou'; end if;
 
   -- Forja na bigorna (troca o trecho inteiro, do elsif op='forjar' até o próximo elsif).
   p1:=position($a$  elsif op='forjar' then$a$ in src);

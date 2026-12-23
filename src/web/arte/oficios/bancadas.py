@@ -1,7 +1,7 @@
 # Bigorna do Ferreiro e mesa da Alquimista (pedido do dono, 23/12/2026): o palco das duas janelas dos ofícios.
-# Uso: python3 arte/oficios/bancadas.py [pasta]  → grava arte/entrada/oficio-forja.webp, oficio-alquimia.webp e oficio-pecas.webp.
-# O fundo é a própria casa do jogador (lateral-arte.js, gerada por arte/lateral/casa.py): a forja de pedra para a bigorna e a janela do
-# vale com os frascos para a mesa. Bigorna, toco, mesa e alambique são desenhados aqui com o relevo do kit de ferro e ouro
+# Uso: python3 arte/oficios/bancadas.py [pasta]  → grava arte/entrada/oficio-forja.webp, oficio-alquimia.webp, oficio-encanto.webp e oficio-pecas.webp.
+# O fundo é a própria casa do jogador (lateral-arte.js, gerada por arte/lateral/casa.py): a forja de pedra para a bigorna, a janela do
+# vale com os frascos para a mesa e o canto violeta, com o círculo de runas, para o altar da Encantadora. Bigorna, toco, mesa e alambique são desenhados aqui com o relevo do kit de ferro e ouro
 # (arte/ui/relevo.py), no mesmo tamanho de pixel da casa e do herói: 1 px daqui = 1 px do jogo, mostrado em 2x. Estão em primeiro plano,
 # por isso um pouco maiores que a forja do fundo. O fundo escurece para a peça ler na frente; a luz vem do fogo da forja e da lua.
 import os,sys,json,base64,io
@@ -76,6 +76,25 @@ def mesa():
  f=np.clip(1-yy/14,0,1)*.28;a[...,2]=np.where(ok,a[...,2]+f*90,a[...,2]);a[...,1]=np.where(ok,a[...,1]+f*30,a[...,1])
  g=(np.abs(xx-24)<6)&(np.abs(yy-15.5)<1.2)&ok;a[g,:3]=[[255,120,40]] if False else a[g,:3]*.4+np.array([255,130,50])*.6
  return Image.fromarray(a.clip(0,255).astype(np.uint8))
+def altar():
+ # altar da Encantadora: bloco de pedra lavrada, tampo com o círculo de runas violeta embutido e cantos de ouro velho
+ b=Relevo(52,40);b.poligono([(4,8),(48,8),(46,34),(50,39),(2,39),(6,34)],'pedra',alt=5,c=3)
+ b.chapa(1,4,50,6,'pedra',alt=6.4,c=2);b.traco([(2,4.4),(50,4.4)],.7,mat='ouro',base=7,k=.5)
+ b.anel(26,22,7,9.5,'violeta',base=5.4,k=.6);b.disco(26,22,6.2,'violeta',base=4.2,k=.3,brilho=.12)
+ for a_ in range(0,360,45):
+  import math as _m;b.disco(26+_m.cos(_m.radians(a_))*11.5,22+_m.sin(_m.radians(a_))*11.5,1.1,'violeta',base=5.6,k=.5,brilho=.1)
+ for x in (6,46):b.disco(x,8,2.1,'ouro',base=7.4,k=.7)
+ im=np.array(b.pinta(ruido=.26,amb=.7,semente=29)).astype(float);ok=im[...,3]>0;yy,xx=np.mgrid[0:40,0:52].astype(float)
+ g=np.clip(1-np.hypot(xx-26,yy-22)/14,0,1)*.5;im[...,0]=np.where(ok,im[...,0]+g*60,im[...,0]);im[...,2]=np.where(ok,im[...,2]+g*120,im[...,2])
+ return Image.fromarray(im.clip(0,255).astype(np.uint8))
+def pedestal():
+ # pedestal baixo para o selo, ao lado do altar
+ b=Relevo(26,16);b.chapa(2,3,22,13,'pedra',alt=4,c=2);b.chapa(0,0,26,4,'pedra',alt=5,c=1.4);b.traco([(1,.6),(25,.6)],.5,mat='ouro',base=5.6,k=.4)
+ return b.pinta(ruido=.24,amb=.7,semente=31)
+def encanto(c):
+ o=palco(c,470,ceu=True)
+ sombra(o,128,121,30,3,.6);sombra(o,81,121,14,2,.5);o.alpha_composite(altar(),(128-26,H-41));o.alpha_composite(pedestal(),(81-13,H-17))
+ return o
 def vidro(w,h,cor,nivel):
  # frasco de vidro com o líquido aceso por dentro (o mesmo jeito dos frascos da casa)
  b=Relevo(w,h);cx=w/2;b.disco(cx,h-w/2,w/2-.5,'aco',base=1,k=.5);b.chapa(cx-1.5,0,3,h-w+2,'aco',alt=1.6,c=1)
@@ -101,5 +120,5 @@ def grava(nome,im):
  if PREV:amplia(im,3).save(os.path.join(PREV,'oficio-'+nome+'.png'))
 if __name__=='__main__':
  c=casa()
- for n,f in (('forja',lambda:forja(c)),('alquimia',lambda:alquimia(c)),('pecas',pecas)):grava(n,f())
- print('ok',[(n,os.path.getsize(os.path.join(SAI,'oficio-'+n+'.webp'))) for n in ('forja','alquimia','pecas')])
+ for n,f in (('forja',lambda:forja(c)),('alquimia',lambda:alquimia(c)),('encanto',lambda:encanto(c)),('pecas',pecas)):grava(n,f())
+ print('ok',[(n,os.path.getsize(os.path.join(SAI,'oficio-'+n+'.webp'))) for n in ('forja','alquimia','encanto','pecas')])
