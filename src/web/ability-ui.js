@@ -141,7 +141,7 @@ document.addEventListener('pointerdown',e=>{if(!btn(e))hide()},true);
 window.addEventListener('resize',hide);
 window.addEventListener('keydown',e=>{
  if(e.key==='Escape')hide();
- if(e.key.toLowerCase()!=='f'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')||!p||!custom(p.id)||!ready||paused||mapOpen)return;
+ if(e.key?.toLowerCase()!=='f'||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea,select,[contenteditable]')||!p||!custom(p.id)||!ready||paused||mapOpen)return;
  e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)skill('f')
 },true);
 function sync(){

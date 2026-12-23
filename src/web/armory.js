@@ -1211,8 +1211,8 @@ window.addEventListener('keydown',e=>{
    const w=[...windows.values()].filter(t=>shown(t)&&!t.external).sort((a,b)=>b.z-a.z)[0];
    if(w){e.preventDefault();e.stopImmediatePropagation();hide(w);return}
  }
- if(input){if(root.contains(input)||e.key.toLowerCase()==='i')e.stopImmediatePropagation();return}
- if(e.key.toLowerCase()==='i'){
+ if(input){if(root.contains(input)||e.key?.toLowerCase()==='i')e.stopImmediatePropagation();return}
+ if(e.key?.toLowerCase()==='i'){
   e.preventDefault();e.stopImmediatePropagation();if(!e.repeat&&gameReady())toggle()
  }else if(e.target.closest?.('#kt button')&&['Enter',' ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&(e.key==='Enter'||e.key===' '||e.target.classList.contains('rw-grip'))){
    if(e.target.classList.contains('rw-grip')&&e.target.onkeydown)e.target.onkeydown(e);

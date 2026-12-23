@@ -231,7 +231,7 @@ function regiao(){
   }
 
   function podeCacar(m, raio) {
-    if (!m || m.dead || m.passive || m.returning) return false;
+    if (!m || m.dead || m.passive) return false;
     // O alvo travado vale até 12 SQMs, mesmo se fugir para outra parte da caçada.
     if (m === F.fixo && tileDistance(m, p) <= 12) return true;
     if (regionOf(m) !== F.region || !mesmoTrecho(m, p)) return false;
@@ -859,7 +859,7 @@ function regiao(){
   window.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-    const k = e.key.toLowerCase();
+    const k = e.key?.toLowerCase();
     if (k==="t") {
       e.preventDefault();
       toggleFarm();

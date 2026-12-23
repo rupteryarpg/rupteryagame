@@ -143,4 +143,5 @@ Pedidos do dono na noite de 22/12/2026 (em prévia):
   - **Chance e porcentagem podem ter decimal**, com uma casa no máximo e vírgula: a jóia Média de 3,5% aparece como 3,5%. Use `porCento`. Multiplicador de vida ou dano vira porcentagem ("+60% de vida", nunca "×1,6").
   - As três funções ficam em game.js, e `float` já aplica a regra ao número que salta. Confira com `node ferramentas/sem-decimais.cjs`.
 - **Chegada no PvP (23/12/2026).** Fora de casa não há área protegida. Só fica imune, por 5 s, quem chega a uma hunt com o PvP ligado; bateu em qualquer coisa, perde; a próxima só 1 min 30 s depois. Passar de trecho, entrar na dungeon e trocar de andar não dão imunidade.
+- **Bicho longe de casa (23/12/2026).** Monstro nunca fica imune por estar longe de onde nasceu. Puxado para a outra ponta do mapa ou voltando para casa, dá para mirar, ele leva dano e morre em todas as telas. Regra nova sobre monstro usa onde ele está, não onde nasceu.
 - **Atalhos de poção (23/12/2026).** A barra mostra a poção que o herói tem e quantas restam, aceita arrastar da mochila e recebe a poção escolhida no bot.

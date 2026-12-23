@@ -15,6 +15,14 @@ const igual=async(classe='glad')=>{await p.waitForTimeout(450);const a=await tel
  assert.deepEqual(a.bag.map(semMarca),c.bag,'bag');assert.deepEqual(Object.fromEntries(Object.entries(a.equipment).map(([k,v])=>[k,semMarca(v)])),c.equipment)}
 const mudar=async o=>{await sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,glad}',(data->'characters'->'glad')||$1::jsonb),rev=rev+1`,[JSON.stringify(o)]);await ate(([k,v])=>JSON.stringify(p[k])===JSON.stringify(v),Object.entries(o).find(([k])=>['gold','level','pots','kills'].includes(k)))}
 const zona=id=>ate(z=>Frontier.huntAt(p)?.id===z,id)
+// Bicho longe de onde nasceu. levar: põe o herói a `casas` do nascimento dele, dos dois lados, com o bicho colado, como quem foi puxado até ali.
+// O primeiro da ponta esquerda do trecho 1 serve para ir até a outra ponta; os outros do andar ficam mortos até soltar().
+const bicho=(pg,i)=>pg.evaluate(i=>{const m=monsters.find(m=>m.index===i);return {gx:m.gx,hx:m.home.gx,hy:m.home.gy,vida:m.hp,max:m.maxhp,un:m.cfg.units,morto:!!m.dead,voltando:!!m.returning,aggro:!!m.aggro,d:tileDistance(m,p),alvo:target===m}},i)
+const spawn=async i=>(await sql(`select x,coalesce(hp,maxhp) vida,generation ger,coalesce(wakes>now(),false) morto from ${P}olimpo_spawns where i=$1`,[i]))[0]
+const sozinho=async tipo=>{const i=await p.evaluate(t=>{const z=Frontier.huntAt(p);return monsters.filter(m=>m.id===t&&Lateral.faixa(z,m)===Lateral.zonas[z.key].faixas[0]).sort((a,b)=>a.home.gx-b.home.gx)[0].index},tipo)
+ await sql(`update ${P}olimpo_spawns set hp=null,wakes=case when i=$1 then null else now()+interval '10 minutes' end where hy/64=(select hy/64 from ${P}olimpo_spawns where i=$1)`,[i]);return i}
+const soltar=()=>sql(`update ${P}olimpo_spawns set hp=null,wakes=null where wakes>now()+interval '1 minute'`)
+const levar=async(i,casas)=>{const b=await bicho(p,i);await j.por(p,b.hx+casas+1,b.hy);await p.evaluate(([i,x,y])=>{const m=monsters.find(m=>m.index===i);place(m,x,y);m.aggro=true;m.returning=false},[i,b.hx+casas,b.hy]);await p.waitForTimeout(700)}
 
 caso('catálogo do banco em dia com o jogo',async()=>{
  const {ler,conferir}=require('../gerar-catalogo.cjs'),d=await p.evaluate(ler);await conferir(d,sql)
@@ -138,6 +146,42 @@ caso('atirador não foge do corpo a corpo: fica, bate e cerca',async()=>{
  await p.evaluate(()=>Frontier.go(14));await zona(14);await p.waitForTimeout(500)
  assert.equal(r.fugiu,0,JSON.stringify(r));assert(r.levou>=1,'não bateu '+JSON.stringify(r));assert(r.colado>.7,'não deu para encostar '+JSON.stringify(r))
 })
+caso('bicho a mais de 35 casas de onde nasceu perde vida na tela e no servidor, morre e o abate conta',async()=>{
+ if(await p.evaluate(()=>Frontier.huntAt(p)?.id!==14)){await p.evaluate(()=>{place(p,32,24);Frontier.go(14)});await zona(14);await p.waitForTimeout(500)}
+ const i=await sozinho('w_rat_gigante'),vida=await p.evaluate(()=>setInterval(()=>{p.hp=p.maxhp},40))
+ try{
+  await levar(i,38);const antes=await spawn(i),k=(await tela()).kills
+  await p.evaluate(i=>pick(monsters.find(m=>m.index===i),true),i)
+  for(const fim=Date.now()+8000;(await spawn(i)).vida===antes.vida&&Date.now()<fim;)await p.waitForTimeout(200)
+  await p.evaluate(()=>{target=null;auto=false});await p.waitForTimeout(900)
+  const s=await spawn(i),b=await bicho(p,i);assert(b.gx-b.hx>=35,'saiu de longe '+JSON.stringify(b))
+  assert(s.vida<antes.vida,'o servidor não contou o golpe '+JSON.stringify([antes,s,b]));assert(Math.abs(b.vida-s.vida*b.max/b.un)<=1,'vida na tela '+JSON.stringify([s,b]))
+  await sql(`update ${P}olimpo_spawns set hp=1 where i=$1`,[i]);await p.evaluate(i=>pick(monsters.find(m=>m.index===i),true),i)
+  await ate(([i,k])=>monsters.find(m=>m.index===i).dead&&p.kills===k+1,[i,k]);const f=await spawn(i);assert(f.morto&&f.ger===antes.ger+1,JSON.stringify(f));await igual()
+ }finally{await p.evaluate(v=>{clearInterval(v);target=null;auto=false},vida);await soltar()}
+})
+caso('bicho voltando para casa não é imune: dá para mirar, leva dano e vira para lutar; vendo o herói, também volta a lutar',async()=>{
+ // Harpia de Altheon. O herói do teste é fraco para ela: os golpes que ele leva são contados, mas não tiram vida.
+ await p.evaluate(()=>{globalThis.__golpes=[];globalThis.__dano=damagePlayer;damagePlayer=(v,o)=>{__golpes.push(o?.index)};globalThis.__visao=Tatica.visao;if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(400)
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(2)});await zona(2);await p.waitForTimeout(1200);const i=await sozinho('w_harpy');await p.waitForTimeout(500)
+ // a 24 casas do nascimento o herói some da vista (12 casas adiante): ele larga a perseguição e volta
+ const some=async()=>{await levar(i,24);const {gx,hy}=await bicho(p,i);await j.por(p,gx+13,hy);await ate(i=>monsters.find(m=>m.index===i).returning,i)}
+ try{
+  // 1. Sem enxergar o herói (visão zerada só aqui), ele segue para casa; o golpe conta no servidor e faz ele virar.
+  await p.evaluate(()=>{Tatica.visao=()=>0});await some();const antes=await spawn(i),b=await bicho(p,i);await j.por(p,b.gx-6,b.hy)
+  await p.evaluate(i=>{const m=monsters.find(m=>m.index===i);globalThis.__voltava=m.returning;__golpes=[];pick(m,true)},i);const c=await bicho(p,i);assert(c.alvo,'não deu para mirar '+JSON.stringify(c))
+  await ate(i=>{const m=monsters.find(m=>m.index===i);return !m.returning&&m.aggro&&__golpes.includes(i)},i);const s=await spawn(i)
+  assert(await p.evaluate(()=>__voltava),'já não estava voltando');assert(s.vida<antes.vida,'não levou dano '+JSON.stringify([antes,s]))
+  // 2. Com a visão de sempre e o herói parado no caminho, sem bater: vira uma vez só, sem ficar indo e voltando.
+  await p.evaluate(()=>{Tatica.visao=__visao;target=null;auto=false});await some();const d=await bicho(p,i);await j.por(p,d.gx-7,d.hy)
+  const r=await p.evaluate(async i=>{const m=monsters.find(m=>m.index===i);let trocas=0,ant=m.returning;__golpes=[];for(const t0=worldTime;worldTime-t0<4;){await new Promise(ok=>setTimeout(ok,16));if(m.returning!==ant){trocas++;ant=m.returning}}return {trocas,voltando:!!m.returning,d:tileDistance(m,p),bateu:__golpes.length}},i)
+  assert(!r.voltando&&r.trocas<=1&&r.d<=2,'não voltou a lutar '+JSON.stringify(r))
+ }finally{await p.evaluate(()=>{Tatica.visao=__visao;damagePlayer=__dano;target=null;auto=false});await soltar();await p.evaluate(()=>Frontier.go(14));await zona(14);await p.waitForTimeout(500)}
+})
+caso('tecla sem nome (preenchimento de senha do navegador) não quebra nada',async()=>{
+ const n=j.erros.length;await p.evaluate(()=>{for(const alvo of [document.body,document.querySelector('#rp-email')||document.body])for(const t of ['keydown','keyup'])alvo.dispatchEvent(new Event(t,{bubbles:true,cancelable:true}))})
+ await p.waitForTimeout(200);assert.deepEqual(j.erros.splice(n).map(e=>e.split('\n')[0]),[])
+})
 caso('poção conta no servidor',async()=>{
  const antes=(await tela()).pots;await p.evaluate(()=>{p.hp=10;potion()});await p.waitForTimeout(300);assert.equal((await tela()).pots,antes-1);await igual()
 })
@@ -186,6 +230,20 @@ caso('o outro jogador anda sem travar na tela',async()=>{
  const q=g.slice(g.findIndex((o,i)=>i&&Math.hypot(o[1]-g[0][1],o[2]-g[0][2])>40));let parado=0,salto=0
  for(let i=1;i<q.length;i++){const d=Math.hypot(q[i][1]-q[i-1][1],q[i][2]-q[i-1][2]),dt=(q[i][0]-q[i-1][0])/1000;if(d/dt<15)parado++;if(d>20)salto++}
  assert(q.length>50,'poucos quadros '+q.length);assert(parado/q.length<.12,'parado em '+(100*parado/q.length).toFixed(0)+'% dos quadros');assert(salto<=1,salto+' saltos')
+})
+caso('quem não puxou o bicho também vê: lugar, vida e morte certos longe de onde ele nasceu',async()=>{
+ const junto=async(pg,fn,arg,ms=15000)=>{for(const fim=Date.now()+ms;Date.now()<fim;){if(await pg.evaluate(fn,arg))return;await pg.waitForTimeout(150)}throw Error('esperou demais: '+fn+' '+JSON.stringify(arg))}
+ await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)
+ await p.evaluate(()=>{place(p,32,24);Frontier.go(14)});await v.evaluate(()=>{place(p,33,24);Frontier.go(14)});await zona(14);await junto(v,()=>Frontier.huntAt(p)?.id===14);await p.waitForTimeout(800)
+ const i=await sozinho('w_rat_gigante'),vidas=[];for(const pg of [p,v])vidas.push(await pg.evaluate(()=>setInterval(()=>{p.hp=p.maxhp},40)))
+ try{
+  const {hx,hy}=await bicho(p,i);await j.por(v,hx+43,hy,1);await levar(i,38)
+  await junto(v,([i,x])=>Math.abs(monsters.find(m=>m.index===i).gx-x)<=2,[i,hx+38])
+  await sql(`update ${P}olimpo_spawns set hp=maxhp/2 where i=$1`,[i]);const s=await spawn(i),certa=([i,v])=>{const m=monsters.find(m=>m.index===i);return Math.abs(m.hp-v*m.maxhp/m.cfg.units)<=1}
+  await junto(v,certa,[i,s.vida]);await junto(p,certa,[i,s.vida])
+  await sql(`update ${P}olimpo_spawns set hp=1 where i=$1`,[i]);await p.evaluate(i=>pick(monsters.find(m=>m.index===i),true),i)
+  await junto(p,i=>monsters.find(m=>m.index===i).dead,i);await junto(v,i=>monsters.find(m=>m.index===i).dead,i,3000)
+ }finally{for(const [n,pg] of [p,v].entries())await pg.evaluate(n=>{clearInterval(n);target=null;auto=false},vidas[n]);await soltar();for(const pg of [p,v])await pg.evaluate(()=>Frontier.go(-1));await p.waitForTimeout(600)}
 })
 caso('dois jogadores em party: os dois se veem e dividem o abate',async()=>{
  await p.evaluate(()=>{clearInterval(globalThis.__luta);if(Frontier.huntAt(p).id)Frontier.go(-1)});await zona(0);await p.waitForTimeout(500)

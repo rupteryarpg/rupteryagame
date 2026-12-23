@@ -33,7 +33,7 @@ function heal(part){
  return n
 }
 function smite(o,r,mult){
- for(const m of monsters)if(!m.dead&&!m.passive&&!m.returning&&inside(o,m,r)&&RPCombat.clear(o,m)){
+ for(const m of monsters)if(!m.dead&&!m.passive&&inside(o,m,r)&&RPCombat.clear(o,m)){
   damageMob(m,Armory.spellDamage()*mult);arte().toque(m.x,m.y-18,mult>1?1.2:.8,m.x<o.x?-1:1)
  }
 }

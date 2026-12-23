@@ -203,6 +203,21 @@ caso('hunt: monstro volta em 30 s e não tem coleira',async()=>{
  // Longe de quem envia, não.
  await u.sync({poses:[[d[0],u.x+(u.x>1024?-1:1)*32*40,u.y,null,false]]});assert.equal((await mob(d[0])).x,u.x-32)
 })
+caso('hunt: bicho longe de onde nasceu continua na resposta e toma dano; a morte chega a quem mandou a posição dele',async()=>{
+ const pos=async(u,x,y)=>{u.x=x;u.y=y;await b.sql(`update ${P}players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[u.id,x,y]);await u.sync()}
+ const d=b.criaturas.filter(c=>c[1]==='w_rat_gigante'&&c[2]<14)[0],i=d[0],x=(d[2]+40)*32+16,y=d[3]*32+16,g=await novo(i),acha=r=>r.mobs.find(m=>m[0]===i)
+ const u=await entrar(),v=await entrar(),longe=await entrar();await pos(u,x,y);await pos(v,x+96,y);await pos(longe,x-32*4,y+32*28)// no trecho de baixo
+ // 40 casas do nascimento: quem puxou manda a posição e recebe a vida; quem está por perto recebe o lugar certo; quem não está, nada
+ let m=acha(await u.sync({poses:[[i,x-32,y,null,false]]}));assert(m,'sumiu da resposta de quem puxou');assert.deepEqual([m[1],m[3],m[4],m[6]],[g,0,x-32,true])
+ m=acha(await v.sync());assert(m,'quem está perto não vê');assert.deepEqual([m[4],m[6]],[x-32,false]);assert.equal(acha(await longe.sync()),undefined)
+ // o golpe conta, e a vida nova volta na mesma resposta
+ const antes=m[2];m=acha(await u.pacote({usos:[['a',0]],hits:[[i,g,1]],poses:[[i,x-32,y,null,false]]}));assert(m[2]<antes,'vida '+m[2]);assert.equal((await mob(i)).hp,m[2])
+ // morreu: a posição some do banco, mas quem mandou a dele fica sabendo; a geração é a da próxima
+ await b.sql(`update ${P}olimpo_spawns set hp=1 where i=$1`,[i]);await b.passar(u,30)
+ let r=await u.pacote({usos:[['a',0]],hits:[[i,g,1]],poses:[[i,x-32,y,null,false]]});assert.equal(r.premios.length,1);m=acha(r);assert(m&&m[1]===g+1&&m[3]>27000,'morte não chegou a quem matou '+JSON.stringify(m))
+ m=acha(await v.sync({poses:[[i,x-32,y,null,false]]}));assert(m&&m[1]===g+1&&m[3]>27000,'morte não chegou a quem via '+JSON.stringify(m));assert.equal(acha(await v.sync()),undefined)
+ await novo(i)
+})
 caso('relatos: erro e bug só com login, com limite e sem repetir erro',async()=>{
  const u=await entrar(),rel=(op,payload)=>u.rpc('rp_relato',{op,payload}),n=async()=>+(await b.sql(`select count(*) n from ${P}relatos where user_id=$1`,[u.id]))[0].n
  assert.equal((await rel('bug',{texto:'o prêmio não apareceu',onde:{x:1,y:2},versao:'abc'})).ok,true);assert.equal(await n(),1)
