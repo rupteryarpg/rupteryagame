@@ -37,4 +37,5 @@ Tudo abaixo está na branch `visao-lateral/movimento` (22/12/2026), à espera da
 - `drawImage` de um canvas muito largo: 11 a 19 ms por quadro. Em pedaços de 512 px caiu para menos de 1 ms.
 - Poses de faixa comprida pesam pela altura: capim que acompanhava a margem do fim do mapa gastou 11 MB. Cortar a faixa onde não há capim.
 - Montar poses e névoa no primeiro quadro travava a chegada por 250 a 500 ms. Agora `prepara` faz isso em fatias, antes de a cena aparecer. Textura ponto a ponto vai direto nos pixels (`putImageData`), nunca com um `fillRect` por ponto.
+- O tempo de `fundo` e `frente` no JavaScript não conta a pintura. Dava 0,5 ms, mas o quadro inteiro passou de 10 para 20 ms de CPU sem placa de vídeo, porque cada camada era pintada já ampliada (seis vezes mais pixels). Montar em 1:1 numa tela à parte e ampliar uma vez trouxe o jogo de volta ao que era. Medir sempre o jogo inteiro.
 - Medir custo com a máquina ocupada engana. `ferramentas/movimento.py` mede o movimento; para o custo, repetir as mesmas fases e ficar com o menor tempo de cada uma.

@@ -64,8 +64,8 @@ const Lateral=(()=>{
   const m=f.cena==='casa'?(document.body.classList.contains('rp-touch')?180:70):130,a=x0-m,b=x1-vw+m
   const x=a>b?(x0+x1-vw)/2:max(a,min(b,foco.x-vw/2))
   return {x,y,horizonte:yh}}
- // O que vive na casa, com os desenhos de lateral-cenas.js (x contado da parede): atrás dos moradores a lareira, as lanternas do teto e a luz
- // das janelas; depois deles o vapor do caldeirão; por cima de tudo, a poeira no ar.
+ // O que vive na casa, com os desenhos das cenas (x contado da parede): atrás dos moradores lareira, lanternas e janelas; depois o vapor do
+ // caldeirão; por cima de tudo a poeira.
  const LAR={im:{},S:[],D:{s:[[0,0,16,29,[0,29,1.6,2,0],[8,20,36,'#ffd06a']]]}},VIVE=[
   [['h',[[139,-1,.4,'v'],[152,-1,.42,'v'],[146,-1,.62,'v',52]]],['p',1,0,[190,330,480].map(x=>[0,x-8,-65])],
    ['l',[...[86,182,327,405,437,491,530,562].flatMap(x=>[[x,-18,22,'#ffdc78'],[x+5,17,26,'#e8a848',.42]]),[146,15,70,'#ff8a2a',.34],[403,12,20,'#6ee06a'],[259,-10,13,'#58c8ff']]]],
@@ -74,9 +74,8 @@ const Lateral=(()=>{
  const meio=f=>(f.x0+f.x1+1)*T/2-320,vive=(c,i,z,f,...v)=>LateralCenas.lista(c,LAR,VIVE[i],meio(f),(z.base+f.y0)*T,...v)
  function casa(c,z,f,cx,cy,vw,vh,t){
   const Z=de(z),yh=(z.base+f.y0)*T,x0=meio(f)
-  c.fillStyle='#181820';c.fillRect(cx,cy,vw,vh)
-  c.drawImage(img.casaParede,x0,yh-96)
-  c.drawImage(img.casaChao,x0,yh);LAR.folha=img.casaLuz;vive(c,0,z,f,cx,cy,vw,vh,t)
+  LAR.folha=img.casaLuz
+  LateralCenas.monta(0,'casa',c,cx,cy,vw,vh,t,(B,...q)=>{B.fillStyle='#181820';B.fillRect(...q);B.drawImage(img.casaParede,x0,yh-96);B.drawImage(img.casaChao,x0,yh);vive(B,0,z,f,...q,t)})
   for(const m of Z.moradores){const id=m.arte||m.id;if(!imgs[id]?.idle)continue
    sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t);RPArte.morador?.(c,id,m.x*T+16,yh+22,t,m.x*.37,!!m.flip)}
   vive(c,1,z,f,cx,cy,vw,vh,t)

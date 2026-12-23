@@ -1,4 +1,4 @@
-// Vida dos cenários de lado: um desenho por tipo. A ordem é de lateral-cenas.js; os números de cada um estão explicados em arte/lateral/vida.py.
+// Vida dos cenários de lado: um desenho por letra. A ordem é de lateral-cenas.js; os números de cada um, em arte/lateral/vida.py.
 const LateralVida=(()=>{
  const {floor,round,ceil,max,min,sin,cos,abs,sign,tanh,hypot,PI}=Math,TAU=2*PI
  const h=n=>{n=sin(n*127.1)*43758.5453;return n-floor(n)},mod=(v,n)=>(v%n+n)%n
@@ -6,7 +6,7 @@ const LateralVida=(()=>{
  const tela=(w,h,l)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d',l?{willReadFrequently:true}:{});g.imageSmoothingEnabled=false;return g}
  const cor32=c=>{c=parseInt(c,16);return (255<<24|(c&255)<<16|c&65280|c>>16)>>>0}
  const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5]
- // Vento: a rajada de bosque-vento.js anda pela tela e cada planta responde quando ela passa.
+ // A rajada de bosque-vento.js anda pela tela e cada planta responde quando ela passa.
  const pulso=(a,d)=>a>0&&a<d?sin(PI*a/d)**2:0
  const rajada=(x,t)=>{const q=t-x/238;return .83*pulso(mod(q+89.6,9),3.1)+.39*pulso(mod(q+85.6,9),2.45)}
  const vento=(x,t,p)=>{const f=TAU*(t-x/238)/9;return tanh(.37*(.92*sin(3*f+p)+.31*sin(5*f+1.7*p)+.18*sin(2*f+.7*p)+.15+2.25*rajada(x,t)))}
@@ -15,7 +15,7 @@ const LateralVida=(()=>{
    o[i]=255.9*((g[d+p]*(1-u)+g[d+r]*u)*(1-v)+(g[e+p]*(1-u)+g[e+r]*u)*v)}
   return o}
  const NT=ruido(256,256,8,8,5),NA=ruido(256,64,16,4,11),NB=ruido(256,64,8,2,23),NC=ruido(256,64,64,16,31),SEN=Int8Array.from({length:256},(_,i)=>round(127*sin(i*TAU/256)))
- // Poses prontas: cada tufo anda 1 px na sua vez, então o vento corre pela copa. p=[y preso, y solto, desvio, poses de cada lado, tufo (0 = peça dura)].
+ // Poses prontas: cada tufo anda 1 px na sua vez, então o vento corre pela copa.
  // Pose grande em canvas próprio e faixa comprida em pedaços de 512 px: o navegador só segura o que aparece na tela.
  function poses(im,sx,sy,w,hh,p,volta){
   const [ya,yb,a,n0,c]=p,n=leve()?ceil(n0/2):n0,m=volta?0:ceil(abs(a)),W=w+2*m,y0=ya>yb?0:ya,R=ya>yb?min(hh,ya):hh-ya,N=2*n+1,e=c?8/c:0,L=volta?512:W,junto=!volta&&W*R<9e3,C=[]
@@ -26,7 +26,6 @@ const LateralVida=(()=>{
    if(J)J.putImageData(I,0,(q+n)*R);else for(let x=0;x<W;x+=L){const o=tela(min(L,W-x),R);o.putImageData(I,-x,0);C.push(o.canvas)}}
   return {C,J:J&&J.canvas,k:ceil(W/L),n,m,W,R,y0,a,ya,yb}}
  const passa=(q,v)=>abs(v-q)>.62?q+sign(v-q):q
- // Imagem grande parada vira ladrilhos de 512 × 144, pelo mesmo motivo.
  function fatia(im){const L=[],w=im.width,hh=im.height;for(let y=hh;y>0;y-=144)for(let x=0;x<w;x+=512){const a=min(512,w-x),y0=max(0,y-144),b=y-y0,g=tela(a,b,1);g.drawImage(im,x,y0,a,b,0,0,a,b)
    const d=new Uint32Array(g.getImageData(0,0,a,b).data.buffer);if(!d.some(v=>v>>>24))continue;const o=tela(a,b);o.drawImage(g.canvas,0,0);L.push([o.canvas,x,y0,a,b])}
   return L}
@@ -39,7 +38,6 @@ const LateralVida=(()=>{
   else{q=max(-o.n,min(o.n,q))+o.n;const r=S.h-o.R;if(r>0){const z=o.y0?0:o.R;c.drawImage(K.folha,S.x,S.y+z,S.w,r,X,Y+z,S.w,r)}
    if(o.J)c.drawImage(o.J,0,q*o.R,o.W,o.R,X-o.m,Y+o.y0,o.W,o.R);else c.drawImage(o.C[q],X-o.m,Y+o.y0)}
   if(f)c.restore()}
- // Posição na tela de algo da camada de fração f; rep: largura em que a camada se repete (0 = uma vez só).
  function cada(V,f,rep,x,w,fn){let X=(f===1?V.x0:V.cx-V.rel*f)+x;if(rep)X=V.cx-w+mod(X-V.cx+w,rep)
   for(;X<V.cx+V.vw;X+=rep||1e9)if(X+w>V.cx)fn(round(X))}
  const T={}
@@ -49,7 +47,6 @@ const LateralVida=(()=>{
    const q=Q[i]||0,Y=(alto?V.cy:V.yh+V.oy)+y;carimba(c,K,S,X,Y,q,inv)
    if(S.l){const [lx,ly,r,cor]=S.l,O=S.o,u=O?min(1,max(0,(O.ya-ly)/(O.ya-O.yb))):0,d=O?round(O.a*u*u*(3-2*u)*q/O.n):0;V.luz.push([X+(inv?S.w-lx-d:lx+d),Y+ly,r,cor,x])}})})}
  // Faixa comprida que balança em pedaços de `seg` px (divide 512): copa, moita, capim.
- // A parte que não se mexe vira imagem fixa (nome + _p).
  function faixa(K,o){const n=o[1],im=K.im[n],w=im.width,P=o.p=poses(im,0,0,w,im.height,o[4],1),r=im.height-P.R;if(r>0){const g=tela(w,r);g.drawImage(im,0,P.y0?0:P.R,w,r,0,0,w,r);K.im[n+'_p']=g.canvas}return P}
  T.f=(c,K,o,V)=>{const [,n,f,y,,seg,der=0,x0=0]=o,w=K.im[n].width,P=o.p||faixa(K,o),Q=o.q??=[],Y=y===null?V.cy:V.yh+y,rep=f===1?0:w,d=f===1?x0:V.t*der
   if(K.im[n+'_p'])cada(V,f,rep,d,w,X=>ladrilha(c,K,n+'_p',X,Y+(P.y0?0:P.R),V))
@@ -58,7 +55,7 @@ const LateralVida=(()=>{
    c.drawImage(P.C[((Q[i]||0)+P.n)*P.k+(u>>9)],u&511,0,l,P.R,X,Y+P.y0,l,P.R)})}}
  T.q=(c,K,o,V)=>{const [,f,rep,L]=o;for(const [s,n,x,y,r,a=0] of L){const [sx,sy,w,hh]=K.D.s[s];cada(V,f,rep,x,w,X=>c.drawImage(K.folha,sx+(floor(V.t*r+a)%n)*w,sy,w,hh,X,V.yh+y+V.oy,w,hh))}}
  T.b=(c,K,o,V)=>{const y=V.oy,x=V.x0;if(!V.fixo){V.oy+=round(o[1]*sin(TAU*(V.t/o[2]+o[3])));if(o[5])V.x0+=round(o[5]*sin(TAU*V.t/o[6]))}for(const s of o[4])T[s[0]](c,K,s,V);V.oy=y;V.x0=x}
- // Água, só na área visível. Mapa (imagem agua): vermelho = tom (0 fora d'água), verde = espuma, azul = agitação. Imagem refl: o que está em pé atrás, já virado.
+ // Água, só na área visível. Mapa: vermelho = tom (0 fora d'água), verde = espuma, azul = agitação. refl: o que está em pé atrás, já virado.
  const CURVA=Int16Array.from({length:1024},(_,i)=>{const s=(i-512)/128;return round(16*(s<-1.1?-1.5:s<.55?s*.75:s<.95?.6+(s-.55)*3:s<1.5?2.2:3))})
  const i32=L=>Int32Array.from(L,c=>cor32(c)|0)
  function abreAgua(K,a){const [x,y,w,hh,mx,my,e]=a,n=w*hh,le=im=>{const g=tela(w,hh,1);g.drawImage(im,mx,my,w,hh,0,0,w,hh);return g.getImageData(0,0,w,hh).data}
@@ -70,7 +67,7 @@ const LateralVida=(()=>{
  const molha=(A,x,y)=>x>=0&&y>=0&&x<A.w&&y<A.h&&A.T[y*A.w+x]>0
  const anela=(A,x,y,s,t)=>{if(A.an.length<20&&molha(A,round(x),round(y)))A.an.push([round(x),round(y),t,s])}
  const ANT=new Int16Array(4096)
- // Um quadro d'água. s: encontro de duas correntes de manchas; a crista acesa é a beira de cima de cada onda.
+ // s: encontro de duas correntes de manchas; a crista acesa é a beira de cima de cada onda.
  function corre(A,xa,n,s1,s2,s3,ond,k,rf,cr,Q,qf){const {w,h:H,T:M,F,B,Y,R,P,E,I,J,b:buf}=A,np=P.length-1,ne=E.length-1;ANT.fill(999)
   for(let y=0;y<H;y++){const by=(y&3)<<2,fim=min(n,J[y]-xa);for(let z=max(0,I[y]-xa),x=xa+z,o=y*n+z;z<fim;x++,z++,o++){const i=y*w+x|0,m=M[i];if(m===0){buf[o]=0;ANT[z]=999;continue}
    const yl=y-Y[x]+64|0,a=NA[(yl&63)<<8|x+y-s1&255],b=NB[(yl+23&63)<<8|x-s2&255],g=B[i],c=NC[(yl+9&63)<<8|x-s3&255],d=SEN[x*7+yl*26-ond&255]
@@ -104,12 +101,11 @@ const LateralVida=(()=>{
   c.drawImage(A.c.canvas,X+A.xa,Y)}
  const pinga=(K,V,X,Y,s=.8)=>{for(const A of K.A||[])if(A&&molha(A,round(X-V.x0-A.x),round(Y-V.yh-A.y))){anela(A,X-V.x0-A.x,Y-V.yh-A.y,s,V.t);return true}return false}
  const guarda={},pronto=(k,f)=>guarda[k]??=f()
- // Desenho de uma cor só, ponto a ponto: fn devolve a força (0 a 1) em cada pixel.
+ // Desenho de uma cor só: fn devolve a força (0 a 1) em cada pixel.
  const pontos=(k,w,hh,cor,fn)=>pronto(k,()=>{const g=tela(w,hh),I=g.createImageData(w,hh),d=new Uint32Array(I.data.buffer),c=cor32(cor.slice(1))&0xffffff;for(let y=0,i=0;y<hh;y++)for(let x=0;x<w;x++,i++){const a=fn(x,y);if(a>0)d[i]=(c|min(255,round(a*255))<<24)>>>0}g.putImageData(I,0,0);return g.canvas})
- // Halo em anéis pontilhados, no lugar de um degradê liso. a: achatamento (luz no chão).
+ // Halo em anéis pontilhados, no lugar de um degradê liso.
  const halo=(cor,r,a=1)=>{const H=max(2,round(r*a));return pontos(cor+r+'_'+a,r*2,H*2,cor,(x,y)=>{const d=hypot((x-r+.5)/r,(y-H+.5)/H);return d<1?floor((1-d)**1.5*7+BAY[(y&3)<<2|x&3]/16-.5)*.066:0})}
  function acende(c,X,Y,r,cor,s,t,V,a){r+=round(1.4*sin(t*2.6+s)+.8*sin(t*6.7+s*3));if(X+r<V.cx||X-r>V.cx+V.vw)return;const i=halo(cor,r,a);c.globalAlpha=.8+.12*sin(t*2.3+s)+.08*sin(t*7.1+s*3);c.drawImage(i,round(X)-r,round(Y)-(i.height>>1))}
- // As luzes das lanternas que balançam chegam por V.luz e acendem aqui.
  T.l=(c,K,o,V)=>{c.globalCompositeOperation='lighter';for(const [x,y,r,cor,a] of o[1]||[])acende(c,V.x0+x,V.yh+y+V.oy,r,cor,x,V.t,V,a)
   for(const [X,Y,r,cor,s] of V.luz)acende(c,X,Y,r,cor,s,V.t,V);V.luz.length=0;c.globalAlpha=1;c.globalCompositeOperation='source-over'}
  const BRASA={v:['8b1120','dd2410','ff4a0c','ff7811','ffa10b','ffca24','fff18c','fffddb'],a:['243058','264e8d','2578b7','52bddb','6decf2','80fff9','acfff6','effff7'],c:['0f4a4e','137a74','1fae9c','3fe0d0','7cf5dc','b4ffe8','dcfff4','f6fffc'],m:['3a1458','6a2a8e','9a48c4','c878ea','e6a8ff','f4ccff','fbe6ff','ffffff'],g:['16401e','2a7a2c','4fae3a','84d850','b4f06a','d8ff98','f0ffcc','ffffff']},HALO={v:'#ff9a3a',a:'#4aa8e8',c:'#3fe0d0',m:'#b060f0',g:'#7ce060'}
@@ -133,10 +129,10 @@ const LateralVida=(()=>{
     const e=X+sin(V.t*.8+i*2.4)*u*5+u*u*ab*1.6;c.globalAlpha=round(d*6)/6*.5;c.drawImage(bola(cor,r),round(e)-r,round(V.yh+y+V.oy-u*H)-r)}c.globalAlpha=1})}
  T.z=(c,K,o,V)=>{for(const [s,n,x,y,dx,dy,per,cor,r] of o[1]){const [sx,sy,w,hh]=K.D.s[s],a=TAU*V.t/per+x,X=V.x0+x+dx*sin(a)+dx*.3*sin(2.3*a),Y=V.yh+y+dy*sin(a*1.7+x)+2*sin(V.t*1.9+x);if(X+60<V.cx||X-60>V.cx+V.vw)continue
    V.luz.push([X,Y-hh*.45,r,cor,x]);const inv=cos(a)<0,i=floor(V.t*4+x)%n;c.save();c.globalAlpha=.74+.16*sin(V.t*2+x);c.translate(round(X),round(Y)-hh);if(inv)c.scale(-1,1);c.drawImage(K.folha,sx+i*w,sy,w,hh,-(w>>1),0,w,hh);c.restore()}}
- // Cada uma mora num pedaço do mundo que se repete: a câmera anda e elas ficam onde estão.
+ // Cada uma mora num pedaço do mundo que se repete: a câmera anda e elas ficam.
  const FOLHA=[[[-2,0,4,1],[-1,-1,3,1]],[[-1,-1,2,2],[1,0,1,1]],[[0,-2,1,4],[1,-1,1,2]],[[-1,0,2,2],[0,-1,2,1]]]
  const SOLTA={
-  // Cai, vai com o vento, pousa e some. Na água faz anel e desce com a corrente.
+  // Na água, a folha faz anel e desce com a corrente.
   folha(c,K,V,i,W,o){const P=8+h(i)*7,k=floor((V.t+h(i+.5)*P)/P),u=(V.t+h(i+.5)*P)-k*P,s=i+k*.37,vy=17+h(s+.1)*9,y1=o[4]+h(s+.7)*(o[5]-o[4]),H=95+h(s+.2)*50,tf=H/vy,q=min(u,tf),X=V.casa(h(s+.3)*W+q*(9+h(s)*9)+rajada(200,V.t)*8+7*sin(q*2+i),W)
    let Y=y1-H+q*vy+2*sin(q*3.1+i),f=floor(q*5+i)&3,al=1,xx=X
    if(u>tf){const r=u-tf;if(r>2.4)return;al=r>1.6?.45:1;f=0;if(o.p?.[i]!==k){(o.p??=[])[i]=k;o.m??=[];o.m[i]=pinga(K,V,X,V.yh+Y,.7)}if(o.m?.[i])xx+=r*9}
@@ -151,7 +147,7 @@ const LateralVida=(()=>{
    c.fillStyle=o[2];if(q<0){if(u>.25)c.fillRect(X,V.yh+y0,1,1+(u>.5))}
    else if(y0+d<y1)c.fillRect(X,round(V.yh+y0+d),1,3)
    else{if(o.k?.[x]!==k){(o.k??={})[x]=k;pinga(K,V,X,V.yh+y1,.8);(o.b??={})[x]=V.t}const r=V.t-(o.b?.[x]||0);if(r<.28)for(const s of [-1,0,1])c.fillRect(round(X+s*(2+r*14)),round(V.yh+y1-1-(s?22:34)*r*(1-r/.28)*2.2),1,1)}}}
- // De vez em quando: o sorteio sai do número da volta. Bicho ao longe em três quadros de asa: m = morcego, a = ave.
+ // De vez em quando: o sorteio sai do número da volta. Bicho em três quadros de asa: m = morcego, a = ave.
  const VOA={m:['X.........X|XX.......XX|XXX.X.X.XXX|.XXXXXXXXX.|...XXXXX...|.....X.....','...........|....X.X....|XXXXXXXXXXX|XXXXXXXXXXX|X..X.X.X..X|...........','....X.X....|...XXXXX...|.XXXXXXXXX.|XXX.XXX.XXX|XX...X...XX|X.........X'],
   a:['X.......X|XX.....XX|.XX...XX.|..XXXXX..|....XX...','.........|XXX...XXX|.XXXXXXX.|....XX...|.........','.........|...XXX...|.XXXXXXX.|XX..XX.XX|X.......X']}
  const bicho=(k,cor)=>pronto('v'+k+cor,()=>{const L=VOA[k].map(q=>q.split('|')),w=L[0][0].length,g=tela(w*3,6);g.fillStyle=cor;L.forEach((q,i)=>q.forEach((l,y)=>[...l].forEach((p,x)=>p==='X'&&g.fillRect(i*w+x,y,1,1))));return g.canvas})
@@ -171,5 +167,5 @@ const LateralVida=(()=>{
   if(t==='b')L.push(...o[4]);else if(t==='i'||t==='c')ladrilhos(K,o[1]);else if(t==='f'){faixa(K,o);yield;if(K.im[o[1]+'_p'])ladrilhos(K,o[1]+'_p')}else if(t==='a')agua(K,o[1]);else if(t==='n')nevoas(o)
   else if(t==='p')for(const q of o[3]){peca(K,q[0]);yield}
   yield}}
- return {T,mod,tela,ladrilha,prepara}
+ return {T,mod,tela,ladrilha,prepara,leve}
 })();
