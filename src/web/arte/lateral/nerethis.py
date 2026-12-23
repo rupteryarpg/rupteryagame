@@ -108,7 +108,7 @@ def peda(n,s=()):
 def chao_de_nerethis(c,rio,seed,lado,p1,p2,**kw):
     yb,cr=nossa_margem(c,[rio],seed,SN,falha=.1,lasca=(P_ROCHA,15,P_MUSGO[3:]));tu=[junco(8+i*2,seed+i,P_MUSGO[2:],None,6,13) for i in range(4)];return yb,cr,tu
 def nerethis1():
-    c=Palco('nerethis1',BREU,'06080f');comum(c,100);c.im['quadros']=quadros_do_rio(0,RIO0);c.vaos=[345,990,1690]
+    c=Palco('nerethis1',BREU,'06080f');comum(c,100);c.im['quadros']=quadros_do_rio(0,RIO0);c.vaos=[336,976,1680]
     c.camada('margem1',paredao(1024,130,5,P_ROCHA,'1c3c4c',.46,84,60,((180,1,90,70),(620,2,90,84),(910,3,80,64))),.30,-160)
     c.nevoa(.36,-92,44,'5a9aa6',.34,4,3)
     m=paredao(1408,150,15,P_ROCHA,'142a38',.28,112,64,((300,7,110,96),(980,9,120,110)))
@@ -156,7 +156,7 @@ def final_de_nerethis(c,rio,s,n1,n2,v1,v2,dens):
     r=random.Random(s);A=[[x,-112,int(rio.yt[x-rio.xa])+r.randrange(12,34)] for x in range(-100,2180,97) if rio.yb[x-rio.xa]>rio.yt[x-rio.xa]+36];c.op('g',A+[[x,-112,r.randrange(20,150)] for x in range(-60,2180,163)],'#9adce0',frente=True)
     c.solta('brasa',9,['93d2d2','54a6b2','2f7a8c'],-90,120);c.solta('poeira',10,['93d2d2','5a9aa6'],-100,120)
 def nerethis2():
-    c=Palco('nerethis2',BREU,'06080f');comum(c,300);c.im['quadros']=quadros_do_rio(0,RIO0);c.vaos=[362,1005,1610]
+    c=Palco('nerethis2',BREU,'06080f');comum(c,300);c.im['quadros']=quadros_do_rio(0,RIO0);c.vaos=[368,1008,1616]
     # quedas ao longe, no fundo da gruta, e as duas grandes que caem no rio
     ql=queda(26,120,31,ar(P_CASC,'1b3a48',.45),8,topo=0);c.quadros([(ql,8,150,-46,9),(ql,8,520,-46,9,3),(ql,8,900,-46,9,5)],f=.22,rep=1024)
     c.camada('margem1',paredao(1024,130,45,P_ROCHA,'1c3c4c',.46,86,64,((330,21,100,76),(700,22,80,66))),.30,-160);c.nevoa(.36,-92,44,'5a9aa6',.34,4,13)

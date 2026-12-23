@@ -105,13 +105,14 @@ def ceu(w,h,cores,seed=1,faixas=.10,pont=.55,curva=1.0):
     p=pal(cores);y=(np.arange(h)/h)**curva;t=np.repeat(y[:,None],w,1)
     n=fbm(w,h,150,11,seed,3,True)-.5;t=t+n*faixas*2
     return tinta(t,p,pont)
-def cumulo(w,h,seed,p,luz=(-.45,-.8),n=26,chato=.62):
-    """nuvem gorda: bolas com luz de um lado, base reta e escura. p do escuro para o claro"""
+def cumulo(w,h,seed,p,luz=(-.45,-.8),n=26,chato=.62,teto=1.0):
+    """nuvem gorda: bolas com luz de um lado, base reta e escura. p do escuro para o claro.
+       teto < 1 abaixa as bolas: sem isso, nuvem baixa e comprida fica com o topo todo na mesma linha"""
     r=random.Random(seed);T=np.full((h,w),-1.0);yy,xx=np.mgrid[0:h,0:w].astype(float);nz=(fbm(w,h,9,7,seed,2)-.5)
     B=[]
     for i in range(n):
         u=r.random();env=math.sin(math.pi*min(.98,max(.02,u)))**.7*(.75+.5*math.sin(u*7+seed))
-        rr=h*(.10+.17*r.random())*(.55+env*.7);cx=rr+u*(w-2*rr);alt=r.random()**.8*env*(h*.74)
+        rr=h*(.10+.17*r.random())*(.55+env*.7);cx=rr+u*(w-2*rr);alt=r.random()**.8*env*(h*.74)*teto
         B.append((max(rr*1.12+1,h-rr*.7-alt),cx,rr))
     B.sort()
     for cy,cx,rr in B:

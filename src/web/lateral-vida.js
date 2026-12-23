@@ -76,7 +76,7 @@ const LateralVida=(()=>{
   const m=le(K.im.agua),A={x,y,w,h:hh,e,T:new Uint8Array(n),F:new Uint8Array(n),B:new Uint8Array(n),Y:new Uint8Array(w),R:new Int32Array(le(K.im.refl).buffer),P:i32(e.p),E:i32(e.e),g:e.b?cor32(e.b)|0:0,an:[],br:[],q:-1,I:new Int16Array(hh).fill(w),J:new Int16Array(hh)}
   for(let i=0;i<n;i++){if(m[4*i]){const x=i%w,y=(i-x)/w;A.I[y]=min(A.I[y],x);A.J[y]=x+1}A.T[i]=m[4*i];A.F[i]=m[4*i+1];A.B[i]=m[4*i+2]}
   for(let i=0;i<w;i++){let j=0;while(j<hh&&!A.T[j*w+i])j++;A.Y[i]=min(j,hh-1)}
-  if(e.q&&K.im.quadros){const q=K.im.quadros;if(!K.Q){const g=tela(128,1536,1);g.drawImage(q,0,0);const d=g.getImageData(0,0,128,1536).data;K.Q=new Uint8Array(196608);for(let i=0;i<196608;i++)K.Q[i]=d[4*i]+8>>4}A.Q=K.Q}
+  const q=K.im.quadros||K.im['*quadros'];if(e.q&&q){if(!K.Q){const g=tela(128,1536,1);g.drawImage(q,0,0);const d=g.getImageData(0,0,128,1536).data;K.Q=new Uint8Array(196608);for(let i=0;i<196608;i++)K.Q[i]=d[4*i]+8>>4}A.Q=K.Q}
   return A}
  const molha=(A,x,y)=>x>=0&&y>=0&&x<A.w&&y<A.h&&A.T[y*A.w+x]>0
  const anela=(A,x,y,s,t)=>{if(A.an.length<20&&molha(A,round(x),round(y)))A.an.push([round(x),round(y),t,s])}
@@ -143,10 +143,10 @@ const LateralVida=(()=>{
  T.n=(c,K,o,V)=>{const [,f,y,H,cor,al,v,s,m=128,k=.36,som]=o;if(som)c.globalCompositeOperation='lighter';for(let i=0;i<2;i++){const N=lencol(cor,H,s+i*13,m,k),w=512,z=i?-.55:1;let X=(f===1?V.x0:V.cx-V.rel*f)+V.t*v*z+i*211+(m<128?7*sin(V.t*.6+i*2)+9*rajada(200+i*300,V.t):0);X=V.cx-w+mod(X-V.cx+w,w)
    c.globalAlpha=al*(.84+.16*sin(V.t*.5+i*2+s));for(;X<V.cx+V.vw;X+=w)c.drawImage(N,round(X),V.yh+y+V.oy+(m<128?0:round(2*sin(V.t*.37+i*3+s))))}c.globalAlpha=1;c.globalCompositeOperation='source-over'}
  // Fumaça e vapor: bolas pontilhadas que sobem, abrem e somem. [x, y, altura, abertura, cor, bolas, px/s, raio]
- const bola=(cor,r,d)=>pronto('b'+cor+r+d,()=>{const g=tela(r*2,r*2);g.fillStyle=cor;for(let y=0;y<r*2;y++)for(let x=0;x<r*2;x++){const q=hypot(x-r+.5,y-r+.5)/r;if((1.15-q)*d>BAY[(y&3)<<2|x&3]/16+.04&&q<1)g.fillRect(x,y,1,1)}return g.canvas})
- T.v=(c,K,o,V)=>{for(const [x,y,H,ab,cor,n,vel,r0=3] of o[1]){const X=V.x0+x;if(X+H<V.cx-60||X-60>V.cx+V.vw)continue
-   for(let i=0;i<n;i++){const u=mod(V.t*vel/H+i/n,1),r=round(r0+u*ab),d=sin(PI*min(1,u*1.05+.06))*.7;if(d<.1)continue
-    const b=bola(cor,r,round(d*5)/5),e=X+sin(V.t*.8+i*2.4)*u*5+u*u*ab*1.6;c.drawImage(b,round(e)-r,round(V.yh+y+V.oy-u*H)-r)}}}
+ const bola=(cor,r)=>pronto('b'+cor+r,()=>{const g=tela(r*2,r*2);g.fillStyle=cor;for(let y=0;y<r*2;y++)for(let x=0;x<r*2;x++){const q=hypot(x-r+.5,(y-r+.5)*1.12)/r,n=NT[(y*6&255)<<8|x*6+r*31&255]/255-.5;if(q+n*.5<.62||q+n*.5<1&&BAY[(y&3)<<2|x&3]/16>(q+n*.5-.62)*2.6)g.fillRect(x,y,1,1)}return g.canvas})
+ T.v=(c,K,o,V)=>{const [,L,f=1,rep=0]=o;for(const [x,y,H,ab,cor,n,vel,r0=3] of L)cada(V,f,rep,x-H,2*H,X=>{X+=H
+   for(let i=0;i<n;i++){const u=mod(V.t*vel/H+i/n,1),r=round(r0+u*ab),d=sin(PI*min(1,u*1.05+.06));if(d<.08)continue
+    const e=X+sin(V.t*.8+i*2.4)*u*5+u*u*ab*1.6;c.globalAlpha=round(d*6)/6*.5;c.drawImage(bola(cor,r),round(e)-r,round(V.yh+y+V.oy-u*H)-r)}c.globalAlpha=1})}
  // Almas e fogo-fátuo do Cursed: passeiam em volta do lugar. [peça, quadros, x, y, dx, dy, período, cor da luz, raio]
  T.z=(c,K,o,V)=>{for(const [s,n,x,y,dx,dy,per,cor,r] of o[1]){const [sx,sy,w,hh]=K.D.s[s],a=TAU*V.t/per+x,X=V.x0+x+dx*sin(a)+dx*.3*sin(2.3*a),Y=V.yh+y+dy*sin(a*1.7+x)+2*sin(V.t*1.9+x);if(X+60<V.cx||X-60>V.cx+V.vw)continue
    V.luz.push([X,Y-hh*.45,r,cor,x]);const inv=cos(a)<0,i=floor(V.t*4+x)%n;c.save();c.globalAlpha=.74+.16*sin(V.t*2+x);c.translate(round(X),round(Y)-hh);if(inv)c.scale(-1,1);c.drawImage(K.folha,sx+i*w,sy,w,hh,-(w>>1),0,w,hh);c.restore()}}
@@ -161,7 +161,7 @@ const LateralVida=(()=>{
    const cr=o[3][i%o[3].length],xq=round(xx),yq=round(V.yh+Y);c.globalAlpha=al;FOLHA[f].forEach(([a,b,l,m],j)=>{c.fillStyle=cr[j];c.fillRect(xq+a,yq+b,l,m)})},
   vagalume(c,K,V,i,W,o){const s=h(i+.7),t=V.t*(.5+s*.6),b=max(0,sin(t*2.2+i*2.1)*.64+.36);if(b<.06)return;const X=round(V.casa(h(i+.3)*W+cos(i+t)*15+5*sin(1.75*t),W)),Y=round(V.yh+o[4]+h(i+.5)*(o[5]-o[4])+9*sin(t*1.42+i)),cr=o[3][i%o[3].length],r=s>.55?15:10
    c.globalCompositeOperation='lighter';c.globalAlpha=b;c.drawImage(halo(cr[0],r),X-r,Y-r);if(b>.4)c.drawImage(halo(cr[0],5),X-5,Y-5);c.globalCompositeOperation='source-over';c.globalAlpha=min(1,b*1.6);c.fillStyle=cr[1];c.fillRect(X,Y,1+(s>.4),1+(s>.75));if(b>.9&&s>.5){c.globalAlpha=.7;c.fillRect(X-2,Y,5,1);c.fillRect(X,Y-2,1,5)}},
-  brasa(c,K,V,i,W,o){const P=4+h(i)*4,k=floor(V.t/P+h(i+.5)),u=V.t/P+h(i+.5)-k,s=i+k*.37,X=V.casa(h(s+.3)*W+u*30+6*sin(u*9+i),W),Y=o[5]-u*(o[5]-o[4])*(.5+h(s)*.5);c.globalAlpha=min(1,(1-u)*2.2,u*8);c.fillStyle=o[3][min(2,floor(u*3))];const z=u<.5&&i%3===0?2:1;c.fillRect(round(X),round(V.yh+Y),z,z)},
+  brasa(c,K,V,i,W,o){const P=4+h(i)*4,k=floor(V.t/P+h(i+.5)),u=V.t/P+h(i+.5)-k,s=i+k*.37,X=V.casa(h(s+.3)*W+u*30+6*sin(u*9+i),W),Y=o[5]-u*(o[5]-o[4])*(.5+h(s)*.5);c.globalAlpha=min(1,(1-u)*2.2,u*8);c.fillStyle=o[3][min(2,floor(u*3))];const z=u<.6&&i%3===0?2:1;c.fillRect(round(X),round(V.yh+Y),z,z);if(i%2){c.globalAlpha*=.45;c.fillRect(round(X)-1,round(V.yh+Y)+z,1,2)}},
   // Borboleta: voa em volta das flores, bate asa e às vezes para.
   borboleta(c,K,V,i,W,o){const t=V.t*(.5+h(i)*.3)+i*9,X=round(V.casa(h(i+.3)*W+26*sin(t*.7)+11*sin(t*1.9+i),W)),Y=round(V.yh+o[4]+h(i+.5)*(o[5]-o[4])+7*sin(t*1.3)+3*abs(sin(t*4))),a=sin(t*.31)>.72?0:floor(V.t*9+i)&1,cr=o[3][i%o[3].length];c.fillStyle=cr[0];if(a){c.fillRect(X-1,Y-2,1,3);c.fillRect(X+1,Y-2,1,3)}else{c.fillRect(X-2,Y-1,2,2);c.fillRect(X+1,Y-1,2,2)}c.fillStyle=cr[1];c.fillRect(X,Y-1,1,3)},
   // Poeira e cinza: descem devagar e só aparecem quando pegam a luz.
@@ -175,9 +175,12 @@ const LateralVida=(()=>{
    else{if(o.k?.[x]!==k){(o.k??={})[x]=k;pinga(K,V,X,V.yh+y1,.8);(o.b??={})[x]=V.t}const r=V.t-(o.b?.[x]||0);if(r<.28)for(const s of [-1,0,1])c.fillRect(round(X+s*(2+r*14)),round(V.yh+y1-1-(s?22:34)*r*(1-r/.28)*2.2),1,1)}}}
  // ---- de vez em quando ----
  // [tipo, período em s, y, cores...]. O sorteio sai do número da volta: ninguém guarda nada.
- const ASA=[[[-3,-1,2,1],[-1,0,3,1],[2,-1,2,1]],[[-3,0,7,1]],[[-3,1,2,1],[-1,0,3,1],[2,1,2,1]],[[-3,0,7,1]]]
+ // Bicho que voa ao longe, em três quadros de asa: m = morcego, a = ave.
+ const VOA={m:['X.........X|XX.......XX|XXX.X.X.XXX|.XXXXXXXXX.|...XXXXX...|.....X.....','...........|....X.X....|XXXXXXXXXXX|XXXXXXXXXXX|X..X.X.X..X|...........','....X.X....|...XXXXX...|.XXXXXXXXX.|XXX.XXX.XXX|XX...X...XX|X.........X'],
+  a:['X.......X|XX.....XX|.XX...XX.|..XXXXX..|....XX...','.........|XXX...XXX|.XXXXXXX.|....XX...|.........','.........|...XXX...|.XXXXXXX.|XX..XX.XX|X.......X']}
+ const bicho=(k,cor)=>pronto('v'+k+cor,()=>{const L=VOA[k].map(q=>q.split('|')),w=L[0][0].length,g=tela(w*3,6);g.fillStyle=cor;L.forEach((q,i)=>q.forEach((l,y)=>[...l].forEach((p,x)=>p==='X'&&g.fillRect(i*w+x,y,1,1))));return g.canvas})
  const EVENTO={
-  bando(c,K,V,o,u,k){const s=h(k)<.5?1:-1,n=4+floor(h(k+.2)*4),f=u/11;if(f>1)return;for(let i=0;i<n;i++){const X=V.cx+(s>0?f*(V.vw+160)-120:V.vw+120-f*(V.vw+160))-s*(i*13+6*sin(i*5)),Y=V.yh+o[3]+h(k+.4)*20+abs(i-1.5)*4+5*sin(u*1.7+i*1.3);c.fillStyle=o[4];for(const [a,b,l,m] of ASA[floor(V.t*(o[5]||9)+i*1.7)&3])c.fillRect(round(X)+a,round(Y)+b,l,m)}},
+  bando(c,K,V,o,u,k){const f=u/11,B=bicho(o[6]||'m',o[4]),w=B.width/3;if(f>1)return;const s=h(k)<.5?1:-1,n=3+floor(h(k+.2)*4);for(let i=0;i<n;i++){const X=V.cx+(s>0?f*(V.vw+200)-150:V.vw+150-f*(V.vw+200))-s*(i*21+9*sin(i*5)),Y=V.yh+o[3]+h(k+.4)*16+abs(i-1.5)*6+6*sin(u*1.7+i*1.9),q=[0,1,2,1][floor(V.t*(o[5]||9)+i*1.7)&3];c.drawImage(B,q*w,0,w,6,round(X),round(Y),w,6)}},
   peixe(c,K,V,o,u,k){const A=K.A?.[o[5]||0];if(!A||u>1)return;const x=round(V.cx-V.x0-A.x+V.vw*(.15+h(k)*.7)),y=(A.Y[x]||0)+o[3];if(!molha(A,x,y)||!molha(A,x+20,y))return;const X=V.x0+A.x+x+u*22,Y=V.yh+A.y+y-60*u*(1-u),r=u<.3?1:u<.7?0:-1
    if(o.k!==k){o.k=k;o.z=0;anela(A,x,y,.8,V.t)}if(u>.93&&!o.z){o.z=1;anela(A,x+22,y,1.1,V.t)}c.fillStyle=o[4][0];c.fillRect(round(X)-3,round(Y),6,2);c.fillRect(round(X)-5,round(Y)+r-(r>0?0:0),2,2);c.fillRect(round(X)+2,round(Y)-r,2,2);c.fillStyle=o[4][1];c.fillRect(round(X)-2,round(Y)+1,4,1);c.fillStyle=o[4][2];for(let i=0;i<4;i++)if(u<.35)c.fillRect(round(X-u*22+(i-1.5)*u*22),round(V.yh+A.y+y-26*u*(1-u*2.6)-i%2*2),1,1)},
   bolha(c,K,V,o,u,k){const A=K.A?.[o[5]||0];if(!A||u>1.5)return;const x=round(V.cx-V.x0-A.x+V.vw*h(k+.1)),y=(A.Y[x]||0)+4+floor(h(k+.6)*(A.h-14));if(!molha(A,x-6,y)||!molha(A,x+6,y))return;const X=V.x0+A.x+x,Y=V.yh+A.y+y,r=min(5,1+u*4.4)

@@ -44,13 +44,13 @@ def ar_do_cursed(c,s,cor1,cor2,a1=.29,a2=.27):
     """as duas camadas de névoa do cemitério antigo, por cima de todos, uma mais rápida que a outra"""
     c.nevoa(1.0,2,154,cor1,a1,9.5,s,frente=True);c.nevoa(1.0,-74,126,cor2,a2,17,s+1,frente=True)
 def cursed1():
-    c=Palco('cursed1',NOITE,'0b0b18');c.vaos=[326,914,1728]
+    c=Palco('cursed1',NOITE,'0b0b18');c.vaos=[336,912,1712]
     s=ceu(1024,300,'13142b 1a1936 231f46 32275a 47326c 63407a 85507f a9647f cc8482 e6a78c',7,.05,.6,1.5);cola(s,lua(27),352,176);c.camada('ceu',s,.03,-292)
     c.camada('nuvens',nuvens(1024,64,5,pal('38295a 51366e 74497f a0647f c98a88 e8b79c'),5),.06,-84,3.2)
     c.camada('longe',serra(1024,80,21,pal('4a3569 59407a 704e86 8a5f8f a8769a'),alt=.92,esc=130,pe=('8b5c8c',.3)),.10,-70)
     longe(c,1024,31,'6a4a7c',.70,['birch','oak','sapling','birch','redtree','dead'],12,5,108,pal('4a3666 563f72 634a7e 755889'),.24,-116,'meio',34,1.6);c.nevoa(.34,-52,46,'b088b0',.42,4.5,3)
     longe(c,1408,37,'472f62',.45,['birch','dead','dead2','redtree','oak','elm'],7,4,124,pal('2a2046 33274f 412f5a 523b6b'),.5,-134,'perto',14,2.2,26);c.nevoa(.62,-40,44,'9a74a6',.34,-6,8)
-    c.terra,_=chao(LARG,CHAO+BARRA,41,P_LAJE,P_MATO,tam=19,centro=86+BARRA,meia=38,solta=17,mistura=P_TERRA,var=.8,gasto=.3,fixa=PASSA(1,88,40));corte(c.terra,170+BARRA,P_ROCHA[:6],'0b0b18',6);yb,_=nossa_margem(c,[],1041);c.fixo('chao',c.terra,-MARGEM,-BARRA)
+    c.terra,_=chao(LARG,CHAO+BARRA,41,P_LAJE,P_MATO,tam=19,centro=86+BARRA,meia=38,solta=17,mistura=P_TERRA,var=.8,gasto=.3,fixa=PASSA(1,88,40));corte(c.terra,170+BARRA,P_ROCHA[:6],'0b0b18',6);yb,cr=nossa_margem(c,[],1041,elevacoes=[(-60,70,-9),(200,60,-8),(326,84,-15),(700,70,-8),(914,84,-15),(1400,80,-9),(1728,90,-16),(1950,60,-9),(2130,60,-12)],limiar=-6);c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.grupo(),yb,cr,[junco(9+i*2,1090+i,P_MATO[2:],None,6,14) for i in range(3)],1091)
     p=c.poe;ga=c.grupo();g=c.grupo();A=lambda *a,**k:planta_arv(c,ga,*a,**k)
     A('dead',-92,3);A('redtree',-18,5);A('birch',84,2);A('dead2',470,0);A('oak',716,1);A('thorn',1056,2,vira_=1);A('redtree',1398,3);A('birch',1494,1);A('dead',1866,2);A('elm',1968,2);A('birch',2130,2,vira_=1)
     p(peca('rock'),24,8)
@@ -72,7 +72,7 @@ def cursed1():
     p(peca('vault'),1846,8);velas(c,1896,10);p(peca(LAPIDES[3]),1808,6)
     c.fecha();passagem(c,1,c_:=c.grupo());c.fecha();c.im['plano']=c.plano;ordena(c,ga,g,c_)
     c.op('g',[[1579,-62,-14],[1625,-62,-14],[1587,-36,-9],[1616,-36,-8]],'#a0d4cc')
-    miudos(c,1051,P_MATO,yb,(),lambda x:abs(x-1602)>44)
+    miudos(c,1051,P_MATO,yb,lambda x:abs(x-1602)>44)
     # almas entre os túmulos e fogo-fátuo, no passo do cemitério antigo
     fa=fantasma('0');fb=fantasma('1');ff=fogo_fatuo();AZ='#4aa8e8';VE='#3fe0d0';RO='#b060f0'
     c.alma([(ff,2,-40,-22,40,6,15,AZ,38),(fa,2,196,2,52,5,16,VE,34),(ff,2,330,-26,44,7,13,AZ,38),(fb,2,470,4,46,5,18,RO,34),(ff,2,560,-20,56,8,14,AZ,38),(fa,2,700,2,54,5,17,VE,34),(ff,2,900,-24,60,7,15,AZ,38),(fa,2,1010,3,40,5,15,VE,34),(ff,2,1230,-40,74,9,16,AZ,38),(fb,2,1450,4,60,5,18,RO,34),(ff,2,1700,-26,56,8,13,AZ,38),(fa,2,1800,3,54,5,16,VE,34),(fb,2,1950,2,44,5,17,RO,34),(ff,2,2120,-24,40,7,14,AZ,38)])
@@ -82,9 +82,9 @@ def cursed1():
     c.sons=[['fogo',1194,170,.5],['fonte',1602,170,.6],['fogo',560,120,.2],['fogo',1520,100,.2],['fogo',2068,120,.25],['vento',1024,1400,.5]]
     return c
 def cursed2():
-    c=Palco('cursed2','10142a','090b16');c.vaos=[340,1388,1736];AR2='3c5575';D='dusk_dead_'
+    c=Palco('cursed2','10142a','090b16');c.vaos=[336,1392,1744];AR2='3c5575';D='dusk_dead_'
     s=ceu(1024,300,'10142a 141a36 1a2445 223256 2c4468 3b5a7a 53768c 78979a a8b9a4',17,.05,.6,1.5);cola(s,lua(27),352,176);c.camada('ceu',s,.03,-292)
-    c.camada('nuvens',nuvens(1024,60,15,pal('1f2b4c 2c3f63 40587a 5f7d92 8fa8a8 c3ceb6'),5),.06,-80,2.8)
+    c.camada('nuvens',nuvens(1024,64,15,pal('1f2b4c 2c3f63 40587a 5f7d92 8fa8a8 c3ceb6'),5),.06,-104,2.8)
     c.camada('longe',serra(1024,84,61,pal('2b3f62 36506f 466680 5f8292 86a3a4'),alt=.95,esc=110,pe=('5a7d90',.3)),.10,-74)
     longe(c,1024,131,AR2,.68,['dead','dead2','oak','spruce','thorn','dead'],12,5,108,pal('2a3f5e 34506c 42637a 547889'),.24,-116,'meio',30,1.6);c.nevoa(.34,-54,48,'9ac0c4',.40,4.5,13)
     longe(c,1408,137,'243a58',.45,['dead','dead2','thorn','birch','oak'],7,4,124,pal('16203a 1d2b48 283b58 36506a'),.5,-134,'perto',14,2.2,20,(D+'Ruin_shadow1_3',D+'Bones_shadow1_9',D+'Bones_shadow1_10'));c.nevoa(.62,-40,44,'7aa4b0',.34,-6,18)
@@ -98,8 +98,8 @@ def cursed2():
     lon,y0=beira_longe(lg.W,lg.yt,1711,pal('10142a 182038 232d4a 31405e 445672 5c7088'),P_MATO2,pal('192140 2c3858 46587a 62789a 8298b4 a8bcc8'),alt=(5,10),campo=11,fios=.8,pontas=40);cola(atras,lon,lg.xa+MARGEM,HOR+y0);c.fixo('margem',lon,lg.xa,y0)
     PR=pal('10142a 192140 252f50 344464 4a5e7c 677d95 8fa3b0');lg.pedras=[(560,-12,8,3.4,1),(676,-26,6,2.6,1),(812,-10,9,3.8,1),(844,-20,6,2.6,1),(980,-16,8,3.4,1)]
     lg.mapa(atras,0,dict(p='091426 0f2036 14304a 1c465a 2a6068 418080 6fa79a a8ccb4 dcefd0 f8fce4'.split(),e=['c8e4d0','6fa79a'],v=[4,7],b='dcefd0',l=[.03,379,1024,11,'f4f6dc'],k=.75,r=46),ceu_=pal('8aa8a0 547c8c 34587a 22406a 162a4c 0e1c38'),mistura='0c1c34',m_f=.40,fundo=1.4,raso=2.6,agita=.8,beira_forte=.8);c.mapas.append(lg.p);c.op('a',0);pedras_do_rio(c,lg,PR,P_MATO2[3:])
-    yb,_=nossa_margem(c,[lg],1741,pal('192140 2c3858 46587a 62789a 8298b4 a8bcc8'));c.fixo('chao',c.terra,-MARGEM,-BARRA)
-    g=c.grupo();r=random.Random(47);jj=[junco(18+i*3,1750+i,P_MATO2[2:],pal('2a2438 5a4a5c'),6+i%3) for i in range(5)]
+    yb,cr=nossa_margem(c,[lg],1741,pal('192140 2c3858 46587a 62789a 8298b4 a8bcc8'),elevacoes=[(-70,70,-10),(180,60,-8),(340,84,-15),(1250,60,-8),(1388,84,-16),(1590,60,-8),(1736,80,-15),(1960,80,-10),(2140,50,-12)],limiar=-6);c.fixo('chao',c.terra,-MARGEM,-BARRA)
+    crista(c,c.grupo(),yb,cr,[junco(9+i*2,1790+i,P_MATO2[2:],None,6,14) for i in range(3)],1791);g=c.grupo();r=random.Random(47);jj=[junco(18+i*3,1750+i,P_MATO2[2:],pal('2a2438 5a4a5c'),6+i%3) for i in range(5)]
     for k in range(20):x=r.randrange(520,1080);a=jj[r.randrange(5)];g.poe(a,x,int(yb[x+MARGEM])+4,raiz(a,3,4,5,1))
     p=c.poe;ga=c.grupo();g=c.grupo();A=lambda *a,**k:planta_arv(c,ga,*a,**k)
     A('dead2',-100,1);A('thorn',44,3,vira_=1);A('dead',190,2);A('spruce',1016,4);A('dead',2036,1);A('dead2',2140,3,vira_=1)

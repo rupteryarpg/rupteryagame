@@ -303,6 +303,14 @@ class Rio:
         if v.any():
             q=Image.fromarray(R[...,:3],'RGB').quantize(28,dither=Image.Dither.NONE).convert('RGB');R[v,:3]=np.array(q)[v]
         s.p=dict(agua=A,refl=R,x=int(s.xa),y=int(s.y0),est=est);return s.p
+LAVA=dict(p=RIO2.replace('|',' ').split(),e=['fff48a','ffd342'],v=[9,15],f=1,q=1)
+def mapa_de_lava(s,est=LAVA,crosta=.67):
+    """tons da lava: 4 é o neutro dos quadros do Hades antigo; beira e pedra esfriam e escurecem, queda esquenta"""
+    W,h=s.W,s.h;yy,xx=np.mgrid[0:h,0:W].astype(float);m=s.m;db=nd.distance_transform_edt((yy+s.y0)<=s.yb);dt=nd.distance_transform_edt((yy+s.y0)>=s.yt);n=fbm(W,h,64,9,s.seed+5,3)-.5
+    t=4.4+n*2.6-2.8*np.exp(-np.maximum(0,db-1)/1.8)-2.4*np.exp(-np.maximum(0,dt-1)/1.6);t-=2.4*np.clip((fbm(W,h,30,5,s.seed+9,3)-crosta)*14,0,1);f=np.zeros((h,W))
+    for (x0,y0,rx,ry,fo) in s.pedras:d=np.hypot((xx+s.xa-x0)/(rx+.6),(yy+s.y0-y0)/(ry+.4))-1;f+=np.where(d>-.4,190*fo*np.exp(-np.maximum(0,d)*rx/1.6),0);t-=1.6*np.exp(-np.maximum(0,d)*rx/3.)*fo
+    for (x0,l,y0,q) in s.jatos:d=np.hypot(np.maximum(0,np.abs(xx+s.xa-x0)-l/2)/1.6,np.maximum(0,(yy+s.y0-y0))*1.2);f+=230*q*np.exp(-d/7.);t+=3.2*q*np.exp(-d/20.)
+    A=vazio(W,h);A[...,0]=np.where(m,np.clip(t*16,1,175),0);A[...,1]=np.where(m,np.clip(f,0,255),0);A[...,2]=np.where(m,160,0);A[...,3]=np.where(m,255,0);s.p=dict(agua=A,refl=vazio(W,h),x=int(s.xa),y=int(s.y0),est=est);return s.p
 def queda(w,h,seed,p,n=8,borda=2.5,topo=7,larga=1.12,fios=(2.4,30),veloz=2,espuma=1.0):
     """cascata em n quadros que se repetem: fios em duas velocidades, lábio aceso no alto e fervura no pé. p do escuro ao claro"""
     W=int(w*larga)+18;P=h//2*2;o=vazio(W*n,h+10);xx=np.arange(W)-(W-1)/2;np_=len(p)
@@ -328,10 +336,12 @@ def queda(w,h,seed,p,n=8,borda=2.5,topo=7,larga=1.12,fios=(2.4,30),veloz=2,espum
             if 0<=X<W and 0<=Y<h+10:f[Y,X,:3]=p[-1];f[Y,X,3]=255
         r=random.Random(seed);cola(o,f,q*W,0)
     return o
-def nossa_margem(c,rios,seed,p_seixo=HP,rampa=80,tam=(3,6),falha=.16,relevo=1.0,lasca=None):
+def nossa_margem(c,rios,seed,p_seixo=HP,rampa=80,tam=(3,6),falha=.16,relevo=1.0,lasca=None,elevacoes=(),limiar=-12):
     """o chão termina na curva de cada rio, com seixos na beira; onde a curva passa por cima do rio vira morro.
-       Devolve a linha de cima do chão (y por coluna da faixa) e as colunas de crista (morro)"""
-    yb=(linha(LARG,60,seed,3)-.5)*3-1;agua=np.zeros(LARG,bool)
+       Devolve a linha de cima do chão (y por coluna da faixa) e as colunas de crista (morro).
+       elevacoes: [(x, meia largura, y)] lombadas (y negativo) e recortes na beira de trás (y positivo) onde não há rio"""
+    yb=(linha(LARG,60,seed,3)-.5)*3-1;agua=np.zeros(LARG,bool);xm=np.arange(LARG)-MARGEM
+    for x0,l,y in elevacoes:u=np.clip((np.abs(xm-x0-12*(linha(LARG,80,seed+int(x0)%97,2)-.5))-l)/(46 if y<0 else 30),0,1);u=u*u*(3-2*u);yb=yb*u+(y+(linha(LARG,44,seed+2,3)-.5)*(6 if y<0 else 9))*(1-u)
     for r in rios:
         a=r.xa+MARGEM;b=a+r.W;i,j=max(0,-a),min(r.W,LARG-a);yb[a+i:a+j]=r.yb[i:j];agua[a+i:a+j]=(r.yb>r.yt+1.5)[i:j]
         for x0,s,v in ((a,-1,r.yb[0]),(b-1,1,r.yb[-1])):
@@ -341,9 +351,9 @@ def nossa_margem(c,rios,seed,p_seixo=HP,rampa=80,tam=(3,6),falha=.16,relevo=1.0,
     H=CHAO+BARRA;yy=np.arange(H)[:,None]-BARRA;d=yy-yb;alto=np.clip((-yb-8)/26,0,1)
     # luz do morro: crista acesa, lado direito na sombra, em degraus pontilhados
     g=np.gradient(nd.gaussian_filter1d(yb,9));k=1+relevo*alto*(.20*np.exp(-np.maximum(0,d)/4.)-(.30*np.clip(g*1.7,-.35,1))*np.exp(-np.maximum(0,d)/34.));k=np.round((k+(bay(H,LARG)-.5)*.07)*14)/14
-    c.terra[...,:3]=np.clip(c.terra[...,:3]*k[...,None],0,255).astype(np.uint8);morro=(yb<-12)&~agua
+    c.terra[...,:3]=np.clip(c.terra[...,:3]*k[...,None],0,255).astype(np.uint8);morro=(yb<limiar)&~agua;ponta_=np.clip(nd.distance_transform_edt(np.pad(morro,1,constant_values=True))[1:-1]/28.,0,1) # a rocha da crista nasce fina nas pontas
     if lasca is not None: # beira de rocha na crista: lasca=(paleta, altura, musgo)
-        p,al,mu=lasca;m=(yy>=yb)&(yy<yb+al*(.45+.9*linha(LARG,34,seed+3,3)))&morro;rr=escarpa(m,seed+4,p,3,6,.7,True);c.terra[m]=rr[m];z=m&(yy<yb+1.5+3*linha(LARG,13,seed+5,2)*(linha(LARG,40,seed+6,2)>.42));c.terra[z]=tinta(.5+.5*ruido(LARG,H,3,3,seed+7),mu,.2)[z]
+        p,al,mu=lasca;m=(yy>=yb)&(yy<yb+al*ponta_*(.45+.9*linha(LARG,34,seed+3,3)))&morro;rr=escarpa(m,seed+4,p,3,6,.7,True);c.terra[m]=rr[m];z=m&(yy<yb+1.5+3*linha(LARG,13,seed+5,2)*(linha(LARG,40,seed+6,2)>.42));c.terra[z]=tinta(.5+.5*ruido(LARG,H,3,3,seed+7),mu,.2)[z]
     c.terra[yy<yb]=0
     if p_seixo is not None:
         for r in rios:
@@ -384,7 +394,7 @@ def ordena(c,ga,*gs):
     for g in gs:tira_(g)
 def miudos(c,seed,p,yb,onde=lambda x:True,n=66,alto=22,alt=(3,11),dens=1.1,desvio=2.4):
     """capim que responde ao vento: a fileira do pé das peças e tufos soltos no chão"""
-    cap,a=segue(capim(LARG,alto,seed,p,dens,alt),np.clip(yb,-6,6)*.8);c.faixa('capim',cap,1,a-alto+9,[cap.shape[0]-1,2,desvio,3,5],32,0,-MARGEM);g=c.grupo();r=random.Random(seed);T=[junco(9+i*2,seed+i,p[2:],None,6,14) for i in range(4)]
+    cap,a=segue(capim(LARG,alto,seed,p,dens,alt),np.where(yb>5,yb,np.clip(yb,-6,6)*.8));c.faixa('capim',cap,1,a-alto+9,[cap.shape[0]-1,2,desvio,3,5],32,0,-MARGEM);g=c.grupo();r=random.Random(seed);T=[junco(9+i*2,seed+i,p[2:],None,6,14) for i in range(4)]
     for k in range(n):
         x=r.randrange(-130,2180);y=r.choice((r.randrange(12,40),r.randrange(136,168)));a=T[r.randrange(4)]
         if onde(x):g.poe(a,x,y,raiz(a,2.2,3,4,1))

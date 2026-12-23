@@ -77,7 +77,7 @@ def nuvens(w,h,seed,p,n=9):
     """bancos de nuvem baixos e compridos, com a borda de cima acesa pela lua. Repete na largura"""
     r=random.Random(seed);o=vazio(w,h)
     for k in range(n):
-        W=r.randrange(150,360);H=r.randrange(16,34);c=cumulo(W,H,seed*7+k,p,luz=(.2,-.95),n=int(W/8),chato=.35);cola(o,c,int((k+r.random()*.7)*w/n),int(r.random()**1.3*(h-H)),True)
+        W=r.randrange(150,360);H=r.randrange(16,34);c=recorta(cumulo(W,int(H*1.5),seed*7+k,p,luz=(.2,-.95),n=int(W/8),chato=.35,teto=.62));H=c.shape[0];cola(o,c,int((k+r.random()*.7)*w/n),int(r.random()**1.3*(h-H)),True)
     return o
 def mata(w,h,seed,cor,f,lista,n,grupos=5,abre=.55,desce=8):
     """árvores do atlas em grupos, com clareiras entre eles, puxadas para a cor do ar. Repete na largura"""
