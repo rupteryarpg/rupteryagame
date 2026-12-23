@@ -48,12 +48,17 @@ def fecha(y,medio,teto,cima=None):
         y=y*am(medio-db(np.sqrt((y**2).mean())));y=limita(np.concatenate([y,y,y]),am(teto),6)[N:2*N]
     return y
 def arquivo(y):s=int(SOBRA*SR);return np.concatenate([y[-s:],y,y[:s]])
+def encaixa(y,kbps,n=16):
+    """Gira o círculo, 22 ms por vez a partir do ponto mais quieto, até a volta do laço cair onde o MP3 decodificado encaixa melhor. Devolve (som, arquivo)."""
+    h=int(.4*SR);e=np.convolve((np.concatenate([y,y[:h]])**2).sum(1),np.ones(h),'valid')[:len(y)];y=np.roll(y,-int(e.argmin())-h//2,0);i=int(SOBRA*SR);j=i+len(y);T=[]
+    for k in range(n):z=np.roll(y,-977*k,0);b=mp3(arquivo(z),kbps);x=decodifica(b,2);T.append((np.abs(x[i-1:i+1]-x[j-1:j+1]).max(),k,z,b))
+    return min(T,key=lambda q:q[:2])[2:]
 V=lambda n,a,b,fi=20,fo=120,s=0:fita(p(n,a,b,fi,fo),s) if s else p(n,a,b,fi,fo)
 um=lambda y:y/np.sqrt((y**2).mean())
-def pinga(y,lista,t60,corte,mistura=.55):
+def pinga(y,lista,t60,corte,mistura=.55,pre=35,paredes=()):
     """Gotas de caverna: (segundo, qual, semitons, lado, dB)."""
     G=hp(le('gotas'),700);D=[borda(G[int(a*SR):int(b*SR)],1,60) for a,b in ((1.12,1.75),(3.36,3.75),(4.55,5.5),(6.15,6.5))]
-    for t,i,s,l,g in lista:poe(y,fita(D[i],s) if s else D[i],t,l,g,t60,mistura,corte,35)
+    for t,i,s,l,g in lista:q=fita(D[i],s) if s else D[i];poe(y,eco(q,paredes) if paredes else q,t,l,g,t60,mistura,corte,pre)
 def folego(y,t,g,s=-9,lado=0):
     """Bicho enorme que dorme longe: puxa o ar e solta num ronco."""
     a=borda(fita(p('rag-rosnado',.32,1.25,10,10),s),350,500);b=borda(fita(p('rag-rosnado',2.25,3.45,10,10),s-1.5),250,1400);v=lp(hp(tecido('brisa-alta',2,int(t*7)+1,fatia=2),220),650)
@@ -121,6 +126,147 @@ def dungeon(P=36):
     R=lp(hp(le('corrente'),260),4200);T=lp(p('tentaculo',.85,1.6,5,500),260)
     for t,q,l,g in ((11.2,borda(fita(R[int(1.35*SR):int(3.1*SR)],-2),60,300),-.6,-5),(27.4,borda(fita(R[int(2.1*SR):int(3.8*SR)],-5),60,300),.5,-7),(20.6,fita(T,-6),.35,-1)):poe(y,q,t,l,g,2.6,.62,1800,60)
     return fecha(y,-22.5,-7)
+# --- os sete mapas que voltaram em 23/12/2026. Rajada com hora marcada, lugar com eco próprio e poucos detalhes: calmo como o Bosque
+def sopros(P,lista,fundo=-14):
+    """Rajadas que fecham no círculo: [(segundo do auge, sobe, desce, dB), ...]. Entre elas sobra `fundo` dB."""
+    t=np.arange(int(P*SR))/SR;y=np.full(len(t),am(2*fundo))
+    for a,s,d,g in lista:u=(t-a+P/2)%P-P/2;q=np.clip(np.where(u<0,1+u/s,1-u/d),0,1);y+=(am(g)*q*q*(3-2*q))**2
+    return np.sqrt(y)[:,None]
+def treme(P,semente,dp=3,a=.12,b=2.4):
+    """Turbulência: o vento nunca é liso. Sobe e desce ao acaso entre `a` e `b` Hz, `dp` dB de desvio, quase igual nos dois lados."""
+    r=np.random.default_rng(semente);n=int(P*200);f=np.fft.rfftfreq(n,1/200);g=np.where((f>=a)&(f<=b),1/np.sqrt(np.maximum(f,.01)),0);z=[np.fft.irfft(g*np.exp(2j*np.pi*r.random(len(f))),n) for _ in range(3)];t=np.arange(int(P*SR))/SR;T=np.arange(n+1)/200;y=[]
+    for c in (1,2):q=.8*z[0]+.6*z[c];q=np.clip(q/q.std(),-2.4,2.4);y.append(np.interp(t,T,np.append(q,q[0])))
+    return am(dp*np.stack(y,1))
+def eco(x,ms,g=.66,n=9,corte=3200):
+    """Parede de tijolo perto: o som vai e volta entre os lados, mais fosco a cada batida."""
+    y=np.concatenate([x,np.zeros(int(max(ms)*n*SR/1000)+1)]);f=x
+    for k in range(1,n+1):
+        f=lp(f,corte,1)*g
+        for m in ms:i=int(m*k*SR/1000);y[i:i+len(f)]+=f/len(ms)**.5
+    return y
+def ambiencia(x,t60,corte,semente,paredes=None,cauda=.8):
+    """O fundo inteiro dentro do lugar, em volta do círculo: cada lado com a sua parede e a sua cauda."""
+    r=np.random.default_rng(semente);n=int(t60*1.2*SR);t=np.arange(n)/SR;h=np.stack([lp(r.standard_normal(n)*10**(-3*t/t60),corte) for _ in 'LR'],1);h*=cauda/np.sqrt((h**2).sum(0));d=np.zeros(32);d[0]=1
+    for c in (0,1):b=eco(d,(paredes[c],),.74,14,corte)[:n] if paredes else d;h[:len(b),c]+=b
+    N=len(x);return np.fft.irfft(np.fft.rfft(x,axis=0)*np.fft.rfft(h,N,axis=0),N,axis=0)
+def congela(x,P,semente,notas,folga=.35,vozes=3):
+    """Acorde parado: o espectro do trecho com fases sorteadas, que fecha no círculo. Guarda só `notas` (0 = Dó) e abre cada uma em `vozes` cents, para tremular em vez de apitar (muito aberto vira lamento)."""
+    N=int(P*SR);M=np.abs(np.fft.rfft(x*np.hanning(len(x)),N))**2;f=np.fft.rfftfreq(N,1/SR);r=np.random.default_rng(semente);M=np.sqrt(sum(np.interp(f*2**(c/1200),f,M) for c in np.linspace(-vozes,vozes,11)))
+    m=69+12*np.log2(np.maximum(f,1)/440);M=M*sum(np.exp(-(((m-k+6)%12-6)/folga)**4) for k in notas);return um(np.stack([np.fft.irfft(M*np.exp(2j*np.pi*r.random(len(M))),N) for _ in 'LR'],1))
+def asa(y,t,de,ate,n=5,s=-6,g=0,passo=.58):
+    """Asa grande que passa: cada batida é um baque macio com um sopro de ar; cresce e clareia ao chegar, desce de tom e some do outro lado."""
+    B=le('brisa-alta')
+    for i in range(n):
+        u=2*i/(n-1)-1;k=1-abs(u);a=lp(hp(borda(fita(le('bestiario/w_gryphon/movimento-%d'%(1+i%2)),s+.4*(i%3)-1.2*u),110,240),90),700+1300*k);b=lp(hp(borda(B[int((1+i)*SR):int((1.6+i)*SR)],240,320),160),900+900*k);x=np.zeros(max(len(a),len(b)));x[:len(a)]+=a/forca(a);x[:len(b)]+=.8*b/forca(b)
+        poe(y,x,t+i*passo*(1+.04*(i%2)),de+(ate-de)*i/(n-1),g-10*(1-k),1.4,.5-.25*k,2400,30)
+def trovao(semente,dur=7):
+    """Trovão longe: uma explosão grave espalhada em três rolos de ecos que se atrasam e escurecem."""
+    r=np.random.default_rng(semente);x=fita(borda(le('meteoro')[:int(.9*SR)],3,300),-6);n=int(dur*SR);h=np.zeros(n)
+    for a,d,q,g in ((0,.45,16,1),(1.2,.7,14,.75),(2.8,1.3,18,.5)):
+        for v in r.exponential(d,q):
+            if a+v<dur:h[int((a+v)*SR)]+=g*r.choice((-1,1))*r.uniform(.3,1)*np.exp(-v/d/1.6)
+    z=fftconvolve(x,h)[:n];t=np.linspace(0,1,n)**.7;return borda(pico(grave(hp(lp(z,620,3)*(1-t)+lp(z,230,3)*t*1.4,45),110,-5),260,5,.7),160,2600)
+def pedrinha(y,t,lado,g,s=4,t60=1,quica=(0,.24,.41,.53,.61,.67)):
+    """Pedra pequena que cai e quica, cada vez mais junto e mais fraca."""
+    D=[p('combate/rocha-%d'%a,b,c,1,22) for a,b,c in ((4,.225,.29),(3,.085,.135),(4,.085,.14),(3,.305,.36))]
+    for i,q in enumerate(quica):poe(y,hp(fita(D[i%4],s+(i%3)*.7),500),t+q,lado+.04*i,g-1.7*i,t60,.42,4500,28)
+def rodada(y,t,i,g,lado=0):
+    """Roda d'água de madeira que gira devagar: o eixo range, a pá molhada bate e escorre."""
+    a,b,s=((1.5,2.03,-5),(3.08,3.5,-6.5),(3.5,3.9,-5.5))[i%3];poe(y,eco(lp(hp(fita(p('madeira',a,b,15,90),s),160),2400),(13.7,17.9),.5,6),t,lado,g,.9,.45,2400,12)
+    a,b=((1.35,2.75),(5.45,6.5))[i%2];poe(y,eco(lp(hp(fita(p('barco',a,b,60,260),-4-i%2),200),1900),(13.7,17.9),.5,6),t+.5,-lado,g-1.5,.9,.45,2000,12)
+def soprado(x,larg=180,semente=1,n=1024):
+    """Tira a voz e deixa o sopro: o mesmo desenho de volume e de faixas, com ruído no lugar das notas."""
+    r=np.random.default_rng(semente);w=np.hanning(n+1)[:-1];q=np.pad(x,(n,n));y=np.zeros(len(q));k=np.ones(max(1,int(larg*n/SR)));k/=len(k)
+    for i in range(0,len(q)-n,n//4):M=np.sqrt(np.convolve(np.abs(np.fft.rfft(q[i:i+n]*w))**2,k,'same'));y[i:i+n]+=np.fft.irfft(M*np.exp(2j*np.pi*r.random(len(M))),n)*w
+    return y[n:n+len(x)]/1.5
+def esgoto(P=36):
+    """Galeria de tijolo: água entre as pedras, cano que engole, goteira com eco curto, a roda de madeira, corrente e um guincho longe."""
+    W=(13.7,17.9);r=np.random.default_rng(4)
+    y=um(feq(largo('fonte',P,1,centro=.3,fatia=4,troca=1.2,afina=(-11,-8)),[(80,-34),(130,-6),(190,1),(400,1),(620,-7),(1100,-17),(3000,-28),(7000,-36)]))*onda(P,2,-8,7)+.5*um(feq(largo('rio',P,5,centro=.4,fatia=4,troca=1.2,afina=(-3,-1)),[(110,-30),(180,-3),(330,0),(600,-7),(1100,-16),(4000,-28),(8000,-36)]))*onda(P,6,-8,5)
+    y=um(ambiencia(y,.85,1900,7,W,.55))+.33*um(feq(largo('fonte',P,9,centro=.1,fatia=3),[(1600,-36),(3000,-12),(5000,-1),(8000,0),(12000,-5)]))*onda(P,10,-10,6);y=um(y)
+    A=hp(le('azu-agua'),170);D=[(.31,.53),(.6,.9),(1.2,1.37),(1.9,1.99),(2.07,2.19),(2.25,2.5),(2.75,3.1),(3.18,3.4)]
+    for t in np.cumsum(r.uniform(.7,2.3,23))%P:a,b=D[int(r.integers(8))];poe(y,eco(lp(borda(fita(A[int(a*SR):int(b*SR)],r.uniform(-3,2)),8,60),1500),W,.5,5),t,r.uniform(-.7,.7),r.uniform(-7,-1),.9,.5,1700,12)
+    pinga(y,((.9,0,-2,.55,5),(1.32,1,-1,.55,0),(5.6,2,-3,-.6,3),(8.7,0,-2,.55,2),(12.9,3,0,-.2,-2),(15.2,0,-2,.55,3),(15.66,1,-1,.55,0),(20.8,2,-1,-.6,3),(23.4,0,-2,.55,1),(28.1,3,-1,.1,-3),(30.6,0,-2,.55,1),(34.3,2,-3,-.6,3)),.8,3600,.42,12,W)
+    for i,t in enumerate((3.1,10.4,17.6,24.9,32.0)):rodada(y,t,i,-.8*(i%2),-.15)
+    R=lp(hp(le('corrente'),350),6500);G=hp(le('rat-guincho'),1300)
+    for t,q,l,g in ((7.0,borda(fita(R[int(1.38*SR):int(2.56*SR)],-2),40,250),-.55,1),(26.3,borda(fita(R[int(2.62*SR):int(3.56*SR)],-3),40,250),.6,-1)):poe(y,eco(q,W,.55,7),t,l,g,.9,.45,3600,12)
+    for t,q,l,g in ((13.9,borda(fita(G[int(.33*SR):int(.88*SR)],-.5),15,90),.75,-2),(29.4,borda(fita(G[int(1.05*SR):int(1.5*SR)],-1),15,90),-.8,-3)):poe(y,eco(q,W,.6,9,2800),t,l,g,1.3,.75,2800,45)
+    return fecha(y,-25,-8)
+def cnossos(P=40):
+    """Ruína ao sol: vento seco que passa entre as colunas e para, cigarra rala, pedrinha que cai e o touro bem longe."""
+    V=[(5.5,3,4.5,0),(21,2.2,4.6,-2),(33.4,2.6,3.6,-1)];G=sopros(P,V,-19);S=sopros(P,[(a+.4,s*.8,d*.8,g) for a,s,d,g in V],-26)
+    y=um(feq(largo('brisa-alta',P,1,centro=.35,fatia=5,troca=1.6,afina=(6,9)),[(320,-38),(700,-12),(1250,-2),(2600,1),(5000,0),(10000,-9)]))*G*treme(P,12,3)+.40*um(feq(largo('vento',P,3,centro=.3,fatia=5,troca=1.8,afina=(-5,-3)),[(140,-20),(300,-2),(480,0),(800,-6),(1800,-24)]))*sopros(P,[(8,3,3.4,0),(23,3,3.4,-1),(35,2.5,3,-2)],-22)
+    y=um(y+.72*um(feq(largo('folhas',P,5,centro=.2,fatia=4,troca=1.4,afina=(2,4)),[(1800,-40),(3600,-6),(6500,0),(12000,-3)]))*S*treme(P,12,3.5)+.05*um(feq(largo('brisa-alta',P,7,fatia=5,troca=1.8),[(100,-14),(250,0),(1200,-3),(4000,-14)])))
+    C=hp(le('cigarra-so'),2600,4)
+    for t,a,b,s,l,g in ((10.4,.3,5.45,0,-.55,-6),(23.6,.9,5.45,.3,.6,-8),(36.4,.3,4.6,.6,-.15,-10)):poe(y,borda(fita(C[int(a*SR):int(b*SR)],s),900,90),t,l,g,.9,.35,9000,25)
+    for t,l,g,s in ((2.4,.5,-10,4),(17.4,-.45,-8,6),(28.6,.15,-8,3)):pedrinha(y,t,l,g,s)
+    T=hp(le('touro'),90);T=soprado(T)+.1*T;T=hp(pico(grave(T,260,-12),850,6,.7),170)
+    for t,a,b,s,l,g in ((16.3,1.7,2.8,0,.25,-1),(18.3,3.55,4.5,-.5,.25,-3),(30.0,1.7,2.75,-1,-.35,-3)):poe(y,borda(fita(T[int(a*SR):int(b*SR)],s),260,320),t,l,g,2.1,.6,2200,80)
+    return fecha(y,-29,-9)
+def atrio(P=36):
+    """Manhã clara no pátio: estandarte ao vento, fonte do outro lado, pardais, pombo e gente treinando muito ao fundo."""
+    V=[(4.2,2.2,4,0),(16.2,1.8,5,-2),(27.2,2.4,4.2,-1)];G=sopros(P,V,-21)
+    y=um(feq(largo('brisa-alta',P,1,centro=.35,fatia=5,troca=1.6,afina=(-3,-1)),[(120,-30),(210,-9),(340,-1),(560,-3),(1100,-8),(3000,-14),(9000,-24)]))*G*treme(P,13,3)*.85+.36*um(feq(largo('folhas',P,3,centro=.2,fatia=4,troca=1.4),[(900,-36),(2600,-5),(4800,0),(12000,-5)]))*G*treme(P,13,3.5)
+    y+=.24*um(ambiencia(feq(largo('fonte',P,5,centro=.6,fatia=3),[(800,-30),(1600,-7),(2800,0),(5200,0),(9000,-9)]),1.2,5200,6,cauda=1.1))*[[1.25,.6]];y=um(y)
+    E=hp(le('estandarte'),170);B=[(.5,1.3),(2.05,2.85),(3.55,4.6),(4.9,5.95),(6.4,7.3)]
+    for t,i,g in ((2.9,0,-1),(4.4,2,2),(6.3,1,-2),(15.3,4,1),(16.8,3,0),(25.9,1,-1),(27.3,2,1),(29.2,0,-3)):a,b=B[i];poe(y,lp(borda(fita(E[int(a*SR):int(b*SR)],-1.5+.4*(i%3)),60,180),3400),t,.5-.05*i,g,.9,.3,3200,24)
+    Q=hp(le('pardais'),2000,4)
+    for t,i,s,l,g in ((9.4,0,0,-.55,0),(9.95,2,-.6,-.5,-1),(10.7,3,.3,-.6,0),(20.9,1,-1,.65,-1),(21.5,4,-.8,.65,0),(31.9,3,.6,-.15,-3),(32.35,0,.4,-.1,-3),(33.3,2,.9,-.2,-3)):a=(.55,1.62,2.57,3.86,4.95)[i];poe(y,borda(fita(Q[int(a*SR):int((a+.32)*SR)],s),6,90),t,l,g,1,.38,7000,26)
+    K=lp(hp(le('pombo'),200,4),1600,4)
+    for t,a,b,s,l,g in ((11.9,1.12,4.5,0,-.6,0),(23.2,2.14,4.5,-.7,.35,-1)):poe(y,borda(fita(K[int(a*SR):int(b*SR)],s),40,200),t,l,g,1.5,.45,2200,40)
+    A=[p('combate/aco-%d'%i,0,None,1,120) for i in (1,4)]+[p('magia/escudo',0,None,1,120)]
+    for t,L in ((7.7,((0,0,5),(.52,1,4),(.86,0,7),(1.75,2,2))),(18.6,((0,1,6),(.44,2,3),(1.3,0,4),(1.66,1,5),(2.1,0,6))),(34.4,((0,2,1),(.6,0,5),(1.02,1,3)))):
+        for d,i,s in L:poe(y,lp(hp(fita(A[i],s),420),3400),t+d,-.25+.12*(i-1),-6-(i==2),1.9,.8,2800,75)
+    return fecha(y,-28,-9)
+def eter(P=40):
+    """Noite nas ilhas do céu: quase silêncio, brisa fina, cristal que canta e um sino de vento grave. Ré, Sol e Lá, com a música do mapa."""
+    y=um(feq(largo('brisa-alta',P,1,centro=.25,fatia=5,troca=1.8,afina=(3,5)),[(260,-34),(520,-10),(900,0),(1700,-2),(3400,-9),(7000,-20),(12000,-32)]))*sopros(P,[(9,5,7,0),(27.5,6,7,-2)],-17)*treme(P,14,3)*.5
+    y=um(y+.045*um(feq(largo('vulcao',P,3,centro=.2,fatia=5,troca=1.8,afina=(0,2)),[(40,-22),(80,-4),(170,0),(320,-9),(800,-34)]))*onda(P,4,-7,3))
+    C=pico(hp(le('cristal'),180),820,20,6)[int(.6*SR):int(7.2*SR)];S=hp(le('sinos-vento'),500)
+    for t,s,l,g in ((.8,4.54,-.35,-9),(14.2,-.46,.3,-8),(23.6,6.54,-.4,-9),(31.6,4.54,.25,-10)): # a tigela de cristal canta baixinho, por baixo da brisa (Sol, Ré, Lá)
+        for k,d in ((-.02,-.3),(.02,.3)):poe(y,fita(borda(tom(C,s),900,1500),k),t,np.clip(l+d,-1,1),g,4.5,.7,4000,45)
+    for t,i,l,g in ((4.4,0,-.5,-5),(7.9,1,.5,-4),(17.6,1,.35,-5),(19.2,0,-.15,-8),(26.8,0,-.55,-3),(35.4,1,.1,-6)): # faísca de vidro: duas oitavas do mesmo sininho
+        a,b=((.4,1.3),(1.36,1.95))[i];q=[borda(fita(S[int(a*SR):int(b*SR)],k),2,m) for k,m in ((-6,600),(6,250))];x=q[0]/forca(q[0]);x[:len(q[1])]+=.3*q[1]/forca(q[1]);poe(y,x,t,l,g,4,.62,8000,45)
+    for t,a,b,s,l,g in ((11.5,.38,2.6,-18,-.45,3),(21.2,1.3,2.7,-30,.3,1),(30.6,.38,1.9,-18,.55,1)):poe(y,lp(borda(fita(S[int(a*SR):int(b*SR)],s),12,2600),3200),t,l,g,4,.6,3000,60)
+    return fecha(y,-28,-10)
+def harpias(P=38):
+    """Penhasco das harpias: rajada larga que atravessa, galho que range, asa grande que passa, grito de rapina longe e um trovão."""
+    V=[(4.2,1.7,4.8,0),(12.2,1.3,3.4,-4),(19.6,2,5.4,0),(28.4,1.5,3.6,-3),(34.6,1.4,3,-2)];G=sopros(P,V,-14);F=sopros(P,V,-22)
+    y=um(feq(largo('vento-noite',P,1,centro=.35,fatia=5,troca=1.6,afina=(-1,1)),[(45,-22),(75,-4),(150,-2),(260,-9),(500,-9),(1000,-5),(2500,-8),(8000,-15)]))*sopros(P,V,-22)*treme(P,16,3)*.42+.85*um(feq(largo('brisa-alta',P,3,centro=.3,fatia=5,troca=1.6,afina=(1,4)),[(180,-26),(330,-6),(600,0),(1100,0),(2000,-6),(4500,-15),(9000,-26)]))*G*treme(P,15,3.5)
+    y+=.36*um(feq(largo('folhas',P,5,centro=.15,fatia=4,troca=1.2,afina=(-1,1)),[(900,-34),(2200,-3),(5000,0),(11000,-6)]))*F*treme(P,15,3.2)+.34*um(feq(largo('vento',P,7,centro=.3,fatia=5,troca=1.6,afina=(3,5)),[(300,-24),(650,0),(1000,0),(2200,-18)]))*F
+    y[:,1]=np.roll(y[:,1],int(.45*SR));y=um(y)
+    for t,n,a,b,s,l,g in ((4.9,'madeira',3.08,3.9,-6,-.5,4),(13.0,'barco',4.05,4.62,-5,.6,1),(20.3,'madeira',1.5,2.04,-7,.45,5),(22.0,'madeira',3.5,3.9,-5,.5,1),(29.1,'barco',3.9,4.4,-7,-.6,0),(35.3,'madeira',1.5,2.04,-4.5,-.35,2)):poe(y,lp(hp(fita(p(n,a,b,20,120),s),150),2600),t,l,g,.7,.3,2600,25)
+    asa(y,7.9,-.95,.95,6,-5.5,-2);asa(y,24.0,.9,-.9,5,-7,0,.64)
+    H=hp(le('gaviao'),1300,4)
+    for t,a,b,s,l,g in ((10.2,.54,2.6,-.3,.7,-1),(16.2,.54,1.5,-1,-.75,-7),(17.4,.54,2.2,-.8,-.7,-4),(31.4,.54,2.4,.5,.3,-4)):
+        for d,k in ((0,0),(.43,-9)):poe(y,lp(borda(fita(H[int(a*SR):int(b*SR)],s),6,420),5200-2000*(d>0)),t+d,l*(1-1.4*(d>0)),g+k,1.9,.42,3400,60)
+    poe(y,trovao(5),22.6,-.25,4,2.5,.45,520,60)
+    return fecha(y,-26.2,-7)
+def coroa(P=40):
+    """Escada da aurora: brisa morna, um acorde de luz quase imperceptível, pena que cai, folha e um sino pequeno. Tudo em Ré# maior, o tom da música do mapa."""
+    V=[(8,4.5,7,0),(26,5,8,-2)];G=sopros(P,V,-22)
+    y=um(feq(largo('brisa-alta',P,1,centro=.4,fatia=5,troca=1.8,afina=(-6,-4)),[(150,-32),(260,-10),(400,-1),(650,0),(1100,-3),(2200,-8),(4500,-14),(9000,-26)]))*G*treme(P,17,2,.08,1.2)+.07*um(feq(largo('folhas',P,3,centro=.2,fatia=4,troca=1.6,afina=(-2,0)),[(700,-34),(1700,-4),(3200,0),(6000,-4),(12000,-14)]))*sopros(P,V,-22)*treme(P,17,2.5,.08,1.2)
+    B=hp(le('sino'),120);K=borda(fita(B,2),200,900);M=p('musicas/ninho',43,47,300,300)
+    A=sum(congela(q,P,m,(n,))*onda(P,m,-14,3)*g for m,(q,n,g) in enumerate(((K,3,1),(K,7,.8),(K,10,.8),(M,3,.35),(M,10,.3)),3)) # cada nota acende e apaga no seu tempo: o sino aberto em Ré#, Sol e Lá#, com um fio da própria música
+    y=um(.32*um(y)+.44*um(feq(A,[(150,-20),(310,0),(800,0),(1600,-6),(3200,-16),(8000,-34)])))
+    for t,s,l,g in ((4.5,14,-.3,0),(19.6,26,.45,-5),(20.5,21,.35,-6),(33,14,.2,-4)):poe(y,lp(borda(fita(B,s),3,500),6500),t,l,g,3.6,.62,5200,50)
+    N=le('folhas')
+    for t,a,d,s,l,g in ((10.6,.2,1.5,2,-.5,-4),(23.7,2.6,1.3,3,.55,-5),(35.2,4.4,1.6,2.5,-.6,-8)):poe(y,borda(fita(hp(N,1600)[int(a*SR):int((a+d*1.2)*SR)],s),380,620),t,l,g,1.4,.4,6500,30) # folha seca que a brisa empurra no mármore
+    for t,a,l,g in ((14.6,1.2,.6,-9),(29.8,3.4,-.55,-9),(38.4,5.4,-.1,-12)):q=borda(hp(lp(fita(N[int(a*SR):int((a+1.4)*SR)],-5),1900),330),300,900);poe(y,q*(.7+.3*np.cos(2*np.pi*5*np.arange(len(q))/SR)),t,l,g,1.8,.55,2400,35) # pena que desce rodando: quase só ar
+    return fecha(y,-27.1,-8)
+def muralhas(P=36):
+    """Parede viva: puxa o ar, segura e solta devagar; a pedra ronca junto, a raiz range e um olho úmido vira perto."""
+    r=np.random.default_rng(5);b=np.concatenate([[0],np.cumsum(r.uniform(.9,1.1,6))]);b*=P/b[-1];t=np.arange(int(P*SR))/SR;f=np.interp(t,b,np.arange(7));k=am(r.uniform(-2.5,0,6))[np.minimum(f.astype(int),5)];f%=1
+    fase=lambda *v:(lambda q:q*q*(3-2*q))(np.interp(f,v[::2],v[1::2]))[:,None]
+    A=um(feq(largo('vulcao',P,1,centro=.3,fatia=5,troca=1.6,afina=(-1,1)),[(90,-22),(170,0),(300,0),(480,-12),(1200,-34)]));M=um(feq(largo('brisa-alta',P,3,centro=.25,fatia=5,troca=1.6,afina=(-4,-2)),[(170,-26),(330,0),(520,0),(850,-10),(2500,-34)]));C=um(feq(largo('vento',P,5,centro=.2,fatia=5,troca=1.6,afina=(1,3)),[(300,-26),(650,0),(1000,0),(1700,-8),(4000,-24)]))
+    y=treme(P,18,1.8,.4,5)*(.34*A*fase(0,.15,.1,.3,.4,.35,.5,.3,.66,1,.86,.3,1,.15)+.85*M*fase(0,.1,.2,.8,.4,.45,.47,.25,.56,1,.72,.5,.88,.1,1,.1)+.95*C*fase(0,.05,.14,.5,.33,1,.43,.12,.5,.45,.6,.2,.72,.04,1,.05))*k[:,None]
+    y=um(y+.13*ronco(P,7,48,110)*fase(0,.35,.3,.6,.6,1,.85,.5,1,.35)+.20*um(feq(largo('vento',P,9,centro=.2,fatia=5,troca=2,afina=(-8,-6)),[(110,-18),(210,0),(400,0),(800,-16)]))*onda(P,10,-14,5))
+    for i,(a,c,s,l,g) in enumerate(((3.08,3.9,-9,-.55,0),(1.5,2.04,-10,.5,4),(3.5,3.9,-8,.65,3),(1.5,2.04,-8,-.4,2))):poe(y,lp(hp(fita(p('madeira',a,c,40,200),s),110),1500),b[(0,2,3,5)[i]]+.9,l,g,1.1,.42,1600,30)
+    O=lp(hp(le('olh-molhado'),300),2600,3)[int(1.08*SR):int(2.08*SR)]
+    for i,(l,g,s) in enumerate(((.8,-5,-4),(-.75,-7,-5),(.45,-10,-3.5),(-.8,-5,-4.5),(.75,-8,-5.5),(-.5,-9,-4))):poe(y,borda(fita(O,s),90,260),b[i]+4+.35*(i%3),l,g,.5,.25,2400,14)
+    Q=lp(le('tentaculo')[int(.66*SR):int(1.7*SR)],1100)
+    for i,s,l,g in ((1,-7,.3,7),(4,-9,-.35,8)):poe(y,borda(fita(Q,s),200,700),b[i]+3.1,l,g,1.8,.55,700,50)
+    return fecha(y,-24,-7)
 # --- sons de lugar (mono, 96 kbps)
 def inteiro(nome,P):
     """Gravação que já nasceu em laço: só confirma a emenda com 0,25 s de troca."""
@@ -154,7 +300,8 @@ LUGAR={
  'barco':lambda:(um(feq(inteiro('barco',10),[(60,-14),(150,0),(3000,1),(9000,-4)])),-25),
  'vento':lambda:(um(ventania()),-24),
  'dg':lambda:(um(boca_dungeon()),-23.5)}
-AMB=dict(casa=casa,vorgath=vorgath,cursed=cursed,nerethis=nerethis,altheon=altheon,bosque=bosque,dungeon=dungeon)
+AMB=dict(casa=casa,vorgath=vorgath,cursed=cursed,nerethis=nerethis,altheon=altheon,bosque=bosque,dungeon=dungeon,esgoto=esgoto,cnossos=cnossos,atrio=atrio,eter=eter,harpias=harpias,coroa=coroa,muralhas=muralhas)
+VOLTARAM=('esgoto','cnossos','atrio','eter','harpias','coroa','muralhas') # os sete de 23/12/2026
 if __name__=='__main__':
     a=[v for v in sys.argv[1:] if not v.startswith('--')];pasta=a[0] if a else '/home/claude/work/som/pronto-amb';filtro=a[1] if len(a)>1 else '';G={'ambientes':{},'lugares':{}}
     for grupo,D in (('ambientes',AMB),('lugares',LUGAR)):
@@ -163,7 +310,7 @@ if __name__=='__main__':
             if filtro and filtro not in f'{grupo}/{n}':continue
             y=f()
             if grupo=='lugares':y=fecha(y[0],y[1],-6)
-            b=mp3(arquivo(y),128 if grupo=='ambientes' else 96);G[grupo][f'{grupo}/{n}.mp3']=b;open(f'{pasta}/{grupo}/{n}.mp3','wb').write(b);np.save(f'{pasta}/{grupo}/{n}.npy',y.astype(np.float32));print(grupo,n,round(len(y)/SR,3),'s',len(b)//1024,'KB',flush=True)
+            y,b=encaixa(y,128) if n in VOLTARAM else (y,mp3(arquivo(y),128 if grupo=='ambientes' else 96));G[grupo][f'{grupo}/{n}.mp3']=b;open(f'{pasta}/{grupo}/{n}.mp3','wb').write(b);np.save(f'{pasta}/{grupo}/{n}.npy',y.astype(np.float32));print(grupo,n,round(len(y)/SR,3),'s',len(b)//1024,'KB',flush=True)
     if '--grava' in sys.argv:
         for g,s in G.items():
             if s:

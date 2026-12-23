@@ -41,6 +41,19 @@ Tecidos de gravação costurados em círculo, com detalhes soltos por cima. Rece
 | Vorgath | 32 s | vento quente, terra que ronca, um estrondo, coro de almas e lamentos longe |
 | Dungeon | 36 s | ronco de caverna, gotas, corrente e um bicho enorme respirando longe |
 
+### Ambientes dos sete mapas que voltaram (23/12/2026, branch `visao-lateral/mapas-som`)
+O dono ainda não ouviu. Demonstrações em `/home/claude/work/som/final/10-…` a `16-…`. Volume percebido entre −24,9 e −21,7 LUFS, como os sete primeiros; nenhum é mais parecido com outro do que o par mais parecido dos sete primeiros (Altheon e Morvane).
+
+| Mapa | Laço | O que se ouve |
+|---|---|---|
+| Galerias do Esgoto (`esgoto`) | 36 s | água abafada em galeria de tijolo, goteira com eco curto, cano que engole, roda de madeira que range e bate na água, corrente, guincho de rato longe |
+| Cnossos (`cnossos`) | 40 s | vento seco com areia que passa e para, cigarra, pedrinha que quica, sopro de touro longe |
+| Átrio do Sol (`atrio`) | 36 s | fonte longe, pardais, pombo, estandarte ao vento, espadas de treino muito ao fundo |
+| Jardins do Éter (`eter`) | 40 s | quase silêncio, brisa fina, tigela de cristal, faísca de vidro e sino de vento grave (Ré, Sol, Lá) |
+| Campos das Harpias (`harpias`) | 38 s | rajada que atravessa, galho que range, asa grande que passa, gavião longe, um trovão |
+| Coroa da Aurora (`coroa`) | 40 s | acorde de sino em Ré# maior que acende e apaga, brisa leve, folha, pena, sino pequeno |
+| Muralhas de Kharveth (`muralhas`) | 36 s | parede que puxa e solta o ar seis vezes, ronco de pedra, raiz que range, olho úmido |
+
 ### Sons presos a lugar (laços de 8 a 10 s)
 `rio`, `queda`, `lava` (ronco, bolha grossa e brasa), `lavaqueda` (massa grave com chiado), `fogo`, `fonte`, `barco` (madeira e água batendo), `vento` (rajada na fresta) e `dg` (sopro grave que sai do buraco, com sussurro e corrente).
 
@@ -49,3 +62,13 @@ Tecidos de gravação costurados em círculo, com detalhes soltos por cima. Rece
 - MP3 tem de ser gravado em arquivo. Escrito em pipe, ele perde o aviso do atraso e ganha 25 ms de silêncio no começo.
 - Voz afinada mais de 3 semitons para baixo vira trombeta ou sirene. Fogo com muito grave vira motor. Folhas e água fervendo, gravadas, o modelo ouve como mar.
 - Sem poder ouvir, a conferência é por medida e por um modelo de fala local que legenda sons (`/home/claude/work/som/ferr/ouvido.py`). Ele erra em som curto: só serve para achar o que destoa.
+- **Régua do ambiente (23/12/2026):** 32 a 40 s, médio de −31 a −22 dB, pico até −5,5, e o detalhe medido contra o fundo da mesma hora (perto, +10 a +30 dB na melhor faixa; longe, +5 a +15). O Bosque aprovado é o mais calmo: −24,9 LUFS com silêncio entre as rajadas.
+- Para testar sem ouvir, perguntar ao modelo local por escolha entre oito nomes acerta muito mais que pedir legenda livre.
+- Vento liso vira avião; vento com muito agudo vira chuva, palma ou fogo. Precisa tremer devagar (0,1 a 2,4 Hz) e perder agudo. Ruído grave morno vira motor ou inferno.
+- Acorde: a tríade maior do sino, congelada, soa celestial. Só quinta, muito agudo ou aberto demais (16 cents) soa assombrado. Tom puro sozinho vira bip ou sirene.
+- Voz de bicho grande com nota (touro) vira motor: trocar as notas por ruído deixa o sopro.
+- Tons das músicas: `ceu` Sol maior, `ninho` e `poco` Ré#, `altar` Dó maior ou Mi menor, `campos-orcs` Lá, `subterraneo` Dó maior ou Lá menor, `olimpo` Ré maior.
+- O MP3 decodificado não bate igual nas duas pontas do laço: girar o círculo e escolher a melhor volta tira o degrau. `bosque` e `altheon` ainda têm um degrau pequeno.
+- Preço real na ElevenLabs: 1,6 crédito por segundo de som e perto de 2 por chamada do sandbox.
+- Medidores prontos em `/home/claude/work/som/amb2` (fora do Git): `regua2.py` (tabela), `parecidos.py` (par a par), `detalhes.py` (detalhe contra o fundo), `estalos.py` (volta do laço), `folga.py` (ambiente contra a luta), `prova5.py` (teste por escolha).
+- Mais fracos dos sete, na minha medida: o acorde da Coroa, que na rajada ainda puxa para o assombrado, e a asa das Harpias e o pano do Átrio, que o modelo confunde com passos.
