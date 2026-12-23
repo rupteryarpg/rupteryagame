@@ -128,6 +128,26 @@
 - **Erros que cometi aqui.** Crânio de frente lê como caveira de gente: de perfil lê como dragão. Nó da madeira em anel parece número. `manchas` laranja no chão parece fumaça suja; o clarão do fogo ficou melhor em quadros de pontilhado (`clarao`). Desgaste escuro no tapete parece mofo. Viga escura no alto da tela some atrás da barra e rouba o marco. Peça com linhas vazias embaixo sobe na parede: use `recorta`.
 - **Fraco ainda.** O movimento dá de 2,7 a 4,8% da tela por quadro, conforme a rajada (Esgoto 1 dá 3,6 e o Labirinto 2,9 na mesma conta). No celular deitado, os painéis cobrem quase toda a parede.
 
+### Bosque e Altheon refeitos (23/12/2026). O coordenador gostou de bosque1, bosque2 e altheon2 e mandou trocar o piso do altheon1; o dono ainda não viu
+- **Onde fica.** `bosque.py` e `altheon.py`, com os mesmos monstros, vagas, vãos e passagens. `altheon.py` importa `raso`, `leve` e outros de `bosque.py`; as dungeons importam `fl`, `cogumelo`, `samambaia`, `orelhas`, `P_COPA` e `P_MATO`, que devolvem o mesmo de antes.
+- **O marco tem de caber no que se vê.** Com a tela deitada só aparecem 116 px acima do horizonte. O que passa do alto é tronco, coluna e copa; rosto, cabeça do dragão, grifo e cristal ficam entre y −105 e −20. Cogumelo de 170 px perdia o chapéu: 115 a 130.
+- **Quina e perspectiva.** `templo_colossal` põe a coluna do canto à frente e faz a fachada fugir; a escala de cada ponto sai da distância até a coluna, e friso, frontão, degrau e porta acompanham.
+- **Esculpir.** `relevo` calcula a luz de uma altura desenhada (o ídolo). `colosso` é um feixe de tubos com sombra entre eles; `serpe`, o corpo de dragão com escama.
+- **Quatro chãos sem faixa.** `folhico` com `almofadas` de musgo e regato · almofadas com `fio_de_luz` na raiz e vau · `lajeado`, lajes de mármore irregulares com relva na junta e uma só `rosa_de_mosaico`, na frente da fonte · `laje_solta` no gramado com espelho d'água. A água rasa (`fita_dagua` ou `poca_larga`, depois `raso`) entra depois do chão, com pedra de atravessar.
+- **Fundo do chão.** `ao_longe` puxa os primeiros 60 px para a cor do ar. Era ali que a régua acusava `detalhe` demais (53 na faixa do horizonte): menos fiapo, menos samambaia.
+- **Galho do alto.** O que está em x aparece na camada do alto em `(câmera + 130) × 1,15`. Calcule e deixe livre o lugar de cada marco.
+- **Erros que cometi aqui.** Mosaico em leques no chão inteiro leu como escama de peixe ou telha, e nas pontas as fileiras viravam pilhas de prato: desenho que se repete fica para um detalhe só, e o piso é laje sorteada uma a uma, primeiro as grandes, depois as que cabem no resto. Folha e musgo feitos em fiada (`_seixos`) leram como tijolo: use pontos soltos. Raiz arrancada em roda parece ouriço. Arco com o vão escuro parece entrada de dungeon: abra o vão. Azul e branco próximos leem como nuvem. Pedra de vau em grade parece peça repetida: tamanhos soltos, algumas faltando. Forma ampliada com arredondamento fica furada.
+- **Linha reta que ninguém vê.** Sombra larga no pé, beira de bacia, degrau e lado de estandarte deram `reta` 5,3 com o piso liso. `assenta_solto`, `gasta_faixa` e `pano` baixaram para 3,1. Para achar a linha culpada, marque as corridas de 24 px na foto.
+- **Peso.** `leve` fecha as imagens grandes em 12 a 58 cores e alisa só onde o contraste é fraco: de 661 para 450 KB no bosque1. Peça pequena de cor rara (cogumelo roxo) fica cinza quando o plano fecha em poucas cores: ponha-a num grupo, que vai para a folha.
+- **Fraco ainda.** Em pé, embaixo da terra do Bosque fica escuro liso, como nos outros mapas (Altheon já mostra o céu embaixo). O templo do altheon2 some atrás das raízes e só se lê inteiro em pé.
+
+| Trecho | Luz e chão | Marcos | Vãos (colunas) |
+| --- | --- | --- | --- |
+| bosque1 Clareira de Sylvaren | manhã dourada, feixes; folha caída, musgo e regato | árvore-mãe, cascata com arco-íris, ídolo de pedra | 10, 33, 53 |
+| bosque2 Raízes Antigas | verde-azulado, contraluz; musgo, raiz com fio de luz, vau | árvore de rosto, cogumelos gigantes, arco engolido, raiz-mãe | 10, 30, 53 |
+| altheon1 Jardins de Altheon | meio-dia azul; laje de mármore gasta com relva na junta, rosa de mosaico | fonte do grifo, templo de quina, árvore do cristal, aqueduto | 10, 33, 53 |
+| altheon2 Templo Suspenso | tarde lilás e pêssego; lajes soltas, pétalas, espelho d'água | árvore de cristal, dragão enroscado, templo com trepadeira | 10, 30, 49 |
+
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
 2. Copie o script do mapa mais parecido, troque paletas, céu e o que está em pé; escolha 3 marcos e uma entrada própria. Não repita a árvore, a lua ou a entrada de outro mapa.
