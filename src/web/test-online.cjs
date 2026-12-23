@@ -35,7 +35,7 @@ for(const [id,q] of Object.entries(catalog)){
 console.log('Bestiário validado',Object.keys(catalog).length);
 // Mapas de lado: a música de sempre com o ambiente da cena, sem regra por coordenada, e os sons presos a lugares.
 const faixa={x0:0,cena:''},CENAS={vorgath2:{vida:{sons:[['lava',1056,400,.9],['fogo',1100,200],['inexistente',1056,300,1]]}},nerethis1:{vida:{fogos:[['x_queda',6,1010,8,9],['tocha',4,1080,8,9]]}}};
-world.Lateral={de:z=>z.lado,faixa:()=>faixa};world.LateralCenas={CENAS};floor.lado=true;
+world.Lateral={origem:f=>(f.origem??f.x0??0)*32,de:z=>z.lado,faixa:()=>faixa};world.LateralCenas={CENAS};floor.lado=true;
 for(const [key,cena,musica,amb] of [['inicial','casa','cidade','casa'],['legacy','cursed1','cemiterio','cursed'],['bosque','bosque2','floresta','bosque'],['olimpo','altheon1','olimpo','altheon'],['estige','nerethis1','cemiterio','nerethis'],['hades','vorgath2','subterraneo','vorgath'],['dg0','dg_bosque1','subterraneo','dungeon'],['dg11','vorgath1','subterraneo','dungeon'],['esgotos','esgoto2','subterraneo','esgoto'],['templo','cnossos3','altar','cnossos'],['atrio','atrio1','campos-orcs','atrio'],['ceu','eter2','ceu','eter'],['harpias','harpias1','ninho','harpias'],['muralhas','muralhas2','poco','muralhas'],['coroa','coroa1','ninho','coroa'],['ceu','ceu1','ceu','ceu']]){
  // gx e gy no meio do antigo Poço das Mil Pupilas e do Ninho: na faixa de lado não podem trocar a trilha
  floor.key=key;faixa.cena=cena;hero.gx=33;hero.gy=key==='ceu'?10:40;hero.x=1056;events['rp-hunt-travel']({detail:{walking:true}});await advance();
