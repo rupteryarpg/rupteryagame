@@ -1,4 +1,4 @@
-// O piso da arena existe só durante o encontro e não é exportado pelo editor.
+// O piso da arena existe só durante o encontro.
 const Salas=(()=>{
  const ids=Object.keys(window.RPEcosDados),names=['Cume dos Ventos','Cripta do Ocaso','Átrio de Bronze','Jardim de Pedra','Caldeira Ancestral','Trono da Fenda']
  const online=()=>!!window.RPWorld?.live()
@@ -26,7 +26,6 @@ const Salas=(()=>{
    request++;if(menu?.open)menu.close()
    if(!run)return
    const old=run;run=null;button.hidden=false
-   if($('rp-edit-map'))$('rp-edit-map').disabled=false
    old.mob.dead=true;old.mob.bite=old.mob.wind=null
    if(old.net&&!old.left)leaving=RPWorld.room('leave',{run:old.key}).catch(()=>{})
    Frontier.dropRoom(old.z)
@@ -120,7 +119,6 @@ const Salas=(()=>{
      const mob=Ecos.actor(id,cfg,38,z.base+24);if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
      run={z,mob,key:a.run,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
      menu.close();button.hidden=true
-     if($('rp-edit-map'))$('rp-edit-map').disabled=true
      if(mapOpen)toggleMap(false)
      Frontier.enterRoom(z,mob)
    }catch(e){if(run)exit();hint('Falha ao entrar na sala. Verifique a conexão.');console.warn('Sala',e.message)}

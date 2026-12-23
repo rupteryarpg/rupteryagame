@@ -8,7 +8,7 @@ A régua é `python3 src/web/ferramentas/regua.py`. Ela mede a peça e mostra, n
 
 | Peça | Referência | Modo |
 | --- | --- | --- |
-| Cenário e tileset | Imagens que o dono mandou (vale com pinheiros, campo enevoado), High Forest da Anokolisa no itch.io, tileset Ancient Ruins (Rafael Matos) e os mapas antigos do jogo | `cena` |
+| Cenário e tileset | Imagens que o dono mandou (vale com pinheiros, campo enevoado), High Forest da Anokolisa no itch.io, tileset Ancient Ruins (Rafael Matos) e os trechos do jogo que já estão no padrão novo | `cena` |
 | Item e ícone | Folha original de itens do jogo, linhas 0 a 13 (168 ícones) | `item` |
 | Personagem e monstro | Pacote RPG/Fantasy Characters (Mattz Art), que dá o traço do jogo | `boneco` |
 | Laço animado | Parado e andar do mesmo pacote; efeitos do PVFX Foundry (pvfx.deimos.studio) | `laco` |

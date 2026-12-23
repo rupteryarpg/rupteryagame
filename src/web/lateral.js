@@ -3,7 +3,7 @@
 // só mudam a forma do mapa (faixas de 5 linhas), a câmera e o desenho do cenário. Servidor, party, PvP e auto farm
 // usam as mesmas casas de sempre.
 //  · ZONAS: uma entrada por chave de andar. Cada faixa tem a linha do horizonte (y0), as colunas (x0 a x1) e a cena.
-//  · nivel(): troca máscara, portas e vagas do andar pelos da faixa antes de syncMaps (game.js).
+//  · solido(): o chão da zona, para montaMundo (game.js) levantar o andar com as passagens e as vagas daqui.
 //  · camera(): horizonte a 40% da tela; em tela baixa (celular deitado) desce junto com o herói.
 //  · desenha(): cenário (lateral-cenas.js, uma cena por chave) e moradores. frente(): o que passa por cima dos heróis.
 // Arte da casa em lateral-arte.js e a de cada mapa em lateral-arte-<mapa>.js, 1 px da arte = 1 px do jogo: o herói (40 px) é a régua. Rocha de 1 casa
@@ -63,16 +63,11 @@ const Lateral=(()=>{
  const livre=(Z,x,y)=>Z.faixas.some(f=>y>=f.y0&&y<f.y0+LINHAS&&x>=f.x0&&x<=f.x1)&&!ocupado(Z,x,y)
  // Onde começa a cena de uma faixa, em pixels do mundo.
  const origem=api.origem=f=>(f.origem??f.x0)*T
- // Chão de uma zona em texto (0 livre, 1 parede), linha por linha: salas de chefe e GvG montam o andar na hora.
+ // Chão de uma zona em texto (0 livre, 1 parede), linha por linha: montaMundo (game.js), salas de chefe e GvG.
  api.solido=k=>Array.from({length:3072},(_,i)=>livre(ZONAS[k],i%64,i>>6)?'0':'1').join('')
- // Dados do andar no formato que syncMaps espera (os mesmos campos do editor).
- api.nivel=m=>{const Z=ZONAS[m.key];if(!Z)return m
-  return {...m,mask:Array.from({length:48},(_,y)=>Array.from({length:64},(_,x)=>livre(Z,x,y)?'0':'1').join('')),
-   doors:(Z.passagens||[]).flatMap(q=>Array.from({length:LINHAS},(_,i)=>[q.x,q.y0+i,m.key,...q.para])),spawns:Z.vagas,ground:Array(3072).fill(Z.passo),fires:[],point:Z.chegada,homes:[]}}
- api.niveis=levels=>levels.map(api.nivel)
- // Moradores da casa: cada comerciante ganha um ponto de referência (como a antiga loja) para o clique e para os testes.
+ // Moradores da casa: cada um ganha o seu lugar, para o clique e para os testes.
  api.moradores=hosts=>{const Z=ZONAS.inicial,y=Z.faixas[0].y0
-  for(const m of Z.moradores){const h=hosts.find(h=>h.id===m.id);if(h){h.x=m.x;h.y=y;h.rua=false;h.building={id:'lt-'+m.id,x:m.x,y,w:0,h:0,lateral:true}}}}
+  for(const m of Z.moradores){const h=hosts.find(h=>h.id===m.id);if(h){h.x=m.x;h.y=y;h.building={id:'lt-'+m.id,x:m.x,y,w:0,h:0,lateral:true}}}}
  // Clique ou aproximação: devolve o morador perto do ponto.
  api.alvo=(o,z,hosts)=>{const Z=de(z);if(!Z?.moradores)return null
   const yh=(z.base+Z.faixas[0].y0)*T

@@ -95,11 +95,6 @@
     }
     el('gate-load').hidden=true;el('gate-sheet').hidden=false
     describe(classes.find(item=>item.id==='glad'))
-    for(const [i,ca] of [...root.querySelectorAll('.gate-journey canvas')].entries()){
-      const c=ca.getContext('2d');c.imageSmoothingEnabled=false
-      c.translate(64,66);c.scale(.38,.38)
-      RPKit.decor(c,['ctShrine','olTemple','deathArch'][i],0,0)
-    }
   }
   function screenMessage(s,ok=false){
     const box=el('gate-msg');box.textContent=s;box.classList.toggle('gate-ok',ok)

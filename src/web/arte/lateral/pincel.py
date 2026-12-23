@@ -8,6 +8,9 @@ from scipy.spatial import cKDTree
 from scipy import ndimage as nd
 MARGEM=144;LARG=2048+2*MARGEM;HOR=260;CHAO=224
 WEB=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+def fonte(arq):
+    """caminho de uma folha: as dos mapas antigos ficam em arte/fontes, fora do site"""
+    f=os.path.join(WEB,'arte','fontes',arq);return f if os.path.exists(f) else os.path.join(WEB,arq)
 BAYER=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16+1/32
 def pal(s): return np.array([[int(c[i:i+2],16) for i in (0,2,4)] for c in s.split()],np.uint8)
 def rampa(a,b,n):
@@ -86,7 +89,7 @@ _A=None
 def atlas():
     global _A
     if _A is None:
-        t=open(WEB+'/editor-atlas.js',encoding='utf8').read()
+        t=open(fonte('editor-atlas.js'),encoding='utf8').read()
         k=json.JSONDecoder().raw_decode(t[t.index('{'):])[0];Image.MAX_IMAGE_PIXELS=None
         import base64,io
         im=Image.open(io.BytesIO(base64.b64decode(re.search(r'data:image/\w+;base64,([A-Za-z0-9+/=]+)',t).group(1)))).convert('RGBA');_A=(np.array(im),k)
@@ -97,7 +100,7 @@ def peca(k):
 def folha(arq,nome):
     """folha de um arquivo *-arte.js"""
     import base64,io
-    t=open(WEB+'/'+arq,encoding='utf8').read();m=re.search(r'"?'+nome+r'"?:\s*"data:image/\w+;base64,([A-Za-z0-9+/=]+)"',t)
+    t=open(fonte(arq),encoding='utf8').read();m=re.search(r'"?'+nome+r'"?:\s*"data:image/\w+;base64,([A-Za-z0-9+/=]+)"',t)
     return np.array(Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert('RGBA'))
 # ---------- céu ----------
 def ceu(w,h,cores,seed=1,faixas=.10,pont=.55,curva=1.0):

@@ -22,12 +22,9 @@ for (const file of files) {
   assert(!/base64,[A-Za-z0-9+/=]{2000}/.test(text), 'Imagem ou som embutido em ' + file)
 }
 const start = files.filter(f => /\.(js|css)$/.test(f)).reduce((n, f) => n + fs.statSync(path.join('dist/a', f)).size, 0)
-// 2,80 MB com os Ofícios da casa e os oito mapas que voltaram (vagas, cenas, cartões da Casa de Caça). Dá para cair muito: mapas.js (1,08 MB) ainda traz os mapas vistos
-// de cima, que o jogador não abre mais.
-// 2,74 MB com as dungeons (regras, painel e janela), a ficha do item com ícones e o motor de vida dos cenários (água, vento, névoa). Comprimido,
-// o acréscimo é de uns 25 KB. A arte dos cenários, das dungeons e os sons ficam em arquivos à parte, baixados só quando são usados.
-// Antes, 2,66 MB com os dez cenários de lado.
-assert(start < 2.8e6, 'O código inicial passou de 2,80 MB')
+// 1,63 MB desde que os mapas vistos de cima e o editor deles saíram (23/12/2026); eram 2,78 MB. A arte dos cenários, das salas de chefe e das
+// dungeons e os sons ficam em arquivos à parte, baixados só quando são usados.
+assert(start < 1.75e6, 'O código inicial passou de 1,75 MB')
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele

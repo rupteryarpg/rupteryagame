@@ -36,7 +36,6 @@ function gira(s,id){
  s.loop=true;
  if(id.startsWith('lugares/')||tracks.some(q=>q[4]&&fundo(q)===id)){s.loopStart=.2;s.loopEnd=.2+Math.floor(s.buffer.duration)}
 }
-const defaultMap={inicial:0,arredores:1,bosque:1,olimpo:3,ceu:8,estige:4,muralhas:5,hades:6,v2:4,legacy:4,camp:2,ossuary:6,olympus:3,boss_room:5,gvg_arena:2};
 const mixTime={music:3,amb:2};
 const layers={music:new Map(),amb:new Map()};
 let lastArea=-1,active=-1,retryAfter=0,seqNo=0;
@@ -112,27 +111,9 @@ function scene(){
  if(typeof p==='undefined'||!p||typeof Frontier==='undefined')return 7;
  const z=Frontier.huntAt(p);
  if(!z)return lastArea>=0?lastArea:0;
- let area=defaultMap[z.key]??0;
- // Mapa de lado: vale o nome da cena (vorgath1 → vorgath), na faixa inteira. As áreas por coordenada abaixo são dos mapas vistos de cima.
- const masmorra=/^dg\d/.test(z.key),lado=typeof Lateral!=='undefined'&&Lateral.de(z);
- if(masmorra||lado){
-  const cena=masmorra?'dungeon':Lateral.faixa(z,p).cena.replace(/\d+$/,''),nome=SALA[cena]||cena,i=tracks.findIndex(q=>q[4]===nome);
-  return lastArea=i<0?area:i
- }
- const x=p.gx,y=p.gy-z.base;
- // A margem de saída evita alternar a trilha na borda de uma área.
- if(z.key==='arredores'){
-  const d=Math.min(Math.hypot(x-33,y-13),Math.hypot(x-52,y-36));
-  if(d<(lastArea===2?10:7))area=2
- }else if(z.key==='ceu'){
-  const m=lastArea===9?2:0;
-  if(Math.abs(x-32)<=8+m&&y<=13+m)area=9
- }else if(z.key==='hades'){
-  const m=lastArea===10?2:0;
-  if(Math.abs(x-33)<=12+m&&y>=32-m)area=10
- }
- lastArea=area;
- return area
+ // Vale o nome da cena do trecho onde o herói está (vorgath1 → vorgath).
+ const cena=/^dg\d/.test(z.key)?'dungeon':Lateral.faixa(z,p).cena.replace(/\d+$/,''),nome=SALA[cena]||cena,i=tracks.findIndex(q=>q[4]===nome);
+ return lastArea=i<0?0:i
 }
 function retire(){
  if(!ctx)return;
@@ -550,7 +531,7 @@ async function fireVolume(){
 const lugar=new Map();
 function fontes(){
  if(muted||onCover()||get('rp-lobby')?.hidden===false||typeof Lateral==='undefined'||typeof p==='undefined'||!p)return [];
- const z=Frontier.huntAt(p);if(!z||!Lateral.de(z))return [];
+ const z=Frontier.huntAt(p);if(!Lateral.de(z))return [];
  const f=Lateral.faixa(z,p),v=LateralCenas.CENAS[f.cena]?.vida,x=p.x-Lateral.origem(f),soma={};
  // Andar espelhado da dungeon: as posições viram junto com o cenário. A entrada sorteada da dungeon também soa (dungeon.js).
  const lista=(f.sons||v?.sons||(v?.fogos||[]).map(q=>[/_queda$/.test(q[0])?'lavaqueda':'fogo',q[2],300,.8])).map(q=>f.espelho?[q[0],2048-q[1],q[2],q[3]]:q);

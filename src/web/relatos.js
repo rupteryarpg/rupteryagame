@@ -55,9 +55,9 @@ const RPRelato=(()=>{
  }
  function poeBotao(){
   if(botao){botao.hidden=!logado();return}
-  const edit=document.getElementById('rp-edit-map');if(!edit)return;
+  const mapa=document.getElementById('worldMap');if(!mapa)return;
   botao=document.createElement('button');botao.className='small';botao.id='rp-bug';botao.type='button';botao.textContent='Bug';
-  botao.title='Reportar um bug';botao.onclick=abrir;botao.hidden=!logado();edit.before(botao);
+  botao.title='Reportar um bug';botao.onclick=abrir;botao.hidden=!logado();mapa.before(botao);
  }
  setInterval(poeBotao,2000);
  return {erro,abrir};

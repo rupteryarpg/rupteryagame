@@ -36,7 +36,7 @@ function pinta(z){
  setTimeout(()=>{
   pedido=null;if(area()!==z)return;
   const m=document.createElement('canvas');m.width=2048*GUARDA;m.height=1536*GUARDA;const c=m.getContext('2d');c.imageSmoothingEnabled=false;c.scale(GUARDA,GUARDA);
-  try{if(Lateral.de(z)){if(Lateral.mini(c,z,p,worldTime)===false)return;if(z.gvg)RPGvg.draw(c,z,true)}/* arte da cena ainda baixando: tenta de novo no próximo desenho */else window.RPKit.playScene(c,z.key,0,0,2048,1536,p.x,p.y-z.base*32,worldTime,true)}catch{return}
+  try{if(!Lateral.de(z)||Lateral.mini(c,z,p,worldTime)===false)return;if(z.gvg)RPGvg.draw(c,z,true)/* arte da cena ainda baixando: tenta de novo no próximo desenho */}catch{return}
   guardado.set(k,m);desenha()
  },400)
 }

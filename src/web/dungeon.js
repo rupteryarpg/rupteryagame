@@ -11,8 +11,8 @@ const RPDungeon=window.RPDungeon=(()=>{
  // As passagens alternam de lado: o andar 1 acaba à direita, o 2 à esquerda, o 3 à direita.
  const PASSAGENS=[{x:63,y0:L[0],para:[60,meio(1)]},{x:63,y0:L[1],para:[60,meio(0)]},{x:0,y0:L[1],para:[3,meio(2)]},{x:0,y0:L[2],para:[3,meio(1)]},{x:63,y0:L[2],para:[60,meio(3)]},{x:63,y0:L[3],para:[60,meio(2)]}]
  for(let v=0;v<G.vagas;v++)Lateral.zonas['dg'+v]={passo:4,chegada:[3,meio(0)],vagas:[],passagens:PASSAGENS,faixas:L.map((y0,n)=>({y0,x0:0,x1:63,cena:'',nome:'Andar '+(n+1),espelho:n%2===1}))}
- const niveis=Lateral.niveis
- Lateral.niveis=l=>[...niveis(l),...Array.from({length:G.vagas},(_,v)=>Lateral.nivel({key:'dg'+v,name:'Dungeon',floor:'Dungeon',homes:[]}))]
+ // Andares que entram no mundo depois dos mapas (montaMundo, em game.js).
+ const andares=Array.from({length:G.vagas},(_,v)=>({key:'dg'+v,name:'Dungeon',area:'',level:'',floor:'Dungeon',hint:''}))
  const zona=i=>i>=G.area&&i<G.area+G.vagas?Frontier.special[i]:null
  const aqui=()=>zona(Frontier.huntAt(p)?.id)
  const andar=o=>{const z=zona(Frontier.huntAt(o)?.id);return z?L.indexOf(Lateral.faixa(z,o).y0):-1}
@@ -165,5 +165,5 @@ const RPDungeon=window.RPDungeon=(()=>{
  window.addEventListener('rp-hunt-travel',()=>{indo=null;fecha()})
  // Sopro grave que sai da entrada aberta (audio.js → fontes).
  const sons=(z,f)=>entrada&&!entrada.foi&&entrada.mapa===z.id&&Lateral.zonas[z.key].faixas[entrada.f-1]===f?[['dg',xEntrada(),380,.9]]:[]
- return {G,zona,sons,marca,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
+ return {G,andares,zona,sons,marca,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
 })();

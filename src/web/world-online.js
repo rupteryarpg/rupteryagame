@@ -66,8 +66,7 @@ try{session=JSON.parse(localStorage.getItem(storage)||'null')}catch{}
 const store=s=>{session=s;try{if(s)localStorage.setItem(storage,JSON.stringify(s));else localStorage.removeItem(storage)}catch{}};
 async function req(path,body,token){const r=await fetch(URL+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},signal:AbortSignal.timeout(10000),body:JSON.stringify(body)});if(r.status===204)return null;const j=await r.json();if(!r.ok)throw Error(j.message||j.msg||j.error_description||j.error||'Erro de conexão');return j}
 async function access(){if(!session)throw Error('Faça login');if(session.expires_at>Date.now()/1000+60)return session.access_token;if(!refreshing)refreshing=req('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}).then(v=>{store({...v,expires_at:Date.now()/1000+v.expires_in});return v.access_token}).finally(()=>refreshing=null);return refreshing}
-window.rpHomes={inventoryOwner:()=>online&&session?.user?.id,connected:()=>online,send:async(op,house,nickname)=>{if(!online)throw Error('login');return req('/rest/v1/rpc/rp_town_houses',{op,house,nickname},await access())}};
- const homeState=()=>window.dispatchEvent(new Event('rp-home-state'));
+window.rpDono=()=>online&&session?.user?.id; // de quem é a mochila guardada neste navegador
 // Entrada única do servidor. O jogo manda o que o jogador fez; a resposta é o que vale.
 // A última ficha do servidor fica guardada para o nível de poder do inventário (Armory.meuPoder), igual ao do ranking.
 async function rpc(op,payload={}){const r=await req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access());if(r?.ficha&&typeof r.ficha==='object')window.rpFicha={ficha:r.ficha,heroi:payload.class_id||p?.id};return r}
@@ -202,7 +201,7 @@ async function join(nick){
  window.rpAccount.load(profile,skin);
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
  const first=await rpc('sync',{...state(),stellar:true});if(!first.self)throw Error('O servidor não confirmou sua entrada.');
- online=true;lastGood=Date.now();connection(true);homeState();apply(first);worldState(first);
+ online=true;lastGood=Date.now();connection(true);apply(first);worldState(first);
  hideEntry();go();msg('Conectado ao mundo de Rupterya');for(const r of result.premios||[])award(r);
 }
 nameForm.onsubmit=async e=>{e.preventDefault();if(joining)return;lock(true);try{await join($id('rp-name-input').value)}catch(e){failEntry(e)}finally{lock(false)}};
@@ -294,7 +293,7 @@ async function tick(){
 function endSession(clear,note){
  Ecos.clear();Salas.reset();
  serial++;online=false;if(clear)forget();
- online=false;homeState();self=null;peers.clear();lookup.clear();inFlight=null;pending=[];usos=[];ecoHits=[];rev=-1;chosen=null;partyState=null;drawParty();
+ online=false;self=null;peers.clear();lookup.clear();inFlight=null;pending=[];usos=[];ecoHits=[];rev=-1;chosen=null;partyState=null;drawParty();
  window.RHUNT?.desligar?.();Armory.disconnect();display();hideEntry();warn.hidden=true;
  window.rpResetLobby?.();
  window.RPWelcome.home(note);
@@ -319,10 +318,10 @@ $id('rp-logout').onclick=()=>signOut();
 // Resetar personagem: pede a palavra RESETAR, o servidor zera o herói ativo e a página recarrega com ele no nível 1.
 $id('rp-reset').onclick=async()=>{
  if(!online||!p){notify('Entre no mundo para resetar o personagem.');return}
- if(!Frontier.town(p)){notify('Volte a Elarion para resetar o personagem.');return}
+ if(!Frontier.town(p)){notify('Volte para casa para resetar o personagem.');return}
  const r=prompt('Resetar '+p.c.name+'?\n\nEle volta ao nível 1, sem ouro, sem equipamento e com a mochila vazia. Não dá para desfazer.\n\nDigite RESETAR para confirmar.');
  if(r==null)return;if(r.trim().toUpperCase()!=='RESETAR'){notify('Reset cancelado.');return}
- try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte a Elarion para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
+ try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte para casa para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
 };
 // Lobby: "Excluir personagem" volta o herói ao começo (nível 1, kit inicial, sem ouro, abates, itens nem Poeira). Nome e skin ficam.
 // Quem zera é o servidor (op excluir). Se for o herói em uso, entra de novo com a ficha nova.

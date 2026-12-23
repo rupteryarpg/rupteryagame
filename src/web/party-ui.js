@@ -48,7 +48,7 @@ function retrato(id,canvas){
 }
 const tem=m=>Number.isFinite(m.x)&&Number.isFinite(m.y);
 const area=m=>{if(!tem(m))return undefined;try{return Frontier.huntAt({x:m.x,y:m.y,gy:Math.floor(m.y/32)})}catch{return null}};
-const lugar=m=>{if(!tem(m))return 'longe';const z=area(m);return z?.id?z.floor+' · '+z.name:z?'Elarion':'?'};
+const lugar=m=>{if(!tem(m))return 'longe';const z=area(m);return z?.id?z.floor+' · '+z.name:z?'Casa':'?'};
 const sqm=m=>{if(!tem(m))return 0;try{return Math.max(Math.abs(Math.floor(m.x/32)-p.gx),Math.abs(Math.floor(m.y/32)-p.gy))}catch{return 0}};
 
 const painel=document.createElement('section');painel.id='rp-grupo';painel.hidden=true;painel.setAttribute('aria-label','Party');

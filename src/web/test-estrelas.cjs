@@ -12,7 +12,7 @@ let seed=47651,clock=0,dust=0
 math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
 const p={id:'glad',level:150,kills:0,gold:0}
 const ctx=vm.createContext({
- Frontier:{special:JSON.parse(read('world-data.json')).floors},entries,rarities,role,p,sheet:{},book:new Map(),dev:false,classes:[{id:p.id,speed:100}],
+ Frontier:{special:JSON.parse(read('mundo.json')).map((z,id)=>({...z,id}))},entries,rarities,role,p,sheet:{},book:new Map(),dev:false,classes:[{id:p.id,speed:100}],
  window:{addEventListener:noop},performance:{now:()=>clock},worldTime:3,matchMedia:()=>({matches:false}),
  Math:math,Armory:{entries,espolio:{},used:b=>b.length,full:(b,id,cap)=>b.length>=cap,stars:{localDust:n=>{dust+=n}}},s:{capacity:10000},bag:[],
  data:{items:entries,mobs:{test:{level:5}}},drawBag:noop,float:noop,log:noop,notify:noop,Brilho:{show:noop}

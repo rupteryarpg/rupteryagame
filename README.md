@@ -2,7 +2,7 @@
 
 **[Como continuar no Codex](AGENTS.md)** · [Padrão de arte e desenvolvimento](docs/PADRAO-RUPTERYA.md) · [Mapa do projeto](src/web/MAPA-DO-PROJETO.md) · [Jogo online](https://rupteryagame.vercel.app/)
 
-RPG 2D em pixel art com editor de mapas integrado. O cliente da Vercel fica em [src/web](src/web).
+RPG 2D em pixel art, em visão de lado. O cliente da Vercel fica em [src/web](src/web).
 
 Para comparar a seleção, a HUD e o inventário em computador e celular, use o [roteiro de capturas com conta de teste local](docs/PADRAO-RUPTERYA.md#comparacao).
 

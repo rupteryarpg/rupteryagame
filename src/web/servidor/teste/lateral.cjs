@@ -15,10 +15,10 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   // o herói do teste está sem equipamento: monstros com pouca vida, só neste banco local
   await j.banco.sql(`update rp_pixel_private.olimpo_spawns set maxhp=maxhp/50,hp=null where kind like 'inf%'`)
   assert.equal((await onde())[0],'inicial')
-  // mapas antigos fechados: nem pelo guia nem por viagem direta
-  await p.evaluate(()=>Frontier.go(7));assert.equal((await onde())[0],'inicial')
+  // andar vago (mapa que saiu do jogo): a viagem não acontece
+  for(const i of [1,7,18])await p.evaluate(i=>Frontier.go(i),i);assert.equal((await onde())[0],'inicial')
   // cada hunt nova: o servidor aceita a chegada, os monstros nascem e o servidor conhece todos
-  const mapas=await p.evaluate(()=>Frontier.special.filter(z=>z.id&&z.id<21&&!z.antiga&&Lateral.de(z)).map(z=>{const Z=Lateral.zonas[z.key];return [z.id,z.key,z.base,Z.chegada[1],Z.passagens.map(q=>[q.x,q.y0,...q.para]),Z.vagas.length,Z.faixas.map(f=>f.y0)]}))
+  const mapas=await p.evaluate(()=>Frontier.special.filter(z=>z.id&&z.id<21&&Lateral.de(z)).map(z=>{const Z=Lateral.zonas[z.key];return [z.id,z.key,z.base,Z.chegada[1],Z.passagens.map(q=>[q.x,q.y0,...q.para]),Z.vagas.length,Z.faixas.map(f=>f.y0)]}))
   assert.equal(mapas.length,12,'mapas de lado '+mapas.map(m=>m[1]));assert.deepEqual(await p.evaluate(()=>Frontier.guides?.[0]?.floors.slice().sort((a,b)=>a-b)??null)??mapas.map(m=>m[0]),mapas.map(m=>m[0]))
   // trechos a 12 linhas ou mais um do outro: a tela em pé não alcança o vizinho
   for(const [,chave,,,,,l] of mapas){const o=l.slice().sort((a,b)=>a-b);assert(o.every((y,i)=>y+5<=48&&(!i||y-o[i-1]>=12)),'linhas de '+chave)}
@@ -52,8 +52,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   const heroi=await j.personagem(0,'mage');assert(heroi.kills>=2,'abates no servidor '+heroi.kills)
   // todas as casas livres alcançam o portal (nada de herói ou monstro preso)
   assert.equal(await p.evaluate(()=>{let n=0;for(let y=392;y<397;y++)for(let x=0;x<64;x++)if(!walkable(x,y))n++;for(let y=416;y<421;y++)for(let x=0;x<64;x++)if(!walkable(x,y))n++;return n}),0)
-  // sem portal nem placa: andar até o fim da faixa (qualquer linha) passa para os Campos de Lava, e o mesmo na volta
-  assert.equal(await p.evaluate(()=>WORLD.portals.length),0)
+  // andar até o fim da faixa (qualquer linha) passa para os Campos de Lava, e o mesmo na volta
   const atravessa=async(x,y,destino)=>{for(let k=0;k<120;k++){const [z,gx,gy]=await onde();if(Math.abs(gy-destino[2])<3&&Math.abs(gx-destino[1])<3)break
     await p.evaluate(([x,y])=>{if(Math.abs(p.gy-y)>5)return;target=null;auto=false;if(!path.length&&!p.step){walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)}},[x,y]);await p.waitForTimeout(500)}
    await p.waitForTimeout(1500);const o=await onde(),s=await servidor();assert(Math.abs(o[1]-destino[1])<3&&Math.abs(o[2]-destino[2])<3,'passagem '+o);assert(Math.abs(s.x/32-o[1])<2.5&&Math.abs(s.y/32-o[2])<2.5,'servidor recusou a passagem '+JSON.stringify(s))}

@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),P='rp
 const ESPERADO={mage:{q:[2.05,.6],r:[2.75],f:[2.6]},pyro:{q:[1.75+3*.15],e:[.3],r:[2.75],f:[3.2+.35]},dwarf:{q:[1.9],e:[1.35],r:[.9],f:[3.1]}}
 ;(async()=>{
  for(const id of ['mage','pyro','dwarf']){
-  const j=await iniciar({antigos:true,trancar:true}),p=j.pagina;p.setDefaultTimeout(15000);await j.entrar(p,id)
+  const j=await iniciar({trancar:true}),p=j.pagina;p.setDefaultTimeout(15000);await j.entrar(p,id)
   await j.banco.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$1::text],(data->'characters'->$1)||'{"level":30,"hp":9999,"mp":9999}'::jsonb),rev=rev+1`,[id])
   await j.banco.sql(`update ${P}combate set ficha_ate='-infinity'`);await p.waitForTimeout(900);await p.evaluate(()=>Frontier.go(6));await p.waitForTimeout(1500)
   for(const k of Object.keys(ESPERADO[id])){

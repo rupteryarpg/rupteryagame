@@ -12,7 +12,7 @@ const FOLDER = 'a'
 const INLINE_LIMIT = 540 // mantenha só imagens pequenas embutidas no código inicial
 const TYPES = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/jpeg': 'jpg', 'image/svg+xml': 'svg', 'font/ttf': 'ttf', 'font/woff2': 'woff2', 'font/woff': 'woff', 'application/font-woff2': 'woff2', 'audio/mpeg': 'mp3', 'audio/wav': 'wav' }
 
-module.exports = ({ template, parts, soundBank, read, editorFrame, editorEngine }) => {
+module.exports = ({ template, parts, soundBank, read }) => {
   const out = path.join('dist', FOLDER)
   fs.mkdirSync(out, { recursive: true })
   const stats = {}
@@ -41,12 +41,6 @@ module.exports = ({ template, parts, soundBank, read, editorFrame, editorEngine 
     return publish('js', result, name)
   }
 
-  // Motor de mapas, aberto dentro do quadro do editor
-  const engine = code('mapas', editorEngine())
-  const frame = publish('html', split(editorFrame().replace('@@BEGIN_ENGINE@@\n@@END_ENGINE@@', () => '<script src="' + engine + '"></script>')), 'editor')
-  const atlas = /sheet\.src="(a\/[^"]+)"/.exec(read(path.join('dist', engine)))?.[1]
-  assert(atlas, 'O atlas do mapa não foi separado')
-
   // Estilos vizinhos viram um arquivo só, sem mudar a ordem da cascata
   let html = template.replace(/(?:<style[^>]*>[\s\S]*?<\/style>\s*)+/g, block => {
     const css = [...block.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(m => m[1].trim()).join('\n')
@@ -56,27 +50,20 @@ module.exports = ({ template, parts, soundBank, read, editorFrame, editorEngine 
   })
   html = html.replace(/<script ([^>]*)>__RUPTERYA_BLOCK_(\d+)__<\/script>/g, (_, attributes, id) => {
     const n = Number(id)
-    if (n === 22) return '<script type="application/json" id="rp-seed">' + parts[n].replaceAll('<', '\\u003c') + '</script>'
-    if (n === 23) return '<script type="text/plain" id="rp-engine" data-src="' + frame + '"></script>'
-    if (n === 25) return ''
     const text = n === 21 ? '\nwindow.RP_BANK=' + soundBank(publish) + ';\n' + read('audio.js') + '\n' : parts[n]
-    const name = (/data-src="([a-z0-9-]+)\.js"/.exec(attributes)?.[1] || ({ 3: 'jogo', 16: 'protecao', 18: 'viking', 24: 'mundo' })[n]).replace(/^$/, 'parte')
+    const name = (/data-src="([a-z0-9-]+)\.js"/.exec(attributes)?.[1] || ({ 3: 'jogo', 16: 'protecao', 18: 'viking' })[n]).replace(/^$/, 'parte')
     return '<script defer src="' + code(name, text) + '"></script>'
   })
   html = split(html).replace(/<img ([^>]*src="a\/)/g, '<img loading="lazy" decoding="async" $1')
   // Os dois bancos (banco.json): o jogo escolhe pelo endereço em world-online.js.
   const bancos = Object.values(JSON.parse(read('banco.json'))).map(b => b.url).join(' ')
-  const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' ${bancos}; font-src 'self' data:; frame-src 'self' about:; base-uri 'self'; form-action 'self'`
+  const csp = `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' ${bancos}; font-src 'self' data:; frame-src 'none'; base-uri 'self'; form-action 'self'`
   html = html.replace(/(<meta http-equiv="Content-Security-Policy" content=")[^"]*(">)/, (_, a, b) => a + csp + b)
 
   const version = crypto.createHash('sha256').update(html).digest('hex').slice(0, 12)
   const update = code('atualizacao', read('atualizacao.js'))
   html = html.replace('</title>', () => '</title>' +
-    '<meta name="rupterya-versao" content="' + version + '">' +
-    '<meta name="rupterya-completo" content="completo.html">' +
-    '<link rel="preload" as="fetch" crossorigin href="' + frame + '">' +
-    '<link rel="preload" as="script" href="' + engine + '">' +
-    '<link rel="preload" as="image" href="' + atlas + '">')
+    '<meta name="rupterya-versao" content="' + version + '">')
     .replace('</body>', () => '<script defer src="' + update + '"></script></body>')
   assert(!/<script(?![^>]*\bsrc=)(?![^>]*type="(?:application\/json|text\/plain)")/.test(html), 'A casca não pode ter código embutido')
   for (const [, file] of html.matchAll(/"(a\/[a-z0-9.-]+)"/g)) assert(fs.existsSync(path.join('dist', file)), file)

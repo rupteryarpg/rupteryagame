@@ -119,7 +119,7 @@ const RPJoias=window.RPJoias=(()=>{
    if(rotulo){const b=document.createElement('button');b.type='button';b.className='rk-compra';b.textContent=rotulo+' · '+fmt(custo)+' ouro';b.disabled=!!off;if(tip)b.title=tip;b.onclick=()=>fn(b);r.append(b)}
    return r
   };
-  const bloqueio=custo=>!online?'Entre no mundo online.':!naVila?'Volte à vila.':p.gold<custo?'Ouro insuficiente.':'';
+  const bloqueio=custo=>!online?'Entre no mundo online.':!naVila?'Volte para casa.':p.gold<custo?'Ouro insuficiente.':'';
   (d0.p||[]).forEach((id,n)=>{const j=ler(id),custo=C.remover[j.tier-1],por=bloqueio(custo);E.append(linha(id,efeito(j,l),'Remover',custo,b=>pedir('tirar_joia',{indice:n},b),por,por))});
   for(let n=(d0.p||[]).length;n<d0.s;n++)E.append(linha(null,'Escolha uma jóia abaixo.'));
   const livres=d0.s-(d0.p||[]).length,contagem=new Map();

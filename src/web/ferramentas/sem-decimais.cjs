@@ -16,8 +16,8 @@ const PODE=/ataques?\/s|por s$|ataques \/ s|SQMs?\/s|segundos?|recarga|dura|ator
  await p.evaluate(fonte=>{const PODE=new RegExp(fonte,'i');window.__dec=new Map()
   const nota=(onde,t)=>{t=String(t).replace(/\s+/g,' ').trim();const m=t.replace(/\d+[.,]\d\s?%/g,'%').match(/\d+(?:[.,]\d+)+(?:e-?\d+)?|\d+e-\d+/g),semFim=/\d[.,]\d{4,}/.test(t)||/[.,]\d{2,}\s?%/.test(t);if(!m||!m.some(x=>!/^\d{1,3}(\.\d{3})+$/.test(x))||!semFim&&PODE.test(t))return;const k=onde+' '+t.replace(/\d+/g,'#').slice(0,90);if(!__dec.has(k))__dec.set(k,onde+': '+t.slice(0,150))}
   for(const f of ['fillText','strokeText']){const a=CanvasRenderingContext2D.prototype[f];CanvasRenderingContext2D.prototype[f]=function(t,...r){nota('tela',t);return a.call(this,t,...r)}}
-  window.__varre=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const e=n.parentElement;if(!e||e.closest('script,style,#rp-editor,#rp-seed,[hidden]')||!e.getClientRects().length)continue;const linha=e.closest('li,p,button,td,dd,small,span,b,strong,div')||e;nota('janela',linha.childElementCount<6?linha.textContent:n.data)}
-   for(const e of document.querySelectorAll('[title],[aria-label]')){if(!e.getClientRects().length||e.closest('#rp-editor'))continue;nota('dica',e.title||'');nota('dica',e.getAttribute('aria-label')||'')}}
+  window.__varre=()=>{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);for(let n;n=w.nextNode();){const e=n.parentElement;if(!e||e.closest('script,style,[hidden]')||!e.getClientRects().length)continue;const linha=e.closest('li,p,button,td,dd,small,span,b,strong,div')||e;nota('janela',linha.childElementCount<6?linha.textContent:n.data)}
+   for(const e of document.querySelectorAll('[title],[aria-label]')){if(!e.getClientRects().length)continue;nota('dica',e.title||'');nota('dica',e.getAttribute('aria-label')||'')}}
   setInterval(__varre,250)
   // Por dentro: vida e mana do herói e vida dos monstros, em todo quadro. Cada um aparece uma vez só no relatório.
   const dentro=(quem,v)=>{if(!Number.isInteger(v)&&!__dec.has(quem))__dec.set(quem,'por dentro: '+quem+' = '+v)};window.__quadros=0

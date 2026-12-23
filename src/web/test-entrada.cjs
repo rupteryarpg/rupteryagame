@@ -151,7 +151,7 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(await state(),[false,true,false,false,false])
  assert.equal(await p.locator('#rp-login').count(),1)
  await p.keyboard.press('F2');await p.keyboard.press('q')
- assert.deepEqual(await p.evaluate(()=>[RPMaps.editing,worldTime]),[false,0])
+ assert.equal(await p.evaluate(()=>worldTime),0)
  await click('.gate-top a[href="#herois"]')
  await p.waitForFunction(()=>document.getElementById('herois').getBoundingClientRect().top<=74)
  for(const hero of await p.locator('#gate-roster button').all()){
@@ -557,34 +557,7 @@ const server=http.createServer((q,r)=>{
  await click('#vt-close')
  if(await p.isVisible('#kt-gear'))await click('#kt-gear .rw-x')
  console.log('OK inventário em três larguras, dez posições, personagem, equipar, retirar e consultar venda')
- // Uma tocha temporária do editor na cidade. Nada é salvo no mapa.
- const editor=await (await p.$('#rp-editor')).contentFrame()
- const quadros=await editor.evaluate(async()=>{
-  const k='pvfx35',f=db.vfx[k],obj={x:30,y:24,k},g=document.createElement('canvas').getContext('2d')
-  await imagemEfeito(k).decode()
-  const anterior=time,desenhos=[],lampioes=[],lista=[]
-  CN.objetos(lista,0,0,2048,1536)
-  const poste=lista.find(v=>v.cn.f===0).cn
-  const desenhar=g.drawImage.bind(g)
-  g.drawImage=(im,...args)=>{
-   if(im===imagemEfeito(k))desenhos.push(args.slice(0,2).join(','))
-   desenhar(im,...args)
-  }
-  map.objects.push(obj)
-  try{
-   for(let i=0;i<=f.xy.length;i++){
-    time=(i+.3)*f.ms/1000
-    render(g,obj.x*32-16,obj.y*32-24,64,64,true)
-    g.clearRect(0,0,192,120)
-    CN.objeto(g,poste,0,112,time)
-    lampioes.push(g.canvas.toDataURL())
-   }
-   return [desenhos.length,new Set(desenhos).size,desenhos[0]===desenhos.at(-1),new Set(lampioes).size,lampioes[0]===lampioes.at(-1)]
-  }finally{time=anterior;map.objects.pop()}
- })
- assert.deepEqual(quadros.slice(0,3),[13,12,true])
- assert(quadros[3]>1&&quadros[4])
- console.log('OK mochila, venda, 32 quadros do cajado, 12 da tocha e luz dos lampiões')
+ console.log('OK mochila, venda e 32 quadros do cajado')
  // Casa do jogador (visão lateral): chão em 60% da tela, cada morador abre a sua janela com um clique e o mestre de caça, o guia.
  const volta=await p.evaluate(()=>[p.gx,p.gy])
  const rua=async(x,y)=>p.evaluate(([x,y])=>{place(p,x,y);updateCamera(0,true);render()},[x,y])
@@ -606,9 +579,6 @@ const server=http.createServer((q,r)=>{
  await wait('#ol-guide');await click('#ol-close')
  await rua(...volta)
  console.log('OK casa: vista lateral, ferreiro, alquimista, encantadora e mestre de caça')
- await p.keyboard.press('F2');await p.waitForFunction(()=>RPMaps.editing)
- await p.waitForTimeout(400);await p.keyboard.press('F2');await p.waitForFunction(()=>!RPMaps.editing)
- console.log('OK editor F2')
  await p.evaluate(()=>document.getElementById('rp-classes').click());await wait('#rp-lobby');await click('#rp-lobby-back');assert.equal(await p.isVisible('#rp-lobby'),false)
  await p.evaluate(()=>document.getElementById('rp-online-btn').click())
  await wait('#rp-logout');await click('#rp-logout');await logout()
@@ -632,7 +602,7 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(errors,[])
  console.log('OK expiração e retorno, nenhuma chamada real ao servidor')
  }catch(e){
-  console.log('Sequence',sequence.slice(-18),await state().catch(()=>{}),await p.evaluate(()=>[document.getElementById('rp-online-msg')?.textContent,document.getElementById('gate-msg')?.textContent,window.RPMaps?.editing,document.activeElement.id]))
+  console.log('Sequence',sequence.slice(-18),await state().catch(()=>{}),await p.evaluate(()=>[document.getElementById('rp-online-msg')?.textContent,document.getElementById('gate-msg')?.textContent,null,document.activeElement.id]))
   throw e
  }finally{await b.close();server.close()}
 })().catch(e=>{console.log(e.stack.slice(0,800));process.exitCode=1})

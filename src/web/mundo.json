@@ -1,0 +1,23 @@
+[
+{"key":"inicial","name":"Casa","area":"Sua base","level":"","floor":"Casa","hint":""},
+{"key":"vago1","name":"Andar vago","area":"","level":"","floor":"","hint":""},
+{"key":"olimpo","name":"Altheon","area":"Jardins de Altheon","level":"15–35","floor":"Altheon","hint":"Harpias nos jardins, sátiros arqueiros na subida e flautistas no templo suspenso. Atiradores: não fique parado."},
+{"key":"ceu","name":"Jardins do Éter","area":"Jardins do Éter","level":"60–90","floor":"Éter","hint":"Golens de pedra e sátiros do eclipse nos jardins. Na Ponte do Eclipse, os sátiros dividem o caminho com os centauros."},
+{"key":"estige","name":"Nerethis","area":"Margens do Estige","level":"35–60","floor":"Submundo","hint":"Esqueletos, caveiras venenosas e olhos sepulcrais na margem. Orcs xamãs e bruxas guardam a cripta."},
+{"key":"muralhas","name":"Muralhas de Kharveth","area":"Muralhas Vivas","level":"90–130","floor":"Kharveth","hint":"Gárgulas e górgonas da selva guardam as Muralhas Vivas. Nos Olhos de Kharveth, as górgonas do breu e do marfim e os ciclopes."},
+{"key":"hades","name":"Vorgath","area":"Portões de Vorgath","level":"130–180","floor":"Inferno","hint":"Condenados, diabretes e crânios ardentes nos Portões. Nos Campos de Lava, olhos do abismo, condenados em chamas e anciões. No fim, o Trono de Hades: dragões filhotes, cérberos e demônios."},
+{"key":"vago7","name":"Andar vago","area":"","level":"","floor":"","hint":""},
+{"key":"vago8","name":"Andar vago","area":"","level":"","floor":"","hint":""},
+{"key":"vago9","name":"Andar vago","area":"","level":"","floor":"","hint":""},
+{"key":"vago10","name":"Andar vago","area":"","level":"","floor":"","hint":""},
+{"key":"legacy","name":"Morvane","area":"Alameda das Velas","level":"1–10","floor":"Cursed","hint":"Ratazanas na alameda, ratazanas gigantes no fundo do cemitério. Só mordem: boa caçada para começar."},
+{"key":"bosque","name":"Bosque de Sylvaren","area":"Clareira de Sylvaren","level":"10–20","floor":"Bosque","hint":"Lagartos na clareira, kobolds entre as raízes antigas. Siga para a direita: a mata fecha e eles ficam mais fortes."},
+{"key":"vago13","name":"Andar vago","area":"","level":"","floor":"","hint":""},
+{"key":"esgotos","name":"Galerias do Esgoto","area":"Galerias do Esgoto","level":"5–20","floor":"Esgoto","hint":"Ratazanas gigantes e slimes verdes nas galerias; no Poço da Roda, os slimes azuis. Eles resistem a corte e perfuração e odeiam fogo: o verde é imune a veneno, o azul a gelo."},
+{"key":"harpias","name":"Campos das Harpias","area":"Campos das Harpias","level":"90–110","floor":"Céus","hint":"Harpias da tempestade e sátiros dos ventos nos campos. No Ninhal, centauros celestes e grifos das nuvens."},
+{"key":"coroa","name":"Coroa da Aurora","area":"Escadaria da Aurora","level":"110–130","floor":"Céus","hint":"Harpias douradas e gárgulas solares na escadaria. No Trono Solar, os grifos da aurora e o Grifo Solar."},
+{"key":"atrio","name":"Átrio do Sol","area":"Arcos do Átrio","level":"30–50","floor":"Átrio","hint":"Lanceiros e amazonas treinam sob os arcos. Na fonte, berserkers de perto e sátiros arqueiros de longe: não fique parado."},
+{"key":"vago18","name":"Andar vago","area":"","level":"","floor":"","hint":""},
+{"key":"templo","name":"Ruínas de Cnossos","area":"Pátio das Estátuas","level":"15–35","floor":"Cnossos","hint":"Três trechos, do mais fraco ao mais forte: os jovens no Pátio das Estátuas, os do Templo Partido com os sátiros esmeralda e os de bronze no Labirinto, onde Astério espera no fim."},
+{"key":"vago20","name":"Andar vago","area":"","level":"","floor":"","hint":""}
+]
