@@ -125,7 +125,7 @@ Ao publicar, confira a branch e o commit da Vercel e compare `dist/versao.json` 
 ## Visão lateral (pedido do dono em 22/12/2026)
 
 - O jogo passa para mapa de lado: chão em 60% da tela, fundo nos 40% de cima, movimento por casas.
-- **Tamanho dos heróis.** Todos têm o tamanho do Monge: 43 a 45 px do chão ao topo da cabeça, com o contorno e sem contar chapéu, penacho e chifres. O Anão fica em 32. As escalas estão em `RP_ESCALA` ([game.js](../src/web/game.js)); mapa, outros jogadores, boca das magias, escolha de personagem e inventário leem de lá. Quem vem da Mattz Art usa 1,3, o mesmo pixel do Monge.
+- **Tamanho dos heróis.** Todos têm o tamanho do Monge: 43 a 45 px do chão ao topo da cabeça, com o contorno e sem contar chapéu, penacho e chifres. O Anão fica em 32. As escalas estão em `RP_ESCALA` ([game.js](../src/web/game.js)); mapa, outros jogadores, boca das magias, escolha de personagem e inventário leem de lá. Quem vem da Mattz Art usa 1,3, o mesmo pixel do Monge; a Clériga, desenhada mais baixa, usa 1,4, e a auréola não conta na altura.
 - **Herói sem tremer.** A câmera anda junto do pixel do herói (`juntoDoHeroi`): enquanto ele anda, a posição dele na tela não muda. O corpo balança no máximo 1 px por quadro.
 - O herói é a régua. Cenário, moradores e monstros usam o mesmo tamanho de pixel que ele; nada ampliado em dobro.
 - A base inicial é a casa do jogador. Os moradores ficam só com as mesas da própria arte, sem balcão na frente.

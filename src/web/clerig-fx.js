@@ -11,8 +11,8 @@ const RULES={
  f:{delay:.42,heal:.35,mult:2.2,radius:2,reach:7,guard:4,cd:28}
 };
 const MOTION={e:.95,r:.8,f:1.15};
-// Mão da Clériga no quadro do disparo (a luz nasce nela), medida na folha de ataque do pacote: 36 px à frente e 53 acima do pé, vezes a escala dela.
-const STAFF={x:Math.round(36.2*RP_ESCALA.clerig),y:Math.round(53.5*RP_ESCALA.clerig),at:.222};
+// Cruz do cetro no quadro do disparo (a luz nasce nela), medida na folha de ataque (arte/cleriga/mattz.py): 23,5 px à frente e 20,5 acima do pé, vezes a escala dela.
+const STAFF={x:Math.round(23.5*RP_ESCALA.clerig),y:Math.round(20.5*RP_ESCALA.clerig),at:.222};
 // Com o alvo colado, a luz nasce antes dele para não voltar.
 function muzzle(m){
  const side=p.flip?-1:1,ahead=m?(m.x-p.x)*side:STAFF.x+8;

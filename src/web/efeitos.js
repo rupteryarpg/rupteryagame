@@ -16,9 +16,9 @@ function toca(nome,x,y,{bate,volta=0,vel=1,delay=0,de=0,ate,...o}={}){
 }
 const preso=(nome,o,seg,x={})=>toca(nome,0,0,{follow:o,volta:seg,some:.18,surge:.12,alt:alto(o),...x});
 // Ponta da arma de cada classe no quadro do disparo, medida nas folhas de ataque (virado para a direita, a partir do pé):
-// a bola do cajado do Mago, a mão em chamas do Pyromancer e a joia do cajado da Clériga. As magias saem daqui.
+// a bola do cajado do Mago, a mão em chamas do Pyromancer e a cruz do cetro da Clériga. As magias saem daqui.
 // Em pixels da folha; a escala do herói (RP_ESCALA) leva para o tamanho do jogo.
-const ARMA=Object.fromEntries(Object.entries({mage:[29.7,-13.5],pyro:[26.4,-23.1],clerig:[36.2,-53.5],skel:[39,-36]}).map(([id,[x,y]])=>[id,[Math.round(x*RP_ESCALA[id]),Math.round(y*RP_ESCALA[id])]]));
+const ARMA=Object.fromEntries(Object.entries({mage:[29.7,-13.5],pyro:[26.4,-23.1],clerig:[23.5,-20.5],skel:[39,-36]}).map(([id,[x,y]])=>[id,[Math.round(x*RP_ESCALA[id]),Math.round(y*RP_ESCALA[id])]]));
 // O Arcanista com a aparência de esqueleto segura o cajado mais alto.
 const daArma=o=>ARMA[o.id==='mage'&&(o===p?costumes.mage:o.appearance)==='skel'?'skel':o.id];
 function arma(o,alvo){const [x,y]=daArma(o)||[12,-21],s=alvo&&Math.abs(alvo.x-o.x)>2?Math.sign(alvo.x-o.x):lado(o);return {x:o.x+s*x,y:o.y+y}}
