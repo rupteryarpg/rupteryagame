@@ -7,7 +7,7 @@
 //  Medidas em px, do começo da faixa e da linha do horizonte. Arte em lateral-arte-<mapa>.js, gerada por arte/lateral/<mapa>.py.
 const LateralCenas=(()=>{
  const CENAS={},img={},pedido={},K={},{floor,round,max,sin,cos,abs}=Math,FOLGA=130,{T,mod,tela,ladrilha}=LateralVida
- for(const [m,v] of Object.entries({vorgath:LATERAL_VORGATH,cursed:LATERAL_CURSED,altheon:LATERAL_ALTHEON,nerethis:LATERAL_NERETHIS,bosque:LATERAL_BOSQUE}))for(const k in v.cenas)CENAS[k]={...v.cenas[k],mapa:m,comum:v.arte}
+ for(const [m,v] of Object.entries({vorgath:LATERAL_VORGATH,cursed:LATERAL_CURSED,altheon:LATERAL_ALTHEON,nerethis:LATERAL_NERETHIS,bosque:LATERAL_BOSQUE,dg_bosque:LATERAL_DG_BOSQUE,dg_cursed:LATERAL_DG_CURSED,dg_altheon:LATERAL_DG_ALTHEON,dg_nerethis:LATERAL_DG_NERETHIS,dg_vorgath:LATERAL_DG_VORGATH}))for(const k in v.cenas)CENAS[k]={...v.cenas[k],mapa:m,comum:v.arte}
  const api={CENAS}
  const baixa=async src=>{const i=new Image();i.src=src;await i.decode();return i}
  // Os números da cena vêm escritos nos pixels de uma imagem pequena.
