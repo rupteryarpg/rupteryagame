@@ -1,7 +1,7 @@
 # Cripta do Ocaso, a sala do Cavaleiro sem Cabeça. A capela dos reis cavaleiros abriu para um pôr do sol que não acaba: a rosácea quebrada faz de
 # auréola para a estátua sem cabeça, e o sol baixo está preso no lugar do rosto que falta. A roda de luz cai no chão, onde a luta acontece.
 from relevo import *
-NOTA='Arte da Cripta do Ocaso (Cavaleiro sem Cabeça): cantaria, rosácea, túmulos e estátua desenhados aqui; velas e folhas secas do atlas do jogo.'
+NOTA='Arte da Cripta do Ocaso (Cavaleiro sem Cabeça): cantaria, rosácea, túmulos, estátua e piso desenhados aqui.'
 PD=pal('1c1a28 2d2b3c 454252 625a66 81747a a28e84 c4ac94 e4cfae');CL=pal('2b2836 494454 6c626e 8e8082 b29f92 d2bfa2 ebd9b6 fcf0d0');MT=pal('241a1c 463028 74503a a47a4c d0a868 f0d898');NEG=pal('0c0b14 161522 232233 353247 4a4459')
 PISO=pal('453f46 5d5557 756b66 8c8074 a39583 b9a98e cebd9f e3d3b3');TERRA=pal('3a3440 4e4650 64595e 7a6d6c 90817a a6958a');SECO=pal('2c2430 4a3a3c 6c5444 90704e b4925e d6b67a');VINHO=pal('1c0e18 3a1624 621f2c 8c2f34 b44c40 d87a58');OURO=pal('4a2c1a 7e5226 b8843a e2b45a fce49a')
 AR='f0b670';RD=pal('2a2028 473338 6a4a42 8f6a50 b48c60 d6b27a f0d8a0 fff2cc');X0,Y0=1240,-82 # centro da rosácea e do sol
@@ -115,7 +115,7 @@ def ocaso1():
     for x_,dy in ((533,15),(817,15),(1096,18),(1384,18),(1535,15)):
         a_,V_=castical(x_);P(a_,x_,dy);c.LZ.append([x_,dy+4,34,'#6ab8e8',.34])
         for i,(u,v_) in enumerate(V_):c.FG.append([x_+u,dy+v_+1,.34,'a',26 if i==1 else 0])
-    c.fecha();po_no_pe(c,TERRA,1961,(1,7),26,.60);fecha_as_pontas(c);c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['luz']=W2;c.op('c','luz',1,0,0,1,.55,0);c.manchas(2,166,'33283c',.34,30,991,64,.48,0);c.manchas(2,150,'ffd080',.17,-16,993,48,.52,1)
+    c.fecha();po_no_pe(c,TERRA,1961,(1,7),26,.60);fecha_as_pontas(c);c.fixo('chao',c.terra,-MARGEM,-BARRA);c.im['luz']=W2;c.op('c','luz',1,0,0,1,.55,0);c.manchas(2,166,'33283c',.36,42,991,64,.48,0);c.manchas(2,150,'ffd080',.17,-24,993,48,.52,1)
     ga=c.grupo();gb=c.grupo();c.im['plano']=c.plano
     for x_,y_,h_,sd,p_,sg in ((531,-118,62,3,VINHO,1),(674,-108,70,5,VINHO,2),(952,-122,64,9,VINHO,1),(1100,-124,80,11,VINHO,3),(1380,-92,58,13,VINHO,3),(1534,-116,66,15,VINHO,2)):e=pano(estandarte(27,h_,p_,sd,OURO,sg,MT),sd);gb.pendura(e,x_,y_,[4,e.shape[0],3.4,4,5])
     ordena(c,ga,gb);folha=lambda k:[junco(8+i*2,k+i,SECO,None,7,14) for i in range(4)]

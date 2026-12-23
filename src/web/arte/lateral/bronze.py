@@ -2,7 +2,7 @@
 # perspectiva de verdade (cada moldura anda numa fração da câmera), colunas que afinam para baixo, engrenagens e a máscara de touro que tranca a porta.
 from relevo import *
 import dungeon_vorgath as DV
-NOTA='Arte do Átrio de Bronze (Minotauro): muralha ciclópica, porta, máscara, engrenagens e piso do labirinto desenhados aqui.'
+NOTA='Arte do Átrio de Bronze (Minotauro): muralha ciclópica, porta, máscara, engrenagens e piso do labirinto desenhados aqui; os relevos da porta saem do próprio Minotauro do jogo.'
 PED=pal('0b1014 141d22 202c31 2f3f43 435558 5b7070 7a8f8a a2b3a6');BZ=pal('120d0c 281a14 453021 684a30 8f6a42 b48e5c d6b886 f2e2bc');MF=pal('2a201a 54443a 847260 b4a286 d8caa8 f0e6c8 fffaea');OU=pal('2e1c10 5e4020 947038 c49c54 e8cc8c fbf0c8');VD=pal('0e2020 183836 28544e 3e766c 5c9c8c 8ac0ac bce0cc')
 SAN=pal('12080a 260e10 421718 642422 8a3a2e b05c42');PIS=pal('10171b 1b262a 2a383c 3c4c4f 50625f 67796f 829286 a4b09e');FER=pal('0a0b0e 16191e 262b32 3b424a 58616a 808a90');BRA=pal('4a0f08 9a2408 e0560c ff9420 ffd05c fff6c8');NEG=pal('05070a 0a0f13 121a1f 1c272c 2a383c')
 FOGO='ff9a40';X0=1232

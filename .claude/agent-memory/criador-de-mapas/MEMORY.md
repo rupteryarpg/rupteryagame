@@ -103,6 +103,25 @@
 | Esgoto 2, Poço da Roda | verde-azulado frio | roda que gira, cabeça de leão com queda, ponte, slimes | pedra molhada | pilar com fogo; teto caído fecha a direita |
 | Vorgath 3, Trono de Hades | eclipse, cinza frio e lava | trono com chifres, ninho de ovos, três quedas de lava | basalto em hexágonos | dois obeliscos com corrente |
 
+### Salas de chefe: Ocaso, Bronze e Jardim, e a arena da GvG (23/12/2026). O dono ainda não viu
+- **Onde fica.** `ocaso.py`, `bronze.py`, `jardim.py` e `gvg.py`, uma cena cada; o que serve a todas mora em `relevo.py`.
+- **Escultura colossal.** `Relevo(w,h)`: some `bola`, `fita` (curva com raio; `escama=` grava anéis) e `sulco`, e `pinta([paletas], patina=...)` devolve a peça com luz, sombra jogada e contorno. Rosto, máscara, cavaleiro, túmulo, árvore e bacia saíram assim na primeira ou segunda tentativa. Ampliar sprite escuro 1,5 vez ou mais vira borrão: esculpa.
+- **Um marco, uma ideia.** O sol no lugar da cabeça que falta; a máscara que é a tranca da porta; a fonte com o rosto de quem mora ali. O marco cabe em 100 px acima do horizonte, porque a barra do jogo cobre os 15 px do alto em tela deitada.
+- **O que se vê por trás precisa ficar no lugar.** O sol anda a .94 da câmera: alinha com o pescoço no computador e no celular. As galerias do Bronze são quatro molduras (.93, .86, .80, .75), com x = 258 + (centro - 128) * f, que se alinham quando o herói para na frente.
+- **Fechar a sala.** Peças em fila que crescem para a frente (colunas, grade, ciprestes, arquibancada) por cima da `quina`. Olhe em pé: sem `topo`, a quina vira torre de tijolo de beira reta, o paredão que o dono já recusou.
+- **Piso.** Juntas que abrem a partir do marco e tramos alinhados aos pilares fazem a laje ler como chão (`fiadas_xy`). Cada sala tem o seu: lápides, labirinto riscado, escamas, areia.
+- **Linha reta.** Quem reprova a régua é a base da parede (`po_no_pe` resolve), a beira do estandarte (`pano`), degrau e pedestal (`gasta`). Barra de grade torta passa e conta história.
+- **Movimento.** `manchas` só no chão, alfa até .27 em piso claro e .36 no escuro, e velocidade de 24 a 42 px/s: dá 9% sem sujar o piso. Alfa .36 com malha 32 no piso claro deu 24% e escondeu as escamas.
+- **Erros que cometi aqui.** Rei deitado sem armadura lê como corpo nu. Rastro do golpe vira risco de pedra na estátua: escolha o quadro antes dele. Moita desenhada sem margem fica quadrada. Pó chamado depois da grade risca a grade. Azinhavre parado em engrenagem que gira: gire o desenho junto.
+- **Fraco ainda.** A grade do Bronze fica pouco acima da régua numa vista (reta 5,4) e o trilho da GvG em duas (4,9 e 5,0). No celular deitado o minimapa cobre o meio do marco.
+
+| Sala | Luz e paleta | Marco | Piso | Pontas |
+| --- | --- | --- | --- | --- |
+| Ocaso (Cavaleiro sem Cabeça) | pôr do sol âmbar, pedra cinza, chama azul pálida | rosácea quebrada com o sol no lugar da cabeça da estátua | lápides em perspectiva, com a roda de luz | colunas em fila |
+| Bronze (Minotauro) | braseiros, pedra verde-azulada escura, bronze com azinhavre | máscara de touro que tranca a porta, com vapor e argola | laje escura com o labirinto riscado e sulcos de casco | grade torta que caiu |
+| Jardim (Medusa) | fim de tarde verde e ouro, calcário, buganvília magenta | fonte seca com o rosto da górgona | escamas claras | ciprestes de pedra |
+| GvG | meio-dia, travertino e areia | tribuna no centro, coliseu com torcida azul e vermelha | areia com bases, centro e trilho | arquibancada que desce até a frente |
+
 ### Para um mapa novo
 1. Olhe a arte do mapa antigo (folha de contato do atlas) e tire dela as paletas, do escuro ao claro, 6 a 8 tons por material.
 2. Copie o script do mapa mais parecido, troque paletas, céu e o que está em pé; escolha 3 marcos e uma entrada própria. Não repita a árvore, a lua ou a entrada de outro mapa.
