@@ -1,9 +1,15 @@
 # Os quadros de cada animação da Clériga nova
 from quadros import *
-from quadros import Q as _Q
-N=14;CAB=[0,0,1,1,2,2,2,2,2,1,1,0,0,0];TOR=[0,0,0,1,1,2,2,2,1,1,0,0,0,0];AUR=CAB
+from quadros import _L,_R
+N=14
+# RESPIRO: medido no Knight, no Viking e no Monge. O corpo de cima desce inteiro (cabeça, peito, braços, cetro), fica embaixo e sobe; só os pés ficam. A ponta do cabelo chega 1 a 2 quadros depois.
+DESCE=[0,0,0,1,1,2,2,2,2,2,1,1,0,0];RITMO=7
 def parado(pisca=()):
-    return [Q(cab=(0,CAB[i]),tor=(0,TOR[i]),aur=(0,AUR[i]),cabelo_=(.9,PI2*i/N,0,0),olho=i in pisca) if i else Q() for i in range(N)]
+    r=[]
+    for i in range(N):
+        d=DESCE[i];v=dict(cab=(0,d),tor=(0,d),rig=True,saia=(_L[67],_R[67],67,67) if d else None,top=57+d,rabo=(DESCE[i-1],DESCE[i-2]),olho=i in pisca)
+        r.append(Q(**v) if d or v['rabo']!=(0,0) else Q(olho=i in pisca))
+    return r
 # ANDAR: 8 quadros, pernas aprovadas no Arqueiro; o cetro vai na mão de trás e a outra balança no sentido oposto
 C=['apoio','atras','ponta','recolhe','passa','alcanca','frente','recebe'];B8=[0,1,1,0,0,1,1,0]
 BP=['solto','f1','f2','f1','solto','t1','t2','t1'];HX=[55,54,53,54,55,56,57,56];TOPO=[1,1,2,1,1,1,0,1];LE=[(38,53),(37,54),(37,55),(38,54),(38,53),(37,54),(37,55),(38,54)]
@@ -12,35 +18,39 @@ for i in range(8):
     b=B8[i];hx=HX[i];hy=53+b;xl,xr=LE[i]
     ANDAR.append(Q(cab=(0,b),tor=(0,b),aur=(0,b),bp=BP[i],mao=(hx,hy),cet=((hx+TOPO[i],hy-6),(hx-TOPO[i],hy+12)),perto=C[i],longe=C[(i+4)%8],
         saia=(xl,xr,[66,65,65,66,66,65,65,66][i],[66,66,65,65,66,66,65,65][i]),top=57+b,meio=[0,-1,0,1,0,-1,0,1][i],cabelo_=(1.1,PI2*i/8,3.2,1.5)))
-# ATAQUE (Lança de luz): 12 quadros. A luz sai da cruz do cetro, no quadro 6
+# ATAQUE (Lança de luz): 12 quadros, no jeito dos originais: recolhe e segura, estoca de uma vez com o corpo todo, segura a pose do golpe, volta curto. A luz sai da cruz do cetro, no quadro 6
 _v=dict(aurluz=True)
+_rec=dict(cab=(-2,2),tor=(-1,2),top=59,saia=(35,55,67,67),mao=(53,50),cet=((55,44),(48,62)),bp='t1')
+_bote=dict(atras=True,incl=2,qx=2,top=59,perto='bote_perto',longe='bote_longe',bp='f2',cet=((74,50),(55,54)),mao=(66,52))
 ATAQUE=[Q(),
- Q(cab=(0,1),tor=(0,1),mao=(55,52),cet=((55,45),(56,64)),cabelo_=(.6,1,0,0)),
- Q(cab=(-1,1),tor=(0,1),mao=(55,49),cet=((54,42),(57,61)),bp='t1',cabelo_=(.6,2,0,0)),
- Q(cab=(-1,0),tor=(0,0),mao=(56,46),cet=((55,39),(58,58)),bp='t2',luz=True,cabelo_=(.8,2,0,0),**_v),
- Q(atras=True,cab=(1,1),tor=(1,1),mao=(61,50),cet=((68,46),(53,55)),bp='t2',luz=True,cabelo_=(.8,1,2,1),**_v),
- Q(atras=True,cab=(2,1),tor=(1,1),mao=(62,51),cet=((70,49),(52,53)),bp='t2',luz=True,cabelo_=(.8,0,4,2),saia=(35,54,67,67),**_v),
- Q(atras=True,cab=(2,1),tor=(1,1),mao=(62,51),cet=((70,49),(52,53)),bp='t2',luz=True,cabelo_=(.8,1.2,4,2),saia=(35,54,67,67),**_v),
- Q(atras=True,cab=(1,1),tor=(1,1),mao=(62,51),cet=((70,49),(52,53)),bp='t2',cabelo_=(.8,2.4,3,1),saia=(35,54,67,67)),
- Q(atras=True,cab=(1,1),tor=(1,1),mao=(61,52),cet=((68,47),(52,58)),bp='t1',cabelo_=(.8,3.6,2,1)),
- Q(cab=(0,1),tor=(0,1),mao=(58,52),cet=((61,46),(52,62)),bp='t1',cabelo_=(.8,4.8,1,0)),
- Q(cab=(0,1),tor=(0,1),mao=(56,53),cet=((57,47),(54,65)),cabelo_=(.6,5.4,0,0)),
- Q(cab=(0,1),tor=(0,0))]
+ Q(cab=(-1,1),tor=(0,1),top=58,saia=(35,54,67,67),mao=(54,51),cet=((55,44),(52,64)),bp='t1',cabelo_=(.6,1,0,0)),
+ Q(luz=True,cabelo_=(.6,2,-1,0),**_rec,**_v),
+ Q(luz=True,cabelo_=(.6,2.4,-1,0),**_rec,**_v),
+ Q(cab=(5,2),tor=(3,2),luz=True,cabelo_=(.8,1,5,3),saia=(33,57,66,67),**_bote,**_v),
+ Q(cab=(6,3),tor=(4,2),luz=True,cabelo_=(.8,0,6,4),saia=(33,58,66,67),**_bote,**_v),
+ Q(cab=(6,3),tor=(4,2),luz=True,cabelo_=(.8,1.2,5,3),saia=(33,58,66,67),**_bote,**_v),
+ Q(cab=(6,3),tor=(4,2),luz=True,cabelo_=(.8,2.2,3.6,2),saia=(34,58,66,67),**_bote,**_v),
+ Q(cab=(5,3),tor=(4,2),cabelo_=(.8,3.2,2,1),saia=(34,58,66,67),**_bote),
+ Q(cab=(5,3),tor=(4,2),cabelo_=(.8,4,.6,0),saia=(34,58,66,67),**_bote),
+ Q(cab=(2,2),tor=(2,2),top=59,saia=(35,55,67,67),mao=(59,53),cet=((61,47),(54,65)),bp='f1',cabelo_=(.8,5,-.6,0)),
+ Q(cab=(0,1),tor=(0,1),rig=True,top=58,saia=(35,54,67,67),rabo=(1,2))]
 SOLTA=5
-# CURA (Prece): 12 quadros. Ergue o cetro, a mão no peito, a auréola acende
+# CURA (Prece): 12 quadros, no jeito do Knight erguendo a espada: abaixa e segura, ergue o cetro de uma vez, segura com a luz acesa, volta curto
 def _c(y,**k):return Q(mao=(56,y),cet=((56,y-7),(56,y+12)),**k)
+_ab=dict(cab=(1,5),tor=(0,4),top=61,saia=(34,56,67,67),mao=(55,57),cet=((56,51),(54,69)),bp='f1',olho=False)
+_er=dict(aur=(0,-2),bp='peito',luz=True)
 CURA=[Q(),
- Q(cab=(0,1),tor=(0,1),mao=(55,53),bp='f1',cabelo_=(.6,1,0,0)),
- _c(50,cab=(0,1),tor=(0,1),bp='peito',cabelo_=(.6,2,0,0)),
- _c(46,bp='peito',cabelo_=(.8,3,1,0)),
- _c(43,bp='peito',luz=True,cabelo_=(.8,4,2,1),saia=(35,55,67,67),**_v),
- _c(42,aur=(0,-2),bp='peito',luz=True,cabelo_=(.8,5,2.6,1),saia=(34,56,67,67),**_v),
- _c(42,aur=(0,-2),bp='peito',luz=True,cabelo_=(.8,6,2.6,1),saia=(35,56,67,67),**_v),
- _c(42,aur=(0,-2),bp='peito',luz=True,cabelo_=(.8,7,2.6,1),saia=(34,55,67,67),**_v),
- _c(43,bp='peito',luz=True,cabelo_=(.8,8,2,1),saia=(35,55,67,67),**_v),
- _c(47,cab=(0,1),bp='peito',cabelo_=(.8,9,1,0)),
- _c(51,cab=(0,1),tor=(0,1),bp='f1',cabelo_=(.6,10,0,0)),
- Q(cab=(0,1),tor=(0,1),cabelo_=(.6,11,0,0))]
+ Q(cab=(0,2),tor=(0,2),rig=True,top=59,saia=(35,55,67,67),rabo=(1,0),bp='f1'),
+ Q(cabelo_=(.6,2,1.4,0),**_ab),
+ Q(cabelo_=(.6,2.6,0,0),**_ab),
+ _c(43,cab=(0,-1),tor=(0,-1),aur=(0,-3),bp='peito',luz=True,cabelo_=(.8,4,-2.4,0),saia=(36,54,67,67),top=56,**_v),
+ _c(42,cab=(0,-1),tor=(0,-1),aur=(0,-3),bp='peito',luz=True,cabelo_=(.8,5,3,1),saia=(34,56,67,67),top=56,**_v),
+ _c(42,cab=(0,-1),tor=(0,-1),aur=(0,-3),bp='peito',luz=True,cabelo_=(.8,6,4,2),saia=(33,57,67,67),top=56,**_v),
+ _c(42,cab=(0,-1),tor=(0,-1),aur=(0,-3),bp='peito',luz=True,cabelo_=(.8,7,3.4,1),saia=(34,57,67,67),top=56,**_v),
+ _c(42,cab=(0,-1),tor=(0,-1),aur=(0,-3),bp='peito',luz=True,cabelo_=(.8,8,3.8,2),saia=(33,56,67,67),top=56,**_v),
+ _c(42,cab=(0,-1),tor=(0,-1),aur=(0,-2),bp='peito',cabelo_=(.8,9,2.4,1),saia=(34,55,67,67),top=56),
+ Q(mao=(56,53),cet=((56,47),(55,66)),cab=(0,2),tor=(0,2),top=59,saia=(35,55,67,67),bp='f1',cabelo_=(.6,10,1.6,0)),
+ Q(cab=(0,1),tor=(0,1),rig=True,top=58,saia=(35,54,67,67),rabo=(1,2))]
 LUZ_CURA=5
 # DANO: clarão, joga o corpo para trás, volta
 _r=dict(perto='parado_perto',longe='erguida',olho=True)
@@ -49,16 +59,16 @@ R2=Q(cab=(-4,0),tor=(-3,0),aur=(-3,0),qx=-2,mao=(52,52),cet=((56,46),(48,63)),sa
 R3=Q(cab=(-3,1),tor=(-2,1),aur=(-4,1),qx=-1,mao=(53,54),cet=((55,48),(51,66)),olho=True,cabelo_=(1,4.4,-1,0))
 V1=Q(cab=(0,2),tor=(0,2),aur=(-1,2),mao=(55,54),cet=((55,48),(55,67)),cabelo_=(1,5.4,0,0))
 DANO=[Q(branco=True),R1,R2,R3,V1,Q(cab=(0,1),tor=(0,1),aur=(0,1))]
-# MORTE: clarão, recuo, perde a força, cai de costas; o cetro tomba e a auréola apaga
-AJ=Q(cab=(0,6),tor=(0,5),aur=(0,3),mao=(54,58),cet=((57,52),(52,69)),olho=True,saia=(35,55,69,69),top=62,cabelo_=(.6,1,-1,0),bp='chao')
-AJ2=Q(cab=(-1,8),tor=(0,7),aur=(1,4),mao=(54,61),cet=((61,58),(54,69)),olho=True,saia=(33,57,69,69),top=64,cabelo_=(.6,1,-1,0),bp='chao')
-_deita=Q(aur=False,semcetro=True,olho=True,mao=(51,57),pes=(2,-3),saia=(41,51,67,66),cabelo_=(0,0,-4,-7))
-CETRO_CHAO=cetro(74,67,56,69)
-def deitada(g,dx,dy,cet,aur):
-    R=gira(junta(_deita),-g,47,60);corpo=gira({k:c for n,_,p in pecas(_deita) if n in('saia','torso','bota_perto','bota_longe') for k,c in p.items()},-g,47,60);b=max(y for _,y in corpo)   # quem encosta no chão é o corpo, não o cabelo nem o braço
-    R={(x+dx,y+CHAO-b+dy):c for (x,y),c in R.items()};R={k:c for k,c in R.items() if 0<=k[0]<W and k[1]<=CHAO};S={k:c for k,c in cet.items() if k not in R and k[1]<=CHAO};S.update(R)
-    if aur:S.update({k:c for k,c in anda(AUREOLA,*aur[:2]).items() if k not in S and (len(aur)<3 or sum(k)%2)})
-    return dict(pronto=S,branco=False,olho=True,perto=None,longe=None)
+# MORTE: clarão, recuo, perde a força e cai de joelhos com a cabeça pendida, como o Knight, o Viking e o Monge; o cetro tomba na frente dela e a auréola apaga
+AJ=Q(cab=(0,5),tor=(0,5),aur=(0,3),mao=(55,58),cet=((57,52),(53,69)),olho=True,saia=(35,55,69,69),top=62,cabelo_=(.6,1,1.4,0),bp='chao')
+AJ2=Q(cab=(1,7),tor=(0,7),aur=(1,4),mao=(56,61),cet=((62,56),(54,69)),olho=True,saia=(33,57,69,69),top=64,cabelo_=(.6,1,1,0),bp='chao')
+CETRO_CHAO=cetro(76,67,57,69)
+def _joelho(cab,tor,incl,g,cet,aur,**k):
+    P=junta(Q(cab=cab,tor=tor,incl=incl,gcab=g,aur=False,semcetro=True,olho=True,saia=(34,58,69,69),top=57+tor[1],mao=(60,63+(tor[1]>6)),bp='f2',**k));S={k_:c for k_,c in cet.items() if k_[1]<=CHAO}
+    if aur:S={**{k_:c for k_,c in anda(AUREOLA,*aur[:2]).items() if len(aur)<3 or sum(k_)%2},**S}
+    S.update(P);return dict(pronto={k_:c for k_,c in S.items() if k_[1]<=CHAO},branco=False,olho=True,perto=None,longe=None)
+_fim=dict(rabo=(12,12))
 MORTE=[Q(branco=True),R1,R2,R3,{**V1,'olho':True},AJ,AJ2,
- deitada(35,-2,0,cetro(67,61,56,69),(-12,14)),deitada(66,-3,0,CETRO_CHAO,(-20,20,1)),deitada(90,-4,0,CETRO_CHAO,None),deitada(90,-4,0,CETRO_CHAO,None)]
+ _joelho((3,8),(1,6),2,14,cetro(72,60,56,69),(6,7),rabo=(8,8)),_joelho((6,10),(2,7),4,26,CETRO_CHAO,(9,8,1),rabo=(9,9)),
+ _joelho((6,11),(2,7),4,30,CETRO_CHAO,None,rabo=(11,11)),_joelho((6,11),(2,7),4,30,CETRO_CHAO,None,rabo=(11,11))]
 ANIMS={'andar':(ANDAR,100),'ataque':(ATAQUE,75),'cura':(CURA,90),'dano':(DANO,80),'morte':(MORTE,110)}

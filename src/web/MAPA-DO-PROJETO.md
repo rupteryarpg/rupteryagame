@@ -92,7 +92,7 @@ Contorno dos heróis: o Monge e o Viking vêm de pacotes sem contorno, e o Arque
 
 Movimento dos heróis: todos andam a 105 px/s (`VELOCIDADE_HEROI` em [game.js](game.js), logo depois das classes); só o bônus de movimento do equipamento muda isso.
 
-Clériga: desenho do dono, animado no pixel dos heróis da Mattz Art (23/12/2026). `python3 -I arte/cleriga/mattz.py` gera [sprites-clerig.js](sprites-clerig.js): parada, andar, ataque, cura, dano e morte, 1,4 de escala (`RP_ESCALA`). A luz sai da cruz do cetro: `STAFF` em [clerig-fx.js](clerig-fx.js) e `ARMA.clerig` em [efeitos.js](efeitos.js) (23,5 px da folha à frente, 20,5 acima do pé).
+Clériga: desenho do dono, animado no pixel dos heróis da Mattz Art (23/12/2026). `python3 -I arte/cleriga/mattz.py` gera [sprites-clerig.js](sprites-clerig.js): parada, andar, ataque, cura, dano e morte, 1,4 de escala (`RP_ESCALA`). A luz sai da cruz do cetro: `STAFF` em [clerig-fx.js](clerig-fx.js) e `ARMA.clerig` em [efeitos.js](efeitos.js) (27,5 px da folha à frente, 19,5 acima do pé). Respiro, golpe, cura e queda seguem as medidas do Knight, do Viking e do Monge (checklist dos movimentos).
 
 Sacerdote (pacote Craftpix "Priest Pixel Art Character Sprite Sheets"; o pacote fica fora do Git): `python3 -I arte/craftpix/sacerdotes.py <pasta do pacote>` gera [sprites-sacerdote.js](sprites-sacerdote.js) (Priests_2).
 
