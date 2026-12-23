@@ -82,7 +82,7 @@ def ilhas_vivas(c,f,rep,L,seed,cor,n,pr=P_PEDRA):
 def beira(c,seed,lomb,rec,p_nuvem):
     """a beira de trás da ilha: lombadas com rocha e tufos, e recortes por onde se vê o vazio, com nuvem passando embaixo"""
     for i,(x,l,y) in enumerate(rec):a=recorta(cumulo(2*l+110,64,seed+i*3,p_nuvem,n=24,teto=.8));c.op('b',1.6,9+i*2,i*.4,[['p',1,0,[[c.peca(a),x-a.shape[1]//2,y+24-a.shape[0]]]]],3,31+i*5)
-    yb,cr=nossa_margem(c,[],seed,elevacoes=list(lomb)+list(rec),limiar=-5,lasca=(P_PEDRA[1:],11,P_MATO[2:]))
+    yb,cr=nossa_margem(c,[],seed,elevacoes=[(x,l,y*1.45) for x,l,y in lomb]+list(rec),limiar=-5,lasca=(P_PEDRA[1:],11,P_MATO[2:]))
     for i,(x,l,y) in enumerate(rec):xs=[k for k in range(max(0,x-l-22+MARGEM),min(LARG,x+l+22+MARGEM)) if yb[k]>3];seixos(c.terra,xs,[yb[k]+BARRA for k in xs],seed+40+i,P_PEDRA,(3,8),.12)
     c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.grupo(),yb,cr,[junco(9+i*2,seed+60+i,P_MATO[2:],None,6,14) for i in range(3)],seed+71);return yb
 def passagem(c,lado,g):

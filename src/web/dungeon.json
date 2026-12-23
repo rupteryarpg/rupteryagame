@@ -16,7 +16,7 @@
    "nivel": 15,
    "especies": [["w_skeleton_cripta", "w_rat_gigante"], ["w_skull_cripta", "w_skeleton_cripta"], ["w_skeleton_cripta", "w_skull_cripta"], ["w_skeleton_cripta"]],
    "premier": "w_rider_cripta",
-   "vaos": [[20, 34, 48], [18, 32, 46]]
+   "vaos": [[10, 28, 53], [10, 43, 54]]
   },
   "12": {
    "tema": "bosque",
@@ -24,7 +24,7 @@
    "nivel": 25,
    "especies": [["kob", "liz"], ["w_slime_azul", "kob"], ["w_mimic", "w_slime_azul"], ["w_mimic"]],
    "premier": "w_minotaur_templo",
-   "vaos": [[20, 34, 48], [18, 32, 46]]
+   "vaos": [[10, 33, 53], [10, 30, 53]]
   },
   "2": {
    "tema": "altheon",
@@ -32,7 +32,7 @@
    "nivel": 38,
    "especies": [["w_eye", "w_centaur_labirinto"], ["w_centaur_labirinto", "w_cyclops_labirinto"], ["w_cyclops_labirinto", "w_minotaur_labirinto"], ["w_minotaur_labirinto"]],
    "premier": "w_asterio",
-   "vaos": [[20, 34, 48], [18, 32, 46]]
+   "vaos": [[10, 33, 53], [10, 30, 49]]
   },
   "4": {
    "tema": "nerethis",
@@ -40,7 +40,7 @@
    "nivel": 60,
    "especies": [["w_skeleton", "w_skull"], ["w_skull", "w_watcher"], ["w_watcher", "w_witch"], ["w_witch"]],
    "premier": "w_golem",
-   "vaos": [[20, 34, 48], [18, 32, 46]]
+   "vaos": [[10, 30, 52], [11, 31, 50]]
   },
   "6": {
    "tema": "vorgath",
@@ -48,7 +48,7 @@
    "nivel": 180,
    "especies": [["inf_condenado", "inf_diabrete"], ["inf_cranio", "inf_condenado"], ["inf_olho", "inf_ardente"], ["inf_ardente"]],
    "premier": "inf_anciao",
-   "vaos": [[20, 34, 48], [18, 32, 46]]
+   "vaos": [[10, 37, 52], [10, 33, 53]]
   }
  }
 }

@@ -120,8 +120,8 @@ def nerethis1():
     atras=vazio(LARG,HOR+28);g=c.grupo()
     def longe_(a,x,d=4,perfil=None):
         y=int(rio.yt[int(x)-rio.xa]-12-d);g.poe(a,x,y,perfil);base(atras,a,x+MARGEM,HOR+y);return y
-    for x,s,W,H in ((-70,31,90,60),(150,32,80,56),(480,33,110,72),(866,34,80,54),(1120,35,90,60),(1560,36,100,66),(1870,37,120,78),(2120,38,90,60)):longe_(estalagmite(W,H,s,P_ROCHA),x)
-    for x,k in ((236,3),(1470,3),(2010,3)):a,pf=tentaculo(k);longe_(a,x,2,pf)
+    for x,s,W,H in ((-70,31,90,60),(150,32,80,56),(480,33,110,72),(856,34,80,54),(1120,35,90,60),(1550,36,100,66),(1870,37,120,78),(2120,38,90,60)):longe_(estalagmite(W,H,s,P_ROCHA),x)
+    for x,k in ((228,3),(1470,3),(2010,3)):a,pf=tentaculo(k);longe_(a,x,2,pf)
     for x in (560,1800):a=peca('dead_Dead_tree_shadow1_2');longe_(a,x,3,raiz(a,1.4,3,16,.7,0))
     for x,k in ((60,9),(760,1),(812,4),(1500,10)):longe_(cinzento(peca('dead_Grave_shadow1_%d'%k)),x,1)
     margem_do_estige(c,rio,atras,3111)
@@ -132,11 +132,11 @@ def nerethis1():
     p=c.poe;g=c.grupo();crista(c,g,yb,cr,tu[:3],3127,(8,20));sg=lambda W,H,s:estalagmite(W,H,s,P_ROCHA)
     p(sg(150,170,11),-80,6);p(sg(90,80,12),24,8);dt=peca('dead_Dead_tree_shadow1_1');g.poe(dt,126,6,raiz(dt,1.8,4,18,.72,0));c.sombra(dt,126,6);lampiao(c,g,218,6)
     p(cinzento(peca('fly_Rock_grass_shadow1')),474,8);T=[tentaculo(k) for k in (1,2,3)];tt=lambda k,x,dy:(g.poe(T[k-1][0],x,dy,T[k-1][1]),c.sombra(T[k-1][0],x,dy))
-    tt(2,540,7);p(peca('pier'),586,7);lanterna(c,612,9);p(peca('curse_Bones_shadow1_2'),806,9);p(peca('pier'),842,7);tt(3,884,8)
+    tt(2,540,7);p(peca('pier'),586,7);lanterna(c,612,9);p(peca('curse_Bones_shadow1_2'),806,9);p(peca('pier'),836,7);tt(3,872,8)
     # o templo afundado, de porta fechada, guardado pelos anjos
     te=troca(peca('ctShrine2'),AZUL,.0,.86)[:127].copy();m=np.zeros(te.shape[:2],bool);m[83:115,77:98]=True;porta(te,m,AZUL[1:7],AZUL[2:]);te=encurta(maior(te),25,37)
     anjo=encurta(troca(peca('olWing'),AZUL,.12,.93),92,104);p(anjo,1148,6);p(te,1280,9);p(vira(anjo),1412,6);braseiro(c,1209,11);braseiro(c,1353,11)
-    lampiao(c,g,1506,6);tt(1,1562,8);p(peca('curse_Bones_shadow1_4'),1786,9);p(cinzento(peca('fly_Ruins_grass_shadow1')),1836,7);p(peca('dead_Grave_shadow1_4'),1896,8);p(peca('dead_Grave_shadow1_10'),1934,6)
+    lampiao(c,g,1496,6);tt(1,1552,8);p(peca('curse_Bones_shadow1_4'),1786,9);p(cinzento(peca('fly_Ruins_grass_shadow1')),1836,7);p(peca('dead_Grave_shadow1_4'),1896,8);p(peca('dead_Grave_shadow1_10'),1934,6)
     dt2=peca('dead_Dead_tree_shadow1_2');g.poe(dt2,2002,6,raiz(dt2,1.6,3,18,.72,0));c.sombra(dt2,2002,6);p(peca('dead_Grave_shadow1_9'),2056,6);p(peca('dead_Grave_shadow1_1'),2096,8);p(sg(120,104,13),2160,6)
     c.fecha();c.fixo('chao',c.terra,-MARGEM,-BARRA);c.manchas(-58,176,'2fa0b0',.17,5,61,32,.53);c.im['plano']=c.plano;c.op('i','plano',-MARGEM,-HOR);c.f.append(c.f.pop(next(i for i,o in enumerate(c.f) if o is g.o)))
     g=c.grupo();passarela(c,1,g,3131);cap,a=segue(capim(LARG,14,212,P_MUSGO,.8,(3,9)),np.clip(yb,-6,6)*.8);c.faixa('capim',cap,1,a-6,[cap.shape[0]-1,0,2,3,5],32,0,-MARGEM)
