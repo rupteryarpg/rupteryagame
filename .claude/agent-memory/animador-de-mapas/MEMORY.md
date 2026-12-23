@@ -36,4 +36,5 @@ Tudo abaixo está na branch `visao-lateral/movimento` (22/12/2026), à espera da
 ### O que custou caro
 - `drawImage` de um canvas muito largo: 11 a 19 ms por quadro. Em pedaços de 512 px caiu para menos de 1 ms.
 - Poses de faixa comprida pesam pela altura: capim que acompanhava a margem do fim do mapa gastou 11 MB. Cortar a faixa onde não há capim.
+- Montar poses e névoa no primeiro quadro travava a chegada por 250 a 500 ms. Agora `prepara` faz isso em fatias, antes de a cena aparecer. Textura ponto a ponto vai direto nos pixels (`putImageData`), nunca com um `fillRect` por ponto.
 - Medir custo com a máquina ocupada engana. `ferramentas/movimento.py` mede o movimento; para o custo, repetir as mesmas fases e ficar com o menor tempo de cada uma.
