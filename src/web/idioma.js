@@ -10,7 +10,8 @@ const guardado=()=>{try{return localStorage.getItem(CHAVE)}catch{return null}};
 function primeira(){
  const g=guardado();if(LISTA.some(l=>l[0]===g))return g;
  try{for(let i=0;i<localStorage.length;i++)if(/^(rp|sb|rupterya|ra|kt|ol)[-_.]/i.test(localStorage.key(i)))return 'pt'}catch{return 'pt'}
- for(const n of navigator.languages||[navigator.language||'']){const c=String(n).slice(0,2).toLowerCase();if(LISTA.some(l=>l[0]===c))return c}
+ // A língua achada fica guardada: na segunda visita o jogo já deixou coisas dele no navegador, e sem isto voltaria para o português.
+ for(const n of navigator.languages||[navigator.language||'']){const c=String(n).slice(0,2).toLowerCase();if(LISTA.some(l=>l[0]===c)){try{localStorage.setItem(CHAVE,c)}catch{}return c}}
  return 'pt'
 }
 let lingua='pt',dic=null,vigia=null;const falta=new Set(),nomes=new Set(),inverso=new Map();

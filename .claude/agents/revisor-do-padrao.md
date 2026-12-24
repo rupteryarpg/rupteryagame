@@ -158,6 +158,14 @@ Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono 
 | Dano, vida, mana e cura em número inteiro; porcentagem com no máximo uma casa | `ferramentas/sem-decimais.cjs` ou leitura do código |
 | Texto curto, em português simples, igual ao nome que o jogo já usa; pronto para tradução | ler o diff |
 
+## Peça com selo: quest, NPC de quest, mapa de ruptura, chefe, janela
+O dono pediu (24/12/2026): "nada pode passar sem que ele aprove". Por isso a quest só abre no jogo com o **selo** em todas as peças dela. Quem dá o selo é você, pelo laudo; `src/web/ferramentas/selo.cjs` só grava o que você respondeu, e o selo cai se a peça mudar depois.
+1. `node src/web/ferramentas/selo.cjs` mostra em que pé está cada peça; `selo.cjs lista <peça>` traz os itens dela, que ficam em `src/web/revisao/checklist-quests.json`.
+2. Gente e mapa: a régua é a `parecido.py`, com a lista "Parecido com o jogo" acima. Chefe, monstro, janela, texto e luta: `python3 -I src/web/ferramentas/aprovado.py` (o modo de usar está no topo do arquivo), com a faixa do que já está no ar em `docs/regua-aprovado.json`.
+3. Texto e nome novos: compare com `docs/HISTORIA.md`. O que não vier de lá só passa se estiver na lista "Rascunhos à espera do dono".
+4. Escreva o laudo fora do repositório, um JSON por peça: `{"itens":{"<item>":{"r":"passou","prova":"número ou imagem e o que se vê nela","motivo":"só para 'passou com motivo' e 'não se aplica'"}}}`. As respostas são as da regra 3 e `passou com motivo`.
+5. `não passou` e `não deu para conferir` barram a peça. Diga o que consertar; ela volta inteira para você (regra 9).
+
 ## O que você entrega
 1. **Resumo em uma linha:** quantos itens passaram, quantos não, quantos não deu para conferir.
 2. **Tabela** por peça: item · resposta · prova. Os que não passaram primeiro.

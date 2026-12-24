@@ -67,6 +67,8 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};window.damageMob=damageMob=()=>{};p.batalhaEm=worldTime-18.5;document.querySelector('#rp-casa').click()});assert.equal((await onde())[0],'hades')
   await p.waitForFunction(()=>document.querySelector('#rp-casa').textContent==='IR PARA A CIDADE')
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.waitForTimeout(2000);assert.equal((await onde())[0],'inicial');assert.equal(await p.textContent('#rp-casa'),'MINHA CASA')
+  // na cidade o segundo botão leva de volta à caçada
+  await p.waitForFunction(()=>/^VOLTAR · /.test(document.querySelector('#rp-voltar:not([hidden])')?.textContent||''))
   // da praça para a casa e de volta, sem espera, e a pé até a rua do mercado: o servidor aceita cada chegada
   const la=async(x,y,oque)=>{await p.waitForTimeout(1800);const o=await onde(),s=await servidor();assert(Math.abs(o[1]-x)<4&&Math.abs(o[2]-y)<4&&Math.abs(s.x/32-o[1])<3&&Math.abs(s.y/32-o[2])<3,oque+' '+o+' servidor '+JSON.stringify(s))}
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await la(32,11,'minha casa');await p.waitForFunction(()=>document.querySelector('#rp-casa').textContent==='IR PARA A CIDADE')

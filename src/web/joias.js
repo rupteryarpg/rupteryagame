@@ -134,12 +134,16 @@ const RPJoias=window.RPJoias=(()=>{
  }
 // Fusão no Ferreiro: C.fusao jóias iguais (mesmo tipo e tamanho) viram uma do tamanho seguinte. O servidor confere e registra.
  const podeFundir=i=>{const j=ler(i?.id);return !!j&&j.tier<C.tiers.length&&rupteryaRPG.bag().filter(v=>v===i.id).length>=C.fusao};
- async function fundir(id,ctx,status){
-  const j=ler(id),diz=t=>{if(status)status.textContent=t;else ctx.say(t)};
+ // `vezes`: quantas fusões seguidas, um pedido por fusão. Para na primeira recusa e conta o que já saiu.
+ async function fundir(id,ctx,status,vezes=1){
+  const j=ler(id),diz=t=>{if(status)status.textContent=t;else ctx.say(t)};let n=0,nova='';
   if(!window.RPWorld?.live())return diz('Entre no mundo online.');
   if(!ctx.inTown())return diz('O Ferreiro fica na praça da cidade.');
-  try{const a=await RPWorld.doing('fundir_joia',{joia:id});if(a.erro)return diz(ctx.problem(a.erro));ctx.refresh(true);diz(C.fusao+' jóias viraram '+nome(a.detalhe.nova)+'.')}
-  catch{diz('Sem resposta do servidor. Tente de novo.')}
+  const conta=()=>n?n*C.fusao+' jóias viraram '+(n>1?n+' × ':'')+nome(nova)+'.':'';
+  try{
+   for(;n<vezes;n++){if(n)diz(conta());const a=await RPWorld.doing('fundir_joia',{joia:id});if(a.erro){ctx.refresh(true);return diz([conta(),ctx.problem(a.erro)].filter(Boolean).join(' '))}nova=a.detalhe.nova}
+   ctx.refresh(true);diz(conta())
+  }catch{ctx.refresh(true);diz([conta(),'Sem resposta do servidor. Tente de novo.'].filter(Boolean).join(' '))}
  }
  return {C,ler,podeFundir,fundir,lado,nome,efeito,entradas,icone,da,tem,soma,ressoa,aplicar,golpe,resumo,texto,descricao,abrir,resMax:C.resMax}
 })();

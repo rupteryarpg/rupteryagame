@@ -50,7 +50,8 @@ const RPFontes=(()=>{
   if(i.joia&&lv>=35){const {tier,tipo}=i.joia,z=mundo().hunts.find(z=>window.RPDungeon.G.mapas[z.id]===d);if(tier>3||!z)return 0;const g=tier===3?grupoJoia(z.key,9):grupoJoia(z.key,1);return [.75,.21,.04][tier-1]*g.filter(x=>x===tipo).length/(g.length||1)}
   return i.id==='ferro-ritual'&&lv<35?1:0
  }
- const vende=i=>i.id==='ferro-ritual'||isBag(i)&&!i.premium||!!i.slot&&!isBag(i)&&!i.source&&!i.caca&&!i.premium&&!i.echoOf&&(i.level||1)<=LOJA_ATE;
+ // Bolsa: a loja vai até a azul (pedido do dono, 24/12/2026); a épica e a lendária só caem.
+ const vende=i=>i.id==='ferro-ritual'||isBag(i)&&!i.premium&&rankOf(i)<=2||!!i.slot&&!isBag(i)&&!i.source&&!i.caca&&!i.premium&&!i.echoOf&&(i.level||1)<=LOJA_ATE;
  // Nível em que o herói passa a ganhar esta peça dos monstros.
  const nivelHeroi=i=>Math.max(1,nv(i)-3);
  function de(i,hl=p?.level||1,ch=p?.id){

@@ -37,7 +37,8 @@ function options(){
  }
  $('bl-next').onclick=next;
  window.addEventListener('keydown',e=>{
-   if(!active()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
+   // Com janela aberta, o ESC e o Tab são dela: não soltam o alvo nem desligam o Auto.
+   if(!active()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('dialog[open]'))return;
    if(e.key==='Tab'){
     e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)next()
    }else if(e.key==='Escape'&&target){

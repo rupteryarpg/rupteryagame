@@ -15,8 +15,8 @@ function ler(){
 }
 // Como cada item precisa ficar no banco.
 const linhas=d=>d.itens.map(i=>{
- // Loja: só o básico. Equipamento até o nível 20 (e as bolsas); acima disso, só caindo dos monstros ou no Mercado entre jogadores.
- const loja=i.kit&&(i.slot&&(i.slot==='bag'||(i.level||1)<=20)||i.id==='ferro-ritual'||i.group==='Consumíveis')&&!i.baseId&&!i.source&&!i.premium&&!i.caca&&i.price?'catalogo':!i.kit&&i.slot==='neck'?'encantadora':null
+ // Loja: só o básico. Equipamento até o nível 20 e bolsas até a azul (Raro); acima disso, só caindo dos monstros ou no Mercado entre jogadores.
+ const loja=i.kit&&(i.slot&&(i.slot==='bag'?(i.rank??0)<=2:(i.level||1)<=20)||i.id==='ferro-ritual'||i.group==='Consumíveis')&&!i.baseId&&!i.source&&!i.premium&&!i.caca&&i.price?'catalogo':!i.kit&&i.slot==='neck'?'encantadora':null
  if(i.stats.kind)assert.equal(i.slot,'weapon',i.id+' define tipo de dano fora da arma')
  return {id:i.id,base:i.id.split('~')[0],slot:i.slot||null,nivel:i.level||1,classes:i.allowed?i.allowed.slice().sort():null,maos:i.hands||0,kit:!!i.kit,premium:!!i.premium,eco:!!i.echo,eco_de:i.echoOf||null,
   fonte:i.source||null,chance:i.chance??null,raridade:i.rank??0,grupo:i.group==='Consumíveis'?i.group:null,loja,preco:loja==='encantadora'?(i.level===1?24:85):i.price??0,
@@ -30,8 +30,8 @@ function montar(d){
  const texto=proprios.map(i=>[i.id,i.slot,i.nivel,classe(i.classes),i.maos||'',(i.kit?'k':'')+(i.premium?'p':'')+(i.eco?'e':'')+(i.grupo?'c':''),i.raridade,i.loja?.[0],i.preco,i.venda===Math.floor(i.preco/2)?'':i.venda,i.mana,i.fonte,i.chance,i.eco_de,
   i.eco_de?'':Object.keys(i.atributos).length?JSON.stringify(i.atributos):''].map(v=>v??'').join('|')).sort().join('\n')
  const criaturas=Object.entries(d.mobs).filter(([id,m])=>!m.passive&&d.tipos[id]).map(([id,m])=>{
-  const t=d.tipos[id],chefe=!!m.boss
-  return [id,m.level||t.level||1,m.xp,m.gold,chefe,m.hp,Math.round(m.hp*(chefe?1.4:1.25)),t.def,t.mdef,t.resist||{},d.ecos.includes(id)]
+  const t=d.tipos[id],chefe=!!m.boss&&!m.quest // chefe de quest: vida de chefe, saque de monstro comum
+  return [id,m.level||t.level||1,m.xp,m.gold,chefe,m.hp,Math.round(m.hp*(m.boss?1.4:1.25)),t.def,t.mdef,t.resist||{},d.ecos.includes(id)]
  }).sort((a,b)=>a[0]<b[0]?-1:1)
  const herois=d.classes.map(c=>[c.id,c.hp,c.mp,c.dmg,c.rate,c.range,...d.base[c.id],d.inicio[c.id]||[]])
  const habilidades=d.classes.flatMap(c=>['a','q','e','r','f'].map(k=>{

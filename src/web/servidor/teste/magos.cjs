@@ -16,13 +16,13 @@ const ESPERADO={mage:{q:[2.05,.6],r:[2.75],f:[2.6]},pyro:{q:[1.75+3*.15],e:[.3],
     const pos=p.id==='dwarf'?k==='e'?[[3,0],[4,1],[4,-1]]:[[1,0],[1,1],[1,-1]]:k==='e'?[[0,0],[8,0],[8,1]]:[[3,0],[4,1],[4,-1]]
     ms.forEach((m,i)=>{const c=center(p.gx+pos[i][0],p.gy+pos[i][1]);m.home={...m.home,...c};place(m,c.gx,c.gy);m.aggro=true});globalThis.__ms=ms;pick(ms[k==='e'&&p.id!=='dwarf'?1:0],false);return ms.map(m=>m.index)
    },k)
-   await j.banco.sql(`update ${P}players set x=$1,y=$2`,await p.evaluate(()=>[p.x,p.y]));for(const [i,x,y] of await p.evaluate(()=>__ms.map(m=>[m.index,m.gx,m.gy])))await j.banco.sql(`update ${P}olimpo_spawns set hp=null,wakes=null,maxhp=1000000,x=null,y=null,owner_id=null,hx=$2,hy=$3 where i=$1`,[i,x,y])
+   await j.banco.sql(`update ${P}players set x=$1,y=$2`,await p.evaluate(()=>[p.x,p.y]));for(const [i,x,y] of await p.evaluate(()=>__ms.map(m=>[m.index,m.gx,m.gy])))await j.banco.sql(`update ${P}olimpo_spawns set hp=null,wakes=null,maxhp=1000000,x=null,y=null,owner_id=null,hx=$2,hy=$3 where i%100000=$1`,[i,x,y])
    await p.waitForTimeout(500);const n=j.trafego.length
    assert.equal(await p.evaluate(k=>{const m=__ms[0];if(k==='e'&&p.id!=='dwarf'){const a=p.gx;target=__ms[1];const r=skill('e');place(m,a,p.gy);return r}return skill(k)},k),true,id+' '+k)
    await p.waitForTimeout(k==='q'||k==='f'||k==='e'?4300:1900)
    const t=j.trafego.slice(n).filter(t=>t.op==='sync'),envio={};for(const x of t)for(const h of x.corpo?.hits||[])envio[h[0]]=(envio[h[0]]||0)+h[2]
    assert.equal(t.flatMap(x=>x.json?.recusas||[]).length,0,id+' '+k+' recusado')
-   const vida=await j.banco.sql(`select i,coalesce(hp,maxhp) hp from ${P}olimpo_spawns where i=any($1)`,[ids]),perda=Object.fromEntries(vida.map(v=>[v.i,1e6-v.hp])),quem=ids.filter(i=>envio[i]>.01)
+   const vida=await j.banco.sql(`select i%100000 i,coalesce(hp,maxhp) hp from ${P}olimpo_spawns where i>=100000 and i%100000=any($1)`,[ids]),perda=Object.fromEntries(vida.map(v=>[v.i,1e6-v.hp])),quem=ids.filter(i=>envio[i]>.01)
    assert(quem.length>=(k==='e'&&id!=='dwarf'?1:k==='q'&&id==='pyro'?1:2),id+' '+k+' acertou '+quem.length)
    assert(envio[ids[0]]>=ESPERADO[id][k][0]-.02,id+' '+k+' força '+envio[ids[0]]);if(ESPERADO[id][k][1])assert(Math.abs(envio[quem[1]]-ESPERADO[id][k][1])<.02,'lasca '+envio[quem[1]])
    // mesma força, mesma proporção de dano: nada foi cortado no servidor (12% de folga para críticos e arredondamento)

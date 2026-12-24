@@ -6,9 +6,19 @@
 "queixo": 17,
 "rosto": 13
 },
+"aprendiz": {
+"topo": 1,
+"queixo": 13,
+"rosto": 12
+},
 "bardo": {
 "topo": 7,
 "queixo": 18,
+"rosto": 11
+},
+"cartografa": {
+"topo": 5,
+"queixo": 17,
 "rosto": 11
 },
 "crianca": {
@@ -16,15 +26,15 @@
 "queixo": 14,
 "rosto": 11
 },
-"guarda": {
-"topo": 15,
-"queixo": 26,
-"rosto": 10
-},
 "feirante": {
 "topo": 0,
 "queixo": 10,
 "rosto": 11
+},
+"guarda": {
+"topo": 15,
+"queixo": 26,
+"rosto": 10
 },
 "marujo": {
 "topo": 4,

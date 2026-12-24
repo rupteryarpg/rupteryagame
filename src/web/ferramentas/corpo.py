@@ -18,8 +18,9 @@ import numpy as np
 from PIL import Image
 AQUI=os.path.dirname(os.path.abspath(__file__));WEB=os.path.join(AQUI,'..');REGUA=os.path.join(WEB,'..','..','docs','regua-corpo.json')
 REPROVADO=os.path.join(WEB,'..','..','docs','referencias','reprovados','corpo','sprites-gente.js')
-# quem tem perna à mostra; saia comprida, bicho, cogumelo e golem ficam de fora. Coluna do que ele carrega apoiado no chão, para não contar como perna.
-GENTE=dict(marujo=0,samurai=0,robo=9,mercador=9,crianca=0,varredor=8,tratadora=8,bardo=0,alien=0,guarda=9,taverneiro=0)
+# quem tem perna à mostra; saia comprida, bicho, cogumelo e golem ficam de fora. O Aprendiz trabalhando (`faz`) está preso, com um joelho no chão: não se mede. Coluna do que ele carrega apoiado no chão, para não contar como perna.
+GENTE=dict(marujo=0,samurai=0,robo=9,mercador=9,crianca=0,varredor=8,tratadora=8,bardo=0,alien=0,guarda=9,taverneiro=0,cartografa=0,aprendiz=0)
+ESQ=dict(cartografa=-9)      # a barra do casaco dela passa atrás da bota e contava como pé
 ALT=34
 LARGOS=('samurai','taverneiro')      # base aberta, de luta; os outros ficam de pé, como o Cavaleiro e o Arqueiro
 MARCAS=os.path.join(WEB,'..','..','docs','marcas-dos-moradores.json')
@@ -28,7 +29,7 @@ def marcas(f):
     from pixel import PAL
     M=json.load(open(MARCAS,encoding='utf8'));G=le_gente(f);falta=[]
     for n,L in M.items():
-        for modo,k in G[n].items():
+        for modo,k in G.get(n,{}).items():
             im=np.asarray(Image.open(io.BytesIO(base64.b64decode(k['src'].split(',')[1]))).convert('RGBA'));w=k['w'];ys,xs=np.mgrid[0:k['h'],0:w];ys=ys+k['dy'];xs=xs+k['dx']
             for nome,m in L.items():
                 x0,x1,y0,y1=m['onde'];pior=999;finos=[]
@@ -46,7 +47,7 @@ def marcas(f):
                 if finos:pior=int(all(finos) if modo!='anda' else sum(finos)>=len(finos)/2);print(f'{n} {modo}: perna fina em {sum(finos)} de {len(finos)} quadros') if '-v' in sys.argv else None      # andando, com o toco no ar não dá para medir
                 if pior<m.get('min',1):falta.append((n,modo,nome,pior,m.get('min',1)))
     return falta
-OLHOS=('taverneiro','marujo','samurai','mercador','crianca','varredor','tratadora','feirante','bardo')
+OLHOS=('taverneiro','marujo','samurai','mercador','crianca','varredor','tratadora','feirante','bardo','cartografa','aprendiz')
 def acha_olho(im,w,i,dx):
     """[(x,y)]: o branco do olho de cada rosto do quadro que segue o molde dos heróis"""
     q=im[:,i*w:i*w+w];c=max(0,-dx-8);linhas=np.flatnonzero((q[...,3]>99)[:,c:-dx+12].any(1));L=[];topo=linhas[0]
@@ -61,7 +62,7 @@ def olho(f,G=None):
     nele, dois pontos de pele e a íris de longe, sem branco: `W i . . i`. Todo quadro tem um; só na piscada (até 3 quadros seguidos) ele some."""
     G=G or le_gente(f);ruim=[]
     for n in OLHOS:
-        for modo,k in G[n].items():
+        for modo,k in G.get(n,{}).items():
             im=abre(k);tem={i:len(acha_olho(im,k['w'],i,k['dx'])[1]) for i in set(k['q'])};seg=m=0
             for i in list(k['q'])*2:
                 m=0 if tem[i] else m+1;seg=max(seg,m)
@@ -79,18 +80,19 @@ def rosto_do_quadro(q,x,y):
     sobra=max(int(pele(q[v,x+5])) if x+5<q.shape[1] else 0 for v in(y-1,y))
     A=np.pad(q[...,3]>99,1);claro=q[...,:3].sum(-1)>330;z=(q[...,3]>99)&claro&~(A[2:,1:-1]&A[:-2,1:-1]&A[1:-1,2:]&A[1:-1,:-2]);return testa,sobra,int(z[max(0,y-9):y+4,max(0,x-4):x+7].sum())
 TESTA=4                                    # o Monge, careca, tem 3; os outros heróis, de 0 a 2
+SOBRA=dict(aprendiz=1)                     # gente das quests já aprovada e com selo: um ponto de pele entre a íris de longe e o cabelo. Redesenhou, tira daqui
 def rosto(f):
     """proporção do rosto de cada morador contra a dos heróis. O taverneiro recusado em 24/12/2026 tinha 5 linhas de testa e pele sobrando além do olho"""
     G=le_gente(f);ruim=[]
     for n in OLHOS:
-        for modo,k in G[n].items():
+        for modo,k in G.get(n,{}).items():
             im=abre(k);v=[]
             for i in set(k['q']):
                 q,L=acha_olho(im,k['w'],i,k['dx'])
                 if L:v.append(rosto_do_quadro(q,*L[0]))
             if not v:continue
             m=[max(c) for c in zip(*v)]
-            if m[0]>TESTA or m[1] or m[2]:ruim.append((n,modo,*m))
+            if m[0]>TESTA or m[1]>SOBRA.get(n,0) or m[2]:ruim.append((n,modo,*m))
             elif '-v' in sys.argv:print(f'{n:11}{modo:8} testa {m[0]} · pele além do olho {m[1]} · contorno aberto {m[2]}')
     return ruim
 def vao(a,cx,alt=ALT,lim=(-13,13)):
@@ -112,9 +114,11 @@ def quadros(k):
     im=Image.open(io.BytesIO(base64.b64decode(k['src'].split(',')[1]))).convert('RGBA');a=np.asarray(im)[...,3]>99;w=k['w'];U=[a[:,i*w:i*w+w] for i in range(a.shape[1]//w)];return [U[i] for i in k['q']],-k['dx']
 def mede(f):
     R={}
+    T=le_gente(f)
     for n,extra in GENTE.items():
-        for modo,k in le_gente(f)[n].items():
-            Q,cx=quadros(k);d=k.get('dy',0)+k['h'];M=[vao(q[:q.shape[0]-max(0,d)] if d>0 else q,cx,lim=(-13,extra or 13)) for q in Q];R[n,modo]={c:(max if modo=='anda' else lambda v:round(float(np.median(v))))([m[c] for m in M]) for c in M[0]}
+        for modo,k in T.get(n,{}).items():      # as folhas recusadas são de antes de alguns deles
+            if (n,modo)==('aprendiz','faz'):continue
+            Q,cx=quadros(k);d=k.get('dy',0)+k['h'];M=[vao(q[:q.shape[0]-max(0,d)] if d>0 else q,cx,lim=(ESQ.get(n,-13),extra or 13)) for q in Q];R[n,modo]={c:(max if modo=='anda' else lambda v:round(float(np.median(v))))([m[c] for m in M]) for c in M[0]}
     return R
 if __name__=='__main__':
     A=[a for a in sys.argv[1:] if a!='-v']

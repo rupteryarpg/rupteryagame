@@ -132,14 +132,18 @@ html body #vt #vt-rows .vt-row small,html body #rp-mercado .mk-txt small,html bo
 }
 html body #vt #vt-rows .vt-locked small{color:#efb38f}
 html body #vt .vt-row>button,html body #rp-mercado .mk-row>button {min-width:105px}
+/* Anúncio de vários iguais: quantos e o preço do lote. */
+html body #rp-mercado .mk-row input.mk-quanto{width:72px;min-width:0}
 html body #vt .vt-row .rk-par{display:flex;gap:6px;min-width:0}
 html body #vt .vt-row .rk-par button{
  display:flex;align-items:center;justify-content:center;
- width:108px;min-height:40px;padding:3px 6px 5px;letter-spacing:0;font-size:21px
+ width:102px;min-height:40px;padding:3px 5px 5px;letter-spacing:0;font-size:20px
 }
 html body #vt .vt-row .rk-par .vt-qty{font:400 17px/1 var(--of-tipo);padding-right:6px;border-right:2px solid #14162142;margin:0 auto 0 1px}
 html body #vt .vt-row .rk-par .rk-moeda{margin:0 0 0 4px}
 html body #vt .vt-row .rk-par button:disabled .rk-moeda{filter:saturate(.15)}
+html body #vt #vt-rows :is(.rk-casa,.rk-arte){position:relative}
+html body #vt #vt-rows .vt-tem{position:absolute;right:1px;bottom:0;z-index:3;font:400 17px/1 var(--of-tipo);letter-spacing:0;color:#fff3d0;text-shadow:0 1px #07060a,1px 0 #07060a,-1px 0 #07060a,0 -1px #07060a}
 html body #vt #vt-rows .vt-catalogo{background:#212330;border-color:#0b1016}
 html body #vt #vt-rows .rp-item-icon{margin:6px;outline:2px solid #a97a40;outline-offset:4px;box-shadow:0 0 0 4px #110e17}
 html body #vt #vt-msg,html body #rp-mercado footer,html body #rp-mercado #mk-s{
@@ -169,13 +173,17 @@ html body #rp-mercado #mk-q{font:400 21px/1 var(--of-tipo);text-align:left}
  html body #vt header h2,html body #rp-mercado header h2{font-size:26px}
  html body #vt header small,html body #rp-mercado header small{font-size:14px;letter-spacing:.6px}
  html body #vt #vt-funds,html body #rp-mercado #mk-o{font-size:19px;padding:6px 4px;gap:0}
- html body #vt .vt-row .rk-par{flex-direction:column;gap:3px}
- html body #vt .vt-row .rk-par button{width:99px;min-height:35px;padding-inline:5px;font-size:19px}
+ /* Três quantidades: os preços ficam embaixo do texto, na largura toda. */
+ html body #vt #vt-rows .vt-row:has(.rk-par){display:grid;grid-template-columns:auto minmax(0,1fr)}
+ html body #vt .vt-row .rk-par{grid-column:1/-1;gap:5px}
+ html body #vt .vt-row .rk-par button{flex:1 1 0;width:auto;min-width:0;min-height:36px;padding-inline:5px;font-size:19px}
  html body #vt .vt-row>button,html body #rp-mercado .mk-row>button{min-width:78px;font-size:19px;padding-inline:6px}
  html body #rp-mercado nav button{font-size:18px;padding:5px 1px 7px}
  html body #rp-mercado #mk-l .mk-row:has(input){display:grid;grid-template-columns:auto minmax(0,1fr) auto}
  html body #rp-mercado .mk-row:has(input) .mk-txt{grid-column:2/-1}
  html body #rp-mercado .mk-row input{grid-column:2;width:100%;min-width:0}
+ html body #rp-mercado #mk-l .mk-row.mk-lote{grid-template-columns:auto 72px minmax(0,1fr) auto}
+ html body #rp-mercado .mk-lote input:not(.mk-quanto){grid-column:3}
  html body #vt[data-merchant^=w_] header{padding-left:0}
  #vt-scene{flex-basis:86px;height:78px;margin:-6px 0}
  #vt-scene i,#vt[data-merchant=w_enchanter] #vt-scene i{transform:scale(1);bottom:-14px}
@@ -192,9 +200,6 @@ html body #rp-mercado #mk-q{font:400 21px/1 var(--of-tipo);text-align:left}
  html body #rp-mercado header small{display:none}
 }
 @media(max-width:360px){
- html body #vt #vt-rows .vt-row:has(.rk-par){display:grid;grid-template-columns:42px 1fr}
- html body #vt .vt-row .rk-par{grid-column:1/-1;flex-direction:row;gap:6px}
- html body #vt .vt-row .rk-par button{width:100%;min-width:0}
  html body #vt #vt-rows .vt-row b,html body #rp-mercado .mk-txt b{font-size:18px}
 }
 @media(max-height:510px) {
@@ -367,7 +372,7 @@ html body #sl-room>footer{position:static;border-bottom:0;border-top:2px solid #
 html body .gd-win>header b{font:28px/1 Jersey,monospace;color:var(--of-ouro);text-shadow:0 2px #0b0913}
 html body :is(#sl-room,.gd-win) button{font:18px/1.1 Jersey,monospace;min-height:35px;padding:6px 10px 8px;white-space:normal}
 html body :is(#sl-room #sl-close,.gd-win [data-fechar]){min-width:36px;padding:0 0 4px;display:grid;place-items:center;font-size:24px}
-html body .gd-win .gd-mal{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;}
+html body :is(#sl-room,.gd-win) .gd-mal{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;}
 html body :is(#sl-room,.gd-win) :is(input,select){background:#101118;color:var(--of-papel);border:2px solid #786655;border-radius:0;box-shadow:inset 2px 2px #080910;font:17px/1.15 Jersey,monospace;max-width:100%}
 html body #sl-room article{grid-template-columns:230px minmax(0,1fr)}
 html body #sl-list{background:#10111a;border-right:2px solid #3f435b;padding:8px;gap:6px}
@@ -661,21 +666,28 @@ html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,#rp-es
  #kt-gear .rw-bar strong::after{transform:scaleX(-1)}
 }
 
-/* Botão IR PARA A CIDADE e MINHA CASA (game.js → irParaCidade, minhaCasa): no canto de cima, embaixo do nome do lugar, com as teclas do kit; escuro e com contagem enquanto o herói
-   foi atacado há menos de 20 s. No celular deitado fica entre o painel e os botões Alvo e PvP; em tela baixa, à esquerda deles. */
-html body #rp-casa{
+/* Botões IR PARA A CIDADE ou MINHA CASA e VOLTAR à última caçada (game.js → irParaCidade, minhaCasa, voltaCacar): no canto de cima, embaixo do
+   nome do lugar, com as teclas do kit; o primeiro escuro e com contagem enquanto o herói foi atacado há menos de 20 s. No celular deitado ficam
+   lado a lado entre o painel e os botões Alvo e PvP, ou um em cima do outro se a tela é pequena; em tela baixa, à esquerda deles. */
+html body #rp-idas{position:absolute;z-index:7;top:46px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+html body #rp-idas button{
  --moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;
- position:absolute;z-index:7;top:46px;right:14px;box-sizing:border-box;min-width:138px;min-height:36px;padding:4px 10px 6px;white-space:nowrap;cursor:pointer;
+ position:static;pointer-events:auto;box-sizing:border-box;min-width:138px;max-width:min(300px,76vw);min-height:36px;margin:0;padding:4px 10px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
  font:400 19px/1 var(--of-tipo);letter-spacing:.35px;border:2px solid transparent;border-radius:0;border-image:var(--moldura) 7 fill/14px stretch;
  background:none;color:var(--letra);
  text-shadow:0 2px var(--let-sombra),1px 0 var(--let-sombra),-1px 0 var(--let-sombra);image-rendering:pixelated
 }
-html body #rp-casa.espera{cursor:default}
-html body #rp-casa[hidden]{display:none}
-html body #rp-casa:not(.espera):hover{filter:brightness(1.08)}
-html body.rp-touch #rp-casa{top:calc(var(--rp-coins-fim,150px) + 8px);right:8px;font-size:17px;min-width:118px}
-@media(orientation:landscape){html body.rp-touch #rp-casa{top:138px}}
-@media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-casa{right:114px}}
+html body #rp-idas button.espera{cursor:default}
+html body #rp-idas button[hidden]{display:none}
+html body #rp-idas button:not(.espera):hover{filter:brightness(1.08)}
+html body.rp-touch #rp-idas{top:calc(var(--rp-coins-fim,150px) + 8px);right:8px}
+html body.rp-touch #rp-idas button{font-size:17px;min-width:118px}
+/* A linha do botão principal fica sempre na mesma altura; o que não cabe ao lado dele sobe para a linha de cima, longe do herói, que está no meio da tela. */
+@media(orientation:landscape){html body.rp-touch #rp-idas{top:auto;bottom:calc(100% - 174px);flex-flow:row-reverse wrap-reverse;align-items:center;max-width:330px}html body.rp-touch #rp-idas button:nth-child(2){max-width:200px}}
+@media(orientation:landscape) and (max-width:760px){html body.rp-touch #rp-idas{max-width:244px}html body.rp-touch #rp-idas button:first-child{min-width:118px;margin-left:68px}html body.rp-touch #rp-idas button:nth-child(2){max-width:104px}}
+@media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-idas{right:114px}}
+/* A menor de todas: a linha sobe para o canto, em cima de Alvo e PvP. No lugar de antes ela tapava o rosto da Cartógrafa e o de quem está na gaiola. */
+@media(orientation:landscape) and (max-width:700px) and (min-height:370px) and (max-height:384px){html body.rp-touch #rp-idas{right:8px;bottom:calc(100% - 158px)}}
 /* Ofícios da casa (oficios.js): janela da forja, das jóias e da Encantadora; brilho na tela depois de uma melhoria. */
 html body #kt-encanto.of-janela{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
 html body #kt-encanto.of-janela .of-lista{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
@@ -706,7 +718,7 @@ html body .of-caixa .of-ganho{color:#8ee04f}
 
 /* Cadeados e venda por quantidade (cadeados.js). Selo de cadeado, janela da barra e o botão de trancar. */
 /* Desenho em arte/ui/cadeado.py: 1 px do desenho = 1 px da tela (2 no botão do celular). */
-html body #kt .rw-cell .rw-cadeado,html body #kt .kt-slot .rw-cadeado{position:absolute;right:1px;top:1px;width:13px;height:16px;z-index:6;image-rendering:pixelated;pointer-events:none;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAQCAYAAADNo/U5AAAA3klEQVR4XmNkQAMiAjz/0cXefPjCiCyGwgFpePDsPVj+6OnrYPrIkaMM07tLMTSCAUjDl2+//+88eOk/iA3Dta3TwRibC+Ca0CVBfHRNTMhuhTmJEEDRhAucPX0SRYoRq1sJABaQ/OsHawipA4OPl5YwqPhtgGiCCRACL2/cBCsBawKZgAxApolx/WN49Y2J4c6mALAUTAMIYA0IkAYQgNHoAKumYyuCwOpANMgGmC1nLrzFbhNIAch5IACj0QHYT8juBYGjXZpwdTDTQeDkjU+IgECWQAYwReiArMgFAFj1bG43b+5MAAAAAElFTkSuQmCC) 0 0/13px 16px no-repeat}
+html body #kt .rw-cell .rw-cadeado,html body #kt .kt-slot .rw-cadeado,html body #kt-encanto.of-depot .rw-cadeado{position:absolute;right:1px;top:1px;width:13px;height:16px;z-index:6;image-rendering:pixelated;pointer-events:none;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAQCAYAAADNo/U5AAAA3klEQVR4XmNkQAMiAjz/0cXefPjCiCyGwgFpePDsPVj+6OnrYPrIkaMM07tLMTSCAUjDl2+//+88eOk/iA3Dta3TwRibC+Ca0CVBfHRNTMhuhTmJEEDRhAucPX0SRYoRq1sJABaQ/OsHawipA4OPl5YwqPhtgGiCCRACL2/cBCsBawKZgAxApolx/WN49Y2J4c6mALAUTAMIYA0IkAYQgNHoAKumYyuCwOpANMgGmC1nLrzFbhNIAch5IACj0QHYT8juBYGjXZpwdTDTQeDkjU+IgECWQAYwReiArMgFAFj1bG43b+5MAAAAAElFTkSuQmCC) 0 0/13px 16px no-repeat}
 html body .rk-cadeado-btn i{display:inline-block;flex:none;width:15px;height:16px;margin-right:6px;vertical-align:-2px;image-rendering:pixelated;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAAA5UlEQVR4XmNkwANEBHj+o0u/+fCFESYGZ6ADkMYHz96DhY+evg6mjxw5yjC9uxTFAKwav3z7/X/nwUv/QYbAcG3rdDDG5iI4AEmCNKMrAvGJ0gyzFdlZyK4AibNgOho3QA4sEGDE634cAGYI2ObXD9YQ5YCPl5YwqPhtgKuFOxskQQi8vHETRQlYM7pGkOliXP8YXn1jYrizKQCsAV0jCDBhsw2kEQRgNC6AVfOxFUFg9SAaZCPM1jMX3qKYg6EZpBAWKMiBgw2A/Yzun6NdmnC1yLadvPEJM8DQnQMD6IrRAUWJBADEpHlPlMZCiAAAAABJRU5ErkJggg==) 0 0/15px 16px no-repeat}
 html body .rk-cadeado-btn.rk-trancado i{width:13px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAQCAYAAADNo/U5AAAA3klEQVR4XmNkQAMiAjz/0cXefPjCiCyGwgFpePDsPVj+6OnrYPrIkaMM07tLMTSCAUjDl2+//+88eOk/iA3Dta3TwRibC+Ca0CVBfHRNTMhuhTmJEEDRhAucPX0SRYoRq1sJABaQ/OsHawipA4OPl5YwqPhtgGiCCRACL2/cBCsBawKZgAxApolx/WN49Y2J4c6mALAUTAMIYA0IkAYQgNHoAKumYyuCwOpANMgGmC1nLrzFbhNIAch5IACj0QHYT8juBYGjXZpwdTDTQeDkjU+IgECWQAYwReiArMgFAFj1bG43b+5MAAAAAElFTkSuQmCC) 0 0/13px 16px no-repeat}
 html body .rp-cadeado-win section{display:flex;flex-direction:column;gap:9px;padding:12px 14px}

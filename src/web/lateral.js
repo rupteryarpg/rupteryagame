@@ -31,11 +31,11 @@ const Lateral=(()=>{
   // A cidade, zona segura, onde todos se encontram: a praça (primeira faixa, onde se chega) e a rua do mercado, ligadas pelas pontas. A casa de
   // cada jogador é a última faixa, aberta pelo botão MINHA CASA ou pela porta no fim da praça: lá dentro ninguém vê ninguém.
   // As casas de chegada são as que o servidor aceita no andar 0 (world_command): mudar uma daqui pede mudar o servidor.
-  // Moradores com serviço ficam na linha do fundo da faixa `f`, cada um com a própria mesa (já vem na arte deles). `lugares`: portas que se tocam.
+  // Moradores com serviço ficam na linha do fundo da faixa `f`, cada um com a própria mesa (já vem na arte deles). O baú do depot fica dentro da casa. `lugares`: portas que se tocam.
   inicial:{passo:4,chegada:[32,24],lar:[32,11],faixas:[{y0:21,x0:0,x1:63,cena:'cidade1',nome:'Praça Central'},{y0:33,x0:0,x1:63,cena:'cidade2',nome:'Rua do Mercado'},
     {y0:9,x0:24,x1:39,cena:'casa',nome:'Minha casa',sons:[['fogo',408,260,.7],['fogo',-3,150,.45]]}],
    passagens:[{x:63,y0:21,para:[9,35]},{x:0,y0:33,para:[56,22]}],vagas:[],
-   moradores:[{id:'w_alchemist',x:15,f:0},{id:'w_enchanter',x:23,f:0},{id:'w_blacksmith',x:41,f:0},{id:'w_hunt',x:39,f:1,arte:'huge'}],
+   moradores:[{id:'w_alchemist',x:15,f:0},{id:'w_enchanter',x:23,f:0},{id:'w_blacksmith',x:41,f:0},{id:'w_quests',x:37,f:0,gente:'cartografa'},{id:'w_hunt',x:39,f:1,arte:'huge'},{id:'w_depot',x:28,f:2,bau:true}],
    lugares:[{id:'minha_casa',nome:'Minha casa',px:1968,f:0,larg:60},{id:'w_hunt',nome:'Portão das Caçadas',px:1740,f:1,larg:90,alto:52}]},
   // Hunts: dois ou três trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para a cidade é pelo botão
   // IR PARA A CIDADE. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
@@ -77,10 +77,10 @@ const Lateral=(()=>{
  // Moradores com serviço: cada um ganha o seu lugar, para o clique e para os testes.
  api.moradores=hosts=>{const Z=ZONAS.inicial
   for(const m of Z.moradores){const h=hosts.find(h=>h.id===m.id),y=Z.faixas[m.f].y0;if(h){h.x=m.x;h.y=y;h.building={id:'lt-'+m.id,x:m.x,y,w:0,h:0,lateral:true}}}}
- // Clique ou aproximação: devolve o morador ou a porta perto do ponto.
+ // Clique ou aproximação: devolve o morador (ou o baú do depot) mais perto, ou a porta perto do ponto.
  api.alvo=(o,z,hosts)=>{const Z=de(z);if(!Z?.moradores)return null
-  const f=api.faixa(z,o),n=Z.faixas.indexOf(f),yh=(z.base+f.y0)*T
-  for(const m of Z.moradores)if(m.f===n&&abs(o.x-m.x*T-16)<=46&&o.y>=yh-60&&o.y<=yh+34)return hosts.find(h=>h.id===m.id)
+  const f=api.faixa(z,o),n=Z.faixas.indexOf(f),yh=(z.base+f.y0)*T,longe=m=>abs(o.x-m.x*T-16)
+  const perto=o.y>=yh-60&&o.y<=yh+34&&Z.moradores.filter(m=>m.f===n&&longe(m)<=46).sort((a,b)=>longe(a)-longe(b))[0];if(perto)return hosts.find(h=>h.id===perto.id)
   for(const l of Z.lugares)if(l.f===n&&abs(o.x-origem(f)-l.px)<=l.larg/2&&o.y>=yh-96&&o.y<yh+6)return {id:l.id}
   return null}
  // Altura do que se vê, em pixels do jogo: mais perto que na visão de cima, para o herói não ficar pequeno.
@@ -94,17 +94,26 @@ const Lateral=(()=>{
   const m=lar(f)?(document.body.classList.contains('rp-touch')?180:70):130,a=x0-m,b=x1-vw+m
   const x=a>b?(x0+x1-vw)/2:max(a,min(b,foco.x-vw/2))
   return {x,y,horizonte:yh}}
+ // Baú do depot (arte/lateral/depot.py): seis quadros. A tampa sobe quando a janela dele abre e desce quando fecha; fechado, a fechadura brilha.
+ let bauImg=null,tampa=0,tampaEm=0
+ function bau(c,x,y,t){
+  const A=DEPOT_ARTE;if(!bauImg){bauImg=new Image();bauImg.src=A.src}if(!bauImg.naturalWidth)return
+  const alvo=window.RPDepot?.aberto()?4:0;if(tampa!==alvo&&abs(t-tampaEm)>.07){tampaEm=t;tampa+=alvo>tampa?1:-1}
+  const q=tampa===4?4+(floor(t*2.5)&1):tampa,X=x-A.w/2,Y=y-A.h+A.pe;c.drawImage(bauImg,q*A.w,0,A.w,A.h,X,Y,A.w,A.h)
+  const s=t%4.6;if(!tampa&&s<.36){const r=s<.12||s>.24?1:3;c.fillStyle='#fff6cc';c.fillRect(x-4-r,Y+37,2*r+1,1);c.fillRect(x-4,Y+37-r,1,2*r+1)}
+ }
  // Por cima da cena da cidade, na ordem: moradores com serviço, vapor do caldeirão da Encantadora e o nome de cada um e das portas.
  const VAPOR=[['v',[[3,9,34,5,'#a8e89a',4,9,2]]]]
  function servicos(c,z,f,cx,cy,vw,vh,t){
   const Z=de(z),n=Z.faixas.indexOf(f),M=Z.moradores.filter(m=>m.f===n&&abs(m.x*T-cx-vw/2)<vw/2+90),yh=(z.base+f.y0)*T
-  for(const m of M){const id=m.arte||m.id;if(!imgs[id]?.idle?.width){Sprites.load(id).catch(e=>console.warn(id,e));continue} // passa na frente do bestiário, que chega um por vez
+  for(const m of M){const id=m.arte||m.id;if(m.bau){bau(c,m.x*T+16,yh+22,t);continue}if(m.gente){LateralGente.pinta(c,m.gente,window.RPQuests?.falando()?'parado':'faz',m.x*T+16,yh+22,t);continue}if(!imgs[id]?.idle?.width){Sprites.load(id).catch(e=>console.warn(id,e));continue} // passa na frente do bestiário, que chega um por vez
    sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t);RPArte.morador?.(c,id,m.x*T+16,yh+22,t,m.x*.37,!!m.flip)
    if(id==='w_enchanter')LateralCenas.lista(c,{},VAPOR,m.x*T+16,yh,cx,cy,vw,vh,t)}
   // Nome sobre a cabeça ou a porta, como as placas das lojas.
   c.font='13px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410'
   const nome=(texto,x,y,cor)=>{c.strokeText(texto,x,y);c.fillStyle=cor;c.fillText(texto,x,y)}
   for(const m of M)if(MOB_TYPES[m.id]?.name)nome(MOB_TYPES[m.id].name,m.x*T+16,yh-42,'#f4db9d')
+  const q=M.find(m=>m.id==='w_quests');if(q)window.RPQuests?.sinal(c,q.x*T+16,yh-56,t)
   for(const l of Z.lugares)if(l.f===n)nome(l.nome,origem(f)+l.px,yh-(l.alto||70),'#bfe3ff')
  }
  // Faixa com `espelho` (andares pares da dungeon): o cenário é virado em torno do meio dela. `tinta` escurece o cenário, nunca os personagens.

@@ -26,7 +26,8 @@ const FERA={
  w_satyr3:{tiro:'tr-nota',carga:'luz',bate:'bt-luz',area:'cai-luz',boca:[10,25]},w_satyr_ventos:{tiro:'tr-vento',bate:'bt-vento',area:'salva',boca:[20,34]},
  w_drake:{...FOGO,boca:[15,28]},w_imp:{...FOGO,boca:[34,20]},fly:{...FOGO,boca:[8,16]},
  // chefes (medidas na arte de sprites-chefes.js)
- w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...SOMBRA,boca:[50,28]}
+ w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...SOMBRA,boca:[50,28]},
+ q_olho:{...OLHAR,raio:'ol-raio',carga:'gelo',bate:'bt-gelo',boca:[14,98],olho:[7,101]}
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
 const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...(TIPO[m.cfg.kind]||SOMBRA),boca:[12,24]}:{bate:'mb-talho'});
@@ -37,7 +38,7 @@ const TOM={'cai-fogo':'fire','cai-acido':'poison','cai-luz':'gold','cai-sombra':
 // Golpe forte no ponto marcado: o efeito começa antes para o pico cair junto com o dano.
 const queda=(nome,a,s,bate,se,o={})=>toca(nome,a.x,a.y+4,{bate,flip:s<0,se,...o});
 // Feixe do olho até o alvo (pixelfx/src/fx/rupterya/olhar.js): boca, meio de 48 px que se repete e a bola da ponta em cima do alvo.
-const feixe=(...a)=>raioDe('mb-raio',...a);
+const nomeRaio=f=>f.raio===true?'mb-raio':f.raio; // o chefe com olho de outra cor tem o raio na cor da íris dele
 function raioDe(nome,c,now,ini,a,b,perto){
  const F=Folhas.de(nome),A=EFEITOS[nome.split('%')[0]];if(!F?.im)return;const r=F.f[A.em[Math.floor((now-ini)*50)%A.n]];if(!r)return;
  const D=Math.hypot(b.x-a.x,b.y-a.y)*(perto?1:Math.min(1,.3+(now-ini)/.09)),[sx,sy,w,h,ox,oy]=r;
@@ -50,7 +51,7 @@ function raioDe(nome,c,now,ini,a,b,perto){
 const boca=(m,f,s)=>({x:m.x+s*(f.boca?.[0]||12),y:m.y-(f.boca?.[1]||22)});
 const marca=(nome,x,y,s,o)=>toca(nome,x,y,{flip:s<0,...o});
 const mob={
- usa(m){const f=fera(m);return [f.tiro,f.raio&&'mb-raio',f.carga&&'ca-'+f.carga,f.bate,f.perto,f.area!=='salva'&&f.area,f.peso&&'mb-poeira',...(m.cfg.boss?CHEFES[chefe(m)]?.usa||[]:[])].filter(Boolean)},
+ usa(m){const f=fera(m);return [f.tiro,f.raio&&nomeRaio(f),f.carga&&'ca-'+f.carga,f.bate,f.perto,f.area!=='salva'&&f.area,f.peso&&'mb-poeira',...(m.cfg.boss?CHEFES[chefe(m)]?.usa||[]:[])].filter(Boolean)},
  // b: o golpe em curso (arts.js). vento: segundos até sair. voo: segundos no ar; 0 no golpe de perto.
  comeca(m,b,vento,voo){
   const f=fera(m),de=worldTime,s=lado(m),q=b.quem||p,lq=lugarDe(q),fim=de+vento+voo,firme=()=>!m.dead&&!(m.stun>worldTime),vivo=()=>firme()&&m.bite===b,ate=()=>firme()&&(m.bite===b||worldTime>=fim-.03);
@@ -66,9 +67,9 @@ const mob={
   const mira=()=>b.big?b.at:b.longe?alvoDe(b.at):alvoDe(q),lados=b.big?[-1,0,1]:[0];
   for(const j of lados){
    let a=null;
-   emit(f.tiro||'mb-raio',m.x,m.y,{delay:sai-de,life:t+(f.raio?.09:0),se:f.raio?ate:vivo,desenha(c,e,now){
+   emit(f.tiro||nomeRaio(f),m.x,m.y,{delay:sai-de,life:t+(f.raio?.09:0),se:f.raio?ate:vivo,desenha(c,e,now){
     a??=boca(m,f,s);const k=mira(),d=unitario(a,k),z={x:k.x+d.y*j*18,y:(b.big?k.y-10:k.y)-d.x*j*18};
-    if(f.raio)return feixe(c,now,e.start,boca(m,f,s),z,b.melee);
+    if(f.raio)return raioDe(nomeRaio(f),c,now,e.start,boca(m,f,s),z,b.melee);
     const u=Math.min(1,(now-e.start)/t),A=EFEITOS[f.tiro];
     // Nada aparece atrás da boca: o rastro não cobre quem atirou.
     c.beginPath();c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(z.y-a.y,z.x-a.x));c.rect(0,-90,900,180);c.restore();c.clip();

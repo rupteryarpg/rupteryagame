@@ -149,7 +149,9 @@ async function inspecionar(v,acoesParty=[]){
   s.append(el('h3','Equipamento'));
   // O mesmo boneco do inventário, com nível e poder (Armory.boneco). Passe o mouse para ver a peça e as jóias.
   const g=Armory.boneco(j.equipamento||{},{marcas:j.marcas||{},joias:j.joias||{},nivel:j.nivel,poder});
-  s.append(g,el('h3','Pet'),el('p','Sem pet · os pets chegam em breve.'));
+  const pet=window.RPPets?.LISTA[j.pet],lp=el('div',null,'gd-linha');
+  if(pet){const t=el('span');t.append(el('b',pet.nome),el('small',' · '+pet.passiva));lp.append(Armory.icon(Armory.book.get('pet-'+j.pet)),t)}
+  s.append(g,el('h3','Pet'),pet?lp:el('p','Sem pet.'));
   const graus=Object.entries(j.graus||{}).filter(([,n])=>n>1);
   if(graus.length)s.append(el('p','Habilidades: '+graus.map(([k,n])=>k.toUpperCase()+' grau '+n).join(' · ')));
  }

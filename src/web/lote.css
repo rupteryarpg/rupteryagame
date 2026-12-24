@@ -1,0 +1,20 @@
+/* Vender em lote (lote.js). Mesma moldura e mesmas casas do depot (depot.css); aqui fica só o que é desta janela. */
+html body #kt-encanto.of-lote{width:560px;max-width:98vw;max-height:96vh;overflow:hidden;padding-bottom:10px}
+html body #kt-encanto.of-lote .al-grade button.of-peca .kt-art{width:100%;height:100%;max-width:none;border-color:color-mix(in srgb,var(--rc) 70%,#20222f)}
+html body #kt-encanto.of-lote .of-st{margin:3px 0 0;color:var(--of-ouro)}
+html body #kt-encanto.of-lote>header{padding:6px 10px}
+html body #kt-encanto.of-lote .dp-lado{margin-top:10px}
+html body #kt-encanto .lt-faixas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 4px 9px 0}
+html body #kt-encanto .lt-faixas button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:36px;padding:0 6px 3px;font:400 20px/1 var(--of-tipo);color:var(--rc)}
+html body #kt-encanto .lt-faixas button small{font:400 17px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .lt-faixas button[aria-pressed=false]{opacity:.58}
+html body #kt-encanto.of-lote .dp-lado .al-grade{height:216px}
+html body #kt-encanto.of-lote .al-grade button.of-peca{position:relative;opacity:.5}
+html body #kt-encanto.of-lote .al-grade button.of-peca.lt-vai{opacity:1;box-shadow:0 0 0 2px var(--of-ouro)}
+html body #kt-encanto.of-lote .al-grade button.of-peca[aria-pressed=false]{box-shadow:none}
+html body #kt-encanto .lt-melhor{position:absolute;right:2px;top:1px;z-index:3;font:400 15px/1 var(--of-tipo);font-style:normal;color:#7dff9a;text-shadow:0 1px #07060a,1px 0 #07060a,-1px 0 #07060a}
+html body #kt-encanto .lt-nada{grid-column:1/-1;margin:26px auto;text-align:center;font:400 19px/1.2 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .lt-fim{display:flex;justify-content:center;margin-top:6px}
+html body #kt-encanto .lt-fim .lt-vende{min-width:min(330px,100%);min-height:42px;padding:0 18px 3px;font:400 23px/1 var(--of-tipo)}
+@media(max-height:560px){html body #kt-encanto.of-lote{max-height:98dvh;padding-bottom:4px} html body #kt-encanto.of-lote>header{min-height:0;padding:2px 8px} html body #kt-encanto.of-lote .dp-lado .al-grade{height:auto;max-height:calc(98dvh - 226px);min-height:60px} html body #kt-encanto.of-lote .dp-nota{display:block;font-size:15px} html body #kt-encanto .lt-faixas{margin-bottom:5px} html body #kt-encanto .lt-faixas button{min-height:30px} html body #kt-encanto .lt-fim{margin-top:2px} html body #kt-encanto .lt-fim .lt-vende{min-height:36px}}
+@media(max-width:699px){html body #kt-encanto.of-lote{width:100vw;max-width:100vw;max-height:100dvh;padding:0 4px 8px} html body #kt-encanto.of-lote .dp-lado .al-grade{height:auto;max-height:46dvh;min-height:160px;justify-content:start}}

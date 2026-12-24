@@ -49,7 +49,24 @@ const LateralGente=(()=>{
   const h=agora();if(!(g.para>h||g.fala&&(h+g.n*3)%g.fala<2.2))return
   const B=K.balao,b=folha('balao',B.src);if(b)c.drawImage(b,B.nomes.indexOf(g.balao)*B.w,0,B.w,B.h,x-9,round(y+a.dy*E-19+Math.sin(t*3)),18,19)
  }
+ // [selo gente-das-quests]
+ // Uma pessoa parada num lugar, fora da ronda: a Cartógrafa e quem se resgata nas rupturas (quests.js).
+ // `andou`: px do mundo já percorridos por quem corre; o quadro segue o chão, como na ronda.
+ // As folhas da pessoa vêm todas na primeira vez: carregada só na hora, ela sumia por um instante ao trocar de movimento.
+ const prontas=new Set()
+ function pinta(c,id,anim,x,y,t,{vira,sombra=true,andou,ciclo}={}){
+  if(!prontas.has(id)){prontas.add(id);for(const k in K.gente[id])folha(id+k,K.gente[id][k].src)}
+  const a=K.gente[id][anim],im=folha(id+anim,a.src);if(!im)return;const L=a.q.length,i=a.q[floor(andou==null?t*PARADO:andou/ciclo*L)%L];x=round(x);y=round(y)
+  c.save();c.imageSmoothingEnabled=false;if(sombra)ellipse(c,x+(vira?-a.s[1]:a.s[1]),y,a.s[0],a.s[0]<12?4:5,'#242b2266')
+  c.translate(x,y);if(vira)c.scale(-1,1);c.drawImage(im,i*a.w,0,a.w,a.h,round(a.dx*E),round(a.dy*E),round(a.w*E),round(a.h*E));c.restore()
+ }
+ // Retrato numa moldura de janela: 1 px do desenho = 2 px da tela, em qualquer tamanho de moldura. A maior mostra a pessoa inteira; as menores, do peito para cima.
+ function retrato(c,id,t){
+  const a=K.gente[id].parado,im=folha(id+'parado',a.src),n=round(c.clientWidth/2);if(!im||!n)return;if(c.width!==n)c.width=c.height=n;
+  const g=c.getContext('2d');g.clearRect(0,0,n,n);g.drawImage(im,a.q[floor(t*PARADO)%a.q.length]*a.w,0,a.w,a.h,round(n/2)-18,n>=a.h?n-a.h:n<24?-1:2,a.w,a.h)
+ }
+ // [/selo gente-das-quests]
  // Toque: só quando não há serviço no mesmo ponto (game.js → approach pergunta primeiro aos moradores com loja).
  function toca(o){const g=GENTE.find(g=>g.wx!=null&&abs(o.x-g.wx)<=13&&o.y<=g.wy+4&&o.y>=g.wy-44&&hypot(p.x-g.wx,p.y-g.wy)<420&&Lateral.faixa(Frontier.huntAt(p),p)===Lateral.zonas.inicial.faixas[g.f]);if(!g)return false;for(const q of GENTE)if(q===g||q.junto&&q.junto===g.junto){if(!(q.para>0))q.desde=agora();q.para=agora()+3}return true}
- return {GENTE,lista,desenha,toca}
+ return {GENTE,lista,desenha,toca,pinta,retrato}
 })();
