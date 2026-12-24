@@ -53,6 +53,14 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] `mexe` de 12% a 66% da peça por quadro; `parados` 0 ou 1; `pe` no lugar.
 - [ ] Cenário inteiro: perto de 9% da tela mudando por quadro (`ferramentas/movimento.py`).
 
+### Morador e personagem: parecido com o que está no ar (24/12/2026)
+`python3 -I ferramentas/parecido.py gente <pasta>` e `parecido.py mapa <pasta>` comparam a peça com 22 personagens e 44 trechos de mapa medidos pixel por pixel; os números ficam em [regua-parecido.json](regua-parecido.json) e a faixa vai do 5º ao 95º percentil, com 10% de folga.
+- [ ] `parecido.py prova` reprova os dois exemplos de `referencias/reprovados/`. Se não reprovar, a régua quebrou.
+- [ ] Cabeça até 39% da altura e até 36% de largura; pés afastados; tronco virado; olho de herói, nunca dois pontinhos.
+- [ ] Corpo novo sai das peças de `arte/gente/vulto.py` (perna, braço, mão, olho, nuca) e entra em `arte/gente/povo.py`; as marcas da cabeça vão em `arte/gente/marcas.json`.
+- [ ] `parecido.py tiras <pasta>` dá zero: nenhuma peça solta no meio do laço e nenhum pé que some.
+- [ ] O agente [revisor-do-padrao](../.claude/agents/revisor-do-padrao.md) olhou e respondeu `parecido`. Número dentro da faixa não basta.
+
 ### Efeito (magia, golpe, projétil, chefe)
 Quem faz é o agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md). A base de todos é a pixelfx, em `src/web/arte/pixelfx/`.
 - [ ] Existe na biblioteca? Então é o dela, com cor, tamanho e ritmo nossos ([efeitos-lista.mjs](../src/web/arte/efeitos-lista.mjs)). Não existe? Criado em `rupterya/`, no mesmo contrato.

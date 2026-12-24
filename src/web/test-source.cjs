@@ -22,7 +22,7 @@ for (const [andar, m] of mundo.entries()) {
   const lugar = { key: m.key, base: andar * 64 }
   for (const f of z.faixas) for (let y = f.y0; y < f.y0 + linhas; y++) for (let x = f.x0; x <= f.x1; x++) {
     const [a, b] = noNavegador.Lateral.noQuadro(lugar, { x: x * 32 + 16, y: (lugar.base + y) * 32 + 16, gy: lugar.base + y })
-    assert.equal(noNavegador.Lateral.doQuadro(lugar, a, b).join(), [x, lugar.base + y].join(), 'Toque no mapa cai em outra casa: ' + m.key)
+    assert.equal(noNavegador.Lateral.doQuadro(lugar, a, b, { x: x * 32 + 16, y: (lugar.base + y) * 32 + 16, gy: lugar.base + y }).join(), [x, lugar.base + y].join(), 'Toque no mapa cai em outra casa: ' + m.key)
   }
   const livre = (x, y) => chao[y * 64 + x] === '0'
   assert(livre(...z.chegada), m.key + ': chegada na parede')
@@ -31,6 +31,14 @@ for (const [andar, m] of mundo.entries()) {
     assert(livre(v.x, v.y) && v.k.startsWith('rpg_') && v.seconds > 0, m.key + ' ' + JSON.stringify(v))
     assert(!ids.has(z.vaga0 + n), 'Índice de vaga repetido ' + (z.vaga0 + n)); ids.add(z.vaga0 + n)
   }
+}
+// A cidade: a chegada, a casa e as passagens têm de ser casas que o servidor aceita no andar 0 (world_command), ou o herói é puxado de volta.
+{
+  const z = zonas.inicial, aceitas = new Set(['32,24', '32,11', '9,35', '56,22', '8,11', '56,11', '8,22'])
+  for (const q of [z.chegada, z.lar, ...z.passagens.map(q => q.para)]) assert(aceitas.has(q.join()), 'O servidor não aceita chegar em ' + q)
+  assert.equal(z.faixas.filter(f => f.cena === 'casa').length, 1)
+  for (const m of [...z.moradores, ...z.lugares]) assert(z.faixas[m.f], 'Morador fora da cidade: ' + m.id)
+  const y = z.faixas.map(f => f.y0).sort((a, b) => a - b); assert(y.every((v, i) => !i || v - y[i - 1] >= 12), 'Trechos da cidade perto demais')
 }
 for (const k of ['boss_room', 'gvg_arena']) { const [x, y] = zonas[k].chegada; assert.equal(solido(k)[y * 64 + x], '0', k) }
 const html = read('dist-teste/completo.html')

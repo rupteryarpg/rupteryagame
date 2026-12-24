@@ -661,7 +661,7 @@ html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,#rp-es
  #kt-gear .rw-bar strong::after{transform:scaleX(-1)}
 }
 
-/* Botão IR PARA CASA (game.js → irParaCasa): no canto de cima, embaixo do nome do lugar, com as teclas do kit; escuro e com contagem enquanto o herói
+/* Botão IR PARA A CIDADE e MINHA CASA (game.js → irParaCidade, minhaCasa): no canto de cima, embaixo do nome do lugar, com as teclas do kit; escuro e com contagem enquanto o herói
    foi atacado há menos de 20 s. No celular deitado fica entre o painel e os botões Alvo e PvP; em tela baixa, à esquerda deles. */
 html body #rp-casa{
  --moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;

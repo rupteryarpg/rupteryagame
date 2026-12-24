@@ -9,7 +9,7 @@ const server=http.createServer((q,r)=>{
 })
 ;(async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH})
- const p=await b.newPage({viewport:{width:1366,height:768}, reducedMotion:'no-preference'})
+ const p=await b.newPage({locale:'pt-BR',viewport:{width:1366,height:768}, reducedMotion:'no-preference'})
  p.setDefaultTimeout(6000)
  const errors=[],sequence=[]
  p.on('pageerror',e=>{console.log('PAGE',e.message.slice(0,200),e.stack.slice(0,340));errors.push(e.message)})
@@ -65,7 +65,7 @@ const server=http.createServer((q,r)=>{
  try{
  // Antes do primeiro script, tanto a raiz como o endereço direto devem exibir o login.
  for(const [width,height,hash] of [[390,844,''],[1366,768,'#login']]){
-  const cold=await b.newPage({viewport:{width,height},javaScriptEnabled:false})
+  const cold=await b.newPage({locale:'pt-BR',viewport:{width,height},javaScriptEnabled:false})
   try{
    await cold.goto(url+hash,{waitUntil:'domcontentloaded'})
    assert(await cold.isVisible('#gate-access[open] #rp-login'))

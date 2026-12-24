@@ -58,7 +58,7 @@ Object.assign(data.mobs,{
  function message(msg){if(hint){hint.textContent=msg;hint.hidden=false;}if(p&&!p.dead)notify(msg);}
  function icon(item){if(item.kit)return Armory.icon(item);const el=document.createElement("i");el.className="rp-item-icon";el.setAttribute("aria-hidden","true");el.style.backgroundPosition=(item.index%8/7*100)+"% "+(Math.floor(item.index/8)/3*100)+"%";return el;}
  const keys={atk:"Dano",def:"Defesa física",mdef:"Defesa mágica",hp:"Vida",mp:"Mana",haste:"Vel. ataque",move:"Vel. movimento",capacity:"Espaços",cura:"Cura"};
- function itemDescription(item){let a=[item.name,"Nv. "+item.level+" · "+label[item.slot]+" · "+item.rarity];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}if(item.allowed)a.push("Classe: "+item.allowed.map(id=>classes.find(c=>c.id===id)?.name||id).join(", "));if(item.joia)a.push(RPJoias.descricao(item));const jo=RPJoias.texto(item);if(jo)a.push("Jóias "+jo);return a.join(" · ");}
+ function itemDescription(item){let a=[item.name,["Nv. "+item.level,label[item.slot],item.rarity].filter(Boolean).join(" · ")];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}const cs=label[item.slot]&&item.allowed?classes.filter(c=>item.allowed.includes(c.id)):[];if(cs.length&&cs.length<classes.length)a.push("Classe: "+cs.map(c=>c.name).join(", "));if(item.joia)a.push(RPJoias.descricao(item));const jo=RPJoias.texto(item);if(jo)a.push("Jóias "+jo);return a.join(" · ");}
  let encantos={};setInterval(()=>{if(Object.keys(encantos).length)recalc()},60000);
  // A simulação usa as mesmas regras sem vestir itens, curar ou gastar recursos.
  function calcular(base,nivel,pecas,simular){
@@ -188,7 +188,7 @@ Object.assign(data.mobs,{
    if(op!=='use'&&!Armory.dev&&!canChange())return 'Aguarde 2,5 s fora de combate.';
    const current=state();
    if(op==='upgrade'){
-     if(!Frontier.town(p))return 'Volte para casa para usar a forja.';
+     if(!Frontier.town(p))return 'Volte para a cidade para usar a forja.';
      const out=Armory.upgrade(current,key,p.gold);
      if(out.error)return out.error;
      p.gold-=out.cost;restore(out);window.rpSaveTown?.();updateUI();return out.message
@@ -212,7 +212,7 @@ Object.assign(data.mobs,{
    }
    if(op==='buy'){
     const i=Armory.book.get(key);
-    if(!Frontier.town(p)||!i?.kit||(!i.slot&&i.id!=='ferro-ritual'&&i.group!=='Consumíveis')||i.baseId||i.source||i.premium||!i.price)return 'Compre equipamentos em casa.';
+    if(!Frontier.town(p)||!i?.kit||(!i.slot&&i.id!=='ferro-ritual'&&i.group!=='Consumíveis')||i.baseId||i.source||i.premium||!i.price)return 'Compre equipamentos na cidade.';
     if(p.gold<i.price)return 'Ouro insuficiente.';
     if(Armory.used(bag)>=s.capacity)return 'Mochila cheia.';
     p.gold-=i.price;bag.push(i);drawBag();updateUI();window.rpSaveTown?.();return i.name+' na mochila.'
@@ -280,7 +280,7 @@ Object.assign(data.mobs,{
      if(!i)return;
      if(Armory.full(bag,i.id,s.capacity)){
        if(!i.source||Armory.full(bag,i.id,s.capacity+3)){log("Mochila cheia · "+i.name,"bad");return}
-       log("Reserva de chefe · venda itens em casa.","good")
+       log("Reserva de chefe · venda itens na cidade.","good")
      }
      bag.push(i);drawBag();log("Loot · "+i.name,"good");Brilho.show(i);
      if(i.source&&i.rank<3)float(m.x,m.y-72,i.name,'#ffe077')

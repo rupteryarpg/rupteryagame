@@ -90,7 +90,9 @@ function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id(
  $id('rp-score').textContent='Vida PvP '+(self?.hp??100)+'% · K/D '+(self?.kills??0)+'/'+(self?.deaths??0);
 const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values()){const b=document.createElement('button');b.textContent=v.nick+' · Nv. '+v.level+' · '+(v.pvp?'PvP':'PvE')+' · '+v.hp+'%';b.className=v.id===chosen?'active':'';b.onclick=()=>{chosen=v.id;display()};list.append(b)}if(!peers.size)list.textContent='Nenhum jogador próximo.';$id('rp-hit').disabled=!canHit(chosen);refreshPartyControls();}
 let imuneVista=0; // cada imunidade que o servidor dá vale uma vez aqui: quem bateu não volta a ficar imune por uma resposta atrasada
-function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
+// Na cidade só aparece quem está na mesma rua. Em casa, ninguém: cada um entra na sua, que fica no mesmo lugar do mapa.
+const escondido=v=>!!p&&Frontier.town(p)&&(Lateral.emCasa(Frontier.huntAt(p),p)||!mesmoTrecho({x:v.x,y:v.y},p));
+function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gestos=[];
 // Golpes à espera de ir para o servidor. Cada um fica até o servidor confirmar que recebeu (e mais .3 s, para quem
@@ -339,10 +341,10 @@ $id('rp-logout').onclick=()=>signOut();
 // Resetar personagem: pede a palavra RESETAR, o servidor zera o herói ativo e a página recarrega com ele no nível 1.
 $id('rp-reset').onclick=async()=>{
  if(!online||!p){notify('Entre no mundo para resetar o personagem.');return}
- if(!Frontier.town(p)){notify('Volte para casa para resetar o personagem.');return}
+ if(!Frontier.town(p)){notify('Volte para a cidade para resetar o personagem.');return}
  const r=prompt('Resetar '+p.c.name+'?\n\nEle volta ao nível 1, sem ouro, sem equipamento e com a mochila vazia. Não dá para desfazer.\n\nDigite RESETAR para confirmar.');
  if(r==null)return;if(r.trim().toUpperCase()!=='RESETAR'){notify('Reset cancelado.');return}
- try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte para casa para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
+ try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte para a cidade para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
 };
 // Lobby: "Excluir personagem" volta o herói ao começo (nível 1, kit inicial, sem ouro, abates, itens nem Poeira). Nome e skin ficam.
 // Quem zera é o servidor (op excluir). Se for o herói em uso, entra de novo com a ficha nova.
@@ -384,7 +386,7 @@ function updateMode(){
  const guard=$id('rp-protect');guard.disabled=!on||Salas.active();guard.checked=on&&!!p.guardHunt
  const z=Frontier.huntAt(p)
  $id('rp-odds').textContent=Salas.active()?'Sala protegida':p.level<50?'PvP disponível no nível 50.':
-   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Vale ao sair de casa. '):'PvE · ')+
+   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Vale ao sair da cidade. '):'PvE · ')+
    (z?.id&&!z.room?HuntRules.description(z,on):'PvP nas hunts concede +20% ouro, XP e drops ×1,5 e mais Ecos.')
 }
 async function command(op,payload){
@@ -407,7 +409,7 @@ async function command(op,payload){
    }
    return true
  }catch(e){
-   const tr={safe_zone:'Em casa ninguém é atacado',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar'}
+   const tr={safe_zone:'Na cidade ninguém é atacado',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar'}
    if(!payload.counter){msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}
    return false
  }finally{busy=false}
@@ -527,7 +529,7 @@ async function partyRequest(op,payload={}){
 }
 // Convite de party na tela: cartão no topo, com Aceitar/Recusar e o tempo que resta, e avisos curtos do que mudou no grupo.
 const partyPop=document.createElement('section');partyPop.id='rp-party-pop';partyPop.hidden=true;partyPop.setAttribute('role','alertdialog');partyPop.setAttribute('aria-live','assertive');
-partyPop.innerHTML='<small>Convite de party</small><b id="rp-pop-nick"></b><span id="rp-pop-text">chamou você para o grupo</span><i id="rp-pop-bar"><em></em></i><div><button type="button" class="ok" data-op="accept">Aceitar</button><button type="button" data-op="decline">Recusar</button></div>';
+partyPop.innerHTML='<small>Convite de party</small><b id="rp-pop-nick" translate="no"></b><span id="rp-pop-text">chamou você para o grupo</span><i id="rp-pop-bar"><em></em></i><div><button type="button" class="ok" data-op="accept">Aceitar</button><button type="button" data-op="decline">Recusar</button></div>';
 document.body.append(partyPop);
 const partyToastBox=document.createElement('div');partyToastBox.id='rp-party-toast';partyToastBox.setAttribute('aria-live','polite');document.body.append(partyToastBox);
 let popTimer=0,popKey='',seenOut=new Set(),seenMembers=null,seenParty=false;
@@ -614,7 +616,7 @@ const oldRender=render;render=function(){
  for(const v of peers.values()){
   if(!inView(v.rx-48,v.ry-80,96,100))continue;
   const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),sobe=barraHeroi(v.class_id,v.outfit)-47,gvg=window.RPGvg?.active()&&v.lado,color=gvg?(v.lado===RPGvg.lado()?PARTY_NAME:'#ff8a7a'):ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
-  ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick,x,y-51-sobe);ctx.fillStyle=color;ctx.fillText(v.nick,x,y-51-sobe);
+  ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.cru=true;ctx.strokeText(v.nick,x,y-51-sobe);ctx.fillStyle=color;ctx.fillText(v.nick,x,y-51-sobe);ctx.cru=false;
   window.rpTagGuilda?.(ctx,v.guilda,v.cargo,x,y-62-sobe);ctx.font='12px Jersey,monospace';
   ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47-sobe,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46-sobe,34*Math.max(0,Math.min(100,vida))/100,3);
  }

@@ -48,7 +48,7 @@ function retrato(id,canvas){
 }
 const tem=m=>Number.isFinite(m.x)&&Number.isFinite(m.y);
 const area=m=>{if(!tem(m))return undefined;try{return Frontier.huntAt({x:m.x,y:m.y,gy:Math.floor(m.y/32)})}catch{return null}};
-const lugar=m=>{if(!tem(m))return 'longe';const z=area(m);return z?.id?z.floor+' · '+z.name:z?'Casa':'?'};
+const lugar=m=>{if(!tem(m))return 'longe';const z=area(m);return z?.id?z.floor+' · '+z.name:z?Lateral.nome(z,m):'?'};
 const sqm=m=>{if(!tem(m))return 0;try{return Math.max(Math.abs(Math.floor(m.x/32)-p.gx),Math.abs(Math.floor(m.y/32)-p.gy))}catch{return 0}};
 
 const painel=document.createElement('section');painel.id='rp-grupo';painel.hidden=true;painel.setAttribute('aria-label','Party');
@@ -72,7 +72,7 @@ function pintarPainel(){
   const longe=!m.perto,dist=sqm(m);
   el.classList.toggle('off',!m.online);el.classList.toggle('longe',m.online&&longe);
   el.title=m.nick+' · '+(NOME[m.class_id]||m.class_id)+' · Nv. '+m.level+(m.leader?' · líder':'')+(m.online?' · '+lugar(m):' · offline');
-  el.querySelector('b').innerHTML='';const nome=document.createElement('span');nome.textContent=m.nick;const nv=document.createElement('small');nv.textContent='Nv. '+m.level;el.querySelector('b').append(nome,nv);
+  el.querySelector('b').innerHTML='';const nome=document.createElement('span');nome.translate=false;nome.textContent=m.nick;const nv=document.createElement('small');nv.textContent='Nv. '+m.level;el.querySelector('b').append(nome,nv);
   el.querySelector('.v em').style.setProperty('--v',(m.vida??100)+'%');el.querySelector('.m em').style.setProperty('--v',(m.mana??100)+'%');
   el.querySelector('s').textContent=!m.online?'off':area(m)!==area(p)?lugar(m).split(' · ').pop():longe||dist>9?dist+' sqm':'';
   let coroa=el.querySelector('.lider');if(m.leader&&!coroa){coroa=document.createElement('span');coroa.className='lider';coroa.textContent='★';coroa.title='Líder';el.append(coroa)}else if(!m.leader&&coroa)coroa.remove();
@@ -90,7 +90,7 @@ function pintarMapa(){
  fora.replaceChildren();const fica=new Set();let z0=null;try{z0=Frontier.huntAt(p)}catch{}
  for(const m of lista){
   const z=area(m);
-  if(!tem(m)||!z0||z!==z0){const t=document.createElement('span');t.textContent=(m.leader?'★ ':'')+m.nick+' · '+(m.online?lugar(m):'offline');fora.append(t);continue}
+  if(!tem(m)||!z0||z!==z0||Lateral.emCasa(z,m)!==Lateral.emCasa(z,p)){const t=document.createElement('span');t.textContent=(m.leader?'★ ':'')+m.nick+' · '+(m.online?lugar(m):'offline');fora.append(t);continue}
   fica.add(m.id);let k=marcas.get(m.id);
   if(!k){const el=document.createElement('div');el.className='rp-amigo';el.innerHTML='<canvas width="26" height="26"></canvas><span></span>';view.append(el);k={el,id:''};marcas.set(m.id,k)}
   if(k.id!==m.class_id){k.id=m.class_id;retrato(m.class_id,k.el.querySelector('canvas'));k.el.style.setProperty('--c',COR[m.class_id]||'#c3a16d')}
