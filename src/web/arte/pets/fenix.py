@@ -8,12 +8,12 @@ MAO  =[122,142,172,204,236,252,238,186]
 ABRE =[.75,.95,1.15,1.1,.8,.5,.45,.6]
 COMP =[1,1.02,1.05,1.05,.98,.86,.8,.92]
 SOBE =[-1.6,-2,-1,1.4,2.4,2.4,1.4,0]   # corpo sobe quando a asa empurra o ar
-def asa(T,s,b,m,ab,cp,longe):
+def asa(T,s,b,m,ab,cp,longe,cor=('vrOoo','rOAYy','O'),tam=1):
     """s ombro. Penas do braço (4) e da mão (4), da de dentro para a de fora; a cobertura escura vai por cima."""
     esp=lambda a:180-a+14 if longe else a
-    k=(.84 if longe else .97)*cp; sinal=-1 if longe else 1
+    k=(.84 if longe else .97)*cp*tam; sinal=-1 if longe else 1
     pulso=anda(s,esp(b),5.6*k); ponta=anda(pulso,esp(m),4*k)
-    tons='vrOoo' if longe else 'rOAYy'
+    tons=cor[0] if longe else cor[1]
     ent=lambda u,v,q:(u[0]+(v[0]-u[0])*q,u[1]+(v[1]-u[1])*q)
     P=[(ent(s,pulso,q),b+(m-b)*.5*q+(80-26*q)*ab,(8.4+2.2*q)) for q in (.05,.35,.65,.95)]
     P+=[(ent(pulso,ponta,q),m+(50-52*q)*ab,(10.4-.5*i)) for i,q in enumerate((.1,.45,.75,1))]
@@ -23,7 +23,7 @@ def asa(T,s,b,m,ab,cp,longe):
         T.traco([r,meio,fim],[3,3.4,2.8,1.1],lambda f,q:tons[1] if f<.42 else tons[2] if f<.68 else tons[3] if f<.92 else tons[4])
         if i%2==0: T.traco([anda(r,a,l*.35),meio,anda(fim,a,-1.4)],[.9,.9],lambda f,q:tons[0] if f<.35 else tons[1] if f<.75 else tons[2])
     T.traco([s,pulso,ponta],[2.8,2.6,1.6],lambda f,q:tons[0] if q*sinal<.25 else tons[1])
-    if not longe: T.traco([anda(s,esp(b)-90,1.1),anda(pulso,esp(b)-90,1.1),anda(ponta,esp(m)-90,.7)],[1,1],lambda f,q:'O' if f<.8 else 'o')
+    if not longe: T.traco([anda(s,esp(b)-90,1.1),anda(pulso,esp(b)-90,1.1),anda(ponta,esp(m)-90,.7)],[1,1],lambda f,q:cor[2])
 CABECA=dict(normal=[
  "yy.........",
  ".AYy.yY....",
