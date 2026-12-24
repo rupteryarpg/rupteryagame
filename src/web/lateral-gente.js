@@ -6,14 +6,14 @@ const LateralGente=(()=>{
  const T=32,{floor,round,abs,hypot}=Math,CICLO=19.9 // px do mundo que um ciclo de passos cobre; quem dá passo menor traz o seu em `ciclo`, ou o pé escorrega
  const GENTE=[
   {id:'bardo',f:0,x:1126,y:30,vira:1,balao:'nota',fala:9},{id:'taverneiro',f:0,x:1706,y:26,vira:1,balao:'caneca',fala:23},{id:'gato',f:0,x:846,y:30,vira:1,balao:'reticencia'},
-  {id:'varredor',f:0,x:[866,980],y:62,v:15,ciclo:15.9,pausa:9,balao:'reticencia'},{id:'cogumelo',f:0,x:[296,560],y:110,v:14,ciclo:9.9,pausa:5,balao:'flor'},
-  {id:'crianca',f:0,x:[884,1290],y:126,v:24,ciclo:13.9,pausa:2,balao:'coracao'},{id:'samurai',f:0,x:[1240,1570],y:92,v:20,pausa:7,balao:'onda'},
-  {id:'marujo',f:0,x:[560,800],y:140,v:22,pausa:8,balao:'onda'},{id:'robo',f:0,x:[1470,1930],y:64,v:12,ciclo:10.9,pausa:6,balao:'luz'},
-  {id:'golem',f:1,x:64,y:26,balao:'flor',fala:19},{id:'sapo',f:1,x:330,y:28,balao:'peixe',fala:15},{id:'feirante',f:1,x:612,y:24,balao:'pao',fala:13},{id:'alien',f:1,x:1040,y:28,balao:'caixa',fala:17},{id:'guarda',f:1,x:1636,y:28,balao:'alerta'},{id:'guarda',f:1,x:1846,y:28,vira:1,balao:'alerta'},
-  {id:'mercador',f:1,x:[230,470],y:84,v:14,pausa:12,balao:'caixa'},{id:'lagarto',f:1,x:[360,1150],y:112,v:24,pausa:5,balao:'reticencia'},
-  {id:'tratadora',junto:1,f:1,x:[1330,1600],y:132,v:20,pausa:8,balao:'coracao'},
+  {id:'varredor',f:0,x:[866,980],y:62,v:17,ciclo:20.9,pausa:9,balao:'reticencia'},{id:'cogumelo',f:0,x:[296,560],y:110,v:16,ciclo:19.9,pausa:5,balao:'flor'},
+  {id:'crianca',f:0,x:[884,1290],y:126,v:26,ciclo:19.9,pausa:2,balao:'coracao'},{id:'samurai',f:0,x:[1240,1570],y:92,v:27,ciclo:32.8,pausa:7,balao:'onda'},
+  {id:'marujo',f:0,x:[560,800],y:140,v:28,ciclo:31.8,pausa:8,balao:'onda'},{id:'robo',f:0,x:[1470,1930],y:64,v:15,ciclo:18.9,pausa:6,balao:'luz'},
+  {id:'golem',f:1,x:64,y:26,balao:'flor',fala:19},{id:'sapo',f:1,x:330,y:28,balao:'peixe',fala:15},{id:'feirante',f:1,x:612,y:24,balao:'pao',fala:13},{id:'alien',f:1,x:1040,y:28,balao:'caixa',fala:17},{id:'guarda',f:1,x:1612,y:28,balao:'alerta'},{id:'guarda',f:1,x:1868,y:28,vira:1,balao:'alerta'},
+  {id:'mercador',f:1,x:[230,470],y:84,v:18,ciclo:29.9,pausa:12,balao:'caixa'},{id:'lagarto',f:1,x:[360,1150],y:112,v:24,pausa:5,balao:'reticencia'},
+  {id:'tratadora',junto:1,f:1,x:[1330,1600],y:132,v:24,ciclo:31.8,pausa:8,balao:'coracao'},
   // O filhote sai depois dela, dos dois lados: ela vira, passa por ele e ele vai atrás. O relógio é um só.
-  {id:'tri',junto:1,f:1,x:[1362,1568],y:136,v:20,pausa:11.2,atraso:3.7,ciclo:13.7,balao:'coracao'}]
+  {id:'tri',junto:1,f:1,x:[1362,1568],y:136,v:24,pausa:10.667,atraso:3.08,ciclo:13.7,balao:'coracao'}]
  const K=genteKit,E=K.escala,IM={}
  const folha=(id,src)=>{let i=IM[id];if(!i){i=IM[id]=new Image();i.src=src}return i.complete&&i.width?i:null}
  for(const [n,g] of GENTE.entries()){g.n=n;g.kind='gente';g.anims=K.gente[g.id];g.espera=0;g.fase=(g.junto?20:n)*7.3}
@@ -38,7 +38,7 @@ const LateralGente=(()=>{
   const g=o.g,k=g.moving?'anda':g.anims.parado?'parado':'faz',a=g.anims[g.moving?'anda':g.para&&g.anims.parado?'parado':g.anims.faz?'faz':k],im=folha(g.id+k,a.src);if(!im)return
   // Andando, o quadro segue o chão percorrido; parado, 8 por segundo.
   const L=a.q.length,i=a.q[g.moving?floor(((g.flip?-g.px:g.px)/(g.ciclo||CICLO)*L%L+L)%L):floor(t*8+g.n*5)%L],x=round(o.x),y=round(o.y)
-  c.save();c.imageSmoothingEnabled=false;c.fillStyle='#10171e40';c.beginPath();c.ellipse(x+(g.flip?-a.s[1]:a.s[1]),y,Math.max(11,a.s[0]+2),3.5,0,0,2*Math.PI);c.fill()
+  c.save();c.imageSmoothingEnabled=false;const largo=a.s[0]>16;c.fillStyle=largo?'#10171e60':'#10171e40';c.beginPath();c.ellipse(x+(g.flip?-a.s[1]:a.s[1]),y+(largo?1:0),Math.max(11,a.s[0]+(largo?6:2)),largo?5:3.5,0,0,2*Math.PI);c.fill();if(largo){c.beginPath();c.ellipse(x+(g.flip?-a.s[1]:a.s[1]),y,a.s[0]-1,2.5,0,0,2*Math.PI);c.fill()} // bicho pesado: a sombra passa do corpo
   c.translate(x,y);if(g.flip)c.scale(-1,1);c.drawImage(im,i*a.w,0,a.w,a.h,round(a.dx*E),round(a.dy*E),round(a.w*E),round(a.h*E));c.restore()
   // Balão: ao ser tocado e, de quem tem `fala`, de tempos em tempos.
   const h=agora();if(!(g.para>h||g.fala&&(h+g.n*3)%g.fala<2.2))return
