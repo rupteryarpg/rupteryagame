@@ -3205,5 +3205,14 @@
 "# casas":"# tiles",
 "# de # quebrados":"# of # broken",
 "# soltas, faltam #":"# freed, # left",
-"# dentro":"# inside"
+"# dentro":"# inside",
+"Mapa normal":"Normal map",
+"Mapa PvP":"PvP map",
+"Mapa PvP a partir do nível #.":"PvP map from level #.",
+"Na Casa de Caça você escolhe entre o mapa normal e o mapa PvP.":"At the Hunting Lodge you choose between the normal map and the PvP map.",
+"Quem não é da sua party é inimigo.":"Anyone outside your party is an enemy.",
+"O mesmo mapa, com todos os jogadores. Quem não é da sua party é inimigo. +#% de ouro, XP e drops ×#. Ecos até #% por minuto. Derrota sem perda de itens.":"The same map, shared by all players. Anyone outside your party is an enemy. +#% gold, XP and drops ×#. Echoes up to #% per minute. No item loss on defeat.",
+"Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados.":"Only you and your party on this map. Elites can appear even with Echoes off.",
+"Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados. Mapa PvP a partir do nível #.":"Only you and your party on this map. Elites can appear even with Echoes off. PvP map from level #.",
+"O mapa escolhido não foi confirmado. Tente de novo.":"The chosen map was not confirmed. Try again."
 }

@@ -3205,5 +3205,14 @@
 "# casas":"# кл.",
 "# de # quebrados":"разбито # из #",
 "# soltas, faltam #":"освобождено #, осталось #",
-"# dentro":"внутри: #"
+"# dentro":"внутри: #",
+"Mapa normal":"Обычная карта",
+"Mapa PvP":"PvP-карта",
+"Mapa PvP a partir do nível #.":"PvP-карта с уровня #.",
+"Na Casa de Caça você escolhe entre o mapa normal e o mapa PvP.":"В Доме охоты вы выбираете обычную карту или PvP-карту.",
+"Quem não é da sua party é inimigo.":"Все, кто не в вашей группе, это враги.",
+"O mesmo mapa, com todos os jogadores. Quem não é da sua party é inimigo. +#% de ouro, XP e drops ×#. Ecos até #% por minuto. Derrota sem perda de itens.":"Та же карта, но со всеми игроками. Все не из вашей группы враги. +#% золота, опыт и дроп ×#. Эхо до #% в минуту. При поражении предметы не теряются.",
+"Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados.":"На этой карте только вы и ваша группа. Элита может появиться и при выключенном Эхе.",
+"Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados. Mapa PvP a partir do nível #.":"На этой карте только вы и ваша группа. Элита может появиться и при выключенном Эхе. PvP-карта с уровня #.",
+"O mapa escolhido não foi confirmado. Tente de novo.":"Выбранная карта не подтверждена. Попробуйте ещё раз."
 }
