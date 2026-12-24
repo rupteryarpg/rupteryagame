@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),ler=(...f)=>fs.readFileSyn
 const G=JSON.parse(ler('..','premios.json')),A=require('../afixos.js')
 // As peças como o jogo as monta (premios-itens.js), para os afixos saírem do mesmo lugar.
 function pecas(){
- const RP=new Function(ler('..','premios-itens.js').replace('/* @json premios.json */null',()=>JSON.stringify(G))+';return RPPremios')(),l=[],nomes=['Comum','Incomum','Raro','Épico','Lendário','Mítico']
+ const RP=new Function('window',ler('..','premios-itens.js').replace('/* @json premios.json */null',()=>JSON.stringify(G))+';return RPPremios')({}),l=[],nomes=['Comum','Incomum','Raro','Épico','Lendário','Mítico']
  RP.entradas(l,[],nomes.map(name=>({name})));return l
 }
 const afixos=()=>Object.fromEntries(pecas().map(i=>[i.id,A.gerar(i)]).filter(([,a])=>a))

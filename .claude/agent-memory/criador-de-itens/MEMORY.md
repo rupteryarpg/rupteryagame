@@ -30,3 +30,9 @@ Aprendido:
 - Wiki pronta: `wiki.js`, `fontes.js` e o teste `servidor/teste/fontes.cjs`. Toda mudança de saque no servidor passa por `fontes.js`.
 - Achado, sem mexer: monstro acima do nível 102 solta qualquer peça da raridade sorteada, até de nível 1, porque o servidor prefere nível ≥ limite − 30 e as peças param no 75. Corrigir é regra de servidor e precisa do sim dele.
 - 27 espólios não têm fonte hoje (pena-branca, carvao, moedas-de-ouro...) e ficam fora da wiki.
+
+### 24/12/2026: peças das quests (branch itens/premios-das-quests)
+- 40 ícones: 7 armas do Rei Gosma (nível 10), sets do Colosso Partido e da Cidade de Pedra (20), jóias de Astério (30), Leviatã Pálido e Mar sem Fundo (40), Guarda e Pena do Grifo (50). Os nomes são rascunho para o dono aprovar.
+- Tudo parte de ícone do jogo com outro material; a marca de cada mundo entra por cima. Guardados fora do jogo, em `/rupterya/premios-das-quests` da pasta do projeto: 21 armas e dois sets que o dono achou demais ("se nao vai fazer itens demais").
+- Aprendido: `paleta()` junta a cor mais rara e apaga detalhe pequeno (luz da rachadura, musgo). Reduza a pedra a 9 cores antes e o detalhe sobrevive.
+- Aprendido: colar peça com contorno por cima da lâmina vira adesivo. Junte sem contorno (`gruda`) e feche o contorno no fim.

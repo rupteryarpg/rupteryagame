@@ -1,5 +1,5 @@
 // Itens que só vêm de quest (incluído em armory.js). A tabela é premios.json: o que cada quest paga e as peças novas dela.
-// `forca` calibra a quest inteira num número só: os atributos saem do nível original da peça × a parte de cada espaço × forca.
+// `forca` calibra a quest inteira num número só: os atributos saem do nível original da peça × a parte de cada espaço × forca. `vida`: a mais em cada peça.
 // Quem paga é o servidor (servidor/premios.sql, gerado por servidor/gerar-premios.cjs). Medida: node ferramentas/calibra-premios.cjs.
 // fonte 'quest' tira a peça das quedas, da loja e do Baú do Premier; ela pode ser vendida no Mercado como qualquer outra.
 const RPPremios=window.RPPremios=(()=>{
@@ -11,7 +11,7 @@ const RPPremios=window.RPPremios=(()=>{
  // O nível que aparece no jogo sai do original pela conta de nivelItem (armory.js): 20 fica 20, 47 vira 30, 75 vira 40, 102 vira 50.
  function atributos(x,i){
   if(i.stats)return i.stats
-  const [d,m]=PARTE[i.slot],mago=i.classes==='mago',v=k=>Math.max(1,Math.round(k*x.original*x.forca));return {def:v(mago?m:d),mdef:v(mago?d:m),...(x.resist?{resist:{[x.resist]:RESIST[i.slot]}}:{})}
+  const [d,m]=PARTE[i.slot],mago=i.classes==='mago',v=k=>Math.max(1,Math.round(k*x.original*x.forca)),hp=x.vida?.[i.classes];return {def:v(mago?m:d),mdef:v(mago?d:m),...(hp?{hp}:{}),...(x.resist?{resist:{[x.resist]:RESIST[i.slot]}}:{})}
  }
  let cores=[];const classesDe=i=>Array.isArray(i.classes)?i.classes:G.classes[i.classes]
  function entradas(entries,sets,rarities){

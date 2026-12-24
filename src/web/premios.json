@@ -7,15 +7,15 @@
   "q001":{"nivel":1,"leva":[["ferro-ritual",5]]},
   "q005":{"nivel":5,"leva":[["ferro-ritual",5],["selo-comum",2]]},
   "q010":{"nivel":10,"original":10,"raridade":2,"pets":[],"itens":{
-   "lamina-do-rei-gosma":{"nome":"Lâmina do Rei Gosma","slot":"weapon","tipo":"Espada","maos":1,"classes":["glad","cent","sam","pal"],"stats":{"atk":15,"bonus":{"poison":5},"kind":"slash"}},
-   "machado-do-rei-gosma":{"nome":"Machado do Rei Gosma","slot":"weapon","tipo":"Machado","maos":1,"classes":["viking","hammer"],"stats":{"atk":15,"bonus":{"poison":5},"kind":"slash"}},
-   "gemeo-do-rei-gosma":{"nome":"Machado Gêmeo do Rei Gosma","slot":"weapon","tipo":"Machado Duplo","maos":2,"classes":["dwarf"],"stats":{"atk":21,"bonus":{"poison":7},"kind":"slash"}},
+   "lamina-do-rei-gosma":{"nome":"Lâmina do Rei Gosma","slot":"weapon","tipo":"Espada","maos":1,"classes":["glad","cent","sam","pal"],"stats":{"atk":20,"bonus":{"poison":6},"kind":"slash"}},
+   "machado-do-rei-gosma":{"nome":"Machado do Rei Gosma","slot":"weapon","tipo":"Machado","maos":1,"classes":["viking","hammer"],"stats":{"atk":20,"bonus":{"poison":6},"kind":"slash"}},
+   "gemeo-do-rei-gosma":{"nome":"Machado Gêmeo do Rei Gosma","slot":"weapon","tipo":"Machado Duplo","maos":2,"classes":["dwarf"],"stats":{"atk":27,"bonus":{"poison":8},"kind":"slash"}},
    "arco-do-rei-gosma":{"nome":"Arco do Rei Gosma","slot":"weapon","tipo":"Arco","maos":2,"classes":["arch"],"stats":{"atk":21,"bonus":{"poison":7},"kind":"pierce"}},
-   "cajado-do-rei-gosma":{"nome":"Cajado do Rei Gosma","slot":"weapon","tipo":"Cajado","maos":1,"classes":["mage","pyro"],"stats":{"atk":13,"bonus":{"poison":7},"kind":"magic"}},
-   "maca-do-rei-gosma":{"nome":"Maça do Rei Gosma","slot":"weapon","tipo":"Maça","maos":1,"classes":["clerig"],"stats":{"atk":13,"bonus":{"poison":7},"kind":"holy"}},
+   "cajado-do-rei-gosma":{"nome":"Cajado do Rei Gosma","slot":"weapon","tipo":"Cajado","maos":1,"classes":["mage","pyro"],"stats":{"atk":14,"bonus":{"poison":8},"kind":"magic"}},
+   "maca-do-rei-gosma":{"nome":"Maça do Rei Gosma","slot":"weapon","tipo":"Maça","maos":1,"classes":["clerig"],"stats":{"atk":14,"bonus":{"poison":8},"kind":"holy"}},
    "bastao-do-rei-gosma":{"nome":"Bastão do Rei Gosma","slot":"weapon","tipo":"Bastão","maos":2,"classes":["monk","lance"],"stats":{"atk":21,"bonus":{"poison":7},"kind":"blunt"}}}},
   "q015":{"nivel":15,"leva":[["ferro-ritual",5],["selo-incomum",2]]},
-  "q020":{"nivel":20,"original":20,"raridade":2,"forca":1.3,"itens":{
+  "q020":{"nivel":20,"original":20,"raridade":2,"forca":1.6,"vida":{"guerreiro":22},"itens":{
    "elmo-do-colosso-partido":{"nome":"Elmo do Colosso Partido","slot":"helmet","classes":"guerreiro","conjunto":"colosso-partido"},
    "peitoral-do-colosso-partido":{"nome":"Peitoral do Colosso Partido","slot":"chest","classes":"guerreiro","conjunto":"colosso-partido"},
    "grevas-do-colosso-partido":{"nome":"Grevas do Colosso Partido","slot":"legs","classes":"guerreiro","conjunto":"colosso-partido"},
@@ -32,7 +32,7 @@
    "anel-da-estrela-de-asterio":{"nome":"Anel da Estrela de Astério","slot":"ring","classes":"todos","conjunto":"joias-de-asterio","stats":{"mp":40,"crit":4}},
    "colar-do-fio-do-labirinto":{"nome":"Colar do Fio do Labirinto","slot":"neck","classes":"todos","conjunto":"joias-de-asterio","stats":{"hp":70,"cura":12}}}},
   "q035":{"nivel":35,"leva":[["aco-estelar",4],["selo-raro",2]]},
-  "q040":{"nivel":40,"original":75,"raridade":3,"forca":0.95,"resist":"poison","itens":{
+  "q040":{"nivel":40,"original":75,"raridade":3,"forca":0.88,"resist":"poison","itens":{
    "elmo-do-leviata-palido":{"nome":"Elmo do Leviatã Pálido","slot":"helmet","classes":"guerreiro","conjunto":"leviata-palido"},
    "peitoral-do-leviata-palido":{"nome":"Peitoral do Leviatã Pálido","slot":"chest","classes":"guerreiro","conjunto":"leviata-palido"},
    "grevas-do-leviata-palido":{"nome":"Grevas do Leviatã Pálido","slot":"legs","classes":"guerreiro","conjunto":"leviata-palido"},
@@ -44,7 +44,7 @@
    "luvas-do-mar-sem-fundo":{"nome":"Luvas do Mar sem Fundo","slot":"hands","classes":"mago","conjunto":"mar-sem-fundo"},
    "botas-do-mar-sem-fundo":{"nome":"Botas do Mar sem Fundo","slot":"boots","classes":"mago","conjunto":"mar-sem-fundo"}}},
   "q045":{"nivel":45,"leva":[["aco-estelar",5],["selo-arcano",2]]},
-  "q050":{"nivel":50,"original":102,"raridade":3,"forca":0.88,"resist":"dark","itens":{
+  "q050":{"nivel":50,"original":102,"raridade":3,"forca":0.82,"resist":"dark","itens":{
    "elmo-da-guarda-do-grifo":{"nome":"Elmo da Guarda do Grifo","slot":"helmet","classes":"guerreiro","conjunto":"guarda-do-grifo"},
    "peitoral-da-guarda-do-grifo":{"nome":"Peitoral da Guarda do Grifo","slot":"chest","classes":"guerreiro","conjunto":"guarda-do-grifo"},
    "grevas-da-guarda-do-grifo":{"nome":"Grevas da Guarda do Grifo","slot":"legs","classes":"guerreiro","conjunto":"guarda-do-grifo"},

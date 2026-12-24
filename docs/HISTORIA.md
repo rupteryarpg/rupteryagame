@@ -8,11 +8,12 @@ A história é do dono do jogo. Este arquivo guarda só o que ele disse, com a d
 3. De cada ruptura surge um mundo. Por isso pode haver de tudo: dinossauros, aliens e o que mais vier.
 4. A magia nasceu. Houve heróis, vilões e grandes reis.
 5. De onde vêm as classes: Monges, de Ryukuzan; Clérigos, da cidade sagrada de Kadesh-ael; Magos, de Arka; Guerreiros, de Eldravya. Hazael é um anjo.
-6. Quests (24/12/2026): são por level; têm bichos, chefe no fim e NPCs que conversam, são resgatados e explicam as rupturas. As recompensas ainda não estão definidas.
+6. Quests (24/12/2026): são por level; têm bichos, chefe no fim e NPCs que conversam, são resgatados e explicam as rupturas. Recompensas (24/12/2026, 18:35 a 18:41 UTC): arma rara e um pet básico sorteado (vida, mana ou dano que se adapta ao herói) no 10, set no 20, jóias no 30, set no 40 e no 50.
 
 ## Rascunhos à espera do dono
 Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
 - A Cartógrafa, que desenha o mapa das rupturas, e o Aprendiz dela.
+- Nomes dos prêmios, em [premios.json](../src/web/premios.json), tirados do mundo e do chefe de cada quest: armas do Rei Gosma (10), Colosso Partido e Cidade de Pedra (20), chifres, estrela e fio do labirinto de Astério (30), Leviatã Pálido e Mar sem Fundo (40), Guarda do Grifo e Pena do Grifo (50).
 - A palavra "emenda": o lugar onde dois mundos foram juntados. Onde ela cede, abre um rasgo.
 - Nas rupturas aparecem, lado a lado, pedaços de mundos diferentes, com a emenda acesa entre eles.
 - O nome, o resumo, o mundo, o resgatado e o chefe de cada uma das 26 quests.
