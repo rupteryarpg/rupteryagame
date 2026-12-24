@@ -75,7 +75,8 @@ function tileDistance(a,b){let u=atCell(a),v=atCell(b);return Math.max(Math.abs(
 function rangeSQM(c){return ['arch','mage','pyro','clerig'].includes(c.id)?3:1}
 // Monstro também não pisa na casa dos outros jogadores (luta-junta.js). Herói passa pelo outro, como sempre.
 function occupied(gx,gy,self){const em=o=>o&&o!==self&&!o.dead&&!(self===p&&o.id==='cat')&&((o.gx===gx&&o.gy===gy)||(o.step&&o.step.fgx===gx&&o.step.fgy===gy));return !!em(p)||monsters.some(em)||self!==p&&!!window.RPLuta?.vizinhos().some(em)}
-function canStep(o,gx,gy,dx,dy){return !!(dx||dy)&&!(o!==p&&portalAt(gx+dx,gy+dy))&&terrainStep(gx,gy,dx,dy)&&!occupied(gx+dx,gy+dy,o)}
+// `sobe`: quantas linhas acima de onde nasce o bicho pode ir. É do chefe alto que, na linha do fundo, ficaria com o rosto atrás da barra de vida.
+function canStep(o,gx,gy,dx,dy){return !!(dx||dy)&&!(o!==p&&portalAt(gx+dx,gy+dy))&&terrainStep(gx,gy,dx,dy)&&!(o.cfg?.sobe!=null&&o.home&&gy+dy<o.home.gy-o.cfg.sobe)&&!occupied(gx+dx,gy+dy,o)}
 function place(o,gx,gy){Object.assign(o,center(gx,gy));o.step=null;o.moving=false}
 function settle(o){if(o.step)place(o,o.gx,o.gy)}
 function nearestFree(o,wanted){let t=atCell(wanted),best=null,dist=Infinity;if(walkable(t.gx,t.gy)&&!occupied(t.gx,t.gy,o))return center(t.gx,t.gy);const hz=Frontier.huntAt(t);for(let y=hz?.base||0;y<(hz?hz.base+48:ROWS);y++)for(let x=0;x<(hz?64:COLS);x++)if(walkable(x,y)&&!occupied(x,y,o)){let d=(x-t.gx)**2+(y-t.gy)**2;if(d<dist){best=center(x,y);dist=d}}return best}
@@ -811,7 +812,7 @@ for(const [id,base,name,nivel,espolio] of [
 {units.q_olho={...units.w_eye};register({id:'q_olho',key:'olho',name:'Olho da Ruptura',level:6,range:2,height:36,kind:'dark',boss:true,quest:true,skills:[{name:'Encarar',type:'encarar'},{name:'Volta dos mundos',type:'ponteiro'},{name:'Chão partido',type:'placas'}]},FRONTIERS[3]);
  // A habilidade é o perigo, não a mordida: tira o quádruplo dela e demora a voltar, como nas salas (pedido do dono, 23/12/2026).
  // Vida e mordida cabem a um herói do nível da quest, sozinho e com peça comum: ferramentas/luta-quest.cjs mede.
- Object.assign(MOB_TYPES.q_olho,{hp:1800,dmg:16,magiaX:3.5,espera:[6,4.5]});
+ Object.assign(MOB_TYPES.q_olho,{hp:1800,dmg:16,magiaX:3.5,espera:[6,4.5],sobe:1});
  VARIANTES.q_olho='w_eye';ESPOLIO_DE.q_olho='';
  // [/selo chefe-olho]
  // [selo ratazana-da-ruptura]
