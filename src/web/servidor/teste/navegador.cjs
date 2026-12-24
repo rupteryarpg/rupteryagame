@@ -15,7 +15,7 @@ async function abrir({responder,tela={width:1280,height:720},preparar}={}){
  const navegador=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--host-resolver-rules=MAP *.supabase.co 127.0.0.1:9']})
  const erros=[]
  async function aba(quem){
-  const contexto=await navegador.newContext({viewport:{width:tela.width,height:tela.height},...(tela.celular?{hasTouch:true,isMobile:true,deviceScaleFactor:tela.escala||2.6}:{})})
+  const contexto=await navegador.newContext({locale:tela.lingua||process.env.LINGUA||'pt-BR',viewport:{width:tela.width,height:tela.height},...(tela.celular?{hasTouch:true,isMobile:true,deviceScaleFactor:tela.escala||2.6}:{})})
   if(preparar)await preparar(contexto) // antes de abrir a página (canais de WebSocket em duo.cjs)
   const pagina=await contexto.newPage()
   pagina.on('pageerror',e=>erros.push(e.message+'\n'+(e.stack||'').slice(0,300)))

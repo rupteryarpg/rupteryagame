@@ -108,7 +108,7 @@ body.rp-hud-pc .rp-hud-acoes .xp{border:1px solid #dbad5d;box-shadow:0 0 0 2px #
 body.rp-hud-pc .rp-hud-acoes .xp i{display:block;height:100%;background:linear-gradient(#f4d06c,#995a19)}
 body.rp-hud-pc .rp-hud-acoes .xp-label{display:block;overflow:hidden;text-overflow:ellipsis;color:#fff8d4;z-index:1;text-align:center;font:15px/14px Jersey;white-space:nowrap;text-shadow:0 1px #000,1px 0 #000,-1px 0 #000}
 body.rp-hud-pc .rp-hud-acoes .xp-label span:first-child{display:none}
-body.rp-hud-pc .rp-hud-acoes #xpText::before{content:"XP "}
+body.rp-hud-pc .rp-hud-acoes #xpText::before{content:var(--tx-xp,"XP") " "}
 body.rp-hud-pc #skills{position:static;transform:none;background:none;padding:0;gap:5px;align-items:center}
 .rp-hud-pc #skills .rp-mais{top:-6px;left:5px;width:18px;height:17px}
 body.rp-hud-pc #sk-h{display:none!important}
@@ -170,7 +170,7 @@ html body #kt-meter.rp-com-bl{min-width:216px;min-height:min(330px,calc(100vh - 
 .rp-bl-sec[hidden],.rp-bl-sec.rp-bl-vazio #bl-list{display:none}
 .rp-bl-sec h4{display:flex;align-items:center;justify-content:space-between;margin:2px 0 3px}
 .rp-bl-sec h4 button{padding:2px 6px;min-height:20px;border:1px solid #877048;border-radius:2px;background:#14151e;color:#f4d28c;font:11px monospace;cursor:pointer}
-.rp-bl-sec.rp-bl-vazio h4:after{content:'Nenhum monstro por perto';font:10px system-ui,sans-serif;color:#9d9a86}
+.rp-bl-sec.rp-bl-vazio h4:after{content:var(--tx-sem-monstro,'Nenhum monstro por perto');font:10px system-ui,sans-serif;color:#9d9a86}
 .rp-bl-sec.rp-bl-vazio h4 button{display:none}
 .rp-bl-sec #bl-list,.rp-bl-sec #bl-list[hidden]{display:block!important;max-height:none;overflow:visible}
 .rp-bl-sec #bl-list button{width:100%;margin:2px 0 0;padding:5px 5px;display:grid;grid-template-columns:7px minmax(0,1fr) auto;align-items:center;text-align:left;gap:5px;font-size:12px;color:#f0e8d5;background-color:#2a2c39;border:1px solid transparent;border-radius:2px;white-space:nowrap;cursor:pointer}

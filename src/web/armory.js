@@ -1135,7 +1135,7 @@ function drawList(reset=false){
    const info=tags(i),allowed=info.allowed;
    if(slot&&(slot==='other'?i.slot:i.slot!==slot))continue;
    const siblings=sets.find(z=>z.id===i.setId);
-   if(q&&!lower([i.name,criar?i.id:'',i.oldName,i.boss,i.subtype,i.group,info.text,siblings?.name,slots[i.slot],rarities[rank].name].join(' ')).includes(q))continue;
+   if(q&&!lower([i.name,criar?i.id:'',i.oldName,i.boss,i.subtype,i.group,info.text,siblings?.name,slots[i.slot],rarities[rank].name].map(RPIdioma.busca).join(' ')).includes(q))continue;
    const why=reason(i,p.id,p.level,eq);
    if(only&&why)continue;
    const row=el('article','kt-row');row.dataset.id=i.id;row.style.setProperty('--rank',color);

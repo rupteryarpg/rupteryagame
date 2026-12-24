@@ -48,9 +48,10 @@ function folhasVivas(){
 
 const jersey = fs.readFileSync('jersey-10.ttf').toString('base64')
 const jacquard = fs.readFileSync('jacquard-12.woff2').toString('base64')
-const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '\n' + read('OFL-Jacquard12.txt') + '-->').replace(
+const cirilico = fs.readFileSync('jersey-cirilico.woff2').toString('base64'), chines = fs.readFileSync('unifont-chines.woff2').toString('base64')
+const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entrada.html') + '\n<!--' + read('OFL-Jersey10.txt') + '\n' + read('OFL-Jacquard12.txt') + '\n' + read('OFL-letras.txt') + '-->').replace(
   /<style data-src="([a-z0-9-]+\.css)"><\/style>/g,
-  (_, name) => '<style data-src="' + name + '">\n' + read(name).replace('JERSEY_DATA', () => jersey).replace('JACQUARD_DATA', () => jacquard)
+  (_, name) => '<style data-src="' + name + '">\n' + read(name).replace('JERSEY_DATA', () => jersey).replace('JACQUARD_DATA', () => jacquard).replace(/CIRILICO_DATA/g, () => cirilico).replace(/CHINES_DATA/g, () => chines)
     .replace('/* @folhas-vivas */', folhasVivas)
     .replace(/url\((arte\/entrada\/[a-z-]+\.webp)\)/g, (_, file) => 'url(data:image/webp;base64,' + fs.readFileSync(file).toString('base64') + ')') + '\n</style>'
 )
@@ -61,6 +62,8 @@ const custom = new Map([
   [18, () => read('viking-init.js')],
   [21, () => '\nwindow.RP_BANK=' + soundBank() + ';\n' + read('audio.js') + '\n']
 ])
+// Idiomas: o motor (idioma.js) vai sozinho no topo da página; cada dicionário é um arquivo que só baixa quem usa a língua.
+const idioma = arquivo => read('idioma.js').replace('{/*IDIOMAS*/}', () => '{' + ['en', 'es', 'ru', 'zh'].map(l => l + ':' + arquivo(l)).join(',') + '}')
 const parts = []
 for (const [, attributes, id] of template.matchAll(/<script ([^>]+)>__RUPTERYA_BLOCK_(\d+)__<\/script>/g)) {
   const n = Number(id)
@@ -83,7 +86,7 @@ fs.mkdirSync('dist', { recursive: true })
 // O forno dos efeitos vai dentro dele, como texto: sem servidor não há Worker, e o jogo monta as folhas na própria página.
 if (!process.env.VERCEL) {
   fs.mkdirSync('dist-teste', { recursive: true })
-  fs.writeFileSync('dist-teste/completo.html', html.replace('</body>', () => '<script type="text/plain" id="rp-forno">' + read('efeitos-forno.js').replace(/<\/script/gi, '<\\/script') + '</script></body>'))
+  fs.writeFileSync('dist-teste/completo.html', html.replace('<!-- IDIOMA -->', () => '<script data-src="idioma.js">' + idioma(l => read('idiomas/' + l + '.json')) + '</script>').replace('</body>', () => '<script type="text/plain" id="rp-forno">' + read('efeitos-forno.js').replace(/<\/script/gi, '<\\/script') + '</script></body>'))
 }
-require('./build-site.cjs')({ template, parts, soundBank, read })
+require('./build-site.cjs')({ template, parts, soundBank, read, idioma })
 console.log('Olimpo Online', Buffer.byteLength(html), 'bytes, SHA-256', crypto.createHash('sha256').update(html).digest('hex'))

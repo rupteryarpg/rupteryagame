@@ -1,0 +1,20 @@
+/* Seletor de idioma (idioma.js): bandeira de 16 × 11 px em 2x e a sigla. As bandeiras saem de arte/ui/bandeiras.py. */
+:root{--bandeiras:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAAALCAYAAADoWAqZAAAB6UlEQVR42uWXPUgjQRiGH2FjaaUcxCYoahEFTxElivhTWFiojVxxclocWqSxuGYrK0FEbEQLiyh3zcEVNhZpFOMZDAdeCrVSEERP0UK8iJgV1iLMJtmdmP2xUHybbzI733wzz76zmy0B8JcHdFzo/Pqk5L3nK/7ygO6frpUO+NOTBqBlo1Q+g4oO8KEpzF50kqa+eSMC7EUnn11AZUW1DrBZX+tm/XTvZ+qfXR27yhf141UBV/kh0BUA7ebBcvF3u0bqMtPeDKbp2PEVnGjr5zANXVPE174aMTS4zHZ7j62FXKYf8KL/N2ee8i+0jFGCC3AQzvabf8ukyMAJtU6PAZBQI0a/DGRocNmAJiJA4/r356vXdALwcVZzt/MBXkzBBSu0YvAsAGXwRDuhRowxZohmeCIm+0ccbyS2cgtA52iZ7ZzeibhngAdhueOKuVAxgxPa/dGX33EYsYCuy3GgLNp14GuQAGUGZusIC0flgmz7HM0bmFCzbbMDF7WYdPJkf4y3ItmxdfwM7NjxGRATaiTvGVgIni2nOXCgk6MrNHe65Kr8J5tQHb1Ect1YDFzWaSOe7v7fbz7eqhSA+38py4XmX7Da+AjAl6QCFP6rocyo7qoPjQNwfJfytAmv+Uf3d65z3/2XhNf8J5ZS4O8l6lJHAAAAAElFTkSuQmCC)}
+html.rp-traduz body{visibility:hidden}
+.rp-linguas{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+html body .rp-linguas button,#rp-cover#rp-cover .rp-linguas button{display:grid;justify-items:center;gap:3px;width:46px;min-width:0;height:auto;min-height:0;margin:0;padding:5px 0 3px;border:2px solid #2b2734;border-radius:0;background:#12101a;box-shadow:inset 0 1px #2f2b3a;color:#b7ad95;font:400 14px/11px Jersey,monospace;letter-spacing:.5px;text-shadow:none;cursor:pointer}
+html body .rp-linguas button i,#rp-cover#rp-cover .rp-linguas button i{display:block;width:32px;height:22px;margin:0;background:var(--bandeiras) 0 0/160px 22px no-repeat;image-rendering:pixelated;filter:saturate(.75) brightness(.8)}
+html body .rp-linguas button::before,html body .rp-linguas button::after{content:none}
+.rp-linguas [data-lingua=en] i{background-position-x:-32px!important}.rp-linguas [data-lingua=es] i{background-position-x:-64px!important}.rp-linguas [data-lingua=ru] i{background-position-x:-96px!important}.rp-linguas [data-lingua=zh] i{background-position-x:-128px!important}
+html body .rp-linguas button:hover i,html body .rp-linguas button[aria-pressed=true] i{filter:none}
+html body .rp-linguas button[aria-pressed=true],#rp-cover#rp-cover .rp-linguas button[aria-pressed=true]{border-color:#c9973f;color:#ffe9b0;background:#241c1c}
+html body .rp-linguas button:focus-visible{outline:2px solid #ffe08a;outline-offset:1px}
+#gate-access .rp-linguas{margin-top:12px}
+/* Letras de pixel das línguas que a Jersey 10 e a Jacquard não têm (arte/letras). O arquivo só baixa quando a tela usa a letra. */
+@font-face{font-family:Jersey;src:url(data:font/woff2;base64,CIRILICO_DATA) format('woff2');unicode-range:U+0400-045F;font-display:swap}
+@font-face{font-family:Jacquard;src:url(data:font/woff2;base64,CIRILICO_DATA) format('woff2');unicode-range:U+0400-045F;font-display:swap;size-adjust:92%}
+@font-face{font-family:Jersey;src:url(data:font/woff2;base64,CHINES_DATA) format('woff2');unicode-range:U+2E80-9FFF,U+FF00-FFEF;font-display:swap}
+@font-face{font-family:Jacquard;src:url(data:font/woff2;base64,CHINES_DATA) format('woff2');unicode-range:U+2E80-9FFF,U+FF00-FFEF;font-display:swap}
+/* Onde a língua é mais comprida que o português. */
+html[data-idioma=ru] body #kt-encanto .of-rar .al-nome{font-size:13px;letter-spacing:-.3px}
+@media(max-width:600px){html[data-idioma=ru] body #kt-encanto .of-rar .al-nome{font-size:11px}}
