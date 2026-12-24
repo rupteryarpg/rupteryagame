@@ -198,7 +198,7 @@ function regiao(){
   }
   function farmOn() {
     if (!ready || !p || p.dead) return;
-    if(!huntArea()){notify('Saia pelo portão ou visite a Casa de Caça.');return}
+    if(!huntArea()){notify('Entre numa hunt pela Casa de Caça para ligar o Auto farm.');return}
     F.on = true;F.fase='';F.ultimoPasso=null;F.fimLugar=worldTime+3;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
     F.bloqueados.clear();
     F.manualAte = 0;

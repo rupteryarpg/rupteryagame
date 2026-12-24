@@ -46,7 +46,7 @@ const RPLote=window.RPLote=(()=>{
    const on=vai.has(marca(o)),b=el('button','of-peca'+(on?' lt-vai':''));b.type='button';b.style.setProperty('--rc',rarities[o.r]?.color||'#c2c7d1');b.append(frame(o.i));if(o.g>0){const s=el('i','lt-melhor','▲');s.title='Daria mais Poder que a que você usa';b.append(s)}
    b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',o.i.name+' · '+fmt(o.v)+' ouro'+(o.g>0?' · melhor que a sua':''));b.onclick=()=>{on?vai.delete(marca(o)):vai.add(marca(o));pinta(m)};dica(b,o);return b}));
   if(!l.length)g.append(el('p','lt-nada','Nenhuma peça para vender em lote.'));g.scrollTop=y;
-  const f=Object.entries(conta),seta=l.filter(o=>o.g>0&&!vai.has(marca(o))).length,partes=f.map(([q,n])=>n+' '+q);if(seta)partes.unshift(seta+' com ▲ (daria mais Poder)');
+  const f=Object.entries(conta),seta=l.filter(o=>o.g>0&&!vai.has(marca(o))).length,partes=f.map(([q,n])=>n+' '+(n>1?q.replace(/ada$/,'adas'):q));if(seta)partes.unshift(seta+' com ▲ (daria mais Poder)');
   d.querySelector('.dp-nota').textContent=partes.length?'Ficam com você: '+partes.join(' · ')+'.':'Toque numa peça para tirar ou pôr na venda.';
   const b=d.querySelector('.lt-vende');b.disabled=!vao.length||ocupado;b.replaceChildren();(window.rkCoin||((e,t)=>e.append(t)))(b,vao.length?'Vender '+vao.length+(vao.length>1?' peças':' peça')+' · +'+fmt(total)+' ouro':'Escolha o que vender');b.onclick=()=>vende(vao)
  }

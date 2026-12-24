@@ -65,7 +65,7 @@ const RPDepot=window.RPDepot=(()=>{
   if(ocupado||!d)return;const tipos=[...new Set((raw()?.bag||[]).filter(id=>material(book.get(id))))];if(!tipos.length)return;
   ocupado=true;quanto=null;d.classList.add('dp-espera');const st=d.querySelector('.of-st');let n=0,q=0,erro='';
   try{for(const id of tipos){const a=await RPWorld.doing('depot_guardar',{posicao:raw().bag.indexOf(id),item:id,quantas:100000});if(a.erro){erro=problem(a.erro);break}dados=a.detalhe;n++;q+=a.detalhe.quantas||0;refresh(true)}}catch{erro='Sem resposta do servidor. Tente de novo.'}
-  finally{ocupado=false;d.classList.remove('dp-espera');st.textContent=(n?q+' materiais no depot'+(erro?'. ':'.'):'')+erro;if(n)window.RPSom?.fx?.('mochila',.6);pinta()}
+  finally{ocupado=false;d.classList.remove('dp-espera');st.textContent=[n?q+' materiais no depot.':'',erro].join(' ').trim();if(n)window.RPSom?.fx?.('mochila',.6);pinta()}
  }
  // Dica do item na própria janela, com o mouse. No toque o item vai direto, e outro toque devolve.
  function dica(b,c,lado){

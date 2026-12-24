@@ -114,7 +114,9 @@ caso('combate v2: papéis, tipo da magia, penetração, afixos e Poder com os it
 })
 caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
  const u=await entrar('glad',{kills:4,bag:[]}),c=alvo('liz');await ir(u,c);let {r}=await abater(u,c);assert(r.premios[0].itens.includes('ferro-ritual'));assert(r.heroi.bag.includes('ferro-ritual'))
- await mudar(u,'glad',{kills:9,bag:Array(19).fill('aro-de-cobre')});({r}=await abater(u,c));assert(r.premios[0].perdidos.includes('ferro-ritual'));assert.equal(r.heroi.bag.length,19)
+ await mudar(u,'glad',{kills:9,bag:Array(19).fill('aro-de-cobre')});({r}=await abater(u,c));assert.equal(r.heroi.bag.length,19)
+ // com a mochila cheia ele vai para o depot da conta (servidor/revisao-geral.sql)
+ assert(r.premios[0].depot.includes('ferro-ritual')&&!r.premios[0].perdidos.includes('ferro-ritual'))
  // com lote aberto, o Ferro Ritual entra sem gastar espaço
  await mudar(u,'glad',{kills:14,bag:[...Array(18).fill('aro-de-cobre'),'ferro-ritual']});({r}=await abater(u,c));assert(r.premios[0].itens.includes('ferro-ritual'));assert.equal(r.heroi.bag.filter(v=>v==='ferro-ritual').length,2)
 })
@@ -934,7 +936,7 @@ caso('jóias: encaixes pela raridade, sorteio da jóia pela região e peça nova
  const mat=(await b.sql(`select ${P}guardar($1::jsonb,'joia-fogo-1') c`,[JSON.stringify(c)]))[0].c;assert.deepEqual(mat.starKeys.bag,{});assert.equal(mat.joias,undefined)
  // premiar usa guardar em todo saque e sorteia jóia só na hunt
  const src=(await um(`select pg_get_functiondef('${P}premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)'::regprocedure) d`)).d
- assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,7); // o 7º é o Selo Lendário do Eco (bigorna.sql)
+ assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,6); // Selo Lendário e Núcleo do Eco dividem a mesma linha (revisao-geral.sql)
 assert(src.includes("joia_sorteio(z.chave,taxa,"))
  await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[10000,0,0]') where chave='joias'`)
  try{
@@ -1265,6 +1267,21 @@ caso('mochila cheia: o que se perderia vai para o depot; com o depot cheio tamb�
  await b.sql(`update ${P}deposito set itens=$2 where user_id=$1`,[u.id,JSON.stringify([['espada-da-vigilia',null,30,null]])]);const q=await vence();assert(q.perdidos.includes('nucleo-de-ruptura'));assert.deepEqual(q.depot,[]);assert.deepEqual((await b.sql(`select itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens,[['espada-da-vigilia',null,30,null]])
  // Com espaço na mochila nada vai para o depot.
  await mudar(u,'glad',{bag:[]});const z=await vence();assert(z.itens.includes('nucleo-de-ruptura'));assert.deepEqual(z.depot,[])
+})
+caso('party e guilda na sala de chefe: quem luta continua online, com a vida certa; Inspecionar diz o pet',async()=>{
+ await abrirSalas(true)
+ try{
+  const u=await entrar('glad',{level:150}),v=await entrar('clerig',{level:150,pets:{tem:['fenix','corvo'],ativo:'fenix'}}),party=q=>q.rpc('rp_pixel_party',{op:'status',payload:{}})
+  const pid=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id;for(const q of [u,v])await b.sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[pid,q.id])
+  assert.equal((await guilda(u,'inspecionar',{target:v.id})).jogador.pet,'fenix');await mudar(v,'clerig',{pets:{tem:['corvo'],ativo:'fenix'}});assert.equal((await guilda(u,'inspecionar',{target:v.id})).jogador.pet,null)
+  const run={};for(const q of [u,v]){const e=await q.jogo('sala',{op:'enter',boss:'w_dragon',party:true});assert(e.run,JSON.stringify(e));run[q.id]=e.run}
+  await v.jogo('sala',{op:'fight',run:run[v.id],seq:1,golpe:0,x:900,y:700,life:37});await u.jogo('sala',{op:'fight',run:run[u.id],seq:1,golpe:0,x:900,y:700,life:80})
+  // Um minuto de luta: o mundo não tem notícia dos dois, só a sala.
+  await b.sql(`update ${P}players set updated_at=now()-interval '1 minute' where user_id=any($1)`,[[u.id,v.id]])
+  const m=(await party(u)).members.find(x=>x.id===v.id);assert.deepEqual([m.online,m.vida,m.sala],[true,37,true]);assert.equal((await party(v)).members.find(x=>x.id===u.id).vida,80)
+  // Saiu da luta e sumiu: volta a aparecer desligado.
+  await b.sql(`update ${P}boss_members set seen=now()-interval '1 minute' where player=$1`,[v.id]);const f=(await party(u)).members.find(x=>x.id===v.id);assert.deepEqual([f.online,f.sala],[false,false])
+ }finally{await abrirSalas(false,{horarios:require('../../salas.json').horarios})}
 })
 caso('GvG bate como o PvP do mundo: por papel, no golpe e na defesa',async()=>{
  const src=(await b.sql(`select pg_get_functiondef('${P}gvg_command(text,jsonb)'::regprocedure) g,pg_get_functiondef('${P}world_command(text,jsonb)'::regprocedure) w`))[0],tabela=t=>[...t.matchAll(/papel_de\([a-z.]+(?:class_id|classe)\) (when.*?) end/g)].map(m=>m[1])

@@ -53,24 +53,27 @@ $b$);
 
   src:=pg_get_functiondef('rp_pixel_private.guilda_command(text,jsonb)'::regprocedure);
   if position('boss_members' in src)>0 then
-    antes:=src;src:=replace(src,$a$'online',coalesce(pl.updated_at>t-interval '15 seconds',false) or exists(select from rp_pixel_private.boss_members bm where bm.player=m.user_id and bm.seen>t-interval '15 seconds'))$a$,$b$'online',coalesce(pl.updated_at>t-interval '15 seconds',false))$b$);
+    antes:=src;src:=replace(src,$a$      'graus',coalesce(c->'graus','{}'),
+      'pet',case when jsonb_typeof(c->'pets'->'tem')='array' and (c->'pets'->'tem') ? (c->'pets'->>'ativo') then c->'pets'->>'ativo' end,$a$,$b$      'graus',coalesce(c->'graus','{}'),$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 9'; end if;
+    antes:=src;src:=replace(src,$a$'online',coalesce(pl.updated_at>t-interval '15 seconds',false) or exists(select from rp_pixel_private.boss_members bm where bm.player=m.user_id and bm.seen>t-interval '15 seconds'))$a$,$b$'online',coalesce(pl.updated_at>t-interval '15 seconds',false))$b$);
+    if src=antes then raise exception 'desfazer revisao-geral: troca 10'; end if;
     execute src;
   end if;
 
   src:=pg_get_functiondef('rp_pixel_private.premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)'::regprocedure);
   if position('sobra_no_depot' in src)>0 then
     antes:=src;src:=replace(src,$a$'itens',itens,'perdidos',perdidos,'depot',no_depot,'troca',troca,$a$,$b$'itens',itens,'perdidos',perdidos,'troca',troca,$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 10'; end if;
+    if src=antes then raise exception 'desfazer revisao-geral: troca 11'; end if;
     antes:=src;src:=replace(src,$a$      if rp_pixel_private.cheia(c->'bag',joia,espaco) then
         if rp_pixel_private.sobra_no_depot(joia) then no_depot:=no_depot||to_jsonb(joia); else perdidos:=perdidos||to_jsonb(joia); end if;$a$,$b$      if rp_pixel_private.cheia(c->'bag',joia,espaco) then perdidos:=perdidos||to_jsonb(joia);$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 11'; end if;
+    if src=antes then raise exception 'desfazer revisao-geral: troca 12'; end if;
     antes:=src;src:=replace(src,$a$      if rp_pixel_private.cheia(c->'bag',achado,espaco) then
         if rp_pixel_private.sobra_no_depot(achado) then no_depot:=no_depot||to_jsonb(achado); else perdidos:=perdidos||to_jsonb(achado); end if;$a$,$b$      if rp_pixel_private.cheia(c->'bag',achado,espaco) then perdidos:=perdidos||to_jsonb(achado);$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 12'; end if;
+    if src=antes then raise exception 'desfazer revisao-geral: troca 13'; end if;
     antes:=src;src:=replace(src,$a$        if rp_pixel_private.cheia(c->'bag',i.id,espaco+3) then
           if rp_pixel_private.sobra_no_depot(i.id) then no_depot:=no_depot||to_jsonb(i.id); else perdidos:=perdidos||to_jsonb(i.id); end if;$a$,$b$        if rp_pixel_private.cheia(c->'bag',i.id,espaco+3) then perdidos:=perdidos||to_jsonb(i.id);$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 13'; end if;
+    if src=antes then raise exception 'desfazer revisao-geral: troca 14'; end if;
     antes:=src;src:=replace(src,$a$    foreach achado in array array_remove(array[case when random()<least(1,.1*taxa) then 'selo-lendario' end,case when random()<least(1,.2*taxa) then 'nucleo-de-ruptura' end],null) loop
       if not rp_pixel_private.cheia(c->'bag',achado,espaco) then c:=rp_pixel_private.guardar(c,achado);itens:=itens||to_jsonb(achado);
       elsif rp_pixel_private.sobra_no_depot(achado) then no_depot:=no_depot||to_jsonb(achado); else perdidos:=perdidos||to_jsonb(achado); end if;
@@ -78,26 +81,26 @@ $b$);
       c:=rp_pixel_private.guardar(c,'selo-lendario');itens:=itens||to_jsonb('selo-lendario'::text); end if;
     if random()<least(1,.2*taxa) and not rp_pixel_private.cheia(c->'bag','nucleo-de-ruptura',espaco) then
       c:=rp_pixel_private.guardar(c,'nucleo-de-ruptura');itens:=itens||to_jsonb('nucleo-de-ruptura'::text); end if;$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 14'; end if;
+    if src=antes then raise exception 'desfazer revisao-geral: troca 15'; end if;
     antes:=src;src:=replace(src,$a$      if rp_pixel_private.cheia(c->'bag',i.id,espaco+(case when i.slot is not null then 3 else 0 end)) then
         if rp_pixel_private.sobra_no_depot(i.id) then no_depot:=no_depot||to_jsonb(i.id);continue; end if;
         ouro:=$a$,$b$      if rp_pixel_private.cheia(c->'bag',i.id,espaco+(case when i.slot is not null then 3 else 0 end)) then
         ouro:=$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 15'; end if;
-    antes:=src;src:=replace(src,$a$perdidos jsonb:='[]'; no_depot jsonb:='[]'; i rp_pixel_private.cat_itens%rowtype;$a$,$b$perdidos jsonb:='[]'; i rp_pixel_private.cat_itens%rowtype;$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 16'; end if;
+    antes:=src;src:=replace(src,$a$perdidos jsonb:='[]'; no_depot jsonb:='[]'; i rp_pixel_private.cat_itens%rowtype;$a$,$b$perdidos jsonb:='[]'; i rp_pixel_private.cat_itens%rowtype;$b$);
+    if src=antes then raise exception 'desfazer revisao-geral: troca 17'; end if;
     execute src;
   end if;
 
   src:=pg_get_functiondef('rp_pixel_private.dungeon_bau(jsonb,text,jsonb,integer,integer)'::regprocedure);
   if position('sobra_no_depot' in src)>0 then
     antes:=src;src:=replace(src,$a$'perdidos',perdidos,'depot',no_depot,$a$,$b$'perdidos',perdidos,$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 17'; end if;
+    if src=antes then raise exception 'desfazer revisao-geral: troca 18'; end if;
     antes:=src;src:=replace(src,$a$    if rp_pixel_private.cheia(c->'bag',q,espaco+3) then
       if rp_pixel_private.sobra_no_depot(q) then no_depot:=no_depot||to_jsonb(q); else perdidos:=perdidos||to_jsonb(q); end if;$a$,$b$    if rp_pixel_private.cheia(c->'bag',q,espaco+3) then perdidos:=perdidos||to_jsonb(q);$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 18'; end if;
-    antes:=src;src:=replace(src,$a$perdidos jsonb:='[]'; no_depot jsonb:='[]'; ids text[]$a$,$b$perdidos jsonb:='[]'; ids text[]$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 19'; end if;
+    antes:=src;src:=replace(src,$a$perdidos jsonb:='[]'; no_depot jsonb:='[]'; ids text[]$a$,$b$perdidos jsonb:='[]'; ids text[]$b$);
+    if src=antes then raise exception 'desfazer revisao-geral: troca 20'; end if;
     execute src;
   end if;
 
@@ -110,35 +113,35 @@ $b$);
       active_tag=case when recusas ? coalesce(w.active_tag,'') then null else w.active_tag end
       where w.owner_id=me and w.hero=ch and w.marks ?| array(select e.value from jsonb_array_elements_text(recusas) e where e.value is not null);
   end if;$a$,$b$  if erro is not null then return jsonb_build_object('erro',erro,'rev',conta.rev,'heroi',c0,'ficha',f,'mp',st->'mp'); end if;$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 20'; end if;
+    if src=antes then raise exception 'desfazer revisao-geral: troca 21'; end if;
     antes:=src;src:=replace(src,$a$o.marca_dados->>'choice',o.joias,o.quantas) order by o.item,o.preco::numeric/o.quantas,o.id),'[]')
           from (select * from rp_pixel_private.mercado q where q.vendido is null order by q.vendedor=me desc,q.criado desc limit 300) o),$a$,$b$o.marca_dados->>'choice',o.joias) order by o.item,o.preco,o.id),'[]')
           from (select * from rp_pixel_private.mercado q where q.vendido is null order by q.criado desc limit 300) o),$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 21'; end if;
-    antes:=src;src:=replace(src,$a$detalhe:=jsonb_build_object('cancelou',oferta.item,'quantas',oferta.quantas,$a$,$b$detalhe:=jsonb_build_object('cancelou',oferta.item,$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 22'; end if;
-    antes:=src;src:=replace(src,$a$detalhe:=jsonb_build_object('comprou',oferta.item,'quantas',oferta.quantas,$a$,$b$detalhe:=jsonb_build_object('comprou',oferta.item,$b$);
+    antes:=src;src:=replace(src,$a$detalhe:=jsonb_build_object('cancelou',oferta.item,'quantas',oferta.quantas,$a$,$b$detalhe:=jsonb_build_object('cancelou',oferta.item,$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 23'; end if;
-    antes:=src;src:=replace(src,$a$        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||(select jsonb_agg(jsonb_build_array(oferta.item,case when oferta.marca_dados is not null or oferta.joias is not null then oferta.marca end)) from generate_series(1,oferta.quantas)));$a$,$b$        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,case when oferta.marca_dados is not null or oferta.joias is not null then oferta.marca end)));$b$);
+    antes:=src;src:=replace(src,$a$detalhe:=jsonb_build_object('comprou',oferta.item,'quantas',oferta.quantas,$a$,$b$detalhe:=jsonb_build_object('comprou',oferta.item,$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 24'; end if;
-    antes:=src;src:=replace(src,$a$elsif rp_pixel_private.ocupa(rp_pixel_private.ids(b->'bolsa')||(select jsonb_agg(to_jsonb(oferta.item)) from generate_series(1,oferta.quantas)))>(f->>'espacos')::int then erro:='cheia';$a$,$b$elsif rp_pixel_private.cheia(rp_pixel_private.ids(b->'bolsa'),oferta.item,(f->>'espacos')::int) then erro:='cheia';$b$);
+    antes:=src;src:=replace(src,$a$        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||(select jsonb_agg(jsonb_build_array(oferta.item,case when oferta.marca_dados is not null or oferta.joias is not null then oferta.marca end)) from generate_series(1,oferta.quantas)));$a$,$b$        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')||jsonb_build_array(jsonb_build_array(oferta.item,case when oferta.marca_dados is not null or oferta.joias is not null then oferta.marca end)));$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 25'; end if;
-    antes:=src;src:=replace(src,$a$detalhe:=jsonb_build_object('anunciou',i.id,'quantas',grau,'preco',total,$a$,$b$detalhe:=jsonb_build_object('anunciou',i.id,'preco',total,$b$);
+    antes:=src;src:=replace(src,$a$elsif rp_pixel_private.ocupa(rp_pixel_private.ids(b->'bolsa')||(select jsonb_agg(to_jsonb(oferta.item)) from generate_series(1,oferta.quantas)))>(f->>'espacos')::int then erro:='cheia';$a$,$b$elsif rp_pixel_private.cheia(rp_pixel_private.ids(b->'bolsa'),oferta.item,(f->>'espacos')::int) then erro:='cheia';$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 26'; end if;
-    antes:=src;src:=replace(src,$a$insert into rp_pixel_private.mercado(quantas,vendedor,nome,item,preco,marca,marca_dados,joias) values(grau,me,left(coalesce(nullif(conta.data->>'nick',''),'Aventureiro'),24),i.id,total::bigint,$a$,$b$insert into rp_pixel_private.mercado(vendedor,nome,item,preco,marca,marca_dados,joias) values(me,left(coalesce(nullif(conta.data->>'nick',''),'Aventureiro'),24),i.id,total::bigint,$b$);
+    antes:=src;src:=replace(src,$a$detalhe:=jsonb_build_object('anunciou',i.id,'quantas',grau,'preco',total,$a$,$b$detalhe:=jsonb_build_object('anunciou',i.id,'preco',total,$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 27'; end if;
+    antes:=src;src:=replace(src,$a$insert into rp_pixel_private.mercado(quantas,vendedor,nome,item,preco,marca,marca_dados,joias) values(grau,me,left(coalesce(nullif(conta.data->>'nick',''),'Aventureiro'),24),i.id,total::bigint,$a$,$b$insert into rp_pixel_private.mercado(vendedor,nome,item,preco,marca,marca_dados,joias) values(me,left(coalesce(nullif(conta.data->>'nick',''),'Aventureiro'),24),i.id,total::bigint,$b$);
+    if src=antes then raise exception 'desfazer revisao-geral: troca 28'; end if;
     antes:=src;src:=replace(src,$a$        b:=jsonb_set(b,'{bolsa}',(select coalesce(jsonb_agg(v.value order by v.o) filter(where not(v.igual and v.r<=grau)),'[]') from (select q.*,row_number() over(partition by q.igual order by q.o-1=n desc,q.o) r
           from (select e.value,e.o,case when i.slot is null then e.value->>0=i.id else e.o-1=n end igual from jsonb_array_elements(b->'bolsa') with ordinality e(value,o)) q) v));
         c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-golpe);
 $a$,$b$        b:=jsonb_set(b,'{bolsa}',(b->'bolsa')-n);c:=c||jsonb_build_object('gold',(c->>'gold')::bigint-golpe);
 $b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 28'; end if;
+    if src=antes then raise exception 'desfazer revisao-geral: troca 29'; end if;
     antes:=src;src:=replace(src,$a$      total:=floor((payload->>'preco')::numeric); golpe:=greatest(1,ceil(coalesce(total,0)*.02));
       -- `quantas` iguais no mesmo anúncio, só do que empilha; o preço é o do lote inteiro.
       grau:=case when i.slot is null then least(rp_pixel_private.inteiro(payload->>'quantas',1,1000,1),(select count(*) from jsonb_array_elements(b->'bolsa') e where e.value->>0=i.id))::int else 1 end;$a$,$b$      total:=floor((payload->>'preco')::numeric); golpe:=greatest(1,ceil(coalesce(total,0)*.02));$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 29'; end if;
-    antes:=src;src:=replace(src,$a$    n:=rp_pixel_private.inteiro(payload->>'quantas',1,100,1); golpe:=n/5*22+n%5*5;$a$,$b$    n:=case when payload->>'quantas'='5' then 5 else 1 end; golpe:=case n when 5 then 22 else 5 end;$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 30'; end if;
+    antes:=src;src:=replace(src,$a$    n:=rp_pixel_private.inteiro(payload->>'quantas',1,100,1); golpe:=n/5*22+n%5*5;$a$,$b$    n:=case when payload->>'quantas'='5' then 5 else 1 end; golpe:=case n when 5 then 22 else 5 end;$b$);
+    if src=antes then raise exception 'desfazer revisao-geral: troca 31'; end if;
     antes:=src;src:=replace(src,$a$  elsif op='vender_lote' then
     -- Várias peças da mochila de uma vez: `pecas` é a lista que o jogador viu, [[posição, item], …]. Se uma mudou de lugar, está trancada ou tem
     -- jóia encaixada, nada é vendido.
@@ -163,11 +166,11 @@ $b$);
       end if;
     end if;
   elsif op in('trancar','destrancar') then$a$,$b$  elsif op in('trancar','destrancar') then$b$);
-    if src=antes then raise exception 'desfazer revisao-geral: troca 31'; end if;
-    antes:=src;src:=replace(src,$a$  if erro is null and op in('vender','vender_lote','vender_espolio',$a$,$b$  if erro is null and op in('vender','vender_espolio',$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 32'; end if;
-    antes:=src;src:=replace(src,$a$    select coalesce(sum(q.ouro),0) into dano from (select w.ouro from rp_pixel_private.boss_ajuda w where w.dono=me and w.heroi=ch and w.estado='aberta' for update) q;$a$,$b$    select coalesce(sum(w.ouro),0) into dano from rp_pixel_private.boss_ajuda w where w.dono=me and w.heroi=ch and w.estado='aberta';$b$);
+    antes:=src;src:=replace(src,$a$  if erro is null and op in('vender','vender_lote','vender_espolio',$a$,$b$  if erro is null and op in('vender','vender_espolio',$b$);
     if src=antes then raise exception 'desfazer revisao-geral: troca 33'; end if;
+    antes:=src;src:=replace(src,$a$    select coalesce(sum(q.ouro),0) into dano from (select w.ouro from rp_pixel_private.boss_ajuda w where w.dono=me and w.heroi=ch and w.estado='aberta' for update) q;$a$,$b$    select coalesce(sum(w.ouro),0) into dano from rp_pixel_private.boss_ajuda w where w.dono=me and w.heroi=ch and w.estado='aberta';$b$);
+    if src=antes then raise exception 'desfazer revisao-geral: troca 34'; end if;
     execute src;
   end if;
 end $migration$;

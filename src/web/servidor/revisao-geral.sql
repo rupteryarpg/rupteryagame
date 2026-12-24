@@ -7,7 +7,7 @@
 --  5. Vender ou jogar fora uma peça com imbuimento limpa o registro dela na carteira de Poeira.
 --  6. Prêmio da GvG respeita o teto de ouro da conta também no livro-razão.
 --  7. Party na sala de chefe: quem está na luta continua online e com a vida certa no painel. Antes o servidor só contava quem caçava: depois
---     de 15 s na sala o painel congelava, e o aliado aparecia desligado com 100% de vida.
+--     de 15 s na sala o painel congelava, e o aliado aparecia desligado com 100% de vida. E Inspecionar diz qual pet está com o jogador.
 -- Melhorias:
 --  8. Mochila cheia: peça de chefe, material, selo, jóia e saque de Eco que se perderiam vão para o depot da conta, se couber (`depot` no prêmio).
 --  9. vender_lote: várias peças da mochila de uma vez, as que o jogador viu na lista.
@@ -91,6 +91,10 @@ $b$);
   if position('boss_members' in src)=0 then
     antes:=src;src:=replace(src,$a$'online',coalesce(pl.updated_at>t-interval '15 seconds',false))$a$,$b$'online',coalesce(pl.updated_at>t-interval '15 seconds',false) or exists(select from rp_pixel_private.boss_members bm where bm.player=m.user_id and bm.seen>t-interval '15 seconds'))$b$);
     if src=antes then raise exception 'revisao-geral: membro da guilda mudou'; end if;
+    -- Inspecionar também diz qual pet está com o jogador
+    antes:=src;src:=replace(src,$a$      'graus',coalesce(c->'graus','{}'),$a$,$b$      'graus',coalesce(c->'graus','{}'),
+      'pet',case when jsonb_typeof(c->'pets'->'tem')='array' and (c->'pets'->'tem') ? (c->'pets'->>'ativo') then c->'pets'->>'ativo' end,$b$);
+    if src=antes then raise exception 'revisao-geral: inspecionar mudou'; end if;
     execute src;
   end if;
 
