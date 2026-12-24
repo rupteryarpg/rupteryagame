@@ -29,7 +29,7 @@ const RPRuptura=window.RPRuptura=(()=>{
   catch{if(acao==='entrar')notify('Sem resposta do servidor. Tente de novo.');return null}
   finally{pedindo=false}
  }
- async function estado(){lido=performance.now();const r=await pede('estado');if(!r){lido=performance.now()-6e5+15e3;return}abre=+r.abre||0;depois=+r.depois||0;if(r.premio)premio()}
+ async function estado(){lido=performance.now();const r=await pede('estado');if(!r){lido=performance.now()-6e5+15e3;return}abre=+r.abre||0;depois=+r.depois||0;if(r.dentro)visto=abre;if(r.premio)premio()}
  async function premio(){
   if(premiando)return;premiando=true;const r=await pede('premio').finally(()=>{premiando=false});if(!r?.premios?.length)return
   const q=r.premios[0],ovo=(q.itens||[]).includes('pet-trex')||(q.depot||[]).includes('pet-trex'),nome=id=>rupteryaRPG.items.find(i=>i.id===id)?.name||RPJoias.nome(id)
@@ -50,7 +50,7 @@ const RPRuptura=window.RPRuptura=(()=>{
  function tique(z){for(const m of monsters)if(!m.dead&&!m.aggro&&!m.returning&&!p.dead&&m.cfg.zone===z.id&&mesmoTrecho(m,p)){m.aggro=true}}
  function servidor(dg){
   const z=Frontier.huntAt(p),antes=ev;ev=dg.ev;if(!ev)return
-  if(!antes||antes[2]!==ev[2])for(const m of doVale(z)){const de=m.maxhp;m.cfg.units=Math.round(m.cfg.hpBase*ev[2]/100);m.cfg.hp=m.maxhp=Math.round(m.cfg.units*(m.cfg.boss?1.4:1.25)); // a mesma conta de Ecos.balance
+  if(!antes||antes[2]!==ev[2])for(const m of doVale(z)){const de=m.maxhp;m.cfg.hp=m.maxhp=Math.round(Math.round(m.cfg.hpBase*ev[2]/100)*(m.cfg.boss?1.4:1.25)); // a conta de Ecos.balance; `units` não muda: no banco a vida é uma fração
    if(!m.dead&&de>0)m.hp=Math.min(m.maxhp,m.hp*m.maxhp/de)}
   if(antes&&ev[0]>antes[0]){const h=ev[0];if(h===CHEFE){faixa('O T-Rex Rubro acordou','Ele está na Boca da Caldeira.','rex');shake?.(true);window.RPSom?.combat?.golpeRex?.()}
    else faixa('Horda '+h+' de '+G.hordas.length,G.hordas[h-1].nome,'')}
@@ -108,11 +108,13 @@ const RPRuptura=window.RPRuptura=(()=>{
  function clique(){if(pertoDaPorta())return janela();const z=Frontier.huntAt(p),q=center(G.porta[0],z.base+Lateral.zonas[z.key].faixas[0].y0+1);indo={ate:worldTime+20,x:q.gx};Frontier.routeStep(q)}
  // ---------- janela "Entrar na ruptura?" ----------
  function fecha(){aberto?.close();aberto=null}
+ // A chance vem de pets.json (trex → quedas: 1 em 33,3333).
+ const chanceDoOvo=()=>(Math.round(1000/RPPets.LISTA.trex.quedas[0][1])/10).toLocaleString('pt-BR')
  function janela(){
   if(aberto||typeof ready==='undefined'||!ready||!p)return
   const d=el('dialog');d.id='rp-dg-janela';d.className='rp-rup';d.setAttribute('aria-label','Ruptura Ativa')
   const topo=el('header',''),rex=el('canvas','rup-rex');rex.width=241;rex.height=147;topo.append(el('small','','Ruptura Ativa'),el('h2','',G.nome),rex);const conta=el('span','rup-conta','');topo.append(conta);d.append(topo)
-  const l=el('ul','dg-loot');for(const t of ['Até '+G.maximo+' pessoas por grupo. Vocês esperam juntos no acampamento até a hora','Vençam as '+G.hordas.length+' hordas e o T-Rex Rubro. Os bichos vêm no seu nível','Quem ajuda a derrubar o T-Rex ganha o prêmio de chefe','3% de chance do Ovo de T-Rex, que dá para chocar ou vender','Quem cai volta para a praça e pode entrar de novo'])l.append(el('li','',t));d.append(l)
+  const l=el('ul','dg-loot');for(const t of ['Até '+G.maximo+' pessoas por grupo. Vocês esperam juntos no acampamento até a hora','Vençam as '+G.hordas.length+' hordas e o T-Rex Rubro. Os bichos vêm no seu nível','Quem ajuda a derrubar o T-Rex ganha o prêmio de chefe',chanceDoOvo()+'% de chance do Ovo de T-Rex, que dá para chocar ou vender','Quem cai volta para a praça e pode entrar de novo'])l.append(el('li','',t));d.append(l)
   const pe=el('footer',''),vai=el('button','dg-vai','Entrar na ruptura'),nao=el('button','','Agora não'),r=el('small','','');vai.type=nao.type='button';vai.onclick=entrar;nao.onclick=fecha;pe.append(r,nao,vai);d.append(pe)
   d.onclose=()=>{d.remove();if(aberto===d)aberto=null};d.onclick=e=>{if(e.target===d)fecha()};Object.assign(d,{conta,r,vai,rex});document.body.append(d);aberto=d;d.showModal();nao.focus({preventScroll:true});d.scrollTop=0;pinta();if(!abre||performance.now()-lido>6e4)estado()
  }

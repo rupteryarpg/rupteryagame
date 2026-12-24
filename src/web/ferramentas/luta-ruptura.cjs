@@ -4,7 +4,7 @@
 // node ferramentas/luta-ruptura.cjs <classe> <nivel> [grupo=1] [minutos=12] [raridade 0 a 5=2]  ·  REX=1 pula as hordas  ·  POCOES=60 poções grandes
 const {iniciar}=require('../servidor/teste/jogo.cjs')
 const [classe,nivel,N,MIN,RAR]=[process.argv[2],+process.argv[3],+(process.argv[4]||1),+(process.argv[5]||12),+(process.argv[6]||2)],P='rp_pixel_private.'
-;(async()=>{const j=await iniciar({}),p=j.pagina,sql=j.banco.sql,eu=()=>j.contas[0].id;p.setDefaultTimeout(25000);const ate=(f,a,ms=25000)=>p.waitForFunction(f,a,{timeout:ms,polling:200}),linhas=[],diz=s=>linhas.push(s)
+;(async()=>{const j=await iniciar({}),p=j.pagina,sql=j.banco.sql,eu=()=>j.contas[0].id;p.setDefaultTimeout(25000);const ate=(f,a,ms=25000)=>p.waitForFunction(f,a,{timeout:ms,polling:200}),linhas=[],diz=s=>{linhas.push(s);console.log(s)}
  try{
   const ini=Math.round(Date.now()/1000)+300;await sql(`create or replace function ${P}ruptura_janela(t timestamptz) returns timestamptz language sql stable set search_path='' as $f$ select to_timestamp(${ini}) $f$`)
   await j.entrar(p,classe,'Luta')
@@ -22,12 +22,13 @@ const [classe,nivel,N,MIN,RAR]=[process.argv[2],+process.argv[3],+(process.argv[
   const medeDe=j.trafego.length,medeT=Date.now();await sql(`update ${P}dungeons set evento=evento||jsonb_build_object('em',extract(epoch from now()))`)
   await p.evaluate(()=>{const l=window.__golpes={rex:[],resto:[]},d=damagePlayer;damagePlayer=function(n,m){const h=p.hp,r=d.apply(this,arguments);if(p.hp<h)(m?.id==='d_rex'?l.rex:l.resto).push((h-p.hp)/p.maxhp);return r}})
   // Ajudantes: a cada segundo, os outros N-1 tiram do alvo do herói a mesma vida que ele tirou nesse segundo.
-  const PAS=[[63,3],[0,16],[63,29]],t0=Date.now();let t=t0,ha=0,quedas=0,min=100,q0=await p.evaluate(()=>RPConsumiveis.quantos?.('vida')??rupteryaRPG.bag().length),antes={}
+  const PAS=[[63,3],[0,16],[63,29]],t0=Date.now();let t=t0,ha=0,quedas=0,olho=0,min=100,q0=await p.evaluate(()=>RPConsumiveis.quantos?.('vida')??rupteryaRPG.bag().length),antes={}
   while(Date.now()-t0<MIN*60000){
    if(process.env.REX&&(await p.evaluate(()=>RPRuptura.ver().ev?.[0]||0))<6)await sql(`update ${P}olimpo_spawns set hp=null,wakes=now()+interval '1 day',generation=generation+1 where i between 20000 and 20099 and (wakes is null or wakes<now()+interval '1 minute')`)
    const s=await p.evaluate(()=>({morto:p.dead,hp:Math.round(100*p.hp/p.maxhp),andar:RPDungeon.estado().andar,ev:RPRuptura.ver().ev,on:RHUNT.farm().on,passa:RPRuptura.passa(RPDungeon.estado().andar),rex:RPRuptura.rex()&&!RPRuptura.rex().dead?Math.round(100*RPRuptura.rex().hp/RPRuptura.rex().maxhp):null,bolsa:rupteryaRPG.bag().length}))
    if(s.hp<min)min=s.hp
    if(s.ev&&s.ev[0]!==ha){diz(`  ${ha?ha===6?'T-Rex':'horda '+ha:'passagem'} em ${((Date.now()-t)/1000).toFixed(0)} s · vida mínima ${min}% · itens na bolsa ${s.bolsa}`);t=Date.now();min=100;ha=s.ev[0]}
+   if(process.env.OLHO&&Date.now()-olho>15000){olho=Date.now();console.log('    '+((olho-t0)/1000).toFixed(0)+' s '+JSON.stringify(await p.evaluate(()=>{const m=RPRuptura.rex();return {ev:RPRuptura.ver().ev?.slice(0,3),hp:Math.round(p.hp/p.maxhp*100),mp:Math.round(p.mp),eu:[p.gx,p.gy-Frontier.huntAt(p).base],farm:[RHUNT.farm().on,RHUNT.farm().status],alvo:target?.id,rex:m&&!m.dead&&{hp:Math.round(m.hp/m.maxhp*100),em:[m.gx,m.gy-Frontier.huntAt(p).base],aggro:m.aggro,volta:m.returning,tonto:m.stun>worldTime}}})))}
    if(s.morto){diz(`  morreu na horda ${ha}, com o T-Rex em ${s.rex}%, aos ${((Date.now()-t0)/1000).toFixed(0)} s (${((Date.now()-t)/1000).toFixed(0)} s nesta)`);quedas++
     // Volta à praça, espera os 20 s e entra de novo no mesmo grupo, como uma pessoa faria.
     await p.evaluate(()=>document.querySelector('#respawn').click());await ate(()=>!p.dead);let ok=false;for(let k=0;k<30&&!ok;k++){await p.waitForTimeout(1500);if(!await p.evaluate(()=>!!Frontier.town(p)))continue;await p.evaluate(()=>RPRuptura.entrar());ok=await p.waitForFunction(()=>!!RPDungeon.zona(Frontier.huntAt(p).id),null,{timeout:3000}).then(()=>true,()=>false)}
@@ -40,4 +41,4 @@ const [classe,nivel,N,MIN,RAR]=[process.argv[2],+process.argv[3],+(process.argv[
   if(!/VENCEU|morreu/.test(linhas.at(-1)))diz('  parou no tempo pedido · '+JSON.stringify(await p.evaluate(()=>[RPRuptura.ver().ev,RPDungeon.estado().andar,RPRuptura.rex()&&Math.round(RPRuptura.rex().hp),Math.round(p.hp/p.maxhp*100)])))
   fimAjuda=true;if(process.env.OPS){const o={};for(const t of j.trafego.slice(medeDe)){const k=t.op,q=o[k]||=[0,0,0];q[0]++;q[1]+=JSON.stringify(t.json||'').length;q[2]+=JSON.stringify(t.corpo||'').length}diz(JSON.stringify(o));const t=j.trafego.filter(t=>t.op==='sync').at(-3);diz(JSON.stringify(Object.fromEntries(Object.entries(t.json).map(([k,v])=>[k,JSON.stringify(v).length]))));diz(JSON.stringify(t.json).slice(0,3500))}const z=require('node:zlib'),l=j.trafego.slice(medeDe).map(t=>JSON.stringify(t.json||'')),mins=(Date.now()-medeT)/60000,kb=f=>(l.reduce((a,t)=>a+f(t),0)/1024/mins).toFixed(0);diz(`  dados recebidos por este herói: ${kb(t=>t.length)} KB por minuto (${kb(t=>z.gzipSync(t).length)} KB em gzip), ${(l.length/mins).toFixed(0)} respostas por minuto`)
   const g=await p.evaluate(()=>__golpes),conta=l=>l.length?l.length+' golpes, média '+(100*l.reduce((a,b)=>a+b)/l.length).toFixed(1)+'% da vida, maior '+(100*Math.max(...l)).toFixed(0)+'%':'nenhum golpe';diz('  apanhou do T-Rex: '+conta(g.rex)+' · das hordas: '+conta(g.resto))
- }catch(e){diz('  erro '+String(e.stack||e).slice(0,500)+' '+JSON.stringify(j.erros).slice(0,300))}finally{console.log(linhas.join('\n'));await j.fechar();process.exit(0)}})()
+ }catch(e){diz('  erro '+String(e.stack||e).slice(0,500)+' '+JSON.stringify(j.erros).slice(0,300))}finally{await j.fechar();process.exit(0)}})()

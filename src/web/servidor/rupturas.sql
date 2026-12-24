@@ -125,6 +125,8 @@ begin
   if acao='estado' then
     return jsonb_build_object('ok',true,'agora',round(extract(epoch from t)*1000),'abre',round(extract(epoch from ini)*1000),
       'depois',round(extract(epoch from rp_pixel_private.ruptura_janela(ini+make_interval(mins=>(g->>'duracaoMin')::int,secs=>1)))*1000),
+      -- Já entrou nesta abertura e o grupo ainda luta: a tela deixa voltar, mesmo depois de recarregar a página.
+      'dentro',exists(select from rp_pixel_private.dungeon_visitas w join rp_pixel_private.dungeons z on z.corrida=w.corrida where w.user_id=me and w.heroi=ch and w.mapa=(g->>'mapa')::int and w.janela=floor(extract(epoch from ini)) and z.fecha>t and not z.evento ? 'fim'),
       'premio',exists(select from rp_pixel_private.dungeon_visitas w where w.user_id=me and w.heroi=ch and w.mapa=(g->>'mapa')::int and w.venceu and not w.bau));
   elsif acao='premio' then
     -- Uma vez por herói e por ruptura vencida. Quem caiu ou fechou o jogo depois de ajudar recebe quando voltar.
