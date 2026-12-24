@@ -132,6 +132,8 @@ declare ch text:=new.active; a jsonb:=old.data->'characters'->ch; n jsonb:=new.d
 begin
   if old.active is distinct from ch or jsonb_typeof(a) is distinct from 'object' or jsonb_typeof(n) is distinct from 'object'
      or (a->'xp' is not distinct from n->'xp' and a->'level' is not distinct from n->'level') then return new; end if;
+  -- Sem lease não há ninguém jogando: é a cópia diária devolvendo a conta (devolver_conta).
+  if new.lease is null then return new; end if;
   -- Salto de mais de 10 níveis numa gravação não é caçada (ferramenta de teste).
   if coalesce((n->>'level')::int,1)-coalesce((a->>'level')::int,1) not between 0 and 10 then return new; end if;
   select h.descanso into quem from rp_pixel_private.casas h where h.user_id=new.user_id;
@@ -186,5 +188,28 @@ begin
     if op='casa' then return rp_pixel_private.casa_command(payload); end if;$b$);
   if src=antes then raise exception 'casa: rp_jogo mudou'; end if;
   execute src;
+end $migration$;
+
+-- A cópia diária (copia-diaria.sql) passa a guardar e a devolver a casa também.
+do $migration$
+declare src text; antes text;
+begin
+  if to_regprocedure('rp_pixel_private.copiar_dia(boolean)') is null then return; end if;
+  src:=pg_get_functiondef('rp_pixel_private.copiar_dia(boolean)'::regprocedure);antes:=src;
+  if position($a$('casas','user_id')$a$ in src)=0 then
+    src:=replace(src,$a$('deposito','user_id'),$a$,$b$('deposito','user_id'),('casas','user_id'),$b$);
+    if src=antes then raise exception 'casa: copiar_dia mudou'; end if;
+    execute src;
+  end if;
+  src:=pg_get_functiondef('rp_pixel_private.devolver_conta(date,uuid)'::regprocedure);antes:=src;
+  if position('rp_pixel_private.casas' in src)=0 then
+    src:=replace(src,$a$  update rp_pixel_private.combate b set ficha_ate=now()-interval '1 day' where b.user_id=quem;$a$,$b$  if to_regclass('rp_pixel_private.casas') is not null then
+    delete from rp_pixel_private.casas x where x.user_id=quem;
+    insert into rp_pixel_private.casas select (jsonb_populate_record(null::rp_pixel_private.casas,c.linha)).* from rp_pixel_private.copia_diaria c where c.dia=quando and c.tabela='casas' and c.chave=quem::text;
+  end if;
+  update rp_pixel_private.combate b set ficha_ate=now()-interval '1 day' where b.user_id=quem;$b$);
+    if src=antes then raise exception 'casa: devolver_conta mudou'; end if;
+    execute src;
+  end if;
 end $migration$;
 commit;
