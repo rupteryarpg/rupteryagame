@@ -1,7 +1,7 @@
 // Luta de chefe de verdade, com 1 a 5 telas no servidor local: tira quadros da mecânica e diz o que aconteceu (rode o build antes).
 //   node ferramentas/luta-chefes.cjs pasta <chefe> [jogadores 1-5] [certo|errado] [golpes]
 // certo: cada herói vai para onde deve; errado: ficam parados longe. golpes: espera e fotografa os golpes comuns, sem mecânica.
-// Variáveis: Q quadros por segundo (4) · SEG duração da filmagem depois que a mecânica começa · TELA LxA (960x540) · VIDA=1 deixa o herói morrer · ATRASO ms de rede
+// Variáveis: Q quadros por segundo (4) · FILME=1 grava todos os quadros e o quadros.txt (ffmpeg -f concat -i quadros.txt luta.gif) · SEG duração da filmagem depois que a mecânica começa · TELA LxA (960x540) · VIDA=1 deixa o herói morrer · ATRASO ms de rede
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),{iniciar}=require('../servidor/teste/jogo.cjs'),CFG=require('../chefes.json'),{robo}=require('../servidor/teste/robo-chefes.cjs')
 const [,,pasta,chefe='w_demon',N='1',modo='certo',extra]=process.argv,n=+N,E=process.env,[W,H]=(E.TELA||'960x540').split('x').map(Number),P='rp_pixel_private.',espera=ms=>new Promise(ok=>setTimeout(ok,ms))
@@ -35,7 +35,12 @@ const golpes=modo==='golpes'||extra==='golpes'
    await g[0].waitForFunction(()=>RPMecanicas.estado().M?.k,null,{timeout:12000}).catch(async()=>{console.log('NÃO COMEÇOU',JSON.stringify(await sql(`select boss,health,maxhp,mec from ${P}boss_rooms`)),JSON.stringify(await sql(`select hero,life,versao,seen from ${P}boss_members`)),JSON.stringify(j.trafego.filter(t=>t.op==='sala').slice(-2)).slice(0,900),JSON.stringify(j.erros).slice(0,600))});console.log('começou',await g[0].evaluate(()=>{const {M}=RPMecanicas.estado();return JSON.stringify({k:M.k,fim:M.fim-RPWorld.relogio(),o:M.o})}))
    // Cada herói sabe o que fazer.
    if(modo!=='errado')await Promise.all(g.map((q,i)=>q.evaluate(robo,[i,n])))
-   const q=+(E.Q||4),seg=+(E.SEG||(CFG[chefe].seg||12)+3),t0=Date.now();while(Date.now()-t0<seg*1000){const a=Date.now();await foto();await espera(Math.max(0,1000/q-(Date.now()-a)))}
+   const q=+(E.Q||4),seg=+(E.SEG||(CFG[chefe].seg||12)+3),t0=Date.now()
+   if(E.FILME){// o navegador manda cada quadro que desenhou, com a hora; o arquivo quadros.txt (formato concat) diz ao ffmpeg quanto dura cada um
+    const c=await g[0].context().newCDPSession(g[0]),l=[];c.on('Page.screencastFrame',f=>{const n=String(l.length).padStart(4,'0')+'.jpg';fs.writeFileSync(path.join(pasta,n),Buffer.from(f.data,'base64'));l.push([n,f.metadata.timestamp]);c.send('Page.screencastFrameAck',{sessionId:f.sessionId}).catch(()=>0)})
+    await c.send('Page.startScreencast',{format:'jpeg',quality:92,everyNthFrame:2});await espera(seg*1000);await c.send('Page.stopScreencast');k=l.length
+    fs.writeFileSync(path.join(pasta,'quadros.txt'),l.map(([n,t],i)=>`file '${n}'\nduration ${(l[i+1]?l[i+1][1]-t:.1).toFixed(4)}`).join('\n')+'\n')
+   }else while(Date.now()-t0<seg*1000){const a=Date.now();await foto();await espera(Math.max(0,1000/q-(Date.now()-a)))}
    for(const [i,q] of g.entries())console.log(i,H[i],JSON.stringify(await q.evaluate(()=>({ev:__ev,vida:Math.round(p.hp/p.maxhp*100),boss:Salas.boss()&&[Salas.boss().hp,Salas.boss().maxhp,Math.round(Salas.boss().stun-worldTime)],M:RPMecanicas.estado().M&&{...RPMecanicas.estado().M,o:undefined},harpias:RPMecanicas.estado().harpias.size}))))
   }
   const soma={};for(const t of j.trafego)for(const [i,v] of t.corpo?.pecas||[]){const q=H[t.quem]+' '+i;soma[q]=+((soma[q]||0)+v).toFixed(2)}if(Object.keys(soma).length)console.log('golpes nas peças',JSON.stringify(soma));
