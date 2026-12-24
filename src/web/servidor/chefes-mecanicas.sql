@@ -38,6 +38,7 @@ declare
 begin
   b:=g->r.boss;
   if coalesce((q->>'tonto')::bigint,0)>ms then dano:=round(dano*(1+(g->>'vulneravel')::numeric/100)); end if;
+  r.maxhp:=coalesce(r.maxhp,r.health); -- a vida cheia, vista no primeiro golpe
   r.health:=greatest(0,r.health-dano);
   if r.health=0 or b is null or not coalesce((g->>'ligado')::boolean,true) then r.mec:=null; return r; end if;
   select count(*),coalesce(bool_and(m.versao>=2),false),coalesce(jsonb_agg(jsonb_build_object('id',m.player,'x',m.x,'y',m.y,'anda',m.walking) order by m.player),'[]') into vivos,todos,gente
@@ -216,15 +217,13 @@ begin
   src:=pg_get_functiondef('rp_pixel_private.boss_room_command(text,jsonb)'::regprocedure);
   if position('chefe_mec(' in src)=0 then
     foreach par slice 1 in array array[
-     [$t$insert into rp_pixel_private.boss_rooms(room_key,boss,party_id,health) values(k,b,g,mx) returning * into r;$t$,
-      $t$insert into rp_pixel_private.boss_rooms(room_key,boss,party_id,health,maxhp) values(k,b,g,mx,mx) returning * into r;$t$],
      [$t$insert into rp_pixel_private.boss_members(player,hero,run,lease) values(me,ch,r.run,tab)$t$,
       $t$insert into rp_pixel_private.boss_members(player,hero,run,lease,versao) values(me,ch,r.run,tab,case when payload->>'v'='2' then 2 else 1 end)$t$],
      [$t$do update set hero=ch,lease=tab,run=r.run,seen=t,$t$,$t$do update set hero=ch,lease=tab,run=r.run,seen=t,versao=excluded.versao,$t$],
      [$t$r.health:=greatest(0,r.health-power);
       update rp_pixel_private.boss_rooms set health=r.health,driver=r.driver,pose=r.pose,seen=t where run=rid;$t$,
       $t$r:=rp_pixel_private.chefe_mec(r,me,payload,power,t);
-      update rp_pixel_private.boss_rooms set health=r.health,driver=r.driver,pose=r.pose,mec=r.mec,seen=t where run=rid;$t$],
+      update rp_pixel_private.boss_rooms set health=r.health,driver=r.driver,pose=r.pose,mec=r.mec,maxhp=r.maxhp,seen=t where run=rid;$t$],
      [$t$'pose',r.pose,'won',won$t$,$t$'pose',r.pose,'mec',r.mec,'won',won$t$]
     ] loop
       if array_length(string_to_array(src,par[1]),1)<>2 then raise exception 'chefes-mecanicas: boss_room_command mudou (%)',left(par[1],60); end if;
