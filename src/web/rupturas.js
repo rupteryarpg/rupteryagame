@@ -47,12 +47,16 @@ const RPRuptura=window.RPRuptura=(()=>{
  // Ninguém nasce sozinho: todos começam caídos e o servidor acorda os da horda da vez.
  function adormece(z){for(const m of doVale(z)){m.dead=m.wDown=true;m.hp=0;m.respawn=Infinity;m.actionStart=-99;m.actionEnd=-98;m.caiu=1}}
  // Quem está acordado corre atrás do grupo, sem esperar que cheguem perto.
- function tique(z){for(const m of monsters)if(!m.dead&&!m.aggro&&!m.returning&&!p.dead&&m.cfg.zone===z.id&&mesmoTrecho(m,p)){m.aggro=true}}
+ function tique(z){for(const m of monsters)if(!m.dead&&!p.dead&&m.cfg.zone===z.id&&mesmoTrecho(m,p)){
+  // O T-Rex se apresenta: ruge parado e só depois ataca. Dá tempo de se espalhar.
+  if(m.id===G.chefe[1]&&!m.rugiu){m.rugiu=true;m.nextPath=worldTime+1.4;m.nextAtk=worldTime+2.6;m.nextSkill=worldTime+4;m.route=[];m.bite=m.wind=null;m.flip=p.x<m.x;action(m,'rugido',1.3);window.RPSom?.combat?.remote(m,'attack2')}
+  if(!m.returning)m.aggro=true
+ }}
  function servidor(dg){
   const z=Frontier.huntAt(p),antes=ev;ev=dg.ev;if(!ev)return
   if(!antes||antes[2]!==ev[2])for(const m of doVale(z)){const de=m.maxhp;m.cfg.hp=m.maxhp=Math.round(Math.round(m.cfg.hpBase*ev[2]/100)*(m.cfg.boss?1.4:1.25)); // a conta de Ecos.balance; `units` não muda: no banco a vida é uma fração
    if(!m.dead&&de>0)m.hp=Math.min(m.maxhp,m.hp*m.maxhp/de)}
-  if(antes&&ev[0]>antes[0]){const h=ev[0];if(h===CHEFE){faixa('O T-Rex Rubro acordou','Ele está na Boca da Caldeira.','rex');shake?.(true);window.RPSom?.combat?.golpeRex?.()}
+  if(antes&&ev[0]>antes[0]){const h=ev[0];if(h===CHEFE){faixa('O T-Rex Rubro acordou','Ele está na Boca da Caldeira.','rex');shake?.(true)}
    else faixa('Horda '+h+' de '+G.hordas.length,G.hordas[h-1].nome,'')}
   if(ev[4]&&!(antes&&antes[4])){setTimeout(()=>{if(ev?.[4]===2)premio();else if(ev?.[4]===1)notify('A ruptura foi vencida, mas você quase não feriu o T-Rex: sem prêmio desta vez.')},2600)}
  }
