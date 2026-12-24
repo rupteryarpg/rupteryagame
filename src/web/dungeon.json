@@ -1,8 +1,8 @@
 {
  "versao": 2,
  "nivelMin": 30,
- "degraus": [-6, -4, -2, 0, 2],
- "danoPremier": 1,
+ "degraus": [-6, -4, -2, -2, 2],
+ "danoPremier": [1, 1.6],
  "janelaMin": 30,
  "abertaMin": 20,
  "chance": 80,
