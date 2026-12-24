@@ -162,6 +162,7 @@ def guarda(P):
     for i in(5,8):T.p(hx+i,hy+5,'q' if not P.pisca else 'k')
     a=P.ar;T.traco([(hx+6,hy-.5),(hx+2,hy-3),(hx-2,hy-.5+(a>1)),(hx-4-(a>0),hy+4+(a>1)),(hx-4-(a>1),hy+8)],[2,3.6,4.2,3.2,1.4],lambda f,k:'X' if k<-.45 else 'u' if k<.1 or int(f*11)%4==0 else 'U' if k<.6 else 'q')
     return T
+TOPO=23;CRANIO=['..ttLLL.','.ttLCCLL','.TtLCLLL','LTtLLLLL','LmtLLLLL','TTtLLLLL','.To']
 # --- taverneiro: corpo do Viking -----------------------------------------------------------------------------------------
 def taverneiro(P):
     """Taverneiro: ombros largos, camisa arregaçada, avental de couro, careca, barba ruiva, pano no ombro e a caneca cheia."""
@@ -187,11 +188,19 @@ def taverneiro(P):
         if 28<=k[0]<=33 and 43<=k[1]<52 and c in'tLT':T.d[k]='c' if c=='L' else 'b'
     mapa(T,['.m....m..','.mT..Tm..','mTTTTTTm.','mTtTTTTmM','mTtTTTTmmM','mTTTTTTmmM','mTTTTTmmmM','BBBYYBBBBB','MTTTTTTmmM','MTtTTTTmmM','MTtTmmTmmM','MTTTmBTmmM','MTTTTTTmmM','MTTTTTmmmM','MmTTTmmmM.','MmmmmmmmM.','BMMMMMMMB.'],34+dx,32+dy)
     mapa(T,['.CuCC.','CuCCuC','lCCuCC','.luCCu','..lCuC','..luC.','...l..'],31+dx,26+dy)
-    # cabeça careca: testa, orelha e a costeleta ruiva; o olho é o do Viking, no mesmo lugar e no mesmo molde (vulto.olhos)
+    # cabeça careca: o crânio, a orelha, o brilho e a proporção do Monge, um ponto mais larga; o olho é o do Viking, no lugar dele
     from vulto import olhos
-    x,y=38+cx,21+cy
-    mapa(T,['...tLLLt..','..tLLCCLLt.','.TtLLLCLLLt','.TtLLLLLLLt','.rTtLLLLLLt','.rTtLLLLLLt','rrtTLLLLLt.','orTtLLLLLt.','oorTt......'],x-1,y)
+    x,y=38+cx,TOPO+cy
+    for q in range(29+cy,37+cy):                 # a boca e as frestas da barba, onde saíram a alça do elmo e as contas
+        xs=[a for a,b in T.d if b==q and 41+cx<=a<=47+cx]
+        for a in range(40+cx,max(xs or [0])):
+            if (a,q) not in T.d or T.d[a,q] in'cgbl':T.p(a,q,'o' if a==40+cx else 'V')
+    mapa(T,CRANIO,x,y)
     olhos(T,41+cx,27+cy,P,'u','U','T','s')
+    if P.pisca:                                  # olho fechado: risco na sombra da pele, para não virar outra sobrancelha
+        for q in(41,42,45):T.p(q+cx,28+cy,'m')
+    for q in range(25,30):                       # o fio escuro que separa a orelha do pano do ombro
+        if (37+cx,q+cy) in T.d:T.p(37+cx,q+cy,'B')
     # caneca na mão da frente
     mapa(T,['.CWC..','CWWCCl','aYYAYcg','gYAAYb.g','aYYAYb.g','gAYAAcg.','.nnnn..'],46+mx,37+my);mapa(T,['KTtt','KtLt','KTtt','KmTT'],43+mx,40+my)
     return T
@@ -209,7 +218,7 @@ def feirante(P):
                 for x in range(a+1,b):T.p(x,y,'X')
     mapa(T,['.lWWWl.','lWWWWWg'],33+dx,41+dy)
     hx,hy=32+cx,24+cy;mapa(T,['mTT.','.mTT'],hx+4,hy+9)
-    mapa(T,['.vRMTttttT.','.vRMTttttt.','vRRmTttttt.','vRRmTtttTT.','.vRRmTtttT.','..vRvmTTm..'],hx,hy+3)
+    mapa(T,['.vRMTtttt..','.vRMTtttt..','vRRmTtttt..','vRRmTtttT..','.vRRmTtttT.','..vRvmTTm..'],hx,hy+3)
     from vulto import olhos
     olhos(T,hx+4,hy+5,P,'i','H','m','B');T.p(hx+7,hy+8,'M')
     mapa(T,['...vRReR...','..vRReeeR..','.vRReeyeeR.','.vRyReeeRRR','vRRRRRRRRvv'],hx-1,hy-1);mapa(T,['.vR','vRe','.vR','.v.'],hx-3-(P.ar>1),hy+5+(P.ar>0));T.p(hx+6,hy+1,'y')
