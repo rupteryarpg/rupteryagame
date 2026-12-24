@@ -1,50 +1,49 @@
 /* Rupterya. Web Audio para o mapa de Olimpo. Não acessa o servidor. */
 (()=>{
 'use strict';
+// Trilha de 24/12/2026: uma música por lugar e uma por chefe, compostas para o jogo com gravações em domínio público (ferramentas/trilha/).
+// Cada linha: arquivo, lugar, nome da música, segundos do laço, ambiente e, quando não é a do ambiente, a cena que chama a linha.
 const tracks=[
- ['cidade','Elarion','Guardei teu lugar',0],
- ['floresta','Campos de Vigilmar','Onde a pedra floresce',0],
- ['campos-orcs','Grandes Estepes Orc','Poeira na trilha',0],
- ['olimpo','Altheon antigo','O céu aos nossos pés',0],
- ['cemiterio','Estige · Cemitério','Flores para quem ficou',0],
- ['presa-negra','Muralhas Vivas · Presa Negra','Depois da paliçada',0],
- ['subterraneo','Hades · Subterrâneo','Luz debaixo da terra',0],
- ['altar','Altar','Antes do primeiro passo',0],
- ['ceu','Céu · Jardins do Éter','Jardins suspensos',0],
- ['ninho','Ninho da Aurora','As primeiras asas',0],
- ['poco','Poço das Mil Pupilas','O olhar do abismo',0],
- // Mapas de lado: a música é a que o mapa já tinha; o quinto campo é o ambiente próprio, com o nome da cena.
- ['cidade','Casa','Guardei teu lugar',0,'casa'],
- ['cemiterio','Morvane','Flores para quem ficou',0,'cursed'],
- ['floresta','Bosque de Sylvaren','Onde a pedra floresce',0,'bosque'],
- ['olimpo','Altheon','O céu aos nossos pés',0,'altheon'],
- ['cemiterio','Nerethis','Flores para quem ficou',0,'nerethis'],
- ['subterraneo','Vorgath','Luz debaixo da terra',0,'vorgath'],
- ['subterraneo','Dungeon','Luz debaixo da terra',0,'dungeon'],
- ['subterraneo','Galerias do Esgoto','Luz debaixo da terra',0,'esgoto'],
- ['altar','Ruínas de Cnossos','Antes do primeiro passo',0,'cnossos'],
- ['campos-orcs','Átrio do Sol','Poeira na trilha',0,'atrio'],
- ['ceu','Jardins do Éter','Jardins suspensos',0,'eter'],
- ['ninho','Campos das Harpias','As primeiras asas',0,'harpias'],
- ['poco','Muralhas de Kharveth','O olhar do abismo',0,'muralhas'],
- ['ninho','Coroa da Aurora','As primeiras asas',0,'coroa']];
-// Salas de chefe e GvG tocam o ambiente do mapa com o mesmo clima.
-const SALA={cume:'harpias',ocaso:'cursed',bronze:'cnossos',jardim:'muralhas',caldeira:'vorgath',fenda:'vorgath',gvg:'atrio',ruptura:'eter'};
-const fundo=q=>'ambientes/'+(q[4]||q[0])+'.mp3';
-// Laços novos (ferramentas/som-ambientes.py) levam 0,2 s de sobra em cada ponta: repete só o miolo, que tem segundos inteiros.
+ ['musicas/entrada','Rupterya','Antes da ruptura',165.517234,'altar','entrada'],
+ ['musicas/cidade','Cidade central','A praça do portal',192,'cidade'],
+ ['musicas/casa','Casa','Fogo baixo',232.727279,'casa'],
+ ['mapas/sylvaren','Bosque de Sylvaren','A cabeça de pedra',172.173923,'bosque'],
+ ['mapas/morvane','Morvane','Abaixo de Morvane',227.368413,'cursed'],
+ ['mapas/cnossos','Ruínas de Cnossos','O fio de Astério',177.692313,'cnossos'],
+ ['mapas/esgoto','Galerias do Esgoto','Água sem sol',180,'esgoto'],
+ ['mapas/atrio','Átrio do Sol','Marcha para o mar',187.826077,'atrio'],
+ ['mapas/altheon','Altheon','O dragão de mármore',192,'altheon'],
+ ['mapas/nerethis','Nerethis','O barqueiro',172.8,'nerethis'],
+ ['mapas/eter','Jardins do Éter','Cristal adormecido',192,'eter'],
+ ['mapas/harpias','Campos das Harpias','Ninhos na tempestade',174.545465,'harpias'],
+ ['mapas/coroa','Coroa da Aurora','O trono do sol',182.857143,'coroa'],
+ ['mapas/muralhas','Muralhas de Kharveth','As paredes respiram',198.62068,'muralhas'],
+ ['mapas/vorgath','Vorgath','Onde a pedra derrete',182.857143,'vorgath'],
+ ['mapas/dungeon','Dungeon','O que respira no fundo',205.714286,'dungeon'],
+ ['musicas/gvg','Arena da GvG','Dois estandartes',152.380952,'atrio','gvg'],
+ ['chefes/grifo','Cume dos Ventos','O rei do vento',145.714286,'harpias','cume'],
+ ['chefes/cavaleiro','Cripta do Ocaso','Galope sem rosto',134.4,'cursed','ocaso'],
+ ['chefes/minotauro','Átrio de Bronze','O machado de bronze',153.043469,'cnossos','bronze'],
+ ['chefes/medusa','Jardim de Pedra','Olhos que viram pedra',130.232562,'muralhas','jardim'],
+ ['chefes/dragao','Caldeira Ancestral','A última brasa',147.692313,'vorgath','caldeira'],
+ ['chefes/abismo','Trono da Fenda','O trono do abismo',144,'vorgath','fenda']];
+const linhaDe=cena=>tracks.findIndex(q=>(q[5]||q[4])===cena),ENTRADA=linhaDe('entrada'),CIDADE=linhaDe('cidade');
+const fundo=q=>'ambientes/'+q[4]+'.mp3',MUSICA=/^(musicas|mapas|chefes)\//;
+// Laços novos levam 0,2 s de sobra em cada ponta: repete só o miolo. Nos ambientes (ferramentas/som-ambientes.py) ele tem segundos inteiros.
+// Os dois ambientes antigos que continuam (cidade e altar) repetem o arquivo todo.
 function gira(s,id){
  s.loop=true;
- if(id.startsWith('lugares/')||tracks.some(q=>q[4]&&fundo(q)===id)){s.loopStart=.2;s.loopEnd=.2+Math.floor(s.buffer.duration)}
+ if(!/^ambientes\/(cidade|altar)\.mp3$/.test(id)){s.loopStart=.2;s.loopEnd=.2+Math.floor(s.buffer.duration)}
 }
 const mixTime={music:3,amb:2};
 const layers={music:new Map(),amb:new Map()};
-let lastArea=-1,active=-1,retryAfter=0,seqNo=0;
+let lastArea=-1,active=-1,arNoAr='',retryAfter=0,seqNo=0;
 const get=id=>document.getElementById(id);
 const a={music:.43,amb:.48,fx:.59,combate:.68,bichos:.61,asas:.63};
 // Ajuste fixo por canal, por cima do volume que o jogador escolheu (o salvo no navegador continua valendo).
 const trim={music:1,amb:1.2,fx:1,combate:1,bichos:1.6,asas:1.25};
-// A música toca inteira, some devagar e volta depois de um descanso; ao voltar a um mapa, continua de onde parou.
-const REST=30,FADE=4,resume=new Map();
+// A música repete sem emenda; ao voltar a um mapa, continua de onde parou. A do chefe começa sempre do início.
+const resume=new Map();
 
 let muted=false,version='musicas',locked=false,ctx,master,bus={},key=-1,forced=-1,lastHowl=-99,lastStep=-99;
 const prefs='rp-som-vol2';
@@ -89,6 +88,8 @@ function decode(id){
     const r=await fetch(src);if(!r.ok)throw Error('Som indisponível '+id);buf=await r.arrayBuffer()
    }else if(src){const data=atob(src);let b=new Uint8Array(data.length);for(let i=0;i<data.length;i++)b[i]=data.charCodeAt(i);buf=b.buffer}
    else throw Error('Som indisponível '+id);
+   // Música de três minutos ocupa muita memória aberta: em 32 kHz é um terço menos, e o MP3 já não tem nada acima disso.
+   if(MUSICA.test(id)&&window.OfflineAudioContext)try{return await new OfflineAudioContext(2,1,32000).decodeAudioData(buf.slice(0))}catch{}
    return ctx.decodeAudioData(buf)
  })().catch(e=>{memo.delete(id);stats.erros.push(id);console.warn(id,e);return null});
  memo.set(id,work);return work
@@ -108,20 +109,19 @@ function activate(){
 }
 const onCover=()=>document.body.hasAttribute?.('data-cover');
 function scene(){
- if(onCover())return 7;
- if(get('rp-lobby')&&!get('rp-lobby').hidden)return 7;
- if(typeof p==='undefined'||!p||typeof Frontier==='undefined')return 7;
+ if(onCover()||get('rp-lobby')&&!get('rp-lobby').hidden||typeof p==='undefined'||!p||typeof Frontier==='undefined')return ENTRADA;
  const z=Frontier.huntAt(p);
- if(!z)return lastArea>=0?lastArea:0;
+ if(!z)return lastArea>=0?lastArea:CIDADE;
  // Vale o nome da cena do trecho onde o herói está (vorgath1 → vorgath).
- const chave=Lateral.faixa(z,p)?.cena||'',cena=/^dg\d/.test(z.key)&&!chave.startsWith('ruptura')?'dungeon':chave.replace(/\d+$/,''),nome=SALA[cena]||cena,i=tracks.findIndex(q=>q[4]===nome);
- return lastArea=i<0?0:i
+ // A ruptura das quests usa os andares da dungeon, com o ar e a música dos Jardins do Éter.
+ const trecho=Lateral.faixa(z,p)?.cena||'',cena=trecho.startsWith('ruptura')?'eter':/^dg\d/.test(z.key)?'dungeon':trecho.replace(/\d+$/,''),i=linhaDe(cena);
+ return lastArea=i<0?CIDADE:i
 }
 function retire(){
  if(!ctx)return;
  for(const pool of Object.values(layers))for(const [id,v] of pool){
   if(v.until>ctx.currentTime)continue;
-  if(v.s.position)resume.set(id,v.s.position());
+  if(v.s.position&&!id.startsWith('chefes/'))resume.set(id,v.s.position());
   v.s.stop();v.s.disconnect();v.g.disconnect();pool.delete(id)
  }
 }
@@ -133,35 +133,20 @@ function level(v,now){
  const i=Math.floor(f);
  return v.curve[i]+(v.curve[i+1]-v.curve[i])*(f-i)
 }
-// Uma trilha que toca até o fim, desce em FADE s, descansa REST s e recomeça do início.
-function score(buffer,offset,now,out){
- const env=ctx.createGain();env.connect(out);
- let s=null,t0=0,from=0,dead=false;
- function play(at,start){
-  if(dead)return;
-  const src=ctx.createBufferSource(),len=buffer.duration-start,e=env.gain;
-  src.buffer=buffer;src.connect(env);s=src;t0=at;from=start;
-  if(e.cancelAndHoldAtTime)e.cancelAndHoldAtTime(at);else e.cancelScheduledValues(at);
-  e.setValueAtTime(start>0?1:0,at);if(start===0)e.linearRampToValueAtTime(1,at+2.5);
-  e.setValueAtTime(1,Math.max(at+2.6,at+len-FADE));e.linearRampToValueAtTime(0,at+len);
-  // Só agenda o descanso quando a faixa chegou mesmo ao fim (um fim antecipado não recomeça nada).
-  src.onended=()=>{if(s===src&&!dead&&ctx.currentTime>=at+len-.5)play(ctx.currentTime+REST,0)};
-  src.start(at,start);
- }
- play(now,offset%buffer.duration);
- return {buffer,
-  position:()=>{const t=ctx.currentTime-t0+from;return t>=0&&t<buffer.duration-FADE?t:0},
-  stop(t){dead=true;try{s?.stop(t)}catch{}},
-  disconnect(){s?.disconnect();env.disconnect()}}
+// Trilha em laço: o arquivo tem 0,2 s de sobra em cada ponta, e o miolo de `seg` segundos emenda nele mesmo.
+function score(buffer,offset,now,out,seg){
+ const s=ctx.createBufferSource(),from=offset%seg;
+ s.buffer=buffer;s.loop=true;s.loopStart=.2;s.loopEnd=.2+seg;s.connect(out);s.start(now,.2+from);
+ return {buffer,position:()=>(Math.max(0,ctx.currentTime-now)+from)%seg,stop(t){try{s.stop(t)}catch{}},disconnect(){s.disconnect()}}
 }
-function blend(channel,id,buffer,offset,now){
+function blend(channel,id,buffer,now,seg){
  const pool=layers[channel];
  let target=pool.get(id);
  if(!target){
   const g=ctx.createGain();g.gain.value=0;g.connect(bus[channel]);
   let s;
-  if(channel==='music')s=score(buffer,resume.has(id)?resume.get(id):offset,now,g);
-  else{s=ctx.createBufferSource();s.buffer=buffer;gira(s,id);s.connect(g);s.start(now,offset%buffer.duration)}
+  if(channel==='music')s=score(buffer,resume.get(id)||0,now,g,seg);
+  else{s=ctx.createBufferSource();s.buffer=buffer;gira(s,id);s.connect(g);s.start(now)}
   target={s,g,at:now,curve:[0],duration:1,until:Infinity};
   pool.set(id,target)
  }
@@ -170,7 +155,7 @@ function blend(channel,id,buffer,offset,now){
  const outgoing=Math.hypot(...all.filter(v=>v!==target).map(v=>v.from));
  const total=Math.hypot(outgoing,target.from);
  const start=Math.atan2(target.from,outgoing);
- const length=total>.001?mixTime[channel]:.65,N=Math.ceil(length*40);
+ const length=total<.001?.65:id.startsWith('chefes/')?1.2:mixTime[channel],N=Math.ceil(length*40);
  // Rotate between the audible mix and the destination at constant power.
  for(const v of all){
   const p=v.g.gain;
@@ -193,19 +178,20 @@ async function follow(){
  retire();
  const next=forced>=0?forced:scene();
  if(next===key&&(active===key||ctx.currentTime<retryAfter))return;
- key=next;const ticket=++seqNo,[id,map,title,offset]=tracks[next];
+ key=next;const ticket=++seqNo,[id,map,title,seg]=tracks[next];
  retryAfter=Infinity;
- if(active===next){get('ra-where').textContent=map;get('ra-title').textContent=title;return}
- const files=['musicas/'+id+'.mp3',fundo(tracks[next])];
- const [music,amb]=await Promise.all(files.map(decode));
- if(ticket!==seqNo)return;
+ const mostra=()=>{get('ra-where').textContent=map;get('ra-title').textContent=title};
+ const files=[id+'.mp3',fundo(tracks[next])];
+ if(active===next&&arNoAr===files[1]){mostra();return}
+ const [pm,pa]=files.map(decode);
+ // O ambiente é pequeno e entra na frente; a música, assim que chegar.
+ const amb=await pa;if(ticket!==seqNo)return;
+ if(amb){blend('amb',files[1],amb,ctx.currentTime+.03);arNoAr=files[1]}
+ const music=await pm;if(ticket!==seqNo)return;
  if(!music||!amb){retryAfter=ctx.currentTime+4;get('ra-where').textContent='Tentando carregar '+map;return}
- const now=ctx.currentTime+.03;
- blend('music',files[0],music,files[0].startsWith('musicas/')?offset:0,now);
- blend('amb',files[1],amb,0,now);
- active=next;
- get('ra-where').textContent=map;get('ra-title').textContent=title;
- for(const name of memo.keys())if(/^(musicas?|ambientes|lugares)\//.test(name)&&!files.includes(name))memo.delete(name)
+ blend('music',files[0],music,ctx.currentTime+.03,seg);
+ active=next;mostra();
+ for(const name of memo.keys())if((MUSICA.test(name)||/^(ambientes|lugares)\//.test(name))&&!files.includes(name))memo.delete(name)
 }
 function travelMusic(){
  combat.reset();forced=-1;choose.value='-1';lastArea=-1;
@@ -572,7 +558,7 @@ function lugares(){
  }
 }
 window.RPSom={step,awaken,stats,coin,raro,fx,combat,oficio,prepara,scene:()=>tracks[key]?.[0],activate,
- state:()=>({versao:version,musica:tracks[active]?'musicas/'+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?fundo(tracks[active]):null,lugares:Object.fromEntries([...lugar].map(([k,v])=>[k,[v.g?.gain.value||0,v.pan?.pan.value||0]])),fogo:flameLoop?.g.gain.value||0,muted})};
+ state:()=>({versao:version,musica:tracks[active]?tracks[active][0]+'.mp3':null,ambiente:tracks[active]?fundo(tracks[active]):null,lugares:Object.fromEntries([...lugar].map(([k,v])=>[k,[v.g?.gain.value||0,v.pan?.pan.value||0]])),fogo:flameLoop?.g.gain.value||0,muted})};
 const ui=document.createElement('div');ui.id='ra';
 ui.innerHTML=`<button type="button" id="ra-button">♫ Som</button>
 <dialog id="ra-box" aria-label="Sons de Rupterya">
