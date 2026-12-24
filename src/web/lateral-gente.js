@@ -7,14 +7,14 @@ const LateralGente=(()=>{
  // `ciclo`: px do mundo que os 8 quadros da andada cobrem. A velocidade sai dele, para o pé não escorregar e os quadros passarem no ritmo dos heróis; `ritmo` é de quem anda mais devagar.
  const GENTE=[
   {id:'bardo',f:0,x:1126,y:30,vira:1,balao:'nota',fala:9},{id:'taverneiro',f:0,x:1706,y:26,vira:1,balao:'caneca',fala:23},{id:'gato',f:0,x:846,y:30,vira:1,balao:'reticencia'},
-  {id:'varredor',f:0,x:[866,980],y:62,ciclo:25,ritmo:9,pausa:9,balao:'reticencia'},{id:'cogumelo',f:0,x:[296,560],y:110,ciclo:31.2,pausa:5,balao:'flor'},
-  {id:'crianca',f:0,x:[884,1290],y:126,ciclo:25,pausa:2,balao:'coracao'},{id:'samurai',f:0,x:[1240,1570],y:92,ciclo:37.4,pausa:7,balao:'onda'},
-  {id:'marujo',f:0,x:[500,830],y:140,ciclo:33.3,pausa:8,balao:'onda'},{id:'robo',f:0,x:[1470,1930],y:64,ciclo:31.2,pausa:6,balao:'luz'},
+  {id:'varredor',f:0,x:[866,980],y:62,ciclo:41.6,ritmo:9,pausa:9,balao:'reticencia'},{id:'cogumelo',f:0,x:[296,560],y:110,ciclo:31.2,pausa:5,balao:'flor'},
+  {id:'crianca',f:0,x:[884,1290],y:126,ciclo:28.6,pausa:2,balao:'coracao'},{id:'samurai',f:0,x:[1240,1570],y:92,ciclo:57,pausa:7,balao:'onda'},
+  {id:'marujo',f:0,x:[500,830],y:140,ciclo:41.6,pausa:8,balao:'onda'},{id:'robo',f:0,x:[1470,1930],y:64,ciclo:36,pausa:6,balao:'luz'},
   {id:'golem',f:1,x:64,y:26,balao:'flor',fala:19},{id:'sapo',f:1,x:330,y:28,balao:'peixe',fala:15},{id:'feirante',f:1,x:612,y:24,balao:'pao',fala:13},{id:'alien',f:1,x:1040,y:28,balao:'caixa',fala:17},{id:'guarda',f:1,x:1612,y:28,balao:'alerta'},{id:'guarda',f:1,x:1868,y:28,vira:1,balao:'alerta'},
-  {id:'mercador',f:1,x:[230,470],y:84,ciclo:31.2,pausa:12,balao:'caixa'},{id:'lagarto',f:1,x:[360,1150],y:112,ciclo:31.2,pausa:5,balao:'reticencia'},
-  {id:'tratadora',junto:1,f:1,x:[1330,1600],y:132,ciclo:31.2,pausa:8,balao:'coracao'},
+  {id:'mercador',f:1,x:[230,470],y:84,ciclo:41.6,pausa:12,balao:'caixa'},{id:'lagarto',f:1,x:[360,1150],y:112,ciclo:31.2,pausa:5,balao:'reticencia'},
+  {id:'tratadora',junto:1,f:1,x:[1330,1600],y:132,ciclo:41.6,pausa:8,balao:'coracao'},
   // O filhote sai depois dela, dos dois lados: ela vira, passa por ele e ele vai atrás. O relógio é um só.
-  {id:'tri',junto:1,f:1,x:[1362,1568],y:136,ciclo:33.6,v:42.9,pausa:9.492,atraso:1.72,balao:'coracao'}]
+  {id:'tri',junto:1,f:1,x:[1362,1568],y:136,ciclo:33.6,v:42.9,pausa:7.918,atraso:1.72,balao:'coracao'}]
  const K=genteKit,E=K.escala,IM={}
  const folha=(id,src)=>{let i=IM[id];if(!i){i=IM[id]=new Image();i.src=src}return i.complete&&i.width?i:null}
  for(const [n,g] of GENTE.entries()){g.n=n;g.kind='gente';g.anims=K.gente[g.id];if(g.ciclo)g.v??=g.ciclo*(g.ritmo||ANDA)/8;g.espera=0;g.fase=(g.junto?20:n)*7.3}

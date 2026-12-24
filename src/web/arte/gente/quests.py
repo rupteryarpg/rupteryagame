@@ -4,10 +4,11 @@ from vulto import *
 from povo import quadril
 import numpy as np
 from PIL import Image
-def assenta_ate(T,y,fim,fica):
-    """assenta() só do queixo até a linha `fim`: perna e bota ficam como foram desenhadas. Ali o corpo muda de altura a cada fôlego e a limpeza decidia
-    diferente de um quadro para o outro: mancha que piscava na coxa e bota de apoio que virava uma mancha preta."""
-    baixo={q:c for q,c in T.d.items() if q[1]>=fim}; assenta(T,y,fica); T.d.update(baixo); return T
+def assenta_ate(T,y,fim,fica,pe=H):
+    """assenta() só do queixo até a linha `fim`, e de novo de `pe` para baixo: a coxa fica como foi desenhada. Ali o corpo muda de altura a cada fôlego e a
+    limpeza decidia diferente de um quadro para o outro: mancha que piscava na coxa e bota de apoio que virava uma mancha preta.
+    `fim` tem de descer com o corpo (conte a partir de y): numa linha fixa, o que passa por ela troca de desenho a cada fôlego."""
+    meio={q:c for q,c in T.d.items() if fim<=q[1]<pe}; assenta(T,y,fica); T.d.update(meio); return T
 def lasca(T,x,y,t):
     """Lasca de ruptura que flutua: cristal lapidado, claro de cima e da esquerda; um brilho corre nele."""
     y=y+1.4*onda(t); T.carimbo(['..z..','.zqF.','zqqFF','zqqFd','.qFd.','..d..'],round(x)-2,round(y)-3); k=int(t*28)%14
@@ -62,7 +63,7 @@ def cartografa(P):
     olhos(T,hx+6,hy+4,P,'X','q','M','K'); T.p(hx+9,hy+7,'V')
     mapa(T,['oA.','rAo','.ro'] if a<2 else ['.A.','oAo','ro.'],hx-1,hy-4)      # laço do coque
     lasca(T,tx+7,ty-9,P.t)
-    return assenta_ate(T,hy+10,CH-13,'kWYLCqzFRAor')
+    return assenta_ate(T,hy+10,y+11,'kWYLCqzFRAor',CH-7)      # y+11 desce com o mapa; a bota não sai do lugar, então limpa
 def folha(T,x,y,k=0):
     """mapa meio aberto, com as duas pontas ainda enroladas: a rota vermelha até a ruptura. (x,y) é o canto de cima; k entorta a ponta de baixo ao vento."""
     S=Tela(W,H)

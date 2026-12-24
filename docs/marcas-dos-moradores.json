@@ -1,0 +1,448 @@
+{
+ "marujo": {
+  "perna de pau": {
+   "perna_fina": 1,
+   "onde": [
+    -14,
+    12,
+    -6,
+    0
+   ],
+   "min": 1
+  },
+  "papagaio": {
+   "cores": "eR",
+   "onde": [
+    -20,
+    -4,
+    -40,
+    -18
+   ],
+   "min": 12
+  },
+  "chapéu de três pontas": {
+   "cores": "NnYo",
+   "onde": [
+    -12,
+    12,
+    -42,
+    -26
+   ],
+   "min": 25
+  },
+  "luneta": {
+   "cores": "NncY",
+   "onde": [
+    8,
+    34,
+    -24,
+    -3
+   ],
+   "min": 10
+  }
+ },
+ "samurai": {
+  "chapéu de palha": {
+   "cores": "TaYo",
+   "onde": [
+    -16,
+    16,
+    -42,
+    -24
+   ],
+   "min": 50
+  },
+  "cabaça": {
+   "cores": "aYo",
+   "onde": [
+    2,
+    22,
+    -40,
+    -4
+   ],
+   "min": 7
+  },
+  "espada": {
+   "cores": "vVnlP",
+   "onde": [
+    -34,
+    20,
+    -36,
+    -12
+   ],
+   "min": 25
+  }
+ },
+ "robo": {
+  "poste aceso": {
+   "cores": "nbYyWo",
+   "onde": [
+    12,
+    28,
+    -48,
+    0
+   ],
+   "min": 60
+  },
+  "olhos acesos": {
+   "cores": "XuUqzx",
+   "onde": [
+    -6,
+    10,
+    -36,
+    -22
+   ],
+   "min": 12
+  },
+  "latão": {
+   "cores": "moAY",
+   "onde": [
+    -14,
+    10,
+    -36,
+    -10
+   ],
+   "min": 35
+  }
+ },
+ "mercador": {
+  "tapetes": {
+   "cores": "vReXuUDdf",
+   "onde": [
+    -26,
+    -2,
+    -42,
+    -18
+   ],
+   "min": 45
+  },
+  "cajado": {
+   "cores": "MmT",
+   "onde": [
+    10,
+    20,
+    -38,
+    0
+   ],
+   "min": 35
+  },
+  "turbante": {
+   "cores": "glW",
+   "onde": [
+    -12,
+    8,
+    -40,
+    -22
+   ],
+   "min": 30
+  }
+ },
+ "crianca": {
+  "cata-vento": {
+   "cores": "RYHuUW",
+   "onde": [
+    8,
+    28,
+    -34,
+    -14
+   ],
+   "min": 8
+  },
+  "macacão azul": {
+   "cores": "uUX",
+   "onde": [
+    -10,
+    10,
+    -20,
+    -5
+   ],
+   "min": 14
+  }
+ },
+ "varredor": {
+  "vassoura": {
+   "cores": "aYomMT",
+   "onde": [
+    4,
+    28,
+    -28,
+    0
+   ],
+   "min": 40
+  },
+  "barba branca": {
+   "cores": "Wlg",
+   "onde": [
+    -6,
+    12,
+    -34,
+    -12
+   ],
+   "min": 20
+  }
+ },
+ "tratadora": {
+  "trança ruiva": {
+   "cores": "rGsV",
+   "onde": [
+    -16,
+    2,
+    -32,
+    -8
+   ],
+   "min": 30
+  },
+  "laço": {
+   "cores": "oaYm",
+   "onde": [
+    4,
+    30,
+    -24,
+    0
+   ],
+   "min": 20
+  },
+  "chapéu com pena": {
+   "cores": "uUqmT",
+   "onde": [
+    -12,
+    12,
+    -46,
+    -26
+   ],
+   "min": 25
+  }
+ },
+ "feirante": {
+  "lenço vermelho": {
+   "cores": "vRe",
+   "onde": [
+    -12,
+    10,
+    -36,
+    -20
+   ],
+   "min": 30
+  },
+  "cesta de pães": {
+   "cores": "aYomTBMC",
+   "onde": [
+    0,
+    20,
+    -22,
+    0
+   ],
+   "min": 45
+  }
+ },
+ "guarda": {
+  "alabarda": {
+   "cores": "lWgcMmT",
+   "onde": [
+    -18,
+    6,
+    -50,
+    -28
+   ],
+   "min": 45
+  },
+  "penacho azul": {
+   "cores": "uUX",
+   "onde": [
+    -16,
+    2,
+    -42,
+    -22
+   ],
+   "min": 12
+  }
+ },
+ "taverneiro": {
+  "caneca": {
+   "cores": "YAWC",
+   "onde": [
+    6,
+    22,
+    -26,
+    -2
+   ],
+   "min": 14
+  },
+  "barba ruiva": {
+   "cores": "rAo",
+   "onde": [
+    -6,
+    14,
+    -34,
+    -12
+   ],
+   "min": 15
+  },
+  "pano no ombro": {
+   "cores": "uCl",
+   "onde": [
+    -14,
+    2,
+    -34,
+    -18
+   ],
+   "min": 10
+  }
+ },
+ "bardo": {
+  "alaúde": {
+   "cores": "BmTYa",
+   "onde": [
+    -8,
+    24,
+    -30,
+    -5
+   ],
+   "min": 45
+  },
+  "boina com pena": {
+   "cores": "fFpDW",
+   "onde": [
+    -20,
+    14,
+    -48,
+    -26
+   ],
+   "min": 35
+  }
+ },
+ "cogumelo": {
+  "chapéu vermelho": {
+   "cores": "vRe",
+   "onde": [
+    -20,
+    16,
+    -40,
+    -14
+   ],
+   "min": 60
+  }
+ },
+ "lagarto": {
+  "caixote": {
+   "cores": "mMTB",
+   "onde": [
+    -24,
+    8,
+    -46,
+    -20
+   ],
+   "min": 40
+  }
+ },
+ "sapo": {
+  "peixes": {
+   "cores": "uUqlgn",
+   "onde": [
+    -36,
+    36,
+    -40,
+    0
+   ],
+   "min": 12
+  }
+ },
+ "golem": {
+  "jardim na cabeça": {
+   "cores": "hHiJ",
+   "onde": [
+    -24,
+    20,
+    -62,
+    -30
+   ],
+   "min": 60
+  }
+ },
+ "alien": {
+  "cubo aceso": {
+   "cores": "qQzuU",
+   "onde": [
+    6,
+    30,
+    -44,
+    -10
+   ],
+   "min": 25
+  }
+ },
+ "cartografa": {
+  "mapa aberto": {
+   "cores": "LCaT",
+   "onde": [
+    6,
+    26,
+    -32,
+    -8
+   ],
+   "min": 90
+  },
+  "rota vermelha": {
+   "cores": "R",
+   "onde": [
+    6,
+    26,
+    -32,
+    -8
+   ],
+   "min": 6
+  },
+  "aljava de mapas": {
+   "cores": "LCaT",
+   "onde": [
+    -22,
+    -6,
+    -46,
+    -10
+   ],
+   "min": 35
+  },
+  "coque branco": {
+   "cores": "Wlgc",
+   "onde": [
+    -12,
+    6,
+    -46,
+    -26
+   ],
+   "min": 40
+  },
+  "lasca de ruptura": {
+   "cores": "zqFd",
+   "onde": [
+    8,
+    30,
+    -48,
+    -26
+   ],
+   "min": 12
+  }
+ },
+ "aprendiz": {
+  "porta-mapas azul": {
+   "cores": "UuxoYA",
+   "onde": [
+    -20,
+    -4,
+    -46,
+    0
+   ],
+   "min": 55
+  },
+  "capa azul": {
+   "cores": "bcn",
+   "onde": [
+    -14,
+    8,
+    -26,
+    -6
+   ],
+   "min": 50
+  }
+ }
+}
