@@ -371,10 +371,10 @@ caso('dev_item: permissão da sessão, lote inteiro, marca e capacidade da mochi
   assert.equal((await heroi(u,'glad')).bag.length,118)
  }finally{await b.db.exec(tirar);await b.db.exec(instalar)}
 })
-caso('resetar personagem: nível 1, sem ouro e sem itens, só com a confirmação',async()=>{
+caso('resetar personagem: nível 1 e sem itens, só com a confirmação; o ouro é da conta e fica',async()=>{
  const u=await entrar('glad',{level:40,xp:900,gold:5000,kills:77,bag:['flauta-do-satiro','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia'}})
  assert.equal((await u.jogo('recomecar',{})).erro,'sem_confirmacao');assert.equal((await heroi(u,'glad')).level,40)
- const r=await u.jogo('recomecar',{confirma:'RESETAR'});assert.deepEqual([r.heroi.level,r.heroi.xp,r.heroi.gold,r.heroi.kills,r.heroi.bag,r.heroi.equipment],[1,0,0,0,[],{}]);assert.equal(r.ficha.atk,22)
+ const r=await u.jogo('recomecar',{confirma:'RESETAR'});assert.deepEqual([r.heroi.level,r.heroi.xp,r.heroi.gold,r.heroi.kills,r.heroi.bag,r.heroi.equipment],[1,0,5000,0,[],{}]);assert.equal(r.ficha.atk,22)
  assert.deepEqual((await heroi(u,'glad')).bag,[])
 })
 caso('Casa de Caça compra todo o espólio de uma vez e deixa o resto na mochila',async()=>{
@@ -1023,6 +1023,87 @@ caso('saque segue as chances do jogo',async()=>{
  perto(Number(r.ouro),(2+92*.44+91*.23)*.85,1,'ouro');perto(Number(r.equip),.08,.015,'equipamento');perto(Number(r.solto),1-.7*.98,.025,'espólio da gárgula: lasca 30% e rubi 2%')
  // jóia: 7% a cada 100 abates de monstro comum de nível 50+ (Muralhas = Descida)
  assert(Number(r.joia)<.004,'jóia por abate '+r.joia)
+})
+// ───── Ouro da conta e depot (23/12/2026) ─────
+const ouros=async u=>Object.fromEntries((await b.sql(`select e.key k,(e.value->>'gold')::bigint g from ${P}world_accounts w,jsonb_each(w.data->'characters') e where w.user_id=$1 order by 1`,[u.id])).map(r=>[r.k,+r.g]))
+const trocar=async(u,h)=>{u.h=h;const r=await u.jogo('join',{class_id:h,nick:u.nick});await u.jogo('sync',{class_id:h,x:1040,y:784,dir:3,level:1000});return r}
+const rodar=f=>b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8'))
+caso('ouro da conta: o mesmo para todos os personagens ao ganhar, gastar, criar, resetar e excluir; o livro-razão fecha',async()=>{
+ const u=await entrar('glad',{gold:5000,level:20});let r=await trocar(u,'mage')
+ assert.deepEqual(await ouros(u),{glad:5000,mage:5000});assert.equal(r.state.characters.mage.gold,5000,'personagem novo entra com o ouro da conta')
+ // Gasta com um, falta para o outro.
+ const preco=(await b.sql(`select preco from ${P}cat_itens where id='pocao-de-mana'`))[0].preco;r=await u.jogo('comprar',{item:'pocao-de-mana',quantas:3})
+ assert.equal(r.heroi.gold,5000-3*preco);assert.deepEqual(await ouros(u),{glad:5000-3*preco,mage:5000-3*preco})
+ r=await trocar(u,'glad');assert.equal(r.state.characters.glad.gold,5000-3*preco);const tem=5000-3*preco
+ // Ganha com um: vale para todos. Criar personagem não cria ouro, nem com ouro escrito na ficha nova.
+ r=await u.jogo('vender',{posicao:0,item:(await heroi(u,'glad')).bag[0]});assert(r.ok,JSON.stringify(r.erro));const ganho=r.detalhe.ganho
+ for(const h of ['arch','viking','monk'])await trocar(u,h);assert.deepEqual([...new Set(Object.values(await ouros(u)))],[tem+ganho])
+ await b.sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,sam}','{"level":1,"gold":999999}') where user_id=$1`,[u.id]);assert.deepEqual([...new Set(Object.values(await ouros(u)))],[tem+ganho])
+ // Ouro guardado para um personagem entra com outro em jogo.
+ await b.sql(`insert into ${P}ouro_pendente(user_id,heroi,ouro,motivo,nota) values($1,'mage',77,'ajuda_recebida','{}')`,[u.id]);await trocar(u,'glad');r=await u.sync({class_id:'glad'})
+ assert.equal((await ouros(u)).viking,tem+ganho+77)
+ // Resetar e excluir não gastam o ouro da conta.
+ await trocar(u,'arch');r=await u.jogo('recomecar',{confirma:'RESETAR'});assert.equal(r.heroi.gold,tem+ganho+77);await b.sql(`update ${P}players set last_hit=now()-interval '1 minute',last_hurt=now()-interval '1 minute' where user_id=$1`,[u.id])
+ r=await u.jogo('excluir',{class_id:'mage'});assert.equal(r.state.characters.mage.gold,tem+ganho+77);assert.equal(r.state.characters.mage.level,1);assert.deepEqual([...new Set(Object.values(await ouros(u)))],[tem+ganho+77])
+ // Livro-razão: um saldo inicial só, cada linha continua a anterior e a soma bate com o que entrou e saiu (os 5.000 foram postos pelo teste).
+ const l=await b.sql(`select tipo,heroi,valor::int v,antes::int a,depois::int d from ${P}livro_razao where user_id=$1 order by id`,[u.id])
+ assert.equal(l.filter(x=>x.tipo==='saldo_inicial').length,1);const g=l.filter(x=>x.tipo!=='saldo_inicial');for(let i=1;i<g.length;i++)assert.equal(g[i].a,g[i-1].d,'livro fora de ordem '+JSON.stringify(g))
+ assert.equal(g.reduce((s,x)=>s+x.v,0),ganho+77-3*preco);assert(l.some(x=>x.tipo==='recomecar'&&x.v===0)&&l.some(x=>x.tipo==='excluido'&&x.v===0))
+ // Nunca fica negativo nem passa do teto.
+ await mudar(u,'arch',{gold:-50});assert.equal((await ouros(u)).glad,0);await mudar(u,'arch',{gold:9e12});assert.equal((await ouros(u)).glad,1e9)
+})
+caso('ouro da conta: a primeira aplicação soma o de todos e anota; desfazer e aplicar de novo não perde nem cria ouro',async()=>{
+ const u=await entrar('glad',{gold:400});for(const h of ['mage','arch'])await trocar(u,h)
+ const retrato=async()=>(await b.sql(`select md5(string_agg(pg_get_functiondef(p.oid),'' order by p.oid::regprocedure::text)) m from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and p.prokind='f'`))[0].m,antes=await retrato()
+ await rodar('ouro-da-conta.sql');assert.equal(await retrato(),antes);assert.deepEqual(await ouros(u),{arch:400,glad:400,mage:400})
+ await rodar('desfazer-ouro-da-conta.sql');assert.notEqual(await retrato(),antes);assert.deepEqual(await ouros(u),{arch:400,glad:0,mage:0},'o personagem em uso fica com o ouro')
+ // Como estava antes de existir o ouro da conta: cada um com o seu.
+ await mudar(u,'glad',{gold:100});await mudar(u,'mage',{gold:250});await mudar(u,'arch',{gold:3});assert.deepEqual(await ouros(u),{arch:3,glad:100,mage:250})
+ await rodar('ouro-da-conta.sql');assert.equal(await retrato(),antes);assert.deepEqual(await ouros(u),{arch:353,glad:353,mage:353})
+ const l=await b.sql(`select valor::int v,depois::int d,detalhe from ${P}livro_razao where user_id=$1 and tipo='ouro_da_conta' order by id desc limit 1`,[u.id]);assert.deepEqual([l[0].v,l[0].d,l[0].detalhe],[0,353,{tinha:{arch:3,glad:100,mage:250}}])
+ await rodar('ouro-da-conta.sql');assert.deepEqual(await ouros(u),{arch:353,glad:353,mage:353},'rodar de novo não soma outra vez')
+})
+caso('depot: 30 espaços da conta; a peça vai e volta com jóias, Inscrição e cadeado, e chega a outro personagem',async()=>{
+ const M='a'.repeat(23)+'7',livre=[{s:1,p:['joia-fogo-1'],e:40},{choice:'might',left:900}]
+ const u=await entrar('glad',{gold:500,bag:['espada-da-vigilia',...Array(150).fill('ferro-ritual'),'espada-da-vigilia'],starKeys:{equipment:{},bag:{'0':M}},joias:{[M]:livre[0]},locks:{[M]:true}})
+ await b.sql(`insert into ${P}star_wallets(owner_id,hero,marks,active_tag,revision) values($1,'glad',jsonb_build_object($2::text,$3::jsonb),$2,1) on conflict(owner_id,hero) do update set marks=excluded.marks,active_tag=excluded.active_tag`,[u.id,M,JSON.stringify(livre[1])])
+ const marcas=async h=>(await b.sql(`select marks,active_tag t from ${P}star_wallets where owner_id=$1 and hero=$2`,[u.id,h]))[0]
+ let r=await u.jogo('depot_abrir');assert.deepEqual([r.detalhe.itens,r.detalhe.espacos,r.detalhe.ocupa,r.detalhe.premium],[[],30,0,false])
+ // O que empilha: sai a quantidade pedida; 100 por espaço.
+ r=await u.jogo('depot_guardar',{posicao:1,item:'ferro-ritual',quantas:120});assert.equal(r.detalhe.quantas,120);assert.deepEqual([r.detalhe.itens,r.detalhe.ocupa],[[['ferro-ritual',null,120,null]],2]);assert.equal(r.heroi.bag.filter(i=>i==='ferro-ritual').length,30)
+ r=await u.jogo('depot_guardar',{posicao:1,item:'ferro-ritual',quantas:999});assert.equal(r.detalhe.quantas,30);assert.deepEqual(r.detalhe.itens,[['ferro-ritual',null,150,null]]);assert.deepEqual(r.heroi.bag,['espada-da-vigilia','espada-da-vigilia'])
+ // Peça com marca: leva tudo o que é dela. Trancada, pode ser guardada, e continua trancada.
+ r=await u.jogo('depot_guardar',{posicao:0,item:'espada-da-vigilia',quantas:9});assert.equal(r.detalhe.quantas,1);assert.deepEqual(r.detalhe.itens[1],['espada-da-vigilia',M,1,{j:livre[0],m:livre[1],t:true}])
+ assert.deepEqual([r.heroi.bag,r.heroi.joias,r.heroi.locks],[['espada-da-vigilia'],{},{}]);assert.deepEqual(await marcas('glad'),{marks:{},t:null})
+ // Outro personagem da conta tira. Pedido repetido não duplica.
+ await trocar(u,'mage');r=await u.jogo('depot_tirar',{item:'espada-da-vigilia',marca:M});assert(r.ok,r.erro);const n=r.heroi.bag.indexOf('espada-da-vigilia');assert.equal(r.heroi.starKeys.bag[n],M)
+ assert.deepEqual([r.heroi.joias[M],r.heroi.locks],[livre[0],{[M]:true}]);assert.deepEqual((await marcas('mage')).marks,{[M]:livre[1]});assert.deepEqual(r.detalhe.itens,[['ferro-ritual',null,150,null]])
+ assert.equal((await u.jogo('depot_tirar',{item:'espada-da-vigilia',marca:M})).erro,'mudou');assert.equal((await u.jogo('vender',{posicao:n,item:'espada-da-vigilia'})).erro,'trancado')
+ // Recusas: item trocado, posição inválida, marca errada, fora de casa.
+ for(const [op,x] of [['depot_guardar',{posicao:0,item:'espada-da-vigilia'}],['depot_guardar',{posicao:99,item:'ferro-ritual'}],['depot_guardar',{item:'ferro-ritual'}],['depot_tirar',{item:'ferro-ritual',marca:M}],['depot_tirar',{item:'coroa-de-hades'}],['depot_tirar',{}]])assert.equal((await u.jogo(op,x)).erro,'mudou',op+JSON.stringify(x))
+ assert.deepEqual((await u.jogo('depot_abrir')).detalhe.itens,[['ferro-ritual',null,150,null]])
+ await b.sql(`update ${P}players set y=6000 where user_id=$1`,[u.id]);for(const op of ['depot_abrir','depot_guardar','depot_tirar'])assert.equal((await u.jogo(op,{posicao:0,item:'x'})).erro,'longe_da_vila')
+ // Outra conta vê só o depot dela.
+ const v=await entrar('glad',{});assert.deepEqual((await v.jogo('depot_abrir')).detalhe.itens,[]);assert.equal((await v.jogo('depot_tirar',{item:'ferro-ritual'})).erro,'mudou')
+ const l=await b.sql(`select tipo,valor::int v,detalhe d from ${P}livro_razao where user_id=$1 and tipo like 'depot%' order by id`,[u.id]);assert.deepEqual(l.map(x=>[x.tipo,x.v,x.d.item,x.d.quantas]),[['depot_guardar',0,'ferro-ritual',120],['depot_guardar',0,'ferro-ritual',30],['depot_guardar',0,'espada-da-vigilia',1],['depot_tirar',0,'espada-da-vigilia',1]])
+})
+caso('depot: cheio guarda só o que cabe; mochila cheia tira só o que cabe; Premium e espaços extras valem quando existirem',async()=>{
+ const u=await entrar('glad',{bag:[...Array(19).fill('espada-da-vigilia')]});let r;for(let k=0;k<2;k++){r=await u.jogo('depot_guardar',{posicao:0,item:'espada-da-vigilia',quantas:19});assert.equal(r.detalhe.quantas,k?11:19);if(!k)await mudar(u,'glad',{bag:Array(19).fill('espada-da-vigilia')})}
+ // Com um espaço livre cabem 100 ferros.
+ await u.jogo('depot_tirar',{item:'espada-da-vigilia',quantas:0});await mudar(u,'glad',{bag:Array(250).fill('ferro-ritual')})
+ r=await u.jogo('depot_abrir');const falta=30-r.detalhe.ocupa;assert.equal(falta,1);r=await u.jogo('depot_guardar',{posicao:0,item:'ferro-ritual',quantas:250});assert.equal(r.detalhe.quantas,falta*100);assert.equal(r.detalhe.ocupa,30);assert.equal(r.heroi.bag.length,250-falta*100)
+ await mudar(u,'glad',{bag:['ferro-ritual','espada-da-vigilia']});assert.equal((await u.jogo('depot_guardar',{posicao:0,item:'ferro-ritual'})).erro,'depot_cheio');assert.equal((await u.jogo('depot_guardar',{posicao:1,item:'espada-da-vigilia'})).erro,'depot_cheio')
+ // Nada que o jogo mande muda o tamanho do depot.
+ await u.jogo('depot_abrir',{extra:99,premium:true,premium_ate:'2099-01-01',espacos:999});assert.equal((await u.jogo('depot_abrir')).detalhe.espacos,30)
+ await b.sql(`update ${P}deposito set premium_ate=now()+interval '1 day' where user_id=$1`,[u.id]);r=await u.jogo('depot_guardar',{posicao:1,item:'espada-da-vigilia'});assert.deepEqual([r.detalhe.espacos,r.detalhe.ocupa,r.detalhe.premium],[60,31,true])
+ await b.sql(`update ${P}deposito set premium_ate=now()-interval '1 day',extra=5 where user_id=$1`,[u.id]);assert.equal((await u.jogo('depot_abrir')).detalhe.espacos,35)
+ // O Premium acabou com o depot acima do limite: tirar pode, guardar não. Nada se perde.
+ await b.sql(`update ${P}deposito set extra=0 where user_id=$1`,[u.id]);await mudar(u,'glad',{bag:['espada-da-vigilia']});assert.equal((await u.jogo('depot_guardar',{posicao:0,item:'espada-da-vigilia'})).erro,'depot_cheio');r=await u.jogo('depot_tirar',{item:'espada-da-vigilia'});assert.deepEqual([r.detalhe.quantas,r.detalhe.ocupa],[1,30])
+ // Mochila com um espaço livre: de 100 ou mais ferros, entram 100. Cheia: nenhum.
+ const esp=(await b.sql(`select (ficha->>'espacos')::int e from ${P}combate where user_id=$1`,[u.id]))[0].e;await mudar(u,'glad',{bag:Array(esp-1).fill('espada-da-vigilia')});r=await u.jogo('depot_tirar',{item:'ferro-ritual',quantas:9999});assert.equal(r.detalhe.quantas,100)
+ assert.equal((await u.jogo('depot_tirar',{item:'espada-da-vigilia'})).erro,'cheia')
+ // Desfazer tira as operações e guarda os itens; aplicar de novo devolve tudo.
+ const tinha=(await u.jogo('depot_abrir')).detalhe.itens;await rodar('desfazer-depot.sql');await falha(u.jogo('depot_abrir'),/invalid_operation/);await rodar('depot.sql');await rodar('depot.sql');assert.deepEqual((await u.jogo('depot_abrir')).detalhe.itens,tinha)
 })
 ;(async()=>{
  b=await criar({trancar:process.argv.includes('--trancado')});let ok=0
