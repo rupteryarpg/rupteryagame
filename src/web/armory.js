@@ -914,7 +914,9 @@ function quickPick(s){
  const eq=s.equipment,k0=JSON.stringify([p.id,p.level,eq,s.bag,p.joias]);if(quickVisto[0]===k0)return quickVisto[1];
  let best=null;
  s.bag.forEach((id,n)=>{
-  const i=book.get(id);if(!i?.slot||retired.has(i.slot)||i.slot==='bag'||reason(i,p.id,p.level,eq))return;
+  const i=book.get(id);if(!i?.slot||retired.has(i.slot)||reason(i,p.id,p.level,eq))return;
+  // A bolsa não dá Poder: entra se tiver mais espaço que a de agora, depois das outras.
+  if(i.slot==='bag'){if(!best&&(i.stats?.capacity||0)>(book.get(eq.bag)?.stats?.capacity||0))best={n,k:'bag',v:0};return}
   for(const k of i.slot==='ring'&&ring2Live?['ring','ring2']:[i.slot]){
    if(k==='ring2'&&!eq.ring)continue;
    const v=projetar(s,k,i.id).ganho;if((!eq[k]||v>0)&&(!best||v>best.v))best={n,k,v}
@@ -1046,7 +1048,7 @@ function drawPaper(s){
  if(shown(attributes))atributos(s)
  get('main').textContent='Bolsas';
  const can=quickPick(s);get('quick').disabled=!can||pending;
- get('quick').title=can?'Veste da mochila o que dá mais Poder, também no lugar do que você usa':'Você já está com o melhor que há na mochila';
+ get('quick').title=can?'Veste da mochila o que dá mais Poder e a bolsa maior, também no lugar do que você usa':'Você já está com o melhor que há na mochila';
  drawInline(s);drawDetail(s)
 }
 function drawDetail(s){

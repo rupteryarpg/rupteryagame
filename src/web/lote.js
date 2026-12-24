@@ -1,6 +1,6 @@
 // Vender em lote (incluído em Armory, depois de cadeados.js): várias peças da mochila de uma vez, no Ferreiro. O jogador escolhe até que
 // raridade vender, vê peça por peça o que vai e toca para tirar ou pôr. O que ele cuidou nunca entra (cadeado, jóia, encantamento, forja,
-// imbuimento, peça de chefe ou de Eco, acima de Raro), e a peça que daria mais Poder começa de fora, com uma seta. O servidor confere cada
+// imbuimento, peça de chefe ou de Eco, acima de Raro), e a peça melhor que a do corpo (mais Poder ou, na bolsa, mais espaço) começa de fora, com uma seta. O servidor confere cada
 // posição (vender_lote, servidor/revisao-geral.sql): se uma mudou de lugar, nada é vendido.
 const RPLote=window.RPLote=(()=>{
  const TETO=2; // Raro
@@ -10,9 +10,11 @@ const RPLote=window.RPLote=(()=>{
   const jo=i.starTag&&p?.joias?.[i.starTag];
   return RPCadeado.trancado(i)?'trancada':rankOf(i)>TETO?'acima de Raro':i.source||i.echoOf||i.premium?'de chefe ou Eco':jo?.p?.length?'com jóia':jo?.en||jo?.pe?'encantada':/~\d+$/.test(i.starBase||i.id)?'forjada':stars.resta(i)>0?'com imbuimento':''
  }
- // Quanto a peça somaria ao Poder se fosse vestida agora: zero para a que não serve.
+ // Quanto a peça melhoraria o herói se fosse vestida agora: o Poder a mais ou, na bolsa, os espaços a mais. Zero para a que não serve.
+ const cabem=id=>book.get(id)?.stats?.capacity||0;
  function ganho(i,s){
-  if(i.slot==='bag'||reason(i,p.id,p.level,s.equipment))return 0;
+  if(reason(i,p.id,p.level,s.equipment))return 0;
+  if(i.slot==='bag')return Math.max(0,cabem(i.id)-cabem(s.equipment.bag));
   let top=0;for(const k of i.slot==='ring'&&ring2Live?['ring','ring2']:[i.slot])try{top=Math.max(top,projetar(s,k,i.id).ganho)}catch{}return top
  }
  function monta(){
@@ -43,10 +45,10 @@ const RPLote=window.RPLote=(()=>{
   d.querySelector('.of-bolsa').lastChild.textContent=fmt(p.gold||0);
   for(const b of d.querySelectorAll('.lt-faixas button')){const r=+b.dataset.r;b.setAttribute('aria-pressed',String(faixas.has(r)));b.querySelector('small').textContent=l.filter(o=>o.r===r).length}
   g.replaceChildren(...l.map(o=>{
-   const on=vai.has(marca(o)),b=el('button','of-peca'+(on?' lt-vai':''));b.type='button';b.style.setProperty('--rc',rarities[o.r]?.color||'#c2c7d1');b.append(frame(o.i));if(o.g>0){const s=el('i','lt-melhor','▲');s.title='Daria mais Poder que a que você usa';b.append(s)}
+   const on=vai.has(marca(o)),b=el('button','of-peca'+(on?' lt-vai':''));b.type='button';b.style.setProperty('--rc',rarities[o.r]?.color||'#c2c7d1');b.append(frame(o.i));if(o.g>0){const s=el('i','lt-melhor','▲');s.title='Melhor que a que você usa';b.append(s)}
    b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',o.i.name+' · '+fmt(o.v)+' ouro'+(o.g>0?' · melhor que a sua':''));b.onclick=()=>{on?vai.delete(marca(o)):vai.add(marca(o));pinta(m)};dica(b,o);return b}));
   if(!l.length)g.append(el('p','lt-nada','Nenhuma peça para vender em lote.'));g.scrollTop=y;
-  const f=Object.entries(conta),seta=l.filter(o=>o.g>0&&!vai.has(marca(o))).length,partes=f.map(([q,n])=>n+' '+(n>1?q.replace(/ada$/,'adas'):q));if(seta)partes.unshift(seta+' com ▲ (daria mais Poder)');
+  const f=Object.entries(conta),seta=l.filter(o=>o.g>0&&!vai.has(marca(o))).length,partes=f.map(([q,n])=>n+' '+(n>1?q.replace(/ada$/,'adas'):q));if(seta)partes.unshift(seta+' com ▲ (melhor que a sua)');
   d.querySelector('.dp-nota').textContent=partes.length?'Ficam com você: '+partes.join(' · ')+'.':'Toque numa peça para tirar ou pôr na venda.';
   const b=d.querySelector('.lt-vende');b.disabled=!vao.length||ocupado;b.replaceChildren();(window.rkCoin||((e,t)=>e.append(t)))(b,vao.length?'Vender '+vao.length+(vao.length>1?' peças':' peça')+' · +'+fmt(total)+' ouro':'Escolha o que vender');b.onclick=()=>vende(vao)
  }

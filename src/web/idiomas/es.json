@@ -3165,7 +3165,6 @@
 "de velocidade de ataque":"de velocidad de ataque",
 "Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"Arrastra una poción aquí, o usa clic derecho o ▾ para cambiar.",
 "Vestir o melhor":"Equipar lo mejor",
-"Veste da mochila o que dá mais Poder, também no lugar do que você usa":"Equipa de la mochila lo que da más Poder, también en lugar de lo que llevas",
 "Você já está com o melhor que há na mochila.":"Ya llevas lo mejor que hay en la mochila.",
 "{0} peça vestida":"{0} pieza equipada",
 "{0} peças vestidas":"{0} piezas equipadas",
@@ -3212,12 +3211,10 @@
 "de chefe ou Eco":"de jefe o Eco",
 "com jóia":"con gema",
 "com imbuimento":"con imbuición",
-"{0} com ▲ (daria mais Poder)":"{0} con ▲ (daría más Poder)",
 "{0} peças vendidas":"{0} piezas vendidas",
 "{0} peça vendida":"{0} pieza vendida",
 "Toque para ficar com ela":"Toca para quedártela",
 "Toque para vender":"Toca para venderla",
-"Daria mais Poder que a que você usa":"Daría más Poder que la que llevas",
 "melhor que a sua":"mejor que la tuya",
 "Nenhuma peça para vender em lote.":"No hay piezas para vender en lote.",
 "Toque numa peça para tirar ou pôr na venda.":"Toca una pieza para ponerla o quitarla de la venta.",
@@ -3282,5 +3279,8 @@
 "Pequena {0}":"Pequeña {0}",
 "Média {0}":"Mediana {0}",
 "Grande {0}":0,
-"Perfeita {0}":"Perfecta {0}"
+"Perfeita {0}":"Perfecta {0}",
+"Melhor que a que você usa":"Mejor que la que llevas",
+"{0} com ▲ (melhor que a sua)":"{0} con ▲ (mejor que la tuya)",
+"Veste da mochila o que dá mais Poder e a bolsa maior, também no lugar do que você usa":"Equipa de la mochila lo que da más Poder y la bolsa más grande, también en lugar de lo que llevas"
 }

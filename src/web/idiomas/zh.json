@@ -3165,7 +3165,6 @@
 "de velocidade de ataque":"攻击速度",
 "Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"将药水拖到此处，或点击右键或▾更换。",
 "Vestir o melhor":"穿上最佳装备",
-"Veste da mochila o que dá mais Poder, também no lugar do que você usa":"从背包中穿上战力最高的装备，也会替换当前穿戴的装备",
 "Você já está com o melhor que há na mochila.":"你已经穿着背包里最好的装备了。",
 "{0} peça vestida":"已穿上{0}件装备",
 "{0} peças vestidas":"已穿上{0}件装备",
@@ -3212,12 +3211,10 @@
 "de chefe ou Eco":"来自首领或回响",
 "com jóia":"镶有宝石",
 "com imbuimento":"带灌注",
-"{0} com ▲ (daria mais Poder)":"{0}件带▲（战力更高）",
 "{0} peças vendidas":"已出售{0}件装备",
 "{0} peça vendida":"已出售{0}件装备",
 "Toque para ficar com ela":"点击保留",
 "Toque para vender":"点击出售",
-"Daria mais Poder que a que você usa":"战力高于你当前穿戴的装备",
 "melhor que a sua":"比你现有的更好",
 "Nenhuma peça para vender em lote.":"没有可批量出售的装备。",
 "Toque numa peça para tirar ou pôr na venda.":"点击装备可加入或移出出售列表。",
@@ -3282,5 +3279,8 @@
 "Pequena {0}":"小型{0}",
 "Média {0}":"中型{0}",
 "Grande {0}":"大型{0}",
-"Perfeita {0}":"完美{0}"
+"Perfeita {0}":"完美{0}",
+"Melhor que a que você usa":"比你当前穿戴的更好",
+"{0} com ▲ (melhor que a sua)":"{0}件带▲（比你现有的更好）",
+"Veste da mochila o que dá mais Poder e a bolsa maior, também no lugar do que você usa":"从背包中穿上战力最高的装备和更大的袋子，也会替换当前穿戴的装备"
 }

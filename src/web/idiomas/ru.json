@@ -3165,7 +3165,6 @@
 "de velocidade de ataque":"скорости атаки",
 "Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"Перетащите сюда зелье или нажмите ПКМ либо ▾ для замены.",
 "Vestir o melhor":"Надеть лучшее",
-"Veste da mochila o que dá mais Poder, também no lugar do que você usa":"Надевает из рюкзака то, что даёт больше Мощи, в том числе вместо надетого",
 "Você já está com o melhor que há na mochila.":"На вас уже лучшее из того, что есть в рюкзаке.",
 "{0} peça vestida":"Надето предметов: {0}",
 "{0} peças vestidas":"Надето предметов: {0}",
@@ -3212,12 +3211,10 @@
 "de chefe ou Eco":"от босса или Эха",
 "com jóia":"с самоцветом",
 "com imbuimento":"с наполнением",
-"{0} com ▲ (daria mais Poder)":"с ▲ (дадут больше Мощи): {0}",
 "{0} peças vendidas":"Продано предметов: {0}",
 "{0} peça vendida":"Продано предметов: {0}",
 "Toque para ficar com ela":"Нажмите, чтобы оставить",
 "Toque para vender":"Нажмите, чтобы продать",
-"Daria mais Poder que a que você usa":"Даст больше Мощи, чем надетое",
 "melhor que a sua":"лучше вашего",
 "Nenhuma peça para vender em lote.":"Нет предметов для оптовой продажи.",
 "Toque numa peça para tirar ou pôr na venda.":"Нажмите на предмет, чтобы добавить его в продажу или убрать.",
@@ -3282,5 +3279,8 @@
 "Pequena {0}":"Малый: {0}",
 "Média {0}":"Средний: {0}",
 "Grande {0}":"Большой: {0}",
-"Perfeita {0}":"Совершенный: {0}"
+"Perfeita {0}":"Совершенный: {0}",
+"Melhor que a que você usa":"Лучше надетого",
+"{0} com ▲ (melhor que a sua)":"с ▲ (лучше вашего): {0}",
+"Veste da mochila o que dá mais Poder e a bolsa maior, também no lugar do que você usa":"Надевает из рюкзака то, что даёт больше Мощи, и сумку побольше, в том числе вместо надетого"
 }
