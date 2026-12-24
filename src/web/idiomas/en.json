@@ -3580,11 +3580,12 @@
 "Você recebe":"You get",
 "{0} item na mochila":"{0} item in the backpack",
 "{0} itens na mochila":"{0} items in the backpack",
-"A peça na bigorna, do +# ao +#":"Your piece on the anvil, from +# to +#",
-"Encaixar, retirar e fundir":"Socket, remove and fuse",
 "na bolsa trancada: {0}":"in the locked pouch: {0}",
 "Mochila e bolsa trancada cheias":"Backpack and locked pouch full",
-"Peças até o nível #, bolsas e Ferro Ritual":"Gear up to level #, bags and Ritual Iron",
 "Vender # itens":"Sell # items",
-"Vender # item":"Sell # item"
+"Vender # item":"Sell # item",
+"Do +# ao +#":"From +# to +#",
+"Encaixar e fundir":"Socket and fuse",
+"Peças e bolsas":"Gear and bags",
+"Ver a ficha: {0}":"View details: {0}"
 }

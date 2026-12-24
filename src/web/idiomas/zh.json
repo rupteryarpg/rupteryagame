@@ -3580,11 +3580,12 @@
 "Você recebe":"你将获得",
 "{0} item na mochila":"背包中有{0}件物品",
 "{0} itens na mochila":"背包中有{0}件物品",
-"A peça na bigorna, do +# ao +#":"把装备放上铁砧，从+#强化到+#",
-"Encaixar, retirar e fundir":"镶嵌、取下和合成",
 "na bolsa trancada: {0}":"已存入上锁的袋子：{0}",
 "Mochila e bolsa trancada cheias":"背包和上锁的袋子都已满",
-"Peças até o nível #, bolsas e Ferro Ritual":"#级及以下装备、袋子和仪式铁",
 "Vender # itens":"出售#件物品",
-"Vender # item":"出售#件物品"
+"Vender # item":"出售#件物品",
+"Do +# ao +#":"从+#到+#",
+"Encaixar e fundir":"镶嵌和合成",
+"Peças e bolsas":"装备和袋子",
+"Ver a ficha: {0}":"查看详情：{0}"
 }

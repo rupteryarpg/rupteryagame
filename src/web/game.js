@@ -1078,9 +1078,9 @@ function trade(id,status=''){
    // Quatro portas (pedido do dono, 24/12/2026): nada da mochila aparece antes de tocar em Vender. De cada uma, o ‹ volta para cá.
    const n=Armory.vender.resumo();
    portas([['vender','Vender',n?n.toLocaleString('pt-BR')+(n>1?' itens na mochila':' item na mochila'):'Mochila vazia',()=>Armory.vender.abrir(id)],
-    ['forja','Forja','A peça na bigorna, do +1 ao +10',()=>Armory.oficios.abrir('forja',null,id)],
-    ['joias','Jóias','Encaixar, retirar e fundir',()=>Armory.oficios.abrir('joias',null,id)],
-    ['loja','Loja','Peças até o nível 20, bolsas e Ferro Ritual',()=>Armory.open('shop','')]])
+    ['forja','Forja','Do +1 ao +10',()=>Armory.oficios.abrir('forja',null,id)],
+    ['joias','Jóias','Encaixar e fundir',()=>Armory.oficios.abrir('joias',null,id)],
+    ['loja','Loja','Peças e bolsas',()=>Armory.open('shop','')]])
  }
  // Mesa da Alquimista (oficios.js)
  if(id==='w_alchemist')row('Imbuimento','Mesa da Alquimista: 12 h de bônus na peça, com Poeira Estelar.','Abrir',()=>{closeWindow();Armory.oficios.abrir('poeira',null,id)},false,at('nucleo-de-ruptura'));

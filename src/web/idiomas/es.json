@@ -3580,11 +3580,12 @@
 "Você recebe":"Recibes",
 "{0} item na mochila":"{0} objeto en la mochila",
 "{0} itens na mochila":"{0} objetos en la mochila",
-"A peça na bigorna, do +# ao +#":"La pieza en el yunque, del +# al +#",
-"Encaixar, retirar e fundir":"Engarzar, quitar y fundir",
 "na bolsa trancada: {0}":"en la bolsa bloqueada: {0}",
 "Mochila e bolsa trancada cheias":"Mochila y bolsa bloqueada llenas",
-"Peças até o nível #, bolsas e Ferro Ritual":"Equipo hasta el nivel #, bolsas y Hierro ritual",
 "Vender # itens":"Vender # objetos",
-"Vender # item":"Vender # objeto"
+"Vender # item":"Vender # objeto",
+"Do +# ao +#":"Del +# al +#",
+"Encaixar e fundir":"Engarzar y fundir",
+"Peças e bolsas":"Equipo y bolsas",
+"Ver a ficha: {0}":"Ver detalles: {0}"
 }

@@ -62,7 +62,7 @@ const RPVender=window.RPVender=(()=>{
   }catch{aviso='Sem resposta do servidor. Tente de novo.'}
   finally{ocupado=false;d?.classList.remove('dp-espera');if(aberto()){monta();fala(aviso)}}
  }
- // Ficha do item na própria janela: com o mouse em cima; no toque, tocando na linha do balcão.
+ // Ficha do item na própria janela: com o mouse em cima; no toque, tocando no desenho da linha do balcão, e o toque seguinte fecha.
  const some=()=>d?.querySelector('.al-dica')?.remove();
  function ficha(b,i,dica){
   some();const t=el('div','rw-tip fi-caixa al-dica');t.append(fichaDica(i,{hint:dica}));d.append(t);
@@ -81,8 +81,8 @@ const RPVender=window.RPVender=(()=>{
  }
  // A linha do balcão. O que empilha tem a barra: arraste até quantos quer vender.
  function linha(o){
-  const r=el('div','lt-linha'),q=vai.get(o.k),nome=button('',()=>ficha(r,o.i,''),'lt-nome'),v=el('b','lt-v'),x=button('×',()=>toca(o),'lt-tira');
-  r.style.setProperty('--rc',rarities[o.r]?.color||'#c2c7d1');nome.append(frame(o.i),el('span','',o.i.name));x.setAttribute('aria-label','Tirar do balcão: '+o.i.name);comDica(nome,o,()=>'');
+  const r=el('div','lt-linha'),q=vai.get(o.k),nome=el('div','lt-nome'),ver=button('',()=>ficha(r,o.i,''),'lt-ver'),v=el('b','lt-v'),x=button('×',()=>toca(o),'lt-tira');
+  r.style.setProperty('--rc',rarities[o.r]?.color||'#c2c7d1');ver.append(frame(o.i));ver.setAttribute('aria-label','Ver a ficha: '+o.i.name);nome.append(ver,el('span','',o.i.name));x.setAttribute('aria-label','Tirar do balcão: '+o.i.name);comDica(ver,o,()=>'');
   const valor=()=>moeda(v,fmt((vai.get(o.k)||0)*o.v)+' ouro');valor();
   if(o.max>1){
    const f=document.createElement('input'),n=el('b','lt-q'),conta=()=>{n.textContent=f.value+'/'+o.max};f.type='range';f.min=1;f.max=o.max;f.value=q;f.setAttribute('aria-label','Quantos vender: '+o.i.name);conta();
@@ -128,7 +128,7 @@ const RPVender=window.RPVender=(()=>{
   const b=el('section','dp-lado lt-balcao'),cena=el('div','lt-cena'),hb=el('h3','','No balcão');Frontier.cena?.(cena,'w_blacksmith');hb.prepend(icAtrib('ouro'));hb.append(button('Tirar tudo',()=>{if(ocupado)return;vai.clear();muda()},'lt-limpa'));b.append(cena,hb,el('div','lt-itens'));
   const corpo=el('div','lt-corpo');corpo.append(m,b);
   const st=el('p','of-st');st.setAttribute('role','status');const soma=el('div','lt-total');soma.append(el('span','','Você recebe'),el('b'));const fim=el('div','lt-fim');fim.append(st,soma,button('Vender',vende,'rk-compra lt-vende'));
-  d.append(cab,corpo,fim);d.onclose=null;if(!d.open)d.showModal();monta()
+  d.append(cab,corpo,fim);d.onpointerdown=some;d.onclose=null;if(!d.open)d.showModal();monta()
  }
  // A mochila mudou por fora (poção usada, item recebido): redesenha. Saiu da cidade: fecha.
  setInterval(()=>{if(!aberto())return;if(!p||p.dead||!inTown())return d.close();if(!ocupado&&foto()!==visto)monta()},300);

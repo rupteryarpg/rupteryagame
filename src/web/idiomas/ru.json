@@ -3580,11 +3580,12 @@
 "Você recebe":"Вы получите",
 "{0} item na mochila":"Предметов в рюкзаке: {0}",
 "{0} itens na mochila":"Предметов в рюкзаке: {0}",
-"A peça na bigorna, do +# ao +#":"Предмет на наковальне, от +# до +#",
-"Encaixar, retirar e fundir":"Вставить, вынуть и сплавить",
 "na bolsa trancada: {0}":"в запертой сумке: {0}",
 "Mochila e bolsa trancada cheias":"Рюкзак и запертая сумка заполнены",
-"Peças até o nível #, bolsas e Ferro Ritual":"Снаряжение до # уровня, сумки и Ритуальное железо",
 "Vender # itens":"Продать предметов: #",
-"Vender # item":"Продать предметов: #"
+"Vender # item":"Продать предметов: #",
+"Do +# ao +#":"От +# до +#",
+"Encaixar e fundir":"Вставить и сплавить",
+"Peças e bolsas":"Снаряжение и сумки",
+"Ver a ficha: {0}":"Описание: {0}"
 }
