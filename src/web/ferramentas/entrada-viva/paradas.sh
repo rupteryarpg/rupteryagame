@@ -6,7 +6,7 @@ node quadro-b.cjs 1240 900 "0" /tmp/baixo 390 "390,185,1240,900" >/dev/null 2>&1
 python3 - <<'E'
 import numpy as np,os
 from PIL import Image
-R='/home/claude/rupteryarpg/rupteryagame/src/web/arte/entrada/';B=np.array([4,10,21.]);T=18
+R='/home/claude/rupteryarpg/rupteryagame/src/web/arte/entrada/';B=np.array([4,10,21.]);T=34
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 Image.open('/tmp/dt_0.jpg').resize((1672,940),Image.LANCZOS).save(R+'caverna.webp',quality=80,method=6)
 def sem(a,al):return np.where(al>.12,(a-B*(1-al))/np.maximum(al,.12),a)

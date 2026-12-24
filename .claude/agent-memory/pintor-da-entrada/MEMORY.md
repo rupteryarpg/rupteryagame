@@ -20,7 +20,7 @@
 - Movimento feito por código, em camadas ([entrada-viva.js](../../../src/web/entrada-viva.js)); como refazer em `src/web/ferramentas/entrada-viva/LEIA.md`.
 - O que funcionou: recortar cada peça com o SAM e refazer o fundo com o LaMa (nenhum gasta crédito); pálpebra feita com a pele do próprio rosto; chama da pintura subindo em duas fases, com a chama do nosso `fire/campfire` alisada por trás.
 - O que não funcionou: raio do cajado até a mão passando na frente do rosto do Mago (riscava a cara); pálpebra de cor chapada (parecia adesivo); canvas herda `image-rendering:pixelated` do jogo, precisa de `auto`.
-- (24/12/2026) O dono viu o que eu deixei passar: "o braço do guerreiro está ao contrário". Era uma mão direita num braço esquerdo. Refeito por código, sem crédito, com a mão do Mago espelhada. **Conferir sempre em toda pintura gerada: de que lado é cada mão (polegar, dorso, palma) e se o braço que a segura é o mesmo.**
+- (24/12/2026) O dono viu o que eu deixei passar: "o braço do guerreiro está ao contrário". Era uma mão direita num braço esquerdo. Na primeira correção mexi também no antebraço e na espada, e ele pediu: "do jeito que estava é só reposicionar a mão na espada, virar ela". Ficou só a mão refeita, por código e sem crédito, com os dedos do Mago espelhados. **Corrigir só o que ele apontou.** **Conferir sempre em toda pintura gerada: de que lado é cada mão (polegar, dorso, palma) e se o braço que a segura é o mesmo.**
 - Janela do login: em tela alta as bandeiras foram para a beira de baixo, para a fogueira aparecer. Em pé, heróis em cima e fogueira embaixo.
 
 ## Rascunhos no estilo certo (24/12/2026; escolhida a B)

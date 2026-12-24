@@ -17,7 +17,7 @@ sc=nit(sam_c);frente=np.maximum.reduce([an,gu,sc])
 cab=ss(8,46,R-B)*ss(55,95,L)*box(1450,180,1810,440)*(1-cv2.GaussianBlur((nit(frente)>.5).astype(np.float32),(0,0),1))
 casc=cv2.dilate((une('cleriga_cabelo')>.5).astype(np.uint8),np.ones((23,23),np.uint8)).astype(np.float32)
 nuc=cv2.erode((cler>.5).astype(np.uint8),np.ones((3,3),np.uint8)).astype(np.float32)
-fundo_azul=ss(4,-14,R-B)*une('cleriga_cabelo')*(1-np.maximum(une('cleriga_rosto','mao_c_d'),0))*(L<92)
+fundo_azul=ss(4,-14,R-B)*une('cleriga_cabelo')*(1-np.maximum(une('cleriga_rosto','mao_c_d'),0))*(L<92)*(Y<415)
 cl=np.clip(np.maximum(nit(cler)*(1-fundo_azul),cab*casc),0,1)
 # barba e cabelo do Mago: fios claros sobre o escuro
 fio=ss(70,120,L)*ss(60,20,np.abs(R-B))*box(384,170,585,300);cascm=cv2.dilate((une('mago_barba')>.5).astype(np.uint8),np.ones((13,13),np.uint8)).astype(np.float32)

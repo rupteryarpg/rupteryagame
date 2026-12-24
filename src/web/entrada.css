@@ -244,8 +244,8 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 #gate-access #gate-msg:empty{display:none}
 /* Tela mais larga que o pôster: a pintura cobre tudo e a sobra some embaixo, nunca nas armas do alto. */
 @media(min-aspect-ratio:16/9){
- #rp-cover #gate-access{--largura:100vw;--eixo:4%}
- #gate-access .gate-viva{top:calc((100% - var(--largura)*.5625)*.04)}
+ #rp-cover #gate-access{--largura:100vw;--eixo:10%}
+ #gate-access .gate-viva{top:calc((100% - var(--largura)*.5625)*.1)}
 }
 /* Tela alta o bastante: as bandeiras descem para a beira e deixam a fogueira à vista embaixo da janela. */
 @media(min-aspect-ratio:6/5) and (min-height:640px){

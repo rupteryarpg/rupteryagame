@@ -1,12 +1,8 @@
 exec(open('montar.py').read().split("ceu=cz['ceu'][...,None]")[0].replace("np.savez(","(lambda *a,**k:None)("))
 from scipy import ndimage as nd
-# braço refeito do Guerreiro (braco3.py): entra no lugar do antigo, com a espada e o antebraço na posição nova
-bn=np.load('fonte/braco_novo.npy').astype(np.float32);ba=np.load('fonte/braco_arma.npy');blam,bant=np.load('fonte/braco_aco.npy');J=(slice(0,860),slice(1600,2048))
-antigo=(np.maximum.reduce([sig(Z[k]) for k in('g_mao','g_manga','g_cabo','g_guarda','espada','espada_punho')])>.3)
-frente[J]=bn[...,3]/255;fC[J]=bn[...,:3];gu[J]=np.minimum(np.where(sc[J]>.5,gu[J],1),frente[J])
-def cheia(p):
-    o=np.zeros((H,W),np.float32);o[J]=p;return o
-barma,blam,bant=cheia(ba),cheia(blam),cheia(bant)
+# mão da espada do Guerreiro refeita (braco4.py): entra no lugar da antiga; braço e espada não mudam
+bn=np.load('fonte/braco_novo.npy').astype(np.float32);J=(slice(0,860),slice(1600,2048));bmao=np.zeros((H,W),np.float32);bmao[J]=np.load('fonte/braco_mao.npy')
+frente[J]=bn[...,3]/255;fC[J]=bn[...,:3];gu[J]=np.minimum(np.maximum(gu[J],(bmao[J]>.5)),np.maximum(frente[J],0))
 import os
 SA='/home/claude/viva/saida';os.makedirs(SA,exist_ok=True)
 # ---- chama: fecha as falhas entre o vermelho e o amarelo, tira os cacos de pedra e completa por baixo das toras
@@ -62,10 +58,10 @@ fm=np.maximum(frente,0);onda=bl(perto(bl(w,5),fm),5)
 wa=np.zeros((H,W),np.float32);arm=np.maximum.reduce([une('machado','machado_cabo','machado_gume_e','machado_gume_d','anao_luvas','cota_e')])>.5
 man=(an>.5)&~arm&(braco>0)
 wa[arm]=1;wa=np.where(man,ss(600,250,X),wa)
-wb=np.zeros((H,W),np.float32);esp=(np.maximum(barma,une('guerreiro_braco')*(~antigo))>.35)&(frente>.3);dp=((X-1850)**2+(Y-700)**2)**.5;wb[esp]=ss(20,150,dp)[esp]
+wb=np.zeros((H,W),np.float32);esp=np.maximum.reduce([une('espada','espada_punho','guerreiro_braco'),bmao])>.5;dp=((X-1850)**2+(Y-700)**2)**.5;wb[esp]=ss(20,150,dp)[esp]
 arma=perto(bl(np.maximum(wa,wb),4),fm);arma=bl(arma,4)
-metal=np.maximum.reduce([une('machado','machado_gume_e','machado_gume_d')*(1-une('machado_cabo')*0),blam,bant*.6,une('elmo')*.8,une('guerreiro_escudo')*(1-0),une('guerreiro_braco')*.6*(~antigo)]);
-esc=une('guerreiro_escudo')>.5
+metal=np.maximum.reduce([une('machado','machado_gume_e','machado_gume_d')*(1-une('machado_cabo')*0),une('espada'),une('elmo')*.8,une('guerreiro_escudo')*(1-0),une('guerreiro_braco')*.6]);
+esc=une('guerreiro_escudo')>.5;metal=metal*(1-bmao)
 # do escudo só o aro brilha
 ex,ey,er=1734,993,277
 metal=np.where(esc,ss(238,246,((X-ex)**2+(Y-ey)**2)**.5),metal);omb=box(1455,665,1700,840)*(gu>.5)*(~esc)*(une('guerreiro_capa_e')<.4)*ss(60,95,L);metal=np.maximum(metal,omb*.8)*frente
