@@ -797,28 +797,88 @@ html body #kt-encanto .of-st{min-height:18px;margin:4px 0 0;text-align:center;fo
  html body #kt-encanto .of-rot{width:auto;flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){html body #kt-encanto .of-martelo,html body #kt-encanto .of-palco button.of-encaixe.of-espera,.kt-imb.kt-imb-fim,html body #kt-encanto .of-relogio.of-fim{animation:none}}
-/* Encantadora: altar com o encaixe da peça e o pedestal do selo; chances por raridade e o que pode sair. */
-html body #kt-encanto.of-encanto .of-palco{background-image:url(arte/entrada/oficio-encanto.webp)}
-html body #kt-encanto.of-encanto .of-palco button.of-encaixe{box-shadow:0 0 0 2px #0b0a10,0 0 14px #a46bff88}
-html body #kt-encanto .of-palco button.of-selo .kt-icon{transform:scale(.7)}
-html body #kt-encanto .of-qtd{position:absolute;right:-4px;bottom:-6px;font:400 15px/1 var(--of-tipo);color:var(--of-papel);text-shadow:0 2px #07060a,1px 0 #07060a,-1px 0 #07060a}
-html body #kt-encanto button.of-peca-selo{position:relative}
-html body #kt-encanto .of-chances{display:flex;align-items:flex-end;gap:6px;height:64px}
-html body #kt-encanto .of-rar{position:relative;display:grid;justify-items:center;align-content:end;width:58px;height:100%}
-html body #kt-encanto .of-rar i{width:18px;height:var(--h);max-height:34px;background:var(--c);box-shadow:inset -3px 0 #0005,inset 0 2px #fff4,0 0 0 2px #090b14}
-html body #kt-encanto .of-rar b{font:400 19px/1 var(--of-tipo);color:var(--c);text-shadow:0 2px #07060a;margin-top:3px}
-html body #kt-encanto .of-rar small{font:400 14px/1 var(--of-tipo);color:var(--of-nevoa)}
-html body #kt-encanto .of-en{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;background:#13151f;border:2px solid #090b14;box-shadow:inset 0 0 0 1px var(--c),var(--of-costura);font:400 20px/1 var(--of-tipo)}
-html body #kt-encanto .of-en b{color:var(--of-papel)}
-html body #kt-encanto .of-en small{color:var(--c);font:400 16px/1 var(--of-tipo)}
-html body #kt-encanto .of-en .of-en-rot{color:var(--of-nevoa);margin-right:2px}
-html body #kt-encanto .of-pode{font:400 16px/1 var(--of-tipo);color:var(--of-nevoa);align-self:center}
-html body #kt-encanto .of-pool{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;background:#13151f;box-shadow:var(--of-costura);font:400 18px/1 var(--of-tipo);color:var(--of-papel)}
-html body #kt-encanto .of-roleta{position:absolute;display:grid;place-items:center;z-index:5;background:#1a1030e6;box-shadow:0 0 0 2px #0b0a10,0 0 18px #a46bff}
-html body #kt-encanto .of-roleta.of-parou{box-shadow:0 0 0 2px var(--c),0 0 26px var(--c)}
-html body #kt-encanto .of-duelo{display:grid;justify-items:center;gap:6px}
-html body #kt-encanto .of-sinal{font-style:normal;font-size:18px;margin-left:4px}
+/* Encantadora (encantadora.js): altar grande à esquerda, inventário à direita. --z é o tamanho do pixel do altar: 2 no computador, 1,5 em
+   tela baixa ou estreita, 1 no celular deitado. No celular em pé (1,33: 4 pontos da tela por pixel) o altar mostra o miolo (260 dos 320 px) e o inventário fica embaixo. */
+html body #kt-encanto.of-encanto{--z:2;--al:calc(320px*var(--z));width:calc(var(--al) + 446px);max-width:98vw;max-height:97vh;overflow:auto}
+html body #kt-encanto .al-corpo{display:grid;grid-template-columns:var(--al) minmax(0,1fr);gap:12px;margin-top:8px}
+html body #kt-encanto .al-cena{min-width:0;min-height:calc(184px*var(--z) + 300px)}
+html body #kt-encanto .al-vista{overflow:hidden;border:2px solid #090b14;box-shadow:var(--of-costura),0 0 0 2px #5a4128;box-sizing:border-box;width:var(--al)}
+html body #kt-encanto.of-encanto .of-palco{width:var(--al);max-width:none;height:calc(184px*var(--z) - 4px);aspect-ratio:auto;margin:-2px 0 0 -2px;border:0;box-shadow:none;background:url(arte/entrada/oficio-encanto.webp) 0 0/var(--al) auto no-repeat}
+html body #kt-encanto .of-palco.al-espera{outline:3px solid var(--of-ouro);outline-offset:-3px}
+html body #kt-encanto.of-encanto .of-palco button.of-encaixe{background:none;box-shadow:none}
+html body #kt-encanto .of-palco button.al-peca .kt-art{transform:scale(var(--z));box-shadow:0 0 0 1px #0b0a10,0 0 10px #a46bffaa}
+html body #kt-encanto .of-palco button.al-peca.of-vazio{border:2px dashed #b98cff88}
+html body #kt-encanto .of-palco button.al-peca.of-vazio::after{width:32px;height:32px;background-size:auto 32px;background-position:calc(-32px*20) 0;opacity:.8}
+html body #kt-encanto .of-palco.al-espera button.al-peca.of-vazio{animation:of-pulsa .8s steps(2) infinite}
+html body #kt-encanto .of-palco button.of-selo.of-vazio{border:2px dashed #b98cff66}
+html body #kt-encanto .of-palco button.of-selo.of-vazio::after{width:16px;height:16px;background-position:calc(-16px*22) 0;opacity:.55}
+html body #kt-encanto .of-palco button.of-selo .kt-icon{transform:scale(calc(var(--z)*.62));filter:drop-shadow(0 0 3px #a46bff)}
+html body #kt-encanto .al-runa{position:absolute;display:grid;place-items:center;z-index:2;background:#0a0912;transition:box-shadow .15s}
+html body #kt-encanto .al-runa .kt-art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(calc(var(--z)*.571));flex:none;border-radius:0;border-color:transparent}
+html body #kt-encanto .al-runa.al-quase{background:radial-gradient(circle,#9a6bf0 0,#5a35a0 45%,#2c1a52 75%);box-shadow:0 0 12px #a46bff}
+html body #kt-encanto .al-runa.al-viva{background:#1c1330;box-shadow:0 0 0 2px var(--c),0 0 14px var(--c)}
+html body #kt-encanto .al-runa.al-acesa{box-shadow:0 0 0 2px var(--c),0 0 calc(9px*var(--z)) var(--c)}
+html body #kt-encanto .al-runa.al-parou{animation:al-bate .35s steps(4) 1}
+@keyframes al-bate{0%{transform:scale(1.35);filter:brightness(2.2)}100%{transform:none;filter:none}}
+html body #kt-encanto .al-pontos{display:inline-flex;gap:3px}
+html body #kt-encanto .al-pontos i{width:7px;height:7px;transform:rotate(45deg);background:#2a2836;box-shadow:0 0 0 1px #090b14}
+html body #kt-encanto .al-pontos i.al-on{background:var(--c,var(--of-ouro));box-shadow:inset 1px 1px #fff8,0 0 0 1px #090b14}
+html body #kt-encanto.of-encanto .of-info{min-height:30px;margin-top:7px}
+html body #kt-encanto .al-carta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px;width:100%;box-sizing:border-box;padding:6px 8px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura)}
+html body #kt-encanto .al-topo{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:400 19px/1 var(--of-tipo)}
+html body #kt-encanto .al-rot{font:400 20px/1 var(--of-tipo);color:var(--of-papel);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #kt-encanto .al-q{color:var(--c)}
+html body #kt-encanto .of-en{display:flex;align-items:center;gap:5px;min-width:0;padding:4px 7px;background:#13151f;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,#090b14),inset 4px 0 var(--c);padding-left:10px;font:400 18px/1 var(--of-tipo)}
+html body #kt-encanto .of-en b{font-weight:400;color:var(--c);flex:1;min-width:0}
+html body #kt-encanto .of-en small{color:var(--c);opacity:.8;font:400 15px/1 var(--of-tipo)}
+html body #kt-encanto .al-poder{grid-column:1/-1;font:400 17px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .of-duelo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}
+html body #kt-encanto .of-duelo .al-carta{grid-template-columns:minmax(0,1fr);align-content:start;grid-template-rows:auto}
+html body #kt-encanto .of-duelo button.of-duas{width:100%;margin-top:4px;height:42px;font:400 21px/1 var(--of-tipo);align-self:end}
+html body #kt-encanto .of-sinal{font-style:normal;font-size:17px;white-space:nowrap}
 html body #kt-encanto .of-sinal.of-sobe{color:var(--of-menta)}html body #kt-encanto .of-sinal.of-desce{color:#ff8a72}
-html body #kt-encanto button.of-duas{min-width:170px;height:44px;font:400 22px/1 var(--of-tipo)}
+html body #kt-encanto.of-encanto .of-acoes{margin:7px 0 2px}
+html body #kt-encanto.of-encanto button.of-acao{height:46px;padding:0 18px 4px}
+html body #kt-encanto.of-encanto .of-escolhas{display:grid;gap:7px;margin-top:3px}
+html body #kt-encanto .al-sorte{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:0 4px;padding:6px 8px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura)}
+html body #kt-encanto .al-rots{display:grid;grid-template-rows:15px 20px 14px 14px;align-items:center;padding-right:8px}
+html body #kt-encanto .al-rots small{font:400 16px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .al-rots small:nth-child(1){grid-row:2}html body #kt-encanto .al-rots small:nth-child(2){grid-row:3}html body #kt-encanto .al-rots small:nth-child(3){grid-row:4}
+html body #kt-encanto .of-rar{display:grid;grid-template-rows:15px 20px 14px 14px;justify-items:center;align-items:center}
+html body #kt-encanto .of-rar .al-nome{font:400 15px/1 var(--of-tipo);color:var(--c)}
+html body #kt-encanto .of-rar b{font:400 21px/1 var(--of-tipo);color:var(--of-papel);text-shadow:0 2px #07060a}
+html body #kt-encanto .of-rar b.al-sobe{color:var(--of-menta)}
+html body #kt-encanto .al-forca{width:78%;height:7px;background:#1b1a27;box-shadow:0 0 0 1px #090b14}
+html body #kt-encanto .al-forca i{display:block;height:100%;width:var(--h);background:var(--c);box-shadow:inset 0 2px #fff5,inset 0 -2px #0004}
+html body #kt-encanto .al-pode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 6px}
+html body #kt-encanto .of-pool{display:flex;align-items:center;gap:5px;min-width:0;padding:2px 6px;background:#13151f;box-shadow:var(--of-costura);font:400 16px/1.05 var(--of-tipo);color:var(--of-papel)}
+html body #kt-encanto .of-pool .al-nomeb{flex:1;min-width:0;color:var(--of-nevoa);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #kt-encanto .of-pool b{font-weight:400;white-space:nowrap}
+html body #kt-encanto .of-pool small{color:var(--of-ouro);font:400 15px/1 var(--of-tipo);min-width:26px;text-align:right}
+html body #kt-encanto .al-lado{min-width:0;max-height:calc(97vh - 108px);overflow:auto;box-sizing:border-box;padding:8px 10px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura);scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body #kt-encanto .al-grupo+.al-grupo{margin-top:12px}
+html body #kt-encanto .al-grupo h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;font:400 20px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a}
+html body #kt-encanto .al-grade{display:grid;grid-template-columns:repeat(auto-fill,50px);gap:5px}
+html body #kt-encanto .al-grade button.of-peca{position:relative;width:50px;height:50px;padding:4px;background:var(--of-casa);touch-action:manipulation;cursor:grab}
+html body #kt-encanto .al-grade button.of-peca:is(:hover,:focus-visible){filter:brightness(1.25)}
+html body #kt-encanto .al-marca{position:absolute;right:5px;top:5px;display:flex;gap:2px;pointer-events:none}
+html body #kt-encanto .al-marca i{width:6px;height:6px;background:var(--c);transform:rotate(45deg);box-shadow:0 0 0 1px #090b14,inset 1px 1px #fff8}
+html body #kt-encanto .of-qtd{position:absolute;right:2px;bottom:0;font:400 17px/1 var(--of-tipo);color:var(--of-papel);text-shadow:0 2px #07060a,1px 0 #07060a,-1px 0 #07060a}
 html body #kt-encanto .of-custo .of-mini{width:32px;height:32px;transform:scale(.6);margin:-8px}
-@media(max-width:560px){html body #kt-encanto .of-rar{width:52px} html body #kt-encanto .of-en{font-size:17px}}
+html body #kt-encanto .al-dica{position:absolute;z-index:12;pointer-events:none;width:270px;max-width:270px}
+@media(max-height:799px),(max-width:1099px){html body #kt-encanto.of-encanto{--z:1.5;width:calc(var(--al) + 420px)}
+ html body #kt-encanto .al-pode{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 5px} html body #kt-encanto.of-encanto .of-pool{font-size:15px;padding:1px 4px;gap:4px} html body #kt-encanto .of-pool small{min-width:23px}}
+@media(max-height:480px){html body #kt-encanto.of-encanto{--z:1;width:98vw} html body #kt-encanto.of-encanto .of-info{min-height:0;margin-top:4px} html body #kt-encanto .of-sem{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%} html body #kt-encanto.of-encanto .of-acoes{margin:3px 0 0} html body #kt-encanto.of-encanto button.of-acao{height:40px;font-size:22px} html body #kt-encanto .al-cena{min-height:0} html body #kt-encanto.al-escolhe .al-lado{display:none} html body #kt-encanto.al-escolhe .al-corpo{grid-template-columns:minmax(0,1fr)}
+ html body #kt-encanto.al-escolhe .al-cena{display:grid;grid-template-columns:var(--al) minmax(0,1fr);gap:0 12px;align-items:start} html body #kt-encanto.al-escolhe .al-vista{grid-row:1/9} html body #kt-encanto.al-escolhe .of-info{margin:0}
+ html body #kt-encanto .al-grade{grid-template-columns:repeat(auto-fill,46px)} html body #kt-encanto .al-grade button.of-peca{width:46px;height:46px;padding:2px}}
+@media(max-width:699px){html body #kt-encanto.of-encanto{--z:1.3333;width:100vw;max-width:100vw;max-height:100dvh;overflow-x:hidden}
+ html body #kt-encanto .al-corpo{grid-template-columns:minmax(0,1fr);gap:8px}
+ html body #kt-encanto .al-vista{width:100%;display:grid;justify-content:center}
+ html body #kt-encanto .al-cena{display:contents} html body #kt-encanto .al-lado{order:1;max-height:42dvh} html body #kt-encanto .of-escolhas{order:2} html body #kt-encanto.of-encanto .of-info{min-height:0;margin:0} html body #kt-encanto.of-encanto .of-acoes{margin:0} html body #kt-encanto .of-st{margin:0;min-height:0}
+ html body #kt-encanto .of-info,html body #kt-encanto .of-escolhas{min-width:0}
+ html body #kt-encanto .al-carta{grid-template-columns:minmax(0,1fr)}
+ html body #kt-encanto .of-en{font-size:17px}
+ html body #kt-encanto .of-en small{font-size:14px}
+ html body #kt-encanto .of-duelo{gap:5px} html body #kt-encanto .of-duelo .al-carta{padding:5px} html body #kt-encanto .of-duelo .of-en small{display:none} html body #kt-encanto .of-duelo button.of-duas{min-width:0;font-size:19px}
+ html body #kt-encanto .al-sorte{padding:5px 4px} html body #kt-encanto .al-rots{padding-right:3px} html body #kt-encanto .al-rots small{font-size:14px} html body #kt-encanto .of-rar .al-nome{font-size:14px}}
+@media(prefers-reduced-motion:reduce){html body #kt-encanto .al-runa.al-parou,html body #kt-encanto .of-palco.al-espera button.al-peca.of-vazio{animation:none}}

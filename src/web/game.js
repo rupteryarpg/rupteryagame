@@ -986,13 +986,13 @@ function trade(id,status=''){
  }else if(id==='w_enchanter'){
    // Só a explicação e os selos: os amuletos ficam no Catálogo (espaço de colar).
    const abrir=()=>{closeWindow();Armory.oficios.abrir('encanto')};
-   row('O que é o encantamento','Um bônus novo numa peça. A raridade vai de Comum a Lendário e, se a peça já tiver um, você escolhe qual fica.','Encantar',abrir,false,at('selo-arcano'));
+   row('O que é o encantamento','São dois sorteios: quantos bônus a peça ganha (Raro 2, Épico 3, Lendário 4) e a raridade de cada um. Se a peça já tiver, você escolhe qual fica.','Encantar',abrir,false,at('selo-arcano'));
    for(const [sid,g] of [['selo-comum',1],['selo-incomum',2],['selo-raro',3],['selo-arcano',4],['selo-lendario',5]]){
     const s=at(sid),n=bag.filter(k=>k===sid).length;if(!s)continue;
-    row(s.name,'+'+g+'% de chance por raridade · você tem '+n,null,null,false,s);
+    row(s.name,'+'+g+'% de chance por raridade, nos dois sorteios · você tem '+n,null,null,false,s);
     $('vt-rows').lastElementChild.classList.add('vt-selo')
    }
-   status||='Selo melhor, mais chance de sair Raro, Épico ou Lendário. Os selos caem de Elite, chefe e Eco.'
+   status||='Selo melhor, mais bônus e mais fortes. Os selos caem de Elite, chefe e Eco.'
  }else{
    for(const key of new Set(bag)){
     const i=at(key),n=bag.filter(k=>k===key).length,cost=i.kit?i.sellGold:Math.min(35,5+3*i.level);

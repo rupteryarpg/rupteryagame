@@ -430,6 +430,7 @@ caso('Ofícios: as jóias antigas viram a cor equivalente em conta e Mercado, e 
  // gravado direto na conta, como estava antes da migração: a entrada no jogo já não aceita os nomes antigos
  const u=await entrar('glad',{gold:500,bag:[]});await mudar(u,'glad',{bag:['joia-critico-2','joia-res-fogo-3','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia~3'},starKeys:{equipment:{weapon:M1},bag:{}},joias:{[M1]:{s:2,p:['joia-impacto-1','joia-roubo-4']}}})
  await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','oficios.sql'),'utf8'))
+ for(const f of ['bigorna.sql','encantos.sql'])await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')) // os que vieram depois trocam as mesmas funções
  const h=await heroi(u,'glad');assert.deepEqual(h.bag,['joia-prisma-2','joia-fogo-3','espada-da-vigilia']);assert.deepEqual(h.joias[M1],{s:2,p:['joia-fisico-1','joia-prisma-4']});assert.equal(h.equipment.weapon,'espada-da-vigilia~3');assert.equal(h.gold,500)
  assert.equal(Number((await um(`select count(*) n from ${P}world_accounts where data::text ~ '"joia-(critico|velocidade|roubo|impacto|res-[a-z]+)-'`)).n),0)
 })
@@ -991,6 +992,107 @@ caso('jóias: fusão no Ferreiro junta 4 iguais no tamanho seguinte até a Perfe
  assert.equal(Number(g.elementos.holy),7);assert.equal(Number(g.ritmo).toFixed(4),(1/1.07).toFixed(4))
  // longe da vila, não funde
  await ir(u,alvo('w_rat'));assert.equal((await u.jogo('fundir_joia',{joia:'joia-fogo-1'})).erro,'longe_da_vila')
+})
+// ── Encantamento em dois sorteios (encantos.sql) ──
+const EN=require('../../encantos.json')
+// Marca nova a cada vez: cada exemplar tem um dono só, e as de cima já são de outras contas.
+const encantar=async(u,en,eq='espada-da-vigilia',slot='weapon')=>{const m=u.marca=require('node:crypto').randomBytes(12).toString('hex');await mudar(u,u.h,{equipment:{[slot]:eq},starKeys:{bag:{},equipment:{[slot]:m}},joias:en?{[m]:{s:0,p:[],en}}:{}});return (await u.jogo('join',{class_id:u.h,nick:u.nick})).ficha}
+const forca=async(f,tipo)=>Number((await b.sql(`select ${P}forca($1::jsonb,m) v from ${P}cat_criaturas m where id=$2`,[JSON.stringify(f),tipo]))[0].v)
+const estado=async u=>(await b.sql(`select estado from ${P}combate where user_id=$1`,[u.id]))[0].estado
+const valorEn=(k,nivel,r)=>{const f=EN.valores[k],n=f.m?Math.round(f.b+f.m*nivel):f.b+Math.floor(nivel/f.d);return f.p?Math.round(n*EN.mult[r]*10)/10:Math.max(Math.round(n*EN.mult[r]),n+r)}
+caso('encantamento: a tabela da tela é a do servidor, e cada lista soma 100',async()=>{
+ assert.deepEqual((await b.sql(`select valor from ${P}cat_config where chave='encantamento'`))[0].valor,EN)
+ for(const [n,l] of Object.entries(EN.listas)){assert.equal(l.reduce((a,v)=>a+v[1],0),100,n);for(const [k] of l)assert(k==='proprio'||EN.valores[k],k)}
+ assert.equal(EN.chances.reduce((a,v)=>a+v),100)
+})
+caso('encantamento: dois sorteios, um da quantidade e um de cada bônus; o selo vale nos dois; nada se repete',async()=>{
+ const tira=async(id,grau,n)=>(await b.sql(`select ${P}encanto_sortear(i,g.valor,$2::int) e,i.nivel::int nivel from ${P}cat_itens i,${P}cat_config g,generate_series(1,$3::int) where i.id=$1 and g.chave='encantamento'`,[id,grau,n]))
+ const DANO=new Set(['fisico','magico','atk','bonus','crit','habilidade','sangra','critdano','haste','penetra','elite','verdadeiro'])
+ for(const [id,grau] of [['espada-da-vigilia~9',0],['espada-da-vigilia~9',5],['colete-de-peles',0]]){
+  const L=await tira(id,grau,3000),q=[0,0,0,0,0],r=[0,0,0,0,0];let bonus=0,ataque=0,proprio=0,comumLendario=0
+  for(const {e,nivel} of L){
+   q[e.q]++;assert.equal(e.l.length,EN.quantos[e.q]);assert.equal(new Set(e.l.map(v=>v.k+(v.e||''))).size,e.l.length,'bônus repetido '+JSON.stringify(e))
+   if(e.q===0&&e.l[0].r===4)comumLendario++
+   for(const v of e.l){bonus++;r[v.r]++;assert.equal(v.v,valorEn(v.k,nivel,v.r),JSON.stringify(v));if(v.k==='fisico')proprio++;if(id==='colete-de-peles'?v.k==='atk'||v.k==='bonus':!DANO.has(v.k))ataque++
+    if(v.k==='bonus')assert(id==='colete-de-peles'?v.e==='magic':v.e&&v.e!=='slash')}
+  }
+  const perto=(v,e,d,o)=>assert(Math.abs(v-e)<d,id+' '+o+' '+v+' ≠ '+e)
+  for(let n=0;n<5;n++){const c=(n?EN.chances[n]+grau:EN.chances[0]-4*grau)/100;perto(q[n]/L.length,c,.035,'quantidade '+n);perto(r[n]/bonus,c,.035,'raridade '+n)}
+  if(id==='colete-de-peles')perto(ataque/bonus,.2,.03,'ataque na armadura');else{assert.equal(ataque,0,'arma só dá dano');assert(proprio/bonus>.2,'o dano da própria arma é o mais comum')}
+  assert(comumLendario>0,'Comum de um bônus só também pode vir com o bônus Lendário')
+ }
+})
+caso('Encantadora: custo, selo, escolha entre o novo e o atual, corpo e mochila',async()=>{
+ const espada='espada-da-vigilia~9',nivel=(await b.sql(`select nivel::int n from ${P}cat_itens where id=$1`,[espada]))[0].n,custo=EN.ouro+EN.ouroNivel*nivel
+ const u=await entrar('glad',{gold:custo*3+5,bag:['selo-lendario','colete-de-peles','ferro-ritual'],equipment:{weapon:espada}}),rola=o=>u.jogo('encantar_rolar',{slot:'weapon',item:espada,...o})
+ assert.equal((await rola({item:'espada-da-vigilia'})).erro,'mudou');assert.equal((await rola({selo:'selo-raro'})).erro,'sem_selo');assert.equal((await rola({selo:'ferro-ritual'})).erro,'sem_selo')
+ assert.equal((await u.jogo('encantar_rolar',{posicao:2,item:'ferro-ritual'})).erro,'nao_encanta')
+ let r=await rola({selo:'selo-lendario'});const m=r.heroi.starKeys.equipment.weapon,a=r.heroi.joias[m].en;assert.equal(r.heroi.gold,custo*2+5);assert.deepEqual(r.heroi.bag,['colete-de-peles','ferro-ritual'],'gasta um selo')
+ assert.deepEqual(r.detalhe.novo,a);assert.equal(r.detalhe.pendente,false);assert.equal(a.l.length,EN.quantos[a.q]);assert.equal((await u.jogo('encantar_escolher',{slot:'weapon',item:espada,novo:true})).erro,'sem_escolha')
+ // o segundo espera a escolha, e enquanto espera vale o primeiro
+ r=await rola();const n=r.heroi.joias[m].pe;assert.equal(r.detalhe.pendente,true);assert.deepEqual(r.heroi.joias[m].en,a);assert.equal((await rola()).erro,'escolha_pendente');assert.equal((await heroi(u,'glad')).gold,custo+5)
+ r=await u.jogo('encantar_escolher',{slot:'weapon',item:espada,novo:true});assert.deepEqual(r.heroi.joias[m].en,n);assert.equal(r.heroi.joias[m].pe,undefined)
+ r=await rola();r=await u.jogo('encantar_escolher',{slot:'weapon',item:espada,novo:false});assert.deepEqual(r.heroi.joias[m].en,n,'manter o atual');assert.equal((await rola()).erro,'sem_ouro')
+ // peça da mochila
+ await mudar(u,'glad',{gold:1e5});r=await u.jogo('encantar_rolar',{posicao:0,item:'colete-de-peles'});assert.equal(r.heroi.starKeys.bag['0'],r.detalhe.marca);assert(r.heroi.joias[r.detalhe.marca].en.l.length)
+ await ir(u,alvo('w_rat'));assert.equal((await rola()).erro,'longe_da_vila')
+})
+caso('encantamento na ficha: o antigo de um bônus continua valendo e o novo soma todos',async()=>{
+ const u=await entrar('glad',{level:60}),f0=await encantar(u,null),velho=await encantar(u,{k:'atk',v:7,r:2})
+ assert.equal(velho.atk,f0.atk+7,'encantamento de antes');const f=await encantar(u,{q:3,l:[{k:'atk',v:9,r:1},{k:'bonus',e:'ice',v:6,r:4},{k:'verdadeiro',v:8,r:3}]})
+ assert.equal(f.atk,f0.atk+9);assert.equal(Number(f.bonus.ice)-Number(f0.bonus?.ice||0),6);assert.equal(f.verdadeiro,8);assert.equal(f0.verdadeiro,undefined)
+ const todos=await encantar(u,{q:4,l:[{k:'critdano',v:10,r:1},{k:'habilidade',v:5.5,r:2},{k:'sangra',v:7.8,r:4},{k:'elite',v:4,r:0}]});assert.deepEqual([todos.critdano,todos.habilidade,todos.sangra,todos.elite],[10,5.5,7.8,4])
+})
+caso('encantamento no golpe: dano verdadeiro passa por cima da defesa, penetração corta a defesa e dano mágico só ajuda golpe mágico',async()=>{
+ const u=await entrar('glad',{level:60}),f0=await encantar(u,null),base=await forca(f0,'w_gargoyle'),com=async l=>forca(await encantar(u,{q:3,l}),'w_gargoyle')
+ assert(Math.abs(await com([{k:'verdadeiro',v:10,r:0}])-base-10*Number(f0.poder))<.01,'dano verdadeiro entra inteiro')
+ const atk=await com([{k:'atk',v:10,r:0}]);assert(atk-base<10*Number(f0.poder)*.95,'ataque comum perde para a defesa')
+ assert(await com([{k:'penetra',v:20,r:0}])>base*1.02,'penetração');assert.equal(await com([{k:'penetra',v:60,r:0}]),await com([{k:'penetra',v:90,r:0}]),'limite de 60%')
+ assert.equal(await com([{k:'magico',v:50,r:0}]),base,'dano mágico não muda golpe físico')
+ const m=await entrar('mage',{level:60}),arma=(await b.sql(`select id from ${P}cat_itens where slot='weapon' and 'mage'=any(classes) and nivel<=60 and not coalesce(eco,false) order by nivel desc,id limit 1`))[0].id
+ const g0=await forca(await encantar(m,null,arma),'w_gargoyle'),g=await forca(await encantar(m,{q:0,l:[{k:'magico',v:20,r:4}]},arma),'w_gargoyle');assert(Math.abs(g/g0-1.2)<.02,'dano mágico +20% '+g/g0)
+})
+caso('dano de habilidade vale para as teclas e não para o ataque básico; dano crítico e Elite aumentam o golpe',async()=>{
+ // A criatura comum com mais vida do mapa: aguenta o golpe inteiro.
+ const {id:tipo}=(await b.sql(`select id from ${P}cat_criaturas where not chefe and id=any($1) order by vida desc limit 1`,[b.criaturas.map(v=>v[1])]))[0],c=alvo(tipo),dano=async(en,tecla,geracao)=>{
+  const u=await entrar('glad',{level:60});await encantar(u,en);await ir(u,c);await novo(c[0]);if(geracao)await b.sql(`update ${P}olimpo_spawns set generation=$2 where i=$1`,[c[0],geracao]);const g=(await mob(c[0])).generation
+  const v=(await b.sql(`select vida::numeric*(array[1,1.6,2.2,3.4,5.5])[${P}elite_grade($1,$2)+1] v from ${P}cat_criaturas where id=$3`,[c[0],g,tipo]))[0].v
+  await u.pacote({usos:[[tecla,0]],hits:[[c[0],g,99]]});return (1e6-(await mob(c[0])).hp)/1e6*Number(v)}
+ const [{maxhp}]=await b.sql(`select maxhp from ${P}olimpo_spawns where i=$1`,[c[0]]);await b.sql(`update ${P}olimpo_spawns set maxhp=1000000 where i=$1`,[c[0]]) // unidade fina, para medir o golpe exato
+ const media=async(...a)=>{let t=0;for(let i=0;i<6;i++)t+=await dano(...a);return t/6}
+ const semCrit={k:'crit',v:-100,r:0},cheio={k:'crit',v:100,r:0},H={k:'habilidade',v:50,r:4}
+ const perto=(v,e,o)=>assert(Math.abs(v/e-1)<.06,o+' '+v+' ≠ '+e)
+ const q=await media({q:2,l:[semCrit]},'f'),a=await media({q:2,l:[semCrit]},'a')
+ perto(await media({q:2,l:[semCrit,H]},'f'),q*1.5,'habilidade na tecla');perto(await media({q:2,l:[semCrit,H]},'a'),a,'habilidade não muda o básico')
+ perto(await media({q:2,l:[cheio]},'f'),q*1.5,'crítico comum');perto(await media({q:2,l:[cheio,{k:'critdano',v:50,r:4}]},'f'),q*2,'dano crítico +50%')
+ let elite=0;for(let g=1;g<4000&&!elite;g++)if((await b.sql(`select ${P}elite_grade($1,$2) v`,[c[0],g]))[0].v>0)elite=g
+ assert(elite,'achou uma Elite');const e=await media({q:2,l:[semCrit]},'f',elite);perto(await media({q:2,l:[semCrit,{k:'elite',v:40,r:4}]},'f',elite),e*1.4,'dano em Elite');await b.sql(`update ${P}olimpo_spawns set maxhp=$2,hp=null where i=$1`,[c[0],maxhp])
+})
+caso('sangramento: o golpe se repete em 4 s, sem novo golpe, sem somar e só no alvo certo',async()=>{
+ const u=await entrar('glad',{level:60});await encantar(u,{q:2,l:[{k:'sangra',v:100,r:4},{k:'crit',v:-100,r:0}]});const c=alvo('w_gargoyle');await ir(u,c);const g=await novo(c[0]),volta=s=>b.sql(`update ${P}combate set estado=jsonb_set(estado,array['sangra',$2::text],jsonb_build_array(estado->'sangra'->$2->0,estado->'sangra'->$2->1,(estado->'sangra'->$2->>2)::numeric-$3::numeric,(estado->'sangra'->$2->>3)::numeric-$3::numeric)) where user_id=$1`,[u.id,String(c[0]),s])
+ let r=await u.pacote({usos:[['q',0]],hits:[[c[0],g,99]]});assert.deepEqual(r.sangrias.map(v=>v.slice(0,2)),[[c[0],0]],'começou a sangrar');const st=(await estado(u)).sangra[c[0]],hp0=(await mob(c[0])).hp
+ r=await u.sync();assert.deepEqual(r.sangrias,[],'antes de 1 s não cobra')
+ let total=0;for(let i=0;i<5;i++){await volta(1.02);r=await u.sync();for(const [k,n] of r.sangrias){assert.equal(k,c[0]);assert(n>0);total+=n}}
+ const golpe=Number(st[1])*EN.sangra.segundos;assert(Math.abs(total-golpe)<golpe*.06+4,'soma '+total+' ≠ golpe '+golpe);assert.equal((await estado(u)).sangra,undefined,'acaba em 4 s');assert((await mob(c[0])).hp<hp0,'a vida desce sem golpe novo')
+ // outra criatura no mesmo lugar (geração nova) não herda o sangramento
+ await b.passar(u,30);await u.pacote({usos:[['q',0]],hits:[[c[0],g,99]]});await b.sql(`update ${P}olimpo_spawns set hp=null,wakes=null,generation=generation+1 where i=$1`,[c[0]]);await volta(1.02);r=await u.sync();assert.deepEqual(r.sangrias,[]);assert.equal((await mob(c[0])).hp,null)
+ // Eco pessoal
+ await b.passar(u,30);await b.sql(`update ${P}combate set estado=(estado-'sangra')||$2::jsonb where user_id=$1`,[u.id,JSON.stringify({eco:{id:'abc',tipo:'w_dragon',nivel:60,hp:50000,max:50000,area:Math.floor(u.y/2048),ate:Date.now()/1000+700}})])
+ r=await u.pacote({usos:[['q',0]],eco:[['abc',9]]});assert.deepEqual(r.sangrias,[['eco',0]]);const vida=r.eco.hp;await b.sql(`update ${P}combate set estado=jsonb_set(jsonb_set(estado,'{sangra,eco,2}',to_jsonb((estado->'sangra'->'eco'->>2)::numeric-1.1)),'{sangra,eco,3}',to_jsonb((estado->'sangra'->'eco'->>3)::numeric-1.1)) where user_id=$1`,[u.id])
+ r=await u.sync();assert.equal(r.sangrias[0][0],'eco');assert(r.eco.hp<vida)
+})
+caso('sangramento na sala de chefe',async()=>{
+ await abrirSalas();const u=await entrar('glad',{level:60});await encantar(u,{q:0,l:[{k:'sangra',v:100,r:4}]});const e=await u.jogo('sala',{op:'enter',boss:'w_gryphon'}),luta=(seq,extra)=>u.jogo('sala',{op:'fight',run:e.run,seq,x:1000,y:800,life:100,...extra})
+ let r=await luta(1,{usos:[['q',0]],golpe:9});assert.deepEqual(r.sangrias,[['sala',0]]);const hp=r.hp
+ await b.sql(`update ${P}combate set estado=jsonb_set(jsonb_set(estado,'{sangra,sala,2}',to_jsonb((estado->'sangra'->'sala'->>2)::numeric-1.1)),'{sangra,sala,3}',to_jsonb((estado->'sangra'->'sala'->>3)::numeric-1.1)) where user_id=$1`,[u.id])
+ r=await luta(2,{});assert.equal(r.sangrias[0][0],'sala');assert(r.sangrias[0][1]>0);assert(r.hp<hp);await u.jogo('sala',{op:'leave',run:e.run})
+})
+caso('desfazer-encantos.sql volta ao encantamento de um bônus sem perder os outros, e aplicar de novo devolve tudo',async()=>{
+ const ler=f=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8'),novoEn={q:3,l:[{k:'crit',v:4,r:2},{k:'atk',v:9,r:3},{k:'verdadeiro',v:8,r:4}]}
+ const u=await entrar('glad',{level:60}),f0=await encantar(u,null);await encantar(u,novoEn);const entra=async()=>(await u.jogo('join',{class_id:'glad',nick:u.nick})).ficha
+ await b.db.exec(ler('desfazer-encantos.sql'));let h=await heroi(u,'glad'),f=await entra();assert.deepEqual(h.joias[u.marca].en,novoEn.l[0],'um bônus só, no formato de antes');assert.equal(f.verdadeiro,undefined);assert(f.atk>=f0.atk)
+ const r=await u.jogo('encantar_rolar',{slot:'weapon',item:'espada-da-vigilia'});assert(!r.erro||r.erro==='sem_ouro')
+ await b.db.exec(ler('encantos.sql'));h=await heroi(u,'glad');assert.deepEqual(h.joias[u.marca].en,novoEn);f=await entra();assert.equal(f.verdadeiro,8);assert.equal(f.atk,f0.atk+9)
 })
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f

@@ -1,15 +1,17 @@
 // Ficha do item: o que a peça dá, em linhas com ícone e cor, no lugar da frase corrida. Serve à dica do mouse (fichaDica),
 // ao painel do toque (fichaSecoes) e às listas (fichaChips). Entra dentro de armory.js e usa as tabelas dele.
 // Os ícones são uma fila de 16 px em arte/entrada/atributos.webp, na ordem de IC (gerada por arte/ui/atributos.py).
-const IC=['atk','def','mdef','hp','mp','crit','haste','move','capacity','cura','roubo','fisico','fire','ice','holy','dark','poison','nature','magic','physical','afixo','encaixe','estrela','conjunto','peso','ouro','nivel'];
+const IC=['atk','def','mdef','hp','mp','crit','haste','move','capacity','cura','roubo','fisico','fire','ice','holy','dark','poison','nature','magic','physical','afixo','encaixe','estrela','conjunto','peso','ouro','nivel','verdadeiro','critdano','habilidade','sangra','penetra','elite','vidaseg','bloqueio','esquiva','firmeza'];
 const CORES_ATRIB={atk:'#ffb36b',def:'#a9cdf2',mdef:'#c3a4ff',hp:'#ff8a90',mp:'#74bcff',crit:'#ffa65c',haste:'#74ead6',move:'#b9e87e',capacity:'#e6be8c',cura:'#86eba4',roubo:'#ff7d95',fisico:'#f2ead8'};
 const NOMES_ATRIB={...statNames,roubo:'Roubo de vida',fisico:'Dano físico'};
 const ATRIB_PCT=new Set(['crit','haste','move','roubo','fisico']),CORPO_ITEM=['atk','def','mdef'],ORDEM_ATRIB=[...CORPO_ITEM,'hp','mp','crit','haste','roubo','fisico','cura','move','capacity'];
 const icAtrib=(k,cls='')=>{const e=el('i','fi-ic'+(cls?' '+cls:''));e.setAttribute('aria-hidden','true');e.style.setProperty('--n',Math.max(0,IC.indexOf(k)));return e};
 const casas=n=>Math.round(n*100)/100;
+// O encantamento sai dos atributos e aparece à parte, na cor da raridade de cada bônus (g:'encanto').
+const tiraEncanto=(st,L)=>{const t={...st};for(const l of L)if(l.k==='bonus'||l.k==='resist')t[l.k]={...t[l.k],[l.e]:(t[l.k]?.[l.e]||0)-l.v};else t[l.k]=(t[l.k]||0)-l.v;return t};
 // Uma linha por atributo, sem repetir: a parte dos afixos sai separada (g:'afixo') e o resto é o que a peça tem de fábrica.
 function linhasItem(i){
- const e=stars.effective(i),t=e.stats||{},f=e.afixosFracao||1,A=e.afixos||{},C=window.RPCombate,L=[];
+ const e=stars.effective(i),En=RPEncantos.linhas(e.encanto),t=En.length?tiraEncanto(e.stats,En):e.stats||{},f=e.afixosFracao||1,A=e.afixos||{},C=window.RPCombate,L=[];
  const nomeEl=k=>((C?C.nome(k):rupteryaRPG.labels[k])||k),danoDe=k=>{const n=nomeEl(k).toLowerCase();return 'Dano '+(['fogo','gelo','veneno','natureza'].includes(n)?'de ':'')+n},cor=k=>C?C.cor(k):'#f2ead8',ic=k=>IC.includes(k)?k:'physical';
  const poe=(g,k,v,nome,un,c)=>{v=casas(v);if(v)L.push({g,ic:ic(k),cor:c||CORES_ATRIB[k]||cor(k),nome,v,un,txt:(g==='corpo'?v<0?'−':'':v>0?'+':'−')+fmt(Math.abs(v))+un})};
  const numero=(g,k,v)=>poe(g,k,v,NOMES_ATRIB[k],ATRIB_PCT.has(k)?'%':'');
@@ -21,6 +23,7 @@ function linhasItem(i){
  for(const [k,v] of Object.entries(t.elements||{}))poe('dano',k,v,'Golpe vira '+nomeEl(k).toLowerCase(),'%');
  guarda('resist',menos(t.resist,A.resist));
  for(const [k,v] of Object.entries(A))if(k==='resist')guarda('afixo',Object.fromEntries(Object.entries(v).map(([a,n])=>[a,n*f])));else if(k==='bonus')dano('afixo',Object.fromEntries(Object.entries(v).map(([a,n])=>[a,n*f])));else numero('afixo',k,v*f);
+ for(const l of En)L.push({g:'encanto',ic:RPEncantos.icone(l.k,l.e),cor:rarities[l.r]?.color||'#c2c7d1',nome:RPEncantos.nome(l.k,l.e),v:l.v,un:RPEncantos.pct(l.k)?'%':'',txt:RPEncantos.numero(l.k,l.v),rar:rarities[l.r]?.name||''});
  return L
 }
 const linhaAtrib=(l,cls='fi-l')=>{const d=el('div',cls+(l.v<0?' fi-ruim':''));d.style.setProperty('--c',l.cor);d.append(icAtrib(l.ic),el('span','',l.nome),el('b','',l.txt));return d};
@@ -41,6 +44,8 @@ function fichaSecoes(i){
  if(res.length){box.append(tituloFicha('Proteções'));const g=el('div','fi-chips');for(const l of res){const d=linhaAtrib(l,'fi-chip');d.title=(l.v<0?'Você toma mais dano de ':'Você toma menos dano de ')+l.nome.toLowerCase();g.append(d)}box.append(g)}
  const af=de('afixo');
  if(af.length){box.append(tituloFicha(e.afixosFracao?'Afixos do Eco (¼)':af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af)g.append(linhaAtrib(l));box.append(g)}
+ const en=de('encanto');
+ if(en.length){box.append(tituloFicha('Encantamento','magic'));const g=el('div','fi-grade fi-encanto');for(const l of en){const d=linhaAtrib(l);d.title=l.rar;g.append(d)}box.append(g)}
  const jo=RPJoias.da(i);
  if(jo?.s>0){
   box.append(tituloFicha('Jóias '+(jo.p||[]).length+'/'+jo.s,'encaixe'));const g=el('div','fi-joias');
@@ -56,7 +61,7 @@ function fichaSecoes(i){
 function fichaChips(i){
  const L=linhasItem(i);if(!L.length)return el('div','kt-desc',statsLabel(i));
  const g=el('div','kt-desc fi-chips fi-curta'),k=stars.effective(i).stats?.kind;g.setAttribute('aria-label',statsLabel(i));
- for(const l of L){const d=el('div','fi-chip'+(l.g==='afixo'?' fi-af':'')+(l.v<0?' fi-ruim':''));d.style.setProperty('--c',l.cor);d.title=l.nome+' '+l.txt+(l.g==='afixo'?' · afixo':l.g==='resist'?' de proteção':'')+(l.ic==='atk'&&k&&window.RPCombate?' · '+RPCombate.nome(k):'');d.append(icAtrib(l.ic),el('b','',l.txt));g.append(d)}
+ for(const l of L){const d=el('div','fi-chip'+(l.g==='afixo'?' fi-af':l.g==='encanto'?' fi-en':'')+(l.v<0?' fi-ruim':''));d.style.setProperty('--c',l.cor);d.title=l.nome+' '+l.txt+(l.g==='afixo'?' · afixo':l.g==='encanto'?' · encantamento '+l.rar.toLowerCase():l.g==='resist'?' de proteção':'')+(l.ic==='atk'&&k&&window.RPCombate?' · '+RPCombate.nome(k):'');d.append(icAtrib(l.ic),el('b','',l.txt));g.append(d)}
  return g
 }
 // O que muda na ficha do herói ao vestir a peça: Poder e, de cada atributo, só a diferença.
@@ -67,6 +72,7 @@ function fichaTroca(s,i,slot){
  const poe=(ic,nome,d,un)=>{if(!d)return;const c=el('div','fi-chip '+(d>0?'fi-sobe':'fi-desce'));c.title=nome;c.append(icAtrib(ic),el('b','',(d>0?'+':'−')+fmt(casas(Math.abs(d)))+un));g.append(c)};
  for(const [k,nome] of Object.entries(statNames))poe(k,nome,(+r.depois[k]||0)-(+r.antes[k]||0),ATRIB_PCT.has(k)?'%':'');
  for(const [k,un] of [['bonus',''],['resist','%']]){const de=s.stats[k]||{},para=k==='resist'?r.resistencias||{}:r.depois[k]||{};for(const a of new Set([...Object.keys(de),...Object.keys(para)]))poe(IC.includes(a)?a:'physical',(k==='bonus'?'Dano de ':'Proteção a ')+(window.RPCombate?RPCombate.nome(a).toLowerCase():a),(para[a]||0)-(de[a]||0),un)}
+ for(const k of RPEncantos.NOVOS)poe(RPEncantos.icone(k),RPEncantos.nome(k),(+r.depois[k]||0)-(+r.antes[k]||0),RPEncantos.pct(k)?'%':'');
  if(g.childNodes.length)box.append(g);
  return box
 }

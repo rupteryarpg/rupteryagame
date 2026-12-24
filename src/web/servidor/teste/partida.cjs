@@ -53,6 +53,34 @@ caso('ficha, Poder e dano iguais na tela e no servidor (270 combinações)',asyn
   assert.equal(r.f.kind,b.f.kind);for(const id in b.dano)assert(Math.abs(b.dano[id]-r.d[id])<=1,onde+' em '+id+': '+b.dano[id]+' ≠ '+r.d[id])
  }
 })
+caso('encantamento: ficha, Poder e dano iguais na tela e no servidor, no formato novo e no antigo',async()=>{
+ const builds=await p.evaluate(()=>{
+  let s=11;const r=n=>(s=(Math.imul(s,1664525)+1013904223)>>>0)%n,out=[],guarda=p.joias,E=RPEncantos,K=Object.keys(E.C.valores)
+  for(const c of classes)for(const level of [12,80,160])for(let k=0;k<3;k++){
+   const equipment={},keys={},joias={}
+   for(const slot of Object.keys(Armory.slots)){const i=rupteryaRPG.items.filter(i=>i.slot===slot&&i.level<=level&&!i.starTag&&(!i.allowed||i.allowed.includes(c.id)));if(!i.length)continue;const x=i[r(i.length)]
+    equipment[slot]=x.id;keys[slot]=(out.length*32+Object.keys(keys).length).toString(16).padStart(24,'a')
+    if(!E.pode(x))continue // mochila e lanterna não se encantam
+    const l=Array.from({length:1+r(4)},()=>{const k=K[r(K.length)],q=r(5),v=E.valor(k,x.level,q);return k==='bonus'?{k,v,r:q,e:E.TIPOS[r(7)]}:k==='resist'?{k,v,r:q,e:['physical',...E.TIPOS][r(8)]}:{k,v,r:q}})
+    joias[keys[slot]]={s:0,p:[],en:r(5)?{q:3,l}:l[0]}}
+   selectClass(classes.indexOf(c),false);p.level=level;p.joias=joias;rupteryaRPG.stats();rupteryaRPG.restore({equipment,bag:[],starKeys:{equipment:keys,bag:{}}})
+   const f=rupteryaRPG.stats(),alvos=Object.keys(rupteryaRPG.monsterTypes).filter((_,i)=>i%9===k),parts={[f.kind]:f.atk*(RPCombate.fisico(f.kind)?1:1+(f.magico||0)/100)}
+   for(const [t,v] of Object.entries(f.elements))parts[t]=(parts[t]||0)+f.atk*v/100
+   RPJoias.golpe(parts,f);for(const [t,v] of Object.entries(f.bonus))parts[t]=(parts[t]||0)+v
+   out.push({heroi:c.id,level,equipment,keys,joias,novos:E.NOVOS.map(k=>[k,f[k]||0]),bonus:f.bonus,poder:Armory.meuPoder(),
+    dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id],100,f.pen,f.penetra).total+(f.verdadeiro||0)*10]))})
+  }
+  p.joias=guarda;selectClass(0,false);return out
+ })
+ let comBonus=0
+ for(const b of builds){
+  const c0={level:b.level,equipment:b.equipment,bag:[],starKeys:{equipment:b.keys,bag:{}},joias:b.joias},onde=b.heroi+' '+b.level+' '+JSON.stringify(b.joias).slice(0,400)
+  const r=(await sql(`with c as (select ${P}fechar_bolsa($1::jsonb,${P}abrir_bolsa($1::jsonb,$2,$4)) c),f as (select ${P}fazer_ficha(gen_random_uuid(),$2,c) f from c) select f,${P}poder(f) poder,(select jsonb_object_agg(id,round(10*${P}forca(f,m))) from ${P}cat_criaturas m where id=any($3)) d from f`,[JSON.stringify(c0),b.heroi,Object.keys(b.dano),b.level]))[0]
+  for(const [k,v] of b.novos){assert(Math.abs(Number(r.f[k]||0)-v)<1e-6,onde+' '+k+': tela '+v+', servidor '+r.f[k]);if(v)comBonus++}
+  assert.equal(b.poder,r.poder*10,onde+' Poder');for(const id in b.dano)assert(Math.abs(b.dano[id]-r.d[id])<=1,onde+' em '+id+': '+b.dano[id]+' ≠ '+r.d[id])
+ }
+ assert(builds.length===90&&comBonus>200,'bônus novos conferidos: '+comBonus)
+})
 caso('entra, recebe o kit e equipa',async()=>{
  await j.entrar(p,'glad');assert.equal((await tela()).bag.length,5)
  await p.evaluate(()=>rupteryaRPG.change('quick'));assert.equal(Object.keys((await tela()).equipment).length,5);await igual()
