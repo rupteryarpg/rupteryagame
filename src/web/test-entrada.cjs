@@ -311,12 +311,13 @@ const server=http.createServer((q,r)=>{
  const mudou=async()=>p.waitForFunction(v=>document.querySelector('#kt-avatar').dataset.pose!==v,await pose(),{timeout:3000})
  await mudou()
  await p.emulateMedia({reducedMotion:'reduce'})
- // Reprodução do vídeo. Sem tocar em Interface, abra o catálogo de Magos ao lado da mochila.
+ // Reprodução do vídeo. Sem tocar em Interface, ache o cajado na wiki e depois olhe a mochila.
  await mudou()
  assert.equal(await p.inputValue('#rp-animacoes'),'sim')
- await click('#kt-browse')
- await click('#kt-families [data-family=magos]')
- const cajado='#kt-rows [data-id="olho-do-ossario"] .kt-icon'
+ await click('#wk-open')
+ await p.fill('#rp-wiki input','olho do ossário')
+ const cajado='#rp-wiki .wk-item[data-id="olho-do-ossario"] .kt-icon'
+ await wait(cajado)
  await p.locator(cajado).evaluate(i=>i.scrollIntoView({block:'center'}))
  await p.mouse.move(4,100)
  const pixels=async sel=>{
@@ -328,11 +329,11 @@ const server=http.createServer((q,r)=>{
   assert(quadros.size>=3,'Imagem parada em '+sel)
  }
  await pixels(cajado)
+ await click('#rp-wiki .of-x')
  await pixels('#kt-cargo .kt-icon')
- await click('#kt-catalog .rp-efeitos')
+ await click('#kt-gear .rp-efeitos')
  assert.equal(await p.getAttribute('#kt-gear .rp-efeitos','data-ativo'),'false')
  assert.equal(await p.inputValue('#rp-animacoes'),'nao')
- await click('#kt-catalog .rw-x')
  await click('#kt-gear .rp-efeitos')
  await mudou()
  await click('#kt-hud-toggle')
@@ -397,7 +398,7 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(molduras,['0%','20%','40%','60%','80%','100%'])
  // Usa ícones do catálogo em um recorte de teste sem criar posse ou enviar comandos.
  const vivos=await p.evaluate(async()=>{
-  const todos=Armory.entries.filter(i=>i.kit&&(i.rank>=3||i.joia))
+  const todos=Armory.entries.filter(i=>i.kit&&i.group!=='Pets'&&(i.rank>=3||i.joia)) // o pet se mexe pelo próprio desenho
   const folhas=new Map(),temp=document.createElement('div')
   temp.style.cssText='position:fixed;left:-100px;top:0;pointer-events:none'
   document.body.append(temp)

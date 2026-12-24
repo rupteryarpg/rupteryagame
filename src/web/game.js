@@ -986,7 +986,7 @@ function trade(id,status=''){
    }
    status||='Poções de vida pequenas · '+p.pots+' em estoque'
  }else if(id==='w_enchanter'){
-   // Só a explicação e os selos: os amuletos ficam no Catálogo (espaço de colar).
+   // Só a explicação e os selos: os amuletos ficam na loja do Ferreiro.
    const abrir=()=>{closeWindow();Armory.oficios.abrir('encanto')};
    row('O que é o encantamento','São dois sorteios: quantos bônus a peça ganha (Raro 2, Épico 3, Lendário 4) e a raridade de cada um. Se a peça já tiver, você escolhe qual fica.','Encantar',abrir,false,at('selo-arcano'));
    for(const [sid,g] of [['selo-comum',1],['selo-incomum',2],['selo-raro',3],['selo-arcano',4],['selo-lendario',5]]){
@@ -1017,8 +1017,8 @@ function trade(id,status=''){
   oficio('Bigorna','Ponha a peça na bigorna e forje do +1 ao +10.','forja',{rk:'bigorna'});
   oficio('Jóias','Encaixe, retire e funda jóias. A cor vira dano na arma e resistência nas outras peças.','joias',at('joia-prisma-3'));
  }else if(id==='w_alchemist')oficio('Imbuimento','Mesa da Alquimista: 12 h de bônus na peça, com Poeira Estelar.','poeira',at('nucleo-de-ruptura'));
- if(id!=='w_enchanter'){
-  row(id==='w_blacksmith'?'Equipamentos':'Catálogo','Compre peças por classe.','Catálogo',()=>{closeWindow();Armory.open('shop','')},false,{rk:'bigorna'});
+ if(id==='w_blacksmith'){
+  row('Equipamentos','Peças até o nível 20, bolsas e Ferro Ritual.','Loja',()=>{closeWindow();Armory.open('shop','')},false,at('espada-da-vigilia'));
   $('vt-rows').lastElementChild.classList.add('vt-catalogo')
  }
  $('vt-msg').textContent=status
@@ -1267,6 +1267,7 @@ function install(){
  installCombat();installTown();
  const b=document.createElement('button');b.id='wf-open';b.className='small';b.textContent='Hunt';b.title='Ir à Casa de Caça (B)';b.onclick=()=>showGuide();
  $('worldMap').after(b);Salas.install(b);
+ const livro=document.createElement('button');livro.id='wk-open';livro.className='small';livro.textContent='Wiki';livro.title='Wiki: itens, monstros e quem solta o quê';livro.onclick=()=>RPWiki.abrir();b.after(livro);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Sair da sala';back.onclick=()=>go(-1);b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
  modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">PvE</button><button type="button" id="ol-pvp">PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';

@@ -12,6 +12,8 @@ Você cuida do encantamento, dos itens e da wiki de itens do Rupterya. Responda 
 - `src/web/encantos.js` (`RPEncantos`): nome, ícone, cor, texto e conta de cada bônus na tela. `encantadora.js`: a janela do altar.
 - `servidor/encantos.sql`: quem sorteia, soma na ficha, calcula o golpe e o sangramento. Volta: `desfazer-encantos.sql`.
 - `poder.js` e a função `poder` do servidor fazem a mesma conta: bônus novo entra nas duas.
+- Wiki: `wiki.js` (telas), `fontes.js` (onde cai e com que chance, a mesma conta do servidor) e `servidor/teste/fontes.cjs` (compara com sorteios de verdade). Mudou o saque, mude os dois.
+- Sons do altar: `ferramentas/som-altar.py`, junto com o agente criador-de-sons.
 - Itens: `items.json` e `armory.js` (catálogo), `ficha.js` (ficha do item), `arte/ui/atributos.py` (ícones), `arte/oficios/bancadas.py` (altar).
 
 ## Bônus novo: os passos

@@ -6,6 +6,8 @@
  const ALTAR={peca:[138,70,44,44],selo:[91,127,24,24],fx:[160,92],runas:[[58,122],[97,64],[223,64],[262,122]]};
  const ORDEM=['weapon','offhand','helmet','chest','hands','legs','boots','neck','ring','ring2'];
  let rolando=false;
+ // Sons do altar (ferramentas/som-altar.py). FRENTE = segundos de sopro antes da batida, para ela cair junto com a luz da pedra.
+ const FRENTE=[0,0,0,.16,.26],soa=(k,v,o)=>window.RPSom?.oficio?.('altar-'+k,v,o),lado=n=>(ALTAR.runas[n][0]-160)/160*.7;
  const corRar=n=>rarities[n]?.color||'#c2c7d1',nomeRar=n=>rarities[n]?.name||'';
  const pontos=(q,cor)=>{const n=RPEncantos.C.quantos[q],s=el('span','al-pontos');s.setAttribute('aria-hidden','true');if(cor)s.style.setProperty('--c',cor);for(let i=0;i<4;i++)s.append(el('i',i<n?'al-on':''));return s};
  // Um bônus: ícone, texto na cor da raridade e o nome dela.
@@ -43,7 +45,7 @@
   b.addEventListener('pointerdown',e=>{
    if(e.button>0||e.pointerType==='touch'||rolando)return;e.preventDefault();const x0=e.clientX,y0=e.clientY,palco=d.querySelector('.of-palco');let f=null;
    const mexe=ev=>{if(!f&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;
-    if(!f){f=mostra();f.classList.add('of-fantasma');d.append(f);palco.classList.add('al-espera')}
+    if(!f){soa('tira',.45);f=mostra();f.classList.add('of-fantasma');d.append(f);palco.classList.add('al-espera')}
     const c=d.getBoundingClientRect();f.style.left=ev.clientX-c.left-21+'px';f.style.top=ev.clientY-c.top-21+'px'};
    const larga=ev=>{removeEventListener('pointermove',mexe);removeEventListener('pointerup',larga);removeEventListener('pointercancel',larga);
     if(!f)return;f.remove();palco.classList.remove('al-espera');b.dataset.arrastou='1';setTimeout(()=>delete b.dataset.arrastou,0);
@@ -68,7 +70,7 @@
   const tem=SELOS.filter(id=>conta(id));
   if(tem.length){const g=grupo('Selos','estrela','al-selos');
    for(const id of tem){const i=book.get(id),b=el('button','of-peca of-peca-selo');b.type='button';b.append(frame(i),el('b','of-qtd',String(conta(id))));b.title=nomeItem(id);b.setAttribute('aria-label',nomeItem(id)+' · você tem '+conta(id));
-    b.setAttribute('aria-pressed',String(banca.selo===id));puxa(b,()=>frame(i),d,()=>{banca.selo=banca.selo===id?null:id;window.RPSom?.oficio?.('joia',.4);desenha('encanto')});g.append(b)}}
+    b.setAttribute('aria-pressed',String(banca.selo===id));puxa(b,()=>frame(i),d,()=>{banca.selo=banca.selo===id?null:id;soa(banca.selo?'selo':'tira',banca.selo?.9:.6);desenha('encanto')});g.append(b)}}
   if(!todas.length)lado.prepend(el('p','of-nada','Nenhuma peça para encantar.'));
   lado.scrollTop=rola
  }
@@ -82,7 +84,7 @@
   const st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');
   cena.append(jan,el('div','of-info'),el('div','of-acoes'),st,el('div','of-escolhas'));
   const lado=el('aside','al-lado');lado.setAttribute('aria-label','Inventário');corpo.append(cena,lado);d.append(cab,corpo);
-  if(!d.open)d.showModal();window.RPFolhas?.pede(['ca-arcano','brilho-arcano','bt-arcano','bt-ouro','brilho']);return d
+  if(!d.open)d.showModal();window.RPSom?.prepara?.('altar-');window.RPFolhas?.pede(['ca-arcano','brilho-arcano','bt-arcano','bt-ouro','brilho']);return d
  }
  // As chances: a mesma tabela serve aos dois sorteios (quantos bônus e a força de cada um).
  function tabelaSorte(selo){
@@ -108,9 +110,9 @@
   for(const n of [info,esc,acoes])n.replaceChildren();st.textContent='';d.querySelector('.of-bolsa').lastChild.textContent=fmt(p.gold||0);
   if(banca.selo&&!conta(banca.selo))banca.selo=null;const selo=banca.selo,x=escolhida('encanto'),i=x?.i;
   const e=el('button','of-encaixe al-peca'+(i?'':' of-vazio'));e.type='button';e.style.cssText=pcE(...ALTAR.peca);e.setAttribute('aria-label',i?i.name+': toque para tirar':'Altar: arraste uma peça para cá');
-  if(i){e.append(frame(i));e.title=i.name}e.onclick=()=>{if(rolando||!i)return;banca.chave=null;altar()};palco.append(e);
+  if(i){e.append(frame(i));e.title=i.name}e.onclick=()=>{if(rolando||!i)return;soa('tira',.7);banca.chave=null;altar()};palco.append(e);
   const s=el('button','of-encaixe of-selo'+(selo?'':' of-vazio'));s.type='button';s.style.cssText=pcE(...ALTAR.selo);s.setAttribute('aria-label',selo?nomeItem(selo)+': toque para tirar':'Encaixe do selo (opcional)');
-  s.title=selo?nomeItem(selo)+' · toque para tirar':'Selo (opcional): sobe a chance das raridades altas nos dois sorteios';if(selo)s.append(icon(book.get(selo)));s.onclick=()=>{if(rolando||!selo)return;banca.selo=null;altar()};palco.append(s);
+  s.title=selo?nomeItem(selo)+' · toque para tirar':'Selo (opcional): sobe a chance das raridades altas nos dois sorteios';if(selo)s.append(icon(book.get(selo)));s.onclick=()=>{if(rolando||!selo)return;soa('tira',.6);banca.selo=null;altar()};palco.append(s);
   inventario(d,x);
   const j=i&&da(i)||{},mostra=RPEncantos.linhas(j.pe||j.en);for(let n=0;n<4;n++)runa(palco,n,mostra[n]);
   if(!i){
@@ -127,7 +129,7 @@
    rolando=true;const res=await pedir('encantar_rolar',{...x.onde,item:i.starBase||i.id,...(selo?{selo}:{})},b,st);if(!res){rolando=false;return}
    const dt=res.a.detalhe||{};if(dt.marca)banca={...banca,chave:dt.marca};
    revela(d,dt.novo,()=>{rolando=false;altar();
-    if(!dt.pendente){const L=RPEncantos.linhas(dt.novo);efeito('encanto',{titulo:nomeRar(dt.novo.q)+' · '+L.length+(L.length===1?' bônus':' bônus'),linhas:L.map(l=>[RPEncantos.texto(l),corRar(l.r)]),cor:corRar(Math.max(...L.map(l=>l.r))),antes:x.corpo?res.antes:0})}})
+    if(!dt.pendente){const L=RPEncantos.linhas(dt.novo);efeito('encanto',{som:'altar-sela',titulo:nomeRar(dt.novo.q)+' · '+L.length+(L.length===1?' bônus':' bônus'),linhas:L.map(l=>[RPEncantos.texto(l),corRar(l.r)]),cor:corRar(Math.max(...L.map(l=>l.r))),antes:x.corpo?res.antes:0})}})
   },'of-acao');
   b.disabled=!!falta;if(falta){b.title=falta;st.textContent=falta}acoes.append(custo,b);
   if(i.slot==='weapon'&&x.corpo){const inf=button('Elemento',()=>infusao(),'of-eco');inf.title='Infusão: troca o elemento da arma';acoes.append(inf)}
@@ -136,7 +138,7 @@
  // Um toque no altar adianta tudo.
  function revela(d,en,fim){
   const palco=d.querySelector('.of-palco'),tela=d.querySelector('.of-fx'),L=RPEncantos.linhas(en),st=d.querySelector('.of-st');
-  palco.querySelectorAll('.al-runa').forEach(r=>r.remove());const R=ALTAR.runas.map((_,n)=>runa(palco,n)),som=(k,v)=>window.RPSom?.oficio?.(k,v);
+  palco.querySelectorAll('.al-runa').forEach(r=>r.remove());const R=ALTAR.runas.map((_,n)=>runa(palco,n));
   let pula=lentas(),acabou=false,hora=performance.now();
   // O relógio é um só: em aparelho lento os passos atrasados não esperam de novo, e o sorteio dura o mesmo em todos.
   const espera=ms=>new Promise(ok=>{hora+=ms;(function v(){pula||performance.now()>=hora?ok():setTimeout(v,30)})()});
@@ -144,25 +146,31 @@
   const icones=['atk','magic','sangra','crit','resist','hp','verdadeiro','habilidade','penetra'].map(k=>k==='resist'?'def':k);
   const acende=(r,l)=>{r.replaceWith(r=runa(palco,+r.dataset.n,l));return r};
   (async()=>{
-   st.textContent='';palco.classList.add('al-gira');som('encanto',.7);if(!pula)toca(tela,[['ca-arcano',ALTAR.fx[0],ALTAR.fx[1]+16],['ca-arcano',ALTAR.fx[0],ALTAR.fx[1]+16,420]],null,EW,EH);
+   st.textContent='';palco.classList.add('al-gira');const carga=pula?null:soa('carga',.7);if(!pula)toca(tela,[['ca-arcano',ALTAR.fx[0],ALTAR.fx[1]+16],['ca-arcano',ALTAR.fx[0],ALTAR.fx[1]+16,420]],null,EW,EH);
    // 1º sorteio: quantas pedras acendem
-   for(let v=0,ms=70;v<11&&!pula;v++,ms+=13){const n=1+(v%4);R.forEach((r,k)=>r.classList.toggle('al-quase',k<n));await espera(ms)}
-   R.forEach((r,k)=>{r.classList.remove('al-quase');r.classList.toggle('al-viva',k<L.length);r.style.setProperty('--c',corRar(en.q))});
-   st.textContent=nomeRar(en.q)+' · '+L.length+(L.length===1?' bônus':' bônus');som('joia',.6);await espera(420);
+   for(let v=0,ms=70;v<11&&!pula;v++,ms+=13){const n=1+(v%4);R.forEach((r,k)=>r.classList.toggle('al-quase',k<n));soa('giro',.4,{altura:.9+v*.02});await espera(ms)}
+   if(pula)carga?.para();
+   R.forEach(r=>r.classList.remove('al-quase'));
+   // As pedras acendem uma a uma, cada batida uma nota acima.
+   for(let k=0;k<L.length;k++){R[k].classList.add('al-viva');R[k].style.setProperty('--c',corRar(en.q));if(!pula)soa('runa',.8,{pan:lado(k),altura:2**([0,2,4,7][k]/12)});await espera(100)}
+   st.textContent=nomeRar(en.q)+' · '+L.length+' bônus';await espera(320);let resto=-1;
    // 2º sorteio: a raridade e o bônus de cada pedra
    for(let n=0;n<L.length;n++){
     const l=L[n],r=R[n],[x,y]=ALTAR.runas[n],f=el('span','kt-art');r.replaceChildren(f);
-    for(let v=0,ms=45;v<8+l.r&&!pula;v++,ms+=11){f.dataset.rank=v%5;r.style.setProperty('--c',corRar(v%5));f.replaceChildren(icAtrib(icones[(v+n*3)%icones.length],'g'));await espera(ms)}
-    acende(r,l).classList.add('al-parou');som('joia',.35+l.r*.12);if(!lentas())toca(tela,[[l.r>2?'bt-ouro':'bt-arcano',x,y+6],...(l.r>3?[['brilho',x,y+14,60]]:[])],null,EW,EH);await espera(l.r>2?420:240)
+    let gira=0;for(let v=0;v<8+l.r;v++)gira+=45+11*v;const batida=pula?null:soa('r'+l.r,.9,{pan:lado(n)*.6,em:Math.max(0,(hora+gira-performance.now())/1000-FRENTE[l.r])});
+    for(let v=0,ms=45;v<8+l.r&&!pula;v++,ms+=11){f.dataset.rank=v%5;r.style.setProperty('--c',corRar(v%5));f.replaceChildren(icAtrib(icones[(v+n*3)%icones.length],'g'));soa('giro',.35,{pan:lado(n),altura:1+v*.025});await espera(ms)}
+    // Quem adianta ouve uma batida só: a da melhor pedra que faltava.
+    if(pula){batida?.para();resto=Math.max(resto,l.r)}
+    acende(r,l).classList.add('al-parou');if(!lentas())toca(tela,[[l.r>2?'bt-ouro':'bt-arcano',x,y+6],...(l.r>3?[['brilho',x,y+14,60]]:[])],null,EW,EH);await espera(l.r>2?420:240)
    }
-   palco.classList.remove('al-gira');palco.removeEventListener('pointerdown',adianta);await espera(300);if(!acabou){acabou=true;fim()}
+   palco.classList.remove('al-gira');palco.removeEventListener('pointerdown',adianta);if(resto>=0)soa('r'+resto,.9,{corta:FRENTE[resto]});await espera(300);if(!acabou){acabou=true;fim()}
   })()
  }
  // Peça com encantamento novo esperando: o jogador escolhe. Sem botão dourado: nenhum dos dois é o certo de antemão.
  function escolhaEn(d,x,j){
   const info=d.querySelector('.of-info'),st=d.querySelector('.of-st'),i=x.i,pa=poderCom(x,j.en),pn=poderCom(x,j.pe),duelo=el('div','of-duelo');
   const quer=novo=>async()=>{const res=await pedir('encantar_escolher',{...x.onde,item:i.starBase||i.id,novo},novo?bn:bv,st);if(!res)return;
-   if(novo){const L=RPEncantos.linhas(j.pe);efeito('encanto',{titulo:nomeRar(j.pe.q)+' · '+L.length+' bônus',linhas:L.map(l=>[RPEncantos.texto(l),corRar(l.r)]),cor:corRar(Math.max(...L.map(l=>l.r))),antes:x.corpo?res.antes:0})}altar()};
+   if(novo){const L=RPEncantos.linhas(j.pe);efeito('encanto',{som:'altar-sela',titulo:nomeRar(j.pe.q)+' · '+L.length+' bônus',linhas:L.map(l=>[RPEncantos.texto(l),corRar(l.r)]),cor:corRar(Math.max(...L.map(l=>l.r))),antes:x.corpo?res.antes:0})}else soa('volta',.9);altar()};
   const bv=button('Manter o atual',quer(false),'of-duas'),bn=button('Ficar com o novo',quer(true),'of-duas'),a=carta(j.en,'Atual',pa),n=carta(j.pe,'Novo',pn);
   if(pa&&pn&&pa!==pn)n.querySelector('.al-poder').append(el('i','of-sinal '+(pn>pa?'of-sobe':'of-desce'),(pn>pa?' ▲ ':' ▼ ')+fmt(Math.abs(pn-pa))));
   a.append(bv);n.append(bn);duelo.append(a,n);info.append(duelo);st.textContent='Ficar com o novo apaga o atual.'

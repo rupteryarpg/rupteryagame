@@ -12,6 +12,39 @@ const FOLDER = 'a'
 const INLINE_LIMIT = 540 // mantenha só imagens pequenas embutidas no código inicial
 const TYPES = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/jpeg': 'jpg', 'image/svg+xml': 'svg', 'font/ttf': 'ttf', 'font/woff2': 'woff2', 'font/woff': 'woff', 'application/font-woff2': 'woff2', 'audio/mpeg': 'mp3', 'audio/wav': 'wav' }
 
+// Os comentários de linha inteira ficam no repositório; o jogador não precisa baixar. Anda pelo código para não mexer em texto entre crases.
+function semComentarios(js) {
+  const fora = [], crases = [] // crases: profundidade das chaves de cada ${ } aberto
+  let i = 0, chaves = 0, antes = ''
+  const pulaTexto = () => { // depois da crase, até fechar ou abrir ${
+    for (; i < js.length; i++) {
+      if (js[i] === '\\') i++
+      else if (js[i] === '`') { i++; antes = '`'; return }
+      else if (js[i] === '$' && js[i + 1] === '{') { i += 2; crases.push(chaves); antes = '{'; return }
+    }
+  }
+  while (i < js.length) {
+    const c = js[i]
+    if (c === '/' && js[i + 1] === '/') {
+      let fim = js.indexOf('\n', i); if (fim < 0) fim = js.length
+      let ini = i; while (ini > 0 && (js[ini - 1] === ' ' || js[ini - 1] === '\t')) ini--
+      if ((ini === 0 || js[ini - 1] === '\n') && !/licen[sc]|copyright|@/i.test(js.slice(i, fim))) fora.push([ini, Math.min(js.length, fim + 1)])
+      i = fim
+    } else if (c === '/' && js[i + 1] === '*') i = js.indexOf('*/', i + 2) + 2
+    else if (c === '"' || c === "'") { for (i++; js[i] !== c; i++) if (js[i] === '\\') i++; i++; antes = c }
+    else if (c === '`') { i++; pulaTexto() }
+    else if (c === '{') { chaves++; i++; antes = c }
+    else if (c === '}') { if (crases.length && crases.at(-1) === chaves) { crases.pop(); i++; pulaTexto() } else { chaves--; i++; antes = c } }
+    else if (c === '/' && (!antes || /[(,=:[!&|?{};+\-*%<>~^\n]/.test(antes) || /\b(?:return|typeof|case|in|of|else|do|void|delete|throw|new)\s*$/.test(js.slice(Math.max(0, i - 12), i)))) {
+      for (let classe = false, n = ++i; ; n++) { if (js[n] === '\\') n++; else if (js[n] === '[') classe = true; else if (js[n] === ']') classe = false; else if (js[n] === '/' && !classe) { i = n + 1; break } }
+      antes = '/'
+    } else { if (!/\s/.test(c)) antes = c; i++ }
+  }
+  let out = '', pos = 0
+  for (const [a, b] of fora) { out += js.slice(pos, a); pos = b }
+  return out + js.slice(pos)
+}
+
 module.exports = ({ template, parts, soundBank, read }) => {
   const out = path.join('dist', FOLDER)
   fs.mkdirSync(out, { recursive: true })
@@ -38,7 +71,7 @@ module.exports = ({ template, parts, soundBank, read }) => {
   // Os desenhos dos efeitos saem de um Worker (Folhas, em class-fx.js); aqui ele ganha o nome com o hash.
   const forno = publish('js', read('efeitos-forno.js'), 'efeitos-forno')
   const code = (name, text) => {
-    const result = split(text).replace("'efeitos-forno.js'", () => "'" + forno + "'").trim() + '\n'
+    const result = semComentarios(split(text)).replace("'efeitos-forno.js'", () => "'" + forno + "'").trim() + '\n'
     new vm.Script(result, { filename: name })
     return publish('js', result, name)
   }
@@ -76,3 +109,4 @@ module.exports = ({ template, parts, soundBank, read }) => {
   const mb = n => (n / 1e6).toFixed(2) + ' MB'
   console.log('Site', version, '· casca', Buffer.byteLength(html), 'bytes ·', fs.readdirSync(out).length, 'arquivos ·', Object.entries(stats).map(([k, n]) => k + ' ' + mb(n)).join(', '))
 }
+module.exports.semComentarios = semComentarios

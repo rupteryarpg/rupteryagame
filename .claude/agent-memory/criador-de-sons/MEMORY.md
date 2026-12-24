@@ -57,7 +57,12 @@ O dono ainda não ouviu. Demonstrações em `/home/claude/work/som/final/10-…`
 ### Sons presos a lugar (laços de 8 a 10 s)
 `rio`, `queda`, `lava` (ronco, bolha grossa e brasa), `lavaqueda` (massa grave com chiado), `fogo`, `fonte`, `barco` (madeira e água batendo), `vento` (rajada na fresta) e `dg` (sopro grave que sai do buraco, com sussurro e corrente).
 
+### Altar da Encantadora (24/12/2026, branch `wiki/itens`)
+Pedido: "gostei, faltou so uns efeitos sonoros". 15 sons em `src/web/ferramentas/som-altar.py`, feitos só com gravações do jogo, zero crédito. Percebido por raridade: Comum −27, Incomum −24, Raro −22, Épico −19, Lendário −15; na faixa do alto-falante de celular (acima de 400 Hz) a ordem é a mesma. A batida cai até 40 ms da luz da pedra (medido no navegador).
+
 ### O que vale para a próxima vez
+- Antes de gerar som novo, compor com o que o jogo tem: cristal (`efeitos/joia`), acorde (`efeitos/lendario`, Dó maior), sopro (`efeitos/encanto` ao contrário), pedra (`magia/granito`, `passos/pedra`). As magias da Maga estão em Ré: dois semitons abaixo caem em Dó.
+- Conferir o volume também acima de 400 Hz: som só grave some no celular.
 - A rede bloqueia o endereço do arquivo da ElevenLabs. O caminho é o sandbox do conector com `traz-som.py --caixa`: 30,8 KB por chamada, 2 créditos cada. Som custa perto de 1,7 crédito por segundo.
 - MP3 tem de ser gravado em arquivo. Escrito em pipe, ele perde o aviso do atraso e ganha 25 ms de silêncio no começo.
 - Voz afinada mais de 3 semitons para baixo vira trombeta ou sirene. Fogo com muito grave vira motor. Folhas e água fervendo, gravadas, o modelo ouve como mar.

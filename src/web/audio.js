@@ -64,6 +64,8 @@ const last={},memo=new Map(),voices=new Set(),samples={
  // Saque raro: toca com o cartão de item Lendário (4) ou Mítico (5).
  lendario:['efeitos/lendario.mp3'],mitico:['efeitos/mitico.mp3'],
  // Ofícios da casa (oficios.js): forja, fundição (melhoria que deu certo), forja que falhou, jóia encaixada e encantamento.
+ // Altar da Encantadora (ferramentas/som-altar.py): só baixam quando a janela abre (prepara).
+ ...Object.fromEntries(['peca','tira','selo','carga','runa','r0','r1','r2','r3','r4','sela','volta'].map(k=>['altar-'+k,['efeitos/altar-'+k+'.mp3']])),'altar-giro':[1,2,3].map(i=>'efeitos/altar-giro-'+i+'.mp3'),
  forja:['efeitos/forja.mp3'],fundicao:['efeitos/fundicao.mp3'],'forja-falha':['efeitos/forja-falha.mp3'],joia:['efeitos/joia.mp3'],encanto:['efeitos/encanto.mp3']
 };
 function volume(save){
@@ -100,7 +102,7 @@ function activate(){
   master.connect(limiter);limiter.connect(ctx.destination);
   for(const k of Object.keys(a)){bus[k]=ctx.createGain();bus[k].gain.value=a[k]*trim[k];bus[k].connect(master)}
   master.gain.value=muted?0:.91;
-  follow();combat.warm(); for(const id of Object.values(samples).flat())decode(id)
+  follow();combat.warm(); for(const id of Object.values(samples).flat())if(!id.startsWith('efeitos/altar-'))decode(id)
  }
  if(ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})
 }
@@ -210,16 +212,25 @@ function travelMusic(){
  follow()
 }
 let preview=0;
-async function fx(k,level=1,pan=0,rate=1,test=false){
+// Sons da janela aberta: baixa e decodifica antes do primeiro uso, para o golpe não atrasar.
+function prepara(prefixo){if(ctx)for(const k of Object.keys(samples))if(k.startsWith(prefixo))for(const id of samples[k])decode(id)}
+// o (opcional): em = segundos até tocar, corta = segundos pulados da frente, no = recebe {para} para calar antes do fim.
+function oficio(k,v=.8,o={}){
+ const h={para(){h.fim=true;if(!h.s)return;const t=ctx.currentTime;h.g.gain.setTargetAtTime(0,t,.03);try{h.s.stop(t+.2)}catch{}}};
+ fx(k,v,o.pan||0,o.altura||1,false,{...o,no:h});return h
+}
+async function fx(k,level=1,pan=0,rate=1,test=false,o=null){
  if(!ctx||muted||document.hidden)return;
- const token=preview,files=samples[k];if(!files)return;
+ const token=preview,files=samples[k],pedido=ctx.currentTime;if(!files)return;
  const n=files.length;
  let i=Math.floor(Math.random()*n);
  if(n>1&&i===last[k])i=(i+1+Math.floor(Math.random()*(n-1)))%n;
  last[k]=i;
- const buf=await decode(files[i]);if(!buf||document.hidden||muted||test&&token!==preview)return;
- const s=ctx.createBufferSource(),g=ctx.createGain(),time=ctx.currentTime;
- s.buffer=buf;s.playbackRate.value=rate*(['portal','fogueira','lendario','mitico','fundicao','encanto'].includes(k)?1:.978+Math.random()*.044);
+ const buf=await decode(files[i]);if(!buf||document.hidden||muted||test&&token!==preview||o?.no?.fim)return;
+ const s=ctx.createBufferSource(),g=ctx.createGain(),time=ctx.currentTime,em=Math.max(time,pedido+(o?.em||0));
+ // Som de um instante da tela que chegou tarde (arquivo ainda baixando) não toca fora de hora.
+ if(o&&time-em>.25)return;
+ s.buffer=buf;s.playbackRate.value=rate*(['portal','fogueira','lendario','mitico','fundicao','encanto'].includes(k)||k.startsWith('altar-')&&k!=='altar-giro'?1:.978+Math.random()*.044);
  
  g.gain.value=level;s.connect(g);
  if(k==='fogueira'){
@@ -228,8 +239,8 @@ async function fx(k,level=1,pan=0,rate=1,test=false){
  }
  if(ctx.createStereoPanner){const pos=ctx.createStereoPanner();pos.pan.value=Math.min(.8,Math.max(-.8,pan));g.connect(pos);pos.connect(bus[k==='fogueira'?'amb':'fx'])}
  else g.connect(bus[k==='fogueira'?'amb':'fx']);
- s.start();if(k==="fogueira")s.stop(time+4.15);if(test)voices.add(s);s.onended=()=>voices.delete(s);
- if(k==='uivo')stats.uivos++;else if(k in stats)stats[k]++;else{stats.passos++;stats.piso=k}
+ if(o){s.start(em,o.corta||0);if(o.no)Object.assign(o.no,{s,g})}else s.start();if(k==="fogueira")s.stop(time+4.15);if(test)voices.add(s);s.onended=()=>voices.delete(s);
+ if(k==='uivo')stats.uivos++;else if(k in stats)stats[k]++;else if(/^(pedra|terra|grama)$/.test(k)){stats.passos++;stats.piso=k}
 }
 let lastCoin=-9,lastRare=-9;
 function raro(rank){
@@ -557,7 +568,7 @@ function lugares(){
   }
  }
 }
-window.RPSom={step,awaken,stats,coin,raro,fx,combat,oficio:(k,v=.8)=>fx(k,v),scene:()=>tracks[key]?.[0],activate,
+window.RPSom={step,awaken,stats,coin,raro,fx,combat,oficio,prepara,scene:()=>tracks[key]?.[0],activate,
  state:()=>({versao:version,musica:tracks[active]?'musicas/'+tracks[active][0]+'.mp3':null,ambiente:tracks[active]?fundo(tracks[active]):null,lugares:Object.fromEntries([...lugar].map(([k,v])=>[k,[v.g?.gain.value||0,v.pan?.pan.value||0]])),fogo:flameLoop?.g.gain.value||0,muted})};
 const ui=document.createElement('div');ui.id='ra';
 ui.innerHTML=`<button type="button" id="ra-button">♫ Som</button>

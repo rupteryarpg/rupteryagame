@@ -24,3 +24,9 @@ Aprendido:
 - O sangramento é do servidor (guarda em `combate.estado.sangra`) e cobra no `sync`, mesmo sem golpe novo. Prender à geração da criatura, senão a que nasce no lugar herda.
 - A ficha do item dentro de uma janela `dialog` precisa dos estilos com `:is(#kt,#kt-encanto)`, senão sai sem moldura.
 - No celular em pé o altar mostra só o miolo (260 dos 320 px): nada importante fora dele.
+
+### 24/12/2026: wiki e sons do altar (branch wiki/itens)
+- "gostei, faltou so uns efeitos sonoros" (sobre o encantamento novo, já no ar): APROVADO o encantamento; os sons são o pedido novo e esperam a aprovação dele.
+- Wiki pronta: `wiki.js`, `fontes.js` e o teste `servidor/teste/fontes.cjs`. Toda mudança de saque no servidor passa por `fontes.js`.
+- Achado, sem mexer: monstro acima do nível 102 solta qualquer peça da raridade sorteada, até de nível 1, porque o servidor prefere nível ≥ limite − 30 e as peças param no 75. Corrigir é regra de servidor e precisa do sim dele.
+- 27 espólios não têm fonte hoje (pena-branca, carvao, moedas-de-ouro...) e ficam fora da wiki.
