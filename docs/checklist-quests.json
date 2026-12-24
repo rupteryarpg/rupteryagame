@@ -1,0 +1,80 @@
+{
+ "nota": "Lista do agente revisor para as quests. Cada peça responde a lista do tipo dela e a lista 'todas'. Quem usa: ferramentas/selo.cjs e .claude/agents/revisor-do-padrao.md.",
+ "todas": [
+  ["pixel", "Mesmo tamanho de pixel do herói. Nada ampliado em dobro, borrado ou com sombra difusa.", "lado a lado com o Knight em 4x; código com imageSmoothingEnabled=false ou pixelated"],
+  ["material", "Parece material de verdade, com a textura do próprio jogo. Nada de papel ou colagem.", "olhar em 4x ao lado de uma peça aprovada; números chapado, mancha e detalhe de aprovado.py"],
+  ["vizinhos", "Contorno, luz e paleta combinam com o que está em volta.", "captura do jogo com a peça no lugar"],
+  ["inteira", "Nada cortado na borda, solto ou flutuando sem motivo, em nenhum quadro.", "a tira inteira e a captura do jogo"],
+  ["telas", "Vista em 1280x720, 390x844 e 844x390, sem cobrir nem ser coberta.", "as três imagens"],
+  ["origem", "Desenhada no projeto, com o gerador guardado. Nada de terceiros no Git, nada da ElevenLabs.", "o gerador em arte/ e o git diff"],
+  ["historia", "Texto e nome partem de docs/HISTORIA.md. O que é novo está na lista de rascunhos para o dono.", "comparar com HISTORIA.md"]
+ ],
+ "npc": [
+  ["regua", "Dentro da faixa do que já foi aprovado para morador.", "aprovado.py morador"],
+  ["silhueta", "Dá para dizer quem é só pela sombra. Não repete a Clériga nem outro morador.", "pintado de preto, ao lado dos outros"],
+  ["funcao", "Dá para saber o que a pessoa faz só de olhar.", "captura do jogo"],
+  ["olho", "No olho, só a piscada: abre e fecha.", "recorte do rosto em todos os quadros"],
+  ["laco", "O laço fecha sem salto e o pé não escorrega.", "aprovado.py com --laco; pe 0"],
+  ["sinal", "O sinal de quest e o nome aparecem inteiros e não tapam o rosto.", "captura da praça"],
+  ["lugar", "Fica num lugar livre, perto de quem chega, sem ficar em cima de outro morador.", "captura da praça e lateral.js"]
+ ],
+ "mapa": [
+  ["regua", "Dentro da faixa do que já foi aprovado para o tipo de lugar, em cinco pontos.", "aprovado.py cena sobre prova-cena.cjs"],
+  ["camadas", "Céu, longe, meio, chão e primeiro plano se separam.", "a imagem em cor e em cinza"],
+  ["horizonte", "O chão encontra o fundo com pedra, capim ou sombra, sem linha reta.", "recorte da linha do horizonte em 4x"],
+  ["marcos", "De 3 a 5 marcos próprios. Nada repetido dentro de uma tela.", "a tira do trecho inteiro"],
+  ["leitura", "Herói, resgatado, bichos e chefe se leem no chão.", "regua.py leitura: corpo 15 ou mais, silhueta 67 ou mais"],
+  ["movimento", "Cenário vivo, sem nada piscando junto.", "movimento.py: perto de 9% da tela por quadro"],
+  ["portal", "Nenhum portal ou parede quadrada. Entra-se pela Cartógrafa e anda-se até o fim do trecho.", "a tira e quests.js"],
+  ["caminho", "Chegada em chão livre. Passagens abertas só com o trecho limpo.", "servidor/teste/quests.cjs"],
+  ["fluida", "Desenha tão rápido quanto os mapas aprovados.", "custo do prova-cena.cjs: até 5,2 ms em média e 10,1 no pior"]
+ ],
+ "chefe": [
+  ["regua", "Dentro da faixa do que já foi aprovado para chefe.", "aprovado.py chefe --escala 1"],
+  ["unico", "Não repete a forma nem os golpes de outro chefe.", "comparar com GOLPES em chefes-golpes.js"],
+  ["golpes", "Três golpes ou mais, cada um com um jeito diferente de escapar.", "chefes-golpes.js e imagem de cada um"],
+  ["aviso", "O aviso no chão e a frase vêm antes do dano, com tempo de sair.", "tempo de cada fase e a distância até o lugar a salvo"],
+  ["justo", "Um herói do nível da quest, com peça comum, vence sozinho sem precisar de sorte.", "luta medida: tempo, vida perdida por golpe"],
+  ["efeito", "O efeito sai do lugar certo, bate na hora do dano e não tapa o herói nem o aviso.", "imagem dos golpes para os dois lados"],
+  ["animacao", "Parado, golpes, dano e queda completos. No olho, só a piscada.", "a folha inteira"],
+  ["igual", "Os golpes são os mesmos na tela dos dois jogadores.", "o caminho em luta-junta.js ou teste com duas telas"]
+ ],
+ "quest": [
+  ["nivel", "Bichos, chefe e hunt são do nível da quest.", "servidor/teste/quests.cjs confere bicho por bicho"],
+  ["passos", "Cada passo diz o que fazer e onde, e a tela mostra quanto falta.", "a janela e o aviso na tela"],
+  ["falas", "Falas curtas, em português simples, dentro da faixa aprovada.", "aprovado.py texto quests.json"],
+  ["rupturas", "Quem fala explica um pouco das rupturas.", "ler as falas"],
+  ["volta", "Dá para sair, morrer, fechar o jogo e voltar sem perder nem travar.", "servidor/teste/quests.cjs"],
+  ["dupla", "Dois jogadores em party fazem juntos.", "servidor/teste/quests.cjs"],
+  ["recompensa", "Diz 'a definir' enquanto o dono não decidir. Nada inventado.", "a janela e o teste do ouro"],
+  ["idiomas", "Nas cinco línguas.", "node test-idiomas.cjs"]
+ ],
+ "janela": [
+  ["regua", "Dentro da faixa do que já foi aprovado para janela, nas três telas.", "aprovado.py janela"],
+  ["kit", "Só peças do kit de ferro e ouro. Ação principal em ouro, fechar em rubro.", "imagem e CSS"],
+  ["ordem", "Vê-se primeiro o que dá para fazer agora.", "imagem com quest nova, em andamento e para entregar"],
+  ["fecha", "Fecha pelo X, pelo ESC e tocando fora. O jogo volta como estava.", "quests.js e teste"],
+  ["cobre", "Nada cobre o herói, a ficha ou os comandos do celular quando a janela está fechada.", "hud-celular.cjs com quest aberta"]
+ ],
+ "servidor": [
+  ["decide", "O servidor decide nível, contagem, resgate, chefe e entrega. O jogo só mostra.", "quests.sql"],
+  ["recusa", "Recusa fora de hora, de longe, com nível baixo e repetido.", "servidor/teste/quests.cjs"],
+  ["fechado", "Funções e tabela fechadas para quem está de fora.", "revoke em quests.sql"],
+  ["desfaz", "Rodar de novo não muda nada, e o script de volta deixa tudo como era.", "ida e volta das funções"],
+  ["preserva", "Nenhuma conta, personagem, ouro ou item existente é alterado.", "ler quests.sql"]
+ ],
+ "pecas": {
+  "npc-cartografa": {"tipos": ["npc"], "fontes": ["sprites-gente.js>cartografa"]},
+  "npc-aprendiz": {"tipos": ["npc"], "fontes": ["sprites-gente.js>aprendiz", "sprites-gente.js>gaiola"]},
+  "mapa-ruptura-de-morvane": {"tipos": ["mapa"], "fontes": ["lateral-arte-ruptura.js", "quests.json#mapas/101"]},
+  "chefe-olho": {"tipos": ["chefe"], "fontes": ["sprites-quests.js", "chefes-golpes.js[chefe-olho]", "efeitos-chefes.js[chefe-olho]"]},
+  "janela-quests": {"tipos": ["janela"], "fontes": ["quests.js", "quests.css", "quests-arte.js"]},
+  "servidor-quests": {"tipos": ["servidor"], "fontes": ["servidor/quests.sql", "servidor/desfazer-quests.sql"], "so": true},
+  "quest-q001": {"tipos": ["quest"], "fontes": ["quests.json#lista/q001"]},
+  "quest-q005": {"tipos": ["quest"], "fontes": ["quests.json#lista/q005"]}
+ },
+ "usa": {
+  "q001": ["npc-cartografa", "janela-quests", "servidor-quests", "quest-q001"],
+  "q005": ["npc-cartografa", "npc-aprendiz", "mapa-ruptura-de-morvane", "chefe-olho", "janela-quests", "servidor-quests", "quest-q005"]
+ }
+}

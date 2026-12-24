@@ -1,0 +1,18 @@
+# História do Rupterya: o que o dono já contou
+
+A história é do dono do jogo. Este arquivo guarda só o que ele disse, com a data. Texto novo do jogo (fala de NPC, resumo de quest, nome de lugar) parte daqui; o que for criado além disso entra como **rascunho** e só vira história quando ele aprova.
+
+## Fatos
+1. O multiverso se partiu e os pedaços foram juntados num reino só: Rupterya.
+2. O mundo vive cheio de rupturas, que são portais para desbravar.
+3. De cada ruptura surge um mundo. Por isso pode haver de tudo: dinossauros, aliens e o que mais vier.
+4. A magia nasceu. Houve heróis, vilões e grandes reis.
+5. De onde vêm as classes: Monges, de Ryukuzan; Clérigos, da cidade sagrada de Kadesh-ael; Magos, de Arka; Guerreiros, de Eldravya. Hazael é um anjo.
+6. Quests (24/12/2026): são por level; têm bichos, chefe no fim e NPCs que conversam, são resgatados e explicam as rupturas. As recompensas ainda não estão definidas.
+
+## Rascunhos à espera do dono
+Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
+- A Cartógrafa, que desenha o mapa das rupturas, e o Aprendiz dela.
+- A palavra "emenda": o lugar onde dois mundos foram juntados. Onde ela cede, abre um rasgo.
+- Nas rupturas aparecem, lado a lado, pedaços de mundos diferentes, com a emenda acesa entre eles.
+- O nome, o resumo, o mundo, o resgatado e o chefe de cada uma das 26 quests.

@@ -88,6 +88,7 @@ const CHEFES={
   apocalipse:{aviso({m,e}){e('de-implode',m.x,m.y,{})},golpe({o,i,casas,e}){const l=new Map();for(const c of casas)(l.get(Math.floor((c.gx+99*3)/3))||l.set(Math.floor((c.gx+99*3)/3),[]).get(Math.floor((c.gx+99*3)/3))).push(c);let k=0;
     for(const v of l.values()){const x=v.reduce((a,c)=>a+c.x,0)/v.length,ys=[...new Set(v.map(c=>c.y))].sort((a,b)=>a-b);if(!ys.length)continue;const alto=ys[Math.min(1,ys.length-1)],baixo=ys[Math.max(0,ys.length-2)];
      e('de-raio',x,(k%2?alto:baixo)+8,{bate:.02+(k%3)*.03,flip:k%2>0,piso:k%2>0});e('de-tentaculos',x+(k%2?-14:14),(k%2?baixo:alto)+8,{bate:.08+(k%2)*.04,flip:k%2===0,piso:k%2===0});k++}}}},
+ // [selo chefe-olho]
  q_olho:{usa:['ol-raio','ca-gelo','ol-cristal','ol-mundo','ol-onda','ol-racha','po'],
   // Fecha a pálpebra, junta luz e abre: um raio por linha, todos saindo da íris.
   encarar:{aviso({m,s,h,se,e}){const [x,y]=fera(m).olho;for(const d of [1.25,.8,.42])e('ca-gelo',s*x,-y+20,{follow:m,flip:s<0,delay:Math.max(0,h.fases[0].t-d),se})},
@@ -97,6 +98,7 @@ const CHEFES={
   ponteiro:{golpe({o,f,casas,i,e}){const a=f.setor*Math.PI/4;[...casas].sort((p,q)=>Math.hypot(p.x-o.x,p.y-o.y)-Math.hypot(q.x-o.x,q.y-o.y)).filter((c,k)=>k%2===0).forEach((c,k)=>e('ol-cristal',c.x,c.y+8,{bate:.03+k*.02,flip:c.x<o.x,piso:fundo(c,o)}));
    if(i%2===0)e('ol-mundo',o.x+Math.cos(a)*132,o.y+Math.sin(a)*70+6,{bate:.05,flip:i%4>1,piso:Math.sin(a)<0})}},
   placas:{golpe({o,casas,i,e}){xadrez(casas,i).filter(c=>c.gx%2===0).forEach((c,k)=>e('ol-cristal',c.x+16,c.y+10,{bate:.03+.008*k,flip:c.x<o.x,piso:fundo(c,o)}));for(const k of lados)e('ol-racha',o.x+k*(i?120:64),o.y+(k<0?-20:26),{flip:k<0,piso:true});if(!i)e('ol-onda',o.x,o.y+4)}}}
+ // [/selo chefe-olho]
 };
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];
 function chefao(m,h,quando,se,f,i){

@@ -61,7 +61,7 @@
    "passos": [{"t": "cacar", "alvos": [["inf_diabrete", 35]]}, {"t": "ruptura", "mundo": "Mercado do Abismo", "preso": "Mercador sem Sombra", "nomeChefe": "Cobrador"}, {"t": "falar"}]},
   {"id": "q160", "nivel": 160, "regiao": 6, "nome": "Gelo no Inferno", "resumo": "Neva em Vorgath. A ruptura trouxe um inverno que não acaba.",
    "passos": [{"t": "cacar", "alvos": [["inf_olho", 35]]}, {"t": "ruptura", "mundo": "Inverno sem Fim", "preso": "Exploradora do Gelo", "nomeChefe": "Dragão de Gelo"}, {"t": "falar"}]},
-  {"id": "q180", "nivel": 180, "regiao": 6, "nome": "Quem Abre as Rupturas", "resumo": "Alguém abre rupturas de propósito. O rasto dele termina em Vorgath.",
+  {"id": "q180", "nivel": 180, "regiao": 6, "nome": "Quem Abre as Rupturas", "resumo": "Alguém abre rupturas de propósito. O rastro dele termina em Vorgath.",
    "passos": [{"t": "cacar", "alvos": [["inf_anciao", 35]]}, {"t": "ruptura", "mundo": "Oficina das Rupturas", "preso": "Rei Antigo", "nomeChefe": "Rasgador de Mundos"}, {"t": "falar"}]},
   {"id": "q200", "nivel": 200, "regiao": 6, "party": true, "nome": "O Centro de Tudo", "resumo": "Todas as rupturas levam ao mesmo lugar. Junte sua party e vá até lá.",
    "passos": [{"t": "ruptura", "mundo": "Centro das Rupturas", "nomeChefe": "Primeira Ruptura"}, {"t": "falar"}]}

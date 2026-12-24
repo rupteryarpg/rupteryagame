@@ -49,11 +49,13 @@ const GOLPES={
  buraco:{dica:'Está puxando! Corra para longe!',pose:'attack2',fases:g=>[...[.5,.95,1.4,1.85].map(t=>({t,mudo:true,fator:0,arrasta:1,centro:g.at,casas:g.casas(8,6,(x,y)=>longe(x,y)<=8.3&&(x||y),g.at)})),{t:2.35,fator:1.65,centro:g.at,casas:bola(g,g.at,2.8)}],setas:g=>({t:1.95,para:-1,raio:8,centro:g.at})},
  coroa:{dica:'Encoste nele, depois saia!',pose:'attack',fases:g=>[{t:1.15,fator:1.3,casas:g.casas(6,6,(x,y)=>longe(x,y)>2.3&&longe(x,y)<=5.4)},{t:2,de:1,fator:1.3,dentro:true,casas:g.casas(3,3,(x,y)=>longe(x,y)<=2.3)}]},
  apocalipse:{furia:true,dica:'Vá para a faixa apagada!',pose:'attack2',fases:g=>[0,1].map(i=>({t:i?2.5:1.5,de:i?1.35:0,fator:1.45,faixa:i,casas:g.casas(15,7,x=>(Math.floor((x+g.o.gx+99)/3)+(g.par?1:0))%2===i)}))},
+ // [selo chefe-olho]
  // ── Olho da Ruptura (quest do nível 5): encara, gira os pedaços de mundo em volta dele e quebra o chão em placas.
  encarar:{dica:'Passe para trás dele!',pose:'attack',fases:g=>[{t:1.75,fator:1.3,casas:g.casas(9,6,(x,y)=>x*g.s>=0&&longe(x,y)<=8.6)}],avisos:g=>[{t:1.75,tom:'leaf',casas:g.casas(4,4,(x,y)=>x*g.s<=-1&&longe(x,y)<=4.2)}]},
  // Um ponteiro de oito casas de relógio. Quem ficou para trás dele está a salvo: cada herói só é pego uma vez por volta.
  ponteiro:{dica:'Entre onde o ponteiro já passou!',pose:'attack2',fases:g=>{const k=g.par?1:-1,ini=g.s>0?0:4;return Array.from({length:8},(_,i)=>({t:1.15+i*.3,de:i?.85+i*.3:0,onda:'volta',fator:1.15,setor:(ini+i*k+16)%8,casas:g.casas(5,5,(x,y)=>(x||y)&&longe(x,y)<=5.3&&(Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8===(ini+i*k+16)%8)}))}},
  placas:{dica:'Vá para a placa que já quebrou!',pose:'attack2',fases:g=>[0,1].map(i=>({t:i?2.45:1.35,de:i?1.3:0,fator:1.15,casas:g.casas(7,6,(x,y)=>longe(x,y)<=6.6&&(Math.floor((x+g.o.gx+98)/2)+Math.floor((y+g.o.gy+98)/2)+(g.par?1:0))%2===i)}))}
+ // [/selo chefe-olho]
 };
 // As duas linhas sem fogo do Voo de fogo: nunca a do chefe duas vezes seguidas, sempre perto da primeira.
 function brechas(g){
