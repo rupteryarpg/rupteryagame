@@ -169,7 +169,8 @@ caso('herói para para bater: na tecla de ataque, na habilidade e andando; o mon
   // 3. Habilidade pedida no meio do passo: o passo acaba, ela sai com o herói parado e ele fica um instante no lugar.
   // Cercado pelos vizinhos (box), ele não teria para onde andar: os outros voltam para casa antes.
   for(const o of monsters)if(o!==m&&!o.dead&&!o.passive&&tileDistance(o,p)<=4)place(o,o.home.gx,o.home.gy)
-  p.cd.q=0;let meio=false,saiu=null;for(let i=0;i<160&&!saiu;i++){keys.d=i%40<20;keys.a=!keys.d;if(p.step&&!meio&&p.step.elapsed<p.step.duration*.5){meio=true;skill('q')}if(p.cd.q>worldTime)saiu={parado:!p.step,firme:p.firme-worldTime};await espera(16)}
+  // Pedido fora de alcance vence sozinho: no passo seguinte ele pede de novo.
+  p.cd.q=0;let meio=false,saiu=null;for(let i=0;i<160&&!saiu;i++){keys.d=i%40<20;keys.a=!keys.d;if(p.step&&!golpePedido&&p.step.elapsed<p.step.duration*.5){meio=true;skill('q')}if(p.cd.q>worldTime)saiu={parado:!p.step,firme:p.firme-worldTime};await espera(16)}
   keys.d=keys.a=false;attack=a;damagePlayer=d;update=up;clearInterval(cura);m.cfg=base
   return {livre,tecla,meio,saiu}
  })
