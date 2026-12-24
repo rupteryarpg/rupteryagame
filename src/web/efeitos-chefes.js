@@ -111,7 +111,7 @@ const CHEFES={
   estouro:{aviso({m,s,e}){for(const t of [0,.3,.6,.9])e('po',m.x-s*40,m.y+5,{flip:s>0,delay:t})},golpe({f,casas,e}){trilha(casas,f.rumo.s,e)}}}
 };
 // Por onde o T-Rex passou correndo: terra levantada atrás dele e o baque na parede do fim.
-const trilha=(casas,s,e)=>{const l=linhasDe(casas),q=[...l[Math.floor(l.length/2)]].sort((a,b)=>(a.x-b.x)*s),n=q.length;q.forEach((c,k)=>k%2||e(k%6?'po':'mi-estouro',c.x,c.y+8,{flip:s<0,delay:.42*k/n,piso:k%4>0}));const f=q[n-1];e('mi-racha',f.x-s*18,f.y+6,{flip:s<0,delay:.42});for(const d of [-26,8])e('mi-espinho',f.x-s*10,f.y+d,{flip:s>0,bate:.46})};
+const trilha=(casas,s,e)=>{const l=linhasDe(casas),q=[...l[Math.floor(l.length/2)]].sort((a,b)=>(a.x-b.x)*s),n=q.length;q.forEach((c,k)=>k%3||e('po',c.x,c.y+8,{flip:s<0,delay:.42*k/n,piso:k%2>0}));const f=q[n-1];e('mi-racha',f.x-s*18,f.y+6,{flip:s<0,delay:.42});for(const d of [-26,8])e('mi-espinho',f.x-s*10,f.y+d,{flip:s>0,bate:.46})};
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];
 function chefao(m,h,quando,se,f,i){
  const C=CHEFES[chefe(m)]?.[h.skill.type],cor=m.cfg.echo?TINTA[m.id]:undefined;

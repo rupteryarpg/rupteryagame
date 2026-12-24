@@ -177,7 +177,8 @@ const sam={
 
 // ───────────── Marcas de todos ─────────────
 const alerta=(m,delay=0)=>toca('alerta',0,40-alto(m),{follow:m,delay});
-const atordoado=(m,seg)=>preso('atordoado',m,seg,{alt:0,y:0});
+// No T-Rex as estrelas giram em cima da cabeça, que fica alta e à frente do corpo.
+const atordoado=(m,seg)=>m.cfg?.arena?toca('atordoado',m.flip?-40:40,56-m.cfg.bar,{follow:m,volta:seg,some:.18,surge:.12}):preso('atordoado',m,seg,{alt:0,y:0});
 const selo=(o,seg,tom='gold',se)=>toca('selo-'+tom,o.x,o.y+4,{volta:seg,some:.15,surge:.15,piso:true,se});
 const chegada=(x,y)=>toca('chegada',x,y+3);
 const pocao=(o,tipo)=>toca('pocao-'+tipo,0,0,{follow:o});

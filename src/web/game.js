@@ -1188,7 +1188,9 @@ function think(m,dt,q=p){
  const home=tileDistance(m,m.home),d=tileDistance(m,q),sameZone=locate(q)?.id===m.cfg.zone;
  // Fugindo com pouca vida e o herói perto: não volta para casa nem recupera a vida (encurralado no limite, fica ali).
  const foge=!m.cfg.room&&m.aggro&&m.hp>0&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)&&d<=10;
- if(!sameZone||q.dead||(!m.cfg.room&&((home>Tatica.CASA&&!foge)||d>10))){
+ // O T-Rex corre longe na investida: na arena dele só larga quem sai do andar ou fica a mais de 30 casas, e nunca no meio do golpe.
+ const longe=m.cfg.arena?!m.wind&&(d>30||Math.abs(m.gy-q.gy)>8):!m.cfg.room&&((home>Tatica.CASA&&!foge)||d>10);
+ if(!sameZone||q.dead||longe){
   m.wind=null;m.aggro=false;m.bite=null;
   if(home>0)m.returning=true;
   if(!home&&!m.step){m.returning=false;curaEmCasa(m);return}

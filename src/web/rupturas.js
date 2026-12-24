@@ -42,7 +42,7 @@ const RPRuptura=window.RPRuptura=(()=>{
  const nv=()=>RPDungeon.estado().corrida?.nv||p.level
  // Cada herói enfrenta os bichos no próprio nível; a vida acompanha quantos estão no grupo (ev[2]).
  const vidaDe=id=>G.bichos[id]?.vida||1
- function noNivel(id,i,n){const b=Frontier.noNivel(id,n),m=G.bichos[id];b.hpBase=Math.round(b.hp*m.vida);b.hp=Math.round(b.hpBase*(ev?.[2]||100)/100);b.dmg=Math.round(b.dmg*m.dano);b.xp=Math.round(b.xp*(m.xp||1));b.gold=Math.round(b.gold*(m.ouro||1));if(id===G.chefe[1])Object.assign(b,G.golpes);return b}
+ function noNivel(id,i,n){const b=Frontier.noNivel(id,n),m=G.bichos[id];b.hpBase=Math.round(b.hp*m.vida);b.hp=Math.round(b.hpBase*(ev?.[2]||100)/100);b.dmg=Math.round(b.dmg*m.dano);b.xp=Math.round(b.xp*(m.xp||1));b.gold=Math.round(b.gold*(m.ouro||1));if(id===G.chefe[1])Object.assign(b,G.golpes,{arena:true});return b}
  const doVale=z=>Frontier.everyMob().filter(m=>m.cfg.zone===z.id)
  // Ninguém nasce sozinho: todos começam caídos e o servidor acorda os da horda da vez.
  function adormece(z){for(const m of doVale(z)){m.dead=m.wDown=true;m.hp=0;m.respawn=Infinity;m.actionStart=-99;m.actionEnd=-98;m.caiu=1}}
