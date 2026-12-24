@@ -398,7 +398,7 @@ const server=http.createServer((q,r)=>{
  assert.deepEqual(molduras,['0%','20%','40%','60%','80%','100%'])
  // Usa ícones do catálogo em um recorte de teste sem criar posse ou enviar comandos.
  const vivos=await p.evaluate(async()=>{
-  const todos=Armory.entries.filter(i=>i.kit&&(i.rank>=3||i.joia))
+  const todos=Armory.entries.filter(i=>i.kit&&i.group!=='Pets'&&(i.rank>=3||i.joia)) // o pet se mexe pelo próprio desenho
   const folhas=new Map(),temp=document.createElement('div')
   temp.style.cssText='position:fixed;left:-100px;top:0;pointer-events:none'
   document.body.append(temp)
