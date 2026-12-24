@@ -63,9 +63,9 @@
 #ol-rules label{display:flex;gap:4px;align-items:center;font-size:13px;margin-left:auto}
 #ol-rules input,#rp-online #rp-protect{width:16px;height:16px;accent-color:#f1cc7a;margin:0;display:inline-block;vertical-align:middle}
 #ol-rules button{padding:5px 15px}
-#ol-rules #ol-pvp[aria-pressed=true],#rp-online [data-team=red][aria-pressed=true]{background:#532427;border-color:#fa907d;color:#ffdfca;box-shadow:inset 0 -2px #ba635e}
-#ol-rules #ol-pve[aria-pressed=true],#rp-online [data-team=none][aria-pressed=true]{background:#1e1f2b;border-color:#7ecabb;color:#dafff4;box-shadow:inset 0 -2px #529486}
-#ol-rules :disabled,#rp-online [data-team]:disabled{opacity:.5;cursor:default}
+#ol-rules #ol-pvp[aria-pressed=true]{background:#532427;border-color:#fa907d;color:#ffdfca;box-shadow:inset 0 -2px #ba635e}
+#ol-rules #ol-pve[aria-pressed=true]{background:#1e1f2b;border-color:#7ecabb;color:#dafff4;box-shadow:inset 0 -2px #529486}
+#ol-rules :disabled{opacity:.5;cursor:default}
 #ol-odds{display:block;color:#f8d490;font-size:13px;margin-top:6px}
 #ol-rules #ol-caution{line-height:1.35;color:#ded0b8;font-size:12px}
 #rp-online #rp-odds{display:block;line-height:1.4;margin:5px 0;color:#e8c789}

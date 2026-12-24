@@ -35,41 +35,36 @@ const HuntRules=(()=>{
    return Math.round(value*area.gold*(m.pvpBonus?1.2:1))
  }
  const rate=(m,n)=>Math.min(1,n*(m.pvpBonus?1.5:1))
- let mode=false,defend=false,pending=false
+ // Mapa normal: uma cópia só do jogador ou da party. Mapa PvP: o mesmo mapa, com todos juntos (servidor/mapas-copias.sql).
+ let mode=false,defend=false
+ // Com a party já caçando, a janela abre no mapa em que ela está.
+ const daParty=()=>window.RPWorld?.grupo?.().find(m=>m.online&&m.y>=2048&&m.y<43008)
  function guide(z,fresh){
-   if(fresh){mode=pvp();defend=!!p.guardHunt}
+   if(fresh){const m=daParty();mode=m?!!m.pvp:pvp();defend=!!p.guardHunt}
    if(!eligible())mode=false
    const pve=$('ol-pve'),battle=$('ol-pvp'),check=$('ol-guard')
-   pve.disabled=pending;battle.disabled=pending||!eligible()
+   battle.disabled=!eligible()
    pve.setAttribute('aria-pressed',String(!mode));battle.setAttribute('aria-pressed',String(mode))
-   check.disabled=pending||!mode;check.checked=mode&&defend
+   check.disabled=!mode;check.checked=mode&&defend
    $('ol-odds').textContent=description(z,mode)
    $('ol-caution').textContent=mode?
-     '+20% de ouro, XP e drops ×1,5. Ecos até 1,5% por minuto. PvP livre, exceto party. AFK é arriscado. Derrota sem perda de itens.':
-     'PvE protege contra jogadores. Elites podem aparecer mesmo com Ecos desligados.'+(p.level<gate?' PvP a partir do nível 50.':'')
+     'O mesmo mapa, com todos os jogadores. Quem não é da sua party é inimigo. +20% de ouro, XP e drops ×1,5. Ecos até 1,5% por minuto. Derrota sem perda de itens.':
+     'Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados.'+(p.level<gate?' Mapa PvP a partir do nível 50.':'')
    pve.onclick=()=>{mode=false;guide(z)}
    battle.onclick=()=>{if(eligible()){mode=true;guide(z)}}
    check.onchange=()=>{defend=check.checked}
  }
- async function confirm(z,travel){
-   if(pending||!p||p.dead)return
-   const owner=p
-   if(mode&&!eligible()){guide(z);return}
-   if(mode!==pvp()){
-     pending=true;guide(z);$('ol-travel').disabled=true
-     let ok
-     try{ok=await window.RPWorld?.setMode?.(mode)}
-     finally{pending=false;$('ol-travel').disabled=false}
-     if(owner!==p||$('ol-guide').hidden)return
-     if(!ok||mode!==pvp()){
-       guide(z);$('ol-caution').textContent='O modo não foi confirmado. Aguarde a recarga de combate e tente novamente.';return
-     }
-     if($('ol-travel').dataset.travel!==z.key)return
+ function confirm(z,travel){
+   if(!p||p.dead)return
+   // Viagem sem a janela (VOLTAR e as quests): sempre o mapa normal. Com a party no mapa PvP, a janela abre: no PvP só entra quem escolhe.
+   if($('ol-guide').hidden){
+     if(eligible()&&daParty()?.pvp){Frontier.showGuide(z.id);return}
+     mode=false
    }
-   if(owner!==p||p.dead)return
+   if(mode&&!eligible()){guide(z);return}
    p.guardHunt=mode&&defend
+   if(window.RPWorld?.viajaCom)RPWorld.viajaCom(mode?'pvp':'pve',travel);else travel()
    window.RPWorld?.updateMode?.()
-   travel()
  }
  return {profile,eligible,pvp,risk,description,pay,rate,guide,confirm,base}
 })()

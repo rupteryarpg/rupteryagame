@@ -87,7 +87,7 @@ window.rpDono=()=>online&&session?.user?.id; // de quem é a mochila guardada ne
 async function rpc(op,payload={}){const r=await req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access());if(r?.ficha&&typeof r.ficha==='object')window.rpFicha={ficha:r.ficha,heroi:payload.class_id||p?.id};return r}
 // Guilda e GvG (guilda.js, gvg.js) usam as mesmas credenciais.
 async function api(fn,op,payload={}){return req('/rest/v1/rpc/'+fn,{op,payload},await access())}
-const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 50+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1 e sem itens. O ouro e o depot são da conta e ficam">Resetar personagem</button></div>';document.body.append(ui);
+const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1 e sem itens. O ouro e o depot são da conta e ficam">Resetar personagem</button></div>';document.body.append(ui);
 const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
 const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
 function msg(s){$id('rp-online-msg').textContent=s}
@@ -97,7 +97,7 @@ const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values())
 let imuneVista=0; // cada imunidade que o servidor dá vale uma vez aqui: quem bateu não volta a ficar imune por uma resposta atrasada
 // Na cidade só aparece quem está na mesma rua. Em casa, ninguém: cada um entra na sua, que fica no mesmo lugar do mapa.
 const escondido=v=>!!p&&Frontier.town(p)&&(Lateral.emCasa(Frontier.huntAt(p),p)||!mesmoTrecho({x:v.x,y:v.y},p));
-function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
+function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(!!prior?.pvp!==!!self.pvp)trocouDeMapa();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gestos=[];
 // Golpes à espera de ir para o servidor. Cada um fica até o servidor confirmar que recebeu (e mais .3 s, para quem
@@ -297,7 +297,7 @@ async function tick(){
   }
   cheio=performance.now();
   const entry=arrival,packet=state();
-  if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false});
+  if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false,...(entry.modo?{modo:entry.modo}:{})});
   const r=await rpc('sync',packet);
   if(stamp!==serial||!online)return;
   inFlight=null;recusado=0;connection(true);RPLuta.entregue();
@@ -305,8 +305,9 @@ async function tick(){
   if(packet.gesture?.id){const g=gestos.find(x=>x.id===packet.gesture.id);if(g&&!g.ok)g.ok=Date.now()}
   if(entry!==arrival){progress(r);return}
   if(entry&&r.self){
-   if(Math.hypot(r.self.x-entry.x,r.self.y-entry.y)<96)arrival=null;
-   else if((entry.attempts=(entry.attempts||0)+1)>=5){arrival=null;lastUpdate=0;notify('O servidor corrigiu a sua posição.')}
+   const la=Math.hypot(r.self.x-entry.x,r.self.y-entry.y)<96;
+   if(la&&(!entry.modo||!!r.self.pvp===(entry.modo==='pvp')))arrival=null;
+   else if((entry.attempts=(entry.attempts||0)+1)>=5){arrival=null;lastUpdate=0;notify(la?'O mapa escolhido não foi confirmado. Tente de novo.':'O servidor corrigiu a sua posição.')}
   }
   apply(r);worldState(r);RPLuta.recebe(r);
   if(r.self&&Math.hypot(p.x-packet.x,p.y-packet.y)<220&&Math.hypot(r.self.x-packet.x,r.self.y-packet.y)>230&&Date.now()-lastUpdate>1200){
@@ -375,7 +376,7 @@ excluirBtn.onclick=async()=>{
 };
 window.RPWorld={play,initial,signIn,signOut,info,api,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
  last:()=>profile?.last,user:()=>{try{return session?.user?.id||JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
-let modeBusy=false,returning=false,nextReturn=0,lastRiskAt=-Infinity
+let returning=false,nextReturn=0,lastRiskAt=-Infinity
 function canHit(id){
  const v=peers.get(id)
  if(window.RPGvg?.active())return RPGvg.podeBater(v)
@@ -387,16 +388,11 @@ function updateMode(){
  btn.toggleAttribute('data-pvp',on)
  if(on)btn.textContent='PvP · '+(p.guardHunt?'Revide ON':'Revide OFF')
  else btn.textContent='Online '+(peers.size+1)
- for(const b of ui.querySelectorAll('[data-team]')){
-   const active=on===(b.dataset.team==='red')
-   b.setAttribute('aria-pressed',String(active));b.classList.toggle('active',active)
-   b.disabled=modeBusy||Salas.active()||(b.dataset.team==='red'&&p.level<50)
- }
  const guard=$id('rp-protect');guard.disabled=!on||Salas.active();guard.checked=on&&!!p.guardHunt
  const z=Frontier.huntAt(p)
- $id('rp-odds').textContent=Salas.active()?'Sala protegida':p.level<50?'PvP disponível no nível 50.':
-   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Vale ao sair da cidade. '):'PvE · ')+
-   (z?.id&&!z.room?HuntRules.description(z,on):'PvP nas hunts concede +20% ouro, XP e drops ×1,5 e mais Ecos.')
+ // Mapa normal: só você e a sua party. Mapa PvP: todos juntos. Quem escolhe é a Casa de Caça (regras-hunt.js); aqui só aparece qual é.
+ $id('rp-odds').textContent=Salas.active()?'Sala protegida':z?.id&&!z.room?(on?'Mapa PvP':'Mapa normal')+' · '+HuntRules.description(z,on):
+   p.level<50?'Mapa PvP a partir do nível 50.':'Na Casa de Caça você escolhe entre o mapa normal e o mapa PvP.'
 }
 async function command(op,payload){
  const stamp=serial
@@ -423,19 +419,13 @@ async function command(op,payload){
    return false
  }finally{busy=false}
 }
-async function setMode(on){
- if(!online||joining||modeBusy||!p||p.dead||Salas.active()||on&&p.level<50)return false
- if(on===!!self?.pvp)return true
- modeBusy=true;updateMode()
- const owner=p
- try{
-   if(owner!==p||!online||!await command('team',{team:on?'red':'none',hunt:true})||!!self?.pvp!==on)return false
-   if(!on)p.guardHunt=false
-   const note=on?'PvP ativo · Você pode ser atacado em qualquer hunt.':'PvE ativo · Sem ataques de jogadores.'
-   notify(note);log(note,on?'bad':'good')
-   return true
- }catch{notify('Não foi possível confirmar o modo.');return false}
- finally{modeBusy=false;updateMode()}
+// O mapa escolhido na Casa de Caça ('pve' ou 'pvp') vai junto da chegada e fica até sair. Não dá para trocar lá dentro.
+let modoMapa=null
+function viajaCom(modo,viaja){modoMapa=modo;try{viaja()}finally{modoMapa=null}}
+function trocouDeMapa(){
+ if(self.pvp){notify('Mapa PvP · Quem não é da sua party é inimigo.');log('Mapa PvP · Quem não é da sua party é inimigo.','bad')}
+ else if(p)p.guardHunt=false
+ updateMode()
 }
 function counter(){
  if(returning||!p?.guardHunt||p.dead||!self?.risk||Salas.active()||performance.now()<nextReturn)return
@@ -446,7 +436,6 @@ function counter(){
  returning=true;nextReturn=performance.now()+875
  command('hit',{target:id,counter:true}).finally(()=>{returning=false})
 }
-for(const b of ui.querySelectorAll('[data-team]'))b.onclick=()=>setMode(b.dataset.team==='red')
 $id('rp-protect').onchange=e=>{
  if(p)p.guardHunt=!!self?.pvp&&e.target.checked
  updateMode()
@@ -748,7 +737,7 @@ Object.assign(window.RPWorld,{
  pares:()=>[...peers.values()],par:id=>peers.get(id),monstro:i=>lookup.get(i),monstroDe:monstroDoGolpe,relogio:serverNow,eu:()=>self?.id||session?.user?.id,daParty:isPartyMember,adianta,
  // O golpe também vai pelo canal ao vivo da party (ao-vivo.js), que chega antes; tem: este jogador está falando pelo canal.
  canal:(...x)=>Vivo.lance(...x),canalPet:(id,agiu)=>Vivo.pet(id,agiu),noCanal:v=>Vivo.tem(v),
- updateMode,setMode,pvp:()=>!!self?.pvp,alvoPvp:()=>{const v=rivalPvp();return v?{id:alvoPvp,x:v.rx,y:v.ry,nick:v.nick}:null},risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
+ updateMode,viajaCom,pvp:()=>!!self?.pvp,alvoPvp:()=>{const v=rivalPvp();return v?{id:alvoPvp,x:v.rx,y:v.ry,nick:v.nick}:null},risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,
  // Membros da party, menos eu. Quem está perto usa a posição ao vivo; os outros, a do último status.
  // A vida de quem está perto é a da luta, que chega a cada pedido (vidaViva); a do status é a de quem está longe.
@@ -776,7 +765,7 @@ skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
  return out
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
-window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;alvoPvp=null;pending=[];ecoHits=[];gestos=[];lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
+window.addEventListener('rp-hunt-travel',event=>{arrival=online?{...event.detail,modo:modoMapa}:null;peers.clear();chosen=null;alvoPvp=null;pending=[];ecoHits=[];gestos=[];lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
 // Um pedido por vez. Sozinho e sem golpe para mandar, a cada 240 ms: ninguém está vendo, e o servidor atende o dobro de gente. Sozinho
 // lutando (ou em sala de chefe, GvG e viagem), a cada 120 ms: o golpe apressa o pedido (apressa). Com outro jogador por perto, a cada 90 ms; e lutando
 // junto (golpe de alguém nos últimos 3 s), a cada 60 ms, para o golpe do outro aparecer aqui quase na hora.

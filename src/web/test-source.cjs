@@ -32,6 +32,12 @@ for (const [andar, m] of mundo.entries()) {
     assert(!ids.has(z.vaga0 + n), 'Índice de vaga repetido ' + (z.vaga0 + n)); ids.add(z.vaga0 + n)
   }
 }
+// Mapa normal ou PvP vale só na chegada: o servidor (mapas-copias.sql → chegada_hunt) conhece a chegada de cada caçada de mundo.json, e nenhuma a mais.
+{
+  const sql = read('servidor/mapas-copias.sql'), no = [...sql.match(/function rp_pixel_private\.chegada_hunt[\s\S]+?\(values ([^;]+?)\) h\(x,y\)/)[1].matchAll(/\((\d+),(\d+)\)/g)].map(m => m[1] + ',' + m[2]).sort()
+  const mapa = [...mundo.entries()].filter(([a, m]) => a && zonas[m.key]).map(([a, m]) => zonas[m.key].chegada.map((v, i) => ((i ? a * 64 : 0) + v) * 32 + 16).join()).sort()
+  assert.deepEqual(no, mapa, 'chegada_hunt (mapas-copias.sql) não bate com as chegadas de lateral.js')
+}
 // A cidade: a chegada, a casa e as passagens têm de ser casas que o servidor aceita no andar 0 (world_command), ou o herói é puxado de volta.
 {
   const z = zonas.inicial, aceitas = new Set(['32,24', '32,11', '9,35', '56,22', '8,11', '56,11', '8,22'])

@@ -3529,5 +3529,14 @@
 "Libertar o":"解救",
 "Falar com a":"对话",
 "Quest em criação":"任务制作中",
-"Quando ele apertar o olho, saia da frente. Vou correr para a cidade!":"它眯起眼的时候，快躲开正面。我先跑回城里了！"
+"Quando ele apertar o olho, saia da frente. Vou correr para a cidade!":"它眯起眼的时候，快躲开正面。我先跑回城里了！",
+"Mapa normal":"普通地图",
+"Mapa PvP":"PvP地图",
+"Mapa PvP a partir do nível #.":"#级起可进入PvP地图。",
+"Na Casa de Caça você escolhe entre o mapa normal e o mapa PvP.":"在狩猎屋可选择普通地图或PvP地图。",
+"Quem não é da sua party é inimigo.":"不在你队伍里的都是敌人。",
+"O mesmo mapa, com todos os jogadores. Quem não é da sua party é inimigo. +#% de ouro, XP e drops ×#. Ecos até #% por minuto. Derrota sem perda de itens.":"同一张地图，所有玩家共用。不在你队伍里的都是敌人。金币+#%，经验和掉落×#。回响几率最高每分钟#%。战败不会丢失物品。",
+"Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados.":"这张地图只有你和你的队伍。即使关闭回响，精英仍可能出现。",
+"Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados. Mapa PvP a partir do nível #.":"这张地图只有你和你的队伍。即使关闭回响，精英仍可能出现。#级起可进入PvP地图。",
+"O mapa escolhido não foi confirmado. Tente de novo.":"所选地图未确认，请重试。"
 }
