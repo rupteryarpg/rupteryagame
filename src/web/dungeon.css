@@ -22,7 +22,7 @@ html body.rp-touch #rp-dg{top:276px;right:8px;font-size:18px}
 #rp-dg-janela header{display:grid;gap:4px;padding:14px 16px 12px;text-align:center;background:radial-gradient(circle at 50% 120%,#7a3fb588,transparent 70%),#1d1311;border-bottom:2px solid #6d4a2a}
 #rp-dg-janela header small{font-size:16px;letter-spacing:2px;text-transform:uppercase;color:#c79bff}
 #rp-dg-janela h2{margin:0;font:400 34px/1 Jacquard,Jersey,serif;color:#ffe2a1;text-shadow:0 3px #090a0e}
-#rp-dg-janela header span{color:#a9e6b4}#rp-dg-janela .dg-fraco{color:#ff9d8f}
+#rp-dg-janela header span{color:#a9e6b4}
 #rp-dg-janela ol{list-style:none;margin:0;padding:12px 16px;display:grid;gap:5px}
 #rp-dg-janela ol li{display:grid;grid-template-columns:14px auto 1fr;gap:0 9px;align-items:center;padding:4px 9px;border-left:3px solid var(--g);background:linear-gradient(90deg,color-mix(in srgb,var(--g) 20%,transparent),transparent 75%)}
 #rp-dg-janela ol i{width:10px;height:10px;transform:rotate(45deg);background:var(--g);box-shadow:0 0 7px var(--g)}

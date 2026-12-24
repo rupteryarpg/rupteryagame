@@ -14,7 +14,7 @@ const p={id:'glad',level:150,kills:0,gold:0}
 const ctx=vm.createContext({
  Frontier:{special:JSON.parse(read('mundo.json')).map((z,id)=>({...z,id}))},entries,rarities,role,p,sheet:{},book:new Map(),dev:false,classes:[{id:p.id,speed:100}],
  window:{addEventListener:noop},performance:{now:()=>clock},worldTime:3,matchMedia:()=>({matches:false}),
- Math:math,Armory:{entries,espolio:{},used:b=>b.length,full:(b,id,cap)=>b.length>=cap,stars:{localDust:n=>{dust+=n}}},s:{capacity:10000},bag:[],
+ Math:math,Armory:{entries,saque:JSON.parse(read('saque.json')),espolio:{},used:b=>b.length,full:(b,id,cap)=>b.length>=cap,stars:{localDust:n=>{dust+=n}}},s:{capacity:10000},bag:[],
  data:{items:entries,mobs:{test:{level:5}}},drawBag:noop,float:noop,log:noop,notify:noop,Brilho:{show:noop}
 })
 vm.runInContext(read('game.js').match(/function ganha\([\s\S]*?\n}\n/)[0]+read('eco-itens.js')+'\n'+read('estrelas.js')+'\n'+read('regras-hunt.js')+'\n'+read('elites.js')+'\n'+drop+

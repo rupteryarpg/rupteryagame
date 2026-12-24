@@ -11,7 +11,7 @@ const w={...data,Image:class{},compactEffects:{},window:{addEventListener(){}},s
  monsters:mobs,uid:0,p:hero,MOB_TYPES:{},clamp:(n,a,b)=>Math.min(b,Math.max(a,n)),
  Frontier:{huntAt:()=>area,sheltered:()=>false,nearGate:()=>false},portalAt:()=>false,walkable:()=>true,occupied:()=>false,
  center:(gx,gy)=>({gx,gy}),tileDistance:(a,b)=>Math.max(Math.abs(a.gx-b.gx),Math.abs(a.gy-b.gy)),
- log(){},notify(){},target:null,Armory:{entries:data.entries}}
+ log(){},notify(){},target:null,Armory:{entries:data.entries,saque:JSON.parse(read('saque.json'))}}
 const original=JSON.stringify(data.entries),count=data.entries.length
 vm.createContext(w)
 vm.runInContext(read('eco-itens.js'),w)
@@ -59,7 +59,8 @@ for(const [n,id] of ids.entries()){
  const m=mobs[0];assert.equal(m.id,id)
  assert(m.cfg.echo&&m.cfg.boss)
  m.dead=true;e.contact(m)
- assert.equal(m.echoLoot.length,6)
+ // As cinco peças do Eco e a parte dele. A de um espaço que saiu do jogo (brinco) não cai.
+ assert.equal(m.echoLoot.length,1+data.entries.filter(i=>i.slot&&i.source==='eco-'+id.slice(2)&&!w.Armory.saque.fora.includes(i.slot)).length)
  assert(m.echoLoot.every(i=>i.echo&&i.source==='eco-'+id.slice(2)))
  e.choose(false);assert.equal(mobs.length,0);e.choose(true)
 }
