@@ -822,6 +822,19 @@ for(const [id,base,name,nivel,espolio] of [
  MOB_TYPES.w_rat_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana da Ruptura',level:5,hp:118,xp:77,gold:14,dmg:16};definitions.w_rat_fenda={level:5,family:'Fera',def:9,mdef:5,kind:'pierce',resist:{fire:-15,blunt:-10,poison:30}};
  VARIANTES.w_rat_fenda='w_rat_gigante';ESPOLIO_DE.w_rat_fenda='w_rat_gigante'}
 // [/selo ratazana-da-ruptura]
+// Bichos da ruptura dos dinossauros (evento, rupturas.json): arte em sprites-dinos.js (arte/dinos/dinos.py), golpes do T-Rex em chefes-golpes.js.
+// O nível aqui é só o da ficha do catálogo: dentro do evento cada herói enfrenta todos no próprio nível (RPRuptura.noNivel).
+// Cada linha: id, nome, alcance, altura, dano, de quem vêm o som e o espólio, elementos, golpes.
+const DINOS={};
+for(const [id,name,range,height,kind,base,resist,skills] of [
+ ['d_raptor','Raptor do Vale',1,44,'slash','liz',{ice:-18,nature:10},[{name:'Bote',type:'slash'},{name:'Garra em foice',type:'slash'}]],
+ ['d_dilo','Dilofossauro',4,48,'poison','w_drake',{poison:40,ice:-18,blunt:-8},[{name:'Cuspe ácido',type:'poison'}]],
+ ['d_trik','Tricerátops',1,56,'blunt','w_golem',{pierce:14,slash:8,magic:-15,ice:-10},[{name:'Chifrada',type:'blunt'},{name:'Pisada',type:'blunt'}]],
+ ['d_rex','T-Rex Rubro',2,118,'pierce','w_dragon',{fire:20,ice:-20,blunt:-8},[{name:'Bote do Rubro',type:'bote'},{name:'Pisão',type:'pisao'},{name:'Rugido da caldeira',type:'rugido'},{name:'Investida',type:'investida'}]]
+]){
+ units[id]={...units.w_eye};register({id,key:'dino',name,level:30,range,height,kind,boss:id==='d_rex',skills},FRONTIERS[1]);
+ units[id].lift=0;MOB_TYPES[id].range=range;DINOS[id]=resist;VARIANTES[id]=base;ESPOLIO_DE[id]={liz:'liz',w_drake:'liz',w_golem:'lance'}[base]||'';
+}
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
@@ -1240,6 +1253,7 @@ function installCombat(){
   const t=window.rupteryaRPG.monsterTypes,v=t[id],b=t[base];if(!v||!b)throw Error('Elementos: variante sem ficha '+id)
   if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[ESPOLIO_DE[id]]||[]
  }
+ for(const [id,resist] of Object.entries(DINOS)){const t=window.rupteryaRPG.monsterTypes[id];t.resist=resist;t.ataque={[MOB_TYPES[id].kind]:100}}
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
   if(Frontier.sheltered(p))return;if(!m?.cfg?.front)return damage(m,n);
@@ -1727,7 +1741,9 @@ const RPBestiary=window.RPBestiary=(()=>{
  // Os seis chefes têm arte própria, de 3 a 4 vezes a altura do herói (arte/chefes.py). As variantes das hunts seguem com a do pacote.
 // @include sprites-chefes.js
 // @include sprites-quests.js
- for(const [id,u] of Object.entries({...chefesKit,...questsKit})){packs[id]=u;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+// @include sprites-dinos.js
+window.RPDinos={pet:dinosPet,ovo:dinosOvo};
+ for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit})){packs[id]=u;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
  RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch','monk'].includes(id)||base.enabled(id);
