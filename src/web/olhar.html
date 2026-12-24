@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><title>Conferência do login</title><style>body{margin:0;background:#222;color:#eee;font:14px monospace}iframe{border:0;display:block;background:#000}pre{white-space:pre-wrap;margin:8px}</style><iframe id="f"></iframe><pre id="o"></pre>
 <script>
 const f=document.getElementById('f'),o=document.getElementById('o'),diz=t=>{o.textContent+=t+'\n'},dorme=ms=>new Promise(r=>setTimeout(r,ms));
-const PONTOS={deitada:{raio:[393,352],dragao:[370,244],cajado:[218,265],mago:[163,280],anao:[72,340]},'em pé':{raio:[190,254],dragao:[176,171],cajado:[85,191],mago:[44,203],anao:[52,297]}};
+const PONTOS={deitada:{raio:[398,352],dragao:[370,244],cajado:[218,265],mago:[163,280],anao:[72,340]},'em pé':{raio:[195,254],dragao:[176,171],cajado:[90,191],mago:[49,203],anao:[52,297]}};
 const abre=()=>new Promise(r=>{f.onload=async()=>{for(let i=0;i<80;i++){const b=f.contentDocument?.querySelector('#gate-submit');if(b&&!b.disabled)break;await dorme(200)}r()};f.src='/#login'});
 const poe=async(w,h)=>{f.style.width=w+'px';f.style.height=h+'px';await dorme(250)};
 const ver=async(w,h)=>{const W=f.contentWindow,d=W.document,dialog=d.querySelector('#gate-access'),t=dialog.querySelector('.gate-title'),card=dialog.querySelector('.gate-card'),li=dialog.querySelector('.rp-linguas'),cena=dialog.querySelector('.gate-cena div'),raio=cena.querySelector('.raio');
