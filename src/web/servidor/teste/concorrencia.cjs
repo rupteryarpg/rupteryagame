@@ -22,25 +22,27 @@ const [,,JOG='24',SEG='10']=process.argv,P='rp_pixel_private.'
   const l=await b.sql(`select antes,depois from ${P}livro_razao where user_id=$1 order by id`,[u.id]);for(let i=2;i<l.length;i++)assert.equal(l[i].antes,l[i-1].depois,'livro fora de ordem')
  }
  console.log('Pedidos iguais simultâneos: compra, venda, poção e forja passam uma vez só')
- // 2. Muitos jogadores na mesma hunt, batendo nas mesmas criaturas, cada um com dois pedidos ao mesmo tempo.
- const campo=b.criaturas.filter(c=>c[3]>=64&&c[3]<112),us=[]
+ // 2. Muitos jogadores na mesma hunt, batendo nas mesmas criaturas, cada um com dois pedidos ao mesmo tempo e os lances da luta (luta-junta.sql).
+ const campo=b.criaturas.filter(c=>Math.floor(c[3]/64)===14),us=[]
  for(let i=0;i<+JOG;i++){const u=await novo(['arch','mage','glad','viking'][i%4],{level:140,bag:[]});const c=campo[i%6];u.x=c[2]*32+16;u.y=c[3]*32+16;await b.sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[u.id,u.x,u.y]);us.push(u)}
- const g0=Number((await b.sql(`select sum(generation) g from ${P}olimpo_spawns`))[0].g),tempos=[],fim=Date.now()+SEG*1000
+ const g0=Number((await b.sql(`select sum(generation) g from ${P}olimpo_spawns`))[0].g),tempos=[],fim=Date.now()+SEG*1000;let chegou=0
  await Promise.all(us.map(async u=>{
   let vistas=[]
   while(Date.now()<fim){
    const t0=performance.now(),proximas=vistas.filter(m=>!m[3]).slice(0,8)
-   const pacote={batch:++u.n,usos:[['a',0],['q',0],['r',0]],hits:proximas.map(m=>[m[0],m[1],3]),poses:proximas.map(m=>[m[0],u.x,u.y,null,false])}
+   const pacote={batch:++u.n,usos:[['a',0],['q',0],['r',0]],hits:proximas.map(m=>[m[0],m[1],3]),poses:proximas.map(m=>[m[0],u.x,u.y,null,false]),ouvi:u.ouvi||0,vp:100,
+    lances:proximas.slice(0,3).map((m,i)=>[u.n*10+i,20,'m',m[0],m[1],0,0,u.x>>5,u.y>>5,(u.x>>5)+1,u.y>>5,400,150,0,u.id])}
    const pedido=()=>u.sync(pacote).catch(e=>{erros.push(e.message);return null})
-   const r=await Promise.all([pedido(),Math.random()<.2?pedido():null,Math.random()<.1?u.jogo('pocao').catch(e=>erros.push(e.message)):null])
-   tempos.push(performance.now()-t0);if(r[0])vistas=r[0].mobs;await new Promise(ok=>setTimeout(ok,Math.max(0,200-(performance.now()-t0))))
+   const r=await Promise.all([pedido(),Math.random()<.2?pedido():null,Math.random()<.1?u.jogo('pocao').catch(e=>erros.push(e.message)):null,
+    u.jogo('luta',{ouvi:u.ouvi||0,vp:100,lances:[[u.n*10+9,5,'h','a',null,u.x,u.y,u.x+64,u.y,1,0]]}).catch(e=>erros.push(e.message))])
+   tempos.push(performance.now()-t0);if(r[0]){vistas=r[0].mobs;u.ouvi=r[0].agora;for(const x of r[0].luta||[])chegou+=x[2].length}await new Promise(ok=>setTimeout(ok,Math.max(0,200-(performance.now()-t0))))
   }
  }))
  await Promise.all(us.map(u=>u.sync()))
  const g1=Number((await b.sql(`select sum(generation) g from ${P}olimpo_spawns`))[0].g),abates=Number((await b.sql(`select sum((data->'characters'->active->>'kills')::int) k from ${P}world_accounts where user_id=any($1)`,[us.map(u=>u.id)]))[0].k)
  tempos.sort((a,b)=>a-b)
- console.log(JOG+' jogadores por '+SEG+' s: '+tempos.length+' ciclos, '+(g1-g0)+' mortes no mapa, '+abates+' abates pagos, resposta típica '+tempos[tempos.length>>1].toFixed(0)+' ms, pior 5% '+tempos[Math.floor(tempos.length*.95)].toFixed(0)+' ms')
+ console.log(JOG+' jogadores por '+SEG+' s: '+tempos.length+' ciclos, '+(g1-g0)+' mortes no mapa, '+abates+' abates pagos, resposta típica '+tempos[tempos.length>>1].toFixed(0)+' ms, pior 5% '+tempos[Math.floor(tempos.length*.95)].toFixed(0)+' ms, '+chegou+' lances repassados')
  console.log('Erros:',Object.entries(erros.reduce((o,e)=>(o[e]=(o[e]||0)+1,o),{})))
- assert.equal(abates,g1-g0,'cada morte paga uma vez');assert.equal(erros.filter(e=>!/rapido_demais/.test(e)).length,0)
+ assert.equal(abates,g1-g0,'cada morte paga uma vez');assert(chegou>0,'nenhum lance chegou');assert.equal(erros.filter(e=>!/rapido_demais/.test(e)).length,0)
  await b.fechar()
 })().catch(e=>{console.error(e);process.exit(1)})
