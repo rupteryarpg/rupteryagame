@@ -8,7 +8,7 @@
 //   h: tecla, monstro mirado, de onde saiu (x, y), lugar mirado (x, y), direção (dx, dy)
 //   m: monstro, geração, forma (0 golpe, 1 habilidade), sequência ou índice da habilidade, casa de origem, casa mirada, ms até sair, ms de voo, marcas, quem levou a mira,
 //      e, no golpe de chefe que mira mais de um, as outras casas miradas ("x,y;x,y")
-//   s: monstro, geração, estado (t atordoa, l prende, p provoca), ms
+//   s: monstro, geração, estado (t atordoa, l prende, p provoca, s sangra), ms
 //   d: passos dos meus monstros de teste (menu Dev), que o servidor não conhece: número, casa, até cinco por lance. Só para a party.
 // Número do monstro: o da vaga na caçada; -1 na sala de chefe; harpia que nasceu na sala, -10 menos o número dela (chefes-mecanicas.js); monstro de teste, 500000 + o dele (ou 700000 + o dele, na cópia do aliado).
 const RPLuta=window.RPLuta=(()=>{
@@ -160,6 +160,7 @@ function recebeEstado(v,idade,[i,ger,k,dur]){
  const m=acha(v,i);if(!m||m.dead||velho(m,i,ger))return;
  const resta=lim(dur/1000,0,6)-idade;if(!(resta>.04))return;const meu=!M().mirror(m);
  if(k==='t'){m.stun=Math.max(m.stun||0,worldTime+resta);m.bite=m.wind=null;m.pendingHit=0;if(meu){m.actionEnd=worldTime;m.route=[];m.nextPath=m.stun}}
+ else if(k==='s')window.RPArte?.viking?.sangra(m,resta);
  else if(k==='l')m.lentoAte=Math.max(m.lentoAte||0,worldTime+resta);
  else if(k==='p'&&v.corpo){
   m.taunter=v.corpo;m.tauntUntil=worldTime+resta;RPArte.alerta(m,0);

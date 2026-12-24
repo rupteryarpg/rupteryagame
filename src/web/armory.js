@@ -49,6 +49,7 @@ for(const item of entries)if(item.kit&&VIDA_PECA[item.slot]){const orig=item.ech
  if(!v)continue;item.stats={...item.stats,hp:(item.stats.hp||0)+v};if(item.values)item.values={...item.values,health:(item.values.health||0)+v}}
 // Afixos pela raridade (ver afixos.js). Vêm antes da troca de nível: os valores seguem o nível original da peça.
 // @include afixos.js
+// @include encantos.js
 RPAfixos.aplicar(entries);
 // Nível máximo 200: o nível pedido pelos itens vai até 75. Até o 20 nada muda; acima, 20 + (nível − 20) × 55 ÷ 150
 // (170 → 75, 100 → 49, Ecos 150 → 68). Vem depois da vida das peças: os atributos continuam os mesmos, só o nível pedido cai.

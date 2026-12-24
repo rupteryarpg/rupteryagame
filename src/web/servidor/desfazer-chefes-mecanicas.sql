@@ -1,4 +1,5 @@
 -- Desfaz chefes-mecanicas.sql: as salas voltam a ser só chefe contra jogadores. As colunas novas ficam (o código antigo não lê).
+-- Para voltar também o encantamento (desfazer-encantos.sql), rodar este antes: os dois mexem em jogo_command.
 -- O jogo novo funciona sem a migração: sem `mec` na resposta, ele não mostra mecânica nenhuma.
 do $desfazer$
 declare src text; ini int; fim int; par text[];

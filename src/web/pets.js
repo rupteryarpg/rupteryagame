@@ -22,7 +22,7 @@ const RPPets=window.RPPets=(()=>{
  // Efeitos que entram na ficha local (dano, crítico, mana, movimento). O servidor soma os mesmos em pet_ficha.
  function aplicar(s,base){
   const e=ef();if(!e||!s.star)return;
-  if(e.crit)s.crit=min(100,s.crit+e.crit);if(e.dano)s.star.power*=1+e.dano/100;if(e.mana)s.star.mana=(s.star.mana||0)+e.mana;if(e.verdadeiro)s.verdadeiro=e.verdadeiro;
+  if(e.crit)s.crit=min(100,s.crit+e.crit);if(e.dano)s.star.power*=1+e.dano/100;if(e.mana)s.star.mana=(s.star.mana||0)+e.mana;if(e.verdadeiro)s.verdadeiroPet=e.verdadeiro;
   if(e.move){s.move=min(30,s.move+e.move);s.speed=base.speed*(1+s.move/100)}
  }
  function novo(id,o){for(const an in petsKit[id].anims)folha(id,an);return {id,o,x:o.x-24,y:o.y,alt:34,vx:0,vy:0,f:0,t:0,flip:!!o.flip,anim:null,quieto:0,lado:o.flip?1:-1}}

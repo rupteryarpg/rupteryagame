@@ -2,7 +2,7 @@
 // mexe nos afixos e a Alquimista guarda a Poeira Estelar. As regras são do servidor (servidor/oficios.sql): aqui só se mostra
 // a peça, o custo e a chance, se pede a ação e se toca o efeito (brilho na tela, faíscas e som) com o que o servidor respondeu.
 // As linhas de cada peça ficam em p.joias[marca]: a (afixos da peça), sel (seladas), r (reencantes), el (elemento infundido),
-// e (Energia do Ferreiro) e s/p (encaixes e jóias).
+// e (Energia do Ferreiro), s/p (encaixes e jóias) e en/pe (o encantamento e o que espera a escolha: ver encantos.js).
 const RPOficios=window.RPOficios=(()=>{
  const MATERIAL=g=>g>=8?'nucleo-de-ruptura':g>=5?'aco-estelar':null;
  const NOME_EL={fire:'Fogo',ice:'Gelo',holy:'Sagrado',dark:'Sombrio',poison:'Veneno',magic:'Mágico',nature:'Natureza'};
@@ -20,20 +20,15 @@ const RPOficios=window.RPOficios=(()=>{
   if(j.a&&i.afixos&&!i.echo){const f=i.afixosFracao||1,neg={};
    for(const [k,v] of Object.entries(i.afixos))neg[k]=typeof v==='number'?-v:Object.fromEntries(Object.entries(v).map(([e,n])=>[e,-n]));
    st=RPAfixos.somar(RPAfixos.somar(st,neg,f),j.a,f)}
-  if(j.en?.k)st=RPAfixos.somar(st,enLinha(j.en),1);
   if(j.el&&i.slot==='weapon'){
    const soma=o=>Object.values(o||{}).reduce((a,b)=>a+b,0),el=Math.max(10,soma(st.elements)),bo=soma(st.bonus);
    st={...st,elements:{[j.el]:el},...(bo>0?{bonus:{[j.el]:bo}}:{})}
   }
+  // O encantamento entra por último: o adicional dele não muda de tipo numa arma infundida.
+  if(j.en)st=RPEncantos.somar(st,j.en);
   return {...i,stats:st,afixos:j.a||i.afixos,infusao:j.el||null,encanto:j.en||null}
  }
- // Encantadora (servidor/bigorna.sql, cat_config 'encantamento'): a mesma tabela, para a tela mostrar chances e o que pode sair.
- const ENCANTO_CFG={chances:[55,28,12,4,1],mult:[1,1.25,1.5,2,2.6],selos:{'selo-comum':1,'selo-incomum':2,'selo-raro':3,'selo-arcano':4,'selo-lendario':5},ouro:100,ouroNivel:30};
- const SELOS=Object.keys(ENCANTO_CFG.selos);
- const chancesCom=selo=>{const g=ENCANTO_CFG.selos[selo]||0;return ENCANTO_CFG.chances.map((c,n)=>n?c+g:c-4*g)};
- const enLinha=en=>['bonus','resist'].includes(en.k)?{[en.k]:{[en.e]:en.v}}:{[en.k]:en.v};
- const enIcone=en=>['bonus','resist'].includes(en.k)?en.e:en.k;
- const enTexto=en=>{const e=window.RPCombate&&en.e?' '+RPCombate.nome(en.e).toLowerCase():'';return RPAfixos.NOMES[en.k]+e+' +'+en.v+(['crit','haste','move','fisico','roubo','resist'].includes(en.k)?'%':'')};
+ const SELOS=Object.keys(RPEncantos.C.selos);
 
  // ─── efeito na tela: brilho, faíscas de pixel e o número do Poder ───
  let camada,solta=null;
@@ -47,6 +42,7 @@ const RPOficios=window.RPOficios=(()=>{
   const caixa=el('div','of-caixa');
   caixa.append(el('small','of-tipo',{forja:'Forja',joia:'Jóia encaixada',encanto:'Encantamento',falha:'A forja falhou'}[tipo]||''),el('strong','of-titulo',o.titulo||''));
   if(o.linha)caixa.append(el('span','of-linha',o.linha));
+  for(const [t,c] of o.linhas||[]){const l=el('span','of-linha',t);l.style.color=c;caixa.append(l)}
   const pw=el('div','of-poder');caixa.append(pw);
   camada.append(tela,caixa);document.body.append(camada);
   // Com a janela da forja aberta (dialog), só a camada de cima do navegador aparece na frente dela.
@@ -55,7 +51,7 @@ const RPOficios=window.RPOficios=(()=>{
   const antes=o.antes;
   setTimeout(()=>{const d=meuPoder();if(antes>0&&d>0&&!falhou){pw.append('Poder ',numeroPoder(antes),' → ',numeroPoder(d));if(d>antes)pw.append(el('b','of-ganho',' +'+fmt(d-antes)))}},450);
   faiscas(tela,cor,falhou);
-  const fim=setTimeout(()=>{camada?.classList.add('of-sai');setTimeout(()=>camada?.remove(),600)},falhou?2200:3200);
+  const fim=setTimeout(()=>{camada?.classList.add('of-sai');setTimeout(()=>camada?.remove(),600)},falhou?2200:o.linhas?.length>1?4200:3200);
   // Um toque fecha antes da hora, sem apertar o botão que está embaixo. O aviso anterior, se houver, já soltou os toques dele.
   const minha=camada,fecha=e=>{e.preventDefault();e.stopImmediatePropagation();clearTimeout(fim);minha.remove();if(e.type==='click')solta()};
   solta=()=>{for(const t of ['pointerdown','click'])removeEventListener(t,fecha,true);clearTimeout(prazo);solta=null};
@@ -106,8 +102,7 @@ const RPOficios=window.RPOficios=(()=>{
  const AW=256,AH=124,pc=(x,y,w,h)=>'left:'+x/AW*100+'%;top:'+y/AH*100+'%;width:'+w/AW*100+'%;height:'+h/AH*100+'%';
  const BANCA={
   forja:{peca:[113,38,30,30],mats:[[28,92],[64,92],[164,92],[200,92]],fx:[128,62],titulo:'Bigorna'},
-  poeira:{peca:[113,63,30,30],vidro:[160,68,22,26],fx:[128,84],titulo:'Mesa da Alquimista'},
-  encanto:{peca:[113,44,30,30],selo:[70,80,22,22],fx:[128,60],titulo:'Encantadora'}
+  poeira:{peca:[113,63,30,30],vidro:[160,68,22,26],fx:[128,84],titulo:'Mesa da Alquimista'}
  };
  // Imbuimentos: ícone da ficha (atributos.webp) e o número do bônus. As regras ficam no servidor (cat_config 'imbuimento').
  const IMB={power:['atk','+5%','Dano'],critical:['crit','+3%','Crítico'],leech:['roubo','3%','Vampirismo'],physical:['physical','−6%','Físico'],
@@ -119,7 +114,7 @@ const RPOficios=window.RPOficios=(()=>{
   const s=raw();if(!s)return [];const out=[];
   for(const k of positions){const i=book.get(s.equipment?.[k]);if(i?.slot&&i.slot!=='bag'&&!i.joia)out.push({i,onde:{slot:k},corpo:true})}
   (s.bag||[]).forEach((id,n)=>{const i=book.get(id);if(i?.slot&&i.slot!=='bag'&&!i.joia&&!i.pieces)out.push({i,onde:{posicao:n},corpo:false})});
-  return tipo==='forja'?out.filter(x=>x.i.forge||x.i.tier===FORJA.graus):tipo==='encanto'?out.filter(x=>POOL_EN(x.i.slot)&&!x.i.echo):out
+  return tipo==='forja'?out.filter(x=>x.i.forge||x.i.tier===FORJA.graus):tipo==='encanto'?out.filter(x=>RPEncantos.pode(x.i)):out
  }
  const chave=x=>x.i.starTag||JSON.stringify(x.onde);
  // A peça escolhida, achada de novo a cada desenho: a posição na mochila muda quando os materiais saem.
@@ -134,7 +129,7 @@ const RPOficios=window.RPOficios=(()=>{
   const st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');
   d.append(cab,palco,el('div','of-info'),el('div','of-escolhas'),el('div','of-acoes'),el('div','of-bandeja'),st);
   if(!d.open)d.showModal();
-  window.RPFolhas?.pede(tipo==='forja'?['aco-golpe','bt-ouro','brilho','po']:['ca-arcano','brilho-arcano','bt-arcano']);
+  window.RPFolhas?.pede(tipo==='forja'?['aco-golpe','bt-ouro','brilho','po']:['brilho-arcano','bt-arcano']);
   return d
  }
  // Encaixe: um botão sobre o palco. Recebe a peça arrastada ou, no toque, a peça marcada na bandeja.
@@ -171,13 +166,10 @@ const RPOficios=window.RPOficios=(()=>{
    }
    caixa.append(g)
   }
-  if(tipo==='encanto'){const tem=SELOS.filter(id=>conta(id));if(tem.length){const g=el('div','of-grupo');g.append(el('span','of-rot',''));g.firstChild.append(icAtrib('estrela'),'Selos');
-   for(const id of tem){const b=el('button','of-peca of-peca-selo');b.type='button';b.append(frame(book.get(id)),el('b','of-qtd',String(conta(id))));b.title=nomeItem(id);
-    b.setAttribute('aria-pressed',String(banca.selo===id||banca.marcadoSelo===id));b.onclick=()=>{banca.selo=id;banca.marcadoSelo=null;desenha('encanto')};g.append(b)}
-   caixa.append(g)}}
   if(!caixa.children.length)caixa.append(el('small','of-nada',tipo==='forja'?'Nenhuma peça para forjar.':'Nenhuma peça.'))
  }
  function desenha(tipo){
+  if(tipo==='encanto')return altar();
   const d=document.getElementById('kt-encanto');if(!d?.open||!d.classList.contains('of-'+tipo))return;
   const palco=d.querySelector('.of-palco');for(const n of [...palco.children])if(!n.classList.contains('of-fx'))n.remove();
   d.querySelector('.of-bolsa').lastChild.textContent=fmt(p.gold||0);
@@ -186,7 +178,7 @@ const RPOficios=window.RPOficios=(()=>{
   const e=encaixe(palco,B.peca,x?frame(x.i):null,x?x.i.name:'Encaixe da peça: arraste uma peça para cá',ao);
   if(marcada)e.classList.add('of-espera');
   bandeja(d,tipo,x);
-  (tipo==='forja'?bigorna:tipo==='encanto'?encantadora:mesa)(d,palco,x)
+  (tipo==='forja'?bigorna:mesa)(d,palco,x)
  }
  // Materiais em volta da bigorna: desenho, "tenho/preciso", aceso quando tem.
  function material(palco,pos,i,tem,precisa){
@@ -230,14 +222,14 @@ const RPOficios=window.RPOficios=(()=>{
   acoes.append(custo,b)
  }
  // ─── efeitos do palco: biblioteca pixelfx (RPOlympFX), no mesmo pixel do palco ───
- function toca(tela,lista,fim){
+ function toca(tela,lista,fim,LW=AW,LH=AH){
   const c=tela.getContext('2d'),F=window.RPOlympFX,t0=performance.now();c.imageSmoothingEnabled=false;
   const dur=Math.max(...lista.map(([n,,,de=0])=>de+((F?.efeitos[n]?.q?.at(-1)||30)*20)));
   (function passo(){
-   const t=performance.now()-t0;c.clearRect(0,0,AW,AH);
+   const t=performance.now()-t0;c.clearRect(0,0,LW,LH);
    for(const [n,x,y,de=0,o={}] of lista){const a=F?.efeitos[n];if(!a||t<de)continue;const k=Math.floor((t-de)/20);if(k>=a.q.at(-1))continue;
     let q=0;while(a.q[q+1]<=k)q++;F.sprite(c,n,k,x,y,o)}
-   if(t<dur&&tela.isConnected)requestAnimationFrame(passo);else{c.clearRect(0,0,AW,AH);fim?.()}
+   if(t<dur&&tela.isConnected)requestAnimationFrame(passo);else{c.clearRect(0,0,LW,LH);fim?.()}
   })()
  }
  function martelada(d,deu,fim){
@@ -262,72 +254,7 @@ const RPOficios=window.RPOficios=(()=>{
   })();
   setTimeout(fim,1050)
  }
- // ─── Encantadora: um encantamento por peça, com raridade; selo melhor, mais chance de raridade alta ───
- const POOL_EN=s=>RPAfixos.POOL[s==='ring2'?'ring':s];
- const corRar=n=>rarities[n]?.color||'#c2c7d1',nomeRar=n=>rarities[n]?.name||'';
- function chipEn(en,rot){
-  const c=el('span','of-en');c.style.setProperty('--c',corRar(en.r));if(rot)c.append(el('small','of-en-rot',rot));
-  c.append(icAtrib(enIcone(en)),el('b','',enTexto(en)),el('small','',nomeRar(en.r)));return c
- }
- function chances(selo){
-  const l=el('div','of-chances');l.title='Chance de cada raridade'+(selo?' com '+nomeItem(selo):'');
-  chancesCom(selo).forEach((c,n)=>{const b=el('span','of-rar');b.style.setProperty('--c',corRar(n));b.style.setProperty('--h',Math.max(3,Math.round(c*.6))+'px');b.append(el('i'),el('b','',c+'%'),el('small','',nomeRar(n)));l.append(b)});
-  return l
- }
- // A roleta gira os bônus possíveis no encaixe e para no que saiu.
- function roleta(d,i,en,fim){
-  const caixa=el('div','of-roleta'),B=BANCA.encanto;caixa.style.cssText=pc(...B.peca);d.querySelector('.of-palco').append(caixa);
-  const pool=POOL_EN(i.slot),t0=performance.now(),dur=lentas()?0:1300;let k=0;
-  window.RPSom?.oficio?.('encanto',.7);
-  (function gira(){const t=performance.now()-t0;const ic=q=>q==='bonus'?'fire':q==='resist'?'physical':q;caixa.replaceChildren(icAtrib(t>=dur?enIcone(en):ic(pool[k++%pool.length]),'g'));
-   if(t<dur&&caixa.isConnected)setTimeout(gira,60+t/18);else{caixa.style.setProperty('--c',corRar(en.r));caixa.classList.add('of-parou');toca(d.querySelector('.of-fx'),[['brilho-arcano',B.fx[0],B.fx[1]+8]],null);setTimeout(()=>{caixa.remove();fim()},lentas()?0:650)}})()
- }
- function encantadora(d,palco,x){
-  const info=d.querySelector('.of-info'),esc=d.querySelector('.of-escolhas'),acoes=d.querySelector('.of-acoes'),st=d.querySelector('.of-st');
-  info.replaceChildren();esc.replaceChildren();acoes.replaceChildren();st.textContent='';
-  const B=BANCA.encanto;if(banca.selo&&!conta(banca.selo))banca.selo=null;const selo=banca.selo;
-  const s=el('button','of-encaixe of-selo'+(selo?'':' of-vazio'));s.type='button';s.style.cssText=pc(...B.selo);
-  s.setAttribute('aria-label',selo?nomeItem(selo)+': toque para tirar':'Encaixe do selo (opcional)');s.title=selo?nomeItem(selo)+' · '+conta(selo):'Selo (opcional): sobe a chance das raridades altas';
-  if(selo){s.append(icon(book.get(selo)),el('b','of-qtd',String(conta(selo))))}
-  s.onclick=()=>{if(banca.marcadoSelo){banca.selo=banca.marcadoSelo;banca.marcadoSelo=null}else banca.selo=null;desenha('encanto')};palco.append(s);
-  const i=x?.i;
-  if(!i){info.append(el('div','of-vazia','Ponha uma peça no altar'),chances(selo));const b=button('Encantar',()=>{},'of-acao');b.disabled=true;acoes.append(b);return}
-  const j=da(i)||{};
-  if(j.pe)return escolhaEn(d,x,j);
-  info.append(j.en?chipEn(j.en,'Atual'):el('span','of-sem','Sem encantamento'),chances(selo));
-  // o que pode sair: cada bônus da peça, do valor Comum ao Lendário
-  const L=Math.max(1,i.level||1),M=ENCANTO_CFG.mult,el0=Object.keys(i.stats?.bonus||{})[0]||'fire';
-  esc.append(el('small','of-pode','Pode sair'));
-  for(const k of POOL_EN(i.slot)||[]){const v=RPAfixos.valor(k,L),c=el('span','of-pool'),un=['crit','haste','move','fisico','roubo','resist'].includes(k)?'%':'';
-   c.title=RPAfixos.NOMES[k]+(k==='bonus'?' do elemento da arma':k==='resist'?' a um elemento':'');
-   c.append(icAtrib(k==='bonus'?el0:k==='resist'?'physical':k),el('b','',Math.max(1,Math.round(v*M[0]))+'–'+Math.round(v*M[4])+un));esc.append(c)}
-  const ouro=ENCANTO_CFG.ouro+ENCANTO_CFG.ouroNivel*(i.level||1),custo=el('span','of-custo');
-  const co=el('span',p.gold>=ouro?'':'of-falta');co.append(icAtrib('ouro'),fmt(ouro));custo.append(co);
-  if(selo){const cs=el('span');cs.append(icon(book.get(selo)),'1');cs.querySelector('.kt-icon').classList.add('of-mini');custo.append(cs)}
-  const falta=!POOL_EN(i.slot)||i.echo?problem('nao_encanta'):bloqueio(ouro);
-  const b=button('Encantar',async()=>{
-   const res=await pedir('encantar_rolar',{...x.onde,item:i.starBase||i.id,...(selo?{selo}:{})},b,st);if(!res)return;
-   const dt=res.a.detalhe||{};if(dt.marca)banca={...banca,chave:dt.marca};
-   roleta(d,i,dt.novo,()=>{
-    if(!dt.pendente)efeito('encanto',{titulo:enTexto(dt.novo),linha:nomeRar(dt.novo.r)+' · '+i.name,cor:corRar(dt.novo.r),antes:x.corpo?res.antes:0});
-    desenha('encanto')
-   })
-  },'of-acao');
-  b.disabled=!!falta;if(falta){b.title=falta;st.textContent=falta}
-  acoes.append(custo,b);
-  if(i.slot==='weapon'&&x.corpo){const inf=button('Elemento',()=>infusao(),'of-eco');inf.title='Infusão: troca o elemento da arma';acoes.append(inf)}
- }
- // Peça com encantamento novo esperando: o jogador escolhe. O antigo some se ficar com o novo.
- function escolhaEn(d,x,j){
-  const info=d.querySelector('.of-info'),acoes=d.querySelector('.of-acoes'),st=d.querySelector('.of-st'),i=x.i;
-  // Sem botão dourado aqui: nenhum dos dois é o certo de antemão. A seta diz se o novo é de raridade maior ou menor.
-  const novo=chipEn(j.pe,'Novo'),d0=j.pe.r-j.en.r;if(d0)novo.append(el('i','of-sinal '+(d0>0?'of-sobe':'of-desce'),d0>0?'▲':'▼'));
-  const lado=el('div','of-duelo');lado.append(chipEn(j.en,'Atual'),novo);info.append(lado);
-  st.textContent='Ficar com o novo apaga o atual.';
-  const quer=novo=>async()=>{const res=await pedir('encantar_escolher',{...x.onde,item:i.starBase||i.id,novo},novo?bn:bv,st);if(!res)return;
-   if(novo)efeito('encanto',{titulo:enTexto(j.pe),linha:nomeRar(j.pe.r)+' · '+i.name,cor:corRar(j.pe.r),antes:x.corpo?res.antes:0});desenha('encanto')};
-  const bv=button('Manter o atual',quer(false),'of-duas'),bn=button('Ficar com o novo',quer(true),'of-duas');acoes.append(bv,bn)
- }
+// @include encantadora.js
  // ─── mesa da Alquimista: imbuimento ───
  function mesa(d,palco,x){
   const info=d.querySelector('.of-info'),esc=d.querySelector('.of-escolhas'),acoes=d.querySelector('.of-acoes'),st=d.querySelector('.of-st');
@@ -365,7 +292,7 @@ const RPOficios=window.RPOficios=(()=>{
   if(!p||!gameReady?.())return;
   banca={tipo,chave:banca?.tipo===tipo?banca.chave:null,marcada:null,escolha:null,selo:banca?.tipo===tipo?banca.selo:null};
   if(o?.slot||o?.posicao!==undefined){const x=pecas(tipo).find(y=>JSON.stringify(y.onde)===JSON.stringify(o.slot?{slot:o.slot}:{posicao:o.posicao}));if(x)banca.chave=chave(x)}
-  janelaBanca(tipo);desenha(tipo);window.RPSom?.oficio?.(tipo==='forja'?'forja':'encanto',.4);
+  tipo==='encanto'?janelaAltar():janelaBanca(tipo);desenha(tipo);window.RPSom?.oficio?.(tipo==='forja'?'forja':'encanto',.4);
   if(tipo==='poeira'&&online())RPWorld.doing('estrelas').then(()=>desenha('poeira')).catch(()=>{})
  }
 

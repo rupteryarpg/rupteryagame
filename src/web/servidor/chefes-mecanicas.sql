@@ -248,8 +248,8 @@ begin
           where jsonb_typeof(p.value)='array' and (coalesce(br.mec->'mobs','[]')||case when br.mec->>'k'='ovos' then br.mec->'o' else '[]' end) @> jsonb_build_array(jsonb_build_object('i',p.value->0)) limit 9 loop
           select r.st,r.aceito into st,aceito from rp_pixel_private.gastar(st,'sala:'||(g->>0),(g->>1)::numeric) r;
           if aceito>0 then
-            total:=aceito*rp_pixel_private.forca(f,m);
-            if random()*100<(f->>'crit')::numeric then criticos:=criticos||jsonb_build_array(jsonb_build_array('sala:'||(g->>0),round(total*.5)));total:=total*1.5; end if;
+            total:=aceito*rp_pixel_private.forca(f,m)*(1+coalesce((f->>'elite')::numeric,0)/100);
+            if random()*100<(f->>'crit')::numeric then criticos:=criticos||jsonb_build_array(jsonb_build_array('sala:'||(g->>0),round(total*(.5+coalesce((f->>'critdano')::numeric,0)/100))));total:=total*(1.5+coalesce((f->>'critdano')::numeric,0)/100); end if;
             unidade:=unidade||jsonb_build_object(g->>0,greatest(1,round(total)));
           end if;
         end loop;
