@@ -187,10 +187,11 @@ def taverneiro(P):
         if 28<=k[0]<=33 and 43<=k[1]<52 and c in'tLT':T.d[k]='c' if c=='L' else 'b'
     mapa(T,['.m....m..','.mT..Tm..','mTTTTTTm.','mTtTTTTmM','mTtTTTTmmM','mTTTTTTmmM','mTTTTTmmmM','BBBYYBBBBB','MTTTTTTmmM','MTtTTTTmmM','MTtTmmTmmM','MTTTmBTmmM','MTTTTTTmmM','MTTTTTmmmM','MmTTTmmmM.','MmmmmmmmM.','BMMMMMMMB.'],34+dx,32+dy)
     mapa(T,['.CuCC.','CuCCuC','lCCuCC','.luCCu','..lCuC','..luC.','...l..'],31+dx,26+dy)
-    # cabeça careca: testa, orelha e a costeleta ruiva
-    x,y=38+cx,19+cy
-    mapa(T,['....LLL....','..tLLLCLL..','.TtLLLCLLL.','.TtLLLCLLLt','.TTtLLLLLLt','.rTtLLLLLLt','.rTtsssLss.','rrtT.......','orTt.......','oorT.......'],x,y)
-    mapa(T,['LWuLWu','LuULuU'] if not P.pisca else ['LTTLTT','LsssLs'],x+4,y+7);T.p(x+4,y+7,'t');T.p(x+4,y+8,'t');mapa(T,['tLLLLL'],x+4,y+9)
+    # cabeça careca: testa, orelha e a costeleta ruiva; o olho é o do Viking, no mesmo lugar e no mesmo molde (vulto.olhos)
+    from vulto import olhos
+    x,y=38+cx,21+cy
+    mapa(T,['...tLLLt..','..tLLCCLLt.','.TtLLLCLLLt','.TtLLLLLLLt','.rTtLLLLLLt','.rTtLLLLLLt','rrtTLLLLLt.','orTtLLLLLt.','oorTt......'],x-1,y)
+    olhos(T,41+cx,27+cy,P,'u','U','T','s')
     # caneca na mão da frente
     mapa(T,['.CWC..','CWWCCl','aYYAYcg','gYAAYb.g','aYYAYb.g','gAYAAcg.','.nnnn..'],46+mx,37+my);mapa(T,['KTtt','KtLt','KTtt','KmTT'],43+mx,40+my)
     return T

@@ -108,7 +108,7 @@ Vale para todo personagem, monstro e morador, e **só se julga no jogo, em sequ�
 
 ## Redesenho: o que é da pessoa fica
 Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono viu na hora: "o pirata perdeu a perna de pau" e "o espaço de uma perna para outra no pirata tá bem longe". Ninguém tinha comparado a versão nova com a antiga, nem medido as pernas.
-1. `python3 src/web/ferramentas/corpo.py prova`: tem de reprovar o pirata daquela versão nas pernas e na perna de pau (`docs/referencias/reprovados/corpo/`). Se deixar passar, a régua quebrou: pare e avise.
+1. `python3 src/web/ferramentas/corpo.py prova`: tem de reprovar o pirata daquela versão nas pernas e na perna de pau (`docs/referencias/reprovados/corpo/`), e o olho do taverneiro (`reprovados/olho/`). Se deixar passar, a régua quebrou: pare e avise.
 2. `python3 src/web/ferramentas/corpo.py`: distância entre as pernas contra a dos heróis e a marca de cada morador em todos os quadros.
 
 | Item | Como conferir |
@@ -118,6 +118,7 @@ Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono 
 | Gente tem corpo de herói: cabeça, cintura, quadril e passada tirados do Cavaleiro, Viking, Monge, Clériga ou Arqueiro (`arte/gente/heroi.py`), com roupa, cabeça e objeto próprios | lado a lado, no jogo |
 | Não é o herói pintado de outra cor: outra cabeça, outra roupa e outro objeto, e nenhum resto da arma, do escudo ou da pele dele | lado a lado; pergunte quem é a pessoa |
 | O que a mão segura está dentro da mão: dedos por cima do cabo, do primeiro ao último quadro | ampliado 4 vezes |
+| Olho no molde do olho dos heróis (`vulto.olhos`): duas linhas, um branco só, a íris de perto encostada nele, dois pontos de pele e a íris de longe, sem branco; na altura em que o herói do corpo tem o dele | `corpo.py`, sem `OLHO FORA DO MOLDE`; rosto ampliado 10 vezes ao lado do herói, em todos os quadros. O dono recusou o do taverneiro em 24/12/2026: "só olho desse aqui que ficou um pouco estranho" |
 | Material lê como o que é: madeira não pode ter o tom da pele que está ao lado | em 1 vez |
 
 ## Personagem, monstro e morador

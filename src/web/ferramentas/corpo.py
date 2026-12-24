@@ -11,7 +11,8 @@ nos lados do casaco, com um buraco de 8 px já no alto.
   fora    de ponta a ponta dos pés, em % da altura
 Cada morador é comparado com o herói de quem tem a postura (POSTURA): quem fica de pé reto, com o Cavaleiro e o Arqueiro; só os de base aberta, com o Viking e o Monge.
 Marcas: o que é de cada um (docs/marcas-dos-moradores.json) tem de estar em todos os quadros: a cor certa, no lugar certo, com pelo menos tantos pixels. `perna_fina`: um dos
-pés tem no máximo 3 px de largura, a perna de pau. Quem redesenha um morador não pode perder a marca dele."""
+pés tem no máximo 3 px de largura, a perna de pau. Quem redesenha um morador não pode perder a marca dele.
+Olho: o de cada morador segue o molde do olho dos heróis, em todos os quadros (função olho). O taverneiro recusado em 24/12/2026 tinha dois brancos e as íris em xadrez."""
 import sys,os,re,json,base64,io
 import numpy as np
 from PIL import Image
@@ -45,6 +46,26 @@ def marcas(f):
                 if finos:pior=int(all(finos) if modo!='anda' else sum(finos)>=len(finos)/2);print(f'{n} {modo}: perna fina em {sum(finos)} de {len(finos)} quadros') if '-v' in sys.argv else None      # andando, com o toco no ar não dá para medir
                 if pior<m.get('min',1):falta.append((n,modo,nome,pior,m.get('min',1)))
     return falta
+OLHOS=('taverneiro','marujo','samurai','mercador','crianca','varredor','tratadora','feirante','bardo')
+def olho(f,G=None):
+    """Molde do olho dos heróis (Viking, Cavaleiro, Clériga, Arqueiro, Monge), virado para a direita, em duas linhas: um branco só, a íris de perto encostada
+    nele, dois pontos de pele e a íris de longe, sem branco: `W i . . i`. Todo quadro tem um, no mesmo lugar do rosto; só a piscada (até 2 quadros seguidos) some."""
+    G=G or le_gente(f);ruim=[]
+    for n in OLHOS:
+        for modo,k in G[n].items():
+            im=np.asarray(Image.open(io.BytesIO(base64.b64decode(k['src'].split(',')[1]))).convert('RGBA')).astype(int);w=k['w'];tem={}
+            for i in sorted(set(k['q'])):
+                q=im[:,i*w:i*w+w];topo=np.flatnonzero((q[...,3]>99)[:,max(0,-k['dx']-8):-k['dx']+12].any(1))[0];L=[]
+                br=(q[...,:3].min(-1)>225)&(q[...,3]>99);d=lambda a,b:abs(a[:3]-b[:3]).max()
+                for y in range(topo+3,min(topo+24,q.shape[0])):
+                    for x in range(max(1,-k['dx']-8),min(-k['dx']+12,w-4)):
+                        if br[y,x] and not br[y,x+1:x+5].any() and d(q[y,x+1],q[y,x+4])<3 and d(q[y,x+1],q[y,x+2])>25 and d(q[y,x+1],q[y,x+3])>25 and q[y-1,x+1,:3].sum()<=q[y,x+1,:3].sum() and d(q[y-1,x+1],q[y-1,x+4])<3 and q[y,x+1:x+4,3].min()>99:L.append((x,y))
+                tem[i]=len(L)
+            sem=[i for i in k['q'] if not tem[i]];seg=m=0
+            for i in list(k['q'])*2:
+                m=0 if tem[i] else m+1;seg=max(seg,m)
+            if seg>3 or len(sem)==len(k['q']):ruim.append((n,modo,len(sem),len(k['q'])))
+    return ruim
 def vao(a,cx,alt=ALT,lim=(-13,13)):
     """a: máscara do quadro com o pé na última linha; cx: meio do corpo"""
     H,W=a.shape;c=max(0,cx+lim[0]);d=min(W,cx+lim[1]);L=[]
@@ -86,6 +107,9 @@ if __name__=='__main__':
         f=F['anda' if modo=='anda' else 'parado' if n in LARGOS else 'reto'];x=[c for c in('alto','pe','fora') if m[c]>f[c][1]+(6 if c=='alto' else 3)];mal+=bool(x);ruim_pirata|=bool(x) and n=='marujo';print(f"{n:11}{modo:8}",m,'REPROVA '+','.join(x) if x else 'ok')
     fonte=REPROVADO if prova else A[0] if A else os.path.join(WEB,'sprites-gente.js');sem=marcas(fonte)
     for n,modo,nome,tem,quer in sem:print(f'{n:11}{modo:8} SEM A MARCA: {nome} ({tem} de {quer})')
+    olhos=olho(os.path.join(WEB,'..','..','docs','referencias','reprovados','olho','sprites-gente.js') if prova else fonte)
+    for n,modo,q,t in olhos:print(f'{n:11}{modo:8} OLHO FORA DO MOLDE ({q} de {t} quadros)')
+    print(len(OLHOS)-len({n for n,*_ in olhos}),'de',len(OLHOS),'olhos no molde dos heróis')
     print(len(R)-mal,'de',len(R),'pernas na faixa dos heróis;',len(sem),'marcas faltando')
-    if prova:sys.exit(0 if ruim_pirata and any(n=='marujo' and nome=='perna de pau' for n,_,nome,_,_ in sem) else 'a régua deixou passar o pirata recusado')
-    sys.exit(bool(mal or sem))
+    if prova:sys.exit(0 if [n for n,*_ in olhos]==['taverneiro'] and ruim_pirata and any(n=='marujo' and nome=='perna de pau' for n,_,nome,_,_ in sem) else 'a régua deixou passar o pirata ou o olho recusado')
+    sys.exit(bool(mal or sem or olhos))
