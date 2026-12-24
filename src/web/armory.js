@@ -1013,7 +1013,7 @@ function drawPaper(s){
  }
  const ator=el('div','rw-actor'),heroi=anterior||el('canvas','rw-avatar'),placa=button('Poder ',abrirAtributos,'kt-cell');
  heroi.id='kt-avatar';heroi.setAttribute('aria-hidden','true');
- placa.id='kt-power';placa.setAttribute('aria-controls','kt-attributes');placa.append(el('b'));ator.append(heroi,placa);box.append(ator);
+ placa.id='kt-power';placa.setAttribute('aria-controls','kt-attributes');placa.append(el('b'));ator.append(heroi,placa);const pet=window.RPPets?.botao();if(pet)ator.append(pet);box.append(ator);
  atualizarPoder(placa)
  vitals();animarHeroi()
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.

@@ -21,6 +21,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Ficha do item (dica do mouse, painel do toque, etiquetas das listas) | [ficha.js](ficha.js) → `linhasItem`, `fichaDica`, `fichaSecoes`, `fichaChips`; [ficha.css](ficha.css) | [armory.js](armory.js) → `tooltip`, `describe`, `drawDetail`; ícones em [arte/ui/atributos.py](arte/ui/atributos.py) → `arte/entrada/atributos.webp` |
 | Personagem em repouso e Poder no inventário | [inventario.js](inventario.js) → `animarHeroi`, `atualizarPoder` | [armory.js](armory.js) → `drawPaper`, `meuPoder`, [armory.css](armory.css) |
 | Conferir o visual no computador e no celular | [Capturas locais](servidor/teste/referencias.cjs) | [Padrão e instruções](../../docs/PADRAO-RUPTERYA.md#comparacao), [testes da interface](test-entrada.cjs) |
+| Pets (Fênix e Cria do Cérbero): movimento, passiva, janela de escolha | [pets.js](pets.js) → `LISTA`, `anda`, `abateu`, `protege`, `abre` (incluído no fim de [game.js](game.js)) | [arte/pets](arte/pets) → `exporta.py` gera [sprites-pets.js](sprites-pets.js); aliados pela party em [ao-vivo.js](ao-vivo.js) (aviso `b`) |
 | Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [efeitos.js](efeitos.js), [class-fx.js](class-fx.js) |
 | Música, ataque, passos ou asas | [audio.js](audio.js) → `tracks`, `scene`, `cues`, `catalog` | [Ordem das amostras](audio-order.json) |
 | Login, multiplayer, grupo | [world-online.js](world-online.js) → `signIn`, `join`, `rpc`, `partyRequest` | [world-profile.js](world-profile.js) → `rpAccount` |
@@ -334,6 +335,16 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 | Azul | 2% | ×2,2 | ×1,45 | ×1,9 | ×2 | 3 | 16% |
 | Vermelho | 0,8% | ×3,4 | ×1,85 | ×2,7 | ×3 | 6 | 20% |
 | Premier (aura dourada; era o RGB) | 0,2% | ×5,5 | ×2,6 | ×4 | ×5 | 12 | 24% |
+
+### Pets (em prévia, 24/12/2026)
+
+- [pets.js](pets.js). O pet não ocupa casa, não é alvo, não tem nome nem barra e é desenhado atrás de heróis e monstros (`desenha`, chamado em `render`). A sombra é menor que a do herói. Só aparece com `RPBanco.producao` falso (`livre`): como o jogador ganha o pet ainda não foi decidido, então em produção nada muda.
+- **Fênix · Pena de Brasa.** Abate do dono solta uma pena que cura 3% da vida máxima, uma a cada 6 s. Com a vida cheia ela não gasta.
+- **Cria do Cérbero · Latido de Guarda.** A cada 8 s o próximo golpe de monstro sai 40% mais fraco, depois da defesa.
+- As duas mexem só na vida do próprio dono, que é conta do navegador: nenhuma precisa do servidor. Não valem contra jogadores.
+- **Arte** em [arte/pets](arte/pets): `python3 -I arte/pets/exporta.py`. Peças desenhadas por código (asa com braço, mão e oito penas; cauda em elos; pernas com joelho), na paleta e no pixel dos heróis (escala 1,3). O caminho das asas foi medido na fênix que o dono aprovou.
+- **Party.** O aviso `['b', t, pet, agiu]` do canal ao vivo mostra o pet do aliado e a hora em que a passiva age. Fora da party os outros jogadores não veem o pet: para isso o servidor precisa guardar qual é.
+- `#pets` no fim do endereço da prévia abre a janela sem entrar na conta.
 
 ### Casa e moradores
 
