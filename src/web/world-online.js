@@ -656,7 +656,7 @@ function progress(r){
  }
  if(r.heroi&&r.rev>=rev){rev=r.rev;profile.characters[p.id]=r.heroi;window.rpAccount.update(r.heroi,!!r.erro)}
  for(const [i,n] of r.criticos||[]){
-  const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);
+  const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():typeof i==='string'&&i.startsWith('sala:')?RPMecanicas.bicho(+i.slice(5)):lookup.get(i);
   if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c')
  }
  for(const [i,n,g] of r.sangrias||[]){
@@ -763,7 +763,8 @@ const cabe=()=>{const t=performance.now();while(feitos.length&&t-feitos[0]>10000
 // Todos por perto estão no canal ao vivo da party: o golpe chega por lá, e o pedido só confirma.
 const calmo=()=>!peers.size&&!pending.length&&!usos.length&&!ecoHits.length&&!inFlight&&!gestos.length&&!arrival&&!p?.dead&&!Salas.active()&&!window.RPGvg?.active();
 // Mais de 3 s sem resposta boa: tenta uma vez por segundo, em vez de insistir 8 vezes por segundo num servidor cheio ou sem rede.
-const cadencia=()=>badSince&&Date.now()-badSince>3000?1000:calmo()?240:!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
+// Na cidade e em casa ninguém luta: duas perguntas por segundo bastam, e cabem cinco vezes mais jogadores na praça (medido em 24/12/2026).
+const cadencia=()=>badSince&&Date.now()-badSince>3000?1000:p&&Frontier.town(p)&&!pending.length?500:calmo()?240:!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
 function adianta(){if(busy){quer=true;return}if(relogio&&!badSince&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
 // Golpe ou habilidade com o jogador sozinho: não espera o passo calmo, sai com 120 ms do último pedido.
 function apressa(){if(!busy&&relogio&&!badSince&&!peers.size&&!document.hidden&&cabe()){clearTimeout(relogio);relogio=setTimeout(pulse,Math.max(0,120-(performance.now()-ultimo)))}}

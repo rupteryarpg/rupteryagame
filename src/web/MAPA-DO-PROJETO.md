@@ -13,6 +13,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Cidade, casa do jogador, moradores e lojas | [lateral.js](lateral.js) → `ZONAS.inicial` | [game.js](game.js) → `hosts`, `interact`, `trade` |
 | Caçada, trecho ou passagem | [Tabela de andares](#mapas), [mundo.json](mundo.json) e [lateral.js](lateral.js) → `ZONAS` | [game.js](game.js) → `montaMundo`, `travel`, `cross` |
 | Cenário de um mapa ou de uma sala de chefe | [arte/lateral](arte/lateral), um script por mapa | [lateral-cenas.js](lateral-cenas.js), [docs/REGUA-DE-ARTE.md](../../docs/REGUA-DE-ARTE.md) |
+| Golpes e mecânicas dos chefes | [chefes-golpes.js](chefes-golpes.js) (forma e tempo), [efeitos-chefes.js](efeitos-chefes.js) (desenho), [chefes-mecanicas.js](chefes-mecanicas.js) e [chefes.json](chefes.json) (mecânica) | [servidor/chefes-mecanicas.sql](servidor/chefes-mecanicas.sql); veja *Habilidades e mecânicas dos chefes* |
 | Chefes de sala e Ecos | [salas.js](salas.js), [ecos.js](ecos.js) e [eco-painel.js](eco-painel.js) | [eco-itens.js](eco-itens.js) e [salas.sql](servidor/salas.sql) |
 | Guilda, ficha de jogador, rankings e GvG 5×5 | [guilda.js](guilda.js) e [gvg.js](gvg.js) (incluídos no fim de [world-online.js](world-online.js)) | [servidor/guildas.sql](servidor/guildas.sql) → `guilda_command`, `gvg_command`, `gvg_passo` |
 | Menu DEV (F4), monstros e criação de itens | [dev-menu.js](dev-menu.js) → `spawn`, `spot`, `hit`, `hook`. [armory.js](armory.js) → `criarItem` | [world-online.js](world-online.js) → `user`, `state` (ignora `cfg.dev`), [dev-item.sql](servidor/dev-item.sql) → `dev_item` |
@@ -278,9 +279,21 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 - Golpe de aliado (world-online.js → `cue`): o golpe leva o monstro que o ataque ou a habilidade mirou (`p.alvoGolpe`, posto em `attack` e `castHabilidade`), não só o alvo marcado. O alvo vale mesmo que já tenha morrido nesta tela (a morte chega antes do golpe); sem alvo, vale o monstro vivo mais perto à frente do aliado. O golpe toca no máximo 0,1 s depois de chegar, mesmo com a posição do aliado ainda atrasada. Habilidade de área cai no lugar que o aliado mirou (`o.mira`); tiro segue o monstro (`segueAlvo`). O que veste o corpo (redoma, frenesi, brilho na arma) acompanha o aliado por `o.tracked`: sem ele o efeito fica parado no ar. Os efeitos da classe de quem chega ficam prontos antes (`RPArte.chegaAliado`).
 - Golpe de aliado: o monstro alvo (`gesture.alvo`) chega até `RPCombat.remote(k, o, m)` → `RPClerig.show` e `RPMagos.show`, que viram o aliado e mandam a magia no monstro.
 
-### Habilidades de chefes e Ecos
+### Habilidades e mecânicas dos chefes
 
-- Chefes de sala e Ecos usam `castAt` ([game.js](game.js)): o dano é pelas casas de `area()`, mas o aviso no chão é a forma da área (círculo, anel, cone, faixa, meia-lua, três círculos), na cor do elemento, com contorno tracejado e a carga crescendo até o impacto (`floorFX`/`avisoForma`). Começo e impacto usam os efeitos de `RPCombat.fx` (selo, carga, tremor, fenda, pilar de fogo, corte): `avisoFx`/`impactoFx`.
+Pedido do dono (24/12/2026): "eu quero que cada boss seja unico a sua maneira, cada um com suas 'mecanicas' para serem feitos".
+
+- **Golpes** · [chefes-golpes.js](chefes-golpes.js) (`GOLPES`, incluído em [game.js](game.js)): 20 golpes, 3 por chefe e mais um de fúria para o Dragão e o Senhor do Abismo (abaixo de metade da vida). Cada um diz as `fases` (quando bate, em quais casas, que parte do dano), o que mexe no herói (`empurra`, `puxa`, `arrasta`), o chão que continua ferindo (`fica`) e a `dica` de como escapar, que aparece na faixa do golpe e no painel **Chefes**. O total cabe em 4 s (limite de [luta-junta.js](luta-junta.js)). Os Ecos usam os mesmos golpes, na cor deles.
+- **Desenho de cada golpe** · [efeitos-chefes.js](efeitos-chefes.js): uma cena por golpe; o aviso no chão (`Areas.avisa`), as setas de puxar e empurrar e o estouro ficam em [efeitos-feras.js](efeitos-feras.js).
+- **Mecânica** · uma por chefe, só na sala (os Ecos não têm). O servidor decide a hora, sorteia as peças, guarda a vida delas e dá o resultado: `mec_*` em [servidor/chefes-mecanicas.sql](servidor/chefes-mecanicas.sql) (roda depois de `encantos.sql`; volta em `desfazer-chefes-mecanicas.sql`, que roda antes de `desfazer-encantos.sql`), estado em `boss_rooms.mec`. Os números estão em [chefes.json](chefes.json) (no servidor, `cat_config` chave `chefes`): a primeira em 14 s, depois a cada 30 s (22 s na fúria). Acertou: chefe tonto por 5 s, com +30% de dano. `ligado: false` desliga tudo sem publicar.
+  - Grifo `ovos`: 3 ovos por 15 s, com a vida somada pela força de quem está na sala; ovo inteiro vira harpia (até 6), movida por quem move o chefe.
+  - Cavaleiro `almas`: jogadores + 2 almas andam até ele; encostar solta, chegar cura 3% e fere 6%.
+  - Minotauro `touro`: uma investida por jogador, até 3, cada uma mirando um herói; coluna no caminho segura (e quebra) e deixa o chefe tonto.
+  - Medusa `gorgona`: 1 espelho a cada 3 jogadores; todos ocupados devolvem o olhar. Sem espelho, virar de costas evita a pedra.
+  - Dragão `meteoro`: a força (12% da vida por jogador na sala) se divide entre quem está no círculo, até 50%; quem fica fora leva 50%.
+  - Senhor do Abismo `pilares`: 1 pilar por jogador, 3 s parados ao mesmo tempo; faltou alguém, fere 50% e cura 4%.
+- **Na tela** · [chefes-mecanicas.js](chefes-mecanicas.js) (`RPMecanicas`, incluído em [arts.js](arts.js)): faixa `#rp-mec` com a ordem e o tempo, peças no chão, seta para o que está fora da tela. A arte das peças sai das próprias salas: `python3 arte/chefes-pecas.py` gera [chefes-arte.js](chefes-arte.js).
+- **Testes** · `node servidor/teste/mecanicas.cjs` (regras no banco, de 1 a 5 jogadores, saída no meio, bônus do encantamento), `node servidor/teste/chefes.cjs` (duas telas de verdade), `node servidor/teste/aliado.cjs` (todos os golpes na tela do aliado) e `node ferramentas/luta-chefes.cjs` (luta com 1 a 5 telas e fotos). Folha de um golpe: `node ferramentas/prova-golpes.cjs`.
 - Laser do Ciclope (segundo ataque dos ciclopes, `w_cyclops*`, em [arts.js](arts.js)): quem é atingido fica **Fragilizado**, −30% de armadura (defesa física) por 6 s (`RPCombat.FRAGIL`, aplicado no dano recebido em `damagePlayer`).
 
 ### Monstro fugindo com pouca vida

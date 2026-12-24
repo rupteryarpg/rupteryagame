@@ -39,7 +39,7 @@ const queda=(nome,a,s,bate,se,o={})=>toca(nome,a.x,a.y+4,{bate,flip:s<0,se,...o}
 // Feixe do olho até o alvo (pixelfx/src/fx/rupterya/olhar.js): boca, meio de 48 px que se repete e a bola da ponta em cima do alvo.
 const feixe=(...a)=>raioDe('mb-raio',...a);
 function raioDe(nome,c,now,ini,a,b,perto){
- const F=Folhas.de(nome),A=EFEITOS[nome];if(!F?.im)return;const r=F.f[A.em[Math.floor((now-ini)*50)%A.n]];if(!r)return;
+ const F=Folhas.de(nome),A=EFEITOS[nome.split('%')[0]];if(!F?.im)return;const r=F.f[A.em[Math.floor((now-ini)*50)%A.n]];if(!r)return;
  const D=Math.hypot(b.x-a.x,b.y-a.y)*(perto?1:Math.min(1,.3+(now-ini)/.09)),[sx,sy,w,h,ox,oy]=r;
  c.translate(Math.round(a.x),Math.round(a.y));c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
  // de, até: trecho do desenho em px a partir do olho; x: onde ele cai.
@@ -85,12 +85,18 @@ const mob={
  },
  fragil(){marca('bt-sombra',0,-20,1,{follow:p})},
  // Habilidades dos chefes e Ecos (efeitos-chefes.js): a carga e o que cai do céu começam no aviso; o resto, na hora do dano.
+ // Cada parte do golpe acende a própria área, na hora dela; o verde é onde ficar a salvo.
  aviso(m,h){
-  const firme=()=>!m.dead&&!(m.stun>worldTime),se=()=>firme()&&(m.wind===h||worldTime>=h.end-.03);
-  Areas.avisa(h.cells,['pool','bolt','rain'].includes(h.skill.type)?h.at:h.o,h.dur,TOM_CHEFE[m.cfg.echo?'eco-'+m.id:m.id]||m.cfg.kind,()=>firme()&&m.wind===h);
-  chefao(m,h,'aviso',se)
+  const firme=()=>!m.dead&&!(m.stun>worldTime),se=()=>firme()&&(m.wind===h||worldTime>=h.end-.03),vale=()=>firme()&&m.wind===h,tom=TOM_CHEFE[m.cfg.echo?'eco-'+m.id:m.id]||m.cfg.kind,ja=worldTime-h.from;
+  const acende=(casas,fonte,t,de,cor)=>t-ja>.06&&Areas.avisa(casas,fonte,t-ja,cor||tom,vale,Math.max(0,de-ja));
+  for(const f of h.fases)if(!f.mudo)acende(f.casas,f.alvos?.length?f.alvos:f.centro||h.o,f.t,f.de||0);
+  for(const a of h.avisos)acende(a.casas,a.fonte||h.o,a.t,a.de||0,a.tom);
+  setas(m,h,vale);chefao(m,h,'aviso',se)
  },
- estoura(m,h,casas){chefao(m,h,'golpe',null,casas)},
+ estoura(m,h,f,i){chefao(m,h,'golpe',null,f,i)},
+ // Fim do Olhar de pedra (chefes-mecanicas.js): o feixe dos olhos para um lado, e a volta dele em cada espelho seguro.
+ raio(m,s,dur){const [ox,oy]=fera(m).olho||[22,101],ini=worldTime;for(const k of [-1,0,1])emit('me-olhar',m.x,m.y,{life:dur,desenha(c,e,now){raioDe('me-olhar',c,now,ini,{x:m.x+s*ox*.6,y:m.y-oy},{x:m.x+s*470,y:m.y-18+k*46})}})},
+ reflexo(x,y,ox,oy,dur){const ini=worldTime;emit('me-olhar',x,y,{delay:.12,life:dur,desenha(c,e,now){raioDe('me-olhar',c,now,ini,{x,y},{x:ox,y:oy})}})},
  // Chefes e Ecos: portal na chegada, corpo em fúria abaixo da metade da vida e a queda em três clarões com um feixe de saque.
  vigia(){
   // Subiu de nível (o nível só conta depois que o personagem está no mundo) e monstro atordoado: estrelas até passar.
@@ -113,8 +119,9 @@ const Areas=(()=>{
   blunt:['#3a1a10','#8a5210','#e08c22','#ffd46a','#fff0b4'],gold:['#3a2a0a','#8a6a14','#e8b830','#ffe88a','#fffbe0'],pierce:['#0f2a3a','#1f6a8c','#3cc0e0','#a8f0ff','#effeff'],slash:['#3a0a14','#9c1f2c','#ef4a4a','#ff9e8a','#ffe6dc'],
   leaf:['#10301c','#2a7a4a','#5cc878','#c1ec84','#faffd8'],ice:['#10244a','#2a62a8','#5cb4f0','#b4ecff','#f4feff']},T=32;
  const rgb=h=>{const n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255]},BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
- function avisa(casas,fonte,dur,tom,se){
-  if(!casas.length)return;
+ // fonte: de onde a luz corre (uma casa ou várias). dur: segundos até bater. de: quando acende, em segundos a partir de agora.
+ function avisa(casas,fonte,dur,tom,se,de=0){
+  if(!casas.length)return;dur-=de;const fontes=[].concat(fonte);
   const x0=Math.min(...casas.map(c=>c.gx))*T,y0=Math.min(...casas.map(c=>c.gy))*T,w=(Math.max(...casas.map(c=>c.gx))+1)*T-x0,h=(Math.max(...casas.map(c=>c.gy))+1)*T-y0;
   const dentro=new Uint8Array(w*h);for(const c of casas){const X=c.gx*T-x0,Y=c.gy*T-y0;for(let y=0;y<T;y++)dentro.fill(1,(Y+y)*w+X,(Y+y)*w+X+T)}
   // Cantos arredondados e distância até a borda (até 12 px).
@@ -124,7 +131,7 @@ const Areas=(()=>{
   for(let i=0;i<w*h;i++)D[i]=!dentro[i]||D[i]===255?0:13;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(D[i])D[i]=Math.min(D[i],(x?D[i-1]:0)+1,(y?D[i-w]:0)+1)}
   for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const i=y*w+x;if(D[i])D[i]=Math.min(D[i],(x<w-1?D[i+1]:0)+1,(y<h-1?D[i+w]:0)+1)}
-  const fx=fonte.x-x0,fy=fonte.y-y0,L=new Float32Array(w*h);let max=1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(D[i]){L[i]=Math.hypot(x-fx,y-fy);if(L[i]>max)max=L[i]}}
+  const L=new Float32Array(w*h);let max=1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(D[i]){let q=1e9;for(const o of fontes){const e=Math.hypot(x+x0-o.x,y+y0-o.y);if(e<q)q=e}L[i]=q;if(L[i]>max)max=L[i]}}
   const cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d'),im=g.createImageData(w,h),d=im.data,C=(RAMPA[tom]||RAMPA.blunt).map(rgb);let feito=-1;
   function pinta(u,k){
    const F=u*max,quente=u>.84&&k%4<2;
@@ -142,7 +149,9 @@ const Areas=(()=>{
    }
    g.putImageData(im,0,0)
   }
-  emit('area',x0,y0,{life:dur,piso:true,se,desenha(c,e,now){const k=Math.floor((now-e.start)*25);if(k!==feito){feito=k;pinta(Math.min(1,(now-e.start)/dur),k)}c.drawImage(cv,x0,y0)}})
+  // Área grande redesenha menos vezes por segundo: o celular agradece e o olho não nota.
+  const vezes=w*h>90000?13:25;
+  emit('area',x0,y0,{life:dur,delay:de,piso:true,se,desenha(c,e,now){const k=Math.floor((now-e.start)*vezes);if(k!==feito){feito=k;pinta(Math.min(1,(now-e.start)/dur),k)}c.drawImage(cv,x0,y0)}})
  }
  return {avisa}
 })();

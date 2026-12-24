@@ -326,7 +326,7 @@ Object.assign(data.mobs,{
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   golpeForca=n/s.star.power/Math.max(1,s.atk);
   const local=!window.RPWorld?.live(),vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*(local&&s.crit>0&&Math.random()*100<s.crit?1.5+(s.critdano||0)/100:1);
-  const alvo=data.mobs[m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen,s.penetra);
+  const alvo=data.mobs[m.cfg?.ficha||m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen,s.penetra);
   // Dano verdadeiro: por fora de defesa e resistência (servidor: forca). O do encantamento é um número; o do pet, parte do ataque. Depois, o bônus contra Elite e chefe (e, fora do mundo online, o crítico).
   if(s.verdadeiro||s.verdadeiroPet){const v=(s.verdadeiro||0)*n/Math.max(1,s.atk)+n*(1+(s.impacto||0)/100)*(s.verdadeiroPet||0)/100;result.parts.true=v;result.total=Math.max(1,Math.round(result.total+v))}
   if(vezes!==1){for(const k of Object.keys(result.parts))result.parts[k]*=vezes;result.total=Math.round(result.total*vezes)}
@@ -346,7 +346,7 @@ Object.assign(data.mobs,{
   if(m&&s.esquiva&&Math.random()*100<Math.min(lim.esquiva,s.esquiva)){float(p.x,p.y-58,'Esquivou','#b9e87e');return}
   if(m&&s.bloqueio&&Math.random()*100<Math.min(lim.bloqueio,s.bloqueio)){n*=.5;float(p.x,p.y-70,'Bloqueou','#a9cdf2')}
   if(s.firmeza&&E.forte(m))n*=1-Math.min(lim.firmeza,s.firmeza)/100;
-  n*=1.1;const ficha=data.mobs[m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),df,RPJoias.resMax),index=floaters.length;const fam=k=>window.RPCombate.fisico(k)?'physical':['dark','death'].includes(k)?'death':'element',partes={};let total=0;for(const [k,val] of Object.entries(v.parts)){const r=val*(1-(df.star?.[fam(k)]||0))*(1-(df.reducao||0)/100);partes[k]=r;total+=r}if(v.total>0)oldDamagePlayer(Math.max(1,Math.round(total)),m);partir(index,partes,'#5c1010');};
+  n*=1.1;const ficha=data.mobs[m?.cfg?.ficha||m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),df,RPJoias.resMax),index=floaters.length;const fam=k=>window.RPCombate.fisico(k)?'physical':['dark','death'].includes(k)?'death':'element',partes={};let total=0;for(const [k,val] of Object.entries(v.parts)){const r=val*(1-(df.star?.[fam(k)]||0))*(1-(df.reducao||0)/100);partes[k]=r;total+=r}if(v.total>0)oldDamagePlayer(Math.max(1,Math.round(total)),m);partir(index,partes,'#5c1010');};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
  const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);window.RPEncantos.tick();prevUpdate(dt);};
  const oldSelect=selectClass;selectClass=function(i,announce){oldSelect(i,announce);ensure();drawStats(true);};
