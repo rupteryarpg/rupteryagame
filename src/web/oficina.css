@@ -887,6 +887,7 @@ html body #kt-encanto .al-dica{position:absolute;z-index:12;pointer-events:none;
  html body #kt-encanto .al-vista{width:100%;display:grid;justify-content:center}
  html body #kt-encanto .al-cena{display:contents} html body #kt-encanto .al-lado{order:1;max-height:42dvh} html body #kt-encanto .of-escolhas{order:2} html body #kt-encanto.of-encanto .of-info{min-height:0;margin:0} html body #kt-encanto.of-encanto .of-acoes{margin:0} html body #kt-encanto .of-st{margin:0;min-height:0}
  html body #kt-encanto .of-info,html body #kt-encanto .of-escolhas{min-width:0}
+ html body #kt-encanto.of-encanto button.of-acao{min-width:0;padding:0 12px 4px;font-size:22px;letter-spacing:0;white-space:nowrap}
  html body #kt-encanto .al-carta{grid-template-columns:minmax(0,1fr)}
  html body #kt-encanto .of-en{font-size:17px}
  html body #kt-encanto .of-en small{font-size:14px}
