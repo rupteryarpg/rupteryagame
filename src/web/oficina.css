@@ -25,8 +25,8 @@
 
 }
 html body :is(#vt,#ol-guide){background:#060716c7}
-html body #rp-mercado::backdrop,html body #kt-encanto::backdrop{background:#060716c7}
-html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto),
+html body #rp-mercado::backdrop,html body :is(#kt-encanto,#rp-wiki)::backdrop{background:#060716c7}
+html body :is(#vt,#ol-guide)>section,html body :is(#rp-mercado,#kt-encanto,#rp-wiki),
 html body #rp-lobby .rp-lobby-window,html body #kt .rw-window,html body :is(#sl-room,.gd-win),html body #mapOverlay .world-card {
  background:var(--of-chapa);background-color:var(--of-noite);background-clip:padding-box;
  color:var(--of-papel);box-shadow:0 0 0 2px #0c0710,0 6px #070613a6,0 12px 24px #0009
@@ -34,7 +34,7 @@ html body #rp-lobby .rp-lobby-window,html body #kt .rw-window,html body :is(#sl-
 html body #vt>section,html body #rp-mercado {width:min(684px,96vw);max-height:94dvh;padding:0 12px 10px;min-width:0;overflow:hidden}
 html body #vt>section{display:flex;flex-direction:column}
 html body #vt:not([data-merchant^=w_])>section{width:min(520px,96vw)}
-html body :is(#vt,#ol-guide) section>header,html body :is(#rp-mercado,#kt-encanto)>header,
+html body :is(#vt,#ol-guide) section>header,html body :is(#rp-mercado,#kt-encanto,#rp-wiki)>header,
 html body #rp-lobby .rp-lobby-head,html body #kt .rw-window>.rw-bar,html body :is(#sl-room,.gd-win)>header,html body #sl-room>footer,html body #mapOverlay .world-head {
  position:relative;background:var(--of-placa);border:0;border-bottom:2px solid #a57b4f;box-shadow:var(--of-costura)
 }
@@ -72,7 +72,7 @@ html body #vt[data-merchant=w_blacksmith] #vt-sub{color:#ffb580}
 html body #vt[data-merchant=w_enchanter] #vt-sub{color:#dfb4ff}
 
 /* Botões em madeira, com luz nas fibras e aro de bronze. */
-html body :is(#vt,#rp-mercado,#kt-encanto,#ol-guide) button,
+html body :is(#vt,#rp-mercado,#kt-encanto,#rp-wiki,#ol-guide) button,
 html body :is(#rp-estilo,#rp-hunt) button:where(:not(.rw-grip)),
 html body #ra-button:where(.ra-home),html body #rp-lobby :is(#rp-lobby-back,#rp-lobby-play,.skin-nav #rp-poses-open),
 html body #kt :is(#kt-catalog,#kt-gear,#kt-bag) button:where([data-tab],.kt-family,.kt-actions button,.rw-buttons button,.rw-acts button,.rw-strip button),
@@ -95,21 +95,21 @@ html body #vt #vt-close,html body #rp-mercado #mk-x,html body #ol-guide #ol-clos
  --moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;
  width:36px;height:36px;min-height:36px;padding:0 0 4px;font:400 30px/1 var(--of-tipo)
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#sl-room,.gd-win) button[aria-pressed=true]{
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#rp-wiki,#kt-catalog,#sl-room,.gd-win) button[aria-pressed=true]{
  --moldura:var(--of-ativa);--mp:var(--of-p-ativa);--letra:#fff0bc;
  outline:2px solid #ecb969;outline-offset:-2px
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win) button:enabled:hover{
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#rp-wiki,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win) button:enabled:hover{
  filter:brightness(1.14);cursor:pointer
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win) button:enabled:active:not(.rw-grip){
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#rp-wiki,#kt-catalog,#kt-gear,#rp-lobby,#gate-access,#sl-room,.gd-win) button:enabled:active:not(.rw-grip){
  filter:brightness(.92);translate:0 1px
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#kt-catalog,#kt-gear,#sl-room,.gd-win) button:disabled:not(.kt-slot,.rw-cell){
+html body :is(#vt,#rp-mercado,#ol-guide,#kt-encanto,#rp-wiki,#kt-catalog,#kt-gear,#sl-room,.gd-win) button:disabled:not(.kt-slot,.rw-cell){
  --moldura:var(--of-apagado);--mp:var(--of-p-apagado);--letra:#8f8d99;
  cursor:not-allowed;opacity:1;filter:none
 }
-html body :is(#vt,#rp-mercado,#ol-guide,#kt,#rp-lobby,#gate-access,.topright,#sl-room,.gd-win) :is(button,input,select):focus-visible {
+html body :is(#vt,#rp-mercado,#ol-guide,#kt,#rp-wiki,#rp-lobby,#gate-access,.topright,#sl-room,.gd-win) :is(button,input,select):focus-visible {
  outline:2px solid #ffdc89;outline-offset:1px
 }
 /* As linhas crescem com a descrição, inclusive com o texto ampliado no celular. */

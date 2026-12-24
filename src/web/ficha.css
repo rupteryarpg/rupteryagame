@@ -1,54 +1,54 @@
 /* Ficha do item (ficha.js): dica do mouse, painel do toque e etiquetas das listas. Ícones em arte/entrada/atributos.webp. */
 .fi-ic{display:inline-block;flex:none;width:16px;height:16px;background:url(arte/entrada/atributos.webp) calc(var(--n,0)*-16px) 0/auto 16px no-repeat;image-rendering:pixelated}
 .fi-ic.g{width:32px;height:32px;background-size:auto 32px;background-position:calc(var(--n,0)*-32px) 0}
-:is(#kt,#kt-encanto) .rw-tip.fi-caixa{display:block;width:300px;padding:0;border:0;background:none;box-shadow:none;font:16px/1.15 Jersey,system-ui;color:#ffefd4}
-:is(#kt,#kt-encanto) .fi-dica{position:relative;border:2px solid var(--rc);border-radius:4px;background:linear-gradient(#171821fa,#170f0dfa 46%);box-shadow:0 0 0 2px #090a0e,0 0 0 3px #6d4a2a,0 8px 22px #000b,0 0 16px -2px var(--rc);animation:fi-entra .13s ease-out}
-:is(#kt,#kt-encanto) .fi-dica>*+*{border-top:1px solid #6d4a2a66}
-:is(#kt,#kt-encanto) .fi-topo{position:relative;display:flex;gap:10px;align-items:center;padding:9px 10px;overflow:hidden;background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 42%,#0d0e15),color-mix(in srgb,var(--rc) 12%,#0d0e15) 70%)}
-:is(#kt,#kt-encanto) .fi-topo .fi-arte{flex:none;width:48px;height:48px;max-width:none}
-:is(#kt,#kt-encanto) .fi-nome{display:grid;gap:3px;min-width:0}
-:is(#kt,#kt-encanto) .fi-nome>b{font:400 21px/1 Jersey,system-ui;color:color-mix(in srgb,var(--rc) 72%,#fff);text-shadow:0 2px #090a0e,1px 1px #090a0e;overflow-wrap:anywhere}
-:is(#kt,#kt-encanto) .fi-sob,:is(#kt,#kt-encanto) .fi-req{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:15px;line-height:1;color:#e6d3b4}
-:is(#kt,#kt-encanto) .fi-req{color:#bda989}:is(#kt,#kt-encanto) .fi-req>*+*::before,:is(#kt,#kt-encanto) .fi-sob>*+*:not(.fi-rar)::before{content:"·";margin-right:8px;color:#8d7455}
-:is(#kt,#kt-encanto) .fi-rar{padding:1px 6px 2px;border-radius:2px;color:#0d0e15;background:var(--rc);box-shadow:inset 0 1px #fff7,inset 0 -2px #0003}
-:is(#kt,#kt-encanto) .fi-falta{color:#ff8a7a}
-:is(#kt,#kt-encanto) .fi-secoes{display:grid;gap:7px;padding:8px 10px}
-:is(#kt,#kt-encanto) .fi-corpo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-:is(#kt,#kt-encanto) .fi-peca{display:flex;align-items:center;gap:7px;padding:4px 7px;border:1px solid color-mix(in srgb,var(--c) 46%,#1d1f2a);border-radius:3px;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 22%,#0f1018),#0f1018)}
-:is(#kt,#kt-encanto) .fi-peca>div{display:grid;min-width:0}
-:is(#kt,#kt-encanto) .fi-peca b{font:400 25px/.9 Jersey,system-ui;color:var(--c);text-shadow:0 2px #090a0e}
-:is(#kt,#kt-encanto) .fi-peca small,#kt .rw-copy .fi-peca small{font:15px/1 Jersey,system-ui;color:#d9c6a5}
-:is(#kt,#kt-encanto) .fi-tipo b{font-size:19px;line-height:1.1}
-:is(#kt,#kt-encanto) .fi-grade{display:grid;gap:1px}
-:is(#kt,#kt-encanto) .fi-l{display:flex;align-items:center;gap:7px;min-height:20px;padding:1px 5px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 13%,transparent),transparent 72%)}
-:is(#kt,#kt-encanto) .fi-l span{flex:1;color:#eedfc3}
-:is(#kt,#kt-encanto) .fi-l b{font:400 18px/1 Jersey,system-ui;color:var(--c);text-shadow:0 1px #090a0e}
-:is(#kt,#kt-encanto) .fi-tit{display:flex;align-items:center;gap:5px;margin-top:1px;font-size:15px;line-height:1;color:#d8a75c}
-:is(#kt,#kt-encanto) .fi-tit::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#8d6536,transparent)}
-:is(#kt,#kt-encanto) .fi-afixos .fi-l{border-left:2px solid #c763bf;background:linear-gradient(90deg,#c763bf2b,transparent 78%)}
-:is(#kt,#kt-encanto) .fi-chips{display:flex;flex-wrap:wrap;gap:4px}
-:is(#kt,#kt-encanto) .fi-chip{display:flex;align-items:center;gap:4px;padding:2px 6px 2px 3px;border:1px solid color-mix(in srgb,var(--c,#d8a75c) 50%,#171821);border-radius:3px;background:color-mix(in srgb,var(--c,#d8a75c) 15%,#0d0e15);font:16px/1 Jersey,system-ui;color:#eedfc3}
-:is(#kt,#kt-encanto) .fi-chip b{font:400 17px/1 Jersey,system-ui;color:var(--c)}
-:is(#kt,#kt-encanto) .fi-chip.fi-sobe{--c:#7ee58f}:is(#kt,#kt-encanto) .fi-chip.fi-desce{--c:#ff7f70}
-:is(#kt,#kt-encanto) .fi-ruim{--c:#ff7f70!important}
-:is(#kt,#kt-encanto) .fi-joias{display:grid;gap:2px}
-:is(#kt,#kt-encanto) .fi-joias>div{display:flex;align-items:center;gap:7px;min-height:20px;padding:1px 5px;color:#eedfc3}
-:is(#kt,#kt-encanto) .fi-joias span{flex:1}:is(#kt,#kt-encanto) .fi-joias b{font:400 16px/1 Jersey,system-ui;color:var(--joia,#ffdb8a)}
-:is(#kt,#kt-encanto) .fi-joias .fi-livre{color:#a08a6b}
-:is(#kt,#kt-encanto) .fi-gema{flex:none;width:10px;height:10px;margin:0 3px;transform:rotate(45deg);background:var(--joia);border:1px solid #090a0e;box-shadow:inset 2px 2px #fff9,0 0 5px var(--joia)}
-:is(#kt,#kt-encanto) .fi-estrela,:is(#kt,#kt-encanto) .fi-conj{display:flex;align-items:center;gap:7px;color:#ffe08a}
-:is(#kt,#kt-encanto) .fi-conj{padding:5px 10px;color:#e8c079}:is(#kt,#kt-encanto) .fi-conj span{flex:1}:is(#kt,#kt-encanto) .fi-conj b{font-weight:400}
-:is(#kt,#kt-encanto) .fi-texto{color:#eedfc3}
-:is(#kt,#kt-encanto) .fi-um{grid-template-columns:1fr}
-:is(#kt,#kt-encanto) .fi-troca{display:grid;gap:5px;padding:7px 10px;background:#0f0a09aa}
-:is(#kt,#kt-encanto) .fi-poder{display:flex;justify-content:space-between;color:#d9c6a5}
-:is(#kt,#kt-encanto) .fi-poder b{font-weight:400;font-size:18px}:is(#kt,#kt-encanto) .fi-poder .fi-sobe{color:#7ee58f}:is(#kt,#kt-encanto) .fi-poder .fi-desce{color:#ff7f70}
-:is(#kt,#kt-encanto) .fi-pe{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;padding:6px 10px;color:#d9c6a5;font-size:15px}
-:is(#kt,#kt-encanto) .fi-pe>span{display:flex;align-items:center;gap:4px}
-:is(#kt,#kt-encanto) .fi-dica .fi-pe small{flex-basis:100%;font:14px/1.1 Jersey,system-ui;color:#93c5a4}
+:is(#kt,#kt-encanto,#rp-wiki) .rw-tip.fi-caixa{display:block;width:300px;padding:0;border:0;background:none;box-shadow:none;font:16px/1.15 Jersey,system-ui;color:#ffefd4}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dica{position:relative;border:2px solid var(--rc);border-radius:4px;background:linear-gradient(#171821fa,#170f0dfa 46%);box-shadow:0 0 0 2px #090a0e,0 0 0 3px #6d4a2a,0 8px 22px #000b,0 0 16px -2px var(--rc);animation:fi-entra .13s ease-out}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dica>*+*{border-top:1px solid #6d4a2a66}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-topo{position:relative;display:flex;gap:10px;align-items:center;padding:9px 10px;overflow:hidden;background:linear-gradient(100deg,color-mix(in srgb,var(--rc) 42%,#0d0e15),color-mix(in srgb,var(--rc) 12%,#0d0e15) 70%)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-topo .fi-arte{flex:none;width:48px;height:48px;max-width:none}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-nome{display:grid;gap:3px;min-width:0}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-nome>b{font:400 21px/1 Jersey,system-ui;color:color-mix(in srgb,var(--rc) 72%,#fff);text-shadow:0 2px #090a0e,1px 1px #090a0e;overflow-wrap:anywhere}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-sob,:is(#kt,#kt-encanto,#rp-wiki) .fi-req{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:15px;line-height:1;color:#e6d3b4}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-req{color:#bda989}:is(#kt,#kt-encanto,#rp-wiki) .fi-req>*+*::before,:is(#kt,#kt-encanto,#rp-wiki) .fi-sob>*+*:not(.fi-rar)::before{content:"·";margin-right:8px;color:#8d7455}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-rar{padding:1px 6px 2px;border-radius:2px;color:#0d0e15;background:var(--rc);box-shadow:inset 0 1px #fff7,inset 0 -2px #0003}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-falta{color:#ff8a7a}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-secoes{display:grid;gap:7px;padding:8px 10px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-corpo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-peca{display:flex;align-items:center;gap:7px;padding:4px 7px;border:1px solid color-mix(in srgb,var(--c) 46%,#1d1f2a);border-radius:3px;background:linear-gradient(110deg,color-mix(in srgb,var(--c) 22%,#0f1018),#0f1018)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-peca>div{display:grid;min-width:0}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-peca b{font:400 25px/.9 Jersey,system-ui;color:var(--c);text-shadow:0 2px #090a0e}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-peca small,#kt .rw-copy .fi-peca small{font:15px/1 Jersey,system-ui;color:#d9c6a5}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-tipo b{font-size:19px;line-height:1.1}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-grade{display:grid;gap:1px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-l{display:flex;align-items:center;gap:7px;min-height:20px;padding:1px 5px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 13%,transparent),transparent 72%)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-l span{flex:1;color:#eedfc3}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-l b{font:400 18px/1 Jersey,system-ui;color:var(--c);text-shadow:0 1px #090a0e}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-tit{display:flex;align-items:center;gap:5px;margin-top:1px;font-size:15px;line-height:1;color:#d8a75c}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-tit::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#8d6536,transparent)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-afixos .fi-l{border-left:2px solid #c763bf;background:linear-gradient(90deg,#c763bf2b,transparent 78%)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-chips{display:flex;flex-wrap:wrap;gap:4px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-chip{display:flex;align-items:center;gap:4px;padding:2px 6px 2px 3px;border:1px solid color-mix(in srgb,var(--c,#d8a75c) 50%,#171821);border-radius:3px;background:color-mix(in srgb,var(--c,#d8a75c) 15%,#0d0e15);font:16px/1 Jersey,system-ui;color:#eedfc3}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-chip b{font:400 17px/1 Jersey,system-ui;color:var(--c)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-chip.fi-sobe{--c:#7ee58f}:is(#kt,#kt-encanto,#rp-wiki) .fi-chip.fi-desce{--c:#ff7f70}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-ruim{--c:#ff7f70!important}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-joias{display:grid;gap:2px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-joias>div{display:flex;align-items:center;gap:7px;min-height:20px;padding:1px 5px;color:#eedfc3}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-joias span{flex:1}:is(#kt,#kt-encanto,#rp-wiki) .fi-joias b{font:400 16px/1 Jersey,system-ui;color:var(--joia,#ffdb8a)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-joias .fi-livre{color:#a08a6b}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-gema{flex:none;width:10px;height:10px;margin:0 3px;transform:rotate(45deg);background:var(--joia);border:1px solid #090a0e;box-shadow:inset 2px 2px #fff9,0 0 5px var(--joia)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-estrela,:is(#kt,#kt-encanto,#rp-wiki) .fi-conj{display:flex;align-items:center;gap:7px;color:#ffe08a}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-conj{padding:5px 10px;color:#e8c079}:is(#kt,#kt-encanto,#rp-wiki) .fi-conj span{flex:1}:is(#kt,#kt-encanto,#rp-wiki) .fi-conj b{font-weight:400}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-texto{color:#eedfc3}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-um{grid-template-columns:1fr}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-troca{display:grid;gap:5px;padding:7px 10px;background:#0f0a09aa}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-poder{display:flex;justify-content:space-between;color:#d9c6a5}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-poder b{font-weight:400;font-size:18px}:is(#kt,#kt-encanto,#rp-wiki) .fi-poder .fi-sobe{color:#7ee58f}:is(#kt,#kt-encanto,#rp-wiki) .fi-poder .fi-desce{color:#ff7f70}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-pe{display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;padding:6px 10px;color:#d9c6a5;font-size:15px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-pe>span{display:flex;align-items:center;gap:4px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dica .fi-pe small{flex-basis:100%;font:14px/1.1 Jersey,system-ui;color:#93c5a4}
 /* Brilho que atravessa o cabeçalho das peças lendárias e míticas, e a borda da mítica que respira. */
-:is(#kt,#kt-encanto) .fi-dica:is([data-rank="4"],#kt [data-rank="5"]) .fi-topo::after{content:"";position:absolute;inset:0 auto 0 -40%;width:34%;background:linear-gradient(100deg,transparent,#fff5 50%,transparent);transform:skewX(-18deg);animation:fi-passa 3.4s ease-in-out infinite}
-:is(#kt,#kt-encanto) .fi-dica[data-rank="5"]{animation:fi-entra .13s ease-out,fi-respira 2.6s ease-in-out infinite}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dica:is([data-rank="4"],#kt [data-rank="5"]) .fi-topo::after{content:"";position:absolute;inset:0 auto 0 -40%;width:34%;background:linear-gradient(100deg,transparent,#fff5 50%,transparent);transform:skewX(-18deg);animation:fi-passa 3.4s ease-in-out infinite}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dica[data-rank="5"]{animation:fi-entra .13s ease-out,fi-respira 2.6s ease-in-out infinite}
 @keyframes fi-entra{from{opacity:0;transform:translateY(4px)}}
 @keyframes fi-passa{0%,35%{left:-40%}75%,to{left:130%}}
 @keyframes fi-respira{50%{box-shadow:0 0 0 2px #090a0e,0 0 0 3px #6d4a2a,0 8px 22px #000b,0 0 26px 1px var(--rc)}}
@@ -57,10 +57,10 @@
 #kt .rw-copy .fi-corpo{grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
 #kt .rw-copy .fi-grade{grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:1px 8px}
 /* Listas do catálogo, do Arsenal e das estrelas. */
-:is(#kt,#kt-encanto) .fi-curta{gap:3px;margin-top:3px}
-:is(#kt,#kt-encanto) .fi-curta .fi-chip{padding:1px 5px 1px 2px}:is(#kt,#kt-encanto) .fi-curta .fi-chip b{font-size:16px}
-:is(#kt,#kt-encanto) .fi-curta .fi-af{border-style:dashed}
-@media (prefers-reduced-motion:reduce){:is(#kt,#kt-encanto) .fi-dica,:is(#kt,#kt-encanto) .fi-dica .fi-topo::after{animation:none!important}}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-curta{gap:3px;margin-top:3px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-curta .fi-chip{padding:1px 5px 1px 2px}:is(#kt,#kt-encanto,#rp-wiki) .fi-curta .fi-chip b{font-size:16px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-curta .fi-af{border-style:dashed}
+@media (prefers-reduced-motion:reduce){:is(#kt,#kt-encanto,#rp-wiki) .fi-dica,:is(#kt,#kt-encanto,#rp-wiki) .fi-dica .fi-topo::after{animation:none!important}}
 /* Linhas do encantamento: na cor da raridade de cada bônus. */
-:is(#kt,#kt-encanto) .fi-encanto .fi-l{border-left:3px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 24%,transparent),transparent 78%)}
-:is(#kt,#kt-encanto) .fi-curta .fi-en{border-color:var(--c)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-encanto .fi-l{border-left:3px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 24%,transparent),transparent 78%)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-curta .fi-en{border-color:var(--c)}
