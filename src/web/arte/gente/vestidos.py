@@ -33,7 +33,7 @@ def marujo(P):
     r.poe('chapeu',['......nnnn......','.....NnccnN.....','N...NnnWlnnN...N','YN.NnnnlWnnnN.NY','.YNNNnnnnnnNNNY.','..YYNNNNNNNNYY..','....oYYYYYYo....'],40,34,'cabeca',23)
     # papagaio de pé no ombro: o rabo comprido desce pelas costas
     r.poe('papagaio',['..eR..','.eRWe.','.eRkYY','veRReo','vYeRR.','UyARR.','uUYv..','.uUR..','..Rv..','..R...'],33,38,'torso',21)
-    x,y=r.mao();T=Tela(W,H);p=((x-1,y),(x+8,y-4)) if not an else ((x-2,y+1),(x+7,y+3));T.traco(p,[2.4,3.4],lambda f,k:'B' if k<-.25 else 'Y' if .36<f<.48 or f>.9 else 'm' if k<.35 else 'T');r.livre('luneta',4.9,T)
+    x,y=r.mao();T=Tela(W,H);p=((x-1,y),(x+8,y-4)) if not an else ((x-2,y+1),(x+7,y+3));T.traco(p,[2.4,3.4],lambda f,k:'Y' if .36<f<.48 or f>.9 else 'N' if k<-.25 else 'n' if k<.35 else 'c');r.livre('luneta',4.9,T)
     return r.tela()
 # --- ferramentas dos corpos de folha ------------------------------------------------------------------------------------
 def troca(D,m,cond=lambda x,y:True):
@@ -55,6 +55,24 @@ def ilhas(D,n=7):
                     if q in D and q not in v:v.add(q);p.append(q)
         if len(g)<n:
             for q in g:del D[q]
+def liga(D,cor):
+    """pedaço grande que ficou solto do corpo (o pé que levanta) ganha a canela até ele"""
+    v=set();G=[]
+    for k in list(D):
+        if k in v:continue
+        p=[k];g=[];v.add(k)
+        while p:
+            x,y=p.pop();g.append((x,y))
+            for q in((x+1,y),(x-1,y),(x,y+1),(x,y-1),(x+1,y+1),(x-1,y-1),(x+1,y-1),(x-1,y+1)):
+                if q in D and q not in v:v.add(q);p.append(q)
+        G.append(g)
+    G.sort(key=len);corpo=G[-1]
+    for g in G[:-1]:
+        if len(g)<5:continue
+        a,b=min(((a,b) for a in g for b in corpo),key=lambda q:(q[0][0]-q[1][0])**2+(q[0][1]-q[1][1])**2);n=max(abs(a[0]-b[0]),abs(a[1]-b[1]))
+        for i in range(1,n):
+            x,y=round(a[0]+(b[0]-a[0])*i/n),round(a[1]+(b[1]-a[1])*i/n)
+            for q in((x,y),(x,y+1),(x,y-1)):D.setdefault(q,cor)
 def veste(D):
     T=Tela(W,H);T.d.update({k:c for k,c in D.items() if k[1]<CH});return T
 def pisca(T,P,claro,escuro,x,y,n):
@@ -71,6 +89,10 @@ def samurai(P):
     apaga(D,lambda x,y,c:c in'mM' and y<46)
     troca(D,{'0':'R','1':'R','2':'v'},lambda x,y:29<=x<=38 and abs(y-yc)<3.5)
     troca(D,dict(s='N',r='n',G='b'),lambda x,y:y<yc-.5);troca(D,dict(s='B',r='M',G='m'),lambda x,y:y>=yc-.5)
+    if an:
+        for (x,y),c in list(D.items()):
+            if x>=39 and 33+dy<=y<=44+dy:D[x,y]={'0':'n','1':'n','2':'N','b':'n','n':'N','N':'N','K':'N','P':'N'}.get(c,c) if c not in'tTLm' else c if y>=38+dy else 'b' if c in'tL' else 'n'
+        liga(D,'b')
     T=Tela(W,H)      # a espada, atrás do corpo: cabo trançado, guarda dourada, bainha escura com o fio de luz
     for x in range(mx-11,mx+(26 if an else 21)):
         y0=linha(x)-1;t=x-mx
@@ -112,7 +134,7 @@ def robo(P):
     troca(D,dict(r='c',s='b',V='n'),lambda x,y:y<37+dy);troca(D,dict(r='u',s='X',V='x'));apaga(D,lambda x,y,c:x>=41+dx and 40+dy<=y<=48 and c in'gl')
     T=Tela(W,H);vx=BX+15;_poste(T,vx,lev,(P.ar>0) if not an else P.i//2%2)
     o,m=(41+dx,36+dy),(vx-1,41+dy);j=junta(o,m,4.4,4.6,-1);T.traco([o,j,m],[3.6,3,2.8],lambda f,k:'n' if k<-.4 else 'b' if k<.3 else 'c')
-    T.d.update(veste(D).d);mapa(T,['cgl.','bcgg','nbcc','.nb.'],vx-2,40+dy)
+    T.d.update(veste(D).d);mapa(T,['.AYo','oAAYo','moAAo','.mom.'],vx-2,40+dy)
     x,y=38+dx,37+dy;mapa(T,['.uq.','uqzq','XuqU','.Xu.'],x-1,y-1)
     cx,cy=acha('glad',P,quadro('glad',P),29,22,42,31);hx,hy=32+cx,21+cy;mapa(T,['nbbn','nnbb','.nb.'],hx+4,hy+10)
     mapa(T,['....MoAm...','...MmoAYm..','..MmooAYYm.','.MmmmooAAoo','.nbcggglllc','.nbxxxxxxxc','.nbxxxxxxxc','.nbxxxxxxxc','.nbbccggggc','..MmooAAom.','..BMmmoomB.'],hx,hy)
@@ -146,6 +168,7 @@ def taverneiro(P):
     D=quadro('viking',P);cx,cy=acha('viking',P,D,39,28,47,33);dx,dy=acha('viking',P,D,36,37,42,43);mx,my=acha('viking',P,D,46,42,51,47)
     apaga(D,lambda x,y,c:y<27+cy or (y<36+cy and x>=39 and c in'cglbW' and not (x==42 and y==28+cy)))      # elmo e chifres
     apaga(D,lambda x,y,c:x<=23 or (x<=27 and c in'WlbcgKn' and 32<y<48))                                          # machado
+    apaga(D,lambda x,y,c:c in'MBKmV' and x<=29 and 34<y<49 and (x<=26 or c in'MBK'))
     ox,oy=acha('viking',P,D,53,36,57,46);R=lambda x,y:math.hypot(x-48.5-ox,(y-41-oy)*1.18)                      # escudo: a borda, depois o miolo
     apaga(D,lambda x,y,c:x>=44 and R(x,y)<11.5 and (c in'gcbKn' and R(x,y)>7.4 or c in'BMK' and y<52))
     troca(D,dict(Y='A',A='o',o='r',U='m',q='T'),lambda x,y:x>=40 and 28+cy<=y<=37+cy)                          # barba ruiva
@@ -160,8 +183,10 @@ def taverneiro(P):
         xs=[x for x,yy in T.d if yy==y+dy and x>=41]
         for x in range(min(xs or [0]),max(xs or [0])):
             if (x,y+dy) not in T.d:T.p(x,y+dy,'m')
+    for k,c in list(T.d.items()):                # a coxa da frente é calça inteira, sem pele do Viking
+        if 28<=k[0]<=33 and 43<=k[1]<52 and c in'tLT':T.d[k]='c' if c=='L' else 'b'
     mapa(T,['.m....m..','.mT..Tm..','mTTTTTTm.','mTtTTTTmM','mTtTTTTmmM','mTTTTTTmmM','mTTTTTmmmM','BBBYYBBBBB','MTTTTTTmmM','MTtTTTTmmM','MTtTmmTmmM','MTTTmBTmmM','MTTTTTTmmM','MTTTTTmmmM','MmTTTmmmM.','MmmmmmmmM.','BMMMMMMMB.'],34+dx,32+dy)
-    mapa(T,['.RCCl.','RCRCCl','.lCCRC','.clCCR','..clCl','..cCR.','...l..'],31+dx,26+dy)
+    mapa(T,['.CuCC.','CuCCuC','lCCuCC','.luCCu','..lCuC','..luC.','...l..'],31+dx,26+dy)
     # cabeça careca: testa, orelha e a costeleta ruiva
     x,y=38+cx,19+cy
     mapa(T,['....LLL....','..tLLLCLL..','.TtLLLCLLL.','.TtLLLCLLLt','.TTtLLLLLLt','.rTtLLLLLLt','.rTtsssLss.','rrtT.......','orTt.......','oorT.......'],x,y)
@@ -229,10 +254,8 @@ def tratadora(P):
             for i in range(w):T.p(x-d+i-1,y+j,'Y')
     r.livre('cabelo_tras',22.6,T);r.tom('olho_perto olho_longe',dict(K='K',D='X',G='U'))
     r.poe('chapeu',['.....mTTTm.....','....mTTtTTm....','....mTTTTTm....','....vRRReRR....','BMmmmTTTTTTTTm.','.BBMMmmmmmmmMMB'],39,32,'cabeca',23);r.poe('pena',['..z.','.qU.','.Uu.','.u..'],41,30,'cabeca',22.9)
-    x,y=r.mao();T=Tela(W,H)
-    for rx,ry,cc in ((3.8,4.8,'oaY'),(2.3,3.1,'moa')):
-        for i in range(28):g=2*math.pi*i/28;T.p(round(x+1+rx*math.cos(g)),round(y+(5 if not an else 4)+ry*math.sin(g)),cc[2] if math.sin(g)<-.3 else cc[1] if i%5 else cc[0])
-    r.livre('laco',4.9 if not an else 4.4,T);return r.tela()
+    x,y=r.mao();x,y=round(x),round(y);T=Tela(W,H);mapa(T,['..YYYa..','.YaBBaa.','YaBYaBao','YBYaaoBo','aBa..oBo','aBa..oBo','aBoaooBm','oaBooBam','.oaBBao.','..ooom..'],x-3,min(y-1,CH-11))
+    r.livre('laco',4.4,T);return r.tela()
 from heroi import _ps
 VESTIDOS=dict(marujo=marujo,samurai=samurai,robo=robo,guarda=guarda,taverneiro=taverneiro,feirante=feirante,bardo=bardo,tratadora=tratadora)
 from vestidos2 import mercador,varredor,crianca

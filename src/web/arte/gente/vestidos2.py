@@ -44,7 +44,7 @@ def varredor(P):
     T.traco([(px-2.2,cy-7),(px+2.4,cy-7)],[1.8,1.8],lambda f,k:'V' if k<0 else 'R');r.livre('vassoura',24,T);r.poe('mao_longe',['.tL','tLL','.tt'],59+vx,49,'torso',24.2)
     r.poe('cabeca',['...gtttLLLL.','...gtTtLLLL.','...gtttLLLL.','....ggtLLLLL','.....lgtLLWl.','.....glWWWWWl','.....cglWWlWl','......cglWWl.','......cglWWl.','.......cglWl.','........cgl..','.........cg..'],41,40,'cabeca',22.4)
     r.z['olho_perto']=r.z['olho_longe']=22.5;r.tom('olho_perto',dict(K='g',w='l',W='W',D='n',G='c',s='t'));r.tom('olho_longe',dict(K='g',D='n',G='c',s='t'))
-    r.poe('chapeu',['....BMmmmB....','...BMmTTTmm...','..BMmmTtTTmm..','.BMmMmmmmmmmm.','.BBMMMMMMMMMMM','.gl...........','cgl...........','.cgl..........','.cg...........'],39,35,'cabeca',23)
+    r.poe('chapeu',['....BMmmmB....','...BMmTTTmm...','..BMmmTtTTmm..','.BMmMmmmmmmmm.','.BBMMMMMMMMMMM','.glllg........','cgllllg.......','cglllgg.......','.cgllg........','..cggc........'],39,35,'cabeca',23)
     return r.tela()
 CATA=[['..R..Y.','.vRR.YY','..RWoY.','.HHWuu.','hH..uU.','.H...U.'],['.RR....','..vRYY.','.HHWooY','HhHuuo.','...UUu.','...U...'],['.R...Y.','.RRvYY.','...WYo.','.iHWuuU','.hH..uU','..h....'],['...RR..','YYoRv..','.oYWHH.','..uuHhH','.UUu...','..U....']]
 def crianca(P):
