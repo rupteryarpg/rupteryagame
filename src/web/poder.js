@@ -58,6 +58,9 @@ function projetar(s,slot,id,nivel=p.level){
  const total=poderDe(para),ganho=total-poderDe(de)
  return {antes:{...antes,...de},depois:para,resistencias:depois.resist,total,ganho,nivel}
 }
+// Para escolher peça sozinho (Vestir o melhor, venda em lote): a conta daqui dos dois lados. A ficha do servidor pode chegar um instante depois
+// da mudança, e comparar com a antiga faria uma peça pior parecer melhor.
+const melhora=(s,slot,id)=>poderDe(fichaLocal(rupteryaRPG.prever({...s.equipment,[slot]:id})))-poderDe(fichaLocal(rupteryaRPG.prever(s.equipment)))
 function mostrarGanho(copy,titulo,r){
  const linha=el('div','pw-troca',titulo+' · Poder ')
  linha.dataset.poder=r.total

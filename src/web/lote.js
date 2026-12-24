@@ -13,9 +13,9 @@ const RPLote=window.RPLote=(()=>{
  // Quanto a peça melhoraria o herói se fosse vestida agora: o Poder a mais ou, na bolsa, os espaços a mais. Zero para a que não serve.
  const cabem=id=>book.get(id)?.stats?.capacity||0;
  function ganho(i,s){
-  if(reason(i,p.id,p.level,s.equipment))return 0;
+  if(retired.has(i.slot)||reason(i,p.id,p.level,s.equipment))return 0;
   if(i.slot==='bag')return Math.max(0,cabem(i.id)-cabem(s.equipment.bag));
-  let top=0;for(const k of i.slot==='ring'&&ring2Live?['ring','ring2']:[i.slot])try{top=Math.max(top,projetar(s,k,i.id).ganho)}catch{}return top
+  let top=0;for(const k of i.slot==='ring'&&ring2Live?['ring','ring2']:[i.slot])try{top=Math.max(top,melhora(s,k,i.id))}catch{}return top
  }
  function monta(){
   const s=raw(),l=[],conta={};

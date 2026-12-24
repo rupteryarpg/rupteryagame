@@ -919,7 +919,7 @@ function quickPick(s){
   if(i.slot==='bag'){if(!best&&(i.stats?.capacity||0)>(book.get(eq.bag)?.stats?.capacity||0))best={n,k:'bag',v:0};return}
   for(const k of i.slot==='ring'&&ring2Live?['ring','ring2']:[i.slot]){
    if(k==='ring2'&&!eq.ring)continue;
-   const v=projetar(s,k,i.id).ganho;if((!eq[k]||v>0)&&(!best||v>best.v))best={n,k,v}
+   const v=melhora(s,k,i.id);if((!eq[k]||v>0)&&(!best||v>best.v))best={n,k,v}
   }
  });
  quickVisto=[k0,best];return best

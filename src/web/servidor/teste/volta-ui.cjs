@@ -18,6 +18,10 @@ async function rodada(celular){
   await ficha({bag:['arco-de-teixo',boa]});await p.waitForSelector('#kt-quick:enabled');await toca(p.locator('#kt-quick'));await ate(b=>rupteryaRPG.equipment().weapon===b,boa);assert(await p.evaluate(()=>Armory.meuPoder())>poder);assert.deepEqual((await heroi()).bag,['arco-de-teixo','espada-da-vigilia'],'a peça antiga volta para a mochila')
   // A bolsa maior também entra, e a venda em lote a deixa de fora enquanto for melhor que a do corpo.
   await ficha({bag:['mochila-de-couro','arco-de-teixo']});await ate(()=>rupteryaRPG.bag().includes('mochila-de-couro'));assert.deepEqual(await p.evaluate(()=>RPLote.monta().l.map(o=>[o.i.starBase||o.i.id,o.g>0]).sort()),[['arco-de-teixo',false],['mochila-de-couro',true]])
+  // Quem está bem vestido: peça fraca não leva seta nem entra, mesmo antes de a ficha do servidor chegar (aqui ela ainda é a de antes). Tipo de peça que saiu do jogo também não.
+  const forte=(await sql(`select id from ${P}cat_itens where slot='chest' and base=id and kit and not premium and not eco and fonte is null and nivel between 30 and 40 and 'glad'=any(classes) order by (atributos->>'def')::numeric desc nulls last limit 1`))[0].id
+  await ficha({equipment:{chest:forte},bag:['colete-de-peles','colete-de-peles','bracelete-de-prata']});await ate(()=>rupteryaRPG.bag().includes('bracelete-de-prata'));assert.deepEqual(await p.evaluate(()=>RPLote.monta().l.map(o=>[o.i.id,o.g>0])),[['colete-de-peles',false],['colete-de-peles',false],['bracelete-de-prata',false]]);assert.equal(await p.locator('#kt-quick').isDisabled(),true)
+  await ficha({bag:['mochila-de-couro','arco-de-teixo'],equipment:{weapon:boa}});await ate(()=>rupteryaRPG.bag().includes('mochila-de-couro'))
   await p.waitForSelector('#kt-quick:enabled');await toca(p.locator('#kt-quick'));await ate(()=>!!rupteryaRPG.equipment().bag);assert.deepEqual((await heroi()).bag,['arco-de-teixo']);assert.equal(await p.locator('#kt-quick').isDisabled(),true)
   await p.keyboard.press('i')
   // ── Vender em lote
