@@ -246,15 +246,19 @@ def coisas(p,c):
             na_parede(p,deita(contorna(a,'0c070a'),g),x-w//2+M,y+HOR,2,3,.5)
         return
     for a,x,dy in ((peca('ctBarrel'),-84,7),(pb(peca('ctCrate')),-60,8),(peca('ctLogs'),-196,8),(peca('ctLogs'),-214,9),(vira(peca('ctLogs')),-205,-7),(peca('ctBarrel'),597,7),(peca('ctBarrel'),621,8),(peca('ctTall'),735,7),(peca('ctChest'),672,9),(peca('ctPitcher2'),692,9),(peca('ctCrate'),757,9)):P(a,x,dy)
-    P(cama(),334,9)
-def cama(w=64,h=34):
-    """cama de tora no nicho: cabeceira, travesseiro de linho e a manta de lã dobrada"""
-    o=vazio(w,h);yy,xx=np.mgrid[0:h,0:w].astype(float);r=(xx>5)&(xx<w-6)&(yy>22)&(yy<29);o[r]=tinta(np.clip(.5+.2*(yy<24)-.02*(yy-22)+(fbm(w,h,18,3,841,2)-.5)*.5,.05,.9),CAR,.1)[r]
-    c=(xx>5)&(xx<w-6)&(yy>=16+1.2*np.sin(xx*.16))&(yy<=25+1.4*np.sin(xx*.34+1));t=.60-.05*(yy-16)+.10*np.sin(xx*.55+yy*.2)+(ruido(w,h,4,4,843)-.5)*.22;o[c]=tinta(np.clip(t,.05,.95),MARE,.12)[c]
-    z=c&(np.abs((xx-20)%14-7)<1.1);o[z]=tinta(np.clip(t+.08,.05,.95),OURO,.1)[z];z=c&(xx>w-22);o[z]=tinta(np.clip(t+.10,.05,.95),pal('4a3c40 6e5c58 94806e b8a488 d8c8a4'),.1)[z]
-    q=((xx-(w-15))/8.6)**2+((yy-14)/4.2)**2<1;o[q]=tinta(np.clip(.86-.07*(yy-10)-.02*(xx-(w-15)),.1,.98),pal('5c4e50 8a7870 b4a48e d8caa8 f2e8c8'),.1)[q]
-    for x,y0 in ((3,13),(w-4,3)):tora(o,[(x,h-2,2.8),(x,y0+4,2.6),(x,y0,2.2)],CAR,845+x,sombra_=False)
-    tora(o,[(w-5,7,1.8),(w-5,15,1.8)],CAR,849,sombra_=False);return contorna(o,'0c070a')
+    P(cama(),330,12)
+def cama(w=66,h=40):
+    """cama de tora no nicho: cabeceira alta à direita, estrado de tábua, colchão de palha, manta de lã clara com listra vinho e travesseiro de linho"""
+    o=vazio(w,h);yy,xx=np.mgrid[0:h,0:w].astype(float);LIN=pal('5c4e50 8a7870 b4a48e d8caa8 f2e8c8');n=(fbm(w,h,18,3,841,2)-.5)*.5
+    r=(xx>5)&(xx<w-6)&(yy>27)&(yy<36);o[r]=tinta(np.clip(.66+.24*(yy<29)-.30*(yy>33)-.03*(yy-27)+n,.05,.95),CAR,.1)[r]                       # estrado
+    r=(xx>6)&(xx<w-7)&(yy>=20)&(yy<=27);o[r]=tinta(np.clip(.74-.06*(yy-20)+n*.5,.1,.95),LIN,.1)[r]                                          # colchão
+    dobra=1.0*np.sin(xx*.21+.6);c=(xx>5)&(xx<w-21)&(yy>=16+dobra)&(yy<=30+1.3*np.sin(xx*.42+1));t=.66-.035*(yy-16)+.13*np.sin(xx*.5+yy*.16)+(ruido(w,h,4,5,843)-.5)*.2;t=np.where(yy<18+dobra,t+.2,t);o[c]=tinta(np.clip(t+.10,.05,.97),pal('5a4a44 86705c b09a7c d6c29c f0e2c0'),.12)[c]
+    z=c&((np.abs((xx-13)%13-6)<.9)|(yy>27+1.3*np.sin(xx*.42+1))&(yy<29+1.3*np.sin(xx*.42+1)));o[z]=tinta(np.clip(t+.02,.05,.95),VINHO,.1)[z]
+    z=(xx>=w-24)&(xx<w-20)&(yy>=16)&(yy<=28);o[z]=tinta(np.clip(.8-.05*(yy-16),.1,.95),LIN,.1)[z]                                           # a ponta do lençol virada
+    q=((xx-(w-13))/7.6)**2+((yy-16)/4.8)**2<1;o[q]=tinta(np.clip(.92-.075*(yy-11)-.02*(xx-(w-13)),.1,.98),LIN,.1)[q]
+    for x,y0 in ((3,14),(w-4,2)):tora(o,[(x,h-2,2.9),(x,y0+4,2.7),(x,y0,2.3)],CAR,845+x,sombra_=False)
+    for y in (6,12):tora(o,[(w-10,y+1,1.4),(w-5,y,1.8)],CAR,849+y,sombra_=False)
+    return contorna(o,'0c070a')
 def porao(H,x,y):
     """a adega embaixo do assoalho, para quem joga com o celular em pé: arcos de pedra, barris deitados e caixas, tudo na penumbra"""
     o=alvenaria(np.ones((H,W),bool),881,PED[:7],(9,14),(14,28),.24,3.,0,.02);v=np.zeros((H,W),bool);r=random.Random(883)
@@ -335,20 +339,22 @@ def primeiro_plano(c):
     for X_,s in ((-172,921),(690,923)):
         a=vazio(44,480);tubo(a,curva([(22,478,17),(22,440,14),(23,300,12.5),(21,150,12),(22,2,13)]),B,s,casca=.7);g.poe(recorta(a),de(X_),214)
     c.solta('poeira',34,['ffe9b0','f0c878','fff6d8'],-96,140)
+def luz_do_chao(c):
+    H=c.terra.shape[0];x,y=grade(H,-BARRA);L=campo(W,H,[(a,b,r,q,f*(.80 if b<170 else 1),z) for a,b,r,q,f,z in c.fontes],(.86,.76,.80),-M,-BARRA);L=np.where((y>165)[...,None],L*np.array([.62,.60,.64]),L);L+=luar(x,y)[...,None]*np.array([.30,.48,.80]);L*=(np.clip(.52+(y-1)/26.,.52,1)*np.clip(1.12-np.abs(x-256)/900.-np.where(y<166,np.clip((y-128)/150.,0,1)*.30,.28),.3,1))[...,None];return L
 def casa(n=2):
     global N;N=n;c=Dg('casa' if n==1 else 'casa2','0d090e','0b070b',(.49,.42,.50));c.LZ=[];c.terra=chao_();vale(c);p=vazio(W,ALT);parede(p);toras(p);forro(p);janela(p);porta(p);forja(p);escada(p)
     # nicho de pano escuro, com a cama
-    if N>1:n=forma(W,ALT,MP([(300,-90),(366,-90),(368,-40),(366,6),(301,6),(299,-40)]),931,1.5,14);x,y=grade(ALT,-HOR);t=.30+(np.sin((x-300)*.42+np.sin(y*.05))*.10)+(fbm(W,ALT,16,40,933,2)-.5)*.30-.12*(np.abs(x-333)<16);p[n]=tinta(np.clip(t,.03,.8),VIO,.12)[n];tora(p,[(296,-91,2.2),(332,-92,1.9),(372,-90,2.2)],OURO,935)
+    if N>1:n=forma(W,ALT,MP([(300,-90),(350,-90),(351,-40),(350,2),(301,2),(299,-40)]),931,1.5,14);x,y=grade(ALT,-HOR);t=.30+(np.sin((x-300)*.42+np.sin(y*.05))*.10)+(fbm(W,ALT,16,40,933,2)-.5)*.30-.12*(np.abs(x-325)<14);p[n]=tinta(np.clip(t,.03,.8),VIO,.12)[n];tora(p,[(297,-91,2.2),(325,-92,1.9),(354,-90,2.2)],OURO,935)
     lareira(p);pilares(p);coisas(p,c);c.plano=p
     # fontes
     FT=[(-4,-28,120,'ff7430',.84,.9),(-4,18,130,'ff8438',.50,.46),(408,-16,150,'ff9038',.82,.95),(408,-66,70,'ff9c48',.42,.8),(408,40,210,'ff9c4c',.46,.50),(201,-44,130,'5c86e4',.46,.8),(664,-120,90,'ffb860',.7,.9),(256,-190,330,'c8804c',.50,.6),(150,268,130,'ffa050',1.2,.8),(452,262,120,'ffa050',1.1,.8),(-90,268,120,'ffa050',1.0,.8)]
     if N==1:FT=[(a,b,r,k,f*.86,z) for a,b,r,k,f,z in FT]+[(260,-122,104,'ffbe6c',.8,.9)]
-    else:FT+=[(333,-74,58,'c88cff',.40,.9),(150,-122,104,'ffbe6c',.85,.9),(372,-122,104,'ffbe6c',.85,.9)]
+    else:FT+=[(326,-40,46,'ffbe7c',.55,.9),(150,-122,104,'ffbe6c',.85,.9),(372,-122,104,'ffbe6c',.85,.9)]
     c.fontes+=FT
     LP=((292,12,1),(-124,16,1),(628,10,0)) if N==1 else ((32,14,0),(292,12,1),(512,13,0),(-124,16,1),(628,10,0))
     for X_,h,s in LP:c.fontes+=[(X_,-66,74,'ffbe6c',.72,.9),(X_,16,78,'ffb060',.34,.42)]
     # luz assada: chão com o luar dos vidros e a sombra da parede; parede com as pontas no escuro
-    H=c.terra.shape[0];x,y=grade(H,-BARRA);L=campo(W,H,[(a,b,r,q,f*(.80 if b<170 else 1),z) for a,b,r,q,f,z in c.fontes],(.86,.76,.80),-M,-BARRA);L=np.where((y>165)[...,None],L*np.array([.62,.60,.64]),L);L+=luar(x,y)[...,None]*np.array([.30,.48,.80]);L*=(np.clip(.52+(y-1)/26.,.52,1)*np.clip(1.12-np.abs(x-256)/900.-np.where(y<166,np.clip((y-128)/150.,0,1)*.30,.28),.3,1))[...,None];ch=indexa(ilumina(c.terra,L),72);ch=aquieta(ch,58);ch[BARRA+176:]=aquieta(indexa(ch[BARRA+176:],34),44);c.terra=ch
+    L=luz_do_chao(c);ch=indexa(ilumina(c.terra,L),72);ch=aquieta(ch,58);ch[BARRA+176:]=aquieta(indexa(ch[BARRA+176:],34),44);c.terra=ch
     q=c.banha(p,-M,-HOR);x,y=grade(ALT,-HOR);k=np.clip(1-(np.abs(x-256)-300)/330.,.25,1)*np.clip(1-(-104-y)/460.,.62,1);k=np.floor((k+(bay(ALT,W)-.5)*.05)*16)/16;multiplica(q,q[...,3]>0,k);q=aquieta(indexa(q,112),40);a=HOR-112;q[:a]=indexa(aquieta(q[:a],256,3),40);cola(q,indexa(c.vivo,40),0,0);c.plano=q
     c.fixo('chao',ch,-M,-BARRA);c.fixo('plano',q,-M,-HOR)
     # ---------- o que se mexe ----------
@@ -358,7 +364,7 @@ def casa(n=2):
     f=fole();c.quadros([(indexa(c.banha(f,-62,-34),20),8,-62,2,5)])
     g=c.grupo()
     if N>1:
-        for a,X_,y_ in ((cortina(22,92,VIO,5,1),307,-90),(cortina(20,92,VIO,9,-1),360,-90)):a=lit(a,X_,y_);g.pendura(a,X_,y_,[14,a.shape[0],5.0,6,7])
+        for a,X_,y_ in ((cortina(20,60,VIO,5,1,.72),309,-90),(cortina(18,60,VIO,9,-1,.72),343,-90)):a=lit(a,X_,y_);g.pendura(a,X_,y_,[14,a.shape[0],5.0,6,7])
     a,r=gato();base(c.plano,a,171+M,HOR-16);c.quadros([(r,12,174,1,6)]) # à direita do depot (depot.py), que fica no x 145
     for X_,h,s in LP:a,pf,l=lampiao_(h,s);g.pendura(a,X_,-93,pf,luz=l)
     for X_,Y_,s in ((((260,-142,1),) if N==1 else ((150,-142,1),(372,-142,0)))+((150,214,0),(452,208,1),(-90,214,0))):a,pf,l=lampiao_(10,s);g.pendura(a,X_,Y_,pf,luz=l)

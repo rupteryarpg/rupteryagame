@@ -521,6 +521,7 @@ function abrirBencao(){
 // @include balcao-arte.js
 // @include lateral-arte.js
 // @include depot-arte.js
+// @include lateral-arte-moveis.js
 // @include lateral-arte-vorgath.js
 // @include lateral-arte-cursed.js
 // @include lateral-arte-altheon.js
@@ -1101,6 +1102,7 @@ function interact(o){
  else if(h.id==='w_hunt')showGuide();
  else if(h.id==='w_quests')window.RPQuests?.abrir();
  else if(h.id==='w_depot')window.RPDepot?.abrir();
+ else if(h.id==='w_casa')window.RPCasa?.abrir();
  else if(h.id==='minha_casa')minhaCasa();
  else trade(h.id);
  return true
