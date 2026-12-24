@@ -174,7 +174,8 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 /* Os espaços acima e abaixo do painel equilibram o letreiro sem fixar a altura do formulário. */
 #gate-access .gate-cavern:before,#gate-access .gate-cavern:after{content:"";flex:1 1 0px}
 #gate-access .gate-cavern:before{flex-basis:var(--rebaixo)}
-#gate-access .gate-cavern:after{flex-basis:max(0px,var(--logo) / 3 + var(--respiro) - var(--rebaixo))}
+/* 60px: a fila de bandeiras das línguas, logo abaixo do painel. */
+#gate-access .gate-cavern:after{flex-basis:max(0px,var(--logo) / 3 + var(--respiro) - var(--rebaixo) - 60px)}
 #gate-access .gate-title{
   width:var(--logo);aspect-ratio:3/1;flex:none;margin-bottom:var(--respiro);
   background:url(arte/entrada/rupterya.webp) center/contain no-repeat;
