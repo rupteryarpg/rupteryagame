@@ -63,8 +63,9 @@ const RPWiki=window.RPWiki=(()=>{
   for(const b of d.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',String(!busca&&b.dataset.cat===cat));
   aba==='itens'?listaItens(L):listaMonstros(L);L.scrollTop=y
  }
+ // A busca olha o jogo inteiro; o filtro de herói só vale nas categorias.
  function listaItens(L){
-  const C=CATS.find(c=>c.k===cat),s=raw(),comHeroi=!!busca||!GERAL.has(cat),sel=d.querySelector('#wk-heroi'),mais=d.querySelector('#wk-melhor');
+  const C=CATS.find(c=>c.k===cat),s=raw(),comHeroi=!busca&&!GERAL.has(cat),sel=d.querySelector('#wk-heroi'),mais=d.querySelector('#wk-melhor');
   sel.hidden=!comHeroi;mais.hidden=!!busca||GERAL.has(cat)||heroi!=='mine'||!s;mais.setAttribute('aria-pressed',String(melhor));
   let l=entries.filter(i=>(busca?lower([i.name,i.oldName,i.subtype,i.boss,rarities[rankOf(i)]?.name].join(' ')).includes(busca):C.f(i))&&existe(i));
   if(comHeroi&&heroi!=='all'){const h=heroi==='mine'?p.id:heroi;l=l.filter(i=>!i.slot||isBag(i)||permissions(i).includes(h))}
