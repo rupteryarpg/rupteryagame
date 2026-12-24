@@ -116,6 +116,8 @@ O boneco do jogo manda na roupa, na cor e na arma. A pintura dá idade, osso e t
 
 **Guerreiro.** Uns 35 anos, maxilar largo, cabelo castanho crespo e barba curta, olhos verdes por cima da borda do escudo. Armadura de placas de aço, fivela dourada, capa vermelha. Escudo redondo preto com a cara de demônio vermelha de olhos amarelos e aro de aço. Espada reta. Está sempre entre o Minotauro e os outros.
 
+**Anão.** Uns 50 anos, baixo e muito largo, dois terços da altura do Guerreiro, narigão, olhos azuis bravos. Elmo redondo de aço com a viseira de grade levantada, para o rosto aparecer. Barba castanha enorme até o cinto, em mechas grossas com argolas. Túnica azul com barra dourada, cota nos braços, luva de couro, capa vermelha. Machado de duas lâminas e cabo de madeira, sempre com as duas mãos.
+
 **Minotauro.** O dobro da altura do Guerreiro. Pele laranja-queimada, focinho largo, olhos vermelhos, chifres brancos e curvos, pelo marrom-vinho na nuca e nas canelas. Braçadeiras de couro, caveira no cinto, tanga rasgada. Machado enorme de lâmina gasta. A mesma escada de cor da pele dos heróis, um tom mais escura.
 
 Herói novo na entrada ganha a ficha aqui antes de ser pintado.

@@ -5,11 +5,21 @@
 - (24/12/2026) Mago ataca, a Clériga cura o Guerreiro, o Guerreiro defende com o escudo e o Minotauro ataca.
 - (24/12/2026) Segunda referência, com quatro aventureiros na mata: "quero que você aprenda ele para gente criar nossos personagens", "checklist de cada detalhe, os rostos, cores, cabelos, tudinho".
 
+- (24/12/2026) Cena nova, no lugar da luta com o Minotauro: "gerar os 4 heróis, um anão preparando o machadão, guerreiro, Clériga e mago, olhando para frente, preparados para atacar como se o jogador fosse ser enfrentado por eles; o mago preparando magia, luzes na mão da Clériga, Guerreiro posicionando escudo". "Ambiente é noite e eles estão em umas ruínas quase igual na imagem com uma fogueira". "Você não vai criar pixel arte né?"
+
 ## Recusado (não repetir)
 - (24/12/2026) A cena da entrada em pixel art: "não pedi nada em pixel art pra você aqui".
 
 ## Aprovado
 Nada ainda. Da primeira pintura ele só disse "tá tudo bem", sem aprovar.
+
+## Pintura dos quatro heróis (24/12/2026, esperando a aprovação)
+Gerada com o sim do dono, 259 créditos, 2048 × 1152. Fluxo `XsRfdcAjiuvKAvfBKDOT`, geração `CJv7H6zvGhmmNkVTP4Eo`.
+- Passou no olho: os oito olhos à vista, mãos com cinco dedos, Clériga loira, luz azul no Mago, fogueira contra a noite azul, e os quatro rostos livres com a janela do login por cima em 1280 × 720 e 844 × 390.
+- A janela cobre parte da segunda lâmina do machado.
+- Régua: 13 medidas fora, quase todas por pouco. A luz da pele é menos amarela que na referência e a mata tem detalhe demais.
+- Testado e largado: puxar a luz da pele para o amarelo por código acerta a régua, mas deixa o cabelo da Clériga laranja. Vale o olho.
+- Falta: versão em pé, camadas e animação.
 
 ## Primeira pintura da cena (24/12/2026, sem aprovação)
 Medida na prévia de 1024 × 576: 20 dos 43 números fora da faixa.
