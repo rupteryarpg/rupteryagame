@@ -20,7 +20,9 @@ const RPCor=(()=>{
    w_centaur_labirinto:[...r(PELE,T.bronze,4),...r(ACO,OURO)],w_cyclops_labirinto:[...r(PELE,T.bronze),...r(VERDE,l('1a1c34 2c3050 444c74 6c78a0 a0b0cc'))],w_minotaur_labirinto:r(PELE,T.bronze),w_asterio:[...r(PELE,T.ebano),...r(ACO,OURO)],
    // Cérbero: o índigo do pacote sumia no basalto do Trono de Hades (régua `leitura`: corpo 20,7 e claro 2,1; em violeta, 32 e 16)
    w_cerberus:[['1a1932','241f4c'],...r(ACO,l('3e3a70 6a68a8 989ad0 bec6ee e8eeff ffffff'))],
-   w_skeleton_cripta:r(CINZA,l('17241c 2c4032 4c6a4e 7e9e76 b6cfa0')),w_skull_cripta:[...r(CINZA,l('17241c 2c4032 4c6a4e 7e9e76 b6cfa0')),...r(VERDE,l('2a1548 4f2a86 7b46c4 ad7bea e3c8ff'))],w_rider_cripta:r(VERDE,l('102a5c 1b4f9c 2f7fd6 5fb4f0 b9e6ff'))}
+   w_skeleton_cripta:r(CINZA,l('17241c 2c4032 4c6a4e 7e9e76 b6cfa0')),w_skull_cripta:[...r(CINZA,l('17241c 2c4032 4c6a4e 7e9e76 b6cfa0')),...r(VERDE,l('2a1548 4f2a86 7b46c4 ad7bea e3c8ff'))],w_rider_cripta:r(VERDE,l('102a5c 1b4f9c 2f7fd6 5fb4f0 b9e6ff')),
+   // Rupturas das quests: a luz roxa do rasgo tinge quem passou por ele
+   w_rat_fenda:[...r(PELE,l('1c0c3c 34167a 5a2cb8 8a54e4 b48af8 dcc4ff f4eaff')),...r(CINZA,l('1c1034 2e1c50 4a3078 7450a8 a888d8'))],w_eye_fenda:[...r(PELE,l('1c0c3c 34167a 5a2cb8 8a54e4 b48af8 dcc4ff f4eaff')),...r(VERDE,l('0a2050 0e3e88 1a6cc0 34a4e0 74dcf4')),...r(CINZA,l('1c1034 2e1c50 4a3078 7450a8 a888d8'))]}
  const num=h=>parseInt(h,16)
  // Devolve a folha tingida (um canvas que se passa por imagem) ou a própria imagem quando não há troca.
  function tinge(id,im){

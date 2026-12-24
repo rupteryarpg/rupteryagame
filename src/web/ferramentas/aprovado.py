@@ -18,7 +18,7 @@ HEROIS='glad arch mage pyro monk clerig viking dwarf w_sacerdote'.split();CHEFES
 SALAS='cume1 caldeira1 fenda1'.split()
 LUGAR={'cena':lambda k:k!='casa' and k[:3]!='dg_' and k not in SALAS,'caverna':lambda k:k[:3]=='dg_','sala':lambda k:k in SALAS,'casa':lambda k:k=='casa'}
 FORA='w_wolf sam goblin glow bright bare tiny_bare'.split()
-SO_ALTO={'chapado','reta','repete','mancha','solto','emenda','tranco','parados','pe','custo','cores_texto','frase','botao','descricao','larg','alt'} # só o alto é defeito
+SO_ALTO={'cores','chapado','reta','repete','mancha','solto','emenda','tranco','parados','pe','custo','cores_texto','frase','botao','descricao','larg','alt'} # só o alto é defeito
 SO_BAIXO={'letra','botao_h','valores','contorno'}                                                                            # só o baixo é defeito
 def partes(f):
     """prova-cena.cjs junta as capturas em grade de duas colunas, com 6 px entre elas."""
@@ -61,6 +61,9 @@ def mede(p):
             except Exception:continue
             if m:G[g].append(m);nomes[g].append(id)
             L[g][t].append(l)
+    # Morador novo é feito no pixel dos heróis (1,3): a faixa dele junta os heróis e os três moradores com serviço.
+    G['morador']+=G['heroi'];nomes['morador']+=nomes['heroi']
+    for t in ('parado','anda'):L['morador'][t]+=L['heroi'][t]
     for g in G:D[g]={'pecas':nomes[g],'faixa':faixa(G[g]),'laco':{t:faixa(v) for t,v in L[g].items() if v}}
     T=json.load(open(p+'/tela.json'));J={n:med_janela(v) for n,v in T.items()};D['janela']={'pecas':list(J),'faixa':{t:faixa([v[t] for v in J.values() if t in v]) for t in('pc','pe','deitado')},'letras':sorted({f for v in T.values() for m in v.values() for f in m['fontes']})}
     s={x['s'] for v in T.values() for m in v.values() for x in m['textos'] if not x['botao']};pal=lambda f:len(f.split())

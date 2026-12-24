@@ -30,8 +30,8 @@ function montar(d){
  const texto=proprios.map(i=>[i.id,i.slot,i.nivel,classe(i.classes),i.maos||'',(i.kit?'k':'')+(i.premium?'p':'')+(i.eco?'e':'')+(i.grupo?'c':''),i.raridade,i.loja?.[0],i.preco,i.venda===Math.floor(i.preco/2)?'':i.venda,i.mana,i.fonte,i.chance,i.eco_de,
   i.eco_de?'':Object.keys(i.atributos).length?JSON.stringify(i.atributos):''].map(v=>v??'').join('|')).sort().join('\n')
  const criaturas=Object.entries(d.mobs).filter(([id,m])=>!m.passive&&d.tipos[id]).map(([id,m])=>{
-  const t=d.tipos[id],chefe=!!m.boss
-  return [id,m.level||t.level||1,m.xp,m.gold,chefe,m.hp,Math.round(m.hp*(chefe?1.4:1.25)),t.def,t.mdef,t.resist||{},d.ecos.includes(id)]
+  const t=d.tipos[id],chefe=!!m.boss&&!m.quest // chefe de quest: vida de chefe, saque de monstro comum
+  return [id,m.level||t.level||1,m.xp,m.gold,chefe,m.hp,Math.round(m.hp*(m.boss?1.4:1.25)),t.def,t.mdef,t.resist||{},d.ecos.includes(id)]
  }).sort((a,b)=>a[0]<b[0]?-1:1)
  const herois=d.classes.map(c=>[c.id,c.hp,c.mp,c.dmg,c.rate,c.range,...d.base[c.id],d.inicio[c.id]||[]])
  const habilidades=d.classes.flatMap(c=>['a','q','e','r','f'].map(k=>{

@@ -538,6 +538,7 @@ function abrirBencao(){
 // @include lateral-arte-jardim.js
 // @include lateral-arte-caldeira.js
 // @include lateral-arte-fenda.js
+// @include lateral-arte-ruptura.js
 // @include lateral-arte-gvg.js
 // @include lateral-arte-cidade.js
 // @include lateral-arte-dg-bosque.js
@@ -552,6 +553,8 @@ function abrirBencao(){
 // @include sprites-gente.js
 // @include lateral-gente.js
 // @include dungeon.js
+// @include quests-arte.js
+// @include quests.js
 const Frontier=(()=>{
 const units={"w_drake":{"w":158,"foot":116,"ax":83,"height":66,"width":54,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_centaur":{"w":148,"foot":83,"ax":80,"height":59,"width":71,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_cyclops":{"w":245,"foot":115,"ax":119,"height":70,"width":68,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_demon":{"w":162,"foot":146,"ax":71,"height":85,"width":102,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_dragon":{"w":144,"foot":82,"ax":89,"height":65,"width":92,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_eye":{"w":150,"foot":117,"ax":75,"height":76,"width":66,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_gargoyle":{"w":144,"foot":94,"ax":75,"height":74,"width":78,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_goblin":{"w":116,"foot":71,"ax":62,"height":43,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_gryphon":{"w":112,"foot":86,"ax":50,"height":61,"width":59,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_harpy":{"w":96,"foot":78,"ax":46,"height":48,"width":40,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_rider":{"w":150,"foot":137,"ax":72,"height":102,"width":74,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_imp":{"w":128,"foot":45,"ax":66,"height":34,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_orc":{"w":150,"foot":68,"ax":82,"height":50,"width":36,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_medusa":{"w":150,"foot":109,"ax":82,"height":55,"width":60,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_mimic":{"w":96,"foot":81,"ax":54,"height":50,"width":56,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_minotaur":{"w":128,"foot":116,"ax":58,"height":78,"width":73,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_skull":{"w":160,"foot":72,"ax":80,"height":43,"width":51,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_satyr":{"w":96,"foot":81,"ax":52,"height":55,"width":50,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_watcher":{"w":128,"foot":112,"ax":59,"height":72,"width":66,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_skeleton":{"w":89,"foot":77,"ax":46,"height":65,"width":44,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_wolf":{"w":158,"foot":113,"ax":78,"height":67,"width":75,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_witch":{"w":125,"foot":117,"ax":66,"height":67,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_alchemist":{"w":96,"foot":80,"ax":48,"height":66,"width":75,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_blacksmith":{"w":96,"foot":79,"ax":42,"height":54,"width":67,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_enchanter":{"w":128,"foot":80,"ax":64,"height":70,"width":121,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true}};
 /* Os centros das áreas usam SQMs. O eixo d cresce da estrada para o fundo da área. */
@@ -791,7 +794,8 @@ for(const [id,base,name,nivel,espolio] of [
  ['w_asterio','w_minotaur','Astério',35,'w_satyr3'],
  ['w_skeleton_cripta','w_skeleton','Esqueleto da Cripta',10], // dungeon Catacumbas de Morvane (dungeon.json)
  ['w_skull_cripta','w_skull','Caveira da Cripta',12],
- ['w_rider_cripta','w_rider','Cavaleiro Sepulcral',16,'w_skeleton']
+ ['w_rider_cripta','w_rider','Cavaleiro Sepulcral',16,'w_skeleton'],
+ ['w_eye_fenda','w_eye','Vigia da Ruptura',6,' '] // rupturas das quests (quests.json); sem espólio próprio até o dono definir a recompensa
 ]){
  const old=MOB_TYPES[base];if(!old||!units[base])throw Error('Variante sem original '+id);
  units[id]=units[base];
@@ -800,6 +804,12 @@ for(const [id,base,name,nivel,espolio] of [
  entry.speed=old.speed;entry.range=old.range;if(old.labelOffset)entry.labelOffset=old.labelOffset;
  VARIANTES[id]=base;ESPOLIO_DE[id]=espolio||base; // espólio: o do original ou o de um monstro de nível parecido
 }
+// Chefes das quests: arte em sprites-quests.js, golpes em chefes-golpes.js. `quest` diz ao servidor que não são de sala (sem selo nem núcleo garantidos).
+{units.q_olho={...units.w_eye};register({id:'q_olho',key:'olho',name:'Olho da Ruptura',level:6,range:2,height:36,kind:'dark',boss:true,quest:true,skills:[{name:'Encarar',type:'encarar'},{name:'Volta dos mundos',type:'ponteiro'},{name:'Chão partido',type:'placas'}]},FRONTIERS[3]);
+ VARIANTES.q_olho='w_eye';ESPOLIO_DE.q_olho='';
+ // A ratazana vem de outra folha (sprites-bichos.js): entra com números entre os das duas de Morvane.
+ MOB_TYPES.w_rat_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana da Ruptura',level:5,hp:118,xp:77,gold:14,dmg:16};definitions.w_rat_fenda={level:5,family:'Fera',def:9,mdef:5,kind:'pierce',resist:{fire:-15,blunt:-10,poison:30}};
+ VARIANTES.w_rat_fenda='w_rat_gigante';ESPOLIO_DE.w_rat_fenda='w_rat_gigante'}
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
@@ -818,12 +828,13 @@ const hosts=[
  {id:'w_alchemist',name:'Alquimista',bar:54},
  {id:'w_enchanter',name:'Encantadora',bar:54},
  {id:'w_hunt',name:'Casa de Caça',bar:55},
+ {id:'w_quests',name:'Quests',bar:52}, // a Cartógrafa (quests.js); o desenho dela fica em lateral-gente.js
  {id:'w_depot',name:'Depot',bar:42} // o baú da conta (depot.js); o desenho dele fica em lateral.js
 ];
 units.w_hunt={...units.w_blacksmith};
 RAW.w_hunt=units.w_hunt;
 MOB_TYPES.w_hunt={front:true,passive:true,name:'Casa de Caça',hp:1,range:0,xp:0,gold:0,dmg:0,speed:0,zone:-1,bar:55};
-MOB_TYPES.w_depot={...MOB_TYPES.w_hunt};
+MOB_TYPES.w_depot={...MOB_TYPES.w_hunt};MOB_TYPES.w_quests={...MOB_TYPES.w_hunt};
 for(const h of hosts)Object.assign(MOB_TYPES[h.id],{name:h.name,bar:h.bar,town:true});
 let lastDoor=null;
 function travel(point,name){
@@ -832,6 +843,7 @@ function travel(point,name){
  if(!Lateral.de(huntAt(center(...point)))){point=START;name='Praça Central'} // andar vago: vai para a cidade
  const destination=huntAt(center(...point));
  if(!destination||!destination.solid.includes('0')){notify('Sem piso livre no destino');return}
+ if(window.RPDungeon?.zona(destination.id)&&RPDungeon.daQuest())name=Lateral.nome(destination,center(...point)); // na ruptura cada trecho tem nome
  clearEvents();window.RPCombat?.reset();window.RPClassFX?.clear();activateHunt(center(...point));
  const q=nearestFree(p,center(...point));if(!q)return;
  clearSam();keys={};target=null;auto=false;path=[];walkGoal=clickMark=pendingDir=null;
@@ -1077,6 +1089,7 @@ function interact(o){
  const h=approach(o);if(!h)return false;
  if(h.dungeon)RPDungeon.clique();
  else if(h.id==='w_hunt')showGuide();
+ else if(h.id==='w_quests')window.RPQuests?.abrir();
  else if(h.id==='w_depot')window.RPDepot?.abrir();
  else if(h.id==='minha_casa')minhaCasa();
  else trade(h.id);
@@ -1206,7 +1219,7 @@ function installCombat(){
  }
  for(const [id,base] of Object.entries(window.RP_VARIANTES)){
   const t=window.rupteryaRPG.monsterTypes,v=t[id],b=t[base];if(!v||!b)throw Error('Elementos: variante sem ficha '+id)
-  if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[ESPOLIO_DE[id]]
+  if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[ESPOLIO_DE[id]]||[]
  }
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
@@ -1691,7 +1704,8 @@ const RPBestiary=window.RPBestiary=(()=>{
  for(const [id,base] of Object.entries(window.RP_VARIANTES)){if(packs[base])packs[id]=packs[base];names[id]=MOB_TYPES[id].name;for(const t of [rhythms,moves,wake,idle])if(t[base])t[id]=t[base]}
  // Os seis chefes têm arte própria, de 3 a 4 vezes a altura do herói (arte/chefes.py). As variantes das hunts seguem com a do pacote.
 // @include sprites-chefes.js
- for(const [id,u] of Object.entries(chefesKit)){packs[id]=u;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+// @include sprites-quests.js
+ for(const [id,u] of Object.entries({...chefesKit,...questsKit})){packs[id]=u;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
  RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch','monk'].includes(id)||base.enabled(id);

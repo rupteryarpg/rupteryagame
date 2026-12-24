@@ -237,51 +237,82 @@
   "pecas": [
    "w_alchemist",
    "w_blacksmith",
-   "w_enchanter"
+   "w_enchanter",
+   "glad",
+   "arch",
+   "mage",
+   "pyro",
+   "dwarf",
+   "viking",
+   "clerig",
+   "w_sacerdote",
+   "monk"
   ],
   "faixa": {
    "cores": [
-    40,
-    49
+    19,
+    51
    ],
    "contorno": [
-    100,
+    19,
     100
    ],
    "valores": [
-    191,
+    182,
     244
    ],
    "detalhe": [
-    52.3,
-    67.8
+    43.6,
+    99.1
    ],
    "mancha": [
     3.3,
-    4.3
+    11.7
    ],
    "solto": [
-    1.2,
-    1.6
+    1.0,
+    8.1
    ],
    "altura": [
     40,
-    46
+    55
    ]
   },
   "laco": {
    "parado": {
     "mexe": [
-     10.9,
-     17.3
+     5.4,
+     42.4
     ],
     "emenda": [
-     0.26,
+     0.0,
      3.5
     ],
     "tranco": [
      1.09,
-     4.17
+     10.91
+    ],
+    "parados": [
+     0,
+     8
+    ],
+    "pe": [
+     0,
+     1
+    ]
+   },
+   "anda": {
+    "mexe": [
+     30.1,
+     63.6
+    ],
+    "emenda": [
+     0.39,
+     1.81
+    ],
+    "tranco": [
+     1.02,
+     1.9
     ],
     "parados": [
      0,

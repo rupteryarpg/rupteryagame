@@ -3,7 +3,7 @@
 // o herói e mostrar um balão com desenho, sem texto. Folhas: sprites-gente.js, gerado por arte/gente/exporta.py.
 // f: faixa da cidade · x: lugar em px da faixa, ou [de, até] de quem passeia · y: px abaixo do horizonte · v: px por segundo · pausa: s em cada ponta
 const LateralGente=(()=>{
- const T=32,{floor,round,abs,hypot}=Math,CICLO=19.9 // px do mundo que um ciclo de passos cobre; quem dá passo menor traz o seu em `ciclo`, ou o pé escorrega
+ const T=32,{floor,round,abs,hypot,max}=Math,CICLO=19.9 // px do mundo que um ciclo de passos cobre; quem dá passo menor traz o seu em `ciclo`, ou o pé escorrega
  const GENTE=[
   {id:'bardo',f:0,x:1126,y:30,vira:1,balao:'nota',fala:9},{id:'taverneiro',f:0,x:1706,y:26,vira:1,balao:'caneca',fala:23},{id:'gato',f:0,x:846,y:30,vira:1,balao:'reticencia'},
   {id:'varredor',f:0,x:[866,980],y:62,v:15,ciclo:15.9,pausa:9,balao:'reticencia'},{id:'cogumelo',f:0,x:[296,560],y:110,v:14,ciclo:9.9,pausa:5,balao:'flor'},
@@ -44,7 +44,13 @@ const LateralGente=(()=>{
   const h=agora();if(!(g.para>h||g.fala&&(h+g.n*3)%g.fala<2.2))return
   const B=K.balao,b=folha('balao',B.src);if(b)c.drawImage(b,B.nomes.indexOf(g.balao)*B.w,0,B.w,B.h,x-9,round(y+a.dy*E-19+Math.sin(t*3)),18,19)
  }
+ // Uma pessoa parada num lugar, fora da ronda: a Cartógrafa e quem se resgata nas rupturas (quests.js).
+ function pinta(c,id,anim,x,y,t,{vira,sombra=true}={}){
+  const a=K.gente[id][anim],im=folha(id+anim,a.src);if(!im)return;const L=a.q.length,i=a.q[floor(t*(anim==='anda'?10:8))%L];x=round(x);y=round(y)
+  c.save();c.imageSmoothingEnabled=false;if(sombra){c.fillStyle='#10171e40';c.beginPath();c.ellipse(x+(vira?-a.s[1]:a.s[1]),y,max(11,a.s[0]+2),3.5,0,0,2*Math.PI);c.fill()}
+  c.translate(x,y);if(vira)c.scale(-1,1);c.drawImage(im,i*a.w,0,a.w,a.h,round(a.dx*E),round(a.dy*E),round(a.w*E),round(a.h*E));c.restore()
+ }
  // Toque: só quando não há serviço no mesmo ponto (game.js → approach pergunta primeiro aos moradores com loja).
  function toca(o){const g=GENTE.find(g=>g.wx!=null&&abs(o.x-g.wx)<=13&&o.y<=g.wy+4&&o.y>=g.wy-44&&hypot(p.x-g.wx,p.y-g.wy)<420&&Lateral.faixa(Frontier.huntAt(p),p)===Lateral.zonas.inicial.faixas[g.f]);if(!g)return false;for(const q of GENTE)if(q===g||q.junto&&q.junto===g.junto){if(!(q.para>0))q.desde=agora();q.para=agora()+3}return true}
- return {GENTE,lista,desenha,toca}
+ return {GENTE,lista,desenha,toca,pinta}
 })();

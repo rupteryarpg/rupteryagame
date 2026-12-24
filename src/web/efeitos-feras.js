@@ -26,7 +26,8 @@ const FERA={
  w_satyr3:{tiro:'tr-nota',carga:'luz',bate:'bt-luz',area:'cai-luz',boca:[10,25]},w_satyr_ventos:{tiro:'tr-vento',bate:'bt-vento',area:'salva',boca:[20,34]},
  w_drake:{...FOGO,boca:[15,28]},w_imp:{...FOGO,boca:[34,20]},fly:{...FOGO,boca:[8,16]},
  // chefes (medidas na arte de sprites-chefes.js)
- w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...SOMBRA,boca:[50,28]}
+ w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...SOMBRA,boca:[50,28]},
+ q_olho:{...OLHAR,boca:[14,86],olho:[7,89]}
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
 const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...(TIPO[m.cfg.kind]||SOMBRA),boca:[12,24]}:{bate:'mb-talho'});
