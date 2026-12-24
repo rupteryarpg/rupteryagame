@@ -40,7 +40,7 @@ vec4 frente(vec2 s){
  // reflexo que corre no aço
  float me=texture2D(uPf,p/S).b,br=0.,lum=dot(k,vec3(.3,.59,.11));
  if(me>.02){
-  float u=dot(p-vec2(1905.,455.),vec2(-.501,-.865))/475.;br+=exp(-pow((u-(mod(t-6.6,12.)*1.15-.15))/.05,2.))*step(1640.,p.x)*step(p.y,520.);
+  float u=dot(p-vec2(1912.,438.),vec2(-.342,-.940))/437.;br+=exp(-pow((u-(mod(t-6.6,12.)*1.15-.15))/.05,2.))*step(1640.,p.x)*step(p.y,520.);
   float x=dot(p-vec2(195.,460.),vec2(.80,-.60))/175.;br+=exp(-pow((x-(mod(t-1.4,12.)*1.9-1.4))/.085,2.))*step(p.x,350.)*step(p.y,600.);
   float y=(p.x-410.)/125.;br+=.55*exp(-pow((y-(mod(t-2.5,12.)*1.9-1.4))/.12,2.))*step(270.,p.x)*step(p.x,545.)*step(470.,p.y)*step(p.y,700.);
   vec2 e=p-vec2(1734.,993.);float a=atan(e.y,e.x),z=-3.35+mod(t-8.2,12.)*1.5;br+=.9*exp(-pow((a-z)/.10,2.))*step(1440.,p.x)*step(660.,p.y);
@@ -178,7 +178,7 @@ async function monta(tela,op={}){
   const L=tela.width,A=tela.height,r=op.retrato?1:0,c=cenas[r],t=((seg%LACO)+LACO)%LACO;if(!c||gl.isContextLost())return;
   let vista,baixo=[0,0,1,1],perto=0;
   if(op.vista)vista=op.vista;
-  else if(r){perto=370;vista=[400,34,1240,1240*A/L];const c=op.css||L,e=Math.min(1240,Math.max(860,c/.62));baixo=[1010-e/2,1085-e*A/L,e,e*A/L];}
+  else if(r){perto=370;vista=[400,18,1240,1240*A/L];const c=op.css||L,e=Math.min(1240,Math.max(860,c/.62));baixo=[1010-e/2,1085-e*A/L,e,e*A/L];}
   else{const l=W/1.022,a=l*A/L;vista=[(W-l)/2,(H-a)/2,l,a];}
   gl.viewport(0,0,L,A);gl.disable(gl.BLEND);gl.useProgram(c.p);NOMES.forEach((n,i)=>c.u[n]&&gl.uniform1i(c.u[n],i));
   gl.uniform4f(c.u.uVista,...vista);gl.uniform1f(c.u.t,t);gl.uniform1f(c.u.uNuv,seg*12%2400);gl.uniform1f(c.u.uEmenda,emenda);if(r){gl.uniform1f(c.u.uPerto,perto);gl.uniform4f(c.u.uBaixo,...baixo);gl.uniform3f(c.u.uBase,4/255,10/255,21/255);}

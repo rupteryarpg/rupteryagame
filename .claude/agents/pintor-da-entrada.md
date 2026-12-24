@@ -129,6 +129,7 @@ Herói novo na entrada ganha a ficha aqui antes de ser pintado.
 3. **Régua.** Marque as zonas em um `zonas.json` fora do Git e rode `python3 -I src/web/ferramentas/regua_pintura.py medir`. Antes, `prova`: ela tem de reprovar a entrada antiga. Se passar, a régua quebrou: pare e avise.
 4. **Olho.** Recortes de 6 vezes de cada rosto, mão, metal e mecha, ao lado dos personagens já aprovados. A régua só diz onde olhar.
 5. **Retoque por código.** Cor, luz, fundo e recorte dão para corrigir sem gerar de novo: siga a escada de tons, zona por zona. Rosto, mão e olho errados pedem pintura nova.
+   Antes das camadas, confira cada mão com o braço dela: mão direita em braço direito, esquerda em esquerdo, polegar do lado certo do cabo.
 6. **Cena em camadas.** Cenário sem ninguém, cada figura separada com borda limpa, magia e névoa por cima. Sem isso não há animação boa.
 7. **Animação.** Laço de 8 a 12 s: respiração, cabelo, barba e capa no mesmo vento, luz do cristal e da cura pulsando, brasas, bafo do Minotauro. O olho só pisca. Nada derrete, estica ou treme; o rosto não muda de uma ponta a outra do laço.
 8. **Entrega.** Veredito item por item, o que falta e a imagem. Prévia só com tudo pronto. Quem pintou não se aprova: passe pelo revisor-do-padrao com esta lista.
