@@ -50,7 +50,8 @@ const RPRuptura=window.RPRuptura=(()=>{
  function tique(z){for(const m of monsters)if(!m.dead&&!p.dead&&m.cfg.zone===z.id&&mesmoTrecho(m,p)){
   // O T-Rex se apresenta: ruge parado e só depois ataca. Dá tempo de se espalhar.
   if(m.id===G.chefe[1]&&!m.rugiu){m.rugiu=true;m.nextPath=worldTime+1.4;m.nextAtk=worldTime+2.6;m.nextSkill=worldTime+4;m.route=[];m.bite=m.wind=null;m.flip=p.x<m.x;action(m,'rugido',1.3);window.RPSom?.combat?.remote(m,'attack2')}
-  if(!m.returning)m.aggro=true
+  // Longe e correndo atrás de outra pessoa (outra tela controla): para o auto farm daqui ele é um alvo parado, para ir até ele.
+  if(RPWorld.mirror(m)&&tileDistance(m,p)>8)m.aggro=false;else if(!m.returning)m.aggro=true
  }}
  function servidor(dg){
   const z=Frontier.huntAt(p),antes=ev;ev=dg.ev;if(!ev)return
