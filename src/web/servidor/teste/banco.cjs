@@ -12,7 +12,7 @@ async function conectar(url){
   transaction:async fn=>{const c=await p.connect();try{await c.query('begin');const r=await fn({query:(q,v)=>c.query(q,v),exec:q=>c.query(q)});await c.query('commit');return r}catch(e){await c.query('rollback').catch(()=>{});throw e}finally{c.release()}}}
 }
 // Os últimos scripts, na ordem em que entram na produção. `ordem` troca a lista, para testar outra sequência.
-const ULTIMOS=['chefes-mecanicas','fila-por-andar','mapas-copias','chefes-teste','ouro-da-conta','depot','revisao-geral','quests','bolsas-loja']
+const ULTIMOS=['chefes-mecanicas','fila-por-andar','mapas-copias','chefes-teste','ouro-da-conta','depot','revisao-geral','quests','bolsas-loja','bolsa-trancada','venda-de-tudo']
 async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,ordem,url}={}){
  const db=url?await conectar(url):new (require('@electric-sql/pglite').PGlite)()
  await db.exec(ler('base.sql'))
@@ -47,7 +47,9 @@ async function criar({autoridade=true,trancar=false,mecanicas=true,quests=true,o
   return {id,sid,lease,rpc,jogo:(op,payload={})=>rpc('rp_jogo',{op,payload:{lease,...payload}})}
  }
  const sql=(q,v)=>emFila(()=>db.query(q,v).then(r=>r.rows))
- return {db,sql,usuario,criaturas:novas,fechar:()=>db.close(),trancado:trancar,trancar:()=>emFila(()=>db.exec(ler('../trancar.sql'))),
+ // SQL direto com a conta de `u` no pedido: para as funções internas que leem auth.uid().
+ const como=(u,q,v)=>emFila(()=>db.transaction(async tx=>{await tx.query("select set_config('request.jwt.claims',$1,true)",[JSON.stringify({sub:u.id,session_id:u.sid,role:'authenticated'})]);return (await tx.query(q,v)).rows}))
+ return {db,sql,como,usuario,criaturas:novas,fechar:()=>db.close(),trancado:trancar,trancar:()=>emFila(()=>db.exec(ler('../trancar.sql'))),
   // Adianta o relógio do combate de um jogador, para testar recarga e mana sem esperar.
   passar:(u,seg)=>sql(`update rp_pixel_private.combate set quando=quando-make_interval(secs=>$2::float8),
     estado=estado||jsonb_build_object('cd',(select coalesce(jsonb_object_agg(key,value::numeric-$2::numeric),'{}') from jsonb_each_text(coalesce(estado->'cd','{}'))),
