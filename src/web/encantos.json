@@ -1,0 +1,16 @@
+{"versao":2,"ouro":100,"ouroNivel":30,
+ "chances":[55,28,12,4,1],"quantos":[1,1,2,3,4],"mult":[1,1.25,1.5,2,2.6],
+ "selos":{"selo-comum":1,"selo-incomum":2,"selo-raro":3,"selo-arcano":4,"selo-lendario":5},
+ "limites":{"penetra":60,"bloqueio":50,"esquiva":30,"firmeza":50},"sangra":{"dano":100,"segundos":4},
+ "valores":{
+  "fisico":{"b":3,"d":30,"p":1},"magico":{"b":3,"d":30,"p":1},"atk":{"b":2,"m":0.2},"bonus":{"b":1,"m":0.15},"verdadeiro":{"b":1,"m":0.1},
+  "crit":{"b":1,"d":40,"p":1},"critdano":{"b":5,"d":15,"p":1},"habilidade":{"b":3,"d":30,"p":1},"sangra":{"b":3,"d":40,"p":1},"haste":{"b":2,"d":50,"p":1},
+  "penetra":{"b":3,"d":30,"p":1},"elite":{"b":4,"d":20,"p":1},"roubo":{"b":1,"d":60,"p":1},
+  "def":{"b":1,"m":0.1},"mdef":{"b":1,"m":0.1},"resist":{"b":3,"d":25,"p":1},"hp":{"b":4,"m":1.2},"mp":{"b":3,"m":0.8},"cura":{"b":2,"m":0.3},
+  "vidaseg":{"b":1,"m":0.04},"bloqueio":{"b":2,"d":50,"p":1},"esquiva":{"b":1,"d":60,"p":1},"firmeza":{"b":3,"d":30,"p":1},"move":{"b":2,"d":60,"p":1}},
+ "listas":{
+  "arma":[["proprio",26],["atk",14],["bonus",16],["crit",8],["habilidade",8],["sangra",7],["critdano",6],["haste",4],["penetra",4],["elite",4],["verdadeiro",3]],
+  "armadura":[["resist",20],["def",17],["mdef",15],["hp",12],["bloqueio",5],["firmeza",4],["vidaseg",4],["esquiva",3],["atk",10],["bonus",10,"magic"]],
+  "anel":[["bonus",12],["atk",10],["crit",8],["critdano",6],["habilidade",6],["roubo",5],["verdadeiro",3],["resist",16],["hp",12],["mp",10],["def",5],["mdef",5],["vidaseg",2]],
+  "colar":[["bonus",12],["habilidade",10],["crit",8],["atk",8],["critdano",7],["elite",2],["verdadeiro",3],["resist",14],["mp",12],["cura",10],["hp",10],["vidaseg",4]]},
+ "slots":{"weapon":"arma","offhand":"armadura","helmet":"armadura","chest":"armadura","legs":"armadura","hands":"armadura","boots":"armadura","ring":"anel","neck":"colar"}}

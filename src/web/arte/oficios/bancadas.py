@@ -9,10 +9,11 @@ AQUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,os.path.join(A
 from relevo import *
 WEB=os.path.join(AQUI,'..','..');SAI=os.path.join(WEB,'arte','entrada');PREV=sys.argv[1] if len(sys.argv)>1 else None
 W,H=256,124 # palco, em px de arte
+CHAO=57 # primeira linha de tábua na imagem do chão da casa (pé do palco da Encantadora)
 def casa():
  s=open(os.path.join(WEB,'lateral-arte.js'),encoding='utf8').read();j=json.loads(s[s.index('=')+1:s.rindex(';')])['cenas']['casa']['arte']
  abre=lambda k:Image.open(io.BytesIO(base64.b64decode(j[k].split(',',1)[1]))).convert('RGBA')
- return {k:abre(k) for k in ('plano','ceu','longe','meio')}
+ return {k:abre(k) for k in ('plano','ceu','longe','meio','chao')}
 def palco(c,x,ceu=False):
  o=Image.new('RGBA',(W,H),(13,9,14,255))
  if ceu: # o vale pela janela: céu, montes e mata atrás do plano da casa, no mesmo recorte
@@ -76,25 +77,86 @@ def mesa():
  f=np.clip(1-yy/14,0,1)*.28;a[...,2]=np.where(ok,a[...,2]+f*90,a[...,2]);a[...,1]=np.where(ok,a[...,1]+f*30,a[...,1])
  g=(np.abs(xx-24)<6)&(np.abs(yy-15.5)<1.2)&ok;a[g,:3]=[[255,120,40]] if False else a[g,:3]*.4+np.array([255,130,50])*.6
  return Image.fromarray(a.clip(0,255).astype(np.uint8))
+# ─── Encantadora (24/12/2026): palco maior, 320 × 184, com a peça grande no centro e quatro pedras de runa em volta ───
+# As pedras são os bônus: acende uma no Comum e as quatro no Lendário. As de cima pendem da viga por correntes; as de baixo ficam no chão.
+EW,EH=320,184
+RUNAS=[(58,122),(97,64),(223,64),(262,122)] # centro da cava de cada pedra, na ordem em que acendem (oficios.js → BANCA.encanto.runas)
+def clareia(im,cx,cy,r,cor,f):
+ a=np.array(im).astype(float);yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]].astype(float);g=np.floor(np.clip(1-np.hypot((xx-cx),(yy-cy)*1.1)/r,0,1)**1.4*7)/7*f
+ a[...,:3]+=g[...,None]*np.array(cor,float);return Image.fromarray(a.clip(0,255).astype(np.uint8))
 def altar():
- # altar da Encantadora: bloco de pedra lavrada, tampo com o círculo de runas violeta embutido e cantos de ouro velho
- b=Relevo(52,40);b.poligono([(4,8),(48,8),(46,34),(50,39),(2,39),(6,34)],'pedra',alt=5,c=3)
- b.chapa(1,4,50,6,'pedra',alt=6.4,c=2);b.traco([(2,4.4),(50,4.4)],.7,mat='ouro',base=7,k=.5)
- b.anel(26,22,7,9.5,'violeta',base=5.4,k=.6);b.disco(26,22,6.2,'violeta',base=4.2,k=.3,brilho=.12)
- for a_ in range(0,360,45):
-  import math as _m;b.disco(26+_m.cos(_m.radians(a_))*11.5,22+_m.sin(_m.radians(a_))*11.5,1.1,'violeta',base=5.6,k=.5,brilho=.1)
- for x in (6,46):b.disco(x,8,2.1,'ouro',base=7.4,k=.7)
- im=np.array(b.pinta(ruido=.26,amb=.7,semente=29)).astype(float);ok=im[...,3]>0;yy,xx=np.mgrid[0:40,0:52].astype(float)
- g=np.clip(1-np.hypot(xx-26,yy-22)/14,0,1)*.5;im[...,0]=np.where(ok,im[...,0]+g*60,im[...,0]);im[...,2]=np.where(ok,im[...,2]+g*120,im[...,2])
- return Image.fromarray(im.clip(0,255).astype(np.uint8))
+ # altar de pedra lavrada em dois degraus: tampo com fio de ouro, círculo de runas violeta na frente e dois cristais nas quinas
+ b=Relevo(88,54);b.poligono([(10,12),(78,12),(75,44),(82,50),(6,50),(13,44)],'pedra',alt=6,c=3.4)
+ b.chapa(2,47,84,7,'pedra',alt=7,c=2);b.chapa(4,5,80,8,'pedra',alt=8,c=2.4);b.traco([(5,5.4),(83,5.4)],.7,mat='ouro',base=8.6,k=.5);b.traco([(12,13.4),(76,13.4)],.5,mat='ouro',base=6.6,k=.4)
+ for x in (22,66): # colunelos lavrados dos lados do círculo
+  b.chapa(x-4,16,8,29,'pedra',alt=8,c=1.6)
+  for y in (21,30,39):b.traco([(x-2,y),(x+2,y)],.6,mat='violeta',base=8.2,k=.4)
+ b.anel(44,30,10,12.6,'violeta',base=7,k=.6);b.disco(44,30,8.6,'violeta',base=5.4,k=.3,brilho=.12)
+ import math as m
+ for g in range(0,360,45):b.disco(44+m.cos(m.radians(g))*15.4,30+m.sin(m.radians(g))*14.6,1.2,'violeta',base=7.2,k=.5,brilho=.1)
+ b.poligono([(44,24),(48,30),(44,36),(40,30)],'violeta',alt=3,c=2,base=7,modo='max')
+ for x in (9,79):b.poligono([(x-3,7),(x,0),(x+3,7)],'violeta',alt=4,c=1.6,base=8);b.disco(x,7.5,2.6,'ouro',base=9,k=.6)
+ return clareia_peca(b.pinta(ruido=.26,amb=.7,semente=29),44,30,20)
+def clareia_peca(im,cx,cy,r):
+ a=np.array(im).astype(float);ok=a[...,3]>0;yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]].astype(float);g=np.clip(1-np.hypot(xx-cx,yy-cy)/r,0,1)*.5
+ a[...,0]=np.where(ok,a[...,0]+g*60,a[...,0]);a[...,2]=np.where(ok,a[...,2]+g*120,a[...,2]);return Image.fromarray(a.clip(0,255).astype(np.uint8))
+def cava(b,cx,cy):
+ # a cava da runa: aro de ouro velho e fundo escuro de 24 px, onde o jogo mostra o bônus
+ b.chapa(cx-14,cy-14,28,28,'ouro',alt=7,c=1.4);b.chapa(cx-12,cy-12,24,24,'ferro',alt=2.2,c=1)
+ for x,y in ((-13,-13),(12,-13),(-13,12),(12,12)):b.disco(cx+x+.5,cy+y+.5,1.8,'ouro',base=7.6,k=.6)
+def pedra_chao(sem):
+ b=Relevo(42,66);b.poligono([(8,9),(15,2),(27,1),(35,7),(37,34),(38,56),(4,56),(5,30)],'pedra',alt=6,c=4)
+ b.poligono([(1,54),(41,54),(41,64),(1,64)],'pedra',alt=7,c=2.4);cava(b,21,24)
+ for x,y in ((13,44),(21,47),(29,44)):b.traco([(x,y-2),(x,y+2)],.6,mat='violeta',base=6.6,k=.4);b.traco([(x,y-2),(x+2,y)],.5,mat='violeta',base=6.6,k=.4)
+ return b.pinta(ruido=.3,amb=.75,semente=sem)
+def pedra_viga(sem,corrente):
+ h=corrente+42;b=Relevo(38,h)
+ for x in (9,28):
+  for y in range(0,corrente+3,4):b.anel(x+.5,y+1.5,.7,2.1,'ferro',base=3+(y//4%2),k=.7)
+ y=corrente;b.poligono([(4,y+4),(9,y+1),(29,y+1),(34,y+4),(36,y+20),(33,y+36),(26,y+40),(11,y+40),(5,y+36),(2,y+20)],'pedra',alt=6,c=4)
+ for x in (9,28):b.disco(x+.5,y+2,2.4,'ferro',base=7,k=.6)
+ cava(b,19,y+20);return b.pinta(ruido=.3,amb=.75,semente=sem)
 def pedestal():
- # pedestal baixo para o selo, ao lado do altar
- b=Relevo(26,16);b.chapa(2,3,22,13,'pedra',alt=4,c=2);b.chapa(0,0,26,4,'pedra',alt=5,c=1.4);b.traco([(1,.6),(25,.6)],.5,mat='ouro',base=5.6,k=.4)
- return b.pinta(ruido=.24,amb=.7,semente=31)
+ # pedestal do selo, na frente do altar
+ b=Relevo(34,30);b.chapa(5,5,24,22,'pedra',alt=5,c=2.4);b.chapa(1,25,32,5,'pedra',alt=6,c=1.6);b.chapa(1,0,32,6,'pedra',alt=7,c=1.8);b.traco([(2,.7),(32,.7)],.6,mat='ouro',base=7.4,k=.4)
+ b.poligono([(17,10),(21,15),(17,20),(13,15)],'violeta',alt=2.6,c=1.6,base=5);return b.pinta(ruido=.24,amb=.7,semente=31)
+def velas():
+ # castiçal de ferro com três velas acesas: a luz quente do outro lado do pedestal
+ b=Relevo(34,44);b.traco([(17,40),(17,16)],1.5,mat='ferro',base=3,k=.8);b.chapa(8,39,18,4,'ferro',alt=5,c=1.6)
+ b.traco(b.curva((5,17),(17,30),(29,17)),1.3,mat='ferro',base=3,k=.8)
+ for x,y in ((5,8),(17,5),(29,8)):b.chapa(x-3,y+8,7,2,'ouro',alt=5,c=.8);b.chapa(x-2,y,5,9,'osso',alt=4,c=1.6)
+ im=b.pinta(ruido=.12,amb=.5,semente=37);a=np.array(im)
+ for x,y in ((5,8),(17,5),(29,8)):
+  for dx,dy,c in ((0,-1,(255,150,60)),(0,-2,(255,214,120)),(0,-3,(255,240,190)),(0,-4,(255,170,80)),(-1,-2,(255,140,50)),(1,-2,(230,110,40))):
+   if 0<=y+dy:a[y+dy,x+dx]=(*c,255)
+ return Image.fromarray(a)
 def encanto(c):
- o=palco(c,470,ceu=True)
- sombra(o,128,121,30,3,.6);sombra(o,81,121,14,2,.5);o.alpha_composite(altar(),(128-26,H-41));o.alpha_composite(pedestal(),(81-13,H-17))
- return o
+ x0,y0=598-EW//2,98;o=Image.new('RGBA',(EW,EH),(13,9,14,255))
+ for k,y in (('ceu',150-14),('longe',150+52),('meio',150+70)):
+  if y-y0<EH:o.alpha_composite(c[k].crop((x0-128,0,x0-128+EW,c[k].height)),(0,max(0,y-y0)))
+ o.alpha_composite(c['chao'].crop((x0,CHAO,x0+EW,CHAO+23)),(0,EH-23));o.alpha_composite(c['plano'].crop((x0,y0,x0+EW,y0+EH)))
+ a=np.array(o).astype(float);yy,xx=np.mgrid[0:EH,0:EW].astype(float)
+ k=.56-.22*np.clip(np.abs(xx-EW/2)/(EW/2),0,1)**1.6-.06*np.clip((60-yy)/60,0,1);a[...,:3]*=np.floor(k*16)[...,None]/16
+ o=Image.fromarray(a.clip(0,255).astype(np.uint8));o=clareia(o,160,92,78,(66,24,118),.62)
+ # círculo de runas de luz atrás da peça: dois aros finos pontilhados e oito sinais
+ a=np.array(o).astype(float);r=np.hypot(xx-159.5,yy-91.5);g=np.degrees(np.arctan2(yy-91.5,xx-159.5))%360
+ for raio,passo,f in ((41,6,.75),(35,9,.5)):
+  ok=(abs(r-raio)<.55)&((g%passo)<passo*.66);a[ok,:3]=a[ok,:3]*(1-f)+np.array([184,128,255])*f
+ import math as m
+ for n in range(8):
+  cx,cy=159.5+m.cos(m.radians(n*45+22.5))*38,91.5+m.sin(m.radians(n*45+22.5))*38;d=abs(xx-cx)+abs(yy-cy);ok=d<2.6;a[ok,:3]=np.where((d<1.2)[ok,None],[244,228,255],[168,104,246])
+ o=Image.fromarray(a.clip(0,255).astype(np.uint8))
+ def poe(im,x,y,som=None):
+  nonlocal o
+  if som:o=sombra2(o,*som)
+  o.alpha_composite(im,(x,y))
+ for (cx,cy),s in ((RUNAS[1],41),(RUNAS[2],43)):p=pedra_viga(s,cy-20);poe(p,cx-19,0)
+ for (cx,cy),s in ((RUNAS[0],45),(RUNAS[3],47)):poe(pedra_chao(s),cx-21,cy-24,(cx,cy+40,25,4))
+ poe(altar(),160-44,EH-56,(160,EH-3,52,5));poe(pedestal(),103-17,EH-33,(103,EH-3,20,3));poe(velas(),217-17,EH-47,(217,EH-3,14,3))
+ return clareia(o,217,EH-44,26,(120,62,20),.5)
+def sombra2(o,cx,y,rx,ry=2.5,f=.6):
+ a=np.array(o).astype(float);yy,xx=np.mgrid[0:a.shape[0],0:a.shape[1]].astype(float);d=((xx-cx)/rx)**2+((yy-y)/ry)**2
+ a[...,:3]*=np.where(d<1,1-f*np.clip(1-d,0,1)**.6,1)[...,None];return Image.fromarray(a.clip(0,255).astype(np.uint8))
 def vidro(w,h,cor,nivel):
  # frasco de vidro com o líquido aceso por dentro (o mesmo jeito dos frascos da casa)
  b=Relevo(w,h);cx=w/2;b.disco(cx,h-w/2,w/2-.5,'aco',base=1,k=.5);b.chapa(cx-1.5,0,3,h-w+2,'aco',alt=1.6,c=1)
