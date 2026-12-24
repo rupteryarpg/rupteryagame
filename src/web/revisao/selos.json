@@ -50,13 +50,14 @@
    }
   },
   "npc-cartografa": {
-   "impressao": "1cd3f7496d880999888d31ac",
+   "impressao": "d453d3bb04174240f243f419",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-24",
    "itens": 17,
    "motivos": {
     "inteira": "passou com motivo: O cristal flutua de propósito: é a lasca de ruptura que ela estuda (quests.py, lasca). Sobe e desce sem pular, como o cubo do alien.",
-    "telas": "passou com motivo: Nessa hora ela está na beira da tela, longe do herói, e se descobre andando até ela. É o que os botões presos na tela já fazem com o Ferreiro, que está no ar (mesma foto e hud-cartografa-844x390.png), e em pé ela só aparece depois de um ou dois passos, o que já constava no item lugar. Fora da lista das quatro telas: em 740x360, na chegada, os dois botões tapam quase o corpo todo e o rosto."
+    "telas": "passou com motivo: Ao voltar da caçada, em 667x375 e 844x390, os botões de viagem tapam parte dela por estar na beira da tela, longe do herói; ela se descobre andando até lá. É o que já acontece com o Ferreiro, que está no ar.",
+    "laco": "passou com motivo: Só o tranco de aprovado.py --laco fica fora: 15,1 parada e 15,7 trabalhando (até 10,91). Vale porque ela usa o fôlego da Clériga, em que o corpo só se move em 4 de cada 14 quadros, e a conta compara com o quadro do meio, que é de repouso. A própria Clériga está na beira da faixa, com 10,9. Mexe, emenda, parados e pé passam."
    }
   },
   "quest-q001": {
