@@ -9,6 +9,7 @@
 // bt = marca do golpe em quem levou, tr = o que voa, ca = carga na mão, cai = golpe forte que cai no ponto marcado, selo = marca no chão.
 const PEITO=[0,-20]
 const VAZIO=['#1c0f33','#3a1a66','#5f2da0','#8a46d8','#b678f4','#dcb4ff','#f6e8ff','#ffffff'] // sombra legível em chão escuro
+const ALMA=['#06170f','#0d3a24','#167040','#2cb85a','#63e96a','#b4ff96','#f0ffe0'] // o fogo verde do Cavaleiro sem Cabeça
 const LUA=['#141a3a','#28407a','#3f78c0','#74b8ee','#b4e4ff','#e8faff','#ffffff']
 const cores={fogo:undefined,sombra:VAZIO,acido:'poison',agua:'water',osso:'bone',vento:'cyber',luz:'holy',arcano:'arcane',sangue:'blood',ouro:'gold',aco:'metal',folha:'leaf',gelo:'ice',raio:'electric'}
 const marcas=Object.fromEntries(Object.entries(cores).map(([n,c],i)=>['bt-'+n,{fx:'impacts/hit-spark',cores:c,pivo:PEITO,semente:4+i,ate:.44}]))
@@ -128,13 +129,14 @@ export const LISTA={
  'gr-plumas':{fx:'holy/feather-burst',ate:2,r:4},
  'gr-ovo':{fx:'rupterya/ovo',r:4},'gr-ovo1':{fx:'rupterya/ovo',o:{estagio:1},r:4},'gr-ovo2':{fx:'rupterya/ovo',o:{estagio:2},r:3},
  'gr-quebra':{fx:'rupterya/ovo-fim',o:{nasce:false},r:3},'gr-nasce':{fx:'rupterya/ovo-fim',passos:[[.6,2],[2.2,4]]},
- 'cv-cabeca':{fx:'critters/flying-skull',cores:VAZIO,o:{hover:10,floor:false},r:3},
+ // A foice dele risca roxo no próprio sprite; o fogo é verde, o da cabeça.
+ 'cv-cabeca':{fx:'critters/flying-skull',cores:ALMA,o:{hover:10,floor:false},r:3},
  'cv-alma':{fx:'rupterya/alma',r:3},
  'cv-solta':{fx:'spawn/soul-rise',cores:'ice',de:.3,ate:2.6,r:3},
- 'cv-cura':{fx:'holy/heal',cores:VAZIO,pico:.35,r:3},
+ 'cv-cura':{fx:'holy/heal',cores:ALMA,pico:.35,r:3},
  'cv-ceifa':{fx:'melee/scythe-reap',cores:VAZIO,pico:.42,de:.2,passos:[[.9,2],[2.1,4]]},
- 'cv-lanca':{fx:'melee/thrust',cores:VAZIO,o:{reach:172},margem:100,pivo:[0,-20]},
- 'cv-chamas':{fx:'shadow/shadow-flames',cores:VAZIO,r:4},
+ 'cv-lanca':{fx:'melee/thrust',cores:ALMA,o:{reach:172},margem:100,pivo:[0,-20]},
+ 'cv-chamas':{fx:'shadow/shadow-flames',cores:ALMA,r:4},
  'cv-almas':{fx:'shadow/necro-skulls',cores:VAZIO,r:4},
  'mi-chifre':{fx:'melee/thrust',cores:'gold',o:{reach:172},margem:100,pivo:[0,-20]},
  'mi-fenda':{fx:'nature/quake',o:{reach:92},passos:[[1,2],[2.8,5]]},

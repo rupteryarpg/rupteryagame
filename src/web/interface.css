@@ -122,6 +122,21 @@ html body .shell>header.top .status{color:#a4d298;font:400 16px/1 Jersey,monospa
 #rp-chefe small{position:absolute;left:-88px;right:-88px;top:40px;text-align:center;font:400 19px/1 Jersey,monospace;color:#ffb48a;text-shadow:var(--if-sombra)}
 html body.rp-com-chefe #target{display:none!important}
 html body.rp-com-chefe #view #notice{top:70px!important;bottom:auto!important}
+/* O que a mecânica do chefe pede (chefes-mecanicas.js). */
+#rp-mec{position:absolute;z-index:7;left:50%;top:68px;transform:translateX(-50%);width:max-content;min-width:300px;max-width:min(520px,calc(100% - 24px));pointer-events:none;box-sizing:border-box;border:0 solid transparent;border-width:0 10px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;padding:6px 18px 9px;text-align:center;font:400 16px/18px Jersey,monospace;color:#e8dcc6;text-shadow:var(--if-sombra);display:grid;grid-template-columns:1fr auto;gap:1px 14px;image-rendering:pixelated}
+#rp-mec[hidden]{display:none}
+#rp-mec b{font-weight:400;color:#ffcf7a;text-align:left}
+#rp-mec small{font:inherit;color:#c8bda8;text-align:right;grid-area:1/2;font-variant-numeric:tabular-nums}
+#rp-mec span{grid-column:1/-1;font-size:21px;line-height:22px;color:#fff4e2}
+#rp-mec i{grid-column:1/-1;height:6px;background:#0f0a10;margin-top:3px;box-shadow:0 0 0 1px #6b5634}
+#rp-mec u{display:block;height:100%;width:100%;background:linear-gradient(#ffe9a8 0 34%,#f0a72c 34%)}
+#rp-mec.fim u{background:linear-gradient(#ffb09a 0 34%,#e03a2c 34%)}#rp-mec.fim span{color:#ffb8a0}
+#rp-mec.bom u{background:linear-gradient(#e2ffc8 0 34%,#5fae3c 34%)}#rp-mec.bom span{color:#c8f6a4}
+html body.rp-com-mec #view #notice:not(#rp-nada):not(#rp-nada2){top:148px!important;bottom:auto!important}
+html body.rp-touch #rp-mec{top:48px;min-width:230px;padding:3px 12px 6px;font-size:13px;line-height:14px}
+html body.rp-touch #rp-mec span{font-size:16px;line-height:17px}
+html body.rp-touch.rp-com-mec #view #notice:not(#rp-nada):not(#rp-nada2){top:110px!important}
+@media(orientation:portrait){html body.rp-touch #rp-mec{top:166px;max-width:calc(100% - 12px)}html body.rp-touch.rp-com-mec #view #notice:not(#rp-nada):not(#rp-nada2){top:232px!important}}
 html body .rp-hud-pc #target,html body.rp-hud-pc #target{border:10px solid transparent;border-image:url(arte/entrada/ferro-fina.webp) 10/20px round;background:var(--of-chapa) padding-box;background-color:#13141e;font:400 19px/1 Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);padding:2px 8px 4px}
 html body.rp-hud-pc .target-bar{height:10px;border:2px solid #07060a;box-shadow:0 0 0 1px #7a4c26;background:#0f0a10;border-radius:0;margin-top:4px}
 html body.rp-hud-pc #targetHp{height:100%;background:linear-gradient(#ff8a62 0 17%,#e03a2c 17% 60%,#8e131b 60%)}

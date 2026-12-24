@@ -224,8 +224,9 @@ const Salas=(()=>{
      }
      mode.onclick=()=>{Ecos.choose(!Ecos.status().on);repaint()};repaint();area.append(mode)
    }else{
-     area.append(el('p',fmt(Ecos.balance({...a}).hp*CFG.vidaX)+' PV · feito para 5 jogadores · '+a.skills.map(v=>v.name).join('  /  ')))
+     area.append(el('p',fmt(Ecos.balance({...a}).hp*CFG.vidaX)+' PV · feito para 5 jogadores'))
      const j=el('p');j.id='sl-janela';area.append(j)
+     const R=RPMecanicas.como(chosen);if(R)area.append(el('h3','Como vencer · '+R.nome),el('p',R.como),el('h3','Golpes dele'),...a.skills.map(v=>{const l=el('p',null,'sl-golpe');l.append(el('b',v.name),' '+Frontier.golpes[v.type].dica);return l}))
    }
    area.append(el('h3',echo?'Chance por abate · PvE e PvP':'Recompensas por vitória'))
    const src=echo?'eco-'+chosen.slice(2):chosen
@@ -293,6 +294,7 @@ const Salas=(()=>{
    #sl-room h3{font:600 13px system-ui;color:#f3c875;margin:14px 0 5px}
    #sl-room p,#sl-hint{font:12px/1.5 system-ui;color:#c4c9be;margin:6px 0 10px}
    #sl-room .sl-loot{display:flex;align-items:center;gap:10px;border-top:1px solid #353e3d;padding:6px 0;font-size:13px}
+   #sl-room .sl-golpe{margin:2px 0}#sl-room .sl-golpe b{color:#f0d9a8;font-weight:600;margin-right:4px}
    #sl-room .sl-loot i{flex-shrink:0}
    #sl-room .sl-loot b{margin-left:auto;color:#efd8a5;font-variant-numeric:tabular-nums}
    #sl-room footer{padding:10px 14px;justify-content:space-between;border-top:1px solid #645638;background:#101719}

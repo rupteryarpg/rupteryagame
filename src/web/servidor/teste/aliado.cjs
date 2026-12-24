@@ -9,6 +9,8 @@ const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon']
  for(const chefe of quais){
   for(const g of [o,v]){await g.evaluate(c=>Salas.open(c),chefe);await g.waitForSelector('#sl-party:enabled',{timeout:15000});await g.click('#sl-party');await g.waitForFunction(()=>Salas.active(),null,{timeout:15000})}
   await v.waitForFunction(()=>RPWorld.mirror(Salas.boss())&&RPWorld.peerActors().length>0,null,{timeout:15000})
+  // Abaixo de metade da vida entram também os golpes de fúria.
+  await j.banco.sql(`update ${P}boss_rooms set health=round(maxhp*.4) where boss=$1`,[chefe]);await o.waitForFunction(()=>Salas.boss().hp<Salas.boss().maxhp*.5)
   const skills=await o.evaluate(()=>Salas.boss().cfg.skills.map(s=>s.type))
   // O aliado encosta no chefe; as habilidades vêm uma atrás da outra.
   await o.evaluate(()=>{const m=Salas.boss();globalThis.__s&&clearInterval(__s);globalThis.__s=setInterval(()=>{const b=Salas.boss();if(!b)return;b.aggro=true;if(tileDistance(p,b)>1&&!p.step&&!path.length)path=pathfind(p,b,1);if((b.seq||0)%3===2)b.nextSkill=0},60)})

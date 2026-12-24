@@ -18,7 +18,7 @@ alter table rp_pixel_private.boss_members add column if not exists versao int no
 
 create or replace function rp_pixel_private.chefe_regras() returns jsonb language sql stable set search_path to '' as $$
   select $cfg${"versao":1,"ligado":true,"primeira":14,"espera":30,"esperaFuria":22,"tonto":5,"vulneravel":30,"centro":[1040,784],
- "w_gryphon":{"k":"ovos","seg":15,"n":3,"forca":5,"harpia":7,"max":6},
+ "w_gryphon":{"k":"ovos","seg":15,"n":3,"forca":4,"harpia":7,"max":6},
  "w_rider":{"k":"almas","mais":2,"passo":52,"longe":480,"toque":110,"cura":3,"dor":6},
  "w_minotaur":{"k":"touro","seg":6,"vezes":3,"dor":[55,35]},
  "w_medusa":{"k":"gorgona","seg":7.5,"por":3,"alcance":54,"dor":35,"pedra":2.5},
