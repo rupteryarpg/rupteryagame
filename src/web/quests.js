@@ -150,7 +150,7 @@ const RPQuests=window.RPQuests=(()=>{
  let premio=null
  function ganhou(q,g){
   if(!g)return;if(g.erro){notify(erros[g.erro]||'Não foi possível agora.');return}
-  if(!premio){premio=el('dialog','gd-win');premio.id='rp-premio';premio.setAttribute('aria-label','Recompensa');premio.addEventListener('keydown',e=>e.stopPropagation());document.body.append(premio)}
+  if(!premio){premio=el('dialog','gd-win');premio.id='rp-premio';premio.setAttribute('aria-label','Recompensa');premio.addEventListener('keydown',e=>e.stopPropagation());premio.onclick=e=>{if(e.target===premio)premio.close()};document.body.append(premio)}
   const topo=el('header',''),x=el('button','','×'),corpo=el('div','gd-corpo'),sai=()=>premio.close(),pe=el('footer',''),bt=(t,fn,c='')=>{const b=el('button',c,t);b.type='button';b.onclick=fn;pe.append(b)}
   x.type='button';x.dataset.fechar='';x.setAttribute('aria-label','Fechar');x.onclick=sai;topo.append(el('b','','Recompensa'),x)
   corpo.append(el('h3','',q.nome));const itens=[...(g.itens||[]),...(g.depot||[])];if(itens.length)corpo.append(pecas(junta(itens)))
@@ -158,7 +158,7 @@ const RPQuests=window.RPQuests=(()=>{
   const L=g.pet&&RPPetsDados.LISTA[g.pet];if(L){const s=el('section','qs-meupet'),t=el('div',''),l=el('ul','');t.append(el('b','',L.nome));for(const [,v,o] of RPPetsDados.linhas(g.pet)){const m=el('small','');m.append(el('strong','',v),' ',el('span','',o));t.append(m)}
    for(const o of ['O pet anda com você e ajuda sozinho. Ele não luta, não apanha e não atrapalha.','Só um fica com você por vez. Para trocar, abra Pets no inventário.',`Outros pets caem de monstros, de chefes e do Baú do Premier, a partir do nível ${RPPetsDados.C.nivel}.`])l.append(el('li','',o))
    s.append(RPPets.retrato(g.pet,64),t);corpo.append(el('h4','','Você ganhou um pet'),s,l);bt('Ver meus pets',()=>{sai();RPPets.abre()})}
-  bt('Continuar',sai,'gd-ok');premio.replaceChildren(topo,corpo,pe);if(!premio.open)premio.showModal();for(const {id,n} of junta(itens))log('Prêmio: '+Armory.book.get(id)?.name+(n>1?' × '+n:''),'good')
+  bt('Continuar',sai,'gd-ok');premio.replaceChildren(topo,corpo,pe);if(!premio.open)premio.showModal();const mais=()=>corpo.toggleAttribute('data-mais',corpo.scrollHeight-corpo.clientHeight-corpo.scrollTop>6);corpo.onscroll=mais;requestAnimationFrame(mais);for(const {id,n} of junta(itens))log('Prêmio: '+Armory.book.get(id)?.name+(n>1?' × '+n:''),'good')
  }
  function pinta(){
   rastreia();if(!d?.open)return;const L=d.querySelector('.qs-lista'),y=L.scrollTop;L.replaceChildren(...G.lista.map(linha));L.scrollTop=y;const q=POR[sel]||G.lista[0];const F=d.querySelector('.qs-ficha'),rolou=F.dataset.quest===q.id?F.querySelector('.qs-rola')?.scrollTop||0:0,nova=ficha(q);nova.dataset.quest=q.id;F.replaceWith(nova);nova.querySelector('.qs-rola').scrollTop=rolou

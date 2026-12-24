@@ -15,7 +15,7 @@
    "maca-do-rei-gosma":{"nome":"Maça do Rei Gosma","slot":"weapon","tipo":"Maça","maos":1,"classes":["clerig"],"stats":{"atk":14,"bonus":{"poison":8},"kind":"holy"}},
    "bastao-do-rei-gosma":{"nome":"Bastão do Rei Gosma","slot":"weapon","tipo":"Bastão","maos":2,"classes":["monk","lance"],"stats":{"atk":21,"bonus":{"poison":7},"kind":"blunt"}}}},
   "q015":{"nivel":15,"leva":[["ferro-ritual",5],["selo-incomum",2]]},
-  "q020":{"nivel":20,"original":20,"raridade":2,"forca":1.6,"vida":{"guerreiro":22},"itens":{
+  "q020":{"nivel":20,"original":20,"raridade":2,"forca":1.6,"vida":{"guerreiro":22,"mago":16},"itens":{
    "elmo-do-colosso-partido":{"nome":"Elmo do Colosso Partido","slot":"helmet","classes":"guerreiro","conjunto":"colosso-partido"},
    "peitoral-do-colosso-partido":{"nome":"Peitoral do Colosso Partido","slot":"chest","classes":"guerreiro","conjunto":"colosso-partido"},
    "grevas-do-colosso-partido":{"nome":"Grevas do Colosso Partido","slot":"legs","classes":"guerreiro","conjunto":"colosso-partido"},

@@ -286,11 +286,34 @@ def pedra(id,racha,musgos,lascas=(),liso=None,saiote=None):
     if lascas:a=lasca(a,lascas)
     for r in racha:a=rachadura(a,r)
     return I(contorna(musgo(a,musgos)))
-def cidade(id,mapa,antes=None,talho=True):
+def coluna(a,x,y0,y1,larg=3,base=True):
+    """A marca da Cidade de Pedra: coluna canelada de mármore, com capitel e pé mais largos e sombra do lado direito."""
+    for y in range(y0,y1+1):
+        cap=base and (y in(y0,y0+1) or y==y1);w=larg+2 if cap else larg;e=x-(1 if cap else 0)
+        for k in range(w):
+            u=e+k
+            if 0<=u<32 and a[y,u,3]:a[y,u]=E(amostra('marfim',(236 if y==y0 else 196)-26*(k==w-1) if cap else (222,132,184,96,150)[k] if larg>3 else (222,140,176)[k]))
+        if e+w<32 and a[y,e+w,3] and L(a[y,e+w].astype(float))>40:a[y,e+w]=E(a[y,e+w,:3]*.58)
+    return a
+def cidade(id,mapa,antes=None,talho=True,depois=None):
     """Pedra rosada da cidade escavada, com barra de mármore entalhada."""
     a=base(id,mapa)
     if antes:a=antes(a)
-    return I(contorna(entalhado(a,marmoreo) if talho else a))
+    a=entalhado(a,marmoreo) if talho else a;return I(contorna(depois(a) if depois else a))
+def manto_cidade(a):
+    """Fachada escavada no peito: duas colunas e o arco escuro da porta entre elas."""
+    ros=lambda l:E(amostra('rosada',l))
+    for y in range(11,31):
+        for x in range(12,24):
+            if a[y,x,3] and L(a[y,x].astype(float))>34:a[y,x]=ros(118-6*((x+y)%4==0)-22*(x>20))
+    a=coluna(coluna(a,12,12,29),20,12,29)
+    for x in range(12,24):
+        for y,l in ((10,232),(11,170)):
+            if a[y,x,3]:a[y,x]=E(amostra('marfim',l-8*(x%3==0)))
+    for y in range(16,30):
+        for x in range(16,19):
+            if y>16 or x==17:a[y,x]=PRETO if y>18 or x==17 else E(amostra('rosada',40))
+    return a
 ROSA=('rosada',1.45,6);MARES={'azul':ROSA,'roxo':ROSA,**{k:('marfim',1.1,24) for k in('ciano','verde','amarelo','cinza')},'laranja':('bronze_velho',1.2,6)}
 # --- 30: as jóias de Astério ------------------------------------------------------------------------------------------------------------
 def anel_asterio(cor,metal,estrela=False):
@@ -312,14 +335,22 @@ def colar_labirinto():
     for a,b in (((16,12.9),(16,15.6)),((10.8,23.4),(8.4,24.6))):mm,zz,uu,ww=cano(a,b,.65);i.poe(mm,zz+4.2,'ouro',.06)
     mm,zz=bola(16,21,2.3);i.poe(mm,zz+4.6,'rubi',.12,brilho=1.1);mm,zz=bola(16,12.4,1.8);i.poe(mm,zz+4.8,'ouro',brilho=.8);return i.imagem()
 # --- 40: o Leviatã Pálido e o Mar sem Fundo ---------------------------------------------------------------------------------------------
-def leviata(id,ganho=1.75,ajuste=None):
-    """As placas da Caldeira viram couro de leviatã, com escama miúda; onde corria lava corre osso claro."""
-    lava=lambda r,g,b,x,y:(r>g+34)&(r>b+40)&(g>52);a=porcor(id,(lava,todos(('palido',1.35,64))),(lambda r,g,b,x,y:True,todos(('pele_mar',ganho,14))));m=mascara(id,lava)
-    a=escamas(a,lambda x,y,o:not m(x,y),'pele_mar',(148,108,70) if ganho>1.5 else (116,86,58))
-    if ajuste:a=ajuste(a)
-    return I(soltos(fecha(contorna(a))))
+PALIDO=todos(('palido',1.12,6))
+def nadadeira(a,x0,y0,espelha=False,vira=False):
+    """Nadadeira de osso pálido: a asa dos Passos Alados, que virada para baixo lê como barbatana."""
+    r=recorte('asa',PALIDO,espelha);return encaixa(a,r[::-1] if vira else r,x0,y0)
+def risca(a,pts,rampa='palido',luz=214):
+    """Osso ponto a ponto, com a sombra logo abaixo."""
+    for x,y in pts:
+        if a[y,x,3]:a[y,x]=E(amostra(rampa,luz))
+        if y<31 and a[y+1,x,3] and (x,y+1) not in pts and L(a[y+1,x].astype(float))>40:a[y+1,x]=E(a[y+1,x,:3]*.6)
+    return a
+def leviata(id,regras,ajuste,escama=(148,108,70)):
+    """Couro de leviatã com escama miúda; o osso claro, a nadadeira e a garra são desenho do set. As bases são de peças diferentes do jogo."""
+    a=porcor(id,*regras);osso=mascara(id,regras[0][0]) if len(regras)>1 else (lambda x,y:False);a=escamas(a,lambda x,y,o:not osso(x,y),'pele_mar',escama)
+    return I(soltos(contorna(ajuste(contorna(fecha(a))))))
+COURO=lambda g,s=14:(lambda r,g_,b,x,y:True,todos(('pele_mar',g,s)));LAVA=lambda r,g,b,x,y:(r>g+34)&(r>b+40)&(g>52)
 def nuca_limpa(a):
-    """No elmo o osso fica só no espinho grande e na face; a nuca volta a ser couro e a fresta dos olhos fica escura."""
     for y in range(8,28):
         for x in range(16,30):
             if a[y,x,3] and L(a[y,x].astype(float))>118:a[y,x]=E(amostra('pele_mar',84+(x+y)%2*18))
@@ -335,6 +366,19 @@ def sola(a):
     for y0,y1 in ((4,10),(21,24)):
         k=a[y0:y1,16:19];k[k[...,3]>0]=PRETO                      # o vão entre as duas botas
     return a
+def lev_elmo(a):
+    a=nadadeira(nuca_limpa(a),19,9,False,True)
+    a=risca(a,[(5,21),(7,21),(9,21),(11,21),(6,24),(8,24),(10,24)]);a=A(paleta(I(contorna(a)),12))
+    for x,l in ((6,150),(7,200),(8,110)):a[17,x]=E(amostra('ouro',l))                                                               # o olho aceso na fresta
+    return a
+def lev_peito(a):
+    a[:8,19:24]=0;a[:6,:11]=np.where(a[:6,:11,3:]>0,0,a[:6,:11]);a=nadadeira(nadadeira(contorna(a),20,5,False,True),1,5,True,True)      # sem os chifres do Oni
+    for x,y in ((7,6),(4,9)):a[y,x]=PRETO if viz(a[...,3]==0,True)[y,x] else a[y,x]
+    return a
+def lev_maos(a):
+    return risca(a,[(4,25),(7,27),(10,28),(17,24),(4,26),(7,28),(17,25)]+[(17+k,5+k) for k in range(5)]+[(20+k,3+k) for k in range(5)])
+def lev_botas(a):
+    a=sola(a);return risca(a,[(x,y) for y in (12,15,18) for x in (9,10,11,12,21,22,23,24)]+[(3,25),(5,25),(19,27),(21,27)])
 def fundo(id,luzes,emblema=None,mais=None):
     m={'roxo':('abismo',1.15,6),'azul':('abismo',1.15,6),'ciano':'turquesa','verde':'turquesa','amarelo':'pele_mar','laranja':'pele_mar','cinza':('pele_mar',1.1,6)};a=base(id,m)
     if emblema:a=apaga(a,*emblema,id,m,'abismo')
@@ -380,7 +424,7 @@ def luvas_pena():
     a=partes('luva-de-couro',(lambda x,y:(y>=20)&(y<=23)&(x>=10)&(x<=15),todos(('ouro',1.2,14))),(lambda x,y:y>=23,todos(('creme',1.5,20))),(TUDO,todos(('ceu',1.5,12))));a[13,15]=a[13,14];return I(plumagem(a,lambda x,y:y>=24,'creme'))
 def botas_pena():
     a=partes('botas-de-trilha',(lambda x,y:(x>=22)&(x<=25)&(y>=18)&(y<=22),todos(('ouro',1.2,10))),(lambda x,y:y<=8,todos(('creme',1.5,20))),(TUDO,todos(('ceu',1.5,12))));return I(plumagem(a,lambda x,y:y<=8,'creme'))
-def grifo(id,mapa):return I(fecha(base(id,mapa)))
+def grifo(id,mapa):return I(tinge(base(id,mapa),'ceu',50))
 JUR,LUA,GEA='-do-juramento','-da-lua-velada','-da-geada'
 ITENS={
  'lamina-do-rei-gosma':espada_gosma,'machado-do-rei-gosma':machado_gosma,'gemeo-do-rei-gosma':duplo_gosma,'arco-do-rei-gosma':arco_gosma,'cajado-do-rei-gosma':cajado_gosma,'maca-do-rei-gosma':maca_gosma,'bastao-do-rei-gosma':bastao_gosma,
@@ -390,12 +434,16 @@ ITENS={
  'manoplas-do-colosso-partido':lambda:pedra('manoplas'+JUR,[[(21,5),(18,7),(19,10),(16,13)]],[(16,2,7),(22,11,4)],(),(18,9.4,4.4)),
  'sabatons-do-colosso-partido':lambda:pedra('sabatons'+JUR,[[(9,9),(9,11),(10,14)],[(23,10),(24,14),(22,16)]],[(6,20,5),(20,21,5)]),
  'capuz-da-cidade-de-pedra':lambda:cidade('capuz-carmesim',{'vermelho':('rosada',1.75,4)},lambda a:beira(a,(5,11,17,26),'marfim',1.0,80)),
- 'manto-da-cidade-de-pedra':lambda:cidade('tunica-das-mares',MARES),
- 'calcas-da-cidade-de-pedra':lambda:cidade('calcas-das-mares',MARES),
+ 'manto-da-cidade-de-pedra':lambda:cidade('tunica-das-mares',MARES,None,True,manto_cidade),
+ 'calcas-da-cidade-de-pedra':lambda:cidade('calcas-das-mares',MARES,None,True,lambda a:coluna(coluna(a,8,9,24),22,9,24)),
  'luvas-da-cidade-de-pedra':lambda:cidade('luvas-do-bosque',{},lambda a:partes('luvas-do-bosque',(lambda x,y:x-y>=12,todos(('marfim',1.5,34))),(lambda x,y:(x-y>=5)&(y<=15),{'cinza':('bronze_velho',1.1,10),'vermelho':ROSA,'laranja':ROSA}),(TUDO,todos(('rocha',1.35,14)))),False),
- 'botas-da-cidade-de-pedra':lambda:cidade('botas-das-mares',{**MARES,'laranja':('marfim',1.1,24)},lambda a:(a.__setitem__((13,7),PRETO),a)[1]),
+ 'botas-da-cidade-de-pedra':lambda:cidade('botas-das-mares',{**MARES,'laranja':('marfim',1.1,24)},lambda a:(a.__setitem__((13,7),PRETO),a)[1],True,lambda a:coluna(coluna(a,9,11,17),21,11,17)),
  'anel-dos-chifres-de-asterio':lambda:anel_asterio('rubi','bronze_velho'),'anel-da-estrela-de-asterio':lambda:anel_asterio('gelo','prata_lua',True),'colar-do-fio-do-labirinto':colar_labirinto,
- **{k+'-do-leviata-palido':(lambda b=b,q=q:leviata(b+'-da-caldeira',*q)) for k,b,q in(('elmo','elmo',(1.2,nuca_limpa)),('peitoral','couraca',()),('grevas','grevas',()),('luvas','manoplas',()),('botas','botas',(1.75,sola)))},
+ 'elmo-do-leviata-palido':lambda:leviata('elmo-da-caldeira',[(LAVA,todos(('pele_mar',1.1,40))),COURO(1.35)],lev_elmo,(128,94,62)),
+ 'peitoral-do-leviata-palido':lambda:leviata('armadura-do-oni',[(lambda r,g,b,x,y:(r>g+24)&(g>b+20)&(r>120),todos(('palido',1.35,40))),COURO(1.7,18)],lev_peito),
+ 'grevas-do-leviata-palido':lambda:leviata('grevas-da-geada',[(lambda r,g,b,x,y:(g>r+60),todos(('palido',1.25,20))),COURO(1.2,10)],lambda a:a),
+ 'luvas-do-leviata-palido':lambda:leviata('manoplas-da-caldeira',[(LAVA,todos(('pele_mar',1.1,40))),COURO(1.75)],lev_maos),
+ 'botas-do-leviata-palido':lambda:leviata('botas-da-caldeira',[(LAVA,todos(('pele_mar',1.0,20))),COURO(1.75)],lev_botas),
  'capuz-do-mar-sem-fundo':capuz_fundo,'manto-do-mar-sem-fundo':lambda:isca_final(A(fundo('manto'+LUA,[(9,23),(23,22)])),[(16,12,4)]),
  'calcas-do-mar-sem-fundo':lambda:isca_final(A(fundo('calcas'+LUA,[(9,18),(24,20)],(15,14,4))),[(16,6,5)]),'luvas-do-mar-sem-fundo':luvas_fundo,'botas-do-mar-sem-fundo':botas_fundo,
  'elmo-da-guarda-do-grifo':elmo_guarda,'peitoral-da-guarda-do-grifo':peitoral_guarda,

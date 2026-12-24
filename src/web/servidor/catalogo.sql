@@ -84,7 +84,7 @@ botas-arquimago-de-arka|boots|75|47||k|5||7200||||||{"def":15,"mdef":28,"resist"
 botas-campeao-de-eldravya|boots|75|45||k|5||7200||||||{"def":28,"mdef":12,"resist":{"fire":7,"dark":5,"nature":9},"capacity":3,"hp":361,"move":4,"afixos":1}
 botas-crepusculo-de-sylvaren|boots|75|3||k|5||7200||||||{"def":21,"mdef":17,"resist":{"fire":7,"dark":5,"magic":9},"capacity":3,"hp":361,"move":4,"afixos":1}
 botas-da-caldeira|boots|38|37||k|4||2130||||||{"def":12,"mdef":5,"resist":{"fire":5,"ice":-3,"magic":5},"hp":151,"move":3,"afixos":1}
-botas-da-cidade-de-pedra|boots|20|6||k|2||0|100||quest|||{"def":2,"mdef":5,"hp":46,"resist":{"ice":3},"afixos":1}
+botas-da-cidade-de-pedra|boots|20|6||k|2||0|100||quest|||{"def":2,"mdef":5,"hp":62,"resist":{"ice":3},"afixos":1}
 botas-da-geada|boots|35|36||k|3||1464||||||{"def":10,"mdef":5,"resist":{"ice":5,"fire":-3,"dark":5},"hp":130,"move":3,"afixos":1}
 botas-da-guarda-do-grifo|boots|50|50||k|3||0|250||quest|||{"def":14,"mdef":6,"resist":{"dark":5,"poison":7},"hp":218,"move":3,"afixos":1}
 botas-da-lua-velada|boots|49|20||k|5||3636||||||{"def":9,"mdef":16,"resist":{"poison":5,"magic":-3,"fire":7},"hp":214,"move":3,"afixos":1}
@@ -121,7 +121,7 @@ broquel-de-carvalho|offhand|1|20|1|k|0|c|16||||||{"def":4,"mdef":1}
 broquel-do-juramento|offhand|31|33|1|k|3||1500||||||{"def":15,"mdef":7,"hp":64,"resist":{"fire":5},"cura":17,"afixos":1}
 cajado-do-rei-gosma|weapon|10|54|1|k|2||0|50||quest|||{"atk":14,"bonus":{"poison":8},"kind":"magic","haste":2,"fisico":3,"afixos":1}
 cajado-dos-peregrinos|weapon|24|43|2|k|2||930||||||{"atk":27,"bonus":{"holy":16},"kind":"blunt","roubo":1,"afixos":1}
-calcas-da-cidade-de-pedra|legs|20|6||k|2||0|100||quest|||{"def":4,"mdef":9,"hp":26,"resist":{"ice":3},"move":2,"afixos":1}
+calcas-da-cidade-de-pedra|legs|20|6||k|2||0|100||quest|||{"def":4,"mdef":9,"hp":42,"resist":{"ice":3},"move":2,"afixos":1}
 calcas-da-lua-velada|legs|49|20||k|5||3636||||||{"def":15,"mdef":29,"resist":{"poison":8,"magic":-4,"fire":7},"hp":254,"move":3,"afixos":1}
 calcas-da-pena-do-grifo|legs|50|6||k|3||0|250||quest|||{"def":10,"mdef":23,"resist":{"dark":8,"fire":7},"hp":259,"move":3,"afixos":1}
 calcas-das-mares|legs|22|35||k|2||468||||||{"def":5,"mdef":10,"resist":{"magic":8,"poison":-4,"ice":4},"hp":67,"afixos":1}
@@ -129,7 +129,7 @@ calcas-de-viagem|legs|1|20||k|0|c|12||||||{"def":3,"mdef":2,"hp":1}
 calcas-do-bosque|legs|10|34||k|1|c|132||||||{"def":6,"mdef":3,"resist":{"poison":8,"magic":-4},"hp":29,"afixos":1}
 calcas-do-mar-sem-fundo|legs|40|6||k|3||0|200||quest|||{"def":8,"mdef":18,"resist":{"poison":8,"dark":6},"hp":192,"move":3,"afixos":1}
 capuz-carmesim|helmet|15|31||k|1|c|192||||||{"def":3,"mdef":5,"hp":17,"mp":15,"afixos":1}
-capuz-da-cidade-de-pedra|helmet|20|6||k|2||0|100||quest|||{"def":3,"mdef":6,"hp":22,"crit":1,"resist":{"magic":3},"afixos":1}
+capuz-da-cidade-de-pedra|helmet|20|6||k|2||0|100||quest|||{"def":3,"mdef":6,"hp":38,"crit":1,"resist":{"magic":3},"afixos":1}
 capuz-da-lua-velada|helmet|49|20||k|5||3636||||||{"def":10,"mdef":19,"resist":{"poison":6,"magic":-3,"fire":7},"hp":234,"mp":83,"crit":3,"afixos":1}
 capuz-do-bosque|helmet|10|34||k|1|c|132||||||{"def":4,"mdef":2,"resist":{"poison":6,"magic":-3},"hp":27,"afixos":1}
 capuz-do-mar-sem-fundo|helmet|40|6||k|3||0|200||quest|||{"def":5,"mdef":13,"resist":{"poison":6},"hp":177,"mp":63,"crit":2,"afixos":1}
@@ -360,7 +360,7 @@ lua-de-kuro|weapon|49|5|2|k|5||6060|||w_demon|0.001||{"atk":70,"bonus":{"dark":4
 lua-do-eclipse|offhand|49|20|1|k|5||4848||||||{"def":29,"mdef":16,"resist":{"dark":14,"holy":-7,"magic":7},"cura":32,"hp":124,"crit":3,"afixos":1}
 lumenar|weapon|49|44|1|k|5||6060||||||{"atk":52,"bonus":{"holy":38},"kind":"holy","roubo":2,"crit":3,"haste":4,"afixos":1}
 luva-de-couro|hands|1|20||k|0|c|12||||||{"def":2,"mdef":1}
-luvas-da-cidade-de-pedra|hands|20|6||k|2||0|100||quest|||{"def":2,"mdef":5,"hp":28,"haste":2,"afixos":1}
+luvas-da-cidade-de-pedra|hands|20|6||k|2||0|100||quest|||{"def":2,"mdef":5,"hp":44,"haste":2,"afixos":1}
 luvas-da-geada|hands|35|36||k|3||1464||||||{"def":10,"mdef":5,"resist":{"ice":5,"fire":-3},"crit":2,"hp":76,"haste":3,"afixos":1}
 luvas-da-lua-velada|hands|49|20||k|5||3636||||||{"def":8,"mdef":16,"resist":{"poison":5,"magic":-3,"nature":7},"crit":3,"haste":4,"hp":124,"afixos":1}
 luvas-da-pena-do-grifo|hands|50|6||k|3||0|250||quest|||{"def":6,"mdef":13,"resist":{"dark":5,"poison":7},"crit":3,"haste":4,"afixos":1}
@@ -378,7 +378,7 @@ manoplas-da-guarda-do-grifo|hands|50|50||k|3||0|250||quest|||{"def":13,"mdef":6,
 manoplas-do-colosso-partido|hands|20|50||k|2||0|100||quest|||{"def":5,"mdef":2,"hp":22,"resist":{"fire":3},"haste":2,"afixos":1}
 manoplas-do-juramento|hands|29|23||k|3||1104||||||{"def":8,"mdef":4,"resist":{"dark":5,"holy":-3},"haste":2,"hp":58,"crit":2,"afixos":1}
 manoplas-do-vigia|hands|1|20||k|0|c|12||||||{"def":2,"mdef":1}
-manto-da-cidade-de-pedra|chest|20|6||k|2||0|100||quest|||{"def":5,"mdef":12,"hp":60,"resist":{"dark":3},"afixos":1}
+manto-da-cidade-de-pedra|chest|20|6||k|2||0|100||quest|||{"def":5,"mdef":12,"hp":76,"resist":{"dark":3},"afixos":1}
 manto-da-lua-velada|chest|49|20||k|5||3636||||||{"def":19,"mdef":37,"resist":{"poison":10,"magic":-5,"ice":7},"hp":284,"mp":83,"afixos":1}
 manto-da-pena-do-grifo|chest|50|6||k|3||0|250||quest|||{"def":13,"mdef":30,"resist":{"dark":10,"fire":7},"hp":289,"mp":85,"afixos":1}
 manto-do-mar-sem-fundo|chest|40|6||k|3||0|200||quest|||{"def":11,"mdef":24,"resist":{"poison":10,"dark":6},"hp":214,"mp":63,"afixos":1}

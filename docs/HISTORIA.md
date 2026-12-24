@@ -14,6 +14,7 @@ A história é do dono do jogo. Este arquivo guarda só o que ele disse, com a d
 Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
 - A Cartógrafa, que desenha o mapa das rupturas, e o Aprendiz dela.
 - Nomes dos prêmios, em [premios.json](../src/web/premios.json), tirados do mundo e do chefe de cada quest: armas do Rei Gosma (10), Colosso Partido e Cidade de Pedra (20), chifres, estrela e fio do labirinto de Astério (30), Leviatã Pálido e Mar sem Fundo (40), Guarda do Grifo e Pena do Grifo (50).
+- Nomes dos três pets da quest do 10, aprovados junto com os pets em 24/12/2026 (19:07 UTC): Lebre de Morvane, Mariposa de Luar e Camaleão da Ruptura.
 - A palavra "emenda": o lugar onde dois mundos foram juntados. Onde ela cede, abre um rasgo.
 - Nas rupturas aparecem, lado a lado, pedaços de mundos diferentes, com a emenda acesa entre eles.
 - O nome, o resumo, o mundo, o resgatado e o chefe de cada uma das 26 quests.
