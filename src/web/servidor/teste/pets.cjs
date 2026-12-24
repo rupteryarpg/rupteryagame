@@ -65,6 +65,6 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
  // encantos.sql veio depois e mexe nas mesmas funções: sai antes.
  await b.db.exec(ler('desfazer-encantos.sql'));await b.db.exec(ler('desfazer-pets.sql'));assert.equal((await um(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and pg_get_functiondef(p.oid) ~ 'pet_' and p.prokind='f'`)).n,0)
  assert.equal((await u.jogo('join',{class_id:'glad',nick:'Dono de Pet'})).ficha.pet,undefined)
- await b.db.exec(ler('pets.sql'));await b.db.exec(ler('encantos.sql'));assert.equal(await retrato(),antes);assert.deepEqual((await heroi()).pets,donos)
+ for(const f of ['pets.sql','encantos.sql','ouro-da-conta.sql','depot.sql'])await b.db.exec(ler(f));assert.equal(await retrato(),antes);assert.deepEqual((await heroi()).pets,donos)
  console.log('Pets no servidor OK · '+itens.length+' pets, coleção, nível, Mercado, efeitos, chances e volta');await b.fechar();process.exit()
 })().catch(e=>{console.error(e);process.exit(1)})

@@ -450,7 +450,7 @@ caso('Ofícios: as jóias antigas viram a cor equivalente em conta e Mercado, e 
  // gravado direto na conta, como estava antes da migração: a entrada no jogo já não aceita os nomes antigos
  const u=await entrar('glad',{gold:500,bag:[]});await mudar(u,'glad',{bag:['joia-critico-2','joia-res-fogo-3','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia~3'},starKeys:{equipment:{weapon:M1},bag:{}},joias:{[M1]:{s:2,p:['joia-impacto-1','joia-roubo-4']}}})
  await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','oficios.sql'),'utf8'))
- for(const f of ['bigorna.sql','encantos.sql'])await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')) // os que vieram depois trocam as mesmas funções
+ for(const f of ['bigorna.sql','encantos.sql','ouro-da-conta.sql','depot.sql'])await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')) // os que vieram depois trocam as mesmas funções
  const h=await heroi(u,'glad');assert.deepEqual(h.bag,['joia-prisma-2','joia-fogo-3','espada-da-vigilia']);assert.deepEqual(h.joias[M1],{s:2,p:['joia-fisico-1','joia-prisma-4']});assert.equal(h.equipment.weapon,'espada-da-vigilia~3');assert.equal(h.gold,500)
  assert.equal(Number((await um(`select count(*) n from ${P}world_accounts where data::text ~ '"joia-(critico|velocidade|roubo|impacto|res-[a-z]+)-'`)).n),0)
 })
@@ -1112,7 +1112,8 @@ caso('desfazer-encantos.sql volta ao encantamento de um bônus sem perder os out
  const u=await entrar('glad',{level:60}),f0=await encantar(u,null);await encantar(u,novoEn);const entra=async()=>(await u.jogo('join',{class_id:'glad',nick:u.nick})).ficha
  await b.db.exec(ler('desfazer-encantos.sql'));let h=await heroi(u,'glad'),f=await entra();assert.deepEqual(h.joias[u.marca].en,novoEn.l[0],'um bônus só, no formato de antes');assert.equal(f.verdadeiro,undefined);assert(f.atk>=f0.atk)
  const r=await u.jogo('encantar_rolar',{slot:'weapon',item:'espada-da-vigilia'});assert(!r.erro||r.erro==='sem_ouro')
- await b.db.exec(ler('encantos.sql'));h=await heroi(u,'glad');assert.deepEqual(h.joias[u.marca].en,novoEn);f=await entra();assert.equal(f.verdadeiro,8);assert.equal(f.atk,f0.atk+9)
+ await b.db.exec(ler('encantos.sql'));for(const f of ['ouro-da-conta.sql','depot.sql'])await b.db.exec(ler(f)) // a cópia guardada é de antes destes dois
+ h=await heroi(u,'glad');assert.deepEqual(h.joias[u.marca].en,novoEn);f=await entra();assert.equal(f.verdadeiro,8);assert.equal(f.atk,f0.atk+9)
 })
 caso('saque segue as chances do jogo',async()=>{
  const n=4000,f=(await b.sql(`select ${P}fazer_ficha(gen_random_uuid(),'glad','{"level":30,"equipment":{}}') f`))[0].f

@@ -442,7 +442,7 @@ caso('hunts iniciais e elementos: ratazanas sem elite no Esgoto, slime imune a v
  await p.evaluate(()=>{p.hp=p.maxhp;window.__apanha=damagePlayer;damagePlayer=()=>{};RHUNT.ligar()});await ate(n=>p.kills>n,k0,60000);await p.evaluate(()=>{RHUNT.desligar();damagePlayer=__apanha});await p.waitForTimeout(900);await igual('arch')
  const recusas=j.trafego.slice(antes).flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
-caso('excluir personagem no Lobby: herói em uso volta ao nível 1 com o kit inicial e entra de novo',async()=>{
+caso('excluir personagem no Lobby: herói em uso volta ao nível 1 com o kit inicial e entra de novo; o ouro é da conta e fica',async()=>{
  if(!await p.evaluate(()=>RPWorld.live()))await j.entrar(p,'glad')
  const h=await p.evaluate(()=>p.id),conta=(await sql(`select user_id from ${P}world_accounts where active=$1 order by saved_at desc nulls last limit 1`,[h]))[0].user_id
  await sql(`update ${P}players set last_hit='-infinity',last_hurt='-infinity'`)
@@ -455,8 +455,8 @@ caso('excluir personagem no Lobby: herói em uso volta ao nível 1 com o kit ini
   await ate(()=>p.level===1&&RPWorld.live()&&document.getElementById('rp-lobby-excluir').hidden)
  }finally{p.off('dialog',aceitar)}
  const c=(await sql(`select data->'characters'->$2 c from ${P}world_accounts where user_id=$1`,[conta,h]))[0].c,inicio=(await sql(`select inicio from ${P}cat_herois where id=$1`,[h]))[0].inicio
- assert.deepEqual([c.level,c.xp,c.gold,c.kills,c.pots,c.bag],[1,0,0,0,5,inicio])
- const a=await tela();assert.deepEqual([a.level,a.gold,a.kills,a.bag],[1,0,0,inicio])
+ assert.deepEqual([c.level,c.xp,c.gold,c.kills,c.pots,c.bag],[1,0,5000,0,5,inicio])
+ const a=await tela();assert.deepEqual([a.level,a.gold,a.kills,a.bag],[1,5000,0,inicio])
  await p.evaluate(()=>document.getElementById('rp-lobby-back').click())
 })
 caso('morrer e fechar o jogo não escapa da perda de XP',async()=>{
