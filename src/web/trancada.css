@@ -14,6 +14,7 @@ html body #kt-encanto .tr-peca[hidden]{display:none}
 html body #kt-encanto.tr-vazia .tr-corpo{grid-template-columns:minmax(0,1fr)}
 html body #kt-encanto.tr-vazia .dp-lado .al-grade{min-height:120px}
 html body #kt-encanto .tr-ficha{font:16px/1.15 Jersey,system-ui;color:#ffefd4;flex:0 1 auto;min-height:0;overflow:auto;box-sizing:border-box;padding:9px 10px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura);scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body #kt-encanto .tr-ficha .fi-corpo{grid-template-columns:repeat(auto-fit,minmax(127px,1fr))} html body #kt-encanto .tr-ficha .fi-tipo b{font-size:18px}
 html body #kt-encanto .tr-nota{margin:0;text-align:center;font:400 18px/1.1 var(--of-tipo);color:#ff9d7d}
 html body #kt-encanto .tr-acoes{display:grid;gap:6px;flex:none}
 html body #kt-encanto .tr-acoes button{min-height:42px;font:400 21px/1 var(--of-tipo)}

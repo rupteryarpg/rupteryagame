@@ -261,6 +261,10 @@ caso('loja cobra, confere vila, nível e espaço; equipamento acima do nível 20
  for(const [item,erro] of [['coroa-inexistente','nao_vende'],['eco-demon-trofeu','nao_vende'],['espada-da-vigilia~3','nao_vende'],['sabre-de-sal','sem_ouro'],['alabarda-de-hera','nao_vende'],['pingente-da-fonte','nao_vende'],['mochila-de-loot','nao_vende'],['mochila-astral','sem_ouro'],['bolsa-carmesim','nao_vende'],['bolsa-da-cripta','nao_vende']])assert.equal((await u.jogo('comprar',{item})).erro,erro,item)
  r=await u.jogo('comprar_pocao',{quantas:5});assert.deepEqual([r.heroi.gold,r.heroi.pots],[58,10])
  r=await u.jogo('comprar_pocao',{quantas:-500});assert.deepEqual([r.heroi.gold,r.heroi.pots],[53,11])
+ // Ferro Ritual em quantidade: cobra e ocupa pelo total, de 1 a 100; peça de vestir continua uma por compra.
+ const fe=Number((await b.sql(`select preco from ${P}cat_itens where id='ferro-ritual'`))[0].preco);await mudar(u,'glad',{gold:fe*150,bag:[]});r=await u.jogo('comprar',{item:'ferro-ritual',quantas:40});assert(r.ok,r.erro);assert.deepEqual([r.heroi.gold,r.heroi.bag.length,r.detalhe.quantas,r.detalhe.custo],[fe*110,40,40,fe*40])
+ r=await u.jogo('comprar',{item:'ferro-ritual',quantas:5000});assert.deepEqual([r.heroi.gold,r.heroi.bag.length],[fe*10,140]);assert.equal((await u.jogo('comprar',{item:'ferro-ritual',quantas:11})).erro,'sem_ouro');r=await u.jogo('comprar',{item:'ferro-ritual',quantas:-3});assert.equal(r.heroi.bag.length,141)
+ await mudar(u,'glad',{gold:500,bag:[]});r=await u.jogo('comprar',{item:'espada-da-vigilia',quantas:5});assert.deepEqual([r.heroi.gold,r.heroi.bag],[480,['espada-da-vigilia']])
  await ir(u,alvo('liz'));assert.equal((await u.jogo('comprar',{item:'espada-da-vigilia'})).erro,'longe_da_vila');assert.equal((await u.jogo('vender',{posicao:0,item:'espada-da-vigilia'})).erro,'longe_da_vila')
 })
 caso('vender só o que existe, pelo preço do servidor',async()=>{

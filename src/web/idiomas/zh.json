@@ -3587,5 +3587,12 @@
 "Do +# ao +#":"从+#到+#",
 "Encaixar e fundir":"镶嵌和合成",
 "Peças e bolsas":"装备和袋子",
-"Ver a ficha: {0}":"查看详情：{0}"
+"Ver a ficha: {0}":"查看详情：{0}",
+"Colares e anéis":"项链和戒指",
+"{0} × {1} na mochila. −{2} ouro":"{0} × {1}已放入背包。−{2}金币",
+"Faltam {0} ouro.":"还差{0}金币。",
+"Quantos comprar: {0}":"购买数量：{0}",
+"Entre no mundo online para comprar.":"进入在线世界后才能购买。",
+"À venda":"在售",
+"Só do meu herói":"仅限我的英雄"
 }

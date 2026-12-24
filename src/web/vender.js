@@ -7,7 +7,7 @@
 const RPVender=window.RPVender=(()=>{
  const GRUPOS={peca:'Peças',espolio:'Espólio',outro:'Materiais e poções'},ATE=2,MATERIAL=/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|selo-.+)$/; // atalho até Raro
  let d=null,L=[],vai=new Map(),nos=new Map(),trava=false,ocupado=false,visto='';
- const aberto=()=>!!d?.open&&d.classList.contains('of-vender');
+ const aberto=()=>!!d?.open&&d.classList.contains('of-vender')&&!d.classList.contains('of-loja'); // a loja usa a mesma moldura
  const preco=i=>i.kit?i.sellGold:Math.min(35,5+3*i.level),foto=()=>JSON.stringify([raw()?.bag,p.joias,p.locks]);
  const moeda=(e,t)=>(window.rkCoin||((e,t)=>e.replaceChildren(t)))(e,t);
  const joia=i=>i.starTag&&p?.joias?.[i.starTag];
@@ -132,5 +132,5 @@ const RPVender=window.RPVender=(()=>{
  }
  // A mochila mudou por fora (poção usada, item recebido): redesenha. Saiu da cidade: fecha.
  setInterval(()=>{if(!aberto())return;if(!p||p.dead||!inTown())return d.close();if(!ocupado&&foto()!==visto)monta()},300);
- return {abrir,aberto,lista,resumo:()=>(raw()?.bag||[]).length}
+ return {abrir,aberto,lista,ganho,resumo:()=>(raw()?.bag||[]).length}
 })();

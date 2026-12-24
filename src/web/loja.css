@@ -1,0 +1,27 @@
+/* Loja do Ferreiro (loja.js). O corpo, a cena e os grupos são os da venda (vender.css) e a ficha é a da bolsa trancada (trancada.css). */
+html body #kt-encanto .lj-grade{display:grid;grid-template-columns:repeat(auto-fill,62px);gap:7px 5px}
+html body #kt-encanto button.lj-casa{display:grid;justify-items:center;gap:3px;min-width:0;min-height:0;height:auto;padding:4px 0 5px;border:0!important;border-image:none!important;background:#181823!important;box-shadow:var(--of-costura)!important}
+html body #kt-encanto button.lj-casa .of-peca{position:relative;display:block;width:46px;height:46px;background:var(--of-casa)}
+html body #kt-encanto button.lj-casa .kt-art{width:100%;height:100%;max-width:none;border-color:color-mix(in srgb,var(--rc) 70%,#20222f)}
+html body #kt-encanto button.lj-casa[aria-pressed=true]{outline:2px solid var(--of-ouro);outline-offset:0}
+html body #kt-encanto button.lj-nao .kt-art{filter:brightness(.55) saturate(.6)}
+html body #kt-encanto .lj-preco{display:flex;align-items:center;justify-content:center;gap:2px;font:400 17px/1 var(--of-tipo);letter-spacing:0;color:var(--of-ouro)}
+html body #kt-encanto .lj-preco .fi-ic{transform:scale(.8);margin:-2px -1px}
+html body #kt-encanto .lj-preco.lj-caro{color:#ff8a72}
+html body #kt-encanto .lj-peca{flex:1 1 0;display:flex;flex-direction:column;gap:7px;min-height:0;padding:8px 8px 2px}
+html body #kt-encanto .lj-peca .lt-barra{display:grid;grid-template-columns:minmax(0,1fr) 40px;align-items:center;gap:8px;flex:none}
+html body #kt-encanto .lj-peca .lt-q{text-align:right}
+html body #kt-encanto .lj-peca .tr-nota[hidden]{display:none}
+html body #kt-encanto.of-loja .lt-fim{min-height:24px;margin-top:8px;justify-content:center}
+html body #kt-encanto.of-loja .of-st{text-align:center}
+html body #kt-encanto.of-loja .dp-lado h3 button.lj-meu{font-size:16px}
+@media(max-width:699px) and (min-height:561px){
+ html body #kt-encanto.of-loja .lt-corpo{grid-template-rows:minmax(0,1fr) minmax(0,.92fr)}
+ html body #kt-encanto .lj-grade{justify-content:space-between}
+ html body #kt-encanto .lj-peca{padding:7px 7px 1px;gap:5px}
+}
+@media(max-height:560px){
+ html body #kt-encanto.of-loja .lt-corpo{grid-template-columns:minmax(0,1fr) minmax(0,.86fr)}
+ html body #kt-encanto .lj-peca{padding:5px 6px 1px;gap:4px}
+ html body #kt-encanto.of-loja .lt-fim{min-height:18px;margin-top:3px}
+}

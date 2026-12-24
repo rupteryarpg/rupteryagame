@@ -3,6 +3,7 @@
 -- quantidade: `pecas` é [[posição, item, quantas], …]. A peça de vestir continua única, conferida na posição dela. Do que empilha saem as
 -- `quantas` primeiras unidades daquele item, e cada item aparece uma vez só na lista.
 -- Se um item mudou de lugar, falta, está trancado ou tem jóia encaixada, nada é vendido.
+-- E na loja o Ferro Ritual sai em quantidade, de 1 a 100 por compra, como as poções: antes era um por vez.
 -- Entra depois de revisao-geral.sql. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada. Volta: desfazer-venda-de-tudo.sql.
 do $migration$
 declare src text; de int; ate int;
@@ -38,5 +39,10 @@ begin
       end if;
     end if;
 $b$||substr(src,ate);
+  if array_length(string_to_array(src,$a$    -- Consumível sai em quantidade (até 100 de uma vez); o resto, um por compra.
+    n:=case when i.grupo='Consumíveis' then rp_pixel_private.inteiro(payload->>'quantas',1,100,1) else 1 end;$a$),1) is distinct from 2 then raise exception 'venda-de-tudo: a compra mudou'; end if;
+  src:=replace(src,$a$    -- Consumível sai em quantidade (até 100 de uma vez); o resto, um por compra.
+    n:=case when i.grupo='Consumíveis' then rp_pixel_private.inteiro(payload->>'quantas',1,100,1) else 1 end;$a$,$b$    -- O que não se veste sai em quantidade (até 100 de uma vez); peça de vestir, uma por compra.
+    n:=case when i.slot is null then rp_pixel_private.inteiro(payload->>'quantas',1,100,1) else 1 end;$b$);
   execute src;
 end $migration$;

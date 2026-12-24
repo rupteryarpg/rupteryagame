@@ -544,8 +544,18 @@ const server=http.createServer((q,r)=>{
  await click('#kt-gear .rw-min')
  await wait('#kt-avatar')
  await click('#kt-sell')
- await wait('#vt[data-merchant=w_blacksmith] button.rk-vende')
+ // O botão Vender do inventário abre a venda direto; falando com o Ferreiro aparecem as quatro portas, sem nada da mochila.
+ // O brilho dos itens e o combate parado se conferem na Alquimista, que tem lista.
+ await wait('#kt-encanto.of-vender[open]')
+ await click('.of-vender .of-x')
+ await p.evaluate(()=>Frontier.trade('w_blacksmith'))
+ await wait('#vt[data-merchant=w_blacksmith] .vt-porta')
+ assert.equal(await p.locator('#vt .vt-porta').count(),4)
+ assert.equal(await p.locator('#vt-rows .kt-icon').count(),0)
+ await click('#vt-close')
+ await p.evaluate(()=>Frontier.trade('w_alchemist'))
  const venda='#vt-rows .kt-icon'
+ await wait(venda)
  assert.equal(await efeito(venda),'kt-lustre')
  const inicioLoja=await p.evaluate(()=>worldTime)
  const observar=sel=>p.locator(sel).first().evaluate(i=>getComputedStyle(i,'::after').clipPath)

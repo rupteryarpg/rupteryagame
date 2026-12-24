@@ -1,4 +1,4 @@
--- Volta de venda-de-tudo.sql: a venda em lote aceita só peça de vestir, como em revisao-geral.sql.
+-- Volta de venda-de-tudo.sql: a venda em lote aceita só peça de vestir, como em revisao-geral.sql, e a loja vende um Ferro Ritual por vez.
 do $migration$
 declare src text; de int; ate int;
 begin
@@ -6,7 +6,9 @@ begin
   if position('venda-de-tudo.sql' in src)=0 then return; end if;
   de:=position($a$  elsif op='vender_lote' then$a$ in src); ate:=position($a$  elsif op in('trancar','destrancar') then$a$ in src);
   if de=0 or ate<=de then raise exception 'desfazer venda-de-tudo: a venda em lote mudou'; end if;
-  execute substr(src,1,de-1)||$b$  elsif op='vender_lote' then
+  if array_length(string_to_array(src,$a$    -- O que não se veste sai em quantidade (até 100 de uma vez); peça de vestir, uma por compra.
+    n:=case when i.slot is null then rp_pixel_private.inteiro(payload->>'quantas',1,100,1) else 1 end;$a$),1) is distinct from 2 then raise exception 'desfazer venda-de-tudo: a compra mudou'; end if;
+  execute replace(substr(src,1,de-1)||$b$  elsif op='vender_lote' then
     -- Várias peças da mochila de uma vez: `pecas` é a lista que o jogador viu, [[posição, item], …]. Se uma mudou de lugar, está trancada ou tem
     -- jóia encaixada, nada é vendido.
     g:=payload->'pecas';
@@ -29,5 +31,7 @@ begin
         x:=null;
       end if;
     end if;
-$b$||substr(src,ate);
+$b$||substr(src,ate),$a$    -- O que não se veste sai em quantidade (até 100 de uma vez); peça de vestir, uma por compra.
+    n:=case when i.slot is null then rp_pixel_private.inteiro(payload->>'quantas',1,100,1) else 1 end;$a$,$b$    -- Consumível sai em quantidade (até 100 de uma vez); o resto, um por compra.
+    n:=case when i.grupo='Consumíveis' then rp_pixel_private.inteiro(payload->>'quantas',1,100,1) else 1 end;$b$);
 end $migration$;

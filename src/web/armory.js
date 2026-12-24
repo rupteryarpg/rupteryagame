@@ -864,6 +864,8 @@ function tab(v,part='',query=''){
   if(!window.RPDev?.itens())return
   get('quantas').value=1
  }
+ // A loja do jogador é a janela do Ferreiro (loja.js); esta lista fica para o menu DEV e para quem joga sem servidor.
+ if(v==='shop'&&!dev&&inTown()&&window.RPWorld?.live())return RPLoja.abrir('',part||query);
  view=v;slot=part;q=lower(query);only=false;category=v==='shop'?'mine':'all';
  get('only').checked=false;get('group').value=category;get('slot').value=slot;get('search').value=query;
  catalog.title.textContent=({criar:'DEV · Criar itens',shop:dev?'Itens DEV':'Loja do Ferreiro',worn:'Forja',bag:'Conteúdo das bolsas'})[v];
@@ -1256,7 +1258,8 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include depot.js
 // @include trancada.js
 // @include vender.js
+// @include loja.js
 // @include fontes.js
 // @include wiki.js
-return {fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,vender:RPVender,rarities,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,vender:RPVender,loja:RPLoja,rarities,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();
