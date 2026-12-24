@@ -115,7 +115,7 @@ def nave():
     """a nave que caiu de outro mundo: casco enterrado, sem ninguém; a porta está apagada e a luz de dentro virou a da ruptura"""
     a=C.disco().copy();q=a[...,:3].astype(int);h=np.arange(a.shape[0])[:,None];x=np.arange(a.shape[1])[None];m=(q[...,0]>q[...,2]+62)&(np.abs(x-(lambda z:np.median(np.where(z)[1]))((q[...,0]>225)&(q[...,1]>170)&(q[...,2]<150)))<20);g=luma(a);k=np.clip((g/43).astype(int),0,5);P_=pal('0c0a24 1c1a4a 2c3a7a 3c70a8 60b4d0 b8f4f0');z=np.broadcast_to(m,g.shape);a[z,:3]=P_[k[z]];return a
 def ruptura1():
-    c=comeca('ruptura1',['cripta','selva','gelo','templo','alem','brasa','selva'],21,[(560,'cripta'),(1050,'selva'),(1560,'templo'),(9999,'alem')],[(70,60,-11),(330,70,-9),(760,90,-7),(1200,80,-7),(1640,80,-9)])
+    c=comeca('ruptura1',['cripta','selva','gelo','templo','alem','brasa','selva'],21,[(560,'cripta'),(1050,'selva'),(1560,'templo'),(9999,'alem')],[(-80,90,-8),(70,60,-11),(330,70,-9),(760,90,-7),(1200,80,-7),(1640,80,-9),(1930,100,-8),(2110,70,-10)])
     p=lambda a,x,dy:c.poe(recorta(a),x,dy);c.solo()
     # marcos: a parede da cripta, os cogumelos da selva, as colunas do templo e a nave enterrada. Entre eles, os cristais da costura
     p(K.ruina_gotica(),300,6);p(entulho(74,20,23,K.P_NOI[:6],(8,15)),254,13);p(entulho(56,17,29,K.P_NOI[:6],(8,15)),340,14);p(cacho(74,64,5),452,8);p(cacho(52,40,6),188,12)
@@ -130,7 +130,7 @@ def ruptura1():
     c.LZ+=[[452,-30,80,'#7a3cd8'],[978,-28,80,'#7a3cd8'],[1500,-32,90,'#7a3cd8'],[790,-90,90,'#4a7ac0'],[716,-52,60,'#a050b8'],[1786,-40,110,'#50d0b0']]
     return acaba(c,1,[['vento',1024,1500,.6],['vento',980,420,.5]])
 def ruptura2():
-    c=comeca('ruptura2',['alem','selva','brasa','gelo','cripta','templo'],43,[(420,'templo'),(820,'selva'),(1130,'cripta'),(1400,'alem'),(1720,'brasa'),(9999,'gelo')],[(330,70,-12),(560,90,-9),(820,80,-6),(1700,80,-11)],.46)
+    c=comeca('ruptura2',['alem','selva','brasa','gelo','cripta','templo'],43,[(420,'templo'),(820,'selva'),(1130,'cripta'),(1400,'alem'),(1720,'brasa'),(9999,'gelo')],[(-80,90,-9),(100,80,-10),(330,70,-12),(560,90,-9),(820,80,-6),(1700,80,-11),(1930,100,-9),(2110,80,-11)],.46)
     # o coração: o rasgo aberto até o alto e o que ele arrancou de cada mundo girando na frente
     X=1250;QE,QD,BR=F.rasgo(9);QE,QD=[np.dstack([(q[...,:3]*.95).astype(np.uint8),q[...,3]]) for q in (QE,QD)];c.quadros([(QE,6,X-140,4,9),(QD,6,X+140,4,9)]);c.fixo('beira_rasgo',BR,X-BR.shape[1]//2,4-BR.shape[0])
     MAR=pal(MUNDOS['templo'][2]);PC=[A.coluna(60,9,MAR,21,-1)[::-1],F.caco('muro',63,17,.5),ilhota(48,34,25,'selva'),F.caco('torre',69,158,.46),ilhota(40,30,27,'gelo'),cacho(30,34,9)]

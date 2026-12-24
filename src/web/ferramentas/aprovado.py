@@ -12,7 +12,9 @@ Pasta de `mede`: cenas/*.png (prova-cena.cjs, centros 300,900,1500), sprites/ (t
 import sys,os,json,re,glob
 AQUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,AQUI)
 import regua as R
+import numpy as np
 from PIL import Image
+from parecido import sem_contorno
 DOC=os.path.join(AQUI,'..','..','..','docs','regua-aprovado.json')
 HEROIS='glad arch mage pyro monk clerig viking dwarf w_sacerdote'.split();CHEFES='w_gryphon w_rider w_minotaur w_medusa w_dragon w_demon'.split();SERVICO='w_alchemist w_blacksmith w_enchanter'.split()
 # Cada tipo de lugar tem a sua faixa: caverna é mais escura e lisa que campo aberto, e a casa tem linhas retas.
@@ -28,7 +30,9 @@ def partes(f):
     q=[im.crop((x,y,x+516,y+290)) for y in range(0,im.height-289,296) for x in (0,522)];return [c for c in q if max(b-a for a,b in c.getextrema())>40]
 def med_cena(f):return [R.cena(c) for c in partes(f)]
 def med_boneco(q,escala):
-    m=R.boneco(q[0]);m['altura']=round(m.pop('lado')*escala);m.pop('luz',None);return m
+    m=R.boneco(q[0]);m['altura']=round(m.pop('lado')*escala);m.pop('luz',None)
+    # as cores do desenho, sem o contorno que o jogo põe em volta (cada pixel dele puxa para a cor da roupa e enche a conta)
+    m['cores']=R.boneco(Image.fromarray(sem_contorno(np.asarray(q[0].convert('RGBA')).astype(np.int32)).astype(np.uint8)))['cores'];return m
 def med_laco(q):
     m=R.laco(q);return {k:m[k] for k in('mexe','emenda','tranco','parados','pe')}
 def tira(f,n):im=Image.open(f).convert('RGBA');return [im.crop((i*im.width//n,0,(i+1)*im.width//n,im.height)) for i in range(n)]
