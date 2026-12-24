@@ -527,7 +527,7 @@ async function partyRequest(op,payload={}){
 }
 // Convite de party na tela: cartão no topo, com Aceitar/Recusar e o tempo que resta, e avisos curtos do que mudou no grupo.
 const partyPop=document.createElement('section');partyPop.id='rp-party-pop';partyPop.hidden=true;partyPop.setAttribute('role','alertdialog');partyPop.setAttribute('aria-live','assertive');
-partyPop.innerHTML='<small>Convite de party</small><b id="rp-pop-nick"></b><span id="rp-pop-text">chamou você para o grupo</span><i id="rp-pop-bar"><em></em></i><div><button type="button" class="ok" data-op="accept">Aceitar</button><button type="button" data-op="decline">Recusar</button></div>';
+partyPop.innerHTML='<small>Convite de party</small><b id="rp-pop-nick" translate="no"></b><span id="rp-pop-text">chamou você para o grupo</span><i id="rp-pop-bar"><em></em></i><div><button type="button" class="ok" data-op="accept">Aceitar</button><button type="button" data-op="decline">Recusar</button></div>';
 document.body.append(partyPop);
 const partyToastBox=document.createElement('div');partyToastBox.id='rp-party-toast';partyToastBox.setAttribute('aria-live','polite');document.body.append(partyToastBox);
 let popTimer=0,popKey='',seenOut=new Set(),seenMembers=null,seenParty=false;

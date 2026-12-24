@@ -54,6 +54,8 @@ function janela(id,titulo){
  d.addEventListener('keydown',e=>e.stopPropagation());
  document.body.append(d);return d;
 }
+// Nome de jogador ou de guilda: não se traduz.
+const dito=n=>{const x=document.createElement('bdi');x.translate=false;x.textContent=n;return x};
 const el=(tag,txt,cl)=>{const x=document.createElement(tag);if(txt!=null)x.textContent=txt;if(cl)x.className=cl;return x};
 const botao=(txt,fn,cl)=>{const b=el('button',txt,cl);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}finally{b.disabled=false}};return b};
 const aviso=t=>{try{notify(t)}catch{}};
@@ -85,7 +87,7 @@ function pintar(){
  const lista=el('div',null,'gd-lista');
  for(const m of g.membros){
   const l=el('div',null,'gd-linha'+(m.id===W().user()?' eu':''));const on=el('i',null,'gd-on'+(m.online?'':' gd-off'));
-  const t=el('span',m.nick);t.append(el('small',' · '+CARGO[m.cargo]+' · '+(NOME[m.classe]||m.classe||'')+' · Nv. '+m.nivel));l.append(on,t);
+  const t=el('span');t.append(dito(m.nick),el('small',' · '+CARGO[m.cargo]+' · '+(NOME[m.classe]||m.classe||'')+' · Nv. '+m.nivel));l.append(on,t);
   if(m.id!==W().user()){
    if(g.cargo==='lider'){
     if(m.cargo==='membro')l.append(botao('Oficial',()=>acao('promover',{target:m.id},m.nick+' agora é oficial')));
@@ -126,7 +128,7 @@ async function rankings(s){
    if(tipo==='gvg_guildas'){nome=v.nome;info=v.membros+' membros · '+v.vitorias+'V '+v.empates+'E '+v.derrotas+'D · total '+v.total;valor=v.semana+' pts'}
    else if(tipo==='gvg_herois'){nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+' · '+v.abates+' abates · '+v.partidas+' partidas';valor=v.semana+' pts'}
    else{nome=v.nick;info=(NOME[v.classe]||v.classe)+(v.guilda?' · '+v.guilda:'')+(tipo==='poder'?' · Nv. '+v.nivel:'');valor=tipo==='poder'?Armory.numeroPoder(Armory.escalaPoder(v.poder)):'Nv. '+v.nivel}
-   const t=el('span',nome),total=el('b');total.append(valor);t.append(el('small',' · '+info));l.append(t,total);lista.append(l);
+   const t=el('span'),total=el('b');total.append(valor);t.append(dito(nome),el('small',' · '+info));l.append(t,total);lista.append(l);
   });
   if(tipo.startsWith('gvg'))s.append(el('p','Semana de sábado a sexta. No fim de semana, quem jogou pega o prêmio na janela da GvG.'));
  }catch(e){lista.textContent=erro(e)}
@@ -139,7 +141,7 @@ async function inspecionar(v,acoesParty=[]){
  let j=null;try{j=(await pedir('inspecionar',{target:v.id})).jogador}catch(e){c.replaceChildren(el('section',erro(e)))}
  const s=el('section');
  if(j){
-  d.querySelector('header b').textContent=j.nick;
+  d.querySelector('header b').translate=false;d.querySelector('header b').textContent=j.nick;
   const poder=Armory.escalaPoder(j.poder);
   const resumo=el('p',(NOME[j.classe]||j.classe)+' · Nível '+j.nivel+' · Poder ')
   resumo.append(Armory.numeroPoder(poder),j.guilda?' · '+CARGO[j.cargo]+' de '+j.guilda:' · Sem guilda')
