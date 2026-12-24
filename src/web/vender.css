@@ -14,7 +14,7 @@ html body #kt-encanto.of-janela>header button.of-volta{flex:0 0 34px;width:34px!
 html body #kt-encanto.of-vender{width:930px;max-width:98vw;max-height:96vh;overflow:hidden;padding-bottom:10px}
 html body #kt-encanto.of-vender>header{flex:none}
 html body #kt-encanto .lt-corpo{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;margin-top:10px;min-height:0;flex:1 1 auto}
-html body #kt-encanto .lt-rola{height:min(448px,58vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13;padding:2px 4px 2px 2px;--pe:2px}
+html body #kt-encanto .lt-rola{height:min(448px,58vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13;padding:2px 4px 2px 2px;--pe:2px;--la:2px}
 html body #kt-encanto.of-vender .dp-lado .al-grade{height:auto;overflow:visible}
 html body #kt-encanto.of-vender .dp-lado h3 button{margin-left:auto;min-height:32px;height:32px;padding:0 9px 3px;font:400 17px/1 var(--of-tipo);white-space:nowrap}
 html body #kt-encanto .lt-mochila>h3 small{margin-left:4px}
@@ -56,7 +56,7 @@ html body #kt-encanto .lt-monte .lt-barra{grid-column:1/-1;display:grid;grid-tem
 html body #kt-encanto .lt-monte .lt-v{grid-column:1/-1;margin-top:-1px}
 html body #kt-encanto .lt-barra .lt-q{font:400 19px/1 var(--of-tipo);color:var(--of-papel)}
 html body #kt-encanto .lt-fim{display:flex;align-items:center;gap:14px;flex:none;margin-top:10px;min-height:46px;padding:0 8px}
-html body #kt-encanto.of-vender .of-st{flex:1;min-width:0;margin:0;text-align:left;font-size:19px;color:var(--of-ouro)}
+html body #kt-encanto.of-vender .of-st{text-wrap:balance;flex:1;min-width:0;margin:0;text-align:left;font-size:19px;color:var(--of-ouro)}
 html body #kt-encanto .lt-total{display:flex;align-items:baseline;gap:9px;font:400 19px/1 var(--of-tipo);color:var(--of-nevoa);white-space:nowrap}
 html body #kt-encanto .lt-total b{display:flex;align-items:center;gap:6px;font:400 34px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a}
 html body #kt-encanto .lt-fim .lt-vende{min-width:190px;min-height:46px;padding:0 18px 4px;font:400 25px/1 var(--of-tipo)}

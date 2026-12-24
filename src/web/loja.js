@@ -35,7 +35,8 @@ const RPLoja=window.RPLoja=(()=>{
   const pe=()=>{const custo=i.price*(i.slot?1:quantos),falta=custo-(p.gold||0),cheia=i.slot?cabe<1:cabe<1&&tem%LOTE===0;moeda(b,'Comprar · '+fmt(custo)+' ouro');b.disabled=ocupado||falta>0||cheia;moeda(nota,cheia?'Mochila cheia.':falta>0?'Faltam '+fmt(falta)+' ouro':'');nota.hidden=!nota.textContent};
   if(!i.slot){const r=RPJanela.faixa(max,quantos,'Quantos comprar: '+i.name),n=el('b','lt-q'),l=el('div','lt-barra'),conta=()=>{n.textContent=fmt(quantos)};conta();r.addEventListener('input',()=>{quantos=r.valueAsNumber;conta();pe()});l.append(r,n);if(max>1)c.append(l)}
   pe();const acoes=el('div','tr-acoes'),n=i.slot?s.bag.indexOf(i.id):-1,k=n<0?'':lugar(i,s);acoes.append(b);
-  if(n>=0&&s.equipment[k]!==i.id&&!reason(i,p.id,p.level,s.equipment))acoes.append(button('Equipar',()=>equipa(i,n,k),'lj-veste'));
+  if(n>=0&&s.equipment[k]!==i.id&&!reason(i,p.id,p.level,s.equipment)){b.classList.remove('rk-compra');acoes.append(button('Equipar',()=>equipa(i,n,k),'rk-compra lj-veste'))} // já é dele: o ouro passa para Equipar
+  
   c.append(nota,acoes)
  }
  function casa(i,s){

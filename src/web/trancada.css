@@ -3,7 +3,7 @@
 html body #kt-encanto.of-trancada{width:760px;max-width:98vw;max-height:96vh;overflow:hidden;padding-bottom:10px}
 html body #kt-encanto.of-trancada>header{flex:none;padding:6px 10px}
 html body #kt-encanto .tr-corpo{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:12px;margin-top:10px;min-height:0;flex:1 1 auto}
-html body #kt-encanto.of-trancada .dp-lado .al-grade{height:auto;min-height:300px;flex:1 1 0;padding:2px;--pe:2px}
+html body #kt-encanto.of-trancada .dp-lado .al-grade{height:auto;min-height:300px;flex:1 1 0;padding:2px;--pe:2px;--la:2px}
 html body #kt-encanto.of-trancada .al-grade button.of-peca{cursor:pointer}
 html body #kt-encanto.of-trancada .al-grade button.of-peca .kt-art{width:100%;height:100%;max-width:none;border-color:color-mix(in srgb,var(--rc) 70%,#20222f)}
 html body #kt-encanto.of-trancada .al-grade button.of-peca[aria-pressed=true]{outline:2px solid var(--of-ouro);outline-offset:0}

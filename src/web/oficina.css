@@ -739,8 +739,8 @@ html body .rp-cadeado-win:not(#rp-nada) .gd-acoes button{min-height:42px;font-si
 html body :is(#sl-room,.gd-win) .gd-ok{--moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a}
 
 /* Peças comuns das janelas (janela.js). Seta no pé do que rola, enquanto há mais embaixo: desenho em 2 px, a mesma da Cartógrafa.
-   --pe é o espaço de dentro embaixo de cada lista: sem ele a faixa parava antes do pé e o texto cortado reaparecia. */
-html body .of-rola[data-mais]::after{content:'';position:sticky;bottom:calc(-1*var(--pe,0px));z-index:9;display:block;flex:none;grid-column:1/-1;height:20px;margin-top:-20px;pointer-events:none;--s:#efb85d;
+   --pe e --la são o espaço de dentro, embaixo e dos lados: sem eles a faixa parava antes da borda e o que está cortado reaparecia. */
+html body .of-rola[data-mais]::after{content:'';position:sticky;bottom:calc(-1*var(--pe,0px));z-index:9;display:block;flex:none;grid-column:1/-1;height:20px;margin:-20px calc(-1*var(--la,0px)) 0;pointer-events:none;--s:#efb85d;
  background:linear-gradient(var(--s),var(--s)) 50% 8px/14px 2px,linear-gradient(var(--s),var(--s)) 50% 10px/10px 2px,linear-gradient(var(--s),var(--s)) 50% 12px/6px 2px,linear-gradient(var(--s),var(--s)) 50% 14px/2px 2px,linear-gradient(#100f1b00,#100f1bf2 40%);background-repeat:no-repeat}
 /* Barra de quantidade: trilho de ferro que enche de ouro até a pega. --v (0 a 1) vem de RPJanela.enche. */
 html body input[type=range].of-faixa{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:28px;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;--pega:18px;--cheio:calc(var(--v,1)*(100% - var(--pega)) + var(--pega)/2)}
