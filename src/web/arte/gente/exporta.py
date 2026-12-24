@@ -9,9 +9,9 @@ from PIL import Image
 import numpy as np
 ESCALA=1.3
 # anims de cada um: parado respira e pisca; anda; faz é o trabalho
-QUEM=dict(guarda='p',samurai='pa',bardo='f',feirante='f',mercador='pa',taverneiro='f',crianca='pa',varredor='fa',marujo='pa',alien='p',robo='pa',tratadora='pa',lagarto='pa',cogumelo='pa',tri='pa',gato='p')
+QUEM=dict(guarda='p',samurai='pa',bardo='f',feirante='f',mercador='pa',taverneiro='f',crianca='pa',varredor='fa',marujo='pa',alien='p',robo='pa',tratadora='pa',lagarto='pa',cogumelo='pa',tri='pa',gato='p',sapo='p',golem='p')
 NOME=dict(p='parado',a='anda',f='faz'); N=dict(p=24,a=8,f=24)
-BALAO=dict(nota=['...kk','...kk','...k.','.kkk.','kkkk.','.kk..'],pao=['..mTT.','.mTYTT','mTYTYT','mTTTT.','.mmm..'],luz=['.YYY.','YYyYY','YYyYY','.YYY.','.ccc.','..c..'],coracao=['.R.R.','ReRRR','RRRRR','.RRR.','..R..'],alerta=['.R.','.R.','.R.','...','.R.'],flor=['.F.F.','FFyFF','.FyF.','..H..','.hH..'],caneca=['WWWW.','AYAA.','AYAAA','AYAAA','AAAA.'],caixa=['UUUUU','UqqqU','UqWqU','UqqqU','uuuuu'],reticencia=['.....','.....','k.k.k'],onda=['.uu..','u..u.','....u','.uu..','u..u.'])
+BALAO=dict(peixe=['c..UU.','cUqqqU','UqWqqq','cUqqqU','c..UU.'],nota=['...kk','...kk','...k.','.kkk.','kkkk.','.kk..'],pao=['..mTT.','.mTYTT','mTYTYT','mTTTT.','.mmm..'],luz=['.YYY.','YYyYY','YYyYY','.YYY.','.ccc.','..c..'],coracao=['.R.R.','ReRRR','RRRRR','.RRR.','..R..'],alerta=['.R.','.R.','.R.','...','.R.'],flor=['.F.F.','FFyFF','.FyF.','..H..','.hH..'],caneca=['WWWW.','AYAA.','AYAAA','AYAAA','AAAA.'],caixa=['UUUUU','UqqqU','UqWqU','UqqqU','uuuuu'],reticencia=['.....','.....','k.k.k'],onda=['.uu..','u..u.','....u','.uu..','u..u.'])
 def img(x): return x.img() if hasattr(x,'img') else x
 def tira(f,k):
     q=[contorno(img(f(Pose(NOME[k],i,N[k],pisca=(21,) if k!='a' else ())))) for i in range(N[k])]

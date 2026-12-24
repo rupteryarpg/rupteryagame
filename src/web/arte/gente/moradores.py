@@ -188,11 +188,11 @@ def marujo(P):
     braco(T,(o[0]-4,o[1]+2),(BX-3+1.6*P.balanco,q[1]+1),'XuU','tL',larg=(4.4,4,3.6))
     pescoco(T,P,o,'m'); hx,hy=BX-3,o[1]-9+P.h
     rosto(T,hx,hy,'media',P,'M',barba=1); T.carimbo(['.MMMMMM','..MMMM.','...M...'],hx+2,hy+7); T.p(hx+6,hy+7,'V'); T.carimbo(['MM','MMM','MM','M.'],hx-2,hy+4)
-    T.carimbo(['.....WW......','...kkWlkk....','KKkkkkkkkkKKK','.KKkkkkkkKKK.','YYYKKKKKKKYYY','..YYYYYYYYY..'],hx-3,hy-4)
+    T.carimbo(['.......WW........','.....kkWlkk......','K...kkkkkkkk...K.','YKKkkkkkkkkkkKKY.','.YYKKkkkkkKKKYY..','...YYYYYYYYYY....'],hx-5,hy-4)
     # papagaio
-    px,py=BX-9,o[1]-7+(1 if P.t%.5>.25 else 0)
-    T.carimbo(['..ee..','.eeWe.','.eekYY','eRee.Y','eRRe..','UuRe..','.UuR..','..Uu..','..hU..'],px,py)
-    if P.pisca: T.p(px+3,py+2,'v')
+    px,py=BX-12,o[1]-8+P.ar//2
+    T.carimbo(['....ee...','...eeWe..','...eekYY.','..eRee.Y.','yeRRRe...','AyYRRe...','.UuYRe...','UUu.Re...','Uu...M...','u....h...','.....hU..'] if P.ar!=1 else ['....ee...','...eeWe..','...eekYY.','..eRee.Y.','.eRRRe...','.RyYRe...','.UuYRe...','.UuRRe...','..UuRM...','...uhh...','.....hU..'],px,py)
+    if P.pisca: T.p(px+5,py+2,'v')
     return T
 def alien(P):
     """Mercador de outro mundo: cabeça enorme, corpo fino num traje prateado e dois braços compridos com uma caixa que flutua."""
@@ -225,7 +225,8 @@ def alien(P):
 def robo(P):
     """Robô acendedor: barril de latão com pernas curtas, cabeça de lampião e uma vara com luz."""
     T=Tela(W,H); q=(BX,CH-6+.5*P.b); o=(BX,CH-20+P.b)
-    vx=BX+12; T.traco([(vx-1,CH-6),(vx+1,CH-42+P.b)],[1.6,1.6],lambda f,k:'M' if k>0 else 'm')
+    vx=BX+12
+    for y in range(CH-43+P.b,CH-4+P.b): T.p(vx,y,'M'); T.p(vx+1,y,'m' if y%7 else 'T')
     T.traco([(vx+1,CH-42+P.b),(vx+4,CH-43+P.b),(vx+5,CH-40+P.b)],[1.4,1.4,1.4],lambda f,k:'n')
     lx,ly=vx+3,CH-39+P.b+(P.ar and 1); T.carimbo(['.nn..','nnnn.','oYyYn','oyWyn','oYyYn','.nnn.'],lx,ly)
     for n,x in ((1,3),(0,-3)):
@@ -250,18 +251,22 @@ def robo(P):
 def tratadora(P):
     """Tratadora de dinossauros: trança comprida, colete de couro, chapéu de aba e a corda da filhote na mão."""
     T=Tela(W,H); q,o,b=base(P); c=.8*onda(P.t,.2)
-    braco(T,(o[0]+3,o[1]+2),(BX+6-1.4*P.balanco,q[1]-2),'mTt','mT')
     perna(T,(q[0]+1.6,q[1]),(BX+1.4+P.pes[1][0],CH+P.pes[1][1]),'xII','BM',cano=3); perna(T,(q[0]-1.4,q[1]),(BX-1+P.pes[0][0],CH+P.pes[0][1]),'Iii','Mm',cano=3)
     pano(T,[(o[1],BX-5,BX+5),(q[1]-1,BX-4,BX+4),(q[1]+1,BX-4,BX+5)],'aLCC'); pano(T,[(o[1],BX-5,BX),(q[1]+1,BX-5,BX)],'MmTT',(.5,)); pano(T,[(o[1],BX+3,BX+5),(q[1]+1,BX+3,BX+5)],'MmTT')
     for x in range(-5,5): T.p(BX+x,q[1]-1,'B' if x!=1 else 'Y')
     T.carimbo(['MmT','MmT','.M.'],BX-6,q[1])
     braco(T,(o[0]-4,o[1]+2),(BX-6+1.2*P.balanco,q[1]-1),'aLC','mT')
-    for i in range(3): T.p(BX-8+i,q[1]-1+i%2,'a')
+    m=(BX+10,q[1]-5-P.ar//2)
+    braco(T,(o[0]+3,o[1]+2),m,'aLC','mT')
+    for i in range(22):   # laço de corda enrolado na mão da frente
+        g=2*math.pi*i/22; T.p(m[0]+1+3.6*math.cos(g),m[1]+3.5+4.4*math.sin(g),'a' if i%3 else 'T')
+    for i in range(16):
+        g=2*math.pi*i/16; T.p(m[0]+1.6+2.4*math.cos(g),m[1]+3+3*math.sin(g),'L' if i%4 else 'a')
     pescoco(T,P,o,'m'); hx,hy=BX-4,o[1]-9+P.h
     T.traco([(hx,hy+3),(hx-4,hy+8),(hx-6-c,hy+13),(hx-7-2*c,hy+18)],[3.2,3,2.8,1.8],lambda f,k:'V' if int(f*12)%3==0 else 'r' if k<-.2 else 's')
     T.p(hx-7-round(1.8*c),hy+17,'Y'); T.p(hx-8-round(1.8*c),hy+17,'Y')
     rosto(T,hx,hy,'media',P,'i'); T.p(hx+6,hy+7,'V'); T.carimbo(['rrs.r.sr','srr....s','sr......','sr......','s.......'],hx-1,hy+1)
-    T.carimbo(['....TTtt....','...mTTttt...','...mmTTTT...','...RRRReR...','mmmTTTtttttm','.MMmmmmmmmM.'],hx-2,hy-5); T.carimbo(['y','Y','o'],hx,hy-7)
+    T.carimbo(['.....TTtt......','....mTTttt.....','....mmTTTT.....','m...RRRReR....t','mmmmTTTtttttttt','..MMmmmmmmmMM..'],hx-3,hy-5); T.carimbo(['..y','.yY','.Y.','Yo.'],hx-2,hy-8)
     return T
 def lagarto(P):
     """Carregador do povo lagarto: rabo comprido, tanga de couro e um caixote no ombro."""
@@ -307,4 +312,57 @@ def cogumelo(P):
     for x in range(-12,13): T.p(BX+x,y+2,'V') if abs(x)>10 else None
     for bx,by,r in ((-6,-6,2.3),(1,-10,2.6),(7,-5,2.4),(-1,-3,1.4),(-10,-2,1.4)): T.bola((BX+bx,y+by),r,lambda u,v:'W' if v<.2 else 'l',ry=r*.85)
     return T
-GENTE=dict(guarda=guarda,samurai=samurai,bardo=bardo,feirante=feirante,mercador=mercador,taverneiro=taverneiro,crianca=crianca,varredor=varredor,marujo=marujo,alien=alien,robo=robo,tratadora=tratadora,lagarto=lagarto,cogumelo=cogumelo)
+def sapo(P):
+    """Peixeiro do povo sapo: boca de orelha a orelha, olhos no alto da cabeça e uma vara com três peixes pendurados."""
+    T=Tela(W,H); q=(BX,CH-7+.5*P.b); y=CH-23+P.b; hy=y+P.h; w=P.ar-1
+    for x in (-13,-7,-1): pass
+    for i in range(-17,20): T.p(BX+i,y-1+round(.02*i*i),'M' if i%5 else 'm')      # vara nos ombros
+    for i,(x,c) in enumerate(((-16,'cgU'),(-12,'cgq'),(17,'oAY'))):
+        yy=y+2+round(.02*x*x); T.p(BX+x,yy,'l'); T.carimbo(['.%s.'%c[0],c[1]+c[0]+c[1],c[1]+'W'+c[0],c[1]+c[1]+c[0],'.%s.'%c[1],c[2]+'.'+c[2]],BX+x-1+(w if i!=1 else -w),yy+1)
+    for n,x in ((1,3.4),(0,-3.4)): T.traco([(BX+x*.7,q[1]-1),(BX+x*1.7,q[1]+1),(BX+x,CH-2)],[5,5,3],lambda f,k:'I' if n else 'H' if k<0 else 'i'); T.carimbo(['hhhh.','JhJhJ'] if not n else ['iiii.','HiHiH'],round(BX+x)-2,CH-2)
+    T.bola((BX,CH-13+P.b),8.6,lambda u,v:'h' if v<-.3 and u>-.5 else 'H' if u>-.6 else 'i',ry=8); T.bola((BX+2,CH-12+P.b),6,lambda u,v:'j' if v<.2 and u>-.4 else 'L' if u>-.6 else 'a',ry=6.6)
+    pano(T,[(CH-13+P.b,BX-8,BX+9),(CH-6+.5*P.b,BX-8,BX+9)],'XuUU',(.3,.7),barra='lW')
+    for x in range(-8,9): T.p(BX+x,CH-13+P.b,'n')
+    T.bola((BX+1,hy),10,lambda u,v:'J' if v<-.45 and u>-.3 else 'h' if u>-.55 and v<.4 else 'H' if u>-.8 else 'i',ry=6)
+    T.poli([(BX-6,hy+2),(BX+11,hy+2),(BX+8,hy+6),(BX-3,hy+6)],lambda x,yy:'j' if yy<hy+5 else 'a')
+    for x in range(-7,12): T.p(BX+x,hy+2-(1 if x in(-7,-6,10,11) else 0),'I')
+    for ox in (-4,6):
+        T.bola((BX+ox,hy-5.4),3.2,lambda u,v:'J' if v<-.3 else 'h')
+        if P.pisca: 
+            for i in (-1,0,1): T.p(BX+ox+i,hy-5,'i')
+        else: T.bola((BX+ox+.4,hy-5),2,lambda u,v:'y'); T.p(BX+ox,hy-6,'k'); T.p(BX+ox,hy-5,'k'); T.p(BX+ox+1,hy-6,'k'); T.p(BX+ox+1,hy-5,'k')
+    braco(T,(BX-8,CH-17+P.b),(BX-11,y-1),'iHh','hJ',larg=(3,2.8,2.4),l=(3.6,3.6),lado=1); braco(T,(BX+8,CH-17+P.b),(BX+13,y),'iHh','hJ',larg=(3,2.8,2.4),l=(3.6,3.6),lado=1)
+    return T
+def golem(P):
+    """Florista de pedra: blocos musgosos, braços até o chão e um jardim florido nas costas."""
+    T=Tela(W,H); b=P.b; s=.7*P.balanco; PD='nbcg'
+    def pedra(cx,cy,rx,ry,k,seed=0):
+        T.bola((cx,cy),rx,lambda u,v:PD[max(0,min(3,k+(1 if v<-.35 and u>-.6 else 0)-(1 if u<-.55 or v>.6 else 0)))],ry=ry)
+    pedra(BX+9,CH-7+b,3.6,6.2,1); pedra(BX+10,CH-2.4,3.8,2.6,1)
+    pedra(BX+4,CH-4,3.8,4.2,1); pedra(BX-4,CH-4,4,4.2,2)
+    # jardim: folhagem atrás dos ombros
+    fl=[(-9,-26,'R','y'),(-4,-30,'F','y'),(2,-31,'A','m'),(-12,-21,'p','Y'),(7,-29,'q','W'),(-7,-22,'W','A')]
+    for x,y_,r in ((-10,-22,4.4),(-5,-26,5),(2,-27,5),(7,-25,3.6)): T.bola((BX+x-P.ar*.4,CH+y_+b),r,lambda u,v:'J' if v<-.4 and u>-.2 else 'h' if u>-.3 and v<.3 else 'H' if u>-.7 else 'i')
+    for x,y_,c,m in fl:
+        fx,fy=BX+x-(P.ar>1),CH+y_+b+(1 if (P.ar==1)==(x%2==0) else 0)
+        for i,j in ((0,-1),(-1,0),(1,0),(0,1)): T.p(fx+i,fy+j,c)
+        T.p(fx,fy,m)
+    pedra(BX,CH-14+b,9.6,8,2); pedra(BX-3,CH-17+b,5,4,2); pedra(BX+5,CH-11+b,4.4,4,2)
+    for x,y_ in ((-6,-10),(-5,-10),(-4,-9),(3,-7),(4,-7),(6,-16),(-8,-15),(-7,-16),(1,-19)): T.p(BX+x,CH+y_+b,'H'); T.p(BX+x,CH+y_+1+b,'i')
+    for d in ((-1,-15),(0,-14),(0,-13),(1,-12)): T.p(BX+d[0],CH+d[1]+b,'n')
+    hy=CH-21+b+P.h; pedra(BX+4,hy,5.6,4.8,2)
+    for i in range(0,9): T.p(BX+i,hy-2,'n')
+    for ox in (2,6):
+        if not P.pisca: T.p(BX+ox,hy,'Y'); T.p(BX+ox+1,hy,'y')
+        else: T.p(BX+ox,hy,'n'); T.p(BX+ox+1,hy,'n')
+    for i in (3,4,5): T.p(BX+i,hy+3,'n')
+    T.p(BX+1,hy-4,'H'); T.p(BX+2,hy-5,'h'); T.p(BX+5,hy-5,'H'); T.p(BX,hy-4,'i')
+    pedra(BX-10,CH-14+b,4.4,4.2,2); pedra(BX-11+s,CH-8+b*.6,3.6,4.6,2); pedra(BX-11.4+s*2,CH-3,4.2,3.2,2)
+    # flor oferecida
+    mx=BX+13; 
+    for y in range(-14,-5): T.p(mx,CH+y+b,'H')
+    T.p(mx+1,CH-9+b,'h'); 
+    for i,j in ((0,-1),(-1,0),(1,0),(0,1),(-1,-1),(1,-1),(-1,1),(1,1)): T.p(mx+i,CH-15+j+b,'e' if i*j==0 else 'R')
+    T.p(mx,CH-15+b,'y'); pedra(BX+11,CH-6+b,2.8,2.6,2)
+    return T
+GENTE=dict(sapo=sapo,golem=golem,guarda=guarda,samurai=samurai,bardo=bardo,feirante=feirante,mercador=mercador,taverneiro=taverneiro,crianca=crianca,varredor=varredor,marujo=marujo,alien=alien,robo=robo,tratadora=tratadora,lagarto=lagarto,cogumelo=cogumelo)

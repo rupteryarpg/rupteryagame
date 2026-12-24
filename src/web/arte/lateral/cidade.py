@@ -5,6 +5,10 @@ from atrio import *
 import cursed as CU
 import colosso as CO
 from ceus import cheia,grade,corre_nuvem,firmamento,ilha2,olho_de_luz,tom
+_alv=alvenaria
+def alvenaria(*a,**k):
+    """parede da cidade: nenhuma pedra faltando, que de longe vira um retângulo preto"""
+    k['falta']=0;return _alv(*a,**k)
 
 PED=pal('2e2630 4c4046 6a5a58 88756a a6907c c0aa8e d8c4a2 ecdcba faf0d6');REB=pal('5a4444 7c6254 9e8068 bc9e7e d4ba94 e6d0a8 f4e4c2 fcf4dc')
 VIGA=pal('1c1116 301e1c 482e24 63402c 80563a 9e704a bc8e60');CHUMBO=pal('14121c 262636 3e4254 5e6678 8892a0 b8c0c6')
@@ -344,6 +348,10 @@ def triceratops(seed=5):
     for k in range(7):a=-2.9+k*.42;h.bola(34+24*math.cos(a),30+24*math.sin(a)*1.02,3.6,3.6,4,0,-3,0,1)
     h.soma((ruido(86,74,3.4,3.4,seed+1)-.5)*1.6);c=h.pinta([P_DINO,P_CHI],seed+1,grao=.05);y,x=38,55;c[y-2:y+2,x-2:x+3]=[*pal('140e10')[0],255];c[y-1,x-1:x+1,:3]=pal('f0b040')[0];c[y-1,x+1,:3]=pal('fff4c0')[0];c[y-3,x-3:x+4]=[*P_DINO[1],255];return contorna(corpo,CONT),contorna(c,CONT)
 P_DISCO=pal('121a26 263446 40566a 648094 90acb8 bcd4d8 ecfaf6')
+CONT_D=pal('18141e')[0]
+def rampa_do_disco():
+    """prancha de metal que desce da porta até a rua"""
+    o=vazio(46,17);yy,xx=grade(46,17);f=yy/16.;m=(np.abs(xx-23)<11+10*f);t=.72-.2*f-.012*(xx-23)-.34*((yy%4)<1);o[m]=tinta(np.clip(t,.05,.95),P_DISCO,.1)[m];z=m&(np.abs(xx-23)>9+10*f);o[z]=tinta(np.clip(.9-.3*f,.1,.95),OURO,.1)[z];return contorna(o,CONT)
 def disco(seed=9):
     """o disco que caiu e virou loja: casco de metal enterrado de lado, cúpula de vidro, toldo e porta aberta no costado"""
     W,H=236,120;o=vazio(W,H);yy,xx=grade(W,H);c,q=math.cos(-.13),math.sin(-.13);X=(xx-118)*c+(yy-74)*q;Y=-(xx-118)*q+(yy-74)*c;b=np.abs(X/108)**2.3+np.abs(Y/np.where(Y<0,28,38))**2<1;cu=(X/40)**2+((Y+20)/34)**2<1;cu&=Y<-16
@@ -352,9 +360,17 @@ def disco(seed=9):
     z=cu&(np.hypot(X+17,Y+39)<5);o[z]=[*pal('f8fffc')[0],255];t=np.where(np.abs(Y+1)<3,t-.30,t);t=np.where(np.abs(Y+5)<1.2,t+.22,t);t=np.where((np.abs((np.arcsin(np.clip(X/108,-1,1))*7)%1-.5)<.02)&(Y>4),t-.3,t);o[b]=tinta(np.clip(t,.03,.98),P_DISCO,.12)[b]
     for i in range(9): # luzes da borda, metade queimada
         a=-1.25+i*.31;x=118+107*math.sin(a)*c-(-1)*q*-1;y=74+107*math.sin(a)*q-1;z=(np.hypot(xx-x,yy-y)<3.2);o[z]=[*(pal('80ffd8')[0] if i%3 else pal('28404c')[0]),255]
-    # remendos de madeira, rebites, porta
-    for x,y,w,h,a in ((52,82,30,17,1),(186,60,26,14,2)):z=(np.abs(xx-x)<w/2)&(np.abs(yy-y)<h/2)&b;projeta(o,z,2,3,.6,3);o[z]=tinta(np.clip(.55+(ruido(W,H,12,2.4,seed+a)-.5)*.5-.2*(((yy-y)%5.6)<1),.04,.96),VIGA,.1)[z]
-    z=b&(np.abs(xx-118)<15)&(yy>66);projeta(o,z,3,3,.6,3);o[z]=tinta(np.clip(1-np.hypot((xx-118)/20,(yy-92)/26)*.6,.1,.99),VIDRO,.3)[z];e=nd.binary_dilation(z,iterations=3)&~z&(yy<112);o[e]=tinta(np.clip(.74-.03*(xx-118),.05,.97),P_DISCO,.1)[e];CO_=quebra(b|cu,seed,.8,9);o[~CO_]=0;o=contorna(o,CONT);trinca(o,seed+2,P_DISCO,6,comp=(8,22));hera(o,seed+3,T_VRD[1:],.16,(4,18),cheia=.8);return o
+    # remendos: chapa de outro metal, com rebite, presa no casco e na mesma inclinação
+    for x,y,w,h,k in ((-60,14,30,15,1),(66,4,26,13,2)):
+        z=(np.abs(X-x)<w/2)&(np.abs(Y-y)<h/2)&b;projeta(o,z,1,2,.62,2);o[z]=tinta(np.clip(.58-.02*(Y-y)-.006*(X-x)+(ruido(W,H,7,3,seed+k)-.5)*.42,.05,.92),pal('2a1a1c 4c2e28 74462f 9c6a40 c49458'),.12)[z];q=nd.binary_dilation(z)&~z&b;o[q]=[*CONT_D,255]
+        for i in np.arange(-w/2+3,w/2-1,6):
+            for j in (-h/2+2.4,h/2-2.4):q=np.hypot(X-x-i,Y-y-j)<1.1;o[q&z]=[*pal('ecd090')[0],255]
+    # porta: boca em arco com batente grosso; dentro, a luz quente, a prateleira e um balcão
+    dx,base_=X-8,Y-30;v=(np.abs(dx)<12)&(base_<10)&(base_>-14)|(np.hypot(dx,(base_+14)*1.15)<12);v&=b;bt=nd.binary_dilation(v,iterations=4)&b&~v;projeta(o,bt|v,2,3,.6,3);o[bt]=tinta(np.clip(.70-.022*dx-.012*base_+(ruido(W,H,4,4,seed+5)-.5)*.3,.05,.95),P_DISCO,.1)[bt];q=nd.binary_dilation(bt)&~bt&~v&b;o[q]=[*CONT_D,255];q=nd.binary_dilation(v)&bt;o[q]=[*CONT_D,255]
+    o[v]=tinta(np.clip(.80-np.hypot(dx/18,(base_+4)/22)*.62+(fbm(W,H,6,6,seed+4,2)-.5)*.2,.05,.97),pal('4a2010 8a4418 c87a24 f0b040 ffe08c fff4cc'),.12)[v]
+    for y in (-12,-5):q=v&(np.abs(base_-y)<1.1);o[q]=[*pal('5a2c14')[0],255];q=v&(base_<y-1)&(base_>y-5)&((dx+20)%5<3);o[q]=tinta(np.clip(((dx+20)//5%4)/3,.1,.95),pal('2a6a6a 7a3a7a 3a7a4a b04a3a'),.0)[q]
+    q=v&(base_>3);o[q]=tinta(np.clip(.6-.05*(base_-3)-.2*((dx%6)<1),.05,.9),VIGA,.1)[q]
+    e=np.zeros((H,W),bool);CO_=quebra(b|cu,seed,.8,9);o[~CO_]=0;o=contorna(o,CONT);trinca(o,seed+2,P_DISCO,6,comp=(8,22));hera(o,seed+3,T_VRD[1:],.16,(4,18),cheia=.8);return o
 # ---------- longe ----------
 def recuada(a,cor_,f,sat=.8):
     """a peça vista de longe: perde contraste e vai para a cor do ar"""
@@ -405,11 +421,12 @@ def pas(p,n=8):
 def pescoco_longe(p,seed=3):
     """o bicho comprido que come as copas por trás das casas: pescoço e cabeça"""
     o=vazio(110,120);tubo(o,[(20,124,17),(30,96,13),(42,66,9.5),(56,38,7.5),(70,22,6.5),(80,18,6)],p,seed,casca=.35,contorno=False);tubo(o,[(76,18,7),(88,20,6.4),(99,25,4)],p,seed+1,casca=.2,contorno=False);o[16:18,87:90,:3]=p[0];return contorna(o,'2a3440')
-def rasgo_no_ceu(h,seed,cores=('5a3aa0','a884f0','e8f4ff')):
-    """ruptura longe, no céu: rasgo torto e fino com clarão"""
-    w=int(h*.5)+16;o=vazio(w,h+8);yy,xx=grade(w,h+8);n=(linha(h+8,7,seed,3,g=.75)-.5)*h*.34;v=(np.arange(h+8)-h/2-4)/(h/2);l=np.clip(1-np.abs(v)**1.5,0,1)*h*.055+.2;X=np.abs(xx-w/2-n[:,None]);b=bay(h+8,w);c=[pal(q)[0] for q in cores];d=X-l[:,None];ok=np.abs(v)[:,None]<1
-    for e,q,k in ((6,0,.32),(3.2,1,.6),(1,2,1.1)):z=ok&(d<e*np.clip(1.2-np.abs(v)[:,None],0,1))&(b<k);o[z]=[*c[q],255]
-    return o
+def rasgo_no_ceu(h,seed):
+    """ruptura longe, no céu: fenda torta e escura, com estrela por dentro e a beira acesa, como a do anel da fonte"""
+    w=int(h*.62)+20;H=h+10;o=vazio(w,H);yy,xx=grade(w,H);r=np.random.RandomState(seed);n=max(5,int(h/13));py=np.linspace(4,H-5,n+1);py[1:-1]+=r.uniform(-.38,.38,n-1)*h/n;q=np.cumsum(r.choice((-1,1),n+1,p=(.5,.5))*r.uniform(.02,.10,n+1)*h);px=w/2+q-np.linspace(q[0],q[-1],n+1);px=np.clip(px,w*.24,w*.76);v=(np.arange(H)-H/2)/(h/2);m=np.interp(np.arange(H),py,px);l=np.clip(1-np.abs(v)**1.7,0,1)*h*.075+1
+    e=np.interp(np.arange(H),py,r.uniform(.6,1.25,n+1));d=np.interp(np.arange(H),py,r.uniform(.6,1.25,n+1));dist=np.maximum(m[:,None]-xx-(l*e)[:,None],xx-m[:,None]-(l*d)[:,None]);ok=np.abs(v)[:,None]<1;b=bay(H,w);A=pal('8468c0 b48cf4 dcf4ff')
+    for t,q,k in ((7,0,.22),(4,0,.5),(2.2,1,.8),(1.1,2,1.1)):z=ok&(dist<t*np.clip(1.15-np.abs(v)[:,None],0,1))&(b<k);o[z]=[*A[q],255]
+    z=ok&(dist<-.4);t=.42-.5*np.clip(-dist/9,0,1)+(fbm(w,H,9,14,seed,3)-.5)*.7;o[z]=tinta(np.clip(t,.03,.97),pal('140a30 22104a 3a1c74 6434ac a464e4'),.25)[z];z&=(r.rand(H,w)<.035)&(dist<-1.6);o[z]=[*pal('f4ecff')[0],255];return o
 # ---------- chão da praça ----------
 P_RUA=pal('3c2e30 604e48 84705e a48e74 bea88a d4c2a0 e8dab8 f8f0d4');P_RUA2=pal('402a2a 68483e 8e6650 ae8464 c8a07c dcbc94 eed6ae faecca');RELV=pal('1c3226 2a4a2c 40663a 5c8442 80a24e a6bc62 cdd488')
 def calcamento(seed,verdes,p=P_RUA,p2=P_RUA2):
@@ -490,16 +507,24 @@ def fonte_da_ruptura(c,x,dy):
         for i,(f,fx,fy) in enumerate(F):f=indexa(c.banha(f,int(x+fx),int(my+fy)),14);c.op('b',1.8,3.4+i*.7,i*.21,[['p',1,0,[[c.peca(f),int(x+fx-f.shape[1]/2),int(my+fy-f.shape[0]/2)]]]])
         c.quadros([(linha_dagua(74,61,falha=.2),2,x,wy+4,2.4),(linha_dagua(92,67,falha=.5),2,x,wy+7,1.7,1)])
     c.acende(x,my,150,'8a6cff',.55,.9,None,0);c.fontes.append((x,dy+16,170,'8a7cff',.42,.40));c.LZ+=[[x,int(my),62,'#8a70ff'],[x,dy+14,96,'#7c6cff',.30]];c.solta('vagalume',7,[['a884f0','e8f4ff'],['7ce8ff','ffffff']],-90,60);return depois
+def entorta_sombras(c,seed):
+    """a sombra das casas acaba em telhado, chaminé e folha, nunca numa linha corrida: cada coluna sobe ou desce conforme o que a faz"""
+    S=getattr(c,'sombras',None)
+    if S is None:return
+    H,W=S.shape;d=(linha(W,46,seed,3)-.5)*20+(linha(W,9,seed+1,2,g=.7)-.5)*9;d=np.round(d).astype(int);yy=np.clip(np.arange(H)[:,None]+d[None],0,H-1);T=np.take_along_axis(S,yy,0);T[:BARRA+3]=S[:BARRA+3];c.sombras=T
+def mastro(h,seed=1):
+    """vara de madeira com bola de ouro, para prender varal"""
+    o=vazio(12,h+4);viga(o,6,4,6,h+3,1.7,seed,VIGA,0);yy,xx=grade(12,h+4);z=np.hypot(xx-6,yy-3.4)<2.8;o[z]=tinta(np.clip(.9-.14*(xx-4)-.10*(yy-1),.1,.98),OURO,.1)[z];return contorna(o,CONT)
 def fecha_cidade(c,yb,cr,seed,depois=(),mancha=.24):
     """assa luz e sombra, põe tudo na ordem e acaba a frente"""
-    c.fecha();deita_sombras(c);c.anoitece(150,110);CE.sombra_da_frente(c.terra,-BARRA,.40);c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.ga,yb,cr,[junco(7+i*2,seed+i,RELV[2:],None,6,12) for i in range(3)],seed+1,(9,22),1.8);c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc)
+    c.fecha();entorta_sombras(c,seed);deita_sombras(c);c.anoitece(150,110);CE.sombra_da_frente(c.terra,-BARRA,.40);c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.ga,yb,cr,[junco(7+i*2,seed+i,RELV[2:],None,6,12) for i in range(3)],seed+1,(9,22),1.8);c.im['plano']=c.plano;ordena(c,c.ga,c.gb,c.gc)
     for f in depois:f()
     g=c.grupo()
     for a,x,y in sorted(c.FI,key=lambda q:q[2]):g.poe(indexa(c.banha(a,x-a.shape[1]//2,y-a.shape[0]),32),x,y)
     for l,x,y in c.pend_luz:g.pendura(l,x,y,penduro(l,1.8,3))
     if c.FM:c.op('v',c.FM)
     if c.FG:c.op('h',c.FG)
-    c.op('l',c.LZ);c.manchas(4,164,'2a2450',mancha,14,seed+5,64,.50,0);c.manchas(4,164,'ffd49a',.13,-4,seed+7,64,.54)
+    c.op('l',c.LZ);c.manchas(4,164,'2a2450',mancha,16,seed+5,64,.50,0);c.manchas(4,164,'ffd49a',.13,-4,seed+7,64,.54)
     c.solta('folha',8,[['c85838','f0a868'],['8ea862','d4e08c'],['f07c80','ffd8d0']],-70,150);c.solta('poeira',26,['fff0c8','ffd8a8'],-100,140)
 import ceus as CE
 # ---------- planta, bandeira e beira ----------
@@ -540,23 +565,23 @@ def cidade1():
     c=Cidade('cidade1','6e94b4','1c1620',sx=.46,sy=.24,k=(.66,.60,.70),amb=(.93,.85,.86));c.vaos=[]
     ceu_da_cidade(c,45,[(250,120,96,3),(700,86,60,9),(880,150,40,12)],[('castelo',470,-6),('foguete',226,4),('moinho',800,2),('cogumelo',1010,4),('torre',1260,0),('torre',60,4)])
     fundo_de_casas(c,5,[(690,20,0)],((330,70),(610,90),(960,60),(1240,64)))
-    c.terra,T=calcamento(43,[(30,2,60,18),(330,4,56,18),(570,2,40,14),(812,4,74,24),(1236,2,46,16),(1500,2,30,12),(1764,2,60,16),(1980,4,50,16),(120,174,150,14),(700,176,160,12),(1420,176,190,13),(1980,174,120,15)]);avenida(c.terra,61,corta=((1040,150),));roda_da_praca(c.terra,1040,-2,47);c.terra=quieta(PC_pisado(c.terra,49,.50,centro=92,meia=70),.53);corte(c.terra,172+BARRA,PED[:6],'1c1620',53);yb,cr=nossa_margem(c,[],1041,None,elevacoes=[(800,70,-8),(1960,60,-5)],limiar=-6);CU.ar_no_fundo(c,'dcb8a0',.20)
+    c.terra,T=calcamento(43,[(30,2,60,18),(330,4,56,18),(570,2,40,14),(812,4,74,24),(1236,2,46,16),(1500,2,30,12),(1764,2,60,16),(1980,4,50,16),(120,174,150,14),(700,176,160,12),(1420,176,190,13),(1980,174,120,15)]);avenida(c.terra,61,corta=((1040,150),));roda_da_praca(c.terra,1040,-2,47);c.terra=quieta(PC_pisado(c.terra,49,.50,centro=92,meia=70),.58);corte(c.terra,172+BARRA,PED[:6],'1c1620',53);yb,cr=nossa_margem(c,[],1041,None,elevacoes=[(800,70,-8),(1960,60,-5)],limiar=-6);CU.ar_no_fundo(c,'dcb8a0',.20)
     # poente: a igreja e a botica
     ig=c.casa(igreja(),196);c.sino=(196+ig.sino[0],ig.sino[1]+9);c.casa(casa_do_alquimista(),470);c.casa(casa_da_encantadora(),682)
     c.arvore(48,13,3,0,h=108,r=30);c.arvore(346,12,5,1,h=100,r=27);c.lampiao(300,14);c.lampiao(578,14);c.em(caixote(5,24,20,carga=ESTRANHA),560,17);c.em(barril(3),392,15)
     for h_,x,sd in ((26,650,3),(18,724,5),(22,738,7)):c.em(cristal(h_,sd),x,15)
     # meio: a ruptura, com espaço em volta
-    c.em(poco().pronta(.2)[0],808,14);c.arvore(868,11,9,0,h=96,r=25);c.lampiao(916,13);c.lampiao(1164,13,lado=-1);d=fonte_da_ruptura(c,1040,19);c.em(mural().pronta()[0],1226,13);c.em(banco(48,5),900,20)
+    c.em(poco().pronta(.2)[0],808,14);c.arvore(858,11,9,0,h=96,r=25);c.lampiao(912,13);c.lampiao(1164,13,lado=-1);d=fonte_da_ruptura(c,1040,19);c.em(mural().pronta()[0],1226,13);c.em(banco(44,5),612,19)
     # nascente: a forja, a taverna e a saída
     fj=c.casa(forja(),1372);c.FG.append([1382,-2,1.0,'v',40]);c.casa(taverna(),1626);c.lampiao(1500,14);c.em(barril(11),1486,16);c.em(caixote(17,28,22),1534,15)
     b,h=triceratops();c.em(b,1794,15,.5);c.dino=(h,1794+9,15)
     B=Casa(98,23,parede=52,teto=56);B.muro(0,98,-16,2);B.cal(0,98,-54,-16);B.enxaimel(0,98,-54,-15,25,(2,0,0,3));B.teto_largo(0,98,-52,50,T_AZU,k=2);B.chamine(24,-88,26);B.porta(50,24,42);B.janela(20,-18,17,20,flor=FLOR[0]);B.janela(80,-18,17,20,folhas=T_OCR);c.casa(B,1968,6)
     c.casa(arco_da_rua(),2110,8,.4);c.lampiao(1902,14)
-    for x0,x1,y,cai,sd in ((276,404,-74,16,3),(724,836,-80,12,5),(1456,1546,-72,12,7)):v=varal(x1-x0,cai,sd);c.pendura(v,(x0+x1)//2,y,[2,v.shape[0],1.6,3,14],c.gc)
+    for x0,x1,y,cai,sd in ((276,404,-74,16,3),(713,836,-80,12,5),(1456,1546,-72,12,7)):v=varal(x1-x0,cai,sd);c.pendura(v,(x0+x1)//2,y,[2,v.shape[0],1.6,3,14],c.gc)
     fim_da_rua(c,-1,801)
     def extras():
         s_=CU.sino();s_=indexa(luz_(s_,(1.2,1.0,.8)),14);g=c.grupo();g.pendura(s_,c.sino[0],c.sino[1]-14,penduro(s_,2.0,3));h,x,dy=c.dino;h=indexa(c.banha(h,x-6,dy-92),32);c.op('b',1.6,3.6,.0,[['p',1,0,[[c.peca(h),int(x),int(dy-94)]]]],1,5.2)
-    fecha_cidade(c,yb,cr,1090,(d,extras));frente_da_rua(c,1101);c.sons=[['fonte',1040,300,.7],['fogo',1382,190,.5],['fogo',1626,130,.25],['vento',1024,1400,.25]];return CE.enxuga(c)
+    fecha_cidade(c,yb,cr,1090,(d,extras),.32);c.solta('folha',11,[('f2b2da','fff2fa'),('e0904a','ffd08a')],-100,152);c.op('e','bando',13,-94,'#fff4ec',6,'a');c.nevoa(1.0,34,120,'ffe4c0',.13,-9,71);frente_da_rua(c,1101);c.sons=[['fonte',1040,300,.7],['fogo',1382,190,.5],['fogo',1626,130,.25],['vento',1024,1400,.25]];return CE.enxuga(c)
 # ---------- mercado, casa de caça e portão ----------
 def barraca(w,seed,p1,p2,carga,alto=66,extra=()):
     """barraca de feira: quatro varas, toldo listrado, balcão de tábua com caixas inclinadas cheias. Devolve a peça"""
@@ -602,28 +627,29 @@ def portao_das_cacadas(seed=111):
     c=s.X(134);r=47;mola=s.Y(-44);v=(np.abs(xx-c)<r)&(yy>=mola)&(yy<s.Y(2))|(np.hypot(xx-c,yy-mola)<r)&(yy<mola);d=nd.distance_transform_edt(~v);an=np.arctan2(np.maximum(0,mola-yy),xx-c);k=np.floor(an*r/14);f=an*r/14-k;rr=np.random.RandomState(seed).rand(40);z=(d>0)&(d<=13)&(yy<s.Y(1));t=.66+(rr[(k.astype(int)+(yy>mola)*((yy-mola)//12).astype(int)+((xx>c)*7))%40]-.5)*.3-.14*(xx-c)/r+(fbm(s.W,s.H,6,6,seed,2)-.5)*.3;t=np.where(((f<.08)&(yy<mola))|((yy>=mola)&(((yy-mola)%12)<1))|(d>12),.06,t);t=np.where(d<2,t+.12,t);s.o[z]=tinta(np.clip(t,.03,.98),P,.1)[z]
     # do outro lado: o vale das caçadas ao entardecer, em planos
     V=vazio(s.W,s.H);Y=(yy-s.Y(-92))/94.;V[...]=tinta(np.clip(Y*1.25+(fbm(s.W,s.H,40,9,seed+3,3)-.5)*.2,0,.99),pal('3a5a8a 6a94ac a8c4b4 ecd8a0 fcc888 f8ac74'),.5)
-    for a,b_,p,q in ((-52,16,'6a80a0',5),(-38,12,'4a6a7a',9),(-24,9,'2e5050',13)):
-        lin=s.Y(a)+(linha(s.W,22,seed+q,3)-.5)*b_*2;z=yy>lin[None];V[z]=tinta(np.clip(.66-(yy-lin[None])/40,.05,.95),rampa('1c2c34',p,4),.3)[z]
-    z=np.abs(xx-c-6*np.sin((yy-s.Y(-24))/7.)*(1-Y))<2+20*np.clip(Y-.74,0,1);z&=yy>s.Y(-24);V[z]=tinta(np.clip(.6+(ruido(s.W,s.H,6,3,seed)-.5)*.5,.05,.95),P_RUA[2:7],.2)[z];s.o[v]=V[v];e=espessura(s.o,v,seed+5,9,.34,.6);s.L.append((c,s.Y(-30),110,'ffc890',.8))
+    for a,b_,p,q in ((-62,20,'8aa0b4',5),(-46,14,'5c7e88',9),(-31,8,'3c6456',13),(-17,6,'34583c',17)):
+        lin=s.Y(a)+(linha(s.W,26 if q<12 else 40,seed+q,3)-.5)*b_*2;z=yy>lin[None];V[z]=tinta(np.clip(.74-(yy-lin[None])/46+(fbm(s.W,s.H,7,4,seed+q,2)-.5)*.34,.05,.96),rampa('1c2c34',p,5),.12)[z]
+    # a estrada desce do arco em curva, larga aqui e um fio lá longe, com mata dos dois lados
+    f=np.clip((yy-s.Y(-30))/31.,0,1);meio=c+4+15*np.sin(f*4.4+.5)*(1-f)**.8;larg=1.3+17*f**1.9;z=(np.abs(xx-meio)<larg)&(yy>s.Y(-30));V[z]=tinta(np.clip(.74-.22*np.abs(xx-meio)/larg-.1*(xx>meio)+(ruido(s.W,s.H,5,2,seed)-.5)*.5-.12*(1-f),.05,.95),P_RUA[2:7],.12)[z];z=(np.abs(np.abs(xx-meio)-larg-.6)<.9)&(yy>s.Y(-28));V[z]=[*pal('24382a')[0],255]
+    for x,y,rr_ in ((-40,-17,7),(-31,-13,6),(-44,-5,10),(39,-18,7),(30,-14,5),(43,-6,10),(-21,-22,3.4),(19,-23,3.4),(8,-27,2.4)):t=vazio(s.W,s.H);folhagem(t,c+x,s.Y(y)-rr_*.5,rr_,rr_*.9,pal('142418 24402a 3a6438 5e8c44 98b45a'),int(x*7+y));z=t[...,3]>0;V[z]=t[z]
+    s.o[v]=V[v];e=espessura(s.o,v,seed+5,9,.34,.6);s.L.append((c,s.Y(-24),96,'ffc890',.34))
     g=v&(yy<s.Y(-68)+0*xx);b=g&((((xx-c+100)%10)<2)|((yy%12)<2));s.o[b]=tinta(np.clip(.6-.1*((xx-c+100)%10)+(ruido(s.W,s.H,3,9,seed)-.5)*.2,.1,.9),CHUMBO,.1)[b]
     for x in range(-40,41,10):
         for j in range(7):y=int(s.Y(-68)+j);l=max(0,2-j//2);s.o[y,int(c+x-l+1):int(c+x+l+1)]=[*CHUMBO[4 if j<3 else 3],255]
-    s.prega(brasao_da_cidade(),134,-72,0,3);
+    s.prega(brasao_da_cidade(),134,-80,0,3);
     for x,p,q in ((31,T_VER,1),(237,T_AZU,2)):s.prega(flamula(46,seed+x,p,24,q),x,-12)
     return s
 def brasao_da_cidade():
     """escudo com o rasgo no meio"""
     a=vazio(30,32);yy,xx=grade(30,32);X=np.abs(xx-14.5)/14;m=(X<1)&(yy<14)|(X<np.sqrt(np.clip(1-((yy-14)/17)**2,0,1)))&(yy>=14);a[m]=tinta(np.clip(.7-.03*(xx-15)-.012*(yy-16),.1,.95),T_AZU[1:],.1)[m];e=m&~nd.binary_erosion(m,iterations=2);a[e]=tinta(np.clip(.7-.02*(xx+yy-30),.1,.98),OURO,.1)[e];z=(np.abs(xx-14.5-2.4*np.sin(yy*.9))<3.4*np.sqrt(np.clip(1-((yy-15)/10)**2,0,1)));a[z]=[*RUP[4],255];z=(np.abs(xx-14.5-2.4*np.sin(yy*.9))<1.6*np.sqrt(np.clip(1-((yy-15)/9)**2,0,1)));a[z]=[*RUP[5],255];return contorna(a,CONT)
 def frente_da_rua(c,seed):
-    """primeiro plano: poucas silhuetas na beira de baixo, com capim, e o cordão de lanternas que cruza o alto"""
-    p=pal('140e18 221824 36263a 4e3850');w=1700;o=vazio(w,60)
-    for a,x,y in ((barril(1),120,34),(caixote(2,30,24),152,30),(saco(4,24,22),180,26),(banco(60,3),760,20),(barril(5,24,30),1250,38),(barril(6),1276,30),(caixote(7,34,26),1310,34)):base(o,troca(a,p),x,78,True)
-    c.camada('rodape',o,1.2,128,frente=True);capim_da_frente(c,seed+15,pal('1a2420 24362a 385038 507048 74905a'))
+    """primeiro plano: só o capim escuro na beira de baixo"""
+    capim_da_frente(c,seed+15,pal('1a2420 24362a 385038 507048 74905a'))
 def cidade2():
     c=Cidade('cidade2','6e94b4','1c1620',sx=.46,sy=.24,k=(.66,.60,.70),amb=(.93,.85,.86));c.vaos=[]
-    ceu_da_cidade(c,145,[(150,96,70,15),(620,140,46,17),(900,100,88,19)],[('castelo',210,-6),('torre',420,2),('cogumelo',620,6),('foguete',830,4),('moinho',1180,0),('torre',1330,4)])
+    ceu_da_cidade(c,145,[(150,96,70,15),(620,140,46,17),(900,100,88,19)],[('castelo',210,-6),('cogumelo',440,6),('torre',640,2),('foguete',830,4),('moinho',1180,0),('torre',1330,4)])
     fundo_de_casas(c,17,[(960,20,1)],((230,56),(560,60),(960,84)))
-    c.terra,T=calcamento(143,[(210,3,60,14),(640,2,50,13),(980,4,96,22),(1240,2,40,14),(1560,3,44,16),(160,176,150,13),(860,176,170,12),(1500,176,150,13)]);avenida(c.terra,161,corta=());c.terra=quieta(PC_pisado(c.terra,149,.50,centro=92,meia=70),.46);corte(c.terra,172+BARRA,PED[:6],'1c1620',153);yb,cr=nossa_margem(c,[],2041,None,elevacoes=[(980,90,-8)],limiar=-6);CU.ar_no_fundo(c,'dcb8a0',.20)
+    c.terra,T=calcamento(143,[(210,3,60,14),(640,2,50,13),(980,4,96,22),(1240,2,40,14),(1560,3,44,16),(160,176,150,13),(860,176,170,12),(1500,176,150,13)]);avenida(c.terra,161,corta=());c.terra=quieta(PC_pisado(c.terra,149,.50,centro=92,meia=70),.54);corte(c.terra,172+BARRA,PED[:6],'1c1620',153);yb,cr=nossa_margem(c,[],2041,None,elevacoes=[(980,90,-8)],limiar=-6);CU.ar_no_fundo(c,'dcb8a0',.20)
     c.casa(arco_da_rua(7),-60,8,.4);c.lampiao(40,14)
     # rua do mercado: casas atrás, barracas na frente
     A=Casa(132,131,parede=92,teto=56);A.muro(0,132,-18,2);A.cal(0,132,-54,-18,p=pal('4a3c4a 6c5a62 907a7c b09a94 ccb8aa e2d2c0 f2e6d4 fcf6ea'));A.enxaimel(0,132,-54,-17,33,(0,)*4);A.cal(-4,136,-92,-55,seed=3);A.enxaimel(-4,136,-92,-56,28,(2,0,0,0,3),5);A.teto_largo(-4,136,-90,52,T_ROX);A.porta(108,24,44)
@@ -633,19 +659,19 @@ def cidade2():
     G=Casa(112,133,parede=54,teto=70);G.muro(0,112,-54,2,alt=(9,13));G.oitao(0,112,-54,76,T_VRD);G.porta(30,26,46);G.janela(80,-16,24,24);G.janela(56,-66,17,22,flor=FLOR[1]);c.casa(G,438);c.casa(barraca(78,145,T_ROX,T_OCR[2:],[ESTRANHA,ESTRANHA,FRUTA]),540,17,0);c.lampiao(604,14)
     D=Casa(120,135,parede=56,teto=58);D.muro(0,120,-17,2);D.cal(0,120,-56,-17);D.enxaimel(0,120,-56,-16,30,(3,0,0,2));D.teto_largo(0,120,-54,48,T_VER,k=2);D.chamine(96,-88,26);D.porta(60,26,44);D.janela(24,-18,18,20,folhas=T_AZU,flor=FLOR[2]);D.janela(98,-18,18,20);c.casa(D,706)
     # o disco caído virou loja
-    ds=disco();ds=ds[:-6];c.em(ds,980,14,.5);c.acende(980,-10,80,'ffb858',.9,.9,None,.8);c.acende(960,-70,90,'70ffd8',.35,.9,None,0);c.LZ+=[[940,-64,40,'#7cf4d8'],[980,20,46,'#ffb050',.34]]
-    t=toldo(54,15,7,T_VRD,REB[2:]);c.em(t,980,-34,0)
+    ds=disco();ds=ds[:-6];na_parede(ds,toldo(46,13,7,T_VRD,REB[2:]),103,58,0,6,.6);c.em(ds,980,14,.5);c.em(rampa_do_disco(),986,22,.1);c.acende(988,6,64,'ffb858',.55,.9,None,.8);c.acende(960,-70,70,'70ffd8',.14,.9,None,0);c.LZ+=[[940,-64,40,'#7cf4d8'],[980,20,46,'#ffb050',.34]]
+    
     for x,dy,a in ((868,16,monte_de_terra(60,16,3)),(1090,17,monte_de_terra(74,18,5)),(920,18,caixote(8,24,20,carga=ESTRANHA)),(1040,18,barril(21))):c.em(a,x,dy,.4)
-    c.lampiao(1130,14,lado=-1)
+    c.lampiao(1130,14,lado=-1);c.em(mastro(78,3),862,14)
     # a Casa de Caça
-    c.casa(casa_de_caca(),1270);c.em(mural(9).pronta()[0],1420,13);c.arvore(1466,12,157,1,h=96,r=26)
+    c.casa(casa_de_caca(),1270);c.em(mural(9).pronta()[0],1420,13);c.arvore(1502,12,157,1,h=96,r=26)
     for x,sd in ((1158,33),):c.em(alvo(15,sd),x,15)
     # o portão
     c.casa(portao_das_cacadas(),1740);
     for x in (1674,1806):tocha(c,x,-40)
     c.lampiao(1560,14);c.lampiao(1926,14,lado=-1);E=Casa(92,137,parede=54,teto=54);E.muro(0,92,-54,2);E.teto_largo(0,92,-52,48,T_AZU,k=2);E.porta(30,24,44);E.janela(68,-16,20,22);c.casa(E,2000);c.em(barril(23),1944,17);c.em(caixote(25,26,22),1548,17)
-    for x0,x1,y,cai,sd in ((86,210,-70,14,13),(330,392,-76,8,15),(610,650,-70,6,17),(764,862,-78,12,19)):v=varal(x1-x0,cai,sd);c.pendura(v,(x0+x1)//2,y,[2,v.shape[0],1.6,3,14],c.gc)
-    fim_da_rua(c,1,811);fecha_cidade(c,yb,cr,2090,());frente_da_rua(c,2101);c.sons=[['fogo',1628,150,.3],['fogo',1852,150,.3],['vento',1740,500,.5],['vento',600,900,.2]];return CE.enxuga(c)
+    for x0,x1,y,cai,sd in ((86,210,-70,14,13),(330,396,-68,8,15),(604,658,-68,7,17),(758,862,-74,13,19)):v=varal(x1-x0,cai,sd);c.pendura(v,(x0+x1)//2,y,[2,v.shape[0],1.6,3,14],c.gc)
+    fim_da_rua(c,1,811);fecha_cidade(c,yb,cr,2090,());c.solta('folha',8,[('e0904a','ffd08a'),('8cb45a','d0e08c')],-100,152);c.op('e','bando',17,-92,'#fff4ec',6,'a');frente_da_rua(c,2101);c.sons=[['fogo',1628,150,.3],['fogo',1852,150,.3],['vento',1740,500,.5],['vento',600,900,.2]];return CE.enxuga(c)
 def monte_de_terra(w,h,seed):
     """terra revirada onde o disco cravou, com relva por cima"""
     o=vazio(w,h);yy,xx=grade(w,h);u=(xx-w/2)/(w/2);m=quebra(np.pad(yy>h-1-(h-3)*np.sqrt(np.clip(1-u*u,0,1))*(.75+.25*np.sin(xx/5)),3),seed,1.6,8)[3:-3,3:-3];t=.6-.35*yy/h-.2*u+(fbm(w,h,6,4,seed,2)-.5)*.6;o[m]=tinta(np.clip(t,.03,.97),pal('1e1618 3a2a24 5a4232 7c6044 a08460 c4aa80'),.15)[m];z=m&(fbm(w,h,8,4,seed+1,2)>.52)&(yy<h*.6);o[z]=tinta(np.clip(t+.15,.05,.97),RELV[1:],.15)[z];return contorna(o,CONT)

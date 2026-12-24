@@ -49,7 +49,7 @@ function limpa(){
  if(!body.classList.contains('rp-touch'))return;
  for(const b of document.querySelectorAll('.coins>button')){const t=b.firstChild;if(t&&t.nodeType===3&&tirar.test(t.data))t.data=t.data.replace(tirar,'')}
  const inv=by('rp-inv-toggle');if(inv&&inv.firstChild?.nodeType===3&&/^Equipar/.test(inv.firstChild.data))inv.firstChild.data='Mochila';
- // No retrato, o botão IR PARA CASA fica logo abaixo do painel da direita (oficina.css).
+ // No retrato, o botão IR PARA A CIDADE ou MINHA CASA fica logo abaixo do painel da direita (oficina.css).
  const c=document.querySelector('.coins'),a=document.querySelector('.arena-panel');
  if(c&&a){const fim=c.getBoundingClientRect().bottom-a.getBoundingClientRect().top;if(fim>0)a.style.setProperty('--rp-coins-fim',Math.round(fim)+'px')}
 }

@@ -84,7 +84,7 @@ const RPOficios=window.RPOficios=(()=>{
   return {d,lista,st}
  }
  const vestidas=()=>{const s=raw();return positions.map(k=>[k,book.get(s?.equipment?.[k])]).filter(([k,i])=>i&&i.slot&&i.slot!=='bag')};
- const bloqueio=(custo=0)=>!online()?'Entre no mundo online.':!inTown()?'Volte para a sua casa.':p.gold<custo?'Ouro insuficiente.':'';
+ const bloqueio=(custo=0)=>!online()?'Entre no mundo online.':!inTown()?'Volte para a cidade.':p.gold<custo?'Ouro insuficiente.':'';
  function linha(i,titulo,texto){
   const r=el('div','mk-row of-row'),casa=el('span','rk-casa');casa.append(icon(i));
   const t=el('div','mk-txt');t.append(el('b','',titulo));if(texto)t.append(el('small','',texto));r.append(casa,t);return r

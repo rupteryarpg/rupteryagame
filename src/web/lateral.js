@@ -35,8 +35,8 @@ const Lateral=(()=>{
   inicial:{passo:4,chegada:[32,24],lar:[32,11],faixas:[{y0:21,x0:0,x1:63,cena:'cidade1',nome:'Praça Central'},{y0:33,x0:0,x1:63,cena:'cidade2',nome:'Rua do Mercado'},
     {y0:9,x0:24,x1:39,cena:'casa',nome:'Minha casa',sons:[['fogo',408,260,.7],['fogo',-3,150,.45]]}],
    passagens:[{x:63,y0:21,para:[9,35]},{x:0,y0:33,para:[56,22]}],vagas:[],
-   moradores:[{id:'w_alchemist',x:15,f:0},{id:'w_enchanter',x:22,f:0},{id:'w_blacksmith',x:41,f:0},{id:'w_hunt',x:39,f:1,arte:'huge'}],
-   lugares:[{id:'minha_casa',nome:'Minha casa',px:1968,f:0,larg:60},{id:'w_hunt',nome:'Portão das Caçadas',px:1740,f:1,larg:90}]},
+   moradores:[{id:'w_alchemist',x:15,f:0},{id:'w_enchanter',x:23,f:0},{id:'w_blacksmith',x:41,f:0},{id:'w_hunt',x:39,f:1,arte:'huge'}],
+   lugares:[{id:'minha_casa',nome:'Minha casa',px:1968,f:0,larg:60},{id:'w_hunt',nome:'Portão das Caçadas',px:1740,f:1,larg:90,alto:52}]},
   // Hunts: dois ou três trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para a cidade é pelo botão
   // IR PARA A CIDADE. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
   // vistos de cima continuam com as deles, porque a versão anterior do jogo ainda as usa.

@@ -3,31 +3,32 @@
 // o herói e mostrar um balão com desenho, sem texto. Folhas: sprites-gente.js, gerado por arte/gente/exporta.py.
 // f: faixa da cidade · x: lugar em px da faixa, ou [de, até] de quem passeia · y: px abaixo do horizonte · v: px por segundo · pausa: s em cada ponta
 const LateralGente=(()=>{
- const T=32,{floor,round,abs,hypot}=Math,CICLO=19.9 // px do mundo que um ciclo de passos cobre: o pé não escorrega
+ const T=32,{floor,round,abs,hypot}=Math,CICLO=19.9 // px do mundo que um ciclo de passos cobre; quem dá passo menor traz o seu em `ciclo`, ou o pé escorrega
  const GENTE=[
-  {id:'bardo',f:0,x:1126,y:30,vira:1,balao:'nota',fala:9},{id:'taverneiro',f:0,x:1706,y:26,vira:1,balao:'caneca',fala:23},{id:'gato',f:0,x:770,y:28,balao:'reticencia'},
-  {id:'varredor',f:0,x:[846,968],y:54,v:15,pausa:9,balao:'reticencia'},{id:'cogumelo',f:0,x:[296,560],y:110,v:17,pausa:5,balao:'flor'},
-  {id:'crianca',f:0,x:[884,1290],y:126,v:34,pausa:2,balao:'coracao'},{id:'samurai',f:0,x:[1240,1570],y:92,v:20,pausa:7,balao:'onda'},
-  {id:'marujo',f:0,x:[560,800],y:140,v:22,pausa:8,balao:'onda'},{id:'robo',f:0,x:[1470,1930],y:62,v:14,pausa:6,balao:'luz'},
-  {id:'feirante',f:1,x:628,y:26,balao:'pao',fala:13},{id:'alien',f:1,x:1040,y:28,balao:'caixa',fala:17},{id:'guarda',f:1,x:1636,y:28,balao:'alerta'},{id:'guarda',f:1,x:1846,y:28,vira:1,balao:'alerta'},
-  {id:'mercador',f:1,x:[170,450],y:78,v:14,pausa:12,balao:'caixa'},{id:'lagarto',f:1,x:[360,1150],y:112,v:24,pausa:5,balao:'reticencia'},
-  {id:'tratadora',junto:1,f:1,x:[1330,1600],y:132,v:20,pausa:8,balao:'coracao'},{id:'tri',junto:1,f:1,x:[1330,1600],y:136,v:20,pausa:8,atras:42,ciclo:15.4,balao:'coracao'}]
+  {id:'bardo',f:0,x:1126,y:30,vira:1,balao:'nota',fala:9},{id:'taverneiro',f:0,x:1706,y:26,vira:1,balao:'caneca',fala:23},{id:'gato',f:0,x:846,y:30,vira:1,balao:'reticencia'},
+  {id:'varredor',f:0,x:[866,980],y:62,v:15,ciclo:15.9,pausa:9,balao:'reticencia'},{id:'cogumelo',f:0,x:[296,560],y:110,v:14,ciclo:9.9,pausa:5,balao:'flor'},
+  {id:'crianca',f:0,x:[884,1290],y:126,v:24,ciclo:13.9,pausa:2,balao:'coracao'},{id:'samurai',f:0,x:[1240,1570],y:92,v:20,pausa:7,balao:'onda'},
+  {id:'marujo',f:0,x:[560,800],y:140,v:22,pausa:8,balao:'onda'},{id:'robo',f:0,x:[1470,1930],y:64,v:12,ciclo:10.9,pausa:6,balao:'luz'},
+  {id:'golem',f:1,x:196,y:26,balao:'flor',fala:19},{id:'sapo',f:1,x:330,y:28,balao:'peixe',fala:15},{id:'feirante',f:1,x:612,y:24,balao:'pao',fala:13},{id:'alien',f:1,x:1040,y:28,balao:'caixa',fala:17},{id:'guarda',f:1,x:1636,y:28,balao:'alerta'},{id:'guarda',f:1,x:1846,y:28,vira:1,balao:'alerta'},
+  {id:'mercador',f:1,x:[230,470],y:84,v:14,pausa:12,balao:'caixa'},{id:'lagarto',f:1,x:[360,1150],y:112,v:24,pausa:5,balao:'reticencia'},
+  {id:'tratadora',junto:1,f:1,x:[1330,1600],y:132,v:20,pausa:8,balao:'coracao'},
+  // O filhote sai depois dela, dos dois lados: ela vira, passa por ele e ele vai atrás. O relógio é um só.
+  {id:'tri',junto:1,f:1,x:[1362,1568],y:136,v:20,pausa:11.2,atraso:3.7,ciclo:13.7,balao:'coracao'}]
  const K=genteKit,E=K.escala,IM={}
  const folha=(id,src)=>{let i=IM[id];if(!i){i=IM[id]=new Image();i.src=src}return i.complete&&i.width?i:null}
- for(const [n,g] of GENTE.entries()){g.n=n;g.kind='gente';g.anims=K.gente[g.id];g.espera=0}
- // Onde cada um está na hora `h` (s): vai, espera, volta, espera. Quem é tocado para por 3 s e retoma de onde ficou.
+ for(const [n,g] of GENTE.entries()){g.n=n;g.kind='gente';g.anims=K.gente[g.id];g.espera=0;g.fase=(g.junto?20:n)*7.3}
+ // Onde cada um está na hora `h` (s): vai, espera, volta, espera. Quem é tocado para por 3 s e retoma de onde ficou: `espera` soma o tempo parado de fato.
  function anda(g,h){
   if(!Array.isArray(g.x)){g.px=g.x;g.moving=false;g.flip=!!g.vira;return}
-  const [a,b]=g.x,d=(b-a)/g.v,volta=2*(d+g.pausa);let t=(((h-g.espera+g.n*7.3-(g.atras?1.2:0))%volta)+volta)%volta
-  g.moving=t<d||t>=d+g.pausa&&t<2*d+g.pausa;const ida=t<d+g.pausa;g.flip=!ida
+  const [a,b]=g.x,d=(b-a)/g.v,volta=2*(d+g.pausa);let t=(((h-g.espera+g.fase-(g.atraso||0))%volta)+volta)%volta
+  g.moving=t<d||t>=d+g.pausa&&t<2*d+g.pausa;g.flip=t>=d+g.pausa
   g.px=t<d?a+t*g.v:t<d+g.pausa?b:t<2*d+g.pausa?b-(t-d-g.pausa)*g.v:a
-  if(g.atras)g.px+=ida?-g.atras:g.atras
  }
  const agora=()=>Date.now()/1000
  function lista(o){
   const z=Frontier.huntAt(o),f=Lateral.faixa(z,o),n=Lateral.zonas.inicial.faixas.indexOf(f),h=agora(),out=[]
   for(const g of GENTE)if(g.f===n){
-   if(g.para>h){g.moving=false;g.flip=o.x<g.x0+g.px}else{if(g.para){g.espera+=3;g.para=0}anda(g,h);g.x0=Lateral.origem(f)}
+   if(g.para>h){g.moving=false;g.flip=o.x<g.x0+g.px}else{if(g.para){g.espera+=h-g.desde;g.para=0}anda(g,h);g.x0=Lateral.origem(f)}
    const x=g.x0+g.px;if(x<camera.x-60||x>camera.x+viewport.width+60)continue
    g.wx=x;g.wy=(z.base+f.y0)*T+g.y;out.push({kind:'gente',g,x,y:g.wy})
   }
@@ -44,6 +45,6 @@ const LateralGente=(()=>{
   const B=K.balao,b=folha('balao',B.src);if(b)c.drawImage(b,B.nomes.indexOf(g.balao)*B.w,0,B.w,B.h,x-9,round(y+a.dy*E-19+Math.sin(t*3)),18,19)
  }
  // Toque: só quando não há serviço no mesmo ponto (game.js → approach pergunta primeiro aos moradores com loja).
- function toca(o){const g=GENTE.find(g=>g.wx!=null&&abs(o.x-g.wx)<=13&&o.y<=g.wy+4&&o.y>=g.wy-44&&hypot(p.x-g.wx,p.y-g.wy)<420&&Lateral.faixa(Frontier.huntAt(p),p)===Lateral.zonas.inicial.faixas[g.f]);if(!g)return false;for(const q of GENTE)if(q===g||q.junto&&q.junto===g.junto)q.para=agora()+3;return true}
+ function toca(o){const g=GENTE.find(g=>g.wx!=null&&abs(o.x-g.wx)<=13&&o.y<=g.wy+4&&o.y>=g.wy-44&&hypot(p.x-g.wx,p.y-g.wy)<420&&Lateral.faixa(Frontier.huntAt(p),p)===Lateral.zonas.inicial.faixas[g.f]);if(!g)return false;for(const q of GENTE)if(q===g||q.junto&&q.junto===g.junto){if(!(q.para>0))q.desde=agora();q.para=agora()+3}return true}
  return {GENTE,lista,desenha,toca}
 })();
