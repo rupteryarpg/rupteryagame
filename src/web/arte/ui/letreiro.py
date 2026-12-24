@@ -1,10 +1,10 @@
 # Letreiro da tela de entrada em pixel art. A base é o letreiro dourado antigo (arte/fontes/letreiro-base.webp): daqui sai só o contorno das letras;
 # o volume, a luz e as cores são do kit de ferro e ouro (relevo.py). 1 pixel daqui = 1 pixel de arte; a tela mostra em 2x (1,5x no celular).
-# Uso: python3 -I arte/ui/letreiro.py [pasta da prévia]  → grava arte/entrada/letreiro.webp (tira vertical: quadro parado e o brilho passando).
+# Uso: python3 -I arte/ui/letreiro.py [pasta da prévia]  → grava arte/entrada/letreiro.webp (240 × 70, parado).
 import os,sys
 AQUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,AQUI)
 from relevo import *
-W,H,QUADROS=240,70,12 # quadro do letreiro na arte e tamanho da tira
+W,H=240,70 # tamanho do letreiro na arte
 LARG,X0,Y0=234,3,1    # largura das letras dentro do quadro e folga do contorno
 OURO,SAF=RAMPA['ouro'],RAMPA['safira']
 def dist(m,R):
@@ -69,9 +69,5 @@ def quadro(brilho=None,pedra=0):
    elif m<=1.55 and not L[cy+y,cx+x]: o[cy+y,cx+x]=(6,5,10,255)
  return Image.fromarray(o)
 if __name__=='__main__':
- passo=(W+H*.6+20)/(QUADROS-1);T=[quadro()]+[quadro(-10+passo*(i+.5),(0,0,0,0,1,2,2,1,0,0,0)[i]) for i in range(QUADROS-1)]
- fita=Image.new('RGBA',(W,H*QUADROS))
- for i,q in enumerate(T): fita.paste(q,(0,H*i))
- fita.save(os.path.join(AQUI,'..','entrada','letreiro.webp'),lossless=True,quality=100,method=6);print(h,len(T[0].getcolors(999)),os.path.getsize(os.path.join(AQUI,'..','entrada','letreiro.webp')))
- if len(sys.argv)>1:
-  os.makedirs(sys.argv[1],exist_ok=True);T[0].save(os.path.join(sys.argv[1],'letreiro-1x.png'));amplia(T[0],4).save(os.path.join(sys.argv[1],'letreiro-4x.png'));amplia(fita,2).save(os.path.join(sys.argv[1],'letreiro-tira.png'))
+ t=quadro();f=os.path.join(AQUI,'..','entrada','letreiro.webp');t.save(f,lossless=True,quality=100,method=6);print(t.size,len(t.getcolors(999)),os.path.getsize(f))
+ if len(sys.argv)>1: os.makedirs(sys.argv[1],exist_ok=True);t.save(os.path.join(sys.argv[1],'letreiro-1x.png'));amplia(t,4).save(os.path.join(sys.argv[1],'letreiro-4x.png'))

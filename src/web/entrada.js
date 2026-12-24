@@ -202,7 +202,7 @@
   },true)
   const shell=document.querySelector('.shell')
   shell.inert=true
-  // A caverna já está aberta no HTML. Ative o foco modal sem esperar o jogo ou a sessão.
+  // O login já está aberto no HTML. Ative o foco modal sem esperar o jogo ou a sessão.
   dialog.removeAttribute('open')
   dialog.showModal()
   if(matchMedia('(pointer:fine)').matches)email.focus({preventScroll:true})

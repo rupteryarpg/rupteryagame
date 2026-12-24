@@ -72,7 +72,7 @@ const server=http.createServer((q,r)=>{
    assert(await cold.isHidden('#gate-guide'))
    assert.equal(await cold.locator('#gate-world').count(),0)
    assert(await cold.isDisabled('#gate-submit'))
-   assert((await cold.locator('#gate-access').evaluate(e=>getComputedStyle(e).backgroundImage)).includes('.webp'))
+   assert((await cold.locator('.gate-cena div').evaluate(e=>getComputedStyle(e).backgroundImage)).includes('login-'+(width<height?'empe':'deitada')))
   }finally{await cold.close()}
  }
  await load()
@@ -85,36 +85,45 @@ const server=http.createServer((q,r)=>{
  await load('#login')
  await wait('#gate-access')
  console.log('OK login desde o primeiro quadro, recarga e acesso direto')
- let fundo=''
- for(const [width,height] of [[390,844],[320,568],[768,1024],[568,320],[844,390],[1366,768],[1920,1080]]){
+ // A cena (o Mago e o Anão contra o Dragão Ancião) é parada; só o raio e a luz azul se mexem. O painel não pode tapar o raio nem os rostos.
+ // Pontos em pixels de arte: onde o raio bate, o olho do dragão, a ponta do cajado, o rosto do Mago e o do Anão.
+ const PONTOS={deitada:{raio:[393,352],dragao:[370,244],cajado:[218,265],mago:[163,280],anao:[72,340]},'em pé':{raio:[190,254],dragao:[176,171],cajado:[85,191],mago:[44,203],anao:[52,297]}}
+ const fundos={}
+ for(const [width,height] of [[390,844],[390,664],[320,568],[768,1024],[568,320],[844,390],[1024,768],[1280,720],[1366,650],[1366,768],[1920,950],[1920,1080]]){
+  const onde=width+' × '+height,jeito=width<height*1.2?'em pé':'deitada'
   await p.setViewportSize({width,height})
-  const scene=await p.evaluate(async()=>{
-   const dialog=document.querySelector('#gate-access'),title=dialog.querySelector('.gate-title'),card=dialog.querySelector('.gate-card')
-   const imagens=[getComputedStyle(dialog).backgroundImage,getComputedStyle(title).backgroundImage,getComputedStyle(card).borderImageSource]
-   const fontes=await Promise.all(imagens.map(async css=>{
-    const img=new Image();img.src=css.slice(5,-2);await img.decode();return img.src
-   }))
-   const area=card.getBoundingClientRect(),logo=title.getBoundingClientRect()
-   const centrado=r=>Math.abs(r.left+r.width/2-innerWidth/2)<1
+  const ver=()=>p.evaluate(async pontos=>{
+   const dialog=document.querySelector('#gate-access'),title=dialog.querySelector('.gate-title'),card=dialog.querySelector('.gate-card'),linguas=dialog.querySelector('.rp-linguas')
+   const cena=dialog.querySelector('.gate-cena div'),luz=cena.querySelector('.luz'),raio=cena.querySelector('.raio'),de=e=>getComputedStyle(e).backgroundImage
+   const fontes=await Promise.all([de(cena),de(luz),de(raio),de(title),getComputedStyle(card).borderImageSource].map(async css=>{const img=new Image();img.src=css.slice(5,-2);await img.decode();return img}))
+   const area=card.getBoundingClientRect(),logo=title.getBoundingClientRect(),c=cena.getBoundingClientRect(),s=c.width/fontes[0].naturalWidth,caixa=raio.getBoundingClientRect()
+   const dentro=(r,x,y)=>x>r.left&&x<r.right&&y>r.top&&y<r.bottom
    return {
-    bg:fontes[0],centro:centrado(logo)&&centrado(area),
-    altura:Math.abs(area.top+area.height/2-innerHeight/2),
-    fits:dialog.scrollWidth===dialog.clientWidth&&logo.top>=0&&area.top>=logo.bottom&&area.bottom<=innerHeight
+    bg:fontes[0].src,luz:[fontes[1].naturalWidth/fontes[0].naturalWidth,fontes[1].naturalHeight/fontes[0].naturalHeight],
+    raio:[fontes[2].naturalWidth*s-caixa.width,fontes[2].naturalHeight*s/10-caixa.height].every(d=>Math.abs(d)<1),
+    cobre:c.left<=0&&c.right>=innerWidth-1&&c.bottom>=innerHeight-1&&c.top<=1,
+    tapados:Object.entries(pontos).filter(([,[x,y]])=>{const X=c.left+x*s,Y=c.top+y*s;return Y<0||Y>innerHeight||X>innerWidth||dentro(area,X,Y)||dentro(logo,X,Y)}).map(([n])=>n),
+    fits:dialog.scrollWidth===dialog.clientWidth&&dialog.scrollHeight===dialog.clientHeight&&logo.top>=0&&area.top>=0&&area.bottom<=innerHeight&&(!linguas||linguas.getBoundingClientRect().bottom<=innerHeight),
+    solto:area.left>=logo.right||area.top>=logo.bottom,meio:Math.abs(area.top+area.height/2-innerHeight/2)
    }
-  })
-  assert(scene.fits,'Janela de login fora da tela em '+width+' × '+height)
-  assert(scene.centro,'O painel e o logo devem permanecer no eixo da caverna em '+width+' × '+height)
-  if(width<height){
-   if(!fundo)fundo=scene.bg
-   assert.equal(scene.bg,fundo)
-  }else{
-   assert.notEqual(scene.bg,fundo)
-   assert(scene.altura<height*0.03,'O login deve ocupar o centro da passagem')
-  }
+  },PONTOS[jeito])
+  const scene=await ver()
+  assert(scene.fits&&scene.solto,'Janela de login fora da tela ou sobre o letreiro em '+onde)
+  assert(scene.cobre,'A cena não cobre a tela em '+onde)
+  assert(scene.raio&&scene.luz[0]===1&&scene.luz[1]===4,'Tiras do raio e da luz fora da medida em '+onde)
+  assert.deepEqual(scene.tapados,[],'Rosto ou raio tapado em '+onde)
+  assert.equal(scene.bg,fundos[jeito]??=scene.bg)
+  if(jeito==='deitada')assert(scene.meio<height*0.05,'O login deve ficar no meio da altura em '+onde)
   await click('#rp-register')
-  assert(await p.locator('.gate-card').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'Cadastro fora da tela em '+width+' × '+height)
+  const cadastro=await ver()
+  assert(cadastro.fits&&cadastro.solto,'Cadastro fora da tela em '+onde)
+  assert(!cadastro.tapados.some(n=>n!=='anao'),'Cadastro tapa o raio ou um rosto em '+onde)
   await click('#rp-register')
  }
+ assert.notEqual(fundos.deitada,fundos['em pé'])
+ const mexe=()=>p.evaluate(()=>document.querySelector('.gate-cena').getAnimations({subtree:true}).map(a=>a.animationName).sort())
+ assert.deepEqual(await mexe(),['gate-luz','gate-raio'])
+ await p.emulateMedia({reducedMotion:'reduce'});assert.deepEqual(await mexe(),[]);await p.emulateMedia({reducedMotion:'no-preference'})
  await click('#gate-eye');assert.equal(await p.getAttribute('#rp-pass','type'),'text')
  await click('#gate-close');await p.waitForSelector('#gate-access',{state:'hidden'})
  await p.waitForFunction(()=>location.hash===''&&document.querySelector('#rp-pass').type==='password')
