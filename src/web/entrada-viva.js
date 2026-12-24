@@ -1,5 +1,6 @@
 /* A cena pintada da entrada, viva: quatro heróis em camadas (céu, nuvens, ruínas, fundo, frente) que um desenho na placa de vídeo faz respirar.
-   Tudo repete a cada 12 segundos; só as nuvens seguem andando. Sem WebGL, com movimento reduzido ou com a entrada escondida, fica a pintura parada do CSS. */
+   Tudo repete a cada 12 segundos; só as nuvens seguem andando. Quem desliga as animações do sistema (o "Efeitos de animação" do Windows, comum em computador de jogo) recebe a versão calma:
+   a mesma cena sem o balanço da câmera e sem o clarão do raio. Sem WebGL ou com economia de dados fica a pintura parada do CSS. */
 (()=>{'use strict';
 const W=2048,H=1152,LACO=12;
 // Cada camada da pintura. A montagem do jogo (build.cjs) troca o caminho pelo arquivo publicado.
@@ -7,7 +8,7 @@ const ARTE={ceu:'arte/entrada/viva-ceu.webp',nuvens:'arte/entrada/viva-nuvens.we
 const PONTA=`attribute vec2 a;varying vec2 v;void main(){v=a*.5+.5;v.y=1.-v.y;gl_Position=vec4(a,0.,1.);}`;
 const TINTA=`precision highp float;varying vec2 v;
 uniform sampler2D uCeu,uNuvens,uFundo,uMeio,uFrente,uLuz,uFogo,uChamas,uPf,uPm,uOlhos;
-uniform vec4 uVista,uBaixo;uniform vec3 uBase;uniform float t,uNuv,uEmenda,uPerto;
+uniform vec4 uVista,uBaixo;uniform vec3 uBase;uniform float uCalmo,t,uNuv,uEmenda,uPerto;
 const vec2 S=vec2(2048.,1152.);const float w=.5235988;
 float ac(float x){return clamp(x,0.,1.);}
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
@@ -15,9 +16,9 @@ float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float rui(float x){float i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(h1(i),h1(i+1.),f);}
 vec2 gira(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(c*p.x-s*p.y,s*p.x+c*p.y);}
 // a luz da fogueira tremula; soma de ondas que fecham em 12 segundos
-float fogo(){return .5*sin(w*13.*t)+.3*sin(w*23.*t+1.7)+.22*sin(w*37.*t+.6)+.18*sin(w*5.*t+2.);}
+float fogo(){return (1.-.4*uCalmo)*(.5*sin(w*13.*t)+.3*sin(w*23.*t+1.7)+.22*sin(w*37.*t+.6)+.18*sin(w*5.*t+2.));}
 float pulso(float n,float f){return .5+.5*sin(w*n*t+f);}
-float clarao(float q){float d=mod(t-q,12.);return smoothstep(0.,.05,d)*(1.-smoothstep(.08,.5,d));}
+float clarao(float q){float d=mod(t-q,12.);return (1.-uCalmo)*smoothstep(0.,.05,d)*(1.-smoothstep(.08,.5,d));}
 // piscada: fecha depressa, abre um pouco mais devagar
 float pisca(float q){float d=mod(t-q,12.);return smoothstep(0.,.085,d)*(1.-smoothstep(.12,.25,d));}
 vec3 palpebra(vec3 c,vec2 p,vec2 o,vec2 r,float a,float f,float n){
@@ -126,7 +127,7 @@ vec3 faisca(vec2 s){vec2 o=vec2(599.,343.);float d=distance(s,o);vec3 c=vec3(0.)
  for(int i=0;i<2;i++){vec2 u=abs(s-(i==0?vec2(1446.,348.):vec2(1712.,393.)));float z=pulso(4.,2.-float(i)*1.2);if(u.x<90.&&u.y<90.)c+=vec3(1.,.86,.48)*(.14+.34*z)*(exp(-u.x/2.2-u.y/(12.+8.*z))+exp(-u.y/2.2-u.x/(12.+8.*z))+.5*exp(-length(u)/13.));}
  return c;}
 void main(){
- vec2 cam=vec2(8.*sin(w*t),2.6*sin(w*2.*t+1.)),s=uVista.xy+v*uVista.zw;vec3 c;vec4 a;
+ vec2 cam=(1.-uCalmo)*vec2(8.*sin(w*t),2.6*sin(w*2.*t+1.)),s=uVista.xy+v*uVista.zw;vec3 c;vec4 a;
 #ifdef RETRATO
  // Em pé: os heróis em cima, com os dois lados mais perto um do outro, e a ruína com a fogueira embaixo da janela.
  float k=smoothstep(1010.,800.,s.y);vec3 b=vec3(0.);
@@ -181,12 +182,12 @@ async function monta(tela,op={}){
   else if(r){perto=370;vista=[400,34,1240,1240*A/L];const c=op.css||L,e=Math.min(1240,Math.max(860,c/.62));baixo=[1010-e/2,1085-e*A/L,e,e*A/L];}
   else{const l=W/1.022,a=l*A/L;vista=[(W-l)/2,(H-a)/2,l,a];}
   gl.viewport(0,0,L,A);gl.disable(gl.BLEND);gl.useProgram(c.p);NOMES.forEach((n,i)=>c.u[n]&&gl.uniform1i(c.u[n],i));
-  gl.uniform4f(c.u.uVista,...vista);gl.uniform1f(c.u.t,t);gl.uniform1f(c.u.uNuv,seg*12%2400);gl.uniform1f(c.u.uEmenda,emenda);if(r){gl.uniform1f(c.u.uPerto,perto);gl.uniform4f(c.u.uBaixo,...baixo);gl.uniform3f(c.u.uBase,4/255,10/255,21/255);}
+  gl.uniform4f(c.u.uVista,...vista);gl.uniform1f(c.u.t,t);gl.uniform1f(c.u.uCalmo,op.calmo?1:0);gl.uniform1f(c.u.uNuv,seg*12%2400);gl.uniform1f(c.u.uEmenda,emenda);if(r){gl.uniform1f(c.u.uPerto,perto);gl.uniform4f(c.u.uBaixo,...baixo);gl.uniform3f(c.u.uBase,4/255,10/255,21/255);}
   gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,3);
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.useProgram(pts.p);gl.uniform4f(pts.u.uVista,...vista);gl.uniform4f(pts.u.uBaixo,...baixo);gl.uniform1f(pts.u.t,t);gl.uniform1f(pts.u.uEsc,L);gl.uniform1f(pts.u.uPerto,perto);
   gl.bindBuffer(gl.ARRAY_BUFFER,pontos);gl.vertexAttribPointer(0,4,gl.FLOAT,false,0,0);gl.drawArrays(gl.POINTS,0,total);
  }
- desenha.vira=async r=>{await cena(r?1:0);op.retrato=r;};desenha.css=n=>{op.css=n;};desenha.solta=()=>gl.getExtension('WEBGL_lose_context')?.loseContext();
+ desenha.vira=async r=>{await cena(r?1:0);op.retrato=r;};desenha.css=n=>{op.css=n;};desenha.calmo=n=>{op.calmo=n;};desenha.solta=()=>gl.getExtension('WEBGL_lose_context')?.loseContext();
  return desenha;
 }
 const NOMES=['uCeu','uNuvens','uFundo','uMeio','uFrente','uLuz','uFogo','uChamas','uPf','uPm','uOlhos'];
@@ -196,11 +197,11 @@ function liga(){
  const jan=document.getElementById('gate-access'),capa=document.getElementById('rp-cover');if(!jan||!capa)return;
  const calmo=matchMedia('(prefers-reduced-motion: reduce)'),pe=matchMedia('(aspect-ratio < 6/5)');
  let tela=null,cena=null,montando=false,desiste=false,quadro=0,ultimo=0,inicio=0,medida=[],escala=1,lentos=0,voltas=0;
- const quer=()=>jan.open&&!capa.hidden&&!document.hidden&&!calmo.matches&&!desiste&&!navigator.connection?.saveData;
+ const quer=()=>jan.open&&!capa.hidden&&!document.hidden&&!desiste&&!navigator.connection?.saveData;
  function tamanho(){const r=tela.getBoundingClientRect(),teto=matchMedia('(pointer:fine)').matches?1920:1280,l=Math.max(2,Math.round(Math.min(r.width*Math.min(devicePixelRatio||1,3),teto)*escala)),a=Math.max(2,Math.round(l*r.height/Math.max(1,r.width)));if(tela.width!==l||tela.height!==a){tela.width=l;tela.height=a;}cena?.css(r.width);}
  function roda(agora){
   quadro=0;if(!cena||!quer())return;quadro=requestAnimationFrame(roda);
-  const passou=agora-ultimo;if(passou<30)return;
+  const passou=agora-ultimo;if(passou<24)return;
   // aparelho lento: menos pontos; se nem assim, a pintura fica parada. Quatro quadros seguidos muito atrasados param na hora e tentam só mais uma vez.
   if(ultimo&&passou>170){if(++lentos>3){desiste=true;solta();if(++voltas<2)setTimeout(()=>{desiste=false;confere();},9000);return;}}else if(ultimo){lentos=0;medida.push(passou);if(medida.length>=24){const m=medida.sort((a,b)=>a-b)[12];medida=[];if(m>55){if(escala>.55){escala*=.75;tamanho();}else{desiste=true;solta();return;}}}}
   ultimo=agora;cena((agora-inicio)/1000);
@@ -210,7 +211,7 @@ function liga(){
   if(montando||cena||!quer())return;montando=true;
   tela=document.createElement('canvas');tela.className='gate-viva';tela.setAttribute('aria-hidden','true');jan.prepend(tela);const minha=tela;
   minha.addEventListener('webglcontextlost',()=>{if(tela===minha){desiste=true;solta();}});
-  try{tamanho();const d=await monta(minha,{retrato:pe.matches});if(tela!==minha||!quer()){d.solta();if(tela===minha){minha.remove();tela=null;}montando=false;if(quer())acende();return;}
+  try{tamanho();const d=await monta(minha,{retrato:pe.matches,calmo:calmo.matches});if(tela!==minha||!quer()){d.solta();if(tela===minha){minha.remove();tela=null;}montando=false;if(quer())acende();return;}
    cena=d;tamanho();inicio=performance.now();ultimo=lentos=0;medida=[];cena(0);minha.classList.add('pronta');quadro=requestAnimationFrame(roda);
   }catch(e){desiste=true;minha.remove();if(tela===minha)tela=null;console.info('Entrada parada:',e.message);}
   montando=false;
@@ -221,7 +222,7 @@ function liga(){
   if(cena){if(!quadro){ultimo=lentos=0;medida=[];quadro=requestAnimationFrame(roda);}}else (window.requestIdleCallback||setTimeout)(acende,{timeout:1500});
  }
  const olho=new MutationObserver(confere);olho.observe(jan,{attributes:true,attributeFilter:['open']});olho.observe(capa,{attributes:true,attributeFilter:['hidden']});
- document.addEventListener('visibilitychange',confere);calmo.addEventListener('change',()=>{if(calmo.matches)solta();else confere();});
+ document.addEventListener('visibilitychange',confere);calmo.addEventListener('change',()=>cena?.calmo(calmo.matches));
  addEventListener('resize',()=>{if(tela){tamanho();if(cena&&!quadro)cena((performance.now()-inicio)/1000);}});
  pe.addEventListener('change',async()=>{if(!cena)return;await cena.vira(pe.matches);if(tela)tamanho();});
  if(document.readyState==='complete')confere();else addEventListener('load',confere,{once:true});

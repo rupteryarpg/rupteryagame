@@ -122,7 +122,7 @@ const server=http.createServer((q,r)=>{
   const cor=await p.evaluate(async([l,a,retrato])=>{
    const t=document.createElement('canvas');t.width=l;t.height=a
    if(!document.createElement('canvas').getContext('webgl'))return null
-   const cena=await EntradaViva.monta(t,{filme:true,retrato});cena.css(l);cena(4.7)
+   const cena=await EntradaViva.monta(t,{filme:true,retrato,calmo:retrato});cena.css(l);cena(4.7)
    const c=document.createElement('canvas');c.width=l;c.height=a;const g=c.getContext('2d');g.drawImage(t,0,0);const d=g.getImageData(0,0,l,a).data
    let soma=0,claros=0;for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;soma+=v;if(v>150)claros++}
    cena.solta();return [soma/(l*a),claros]
