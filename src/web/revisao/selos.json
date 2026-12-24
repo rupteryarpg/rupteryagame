@@ -21,7 +21,7 @@
    }
   },
   "janela-quests": {
-   "impressao": "1faed94f5a91b4acbc56273b",
+   "impressao": "d9e743afaf44f773fbc67c06",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-24",
    "itens": 12,
@@ -38,12 +38,13 @@
    }
   },
   "npc-aprendiz": {
-   "impressao": "2cdcbef1ee1c87dbc26c1caf",
+   "impressao": "14b462f1545abe1a2052c94d",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-24",
    "itens": 17,
    "motivos": {
     "telas": "passou com motivo: É a própria fala dele: rosto, folha e tubo ficam à vista, o retrato da caixa mostra o corpo todo e, ao fechar, ele aparece inteiro.",
+    "laco": "passou com motivo: Só mexe e tranco de aprovado.py --laco ficam fora: parado 1,1 e 54, preso 1,4 e 30. Vale porque ele usa o fôlego da Clériga, em que o corpo só se move em 4 de cada 14 quadros, e a conta olha o quadro do meio, que é de repouso. A própria Clériga está na beira da faixa (5,4 e 10,9). Parado, quando o corpo se move, muda o mesmo tanto que nela: 63 a 64 por cento, contra 59 a 65; preso são 46 a 48, porque as pernas e o tubo ficam no chão (/home/claude/work/revisao3/prova-rev2/f25.py). Emenda, parados e pé, da mesma régua, estão dentro.",
     "sinal": "passou com motivo: O nome fica no painel do alto ('Liberte o Aprendiz') e na caixa de fala. O '!' só acende quando os guardas caem, de propósito: antes disso ainda não dá para soltar (quests.js, desenha).",
     "lugar": "passou com motivo: Fica no fim do trecho de propósito: é preciso vencer os guardas para chegar até a gaiola. Nenhum outro morador fica na ruptura."
    }

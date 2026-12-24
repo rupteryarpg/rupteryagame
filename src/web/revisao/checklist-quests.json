@@ -12,12 +12,12 @@
  "npc": [
   ["regua", "Dentro da faixa dos 22 personagens que estão no ar; a régua reprova os exemplos recusados e não acha defeito nas tiras.", "parecido.py prova, gente e tiras"],
   ["rosto", "Cabeça no tamanho das dos heróis e olho de herói: branco e íris, com sobrancelha. Nada de boneco.", "recorte do rosto em 8x ao lado do Cavaleiro e do Viking"],
-  ["pose", "Corpo em pose: tronco virado, pés afastados, um braço longe do corpo. Perna, bota e postura próprias.", "silhueta pintada de preto ao lado dos outros moradores"],
+  ["pose", "Corpo em pose: tronco virado, pés afastados, um braço longe do corpo. Perna, bota e postura próprias.", "corpo.py: pernas na distância das dos heróis, sem `FORA`; silhueta pintada de preto ao lado dos outros moradores"],
   ["silhueta", "Dá para dizer quem é só pela sombra. Não repete a Clériga nem outro morador.", "pintado de preto, ao lado dos outros"],
   ["funcao", "Dá para saber o que a pessoa faz só de olhar. O que leva na mão e nas costas se reconhece no tamanho do jogo: nada parece braço, dedo ou pata.", "captura do jogo"],
   ["original", "Não lembra personagem famoso de outra obra: cabelo, faixa, olho e roupa olhados juntos.", "o retrato em 4x e o nome de quem ele lembraria"],
-  ["olho", "No olho, só a piscada: abre e fecha.", "recorte do rosto em todos os quadros"],
-  ["laco", "O laço fecha sem salto, o pé não escorrega e nenhum enfeite pisca.", "gente: ritmo.py (fôlego e passo dos heróis) e o filme dentro do jogo ao lado de um herói; pe 0; parecido.py tiras. A faixa de aprovado.py --laco é de antes do ritmo de 24/12/2026 e não vale para gente"],
+  ["olho", "No olho, só a piscada: abre e fecha. O desenho é o do olho dos heróis.", "corpo.py sem `OLHO FORA DO MOLDE`; recorte do rosto em todos os quadros"],
+  ["laco", "O laço fecha sem salto, o pé não escorrega e nenhum enfeite pisca.", "gente: ritmo.py (fôlego e passo dos heróis) e o filme dentro do jogo ao lado de um herói; pe 0; parecido.py tiras. Em aprovado.py --laco, `mexe` e `tranco` não servem para quem usa o fôlego da Clériga, que quase não se move entre um quadro e outro; `emenda`, `parados` e `pé` valem. corpo.py: o que é de cada um está em todos os quadros, sem `SEM A MARCA`"],
   ["sinal", "O sinal de quest e o nome aparecem inteiros e não tapam o rosto.", "captura da praça"],
   ["lugar", "Fica num lugar livre, perto de quem chega, sem ficar em cima de outro morador.", "captura da praça e lateral.js"]
  ],

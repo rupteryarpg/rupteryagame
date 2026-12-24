@@ -1,0 +1,96 @@
+{
+ "herois": {
+  "glad-parado": {
+   "alto": 3,
+   "pe": 23,
+   "fora": 56,
+   "linhas": 10
+  },
+  "glad-anda": {
+   "alto": 3,
+   "pe": 40,
+   "fora": 57,
+   "linhas": 15
+  },
+  "viking-parado": {
+   "alto": 6,
+   "pe": 25,
+   "fora": 67,
+   "linhas": 8
+  },
+  "viking-anda": {
+   "alto": 14,
+   "pe": 33,
+   "fora": 67,
+   "linhas": 7
+  },
+  "monk-parado": {
+   "alto": 15,
+   "pe": 50,
+   "fora": 76,
+   "linhas": 6
+  },
+  "monk-anda": {
+   "alto": 0,
+   "pe": 24,
+   "fora": 44,
+   "linhas": 0
+  },
+  "arch-parado": {
+   "alto": 3,
+   "pe": 18,
+   "fora": 62,
+   "linhas": 15
+  },
+  "arch-anda": {
+   "alto": 9,
+   "pe": 29,
+   "fora": 71,
+   "linhas": 8
+  }
+ },
+ "faixa": {
+  "parado": {
+   "alto": [
+    3,
+    15
+   ],
+   "pe": [
+    18,
+    50
+   ],
+   "fora": [
+    56,
+    76
+   ]
+  },
+  "anda": {
+   "alto": [
+    0,
+    14
+   ],
+   "pe": [
+    24,
+    40
+   ],
+   "fora": [
+    44,
+    71
+   ]
+  },
+  "reto": {
+   "alto": [
+    3,
+    3
+   ],
+   "pe": [
+    18,
+    23
+   ],
+   "fora": [
+    56,
+    62
+   ]
+  }
+ }
+}
