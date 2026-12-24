@@ -139,7 +139,7 @@ const RPWiki=window.RPWiki=(()=>{
    case 'elite':return linha({foto:fotoItem('aco-estelar'),nome:o.grau?'Elite '+RPFontes.GRAUS[o.grau-1]:'Elite',sub:'Qualquer mapa e dungeon',ch:o.ch});
    case 'abates':return linha({foto:fotoItem('ferro-ritual'),nome:'Qualquer monstro',sub:'Em toda caçada',ch:'1 a cada '+o.n});
    case 'fusao':{const antes=book.get(i.id.replace(/\d$/,n=>n-1));return linha({foto:fotoItem(antes.id),nome:'Fusão no Ferreiro',sub:RPJoias.C.fusao+' × '+antes.name,ch:'',fn:()=>ver({item:antes})})}
-   case 'loja':return linha({foto:retrato(o.id),nome:o.id==='w_blacksmith'?'Ferreiro':'Alquimista',sub:'Compra em casa',preco:o.preco,fn:()=>{if(!inTown())return aviso('Volte para casa para comprar.');d.close();closeAll();o.id==='w_blacksmith'?open('shop',i.slot||''):Frontier.trade(o.id)}})
+   case 'loja':return linha({foto:retrato(o.id),nome:o.id==='w_blacksmith'?'Ferreiro':'Alquimista',sub:'Compra na cidade',preco:o.preco,fn:()=>{if(!inTown())return aviso('Volte para a cidade para comprar.');d.close();closeAll();o.id==='w_blacksmith'?open('shop',i.slot||''):Frontier.trade(o.id)}})
   }
  }
  const fotoBau=()=>{const s=el('span','wk-foto wk-foto-item'),im=typeof LATERAL_ENTRADAS==='object'&&LATERAL_ENTRADAS.bau;if(im){const c=document.createElement('canvas'),g=c.getContext('2d'),v=new Image();c.width=c.height=44;v.onload=()=>{const w=im.w||v.width,h=im.h||v.height,z=Math.min(1,42/w,42/h);g.imageSmoothingEnabled=false;g.drawImage(v,0,0,w,h,Math.round(22-w*z/2),Math.round(42-h*z),Math.round(w*z),Math.round(h*z))};v.src=im.src||im.webp||im;s.append(c)}return s};

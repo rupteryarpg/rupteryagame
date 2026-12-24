@@ -153,7 +153,7 @@ function upgrade(s,key,gold){
  if(Math.random()>=f.chance)return {equipment:s.equipment,bag,cost:f.cost,message:'A forja falhou · a peça continua '+i.name};
  return {equipment:{...s.equipment,[key]:stars.tagged(f.id,i.starTag)},bag,cost:f.cost,message:'Forja · '+book.get(f.id).name+' · '+f.gain}
 }
-const problems={mudou:'A mochila mudou. Confira os itens.',trancado:'Item trancado. Abra o cadeado para vender, jogar fora ou anunciar.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte para casa.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
+const problems={mudou:'A mochila mudou. Confira os itens.',trancado:'Item trancado. Abra o cadeado para vender, jogar fora ou anunciar.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte para a cidade.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
  premium:'Requer Premium ativo.',tire_o_escudo:'Remova o escudo antes de usar as duas mãos.',duas_maos:'A arma ocupa as duas mãos.',nao_equipavel:'Não equipável.',nada_serve:'Nenhum item compatível para os espaços livres.',
  forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
 Object.assign(problems,{pet_nivel:'Pets a partir do nível '+RPPetsDados.C.nivel+'.',pet_repetido:'Você já tem este pet.',sem_pet:'Este pet não está com você.'});
@@ -822,12 +822,12 @@ function setup(){
  get('idle').onclick=()=>{layout.idle=!animado();remember();animarHeroi()}
  get('itens').onclick=()=>{picked=null;get('cargo').scrollTop=0;refresh(true)};
  get('sell').onclick=()=>{
-  if(!inTown())return say('Volte para casa para vender ao Ferreiro.');
+  if(!inTown())return say('Volte para a cidade para vender ao Ferreiro.');
   if(isOnline())return tab('bag');
   tip.hidden=true;
   Frontier.trade('w_blacksmith')
  };
- get('sell').title='Conferir os preços de venda em casa';
+ get('sell').title='Conferir os preços de venda na cidade';
  get('cargo').dataset.pack=main;
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);
  get('browse').onclick=()=>tab('shop');get('browse').hidden=!dev;get('forge').onclick=()=>RPOficios.abrir('forja');
@@ -866,7 +866,7 @@ function tab(v,part='',query=''){
  get('only').checked=false;get('group').value=category;get('slot').value=slot;get('search').value=query;
  catalog.title.textContent=({criar:'DEV · Criar itens',shop:dev?'Itens DEV':'Loja do Ferreiro',worn:'Forja',bag:'Conteúdo das bolsas'})[v];
  reveal(catalog);refresh(true);get('rows').scrollTop=0;
- get('msg').textContent=({criar:'Destino · Mochila de '+(p.nick||p.c.name),worn:'Melhore as peças em uso em casa.',shop:dev?'DEV · Equipar é grátis. O nível pode subir.':inTown()?'Clique no preço para comprar.':'Volte para casa para comprar.',bag:'Todas as mochilas · Selecione uma peça.'})[view]
+ get('msg').textContent=({criar:'Destino · Mochila de '+(p.nick||p.c.name),worn:'Melhore as peças em uso na cidade.',shop:dev?'DEV · Equipar é grátis. O nível pode subir.':inTown()?'Clique no preço para comprar.':'Volte para a cidade para comprar.',bag:'Todas as mochilas · Selecione uma peça.'})[view]
 }
 function say(msg){
  if(!msg)return;
@@ -1084,7 +1084,7 @@ function drawDetail(s){
  const mainAction=b=>{b.id='kt-primary';get('quick').hidden=true;get('quick').before(b)};
  if(RPJoias.tem(i))acts.append(button('Jóias',()=>RPJoias.abrir(i,picked.slot?{slot:picked.slot}:{},joiaCtx)));
  if(!picked.slot&&i.pet&&window.RPPets){const a=button(RPPets.tem(i.pet)?'Você já tem':'Adotar',()=>{picked=null;RPPets.adota(n,i.id)});a.disabled=RPPets.tem(i.pet)||p.level<RPPetsDados.C.nivel;a.title=p.level<RPPetsDados.C.nivel?'A partir do nível '+RPPetsDados.C.nivel:'Vai para a sua coleção de pets';acts.append(a)}
- if(!picked.slot&&RPJoias.podeFundir(i)){const f=button('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx));f.disabled=!inTown()||pending;f.title=inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para casa';acts.append(f)}
+ if(!picked.slot&&RPJoias.podeFundir(i)){const f=button('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx));f.disabled=!inTown()||pending;f.title=inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para a cidade';acts.append(f)}
  if(picked.slot){
   const k=picked.slot;mainAction(button('Retirar',()=>{picked=null;act('remove',k)}));
  }else if(i.slot&&!retired.has(i.slot)&&!isBag(i)){
@@ -1178,7 +1178,7 @@ function drawList(reset=false){
      else if(idx!==-1&&i.slot)add('Equipar',()=>act('equip',idx),why,why);
      else if((i.slot||i.id==='ferro-ritual'||(!isOnline()&&i.group==='Consumíveis'))&&!i.premium){
        const blocked=!inTown()||p.gold<i.price||used(s.bag)>=capacity(eq);
-       add(fmt(i.price)+' ouro',()=>act('buy',i.id),blocked,!inTown()?'Volte para casa':p.gold<i.price?'Ouro insuficiente':used(s.bag)>=capacity(eq)?'Mochila cheia':'Comprar '+i.name)
+       add(fmt(i.price)+' ouro',()=>act('buy',i.id),blocked,!inTown()?'Volte para a cidade':p.gold<i.price?'Ouro insuficiente':used(s.bag)>=capacity(eq)?'Mochila cheia':'Comprar '+i.name)
      }else add(i.premium?'Premium':i.group,()=>{},true);
      if(isBag(i)&&(dev||idx!==-1||eq.bag===i.id))add(dev?'+ Bolsa':'Comprar · '+fmt(i.price),()=>act(dev?'devbag':'buy',i.id),!dev&&(!inTown()||p.gold<i.price||used(s.bag)>=capacity(eq)))
    }else if(view==='bag'){
@@ -1188,7 +1188,7 @@ function drawList(reset=false){
      if(i.forge&&inTown())add('Forjar',()=>RPOficios.abrir('forja',{posicao:n}));
      if(RPJoias.tem(i))add('Jóias',()=>RPJoias.abrir(i,{},joiaCtx));
      if(i.pet&&window.RPPets)add(RPPets.tem(i.pet)?'Você já tem':'Adotar',()=>RPPets.adota(n,i.id),RPPets.tem(i.pet)||p.level<RPPetsDados.C.nivel,p.level<RPPetsDados.C.nivel?'A partir do nível '+RPPetsDados.C.nivel:'');
-     if(RPJoias.podeFundir(i))add('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx),!inTown(),inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para casa');
+     if(RPJoias.podeFundir(i))add('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx),!inTown(),inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para a cidade');
      if(isOnline()&&i.sellGold>0&&inTown())add('Vender +'+i.sellGold,()=>act('sell',n));
    }else{
      // Os serviços ficam com os moradores da casa (oficios.js): forja e jóias no Ferreiro, encantamento na Encantadora,
@@ -1199,7 +1199,7 @@ function drawList(reset=false){
        mostrarGanho(copy,'Se der certo',projetar(s,pos,stars.tagged(f.id,i.starTag)))
      }else if(i.tier===FORJA.graus)copy.append(el('small','kt-can','Forja máxima'));
      const inf=RPOficios.peca(i).infusao;if(inf)copy.append(el('small','kt-can','Arma infundida: '+ENCANTO.nomes[inf]));
-     if(i.forge)add('Forjar',()=>RPOficios.abrir('forja',{slot:pos}),!inTown(),inTown()?'Abrir na bigorna':'Volte para casa');
+     if(i.forge)add('Forjar',()=>RPOficios.abrir('forja',{slot:pos}),!inTown(),inTown()?'Abrir na bigorna':'Volte para a cidade');
      add('Retirar',()=>act('remove',pos))
    }
    row.append(frame(i),copy,actions);list.append(row);count++

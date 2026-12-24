@@ -100,7 +100,7 @@ const RPJoias=window.RPJoias=(()=>{
   let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
   const fmt=n=>Number(n).toLocaleString('pt-BR'),naVila=ctx.inTown(),online=!!window.RPWorld?.live(),l=lado(i.slot);
   d.innerHTML='<header><h2>Ferreiro · jóias</h2></header><p></p><div id="kt-joi-e"></div><h3 style="margin:10px 0 4px;font-size:13px">Jóias na mochila</h3><div id="kt-joi-l"></div><p id="kt-enc-s" role="status"></p><button id="kt-enc-x">Fechar</button>';
-  d.querySelector('p').textContent=i.name+' · '+d0.s+(d0.s===1?' encaixe':' encaixes')+(l==='ataque'?' de arma: a cor vira dano.':': a cor vira resistência.')+' A jóia removida volta inteira para a mochila.'+(naVila?'':' O Ferreiro fica na sua casa.');
+  d.querySelector('p').textContent=i.name+' · '+d0.s+(d0.s===1?' encaixe':' encaixes')+(l==='ataque'?' de arma: a cor vira dano.':': a cor vira resistência.')+' A jóia removida volta inteira para a mochila.'+(naVila?'':' O Ferreiro fica na praça da cidade.');
   const status=d.querySelector('#kt-enc-s'),E=d.querySelector('#kt-joi-e'),L=d.querySelector('#kt-joi-l');
   const pedir=async(op,extra,b)=>{
    b.disabled=true;status.textContent='Falando com o Ferreiro…';
@@ -119,7 +119,7 @@ const RPJoias=window.RPJoias=(()=>{
    if(rotulo){const b=document.createElement('button');b.type='button';b.className='rk-compra';b.textContent=rotulo+' · '+fmt(custo)+' ouro';b.disabled=!!off;if(tip)b.title=tip;b.onclick=()=>fn(b);r.append(b)}
    return r
   };
-  const bloqueio=custo=>!online?'Entre no mundo online.':!naVila?'Volte para casa.':p.gold<custo?'Ouro insuficiente.':'';
+  const bloqueio=custo=>!online?'Entre no mundo online.':!naVila?'Volte para a cidade.':p.gold<custo?'Ouro insuficiente.':'';
   (d0.p||[]).forEach((id,n)=>{const j=ler(id),custo=C.remover[j.tier-1],por=bloqueio(custo);E.append(linha(id,efeito(j,l),'Remover',custo,b=>pedir('tirar_joia',{indice:n},b),por,por))});
   for(let n=(d0.p||[]).length;n<d0.s;n++)E.append(linha(null,'Escolha uma jóia abaixo.'));
   const livres=d0.s-(d0.p||[]).length,contagem=new Map();
@@ -138,7 +138,7 @@ const RPJoias=window.RPJoias=(()=>{
  async function fundir(id,ctx,status,vezes=1){
   const j=ler(id),diz=t=>{if(status)status.textContent=t;else ctx.say(t)};let n=0,nova='';
   if(!window.RPWorld?.live())return diz('Entre no mundo online.');
-  if(!ctx.inTown())return diz('O Ferreiro fica na sua casa.');
+  if(!ctx.inTown())return diz('O Ferreiro fica na praça da cidade.');
   const conta=()=>n?n*C.fusao+' jóias viraram '+(n>1?n+' × ':'')+nome(nova)+'.':'';
   try{
    for(;n<vezes;n++){if(n)diz(conta());const a=await RPWorld.doing('fundir_joia',{joia:id});if(a.erro){ctx.refresh(true);return diz([conta(),ctx.problem(a.erro)].filter(Boolean).join(' '))}nova=a.detalhe.nova}

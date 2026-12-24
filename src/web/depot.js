@@ -109,7 +109,7 @@ const RPDepot=window.RPDepot=(()=>{
   lado('depot',casasDoDepot(),dados?.espacos||30,dados?.ocupa||0);lado('mochila',casasDaMochila(),capacity(s?.equipment),used(s?.bag));barra();const m=d.querySelector('.dp-tudo');if(m)m.disabled=ocupado||!(s?.bag||[]).some(id=>material(book.get(id)))
  }
  function abrir(){
-  if(!inTown()){notify('O depot fica no salão da sua casa.');return}
+  if(!inTown()){notify('O depot fica dentro da sua casa.');return}
   if(!online()){notify('Entre no mundo online para usar o depot.');return}
   d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
   d.innerHTML='';d.className='of-janela of-banca of-depot';quanto=null;ocupado=false;

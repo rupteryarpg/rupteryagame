@@ -9,6 +9,7 @@
 // bt = marca do golpe em quem levou, tr = o que voa, ca = carga na mão, cai = golpe forte que cai no ponto marcado, selo = marca no chão.
 const PEITO=[0,-20]
 const VAZIO=['#1c0f33','#3a1a66','#5f2da0','#8a46d8','#b678f4','#dcb4ff','#f6e8ff','#ffffff'] // sombra legível em chão escuro
+const ALMA=['#06170f','#0d3a24','#167040','#2cb85a','#63e96a','#b4ff96','#f0ffe0'] // o fogo verde do Cavaleiro sem Cabeça
 const LUA=['#141a3a','#28407a','#3f78c0','#74b8ee','#b4e4ff','#e8faff','#ffffff']
 const cores={fogo:undefined,sombra:VAZIO,acido:'poison',agua:'water',osso:'bone',vento:'cyber',luz:'holy',arcano:'arcane',sangue:'blood',ouro:'gold',aco:'metal',folha:'leaf',gelo:'ice',raio:'electric'}
 const marcas=Object.fromEntries(Object.entries(cores).map(([n,c],i)=>['bt-'+n,{fx:'impacts/hit-spark',cores:c,pivo:PEITO,semente:4+i,ate:.44}]))
@@ -126,13 +127,21 @@ export const LISTA={
  'gr-onda':{fx:'rupterya/onda',cores:'cyber',o:{reach:142},semente:3},
  'gr-penas':{fx:'rupterya/penas',pico:.5,passos:[[1,2],[2.2,4]]},
  'gr-plumas':{fx:'holy/feather-burst',ate:2,r:4},
+ 'gr-ovo':{fx:'rupterya/ovo',r:4},'gr-ovo1':{fx:'rupterya/ovo',o:{estagio:1},r:4},'gr-ovo2':{fx:'rupterya/ovo',o:{estagio:2},r:3},
+ 'gr-quebra':{fx:'rupterya/ovo-fim',o:{nasce:false},r:3},'gr-nasce':{fx:'rupterya/ovo-fim',passos:[[.6,2],[2.2,4]]},
+ // A foice dele risca roxo no próprio sprite; o fogo é verde, o da cabeça.
+ 'cv-cabeca':{fx:'critters/flying-skull',cores:ALMA,o:{hover:10,floor:false},r:3},
+ 'cv-alma':{fx:'rupterya/alma',r:3},
+ 'cv-solta':{fx:'spawn/soul-rise',cores:'ice',de:.3,ate:2.6,r:3},
+ 'cv-cura':{fx:'holy/heal',cores:ALMA,pico:.35,r:3},
  'cv-ceifa':{fx:'melee/scythe-reap',cores:VAZIO,pico:.42,de:.2,passos:[[.9,2],[2.1,4]]},
- 'cv-lanca':{fx:'melee/thrust',cores:VAZIO,o:{reach:172},margem:100,pivo:[0,-20]},
- 'cv-chamas':{fx:'shadow/shadow-flames',cores:VAZIO,r:4},
+ 'cv-lanca':{fx:'melee/thrust',cores:ALMA,o:{reach:172},margem:100,pivo:[0,-20]},
+ 'cv-chamas':{fx:'shadow/shadow-flames',cores:ALMA,r:4},
  'cv-almas':{fx:'shadow/necro-skulls',cores:VAZIO,r:4},
  'mi-chifre':{fx:'melee/thrust',cores:'gold',o:{reach:172},margem:100,pivo:[0,-20]},
  'mi-fenda':{fx:'nature/quake',o:{reach:92},passos:[[1,2],[2.8,5]]},
  'mi-machado':{fx:'melee/heavy-cleave',pico:.335,de:.1,passos:[[.8,2],[1.9,4]]},
+ 'mi-estouro':{fx:'explosions/dirt-explosion',ate:2.4,passos:[[.8,2],[2.4,5]]},
  'mi-racha':{fx:'impacts/ground-slam',o:{reach:88},passos:[[.6,2],[1.8,4]]},
  'mi-espinho':{fx:'rupterya/lasca',o:{height:56},margem:8,semente:9,pico:.12,passos:[[.5,2],[.8,5],[1.5,3]]},
  'me-olhar':{fx:'rupterya/olhar',cores:'poison'},
@@ -142,12 +151,20 @@ export const LISTA={
  'me-nuvem':{fx:'nature/poison-cloud',r:5},
  'me-onda':{fx:'rupterya/onda',cores:'poison',o:{reach:142},semente:4},
  'me-chicote':{fx:'nature/vine-whip',cores:'poison',pico:.42},
+ 'me-cauda':{fx:'rupterya/cauda',pico:.16},
+ 'me-cobra':{fx:'critters/snake',r:5},
  'me-espinhos':{fx:'nature/thorns',ate:2},
  'dr-sopro':{fx:'fire/fire-breath',o:{spread:.3,speed:500},margem:110,r:3},
  'dr-anel':{fx:'fire/fire-ring',o:{reach:134},margem:46,passos:[[1,2],[2.8,5]],ate:2.8},
+ 'dr-cauda':{fx:'rupterya/cauda',cores:['#2a0c10','#5c1414','#9c2a1c','#d8502a','#ff8a4a','#ffd08a','#fff6dc'],o:{reach:122,ventre:['#4a2412','#b0602a','#f0b060']},pico:.16},
+ 'dr-explosao':{fx:'explosions/big-explosion',ate:4.2,passos:[[1.2,2],[4.2,5]]},
  'dr-coluna':{fx:'fire/flame-pillar',o:{height:104},pico:.55,de:.4,passos:[[1,2],[2.4,5]],ate:2.4},
  'de-tentaculos':{fx:'shadow/shadow-tendrils',cores:VAZIO,pico:.34,passos:[[1,2],[2.8,5]]},
  'de-fenda':{fx:'nature/quake',cores:'shadow',o:{reach:92,glow:'arcane'},passos:[[1,2],[2.8,5]]},
+ 'de-raio':{fx:'lightning/lightning-strike',cores:'arcane',pico:.76,de:.4,passos:[[1.4,2],[2.2,4]],ate:2.2},
+ 'de-implode':{fx:'explosions/implosion',cores:VAZIO,pivo:[0,-30]},
+ 'de-runa':{fx:'arcane/rune-circle',cores:VAZIO,r:4,junto:true},
+ 'de-feixe':{fx:'arcane/magic-circle-cast',cores:'holy',de:1.4,passos:[[2.6,2],[3.9,4]]},
  'de-selo':{fx:'shadow/hex-sigil',cores:VAZIO,r:3,ate:2.4,junto:true},
  'de-chamas':{fx:'shadow/shadow-flames',cores:VAZIO,semente:5,r:4},
  'de-explosao':{fx:'shadow/dark-explosion',cores:VAZIO,pico:.52,passos:[[1.2,2],[3,5]]},

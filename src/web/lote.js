@@ -53,7 +53,7 @@ const RPLote=window.RPLote=(()=>{
   const b=d.querySelector('.lt-vende');b.disabled=!vao.length||ocupado;b.replaceChildren();(window.rkCoin||((e,t)=>e.append(t)))(b,vao.length?'Vender '+vao.length+(vao.length>1?' peças':' peça')+' · +'+fmt(total)+' ouro':'Escolha o que vender');b.onclick=()=>vende(vao)
  }
  function abrir(){
-  if(!inTown()){notify('O Ferreiro atende na sua casa.');return}
+  if(!inTown()){notify('O Ferreiro atende na praça da cidade.');return}
   if(!window.RPWorld?.live()){notify('Entre no mundo online para vender.');return}
   d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
   d.innerHTML='';d.className='of-janela of-banca of-lote';ocupado=false;

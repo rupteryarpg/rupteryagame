@@ -666,21 +666,24 @@ html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,#rp-es
  #kt-gear .rw-bar strong::after{transform:scaleX(-1)}
 }
 
-/* Botão IR PARA CASA (game.js → irParaCasa): no canto de cima, embaixo do nome do lugar, com as teclas do kit; escuro e com contagem enquanto o herói
-   foi atacado há menos de 20 s. No celular deitado fica entre o painel e os botões Alvo e PvP; em tela baixa, à esquerda deles. */
-html body #rp-casa{
+/* Botões IR PARA A CIDADE ou MINHA CASA e VOLTAR à última caçada (game.js → irParaCidade, minhaCasa, voltaCacar): no canto de cima, embaixo do
+   nome do lugar, com as teclas do kit; o primeiro escuro e com contagem enquanto o herói foi atacado há menos de 20 s. No celular deitado ficam
+   lado a lado entre o painel e os botões Alvo e PvP; em tela baixa, à esquerda deles. */
+html body #rp-idas{position:absolute;z-index:7;top:46px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+html body #rp-idas button{
  --moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;
- position:absolute;z-index:7;top:46px;right:14px;box-sizing:border-box;min-width:138px;min-height:36px;padding:4px 10px 6px;white-space:nowrap;cursor:pointer;
+ position:static;pointer-events:auto;box-sizing:border-box;min-width:138px;max-width:min(300px,76vw);min-height:36px;margin:0;padding:4px 10px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
  font:400 19px/1 var(--of-tipo);letter-spacing:.35px;border:2px solid transparent;border-radius:0;border-image:var(--moldura) 7 fill/14px stretch;
  background:none;color:var(--letra);
  text-shadow:0 2px var(--let-sombra),1px 0 var(--let-sombra),-1px 0 var(--let-sombra);image-rendering:pixelated
 }
-html body #rp-casa.espera{cursor:default}
-html body #rp-casa[hidden]{display:none}
-html body #rp-casa:not(.espera):hover{filter:brightness(1.08)}
-html body.rp-touch #rp-casa{top:calc(var(--rp-coins-fim,150px) + 8px);right:8px;font-size:17px;min-width:118px}
-@media(orientation:landscape){html body.rp-touch #rp-casa{top:138px}}
-@media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-casa{right:114px}}
+html body #rp-idas button.espera{cursor:default}
+html body #rp-idas button[hidden]{display:none}
+html body #rp-idas button:not(.espera):hover{filter:brightness(1.08)}
+html body.rp-touch #rp-idas{top:calc(var(--rp-coins-fim,150px) + 8px);right:8px}
+html body.rp-touch #rp-idas button{font-size:17px;min-width:118px}
+@media(orientation:landscape){html body.rp-touch #rp-idas{top:138px;flex-direction:row-reverse}}
+@media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-idas{right:114px}}
 /* Ofícios da casa (oficios.js): janela da forja, das jóias e da Encantadora; brilho na tela depois de uma melhoria. */
 html body #kt-encanto.of-janela{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
 html body #kt-encanto.of-janela .of-lista{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}

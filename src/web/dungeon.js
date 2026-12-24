@@ -50,7 +50,7 @@ const RPDungeon=window.RPDungeon=(()=>{
  async function sair(){
   if(casaFaltaDg())return
   const r=await pede('sair');if(!r)return
-  corrida=null;saindo=worldTime+3;vai(r.x,r.y,Frontier.huntAt({gy:Math.floor(r.y/T)})?.name||'Casa')
+  corrida=null;saindo=worldTime+3;vai(r.x,r.y,Frontier.huntAt({gy:Math.floor(r.y/T)})?.name||'Praça Central')
  }
  const casaFaltaDg=()=>{const s=p?.batalhaEm==null?0:Math.max(0,Math.ceil(p.batalhaEm+20-worldTime));if(s)notify('Em batalha: fique longe dos monstros por '+s+' s para sair');return s}
  async function bau(){
@@ -68,7 +68,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   const z=Frontier.huntAt(p),dg=r.dg
   if(zona(z?.id)){
    entrada=null
-   if(dg?.fora){if(!saindo||worldTime>saindo){saindo=worldTime+5;notify('A dungeon acabou.');corrida=null;pede('sair').then(q=>q&&vai(q.x,q.y,'Casa'))}return}
+   if(dg?.fora){if(!saindo||worldTime>saindo){saindo=worldTime+5;notify('A dungeon acabou.');corrida=null;pede('sair').then(q=>q&&vai(q.x,q.y,'Praça Central'))}return}
    if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa)}else Object.assign(corrida,dg)}
    return
   }

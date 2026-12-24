@@ -6,10 +6,11 @@
 // Lance: [número, instante, tipo, ...]. O servidor confere e repassa (servidor/luta-junta.sql). Em party ele vai também pelo canal ao vivo
 // (ao-vivo.js), que chega antes: o golpe já aparece, e o dano espera o servidor confirmar que veio de quem controla o monstro (fere).
 //   h: tecla, monstro mirado, de onde saiu (x, y), lugar mirado (x, y), direção (dx, dy)
-//   m: monstro, geração, forma (0 golpe, 1 habilidade), sequência ou índice da habilidade, casa de origem, casa mirada, ms até sair, ms de voo, marcas, quem levou a mira
+//   m: monstro, geração, forma (0 golpe, 1 habilidade), sequência ou índice da habilidade, casa de origem, casa mirada, ms até sair, ms de voo, marcas, quem levou a mira,
+//      e, no golpe de chefe que mira mais de um, as outras casas miradas ("x,y;x,y")
 //   s: monstro, geração, estado (t atordoa, l prende, p provoca, s sangra), ms
 //   d: passos dos meus monstros de teste (menu Dev), que o servidor não conhece: número, casa, até cinco por lance. Só para a party.
-// Número do monstro: o da vaga na caçada; -1 na sala de chefe; monstro de teste, 500000 + o dele (ou 700000 + o dele, na cópia do aliado).
+// Número do monstro: o da vaga na caçada; -1 na sala de chefe; harpia que nasceu na sala, -10 menos o número dela (chefes-mecanicas.js); monstro de teste, 500000 + o dele (ou 700000 + o dele, na cópia do aliado).
 const RPLuta=window.RPLuta=(()=>{
 'use strict';
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),ms=s=>Math.round(s*1000),M=()=>window.RPWorld,vivo=()=>!!M()?.live?.();
@@ -85,13 +86,13 @@ function pacote(){
  return {ouvi,vp:p?p.dead?0:Math.max(1,Math.ceil(100*p.hp/p.maxhp)):100,...(l.length?{lances:l.map(([n,a,...r])=>[n,Math.round(t-a),...r])}:{})}
 }
 function entregue(){if(enviado)saida=saida.filter(e=>e[0]>enviado);enviado=0}
-const numero=m=>m.cfg?.room?-1:m.cfg?.dev?m.devDono?700000-m.devU:500000-m.index:m.cfg?.echo||!Number.isInteger(m.index)||m.index<0||m.index>=500000?null:m.index;
-const acha=(v,i)=>i===-1?Salas.boss():i>=500000?M().monstroDe(v,i):M().monstro(i);
+const numero=m=>m.cfg?.peca?m.cfg.peca==='harpia'?-10-m.num:null:m.cfg?.room?-1:m.cfg?.dev?m.devDono?700000-m.devU:500000-m.index:m.cfg?.echo||!Number.isInteger(m.index)||m.index<0||m.index>=500000?null:m.index;
+const acha=(v,i)=>i===-1?Salas.boss():i<=-10?RPMecanicas.bicho(-10-i):i>=500000?M().monstroDe(v,i):M().monstro(i);
 const velho=(m,i,ger)=>i>=0&&i<500000&&ger!==(m.wGeneration||0);
 // Golpe ou habilidade que um monstro meu acabou de começar.
-function anuncia(m,forma,seq,o,at,vento,voo,marcas,quem){
+function anuncia(m,forma,seq,o,at,vento,voo,marcas,quem,outros){
  if(!junto()||m.cfg.dev&&!pares().some(daqui))return;const i=numero(m);if(i==null)return;const b=base();
- manda('m',i,m.wGeneration||0,forma,seq,o.gx,o.gy-b,at.gx,at.gy-b,ms(vento),ms(voo),marcas,quem?.par?quem.par.id:M().eu())
+ manda('m',i,m.wGeneration||0,forma,seq,o.gx,o.gy-b,at.gx,at.gy-b,ms(vento),ms(voo),marcas,quem?.par?quem.par.id:M().eu(),...(outros?.length?[outros.map(q=>q.gx+','+(q.gy-b)).join(';')]:[]))
 }
 // Ataque ou habilidade do meu herói. Quem conjura deixa em p.mira o lugar exato (arts.js, game.js e viking-fx.js).
 function heroi(k,monstro){
@@ -148,8 +149,8 @@ const cura=(v,[k])=>{if(['e','r','f'].includes(k))window.RPClerig?.receive({...v
 // A fenda do Mago de outro jogador puxa os monstros que esta tela controla. adiados: golpes de cópia esperando a vez.
 let fendas=[],adiados=[];
 function repete(v,idade,d,prova){
- const [i,ger,forma,seq,ox,oy,tx,ty,vento,voo,marcas,quem]=d;
- const m=acha(v,i);if(!m||m.dead||!M().mirror(m)||velho(m,i,ger))return;
+ const [i,ger,forma,seq,ox,oy,tx,ty,vento,voo,marcas,quem,mais]=d;
+ const m=acha(v,i);if(!m||m.dead||m.cfg.room&&RPMecanicas.ocupado(m)||!M().mirror(m)||velho(m,i,ger))return;
  const total=(vento+voo)/1000;if(!(total>=.05&&total<=4)||idade>total+1.3||![ox,oy,tx,ty].every(Number.isInteger))return;
  // Uma cópia não bate mais rápido do que o monstro de verdade bate. Dois avisos que chegaram juntos (a internet travou) saem um depois do outro.
  if(worldTime<(m.repeteEm||0)){
@@ -166,7 +167,8 @@ function repete(v,idade,d,prova){
  // O golpe acaba junto nas duas telas. Só quando o aviso demorou demais ele acaba um pouco depois aqui, para dar para ver e desviar.
  const dur=Math.max(total-idade,total*.68),corta=total-dur,a=quem===M().eu()?p:M().par(quem)?.corpo;
  m.golpeVisto=worldTime;m.aggro=true;
- if(forma===1&&Frontier.repeteMagia(m,seq,o,at,dur,corta,marcas&1))m.wind.prova=prova;
+ const outros=typeof mais==='string'?mais.split(';').map(q=>q.split(',').map(Number)).filter(q=>q.every(Number.isInteger)).slice(0,4).map(([x,y])=>center(x,y+b)):[];
+ if(forma===1&&Frontier.repeteMagia(m,seq,o,at,dur,corta,marcas&1,outros))m.wind.prova=prova;
  else if(forma!==1)RPCombat.repeteGolpe(m,{prova,seq,o,at,vento:vento/1000,voo:voo/1000,corta,big:!!(marcas&1),laser:!!(marcas&2),quem:a||p,longe:!a})
 }
 function recebeEstado(v,idade,[i,ger,k,dur]){
@@ -184,6 +186,7 @@ function recebeEstado(v,idade,[i,ger,k,dur]){
 // ───── A cópia de um monstro que outra tela controla ─────
 // Anda pelas mesmas casas, na velocidade dele. Se ficou para trás, apressa; se está longe demais, aparece no lugar.
 function segue(m,x,y){
+ if(m.viajaAte>worldTime||m.cfg.room&&RPMecanicas.ocupado(m))return;// no meio de uma corrida do golpe, ou da mecânica, o lugar já é o mesmo em toda tela
  const c=cell(x,y),f=m.fila||=[],fim=f.length?f[f.length-1]:m;
  if(fim.gx===c.gx&&fim.gy===c.gy)return;
  if(Math.hypot(m.x-x,m.y-y)>190){place(m,c.gx,c.gy);f.length=0;return}
@@ -205,10 +208,11 @@ function vira(m){
 function copia(m){
  if(m.dead)return;
  if(!m.step&&m.fila?.length)anda(m);
+ if(m.cfg.room&&RPMecanicas.segura(m))return;
  if(m.stun>worldTime){m.bite=m.wind=null;return}
  if(m.aggro)RPBestiary.awaken(m);
  if(m.bite&&worldTime>=m.bite.end)RPCombat.resolve(m);
- if(m.wind&&worldTime>=m.wind.end)Frontier.resolve(m)
+ if(m.wind)worldTime>=m.wind.end?Frontier.resolve(m):Frontier.anda(m)
 }
 // Passos dos monstros de teste.
 let testeEm=0;
@@ -230,5 +234,5 @@ const up=update;update=function(dt){
 };
 function zera(){saida=[];fendas=[];adiados=[];enviado=0;ouvi=0;quadro=-1}
 window.addEventListener('rp-hunt-travel',zera);
-return {vizinhos,junto,alvo,alvoMagia,anuncia,heroi,estado,pacote,entregue,recebe,canal,fere,novo,segue,vira,copia,zera,quente,ligado,fila:()=>saida.length}
+return {vizinhos,junto,alvo,alvos:todos,alvoMagia,anuncia,heroi,estado,pacote,entregue,recebe,canal,fere,novo,segue,vira,copia,zera,quente,ligado,fila:()=>saida.length}
 })();

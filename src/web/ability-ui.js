@@ -6,7 +6,7 @@ const names={glad:'Espada',cent:'Espada e escudo',arch:'Disparo',viking:'Machado
 function entry(c,k){
  if(k==='space'&&c.id==='dwarf')return {name:'Machado duplo',text:'O fio largo acerta o alvo e os inimigos nas duas casas adjacentes à frente.',bonus:'100% no alvo · 60% nas laterais · 1 SQM',cd:0,cost:0};
  if(k==='space')return {name:names[c.id]||'Ataque básico',text:'Ataque básico. Selecione um alvo para persegui-lo e atacar automaticamente.',bonus:'Alcance de '+rangeSQM(c)+' SQM · '+(1/c.rate).toFixed(2).replace('.',',')+' ataques/s',cost:0,cd:0};
- if(k==='h')return {name:'Poção de vida',text:'Bebe uma poção de vida. Compre com o Alquimista, em casa.',bonus:'Recupera até 65 de vida.',cost:0,cd:0};
+ if(k==='h')return {name:'Poção de vida',text:'Bebe uma poção de vida. Compre com o Alquimista, na cidade.',bonus:'Recupera até 65 de vida.',cost:0,cd:0};
  return book[c.id]?.[k]
 }
 function keycap(k){return k==='space'?'ATK':k.toUpperCase()}

@@ -50,7 +50,7 @@ const walkable=(gx,gy)=>tileAt(gx,gy)==='floor';
 const terrainStep=(gx,gy,dx,dy)=>walkable(gx+dx,gy+dy);
 const START=WORLD.start;
 let currentZone='',mapOpen=false;
-function zoneName(){return 'Casa'}
+function zoneName(){return 'Praça Central'}
 function inView(x,y,w,h){return x+w>=camera.drawX&&x<=camera.drawX+viewport.width&&y+h>=camera.drawY&&y<=camera.drawY+viewport.height}
 async function loadWorld(){await Promise.all([placaPronta,OL.ready]);Frontier.paint()}
 const classes=[
@@ -114,7 +114,7 @@ function sprite(c,o,now){if(o.samFreeze&&worldTime<o.samFreeze.until)now=o.samFr
 function action(o,state,dur){if(state==="death"){o.fullMotion=o.fullAttack=null;o.fullBless=0}o.action=state;o.actionStart=worldTime;o.actionEnd=worldTime+dur;o.actionDur=dur}
 function log(txt,cls=''){let el=document.createElement('div');el.className=cls;el.textContent=txt;$('log').prepend(el);while($('log').children.length>25)$('log').lastChild.remove()}
 function notify(t){$('notice').textContent=t;$('notice').classList.add('show');noticeT=worldTime+2.1}
-function selectClass(i,announce=true){portalLock=0;clearSam();selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou em casa como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
+function selectClass(i,announce=true){portalLock=0;clearSam();selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou na cidade como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
 
 // Bichos iniciais (arte em arte/bichos, só ataque básico). bar = altura do nome sobre o sprite.
 const MOB_TYPES={w_rat:{name:'Ratazana',level:2,hp:70,xp:40,gold:7,dmg:9,speed:80,range:1,bar:30},w_rat_gigante:{name:'Ratazana Gigante',level:7,hp:150,xp:99,gold:18,dmg:21,speed:84,range:1,bar:36},
@@ -166,6 +166,8 @@ function rpClaim(m,r){
 let golpeForca=0;
 function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p){p.immune=0;p.batalhaEm=worldTime}n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
 function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.batalhaEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));if(window.RPPets&&!(val=RPPets.recebe(val,m)))return;p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0&&window.RPPets?.salva(m))return;if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
+// Dano que é parte da vida do herói (mecânica de chefe): sem defesa nem resistência no meio, que rpg-system.js acrescenta depois.
+const danoDireto=damagePlayer;
 // XP para passar do nível atual ao próximo: a curva do Tibia (50·n² − 150·n + 200). Igual a proximo_nivel no servidor.
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
@@ -275,7 +277,7 @@ function escolhePocao(tipo,pref){const l=POCOES[tipo].filter(id=>temPocao(id)&&p
 function potion(id){
  if(typeof id!=='string')id=null;if(!p||p.dead)return;if(p.hp>=p.maxhp)return;
  id||=escolhePocao('vida',window.RPFarm?.pocao('vida'));
- if(!id){log('Sem poção de vida. Compre com o Alquimista, em casa.','bad');return}
+ if(!id){log('Sem poção de vida. Compre com o Alquimista, na cidade.','bad');return}
  if(id!=='pocoes')return bolsaPocao(id);
  if(p.pots<=0||worldTime<(p.pocaoAte?.vida||0))return;
  p.pocaoAte??={};p.pocaoAte.vida=worldTime+1;
@@ -297,7 +299,7 @@ function bolsaPocao(id){
 function manaPotion(id){
  if(typeof id!=='string')id=null;if(!p||p.dead)return;if(p.mp>=p.maxmp)return;
  id||=escolhePocao('mana',window.RPFarm?.pocao('mana'));
- if(!id){log('Sem poção de mana. Compre com o Alquimista, em casa.','bad');return}
+ if(!id){log('Sem poção de mana. Compre com o Alquimista, na cidade.','bad');return}
  bolsaPocao(id)
 }
 function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,'Cura até 65 de vida']];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
@@ -354,11 +356,11 @@ function lugarNome(o){
  }
  return nomes.lugar.get(o)??0
 }
-function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
- samDrawGhosts(ctx);RPPets.desenha(ctx);const zc=Frontier.huntAt(p);let sorted=[...(Frontier.town(p)?[rondaSacerdote()]:[]),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)&&mesmoTrecho(m,p)),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
+function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;RPMecanicas.chao(ctx);samGroundFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
+ samDrawGhosts(ctx);RPPets.desenha(ctx);const zc=Frontier.huntAt(p);let sorted=[...(Frontier.town(p)?[...(mesmoTrecho(sacerdote,p)?[rondaSacerdote()]:[]),...LateralGente.lista(p)]:[]),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)&&mesmoTrecho(m,p)),...(window.RPWorld?.peerActors?.()||[]),...RPMecanicas.objetos(),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===sacerdote){drawSacerdote();continue}if(o.kind==='gente'){LateralGente.desenha(ctx,o,worldTime);continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.pinta){o.pinta(ctx);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
   o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);
   ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?barraHeroi('mage',costumes.mage)+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):barraHeroi(o.id))));if(o===RPInterface.chefe())continue;RPInterface.barra(ctx,x,y,barW,o.hp/o.maxhp,enemy?o.cfg?.boss||o.cfg?.echo?'chefe':o.cfg?.elite?'elite':'monstro':window.RPWorld?.party?.()?'party':'eu');if(enemy){const sobe=lugarNome(o);if(sobe>=0){ctx.font='12px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe)}}else{ctx.font='13px Jersey,monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.cru=!!p.nick;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.cru=false;const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
- Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
+ Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);RPMecanicas.guia(ctx);for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
 if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='arch'&&window.RPArte){RPArte.arch.pinta(ctx);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);RPPets.pintaPenas(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='16px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.stroke||'#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 // O próximo quadro é agendado antes: um erro isolado não congela o jogo.
 // Em monitores de 120/144 Hz, o teto evita simular e desenhar mais do que o necessário.
@@ -462,9 +464,9 @@ const placaTijolo=new Image();placaTijolo.src=RUINS.tijolo;const placaPronta=pla
 // Sacerdote da casa (pacote Craftpix "Priest"): anda pelo salão, parando em dois pontos. A posição vem do relógio
 // (todos os jogadores o veem perto do mesmo lugar); enquanto conversa, ele para e o relógio dele espera.
 // Um clique nele abre a bênção (`abencoar` no servidor): paga em ouro, a próxima morte não tira XP.
-const sacerdote={id:'w_sacerdote',x:1040,y:780,flip:false,moving:false,phase:0,passive:true,kind:'sacerdote'};
-// A ronda passa entre os moradores e o tapete: linhas 23 e 25.
-const SACERDOTE={rota:[[816,752],[1232,752],[1232,816],[1104,816],[1104,752],[944,752],[944,816],[816,816]],passo:24,pausa:{0:4,4:4},atraso:0,falando:0};
+const sacerdote={id:'w_sacerdote',x:176,y:780,flip:false,moving:false,phase:0,passive:true,kind:'sacerdote'};
+// A ronda é na frente da igreja, na ponta esquerda da praça: linhas 23 e 25.
+const SACERDOTE={rota:[[80,752],[400,752],[400,816],[304,816],[304,752],[176,752],[176,816],[80,816]],passo:24,pausa:{0:4,4:4},atraso:0,falando:0};
 function rondaSacerdote(){
  const r=SACERDOTE.rota,agora=Date.now()/1000;
  if(SACERDOTE.falando>agora){sacerdote.moving=false;sacerdote.action='talk';sacerdote.actionStart=worldTime;sacerdote.actionEnd=worldTime+1;return sacerdote}
@@ -491,8 +493,8 @@ function drawSacerdote(){
  ctx.save();ctx.textAlign='center';ctx.font='14px Jersey,monospace';ctx.strokeStyle='#1b1a17';ctx.lineWidth=3;
  ctx.strokeText('Sacerdote',sacerdote.x,sacerdote.y-54);ctx.fillStyle='#fff3c4';ctx.fillText('Sacerdote',sacerdote.x,sacerdote.y-54);ctx.restore();
 }
-// Clique no Sacerdote (só em casa): fala com ele e abre a bênção.
-function noSacerdote(o){return Frontier.town(p)&&Math.abs(o.x-sacerdote.x)<=18&&o.y>=sacerdote.y-50&&o.y<=sacerdote.y+6}
+// Clique no Sacerdote (só na praça): fala com ele e abre a bênção.
+function noSacerdote(o){return Frontier.town(p)&&mesmoTrecho(sacerdote,p)&&Math.abs(o.x-sacerdote.x)<=18&&o.y>=sacerdote.y-50&&o.y<=sacerdote.y+6}
 function abrirBencao(){
  const agora=Date.now()/1000;if(!(SACERDOTE.falando>agora)){SACERDOTE.falando=agora+3600;SACERDOTE.inicio=agora}
  sacerdote.flip=p.x<sacerdote.x;
@@ -537,6 +539,7 @@ function abrirBencao(){
 // @include lateral-arte-caldeira.js
 // @include lateral-arte-fenda.js
 // @include lateral-arte-gvg.js
+// @include lateral-arte-cidade.js
 // @include lateral-arte-dg-bosque.js
 // @include lateral-arte-dg-cursed.js
 // @include lateral-arte-dg-altheon.js
@@ -546,6 +549,8 @@ function abrirBencao(){
 // @include lateral-vida.js
 // @include lateral-cenas.js
 // @include lateral.js
+// @include sprites-gente.js
+// @include lateral-gente.js
 // @include dungeon.js
 const Frontier=(()=>{
 const units={"w_drake":{"w":158,"foot":116,"ax":83,"height":66,"width":54,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_centaur":{"w":148,"foot":83,"ax":80,"height":59,"width":71,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_cyclops":{"w":245,"foot":115,"ax":119,"height":70,"width":68,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_demon":{"w":162,"foot":146,"ax":71,"height":85,"width":102,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_dragon":{"w":144,"foot":82,"ax":89,"height":65,"width":92,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_eye":{"w":150,"foot":117,"ax":75,"height":76,"width":66,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_gargoyle":{"w":144,"foot":94,"ax":75,"height":74,"width":78,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_goblin":{"w":116,"foot":71,"ax":62,"height":43,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_gryphon":{"w":112,"foot":86,"ax":50,"height":61,"width":59,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_harpy":{"w":96,"foot":78,"ax":46,"height":48,"width":40,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_rider":{"w":150,"foot":137,"ax":72,"height":102,"width":74,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_imp":{"w":128,"foot":45,"ax":66,"height":34,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_orc":{"w":150,"foot":68,"ax":82,"height":50,"width":36,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_medusa":{"w":150,"foot":109,"ax":82,"height":55,"width":60,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_mimic":{"w":96,"foot":81,"ax":54,"height":50,"width":56,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_minotaur":{"w":128,"foot":116,"ax":58,"height":78,"width":73,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_skull":{"w":160,"foot":72,"ax":80,"height":43,"width":51,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_satyr":{"w":96,"foot":81,"ax":52,"height":55,"width":50,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_watcher":{"w":128,"foot":112,"ax":59,"height":72,"width":66,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_skeleton":{"w":89,"foot":77,"ax":46,"height":65,"width":44,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_wolf":{"w":158,"foot":113,"ax":78,"height":67,"width":75,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_witch":{"w":125,"foot":117,"ax":66,"height":67,"width":39,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_alchemist":{"w":96,"foot":80,"ax":48,"height":66,"width":75,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_blacksmith":{"w":96,"foot":79,"ax":42,"height":54,"width":67,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true},"w_enchanter":{"w":128,"foot":80,"ax":64,"height":70,"width":121,"anims":{"idle":{"w":1,"h":1,"n":1,"src":"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="}},"fullPending":true}};
@@ -557,12 +562,12 @@ const FRONTIERS = [
  ['Bosque da Lua','Feras','#9ed795','A trilha corta duas clareiras. Saia da frente do grifo quando ele abrir as asas.',[
  ['wolf','Lobisomem',8,1,43,'slash','Garra lunar/arc','Bote selvagem/line'],
  ['harpy','Harpia',16,3,36,'pierce','Pluma cortante/bolt','Rajada de vento/fan'],
- ['gryphon','Grifo Real',50,2,57,'pierce','Rasante/line','Vendaval/ring','Chuva de penas/rain']]],
+ ['gryphon','Grifo Real',50,2,57,'pierce','Rasante/rasante','Vendaval/vendaval','Chuva de penas/penas']]],
  ['Cemitério das Velas','Mortos-vivos','#a5cfda','Siga a alameda entre as lápides. Procure o cavaleiro junto ao mausoléu e desvie da carga.',[
  ['skeleton','Guerreiro Esqueleto',36,1,39,'slash','Corte de ossos/arc','Estocada fúnebre/line'],
  ['skull','Caveira Venenosa',44,3,33,'poison','Cuspe ácido/bolt','Névoa pútrida/pool'],
  ['watcher','Olho Sepulcral',52,4,41,'dark','Raio das almas/bolt','Sepultura/pool'],
- ['rider','Cavaleiro sem Cabeça',55,2,62,'dark','Ceifa espectral/arc','Cavalgada/line','Procissão das almas/rain']]],
+ ['rider','Cavaleiro sem Cabeça',55,2,62,'dark','Ceifa espectral/ceifa','Cavalgada/cavalgada','Cabeça errante/cabeca']]],
  ['Galeria dos Vigias','Sentinelas arcanas','#91cccf','O caminho de pedra leva aos pedestais. Cuidado com os baús e o punho do Golem. Avance entre os disparos do olho.',[
  ['mimic','Mímico',23,1,32,'pierce','Mordida/arc','Língua de aço/line'],
  ['eye','Olho Voador',26,4,36,'dark','Pupila negra/bolt','Olhar fixo/line'],
@@ -570,20 +575,20 @@ const FRONTIERS = [
  ['Vale dos Cascos','Míticos','#e8d394','Atravesse o pórtico de pedra. Use as ruínas como abrigo contra os arqueiros.',[
  ['satyr','Sátiro Arqueiro',24,5,40,'pierce','Flecha de teixo/bolt','Salva/fan'],
  ['centaur','Centauro',86,2,46,'pierce','Lança solar/line','Galope/slam'],
- ['minotaur','Minotauro',60,2,55,'blunt','Chifrada/line','Machado amplo/arc','Terra partida/ring']]],
+ ['minotaur','Minotauro',60,2,55,'blunt','Corrente do labirinto/corrente','Terra partida/terra','Machado amplo/machado']]],
  ['Templo das Serpentes','Titãs e górgonas','#b6d775','As colunas dividem o pátio dos ciclopes. As três Górgonas guardam a passagem para a Medusa.',[
  ['cyclops','Ciclope',124,2,54,'blunt','Esmagar/slam','Pedregulhos/rain'],
- ['medusa','Medusa',65,4,53,'poison','Olhar de pedra/fan','Poço de víboras/pool','Chicote da serpente/ring']]],
+ ['medusa','Medusa',65,4,53,'poison','Chicote da serpente/chicote','Poço de víboras/viboras','Olhar de pedra/olhar']]],
  ['Ninho de Cinzas','Dracônicos','#f2a264','Os filhotes guardam a subida. Aproxime-se pelos flancos para evitar o sopro do dragão.',[
  ['drake','Dragão Filhote',132,3,37,'fire','Brasa/bolt','Sopro curto/fan'],
- ['dragon','Dragão Ancião',70,3,63,'fire','Sopro de fogo/fan','Cauda de ferro/ring','Chuva de brasas/rain']]],
+ ['dragon','Dragão Ancião',70,3,63,'fire','Sopro de fogo/sopro','Cauda de ferro/cauda','Chuva de brasas/brasas','Voo de fogo/voo']]],
  ['Fenda do Enxofre','Infernais','#ff8061','Dois Cérberos vigiam os pilares de basalto. Encontre uma brecha entre as marcas do demônio.',[
  ['imp','Diabrete',145,3,32,'fire','Faísca/bolt','Fogo rasteiro/line'],
- ['demon','Senhor do Abismo',75,3,66,'dark','Fenda sombria/line','Coroa infernal/ring','Apocalipse/rain']]]
+ ['demon','Senhor do Abismo',75,3,66,'dark','Fenda sombria/fenda','Buraco do abismo/buraco','Coroa infernal/coroa','Apocalipse/apocalipse']]]
 ].map(([name,family,color,hint,rows],i)=>({
  id:i,name,family,color,hint, cx:17+30*Math.floor(i/2),sign:i%2?1:-1,
  list:rows.map(([key,name,level,range,height,kind,...powers])=>({
- id:'w_'+key,key,name,level,range,height,kind,boss:powers.length===3,
+ id:'w_'+key,key,name,level,range,height,kind,boss:powers.length>=3,
  skills:powers.map(str=>{const [name,type]=str.split('/');return {name,type}})
  }))
 }));
@@ -670,11 +675,11 @@ function juntoDoHeroi(e,antes,h,snap){
 }
 regionOf=o=>town(o)?'village':'front-'+locate(o)?.id;
 // Os trechos (e os andares da dungeon) dividem a mesma área, mas não há caminho a pé entre eles.
-mesmoTrecho=(a,b)=>{const z=locate(b);return !Lateral.de(z)||Lateral.faixa(z,a)===Lateral.faixa(z,b)};
-zoneName=()=>{const z=huntAt(p);if(!z?.id)return 'Casa · Zona segura';const t=Lateral.nome(z,p);return t===z.name?t:t+' · '+z.name};
+mesmoTrecho=(a,b)=>{const z=huntAt(b);return !Lateral.de(z)||Lateral.faixa(z,a)===Lateral.faixa(z,b)};
+zoneName=()=>{const z=huntAt(p);if(!z?.id)return Lateral.nome(z||special[0],p)+' · Zona segura';const t=Lateral.nome(z,p);return t===z.name?t:t+' · '+z.name};
 updateCamera=function(dt=0,snap=false){
  const z=huntAt(p);if(!z)return;
- if(!Lateral.de(z)){if(ready&&!p.dead)travel(START,'Casa');return} // andar vago (mapa que saiu do jogo): volta para casa
+ if(!Lateral.de(z)){if(ready&&!p.dead)travel(START,'Praça Central');return} // andar vago (mapa que saiu do jogo): volta para a cidade
  activateHunt(p);huntCamera(z,dt,snap)
 };
 const baseCan=canStep;
@@ -691,10 +696,10 @@ canStep=function(o,x,y,dx,dy){
 function atlasState(z){
  const title=document.querySelector('.world-head h2'),legend=document.querySelectorAll('.world-legend');
  title.textContent=z.name===z.floor?z.name:z.name+' · '+z.floor;
- const q=Lateral.quadro(z),e=z.id?.5:1,mini=document.createElement('canvas');mini.width=q.w*e;mini.height=q.h*e;$('mapOverlay').style.setProperty('--mapa',q.w/q.h);
+ const q=Lateral.quadro(z,p),e=q.w>1000?.5:1,mini=document.createElement('canvas');mini.width=q.w*e;mini.height=q.h*e;$('mapOverlay').style.setProperty('--mapa',q.w/q.h);
  const c=mini.getContext('2d'),em=o=>{const [a,b]=Lateral.noQuadro(z,o);return [a*q.w,b*q.h]};c.scale(e,e);
  // Falta arte de algum trecho: pinta o que há e tenta de novo, com o mapa aberto.
- if(!Lateral.mini(c,z))setTimeout(()=>{if(mapOpen&&huntAt(p)===z)atlasState(z)},400);
+ if(!Lateral.mini(c,z,p))setTimeout(()=>{if(mapOpen&&huntAt(p)===z)atlasState(z)},400);
  if(z.gvg){c.save();c.translate(...em({x:0,y:z.base*32}));RPGvg.draw(c,z,true);c.restore()}
  const dg=window.RPDungeon?.marca(z);if(dg){const [x,y]=em(dg); // letreiro no céu do trecho e um ponto roxo na porta
   c.fillStyle='#c77dff';c.strokeStyle='#1c0f26';c.lineWidth=6;c.beginPath();c.arc(x,y-18,17,0,2*Math.PI);c.fill();c.stroke();tag(c,clamp(x,330,1718),y-80,dg.nome,'#e2b8ff',46)}
@@ -706,7 +711,7 @@ function atlasState(z){
  if(legend[1])legend[1].textContent=!z.id?'Fale com o mestre da Casa de Caça para viajar.':z.gvg?'':z.room?'Dourado: chefe da sala':'Vermelho: monstros · Dourado: Ecos'
 }
 function mapClick(e,z){
- const b=$('atlasImage').getBoundingClientRect(),[x,y]=Lateral.doQuadro(z,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height);
+ const b=$('atlasImage').getBoundingClientRect(),[x,y]=Lateral.doQuadro(z,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,p);
  toggleMap(false);
  if(!z.id&&interact(center(x,y)))return;
  if(!walkable(x,y)){notify('Ponto bloqueado');return}
@@ -807,7 +812,7 @@ for(const [k,name,x,y,h] of villagers){
  const id='w_'+k,u=units[id];u.scale=h/u.height;u.four=false;RAW[id]=u;
  MOB_TYPES[id]={front:true,passive:true,name,hp:1,range:0,xp:0,gold:0,dmg:0,speed:0,zone:-1,bar:h+6};
 }
-// O lugar de cada morador na casa vem de lateral.js (Lateral.moradores).
+// O lugar de cada morador na cidade vem de lateral.js (Lateral.moradores).
 const hosts=[
  {id:'w_blacksmith',name:'Ferreiro',bar:47},
  {id:'w_alchemist',name:'Alquimista',bar:54},
@@ -824,7 +829,7 @@ let lastDoor=null;
 function travel(point,name){
  if(!ready||p.dead)return;
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
- if(!Lateral.de(huntAt(center(...point)))){point=START;name='Casa'} // andar vago: vai para casa
+ if(!Lateral.de(huntAt(center(...point)))){point=START;name='Praça Central'} // andar vago: vai para a cidade
  const destination=huntAt(center(...point));
  if(!destination||!destination.solid.includes('0')){notify('Sem piso livre no destino');return}
  clearEvents();window.RPCombat?.reset();window.RPClassFX?.clear();activateHunt(center(...point));
@@ -972,7 +977,7 @@ function trade(id,status=''){
  const market={w_alchemist:['Poções','Alquimista'],w_enchanter:['Encantamento','Encantadora'],w_blacksmith:['Vender itens','Ferreiro']};
  // Vendeu ou trancou: a lista volta na mesma altura, para seguir vendendo dali.
  const topo=!shop.hidden&&lojaAberta===id?$('vt-rows').scrollTop:0;lojaAberta=id;requestAnimationFrame(()=>{if(topo&&lojaAberta===id&&!shop.hidden)$('vt-rows').scrollTop=topo});
- openWindow(market[id][0],market[id][1]+' · Casa',id);
+ openWindow(market[id][0],market[id][1]+' · Cidade',id);
  let busy=false;
  const refresh=msg=>{trade(id,msg);updateUI();window.rpSaveTown?.()};
  const price=i=>i.level===1?24:85;
@@ -1065,7 +1070,7 @@ function trade(id,status=''){
 }
 function approach(o){
  if(window.RPDungeon?.alvo(o))return {dungeon:true};
- if(town(p))return Lateral.alvo(o,huntAt(p),hosts)
+ if(town(p)&&mesmoTrecho(o,p))return Lateral.alvo(o,huntAt(p),hosts)
 }
 function interactive(o){return !!approach(o)}
 function interact(o){
@@ -1073,6 +1078,7 @@ function interact(o){
  if(h.dungeon)RPDungeon.clique();
  else if(h.id==='w_hunt')showGuide();
  else if(h.id==='w_depot')window.RPDepot?.abrir();
+ else if(h.id==='minha_casa')minhaCasa();
  else trade(h.id);
  return true
 }
@@ -1122,86 +1128,14 @@ sprite=function(c,m,t){
 };
 // Cor do nome da habilidade, por elemento.
 const palette={poison:'#afe961',dark:'#d69dfe',fire:'#ff9941',blunt:'#ffcc78',pierce:'#87dff3',slash:'#ffd991'};
-const patterns={contact:['Corpo a corpo',.63,1.12],
- arc:['Corte frontal',.63,1.12],line:['Faixa em linha reta',.85,1.35],
- bolt:['Disparo no alvo marcado',.72,1],pool:['Zona de dano persistente',1.12,.65],
- fan:['Cone à frente',1.04,1.25],slam:['Impacto ao redor',.94,1.38],
- ring:['Anel com o centro livre',1.14,1.55],rain:['Explosão na área marcada',1.29,1.42]
-};
-let hazards=[];
-const clearEvents=()=>{hazards=[];for(const m of monsters)if(m.cfg.front){m.wind=null;m.aggro=false;m.returning=false;m.nextSkill=0}};
-function sight(a,b){
- const dx=b.gx-a.gx,dy=b.gy-a.gy,n=Math.max(Math.abs(dx),Math.abs(dy));
- for(let step=1;step<=n;step++)if(!walkable(a.gx+Math.round(dx*step/n),a.gy+Math.round(dy*step/n)))return false;
- return true
-}
-function area(m,t,type){
- const dx=t.gx-m.gx,dy=t.gy-m.gy,len=Math.max(.001,Math.hypot(dx,dy));
- const tiles=[],r=type==='bolt'||type==='pool'||type==='rain'?10:6;
- for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
-  const q=center(m.gx+x,m.gy+y);
-  if(!walkable(q.gx,q.gy)||zones[q.gy]?.[q.gx]!==m.cfg.zone)continue;
-  const a=(dx*x+dy*y)/len,b=Math.abs((dx*y-dy*x)/len),d=Math.hypot(x,y),s=Math.hypot(x-dx,y-dy);
-  let yes=false;
-  switch(type){
-   case 'bolt':yes=!s;break;
-   case 'arc':yes=d<=2.3&&a>=.1;break;
-   case 'line':yes=a>=.35&&a<=5.6&&b<=.7;break;
-   case 'fan':yes=a>=.3&&d<=5.6&&b<a*.72+.35;break;
-   case 'slam':yes=d<=2.5;break;
-   case 'pool':yes=s<=1.42;break;
-   case 'ring':yes=d>=1.9&&d<=4.2;break;
-   case 'rain':yes=s<=1.01||Math.hypot(x-dx+2,y-dy-2)<=1||Math.hypot(x-dx-2,y-dy+2)<=1;
-  }
-  if(yes&&sight(m,q))tiles.push(q)
- }
- return tiles
-}
-// O corpo do chefe acompanha a habilidade: o dragão baforando no sopro, o minotauro girando o machado no corte.
-const POSE_CHEFE={w_dragon:{fan:'attack2',ring:'attack',rain:'attack2'},w_medusa:{fan:'attack',pool:'attack2',ring:'attack2'},w_minotaur:{line:'attack2',arc:'attack',ring:'attack'},w_gryphon:{line:'attack2',ring:'attack',rain:'attack'}};
-function castAt(m,t,skill){
- const o=center(m.gx,m.gy),at=center(t.gx,t.gy),dur=patterns[skill.type][1];if(!prepara(m,skill,o,at,dur,0))return false;
- m.wind.dito=true;RPLuta.anuncia(m,1,(m.cfg.skills||[]).indexOf(skill),o,at,dur,0,(m.seq-1)%2,t);return true
-}
-// A mesma habilidade, avisada pela tela que controla o chefe: a área, a pose e os efeitos são os mesmos, e ela acaba junto.
-function repeteMagia(m,i,o,at,dur,corta,par){
- const skill=m.cfg.skills?.[i];m.seq=par;if(!skill||!patterns[skill.type]||!prepara(m,skill,o,at,dur,corta))return false;
- m.wind.copia=true;m.rotation=(i+1)%m.cfg.skills.length;return true
-}
-// corta: segundos que já tinham passado quando o aviso chegou de outra tela.
-function prepara(m,skill,o,t,dur,corta){
- const [desc,cheio,factor]=patterns[skill.type],cells=area({gx:o.gx,gy:o.gy,cfg:m.cfg},t,skill.type);
- if(!cells.length)return false;
- face(m,t.x-o.x,t.y-o.y);
- const animation=POSE_CHEFE[m.id]?.[skill.type]||(RAW[m.id].anims.attack2&&(m.seq||0)%2?'attack2':'attack');
- const span=cheio+(cheio>.95?.42:.33);action(m,animation,span);if(corta){m.actionStart-=corta;m.actionEnd-=corta}
- m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy),o:center(o.gx,o.gy)};
- RPArte.mob.aviso(m,m.wind);
- m.nextAtk=worldTime+dur+(m.cfg.boss?.91:1.22);
- // Chefe: mais depressa quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele). Na sala o tempo vem de FORCA (salas.js).
- const furia=+(m.hp<m.maxhp*.5);m.nextSkill=worldTime+dur+(m.cfg.espera?m.cfg.espera[furia]:m.cfg.boss?furia?1.25:1.9:m.cfg.level<8?4.4:3.2);
- m.seq=(m.seq||0)+1;return true
-}
-function hitTiles(m,h,force=1){
- if(!p.dead&&!m.dead&&locate(p)?.id===m.cfg.zone&&h.cells.some(c=>same(c,p))){
-   RPLuta.fere(h,()=>{damagePlayer(m.cfg.dmg*(m.cfg.magiaX||1)*h.factor*force,m);if(h.skill.type==='pool'&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+2})
- }
-}
-function impact(m,h){
- hitTiles(m,h);
- const k=h.skill.type;
- if(k==='pool')hazards.push({m,h,next:worldTime+.72,until:worldTime+2.25});
- // Uma casa a cada tantas, no máximo nove: o desenho cobre a área sem virar parede de efeito (efeitos-feras.js).
- RPArte.mob.estoura(m,h,k==='bolt'?[h.at]:h.cells.filter((_,i)=>i%Math.max(1,Math.ceil(h.cells.length/9))===0))
-}
+// @include chefes-golpes.js
 // Online quem decide a vida do monstro é o servidor: o jogo não enche a vida sozinho quando o monstro volta para casa.
 // (Se enchesse, cada atualização do servidor mostraria de novo o mesmo número de dano em cima do monstro.)
 const curaEmCasa=m=>{if(!window.RPWorld?.live())m.hp=m.maxhp};
-// Habilidade de cópia: a hora do dano é a mesma, e cada jogo fere só o próprio herói (hitTiles).
-function resolve(m){const h=m.wind;m.wind=null;if(h)impact(m,h)}
 function think(m,dt,q=p){
  if(m.passive)return;
  if(m.dead){if(!m.cfg.echo&&!m.cfg.room&&worldTime>=m.respawn)renasce(m);return}
+ if(m.cfg.room&&RPMecanicas.segura(m))return;
  const home=tileDistance(m,m.home),d=tileDistance(m,q),sameZone=locate(q)?.id===m.cfg.zone;
  // Fugindo com pouca vida e o herói perto: não volta para casa nem recupera a vida (encurralado no limite, fica ali).
  const foge=!m.cfg.room&&m.aggro&&m.hp>0&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)&&d<=10;
@@ -1226,12 +1160,11 @@ function think(m,dt,q=p){
  if(m.stun>worldTime){m.wind=m.bite=null;return}
  if(m.cfg.boss){
    if(m.wind){
-     if(worldTime>=m.wind.end){impact(m,m.wind);m.wind=null}
+     if(worldTime>=m.wind.end)resolve(m);else anda(m)
      return
    }
    if(!m.bite&&!m.step&&m.aggro&&d<=8&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,q)){
-     const skill=m.cfg.skills[m.rotation||0]
-     m.rotation=((m.rotation||0)+1)%m.cfg.skills.length
+     const skill=daVez(m)
      if(skill&&castAt(m,RPLuta.alvoMagia(m),skill))return
      m.nextSkill=worldTime+.6
    }
@@ -1288,7 +1221,8 @@ function installCombat(){
  update=function(dt){
    step(dt);if(!p)return;
    hazards=hazards.filter(a=>!a.m.dead&&a.until>worldTime&&locate(p)?.id===a.m.cfg.zone);
-   for(const h of hazards)if(worldTime>=h.next){hitTiles(h.m,h.h,.62);h.next=worldTime+.72}
+   // Chão que continua ferindo. Dois no mesmo lugar não somam.
+   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1),h.m);if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
  }
 }
 
@@ -1313,7 +1247,7 @@ function go(i){
  if(i>0&&!Lateral.de(special[i]))return; // andar vago
  if(huntAt(p)?.room&&i>=0)return;
  hideGuide();if(mapOpen)toggleMap(false);
- if(i<1){travel(START,'Casa');return}
+ if(i<1){travel(START,'Praça Central');return}
  const dest=specialById(i);
  if(dest)travel(dest.point,dest.floor+' · '+dest.name)
 }
@@ -1322,12 +1256,12 @@ function hideGuide(){
  modal.hidden=true;paused=previousPause;keys={};pendingDir=null;lastFocus?.focus?.({preventScroll:true})
 }
 function showGuide(i=ultimaHunt()?.id??huntDoNivel()){
- if(huntAt(p)?.room){notify('Use Sair da sala para voltar para casa.');return}
+ if(huntAt(p)?.room){notify('Use Sair da sala para voltar para a cidade.');return}
  if(!ready||p.dead)return;
  if(!guides.some(g=>g.floors.includes(i)))i=PRIMEIRA_HUNT;
  if(mapOpen)toggleMap(false);
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
- if(!town(p)){irParaCasa();return} // mesma regra do botão: 20 s sem receber ataque
+ if(!town(p)){irParaCidade();return} // mesma regra do botão: 20 s sem receber ataque
  openGuide(i)
 }
 function openGuide(i){
@@ -1410,7 +1344,7 @@ function install(){
   const fmt=n=>Number(n).toLocaleString('pt-BR'),it=id=>Armory.book.get(id),qtd=n=>n>1?n+' × ':'',cada=(v,n)=>n>1?' · '+(v/n).toLocaleString('pt-BR',{maximumFractionDigits:1})+' cada':'';
   const pede=async(op,corpo={})=>{if(!window.RPWorld?.live()){aviso='Entre no mundo online para usar o mercado.';pinta();return}
    try{const a=await RPWorld.doing(op,corpo);if(a.erro)aviso=PROB[a.erro]||Armory.problem(a.erro);else{dados=a.detalhe;aviso=a.detalhe.comprou?qtd(a.detalhe.quantas)+it(a.detalhe.comprou).name+' comprado por '+fmt(a.detalhe.preco)+'.':a.detalhe.anunciou?qtd(a.detalhe.quantas)+it(a.detalhe.anunciou).name+' anunciado por '+fmt(a.detalhe.preco)+' · taxa de '+fmt(a.detalhe.taxa)+'.':a.detalhe.cancelou?'Anúncio cancelado: o item voltou para a mochila.':a.detalhe.recebeu?'Você recebeu '+fmt(a.detalhe.recebeu)+' de ouro das vendas.':''}}catch{aviso='Sem resposta do servidor. Tente de novo.'}pinta()};
-  const PROB={oferta_acabou:'Esse anúncio não está mais disponível.',oferta_propria:'Esse anúncio é seu.',nao_negociavel:'Este item não pode ser negociado.',preco_invalido:'Preço inválido.',limite_de_anuncios:'Limite de 20 anúncios ativos.',nada_a_receber:'Nada a receber.',cheia:'Mochila cheia.',longe_da_vila:'O mercado só funciona em casa.'};
+  const PROB={oferta_acabou:'Esse anúncio não está mais disponível.',oferta_propria:'Esse anúncio é seu.',nao_negociavel:'Este item não pode ser negociado.',preco_invalido:'Preço inválido.',limite_de_anuncios:'Limite de 20 anúncios ativos.',nada_a_receber:'Nada a receber.',cheia:'Mochila cheia.',longe_da_vila:'O mercado só funciona na cidade.'};
   const linha=(i,texto,botao,fn,off,n=1)=>{const r=document.createElement('div');r.className='mk-row';const casa=document.createElement('span');casa.className='rk-casa';casa.append(Armory.icon(i));
    const t=document.createElement('div');t.className='mk-txt';const nome=document.createElement('b'),sub=document.createElement('small');nome.textContent=qtd(n)+i.name;coinText(sub,texto);t.append(nome,sub);
    r.append(casa,t);if(botao){const b=document.createElement('button');b.type='button';b.textContent=botao;b.className=botao==='Comprar'?'rk-compra':'';b.disabled=!!off;b.onclick=fn;r.append(b)}return r};
@@ -1432,9 +1366,9 @@ function install(){
      e.oninput=()=>{mexeu=true;nota()};nota();
      const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.className='rk-compra';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:i.starBase||id,preco:v,quantas:q})};if(quanto){r.classList.add('mk-lote');r.append(quanto)}r.append(e,b);L.append(r)})}
    else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro'+cada(o[2],o[7])+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Cancelar',()=>pede('mercado_cancelar',{id:o[0]}),false,o[7]))}}
-  function abre(){if(!town(p)){notify('O mercado só funciona em casa.');return}
+  function abre(){if(!town(p)){notify('O mercado só funciona na cidade.');return}
    if(!d){d=document.createElement('dialog');d.id='rp-mercado';d.setAttribute('aria-labelledby','mk-t');
-    d.innerHTML='<header><div><small>Sua casa · entre jogadores</small><h2 id="mk-t">Mercado</h2></div><b id="mk-o"></b><button id="mk-x" aria-label="Fechar">×</button></header><nav><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></nav><input id="mk-q" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="mk-l"></div><p id="mk-s" role="status"></p><button id="mk-r" class="rk-compra" hidden></button><footer>Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</footer>';
+    d.innerHTML='<header><div><small>Cidade · entre jogadores</small><h2 id="mk-t">Mercado</h2></div><b id="mk-o"></b><button id="mk-x" aria-label="Fechar">×</button></header><nav><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></nav><input id="mk-q" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="mk-l"></div><p id="mk-s" role="status"></p><button id="mk-r" class="rk-compra" hidden></button><footer>Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</footer>';
     document.body.append(d);d.querySelector('#mk-x').onclick=()=>d.close();d.querySelector('#mk-q').oninput=e=>{busca=e.target.value;pinta()};d.querySelector('#mk-r').onclick=()=>pede('mercado_receber');
     for(const b of d.querySelectorAll('[data-aba]'))b.onclick=()=>{aba=b.dataset.aba;aviso='';pinta()}}
    aviso='';hideGuide();d.showModal();pinta();pede('mercado_listar')}
@@ -1460,7 +1394,7 @@ function install(){
  },true);
  cv.addEventListener('pointerdown',e=>{
   if(!ready||p.dead||paused)return;const o=eventXY(e);
-  if(interact(o)){e.stopImmediatePropagation();e.preventDefault()}
+  if(interact(o)){e.stopImmediatePropagation();e.preventDefault()}else if(town(p))LateralGente.toca(o)
  },true);
  $('atlasView').onclick=e=>mapClick(e,huntAt(p))
 }
@@ -1504,26 +1438,33 @@ function syncButton(){
  const sala=huntAt(p)?.key==='boss_room';if(!$('wf-hunt-exit'))return;
  $('wf-hunt-exit').hidden=!sala;$('wf-open').hidden=sala
 }
-// Botão IR PARA CASA: fora de batalha. Quem bate ou apanha, de monstro ou de jogador, fica em batalha por 20 s (p.batalhaEm: damageMob,
-// damagePlayer e, no PvP, world-online.js → apply e command). Para sair, vá para um lugar sem monstros. No PvP o servidor confere
-// (servidor/pvp-batalha.sql). O botão "Hunt" (B) segue a mesma regra.
+// Botão da casa. Na caçada: IR PARA A CIDADE, fora de batalha. Quem bate ou apanha, de monstro ou de jogador, fica em batalha por 20 s
+// (p.batalhaEm: damageMob, damagePlayer e, no PvP, world-online.js → apply e command). Para sair, vá para um lugar sem monstros. No PvP o
+// servidor confere (servidor/pvp-batalha.sql). O botão "Hunt" (B) segue a mesma regra. Na cidade: MINHA CASA; em casa: IR PARA A CIDADE.
 const CASA_ESPERA=20;
 const casaFalta=()=>p?.batalhaEm==null?0:Math.max(0,Math.ceil(p.batalhaEm+CASA_ESPERA-worldTime));
-function irParaCasa(){
+function irParaCidade(){
  if(!ready||paused||!p||p.dead||town(p)||huntAt(p)?.room)return false;
  const s=casaFalta();if(s){notify('Em batalha: vá para um lugar sem monstros e espere '+s+' s');return false}
  if(mapOpen)toggleMap(false);go(-1);return true
 }
-// No salão o mesmo botão leva de volta à última caçada, com a pergunta de sempre da Casa de Caça (PvP, nível).
+// Entre a cidade e a casa não há espera: as duas são zona segura.
+function minhaCasa(){
+ const z=huntAt(p);if(!ready||paused||!p||p.dead||!town(p))return false;
+ if(mapOpen)toggleMap(false);const dentro=Lateral.emCasa(z,p),q=dentro?START:Lateral.zonas.inicial.lar;
+ travel(q,Lateral.nome(z,{gy:q[1]}));return true
+}
+// Na cidade e em casa há um segundo botão: volta à última caçada, com a pergunta de sempre da Casa de Caça (PvP, nível).
 function voltaCacar(){const z=ultimaHunt();if(!ready||paused||!p||p.dead||!town(p)||!z)return false;HuntRules.confirm(z,()=>go(z.id));return true}
-const casaBtn=document.createElement('button');casaBtn.id='rp-casa';casaBtn.type='button';casaBtn.hidden=true;casaBtn.onclick=()=>town(p)?voltaCacar():irParaCasa();
-document.querySelector('.arena-panel').append(casaBtn);
+const casaBtn=document.createElement('button');casaBtn.id='rp-casa';casaBtn.type='button';casaBtn.hidden=true;casaBtn.onclick=()=>town(p)?minhaCasa():irParaCidade();
+const voltaBtn=document.createElement('button');voltaBtn.id='rp-voltar';voltaBtn.type='button';voltaBtn.hidden=true;voltaBtn.onclick=voltaCacar;
+const idas=document.createElement('div');idas.id='rp-idas';idas.append(casaBtn,voltaBtn);document.querySelector('.arena-panel').append(idas);
 setInterval(()=>{
- const z=ready&&p&&huntAt(p),lar=!!p&&ready&&town(p),volta=lar?ultimaHunt():null,off=!z||(lar?!volta:!z.id)||!!z.room||!!p.dead;if(casaBtn.hidden!==off)casaBtn.hidden=off;if(off)return;
- if(lar){const t='VOLTAR · '+volta.name.toUpperCase();if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.remove('espera');casaBtn.setAttribute('aria-disabled','false');casaBtn.title='Voltar para a última caçada: '+volta.name}return}
- lembraHunt(z);
- const s=casaFalta(),t=s?'IR PARA CASA · '+s+' s':'IR PARA CASA';
- if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 20 s depois do último golpe dado ou recebido':'Voltar para casa'}
+ const z=ready&&p&&huntAt(p),off=!z||!!z.room||!!p.dead,volta=!off&&!z.id?ultimaHunt():null;if(casaBtn.hidden!==off)casaBtn.hidden=off;if(voltaBtn.hidden!==!volta)voltaBtn.hidden=!volta;if(off)return;
+ if(z.id)lembraHunt(z);
+ if(volta){const t='VOLTAR · '+volta.name.toUpperCase();if(voltaBtn.textContent!==t){voltaBtn.textContent=t;voltaBtn.title='Voltar para a última caçada: '+volta.name}}
+ const s=z.id?casaFalta():0,t=z.id||Lateral.emCasa(z,p)?s?'IR PARA A CIDADE · '+s+' s':'IR PARA A CIDADE':'MINHA CASA';
+ if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 20 s depois do último golpe dado ou recebido':z.id||Lateral.emCasa(z,p)?'Voltar para a cidade':'Entrar na sua casa'}
 },200);
 function enterRoom(z,m){
  special.push(z);pools.set(z.id,m?[m]:[])
@@ -1540,7 +1481,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.
@@ -1940,6 +1881,7 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include elites.js
 // @include eco-painel.js
 // @include salas.js
+// @include chefes-mecanicas.js
 // @include dev-menu.js
 // Primeiro o que aparece ao entrar: heróis e moradores da cidade. O bestiário chega em segundo plano, um por vez.
 // @include variantes-cor.js

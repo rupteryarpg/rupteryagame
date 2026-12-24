@@ -18,7 +18,8 @@ function track(v,old){
  else if(!o.trail.length)o.trail.push(pose);
  else if(t>last.t+1){
   // Atraso necessário: quanto a trilha anterior já estava velha quando esta posição chegou.
-  const need=clamp(serverNow()-last.t+20,105,900);
+  // Na cidade as posições chegam de meio em meio segundo (cadencia): sem essa folga a mais, o outro andaria aos trancos.
+  const need=clamp(serverNow()-last.t+20,105,p&&Frontier.town(p)?1300:900);
   o.delay=need>o.delay?need:o.delay+(need-o.delay)*.06;
   o.trail.push(pose);if(o.trail.length>14)o.trail.shift()
  }
@@ -94,7 +95,9 @@ function display(){btn.textContent=online?'Online '+(peers.size+1):'Online';$id(
  $id('rp-score').textContent='Vida PvP '+(self?.hp??100)+'% · K/D '+(self?.kills??0)+'/'+(self?.deaths??0);
 const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values()){const b=document.createElement('button');b.textContent=v.nick+' · Nv. '+v.level+' · '+(v.pvp?'PvP':'PvE')+' · '+v.hp+'%';b.className=v.id===chosen?'active':'';b.onclick=()=>{chosen=v.id;display()};list.append(b)}if(!peers.size)list.textContent='Nenhum jogador próximo.';$id('rp-hit').disabled=!canHit(chosen);refreshPartyControls();}
 let imuneVista=0; // cada imunidade que o servidor dá vale uma vez aqui: quem bateu não volta a ficar imune por uma resposta atrasada
-function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id])continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
+// Na cidade só aparece quem está na mesma rua. Em casa, ninguém: cada um entra na sua, que fica no mesmo lugar do mapa.
+const escondido=v=>!!p&&Frontier.town(p)&&(Lateral.emCasa(Frontier.huntAt(p),p)||!mesmoTrecho({x:v.x,y:v.y},p));
+function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gestos=[];
 // Golpes à espera de ir para o servidor. Cada um fica até o servidor confirmar que recebeu (e mais .3 s, para quem
@@ -261,7 +264,7 @@ function state(){
  return {...RPLuta.pacote(),class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:(g=>g?(({until,ok,...x})=>x)(g):null)(proximoGesto()),poses,...packet}
 }
 const aged=list=>list.map(([k,at])=>[k,Math.round(performance.now()-at)]);
-function used(k){if(online&&usos.length<80)usos.push([k,performance.now()])}
+function used(k){if(online&&usos.length<80){usos.push([k,performance.now()]);apressa()}}
 function connection(ok){
  if(ok){lastGood=Date.now();warn.hidden=true;delete btn.dataset.lag;badSince=0;return}
  badSince||=Date.now();
@@ -347,10 +350,10 @@ $id('rp-logout').onclick=()=>signOut();
 // Resetar personagem: pede a palavra RESETAR, o servidor zera o herói ativo e a página recarrega com ele no nível 1.
 $id('rp-reset').onclick=async()=>{
  if(!online||!p){notify('Entre no mundo para resetar o personagem.');return}
- if(!Frontier.town(p)){notify('Volte para casa para resetar o personagem.');return}
+ if(!Frontier.town(p)){notify('Volte para a cidade para resetar o personagem.');return}
  const r=prompt('Resetar '+p.c.name+'?\n\nEle volta ao nível 1, sem equipamento e com a mochila vazia. O ouro e o depot são da conta e continuam com você. Não dá para desfazer.\n\nDigite RESETAR para confirmar.');
  if(r==null)return;if(r.trim().toUpperCase()!=='RESETAR'){notify('Reset cancelado.');return}
- try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte para casa para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
+ try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte para a cidade para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
 };
 // Lobby: "Excluir personagem" volta o herói ao começo (nível 1, kit inicial, sem abates, itens nem Poeira). Nome e skin ficam; o ouro e o depot são da conta.
 // Quem zera é o servidor (op excluir). Se for o herói em uso, entra de novo com a ficha nova.
@@ -392,7 +395,7 @@ function updateMode(){
  const guard=$id('rp-protect');guard.disabled=!on||Salas.active();guard.checked=on&&!!p.guardHunt
  const z=Frontier.huntAt(p)
  $id('rp-odds').textContent=Salas.active()?'Sala protegida':p.level<50?'PvP disponível no nível 50.':
-   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Vale ao sair de casa. '):'PvE · ')+
+   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Vale ao sair da cidade. '):'PvE · ')+
    (z?.id&&!z.room?HuntRules.description(z,on):'PvP nas hunts concede +20% ouro, XP e drops ×1,5 e mais Ecos.')
 }
 async function command(op,payload){
@@ -415,7 +418,7 @@ async function command(op,payload){
    }
    return true
  }catch(e){
-   const tr={safe_zone:'Em casa ninguém é atacado',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar'}
+   const tr={safe_zone:'Na cidade ninguém é atacado',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar'}
    if(!payload.counter){msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}
    return false
  }finally{busy=false}
@@ -645,6 +648,7 @@ function registerHit(m,n,force){
   const it=pending.find(v=>v[0]===m.index&&v[1]===(m.wGeneration||0));
   if(it)it[2]+=force;else pending.push([m.index,m.wGeneration||0,force])
  }
+ apressa();
  m.hp=Math.max(1,m.hp-n);window.RPSom?.combat?.impact(m,true);m.aggro=true;
  float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);
  if(!m.pendingHit&&!m.bite&&!m.wind)action(m,'hurt',.24)
@@ -667,7 +671,7 @@ function progress(r){
  }
  if(r.heroi&&r.rev>=rev){rev=r.rev;profile.characters[p.id]=r.heroi;window.rpAccount.update(r.heroi,!!r.erro)}
  for(const [i,n] of r.criticos||[]){
-  const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);
+  const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():typeof i==='string'&&i.startsWith('sala:')?RPMecanicas.bicho(+i.slice(5)):lookup.get(i);
   if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c')
  }
  for(const [i,n,g] of r.sangrias||[]){
@@ -765,19 +769,25 @@ skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;alvoPvp=null;pending=[];ecoHits=[];gestos=[];lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
-// Um pedido por vez. O próximo sai logo depois da resposta, no máximo a cada 120 ms; com outro jogador por perto, a cada 90 ms; e lutando
+// Um pedido por vez. Sozinho e sem golpe para mandar, a cada 240 ms: ninguém está vendo, e o servidor atende o dobro de gente. Sozinho
+// lutando (ou em sala de chefe, GvG e viagem), a cada 120 ms: o golpe apressa o pedido (apressa). Com outro jogador por perto, a cada 90 ms; e lutando
 // junto (golpe de alguém nos últimos 3 s), a cada 60 ms, para o golpe do outro aparecer aqui quase na hora.
 // Golpe novo não espera: o pedido sai na hora (adianta), até 18 por segundo (a porta do servidor aceita 20).
 // Com a aba escondida o jogo segue em segundo plano (rpFundo, em game.js): os pedidos continuam, um pouco mais espaçados.
-let relogio=0,quer=false,feitos=[];
+let relogio=0,quer=false,feitos=[],ultimo=0;
 const cabe=()=>{const t=performance.now();while(feitos.length&&t-feitos[0]>10000)feitos.shift();return feitos.length<(RPLuta.ligado()?180:105)};
 // Todos por perto estão no canal ao vivo da party: o golpe chega por lá, e o pedido só confirma.
-const cadencia=()=>!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
-function adianta(){if(busy){quer=true;return}if(relogio&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
+const calmo=()=>!peers.size&&!pending.length&&!usos.length&&!ecoHits.length&&!inFlight&&!gestos.length&&!arrival&&!p?.dead&&!Salas.active()&&!window.RPGvg?.active();
+// Mais de 3 s sem resposta boa: tenta uma vez por segundo, em vez de insistir 8 vezes por segundo num servidor cheio ou sem rede.
+// Na cidade e em casa ninguém luta: duas perguntas por segundo bastam, e cabem cinco vezes mais jogadores na praça (medido em 24/12/2026).
+const cadencia=()=>badSince&&Date.now()-badSince>3000?1000:p&&Frontier.town(p)&&!pending.length?500:calmo()?240:!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
+function adianta(){if(busy){quer=true;return}if(relogio&&!badSince&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
+// Golpe ou habilidade com o jogador sozinho: não espera o passo calmo, sai com 120 ms do último pedido.
+function apressa(){if(!busy&&relogio&&!badSince&&!peers.size&&!document.hidden&&cabe()){clearTimeout(relogio);relogio=setTimeout(pulse,Math.max(0,120-(performance.now()-ultimo)))}}
 async function pulse(){
- relogio=0;quer=false;const at=performance.now();if(online)feitos.push(at);await tick();
+ relogio=0;quer=false;const at=ultimo=performance.now();if(online)feitos.push(at);await tick();
  if(document.hidden&&window.rpFundo?.ativo)window.rpFundo.depois(pulse,250);
- else relogio=setTimeout(pulse,document.hidden?1500:quer&&cabe()?8:Math.max(peers.size?16:30,cadencia()-(performance.now()-at)))
+ else relogio=setTimeout(pulse,document.hidden?1500:quer&&!badSince&&cabe()?8:Math.max(peers.size?16:30,cadencia()-(performance.now()-at)))
 }
 pulse();display();
 })();

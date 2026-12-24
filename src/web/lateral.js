@@ -6,7 +6,7 @@
 //  · solido(): o chão da zona, para montaMundo (game.js) levantar o andar com as passagens e as vagas daqui.
 //  · camera(): horizonte a 40% da tela; em tela baixa (celular deitado) desce junto com o herói.
 //  · desenha(): cenário (lateral-cenas.js, uma cena por chave) e moradores. frente(): o que passa por cima dos heróis.
-// Arte da casa em lateral-arte.js (cena `casa`) e a de cada mapa em lateral-arte-<mapa>.js, 1 px da arte = 1 px do jogo: o herói (40 px) é a régua. Rocha de 1 casa
+// Arte da casa em lateral-arte.js (cena `casa`), a da cidade em lateral-arte-cidade.js (praça e mercado) e a de cada mapa em lateral-arte-<mapa>.js, 1 px da arte = 1 px do jogo: o herói (40 px) é a régua. Rocha de 1 casa
 // = 32 px, monstro humano do mesmo tamanho. Não ampliar o cenário: em dobro o herói parecia pequeno demais.
 const Lateral=(()=>{
  const T=32,LINHAS=5,VISTA=290,{floor,round,max,min,abs}=Math
@@ -28,12 +28,17 @@ const Lateral=(()=>{
  const hunt=(passo,vaga0,cena,nomes,vagas,linhas=[8,32])=>({passo,vaga0,chegada:[3,linhas[0]+2],faixas:nomes.map((nome,i)=>({y0:linhas[i],x0:0,x1:63,cena:cena+(i+1),nome})),
   passagens:linhas.slice(1).flatMap((y,i)=>[{x:63,y0:linhas[i],para:[2,y+2]},{x:0,y0:y,para:[61,linhas[i]+2]}]),vagas:vagas.map(([k,x,y])=>({k:'rpg_'+k,x,y,count:1,radius:0,seconds:30}))})
  const ZONAS={
-  // Casa do jogador: base inicial, zona segura. Os moradores ficam na linha do fundo, cada um com a própria mesa (já vem na arte deles), e o baú
-  // do depot entre o Ferreiro e a Alquimista.
-  inicial:{passo:1,chegada:[32,24],faixas:[{y0:21,x0:24,x1:39,cena:'casa',nome:'Casa',sons:[['fogo',408,260,.7],['fogo',-3,150,.45]]}],vagas:[],
-   moradores:[{id:'w_blacksmith',x:26},{id:'w_depot',x:28,bau:true},{id:'w_alchemist',x:30},{id:'w_enchanter',x:34},{id:'w_hunt',x:38,arte:'huge'}]},
-  // Hunts: dois ou três trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para casa é pelo botão
-  // IR PARA CASA. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
+  // A cidade, zona segura, onde todos se encontram: a praça (primeira faixa, onde se chega) e a rua do mercado, ligadas pelas pontas. A casa de
+  // cada jogador é a última faixa, aberta pelo botão MINHA CASA ou pela porta no fim da praça: lá dentro ninguém vê ninguém.
+  // As casas de chegada são as que o servidor aceita no andar 0 (world_command): mudar uma daqui pede mudar o servidor.
+  // Moradores com serviço ficam na linha do fundo da faixa `f`, cada um com a própria mesa (já vem na arte deles). O baú do depot fica dentro da casa. `lugares`: portas que se tocam.
+  inicial:{passo:4,chegada:[32,24],lar:[32,11],faixas:[{y0:21,x0:0,x1:63,cena:'cidade1',nome:'Praça Central'},{y0:33,x0:0,x1:63,cena:'cidade2',nome:'Rua do Mercado'},
+    {y0:9,x0:24,x1:39,cena:'casa',nome:'Minha casa',sons:[['fogo',408,260,.7],['fogo',-3,150,.45]]}],
+   passagens:[{x:63,y0:21,para:[9,35]},{x:0,y0:33,para:[56,22]}],vagas:[],
+   moradores:[{id:'w_alchemist',x:15,f:0},{id:'w_enchanter',x:23,f:0},{id:'w_blacksmith',x:41,f:0},{id:'w_hunt',x:39,f:1,arte:'huge'},{id:'w_depot',x:28,f:2,bau:true}],
+   lugares:[{id:'minha_casa',nome:'Minha casa',px:1968,f:0,larg:60},{id:'w_hunt',nome:'Portão das Caçadas',px:1740,f:1,larg:90,alto:52}]},
+  // Hunts: dois ou três trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para a cidade é pelo botão
+  // IR PARA A CIDADE. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
   // vistos de cima continuam com as deles, porque a versão anterior do jogo ainda as usa.
   legacy:hunt(3,15000,'cursed',['Alameda das Velas','Fundo do Cemitério'],VAGAS.legacy),
   bosque:hunt(0,15100,'bosque',['Clareira de Sylvaren','Raízes Antigas'],VAGAS.bosque),
@@ -54,25 +59,30 @@ const Lateral=(()=>{
   gvg_arena:{passo:3,chegada:[10,24],faixas:[{y0:22,x0:8,x1:55,origem:0,cena:'gvg1',nome:'Arena da GvG'}],vagas:[]}
  }
  const api={zonas:ZONAS,linhas:LINHAS}
- LateralCenas.carrega('casa') // é a primeira tela: a arte começa a baixar junto com o jogo
+ LateralCenas.carrega('cidade1') // é a primeira tela: a arte começa a baixar junto com o jogo
  const de=z=>z&&ZONAS[z.key]||null
  api.de=z=>!!de(z)
  // Faixa em que a linha local y (0 a 47) cai; fora de todas, a mais próxima.
  function faixa(z,y){const Z=de(z);return Z.faixas.find(f=>y>=f.y0&&y<f.y0+LINHAS)||Z.faixas.slice().sort((a,b)=>abs(a.y0+2-y)-abs(b.y0+2-y))[0]}
  api.faixa=(z,o)=>faixa(z,(o.gy??floor(o.y/T))-z.base)
- const ocupado=(Z,x,y)=>Z.moradores?.some(m=>y===Z.faixas[0].y0&&abs(x-m.x)<=1)
+ const ocupado=(Z,x,y)=>Z.moradores?.some(m=>y===Z.faixas[m.f].y0&&abs(x-m.x)<=1)
+ // A casa do jogador divide o andar com a cidade, mas não é vista de lá nem no mapa grande.
+ const lar=f=>f.cena==='casa',vizinhas=(z,f)=>de(z).faixas.filter(g=>lar(g)===lar(f))
+ api.emCasa=(z,o)=>!!de(z)&&lar(api.faixa(z,o))
  const livre=(Z,x,y)=>Z.faixas.some(f=>y>=f.y0&&y<f.y0+LINHAS&&x>=f.x0&&x<=f.x1)&&!ocupado(Z,x,y)
  // Onde começa a cena de uma faixa, em pixels do mundo.
  const origem=api.origem=f=>(f.origem??f.x0)*T
  // Chão de uma zona em texto (0 livre, 1 parede), linha por linha: montaMundo (game.js), salas de chefe e GvG.
  api.solido=k=>Array.from({length:3072},(_,i)=>livre(ZONAS[k],i%64,i>>6)?'0':'1').join('')
- // Moradores da casa: cada um ganha o seu lugar, para o clique e para os testes.
- api.moradores=hosts=>{const Z=ZONAS.inicial,y=Z.faixas[0].y0
-  for(const m of Z.moradores){const h=hosts.find(h=>h.id===m.id);if(h){h.x=m.x;h.y=y;h.building={id:'lt-'+m.id,x:m.x,y,w:0,h:0,lateral:true}}}}
- // Clique ou aproximação: devolve o morador (ou o baú do depot) mais perto do ponto.
+ // Moradores com serviço: cada um ganha o seu lugar, para o clique e para os testes.
+ api.moradores=hosts=>{const Z=ZONAS.inicial
+  for(const m of Z.moradores){const h=hosts.find(h=>h.id===m.id),y=Z.faixas[m.f].y0;if(h){h.x=m.x;h.y=y;h.building={id:'lt-'+m.id,x:m.x,y,w:0,h:0,lateral:true}}}}
+ // Clique ou aproximação: devolve o morador (ou o baú do depot) mais perto, ou a porta perto do ponto.
  api.alvo=(o,z,hosts)=>{const Z=de(z);if(!Z?.moradores)return null
-  const yh=(z.base+Z.faixas[0].y0)*T,longe=m=>abs(o.x-m.x*T-16);if(o.y<yh-60||o.y>yh+34)return null
-  const m=Z.moradores.reduce((a,b)=>longe(b)<longe(a)?b:a);return longe(m)<=46?hosts.find(h=>h.id===m.id):null}
+  const f=api.faixa(z,o),n=Z.faixas.indexOf(f),yh=(z.base+f.y0)*T,longe=m=>abs(o.x-m.x*T-16)
+  const perto=o.y>=yh-60&&o.y<=yh+34&&Z.moradores.filter(m=>m.f===n&&longe(m)<=46).sort((a,b)=>longe(a)-longe(b))[0];if(perto)return hosts.find(h=>h.id===perto.id)
+  for(const l of Z.lugares)if(l.f===n&&abs(o.x-origem(f)-l.px)<=l.larg/2&&o.y>=yh-96&&o.y<yh+6)return {id:l.id}
+  return null}
  // Altura do que se vê, em pixels do jogo: mais perto que na visão de cima, para o herói não ficar pequeno.
  // Em tela em pé, garante 9 casas de largura.
  api.escala=(larg,alt,zoom)=>max(VISTA/alt,290/larg)*100/min(180,max(90,zoom))
@@ -81,7 +91,7 @@ const Lateral=(()=>{
   const cima=yh-round(vh*.4),baixo=yh+LINHAS*T+14-vh
   const y=(baixo<=cima?cima:max(cima,min(baixo,foco.y-round(vh*.64))))+max(0,min(30,foco.y-yh-88)) // nas linhas da frente sobe um pouco: a barra de habilidades não cobre o herói
   // Folga nas pontas: os painéis da tela não cobrem quem está encostado na parede. No celular eles são maiores.
-  const m=f.cena==='casa'?(document.body.classList.contains('rp-touch')?180:70):130,a=x0-m,b=x1-vw+m
+  const m=lar(f)?(document.body.classList.contains('rp-touch')?180:70):130,a=x0-m,b=x1-vw+m
   const x=a>b?(x0+x1-vw)/2:max(a,min(b,foco.x-vw/2))
   return {x,y,horizonte:yh}}
  // Baú do depot (arte/lateral/depot.py): seis quadros. A tampa sobe quando a janela dele abre e desce quando fecha; fechado, a fechadura brilha.
@@ -92,17 +102,18 @@ const Lateral=(()=>{
   const q=tampa===4?4+(floor(t*2.5)&1):tampa,X=x-A.w/2,Y=y-A.h+A.pe;c.drawImage(bauImg,q*A.w,0,A.w,A.h,X,Y,A.w,A.h)
   const s=t%4.6;if(!tampa&&s<.36){const r=s<.12||s>.24?1:3;c.fillStyle='#fff6cc';c.fillRect(x-4-r,Y+37,2*r+1,1);c.fillRect(x-4,Y+37-r,1,2*r+1)}
  }
- // Por cima da cena da casa, na ordem: moradores, vapor do caldeirão da Encantadora e o nome de cada um.
- const VAPOR=[['v',[[339,9,34,5,'#a8e89a',4,9,2]]]]
- function casa(c,z,f,cx,cy,vw,vh,t){
-  const Z=de(z),yh=(z.base+f.y0)*T
-  for(const m of Z.moradores){const id=m.arte||m.id;if(m.bau){bau(c,m.x*T+16,yh+22,t);continue}if(!imgs[id]?.idle?.width){Sprites.load(id).catch(e=>console.warn(id,e));continue} // passa na frente do bestiário, que chega um por vez
-   sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t);RPArte.morador?.(c,id,m.x*T+16,yh+22,t,m.x*.37,!!m.flip)}
-  LateralCenas.lista(c,{},VAPOR,f.x0*T,yh,cx,cy,vw,vh,t)
-  // Nome de cada morador sobre a cabeça, como as placas das lojas.
+ // Por cima da cena da cidade, na ordem: moradores com serviço, vapor do caldeirão da Encantadora e o nome de cada um e das portas.
+ const VAPOR=[['v',[[3,9,34,5,'#a8e89a',4,9,2]]]]
+ function servicos(c,z,f,cx,cy,vw,vh,t){
+  const Z=de(z),n=Z.faixas.indexOf(f),M=Z.moradores.filter(m=>m.f===n&&abs(m.x*T-cx-vw/2)<vw/2+90),yh=(z.base+f.y0)*T
+  for(const m of M){const id=m.arte||m.id;if(m.bau){bau(c,m.x*T+16,yh+22,t);continue}if(!imgs[id]?.idle?.width){Sprites.load(id).catch(e=>console.warn(id,e));continue} // passa na frente do bestiário, que chega um por vez
+   sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t);RPArte.morador?.(c,id,m.x*T+16,yh+22,t,m.x*.37,!!m.flip)
+   if(id==='w_enchanter')LateralCenas.lista(c,{},VAPOR,m.x*T+16,yh,cx,cy,vw,vh,t)}
+  // Nome sobre a cabeça ou a porta, como as placas das lojas.
   c.font='13px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410'
-  for(const m of Z.moradores){const nome=MOB_TYPES[m.id]?.name;if(!nome)continue
-   const x=m.x*T+16,y=yh-42;c.strokeText(nome,x,y);c.fillStyle='#f4db9d';c.fillText(nome,x,y)}
+  const nome=(texto,x,y,cor)=>{c.strokeText(texto,x,y);c.fillStyle=cor;c.fillText(texto,x,y)}
+  for(const m of M)if(MOB_TYPES[m.id]?.name)nome(MOB_TYPES[m.id].name,m.x*T+16,yh-42,'#f4db9d')
+  for(const l of Z.lugares)if(l.f===n)nome(l.nome,origem(f)+l.px,yh-(l.alto||70),'#bfe3ff')
  }
  // Faixa com `espelho` (andares pares da dungeon): o cenário é virado em torno do meio dela. `tinta` escurece o cenário, nunca os personagens.
  const naCena=(c,f,x0,cx,vw,fn)=>{if(!f.espelho)return fn(cx);c.save();c.translate(2*x0+2048,0);c.scale(-1,1);fn(2*x0+2048-cx-vw);c.restore()}
@@ -110,28 +121,31 @@ const Lateral=(()=>{
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{
   const f=api.faixa(z,foco),x0=origem(f),yh=(z.base+f.y0)*T;c.save();c.imageSmoothingEnabled=false
   naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t,f.tinta))
-  if(f.cena==='casa')casa(c,z,f,cx,cy,vw,vh,t)
-  else{for(const g of de(z).faixas)LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
-   window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)}
+  if(de(z).moradores)servicos(c,z,f,cx,cy,vw,vh,t)
+  else window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)
+  for(const g of vizinhas(z,f))LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
   c.restore()}
  // Por cima dos personagens: o primeiro plano da cena.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{const f=api.faixa(z,foco),x0=origem(f);c.save();c.imageSmoothingEnabled=false
   naCena(c,f,x0,cx,vw,x=>LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,x,cy,vw,vh,worldTime));c.restore()}
  // Mapa grande (M): as faixas uma embaixo da outra, sem vazio entre elas. `quadro` dá o tamanho em px; `noQuadro` leva um ponto do mundo para lá
- // (de 0 a 1) e `doQuadro` devolve a casa tocada. `mini` pinta o cenário e devolve false enquanto falta arte de alguma faixa.
+ // (de 0 a 1) e `doQuadro` devolve a casa tocada. `mini` pinta o cenário e devolve false enquanto falta arte de alguma faixa. `foco` é um ponto do
+ // mundo, em geral o herói: na cidade aparecem as ruas dela; dentro de casa, só a casa.
  // Casa e arenas mostram só a parte com arte; as arenas, com quatro colunas de folga de cada lado do chão.
- const CEU=110,ALTO=280,VAO=28,esq=f=>f.origem==null?origem(f):(f.x0-4)*T,larg=f=>f.cena==='casa'?(f.x1-f.x0+1)*T:f.origem==null?2048:(f.x1-f.x0+9)*T
- api.quadro=z=>{const F=de(z).faixas,f=F[0];return {w:larg(f),h:F.length*(ALTO+VAO)-VAO}}
- api.noQuadro=(z,o)=>{const q=api.quadro(z),f=api.faixa(z,o);return [(o.x-esq(f))/q.w,(de(z).faixas.indexOf(f)*(ALTO+VAO)+CEU+o.y-(z.base+f.y0)*T)/q.h]}
- api.doQuadro=(z,a,b)=>{const q=api.quadro(z),F=de(z).faixas,y=b*q.h,n=max(0,min(F.length-1,floor(y/(ALTO+VAO)))),f=F[n]
+ const CEU=110,ALTO=280,VAO=28,esq=f=>f.origem==null?origem(f):(f.x0-4)*T,larg=f=>lar(f)?(f.x1-f.x0+1)*T:f.origem==null?2048:(f.x1-f.x0+9)*T
+ const doMapa=(z,foco)=>vizinhas(z,foco?api.faixa(z,foco):de(z).faixas[0])
+ api.quadro=(z,foco)=>{const F=doMapa(z,foco);return {w:larg(F[0]),h:F.length*(ALTO+VAO)-VAO}}
+ api.noQuadro=(z,o)=>{const q=api.quadro(z,o),f=api.faixa(z,o);return [(o.x-esq(f))/q.w,(doMapa(z,o).indexOf(f)*(ALTO+VAO)+CEU+o.y-(z.base+f.y0)*T)/q.h]}
+ api.doQuadro=(z,a,b,foco)=>{const q=api.quadro(z,foco),F=doMapa(z,foco),y=b*q.h,n=max(0,min(F.length-1,floor(y/(ALTO+VAO)))),f=F[n]
   return [max(f.x0,min(f.x1,floor((a*q.w+esq(f))/T))),z.base+f.y0+max(0,min(LINHAS-1,floor((y-n*(ALTO+VAO)-CEU)/T)))]}
- api.mini=(c,z)=>{const q=api.quadro(z);let ok=true;c.fillStyle='#131116';c.fillRect(0,0,q.w,q.h)
-  for(const [n,f] of de(z).faixas.entries()){c.save();c.translate(0,n*(ALTO+VAO)+CEU);c.beginPath();c.rect(0,-CEU,q.w,ALTO);c.clip()
+ api.mini=(c,z,foco)=>{const q=api.quadro(z,foco);let ok=true;c.fillStyle='#131116';c.fillRect(0,0,q.w,q.h)
+  for(const [n,f] of doMapa(z,foco).entries()){c.save();c.translate(0,n*(ALTO+VAO)+CEU);c.beginPath();c.rect(0,-CEU,q.w,ALTO);c.clip()
    if(f.espelho){c.translate(2048,0);c.scale(-1,1)}
    c.translate(origem(f)-esq(f),0)
    const tem=LateralCenas.mini(c,f.cena,0,0);ok=tem&&ok
-   // A casa vai inteira, com a paisagem da janela e os moradores.
-   if(tem&&f.cena==='casa'){LateralCenas.fundo(c,'casa',0,0,0,-CEU,q.w,ALTO,worldTime);c.translate(-origem(f),-(z.base+f.y0)*T);casa(c,z,f,origem(f),(z.base+f.y0)*T-CEU,q.w,ALTO,worldTime)}
+   // A casa vai inteira, com a paisagem da janela.
+   if(tem&&lar(f))LateralCenas.fundo(c,f.cena,0,0,0,-CEU,q.w,ALTO,worldTime)
+   if(tem&&de(z).moradores){c.translate(-origem(f),-(z.base+f.y0)*T);servicos(c,z,f,origem(f),(z.base+f.y0)*T-CEU,q.w,ALTO,worldTime)}
    c.restore()}
   return ok}
  api.nome=(z,o)=>api.faixa(z,o).nome
