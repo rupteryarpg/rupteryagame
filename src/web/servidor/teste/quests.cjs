@@ -1,10 +1,10 @@
 // Quests contra o servidor local, como o jogador faz: fala com a Cartógrafa, aceita, caça, entra na ruptura, liberta o Aprendiz, vence o Olho e entrega.
-//   FOTOS=<prefixo> guarda uma imagem por etapa · CELULAR=1 (em pé) ou DEITADO=1
+//   FOTOS=<prefixo> guarda uma imagem por etapa · CELULAR=1 (em pé), DEITADO=1 ou TELA=667x375
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{iniciar}=require('./jogo.cjs'),{regras,criaturas}=require('../gerar-quests.cjs')
 const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf8')),E=process.env,FOTO=E.FOTOS,P='rp_pixel_private.',espera=ms=>new Promise(ok=>setTimeout(ok,ms))
 ;(async()=>{
- const tela=E.CELULAR?{width:390,height:844,celular:true}:E.DEITADO?{width:844,height:390,celular:true}:undefined
+ const tela=E.TELA?{width:+E.TELA.split('x')[0],height:+E.TELA.split('x')[1],celular:true}:E.CELULAR?{width:390,height:844,celular:true}:E.DEITADO?{width:844,height:390,celular:true}:undefined
  const j=await iniciar({trancar:true,...(tela?{tela}:{})}),p=j.pagina;p.setDefaultTimeout(15000)
  const sql=(q,v)=>j.banco.sql(q,v),id=n=>j.contas[n].id,ate=(q,f,a,ms=20000)=>q.waitForFunction(f,a,{timeout:ms,polling:100}),foto=async n=>{if(FOTO){await espera(500);await p.screenshot({path:FOTO+'-'+n+'.png',scale:'css'})}}
  const quest=(n,h,q)=>sql(`select passo p,conta c,feita is not null f from ${P}quests where user_id=$1 and heroi=$2 and quest=$3`,[id(n),h,q]).then(r=>r[0]),pede=(q,acao,quest)=>q.evaluate(([acao,quest])=>RPWorld.doing('quest',{acao,quest}),[acao,quest])
@@ -27,6 +27,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
   // ── a Cartógrafa na praça: sinal, clique e janela
   await ate(p,()=>RPQuests.estado().minhas&&Object.keys(RPQuests.estado().minhas).length===0);await j.por(p,G.npc.x,23);await espera(900);await foto('praca')
   const o=await p.evaluate(()=>{const b=Frontier.hosts.find(h=>h.id==='w_quests').building,r=cv.getBoundingClientRect();return [r.left+(b.x*32+16-camera.drawX)/viewport.width*r.width,r.top+(b.y*32-4-camera.drawY)/viewport.height*r.height]});await(tela?p.touchscreen.tap(...o):p.mouse.click(...o));await p.waitForSelector('#rp-quests[open]');await espera(400);await foto('janela')
+  assert.deepEqual(await p.evaluate(()=>[RPQuests.estado().sel,document.querySelector('#rp-quests').dataset.ver]),['q001',await p.evaluate(()=>innerWidth>=700)?'ficha':'lista'],'o toque que abre a janela não escolhe nada dentro dela')
   assert.equal(await p.locator('#rp-quests .qs-linha').count(),G.lista.length);await lista()
   // o servidor recusa o que não pode
   assert.equal((await pede(p,'aceitar','q005')).erro,'nivel');assert.equal((await pede(p,'aceitar','q010')).erro,'em_criacao');assert.equal((await pede(p,'falar','q001')).erro,'nao_agora');assert.equal((await pede(p,'entrar','q005')).erro,'nao_agora');assert.equal((await pede(p,'soltar','q005')).erro,'longe')
@@ -37,7 +38,9 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
   await toca(p.locator('.qs-ficha .gd-ok'));await espera(600);if(await p.locator('dialog[open] button',{hasText:/Continuar|Ir|Viajar/}).count())await toca(p.locator('dialog[open] button',{hasText:/Continuar|Ir|Viajar/}).first());await ate(p,()=>Frontier.huntAt(p)?.id===11)
   await sql(`update ${P}olimpo_spawns set maxhp=2,hp=null where kind in('w_rat','w_rat_gigante')`);await p.evaluate(()=>{setInterval(()=>{if(p&&!p.dead)p.hp=p.maxhp},40)})
   await ate(p,()=>{if(!target||target.dead||target.id!=='w_rat')target=monsters.filter(m=>!m.dead&&m.id==='w_rat'&&mesmoTrecho(m,p)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0]||null;auto=true;return (RPQuests.estado().minhas.q001?.c?.w_rat||0)>=2||RPQuests.estado().minhas.q001?.p===1},null,60000);await foto('cacando')
-  assert.match(await p.locator('#rp-quest').innerText(),/Ratazana[\s\S]*\d \/ 8|Cartógrafa/)
+  // abrir e fechar no meio da caçada não mexe no Auto
+  await p.evaluate(()=>{RHUNT.ligar();RPQuests.abrir()});await espera(300);await p.evaluate(()=>RPQuests.fecha());assert.equal(await p.evaluate(()=>RHUNT.farm().on),true,'o Auto continua ligado');await p.evaluate(()=>RHUNT.desligar())
+  assert.match(await p.locator('#rp-quest').textContent(),/Ratazana.*\d \/ 8|Cartógrafa/)
   await ate(p,()=>{if(!target||target.dead||target.id!=='w_rat')target=monsters.filter(m=>!m.dead&&m.id==='w_rat'&&mesmoTrecho(m,p)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0]||null;auto=true;return RPQuests.estado().minhas.q001?.p===1},null,120000);assert.deepEqual(await quest(0,'glad','q001'),{p:1,c:{},f:false})
   assert.equal((await pede(p,'falar','q001')).erro,'longe','entregar só na cidade');const ouro=()=>sql(`select (data->'characters'->'glad'->>'gold')::int o,(data->'characters'->'glad'->>'level')::int l from ${P}world_accounts where user_id=$1`,[id(0)]).then(r=>r[0])
   await p.evaluate(()=>{auto=false;target=null;p.batalhaEm=null;Frontier.go(0)});await ate(p,()=>Frontier.town(p));await espera(700);const antes=await ouro();await p.evaluate(()=>RPQuests.abrir());await espera(500);await foto('entregar');await toca(p.locator('.qs-ficha .gd-ok'));await fala();await ate(p,()=>RPQuests.estado().minhas.q001.f)
@@ -61,6 +64,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
   await p.evaluate(()=>RPQuests.abrir('q005'));await espera(300);await toca(p.locator('.qs-ficha .gd-ok'));await fala();await ate(p,()=>RPQuests.estado().minhas.q005.f);await foto('concluida');await p.evaluate(()=>RPQuests.fecha())
   // ── em dupla: um abre, o outro entra na mesma ruptura, e o resgate vale para os dois
   {const b=await j.aba(1);b.setDefaultTimeout(15000);await j.entrar(b,'mage','Irmao');await nivel(1,'mage',5);await ate(b,()=>p.level===5);const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[id(0)]);for(const n of [0,1])await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,id(n)])
+   await sql(`update ${P}dungeons set aberta=aberta-interval '2 minutes' where mapa>=100`) // uma ruptura nova por minuto: a de antes já é antiga
    await sql(`delete from ${P}quests where user_id=$1 and quest='q005'`,[id(0)]);for(const n of [0,1])await sql(`insert into ${P}quests(user_id,heroi,quest,passo) values($1,$2,'q005',1)`,[id(n),n?'mage':'glad']);for(const q of [p,b])await pede(q,'lista')
    // Do meio da praça, onde todo mundo chega: a posição que estava no ar não pode trazer ninguém de volta. Cinco vezes, e no fim cada um vê o outro.
    for(let k=0;k<5;k++){for(const q of [p,b]){await ate(q,()=>Frontier.town(p));await q.evaluate(()=>RPQuests.entrar('q005'))}await espera(1300);for(const q of [p,b])assert(await q.evaluate(()=>!!RPDungeon.zona(Frontier.huntAt(p)?.id)),'voltou sozinho para a cidade na vez '+(k+1))

@@ -5,7 +5,7 @@
   ["material", "Parece material de verdade, com a textura do próprio jogo. Nada de papel ou colagem.", "olhar em 4x ao lado de uma peça aprovada; números chapado, mancha e detalhe de aprovado.py"],
   ["vizinhos", "Contorno, luz e paleta combinam com o que está em volta.", "captura do jogo com a peça no lugar"],
   ["inteira", "Nada cortado na borda, solto ou flutuando sem motivo, em nenhum quadro.", "a tira inteira e a captura do jogo"],
-  ["telas", "Vista em 1280x720, 390x844 e 844x390, sem cobrir nem ser coberta.", "as três imagens"],
+  ["telas", "Vista em 1280x720, 390x844, 844x390 e 667x375, sem cobrir nem ser coberta.", "as quatro imagens"],
   ["origem", "Desenhada no projeto, com o gerador guardado. Nada de terceiros no Git, nada da ElevenLabs.", "o gerador em arte/ e o git diff"],
   ["historia", "Texto e nome partem de docs/HISTORIA.md. O que é novo está na lista de rascunhos para o dono.", "comparar com HISTORIA.md"]
  ],
@@ -82,9 +82,9 @@
   "mapa-ruptura-de-morvane": {"tipos": ["mapa"], "fontes": ["lateral-arte-ruptura.js", "quests.json#mapas/101"]},
   "chefe-olho": {"tipos": ["chefe"], "fontes": ["sprites-quests.js", "chefes-golpes.js[chefe-olho]", "efeitos-chefes.js[chefe-olho]", "game.js[chefe-olho]", "arte/efeitos-lista.mjs[chefe-olho]"]},
   "janela-quests": {"tipos": ["janela"], "fontes": ["quests.js", "quests.css", "quests-arte.js"]},
-  "servidor-quests": {"tipos": ["servidor"], "fontes": ["servidor/quests.sql", "servidor/desfazer-quests.sql"], "so": true},
-  "quest-q001": {"tipos": ["quest"], "fontes": ["quests.json#lista/q001"]},
-  "quest-q005": {"tipos": ["quest"], "fontes": ["quests.json#lista/q005"]},
+  "servidor-quests": {"tipos": ["servidor"], "fontes": ["servidor/quests.sql", "servidor/desfazer-quests.sql"], "gerais": []},
+  "quest-q001": {"tipos": ["quest"], "fontes": ["quests.json#lista/q001"], "gerais": ["inteira", "telas", "historia"]},
+  "quest-q005": {"tipos": ["quest"], "fontes": ["quests.json#lista/q005"], "gerais": ["inteira", "telas", "historia"]},
   "bichos-da-ruptura": {"tipos": ["monstro"], "fontes": ["variantes-cor.js[bichos-da-ruptura]", "game.js[vigia-da-ruptura]", "game.js[ratazana-da-ruptura]"]}
  },
  "usa": {

@@ -9,10 +9,13 @@ function regras(){
  return {versao:G.versao,maximo:G.maximo,npc:[G.npc.x,21],lista,mapas}
 }
 // As criaturas que só existem nas rupturas, copiadas das linhas de catalogo.sql (rode npm run catalogo antes).
+const SO=[...new Set(Object.values(G.mapas).flatMap(m=>m.monstros.map(q=>q[1])))].filter(id=>/_fenda$|^q_/.test(id)).sort()
 function criaturas(){
- const cat=fs.readFileSync(path.join(__dirname,'catalogo.sql'),'utf8'),ids=[...new Set(Object.values(G.mapas).flatMap(m=>m.monstros.map(q=>q[1])))].filter(id=>/_fenda$|^q_/.test(id)).sort(),bloco=t=>cat.slice(cat.indexOf('insert into rp_pixel_private.'+t+'(')).split(';\n')[0].split('\n')
+ const cat=fs.readFileSync(path.join(__dirname,'catalogo.sql'),'utf8'),ids=SO,bloco=t=>cat.slice(cat.indexOf('insert into rp_pixel_private.'+t+'(')).split(';\n')[0].split('\n')
  const q=(t,colunas,chave,resto)=>{const l=bloco(t),v=l.slice(1).filter(x=>ids.some(id=>x.startsWith("('"+id+"',"))).map(x=>'  '+x.replace(/,$/,''));if(!v.length)return '';return l[0]+'\n'+v.join(',\n')+'\n  on conflict('+chave+') do update set '+resto.map(c=>c+'=excluded.'+c).join(',')+';\n'}
  return q('cat_criaturas','', 'id',['nivel','xp','ouro','chefe','unidades','vida','def','mdef','resist','eco'])+q('cat_espolio','','criatura,item',['chance'])
 }
-if(require.main===module){const s=fs.readFileSync(SQL,'utf8'),n=s.replace(/\$cfg\$[\s\S]*?\$cfg\$/,()=>'$cfg$'+JSON.stringify(regras())+'$cfg$').replace(/(-- \[criaturas\]\n)[\s\S]*?(-- \[\/criaturas\])/,(_,a,b)=>a+criaturas()+b);fs.writeFileSync(SQL,n);console.log('quests.sql: '+G.lista.length+' quests, '+Object.keys(G.mapas).length+' mapa(s)')}
-module.exports={regras,criaturas}
+// O script de volta apaga as mesmas criaturas.
+const DESFAZ=path.join(__dirname,'desfazer-quests.sql'),apaga=()=>{const l=SO.map(id=>"'"+id+"'").join(',');return 'delete from rp_pixel_private.cat_espolio where criatura in ('+l+');\ndelete from rp_pixel_private.cat_criaturas where id in ('+l+');\n'}
+if(require.main===module){fs.writeFileSync(DESFAZ,fs.readFileSync(DESFAZ,'utf8').replace(/(-- \[so-das-rupturas\]\n)[\s\S]*?(-- \[\/so-das-rupturas\])/,(_,a,b)=>a+apaga()+b));const s=fs.readFileSync(SQL,'utf8'),n=s.replace(/\$cfg\$[\s\S]*?\$cfg\$/,()=>'$cfg$'+JSON.stringify(regras())+'$cfg$').replace(/(-- \[criaturas\]\n)[\s\S]*?(-- \[\/criaturas\])/,(_,a,b)=>a+criaturas()+b);fs.writeFileSync(SQL,n);console.log('quests.sql: '+G.lista.length+' quests, '+Object.keys(G.mapas).length+' mapa(s)')}
+module.exports={regras,criaturas,apaga}

@@ -54,11 +54,12 @@ def livro(b):
  b.traco([(7.5,4),(7.5,13.6)],.6,.6,'bronze',base=4,k=.8);b.traco([(10.6,2.2),(10.6,6.6)],.9,.9,'rubi',base=6,k=.9)
 for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro)): ic(n,f)
 NOMES=[n for n,_ in I]
-S=Image.new('RGBA',(N*len(I),N))
-for k,(n,im) in enumerate(I): S.paste(im,(k*N,0))
-S.save(os.path.join(AQUI,'..','entrada','ferro-icones.webp'),lossless=True,quality=100,method=6)
-if len(sys.argv)>1:
- e=6;C=12;o=Image.new('RGB',(C*(N*e+10),-(-len(I)//C)*(N*e+10)),(46,42,54))
- for k,(n,im) in enumerate(I): q=im.resize((N*e,N*e),Image.NEAREST);o.paste(q,(k%C*(N*e+10)+5,k//C*(N*e+10)+5),q)
- o.save(sys.argv[1])
-print(len(I),NOMES)
+if __name__=='__main__': # icones-quests.py usa os desenhos daqui sem gravar nada
+ S=Image.new('RGBA',(N*len(I),N))
+ for k,(n,im) in enumerate(I): S.paste(im,(k*N,0))
+ S.save(os.path.join(AQUI,'..','entrada','ferro-icones.webp'),lossless=True,quality=100,method=6)
+ if len(sys.argv)>1:
+  e=6;C=12;o=Image.new('RGB',(C*(N*e+10),-(-len(I)//C)*(N*e+10)),(46,42,54))
+  for k,(n,im) in enumerate(I): q=im.resize((N*e,N*e),Image.NEAREST);o.paste(q,(k%C*(N*e+10)+5,k//C*(N*e+10)+5),q)
+  o.save(sys.argv[1])
+ print(len(I),NOMES)

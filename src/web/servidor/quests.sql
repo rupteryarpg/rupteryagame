@@ -66,6 +66,16 @@ begin
   return nullif(saida,'{}');
 end $$;
 
+-- O resgate é de cada herói. Quem já soltou, nesta ruptura ou numa que fechou, não vê mais a gaiola; quem ainda precisa vê e pode soltar, mesmo que a
+-- party já tenha passado por ali. Quem só ajuda (sem este passo) vê o que aconteceu nesta ruptura.
+create or replace function rp_pixel_private.quest_solto(me uuid,ch text,p_mapa int,p_solto boolean) returns boolean language sql stable set search_path='' as $$
+  select coalesce((select case when w.feita is not null or w.passo>s.o-1 then true when w.passo=s.o-1 then w.conta ? 'solto' else p_solto end
+    from rp_pixel_private.cat_config c cross join lateral (select c.valor->'mapas'->p_mapa::text->>'quest' q) m
+      cross join lateral jsonb_array_elements(c.valor->'lista'->m.q->'passos') with ordinality s(v,o)
+      join rp_pixel_private.quests w on w.user_id=me and w.heroi=ch and w.quest=m.q
+    where c.chave='quests' and s.v->>'t'='ruptura' limit 1),p_solto)
+$$;
+
 -- Povoa o andar reservado com os bichos do mapa da quest. A geração sai do relógio, como na dungeon.
 create or replace function rp_pixel_private.quest_povoar(p_vaga int,m jsonb,t timestamptz) returns void language plpgsql set search_path='' as $$
 declare n int;
@@ -81,7 +91,7 @@ end $$;
 -- op 'quest': lista, aceitar, falar, entrar, soltar, desistir.
 create or replace function rp_pixel_private.quest_command(me uuid,ch text,p_nivel int,payload jsonb) returns jsonb language plpgsql set search_path='' as $$
 declare t timestamptz:=clock_timestamp(); g jsonb; acao text:=payload->>'acao'; id text:=payload->>'quest'; q rp_pixel_private.quests%rowtype; def jsonb; s jsonb; a rp_pixel_private.players%rowtype;
-  d rp_pixel_private.dungeons%rowtype; grupo uuid; n int; area int; m jsonb; quem record;
+  d rp_pixel_private.dungeons%rowtype; grupo uuid; n int; area int; m jsonb; quem record; falta boolean;
 begin
   select valor into strict g from rp_pixel_private.cat_config where chave='quests';
   select x.party_id into grupo from rp_pixel_private.party_members x where x.user_id=me;
@@ -115,15 +125,22 @@ begin
     if area<>0 then return '{"erro":"longe"}'; end if;
     select k::int,v into n,m from jsonb_each(g->'mapas') e(k,v) where v->>'quest'=id;
     if m is null then return '{"erro":"em_criacao"}'; end if;
-    -- A ruptura desta quest que já está aberta para mim ou para a minha party: volta para ela.
-    select z.* into d from rp_pixel_private.dungeons z where z.mapa=n and z.fecha>t
-      and (exists(select from rp_pixel_private.dungeon_visitas w where w.user_id=me and w.heroi=ch and w.corrida=z.corrida) and (z.party is null or z.party=grupo) or grupo is not null and z.party=grupo)
-      order by (z.dono=me) desc,z.aberta limit 1;
+    -- A ruptura desta quest que já está aberta: a que eu abri (com ou sem party), a da minha party ou a que visitei sozinho.
+    -- Se ainda preciso do chefe, não serve uma em que ele já caiu: quem morreu e voltou tarde abre outra, e a party pode ajudar.
+    falta:=coalesce(s->>'t'='ruptura' and not q.conta ? 'chefe',false);
+    select z.* into d from rp_pixel_private.dungeons z cross join lateral (select exists(select from rp_pixel_private.olimpo_spawns o where o.i=20075+z.vaga*100 and (o.wakes is null or o.wakes<=t)) vivo) o
+      where z.mapa=n and z.fecha>t and (o.vivo or not falta)
+        and (z.dono=me or grupo is not null and z.party=grupo or z.party is null and exists(select from rp_pixel_private.dungeon_visitas w where w.user_id=me and w.heroi=ch and w.corrida=z.corrida))
+      order by o.vivo desc,(z.dono=me) desc,z.aberta limit 1;
     -- Quem não está neste passo só entra para ajudar a party.
     if s->>'t' is distinct from 'ruptura' and (d.vaga is null or d.party is null) then return '{"erro":"nao_agora"}'; end if;
     -- Entrei sozinho e depois formei uma party: a ruptura passa a ser dela.
     if d.dono=me and grupo is not null and d.party is distinct from grupo then update rp_pixel_private.dungeons z set party=grupo where z.vaga=d.vaga returning * into d; end if;
     if d.vaga is null then
+      -- Uma ruptura aberta por conta. A que já não serve fecha quando a nova abre, se ninguém mais estiver nela, e a nova só um minuto depois da última.
+      if exists(select from rp_pixel_private.dungeons z where z.dono=me and z.mapa>=100 and z.aberta>t-interval '1 minute') then return '{"erro":"espere"}'; end if;
+      update rp_pixel_private.dungeons z set fecha=t where z.dono=me and z.mapa>=100 and z.fecha>t
+        and not exists(select from rp_pixel_private.players pl where pl.user_id<>me and floor(pl.y/2048)=21+z.vaga and pl.updated_at>t-interval '15 seconds');
       select z into area from generate_series(0,least(12,(select (c.valor->>'vagas')::int from rp_pixel_private.cat_config c where c.chave='dungeons'))-1) z left join rp_pixel_private.dungeons o on o.vaga=z
         where o.vaga is null or o.fecha<=t or (o.aberta<t-interval '2 minutes' and not exists(select from rp_pixel_private.players pl where floor(pl.y/2048)=21+z and pl.updated_at>t-interval '2 minutes'))
         order by (o.vaga is null or o.fecha<=t) desc,o.fecha nulls first,z limit 1;
@@ -134,9 +151,9 @@ begin
           aberta=excluded.aberta,fecha=excluded.fecha,solto=false returning * into d;
       perform rp_pixel_private.quest_povoar(d.vaga,m,t);
     end if;
-    insert into rp_pixel_private.dungeon_visitas(user_id,heroi,mapa,janela,corrida) values(me,ch,d.mapa,d.janela,d.corrida) on conflict do nothing;
+    insert into rp_pixel_private.dungeon_visitas as v(user_id,heroi,mapa,janela,corrida) values(me,ch,d.mapa,d.janela,d.corrida) on conflict(user_id,heroi,mapa,janela) do update set corrida=excluded.corrida where v.corrida<>excluded.corrida;
     update rp_pixel_private.players set x=112,y=(21+d.vaga)*2048+112,moving=false,updated_at=t where user_id=me;
-    return jsonb_build_object('ok',true,'quests',rp_pixel_private.quest_estado(me,ch),'dungeon',jsonb_build_object('v',d.vaga,'mapa',d.mapa,'x',112,'y',(21+d.vaga)*2048+112,'fim',round(extract(epoch from d.fecha)*1000),'solto',d.solto));
+    return jsonb_build_object('ok',true,'quests',rp_pixel_private.quest_estado(me,ch),'dungeon',jsonb_build_object('v',d.vaga,'mapa',d.mapa,'x',112,'y',(21+d.vaga)*2048+112,'fim',round(extract(epoch from d.fecha)*1000),'solto',rp_pixel_private.quest_solto(me,ch,d.mapa,d.solto)));
   elsif acao='soltar' then
     if area<21 then return '{"erro":"longe"}'; end if;
     select z.* into d from rp_pixel_private.dungeons z join rp_pixel_private.dungeon_visitas w on w.corrida=z.corrida and w.user_id=me and w.heroi=ch where z.vaga=area-21 and z.fecha>t;
@@ -154,14 +171,14 @@ begin
   else raise exception 'invalid_operation'; end if;
   return jsonb_build_object('ok',true,'quests',rp_pixel_private.quest_estado(me,ch));
 end $$;
-revoke all on function rp_pixel_private.quest_estado(uuid,text),rp_pixel_private.quest_grava(uuid,text,text,int,jsonb,jsonb),rp_pixel_private.quest_contar(uuid,text,jsonb),
+revoke all on function rp_pixel_private.quest_solto(uuid,text,int,boolean),rp_pixel_private.quest_estado(uuid,text),rp_pixel_private.quest_grava(uuid,text,text,int,jsonb,jsonb),rp_pixel_private.quest_contar(uuid,text,jsonb),
   rp_pixel_private.quest_povoar(int,jsonb,timestamptz),rp_pixel_private.quest_command(uuid,text,int,jsonb) from public,anon,authenticated;
 
 -- Ligações com o que já existe. Cada troca confere que o trecho aparece uma vez só.
 do $migration$
 declare src text; nome text; troca text[][]; k int;
 begin
-  foreach nome in array array['jogo_command(text,jsonb)','elite_grade(int,int)','dungeon_estado(uuid,text,int,timestamptz)','excluir_personagem(uuid,text)'] loop
+  foreach nome in array array['jogo_command(text,jsonb)','elite_grade(int,int)','dungeon_estado(uuid,text,int,timestamptz)','excluir_personagem(uuid,text)','dungeon_command(uuid,text,jsonb)','world_command(text,jsonb)'] loop
     src:=pg_get_functiondef(('rp_pixel_private.'||nome)::regprocedure);
     if position('quest' in src)>0 then continue; end if;
     troca:=case split_part(nome,'(',1)
@@ -184,7 +201,19 @@ begin
     res:=']]
      -- Os bichos da ruptura são comuns, não elites: a quest começa no nível 5.
      when 'elite_grade' then array[['if spawn_id between 20000 and 21199 then return case','if spawn_id between 20000 and 21199 then return case when exists(select from rp_pixel_private.dungeons d where d.vaga=(spawn_id-20000)/100 and d.mapa>=100) then 0 /* quest */']]
-     when 'dungeon_estado' then array[['''bau'',v.bau,','''bau'',v.bau,''solto'',d.solto /* quest */,']]
+     when 'dungeon_estado' then array[['''bau'',v.bau,','''bau'',v.bau,''solto'',case when d.mapa>=100 then rp_pixel_private.quest_solto(me,ch,d.mapa,d.solto) else d.solto end /* quest */,']]
+     -- A ruptura não tem baú: o do Premier é só da dungeon.
+     when 'dungeon_command' then array[['    if d.vaga is null then return ''{"erro":"fora"}''; end if;
+    -- O baú','    if d.vaga is null or d.mapa>=100 /* quest */ then return ''{"erro":"fora"}''; end if;
+    -- O baú']]
+     -- Andar reservado, de dungeon ou de ruptura: a posição só vale para quem tem visita à corrida aberta ali. Sem isso, quem ficava 15 s calado aparecia
+     -- na dungeon dos outros, batia no chefe deles e levava o prêmio. Quem está fora fica onde estava; quem já estava num andar que venceu vai para casa.
+     when 'world_command' then array[['then raise exception ''invalid_position'';end if;
+   dd:=','then raise exception ''invalid_position'';end if;
+   if yy>=43008 and not exists(select from rp_pixel_private.dungeons z join rp_pixel_private.dungeon_visitas w on w.corrida=z.corrida where z.vaga=floor(yy/2048)::int-21 and z.fecha>t and w.user_id=me and w.heroi=account.active) then -- quest
+     if a.user_id is null or a.y>=43008 and floor(a.y/2048)<>floor(yy/2048) then xx:=1040; yy:=784; else xx:=a.x; yy:=a.y; end if;
+   end if;
+   dd:=']]
      else array[['  delete from rp_pixel_private.boss_wins where player=me and hero=ch;','  delete from rp_pixel_private.boss_wins where player=me and hero=ch;
   delete from rp_pixel_private.quests where user_id=me and heroi=ch;']] end;
     for k in 1..array_length(troca,1) loop

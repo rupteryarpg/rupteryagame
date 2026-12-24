@@ -51,7 +51,12 @@ const LateralGente=(()=>{
   c.save();c.imageSmoothingEnabled=false;if(sombra){c.fillStyle='#10171e40';c.beginPath();c.ellipse(x+(vira?-a.s[1]:a.s[1]),y,max(11,a.s[0]+2),3.5,0,0,2*Math.PI);c.fill()}
   c.translate(x,y);if(vira)c.scale(-1,1);c.drawImage(im,i*a.w,0,a.w,a.h,round(a.dx*E),round(a.dy*E),round(a.w*E),round(a.h*E));c.restore()
  }
+ // Retrato numa moldura de janela: 1 px do desenho = 2 px da tela, em qualquer tamanho de moldura. A maior mostra a pessoa inteira; as menores, do peito para cima.
+ function retrato(c,id,t){
+  const a=K.gente[id].parado,im=folha(id+'parado',a.src),n=round(c.clientWidth/2);if(!im||!n)return;if(c.width!==n)c.width=c.height=n;
+  const g=c.getContext('2d');g.clearRect(0,0,n,n);g.drawImage(im,a.q[floor(t*8)%a.q.length]*a.w,0,a.w,a.h,round(n/2)-18,n>=a.h?n-a.h:n<24?-1:2,a.w,a.h)
+ }
  // Toque: só quando não há serviço no mesmo ponto (game.js → approach pergunta primeiro aos moradores com loja).
  function toca(o){const g=GENTE.find(g=>g.wx!=null&&abs(o.x-g.wx)<=13&&o.y<=g.wy+4&&o.y>=g.wy-44&&hypot(p.x-g.wx,p.y-g.wy)<420&&Lateral.faixa(Frontier.huntAt(p),p)===Lateral.zonas.inicial.faixas[g.f]);if(!g)return false;for(const q of GENTE)if(q===g||q.junto&&q.junto===g.junto){if(!(q.para>0))q.desde=agora();q.para=agora()+3}return true}
- return {GENTE,lista,desenha,toca,pinta}
+ return {GENTE,lista,desenha,toca,pinta,retrato}
 })();

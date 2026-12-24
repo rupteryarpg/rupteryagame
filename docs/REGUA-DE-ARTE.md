@@ -108,5 +108,9 @@ Quem faz é o agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md). A ba
 - [ ] Ação principal em ouro, perigo e fechar em rubro, desligado apagado; a escolhida fica acesa.
 - [ ] Vida, mana e XP legíveis sem ler o número: cor, altura do líquido e pulso abaixo de 30%.
 - [ ] Fotografar em 1280 × 720, 1366 × 641, 1920 × 969, 390 × 844 e 844 × 390: mesmo tamanho de letra, mesma borda, nada cortado, nada por cima do herói, da ficha ou do resumo da hunt.
-- [ ] HUD no celular: `node ferramentas/hud-celular.cjs` sem nenhum botão coberto, em pé e deitado.
+- [ ] HUD no celular: `node ferramentas/hud-celular.cjs` sem nenhum botão coberto e nada em cima do herói (nome, vida e corpo), em pé e deitado, até 667 × 375.
+- [ ] Ícone no relevo de `arte/ui/relevo.py`: contorno preto fechado, de 4 a 6 tons, em 2 px por pixel (1 px em tela baixa). O que já existe na barra é reaproveitado, não redesenhado.
+- [ ] O botão da ação principal fica preso no pé da janela e aparece sem rolar em 844 × 390 e 667 × 375 (`aprovado-tela.cjs` acusa o escondido). O que rola tem seta.
+- [ ] O toque que abre a janela não escolhe nada dentro dela. Fechar devolve o jogo como estava, com o Auto ligado se já estava.
+- [ ] Retrato em moldura: 1 px do desenho = 2 px da tela (`LateralGente.retrato`).
 - [ ] Dano, vida, mana e cura em número inteiro, na tela e por dentro; chance e porcentagem com uma casa no máximo (3,5%): `node ferramentas/sem-decimais.cjs` joga com cada classe e confere.

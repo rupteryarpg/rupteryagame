@@ -17,7 +17,7 @@ function conteudo(f){
  return t
 }
 const impressao=p=>{const h=crypto.createHash('sha256');for(const f of le(LISTA).pecas[p].fontes)h.update(f+'\n'+conteudo(f)+'\n');return h.digest('hex').slice(0,24)}
-const itens=p=>{const L=le(LISTA),q=L.pecas[p];if(!q)throw Error('peça desconhecida: '+p);return [...(q.so?L.todas.filter(i=>i[0]==='historia'):L.todas),...q.tipos.flatMap(t=>L[t])]}
+const itens=p=>{const L=le(LISTA),q=L.pecas[p];if(!q)throw Error('peça desconhecida: '+p);return [...L.todas.filter(i=>!q.gerais||q.gerais.includes(i[0])),...q.tipos.flatMap(t=>L[t])]} // `gerais`: os itens da lista 'todas' que valem para esta peça (sem ele, todos)
 function estado(p){const s=le(SELOS).selos[p];return !s?'sem selo':s.impressao===impressao(p)?'aprovada':'mudou depois do selo'}
 const confere=()=>Object.fromEntries(Object.keys(le(LISTA).pecas).map(p=>[p,estado(p)]))
 // O que falta para cada quest pronta abrir.

@@ -5,11 +5,17 @@
 //  · recompensa: o dono ainda não definiu. A tela diz "a definir" e o servidor não paga nada por terminar.
 const RPQuests=window.RPQuests=(()=>{
  const G=/* @json quests.json */null,T=32,POR=Object.fromEntries(G.lista.map(q=>[q.id,q])),el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e}
- const erros={longe:'Volte para a cidade e fale com a Cartógrafa.',nivel:'Seu nível ainda é baixo para esta quest.',muitas:'Você já tem '+G.maximo+' quests abertas. Termine uma antes.',em_criacao:'Esta quest ainda está em criação.',cheias:'Todas as rupturas estão ocupadas. Tente de novo em instantes.',guardas:'Derrote os guardas primeiro.',nao_agora:'Ainda não é a hora deste passo.',offline:'Sem conexão com o servidor.',ja_tem:'Você já aceitou esta quest.',nao_tem:'Você não está nesta quest.'}
+ const erros={longe:'Volte para a cidade e fale com a Cartógrafa.',nivel:'Seu nível ainda é baixo para esta quest.',muitas:'Você já tem '+G.maximo+' quests abertas. Termine uma antes.',em_criacao:'Esta quest ainda está em criação.',cheias:'Todas as rupturas estão ocupadas. Tente de novo em instantes.',espere:'Sua ruptura acabou de abrir. Espere um minuto para abrir outra.',guardas:'Derrote os guardas primeiro.',nao_agora:'Ainda não é a hora deste passo.',offline:'Sem conexão com o servidor.',ja_tem:'Você já aceitou esta quest.',nao_tem:'Você não está nesta quest.'}
  let minhas={},ajuda=[],heroi='',sel=null,d=null,pedindo=false,buscado=0,conversaAberta=null,desistindo=''
  const local=()=>!window.RPWorld?.live?.()
  const nomeDe=id=>MOB_TYPES[id]?.name||id,regiao=id=>Frontier.special[id]?.name||''
  const passo=q=>{const m=minhas[q.id];return m&&!m.f?q.passos[m.p]:null}
+ // "na Ruptura de Morvane", "o Aprendiz", "a Medusa". Quest nova com nome feminino: a primeira palavra dele entra aqui.
+ const FEM=/^(Arena|Astrônoma|Barda|Cartógrafa|Caçadora|Cidade|Domadora|Engrenagem|Exploradora|Fera|Medusa|Mente|Mãe|Nave|Noite|Oficina|Primeira|Prisão|Relojoeira|Ruptura|Sombra)(?= |$)/,ela=n=>FEM.test(n)
+ // Em que trecho da hunt o bicho nasce, quando não é em todos: sem isso o herói procura no trecho errado.
+ function trecho(k,r){const z=Frontier.special[r],Z=z&&Lateral.zonas[z.key];if(!Z)return '';const f=new Set((Z.vagas||[]).filter(v=>v.k===k).map(v=>Z.faixas.findLast(f=>v.y>=f.y0)?.nome));return f.size&&f.size<Z.faixas.length?[...f].join(' e '):''}
+ // Quest em criação é rascunho: nome, história e chefe só aparecem para o dono (contas do menu Dev) e nas prévias.
+ const rascunho=q=>!q.pronta&&window.RPBanco?.producao!==false&&!(typeof DevMenu!=='undefined'&&DevMenu.pode?.())
  // Em que pé está a quest para este herói.
  function estado(q){
   const m=minhas[q.id];if(m?.f)return 'feita';if(m)return passo(q)?.t==='falar'?'entregar':'andamento'
@@ -36,18 +42,16 @@ const RPQuests=window.RPQuests=(()=>{
  const GENTE={cartografa:'Cartógrafa',aprendiz:'Aprendiz'}
  function conversa(quem,falas,fim){
   conversaAberta?.fecha(false);if(!falas?.length)return fim?.()
-  const c=el('div','');c.id='rp-fala';c.setAttribute('role','dialog');c.setAttribute('aria-label',GENTE[quem]);const foto=el('canvas','fl-foto'),x=el('p',''),nome=el('b','',GENTE[quem]),b=el('button','gd-ok','Continuar');foto.width=foto.height=48;b.type='button';x.setAttribute('aria-live','polite')
+  const c=el('div','');c.id='rp-fala';c.setAttribute('role','dialog');c.setAttribute('aria-label',GENTE[quem]);const foto=el('canvas','fl-foto'),x=el('p',''),nome=el('b','',GENTE[quem]),b=el('button','gd-ok','Continuar');b.type='button';x.setAttribute('aria-live','polite')
   const meio=el('div','fl-meio');meio.append(nome,x);c.append(foto,meio,b);(d?.open?d:document.body).append(c)
   let i=0,t0=performance.now(),vivo=true;const inteira=()=>window.RPIdioma?.traduz?.(falas[i])??falas[i]
   const mostra=()=>{const s=inteira(),n=Math.floor((performance.now()-t0)/22);x.textContent=n>=s.length?falas[i]:s.slice(0,n);b.textContent=i===falas.length-1?'Entendi':'Continuar'}
   const anda=()=>{const s=inteira();if((performance.now()-t0)/22<s.length){t0=-1e9;return mostra()}if(++i>=falas.length)return fecha(true);t0=performance.now();mostra()}
   const fecha=ok=>{if(!vivo)return;vivo=false;clearInterval(r);c.remove();removeEventListener('keydown',tecla,true);if(conversaAberta===eu)conversaAberta=null;if(ok)fim?.()}
   const tecla=e=>{if(['Enter',' ','Escape'].includes(e.key)){e.preventDefault();e.stopImmediatePropagation();anda()}},eu={fecha,quem}
-  const r=setInterval(()=>{mostra();retrato(foto,quem,'parado')},60);c.onclick=anda;addEventListener('keydown',tecla,true);conversaAberta=eu;mostra();retrato(foto,quem,'parado');b.focus({preventScroll:true})
+  const r=setInterval(()=>{mostra();retrato(foto,quem)},60);c.onclick=anda;addEventListener('keydown',tecla,true);conversaAberta=eu;mostra();retrato(foto,quem);b.focus({preventScroll:true})
  }
- // O rosto: a mesma folha do mapa, no mesmo pixel, recortada do peito para cima.
- const FOTO={cartografa:[8,47],aprendiz:[2,43]}
- function retrato(c,quem,anim){const g=c.getContext('2d'),[x,y]=FOTO[quem];g.clearRect(0,0,c.width,c.height);g.save();g.scale(c.width/36,c.height/36);LateralGente.pinta(g,quem,anim,18-x,y+4,performance.now()/1000,{sombra:false});g.restore()}
+ const retrato=(c,quem)=>LateralGente.retrato(c,quem,performance.now()/1000)
  // ---------- ações ----------
  const aceitar=q=>conversa('cartografa',q.falas?.aceitar,async()=>{const r=await pede('aceitar',q.id);if(r){log('Quest aceita: '+q.nome,'good');window.RPSom?.fx?.('mochila',.6)}})
  const entregar=q=>conversa('cartografa',q.falas?.fim,async()=>{const r=await pede('falar',q.id);if(r){notify('Quest concluída: '+q.nome);log('Quest concluída: '+q.nome,'good');window.RPSom?.fx?.('nivel',.8);sel=proxima()?.id||q.id;pinta()}})
@@ -78,14 +82,15 @@ const RPQuests=window.RPQuests=(()=>{
   const m=mapa();if(!m?.preso||n!==m.preso.n)return;const x=x0+m.preso.x*T+16,y=(z.base+m.preso.y)*T+26;if(x<cx-300||x>cx+vw+300)return
   if(!m.c.solto){LateralGente.pinta(c,'gaiola','tras',x,y,t,{sombra:false});LateralGente.pinta(c,m.preso.quem,'faz',x,y,t);LateralGente.pinta(c,'gaiola','frente',x,y,t,{sombra:false})
    const s=guardas()?0:Math.round(Math.sin(t*4)*2);if(!guardas())glifo(c,'nova',x,y-78+s);return}
-  if(!saida)return LateralGente.pinta(c,m.preso.quem,'parado',x,y,t,{vira:p.x<x});const u=worldTime-saida.t;if(u<2.6){c.save();c.globalAlpha=Math.min(1,(2.6-u)*1.6);LateralGente.pinta(c,m.preso.quem,'anda',x+u*66,y,t,{andou:u*66,ciclo:27.9});c.restore()}
+  if(!saida){if(conversaAberta?.quem===m.preso.quem)LateralGente.pinta(c,m.preso.quem,'parado',x,y,t,{vira:p.x<x});return}
+  const u=worldTime-saida.t,l=m.preso.n%2?1:-1;if(u<2.6){c.save();c.globalAlpha=Math.min(1,(2.6-u)*1.6);LateralGente.pinta(c,m.preso.quem,'anda',x+l*u*66,y,t,{vira:l<0,andou:u*66,ciclo:27.9});c.restore()} // para o lado da entrada do trecho
  }
  // O que falta neste andar, para o painel do alto: [texto, está livre?].
  function objetivo(n,vivos){
   const m=mapa(),q=vivos(n);if(!m)return ['',true]
-  if(n===3)return m.c.premier===false?[vencida()?'Ruptura vencida':'Falta libertar o '+GENTE[m.preso.quem],vencida()]:['Derrote o '+nomeDe(m.chefe),false]
+  const preso=GENTE[m.preso?.quem]||'',chefe=nomeDe(m.chefe);if(n===3)return m.c.premier===false?[vencida()?'Ruptura vencida':ela(preso)?'Falta libertar a '+preso:'Falta libertar o '+preso,vencida()]:[ela(chefe)?'Derrote a '+chefe:'Derrote o '+chefe,false]
   if(q)return [q===1?'Falta 1 inimigo':'Faltam '+q+' inimigos',false]
-  if(m.preso?.n===n&&!m.c.solto)return ['Liberte o '+GENTE[m.preso.quem],false]
+  if(m.preso?.n===n&&!m.c.solto)return [ela(preso)?'Liberte a '+preso:'Liberte o '+preso,false]
   return ['Passagem aberta '+(n===1?'←':'→'),true]
  }
  // ---------- sinais ----------
@@ -93,28 +98,28 @@ const RPQuests=window.RPQuests=(()=>{
  function glifo(c,nome,x,y,k=1){if(!folha){folha=new Image();folha.src=QUESTS_ARTE.src}if(!folha.width)return;c.drawImage(folha,QUESTS_ARTE.nomes.indexOf(nome)*16,0,16,16,Math.round(x-8*k),Math.round(y-8*k),16*k,16*k)}
  // "!" quando há quest nova para o nível do herói, "?" quando há uma para entregar ou uma ruptura para abrir.
  function sinal(c,x,y,t){
-  const l=G.lista.map(estado),abre=G.lista.some(q=>passo(q)?.t==='ruptura'),k=l.includes('entregar')||abre?'volta':l.includes('nova')?'nova':'';if(k)glifo(c,k,x,y-8+Math.round(Math.sin(t*3.4)*2),1.25)
+  const l=G.lista.map(estado),abre=G.lista.some(q=>passo(q)?.t==='ruptura'),k=l.includes('entregar')||abre?'volta':l.includes('nova')?'nova':'';if(k)glifo(c,k,x,y-8+Math.round(Math.sin(t*3.4)*2))
  }
  const icone=nome=>{const i=el('i','qs-i');i.style.backgroundImage='url('+QUESTS_ARTE.src+')';i.style.backgroundPositionX=-QUESTS_ARTE.nomes.indexOf(nome)*16+'px';i.setAttribute('aria-hidden','true');return i}
  // ---------- janela ----------
  const SINAL={feita:['feito','Concluída'],entregar:['volta','Entregar'],andamento:['','Em andamento'],nova:['nova','Nova'],nivel:['','Nível baixo'],criacao:['','Em criação']}
  function tarefas(q){ // as linhas de cada passo: [ícone, verbo, o quê, contagem, pronto?]
   const m=minhas[q.id],out=[];q.passos.forEach((s,i)=>{const feito=!!m&&(m.f||m.p>i),agora=!!m&&!m.f&&m.p===i,c=agora?m.c||{}:{}
-   const poe=(ic,verbo,oque,n,ok)=>out.push({ic,verbo,oque,n,ok:feito||ok,agora})
-   if(s.t==='cacar')for(const [k,n] of s.alvos)poe('cacar','Caçar',nomeDe(k),(feito?n:c[k]||0)+' / '+n,(c[k]||0)>=n)
-   else if(s.t==='ruptura'){poe('ruptura','Entrar em',s.mundo,'',!!(c.solto||c.chefe));if(s.preso)poe('preso','Libertar',s.preso,'',!!c.solto);poe('chefe','Derrotar',s.nomeChefe,'',!!c.chefe)}
-   else if(s.t==='chefe')poe('chefe','Derrotar',s.nomeChefe,'',false)
-   else poe('falar','Falar com',GENTE.cartografa,'',false)});return out
+   const poe=(ic,verbo,oque,n,ok,onde='')=>out.push({ic,verbo,oque,n,ok:feito||ok,agora,onde}),derrota=(s,ok)=>poe('chefe',ela(s.nomeChefe)?'Derrotar a':'Derrotar o',s.nomeChefe,'',ok)
+   if(s.t==='cacar')for(const [k,n] of s.alvos)poe('cacar','Caçar',nomeDe(k),(feito?n:c[k]||0)+' / '+n,(c[k]||0)>=n,trecho(k,q.regiao))
+   else if(s.t==='ruptura'){poe('ruptura',ela(s.mundo)?'Entrar na':'Entrar no',s.mundo,'',!!(c.solto||c.chefe));if(s.preso)poe('preso',ela(s.preso)?'Libertar a':'Libertar o',s.preso,'',!!c.solto);derrota(s,!!c.chefe)}
+   else if(s.t==='chefe')derrota(s,false)
+   else poe('falar','Falar com a',GENTE.cartografa,'',false)});return out
  }
  function linha(q){
-  const e=estado(q),b=el('button','qs-linha');b.type='button';b.dataset.estado=e;b.setAttribute('aria-pressed',String(sel===q.id));const n=el('i','qs-nivel',String(q.nivel)),t=el('span','');t.append(el('b','',q.nome),el('small','',regiao(q.regiao)))
-  const f=el('em','');if(SINAL[e][0])f.append(icone(SINAL[e][0]));else if(e==='andamento'){const l=tarefas(q);f.textContent=l.filter(x=>x.ok).length+' / '+l.length}else f.textContent=e==='nivel'?'Nível '+q.nivel:'Em criação'
+  const e=estado(q),b=el('button','qs-linha');b.type='button';b.dataset.estado=e;b.setAttribute('aria-pressed',String(sel===q.id));const n=el('i','qs-nivel',String(q.nivel)),t=el('span','');t.append(el('b','',rascunho(q)?'Quest em criação':q.nome),el('small','',regiao(q.regiao)))
+  const f=el('em','');if(SINAL[e][0])f.append(icone(SINAL[e][0]));else if(e==='andamento'){const l=tarefas(q).filter(x=>x.agora),n=l.filter(x=>x.n).map(x=>x.n.split(' / ').map(Number)),soma=i=>n.reduce((a,x)=>a+x[i],0);f.textContent=n.length?soma(0)+' / '+soma(1):l.filter(x=>x.ok).length+' / '+l.length}else f.textContent=e==='nivel'?'Nível '+q.nivel:'Em criação'
   f.title=SINAL[e][1];b.append(n,t,f);b.onclick=()=>{sel=q.id;desistindo='';d.dataset.ver='ficha';pinta()};return b
  }
  function ficha(q){
-  const e=estado(q),s=passo(q),na=Frontier.town(p),f=el('section','qs-ficha');f.append(el('h3','',q.nome));const sub=el('p','qs-sub');sub.append(el('span','','Nível '+q.nivel),el('span','',regiao(q.regiao)));if(q.party)sub.append(el('span','','Em party'));f.append(sub,el('p','qs-texto',q.resumo))
-  const ol=el('ul','qs-passos');for(const l of tarefas(q)){const li=el('li',l.ok?'feito':l.agora?'agora':'');li.append(icone(l.ok?'feito':l.ic),el('span','',l.verbo),el('b','',l.oque));if(l.n)li.append(el('em','',l.n));ol.append(li)}f.append(ol)
-  const r=el('p','qs-premio');r.append(icone('premio'),el('span','','Recompensa'),el('b','','A definir'));f.append(r)
+  const e=estado(q),s=passo(q),na=Frontier.town(p),f=el('section','qs-ficha'),R=el('div','qs-rola'),raso=rascunho(q);R.append(el('h3','',raso?'Quest em criação':q.nome));const sub=el('p','qs-sub');sub.append(el('span','','Nível '+q.nivel),el('span','',regiao(q.regiao)));if(q.party&&!raso)sub.append(el('span','','Em party'));R.append(sub);if(!raso)R.append(el('p','qs-texto',q.resumo))
+  const ol=el('ul','qs-passos');if(!raso)for(const l of tarefas(q)){const li=el('li',l.ok?'feito':l.agora?'agora':''),oque=el('b','',l.oque);if(l.onde)oque.append(el('small','',l.onde));li.append(icone(l.ok?'feito':l.ic),el('span','',l.verbo),oque);if(l.n)li.append(el('em','',l.n));ol.append(li)}R.append(ol)
+  const r=el('p','qs-premio');r.append(icone('premio'),el('span','','Recompensa'),el('b','','A definir'));R.append(r);f.append(R);R.tabIndex=-1;const mais=()=>R.toggleAttribute('data-mais',R.scrollHeight-R.clientHeight-R.scrollTop>6);R.onscroll=mais;requestAnimationFrame(mais)
   const pe=el('footer',''),bt=(t,fn,c='')=>{const b=el('button',c,t);b.type='button';b.onclick=()=>fn(q);pe.append(b);return b}
   if(e==='nova')na?bt('Aceitar quest',aceitar,'gd-ok'):pe.append(el('p','','Fale com a Cartógrafa, na praça da cidade.'))
   else if(e==='nivel')pe.append(el('p','','Você é nível '+p.level+'. Volte no nível '+q.nivel+'.'))
@@ -122,18 +127,18 @@ const RPQuests=window.RPQuests=(()=>{
   else if(e==='entregar')na?bt('Falar com a Cartógrafa',entregar,'gd-ok'):pe.append(el('p','','Volte para a cidade e fale com a Cartógrafa.'))
   else if(s){if(s.t==='cacar')bt('Ir caçar',cacar,'gd-ok');else if(s.t==='ruptura')na?bt('Entrar na ruptura',entrar,'gd-ok'):pe.append(el('p','','A Cartógrafa abre a passagem, na praça da cidade.'));else if(s.t==='chefe')bt('Ver a sala do chefe',()=>{fecha();Salas.open(s.chefe)},'gd-ok')}
   if(ajuda.includes(q.id)&&s?.t!=='ruptura'&&na)bt('Ajudar a party na ruptura',entraNaRuptura,'gd-ok')
-  if(e==='andamento'||e==='entregar')bt(desistindo===q.id?'Confirmar desistência':'Desistir',desistir)
+  if(e==='andamento')bt(desistindo===q.id?'Confirmar desistência':'Desistir',desistir,'gd-mal')
   f.append(pe);return f
  }
  function pinta(){
-  rastreia();if(!d?.open)return;const L=d.querySelector('.qs-lista'),y=L.scrollTop;L.replaceChildren(...G.lista.map(linha));L.scrollTop=y;const q=POR[sel]||G.lista[0];d.querySelector('.qs-ficha').replaceWith(ficha(q))
+  rastreia();if(!d?.open)return;const L=d.querySelector('.qs-lista'),y=L.scrollTop;L.replaceChildren(...G.lista.map(linha));L.scrollTop=y;const q=POR[sel]||G.lista[0];const F=d.querySelector('.qs-ficha'),rolou=F.dataset.quest===q.id?F.querySelector('.qs-rola')?.scrollTop||0:0,nova=ficha(q);nova.dataset.quest=q.id;F.replaceWith(nova);nova.querySelector('.qs-rola').scrollTop=rolou
   const f=G.lista.filter(q=>estado(q)==='feita').length;d.querySelector('.qs-conta').textContent=f+' de '+G.lista.length+' concluídas'
  }
  function abrir(id){
   if(typeof ready==='undefined'||!ready||!p)return;if(!d){d=el('dialog','gd-win');d.id='rp-quests';d.setAttribute('aria-label','Quests')
-   const h=el('header',''),foto=el('canvas','qs-foto'),t=el('div','qs-titulo'),x=el('button','','×'),v=el('button','qs-volta','‹ Lista');foto.width=foto.height=48;t.append(el('b','','Quests'),el('small','qs-conta'));x.type=v.type='button';x.dataset.fechar='';x.setAttribute('aria-label','Fechar');x.onclick=fecha;v.onclick=()=>{d.dataset.ver='lista'};h.append(foto,t,v,x)
-   const c=el('div','qs-corpo');c.append(el('nav','qs-lista'),el('section','qs-ficha'));d.append(h,c);d.onclose=()=>{conversaAberta?.fecha(false);paused=antes};d.onclick=e=>{if(e.target===d&&!conversaAberta)fecha()};d.addEventListener('cancel',e=>{if(conversaAberta)e.preventDefault()});document.body.append(d);setInterval(()=>d.open&&retrato(foto,'cartografa','parado'),110)}
-  if(!d.open){antes=paused;keys={};path=[];target=null;if(window.RHUNT?.farm().on)window.RHUNT.desligar();d.showModal()}
+   const h=el('header',''),foto=el('canvas','qs-foto'),t=el('div','qs-titulo'),x=el('button','','×'),v=el('button','qs-volta','‹ Lista');t.append(el('b','','Quests'),el('small','qs-conta'));x.type=v.type='button';x.dataset.fechar='';x.setAttribute('aria-label','Fechar');x.onclick=fecha;v.onclick=()=>{d.dataset.ver='lista'};h.append(foto,t,v,x)
+   const c=el('div','qs-corpo');c.append(el('nav','qs-lista'),el('section','qs-ficha'));d.append(h,c);d.onclose=()=>{conversaAberta?.fecha(false);paused=antes};d.onclick=e=>{if(e.target===d&&!conversaAberta)fecha()};d.addEventListener('cancel',e=>{if(conversaAberta)e.preventDefault()});document.body.append(d);setInterval(()=>d.open&&retrato(foto,'cartografa'),110)}
+  if(!d.open){antes=paused;keys={};d.showModal()} // o jogo segue como estava: o Auto continua ligado
   sel=id||proxima()?.id||G.lista.find(q=>estado(q)==='nivel')?.id||G.lista[0].id;d.dataset.ver=id||innerWidth>=700||estado(POR[sel])==='entregar'?'ficha':'lista';pinta();const a=d.querySelector('.qs-linha[aria-pressed=true]');a?.scrollIntoView({block:'center'});pede('lista')
  }
  let antes=false;const fecha=()=>{if(d?.open)d.close()}
@@ -145,7 +150,7 @@ const RPQuests=window.RPQuests=(()=>{
   const l=tarefas(q).find(x=>x.agora&&!x.ok);if(!l)return;const k=[q.id,l.verbo,l.oque,l.n].join('|');chip.dataset.quest=q.id;if(chip.dataset.k===k)return;chip.dataset.k=k;chip.replaceChildren(icone(l.ic),el('span','',l.oque));if(l.n)chip.append(el('b','',l.n));chip.title=q.nome
  }
  setInterval(()=>{
-  if(typeof ready==='undefined'||!ready||!p||local())return
+  if(typeof ready==='undefined'||!ready||!p)return;if(local()){heroi='';return} // ao voltar, a lista é pedida de novo
   const eu=(window.RPWorld?.eu?.()||'')+'/'+p.id;if(eu!==heroi&&!pedindo&&performance.now()-buscado>2500){buscado=performance.now();const h=eu;pede('lista').then(r=>{if(r)heroi=h})}
   if(!mapa())saida=null;rastreia()
  },500)

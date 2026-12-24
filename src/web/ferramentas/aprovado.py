@@ -99,7 +99,7 @@ def main():
         v=json.load(open(a[0]))[a[1]]
         for t,m in med_janela(v).items():
             ruim+=confere(a[1]+' · '+t,m,D['janela']['faixa'][t])
-            for k,x in (('sai da tela',v[t]['fora']),('letra fora do jogo',[f for f in v[t]['fontes'] if f not in D['janela']['letras']]),('texto cortado',v[t]['cortados'])):
+            for k,x in (('sai da tela',v[t]['fora']),('letra fora do jogo',[f for f in v[t]['fontes'] if f not in D['janela']['letras']]),('texto cortado',v[t]['cortados']),('botão principal escondido',v[t].get('escondidos'))):
                 if x:print('  NÃO PASSOU',k,x if x is not True else '');ruim.append(k)
     elif modo=='texto':
         F=D['texto']['faixa'];L=[]

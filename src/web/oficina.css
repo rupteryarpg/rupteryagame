@@ -372,7 +372,7 @@ html body #sl-room>footer{position:static;border-bottom:0;border-top:2px solid #
 html body .gd-win>header b{font:28px/1 Jersey,monospace;color:var(--of-ouro);text-shadow:0 2px #0b0913}
 html body :is(#sl-room,.gd-win) button{font:18px/1.1 Jersey,monospace;min-height:35px;padding:6px 10px 8px;white-space:normal}
 html body :is(#sl-room #sl-close,.gd-win [data-fechar]){min-width:36px;padding:0 0 4px;display:grid;place-items:center;font-size:24px}
-html body .gd-win .gd-mal{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;}
+html body :is(#sl-room,.gd-win) .gd-mal{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;}
 html body :is(#sl-room,.gd-win) :is(input,select){background:#101118;color:var(--of-papel);border:2px solid #786655;border-radius:0;box-shadow:inset 2px 2px #080910;font:17px/1.15 Jersey,monospace;max-width:100%}
 html body #sl-room article{grid-template-columns:230px minmax(0,1fr)}
 html body #sl-list{background:#10111a;border-right:2px solid #3f435b;padding:8px;gap:6px}

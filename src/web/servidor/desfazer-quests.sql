@@ -1,10 +1,14 @@
--- Desfaz quests.sql: as funções voltam ao que eram e a operação 'quest' some. A tabela de quests fica guardada (o que cada herói já fez):
--- para apagar também, só com autorização, `drop table rp_pixel_private.quests`. Rode com ninguém dentro de uma ruptura.
+-- Desfaz quests.sql: as funções voltam ao que eram e a operação 'quest' some, com as rupturas abertas, os bichos delas, as criaturas que só existem nelas
+-- e a coluna `solto`. Só a tabela de quests fica, porque guarda o que cada herói já fez: para apagar também, só com autorização,
+-- `drop table rp_pixel_private.quests`. Quem estiver dentro de uma ruptura volta para a cidade.
+delete from rp_pixel_private.olimpo_spawns o using rp_pixel_private.dungeons d where d.mapa>=100 and o.i between 20000+d.vaga*100 and 20099+d.vaga*100;
+update rp_pixel_private.players p set x=1040,y=784,moving=false from rp_pixel_private.dungeons d where d.mapa>=100 and floor(p.y/2048)=21+d.vaga;
+delete from rp_pixel_private.dungeon_visitas where mapa>=100;
 delete from rp_pixel_private.dungeons where mapa>=100;
 do $migration$
 declare src text; nome text; troca text[][]; k int;
 begin
-  foreach nome in array array['jogo_command(text,jsonb)','elite_grade(int,int)','dungeon_estado(uuid,text,int,timestamptz)','excluir_personagem(uuid,text)'] loop
+  foreach nome in array array['jogo_command(text,jsonb)','elite_grade(int,int)','dungeon_estado(uuid,text,int,timestamptz)','excluir_personagem(uuid,text)','dungeon_command(uuid,text,jsonb)','world_command(text,jsonb)'] loop
     src:=pg_get_functiondef(('rp_pixel_private.'||nome)::regprocedure);
     if position('quest' in src)=0 then continue; end if;
     troca:=case split_part(nome,'(',1)
@@ -20,7 +24,12 @@ begin
       ['  if op=''quest'' then return rp_pixel_private.quest_command(me,ch,(c->>''level'')::int,payload); end if;
 ','']]
      when 'elite_grade' then array[[' when exists(select from rp_pixel_private.dungeons d where d.vaga=(spawn_id-20000)/100 and d.mapa>=100) then 0 /* quest */','']]
-     when 'dungeon_estado' then array[['''solto'',d.solto /* quest */,','']]
+     when 'dungeon_estado' then array[['''solto'',case when d.mapa>=100 then rp_pixel_private.quest_solto(me,ch,d.mapa,d.solto) else d.solto end /* quest */,','']]
+     when 'dungeon_command' then array[[' or d.mapa>=100 /* quest */','']]
+     when 'world_command' then array[['
+   if yy>=43008 and not exists(select from rp_pixel_private.dungeons z join rp_pixel_private.dungeon_visitas w on w.corrida=z.corrida where z.vaga=floor(yy/2048)::int-21 and z.fecha>t and w.user_id=me and w.heroi=account.active) then -- quest
+     if a.user_id is null or a.y>=43008 and floor(a.y/2048)<>floor(yy/2048) then xx:=1040; yy:=784; else xx:=a.x; yy:=a.y; end if;
+   end if;','']]
      else array[['
   delete from rp_pixel_private.quests where user_id=me and heroi=ch;','']] end;
     for k in 1..array_length(troca,1) loop
@@ -31,5 +40,10 @@ begin
   end loop;
 end $migration$;
 drop function if exists rp_pixel_private.quest_command(uuid,text,int,jsonb),rp_pixel_private.quest_contar(uuid,text,jsonb),rp_pixel_private.quest_grava(uuid,text,text,int,jsonb,jsonb),
-  rp_pixel_private.quest_povoar(int,jsonb,timestamptz),rp_pixel_private.quest_estado(uuid,text);
+  rp_pixel_private.quest_povoar(int,jsonb,timestamptz),rp_pixel_private.quest_solto(uuid,text,int,boolean),rp_pixel_private.quest_estado(uuid,text);
+alter table rp_pixel_private.dungeons drop column if exists solto;
+-- [so-das-rupturas]
+delete from rp_pixel_private.cat_espolio where criatura in ('q_olho','w_eye_fenda','w_rat_fenda');
+delete from rp_pixel_private.cat_criaturas where id in ('q_olho','w_eye_fenda','w_rat_fenda');
+-- [/so-das-rupturas]
 delete from rp_pixel_private.cat_config where chave='quests';

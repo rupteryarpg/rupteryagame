@@ -277,5 +277,5 @@ const DevMenu=(()=>{
  }
  const itens=()=>allowed&&!!checked&&checked===window.RPWorld?.user()&&RPWorld.live()
  window.RPDev={lista,golpes:meusGolpes,party,itens,meus:()=>spawned}
- return {spawn,clear,toggle,live:()=>spawned.slice()}
+ return {spawn,clear,toggle,live:()=>spawned.slice(),pode:()=>allowed}
 })()

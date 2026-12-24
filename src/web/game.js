@@ -837,7 +837,7 @@ const hosts=[
  {id:'w_alchemist',name:'Alquimista',bar:54},
  {id:'w_enchanter',name:'Encantadora',bar:54},
  {id:'w_hunt',name:'Casa de Caça',bar:55},
- {id:'w_quests',name:'Quests',bar:52}, // a Cartógrafa (quests.js); o desenho dela fica em lateral-gente.js
+ {id:'w_quests',name:'Cartógrafa',bar:52}, // a Cartógrafa (quests.js); o desenho dela fica em lateral-gente.js
  {id:'w_depot',name:'Depot',bar:42} // o baú da conta (depot.js); o desenho dele fica em lateral.js
 ];
 units.w_hunt={...units.w_blacksmith};
@@ -1414,9 +1414,12 @@ function install(){
   }
   if(e.key?.toLowerCase()==='b'&&!e.repeat&&!paused){e.preventDefault();e.stopImmediatePropagation();showGuide()}
  },true);
+ // O dedo que abre a janela não escolhe nada dentro dela: o clique que nasce desse mesmo toque é engolido, uma vez.
+ const engole=()=>{const f=e=>{e.stopImmediatePropagation();e.preventDefault()},tira=()=>removeEventListener('click',f,true),solta=()=>setTimeout(tira,60);
+  addEventListener('click',f,true);setTimeout(()=>{addEventListener('pointerup',solta,{once:true,capture:true});addEventListener('pointercancel',solta,{once:true,capture:true});addEventListener('pointerdown',tira,{once:true,capture:true})});setTimeout(tira,1500)};
  cv.addEventListener('pointerdown',e=>{
   if(!ready||p.dead||paused)return;const o=eventXY(e);
-  if(interact(o)){e.stopImmediatePropagation();e.preventDefault()}else if(town(p))LateralGente.toca(o)
+  if(interact(o)){e.stopImmediatePropagation();e.preventDefault();engole()}else if(town(p))LateralGente.toca(o)
  },true);
  $('atlasView').onclick=e=>mapClick(e,huntAt(p))
 }

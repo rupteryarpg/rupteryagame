@@ -1,4 +1,4 @@
-// HUD em celular e tablet com o aviso de elite à vista e o Battle Log fechado e aberto: nenhum botão pode ficar coberto.
+// HUD em celular e tablet com o aviso de elite à vista e o Battle Log fechado e aberto: nenhum botão pode ficar coberto, nem o herói (nome, vida e corpo).
 // node ferramentas/hud-celular.cjs [390x844,844x390,...] [pasta das fotos]   ·   QUEST=1 confere com o aviso de duas quests na tela
 const {iniciar}=require('../servidor/teste/jogo.cjs')
 ;(async()=>{for(const t of (process.argv[2]||'390x844,390x664,360x640,844x390,740x360,667x375,768x1024').split(',')){const [w,h]=t.split('x').map(Number),j=await iniciar({tela:{width:w,height:h,celular:true}}),p=j.pagina;try{
@@ -6,7 +6,9 @@ const {iniciar}=require('../servidor/teste/jogo.cjs')
  if(process.env.QUEST){await j.banco.sql(`insert into rp_pixel_private.quests(user_id,heroi,quest,passo,conta) values($1,'glad','q001',0,'{"w_rat":3}'),($1,'glad','q005',0,'{"w_rat_gigante":2}')`,[j.contas[0].id]);await p.evaluate(()=>RPQuests.abrir());await p.waitForTimeout(700);await p.evaluate(()=>RPQuests.fecha())}
  await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};p.maxhp=p.hp=1e5;Frontier.go(5)});await p.waitForTimeout(4500)
  const cobre=()=>p.evaluate(()=>{const r=[];for(const b of document.querySelectorAll('button')){const q=b.getBoundingClientRect();if(q.width<20||q.height<14||b.offsetParent===null&&getComputedStyle(b).position!=='fixed')continue;if(q.top<0||q.left<0||q.bottom>innerHeight||q.right>innerWidth)continue;const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(e&&!b.contains(e)&&!e.contains(b))r.push((b.id||b.textContent.trim().slice(0,16))+' < '+(e.closest('[id]')?.id||e.tagName))}return r})
- console.log(t,'fechado, cobertos:',await cobre())
+ // O herói parado, do nome aos pés: que peça da tela passa por cima dele?
+ const heroi=()=>p.evaluate(()=>{const r=cv.getBoundingClientRect(),k=r.width/viewport.width,s={};for(let y=-74;y<=0;y+=6)for(let x=-18;x<=18;x+=6){const X=r.left+(p.x+x-camera.drawX)*k,Y=r.top+(p.y+y-camera.drawY)*k,e=document.elementFromPoint(X,Y);if(e&&e!==cv&&!e.contains(cv)){const n=e.closest('[id]')?.id||e.tagName;if(n!=='view')s[n]=(s[n]||0)+1}}return s})
+ console.log(t,'fechado, cobertos:',await cobre(),'· sobre o herói:',await heroi())
  await p.evaluate(()=>{const m=monsters.filter(m=>!m.dead&&mesmoTrecho(m,p)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0];window.dispatchEvent(new Event('rp-hunt-travel'));const c=m.cfg;m.cfg={...c,elite:2};m.warned=false;Elites.warn();m.cfg=c});await p.waitForTimeout(300)
  await p.screenshot({path:(process.argv[3]||'/tmp')+'/hud-fechado-'+t+'.png'});console.log(await p.evaluate(()=>{const f=e=>{const b=document.querySelector(e)?.getBoundingClientRect();return b&&[b.left,b.top,b.right,b.bottom].map(Math.round).join(' ')};return {alerta:f('#elite-alert'),log:f('#battle-log'),alvo:f('#mobileTarget'),f:f('#sk-f')}}))
  await p.evaluate(()=>document.getElementById('bl-fold').click());await p.waitForTimeout(500);console.log(t,'aberto, cobertos:',await cobre(),await p.evaluate(()=>{const b=document.querySelector('#battle-log').getBoundingClientRect();return [b.left,b.top,b.right,b.bottom].map(Math.round).join(' ')}));await p.screenshot({path:(process.argv[3]||'/tmp')+'/hud-aberto-'+t+'.png'});console.log(j.erros.slice(0,2))

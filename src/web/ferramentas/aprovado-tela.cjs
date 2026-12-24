@@ -7,7 +7,7 @@ const [,,saida,so='']=process.argv,SO=so.replace('so=','')
 const TELAS={pc:{width:1280,height:720},pe:{width:390,height:844,celular:true},deitado:{width:844,height:390,celular:true}}
 // nome · como abre · o que aparece. As que uma versão não tem ficam de fora.
 const JANELAS=[['ferreiro',()=>Frontier.trade('w_blacksmith'),'#vt>section'],['alquimista',()=>Frontier.trade('w_alchemist'),'#vt>section'],['encantadora',()=>RPOficios.abrir('encanto'),'dialog[open],.of-janela,#rp-oficio'],
- ['casa de caça',()=>showGuide(),'#rp-guide,dialog[open],[role=dialog]'],['mercado',()=>RPMercado.abre(),'#rp-mercado'],['inventário',()=>Armory.open('bag',''),'dialog[open],[role=dialog]'],['quests',()=>RPQuests.abrir(),'#rp-quests']]
+ ['casa de caça',()=>showGuide(),'#rp-guide,dialog[open],[role=dialog]'],['mercado',()=>RPMercado.abre(),'#rp-mercado'],['inventário',()=>Armory.open('bag',''),'dialog[open],[role=dialog]'],['quests',()=>RPQuests.abrir('q001'),'#rp-quests'],['quest longa',()=>RPQuests.abrir('q005'),'#rp-quests']]
 const menu=['Chefes','Guilda','Ranking','GvG','Wiki']
 const mede=(raizes,vw,vh)=>{
  const vis=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>2&&r.height>2&&c.visibility!=='hidden'&&c.display!=='none'&&+c.opacity>.05}
@@ -22,7 +22,9 @@ const mede=(raizes,vw,vh)=>{
  // s: a linha mais comprida escrita no botão. Um item de lista tem duas ou três linhas curtas, e é cada uma que precisa caber.
  const linha=b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let m=0;while(w.nextNode())m=Math.max(m,w.currentNode.nodeValue.trim().length);return m}
  const botoes=[...jan.querySelectorAll('button')].filter(vis).map(b=>{const q=b.getBoundingClientRect();return {w:Math.round(q.width),h:Math.round(q.height),s:linha(b)}}).filter(b=>b.s>1)
- return {larg:+(r.width/vw).toFixed(2),alt:+(r.height/vh).toFixed(2),fora:r.left<-1||r.top<-1||r.right>vw+1||r.bottom>vh+1,textos,fontes:Object.keys(fontes),cores:Object.keys(cores).length,botoes,cortados}
+ // O botão da ação principal tem de estar à vista sem rolar.
+ const escondidos=[...jan.querySelectorAll('.gd-ok,.of-acao')].filter(vis).filter(b=>{const q=b.getBoundingClientRect(),e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !e||!b.contains(e)&&!e.contains(b)}).map(b=>b.textContent.trim().slice(0,40))
+ return {larg:+(r.width/vw).toFixed(2),alt:+(r.height/vh).toFixed(2),fora:r.left<-1||r.top<-1||r.right>vw+1||r.bottom>vh+1,textos,fontes:Object.keys(fontes),cores:Object.keys(cores).length,botoes,cortados,escondidos}
 }
 ;(async()=>{const tudo={}
  for(const [tela,t] of Object.entries(TELAS)){const j=await iniciar({tela:t}),p=j.pagina;p.setDefaultTimeout(8000);await j.entrar(p,'glad','Medida')
