@@ -57,16 +57,18 @@ function alvo(m){
 }
 // Chefe de sala: enfrenta todos, não só quem abriu a sala ou está encostado (pedido do dono, 23/12/2026). A cada poucos segundos vai para quem
 // está há mais tempo sem ser o alvo; quem acabou de entrar é o primeiro da fila. Atrás de quem está longe ele corre por menos tempo.
+// Até onde o chefe enxerga na sala: quem foi empurrado para longe (Vendaval) continua na fila.
+const LONGE=14;
 function daVez(m,l,a,alcance){
  if(l.includes(a)&&worldTime<(m.viraEm||0))return a;
- const perto=l.filter(o=>tileDistance(m,o)<=9&&Frontier.sight(m,o)),q=(perto.length?perto:l).reduce((x,o)=>(o.mirado??-1)<(x.mirado??-1)?o:x);
+ const perto=l.filter(o=>tileDistance(m,o)<=LONGE&&Frontier.sight(m,o)),q=(perto.length?perto:l).reduce((x,o)=>(o.mirado??-1)<(x.mirado??-1)?o:x);
  q.mirado=worldTime;m.viraEm=worldTime+(tileDistance(m,q)<=Math.max(2,alcance)?4+Math.random()*2:3+Math.random());return q
 }
 // Chefe: cada habilidade mira um jogador diferente, na vez de cada um. Na sala, a primeira vai para quem não está levando o golpe comum.
 function alvoMagia(m){
  const q=alvo(m);if(!vizinhos().length||soMeu(m))return q;
  if(worldTime<(m.tauntUntil||0))return q;
- const l=todos(m).filter(o=>tileDistance(m,o)<=8&&Frontier.sight(m,o));if(l.length<2)return l[0]||q;
+ const l=todos(m).filter(o=>tileDistance(m,o)<=(m.cfg.room?LONGE:8)&&Frontier.sight(m,o));if(l.length<2)return l[0]||q;
  if(m.cfg.room){const f=l.sort((x,y)=>(x.magiado??-1)-(y.magiado??-1)||(x===q)-(y===q))[0];f.magiado=worldTime;return m.foeMagia=f}
  return m.foeMagia=l[(l.indexOf(m.foeMagia)+1)%l.length]
 }
