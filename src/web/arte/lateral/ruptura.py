@@ -79,7 +79,7 @@ def piso_de_mundos(c,seed,donos,brilho=.5):
     z=g&(f<2.4);o[z,:3]=COST[4];z=g&(f<1.2);o[z,:3]=COST[5];z=g&(f>=2.4)&(f<6.5)&(bay(H,W)<brilho);o[z,:3]=(o[z,:3]*.45+COST[3]*.55).astype(np.uint8);z=g&(f>=6.5)&(f<13)&(bay(H,W)<brilho*.5);o[z,:3]=(o[z,:3]*.7+COST[2]*.3).astype(np.uint8)
     for _ in (0,1):                                                         # ponto sem nenhum vizinho parecido vira a cor de quem está em volta
         a=o[...,:3].astype(int);ig=sum((np.abs(np.roll(a,(dy,dx),(0,1))-a).max(-1)<=24).astype(int) for dy in (-1,0,1) for dx in (-1,0,1) if dx or dy);so=(ig==0)&mato;o[so,:3]=np.roll(o,1,1)[so,:3]
-    c.terra=indexa(o,144);c.brasa=z;return f
+    c.terra=indexa(o,120);c.brasa=z;return f
 LILAS=pal('241046 4a1e8e 7a3cd8 a874ff d0a8ff f4e4ff');PEC=pal('1a1424 2e2440 483a60 685684 9080aa bcb0cc');PEB=pal('1c1236 34205a 563a8a 7e5cb8 a88cdc')
 GELO=pal('0c2a4a 1c5480 3c8cb8 78c4dc b8ecf4 f4ffff');PEG=(pal('22384c 3a566e 5a7c94 84a6ba b4d0dc e4f4f8'),pal('9cc4d8 bcdce8 d8eef4 f0fafc ffffff'))
 def cacho(w,h,seed,n=5,p=LILAS,pe=(PEC,PEB)):
@@ -176,7 +176,7 @@ def comeca(chave,ordem,seed,donos,elev,brilho=.5):
     c=Passagem(chave,'160a2a','0a0714');fundo(c,ordem,seed);longe_perto(c,seed);piso_de_mundos(c,seed+60,donos,brilho);corte(c.terra,170+BARRA,F.PED[:6],'0a0714',seed+62)
     yb,cr=nossa_margem(c,[],seed+64,None,elevacoes=elev,limiar=-5,lasca=(F.PED,12,F.PED[4:]));luz_na_crista(c,yb,'c8a0f4',.4);sombra_da_frente(c.terra,-BARRA,.32,128,44);c.yb=yb;return c
 def acaba(c,seed,sons):
-    c.manchas(-2,176,'100a26',.20,-52,161,64,.48,0);c.manchas(-110,280,'8a58d8',.07,40,162,32,.56);c.camada('po_rasteiro',rajadas(1024,176,164,'cbb8f0',.26),1.,0,74,.16);fim(c,seed);c.sons=sons;return enxuga(c)
+    c.manchas(-2,176,'100a26',.20,-52,161,64,.48,0);c.manchas(-110,280,'8a58d8',.04,40,162,32,.56);c.camada('po_rasteiro',rajadas(1024,176,164,'cbb8f0',.26),1.,0,74,.16);fim(c,seed);c.sons=sons;return enxuga(c)
 ACO='0c1322 1a2740 2f4464 4c688a 7494ac a4c0c8 d6eae8';FAI='3a1420 7a2430 b8443a e07c48 f4b868'
 def cargueiro(seed=5):
     """a nave que caiu de outro mundo: cargueiro de bico fincado no chão, com a cauda para o alto. O costado rasgou e a costura cresceu por dentro"""
