@@ -210,6 +210,11 @@ def anel(R=46,esp=13,seed=9):
 def bacia(seed=3):
     """a bacia redonda da praça: pedra morena, orla de azulejo e degrau largo. Devolve pedra, máscara da água e o canto dela"""
     W,H=236,64;cx,cy=118,H-32;o=vazio(W,H);yy,xx=grade(W,H);degraus_redondos(o,cx,cy+10,114,13,8,PED[1:],seed);T,f,b=degraus_redondos(o,cx,cy,100,12.5,17,PED[1:],seed+1);X=(xx-cx)/100.;an=np.arcsin(np.clip(X,-1,1))*16;k=np.floor(an);r=np.random.RandomState(5).rand(99);z=f&(b>=4)&(b<13);t=.50+(r[(k+50).astype(int)%99]-.5)*.5+(ruido(W,H,3,3,7)-.5)*.3-.25*X;o[z]=tinta(np.clip(t,.03,.99),T_AZU[1:],.1)[z];lo=np.abs((an%1)-.5)*2+np.abs(b-8.5)/4.6;g=z&(lo<.64);o[g]=tinta(np.clip(.6-.3*X+(ruido(W,H,4,3,9)-.5)*.4,.03,.99),OURO,.1)[g];o[f&((np.abs(b-4)<.7)|(np.abs(b-13)<.7)),:3]=PED[2]
+    rr=random.Random(seed+4);x=0   # pedra gasta: a borda sobe e desce 1 px de laje em laje, nunca uma linha corrida
+    while x<W:
+        n=rr.randint(6,15);d=rr.choice((-1,0,0,1))
+        if d:o[1:-1,x:x+n]=np.roll(o,d,0)[1:-1,x:x+n]
+        x+=n
     ag=((xx-cx)/88.)**2+((yy-cy)/8.8)**2<=1;e=nd.binary_dilation(ag)&~ag;o[e,:3]=PED[1];o[ag]=0;o=contorna(o,CONT)[1:-1,1:-1];ag&=o[...,3]==0;ys,xs=np.where(ag);return o,ag[ys.min():ys.max()+1,xs.min():xs.max()+1],(int(xs.min()),int(ys.min())),(cx,cy)
 # ---------- as casas da praça ----------
 def torre_redonda(w,h,seed,p=PED,p_t=T_ROX,cone=64,aba=9,k=0):
@@ -535,7 +540,7 @@ def cidade1():
     c=Cidade('cidade1','6e94b4','1c1620',sx=.46,sy=.24,k=(.66,.60,.70),amb=(.93,.85,.86));c.vaos=[]
     ceu_da_cidade(c,45,[(250,120,96,3),(700,86,60,9),(880,150,40,12)],[('castelo',470,-6),('foguete',226,4),('moinho',800,2),('cogumelo',1010,4),('torre',1260,0),('torre',60,4)])
     fundo_de_casas(c,5,[(690,20,0)],((330,70),(610,90),(960,60),(1240,64)))
-    c.terra,T=calcamento(43,[(30,2,60,18),(330,4,56,18),(570,2,40,14),(812,4,74,24),(1236,2,46,16),(1500,2,30,12),(1764,2,60,16),(1980,4,50,16),(120,174,150,14),(700,176,160,12),(1420,176,190,13),(1980,174,120,15)]);avenida(c.terra,61,corta=((1040,150),));roda_da_praca(c.terra,1040,-2,47);c.terra=quieta(PC_pisado(c.terra,49,.50,centro=92,meia=70),.46);corte(c.terra,172+BARRA,PED[:6],'1c1620',53);yb,cr=nossa_margem(c,[],1041,None,elevacoes=[(800,70,-8),(1960,60,-5)],limiar=-6);CU.ar_no_fundo(c,'dcb8a0',.20)
+    c.terra,T=calcamento(43,[(30,2,60,18),(330,4,56,18),(570,2,40,14),(812,4,74,24),(1236,2,46,16),(1500,2,30,12),(1764,2,60,16),(1980,4,50,16),(120,174,150,14),(700,176,160,12),(1420,176,190,13),(1980,174,120,15)]);avenida(c.terra,61,corta=((1040,150),));roda_da_praca(c.terra,1040,-2,47);c.terra=quieta(PC_pisado(c.terra,49,.50,centro=92,meia=70),.53);corte(c.terra,172+BARRA,PED[:6],'1c1620',53);yb,cr=nossa_margem(c,[],1041,None,elevacoes=[(800,70,-8),(1960,60,-5)],limiar=-6);CU.ar_no_fundo(c,'dcb8a0',.20)
     # poente: a igreja e a botica
     ig=c.casa(igreja(),196);c.sino=(196+ig.sino[0],ig.sino[1]+9);c.casa(casa_do_alquimista(),470);c.casa(casa_da_encantadora(),682)
     c.arvore(48,13,3,0,h=108,r=30);c.arvore(346,12,5,1,h=100,r=27);c.lampiao(300,14);c.lampiao(578,14);c.em(caixote(5,24,20,carga=ESTRANHA),560,17);c.em(barril(3),392,15)

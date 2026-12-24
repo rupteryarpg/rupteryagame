@@ -20,11 +20,11 @@ def guarda(P):
     T.bola((o[0]-4.2,o[1]+2),2.7,lambda u,v:'l' if v<-.2 and u>-.4 else 'g' if v<.4 else 'c')
     braco(T,(o[0]-4,o[1]+3),(BX-4+2.4*P.balanco,q[1]+1),'bcg','bc')
     T.bola((o[0]+4.4,o[1]+2),2.4,lambda u,v:'l' if v<-.1 else 'g' if v<.5 else 'c')
-    hx,hy=BX-5,o[1]-11
+    pescoco(T,P,o,'b'); hx,hy=BX-5,o[1]-11+P.h
     T.carimbo(['...ggll....','..ggllWl...','.cgglllWl..','.cgglllll..','bcggllllll.','bcgkkkkkkk.','bcgglkglkg.','bccgglglgg.','.bccggllg..','..bccggg...'],hx,hy)
     if P.pisca: pass
     else: T.p(hx+6,hy+5,'z'); T.p(hx+8,hy+5,'z')
-    sw=-1 if P.ar else 0
+    sw=-P.ar
     T.traco([(hx+7,hy-.6),(hx+3,hy-2.8),(hx-1,hy+.5),(hx-3+sw,hy+5)],[1.6,3.4,3.6,1.6],lambda f,k:'U' if k>.1 else 'u' if k>-.5 else 'X')
     return T
 def samurai(P):
@@ -41,7 +41,7 @@ def samurai(P):
     pano(T,[(o[1],BX-6,BX),(q[1]+3,BX-7-P.ar,BX-1)],'NnbX',(.6,)); pano(T,[(o[1]+1,BX+3,BX+6),(q[1]+3,BX+4,BX+7)],'Nnbb')
     for x in range(-4,5): T.p(BX+x,q[1]-1,'v'); T.p(BX+x,q[1]-2,'R')
     braco(T,(o[0]-4,o[1]+2),(BX-1+1.4*P.balanco,q[1]-1),'Nnb','tL',larg=(4.2,4.6,4.2))
-    hx,hy=BX-4,o[1]-9
+    pescoco(T,P,o,'T'); hx,hy=BX-4,o[1]-9+P.h
     rosto(T,hx,hy,'clara',P,'M'); T.carimbo(['kk','kkk','kk.','.k.'],hx-1,hy+4)
     T.p(hx+5,hy+7,'k'); T.p(hx+6,hy+7,'k'); T.p(hx+7,hy+7,'k')
     # kasa: aba larga cobre a testa
@@ -67,7 +67,7 @@ def bardo(P):
     T.bola((lx,ly),4.8,lambda u,v:'T' if v>.55 or u<-.7 else 't' if v>-.1 else 'a' if u<.3 else 'Y',ry=4)
     T.bola((lx+1,ly-.5),1.3,'B'); T.p(lx-3,ly+1,'M'); T.p(lx-3,ly,'M')
     braco(T,(o[0]-4,o[1]+2),(lx+1,ly+k),'IiH','tL',l=(4.4,4.6))
-    hx,hy=BX-4,o[1]-9
+    pescoco(T,P,o,'T'); hx,hy=BX-4,o[1]-9+P.h
     rosto(T,hx,hy,'clara',P,'i'); T.carimbo(['oA.','roA','roo','.ro','.ro','..r'],hx-2,hy+2); T.p(hx+3,hy+1,'o'); T.p(hx+6,hy+1,'A')
     if toca: T.p(hx+7,hy+7,'V')
     T.carimbo(['...ffFF....','.ffffFFFFf.','DffffffFFff','DDfffffffff','.YYoYYYYoY.'],hx-2,hy-3)
@@ -80,9 +80,9 @@ def feirante(P):
     pano(T,[(o[1],BX-5,BX+5),(o[1]+4,BX-7,BX+7),(q[1]+1,BX-8,BX+8),(CH-2,BX-9,BX+9)],'IiuU'.replace('Ii','XX'),(.3,.72))
     pano(T,[(o[1]+3,BX-1,BX+6),(q[1],BX-2,BX+8),(CH-4,BX-2,BX+9)],'gllW',(.45,),barra='cg')
     for x in range(-7,8): T.p(BX+x,q[1]-2,'g' if x<-1 else 'c')
-    hx,hy=BX-4,o[1]-9
+    pescoco(T,P,o,'m'); hx,hy=BX-4,o[1]-9+P.h
     rosto(T,hx,hy,'media',P,'M'); T.p(hx+6,hy+7,'V')
-    T.carimbo(['..RRee....','.RRReeeR..','RRRReeeeR.','vRRRReeRRR','vRR.......','vRR.......','vRR.......','.vR.......','.vRR......','..vRR.....'],hx-1,hy-2); T.carimbo(['.v','vR','R.'],hx-3,hy+4)
+    T.carimbo(['..RRee....','.RRReeeR..','RRRReeeeR.','vRRRReeRRR','vRR.......','vRR.......','vRR.......','.vR.......','.vRR......','..vRR.....'],hx-1,hy-2); T.carimbo(['.v','vR','R.'],hx-3-(P.ar>1),hy+4+(P.ar>0))
     for x,y in ((1,0),(4,-1),(6,1),(2,2)): T.p(hx+x,hy+y,'y')
     m=(BX+8,q[1]-3-(3 if of and .2<P.t<.7 else 0))
     # cesta
@@ -99,7 +99,7 @@ def mercador(P):
     """Mercador do deserto: turbante, manto comprido e uma mochila maior que ele, com tapetes e lamparina."""
     T=Tela(W,H); q,o,b=base(P); 
     # mochila
-    mx,my=BX-9,o[1]+3+(1 if P.modo=='anda' and P.b else 0)
+    mx,my=BX-9,o[1]+3+P.h
     T.bola((mx,my+2),7.4,lambda u,v:'T' if v<-.35 and u>-.4 else 'm' if v<.45 and u>-.6 else 'M',ry=8.6)
     for y in range(-4,10): T.p(mx-2,my+y,'M'); T.p(mx+3,my+y,'B')
     for x in range(-6,6): T.p(mx+x,my+3,'B')
@@ -117,7 +117,7 @@ def mercador(P):
     mao=(BX+8,q[1]-4) if P.modo=='anda' else (BX+9,q[1]-5+(-1 if .3<P.t<.8 else 0))
     braco(T,(o[0]+2,o[1]+2),mao,'TaL','MT',larg=(4.2,4.6,4.4)); 
     braco(T,(o[0]-4,o[1]+2),(BX+1+1.4*P.balanco,q[1]-3),'maL','MT',larg=(4.2,4.6,4.4))
-    hx,hy=BX-4,o[1]-9
+    pescoco(T,P,o,'B'); hx,hy=BX-4,o[1]-9+P.h
     rosto(T,hx,hy,'escura',P,'Y',barba=1)
     T.carimbo(['.kkkkkk','..kkkkkk','...kkkk.','....kk..'],hx+2,hy+6); T.p(hx+7,hy+7,'V')
     T.carimbo(['....WWWl...','..lWWWWWWl.','.glllWWWWWl','ggWWlllWWWl','.cggllllll.'],hx-2,hy-4); T.p(hx+5,hy-2,'e'); T.p(hx+6,hy-2,'R'); T.p(hx+5,hy-1,'Y')
@@ -132,13 +132,14 @@ def taverneiro(P):
     T.poli([(BX-3,o[1]+5),(BX+8,o[1]+5),(BX+9,q[1]),(BX+7,q[1]+5),(BX-5,q[1]+5),(BX-6,q[1])],lambda x,y:'M' if x<BX-3 else 'T' if x>BX+2 and y<q[1]-1 else 'm')
     for x in range(-8,9): T.p(BX+x,q[1]-1,'B' if x%6 else 'Y')
     for i in range(5): T.p(BX-2-i//2,o[1]+1+i,'M'); T.p(BX+5+i//3,o[1]+1+i,'M')
-    hx,hy=BX-4,o[1]-8
+    pescoco(T,P,o,'r'); hx,hy=BX-4,o[1]-8+P.h
     rosto(T,hx,hy,'clara',P,'u',barba=1)
     T.carimbo(['r.........','ro........','roo....oo.','roooooAAAo','.roooAAAoo','.rrooAAAo.','..roooAo..','...rooo...','...rYYo...','....ro....'],hx-1,hy+3)
     if s: T.p(hx+7,hy+6,'V'); T.p(hx+8,hy+6,'V')
     T.carimbo(['..oooo..','.oooAAo.','rooo..o.','roo.....'],hx-1,hy-2); T.p(hx+3,hy+2,'r'); T.p(hx+7,hy+2,'r')
     m=(BX+10,o[1]+(-3 if g else 0)) if s else (BX+12,q[1]-3)
     braco(T,(o[0]+6,o[1]+4),m,'glW','tL',larg=(5,4.4,3.8),l=(5,5))
+    if P.ar%2: T.p(hx-2,hy+7,'r'); T.p(hx-2,hy+8,'r')
     c=['.WWWW.','WWWWWl','oAAYYcg','oAAYY.g','oAAYYcg','rooooo'] ; T.carimbo(c,round(m[0])-1,round(m[1])-5)
     return T
 def crianca(P):
@@ -152,9 +153,9 @@ def crianca(P):
     perna(T,(q[0]+1.4,q[1]),(BX+1.4+P.pes[1][0]*.7,CH+P.pes[1][1]),'XXu','vR',larg=(3.4,3,2.8),l=(2.6,2.6),cano=0,sola=3); perna(T,(q[0]-1.2,q[1]),(BX-1+P.pes[0][0]*.7,CH+P.pes[0][1]),'XuU','vR',larg=(3.4,3,2.8),l=(2.6,2.6),cano=0,sola=3)
     pano(T,[(o[1],BX-4,BX+4),(q[1]+1,BX-4,BX+4)],'oAYy'); pano(T,[(o[1]+3,BX-3,BX+4),(q[1]+2,BX-4,BX+4)],'XuUU'); T.p(BX,o[1]+1,'u');T.p(BX,o[1]+2,'u');T.p(BX+3,o[1]+1,'u');T.p(BX+3,o[1]+2,'u')
     braco(T,(o[0]+2,o[1]+2),m,'oAY','mT',larg=(2.8,2.6,2.4),l=(3,3.4)); braco(T,(o[0]-3,o[1]+2),(BX-4+1.6*P.balanco,q[1]),'oAY','mT',larg=(2.8,2.6,2.4),l=(3,3))
-    hx,hy=BX-4,o[1]-9
+    pescoco(T,P,o,'m'); hx,hy=BX-4,o[1]-9+P.h
     rosto(T,hx,hy,'media',P,'M'); T.p(hx+5,hy+6,'e'); T.p(hx+7,hy+7,'V')
-    T.carimbo(['....BB.....','..BBMMBB...','.BBMMMMMBB.','.BBMMMMMMB.','BBBMB.BB.B.','BBB........','BBB........','.BB........'],hx-2,hy-3); T.carimbo(['BB.','MBB','BB.'],hx-4,hy)
+    T.carimbo(['....BB.....','..BBMMBB...','.BBMMMMMBB.','.BBMMMMMMB.','BBBMB.BB.B.','BBB........','BBB........','.BB........'],hx-2,hy-3); T.carimbo(['BB.','MBB','BB.'],hx-4,hy+(P.ar>1)-(P.ar<1))
     return T
 def varredor(P):
     """Velho curvado de barba branca varrendo a praça."""
@@ -166,7 +167,7 @@ def varredor(P):
     T.traco([(q[0]-.5,q[1]+1),(BX-1,CH-14+P.b),(o[0],o[1]+1)],[8.4,9,7.4],lambda f,k:'I' if k<-.55 else 'H' if k>.35 and f>.3 else 'i')
     T.traco([(q[0]-.5,q[1]+2),(q[0]+1,q[1]-2)],[9,8],lambda f,k:'n' if k<-.3 else 'b')
     braco(T,(o[0]+1,o[1]+2),(c[0]+2.4+v,c[1]+7),'IiH','tL'); braco(T,(o[0]-2,o[1]+2),(c[0]+4.4+v,c[1]+12),'iHh','tL')
-    hx,hy=BX+1,o[1]-7
+    pescoco(T,P,o,'g',3); hx,hy=BX+1,o[1]-7+P.h
     rosto(T,hx,hy,'clara',P,'b',barba=1)
     T.carimbo(['....ll....','...lWWWWl.','..glWWWWl.','...glWWW..','....glW...','.....l....'],hx,hy+5); T.carimbo(['gl','gll','gl','g.'],hx-1,hy+3); T.p(hx+4,hy+2,'W');T.p(hx+7,hy+2,'W')
     T.carimbo(['..mmTT...','.mmmTTTm.','MmmmmTTmm','MMMMMMMMMMM'],hx-1,hy-2)
@@ -185,7 +186,7 @@ def marujo(P):
     T.p(BX+2,q[1]-1,'Y'); T.p(BX+3,q[1]-1,'Y')
     for y in (2,5,8): T.p(BX-2,o[1]+y,'Y')
     braco(T,(o[0]-4,o[1]+2),(BX-3+1.6*P.balanco,q[1]+1),'XuU','tL',larg=(4.4,4,3.6))
-    hx,hy=BX-3,o[1]-9
+    pescoco(T,P,o,'m'); hx,hy=BX-3,o[1]-9+P.h
     rosto(T,hx,hy,'media',P,'M',barba=1); T.carimbo(['.MMMMMM','..MMMM.','...M...'],hx+2,hy+7); T.p(hx+6,hy+7,'V'); T.carimbo(['MM','MMM','MM','M.'],hx-2,hy+4)
     T.carimbo(['.....WW......','...kkWlkk....','KKkkkkkkkkKKK','.KKkkkkkkKKK.','YYYKKKKKKKYYY','..YYYYYYYYY..'],hx-3,hy-4)
     # papagaio
@@ -205,7 +206,7 @@ def alien(P):
     cx,cy=BX+12,o[1]+2+fl; T.poli([(cx-4,cy-4),(cx+4,cy-4),(cx+4,cy+3),(cx-4,cy+3)],lambda x,y:'x' if y>cy+1 or x<cx-3 else 'q' if abs(x-cx+.5)<2 and abs(y-cy+.5)<2 else 'u' if y>cy-3 else 'U'); T.p(cx,cy-1,'W'); T.p(cx-1,cy-1,'z')
     for i in range(-2,3): T.p(cx+i,cy+5+(i%2),'q' if (P.i//3+i)%2 else 'Q')
     braco(T,(o[0]-3,o[1]+2),(BX-6+1.4*P.balanco,q[1]+2),'iHh','hJ',larg=(2.4,2.2,2),l=(5.4,5.4))
-    hx,hy=BX,o[1]-9
+    pescoco(T,P,o,'i'); hx,hy=BX,o[1]-9+P.h
     T.bola((hx+1,hy-1),9.4,lambda u,v:'J' if v<-.35 and -.2<u<.6 else 'h' if u>-.45 and v<.35 else 'H' if u>-.8 else 'i',ry=7.6)
     T.poli([(hx-6,hy+2),(hx+9,hy+2),(hx+5,hy+8),(hx,hy+8)],lambda x,y:'H' if x<hx-1 or y>hy+6 else 'h')
     for ox,w in ((0,4),(6,3)):
@@ -239,7 +240,7 @@ def robo(P):
     J=lambda a,m,r:(T.traco([a,junta(a,m,5,5,-1),m],[2.2,2,2],lambda f,k:r[0] if k>0 else r[1]),T.carimbo(['g.g','ggg','.c.'],round(m[0])-1,round(m[1])-2))
     J((BX+8,o[1]+4),(vx,o[1]+8),'bc'); J((BX-8,o[1]+4),(BX-10+1.4*P.balanco,o[1]+13),'bc'); T.bola((BX-8,o[1]+4),2,lambda u,v:'l' if v<0 else 'c')
     # cabeça de lampião
-    hx,hy=BX-6,o[1]-12
+    pescoco(T,P,o,'n'); hx,hy=BX-6,o[1]-12+P.h
     T.carimbo(['.....MM.....','....MoYM....','..MMooYYMM..','.MmmooYYYmM.','.cgggllllgc.','.cxxxxxxxxg.','.cxxxxxxxxg.','.cxxxxxxxxg.','.cxxxxxxxxg.','.cXxxxxxxXg.','.bcccggggcb.','...mmooom...'],hx,hy)
     for ox in (4,7):
         for y in (0,1,2):
@@ -256,7 +257,7 @@ def tratadora(P):
     T.carimbo(['MmT','MmT','.M.'],BX-6,q[1])
     braco(T,(o[0]-4,o[1]+2),(BX-6+1.2*P.balanco,q[1]-1),'aLC','mT')
     for i in range(3): T.p(BX-8+i,q[1]-1+i%2,'a')
-    hx,hy=BX-4,o[1]-9
+    pescoco(T,P,o,'m'); hx,hy=BX-4,o[1]-9+P.h
     T.traco([(hx,hy+3),(hx-4,hy+8),(hx-6-c,hy+13),(hx-7-2*c,hy+18)],[3.2,3,2.8,1.8],lambda f,k:'V' if int(f*12)%3==0 else 'r' if k<-.2 else 's')
     T.p(hx-7-round(1.8*c),hy+17,'Y'); T.p(hx-8-round(1.8*c),hy+17,'Y')
     rosto(T,hx,hy,'media',P,'i'); T.p(hx+6,hy+7,'V'); T.carimbo(['rrs.r.sr','srr....s','sr......','sr......','s.......'],hx-1,hy+1)
@@ -275,14 +276,14 @@ def lagarto(P):
         for x in range(1,5): T.p(BX+x,o[1]+y,'L')
     pano(T,[(q[1]-2,BX-5,BX+5),(q[1]+4,BX-4,BX+5)],'BMmm',(.5,),barra='oY')
     # pescoço e cabeça
-    hx,hy=BX+1,o[1]-10
+    pescoco(T,P,o,'o',1); hx,hy=BX+1,o[1]-10+P.h
     T.traco([(o[0]+1,o[1]+2),(hx+3,hy+5)],[6,5],lambda f,k:'L' if k<-.45 else 'o' if k<.4 else 'r')
     T.carimbo(['..aaaa.....','.aooaaaa...','roooaaaaaa.','roooooaaaaa','rooooooaaak','rroLLLLLLL.','.rrLLLL....'],hx-1,hy)
     if P.pisca: T.p(hx+3,hy+2,'r'); T.p(hx+4,hy+2,'r')
     else: T.p(hx+3,hy+1,'W'); T.p(hx+4,hy+1,'k'); T.p(hx+3,hy+2,'y'); T.p(hx+4,hy+2,'k')
     for i,(x,y) in enumerate(((0,0),(-1,2),(-2,5),(-3,8))): T.p(hx+x-1,hy+y-1,'R'); T.p(hx+x-2,hy+y-1,'v')
     # caixote no ombro de trás
-    cx,cy=BX-10,o[1]-8+(1 if P.modo=='anda' and P.b else 0)
+    cx,cy=BX-10,o[1]-8+P.h
     T.poli([(cx-5,cy-5),(cx+7,cy-5),(cx+7,cy+6),(cx-5,cy+6)],lambda x,y:'M' if x in(cx-5,cx+6) or y in(cy-5,cy+5) else 'T' if y<cy-2 else 'm' if (y-cy)%3 else 'M')
     for i in range(9): T.p(cx-4+i,cy+4-i,'t')
     for a,d in ((0,0),(3,-1),(6,0)): T.bola((cx-2+a,cy-6+d),1.9,lambda u,v:'J' if v<-.2 else 'h' if u>-.3 else 'H')
@@ -301,7 +302,7 @@ def cogumelo(P):
     T.p(BX-1,y+5,'p'); T.p(BX+5,y+5,'p'); T.p(BX+2,y+5,'m')
     braco(T,(BX-5,y+5),(BX-8+1.2*P.balanco,y+8),'TaL','aL',larg=(2.2,2.2,2),l=(2.4,2.4)); braco(T,(BX+5,y+5),(BX+9,y+5-(2 if P.ar else 0)),'aLC','LC',larg=(2.2,2.2,2),l=(2.4,2.4))
     T.p(BX+10,y+2-(2 if P.ar else 0),'H'); T.p(BX+10,y+3-(2 if P.ar else 0),'H'); T.carimbo(['.y.','yAy','.y.'],BX+9,y-1-(2 if P.ar else 0))
-    a=.5*P.ar; T.bola((BX,y),13,lambda u,v:None if v>.12 else 'v' if u<-.72 or v>-.1 else 'e' if v<-.5 and -.2<u<.55 else 'R',ry=13-a)
+    a=.5*P.ar; y+=P.h; T.bola((BX,y),13,lambda u,v:None if v>.12 else 'v' if u<-.72 or v>-.1 else 'e' if v<-.5 and -.2<u<.55 else 'R',ry=13-a)
     for x in range(-11,12): T.p(BX+x,y+1,'T' if abs(x)>7 else 'a')
     for x in range(-12,13): T.p(BX+x,y+2,'V') if abs(x)>10 else None
     for bx,by,r in ((-6,-6,2.3),(1,-10,2.6),(7,-5,2.4),(-1,-3,1.4),(-10,-2,1.4)): T.bola((BX+bx,y+by),r,lambda u,v:'W' if v<.2 else 'l',ry=r*.85)

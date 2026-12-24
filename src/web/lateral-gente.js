@@ -3,7 +3,7 @@
 // o herói e mostrar um balão com desenho, sem texto. Folhas: sprites-gente.js, gerado por arte/gente/exporta.py.
 // f: faixa da cidade · x: lugar em px da faixa, ou [de, até] de quem passeia · y: px abaixo do horizonte · v: px por segundo · pausa: s em cada ponta
 const LateralGente=(()=>{
- const T=32,{floor,round,abs,hypot}=Math,CICLO=18.4 // px do mundo que um ciclo de passos cobre: o pé não escorrega
+ const T=32,{floor,round,abs,hypot}=Math,CICLO=19.9 // px do mundo que um ciclo de passos cobre: o pé não escorrega
  const GENTE=[
   {id:'bardo',f:0,x:1126,y:30,vira:1,balao:'nota',fala:9},{id:'taverneiro',f:0,x:1706,y:26,vira:1,balao:'caneca',fala:23},{id:'gato',f:0,x:770,y:28,balao:'reticencia'},
   {id:'varredor',f:0,x:[846,968],y:54,v:15,pausa:9,balao:'reticencia'},{id:'cogumelo',f:0,x:[296,560],y:110,v:17,pausa:5,balao:'flor'},
@@ -11,7 +11,7 @@ const LateralGente=(()=>{
   {id:'marujo',f:0,x:[560,800],y:140,v:22,pausa:8,balao:'onda'},{id:'robo',f:0,x:[1470,1930],y:62,v:14,pausa:6,balao:'luz'},
   {id:'feirante',f:1,x:628,y:26,balao:'pao',fala:13},{id:'alien',f:1,x:1040,y:28,balao:'caixa',fala:17},{id:'guarda',f:1,x:1636,y:28,balao:'alerta'},{id:'guarda',f:1,x:1846,y:28,vira:1,balao:'alerta'},
   {id:'mercador',f:1,x:[170,450],y:78,v:14,pausa:12,balao:'caixa'},{id:'lagarto',f:1,x:[360,1150],y:112,v:24,pausa:5,balao:'reticencia'},
-  {id:'tratadora',junto:1,f:1,x:[1330,1600],y:132,v:20,pausa:8,balao:'coracao'},{id:'tri',junto:1,f:1,x:[1330,1600],y:136,v:20,pausa:8,atras:42,ciclo:14.2,balao:'coracao'}]
+  {id:'tratadora',junto:1,f:1,x:[1330,1600],y:132,v:20,pausa:8,balao:'coracao'},{id:'tri',junto:1,f:1,x:[1330,1600],y:136,v:20,pausa:8,atras:42,ciclo:15.4,balao:'coracao'}]
  const K=genteKit,E=K.escala,IM={}
  const folha=(id,src)=>{let i=IM[id];if(!i){i=IM[id]=new Image();i.src=src}return i.complete&&i.width?i:null}
  for(const [n,g] of GENTE.entries()){g.n=n;g.kind='gente';g.anims=K.gente[g.id];g.espera=0}

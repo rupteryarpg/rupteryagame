@@ -1,5 +1,6 @@
 """Corpo dos moradores da cidade: pernas, braços, panos e cabeças, no pixel e na paleta dos heróis (arte/pets/pixel.py).
-Todos olham para a direita. BX: meio do corpo; CH: linha do chão. Uma pose P traz o tempo (t de 0 a 1), o balanço de cima (b, em px) e os pés."""
+Todos olham para a direita. BX: meio do corpo; CH: linha do chão. Uma pose P traz o tempo (t de 0 a 1), o balanço do tronco (b, em px),
+a cabeça que chega um quadro depois (h), o pano solto (ar), a mão livre (balanco) e os pés."""
 import math,os,sys
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.join(AQUI,'..','pets')]
 from pixel import *
@@ -9,11 +10,11 @@ class Pose:
     """modo: parado, anda ou faz (o trabalho de cada um). Quem anda dá um passo de `passo` px por pé apoiado."""
     def __init__(s,modo,i,n,passo=8.4,alto=2.6,abre=2.6,pisca=()):
         s.modo,s.i,s.n,s.t=modo,i,n,i/n; s.pisca=i in pisca
+        k=i%12   # respiro: cada parte se mexe num quadro diferente (mão, pano solto, tronco, cabeça), então nenhum quadro repete o outro
         if modo=='anda':
-            s.b=[1,1,0,0,1,1,0,0][i%8]; s.pes=[s.pe(0,passo,alto),s.pe(.5,passo,alto)]; s.balanco=onda(s.t,.0)
+            B=[1,1,0,0,1,1,0,0]; s.b=B[i%8]; s.h=B[(i-1)%8]-s.b; s.ar=[0,1,1,1,0,1,1,1][i%8]; s.balanco=onda(s.t); s.pes=[s.pe(0,passo,alto),s.pe(.5,passo,alto)]
         else:
-            s.b=1 if .28<s.t%1<.8 else 0; s.pes=[(-abre,0),(abre,0)]; s.balanco=0
-        s.ar=0 if modo=='anda' else (1 if .36<s.t<.88 else 0)   # o que fica solto chega depois
+            B=[0,0,1,1,2,2,2,2,1,1,0,0]; s.b=B[k]; s.h=B[k-1]-s.b; s.ar=[0,0,0,0,1,1,1,2,2,2,1,1][k]; s.balanco=.45 if 1<=k<6 else 0; s.pes=[(-abre,0),(abre,0)]
     def pe(s,fase,passo,alto,apoio=.55):
         u=(s.t-fase)%1
         if u<apoio: return (passo*(.5-u/apoio),0)
@@ -51,6 +52,10 @@ def pano(T,perfil,r,dobras=(),de=.42,barra=None):
                 if barra and y>=round(yb)-1 and yb==y1: T.p(x,y,barra[0] if u<.3 else barra[1]); continue
                 T.p(x,y,r[i])
 PELES={'clara':'TtLC','media':'mTtL','escura':'BMmT','verde':'IiHh'}
+def pescoco(T,P,o,c,x=0):
+    """a cabeça que ainda não desceu não solta do corpo"""
+    if P.h<0:
+        for i in range(-1,4): T.p(BX+x+i,o[1]-1,c)
 def rosto(T,x,y,pele,P,olho='k',barba=None):
     """Rosto de três quartos, 9 x 9, canto de cima à esquerda em (x,y). Dois olhos de 1 x 2; a piscada é a única coisa que mexe neles."""
     s,m,l,c=PELES[pele]

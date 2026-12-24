@@ -1,13 +1,13 @@
 """Folhas dos moradores da cidade: python3 -I arte/gente/exporta.py      gera ../../sprites-gente.js (genteKit)
   corpo.py      pernas, braços, panos e rosto · moradores.py  um por função · dino.py  o filhote e o gato (esqueleto dos pets)
-Mesmo pixel dos heróis (escala 1,2), paleta Endesga 64 e contorno de arte/contorno.py. Quadros iguais são guardados uma vez só: `q` é a ordem deles.
+Mesmo pixel dos heróis (escala 1,3, a do Monge), paleta Endesga 64 e contorno de arte/contorno.py. Quadros iguais são guardados uma vez só: `q` é a ordem deles.
 Para olhar: python3 -I arte/gente/prova.py saida.png [nomes]"""
 import sys,os,json
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQUI,os.path.join(AQUI,'..')]
 from corpo import *; from moradores import GENTE; from dino import tri,gato; from contorno import contorno,webp
 from PIL import Image
 import numpy as np
-ESCALA=1.2
+ESCALA=1.3
 # anims de cada um: parado respira e pisca; anda; faz é o trabalho
 QUEM=dict(guarda='p',samurai='pa',bardo='f',feirante='f',mercador='pa',taverneiro='f',crianca='pa',varredor='fa',marujo='pa',alien='p',robo='pa',tratadora='pa',lagarto='pa',cogumelo='pa',tri='pa',gato='p')
 NOME=dict(p='parado',a='anda',f='faz'); N=dict(p=24,a=8,f=24)
