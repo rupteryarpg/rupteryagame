@@ -188,7 +188,7 @@ Object.assign(data.mobs,{
    if(op!=='use'&&!Armory.dev&&!canChange())return 'Aguarde 2,5 s fora de combate.';
    const current=state();
    if(op==='upgrade'){
-     if(!Frontier.town(p))return 'Volte para casa para usar a forja.';
+     if(!Frontier.town(p))return 'Volte para a cidade para usar a forja.';
      const out=Armory.upgrade(current,key,p.gold);
      if(out.error)return out.error;
      p.gold-=out.cost;restore(out);window.rpSaveTown?.();updateUI();return out.message
@@ -212,7 +212,7 @@ Object.assign(data.mobs,{
    }
    if(op==='buy'){
     const i=Armory.book.get(key);
-    if(!Frontier.town(p)||!i?.kit||(!i.slot&&i.id!=='ferro-ritual'&&i.group!=='Consumíveis')||i.baseId||i.source||i.premium||!i.price)return 'Compre equipamentos em casa.';
+    if(!Frontier.town(p)||!i?.kit||(!i.slot&&i.id!=='ferro-ritual'&&i.group!=='Consumíveis')||i.baseId||i.source||i.premium||!i.price)return 'Compre equipamentos na cidade.';
     if(p.gold<i.price)return 'Ouro insuficiente.';
     if(Armory.used(bag)>=s.capacity)return 'Mochila cheia.';
     p.gold-=i.price;bag.push(i);drawBag();updateUI();window.rpSaveTown?.();return i.name+' na mochila.'
@@ -280,7 +280,7 @@ Object.assign(data.mobs,{
      if(!i)return;
      if(Armory.full(bag,i.id,s.capacity)){
        if(!i.source||Armory.full(bag,i.id,s.capacity+3)){log("Mochila cheia · "+i.name,"bad");return}
-       log("Reserva de chefe · venda itens em casa.","good")
+       log("Reserva de chefe · venda itens na cidade.","good")
      }
      bag.push(i);drawBag();log("Loot · "+i.name,"good");Brilho.show(i);
      if(i.source&&i.rank<3)float(m.x,m.y-72,i.name,'#ffe077')

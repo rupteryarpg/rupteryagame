@@ -1,5 +1,5 @@
 [
-{"key":"inicial","name":"Casa","area":"Sua base","level":"","floor":"Casa","hint":""},
+{"key":"inicial","name":"Cidade","area":"Cidade central","level":"","floor":"Cidade","hint":""},
 {"key":"vago1","name":"Andar vago","area":"","level":"","floor":"","hint":""},
 {"key":"olimpo","name":"Altheon","area":"Jardins de Altheon","level":"15–35","floor":"Altheon","hint":"Harpias nos jardins, sátiros arqueiros na subida e flautistas no templo suspenso. Atiradores: não fique parado."},
 {"key":"ceu","name":"Jardins do Éter","area":"Jardins do Éter","level":"60–90","floor":"Éter","hint":"Golens de pedra e sátiros do eclipse nos jardins. Na Ponte do Eclipse, os sátiros dividem o caminho com os centauros."},
