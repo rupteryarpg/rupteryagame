@@ -42,7 +42,7 @@ const RPPets=window.RPPets=(()=>{
   if(petsKit[q.id].voa){
    const R=RITMO[q.id]||1;
    if(andando)q.lado=-dir;
-   const w=worldTime+(q.fase||0),ax=o.x+q.lado*(andando?16:38)+sin(w*.9)*4,ay=o.y,al=36+sin(w*1.7)*3+(q.anim==='susto'?9:0);
+   const w=worldTime+(q.fase||0),ax=o.x+q.lado*(q.id==='fenix'?andando?16:38:andando?27:42)+sin(w*.9)*4,ay=o.y,al=36+sin(w*1.7)*3+(q.anim==='susto'?9:0);
    const k=5.5,c=2*k*.8;q.vx+=((ax-q.x)*k*k-q.vx*c)*dt;q.vy+=((ay-q.y)*k*k-q.vy*c)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.alt=lento(q.alt,al,4,dt);
    const v=abs(q.vx);if(v>24)q.flip=q.vx<0;else if(!andando&&v<9)q.flip=!!o.flip;
    // Asa: desce depressa e sobe devagar. Embalada, plana um instante com a asa aberta de vez em quando.
