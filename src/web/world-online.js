@@ -708,7 +708,7 @@ function worldState(r){
   m.hp=hp;m.wHp=hp;
   if(x!=null&&!mine&&!m.dead){
    // Outra tela controla este monstro: aqui ele é uma cópia, que anda junto e repete cada golpe avisado (luta-junta.js).
-   if(!mirror(m))RPLuta.vira(m);m.wReplica=performance.now()+900;RPLuta.segue(m,x,y);
+   if(!mirror(m))RPLuta.vira(m);m.wReplica=performance.now()+1700;RPLuta.segue(m,x,y);// o servidor só passa o monstro para outro depois de 1,6 s
    if(!m.step&&!m.bite&&!m.wind)m.flip=!!flip;
    // Quem controla ainda está no jogo antigo e não avisa os golpes: toca só a pose do ataque, como antes.
    const golpe=act&&act!=='hurt',avisa=[...peers.values()].every(v=>RPLuta.novo(v));

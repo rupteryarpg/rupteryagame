@@ -42,7 +42,8 @@ function alvo(m){
  if(m.foeEm===worldTime)return m.foe||p;m.foeEm=worldTime;
  const l=todos(m);if(!l.length){m.foe=null;return p}
  let a=m.foe||p;const d=o=>tileDistance(m,o),alcance=m.cfg.range||1;
- if(worldTime<(m.tauntUntil||0)&&l.includes(m.taunter))a=m.taunter;
+ if(worldTime<(m.tauntUntil||0)&&l.includes(m.taunter)){a=m.taunter;if(m.cfg.room)m.viraEm=Math.max(m.viraEm||0,m.tauntUntil+.5)}
+ else if(m.cfg.room)a=daVez(m,l,a,alcance);
  else{
   let perto=l[0];for(const o of l)if(d(o)<d(perto))perto=o;
   if(!l.includes(a)||d(a)>d(perto)+(d(a)<=alcance?3:1))a=perto;
@@ -53,11 +54,19 @@ function alvo(m){
  }
  m.foe=a===p?null:a;return a
 }
-// Chefe: cada habilidade mira um jogador diferente, na vez de cada um.
+// Chefe de sala: enfrenta todos, não só quem abriu a sala ou está encostado (pedido do dono, 23/12/2026). A cada poucos segundos vai para quem
+// está há mais tempo sem ser o alvo; quem acabou de entrar é o primeiro da fila. Atrás de quem está longe ele corre por menos tempo.
+function daVez(m,l,a,alcance){
+ if(l.includes(a)&&worldTime<(m.viraEm||0))return a;
+ const perto=l.filter(o=>tileDistance(m,o)<=9&&Frontier.sight(m,o)),q=(perto.length?perto:l).reduce((x,o)=>(o.mirado??-1)<(x.mirado??-1)?o:x);
+ q.mirado=worldTime;m.viraEm=worldTime+(tileDistance(m,q)<=Math.max(2,alcance)?4+Math.random()*2:3+Math.random());return q
+}
+// Chefe: cada habilidade mira um jogador diferente, na vez de cada um. Na sala, a primeira vai para quem não está levando o golpe comum.
 function alvoMagia(m){
  const q=alvo(m);if(!vizinhos().length||soMeu(m))return q;
  if(worldTime<(m.tauntUntil||0))return q;
  const l=todos(m).filter(o=>tileDistance(m,o)<=8&&Frontier.sight(m,o));if(l.length<2)return l[0]||q;
+ if(m.cfg.room){const f=l.sort((x,y)=>(x.magiado??-1)-(y.magiado??-1)||(x===q)-(y===q))[0];f.magiado=worldTime;return m.foeMagia=f}
  return m.foeMagia=l[(l.indexOf(m.foeMagia)+1)%l.length]
 }
 
@@ -70,9 +79,9 @@ function manda(tipo,...d){
  saida.push([++num,performance.now(),tipo,...d]);if(saida.length>60)saida.shift();
  M().canal?.(num,tipo,...d);M().adianta?.()
 }
-// Vai junto com o pedido. Fica guardado até a resposta chegar (entregue); depois de 1,5 s não interessa mais a ninguém.
+// Vai junto com o pedido. Fica guardado até a resposta chegar (entregue); depois de 2,6 s não interessa mais a ninguém.
 function pacote(){
- const t=performance.now();saida=saida.filter(e=>t-e[1]<1500);const l=saida.slice(0,40);enviado=l.length?l[l.length-1][0]:0;
+ const t=performance.now();saida=saida.filter(e=>t-e[1]<2600);const l=saida.slice(0,40);enviado=l.length?l[l.length-1][0]:0;
  return {ouvi,vp:p?p.dead?0:Math.max(1,Math.ceil(100*p.hp/p.maxhp)):100,...(l.length?{lances:l.map(([n,a,...r])=>[n,Math.round(t-a),...r])}:{})}
 }
 function entregue(){if(enviado)saida=saida.filter(e=>e[0]>enviado);enviado=0}
@@ -113,7 +122,7 @@ function entra(v,n,t0,tipo,d,pelo){
  const antes=ja.get(n);
  if(antes){
   // Segunda via. Se a primeira veio pelo canal, agora o servidor confirmou: o dano que esperava sai, e a cura da Clériga vale.
-  if(!pelo&&antes.canal){antes.canal=false;for(const e of antes.espera||[])if(worldTime<e.ate)e.fn();antes.espera=null;if(tipo==='h')cura(v,d)}
+  if(!pelo&&antes.canal){antes.canal=false;for(const e of antes.espera||[])if(worldTime<e.ate&&onde()===e.onde)e.fn();antes.espera=null;if(tipo==='h')cura(v,d)}
   return
  }
  const r={canal:pelo,espera:null};ja.set(n,r);if(ja.size>400)ja.delete(ja.keys().next().value);calor=performance.now();
@@ -121,8 +130,10 @@ function entra(v,n,t0,tipo,d,pelo){
  // Com o jogo parado numa janela (mapa, loja) o relógio daqui não anda: o golpe de agora não pode ficar guardado para depois.
  try{if(tipo==='h'){if(idade<1.3)dele(v,t0,n,d);if(!pelo)cura(v,d)}else if(paused)return;else if(tipo==='m')repete(v,idade,d,r);else if(tipo==='s')recebeEstado(v,idade,d);else if(tipo==='d')passosDeTeste(v,d)}catch(x){if(erros++<3)console.warn('Lance ignorado',x)}
 }
-// Dano de um golpe repetido. Pelo canal, só depois da confirmação do servidor, que chega logo atrás; sem ela, não vale.
-function fere(h,fn){const r=h.prova;if(!r?.canal)return fn();(r.espera||=[]).push({fn,ate:worldTime+.8})}
+// Dano de um golpe repetido. Pelo canal, só depois da confirmação do servidor, que chega logo atrás; sem ela, não vale. Com a internet
+// travando ela demora: o dano espera enquanto o servidor ainda guarda o lance (2,5 s), em vez de se perder.
+const onde=()=>p&&Frontier.huntAt(p)?.key;
+function fere(h,fn){const r=h.prova;if(!r?.canal)return fn();(r.espera||=[]).push({fn,ate:worldTime+2.4,onde:onde()})}
 let erros=0;
 const novo=v=>performance.now()-(v.lutaEm??-1e9)<6000;// este jogador já manda os lances: o gesto antigo dele não toca de novo
 // Golpe do aliado: entra na fila dele, que toca na hora em que ele aparece fazendo (world-online.js → glide).
@@ -134,13 +145,17 @@ function dele(v,t0,n,[k,monstro,ox,oy,tx,ty,dx,dy]){
  if(v.class_id==='mage'&&k==='f'&&g.mira)fendas.push({...cell(g.mira.x,g.mira.y),x:g.mira.x,y:g.mira.y,next:worldTime+.2,end:worldTime+(window.RPMagos?.rules.mage.f.vida||2)})
 }
 const cura=(v,[k])=>{if(['e','r','f'].includes(k))window.RPClerig?.receive({...v,x:v.rx,y:v.ry,gesture:{k}},M().daParty(v.id))};
-// A fenda do Mago de outro jogador puxa os monstros que esta tela controla.
-let fendas=[];
-function repete(v,idade,[i,ger,forma,seq,ox,oy,tx,ty,vento,voo,marcas,quem],prova){
+// A fenda do Mago de outro jogador puxa os monstros que esta tela controla. adiados: golpes de cópia esperando a vez.
+let fendas=[],adiados=[];
+function repete(v,idade,d,prova){
+ const [i,ger,forma,seq,ox,oy,tx,ty,vento,voo,marcas,quem]=d;
  const m=acha(v,i);if(!m||m.dead||!M().mirror(m)||velho(m,i,ger))return;
- const total=(vento+voo)/1000;if(!(total>=.05&&total<=4)||idade>total+.6||![ox,oy,tx,ty].every(Number.isInteger))return;
- // Uma cópia não bate mais rápido do que o monstro de verdade bate.
- if(worldTime<(m.repeteEm||0))return;m.repeteEm=worldTime+Math.min(.5,total*.6);
+ const total=(vento+voo)/1000;if(!(total>=.05&&total<=4)||idade>total+1.3||![ox,oy,tx,ty].every(Number.isInteger))return;
+ // Uma cópia não bate mais rápido do que o monstro de verdade bate. Dois avisos que chegaram juntos (a internet travou) saem um depois do outro.
+ if(worldTime<(m.repeteEm||0)){
+  const falta=m.repeteEm-worldTime+.01;if(adiados.filter(x=>x.m===m).length<2)adiados.push({m,em:worldTime+falta,fn:()=>repete(v,idade+falta,d,prova)});return
+ }
+ m.repeteEm=worldTime+Math.min(.5,total*.6);
  const b=base(),o=center(ox,oy+b),at=center(tx,ty+b);
  if(!walkable(o.gx,o.gy)||tileDistance(o,at)>14)return;
  // A cópia ficou longe da casa de onde o golpe saiu: corre para lá. A uma casa de distância ela já está no caminho certo.
@@ -203,14 +218,16 @@ function andouTeste(){
 }
 function passosDeTeste(v,d){for(let i=0;i+2<d.length;i+=3){const m=M().monstroDe(v,500000+d[i]);if(m&&m.devDono===v.id&&walkable(d[i+1],d[i+2]))segue(m,d[i+1]*32+16,d[i+2]*32+16)}}
 const up=update;update=function(dt){
- up(dt);if(vivo()&&p)andouTeste();if(!fendas.length||!p)return;
+ up(dt);if(vivo()&&p)andouTeste();
+ if(adiados.length){const l=adiados.filter(x=>worldTime>=x.em);if(l.length){adiados=adiados.filter(x=>worldTime<x.em);for(const x of l)if(monsters.includes(x.m))x.fn()}}
+ if(!fendas.length||!p)return;
  for(const z of fendas){
   for(const m of monsters)if(!m.dead&&!m.passive&&tileDistance(z,m)<=1)m.lentoAte=Math.max(m.lentoAte||0,worldTime+.12);
   if(worldTime>=z.next&&z.next<z.end-.15){z.next+=.4;window.RPMagos?.puxar(z)}
  }
  fendas=fendas.filter(z=>worldTime<z.end)
 };
-function zera(){saida=[];fendas=[];enviado=0;ouvi=0;quadro=-1}
+function zera(){saida=[];fendas=[];adiados=[];enviado=0;ouvi=0;quadro=-1}
 window.addEventListener('rp-hunt-travel',zera);
 return {vizinhos,junto,alvo,alvoMagia,anuncia,heroi,estado,pacote,entregue,recebe,canal,fere,novo,segue,vira,copia,zera,quente,ligado,fila:()=>saida.length}
 })();

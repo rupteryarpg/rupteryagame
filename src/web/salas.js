@@ -86,6 +86,7 @@ const Salas=(()=>{
    if(r!==run||r.left||p.dead)return
    r.packet=null;RPLuta.entregue()
    if(result.error){exit();notify(msg[result.error]||'Sala encerrada.');return}
+   if(result.hp<m.hp)m.aggro=true // alguém acertou, mesmo de longe: o chefe acorda
    m.hp=result.hp
    if(!m.hp){
      if(!result.won){exit();return}
@@ -96,7 +97,8 @@ const Salas=(()=>{
      // A tela de outro jogador controla o chefe: aqui ele anda junto e repete cada golpe e habilidade avisada (luta-junta.js).
      const [x,y,flip,act]=result.pose
      if(!RPWorld.mirror(m))RPLuta.vira(m)
-     m.wReplica=performance.now()+900
+     // Quem decide a troca é o servidor (depois de 2 s sem notícia de quem controla). Resposta atrasada não faz esta tela mover o chefe por conta própria.
+     m.wReplica=performance.now()+2600
      if(walkable(Math.floor(x/32),Math.floor(y/32)+r.z.base))RPLuta.segue(m,x,y+y0)
      if(!m.step&&!m.bite&&!m.wind)m.flip=flip
      if(act==='hurt'&&!m.bite&&!m.wind&&worldTime>=m.actionEnd)action(m,act,.2)
