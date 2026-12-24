@@ -517,6 +517,7 @@ function abrirBencao(){
 }
 // @include balcao-arte.js
 // @include lateral-arte.js
+// @include depot-arte.js
 // @include lateral-arte-vorgath.js
 // @include lateral-arte-cursed.js
 // @include lateral-arte-altheon.js
@@ -811,11 +812,13 @@ const hosts=[
  {id:'w_blacksmith',name:'Ferreiro',bar:47},
  {id:'w_alchemist',name:'Alquimista',bar:54},
  {id:'w_enchanter',name:'Encantadora',bar:54},
- {id:'w_hunt',name:'Casa de Caça',bar:55}
+ {id:'w_hunt',name:'Casa de Caça',bar:55},
+ {id:'w_depot',name:'Depot',bar:42} // o baú da conta (depot.js); o desenho dele fica em lateral.js
 ];
 units.w_hunt={...units.w_blacksmith};
 RAW.w_hunt=units.w_hunt;
 MOB_TYPES.w_hunt={front:true,passive:true,name:'Casa de Caça',hp:1,range:0,xp:0,gold:0,dmg:0,speed:0,zone:-1,bar:55};
+MOB_TYPES.w_depot={...MOB_TYPES.w_hunt};
 for(const h of hosts)Object.assign(MOB_TYPES[h.id],{name:h.name,bar:h.bar,town:true});
 let lastDoor=null;
 function travel(point,name){
@@ -1053,6 +1056,7 @@ function interact(o){
  const h=approach(o);if(!h)return false;
  if(h.dungeon)RPDungeon.clique();
  else if(h.id==='w_hunt')showGuide();
+ else if(h.id==='w_depot')window.RPDepot?.abrir();
  else trade(h.id);
  return true
 }

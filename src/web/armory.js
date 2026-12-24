@@ -1259,5 +1259,6 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include estrelas.js
 // @include oficios.js
 // @include cadeados.js
+// @include depot.js
 return {oficios:RPOficios,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

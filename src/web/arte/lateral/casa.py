@@ -362,7 +362,7 @@ def casa():
     g=c.grupo()
     for a,X_,y_,s in ((cortina(23,86,VINHO,3,1),121,-94,1),(cortina(22,92,VIO,5,1),307,-90,1),(cortina(20,92,VIO,9,-1),360,-90,-1)):a=lit(a,X_,y_);g.pendura(a,X_,y_,[14,a.shape[0],5.0,6,7])
     for a,X_,y_ in ((ervas(19,32,21,VERDE),243,-90),(ervas(15,25,27,VERDE,PIMENTA),259,-86),(ervas(17,28,23,VERDE,LILAS),273,-80)):a=lit(a,X_,y_);g.pendura(a,X_,y_,penduro(a,2.8,4,0))
-    a,r=gato();base(c.plano,a,150+M,HOR-16);c.quadros([(r,12,153,1,6)])
+    a,r=gato();base(c.plano,a,171+M,HOR-16);c.quadros([(r,12,174,1,6)]) # à direita do depot (depot.py), que fica no x 145
     c.quadros([(circulo(),10,333,-59,7)])
     for i,(X_,y_,k,cr) in enumerate(((313,-70,0,'d8b4ff'),(353,-76,1,'b48cf4'),(320,-56,2,'8ce0ff'),(349,-58,3,'e6c4ff'),(333,-93,4,'b48cf4'))):o=[];a=runa(k,cr);c.op('b',3,3.1+i*.6,i*.23,[['p',1,0,[[c.peca(a,None,[3,4,11,'#a060ff']),X_-3,y_-4]]]],2,4.3+i*.5)
     for X_,h,s in LP:a,pf,l=lampiao_(h,s);g.pendura(a,X_,-93,pf,luz=l)

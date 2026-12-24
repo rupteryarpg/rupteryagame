@@ -28,9 +28,10 @@ const Lateral=(()=>{
  const hunt=(passo,vaga0,cena,nomes,vagas,linhas=[8,32])=>({passo,vaga0,chegada:[3,linhas[0]+2],faixas:nomes.map((nome,i)=>({y0:linhas[i],x0:0,x1:63,cena:cena+(i+1),nome})),
   passagens:linhas.slice(1).flatMap((y,i)=>[{x:63,y0:linhas[i],para:[2,y+2]},{x:0,y0:y,para:[61,linhas[i]+2]}]),vagas:vagas.map(([k,x,y])=>({k:'rpg_'+k,x,y,count:1,radius:0,seconds:30}))})
  const ZONAS={
-  // Casa do jogador: base inicial, zona segura. Os moradores ficam na linha do fundo, cada um com a própria mesa (já vem na arte deles).
+  // Casa do jogador: base inicial, zona segura. Os moradores ficam na linha do fundo, cada um com a própria mesa (já vem na arte deles), e o baú
+  // do depot entre o Ferreiro e a Alquimista.
   inicial:{passo:1,chegada:[32,24],faixas:[{y0:21,x0:24,x1:39,cena:'casa',nome:'Casa',sons:[['fogo',408,260,.7],['fogo',-3,150,.45]]}],vagas:[],
-   moradores:[{id:'w_blacksmith',x:26},{id:'w_alchemist',x:30},{id:'w_enchanter',x:34},{id:'w_hunt',x:38,arte:'huge'}]},
+   moradores:[{id:'w_blacksmith',x:26},{id:'w_depot',x:28,bau:true},{id:'w_alchemist',x:30},{id:'w_enchanter',x:34},{id:'w_hunt',x:38,arte:'huge'}]},
   // Hunts: dois ou três trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para casa é pelo botão
   // IR PARA CASA. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
   // vistos de cima continuam com as deles, porque a versão anterior do jogo ainda as usa.
@@ -68,11 +69,10 @@ const Lateral=(()=>{
  // Moradores da casa: cada um ganha o seu lugar, para o clique e para os testes.
  api.moradores=hosts=>{const Z=ZONAS.inicial,y=Z.faixas[0].y0
   for(const m of Z.moradores){const h=hosts.find(h=>h.id===m.id);if(h){h.x=m.x;h.y=y;h.building={id:'lt-'+m.id,x:m.x,y,w:0,h:0,lateral:true}}}}
- // Clique ou aproximação: devolve o morador perto do ponto.
+ // Clique ou aproximação: devolve o morador (ou o baú do depot) mais perto do ponto.
  api.alvo=(o,z,hosts)=>{const Z=de(z);if(!Z?.moradores)return null
-  const yh=(z.base+Z.faixas[0].y0)*T
-  for(const m of Z.moradores){const x=m.x*T+16;if(abs(o.x-x)<=46&&o.y>=yh-60&&o.y<=yh+34)return hosts.find(h=>h.id===m.id)}
-  return null}
+  const yh=(z.base+Z.faixas[0].y0)*T,longe=m=>abs(o.x-m.x*T-16);if(o.y<yh-60||o.y>yh+34)return null
+  const m=Z.moradores.reduce((a,b)=>longe(b)<longe(a)?b:a);return longe(m)<=46?hosts.find(h=>h.id===m.id):null}
  // Altura do que se vê, em pixels do jogo: mais perto que na visão de cima, para o herói não ficar pequeno.
  // Em tela em pé, garante 9 casas de largura.
  api.escala=(larg,alt,zoom)=>max(VISTA/alt,290/larg)*100/min(180,max(90,zoom))
@@ -84,11 +84,19 @@ const Lateral=(()=>{
   const m=f.cena==='casa'?(document.body.classList.contains('rp-touch')?180:70):130,a=x0-m,b=x1-vw+m
   const x=a>b?(x0+x1-vw)/2:max(a,min(b,foco.x-vw/2))
   return {x,y,horizonte:yh}}
+ // Baú do depot (arte/lateral/depot.py): seis quadros. A tampa sobe quando a janela dele abre e desce quando fecha; fechado, a fechadura brilha.
+ let bauImg=null,tampa=0,tampaEm=0
+ function bau(c,x,y,t){
+  const A=DEPOT_ARTE;if(!bauImg){bauImg=new Image();bauImg.src=A.src}if(!bauImg.naturalWidth)return
+  const alvo=window.RPDepot?.aberto()?4:0;if(tampa!==alvo&&abs(t-tampaEm)>.07){tampaEm=t;tampa+=alvo>tampa?1:-1}
+  const q=tampa===4?4+(floor(t*2.5)&1):tampa,X=x-A.w/2,Y=y-A.h+A.pe;c.drawImage(bauImg,q*A.w,0,A.w,A.h,X,Y,A.w,A.h)
+  const s=t%4.6;if(!tampa&&s<.36){const r=s<.12||s>.24?1:3;c.fillStyle='#fff6cc';c.fillRect(x-4-r,Y+37,2*r+1,1);c.fillRect(x-4,Y+37-r,1,2*r+1)}
+ }
  // Por cima da cena da casa, na ordem: moradores, vapor do caldeirão da Encantadora e o nome de cada um.
  const VAPOR=[['v',[[339,9,34,5,'#a8e89a',4,9,2]]]]
  function casa(c,z,f,cx,cy,vw,vh,t){
   const Z=de(z),yh=(z.base+f.y0)*T
-  for(const m of Z.moradores){const id=m.arte||m.id;if(!imgs[id]?.idle?.width){Sprites.load(id).catch(e=>console.warn(id,e));continue} // passa na frente do bestiário, que chega um por vez
+  for(const m of Z.moradores){const id=m.arte||m.id;if(m.bau){bau(c,m.x*T+16,yh+22,t);continue}if(!imgs[id]?.idle?.width){Sprites.load(id).catch(e=>console.warn(id,e));continue} // passa na frente do bestiário, que chega um por vez
    sprite(c,{id,x:m.x*T+16,y:yh+22,flip:!!m.flip,phase:m.x*.37},t);RPArte.morador?.(c,id,m.x*T+16,yh+22,t,m.x*.37,!!m.flip)}
   LateralCenas.lista(c,{},VAPOR,f.x0*T,yh,cx,cy,vw,vh,t)
   // Nome de cada morador sobre a cabeça, como as placas das lojas.

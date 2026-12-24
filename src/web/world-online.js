@@ -86,7 +86,7 @@ window.rpDono=()=>online&&session?.user?.id; // de quem é a mochila guardada ne
 async function rpc(op,payload={}){const r=await req('/rest/v1/rpc/rp_jogo',{op,payload:{...payload,lease}},await access());if(r?.ficha&&typeof r.ficha==='object')window.rpFicha={ficha:r.ficha,heroi:payload.class_id||p?.id};return r}
 // Guilda e GvG (guilda.js, gvg.js) usam as mesmas credenciais.
 async function api(fn,op,payload={}){return req('/rest/v1/rpc/'+fn,{op,payload},await access())}
-const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 50+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1, sem ouro e sem itens">Resetar personagem</button></div>';document.body.append(ui);
+const ui=document.createElement('section');ui.id='rp-online';ui.hidden=true;ui.innerHTML='<header><b>RUPTERYA • ONLINE</b><button aria-label="Fechar" id="rp-online-close">×</button></header><div id="rp-online-msg" role="status">Entre para jogar</div><div id="rp-connected" hidden><div class="rp-teams"><button data-team="none">PvE</button><button data-team="red">PvP · 50+</button></div><label><input type="checkbox" id="rp-protect"> Se proteger · revidar ao ser atacado</label><small id="rp-odds"></small><div id="rp-score"></div><div id="rp-peers"></div><button id="rp-hit">Atacar jogador</button><button id="rp-save">Salvar agora</button><button id="rp-logout">Sair da conta</button><button id="rp-reset" title="Este personagem volta ao nível 1 e sem itens. O ouro e o depot são da conta e ficam">Resetar personagem</button></div>';document.body.append(ui);
 const btn=document.createElement('button');btn.className='small';btn.id='rp-online-btn';btn.textContent='Online';document.querySelector('.topright').append(btn);btn.onclick=()=>ui.hidden=!ui.hidden;$id('rp-online-close').onclick=()=>ui.hidden=true;
 const hud=document.createElement('button');hud.id='rp-pvp-hit';hud.type='button';hud.textContent='PvP';hud.hidden=true;document.querySelector('.mobile-pad').append(hud);
 function msg(s){$id('rp-online-msg').textContent=s}
@@ -344,19 +344,19 @@ $id('rp-logout').onclick=()=>signOut();
 $id('rp-reset').onclick=async()=>{
  if(!online||!p){notify('Entre no mundo para resetar o personagem.');return}
  if(!Frontier.town(p)){notify('Volte para casa para resetar o personagem.');return}
- const r=prompt('Resetar '+p.c.name+'?\n\nEle volta ao nível 1, sem ouro, sem equipamento e com a mochila vazia. Não dá para desfazer.\n\nDigite RESETAR para confirmar.');
+ const r=prompt('Resetar '+p.c.name+'?\n\nEle volta ao nível 1, sem equipamento e com a mochila vazia. O ouro e o depot são da conta e continuam com você. Não dá para desfazer.\n\nDigite RESETAR para confirmar.');
  if(r==null)return;if(r.trim().toUpperCase()!=='RESETAR'){notify('Reset cancelado.');return}
  try{const a=await doing('recomecar',{confirma:'RESETAR'});if(a.erro){notify(a.erro==='longe_da_vila'?'Volte para casa para resetar o personagem.':'Não foi possível resetar agora.');return}location.reload()}catch{notify('Sem resposta do servidor. Tente de novo.')}
 };
-// Lobby: "Excluir personagem" volta o herói ao começo (nível 1, kit inicial, sem ouro, abates, itens nem Poeira). Nome e skin ficam.
+// Lobby: "Excluir personagem" volta o herói ao começo (nível 1, kit inicial, sem abates, itens nem Poeira). Nome e skin ficam; o ouro e o depot são da conta.
 // Quem zera é o servidor (op excluir). Se for o herói em uso, entra de novo com a ficha nova.
 const excluirBtn=document.createElement('button');excluirBtn.type='button';excluirBtn.id='rp-lobby-excluir';excluirBtn.textContent='Excluir personagem';excluirBtn.hidden=true;
 let excluirClasse=null;
-window.rpLobbyEscolheu=c=>{if(!excluirBtn.isConnected)document.getElementById('rp-lobby-play')?.before(excluirBtn);excluirClasse=c;const v=profile?.characters?.[c.id];excluirBtn.hidden=!session||!v||!(v.level>1||v.xp>0||v.gold>0||v.kills>0||(v.equipment&&Object.keys(v.equipment).length))};
+window.rpLobbyEscolheu=c=>{if(!excluirBtn.isConnected)document.getElementById('rp-lobby-play')?.before(excluirBtn);excluirClasse=c;const v=profile?.characters?.[c.id];excluirBtn.hidden=!session||!v||!(v.level>1||v.xp>0||v.kills>0||(v.equipment&&Object.keys(v.equipment).length))};
 excluirBtn.onclick=async()=>{
  const c=excluirClasse,v=c&&profile?.characters?.[c.id];if(!v||joining)return;
  const nome=(v.nick||c.name)+' ('+c.name+', Nv. '+(v.level||1)+')';
- if(!confirm('Excluir '+nome+'?\n\nEle volta ao nível 1 com o kit inicial: sem ouro, abates, itens, pontos, Ecos nem Poeira. O nome e a skin ficam.\n\nNão dá para desfazer.'))return;
+ if(!confirm('Excluir '+nome+'?\n\nEle volta ao nível 1 com o kit inicial: sem abates, itens, pontos, Ecos nem Poeira. O nome e a skin ficam. O ouro e o depot são da conta e continuam com você.\n\nNão dá para desfazer.'))return;
  const st=document.getElementById('rp-lobby-status');lock(true);excluirBtn.disabled=true;
  try{
   const r=await rpc('excluir',{class_id:c.id});
