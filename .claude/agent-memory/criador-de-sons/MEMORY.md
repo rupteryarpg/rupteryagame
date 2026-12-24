@@ -3,14 +3,19 @@
 ## Aprovado pelo dono
 - Sons de criatura em estilo RPG realista (bestiário atual).
 - Ambiente calmo no Sylvaren (`ambientes/floresta.mp3`), que ele pediu de volta.
+- (24/12/2026) As três primeiras músicas da trilha nova: Fogo baixo (Casa), Abaixo de Morvane e O machado de bronze (Minotauro). "Ok, gostei criar música para cada chefe, e para as ambientações pode seguir", com o rumo sombrio, épico e grave, e o lugar definindo o som.
 
 ## Recusado pelo dono (não repetir)
+- (24/12/2026) As 11 músicas de 20/12, de 50 s, geradas: "não tô gostando", não casam com o jogo. Nada de "som tipo de Atari, aquele som blim, blim, blim".
 
 ## Pedido em aberto
 - (22/12/2026) "criar os sons, dos novos monstros e também dos novos fundos".
 
 ## Proposto (esperando aprovação)
 Tudo abaixo é de 22/12/2026, está no jogo na branch `visao-lateral/som` e o dono ainda não ouviu. Demonstrações em `/home/claude/work/som/final/` (fora do Git): um MP3 por mapa e um com os dez monstros em fila.
+
+### Trilha dos outros vinte lugares e chefes (24/12/2026, no ar)
+Receitas em `src/web/ferramentas/trilha/`, zero crédito. O dono liberou para o ar com "pode", sem comentar música por música: ajuste pedido depois vale mais que esta lista. A nota de cada música combina com os sinos do ambiente do lugar: Éter em ré menor (sinos em Ré, Sol e Lá), Coroa em mi bemol.
 
 ### Monstros novos (10 monstros, 74 sons)
 Gravações da ElevenLabs (`eleven_text_to_sound_v3`) cortadas, afinadas como fita e somadas a golpes e passos que o jogo já tinha. A receita de cada som está em `src/web/ferramentas/som-monstros.py`.
