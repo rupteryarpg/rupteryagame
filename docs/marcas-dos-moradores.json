@@ -530,15 +530,25 @@
    ],
    "min": 18
   },
-  "avental de couro": {
-   "cores": "Tt",
+  "avental de couro escuro": {
+   "cores": "Mm",
    "onde": [
     -10,
     12,
     -22,
     -4
    ],
-   "min": 74
+   "min": 60
+  },
+  "marreta nas costas": {
+   "cores": "4l32",
+   "onde": [
+    -20,
+    -2,
+    -44,
+    -26
+   ],
+   "min": 20
   }
  },
  "barda": {
