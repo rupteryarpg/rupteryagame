@@ -14,7 +14,7 @@
 ## Aprovado
 - (24/12/2026) Desenho B, lua azul: "Gostei mais da B, pode criar a movimentação, pode usar inclusive os VFXs que já temos para auxiliar, a fogueira, as nuvens, sabe? Tipo looping de jogo de cardgames, TCGs online".
 
-## Cena viva (24/12/2026, prévia pronta, esperando o sim do dono para ir ao ar)
+## Cena viva (24/12/2026, aprovada: "Pode colocar o loop na tela inicial do jogo"; no ar)
 - Versão grande da B: 259 créditos, 2048 × 1152, geração `SKnyRe84HEhRPUTIdW2b`, nó `YxM2nQIAa7KhlbWWEgS5`. Guardada em `src/web/ferramentas/entrada-viva/cena.webp`: não gerar de novo.
 - Régua: 0 medidas fora.
 - Movimento feito por código, em camadas ([entrada-viva.js](../../../src/web/entrada-viva.js)); como refazer em `src/web/ferramentas/entrada-viva/LEIA.md`.
