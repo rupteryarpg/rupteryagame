@@ -12,9 +12,17 @@
 - (24/12/2026) A pintura realista dos quatro heróis: "não está parecida com as cores", "a nossa tá real demais, quero algo como desenhos de 1980, como pôster de filmes de terror dos anos 70-80", "não quero realismo". Mandou cinco ilustrações da época.
 
 ## Aprovado
-Nada ainda. Da primeira pintura ele só disse "tá tudo bem", sem aprovar.
+- (24/12/2026) Desenho B, lua azul: "Gostei mais da B, pode criar a movimentação, pode usar inclusive os VFXs que já temos para auxiliar, a fogueira, as nuvens, sabe? Tipo looping de jogo de cardgames, TCGs online".
 
-## Rascunhos no estilo certo (24/12/2026, esperando a escolha do dono)
+## Cena viva (24/12/2026, prévia pronta, esperando o sim do dono para ir ao ar)
+- Versão grande da B: 259 créditos, 2048 × 1152, geração `SKnyRe84HEhRPUTIdW2b`, nó `YxM2nQIAa7KhlbWWEgS5`. Guardada em `src/web/ferramentas/entrada-viva/cena.webp`: não gerar de novo.
+- Régua: 0 medidas fora.
+- Movimento feito por código, em camadas ([entrada-viva.js](../../../src/web/entrada-viva.js)); como refazer em `src/web/ferramentas/entrada-viva/LEIA.md`.
+- O que funcionou: recortar cada peça com o SAM e refazer o fundo com o LaMa (nenhum gasta crédito); pálpebra feita com a pele do próprio rosto; chama da pintura subindo em duas fases, com a chama do nosso `fire/campfire` alisada por trás.
+- O que não funcionou: raio do cajado até a mão passando na frente do rosto do Mago (riscava a cara); pálpebra de cor chapada (parecia adesivo); canvas herda `image-rendering:pixelated` do jogo, precisa de `auto`.
+- Janela do login: em tela alta as bandeiras foram para a beira de baixo, para a fogueira aparecer. Em pé, heróis em cima e fogueira embaixo.
+
+## Rascunhos no estilo certo (24/12/2026; escolhida a B)
 Mesmo fluxo, 1280 × 720, 31 créditos cada, só com texto. O texto que funcionou está nos nós.
 - A, fogueira (`WsK0UhzXTxpo7autimiR`, nó `pUUatixjMZ6adcVGn8eX`): cores mais quentes. Erros: elmo do Anão sem viseira, espada no centro, escudo com umbigo de metal.
 - B, lua azul (`EnUorzclEMSSJolzwWPU`, nó `nRIG5Uw9EPZ9bra2c9ow`): luz turquesa na pele, elmo e escudo do jogo. Erros: azul forte demais (já corrigido por código), Mago e Clériga perto demais do centro, ponta da espada cortada.

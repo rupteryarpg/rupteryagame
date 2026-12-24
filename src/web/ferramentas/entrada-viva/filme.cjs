@@ -1,0 +1,10 @@
+// uso: node filme.cjs largura altura fps saida.mp4 [perto] [x,y,w,h]  : grava o laço de 12 s quadro a quadro
+const {chromium}=require('playwright'),{spawn}=require('child_process'),http=require('http'),fs=require('fs'),path=require('path');
+(async()=>{const[,,w,h,fps,out,perto='0',vis]=process.argv;const srv=http.createServer((q,r)=>{const f=path.join(__dirname,decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,d)=>{if(e){r.writeHead(404);return r.end();}r.writeHead(200,{'content-type':f.endsWith('.webp')?'image/webp':f.endsWith('.js')?'text/javascript':'text/html'});r.end(d);});}).listen(0);
+const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-background-networking','--disable-sync']});const g=await b.newPage();g.on('pageerror',e=>console.log('!',e.message));
+await g.goto(`http://127.0.0.1:${srv.address().port}/teste.html`);
+const VV=vis?vis.split(',').map(Number):null;await g.evaluate(async([w,h,perto,V])=>{const c=document.getElementById('c');c.width=w;c.height=h;window.d=await EntradaViva.monta(c,{pasta:'saida/',filme:true,mip:true,retrato:perto>0,css:perto||undefined,vista:V||undefined});},[+w,+h,+perto,VV]);
+const N=12*fps,ff=spawn('ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate',fps,'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','slow','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',out],{stdio:['pipe','inherit','inherit']});
+const V=vis?vis.split(',').map(Number):null;const t0=Date.now();
+for(let i=0;i<N;i++){const u=await g.evaluate(t=>{const k=Math.min(1,Math.max(0,(t-9)/3));d(t,k*k*(3-2*k));return document.getElementById('c').toDataURL('image/jpeg',.95);},i/fps);if(!ff.stdin.write(Buffer.from(u.split(',')[1],'base64')))await new Promise(k=>ff.stdin.once('drain',k));}
+ff.stdin.end();await new Promise(k=>ff.on('close',k));console.log(N,'quadros',((Date.now()-t0)/1000).toFixed(0)+'s');await b.close();srv.close();})().catch(e=>{console.error(e.message);process.exit(1);});
