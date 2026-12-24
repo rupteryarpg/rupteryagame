@@ -1339,8 +1339,8 @@ caso('mochila cheia: o que se perderia vai para o depot; com o depot cheio tamb�
  const vence=async()=>{await b.sql(`insert into ${P}boss_wins(player,hero,boss,won_at,run,pago) values($1,'glad','w_gryphon',now(),gen_random_uuid(),false) on conflict(player,hero,boss) do update set pago=false,run=excluded.run`,[u.id]);return (await u.jogo('join',{class_id:'glad',nick:u.nick})).premios[0]}
  const p=await vence();assert(p.depot.includes('nucleo-de-ruptura'));assert(!p.perdidos.includes('nucleo-de-ruptura'));assert(!p.itens.includes('nucleo-de-ruptura'))
  await u.sync();let d=(await u.jogo('depot_abrir')).detalhe;assert.equal(d.itens.find(e=>e[0]==='nucleo-de-ruptura')[2],1);assert.equal((await heroi(u,'glad')).bag.length,22)
- // Peça de chefe chega ao depot com marca, encaixes e linhas, como as que caem na mochila. Repete até cair uma.
- for(let k=0;k<60&&!d.itens.some(e=>e[1]);k++){await vence();d={itens:(await b.sql(`select itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens}}
+ // Peça de chefe chega ao depot (ou, Épica e melhor, à bolsa trancada) com marca, encaixes e linhas, como as que caem na mochila. Repete até cair uma.
+ for(let k=0;k<60&&!d.itens.some(e=>e[1]);k++){await vence();d={itens:(await b.sql(`select itens||trancados itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens}}
  const peca=d.itens.find(e=>e[1]);assert(peca,'nenhuma peça de chefe caiu');assert.match(peca[1],/^[0-9a-f]{24}$/);assert.equal(peca[2],1);assert.deepEqual(peca[3].j.p,[])
  assert.equal((await b.sql(`select fonte from ${P}cat_itens where id=$1`,[peca[0]]))[0].fonte,'w_gryphon')
  // Sem lugar em nenhum dos dois: fica como perdido, e nada passa do limite.
