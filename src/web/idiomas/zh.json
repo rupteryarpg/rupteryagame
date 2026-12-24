@@ -3348,7 +3348,6 @@
 "O caminho está livre. Eu seguro a passagem aberta.":"路已经通了。我会让通道保持开启。",
 "Você me achou! Eu só queria desenhar a passagem.":"你找到我了！我只是想把通道画下来。",
 "Esta ruptura tem um guarda: um olho enorme, logo adiante.":"这道裂界有个守卫：一只巨大的眼睛，就在前面。",
-"Quando ele abrir bem o olho, saia da frente. Vou correr para a cidade!":"它睁大的时候，快躲开正面。我先跑回城里了！",
 "Ele chegou inteiro, e com o mapa pronto. Obrigada.":"他平安回来了，地图也画好了。谢谢你。",
 "Aquele olho não nasceu aqui. Veio do mundo do outro lado.":"那只眼睛不是这里的东西。它来自另一边的世界。",
 "Há mais rupturas se abrindo. Volte quando estiver mais forte.":"还有更多裂界正在打开。等你更强了再来吧。",
@@ -3448,7 +3447,7 @@
 "Centro das Rupturas":"裂界中心",
 "Primeira Ruptura":"初始裂界",
 "A passagem":"通道",
-"O rasgo":"裂痕",
+"A emenda":"接缝",
 "A gaiola":"牢笼",
 "O olho":"巨眼",
 "Volte para a cidade e fale com a Cartógrafa.":"回城找制图师谈话。",
@@ -3529,5 +3528,6 @@
 "Libertar a":"解救",
 "Libertar o":"解救",
 "Falar com a":"对话",
-"Quest em criação":"任务制作中"
+"Quest em criação":"任务制作中",
+"Quando ele apertar o olho, saia da frente. Vou correr para a cidade!":"它眯起眼的时候，快躲开正面。我先跑回城里了！"
 }

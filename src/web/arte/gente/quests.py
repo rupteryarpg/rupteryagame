@@ -94,7 +94,7 @@ def aprendiz(P):
     else: S=Tela(W,H); mapa(S,['.Tt.','TttL','.TT.'],BX+v,y+6); sobre(T,S,'M')
     # cabeça: cachos castanhos e um lápis atrás da orelha
     hx,hy=BX-5+v+tr,y-7+P.h; nuca(T,hx+3,hy+9,'mTt',2)
-    mapa(T,['...mTTm.mTm..','.BmTmmTmTTmm.','..MmmMTTmmMm.','.MmTmmmmMmTmm','BMmmMmTmmmMmM','.BMmmMmmTmmMB','.BMmMmmBmTBmB','.BMmTtBttBtt.','..BMTttttttt.','..BmTtttttttT','....mTttttT..','.....mTTTT...'],hx-2,hy-3)
+    mapa(T,['...mTTm.mTm..','.BmTmmTmTTmm.','..MmmMTTmmMm.','.MmTmmmmMmTmm','BMmmMmTmmmMmM','.BMmmMmmTmmMB','.BMmMmmBmTBmB','.BMmTtBttBtt.','..BMTttttttt.','..BmTttttttt.','....mTttttT..','.....mTTTT...'],hx-2,hy-3)
     olhos(T,hx+4,hy+5,P,'I','h','T','M'); T.p(hx+7,hy+8,'M')
     return assenta(T,hy+11,'kWYLCqzRAor')
 # A gaiola: os mesmos cristais que nascem na costura das rupturas (arte/lateral/ruptura.py), com pedra do chão levantada em volta do pé.

@@ -198,7 +198,12 @@ begin
       ['  if op=''dungeon'' then
     res:=','  if op=''quest'' then return rp_pixel_private.quest_command(me,ch,(c->>''level'')::int,payload); end if;
   if op=''dungeon'' then
-    res:=']]
+    res:='],
+      -- Golpe em andar reservado só conta com visita à corrida aberta ali: quem ficou no andar depois que a dele venceu não bate no chefe do próximo dono.
+      ['floor(a.y/2048)<>mob.hy/64
+          or greatest(','floor(a.y/2048)<>mob.hy/64
+          or a.y>=43008 and not exists(select from rp_pixel_private.dungeons z join rp_pixel_private.dungeon_visitas w on w.corrida=z.corrida where z.vaga=mob.hy/64-21 and z.fecha>t and w.user_id=me and w.heroi=ch)
+          or greatest(']]
      -- Os bichos da ruptura são comuns, não elites: a quest começa no nível 5.
      when 'elite_grade' then array[['if spawn_id between 20000 and 21199 then return case','if spawn_id between 20000 and 21199 then return case when exists(select from rp_pixel_private.dungeons d where d.vaga=(spawn_id-20000)/100 and d.mapa>=100) then 0 /* quest */']]
      when 'dungeon_estado' then array[['''bau'',v.bau,','''bau'',v.bau,''solto'',case when d.mapa>=100 then rp_pixel_private.quest_solto(me,ch,d.mapa,d.solto) else d.solto end /* quest */,']]
@@ -207,7 +212,8 @@ begin
     -- O baú','    if d.vaga is null or d.mapa>=100 /* quest */ then return ''{"erro":"fora"}''; end if;
     -- O baú']]
      -- Andar reservado, de dungeon ou de ruptura: a posição só vale para quem tem visita à corrida aberta ali. Sem isso, quem ficava 15 s calado aparecia
-     -- na dungeon dos outros, batia no chefe deles e levava o prêmio. Quem está fora fica onde estava; quem já estava num andar que venceu vai para casa.
+     -- na dungeon dos outros, batia no chefe deles e levava o prêmio. Quem está fora fica onde estava. Quem ficou num andar que venceu não anda mais
+     -- por ele (o jogo o leva para a cidade), e o golpe dele não conta (jogo_command, acima).
      when 'world_command' then array[['then raise exception ''invalid_position'';end if;
    dd:=','then raise exception ''invalid_position'';end if;
    if yy>=43008 and not exists(select from rp_pixel_private.dungeons z join rp_pixel_private.dungeon_visitas w on w.corrida=z.corrida where z.vaga=floor(yy/2048)::int-21 and z.fecha>t and w.user_id=me and w.heroi=account.active) then -- quest

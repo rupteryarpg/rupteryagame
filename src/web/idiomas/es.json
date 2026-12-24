@@ -3348,7 +3348,6 @@
 "O caminho está livre. Eu seguro a passagem aberta.":"El camino está libre. Yo mantengo abierto el paso.",
 "Você me achou! Eu só queria desenhar a passagem.":"¡Me encontraste! Yo solo quería dibujar el paso.",
 "Esta ruptura tem um guarda: um olho enorme, logo adiante.":"Esta ruptura tiene un guardián: un ojo enorme, justo adelante.",
-"Quando ele abrir bem o olho, saia da frente. Vou correr para a cidade!":"Cuando lo abra del todo, quítate de enfrente. ¡Yo corro a la ciudad!",
 "Ele chegou inteiro, e com o mapa pronto. Obrigada.":"Llegó entero y con el mapa listo. Gracias.",
 "Aquele olho não nasceu aqui. Veio do mundo do outro lado.":"Ese ojo no nació aquí. Vino del mundo del otro lado.",
 "Há mais rupturas se abrindo. Volte quando estiver mais forte.":"Se están abriendo más rupturas. Vuelve cuando seas más fuerte.",
@@ -3448,7 +3447,7 @@
 "Centro das Rupturas":"Centro de las Rupturas",
 "Primeira Ruptura":0,
 "A passagem":"El paso",
-"O rasgo":"El desgarro",
+"A emenda":"La costura",
 "A gaiola":"La jaula",
 "O olho":"El ojo",
 "Volte para a cidade e fale com a Cartógrafa.":"Vuelve a la ciudad y habla con la Cartógrafa.",
@@ -3529,5 +3528,6 @@
 "Libertar a":"Liberar a",
 "Libertar o":"Liberar a",
 "Falar com a":"Hablar con la",
-"Quest em criação":"Misión en creación"
+"Quest em criação":"Misión en creación",
+"Quando ele apertar o olho, saia da frente. Vou correr para a cidade!":"Cuando lo entrecierre, quítate de enfrente. ¡Yo corro a la ciudad!"
 }

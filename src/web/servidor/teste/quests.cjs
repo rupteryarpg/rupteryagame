@@ -31,7 +31,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
   assert.equal(await p.locator('#rp-quests .qs-linha').count(),G.lista.length);await lista()
   // o servidor recusa o que não pode
   assert.equal((await pede(p,'aceitar','q005')).erro,'nivel');assert.equal((await pede(p,'aceitar','q010')).erro,'em_criacao');assert.equal((await pede(p,'falar','q001')).erro,'nao_agora');assert.equal((await pede(p,'entrar','q005')).erro,'nao_agora');assert.equal((await pede(p,'soltar','q005')).erro,'longe')
-  await toca(p.locator('.qs-linha[data-estado=nivel]').first());await espera(200);await foto('nivel-baixo');await lista()
+  await toca(p.locator('.qs-linha[data-estado=nivel]').first());await espera(200);await foto('nivel-baixo');assert.match(await p.locator('.qs-ficha').textContent(),/Ratazana GiganteFundo do Cemitério/,'o passo diz em que trecho da hunt o bicho nasce');await lista()
   await toca(p.locator('.qs-linha',{hasText:'O Primeiro Rasgo'}));await toca(p.locator('.qs-ficha .gd-ok'));await p.waitForSelector('#rp-fala');await espera(700);await foto('fala');await fala();await ate(p,()=>RPQuests.estado().minhas.q001)
   assert.deepEqual(await quest(0,'glad','q001'),{p:0,c:{},f:false});assert.equal((await pede(p,'aceitar','q001')).erro,'ja_tem');assert.equal((await pede(p,'falar','q001')).erro,'nao_agora','entregar sem caçar');await foto('aceita')
   // ── caça de verdade: o botão leva à hunt, os golpes matam e o servidor conta
@@ -39,7 +39,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
   await sql(`update ${P}olimpo_spawns set maxhp=2,hp=null where kind in('w_rat','w_rat_gigante')`);await p.evaluate(()=>{setInterval(()=>{if(p&&!p.dead)p.hp=p.maxhp},40)})
   await ate(p,()=>{if(!target||target.dead||target.id!=='w_rat')target=monsters.filter(m=>!m.dead&&m.id==='w_rat'&&mesmoTrecho(m,p)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0]||null;auto=true;return (RPQuests.estado().minhas.q001?.c?.w_rat||0)>=2||RPQuests.estado().minhas.q001?.p===1},null,60000);await foto('cacando')
   // abrir e fechar no meio da caçada não mexe no Auto
-  await p.evaluate(()=>{RHUNT.ligar();RPQuests.abrir()});await espera(300);await p.evaluate(()=>RPQuests.fecha());assert.equal(await p.evaluate(()=>RHUNT.farm().on),true,'o Auto continua ligado');await p.evaluate(()=>RHUNT.desligar())
+  await p.evaluate(()=>{RHUNT.ligar();RPQuests.abrir()});await espera(300);await p.keyboard.press('Escape');await espera(200);assert.deepEqual(await p.evaluate(()=>[!!document.querySelector('#rp-quests[open]'),RHUNT.farm().on]),[false,true],'o ESC fecha a janela e o Auto continua ligado');await p.evaluate(()=>RHUNT.desligar())
   assert.match(await p.locator('#rp-quest').textContent(),/Ratazana.*\d \/ 8|Cartógrafa/)
   await ate(p,()=>{if(!target||target.dead||target.id!=='w_rat')target=monsters.filter(m=>!m.dead&&m.id==='w_rat'&&mesmoTrecho(m,p)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0]||null;auto=true;return RPQuests.estado().minhas.q001?.p===1},null,120000);assert.deepEqual(await quest(0,'glad','q001'),{p:1,c:{},f:false})
   assert.equal((await pede(p,'falar','q001')).erro,'longe','entregar só na cidade');const ouro=()=>sql(`select (data->'characters'->'glad'->>'gold')::int o,(data->'characters'->'glad'->>'level')::int l from ${P}world_accounts where user_id=$1`,[id(0)]).then(r=>r[0])
@@ -71,7 +71,8 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
     if(k<4)for(const q of [p,b])await q.evaluate(()=>{p.batalhaEm=null;Frontier.go(0)})}
    for(const q of [p,b])await ate(q,()=>RPWorld.peerActors().length>0);const w=await vagaDe();assert.deepEqual(await Promise.all([p,b].map(q=>q.evaluate(()=>RPDungeon.estado().corrida.v))),[w,w],'os dois na mesma ruptura')
    const s=await sql(`select floor(y/2048)::int a from ${P}players where user_id=any($1)`,[[id(0),id(1)]]);assert.equal(s[0].a,s[1].a,'os dois no mesmo andar')
-   for(const n of [0,1,2])await limpa(w,n);await sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[id(0),m.x*32,((21+w)*64+m.y+1)*32]);const l=await pede(p,'soltar','q005');assert(!l.erro,'soltar: '+l.erro);assert.deepEqual((await quest(1,'mage','q005')).c,{solto:true},'o resgate conta para a dupla')
+   for(const n of [0,1,2])await limpa(w,n);await j.por(b,m.x-3,(21+w)*64+m.y+1,1);await espera(900);await b.evaluate(()=>{const e=RPOlympFX.emit;window.__luz=0;RPOlympFX.emit=(n,...r)=>{if(n==='arc-flor')__luz++;return e(n,...r)}})
+   await sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[id(0),m.x*32,((21+w)*64+m.y+1)*32]);const l=await pede(p,'soltar','q005');assert(!l.erro,'soltar: '+l.erro);assert.deepEqual((await quest(1,'mage','q005')).c,{solto:true},'o resgate conta para a dupla');await ate(b,()=>window.__luz===1);await foto('dupla')
    // quem não tem a quest entra só para ajudar, e não ganha o passo de ninguém
    await sql(`delete from ${P}quests where user_id=$1`,[id(1)]);assert.deepEqual((await pede(b,'lista')).ajuda,['q005'])}
   // apagar o personagem apaga as quests dele

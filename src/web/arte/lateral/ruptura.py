@@ -61,7 +61,7 @@ def vidraca(w,h,seed,ordem,torto=15):
         for v in (0,w,w*2):m=(xx+v-w>=a)&(xx+v-w<b);o[m]=z[:,v:v+w][m]
     d=np.min([np.abs(xx-s_[:,None]-k) for s_ in S for k in (-w,0,w)],0);o[...,3]=255
     for lim,c_,f in ((11,2,.30),(6,3,.50)):z=d<lim+2.5*(ruido(w,h,9,12,seed+8)-.5);o[z,:3]=(o[z,:3]*(1-f)+COST[c_]*f).astype(np.uint8)
-    z=d<2.3;o[z,:3]=COST[4];z=(d<1.2)&(ruido(w,h,18,18,seed+10)>.24);o[z,:3]=COST[5];return indexa(o,88)
+    z=d<2.3;o[z,:3]=COST[4];z=(d<1.2)&(ruido(w,h,18,18,seed+10)>.24);o[z,:3]=COST[5];return indexa(o,120)
 def piso_de_mundos(c,seed,donos,brilho=.5):
     """chão de placas, cada uma do mundo do lugar dela; onde dois mundos se encontram a junta acende. donos=[(até que x, mundo)]"""
     W,H=LARG,CHAO+BARRA;Y=funduras(H,.34,.54);r=np.random.RandomState(seed);S=[];y=-60.
@@ -148,7 +148,7 @@ def fundo(c,ordem,seed):
     c.camada('longe',indexa(LG,26),.24,-206,-3);c.nevoa(.3,-46,42,'5a4a90',.26,-9,39)
 def longe_perto(c,seed):
     m=vazio(1200,230);MR=ar(F.PED,'3a2c60',.26)
-    for k,(x,w,h,t) in enumerate(((60,150,64,30),(330,110,40,-20),(600,150,58,-34),(860,100,36,26),(1080,150,66,-30))):base(m,rocha_modelada(w+60,h,[(30+w*.5,h,w*.42),(30+w*.5+t*.2,h*.55,w*.28),(30+w*.5+t*.6,h*.22,w*.15),(30+w*.5+t,3,w*.03)],seed+41+k*3,MR,24,7,.6),x+60,230)
+    for k,(x,w,h,t) in enumerate(((60,150,64,30),(330,110,40,-20),(600,150,58,-34),(860,100,36,26),(1080,150,66,-30))):base(m,recorta(rocha_modelada(w+60,h+26,[(30+w*.5,h+26,w*.42),(30+w*.5+t*.2,26+h*.58,w*.26),(30+w*.5+t*.6,26+h*.24,w*.14),(30+w*.5+t,16,w*.05)],seed+41+k*3,MR,24,7,.6)),x+60,230)
     r=random.Random(seed+9)
     for x in (214,742,1000):base(m,cacho(34,r.randrange(28,40),seed+x,3),x,229)
     c.camada('meio',indexa(F.sol_(m),34),.34,-206);c.nevoa(.44,-34,38,'7a5cc0',.22,30,47)
@@ -228,7 +228,8 @@ def ruptura1():
     p(cargueiro(),1792,11)
     for k,(x,w,h,dy) in enumerate(((1706,70,26,14),(1752,52,18,17),(1802,86,24,16),(1866,40,14,15))):p(pedregulho(w,h,61+k*3,PEDRA['alem'],None,13),x,dy)
     p(cacho(40,34,27,3),1842,18)
-    pontas(c,140);c.fecha();sombra_do_pe(c);c.pecas_fixas()
+    for x,w,h,dy,m in ((1030,30,13,5,'templo'),(1072,40,16,7,'templo')):p(pedregulho(w,h,x,PEDRA[m][:7],None,11),x,dy)
+    mato_no_pe(c,618,8,56,105);pontas(c,140);c.fecha();sombra_do_pe(c);c.pecas_fixas()
     # o que paira por cima: as colunas que caíram para o céu e pedaços de cada lugar
     for x,y,a,am,per,f_ in ((1140,-190,A.coluna(92,12,MAR,21,-1)[::-1],3.4,7.4,0),(1300,-214,A.coluna(70,11,MAR,23,1)[::-1],3.,6.2,1.3),(560,-150,ilhota(84,54,25,'cripta'),3.6,8.,.6),(960,-166,ilhota(96,58,27,'selva'),3.4,7.2,2.1),(1590,-172,ilhota(80,50,29,'gelo'),3.8,6.8,3.),(1960,-160,ilhota(70,46,31,'brasa'),3.2,7.8,1.7),(90,-186,ilhota(58,40,33,'templo'),3.,6.6,4.)):flutua(c,a,x,y,am,per,f_)
     c.LZ+=[[150,-24,70,'#7a3cd8'],[968,-40,80,'#7a3cd8'],[1498,-28,80,'#7a3cd8'],[790,-90,90,'#4a7ac0'],[716,-52,60,'#a050b8'],[1742,-22,80,'#8a4ae0']]
@@ -275,15 +276,16 @@ def ruptura3():
             for k in range(h_):l=(1-k/h_)*2.2;y=int(ys[-1])+1+k;xa,xb=int(round(x-l)),int(round(x+l))+1;a[y,xa:xb,:3]=GELO[4 if k<h_*.6 else 5];a[y,xa:xb,3]=255;a[y,xa,:3]=GELO[5];a[y,xb-1,:3]=GELO[3]
     p(contorna(a,'0c1c38'),738,8)
     for x,w,h,dy in ((640,70,18,14),(700,34,11,17),(820,54,15,15),(866,36,12,17)):p(rocha_modelada(w,h,[(6,h-1,h*.5),(w*.45,h*.62,h*.62),(w-7,h-1,h*.5)],x,PEG[0],12,4,.7,PEG[1],(),.5),x,dy)
-    p(cristal_so(72,21,GELO),934,11);p(cristal_caido(30,23,GELO),560,15)
+    p(cristal_so(72,21,GELO),934,11);p(rocha_modelada(54,17,[(6,15,8),(26,11,10),(48,15,7)],23,PEG[0],12,4,.7,PEG[1],(),.5),935,15);p(cristal_caido(30,23,GELO),560,15)
     # mata: a árvore velha e o tronco que caiu
-    TR=pal('1c1220 36202c 5a3636 80503e a8744e cc9c68 e8c890');p(B.gigante(200,196,7,TR,26,8,6),1232,13);mato_no_pe(c,1232,13,130,87);p(B.tronco_caido(140,58,5,TR,MATA),1398,20);mato_no_pe(c,1380,20,120,93)
+    TR=pal('1c1220 36202c 5a3636 80503e a8744e cc9c68 e8c890');p(B.gigante(200,282,7,TR,26,8,6),1232,13);mato_no_pe(c,1232,13,130,87);p(B.tronco_caido(140,58,5,TR,MATA),1398,20);mato_no_pe(c,1380,20,120,93)
     # brasa: agulhas de rocha com a crosta quente e lascas de cristal escuro
     BR_=pal('140a0c 2a1412 4a221a 743624 a04e2c c8743c')
     for x,w,h,sd,dy in ((1716,120,132,5,10),(1832,64,78,9,13)):p(V.pico(w,h,sd,BR_,4,pal('8c2c10 c8501c f08434 ffc860 ffe8a0')),x,dy)
     for x,w,h,dy in ((1664,50,17,15),(1722,60,20,17),(1782,40,14,16),(1838,56,18,18)):p(pedregulho(w,h,x,PEDRA['brasa'][:6],None,11),x,dy)
     p(cristal_so(60,31,parte=.26),1576,12);p(pedregulho(30,11,33,PEDRA['brasa'][:6],None,10),1578,16)
-    pontas(c,340);c.fecha();sombra_do_pe(c);c.pecas_fixas()
+    for x,w,h,dy,m in ((1880,30,14,6,'brasa'),(1918,40,17,8,'brasa'),(498,36,15,7,'gelo'),(890,40,15,7,'gelo'),(1010,30,14,6,'selva'),(1074,34,15,7,'selva')):p(pedregulho(w,h,x,PEDRA[m][:7],None,11),x,dy)
+    mato_no_pe(c,1024,9,40,101);pontas(c,340);c.fecha();sombra_do_pe(c);c.pecas_fixas()
     for x,y,a,am,per,f_ in ((480,-176,ilhota(88,54,91,'gelo'),3.4,7.4,0),(960,-190,ilhota(74,46,93,'cripta'),3.2,6.6,1.4),(1490,-168,ilhota(92,56,95,'brasa'),3.6,7.8,2.2),(1960,-184,ilhota(70,46,97,'selva'),3.,6.8,3.1),(100,-196,ilhota(56,38,99,'alem'),2.8,6.2,.8)):flutua(c,a,x,y,am,per,f_)
     c.LZ+=[[428,-22,70,'#7a3cd8'],[738,-60,120,'#3c8cb8'],[934,-34,70,'#3c8cb8'],[1716,-30,110,'#d8541c'],[1832,-16,70,'#d8541c'],[1576,-26,60,'#7a3cd8']]
     return acaba(c,3,[['vento',1024,1500,.6],['vento',738,420,.6]])

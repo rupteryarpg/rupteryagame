@@ -22,7 +22,11 @@ begin
       ['jsonb_build_object(''i'',''sala''));missoes:=rp_pixel_private.quest_contar(me,ch,premios);','jsonb_build_object(''i'',''sala''));'],
       ['''rev'',conta.rev)||case when missoes is null then ''{}'' else jsonb_build_object(''quests'',missoes) end;','''rev'',conta.rev);'],
       ['  if op=''quest'' then return rp_pixel_private.quest_command(me,ch,(c->>''level'')::int,payload); end if;
-','']]
+',''],
+      ['floor(a.y/2048)<>mob.hy/64
+          or a.y>=43008 and not exists(select from rp_pixel_private.dungeons z join rp_pixel_private.dungeon_visitas w on w.corrida=z.corrida where z.vaga=mob.hy/64-21 and z.fecha>t and w.user_id=me and w.heroi=ch)
+          or greatest(','floor(a.y/2048)<>mob.hy/64
+          or greatest(']]
      when 'elite_grade' then array[[' when exists(select from rp_pixel_private.dungeons d where d.vaga=(spawn_id-20000)/100 and d.mapa>=100) then 0 /* quest */','']]
      when 'dungeon_estado' then array[['''solto'',case when d.mapa>=100 then rp_pixel_private.quest_solto(me,ch,d.mapa,d.solto) else d.solto end /* quest */,','']]
      when 'dungeon_command' then array[[' or d.mapa>=100 /* quest */','']]

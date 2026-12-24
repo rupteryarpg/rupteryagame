@@ -72,4 +72,4 @@ html body #rp-idas #rp-quest .qs-i{zoom:1}
 }
 /* Tela baixa e estreita: o herói fica logo embaixo dos botões de viagem. O aviso vira só o ícone e a conta. */
 @media(max-height:480px) and (max-width:760px){html body #rp-idas #rp-quest span{display:none}}
-@media(orientation:landscape){html body.rp-touch #rp-idas{flex-wrap:wrap;justify-content:flex-start;max-width:min(560px,70vw)}html body.rp-touch #rp-idas #rp-quest{flex:0 1 auto}}
+@media(orientation:landscape){html body.rp-touch #rp-idas #rp-quest{flex:0 1 auto}}

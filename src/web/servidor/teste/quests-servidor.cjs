@@ -32,6 +32,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   // o mesmo vale para a dungeon comum, que já tinha a brecha
   await sql(`insert into ${P}dungeons(vaga,corrida,mapa,janela,dono,saida_x,saida_y,aberta,fecha) values(7,gen_random_uuid(),12,1,$1,1040,784,now(),now()+interval '10 minutes') on conflict(vaga) do update set corrida=excluded.corrida,mapa=12,dono=excluded.dono,fecha=excluded.fecha`,[a.id]);await casa(x);await sql(`update ${P}players set updated_at=now()-interval '16 seconds' where user_id=$1`,[x.id]);x.x=300;x.y=chao(7)+300;await x.sync();assert.equal((await onde(x)).a,0);await sql(`delete from ${P}dungeons where vaga=7`);caso('a dungeon dos outros também está fechada')}
 
+ {// X ficou no andar depois que a ruptura dele venceu; a de Y abriu na mesma vaga: o golpe de X não conta, o de Y sim
+  const x=await pronto('arch'),y=await pronto('glad'),v=(await x.q('entrar')).dungeon.v,i=20075+v*100;for(const n of [0,1,2])await mata(v,n);await poe(x,784,chao(v)+1344);await x.sync();await fecha()
+  for(let k=0;k<12;k++)if(k!==v)await sql(`insert into ${P}dungeons(vaga,corrida,mapa,janela,dono,saida_x,saida_y,aberta,fecha) values($1,gen_random_uuid(),12,1,$2,1040,784,now(),now()+interval '10 minutes') on conflict(vaga) do update set corrida=excluded.corrida,mapa=12,dono=excluded.dono,fecha=excluded.fecha`,[k,(await b.usuario()).id])
+  assert.equal((await y.q('entrar')).dungeon.v,v);const antes=(await sql(`select hp from ${P}olimpo_spawns where i=$1`,[i]))[0].hp,g=(await sql(`select generation g from ${P}olimpo_spawns where i=$1`,[i]))[0].g
+  for(let k=0;k<3;k++){await b.passar(x,3);await x.pacote({usos:[['a',0]],hits:[[i,g,1]]})}assert.equal((await sql(`select hp from ${P}olimpo_spawns where i=$1`,[i]))[0].hp,antes)
+  await poe(x,784,chao(v)+1344);const r=await abate(x,i);assert.deepEqual(r.premios||[],[]);assert.equal((await linha(x)).c.chefe,undefined);await olho(y,v);assert.equal((await linha(y)).c.chefe,true);caso('quem ficou no andar de uma ruptura vencida não bate no chefe do próximo dono');await sql(`delete from ${P}dungeons where vaga<>$1`,[v]);await fecha()}
+
  {const a=await pronto('glad'),c=await pronto('mage');await party(a,c);const r=await a.q('entrar'),v=r.dungeon.v;assert((await solta(a,v)).ok);assert.equal((await linha(a)).c.solto,true)
   // C chega depois do resgate: ainda vê a gaiola e solta por conta dele
   await casa(c);let e=await c.q('entrar');assert.equal(e.dungeon.v,v);assert.equal(e.dungeon.solto,false);await gaiola(c,v);assert((await c.q('soltar')).ok);assert.equal((await linha(c)).c.solto,true);let s=await c.sync();assert.equal(s.dg.solto,true);caso('quem chega depois do resgate solta também')

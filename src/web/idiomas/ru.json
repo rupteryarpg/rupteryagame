@@ -3348,7 +3348,6 @@
 "O caminho está livre. Eu seguro a passagem aberta.":"Путь свободен. Я удержу проход открытым.",
 "Você me achou! Eu só queria desenhar a passagem.":"Вы меня нашли! Я только хотел нарисовать проход.",
 "Esta ruptura tem um guarda: um olho enorme, logo adiante.":"У этого Разлома есть страж: огромное око, прямо впереди.",
-"Quando ele abrir bem o olho, saia da frente. Vou correr para a cidade!":"Когда оно широко откроется, уходите из-под взгляда. А я бегу в город!",
 "Ele chegou inteiro, e com o mapa pronto. Obrigada.":"Он вернулся целым, и с готовой картой. Спасибо.",
 "Aquele olho não nasceu aqui. Veio do mundo do outro lado.":"То око родилось не здесь. Оно пришло из мира по ту сторону.",
 "Há mais rupturas se abrindo. Volte quando estiver mais forte.":"Открываются новые Разломы. Возвращайтесь, когда станете сильнее.",
@@ -3448,7 +3447,7 @@
 "Centro das Rupturas":"Центр Разломов",
 "Primeira Ruptura":"Первый Разлом",
 "A passagem":"Проход",
-"O rasgo":"Прореха",
+"A emenda":"Шов",
 "A gaiola":"Клетка",
 "O olho":"Око",
 "Volte para a cidade e fale com a Cartógrafa.":"Вернитесь в город и поговорите с Картографом.",
@@ -3529,5 +3528,6 @@
 "Libertar a":"Освободить:",
 "Libertar o":"Освободить:",
 "Falar com a":"Поговорить:",
-"Quest em criação":"Задание создаётся"
+"Quest em criação":"Задание создаётся",
+"Quando ele apertar o olho, saia da frente. Vou correr para a cidade!":"Когда оно прищурится, уходите из-под взгляда. А я бегу в город!"
 }

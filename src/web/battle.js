@@ -40,7 +40,7 @@ function options(){
    if(!active()||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable]'))return;
    if(e.key==='Tab'){
     e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)next()
-   }else if(e.key==='Escape'&&target){
+   }else if(e.key==='Escape'&&target&&!document.querySelector('dialog[open]')){ // com janela aberta, o ESC é dela
     if(window.rpSelectMob)window.rpSelectMob(null);
     if(window.RHUNT?.farm().on)window.RHUNT.desligar();
     target=null;auto=false;p.pendingHit=null;path=[];walkGoal=null;updateUI();sync()

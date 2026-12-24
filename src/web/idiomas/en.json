@@ -3348,7 +3348,6 @@
 "O caminho está livre. Eu seguro a passagem aberta.":"The way is clear. I will hold the passage open.",
 "Você me achou! Eu só queria desenhar a passagem.":"You found me! I only wanted to draw the passage.",
 "Esta ruptura tem um guarda: um olho enorme, logo adiante.":"This rift has a guard: a huge eye, just ahead.",
-"Quando ele abrir bem o olho, saia da frente. Vou correr para a cidade!":"When it opens wide, get out of its sight. I'm running back to the city!",
 "Ele chegou inteiro, e com o mapa pronto. Obrigada.":"He got back in one piece, with the map finished. Thank you.",
 "Aquele olho não nasceu aqui. Veio do mundo do outro lado.":"That eye was not born here. It came from the world on the other side.",
 "Há mais rupturas se abrindo. Volte quando estiver mais forte.":"More rifts are opening. Come back when you are stronger.",
@@ -3448,7 +3447,7 @@
 "Centro das Rupturas":"Center of the Rifts",
 "Primeira Ruptura":"First Rift",
 "A passagem":"The passage",
-"O rasgo":"The tear",
+"A emenda":"The seam",
 "A gaiola":"The cage",
 "O olho":"The eye",
 "Volte para a cidade e fale com a Cartógrafa.":"Go back to the city and talk to the Cartographer.",
@@ -3529,5 +3528,6 @@
 "Libertar a":"Free the",
 "Libertar o":"Free the",
 "Falar com a":"Talk to the",
-"Quest em criação":"Quest in the works"
+"Quest em criação":"Quest in the works",
+"Quando ele apertar o olho, saia da frente. Vou correr para a cidade!":"When it squeezes shut, get out of its sight. I'm running back to the city!"
 }

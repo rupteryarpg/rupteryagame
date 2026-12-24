@@ -13,7 +13,7 @@ const RPQuests=window.RPQuests=(()=>{
  // "na Ruptura de Morvane", "o Aprendiz", "a Medusa". Quest nova com nome feminino: a primeira palavra dele entra aqui.
  const FEM=/^(Arena|Astrônoma|Barda|Cartógrafa|Caçadora|Cidade|Domadora|Engrenagem|Exploradora|Fera|Medusa|Mente|Mãe|Nave|Noite|Oficina|Primeira|Prisão|Relojoeira|Ruptura|Sombra)(?= |$)/,ela=n=>FEM.test(n)
  // Em que trecho da hunt o bicho nasce, quando não é em todos: sem isso o herói procura no trecho errado.
- function trecho(k,r){const z=Frontier.special[r],Z=z&&Lateral.zonas[z.key];if(!Z)return '';const f=new Set((Z.vagas||[]).filter(v=>v.k===k).map(v=>Z.faixas.findLast(f=>v.y>=f.y0)?.nome));return f.size&&f.size<Z.faixas.length?[...f].join(' e '):''}
+ function trecho(k,r){const z=Frontier.special[r],Z=z&&Lateral.zonas[z.key];if(!Z)return '';const f=new Set((Z.vagas||[]).filter(v=>v.k==='rpg_'+k).map(v=>Z.faixas.findLast(f=>v.y>=f.y0)?.nome));return f.size&&f.size<Z.faixas.length?[...f].join(' e '):''}
  // Quest em criação é rascunho: nome, história e chefe só aparecem para o dono (contas do menu Dev) e nas prévias.
  const rascunho=q=>!q.pronta&&window.RPBanco?.producao!==false&&!(typeof DevMenu!=='undefined'&&DevMenu.pode?.())
  // Em que pé está a quest para este herói.
@@ -64,6 +64,9 @@ const RPQuests=window.RPQuests=(()=>{
  const mapa=()=>{const c=RPDungeon.estado().corrida;return c&&G.mapas[c.mapa]?{...G.mapas[c.mapa],c}:null}
  const lugarPreso=()=>{const m=mapa(),z=Frontier.huntAt(p);return m?.preso&&z?{x:Frontier.special[z.id].id*0+m.preso.x*T+16,y:(z.base+m.preso.y)*T+26,n:m.preso.n,gx:m.preso.x,gy:z.base+m.preso.y}:null}
  let saida=null // {t, x0}: quem foi libertado corre para a saída e some
+ // O resgate aparece igual na tela de quem está na mesma ruptura: a gaiola que outro abriu também acende e solta quem estava nela.
+ let viuPreso=false,soltando=false
+ const luz=(x,y)=>{const {emit}=window.RPOlympFX;emit('arc-flor',x,y-4,{});for(const [a,b] of [[-20,4],[0,8],[20,4],[-12,-14],[14,-14]])emit('ol-cristal',x+a,y+b,{delay:.1});window.RPSom?.fx?.('nivel',.6)}
  const guardas=()=>{const m=mapa();return m?.preso?RPDungeon.vivos(m.preso.n):0}
  const vencida=()=>{const m=mapa();return !!m&&m.c.premier===false&&(!m.preso||!!m.c.solto)}
  // O lugar que pede um toque: a gaiola, enquanto houver alguém nela.
@@ -74,14 +77,14 @@ const RPQuests=window.RPQuests=(()=>{
  const alvo=o=>{const l=lugarPreso();return !!l&&!mapa().c.solto&&RPDungeon.estado().andar===l.n&&Math.abs(o.x-l.x)<30&&o.y>l.y-52&&o.y<l.y+12}
  async function solta(){
   if(guardas()){notify(guardas()===1?'Falta 1 guarda':'Faltam '+guardas()+' guardas');return}
-  const m=mapa(),q=POR[m.quest];if(!await pede('soltar',m.quest))return;m.c.solto=true;RPDungeon.estado().corrida.solto=true;const l=lugarPreso()
-  if(l){const {emit}=window.RPOlympFX;emit('arc-flor',l.x,l.y-4,{});for(const [x,y] of [[-20,4],[0,8],[20,4],[-12,-14],[14,-14]])emit('ol-cristal',l.x+x,l.y+y,{delay:.1})}
-  window.RPSom?.fx?.('nivel',.6);conversa('aprendiz',q.falas?.preso,()=>{saida={t:worldTime,x0:l?.x||0}})
+  const m=mapa(),q=POR[m.quest];soltando=true;if(!await pede('soltar',m.quest)){soltando=false;return}m.c.solto=true;RPDungeon.estado().corrida.solto=true;const l=lugarPreso();if(l)luz(l.x,l.y)
+  conversa(m.preso.quem,q.falas?.preso,()=>{saida={t:worldTime,x0:l?.x||0}})
  }
  function desenha(c,z,n,x0,cx,vw,t){
   const m=mapa();if(!m?.preso||n!==m.preso.n)return;const x=x0+m.preso.x*T+16,y=(z.base+m.preso.y)*T+26;if(x<cx-300||x>cx+vw+300)return
-  if(!m.c.solto){LateralGente.pinta(c,'gaiola','tras',x,y,t,{sombra:false});LateralGente.pinta(c,m.preso.quem,'faz',x,y,t);LateralGente.pinta(c,'gaiola','frente',x,y,t,{sombra:false})
+  if(!m.c.solto){viuPreso=!soltando;LateralGente.pinta(c,'gaiola','tras',x,y,t,{sombra:false});LateralGente.pinta(c,m.preso.quem,'faz',x,y,t);LateralGente.pinta(c,'gaiola','frente',x,y,t,{sombra:false})
    const s=guardas()?0:Math.round(Math.sin(t*4)*2);if(!guardas())glifo(c,'nova',x,y-78+s);return}
+  if(viuPreso&&!saida&&!soltando){viuPreso=false;luz(x,y);saida={t:worldTime,x0:x};pede('lista')}
   if(!saida){if(conversaAberta?.quem===m.preso.quem)LateralGente.pinta(c,m.preso.quem,'parado',x,y,t,{vira:p.x<x});return}
   const u=worldTime-saida.t,l=m.preso.n%2?1:-1;if(u<2.6){c.save();c.globalAlpha=Math.min(1,(2.6-u)*1.6);LateralGente.pinta(c,m.preso.quem,'anda',x+l*u*66,y,t,{vira:l<0,andou:u*66,ciclo:27.9});c.restore()} // para o lado da entrada do trecho
  }
@@ -138,7 +141,7 @@ const RPQuests=window.RPQuests=(()=>{
   if(typeof ready==='undefined'||!ready||!p)return;if(!d){d=el('dialog','gd-win');d.id='rp-quests';d.setAttribute('aria-label','Quests')
    const h=el('header',''),foto=el('canvas','qs-foto'),t=el('div','qs-titulo'),x=el('button','','×'),v=el('button','qs-volta','‹ Lista');t.append(el('b','','Quests'),el('small','qs-conta'));x.type=v.type='button';x.dataset.fechar='';x.setAttribute('aria-label','Fechar');x.onclick=fecha;v.onclick=()=>{d.dataset.ver='lista'};h.append(foto,t,v,x)
    const c=el('div','qs-corpo');c.append(el('nav','qs-lista'),el('section','qs-ficha'));d.append(h,c);d.onclose=()=>{conversaAberta?.fecha(false);paused=antes};d.onclick=e=>{if(e.target===d&&!conversaAberta)fecha()};d.addEventListener('cancel',e=>{if(conversaAberta)e.preventDefault()});document.body.append(d);setInterval(()=>d.open&&retrato(foto,'cartografa'),110)}
-  if(!d.open){antes=paused;keys={};d.showModal()} // o jogo segue como estava: o Auto continua ligado
+  desistindo='';if(!d.open){antes=paused;keys={};d.showModal()} // o jogo segue como estava: o Auto continua ligado
   sel=id||proxima()?.id||G.lista.find(q=>estado(q)==='nivel')?.id||G.lista[0].id;d.dataset.ver=id||innerWidth>=700||estado(POR[sel])==='entregar'?'ficha':'lista';pinta();const a=d.querySelector('.qs-linha[aria-pressed=true]');a?.scrollIntoView({block:'center'});pede('lista')
  }
  let antes=false;const fecha=()=>{if(d?.open)d.close()}
@@ -152,7 +155,7 @@ const RPQuests=window.RPQuests=(()=>{
  setInterval(()=>{
   if(typeof ready==='undefined'||!ready||!p)return;if(local()){heroi='';return} // ao voltar, a lista é pedida de novo
   const eu=(window.RPWorld?.eu?.()||'')+'/'+p.id;if(eu!==heroi&&!pedindo&&performance.now()-buscado>2500){buscado=performance.now();const h=eu;pede('lista').then(r=>{if(r)heroi=h})}
-  if(!mapa())saida=null;rastreia()
+  if(!mapa()){saida=null;viuPreso=soltando=false}rastreia()
  },500)
  addEventListener('load',()=>document.querySelector('#rp-idas')?.append(chip));setTimeout(()=>chip.isConnected||document.querySelector('#rp-idas')?.append(chip),1500)
  return {G,servidor,abrir,fecha,entrar:id=>entraNaRuptura(POR[id]),sinal,desenha,alvo,ponto,vencida,objetivo,falando:()=>conversaAberta?.quem==='cartografa',conversa,estado:()=>({minhas,ajuda,sel}),passo}

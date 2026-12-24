@@ -80,7 +80,8 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] Prova do "justo": todas as classes vencem sozinhas no nível da quest, com peça comum e a quantidade de poções que a fala de entrada manda levar (`ferramentas/luta-quest.cjs`).
 - [ ] Chefe em planos limpos de cor: `mancha` de 4 a 8,1 e sem pontilhado no corpo. Lado a lado com o Minotauro e o Grifo em 4x.
 - [ ] Bicho com cor trocada (variante) continua deixando ver olho, boca e pata, e aparece no chão onde nasce (`regua.py leitura`).
-- [ ] Cenário: a beira do horizonte tem pedra ou capim de ponta a ponta, também nos dois fins do trecho.
+- [ ] Cenário: a beira do horizonte tem pedra ou capim de ponta a ponta, também nos dois fins do trecho. Em nenhum lugar o chão encosta no céu por 40 px seguidos.
+- [ ] Cenário: nenhuma peça acaba reta no alto. Se mais de 12 px encostam na primeira linha do próprio desenho, faltou folga em cima. Confira também na tira alta (`prova-cena.cjs <cenas> -130 tirape`): árvore e coluna cortadas só aparecem no celular em pé.
 
 ### Efeito (magia, golpe, projétil, chefe)
 Quem faz é o agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md). A base de todos é a pixelfx, em `src/web/arte/pixelfx/`.

@@ -668,7 +668,7 @@ html body :is(#kt,#vt,#sl-room,.gd-win,#gate-access,#ol-guide,#rp-mercado,#rp-es
 
 /* Botões IR PARA A CIDADE ou MINHA CASA e VOLTAR à última caçada (game.js → irParaCidade, minhaCasa, voltaCacar): no canto de cima, embaixo do
    nome do lugar, com as teclas do kit; o primeiro escuro e com contagem enquanto o herói foi atacado há menos de 20 s. No celular deitado ficam
-   lado a lado entre o painel e os botões Alvo e PvP; em tela baixa, à esquerda deles. */
+   lado a lado entre o painel e os botões Alvo e PvP, ou um em cima do outro se a tela é pequena; em tela baixa, à esquerda deles. */
 html body #rp-idas{position:absolute;z-index:7;top:46px;right:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
 html body #rp-idas button{
  --moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;
@@ -682,7 +682,9 @@ html body #rp-idas button[hidden]{display:none}
 html body #rp-idas button:not(.espera):hover{filter:brightness(1.08)}
 html body.rp-touch #rp-idas{top:calc(var(--rp-coins-fim,150px) + 8px);right:8px}
 html body.rp-touch #rp-idas button{font-size:17px;min-width:118px}
-@media(orientation:landscape){html body.rp-touch #rp-idas{top:138px;flex-direction:row-reverse}}
+/* A linha do botão principal fica sempre na mesma altura; o que não cabe ao lado dele sobe para a linha de cima, longe do herói, que está no meio da tela. */
+@media(orientation:landscape){html body.rp-touch #rp-idas{top:auto;bottom:calc(100% - 174px);flex-flow:row-reverse wrap-reverse;align-items:center;max-width:330px}html body.rp-touch #rp-idas button:nth-child(2){max-width:200px}}
+@media(orientation:landscape) and (max-width:760px){html body.rp-touch #rp-idas{max-width:244px}html body.rp-touch #rp-idas button:first-child{min-width:186px}html body.rp-touch #rp-idas button:nth-child(2){max-width:144px}}
 @media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-idas{right:114px}}
 /* Ofícios da casa (oficios.js): janela da forja, das jóias e da Encantadora; brilho na tela depois de uma melhoria. */
 html body #kt-encanto.of-janela{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
