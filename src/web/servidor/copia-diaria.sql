@@ -15,7 +15,7 @@ revoke all on rp_pixel_private.copia_diaria from public,anon,authenticated;
 create or replace function rp_pixel_private.copiar_dia(de_novo boolean default false) returns jsonb language plpgsql security definer set search_path='' as $$
 declare hoje date:=(now() at time zone 'America/Sao_Paulo')::date; t text; k text; n int; total jsonb:='{}';
 begin
-  perform pg_advisory_xact_lock(892635);
+  perform pg_advisory_xact_lock(892636);
   if not de_novo and exists(select from rp_pixel_private.copia_diaria c where c.dia=hoje) then return jsonb_build_object('dia',hoje,'ja_feita',true); end if;
   delete from rp_pixel_private.copia_diaria c where c.dia=hoje or c.dia<=hoje-7;
   -- tabela e as colunas que identificam cada linha
