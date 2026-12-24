@@ -18,7 +18,8 @@ function track(v,old){
  else if(!o.trail.length)o.trail.push(pose);
  else if(t>last.t+1){
   // Atraso necessário: quanto a trilha anterior já estava velha quando esta posição chegou.
-  const need=clamp(serverNow()-last.t+20,105,900);
+  // Na cidade as posições chegam de meio em meio segundo (cadencia): sem essa folga a mais, o outro andaria aos trancos.
+  const need=clamp(serverNow()-last.t+20,105,p&&Frontier.town(p)?1300:900);
   o.delay=need>o.delay?need:o.delay+(need-o.delay)*.06;
   o.trail.push(pose);if(o.trail.length>14)o.trail.shift()
  }

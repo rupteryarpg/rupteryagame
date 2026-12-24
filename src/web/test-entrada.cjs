@@ -568,14 +568,15 @@ const server=http.createServer((q,r)=>{
  await rua(32,22)
  const vista=await p.evaluate(()=>({casa:Lateral.de(Frontier.huntAt(p)),chao:1-(21*32-camera.drawY)/viewport.height}))
  assert(vista.casa&&Math.abs(vista.chao-.6)<.02,'chão '+vista.chao)
- for(const [id,x] of [['w_blacksmith',26],['w_alchemist',30],['w_enchanter',34]]){
-  await rua(x,23);await tocarMapa(x*32+16,21*32)
+ // Praça Central: os três ofícios. Rua do Mercado: o mestre da Casa de Caça. px: do começo do trecho até o balcão de cada um.
+ const balcao=async(y,px)=>{await rua(32,y);return p.evaluate(px=>{const f=Lateral.faixa(Frontier.huntAt(p),p);return [Math.floor((Lateral.origem(f)+px)/32),f.y0]},px)}
+ for(const [id,px] of [['w_blacksmith',1328],['w_alchemist',496],['w_enchanter',752]]){
+  const [x,y0]=await balcao(23,px);await rua(x,y0+2);await tocarMapa(x*32+16,y0*32)
   await wait('#vt[data-merchant='+id+']:not([hidden])');await click('#vt-close')
  }
- await rua(36,23);await tocarMapa(38*32+16,21*32)
- await wait('#ol-guide');await click('#ol-close')
+ {const [x,y0]=await balcao(35,1264);await rua(x,y0+2);await tocarMapa(x*32+16,y0*32);await wait('#ol-guide');await click('#ol-close')}
  await rua(...volta)
- console.log('OK casa: vista lateral, ferreiro, alquimista, encantadora e mestre de caça')
+ console.log('OK cidade: vista lateral, ferreiro, alquimista, encantadora e mestre de caça')
  await p.evaluate(()=>document.getElementById('rp-classes').click());await wait('#rp-lobby');await click('#rp-lobby-back');assert.equal(await p.isVisible('#rp-lobby'),false)
  await p.evaluate(()=>document.getElementById('rp-online-btn').click())
  await wait('#rp-logout');await click('#rp-logout');await logout()
