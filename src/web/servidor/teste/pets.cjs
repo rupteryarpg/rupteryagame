@@ -50,10 +50,18 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
  for(const [onde,pet] of [['w_dragon','dragao'],['w_gryphon','grifo']]){await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,$1::text[],$2::jsonb) where chave='pets'`,[['pets',pet,'quedas'],JSON.stringify([[onde,1]])]);assert((await um(`select x.premio->'itens' i from ${P}premiar('{"level":60,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[],"equipment":{}}','{}','glad','{"espacos":99,"mp":10}',$1,-1,0,1,false,'sala',null) x`,[onde])).i.includes('pet-'+pet))}
  await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{pets,fenix,quedas}','[["bau",1]]') where chave='pets'`)
  assert((await um(`select x.premio->'itens' i from ${P}dungeon_bau('{"level":60,"xp":0,"gold":0,"bag":[],"equipment":{}}','glad','{"espacos":99}',40,2) x`)).i.includes('pet-fenix'))
+ // O bônus de drop vale no equipamento do chefe: no próprio dele (chance da peça) e no comum (20%). Sem pet, nada muda; nunca passa de 100%.
+ await b.sql(`update ${P}cat_itens set chance=.4 where fonte='w_dragon' and base=id`)
+ const chefe=async drop=>await um(`select avg((exists(select from jsonb_array_elements_text(x.premio->'itens') i join ${P}cat_itens t on t.id=i where t.id=(select min(id) from ${P}cat_itens where fonte='w_dragon' and base=id)))::int)::float8 dele,
+   avg((exists(select from jsonb_array_elements_text(x.premio->'itens') i join ${P}cat_itens t on t.id=i where t.fonte is null and t.slot is not null))::int)::float8 comum
+   from generate_series(1,1500) g,lateral ${P}premiar(jsonb_build_object('n',g)||'{"level":60,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[],"equipment":{}}','{}','glad',$1::jsonb,'w_dragon',-1,0,1,false,'sala',null) x`,[JSON.stringify({espacos:99,mp:10,...(drop?{pet:{drop}}:{})})])
+ for(const [drop,dele,comum] of [[0,.4,.2],[50,.6,.3],[400,1,1]]){const m=await chefe(drop);assert(Math.abs(m.dele-dele)<.045&&Math.abs(m.comum-comum)<.04,'chefe '+JSON.stringify([drop,m]))}
  // 5. Rodar de novo não muda nada; desfazer devolve as funções; aplicar outra vez funciona e a coleção continua.
  const retrato=async()=>(await um(`select md5(string_agg(pg_get_functiondef(p.oid),'' order by p.oid::regprocedure::text)) m from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and p.prokind='f'`)).m
  const ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),antes=await retrato(),donos=(await heroi()).pets
  await b.db.exec(ler('pets.sql'));assert.equal(await retrato(),antes)
+ await b.db.exec(ler('pets-chefes.sql'));assert.equal(await retrato(),antes)
+ await b.db.exec(ler('desfazer-pets-chefes.sql'));assert.notEqual(await retrato(),antes);await b.db.exec(ler('pets-chefes.sql'));assert.equal(await retrato(),antes)
  await b.db.exec(ler('desfazer-pets.sql'));assert.equal((await um(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and pg_get_functiondef(p.oid) ~ 'pet_' and p.prokind='f'`)).n,0)
  assert.equal((await u.jogo('join',{class_id:'glad',nick:'Dono de Pet'})).ficha.pet,undefined)
  await b.db.exec(ler('pets.sql'));assert.equal(await retrato(),antes);assert.deepEqual((await heroi()).pets,donos)

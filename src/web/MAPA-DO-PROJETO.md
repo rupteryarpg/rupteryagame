@@ -341,7 +341,7 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 ### Pets (24/12/2026)
 - **Tabela:** `pets.json` (22 pets: nome, raridade, efeitos `ef`, onde caem e 1 em quantos). O jogo e o servidor (`cat_config` 'pets') usam a mesma; mudou, rode `npm run catalogo` e aplique o catálogo.
 - **Item:** `pets-itens.js` cria `pet-<id>` no livro de itens, com os textos. Cai na mochila, vai para a coleção em Adotar, volta para a mochila para vender no Mercado. A venda de espólio não leva pet.
-- **Servidor:** `servidor/pets.sql` (volta: `desfazer-pets.sql`, teste: `servidor/teste/pets.cjs`). Sorteia a queda (hunt, sala de chefe, Eco e Baú do Premier; Elite multiplica), guarda `c.pets = {tem, ativo}` e conta ouro, XP, drop, dano, crítico, mana e dano verdadeiro.
+- **Servidor:** `servidor/pets.sql` (volta: `desfazer-pets.sql`; só o bônus de drop nos chefes: `desfazer-pets-chefes.sql`; teste: `servidor/teste/pets.cjs`). Sorteia a queda (hunt, sala de chefe, Eco e Baú do Premier; Elite multiplica), guarda `c.pets = {tem, ativo}` e conta ouro, XP, drop, dano, crítico, mana e dano verdadeiro.
 - **No jogo:** `pets.js` cuida do companheiro na tela, da janela (`#rp-pets`) e dos efeitos de vida e movimento: cura, escudo, esquiva, redução, latido e ressuscitar. Só contra monstros. Nível 20.
 - **Arte:** `arte/pets/` (README no topo de `exporta.py`): `python3 -I arte/pets/exporta.py` gera `sprites-pets.js`. Todos de perfil, com um olho só; só a gosma tem dois (pedido do dono).
 
