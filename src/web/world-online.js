@@ -386,7 +386,7 @@ function updateMode(){
  const guard=$id('rp-protect');guard.disabled=!on||Salas.active();guard.checked=on&&!!p.guardHunt
  const z=Frontier.huntAt(p)
  $id('rp-odds').textContent=Salas.active()?'Sala protegida':p.level<50?'PvP disponível no nível 50.':
-   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Vale ao sair de casa. '):'PvE · ')+
+   (on?(self.risk?'PvP livre · AFK é arriscado. ':'PvP ligado · Vale ao sair da cidade. '):'PvE · ')+
    (z?.id&&!z.room?HuntRules.description(z,on):'PvP nas hunts concede +20% ouro, XP e drops ×1,5 e mais Ecos.')
 }
 async function command(op,payload){
@@ -409,7 +409,7 @@ async function command(op,payload){
    }
    return true
  }catch(e){
-   const tr={safe_zone:'Em casa ninguém é atacado',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar'}
+   const tr={safe_zone:'Na cidade ninguém é atacado',out_of_range:'Alvo fora de alcance',cooldown:'Aguarde a recarga',pvp_not_allowed:'Os dois jogadores precisam estar em PvP',pvp_level:'PvP a partir do nível 50',team_locked_in_combat:'Modo bloqueado por 10 s após combate ou 3 s após a troca',party_friendly_fire:'Jogador pertence à sua party',target_immune:'Jogador imune: acabou de chegar'}
    if(!payload.counter){msg(tr[e.message]||e.message);notify(tr[e.message]||e.message)}
    return false
  }finally{busy=false}

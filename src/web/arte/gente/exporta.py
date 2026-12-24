@@ -25,7 +25,9 @@ def tira(f,k):
     u=[Image.frombytes('RGBA',q[0].size,b) for b in un]; bb=[x.getbbox() for x in u]
     x0,y0,x1,y1=min(b[0] for b in bb),min(b[1] for b in bb),max(b[2] for b in bb),max(b[3] for b in bb); s=Image.new('RGBA',((x1-x0)*len(u),y1-y0))
     for i,x in enumerate(u): s.paste(x.crop((x0,y0,x1,y1)),(i*(x1-x0),0))
-    return {'q':ord_,'w':x1-x0,'h':y1-y0,'dx':x0-BX,'dy':y0-CH,'src':webp(s)}
+    # meia largura do apoio (os 7 px de baixo do 1º quadro), para a sombra no chão
+    a=np.asarray(u[0])[CH-7:CH,:,3].any(0).nonzero()[0]; meia=int(round((a[-1]-a[0]+1)*ESCALA/2))
+    return {'s':[meia,int(round(((a[0]+a[-1]+1)/2-BX)*ESCALA))],'q':ord_,'w':x1-x0,'h':y1-y0,'dx':x0-BX,'dy':y0-CH,'src':webp(s)}
 def baloes():
     s=Image.new('RGBA',(15*len(BALAO),16))
     for i,l in enumerate(BALAO.values()):

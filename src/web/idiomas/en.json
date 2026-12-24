@@ -3198,5 +3198,8 @@
 "Volte para a cidade para resetar o personagem.":"Go back to the city to reset the character.",
 "Bebe uma poção de vida. Compre com o Alquimista, na cidade.":"Drinks a health potion. Buy from the Alchemist in the city.",
 "A cidade":"The city",
-"Tudo começa na praça da cidade. O Ferreiro forja, o Alquimista vende poções e a Encantadora encanta. Na rua do mercado, o mestre da Casa de Caça leva você a qualquer caçada. O botão MINHA CASA abre a sua.":"It all starts in the city square. The Blacksmith forges, the Alchemist sells potions and the Enchantress enchants. On Market Street, the Hunting Lodge master takes you to any hunt. The MY HOUSE button opens yours."
+"Tudo começa na praça da cidade. O Ferreiro forja, o Alquimista vende poções e a Encantadora encanta. Na rua do mercado, o mestre da Casa de Caça leva você a qualquer caçada. O botão MINHA CASA abre a sua.":"It all starts in the city square. The Blacksmith forges, the Alchemist sells potions and the Enchantress enchants. On Market Street, the Hunting Lodge master takes you to any hunt. The MY HOUSE button opens yours.",
+"Vale ao sair da cidade. {0}":"Applies when you leave the city. {0}",
+"Vale ao sair da cidade. PvP nas hunts concede +#% ouro, XP e drops ×# e mais Ecos.":"Applies when you leave the city. PvP in hunts grants +#% gold, XP and drops ×# and more Echoes.",
+"Na cidade ninguém é atacado":"Nobody gets attacked in the city"
 }

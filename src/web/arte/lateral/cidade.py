@@ -564,7 +564,7 @@ def fim_da_rua(c,lado,seed):
 def cidade1():
     c=Cidade('cidade1','6e94b4','1c1620',sx=.46,sy=.24,k=(.66,.60,.70),amb=(.93,.85,.86));c.vaos=[]
     ceu_da_cidade(c,45,[(250,120,96,3),(700,86,60,9),(880,150,40,12)],[('castelo',470,-6),('foguete',226,4),('moinho',800,2),('cogumelo',1010,4),('torre',1260,0),('torre',60,4)])
-    fundo_de_casas(c,5,[(690,20,0)],((330,70),(610,90),(960,60),(1240,64)))
+    fundo_de_casas(c,5,[],((330,70),(610,90),(960,60),(1240,64)))
     c.terra,T=calcamento(43,[(30,2,60,18),(330,4,56,18),(570,2,40,14),(812,4,74,24),(1236,2,46,16),(1500,2,30,12),(1764,2,60,16),(1980,4,50,16),(120,174,150,14),(700,176,160,12),(1420,176,190,13),(1980,174,120,15)]);avenida(c.terra,61,corta=((1040,150),));roda_da_praca(c.terra,1040,-2,47);c.terra=quieta(PC_pisado(c.terra,49,.50,centro=92,meia=70),.58);corte(c.terra,172+BARRA,PED[:6],'1c1620',53);yb,cr=nossa_margem(c,[],1041,None,elevacoes=[(800,70,-8),(1960,60,-5)],limiar=-6);CU.ar_no_fundo(c,'dcb8a0',.20)
     # poente: a igreja e a botica
     ig=c.casa(igreja(),196);c.sino=(196+ig.sino[0],ig.sino[1]+9);c.casa(casa_do_alquimista(),470);c.casa(casa_da_encantadora(),682)
@@ -624,7 +624,7 @@ def portao_das_cacadas(seed=111):
         for k in range(5):z=s.ret(x0-2+k*14,x0+6+k*14,-140,-127);s.o[z]=tinta(np.clip(.66-.25*np.clip(u,0,1)+(ruido(s.W,s.H,7,5,seed+k)-.5)*.4,.05,.95),P,.1)[z]
         s.janela((x0+x1)/2,-64,9,22,aceso=.95,moldura=P[1:],forte=.6)
     for k in range(9):z=s.ret(66+k*17,76+k*17,-114,-103);s.o[z]=tinta(np.clip(.62+(ruido(s.W,s.H,7,5,seed+k)-.5)*.4,.05,.95),P,.1)[z]
-    c=s.X(134);r=47;mola=s.Y(-44);v=(np.abs(xx-c)<r)&(yy>=mola)&(yy<s.Y(2))|(np.hypot(xx-c,yy-mola)<r)&(yy<mola);d=nd.distance_transform_edt(~v);an=np.arctan2(np.maximum(0,mola-yy),xx-c);k=np.floor(an*r/14);f=an*r/14-k;rr=np.random.RandomState(seed).rand(40);z=(d>0)&(d<=13)&(yy<s.Y(1));t=.66+(rr[(k.astype(int)+(yy>mola)*((yy-mola)//12).astype(int)+((xx>c)*7))%40]-.5)*.3-.14*(xx-c)/r+(fbm(s.W,s.H,6,6,seed,2)-.5)*.3;t=np.where(((f<.08)&(yy<mola))|((yy>=mola)&(((yy-mola)%12)<1))|(d>12),.06,t);t=np.where(d<2,t+.12,t);s.o[z]=tinta(np.clip(t,.03,.98),P,.1)[z]
+    c=s.X(134);r=47;mola=s.Y(-44);v=(np.abs(xx-c)<r)&(yy>=mola)&(yy<s.Y(2))|(np.hypot(xx-c,yy-mola)<r)&(yy<mola);d=nd.distance_transform_edt(~v);an=np.arctan2(np.maximum(0,mola-yy),xx-c);k=np.floor(an*r/14);f=an*r/14-k;rr=np.random.RandomState(seed).rand(40);z=(d>0)&(d<=13)&(yy<s.Y(1));t=.66+(rr[(k.astype(int)+(yy>mola)*((yy-mola)//12).astype(int)+((xx>c)*7))%40]-.5)*.3-.12*np.clip((xx-c)/r,-.1,1)-.12*(xx<c)+(fbm(s.W,s.H,6,6,seed,2)-.5)*.42;t=np.where(((f<.08)&(yy<mola))|((yy>=mola)&(((yy-mola)%12)<1))|(d>12),.06,t);t=np.where(d<2,t+.12,t);s.o[z]=tinta(np.clip(t,.03,.98),P,.1)[z]
     # do outro lado: o vale das caçadas ao entardecer, em planos
     V=vazio(s.W,s.H);Y=(yy-s.Y(-92))/94.;V[...]=tinta(np.clip(Y*1.25+(fbm(s.W,s.H,40,9,seed+3,3)-.5)*.2,0,.99),pal('3a5a8a 6a94ac a8c4b4 ecd8a0 fcc888 f8ac74'),.5)
     for a,b_,p,q in ((-62,20,'8aa0b4',5),(-46,14,'5c7e88',9),(-31,8,'3c6456',13),(-17,6,'34583c',17)):

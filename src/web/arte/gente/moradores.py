@@ -315,39 +315,39 @@ def cogumelo(P):
 def sapo(P):
     """Peixeiro do povo sapo: boca de orelha a orelha, olhos no alto da cabeça e uma vara com três peixes pendurados."""
     T=Tela(W,H); q=(BX,CH-7+.5*P.b); y=CH-23+P.b; hy=y+P.h; w=P.ar-1
-    for x in (-13,-7,-1): pass
-    for i in range(-17,20): T.p(BX+i,y-1+round(.02*i*i),'M' if i%5 else 'm')      # vara nos ombros
+    vy=CH-17+P.b; ox=[0,1,1,2,2,1,1,0,-1,-1,-1,0][P.i%12]
     for i,(x,c) in enumerate(((-16,'cgU'),(-12,'cgq'),(17,'oAY'))):
-        yy=y+2+round(.02*x*x); T.p(BX+x,yy,'l'); T.carimbo(['.%s.'%c[0],c[1]+c[0]+c[1],c[1]+'W'+c[0],c[1]+c[1]+c[0],'.%s.'%c[1],c[2]+'.'+c[2]],BX+x-1+(w if i!=1 else -w),yy+1)
+        yy=vy+2; x+=round((ox if i!=1 else -ox)*.6); T.p(BX+x,yy,'l'); T.carimbo(['.%s.'%c[0],c[1]+c[0]+c[1],c[1]+'W'+c[0],c[1]+c[1]+c[0],'.%s.'%c[1],c[2]+'.'+c[2]],BX+x-1+(1 if ox*(1 if i else -1)>1 else 0),yy+1)
     for n,x in ((1,3.4),(0,-3.4)): T.traco([(BX+x*.7,q[1]-1),(BX+x*1.7,q[1]+1),(BX+x,CH-2)],[5,5,3],lambda f,k:'I' if n else 'H' if k<0 else 'i'); T.carimbo(['hhhh.','JhJhJ'] if not n else ['iiii.','HiHiH'],round(BX+x)-2,CH-2)
-    T.bola((BX,CH-13+P.b),8.6,lambda u,v:'h' if v<-.3 and u>-.5 else 'H' if u>-.6 else 'i',ry=8); T.bola((BX+2,CH-12+P.b),6,lambda u,v:'j' if v<.2 and u>-.4 else 'L' if u>-.6 else 'a',ry=6.6)
+    T.bola((BX,CH-13+P.b),8.6,lambda u,v:'H' if u>-.6 else 'i',ry=8); T.bola((BX+2,CH-12+P.b),6,lambda u,v:'j' if u>-.5 else 'L',ry=6.6)
     pano(T,[(CH-13+P.b,BX-8,BX+9),(CH-6+.5*P.b,BX-8,BX+9)],'XuUU',(.3,.7),barra='lW')
     for x in range(-8,9): T.p(BX+x,CH-13+P.b,'n')
+    for i in range(-18,21): T.p(BX+i,vy,'m'); T.p(BX+i,vy+1,'M')      # vara nos ombros, por cima do peito
     T.bola((BX+1,hy),10,lambda u,v:'J' if v<-.45 and u>-.3 else 'h' if u>-.55 and v<.4 else 'H' if u>-.8 else 'i',ry=6)
-    T.poli([(BX-6,hy+2),(BX+11,hy+2),(BX+8,hy+6),(BX-3,hy+6)],lambda x,yy:'j' if yy<hy+5 else 'a')
+    T.poli([(BX-6,hy+2),(BX+11,hy+2),(BX+8,hy+6),(BX-3,hy+6)],'j')
     for x in range(-7,12): T.p(BX+x,hy+2-(1 if x in(-7,-6,10,11) else 0),'I')
     for ox in (-4,6):
         T.bola((BX+ox,hy-5.4),3.2,lambda u,v:'J' if v<-.3 else 'h')
         if P.pisca: 
             for i in (-1,0,1): T.p(BX+ox+i,hy-5,'i')
         else: T.bola((BX+ox+.4,hy-5),2,lambda u,v:'y'); T.p(BX+ox,hy-6,'k'); T.p(BX+ox,hy-5,'k'); T.p(BX+ox+1,hy-6,'k'); T.p(BX+ox+1,hy-5,'k')
-    braco(T,(BX-8,CH-17+P.b),(BX-11,y-1),'iHh','hJ',larg=(3,2.8,2.4),l=(3.6,3.6),lado=1); braco(T,(BX+8,CH-17+P.b),(BX+13,y),'iHh','hJ',larg=(3,2.8,2.4),l=(3.6,3.6),lado=1)
+    braco(T,(BX-8,CH-17+P.b),(BX-11,vy+(P.i%12 in(3,4,5))),'iHh','hJ',larg=(3,2.8,2.4),l=(3.6,3.6),lado=1); braco(T,(BX+8,CH-17+P.b),(BX+13,vy+(P.i%12 in(0,1,2))),'iHh','hJ',larg=(3,2.8,2.4),l=(3.6,3.6),lado=1)
     return T
 def golem(P):
     """Florista de pedra: blocos musgosos, braços até o chão e um jardim florido nas costas."""
-    T=Tela(W,H); b=P.b; s=.7*P.balanco; PD='nbcg'
+    T=Tela(W,H); b=P.b; k=P.i%12; s=[0,1,1,1,2,2,2,1,1,1,0,0][k]*.6; g=[0,0,1,1,2,2,1,1,0,0,-1,-1][k]; bb=b+P.h; PD='nbcg'
     def pedra(cx,cy,rx,ry,k,seed=0):
         T.bola((cx,cy),rx,lambda u,v:PD[max(0,min(3,k+(1 if v<-.35 and u>-.6 else 0)-(1 if u<-.55 or v>.6 else 0)))],ry=ry)
-    pedra(BX+9,CH-7+b,3.6,6.2,1); pedra(BX+10,CH-2.4,3.8,2.6,1)
+    pedra(BX+9,CH-7+bb,3.6,6.2,1); pedra(BX+10,CH-2.4,3.8,2.6,1)
     pedra(BX+4,CH-4,3.8,4.2,1); pedra(BX-4,CH-4,4,4.2,2)
     # jardim: folhagem atrás dos ombros
     fl=[(-9,-26,'R','y'),(-4,-30,'F','y'),(2,-31,'A','m'),(-12,-21,'p','Y'),(7,-29,'q','W'),(-7,-22,'W','A')]
-    for x,y_,r in ((-10,-22,4.4),(-5,-26,5),(2,-27,5),(7,-25,3.6)): T.bola((BX+x-P.ar*.4,CH+y_+b),r,lambda u,v:'J' if v<-.4 and u>-.2 else 'h' if u>-.3 and v<.3 else 'H' if u>-.7 else 'i')
+    for x,y_,r in ((-10,-22,4.4),(-5,-26,5),(2,-27,5),(7,-25,3.6)): T.bola((BX+x-g,CH+y_+bb),r,lambda u,v:'J' if v<-.4 and u>-.2 else 'h' if u>-.3 and v<.3 else 'H' if u>-.7 else 'i')
     for x,y_,c,m in fl:
-        fx,fy=BX+x-(P.ar>1),CH+y_+b+(1 if (P.ar==1)==(x%2==0) else 0)
+        fx,fy=BX+x-g+(1 if (k+x)%4<2 else 0),CH+y_+bb+(1 if (k+x)%6<3 else 0)
         for i,j in ((0,-1),(-1,0),(1,0),(0,1)): T.p(fx+i,fy+j,c)
         T.p(fx,fy,m)
-    pedra(BX,CH-14+b,9.6,8,2); pedra(BX-3,CH-17+b,5,4,2); pedra(BX+5,CH-11+b,4.4,4,2)
+    pedra(BX,CH-14+b,9.6,8,2); pedra(BX-3,CH-17+bb,5,4,2); pedra(BX+5,CH-11+b*.5,4.4,4,2)
     for x,y_ in ((-6,-10),(-5,-10),(-4,-9),(3,-7),(4,-7),(6,-16),(-8,-15),(-7,-16),(1,-19)): T.p(BX+x,CH+y_+b,'H'); T.p(BX+x,CH+y_+1+b,'i')
     for d in ((-1,-15),(0,-14),(0,-13),(1,-12)): T.p(BX+d[0],CH+d[1]+b,'n')
     hy=CH-21+b+P.h; pedra(BX+4,hy,5.6,4.8,2)
@@ -357,12 +357,12 @@ def golem(P):
         else: T.p(BX+ox,hy,'n'); T.p(BX+ox+1,hy,'n')
     for i in (3,4,5): T.p(BX+i,hy+3,'n')
     T.p(BX+1,hy-4,'H'); T.p(BX+2,hy-5,'h'); T.p(BX+5,hy-5,'H'); T.p(BX,hy-4,'i')
-    pedra(BX-10,CH-14+b,4.4,4.2,2); pedra(BX-11+s,CH-8+b*.6,3.6,4.6,2); pedra(BX-11.4+s*2,CH-3,4.2,3.2,2)
+    pedra(BX-10-s*.5,CH-14+bb,4.4,4.2,2); pedra(BX-11-s,CH-8+b*.6,3.6,4.6,2); pedra(BX-11.4-s*1.6,CH-3,4.2,3.2,2)
     # flor oferecida
     mx=BX+13; 
-    for y in range(-14,-5): T.p(mx,CH+y+b,'H')
-    T.p(mx+1,CH-9+b,'h'); 
-    for i,j in ((0,-1),(-1,0),(1,0),(0,1),(-1,-1),(1,-1),(-1,1),(1,1)): T.p(mx+i,CH-15+j+b,'e' if i*j==0 else 'R')
-    T.p(mx,CH-15+b,'y'); pedra(BX+11,CH-6+b,2.8,2.6,2)
+    for y in range(-14,-5): T.p(mx+(g if y<-10 else g//2 if y<-8 else 0),CH+y+bb,'H')
+    T.p(mx+1,CH-9+bb,'h'); 
+    for i,j in ((0,-1),(-1,0),(1,0),(0,1),(-1,-1),(1,-1),(-1,1),(1,1)): T.p(mx+g+i,CH-15+j+bb,'e' if i*j==0 else 'R')
+    T.p(mx+g,CH-15+bb,'y'); pedra(BX+11,CH-6+bb,2.8,2.6,2)
     return T
 GENTE=dict(sapo=sapo,golem=golem,guarda=guarda,samurai=samurai,bardo=bardo,feirante=feirante,mercador=mercador,taverneiro=taverneiro,crianca=crianca,varredor=varredor,marujo=marujo,alien=alien,robo=robo,tratadora=tratadora,lagarto=lagarto,cogumelo=cogumelo)
