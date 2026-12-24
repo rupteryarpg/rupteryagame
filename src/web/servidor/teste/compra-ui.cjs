@@ -24,7 +24,7 @@ const falar=async id=>{
    // Uma peça de cada espaço, uma bolsa e o Ferro Ritual.
    const quer=await p.evaluate(()=>{const v=new Map();for(const i of Armory.entries.filter(Armory.fontes.vende)){const k=i.slot||i.id;if(!v.has(k)&&(!i.slot||i.classes?.includes('glad')||!i.classes?.length))v.set(k,i.id)}return [...v.values()]})
    assert(quer.length>=8&&quer.includes('ferro-ritual'),'loja curta: '+quer)
-   await falar('w_blacksmith');await p.locator('#vt .vt-row',{hasText:'Equipamentos'}).locator('button').first().click();await p.waitForSelector('#kt-rows .kt-row')
+   await falar('w_blacksmith');await p.locator('.vt-porta[data-porta=loja]').click();await p.waitForSelector('#kt-rows .kt-row')
    for(const id of quer){
     const antes=await ficha(conta),nome=await p.evaluate(id=>Armory.at?.(id)?.name||Armory.entries.find(i=>i.id===id).name,id)
     const b=p.locator(`#kt-rows .kt-row:has([data-id="${id}"]) button, #kt-rows .kt-row[data-id="${id}"] button`).filter({hasText:/ouro|Comprar/}).first()

@@ -66,12 +66,15 @@ const RPCadeado=(()=>{
   ok.focus()
  }
 
- // Espólio inteiro de uma vez (Casa de Caça): com item acima de Raro no meio, mostra quais são antes de vender.
- function confirmarLote(itens,total,onOk){
-  const bons=itens.filter(i=>rankOf(i)>=3);if(!bons.length)return onOk();
-  const {corpo,fechar}=janela('Vender espólio'),conta=new Map();for(const i of bons)conta.set(i.id,[i,(conta.get(i.id)?.[1]||0)+1]);
-  for(const [i,n] of [...conta.values()].slice(0,6)){const linha=el('div','gd-linha');linha.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');linha.append(icon(i),el('b','',i.name+(n>1?' ×'+n:'')));corpo.append(linha)}
-  corpo.append(el('p','rp-cad-resumo','Vai junto com '+itens.length+(itens.length>1?' itens':' item')+' por '+total.toLocaleString('pt-BR')+' de ouro.'+(conta.size>6?' E mais '+(conta.size-6)+' tipos acima de Raro.':'')));
+ // Vários de uma vez (Ferreiro e Casa de Caça): com item que pede pergunta no meio, mostra quais são antes de vender.
+ //  itens: [item, quantos] ou só o item · pergunta: quais pedem (na Casa de Caça, os acima de Raro)
+ function confirmarLote(itens,total,onOk,{pergunta=i=>rankOf(i)>=3,titulo='Vender espólio'}={}){
+  const conta=new Map();let n=0;for(const x of itens){const [i,q]=Array.isArray(x)?x:[x,1];n+=q;if(pergunta(i))conta.set(i.id,[i,(conta.get(i.id)?.[1]||0)+q])}
+  if(!conta.size)return onOk();
+  const {corpo,fechar}=janela(titulo),l=[...conta.values()].sort((a,b)=>rankOf(b[0])-rankOf(a[0])),VE=6;
+  for(const [i,q] of l.slice(0,VE)){const linha=el('div','gd-linha');linha.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');linha.append(icon(i),el('b','',i.name+(q>1?' ×'+q:'')));corpo.append(linha)}
+  if(l.length>VE)corpo.append(el('p','rp-cad-resumo','E mais '+(l.length-VE)+(l.length-VE>1?' itens assim.':' item assim.')));
+  corpo.append(el('p','rp-cad-resumo','Ao todo, '+n.toLocaleString('pt-BR')+(n>1?' itens':' item')+' por '+total.toLocaleString('pt-BR')+' de ouro.'));
   const acoes=el('div','gd-acoes'),ok=button('Vender tudo',()=>{fechar();onOk()},'gd-ok');acoes.append(ok,button('Manter',fechar));corpo.append(acoes);ok.focus()
  }
 

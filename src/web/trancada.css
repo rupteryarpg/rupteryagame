@@ -1,0 +1,43 @@
+/* Bolsa trancada (trancada.js). A janela, as casas e a ficha vêm da oficina e do depot; aqui fica só o que é dela. */
+.tr-arte{display:inline-block;flex:none;width:32px;height:32px;background-size:auto 32px;background-position:calc(-32px*var(--n)) 0;background-repeat:no-repeat;image-rendering:pixelated}
+html body #kt-encanto.of-trancada{width:760px;max-width:98vw;max-height:96vh;overflow:hidden;padding-bottom:10px}
+html body #kt-encanto.of-trancada>header{flex:none;padding:6px 10px}
+html body #kt-encanto .tr-corpo{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:12px;margin-top:10px;min-height:0;flex:1 1 auto}
+html body #kt-encanto.of-trancada .dp-lado .al-grade{height:auto;min-height:300px;flex:1 1 0}
+html body #kt-encanto.of-trancada .al-grade button.of-peca{cursor:pointer}
+html body #kt-encanto.of-trancada .al-grade button.of-peca .kt-art{width:100%;height:100%;max-width:none;border-color:color-mix(in srgb,var(--rc) 70%,#20222f)}
+html body #kt-encanto.of-trancada .al-grade button.of-peca[aria-pressed=true]{outline:2px solid var(--of-ouro);outline-offset:0}
+html body #kt-encanto.of-trancada .of-peca .rw-cadeado{right:3px;top:3px;z-index:3}
+html body #kt-encanto.of-trancada .lt-nada{grid-column:1/-1}
+html body #kt-encanto .tr-peca{display:flex;flex-direction:column;gap:7px;min-width:0;min-height:0}
+html body #kt-encanto .tr-peca[hidden]{display:none}
+html body #kt-encanto.tr-vazia .tr-corpo{grid-template-columns:minmax(0,1fr)}
+html body #kt-encanto.tr-vazia .dp-lado .al-grade{min-height:120px}
+html body #kt-encanto .tr-ficha{flex:0 1 auto;min-height:0;overflow:auto;box-sizing:border-box;padding:9px 10px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura);scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body #kt-encanto .tr-nota{margin:0;text-align:center;font:400 18px/1.1 var(--of-tipo);color:#ff9d7d}
+html body #kt-encanto .tr-acoes{display:grid;gap:6px;flex:none}
+html body #kt-encanto .tr-acoes button{min-height:42px;font:400 21px/1 var(--of-tipo)}
+html body #kt-encanto .tr-acoes button.tr-fora{min-height:32px;height:32px;padding:0 10px 3px;font-size:18px}
+html body #kt-encanto.of-trancada .of-st{margin:0;color:var(--of-ouro)}
+/* O botão que abre: no inventário, ao lado do ouro, e no depot. */
+html body #kt #kt-gear .rw-strip button.tr-abre,html body #kt-encanto button.tr-abre{display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:32px;height:32px;padding:0 10px 3px 6px;font:400 18px/1 Jersey,monospace;white-space:nowrap}
+.tr-abre .tr-arte{margin:-3px 0 -5px}
+.tr-abre b{font-weight:400;color:#8f8d99}
+.tr-abre b:empty{display:none}
+.tr-abre.tr-tem b{color:#ffd765}
+@media(max-height:560px){
+ html body #kt-encanto.of-trancada{width:98vw;height:98dvh;max-height:98dvh;padding-bottom:4px}
+ html body #kt-encanto.of-trancada>header{min-height:0;padding:2px 8px}
+ html body #kt-encanto .tr-corpo{grid-template-columns:minmax(0,1fr) 290px;gap:8px;margin-top:6px}
+ html body #kt-encanto.of-trancada .dp-lado .al-grade{min-height:0}
+ html body #kt-encanto .tr-peca{gap:4px} html body #kt-encanto .tr-acoes{grid-template-columns:minmax(0,1fr) auto} html body #kt-encanto .tr-acoes button,html body #kt-encanto .tr-acoes button.tr-fora{min-height:36px;height:36px;font-size:18px}
+ html body #kt-encanto.of-trancada .dp-pe{min-height:0;margin-top:4px}
+}
+@media(max-width:699px) and (min-height:561px){
+ html body #kt-encanto.of-trancada{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0 4px 8px}
+ html body #kt-encanto .tr-corpo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;margin-top:8px}
+ html body #kt-encanto.of-trancada .dp-lado .al-grade{flex:none;height:auto;min-height:0;max-height:27dvh}
+ html body #kt-encanto.tr-vazia{height:fit-content!important} html body #kt-encanto.tr-vazia .tr-corpo{grid-template-rows:auto}
+ html body #kt-encanto.of-depot button.tr-abre span{display:none} html body #kt-encanto.of-depot button.tr-abre{padding:0 7px 3px 5px}
+ html body #kt-encanto.of-trancada .tr-peca{justify-content:flex-start}
+}

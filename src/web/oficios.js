@@ -73,11 +73,17 @@ const RPOficios=window.RPOficios=(()=>{
   })()
  }
 
+ // De onde a janela foi aberta: a loja de um morador ('w_blacksmith'...), ou outra janela (uma função que a abre), põe um ‹ no cabeçalho, que volta
+ // para lá. Aberta pela mochila, não tem.
+ let origem='';
+ function deVolta(cab,de=origem){
+  if(!de)return;const b=button('‹',()=>{document.getElementById('kt-encanto')?.close();typeof de==='function'?de():Frontier.trade(de)},'of-volta');b.setAttribute('aria-label','Voltar');b.title='Voltar';cab.prepend(b)
+ }
  // ─── janela (o mesmo diálogo das jóias, com moldura de madeira) ───
  function janela(titulo,texto){
   let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
   d.innerHTML='';d.className='of-janela';
-  const cab=el('header');cab.append(el('h2','',titulo));d.append(cab,el('p','of-texto',texto));
+  const cab=el('header');cab.append(el('h2','',titulo));deVolta(cab);d.append(cab,el('p','of-texto',texto));
   const lista=el('div','of-lista'),st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');
   const x=button('Fechar',()=>d.close());x.id='kt-enc-x';
   d.append(lista,st,x);if(!d.open)d.showModal();
@@ -124,7 +130,7 @@ const RPOficios=window.RPOficios=(()=>{
   d.innerHTML='';d.className='of-janela of-banca of-'+tipo;
   const B=BANCA[tipo],cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));
   const x=button('×',()=>d.close(),'of-x');x.id='kt-enc-x';x.setAttribute('aria-label','Fechar');
-  cab.append(el('h2','',B.titulo),ouro,x);
+  cab.append(el('h2','',B.titulo),ouro,x);deVolta(cab);
   const palco=el('div','of-palco'),tela=document.createElement('canvas');tela.className='of-fx';tela.width=AW;tela.height=AH;palco.append(tela);
   const st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');
   d.append(cab,palco,el('div','of-info'),el('div','of-escolhas'),el('div','of-acoes'),el('div','of-bandeja'),st);
@@ -333,8 +339,8 @@ const RPOficios=window.RPOficios=(()=>{
   txt.append(inf);lista.append(r)
  }
 
- const abrir=(o,peca)=>o==='forja'||o==='poeira'||o==='encanto'?bancada(o,peca):o==='joias'?joias():o==='infusao'?infusao():null;
+ const abrir=(o,peca,de='')=>{origem=de;return o==='forja'||o==='poeira'||o==='encanto'?bancada(o,peca):o==='joias'?joias():o==='infusao'?infusao():null};
  // Quando a mochila ou a carteira de Poeira mudam com a janela aberta, ela se desenha de novo.
  const atualiza=()=>{if(banca)desenha(banca.tipo)};
- return {abrir,peca,efeito,da,atualiza}
+ return {abrir,peca,efeito,da,atualiza,deVolta}
 })();

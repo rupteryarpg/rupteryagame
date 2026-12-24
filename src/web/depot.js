@@ -114,7 +114,7 @@ const RPDepot=window.RPDepot=(()=>{
   d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
   d.innerHTML='';d.className='of-janela of-banca of-depot';quanto=null;ocupado=false;
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));ouro.title='Ouro da conta: o mesmo para todos os seus personagens';
-  const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');const arte=el('i','dp-bau');arte.style.backgroundImage='url('+DEPOT_ARTE.src+')';cab.append(arte,el('h2','','Depot'),ouro,x);
+  const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;const arte=el('i','dp-bau');arte.style.backgroundImage='url('+DEPOT_ARTE.src+')';cab.append(arte,el('h2','','Depot'),RPTrancada.botao(()=>abrir()),ouro,x);
   const corpo=el('div','dp-corpo');
   for(const [k,[nome]] of Object.entries(LADOS)){const s=el('section','dp-lado'),h=el('h3','',nome);s.dataset.lado=k;h.prepend(icAtrib(k==='depot'?'estrela':'capacity'));if(k==='mochila'){const t=button('Guardar materiais',guardaMateriais,'dp-tudo');t.title='Ferro, Aço, Núcleos, selos e jóias vão todos para o depot';h.append(t)}h.append(el('small'));s.append(h,el('div','al-grade'));corpo.append(s)}
   const pe=el('div','dp-pe'),st=el('p','of-st');st.setAttribute('role','status');pe.append(st,el('p','dp-nota','O depot é da conta: todos os seus personagens guardam e tiram daqui.'));
@@ -125,5 +125,5 @@ const RPDepot=window.RPDepot=(()=>{
  // A mochila mudou por fora (poção usada, item recebido): redesenha. Saiu do salão: fecha.
  setInterval(()=>{if(!aberto()||!d.classList.contains('of-depot'))return;if(!p||p.dead||!inTown())return d.close();const s=raw();if(!ocupado&&!quanto&&!d.querySelector('.of-fantasma')&&JSON.stringify([s?.bag,p.joias,p.locks])!==visto)pinta()},300);
  window.addEventListener('rp-hunt-travel',()=>{if(aberto()&&d.classList.contains('of-depot'))d.close()});
- return {abrir,aberto:()=>aberto()&&d.classList.contains('of-depot'),dados:()=>dados}
+ return {abrir,aberto:()=>aberto()&&d.classList.contains('of-depot'),dados:()=>dados,com,itemDe}
 })();

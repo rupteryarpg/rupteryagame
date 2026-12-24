@@ -823,12 +823,14 @@ function setup(){
  get('itens').onclick=()=>{picked=null;get('cargo').scrollTop=0;refresh(true)};
  get('sell').onclick=()=>{
   if(!inTown())return say('Volte para a cidade para vender ao Ferreiro.');
+  if(window.RPWorld?.live())return RPVender.abrir();
   if(isOnline())return tab('bag');
   tip.hidden=true;
   Frontier.trade('w_blacksmith')
  };
  get('sell').title='Conferir os preços de venda na cidade';
  get('cargo').dataset.pack=main;
+ get('gold').after(RPTrancada.botao());
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);
  get('browse').onclick=()=>tab('shop');get('browse').hidden=!dev;get('forge').onclick=()=>RPOficios.abrir('forja');
  get('status').onclick=()=>{if(shown(attributes)&&!attributes.folded)hide(attributes);else abrirAtributos()};
@@ -883,7 +885,7 @@ function closeAll(){
 function open(v='gear',part=''){
  if(!root||!gameReady()||v==='criar'&&!window.RPDev?.itens())return;
  if(isOnline()&&!alphaSend){document.getElementById('rp-online').hidden=false;notify('Entre com seu personagem para equipar.');return}
- reveal(gearWin);refresh(true);
+ reveal(gearWin);refresh(true);RPTrancada.primeira();
  if(v==='pack')showPack();
  else if(v!=='gear')tab(v,part);
  if(isOnline()&&!pending)act('read')
@@ -893,7 +895,7 @@ function toggle(){
  else open()
 }
 function bindAlpha(fn,account){owner=account;serial++;pending=false;cloud=null;alphaSend=fn;act('read')}
-function disconnect(){serial++;pending=false;alphaSend=cloud=null;closeAll();discardBags()}
+function disconnect(){serial++;pending=false;alphaSend=cloud=null;closeAll();discardBags();RPTrancada.zera()}
 // Cadeado e venda pela mochila: vão direto ao servidor (RPWorld.doing) e redesenham o inventário com a ficha que voltar.
 async function cadeadoDoing(op,data){
  if(!window.RPWorld?.live())return say('Entre no mundo online.');
@@ -1252,8 +1254,9 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include oficios.js
 // @include cadeados.js
 // @include depot.js
-// @include lote.js
+// @include trancada.js
+// @include vender.js
 // @include fontes.js
 // @include wiki.js
-return {fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,vender:RPVender,rarities,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

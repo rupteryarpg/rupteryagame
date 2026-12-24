@@ -119,11 +119,11 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  assert.match(await linha('Poção de Mana Pequena'),/Poção de Mana Pequena na mochila/);await igual()
  await p.click('#vt-close');await loja('w_enchanter');assert.equal(await p.locator('#vt .vt-row',{hasText:'Amuleto'}).count(),0,'a Encantadora só explica o encantamento');assert.equal(await p.locator('#vt .vt-selo').count(),5)
  await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold
- // Dois iguais: abre a barra de quantidade. Vende só um e o outro fica para a forja, logo abaixo.
- await p.locator('#vt .vt-row',{hasText:/Ferro ritual/i}).first().locator('button').first().click();await p.waitForSelector('.rp-cadeado-win[open] input[type=range]')
- await p.evaluate(()=>{const f=document.querySelector('.rp-cadeado-win input[type=range]');f.value=1;f.dispatchEvent(new Event('input'))});await p.click('.rp-cadeado-win .gd-ok')
- await ate(()=>/Venda de Ferro ritual/i.test(document.querySelector('#vt-msg').textContent));assert((await tela()).gold>ouro);assert.equal((await tela()).bag.filter(i=>i==='ferro-ritual').length,1);await igual()
- await p.click('#vt-close');const g=(await tela()).gold
+ // Dois iguais: a barra do balcão escolhe quantos. Vende só um e o outro fica para a forja, logo abaixo.
+ await p.click('.vt-porta[data-porta=vender]');await p.waitForSelector('#kt-encanto.of-vender[open]');await p.locator('.of-vender .al-grade .of-peca[aria-label^="Ferro ritual" i]').click()
+ await p.locator('.lt-linha input[type=range]').fill('1');await p.click('.lt-vende')
+ await ate(()=>/1 item vendido/.test(document.querySelector('.of-vender .of-st').textContent));assert((await tela()).gold>ouro);assert.equal((await tela()).bag.filter(i=>i==='ferro-ritual').length,1);await igual()
+ await p.click('.of-vender .of-x');const g=(await tela()).gold
  await p.evaluate(()=>Armory.open('gear'))
  // O botão Forja abre a bigorna; a previsão de poder continua na lista das peças em uso.
  await p.click('#kt-forge');await p.waitForSelector('#kt-encanto.of-forja[open]');await p.click('#kt-encanto .of-x');await p.waitForSelector('#kt-encanto[open]',{state:'detached',timeout:3000}).catch(()=>{})

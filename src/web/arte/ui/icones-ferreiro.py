@@ -35,12 +35,12 @@ def gema(b,x,y,w,h,mat,base=0):
     tom(b,[(x-w*.42,y-h*.42),(x+w*.42,y-h*.42),(x+w*.6,y-h*.14),(x-w*.6,y-h*.14)],.2);tom(b,[(x-w*.9,y-h*.1),(x-w*.4,y-h*.1),(x,y+h*.52)],.1);tom(b,[(x+w*.9,y-h*.1),(x+w*.4,y-h*.1),(x,y+h*.52)],-.16)
     b.traco([(x-w*.45,y-h*.08),(x,y+h*.5)],.3,.3,mat,base=base+4.8,k=1,brilho=.16);b.traco([(x-w*.86,y-h*.12),(x+w*.86,y-h*.12)],.35,.35,mat,base=base+4.8,k=1,brilho=.1)
 def joias(b):
-    gema(b,8.6,13,7,13,'safira',1);gema(b,23.2,13.4,7,13,'esmeralda',1);gema(b,15.6,20,9.2,17.4,'rubi',4)
-    for x,y in ((15.6,3.2),(27.6,4.4),(3.6,4.6)):
+    gema(b,8.6,12,7,13,'safira',1);gema(b,23.2,12.4,7,13,'esmeralda',1);gema(b,15.6,18.6,9.2,17,'rubi',4)
+    for x,y in ((15.6,3.4),(28,3.6),(3.4,3.8)):
         b.traco([(x-1.6,y),(x+1.6,y)],.5,.5,'osso',base=3,k=1,brilho=.3);b.traco([(x,y-1.6),(x,y+1.6)],.5,.5,'osso',base=3,k=1,brilho=.3)
 def loja(b):
     # espada atrás do escudo
-    b.poligono([(26.4,1),(30.4,1),(30.4,5),(12,23.4),(8.2,19.6)],'aco',alt=3,c=1.6,base=1);b.traco([(28.6,2.8),(10.4,21.2)],.5,.4,'aco',base=5,k=1,brilho=.1)
+    b.poligono([(25.4,2.9),(29.8,1.6),(28.4,6),(12,23.4),(8.2,19.6)],'aco',alt=3,c=1.6,base=1);b.traco([(28.4,3),(10.4,21.2)],.5,.4,'aco',base=5,k=1,brilho=.1)
     b.traco([(4.6,19.6),(12.6,27.4)],1.5,1.5,'ouro',base=5,k=1);b.traco([(8,24),(3.2,28.8)],1.4,1.3,'couro',base=4,k=1);b.disco(2.8,29.2,1.8,'ouro',base=4,k=1)
     P=[(10.6,7.4),(18.8,5.2),(27,7.4),(26.6,18),(23.6,24.6),(18.8,29.4),(14,24.6),(11,18)]
     b.poligono(P,'aco',alt=4.6,c=2.4,base=7);b.poligono([(12.6,9.2),(18.8,7.6),(25,9.2),(24.6,17.4),(22,23.2),(18.8,26.4),(15.6,23.2),(13,17.4)],'safira',alt=2,c=1,base=9.4,modo='poe')
@@ -49,13 +49,13 @@ def cadeado(b,x,y,e=1,base=10):
     b.anel(x,y-3.6*e,2.2*e,4.0*e,'aco',base=base-2,k=1,de=180,ate=360);b.chapa(x-4*e,y-4.0*e,1.8*e,2.6*e,'aco',alt=base-1,c=0);b.chapa(x+2.3*e,y-4.0*e,1.8*e,2.6*e,'aco',alt=base-1,c=0)
     b.chapa(x-5.4*e,y-2.2*e,10.8*e,8.6*e,'ouro',alt=base+1.6,c=1.8,corte=2);b.disco(x,y+1.2*e,1.4*e,'ferro',base=base+4,k=.3);b.traco([(x,y+1.6*e),(x,y+3.8*e)],.7*e,.6*e,'ferro',base=base+4,k=.3)
 def trancada(b):
+    # a bolsa amarrada e, na frente, o cadeado grande com o arco inteiro à vista
     saco(b,'violeta')
-    b.poligono([(8.6,12.4),(5.6,6.4),(10,8),(12.6,4.4),(15.5,7.4),(18.6,4.2),(21.2,8),(25.6,6.2),(22.6,12.4)],'violeta',alt=3.6,c=1.6,base=3)
-    b.traco([(8.4,12.4),(15.5,13.8),(22.6,12.4)],1.4,1.4,'ouro',base=8,k=1)
-    # corrente em volta: elos de ferro
-    for k in range(8):
-        u=k/7;x=4.6+u*21.8;y=17.4+3.4*np.sin(np.pi*u);b.anel(x,y,.8,2.1,'aco',base=7,k=1)
-    cadeado(b,15.6,21.6,1.0,base=9)
+    b.poligono([(9.4,11.8),(6.6,6.6),(10.6,8),(12.8,4.6),(15.5,7.2),(18.4,4.4),(20.8,8),(24.8,6.4),(21.8,11.8)],'violeta',alt=3.6,c=1.6,base=3)
+    b.traco([(9,12.2),(15.5,13.4),(22,12.2)],1.3,1.3,'ouro',base=8,k=1)
+    b.anel(15.6,18.4,2.6,4.6,'aco',base=11,k=.9,de=180,ate=360);b.chapa(11,18,2,3.4,'aco',alt=11.6,c=.4);b.chapa(18.2,18,2,3.4,'aco',alt=11.6,c=.4)
+    b.chapa(9,20.6,13.2,9,'ouro',alt=13,c=.7);b.chapa(10.6,22.2,10,5.8,'ouro',alt=12.4,c=.4)
+    b.disco(15.6,24,1.5,'ferro',base=15,k=.2);b.traco([(15.6,24.4),(15.6,27)],.8,.7,'ferro',base=15,k=.2)
 I=dict(vender=vender,forja=forja,joias=joias,loja=loja,trancada=trancada)
 def desenha(f):b=Relevo(N,N);f(b);b.B=b.B+np.where(b.M>=0,.05,0);return b.pinta(ruido=.05,amb=.4,forca=.75,luz=(-.45,-.66,.8))
 def folha():
