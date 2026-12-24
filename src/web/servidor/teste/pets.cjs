@@ -1,4 +1,4 @@
-// Pets no servidor (servidor/pets.sql): dados iguais aos do jogo, quem cai onde e com que chance, coleção, nível 20, Mercado e efeitos.
+// Pets no servidor (servidor/pets.sql): dados iguais aos do jogo, quem cai onde e com que chance, coleção, nível 20, Mercado e efeitos. Pets de quest (servidor/pets-missao.sql).
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path')
 const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'utf8')),{criar}=require('./banco.cjs'),P='rp_pixel_private.'
@@ -6,8 +6,8 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
  const b=await criar(),um=async(q,v)=>(await b.sql(q,v))[0]
  // 1. A mesma tabela nos dois lados.
  assert.deepEqual((await um(`select valor from ${P}cat_config where chave='pets'`)).valor,C)
- const itens=await b.sql(`select id,raridade,venda,slot,loja from ${P}cat_itens where id like 'pet-%'`);assert.equal(itens.length,Object.keys(C.pets).length)
- for(const i of itens){const p=C.pets[i.id.slice(4)];assert.equal(i.raridade,p.rank);assert.equal(i.venda,C.venda[p.rank]);assert.equal(i.slot,null);assert.equal(i.loja,null)}
+ const itens=await b.sql(`select id,raridade,venda,slot,loja,nivel from ${P}cat_itens where id like 'pet-%'`);assert.equal(itens.length,Object.keys(C.pets).length)
+ for(const i of itens){const p=C.pets[i.id.slice(4)];assert.equal(i.raridade,p.rank);assert.equal(i.venda,p.missao?0:C.venda[p.rank]);assert.equal(i.nivel,p.nivel||C.nivel);assert.equal(!!p.missao,!p.quedas.length);assert.equal(i.slot,null);assert.equal(i.loja,null)}
  const chaves=new Set((await b.sql(`select chave from ${P}cat_areas where caca`)).map(r=>r.chave)),chefes=new Set((await b.sql(`select id from ${P}cat_criaturas where chefe`)).map(r=>r.id))
  for(const [id,p] of Object.entries(C.pets))for(const [onde,n] of p.quedas)assert(chaves.has(onde)||chefes.has(onde)||onde==='eco'||onde==='bau',id+' cai em '+onde),assert(n>=20)
  // 2. Conta, herói e mochila.
@@ -56,17 +56,45 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
    avg((exists(select from jsonb_array_elements_text(x.premio->'itens') i join ${P}cat_itens t on t.id=i where t.fonte is null and t.slot is not null))::int)::float8 comum
    from generate_series(1,1500) g,lateral ${P}premiar(jsonb_build_object('n',g)||'{"level":60,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[],"equipment":{}}','{}','glad',$1::jsonb,'w_dragon',-1,0,1,false,'sala',null) x`,[JSON.stringify({espacos:99,mp:10,...(drop?{pet:{drop}}:{})})])
  for(const [drop,dele,comum] of [[0,.4,.2],[50,.6,.3],[400,1,1]]){const m=await chefe(drop);assert(Math.abs(m.dele-dele)<.045&&Math.abs(m.comum-comum)<.04,'chefe '+JSON.stringify([drop,m]))}
+ // 4b. Pets de quest: nível 10, um sorteado entre os que faltam, efeito certo em cada herói, sem venda e fora de toda queda.
+ {const Q=Object.keys(C.pets).filter(k=>C.pets[k].missao).sort();assert.deepEqual(Q,['camaleao','lebre','mariposa'])
+  const dar=async(c,n=1)=>b.sql(`select x.item,x.c from generate_series(1,${n}) g,lateral ${P}pet_missao_dar($1::jsonb||jsonb_build_object('n',g)) x`,[JSON.stringify(c)])
+  const conta={};for(const {item} of await dar({bag:['osso-antigo']},1500))conta[item]=(conta[item]||0)+1
+  assert.deepEqual(Object.keys(conta).sort(),Q.map(k=>'pet-'+k));for(const k in conta)assert(Math.abs(conta[k]/1500-1/3)<.05,'sorteio '+k+' '+conta[k])
+  let [x]=await dar({bag:['pet-lebre'],pets:{tem:['mariposa','lobo'],ativo:null}});assert.equal(x.item,'pet-camaleao');assert.deepEqual(x.c.bag,['pet-lebre','pet-camaleao'])
+  ;[x]=await dar({bag:x.c.bag,pets:x.c.pets});assert.equal(x.item,null);assert.deepEqual(x.c.bag,['pet-lebre','pet-camaleao'])
+  ;[x]=await dar({});assert.equal(x.c.bag.length,1)
+  for(const [classe,canal] of [['glad','fisico'],['arch','fisico'],['monk','fisico'],['dwarf','fisico'],['viking','fisico'],['mage','magico'],['pyro','magico'],['clerig','magico']]){
+   const w=await b.usuario(),nome='Quest '+classe;await w.jogo('join',{class_id:classe,nick:nome});await w.jogo('sync',{class_id:classe,x:1040,y:784,dir:3,level:1})
+   const poeQ=async o=>{await b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$3::text],(data->'characters'->$3::text)||$2::jsonb),rev=rev+1 where user_id=$1`,[w.id,JSON.stringify(o),classe]);return w.jogo('join',{class_id:classe,nick:nome})}
+   await poeQ({level:9,bag:['pet-camaleao','pet-lebre','pet-mariposa','pet-lobo'],gold:5000,equipment:{},starKeys:{},joias:{}});await w.jogo('sync',{class_id:classe,x:1040,y:784,dir:3,level:1})
+   assert.equal((await w.jogo('pet_adotar',{posicao:0,item:'pet-camaleao'})).erro,'pet_nivel')
+   const sem=(await poeQ({level:10})).ficha;assert.equal((await w.jogo('pet_adotar',{posicao:3,item:'pet-lobo'})).erro,'pet_nivel')
+   assert.equal((await w.jogo('vender',{posicao:0,item:'pet-camaleao'})).erro,'pet_missao');assert.equal((await w.jogo('mercado_anunciar',{posicao:0,item:'pet-camaleao',preco:10})).erro,'pet_missao')
+   let q=await w.jogo('pet_adotar',{posicao:0,item:'pet-camaleao'});assert.equal(q.heroi.pets.ativo,'camaleao');assert.equal(+(q.ficha[canal]||0),+(sem[canal]||0)+1,classe);const outro=canal==='fisico'?'magico':'fisico';assert.equal(+(q.ficha[outro]||0),+(sem[outro]||0))
+   // No golpe: 1% a mais, na defesa que for.
+   const forca=async f=>+(await um(`select ${P}forca($1::jsonb,m) v from (select c.* from ${P}cat_criaturas c where id='w_skull') m`,[JSON.stringify(f)])).v
+   assert(Math.abs(await forca(q.ficha)/await forca(sem)-1.01)<.0002,classe+' golpe')
+   await w.jogo('pet_adotar',{posicao:0,item:'pet-lebre'});q=await w.jogo('pet_chamar',{pet:'lebre'});assert.equal(+q.ficha.vidaseg,+(sem.vidaseg||0)+.3);assert.equal(+q.ficha.regen,+sem.regen);assert.equal(+(q.ficha[canal]||0),+(sem[canal]||0))
+   await w.jogo('pet_adotar',{posicao:0,item:'pet-mariposa'});q=await w.jogo('pet_chamar',{pet:'mariposa'});assert.equal(+(+q.ficha.regen-sem.regen).toFixed(6),.5);assert.equal(+q.ficha.poder,+sem.poder);assert.equal(+(q.ficha.vidaseg||0),+(sem.vidaseg||0))
+   const cai9=(await poeQ({level:9})).ficha;assert.equal(cai9.pet,undefined)
+  }
+  // O jogador não chega à função que dá o pet.
+  assert.equal((await um(`select has_function_privilege('authenticated','${P}pet_missao_dar(jsonb)','execute') t`)).t,false)
+ }
  // 5. Rodar de novo não muda nada; desfazer devolve as funções; aplicar outra vez funciona e a coleção continua.
  const retrato=async()=>(await um(`select md5(string_agg(pg_get_functiondef(p.oid),'' order by p.oid::regprocedure::text)) m from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and p.prokind='f'`)).m
  const ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),antes=await retrato(),donos=(await heroi()).pets
- await b.db.exec(ler('pets.sql'));assert.equal(await retrato(),antes)
+ await b.db.exec(ler('pets-missao.sql'));assert.equal(await retrato(),antes)
+ await b.db.exec(ler('desfazer-pets-missao.sql'));assert.equal((await um(`select count(*)::int n from ${P}cat_config s,lateral jsonb_each(s.valor->'pets') where s.chave='pets'`)).n,Object.values(C.pets).filter(p=>!p.missao).length)
+ await b.db.exec(ler('pets.sql'));await b.db.exec(ler('pets-missao.sql'));assert.equal(await retrato(),antes)
  await b.db.exec(ler('pets-chefes.sql'));assert.equal(await retrato(),antes)
  // saque-e-dungeon.sql mexe no mesmo trecho de premiar: sai antes.
  await b.db.exec(ler('desfazer-saque-e-dungeon.sql'));const sem=await retrato()
  await b.db.exec(ler('desfazer-pets-chefes.sql'));assert.notEqual(await retrato(),sem);await b.db.exec(ler('pets-chefes.sql'));assert.equal(await retrato(),sem)
  // encantos.sql, chefes-mecanicas.sql, fila-por-andar.sql, mapas-copias.sql e quests.sql vieram depois e mexem nas mesmas funções: saem antes, na ordem inversa.
- await b.db.exec(ler('desfazer-quests.sql'));await b.db.exec(ler('desfazer-mapas-copias.sql'));await b.db.exec(ler('desfazer-fila-por-andar.sql'));await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));await b.db.exec(ler('desfazer-encantos.sql'));await b.db.exec(ler('desfazer-pets.sql'));assert.equal((await um(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and pg_get_functiondef(p.oid) ~ 'pet_' and p.prokind='f'`)).n,0)
+ await b.db.exec(ler('desfazer-premios.sql'));await b.db.exec(ler('desfazer-pets-missao.sql'));await b.db.exec(ler('desfazer-quests.sql'));await b.db.exec(ler('desfazer-mapas-copias.sql'));await b.db.exec(ler('desfazer-fila-por-andar.sql'));await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));await b.db.exec(ler('desfazer-encantos.sql'));await b.db.exec(ler('desfazer-pets.sql'));assert.equal((await um(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and pg_get_functiondef(p.oid) ~ 'pet_' and p.prokind='f'`)).n,0)
  assert.equal((await u.jogo('join',{class_id:'glad',nick:'Dono de Pet'})).ficha.pet,undefined)
- for(const f of ['pets.sql','encantos.sql','chefes-mecanicas.sql','fila-por-andar.sql','mapas-copias.sql','ouro-da-conta.sql','depot.sql','revisao-geral.sql','quests.sql','saque-e-dungeon.sql'])await b.db.exec(ler(f));assert.equal(await retrato(),antes);assert.deepEqual((await heroi()).pets,donos)
+ for(const f of ['pets.sql','encantos.sql','chefes-mecanicas.sql','fila-por-andar.sql','mapas-copias.sql','ouro-da-conta.sql','depot.sql','revisao-geral.sql','quests.sql','saque-e-dungeon.sql','pets-missao.sql','premios.sql'])await b.db.exec(ler(f));assert.equal(await retrato(),antes);assert.deepEqual((await heroi()).pets,donos)
  console.log('Pets no servidor OK · '+itens.length+' pets, coleção, nível, Mercado, efeitos, chances e volta');await b.fechar();process.exit()
 })().catch(e=>{console.error(e);process.exit(1)})

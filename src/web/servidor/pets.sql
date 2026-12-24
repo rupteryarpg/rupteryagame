@@ -7,7 +7,7 @@
 --     pet_guardar (volta para a mochila, para poder vender).
 --  3. Efeitos decididos aqui, pela ficha (f.pet): ouro, xp, drop, dano, crítico, mana e dano verdadeiro (ignora defesa e resistência).
 --     Os de vida (cura, escudo, esquiva, redução, latido e ressuscitar) e o de movimento ficam no jogo, como toda a vida do herói. Nada vale contra jogadores.
--- Só acrescenta: nenhuma conta, personagem ou item é alterado. Rodar de novo não muda nada. Volta: desfazer-pets.sql.
+-- Só acrescenta: nenhuma conta, personagem ou item é alterado. Rodar de novo não muda nada, mas rode pets-missao.sql (os três pets de quest) depois. Volta: desfazer-pets.sql.
 create table if not exists rp_pixel_private.copia_pets(nome text primary key, def text not null, quando timestamptz not null default clock_timestamp());
 alter table rp_pixel_private.copia_pets enable row level security;
 revoke all on rp_pixel_private.copia_pets from public,anon,authenticated;

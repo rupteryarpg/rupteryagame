@@ -9,6 +9,7 @@ const linha=fs.readFileSync(path.join(__dirname,'..','armory.js'),'utf8').split(
 const dados=JSON.parse(linha.slice(linha.indexOf('=')+1).replace(/;\s*$/,''))
 const mapa={}
 for(const i of dados.entries){const a=A.gerar(i);if(a)mapa[i.id]=a}
+Object.assign(mapa,require('./gerar-premios.cjs').afixos()) // peças que só vêm de quest
 const json=JSON.stringify(mapa)
 const sql=`-- Gerado por servidor/gerar-afixos.cjs a partir de afixos.js. Não edite à mão.
 -- Afixos pela raridade: soma as linhas a mais em cada peça (e nos graus de forja dela) e um quarto delas nos Ecos da peça.

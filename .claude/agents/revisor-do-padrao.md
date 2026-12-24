@@ -144,6 +144,18 @@ Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono 
 | Ícone de habilidade: 32 × 32, um desenho só, fundo na cor do golpe, `igual` até 72 na mesma classe | `ferramentas/regua-icones.py` |
 | Dá para reconhecer a 32 px ao lado de um original do mesmo tipo | lado a lado sem ampliar |
 
+### Item novo (pedido do dono, 24/12/2026: "checar os novos itens e ver se está de acordo com as artes dos itens que já existem")
+Primeiro a prova: na mesma folha, sem nome, ponha peças do jogo, as novas e dois exemplos ruins feitos de propósito (uma peça chapada em uma cor só e uma com pixel dobrado). Se os ruins passarem, o seu olho ou a régua falhou: pare e avise. Depois, peça por peça:
+| Item | Como conferir |
+| --- | --- |
+| Ao lado de 3 peças do mesmo espaço que já estão no jogo, ampliada 10 vezes: mesmo contorno, mesma luz, mesma quantidade de tons por material | a folha ampliada |
+| Reconhece-se o que é (elmo, luva, machado) e de que set é, em tamanho real, na mochila e na ficha | captura da mochila e da ficha, ou a folha em 1x sobre o fundo delas |
+| O set combina entre si (mesmos dois ou três materiais e a mesma marca) e não parece outro set com a cor trocada | os sets lado a lado, em cor e em cinza |
+| Nada de adesivo: musgo, rachadura, pena, gema ou pingo nasce da peça, com sombra embaixo | recorte em 10x |
+| Nada passa da casa de 32 × 32 nem é cortado na borda | a primeira e a última linha e coluna |
+| Arma do tipo que o herói usa, com cabo e lâmina inteiros | a peça e a arma antiga do mesmo herói |
+| A raridade aparece na cor do nome, e o item diz de onde vem (quest, monstro, chefe) | ficha e wiki |
+
 ## Efeito
 | Item | Como conferir |
 | --- | --- |

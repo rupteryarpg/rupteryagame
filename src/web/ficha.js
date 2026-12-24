@@ -99,7 +99,7 @@ function fichaUso(i){
   if(j.tier<RPJoias.C.tiers.length)g.append(linha('nivel',RPJoias.C.fusao+' iguais viram','1 '+RPJoias.C.tiers[j.tier].toLowerCase(),'#ffc56b'));
   box.append(g)
  }else if(i.pet){for(const [ic,num,txt] of RPPetsDados.linhas(i.pet))peca(IC.includes(ic)?ic:'atk',CORES_ATRIB[ic]||'#ffdb8a',num,txt);
-  const g=el('div','fi-grade');for(const [onde,um] of RPPetsDados.LISTA[i.pet].quedas)g.append(linha('nivel',RPPetsDados.ONDE[onde],'1 em '+fmt(um),'#ffc56b'));box.append(g)
+  const g=el('div','fi-grade');for(const [onde,um] of RPPetsDados.LISTA[i.pet].quedas)g.append(linha('nivel',RPPetsDados.ONDE[onde],'1 em '+fmt(um),'#ffc56b'));if(RPPetsDados.LISTA[i.pet].missao)g.append(linha('nivel','Prêmio de quest','','#ffc56b'));box.append(g)
  }else if(v.heal)peca('hp',CORES_ATRIB.hp,'+'+fmt(v.heal),'de vida ao beber');
  else if(v.refill)peca('mp',CORES_ATRIB.mp,'+'+fmt(v.refill),'de mana ao beber');
  else if(v.cure)peca('poison','#8ee04f','12 s','sem sofrer veneno');

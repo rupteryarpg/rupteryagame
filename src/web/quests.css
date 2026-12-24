@@ -21,25 +21,50 @@ html body #rp-quests .qs-linha[data-estado=nivel]:not([aria-pressed=true]),html 
 html body #rp-quests .qs-ficha{display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura)}
 /* Os passos rolam; os botões ficam presos no pé, sempre à vista. A seta em cima deles diz que há mais para baixo. */
 html body #rp-quests .qs-rola{flex:1;min-height:0;overflow:auto;outline:0;padding:12px 14px 8px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
-html body #rp-quests .gd-ok{--moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a}
+html body :is(#rp-quests,#rp-premio) .gd-ok{--moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a}
 /* Nome de quest em Jersey: na letra gótica o O e o R se confundem com outras. */
 html body #rp-quests .qs-ficha h3{margin:0;font:400 32px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a}
 html body #rp-quests .qs-sub{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;font:400 18px/1 var(--of-tipo);color:var(--of-menta)}
 html body #rp-quests .qs-sub span+span{color:var(--of-nevoa)}
 html body #rp-quests .qs-texto{margin:11px 0 12px;font:400 20px/1.22 var(--of-tipo);color:var(--of-papel)}
 html body #rp-quests .qs-passos{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-html body #rp-quests .qs-passos li,html body #rp-quests .qs-premio{display:flex;align-items:center;gap:9px;min-height:38px;box-sizing:border-box;margin:0;padding:2px 10px 3px;font:400 19px/1.05 var(--of-tipo);color:var(--of-nevoa);background:#181724;border-left:3px solid #2c2a3a}
+html body #rp-quests .qs-passos li,html body #rp-quests .qs-premio>p:first-child{display:flex;align-items:center;gap:9px;min-height:38px;box-sizing:border-box;margin:0;padding:2px 10px 3px;font:400 19px/1.05 var(--of-tipo);color:var(--of-nevoa);background:#181724;border-left:3px solid #2c2a3a}
 html body #rp-quests .qs-passos li b,html body #rp-quests .qs-premio b{font-weight:400;color:var(--of-papel);min-width:0}
 html body #rp-quests .qs-passos li b small{display:block;margin-top:2px;font:400 16px/1 var(--of-tipo);color:var(--of-nevoa)}
 html body #rp-quests .qs-passos li em{margin-left:auto;font-style:normal;color:var(--of-ouro);white-space:nowrap}
 html body #rp-quests .qs-passos li.agora{border-color:var(--of-ouro);background:#221e2a}
 html body #rp-quests .qs-passos li.feito{border-color:#4e8a5c}html body #rp-quests .qs-passos li.feito :is(b,em){color:var(--of-menta)}
-html body #rp-quests .qs-premio{margin-top:10px;border-color:#6d4a2a}
+html body #rp-quests .qs-premio{margin-top:10px}html body #rp-quests .qs-premio>p:first-child{border-color:#6d4a2a}
 html body #rp-quests .qs-ficha footer{position:relative;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:8px 14px 10px;border-top:2px solid #090b14}
-html body #rp-quests .qs-rola[data-mais]+footer::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:18px;pointer-events:none;--s:#efb85d;
+html body :is(#rp-quests .qs-rola,#rp-premio .gd-corpo)[data-mais]+footer::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:18px;pointer-events:none;--s:#efb85d;
  background:linear-gradient(var(--s),var(--s)) 50% 6px/14px 2px,linear-gradient(var(--s),var(--s)) 50% 8px/10px 2px,linear-gradient(var(--s),var(--s)) 50% 10px/6px 2px,linear-gradient(var(--s),var(--s)) 50% 12px/2px 2px,linear-gradient(#100f1b00,#100f1b 45%);background-repeat:no-repeat}
 html body #rp-quests .qs-ficha footer button{min-height:40px;padding:4px 16px 8px;font:400 20px/1 var(--of-tipo)}
 html body #rp-quests .qs-ficha footer p{margin:0;font:400 19px/1.15 var(--of-tipo);color:var(--of-nevoa)}
+/* Prêmio: na ficha da quest e na janela de quando ele chega */
+html body :is(#rp-quests,#rp-premio) .qs-pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:6px;margin-top:6px}
+html body :is(#rp-quests,#rp-premio) .qs-peca{--moldura:none;--letra:var(--rc);position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:2px 8px 4px 3px;text-align:left;border:0!important;background:#181724!important;box-shadow:inset 3px 0 var(--rc)!important;font:400 18px/1.05 var(--of-tipo);text-shadow:0 2px #07060a}
+html body :is(#rp-quests,#rp-premio) button.qs-peca:hover{background:#232135!important}
+html body :is(#rp-quests,#rp-premio) .qs-peca .kt-icon{flex:none;margin:6px}
+html body :is(#rp-quests,#rp-premio) .qs-peca em{font-style:normal;color:var(--of-ouro)}
+html body :is(#rp-quests,#rp-premio) :is(.qs-pet,.qs-aviso){margin:8px 0 0;font:400 18px/1.15 var(--of-tipo);color:var(--of-menta)}
+html body #rp-quests .qs-premio+.qs-passos{margin-top:12px}
+/* Os botões ficam presos no pé; o que rola é o meio. */
+html body #rp-premio{width:min(520px,96vw)}html body #rp-premio[open]{display:flex;flex-direction:column;overflow:hidden}html body #rp-premio>:is(header,footer){flex:none}
+html body #rp-premio .gd-corpo{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body #rp-premio .gd-corpo{padding:10px 14px 4px}
+html body #rp-premio>footer{position:relative}
+html body #rp-premio h3{margin:0 0 4px;font:400 26px/1 var(--of-tipo)}
+html body #rp-premio h4{margin:14px 0 6px;font:400 22px/1 var(--of-tipo);color:var(--of-ouro)}
+html body #rp-quests .qs-sorteio{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+html body #rp-quests .qs-sorteio canvas{width:44px;height:44px;background:#181724;image-rendering:pixelated}
+html body #rp-quests .qs-sorteio .qs-pet{flex:1 1 180px;margin:0 0 0 6px}
+html body #rp-premio .qs-meupet{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 10px;background:#181724}
+html body #rp-premio .qs-meupet>div{display:grid;gap:3px}
+html body #rp-premio .qs-meupet b{font:400 22px/1 var(--of-tipo);color:var(--of-papel)}
+html body #rp-premio .qs-meupet small{font:400 18px/1.1 var(--of-tipo);color:var(--of-nevoa)}
+html body #rp-premio .qs-meupet strong{font-weight:400;color:var(--of-menta)}
+html body #rp-premio .gd-corpo ul{display:grid;gap:5px;margin:10px 0 0;padding:0 0 0 18px;font:400 18px/1.15 var(--of-tipo);color:var(--of-papel)}
+html body #rp-premio footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 14px}
 /* Conversa */
 #rp-fala{position:fixed;z-index:60;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);box-sizing:border-box;width:min(680px,calc(100vw - 20px));min-height:118px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 10px;cursor:pointer;
  background:var(--of-chapa,#1c1822);border:12px solid transparent;border-image:var(--of-rim) 22/44px round;background-clip:padding-box;box-shadow:0 10px 0 -4px #0007}
@@ -66,7 +91,7 @@ html body #rp-idas #rp-quest .qs-i{zoom:1}
 }
 @media(max-height:480px){
  html body #rp-quests{height:98dvh;max-height:98dvh}html body #rp-quests .qs-foto{width:34px;height:34px}html body #rp-quests .qs-corpo{padding:6px 8px;grid-template-columns:minmax(0,min(290px,40vw)) minmax(0,1fr)}
- html body #rp-quests .qs-rola{padding:7px 10px 4px}html body #rp-quests .qs-ficha h3{font-size:26px}html body #rp-quests .qs-texto{margin:6px 0 7px;font-size:18px}html body #rp-quests .qs-passos{gap:4px}html body #rp-quests .qs-passos li,html body #rp-quests .qs-premio{min-height:28px;padding:2px 9px 4px;font-size:18px}
+ html body #rp-quests .qs-rola{padding:7px 10px 4px}html body #rp-quests .qs-ficha h3{font-size:26px}html body #rp-quests .qs-texto{margin:6px 0 7px;font-size:18px}html body #rp-quests .qs-passos{gap:4px}html body #rp-quests .qs-passos li,html body #rp-quests .qs-premio>p:first-child{min-height:28px;padding:2px 9px 4px;font-size:18px}
  html body #rp-quests .qs-premio{margin-top:5px}html body #rp-quests .qs-ficha footer{padding:4px 10px 6px;min-height:0}html body #rp-quests .qs-ficha footer button{min-height:36px}html body #rp-quests .qs-i{zoom:1}html body #rp-quests .qs-linha{min-height:42px}
  #rp-fala{min-height:92px}#rp-fala .fl-foto{width:64px;height:64px}
 }
