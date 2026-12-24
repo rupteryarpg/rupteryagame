@@ -5,7 +5,7 @@ from chefe_kit import *
 import teatro as TE
 W,H,CX,PE=330,276,150,256
 CA=pal('0a0816 17122e 2a2150 453a7c 6c60a8 a094d0');FO=pal('1c0410 4a0c20 8c1c30 c43c40 ec7c60');OU=pal('2a1406 6a3c10 b07420 e4b044 fce49c fffce0');PO=pal('4a4460 8c84a0 c4bcc8 ece6e0 ffffff');LU=pal('24104a 5a30a0 9a6ce0 d4b4ff ffffff');PT=pal('06060e 101022 1e1e3c 34345c 565688');PA=pal('5c5068 a89ca4 dcd0bc f8f0dc');yy,xx=grade(W,H)
-def masc(s,seed,ri):a=TE.mascara(s,seed,ri,p=pal('3a3450 6c6484 a49cb0 d4ccd0 f2ece6 ffffff'));return a
+def masc(s,seed,ri):a=TE.mascara(s,seed,ri,p=pal('1e1830 6c6484 a49cb0 d4ccd0 f2ece6 ffffff'));return a
 MS=[masc(.80,41,1),masc(.72,43,0),masc(.66,45,1),masc(.76,47,0),masc(.70,49,1)]
 def cabeca(brilho=0.):
     """porcelana lisa: nem olho nem boca; só a luz passa por dentro quando ele rege. Cabelo preto puxado para trás"""

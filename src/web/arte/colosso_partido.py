@@ -45,18 +45,22 @@ def pecas_():
     def bota(b):b.chapa(forma(54,52,[(8,2),(32,2),(35,26),(48,34),(52,50),(4,50),(5,26)],101,1.,9),esp=18,chanfro=9);b.chapa(forma(54,52,[(6,34),(50,36),(52,50),(4,50)],13,.8,9),z=6,esp=6,chanfro=3,k=3)
     a=pinta(_p(bota,54,52,101,PE_,tam=15,alt=4.6),tam=15,P=PE_,seed=101,cont='14121a');P['bota']=luz(a,[[(12,8),(20,12),(30,7)]],1.)
     def esp(b):b.chapa(forma(38,132,[(7,34),(31,34),(31,104),(25,112),(20,102),(13,118),(7,108)],15,.6,12),esp=8,chanfro=10,pot=1.);b.tubo([(19,2,4.6),(19,32,4.6)],k=1,z=2,anel=(5,1.4));b.tubo([(2,32,5),(19,35,6),(36,32,5)],z=4,k=2);b.bola(19,3,6.4,6.4,rz=7,z=3)
-    a=pinta(_p(esp,38,132,111,PD,tam=26,alt=4.6),tam=26,P=PD,seed=111,cont='10141c');P['espada']=luz(a,[[(13,60),(20,72),(16,86),(23,98)]],1.);return P
+    a=pinta(_p(esp,38,132,111,PD,tam=26,alt=4.6),tam=26,P=PD,seed=111,cont='10141c');P['espada']=luz(a,[[(13,60),(20,72),(16,86),(23,98)]],1.)
+    for a in P.values():                                                                                    # pedra que chega na borda da peça também fecha o contorno
+        if a.ndim==3:
+            for q in (a[0],a[-1],a[:,0],a[:,-1]):q[q[:,3]>0,:3]=(16,20,28)
+    return P
 PC_=pecas_()
 def quadro(t=0.,solta=0.,luz_=1.,olho=1.,E=(0,0,0),D_=(0,0,0),corpo=(0,0),cab=(0,0,0),gira_=0.,cai=0.):
     """solta: quanto as pedras se afastam · E e D_: mão da espada e punho (dx, dy, giro) · cab: cabeça · gira_: as pedras rodam em volta do peito (radianos) · cai: 0 a 1, tudo no chão"""
-    o=vazio(W,H);f=1+solta;bx,by=corpo;X0=CX+bx;Y0=PE-97+by+2.2*s_(t);L=[]
+    o=vazio(W,H);f=1+solta;bx,by=corpo;X0=CX+bx;Y0=PE-87+by+2.2*s_(t);L=[]
     def pe_(n,dx,dy,g=0,fase=0.,fr=0,viva=1.):
         x=X0+dx*f;y=Y0+dy*(f if dy<0 else 1+solta*.4)+2.*s_(t,fase)*(1-cai)
         if gira_:a=math.atan2(dy,dx)+gira_;r=math.hypot(dx,dy)*f;x=X0+math.cos(a)*r*1.12;y=Y0-8+math.sin(a)*r*.62
         L.append([fr,n,x,y,g])
-    pe_('bota',-31,71,0,.0,1);pe_('bota',33,71,0,.0,1)
-    pe_('bacia',0,33,0,.3,3);pe_('peito',0,-18,0,.0,4);pe_('ombro',-66,-40,5,.12,5);pe_('ombro',68,-40,-5,.62,5);pe_('elmo',8,-84+cab[1],cab[2],.35,6);L[-1][2]+=cab[0]
-    ex,ey,eg=E;dx,dy,dg=D_;A=math.radians(eg+8);pe_('espada',-84+ex+math.sin(A)*34,22+ey+math.cos(A)*34,eg+8,.22,7);pe_('punho',-84+ex,22+ey,eg*.35,.22,8);pe_('punho',88+dx,24+dy,dg,.72,8)
+    pe_('bota',-31,61,0,.0,1);pe_('bota',33,61,0,.0,1)
+    pe_('bacia',0,26,0,.3,3);pe_('peito',0,-17,0,.0,4);pe_('ombro',-66,-38,5,.12,5);pe_('ombro',68,-38,-5,.62,5);pe_('elmo',8,-74+cab[1],cab[2],.35,6);L[-1][2]+=cab[0]
+    ex,ey,eg=E;dx,dy,dg=D_;A=math.radians(eg+8);pe_('espada',-84+ex+math.sin(A)*34,15+ey+math.cos(A)*34,eg+8,.22,7);pe_('punho',-84+ex,15+ey,eg*.35,.22,8);pe_('punho',88+dx,17+dy,dg,.72,8)
     if cai:                                                                                               # cada pedra cai para o seu lado e fica
         r=random.Random(9)
         for q in L:a=PC_[q[1]];c=min(1,max(0,cai*1.5-r.random()*.45));q[2]+=(q[2]-X0)*.22*c+r.uniform(-6,6)*c;alvo=PE-min(a.shape[:2])*.40;q[3]=q[3]+(max(q[3],alvo-r.random()*12)-q[3])*c*c;q[4]+=r.uniform(-85,85)*c
@@ -94,4 +98,4 @@ def anims():
     A_['attack2']=[quadro(i/10,sl,gira_=g,olho=1.) for i,(sl,g) in enumerate(((.06,0),(.16,0),(.24,-.12),(.30,-.30),(.32,-.36),(.34,.5),(.42,2.0),(.42,3.9),(.26,5.6),(.08,0)))]
     A_['hurt']=[quadro(.1,.16,luz_=.6,olho=0,corpo=(-5,0),cab=(-6,-2,12)),quadro(.2,.07,luz_=.85,olho=.5,corpo=(-2,0),cab=(-2,0,5))]
     A_['death']=[quadro(.1,.10*(i<3)+.02*i*(i<3),luz_=max(0,1-i*.28),olho=max(0,1-i*.4),cai=min(1,max(0,(i-1)/6.5)) if i>1 else 0.,cab=(0,0,i*2 if i<3 else 0)) for i in range(10)];return A_
-if __name__=='__main__':grava('q_colosso',anims(),W,H,CX,PE,olho=(CX+16,PE-184),largura=130,ritmo=((.6,7),(.6,6)),folha=sys.argv[1] if len(sys.argv)>1 else None)
+if __name__=='__main__':grava('q_colosso',anims(),W,H,CX,PE,olho=(CX+16,PE-166),largura=130,ritmo=((.6,7),(.6,6)),folha=sys.argv[1] if len(sys.argv)>1 else None)

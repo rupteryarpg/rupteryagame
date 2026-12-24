@@ -23,3 +23,7 @@ Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
 - O que se vê lá dentro: a cripta, a cidade branca, a cidade de outro planeta, o vulcão, as montanhas de gelo, a ossada de dinossauro, a nave que caiu, a cabeça de pedra e o guarda sem cabeça. Cada um é um pedaço de mundo.
 - Bichos: Ratazana da Ruptura e Vigia da Ruptura.
 - Os três golpes do Olho da Ruptura: Encarar, Volta dos mundos e Chão partido.
+- Trechos das rupturas do 10 ao 50: Mundo de Gosma (O cano maior, Dentro do cano, As bolhas, A coroa), Cidade de Pedra (O pátio, A rua parada, A feira de pedra, O gigante), Teatro sem Céu (O templo, Os bastidores, Os camarotes, O palco), Arena Entre Mundos (O Átrio, Os portões, Os campeões, A tribuna), Mar sem Fundo (A margem, O jardim de algas, O navio, Os ossos) e Noite de Duas Luas (A cripta, O pinheiral, O observatório, O morro das garras).
+- Bichos delas: Gosma da Ruptura, Ratazana Engolida, Sátiro de Pedra, Ciclope de Pedra, Flautista sem Rosto, Baú de Cena, Lutador Mascarado, Centauro da Arena, Marujo Afogado, Naga Pálida, Lobisomem das Duas Luas e Harpia da Lua.
+- Golpes dos chefes delas: Rei Gosma (Salto pegajoso, Cuspe em leque, Enchente), Colosso Partido (Espada partida, Pedras em volta, Tremor), Maestro sem Rosto (Pauta, Cerco das máscaras, Holofote), Campeão Esquecido (Três cortes, Duelo, Escudo que volta), Leviatã Pálido (Bocarra, Maré, Anéis de água) e Fera das Duas Luas (Caçada, Eclipse, Rasgo).
+- Todas as falas das quests do 10 ao 50, em `falas` de quests.json: curtas, à espera de o dono aprovar.

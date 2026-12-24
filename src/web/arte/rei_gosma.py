@@ -59,8 +59,9 @@ def quadro(t=0.,esm=0.,sobe=0.,boca=0.,pisca=1.,derrete=0.,coroa=0.,ang=0.,incha
     o=contorna(c,'030e0a')[1:-1,1:-1]
     cy=p0-h*(1.0 if derrete<.7 else .9)-12-coroa+derrete*4;a=gira(CO,-9+ang+3*s_(t,.1));z=vazio(W,H);poe(z,a,CX-4+2*s_(t,.2)+derrete*26,min(cy,PE-a.shape[0]/2-1));m=z[...,3]>0;o[m]=z[m]
     if coroa<6 and derrete<.12:                                                                            # a gosma segura o aro por cima
-        y1=cy+a.shape[0]/2-8;m=(np.abs(xx-CX+4)<33)&(yy>y1+3*np.sin(xx*.35)+2.5*np.sin(xx*.8+1))&(yy<y1+15)&(o[...,3]>0);k=np.where(yy<y1+3+3*np.sin(xx*.35)+2.5*np.sin(xx*.8+1),6,np.where(xx<CX-16,5,4));o[m,:3]=G[k[m]]
-        m2=m&~nd.binary_erosion(m);e=m2&(np.roll(m,1,0)==0);o[e,:3]=G[0]
+        y1=cy+a.shape[0]/2-8;onda=y1+3*np.sin(xx*.35)+2.5*np.sin(xx*.8+1)+8*np.clip((np.abs(xx-CX+4)-24)/14,0,1)**2;m=(np.abs(xx-CX+4)<38)&(yy>onda)&(yy<y1+22)&al&(o[...,3]>0);o[m,:3]=c[m,:3]   # a própria gosma por cima do aro, com a luz dela
+        z=m&(yy<onda+2.6);o[z,:3]=G[6];z=m&(yy>=onda+2.6)&(yy<onda+4.8)&(d>3);o[z,:3]=G[5]
+        aro=m&np.roll(~m,1,0);o[aro,:3]=G[0]
     return o
 def anims():
     A_={};pisca={7:.5,8:.05,9:.55};A_['idle']=[quadro(i/12,.22*s_(i/12),pisca=pisca.get(i,1.)) for i in range(12)]

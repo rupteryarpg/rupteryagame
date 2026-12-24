@@ -811,7 +811,7 @@ for(const [id,base,name,nivel,espolio] of [
  ['w_satyr3_fenda','w_satyr3','Flautista sem Rosto',25,' '],['w_mimic_fenda','w_mimic','Baú de Cena',26,' '],
  ['w_orc_fenda','w_orc','Lutador Mascarado',35,' '],['w_centaur_fenda','w_centaur','Centauro da Arena',36,' '],
  ['w_skeleton_fenda','w_skeleton','Marujo Afogado',40,' '],['w_gorgon1_fenda','w_gorgon1','Naga Pálida',41,' '],
- ['w_wolf_fenda','w_wolf','Lobo das Duas Luas',45,' '],['w_harpy_fenda','w_harpy','Harpia da Lua',46,' ']
+ ['w_wolf_fenda','w_wolf','Lobisomem das Duas Luas',45,' '],['w_harpy_fenda','w_harpy','Harpia da Lua',46,' ']
  // [/selo bichos-10-ao-50]
 ]){
  const old=MOB_TYPES[base];if(!old||!units[base])throw Error('Variante sem original '+id);
@@ -838,7 +838,7 @@ for(const [id,base,name,nivel,espolio] of [
 // Um chefe para cada ruptura do 10 ao 50, com arte, golpes e cena só dele. Vida e mordida saem de ferramentas/luta-quest.cjs: um herói do nível, sozinho.
 for(const [id,key,name,level,range,kind,nomes,golpes,forca] of [
  ['q_gosma','gosma','Rei Gosma',11,2,'poison',['Salto pegajoso','Cuspe em leque','Enchente'],['salto','cuspe','enchente'],{hp:3400,dmg:24,espera:[6,4.5]}],
- ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Espada partida','Pedras em volta','Tremor'],['espadada','orbita','tremor'],{hp:6200,dmg:37,espera:[6,4.5]}],
+ ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Espada partida','Pedras em volta','Tremor'],['espadada','orbita','tremor'],{hp:5900,dmg:34,espera:[6,4.5]}],
  ['q_maestro','maestro','Maestro sem Rosto',26,4,'dark',['Pauta','Cerco das máscaras','Holofote'],['pauta','cerco','holofote'],{hp:8400,dmg:50,espera:[5.8,4.3]}],
  ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Três cortes','Duelo','Escudo que volta'],['trinca','duelo','ricochete'],{hp:11800,dmg:67,espera:[5.6,4.2]}],
  ['q_leviata','leviata','Leviatã Pálido',41,2,'pierce',['Bocarra','Maré','Anéis de água'],['bocarra','mare','aneis'],{hp:13500,dmg:76,espera:[5.6,4.2]}],

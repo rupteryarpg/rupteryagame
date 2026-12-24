@@ -35,9 +35,11 @@ def emenda(a,seed,n=3):
                 if X+dx<w and Y+dy<h and m[Y+dy,X+dx]:o[Y+dy,X+dx,:3]=OC[2]
             a_+=r.uniform(-.7,.7);x+=math.cos(a_)*1.2;y+=math.sin(a_)*1.2
     return o
-def colosso_deitado(seed=7,f=2.3):
-    """o elmo do gigante, caído de lado e meio enterrado"""
-    a=pose('huge',PAC,'idle',0);h,w=a.shape[:2];q=a[:int(h*.33)].copy();q=recorta(maior(q,2,30));b=amplia(q,f,PG,seed,detalhe=.12,suave=.55);b=nd.rotate(b,-64,order=0,reshape=True);b[...,3]=np.where(b[...,3]>127,255,0);trinca(b,seed+1,PG,6,comp=(10,30));b=contorna(recorta(b),'1a1a1e');return recorta(b[:int(b.shape[0]*.86)])
+def colosso_deitado(seed=7,f=3.7):
+    """o elmo de outro colosso, tombado e meio enterrado"""
+    import colosso as K
+    b=K.elmo(seed,f,PG);b=nd.median_filter(nd.rotate(np.pad(b,((4,4),(4,4),(0,0))),13,order=0,reshape=True),size=(3,3,1));b[...,3]=np.where(b[...,3]>127,255,0);b[b[...,3]==0]=0
+    trinca(b,seed+1,PG,7,comp=(12,34));b=contorna(recorta(b),'1a1a1e');return recorta(b[:int(b.shape[0]*.88)])
 def mao_de_pedra(seed=5,s=1.):
     """mão colossal que sai do chão, com os dedos meio dobrados"""
     W,H=int(120*s),int(112*s);b=Barro(W,H);z=lambda *q:[(x*s,y*s,r*s) for x,y,r in q]
