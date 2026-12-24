@@ -4,6 +4,10 @@ from vulto import *
 from povo import quadril
 import numpy as np
 from PIL import Image
+def assenta_ate(T,y,fim,fica):
+    """assenta() só do queixo até a linha `fim`: perna e bota ficam como foram desenhadas. Ali o corpo muda de altura a cada fôlego e a limpeza decidia
+    diferente de um quadro para o outro: mancha que piscava na coxa e bota de apoio que virava uma mancha preta."""
+    baixo={q:c for q,c in T.d.items() if q[1]>=fim}; assenta(T,y,fica); T.d.update(baixo); return T
 def lasca(T,x,y,t):
     """Lasca de ruptura que flutua: cristal lapidado, claro de cima e da esquerda; um brilho corre nele."""
     y=y+1.4*onda(t); T.carimbo(['..z..','.zqF.','zqqFF','zqqFd','.qFd.','..d..'],round(x)-2,round(y)-3); k=int(t*28)%14
@@ -23,6 +27,9 @@ def aljava(T,x,y,mexe=0):
     """aljava de couro com dois mapas enrolados, em pé atrás das costas; (x,y) é o canto de baixo. Cada mapa sai numa altura e com uma fita de outra cor."""
     inclina(T,rolo(13+mexe,'R',7,1),x+1,y-9,20); inclina(T,rolo(9,'o',5),x-2,y-9,20)
     inclina(T,['oYYYYYooM.','MoooooooMB','.TmmmmMMB.','.TTmmmMMB.','.TmmmmMMB.','.TTmmmMMB.','.TmmmmMMB.','.oYooooMB.','.TmmmmMMB.','.TTmmmMMB.','..mmmMMB..'],x-1,y,20)
+PENA=['RR......','MRRr....','.MRRR...','..MRrC..','.....CCk']      # pena vermelha, sempre o mesmo desenho: a ponta escreve no mapa, à direita
+PENA_X=[0]*7+[1]*3+[2]*4+[3]*7+[2]*3+[1]*4
+PENA_Y=[0]*7+[1]*7+[2]*7+[1]*7
 def cartografa(P):
     """Cartógrafa das rupturas: mostra o mapa aberto, seguro pela vara de cima, com a rota até a ruptura; aljava de mapas nas costas, casaco comprido e coque branco."""
     T=Tela(W,H); (qx,qy),b=quadril(P); v=verga(P); a=P.ar; y=CH-24+b; faz=P.modo=='faz'
@@ -44,9 +51,10 @@ def cartografa(P):
     for n,l in enumerate(M): mapa(S,[l],tx+round(sw*n/13),ty+n)
     sobre(T,S,'N'); mapa(T,['.TT.','MmTm','.MM.'],tx+4,ty-1)
     # braço de perto: cotovelo na cintura; trabalhando, a pena acompanha a rota
-    f=(.5-.5*math.cos(2*math.pi*P.t)) if faz else 0; m=(tx-3+2.6*f,y+9-3*f)
-    if faz: T.traco([(m[0]+4.4,m[1]-1.6),(m[0]+1.4,m[1]-2.2),(m[0]-2.6,m[1]-3.8)],[1,1.4,2.4],lambda f,k:'k' if f<.14 else 'C' if f<.42 else 'R')
-    S=Tela(W,H); S.traco([(BX-6+v,y+5),(BX-5+v*.5+2*f,y+10-1.4*f),(m[0],m[1])],[4.6,4,3],tom4('mToA')); mapa(S,['oA','Ao','oA'],m[0]-2,m[1]-1); sobre(T,S,'B'); mao(T,(m[0]+1,m[1]),'BMmT')
+    # o gesto anda em px inteiros e só muda quando o fôlego está parado ou vai para o mesmo lado: sobe na expiração, desce na inspiração, uma vez por laço
+    gx,gy=(PENA_X[P.i%28],PENA_Y[P.i%28]) if faz else (0,0); m=(tx-3+gx,y+9-gy)
+    S=Tela(W,H); S.traco([(BX-6+v,y+5),(BX-5+v+(gx>1),y+10-(gy>1)),(m[0],m[1])],[4.6,4,3],tom4('mToA')); mapa(S,['oA','Ao','oA'],m[0]-2,m[1]-1); sobre(T,S,'B'); mao(T,(m[0]+1,m[1]),'BMmT')
+    if faz: S=Tela(W,H); mapa(S,PENA,m[0]-4,m[1]-5); sobre(T,S,'M')
     mapa(T,['.bccg.','nbbccg','NnbbcN','.NnnN.'],BX-9+v,y+2)
     # gola, pescoço e cabeça
     hx,hy=BX-5+v,y-7+P.h; nuca(T,hx+4,hy+9,'BMm',3); mapa(T,['bn......nb','nbo....obn'],BX-5+v,y+1)
@@ -54,7 +62,7 @@ def cartografa(P):
     olhos(T,hx+6,hy+4,P,'X','q','M','K'); T.p(hx+9,hy+7,'V')
     mapa(T,['oA.','rAo','.ro'] if a<2 else ['.A.','oAo','ro.'],hx-1,hy-4)      # laço do coque
     lasca(T,tx+7,ty-9,P.t)
-    return assenta(T,hy+10,'kWYLCqzFRAor')
+    return assenta_ate(T,hy+10,CH-13,'kWYLCqzFRAor')
 def folha(T,x,y,k=0):
     """mapa meio aberto, com as duas pontas ainda enroladas: a rota vermelha até a ruptura. (x,y) é o canto de cima; k entorta a ponta de baixo ao vento."""
     S=Tela(W,H)
@@ -73,12 +81,12 @@ def aprendiz(P):
         S=Tela(W,H); S.traco([(BX+3,y+12),(BX+9,CH-7.6),(BX+8,CH-3)],[4.6,4.2,3.2],tom4('Kxii')); mapa(S,['.BMm..','.BMmmT','KKBMMm'],BX+6,CH-4); sobre(T,S,'K')
         S=Tela(W,H); S.traco([(BX-2,y+12),(BX+1,CH-3),(BX-6,CH-2.4)],[4.8,4.4,3.4],tom4('xiHH')); mapa(S,['.BMm','BMmT','KBMm'],BX-11,CH-4); sobre(T,S,'K')
     else:
-        pe=[(-4,0),(5,0)] if not an else P.pes      # corre para a saída: 41,6 px × a passada por ciclo (quests.js usa o mesmo número)
+        pe=[(-4,0),(5,0)] if not an else [(x+2.2 if z<-2 else x,z) for x,z in P.pes]      # o pé que passa vai à frente do de apoio, como no Arqueiro; corre para a saída: 41,6 px × a passada por ciclo (quests.js usa o mesmo número)
         for n in (1,0):
             x,yy=BX+pe[n][0],CH+pe[n][1]; q=(BX+(2.4 if n else -1.6),y+12); j=junta(q,(x,yy-4),4.4,4.2,1 if an or n else -1); r='Kxii' if n else 'xiHH'; S=Tela(W,H)
             S.traco([q,j,(x,yy-3.4)],[4.6,4,3.2],tom4(r)); mapa(S,['.MmT..','.BMm..','.BMmm.','BMmmTm','KKBBBB'] if n else (['.mTt..','.BmT..','.MmTm.','BMmTTm','KBBBBB'] if an else ['..mTt.','..BmT.','.MmTm.','mMmTmB','BBBBBK']),x-3,yy-5); sobre(T,S,'K')
     # braço de longe e o mapa meio aberto
-    m=(BX+11,y+3+tr) if preso else (BX+9-1.4*s*an,y+8-(a>1 and not an))
+    m=(BX+11,y+3+tr) if preso else (BX+9-1.4*s*an,y+8)
     T.traco([(BX+3+v,y+5),(BX+7,y+8 if not preso else y+6.4),m],[4,3.6,3],tom4('bcgl'))
     if not preso: folha(T,m[0]-1,m[1]-8,(0,0,1)[a] if not an else -(P.k%4 in (2,3)))
     mao(T,m,'mTtL')
@@ -95,7 +103,7 @@ def aprendiz(P):
     hx,hy=BX-5+v+tr,y-7+P.h; nuca(T,hx+3,hy+9,'mTt',2)
     mapa(T,['...mTTm.mTm..','.BmTmmTmTTmm.','..MmmMTTmmMm.','.MmTmmmmMmTmm','BMmmMmTmmmMmM','.BMmmMmmTmmMB','.BMmMmmBmTBmB','.BMmTtBttBtt.','..BMTttttttt.','..BmTttttttt.','....mTttttT..','.....mTTTT...'],hx-2,hy-3)
     olhos(T,hx+4,hy+5,P,'I','h','T','M'); T.p(hx+7,hy+8,'M')
-    return assenta(T,hy+11,'kWYLCqzRAor')
+    return assenta_ate(T,hy+11,CH-12,'kWYLCqzRAor')
 # A gaiola: os mesmos cristais que nascem na costura das rupturas (arte/lateral/ruptura.py), com pedra do chão levantada em volta do pé.
 CRISTAL=[(36,16,70),(74,30,142),(122,60,216),(168,116,255),(208,168,255),(244,228,255)]; PEDRA=[(36,28,46),(71,58,82),(104,88,114),(143,124,150),(184,168,190)]
 class Folha:
