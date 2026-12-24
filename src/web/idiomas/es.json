@@ -3596,5 +3596,12 @@
 "À venda":"A la venta",
 "Só do meu herói":"Solo mi héroe",
 "Confirmar":0,
-"Até Raro":"Hasta Raro"
+"Até Raro":"Hasta Raro",
+"Jogou fora: {0}.":"Has tirado: {0}.",
+"Confirmar venda":"Confirmar venta",
+"Faltam {0} ouro":"Te faltan {0} de oro",
+"Jogou fora: {0} × {1}.":"Has tirado: {0} × {1}.",
+"Guardar {0}":0,
+"Tirar {0}":"Sacar {0}",
+"Abrindo...":"Abriendo..."
 }

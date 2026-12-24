@@ -51,7 +51,7 @@ const RPVender=window.RPVender=(()=>{
  // Várias de uma vez: `pecas` é [[posição, item, quantas], …], na mochila como está agora.
  function vende(){
   if(ocupado)return;monta();const l=L.filter(o=>vai.has(o.k)).map(o=>({o,q:vai.get(o.k)})),{n,v}=total();if(!l.length)return;
-  RPCadeado.confirmarLote(l.map(({o,q})=>[o.i,q,o.v*q]),v,()=>manda(l),{pergunta:RPCadeado.bom,titulo:'Vender '+itensTxt(n)})
+  RPCadeado.confirmarLote(l.map(({o,q})=>[o.i,q,o.v*q]),v,()=>manda(l),{pergunta:RPCadeado.bom,titulo:'Confirmar venda'})
  }
  async function manda(l){
   if(ocupado||!aberto())return;ocupado=true;d.classList.add('dp-espera');let aviso='';

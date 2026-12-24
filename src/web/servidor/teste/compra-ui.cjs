@@ -34,6 +34,11 @@ const falar=async id=>{
     assert.equal(f.bag.length,antes.bag.length+1,tela+': '+await nome(id)+' não chegou à mochila');assert(Number(f.gold)<Number(antes.gold),'ouro não desceu');await ate(t=>document.querySelector('.of-loja .of-st').textContent.includes(t),await nome(id))
    }
    console.log('ok',tela,'·',quer.length,'compras no Ferreiro')
+   // O que acabou de comprar se veste daqui mesmo; vestido, o botão some.
+   for(const slot of ['weapon','bag']){
+    const id=await p.evaluate(([l,k])=>l.find(id=>Armory.book.get(id).slot===k),[quer,slot]);await (await casa(id)).click();await p.locator('.lj-veste').click();await ate(t=>document.querySelector('.of-loja .of-st').textContent==='Equipado · '+t,await nome(id)).catch(async e=>{throw Error(slot+' '+id+': '+await p.locator('.of-loja .of-st').innerText()+JSON.stringify(await ficha(conta)).slice(0,300))})
+    const f=await ficha(conta);assert.equal(f.equipment[slot],id);assert(!f.bag.includes(id));assert.equal(await p.locator('.lj-veste').count(),0)
+   }
    // Ferro Ritual: a barra escolhe quantos, até onde o ouro e a mochila deixam.
    const preco=await p.evaluate(()=>Armory.book.get('ferro-ritual').price);await por({bag:[],gold:preco*60});await (await casa('ferro-ritual')).click();const barra=p.locator('.lj-peca input[type=range]');assert.equal(await barra.getAttribute('max'),'60');await barra.fill('45');assert.match(await p.locator('.lj-compra').innerText(),new RegExp(String((preco*45).toLocaleString('pt-BR')).replace('.','\\.')))
    await p.locator('.lj-compra').click();await ate(()=>rupteryaRPG.bag().length===45);assert.equal(Number((await ficha(conta)).gold),preco*15)

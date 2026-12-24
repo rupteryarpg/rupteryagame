@@ -955,12 +955,15 @@ function closeWindow(){window.RPCadeado?.fecha();
  if(shop.hidden)return;
  shop.hidden=true;paused=shopWasPaused||mapOpen;keys={};pendingDir=null;shopFocus?.focus?.({preventScroll:true})
 }
-// Escreve um valor em ouro com a moeda desenhada; a palavra "ouro" fica no texto para leitores de tela.
+// Escreve um valor em ouro com a moeda desenhada; a palavra "ouro" fica no texto para leitores de tela. Em outra língua a frase é traduzida inteira
+// antes do corte: aos pedaços, "Faltam 305 ouro para tirar." saía "305 to go".
+const OURO={pt:/( (?:de )?ouro\b)/,en:/( gold\b)/,es:/( (?:de )?oro\b)/,ru:/( золота)/,zh:/(金币)/};
 function coinText(el,text){
+ const I=window.RPIdioma,l=I?.atual||'pt',pt=String(text).split(OURO.pt),fora=l==='pt'?[]:I.T(String(text)).split(OURO[l]),t=fora.length>1?fora:pt;
  el.replaceChildren();
- String(text).split(/( (?:de )?ouro\b)/).forEach(t=>{
-  if(/^ (?:de )?ouro$/.test(t)){const c=document.createElement('i');c.className='rk-moeda';c.setAttribute('aria-hidden','true');const s=document.createElement('span');s.className='rk-sr';s.textContent=t;el.append(c,s)}
-  else if(t)el.append(t)
+ t.forEach((s,k)=>{
+  if(!s)return;const n=document.createTextNode(s);if(t===fora)I.pronto(n,pt.length===t.length?pt[k]:k?'':String(text));
+  if(k%2){const c=document.createElement('i'),sr=document.createElement('span');c.className='rk-moeda';c.setAttribute('aria-hidden','true');sr.className='rk-sr';sr.append(n);el.append(c,sr)}else el.append(n)
  })
 }
 window.rkCoin=coinText;

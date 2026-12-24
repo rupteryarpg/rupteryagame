@@ -137,7 +137,7 @@ Object.assign(data.mobs,{
      if(i.values.cure){p.cleanUntil=worldTime+12;return 'Proteção contra veneno por 12 s.'}
      return i.name+' usada.'
    }
-   if(op==='discard'){const n=r.detalhe?.quantas||1;return n>1?n+' × '+i.name+' jogados fora.':i.name+' jogado fora.'}
+   if(op==='discard'){const n=r.detalhe?.quantas||1;return 'Jogou fora: '+(n>1?n+' × ':'')+i.name+'.'}
    if(op==='buy'&&(r.detalhe?.quantas||1)>1)return r.detalhe.quantas+' × '+i.name+' na mochila.';
    const made=Armory.book.get(r.detalhe?.item);
    return op==='equip'?'Equipado · '+i.name:op==='remove'?'Item devolvido à mochila.':op==='buy'?i.name+' na mochila.':op==='upgrade'?'Forja · '+made.name:r.detalhe.pecas===1?'1 peça equipada.':r.detalhe.pecas+' peças equipadas.'
@@ -217,7 +217,7 @@ Object.assign(data.mobs,{
     let n=i.slot?1:Math.max(1,Math.min(100,quantas|0)),fora=0;
     if(n--){bag.splice(key,1);fora++}
     for(let k=bag.length-1;k>=0&&n>0;k--)if(bag[k].id===i.id){bag.splice(k,1);n--;fora++}
-    drawBag();updateUI();window.rpSaveTown?.();return fora>1?fora+' × '+i.name+' jogados fora.':i.name+' jogado fora.'
+    drawBag();updateUI();window.rpSaveTown?.();return 'Jogou fora: '+(fora>1?fora+' × ':'')+i.name+'.'
    }
    if(op==='buy'){
     const i=Armory.book.get(key);

@@ -36,7 +36,7 @@ function confere(){
    const altas=await peca('raridade>=3',12),baixas=await peca('raridade<3',9),solto=(await sql(`select l.item id from ${P}cat_espolio l join ${P}cat_itens i on i.id=l.item where i.slot is null and i.venda>0 group by 1 order by md5(l.item) limit 7`)).map(x=>x.id)
    await sql(`insert into ${P}deposito(user_id,trancados) values($1,$2) on conflict(user_id) do update set trancados=excluded.trancados`,[u,JSON.stringify(Array.from({length:60},(_,n)=>[altas[n%12],null,1,null]))])
    await sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,glad}',(data->'characters'->'glad')||$2::jsonb),rev=rev+1 where user_id=$1`,[u,JSON.stringify({level:60,gold:1069452,bag:[...altas.slice(0,8),...baixas,...solto.flatMap((x,n)=>Array([77,12,120,3,1,55,9][n]).fill(x)),...Array(46).fill('ferro-ritual'),'selo-raro','joia-fogo-1','pocao-de-mana']})])
-   await p.waitForFunction(()=>p.gold===1069452);await p.waitForTimeout(500)
+   await p.waitForFunction(()=>p.gold===1069452);await p.waitForTimeout(1200);await p.evaluate(()=>{window.__antes=new Set(RPIdioma.falta)})
    for(const t of ts.split(',')){
     const [w,h]=t.split('x').map(Number);await p.setViewportSize({width:w,height:h});await p.waitForTimeout(150)
     const ve=async nome=>{await p.waitForTimeout(140);vistas++;const r=await p.evaluate(confere);if(FOTOS)await p.screenshot({path:FOTOS+'/'+l+'-'+w+'-'+nome+'.png'});if(r.length){erros++;console.log(l,t,nome,'·',r.join(' · '))}},clica=s=>p.evaluate(s=>document.querySelector(s).click(),s)
@@ -50,8 +50,16 @@ function confere(){
     await p.evaluate(()=>RPDepot.abrir());await p.waitForTimeout(250);await ve('10depot');await p.evaluate(()=>[...document.querySelectorAll('.dp-lado[data-lado=mochila] .of-peca')].find(b=>+b.querySelector('.of-qtd')?.textContent>1).click());await ve('11quantos');await p.evaluate(()=>document.querySelector('#kt-encanto').close())
     await p.evaluate(()=>RPLoja.abrir('w_blacksmith'));await ve('12loja');await clica('.lj-meu');await ve('13tudo');await p.evaluate(()=>{document.querySelector('#kt-encanto').close();RPLoja.abrir('w_blacksmith','ferro-ritual')});await ve('14material');await p.evaluate(()=>{document.querySelector('#kt-encanto').close();document.querySelector('#vt-close')?.click()})
    }
+   // Sem ouro, a bolsa e a loja dizem quanto falta.
+   await sql(`update ${P}world_accounts set data=jsonb_set(jsonb_set(data,'{characters,glad,gold}','100'),'{characters,glad,bag}','[]'),rev=rev+1 where user_id=$1`,[u]);await p.waitForFunction(()=>p.gold===100)
+   for(const [w,h] of [[390,844],[667,375]]){await p.setViewportSize({width:w,height:h});const ve=async nome=>{await p.waitForTimeout(200);vistas++;const r=await p.evaluate(confere);if(FOTOS)await p.screenshot({path:FOTOS+'/'+l+'-'+w+'-'+nome+'.png'});if(r.length){erros++;console.log(l,w+'x'+h,nome,'·',r.join(' · '))}}
+    await p.evaluate(()=>RPTrancada.abrir());await p.waitForSelector('.tr-nota');await ve('16faltaouro');await p.evaluate(()=>{document.querySelector('#kt-encanto').close();RPLoja.abrir('','bico-de-jade')});await p.waitForSelector('.lj-peca .tr-nota:not([hidden])');await ve('17lojafalta');await p.evaluate(()=>document.querySelector('#kt-encanto').close())}
    await sql(`update ${P}deposito set trancados='[]' where user_id=$1`,[u]);await p.setViewportSize({width:667,height:375});await p.evaluate(()=>RPTrancada.abrir());await p.waitForSelector('.tr-vazia .lt-nada');await p.waitForTimeout(500);vistas++;const r=await p.evaluate(confere);assert(await p.locator('.of-trancada .dp-nota').isVisible(),'vazia, a bolsa diz para que serve');if(FOTOS)await p.screenshot({path:FOTOS+'/'+l+'-667-15vazia.png'});if(r.length){erros++;console.log(l,'667x375 vazia ·',r.join(' · '))}
-   assert.deepEqual(j.erros,[]);console.log('ok',l)
+   assert.deepEqual(j.erros,[])
+   // Tudo que estas janelas mostraram tem tradução inteira: RPIdioma.falta guarda o que ficou com letra em português. O que já faltava antes de
+   // abrir a primeira é do resto do jogo.
+   const falta=l==='pt'?[]:await p.evaluate(()=>[...RPIdioma.falta].filter(t=>!__antes.has(t)));if(falta.length){erros++;console.log(l,'sem tradução ·',falta.slice(0,80).join(' | '))}
+   console.log('ok',l)
   }catch(e){erros++;console.log(l,'FALHOU',String(e.stack||e).slice(0,700));await p.screenshot({path:'/tmp/janelas-ui-falha.png'}).catch(()=>{})}finally{await j.fechar()}
  }
  console.log(erros?'FALHOU: '+erros+' de '+vistas+' vistas com problema':'Janelas do Ferreiro, da bolsa e do depot: '+vistas+' vistas sem problema');process.exit(erros?1:0)

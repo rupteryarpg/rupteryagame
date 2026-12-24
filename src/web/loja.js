@@ -20,14 +20,23 @@ const RPLoja=window.RPLoja=(()=>{
   }catch{aviso='Sem resposta do servidor. Tente de novo.'}
   finally{ocupado=false;d?.classList.remove('dp-espera');if(aberto()){pinta();fala(aviso)}}
  }
+ // A peça que ele acabou de comprar, ou já tinha na mochila, se veste daqui mesmo.
+ async function equipa(i,n,k){
+  if(ocupado)return;ocupado=true;d.classList.add('dp-espera');let aviso='';
+  try{const a=await RPWorld.doing('equipar',{item:i.id,posicao:n,...(k==='ring2'?{slot:k}:{})});if(a.erro)aviso=problem(a.erro);else{aviso='Equipado · '+i.name;refresh(true)}}
+  catch{aviso='Sem resposta do servidor. Tente de novo.'}
+  finally{ocupado=false;d?.classList.remove('dp-espera');if(aberto()){pinta();fala(aviso)}}
+ }
  function peca(){
   const c=d.querySelector('.lj-peca'),i=book.get(foco),s=raw();c.replaceChildren();if(!i||!s)return;
   const veste=i.slot&&!isBag(i)&&!reason(i,p.id,p.level,s.equipment),f=RPJanela.rola(el('div','tr-ficha'));f.append(fichaDica(i,veste?{troca:lugar(i,s)}:{}));c.append(f);
   const cabe=capacity(s.equipment)-used(s.bag),tem=s.bag.filter(id=>id===i.id).length,max=i.slot?1:Math.max(1,Math.min(100,Math.floor((p.gold||0)/i.price),(cabe+Math.ceil(tem/LOTE))*LOTE-tem));
   quantos=Math.max(1,Math.min(quantos,max));const b=button('',()=>compra(i),'rk-compra lj-compra'),nota=el('p','tr-nota');
-  const pe=()=>{const custo=i.price*(i.slot?1:quantos),falta=custo-(p.gold||0),cheia=i.slot?cabe<1:cabe<1&&tem%LOTE===0;moeda(b,'Comprar · '+fmt(custo)+' ouro');b.disabled=ocupado||falta>0||cheia;moeda(nota,cheia?'Mochila cheia.':falta>0?'Faltam '+fmt(falta)+' ouro.':'');nota.hidden=!nota.textContent};
+  const pe=()=>{const custo=i.price*(i.slot?1:quantos),falta=custo-(p.gold||0),cheia=i.slot?cabe<1:cabe<1&&tem%LOTE===0;moeda(b,'Comprar · '+fmt(custo)+' ouro');b.disabled=ocupado||falta>0||cheia;moeda(nota,cheia?'Mochila cheia.':falta>0?'Faltam '+fmt(falta)+' ouro':'');nota.hidden=!nota.textContent};
   if(!i.slot){const r=RPJanela.faixa(max,quantos,'Quantos comprar: '+i.name),n=el('b','lt-q'),l=el('div','lt-barra'),conta=()=>{n.textContent=fmt(quantos)};conta();r.addEventListener('input',()=>{quantos=r.valueAsNumber;conta();pe()});l.append(r,n);if(max>1)c.append(l)}
-  pe();const acoes=el('div','tr-acoes');acoes.append(b);c.append(nota,acoes)
+  pe();const acoes=el('div','tr-acoes'),n=i.slot?s.bag.indexOf(i.id):-1,k=n<0?'':lugar(i,s);acoes.append(b);
+  if(n>=0&&s.equipment[k]!==i.id&&!reason(i,p.id,p.level,s.equipment))acoes.append(button('Equipar',()=>equipa(i,n,k),'lj-veste'));
+  c.append(nota,acoes)
  }
  function casa(i,s){
   const b=el('button','lj-casa'),nao=i.slot&&reason(i,p.id,p.level,{}),caro=(p.gold||0)<i.price,arte=el('span','of-peca');b.type='button';b.style.setProperty('--rc',rarities[rankOf(i)]?.color||'#c2c7d1');arte.append(frame(i));if(!nao&&RPVender.ganho(i,s)>0)arte.append(el('i','lt-melhor','▲'));

@@ -3596,5 +3596,12 @@
 "À venda":"For sale",
 "Só do meu herói":"Only my hero",
 "Confirmar":"Confirm",
-"Até Raro":"Up to Rare"
+"Até Raro":"Up to Rare",
+"Jogou fora: {0}.":"Discarded: {0}.",
+"Confirmar venda":"Confirm sale",
+"Faltam {0} ouro":"You need {0} more gold",
+"Jogou fora: {0} × {1}.":"Discarded: {0} × {1}.",
+"Guardar {0}":"Store {0}",
+"Tirar {0}":"Take {0}",
+"Abrindo...":"Opening..."
 }

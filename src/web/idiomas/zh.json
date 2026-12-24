@@ -3596,5 +3596,12 @@
 "À venda":"在售",
 "Só do meu herói":"仅限我的英雄",
 "Confirmar":"确认",
-"Até Raro":"稀有及以下"
+"Até Raro":"稀有及以下",
+"Jogou fora: {0}.":"已丢弃：{0}。",
+"Confirmar venda":"确认出售",
+"Faltam {0} ouro":"还差{0}金币",
+"Jogou fora: {0} × {1}.":"已丢弃：{0} × {1}。",
+"Guardar {0}":"存入{0}",
+"Tirar {0}":"取出{0}",
+"Abrindo...":"正在打开…"
 }

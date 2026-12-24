@@ -3,7 +3,7 @@
 html body #kt-encanto.of-trancada{width:760px;max-width:98vw;max-height:96vh;overflow:hidden;padding-bottom:10px}
 html body #kt-encanto.of-trancada>header{flex:none;padding:6px 10px}
 html body #kt-encanto .tr-corpo{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:12px;margin-top:10px;min-height:0;flex:1 1 auto}
-html body #kt-encanto.of-trancada .dp-lado .al-grade{height:auto;min-height:300px;flex:1 1 0;padding:2px}
+html body #kt-encanto.of-trancada .dp-lado .al-grade{height:auto;min-height:300px;flex:1 1 0;padding:2px;--pe:2px}
 html body #kt-encanto.of-trancada .al-grade button.of-peca{cursor:pointer}
 html body #kt-encanto.of-trancada .al-grade button.of-peca .kt-art{width:100%;height:100%;max-width:none;border-color:color-mix(in srgb,var(--rc) 70%,#20222f)}
 html body #kt-encanto.of-trancada .al-grade button.of-peca[aria-pressed=true]{outline:2px solid var(--of-ouro);outline-offset:0}
@@ -13,7 +13,7 @@ html body #kt-encanto .tr-peca{display:flex;flex-direction:column;gap:7px;min-wi
 html body #kt-encanto .tr-peca[hidden]{display:none}
 html body #kt-encanto.tr-vazia .tr-corpo{grid-template-columns:minmax(0,1fr)}
 html body #kt-encanto.tr-vazia .dp-lado .al-grade{min-height:120px}
-html body #kt-encanto .tr-ficha{font:16px/1.15 Jersey,system-ui;color:#ffefd4;flex:0 1 auto;min-height:0;overflow:auto;box-sizing:border-box;padding:9px 10px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura);scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body #kt-encanto .tr-ficha{font:16px/1.15 Jersey,system-ui;color:#ffefd4;flex:0 1 auto;min-height:0;overflow:auto;box-sizing:border-box;padding:9px 10px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura);scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13;--pe:9px}
 html body #kt-encanto .tr-ficha .fi-corpo{grid-template-columns:repeat(auto-fit,minmax(127px,1fr))} html body #kt-encanto .tr-ficha .fi-tipo b{font-size:18px}
 html body #kt-encanto .tr-nota{margin:0;text-align:center;font:400 18px/1.1 var(--of-tipo);color:#ff9d7d}
 html body #kt-encanto .tr-acoes{display:grid;gap:6px;flex:none}
@@ -44,3 +44,5 @@ html body #kt #kt-gear .rw-strip button.tr-abre,html body #kt-encanto button.tr-
  html body #kt-encanto.of-depot button.tr-abre span,html body #kt-encanto.of-depot .dp-bau{display:none} html body #kt-encanto.of-depot button.tr-abre{padding:0 7px 3px 5px} html body #kt-encanto.of-depot>header{padding:6px 10px}
  html body #kt-encanto.of-trancada .tr-peca{justify-content:flex-start} html body #kt-encanto.of-trancada>header>.tr-arte{display:none}
 }
+/* Celular em pé e baixo: a ficha da peça vale mais que a frase de ajuda, que fica só com a bolsa vazia. */
+@media(max-width:699px) and (min-height:561px) and (max-height:700px){html body #kt-encanto.of-trancada:not(.tr-vazia) .dp-nota{display:none} html body #kt-encanto.of-trancada .dp-pe{min-height:0}}

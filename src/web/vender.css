@@ -14,7 +14,7 @@ html body #kt-encanto.of-janela>header button.of-volta{flex:0 0 34px;width:34px!
 html body #kt-encanto.of-vender{width:930px;max-width:98vw;max-height:96vh;overflow:hidden;padding-bottom:10px}
 html body #kt-encanto.of-vender>header{flex:none}
 html body #kt-encanto .lt-corpo{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;margin-top:10px;min-height:0;flex:1 1 auto}
-html body #kt-encanto .lt-rola{height:min(448px,58vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13;padding:2px 4px 2px 2px}
+html body #kt-encanto .lt-rola{height:min(448px,58vh);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13;padding:2px 4px 2px 2px;--pe:2px}
 html body #kt-encanto.of-vender .dp-lado .al-grade{height:auto;overflow:visible}
 html body #kt-encanto.of-vender .dp-lado h3 button{margin-left:auto;min-height:32px;height:32px;padding:0 9px 3px;font:400 17px/1 var(--of-tipo);white-space:nowrap}
 html body #kt-encanto .lt-mochila>h3 small{margin-left:4px}
@@ -76,9 +76,9 @@ html body #kt-encanto .lt-fim .lt-vende{min-width:190px;min-height:46px;padding:
  html body #kt-encanto .lt-fim{flex-wrap:wrap;gap:6px 10px;margin-top:8px}
  html body #kt-encanto.of-vender .of-st{flex:1 0 100%;text-align:center;min-height:0}
  html body #kt-encanto.of-vender .of-st:empty{display:none}
- html body #kt-encanto .lt-total{flex:1;flex-direction:column;align-items:flex-start;gap:1px;font-size:17px}
+ html body #kt-encanto .lt-total{flex:0 1 auto;flex-direction:column;align-items:flex-start;gap:1px;font-size:17px}
  html body #kt-encanto .lt-total b{font-size:29px}
- html body #kt-encanto .lt-fim .lt-vende{min-width:0;flex:0 1 auto;padding:0 16px 4px;white-space:nowrap}
+ html body #kt-encanto .lt-fim .lt-vende{min-width:0;flex:1 0 auto;padding:0 14px 4px;white-space:nowrap}
 }
 /* Celular deitado: lado a lado, sem a cena. */
 @media(max-height:560px){

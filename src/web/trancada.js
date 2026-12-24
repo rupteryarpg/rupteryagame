@@ -21,7 +21,7 @@ const RPTrancada=window.RPTrancada=(()=>{
    const a=await RPWorld.doing(op,{posicao:foco,item:e[0],...(e[1]?{marca:e[1]}:{})});
    if(a.erro)aviso=problem(a.erro);
    else{dados=a.detalhe;foco=Math.min(foco,Math.max(0,lista().length-1));window.RPSom?.fx?.('mochila',.6);refresh(true);
-    aviso=op==='trancada_tirar'?nome+' na mochila.'+(a.detalhe.custo?' −'+fmt(a.detalhe.custo)+' ouro':''):nome+' jogado fora.';log('Bolsa trancada · '+aviso,'good')}
+    aviso=op==='trancada_tirar'?nome+' na mochila.'+(a.detalhe.custo?' −'+fmt(a.detalhe.custo)+' ouro':''):'Jogou fora: '+nome+'.';log('Bolsa trancada · '+aviso,'good')}
   }catch{aviso='Sem resposta do servidor. Tente de novo.'}
   finally{ocupado=false;d?.classList.remove('dp-espera');conta();pinta();fala(aviso)}
   if(aviso===problem('mudou'))busca()
