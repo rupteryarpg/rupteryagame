@@ -44,7 +44,7 @@ Pedido do dono em 23/12/2026: "Ui como mu online Path do exiles porém em pixel 
 
 Use Jacquard nos títulos com espaço e Jersey em botões, valores e textos pequenos. Teste “Inventário”, “Atributos”, “Poções” e números longos. Diferencie seleção, foco de teclado, pressionado, indisponível e ação destrutiva pelo contorno, contraste e texto. Mantenha a ordem, os filtros e os destaques pessoais do ranking, com medalhões para os três primeiros. Em chefes, preserve acesso a horários, recompensas, ajuda e entrada em grupo.
 
-**HUD.** Mantenha o centro do mapa livre. No computador, vida e mana são dois globos no rodapé com XP, poções e golpes entre eles; retrato, nome e nível no alto à esquerda; alvo ou chefe no alto ao centro; nome do lugar e IR PARA CASA à direita. No celular, os globos ficam na ficha do herói e os comandos ao alcance dos polegares. O minimapa saiu a pedido do dono (23/12/2026): "tira o minimapa também do jogo". Preserve o arraste de cada bloco, os atalhos e as posições salvas. Confira [interface.js](../src/web/interface.js), [interface.css](../src/web/interface.css), [hud-rpg.js](../src/web/hud-rpg.js), [teclas.js](../src/web/teclas.js) e [mobile-hud.css](../src/web/mobile-hud.css).
+**HUD.** Mantenha o centro do mapa livre. No computador, vida e mana são dois globos no rodapé com XP, poções e golpes entre eles; retrato, nome e nível no alto à esquerda; alvo ou chefe no alto ao centro; nome do lugar e o botão IR PARA A CIDADE (na cidade, MINHA CASA) à direita. No celular, os globos ficam na ficha do herói e os comandos ao alcance dos polegares. O minimapa saiu a pedido do dono (23/12/2026): "tira o minimapa também do jogo". Preserve o arraste de cada bloco, os atalhos e as posições salvas. Confira [interface.js](../src/web/interface.js), [interface.css](../src/web/interface.css), [hud-rpg.js](../src/web/hud-rpg.js), [teclas.js](../src/web/teclas.js) e [mobile-hud.css](../src/web/mobile-hud.css).
 
 **Ícones.** Os de habilidade têm 32 × 32 px, fundo da cor do golpe, desenho grande em relevo com fio claro e contorno escuro. Passam por `ferramentas/regua-icones.py`. Os dos botões têm 16 × 16 px.
 
@@ -76,7 +76,7 @@ Os efeitos seguem o material e a forma. Faça uma sombra passar pelo cajado, um 
 
 - **Tudo em visão de lado (decisão do dono, 23/12/2026):** "Sim tudo é na nova visão bosses tudo, os antigos vão ser substituidos pelos novos e excluidos". Casa, caçadas, dungeons, salas de chefe e arena da GvG usam o mesmo motor. Os mapas vistos de cima e o editor F2 saíram do projeto; não traga de volta.
 - **Mapa novo ou refeito** segue o checklist da [régua de arte](REGUA-DE-ARTE.md): medir, pôr lado a lado com os mapas que já estão no padrão, corrigir e medir de novo.
-- **Trechos.** Uma faixa de 5 linhas; o herói passa de um trecho para o outro andando até a ponta. Sem portal. A ida é pela Casa de Caça e a volta, pelo botão **IR PARA CASA**.
+- **Trechos.** Uma faixa de 5 linhas; o herói passa de um trecho para o outro andando até a ponta. Sem portal. A ida é pela Casa de Caça e a volta, pelo botão **IR PARA A CIDADE**.
 - **Números que são do servidor:** a ordem de [mundo.json](../src/web/mundo.json), o índice de cada vaga em [lateral.js](../src/web/lateral.js) e as colunas onde uma dungeon pode abrir ([dungeon.json](../src/web/dungeon.json)). Mudou um deles, muda o banco junto.
 - **Sala de chefe.** 40 colunas por 5 linhas, um marco só que diz quem mora ali, piso calmo para o aviso do golpe aparecer e o chefe saltando do fundo.
 
@@ -116,6 +116,8 @@ npm run test:navegador
 3. Cada PNG registra um instante do jogo em movimento. Para verificar os ciclos, use o teste de navegador e confira **Interface → Animações de itens e lojas** com e sem movimento reduzido. O controle do personagem em Equipado é independente. Teste teclado, toque, redimensionamento e orientação horizontal. Verifique acentos, valores, foco e botões.
 4. Para mudança de regra, rode também `npm run test:servidor`. Se alterar dados de item, criatura, classe, habilidade ou mapa, siga o [procedimento do catálogo](../ARCHITECTURE.md#como-o-servidor-decide) e revise as diferenças antes de publicar.
 
+Depois de criar ou refazer qualquer coisa que o jogador vê, passe a peça pelo agente [revisor-do-padrao](../.claude/agents/revisor-do-padrao.md): ele só confere, item por item, com número ou imagem.
+
 ## Como manter este guia vivo
 
 Registre a próxima decisão aprovada na seção correspondente, substituindo a orientação superada. Ligue a decisão ao arquivo que a implementa e a uma forma de conferi-la. Guarde informações transitórias, como links de prévia e resultados de testes, na entrega da tarefa.
@@ -128,9 +130,9 @@ Ao publicar, confira a branch e o commit da Vercel e compare `dist/versao.json` 
 - **Tamanho dos heróis.** Todos têm o tamanho do Monge: 43 a 45 px do chão ao topo da cabeça, com o contorno e sem contar chapéu, penacho e chifres. O Anão fica em 32. As escalas estão em `RP_ESCALA` ([game.js](../src/web/game.js)); mapa, outros jogadores, boca das magias, escolha de personagem e inventário leem de lá. Quem vem da Mattz Art usa 1,3, o mesmo pixel do Monge; a Clériga, desenhada mais baixa, usa 1,4, e a auréola não conta na altura.
 - **Herói sem tremer.** A câmera anda junto do pixel do herói (`juntoDoHeroi`): enquanto ele anda, a posição dele na tela não muda. O corpo balança no máximo 1 px por quadro.
 - O herói é a régua. Cenário, moradores e monstros usam o mesmo tamanho de pixel que ele; nada ampliado em dobro.
-- A base inicial é a casa do jogador. Os moradores ficam só com as mesas da própria arte, sem balcão na frente.
+- A base inicial é a **cidade** (proposta de 24/12/2026, em prévia): praça e rua do mercado, onde todos se encontram e ficam os moradores com serviço, só com as mesas da própria arte. A casa antiga virou a casa de cada jogador, pelo botão MINHA CASA; lá dentro ninguém vê ninguém.
 - Todas as caçadas, a casa, as salas de chefe e a arena da GvG foram refeitas nesta visão, e os mapas vistos de cima foram excluídos (23/12/2026).
-- Nenhum portal nos mapas novos, por enquanto. Para voltar, botão IR PARA CASA, que funciona após 20 segundos sem luta: quem bate ou apanha, de monstro ou de jogador, está em batalha e precisa ir para um lugar sem monstros (23/12/2026).
+- Nenhum portal nos mapas novos, por enquanto. Para voltar, botão IR PARA A CIDADE, que funciona após 20 segundos sem luta: quem bate ou apanha, de monstro ou de jogador, está em batalha e precisa ir para um lugar sem monstros (23/12/2026).
 - Monstro novo: a arte entra olhando para a **direita** (muito pacote vem para a esquerda) e quem tem pernas precisa de caminhada própria, sem deslizar parado. Conferir andando para os dois lados antes da prévia.
 
 Pedidos do dono na noite de 22/12/2026 (em prévia):
