@@ -48,7 +48,11 @@ def moeda(b): b.disco(7.5,7.5,6.6,'ouro',base=1,k=.25);b.anel(7.5,7.5,5,6.6,'our
 def menu(b): [b.traco([(2.6,y),(12.6,y)],1.4,1.4,'ouro',base=2,k=1) for y in(3.4,7.6,11.8)]
 def fechar(b): [b.traco(p,1.6,1.6,'osso',base=2,k=1) for p in([(3.4,3.4),(11.8,11.8)],[(11.8,3.4),(3.4,11.8)])]
 def treino(b): b.traco([(7.5,1),(7.5,15)],1.4,1.4,'madeira',base=1,k=1);b.traco([(1.6,6),(13.4,6)],1.3,1.3,'madeira',base=1,k=1);b.disco(7.5,3.6,2.6,'osso',base=2,k=.8);b.poligono([(4.6,6.6),(10.4,6.6),(10,12),(5,12)],'bronze',alt=3,c=2,base=2)
-for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino)): ic(n,f)
+def livro(b):
+ b.poligono([(.6,3.4),(7.5,4.8),(14.4,3.4),(14.4,13.4),(7.5,14.8),(.6,13.4)],'carmim',alt=1.8,c=1.2,base=1)
+ for s in(-1,1): b.poligono([(7.5,4.2),(7.5+s*3,2.6),(7.5+s*6,2.4),(7.5+s*6,11.8),(7.5+s*3,12),(7.5,13.4)],'osso',alt=2.6,c=2,base=2);[b.traco([(7.5+s*1.8,y+.7),(7.5+s*4.8,y)],.35,.35,'madeira',base=5,k=.3) for y in(5.4,7.4,9.4)]
+ b.traco([(7.5,4),(7.5,13.6)],.6,.6,'bronze',base=4,k=.8);b.traco([(10.6,2.2),(10.6,6.6)],.9,.9,'rubi',base=6,k=.9)
+for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro)): ic(n,f)
 NOMES=[n for n,_ in I]
 S=Image.new('RGBA',(N*len(I),N))
 for k,(n,im) in enumerate(I): S.paste(im,(k*N,0))

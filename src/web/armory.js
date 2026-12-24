@@ -633,7 +633,7 @@ function drawPacks(s){
     const first=bins.findIndex(t=>isBag(book.get(t.id))&&!reason(book.get(t.id),p.id,p.level,s.equipment));
     if(first>=0)bar.append(button('Equipar bolsa',()=>act('equip',first)))
    }
-   const add=button('+ Bolsa',()=>dev?act('devbag','mochila-de-couro'):tab('shop','bag'));
+   const add=button('+ Bolsa',()=>dev?act('devbag','mochila-de-couro'):inTown()?tab('shop','bag'):RPWiki.abrir({cat:'bag'}));
    add.title=dev?'Adicionar mochila de couro · DEV':'Ver mochilas à venda';bar.append(add)
   }else{
    const idx=bins.findIndex(t=>t.uid===id);
@@ -808,7 +808,7 @@ function setup(){
  gearWin=widget('gear','Inventário',{width:520,height:700,minW:320,minH:240,foldH:58});
  gearWin.head.firstChild.replaceWith(icon(book.get('mochila-de-couro')||entries.find(isBag)));
  gearWin.body.innerHTML=`
-  <nav class="rw-tabs" aria-label="Inventário"><button id="kt-itens" aria-current="page">Itens</button><button id="kt-status">Atributos</button><button id="kt-main">Bolsas</button><button id="kt-browse">Catálogo</button></nav>
+  <nav class="rw-tabs" aria-label="Inventário"><button id="kt-itens" aria-current="page">Itens</button><button id="kt-status">Atributos</button><button id="kt-main">Bolsas</button><button id="kt-browse" hidden>Itens DEV</button></nav>
   <div class="rw-duo">
    <section class="rw-eq"><h3>Equipado<button type="button" id="kt-idle" aria-controls="kt-avatar" aria-label="Animar personagem"></button></h3><div id="kt-paper"></div></section>
    <section class="rw-bagcol"><h3>Mochila <small id="kt-load"></small></h3>
@@ -830,12 +830,12 @@ function setup(){
  get('sell').title='Conferir os preços de venda em casa';
  get('cargo').dataset.pack=main;
  get('quick').onclick=()=>act('quick');get('main').onclick=()=>showPack(main,true);
- get('browse').onclick=()=>tab('shop');get('browse').textContent=dev?'Itens DEV':'Catálogo';get('forge').onclick=()=>RPOficios.abrir('forja');
+ get('browse').onclick=()=>tab('shop');get('browse').hidden=!dev;get('forge').onclick=()=>RPOficios.abrir('forja');
  get('status').onclick=()=>{if(shown(attributes)&&!attributes.folded)hide(attributes);else abrirAtributos()};
  attributes=widget('attributes','Atributos',{width:418,height:545,minW:303,minH:205});
  attributes.body.innerHTML='<b id="kt-hero"></b><div id="kt-stats"></div>';
- catalog=widget('catalog',dev?'Itens DEV':'Catálogo',{width:493,height:517,minW:287,minH:305});
- catalog.body.innerHTML=` <main><nav><button data-tab="bag">Mochila</button><button data-tab="shop">Catálogo</button><button data-tab="up">Para upar</button><button data-tab="sets">Conjuntos</button><button data-tab="worn">Forja</button></nav>
+ catalog=widget('catalog',dev?'Itens DEV':'Loja do Ferreiro',{width:493,height:517,minW:287,minH:305});
+ catalog.body.innerHTML=` <main><nav><button data-tab="bag">Mochila</button><button data-tab="shop">Loja</button><button data-tab="worn">Forja</button></nav>
  <div id="kt-families" role="group" aria-label="Classes de equipamento"></div>
  <div id="kt-filters"><select id="kt-group" aria-label="Filtrar por herói"></select><select id="kt-slot" aria-label="Filtrar por espaço"></select><input type="search" id="kt-search" placeholder="Pesquisar" aria-label="Pesquisar itens" autocomplete="off"></div>
  <div id="kt-counter"><span></span><label hidden id="kt-lote">Qtd. <input id="kt-quantas" type="number" min="1" max="100" value="1" step="1" required></label><label><input type="checkbox" id="kt-only"> Posso usar agora</label></div>
@@ -862,11 +862,11 @@ function tab(v,part='',query=''){
   if(!window.RPDev?.itens())return
   get('quantas').value=1
  }
- view=v;slot=part;q=lower(query);only=false;category=['shop','up','sets'].includes(v)?'mine':'all';
+ view=v;slot=part;q=lower(query);only=false;category=v==='shop'?'mine':'all';
  get('only').checked=false;get('group').value=category;get('slot').value=slot;get('search').value=query;
- catalog.title.textContent=({criar:'DEV · Criar itens',shop:dev?'Itens DEV':'Catálogo',sets:'Conjuntos',up:'Para upar',worn:'Forja',bag:'Conteúdo das bolsas'})[v];
+ catalog.title.textContent=({criar:'DEV · Criar itens',shop:dev?'Itens DEV':'Loja do Ferreiro',worn:'Forja',bag:'Conteúdo das bolsas'})[v];
  reveal(catalog);refresh(true);get('rows').scrollTop=0;
- get('msg').textContent=({criar:'Destino · Mochila de '+(p.nick||p.c.name),worn:'Melhore as peças em uso em casa.',shop:dev?'DEV · Equipar é grátis. O nível pode subir.':inTown()?'Clique no preço para comprar.':'Volte para casa para comprar.',up:'Melhorias para sua classe.',sets:'Veja as peças de cada conjunto.',bag:'Todas as mochilas · Selecione uma peça.'})[view]
+ get('msg').textContent=({criar:'Destino · Mochila de '+(p.nick||p.c.name),worn:'Melhore as peças em uso em casa.',shop:dev?'DEV · Equipar é grátis. O nível pode subir.':inTown()?'Clique no preço para comprar.':'Volte para casa para comprar.',bag:'Todas as mochilas · Selecione uma peça.'})[view]
 }
 function say(msg){
  if(!msg)return;
@@ -1001,7 +1001,8 @@ function drawPaper(s){
    const b=button('',()=>{
     if(locked)return say('O segundo anel chega com a próxima atualização do servidor.');
     if(i)return pick({slot:k});
-    tab(!dev&&s.bag.some(a=>book.get(a)?.slot===base)?'bag':'shop',base)
+    if(dev)return tab('shop',base);
+    s.bag.some(a=>book.get(a)?.slot===base)?tab('bag',base):RPWiki.abrir({cat:base})
    },'kt-slot');
    b.dataset.slot=k;
    if(locked)b.classList.add('rw-locked');
@@ -1092,6 +1093,7 @@ function drawDetail(s){
   if(!picked.slot&&i.sellGold>0&&inTown()&&!RPCadeado.trancado(i))
    acts.append(button('Vender +'+i.sellGold,()=>RPCadeado.vender({i,max:s.bag.filter(id=>id===s.bag[n]).length,venda:i.sellGold,say,venderN:q=>cadeadoDoing('vender',{posicao:n,item:i.starBase||i.id,quantas:q})})));
  }
+ acts.append(button('Onde cai',()=>RPWiki.abrir({item:i})));
  box.append(art,copy,acts)
 }
 let criando=false
@@ -1114,27 +1116,18 @@ async function criarItem(i){
 }
 function drawList(reset=false){
  const list=get('rows'),s=raw(),eq=s?.equipment||{},y=reset?0:list.scrollTop;list.replaceChildren();
- const criar=view==='criar',setPage=view==='sets',up=view==='up',isShop=view==='shop'||up||criar;
+ const criar=view==='criar',isShop=view==='shop'||criar;
  get('lote').hidden=!criar
  if(criar&&!window.RPDev?.itens()){hide(catalog);return}
  for(const b of root.querySelectorAll('[data-tab]'))b.setAttribute('aria-pressed',String(view===b.dataset.tab));
- syncFamilies();get('slot').disabled=setPage;
+ syncFamilies();
  get('only').parentElement.hidden=view==='worn';
  if(!s){list.append(el('p','kt-empty',pending?'Consultando o servidor…':'Aguardando o inventário da Alpha.'));return}
  const mapId=(k,n)=>({i:book.get(k),n});
- let src=setPage?sets.map(i=>({i})):isShop?entries.map(i=>({i})):view==='worn'?Object.entries(eq).map(([pos,id])=>({i:book.get(id),pos})):s.bag.map(mapId);
- if(up){
-  // As peças futuras são comparadas com a ficha e o equipamento no mesmo nível.
-  src=src.filter(({i})=>i.slot&&!retired.has(i.slot)&&!isBag(i)&&!reason(i,p.id,Math.max(i.level,p.level),eq))
-  for(const r of src){
-   const i=r.i;r.pos=i.slot==='ring'&&ring2Live&&eq.ring&&!eq.ring2?'ring2':i.slot
-   r.troca=projetar(s,r.pos,i.id,Math.max(i.level,p.level))
-  }
-  src=src.filter(r=>r.troca.ganho>0).sort((a,b)=>a.troca.nivel-b.troca.nivel||b.troca.ganho-a.troca.ganho)
- }
- if(families[category]&&!up)src.sort(({i:a},{i:b})=>byFamily(a,b));
+ let src=isShop?entries.filter(i=>criar||dev||RPFontes.vende(i)).map(i=>({i})):view==='worn'?Object.entries(eq).map(([pos,id])=>({i:book.get(id),pos})):s.bag.map(mapId);
+ if(families[category])src.sort(({i:a},{i:b})=>byFamily(a,b));
  let count=0;
- for(const {i,n,pos,troca} of src){
+ for(const {i,n,pos} of src){
    if(!i||criar&&i.premium)continue;
    const worn=book.get(eq[pos||i.slot]);
    const level=i.level||i.minLevel,rank=i.rank??(i.pieces?i.rarity:0),color=rarities[rank].color;
@@ -1143,25 +1136,21 @@ function drawList(reset=false){
    if(slot&&(slot==='other'?i.slot:i.slot!==slot))continue;
    const siblings=sets.find(z=>z.id===i.setId);
    if(q&&!lower([i.name,criar?i.id:'',i.oldName,i.boss,i.subtype,i.group,info.text,siblings?.name,slots[i.slot],rarities[rank].name].join(' ')).includes(q))continue;
-   const why=setPage?i.pieces.map(k=>reason(book.get(k),p.id,p.level,eq)).find(Boolean):reason(i,p.id,p.level,eq);
+   const why=reason(i,p.id,p.level,eq);
    if(only&&why)continue;
    const row=el('article','kt-row');row.dataset.id=i.id;row.style.setProperty('--rank',color);
    const copy=el('div','kt-copy'),title=el('strong','',i.name);copy.append(title);
-   const type=i.pieces?'5 peças':slots[i.slot]||i.group;
-   copy.append(el('small','',type+' · Nv. '+level+' · '+(i.kit||i.pieces?rarities[rank].name:i.rarity)+(i.hands===2?' · 2 mãos':'')));
-   if(i.slot||setPage){
+   const type=slots[i.slot]||i.group;
+   copy.append(el('small','',type+' · Nv. '+level+' · '+(i.kit?rarities[rank].name:i.rarity)+(i.hands===2?' · 2 mãos':'')));
+   if(i.slot){
     const badge=el('span','kt-kind','· '+info.text);
     badge.dataset.family=info.common?'all':info.groups.length===1?info.groups[0]:'shared';
     badge.title=allowed.filter(id=>familyOf(id)).map(id=>extraNames[id]).join(', ');
     copy.lastElementChild.append(badge);
     row.dataset.families=info.groups.join(' ')
    }
-   if(!setPage)copy.append(i.slot&&!isBag(i)?fichaChips(i):el('div','kt-desc',statsLabel(i)));
-   if(why&&view!=='worn'&&(i.slot||i.pieces))copy.append(el('small','kt-why',why));
-   if(up){
-    copy.append(el('small','kt-can',worn?'No lugar de '+worn.name:'Espaço livre'))
-    mostrarGanho(copy,troca.nivel===p.level?'Ao equipar':'No nível '+troca.nivel,troca)
-   }
+   copy.append(i.slot&&!isBag(i)?fichaChips(i):el('div','kt-desc',statsLabel(i)));
+   if(why&&view!=='worn'&&i.slot)copy.append(el('small','kt-why',why));
    if(stars.passive(i))copy.append(el('small','kt-can',stars.info(i)));
    if(RPJoias.tem(i))copy.append(el('small','kt-can','Jóias: '+RPJoias.texto(i)));
    if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(i.echo?' · Venda '+fmt(i.sellGold)+' ouro':'')+(i.echo?i.slot?(stars.awake(i)?' · 100% do poder':' · 25% do poder'):'':' · Sala de chefe')));
@@ -1170,8 +1159,7 @@ function drawList(reset=false){
    
    const actions=el('div','kt-actions');
    const add=(t,fn,off=false,tip='')=>{const b=button(t,fn);b.disabled=!!off||pending;b.title=tip||t;actions.append(b)};
-   if(setPage){add('Ver peças',()=>{const group=category;tab('shop','',i.name);selectFamily(group)})}
-   else if(criar)add('+ Mochila',()=>criarItem(i),false,'Criar '+i.name+' na sua mochila')
+   if(criar)add('+ Mochila',()=>criarItem(i),false,'Criar '+i.name+' na sua mochila')
    else if(isShop){
      const idx=s.bag.indexOf(i.id);
      if(eq[pos||i.slot]===i.id)add('Retirar',()=>act('remove',pos||i.slot));
@@ -1180,10 +1168,6 @@ function drawList(reset=false){
        add(!ok?'Outra classe':i.level>p.level?'Nv. '+i.level+' + equipar':'Equipar',()=>act('trial',i.id),!ok,!ok?why:'DEV · Testar sem custo e ajustar o nível se necessário')
      }
      else if(idx!==-1&&i.slot)add('Equipar',()=>act('equip',idx),why,why);
-     else if(i.echo)add('Ver Eco',()=>{closeAll();Salas.open('w_'+i.source.slice(4),true)});
-     else if(i.source)add('Ver sala',()=>{closeAll();Salas.open(i.source)});
-     else if(i.caca)add('Só em caçada',()=>{},true,'Cai dos monstros de '+i.caca+' para a classe do herói');
-     else if(i.slot&&i.slot!=='bag'&&(i.level||1)>LOJA_ATE&&!i.premium)add('Só em caçada',()=>{},true,'Cai dos monstros a partir do nível '+Math.max(1,(i.level||1)-3)+' para a classe do herói · ou compre de outro jogador no Mercado');
      else if((i.slot||i.id==='ferro-ritual'||(!isOnline()&&i.group==='Consumíveis'))&&!i.premium){
        const blocked=!inTown()||p.gold<i.price||used(s.bag)>=capacity(eq);
        add(fmt(i.price)+' ouro',()=>act('buy',i.id),blocked,!inTown()?'Volte para casa':p.gold<i.price?'Ouro insuficiente':used(s.bag)>=capacity(eq)?'Mochila cheia':'Comprar '+i.name)
@@ -1212,10 +1196,10 @@ function drawList(reset=false){
    }
    row.append(frame(i),copy,actions);list.append(row);count++
  }
- get('counter').firstElementChild.textContent=count+(setPage?' conjuntos':count===1?' item':' itens');
+ get('counter').firstElementChild.textContent=count+(count===1?' item':' itens');
  if(!count){
    const msg=el('div','kt-empty',view==='worn'?'Nenhuma peça equipada aqui.':'Nenhum item corresponde a este filtro.');
-   msg.append(button(view==='worn'?'Ver mochila':'Limpar filtros',()=>{tab(view==='worn'?'bag':view);if(view!=='up')selectFamily('all')}));list.append(msg)
+   msg.append(button(view==='worn'?'Ver mochila':'Limpar filtros',()=>{tab(view==='worn'?'bag':view);selectFamily('all')}));list.append(msg)
  }
  list.scrollTop=y;
 
@@ -1260,5 +1244,7 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include oficios.js
 // @include cadeados.js
 // @include depot.js
-return {oficios:RPOficios,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+// @include fontes.js
+// @include wiki.js
+return {fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

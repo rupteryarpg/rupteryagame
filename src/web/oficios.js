@@ -35,7 +35,7 @@ const RPOficios=window.RPOficios=(()=>{
  function efeito(tipo,o={}){
   const cores={forja:'#ffb347',joia:o.cor||'#9ee4ff',encanto:'#b77cff',falha:'#8a8a8a'};
   const cor=o.cor||cores[tipo]||'#ffd75a',falhou=tipo==='falha';
-  window.RPSom?.oficio?.(tipo==='forja'?'fundicao':tipo==='falha'?'forja-falha':tipo,tipo==='forja'?.9:.8);
+  window.RPSom?.oficio?.(o.som||(tipo==='forja'?'fundicao':tipo==='falha'?'forja-falha':tipo),tipo==='forja'?.9:.8);
   solta?.();camada?.remove();
   camada=el('div','of-brilho'+(falhou?' of-falha':''));camada.style.setProperty('--of-cor',cor);camada.setAttribute('role','status');
   const tela=document.createElement('canvas');tela.className='of-faiscas';
@@ -150,7 +150,7 @@ const RPOficios=window.RPOficios=(()=>{
    addEventListener('pointermove',mexe);addEventListener('pointerup',solta);addEventListener('pointercancel',solta)
   })
  }
- function poe(tipo,x){banca={...banca,tipo,chave:chave(x),marcada:null,escolha:null};window.RPSom?.oficio?.(tipo==='forja'?'forja':'joia',.45);desenha(tipo)}
+ function poe(tipo,x){banca={...banca,tipo,chave:chave(x),marcada:null,escolha:null};window.RPSom?.oficio?.(tipo==='forja'?'forja':tipo==='encanto'?'altar-peca':'joia',tipo==='encanto'?.9:.45);desenha(tipo)}
  function bandeja(d,tipo,atual){
   const caixa=d.querySelector('.of-bandeja');caixa.replaceChildren();
   for(const [corpo,nome,ic] of [[true,'Corpo','def'],[false,'Mochila','capacity']]){
