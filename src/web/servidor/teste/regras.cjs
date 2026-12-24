@@ -437,11 +437,15 @@ caso('poção, descanso e renascimento',async()=>{
  const u=await entrar('mage',{pots:1});assert((await u.jogo('pocao')).ok);assert.equal((await u.jogo('pocao')).erro,'sem_pocao')
  assert.equal((await u.jogo('descansar')).erro,'sem_casa');assert.equal((await u.jogo('renascer')).mp,215)
 })
-caso('Poeira Estelar: a marca nasce no servidor',async()=>{
- const u=await entrar('glad',{equipment:{weapon:'espada-da-vigilia'}});await b.sql(`insert into ${P}star_wallets(owner_id,hero,dust) values($1,'glad',10)`,[u.id])
- let r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'power',dust:999});assert.equal(r.stellar.dust,0);assert.equal(r.stellar.error,null);assert.equal(Number(r.ficha.poder),1.05)
- const marca=r.heroi.starKeys.equipment.weapon;assert.match(marca,/^[0-9a-f]{24}$/)
- r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'leech'});assert.equal(r.stellar.error,'dust')
+caso('Poeira Estelar: a marca nasce no servidor e o imbuimento custa 20 de Poeira e ouro, por 12 h de caça',async()=>{
+ const u=await entrar('glad',{gold:1000,equipment:{weapon:'espada-da-vigilia'}});await b.sql(`insert into ${P}star_wallets(owner_id,hero,dust) values($1,'glad',20)`,[u.id])
+ let r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'power',dust:999});assert.equal(r.erro,undefined,r.erro);assert.equal(r.stellar.dust,0);assert.equal(Number(r.ficha.poder),1.05)
+ const marca=r.heroi.starKeys.equipment.weapon;assert.match(marca,/^[0-9a-f]{24}$/);assert.equal(r.stellar.marks[marca].resta,43200);assert.equal(r.heroi.gold,1000-130)
+ r=await u.jogo('inscrever',{slot:'weapon',item:'espada-da-vigilia',escolha:'leech'});assert.equal(r.erro,'sem_poeira')
+ // sem tempo de caça, o bônus sai da ficha: com resta 0, desequipar e equipar de novo não devolve o 5%
+ await b.sql(`update ${P}star_wallets set marks=jsonb_set(marks,array[$2::text,'resta'],'0') where owner_id=$1`,[u.id,marca])
+ r=await u.jogo('retirar',{slot:'weapon'});r=await u.jogo('equipar',{posicao:r.heroi.bag.length-1,item:'espada-da-vigilia'});assert.equal(Number(r.ficha.poder),1,'imbuimento acabado não conta')
+ await b.sql(`update ${P}star_wallets set marks=jsonb_set(marks,array[$2::text,'resta'],'43200') where owner_id=$1`,[u.id,marca])
  r=await u.jogo('retirar',{slot:'weapon'});assert.equal(Number(r.ficha.poder),1);assert.equal(Object.values(r.heroi.starKeys.bag)[0],marca)
  r=await u.jogo('equipar',{posicao:r.heroi.bag.length-1,item:'espada-da-vigilia'});assert.equal(Number(r.ficha.poder),1.05)
 })
@@ -909,7 +913,8 @@ caso('jóias: encaixes pela raridade, sorteio da jóia pela região e peça nova
  const mat=(await b.sql(`select ${P}guardar($1::jsonb,'joia-fogo-1') c`,[JSON.stringify(c)]))[0].c;assert.deepEqual(mat.starKeys.bag,{});assert.equal(mat.joias,undefined)
  // premiar usa guardar em todo saque e sorteia jóia só na hunt
  const src=(await um(`select pg_get_functiondef('${P}premiar(jsonb,jsonb,text,jsonb,text,integer,integer,integer,boolean,text,integer)'::regprocedure) d`)).d
- assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,6);assert(src.includes("joia_sorteio(z.chave,taxa,"))
+ assert.equal(src.split('rp_pixel_private.guardar(c,').length-1,7); // o 7º é o Selo Lendário do Eco (bigorna.sql)
+assert(src.includes("joia_sorteio(z.chave,taxa,"))
  await b.sql(`update ${P}cat_config set valor=jsonb_set(valor,'{chancePor100}','[10000,0,0]') where chave='joias'`)
  try{
   const premio=async(cri,grau)=>(await um(`select (p).premio from (select ${P}premiar('{"level":100,"xp":0,"gold":0,"kills":1,"pots":0,"bag":[]}','{}','glad','{"espacos":19,"mp":10}','${cri}',12,${grau},1,false,'caca',null) p) x`)).premio.itens

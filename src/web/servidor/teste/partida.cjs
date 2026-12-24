@@ -93,7 +93,9 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  await ate(()=>/Venda de Ferro ritual/i.test(document.querySelector('#vt-msg').textContent));assert((await tela()).gold>ouro);assert.equal((await tela()).bag.filter(i=>i==='ferro-ritual').length,1);await igual()
  await p.click('#vt-close');const g=(await tela()).gold
  await p.evaluate(()=>Armory.open('gear'))
- await p.click('#kt-forge')
+ // O botão Forja abre a bigorna; a previsão de poder continua na lista das peças em uso.
+ await p.click('#kt-forge');await p.waitForSelector('#kt-encanto.of-forja[open]');await p.click('#kt-encanto .of-x');await p.waitForSelector('#kt-encanto[open]',{state:'detached',timeout:3000}).catch(()=>{})
+ await p.evaluate(()=>{document.getElementById('kt-encanto')?.close?.();Armory.open('worn')})
  const previsto=Number(await p.getAttribute('#kt-rows [data-id="espada-da-vigilia"] .pw-troca','data-poder'))
  await p.click('#kt-catalog .rw-x')
  await p.click('#kt-gear .rw-x')

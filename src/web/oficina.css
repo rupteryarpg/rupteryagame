@@ -713,3 +713,112 @@ html body #vt .vt-row .rk-cadeado-btn.rk-trancado{color:#1b1c22;background:#e3b9
  html body #vt .vt-row .rk-cadeado-btn i,html body #vt .vt-row .rk-cadeado-btn.rk-trancado i{width:30px;height:32px;margin:0;background-size:30px 32px}
  html body #vt .vt-row .rk-cadeado-btn.rk-trancado i{width:26px;background-size:26px 32px}
 }
+/* Bigorna do Ferreiro e mesa da Alquimista (oficios.js, arte em arte/oficios/bancadas.py): o palco é a própria casa em 2x; no celular,
+   1,5x. Encaixes, materiais e efeitos ficam em porcentagem do palco para andarem junto com a escala. */
+html body #kt-encanto.of-banca{width:548px;max-width:100vw;max-height:96vh;overflow:auto;padding:0 16px 12px}
+html body #kt-encanto.of-banca>header{display:flex;align-items:center;gap:10px;padding:8px 10px}
+html body #kt-encanto.of-banca>header h2{flex:1;margin:0}
+html body #kt-encanto .of-bolsa{display:flex;align-items:center;gap:5px;font:400 23px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a}
+html body #kt-encanto.of-banca>header button.of-x{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);flex:0 0 34px;width:34px!important;min-width:0!important;height:34px;min-height:34px;padding:0 0 4px;font:400 28px/1 var(--of-tipo)}
+html body #kt-encanto.of-banca{user-select:none;-webkit-user-select:none}
+html body #kt-encanto .of-palco{position:relative;width:512px;max-width:100%;aspect-ratio:256/124;margin:8px auto 0;background:url(arte/entrada/oficio-forja.webp) 0 0/100% 100% no-repeat;
+ image-rendering:pixelated;border:2px solid #090b14;box-shadow:var(--of-costura),0 0 0 2px #5a4128}
+html body #kt-encanto.of-poeira .of-palco{background-image:url(arte/entrada/oficio-alquimia.webp)}
+html body #kt-encanto .of-fx{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;z-index:4}
+html body #kt-encanto .of-palco button.of-encaixe{position:absolute;display:grid;place-items:center;min-height:0;padding:0;border:0;border-image:none;
+ background:var(--of-casa);box-shadow:0 0 0 2px #0b0a10,0 0 14px #ffb85a66;z-index:2;cursor:pointer}
+html body #kt-encanto.of-poeira .of-palco button.of-encaixe{box-shadow:0 0 0 2px #0b0a10,0 0 14px #b48cf477}
+html body #kt-encanto .of-palco button.of-encaixe.of-vazio::after{content:'';width:34%;height:34%;background:url(arte/entrada/atributos.webp) calc(-16px*21) 0/auto 16px;opacity:.55;image-rendering:pixelated}
+html body #kt-encanto .of-palco button.of-encaixe.of-espera{animation:of-pulsa .8s steps(2) infinite}
+@keyframes of-pulsa{50%{box-shadow:0 0 0 2px var(--of-ouro),0 0 22px #ffd07a}}
+html body #kt-encanto .of-mat{position:absolute;display:grid;justify-items:center;align-content:start;gap:1px;z-index:2;filter:grayscale(1) brightness(.5)}
+html body #kt-encanto .of-mat.of-tem{filter:none}
+html body #kt-encanto .of-mat .kt-art{width:38px;height:38px;background:var(--of-casa);border:0;box-shadow:0 0 0 2px #0b0a10}
+html body #kt-encanto .of-mat b,html body #kt-encanto .of-vidro b{font:400 18px/1 var(--of-tipo);color:#ff8a72;text-shadow:0 2px #07060a,0 0 3px #000}
+html body #kt-encanto .of-mat.of-tem b,html body #kt-encanto .of-vidro.of-tem b{color:var(--of-menta)}
+html body #kt-encanto .of-vidro{position:absolute;z-index:2;display:grid;justify-items:center;align-content:end}
+html body #kt-encanto .of-vidro i{position:absolute;left:27%;top:0;width:45.5%;height:61.5%;background:url(arte/entrada/oficio-pecas.webp) 63.16% 0/480% 100%;image-rendering:pixelated;filter:brightness(.7)}
+html body #kt-encanto .of-vidro.of-tem i{background-position:94.74% 0;filter:drop-shadow(0 0 4px #b48cf4)}
+html body #kt-encanto .of-martelo{position:absolute;left:52%;top:12%;width:8.6%;height:9.7%;z-index:3;background:url(arte/entrada/oficio-pecas.webp) 0 50%/218.2% 133.3%;
+ image-rendering:pixelated;transform-origin:0 50%;animation:of-bate .26s steps(3) 1 both}
+@keyframes of-bate{0%{transform:rotate(-70deg) translate(4px,-10px)}100%{transform:rotate(12deg) translate(-6px,10px)}}
+html body #kt-encanto .of-fantasma{position:absolute;pointer-events:none;z-index:10;opacity:.9;filter:drop-shadow(0 4px 4px #000)}
+html body #kt-encanto .of-info{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;min-height:50px;margin-top:8px}
+html body #kt-encanto .of-vazia,html body #kt-encanto .of-sem{font:400 21px/1.1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .of-grau{display:flex;align-items:center;gap:6px}
+html body #kt-encanto .of-grau b{font:400 38px/.9 Jacquard,Jersey;color:var(--of-papel);text-shadow:0 2px #07060a}
+html body #kt-encanto .of-grau b.of-novo{color:var(--of-ouro)}
+html body #kt-encanto .of-grau .of-seta{font:400 24px/1 var(--of-tipo);color:#b48b56;font-style:normal}
+html body #kt-encanto .of-ganho{display:flex;gap:4px;flex-wrap:wrap}
+html body #kt-encanto .of-ganho .fi-chip b{color:var(--of-menta)}
+html body #kt-encanto .of-meta{display:flex;align-items:center;gap:10px}
+html body #kt-encanto .of-chance,html body #kt-encanto .of-energia{position:relative;display:grid;place-items:center;width:66px;height:22px;background:#13151f;border:2px solid #090b14;box-shadow:inset 0 0 0 1px #8a6a3a}
+html body #kt-encanto .of-chance::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--of-p);background:repeating-linear-gradient(90deg,#92ead1 0 4px,#6cc2a8 4px 6px)}
+html body #kt-encanto .of-chance.of-risco::before{background:repeating-linear-gradient(90deg,#ffb35a 0 4px,#d9883a 4px 6px)}
+html body #kt-encanto .of-energia i{position:absolute;left:0;top:0;bottom:0;width:var(--of-e);background:repeating-linear-gradient(90deg,#ff8a3d 0 4px,#d4602a 4px 6px)}
+html body #kt-encanto .of-chance b,html body #kt-encanto .of-energia b{position:relative;font:400 18px/1 var(--of-tipo);color:#fff6d6;text-shadow:0 2px #07060a,1px 0 #07060a,-1px 0 #07060a}
+html body #kt-encanto .of-extra{display:flex;align-items:center;gap:2px;font:400 20px/1 var(--of-tipo);color:var(--of-menta)}
+html body #kt-encanto .of-acoes{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 6px}
+html body #kt-encanto .of-custo{display:flex;align-items:center;gap:10px;font:400 23px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a}
+html body #kt-encanto .of-custo>span{display:flex;align-items:center;gap:4px}
+html body #kt-encanto .of-falta{color:#ff8a72}
+html body #kt-encanto .of-pingo{display:inline-block;width:10px;height:16px;background:url(arte/entrada/oficio-pecas.webp) 94.74% 0/480% 100%;image-rendering:pixelated}
+html body #kt-encanto button.of-acao{--moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;min-width:180px;height:50px;font:400 30px/1 var(--of-tipo);letter-spacing:1px;text-transform:uppercase}
+html body #kt-encanto button.of-eco{--moldura:var(--of-p-violeta);font-size:18px;height:38px}
+html body #kt-encanto .of-escolhas{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+html body #kt-encanto .of-escolhas:empty{display:none}
+html body #kt-encanto button.of-imb{position:relative;display:grid;justify-items:center;gap:2px;width:104px;min-height:0;padding:7px 4px 9px}
+html body #kt-encanto button.of-imb b{font:400 26px/1 var(--of-tipo);color:var(--of-papel)}
+html body #kt-encanto button.of-imb small{font:400 16px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto button.of-imb[aria-pressed=true] b{color:var(--of-ouro)}
+html body #kt-encanto button.of-imb .of-ativo{position:absolute;right:6px;top:4px;color:#d9b8ff;font-style:normal;font-size:16px}
+html body #kt-encanto .of-imb-atual{display:flex;align-items:center;gap:8px}
+html body #kt-encanto .of-relogio{display:flex;align-items:center;gap:6px;font:400 24px/1 var(--of-tipo);color:var(--of-menta);text-shadow:0 2px #07060a}
+html body #kt-encanto .of-relogio.of-fim{color:#ff6a5a;animation:of-pisca 1s steps(2) infinite}
+@keyframes of-pisca{50%{opacity:.45}}
+html body #kt-encanto .of-dura{font:400 16px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .of-bandeja{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:6px 8px;background:#100f1b;border:2px solid #090b14;box-shadow:var(--of-costura)}
+html body #kt-encanto .of-grupo{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+html body #kt-encanto .of-rot{display:flex;align-items:center;gap:5px;width:92px;font:400 18px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto button.of-peca{width:46px;height:46px;min-height:0;padding:2px;border:0;border-image:none;background:none;box-shadow:none;touch-action:none}
+html body #kt-encanto button.of-peca[aria-pressed=true]{box-shadow:0 0 0 2px var(--of-ouro)}
+html body #kt-encanto .of-nada{font:400 17px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .of-st{min-height:18px;margin:4px 0 0;text-align:center;font:400 18px/1.1 var(--of-tipo);color:#ffb08a}
+.kt-art:has(.kt-imb){position:relative}
+.kt-imb{position:absolute;left:1px;bottom:1px;padding:0 2px;font:400 12px/1.05 Jersey,monospace;color:#92ead1;background:#0b0c14d9;pointer-events:none}
+.kt-imb.kt-imb-fim{color:#ff6a5a;animation:of-pisca 1s steps(2) infinite}
+@media(max-width:560px){
+ html body #kt-encanto.of-banca{width:100vw;padding:0 3px 10px}
+ html body #kt-encanto .of-palco{width:384px}
+ html body #kt-encanto .of-mat .kt-art{width:30px;height:30px}
+ html body #kt-encanto .of-mat .kt-icon{transform:scale(.75)}
+ html body #kt-encanto button.of-imb{width:31%}
+ html body #kt-encanto button.of-acao{min-width:140px;height:46px;font-size:26px}
+ html body #kt-encanto .of-rot{width:auto;flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){html body #kt-encanto .of-martelo,html body #kt-encanto .of-palco button.of-encaixe.of-espera,.kt-imb.kt-imb-fim,html body #kt-encanto .of-relogio.of-fim{animation:none}}
+/* Encantadora: altar com o encaixe da peça e o pedestal do selo; chances por raridade e o que pode sair. */
+html body #kt-encanto.of-encanto .of-palco{background-image:url(arte/entrada/oficio-encanto.webp)}
+html body #kt-encanto.of-encanto .of-palco button.of-encaixe{box-shadow:0 0 0 2px #0b0a10,0 0 14px #a46bff88}
+html body #kt-encanto .of-palco button.of-selo .kt-icon{transform:scale(.7)}
+html body #kt-encanto .of-qtd{position:absolute;right:-4px;bottom:-6px;font:400 15px/1 var(--of-tipo);color:var(--of-papel);text-shadow:0 2px #07060a,1px 0 #07060a,-1px 0 #07060a}
+html body #kt-encanto button.of-peca-selo{position:relative}
+html body #kt-encanto .of-chances{display:flex;align-items:flex-end;gap:6px;height:64px}
+html body #kt-encanto .of-rar{position:relative;display:grid;justify-items:center;align-content:end;width:58px;height:100%}
+html body #kt-encanto .of-rar i{width:18px;height:var(--h);max-height:34px;background:var(--c);box-shadow:inset -3px 0 #0005,inset 0 2px #fff4,0 0 0 2px #090b14}
+html body #kt-encanto .of-rar b{font:400 19px/1 var(--of-tipo);color:var(--c);text-shadow:0 2px #07060a;margin-top:3px}
+html body #kt-encanto .of-rar small{font:400 14px/1 var(--of-tipo);color:var(--of-nevoa)}
+html body #kt-encanto .of-en{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;background:#13151f;border:2px solid #090b14;box-shadow:inset 0 0 0 1px var(--c),var(--of-costura);font:400 20px/1 var(--of-tipo)}
+html body #kt-encanto .of-en b{color:var(--of-papel)}
+html body #kt-encanto .of-en small{color:var(--c);font:400 16px/1 var(--of-tipo)}
+html body #kt-encanto .of-en .of-en-rot{color:var(--of-nevoa);margin-right:2px}
+html body #kt-encanto .of-pode{font:400 16px/1 var(--of-tipo);color:var(--of-nevoa);align-self:center}
+html body #kt-encanto .of-pool{display:inline-flex;align-items:center;gap:4px;padding:3px 6px;background:#13151f;box-shadow:var(--of-costura);font:400 18px/1 var(--of-tipo);color:var(--of-papel)}
+html body #kt-encanto .of-roleta{position:absolute;display:grid;place-items:center;z-index:5;background:#1a1030e6;box-shadow:0 0 0 2px #0b0a10,0 0 18px #a46bff}
+html body #kt-encanto .of-roleta.of-parou{box-shadow:0 0 0 2px var(--c),0 0 26px var(--c)}
+html body #kt-encanto .of-duelo{display:grid;justify-items:center;gap:6px}
+html body #kt-encanto .of-sinal{font-style:normal;font-size:18px;margin-left:4px}
+html body #kt-encanto .of-sinal.of-sobe{color:var(--of-menta)}html body #kt-encanto .of-sinal.of-desce{color:#ff8a72}
+html body #kt-encanto button.of-duas{min-width:170px;height:44px;font:400 22px/1 var(--of-tipo)}
+html body #kt-encanto .of-custo .of-mini{width:32px;height:32px;transform:scale(.6);margin:-8px}
+@media(max-width:560px){html body #kt-encanto .of-rar{width:52px} html body #kt-encanto .of-en{font-size:17px}}
