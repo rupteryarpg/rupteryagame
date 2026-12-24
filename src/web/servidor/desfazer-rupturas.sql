@@ -60,6 +60,7 @@ $t$],
 $t$,$t$  if op='dungeon' then
 $t$]]
      when 'world_command' then array[
+      [$t$     abs(hx*32+16-a.x)<case when kind like 'd\_%' then 2048 else 1024 end /* rupturas.sql: no vale, o andar inteiro */ and abs(hy*32+16-a.y)<860$t$,$t$     abs(hx*32+16-a.x)<1024 and abs(hy*32+16-a.y)<860$t$],
       [$t$           and (q.andar is null or rp_pixel_private.ruptura_passa(floor(a.y/2048)::int-21,q.andar) /* rupturas.sql */ and not exists(select from rp_pixel_private.olimpo_spawns s where$t$,$t$           and (q.andar is null or not exists(select from rp_pixel_private.olimpo_spawns s where$t$],
       [$t$   if floor(a.y/2048)<>floor(b.y/2048) or a.y>=43008 /* andares reservados: sem PvP */ or rp_pixel_private.olimpo_safe(a.x,a.y)$t$,$t$   if floor(a.y/2048)<>floor(b.y/2048) or rp_pixel_private.olimpo_safe(a.x,a.y)$t$]]
      when 'premiar' then array[

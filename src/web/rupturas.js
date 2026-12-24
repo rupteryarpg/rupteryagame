@@ -164,5 +164,6 @@ const RPRuptura=window.RPRuptura=(()=>{
  window.addEventListener('rp-hunt-travel',()=>{indo=null;fecha()})
  // De quanto em quanto tempo falar com o servidor: devagar na espera do acampamento; com gente junto na luta, um passo fixo. 0: o ritmo de sempre.
  const ritmo=n=>!ev||!RPDungeon.estado().corrida?.ev?0:!horda()?G.ritmoMs[0]:n?G.ritmoMs[n>4?2:1]:0
- return {G,MAPA,mapaDe,ritmo,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,ev,visto,fase:fase(),entra:entra()}),rex:()=>monsters.find(m=>m.id===G.chefe[1])}
+ const esperaHorda=()=>{const n=RPDungeon.estado().andar;return !!ev&&!vencida()&&(n===3||!passa(n))}
+ return {G,MAPA,mapaDe,ritmo,esperaHorda,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,ev,visto,fase:fase(),entra:entra()}),rex:()=>monsters.find(m=>m.id===G.chefe[1])}
 })();
