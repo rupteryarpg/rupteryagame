@@ -61,6 +61,12 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] `parecido.py tiras <pasta>` dá zero: nenhuma peça solta no meio do laço e nenhum pé que some.
 - [ ] O agente [revisor-do-padrao](../.claude/agents/revisor-do-padrao.md) olhou e respondeu `parecido`. Número dentro da faixa não basta.
 
+### O que já foi aprovado (24/12/2026)
+`python3 ferramentas/aprovado.py` mede a peça contra o que está no ar: chefe, monstro, laço, janela, texto, luta e cenário. Os números ficam em [regua-aprovado.json](regua-aprovado.json) e só mudam (`mede`) depois que o dono aprova e a peça vai ao ar. Gente e mapa passam também pela `parecido.py`, acima.
+- [ ] Chefe em planos limpos de cor: `mancha` de 4 a 8,1 e sem pontilhado no corpo. Lado a lado com o Minotauro e o Grifo em 4x.
+- [ ] Bicho com cor trocada (variante) continua deixando ver olho, boca e pata, e aparece no chão onde nasce (`regua.py leitura`).
+- [ ] Cenário: a beira do horizonte tem pedra ou capim de ponta a ponta, também nos dois fins do trecho.
+
 ### Efeito (magia, golpe, projétil, chefe)
 Quem faz é o agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md). A base de todos é a pixelfx, em `src/web/arte/pixelfx/`.
 - [ ] Existe na biblioteca? Então é o dela, com cor, tamanho e ritmo nossos ([efeitos-lista.mjs](../src/web/arte/efeitos-lista.mjs)). Não existe? Criado em `rupterya/`, no mesmo contrato.
