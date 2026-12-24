@@ -42,10 +42,12 @@ html body #rp-quests .qs-ficha footer button{min-height:40px;padding:4px 16px 8p
 html body #rp-quests .qs-ficha footer p{margin:0;font:400 19px/1.15 var(--of-tipo);color:var(--of-nevoa)}
 /* Prêmio: na ficha da quest e na janela de quando ele chega */
 html body :is(#rp-quests,#rp-premio) .qs-pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:6px;margin-top:6px}
-html body :is(#rp-quests,#rp-premio) .qs-peca{--moldura:none;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:2px 8px 4px 3px;text-align:left;border:0;background:#181724;box-shadow:inset 3px 0 var(--rc);color:var(--rc);font:400 18px/1.05 var(--of-tipo);text-shadow:0 2px #07060a}
+html body :is(#rp-quests,#rp-premio) .qs-peca{--moldura:none;--letra:var(--rc);position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:2px 8px 4px 3px;text-align:left;border:0!important;background:#181724!important;box-shadow:inset 3px 0 var(--rc)!important;font:400 18px/1.05 var(--of-tipo);text-shadow:0 2px #07060a}
+html body :is(#rp-quests,#rp-premio) button.qs-peca:hover{background:#232135!important}
 html body :is(#rp-quests,#rp-premio) .qs-peca .kt-icon{flex:none;margin:6px}
 html body :is(#rp-quests,#rp-premio) .qs-peca em{font-style:normal;color:var(--of-ouro)}
 html body :is(#rp-quests,#rp-premio) :is(.qs-pet,.qs-aviso){margin:8px 0 0;font:400 18px/1.15 var(--of-tipo);color:var(--of-menta)}
+html body #rp-quests .qs-premio+.qs-passos{margin-top:12px}
 html body #rp-premio{width:min(520px,96vw)}
 html body #rp-premio .gd-corpo{padding:10px 14px 4px}
 html body #rp-premio h3{margin:0 0 4px;font:400 26px/1 var(--of-tipo)}

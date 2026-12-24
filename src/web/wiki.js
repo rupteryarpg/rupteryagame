@@ -139,7 +139,7 @@ const RPWiki=window.RPWiki=(()=>{
    case 'elite':return linha({foto:fotoItem('aco-estelar'),nome:o.grau?'Elite '+RPFontes.GRAUS[o.grau-1]:'Elite',sub:'Qualquer mapa e dungeon',ch:o.ch});
    case 'abates':return linha({foto:fotoItem('ferro-ritual'),nome:'Qualquer monstro',sub:'Em toda caçada',ch:'1 a cada '+o.n});
    case 'fusao':{const antes=book.get(i.id.replace(/\d$/,n=>n-1));return linha({foto:fotoItem(antes.id),nome:'Fusão no Ferreiro',sub:RPJoias.C.fusao+' × '+antes.name,ch:'',fn:()=>ver({item:antes})})}
-   case 'quest':{const q=RPQuests.POR[o.id],falta=RPQuests.estado(q)==='criacao',foto=el('canvas','wk-foto');foto.width=foto.height=44;LateralGente.retrato(foto,'cartografa',0);
+   case 'quest':{const q=RPQuests.POR[o.id],falta=RPQuests.estado(q)==='criacao',foto=el('canvas','wk-foto');foto.width=foto.height=44;{let n=0;const vai=setInterval(()=>{LateralGente.retrato(foto,'cartografa',0);if(++n>20)clearInterval(vai)},200);LateralGente.retrato(foto,'cartografa',0)}
     return linha({foto,nome:falta?'Quest em criação':q.nome,sub:'Prêmio de quest',nivel:q.nivel,ch:'',fn:()=>{d.close();closeAll();RPQuests.abrir(q.id)}})}
    case 'loja':return linha({foto:retrato(o.id),nome:o.id==='w_blacksmith'?'Ferreiro':'Alquimista',sub:'Compra na cidade',preco:o.preco,fn:()=>{if(!inTown())return aviso('Volte para a cidade para comprar.');d.close();closeAll();o.id==='w_blacksmith'?open('shop',i.slot||''):Frontier.trade(o.id)}})
   }
