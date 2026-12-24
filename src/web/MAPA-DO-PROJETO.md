@@ -394,10 +394,11 @@ Pedido do dono (24/12/2026): "eu quero que cada boss seja unico a sua maneira, c
 | Premier (aura dourada; era o RGB) | 0,2% | ×5,5 | ×2,6 | ×4 | ×5 | 12 | 24% |
 
 ### Pets (24/12/2026)
-- **Tabela:** `pets.json` (22 pets: nome, raridade, efeitos `ef`, onde caem e 1 em quantos). O jogo e o servidor (`cat_config` 'pets') usam a mesma; mudou, rode `npm run catalogo` e aplique o catálogo.
+- **Tabela:** `pets.json` (22 pets que caem e 3 de quest: nome, raridade, efeitos `ef`, onde caem e 1 em quantos). O jogo e o servidor (`cat_config` 'pets') usam a mesma; mudou, rode `npm run catalogo` e aplique o catálogo.
 - **Item:** `pets-itens.js` cria `pet-<id>` no livro de itens, com os textos. Cai na mochila, vai para a coleção em Adotar, volta para a mochila para vender no Mercado. A venda de espólio não leva pet.
 - **Servidor:** `servidor/pets.sql` (volta: `desfazer-pets.sql`; só o bônus de drop nos chefes: `desfazer-pets-chefes.sql`; teste: `servidor/teste/pets.cjs`). Sorteia a queda (hunt, sala de chefe, Eco e Baú do Premier; Elite multiplica), guarda `c.pets = {tem, ativo}` e conta ouro, XP, drop, dano, crítico, mana e dano verdadeiro.
 - **No jogo:** `pets.js` cuida do companheiro na tela, da janela (`#rp-pets`) e dos efeitos de vida e movimento: cura, escudo, esquiva, redução, latido e ressuscitar. Só contra monstros. Nível 20. A distância do herói está em `LONGE` (parado 72 px, andando 60; quem voa, 74 e 59; Fênix, 70 e 48); `lugar` não deixa o pet entrar em parede nem sair do mapa: encostado, ele troca de lado ou desce uma linha.
+- **Pets de quest (nível 10):** lebre (+0,3 de vida por segundo), mariposa (+0,5 de mana por segundo) e camaleão (+1% de dano físico ou mágico, conforme o herói; laranja ou violeta, folhas `_m`). Em `pets.json` têm `missao` e `nivel` próprio; não caem, não se vendem e só vêm de `pet_missao_dar(c)`, no servidor: `servidor/pets-missao.sql` (volta: `desfazer-pets-missao.sql`), que põe um dos três, sorteado, na mochila do herói. Quem chama trava e grava a conta.
 - **Arte:** `arte/pets/` (README no topo de `exporta.py`): `python3 -I arte/pets/exporta.py` gera `sprites-pets.js`. Todos de perfil, com um olho só; só a gosma tem dois (pedido do dono).
 
 ### Cidade, casa e moradores

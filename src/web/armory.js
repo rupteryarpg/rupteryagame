@@ -156,7 +156,7 @@ function upgrade(s,key,gold){
 const problems={mudou:'A mochila mudou. Confira os itens.',trancado:'Item trancado. Abra o cadeado para vender, jogar fora ou anunciar.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte para a cidade.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
  premium:'Requer Premium ativo.',tire_o_escudo:'Remova o escudo antes de usar as duas mãos.',duas_maos:'A arma ocupa as duas mãos.',nao_equipavel:'Não equipável.',nada_serve:'Nenhum item compatível para os espaços livres.',
  forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
-Object.assign(problems,{pet_nivel:'Pets a partir do nível '+RPPetsDados.C.nivel+'.',pet_repetido:'Você já tem este pet.',sem_pet:'Este pet não está com você.'});
+Object.assign(problems,{pet_nivel:'Seu herói ainda não tem nível para este pet.',pet_missao:'Pet de quest não pode ser vendido.',pet_repetido:'Você já tem este pet.',sem_pet:'Este pet não está com você.'});
 const problem=code=>problems[code]||'Não foi possível concluir.';
 Object.assign(problems,{tem_joias:'Remova as jóias no Ferreiro antes de vender ou jogar fora.',sem_joia:'Essa jóia não está na mochila.',sem_encaixe:'Esta peça não tem encaixe livre.',
  joia_errada:'Essa jóia não encaixa neste tipo de peça.',sem_encaixes:'Esta peça não tem encaixes.',joia_invalida:'Jóia inválida.',
@@ -1083,7 +1083,7 @@ function drawDetail(s){
  const acts=el('div','rw-acts');
  const mainAction=b=>{b.id='kt-primary';get('quick').hidden=true;get('quick').before(b)};
  if(RPJoias.tem(i))acts.append(button('Jóias',()=>RPJoias.abrir(i,picked.slot?{slot:picked.slot}:{},joiaCtx)));
- if(!picked.slot&&i.pet&&window.RPPets){const a=button(RPPets.tem(i.pet)?'Você já tem':'Adotar',()=>{picked=null;RPPets.adota(n,i.id)});a.disabled=RPPets.tem(i.pet)||p.level<RPPetsDados.C.nivel;a.title=p.level<RPPetsDados.C.nivel?'A partir do nível '+RPPetsDados.C.nivel:'Vai para a sua coleção de pets';acts.append(a)}
+ if(!picked.slot&&i.pet&&window.RPPets){const a=button(RPPets.tem(i.pet)?'Você já tem':'Adotar',()=>{picked=null;RPPets.adota(n,i.id)});a.disabled=RPPets.tem(i.pet)||p.level<i.level;a.title=p.level<i.level?'A partir do nível '+i.level:'Vai para a sua coleção de pets';acts.append(a)}
  if(!picked.slot&&RPJoias.podeFundir(i)){const f=button('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx));f.disabled=!inTown()||pending;f.title=inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para a cidade';acts.append(f)}
  if(picked.slot){
   const k=picked.slot;mainAction(button('Retirar',()=>{picked=null;act('remove',k)}));
@@ -1187,7 +1187,7 @@ function drawList(reset=false){
      else if(i.group==='Consumíveis'&&!isOnline())add('Usar',()=>act('use',n));
      if(i.forge&&inTown())add('Forjar',()=>RPOficios.abrir('forja',{posicao:n}));
      if(RPJoias.tem(i))add('Jóias',()=>RPJoias.abrir(i,{},joiaCtx));
-     if(i.pet&&window.RPPets)add(RPPets.tem(i.pet)?'Você já tem':'Adotar',()=>RPPets.adota(n,i.id),RPPets.tem(i.pet)||p.level<RPPetsDados.C.nivel,p.level<RPPetsDados.C.nivel?'A partir do nível '+RPPetsDados.C.nivel:'');
+     if(i.pet&&window.RPPets)add(RPPets.tem(i.pet)?'Você já tem':'Adotar',()=>RPPets.adota(n,i.id),RPPets.tem(i.pet)||p.level<i.level,p.level<i.level?'A partir do nível '+i.level:'');
      if(RPJoias.podeFundir(i))add('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx),!inTown(),inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para a cidade');
      if(isOnline()&&i.sellGold>0&&inTown())add('Vender +'+i.sellGold,()=>act('sell',n));
    }else{
