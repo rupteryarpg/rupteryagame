@@ -13,5 +13,8 @@ html body .rp-linguas button:focus-visible{outline:2px solid #ffe08a;outline-off
 /* Letras de pixel das línguas que a Jersey 10 e a Jacquard não têm (arte/letras). O arquivo só baixa quando a tela usa a letra. */
 @font-face{font-family:Jersey;src:url(data:font/woff2;base64,CIRILICO_DATA) format('woff2');unicode-range:U+0400-045F;font-display:swap}
 @font-face{font-family:Jacquard;src:url(data:font/woff2;base64,CIRILICO_DATA) format('woff2');unicode-range:U+0400-045F;font-display:swap;size-adjust:92%}
-@font-face{font-family:Jersey;src:url(data:font/woff2;base64,CHINES_DATA) format('woff2');unicode-range:U+2E80-9FFF,U+FF00-FFEF;font-display:swap;size-adjust:114.3%}
+@font-face{font-family:Jersey;src:url(data:font/woff2;base64,CHINES_DATA) format('woff2');unicode-range:U+2E80-9FFF,U+FF00-FFEF;font-display:swap}
 @font-face{font-family:Jacquard;src:url(data:font/woff2;base64,CHINES_DATA) format('woff2');unicode-range:U+2E80-9FFF,U+FF00-FFEF;font-display:swap}
+/* Onde a língua é mais comprida que o português. */
+html[data-idioma=ru] body #kt-encanto .of-rar .al-nome{font-size:13px;letter-spacing:-.3px}
+@media(max-width:600px){html[data-idioma=ru] body #kt-encanto .of-rar .al-nome{font-size:11px}}

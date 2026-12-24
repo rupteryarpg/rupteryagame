@@ -38,20 +38,21 @@ const poeNum=(t,ns)=>{let k=0;return t.replace(/#(\d)?/g,(a,n)=>(n?ns[n-1]:ns[k+
 function acha(s,fundo=0){
  const lim=s.trim();if(!lim)return s;if(!LETRA.test(lim.replace(MARCA,'')))return s;
  const pre=s.slice(0,s.indexOf(lim)),pos=s.slice(pre.length+lim.length),volta=x=>x==null?null:pre+x+pos;
- if(nomes.has(lim))return s;
  const ns=lim.match(MARCA)||[],k=ns.length?lim.replace(MARCA,'#'):lim;
  let t=dic.exato.get(k);if(t!=null)return volta(poeNum(t,ns));
+ // Nome de jogador fica como é (só perde para uma palavra exata da tela: há quem se chame Forja).
+ if(nomes.has(lim))return s;
  t=dic.solto.get(k.toLowerCase());if(t!=null){const l=k.replace(/[^\p{L}]/gu,'');if(l.length>1&&l===l.toUpperCase())t=t.toUpperCase();else if(/^\p{Ll}/u.test(l))t=t.charAt(0).toLowerCase()+t.slice(1);else t=t.charAt(0).toUpperCase()+t.slice(1);return volta(poeNum(t,ns))}
  if(fundo>5)return null;
  const parte=(sep,junta=sep)=>{const p=lim.split(sep);let sabe=0;const o=p.map(x=>{const r=acha(x,fundo+1);if(r!=null&&LETRA.test(x))sabe++;return r??x});return sabe?volta(o.join(junta)):null};
- for(const sep of ['\n',' · '])if(lim.includes(sep)){const r=parte(sep);if(r!=null)return r}
+ for(const sep of ['\n',' · ',' — '])if(lim.includes(sep)){const r=parte(sep);if(r!=null)return r}
  for(const m of dic.moldes){
   if(m.ancora&&!lim.includes(m.ancora))continue;if(!m.peso)continue;if(!m.re)compila(m);const c=m.re.exec(lim);if(!c)continue;
   const v={},hs=[];let serve=true;m.ordem.forEach((o,i)=>{if(o==='#')hs.push(c[i+1]);else{const r=acha(c[i+1],fundo+1);if(r==null&&m.peso<6&&LETRA.test(c[i+1].replace(MARCA,'')))serve=false;v[o]=r??c[i+1]}});
   if(serve)return volta(poeNum(m.t,hs).replace(/\{\d+\}/g,a=>v[a]??a))
  }
  // Enfeite em volta (★, ▲, parênteses, dois-pontos) e pedaços soltos.
- const e=/^([^\p{L}\uE000-\uEFFF{]*)([\s\S]*?)([^\p{L}\uE000-\uEFFF}]*)$/u.exec(lim);
+ const e=/^([^\p{L}{]*)([\s\S]*?)([^\p{L}}]*)$/u.exec(lim);
  if(e&&(e[1]||e[3])&&e[2]&&e[2]!==lim){const r=acha(e[2],fundo+1);if(r!=null)return volta(e[1]+r+e[3])}
  for(const sep of [': ',' + ',' → ',' × ',' (',') ',', ',' / ','. ','! ',' e '])if(lim.includes(sep)){const r=parte(sep,sep===' e '?({en:' and ',es:' y ',ru:' и ',zh:'和'})[lingua]:sep);if(r!=null)return r}
  return null
@@ -97,8 +98,9 @@ function remenda(){
  const d=Object.getOwnPropertyDescriptor(Node.prototype,'textContent'),original=n=>{const m=feito.get(n);return m&&m.t===n.data?m.o:n.data};
  const le=n=>{if(n.nodeType===3)return original(n);const f=n.firstChild;if(!f)return d.get.call(n);if(f===n.lastChild&&f.nodeType===3)return original(f);
   let s='';const w=document.createTreeWalker(n,4);for(let t=w.nextNode();t;t=w.nextNode())s+=original(t);return s};
- Object.defineProperty(Node.prototype,'textContent',{configurable:true,enumerable:true,get(){return lingua==='pt'||this.nodeType===8||this.nodeType===9?d.get.call(this):le(this)},
-  set(v){if(lingua!=='pt'&&this.nodeType===1){const f=this.firstChild;if(f&&f===this.lastChild&&f.nodeType===3&&original(f)===String(v??''))return}d.set.call(this,v)}});
+ // O jogo já põe o dele em Element (não reescreve texto igual): embrulha os dois.
+ for(const A of [Node.prototype,Element.prototype]){const e=Object.getOwnPropertyDescriptor(A,'textContent');if(e?.get)Object.defineProperty(A,'textContent',{configurable:true,enumerable:true,get(){return lingua==='pt'||this.nodeType===8||this.nodeType===9?e.get.call(this):le(this)},
+  set(v){if(lingua!=='pt'&&this.nodeType===1){const f=this.firstChild;if(f&&f===this.lastChild&&f.nodeType===3&&original(f)===String(v??''))return}e.set.call(this,v)}})}
  // O que é desenhado no canvas. ctx.cru=true desenha como veio (nome de jogador).
  for(const C of [window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D])if(C)for(const k of ['fillText','strokeText','measureText']){const f=C.prototype[k];C.prototype[k]=function(s,...r){return f.call(this,lingua==='pt'||this.cru?s:T(s),...r)}}
  for(const k of ['confirm','alert','prompt']){const f=window[k]?.bind(window);if(f)window[k]=(m,...r)=>f(T(m),...r)}
