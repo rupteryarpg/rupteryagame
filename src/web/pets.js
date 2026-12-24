@@ -6,7 +6,7 @@
 // Fora do mundo online, só na prévia e no computador, a coleção inteira fica livre para experimentar.
 // @include sprites-pets.js
 const RPPets=window.RPPets=(()=>{
- const LISTA=RPPetsDados.LISTA,NIVEL=RPPetsDados.C.nivel,COR=['#c9cfdb','#8fe07a','#6cb8ff','#c792ff','#ffc04d'],NOME=['Comum','Incomum','Raro','Épico','Lendário'];
+ const LISTA=RPPetsDados.LISTA,NIVEL=RPPetsDados.nivel,COR=['#c9cfdb','#8fe07a','#6cb8ff','#c792ff','#ffc04d'],NOME=['Comum','Incomum','Raro','Épico','Lendário'];
  const {sin,cos,abs,max,min,round,floor,hypot,sign}=Math,IM={};
  function folha(id,an){const k=id+an;let i=IM[k];if(!i){i=IM[k]=new Image();i.src=petsKit[id].anims[an].src}return i.complete&&i.width?i:null}
  const online=()=>!!window.RPWorld?.live?.(),livre=()=>!online()&&!window.RPBanco?.producao;
@@ -15,7 +15,7 @@ const RPPets=window.RPPets=(()=>{
  const colecao=()=>livre()?Object.keys(LISTA):(Array.isArray(p?.pets?.tem)?p.pets.tem:[]).filter(id=>Object.hasOwn(LISTA,id)),tem=id=>!livre()&&colecao().includes(id);
  function escolhido(){
   if(!p)return null;
-  if(!livre()){const id=p.pets?.ativo;return p.level>=NIVEL&&tem(id)?id:null}
+  if(!livre()){const id=p.pets?.ativo;return tem(id)&&p.level>=NIVEL(id)?id:null}
   try{const v=localStorage.getItem(guarda());return v===null?'fenix':Object.hasOwn(LISTA,v)?v:null}catch{return 'fenix'}
  }
  const ef=()=>{const id=escolhido();return id?LISTA[id].ef:null};
@@ -23,6 +23,8 @@ const RPPets=window.RPPets=(()=>{
  function aplicar(s,base){
   const e=ef();if(!e||!s.star)return;
   if(e.crit)s.crit=min(100,s.crit+e.crit);if(e.dano)s.star.power*=1+e.dano/100;if(e.mana)s.star.mana=(s.star.mana||0)+e.mana;if(e.verdadeiro)s.verdadeiroPet=e.verdadeiro;
+  // Vida por segundo entra na conta dos encantamentos. O dano que se adapta segue o golpe do herói, que é do papel dele (combate.js).
+  if(e.vida)s.vidaseg=(s.vidaseg||0)+e.vida;if(e.adapta){const k=window.RPCombate.fisico(s.kind)?'fisico':'magico';s[k]=(s[k]||0)+e.adapta}
   if(e.move){s.move=min(30,s.move+e.move);s.speed=base.speed*(1+s.move/100)}
  }
  function novo(id,o){for(const an in petsKit[id].anims)folha(id,an);return {id,o,x:o.x+(o.flip?24:-24),y:o.y,alt:34,vx:0,vy:0,f:0,t:0,flip:!!o.flip,anim:null,quieto:0,lado:o.flip?1:-1}}
@@ -33,7 +35,7 @@ const RPPets=window.RPPets=(()=>{
  // ── Movimento: segue com mola e atraso, nunca preso ao herói ──
  const lento=(a,b,k,dt)=>a+(b-a)*(1-Math.exp(-k*dt));
  // Ritmo da asa: o morcego bate depressa, os grandes devagar; a chama só tremula, sempre igual.
- const RITMO={morcego:1.4,corvo:1.05,coruja:.88,olho:.9,grifo:.86,pegaso:.82,dragao:.8,fogo:.75},SEMPRE=new Set(['fogo','olho']);
+ const RITMO={morcego:1.4,corvo:1.05,coruja:.88,olho:.9,grifo:.86,pegaso:.82,dragao:.8,fogo:.75,mariposa:.95},SEMPRE=new Set(['fogo','olho']);
  function toca(q,anim,fps){q.anim=anim;q.t0=worldTime;q.fps=fps}
  // Distância do herói, em pixels: [parado, andando]. Um quadrado (32) a mais que no começo, para o herói não cobrir o pet (pedido do dono, 24/12/2026).
  const LONGE=id=>id==='fenix'?[70,48]:petsKit[id].voa?[74,59]:[72,60];
@@ -68,12 +70,14 @@ const RPPets=window.RPPets=(()=>{
    if(q.anim&&worldTime-q.t0>(petsKit[q.id].anims[q.anim]?.n||0)/q.fps)q.anim=null
   }
  }
+ // Quem troca de cor com o dono tem as mesmas folhas com _m, para herói que bate com magia.
+ const daMagia=classe=>!window.RPCombate.fisico(window.RPCombate.papel(classe).elemento||'physical'),cor=(K,an,classe)=>K.anims[an+'_m']&&daMagia(classe)?an+'_m':an;
  function pinta(c,q){
   const K=petsKit[q.id],o=q.o,z=K.scale;let an,f,alt=0;
   if(K.voa){an=(worldTime+(q.fase||0))%3.7<.13?'voo_pisca':'voo';f=floor(q.f*2)%16;alt=q.alt}
   else if(q.anim){an=q.anim;f=min(K.anims[an].n-1,floor((worldTime-q.t0)*q.fps))}
   else{an=q.v>62?'corre':q.v>=12?'trote':q.quieto>4&&K.anims.senta?'senta':'parado';f=floor(q.f)%K.anims[an].n}
-  const im=folha(q.id,an);if(!im)return;const a=K.anims[an];
+  an=cor(K,an,q.v0?q.v0.class_id:p.id);const im=folha(q.id,an);if(!im)return;const a=K.anims[an];
   // Anda preso ao pixel do herói, como a câmera: os dois viram o pixel juntos e o pet não treme.
   const x=round(o.x)+round(q.x-o.x),y=round(o.y)+round(q.y-o.y)-1;
   ellipse(c,x,y+1,K.voa?8:12,K.voa?3:4,K.voa?'#242b2240':'#242b2260');
@@ -156,19 +160,19 @@ const RPPets=window.RPPets=(()=>{
  function abre(){
   let d=janela;if(!d){d=janela=document.createElement('dialog');d.id='rp-pets';d.className='gd-win';d.setAttribute('aria-label','Pets');document.body.append(d);d.addEventListener('keydown',e=>e.stopPropagation())}
   const rolagem=d.querySelector('.gd-corpo')?.scrollTop||0,topo=E('header'),x=B('×',()=>d.close());x.dataset.fechar='';x.setAttribute('aria-label','Fechar');
-  const meus=colecao(),on=escolhido(),total=Object.keys(LISTA).length;topo.append(E('b','Pets · '+(livre()?total:meus.length+' de '+total)),x);
+  const meus=colecao(),on=escolhido(),total=Object.keys(LISTA).filter(id=>!LISTA[id].missao||meus.includes(id)).length;topo.append(E('b','Pets · '+(livre()?total:meus.length+' de '+total)),x);
   const corpo=E('div',null,'gd-corpo'),s=E('section');corpo.append(s);
-  if(p.level<NIVEL&&!livre())s.append(E('p','Você pode chamar um pet a partir do nível '+NIVEL+'. Até lá, os que caírem ficam na mochila.'));
+  if(p.level<RPPetsDados.C.nivel&&!livre())s.append(E('p','O primeiro pet é prêmio de quest e vem com você a partir do nível '+Math.min(...Object.keys(LISTA).map(NIVEL))+'. Os que caem de monstros e chefes, a partir do nível '+RPPetsDados.C.nivel+'. Até lá, eles ficam na mochila.'));
   else if(livre())s.append(E('p','Aqui fora do mundo online, todos estão livres para experimentar.'));
   else if(!meus.length)s.append(E('p','Os pets caem de monstros, de chefes e do Baú do Premier. Quando um cair, toque nele na mochila e em Adotar.'));
   const ordem=Object.keys(LISTA).sort((a,b)=>meus.includes(b)-meus.includes(a)||LISTA[a].rank-LISTA[b].rank);
   for(const id of ordem){
    const L=LISTA[id],tenho=meus.includes(id),l=E('div',null,'gd-linha rp-pet-linha'+(tenho?'':' rp-pet-falta')),t=E('span'),n=E('b',L.nome);n.style.color=COR[L.rank];
    t.append(n,E('em',NOME[L.rank]+' · '+L.passiva));for(const [,v,x] of RPPetsDados.linhas(id)){const k=E('small');k.append(E('b',v),' '+x);t.append(k)}
-   t.append(E('small',(tenho&&!livre()?'Também cai em: ':'Cai em: ')+RPPetsDados.quedas(id).join(' ou '),'rp-pet-onde'));
+   t.append(E('small',L.missao?RPPetsDados.origem(id):(tenho&&!livre()?'Também cai em: ':'Cai em: ')+RPPetsDados.quedas(id).join(' ou '),'rp-pet-onde'));
    const atos=E('div',null,'rp-pet-atos');
-   if(tenho){const b=B(on===id?'Com você':'Chamar',()=>escolhe(id),on===id?'':'gd-ok');b.disabled=on===id||pedindo||p.level<NIVEL&&!livre();atos.append(b);
-    if(!livre()){const g=B('Pôr na mochila',()=>pede('pet_guardar',{pet:id},L.nome+' voltou para a mochila.'));g.title='Na mochila, ele pode ser vendido no Mercado';g.disabled=pedindo;atos.append(g)}
+   if(tenho){const b=B(on===id?'Com você':'Chamar',()=>escolhe(id),on===id?'':'gd-ok');b.disabled=on===id||pedindo||p.level<NIVEL(id)&&!livre();atos.append(b);
+    if(!livre()&&!L.missao){const g=B('Pôr na mochila',()=>pede('pet_guardar',{pet:id},L.nome+' voltou para a mochila.'));g.title='Na mochila, ele pode ser vendido no Mercado';g.disabled=pedindo;atos.append(g)}
     const falta=on===id&&L.ef.ressuscita&&renasceEm();if(falta>0)atos.append(E('small','Renasce de novo em '+Math.ceil(falta/60)+' min'))}
    l.append(retrato(id),t,atos);s.append(l)
   }
@@ -179,7 +183,7 @@ const RPPets=window.RPPets=(()=>{
  const vivos=new Set();
  function retrato(id,lado=56){const c=document.createElement('canvas');c.width=c.height=lado;c.className='rp-pet-foto';c.dataset.pet=id;vivos.add(c);desenhaRetrato(c,0);return c}
  function desenhaRetrato(c,t){
-  const id=c.dataset.pet,K=petsKit[id],an=K.voa?'voo':'parado',a=K.anims[an],im=folha(id,an);if(!im)return;
+  const id=c.dataset.pet,K=petsKit[id],an=cor(K,K.voa?'voo':'parado',p?.id),a=K.anims[an],im=folha(id,an);if(!im)return;
   const f=floor(t*(K.voa?17*(RITMO[id]||1):7))%a.n;if(c.f===f)return;c.f=f;const g=c.getContext('2d'),L=c.width;g.clearRect(0,0,L,L);
   // Cabe inteiro: no meio. Não cabe (ícone da mochila): fica o lado da cabeça.
   g.drawImage(im,f*a.w,0,a.w,a.h,a.w>L?L-a.w:floor((L-a.w)/2),a.h>L?0:floor((L-a.h)/2),a.w,a.h)

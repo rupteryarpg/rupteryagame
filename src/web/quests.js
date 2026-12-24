@@ -124,8 +124,8 @@ const RPQuests=window.RPQuests=(()=>{
  function ficha(q){
   const e=estado(q),s=passo(q),na=Frontier.town(p),f=el('section','qs-ficha'),R=el('div','qs-rola'),raso=rascunho(q);R.append(el('h3','',raso?'Quest em criação':q.nome));const sub=el('p','qs-sub');sub.append(el('span','','Nível '+q.nivel),el('span','',regiao(q.regiao)));if(q.party&&!raso)sub.append(el('span','','Em party'));R.append(sub);if(!raso)R.append(el('p','qs-texto',q.resumo))
   const ol=el('ul','qs-passos');if(!raso)for(const l of tarefas(q)){const li=el('li',l.ok?'feito':l.agora?'agora':''),oque=el('b','',l.oque);if(l.onde)oque.append(el('small','',l.onde));li.append(icone(l.ok?'feito':l.ic),el('span','',l.verbo),oque);if(l.n)li.append(el('em','',l.n));ol.append(li)}R.append(ol)
-  const lista=raso?[]:RPPremios.de(q.id,p?.id),pet=!raso&&RPPremios.pets(q.id).length,r=el('div','qs-premio'),rt=el('p','');rt.append(icone('premio'),el('span','','Recompensa'));if(!lista.length)rt.append(el('b','',raso?'Em breve':'A definir'));r.append(rt)
-  if(lista.length)r.append(pecas(lista));if(pet)r.append(el('p','qs-pet','E um pet básico, por sorteio.'));R.append(r);f.append(R);R.tabIndex=-1;const mais=()=>R.toggleAttribute('data-mais',R.scrollHeight-R.clientHeight-R.scrollTop>6);R.onscroll=mais;requestAnimationFrame(mais)
+  const lista=raso?[]:RPPremios.de(q.id,p?.id),pet=raso?[]:RPPremios.pets(q.id),r=el('div','qs-premio'),rt=el('p','');rt.append(icone('premio'),el('span','','Recompensa'));if(!lista.length)rt.append(el('b','',raso?'Em breve':'A definir'));r.append(rt)
+  if(lista.length)r.append(pecas(lista));if(pet.length){const s=el('div','qs-sorteio');for(const id of pet)s.append(RPPets.retrato(id,44));s.append(el('p','qs-pet','E um pet básico, por sorteio.'));r.append(s)}R.append(r);f.append(R);R.tabIndex=-1;const mais=()=>R.toggleAttribute('data-mais',R.scrollHeight-R.clientHeight-R.scrollTop>6);R.onscroll=mais;requestAnimationFrame(mais)
   const pe=el('footer',''),bt=(t,fn,c='')=>{const b=el('button',c,t);b.type='button';b.onclick=()=>fn(q);pe.append(b);return b}
   if(e==='nova')na?bt('Aceitar quest',aceitar,'gd-ok'):pe.append(el('p','','Fale com a Cartógrafa, na praça da cidade.'))
   else if(e==='nivel')pe.append(el('p','','Você é nível '+p.level+'. Volte no nível '+q.nivel+'.'))
@@ -154,7 +154,7 @@ const RPQuests=window.RPQuests=(()=>{
   corpo.append(el('h3','',q.nome));const itens=[...(g.itens||[]),...(g.depot||[])];if(itens.length)corpo.append(pecas(junta(itens)))
   if(g.depot?.length)corpo.append(el('p','qs-aviso',g.itens.length?'A mochila encheu: o resto foi para o depot.':'A mochila está cheia: tudo foi para o depot.'))
   const L=g.pet&&RPPetsDados.LISTA[g.pet];if(L){const s=el('section','qs-meupet'),t=el('div',''),l=el('ul','');t.append(el('b','',L.nome));for(const [,v,o] of RPPetsDados.linhas(g.pet)){const m=el('small','');m.append(el('strong','',v),' ',el('span','',o));t.append(m)}
-   for(const o of ['O pet anda com você e ajuda sozinho. Ele não luta, não apanha e não atrapalha.','Só um fica com você por vez. Para trocar, abra Pets no inventário.','Outros pets caem de monstros, de chefes e do Baú do Premier.'])l.append(el('li','',o))
+   for(const o of ['O pet anda com você e ajuda sozinho. Ele não luta, não apanha e não atrapalha.','Só um fica com você por vez. Para trocar, abra Pets no inventário.',`Outros pets caem de monstros, de chefes e do Baú do Premier, a partir do nível ${RPPetsDados.C.nivel}.`])l.append(el('li','',o))
    s.append(RPPets.retrato(g.pet,64),t);corpo.append(el('h4','','Você ganhou um pet'),s,l);bt('Ver meus pets',()=>{sai();RPPets.abre()})}
   bt('Continuar',sai,'gd-ok');premio.replaceChildren(topo,corpo,pe);if(!premio.open)premio.showModal();for(const {id,n} of junta(itens))log('Prêmio: '+Armory.book.get(id)?.name+(n>1?' × '+n:''),'good')
  }

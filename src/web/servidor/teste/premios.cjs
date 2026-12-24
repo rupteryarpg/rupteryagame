@@ -36,11 +36,13 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   await noFim(v,'q020');await casa(v);r=await v.q('falar','q020');assert(r.ok);assert.equal(r.premio.erro,'sem_lugar');assert.equal(r.quests.q020.f,true);assert.deepEqual(r.receber,['q020']);assert.equal((await sql(`select jsonb_array_length(itens) n from ${P}deposito where user_id=$1`,[v.id]))[0].n,cabe-2);assert.equal((await eu(v)).bag.length,60)
   assert.equal((await v.q('premio','q020')).erro,'sem_lugar');await muda(v,{bag:[]});r=await v.q('premio','q020');assert(r.ok);assert.deepEqual(r.premio.itens,dele('q020','mage'));caso('sem lugar nenhum: nada se perde nem sai pela metade, e o prêmio espera')}
 
- {// pet: sorteio entre os da lista que o herói ainda não tem
-  const lista=['gosma','morcego','fogo'],vistos=new Set();await sql(`update ${P}cat_config set valor=jsonb_set(valor,'{quests,q010,pets}',$1::jsonb) where chave='premios'`,[JSON.stringify(lista)])
-  for(let k=0;k<24;k++){const u=await novo(ATIVOS[k%8]);await noFim(u,'q010');await casa(u);const r=await u.q('falar','q010');assert(lista.includes(r.premio.pet));vistos.add(r.premio.pet);const c=await eu(u);assert.deepEqual(c.pets,{tem:[r.premio.pet],ativo:r.premio.pet})}assert.equal(vistos.size,3)
-  const u=await novo('glad',{level:60,bag:[],pets:{tem:['gosma','fogo'],ativo:'fogo'}});await noFim(u,'q010');await casa(u);assert.equal((await u.q('falar','q010')).premio.pet,'morcego');assert.deepEqual((await eu(u)).pets,{tem:['gosma','fogo','morcego'],ativo:'fogo'})
-  const v=await novo('glad',{level:60,bag:[],pets:{tem:lista,ativo:null}});await noFim(v,'q010');await casa(v);const r=await v.q('falar','q010');assert(r.ok&&!r.premio.pet&&r.premio.itens.length===1);await b.db.exec(arq('premios.sql'));caso('o pet sai por sorteio, nunca repetido, e o que já estava chamado continua')}
+ {// pet: sorteio entre os três da missão que o herói ainda não tem, já com ele e valendo no nível 10
+  const lista=G.quests.q010.pets,vistos=new Set(),EF={lebre:'vidaseg',mariposa:'regen'};assert.deepEqual(lista,Object.entries(require('../../pets.json').pets).filter(([,x])=>x.missao==='q010').map(([k])=>k))
+  const ficha=async u=>(await sql(`select ficha from ${P}combate where user_id=$1`,[u.id]))[0].ficha
+  for(let k=0;k<24;k++){const u=await novo(ATIVOS[k%8],{level:10,bag:[],equipment:{}});await noFim(u,'q010');await casa(u);const a=await ficha(u),r=await u.q('falar','q010'),id=r.premio.pet;assert(lista.includes(id));vistos.add(id);const c=await eu(u);assert.deepEqual(c.pets,{tem:[id],ativo:id})
+   const campo=EF[id]||(['mage','pyro','clerig'].includes(u.h)?'magico':'fisico'),f=await ficha(u);assert((+f[campo]||0)>(+a[campo]||0),u.h+' '+id+' '+campo+' '+a[campo]+' '+f[campo])}assert.equal(vistos.size,3)
+  const u=await novo('glad',{level:60,bag:[],pets:{tem:['gosma','lebre','camaleao'],ativo:'gosma'}});await noFim(u,'q010');await casa(u);assert.equal((await u.q('falar','q010')).premio.pet,'mariposa');assert.deepEqual((await eu(u)).pets,{tem:['gosma','lebre','camaleao','mariposa'],ativo:'gosma'})
+  const v=await novo('glad',{level:60,bag:[],pets:{tem:lista,ativo:null}});await noFim(v,'q010');await casa(v);const r=await v.q('falar','q010');assert(r.ok&&!r.premio.pet&&r.premio.itens.length===1);caso('o pet sai por sorteio, nunca repetido, vale no nível 10, e o que já estava chamado continua')}
 
  {// as peças de quest não caem, não vendem na loja e não saem no baú; o exemplar sorteia os afixos dele
   assert.equal((await sql(`select count(*)::int n from ${P}cat_itens where fonte='quest' and loja is not null`))[0].n,0);assert.equal((await sql(`select count(*)::int n from ${P}cat_espolio where item in (select id from ${P}cat_itens where fonte='quest')`))[0].n,0)

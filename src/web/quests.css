@@ -50,6 +50,9 @@ html body #rp-premio{width:min(520px,96vw)}
 html body #rp-premio .gd-corpo{padding:10px 14px 4px}
 html body #rp-premio h3{margin:0 0 4px;font:400 26px/1 var(--of-tipo)}
 html body #rp-premio h4{margin:14px 0 6px;font:400 22px/1 var(--of-tipo);color:var(--of-ouro)}
+html body #rp-quests .qs-sorteio{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+html body #rp-quests .qs-sorteio canvas{width:44px;height:44px;background:#181724;image-rendering:pixelated}
+html body #rp-quests .qs-sorteio .qs-pet{flex:1 1 180px;margin:0 0 0 6px}
 html body #rp-premio .qs-meupet{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 10px;background:#181724}
 html body #rp-premio .qs-meupet>div{display:grid;gap:3px}
 html body #rp-premio .qs-meupet b{font:400 22px/1 var(--of-tipo);color:var(--of-papel)}

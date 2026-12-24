@@ -6,7 +6,7 @@
  "quests":{
   "q001":{"nivel":1,"leva":[["ferro-ritual",5]]},
   "q005":{"nivel":5,"leva":[["ferro-ritual",5],["selo-comum",2]]},
-  "q010":{"nivel":10,"original":10,"raridade":2,"pets":[],"itens":{
+  "q010":{"nivel":10,"original":10,"raridade":2,"pets":["lebre","mariposa","camaleao"],"itens":{
    "lamina-do-rei-gosma":{"nome":"Lâmina do Rei Gosma","slot":"weapon","tipo":"Espada","maos":1,"classes":["glad","cent","sam","pal"],"stats":{"atk":20,"bonus":{"poison":6},"kind":"slash"}},
    "machado-do-rei-gosma":{"nome":"Machado do Rei Gosma","slot":"weapon","tipo":"Machado","maos":1,"classes":["viking","hammer"],"stats":{"atk":20,"bonus":{"poison":6},"kind":"slash"}},
    "gemeo-do-rei-gosma":{"nome":"Machado Gêmeo do Rei Gosma","slot":"weapon","tipo":"Machado Duplo","maos":2,"classes":["dwarf"],"stats":{"atk":27,"bonus":{"poison":8},"kind":"slash"}},
