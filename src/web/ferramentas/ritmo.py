@@ -65,14 +65,14 @@ def moradores(sprites,lateral):
         m=(re.search(r"\{id:'%s'[^{}]*\}"%n,t) or [quest(lateral)])[0];pega=lambda k:(lambda q:float(q[1]) if q else None)(re.search(r'\b%s:([\d.]+)'%k,m))
         for k,a in g.items():
             im=Image.open(io.BytesIO(base64.b64decode(a['src'].split(',')[1]))).convert('RGBA');C=[palco(im.crop((i*a['w'],0,(i+1)*a['w'],a['h'])),-a['dx'],-a['dy']) for i in a['q']]
-            if k!='anda':R[n+' parado']=parado(C,P,n=='feirante')      # o braço dela passa na frente do tronco: mede a cabeça
+            if k!='anda':R[n+(' parado' if k=='parado' else ' fazendo')]=parado(C,P,n=='feirante')      # o braço dela passa na frente do tronco: mede a cabeça
             else:
                 ci=pega('ciclo') or CI;v=pega('v') or ci*(pega('ritmo') or A)/8;R[n+' andando']=andando(C,v/ci*8)
     return R
 def julga(F,R,BICHO=('tri','gato','sapo','golem')):
     ruim={}
     for n,m in R.items():
-        q,modo=n.split();f=F[modo];av=[]
+        q,modo=n.split();f=F['parado' if modo=='fazendo' else modo];av=[]
         for k,v in m.items():
             if q in BICHO and k in('abre','desce','ferve') or q in('varredor','lagarto','cogumelo') and k=='abre':continue      # quatro patas, corpo de pedra; vassoura, rabo e galho no chão: o tamanho não se compara, o ritmo sim
             a,b=f[k]

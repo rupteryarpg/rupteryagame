@@ -17,7 +17,7 @@
   ["funcao", "Dá para saber o que a pessoa faz só de olhar. O que leva na mão e nas costas se reconhece no tamanho do jogo: nada parece braço, dedo ou pata.", "captura do jogo"],
   ["original", "Não lembra personagem famoso de outra obra: cabelo, faixa, olho e roupa olhados juntos.", "o retrato em 4x e o nome de quem ele lembraria"],
   ["olho", "No olho, só a piscada: abre e fecha.", "recorte do rosto em todos os quadros"],
-  ["laco", "O laço fecha sem salto, o pé não escorrega e nenhum enfeite pisca.", "aprovado.py com --laco; pe 0; parecido.py tiras"],
+  ["laco", "O laço fecha sem salto, o pé não escorrega e nenhum enfeite pisca.", "gente: ritmo.py (fôlego e passo dos heróis) e o filme dentro do jogo ao lado de um herói; pe 0; parecido.py tiras. A faixa de aprovado.py --laco é de antes do ritmo de 24/12/2026 e não vale para gente"],
   ["sinal", "O sinal de quest e o nome aparecem inteiros e não tapam o rosto.", "captura da praça"],
   ["lugar", "Fica num lugar livre, perto de quem chega, sem ficar em cima de outro morador.", "captura da praça e lateral.js"]
  ],
@@ -77,8 +77,8 @@
   ["preserva", "Nenhuma conta, personagem, ouro ou item existente é alterado.", "ler quests.sql"]
  ],
  "pecas": {
-  "npc-cartografa": {"tipos": ["npc"], "fontes": ["sprites-gente.js>cartografa"]},
-  "npc-aprendiz": {"tipos": ["npc"], "fontes": ["sprites-gente.js>aprendiz", "sprites-gente.js>gaiola"]},
+  "npc-cartografa": {"tipos": ["npc"], "fontes": ["sprites-gente.js>cartografa","lateral-gente.js[gente-das-quests]"]},
+  "npc-aprendiz": {"tipos": ["npc"], "fontes": ["sprites-gente.js>aprendiz", "sprites-gente.js>gaiola","lateral-gente.js[gente-das-quests]"]},
   "mapa-ruptura-de-morvane": {"tipos": ["mapa"], "fontes": ["lateral-arte-ruptura.js", "quests.json#mapas/101"]},
   "chefe-olho": {"tipos": ["chefe"], "fontes": ["sprites-quests.js", "chefes-golpes.js[chefe-olho]", "efeitos-chefes.js[chefe-olho]", "game.js[chefe-olho]", "arte/efeitos-lista.mjs[chefe-olho]"]},
   "janela-quests": {"tipos": ["janela"], "fontes": ["quests.js", "quests.css", "quests-arte.js"]},
