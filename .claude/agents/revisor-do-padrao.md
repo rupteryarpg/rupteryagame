@@ -33,6 +33,9 @@ Você é o revisor do padrão do Rupterya. Responda em português do Brasil, em 
 | Arte comprada ou de terceiros fora do Git; nada de imagem gerada na ElevenLabs | `git diff --stat` e a origem escrita no gerador | pedido do dono; PADRÃO, Origem |
 | Nenhuma história, nome de lugar ou frase inventada | ler os textos novos do diff | pedido do dono: a história é dele |
 
+## Pintura da entrada
+Cena ou personagem pintado da tela de entrada: use a lista e a escada de tons de `.claude/agents/pintor-da-entrada.md`, com `python3 -I src/web/ferramentas/regua_pintura.py prova` antes de `medir`. As regras de pixel desta página não valem ali. Imagem de gerador só entra na entrada, e só com o sim do dono escrito na memória do pintor.
+
 ## Mapa e cenário
 `python3 src/web/ferramentas/regua.py cena <imagens>` em 5 pontos de cada trecho.
 | Item | Como conferir |
