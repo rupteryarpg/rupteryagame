@@ -7,8 +7,7 @@ let erros=[]
 const todos=new Set(L.flatMap(l=>Object.keys(D[l])))
 for(const pt of todos)for(const l of L){
  const v=D[l][pt]
- // Molde que fica igual na língua não precisa de linha.
- if(v===undefined){if(!/\{\d+\}/.test(pt))erros.push(l+' sem: '+pt);continue}
+ if(v===undefined){erros.push(l+' sem: '+pt);continue}
  if(v===0)continue
  if(typeof v!=='string'||!v.trim())erros.push(l+' vazio: '+pt)
  else if(vars(v)!==vars(pt))erros.push(l+' variáveis: '+pt+' → '+v)

@@ -24,9 +24,9 @@ function monta(bruto){
    moldes.push({pt,t,ancora:maior,peso:partes.join('').replace(/[^\p{L}]/gu,'').length,re:null})}
  }
  moldes.sort((a,b)=>b.peso-a.peso||b.pt.length-a.pt.length);
- return {exato,solto,moldes,cache:new Map()}
+ return {exato,solto,moldes,cache:new Map(),meio:new Map()}
 }
-const compila=m=>{let g=0;m.ordem=[];m.re=new RegExp('^'+m.pt.split(/(\{\d+\}|#)/).map(p=>p==='#'?(m.ordem.push('#'),g++,'([\\uE000-\\uEFFF])'):/^\{\d+\}$/.test(p)?(m.ordem.push(p),g++,'(.+?)'):esc(p)).join('')+'$','su')};
+const compila=m=>{let antes='';m.ordem=[];m.re=new RegExp('^'+m.pt.split(/(\{\d+\}|#)/).map(p=>{if(!p)return '';const var1=/^\{\d+\}$/.test(p),r=p==='#'?'([\\uE000-\\uEFFF])':var1?(/^\{/.test(antes)?'(.*?)':'(.+?)'):esc(p);if(var1||p==='#')m.ordem.push(p);antes=p;return r}).join('')+'$','su')};
 // Número escrito à brasileira → do jeito da língua.
 function numero(s){
  if(lingua==='es'||!/^\d{1,3}(\.\d{3})+(,\d+)?$|^\d+,\d+$/.test(s))return s;
@@ -34,28 +34,41 @@ function numero(s){
 }
 // Troca # e #1, #2… da tradução pelos números na ordem do português.
 const poeNum=(t,ns)=>{let k=0;return t.replace(/#(\d)?/g,(a,n)=>(n?ns[n-1]:ns[k++])??a)};
-// s já vem com os números trocados por marcas. Devolve null quando não conhece.
+const letras=s=>s.replace(MARCA,'').replace(/[^\p{L}]/gu,'').length;
+const JUNTA={' e ':{en:' and ',es:' y ',ru:' и ',zh:'和'},' ou ':{en:' or ',es:' o ',ru:' или ',zh:'或'}};
+// s já vem com os números trocados por marcas. Devolve [texto, letras que ficaram em português]: das leituras possíveis fica a que sabe mais.
 function acha(s,fundo=0){
- const lim=s.trim();if(!lim)return s;if(!LETRA.test(lim.replace(MARCA,'')))return s;
- const pre=s.slice(0,s.indexOf(lim)),pos=s.slice(pre.length+lim.length),volta=x=>x==null?null:pre+x+pos;
- const ns=lim.match(MARCA)||[],k=ns.length?lim.replace(MARCA,'#'):lim;
- let t=dic.exato.get(k);if(t!=null)return volta(poeNum(t,ns));
+ const lim=s.trim();if(!lim||!letras(lim))return [s,0];
+ const pre=s.slice(0,s.indexOf(lim)),pos=s.slice(pre.length+lim.length),guarda=dic.meio.get(lim);if(guarda)return [pre+guarda[0]+pos,guarda[1]];
+ const r=procura(lim,fundo);if(dic.meio.size>20000)dic.meio.clear();if(fundo<4||!r[1])dic.meio.set(lim,r);return [pre+r[0]+pos,r[1]]
+}
+function procura(lim,fundo){
+ const ns=lim.match(MARCA)||[],k=ns.length?lim.replace(MARCA,'#'):lim,total=letras(lim);
+ let t=dic.exato.get(k);if(t!=null)return [poeNum(t,ns),0];
  // Nome de jogador fica como é (só perde para uma palavra exata da tela: há quem se chame Forja).
- if(nomes.has(lim))return s;
- t=dic.solto.get(k.toLowerCase());if(t!=null){const l=k.replace(/[^\p{L}]/gu,'');if(l.length>1&&l===l.toUpperCase())t=t.toUpperCase();else if(/^\p{Ll}/u.test(l))t=t.charAt(0).toLowerCase()+t.slice(1);else t=t.charAt(0).toUpperCase()+t.slice(1);return volta(poeNum(t,ns))}
- if(fundo>5)return null;
- const parte=(sep,junta=sep)=>{const p=lim.split(sep);let sabe=0;const o=p.map(x=>{const r=acha(x,fundo+1);if(r!=null&&LETRA.test(x))sabe++;return r??x});return sabe?volta(o.join(junta)):null};
- for(const sep of ['\n',' · ',' — '])if(lim.includes(sep)){const r=parte(sep);if(r!=null)return r}
- for(const m of dic.moldes){
-  if(m.ancora&&!lim.includes(m.ancora))continue;if(!m.peso)continue;if(!m.re)compila(m);const c=m.re.exec(lim);if(!c)continue;
-  const v={},hs=[];let serve=true;m.ordem.forEach((o,i)=>{if(o==='#')hs.push(c[i+1]);else{const r=acha(c[i+1],fundo+1);if(r==null&&m.peso<6&&LETRA.test(c[i+1].replace(MARCA,'')))serve=false;v[o]=r??c[i+1]}});
-  if(serve)return volta(poeNum(m.t,hs).replace(/\{\d+\}/g,a=>v[a]??a))
+ if(nomes.has(lim))return [lim,0];
+ t=dic.solto.get(k.toLowerCase());if(t!=null){const l=k.replace(/[^\p{L}]/gu,'');if(l.length>1&&l===l.toUpperCase())t=t.toUpperCase();else if(/^\p{Ll}/u.test(l))t=t.charAt(0).toLowerCase()+t.slice(1);else t=t.charAt(0).toUpperCase()+t.slice(1);return [poeNum(t,ns),0]}
+ let melhor=[lim,total];if(fundo>5)return melhor;
+ const tenta=(txt,d)=>{if(d<melhor[1])melhor=[txt,d];return !melhor[1]};
+ const parte=(sep,junta)=>{const p=lim.split(sep);if(p.length<2)return false;let d=0;const o=p.map(x=>{const [r,q]=acha(x,fundo+1);d+=q;return r});return tenta(o.join(junta),d)};
+ for(const sep of ['\n',' · ',' — '])if(lim.includes(sep)&&parte(sep,sep))return melhor;
+ // Frases: as vizinhas que o dicionário guarda juntas vão juntas.
+ if(/[.!?…:] /.test(lim)){
+  const p=lim.split(/(?<=[.!?…:]) /),o=[];let d=0;
+  for(let i=0;i<p.length;){let j=p.length,q=null;for(;j>i+1;j--){const x=p.slice(i,j).join(' ').replace(MARCA,'#');if(dic.exato.has(x)||dic.exato.has(x.replace(/\.$/,''))){q=acha(p.slice(i,j).join(' '),fundo+1);break}}q??=acha(p[i],fundo+1);o.push(lingua==='zh'?q[0].replace(/\.$/,'。'):q[0]);d+=q[1];i=Math.max(j,i+1)}
+  if(p.length>1&&tenta(o.join(lingua==='zh'?'':' '),d))return melhor
  }
- // Enfeite em volta (★, ▲, parênteses, dois-pontos) e pedaços soltos.
+ for(const m of dic.moldes){
+  if(m.ancora&&!lim.includes(m.ancora)||!m.peso)continue;if(!m.re)compila(m);const c=m.re.exec(lim);if(!c)continue;
+  const v={},hs=[];let d=0;m.ordem.forEach((o,i)=>{if(o==='#')hs.push(c[i+1]);else{const [r,q]=c[i+1]?acha(c[i+1],fundo+1):['',0];v[o]=r;d+=q}});
+  // Molde de poucas letras só vale quando se sabe tudo o que entra nele.
+  if(d&&m.peso<6)continue;if(tenta(poeNum(m.t,hs).replace(/\{\d+\}/g,a=>v[a]??a),d))return melhor
+ }
+ // Enfeite em volta (★, ▲, +18, parênteses, dois-pontos) e pedaços soltos.
  const e=/^([^\p{L}{]*)([\s\S]*?)([^\p{L}}]*)$/u.exec(lim);
- if(e&&(e[1]||e[3])&&e[2]&&e[2]!==lim){const r=acha(e[2],fundo+1);if(r!=null)return volta(e[1]+r+e[3])}
- for(const sep of [': ',' + ',' → ',' × ',' (',') ',', ',' / ','. ','! ',' e '])if(lim.includes(sep)){const r=parte(sep,sep===' e '?({en:' and ',es:' y ',ru:' и ',zh:'和'})[lingua]:sep);if(r!=null)return r}
- return null
+ if(e&&(e[1]||e[3])&&e[2]&&e[2]!==lim){const [r,d]=acha(e[2],fundo+1);if(tenta(e[1]+r+e[3],d))return melhor}
+ for(const sep of [': ',' + ',' → ',' × ',' (',') ',', ',' / ',' e ',' ou '])if(lim.includes(sep)&&parte(sep,JUNTA[sep]?.[lingua]??sep))return melhor;
+ return melhor
 }
 function T(s){
  if(lingua==='pt'||!dic||s==null)return s;s=String(s);
@@ -63,10 +76,11 @@ function T(s){
  let r=dic.cache.get(s);if(r!==undefined)return r;
  // Texto já traduzido que o jogo copiou de um lugar para outro (uma dica, um título): volta ao português antes.
  const pt=inverso.get(s);if(pt!==undefined&&!dic.exato.has(s))s=pt;
- const ns=[],m=s.replace(/\u00A0/g,' ').replace(NUM,n=>{ns.push(n);return String.fromCharCode(0xE000+ns.length-1)}),a=ns.length>4000?null:acha(m);
- if(a==null&&!nomes.has(s.trim()))falta.add(s.trim());
- r=(a??m).replace(MARCA,c=>numero(ns[c.charCodeAt(0)-0xE000]));
- if(dic.cache.size>6000)dic.cache.clear();dic.cache.set(s,r);if(r!==s){if(inverso.size>8000)inverso.clear();inverso.set(r,s)}return r
+ const ns=[],m=s.replace(/\u00A0/g,' ').replace(NUM,n=>{ns.push(n);return String.fromCharCode(0xE000+ns.length-1)}),a=ns.length>4000?[m,0]:acha(m);
+ if(a[1])falta.add(s.trim());let x=a[0];
+ if(/^\p{Lu}/u.test(m)&&/^\p{Ll}/u.test(x))x=x.charAt(0).toUpperCase()+x.slice(1);
+ r=x.replace(MARCA,c=>numero(ns[c.charCodeAt(0)-0xE000]));
+ if(dic.cache.size>6000)dic.cache.clear();dic.cache.set(s,r);window.RPIdioma.espia?.(s,r);if(r!==s){if(inverso.size>8000)inverso.clear();inverso.set(r,s)}return r
 }
 // ─── a página ───
 const feito=new WeakMap(),feitoAt=new WeakMap(),ATRIB=['title','aria-label','placeholder','alt','data-nome','data-action'],PULA=new Set(['SCRIPT','STYLE','NOSCRIPT','TEXTAREA']);
@@ -105,7 +119,7 @@ function remenda(){
  for(const C of [window.CanvasRenderingContext2D,window.OffscreenCanvasRenderingContext2D])if(C)for(const k of ['fillText','strokeText','measureText']){const f=C.prototype[k];C.prototype[k]=function(s,...r){return f.call(this,lingua==='pt'||this.cru?s:T(s),...r)}}
  for(const k of ['confirm','alert','prompt']){const f=window[k]?.bind(window);if(f)window[k]=(m,...r)=>f(T(m),...r)}
  // Nome de jogador nunca é traduzido, mesmo que seja uma palavra do jogo: guarda os que chegam do servidor.
- const pega=s=>{if(typeof s==='string'&&s.includes('"nick'))for(const m of s.matchAll(/"nick[a-z_]*"\s*:\s*"((?:[^"\\]|\\.)*)"/g))if(m[1]&&nomes.size<5000&&!nomes.has(m[1])){nomes.add(m[1]);dic?.cache.delete(m[1])}};
+ const pega=s=>{if(typeof s==='string'&&s.includes('"nick'))for(const m of s.matchAll(/"nick[a-z_]*"\s*:\s*"((?:[^"\\]|\\.)*)"/g))if(m[1]&&nomes.size<5000&&!nomes.has(m[1])){nomes.add(m[1]);dic?.meio.clear();dic?.cache.delete(m[1])}};
  const jp=JSON.parse;JSON.parse=function(s,...r){if(lingua!=='pt')pega(s);return jp.call(this,s,...r)};
  if(window.Response){const j=Response.prototype.json;Response.prototype.json=function(){return lingua==='pt'?j.call(this):this.text().then(s=>JSON.parse(s))}}
 }
