@@ -836,16 +836,15 @@ for(const [id,base,name,nivel,espolio] of [
 // [/selo ratazana-da-ruptura]
 // [selo chefes-10-ao-50]
 // Um chefe para cada ruptura do 10 ao 50, com arte, golpes e cena só dele. Vida e mordida saem de ferramentas/luta-quest.cjs: um herói do nível, sozinho.
-const RESISTE={q_gosma:{poison:60,slash:12,fire:-20},q_colosso:{slash:16,pierce:16,blunt:-20},q_maestro:{dark:30,holy:-25},q_campeao:{slash:12,blunt:-12},q_leviata:{ice:35,poison:15,nature:-20},q_fera:{dark:20,ice:20,fire:-15}};
 for(const [id,key,name,level,range,kind,nomes,golpes,forca] of [
  ['q_gosma','gosma','Rei Gosma',11,2,'poison',['Salto pegajoso','Cuspe em leque','Enchente'],['salto','cuspe','enchente'],{hp:3400,dmg:24,espera:[6,4.5]}],
- ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Espada partida','Pedras em volta','Tremor'],['espadada','orbita','tremor'],{hp:6700,dmg:42,espera:[6,4.5]}],
+ ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Espada partida','Pedras em volta','Tremor'],['espadada','orbita','tremor'],{hp:6200,dmg:37,espera:[6,4.5]}],
  ['q_maestro','maestro','Maestro sem Rosto',26,4,'dark',['Pauta','Cerco das máscaras','Holofote'],['pauta','cerco','holofote'],{hp:8400,dmg:50,espera:[5.8,4.3]}],
  ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Três cortes','Duelo','Escudo que volta'],['trinca','duelo','ricochete'],{hp:11800,dmg:67,espera:[5.6,4.2]}],
  ['q_leviata','leviata','Leviatã Pálido',41,2,'pierce',['Bocarra','Maré','Anéis de água'],['bocarra','mare','aneis'],{hp:13500,dmg:76,espera:[5.6,4.2]}],
  ['q_fera','fera','Fera das Duas Luas',46,2,'slash',['Caçada','Eclipse','Rasgo'],['cacada','eclipse','rasgo'],{hp:15300,dmg:85,espera:[5.4,4]}]
 ]){units[id]={...units.w_eye};register({id,key,name,level,range,height:36,kind,boss:true,quest:true,skills:nomes.map((name,i)=>({name,type:golpes[i]}))},FRONTIERS[3]);
- Object.assign(MOB_TYPES[id],{magiaX:3.5,sobe:1},forca);definitions[id].resist=RESISTE[id];VARIANTES[id]='w_eye';ESPOLIO_DE[id]=''}
+ Object.assign(MOB_TYPES[id],{magiaX:3.5,sobe:1},forca);VARIANTES[id]='w_eye';ESPOLIO_DE[id]=''}
 // A ratazana engolida e a gosma vêm da folha dos bichos (sprites-bichos.js), como as de Morvane e do esgoto.
 MOB_TYPES.w_ratazana_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana Engolida',level:10,hp:197,xp:132,gold:24,dmg:28};definitions.w_ratazana_fenda={level:10,family:'Fera',def:14,mdef:11,kind:'poison',resist:{fire:-25,poison:60,slash:10}};
 VARIANTES.w_ratazana_fenda='w_rat_gigante';ESPOLIO_DE.w_ratazana_fenda=' ';
@@ -1270,6 +1269,10 @@ function installCombat(){
   const t=window.rupteryaRPG.monsterTypes,v=t[id],b=t[base];if(!v||!b)throw Error('Elementos: variante sem ficha '+id)
   if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[ESPOLIO_DE[id]]||[]
  }
+ // [selo elementos-10-ao-50] Chefes das quests: com o que batem e do que se defendem.
+ for(const [id,ataque,resist] of [['q_gosma',{blunt:40,poison:60},{poison:60,slash:12,fire:-20}],['q_colosso',{blunt:100},{slash:14,pierce:14,blunt:-20}],['q_maestro',{magic:40,dark:60},{dark:30,holy:-25}],
+  ['q_campeao',{slash:100},{slash:12,blunt:-12}],['q_leviata',{pierce:50,ice:50},{ice:35,poison:15,nature:-20}],['q_fera',{slash:50,fire:25,ice:25},{dark:20,ice:20,fire:-15}]])Object.assign(window.rupteryaRPG.monsterTypes[id],{ataque,resist});
+ // [/selo elementos-10-ao-50]
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
   if(Frontier.sheltered(p))return;if(!m?.cfg?.front)return damage(m,n);

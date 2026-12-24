@@ -1,5 +1,6 @@
 // Mede a dificuldade da ruptura de uma quest: um herói do nível dela, com peças até a raridade pedida, faz o caminho inteiro sozinho no auto farm.
 // node ferramentas/luta-quest.cjs <quest> <classe> [raridade 0 a 5=1] [minutos=8]   ·   ESQUIVA=1 sai dos golpes do chefe · POCOES=12 de cada · NIVEL=n outro nível
+// CHEFE=1 vai direto ao chefe, com os três primeiros trechos já limpos: mede só a luta dele.
 // Monte antes com QUESTS_SEM_SELO=1 node build.cjs se a quest ainda não tem o selo do revisor.
 const {iniciar}=require('../servidor/teste/jogo.cjs'),G=require('../quests.json')
 const [,,quest,classe,R='1',MI='8']=process.argv,Q=G.lista.find(q=>q.id===quest),nivel=+(process.env.NIVEL||Q.nivel),RAR=+R,MIN=+MI,POC=+(process.env.POCOES||12),passo=Q.passos.findIndex(s=>s.t==='ruptura'),mapa=Q.passos[passo].mapa,M=G.mapas[mapa],P='rp_pixel_private.'
@@ -13,7 +14,9 @@ const [,,quest,classe,R='1',MI='8']=process.argv,Q=G.lista.find(q=>q.id===quest)
   await sql(`insert into ${P}quests(user_id,heroi,quest,passo,conta) values($1,$2,$3,$4,'{}') on conflict do nothing`,[eu(),classe,quest,passo])
   await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,classe);await ate(L=>p.level===L,nivel);await ate(q=>RPQuests.estado().minhas[q],quest);await p.waitForTimeout(900)
   diz(`${classe} nível ${nivel}, ${Object.keys(h.eq).length} peças até raridade ${RAR} · vida ${await p.evaluate(()=>p.maxhp)} · mana ${await p.evaluate(()=>p.maxmp)}`)
-  await p.evaluate(async q=>{const r=await RPWorld.doing('quest',{acao:'entrar',quest:q});RPDungeon.abre(r.dungeon)},quest);await ate(()=>RPDungeon.zona(Frontier.huntAt(p)?.id)&&monsters.length>=8);await p.waitForTimeout(1500)
+  await p.evaluate(async q=>{await RPWorld.passa('quest',{acao:'entrar',quest:q},r=>RPDungeon.abre(r.dungeon))},quest);await ate(()=>RPDungeon.zona(Frontier.huntAt(p)?.id)&&monsters.length>=8);await p.waitForTimeout(1500)
+  if(process.env.CHEFE){const v=(await sql(`select vaga from ${P}dungeons where mapa=$1 and fecha>now() order by aberta desc limit 1`,[mapa]))[0].vaga;await sql(`update ${P}olimpo_spawns set hp=null,wakes=now()+interval '1 day',generation=generation+1 where i between $1::int and $1::int+74`,[20000+v*100]);await sql(`update ${P}dungeons set solto=true where mapa=$1 and vaga=$2`,[mapa,v])
+   const c=await p.evaluate(()=>{const m=monsters.find(m=>m.cfg.boss);return {x:m.home.gx,y:m.home.gy}});await j.por(p,c.x+12,c.y);await p.waitForTimeout(1500)}
   const PAS=[[63,3],[0,16],[63,29]],pocoes=()=>p.evaluate(()=>(p.pots||0)+rupteryaRPG.bag().filter(i=>/pocao|vida|mana/.test(i)).length),q0=await pocoes(),t0=Date.now();let t=t0,minimo=100
   if(process.env.ESQUIVA)await p.evaluate(()=>{window.__fuga=0;setInterval(()=>{
    const b=monsters.find(m=>m.cfg.boss&&!m.dead);if(!b||p.dead||RPDungeon.estado().andar!==3)return;const m=b,w=b.wind;if(!w){if(worldTime>__fuga&&!RHUNT.farm().on)RHUNT.ligar();return}

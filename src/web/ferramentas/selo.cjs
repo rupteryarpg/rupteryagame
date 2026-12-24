@@ -8,11 +8,11 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),WEB=path.join(__dirname,'..')
 const LISTA=path.join(WEB,'revisao/checklist-quests.json'),SELOS=path.join(WEB,'revisao/selos.json'),le=f=>JSON.parse(fs.readFileSync(f,'utf8'))
-// Fontes: 'arquivo' · 'arquivo.json#caminho' (na lista, pelo id) · 'arquivo.js>nome' (uma pessoa da folha) · 'arquivo.js[trecho]' (entre // [selo x] e // [/selo x])
+// Fontes: 'arquivo' · 'arquivo.json#caminho' (na lista, pelo id) · 'arquivo.js>nome' (uma pessoa ou um chefe da folha) · 'arquivo.js[trecho]' (entre // [selo x] e // [/selo x])
 function conteudo(f){
  let m=/^([^#>\[]+)(?:#(.+)|>(.+)|\[(.+)\])?$/.exec(f),t=fs.readFileSync(path.join(WEB,m[1]),'utf8').replace(/\r\n/g,'\n')
  if(m[2]){let v=JSON.parse(t);for(const k of m[2].split('/'))v=Array.isArray(v)?v.find(x=>x.id===k):v?.[k];if(!v)throw Error('selo: '+f+' não existe');return JSON.stringify(v)}
- if(m[3]){const kit=JSON.parse(t.slice(t.indexOf('=')+1).replace(/;\s*$/,''));if(!kit.gente[m[3]])throw Error('selo: '+f+' não existe');return JSON.stringify(kit.gente[m[3]])}
+ if(m[3]){const kit=JSON.parse(t.slice(t.indexOf('=')+1).replace(/;\s*$/,''));const u=(kit.gente||kit)[m[3]];if(!u)throw Error('selo: '+f+' não existe');return JSON.stringify(u)}
  if(m[4]){const a=t.indexOf('// [selo '+m[4]+']'),b=t.indexOf('// [/selo '+m[4]+']');if(a<0||b<a)throw Error('selo: trecho '+f+' não existe');return t.slice(a,b)}
  return t
 }

@@ -101,7 +101,7 @@ def cardume(w,h,seed,n,cor_='0e4070',f=.3):
 def longe_(seed,cor_,f):
     """serras do fundo do mar, com a mata de algas e o vulto de um navio"""
     o=vazio(1024,210);r=random.Random(seed)
-    for x,w,h in ((90,240,120),(330,200,84),(560,260,150),(800,180,96),(980,220,130)):base(o,HA.agulhao(w,h,seed+x,ROC,ALG[2:],.7,3,1.3),x,212,True)
+    for x,w,h in ((90,240,120),(330,200,84),(560,260,150),(800,180,96),(980,220,130)):base(o,HA.agulhao(w,h,seed+x,ROC,ALG[2:],.7,3,1.3,folga=70),x,212,True)
     for k in range(16):base(o,troca(kelp(r.randrange(50,120),seed+k,n=3),ALG),r.randrange(1024),212,True)
     return indexa(nevoa(o,cor_,f),16)
 def meio_(seed,cor_,f,w=1408,nav=None):

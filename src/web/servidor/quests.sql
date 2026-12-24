@@ -18,12 +18,12 @@ insert into rp_pixel_private.cat_config(chave,valor) values('quests',$cfg${"vers
 -- Criaturas da ruptura (as mesmas de catalogo.sql, gerado por npm run catalogo).
 -- [criaturas]
 insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,def,mdef,resist,eco) values
-  ('q_campeao',36,1372,256,false,11800,16520,42,33,'{"blunt":-16,"pierce":14}',false),
-  ('q_colosso',21,847,151,false,6700,9380,29,23,'{"blunt":-16,"pierce":14}',false),
-  ('q_fera',46,1722,326,false,15300,21420,51,40,'{"blunt":-16,"pierce":14}',false),
-  ('q_gosma',11,497,81,false,3400,4760,20,16,'{"blunt":-16,"pierce":14}',false),
-  ('q_leviata',41,1547,291,false,13500,18900,47,37,'{"blunt":-16,"pierce":14}',false),
-  ('q_maestro',26,1022,186,false,8400,11760,33,26,'{"blunt":-16,"pierce":14}',false),
+  ('q_campeao',36,1372,256,false,11800,16520,42,33,'{"slash":12,"blunt":-12}',false),
+  ('q_colosso',21,847,151,false,6700,9380,29,23,'{"slash":14,"pierce":14,"blunt":-20}',false),
+  ('q_fera',46,1722,326,false,15300,21420,51,40,'{"dark":20,"ice":20,"fire":-15}',false),
+  ('q_gosma',11,497,81,false,3400,4760,20,16,'{"poison":60,"slash":12,"fire":-20}',false),
+  ('q_leviata',41,1547,291,false,13500,18900,47,37,'{"ice":35,"poison":15,"nature":-20}',false),
+  ('q_maestro',26,1022,186,false,8400,11760,33,26,'{"dark":30,"holy":-25}',false),
   ('q_olho',6,322,46,false,1800,2520,15,12,'{"blunt":-16,"pierce":14}',false),
   ('w_centaur_fenda',36,418,76,false,836,1045,37,29,'{"ice":30,"fire":-25}',false),
   ('w_cyclops_fenda',21,253,46,false,506,633,24,19,'{"poison":30,"fire":-25}',false),

@@ -60,7 +60,7 @@ const GOLPES={
  // [selo golpes-10-ao-50]
  // ── Rei Gosma (nível 10): pula em cima, cospe em leque e enche a sala dos lados para o meio.
  salto:{dica:'Saia de baixo dele!',pose:'attack',fases:g=>[{t:1.35,fator:1.4,empurra:2,centro:g.at,fica:{seg:2.2,fator:.28,lento:true},casas:bola(g,g.at,2.3)}],viaja:g=>({t:1,dur:.35,ate:perto(g,g.at)})},
- cuspe:{dica:'Fique entre os jatos!',pose:'attack2',fases:g=>[{t:1.2,fator:1.15,fica:{seg:3,fator:.28,lento:true},casas:g.casas(8,6,(x,y)=>x*g.s>=1&&longe(x,y)<=7.4&&[0,1,-1].some(k=>Math.abs(y-k*x*g.s*.55)<=.6))}]},
+ cuspe:{dica:'Fique entre os jatos!',pose:'attack2',fases:g=>[{t:1.2,fator:1.15,fica:{seg:3,fator:.28,lento:true},casas:g.casas(8,6,(x,y)=>x*g.s>=1&&longe(x,y)<=7.8&&[0,1,-1].includes(jato(x*g.s,y)))}]},
  enchente:{dica:'A gosma vem dos lados! Corra para perto dele!',pose:'attack',fases:g=>[[1.15,7,11],[1.8,4.6,7],[2.45,2.6,4.6]].map(([t,a,b],i)=>({t,de:i*.6,fator:1.05,onda:'cheia',fica:{seg:2.8-i*.6,fator:.26},casas:g.casas(11,6,x=>Math.abs(x)>a&&Math.abs(x)<=b)})),
   avisos:g=>[{t:2.45,tom:'leaf',casas:g.casas(2,6,()=>true)}]},
  // ── Colosso Partido (20): racha o chão com a espada, solta as pedras em volta e faz a sala tremer, menos um canto.
@@ -94,6 +94,8 @@ const GOLPES={
 // Contas dos golpes das quests. Todas saem só da casa de origem, da mirada e da vez, para a área ser a mesma em todas as telas.
 const dentro=(g,gx,gy)=>linha(gx,gy)&&zones[gy]?.[gx]===g.m.cfg.zone,cabe=(g,l)=>l.find(q=>dentro(g,q.gx,q.gy))||g.o;
 // A casa ao lado do alvo, do lado de onde o chefe vem: ele cai junto, nunca em cima.
+// Três jatos em leque: reto, para cima e para baixo, uma linha a cada três casas. -1, 0 e 1 dizem qual jato molha a casa; 9, nenhum.
+const jato=(x,y)=>[0,1,-1].find(k=>y===k*Math.round(x*.3))??9;
 const perto=(g,q)=>cabe(g,[soma(q,-g.s,0),soma(q,g.s,0),q]);
 const fileiras=g=>{const l=[];for(let y=-7;y<=7;y++)if(dentro(g,g.o.gx,g.o.gy+y))l.push(g.o.gy+y);return l};
 const metades=g=>{const l=fileiras(g),m=Math.ceil(l.length/2),a=l.slice(0,m),b=l.slice(m);return a.includes(g.at.gy)?[a,b]:[b,a]};

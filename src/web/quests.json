@@ -21,7 +21,7 @@
    "resumo": "A água do esgoto mudou de cor. O que escorre dela vem de uma ruptura.",
    "passos": [{"t": "cacar", "alvos": [["w_slime", 15]]}, {"t": "ruptura", "mapa": 102, "mundo": "Mundo de Gosma", "preso": "Limpador do Esgoto", "chefe": "q_gosma", "nomeChefe": "Rei Gosma"}, {"t": "falar"}],
    "falas": {
-    "aceitar": ["A água das Galerias do Esgoto mudou de cor.", "Cace 15 Gosmas e volte aqui. O Limpador do Esgoto foi ver de onde ela vem, e não voltou."],
+    "aceitar": ["A água das Galerias do Esgoto mudou de cor.", "O Limpador do Esgoto foi ver de onde ela vem, e não voltou. Cace 15 Slimes por lá e volte aqui."],
     "abrir": ["Achei a ruptura: ela fica no cano maior. Eu seguro a passagem aberta.", "Leve poções. O Limpador está preso lá dentro."],
     "preso": ["Ufa! Essa grade grudava mais que a gosma.", "O dono daquilo usa coroa. Quando ele encher a sala, corra para perto dele."],
     "fim": ["O Limpador já voltou ao trabalho, e a água está limpa.", "Esta arma estava na barriga do Rei Gosma. Um bichinho veio junto: ele também é seu.", "O pet anda ao seu lado e ajuda na luta. Guarde os que achar: você troca quando quiser."]}},
@@ -31,7 +31,7 @@
    "resumo": "As estátuas do pátio mudam de lugar à noite. Uma ruptura dá vida a elas.",
    "passos": [{"t": "cacar", "alvos": [["w_cyclops_patio", 10], ["w_minotaur_patio", 10]]}, {"t": "ruptura", "mapa": 104, "mundo": "Cidade de Pedra", "preso": "Escultor", "chefe": "q_colosso", "nomeChefe": "Colosso Partido"}, {"t": "falar"}],
    "falas": {
-    "aceitar": ["As estátuas do Pátio trocam de lugar à noite. Eu vi.", "Derrote 10 Ciclopes Jovens e 10 Minotauros Jovens para abrir caminho."],
+    "aceitar": ["Nas Ruínas de Cnossos, as estátuas trocam de lugar à noite. Eu vi.", "Derrote 10 Ciclopes Jovens e 10 Minotauros Jovens para abrir caminho."],
     "abrir": ["A ruptura leva a uma cidade onde tudo virou pedra.", "O Escultor entrou para estudar as estátuas. Traga ele de volta."],
     "preso": ["Elas respiram! Eu juro que elas respiram!", "O gigante é feito de pedaços. Quando as pedras girarem, encoste nele ou fuja para longe."],
     "fim": ["O Escultor voltou, e agora só quer esculpir flores.", "Ele fez esta armadura com a pedra daquele lugar. Aguenta mais do que parece."]}},
@@ -61,7 +61,7 @@
    "resumo": "O barco do Estige apareceu vazio. O barqueiro foi levado por outra água.",
    "passos": [{"t": "cacar", "alvos": [["w_skeleton", 20]]}, {"t": "ruptura", "mapa": 107, "mundo": "Mar sem Fundo", "preso": "Barqueiro", "chefe": "q_leviata", "nomeChefe": "Leviatã Pálido"}, {"t": "falar"}],
    "falas": {
-    "aceitar": ["O barco do Estige apareceu vazio, sem ninguém no remo.", "Cace 20 Esqueletos na margem e volte aqui."],
+    "aceitar": ["O barco do Estige apareceu vazio, sem ninguém no remo.", "Cace 20 Guerreiros Esqueletos, em Nerethis, e volte aqui."],
     "abrir": ["A ruptura dá num mar sem fim. Dá para andar no chão dele.", "O Barqueiro foi levado por essa água. Procure por ele."],
     "preso": ["Remei a vida inteira e nunca tinha afundado.", "A maré cobre uma metade de cada vez. Fique sempre na outra."],
     "fim": ["O barco já tem quem reme. Obrigada.", "Esta armadura saiu do couro do Leviatã. Nenhuma água passa por ela."]}},
