@@ -9,6 +9,8 @@ html body #kt-encanto .dp-lado{display:flex;flex-direction:column;min-width:0;mi
 html body #kt-encanto .dp-lado h3{display:flex;align-items:center;gap:6px;margin:0 0 7px;font:400 22px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a}
 html body #kt-encanto .dp-lado h3 small{margin-left:auto;padding-right:6px;font:400 20px/1 var(--of-tipo);color:var(--of-menta)}
 html body #kt-encanto .dp-lado.dp-cheio h3 small{color:#ff8a72}
+html body #kt-encanto .dp-lado h3 .dp-tudo{margin-left:auto;min-height:28px;height:28px;padding:0 9px 3px;font:400 17px/1 var(--of-tipo)}
+html body #kt-encanto .dp-lado h3 .dp-tudo+small{margin-left:8px}
 html body #kt-encanto .dp-lado .al-grade{height:270px;overflow:auto;align-content:start;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
 html body #kt-encanto .dp-lado.dp-alvo{outline:3px solid var(--of-ouro);outline-offset:-3px}
 html body #kt-encanto .al-grade .of-peca.dp-vazia{display:block;width:50px;height:50px;box-sizing:border-box;background:var(--of-casa);opacity:.42;pointer-events:none}

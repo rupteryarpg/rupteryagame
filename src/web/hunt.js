@@ -905,7 +905,7 @@ function regiao(){
     // Recompensa confirmada pelo servidor, inclusive a série de abates.
     shared(m,r){
       S.abates++;S.raw+=r.raw;S.xp+=r.xp;S.gold+=r.ouro+(r.troca||0);S.niveis+=r.niveis;
-      for(const id of r.itens||[])S.espolio+=Armory.book.get(id)?.sellGold||0;
+      for(const id of [...(r.itens||[]),...(r.depot||[])])S.espolio+=Armory.book.get(id)?.sellGold||0;
       S.porMonstro[m.cfg.name]=(S.porMonstro[m.cfg.name]||0)+1;
       S.chain=r.serie;S.best=Math.max(S.best,r.serie);S.until=worldTime+8;S.chainRegion=regionOf(p)
     },

@@ -818,7 +818,7 @@ function setup(){
   </div>
   <div id="kt-old" hidden></div><div id="kt-detail" class="rw-detail"></div>
   <div class="rw-strip"><span id="kt-gold"></span></div>
-  <div class="rw-buttons"><button id="kt-quick">Equipar tudo</button><button id="kt-forge">Forja</button><button id="kt-sell">Vender</button></div>`;
+  <div class="rw-buttons"><button id="kt-quick">Vestir o melhor</button><button id="kt-forge">Forja</button><button id="kt-sell">Vender</button></div>`;
  get('idle').onclick=()=>{layout.idle=!animado();remember();animarHeroi()}
  get('itens').onclick=()=>{picked=null;get('cargo').scrollTop=0;refresh(true)};
  get('sell').onclick=()=>{
@@ -907,25 +907,31 @@ async function cadeadoDoing(op,data){
 async function act(op,key,destination=main){
  try{return await act0(op,key,destination)}finally{aim=''}
 }
+// Vestir o melhor: a troca que mais soma ao Poder, em espaço vazio ou no lugar da peça vestida. Peça de outra classe, de nível maior ou que
+// pede tirar outra (duas mãos e escudo) fica de fora, como no servidor.
+let quickVisto=['',null];
 function quickPick(s){
- const eq=s.equipment;let best=-1,top=-Infinity;
+ const eq=s.equipment,k0=JSON.stringify([p.id,p.level,eq,s.bag,p.joias]);if(quickVisto[0]===k0)return quickVisto[1];
+ let best=null;
  s.bag.forEach((id,n)=>{
   const i=book.get(id);if(!i?.slot||retired.has(i.slot)||i.slot==='bag'||reason(i,p.id,p.level,eq))return;
-  const k=i.slot==='ring'&&eq.ring?'ring2':i.slot;
-  if(eq[k]||k==='ring2'&&!ring2Live)return;
-  const v=projetar(s,k,i.id).ganho;if(v>top){top=v;best=n}
+  for(const k of i.slot==='ring'&&ring2Live?['ring','ring2']:[i.slot]){
+   if(k==='ring2'&&!eq.ring)continue;
+   const v=projetar(s,k,i.id).ganho;if((!eq[k]||v>0)&&(!best||v>best.v))best={n,k,v}
+  }
  });
- return best
+ quickVisto=[k0,best];return best
 }
 async function quickFill(){
- let n=0;
- for(let guard=0;guard<positions.length;guard++){
+ let n=0,ganho=0;
+ for(let guard=0;guard<positions.length*3;guard++){
   const s=raw();if(!s)break;
-  const idx=quickPick(s);if(idx<0)break;
-  const was=JSON.stringify(s.equipment);await act('equip',idx);
-  if(JSON.stringify(raw()?.equipment)===was)break;n++
+  const o=quickPick(s);if(!o)break;
+  const was=JSON.stringify(s.equipment);aim=o.k==='ring2'?'ring2':'';await act('equip',o.n);
+  if(JSON.stringify(raw()?.equipment)===was)return;// o servidor recusou: o motivo já está na tela
+  n++;ganho+=o.v
  }
- if(!n)say('Nenhum item compatível para os espaços livres.');else say(n===1?'1 peça equipada.':n+' peças equipadas.')
+ if(!n)say('Você já está com o melhor que há na mochila.');else say((n===1?'1 peça vestida':n+' peças vestidas')+(ganho>0?' · Poder +'+fmt(ganho):'')+'.')
 }
 async function act0(op,key,destination=main){
  if(pending||!p||p.dead)return;
@@ -1039,8 +1045,8 @@ function drawPaper(s){
  }
  if(shown(attributes))atributos(s)
  get('main').textContent='Bolsas';
- const can=quickPick(s);get('quick').disabled=can<0||pending;
- get('quick').title=can<0?'Nenhum item compatível para os espaços livres.':'Preencher os espaços livres com itens da mochila';
+ const can=quickPick(s);get('quick').disabled=!can||pending;
+ get('quick').title=can?'Veste da mochila o que dá mais Poder, também no lugar do que você usa':'Você já está com o melhor que há na mochila';
  drawInline(s);drawDetail(s)
 }
 function drawDetail(s){
@@ -1244,6 +1250,7 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include oficios.js
 // @include cadeados.js
 // @include depot.js
+// @include lote.js
 // @include fontes.js
 // @include wiki.js
 return {fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};

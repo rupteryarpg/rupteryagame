@@ -132,14 +132,18 @@ html body #vt #vt-rows .vt-row small,html body #rp-mercado .mk-txt small,html bo
 }
 html body #vt #vt-rows .vt-locked small{color:#efb38f}
 html body #vt .vt-row>button,html body #rp-mercado .mk-row>button {min-width:105px}
+/* Anúncio de vários iguais: quantos e o preço do lote. */
+html body #rp-mercado .mk-row input.mk-quanto{width:72px;min-width:0}
 html body #vt .vt-row .rk-par{display:flex;gap:6px;min-width:0}
 html body #vt .vt-row .rk-par button{
  display:flex;align-items:center;justify-content:center;
- width:108px;min-height:40px;padding:3px 6px 5px;letter-spacing:0;font-size:21px
+ width:102px;min-height:40px;padding:3px 5px 5px;letter-spacing:0;font-size:20px
 }
 html body #vt .vt-row .rk-par .vt-qty{font:400 17px/1 var(--of-tipo);padding-right:6px;border-right:2px solid #14162142;margin:0 auto 0 1px}
 html body #vt .vt-row .rk-par .rk-moeda{margin:0 0 0 4px}
 html body #vt .vt-row .rk-par button:disabled .rk-moeda{filter:saturate(.15)}
+html body #vt #vt-rows :is(.rk-casa,.rk-arte){position:relative}
+html body #vt #vt-rows .vt-tem{position:absolute;right:1px;bottom:0;z-index:3;font:400 17px/1 var(--of-tipo);letter-spacing:0;color:#fff3d0;text-shadow:0 1px #07060a,1px 0 #07060a,-1px 0 #07060a,0 -1px #07060a}
 html body #vt #vt-rows .vt-catalogo{background:#212330;border-color:#0b1016}
 html body #vt #vt-rows .rp-item-icon{margin:6px;outline:2px solid #a97a40;outline-offset:4px;box-shadow:0 0 0 4px #110e17}
 html body #vt #vt-msg,html body #rp-mercado footer,html body #rp-mercado #mk-s{
@@ -169,13 +173,17 @@ html body #rp-mercado #mk-q{font:400 21px/1 var(--of-tipo);text-align:left}
  html body #vt header h2,html body #rp-mercado header h2{font-size:26px}
  html body #vt header small,html body #rp-mercado header small{font-size:14px;letter-spacing:.6px}
  html body #vt #vt-funds,html body #rp-mercado #mk-o{font-size:19px;padding:6px 4px;gap:0}
- html body #vt .vt-row .rk-par{flex-direction:column;gap:3px}
- html body #vt .vt-row .rk-par button{width:99px;min-height:35px;padding-inline:5px;font-size:19px}
+ /* Três quantidades: os preços ficam embaixo do texto, na largura toda. */
+ html body #vt #vt-rows .vt-row:has(.rk-par){display:grid;grid-template-columns:auto minmax(0,1fr)}
+ html body #vt .vt-row .rk-par{grid-column:1/-1;gap:5px}
+ html body #vt .vt-row .rk-par button{flex:1 1 0;width:auto;min-width:0;min-height:36px;padding-inline:5px;font-size:19px}
  html body #vt .vt-row>button,html body #rp-mercado .mk-row>button{min-width:78px;font-size:19px;padding-inline:6px}
  html body #rp-mercado nav button{font-size:18px;padding:5px 1px 7px}
  html body #rp-mercado #mk-l .mk-row:has(input){display:grid;grid-template-columns:auto minmax(0,1fr) auto}
  html body #rp-mercado .mk-row:has(input) .mk-txt{grid-column:2/-1}
  html body #rp-mercado .mk-row input{grid-column:2;width:100%;min-width:0}
+ html body #rp-mercado #mk-l .mk-row.mk-lote{grid-template-columns:auto 72px minmax(0,1fr) auto}
+ html body #rp-mercado .mk-lote input:not(.mk-quanto){grid-column:3}
  html body #vt[data-merchant^=w_] header{padding-left:0}
  #vt-scene{flex-basis:86px;height:78px;margin:-6px 0}
  #vt-scene i,#vt[data-merchant=w_enchanter] #vt-scene i{transform:scale(1);bottom:-14px}
@@ -192,9 +200,6 @@ html body #rp-mercado #mk-q{font:400 21px/1 var(--of-tipo);text-align:left}
  html body #rp-mercado header small{display:none}
 }
 @media(max-width:360px){
- html body #vt #vt-rows .vt-row:has(.rk-par){display:grid;grid-template-columns:42px 1fr}
- html body #vt .vt-row .rk-par{grid-column:1/-1;flex-direction:row;gap:6px}
- html body #vt .vt-row .rk-par button{width:100%;min-width:0}
  html body #vt #vt-rows .vt-row b,html body #rp-mercado .mk-txt b{font-size:18px}
 }
 @media(max-height:510px) {

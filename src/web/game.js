@@ -301,7 +301,7 @@ function manaPotion(id){
  bolsaPocao(id)
 }
 function createSkills(){let s=$('skills');s.innerHTML='';let rows=[['space','⚔','Ataque',attack,'Ataque básico'],['q','✦',p.c.q,()=>skill('q'),'15 mana · 3,8 s'],['e','◈',p.c.e,()=>skill('e'),'22 mana · 7 s'],['r','✺',p.c.r,()=>skill('r'),'40 mana · 13 s'],['h','✚','Poção',potion,'Cura até 65 de vida']];for(let [k,sym,n,fn,desc] of rows){let b=document.createElement('button');b.className='skill';b.id='sk-'+k;b.title=n+' — '+desc;b.innerHTML='<span class="key">'+(k==='space'?'␣':k.toUpperCase())+'</span><span class="symbol">'+sym+'</span><span class="nm">'+n+'</span><span class="cool"></span>';if(p.id==='sam'&&k!=='h'){b.title=n+' — '+({space:'Corte de katana · 1 SQM',q:'Dois cortes frontais, até 2 SQMs · 15 mana · 3,8 s',e:'Avança 3 SQMs na direção atual · 22 mana · 7 s',r:'Rasga até 5 SQMs à frente · 40 mana · 13 s'}[k])}b.onclick=fn;s.append(b)}}
-function updateUI(){if(!p)return;for(let [id,v,max] of [['hp',p.hp,p.maxhp],['mp',p.mp,p.maxmp]]){$(id+'Fill').style.width=clamp(v/max*100,0,100)+'%';$(id+'Text').textContent=paraCima(v)+' / '+paraCima(max)}$('xpFill').style.width=p.xp/needXP()*100+'%';{const falta=Math.max(0,needXP()-p.xp),n=v=>Math.round(v).toLocaleString('pt-BR');$('xpText').textContent=n(p.xp)+' / '+n(needXP())+' · faltam '+n(falta)}$('playerName').textContent=p.nick||p.c.name;$('level').textContent='Nv. '+p.level;$('gold').textContent=p.gold;$('kills').textContent=p.kills;$('pots').textContent=p.pots;$('alive').textContent=zoneName()+' · '+monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(m,p)<=9).length+' criaturas próximas';let z=zoneName();if(z!==currentZone){currentZone=z;$('zoneTag').textContent=z.toUpperCase();if(ready)notify(z)}$('mapCoords').textContent='SQM '+p.gx+', '+p.gy;updateMapMarker();$('target').hidden=!target||target.dead;if(target&&!target.dead){$('targetName').textContent=target.cfg.name+' · '+paraCima(target.hp)+'/'+paraCima(target.maxhp);$('targetHp').style.width=target.hp/target.maxhp*100+'%'}for(let k of ['q','e','r']){let t=p.cd[k]-worldTime;$('sk-'+k).querySelector('.cool').textContent=t>0?Math.ceil(t):''}$('sk-h').disabled=p.pots<=0||p.dead}
+function updateUI(){if(!p)return;for(let [id,v,max] of [['hp',p.hp,p.maxhp],['mp',p.mp,p.maxmp]]){$(id+'Fill').style.width=clamp(v/max*100,0,100)+'%';$(id+'Text').textContent=paraCima(v)+' / '+paraCima(max)}$('xpFill').style.width=p.xp/needXP()*100+'%';{const falta=Math.max(0,needXP()-p.xp),n=v=>Math.round(v).toLocaleString('pt-BR');$('xpText').textContent=n(p.xp)+' / '+n(needXP())+' · faltam '+n(falta)}$('playerName').textContent=p.nick||p.c.name;$('level').textContent='Nv. '+p.level;$('gold').textContent=p.gold.toLocaleString('pt-BR');$('kills').textContent=p.kills;$('pots').textContent=p.pots;$('alive').textContent=zoneName()+' · '+monsters.filter(m=>!m.dead&&!m.passive&&tileDistance(m,p)<=9).length+' criaturas próximas';let z=zoneName();if(z!==currentZone){currentZone=z;$('zoneTag').textContent=z.toUpperCase();if(ready)notify(z)}$('mapCoords').textContent='SQM '+p.gx+', '+p.gy;updateMapMarker();$('target').hidden=!target||target.dead;if(target&&!target.dead){$('targetName').textContent=target.cfg.name+' · '+paraCima(target.hp)+'/'+paraCima(target.maxhp);$('targetHp').style.width=target.hp/target.maxhp*100+'%'}for(let k of ['q','e','r']){let t=p.cd[k]-worldTime;$('sk-'+k).querySelector('.cool').textContent=t>0?Math.ceil(t):''}$('sk-h').disabled=p.pots<=0||p.dead}
 let emBriga=null;
 function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites.warn();
  advance(p,dt);for(let m of monsters)advance(m,dt);updateSam();checkPortal();
@@ -951,10 +951,10 @@ function row(name,note,label,fn,off=false,item=null){
  $('vt-rows').append(line)
 }
 // Quantidades diferentes na mesma linha. Cada botão mantém sua ação original.
-function mostrarPrecos(linha,lote,qt){
+function mostrarPrecos(linha,...lotes){
  const unidade=linha.querySelector('button'),par=document.createElement('div')
  par.className='rk-par'
- for(const [b,n] of [[unidade,1],[lote,qt]]){
+ for(const [b,n] of [[unidade,1],...lotes]){
   const valor=b.textContent
   const tag=document.createElement('span')
   tag.className='vt-qty'
@@ -989,26 +989,40 @@ function trade(id,status=''){
    p.gold-=cost;p.pots+=qty||0;log(msg,'good');refresh(msg)
  };
  if(id==='w_alchemist'){
-   // Pequena de vida: contador `pots` (1 ou 5). As outras vão para a mochila, 1 ou 10 de uma vez; média e grande pedem nível.
-   const pequena=(n,cost)=>()=>commit(cost,null,n+(n===1?' poção comprada':' poções compradas')+' · −'+cost+' ouro',n,'comprar_pocao',{quantas:n})
-   row('Poção de Vida Pequena','Recupera até 65 de vida · Tecla H','5 ouro',pequena(1,5),p.gold<5,{rk:'pocao-vida'})
-   const cinco=document.createElement('button')
-   cinco.type='button';cinco.className='rk-compra';cinco.disabled=p.gold<22
-   coinText(cinco,'22 ouro');cinco.onclick=pequena(5,22)
-   mostrarPrecos($('vt-rows').lastElementChild,cinco,5)
-   const conta=id=>bag.filter(i=>i===id).length;
+   // Pequena de vida: contador `pots`, 22 a cada 5. As outras vão para a mochila; média e grande pedem nível. Até 100 por compra.
+   const precoPequena=n=>Math.floor(n/5)*22+n%5*5,conta=x=>x==='pocoes'?p.pots:bag.filter(i=>i===x).length;
+   const lote=(texto,fn,off)=>{const b=document.createElement('button');b.type='button';b.className='rk-compra';coinText(b,texto.toLocaleString('pt-BR')+' ouro');b.disabled=off;b.onclick=fn;return b};
+   // Repor: completa até 100 as poções que estão na barra (teclas 1 e 2), numa compra só. Sem ouro para tudo, compra o que der, a de vida primeiro.
+   const META=100,falta=[];let resta=p.gold,lugar=cap-Armory.used(bag);
+   for(const x of new Set(window.RPConsumiveis?.agora()||[])){
+    const i=at(x==='pocoes'?'pocao-de-vida':x),tem=conta(x),preco=x==='pocoes'?4.4:i?.price;if(!i||!preco||p.level<(i.level||1))continue;
+    let n=Math.max(0,Math.min(META-tem,Math.floor(resta/preco)));while(n>0&&x==='pocoes'&&precoPequena(n)>resta)n--;
+    if(x!=='pocoes'&&!tem&&n&&lugar--<1)n=0;const custo=x==='pocoes'?precoPequena(n):n*i.price;resta-=custo;falta.push({x,i,tem,n,custo})
+   }
+   if(window.RPWorld?.live()&&falta.length){
+    const custo=falta.reduce((a,f)=>a+f.custo,0),cheias=falta.every(f=>f.tem>=META);
+    const repor=async()=>{if(busy)return;busy=true;const dono=p,feito=[];let erro='';
+     for(const f of falta.filter(f=>f.n)){try{const a=await RPWorld.doing(f.x==='pocoes'?'comprar_pocao':'comprar',f.x==='pocoes'?{quantas:f.n}:{item:f.x,quantas:f.n});if(a.erro){erro=Armory.problem(a.erro);break}feito.push(f.n+' × '+f.i.name)}catch{erro='Sem resposta do servidor. Tente de novo.';break}}
+     busy=false;if(p!==dono||shop.hidden)return;const m=(feito.length?feito.join(' e ')+(erro?'. ':''):'')+erro;if(feito.length)log(feito.join(' e ')+' na mochila','good');refresh(m)};
+    row('Repor a barra',cheias?'As poções das teclas 1 e 2 já estão com '+META+' cada.':falta.map(f=>f.i.name+' '+f.tem+(f.n?' → '+(f.tem+f.n):'')).join(' · '),custo?custo.toLocaleString('pt-BR')+' ouro':'Repor',repor,!custo,falta[0].x==='pocoes'?{rk:'pocao-vida'}:falta[0].i);
+    $('vt-rows').lastElementChild.classList.add('vt-catalogo')
+   }
+   // Quantas o herói já tem, no canto do ícone, como na mochila.
+   const temNoCanto=x=>{const c=$('vt-rows').lastElementChild.querySelector('.rk-casa,.rk-arte'),n=conta(x);if(c&&n){const b=document.createElement('span');b.className='vt-tem';b.textContent=n;b.title='Você tem '+n;c.append(b)}};
+   const pequena=n=>()=>commit(precoPequena(n),null,n+(n===1?' poção comprada':' poções compradas')+' · −'+precoPequena(n)+' ouro',n,'comprar_pocao',{quantas:n});
+   row('Poção de Vida Pequena','Recupera até 65 de vida','5 ouro',pequena(1),p.gold<5,{rk:'pocao-vida'});
+   mostrarPrecos($('vt-rows').lastElementChild,[lote(22,pequena(5),p.gold<22),5],[lote(440,pequena(100),p.gold<440),100]);temNoCanto('pocoes');
    for(const id of ['pocao-de-vida-media','pocao-de-vida-grande','pocao-de-mana','pocao-de-mana-media','pocao-de-mana-grande']){
     const i=at(id);if(!i)continue;
     const efeito=i.values.heal?'Recupera '+i.values.heal+' de vida':'Recupera '+i.values.refill+' de mana',baixo=p.level<(i.level||1);
-    const nota=(baixo?'Nível '+i.level+' · ':i.level>1?'Nv. '+i.level+' · ':'')+efeito+' · você tem '+conta(id);
+    const nota=(baixo?'Nível '+i.level+' · ':i.level>1?'Nv. '+i.level+' · ':'')+efeito;
     const compra=q=>()=>commit(i.price*q,bag.concat(Array(q).fill(id)),q+' × '+i.name+' na mochila · −'+(i.price*q).toLocaleString('pt-BR')+' ouro',0,'comprar',{item:id,quantas:q});
-    row(i.name,nota,i.price+' ouro',compra(1),baixo||p.gold<i.price||Armory.full(bag,id,cap),i);
-    const linha=$('vt-rows').lastElementChild,dez=document.createElement('button');dez.type='button';dez.className='rk-compra';
-    coinText(dez,(i.price*10).toLocaleString('pt-BR')+' ouro');dez.disabled=baixo||p.gold<i.price*10||Armory.used(bag.concat(Array(10).fill(id)))>cap;dez.onclick=compra(10);
-    mostrarPrecos(linha,dez,10)
-    if(baixo)linha.classList.add('vt-locked')
+    const nao=q=>baixo||p.gold<i.price*q||Armory.used(bag.concat(Array(q).fill(id)))>cap;
+    row(i.name,nota,i.price+' ouro',compra(1),nao(1),i);
+    mostrarPrecos($('vt-rows').lastElementChild,[lote(i.price*10,compra(10),nao(10)),10],[lote(i.price*100,compra(100),nao(100)),100]);temNoCanto(id);
+    if(baixo)$('vt-rows').lastElementChild.classList.add('vt-locked')
    }
-   status||='Poções de vida pequenas · '+p.pots+' em estoque'
+   status||='Repor compra o que falta para 100 de cada poção da barra.'
  }else if(id==='w_enchanter'){
    // Só a explicação e os selos: os amuletos ficam na loja do Ferreiro.
    const abrir=()=>{closeWindow();Armory.oficios.abrir('encanto')};
@@ -1020,6 +1034,8 @@ function trade(id,status=''){
    }
    status||='Selo melhor, mais bônus e mais fortes. Os selos caem de Elite, chefe e Eco.'
  }else{
+   // Várias de uma vez (lote.js): só aparece com duas peças ou mais que dá para vender assim.
+   if(window.RPLote&&window.RPWorld?.live()){const {l}=RPLote.monta();if(l.length>1){row('Vender em lote',l.length+' peças até Raro. Escolha a raridade, veja uma por uma e venda tudo junto.','Escolher',()=>{closeWindow();RPLote.abrir()},false,at('mochila-de-couro'));$('vt-rows').lastElementChild.classList.add('vt-catalogo')}}
    for(const key of new Set(bag)){
     const i=at(key),n=bag.filter(k=>k===key).length,cost=i.kit?i.sellGold:Math.min(35,5+3*i.level);
     const travado=window.RPCadeado?.trancado(i);
@@ -1280,6 +1296,14 @@ let modal,previousPause=false,focusZone=1,lastFocus;
 // Caio, o mestre de caça da casa, leva às caçadas, da mais fraca para a mais forte.
 const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,3,15,5,16,6]}];
 const PRIMEIRA_HUNT=guides[0].floors[0];
+// Última caçada de cada personagem (neste navegador). A Casa de Caça abre nela, e em casa o botão IR PARA CASA vira VOLTAR.
+const guardaHunt='rp-ultima-caca-v1';
+let ultimas={};try{ultimas=JSON.parse(localStorage.getItem(guardaHunt)||'{}')||{}}catch{ultimas={}}
+const quemCaca=()=>(window.RPWorld?.user?.()||'')+'/'+(p?.id||'');
+function lembraHunt(z){if(!z?.id||z.room||!guides.some(g=>g.floors.includes(z.id))||ultimas[quemCaca()]===z.key)return;ultimas[quemCaca()]=z.key;try{localStorage.setItem(guardaHunt,JSON.stringify(ultimas))}catch{}}
+const ultimaHunt=()=>{const z=special.find(z=>z.key===ultimas[quemCaca()]);return z&&guides.some(g=>g.floors.includes(z.id))?z:null};
+// Sem caçada lembrada: a mais forte em que o nível já entra.
+function huntDoNivel(){const l=guides.flatMap(g=>g.floors).filter(k=>special[k]);return l.filter(k=>+special[k].level.split('–')[0]<=p.level).at(-1)??l[0]??PRIMEIRA_HUNT}
 function routeStep(q){
  target=null;auto=false;pendingDir=null;keys={};walkGoal=q;path=pathfind(p,q,0,true);clickMark={...q,life:2};
  if(!path.length&&!same(p,q))notify('Caminho bloqueado')
@@ -1297,7 +1321,7 @@ function hideGuide(){
  if(!modal||modal.hidden)return;
  modal.hidden=true;paused=previousPause;keys={};pendingDir=null;lastFocus?.focus?.({preventScroll:true})
 }
-function showGuide(i=PRIMEIRA_HUNT){
+function showGuide(i=ultimaHunt()?.id??huntDoNivel()){
  if(huntAt(p)?.room){notify('Use Sair da sala para voltar para casa.');return}
  if(!ready||p.dead)return;
  if(!guides.some(g=>g.floors.includes(i)))i=PRIMEIRA_HUNT;
@@ -1371,7 +1395,7 @@ function install(){
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível, jóia nem material da Forja, pelo preço de venda. Trancado fica.
- const MATERIAIS=['ferro-ritual','aco-estelar','selo-arcano','nucleo-de-ruptura'];
+ const MATERIAIS=['ferro-ritual','aco-estelar','selo-arcano','nucleo-de-ruptura','selo-comum','selo-incomum','selo-raro','selo-lendario'];
  const espolioNaMochila=()=>rupteryaRPG.bag().map(id=>Armory.book.get(id)).filter(i=>i&&!i.slot&&i.group!=='Consumíveis'&&!MATERIAIS.includes(i.id)&&!i.joia&&!i.pet&&!window.RPCadeado?.trancado(i));
  const pintaVenda=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);$('ol-sell').textContent=l.length?'Vender espólio · +'+v.toLocaleString('pt-BR'):'Sem espólio';$('ol-sell').disabled=!l.length};
  // A bênção é com o Sacerdote, que anda pela casa (abrirBencao).
@@ -1383,12 +1407,12 @@ function install(){
  // Mercado entre jogadores: anúncios de venda. Anunciar custa 2% do preço; quem vende recebe o ouro em "Receber".
  const Mercado=(()=>{
   let d,aba='comprar',dados={ofertas:[],receber:0},busca='',aviso='';
-  const fmt=n=>Number(n).toLocaleString('pt-BR'),it=id=>Armory.book.get(id);
+  const fmt=n=>Number(n).toLocaleString('pt-BR'),it=id=>Armory.book.get(id),qtd=n=>n>1?n+' × ':'',cada=(v,n)=>n>1?' · '+(v/n).toLocaleString('pt-BR',{maximumFractionDigits:1})+' cada':'';
   const pede=async(op,corpo={})=>{if(!window.RPWorld?.live()){aviso='Entre no mundo online para usar o mercado.';pinta();return}
-   try{const a=await RPWorld.doing(op,corpo);if(a.erro)aviso=PROB[a.erro]||Armory.problem(a.erro);else{dados=a.detalhe;aviso=a.detalhe.comprou?it(a.detalhe.comprou).name+' comprado por '+fmt(a.detalhe.preco)+'.':a.detalhe.anunciou?'Anunciado por '+fmt(a.detalhe.preco)+' · taxa de '+fmt(a.detalhe.taxa)+'.':a.detalhe.cancelou?'Anúncio cancelado: o item voltou para a mochila.':a.detalhe.recebeu?'Você recebeu '+fmt(a.detalhe.recebeu)+' de ouro das vendas.':''}}catch{aviso='Sem resposta do servidor. Tente de novo.'}pinta()};
+   try{const a=await RPWorld.doing(op,corpo);if(a.erro)aviso=PROB[a.erro]||Armory.problem(a.erro);else{dados=a.detalhe;aviso=a.detalhe.comprou?qtd(a.detalhe.quantas)+it(a.detalhe.comprou).name+' comprado por '+fmt(a.detalhe.preco)+'.':a.detalhe.anunciou?qtd(a.detalhe.quantas)+it(a.detalhe.anunciou).name+' anunciado por '+fmt(a.detalhe.preco)+' · taxa de '+fmt(a.detalhe.taxa)+'.':a.detalhe.cancelou?'Anúncio cancelado: o item voltou para a mochila.':a.detalhe.recebeu?'Você recebeu '+fmt(a.detalhe.recebeu)+' de ouro das vendas.':''}}catch{aviso='Sem resposta do servidor. Tente de novo.'}pinta()};
   const PROB={oferta_acabou:'Esse anúncio não está mais disponível.',oferta_propria:'Esse anúncio é seu.',nao_negociavel:'Este item não pode ser negociado.',preco_invalido:'Preço inválido.',limite_de_anuncios:'Limite de 20 anúncios ativos.',nada_a_receber:'Nada a receber.',cheia:'Mochila cheia.',longe_da_vila:'O mercado só funciona em casa.'};
-  const linha=(i,texto,botao,fn,off)=>{const r=document.createElement('div');r.className='mk-row';const casa=document.createElement('span');casa.className='rk-casa';casa.append(Armory.icon(i));
-   const t=document.createElement('div');t.className='mk-txt';const nome=document.createElement('b'),sub=document.createElement('small');nome.textContent=i.name;coinText(sub,texto);t.append(nome,sub);
+  const linha=(i,texto,botao,fn,off,n=1)=>{const r=document.createElement('div');r.className='mk-row';const casa=document.createElement('span');casa.className='rk-casa';casa.append(Armory.icon(i));
+   const t=document.createElement('div');t.className='mk-txt';const nome=document.createElement('b'),sub=document.createElement('small');nome.textContent=qtd(n)+i.name;coinText(sub,texto);t.append(nome,sub);
    r.append(casa,t);if(botao){const b=document.createElement('button');b.type='button';b.textContent=botao;b.className=botao==='Comprar'?'rk-compra':'';b.disabled=!!off;b.onclick=fn;r.append(b)}return r};
   function pinta(){if(!d)return;const L=d.querySelector('#mk-l');L.replaceChildren();
    for(const b of d.querySelectorAll('[data-aba]'))b.setAttribute('aria-pressed',String(b.dataset.aba===aba));
@@ -1396,13 +1420,18 @@ function install(){
    const rec=d.querySelector('#mk-r');rec.hidden=!(dados.receber>0);coinText(rec,'Receber '+fmt(dados.receber)+' ouro das vendas');
    if(aba==='comprar'){const q=busca.trim().toLowerCase(),l=dados.ofertas.filter(o=>!o[4]&&it(o[1])&&(!q||it(o[1]).name.toLowerCase().includes(q)));
     if(!l.length)L.textContent=dados.ofertas.some(o=>!o[4])?'Nenhum anúncio com esse nome.':'Ninguém anunciou nada ainda.';
-    for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro · '+o[3]+(o[5]?' · ✦ com marca de Poeira':'')+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Comprar',()=>pede('mercado_comprar',{id:o[0]}),p.gold<o[2]))}
+    for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro'+cada(o[2],o[7])+' · '+o[3]+(o[5]?' · ✦ com marca de Poeira':'')+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Comprar',()=>pede('mercado_comprar',{id:o[0]}),p.gold<o[2],o[7]))}
    else if(aba==='vender'){const bolsa=rupteryaRPG.bag();if(!bolsa.length)L.textContent='Mochila vazia.';
-    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;
+    // O que empilha aparece uma vez só, com a quantidade a anunciar; o preço é o do lote inteiro.
+    const visto=new Set();
+    bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const max=i.slot?1:Math.min(1000,bolsa.filter(x=>x===id).length);if(!i.slot){if(visto.has(id))return;visto.add(id)}
      if(window.RPCadeado?.trancado(i)){const r=linha(i,'Trancado · abra o cadeado no Ferreiro para anunciar','',null);L.append(r);return}
-     const r=linha(i,'Venda na loja: '+fmt(i.sellGold||0)+(RPJoias.texto(i)?' · '+RPJoias.texto(i):''),null),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro');e.value=Math.max(1,(i.sellGold||1)*2);
-     const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.className='rk-compra';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:i.starBase||id,preco:v})};r.append(e,b);L.append(r)})}
-   else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro'+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Cancelar',()=>pede('mercado_cancelar',{id:o[0]})))}}
+     const loja=i.kit?i.sellGold||0:Math.min(35,5+3*i.level),r=linha(i,'',null,null,false,1),sub=r.querySelector('small'),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro'+(max>1?' pelo lote inteiro':''));e.value=Math.max(1,(loja||1)*2*max);
+     let q=max,quanto=null,mexeu=false;const nota=()=>coinText(sub,max>1?'Você tem '+max+' · loja: '+fmt(loja*q)+(e.value>0?cada(+e.value,q):''):'Venda na loja: '+fmt(loja)+(RPJoias.texto(i)?' · '+RPJoias.texto(i):''));
+     if(max>1){quanto=document.createElement('input');quanto.type='number';quanto.min=1;quanto.max=max;quanto.value=max;quanto.className='mk-quanto';quanto.title='Quantos anunciar';quanto.setAttribute('aria-label','Quantos anunciar');quanto.oninput=()=>{q=Math.max(1,Math.min(max,Math.floor(+quanto.value)||1));if(!mexeu)e.value=Math.max(1,(loja||1)*2*q);nota()}}
+     e.oninput=()=>{mexeu=true;nota()};nota();
+     const b=document.createElement('button');b.type='button';b.textContent='Anunciar';b.className='rk-compra';b.onclick=()=>{const v=Math.floor(+e.value);if(!(v>=1)){aviso='Digite um preço.';pinta();return}pede('mercado_anunciar',{posicao:n,item:i.starBase||id,preco:v,quantas:q})};if(quanto){r.classList.add('mk-lote');r.append(quanto)}r.append(e,b);L.append(r)})}
+   else{const l=dados.ofertas.filter(o=>o[4]&&it(o[1]));if(!l.length)L.textContent='Você não tem anúncios ativos.';for(const o of l)L.append(linha(it(o[1]),fmt(o[2])+' de ouro'+cada(o[2],o[7])+(o[6]?.s>0?' · '+RPJoias.resumo(o[6]):''),'Cancelar',()=>pede('mercado_cancelar',{id:o[0]}),false,o[7]))}}
   function abre(){if(!town(p)){notify('O mercado só funciona em casa.');return}
    if(!d){d=document.createElement('dialog');d.id='rp-mercado';d.setAttribute('aria-labelledby','mk-t');
     d.innerHTML='<header><div><small>Sua casa · entre jogadores</small><h2 id="mk-t">Mercado</h2></div><b id="mk-o"></b><button id="mk-x" aria-label="Fechar">×</button></header><nav><button data-aba="comprar">Comprar</button><button data-aba="vender">Vender</button><button data-aba="meus">Meus anúncios</button></nav><input id="mk-q" type="search" placeholder="Buscar item" aria-label="Buscar item"><div id="mk-l"></div><p id="mk-s" role="status"></p><button id="mk-r" class="rk-compra" hidden></button><footer>Anunciar custa 2% do preço, pago na hora. Até 20 anúncios por conta.</footer>';
@@ -1413,7 +1442,7 @@ function install(){
  $('ol-market').onclick=()=>Mercado.abre();window.RPMercado=Mercado;
  $('ol-sell').onclick=()=>{const l=espolioNaMochila(),v=l.reduce((a,i)=>a+i.sellGold,0);if(!l.length)return;
   if(!window.RPWorld?.live()){notify('Entre no mundo online para vender o espólio.');return}
-  const vende=()=>{$('ol-sell').disabled=true;RPWorld.doing('vender_espolio',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{const msg=l.length+(l.length>1?' itens vendidos':' item vendido')+' · +'+v.toLocaleString('pt-BR')+' de ouro';log(msg,'good');notify(msg)}pintaVenda()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaVenda()})};
+  const vende=()=>{$('ol-sell').disabled=true;RPWorld.doing('vender_espolio',{}).then(a=>{if(a.erro)notify(Armory.problem(a.erro));else{const n=a.detalhe?.itens??l.length,msg=n+(n>1?' itens vendidos':' item vendido')+' · +'+Number(a.detalhe?.ganho??v).toLocaleString('pt-BR')+' de ouro';log(msg,'good');notify(msg)}pintaVenda()},()=>{notify('Sem resposta do servidor. Tente de novo.');pintaVenda()})};
   window.RPCadeado?RPCadeado.confirmarLote(l,v,vende):vende()};
  $('ol-close').onclick=hideGuide;$('ol-travel').onclick=()=>{const i=focusZone;HuntRules.confirm(special[i],()=>go(i))};
  modal.onclick=e=>{if(e.target===modal)hideGuide()};
@@ -1485,10 +1514,14 @@ function irParaCasa(){
  const s=casaFalta();if(s){notify('Em batalha: vá para um lugar sem monstros e espere '+s+' s');return false}
  if(mapOpen)toggleMap(false);go(-1);return true
 }
-const casaBtn=document.createElement('button');casaBtn.id='rp-casa';casaBtn.type='button';casaBtn.hidden=true;casaBtn.onclick=()=>irParaCasa();
+// No salão o mesmo botão leva de volta à última caçada, com a pergunta de sempre da Casa de Caça (PvP, nível).
+function voltaCacar(){const z=ultimaHunt();if(!ready||paused||!p||p.dead||!town(p)||!z)return false;HuntRules.confirm(z,()=>go(z.id));return true}
+const casaBtn=document.createElement('button');casaBtn.id='rp-casa';casaBtn.type='button';casaBtn.hidden=true;casaBtn.onclick=()=>town(p)?voltaCacar():irParaCasa();
 document.querySelector('.arena-panel').append(casaBtn);
 setInterval(()=>{
- const z=ready&&p&&huntAt(p),off=!z||!z.id||!!z.room||!!p.dead;if(casaBtn.hidden!==off)casaBtn.hidden=off;if(off)return;
+ const z=ready&&p&&huntAt(p),lar=!!p&&ready&&town(p),volta=lar?ultimaHunt():null,off=!z||(lar?!volta:!z.id)||!!z.room||!!p.dead;if(casaBtn.hidden!==off)casaBtn.hidden=off;if(off)return;
+ if(lar){const t='VOLTAR · '+volta.name.toUpperCase();if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.remove('espera');casaBtn.setAttribute('aria-disabled','false');casaBtn.title='Voltar para a última caçada: '+volta.name}return}
+ lembraHunt(z);
  const s=casaFalta(),t=s?'IR PARA CASA · '+s+' s':'IR PARA CASA';
  if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 20 s depois do último golpe dado ou recebido':'Voltar para casa'}
 },200);

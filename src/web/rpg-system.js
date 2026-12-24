@@ -58,7 +58,7 @@ Object.assign(data.mobs,{
  function message(msg){if(hint){hint.textContent=msg;hint.hidden=false;}if(p&&!p.dead)notify(msg);}
  function icon(item){if(item.kit)return Armory.icon(item);const el=document.createElement("i");el.className="rp-item-icon";el.setAttribute("aria-hidden","true");el.style.backgroundPosition=(item.index%8/7*100)+"% "+(Math.floor(item.index/8)/3*100)+"%";return el;}
  const keys={atk:"Dano",def:"Defesa física",mdef:"Defesa mágica",hp:"Vida",mp:"Mana",haste:"Vel. ataque",move:"Vel. movimento",capacity:"Espaços",cura:"Cura"};
- function itemDescription(item){let a=[item.name,"Nv. "+item.level+" · "+label[item.slot]+" · "+item.rarity];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}if(item.allowed)a.push("Classe: "+item.allowed.map(id=>classes.find(c=>c.id===id)?.name||id).join(", "));if(item.joia)a.push(RPJoias.descricao(item));const jo=RPJoias.texto(item);if(jo)a.push("Jóias "+jo);return a.join(" · ");}
+ function itemDescription(item){let a=[item.name,(item.slot?"Nv. "+item.level+" · "+(label[item.slot]||item.slot):item.group||"Material")+" · "+item.rarity];for(const [k,v] of Object.entries(item.stats)){if(keys[k])a.push("+"+v+(k==="haste"||k==="move"?"%":"")+" "+keys[k]);else if(k==="elements"||k==="resist")for(const [kind,val] of Object.entries(v))a.push("+"+val+"% "+(k==="resist"?"resistência a ":"dano de ")+(data.labels[kind]||kind));}if(item.slot&&item.allowed)a.push("Classe: "+item.allowed.map(id=>classes.find(c=>c.id===id)?.name||id).join(", "));if(item.joia)a.push(RPJoias.descricao(item));const jo=RPJoias.texto(item);if(jo)a.push("Jóias "+jo);return a.join(" · ");}
  let encantos={};setInterval(()=>{if(Object.keys(encantos).length)recalc()},60000);
  // A simulação usa as mesmas regras sem vestir itens, curar ou gastar recursos.
  function calcular(base,nivel,pecas,simular){
@@ -142,6 +142,7 @@ Object.assign(data.mobs,{
    const made=Armory.book.get(r.detalhe?.item);
    return op==='equip'?'Equipado · '+i.name:op==='remove'?'Item devolvido à mochila.':op==='buy'?i.name+' na mochila.':op==='upgrade'?'Forja · '+made.name:r.detalhe.pecas===1?'1 peça equipada.':r.detalhe.pecas+' peças equipadas.'
  }
+ let avisado={};
  // Saque que o servidor sorteou. Os itens já estão na mochila que veio junto.
  function received(r,at){
    for(const id of r.itens){
@@ -149,11 +150,14 @@ Object.assign(data.mobs,{
      log('Loot · '+i.name,'good');Brilho.show(i);
      if(i.pet){float(at.x,at.y-78,'★ '+i.name,'#ffd765');notify('Um pet caiu: '+i.name+'!');log('Pet · '+i.name+', '+i.rarity,'good')}else if(i.joia)float(at.x,at.y-72,'◆ '+i.name,(RPJoias.ler(i.id)?.t.cor||'#ffdb8a'));else if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077');else if(!i.slot&&!i.source&&i.rank>=3){float(at.x,at.y-72,'★ '+i.name,'#ffd765');log('Espólio raro: '+i.name,'good')}
    }
-   for(const id of r.perdidos){
-     const i=Armory.book.get(id);if(!i)continue;
-     const text='Mochila cheia · '+i.name+(r.modo==='eco'?' convertido em '+i.sellGold.toLocaleString('pt-BR')+' ouro':'');
-     log(text,r.modo==='eco'?'good':'bad');if(r.modo==='eco')notify(text)
-   }
+   // Mochila cheia: o que se perderia vai para o depot da conta (servidor, revisao-geral.sql); o espólio vira ouro; sem lugar em nenhum dos dois, perde.
+   // Tudo fica no registro de batalha; o aviso no meio da tela não se repete a cada abate.
+   const nomes=l=>{const n=new Map();for(const id of l){const i=Armory.book.get(id);if(i)n.set(i.name,(n.get(i.name)||0)+1)}return [...n].map(([k,q])=>(q>1?q+' × ':'')+k).join(', ')};
+   const avisa=(tipo,text,seg)=>{log(text,tipo==='perde'?'bad':'good');if(worldTime>=(avisado[tipo]||0)){avisado[tipo]=worldTime+seg;notify(text)}};
+   if(r.depot?.length)avisa('depot','Mochila cheia · no depot: '+nomes(r.depot),45);
+   const troca=r.troca>0?r.perdidos.filter(id=>{const i=Armory.book.get(id);return i&&!i.joia&&!/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|selo-.+)$/.test(id)&&(r.modo==='eco'||!i.slot)}):[],some=r.perdidos.filter(id=>!troca.includes(id));
+   if(troca.length)avisa('troca','Mochila cheia · '+nomes(troca)+' virou '+Number(r.troca).toLocaleString('pt-BR')+' ouro',r.modo==='eco'?0:60);
+   if(some.length)avisa('perde','Mochila e depot cheios · perdido: '+nomes(some),20)
  }
  let lastKit='';
  // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.

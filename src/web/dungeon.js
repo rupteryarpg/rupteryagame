@@ -60,7 +60,6 @@ const RPDungeon=window.RPDungeon=(()=>{
   float(lugarBau().x,lugarBau().y-34,'+'+b.ouro+' ouro','#ffe398');window.RPSom?.fx?.('ouro',.9)
   notify('Baú do Premier: '+[...nomes,b.ouro.toLocaleString('pt-BR')+' de ouro','20 de Poeira Estelar'].join(', '))
   log('Baú do Premier: '+[...nomes,b.ouro.toLocaleString('pt-BR')+' de ouro','20 de Poeira Estelar'].join(', '),'good')
-  if(b.perdidos?.length)log('Mochila cheia: '+b.perdidos.length+' item(ns) do baú ficaram para trás','bad')
   window.rupteryaRPG.received?.({...b,criatura:M()?.premier},p)
  }
  const M=()=>corrida?G.mapas[corrida.mapa]:null

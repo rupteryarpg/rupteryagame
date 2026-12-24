@@ -59,13 +59,21 @@ const RPDepot=window.RPDepot=(()=>{
   const nome=el('b','dp-nome',c.i.name);nome.style.color=rarities[rankOf(c.i)]?.color||'';
   box.append(frame(c.i),nome,menos,f,mais,vai,button('Cancelar',()=>{quanto=null;barra()},'dp-nao'));vai.focus({preventScroll:true})
  }
+ // Materiais dos ofícios, selos e jóias da mochila: vão todos de uma vez, um pedido por tipo. O que está trancado também pode ir.
+ const material=i=>i&&!i.slot&&(!!i.joia||/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|selo-.+)$/.test(i.id));
+ async function guardaMateriais(){
+  if(ocupado||!d)return;const tipos=[...new Set((raw()?.bag||[]).filter(id=>material(book.get(id))))];if(!tipos.length)return;
+  ocupado=true;quanto=null;d.classList.add('dp-espera');const st=d.querySelector('.of-st');let n=0,q=0,erro='';
+  try{for(const id of tipos){const a=await RPWorld.doing('depot_guardar',{posicao:raw().bag.indexOf(id),item:id,quantas:100000});if(a.erro){erro=problem(a.erro);break}dados=a.detalhe;n++;q+=a.detalhe.quantas||0;refresh(true)}}catch{erro='Sem resposta do servidor. Tente de novo.'}
+  finally{ocupado=false;d.classList.remove('dp-espera');st.textContent=(n?q+' materiais no depot'+(erro?'. ':'.'):'')+erro;if(n)window.RPSom?.fx?.('mochila',.6);pinta()}
+ }
  // Dica do item na própria janela, com o mouse. No toque o item vai direto, e outro toque devolve.
  function dica(b,c,lado){
   const tira=()=>d.querySelector('.al-dica')?.remove();
   b.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||d.querySelector('.of-fantasma'))return;tira();
    const t=el('div','rw-tip fi-caixa al-dica');t.append(com(c.e,()=>fichaDica(c.i,{hint:LADOS[lado][2]+(c.max>1?' · Shift leva tudo':'')})));d.append(t);
-   const r=b.getBoundingClientRect(),j=d.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,x=r.left-j.left;
-   t.style.left=(x>w+10?x-w-8:Math.min(j.width-w-10,x+r.width+8))+'px';t.style.top=Math.max(4,Math.min(j.height-h-8,r.top-j.top-20))+d.scrollTop+'px'});
+   const r=b.getBoundingClientRect(),j=d.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,x=r.left-j.left-d.clientLeft;
+   t.style.left=(x>w+10?x-w-8:Math.min(d.clientWidth-w-6,x+r.width+8))+'px';t.style.top=Math.max(4,Math.min(j.height-h-8,r.top-j.top-20))+d.scrollTop+'px'});
   for(const ev of ['pointerleave','pointerdown'])b.addEventListener(ev,tira)
  }
  // Arrastar com o mouse: solta em qualquer ponto do outro lado. No toque, o dedo rola a lista.
@@ -98,7 +106,7 @@ const RPDepot=window.RPDepot=(()=>{
   if(!d?.isConnected||!d.classList.contains('of-depot'))return;d.querySelector('.al-dica')?.remove();
   d.querySelector('.of-bolsa').lastChild.textContent=fmt(p.gold||0);
   const s=raw();visto=JSON.stringify([s?.bag,p.joias,p.locks]);
-  lado('depot',casasDoDepot(),dados?.espacos||30,dados?.ocupa||0);lado('mochila',casasDaMochila(),capacity(s?.equipment),used(s?.bag));barra()
+  lado('depot',casasDoDepot(),dados?.espacos||30,dados?.ocupa||0);lado('mochila',casasDaMochila(),capacity(s?.equipment),used(s?.bag));barra();const m=d.querySelector('.dp-tudo');if(m)m.disabled=ocupado||!(s?.bag||[]).some(id=>material(book.get(id)))
  }
  function abrir(){
   if(!inTown()){notify('O depot fica no salão da sua casa.');return}
@@ -108,7 +116,7 @@ const RPDepot=window.RPDepot=(()=>{
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));ouro.title='Ouro da conta: o mesmo para todos os seus personagens';
   const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');const arte=el('i','dp-bau');arte.style.backgroundImage='url('+DEPOT_ARTE.src+')';cab.append(arte,el('h2','','Depot'),ouro,x);
   const corpo=el('div','dp-corpo');
-  for(const [k,[nome]] of Object.entries(LADOS)){const s=el('section','dp-lado'),h=el('h3','',nome);s.dataset.lado=k;h.prepend(icAtrib(k==='depot'?'estrela':'capacity'));h.append(el('small'));s.append(h,el('div','al-grade'));corpo.append(s)}
+  for(const [k,[nome]] of Object.entries(LADOS)){const s=el('section','dp-lado'),h=el('h3','',nome);s.dataset.lado=k;h.prepend(icAtrib(k==='depot'?'estrela':'capacity'));if(k==='mochila'){const t=button('Guardar materiais',guardaMateriais,'dp-tudo');t.title='Ferro, Aço, Núcleos, selos e jóias vão todos para o depot';h.append(t)}h.append(el('small'));s.append(h,el('div','al-grade'));corpo.append(s)}
   const pe=el('div','dp-pe'),st=el('p','of-st');st.setAttribute('role','status');pe.append(st,el('p','dp-nota','O depot é da conta: todos os seus personagens guardam e tiram daqui.'));
   const q=el('div','dp-quanto');q.hidden=true;d.append(cab,corpo,pe,q);
   d.onclose=()=>{window.RPSom?.fx?.('mochila',.5)};if(!d.open)d.showModal();window.RPSom?.fx?.('mochila',.9);

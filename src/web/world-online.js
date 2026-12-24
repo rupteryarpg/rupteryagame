@@ -140,7 +140,7 @@ function lock(v){
  if(!v&&online)display()
 }
 function friendly(e){
- return ({'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme o e-mail antes de entrar.','User already registered':'Este e-mail já tem uma conta.','Failed to fetch':'Sem conexão com o servidor. Tente novamente.',authentication_required:'Entre novamente na sua conta.',invalid_nickname:'Escolha um nome com 3 a 18 letras ou números, sem símbolos.',nome_em_uso:'Este nome já é de outro jogador. Escolha outro.',rapido_demais:'Muitos pedidos seguidos. Aguarde alguns segundos.',team_locked_in_combat:'Aguarde 10 segundos fora do combate para trocar de classe.',legacy_class:'Escolha uma classe disponível.',session_replaced:'Outra aba assumiu a sessão.'})[e.message]||e.message
+ return ({'Invalid login credentials':'E-mail ou senha incorretos.','Email not confirmed':'Confirme o e-mail antes de entrar.','User already registered':'Este e-mail já tem uma conta.','Failed to fetch':'Sem conexão com o servidor. Tente novamente.',authentication_required:'Entre novamente na sua conta.',invalid_nickname:'Escolha um nome com 3 a 18 letras ou números, sem símbolos.',nome_em_uso:'Este nome já é de outro jogador. Escolha outro.',rapido_demais:'Muitos pedidos seguidos. Aguarde alguns segundos.',limite_exclusoes:'Só dá para excluir personagem 3 vezes por dia. Tente amanhã.',team_locked_in_combat:'Aguarde 10 segundos fora do combate para trocar de classe.',legacy_class:'Escolha uma classe disponível.',session_replaced:'Outra aba assumiu a sessão.'})[e.message]||e.message
 }
 function forget(){
  store(null);try{localStorage.removeItem(guest)}catch{}
@@ -271,6 +271,7 @@ function connection(ok){
 }
 function waitForTick(){return new Promise(resolve=>{const timer=setInterval(()=>{if(!busy){clearInterval(timer);resolve()}},35)})}
 let cheio=0;// quando saiu o último sync completo
+let recusado=0;// quantas vezes seguidas o servidor respondeu com erro ao mesmo pacote
 async function tick(){
  if(!online||busy||joining||!ready||!p)return;
  busy=true;const stamp=serial;
@@ -296,7 +297,7 @@ async function tick(){
   if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false});
   const r=await rpc('sync',packet);
   if(stamp!==serial||!online)return;
-  inFlight=null;connection(true);RPLuta.entregue();
+  inFlight=null;recusado=0;connection(true);RPLuta.entregue();
   // O servidor recebeu o golpe: sai da fila logo depois (proximoGesto).
   if(packet.gesture?.id){const g=gestos.find(x=>x.id===packet.gesture.id);if(g&&!g.ok)g.ok=Date.now()}
   if(entry!==arrival){progress(r);return}
@@ -312,6 +313,9 @@ async function tick(){
   }
  }catch(e){
   msg(friendly(e));connection(false);
+  // O pacote espera a rede voltar e vai de novo, sem contar duas vezes. Mas se o servidor responde e recusa oito vezes seguidas, o problema é o
+  // próprio pacote: ele sai, para o jogo não ficar preso em "Reconectando".
+  if(inFlight&&!/fetch|network|abort|timed? ?out|rapido_demais|Load failed/i.test(e.message)&&++recusado>=8){recusado=0;inFlight=null}
   if(/session_replaced|authentication_required|refresh token|jwt/i.test(e.message)){endSession(true,friendly(e))}
  }finally{busy=false}
 }
@@ -514,7 +518,7 @@ window.addEventListener('keydown',e=>{if(!online||paused||/INPUT|TEXTAREA/.test(
 // Party: authenticated server-side membership, invitations and leader controls.
 const partyStyle=document.createElement('style');partyStyle.textContent='#rp-party{margin-top:8px;padding:7px;border:1px solid #957b50;background:#171821;color:#ebd7ae;font-size:11px}#rp-party-members{display:grid;gap:4px;margin:4px 0}#rp-party-status,#rp-party-invite,#rp-party-out{margin:4px 0;line-height:1.4}.rp-party-member{display:flex;align-items:center;justify-content:space-between;gap:6px}.rp-party-member span{overflow-wrap:anywhere}#rp-party button{min-height:29px;margin:2px;border:1px solid #856c42;background:#25262f;color:#eedbb6}#rp-party-invite span{display:block;color:#f6cf83}#rp-party-invite:empty,#rp-party-out:empty{display:none}';
 document.head.append(partyStyle);
-const partyBox=document.createElement('section');partyBox.id='rp-party';partyBox.innerHTML='<b>Party (4 jogadores)</b><div id="rp-party-status"></div><div id="rp-party-members"></div><div id="rp-party-invite"></div><div id="rp-party-out"></div><button id="rp-party-send" type="button">Convidar alvo</button><button id="rp-party-leave" type="button">Sair da party</button>';
+const partyBox=document.createElement('section');partyBox.id='rp-party';partyBox.innerHTML='<b>Party (5 jogadores)</b><div id="rp-party-status"></div><div id="rp-party-members"></div><div id="rp-party-invite"></div><div id="rp-party-out"></div><button id="rp-party-send" type="button">Convidar alvo</button><button id="rp-party-leave" type="button">Sair da party</button>';
 $id('rp-connected').append(partyBox);
 let partyState=null,partyBusy=false,lastInvite='',partySignature='';
 const errors={enter_online_first:'Entre no mundo primeiro.',target_offline:'Jogador offline.',already_in_party:'Jogador já está em uma party.',leader_only:'Somente o líder pode convidar ou remover.',party_full:'Party cheia.',invite_pending:'Este jogador já tem um convite.',invite_expired:'Convite expirado.',leader_offline:'Líder offline.',rapido_demais:'Muitos pedidos seguidos. Aguarde alguns segundos.'};
@@ -550,7 +554,7 @@ function partyScreen(){
 function drawParty(){
  const signature=JSON.stringify(partyState);if(signature!==partySignature){partySignature=signature;
  const st=$id('rp-party-status'),members=$id('rp-party-members'),invite=$id('rp-party-invite'),out=$id('rp-party-out');
- st.textContent=partyState?.party_id?'Grupo ativo · '+partyState.members.length+'/4':'Sem grupo';members.replaceChildren();invite.replaceChildren();out.replaceChildren();
+ st.textContent=partyState?.party_id?'Grupo ativo · '+partyState.members.length+'/5':'Sem grupo';members.replaceChildren();invite.replaceChildren();out.replaceChildren();
  for(const m of partyState?.members||[]){const row=document.createElement('div');row.className='rp-party-member';const name=document.createElement('span');name.textContent=(m.leader?'★ ':'')+m.nick+' · Nv. '+m.level+' · '+(m.online?m.hp+'%':'Offline');row.append(name);
  if(partyState.leader===self?.id&&m.id!==self.id){const k=document.createElement('button');k.type='button';k.textContent='Remover';k.onclick=()=>partyRequest('kick',{target:m.id});row.append(k)}members.append(row);}
  if(partyState?.invitation){const inv=partyState.invitation,t=document.createElement('span');t.textContent=inv.nick+' convidou você';invite.append(t);for(const [label,op] of [['Aceitar','accept'],['Recusar','decline']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>partyRequest(op);invite.append(b)}const key=inv.from+'|'+inv.expires_at;if(key!==lastInvite)lastInvite=key;}
@@ -588,6 +592,9 @@ function monstroDoGolpe(o,alvo){
 function myTarget(){try{return target&&!target.dead&&!target.cfg?.room&&Number.isInteger(target.index)?target.index:null}catch{return null}}
 setInterval(()=>{if(online){if(partyState?.party_id||Date.now()-partyAt>=2500){partyAt=Date.now();partyRequest('status',{alvo:myTarget(),...(window.RPDev?{dev:RPDev.lista(),golpes:RPDev.golpes()}:{})})}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
 
+// Vida de um jogador por perto, em %: a que ele mandou na luta (luta-junta.js) ou, na sala de chefe, a da sala. Fora disso não se sabe por aqui.
+const vidaViva=v=>!v?null:v.vp!=null&&performance.now()-(v.lutaEm||0)<2500?v.vp:Salas.active()?v.hp:null;
+
 // O corpo entra na ordem de profundidade do mapa, junto com criaturas e objetos. O nome fica por cima.
 // Party em azul: nome e barra de vida (os meus também, quando estou em party).
 const PARTY_BLUE='#3f9dff',PARTY_NAME='#9fd2ff';
@@ -623,7 +630,7 @@ const oldRender=render;render=function(){
   const x=Math.round(v.rx),y=Math.round(v.ry),ally=isPartyMember(v.id),sobe=barraHeroi(v.class_id,v.outfit)-47,gvg=window.RPGvg?.active()&&v.lado,color=gvg?(v.lado===RPGvg.lado()?PARTY_NAME:'#ff8a7a'):ally?PARTY_NAME:v.pvp?'#ff9a8a':'#bfe1b2';
   ctx.lineWidth=2;ctx.strokeStyle='#141917';ctx.strokeText(v.nick,x,y-51-sobe);ctx.fillStyle=color;ctx.fillText(v.nick,x,y-51-sobe);
   window.rpTagGuilda?.(ctx,v.guilda,v.cargo,x,y-62-sobe);ctx.font='12px Jersey,monospace';
-  ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47-sobe,36,5);const vida=ally?(partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46-sobe,34*Math.max(0,Math.min(100,vida))/100,3);
+  ctx.fillStyle='#151917';ctx.fillRect(x-18,y-47-sobe,36,5);const vida=ally?(vidaViva(v)??partyState?.members?.find(m=>m.id===v.id)?.vida??v.hp):v.hp;ctx.fillStyle=ally?PARTY_BLUE:color;ctx.fillRect(x-17,y-46-sobe,34*Math.max(0,Math.min(100,vida))/100,3);
  }
  ctx.restore()
 };
@@ -732,7 +739,8 @@ Object.assign(window.RPWorld,{
  updateMode,setMode,pvp:()=>!!self?.pvp,alvoPvp:()=>{const v=rivalPvp();return v?{id:alvoPvp,x:v.rx,y:v.ry,nick:v.nick}:null},risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,
  // Membros da party, menos eu. Quem está perto usa a posição ao vivo; os outros, a do último status.
- grupo:()=>(partyState?.party_id?partyState.members:[]).filter(m=>m.id!==self?.id).map(m=>{const v=peers.get(m.id);return {...m,perto:!!v,x:v?v.rx:m.x,y:v?v.ry:m.y}}),
+ // A vida de quem está perto é a da luta, que chega a cada pedido (vidaViva); a do status é a de quem está longe.
+ grupo:()=>(partyState?.party_id?partyState.members:[]).filter(m=>m.id!==self?.id).map(m=>{const v=peers.get(m.id);return {...m,online:m.online||!!v,perto:!!v,vida:vidaViva(v)??m.vida,x:v?v.rx:m.x,y:v?v.ry:m.y}}),
  lider:()=>partyState?.party_id?partyState.leader:null,
  souLider:()=>!!partyState?.party_id&&partyState.leader===self?.id,
  allies:()=>[...peers.values()].filter(v=>v.hp>0&&isPartyMember(v.id)).map(v=>({id:v.id,x:v.rx,y:v.ry}))
