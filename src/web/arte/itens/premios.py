@@ -13,7 +13,7 @@ from refeitos import paleta
 LINHA=32
 NOVAS={
  'gosma':'0c2408 1c4a10 3a8a18 6cc42a b0f04c ecffb0','limo':'101a0c 203c14 36661e 5a9a2c 94cc48 d8f08c','marmore':'2a2632 4c4854 787480 a8a4aa d2ced0 f6f4f0','rocha':'1e1a24 38323e 5c5460 88808a b4acb0 dcd6d4',
- 'terracota':'2e1410 5e2a1c 96482c c4704a e4a07a f8d4b4','bronze_velho':'1c100a 44240e 7c4a1c b07a30 dcae58 f8e4a8','creme':'3a2a22 6e5644 a88c6c d2b894 eedcbc fff6e0','pele_mar':'08202a 124250 226e7c 4ca4a8 92d4cc dcf6ec',
+ 'marfim':'3a2e36 6e6068 a49a9c cfc8c4 ebe6de fffdf6','rosada':'2a1218 5a2a30 94504c c47c6c e6ac94 fadcc8','bronze_velho':'1c100a 44240e 7c4a1c b07a30 dcae58 f8e4a8','creme':'3a2a22 6e5644 a88c6c d2b894 eedcbc fff6e0','pele_mar':'08202a 124250 226e7c 4ca4a8 92d4cc dcf6ec',
  'palido':'3a3a4c 646478 9698a8 c4c8d0 e6eaea ffffff','abismo':'060a1c 0e1838 1a2c5c 2c4a88 5478b8 9cbce4','ceu':'182a52 2c4e8a 4a7ec0 82b4e6 bcdcf8 f2fbff','pena':'4a2c10 8a5a20 c89440 ecc878 fbe8b8 fffaea'}
 RAMPAS.update({k:[cor_hx(c) for c in v.split()] for k,v in NOVAS.items()})
 for k in ('gosma','limo','bronze_velho','ceu'):entalhe.R[k]=entalhe.hx(NOVAS[k])
@@ -69,12 +69,66 @@ def lasca(a,pts):
         if any(abs(x-u)+abs(y-v)<=1 for u,v in pts):a[y,x]=PRETO
     return a
 def musgo(a,pts,rampa='limo'):
-    """Tufo de musgo que nasce no alto da pedra e desce em franja: cada um é (x, y, largura)."""
+    """Tufo de musgo: nasce no primeiro ponto claro abaixo de (x, y), em cada coluna, e desce em lóbulos, com sombra embaixo. (x, y, largura)."""
     for x,y,w in pts:
         for dx in range(w):
-            h=(1,3,2,4,2,3,1)[(dx+x)%7] if 0<dx<w-1 else 1
-            for dy in range(h):
-                if 0<=y+dy<32 and 0<=x+dx<32 and a[y+dy,x+dx,3] and L(a[y+dy,x+dx].astype(float))>34:a[y+dy,x+dx]=E(amostra(rampa,190 if dy==0 and dx%3 else 128 if dy<h-1 else 78))
+            h=1+round(2.4*np.sin(np.pi*(dx+.6)/(w+.2)))-(dx+x)%2;v=[q for q in range(y,min(32,y+4)) if a[q,x+dx,3] and L(a[q,x+dx].astype(float))>40]
+            if not v or h<1:continue
+            for dy in range(h+1):
+                q=v[0]+dy
+                if q<32 and a[q,x+dx,3] and L(a[q,x+dx].astype(float))>34:a[q,x+dx]=E(amostra(rampa,(176 if dx<w*.6 else 132)-44*dy)) if dy<h else E(a[q,x+dx,:3]*.62)
+    return a
+def limpa(a,id,cx,cy,r,rampa,luz=196,dx=5,dy=5):
+    """Tira o emblema dourado da peça de origem e devolve a placa lisa, com a luz de cima e da esquerda."""
+    o=A(original(id)).astype(int)
+    for y in range(32):
+        for x in range(32):
+            if (x-cx)**2+(y-cy)**2<=r*r and o[y,x,3] and o[y,x,0]-o[y,x,2]>54:a[y,x]=E(amostra(rampa,max(90,min(236,luz-dx*(x-cx)-dy*(y-cy)))))
+    return a
+def entalhado(a,cond,passo=4):
+    """Barra de mármore com o corte da pedra: um talho escuro a cada quatro pontos."""
+    o=a.copy()
+    for y in range(1,31):
+        for x in range(1,31):
+            if cond(x,y,o) and (x+y)%passo==0:a[y,x]=E(o[y,x,:3]*.72)
+    return a
+def marmoreo(x,y,a):
+    r,g,b,al=map(int,a[y,x]);return al and .3*r+.59*g+.11*b>118 and max(r,g,b)-min(r,g,b)<26
+def beira(a,caixa,rampa,ganho=1.5,soma=30,dist=1):
+    """Pinta com outro material a beira clara de uma abertura escura (o capuz em volta do rosto)."""
+    x0,y0,x1,y1=caixa;esc=np.zeros((32,32),bool);esc[y0:y1,x0:x1]=((a[...,3]>0)&(L(a.astype(float))<30))[y0:y1,x0:x1];m=esc.copy()
+    for _ in range(dist):m=viz(m,True)
+    k=m&~esc&(a[...,3]>0)&(L(a.astype(float))>40)
+    for y,x in zip(*np.where(k)):a[y,x]=E(amostra(rampa,min(240,L(a[y,x].astype(float))*ganho+soma)))
+    return a
+def dentro(pts):
+    """Polígono na grade de 32: vale o ponto com mais da metade coberta."""
+    m,_=poli(pts);k=m.shape[0]//32;return m.reshape(32,k,32,k).mean((1,3))>.5
+# --- asas e penas tiradas de peças do jogo, ponto por ponto -----------------------------------------------------------------------------
+RECORTES={'asa':('passos-alados',[(19.4,17.6),(19.6,9.5),(27,2.4),(31,2.4),(30.4,8),(25,17.6)]),'asa-grande':('elmo-da-garca',[(17.6,9),(27,0),(31,0),(29.6,10),(27,17.6),(19.4,17.6)]),'pena':('chapeu-do-batedor',[(18.4,15.4),(18.4,8.6),(23.6,3.4),(29.6,3.4),(29.6,9),(26.4,9),(22.6,15.4)])}
+def recorte(nome,mapa,espelha=False):
+    """Pedaço de uma peça do jogo com outra cor, já com o contorno dela e encostado no canto de cima à esquerda."""
+    id,pts=RECORTES[nome];m=dentro(pts);o=A(remodela(original(id),mapa));o[~m]=0;ys,xs=np.where(o[...,3]>0);o=o[ys.min():ys.max()+1,xs.min():xs.max()+1];return o[:,::-1] if espelha else o
+def encaixa(a,r,x0,y0,atras=False):
+    """Encaixa o recorte com o canto em (x0, y0); atras=True só preenche o que está vazio ou é contorno."""
+    h,w=r.shape[:2]
+    for y in range(h):
+        for x in range(w):
+            u,v=x0+x,y0+y
+            if r[y,x,3] and 0<=u<32 and 0<=v<32 and not(atras and a[v,u,3] and L(a[v,u].astype(float))>30):a[v,u]=r[y,x]
+    return a
+def plumagem(a,cond,rampa,fila=3,larg=3,luz=(212,168,112)):
+    """Fileiras de penas curtas por cima de um pano: ponta clara, meio e base escura, uma fila deslocada da outra."""
+    o=a.copy()
+    for y in range(32):
+        for x in range(32):
+            if cond(x,y) and o[y,x,3] and L(o[y,x].astype(float))>34:
+                f=y//fila;u=(x+(f%2)*(larg//2+1))%larg;k=y%fila;t=luz[2] if k==0 or u==larg-1 else luz[1] if k==1 else luz[0];a[y,x]=E(amostra(rampa,max(40,min(244,t+(L(o[y,x].astype(float))-90)*.55))))
+    return a
+def membrana(a,pts,rampa,luz=(96,62)):
+    """Pele de barbatana entre as lâminas: preenche só o que é vazio ou contorno dentro do polígono."""
+    m=dentro(pts)
+    for y,x in zip(*np.where(m&((a[...,3]==0)|(L(a.astype(float))<34)))):a[y,x]=E(amostra(rampa,luz[int((x+y)%4==0)]+6*(y%2)))
     return contorna(a)
 def apaga(a,cx,cy,r,mapa_id,mapa,rampa):
     """Some com o emblema da peça de origem: os pontos frios dentro do círculo voltam a ser pano."""
@@ -107,13 +161,21 @@ def barbatana(i,pts,mat,raio,z=5):
     i.poe(m,z+chanfro(d,1,.5),mat,.02,brilho=.4)
     for q in ps:mm,zz,uu,ww=cano(b,q,.75,.45);i.poe(mm,zz+z+.6,raio,.06,brilho=.4)
 def pontos(a,pts,rampa='turquesa'):
-    """Pontos de luz: miolo claro e um halo de 1 px na mesma cor, mais escuro."""
+    """Pontos de luz no pano: um ponto aceso e, embaixo e à direita, o reflexo dele meio misturado com o pano."""
     for x,y in pts:
         if not a[y,x,3]:continue
-        for dx,dy in ((1,0),(-1,0),(0,1),(0,-1)):
-            if a[y+dy,x+dx,3] and L(a[y+dy,x+dx].astype(float))>34:a[y+dy,x+dx]=E(amostra(rampa,92))
-        a[y,x]=E(amostra(rampa,232))
+        for dx,dy in ((1,0),(0,1)):
+            if a[y+dy,x+dx,3] and L(a[y+dy,x+dx].astype(float))>34:a[y+dy,x+dx]=E((a[y+dy,x+dx,:3]*.4+np.array(amostra(rampa,120))*.6).astype(int))
+        a[y,x]=E(amostra(rampa,226))
     return a
+def porcor(id,*regras):
+    """regras: (condição de r,g,b,x,y no ícone de origem; mapa). Para peças em que o matiz sozinho não separa as partes."""
+    o=A(original(id));r,g,b=[o[...,k].astype(int) for k in range(3)];y,x=np.mgrid[:32,:32];feito=np.zeros((32,32),bool);s=o.copy()
+    for c,mapa in regras:
+        k=np.broadcast_to(c(r,g,b,x,y),(32,32))&~feito;s[k]=base(id,mapa)[k];feito|=k
+    return s
+def mascara(id,c):
+    o=A(original(id));r,g,b=[o[...,k].astype(int) for k in range(3)];y,x=np.mgrid[:32,:32];m=np.broadcast_to(c(r,g,b,x,y),(32,32));return lambda x,y:m[y,x]
 def caminho(i,pts,r0,r1,mat,z=0,tom=0,brilho=.45,parte=None):
     pp=parte;n=len(pts)-1
     for q,(a,b) in enumerate(zip(pts,pts[1:])):
@@ -158,7 +220,7 @@ def espada_gosma():
     return I(gruda(a,lambda i:pingos(i,[(9,24.4,2.4,1.05),(14.4,19.2,4.4,1.2),(18.8,14.8,1.8,1)],z=2)))
 def machado_gosma():
     a=partes('machado-de-freixo',(lambda x,y:(x<=13)&(y>=3),todos(('gosma',1.12,8))),(lambda x,y:(y<=9)&(x>=13),todos(('ouro',1.05,0))),(TUDO,{'laranja':'couro','vermelho':'couro','cinza':('ouro',1.05,0),'roxo':'couro'}))
-    return I(gruda(a,lambda i:pingos(i,[(5.4,17,5.4,1.25),(10,20.4,5,1.15)],z=2)))
+    return I(gruda(a,lambda i:pingos(i,[(9.4,21,4.6,1.15)],z=2)))
 def duplo_gosma():
     a=partes('gemeas-de-cinza',(TUDO,{'cinza':('ouro',.95,0),'roxo':'ouro','vermelho':('gosma',1.25,18),'laranja':'ouro'}))
     b=partes('gemeas-de-cinza',(TUDO,{'vermelho':'couro','cinza':('ouro',.95,0),'roxo':'ouro','laranja':'ouro'}));y,x=np.mgrid[:32,:32];k=(y>=14)&(x<=15);a[k]=b[k]
@@ -169,10 +231,10 @@ def arco_gosma():
     for k in (8,14):mm,zz=bola(*P[k],2.3);i.poe(mm,zz*.8+3.2,'ouro',brilho=.6)
     pingos(i,[(P[5][0]+.4,P[5][1],2.2,.9),(P[17][0],P[17][1]+1,4.2,1.1),(P[20][0]+.6,P[20][1]+1,2.4,.9)],z=2.5);nucleo(i,*P[11],2.9,6);return i.imagem()
 def cajado_gosma():
-    i=Peca();cabo_arma(i,(4.4,28.6),(18.4,14.6),'madeira','ouro',1.45,(4,12,14),1.7);nucleo(i,21.8,11.4,6.2,2)
-    pingos(i,[(24.8,16.4,4.4,1.2),(20.4,17,2.2,.9)],z=5)
-    for pts in (((17.6,15.4),(14.4,11),(15.8,6.6)),((17.2,14.6),(21.6,18),(27.2,15.4))):garra(i,pts,'ouro',9,1.3)
-    coroa(i,23.6,6,3.3,3.4,.42,10);return i.imagem()
+    i=Peca();cabo_arma(i,(4.4,28.6),(17.6,15.4),'madeira','ouro',1.45,(4,12,15),1.7);mm,zz=bola(21.6,11.6,6.3);d=np.hypot(X-20,Y-10)/6.3;i.poe(mm,zz*.62+3,'gosma',-.10-.08*(d>.95),brilho=.45)
+    for x,y,r in ((23.6,14,.9),(24.6,9.6,.7),(19.4,14.6,.6)):i.poe(np.hypot(X-x,Y-y)<=r,11,'gosma',.42,luz=True)
+    pingos(i,[(24.6,16.4,4.6,1.2)],z=4)
+    mm,zz=bola(17.2,15.8,2.7);i.poe(mm,zz+5,'ouro',.04,brilho=.8);coroa(i,24.4,6.6,4.1,4.4,.5,12);return i.imagem()
 def maca_gosma():
     i=Peca();cabo_arma(i,(4.6,28.2),(17.6,15),'couro','ouro',1.4,(3,5,15.6),2,True);nucleo(i,21.4,10.8,6,2)
     for a in (0,55,110,180,235,290):
@@ -184,18 +246,21 @@ def bastao_gosma():
     for (x,y),h in ((a,2.2),(b,4.6)):nucleo(i,x+(.8 if x>15 else -.8),y-(.8 if x>15 else -.8),3.5,3);pingos(i,[(x+(2.4 if x>15 else .8),y+2,h,1.05)],z=4)
     return i.imagem()
 # --- 20: o Colosso Partido e a Cidade de Pedra ------------------------------------------------------------------------------------------
-def pedra(id,racha,musgos,lascas=()):
-    a=base(id,{'cinza':('marmore',.95,0),'laranja':('rocha',.8,0),'amarelo':('rocha',.8,0),'vermelho':'rocha'});a=A(paleta(I(a),9))                       # poucas cinzas na pedra: sobra lugar para a luz e o musgo
+def pedra(id,racha,musgos,lascas=(),liso=None,saiote=None):
+    a=base(id,{'cinza':('marmore',.95,0),'laranja':('rocha',.8,0),'amarelo':('rocha',.8,0),'vermelho':'rocha'})
+    if liso:a=limpa(a,id,*liso,'marmore')
+    if saiote:
+        x0,y0,x1,y1=saiote;b=base(id,todos(('rocha',.72,-8)));a[y0:y1,x0:x1]=b[y0:y1,x0:x1]
+    a=A(paleta(I(a),9))                       # poucas cinzas na pedra: sobra lugar para a luz e o musgo
     if lascas:a=lasca(a,lascas)
     for r in racha:a=rachadura(a,r)
-    return I(musgo(a,musgos))
-COLUNA=['mmmmm',' msk ',' msk ',' msk ','mmmsk'];PEDRA={'m':('marmore',214),'s':('marmore',128),'k':('marmore',74)}
-def barro(id,emblema=None,coluna=None,musgos=(),mais=lambda a:a):
-    m={'roxo':('terracota',1.5,-8),'azul':('terracota',1.5,-8),**{k:'marmore' for k in('ciano','verde','amarelo','laranja','cinza')}};a=base(id,m)
-    if emblema:a=apaga(a,*emblema,id,m,'terracota')
-    a=A(paleta(I(a),13))
-    if coluna:a=pinta(a,COLUNA,*coluna,PEDRA)
-    return I(musgo(mais(a),musgos))
+    return I(contorna(musgo(a,musgos)))
+def cidade(id,mapa,antes=None,talho=True):
+    """Pedra rosada da cidade escavada, com barra de mármore entalhada."""
+    a=base(id,mapa)
+    if antes:a=antes(a)
+    return I(contorna(entalhado(a,marmoreo) if talho else a))
+ROSA=('rosada',1.45,6);MARES={'azul':ROSA,'roxo':ROSA,**{k:('marfim',1.1,24) for k in('ciano','verde','amarelo','cinza')},'laranja':('bronze_velho',1.2,6)}
 # --- 30: as jóias de Astério ------------------------------------------------------------------------------------------------------------
 def anel_asterio(cor,metal):
     a=A(remodela(original('anel-da-fagulha'),{'amarelo':metal,'laranja':metal,'vermelho':cor}));a[:7,19:]=0
@@ -213,52 +278,70 @@ def leviata(id,*fs):
     for f in fs:a=poe(a,peca(f))
     return I(a)
 def fundo(id,luzes,emblema=None,mais=None):
-    m={'roxo':('abismo',1.15,6),'azul':('abismo',1.15,6),'ciano':'turquesa','verde':'turquesa','amarelo':'pele_mar','laranja':'pele_mar','cinza':'palido'};a=base(id,m)
+    m={'roxo':('abismo',1.15,6),'azul':('abismo',1.15,6),'ciano':'turquesa','verde':'turquesa','amarelo':'pele_mar','laranja':'pele_mar','cinza':('pele_mar',1.1,6)};a=base(id,m)
     if emblema:a=apaga(a,*emblema,id,m,'abismo')
     a=pontos(a,luzes)
     return I(poe(a,peca(mais)) if mais else a)
-def isca(i):
-    """A luz que o peixe do fundo carrega na testa."""
-    caminho(i,[(13,5),(15,2),(20,1.4),(24,3.4),(25,6.6)],.62,.62,'aco',4);mm,zz=bola(25,8.6,2.5);i.poe(mm,zz+4,'celeste',.25,brilho=.9,luz=True)
+def capuz_fundo():
+    """No escuro do capuz pende a luz do peixe do fundo."""
+    a=base('capuz-do-bosque',{'verde':('abismo',.86,-6),'amarelo':('abismo',.7,2),'laranja':'abismo','cinza':'abismo'});a=beira(a,(12,8,27,24),'turquesa',1.0,30)
+    for x,y in ((23,9),(22,10),(21,11)):a[y,x]=E(amostra('pele_mar',110))
+    for x,y,l in ((20,12,236),(21,12,206),(20,13,206),(21,13,150),(19,12,70),(19,13,70),(20,14,70),(21,14,60),(22,12,70),(22,13,60),(20,11,70)):a[y,x]=E(amostra('turquesa',l))
+    return I(pontos(a,[(9,8),(14,5),(7,22),(9,15)]))
+def luvas_fundo():
+    a=base('luvas-do-oni',{'vermelho':('abismo',1.5,16),'laranja':('pele_mar',1.0,10),'amarelo':('pele_mar',1.0,10),'roxo':('abismo',1.25,10),'cinza':('abismo',1.25,10)});return I(pontos(a,[(20,6),(13,14)]))
 # --- 50: o Grifo Real --------------------------------------------------------------------------------------------------------------------
 CEU={'cinza':('ceu',1.0,0),'laranja':'ouro','amarelo':'ouro','vermelho':'ouro'}
 PANO={'roxo':('ceu',1.75,46),'azul':('ceu',1.75,46),**{k:'ouro' for k in('ciano','verde','amarelo','laranja','cinza')}}
-def grifo(id,mapa,penas=(),gemas=(),emblema=None):
-    """penas: (base, ponta, largura, cor)"""
-    a=base(id,mapa) if mapa else id
-    if emblema:a=apaga(a,*emblema,id,mapa,'ceu')
-    def f(i):
-        for k,(p,q,l,c) in enumerate(penas):pena(i,p,q,l,c,3+k*.25)
-        for x,y,r,c in gemas:gema(i,x,y,r,'ouro',c,8)
-    return I(poe(a,peca(f)))
+AZUL=('ceu',1.6,30);CREME={**todos(('creme',1.1,12))};DOURADA={**todos(('ouro',1.0,14))}
+def elmo_guarda():
+    m=dentro(RECORTES['asa-grande'][1]);a=partes('elmo-da-garca',(lambda x,y:m,DOURADA),(TUDO,{'cinza':('ceu',1.0,-4),'roxo':('ceu',1.0,-4),'laranja':'ouro','amarelo':'ouro','vermelho':'ouro','azul':'ceu'}));return I(a)
+def peitoral_guarda():
+    """As escamas do Peitoral de Jade viram penas de aço; asas nos ombros."""
+    a=porcor('peitoral-de-jade',(lambda r,g,b,x,y:r>g+14,todos(('ouro',1.2,4))),(lambda r,g,b,x,y:True,todos(('ceu',1.3,2))))
+    encaixa(a,recorte('asa',CREME),20,1);encaixa(a,recorte('asa',CREME,True),1,1);return I(contorna(a))
+def manoplas_guarda():
+    a=partes('garras-de-latao',(lambda x,y:x-y>=6,todos(('ceu',1.3,12))),(TUDO,todos(('ouro',1.0,6))));return I(contorna(encaixa(a,recorte('asa',CREME),20,0)))
+def chapeu_pena():
+    a=base('chapeu-das-mares',{'azul':('ceu',1.55,8),'roxo':('ceu',1.55,8),'ciano':('ouro',1.0,0),'verde':('ouro',1.0,0),'amarelo':'ouro','laranja':'ouro','cinza':'ouro'});return I(contorna(encaixa(a,recorte('pena',{**todos(('creme',1.05,10))}),18,2)))
+def manto_pena():
+    """A capa do colete do bosque vira um manto de penas claras."""
+    capa=lambda r,g,b,x,y:(g>=r-2)&(b<g-14);a=porcor('colete-do-bosque',(lambda r,g,b,x,y:(x>=19)&(x<=23)&(((y>=7)&(y<=12))|((y>=20)&(y<=24))),todos(('ouro',1.0,6))),(capa,todos(('creme',1.5,24))),(lambda r,g,b,x,y:True,todos(('ceu',1.35,6))))
+    return I(plumagem(a,mascara('colete-do-bosque',capa),'creme'))
+def calcas_pena():
+    saia=lambda r,g,b,x,y:(r>g+34)&(r>b+26)&(y<=15)&((x<=12)|(x>=20));a=porcor('haidate-do-oni',(lambda r,g,b,x,y:(r>g+30)&(g>b+24),todos(('ouro',1.15,4))),(saia,todos(('creme',1.5,30))),(lambda r,g,b,x,y:True,todos(('ceu',1.75,14))))
+    for y in range(21,25):
+        for x in (*range(8,11),*range(22,25)):
+            if a[y,x,3] and L(a[y,x].astype(float))<40:a[y,x]=E(amostra('ceu',88-10*(x%2)-6*(y-21)))
+    return I(plumagem(a,mascara('haidate-do-oni',lambda r,g,b,x,y:saia(r,g,b,x,y)&~((r>g+30)&(g>b+24))),'creme'))
+def luvas_pena():
+    a=partes('luva-de-couro',(lambda x,y:(y>=20)&(y<=23)&(x>=10)&(x<=15),todos(('ouro',1.2,14))),(lambda x,y:y>=23,todos(('creme',1.5,20))),(TUDO,todos(('ceu',1.5,12))));return I(plumagem(a,lambda x,y:y>=24,'creme'))
+def botas_pena():
+    a=partes('botas-de-trilha',(lambda x,y:(x>=22)&(x<=25)&(y>=18)&(y<=22),todos(('ouro',1.2,10))),(lambda x,y:y<=8,todos(('creme',1.5,20))),(TUDO,todos(('ceu',1.5,12))));return I(plumagem(a,lambda x,y:y<=8,'creme'))
+def grifo(id,mapa):return I(base(id,mapa))
 JUR,LUA,GEA='-do-juramento','-da-lua-velada','-da-geada'
 ITENS={
  'lamina-do-rei-gosma':espada_gosma,'machado-do-rei-gosma':machado_gosma,'gemeo-do-rei-gosma':duplo_gosma,'arco-do-rei-gosma':arco_gosma,'cajado-do-rei-gosma':cajado_gosma,'maca-do-rei-gosma':maca_gosma,'bastao-do-rei-gosma':bastao_gosma,
  'elmo-do-colosso-partido':lambda:pedra('elmo'+JUR,[[(12,4),(13,7),(11,9),(12,12),(10,14)],[(13,8),(16,9)]],[(6,17,4),(14,24,4),(9,6,3)],[(20,2),(21,2),(20,3),(21,3),(5,14),(5,15)]),
- 'peitoral-do-colosso-partido':lambda:pedra('couraca'+JUR,[[(12,8),(14,11),(12,14),(15,17),(14,20)],[(14,11),(18,10)]],[(6,5,4),(20,4,4),(10,20,5),(17,27,3)],[(4,6),(5,5),(27,16),(27,17)]),
- 'grevas-do-colosso-partido':lambda:pedra('grevas'+JUR,[[(10,8),(9,11),(11,13)],[(21,16),(20,19),(22,21)]],[(9,3,4),(18,3,3),(7,15,3),(20,24,3)]),
- 'manoplas-do-colosso-partido':lambda:pedra('manoplas'+JUR,[[(20,4),(18,7),(20,9),(17,12)]],[(24,6,3),(12,13,4),(7,18,3)]),
- 'sabatons-do-colosso-partido':lambda:pedra('sabatons'+JUR,[[(9,8),(8,11),(10,14)],[(23,10),(24,14),(22,16)]],[(5,3,4),(21,3,4),(3,21,3),(20,22,4)]),
- 'capuz-da-cidade-de-pedra':lambda:barro('capuz'+LUA,(13,11,5),(11,8),[(6,21,4),(18,22,3)]),
- 'manto-da-cidade-de-pedra':lambda:barro('manto'+LUA,None,None,[(6,26,4),(20,25,4)]),
- 'calcas-da-cidade-de-pedra':lambda:barro('calcas'+LUA,(15,14,4),(14,11)),
- 'luvas-da-cidade-de-pedra':lambda:barro('luvas'+LUA,None,None,[(16,9,3)]),
- 'botas-da-cidade-de-pedra':lambda:barro('botas'+LUA,None,None,[(4,24,3),(20,24,4)]),
+ 'peitoral-do-colosso-partido':lambda:pedra('couraca'+JUR,[[(17,6),(19,9),(17,12),(20,15),(18,18)],[(19,9),(22,10)]],[(5,3,5),(23,18,3),(9,20,4)],[(27,16),(27,17)],(20,12,4.6),(16,21,24,32)),
+ 'grevas-do-colosso-partido':lambda:pedra('grevas'+JUR,[[(10,8),(9,11),(11,13)],[(21,16),(20,19),(22,21)]],[(9,14,5),(19,1,4)]),
+ 'manoplas-do-colosso-partido':lambda:pedra('manoplas'+JUR,[[(21,4),(18,7),(19,10),(16,13)]],[(16,2,5),(8,15,4)],(),(18,9.4,4.4)),
+ 'sabatons-do-colosso-partido':lambda:pedra('sabatons'+JUR,[[(9,8),(8,11),(10,14)],[(23,10),(24,14),(22,16)]],[(5,3,4),(21,3,4),(20,20,4)]),
+ 'capuz-da-cidade-de-pedra':lambda:cidade('capuz-carmesim',{'vermelho':('rosada',1.75,4)},lambda a:beira(a,(5,11,17,26),'marfim',1.0,80)),
+ 'manto-da-cidade-de-pedra':lambda:cidade('tunica-das-mares',MARES),
+ 'calcas-da-cidade-de-pedra':lambda:cidade('calcas-das-mares',MARES),
+ 'luvas-da-cidade-de-pedra':lambda:cidade('luvas-do-bosque',{},lambda a:partes('luvas-do-bosque',(lambda x,y:x-y>=12,todos(('marfim',1.5,34))),(TUDO,{'cinza':('bronze_velho',1.1,10),'vermelho':ROSA,'laranja':ROSA})),False),
+ 'botas-da-cidade-de-pedra':lambda:cidade('botas-das-mares',{**MARES,'laranja':('marfim',1.1,24)}),
  'anel-dos-chifres-de-asterio':lambda:anel_asterio('rubi','bronze_velho'),'anel-da-estrela-de-asterio':lambda:anel_asterio('gelo','prata_lua'),'colar-do-fio-do-labirinto':colar_labirinto,
- 'elmo-do-leviata-palido':lambda:leviata('elmo'+GEA,lambda i:barbatana(i,[(15.5,19),(8.6,12.4),(5.6,16.4),(5.4,20.6),(8.4,24)],'jade','osso')),
- 'peitoral-do-leviata-palido':lambda:leviata('peitoral'+GEA),'grevas-do-leviata-palido':lambda:leviata('grevas'+GEA),'luvas-do-leviata-palido':lambda:leviata('luvas'+GEA),'botas-do-leviata-palido':lambda:leviata('botas'+GEA),
- 'capuz-do-mar-sem-fundo':lambda:fundo('capuz'+LUA,[(9,11),(13,7),(12,15),(7,19)],(13,11,5),isca),'manto-do-mar-sem-fundo':lambda:fundo('manto'+LUA,[(8,14),(7,23),(24,14),(24,22),(11,27)]),
- 'calcas-do-mar-sem-fundo':lambda:fundo('calcas'+LUA,[(14,13),(16,17),(9,18),(24,20)],(15,14,4)),'luvas-do-mar-sem-fundo':lambda:fundo('luvas'+LUA,[(8,24),(13,20),(17,25)]),'botas-do-mar-sem-fundo':lambda:fundo('botas'+LUA,[(9,14),(24,15)]),
- 'elmo-da-guarda-do-grifo':lambda:grifo('elmo-da-garca',{'cinza':('prata_lua',1.1,10),'laranja':'ouro','amarelo':'ouro','azul':('prata_lua',1.1,10),'roxo':'prata_lua','vermelho':'ouro'},
-   [((18,14),(24.6,.8),2.2,'ouro'),((18,14.4),(29.4,2.4),2.3,'ouro'),((18,15),(31,7.4),2.3,'ouro'),((18.4,16),(30.6,12.6),2.1,'ouro')],[(18.2,15.6,1.7,'azul')]),
- 'peitoral-da-guarda-do-grifo':lambda:grifo('couraca'+JUR,CEU,[((14-1.2*k,6.6),(11.4-3*k,13.4-1.3*k),1.7,'creme') for k in range(4)]+[((18+1.2*k,6.6),(20.6+3*k,13.4-1.3*k),1.7,'creme') for k in range(4)],[(16,8.4,2,'azul')]),
- 'grevas-da-guarda-do-grifo':lambda:grifo('grevas'+JUR,CEU),
- 'manoplas-da-guarda-do-grifo':lambda:grifo(partes('garras-de-latao',(lambda x,y:x-y>=5,todos(('ceu',1.35,20))),(TUDO,{**CEU,'cinza':'ouro','roxo':'ouro'})),None,[((20.6,9.6),(28.4,2.8),1.7,'creme'),((22.4,12.4),(29.6,8.4),1.6,'creme')]),
+ 'elmo-do-leviata-palido':lambda:I(membrana(A(leviata('elmo'+GEA)),[(13,2),(9,7.4),(4.4,12.6),(8,18.6),(15,16),(20,10.6)],'pele_mar')),
+ 'peitoral-do-leviata-palido':lambda:I(membrana(membrana(A(leviata('peitoral'+GEA)),[(3.4,8),(7,3.4),(11,2.2),(11.4,9),(4,12.4)],'pele_mar'),[(21,9),(21.6,2.2),(24,1.6),(28.6,4.4),(28.4,11)],'pele_mar')),'grevas-do-leviata-palido':lambda:leviata('grevas'+GEA),'luvas-do-leviata-palido':lambda:leviata('luvas'+GEA),'botas-do-leviata-palido':lambda:leviata('botas'+GEA),
+ 'capuz-do-mar-sem-fundo':capuz_fundo,'manto-do-mar-sem-fundo':lambda:fundo('manto'+LUA,[(9,23),(23,22)]),
+ 'calcas-do-mar-sem-fundo':lambda:fundo('calcas'+LUA,[(14,13),(16,17),(9,18),(24,20)],(15,14,4)),'luvas-do-mar-sem-fundo':luvas_fundo,'botas-do-mar-sem-fundo':lambda:fundo('botas'+LUA,[(9,14),(24,15)]),
+ 'elmo-da-guarda-do-grifo':elmo_guarda,'peitoral-da-guarda-do-grifo':peitoral_guarda,
+ 'grevas-da-guarda-do-grifo':lambda:grifo('grevas-rubras',{'cinza':('ceu',1.05,0),'roxo':('ceu',1.05,0),'vermelho':('ouro',1.5,10),'laranja':'ouro','amarelo':'ouro'}),
+ 'manoplas-da-guarda-do-grifo':manoplas_guarda,
  'botas-da-guarda-do-grifo':lambda:grifo('passos-alados',{'azul':('ceu',1.45,18),'roxo':('ceu',1.45,18),'cinza':('ouro',1.1,0),'laranja':'ouro','amarelo':'ouro','ciano':'ouro'}),
- 'chapeu-da-pena-do-grifo':lambda:grifo('chapeu-do-batedor',{'laranja':('ceu',1.35,10),'vermelho':('ceu',1.35,10),'amarelo':('ceu',1.35,10),'cinza':'pena'},[((15,14.2),(24.4,.8),2.4,'creme'),((16.4,14.6),(30.4,3.4),3.1,'ouro')],[(15.8,15,1.6,'rubi')]),
- 'manto-da-pena-do-grifo':lambda:grifo('manto'+LUA,PANO,[p for k in (2,1,0) for p in (((11.6-k*1.5,5.8+k*.3),(9.6-k*3.2,14.6-k*1.5),1.45,'creme'),((20.4+k*1.5,5.8+k*.3),(22.4+k*3.2,14.6-k*1.5),1.45,'creme'))]),
- 'calcas-da-pena-do-grifo':lambda:grifo('calcas'+LUA,PANO,[((14,9.4),(12.6,17),1.4,'creme'),((17.4,9.4),(18.8,17),1.4,'creme'),((15.7,9),(15.7,20.6),1.7,'ouro')],(),(15,14,4)),
- 'luvas-da-pena-do-grifo':lambda:grifo('luvas'+LUA,PANO),'botas-da-pena-do-grifo':lambda:grifo('botas'+LUA,PANO)}
+ 'chapeu-da-pena-do-grifo':chapeu_pena,'manto-da-pena-do-grifo':manto_pena,'calcas-da-pena-do-grifo':calcas_pena,'luvas-da-pena-do-grifo':luvas_pena,'botas-da-pena-do-grifo':botas_pena}
 if __name__=='__main__':
     im={k:paleta(f()) for k,f in ITENS.items()};ids=list(im);T=Image.new('RGBA',(32*len(ids),32))
     for n,k in enumerate(ids):T.paste(im[k],(32*n,0))

@@ -2,7 +2,8 @@
 """Folhas para o revisor julgar item novo ao lado dos itens do jogo (pedido do dono, 24/12/2026).
   python3 ferramentas/prova-itens.py <pasta de saída, fora do repositório> [ids novos...]    sem ids: todos os de arte/itens/premios-arte.json
 Saem: cegas-1.png e cegas-2.png (peças do jogo, novas e dois exemplos ruins, só com número; a resposta fica em cegas.txt, para abrir depois), espaco-<slot>.png (as novas
-em cima e as do jogo embaixo, 10 vezes), sets.png (cada set em cor e em cinza) e mochila.png (tamanho real e dobro, sobre o fundo da mochila)."""
+em cima e as do jogo embaixo, 10 vezes), sets.png (cada set em cor e em cinza) e mochila-1x/2x.png (tamanho real e dobro, sobre o fundo da mochila).
+No fim diz quais têm mancha lisa, pixel dobrado ou são quase iguais a outra peça; os limites saem dos próprios ícones do jogo."""
 import json,os,random,sys
 import numpy as np
 from PIL import Image,ImageDraw
@@ -49,4 +50,29 @@ M=Image.new('RGBA',(12*42+8,((len(mix)+11)//12)*42+8),(24,23,36,255));d=ImageDra
 for n,im in enumerate(mix):
     x,y=n%12*42+6,n//12*42+6;d.rectangle((x-2,y-2,x+33,y+33),fill=(16,15,27,255),outline=(70,62,58,255));M.alpha_composite(im,(x,y))
 M.convert('RGB').save(os.path.join(OUT,'mochila-1x.png'));M.resize((M.width*2,M.height*2),0).convert('RGB').save(os.path.join(OUT,'mochila-2x.png'))
-print(len(quais),'novas ·',OUT)
+# o que a régua não pegava (revisor, 24/12/2026): papel escondido pelo contorno, pixel dobrado e peça quase igual a outra do jogo
+def lisa(im):
+    a=np.array(im).astype(int);m=(a[...,3]>0)&(a[...,:3]@np.array([.299,.587,.114])>38);c=a[...,0]*65536+a[...,1]*256+a[...,2];visto=~m;maior=0
+    for y,x in zip(*np.where(m)):
+        if visto[y,x]:continue
+        fila=[(y,x)];visto[y,x]=True;n=0
+        while fila:
+            v,u=fila.pop();n+=1
+            for q,r in((v+1,u),(v-1,u),(v,u+1),(v,u-1)):
+                if 0<=q<32 and 0<=r<32 and not visto[q,r] and c[q,r]==c[v,u]:visto[q,r]=True;fila.append((q,r))
+        maior=max(maior,n)
+    return 100*maior/max(1,m.sum())
+def dobro(im):
+    a=np.array(im).astype(int);b=a.reshape(16,2,16,2,4);return 100*float((b==b[:,:1,:,:1]).all(axis=(1,3,4)).mean())
+def gemea(im,lista):
+    a=np.array(im).astype(int);m=a[...,3]>0;melhor=(999,'')
+    for k,o in lista:
+        b=np.array(o).astype(int);n=b[...,3]>0;j=m&n
+        if j.sum()/max(1,(m|n).sum())>.9:melhor=min(melhor,(float(np.abs(a[j][:,:3]-b[j][:,:3]).mean()),k))
+    return melhor
+TL=float(np.percentile([lisa(i) for _,i in jogo],97));TD=max(dobro(i) for _,i in jogo);ruins=0
+assert lisa(chapado(NOVO[quais[0]]))>TL and dobro(dobrado(NOVO[quais[-1]]))>TD,'a medida não reprova os exemplos ruins'
+for k in quais:
+    l,d,(g,q)=lisa(NOVO[k]),dobro(NOVO[k]),gemea(NOVO[k],jogo+[(o,NOVO[o]) for o in quais if o!=k]);p=[t for c,t in((l>TL,'mancha lisa %.0f%% (jogo até %.0f%%)'%(l,TL)),(d>TD,'pixel dobrado %.0f%% (jogo até %.0f%%)'%(d,TD)),(g<15,'quase igual a %s (%.1f)'%(q,g))) if c];ruins+=bool(p)
+    if p:print('  olhar',k,'·',' · '.join(p))
+print(len(quais),'novas ·',ruins,'para olhar ·',OUT)
