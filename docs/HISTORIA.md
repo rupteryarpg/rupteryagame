@@ -9,6 +9,7 @@ A história é do dono do jogo. Este arquivo guarda só o que ele disse, com a d
 4. A magia nasceu. Houve heróis, vilões e grandes reis.
 5. De onde vêm as classes: Monges, de Ryukuzan; Clérigos, da cidade sagrada de Kadesh-ael; Magos, de Arka; Guerreiros, de Eldravya. Hazael é um anjo.
 6. Quests (24/12/2026): são por level; têm bichos, chefe no fim e NPCs que conversam, são resgatados e explicam as rupturas. As recompensas ainda não estão definidas.
+7. Ruptura Ativa (24/12/2026): o primeiro evento de rupturas. É um mundo de dinossauros; o grupo se junta no centro da cidade, derrota as hordas e o T-Rex, que pode deixar um ovo com o filhote.
 
 ## Rascunhos à espera do dono
 Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
@@ -21,3 +22,8 @@ Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
 - O que se vê lá dentro: a cripta, a cidade branca, a cidade de outro planeta, o vulcão, as montanhas de gelo, a ossada de dinossauro, a nave que caiu, a cabeça de pedra e o guarda sem cabeça. Cada um é um pedaço de mundo.
 - Bichos: Ratazana da Ruptura e Vigia da Ruptura.
 - Os três golpes do Olho da Ruptura: Encarar, Volta dos mundos e Chão partido.
+
+Criados em 24/12/2026 para a Ruptura Ativa, em [rupturas.json](../src/web/rupturas.json):
+- O nome do mundo, Vale da Caldeira, e dos quatro trechos: Acampamento, Mata das Cachoeiras, Cemitério de Ossos e Boca da Caldeira.
+- O nome dos bichos (T-Rex Rubro, Raptor do Vale, Dilofossauro e Tricerátops), das cinco hordas e dos golpes do T-Rex: Bote do Rubro, Pisão, Rugido da caldeira, Investida e Fúria do Rubro.
+- O portal da praça mostra o mundo que está para abrir. Não há fala nem resumo de história no evento.

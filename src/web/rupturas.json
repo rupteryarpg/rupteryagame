@@ -15,6 +15,7 @@
  "nivelMin": 30,
  "voltaSeg": 20,
  "ajudaPct": 1,
+ "ritmoMs": [700, 150, 200],
  "porta": [32, 24],
  "cenas": ["dino1", "dino2", "dino3", "dino4"],
  "faixas": ["Acampamento", "Mata das Cachoeiras", "Cemitério de Ossos", "Boca da Caldeira"],

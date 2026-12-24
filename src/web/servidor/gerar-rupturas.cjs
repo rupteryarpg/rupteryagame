@@ -28,6 +28,7 @@ insert into ${P}cat_itens(id,base,slot,nivel,classes,maos,kit,premium,eco,eco_de
 const mult=IDS.map(id=>{const b=G.bichos[id];return `('${id}',${+(b.vida*(id===G.chefe[1]?1.4/1.25:1)).toFixed(3)},${b.xp??1},${b.ouro??1})`}).join(',')
 const TROCAS={
  jogo_command:[
+  ["(select coalesce(jsonb_agg(v||jsonb_build_object('t',","(select coalesce(jsonb_agg(case when payload->'js' ? (v->>'id') then jsonb_strip_nulls(v-'{nick,outfit,class_id,level,team,cargo,guilda,pvp}'::text[]) else v end /* rupturas.sql: quem a tela já conhece vem sem nome e roupa */||jsonb_build_object('t',"],
   ["sangrou jsonb:='[]';\nbegin","sangrou jsonb:='[]'; rup boolean; ajudou int:=0; verd numeric; -- rupturas.sql\nbegin"],
   ["  elsif op in('join','leave','team','hit','respawn','dungeon') or ","  elsif op in('join','leave','team','hit','respawn','dungeon') or op='ruptura' and payload->>'acao' is distinct from 'estado' or "],
   ["        total:=round(m.vida*(array[1,1.6,2.2,3.4,5.5])[grau+1]);\n","        total:=round(m.vida*(array[1,1.6,2.2,3.4,5.5])[grau+1]);\n        rup:=mob.i between 20000 and 21199 and mob.cooldown<86400;if rup then total:=round(total*mob.cooldown/100); end if; -- ruptura: a vida acompanha quantos estão nela\n"],

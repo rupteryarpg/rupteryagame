@@ -50,7 +50,8 @@ const RPRuptura=window.RPRuptura=(()=>{
  function tique(z){for(const m of monsters)if(!m.dead&&!m.aggro&&!m.returning&&!p.dead&&m.cfg.zone===z.id&&mesmoTrecho(m,p)){m.aggro=true}}
  function servidor(dg){
   const z=Frontier.huntAt(p),antes=ev;ev=dg.ev;if(!ev)return
-  if(!antes||antes[2]!==ev[2])for(const m of doVale(z)){const de=m.maxhp;m.cfg.hp=m.maxhp=Math.round(m.cfg.hpBase*ev[2]/100);if(!m.dead&&de>0)m.hp=Math.min(m.maxhp,m.hp*m.maxhp/de)}
+  if(!antes||antes[2]!==ev[2])for(const m of doVale(z)){const de=m.maxhp;m.cfg.units=Math.round(m.cfg.hpBase*ev[2]/100);m.cfg.hp=m.maxhp=Math.round(m.cfg.units*(m.cfg.boss?1.4:1.25)); // a mesma conta de Ecos.balance
+   if(!m.dead&&de>0)m.hp=Math.min(m.maxhp,m.hp*m.maxhp/de)}
   if(antes&&ev[0]>antes[0]){const h=ev[0];if(h===CHEFE){faixa('O T-Rex Rubro acordou','Ele está na Boca da Caldeira.','rex');shake?.(true);window.RPSom?.combat?.golpeRex?.()}
    else faixa('Horda '+h+' de '+G.hordas.length,G.hordas[h-1].nome,'')}
   if(ev[4]&&!(antes&&antes[4])){setTimeout(()=>{if(ev?.[4]===2)premio();else if(ev?.[4]===1)notify('A ruptura foi vencida, mas você quase não feriu o T-Rex: sem prêmio desta vez.')},2600)}
@@ -159,5 +160,7 @@ const RPRuptura=window.RPRuptura=(()=>{
   if(aberto&&(p.dead||ev))fecha()
  },500)
  window.addEventListener('rp-hunt-travel',()=>{indo=null;fecha()})
- return {G,MAPA,mapaDe,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,ev,visto,fase:fase(),entra:entra()}),rex:()=>monsters.find(m=>m.id===G.chefe[1])}
+ // De quanto em quanto tempo falar com o servidor: devagar na espera do acampamento; com gente junto na luta, um passo fixo. 0: o ritmo de sempre.
+ const ritmo=n=>!ev||!RPDungeon.estado().corrida?.ev?0:!horda()?G.ritmoMs[0]:n?G.ritmoMs[n>4?2:1]:0
+ return {G,MAPA,mapaDe,ritmo,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,ev,visto,fase:fase(),entra:entra()}),rex:()=>monsters.find(m=>m.id===G.chefe[1])}
 })();

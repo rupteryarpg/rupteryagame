@@ -1,5 +1,5 @@
 // Ruptura Ativa no servidor, sem navegador: horário, grupo de até 10, hordas, T-Rex, prêmio uma vez só, ovo, quem cai, quem sai, o tempo que acaba,
-// o sangramento do filhote e o script de volta. O caminho na tela fica em rupturas-tela.cjs.
+// o sangramento do filhote e o script de volta. O caminho na tela: ferramentas/luta-ruptura.cjs.
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{criar,ULTIMOS}=require('./banco.cjs'),G=require('../../rupturas.json'),P='rp_pixel_private.',arq=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
 ;(async()=>{const b=await criar({trancar:true}),sql=(q,v)=>b.sql(q,v),caso=t=>console.log('ok · '+t);let contas=0

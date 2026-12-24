@@ -12,6 +12,7 @@ begin
     troca:=case nome
 -- [trocas]
      when 'jogo_command' then array[
+      [$t$(select coalesce(jsonb_agg(case when payload->'js' ? (v->>'id') then jsonb_strip_nulls(v-'{nick,outfit,class_id,level,team,cargo,guilda,pvp}'::text[]) else v end /* rupturas.sql: quem a tela já conhece vem sem nome e roupa */||jsonb_build_object('t',$t$,$t$(select coalesce(jsonb_agg(v||jsonb_build_object('t',$t$],
       [$t$sangrou jsonb:='[]'; rup boolean; ajudou int:=0; verd numeric; -- rupturas.sql
 begin$t$,$t$sangrou jsonb:='[]';
 begin$t$],
