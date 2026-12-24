@@ -257,7 +257,7 @@ function state(){
  return {...RPLuta.pacote(),class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:(g=>g?(({until,ok,...x})=>x)(g):null)(proximoGesto()),poses,...packet}
 }
 const aged=list=>list.map(([k,at])=>[k,Math.round(performance.now()-at)]);
-function used(k){if(online&&usos.length<80)usos.push([k,performance.now()])}
+function used(k){if(online&&usos.length<80){usos.push([k,performance.now()]);apressa()}}
 function connection(ok){
  if(ok){lastGood=Date.now();warn.hidden=true;delete btn.dataset.lag;badSince=0;return}
  badSince||=Date.now();
@@ -631,6 +631,7 @@ function registerHit(m,n,force){
   const it=pending.find(v=>v[0]===m.index&&v[1]===(m.wGeneration||0));
   if(it)it[2]+=force;else pending.push([m.index,m.wGeneration||0,force])
  }
+ apressa();
  m.hp=Math.max(1,m.hp-n);window.RPSom?.combat?.impact(m,true);m.aggro=true;
  float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);
  if(!m.pendingHit&&!m.bite&&!m.wind)action(m,'hurt',.24)
@@ -750,19 +751,24 @@ skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
 };
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:null;peers.clear();chosen=null;alvoPvp=null;pending=[];ecoHits=[];gestos=[];lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
-// Um pedido por vez. O próximo sai logo depois da resposta, no máximo a cada 120 ms; com outro jogador por perto, a cada 90 ms; e lutando
+// Um pedido por vez. Sozinho e sem golpe para mandar, a cada 240 ms: ninguém está vendo, e o servidor atende o dobro de gente. Sozinho
+// lutando (ou em sala de chefe, GvG e viagem), a cada 120 ms: o golpe apressa o pedido (apressa). Com outro jogador por perto, a cada 90 ms; e lutando
 // junto (golpe de alguém nos últimos 3 s), a cada 60 ms, para o golpe do outro aparecer aqui quase na hora.
 // Golpe novo não espera: o pedido sai na hora (adianta), até 18 por segundo (a porta do servidor aceita 20).
 // Com a aba escondida o jogo segue em segundo plano (rpFundo, em game.js): os pedidos continuam, um pouco mais espaçados.
-let relogio=0,quer=false,feitos=[];
+let relogio=0,quer=false,feitos=[],ultimo=0;
 const cabe=()=>{const t=performance.now();while(feitos.length&&t-feitos[0]>10000)feitos.shift();return feitos.length<(RPLuta.ligado()?180:105)};
 // Todos por perto estão no canal ao vivo da party: o golpe chega por lá, e o pedido só confirma.
-const cadencia=()=>!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
-function adianta(){if(busy){quer=true;return}if(relogio&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
+const calmo=()=>!peers.size&&!pending.length&&!usos.length&&!ecoHits.length&&!inFlight&&!gestos.length&&!arrival&&!p?.dead&&!Salas.active()&&!window.RPGvg?.active();
+// Mais de 3 s sem resposta boa: tenta uma vez por segundo, em vez de insistir 8 vezes por segundo num servidor cheio ou sem rede.
+const cadencia=()=>badSince&&Date.now()-badSince>3000?1000:calmo()?240:!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
+function adianta(){if(busy){quer=true;return}if(relogio&&!badSince&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
+// Golpe ou habilidade com o jogador sozinho: não espera o passo calmo, sai com 120 ms do último pedido.
+function apressa(){if(!busy&&relogio&&!badSince&&!peers.size&&!document.hidden&&cabe()){clearTimeout(relogio);relogio=setTimeout(pulse,Math.max(0,120-(performance.now()-ultimo)))}}
 async function pulse(){
- relogio=0;quer=false;const at=performance.now();if(online)feitos.push(at);await tick();
+ relogio=0;quer=false;const at=ultimo=performance.now();if(online)feitos.push(at);await tick();
  if(document.hidden&&window.rpFundo?.ativo)window.rpFundo.depois(pulse,250);
- else relogio=setTimeout(pulse,document.hidden?1500:quer&&cabe()?8:Math.max(peers.size?16:30,cadencia()-(performance.now()-at)))
+ else relogio=setTimeout(pulse,document.hidden?1500:quer&&!badSince&&cabe()?8:Math.max(peers.size?16:30,cadencia()-(performance.now()-at)))
 }
 pulse();display();
 })();
