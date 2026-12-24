@@ -90,9 +90,10 @@ const server=http.createServer((q,r)=>{
   await p.setViewportSize({width,height})
   const scene=await p.evaluate(async()=>{
    const dialog=document.querySelector('#gate-access'),title=dialog.querySelector('.gate-title'),card=dialog.querySelector('.gate-card')
-   const imagens=[getComputedStyle(dialog).backgroundImage,getComputedStyle(title).backgroundImage,getComputedStyle(card).borderImageSource]
-   const fontes=await Promise.all(imagens.map(async css=>{
-    const img=new Image();img.src=css.slice(5,-2);await img.decode();return img.src
+   // Em pé a pintura parada tem duas partes: os heróis em cima e a fogueira embaixo.
+   const imagens=[getComputedStyle(dialog).backgroundImage,getComputedStyle(title).backgroundImage,getComputedStyle(card).borderImageSource].flatMap(css=>[...css.matchAll(/url\("([^"]+)"\)/g)].map(m=>m[1]))
+   const fontes=await Promise.all(imagens.map(async src=>{
+    const img=new Image();img.src=src;await img.decode();return img.src
    }))
    const area=card.getBoundingClientRect(),logo=title.getBoundingClientRect(),linguas=dialog.querySelector('.rp-linguas').getBoundingClientRect(),longe=(a,b)=>Math.abs((a+b)/2-innerHeight/2)
    const centrado=r=>Math.abs(r.left+r.width/2-innerWidth/2)<1
@@ -115,6 +116,18 @@ const server=http.createServer((q,r)=>{
   await click('#rp-register')
   assert(await p.locator('.gate-card').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'Cadastro fora da tela em '+width+' × '+height)
   await click('#rp-register')
+ }
+ // A cena viva monta com as camadas publicadas e pinta a tela, deitada e em pé, sem erro de desenho.
+ for(const [l,a,retrato] of [[160,90,false],[60,130,true]]){
+  const cor=await p.evaluate(async([l,a,retrato])=>{
+   const t=document.createElement('canvas');t.width=l;t.height=a
+   if(!document.createElement('canvas').getContext('webgl'))return null
+   const cena=await EntradaViva.monta(t,{filme:true,retrato});cena.css(l);cena(4.7)
+   const c=document.createElement('canvas');c.width=l;c.height=a;const g=c.getContext('2d');g.drawImage(t,0,0);const d=g.getImageData(0,0,l,a).data
+   let soma=0,claros=0;for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;soma+=v;if(v>150)claros++}
+   cena.solta();return [soma/(l*a),claros]
+  },[l,a,retrato])
+  if(cor)assert(cor[0]>35&&cor[0]<130&&cor[1]>40,'A cena da entrada não pintou: '+cor)
  }
  await click('#gate-eye');assert.equal(await p.getAttribute('#rp-pass','type'),'text')
  await click('#gate-close');await p.waitForSelector('#gate-access',{state:'hidden'})
