@@ -47,24 +47,51 @@ def marcas(f):
                 if pior<m.get('min',1):falta.append((n,modo,nome,pior,m.get('min',1)))
     return falta
 OLHOS=('taverneiro','marujo','samurai','mercador','crianca','varredor','tratadora','feirante','bardo')
+def acha_olho(im,w,i,dx):
+    """[(x,y)]: o branco do olho de cada rosto do quadro que segue o molde dos heróis"""
+    q=im[:,i*w:i*w+w];c=max(0,-dx-8);linhas=np.flatnonzero((q[...,3]>99)[:,c:-dx+12].any(1));L=[];topo=linhas[0]
+    br=(q[...,:3].min(-1)>225)&(q[...,3]>99);d=lambda a,b:abs(a[:3]-b[:3]).max()
+    for y in range(topo+3,min(topo+24,q.shape[0])):
+        for x in range(max(1,c),min(-dx+12,w-4)):
+            if br[y,x] and not br[y,x+1:x+5].any() and d(q[y,x+1],q[y,x+4])<3 and d(q[y,x+1],q[y,x+2])>25 and d(q[y,x+1],q[y,x+3])>25 and q[y-1,x+1,:3].sum()<=q[y,x+1,:3].sum() and d(q[y-1,x+1],q[y-1,x+4])<3 and q[y,x+1:x+4,3].min()>99:L.append((x,y))
+    return q,L
+def abre(k):return np.asarray(Image.open(io.BytesIO(base64.b64decode(k['src'].split(',')[1]))).convert('RGBA')).astype(int)
 def olho(f,G=None):
     """Molde do olho dos heróis (Viking, Cavaleiro, Clériga, Arqueiro, Monge), virado para a direita, em duas linhas: um branco só, a íris de perto encostada
-    nele, dois pontos de pele e a íris de longe, sem branco: `W i . . i`. Todo quadro tem um, no mesmo lugar do rosto; só a piscada (até 2 quadros seguidos) some."""
+    nele, dois pontos de pele e a íris de longe, sem branco: `W i . . i`. Todo quadro tem um; só na piscada (até 3 quadros seguidos) ele some."""
     G=G or le_gente(f);ruim=[]
     for n in OLHOS:
         for modo,k in G[n].items():
-            im=np.asarray(Image.open(io.BytesIO(base64.b64decode(k['src'].split(',')[1]))).convert('RGBA')).astype(int);w=k['w'];tem={}
-            for i in sorted(set(k['q'])):
-                q=im[:,i*w:i*w+w];topo=np.flatnonzero((q[...,3]>99)[:,max(0,-k['dx']-8):-k['dx']+12].any(1))[0];L=[]
-                br=(q[...,:3].min(-1)>225)&(q[...,3]>99);d=lambda a,b:abs(a[:3]-b[:3]).max()
-                for y in range(topo+3,min(topo+24,q.shape[0])):
-                    for x in range(max(1,-k['dx']-8),min(-k['dx']+12,w-4)):
-                        if br[y,x] and not br[y,x+1:x+5].any() and d(q[y,x+1],q[y,x+4])<3 and d(q[y,x+1],q[y,x+2])>25 and d(q[y,x+1],q[y,x+3])>25 and q[y-1,x+1,:3].sum()<=q[y,x+1,:3].sum() and d(q[y-1,x+1],q[y-1,x+4])<3 and q[y,x+1:x+4,3].min()>99:L.append((x,y))
-                tem[i]=len(L)
-            sem=[i for i in k['q'] if not tem[i]];seg=m=0
+            im=abre(k);tem={i:len(acha_olho(im,k['w'],i,k['dx'])[1]) for i in set(k['q'])};seg=m=0
             for i in list(k['q'])*2:
                 m=0 if tem[i] else m+1;seg=max(seg,m)
-            if seg>3 or len(sem)==len(k['q']):ruim.append((n,modo,len(sem),len(k['q'])))
+            if seg>3:ruim.append((n,modo,sum(not tem[i] for i in k['q']),len(k['q'])))
+    return ruim
+def rosto_do_quadro(q,x,y):
+    """testa: linhas de pele acima do olho, na coluna do meio do rosto; sobra: pele além da íris de longe (nos heróis o rosto acaba nela);
+    aberto: pontos claros da cabeça encostados no vazio, sem contorno"""
+    e=lambda a,b:abs(a[:3]-b[:3]).max()<3 and a[3]>99
+    sys.path[:0]=[os.path.join(WEB,'arte','pets')]
+    from pixel import PAL                    # pele: os tons vizinhos do olho e os quatro tons de pele da paleta (cabelo não conta)
+    peles=[q[y,x+2],q[y,x+3],q[y-1,x+2],q[y-1,x+3]]+[np.array(PAL[c][:3]) for c in 'CLtT'];pele=lambda a:any(e(a,b) for b in peles)
+    testa=0
+    while y-2-testa>=0 and pele(q[y-2-testa,x+2]):testa+=1
+    sobra=max(int(pele(q[v,x+5])) if x+5<q.shape[1] else 0 for v in(y-1,y))
+    A=np.pad(q[...,3]>99,1);claro=q[...,:3].sum(-1)>330;z=(q[...,3]>99)&claro&~(A[2:,1:-1]&A[:-2,1:-1]&A[1:-1,2:]&A[1:-1,:-2]);return testa,sobra,int(z[max(0,y-9):y+4,max(0,x-4):x+7].sum())
+TESTA=4                                    # o Monge, careca, tem 3; os outros heróis, de 0 a 2
+def rosto(f):
+    """proporção do rosto de cada morador contra a dos heróis. O taverneiro recusado em 24/12/2026 tinha 5 linhas de testa e pele sobrando além do olho"""
+    G=le_gente(f);ruim=[]
+    for n in OLHOS:
+        for modo,k in G[n].items():
+            im=abre(k);v=[]
+            for i in set(k['q']):
+                q,L=acha_olho(im,k['w'],i,k['dx'])
+                if L:v.append(rosto_do_quadro(q,*L[0]))
+            if not v:continue
+            m=[max(c) for c in zip(*v)]
+            if m[0]>TESTA or m[1] or m[2]:ruim.append((n,modo,*m))
+            elif '-v' in sys.argv:print(f'{n:11}{modo:8} testa {m[0]} · pele além do olho {m[1]} · contorno aberto {m[2]}')
     return ruim
 def vao(a,cx,alt=ALT,lim=(-13,13)):
     """a: máscara do quadro com o pé na última linha; cx: meio do corpo"""
@@ -110,6 +137,9 @@ if __name__=='__main__':
     olhos=olho(os.path.join(WEB,'..','..','docs','referencias','reprovados','olho','sprites-gente.js') if prova else fonte)
     for n,modo,q,t in olhos:print(f'{n:11}{modo:8} OLHO FORA DO MOLDE ({q} de {t} quadros)')
     print(len(OLHOS)-len({n for n,*_ in olhos}),'de',len(OLHOS),'olhos no molde dos heróis')
+    caras=rosto(os.path.join(WEB,'..','..','docs','referencias','reprovados','cabeca','sprites-gente.js') if prova else fonte)
+    for n,modo,a,b,c in caras:print(f'{n:11}{modo:8} ROSTO FORA: testa {a} (até {TESTA}), pele além do olho {b}, contorno aberto {c}')
+    print(len(OLHOS)-len({n for n,*_ in caras}),'de',len(OLHOS),'rostos na proporção dos heróis')
     print(len(R)-mal,'de',len(R),'pernas na faixa dos heróis;',len(sem),'marcas faltando')
-    if prova:sys.exit(0 if [n for n,*_ in olhos]==['taverneiro'] and ruim_pirata and any(n=='marujo' and nome=='perna de pau' for n,_,nome,_,_ in sem) else 'a régua deixou passar o pirata ou o olho recusado')
-    sys.exit(bool(mal or sem or olhos))
+    if prova:sys.exit(0 if [n for n,*_ in olhos]==['taverneiro'] and {n for n,*_ in caras}=={'taverneiro','feirante'} and ruim_pirata and any(n=='marujo' and nome=='perna de pau' for n,_,nome,_,_ in sem) else 'a régua deixou passar o pirata, o olho ou a cabeça recusada')
+    sys.exit(bool(mal or sem or olhos or caras))
