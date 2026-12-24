@@ -1344,7 +1344,10 @@ caso('mochila cheia: o que se perderia vai para o depot; com o depot cheio tamb�
  const peca=d.itens.find(e=>e[1]);assert(peca,'nenhuma peça de chefe caiu');assert.match(peca[1],/^[0-9a-f]{24}$/);assert.equal(peca[2],1);assert.deepEqual(peca[3].j.p,[])
  assert.equal((await b.sql(`select fonte from ${P}cat_itens where id=$1`,[peca[0]]))[0].fonte,'w_gryphon')
  // Sem lugar em nenhum dos dois: fica como perdido, e nada passa do limite.
- await b.sql(`update ${P}deposito set itens=$2 where user_id=$1`,[u.id,JSON.stringify([['espada-da-vigilia',null,30,null]])]);const q=await vence();assert(q.perdidos.includes('nucleo-de-ruptura'));assert.deepEqual(q.depot,[]);assert.deepEqual((await b.sql(`select itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens,[['espada-da-vigilia',null,30,null]])
+ await b.sql(`update ${P}deposito set itens=$2 where user_id=$1`,[u.id,JSON.stringify([['espada-da-vigilia',null,30,null]])]);const q=await vence();assert(q.perdidos.includes('nucleo-de-ruptura'));
+ // Só a peça valiosa ainda tem lugar: a bolsa trancada.
+ const [tr]=await b.sql(`select trancados from ${P}deposito where user_id=$1`,[u.id]);for(const id of q.depot)assert(tr.trancados.some(e=>e[0]===id),id+' disse que foi guardada e não está na bolsa trancada');
+ assert.deepEqual((await b.sql(`select itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens,[['espada-da-vigilia',null,30,null]])
  // Com espaço na mochila nada vai para o depot.
  await mudar(u,'glad',{bag:[]});const z=await vence();assert(z.itens.includes('nucleo-de-ruptura'));assert.deepEqual(z.depot,[])
 })
