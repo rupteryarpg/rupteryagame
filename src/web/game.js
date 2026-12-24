@@ -83,7 +83,7 @@ function face(o,dx,dy){if(Math.hypot(dx,dy)>1)o.facing=dir8(dx,dy);if(Math.abs(d
 function startStep(o,dx,dy,speed){dx=Math.sign(dx);dy=Math.sign(dy);if(o.step||o.dead||!canStep(o,o.gx,o.gy,dx,dy))return false;
  if(o===p)speed=Armory.stars.speed(speed);
  let from={x:o.x,y:o.y},fgx=o.gx,fgy=o.gy,to=center(o.gx+dx,o.gy+dy);face(o,dx*32,dy*32);o.gx=to.gx;o.gy=to.gy;
- o.step={fx:from.x,fy:from.y,fgx,fgy,tx:to.x,ty:to.y,elapsed:0,duration:TILE/speed*(dx&&dy?DIAGONAL_DELAY:1)};o.moving=true;return true
+ o.step={fx:from.x,fy:from.y,fgx,fgy,tx:to.x,ty:to.y,elapsed:0,duration:TILE/speed*(dx&&dy?DIAGONAL_DELAY:1)};o.moving=true;if(o===p)soltaPose(o);return true
 }
 function advance(o,dt){if(!o||o.dead||!o.step){if(o)o.moving=false;return}let q=o.step;q.elapsed+=dt;let t=clamp(q.elapsed/q.duration,0,1);o.x=q.fx+(q.tx-q.fx)*t;o.y=q.fy+(q.ty-q.fy)*t;o.moving=true;if(t>=1){if(o===p)window.RPSom?.step(o);else window.RPSom?.combat?.stepMob(o);place(o,o.gx,o.gy)}}
 // Grid A*: every edge is an adjacent SQM; no pixel-space shortcuts.
@@ -170,7 +170,27 @@ function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
 function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m)||p.id==='arch'&&window.RPArte&&(face(p,m.x-p.x,m.y-p.y),RPArte.arch.boca(p))||(p.id==='mage'||p.id==='pyro')&&window.RPArte?.arma&&(face(p,m.x-p.x,m.y-p.y),RPArte.arma(p,m))||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}
-function attack(){if(p.fullMotion?.k==="throw"&&worldTime<p.fullMotion.start+RPFull.catchTime)return false;if(p.dead||p.samDash||worldTime<(p.samLock||0)||worldTime<p.nextAtk)return false;let m=target&&!target.dead?target:nearest(rangeSQM(p.c)*TILE);if(!m||tileDistance(p,m)>rangeSQM(p.c)||Frontier.sheltered(p)){if(target&&!target.dead)auto=true;return false}if(!RPCombat.clear(p,m)||m.passive)return false;target=m;p.alvoGolpe={m,ate:worldTime+1};face(p,m.x-p.x,m.y-p.y);const ritmo=p.c.rate*(p.id==='monk'?RPCombat.monge.ritmo(m):1);p.nextAtk=worldTime+ritmo;action(p,p.id==='monk'&&RPCombat.monge.alterna()?'attack2':'attack',Math.min(.5,ritmo*.72));p.pendingHit={m,dir:{...p.facing},at:worldTime+RPFull.onBasic(p),melee:p.id==='mage'&&p.meleeAt!=null&&p.meleeAt===p.actionStart,damage:baseDamage()*(p.boost>worldTime?1.35:1),range:rangeSQM(p.c)};window.RPSom?.combat?.basic(p.pendingHit);if(p.id==='sam'){const d=p.facing||samDirection();samSchedule(.035,()=>RPArte.sam.basico(p,d))}return true}
+// ───────── Parar para bater (pedido do dono, 23/12/2026) ─────────
+// Golpe e habilidade só saem com o herói parado, na mão, no toque e no Auto farm. Quem pede no meio de um passo não perde o golpe: o passo termina
+// depressa e o golpe sai em seguida (pedeGolpe). O herói volta a andar quando o golpe já saiu (p.firme), e a pose é cortada aí.
+let golpePedido=null;
+const podeAndar=()=>!p.step&&!p.samDash&&worldTime>=(p.samLock||0)&&worldTime>=(p.firme||0);
+const firma=seg=>{p.firme=Math.max(p.firme||0,worldTime+seg)};
+const pedeGolpe=k=>{golpePedido={k,ate:worldTime+.6}};
+function alvoAoAlcance(){const m=target&&!target.dead?target:nearest(rangeSQM(p.c)*TILE);return !!m&&!m.passive&&tileDistance(p,m)<=rangeSQM(p.c)&&!Frontier.sheltered(p)&&RPCombat.clear(p,m)}
+// O resto do passo em menos da metade do tempo: um passo novo, para a tela dos aliados acompanhar.
+function apressaPasso(){const s=p.step;if(!s||s.salto||s.pressa||p.samDash)return;p.step={...s,fx:p.x,fy:p.y,elapsed:0,duration:Math.max(.03,(s.duration-s.elapsed)/2.5),pressa:true}}
+function soltaPose(o){
+ if(o.action&&!['hurt','death'].includes(o.action)&&o.actionEnd>worldTime)o.actionEnd=worldTime;
+ o.fullAttack=null;if(o.fullMotion&&!['throw','arrival'].includes(o.fullMotion.k))o.fullMotion=null;window.RPFull?.solta?.(o)
+}
+// Depois de uma habilidade: fica no lugar enquanto a pose dela conta o golpe. Quem saltou ou avançou já se moveu com ela.
+function firmaHabilidade(k){
+ if(p.step||p.samDash)return;
+ const m=p.fullMotion,pose=Math.max(p.actionStart===worldTime?p.actionEnd:0,m?.start===worldTime?m.start+m.dur:0);
+ firma(p.id==='glad'&&k==='f'?.9:clamp(pose-worldTime-.1,.25,.45))
+}
+function attack(){if(p.fullMotion?.k==="throw"&&worldTime<p.fullMotion.start+RPFull.catchTime)return false;if(p.dead||p.samDash||worldTime<(p.samLock||0)||worldTime<p.nextAtk)return false;let m=target&&!target.dead?target:nearest(rangeSQM(p.c)*TILE);if(!m||tileDistance(p,m)>rangeSQM(p.c)||Frontier.sheltered(p)){if(target&&!target.dead)auto=true;return false}if(p.step||!RPCombat.clear(p,m)||m.passive)return false;target=m;p.alvoGolpe={m,ate:worldTime+1};face(p,m.x-p.x,m.y-p.y);const ritmo=p.c.rate*(p.id==='monk'?RPCombat.monge.ritmo(m):1);p.nextAtk=worldTime+ritmo;action(p,p.id==='monk'&&RPCombat.monge.alterna()?'attack2':'attack',Math.min(.5,ritmo*.72));p.pendingHit={m,dir:{...p.facing},at:worldTime+RPFull.onBasic(p),melee:p.id==='mage'&&p.meleeAt!=null&&p.meleeAt===p.actionStart,damage:baseDamage()*(p.boost>worldTime?1.35:1),range:rangeSQM(p.c)};firma(clamp(p.pendingHit.at-worldTime+.12,.24,.5));window.RPSom?.combat?.basic(p.pendingHit);if(p.id==='sam'){const d=p.facing||samDirection();samSchedule(.035,()=>RPArte.sam.basico(p,d))}return true}
 // Q, E e R do Samurai. As das outras classes ficam em arts.js e viking-fx.js, que embrulham esta função.
 function skill(key){if(p.id==='sam')return samCast(key)}
 // ───────── Samurai: Q, E e R. Os desenhos ficam em efeitos.js → RPArte.sam. ─────────
@@ -288,7 +308,10 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
  if(!p.dead){
   ganha(p,'mp',dt*3.4);if(!monsters.some(m=>!m.dead&&m.aggro&&tileDistance(m,p)<4))ganha(p,'hp',dt*1.6);
   let dir=directionInput(),manual=dir.dx||dir.dy;if(manual){auto=false;path=[];walkGoal=null;clickMark=null}
-  if(!p.step&&!p.samDash&&worldTime>=(p.samLock||0)){
+  // O que foi pedido sai antes do próximo passo. Pedido que não vira golpe também segura o herói: apertar a tecla não serve para correr.
+  if(golpePedido){const {k,ate}=golpePedido;if(worldTime>=ate||p.samDash)golpePedido=null;else if(p.step)apressaPasso();else{golpePedido=null;if(k==='a')attack();else skill(k);firma(.2)}}
+  if(keys[' ']){if(!p.step)attack();else if(worldTime>=p.nextAtk&&alvoAoAlcance())apressaPasso()}
+  if(podeAndar()){
    if(manual||pendingDir){let d=manual?dir:pendingDir;pendingDir=null;auto=false;path=[];clickMark=null;startStep(p,d.dx,d.dy,p.c.speed)}
    else if(auto&&target&&!target.dead){
     if(tileDistance(p,target)>rangeSQM(p.c)||(target.cfg.front&&(Frontier.locate(p)?.id!==target.cfg.zone||!Frontier.sight(p,target)))||Frontier.sheltered(p)){
@@ -297,10 +320,10 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
     }else{path=[];attack()}
    }else if(path.length){if(!follow(p,path,p.c.speed)){path=walkGoal?pathfind(p,walkGoal,0,true):[];if(path.length)follow(p,path,p.c.speed)}}
   }
-  // Bate andando, como no Tibia: quem já está lutando segue batendo no alvo enquanto ele estiver ao alcance.
+  // Quem já está lutando segue batendo no alvo ao alcance, parado: enquanto anda, não bate; parou, bate.
   if(auto&&target)emBriga=target;else if(emBriga&&(emBriga!==target||emBriga.dead||tileDistance(p,emBriga)>10))emBriga=null;
-  if(emBriga&&!emBriga.dead&&worldTime>=p.nextAtk&&tileDistance(p,emBriga)<=rangeSQM(p.c)&&!Frontier.sheltered(p))attack();
-  if(keys[' '])attack();if(p.pendingHit&&worldTime>=p.pendingHit.at){let h=p.pendingHit;p.pendingHit=null;if(!h.m.dead&&tileDistance(p,h.m)<=h.range&&RPCombat.clear(p,h.m)){if(h.melee&&tileDistance(p,h.m)<=1){if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}else if(p.c.type==='ranged'){projectile(h.m,h.damage,'arrow',p.id==='mage'?costumes.mage:null);
+  if(emBriga&&!emBriga.dead&&!p.step&&worldTime>=p.nextAtk&&tileDistance(p,emBriga)<=rangeSQM(p.c)&&!Frontier.sheltered(p))attack();
+  if(p.pendingHit&&worldTime>=p.pendingHit.at){let h=p.pendingHit;p.pendingHit=null;if(!h.m.dead&&tileDistance(p,h.m)<=h.range&&RPCombat.clear(p,h.m)){if(h.melee&&tileDistance(p,h.m)<=1){if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}else if(p.c.type==='ranged'){projectile(h.m,h.damage,'arrow',p.id==='mage'?costumes.mage:null);
    // Marca do caçador (arts.js): enquanto durar, o tiro básico do arqueiro também vai no marcado, com 60% do dano
    const mc=p.marca;if(p.id==='arch'&&mc){if(worldTime>mc.ate||mc.m.dead)p.marca=null;else if(mc.m!==h.m&&tileDistance(p,mc.m)<=7&&RPCombat.clear(p,mc.m))projectile(mc.m,h.damage*.6,'arrow',null)}}else{if(p.id==='dwarf')RPCombat.cleave(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
  }else p.pendingHit=null;
@@ -387,10 +410,10 @@ $('worldMap').onclick=()=>toggleMap();$('closeMap').onclick=()=>toggleMap(false)
 const moveKeys=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','numpad1','numpad2','numpad3','numpad4','numpad6','numpad7','numpad8','numpad9'];
 // O preenchimento automático de senha do navegador dispara keydown sem `key`: vira tecla nenhuma.
 function inputKey(e){return /^Numpad[1-9]$/.test(e.code)?e.code.toLowerCase():(e.key||'').toLowerCase()}
-window.addEventListener('keydown',e=>{let k=inputKey(e);if(k==='tab')return;if(window.rpMoveMode==='click'&&!document.body.classList.contains('rp-touch')&&moveKeys.includes(k)){e.preventDefault();return;}if(k==='m'||(k==='escape'&&mapOpen)){e.preventDefault();if(!e.repeat)toggleMap();return}if(mapOpen)return;if([...moveKeys,' ','tab','q','e','r','h'].includes(k)){e.preventDefault();keys[k]=true;if(moveKeys.includes(k)){if(!e.repeat){let d=directionInput();if(d.dx||d.dy)pendingDir=d}return}if(e.repeat||!ready)return;if(k==='tab'){let alive=monsters.filter(m=>!m.dead&&!m.passive&&inView(m.x-16,m.y-45,32,50)).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));if(alive.length)pick(alive[(alive.indexOf(target)+1)%alive.length],false)}else if(['q','e','r'].includes(k))skill(k);else if(k==='h')potion();else if(k===' ')attack()}});
+window.addEventListener('keydown',e=>{let k=inputKey(e);if(k==='tab')return;if(window.rpMoveMode==='click'&&!document.body.classList.contains('rp-touch')&&moveKeys.includes(k)){e.preventDefault();return;}if(k==='m'||(k==='escape'&&mapOpen)){e.preventDefault();if(!e.repeat)toggleMap();return}if(mapOpen)return;if([...moveKeys,' ','tab','q','e','r','h'].includes(k)){e.preventDefault();keys[k]=true;if(moveKeys.includes(k)){if(!e.repeat){let d=directionInput();if(d.dx||d.dy)pendingDir=d}return}if(e.repeat||!ready)return;if(k==='tab'){let alive=monsters.filter(m=>!m.dead&&!m.passive&&inView(m.x-16,m.y-45,32,50)).sort((a,b)=>tileDistance(p,a)-tileDistance(p,b));if(alive.length)pick(alive[(alive.indexOf(target)+1)%alive.length],false)}else if(['q','e','r'].includes(k))skill(k);else if(k==='h')potion();else if(k===' '){if(p.step&&worldTime>=p.nextAtk&&alvoAoAlcance())pedeGolpe('a');else attack()}}});
 window.addEventListener('keyup',e=>{keys[inputKey(e)]=false});window.addEventListener('blur',()=>{keys={};pendingDir=null});
 for(let b of document.querySelectorAll('[data-dir]')){let k=b.dataset.dir;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;let d=directionInput();if(d.dx||d.dy)pendingDir=d};b.onpointerup=b.onpointercancel=()=>keys[k]=false}
-$('mobileTarget').onclick=()=>{let m=nearest(9*TILE);if(m)pick(m,false)};$('mobileAttack').onclick=()=>{if(!target)target=nearest(9*TILE);if(target)auto=true;attack()};$('reset').onclick=()=>selectClass(selected);$('respawn').onclick=()=>{clearSam();p.dead=false;p.hp=p.maxhp;p.mp=p.maxmp;let h=nearestFree(p,center(...START));if(h)place(p,h.gx,h.gy);pendingDir=null;updateCamera(0,true);p.actionEnd=0;p.action=null;p.pendingHit=null;target=null;auto=false;path=[];window.RPClassFX?.clear();window.RPCombat?.reset();shots=[];walkGoal=clickMark=null;
+$('mobileTarget').onclick=()=>{let m=nearest(9*TILE);if(m)pick(m,false)};$('mobileAttack').onclick=()=>{if(!target)target=nearest(9*TILE);if(target)auto=true;if(p.step&&worldTime>=p.nextAtk&&alvoAoAlcance())pedeGolpe('a');else attack()};$('reset').onclick=()=>selectClass(selected);$('respawn').onclick=()=>{clearSam();p.dead=false;p.hp=p.maxhp;p.mp=p.maxmp;let h=nearestFree(p,center(...START));if(h)place(p,h.gx,h.gy);pendingDir=null;updateCamera(0,true);p.actionEnd=0;p.action=null;p.pendingHit=null;target=null;auto=false;path=[];window.RPClassFX?.clear();window.RPCombat?.reset();shots=[];walkGoal=clickMark=null;
  window.dispatchEvent(new CustomEvent('rp-hunt-travel',{detail:h}));$('death').classList.remove('show');log('Você renasceu.','good');updateUI()};$('full').onclick=async()=>{document.body.classList.toggle('fullscreen');try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}$('full').textContent=document.body.classList.contains('fullscreen')?'⛶ Sair da tela cheia':'⛶ Tela cheia'};document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){document.body.classList.remove('fullscreen');$('full').textContent='⛶ Tela cheia'}});
 window.gridDebug={tileMap,walkable,zone:()=>zoneName(),samurai:()=>({dash:!!p?.samDash,ghosts:samGhosts.length}),state:()=>({player:p?{gx:p.gx,gy:p.gy,x:p.x,y:p.y,step:p.step,dead:p.dead,kills:p.kills}:null,monsters:monsters.map(m=>({gx:m.gx,gy:m.gy,x:m.x,y:m.y,step:m.step,dead:m.dead})),path:path.map(t=>({gx:t.gx,gy:t.gy})),ready}),route:(gx,gy)=>pathfind(p,center(gx,gy),0,true)};
 
@@ -1135,13 +1158,13 @@ function prepara(m,skill,o,t,dur,corta){
  m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy),o:center(o.gx,o.gy)};
  RPArte.mob.aviso(m,m.wind);
  m.nextAtk=worldTime+dur+(m.cfg.boss?.91:1.22);
- // Chefe: uma habilidade logo depois da outra, e mais depressa quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele).
- m.nextSkill=worldTime+dur+(m.cfg.boss?m.hp<m.maxhp*.5?1.25:1.9:m.cfg.level<8?4.4:3.2);
+ // Chefe: mais depressa quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele). Na sala o tempo vem de FORCA (salas.js).
+ const furia=+(m.hp<m.maxhp*.5);m.nextSkill=worldTime+dur+(m.cfg.espera?m.cfg.espera[furia]:m.cfg.boss?furia?1.25:1.9:m.cfg.level<8?4.4:3.2);
  m.seq=(m.seq||0)+1;return true
 }
 function hitTiles(m,h,force=1){
  if(!p.dead&&!m.dead&&locate(p)?.id===m.cfg.zone&&h.cells.some(c=>same(c,p))){
-   RPLuta.fere(h,()=>{damagePlayer(m.cfg.dmg*h.factor*force,m);if(h.skill.type==='pool'&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+2})
+   RPLuta.fere(h,()=>{damagePlayer(m.cfg.dmg*(m.cfg.magiaX||1)*h.factor*force,m);if(h.skill.type==='pool'&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+2})
  }
 }
 function impact(m,h){
@@ -1523,7 +1546,7 @@ const RPFull=window.RPFull=(()=>{
   const motion=o.fullMotion,atk=o.fullAttack;
   const phase=t+(o.phase||0);
   if(o.dead){key='death';start=o.actionStart??t;dur=.85}
-  else if(active(motion,t)){
+  else if(active(motion,t)&&!(motion.k==='throw'&&(o.moving||o.step)&&t>motion.start+.4)){
    key=motion.k;start=motion.start;dur=motion.dur;
    if(key==='spin'){const j=Math.min(2,Math.floor((t-start)/.33));key=['attack1','attack2','attack3'][j];start+=j*.33;dur=.33;actor='glow'}
    if(key==='buffsword')actor='glow';
@@ -1698,6 +1721,7 @@ const RPBestiary=window.RPBestiary=(()=>{
  // Mudou a escala aqui, mudam juntos o mapa, os outros jogadores, a boca das magias (RPArte), a escolha de personagem e o inventário.
  for(const [id,z] of Object.entries(RP_ESCALA))RPFull.kits[id].scale=RAW[id].scale=z;
  const clean=o=>{rest.delete(o);events.delete(o)};
+ RPFull.solta=o=>{if(o.id==='dwarf')events.delete(o)};
  function awaken(o,t=worldTime){
   if(!wake[o.id]||!o.aggro||o.dead||o.returning)return false;
   if(!rest.has(o)){

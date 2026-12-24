@@ -115,24 +115,33 @@ caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{
  const s=await p.evaluate(()=>RHUNT.sessao());assert(s.abates>=4&&s.xp>0&&s.gold>0)
  const recusas=j.trafego.flatMap(v=>v.json?.recusas||[]);assert.equal(recusas.length,0,'recusas '+recusas)
 })
-caso('jogador e monstro batem andando',async()=>{
+caso('herói para para bater: na tecla de ataque, na habilidade e andando; o monstro segue acertando quem anda',async()=>{
  // O respawn leva 30 s (como no Tibia): os casos anteriores mataram os monstros por perto. Revive todos e,
  // durante o caso, deixa os monstros com vida de sobra no servidor (o alvo não pode morrer no meio, senão não volta logo).
  await sql(`update ${P}olimpo_spawns set wakes=null,hp=null,maxhp=maxhp*1000`);await p.waitForTimeout(1500)
  try{
  // Um monstro resistente e colado, num corredor livre de outros. O jogador anda com as teclas sem largar o alvo.
  const r=await p.evaluate(async()=>{
-  const z=Frontier.huntAt(p),m=monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.range===1&&m.cfg.zone===z.id).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0]
-  const cura=setInterval(()=>{p.hp=p.maxhp;m.hp=Math.max(m.hp,m.maxhp*.5)},30),vel=m.cfg.speed,base=m.cfg;m.cfg={...base,speed:p.c.speed*1.02}
-  const q=nearestFree(p,{gx:m.gx+1,gy:m.gy,x:(m.gx+1)*32+16,y:m.gy*32+16});place(p,q.gx,q.gy);pick(m,true);await new Promise(ok=>setTimeout(ok,900))
-  let andando=0,levou=0;const a=attack,d=damagePlayer;attack=function(){const t=p.nextAtk,v=a();if(p.nextAtk>t&&p.step)andando++;return v};damagePlayer=function(n,o){if(p.step)levou++;return d(n,o)}
-  // vai e volta, sempre em movimento
-  // pelo menos 6,5 s; numa máquina lenta, segue andando (até 15 s) até ver dois golpes e um acerto do monstro em movimento
-  for(let i=0;i<60&&!(i>=26&&andando>=2&&levou>=1);i++){keys.d=i%8<4;keys.a=!keys.d;await new Promise(ok=>setTimeout(ok,250))}
-  keys.d=keys.a=false;attack=a;damagePlayer=d;clearInterval(cura);m.cfg=base
-  return {andando,levou,alvo:target===m||m.dead}
+  const z=Frontier.huntAt(p),m=monsters.filter(m=>!m.passive&&!m.dead&&m.cfg.range===1&&m.cfg.zone===z.id).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0],espera=ms=>new Promise(ok=>setTimeout(ok,ms))
+  const cura=setInterval(()=>{p.hp=p.maxhp;p.mp=p.maxmp;m.hp=Math.max(m.hp,m.maxhp*.5)},30),base=m.cfg;m.cfg={...base,speed:p.c.speed*1.02}
+  const q=nearestFree(p,{gx:m.gx+1,gy:m.gy,x:(m.gx+1)*32+16,y:m.gy*32+16});place(p,q.gx,q.gy);pick(m,true);await espera(900)
+  // Cada golpe e habilidade: o herói estava parado? Cada quadro: anda com a pose do golpe?
+  const c={golpes:0,andando:0,deslizou:0,levou:0,passos:0},a=attack,d=damagePlayer,up=update;let passo=null
+  attack=function(){const t=p.nextAtk,v=a();if(p.nextAtk>t){c.golpes++;if(p.step)c.andando++}return v};damagePlayer=function(n,o){if(p.step)c.levou++;return d(n,o)}
+  update=function(dt){up(dt);if(p.step&&p.step!==passo){passo=p.step;c.passos++}if(p.step&&!p.step.salto&&/^attack/.test(p.action||'')&&worldTime<p.actionEnd)c.deslizou++}
+  // 1. Vai e volta sem apertar ataque (pelo menos 6,5 s; numa máquina lenta, até ver o monstro acertar): só bate parado.
+  for(let i=0;i<60&&!(i>=26&&c.levou>=1);i++){keys.d=i%8<4;keys.a=!keys.d;await espera(250)}
+  const livre={...c};
+  // 2. Com o ataque apertado ele para, bate e volta a andar.
+  Object.assign(c,{golpes:0,passos:0});keys[' ']=true;for(let i=0;i<48&&!(i>=16&&c.golpes>=2&&c.passos>=2);i++){keys.d=i%8<4;keys.a=!keys.d;await espera(250)}keys[' ']=false;const tecla={...c};
+  // 3. Habilidade pedida no meio do passo: o passo acaba, ela sai com o herói parado e ele fica um instante no lugar.
+  p.cd.q=0;let meio=false,saiu=null;for(let i=0;i<80&&!saiu;i++){keys.d=i%40<20;keys.a=!keys.d;if(p.step&&!meio&&p.step.elapsed<p.step.duration*.5){meio=true;skill('q')}if(p.cd.q>worldTime)saiu={parado:!p.step,firme:p.firme-worldTime};await espera(16)}
+  keys.d=keys.a=false;attack=a;damagePlayer=d;update=up;clearInterval(cura);m.cfg=base
+  return {livre,tecla,meio,saiu}
  })
- assert(r.andando>=2,'jogador bateu andando '+r.andando);assert(r.levou>=1,'monstro acertou andando '+r.levou)
+ assert.equal(r.livre.andando+r.tecla.andando,0,'bateu andando '+JSON.stringify(r));assert(r.livre.deslizou+r.tecla.deslizou<=1,'andou com a pose do golpe '+JSON.stringify(r))
+ assert(r.livre.levou>=1,'monstro acertou andando '+r.livre.levou);assert(r.tecla.golpes>=2&&r.tecla.passos>=2,'para, bate e anda '+JSON.stringify(r.tecla))
+ assert(r.meio&&r.saiu?.parado&&r.saiu.firme>.1,'habilidade no meio do passo '+JSON.stringify(r))
  }finally{await sql(`update ${P}olimpo_spawns set maxhp=maxhp/1000,hp=null`)}
 })
 caso('atirador não foge do corpo a corpo: fica, bate e cerca',async()=>{
@@ -201,11 +210,29 @@ caso('sala de chefe: vence e recebe uma vez',async()=>{
  await mudar({level:140,bag:[]});const k=(await tela()).kills
  await p.evaluate(()=>Salas.open('w_gryphon'));await p.waitForSelector('#sl-solo:enabled');await p.click('#sl-solo');await ate(()=>Salas.active())
  // Grifo Real nível 50: 37 240 × vidaX (sala para 5 jogadores, salas.json) no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
- assert.equal(await p.evaluate(()=>Salas.boss().maxhp),VIDA_SALA);assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,VIDA_SALA);await sql(`update ${P}boss_rooms set health=60`)
+ assert.equal(await p.evaluate(()=>Salas.boss().maxhp),VIDA_SALA);
+ // Golpe comum: o dobro de antes (danoX 1,5 → 3). Habilidade: o dobro de novo, com 6 s até a próxima.
+ assert.deepEqual(await p.evaluate(()=>{const c=Salas.boss().cfg;return [c.dmg,c.magiaX,c.espera]}),await p.evaluate(x=>[Math.round(Ecos.balance({...MOB_TYPES.w_gryphon}).dmg*x)*2,2,[6,4.5]],require('../../salas.json').danoX))
+ assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,VIDA_SALA);await sql(`update ${P}boss_rooms set health=60`)
  await p.waitForTimeout(400);await p.evaluate(()=>{const m=Salas.boss();pick(m,true);globalThis.__luta=setInterval(()=>{const q=p;q.hp=q.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
  await ate(()=>p.kills>0&&!Salas.active(),null,45000).catch(async e=>{throw Error(e.message+' '+JSON.stringify(await p.evaluate(()=>{const m=Salas.boss();return {vida:m?.hp,morto:m?.dead,dist:m?tileDistance(p,m):null,mana:Math.round(p.mp),abates:p.kills,sala:Salas.active()}}))+' '+JSON.stringify(await sql(`select health from ${P}boss_rooms`)))})
  await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500);assert.equal((await tela()).kills,k+1);await igual()
  assert.equal((await sql(`select count(*)::int n from ${P}boss_wins where pago`))[0].n,1)
+})
+caso('menu Dev: chefe liberado entra direto, fora do horário e sem as 24 horas; luta de teste não paga',async()=>{
+ await sql(`update ${P}cat_config set valor=valor||'{"sempre":false,"horarios":[]}' where chave='salas'`)
+ try{
+  // Sem ser a conta do dono, o servidor recusa. Depois a conta do teste passa a ser do dono nos dois lados.
+  await p.evaluate(()=>{RPDev.itens=()=>true;return Salas.direto('w_gryphon')});assert(!await p.evaluate(()=>Salas.active()),'conta comum entrou');await p.evaluate(()=>document.getElementById('sl-room').close())
+  await sql(`create or replace function ${P}conta_dev(conta uuid) returns boolean language sql stable set search_path to '' as $$select true$$`)
+  const k=(await tela()).kills,vitorias=(await sql(`select count(*)::int n from ${P}boss_wins`))[0].n
+  await p.evaluate(()=>Salas.direto('w_gryphon'));await ate(()=>Salas.active());assert.equal((await sql(`select teste from ${P}boss_rooms`))[0].teste,true)
+  await sql(`update ${P}boss_rooms set health=60`);await p.waitForTimeout(400);await p.evaluate(()=>{globalThis.__luta=setInterval(()=>{const m=Salas.boss();p.hp=p.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
+  await ate(()=>Salas.boss()?.dead,null,45000);await ate(()=>!Salas.active(),null,15000);await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500)
+  assert.equal((await tela()).kills,k,'não conta abate');assert.equal((await sql(`select count(*)::int n from ${P}boss_wins`))[0].n,vitorias);await igual()
+  // De um chefe para o outro, sem sair pela porta.
+  await p.evaluate(()=>Salas.direto('w_dragon'));await ate(()=>Salas.active()&&Salas.boss().id==='w_dragon');await p.evaluate(()=>Salas.direto('w_demon'));await ate(()=>Salas.active()&&Salas.boss().id==='w_demon')
+ }finally{await p.evaluate(()=>{clearInterval(globalThis.__luta);Salas.liberar(false);Salas.exit()});await ate(()=>!Salas.active()&&!Frontier.huntAt(p)?.room);await sql(`update ${P}cat_config set valor=valor||$1::jsonb where chave='salas'`,[JSON.stringify({sempre:true,horarios:require('../../salas.json').horarios})])}
 })
 caso('Eco: o servidor cria, o jogo mostra, a vitória paga',async()=>{
  await mudar({level:200,bag:[],ecos:{on:true}});await p.evaluate(()=>Frontier.go(19));await zona(19);await p.waitForTimeout(700)

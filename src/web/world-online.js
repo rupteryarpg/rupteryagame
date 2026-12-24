@@ -42,7 +42,11 @@ function glide(o,now){
  o.walking=now-(o.still??-1e9)<90;o.dir=near.dir;o.flip=near.flip;
  // O golpe toca no máximo .12 s depois de acontecer, mesmo com a posição ainda atrasada: assim ele cai junto com o dano.
  // Atrasado demais (a aba voltou do fundo): não toca tudo de uma vez.
- while(o.cues.length&&o.cues[0].t<=Math.max(o.head+(o.aoVivo?8:40),serverNow()-120)){const c=o.cues.shift();if(c.t<serverNow()-2500)continue;c.fn?c.fn():cue(o,c,now)}
+ while(o.cues.length&&o.cues[0].t<=Math.max(o.head+(o.aoVivo?8:40),serverNow()-120)){
+  // O herói para para bater: se ele ainda aparece a caminho, corre até o lugar de onde o golpe saiu (até .14 s) e só então toca a pose.
+  const q=o.cues[0],de=q.gesture?.de;
+  if(de&&Math.hypot(de.x-o.rx,de.y-o.ry)>6&&Math.hypot(de.x-o.rx,de.y-o.ry)<70&&now-(q.chega??=now)<140){if(o.head<q.t)o.head=q.t;break}
+  const c=o.cues.shift();if(c.t<serverNow()-2500)continue;c.fn?c.fn():cue(o,c,now)}
 }
 // Golpe ou magia do outro jogador, no lugar e na hora em que ele aparece na tela.
 function cue(o,c,now){
@@ -468,7 +472,7 @@ function lutarPvp(){
  if(d<=alc){
   if(perseguindo){path=[];perseguindo=false}
   if(!p.step&&!path.length)face(p,v.rx-p.x,v.ry-p.y)
-  if(!busy&&!p.step&&performance.now()>=proxGolpe){proxGolpe=performance.now()+900;command('hit',{target:alvoPvp})}
+  if(!busy&&!p.step&&performance.now()>=proxGolpe){proxGolpe=performance.now()+900;firma(.35);command('hit',{target:alvoPvp})}
  }else if(d<=14&&!mao.dx&&!mao.dy&&(!path.length||perseguindo)&&performance.now()>=proxRota){
   proxRota=performance.now()+450
   const rota=pathfind(p,{x:v.rx,y:v.ry},alc)
@@ -598,12 +602,15 @@ function peerActors(){
 // Pose de cada tecla no corpo do aliado, quando não é a de ataque, e quanto ela dura.
 const POSE={arch:{f:['alto',.45]},monk:{q:['sopro',.72],e:['pulo',.26],r:['queda',.62]}};
 function drawPeer({v,now}){
- const casting=v.attacking||v.animUntil>now,doi=!casting&&v.dorAte>now,[pose,dura]=doi?['hurt',.24]:v.animUntil>now&&POSE[v.class_id]?.[v.gesto]||['attack',.45],furia=v.class_id==='viking'&&v.furiaAte>worldTime&&v.hp>0;
- const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?pose:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
+ // Voltou a andar: a pose do golpe acaba (o herói para para bater, game.js).
+ const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>240;
+ const casting=(v.attacking||v.animUntil>now)&&!solto,doi=!casting&&v.dorAte>now,[qual,dura]=doi?['hurt',.24]:v.animUntil>now&&POSE[v.class_id]?.[v.gesto]||['attack',.45],furia=v.class_id==='viking'&&v.furiaAte>worldTime&&v.hp>0;
+ const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
  if(furia&&v.corpo)RPArte.viking.furia(v.corpo);
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
- if(v.mira&&v.mira.ate>now&&!o.dead)face(o,v.mira.x-o.x,v.mira.y-o.y);
+ if(v.mira&&v.mira.ate>now&&!o.dead&&!solto)face(o,v.mira.x-o.x,v.mira.y-o.y);
  RPFull.remote(o,v);window.RPClerig?.pose(o,v);
+ if(solto){if(o.fullMotion&&o.fullMotion.k!=='throw')o.fullMotion=null;RPFull.solta?.(o)}
  // Jogador selecionado: contorno verde em volta do corpo, como o contorno dos elites (antes era um quadrado no chão).
  if(v.id===alvoPvp&&!o.dead)Elites.contorno(ctx,o,worldTime,'#ff5a4a');else if(v.id===chosen&&!o.dead)Elites.contorno(ctx,o,worldTime,'#5fe07a');
  sprite(ctx,o,worldTime)

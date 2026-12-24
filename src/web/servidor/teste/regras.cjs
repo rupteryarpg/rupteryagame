@@ -125,6 +125,26 @@ caso('party divide e cada um recebe no próprio personagem',async()=>{
  const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,55)
  const s=await v.sync();assert.equal(s.premios[0].xp,55);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
+caso('chefes liberados (menu DEV): fora do horário e sem as 24 horas, só para a conta do dono; a party entra junto; sem prêmio',async()=>{
+ await abrirSalas(false,{horarios:[]})
+ try{
+  const u=await entrar('glad',{level:200,bag:[]}),v=await entrar('mage',{level:200,bag:[]}),w=await entrar('arch',{level:200,bag:[]}),chefe='w_gryphon'
+  const pid=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id;for(const q of [u,v])await b.sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[pid,q.id])
+  assert.equal((await u.jogo('sala',{op:'enter',boss:chefe,party:true,teste:true})).error,'fechada','conta comum não abre')
+  const dono=(await b.sql(`select encode(sha256(convert_to($1::text,'UTF8')),'hex') h`,[u.id]))[0].h
+  await b.sql((await b.sql(`select pg_get_functiondef('${P}conta_dev(uuid)'::regprocedure) d`))[0].d.replace("in ('","in ('"+dono+"','"))
+  await b.sql(`insert into ${P}boss_wins(player,hero,boss,won_at,run,pago) values($1,'glad',$3,now(),gen_random_uuid(),true),($2,'mage',$3,now(),gen_random_uuid(),true)`,[u.id,v.id,chefe])
+  assert.equal((await u.jogo('sala',{op:'enter',boss:chefe,party:true})).error,'fechada','sem pedir o teste, vale o horário')
+  const e=await u.jogo('sala',{op:'enter',boss:chefe,party:true,teste:true});assert(e.run&&e.teste,JSON.stringify(e))
+  assert.equal((await v.jogo('sala',{op:'status'})).da_party,chefe);assert.equal((await w.jogo('sala',{op:'status'})).da_party,null)
+  const f=await v.jogo('sala',{op:'enter',boss:chefe,party:true});assert.equal(f.run,e.run);assert.equal(f.teste,true)
+  assert.equal((await w.jogo('sala',{op:'enter',boss:chefe,teste:true})).error,'fechada')
+  const antes=await heroi(u,'glad');await b.sql(`update ${P}boss_rooms set health=1 where run=$1`,[e.run]);await b.passar(u,30)
+  const r=await u.jogo('sala',{op:'fight',run:e.run,seq:1,golpe:1,usos:[['a',0]],x:900,y:700,life:100});assert.equal(r.hp,0);assert.equal(r.won,true);assert.equal(r.premios.length,0,'teste não paga')
+  const depois=await heroi(u,'glad');assert.deepEqual([depois.gold,depois.xp,depois.kills],[antes.gold,antes.xp,antes.kills]);assert.equal((await b.sql(`select count(*)::int n from ${P}boss_wins where run=$1`,[e.run]))[0].n,0)
+  const g=await u.jogo('sala',{op:'enter',boss:'w_dragon',party:true,teste:true});assert(g.run&&g.run!==e.run,'abre outro em seguida: '+JSON.stringify(g))
+ }finally{await abrirSalas(false,{horarios:require('../../salas.json').horarios})}
+})
 caso('salas de chefe: horário fixo de Brasília; luta começada termina; party de até 5',async()=>{
  const j=async t=>(await b.sql(`select ${P}sala_janela($1::timestamptz) j`,[t]))[0].j
  await abrirSalas(false)

@@ -1,4 +1,4 @@
-// Menu DEV (F4): monstros locais, nível e itens do próprio herói. O servidor autoriza nível e itens.
+// Menu DEV (F4): monstros locais, nível e itens do próprio herói, e chefes de sala a qualquer hora. O servidor autoriza nível, itens e chefes.
 // Só aparece para a conta do dono (comparada pelo SHA-256 do id da conta, sem guardar o id aqui).
 // Os monstros de teste não vão para o servidor e não dão XP, ouro, Poeira nem itens. Quem está na mesma party vê os de
 // teste dos outros (cópias que seguem o dono pelo status da party, a cada 0,5 s) e pode bater neles: o golpe vai para o dono,
@@ -30,7 +30,7 @@ const DevMenu=(()=>{
   if(btn)return
   const mapa=document.getElementById('worldMap');if(!mapa)return
   btn=document.createElement('button');btn.className='small';btn.id='rp-dev-menu';btn.hidden=!allowed
-  btn.title='Menu DEV · Monstros, nível e itens (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
+  btn.title='Menu DEV · Monstros, nível, itens e chefes (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
   btn.onclick=toggle;mapa.before(btn)
  }
  // ---------- onde aparece ----------
@@ -162,6 +162,7 @@ const DevMenu=(()=>{
 #kt-dev button.dv small{color:#a99c7d;margin-left:4px}
 #kt-dev .dv-list{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 #kt-dev .dv-list button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kt-dev .dv-salas button{white-space:normal}
 #kt-dev input[type=search]{width:100%;box-sizing:border-box;background:#0f0f15;color:#efe3c4;border:1px solid #6f5c36;padding:4px 6px;font:12px system-ui}
 #kt-dev label{display:flex;gap:6px;align-items:center;color:#d9ccaa}
 #kt-dev .dv-say{min-height:16px;color:#9fe0b0}#kt-dev .dv-say.bad{color:#ff9a8a}
@@ -194,6 +195,7 @@ const DevMenu=(()=>{
   all.replaceChildren(...allIds().filter(id=>!q||MOB_TYPES[id].name.toLowerCase().includes(q)).slice(0,80).map(id=>pick(id,false)))
   for(const b of B.querySelectorAll('[data-grade]'))b.classList.toggle('on',+b.dataset.grade===grade)
   for(const b of B.querySelectorAll('[data-count]'))b.classList.toggle('on',+b.dataset.count===count)
+  B.querySelector('.dv-chefes').checked=Salas.liberados()
   const live=spawned.filter(m=>!m.dead).length,rm=B.querySelector('.dv-clear')
   rm.textContent='Remover os de teste ('+live+')';rm.disabled=!spawned.length
  }
@@ -203,10 +205,12 @@ const DevMenu=(()=>{
   win=Armory.widget('dev','Menu DEV',{width:340,height:Math.min(560,innerHeight-90),minW:250,minH:200})
   const B=win.body
   B.innerHTML='<button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
-   '<p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
+   '<h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
+   '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
+   '<div class="dv-row"><span>Meu nível</span>'+[1,10,50,100,150,200].map(n=>'<button type="button" class="dv" data-nivel="'+n+'">'+n+'</button>').join('')+'</div>'+
+   '<h4>Monstros de teste</h4><p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
    '<div class="dv-row"><span>Grau (elite)</span>'+GRADES.map((g,i)=>'<button type="button" class="dv" data-grade="'+i+'">'+g+'</button>').join('')+'</div>'+
    '<div class="dv-row"><span>Quantidade</span>'+[1,3,5].map(n=>'<button type="button" class="dv" data-count="'+n+'">'+n+'</button>').join('')+'</div>'+
-   '<div class="dv-row"><span>Meu nível</span>'+[1,10,50,100,150,200].map(n=>'<button type="button" class="dv" data-nivel="'+n+'">'+n+'</button>').join('')+'</div>'+
    '<label><input type="checkbox" class="dv-protect" checked> Não tomar dano dos monstros de teste</label>'+
    '<div class="dv-say" role="status"></div>'+
    '<h4>Desta hunt</h4><div class="dv-list dv-here"></div>'+
@@ -225,6 +229,11 @@ const DevMenu=(()=>{
    try{const a=await RPWorld.doing('dev_nivel',{nivel:+b.dataset.nivel});if(a.erro){say(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':'Não foi possível mudar o nível.');return}location.reload()}catch{say('Sem resposta do servidor.')}
   }
   B.querySelector('.dv-protect').onchange=e=>{protect=e.target.checked}
+  B.querySelector('.dv-chefes').onchange=e=>{Salas.liberar(e.target.checked);refresh();say(e.target.checked?'Chefes liberados.':'Chefes no horário normal.')}
+  B.querySelector('.dv-salas').append(...Object.keys(window.RPEcosDados).map(id=>{
+   const b=el('button','dv',MOB_TYPES[id].name);b.type='button';b.title='Entrar na sala de '+MOB_TYPES[id].name+' · nível '+MOB_TYPES[id].level
+   b.onclick=()=>{if(!window.RPWorld?.live())return say('Entre no mundo online para abrir a sala.',true);Armory.hide(win);Salas.direto(id)};return b
+  }))
   B.querySelector('.dv-q').oninput=e=>{query=e.target.value;refresh()}
   B.querySelector('.dv-clear').onclick=()=>{clear();say('Monstros de teste removidos.')}
   B.addEventListener('keydown',e=>e.stopPropagation())

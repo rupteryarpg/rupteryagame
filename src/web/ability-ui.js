@@ -226,3 +226,4 @@ if(p&&ready)sync()
 // @include hud-rpg.js
 // @include interface-ui.js
 // @include niveis.js
+// @include parar.js

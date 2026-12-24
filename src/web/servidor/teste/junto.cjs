@@ -75,10 +75,11 @@ caso('sala de chefe em party: a mesma habilidade nas duas telas, na mesma hora, 
  for(const q of [a,b]){await q.evaluate(()=>{Frontier.go(-1)});await espera(900);await q.evaluate(()=>Salas.open('w_dragon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
  await a.evaluate(()=>{const m=Salas.boss();place(p,m.gx-1,m.gy);path=[]});await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+1,m.gy);path=[]});await eventos()
  // O anel do dragão não pega quem está colado nele: espera até os dois terem apanhado.
- await espera(12000);for(const q of [a,b])await junto(q,()=>__ev.some(e=>e.k==='dano'),null,25000).catch(()=>{})
+ // As habilidades vêm a cada 7 s (FORCA, em salas.js).
+ await espera(24000);for(const q of [a,b])await junto(q,()=>__ev.some(e=>e.k==='dano'),null,30000).catch(()=>{})
  const [x,y]=await eventos(),dono=x.some(e=>e.k!=='dano'&&!e.copia)?[x,y]:[y,x],w=pares(...dono,'wind'),g2=pares(...dono,'bite'),n=w.n+g2.n,fim=[...w.fim,...g2.fim].sort((p,q)=>p-q)
  assert(w.n>=3,'só '+w.n+' habilidades na outra tela');assert(w.so+g2.so<=1,(w.so+g2.so)+' golpes não apareceram');assert(fim[fim.length>>1]<260,'diferença de '+Math.round(fim[fim.length>>1])+' ms')
- for(const [q,e] of [['A',x],['B',y]])assert(e.some(v=>v.k==='dano'),q+' não levou dano do chefe')
+ for(const [q,e] of [['A',x],['B',y]])assert(e.some(v=>v.k==='dano'),q+' não levou dano do chefe '+JSON.stringify(e.map(v=>[v.k,v.nome||0,v.copia?1:0])).slice(0,700)+JSON.stringify(await Promise.all([a,b].map(q=>q.evaluate(()=>{const m=Salas.boss();return [p.dead,p.gx-m.gx,p.gy-m.gy,RPWorld.mirror(m),m.foe?.par?.nick||null,RPLuta.vizinhos().length]})))))
  console.log('  '+w.n+' habilidades e '+g2.n+' golpes nas duas telas · terminam com '+Math.round(fim[fim.length>>1])+' ms de diferença')
 })
 caso('sem erro no jogo de nenhum dos dois',async()=>{assert.deepEqual(j.erros,[])})
