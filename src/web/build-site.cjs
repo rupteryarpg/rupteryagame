@@ -45,7 +45,7 @@ function semComentarios(js) {
   return out + js.slice(pos)
 }
 
-module.exports = ({ template, parts, soundBank, read }) => {
+module.exports = ({ template, parts, soundBank, read, idioma }) => {
   const out = path.join('dist', FOLDER)
   fs.mkdirSync(out, { recursive: true })
   const stats = {}
@@ -89,6 +89,7 @@ module.exports = ({ template, parts, soundBank, read }) => {
     const name = (/data-src="([a-z0-9-]+)\.js"/.exec(attributes)?.[1] || ({ 3: 'jogo', 16: 'protecao', 18: 'viking' })[n]).replace(/^$/, 'parte')
     return '<script defer src="' + code(name, text) + '"></script>'
   })
+  html = html.replace('<!-- IDIOMA -->', () => '<script src="' + code('idioma', idioma(l => JSON.stringify(publish('json', JSON.stringify(JSON.parse(read('idiomas/' + l + '.json'))), 'idioma-' + l)))) + '"></script>')
   html = split(html).replace(/<img ([^>]*src="a\/)/g, '<img loading="lazy" decoding="async" $1')
   // Os dois bancos (banco.json): o jogo escolhe pelo endereço em world-online.js.
   const bancos = Object.values(JSON.parse(read('banco.json'))).map(b => b.url).join(' ')

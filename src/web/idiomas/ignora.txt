@@ -1,0 +1,31 @@
+{0} SQM
+{0} mana
+{0} s
+Space
+Digit{0}
+Key{0}
+×{0}
+NFD
+Itens DEV
+I
+Enter
+SQM {0}, {1}
+#px Jersey,monospace
+{0}px Jersey, monospace
+Escape
+{0} SQMs
+PvP {0}%
+Farm: {0} {1} (Y)
+Farm: {0} (Y)
+FARM {0}{1}/{2}
+POST
+Bearer {0}
+Online {0}{1}
+K/D {0}/{1}
+PvP -{0}
+ok, {0} ms
+total {0}
+#px Jersey,Georgia,serif
+{0} × {1}
+Zoom {0}%
+#×
