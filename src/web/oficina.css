@@ -775,7 +775,7 @@ html body #kt-encanto .of-custo>span{display:flex;align-items:center;gap:4px}
 html body #kt-encanto .of-falta{color:#ff8a72}
 html body #kt-encanto .of-pingo{display:inline-block;width:10px;height:16px;background:url(arte/entrada/oficio-pecas.webp) 94.74% 0/480% 100%;image-rendering:pixelated}
 html body #kt-encanto button.of-acao{--moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;min-width:180px;height:50px;font:400 30px/1 var(--of-tipo);letter-spacing:1px;text-transform:uppercase}
-html body #kt-encanto button.of-eco{--moldura:var(--of-p-violeta);font-size:18px;height:38px}
+html body #kt-encanto button.of-eco{--mp:var(--of-p-violeta);font-size:18px;height:38px}
 html body #kt-encanto .of-escolhas{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 html body #kt-encanto .of-escolhas:empty{display:none}
 html body #kt-encanto button.of-imb{position:relative;display:grid;justify-items:center;gap:2px;width:104px;min-height:0;padding:7px 4px 9px}
