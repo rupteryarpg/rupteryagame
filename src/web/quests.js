@@ -185,3 +185,11 @@ const RPQuests=window.RPQuests=(()=>{
  addEventListener('load',()=>document.querySelector('#rp-idas')?.append(chip));setTimeout(()=>chip.isConnected||document.querySelector('#rp-idas')?.append(chip),1500)
  return {G,POR,estado:q=>q?estado(q):{minhas,ajuda,sel,receber},ganhou,servidor,abrir,fecha,entrar:id=>entraNaRuptura(POR[id]),sinal,desenha,alvo,ponto,vencida,objetivo,falando:()=>conversaAberta?.quem==='cartografa',conversa,passo}
 })();
+// CONFERÊNCIA (só neste branch): ?conferir=ficha:q010:0 | premio:q010:0:camaleao | wiki:elmo-do-leviata-palido:0 | bolsa:q020:0 abre a janela sem entrar no jogo.
+;(()=>{const [oque,a,k='0',pet]=(new URLSearchParams(location.search).get('conferir')||'').split(':');if(!oque)return
+ const vai=setInterval(()=>{if(typeof ready==='undefined'||!ready||!window.RPQuests)return;clearInterval(vai)
+  setTimeout(()=>{try{document.querySelectorAll('dialog[open]').forEach(d=>d.close());selectClass(+k);p.level=50;document.querySelectorAll('dialog[open]').forEach(d=>d.close())
+   if(oque==='ficha')RPQuests.abrir(a)
+   if(oque==='premio')RPQuests.ganhou(RPQuests.POR[a],{itens:RPPremios.de(a,p.id).flatMap(x=>Array(x.n).fill(x.id)),depot:[],...(pet?{pet}:{})})
+   if(oque==='wiki')Armory.wiki.abrir({item:Armory.book.get(a)})
+   document.title='pronto '+oque}catch(e){document.title='ERRO '+e.message}},1500)},200)})();
