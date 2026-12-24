@@ -321,7 +321,7 @@ Object.assign(data.mobs,{
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   golpeForca=n/s.star.power/Math.max(1,s.atk);
   if(!window.RPWorld?.live()&&s.crit>0&&Math.random()*100<s.crit)for(const kind of Object.keys(parts))parts[kind]*=1.5;
-  const alvo=data.mobs[m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen);
+  const alvo=data.mobs[m.cfg?.ficha||m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen);
   // Dano verdadeiro do pet: uma parte do ataque que não passa por defesa nem resistência (servidor: forca).
   if(s.verdadeiro){const v=n*(1+(s.impacto||0)/100)*s.verdadeiro/100;result.parts.true=v;result.total=Math.max(1,Math.round(result.total+v))}
   // Reflexo: o monstro devolve parte do dano do elemento (ex.: morto-vivo devolve 300% do dano sombrio). O jogador defende com a própria ficha.
@@ -333,7 +333,7 @@ Object.assign(data.mobs,{
   if(m.dead){if(m.cfg.room)Salas.localWin(m);if(lastLevel!==p.level)recalc();drop(m);drawStats(true);}
  };
  // Monstros 10% mais fortes: com a defesa vindo dos itens, ir à hunt sem o equipamento do nível pesa.
- damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;const df=p.fragilAte>worldTime?{...s,def:s.def*(1-(window.RPCombat?.FRAGIL?.corte??.3))}:s;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;n*=1.1;const ficha=data.mobs[m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),df,RPJoias.resMax),index=floaters.length;const fam=k=>window.RPCombate.fisico(k)?'physical':['dark','death'].includes(k)?'death':'element',partes={};let total=0;for(const [k,val] of Object.entries(v.parts)){const r=val*(1-(df.star?.[fam(k)]||0))*(1-(df.reducao||0)/100);partes[k]=r;total+=r}if(v.total>0)oldDamagePlayer(Math.max(1,Math.round(total)),m);partir(index,partes,'#5c1010');};
+ damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;const df=p.fragilAte>worldTime?{...s,def:s.def*(1-(window.RPCombat?.FRAGIL?.corte??.3))}:s;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;n*=1.1;const ficha=data.mobs[m?.cfg?.ficha||m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),df,RPJoias.resMax),index=floaters.length;const fam=k=>window.RPCombate.fisico(k)?'physical':['dark','death'].includes(k)?'death':'element',partes={};let total=0;for(const [k,val] of Object.entries(v.parts)){const r=val*(1-(df.star?.[fam(k)]||0))*(1-(df.reducao||0)/100);partes[k]=r;total+=r}if(v.total>0)oldDamagePlayer(Math.max(1,Math.round(total)),m);partir(index,partes,'#5c1010');};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
  const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);prevUpdate(dt);};
  const oldSelect=selectClass;selectClass=function(i,announce){oldSelect(i,announce);ensure();drawStats(true);};

@@ -7,8 +7,8 @@ begin
   if position('chefe_mec(' in src)>0 then
     foreach par slice 1 in array array[
      ['(room_key,boss,party_id,health,maxhp) values(k,b,g,mx,mx)','(room_key,boss,party_id,health) values(k,b,g,mx)'],
-     [$t$(player,hero,run,lease,v) values(me,ch,r.run,tab,case when payload->>'v'='2' then 2 else 1 end)$t$,'(player,hero,run,lease) values(me,ch,r.run,tab)'],
-     ['seen=t,v=excluded.v,','seen=t,'],
+     [$t$(player,hero,run,lease,versao) values(me,ch,r.run,tab,case when payload->>'v'='2' then 2 else 1 end)$t$,'(player,hero,run,lease) values(me,ch,r.run,tab)'],
+     ['seen=t,versao=excluded.versao,','seen=t,'],
      ['r:=rp_pixel_private.chefe_mec(r,me,payload,power,t);','r.health:=greatest(0,r.health-power);'],
      ['pose=r.pose,mec=r.mec,seen=t','pose=r.pose,seen=t'],
      [$t$'mec',r.mec,$t$,'']

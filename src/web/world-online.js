@@ -653,7 +653,7 @@ function progress(r){
  }
  if(r.heroi&&r.rev>=rev){rev=r.rev;profile.characters[p.id]=r.heroi;window.rpAccount.update(r.heroi,!!r.erro)}
  for(const [i,n] of r.criticos||[]){
-  const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);
+  const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():typeof i==='string'&&i.startsWith('sala:')?RPMecanicas.bicho(+i.slice(5)):lookup.get(i);
   if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c')
  }
  if(r.recusas?.length||r.mp!=null&&!usos.length&&Math.abs(p.mp-r.mp)>p.maxmp*.12)p.mp=Math.min(p.maxmp,Math.max(0,Math.round(+r.mp)));

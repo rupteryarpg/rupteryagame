@@ -25,7 +25,7 @@ const Salas=(()=>{
  function reset(){
    request++;if(menu?.open)menu.close()
    if(!run)return
-   const old=run;run=null;button.hidden=false
+   const old=run;run=null;button.hidden=false;RPMecanicas.limpa()
    old.mob.dead=true;old.mob.bite=old.mob.wind=null
    if(old.net&&!old.left)leaving=RPWorld.room('leave',{run:old.key}).catch(()=>{})
    Frontier.dropRoom(old.z)
@@ -57,6 +57,7 @@ const Salas=(()=>{
    p.ecos.wins[m.id]=Date.now()+day;won(run)
  }
  function hit(m,n,force){
+   if(run&&m.cfg.peca)return run.until?0:RPMecanicas.hit(m,n,force)
    if(!run||run.mob!==m||run.until)return
    Armory.stars.drain(Math.min(n,Math.max(0,m.hp-run.damage-(run.packet?run.sent:0))))
    run.damage+=n;run.force+=force
@@ -71,7 +72,7 @@ const Salas=(()=>{
    if(!r.packet){
      r.packet={run:r.key,seq:++r.seq,golpe:Math.round(r.force*1e4)/1e4,
        x:Math.round(p.x),y:Math.round(p.y-y0),moving:!!p.moving,flip:!!p.flip,life:Math.ceil(100*p.hp/p.maxhp),
-       pose:[m.gx*32+16,m.gy*32+16-y0,!!m.flip,m.actionEnd>worldTime?m.action:null],...(paused?{pausa:true}:{})}
+       pose:[m.gx*32+16,m.gy*32+16-y0,!!m.flip,m.actionEnd>worldTime?m.action:null],...(paused?{pausa:true}:{}),...RPMecanicas.pacote(y0)}
      r.sent=r.damage;r.damage=0;r.force=0
    }
    const result=await RPWorld.room('fight',{...r.packet,...RPLuta.pacote()})
@@ -79,6 +80,7 @@ const Salas=(()=>{
    r.packet=null;RPLuta.entregue()
    if(result.error){exit();notify(msg[result.error]||'Sala encerrada.');return}
    m.hp=result.hp
+   RPMecanicas.recebe(result.mec,result.agora,r,result.mine)
    if(!m.hp){
      if(!result.won){exit();return}
      // O prêmio já veio do servidor e foi mostrado por RPWorld.
@@ -103,7 +105,7 @@ const Salas=(()=>{
      if(!net&&party){hint(msg.party);return}
      if(leaving){await leaving;leaving=null}
      if(hero!==p||p.dead||!menu.open||token!==request)return
-     const a=net?await RPWorld.room('enter',{boss:id,party}):{}
+     const a=net?await RPWorld.room('enter',{boss:id,party,v:2}):{}
      if(hero!==p||p.dead||!menu.open||token!==request){
        if(net&&a.run)RPWorld.room('leave',{run:a.run}).catch(()=>{})
        return

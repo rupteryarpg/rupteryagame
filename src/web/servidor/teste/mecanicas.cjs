@@ -34,7 +34,7 @@ caso('chefes.json: a cópia do servidor é a mesma do jogo, e cada chefe de sala
 })
 caso('nada começa antes do primeiro golpe, nem com alguém no jogo antigo na sala',async()=>{
  let l=await grupo(1,'w_demon');let r=await l.todos();assert.equal(r.mec,null)
- l=await grupo(2,'w_demon');await b.sql(`update ${P}boss_members set v=1 where player=$1`,[l[1].id]);await b.passar(l[0],30)
+ l=await grupo(2,'w_demon');await b.sql(`update ${P}boss_members set versao=1 where player=$1`,[l[1].id]);await b.passar(l[0],30)
  await l[0].luta({usos:[['a',0]],golpe:1});await l.passa(60);r=await l.todos();assert(!r.mec.k,'jogador antigo na sala');assert(r.mec.prox)
  await l[1].jogo('sala',{op:'leave',run:l.run});r=await l[0].luta();assert.equal(r.mec.k,'pilares');assert.equal(r.mec.o.length,1,'um pilar por jogador')
 })

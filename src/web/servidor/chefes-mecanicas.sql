@@ -11,10 +11,10 @@
 -- chefes.json (dor), como já é com todo golpe de monstro; cura do chefe e harpias são daqui.
 -- Os números estão em chefes.json, a mesma cópia que o jogo usa. Para mudar sem migração: cat_config 'chefes' entra por cima
 -- (ex.: {"ligado":false} desliga as mecânicas).
--- Só começa se todos na sala estiverem no jogo novo (boss_members.v). Quem ainda está com a página antiga aberta luta como antes.
+-- Só começa se todos na sala estiverem no jogo novo (boss_members.versao). Quem ainda está com a página antiga aberta luta como antes.
 -- Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada. Volta: desfazer-chefes-mecanicas.sql.
 alter table rp_pixel_private.boss_rooms add column if not exists mec jsonb,add column if not exists maxhp int;
-alter table rp_pixel_private.boss_members add column if not exists v int not null default 1;
+alter table rp_pixel_private.boss_members add column if not exists versao int not null default 1;
 
 create or replace function rp_pixel_private.chefe_regras() returns jsonb language sql stable set search_path to '' as $$
   select $cfg${"versao":1,"ligado":true,"primeira":14,"espera":30,"esperaFuria":22,"tonto":5,"vulneravel":30,"centro":[1040,784],
@@ -40,7 +40,7 @@ begin
   if coalesce((q->>'tonto')::bigint,0)>ms then dano:=round(dano*(1+(g->>'vulneravel')::numeric/100)); end if;
   r.health:=greatest(0,r.health-dano);
   if r.health=0 or b is null or not coalesce((g->>'ligado')::boolean,true) then r.mec:=null; return r; end if;
-  select count(*),coalesce(bool_and(m.v>=2),false),coalesce(jsonb_agg(jsonb_build_object('id',m.player,'x',m.x,'y',m.y,'anda',m.walking) order by m.player),'[]') into vivos,todos,gente
+  select count(*),coalesce(bool_and(m.versao>=2),false),coalesce(jsonb_agg(jsonb_build_object('id',m.player,'x',m.x,'y',m.y,'anda',m.walking) order by m.player),'[]') into vivos,todos,gente
     from rp_pixel_private.boss_members m where m.run=r.run and m.life>0 and m.seen>t-interval '3 seconds';
 
   -- Harpias já nascidas: o golpe tira vida; quem move o chefe diz onde elas estão.
@@ -219,8 +219,8 @@ begin
      [$t$insert into rp_pixel_private.boss_rooms(room_key,boss,party_id,health) values(k,b,g,mx) returning * into r;$t$,
       $t$insert into rp_pixel_private.boss_rooms(room_key,boss,party_id,health,maxhp) values(k,b,g,mx,mx) returning * into r;$t$],
      [$t$insert into rp_pixel_private.boss_members(player,hero,run,lease) values(me,ch,r.run,tab)$t$,
-      $t$insert into rp_pixel_private.boss_members(player,hero,run,lease,v) values(me,ch,r.run,tab,case when payload->>'v'='2' then 2 else 1 end)$t$],
-     [$t$do update set hero=ch,lease=tab,run=r.run,seen=t,$t$,$t$do update set hero=ch,lease=tab,run=r.run,seen=t,v=excluded.v,$t$],
+      $t$insert into rp_pixel_private.boss_members(player,hero,run,lease,versao) values(me,ch,r.run,tab,case when payload->>'v'='2' then 2 else 1 end)$t$],
+     [$t$do update set hero=ch,lease=tab,run=r.run,seen=t,$t$,$t$do update set hero=ch,lease=tab,run=r.run,seen=t,versao=excluded.versao,$t$],
      [$t$r.health:=greatest(0,r.health-power);
       update rp_pixel_private.boss_rooms set health=r.health,driver=r.driver,pose=r.pose,seen=t where run=rid;$t$,
       $t$r:=rp_pixel_private.chefe_mec(r,me,payload,power,t);
