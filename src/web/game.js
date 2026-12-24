@@ -166,6 +166,8 @@ function rpClaim(m,r){
 let golpeForca=0;
 function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p){p.immune=0;p.batalhaEm=worldTime}n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
 function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.batalhaEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));if(window.RPPets&&!(val=RPPets.recebe(val,m)))return;p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0&&window.RPPets?.salva(m))return;if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
+// Dano que é parte da vida do herói (mecânica de chefe): sem defesa nem resistência no meio, que rpg-system.js acrescenta depois.
+const danoDireto=damagePlayer;
 // XP para passar do nível atual ao próximo: a curva do Tibia (50·n² − 150·n + 200). Igual a proximo_nivel no servidor.
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
@@ -331,11 +333,11 @@ function lugarNome(o){
  }
  return nomes.lugar.get(o)??0
 }
-function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;samGroundFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
- samDrawGhosts(ctx);RPPets.desenha(ctx);const zc=Frontier.huntAt(p);let sorted=[...(Frontier.town(p)?[rondaSacerdote()]:[]),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)&&mesmoTrecho(m,p)),...(window.RPWorld?.peerActors?.()||[]),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
+function render(){cameraTransform(1,0,0,1,0,0);ctx.clearRect(0,0,viewport.width,viewport.height);ctx.translate(-camera.drawX,-camera.drawY);drawWorld();if(!p)return;RPMecanicas.chao(ctx);samGroundFX(ctx);if(clickMark){ctx.globalAlpha=clamp(clickMark.life,0,1);ctx.strokeStyle='#f5dd9a';ctx.lineWidth=1;ctx.strokeRect(clickMark.x-15.5,clickMark.y-15.5,31,31);ctx.globalAlpha=1}for(let m of monsters){if(!m.dead&&!m.cfg.town&&mesmoTrecho(m,p)){ellipse(ctx,m.x,m.y,12,5,'#242b2260')}}if(!p.dead){ellipse(ctx,p.x,p.y,13,5,'#242b2266');let t=center(p.gx,p.gy);ctx.strokeStyle='#c7d8a988';ctx.lineWidth=1;ctx.strokeRect(t.x-15.5,t.y-15.5,31,31)}
+ samDrawGhosts(ctx);RPPets.desenha(ctx);const zc=Frontier.huntAt(p);let sorted=[...(Frontier.town(p)?[rondaSacerdote()]:[]),...monsters.filter(m=>!m.cfg?.town&&inView(m.x-84,m.y-112,168,150)&&mesmoTrecho(m,p)),...(window.RPWorld?.peerActors?.()||[]),...RPMecanicas.objetos(),p].sort((a,b)=>a.y-b.y);for(let o of sorted){if(o===sacerdote){drawSacerdote();continue}if(o.kind==='peer'){window.RPWorld.drawPeer(o);continue}if(o.pinta){o.pinta(ctx);continue}if(o.dead&&o!==p&&o.respawn-worldTime<.7)ctx.globalAlpha=clamp((o.respawn-worldTime)/.7,0,1);
   o!==p&&o.cfg?.elite?Elites.draw(ctx,o,worldTime):sprite(ctx,o,worldTime);
   ctx.globalAlpha=1;if(!o.dead&&!o.passive){const pos=o;let enemy=o!==p,barW=o.cfg?.boss?55:enemy?32:36,x=Math.round(pos.x-barW/2),y=Math.round(pos.y-(o.cfg?.labelOffset||o.cfg?.bar|| (enemy?45:o.id==='mage'?barraHeroi('mage',costumes.mage)+Math.round(12*clamp(Math.min(p.guard-worldTime,worldTime-p.guard+1.2)/.085,0,1)):o.id==='dwarf'?47-Math.min(0,RPFull.state(o,worldTime).dy):barraHeroi(o.id))));if(o===RPInterface.chefe())continue;RPInterface.barra(ctx,x,y,barW,o.hp/o.maxhp,enemy?o.cfg?.boss||o.cfg?.echo?'chefe':o.cfg?.elite?'elite':'monstro':window.RPWorld?.party?.()?'party':'eu');if(enemy){const sobe=lugarNome(o);if(sobe>=0){ctx.font='12px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='#232822';ctx.strokeText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe);ctx.fillStyle=o.cfg.elite?Elites.tint(o):o.cfg.echo?window.RPEcosDados[o.id][7]:o.cfg.boss?'#ffe094':'#f4e6cb';ctx.fillText(o.cfg.title||o.cfg.name,Math.round(o.x),y-4-sobe)}}else{ctx.font='13px Jersey,monospace';ctx.textAlign='center';ctx.strokeStyle='#1a211c';ctx.lineWidth=2;ctx.cru=!!p.nick;ctx.strokeText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.fillStyle=window.RPWorld?.party?.()?'#9fd2ff':'#cfe5b8';ctx.fillText(p.nick||p.c.name,Math.round(pos.x),y-4);ctx.cru=false;const gd=window.RPGuilda?.estado()?.guilda;if(gd)window.rpTagGuilda?.(ctx,gd.nome,gd.cargo,Math.round(pos.x),y-15)}}}
- Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
+ Lateral.frente(ctx,zc,p,camera.drawX,camera.drawY,viewport.width,viewport.height);samAirFX(ctx);Frontier.effects(ctx);RPMecanicas.guia(ctx);for(let s of shots){ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.angle||0);
 if(['mage','pyro','clerig'].includes(p.id)&&window.RPClassFX){window.RPClassFX.drawProjectile(ctx,s,p.id);ctx.restore();continue}if(p.id==='arch'&&window.RPArte){RPArte.arch.pinta(ctx);ctx.restore();continue}if(p.id==='mage'){ctx.drawImage(imgs.mage.orb,Math.floor(worldTime*14)%5*32,0,32,32,-16,-16,32,32);ctx.restore();continue}let im=imgs.arch.arrow;if(im)ctx.drawImage(im,-16,-16,32,32);else{ctx.strokeStyle='#e6d7a0';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(7,0);ctx.stroke()}ctx.restore()}for(let v of particles){ctx.globalAlpha=clamp(v.life/v.max,0,1);ctx.fillStyle=v.color;ctx.fillRect(v.x|0,v.y|0,2,2)}ctx.globalAlpha=1;Brilho.draw(ctx);RPPets.pintaPenas(ctx);for(let f of floaters){ctx.globalAlpha=clamp(f.life*2,0,1);ctx.font='16px Jersey,monospace';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle=f.stroke||'#181c18';ctx.strokeText(f.text,Math.round(f.x),Math.round(f.y));ctx.fillStyle=f.color;ctx.fillText(f.text,Math.round(f.x),Math.round(f.y))}ctx.globalAlpha=1}
 // O próximo quadro é agendado antes: um erro isolado não congela o jogo.
 // Em monitores de 120/144 Hz, o teto evita simular e desenhar mais do que o necessário.
@@ -533,12 +535,12 @@ const FRONTIERS = [
  ['Bosque da Lua','Feras','#9ed795','A trilha corta duas clareiras. Saia da frente do grifo quando ele abrir as asas.',[
  ['wolf','Lobisomem',8,1,43,'slash','Garra lunar/arc','Bote selvagem/line'],
  ['harpy','Harpia',16,3,36,'pierce','Pluma cortante/bolt','Rajada de vento/fan'],
- ['gryphon','Grifo Real',50,2,57,'pierce','Rasante/line','Vendaval/ring','Chuva de penas/rain']]],
+ ['gryphon','Grifo Real',50,2,57,'pierce','Rasante/rasante','Vendaval/vendaval','Chuva de penas/penas']]],
  ['Cemitério das Velas','Mortos-vivos','#a5cfda','Siga a alameda entre as lápides. Procure o cavaleiro junto ao mausoléu e desvie da carga.',[
  ['skeleton','Guerreiro Esqueleto',36,1,39,'slash','Corte de ossos/arc','Estocada fúnebre/line'],
  ['skull','Caveira Venenosa',44,3,33,'poison','Cuspe ácido/bolt','Névoa pútrida/pool'],
  ['watcher','Olho Sepulcral',52,4,41,'dark','Raio das almas/bolt','Sepultura/pool'],
- ['rider','Cavaleiro sem Cabeça',55,2,62,'dark','Ceifa espectral/arc','Cavalgada/line','Procissão das almas/rain']]],
+ ['rider','Cavaleiro sem Cabeça',55,2,62,'dark','Ceifa espectral/ceifa','Cavalgada/cavalgada','Cabeça errante/cabeca']]],
  ['Galeria dos Vigias','Sentinelas arcanas','#91cccf','O caminho de pedra leva aos pedestais. Cuidado com os baús e o punho do Golem. Avance entre os disparos do olho.',[
  ['mimic','Mímico',23,1,32,'pierce','Mordida/arc','Língua de aço/line'],
  ['eye','Olho Voador',26,4,36,'dark','Pupila negra/bolt','Olhar fixo/line'],
@@ -546,20 +548,20 @@ const FRONTIERS = [
  ['Vale dos Cascos','Míticos','#e8d394','Atravesse o pórtico de pedra. Use as ruínas como abrigo contra os arqueiros.',[
  ['satyr','Sátiro Arqueiro',24,5,40,'pierce','Flecha de teixo/bolt','Salva/fan'],
  ['centaur','Centauro',86,2,46,'pierce','Lança solar/line','Galope/slam'],
- ['minotaur','Minotauro',60,2,55,'blunt','Chifrada/line','Machado amplo/arc','Terra partida/ring']]],
+ ['minotaur','Minotauro',60,2,55,'blunt','Corrente do labirinto/corrente','Terra partida/terra','Machado amplo/machado']]],
  ['Templo das Serpentes','Titãs e górgonas','#b6d775','As colunas dividem o pátio dos ciclopes. As três Górgonas guardam a passagem para a Medusa.',[
  ['cyclops','Ciclope',124,2,54,'blunt','Esmagar/slam','Pedregulhos/rain'],
- ['medusa','Medusa',65,4,53,'poison','Olhar de pedra/fan','Poço de víboras/pool','Chicote da serpente/ring']]],
+ ['medusa','Medusa',65,4,53,'poison','Chicote da serpente/chicote','Poço de víboras/viboras','Olhar de pedra/olhar']]],
  ['Ninho de Cinzas','Dracônicos','#f2a264','Os filhotes guardam a subida. Aproxime-se pelos flancos para evitar o sopro do dragão.',[
  ['drake','Dragão Filhote',132,3,37,'fire','Brasa/bolt','Sopro curto/fan'],
- ['dragon','Dragão Ancião',70,3,63,'fire','Sopro de fogo/fan','Cauda de ferro/ring','Chuva de brasas/rain']]],
+ ['dragon','Dragão Ancião',70,3,63,'fire','Sopro de fogo/sopro','Cauda de ferro/cauda','Chuva de brasas/brasas','Voo de fogo/voo']]],
  ['Fenda do Enxofre','Infernais','#ff8061','Dois Cérberos vigiam os pilares de basalto. Encontre uma brecha entre as marcas do demônio.',[
  ['imp','Diabrete',145,3,32,'fire','Faísca/bolt','Fogo rasteiro/line'],
- ['demon','Senhor do Abismo',75,3,66,'dark','Fenda sombria/line','Coroa infernal/ring','Apocalipse/rain']]]
+ ['demon','Senhor do Abismo',75,3,66,'dark','Fenda sombria/fenda','Buraco do abismo/buraco','Coroa infernal/coroa','Apocalipse/apocalipse']]]
 ].map(([name,family,color,hint,rows],i)=>({
  id:i,name,family,color,hint, cx:17+30*Math.floor(i/2),sign:i%2?1:-1,
  list:rows.map(([key,name,level,range,height,kind,...powers])=>({
- id:'w_'+key,key,name,level,range,height,kind,boss:powers.length===3,
+ id:'w_'+key,key,name,level,range,height,kind,boss:powers.length>=3,
  skills:powers.map(str=>{const [name,type]=str.split('/');return {name,type}})
  }))
 }));
@@ -1079,86 +1081,14 @@ sprite=function(c,m,t){
 };
 // Cor do nome da habilidade, por elemento.
 const palette={poison:'#afe961',dark:'#d69dfe',fire:'#ff9941',blunt:'#ffcc78',pierce:'#87dff3',slash:'#ffd991'};
-const patterns={contact:['Corpo a corpo',.63,1.12],
- arc:['Corte frontal',.63,1.12],line:['Faixa em linha reta',.85,1.35],
- bolt:['Disparo no alvo marcado',.72,1],pool:['Zona de dano persistente',1.12,.65],
- fan:['Cone à frente',1.04,1.25],slam:['Impacto ao redor',.94,1.38],
- ring:['Anel com o centro livre',1.14,1.55],rain:['Explosão na área marcada',1.29,1.42]
-};
-let hazards=[];
-const clearEvents=()=>{hazards=[];for(const m of monsters)if(m.cfg.front){m.wind=null;m.aggro=false;m.returning=false;m.nextSkill=0}};
-function sight(a,b){
- const dx=b.gx-a.gx,dy=b.gy-a.gy,n=Math.max(Math.abs(dx),Math.abs(dy));
- for(let step=1;step<=n;step++)if(!walkable(a.gx+Math.round(dx*step/n),a.gy+Math.round(dy*step/n)))return false;
- return true
-}
-function area(m,t,type){
- const dx=t.gx-m.gx,dy=t.gy-m.gy,len=Math.max(.001,Math.hypot(dx,dy));
- const tiles=[],r=type==='bolt'||type==='pool'||type==='rain'?10:6;
- for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
-  const q=center(m.gx+x,m.gy+y);
-  if(!walkable(q.gx,q.gy)||zones[q.gy]?.[q.gx]!==m.cfg.zone)continue;
-  const a=(dx*x+dy*y)/len,b=Math.abs((dx*y-dy*x)/len),d=Math.hypot(x,y),s=Math.hypot(x-dx,y-dy);
-  let yes=false;
-  switch(type){
-   case 'bolt':yes=!s;break;
-   case 'arc':yes=d<=2.3&&a>=.1;break;
-   case 'line':yes=a>=.35&&a<=5.6&&b<=.7;break;
-   case 'fan':yes=a>=.3&&d<=5.6&&b<a*.72+.35;break;
-   case 'slam':yes=d<=2.5;break;
-   case 'pool':yes=s<=1.42;break;
-   case 'ring':yes=d>=1.9&&d<=4.2;break;
-   case 'rain':yes=s<=1.01||Math.hypot(x-dx+2,y-dy-2)<=1||Math.hypot(x-dx-2,y-dy+2)<=1;
-  }
-  if(yes&&sight(m,q))tiles.push(q)
- }
- return tiles
-}
-// O corpo do chefe acompanha a habilidade: o dragão baforando no sopro, o minotauro girando o machado no corte.
-const POSE_CHEFE={w_dragon:{fan:'attack2',ring:'attack',rain:'attack2'},w_medusa:{fan:'attack',pool:'attack2',ring:'attack2'},w_minotaur:{line:'attack2',arc:'attack',ring:'attack'},w_gryphon:{line:'attack2',ring:'attack',rain:'attack'}};
-function castAt(m,t,skill){
- const o=center(m.gx,m.gy),at=center(t.gx,t.gy),dur=patterns[skill.type][1];if(!prepara(m,skill,o,at,dur,0))return false;
- m.wind.dito=true;RPLuta.anuncia(m,1,(m.cfg.skills||[]).indexOf(skill),o,at,dur,0,(m.seq-1)%2,t);return true
-}
-// A mesma habilidade, avisada pela tela que controla o chefe: a área, a pose e os efeitos são os mesmos, e ela acaba junto.
-function repeteMagia(m,i,o,at,dur,corta,par){
- const skill=m.cfg.skills?.[i];m.seq=par;if(!skill||!patterns[skill.type]||!prepara(m,skill,o,at,dur,corta))return false;
- m.wind.copia=true;m.rotation=(i+1)%m.cfg.skills.length;return true
-}
-// corta: segundos que já tinham passado quando o aviso chegou de outra tela.
-function prepara(m,skill,o,t,dur,corta){
- const [desc,cheio,factor]=patterns[skill.type],cells=area({gx:o.gx,gy:o.gy,cfg:m.cfg},t,skill.type);
- if(!cells.length)return false;
- face(m,t.x-o.x,t.y-o.y);
- const animation=POSE_CHEFE[m.id]?.[skill.type]||(RAW[m.id].anims.attack2&&(m.seq||0)%2?'attack2':'attack');
- const span=cheio+(cheio>.95?.42:.33);action(m,animation,span);if(corta){m.actionStart-=corta;m.actionEnd-=corta}
- m.wind={skill,cells,from:worldTime,end:worldTime+dur,dur,factor,at:center(t.gx,t.gy),o:center(o.gx,o.gy)};
- RPArte.mob.aviso(m,m.wind);
- m.nextAtk=worldTime+dur+(m.cfg.boss?.91:1.22);
- // Chefe: uma habilidade logo depois da outra, e mais depressa quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele).
- m.nextSkill=worldTime+dur+(m.cfg.boss?m.hp<m.maxhp*.5?1.25:1.9:m.cfg.level<8?4.4:3.2);
- m.seq=(m.seq||0)+1;return true
-}
-function hitTiles(m,h,force=1){
- if(!p.dead&&!m.dead&&locate(p)?.id===m.cfg.zone&&h.cells.some(c=>same(c,p))){
-   RPLuta.fere(h,()=>{damagePlayer(m.cfg.dmg*h.factor*force,m);if(h.skill.type==='pool'&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+2})
- }
-}
-function impact(m,h){
- hitTiles(m,h);
- const k=h.skill.type;
- if(k==='pool')hazards.push({m,h,next:worldTime+.72,until:worldTime+2.25});
- // Uma casa a cada tantas, no máximo nove: o desenho cobre a área sem virar parede de efeito (efeitos-feras.js).
- RPArte.mob.estoura(m,h,k==='bolt'?[h.at]:h.cells.filter((_,i)=>i%Math.max(1,Math.ceil(h.cells.length/9))===0))
-}
+// @include chefes-golpes.js
 // Online quem decide a vida do monstro é o servidor: o jogo não enche a vida sozinho quando o monstro volta para casa.
 // (Se enchesse, cada atualização do servidor mostraria de novo o mesmo número de dano em cima do monstro.)
 const curaEmCasa=m=>{if(!window.RPWorld?.live())m.hp=m.maxhp};
-// Habilidade de cópia: a hora do dano é a mesma, e cada jogo fere só o próprio herói (hitTiles).
-function resolve(m){const h=m.wind;m.wind=null;if(h)impact(m,h)}
 function think(m,dt,q=p){
  if(m.passive)return;
  if(m.dead){if(!m.cfg.echo&&!m.cfg.room&&worldTime>=m.respawn)renasce(m);return}
+ if(m.cfg.room&&RPMecanicas.segura(m))return;
  const home=tileDistance(m,m.home),d=tileDistance(m,q),sameZone=locate(q)?.id===m.cfg.zone;
  // Fugindo com pouca vida e o herói perto: não volta para casa nem recupera a vida (encurralado no limite, fica ali).
  const foge=!m.cfg.room&&m.aggro&&m.hp>0&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)&&d<=10;
@@ -1183,12 +1113,11 @@ function think(m,dt,q=p){
  if(m.stun>worldTime){m.wind=m.bite=null;return}
  if(m.cfg.boss){
    if(m.wind){
-     if(worldTime>=m.wind.end){impact(m,m.wind);m.wind=null}
+     if(worldTime>=m.wind.end)resolve(m);else anda(m)
      return
    }
    if(!m.bite&&!m.step&&m.aggro&&d<=8&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,q)){
-     const skill=m.cfg.skills[m.rotation||0]
-     m.rotation=((m.rotation||0)+1)%m.cfg.skills.length
+     const skill=daVez(m)
      if(skill&&castAt(m,RPLuta.alvoMagia(m),skill))return
      m.nextSkill=worldTime+.6
    }
@@ -1245,7 +1174,8 @@ function installCombat(){
  update=function(dt){
    step(dt);if(!p)return;
    hazards=hazards.filter(a=>!a.m.dead&&a.until>worldTime&&locate(p)?.id===a.m.cfg.zone);
-   for(const h of hazards)if(worldTime>=h.next){hitTiles(h.m,h.h,.62);h.next=worldTime+.72}
+   // Chão que continua ferindo. Dois no mesmo lugar não somam.
+   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;damagePlayer(h.m.cfg.dmg*h.fator,h.m);if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
  }
 }
 
@@ -1480,7 +1410,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.
@@ -1879,6 +1809,7 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include elites.js
 // @include eco-painel.js
 // @include salas.js
+// @include chefes-mecanicas.js
 // @include dev-menu.js
 // Primeiro o que aparece ao entrar: heróis e moradores da cidade. O bestiário chega em segundo plano, um por vez.
 // @include variantes-cor.js

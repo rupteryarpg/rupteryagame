@@ -482,7 +482,16 @@ const combat=(()=>{
   else if(event==='death')play(mob(m.id,'queda'),m,1,1,'queda',.105);
   else play(mob(m.id,'dano'),m,.9,1,'dano',.135)
  }
- return {basic,shot,enemy,impact,tick,wing,stepMob,pose,restart,reset,warm,remote}
+ // Golpe de chefe (chefes-golpes.js): o aviso na hora em que a área acende e o ataque dele em cada parte que bate.
+ function golpeChefe(m,w){
+  const id=m.id,ok=()=>!m.dead&&m.wind===w&&!(m.stun>worldTime);let ultimo=-1;
+  play(mob(id,'alerta'),m,.75,1,'aviso-chefe',.9);
+  w.fases.forEach((f,i)=>{if(!f.fator||f.t-ultimo<.3)return;ultimo=f.t;enqueue(w.from+f.t-worldTime-.07,action(id,i%2?1:2),m,1,i%2?1.06:.94,'golpe-'+id+i,()=>ok()||worldTime>=w.end-.1)})
+ }
+ // Sons das mecânicas (chefes-mecanicas.js).
+ const CENA={casca:['aco',1.7],quebra:['rocha',1.45],alma:['mage-impacto',1.5],tonto:['pesado',.8]};
+ function cena(o,nome,vol=1){const c=CENA[nome];if(c)return play(c[0],o,vol,c[1],'mec-'+nome,.07);if(o.id)play(nome==='golpe2'?action(o.id,2):mob(o.id,nome),o,vol,nome==='golpe2'?.86:1,'mec-'+nome,.4)}
+ return {golpeChefe,cena,basic,shot,enemy,impact,tick,wing,stepMob,pose,restart,reset,warm,remote}
 })();
 function step(o){
  if(!ctx||o!==p||o.dead||o.samDash||ctx.currentTime-lastStep<.112)return;

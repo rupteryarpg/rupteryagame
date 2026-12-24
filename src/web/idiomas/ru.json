@@ -3163,5 +3163,9 @@
 "de resistência a {0}":"сопротивления: {0}",
 "de resistência física":"физ. сопротивления",
 "de velocidade de ataque":"скорости атаки",
-"Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"Перетащите сюда зелье или нажмите ПКМ либо ▾ для замены."
+"Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"Перетащите сюда зелье или нажмите ПКМ либо ▾ для замены.",
+"# casas":"# кл.",
+"# de # quebrados":"разбито # из #",
+"# soltas, faltam #":"освобождено #, осталось #",
+"# dentro":"внутри: #"
 }

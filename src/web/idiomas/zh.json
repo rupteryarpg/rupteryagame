@@ -3163,5 +3163,9 @@
 "de resistência a {0}":"{0}抗性",
 "de resistência física":"物理抗性",
 "de velocidade de ataque":"攻击速度",
-"Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"将药水拖到此处，或点击右键或▾更换。"
+"Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"将药水拖到此处，或点击右键或▾更换。",
+"# casas":"#格",
+"# de # quebrados":"已碎 #/#",
+"# soltas, faltam #":"已放 #，剩 #",
+"# dentro":"圈内 #"
 }

@@ -45,7 +45,7 @@ function pintaChefe(){
  if(!alvo)return;const v=Math.max(0,alvo.hp/alvo.maxhp),[barra,nome,vidas,fala]=chefe.children;rastroChefe=v>rastroChefe?v:rastroChefe+(v-rastroChefe)*.09;
  const t=(alvo.cfg.title||alvo.cfg.name).replace(/^★\s*/,'')+(alvo.cfg.level&&!/\d/.test(alvo.cfg.title||'')?' · '+alvo.cfg.level:'');if(nome.textContent!==t)nome.textContent=t;
  barra.children[0].style.width=rastroChefe*100+'%';barra.children[1].style.width=v*100+'%';const q=num(alvo.hp)+' / '+num(alvo.maxhp);if(vidas.textContent!==q)vidas.textContent=q;
- const f=alvo.wind?.skill?.name||'';if(fala.textContent!==f)fala.textContent=f;chefe.classList.toggle('rp-furia',v<.5);chefe.classList.toggle('rp-eco',!!alvo.cfg.echo)
+ const f=alvo.wind?alvo.wind.skill.name+(alvo.wind.dica?' · '+alvo.wind.dica:''):'';if(fala.textContent!==f)fala.textContent=f;chefe.classList.toggle('rp-furia',v<.5);chefe.classList.toggle('rp-eco',!!alvo.cfg.echo)
 }
 // ───────────── Barras sobre a cabeça ─────────────
 // Contorno preto, fio de metal e três tons no enchimento. `tipo`: eu, party, monstro, elite, chefe.

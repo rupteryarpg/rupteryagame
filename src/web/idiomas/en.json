@@ -3163,5 +3163,9 @@
 "de resistência a {0}":"{0} resistance",
 "de resistência física":"physical resistance",
 "de velocidade de ataque":"attack speed",
-"Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"Drag a potion here, or right-click or tap ▾ to swap."
+"Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.":"Drag a potion here, or right-click or tap ▾ to swap.",
+"# casas":"# tiles",
+"# de # quebrados":"# of # broken",
+"# soltas, faltam #":"# freed, # left",
+"# dentro":"# inside"
 }
