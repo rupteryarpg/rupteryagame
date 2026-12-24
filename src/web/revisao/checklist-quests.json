@@ -4,8 +4,8 @@
   ["pixel", "Mesmo tamanho de pixel do herói. Nada ampliado em dobro, borrado ou com sombra difusa.", "lado a lado com o Knight em 4x; código com imageSmoothingEnabled=false ou pixelated"],
   ["material", "Parece material de verdade, com a textura do próprio jogo. Nada de papel ou colagem.", "olhar em 4x ao lado de uma peça aprovada; números chapado, mancha e detalhe de aprovado.py"],
   ["vizinhos", "Contorno, luz e paleta combinam com o que está em volta.", "captura do jogo com a peça no lugar"],
-  ["inteira", "Nada cortado na borda, solto ou flutuando sem motivo, em nenhum quadro.", "a tira inteira e a captura do jogo"],
-  ["telas", "Vista em 1280x720, 390x844, 844x390 e 667x375, sem cobrir nem ser coberta.", "as quatro imagens"],
+  ["inteira", "Nada cortado na borda, solto ou flutuando sem motivo, em nenhum quadro; em janela, também depois de cada toque (aviso, confirmação, pergunta).", "a tira inteira e a captura do jogo"],
+  ["telas", "Vista em 1280x720, 390x844, 844x390 e 667x375, sem cobrir nem ser coberta; em janela, também em espanhol e em russo.", "as quatro imagens; servidor/teste/janelas-ui.cjs para janela"],
   ["origem", "Desenhada no projeto, com o gerador guardado. Nada de terceiros no Git, nada da ElevenLabs.", "o gerador em arte/ e o git diff"],
   ["historia", "Texto e nome partem de docs/HISTORIA.md. O que é novo está na lista de rascunhos para o dono.", "comparar com HISTORIA.md"]
  ],

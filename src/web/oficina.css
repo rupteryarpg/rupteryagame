@@ -721,21 +721,33 @@ html body .of-caixa .of-ganho{color:#8ee04f}
 html body #kt .rw-cell .rw-cadeado,html body #kt .kt-slot .rw-cadeado,html body #kt-encanto .rw-cadeado{position:absolute;right:1px;top:1px;width:13px;height:16px;z-index:6;image-rendering:pixelated;pointer-events:none;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAQCAYAAADNo/U5AAAA3klEQVR4XmNkQAMiAjz/0cXefPjCiCyGwgFpePDsPVj+6OnrYPrIkaMM07tLMTSCAUjDl2+//+88eOk/iA3Dta3TwRibC+Ca0CVBfHRNTMhuhTmJEEDRhAucPX0SRYoRq1sJABaQ/OsHawipA4OPl5YwqPhtgGiCCRACL2/cBCsBawKZgAxApolx/WN49Y2J4c6mALAUTAMIYA0IkAYQgNHoAKumYyuCwOpANMgGmC1nLrzFbhNIAch5IACj0QHYT8juBYGjXZpwdTDTQeDkjU+IgECWQAYwReiArMgFAFj1bG43b+5MAAAAAElFTkSuQmCC) 0 0/13px 16px no-repeat}
 html body .rk-cadeado-btn i{display:inline-block;flex:none;width:15px;height:16px;margin-right:6px;vertical-align:-2px;image-rendering:pixelated;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAAA5UlEQVR4XmNkwANEBHj+o0u/+fCFESYGZ6ADkMYHz96DhY+evg6mjxw5yjC9uxTFAKwav3z7/X/nwUv/QYbAcG3rdDDG5iI4AEmCNKMrAvGJ0gyzFdlZyK4AibNgOho3QA4sEGDE634cAGYI2ObXD9YQ5YCPl5YwqPhtgKuFOxskQQi8vHETRQlYM7pGkOliXP8YXn1jYrizKQCsAV0jCDBhsw2kEQRgNC6AVfOxFUFg9SAaZCPM1jMX3qKYg6EZpBAWKMiBgw2A/Yzun6NdmnC1yLadvPEJM8DQnQMD6IrRAUWJBADEpHlPlMZCiAAAAABJRU5ErkJggg==) 0 0/15px 16px no-repeat}
 html body .rk-cadeado-btn.rk-trancado i{width:13px;background:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAAQCAYAAADNo/U5AAAA3klEQVR4XmNkQAMiAjz/0cXefPjCiCyGwgFpePDsPVj+6OnrYPrIkaMM07tLMTSCAUjDl2+//+88eOk/iA3Dta3TwRibC+Ca0CVBfHRNTMhuhTmJEEDRhAucPX0SRYoRq1sJABaQ/OsHawipA4OPl5YwqPhtgGiCCRACL2/cBCsBawKZgAxApolx/WN49Y2J4c6mALAUTAMIYA0IkAYQgNHoAKumYyuCwOpANMgGmC1nLrzFbhNIAch5IACj0QHYT8juBYGjXZpwdTDTQeDkjU+IgECWQAYwReiArMgFAFj1bG43b+5MAAAAAElFTkSuQmCC) 0 0/13px 16px no-repeat}
-html body .rp-cadeado-win section{display:flex;flex-direction:column;gap:9px;padding:12px 14px}
-html body .rp-cadeado-win .gd-linha{display:flex;align-items:center;gap:10px}
-html body .rp-cadeado-win .gd-linha .kt-icon{width:34px;height:34px}
-html body .rp-cadeado-win .rp-cad-resumo{font:18px/1.2 Jersey,monospace;color:var(--of-papel);margin:0}
-html body .rp-cadeado-win input[type=range]{width:100%;accent-color:#e9b851;height:22px}
-html body .rp-cadeado-win .gd-acoes{display:flex;gap:8px;margin-top:2px}
-html body #vt .vt-row .rk-cadeado-btn{display:flex;align-items:center;justify-content:center;min-width:0;padding:6px 8px;margin-left:6px}
-html body #vt .vt-row .rk-cadeado-btn.rk-trancado{color:#1b1c22;background:#e3b96f;border-color:#8a6a33}
-/* No celular o botão é só o desenho: sobra lugar para o nome do item. */
-@media(max-width:640px){
- html body #vt .vt-row .rk-cadeado-btn{width:44px;height:42px;padding:0;margin-left:0}
- html body #vt .vt-row .rk-cadeado-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- html body #vt .vt-row .rk-cadeado-btn i,html body #vt .vt-row .rk-cadeado-btn.rk-trancado i{width:30px;height:32px;margin:0;background-size:30px 32px}
- html body #vt .vt-row .rk-cadeado-btn.rk-trancado i{width:26px;background-size:26px 32px}
-}
+html body .rp-cadeado-win[open]{display:flex;flex-direction:column;width:min(540px,96vw);overflow:hidden}
+html body .rp-cadeado-win>header{flex:none}
+html body .rp-cadeado-win section{display:flex;flex-direction:column;gap:9px;min-height:0;padding:12px 14px}
+html body .rp-cadeado-win .rp-cad-lista{flex:0 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body .rp-cadeado-win .gd-linha{flex:none;display:flex;align-items:center;gap:10px;margin:0;padding:6px 10px 6px 12px;box-shadow:var(--of-costura),inset 3px 0 var(--rc)}
+html body .rp-cadeado-win .gd-linha .kt-icon{flex:none;width:32px;height:32px}
+html body .rp-cadeado-win .rp-cad-nome{flex:1;min-width:0;display:grid;gap:2px}
+html body .rp-cadeado-win:not(#rp-nada):not(#rp-nada2) .rp-cad-nome b{font-size:20px;line-height:1;color:var(--rc);white-space:normal;overflow-wrap:anywhere;text-shadow:0 2px #07060a}
+html body .rp-cadeado-win:not(#rp-nada):not(#rp-nada2) .rp-cad-nome small{font-size:16px;line-height:1;color:var(--of-nevoa)}
+html body .rp-cadeado-win:not(#rp-nada):not(#rp-nada2) .rp-cad-v{flex:none;display:flex;align-items:center;gap:4px;font-size:20px;line-height:1;font-weight:400;color:var(--of-ouro);white-space:nowrap}
+html body .rp-cadeado-win:not(#rp-nada):not(#rp-nada2) .rp-cad-resumo{flex:none;font-size:19px;line-height:1.15;color:var(--of-papel);margin:0}
+html body .rp-cadeado-win .gd-acoes{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 0}
+html body .rp-cadeado-win:not(#rp-nada) .gd-acoes button{min-height:42px;font-size:21px}
+@media(max-height:560px){html body .rp-cadeado-win>header{padding:4px 10px} html body .rp-cadeado-win section{gap:6px;padding:7px 10px} html body .rp-cadeado-win .gd-linha{padding:3px 8px 3px 10px} html body .rp-cadeado-win:not(#rp-nada) .gd-acoes button{min-height:36px;font-size:19px}}
+/* A ação principal em ouro e o perigo em rubro valem também nas janelas de confirmação: a regra geral de botão delas tem um id e ganhava daqui. */
+html body :is(#sl-room,.gd-win) .gd-ok{--moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a}
+
+/* Peças comuns das janelas (janela.js). Seta no pé do que rola, enquanto há mais embaixo: desenho em 2 px, a mesma da Cartógrafa. */
+html body .of-rola[data-mais]::after{content:'';position:sticky;bottom:0;z-index:9;display:block;flex:none;grid-column:1/-1;height:20px;margin-top:-20px;pointer-events:none;--s:#efb85d;
+ background:linear-gradient(var(--s),var(--s)) 50% 8px/14px 2px,linear-gradient(var(--s),var(--s)) 50% 10px/10px 2px,linear-gradient(var(--s),var(--s)) 50% 12px/6px 2px,linear-gradient(var(--s),var(--s)) 50% 14px/2px 2px,linear-gradient(#100f1b00,#100f1bf2 40%);background-repeat:no-repeat}
+/* Barra de quantidade: trilho de ferro que enche de ouro até a pega. --v (0 a 1) vem de RPJanela.enche. */
+html body input[type=range].of-faixa{-webkit-appearance:none;appearance:none;width:100%;min-width:0;height:28px;margin:0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;--pega:18px;--cheio:calc(var(--v,1)*(100% - var(--pega)) + var(--pega)/2)}
+html body input[type=range].of-faixa::-webkit-slider-runnable-track{box-sizing:border-box;height:12px;border:2px solid #090b14;background:linear-gradient(#ffd98a 2px,#d99a3a 2px 6px,#8f5c22 6px) 0 0/var(--cheio) 100% no-repeat,linear-gradient(#0b0a12 2px,#262433 2px);box-shadow:0 0 0 1px #5a4128}
+html body input[type=range].of-faixa::-moz-range-track{box-sizing:border-box;height:12px;border:2px solid #090b14;background:linear-gradient(#ffd98a 2px,#d99a3a 2px 6px,#8f5c22 6px) 0 0/var(--cheio) 100% no-repeat,linear-gradient(#0b0a12 2px,#262433 2px);box-shadow:0 0 0 1px #5a4128}
+html body input[type=range].of-faixa::-webkit-slider-thumb{-webkit-appearance:none;box-sizing:border-box;width:var(--pega);height:26px;margin-top:-9px;border:2px solid #090b14;border-radius:0;background:linear-gradient(#5b5f73,#5b5f73) 50% 50%/2px 10px no-repeat,#aeb4c4;box-shadow:inset 2px 2px #e6e9f2,inset -2px -2px #676c80}
+html body input[type=range].of-faixa::-moz-range-thumb{box-sizing:border-box;width:var(--pega);height:26px;border:2px solid #090b14;border-radius:0;background:linear-gradient(#5b5f73,#5b5f73) 50% 50%/2px 10px no-repeat,#aeb4c4;box-shadow:inset 2px 2px #e6e9f2,inset -2px -2px #676c80}
+html body input[type=range].of-faixa:focus-visible{outline:2px solid var(--of-ouro);outline-offset:1px}
 /* Bigorna do Ferreiro e mesa da Alquimista (oficios.js, arte em arte/oficios/bancadas.py): o palco é a própria casa em 2x; no celular,
    1,5x. Encaixes, materiais e efeitos ficam em porcentagem do palco para andarem junto com a escala. */
 html body #kt-encanto.of-banca{width:548px;max-width:100vw;max-height:96vh;overflow:auto;padding:0 16px 12px}
@@ -888,7 +900,9 @@ html body #kt-encanto .al-marca{position:absolute;right:5px;top:5px;display:flex
 html body #kt-encanto .al-marca i{width:6px;height:6px;background:var(--c);transform:rotate(45deg);box-shadow:0 0 0 1px #090b14,inset 1px 1px #fff8}
 html body #kt-encanto .of-qtd{position:absolute;right:2px;bottom:0;font:400 17px/1 var(--of-tipo);color:var(--of-papel);text-shadow:0 2px #07060a,1px 0 #07060a,-1px 0 #07060a}
 html body #kt-encanto .of-custo .of-mini{width:32px;height:32px;transform:scale(.6);margin:-8px}
-html body #kt-encanto .al-dica{position:absolute;z-index:12;pointer-events:none;width:270px;max-width:270px}
+html body #kt-encanto .al-dica{position:absolute;z-index:12;pointer-events:none;width:270px;max-width:270px;box-sizing:border-box;overflow:hidden}
+html body #kt-encanto .al-dica.al-toque{pointer-events:auto;overflow:auto;scrollbar-width:thin;scrollbar-color:#b48b56 #0b0c13}
+html body #kt-encanto .al-fundo{position:absolute;inset:0;z-index:11}
 @media(max-height:799px),(max-width:1099px){html body #kt-encanto.of-encanto{--z:1.5;width:calc(var(--al) + 420px)}
  html body #kt-encanto .al-pode{grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 5px} html body #kt-encanto.of-encanto .of-pool{font-size:15px;padding:1px 4px;gap:4px} html body #kt-encanto .of-pool small{min-width:23px}}
 @media(max-height:480px){html body #kt-encanto.of-encanto{--z:1;width:98vw} html body #kt-encanto.of-encanto .of-info{min-height:0;margin-top:4px} html body #kt-encanto .of-sem{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%} html body #kt-encanto.of-encanto .of-acoes{margin:3px 0 0} html body #kt-encanto.of-encanto button.of-acao{height:40px;font-size:22px} html body #kt-encanto .al-cena{min-height:0} html body #kt-encanto.al-escolhe .al-lado{display:none} html body #kt-encanto.al-escolhe .al-corpo{grid-template-columns:minmax(0,1fr)}

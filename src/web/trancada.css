@@ -18,27 +18,29 @@ html body #kt-encanto .tr-ficha .fi-corpo{grid-template-columns:repeat(auto-fit,
 html body #kt-encanto .tr-nota{margin:0;text-align:center;font:400 18px/1.1 var(--of-tipo);color:#ff9d7d}
 html body #kt-encanto .tr-acoes{display:grid;gap:6px;flex:none}
 html body #kt-encanto .tr-acoes button{min-height:42px;font:400 21px/1 var(--of-tipo)}
-html body #kt-encanto .tr-acoes button.tr-fora{min-height:32px;height:32px;padding:0 10px 3px;font-size:18px}
+html body #kt-encanto .tr-acoes button.tr-fora{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;min-height:32px;height:32px;padding:0 10px 3px;font-size:18px}
+html body #kt-encanto .tr-acoes button.tr-fora[data-ok]{--letra:#fff;filter:brightness(1.35)}
+html body #kt-encanto.of-trancada .dp-pe{flex:none}
 html body #kt-encanto.of-trancada .of-st{margin:0;color:var(--of-ouro)}
 /* O botão que abre: no inventário, ao lado do ouro, e no depot. */
-html body #kt #kt-gear .rw-strip button.tr-abre,html body #kt-encanto button.tr-abre{display:inline-flex;align-items:center;gap:6px;min-width:0;min-height:32px;height:32px;padding:0 10px 3px 6px;font:400 18px/1 Jersey,monospace;white-space:nowrap}
+html body #kt #kt-gear .rw-strip button.tr-abre,html body #kt-encanto button.tr-abre{display:inline-flex;flex:none;align-items:center;gap:6px;min-width:0;min-height:32px;height:32px;padding:0 10px 3px 6px;font:400 18px/1 Jersey,monospace;white-space:nowrap}
 .tr-abre .tr-arte{margin:-3px 0 -5px}
 .tr-abre b{font-weight:400;color:#8f8d99}
 .tr-abre b:empty{display:none}
 .tr-abre.tr-tem b{color:#ffd765}
 @media(max-height:560px){
  html body #kt-encanto.of-trancada{width:98vw;height:98dvh;max-height:98dvh;padding-bottom:4px}
- html body #kt-encanto.of-trancada>header{min-height:0;padding:2px 8px}
+ html body #kt-encanto.of-trancada>header{min-height:0;padding:7px 8px 1px}
  html body #kt-encanto .tr-corpo{grid-template-columns:minmax(0,1fr) 290px;gap:8px;margin-top:6px}
- html body #kt-encanto.of-trancada .dp-lado .al-grade{min-height:0}
+ html body #kt-encanto.of-trancada .dp-lado .al-grade{min-height:0;max-height:none}
  html body #kt-encanto .tr-peca{gap:4px} html body #kt-encanto .tr-acoes{grid-template-columns:minmax(0,1fr) auto} html body #kt-encanto .tr-acoes button,html body #kt-encanto .tr-acoes button.tr-fora{min-height:36px;height:36px;font-size:18px}
- html body #kt-encanto.of-trancada .dp-pe{min-height:0;margin-top:4px}
+ html body #kt-encanto.of-trancada .dp-pe{min-height:0;margin-top:4px} html body #kt-encanto.of-trancada.tr-vazia .dp-nota{display:block}
 }
 @media(max-width:699px) and (min-height:561px){
  html body #kt-encanto.of-trancada{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0 4px 8px}
  html body #kt-encanto .tr-corpo{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:8px;margin-top:8px}
  html body #kt-encanto.of-trancada .dp-lado .al-grade{flex:none;height:auto;min-height:0;max-height:27dvh}
  html body #kt-encanto.tr-vazia{height:fit-content!important} html body #kt-encanto.tr-vazia .tr-corpo{grid-template-rows:auto}
- html body #kt-encanto.of-depot button.tr-abre span{display:none} html body #kt-encanto.of-depot button.tr-abre{padding:0 7px 3px 5px}
- html body #kt-encanto.of-trancada .tr-peca{justify-content:flex-start}
+ html body #kt-encanto.of-depot button.tr-abre span,html body #kt-encanto.of-depot .dp-bau{display:none} html body #kt-encanto.of-depot button.tr-abre{padding:0 7px 3px 5px} html body #kt-encanto.of-depot>header{padding:6px 10px}
+ html body #kt-encanto.of-trancada .tr-peca{justify-content:flex-start} html body #kt-encanto.of-trancada>header>.tr-arte{display:none}
 }

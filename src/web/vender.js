@@ -51,7 +51,7 @@ const RPVender=window.RPVender=(()=>{
  // Várias de uma vez: `pecas` é [[posição, item, quantas], …], na mochila como está agora.
  function vende(){
   if(ocupado)return;monta();const l=L.filter(o=>vai.has(o.k)).map(o=>({o,q:vai.get(o.k)})),{n,v}=total();if(!l.length)return;
-  RPCadeado.confirmarLote(l.map(({o,q})=>[o.i,q]),v,()=>manda(l),{pergunta:RPCadeado.bom,titulo:'Vender '+itensTxt(n)})
+  RPCadeado.confirmarLote(l.map(({o,q})=>[o.i,q,o.v*q]),v,()=>manda(l),{pergunta:RPCadeado.bom,titulo:'Vender '+itensTxt(n)})
  }
  async function manda(l){
   if(ocupado||!aberto())return;ocupado=true;d.classList.add('dp-espera');let aviso='';
@@ -62,12 +62,13 @@ const RPVender=window.RPVender=(()=>{
   }catch{aviso='Sem resposta do servidor. Tente de novo.'}
   finally{ocupado=false;d?.classList.remove('dp-espera');if(aberto()){monta();fala(aviso)}}
  }
- // Ficha do item na própria janela: com o mouse em cima; no toque, tocando no desenho da linha do balcão, e o toque seguinte fecha.
- const some=()=>d?.querySelector('.al-dica')?.remove();
+ // Ficha do item na própria janela: com o mouse em cima; no toque, tocando no desenho da linha do balcão. O toque seguinte só fecha a ficha: o
+ // fundo por baixo dela segura o toque, para não mexer no que está atrás.
+ let dedo=false;const some=()=>{for(const e of d?.querySelectorAll('.al-dica,.al-fundo')||[])e.remove()};
  function ficha(b,i,dica){
-  some();const t=el('div','rw-tip fi-caixa al-dica');t.append(fichaDica(i,{hint:dica}));d.append(t);
-  const r=b.getBoundingClientRect(),j=d.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,x=r.left-j.left-d.clientLeft;
-  t.style.left=Math.max(4,x>w+10?x-w-8:Math.min(d.clientWidth-w-6,x+r.width+8))+'px';t.style.top=Math.max(4,Math.min(j.height-h-8,r.top-j.top-20))+'px'
+  some();const t=el('div','rw-tip fi-caixa al-dica'+(dedo?' al-toque':''));t.append(fichaDica(i,{hint:dica}));
+  if(dedo){const f=el('div','al-fundo');f.onclick=t.onclick=some;d.append(f);RPJanela.rola(t)}
+  d.append(t);RPJanela.aoLado(d,t,b)
  }
  function comDica(b,o,dica){
   b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')ficha(b,o.i,dica())});
@@ -85,12 +86,12 @@ const RPVender=window.RPVender=(()=>{
   r.style.setProperty('--rc',rarities[o.r]?.color||'#c2c7d1');ver.append(frame(o.i));ver.setAttribute('aria-label','Ver a ficha: '+o.i.name);nome.append(ver,el('span','',o.i.name));x.setAttribute('aria-label','Tirar do balcão: '+o.i.name);comDica(ver,o,()=>'');
   const valor=()=>moeda(v,fmt((vai.get(o.k)||0)*o.v)+' ouro');valor();
   if(o.max>1){
-   const f=document.createElement('input'),n=el('b','lt-q'),conta=()=>{n.textContent=f.value+'/'+o.max};f.type='range';f.min=1;f.max=o.max;f.value=q;f.setAttribute('aria-label','Quantos vender: '+o.i.name);conta();
-   f.oninput=()=>{vai.set(o.k,f.valueAsNumber);conta();valor();pe()};const b=el('div','lt-barra');b.append(f,n);r.classList.add('lt-monte');r.append(nome,x,b,v)
+   const f=RPJanela.faixa(o.max,q,'Quantos vender: '+o.i.name),n=el('b','lt-q'),conta=()=>{n.textContent=f.value+'/'+o.max};conta();
+   f.addEventListener('input',()=>{vai.set(o.k,f.valueAsNumber);conta();valor();pe()});const b=el('div','lt-barra');b.append(f,n);r.classList.add('lt-monte');r.append(nome,x,b,v)
   }else r.append(nome,v,x);
   return r
  }
- const atalhos=t=>t==='peca'?[0,1,2].map(r=>[rarities[r].name,rarities[r].color,L.filter(o=>o.t===t&&o.r===r&&o.livre)]):t==='espolio'?[['Tudo','',L.filter(o=>o.t===t&&o.livre)]]:[];
+ const atalhos=t=>t==='peca'?[0,1,2].map(r=>[rarities[r].name,rarities[r].color,L.filter(o=>o.t===t&&o.r===r&&o.livre)]):t==='espolio'?[[L.some(o=>o.t===t&&!o.livre)?'Até Raro':'Tudo','',L.filter(o=>o.t===t&&o.livre)]]:[];
  const cheio=l=>l.length&&l.every(o=>vai.get(o.k)===o.max);
  function monta(){
   if(!aberto())return;some();visto=foto();L=lista();
@@ -115,7 +116,8 @@ const RPVender=window.RPVender=(()=>{
   g.scrollTop=mais?g.scrollHeight:y;d.querySelector('.lt-limpa').hidden=!vai.size;pe()
  }
  function pe(){
-  const {n,v}=total(),b=d.querySelector('.lt-vende');moeda(d.querySelector('.lt-total b'),fmt(v)+' ouro');b.textContent=n?'Vender '+itensTxt(n):'Vender';b.disabled=!n||ocupado
+  const {n,v}=total(),b=d.querySelector('.lt-vende');moeda(d.querySelector('.lt-total b'),fmt(v)+' ouro');b.textContent=n?'Vender '+itensTxt(n):'Vender';b.disabled=!n||ocupado;
+  d.classList.toggle('lt-vazio',!n);d.classList.toggle('of-toca-fora',!n) // tocar fora fecha, menos com algo no balcão: um toque errado perderia a escolha
  }
  function abrir(de=''){
   if(!inTown()){notify('O Ferreiro atende na praça da cidade.');return}
@@ -124,11 +126,11 @@ const RPVender=window.RPVender=(()=>{
   d.innerHTML='';d.className='of-janela of-banca of-vender';ocupado=trava=false;vai.clear();
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;cab.append(el('h2','','Vender'),ouro,x);RPOficios.deVolta(cab,de);
   const m=el('section','dp-lado lt-mochila'),hm=el('h3','','Mochila'),t=button('Cadeados',()=>{trava=!trava;d.classList.toggle('lt-travando',trava);t.setAttribute('aria-pressed',String(trava));fala('');muda()},'rk-cadeado-btn lt-trava');
-  hm.prepend(icAtrib('capacity'));t.prepend(el('i'));t.title='Escolha o que não quer vender';t.setAttribute('aria-pressed','false');hm.append(el('small'),t);m.append(hm,el('div','lt-rola'));
-  const b=el('section','dp-lado lt-balcao'),cena=el('div','lt-cena'),hb=el('h3','','No balcão');Frontier.cena?.(cena,'w_blacksmith');hb.prepend(icAtrib('ouro'));hb.append(button('Tirar tudo',()=>{if(ocupado)return;vai.clear();muda()},'lt-limpa'));b.append(cena,hb,el('div','lt-itens'));
+  hm.prepend(icAtrib('capacity'));t.prepend(el('i'));t.title='Escolha o que não quer vender';t.setAttribute('aria-pressed','false');hm.append(el('small'),t);m.append(hm,RPJanela.rola(el('div','lt-rola')));
+  const b=el('section','dp-lado lt-balcao'),cena=el('div','lt-cena'),hb=el('h3','','No balcão');Frontier.cena?.(cena,'w_blacksmith');hb.prepend(icAtrib('ouro'));hb.append(button('Tirar tudo',()=>{if(ocupado)return;vai.clear();muda()},'lt-limpa'));b.append(cena,hb,RPJanela.rola(el('div','lt-itens')));
   const corpo=el('div','lt-corpo');corpo.append(m,b);
   const st=el('p','of-st');st.setAttribute('role','status');const soma=el('div','lt-total');soma.append(el('span','','Você recebe'),el('b'));const fim=el('div','lt-fim');fim.append(st,soma,button('Vender',vende,'rk-compra lt-vende'));
-  d.append(cab,corpo,fim);d.onpointerdown=some;d.onclose=null;if(!d.open)d.showModal();monta()
+  d.append(cab,corpo,fim);d.onpointerdown=e=>{dedo=e.pointerType!=='mouse';if(!e.target.closest('.al-fundo,.al-toque'))some()};d.onclose=null;if(!d.open)d.showModal();monta()
  }
  // A mochila mudou por fora (poção usada, item recebido): redesenha. Saiu da cidade: fecha.
  setInterval(()=>{if(!aberto())return;if(!p||p.dead||!inTown())return d.close();if(!ocupado&&foto()!==visto)monta()},300);

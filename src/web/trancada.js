@@ -29,10 +29,10 @@ const RPTrancada=window.RPTrancada=(()=>{
  function peca(){
   const c=d.querySelector('.tr-peca'),e=lista()[foco],i=e&&RPDepot.itemDe(e);c.replaceChildren();c.hidden=!i;if(!i)return;
   const s=raw(),custo=dados.premium?0:dados.tirar,falta=custo-(p.gold||0),cheia=used(s?.bag)>=capacity(s?.equipment),acoes=el('div','tr-acoes');
-  const tira=button('',()=>mexe('trancada_tirar'),'rk-compra tr-tira'),fora=button('Jogar fora',()=>{if(fora.dataset.ok)return mexe('trancada_descartar');fora.dataset.ok='1';fora.textContent='Confirmar: jogar fora';setTimeout(()=>{if(fora.isConnected){delete fora.dataset.ok;fora.textContent='Jogar fora'}},4000)},'tr-fora');
+  const tira=button('',()=>mexe('trancada_tirar'),'rk-compra tr-tira'),fora=button('Jogar fora',()=>{if(fora.dataset.ok)return mexe('trancada_descartar');fora.dataset.ok='1';fora.textContent='Confirmar';setTimeout(()=>{if(fora.isConnected){delete fora.dataset.ok;fora.textContent='Jogar fora'}},4000)},'tr-fora');
   moeda(tira,custo?'Tirar · '+fmt(custo)+' ouro':'Tirar de graça');tira.disabled=ocupado||falta>0||cheia;
   const nota=cheia?'Abra espaço na mochila para tirar.':falta>0?'Faltam '+fmt(falta)+' ouro para tirar.':'';
-  const f=el('div','tr-ficha');f.append(RPDepot.com(e,()=>fichaDica(i)));acoes.append(tira,fora);c.append(f);if(nota){const n=el('p','tr-nota');moeda(n,nota);c.append(n)}c.append(acoes)
+  const f=RPJanela.rola(el('div','tr-ficha'));f.append(RPDepot.com(e,()=>fichaDica(i)));acoes.append(tira,fora);c.append(f);if(nota){const n=el('p','tr-nota');moeda(n,nota);c.append(n)}c.append(acoes)
  }
  function pinta(){
   if(!aberto())return;visto=foto();const l=lista(),g=d.querySelector('.al-grade'),y=g.scrollTop;if(!l[foco])foco=0;
@@ -45,10 +45,10 @@ const RPTrancada=window.RPTrancada=(()=>{
  function abrir(volta){
   if(!online()){notify('Entre no mundo online para abrir a bolsa trancada.');return}
   d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
-  d.innerHTML='';d.className='of-janela of-banca of-trancada';ocupado=false;foco=0;
+  d.innerHTML='';d.className='of-janela of-banca of-trancada of-toca-fora';ocupado=false;foco=0;
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;
   cab.append(desenho(),el('h2','','Bolsa trancada'),ouro,x);RPOficios.deVolta(cab,typeof volta==='function'?volta:'');
-  const corpo=el('div','tr-corpo'),s=el('section','dp-lado'),h=el('h3','','Peças valiosas');h.append(el('small'));s.append(h,el('div','al-grade'));corpo.append(s,el('section','tr-peca'));
+  const corpo=el('div','tr-corpo'),s=el('section','dp-lado'),h=el('h3','','Peças valiosas');h.append(el('small'));s.append(h,RPJanela.rola(el('div','al-grade')));corpo.append(s,el('section','tr-peca'));
   const pe=el('div','dp-pe'),st=el('p','of-st');st.setAttribute('role','status');pe.append(st,el('p','dp-nota','Com a mochila cheia, a peça Épica ou melhor que cair vem para cá. A bolsa é da conta.'));
   d.append(cab,corpo,pe);d.onclose=null;if(!d.open)d.showModal();window.RPSom?.fx?.('mochila',.9);pinta();busca()
  }

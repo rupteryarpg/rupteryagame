@@ -59,6 +59,17 @@ async function rodada(celular){
   await toca(p.locator('.of-vender .of-volta'));await p.waitForSelector('#vt:not([hidden]) .vt-porta');await toca(p.locator('.vt-porta[data-porta=vender]'));await p.waitForSelector('#kt-encanto.of-vender[open]');await toca(p.locator('.of-vender .of-x'));await ate(()=>!RPVender.aberto()&&document.querySelector('#vt').hidden)
   // ── O botão Vender do inventário abre a mesma janela, sem ‹
   await p.evaluate(()=>Armory.open('gear'));await toca(p.locator('#kt-sell'));await p.waitForSelector('#kt-encanto.of-vender[open]');assert.equal(await p.locator('.of-vender .of-volta').count(),0);await toca(p.locator('.of-vender .of-x'))
+  // ── Um toque fora fecha a janela. Com algo no balcão, não: perderia a escolha. Soltar a barra para lá da moldura também não fecha
+  if(!celular){
+   const fora=()=>p.mouse.click(20,360),aberta=()=>p.evaluate(()=>!!document.querySelector('#kt-encanto[open]'))
+   if(await p.locator('#kt-gear').isVisible())await p.keyboard.press('i')
+   await p.evaluate(()=>RPVender.abrir());await fora();assert.equal(await aberta(),false);await p.evaluate(()=>RPVender.abrir());await toca(casa(await nome('ferro-ritual')));await fora();assert.equal(await aberta(),true,'com algo no balcão, fica')
+   const r=await p.locator('.lt-linha input').boundingBox();await p.mouse.move(r.x+r.width-9,r.y+r.height/2);await p.mouse.down();await p.mouse.move(r.x+30,r.y+4,{steps:4});await p.mouse.move(20,360,{steps:4});await p.mouse.up();assert.equal(await aberta(),true,'arrastar a barra não fecha');assert.equal(await p.locator('.lt-q').innerText(),'1/4')
+   await toca(p.locator('.lt-limpa'));await fora();assert.equal(await aberta(),false)
+   for(const f of [()=>RPLoja.abrir(),()=>RPTrancada.abrir(),()=>RPDepot.abrir()]){await p.evaluate(f);await p.waitForTimeout(200);assert.equal(await aberta(),true);await fora();assert.equal(await aberta(),false,String(f))}
+   await p.evaluate(()=>RPOficios.abrir('forja'));await p.waitForSelector('#kt-encanto[open]');await fora();assert.equal(await aberta(),true,'a Bigorna não herda o toque fora');await p.evaluate(()=>document.querySelector('#kt-encanto').close())
+   console.log('ok toque fora: fecha a venda vazia, a loja, a bolsa e o depot')
+  }
   // ── Mochila grande nas cinco telas: tudo dentro da janela, e o botão de vender sempre à vista
   if(!celular){
    const it=(await sql(`select id from ${P}cat_itens where base=id and kit and slot is not null and slot<>'loot' and raridade<5 order by md5(id) limit 34`)).map(x=>x.id),ls=(await sql(`select id from ${P}cat_itens where slot is null and venda>0 order by md5(id) limit 20`)).map(x=>x.id)

@@ -1253,6 +1253,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refresh(),170);setInterval(animarHeroi,1000/6)});
 
 // @include estrelas.js
+// @include janela.js
 // @include oficios.js
 // @include cadeados.js
 // @include depot.js

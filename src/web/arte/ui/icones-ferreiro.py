@@ -19,7 +19,7 @@ def vender(b):
     b.poligono([(8.4,12.6),(6.4,8.6),(9.6,9.8),(12,7.4),(15.5,9.4),(19,7.2),(21.6,9.8),(24.8,8.4),(22.6,12.6)],'madeira',alt=3.4,c=1.4,base=4)
     for x,y in ((12,7.6),(18.8,7),(15.4,5.2)):moeda(b,x,y,3.3,base=5)
     b.traco([(8.6,12.8),(15.5,14.2),(22.4,12.8)],1.3,1.3,'carmim',base=8,k=1)
-    for x,y in ((4.6,28.6),(26.6,29),(23,30)):moeda(b,x,y,3,base=7)
+    for x,y in ((4.6,27.3),(26.8,27.5),(22.8,27.8)):moeda(b,x,y,3,base=7) # a última linha fica livre para o contorno
 def forja(b):
     b.poligono([(1.4,13.4),(8,11.6),(28.6,11.6),(28.6,17),(22.6,18.6),(20.4,21.4),(20.4,24.4),(24.8,27.4),(24.8,30.4),(7.4,30.4),(7.4,27.4),(11.8,24.4),(11.8,21.4),(9.4,18.6),(3.6,16.8)],'ferro',alt=6,c=3,base=1,)
     b.chapa(8,11.4,21,2.6,'aco',alt=7.6,c=1);b.chapa(24.6,12.6,1.8,1.8,'ferro',alt=2,c=0,modo='poe')
@@ -35,8 +35,9 @@ def gema(b,x,y,w,h,mat,base=0):
     tom(b,[(x-w*.42,y-h*.42),(x+w*.42,y-h*.42),(x+w*.6,y-h*.14),(x-w*.6,y-h*.14)],.2);tom(b,[(x-w*.9,y-h*.1),(x-w*.4,y-h*.1),(x,y+h*.52)],.1);tom(b,[(x+w*.9,y-h*.1),(x+w*.4,y-h*.1),(x,y+h*.52)],-.16)
     b.traco([(x-w*.45,y-h*.08),(x,y+h*.5)],.3,.3,mat,base=base+4.8,k=1,brilho=.16);b.traco([(x-w*.86,y-h*.12),(x+w*.86,y-h*.12)],.35,.35,mat,base=base+4.8,k=1,brilho=.1)
 def joias(b):
-    gema(b,8.6,12,7,13,'safira',1);gema(b,23.2,12.4,7,13,'esmeralda',1);gema(b,15.6,18.6,9.2,17,'rubi',4)
-    for x,y in ((15.6,3.4),(28,3.6),(3.4,3.8)):
+    # a grande em cima e duas embaixo, com um vão entre elas: juntas e apontando para baixo viravam um coração
+    gema(b,8,21.6,6.6,12.4,'safira',1);gema(b,23.8,21.6,6.6,12.4,'esmeralda',1);gema(b,15.9,8.8,8.6,14.2,'rubi',1)
+    for x,y in ((28.4,5),(3.6,6.2),(28.6,13.2)):
         b.traco([(x-1.6,y),(x+1.6,y)],.5,.5,'osso',base=3,k=1,brilho=.3);b.traco([(x,y-1.6),(x,y+1.6)],.5,.5,'osso',base=3,k=1,brilho=.3)
 def loja(b):
     # espada atrás do escudo

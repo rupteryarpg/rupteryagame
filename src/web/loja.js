@@ -22,11 +22,11 @@ const RPLoja=window.RPLoja=(()=>{
  }
  function peca(){
   const c=d.querySelector('.lj-peca'),i=book.get(foco),s=raw();c.replaceChildren();if(!i||!s)return;
-  const veste=i.slot&&!isBag(i)&&!reason(i,p.id,p.level,s.equipment),f=el('div','tr-ficha');f.append(fichaDica(i,veste?{troca:lugar(i,s)}:{}));c.append(f);
+  const veste=i.slot&&!isBag(i)&&!reason(i,p.id,p.level,s.equipment),f=RPJanela.rola(el('div','tr-ficha'));f.append(fichaDica(i,veste?{troca:lugar(i,s)}:{}));c.append(f);
   const cabe=capacity(s.equipment)-used(s.bag),tem=s.bag.filter(id=>id===i.id).length,max=i.slot?1:Math.max(1,Math.min(100,Math.floor((p.gold||0)/i.price),(cabe+Math.ceil(tem/LOTE))*LOTE-tem));
   quantos=Math.max(1,Math.min(quantos,max));const b=button('',()=>compra(i),'rk-compra lj-compra'),nota=el('p','tr-nota');
   const pe=()=>{const custo=i.price*(i.slot?1:quantos),falta=custo-(p.gold||0),cheia=i.slot?cabe<1:cabe<1&&tem%LOTE===0;moeda(b,'Comprar · '+fmt(custo)+' ouro');b.disabled=ocupado||falta>0||cheia;moeda(nota,cheia?'Mochila cheia.':falta>0?'Faltam '+fmt(falta)+' ouro.':'');nota.hidden=!nota.textContent};
-  if(!i.slot){const r=document.createElement('input'),n=el('b','lt-q'),l=el('div','lt-barra');r.type='range';r.min=1;r.max=max;r.value=quantos;r.setAttribute('aria-label','Quantos comprar: '+i.name);const conta=()=>{n.textContent=fmt(quantos)};conta();r.oninput=()=>{quantos=r.valueAsNumber;conta();pe()};l.append(r,n);if(max>1)c.append(l)}
+  if(!i.slot){const r=RPJanela.faixa(max,quantos,'Quantos comprar: '+i.name),n=el('b','lt-q'),l=el('div','lt-barra'),conta=()=>{n.textContent=fmt(quantos)};conta();r.addEventListener('input',()=>{quantos=r.valueAsNumber;conta();pe()});l.append(r,n);if(max>1)c.append(l)}
   pe();const acoes=el('div','tr-acoes');acoes.append(b);c.append(nota,acoes)
  }
  function casa(i,s){
@@ -45,10 +45,10 @@ const RPLoja=window.RPLoja=(()=>{
   if(!inTown()){notify('O Ferreiro atende na praça da cidade.');return}
   if(!window.RPWorld?.live()){notify('Entre no mundo online para comprar.');return}
   d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
-  d.innerHTML='';d.className='of-janela of-banca of-vender of-loja';ocupado=false;meu=true;quantos=1;foco='';
+  d.innerHTML='';d.className='of-janela of-banca of-vender of-loja of-toca-fora';ocupado=false;meu=true;quantos=1;foco='';
   const i=alvo&&(book.get(alvo)||lista().find(i=>i.slot===alvo));if(i&&RPFontes.vende(i)){foco=i.id;meu=serve(i)}
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;cab.append(el('h2','','Loja'),ouro,x);RPOficios.deVolta(cab,de);
-  const m=el('section','dp-lado lt-mochila'),h=el('h3','','À venda'),b=button('Só do meu herói',()=>{if(ocupado)return;meu=!meu;d.querySelector('.lt-rola').scrollTop=0;pinta()},'lj-meu');h.prepend(icAtrib('ouro'));h.append(el('small'),b);m.append(h,el('div','lt-rola'));
+  const m=el('section','dp-lado lt-mochila'),h=el('h3','','À venda'),b=button('Só do meu herói',()=>{if(ocupado)return;meu=!meu;d.querySelector('.lt-rola').scrollTop=0;pinta()},'lj-meu');h.prepend(icAtrib('ouro'));h.append(el('small'),b);m.append(h,RPJanela.rola(el('div','lt-rola')));
   const l=el('section','dp-lado lt-balcao'),cena=el('div','lt-cena');Frontier.cena?.(cena,'w_blacksmith');l.append(cena,el('div','lj-peca'));
   const corpo=el('div','lt-corpo'),fim=el('div','lt-fim'),st=el('p','of-st');corpo.append(m,l);st.setAttribute('role','status');fim.append(st);
   d.append(cab,corpo,fim);d.onclose=null;if(!d.open)d.showModal();pinta();if(i)d.querySelector('.lj-casa[aria-pressed=true]')?.scrollIntoView({block:'center'})

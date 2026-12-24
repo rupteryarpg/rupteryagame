@@ -3582,8 +3582,8 @@
 "{0} itens na mochila":"Предметов в рюкзаке: {0}",
 "na bolsa trancada: {0}":"в запертой сумке: {0}",
 "Mochila e bolsa trancada cheias":"Рюкзак и запертая сумка заполнены",
-"Vender # itens":"Продать предметов: #",
-"Vender # item":"Продать предметов: #",
+"Vender # itens":"Продать # шт.",
+"Vender # item":"Продать # шт.",
 "Do +# ao +#":"От +# до +#",
 "Encaixar e fundir":"Вставить и сплавить",
 "Peças e bolsas":"Снаряжение и сумки",
@@ -3594,5 +3594,7 @@
 "Quantos comprar: {0}":"Сколько купить: {0}",
 "Entre no mundo online para comprar.":"Войдите в онлайн-мир, чтобы покупать.",
 "À venda":"В продаже",
-"Só do meu herói":"Для моего героя"
+"Só do meu herói":"Для моего героя",
+"Confirmar":"Подтвердить",
+"Até Raro":"До редкого"
 }

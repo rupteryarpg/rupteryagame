@@ -52,9 +52,8 @@ const RPDepot=window.RPDepot=(()=>{
  // Quantos levar: barra, − e +, e o botão com o número. Fica no pé da janela, sem abrir outra.
  function barra(){
   const box=d.querySelector('.dp-quanto');box.replaceChildren();box.hidden=!quanto;d.querySelector('.dp-pe').hidden=!!quanto;if(!quanto)return;
-  const {lado,c}=quanto,max=c.max,f=document.createElement('input'),vai=button('',()=>leva(lado,c,f.valueAsNumber),'rk-compra dp-vai');
-  f.type='range';f.min=1;f.max=max;f.value=max;f.setAttribute('aria-label','Quantidade');
-  const pinta1=()=>{vai.textContent=LADOS[lado][2]+' '+f.value},anda=v=>{f.value=f.valueAsNumber+v;pinta1()};f.oninput=pinta1;pinta1();
+  const {lado,c}=quanto,max=c.max,f=RPJanela.faixa(max,max,'Quantidade'),vai=button('',()=>leva(lado,c,f.valueAsNumber),'rk-compra dp-vai');
+  const pinta1=()=>{vai.textContent=LADOS[lado][2]+' '+f.value},anda=v=>{f.value=f.valueAsNumber+v;RPJanela.enche(f);pinta1()};f.addEventListener('input',pinta1);pinta1();
   const menos=button('−',()=>anda(-1),'dp-um'),mais=button('+',()=>anda(1),'dp-um');menos.setAttribute('aria-label','Menos um');mais.setAttribute('aria-label','Mais um');
   const nome=el('b','dp-nome',c.i.name);nome.style.color=rarities[rankOf(c.i)]?.color||'';
   box.append(frame(c.i),nome,menos,f,mais,vai,button('Cancelar',()=>{quanto=null;barra()},'dp-nao'));vai.focus({preventScroll:true})
@@ -71,9 +70,7 @@ const RPDepot=window.RPDepot=(()=>{
  function dica(b,c,lado){
   const tira=()=>d.querySelector('.al-dica')?.remove();
   b.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse'||d.querySelector('.of-fantasma'))return;tira();
-   const t=el('div','rw-tip fi-caixa al-dica');t.append(com(c.e,()=>fichaDica(c.i,{hint:LADOS[lado][2]+(c.max>1?' · Shift leva tudo':'')})));d.append(t);
-   const r=b.getBoundingClientRect(),j=d.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight,x=r.left-j.left-d.clientLeft;
-   t.style.left=(x>w+10?x-w-8:Math.min(d.clientWidth-w-6,x+r.width+8))+'px';t.style.top=Math.max(4,Math.min(j.height-h-8,r.top-j.top-20))+d.scrollTop+'px'});
+   const t=el('div','rw-tip fi-caixa al-dica');t.append(com(c.e,()=>fichaDica(c.i,{hint:LADOS[lado][2]+(c.max>1?' · Shift leva tudo':'')})));d.append(t);RPJanela.aoLado(d,t,b)});
   for(const ev of ['pointerleave','pointerdown'])b.addEventListener(ev,tira)
  }
  // Arrastar com o mouse: solta em qualquer ponto do outro lado. No toque, o dedo rola a lista.
@@ -112,11 +109,11 @@ const RPDepot=window.RPDepot=(()=>{
   if(!inTown()){notify('O depot fica dentro da sua casa.');return}
   if(!online()){notify('Entre no mundo online para usar o depot.');return}
   d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
-  d.innerHTML='';d.className='of-janela of-banca of-depot';quanto=null;ocupado=false;
+  d.innerHTML='';d.className='of-janela of-banca of-depot of-toca-fora';quanto=null;ocupado=false;
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));ouro.title='Ouro da conta: o mesmo para todos os seus personagens';
   const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');x.autofocus=true;const arte=el('i','dp-bau');arte.style.backgroundImage='url('+DEPOT_ARTE.src+')';cab.append(arte,el('h2','','Depot'),RPTrancada.botao(()=>abrir()),ouro,x);
   const corpo=el('div','dp-corpo');
-  for(const [k,[nome]] of Object.entries(LADOS)){const s=el('section','dp-lado'),h=el('h3','',nome);s.dataset.lado=k;h.prepend(icAtrib(k==='depot'?'estrela':'capacity'));if(k==='mochila'){const t=button('Guardar materiais',guardaMateriais,'dp-tudo');t.title='Ferro, Aço, Núcleos, selos e jóias vão todos para o depot';h.append(t)}h.append(el('small'));s.append(h,el('div','al-grade'));corpo.append(s)}
+  for(const [k,[nome]] of Object.entries(LADOS)){const s=el('section','dp-lado'),h=el('h3','',nome);s.dataset.lado=k;h.prepend(icAtrib(k==='depot'?'estrela':'capacity'));if(k==='mochila'){const t=button('Guardar materiais',guardaMateriais,'dp-tudo');t.title='Ferro, Aço, Núcleos, selos e jóias vão todos para o depot';h.append(t)}h.append(el('small'));s.append(h,RPJanela.rola(el('div','al-grade')));corpo.append(s)}
   const pe=el('div','dp-pe'),st=el('p','of-st');st.setAttribute('role','status');pe.append(st,el('p','dp-nota','O depot é da conta: todos os seus personagens guardam e tiram daqui.'));
   const q=el('div','dp-quanto');q.hidden=true;d.append(cab,corpo,pe,q);
   d.onclose=()=>{window.RPSom?.fx?.('mochila',.5)};if(!d.open)d.showModal();window.RPSom?.fx?.('mochila',.9);
