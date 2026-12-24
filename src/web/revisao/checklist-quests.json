@@ -29,7 +29,16 @@
   ["movimento", "Cenário vivo, sem nada piscando junto.", "movimento.py: perto de 9% da tela por quadro"],
   ["portal", "Nenhum portal ou parede quadrada. Entra-se pela Cartógrafa e anda-se até o fim do trecho.", "a tira e quests.js"],
   ["caminho", "Chegada em chão livre. Passagens abertas só com o trecho limpo.", "servidor/teste/quests.cjs"],
-  ["fluida", "Desenha tão rápido quanto os mapas aprovados.", "custo do prova-cena.cjs: até 5,2 ms em média e 10,1 no pior"]
+  ["fluida", "Desenha tão rápido quanto os mapas aprovados.", "custo do prova-cena.cjs: até 5,2 ms em média e 10,1 no pior"],
+  ["som", "O trecho tem som de fundo, e o que faz barulho na cena soa de perto.", "c.sons no gerador, audio.js e o tema em quests.json"]
+ ],
+ "monstro": [
+  ["regua", "Dentro da faixa do que já foi aprovado para monstro.", "aprovado.py monstro"],
+  ["cor", "A cor nova sai da troca de paleta do jogo e continua deixando ver olho, boca e pata.", "lado a lado com o original em 4x"],
+  ["leitura", "Aparece no chão do lugar onde nasce.", "regua.py leitura: corpo 15 ou mais, silhueta 67 ou mais; claro abaixo de 12,4 só com corpo 27 ou mais"],
+  ["luta", "Cai e bate dentro da faixa das hunts para o nível dele.", "aprovado.py luta"],
+  ["animacao", "Parado, andando, golpe e queda do original funcionam com a cor nova.", "as folhas, quadro a quadro"],
+  ["som", "Tem voz e som de golpe.", "audio.js: a variante usa a voz do original"]
  ],
  "chefe": [
   ["regua", "Dentro da faixa do que já foi aprovado para chefe.", "aprovado.py chefe --escala 1"],
@@ -39,7 +48,8 @@
   ["justo", "Um herói do nível da quest, com peça comum, vence sozinho sem precisar de sorte.", "luta medida: tempo, vida perdida por golpe"],
   ["efeito", "O efeito sai do lugar certo, bate na hora do dano e não tapa o herói nem o aviso.", "imagem dos golpes para os dois lados"],
   ["animacao", "Parado, golpes, dano e queda completos. No olho, só a piscada.", "a folha inteira"],
-  ["igual", "Os golpes são os mesmos na tela dos dois jogadores.", "o caminho em luta-junta.js ou teste com duas telas"]
+  ["igual", "Os golpes são os mesmos na tela dos dois jogadores.", "o caminho em luta-junta.js ou teste com duas telas"],
+  ["som", "Tem voz e som de golpe.", "audio.js: a voz do original e golpeChefe"]
  ],
  "quest": [
   ["nivel", "Bichos, chefe e hunt são do nível da quest.", "servidor/teste/quests.cjs confere bicho por bicho"],
@@ -69,14 +79,15 @@
   "npc-cartografa": {"tipos": ["npc"], "fontes": ["sprites-gente.js>cartografa"]},
   "npc-aprendiz": {"tipos": ["npc"], "fontes": ["sprites-gente.js>aprendiz", "sprites-gente.js>gaiola"]},
   "mapa-ruptura-de-morvane": {"tipos": ["mapa"], "fontes": ["lateral-arte-ruptura.js", "quests.json#mapas/101"]},
-  "chefe-olho": {"tipos": ["chefe"], "fontes": ["sprites-quests.js", "chefes-golpes.js[chefe-olho]", "efeitos-chefes.js[chefe-olho]"]},
+  "chefe-olho": {"tipos": ["chefe"], "fontes": ["sprites-quests.js", "chefes-golpes.js[chefe-olho]", "efeitos-chefes.js[chefe-olho]", "game.js[chefe-olho]", "arte/efeitos-lista.mjs[chefe-olho]"]},
   "janela-quests": {"tipos": ["janela"], "fontes": ["quests.js", "quests.css", "quests-arte.js"]},
   "servidor-quests": {"tipos": ["servidor"], "fontes": ["servidor/quests.sql", "servidor/desfazer-quests.sql"], "so": true},
   "quest-q001": {"tipos": ["quest"], "fontes": ["quests.json#lista/q001"]},
-  "quest-q005": {"tipos": ["quest"], "fontes": ["quests.json#lista/q005"]}
+  "quest-q005": {"tipos": ["quest"], "fontes": ["quests.json#lista/q005"]},
+  "bichos-da-ruptura": {"tipos": ["monstro"], "fontes": ["variantes-cor.js[bichos-da-ruptura]", "game.js[vigia-da-ruptura]", "game.js[ratazana-da-ruptura]"]}
  },
  "usa": {
   "q001": ["npc-cartografa", "janela-quests", "servidor-quests", "quest-q001"],
-  "q005": ["npc-cartografa", "npc-aprendiz", "mapa-ruptura-de-morvane", "chefe-olho", "janela-quests", "servidor-quests", "quest-q005"]
+  "q005": ["npc-cartografa", "npc-aprendiz", "mapa-ruptura-de-morvane", "bichos-da-ruptura", "chefe-olho", "janela-quests", "servidor-quests", "quest-q005"]
  }
 }

@@ -1,8 +1,10 @@
 // HUD em celular e tablet com o aviso de elite à vista e o Battle Log fechado e aberto: nenhum botão pode ficar coberto.
-// node ferramentas/hud-celular.cjs [390x844,844x390,...] [pasta das fotos]
+// node ferramentas/hud-celular.cjs [390x844,844x390,...] [pasta das fotos]   ·   QUEST=1 confere com o aviso de duas quests na tela
 const {iniciar}=require('../servidor/teste/jogo.cjs')
 ;(async()=>{for(const t of (process.argv[2]||'390x844,390x664,360x640,844x390,740x360,667x375,768x1024').split(',')){const [w,h]=t.split('x').map(Number),j=await iniciar({tela:{width:w,height:h,celular:true}}),p=j.pagina;try{
- await j.entrar(p,'glad','Hud');await p.waitForTimeout(1500);await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};p.maxhp=p.hp=1e5;Frontier.go(5)});await p.waitForTimeout(4500)
+ await j.entrar(p,'glad','Hud');await p.waitForTimeout(1500);
+ if(process.env.QUEST){await j.banco.sql(`insert into rp_pixel_private.quests(user_id,heroi,quest,passo,conta) values($1,'glad','q001',0,'{"w_rat":3}'),($1,'glad','q005',0,'{"w_rat_gigante":2}')`,[j.contas[0].id]);await p.evaluate(()=>RPQuests.abrir());await p.waitForTimeout(700);await p.evaluate(()=>RPQuests.fecha())}
+ await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};p.maxhp=p.hp=1e5;Frontier.go(5)});await p.waitForTimeout(4500)
  const cobre=()=>p.evaluate(()=>{const r=[];for(const b of document.querySelectorAll('button')){const q=b.getBoundingClientRect();if(q.width<20||q.height<14||b.offsetParent===null&&getComputedStyle(b).position!=='fixed')continue;if(q.top<0||q.left<0||q.bottom>innerHeight||q.right>innerWidth)continue;const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);if(e&&!b.contains(e)&&!e.contains(b))r.push((b.id||b.textContent.trim().slice(0,16))+' < '+(e.closest('[id]')?.id||e.tagName))}return r})
  console.log(t,'fechado, cobertos:',await cobre())
  await p.evaluate(()=>{const m=monsters.filter(m=>!m.dead&&mesmoTrecho(m,p)).sort((a,b)=>tileDistance(a,p)-tileDistance(b,p))[0];window.dispatchEvent(new Event('rp-hunt-travel'));const c=m.cfg;m.cfg={...c,elite:2};m.warned=false;Elites.warn();m.cfg=c});await p.waitForTimeout(300)

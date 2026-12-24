@@ -19,7 +19,9 @@ const mede=(raizes,vw,vh)=>{
   const linhas=Math.max(1,Math.round(q.height/(parseFloat(c.lineHeight)||t*1.25)));fontes[c.fontFamily.split(',')[0].replace(/["']/g,'')]=1;cores[c.color]=(cores[c.color]||0)+1
   if(e.scrollWidth>e.clientWidth+2&&c.overflow!=='visible'&&c.textOverflow!=='ellipsis')cortados.push(s.slice(0,40))
   textos.push({s,t,linhas,botao:!!e.closest('button')})}
- const botoes=[...jan.querySelectorAll('button')].filter(vis).map(b=>{const q=b.getBoundingClientRect();return {w:Math.round(q.width),h:Math.round(q.height),s:b.textContent.trim().length}}).filter(b=>b.s>1)
+ // s: a linha mais comprida escrita no botão. Um item de lista tem duas ou três linhas curtas, e é cada uma que precisa caber.
+ const linha=b=>{const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let m=0;while(w.nextNode())m=Math.max(m,w.currentNode.nodeValue.trim().length);return m}
+ const botoes=[...jan.querySelectorAll('button')].filter(vis).map(b=>{const q=b.getBoundingClientRect();return {w:Math.round(q.width),h:Math.round(q.height),s:linha(b)}}).filter(b=>b.s>1)
  return {larg:+(r.width/vw).toFixed(2),alt:+(r.height/vh).toFixed(2),fora:r.left<-1||r.top<-1||r.right>vw+1||r.bottom>vh+1,textos,fontes:Object.keys(fontes),cores:Object.keys(cores).length,botoes,cortados}
 }
 ;(async()=>{const tudo={}

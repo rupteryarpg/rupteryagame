@@ -795,7 +795,9 @@ for(const [id,base,name,nivel,espolio] of [
  ['w_skeleton_cripta','w_skeleton','Esqueleto da Cripta',10], // dungeon Catacumbas de Morvane (dungeon.json)
  ['w_skull_cripta','w_skull','Caveira da Cripta',12],
  ['w_rider_cripta','w_rider','Cavaleiro Sepulcral',16,'w_skeleton'],
+ // [selo vigia-da-ruptura]
  ['w_eye_fenda','w_eye','Vigia da Ruptura',6,' '] // rupturas das quests (quests.json); sem espólio próprio até o dono definir a recompensa
+ // [/selo vigia-da-ruptura]
 ]){
  const old=MOB_TYPES[base];if(!old||!units[base])throw Error('Variante sem original '+id);
  units[id]=units[base];
@@ -805,14 +807,18 @@ for(const [id,base,name,nivel,espolio] of [
  VARIANTES[id]=base;ESPOLIO_DE[id]=espolio||base; // espólio: o do original ou o de um monstro de nível parecido
 }
 // Chefes das quests: arte em sprites-quests.js, golpes em chefes-golpes.js. `quest` diz ao servidor que não são de sala (sem selo nem núcleo garantidos).
+// [selo chefe-olho]
 {units.q_olho={...units.w_eye};register({id:'q_olho',key:'olho',name:'Olho da Ruptura',level:6,range:2,height:36,kind:'dark',boss:true,quest:true,skills:[{name:'Encarar',type:'encarar'},{name:'Volta dos mundos',type:'ponteiro'},{name:'Chão partido',type:'placas'}]},FRONTIERS[3]);
  // A habilidade é o perigo, não a mordida: tira o quádruplo dela e demora a voltar, como nas salas (pedido do dono, 23/12/2026).
  // Vida e mordida cabem a um herói do nível da quest, sozinho e com peça comum: ferramentas/luta-quest.cjs mede.
  Object.assign(MOB_TYPES.q_olho,{hp:2000,dmg:18,magiaX:3.5,espera:[6,4.5]});
  VARIANTES.q_olho='w_eye';ESPOLIO_DE.q_olho='';
+ // [/selo chefe-olho]
+ // [selo ratazana-da-ruptura]
  // A ratazana vem de outra folha (sprites-bichos.js): entra com números entre os das duas de Morvane.
  MOB_TYPES.w_rat_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana da Ruptura',level:5,hp:118,xp:77,gold:14,dmg:16};definitions.w_rat_fenda={level:5,family:'Fera',def:9,mdef:5,kind:'pierce',resist:{fire:-15,blunt:-10,poison:30}};
  VARIANTES.w_rat_fenda='w_rat_gigante';ESPOLIO_DE.w_rat_fenda='w_rat_gigante'}
+// [/selo ratazana-da-ruptura]
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).

@@ -478,15 +478,18 @@ const combat=(()=>{
 
  function remote(m,event){
   if(!catalog[base(m.id)]||m.passive)return;
-  if(event==='attack'||event==='attack2')play(action(m.id,number(event)),m,1,1,'golpe-'+m.id);
-  else if(event==='death')play(mob(m.id,'queda'),m,1,1,'queda',.105);
-  else play(mob(m.id,'dano'),m,.9,1,'dano',.135)
+  const g=grave(m);
+  if(event==='attack'||event==='attack2')play(action(m.id,number(event)),m,1,g,'golpe-'+m.id);
+  else if(event==='death')play(mob(m.id,'queda'),m,1,g,'queda',.105);
+  else play(mob(m.id,'dano'),m,.9,g,'dano',.135)
  }
+ // Chefe de quest usa a voz do bicho de que veio, mais lenta e grave: corpo grande, voz grande.
+ const grave=m=>m.cfg?.quest&&m.cfg.boss?.7:1;
  // Golpe de chefe (chefes-golpes.js): o aviso na hora em que a área acende e o ataque dele em cada parte que bate.
  function golpeChefe(m,w){
-  const id=m.id,ok=()=>!m.dead&&m.wind===w&&!(m.stun>worldTime);let ultimo=-1;
-  play(mob(id,'alerta'),m,.75,1,'aviso-chefe',.9);
-  w.fases.forEach((f,i)=>{if(!f.fator||f.t-ultimo<.3)return;ultimo=f.t;enqueue(w.from+f.t-worldTime-.07,action(id,i%2?1:2),m,1,i%2?1.06:.94,'golpe-'+id+i,()=>ok()||worldTime>=w.end-.1)})
+  const id=m.id,g=grave(m),ok=()=>!m.dead&&m.wind===w&&!(m.stun>worldTime);let ultimo=-1;
+  play(mob(id,'alerta'),m,.75,g,'aviso-chefe',.9);
+  w.fases.forEach((f,i)=>{if(!f.fator||f.t-ultimo<.3)return;ultimo=f.t;enqueue(w.from+f.t-worldTime-.07,action(id,i%2?1:2),m,1,g*(i%2?1.06:.94),'golpe-'+id+i,()=>ok()||worldTime>=w.end-.1)})
  }
  // Sons das mecânicas (chefes-mecanicas.js).
  const CENA={casca:['aco',1.7],quebra:['rocha',1.45],alma:['mage-impacto',1.5],tonto:['pesado',.8]};
