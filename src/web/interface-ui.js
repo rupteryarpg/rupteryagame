@@ -118,7 +118,8 @@ function monta(){
  }
  modo.onchange=()=>definirMovimento(modo.value);
  anim.append(rotuloAnim,modo);
- corpo.append(s0,anim,s1,s2,s3);
+ const s00=el('section','rp-if');s00.append(el('h5','','Idioma'),RPIdioma.seletor());
+ corpo.append(s00,s0,anim,s1,s2,s3);
  for(const alvo of [$('kt-load'),$('kt-catalog')?.querySelector('.rw-min')]){
   if(!alvo)continue;
   const atalho=el('button','rp-efeitos','Efeitos');atalho.type='button';

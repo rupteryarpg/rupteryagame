@@ -67,7 +67,7 @@ const RPWiki=window.RPWiki=(()=>{
  function listaItens(L){
   const C=CATS.find(c=>c.k===cat),s=raw(),comHeroi=!busca&&!GERAL.has(cat),sel=d.querySelector('#wk-heroi'),mais=d.querySelector('#wk-melhor');
   sel.hidden=!comHeroi;mais.hidden=!!busca||GERAL.has(cat)||heroi!=='mine'||!s;mais.setAttribute('aria-pressed',String(melhor));
-  let l=entries.filter(i=>(busca?lower([i.name,i.oldName,i.subtype,i.boss,rarities[rankOf(i)]?.name].join(' ')).includes(busca):C.f(i))&&existe(i));
+  let l=entries.filter(i=>(busca?lower([i.name,i.oldName,i.subtype,i.boss,rarities[rankOf(i)]?.name].map(v=>v&&RPIdioma.busca(v)).join(' ')).includes(busca):C.f(i))&&existe(i));
   if(comHeroi&&heroi!=='all'){const h=heroi==='mine'?p.id:heroi;l=l.filter(i=>!i.slot||isBag(i)||permissions(i).includes(h))}
   const ganho=new Map();
   if(melhor&&!mais.hidden){for(const i of l)try{const k=i.slot==='ring'&&ring2Live&&s.equipment.ring&&!s.equipment.ring2?'ring2':i.slot,r=projetar(s,k,i.id,Math.max(i.level,p.level));if(r.ganho>0)ganho.set(i,r.ganho)}catch{}l=l.filter(i=>ganho.has(i))}
@@ -88,9 +88,9 @@ const RPWiki=window.RPWiki=(()=>{
  function listaMonstros(L){
   const M=RPFontes.mundo(),vistos=new Set();let n=0;d.querySelector('#wk-heroi').hidden=d.querySelector('#wk-melhor').hidden=true;
   // Nada escolhido: o monstro mais perto do nível do herói.
-  if(!mob)mob=M.hunts.filter(z=>!busca||lower(z.name).includes(busca)||z.spawns.some(a=>lower(nomeMob(a[1])).includes(busca))).flatMap(z=>z.spawns.map(a=>a[1]).filter(id=>!busca||lower(z.name).includes(busca)||lower(nomeMob(id)).includes(busca))).sort((a,b)=>Math.abs(lvMob(a)-p.level)-Math.abs(lvMob(b)-p.level))[0]||(busca&&M.chefes.find(id=>lower(nomeMob(id)).includes(busca)))||null;
+  if(!mob)mob=M.hunts.filter(z=>!busca||lower(RPIdioma.busca(z.name)).includes(busca)||z.spawns.some(a=>lower(RPIdioma.busca(nomeMob(a[1]))).includes(busca))).flatMap(z=>z.spawns.map(a=>a[1]).filter(id=>!busca||lower(RPIdioma.busca(z.name)).includes(busca)||lower(RPIdioma.busca(nomeMob(id))).includes(busca))).sort((a,b)=>Math.abs(lvMob(a)-p.level)-Math.abs(lvMob(b)-p.level))[0]||(busca&&M.chefes.find(id=>lower(RPIdioma.busca(nomeMob(id))).includes(busca)))||null;
   const grupo=(chave,nome,nivel,ids,sala)=>{
-   const casa=busca&&lower(nome).includes(busca),l=ids.filter(id=>!busca||casa||lower(nomeMob(id)).includes(busca)).sort((a,b)=>lvMob(a)-lvMob(b));if(!l.length)return;
+   const casa=busca&&lower(nome).includes(busca),l=ids.filter(id=>!busca||casa||lower(RPIdioma.busca(nomeMob(id))).includes(busca)).sort((a,b)=>lvMob(a)-lvMob(b));if(!l.length)return;
    const g=el('section','wk-hunt'),h=el('h3','');if(chave)h.append(cena(chave));h.append(el('b','',nome));if(nivel)h.append(selo(nivel));g.append(h);const grade=el('div','wk-bichos');
    for(const id of l){vistos.add(id);const b=button('',()=>ver({mob:id},true),'wk-bicho');b.dataset.mob=id;b.setAttribute('aria-pressed',String(mob===id));b.append(retrato(id,60),el('b','',nomeMob(id)),selo(lvMob(id)));if(sala)b.classList.add('wk-chefe');grade.append(b)}
    g.append(grade);L.append(g)
