@@ -25,7 +25,7 @@ const RPPets=window.RPPets=(()=>{
   if(e.crit)s.crit=min(100,s.crit+e.crit);if(e.dano)s.star.power*=1+e.dano/100;if(e.mana)s.star.mana=(s.star.mana||0)+e.mana;if(e.verdadeiro)s.verdadeiroPet=e.verdadeiro;
   if(e.move){s.move=min(30,s.move+e.move);s.speed=base.speed*(1+s.move/100)}
  }
- function novo(id,o){for(const an in petsKit[id].anims)folha(id,an);return {id,o,x:o.x-24,y:o.y,alt:34,vx:0,vy:0,f:0,t:0,flip:!!o.flip,anim:null,quieto:0,lado:o.flip?1:-1}}
+ function novo(id,o){for(const an in petsKit[id].anims)folha(id,an);return {id,o,x:o.x+(o.flip?24:-24),y:o.y,alt:34,vx:0,vy:0,f:0,t:0,flip:!!o.flip,anim:null,quieto:0,lado:o.flip?1:-1}}
  const pronto={};// recarga de cada efeito: trocar de pet não zera
  const livreEm=(k,seg)=>{if(worldTime<(pronto[k]||0))return false;pronto[k]=worldTime+seg;return true};
  let ultimoAviso=-1e9;
@@ -35,14 +35,24 @@ const RPPets=window.RPPets=(()=>{
  // Ritmo da asa: o morcego bate depressa, os grandes devagar; a chama só tremula, sempre igual.
  const RITMO={morcego:1.4,corvo:1.05,coruja:.88,olho:.9,grifo:.86,pegaso:.82,dragao:.8,fogo:.75},SEMPRE=new Set(['fogo','olho']);
  function toca(q,anim,fps){q.anim=anim;q.t0=worldTime;q.fps=fps}
+ // Distância do herói, em pixels: [parado, andando]. Um quadrado (32) a mais que no começo, para o herói não cobrir o pet (pedido do dono, 24/12/2026).
+ const LONGE=id=>id==='fenix'?[70,48]:petsKit[id].voa?[74,59]:[72,60];
+ // Quanto cabe até d para aquele lado, na linha do herói, sem entrar em parede nem sair do mapa.
+ function cabe(o,lado,d,y=o.y){let k=0;while(k<d&&valid(o.x+lado*min(d,k+16),y))k+=16;return min(d,k)}
+ // Encostado na parede: parado, passa para o lado que tem mais espaço; andando, só encurta. Num vão de porta, espera na linha de baixo.
+ function lugar(q,andando){
+  const o=q.o,d=LONGE(q.id)[andando?1:0];let k=cabe(o,q.lado,d);
+  if(!andando&&k<d){const j=cabe(o,-q.lado,d);if(j>k){q.lado=-q.lado;k=j}}
+  q.baixo=0;if(!andando&&k<44&&valid(o.x,o.y+32)){const a=cabe(o,q.lado,d,o.y+32),b=cabe(o,-q.lado,d,o.y+32);if(max(a,b)>k){if(b>a)q.lado=-q.lado;k=max(a,b);q.baixo=32}}
+  return q.lado*k
+ }
  function anda(q,dt){
-  const o=q.o,andando=o.moving,dir=o.flip?-1:1;
+  const o=q.o,andando=o.moving,dir=o.flip?-1:1;if(andando)q.lado=-dir;const fica=lugar(q,andando);
   // Mudou de trecho, viajou ou ficou longe demais: aparece ao lado, sem atravessar o mapa.
-  if(hypot(o.x-q.x,o.y-q.y)>230){q.x=o.x-dir*30;q.y=o.y;q.vx=q.vy=0}
+  if(hypot(o.x-q.x,o.y-q.y)>230){q.x=o.x+fica;q.y=o.y;q.vx=q.vy=0}
   if(petsKit[q.id].voa){
    const R=RITMO[q.id]||1;
-   if(andando)q.lado=-dir;
-   const w=worldTime+(q.fase||0),ax=o.x+q.lado*(q.id==='fenix'?andando?16:38:andando?27:42)+sin(w*.9)*4,ay=o.y,al=36+sin(w*1.7)*3+(q.anim==='susto'?9:0);
+   const w=worldTime+(q.fase||0),ax=o.x+fica+sin(w*.9)*4,ay=o.y+q.baixo,al=36+sin(w*1.7)*3+(q.anim==='susto'?9:0);
    const k=5.5,c=2*k*.8;q.vx+=((ax-q.x)*k*k-q.vx*c)*dt;q.vy+=((ay-q.y)*k*k-q.vy*c)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.alt=lento(q.alt,al,4,dt);
    const v=abs(q.vx);if(v>24)q.flip=q.vx<0;else if(!andando&&v<9)q.flip=!!o.flip;
    // Asa: desce depressa e sobe devagar. Embalada, plana um instante com a asa aberta de vez em quando.
@@ -50,10 +60,9 @@ const RPPets=window.RPPets=(()=>{
    q.f=(q.f+dt*R*(SEMPRE.has(q.id)?9:q.anim==='pena'||q.anim==='susto'?17:plana?1.6:v>40?12:desce?11.5:7.6))%8;
    if(q.anim&&worldTime-q.t0>.62)q.anim=null
   }else{
-   if(andando)q.lado=-dir;
-   const alvo=o.x+q.lado*(andando?28:40),dx=alvo-q.x,longe=andando||abs(o.x-q.x)>54||abs(o.x-q.x)<28,firme=q.anim==='late'||!!q.anim&&!andando;
+   const dx=o.x+fica-q.x,longe=andando||abs(dx)>14,firme=q.anim==='late'||!!q.anim&&!andando;
    const quer=firme?0:longe?max(-210,min(210,dx*5)):0;q.vx=lento(q.vx,abs(quer)<7?0:quer,longe?9:7,dt);q.x+=q.vx*dt;
-   const dy=o.y-q.y;q.y+=max(-105*dt,min(105*dt,dy*min(1,dt*7)));
+   const dy=o.y+q.baixo-q.y;q.y+=max(-105*dt,min(105*dt,dy*min(1,dt*7)));
    const v=hypot(q.vx,dy*3);q.v=v;if(abs(q.vx)>12)q.flip=q.vx<0;else if(v<12&&!firme)q.flip=!!o.flip;
    q.quieto=v<12?q.quieto+dt:0;q.f+=v>=12?dt*max(9,v/(v>62?5.6:4.2)):dt*7;
    if(q.anim&&worldTime-q.t0>(petsKit[q.id].anims[q.anim]?.n||0)/q.fps)q.anim=null
