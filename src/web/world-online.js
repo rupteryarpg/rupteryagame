@@ -760,7 +760,8 @@ window.addEventListener('rp-hunt-travel',event=>{arrival=online?event.detail:nul
 let relogio=0,quer=false,feitos=[];
 const cabe=()=>{const t=performance.now();while(feitos.length&&t-feitos[0]>10000)feitos.shift();return feitos.length<(RPLuta.ligado()?180:105)};
 // Todos por perto estão no canal ao vivo da party: o golpe chega por lá, e o pedido só confirma.
-const cadencia=()=>!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
+// Na cidade e em casa ninguém luta: duas perguntas por segundo bastam, e cabem mais jogadores na praça (medido em 24/12/2026).
+const cadencia=()=>p&&Frontier.town(p)&&!pending.length?500:!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
 function adianta(){if(busy){quer=true;return}if(relogio&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
 async function pulse(){
  relogio=0;quer=false;const at=performance.now();if(online)feitos.push(at);await tick();
