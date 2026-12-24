@@ -23,6 +23,13 @@ def vestido(xl,xr,yl,yr,meio=0.,top=57,dx=0):
             c=SAIA.get((min(b0,max(a0,round(s))),o))
             if c:r[(x,y)]=c
     return r
+def pano(top,yl,yr,cx=45.,qx=0,meio=0.,alvo=1.,mais=0):
+    """saia que não encolhe: quando a cintura desce ou a barra sobe, o pano abre para os lados até ter a mesma quantidade de pixels do desenho (alvo = fração)"""
+    n=len(SAIA)*alvo;melhor=None
+    for w in range(18,34):
+        xl=round(cx-w/2+.01);xr=xl+w;d=abs(len(vestido(xl,xr,yl,yr,meio,top,qx))-n)
+        if melhor is None or d<melhor[0]:melhor=(d,xl,xr)
+    return (melhor[1]-mais,melhor[2]+mais,yl,yr)
 # ---------- cabelo: a mecha comprida ondula em colunas inteiras, então nunca abre buraco ----------
 def cabelo(amp,fase,sobe=0.,cab=(0,0),tor=(0,0),estica=0.,rabo=None):
     """rabo = descida da ponta (meio, ponta), para a mecha chegar um pouco depois da cabeça em vez de ondular sozinha"""
@@ -75,7 +82,7 @@ def pecas(q):
     if q['perto']:
         o['coxa_perto'],o['bota_perto']=perna(q['perto'],'perto');o['coxa_longe'],o['bota_longe']=perna(q['longe'],'longe')
     else:o['bota_perto'],o['bota_longe']=anda(SAPATO_P,q['pes'][0]),anda(SAPATO_L,q['pes'][1])
-    o['saia']=vestido(*q['saia'],q['meio'],q['top'],q['qx']) if q['saia'] else anda(SAIA,q['qx'])
+    o['saia']=anda(SAIA,q['qx'],q['saia']) if isinstance(q['saia'],int) else vestido(*q['saia'],q['meio'],q['top'],q['qx']) if q['saia'] else anda(SAIA,q['qx'])
     if q['perto']:                                                    # perna que sairia pelo lado do vestido fica por baixo do pano
         barra=max(y for _,y in o['saia'])
         for n in('coxa_perto','coxa_longe','bota_perto','bota_longe'):o[n]={k:c for k,c in o[n].items() if k[1]>=barra-(5 if q['longe']=='erguida' else 1)}
