@@ -3205,5 +3205,15 @@
 "# casas":"# tiles",
 "# de # quebrados":"# of # broken",
 "# soltas, faltam #":"# freed, # left",
-"# dentro":"# inside"
+"# dentro":"# inside",
+"Criar senha nova":"Create a new password",
+"Esqueci a senha":"Forgot password",
+"Lembrou a senha?":"Remembered it?",
+"Salvar senha":"Save password",
+"Enviar link":"Send link",
+"Se este e-mail tem conta, o link para criar a senha nova chega em alguns minutos. Olhe também o spam.":"If this email has an account, a link to create a new password will arrive in a few minutes. Check your spam folder too.",
+"Senha trocada. Entre com a senha nova.":"Password changed. Log in with the new one.",
+"Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.":"This link has expired or was already used. Try logging in, or request another under Forgot password.",
+"E-mail confirmado. Faça login.":"Email confirmed. Log in.",
+"A senha nova precisa ser diferente da antiga.":"The new password must be different from the old one."
 }

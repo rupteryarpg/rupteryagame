@@ -4,7 +4,11 @@
   const root=el('rp-cover'),scroller=root.querySelector('.gate-scroll')
   const dialog=el('gate-access'),form=el('rp-login'),submit=el('gate-submit'),email=el('rp-email')
   const pwd=el('rp-pass'),repeat=el('gate-confirm'),switcher=el('rp-register'),eye=el('gate-eye')
-  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const forgot=el('gate-forgot'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  // Volta de um link do e-mail: `type=recovery` traz a chave que troca a senha, `signup` é o cadastro confirmado e `error` é link vencido.
+  // A chave sai do endereço na hora: não fica no histórico nem em print da tela.
+  const volta=new URLSearchParams(location.hash.slice(1)),chaveSenha=volta.get('type')==='recovery'&&volta.get('access_token')||''
+  if(volta.has('access_token')||volta.has('error'))history.replaceState(history.state,'',location.pathname+location.search)
   const stories={
     glad:['Linha de frente','Espada e escudo','Chame os inimigos para perto, bloqueie a passagem e abra espaço para o grupo. Depois de uma carga, use o redemoinho para atingir os adversários ao redor.'],
     arch:['Ataque à distância','Arco','Escolha um corredor livre para atravessar vários alvos com uma flecha. Recue antes de ser cercado e use uma chuva de flechas contra grupos parados.'],
@@ -42,7 +46,7 @@
   const guide=el('gate-guide')
   const create=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e}
   const roster=el('gate-roster'),art=el('gate-hero-art'),heroes=el('herois')
-  let sheetHero=null,frame=0,canSee=false,register=false,waiting=false,account=false,checking=false,booted=false
+  let sheetHero=null,frame=0,canSee=false,register=false,passo='',waiting=false,account=false,checking=false,booted=false
   function pose(t) {
     if(!sheetHero)return
     const g=art.getContext('2d')
@@ -104,23 +108,28 @@
     eye.setAttribute('aria-label',visible?'Ocultar senha':'Mostrar senha')
     eye.setAttribute('aria-pressed',String(visible))
   }
-  function mode(isNew) {
-    register=isNew;screenMessage('');setVisible(false)
-    repeat.disabled=!register;repeat.required=register;repeat.value=''
-    pwd.value='';pwd.placeholder=register?'Mín. 6 caracteres':''
-    pwd.autocomplete=register?'new-password':'current-password'
-    el('gate-repeat').hidden=!register
-    el('gate-heading').textContent=register?'Criar conta':'Entrar no jogo'
-    switcher.textContent=register?'Fazer login':'Criar conta'
-    switcher.previousElementSibling.textContent=register?'Já tem uma conta?':'Ainda não tem conta?'
+  // etapa: '' (entrar ou criar conta), 'pedir' (só o e-mail, para receber o link) ou 'nova' (a senha nova, vindo do link).
+  function mode(isNew,etapa='') {
+    register=isNew;passo=etapa;screenMessage('');setVisible(false)
+    const duas=register||passo==='nova'
+    repeat.disabled=!duas;repeat.required=duas;repeat.value=''
+    pwd.value='';pwd.placeholder=duas?'Mín. 6 caracteres':''
+    pwd.autocomplete=duas?'new-password':'current-password'
+    el('gate-repeat').hidden=!duas
+    for(const n of [pwd.parentNode,form.querySelector('label[for=rp-pass]')])n.hidden=passo==='pedir'
+    for(const n of [email,form.querySelector('label[for=rp-email]')])n.hidden=passo==='nova'
+    forgot.hidden=register||!!passo
+    el('gate-heading').textContent=passo==='nova'?'Criar senha nova':passo?'Esqueci a senha':register?'Criar conta':'Entrar no jogo'
+    switcher.textContent=register||passo?'Fazer login':'Criar conta'
+    switcher.previousElementSibling.textContent=passo?'Lembrou a senha?':register?'Já tem uma conta?':'Ainda não tem conta?'
     update()
   }
   function update(){
     const block=waiting||checking
     submit.disabled=block||!booted
-    submit.textContent=waiting?(register?'Criando conta…':'Entrando…'):checking?'Verificando sessão…':!booted?'Carregando…':register?'Criar conta':'Entrar'
-    for(const n of [email,pwd,eye,switcher,el('gate-close')])n.disabled=waiting
-    repeat.disabled=waiting||!register
+    submit.textContent=waiting?(passo==='nova'?'Salvando…':passo?'Enviando…':register?'Criando conta…':'Entrando…'):checking?'Verificando sessão…':!booted?'Carregando…':passo==='nova'?'Salvar senha':passo?'Enviar link':register?'Criar conta':'Entrar'
+    for(const n of [eye,switcher,forgot,el('gate-close')])n.disabled=waiting
+    email.disabled=waiting||passo==='nova';pwd.disabled=waiting||passo==='pedir';repeat.disabled=waiting||!register&&passo!=='nova'
     for(const n of root.querySelectorAll('[data-enter] span'))n.textContent=account?'Continuar':n.parentNode.classList.contains('gate-login')?'Login':'Jogar agora'
   }
   function enter(note=''){
@@ -175,7 +184,8 @@
     if(location.hash==='#login')history.replaceState(history.state,'',location.pathname+location.search)
   }
   eye.onclick=()=>setVisible(pwd.type==='password')
-  switcher.onclick=()=>{mode(!register);(email.value?pwd:email).focus()}
+  switcher.onclick=()=>{mode(!register&&!passo);(email.value?pwd:email).focus()}
+  forgot.onclick=()=>{mode(false,'pedir');email.focus()}
   window.addEventListener('hashchange',()=>{if(location.hash==='#login'&&!root.hidden&&!dialog.open)enter()})
   const nav=[...root.querySelectorAll('nav a')]
   nav[0].classList.add('current')
@@ -187,9 +197,17 @@
   form.onsubmit=async e=>{
     e.preventDefault()
     if(waiting||!booted||checking)return
-    if(register&&pwd.value!==repeat.value){screenMessage('As senhas precisam ser iguais.');repeat.focus();return}
+    if((register||passo==='nova')&&pwd.value!==repeat.value){screenMessage('As senhas precisam ser iguais.');repeat.focus();return}
     waiting=true;update();screenMessage('')
     try{
+      if(passo==='pedir'){
+        await RPWorld.pedirSenha(email.value.trim())
+        screenMessage('Se este e-mail tem conta, o link para criar a senha nova chega em alguns minutos. Olhe também o spam.',true);return
+      }
+      if(passo==='nova'){
+        const dono=await RPWorld.trocarSenha(chaveSenha,pwd.value)
+        mode(false);email.value=dono;screenMessage('Senha trocada. Entre com a senha nova.',true);return
+      }
       const signed=await RPWorld.signIn(register)
       if(!signed){mode(false);screenMessage('Confirme o e-mail de cadastro e depois faça login.',true);return}
       account=true;openRoster()
@@ -205,11 +223,15 @@
   // A caverna já está aberta no HTML. Ative o foco modal sem esperar o jogo ou a sessão.
   dialog.removeAttribute('open')
   dialog.showModal()
-  if(matchMedia('(pointer:fine)').matches)email.focus({preventScroll:true})
+  if(chaveSenha)mode(false,'nova')
+  else if(volta.has('error'))screenMessage('Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.')
+  else if(volta.get('type')==='signup')screenMessage('E-mail confirmado. Faça login.',true)
+  if(matchMedia('(pointer:fine)').matches)(chaveSenha?pwd:email).focus({preventScroll:true})
   update()
   window.RPWelcome={home,dismiss,async ready(){
     booted=true;checking=true;update()
     try{setupGuide()}catch(e){console.error(e);el('gate-load').textContent='Não foi possível abrir o guia. Recarregue a página.'}
+    if(passo==='nova'){checking=false;update();return} // veio trocar a senha: a sessão guardada aqui não abre o jogo por cima
     try{
       const logged=await window.RPWorld.initial()
       account=!!logged
