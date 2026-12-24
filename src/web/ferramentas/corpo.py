@@ -20,6 +20,7 @@ AQUI=os.path.dirname(os.path.abspath(__file__));WEB=os.path.join(AQUI,'..');REGU
 REPROVADO=os.path.join(WEB,'..','..','docs','referencias','reprovados','corpo','sprites-gente.js')
 # quem tem perna à mostra; saia comprida, bicho, cogumelo e golem ficam de fora. O Aprendiz trabalhando (`faz`) está preso, com um joelho no chão: não se mede. Coluna do que ele carrega apoiado no chão, para não contar como perna.
 GENTE=dict(marujo=0,samurai=0,robo=9,mercador=9,crianca=0,varredor=8,tratadora=8,bardo=0,alien=0,guarda=9,taverneiro=0,cartografa=0,aprendiz=0)
+ESQ=dict(cartografa=-9)      # a barra do casaco dela passa atrás da bota e contava como pé
 ALT=34
 LARGOS=('samurai','taverneiro')      # base aberta, de luta; os outros ficam de pé, como o Cavaleiro e o Arqueiro
 MARCAS=os.path.join(WEB,'..','..','docs','marcas-dos-moradores.json')
@@ -89,7 +90,7 @@ def mede(f):
     for n,extra in GENTE.items():
         for modo,k in T.get(n,{}).items():      # as folhas recusadas são de antes de alguns deles
             if (n,modo)==('aprendiz','faz'):continue
-            Q,cx=quadros(k);d=k.get('dy',0)+k['h'];M=[vao(q[:q.shape[0]-max(0,d)] if d>0 else q,cx,lim=(-13,extra or 13)) for q in Q];R[n,modo]={c:(max if modo=='anda' else lambda v:round(float(np.median(v))))([m[c] for m in M]) for c in M[0]}
+            Q,cx=quadros(k);d=k.get('dy',0)+k['h'];M=[vao(q[:q.shape[0]-max(0,d)] if d>0 else q,cx,lim=(ESQ.get(n,-13),extra or 13)) for q in Q];R[n,modo]={c:(max if modo=='anda' else lambda v:round(float(np.median(v))))([m[c] for m in M]) for c in M[0]}
     return R
 if __name__=='__main__':
     A=[a for a in sys.argv[1:] if a!='-v']
