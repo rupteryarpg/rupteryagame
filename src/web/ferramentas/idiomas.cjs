@@ -14,7 +14,8 @@ const bom=t=>{const s=t.replace(/\{\d+\}/g,'').trim();
  if(/[À-ÿ]/.test(s))return true;
  if(/ /.test(s))return !/^[a-z0-9_.:#\-\[\]=>~*(),'"%/]+( [a-z0-9_.:#\-\[\]=>~*(),'"%/+]+)*$/.test(s)||/^[a-z]{2,}( [a-z,]{1,})+[.:]?$/.test(s)&&/\b(de|do|da|e|o|a|os|as|com|para|em|por|no|na|um|uma|seu|sua|mais|sem|que)\b/.test(s);
  return /^[A-Z][a-z]{2,}[:.!?]?$/.test(s)||/^[A-ZÇ]{3,}!?$/.test(s)};
-const guarda=(t,o)=>{if(/<\/?\w+[^>]*>?/.test(t)&&/</.test(t)){for(const s of t.replace(/<style[\s\S]*?<\/style>/g,'').split(/<[^>]*>/))if(LETRA.test(s)&&!/=\"|^[\w-]+=/.test(s)&&(bom(s)||/[a-z]{3}/i.test(s)&&!/[{}<>=;]/.test(s.replace(/\{\d+\}/g,''))))poe(s,o);for(const a of t.matchAll(/(?:title|aria-label|placeholder|alt)="([^"]+)"/g))poe(a[1],o)}else if(bom(t))poe(t,o)};
+// Código da placa de vídeo (entrada-viva.js) não é texto.
+const guarda=(t,o)=>{if(/\b(void main|gl_FragColor|precision \w+ float|uniform |vec[234]\()/.test(t))return;if(/<\/?\w+[^>]*>?/.test(t)&&/</.test(t)){for(const s of t.replace(/<style[\s\S]*?<\/style>/g,'').split(/<[^>]*>/))if(LETRA.test(s)&&!/=\"|^[\w-]+=/.test(s)&&(bom(s)||/[a-z]{3}/i.test(s)&&!/[{}<>=;]/.test(s.replace(/\{\d+\}/g,''))))poe(s,o);for(const a of t.matchAll(/(?:title|aria-label|placeholder|alt)="([^"]+)"/g))poe(a[1],o)}else if(bom(t))poe(t,o)};
 let conta=0;const combina=(A,B)=>{const o=[];for(const a of A)for(const b of B){o.push(a+b);if(o.length>=6)return o}return o};
 const formas=x=>{switch(x.type){case 'Literal':return typeof x.value==='string'?[x.value]:['{'+(conta++)+'}'];
  case 'TemplateLiteral':return x.quasis.reduce((A,q,i)=>combina(combina(A,[q.value.cooked]),i<x.expressions.length?formas(x.expressions[i]):['']),['']);
