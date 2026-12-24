@@ -3201,5 +3201,9 @@
 "Tudo começa na praça da cidade. O Ferreiro forja, o Alquimista vende poções e a Encantadora encanta. Na rua do mercado, o mestre da Casa de Caça leva você a qualquer caçada. O botão MINHA CASA abre a sua.":"Всё начинается на городской площади. Кузнец куёт, Алхимик продаёт зелья, а Чародейка зачаровывает. На рыночной улице мастер Дома охоты отправит вас на любую охоту. Кнопка МОЙ ДОМ открывает ваш дом.",
 "Vale ao sair da cidade. {0}":"Действует вне города. {0}",
 "Vale ao sair da cidade. PvP nas hunts concede +#% ouro, XP e drops ×# e mais Ecos.":"Действует вне города. PvP на охоте даёт +#% золота, опыт и дроп ×# и больше Эха.",
-"Na cidade ninguém é atacado":"В городе никого нельзя атаковать"
+"Na cidade ninguém é atacado":"В городе никого нельзя атаковать",
+"# casas":"# кл.",
+"# de # quebrados":"разбито # из #",
+"# soltas, faltam #":"освобождено #, осталось #",
+"# dentro":"внутри: #"
 }

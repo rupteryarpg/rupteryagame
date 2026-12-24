@@ -3201,5 +3201,9 @@
 "Tudo começa na praça da cidade. O Ferreiro forja, o Alquimista vende poções e a Encantadora encanta. Na rua do mercado, o mestre da Casa de Caça leva você a qualquer caçada. O botão MINHA CASA abre a sua.":"一切从城市中心开始。铁匠锻造，炼金术士出售药水，附魔师附魔。在市场路，狩猎屋的主人带你前往任何狩猎地。“我的家”按钮可打开你的家。",
 "Vale ao sair da cidade. {0}":"离开城市后生效。{0}",
 "Vale ao sair da cidade. PvP nas hunts concede +#% ouro, XP e drops ×# e mais Ecos.":"离开城市后生效。狩猎中开启PvP可使金币+#%，经验和掉落×#，并遇到更多回响。",
-"Na cidade ninguém é atacado":"在城里没有人会受到攻击"
+"Na cidade ninguém é atacado":"在城里没有人会受到攻击",
+"# casas":"#格",
+"# de # quebrados":"已碎 #/#",
+"# soltas, faltam #":"已放 #，剩 #",
+"# dentro":"圈内 #"
 }
