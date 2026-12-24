@@ -72,7 +72,7 @@ $t$],
       [$t$ and (d.mapa<100 or d.evento is not null)$t$,$t$ and d.mapa<100$t$]]
      when 'bicho_no_nivel' then array[
       [$t$  if m.id like 'd\_%' then -- rupturas.sql: cada bicho do vale em múltiplos do monstro comum do nível
-    select round(m.vida*q.v),round(m.xp*q.x),round(m.ouro*q.o) into m.vida,m.xp,m.ouro from (values('d_dilo',0.75,1,1),('d_raptor',0.8,1,1),('d_rex',35,5,5),('d_trik',1.7,1,1)) q(id,v,x,o) where q.id=m.id;
+    select round(m.vida*q.v),round(m.xp*q.x),round(m.ouro*q.o) into m.vida,m.xp,m.ouro from (values('d_dilo',0.75,1,1),('d_raptor',0.8,1,1),('d_rex',39.2,5,5),('d_trik',1.7,1,1)) q(id,v,x,o) where q.id=m.id;
   end if;
   return m;
 $t$,$t$  return m;

@@ -15,7 +15,7 @@
  "nivelMin": 30,
  "voltaSeg": 20,
  "ajudaPct": 1,
- "porta": [36, 18],
+ "porta": [32, 24],
  "cenas": ["dino1", "dino2", "dino3", "dino4"],
  "faixas": ["Acampamento", "Mata das Cachoeiras", "Cemitério de Ossos", "Boca da Caldeira"],
  "chegada": [
@@ -28,8 +28,9 @@
   "d_raptor": {"vida": 0.8, "dano": 0.95},
   "d_dilo": {"vida": 0.75, "dano": 1},
   "d_trik": {"vida": 1.7, "dano": 1.25},
-  "d_rex": {"vida": 35, "dano": 1.65, "xp": 5, "ouro": 5}
+  "d_rex": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5}
  },
+ "golpes": {"magiaX": 2, "espera": [6, 4.5]},
  "quantos": [4, 5, 12],
  "vidaPorHeroi": 0.6,
  "chefePorHeroi": 0.9,

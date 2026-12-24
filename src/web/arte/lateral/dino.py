@@ -114,7 +114,11 @@ def arco_de_ossos(seed=5,h=150,meia=74):
     W=meia*2+60;H=h+24;o=vazio(W,H);c=W/2
     for s_ in (-1,1):
         tubo(o,arcada([(c+s_*meia,H+2,10),(c+s_*(meia+3),H-h*.30,9),(c+s_*(meia-14),H-h*.62,7.6),(c+s_*(meia-46),H-h*.88,5.6),(c-s_*6,H-h*1.04,2.0)]),OSSO,seed+s_,casca=.42,fios=3)
-        for k in range(3):x=c+s_*(meia+1-k*3);y=H-20-k*30;tubo(o,[(x-9,y+4,2.6),(x+9,y-2,2.6)],pal('2a1a14 4e3222 7a5434 a87c4c'),seed+k,casca=.3,fios=1)
+    for s_ in (-1,1):                                                       # as amarras, no meio do osso naquela altura
+        for k in range(3 if h>120 else 2):
+            y=H-20-k*30;l=np.nonzero(o[y,:,3])[0];l=l[l<c] if s_<0 else l[l>=c]
+            if len(l)<4:continue
+            x=(l.min()+l.max())/2;m=(l.max()-l.min())/2+2.5;tubo(o,[(x-m,y+3,2.6),(x+m,y-2,2.6)],pal('2a1a14 4e3222 7a5434 a87c4c'),seed+k,casca=.3,fios=1)
     o=contorna(o,'1a1420');trinca(o,seed+9,OSSO,5,comp=(8,20));return o
 def cranio_do_vale(vira_=False):
     a=corta_([(374,64),(380,58),(392,52),(400,46),(410,42),(420,41),(426,46),(427,58),(424,68),(414,75),(404,82),(396,87),(385,85),(383,78),(391,77),(400,71),(396,68),(386,73),(376,70)]);return vira(a) if vira_ else a
@@ -268,6 +272,24 @@ def dino4():
     c.fecha();sombra_do_pe(c);c.im['plano']=c.plano;ordena(c,g,G);c.op('l',c.LZ);c.nevoa(.95,-34,46,'e88858',.14,-10,451);c.manchas(4,164,'ff9a50',.12,4,41,64,.55)
     RP=pal('08060a 141016 241a20 3a2a2c 6a4030');c.camada('rodape',rodape_de(1700,48,453,RP,[(pedregulho(120,38,455,RN,None,18),160,10),(pedregulho(84,28,457,RN),520,8),(pedregulho(130,42,459,RN,None,18),900,12),(pedregulho(96,34,461,RN),1290,10),(pedregulho(110,36,463,RN,None,16),1560,10)]),1.12,142,0,1,frente=True)
     c.nevoa(1.05,20,150,'d8704c',.09,20,465,frente=True);c.solta('brasa',64,['ffe8a0','f08434','c8501c'],-112,150);c.solta('poeira',36,['a89890','6c6064','d8c8bc'],-112,150);c.sons=[['lava',1024,1500,.6],['vento',1024,1500,.4]];return enxuga(c)
+def entrada():
+    """o vale dentro da ruptura da fonte, na praça: a mesma boca, a mesma beira que faísca e o anel de pedra na frente (cidade.py), com o cenário
+    do pacote do outro lado. Devolve (folha, quadros, linha do pé em px a partir do horizonte)"""
+    import cidade as C
+    W,H=C.W_R,C.H_R;_,_,B=C.ruptura_quadros();m,_=C.fenda();a,_=C.anel();S=a.shape[0];_,_,_,(_,cy)=C.bacia();h=C.bacia()[0].shape[0];wy=19-h+cy;my=wy+12-S/2;lim=int(wy+2-(my-H/2))
+    V=np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'vale-rubro.png')).convert('RGB'));o=vazio(W,H);o[...,:3]=V[2:2+H,293:293+W];o[...,3]=255;o[~m]=0
+    d=nd.distance_transform_edt(m);b=bay(H,W);z=m&(d<5)&(b<.62-d*.11);o[z,:3]=C.RUP[3]
+    y0,x0=int(S/2)-H//2,S//2-W//2;an=a[y0:y0+H,x0:x0+W,3]>0;o[an]=0;qs=[]
+    for q in range(6):
+        f=o.copy();e=B[:,q*W:q*W+W];z=e[...,3]>0;f[z]=e[z];f[lim:]=0;qs.append(f)
+    return np.concatenate(qs,1),6,int(my+H/2)
+def poe_entrada():
+    """grava a boca da praça no arquivo do jogo, ao lado das cenas: python3 dino.py entrada"""
+    from cena import uri
+    f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../lateral-arte-dino.js');t=open(f).read();i,j=t.index('{'),t.rindex('}')+1;v=json.loads(t[i:j]);a,n,pe=entrada()
+    v['entrada']=dict(src=uri(a),w=a.shape[1]//n,h=a.shape[0],n=n,pe=pe);open(f,'w').write(t[:i]+json.dumps(v,separators=(',',':'))+t[j:]);return a,n,pe
 CENAS=['dino1','dino2','dino3','dino4']
 NOTA='Vale da Caldeira, o mundo dos dinossauros: acampamento, mata das cachoeiras, cemitério de ossos e caldeira. Recortes do cenário do pacote do dono e peças desenhadas na mesma paleta.'
-if __name__=='__main__':roda_vivo('dino',[globals()[k] for k in CENAS],NOTA)
+if __name__=='__main__':
+    if sys.argv[1:]!=['entrada']:roda_vivo('dino',[globals()[k] for k in CENAS],NOTA)
+    poe_entrada()

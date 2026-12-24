@@ -5,7 +5,7 @@
 const fs=require('node:fs'),path=require('node:path'),aqui=f=>path.join(__dirname,f),G=JSON.parse(fs.readFileSync(aqui('../rupturas.json'),'utf8')),PETS=JSON.parse(fs.readFileSync(aqui('../pets.json'),'utf8'))
 const P='rp_pixel_private.',IDS=Object.keys(G.bichos).sort(),PET='trex'
 // O servidor não precisa de nome, cena nem aviso.
-function regras(){const {nome,tema,cenas,faixas,avisos,...r}=G;return {...r,hordas:G.hordas.map(({andar,bichos})=>({andar,bichos}))}}
+function regras(){const {nome,tema,cenas,faixas,avisos,golpes,...r}=G;return {...r,hordas:G.hordas.map(({andar,bichos})=>({andar,bichos}))}}
 const PULA=JSON.stringify
 function linhas(tabela){const cat=fs.readFileSync(aqui('catalogo.sql'),'utf8'),bloco=cat.slice(cat.indexOf('insert into '+P+tabela+'(')).split(';\n')[0].split('\n');return bloco.slice(1).filter(x=>IDS.some(id=>x.startsWith("('"+id+"',"))).map(x=>'  '+x.replace(/,$/,''))}
 function catalogo(){
@@ -24,7 +24,8 @@ insert into ${P}cat_itens(id,base,slot,nivel,classes,maos,kit,premium,eco,eco_de
   on conflict(id) do update set raridade=excluded.raridade,venda=excluded.venda,nivel=excluded.nivel,classes=excluded.classes;
 `}
 // [função, trechos]. Cada trecho: [como está, como fica].
-const mult=IDS.map(id=>{const b=G.bichos[id];return `('${id}',${b.vida},${b.xp??1},${b.ouro??1})`}).join(',')
+// Chefe tem 1,4 vez a vida da ficha, e os outros 1,25, como no resto do jogo (gerar-catalogo.cjs).
+const mult=IDS.map(id=>{const b=G.bichos[id];return `('${id}',${+(b.vida*(id===G.chefe[1]?1.4/1.25:1)).toFixed(3)},${b.xp??1},${b.ouro??1})`}).join(',')
 const TROCAS={
  jogo_command:[
   ["sangrou jsonb:='[]';\nbegin","sangrou jsonb:='[]'; rup boolean; ajudou int:=0; verd numeric; -- rupturas.sql\nbegin"],
