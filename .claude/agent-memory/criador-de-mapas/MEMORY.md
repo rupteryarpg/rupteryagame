@@ -206,3 +206,7 @@
 2. Copie o script do mapa mais parecido, troque paletas, céu e o que está em pé; escolha 3 marcos e uma entrada própria. Não repita a árvore, a lua ou a entrada de outro mapa.
 3. Prévia, checklist da régua (acima), correção. Escolha a forma do chão antes de tudo: ela não pode ser a do mapa vizinho. Depois jogo rodando em 1280×720, 844×390 e 390×844, começo, meio e fim.
 4. Inclua `lateral-arte-<mapa>.js` em `game.js`, o `LATERAL_<MAPA>` em `lateral-cenas.js` e a chave `cena` em `ZONAS`.
+
+## Cidade central (24/12/2026) · PROPOSTO, espera o dono ver
+- Praça e rua do mercado no clima de Ragnarok, com a ruptura presa no anel da fonte, tricerátops de carga, nave que virou loja e portão com o vale por dentro. Pedido dele: "parecendo uma cidade de ragnarok", "pode ter dinossauro, pode ter aliens pode ter de tudo".
+- O revisor reprovou e foi refeito: porta como retângulo de luz, varal com ponta no ar, sombra de casa em linha reta, pedra faltando na parede (vira retângulo preto: use `falta=0`), luz estourada em branco, silhueta de primeiro plano cortada na tela em pé.
