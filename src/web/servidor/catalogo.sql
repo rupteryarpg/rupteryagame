@@ -71,8 +71,8 @@ bastao-de-kharveth|weapon|29|43|2|k|3||1840||||||{"atk":38,"kind":"blunt","haste
 bastiao-glacial|offhand|35|26|1|k|3||1952||||||{"def":19,"mdef":6,"resist":{"ice":10,"fire":-5},"cura":20,"hp":76,"crit":2,"afixos":1}
 besta-da-muralha|weapon|29|15|2|k|3||1840||||||{"atk":50,"kind":"pierce","bonus":{"fire":8},"roubo":1,"crit":2,"afixos":1}
 bico-de-jade|weapon|15|14|2|k|1|c|320||||||{"atk":16,"bonus":{"nature":7},"kind":"pierce","fisico":3,"afixos":1}
-bolsa-carmesim|bag|29|20||k|3|c|600||||||{"capacity":31}
-bolsa-da-cripta|bag|38|20||k|4|c|1800||||||{"capacity":41}
+bolsa-carmesim|bag|29|20||k|3||600||||||{"capacity":31}
+bolsa-da-cripta|bag|38|20||k|4||1800||||||{"capacity":41}
 botas-acolito-das-cinzas|boots|53|48||k|3||2340||||||{"def":9,"mdef":18,"resist":{"poison":7,"ice":7},"capacity":1,"hp":235,"move":3,"afixos":1}
 botas-adepto-de-arka|boots|53|47||k|3||2340||||||{"def":9,"mdef":18,"resist":{"poison":7,"magic":7},"capacity":1,"hp":235,"move":3,"afixos":1}
 botas-anjo-hazael|boots|75|44||k|5||7200||||||{"def":15,"mdef":28,"resist":{"fire":7,"dark":10,"magic":9},"capacity":3,"hp":361,"move":4,"afixos":1}

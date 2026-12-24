@@ -258,7 +258,7 @@ caso('relatos: erro e bug só com login, com limite e sem repetir erro',async()=
 caso('loja cobra, confere vila, nível e espaço; equipamento acima do nível 20 não é vendido',async()=>{
  const u=await entrar('glad',{gold:100})
  let r=await u.jogo('comprar',{item:'espada-da-vigilia',preco:0});assert(r.ok);assert.equal(r.heroi.gold,80)
- for(const [item,erro] of [['coroa-inexistente','nao_vende'],['eco-demon-trofeu','nao_vende'],['espada-da-vigilia~3','nao_vende'],['sabre-de-sal','sem_ouro'],['alabarda-de-hera','nao_vende'],['pingente-da-fonte','nao_vende'],['mochila-de-loot','nao_vende']])assert.equal((await u.jogo('comprar',{item})).erro,erro,item)
+ for(const [item,erro] of [['coroa-inexistente','nao_vende'],['eco-demon-trofeu','nao_vende'],['espada-da-vigilia~3','nao_vende'],['sabre-de-sal','sem_ouro'],['alabarda-de-hera','nao_vende'],['pingente-da-fonte','nao_vende'],['mochila-de-loot','nao_vende'],['mochila-astral','sem_ouro'],['bolsa-carmesim','nao_vende'],['bolsa-da-cripta','nao_vende']])assert.equal((await u.jogo('comprar',{item})).erro,erro,item)
  r=await u.jogo('comprar_pocao',{quantas:5});assert.deepEqual([r.heroi.gold,r.heroi.pots],[58,10])
  r=await u.jogo('comprar_pocao',{quantas:-500});assert.deepEqual([r.heroi.gold,r.heroi.pots],[53,11])
  await ir(u,alvo('liz'));assert.equal((await u.jogo('comprar',{item:'espada-da-vigilia'})).erro,'longe_da_vila');assert.equal((await u.jogo('vender',{posicao:0,item:'espada-da-vigilia'})).erro,'longe_da_vila')
