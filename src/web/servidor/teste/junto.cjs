@@ -16,6 +16,9 @@ const eventos=()=>Promise.all([a,b].map(q=>q.evaluate(()=>__ev.splice(0))))
 caso('entram os dois, com 60 ms de rede',async()=>{
  await j.entrar(a,'mage','Leo');b=await j.aba(1);b.setDefaultTimeout(20000);await j.entrar(b,'glad','Lia')
  for(const [n,c] of ['mage','glad'].entries())await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text,'level'],'120') where user_id=$1`,[j.contas[n].id,c])
+ // No mapa normal só a party divide a mesma cópia (mapas-copias.sql): os dois entram nela na cidade e viajam.
+ const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const c of j.contas)await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,c.id])
+ for(const q of [a,b])await junto(q,()=>RPWorld.party())
  for(const q of [a,b]){await vigiar(q);await q.evaluate(()=>{p.level=120;Frontier.go(14)})}
  await espera(2500);j.rede.atraso=60
 })
@@ -43,7 +46,7 @@ caso('mapa aberto não segura os monstros: eles passam para a tela de quem está
 // Um monstro só, parado, para olhar as habilidades
 const parado=async()=>{
  alvo=await a.evaluate(()=>{const z=Frontier.huntAt(p),m=monsters.filter(m=>m.cfg.zone===z.id&&!m.passive).find(m=>{for(let i=-3;i<=7;i++)if(!walkable(m.home.gx+i,m.home.gy))return false;return true});return {i:m.index,x:m.home.gx,y:m.home.gy}})
- await sql(`update ${P}olimpo_spawns set wakes=case when i=$1 then null else now()+interval '2 hours' end,hp=null where hy/64=14`,[alvo.i]);await sql(`update ${P}olimpo_spawns set maxhp=maxhp*4000,x=null,y=null,owner_id=null,seen=null where i=$1`,[alvo.i])
+ await sql(`update ${P}olimpo_spawns set wakes=case when i%100000=$1 then null else now()+interval '2 hours' end,hp=null where hy/64=14`,[alvo.i]);await sql(`update ${P}olimpo_spawns set maxhp=maxhp*4000,x=null,y=null,owner_id=null,seen=null where i%100000=$1`,[alvo.i])
  for(const q of [a,b])await q.evaluate(i=>{const m=window.__m=RPWorld.monstro(i),up=update;update=function(dt){m.nextAtk=worldTime+9;m.bite=null;m.aggro=false;m.route=[];m.fila=[];if(!m.dead&&(m.gx!==m.home.gx||m.gy!==m.home.gy||m.step))place(m,m.home.gx,m.home.gy);m.hp=m.maxhp;up(dt)}},alvo.i)
  await j.por(a,alvo.x+3,alvo.y,0);await j.por(b,alvo.x+6,alvo.y,1);await junto(b,()=>!__m.dead&&!!RPWorld.pares().length);await espera(400)
 }
@@ -70,8 +73,6 @@ caso('habilidade do aliado cai no lugar mirado e o efeito que veste o corpo anda
 })
 caso('sala de chefe em party: a mesma habilidade nas duas telas, na mesma hora, e os dois levam dano',async()=>{
  await sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
- const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const c of j.contas)await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,c.id])
- for(const q of [a,b])await junto(q,()=>RPWorld.party())
  for(const q of [a,b]){await q.evaluate(()=>{Frontier.go(-1)});await espera(900);await q.evaluate(()=>Salas.open('w_dragon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
  await a.evaluate(()=>{const m=Salas.boss();place(p,m.gx-1,m.gy);path=[]});await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+1,m.gy);path=[]});await eventos()
  // O anel do dragão não pega quem está colado nele: espera até os dois terem apanhado.

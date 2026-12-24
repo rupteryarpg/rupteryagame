@@ -9,6 +9,7 @@
 create table if not exists rp_pixel_private.copia_diaria(
   dia date not null,tabela text not null,chave text not null,linha jsonb not null,feita timestamptz not null default clock_timestamp(),primary key(dia,tabela,chave));
 create index if not exists copia_diaria_conta on rp_pixel_private.copia_diaria((linha->>'user_id'),dia);
+alter table rp_pixel_private.copia_diaria enable row level security;
 revoke all on rp_pixel_private.copia_diaria from public,anon,authenticated;
 
 create or replace function rp_pixel_private.copiar_dia(de_novo boolean default false) returns jsonb language plpgsql security definer set search_path='' as $$
