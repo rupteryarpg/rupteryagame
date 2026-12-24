@@ -34,6 +34,11 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] `chapado` até 18 e `detalhe` de 12 a 32: nem papel, nem ruído.
 - [ ] Céu, longe, meio, chão e primeiro plano separados pela cor; moldura escura nas laterais.
 - [ ] Chão encontra o fundo com capim, pedra e sombra, sem linha.
+- [ ] Nada em pé acaba em linha reta: pedra, terra, neve ou capim cobre o pé de coluna, cristal, árvore, estátua e nave (`cristal_grande(pe=)`, `bloco`, `mato_no_pe`).
+- [ ] Montanha, torre e cidade ao longe têm três tons ou mais, com lado claro e lado escuro, e chegam até o chão. Triângulo de uma cor só parece papel.
+- [ ] Cada trecho tem marcos só dele: nenhum volta no trecho seguinte. No máximo quatro tufos de cristal por tela, e de formas diferentes.
+- [ ] O gerador dá o mesmo arquivo toda vez que roda (nada de percorrer `set`): senão o selo cai sem mudança de verdade.
+- [ ] Na folha às cegas, os mesmos bonecos de medida em todas as telas.
 - [ ] `leitura` de cada monstro do mapa sobre o chão onde ele nasce (`ferramentas/leitura.py` mede o mapa inteiro de uma vez): `corpo` 15 ou mais e `silhueta` 67 ou mais; `claro` abaixo de 12,4 só passa quando a cor separa (`corpo` 27 ou mais). Se não passar, muda o chão ou a cor do monstro ([variantes-cor.js](../src/web/variantes-cor.js)).
 
 ### Item e ícone
@@ -59,10 +64,27 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 `python3 -I ferramentas/parecido.py gente <pasta>` e `parecido.py mapa <pasta>` comparam a peça com 22 personagens e 44 trechos de mapa medidos pixel por pixel; os números ficam em [regua-parecido.json](regua-parecido.json) e a faixa vai do 5º ao 95º percentil, com 10% de folga.
 - [ ] `parecido.py prova` reprova os dois exemplos de `referencias/reprovados/`. Se não reprovar, a régua quebrou.
 - [ ] Cabeça até 39% da altura e até 36% de largura; pés afastados; tronco virado; olho de herói, nunca dois pontinhos.
-- [ ] Gente veste o corpo de um herói: `arte/gente/heroi.py` lê o quadro do Cavaleiro, do Viking, do Monge, da Clériga ou o boneco do Arqueiro, e `arte/gente/vestidos.py` e `vestidos2.py` trocam cabeça, roupa e objeto. Criatura (alien, sapo, cogumelo) sai das peças de `arte/gente/vulto.py` e entra em `arte/gente/povo.py`.
-- [ ] `python3 ferramentas/corpo.py` sem `FORA` e sem `SEM A MARCA`: pernas na distância das dos heróis ([regua-corpo.json](regua-corpo.json)) e o que é de cada um em todos os quadros ([marcas-dos-moradores.json](marcas-dos-moradores.json)). Olho no molde do dos heróis, sem `OLHO FORA DO MOLDE`. `corpo.py prova` reprova o pirata e o olho do taverneiro que o dono recusou.
-- [ ] `parecido.py tiras <pasta>` dá zero: nenhuma peça solta no meio do laço e nenhum pé que some.
+- [ ] Gente veste o corpo de um herói: `arte/gente/heroi.py` lê o quadro do Cavaleiro, do Viking, do Monge, da Clériga ou o boneco do Arqueiro, e `arte/gente/vestidos.py` e `vestidos2.py` trocam cabeça, roupa e objeto. Criatura (alien, sapo, cogumelo) sai das peças de `arte/gente/vulto.py` e entra em `arte/gente/povo.py`. As marcas da cabeça vão em `arte/gente/marcas.json`.
+- [ ] `python3 ferramentas/corpo.py` sem `FORA` e sem `SEM A MARCA`: pernas na distância das dos heróis ([regua-corpo.json](regua-corpo.json)) e o que é de cada um em todos os quadros ([marcas-dos-moradores.json](marcas-dos-moradores.json)). Olho no molde do dos heróis, sem `OLHO FORA DO MOLDE`. Rosto na proporção deles, sem `ROSTO FORA`: até 4 linhas de testa, nada de pele além do olho da frente, contorno fechado. `corpo.py prova` reprova o pirata, o olho e a cabeça do taverneiro que o dono recusou.
+- [ ] `parecido.py tiras <pasta>` dá zero: nenhuma peça solta no meio do laço, nenhum pé que some e nenhum enfeite de cor viva que pisca (o pior do que está no ar tem 4 por laço).
+- [ ] O que ele leva na mão e nas costas se reconhece no tamanho do jogo e também pintado de preto. Rolo de papel tem lado reto e topo chato, 1 px escuro entre ele e a mão, e nunca a cor da pele ou da manga: senão vira braço, dedo ou pata (foi o erro da Cartógrafa e do Aprendiz em 24/12/2026).
+- [ ] Vidro, joia e lente não têm a cor da íris perto do rosto: o personagem fica com quatro olhos.
+- [ ] Não lembra personagem famoso de outra obra. Cabelo, faixa, olho e roupa se olham juntos.
 - [ ] O agente [revisor-do-padrao](../.claude/agents/revisor-do-padrao.md) olhou e respondeu `parecido`. Número dentro da faixa não basta.
+
+### O que já foi aprovado (24/12/2026)
+`python3 ferramentas/aprovado.py` mede a peça contra o que está no ar: chefe, monstro, laço, janela, texto, luta e cenário. Os números ficam em [regua-aprovado.json](regua-aprovado.json) e só mudam (`mede`) depois que o dono aprova e a peça vai ao ar. Gente e mapa passam também pela `parecido.py`, acima.
+- [ ] Peça que boia em volta do bicho volta ao mesmo lugar no fim do laço: a `emenda` não vê uma ilha que pula 70 px. Um contorno só, de 1 px, também nela.
+- [ ] A área do golpe acende 0,9 s ou mais antes de ferir, e o sentido de um giro se vê antes do primeiro golpe. O auge da pose cai no quadro do dano.
+- [ ] O golpe mirado em quem está na mesma coluna do chefe sai igual em todas as telas: o lado vem da vez (`par`), nunca de para onde ele olha em cada tela.
+- [ ] Nada cobre a barra nem a frase do chefe, em nenhuma das três telas.
+- [ ] O estouro cai em cima de uma casa que bateu, nunca no céu nem fora do chão.
+- [ ] Num chefe que é um olho, só a pálpebra se mexe (fecha, abre e pode abrir mais no golpe). A íris e a pupila têm sempre o mesmo tamanho.
+- [ ] Prova do "justo": todas as classes vencem sozinhas no nível da quest, com peça comum e a quantidade de poções que a fala de entrada manda levar (`ferramentas/luta-quest.cjs`).
+- [ ] Chefe em planos limpos de cor: `mancha` de 4 a 8,1 e sem pontilhado no corpo. Lado a lado com o Minotauro e o Grifo em 4x.
+- [ ] Bicho com cor trocada (variante) continua deixando ver olho, boca e pata, e aparece no chão onde nasce (`regua.py leitura`).
+- [ ] Cenário: a beira do horizonte tem pedra ou capim de ponta a ponta, também nos dois fins do trecho. Em nenhum lugar o chão encosta no céu por 40 px seguidos.
+- [ ] Cenário: nenhuma peça acaba reta no alto. Se mais de 12 px encostam na primeira linha do próprio desenho, faltou folga em cima. Confira também na tira alta (`prova-cena.cjs <cenas> -130 tirape`): árvore e coluna cortadas só aparecem no celular em pé.
 
 ### Efeito (magia, golpe, projétil, chefe)
 Quem faz é o agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md). A base de todos é a pixelfx, em `src/web/arte/pixelfx/`.
@@ -90,5 +112,9 @@ Quem faz é o agente [criador-de-vfx](../.claude/agents/criador-de-vfx.md). A ba
 - [ ] Ação principal em ouro, perigo e fechar em rubro, desligado apagado; a escolhida fica acesa.
 - [ ] Vida, mana e XP legíveis sem ler o número: cor, altura do líquido e pulso abaixo de 30%.
 - [ ] Fotografar em 1280 × 720, 1366 × 641, 1920 × 969, 390 × 844 e 844 × 390: mesmo tamanho de letra, mesma borda, nada cortado, nada por cima do herói, da ficha ou do resumo da hunt.
-- [ ] HUD no celular: `node ferramentas/hud-celular.cjs` sem nenhum botão coberto, em pé e deitado.
+- [ ] HUD no celular: `node ferramentas/hud-celular.cjs` sem nenhum botão coberto e nada em cima do herói (nome, vida e corpo), em pé e deitado, até 667 × 375.
+- [ ] Ícone no relevo de `arte/ui/relevo.py`: contorno preto fechado, de 4 a 6 tons, em 2 px por pixel (1 px em tela baixa). O que já existe na barra é reaproveitado, não redesenhado.
+- [ ] O botão da ação principal fica preso no pé da janela e aparece sem rolar em 844 × 390 e 667 × 375 (`aprovado-tela.cjs` acusa o escondido). O que rola tem seta.
+- [ ] O toque que abre a janela não escolhe nada dentro dela. Fechar devolve o jogo como estava, com o Auto ligado se já estava.
+- [ ] Retrato em moldura: 1 px do desenho = 2 px da tela (`LateralGente.retrato`).
 - [ ] Dano, vida, mana e cura em número inteiro, na tela e por dentro; chance e porcentagem com uma casa no máximo (3,5%): `node ferramentas/sem-decimais.cjs` joga com cada classe e confere.

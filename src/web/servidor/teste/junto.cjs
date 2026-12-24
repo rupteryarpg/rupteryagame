@@ -16,6 +16,9 @@ const eventos=()=>Promise.all([a,b].map(q=>q.evaluate(()=>__ev.splice(0))))
 caso('entram os dois, com 60 ms de rede',async()=>{
  await j.entrar(a,'mage','Leo');b=await j.aba(1);b.setDefaultTimeout(20000);await j.entrar(b,'glad','Lia')
  for(const [n,c] of ['mage','glad'].entries())await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text,'level'],'120') where user_id=$1`,[j.contas[n].id,c])
+ // No mapa normal só a party divide a mesma cópia (mapas-copias.sql): os dois entram nela na cidade e viajam.
+ const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const c of j.contas)await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,c.id])
+ for(const q of [a,b])await junto(q,()=>RPWorld.party())
  for(const q of [a,b]){await vigiar(q);await q.evaluate(()=>{p.level=120;Frontier.go(14)})}
  await espera(2500);j.rede.atraso=60
 })
@@ -43,7 +46,7 @@ caso('mapa aberto não segura os monstros: eles passam para a tela de quem está
 // Um monstro só, parado, para olhar as habilidades
 const parado=async()=>{
  alvo=await a.evaluate(()=>{const z=Frontier.huntAt(p),m=monsters.filter(m=>m.cfg.zone===z.id&&!m.passive).find(m=>{for(let i=-3;i<=7;i++)if(!walkable(m.home.gx+i,m.home.gy))return false;return true});return {i:m.index,x:m.home.gx,y:m.home.gy}})
- await sql(`update ${P}olimpo_spawns set wakes=case when i=$1 then null else now()+interval '2 hours' end,hp=null where hy/64=14`,[alvo.i]);await sql(`update ${P}olimpo_spawns set maxhp=maxhp*4000,x=null,y=null,owner_id=null,seen=null where i=$1`,[alvo.i])
+ await sql(`update ${P}olimpo_spawns set wakes=case when i%100000=$1 then null else now()+interval '2 hours' end,hp=null where hy/64=14`,[alvo.i]);await sql(`update ${P}olimpo_spawns set maxhp=maxhp*4000,x=null,y=null,owner_id=null,seen=null where i%100000=$1`,[alvo.i])
  for(const q of [a,b])await q.evaluate(i=>{const m=window.__m=RPWorld.monstro(i),up=update;update=function(dt){m.nextAtk=worldTime+9;m.bite=null;m.aggro=false;m.route=[];m.fila=[];if(!m.dead&&(m.gx!==m.home.gx||m.gy!==m.home.gy||m.step))place(m,m.home.gx,m.home.gy);m.hp=m.maxhp;up(dt)}},alvo.i)
  await j.por(a,alvo.x+3,alvo.y,0);await j.por(b,alvo.x+6,alvo.y,1);await junto(b,()=>!__m.dead&&!!RPWorld.pares().length);await espera(400)
 }
@@ -70,16 +73,29 @@ caso('habilidade do aliado cai no lugar mirado e o efeito que veste o corpo anda
 })
 caso('sala de chefe em party: a mesma habilidade nas duas telas, na mesma hora, e os dois levam dano',async()=>{
  await sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
- const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const c of j.contas)await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,c.id])
- for(const q of [a,b])await junto(q,()=>RPWorld.party())
  for(const q of [a,b]){await q.evaluate(()=>{Frontier.go(-1)});await espera(900);await q.evaluate(()=>Salas.open('w_dragon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
  await a.evaluate(()=>{const m=Salas.boss();place(p,m.gx-1,m.gy);path=[]});await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+1,m.gy);path=[]});await eventos()
  // O anel do dragão não pega quem está colado nele: espera até os dois terem apanhado.
- await espera(12000);for(const q of [a,b])await junto(q,()=>__ev.some(e=>e.k==='dano'),null,25000).catch(()=>{})
+ // As habilidades vêm a cada 7 s (FORCA, em salas.js).
+ await espera(24000);for(const q of [a,b])await junto(q,()=>__ev.some(e=>e.k==='dano'),null,30000).catch(()=>{})
  const [x,y]=await eventos(),dono=x.some(e=>e.k!=='dano'&&!e.copia)?[x,y]:[y,x],w=pares(...dono,'wind'),g2=pares(...dono,'bite'),n=w.n+g2.n,fim=[...w.fim,...g2.fim].sort((p,q)=>p-q)
  assert(w.n>=3,'só '+w.n+' habilidades na outra tela');assert(w.so+g2.so<=1,(w.so+g2.so)+' golpes não apareceram');assert(fim[fim.length>>1]<260,'diferença de '+Math.round(fim[fim.length>>1])+' ms')
- for(const [q,e] of [['A',x],['B',y]])assert(e.some(v=>v.k==='dano'),q+' não levou dano do chefe')
+ for(const [q,e] of [['A',x],['B',y]])assert(e.some(v=>v.k==='dano'),q+' não levou dano do chefe '+JSON.stringify(e.map(v=>[v.k,v.nome||0,v.copia?1:0])).slice(0,700)+JSON.stringify(await Promise.all([a,b].map(q=>q.evaluate(()=>{const m=Salas.boss();return [p.dead,p.gx-m.gx,p.gy-m.gy,RPWorld.mirror(m),m.foe?.par?.nick||null,RPLuta.vizinhos().length]})))))
  console.log('  '+w.n+' habilidades e '+g2.n+' golpes nas duas telas · terminam com '+Math.round(fim[fim.length>>1])+' ms de diferença')
+})
+// O chefe batia só em quem abriu a sala, ou em quem estava colado nele (23/12/2026). Agora ele divide os alvos, e a resposta lenta não tira o golpe de ninguém.
+caso('quem entra depois no chefe e fica longe dele também é atacado, e apanha mesmo com a resposta lenta',async()=>{
+ for(const q of [a,b]){await q.evaluate(()=>Salas.exit());await junto(q,()=>!Salas.active()&&!Frontier.huntAt(p)?.room)}
+ const entra=async q=>{await espera(900);await q.evaluate(()=>Salas.open('w_gryphon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
+ await entra(a);await a.evaluate(()=>{const m=Salas.boss();place(p,m.gx-1,m.gy);path=[]});await espera(5000);await entra(b)
+ await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+6,m.gy);path=[]});await espera(2500)
+ // De quem é a vez, na tela que controla o chefe.
+ for(const q of [a,b])await q.evaluate(()=>{window.__mira={};const c=RPWorld.canal;RPWorld.canal=(n,tipo,...d)=>{if(tipo==='m')__mira[d[11]]=(__mira[d[11]]||0)+1;return c(n,tipo,...d)}})
+ await eventos();await espera(14000);j.rede.atraso=1100;await espera(14000);const copia=await b.evaluate(()=>RPWorld.mirror(Salas.boss()));j.rede.atraso=60;await espera(2600)
+ const [x,y]=await eventos(),mira=await a.evaluate(()=>__mira),[eu,ele]=await Promise.all([a,b].map(q=>q.evaluate(()=>RPWorld.eu()))),levou=[x,y].map(e=>e.filter(v=>v.k==='dano').length)
+ assert(copia,'com a resposta lenta a tela de quem entrou depois passou a mover o chefe sozinha')
+ assert(mira[eu]>=4&&mira[ele]>=4,'o chefe não dividiu os alvos '+JSON.stringify(mira));assert(levou[0]>=4&&levou[1]>=4,'dano desigual '+levou)
+ console.log('  o chefe mirou '+mira[eu]+' vezes em quem abriu a sala e '+mira[ele]+' em quem entrou depois · levaram '+levou.join(' e ')+' golpes')
 })
 caso('sem erro no jogo de nenhum dos dois',async()=>{assert.deepEqual(j.erros,[])})
 ;(async()=>{

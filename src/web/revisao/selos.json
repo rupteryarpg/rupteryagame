@@ -1,0 +1,85 @@
+{
+ "nota": "Selos do agente revisor. Só ferramentas/selo.cjs escreve aqui. Se a peça muda, o selo cai e a quest fecha até nova revisão.",
+ "selos": {
+  "bichos-da-ruptura": {
+   "impressao": "9e97f24405d32dbe01110f1d",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 13,
+   "motivos": {
+    "pixel": "passou com motivo: São o desenho e a escala da Ratazana Gigante e do Olho Voador que já estão no jogo; a cor nova não muda o tamanho. O Olho Voador sempre teve o pixel mais fino que o do herói.",
+    "regua": "passou com motivo: O Olho Voador original, que está no ar, mede pé 5 na mesma régua; conferi agora. Ele voa: o que sobe e desce é a ponta do tentáculo, não um pé no chão."
+   }
+  },
+  "chefe-olho": {
+   "impressao": "28727626554c7ceffd94ef04",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 16,
+   "motivos": {
+    "animacao": "passou com motivo: Na segunda onda do Chão partido o olho arregala 0,12 s depois do dano. Vale porque os cristais dessa onda sobem nesse mesmo instante e as duas coisas se veem juntas (revisao2/prova/t3/placas2-folha.png). Os chefes do jogo têm diferença do mesmo tamanho na mesma conta: 0,16 s no Minotauro e 0,13 s no Dragão."
+   }
+  },
+  "janela-quests": {
+   "impressao": "d9e743afaf44f773fbc67c06",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 12,
+   "motivos": {}
+  },
+  "mapa-ruptura-de-morvane": {
+   "impressao": "6a0678da253a6136822a3131",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 17,
+   "motivos": {
+    "inteira": "passou com motivo: Duas peças têm o topo reto por mais de 12 px, número da REGUA, e só na tela em pé: a ponta da aleta da nave (20 px), com o contorno fechado também em cima, e o capitel do pilar da cripta (34 px), reto como o da coluna ao lado, no molde do Altheon; falta nele só o fio escuro de cima. A fumaça do vulcão tem gomos de base chata, iguais aos do Vorgath 2, que está no ar (/home/claude/work/revisao2/prova-rgm/t3/ar-vorgath2-alto.png). As ilhas flutuam de propósito.",
+    "leitura": "passou com motivo: O gelo claro é parecido com o aço do Cavaleiro. O Altheon 2, que está no ar, dá de 22 a 42 por cento na mesma medida. Em /home/claude/work/revisao2/prova-rgm/folha-me.png ele se lê bem no gelo pela capa, pelo penacho e pelo escudo."
+   }
+  },
+  "npc-aprendiz": {
+   "impressao": "14b462f1545abe1a2052c94d",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: É a própria fala dele: rosto, folha e tubo ficam à vista, o retrato da caixa mostra o corpo todo e, ao fechar, ele aparece inteiro.",
+    "laco": "passou com motivo: Só mexe e tranco de aprovado.py --laco ficam fora: parado 1,1 e 54, preso 1,4 e 30. Vale porque ele usa o fôlego da Clériga, em que o corpo só se move em 4 de cada 14 quadros, e a conta olha o quadro do meio, que é de repouso. A própria Clériga está na beira da faixa (5,4 e 10,9). Parado, quando o corpo se move, muda o mesmo tanto que nela: 63 a 64 por cento, contra 59 a 65; preso são 46 a 48, porque as pernas e o tubo ficam no chão (/home/claude/work/revisao3/prova-rev2/f25.py). Emenda, parados e pé, da mesma régua, estão dentro.",
+    "sinal": "passou com motivo: O nome fica no painel do alto ('Liberte o Aprendiz') e na caixa de fala. O '!' só acende quando os guardas caem, de propósito: antes disso ainda não dá para soltar (quests.js, desenha).",
+    "lugar": "passou com motivo: Fica no fim do trecho de propósito: é preciso vencer os guardas para chegar até a gaiola. Nenhum outro morador fica na ruptura."
+   }
+  },
+  "npc-cartografa": {
+   "impressao": "d453d3bb04174240f243f419",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 17,
+   "motivos": {
+    "inteira": "passou com motivo: O cristal flutua de propósito: é a lasca de ruptura que ela estuda (quests.py, lasca). Sobe e desce sem pular, como o cubo do alien.",
+    "telas": "passou com motivo: Ao voltar da caçada, em 667x375 e 844x390, os botões de viagem tapam parte dela por estar na beira da tela, longe do herói; ela se descobre andando até lá. É o que já acontece com o Ferreiro, que está no ar.",
+    "laco": "passou com motivo: Só o tranco de aprovado.py --laco fica fora: 15,1 parada e 15,7 trabalhando (até 10,91). Vale porque ela usa o fôlego da Clériga, em que o corpo só se move em 4 de cada 14 quadros, e a conta compara com o quadro do meio, que é de repouso. A própria Clériga está na beira da faixa, com 10,9. Mexe, emenda, parados e pé passam."
+   }
+  },
+  "quest-q001": {
+   "impressao": "e82bbc1e5886ba1ad0e2c117",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 11,
+   "motivos": {}
+  },
+  "quest-q005": {
+   "impressao": "5ef821f9674ad3e012161cb4",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 11,
+   "motivos": {}
+  },
+  "servidor-quests": {
+   "impressao": "02a7fbb1c72457190295ffe4",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 5,
+   "motivos": {}
+  }
+ }
+}

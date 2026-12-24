@@ -130,7 +130,7 @@
 
   // ------------------------------------------------------------------ estilo de caça (kite, box, um por vez)
   const ESTILOS={
-   longe:{kite:['Kite','Corre com os monstros atrás e bate andando'],parado:['Parado','Bate de longe sem sair do lugar']},
+   longe:{kite:['Kite','Mantém distância: anda, para, bate e volta a andar'],parado:['Parado','Bate de longe sem sair do lugar']},
    perto:{box:['Fechar box','Junta os monstros e luta cercado'],um:['Um por vez','Puxa o mais isolado e evita os outros']}
   };
   const MAX_JUNTAR=8,guarda='rp-estilo-caca-v1';
@@ -198,7 +198,7 @@ function regiao(){
   }
   function farmOn() {
     if (!ready || !p || p.dead) return;
-    if(!huntArea()){notify('Saia pelo portão ou visite a Casa de Caça.');return}
+    if(!huntArea()){notify('Entre numa hunt pela Casa de Caça para ligar o Auto farm.');return}
     F.on = true;F.fase='';F.ultimoPasso=null;F.fimLugar=worldTime+3;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
     F.bloqueados.clear();
     F.manualAte = 0;
@@ -325,16 +325,18 @@ function regiao(){
   const passo=(gx,gy,dx,dy)=>canStep(p,gx,gy,dx,dy)&&!portalAt(gx+dx,gy+dy);
   function andar(d){
     auto=false;path=[];walkGoal=null;
-    if(d&&!p.step&&!p.samDash&&worldTime>=(p.samLock||0)&&startStep(p,d[0],d[1],p.c.speed))F.ultimoPasso=d;
+    if(d&&podeAndar()&&startStep(p,d[0],d[1],p.c.speed))F.ultimoPasso=d;
   }
-  // Bate em quem estiver ao alcance, mesmo andando, como no Tibia.
+  // Bate em quem estiver ao alcance. O herói para para bater (game.js): no meio de um passo, só escolhe o alvo.
   function bater(lista){
     const alcance=rangeSQM(p.c),ao=lista.filter(m=>tileDistance(p,m)<=alcance&&Frontier.sight(p,m));
     // Quem já é o alvo continua sendo; depois dele, o alvo que estava sendo perseguido (F.fixo).
     const modo=estilo().alvo,m=ao.includes(target)?target:ao.includes(F.fixo)?F.fixo:ao.sort(modo==='perto'?(a,b)=>a.hp-b.hp||tileDistance(p,a)-tileDistance(p,b):ordem(modo))[0];
     if(!m)return null;
-    target=m;auto=false;attack();usarHabilidades(m);return m
+    target=m;auto=false;if(!p.step){attack();usarHabilidades(m)}return m
   }
+  // Golpe pronto: para e bate. Só vale se o golpe (ou uma habilidade) saiu mesmo; senão o herói segue andando.
+  function atira(lista){if(!lista.length||worldTime<p.nextAtk)return false;bater(lista);return worldTime<(p.firme||0)}
   function cacar(e){
     // Ferido: abaixo de 30% da vida ou fugindo. O Auto farm termina quem está assim antes de puxar outros.
     const ferido=m=>m&&!m.dead&&m.hp<m.maxhp*Math.max(.3,Tatica.FOGE[m.id]||0);
@@ -345,13 +347,17 @@ function regiao(){
     if(F.fase!=='puxar'&&n<=Math.floor(quantos/4)&&(saude>.6||!n)&&!atras.some(ferido)){F.fase='puxar';F.fimPuxar=worldTime+12}
     // Herói corpo a corpo contra atirador: não adianta puxar mais, o atirador não vem. Luta com o que já acordou.
     if(F.fase==='puxar'&&n&&(n>=quantos||saude<.5||atras.some(ferido)||worldTime>F.fimPuxar||rangeSQM(p.c)<=1&&atras.some(m=>m.cfg.range>1)||atras.some(m=>tileDistance(m,m.home)>=Tatica.CASA-1)))F.fase='lutar';
+    // Kite: a folga que o herói quer ter de quem vem encostar. Quem é bem mais lento pode chegar perto: sobra tempo para bater.
+    const colados=atras.filter(m=>m.cfg.range<=1),alcance=rangeSQM(p.c),rapido=Math.max(0,...colados.map(vel));
+    const folga=alcance>3?3:rapido<.88?1:2,perto=Math.min(9,...colados.map(m=>tileDistance(p,m)));
+    if(p.step)return;
     if(F.fase==='puxar'){
-      if(p.step){if(kite)bater(atras);return}
-      const perto=dormindo.filter(m=>atras.every(a=>tileDistance(m,a.home)<Tatica.CASA));
+      if(kite&&perto>folga&&atira(atras))return;
+      const soltos=dormindo.filter(m=>atras.every(a=>tileDistance(m,a.home)<Tatica.CASA));
       const nota=m=>tileDistance(p,m)+(e.tipo==='um'?3*dormindo.filter(o=>o!==m&&tileDistance(o,m)<=4).length:0);
-      perto.sort((a,b)=>nota(a)-nota(b));
+      soltos.sort((a,b)=>nota(a)-nota(b));
       let rota=null,m=null;
-      for(m of perto.slice(0,5)){
+      for(m of soltos.slice(0,5)){
         // Monstro controlado por outro jogador não vem sozinho: entra na briga batendo nele.
         const longe=tileDistance(p,m);if(longe<=rangeSQM(p.c)&&Frontier.sight(p,m)){rota=[];break}
         rota=pathfind(p,m,rangeSQM(p.c));if(rota.length)break;rota=null
@@ -359,7 +365,7 @@ function regiao(){
       if(rota){
         F.status=n?'Puxando · '+n+'/'+quantos:'Indo até '+m.cfg.name;F.voltando=false;
         if(rota.length)andar([Math.sign(rota[0].gx-p.gx),Math.sign(rota[0].gy-p.gy)]);else bater([m]);
-        if(kite)bater(atras);return
+        return
       }
       if(!n){
         target=null;auto=false;
@@ -370,20 +376,19 @@ function regiao(){
       F.fase='lutar'
     }
     F.anchor={gx:p.gx,gy:p.gy};
-    const colados=atras.filter(m=>m.cfg.range<=1);
-    // 2. Kite: anda quando alguém chega perto; com espaço, fica e bate.
+    // 2. Kite: com o golpe pronto, para e bate; enquanto ele recarrega, anda se alguém está perto demais. Da área marcada sai antes de tudo.
     if(kite){
-      const alcance=rangeSQM(p.c),rapido=Math.max(0,...colados.map(vel));
-      // Quem é bem mais lento pode chegar encostado: o passo sai antes da mordida e sobra tempo para bater.
-      const folga=alcance>3?3:rapido<.88?1:2,perto=Math.min(9,...colados.map(m=>tileDistance(p,m)));
       const marcado=atras.some(m=>m.bite?.big&&tileDistance(m.bite.at,p)<=1||m.wind?.cells.some(c=>same(c,p)));
       F.status='Kite · '+n+' atrás';
-      if(!p.step&&(perto<=folga||marcado)){
+      // Machucado, com alguém colado e mais lento que ele: primeiro abre distância. Contra quem corre igual não adianta fugir.
+      const aperto=perto<=1&&saude<.5&&rapido<.95;
+      if(!marcado&&!aperto&&atira(atras))return;
+      if(perto<=folga||marcado){
         const fuga=Tatica.fugir({p,passo,atras:(colados.length?colados:atras).map(visao),dormindo,ultimo:F.ultimoPasso});
         if((!fuga||fuga.folga<.6)&&perto<=1&&pronta('e')&&worldTime>=F.proxSkill){target=colados.find(m=>tileDistance(p,m)<=1)||target;F.proxSkill=worldTime+.5;skill('e')}
         else if(fuga)andar(fuga.dir)
       }
-      if(bater(atras)||p.step||perto<=folga)return;
+      if(p.step||perto<=folga||atras.some(m=>tileDistance(p,m)<=alcance&&Frontier.sight(p,m)))return;
       // Ninguém ao alcance e ninguém perto: atiradores param longe, então chega neles.
       const alvo=atras.sort((a,b)=>tileDistance(p,a)-tileDistance(p,b))[0],rota=pathfind(p,alvo,alcance,true);
       if(rota.length)andar([Math.sign(rota[0].gx-p.gx),Math.sign(rota[0].gy-p.gy)]);return
@@ -901,7 +906,7 @@ function regiao(){
     // Recompensa confirmada pelo servidor, inclusive a série de abates.
     shared(m,r){
       S.abates++;S.raw+=r.raw;S.xp+=r.xp;S.gold+=r.ouro+(r.troca||0);S.niveis+=r.niveis;
-      for(const id of r.itens||[])S.espolio+=Armory.book.get(id)?.sellGold||0;
+      for(const id of [...(r.itens||[]),...(r.depot||[])])S.espolio+=Armory.book.get(id)?.sellGold||0;
       S.porMonstro[m.cfg.name]=(S.porMonstro[m.cfg.name]||0)+1;
       S.chain=r.serie;S.best=Math.max(S.best,r.serie);S.until=worldTime+8;S.chainRegion=regionOf(p)
     },

@@ -48,7 +48,15 @@ const GOLPES={
  fenda:{dica:'Fora da cruz, depois dentro dela!',pose:'attack',fases:g=>{const cruz=(x,y)=>y===0||Math.abs(x)<=1;return [{t:1.1,fator:1.25,casas:g.casas(9,6,cruz)},{t:1.95,de:.95,fator:1.25,dentro:true,casas:g.casas(6,6,(x,y)=>!cruz(x,y)&&longe(x,y)<=5.6)}]}},
  buraco:{dica:'Está puxando! Corra para longe!',pose:'attack2',fases:g=>[...[.5,.95,1.4,1.85].map(t=>({t,mudo:true,fator:0,arrasta:1,centro:g.at,casas:g.casas(8,6,(x,y)=>longe(x,y)<=8.3&&(x||y),g.at)})),{t:2.35,fator:1.65,centro:g.at,casas:bola(g,g.at,2.8)}],setas:g=>({t:1.95,para:-1,raio:8,centro:g.at})},
  coroa:{dica:'Encoste nele, depois saia!',pose:'attack',fases:g=>[{t:1.15,fator:1.3,casas:g.casas(6,6,(x,y)=>longe(x,y)>2.3&&longe(x,y)<=5.4)},{t:2,de:1,fator:1.3,dentro:true,casas:g.casas(3,3,(x,y)=>longe(x,y)<=2.3)}]},
- apocalipse:{furia:true,dica:'Vá para a faixa apagada!',pose:'attack2',fases:g=>[0,1].map(i=>({t:i?2.5:1.5,de:i?1.35:0,fator:1.45,faixa:i,casas:g.casas(15,7,x=>(Math.floor((x+g.o.gx+99)/3)+(g.par?1:0))%2===i)}))}
+ apocalipse:{furia:true,dica:'Vá para a faixa apagada!',pose:'attack2',fases:g=>[0,1].map(i=>({t:i?2.5:1.5,de:i?1.35:0,fator:1.45,faixa:i,casas:g.casas(15,7,x=>(Math.floor((x+g.o.gx+99)/3)+(g.par?1:0))%2===i)}))},
+ // [selo chefe-olho]
+ // ── Olho da Ruptura (quest do nível 5): encara, gira os pedaços de mundo em volta dele e quebra o chão em placas.
+ encarar:{dica:'Passe para trás dele!',pose:'attack',fases:g=>[{t:1.75,fator:1.3,casas:g.casas(9,6,(x,y)=>x*g.s>=0&&longe(x,y)<=8.6)}],avisos:g=>[{t:1.75,tom:'leaf',casas:g.casas(4,4,(x,y)=>x*g.s<=-1&&longe(x,y)<=4.2)}]},
+ // Um ponteiro de oito casas de relógio. Quem ficou para trás dele está a salvo: cada herói só é pego uma vez por volta.
+ // Cada casa acende 0,95 s antes de ferir: três ficam acesas na frente do ponteiro e mostram para que lado ele gira.
+ ponteiro:{dica:'Entre onde o ponteiro já passou!',pose:'attack2',fases:g=>{const k=g.par?1:-1,ini=g.s>0?0:4;return Array.from({length:8},(_,i)=>({t:1.2+i*.34,de:i?.25+i*.34:0,onda:'volta',fator:1.15,setor:(ini+i*k+16)%8,casas:g.casas(5,5,(x,y)=>(x||y)&&longe(x,y)<=5.3&&(Math.round(Math.atan2(y,x)/(Math.PI/4))+8)%8===(ini+i*k+16)%8)}))}},
+ placas:{dica:'Vá para a placa que já quebrou!',pose:'attack2',fases:g=>[0,1].map(i=>({t:i?2.45:1.35,de:i?1.3:0,fator:1.15,casas:g.casas(7,6,(x,y)=>longe(x,y)<=6.6&&(Math.floor((x+g.o.gx+98)/2)+Math.floor((y+g.o.gy+98)/2)+(g.par?1:0))%2===i)}))}
+ // [/selo chefe-olho]
 };
 // As duas linhas sem fogo do Voo de fogo: nunca a do chefe duas vezes seguidas, sempre perto da primeira.
 function brechas(g){
@@ -74,7 +82,8 @@ function repeteMagia(m,i,o,at,dur,corta,par,outros){
 }
 // Tudo o que o golpe vai fazer. par: a vez (0 ou 1), que troca o lado e a brecha.
 function monta(m,skill,o,t,outros=[]){
- const G=GOLPES[skill.type],g={m,o:center(o.gx,o.gy),at:center(t.gx,t.gy),s:Math.sign(t.gx-o.gx)||(m.flip?-1:1),par:(m.seq||0)%2,alvos:[t,...outros].map(q=>center(q.gx,q.gy)),
+ const G=GOLPES[skill.type],g={m,o:center(o.gx,o.gy),at:center(t.gx,t.gy),s:Math.sign(t.gx-o.gx)||((m.seq||0)%2?1:-1),par:(m.seq||0)%2, // alvo na mesma coluna: o lado sai da vez, igual em todas as telas
+ alvos:[t,...outros].map(q=>center(q.gx,q.gy)),
   casas(rx,ry,teste,c=g.o){const l=[];for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const gx=c.gx+x,gy=c.gy+y;if(walkable(gx,gy)&&zones[gy]?.[gx]===m.cfg.zone&&teste(x,y)){const q=center(gx,gy);if(sight(c,q))l.push(q)}}return l}};
  const fases=G.fases(g);return {G,g,fases,dur:Math.max(...fases.map(f=>f.t)),avisos:G.avisos?.(g)||[],viaja:[].concat(G.viaja?.(g)||[]),setas:G.setas?.(g)}
 }
@@ -88,8 +97,9 @@ function prepara(m,skill,o,t,total,corta,outros){
  if(h.viaja.length)m.viajaAte=end+.6;
  RPArte.mob.aviso(m,m.wind);window.RPSom?.combat?.golpeChefe?.(m,m.wind);
  m.nextAtk=end+(m.cfg.boss?.91:1.22);
- // Um golpe logo depois do outro, e mais depressa quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele).
- m.nextSkill=end+(m.hp<m.maxhp*.5?1.25:1.9);
+ // O próximo vem depois de um tempo, menor quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele). Na sala o tempo e a
+ // força (magiaX) vêm de FORCA (salas.js); o Eco, na caçada, segue com o ritmo dele.
+ const furia=+(m.hp<m.maxhp*.5);m.nextSkill=end+(m.cfg.espera?m.cfg.espera[furia]:furia?1.25:1.9);
  m.seq=(m.seq||0)+1;return true
 }
 const posa=(m,pose,dur)=>action(m,RAW[m.id].anims[pose]?pose:'attack',dur);
@@ -112,7 +122,7 @@ function bate(m,h,f,i){
  if(!pega(m,f.casas)||f.onda&&h.levou?.has(f.onda))return;
  if(f.onda)(h.levou||=new Set).add(f.onda);
  RPLuta.fere(h,()=>{
-  if(f.fator)damagePlayer(m.cfg.dmg*f.fator,m);
+  if(f.fator)damagePlayer(m.cfg.dmg*f.fator*(m.cfg.magiaX||1),m);
   const c=f.centro||h.o,longe=m.cfg.echo?3:12;
   if(f.empurra)leva(p.gx+(Math.sign(p.gx-c.gx)||h.s)*Math.min(f.empurra,longe),p.gy,.09*Math.min(f.empurra,longe));
   else if(f.puxa!=null)leva(m.gx+(Math.sign(p.gx-m.gx)||h.s)*f.puxa,m.gy+clamp(p.gy-m.gy,-1,1),.3,longe);

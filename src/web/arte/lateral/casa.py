@@ -359,7 +359,7 @@ def casa(n=2):
     g=c.grupo()
     if N>1:
         for a,X_,y_ in ((cortina(22,92,VIO,5,1),307,-90),(cortina(20,92,VIO,9,-1),360,-90)):a=lit(a,X_,y_);g.pendura(a,X_,y_,[14,a.shape[0],5.0,6,7])
-    a,r=gato();base(c.plano,a,150+M,HOR-16);c.quadros([(r,12,153,1,6)])
+    a,r=gato();base(c.plano,a,171+M,HOR-16);c.quadros([(r,12,174,1,6)]) # à direita do depot (depot.py), que fica no x 145
     for X_,h,s in LP:a,pf,l=lampiao_(h,s);g.pendura(a,X_,-93,pf,luz=l)
     for X_,Y_,s in ((((260,-142,1),) if N==1 else ((150,-142,1),(372,-142,0)))+((150,214,0),(452,208,1),(-90,214,0))):a,pf,l=lampiao_(10,s);g.pendura(a,X_,Y_,pf,luz=l)
     c.op('v',[[-85,-24,44,7,'#a8b4bc',6,12,2]])

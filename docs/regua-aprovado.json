@@ -1,0 +1,685 @@
+{
+ "nota": "Medido do jogo no ar por ferramentas/aprovado.py. Só entra o que o dono aprovou e está publicado. Não editar à mão.",
+ "cena": {
+  "pecas": [
+   "altheon1",
+   "altheon2",
+   "atrio1",
+   "atrio2",
+   "bosque1",
+   "bosque2",
+   "cnossos1",
+   "cnossos2",
+   "cnossos3",
+   "coroa1",
+   "coroa2",
+   "cursed1",
+   "cursed2",
+   "esgoto1",
+   "esgoto2",
+   "eter1",
+   "eter2",
+   "harpias1",
+   "harpias2",
+   "muralhas1",
+   "muralhas2",
+   "nerethis1",
+   "nerethis2",
+   "vorgath1",
+   "vorgath2",
+   "vorgath3"
+  ],
+  "faixa": {
+   "detalhe": [
+    22.8,
+    34.1
+   ],
+   "chapado": [
+    0.9,
+    15.0
+   ],
+   "reta": [
+    0.9,
+    4.7
+   ],
+   "repete": [
+    8.6,
+    20.3
+   ],
+   "valores": [
+    123,
+    217
+   ]
+  }
+ },
+ "caverna": {
+  "pecas": [
+   "dg_altheon1",
+   "dg_altheon2",
+   "dg_bosque1",
+   "dg_bosque2",
+   "dg_cursed1",
+   "dg_cursed2",
+   "dg_nerethis1",
+   "dg_nerethis2",
+   "dg_vorgath1",
+   "dg_vorgath2"
+  ],
+  "faixa": {
+   "detalhe": [
+    11.7,
+    23.0
+   ],
+   "chapado": [
+    3.7,
+    19.6
+   ],
+   "reta": [
+    0.5,
+    14.8
+   ],
+   "repete": [
+    10.1,
+    20.8
+   ],
+   "valores": [
+    106,
+    208
+   ]
+  }
+ },
+ "sala": {
+  "pecas": [
+   "caldeira1",
+   "fenda1",
+   "cume1"
+  ],
+  "faixa": {
+   "detalhe": [
+    17.1,
+    30.4
+   ],
+   "chapado": [
+    1.3,
+    9.7
+   ],
+   "reta": [
+    0.8,
+    3.7
+   ],
+   "repete": [
+    10.7,
+    20.4
+   ],
+   "valores": [
+    115,
+    202
+   ]
+  }
+ },
+ "casa": {
+  "pecas": [
+   "casa"
+  ],
+  "faixa": {
+   "detalhe": [
+    7.3,
+    18.2
+   ],
+   "chapado": [
+    10.8,
+    67.4
+   ],
+   "reta": [
+    3.7,
+    15.6
+   ],
+   "repete": [
+    10.1,
+    58.8
+   ],
+   "valores": [
+    119,
+    169
+   ]
+  }
+ },
+ "heroi": {
+  "pecas": [
+   "glad",
+   "arch",
+   "mage",
+   "pyro",
+   "dwarf",
+   "viking",
+   "clerig",
+   "w_sacerdote",
+   "monk"
+  ],
+  "faixa": {
+   "cores": [
+    19,
+    38
+   ],
+   "contorno": [
+    19,
+    100
+   ],
+   "valores": [
+    182,
+    243
+   ],
+   "detalhe": [
+    43.6,
+    99.1
+   ],
+   "mancha": [
+    3.6,
+    11.7
+   ],
+   "solto": [
+    1.0,
+    8.1
+   ],
+   "altura": [
+    40,
+    55
+   ]
+  },
+  "laco": {
+   "parado": {
+    "mexe": [
+     5.4,
+     42.4
+    ],
+    "emenda": [
+     0.0,
+     1.72
+    ],
+    "tranco": [
+     1.13,
+     10.91
+    ],
+    "parados": [
+     0,
+     8
+    ],
+    "pe": [
+     0,
+     1
+    ]
+   },
+   "anda": {
+    "mexe": [
+     30.1,
+     63.6
+    ],
+    "emenda": [
+     0.39,
+     1.81
+    ],
+    "tranco": [
+     1.02,
+     1.9
+    ],
+    "parados": [
+     0,
+     0
+    ],
+    "pe": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "morador": {
+  "pecas": [
+   "w_alchemist",
+   "w_blacksmith",
+   "w_enchanter",
+   "glad",
+   "arch",
+   "mage",
+   "pyro",
+   "dwarf",
+   "viking",
+   "clerig",
+   "w_sacerdote",
+   "monk"
+  ],
+  "faixa": {
+   "cores": [
+    19,
+    49
+   ],
+   "contorno": [
+    19,
+    100
+   ],
+   "valores": [
+    182,
+    244
+   ],
+   "detalhe": [
+    43.6,
+    99.1
+   ],
+   "mancha": [
+    3.3,
+    11.7
+   ],
+   "solto": [
+    1.0,
+    8.1
+   ],
+   "altura": [
+    40,
+    55
+   ]
+  },
+  "laco": {
+   "parado": {
+    "mexe": [
+     5.4,
+     42.4
+    ],
+    "emenda": [
+     0.0,
+     3.5
+    ],
+    "tranco": [
+     1.09,
+     10.91
+    ],
+    "parados": [
+     0,
+     8
+    ],
+    "pe": [
+     0,
+     1
+    ]
+   },
+   "anda": {
+    "mexe": [
+     30.1,
+     63.6
+    ],
+    "emenda": [
+     0.39,
+     1.81
+    ],
+    "tranco": [
+     1.02,
+     1.9
+    ],
+    "parados": [
+     0,
+     0
+    ],
+    "pe": [
+     0,
+     0
+    ]
+   }
+  }
+ },
+ "monstro": {
+  "pecas": [
+   "hammer",
+   "lance",
+   "pal",
+   "liz",
+   "kob",
+   "fly",
+   "tiny",
+   "blood",
+   "skel",
+   "knight",
+   "huge",
+   "w_orc",
+   "w_witch",
+   "w_harpy",
+   "w_skeleton",
+   "w_skull",
+   "w_watcher",
+   "w_mimic",
+   "w_eye",
+   "w_gargoyle",
+   "w_satyr",
+   "w_centaur",
+   "w_cyclops",
+   "w_drake",
+   "w_imp",
+   "w_satyr1",
+   "w_satyr2",
+   "w_satyr3",
+   "w_golem",
+   "w_cerberus",
+   "w_gorgon1",
+   "w_gorgon2",
+   "w_gorgon3",
+   "w_harpy_tempestade",
+   "w_satyr_ventos",
+   "w_centaur_celeste",
+   "w_gryphon_nuvens",
+   "w_harpy_dourada",
+   "w_gargoyle_solar",
+   "w_gryphon_aurora",
+   "w_gryphon_solar",
+   "w_satyr_atrio",
+   "w_centaur_patio",
+   "w_cyclops_patio",
+   "w_minotaur_patio",
+   "w_centaur_templo",
+   "w_cyclops_templo",
+   "w_minotaur_templo",
+   "w_centaur_labirinto",
+   "w_cyclops_labirinto",
+   "w_minotaur_labirinto",
+   "w_asterio",
+   "w_skeleton_cripta",
+   "w_skull_cripta",
+   "w_rider_cripta",
+   "w_wolf_black",
+   "w_wolf_white",
+   "w_wolf_red",
+   "w_rat",
+   "w_rat_gigante",
+   "w_slime",
+   "w_slime_azul",
+   "inf_condenado",
+   "inf_ardente",
+   "inf_diabrete",
+   "inf_cranio",
+   "inf_olho",
+   "inf_anciao"
+  ],
+  "faixa": {
+   "cores": [
+    9,
+    22
+   ],
+   "contorno": [
+    0,
+    100
+   ],
+   "valores": [
+    152,
+    236
+   ],
+   "detalhe": [
+    28.9,
+    75.8
+   ],
+   "mancha": [
+    2.9,
+    17.0
+   ],
+   "solto": [
+    0.0,
+    5.7
+   ],
+   "altura": [
+    26,
+    60
+   ]
+  },
+  "laco": {
+   "parado": {
+    "mexe": [
+     13.5,
+     55.4
+    ],
+    "emenda": [
+     0.0,
+     1.61
+    ],
+    "tranco": [
+     1.05,
+     3.17
+    ],
+    "parados": [
+     0,
+     4
+    ],
+    "pe": [
+     0,
+     4
+    ]
+   },
+   "anda": {
+    "mexe": [
+     23.7,
+     64.3
+    ],
+    "emenda": [
+     0.43,
+     1.8
+    ],
+    "tranco": [
+     1.01,
+     2.05
+    ],
+    "parados": [
+     0,
+     0
+    ],
+    "pe": [
+     0,
+     7
+    ]
+   }
+  }
+ },
+ "chefe": {
+  "pecas": [
+   "w_gryphon",
+   "w_rider",
+   "w_minotaur",
+   "w_medusa",
+   "w_dragon",
+   "w_demon"
+  ],
+  "faixa": {
+   "cores": [
+    173,
+    279
+   ],
+   "contorno": [
+    100,
+    100
+   ],
+   "valores": [
+    152,
+    236
+   ],
+   "detalhe": [
+    20.7,
+    49.1
+   ],
+   "mancha": [
+    4.0,
+    8.1
+   ],
+   "solto": [
+    0.4,
+    1.4
+   ],
+   "altura": [
+    126,
+    195
+   ]
+  },
+  "laco": {
+   "parado": {
+    "mexe": [
+     18.7,
+     60.0
+    ],
+    "emenda": [
+     0.99,
+     1.44
+    ],
+    "tranco": [
+     1.14,
+     2.1
+    ],
+    "parados": [
+     0,
+     0
+    ],
+    "pe": [
+     0,
+     8
+    ]
+   },
+   "anda": {
+    "mexe": [
+     53.8,
+     53.8
+    ],
+    "emenda": [
+     1.09,
+     1.09
+    ],
+    "tranco": [
+     1.1,
+     1.1
+    ],
+    "parados": [
+     0,
+     0
+    ],
+    "pe": [
+     2,
+     2
+    ]
+   }
+  }
+ },
+ "janela": {
+  "pecas": [
+   "ferreiro",
+   "alquimista",
+   "encantadora",
+   "mercado",
+   "chefes",
+   "guilda",
+   "ranking",
+   "gvg",
+   "wiki"
+  ],
+  "faixa": {
+   "pc": {
+    "larg": [
+     0.53,
+     0.85
+    ],
+    "alt": [
+     0.29,
+     0.96
+    ],
+    "letra": [
+     14,
+     16
+    ],
+    "cores_texto": [
+     2,
+     24
+    ],
+    "botao_h": [
+     32,
+     46
+    ],
+    "botao": [
+     5,
+     20
+    ]
+   },
+   "pe": {
+    "larg": [
+     0.92,
+     1
+    ],
+    "alt": [
+     0.29,
+     1
+    ],
+    "letra": [
+     13,
+     17
+    ],
+    "cores_texto": [
+     2,
+     13
+    ],
+    "botao_h": [
+     32,
+     52
+    ],
+    "botao": [
+     5,
+     20
+    ]
+   },
+   "deitado": {
+    "larg": [
+     0.81,
+     1
+    ],
+    "alt": [
+     0.54,
+     1
+    ],
+    "letra": [
+     14,
+     16
+    ],
+    "cores_texto": [
+     2,
+     13
+    ],
+    "botao_h": [
+     32,
+     40
+    ],
+    "botao": [
+     5,
+     20
+    ]
+   }
+  },
+  "letras": [
+   "Jacquard",
+   "Jersey"
+  ]
+ },
+ "texto": {
+  "pecas": 35,
+  "faixa": {
+   "frase": [
+    1,
+    15
+   ],
+   "descricao": [
+    1,
+    154
+   ]
+  }
+ },
+ "luta": {
+  "pecas": 58,
+  "faixa": {
+   "cai": [
+    2.7,
+    9.0
+   ],
+   "golpe": [
+    1.2,
+    3.5
+   ]
+  }
+ }
+}

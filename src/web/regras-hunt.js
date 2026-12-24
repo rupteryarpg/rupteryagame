@@ -56,6 +56,11 @@ const HuntRules=(()=>{
  }
  function confirm(z,travel){
    if(!p||p.dead)return
+   // Viagem sem a janela (VOLTAR e as quests): sempre o mapa normal. Com a party no mapa PvP, a janela abre: no PvP só entra quem escolhe.
+   if($('ol-guide').hidden){
+     if(eligible()&&daParty()?.pvp){Frontier.showGuide(z.id);return}
+     mode=false
+   }
    if(mode&&!eligible()){guide(z);return}
    p.guardHunt=mode&&defend
    if(window.RPWorld?.viajaCom)RPWorld.viajaCom(mode?'pvp':'pve',travel);else travel()

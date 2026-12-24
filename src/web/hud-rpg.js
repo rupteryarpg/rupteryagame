@@ -103,9 +103,19 @@ function layout(){
  if(!desk&&box.parentElement!==skills)skills.append(box)
  if(!player.querySelector('.rp-lvl')){const a=player.querySelector('.rp-avatar');if(a){const l=document.createElement('b');l.className='rp-lvl';a.append(l)}}
 }
+// Poção acabando: avisa quando sobram 5 e quando acabam, para ninguém descobrir na hora do aperto. Em casa (venda, depot) não.
+const restava={};let confereEm=0;
+function acabando(){
+ const agora=performance.now();if(agora<confereEm||!pronto()||typeof Frontier==='undefined')return;confereEm=agora+700;
+ for(const t of ['vida','mana']){
+  const n=POCOES[t].reduce((s,id)=>s+(podePocao(id)?quantos(id):0),0),k=p.id+t,a=restava[k];restava[k]=n;
+  if(a===undefined||n>=a||p.dead||Frontier.town(p)||n&&(a<=5||n>5))continue;
+  const m=n?'Poções de '+t+' acabando: restam '+n:'Acabaram as poções de '+t;notify(m);log(m+'.','bad')
+ }
+}
 let desenhado='';
 function tick(){
- layout();if(!P())return;
+ layout();if(!P())return;acabando();
  const lv=player=>player?.querySelector('.rp-lvl');const l=lv(document.querySelector('.rp-player'));if(l)l.textContent=p.level;
  const agora=[atual(0),atual(1)],marca=agora.join('|')+'|'+p.id;
  if(marca!==desenhado){desenhado=marca;botoes.forEach((b,n)=>{const id=agora[n];b.querySelector('.rp-cons-art').replaceChildren(desenho(id));b.setAttribute('aria-label',nome(id)+'. '+texto(id)+' Arraste uma poção para cá, ou use o botão direito ou ▾ para trocar.');b.title=nome(id)+' — '+texto(id)})}

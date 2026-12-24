@@ -54,21 +54,25 @@ def andando(C,fps,passo=None,escala=1.3):
         if g:ab=max(ab,max(p[0]+p[1]/2 for p in g)-min(p[0]-p[1]/2 for p in g))
     r=dict(por_s=round(fps,1),abre=round(100*ab/alt),desce=max(y)-min(y),lado=max(x)-min(x),treme=rumos(y))
     return r
+def quest(lateral):
+    """gente das quests não passeia pela cidade: a corrida de quem foi libertado está em quests.js"""
+    f=os.path.join(os.path.dirname(lateral),'quests.js');m=re.search(r'andou:u\*([\d.]+),ciclo:([\d.]+)',open(f,encoding='utf8').read()) if os.path.exists(f) else None;return 'v:%s,ciclo:%s'%m.groups() if m else ''
 def moradores(sprites,lateral):
     s=open(sprites,encoding='utf8').read();K=json.loads(s[s.index('{'):s.rindex('}')+1]);t=open(lateral,encoding='utf8').read();R={}
     P=float((re.search(r'PARADO=(\d+)',t) or [0,8])[1]);A=float((re.search(r'ANDA=(\d+)',t) or [0,0])[1]);CI=float((re.search(r'CICLO=([\d.]+)',t) or [0,0])[1])
     for n,g in K['gente'].items():
-        m=re.search(r"\{id:'%s'[^{}]*\}"%n,t)[0];pega=lambda k:(lambda q:float(q[1]) if q else None)(re.search(r'\b%s:([\d.]+)'%k,m))
+        if n=='gaiola':continue      # cristal, não é gente
+        m=(re.search(r"\{id:'%s'[^{}]*\}"%n,t) or [quest(lateral)])[0];pega=lambda k:(lambda q:float(q[1]) if q else None)(re.search(r'\b%s:([\d.]+)'%k,m))
         for k,a in g.items():
             im=Image.open(io.BytesIO(base64.b64decode(a['src'].split(',')[1]))).convert('RGBA');C=[palco(im.crop((i*a['w'],0,(i+1)*a['w'],a['h'])),-a['dx'],-a['dy']) for i in a['q']]
-            if k!='anda':R[n+' parado']=parado(C,P,n=='feirante')      # o braço dela passa na frente do tronco: mede a cabeça
+            if k!='anda':R[n+(' parado' if k=='parado' else ' fazendo')]=parado(C,P,n=='feirante')      # o braço dela passa na frente do tronco: mede a cabeça
             else:
                 ci=pega('ciclo') or CI;v=pega('v') or ci*(pega('ritmo') or A)/8;R[n+' andando']=andando(C,v/ci*8)
     return R
 def julga(F,R,BICHO=('tri','gato','sapo','golem')):
     ruim={}
     for n,m in R.items():
-        q,modo=n.split();f=F[modo];av=[]
+        q,modo=n.split();f=F['parado' if modo=='fazendo' else modo];av=[]
         for k,v in m.items():
             if q in BICHO and k in('abre','desce','ferve') or q in('varredor','lagarto','cogumelo','mercador','robo','tratadora','crianca') and k=='abre':continue      # quatro patas, corpo de pedra; vassoura, rabo, galho, cajado, poste e laço perto do chão contam como pé, e a criança é baixa: a perna deles quem mede é corpo.py
             a,b=f[k]

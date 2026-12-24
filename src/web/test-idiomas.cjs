@@ -31,5 +31,8 @@ const R=w.RPIdioma,ig=(a,b)=>assert.equal(R.T(a),b,a)
  ig('1.500 ouro','1,500 gold');ig('2,5%','2.5%');ig('Nv. 53','Lv. 53');ig('MOCHILA','BACKPACK');ig('Uma frase que não existe xyz','Uma frase que não existe xyz')
  R.nomes.add('Zé da Chuva');ig('Zé da Chuva · Nv. 12','Zé da Chuva · Lv. 12')
  assert(await R.trocar('ru'));ig('171.200','171\u00A0200');assert(await R.trocar('zh'));ig('Mochila','背包');assert(await R.trocar('es'));ig('1.500','1.500');assert(await R.trocar('pt'));ig('Mochila','Mochila')
+ // Navegador novo abre na língua dele e continua nela na segunda visita, quando o jogo já deixou coisas guardadas; quem já jogava fica em português.
+ const abre=async(m,lg)=>{const g={get length(){return m.size},key:n=>[...m.keys()][n],getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v))},x={...w,navigator:{languages:[lg]},localStorage:g};x.window=x;vm.runInNewContext(fs.readFileSync('idioma.js','utf8'),x);await new Promise(r=>setTimeout(r,20));return x.RPIdioma.atual}
+ const novo=new Map();assert.equal(await abre(novo,'en-US'),'en');novo.set('rp-consumiveis-v1','[]');assert.equal(await abre(novo,'en-US'),'en','segunda visita');assert.equal(await abre(new Map([['rp-consumiveis-v1','[]']]),'en-US'),'pt');assert.equal(await abre(new Map(),'fr-FR'),'pt')
  console.log('Idiomas OK ·',todos.size,'textos ·',L.length+1,'línguas ·',tem.size-1,'caracteres chineses')
 })().catch(e=>{console.error(e);process.exit(1)})

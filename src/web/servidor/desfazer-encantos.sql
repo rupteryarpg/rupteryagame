@@ -1,4 +1,5 @@
 -- Desfaz encantos.sql: volta as funções e a tabela guardadas em copia_encantos. Publique junto o deploy anterior.
+-- A cópia é de antes de ouro-da-conta.sql e depot.sql: aplique os dois de novo logo depois, senão o depot para de atender.
 -- Peça encantada no formato novo fica, na regra antiga, com o melhor bônus que ela conhece (ou sem encantamento, se nenhum servir). O
 -- encantamento inteiro fica guardado em en_v2 (e a escolha pendente em pe_v2) e volta se encantos.sql for aplicado de novo.
 do $desfazer$

@@ -10,9 +10,12 @@ const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
 const json = file => JSON.parse(read(file))
 // Um arquivo incluído pode incluir outros (class-fx.js → efeitos.js → efeitos-feras.js).
 const inclui = file => read(file).replace(/^\/\/ @include ([a-z0-9_-]+\.js)\n/gm, (_, path) => inclui(path))
+// Quest sem o selo do agente revisor em todas as peças sai fechada ("Em criação"): ferramentas/selo.cjs.
+// QUESTS_SEM_SELO=1 abre todas só no computador de quem está fazendo, para o revisor poder ver; na Vercel não vale.
+const questsAprovadas = process.env.QUESTS_SEM_SELO && !process.env.VERCEL ? read('quests.json').trim() : require('./ferramentas/selo.cjs').fecha(read('quests.json'))
 function script(file) {
   const source = inclui(file)
-  return source.replace(/\/\* @json ([a-z0-9-]+\.json) \*\/null/g, (_, path) => JSON.stringify(json(path)))
+  return source.replace(/\/\* @json ([a-z0-9-]+\.json) \*\/null/g, (_, path) => path === 'quests.json' ? questsAprovadas : JSON.stringify(json(path)))
 }
 
 // Keep the bank order stable, even where tracks and ambience alternate.

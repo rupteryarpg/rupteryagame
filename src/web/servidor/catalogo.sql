@@ -71,8 +71,8 @@ bastao-de-kharveth|weapon|29|43|2|k|3||1840||||||{"atk":38,"kind":"blunt","haste
 bastiao-glacial|offhand|35|26|1|k|3||1952||||||{"def":19,"mdef":6,"resist":{"ice":10,"fire":-5},"cura":20,"hp":76,"crit":2,"afixos":1}
 besta-da-muralha|weapon|29|15|2|k|3||1840||||||{"atk":50,"kind":"pierce","bonus":{"fire":8},"roubo":1,"crit":2,"afixos":1}
 bico-de-jade|weapon|15|14|2|k|1|c|320||||||{"atk":16,"bonus":{"nature":7},"kind":"pierce","fisico":3,"afixos":1}
-bolsa-carmesim|bag|29|20||k|3|c|600||||||{"capacity":31}
-bolsa-da-cripta|bag|38|20||k|4|c|1800||||||{"capacity":41}
+bolsa-carmesim|bag|29|20||k|3||600||||||{"capacity":31}
+bolsa-da-cripta|bag|38|20||k|4||1800||||||{"capacity":41}
 botas-acolito-das-cinzas|boots|53|48||k|3||2340||||||{"def":9,"mdef":18,"resist":{"poison":7,"ice":7},"capacity":1,"hp":235,"move":3,"afixos":1}
 botas-adepto-de-arka|boots|53|47||k|3||2340||||||{"def":9,"mdef":18,"resist":{"poison":7,"magic":7},"capacity":1,"hp":235,"move":3,"afixos":1}
 botas-anjo-hazael|boots|75|44||k|5||7200||||||{"def":15,"mdef":28,"resist":{"fire":7,"dark":10,"magic":9},"capacity":3,"hp":361,"move":4,"afixos":1}
@@ -549,6 +549,7 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('lance',32,374,68,false,748,935,34,26,'{}',false),
 ('liz',12,154,28,false,314,393,16,12,'{"fire":-20,"ice":-10,"poison":40,"pierce":10}',false),
 ('pal',38,440,80,false,880,1100,39,31,'{}',false),
+('q_olho',6,322,46,false,1800,2520,15,12,'{"blunt":-16,"pierce":14}',false),
 ('tiny',150,1672,304,false,3344,4180,140,109,'{"fire":35,"holy":-30,"ice":-15,"dark":20}',false),
 ('w_asterio',35,407,74,false,814,1018,37,29,'{"ice":-12,"nature":15}',false),
 ('w_centaur',86,968,176,false,1936,2420,82,64,'{"ice":30,"fire":-25}',false),
@@ -565,6 +566,7 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_dragon',70,2562,494,true,37600,52640,73,57,'{"fire":35,"ice":-28}',true),
 ('w_drake',132,1474,268,false,2948,3685,124,96,'{"fire":60,"ice":-30}',false),
 ('w_eye',26,308,56,false,616,770,28,22,'{"blunt":-16,"pierce":14}',false),
+('w_eye_fenda',6,88,16,false,210,263,10,8,'{"blunt":-16,"pierce":14}',false),
 ('w_gargoyle',92,1034,188,false,2068,2585,88,68,'{"poison":40,"fire":-20,"pierce":15,"blunt":-15}',false),
 ('w_gargoyle_solar',118,1320,240,false,2640,3300,111,87,'{"poison":40,"fire":-20,"pierce":15,"blunt":-15}',false),
 ('w_golem',62,704,128,false,1408,1760,61,47,'{"ice":40,"fire":-10,"pierce":20,"blunt":-20}',false),
@@ -587,6 +589,7 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_minotaur_templo',28,330,60,false,660,825,30,24,'{"ice":-12,"nature":15}',false),
 ('w_orc',48,550,100,false,1100,1375,48,38,'{"holy":-25,"dark":30,"slash":-10}',false),
 ('w_rat',2,40,7,false,150,188,6,3,'{"fire":-15,"poison":20}',false),
+('w_rat_fenda',5,77,14,false,198,248,9,5,'{"fire":-20,"blunt":-10,"poison":40}',false),
 ('w_rat_gigante',7,99,18,false,230,288,11,6,'{"fire":-20,"blunt":-10,"poison":40}',false),
 ('w_rider',55,2037,389,true,29350,41090,60,47,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',true),
 ('w_rider_cripta',16,198,36,false,394,493,19,15,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
@@ -738,7 +741,10 @@ insert into rp_pixel_private.cat_espolio(criatura,item,chance) values
 ('w_skull_cripta','cranio-de-nerethis',0.3),
 ('w_skull_cripta','barra-de-prata',0.04),
 ('w_rider_cripta','osso-de-nerethis',0.3),
-('w_rider_cripta','barra-de-prata',0.04);
+('w_rider_cripta','barra-de-prata',0.04),
+('w_rat_fenda','rabo-de-ratazana',0.3),
+('w_rat_fenda','dente-de-ratazana',0.08),
+('w_rat_fenda','anel-de-morvane',0.00333);
 
 delete from rp_pixel_private.cat_herois;
 insert into rp_pixel_private.cat_herois(id,hp,mp,dano,ritmo,alcance,def,mdef,tipo,inicio) values

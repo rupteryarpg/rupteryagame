@@ -6,6 +6,14 @@ const Salas=(()=>{
  // salas.json: vida ×5 e dano ×1,25 (feito para 5 jogadores), horários fixos e limites da recompensa por ajuda.
  // O servidor usa o mesmo arquivo (cat_config 'salas') e decide horário, vida e pagamento.
  const CFG=/* @json salas.json */null
+ // Força do chefe de sala (pedido do dono, 23/12/2026), por cima do danoX: o golpe comum tira o dobro de antes e a habilidade o quádruplo
+ // (magia dobra de novo), com bem mais tempo entre uma habilidade e outra: segundos com a vida cheia e com menos da metade. Os Ecos não mudam.
+ const FORCA={golpe:2,magia:2,espera:[6,4.5]}
+ // Chefes liberados (menu DEV): sem horário e sem a espera de 24 horas. O servidor confere a conta (servidor/chefes-teste.sql) e a luta não dá prêmio.
+ // daParty: a luta de teste que alguém da party abriu; os outros entram nela com a party, a qualquer hora.
+ const guardaDev='rp-chefes-liberados';let liberados=false,daParty=null;try{liberados=localStorage.getItem(guardaDev)==='1'}catch{}
+ const dev=()=>liberados&&!!window.RPDev?.itens?.()
+ const semHora=()=>dev()||daParty===chosen
  const fmt=n=>paraCima(+n||0).toLocaleString('pt-BR')
  const horas=()=>(janela?.horarios||CFG.horarios).map(h=>h+'h').join(', ').replace(/, ([^,]*)$/,' e $1')
  const fechadaTxt=()=>'Salas fechadas. Abrem às '+horas()+' (Brasília), por '+CFG.duracaoMin/60+' hora.'
@@ -48,7 +56,7 @@ const Salas=(()=>{
  function won(r){
    if(r.until)return
    r.until=worldTime+4
-   const label='Vitória · '+r.mob.cfg.name+' · Nova entrada em 24 h'
+   const label='Vitória · '+r.mob.cfg.name+(r.teste?' · luta de teste, sem prêmio':' · Nova entrada em 24 h')
    log(label,'good');notify(label);window.rpSaveTown?.()
  }
  function localWin(m){
@@ -79,6 +87,7 @@ const Salas=(()=>{
    if(r!==run||r.left||p.dead)return
    r.packet=null;RPLuta.entregue()
    if(result.error){exit();notify(msg[result.error]||'Sala encerrada.');return}
+   if(result.hp<m.hp)m.aggro=true // alguém acertou, mesmo de longe: o chefe acorda
    m.hp=result.hp
    RPMecanicas.recebe(result.mec,result.agora,r,result.mine)
    if(!m.hp){
@@ -90,7 +99,8 @@ const Salas=(()=>{
      // A tela de outro jogador controla o chefe: aqui ele anda junto e repete cada golpe e habilidade avisada (luta-junta.js).
      const [x,y,flip,act]=result.pose
      if(!RPWorld.mirror(m))RPLuta.vira(m)
-     m.wReplica=performance.now()+900
+     // Quem decide a troca é o servidor (depois de 2 s sem notícia de quem controla). Resposta atrasada não faz esta tela mover o chefe por conta própria.
+     m.wReplica=performance.now()+2600
      if(walkable(Math.floor(x/32),Math.floor(y/32)+r.z.base))RPLuta.segue(m,x,y+y0)
      if(!m.step&&!m.bite&&!m.wind)m.flip=flip
      if(act==='hurt'&&!m.bite&&!m.wind&&worldTime>=m.actionEnd)action(m,act,.2)
@@ -98,14 +108,14 @@ const Salas=(()=>{
    return {agora:result.agora,luta:result.luta,players:result.players.map(v=>({...v,y:v.y+y0}))}
  }
  async function enter(party){
-   if(entering||run||loading||p.dead||echo||locks[chosen]>Date.now())return
+   if(entering||run||loading||p.dead||echo||locks[chosen]>Date.now()&&!semHora())return
    const id=chosen,hero=p,net=online(),token=request
    entering=true
    try{
      if(!net&&party){hint(msg.party);return}
      if(leaving){await leaving;leaving=null}
      if(hero!==p||p.dead||!menu.open||token!==request)return
-     const a=net?await RPWorld.room('enter',{boss:id,party,v:2}):{}
+     const a=net?await RPWorld.room('enter',{boss:id,party,v:2,...(dev()?{teste:true}:{})}):{}
      if(hero!==p||p.dead||!menu.open||token!==request){
        if(net&&a.run)RPWorld.room('leave',{run:a.run}).catch(()=>{})
        return
@@ -113,9 +123,9 @@ const Salas=(()=>{
      if(a.error){if(a.janela)setJanela(a.janela);hint(a.error==='fechada'?fechadaTxt():msg[a.error]||'Entrada indisponível.');timers();return}
      const z=arena(id),cfg=Ecos.balance({...MOB_TYPES[id],room:true,zone:z.id})
      delete cfg.units
-     cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX))
-     const mob=Ecos.actor(id,cfg,38,z.base+24);if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
-     run={z,mob,key:a.run,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
+     cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX))*FORCA.golpe;cfg.magiaX=FORCA.magia;cfg.espera=FORCA.espera
+     const mob=Ecos.actor(id,cfg,38,z.base+24);mob.nextSkill=worldTime+3;if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
+     run={z,mob,key:a.run,teste:!!a.teste,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
      menu.close();button.hidden=true
      if(mapOpen)toggleMap(false)
      Frontier.enterRoom(z,mob)
@@ -129,14 +139,17 @@ const Salas=(()=>{
    const now=Date.now()
    for(const b of menu.querySelectorAll('[data-boss]')){
      const id=b.dataset.boss,sec=Math.ceil(((locks[id]||0)-now)/1000)
-     b.querySelector('small').textContent=echo?'Eco · Nv. 150+':loading?'Consultando…':sec>0?clock(sec):'Disponível'
+     b.querySelector('small').textContent=echo?'Eco · Nv. 150+':loading?'Consultando…':dev()?'Liberado (teste)':daParty===id?'Sua party está lá':sec>0?clock(sec):'Disponível'
    }
-   const wait=locks[chosen]>now,livre=aberta()
+   const wait=locks[chosen]>now&&!semHora(),livre=aberta()
    $('sl-solo').disabled=$('sl-party').disabled=loading||wait||entering||!livre
+   if(daParty===chosen&&!dev())$('sl-solo').disabled=true
    $('sl-solo').textContent=wait?'Em espera':livre?'Entrar solo':'Fechada'
    const j=$('sl-janela')
    if(j){
      if(!online()||!janela)j.textContent=online()?'Consultando horário…':'Offline: sala liberada a qualquer hora.'
+     else if(dev())j.textContent='Chefes liberados (menu Dev): sem horário e sem a espera de 24 horas. Luta de teste, sem prêmio.'
+     else if(daParty===chosen)j.textContent='Sua party abriu uma luta de teste aqui: entre com a party. Sem prêmio.'
      else if(janela.sempre)j.textContent='Salas abertas o dia todo.'
      else j.textContent=livre?'Salas abertas · fecham em '+clock(resta('fecha_em')):'Salas fechadas · abrem em '+clock(resta('abre_em'))+' · '+horas()+' (Brasília), '+CFG.duracaoMin/60+' hora cada.'
      j.className=livre?'sl-aberta':'sl-fechada'
@@ -146,7 +159,7 @@ const Salas=(()=>{
  const resta=k=>Math.max(0,Math.ceil((janela?.[k]??0)-(Date.now()-janelaEm)/1000))
  function setJanela(j){janela=j;janelaEm=Date.now()}
  function aberta(){
-   if(!online()||!janela||janela.sempre)return true
+   if(!online()||!janela||janela.sempre||semHora())return true
    const agora=janela.aberta?resta('fecha_em')>0:resta('abre_em')<=0
    if(agora!==janela.aberta&&!consultando&&menu?.open)consultar()
    return agora
@@ -244,7 +257,7 @@ const Salas=(()=>{
    }
    if(!echo){const box=el('div');box.id='sl-ajuda';area.append(box);pintaAjuda()}
    $('sl-actions').hidden=echo
-   hint(echo?'Um espólio por abate. Cada peça tem um sorteio próprio. A chance de PvP vale em qualquer hunt.':'A espera de 24 h vale por personagem e por chefe, só após vencer. Na party, cada integrante escolhe o mesmo chefe e entra com o grupo.')
+   hint(echo?'Um espólio por abate. Cada peça tem um sorteio próprio. A chance de PvP vale em qualquer hunt.':(dev()?'':'A espera de 24 h vale por personagem e por chefe, só após vencer. ')+'Na party, cada integrante escolhe o mesmo chefe e entra com o grupo.')
    area.scrollTop=0;timers()
  }
  async function open(id=chosen,showEcho=false){
@@ -260,7 +273,7 @@ const Salas=(()=>{
      const r=await RPWorld.room('status')
      if(token!==request)return
      for(const [k,seconds] of Object.entries(r.remaining))locks[k]=Date.now()+seconds*1000
-     if(r.janela)setJanela(r.janela)
+     if(r.janela)setJanela(r.janela);daParty=r.da_party||null
      loading=false;timers();carregarAjuda()
    }catch{if(token===request)hint('Não foi possível conferir o intervalo. Reabra a janela para tentar novamente.')}
  }
@@ -327,5 +340,12 @@ const Salas=(()=>{
    },true)
    setInterval(()=>{if(menu.open){if(p.dead)menu.close();else timers()}},500)
  }
- return {install,open,exit,reset,tick,hit,localWin,sync,active:()=>!!run,boss:()=>run?.mob}
+ // Menu DEV: liga ou desliga os chefes liberados, e entra direto num deles (com a party, se houver uma). Já numa sala, sai dela antes.
+ function liberar(v){liberados=!!v;try{localStorage.setItem(guardaDev,v?'1':'0')}catch{};if(menu?.open)timers();return liberados}
+ async function direto(id){
+   if(!liberados)liberar(true)
+   if(run){exit();for(let i=0;i<20&&(run||leaving);i++){if(leaving){await leaving;leaving=null}await new Promise(ok=>setTimeout(ok,50))}}
+   await open(id);if(menu.open&&!loading)await enter(online()&&!!RPWorld.party?.())
+ }
+ return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,boss:()=>run?.mob}
 })()

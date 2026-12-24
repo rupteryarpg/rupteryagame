@@ -108,7 +108,7 @@ Vale para todo personagem, monstro e morador, e **só se julga no jogo, em sequ�
 
 ## Redesenho: o que é da pessoa fica
 Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono viu na hora: "o pirata perdeu a perna de pau" e "o espaço de uma perna para outra no pirata tá bem longe". Ninguém tinha comparado a versão nova com a antiga, nem medido as pernas.
-1. `python3 src/web/ferramentas/corpo.py prova`: tem de reprovar o pirata daquela versão nas pernas e na perna de pau (`docs/referencias/reprovados/corpo/`), e o olho do taverneiro (`reprovados/olho/`). Se deixar passar, a régua quebrou: pare e avise.
+1. `python3 src/web/ferramentas/corpo.py prova`: tem de reprovar o pirata daquela versão nas pernas e na perna de pau (`docs/referencias/reprovados/corpo/`), o olho do taverneiro (`reprovados/olho/`), e a cabeça dele e a da feirante (`reprovados/cabeca/`). Se deixar passar, a régua quebrou: pare e avise.
 2. `python3 src/web/ferramentas/corpo.py`: distância entre as pernas contra a dos heróis e a marca de cada morador em todos os quadros.
 
 | Item | Como conferir |
@@ -119,6 +119,7 @@ Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono 
 | Não é o herói pintado de outra cor: outra cabeça, outra roupa e outro objeto, e nenhum resto da arma, do escudo ou da pele dele | lado a lado; pergunte quem é a pessoa |
 | O que a mão segura está dentro da mão: dedos por cima do cabo, do primeiro ao último quadro | ampliado 4 vezes |
 | Olho no molde do olho dos heróis (`vulto.olhos`): duas linhas, um branco só, a íris de perto encostada nele, dois pontos de pele e a íris de longe, sem branco; na altura em que o herói do corpo tem o dele | `corpo.py`, sem `OLHO FORA DO MOLDE`; rosto ampliado 10 vezes ao lado do herói, em todos os quadros. O dono recusou o do taverneiro em 24/12/2026: "só olho desse aqui que ficou um pouco estranho" |
+| Rosto na proporção dos heróis: até 4 linhas de testa acima do olho (o Monge, careca, tem 3), o rosto acaba na íris de longe, sem calombo de pele depois dela, e contorno fechado. Careca tem orelha em tom de pele, e a barba não sobe até a têmpora | `corpo.py`, sem `ROSTO FORA` e sem `SEM A MARCA: orelha`; cabeça ampliada 10 vezes ao lado do Monge, em todos os quadros. O dono recusou a do taverneiro em 24/12/2026: "essa cabeça [...] também ta meio bugada" |
 | Material lê como o que é: madeira não pode ter o tom da pele que está ao lado | em 1 vez |
 
 ## Personagem, monstro e morador
@@ -156,6 +157,14 @@ Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono 
 | Nada cobre o herói, a ficha ou os comandos do celular | imagem; `ferramentas/hud-celular.cjs` |
 | Dano, vida, mana e cura em número inteiro; porcentagem com no máximo uma casa | `ferramentas/sem-decimais.cjs` ou leitura do código |
 | Texto curto, em português simples, igual ao nome que o jogo já usa; pronto para tradução | ler o diff |
+
+## Peça com selo: quest, NPC de quest, mapa de ruptura, chefe, janela
+O dono pediu (24/12/2026): "nada pode passar sem que ele aprove". Por isso a quest só abre no jogo com o **selo** em todas as peças dela. Quem dá o selo é você, pelo laudo; `src/web/ferramentas/selo.cjs` só grava o que você respondeu, e o selo cai se a peça mudar depois.
+1. `node src/web/ferramentas/selo.cjs` mostra em que pé está cada peça; `selo.cjs lista <peça>` traz os itens dela, que ficam em `src/web/revisao/checklist-quests.json`.
+2. Gente e mapa: a régua é a `parecido.py`, com a lista "Parecido com o jogo" acima. Chefe, monstro, janela, texto e luta: `python3 -I src/web/ferramentas/aprovado.py` (o modo de usar está no topo do arquivo), com a faixa do que já está no ar em `docs/regua-aprovado.json`.
+3. Texto e nome novos: compare com `docs/HISTORIA.md`. O que não vier de lá só passa se estiver na lista "Rascunhos à espera do dono".
+4. Escreva o laudo fora do repositório, um JSON por peça: `{"itens":{"<item>":{"r":"passou","prova":"número ou imagem e o que se vê nela","motivo":"só para 'passou com motivo' e 'não se aplica'"}}}`. As respostas são as da regra 3 e `passou com motivo`.
+5. `não passou` e `não deu para conferir` barram a peça. Diga o que consertar; ela volta inteira para você (regra 9).
 
 ## O que você entrega
 1. **Resumo em uma linha:** quantos itens passaram, quantos não, quantos não deu para conferir.

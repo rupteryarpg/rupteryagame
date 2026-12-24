@@ -287,6 +287,16 @@
     -18
    ],
    "min": 10
+  },
+  "orelha": {
+   "cores": "LTm",
+   "onde": [
+    1,
+    3,
+    -30,
+    -24
+   ],
+   "min": 5
   }
  },
  "bardo": {
@@ -369,6 +379,80 @@
     -10
    ],
    "min": 25
+  }
+ },
+ "cartografa": {
+  "mapa aberto": {
+   "cores": "LCaT",
+   "onde": [
+    6,
+    26,
+    -32,
+    -8
+   ],
+   "min": 90
+  },
+  "rota vermelha": {
+   "cores": "R",
+   "onde": [
+    6,
+    26,
+    -32,
+    -8
+   ],
+   "min": 6
+  },
+  "aljava de mapas": {
+   "cores": "LCaT",
+   "onde": [
+    -22,
+    -6,
+    -46,
+    -10
+   ],
+   "min": 35
+  },
+  "coque branco": {
+   "cores": "Wlgc",
+   "onde": [
+    -12,
+    6,
+    -46,
+    -26
+   ],
+   "min": 40
+  },
+  "lasca de ruptura": {
+   "cores": "zqFd",
+   "onde": [
+    8,
+    30,
+    -48,
+    -26
+   ],
+   "min": 12
+  }
+ },
+ "aprendiz": {
+  "porta-mapas azul": {
+   "cores": "UuxoYA",
+   "onde": [
+    -20,
+    -4,
+    -46,
+    0
+   ],
+   "min": 55
+  },
+  "capa azul": {
+   "cores": "bcn",
+   "onde": [
+    -14,
+    8,
+    -26,
+    -6
+   ],
+   "min": 50
   }
  }
 }
