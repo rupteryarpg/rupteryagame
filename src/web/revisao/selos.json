@@ -1,1 +1,83 @@
-{"nota":"Selos do agente revisor. Só ferramentas/selo.cjs escreve aqui. Se a peça muda, o selo cai e a quest fecha até nova revisão.","selos":{}}
+{
+ "nota": "Selos do agente revisor. Só ferramentas/selo.cjs escreve aqui. Se a peça muda, o selo cai e a quest fecha até nova revisão.",
+ "selos": {
+  "bichos-da-ruptura": {
+   "impressao": "9e97f24405d32dbe01110f1d",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 13,
+   "motivos": {
+    "pixel": "passou com motivo: São o desenho e a escala da Ratazana Gigante e do Olho Voador que já estão no jogo; a cor nova não muda o tamanho. O Olho Voador sempre teve o pixel mais fino que o do herói.",
+    "regua": "passou com motivo: O Olho Voador original, que está no ar, mede pé 5 na mesma régua; conferi agora. Ele voa: o que sobe e desce é a ponta do tentáculo, não um pé no chão."
+   }
+  },
+  "chefe-olho": {
+   "impressao": "28727626554c7ceffd94ef04",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 16,
+   "motivos": {
+    "animacao": "passou com motivo: Na segunda onda do Chão partido o olho arregala 0,12 s depois do dano. Vale porque os cristais dessa onda sobem nesse mesmo instante e as duas coisas se veem juntas (revisao2/prova/t3/placas2-folha.png). Os chefes do jogo têm diferença do mesmo tamanho na mesma conta: 0,16 s no Minotauro e 0,13 s no Dragão."
+   }
+  },
+  "janela-quests": {
+   "impressao": "1faed94f5a91b4acbc56273b",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 12,
+   "motivos": {}
+  },
+  "mapa-ruptura-de-morvane": {
+   "impressao": "6a0678da253a6136822a3131",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 17,
+   "motivos": {
+    "inteira": "passou com motivo: Duas peças têm o topo reto por mais de 12 px, número da REGUA, e só na tela em pé: a ponta da aleta da nave (20 px), com o contorno fechado também em cima, e o capitel do pilar da cripta (34 px), reto como o da coluna ao lado, no molde do Altheon; falta nele só o fio escuro de cima. A fumaça do vulcão tem gomos de base chata, iguais aos do Vorgath 2, que está no ar (/home/claude/work/revisao2/prova-rgm/t3/ar-vorgath2-alto.png). As ilhas flutuam de propósito.",
+    "leitura": "passou com motivo: O gelo claro é parecido com o aço do Cavaleiro. O Altheon 2, que está no ar, dá de 22 a 42 por cento na mesma medida. Em /home/claude/work/revisao2/prova-rgm/folha-me.png ele se lê bem no gelo pela capa, pelo penacho e pelo escudo."
+   }
+  },
+  "npc-aprendiz": {
+   "impressao": "2cdcbef1ee1c87dbc26c1caf",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: É a própria fala dele: rosto, folha e tubo ficam à vista, o retrato da caixa mostra o corpo todo e, ao fechar, ele aparece inteiro.",
+    "sinal": "passou com motivo: O nome fica no painel do alto ('Liberte o Aprendiz') e na caixa de fala. O '!' só acende quando os guardas caem, de propósito: antes disso ainda não dá para soltar (quests.js, desenha).",
+    "lugar": "passou com motivo: Fica no fim do trecho de propósito: é preciso vencer os guardas para chegar até a gaiola. Nenhum outro morador fica na ruptura."
+   }
+  },
+  "npc-cartografa": {
+   "impressao": "1cd3f7496d880999888d31ac",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 17,
+   "motivos": {
+    "inteira": "passou com motivo: O cristal flutua de propósito: é a lasca de ruptura que ela estuda (quests.py, lasca). Sobe e desce sem pular, como o cubo do alien.",
+    "telas": "passou com motivo: Nessa hora ela está na beira da tela, longe do herói, e se descobre andando até ela. É o que os botões presos na tela já fazem com o Ferreiro, que está no ar (mesma foto e hud-cartografa-844x390.png), e em pé ela só aparece depois de um ou dois passos, o que já constava no item lugar. Fora da lista das quatro telas: em 740x360, na chegada, os dois botões tapam quase o corpo todo e o rosto."
+   }
+  },
+  "quest-q001": {
+   "impressao": "e82bbc1e5886ba1ad0e2c117",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 11,
+   "motivos": {}
+  },
+  "quest-q005": {
+   "impressao": "5ef821f9674ad3e012161cb4",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 11,
+   "motivos": {}
+  },
+  "servidor-quests": {
+   "impressao": "02a7fbb1c72457190295ffe4",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 5,
+   "motivos": {}
+  }
+ }
+}
