@@ -1,0 +1,349 @@
+{
+ "geral": {
+  "escuro": {
+   "faixa": [
+    3,
+    48
+   ],
+   "falta": "falta sombra funda: a figura não salta",
+   "sobra": "escuro demais: abrir o fundo"
+  },
+  "claro": {
+   "faixa": [
+    2.5,
+    14
+   ],
+   "falta": "faltam os toques de luz: aresta de metal, testa, mecha",
+   "sobra": "claro demais: guardar o branco para as pontas"
+  },
+  "meio": {
+   "faixa": [
+    20,
+    44
+   ],
+   "falta": "cena apagada no meio-tom",
+   "sobra": "cena lavada"
+  },
+  "cor_forte": {
+   "faixa": [
+    39,
+    54
+   ],
+   "falta": "cor fraca, marrom de filme: subir o laranja da pele, do cobre e do cabelo",
+   "sobra": "cor de neon"
+  },
+  "quente": {
+   "faixa": [
+    18,
+    65
+   ],
+   "falta": "falta calor nas figuras",
+   "sobra": "falta o frio do fundo"
+  },
+  "frio": {
+   "faixa": [
+    9,
+    50
+   ],
+   "falta": "fundo sem azul e verde: a figura quente não tem contra o que brilhar",
+   "sobra": "frio demais"
+  },
+  "azul_puro": {
+   "faixa": [
+    0,
+    3
+   ],
+   "falta": "",
+   "sobra": "azul de tela: o azul desses pôsteres é cobalto acinzentado"
+  },
+  "fundo_calmo": {
+   "faixa": [
+    0,
+    0.5
+   ],
+   "falta": "",
+   "sobra": "fundo com tanto detalhe quanto a figura: amaciar"
+  },
+  "amarelo": {
+   "faixa": [
+    5.5,
+    14
+   ],
+   "falta": "falta o amarelo-limão do fogo e do ouro, a cor que mais marca esses pôsteres",
+   "sobra": "amarelo demais"
+  }
+ },
+ "pele": {
+  "salto": {
+   "faixa": [
+    48,
+    76
+   ],
+   "falta": "rosto chapado: escurecer o lado da sombra e acender testa, nariz e queixo",
+   "sobra": "contraste de desenho"
+  },
+  "giro": {
+   "faixa": [
+    15,
+    46
+   ],
+   "falta": "a luz tem a mesma cor da sombra: luz amarela, sombra vermelha",
+   "sobra": "sombra ou luz fora da cor de pele"
+  },
+  "cor_no_meio": {
+   "faixa": [
+    44,
+    66
+   ],
+   "falta": "pele sem sangue: o meio-tom é laranja queimado",
+   "sobra": "pele de plástico"
+  }
+ },
+ "cabelo": {
+  "salto": {
+   "faixa": [
+    45,
+    72
+   ],
+   "falta": "cabelo em bloco: abrir vãos escuros e mechas claras",
+   "sobra": "cabelo de arame"
+  },
+  "giro": {
+   "faixa": [
+    14,
+    42
+   ],
+   "falta": "mecha clara da mesma cor da escura",
+   "sobra": "mecha fora da cor"
+  },
+  "cor_no_meio": {
+   "faixa": [
+    43,
+    62
+   ],
+   "falta": "cabelo desbotado: o meio é cobre",
+   "sobra": "cabelo de tinta"
+  }
+ },
+ "barba": {
+  "salto": {
+   "faixa": [
+    62,
+    84
+   ],
+   "falta": "barba sem volume",
+   "sobra": "contraste demais"
+  },
+  "giro": {
+   "faixa": [
+    25,
+    52
+   ],
+   "falta": "barba cinza: sombra vermelha escura, luz creme",
+   "sobra": "cor estranha na barba"
+  },
+  "cor_no_meio": {
+   "faixa": [
+    28,
+    46
+   ],
+   "falta": "barba sem o reflexo quente da pele e do manto",
+   "sobra": "barba amarela"
+  },
+  "branco_frio": {
+   "faixa": [
+    0,
+    3
+   ],
+   "falta": "",
+   "sobra": "branco de papel: a luz é creme"
+  }
+ },
+ "dourado": {
+  "salto": {
+   "faixa": [
+    60,
+    85
+   ],
+   "falta": "metal fosco: falta o salto seco do quase preto para o creme",
+   "sobra": "estourado"
+  },
+  "giro": {
+   "faixa": [
+    25,
+    55
+   ],
+   "falta": "cobre de uma cor só",
+   "sobra": "cor fora do cobre"
+  },
+  "cor_no_meio": {
+   "faixa": [
+    36,
+    60
+   ],
+   "falta": "ouro apagado",
+   "sobra": "ouro de plástico"
+  }
+ },
+ "aco": {
+  "salto": {
+   "faixa": [
+    58,
+    82
+   ],
+   "falta": "aço fosco: arestas creme, vales quase pretos",
+   "sobra": "estourado"
+  },
+  "reflexo": {
+   "faixa": [
+    18,
+    92
+   ],
+   "falta": "aço cinza: ele espelha a cor da cena, azul e verde de um lado, laranja do outro",
+   "sobra": "metal colorido demais"
+  },
+  "escuro": {
+   "faixa": [
+    0,
+    78
+   ],
+   "falta": "",
+   "sobra": ""
+  }
+ },
+ "pano": {
+  "salto": {
+   "faixa": [
+    50,
+    82
+   ],
+   "falta": "pano chapado: dobra com topo claro e vale quase preto",
+   "sobra": "dobra de papel"
+  },
+  "branco_frio": {
+   "faixa": [
+    0,
+    3
+   ],
+   "falta": "",
+   "sobra": "branco de papel: pano branco é creme"
+  }
+ },
+ "fundo": {
+  "salto": {
+   "faixa": [
+    8,
+    45
+   ],
+   "falta": "fundo liso, sem ar",
+   "sobra": "fundo gritando mais que a figura"
+  },
+  "escuro": {
+   "faixa": [
+    0,
+    45
+   ],
+   "falta": "",
+   "sobra": "fundo preto: atrás do rosto ele é azul ou verde médio, em névoa"
+  }
+ },
+ "referencia": {
+  "geral": {
+   "escuro": 39.51,
+   "claro": 3.98,
+   "meio": 27.47,
+   "cor_forte": 47.25,
+   "quente": 43.83,
+   "frio": 24.76,
+   "azul_puro": 0.0,
+   "fundo_calmo": 0.14
+  },
+  "pele da guerreira": {
+   "tipo": "pele",
+   "salto": 54.8,
+   "giro": 18.1,
+   "cor_no_meio": 62.2
+  },
+  "pele do ladino": {
+   "tipo": "pele",
+   "salto": 70.6,
+   "giro": 37.5,
+   "cor_no_meio": 48.3
+  },
+  "pele do arqueiro": {
+   "tipo": "pele",
+   "salto": 65.2,
+   "giro": 38.0,
+   "cor_no_meio": 53.9
+  },
+  "pele do mago": {
+   "tipo": "pele",
+   "salto": 65.1,
+   "giro": 34.6,
+   "cor_no_meio": 45.6
+  },
+  "maos": {
+   "tipo": "pele",
+   "salto": 54.5,
+   "giro": 20.0,
+   "cor_no_meio": 56.5
+  },
+  "cabelo": {
+   "tipo": "cabelo",
+   "salto": 49.3,
+   "giro": 19.9,
+   "cor_no_meio": 48.7
+  },
+  "barba": {
+   "tipo": "barba",
+   "salto": 75.4,
+   "giro": 40.4,
+   "cor_no_meio": 37.3,
+   "branco_frio": 0.0
+  },
+  "cobre": {
+   "tipo": "dourado",
+   "salto": 77.9,
+   "giro": 48.1,
+   "cor_no_meio": 42.1
+  },
+  "escamas": {
+   "tipo": "aco",
+   "salto": 66.1,
+   "reflexo": 79.1,
+   "escuro": 35.6
+  },
+  "lamina": {
+   "tipo": "aco",
+   "salto": 66.9,
+   "reflexo": 77.0,
+   "escuro": 4.3
+  },
+  "cota": {
+   "tipo": "aco",
+   "salto": 65.6,
+   "reflexo": 18.7,
+   "escuro": 73.7
+  },
+  "manto azul": {
+   "tipo": "pano",
+   "salto": 75.0,
+   "branco_frio": 0.3
+  },
+  "manto marrom": {
+   "tipo": "pano",
+   "salto": 56.9,
+   "branco_frio": 0.1
+  },
+  "pano branco": {
+   "tipo": "pano",
+   "salto": 76.1,
+   "branco_frio": 0.0
+  },
+  "mata": {
+   "tipo": "fundo",
+   "salto": 20.5,
+   "escuro": 0.0
+  }
+ }
+}

@@ -59,7 +59,8 @@ const template = read('index.html').replace('<!-- ENTRADA -->', () => read('entr
     .replace(/url\((arte\/entrada\/[a-z-]+\.webp)\)/g, (_, file) => 'url(data:image/webp;base64,' + fs.readFileSync(file).toString('base64') + ')') + '\n</style>'
 )
 const custom = new Map([
-  [0, () => script('entrada.js') + '\n;\n' + script('armory.js') + '\n'],
+  // As camadas da cena viva da entrada entram como dado embutido e build-site.cjs dá a cada uma o arquivo com hash.
+  [0, () => script('entrada.js') + '\n;\n' + script('entrada-viva.js').replace(/'(arte\/entrada\/viva-[a-z-]+\.webp)'/g, (_, file) => '"data:image/webp;base64,' + fs.readFileSync(file).toString('base64') + '"') + '\n;\n' + script('armory.js') + '\n'],
   [3, () => script('game.js')],
   [16, () => read('context-guard.js')],
   [18, () => read('viking-init.js')],
