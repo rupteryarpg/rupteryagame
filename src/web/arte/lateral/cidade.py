@@ -744,7 +744,7 @@ def portao_das_cacadas(seed=111):
         for y in (-100,-54):z=s.ret(x0-3,x1+3,y,y+6);s.o[z]=tinta(np.clip(.78-.25*np.clip(u,0,1)-.05*(yy-s.Y(y))+(ruido(s.W,s.H,9,4,seed)-.5)*.3,.05,.98),P,.1)[z];z=s.ret(x0,x1,y+6,y+9);s.o[z,:3]=(s.o[z,:3]*.6).astype(np.uint8)
         for k in range(5):z=s.ret(x0-2+k*14,x0+6+k*14,-140,-127);s.o[z]=tinta(np.clip(.66-.25*np.clip(u,0,1)+(ruido(s.W,s.H,7,5,seed+k)-.5)*.4,.05,.95),P,.1)[z]
         s.janela((x0+x1)/2,-64,9,22,aceso=.95,moldura=P[1:],forte=.6)
-    for k in range(9):z=s.ret(66+k*17,76+k*17,-114,-103);s.o[z]=tinta(np.clip(.62+(ruido(s.W,s.H,7,5,seed+k)-.5)*.4,.05,.95),P,.1)[z]
+    for k in range(9):z=s.ret(61+k*17,71+k*17,-114,-103);s.o[z]=tinta(np.clip(.62+(ruido(s.W,s.H,7,5,seed+k)-.5)*.4,.05,.95),P,.1)[z]
     c=s.X(134);r=47;mola=s.Y(-44);v=(np.abs(xx-c)<r)&(yy>=mola)&(yy<s.Y(2))|(np.hypot(xx-c,yy-mola)<r)&(yy<mola);d=nd.distance_transform_edt(~v);an=np.arctan2(np.maximum(0,mola-yy),xx-c);k=np.floor(an*r/14);f=an*r/14-k;rr=np.random.RandomState(seed).rand(40);z=(d>0)&(d<=13)&(yy<s.Y(1));t=.66+(rr[(k.astype(int)+(yy>mola)*((yy-mola)//12).astype(int)+((xx>c)*7))%40]-.5)*.3-.12*np.clip((xx-c)/r,-.1,1)-.12*(xx<c)+(fbm(s.W,s.H,6,6,seed,2)-.5)*.42;t=np.where(((f<.08)&(yy<mola))|((yy>=mola)&(((yy-mola)%12)<1))|(d>12),.06,t);t=np.where(d<2,t+.12,t);s.o[z]=tinta(np.clip(t,.03,.98),P,.1)[z]
     # do outro lado: o vale das caçadas ao entardecer, em planos
     V=vazio(s.W,s.H);Y=(yy-s.Y(-92))/94.;V[...]=tinta(np.clip(Y*1.25+(fbm(s.W,s.H,40,9,seed+3,3)-.5)*.2,0,.99),pal('3a5a8a 6a94ac a8c4b4 ecd8a0 fcc888 f8ac74'),.5)
