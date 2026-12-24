@@ -943,7 +943,7 @@ let lojaAberta='';
 function trade(id,status=''){
  const r=window.rupteryaRPG,bag=r.bag(),gear=r.equipment(),cap=r.stats().capacity,owner=p;
  const at=i=>Armory.book.get(i)||r.items.find(a=>a.id===i);
- const market={w_alchemist:['Poções','Alquimista'],w_enchanter:['Amuletos','Encantadora'],w_blacksmith:['Vender itens','Ferreiro']};
+ const market={w_alchemist:['Poções','Alquimista'],w_enchanter:['Encantamento','Encantadora'],w_blacksmith:['Vender itens','Ferreiro']};
  // Vendeu ou trancou: a lista volta na mesma altura, para seguir vendendo dali.
  const topo=!shop.hidden&&lojaAberta===id?$('vt-rows').scrollTop:0;lojaAberta=id;requestAnimationFrame(()=>{if(topo&&lojaAberta===id&&!shop.hidden)$('vt-rows').scrollTop=topo});
  openWindow(market[id][0],market[id][1]+' · Casa',id);
@@ -984,11 +984,15 @@ function trade(id,status=''){
    }
    status||='Poções de vida pequenas · '+p.pots+' em estoque'
  }else if(id==='w_enchanter'){
-   for(const item of r.items.filter(a=>!a.kit&&a.slot==='neck')){
-    const cost=price(item),name=item.name.replace('Colar','Amuleto');
-    row(name,'Nv. '+item.level+' · +'+item.stats.mp+' mana · +'+item.stats.mdef+' defesa mágica',cost+' ouro',()=>commit(cost,bag.concat(item.id),name+' na mochila · −'+cost+' ouro',0,'comprar',{item:item.id}),p.gold<cost||bag.length>=cap||p.level<item.level,item)
+   // Só a explicação e os selos: os amuletos ficam no Catálogo (espaço de colar).
+   const abrir=()=>{closeWindow();Armory.oficios.abrir('encanto')};
+   row('O que é o encantamento','Um bônus novo numa peça. A raridade vai de Comum a Lendário e, se a peça já tiver um, você escolhe qual fica.','Encantar',abrir,false,at('selo-arcano'));
+   for(const [sid,g] of [['selo-comum',1],['selo-incomum',2],['selo-raro',3],['selo-arcano',4],['selo-lendario',5]]){
+    const s=at(sid),n=bag.filter(k=>k===sid).length;if(!s)continue;
+    row(s.name,'+'+g+'% de chance por raridade · você tem '+n,null,null,false,s);
+    $('vt-rows').lastElementChild.classList.add('vt-selo')
    }
-   status||=Armory.used(bag)>=cap?'Mochila cheia.':'Equipe o amuleto no espaço de colar do inventário (I).'
+   status||='Selo melhor, mais chance de sair Raro, Épico ou Lendário. Os selos caem de Elite, chefe e Eco.'
  }else{
    for(const key of new Set(bag)){
     const i=at(key),n=bag.filter(k=>k===key).length,cost=i.kit?i.sellGold:Math.min(35,5+3*i.level);
@@ -1010,10 +1014,11 @@ function trade(id,status=''){
  if(id==='w_blacksmith'){
   oficio('Bigorna','Ponha a peça na bigorna e forje do +1 ao +10.','forja',{rk:'bigorna'});
   oficio('Jóias','Encaixe, retire e funda jóias. A cor vira dano na arma e resistência nas outras peças.','joias',at('joia-prisma-3'));
- }else if(id==='w_enchanter')row('Encantamento','O que é: um bônus novo na peça, de Comum a Lendário. Selo melhor, mais chance de raridade alta.','Encantar',()=>{closeWindow();Armory.oficios.abrir('encanto')},false,at('selo-arcano'));
- else if(id==='w_alchemist')oficio('Imbuimento','Mesa da Alquimista: 12 h de bônus na peça, com Poeira Estelar.','poeira',at('nucleo-de-ruptura'));
- row(id==='w_blacksmith'?'Equipamentos':'Catálogo','Compre peças por classe.','Catálogo',()=>{closeWindow();Armory.open('shop',id==='w_enchanter'?'neck':'')},false,{rk:'bigorna'});
- $('vt-rows').lastElementChild.classList.add('vt-catalogo')
+ }else if(id==='w_alchemist')oficio('Imbuimento','Mesa da Alquimista: 12 h de bônus na peça, com Poeira Estelar.','poeira',at('nucleo-de-ruptura'));
+ if(id!=='w_enchanter'){
+  row(id==='w_blacksmith'?'Equipamentos':'Catálogo','Compre peças por classe.','Catálogo',()=>{closeWindow();Armory.open('shop','')},false,{rk:'bigorna'});
+  $('vt-rows').lastElementChild.classList.add('vt-catalogo')
+ }
  $('vt-msg').textContent=status
 }
 function approach(o){

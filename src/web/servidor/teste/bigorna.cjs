@@ -26,6 +26,13 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=
 
   for(tela of ['pc','celular']){
    if(tela==='celular'){await p.setViewportSize({width:390,height:844});await p.waitForTimeout(300)}
+   // ── janela da Encantadora: só a explicação e os selos
+   for(let k=0;k<3&&!await p.isVisible('#vt .vt-selo');k++){
+    const o=await p.evaluate(()=>{const b=Frontier.hosts.find(h=>h.id==='w_enchanter').building;place(p,b.x,b.y+2);updateCamera(0,true);const r=cv.getBoundingClientRect();return {x:r.left+(b.x*32+16-camera.drawX)/viewport.width*r.width,y:r.top+(b.y*32-20-camera.drawY)/viewport.height*r.height}})
+    await p.mouse.click(o.x,o.y);await p.waitForSelector('#vt .vt-selo',{timeout:3500}).catch(()=>{})
+   }
+   assert.equal(await p.locator('#vt .vt-selo').count(),5,'os cinco selos');assert.equal(await p.locator('#vt .vt-row',{hasText:'Amuleto'}).count(),0)
+   await foto('encantadora-npc');await p.click('#vt-close')
    // ── bigorna vazia, com a peça pronta e com material faltando
    await abre('forja');await foto('bigorna-vazia')
    assert.equal(await p.locator('#kt-encanto .of-acao').isDisabled(),true,'sem peça, o botão fica apagado')

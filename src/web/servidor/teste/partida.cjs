@@ -85,7 +85,7 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  await p.getByRole('button',{name:/Comprar 5 × Poção de Vida Pequena/}).click()
  await ate(()=>document.querySelector('#vt-msg').textContent.includes('−22 ouro'));await igual()
  assert.match(await linha('Poção de Mana Pequena'),/Poção de Mana Pequena na mochila/);await igual()
- await p.click('#vt-close');await loja('w_enchanter');assert.match(await linha('Amuleto'),/na mochila/);await igual()
+ await p.click('#vt-close');await loja('w_enchanter');assert.equal(await p.locator('#vt .vt-row',{hasText:'Amuleto'}).count(),0,'a Encantadora só explica o encantamento');assert.equal(await p.locator('#vt .vt-selo').count(),5)
  await p.click('#vt-close');await loja('w_blacksmith');const ouro=(await tela()).gold
  // Dois iguais: abre a barra de quantidade. Vende só um e o outro fica para a forja, logo abaixo.
  await p.locator('#vt .vt-row',{hasText:/Ferro ritual/i}).first().locator('button').first().click();await p.waitForSelector('.rp-cadeado-win[open] input[type=range]')
