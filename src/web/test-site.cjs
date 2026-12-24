@@ -27,7 +27,8 @@ for (const file of files) {
 const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-forno')).reduce((n, f) => n + fs.statSync(path.join('dist/a', f)).size, 0)
 // 1,63 MB desde que os mapas vistos de cima e o editor deles saíram (23/12/2026); eram 2,78 MB. A arte dos cenários, das salas de chefe e das
 // dungeons e os sons ficam em arquivos à parte, baixados só quando são usados.
-assert(start < 1.75e6, 'O código inicial passou de 1,75 MB')
+// 1,75 MB em 23/12/2026, com o jogo online ao vivo, a bigorna, a Encantadora nova e os pets. O alarme fica um pouco acima do tamanho de hoje.
+assert(start < 1.8e6, 'O código inicial passou de 1,8 MB')
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele
