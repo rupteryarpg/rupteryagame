@@ -1,5 +1,6 @@
 """Régua da pintura a óleo da tela de entrada. Mede uma pintura e compara com as faixas de docs/regua-pintura.json,
-tiradas da referência que o dono mandou em 24/12/2026 (a imagem é de outro artista e fica fora do Git: aqui só entram números).
+tiradas das cinco ilustrações dos anos 70 e 80 que o dono mandou em 24/12/2026 (são de outros artistas e ficam fora do Git: aqui só entram números).
+Ela mede cor e luz. NÃO sabe separar desenho de realismo: a pintura realista recusada passa perto. Isso só o olho vê.
 
   python3 -I regua_pintura.py medir pintura.png [zonas.json]   confere e diz o que saiu da faixa
   python3 -I regua_pintura.py paleta pintura.png zonas.json    cinco tons de cada zona, do escuro ao claro
@@ -31,7 +32,7 @@ def fino(l):
     return np.abs(l-b)
 def geral(L):
     l=L[...,0];C=np.hypot(L[...,1],L[...,2]);h=np.degrees(np.arctan2(L[...,2],L[...,1]))%360;q=C>8
-    return dict(escuro=100*(l<20).mean(),claro=100*(l>70).mean(),meio=float(np.median(l)),cor_forte=float(np.percentile(C,90)),quente=100*(q&((h<100)|(h>330))).mean(),frio=100*(q&(h>=100)&(h<=330)).mean(),azul_puro=100*((C>45)&(h>240)&(h<330)).mean())
+    return dict(escuro=100*(l<20).mean(),claro=100*(l>70).mean(),meio=float(np.median(l)),cor_forte=float(np.percentile(C,90)),quente=100*(q&((h<100)|(h>330))).mean(),frio=100*(q&(h>=100)&(h<=330)).mean(),azul_puro=100*((C>45)&(h>240)&(h<330)).mean(),amarelo=100*((C>30)&(h>62)&(h<108)&(l>50)).mean())
 def zona(L,tipo):
     t=tons(L);d=dict(salto=t[-1][0]-t[0][0])
     if tipo in('pele','cabelo','barba','dourado'):

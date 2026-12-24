@@ -9,11 +9,18 @@
 
 ## Recusado (não repetir)
 - (24/12/2026) A cena da entrada em pixel art: "não pedi nada em pixel art pra você aqui".
+- (24/12/2026) A pintura realista dos quatro heróis: "não está parecida com as cores", "a nossa tá real demais, quero algo como desenhos de 1980, como pôster de filmes de terror dos anos 70-80", "não quero realismo". Mandou cinco ilustrações da época.
 
 ## Aprovado
 Nada ainda. Da primeira pintura ele só disse "tá tudo bem", sem aprovar.
 
-## Pintura dos quatro heróis (24/12/2026, esperando a aprovação)
+## Rascunhos no estilo certo (24/12/2026, esperando a escolha do dono)
+Mesmo fluxo, 1280 × 720, 31 créditos cada, só com texto. O texto que funcionou está nos nós.
+- A, fogueira (`WsK0UhzXTxpo7autimiR`, nó `pUUatixjMZ6adcVGn8eX`): cores mais quentes. Erros: elmo do Anão sem viseira, espada no centro, escudo com umbigo de metal.
+- B, lua azul (`EnUorzclEMSSJolzwWPU`, nó `nRIG5Uw9EPZ9bra2c9ow`): luz turquesa na pele, elmo e escudo do jogo. Erros: azul forte demais (já corrigido por código), Mago e Clériga perto demais do centro, ponta da espada cortada.
+- Na versão grande: Mago e Clériga para fora, atrás do Anão e do Guerreiro; mãos com magia longe da janela; espada inteira.
+
+## Pintura realista dos quatro heróis (24/12/2026, RECUSADA)
 Gerada com o sim do dono, 259 créditos, 2048 × 1152. Fluxo `XsRfdcAjiuvKAvfBKDOT`, geração `CJv7H6zvGhmmNkVTP4Eo`.
 - Passou no olho: os oito olhos à vista, mãos com cinco dedos, Clériga loira, luz azul no Mago, fogueira contra a noite azul, e os quatro rostos livres com a janela do login por cima em 1280 × 720 e 844 × 390.
 - A janela cobre parte da segunda lâmina do machado.

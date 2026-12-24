@@ -2,7 +2,7 @@
  "geral": {
   "escuro": {
    "faixa": [
-    30,
+    3,
     48
    ],
    "falta": "falta sombra funda: a figura não salta",
@@ -11,22 +11,22 @@
   "claro": {
    "faixa": [
     2.5,
-    8
+    14
    ],
    "falta": "faltam os toques de luz: aresta de metal, testa, mecha",
    "sobra": "claro demais: guardar o branco para as pontas"
   },
   "meio": {
    "faixa": [
-    23,
-    35
+    20,
+    44
    ],
    "falta": "cena apagada no meio-tom",
    "sobra": "cena lavada"
   },
   "cor_forte": {
    "faixa": [
-    40,
+    39,
     54
    ],
    "falta": "cor fraca, marrom de filme: subir o laranja da pele, do cobre e do cabelo",
@@ -34,16 +34,16 @@
   },
   "quente": {
    "faixa": [
-    35,
-    60
+    18,
+    65
    ],
    "falta": "falta calor nas figuras",
    "sobra": "falta o frio do fundo"
   },
   "frio": {
    "faixa": [
-    15,
-    35
+    9,
+    50
    ],
    "falta": "fundo sem azul e verde: a figura quente não tem contra o que brilhar",
    "sobra": "frio demais"
@@ -54,7 +54,7 @@
     3
    ],
    "falta": "",
-   "sobra": "azul de tela: trocar por azul acinzentado"
+   "sobra": "azul de tela: o azul desses pôsteres é cobalto acinzentado"
   },
   "fundo_calmo": {
    "faixa": [
@@ -63,6 +63,14 @@
    ],
    "falta": "",
    "sobra": "fundo com tanto detalhe quanto a figura: amaciar"
+  },
+  "amarelo": {
+   "faixa": [
+    5.5,
+    14
+   ],
+   "falta": "falta o amarelo-limão do fogo e do ouro, a cor que mais marca esses pôsteres",
+   "sobra": "amarelo demais"
   }
  },
  "pele": {
