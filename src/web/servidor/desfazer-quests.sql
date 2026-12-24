@@ -1,6 +1,6 @@
 -- Desfaz quests.sql: as funções voltam ao que eram e a operação 'quest' some, com as rupturas abertas, os bichos delas, as criaturas que só existem nelas
 -- e a coluna `solto`. Só a tabela de quests fica, porque guarda o que cada herói já fez: para apagar também, só com autorização,
--- `drop table rp_pixel_private.quests`. Quem estiver dentro de uma ruptura volta para a cidade.
+-- `drop table rp_pixel_private.quests`. Com premios.sql aplicado, rode desfazer-premios.sql antes. Quem estiver dentro de uma ruptura volta para a cidade.
 delete from rp_pixel_private.olimpo_spawns o using rp_pixel_private.dungeons d where d.mapa>=100 and o.i between 20000+d.vaga*100 and 20099+d.vaga*100;
 update rp_pixel_private.players p set x=1040,y=784,moving=false from rp_pixel_private.dungeons d where d.mapa>=100 and floor(p.y/2048)=21+d.vaga;
 delete from rp_pixel_private.dungeon_visitas where mapa>=100;
