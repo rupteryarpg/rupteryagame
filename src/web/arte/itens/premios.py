@@ -325,8 +325,15 @@ def nuca_limpa(a):
             if a[y,x,3] and L(a[y,x].astype(float))>118:a[y,x]=E(amostra('pele_mar',84+(x+y)%2*18))
     a[17:19,4:10]=PRETO;return a
 def sola(a):
+    """Os vincos quase pretos da Caldeira viram sombra de couro, sem deixar furo; a sola encosta no pé e sobra só o contorno de fora."""
     for x in range(2,9):
         if a[25,x,3]:a[25,x]=E(amostra('pele_mar',84))
+    fora=viz(a[...,3]==0,True);o=a.copy()
+    for y in range(1,31):
+        for x in range(1,31):
+            if o[y,x,3] and not fora[y,x] and L(o[y,x].astype(float))<34:a[y,x]=E(amostra('pele_mar',44 if (x+y)%3 else 54))
+    for y0,y1 in ((4,10),(21,24)):
+        k=a[y0:y1,16:19];k[k[...,3]>0]=PRETO                      # o vão entre as duas botas
     return a
 def fundo(id,luzes,emblema=None,mais=None):
     m={'roxo':('abismo',1.15,6),'azul':('abismo',1.15,6),'ciano':'turquesa','verde':'turquesa','amarelo':'pele_mar','laranja':'pele_mar','cinza':('pele_mar',1.1,6)};a=base(id,m)
