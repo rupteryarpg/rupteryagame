@@ -59,7 +59,8 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 `python3 -I ferramentas/parecido.py gente <pasta>` e `parecido.py mapa <pasta>` comparam a peça com 22 personagens e 44 trechos de mapa medidos pixel por pixel; os números ficam em [regua-parecido.json](regua-parecido.json) e a faixa vai do 5º ao 95º percentil, com 10% de folga.
 - [ ] `parecido.py prova` reprova os dois exemplos de `referencias/reprovados/`. Se não reprovar, a régua quebrou.
 - [ ] Cabeça até 39% da altura e até 36% de largura; pés afastados; tronco virado; olho de herói, nunca dois pontinhos.
-- [ ] Corpo novo sai das peças de `arte/gente/vulto.py` (perna, braço, mão, olho, nuca) e entra em `arte/gente/povo.py`; as marcas da cabeça vão em `arte/gente/marcas.json`.
+- [ ] Gente veste o corpo de um herói: `arte/gente/heroi.py` lê o quadro do Cavaleiro, do Viking, do Monge, da Clériga ou o boneco do Arqueiro, e `arte/gente/vestidos.py` e `vestidos2.py` trocam cabeça, roupa e objeto. Criatura (alien, sapo, cogumelo) sai das peças de `arte/gente/vulto.py` e entra em `arte/gente/povo.py`.
+- [ ] `python3 ferramentas/corpo.py` sem `FORA` e sem `SEM A MARCA`: pernas na distância das dos heróis ([regua-corpo.json](regua-corpo.json)) e o que é de cada um em todos os quadros ([marcas-dos-moradores.json](marcas-dos-moradores.json)). `corpo.py prova` reprova o pirata que o dono recusou.
 - [ ] `parecido.py tiras <pasta>` dá zero: nenhuma peça solta no meio do laço e nenhum pé que some.
 - [ ] O agente [revisor-do-padrao](../.claude/agents/revisor-do-padrao.md) olhou e respondeu `parecido`. Número dentro da faixa não basta.
 

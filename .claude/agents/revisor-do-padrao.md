@@ -106,6 +106,20 @@ Vale para todo personagem, monstro e morador, e **só se julga no jogo, em sequ�
 | Ao virar, vira de uma vez, no mesmo lugar, e sai andando para o lado em que olha | fila VIRANDO E SAINDO |
 | Pixel do mesmo tamanho que o do herói na mesma imagem, e a mesma sombra no chão | qualquer fila, ampliada 4 vezes |
 
+## Redesenho: o que é da pessoa fica
+Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono viu na hora: "o pirata perdeu a perna de pau" e "o espaço de uma perna para outra no pirata tá bem longe". Ninguém tinha comparado a versão nova com a antiga, nem medido as pernas.
+1. `python3 src/web/ferramentas/corpo.py prova`: tem de reprovar o pirata daquela versão nas pernas e na perna de pau (`docs/referencias/reprovados/corpo/`). Se deixar passar, a régua quebrou: pare e avise.
+2. `python3 src/web/ferramentas/corpo.py`: distância entre as pernas contra a dos heróis e a marca de cada morador em todos os quadros.
+
+| Item | Como conferir |
+| --- | --- |
+| A marca de cada um continua lá, parado e andando (perna de pau, papagaio, chapéu, vassoura): `docs/marcas-dos-moradores.json`. Marca nova entra no arquivo junto com o desenho | `corpo.py`, sem `SEM A MARCA`; versão antiga e nova lado a lado, lendo a lista em voz alta |
+| Distância entre as pernas dentro da dos heróis; a perna sai do quadril, não dos lados da roupa | `corpo.py`, sem `FORA`; ao lado do herói |
+| Gente tem corpo de herói: cabeça, cintura, quadril e passada tirados do Cavaleiro, Viking, Monge, Clériga ou Arqueiro (`arte/gente/heroi.py`), com roupa, cabeça e objeto próprios | lado a lado, no jogo |
+| Não é o herói pintado de outra cor: outra cabeça, outra roupa e outro objeto, e nenhum resto da arma, do escudo ou da pele dele | lado a lado; pergunte quem é a pessoa |
+| O que a mão segura está dentro da mão: dedos por cima do cabo, do primeiro ao último quadro | ampliado 4 vezes |
+| Material lê como o que é: madeira não pode ter o tom da pele que está ao lado | em 1 vez |
+
 ## Personagem, monstro e morador
 `regua.py boneco` e `regua.py laco` sobre as tiras; `arte/gente/prova.py` para os moradores da cidade.
 | Item | Como conferir |

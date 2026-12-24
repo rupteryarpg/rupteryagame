@@ -70,7 +70,7 @@ def julga(F,R,BICHO=('tri','gato','sapo','golem')):
     for n,m in R.items():
         q,modo=n.split();f=F[modo];av=[]
         for k,v in m.items():
-            if q in BICHO and k in('abre','desce','ferve') or q in('varredor','lagarto','cogumelo') and k=='abre':continue      # quatro patas, corpo de pedra; vassoura, rabo e galho no chão: o tamanho não se compara, o ritmo sim
+            if q in BICHO and k in('abre','desce','ferve') or q in('varredor','lagarto','cogumelo','mercador','robo','tratadora','crianca') and k=='abre':continue      # quatro patas, corpo de pedra; vassoura, rabo, galho, cajado, poste e laço perto do chão contam como pé, e a criança é baixa: a perna deles quem mede é corpo.py
             a,b=f[k]
             if k=='ferve':a=0      # parado demais não é tremor: quem diz se falta vida é o olho
             if q in('tri','varredor') and k=='por_s' and modo=='andando':a=9      # o passo dos pets e o do velho

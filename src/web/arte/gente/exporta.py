@@ -4,9 +4,10 @@ Mesmo pixel dos heróis (escala 1,3, a do Monge), paleta Endesga 64 e contorno d
 Para olhar: python3 -I arte/gente/prova.py saida.png [nomes]"""
 import sys,os,json
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQUI,os.path.join(AQUI,'..')]
-from corpo import *; from moradores import GENTE; from dino import tri,gato; from contorno import contorno,webp
+from corpo import *; from moradores import GENTE; from vestidos import VESTIDOS; from dino import tri,gato; from contorno import contorno,webp
 from PIL import Image
 import numpy as np
+GENTE={**GENTE,**VESTIDOS}      # vestidos: no corpo dos heróis; os outros são bicho, planta, pedra e o alien
 ESCALA=1.3
 # anims de cada um: parado respira e pisca; anda; faz é o trabalho
 # de quem é o fôlego (corpo.FOLEGO) e o tamanho do passo: 1 é o do herói; os pesados, os velhos e os pequenos dão passo menor
@@ -14,7 +15,7 @@ QUEM=dict(guarda=('p','cavaleiro'),samurai=('pa','arqueiro',.9),bardo=('f','arqu
  alien=('p','arqueiro'),robo=('pa','arqueiro',.75),tratadora=('pa','arqueiro',.75),lagarto=('pa','cleriga',.75),cogumelo=('pa','cleriga',.75),tri=('pa','cleriga'),gato=('p','cleriga'),sapo=('p','cleriga'),golem=('p','cavaleiro'))
 NOME=dict(p='parado',a='anda',f='faz'); N=dict(p=28,a=8,f=28)
 # sombra no chão, em px do mundo: [meia largura, desvio]. 13 é a dos heróis; cajado, vassoura e poste não contam
-SOMBRA=dict(crianca=[9,0],cogumelo=[11,0],taverneiro=[14,0],sapo=[17,-2],golem=[27,-3],tri=[20,2],gato=[13,0],lagarto=[13,-1])
+SOMBRA=dict(samurai=[17,-3],crianca=[11,0],cogumelo=[11,0],taverneiro=[14,0],sapo=[17,-2],golem=[27,-3],tri=[20,2],gato=[13,0],lagarto=[13,-1])
 BALAO=dict(peixe=['c..UU.','cUqqqU','UqWqqq','cUqqqU','c..UU.'],nota=['...kk','...kk','...k.','.kkk.','kkkk.','.kk..'],pao=['..mTT.','.mTYTT','mTYTYT','mTTTT.','.mmm..'],luz=['.YYY.','YYyYY','YYyYY','.YYY.','.ccc.','..c..'],coracao=['.R.R.','ReRRR','RRRRR','.RRR.','..R..'],alerta=['.R.','.R.','.R.','...','.R.'],flor=['.F.F.','FFyFF','.FyF.','..H..','.hH..'],caneca=['WWWW.','AYAA.','AYAAA','AYAAA','AAAA.'],caixa=['UUUUU','UqqqU','UqWqU','UqqqU','uuuuu'],reticencia=['.....','.....','k.k.k'],onda=['.uu..','u..u.','....u','.uu..','u..u.'])
 def img(x): return x.img() if hasattr(x,'img') else x
 def poses(n,k):
