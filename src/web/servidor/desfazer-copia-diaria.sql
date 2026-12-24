@@ -7,4 +7,4 @@ end $cron$;
 drop function if exists rp_pixel_private.devolver_conta(date,uuid);
 drop function if exists rp_pixel_private.copia_da_conta(date,uuid);
 drop function if exists rp_pixel_private.copiar_dia(boolean);
-drop table if exists rp_pixel_private.copias;
+drop table if exists rp_pixel_private.copia_diaria;
