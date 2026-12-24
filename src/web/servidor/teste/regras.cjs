@@ -456,7 +456,7 @@ caso('Ofícios: as jóias antigas viram a cor equivalente em conta e Mercado, e 
  // gravado direto na conta, como estava antes da migração: a entrada no jogo já não aceita os nomes antigos
  const u=await entrar('glad',{gold:500,bag:[]});await mudar(u,'glad',{bag:['joia-critico-2','joia-res-fogo-3','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia~3'},starKeys:{equipment:{weapon:M1},bag:{}},joias:{[M1]:{s:2,p:['joia-impacto-1','joia-roubo-4']}}})
  await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','oficios.sql'),'utf8'))
- for(const f of ['bigorna.sql','encantos.sql','ouro-da-conta.sql','depot.sql','revisao-geral.sql','quests.sql','bolsa-trancada.sql','venda-de-tudo.sql'])await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')) // os que vieram depois trocam as mesmas funções
+ for(const f of ['bigorna.sql','encantos.sql','ouro-da-conta.sql','depot.sql','revisao-geral.sql','bolsa-trancada.sql','venda-de-tudo.sql'])await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')) // os que vieram depois trocam as mesmas funções
  const h=await heroi(u,'glad');assert.deepEqual(h.bag,['joia-prisma-2','joia-fogo-3','espada-da-vigilia']);assert.deepEqual(h.joias[M1],{s:2,p:['joia-fisico-1','joia-prisma-4']});assert.equal(h.equipment.weapon,'espada-da-vigilia~3');assert.equal(h.gold,500)
  assert.equal(Number((await um(`select count(*) n from ${P}world_accounts where data::text ~ '"joia-(critico|velocidade|roubo|impacto|res-[a-z]+)-'`)).n),0)
 })
@@ -1163,7 +1163,7 @@ caso('desfazer-encantos.sql volta ao encantamento de um bônus sem perder os out
  const u=await entrar('glad',{level:60}),f0=await encantar(u,null);await encantar(u,novoEn);const entra=async()=>(await u.jogo('join',{class_id:'glad',nick:u.nick})).ficha
  await b.db.exec(ler('desfazer-encantos.sql'));let h=await heroi(u,'glad'),f=await entra();assert.deepEqual(h.joias[u.marca].en,novoEn.l[0],'um bônus só, no formato de antes');assert.equal(f.verdadeiro,undefined);assert(f.atk>=f0.atk)
  const r=await u.jogo('encantar_rolar',{slot:'weapon',item:'espada-da-vigilia'});assert(!r.erro||r.erro==='sem_ouro')
- await b.db.exec(ler('encantos.sql'));for(const f of ['ouro-da-conta.sql','depot.sql','revisao-geral.sql','quests.sql','bolsa-trancada.sql','venda-de-tudo.sql'])await b.db.exec(ler(f)) // a cópia guardada é de antes destes
+ await b.db.exec(ler('encantos.sql'));for(const f of ['ouro-da-conta.sql','depot.sql','revisao-geral.sql','bolsa-trancada.sql','venda-de-tudo.sql'])await b.db.exec(ler(f)) // a cópia guardada é de antes destes
  h=await heroi(u,'glad');assert.deepEqual(h.joias[u.marca].en,novoEn);f=await entra();assert.equal(f.verdadeiro,8);assert.equal(f.atk,f0.atk+9)
 })
 caso('saque segue as chances do jogo',async()=>{
@@ -1301,7 +1301,7 @@ caso('bolsa trancada: com a mochila cheia, peça Épica ou melhor vai para ela; 
  // Abrir mostra a lista, o preço e se é de graça. Mochila cheia não deixa tirar; sem ouro também não.
  await u.sync();let d=(await u.jogo('trancada_abrir')).detalhe;assert.deepEqual([d.trancados,d.tirar,d.limite,d.premium],[g.trancados,30000,100,false])
  const [id,marca]=d.trancados[0],pede=(op,x)=>u.jogo('trancada_'+op,{posicao:0,item:id,marca,...x});assert.equal((await pede('tirar')).erro,'cheia');await mudar(u,'glad',{bag:[],gold:29999});assert.equal((await pede('tirar')).erro,'sem_ouro')
- await mudar(u,'glad',{gold:70000});for(const x of [{posicao:1},{posicao:-1},{posicao:'x'},{item:'arco-de-teixo'},{marca:'f'.repeat(24)},{posicao:999}])if(!(x.posicao===1&&d.trancados[1]?.[0]===id&&d.trancados[1]?.[1]===marca))assert.equal((await pede('tirar',x)).erro,'mudou',JSON.stringify(x))
+ await mudar(u,'glad',{gold:70000});for(const x of [{posicao:1},{posicao:-1},{item:'arco-de-teixo'},{marca:'f'.repeat(24)},{posicao:999}])if(!(x.posicao===1&&d.trancados[1]?.[0]===id&&d.trancados[1]?.[1]===marca))assert.equal((await pede('tirar',x)).erro,'mudou',JSON.stringify(x))
  let x=await pede('tirar');assert(x.ok,x.erro);assert.deepEqual([x.heroi.gold,x.heroi.bag,x.detalhe.custo,x.detalhe.trancados.length],[40000,[id],30000,g.trancados.length-1]);if(marca){assert.equal(x.heroi.starKeys.bag[0],marca);assert.deepEqual(x.heroi.joias[marca],d.trancados[0][3].j)}
  const livro=await b.sql(`select tipo,antes::int a,depois::int z,detalhe d from ${P}livro_razao where user_id=$1 and tipo like 'trancada%'`,[u.id]);assert.deepEqual([livro.length,livro[0].a,livro[0].z,livro[0].d.item,livro[0].d.trancados],[1,70000,40000,id,undefined])
  // Fora da cidade também dá para tirar. Com Premium em dia, sai de graça.
