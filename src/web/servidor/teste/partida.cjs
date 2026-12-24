@@ -108,7 +108,8 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
   }
   await p.waitForSelector('#vt:not([hidden])',{timeout:3500})
  }
- const linha=async(nome)=>{await p.locator('#vt .vt-row',{hasText:nome}).first().locator('button').first().click();await p.waitForTimeout(350);return p.textContent('#vt-msg')}
+ // Pelo título da linha: "Repor a barra" também cita o nome das poções.
+ const linha=async(nome)=>{await p.locator('#vt .vt-row',{hasText:nome}).filter({hasNotText:'Repor a barra'}).first().locator('button').first().click();await p.waitForTimeout(350);return p.textContent('#vt-msg')}
  await loja('w_alchemist')
  await p.getByRole('button',{name:/Comprar 5 × Poção de Vida Pequena/}).click()
  await ate(()=>document.querySelector('#vt-msg').textContent.includes('−22 ouro'));await igual()

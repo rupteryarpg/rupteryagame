@@ -66,7 +66,9 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   // nenhum monstro acerta enquanto o tempo acaba: um golpe agora recomeçaria os 20 s
   await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};window.damageMob=damageMob=()=>{};p.batalhaEm=worldTime-18.5;document.querySelector('#rp-casa').click()});assert.equal((await onde())[0],'hades')
   await p.waitForFunction(()=>document.querySelector('#rp-casa').textContent==='IR PARA CASA')
-  await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.waitForTimeout(2000);assert.equal((await onde())[0],'inicial');assert.equal(await p.isVisible('#rp-casa'),false)
+  await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.waitForTimeout(2000);assert.equal((await onde())[0],'inicial');
+  // No salão o mesmo botão leva de volta à caçada
+  await p.waitForFunction(()=>/^VOLTAR · /.test(document.querySelector('#rp-casa').textContent))
   s=await servidor();assert(s.y<1536,'servidor em casa')
   assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, doze caçadas com todas as passagens, Vorgath, caça automática, passagem entre os trechos e IR PARA CASA com 20 s')
  }finally{await j.fechar()}

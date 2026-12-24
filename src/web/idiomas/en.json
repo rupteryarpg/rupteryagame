@@ -3273,5 +3273,8 @@
 "Poções de mana acabando: restam #.":"Running low on mana potions: # left.",
 "Acabaram as poções de vida.":"Out of health potions.",
 "Acabaram as poções de mana.":"Out of mana potions.",
-"# com imbuimento.":"# with an imbuement."
+"# com imbuimento.":"# with an imbuement.",
+"{0} jóias viraram {1} × {2}.":"{0} gems became {1} × {2}.",
+"{0} jóias viraram {1} × {2}":"{0} gems became {1} × {2}",
+"Fundir {0}":"Fuse {0}"
 }

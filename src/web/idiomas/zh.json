@@ -3273,5 +3273,8 @@
 "Poções de mana acabando: restam #.":"法力药水快用完了：剩余#瓶。",
 "Acabaram as poções de vida.":"生命药水用完了。",
 "Acabaram as poções de mana.":"法力药水用完了。",
-"# com imbuimento.":"#件带灌注。"
+"# com imbuimento.":"#件带灌注。",
+"{0} jóias viraram {1} × {2}.":"{0}个宝石合成为{1} × {2}。",
+"{0} jóias viraram {1} × {2}":"{0}个宝石合成为{1} × {2}",
+"Fundir {0}":"合成{0}个"
 }

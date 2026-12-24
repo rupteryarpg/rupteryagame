@@ -3273,5 +3273,8 @@
 "Poções de mana acabando: restam #.":"Se acaban las pociones de maná: quedan #.",
 "Acabaram as poções de vida.":"Se acabaron las pociones de vida.",
 "Acabaram as poções de mana.":"Se acabaron las pociones de maná.",
-"# com imbuimento.":"# con imbuición."
+"# com imbuimento.":"# con imbuición.",
+"{0} jóias viraram {1} × {2}.":"{0} gemas se convirtieron en {1} × {2}.",
+"{0} jóias viraram {1} × {2}":"{0} gemas se convirtieron en {1} × {2}",
+"Fundir {0}":0
 }

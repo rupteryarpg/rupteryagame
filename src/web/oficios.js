@@ -308,7 +308,12 @@ const RPOficios=window.RPOficios=(()=>{
   const soltas=[...new Set(rupteryaRPG.bag().filter(id=>RPJoias.ler(id)))];
   for(const id of soltas){
    const q=conta(id),j=RPJoias.ler(id),r=linha(book.get(id),RPJoias.nome(id)+' ×'+q,RPJoias.efeito(j));
-   if(RPJoias.podeFundir(book.get(id))){const b=button('Fundir 4',async()=>{await RPJoias.fundir(id,joiaCtx,st);joias()},'rk-compra');b.disabled=!!bloqueio();r.append(b)}
+   if(RPJoias.podeFundir(book.get(id))){
+    // Uma fusão, ou todas de uma vez: quantas dá para pagar com as que estão na mochila.
+    const C=RPJoias.C,preco=C.fundir[j.tier-1],todas=Math.min(Math.floor(q/C.fusao),Math.floor(p.gold/preco));
+    const funde=(txt,vezes)=>{const b=button(txt,async()=>{for(const x of r.querySelectorAll('button'))x.disabled=true;await RPJoias.fundir(id,joiaCtx,st,vezes);const fim=st.textContent;joias();document.getElementById('kt-enc-s').textContent=fim},'rk-compra');b.title=fmt(preco*vezes)+' ouro';b.disabled=!!bloqueio(preco);r.append(b)};
+    funde('Fundir 4',1);if(todas>1)funde('Fundir '+todas*C.fusao,todas)
+   }
    lista.append(r)
   }
   if(!lista.children.length)lista.append(el('small','','Nenhuma peça com encaixe. Elas caem dos monstros, e a forja abre encaixes no +3, +6 e +9.'));
