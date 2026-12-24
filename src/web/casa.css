@@ -13,7 +13,7 @@ html body #kt-encanto .cs-corpo p,html body #kt-encanto .cs-abre li{margin:0;fon
 html body #kt-encanto .cs-corpo .cs-nota{margin-bottom:12px}
 html body #kt-encanto .cs-corpo .cs-aviso{color:var(--of-ouro)}
 html body #kt-encanto .cs-abre{display:grid;gap:5px;margin:0 0 14px;padding:0 0 0 18px;list-style:square}
-html body #kt-encanto .cs-obra>button{min-height:42px;margin-top:14px;padding:0 22px 4px;font:400 22px/1 var(--of-tipo)}
+html body #kt-encanto .cs-obra>button{display:block;min-width:0!important;width:260px;max-width:100%;min-height:42px;margin-top:14px;padding:0 22px 4px;font:400 22px/1 var(--of-tipo)}
 html body #kt-encanto .cs-custo{display:flex;flex-wrap:wrap;gap:6px 10px;margin:0;padding:0;list-style:none}
 html body #kt-encanto .cs-custo li{display:flex;align-items:center;gap:5px;font:400 18px/1 var(--of-tipo);color:#ff8a72}
 html body #kt-encanto .cs-custo li b{font-weight:400}
@@ -30,7 +30,7 @@ html body #kt-encanto .cs-nome{font:400 18px/1.02 var(--of-tipo);color:var(--of-
 html body #kt-encanto .cs-movel small{font:400 15px/1 var(--of-tipo);color:var(--of-nevoa)}
 html body #kt-encanto .cs-movel .cs-custo{justify-content:center;gap:4px 7px}
 html body #kt-encanto .cs-movel .cs-custo li{font-size:16px}
-html body #kt-encanto .cs-movel .cs-custo .kt-art{width:24px;height:24px}
+html body #kt-encanto .cs-movel .cs-custo .kt-art{width:30px;height:30px}
 html body #kt-encanto .cs-movel button{margin-top:auto;width:100%;min-width:0!important;min-height:34px;height:34px;padding:0 4px 4px;font:400 18px/1 var(--of-tipo)}
 html body #kt-encanto .cs-onde{width:100%;min-height:36px;padding:2px 4px 4px;font:400 17px/1 var(--of-tipo);color:var(--of-papel);background:#100f1b;border:2px solid #2c2a3a}
 html body #kt-encanto .cs-herois{display:grid;gap:6px}
@@ -38,6 +38,6 @@ html body #kt-encanto .cs-heroi{display:grid;grid-template-columns:minmax(0,1fr)
 html body #kt-encanto .cs-heroi.cs-posto{background:#221e2a;border-color:#a87a3c}
 html body #kt-encanto .cs-heroi b{font:400 20px/1 var(--of-tipo);color:var(--of-papel)}
 html body #kt-encanto .cs-heroi small{font:400 17px/1 var(--of-tipo);color:var(--of-nevoa)}
-html body #kt-encanto .cs-heroi button{grid-area:1/2/3/3;min-height:38px;padding:0 14px 4px;font:400 18px/1 var(--of-tipo)}
+html body #kt-encanto .cs-heroi button{grid-area:1/2/3/3;min-width:0!important;width:150px;min-height:38px;padding:0 14px 4px;font:400 18px/1 var(--of-tipo)}
 @media(max-height:560px){html body #kt-encanto.of-casa{height:98dvh;max-height:98dvh;padding-bottom:4px} html body #kt-encanto.of-casa>header{min-height:0;padding:2px 8px} html body #kt-encanto .cs-abas{margin:5px 0 5px} html body #kt-encanto .cs-corpo{padding:7px 9px}}
 @media(max-width:699px){html body #kt-encanto.of-casa{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;padding:0 4px 8px} html body #kt-encanto .cs-grade{grid-template-columns:repeat(2,minmax(0,1fr))} html body #kt-encanto .cs-abas button{font-size:18px}}

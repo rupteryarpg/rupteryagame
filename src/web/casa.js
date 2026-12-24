@@ -3,7 +3,7 @@
 // A casa é da conta. Preços e lugares: casa.json, a mesma tabela do servidor (servidor/casa-do-jogador.sql), que é quem cobra e guarda.
 //  estado: {nivel, feitos: ['tapete:bosque'], postos: {tapete:'bosque'}, trofeus: {w_dragon: hora}, parede: [chefe ou null ×3], descanso, xp, herois: {id: [nível, xp]}}
 const RPCasa=window.RPCasa=(()=>{
- const G=/* @json casa.json */null;const {round,floor}=Math;
+ const G=/* @json casa.json */null;const {round,floor,sin}=Math;
  // A arte e o mapa são do jogo, que carrega depois deste arquivo: liga() pega os dois no primeiro uso.
  let A=null,FAIXA=null;const liga=()=>{A??=LATERAL_MOVEIS;FAIXA??=Lateral.zonas.inicial.faixas.find(f=>f.cena==='casa')};
  const REGIAO={bosque:'Bosque de Sylvaren',cnossos:'Ruínas de Cnossos',nerethis:'Nerethis',vorgath:'Vorgath'};
@@ -30,13 +30,20 @@ const RPCasa=window.RPCasa=(()=>{
   if(tem('tapete'))pe('tapete-'+E.postos.tapete);
   if(tem('mesa'))pe('mesa-'+E.postos.mesa);
   if(tem('luminaria')){pe('luminaria-'+E.postos.luminaria);const [x,y,r,cor,f]=A.luz[E.postos.luminaria];c.save();LateralCenas.lista(c,{},[['l',[[x,y,r,cor,f],[x,y+58,r*1.3,cor,f*.5]]]],x0,yh,cx,cy,vw,vh,t);c.restore()}
-  if(E.descanso&&E.descanso!==p?.id&&E.herois[E.descanso])repousa(c,x0+376,yh+44,t)
+  if(E.descanso&&E.descanso!==p?.id&&E.herois[E.descanso])repousa(c,x0,yh,t)
  }
- // Quem descansa fica de pé entre a cama e a lareira, com o balão do sono. É só o desenho dele: não ocupa lugar nem recebe clique.
- function repousa(c,x,y,t){
-  ellipse(c,x,y,13,5,'#242b2266');try{sprite(c,{id:E.descanso,x,y,dir:'right',flip:false,moving:false,dead:false,phase:0,action:null},t)}catch{return}
-  c.font='13px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410';c.strokeText('Descansando',x,y-48);c.fillStyle='#bfe3ff';c.fillText('Descansando',x,y-48);
-  for(let i=0;i<3;i++){const f=(t*.45+i/3)%1;c.globalAlpha=f<.15?f/.15:1-f;c.fillStyle='#e8f4ff';c.strokeText('z',x+12+f*12,y-34-f*20);c.fillText('z',x+12+f*12,y-34-f*20)}c.globalAlpha=1
+ // Quem descansa dorme na cama: só a cabeça aparece, no travesseiro, com a manta por cima do corpo. É só desenho: não ocupa lugar nem recebe clique.
+ // SONO: onde fica a cabeça de cada um, em px a partir do pé (para a direita, para cima), onde ficam os olhos e a cor da pálpebra.
+ let deitado=null;const SONO={arch:[-1,38,-4,35,'#e8b796'],clerig:[-1,36,-1,34,'#f6ca9f'],dwarf:[-1,27,-4,23,'#e69c69'],glad:[-1,37,-4,34,'#f6ca9f'],mage:[-1,36,-1,35,'#f6ca9f'],monk:[3,37,4,37,'#f6ca9f'],pyro:[-3,37],viking:[-9,37,-10,35,'#f6ca9f']};
+ function repousa(c,x0,yh,t){
+  const g=(deitado??=el('canvas')).getContext('2d');if(deitado.width!==120)deitado.width=deitado.height=120;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,120,120);g.imageSmoothingEnabled=false;
+  const [hx,ha,ex,ea,pele]=SONO[E.descanso]||[0,37];
+  try{sprite(g,{id:E.descanso,x:60,y:100,dir:'right',flip:true,moving:false,dead:false,phase:0,action:null},0)}catch{return}
+  if(pele){g.fillStyle=pele;g.fillRect(60+ex-4,98-ea,8,4);g.fillStyle='#6b3325';g.fillRect(60+ex-4,100-ea,3,1);g.fillRect(60+ex+2,100-ea,2,1)}
+  const f=sin(t*1.6)>0?0:1;c.save();c.imageSmoothingEnabled=false;c.beginPath();c.ellipse(x0+349,yh-17,12,12,0,0,7);c.clip();c.translate(x0+350-ha,yh-17-hx);c.rotate(Math.PI/2);c.drawImage(deitado,-60,-100);c.restore();
+  const q=A.pecas.cobertor[0];c.drawImage(folha,q[0],q[1],q[2],q[3]-f,x0+q[4],yh+q[5]+f,q[2],q[3]-f);
+  c.font='13px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410';c.fillStyle='#e8f4ff';
+  for(let i=0;i<3;i++){const k=(t*.4+i/3)%1;c.globalAlpha=k<.15?k/.15:1-k;c.strokeText('z',x0+356+k*9,yh-32-k*24);c.fillText('z',x0+356+k*9,yh-32-k*24)}c.globalAlpha=1
  }
  // ---------- janela ----------
  const conta=id=>(raw()?.bag||[]).filter(k=>k===id).length,ouro=()=>p?.gold||0;
@@ -46,7 +53,7 @@ const RPCasa=window.RPCasa=(()=>{
   liga();const c=el('canvas','cs-foto'),Q=A.pecas[chave]||[];c.width=larg;c.height=alt;
   const pinta1=()=>{const im=arte();if(!im){setTimeout(pinta1,120);return}const a=Math.min(...Q.map(q=>q[4])),b=Math.min(...Q.map(q=>q[5])),w=Math.max(...Q.map(q=>q[4]+q[2]))-a,h=Math.max(...Q.map(q=>q[5]+q[3]))-b,z=Math.min(1,larg/w,alt/h),g=c.getContext('2d');
    g.imageSmoothingEnabled=false;g.translate(round((larg-w*z)/2),round((alt-h*z)/2));g.scale(z,z);for(const q of Q)g.drawImage(im,q[0],q[1],q[2],q[3],q[4]-a,q[5]-b,q[2],q[3]);
-   if(apagado){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#0b0c16e6';g.fillRect(0,0,larg,alt)}};
+   if(apagado){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#3a3654ea';g.fillRect(0,0,larg,alt)}};
   if(Q.length)pinta1();return c
  }
  function custo(c){
@@ -103,7 +110,7 @@ const RPCasa=window.RPCasa=(()=>{
    if(!vagas){b.append(el('p','cs-nota cs-aviso','A vaga de descanso abre no nível 2 da casa.'));return}
    const u=el('div','cs-herois');
    for(const c of classes){const h=E.herois[c.id];if(!h)continue;const jogo=c.id===p.id,desc=E.descanso===c.id,l=el('div','cs-heroi'+(desc?' cs-posto':''));l.append(el('b','',c.name),el('small','',jogo?'Em jogo':desc?'Nível '+h[0]+' · recebeu '+fmt(E.xp)+' de XP':'Nível '+h[0]));
-    const x=button(desc?'Tirar':'Descansar',()=>faz(desc?{acao:'descansar'}:{acao:'descansar',heroi:c.id},desc?c.name+' saiu do descanso.':c.name+' está descansando.'),desc?'':'rk-compra');x.disabled=jogo&&!desc;l.append(x);u.append(l)}
+    const x=button(desc?'Acordar':'Descansar',()=>faz(desc?{acao:'descansar'}:{acao:'descansar',heroi:c.id},desc?c.name+' saiu do descanso.':c.name+' está descansando.'),desc?'':'rk-compra');x.disabled=jogo&&!desc;l.append(x);u.append(l)}
    if(u.children.length<2)b.append(el('p','cs-nota cs-aviso','Crie outro personagem para usar a vaga.'));b.append(u)
   }
  };

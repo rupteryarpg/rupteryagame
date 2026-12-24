@@ -27,12 +27,21 @@ def _tapete(reg):
         au,av=np.abs(u),np.abs(v);TV=TRY*1.9
         if reg=='bosque':   # couro de lagarto inteiro: patas, espinhaço de escamas e a barra costurada
             F=np.zeros_like(u)      # corpo, pescoço, quatro patas e o rabo, somados como massa: o contorno sai macio
-            for a,b_,ra,rb,g in ((0,0,50,27,0),(-54,2,24,13,0),(-44,-31,17,10,.75),(-46,33,17,10,-.75),(42,-32,17,10,-.75),(44,32,17,10,.75),(62,0,26,9,0),(86,3,20,5,.12)):
+            for a,b_,ra,rb,g in ((0,0,50,27,0),(-58,0,20,15,0),(-76,0,15,9,0),(-44,-31,17,10,.75),(-46,33,17,10,-.75),(42,-32,17,10,-.75),(44,32,17,10,.75),(62,0,26,9,0),(86,3,20,5,.12)):
                 U,V=u-a,v-b_;F+=np.exp(-((U*math.cos(g)+V*math.sin(g))/ra)**2*1.1-((-U*math.sin(g)+V*math.cos(g))/rb)**2*1.1)
             F+=(ruido(W,H,9,5,1207)-.5)*.10;m=F>.40;q=F;b=m&(F<.52)
-            t=.62+n*.36+fio;esc=((np.floor(u/6.5)+np.floor(v/6.5))%2)*.10+.12*(((u/6.5)%1)<.22)+.10*(((v/6.5)%1)<.25);d=np.exp(-(v/15)**2)*np.clip(1.25-np.abs(u-8)/74,0,1);t=t-d*(.16+esc)
-            poe(o,m,t,COURO);z=m&(d>.42)&(((u/6.5)%1)<.30)&(((v/6.5)%1)<.45);o[z]=tinta(np.clip(.74+n*.4,.1,.95),VERDE,.1)[z]
-            z=m&(F>.58)&(F<.64)&(np.sin(an*50)>.0);o[z,:3]=COURO[6];poe(o,b,.40+n*.3+fio,COURO)
+            # escama de telha: fileiras desencontradas, luz em cima e sombra na emenda; verde de lagarto por tudo, mais escuro no lombo, e só a beira é couro cru
+            fil=np.floor(v/5.2);su=((u+(fil%2)*3.4)/6.8)%1;sv=(v/5.2)%1;esc=-.20*(sv>.78)-.16*(np.abs(su-.5)>.42)+.12*(sv<.25)*(np.abs(su-.5)<.3)+.10*(ruido(W,H,3,3,1209)-.5)
+            d=np.exp(-(v/20)**2)*np.clip(1.25-np.abs(u-4)/84,0,1);t=.66+n*.5+esc-.26*d-.10*np.clip((.62-F)/.2,0,1);poe(o,m,t,VERDE)
+            fa=m&(d>.30)&(np.sin(u*.21+.6*np.sin(v*.12))>.55);o[fa]=tinta(np.clip(.22+n*.4+esc*.7,.03,.9),VERDE,.1)[fa]            # listras escuras atravessadas
+            z=m&(np.abs(v)<2.8)&(u>-46)&(u<100);o[z]=tinta(np.clip(.30+.55*((((u/7.5)%1)<.55))+n*.3,.05,.97),OSSON,.1)[z]            # espinhaço
+            for b_ in(-8,8):z=np.hypot(u+70,(v-b_))<3.6;o[z,:3]=OURO[4];z=np.hypot((u+70)*2.2,(v-b_))<3.2;o[z,:3]=COURO[0]
+            for b_ in(-2.5,2.5):z=np.hypot(u+88,(v-b_)*1.1)<1.5;o[z,:3]=COURO[0]
+            b=m&(F<.50);poe(o,b,.62+n*.4+fio,COURO);z=m&(F>=.50)&(F<.54)&(np.sin(an*64)>-.2);o[z,:3]=COURO[1]
+            for a,b_ in ((-53,-41),(-55,43),(51,-42),(53,42)):  # três garras de osso em leque na ponta de cada pata
+                g=math.atan2(np.sign(b_)*.8,np.sign(a)*.6)
+                for k in(-.62,0,.62):
+                    c_,s_=math.cos(g+k),math.sin(g+k);p=(u-a)*c_+(v-b_)*s_;l=np.abs(-(u-a)*s_+(v-b_)*c_);z=(p>4)&(p<13)&(l<2.9*(1-(p-4)/11));o[z]=np.append(OSSON[4],255);z&=(-(u-a)*s_+(v-b_)*c_)>.6;o[z,:3]=OSSON[2];m=m|z|((p>4)&(p<13)&(l<2.9*(1-(p-4)/11)))
         elif reg=='cnossos':  # tapete de lã com a grega em volta e o disco de penas no meio
             m=(au<TRX*.97)&(av<TV*.93);t=.62+n*.24+fio;poe(o,m,t-.05,TERRA);e=np.minimum(TRX*.97-au,(TV*.93-av));z=m&(e<4);o[z]=tinta(np.clip(.74+n*.3+fio,.1,.95),CREME,.1)[z];z=m&(e>=4)&(e<16);o[z]=tinta(np.clip(.52+n*.3+fio,.1,.95),EGEU,.1)[z]
             k=np.where(TRX*.97-au<TV*.93-av,v,u);g=(k%12);f=(e-5.2)/9.6;linhas_=((f<.16)|((g<2)&(f<1.))|((f>.84)&(g<9))|((g>7)&(g<9)&(f>.42))|((f>.42)&(f<.58)&(g>4)&(g<9)));z=m&(e>=5.2)&(e<14.8)&linhas_;o[z]=tinta(np.clip(.80+n*.3+fio,.1,.97),CREME,.1)[z]
@@ -119,10 +128,11 @@ def mesa(reg):
         for a,b in((-7,-15),(0,-18),(7,-15)):tubo(o,curva([(cx-14,tp-9,1.0),(cx-14+a*.8,tp-9,1.0),(cx-14+a,tp+b+4,1.0)]),PRATA,1451+a,casca=0,contorno=False);z=(np.abs(x-cx+14-a)<1.4)&(y>=tp+b-3)&(y<tp+b+3);poe(o,z,.8-.05*(y-tp-b),CREME)
         z=(x>=cx+3)&(x<cx+21)&(y>=tp-7)&(y<tp);poe(o,z,.52+gr(w,h,1453,4,.3),SEDA);z=(x>=cx+5)&(x<cx+21)&(y>=tp-5)&(y<tp-1);poe(o,z,.82-.14*(y%2),CREME);z=(x>=cx+3)&(x<cx+21)&(y==tp-7);o[z,:3]=SEDA[4];o[tp-4:tp-2,cx+3:cx+6,:3]=PRATA[4];bola(o,cx+13,tp-10,4.2,3.4,ESTIGE,1455,base_=.7)
     else:   # laje de basalto rachada em brasa sobre dois chifres de demônio; caldeirão e adaga
-        for s in(-1,1):tubo(o,curva([(cx+s*10,36,4.6),(cx+s*22,42,3.8),(cx+s*23,51,2.6),(cx+s*17,57,1.0)]),pal('0c080a 241a1c 40302e 62504a 8c786a c0aa92'),1461+s,casca=.45)
-        z=(np.abs(x-cx)<=10)&(y>=36)&(y<54);z=quebra(z,1463,1.6,6);poe(o,z,.42+gr(w,h,1465,5,.6),BREUV);z=quebra((np.abs(x-cx)<=26)&(y>=tp)&(y<tp+8),1467,1.6,8);poe(o,z,.58+.26*(y<=tp+1)-.24*(y>tp+5)+gr(w,h,1469,5,.5),BREUV)
-        v=np.abs(fbm(w,h,13,9,1471,3)-.5);r=(o[...,3]>0)&(v<.030)&(y>tp+1);o[r]=tinta(np.clip(.9-v[...]*14,.1,.98),LAVA,.1)[r];r=(o[...,3]>0)&(v>=.030)&(v<.052)&(y>tp+1);o[r,:3]=CROSTA[3]
-        torno(o,cx-11,tp-13,(7,9,8,8,9,9,9,9,8,7,6,5,6),BREUV,1473,.10);z=(np.abs(x-cx+11)<=7)&(y>=tp-14)&(y<tp-12);poe(o,z,.9-.05*np.abs(x-cx+11),LAVA);z=(np.abs(x-cx+11)<=9)&(y==tp-8)&((x%3)<2);o[z,:3]=OURO[3]
+        BAS=pal('140e12 2c2024 4a383a 6c5452 927670 b89c90')
+        for s in(-1,1):tubo(o,curva([(cx+s*12,37,4.8),(cx+s*22,42,4.0),(cx+s*22.5,50,2.8),(cx+s*17,56,1.2)]),OSSON,1461+s,casca=.3)
+        z=quebra((np.abs(x-cx)<=9+(y>52)*3)&(y>=36)&(y<57),1463,1.2,6);poe(o,z,.56-.018*(x-cx)+gr(w,h,1465,5,.4),BAS);z=quebra((np.abs(x-cx)<=26)&(y>=tp)&(y<tp+8),1467,1.2,8);poe(o,z,.66+.30*(y<=tp+1)-.26*(y>tp+5)+gr(w,h,1469,5,.35),BAS)
+        v=np.abs(fbm(w,h,11,9,1471,3)-.5);k=(np.abs(x-cx)<=26)&(o[...,3]>0)&((y>tp+1)&(y<tp+7)|(y>39)&(np.abs(x-cx)<9));r=k&(v<.050);o[r]=tinta(np.clip(1.05-v*12,.1,.98),LAVA,.1)[r];r=k&(v>=.050)&(v<.075);o[r,:3]=CROSTA[4]
+        torno(o,cx-11,tp-13,(7,9,8,8,9,9,9,9,8,7,6,5,6),BAS,1473,.10);z=(np.abs(x-cx+11)<=7)&(y>=tp-14)&(y<tp-12);poe(o,z,.9-.05*np.abs(x-cx+11),LAVA);z=(np.abs(x-cx+11)<=9)&(y==tp-8)&((x%3)<2);o[z,:3]=OURO[3]
         for k in range(17):a=cx+5+k;b=tp-2-(k>4)*(k-4)*.35;o[int(b),a]=np.append(PRATA[4 if k>4 else 1],255);o[int(b)+1,a]=np.append(PRATA[2] if k>4 else CROSTA[4],255)
         o[tp-4:tp+1,cx+9]=np.append(OURO[3],255)
     return contorna(o,CONT)
@@ -144,40 +154,57 @@ def vaso(reg):
         torno(o,cx,18,(9,10,10,9,9,8,7,6,4,4,6,8,9),BREUV,1551,.08);z=(np.abs(x-cx)<=8)&(y>=17)&(y<19);poe(o,z,.9-.06*np.abs(x-cx),LAVA);z=(np.abs(x-cx)<=9)&(y==22)&((x%4)<2);o[z,:3]=OURO[3]
         cola(o,chama_(18,18,1553,n=1),cx-9,1,atras=True)
     return contorna(o,CONT)
+def varao(reg):
+    w,h=196,12;o=vazio(w,h);x,y=G(w,h);p=dict(bosque=CAR[1:],cnossos=BRONZE,nerethis=PRATA,vorgath=FER)[reg];z=(y>=5)&(y<8)&(x>5)&(x<w-6);poe(o,z,.72-.24*(y-5)+gr(w,h,1571,6,.25),p,.05)
+    for a in(5,w-6):bola(o,a,6,4.2,4.2,OURO if reg=='vorgath' else p,1573+a,base_=.66)
+    for a in [16+i*6 for i in range(5)]+[w-17-i*6 for i in range(5)]:z=(np.abs(x-a)<1)&(y>=4)&(y<11);o[z]=np.append(p[-2],255);o[8:11,a+1]=np.append(p[0],255)
+    for a in(48,w-49):z=(np.abs(x-a)<2)&(y<6);poe(o,z,.5,p)      # suportes na parede
+    return contorna(o,CONT)
 def janela_(reg):
     P=dict(bosque=(VERDE,COURO),cnossos=(CREME,EGEU),nerethis=(SEDA,PRATA),vorgath=(CROSTA,OURO))[reg];a=cortina(25,88,P[0],31,1,ouro=P[1]);b=cortina(25,88,P[0],37,-1,ouro=P[1]);return a,b,vaso(reg)
 # ---------- troféus: a cabeça ou a arma do chefe numa tábua com chapa de ouro ----------
-def tabua_(w,h,seed):
-    x,y=G(w,h);X=np.abs(x-(w-1)/2)/(w/2);v=y/h;b=np.where(v<.56,1.-.05*np.sin(v*5.6),np.sqrt(np.clip(1-((v-.56)/.46)**2,0,1)));m=quebra(np.pad((X<b*.98)&(v>.02+.06*(1-X)),3),seed,.7,8)[3:-3,3:-3];d=nd.distance_transform_edt(np.pad(m,1))[1:-1,1:-1];o=vazio(w,h);t=.50-.18*(x/w)-.10*v+(fbm(w,h,3,22,seed+1,3)-.5)*.5;t=np.where(d<3.4,t+.20,t);t=np.where((d>=3.4)&(d<4.4),t-.28,t);poe(o,m,t,CAR);poe(o,(np.abs(x-(w-1)/2)<7)&(y>=h-11)&(y<h-7)&m,.8-.03*(x-w/2),OURO);return contorna(o,CONT)
+def tabua_(w,h,seed,campo_=None):
+    x,y=G(w,h);X=np.abs(x-(w-1)/2)/(w/2);v=y/h;b=np.where(v<.56,1.-.05*np.sin(v*5.6),np.sqrt(np.clip(1-((v-.56)/.46)**2,0,1)));m=quebra(np.pad((X<b*.98)&(v>.02+.06*(1-X)),3),seed,.7,8)[3:-3,3:-3];d=nd.distance_transform_edt(np.pad(m,1))[1:-1,1:-1];o=vazio(w,h);t=.50-.18*(x/w)-.10*v+(fbm(w,h,3,22,seed+1,3)-.5)*.5;t=np.where(d<3.4,t+.20,t);t=np.where((d>=3.4)&(d<4.4),t-.28,t);poe(o,m,t,CAR);
+    if campo_ is not None:z=m&(d>4.4);poe(o,z,.62-.16*(x/w)-.10*v+(fbm(w,h,3,22,seed+1,3)-.5)*.3,campo_)
+    c=(w-1)/2;z=(np.abs(x-c)<8)&(y>=h-12)&(y<h-5)&m;o[z,:3]=pal(CONT)[0];z=(np.abs(x-c)<7)&(y>=h-11)&(y<h-6)&m;poe(o,z,.74+.24*(y==h-11)-.34*(y==h-7)-.03*(x-c),OURO);z=(np.abs(x-c)<5)&(y==h-9)&((x%3)<2);o[z,:3]=OURO[1];return contorna(o,CONT)
 K_={'w_gryphon':((48,46),2.0,[[(120,60),(134,48),(150,56),(163,78),(159,92),(150,98),(154,113),(141,120),(127,108),(117,92),(117,74)]]),
  'w_rider':((49,42),1.4,[[(61,115),(80,114),(108,130),(108,140),(93,147),(82,157),(60,158)]]),   # o cavalo sem cavaleiro: crina e olho de fogo verde
  'w_minotaur':((38,65),1.753,[[(62,60),(98,60),(130,60),(130,86),(117,95),(111,101),(105,110),(95,110),(86,99),(79,96),(62,90)]]),
- 'w_medusa':((119,119),2.264,[[(116,116),(228,116),(236,150),(222,178),(196,178),(180,160),(160,150),(140,170),(130,192),(116,192)]]),
+ 'w_medusa':((119,119),2.264,[[(116,116),(228,116),(236,150),(222,178),(196,178),(184,156),(174,166),(150,166),(140,170),(130,192),(116,192)]]),   # a cabeça com as cobras
  'w_dragon':((90,32),2.097,[[(86,28),(152,28),(153,44),(141,58),(139,76),(128,85),(123,101),(108,102),(111,88),(98,96),(86,92)]]),
- 'w_demon':((37,54),1.752,[[(120,100),(168,100),(171,126),(161,135),(159,143),(150,151),(144,163),(135,151),(129,143),(123,134)]])}
+ 'w_demon':((37,54),1.752,[[(120,100),(168,100),(171,126),(161,135),(159,143),(150,149),(144,156),(135,149),(129,143),(123,134)]])}
 def trofeu(chave):
     (bx,by),f,L=K_[chave];a=monstro(chave);h,w=a.shape[:2];P=[]
     for q in L:
         m=poligono(w,h,[((x-bx)/f,(y-by)/f) for x,y in q]);z=a.copy();z[~m]=0
-        if chave=='w_medusa':r,g,b=[z[...,i].astype(int) for i in range(3)];z[(r>g+12)&~((r>150)&(g<90)&(b<90))]=0;z[(z[...,3]>0)&(nd.label(z[...,3]>0)[0]!=np.bincount(nd.label(z[...,3]>0)[0][z[...,3]>0]).argmax())]=0
+        if chave=='w_medusa':r,g,b=[z[...,i].astype(int) for i in range(3)];yy=np.arange(h)[:,None]*np.ones(w);z[(yy>(153-by)/f)&(r>g+12)&~((r>150)&(g<90)&(b<90))]=0;z[(z[...,3]>0)&(nd.label(z[...,3]>0)[0]!=np.bincount(nd.label(z[...,3]>0)[0][z[...,3]>0]).argmax())]=0
+        if chave=='w_medusa':   # duas cobras do cabelo caem de cada lado do pescoço, e o pescoço termina em ponta
+            for X,Y,f_ in ((20,13,1),(8,13,-1)):q=a[12:26,33:41][:,::f_];k=q[...,3]>0;z[Y:Y+14,X:X+8][k]=q[k]
+            q=a[14:20,14:23];k=(q[...,3]>0)&(np.abs(np.arange(9)-4)[None]<=4.6-np.arange(6)[:,None]*.5)&(z[14:20,14:23,3]==0);z[14:20,14:23][k]=q[k]
         P.append(recorta(z))
-    c=P[0];W_,H_=max(40,c.shape[1]-6),50;o=vazio(max(W_,c.shape[1])+6,H_+max(0,c.shape[0]-34)+6);t=tabua_(W_-4 if chave!='w_medusa' else 42,H_-4,1601+len(chave));w,h=o.shape[1],o.shape[0];cola(o,t,(w-t.shape[1])//2,h-t.shape[0])
-    y=h-t.shape[0]//2-c.shape[0]//2-4;x=(w-c.shape[1])//2;s=np.zeros(o.shape[:2],bool);k=c[...,3]>0;s[y+2:y+2+c.shape[0],x+2:x+2+c.shape[1]]=k[:h-y-2,:w-x-2];z=s&(o[...,3]>0);o[z,:3]=(o[z,:3]*.45).astype(np.uint8);cola(o,c,x,y);return recorta(o)
+    c=P[0];W_,H_=max(40,c.shape[1]-6),46;CP={'w_medusa':pal('3a3444 5c5468 80788a a49ca8 c4bcc0'),'w_demon':pal('4a3a34 7a6450 a88c6c ccb088 e4d0a8'),'w_dragon':pal('4a2018 6e3222 94482e b8643e d08854')}.get(chave);o=vazio(max(W_,c.shape[1])+6,H_+max(0,c.shape[0]-34)+6);t=tabua_(W_-4 if chave!='w_medusa' else 42,H_-4,1601+len(chave),CP);w,h=o.shape[1],o.shape[0];cola(o,t,(w-t.shape[1])//2,h-t.shape[0])
+    y=max(0,h-13-c.shape[0]);x=(w-c.shape[1])//2;s=np.zeros(o.shape[:2],bool);k=c[...,3]>0;s[y+2:y+2+c.shape[0],x+2:x+2+c.shape[1]]=k[:h-y-2,:w-x-2];z=s&(o[...,3]>0);o[z,:3]=(o[z,:3]*.45).astype(np.uint8);cola(o,c,x,y);return recorta(o)
 # ---------- exporta ----------
-REG=('bosque','cnossos','nerethis','vorgath');PAREDE=((78,-74),(408,-85),(479,-80))   # meio de cada troféu, na ordem dos lugares da parede
-MESA=(82,13);LUM=(503,15);CORT=((123,-93),(279,-93));VASO=(214,-15)
+REG=('bosque','cnossos','nerethis','vorgath');PAREDE=((78,-74),(408,-85),(478,-80))   # meio de cada troféu, na ordem dos lugares da parede
+MESA=(77,17);LUM=(503,15);CORT=((123,-93),(279,-93));VASO=(214,-15)
+def cobertor(w=42,h=17):
+    """o volume de quem dorme debaixo da manta da cama (casa.cama): pé, joelho e ombro. Emenda na manta, sem contorno embaixo"""
+    o=vazio(w,h);x,y=G(w,h);u=x/(w-1);al=(h-3)*np.clip(.46+.10*np.exp(-((u-.10)/.09)**2)+.14*np.exp(-((u-.45)/.16)**2)+.40*np.clip((u-.55)/.33,0,1)**.8,0,1)*np.clip(u/.05,0,1)**.5*np.clip((1-u)/.05,0,1)**.4;topo=h-1-al;m=(y>=topo)&(x>0)&(x<w-1)
+    t=.90-.034*(y-topo)-.10*np.exp(-((u-.28-.004*(y))/.030)**2)-.10*np.exp(-((u-.63+.005*y)/.030)**2)+(ruido(w,h,9,3,1701)-.5)*.12;poe(o,m,t,pal('5a4a44 86705c b09a7c d6c29c f0e2c0'),.08)
+    z=m&(x>w-7);poe(o,z,.96-.03*(y-topo),pal('948488 bcaeac dcd2c8 f4ecdc fffaf0'));e=m&~np.vstack([np.zeros((1,w),bool),m[:-1]]);o[e,:3]=pal('3a2a28')[0];return o
 def tudo():
     c=casa(2);L=luz_do_chao(c);b=lambda a,x,y,n=32:indexa(c.banha(a,int(x),int(y)),n);R={}
     pe=lambda a,X,Y:(a,int(X-a.shape[1]//2),int(Y-a.shape[0]))
     for r in REG:
         R['tapete-'+r]=[tapete(r,L)]
         a,f,l=luminaria(r);a,x,y=pe(a,*LUM);R['luminaria-'+r]=[(b(a,x,y),x,y)]
-        if f:q,dx,dy=f;n=8;w=q.shape[1]//n;R['luminaria-'+r].append((q,LUM[0]+dx-w//2,LUM[1]+dy-q.shape[0]+4,n))
+        if f:q,dx,dy=f;n=8;w=q.shape[1]//n;R['luminaria-'+r].insert(0,(q,LUM[0]+dx-w//2,LUM[1]+dy-q.shape[0]+4,n)) # atrás da peça: a chama sai de dentro
         R['luz-'+r]=[LUM[0]+l[0],LUM[1]+l[1],*l[2:]]
         a,x,y=pe(mesa(r),*MESA);R['mesa-'+r]=[(b(a,x,y),x,y)]
-        e,d,v=janela_(r);v,vx,vy=pe(v,*VASO);R['janela-'+r]=[(b(v,vx,vy),vx,vy),(b(e,CORT[0][0]-12,CORT[0][1],24),CORT[0][0]-12,CORT[0][1]),(b(d,CORT[1][0]-12,CORT[1][1],24),CORT[1][0]-12,CORT[1][1])]
+        e,d,v=janela_(r);v,vx,vy=pe(v,*VASO);R['janela-'+r]=[(b(v,vx,vy),vx,vy),(b(e,CORT[0][0]-12,CORT[0][1],24),CORT[0][0]-12,CORT[0][1]),(b(d,CORT[1][0]-12,CORT[1][1],24),CORT[1][0]-12,CORT[1][1]),(b(varao(r),103,CORT[0][1]-9,24),103,CORT[0][1]-9)]
     for k in K_:
         a=trofeu(k);R['trofeu-'+k]=[(b(a,x-a.shape[1]//2,y-a.shape[0]//2),0,0) for x,y in PAREDE[1:2]]
+    a,x,y=pe(cobertor(),322,-7);R['cobertor']=[(b(a,x,y),x,y)]
     return R
 def grava_(R):
     """uma folha só: cada peça vira [x,y,largura,altura, x no mundo, y no mundo, quadros]"""
