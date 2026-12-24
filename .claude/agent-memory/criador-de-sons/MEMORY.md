@@ -14,8 +14,8 @@
 ## Proposto (esperando aprovação)
 Tudo abaixo é de 22/12/2026, está no jogo na branch `visao-lateral/som` e o dono ainda não ouviu. Demonstrações em `/home/claude/work/som/final/` (fora do Git): um MP3 por mapa e um com os dez monstros em fila.
 
-### Trilha dos outros vinte lugares e chefes (24/12/2026, branch `som/trilha-nova`)
-Receitas em `src/web/ferramentas/trilha/`, zero crédito. O dono ainda não ouviu as vinte. A nota de cada música combina com os sinos do ambiente do lugar: Éter em ré menor (sinos em Ré, Sol e Lá), Coroa em mi bemol.
+### Trilha dos outros vinte lugares e chefes (24/12/2026, no ar)
+Receitas em `src/web/ferramentas/trilha/`, zero crédito. O dono liberou para o ar com "pode", sem comentar música por música: ajuste pedido depois vale mais que esta lista. A nota de cada música combina com os sinos do ambiente do lugar: Éter em ré menor (sinos em Ré, Sol e Lá), Coroa em mi bemol.
 
 ### Monstros novos (10 monstros, 74 sons)
 Gravações da ElevenLabs (`eleven_text_to_sound_v3`) cortadas, afinadas como fita e somadas a golpes e passos que o jogo já tinha. A receita de cada som está em `src/web/ferramentas/som-monstros.py`.
