@@ -67,7 +67,7 @@ const Lateral=(()=>{
  api.faixa=(z,o)=>faixa(z,(o.gy??floor(o.y/T))-z.base)
  const ocupado=(Z,x,y)=>Z.moradores?.some(m=>y===Z.faixas[m.f].y0&&abs(x-m.x)<=1)
  // A casa do jogador divide o andar com a cidade, mas não é vista de lá nem no mapa grande.
- const lar=f=>f.cena==='casa',vizinhas=(z,f)=>de(z).faixas.filter(g=>lar(g)===lar(f))
+ const lar=f=>f.cena==='casa'||f.cena==='casa2',vizinhas=(z,f)=>de(z).faixas.filter(g=>lar(g)===lar(f))
  api.emCasa=(z,o)=>!!de(z)&&lar(api.faixa(z,o))
  const livre=(Z,x,y)=>Z.faixas.some(f=>y>=f.y0&&y<f.y0+LINHAS&&x>=f.x0&&x<=f.x1)&&!ocupado(Z,x,y)
  // Onde começa a cena de uma faixa, em pixels do mundo.
