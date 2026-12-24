@@ -31,7 +31,8 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 24/12/2026: os comentários de linha inteira saem do código publicado (build-site.cjs), 0,1 MB a menos: 1,70 MB com a wiki, 1,75 MB com as mecânicas dos chefes.
 // 1,86 MB com a cidade, o depot, a revisão geral, os chefes únicos e as quests (cerca de 0,6 MB depois de comprimido pela Vercel).
 // 1,91 MB com os prêmios das quests (40 peças e a tabela), os três pets da missão e a entrada viva.
-assert(start < 1.95e6, 'O código inicial passou de 1,95 MB')
+// 1,96 MB com as quests do 10 ao 50: golpes, cenas e nomes de seis chefes e doze monstros (0,59 MB comprimido). Os desenhos deles são baixados só na ruptura.
+assert(start < 2e6, 'O código inicial passou de 2 MB')
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele

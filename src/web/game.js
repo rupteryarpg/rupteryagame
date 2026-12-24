@@ -808,7 +808,7 @@ for(const [id,base,name,nivel,espolio] of [
  // [/selo vigia-da-ruptura]
  // [selo bichos-10-ao-50]
  ,['w_satyr_fenda','w_satyr','Sátiro de Pedra',20,' '],['w_cyclops_fenda','w_cyclops','Ciclope de Pedra',21,' '],
- ['w_satyr3_fenda','w_satyr3','Flautista sem Rosto',25,' '],['w_mimic_fenda','w_mimic','Baú de Cena',26,' '],
+ ['w_satyr3_fenda','w_satyr3','Flautista do Teatro',25,' '],['w_mimic_fenda','w_mimic','Baú de Cena',26,' '],
  ['w_orc_fenda','w_orc','Lutador Mascarado',35,' '],['w_centaur_fenda','w_centaur','Centauro da Arena',36,' '],
  ['w_skeleton_fenda','w_skeleton','Marujo Afogado',40,' '],['w_gorgon1_fenda','w_gorgon1','Naga Pálida',41,' '],
  ['w_wolf_fenda','w_wolf','Lobisomem das Duas Luas',45,' '],['w_harpy_fenda','w_harpy','Harpia da Lua',46,' ']
@@ -838,7 +838,7 @@ for(const [id,base,name,nivel,espolio] of [
 // Um chefe para cada ruptura do 10 ao 50, com arte, golpes e cena só dele. Vida e mordida saem de ferramentas/luta-quest.cjs: um herói do nível, sozinho.
 for(const [id,key,name,level,range,kind,nomes,golpes,forca] of [
  ['q_gosma','gosma','Rei Gosma',11,2,'poison',['Salto pegajoso','Cuspe em leque','Enchente'],['salto','cuspe','enchente'],{hp:3400,dmg:24,espera:[6,4.5]}],
- ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Espada partida','Pedras em volta','Tremor'],['espadada','orbita','tremor'],{hp:5900,dmg:34,espera:[6,4.5]}],
+ ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Espada partida','Pedras em volta','Tremor'],['espadada','orbita','tremor'],{hp:5200,dmg:32,espera:[6,4.5]}],
  ['q_maestro','maestro','Maestro sem Rosto',26,4,'dark',['Pauta','Cerco das máscaras','Holofote'],['pauta','cerco','holofote'],{hp:8400,dmg:50,espera:[5.8,4.3]}],
  ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Três cortes','Duelo','Escudo que volta'],['trinca','duelo','ricochete'],{hp:11800,dmg:67,espera:[5.6,4.2]}],
  ['q_leviata','leviata','Leviatã Pálido',41,2,'pierce',['Bocarra','Maré','Anéis de água'],['bocarra','mare','aneis'],{hp:13500,dmg:76,espera:[5.6,4.2]}],
@@ -1270,7 +1270,7 @@ function installCombat(){
   if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[ESPOLIO_DE[id]]||[]
  }
  // [selo elementos-10-ao-50] Chefes das quests: com o que batem e do que se defendem.
- for(const [id,ataque,resist] of [['q_gosma',{blunt:40,poison:60},{poison:60,slash:12,fire:-20}],['q_colosso',{blunt:100},{slash:14,pierce:14,blunt:-20}],['q_maestro',{magic:40,dark:60},{dark:30,holy:-25}],
+ for(const [id,ataque,resist] of [['q_gosma',{blunt:40,poison:60},{poison:60,slash:12,fire:-20}],['q_colosso',{blunt:100},{slash:10,pierce:4,blunt:-20}],['q_maestro',{magic:40,dark:60},{dark:30,holy:-25}],
   ['q_campeao',{slash:100},{slash:12,blunt:-12}],['q_leviata',{pierce:50,ice:50},{ice:35,poison:15,nature:-20}],['q_fera',{slash:50,fire:25,ice:25},{dark:20,ice:20,fire:-15}]])Object.assign(window.rupteryaRPG.monsterTypes[id],{ataque,resist});
  // [/selo elementos-10-ao-50]
  const damage=damageMob,step=update,choose=selectClass;

@@ -1,5 +1,6 @@
 // Mede a dificuldade da ruptura de uma quest: um herói do nível dela, com peças até a raridade pedida, faz o caminho inteiro sozinho no auto farm.
 // node ferramentas/luta-quest.cjs <quest> <classe> [raridade 0 a 5=1] [minutos=8]   ·   ESQUIVA=1 sai dos golpes do chefe · POCOES=12 de cada · NIVEL=n outro nível
+// PREMIOS=1 veste também o que as quests de antes já pagaram.
 // CHEFE=1 vai direto ao chefe, com os três primeiros trechos já limpos: mede só a luta dele.
 // Monte antes com QUESTS_SEM_SELO=1 node build.cjs se a quest ainda não tem o selo do revisor.
 const {iniciar}=require('../servidor/teste/jogo.cjs'),G=require('../quests.json')
@@ -7,13 +8,13 @@ const [,,quest,classe,R='1',MI='8']=process.argv,Q=G.lista.find(q=>q.id===quest)
 ;(async()=>{const j=await iniciar({}),p=j.pagina,sql=j.banco.sql,eu=()=>j.contas[0].id;p.setDefaultTimeout(20000);const ate=(f,a,ms=20000)=>p.waitForFunction(f,a,{timeout:ms,polling:200}).catch(async()=>{throw Error('esperou '+String(f).slice(0,90)+' '+JSON.stringify(await p.evaluate(()=>({nivel:p?.level,lugar:Frontier.huntAt(p)?.id,quests:RPQuests.estado().minhas,bichos:monsters.length,corrida:RPDungeon.estado().corrida,vivo:RPWorld.live()}))))}),linhas=[],diz=s=>linhas.push(s)
  try{
   await j.entrar(p,classe,'Luta')
-  const h=await p.evaluate(([L,R])=>{const c=classes.find(c=>c.id===p.c.id),eq={};p.level=L;for(const s of Object.keys(Armory.slots)){if(s==='bag'||s==='loot'||s==='extra')continue;const l=rupteryaRPG.items.filter(i=>i.slot===s&&i.minLevel<=L&&i.rank<=R&&!i.premium&&!i.dropSource&&(!i.allowed||i.allowed.includes(c.id))).sort((a,b)=>b.level-a.level||b.rank-a.rank);if(l.length)eq[s]=l[0].id}
-   rupteryaRPG.stats();rupteryaRPG.restore({equipment:eq,bag:[]});const ok=rupteryaRPG.equipment();return {eq:Object.fromEntries(Object.entries(ok).filter(([,v])=>v)),pocoes:POCOES}},[nivel,RAR])
+  const h=await p.evaluate(([L,R,PR])=>{const c=classes.find(c=>c.id===p.c.id),eq={};p.level=L;for(const s of Object.keys(Armory.slots)){if(s==='bag'||s==='loot'||s==='extra')continue;const l=rupteryaRPG.items.filter(i=>i.slot===s&&(PR&&i.source==='quest'&&i.minLevel<L||i.minLevel<=L&&i.rank<=R&&!i.premium&&!i.dropSource)&&(!i.allowed||i.allowed.includes(c.id))).sort((a,b)=>b.level-a.level||b.rank-a.rank);if(l.length)eq[s]=l[0].id}
+   rupteryaRPG.stats();rupteryaRPG.restore({equipment:eq,bag:[]});const ok=rupteryaRPG.equipment();return {eq:Object.fromEntries(Object.entries(ok).filter(([,v])=>v)),pocoes:POCOES}},[nivel,RAR,!!process.env.PREMIOS])
   const bolsa=[];for(const t of ['vida','mana'])for(const i of h.pocoes[t])if(i!=='pocoes')for(let k=0;k<POC;k++)bolsa.push(i)
   await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2],(data->'characters'->$2)||$1::jsonb),rev=rev+1 where user_id=$3`,[JSON.stringify({level:nivel,xp:0,pots:POC,equipment:{...h.eq,bag:'mochila-de-couro'},bag:bolsa,gold:0}),classe,eu()])
   await sql(`insert into ${P}quests(user_id,heroi,quest,passo,conta) values($1,$2,$3,$4,'{}') on conflict do nothing`,[eu(),classe,quest,passo])
   await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,classe);await ate(L=>p.level===L,nivel);await ate(q=>RPQuests.estado().minhas[q],quest);await p.waitForTimeout(900)
-  diz(`${classe} nível ${nivel}, ${Object.keys(h.eq).length} peças até raridade ${RAR} · vida ${await p.evaluate(()=>p.maxhp)} · mana ${await p.evaluate(()=>p.maxmp)}`)
+  diz(`${classe} nível ${nivel}, ${Object.keys(h.eq).length} peças até raridade ${RAR} · vida ${await p.evaluate(()=>p.maxhp)} · mana ${await p.evaluate(()=>p.maxmp)} · arma ${await p.evaluate(id=>{const i=rupteryaRPG.items.find(i=>i.id===id);return i?i.name+' nv '+i.minLevel+' '+JSON.stringify(i.stats||{atk:i.atk}).slice(0,60):'nenhuma'},h.eq.weapon)}`)
   await p.evaluate(async q=>{await RPWorld.passa('quest',{acao:'entrar',quest:q},r=>RPDungeon.abre(r.dungeon))},quest);await ate(()=>RPDungeon.zona(Frontier.huntAt(p)?.id)&&monsters.length>=8);await p.waitForTimeout(1500)
   if(process.env.CHEFE){const v=(await sql(`select vaga from ${P}dungeons where mapa=$1 and fecha>now() order by aberta desc limit 1`,[mapa]))[0].vaga;await sql(`update ${P}olimpo_spawns set hp=null,wakes=now()+interval '1 day',generation=generation+1 where i between $1::int and $1::int+74`,[20000+v*100]);await sql(`update ${P}dungeons set solto=true where mapa=$1 and vaga=$2`,[mapa,v])
    const c=await p.evaluate(()=>{const m=monsters.find(m=>m.cfg.boss);return {x:m.home.gx,y:m.home.gy}});await j.por(p,c.x+12,c.y);await p.waitForTimeout(1500)}

@@ -26,7 +26,7 @@ def limpador(P):
     r.poe('torso',['oAYYAorAAoo','oAYYAorAAoo','oAYYAoYAAoo','oAYAAorAAor','oAYAAorAAor','.oAAAoYAor.','.oAAAorAor.','.oAAAorAor.','.oAAAoYAor.'],42,48);r.poe('cinto',['B11Y1115B','B11Y1115.'],43,57,'cinto')
     r.poe('quadril',['oAYYAorAAAoo','oAYYAorAAAoo','oAYAAoorAAoo','oAYAAo.rAAoo','rooooo.roooo'],42,58,'quadril');perna(r,'bnN','nNP','215','1155')
     r.poe('gola',['.oYYYAAAo...','.rAAAooor...'],42,46,'torso',15)
-    r.tom('olho_perto',dict(K='K',w='g',W='W',D='n',G='B',s='T'));r.tom('olho_longe',dict(K='K',D='n',G='B',s='T'))
+    r.tom('olho_perto',dict(K='K',w='g',W='W',D='B',G='m',s='T'));r.tom('olho_longe',dict(K='K',D='B',G='m',s='T'))
     r.poe('bigode',['.gllg.','gl.lg.'],47,45,'cabeca',19.5);r.poe('costeleta',['gg','gc','gg'],44,42,'cabeca',20)
     r.poe('chapeu',['....AYYYYA....','...oAYYYAAo...','..rAYAAAAAoo..','..5555Y55555..','.oAYYAAAAAAAoo','oAAAoorrrrrrrr','AAoor.........','Aoo...........','oo............'],38,34,'cabeca',23);r.poe('vela',['.O.','.y.','.C.','.C.','111'],50,33+(P.ar==1),'cabeca',23.2)
     dx,dy=r.d('torso');T=Tela(W,H);x,y=36+dx+r.DX,38+dy+r.DY;T.traco([(x-2,y-6),(x+3,y+24)],[2,2],lambda f,k:'M' if k<0 else 'T' if int(f*13)%4 else 'm');mapa(T,['WlWlWlg','lWlWlgl','mTTTTmM','BmmmmMB'],x-6,y-10);r.livre('escovao',1,T);return r.tela()
@@ -49,9 +49,9 @@ def escultor(P):
     """Escultor: velho forte de barba branca, faixa vermelha na testa, avental de couro branco de pó, o martelo na cinta e o cinzel atrás da orelha."""
     r=monta_(P,dict(G='l',g='g',D='c',q='b',L='t',l='T',m='m'),dict(G='g',g='c',D='b',q='n',L='T',l='m',m='M'),dict(S='t',s='T',t='m',d='M'),('lenco','cabelo_tras'))
     r.poe('torso',['cglBTTTBggc','cgWBTTTBlgc','cglBTttTBgb','cgBTttTTTBb','cBTTTTTTTmB','.BTTTTTTmB.','.BTTCCTTmB.','.BTCWCTTmB.','.BTTCTTTmB.'],42,48);r.poe('cinto',['BMMMMMMMB','BMMYMMMM.'],43,57,'cinto')
-    r.poe('quadril',['BTTTTTTTTTmB','BTttTTTTTTmB','BTtTTTTCCTmB','BTTTTTTTCTmB','.mTTTTTTTmB.','..mTmTTmTm..'],42,58,'quadril');perna(r,'32n','21N','TmM','mMBB')
+    r.poe('quadril',['BTTTTTTTTTmB','BTttTTTTTTmB','BTtTTTTCCTmB','BTTTTTTTCTmB','BTTTTTTTTmB.','.mTTTTTTTmB.','.mTTmTTmTmB.','..mTm.mTmB..'],42,58,'quadril');perna(r,'32n','21N','TmM','mMBB')
     r.poe('martelo',['333l','2223','.mT.','.mT.','.mT.','.mT.','.mT.'],39,56,'quadril',13.5)
-    r.poe('cabeca',['.......ttttttt','.......tttttTt','...cggttttttTt','...cglttttTTt.','...cggggttttgg','...ccglggggggl','....cglgglggll','....cgggllggg.','.....cgglggg..','.....ccglgg...','......ccgg....','.......cc.....'],39,40,'cabeca');r.tom('olho_perto',dict(K='K',w='g',W='W',D='u',G='B',s='T'));r.tom('olho_longe',dict(K='K',D='u',G='B',s='T'))
+    r.poe('cabeca',['.......ttttttt','.......tttttTt','...cggttttttTt','...cglttttTTt.','...cggggttttgg','...ccglggggggl','....cglgglggll','....cgggllggg.','.....cgglggg..','.....ccglgg...','......ccgg....','.......cc.....'],39,40,'cabeca');r.tom('olho_perto',dict(K='K',w='g',W='W',D='X',G='u',s='T'));r.tom('olho_longe',dict(K='K',D='X',G='u',s='T'))
     r.poe('cabelo',['....bcccb....','..bccgggccb..','.bcggcggggccb','.vRRReRRRRRRv','.vvRRRRRRRRvv','vRvcg........','RvbccT.......','.vbccT.......','..bcc........'],40,35,'cabeca',20);r.poe('cinzel',['l..','ll.','.lY','..T'],38,38,'cabeca',20.4);return r.tela()
 def barda(P):
     """Barda: cabelo cor de cobre em ondas, chapéu de aba larga com pena, corpete vinho com fitas e o alaúde nas costas."""
@@ -91,7 +91,7 @@ def astronoma(P):
     r=monta_(P,dict(G='U',g='u',D='X',q='x',L='Y',l='o',m='m'),dict(G='u',g='X',D='x',q='N',L='o',l='m',m='m'),dict(S='L',s='t',t='T',d='m'),('lenco','cabelo_tras'))
     r.poe('torso',['xXuUYCYUuXx','xXuYuCuYuXx','xXuUuYuUuXx','xXuYXuXuUXx','xXuUuXuuuXx','.xXuUXuYXx.','.xXYuXuuXx.','.xXuuXuuXx.','.xXuUXuuXx.'],42,48);r.poe('cinto',['oYYYyYYYo','oYYYyYYo.'],43,57,'cinto')
     r.poe('quadril',['xXuUuXuUuuXx','xXuYuXuUuYXx','xXuUuXXuUuXx','xXuUuXxuuYXx','xXYuuXxXuuXx','xXuuuXxXuuXx','oYYYYo.oYYYo'],42,58,'quadril');perna(r,'uXx','XxN','cbn','nnNN')
-    r.tom('cabelo',dict(a='W',b='l',c='g',d='c'));r.poe('oculos',['bbbbbbb','b..b..b','.bb..bb'],47,41,'cabeca',19.6);r.tom('olho_perto olho_longe',dict(K='n',D='u',G='U'))
+    r.tom('cabelo',dict(a='W',b='l',c='g',d='c'));r.poe('oculos',['mmmmmmm','o.....m','m.....m','.om..m.'],47,41,'cabeca',19.6);r.tom('olho_perto olho_longe',dict(K='n',D='u',G='U'))
     r.poe('coque',['..glWl..','.glWWWl.','gYlWWlg.','cglWlgc.','.cggcc..'],37,34,'cabeca',22.9);r.poe('luas',['.yY','yY.','yY.','.yY'],44,33,'cabeca',23.1)
     T=Tela(W,H);dx,dy=r.d('quadril');x,y=54+dx+r.DX,60+dy+r.DY+(P.ar==1);T.bola((x,y+3),3.6,lambda u,w:'m' if u*u+w*w>.72 else 'y' if u+w<-.4 else 'Y' if u+w<.5 else 'o',ry=3.6);[T.p(x+i,y+3+(1 if i%2 else 0),'m') for i in range(-3,4)];T.p(x,y-2,'o');T.p(x,y-1,'o');r.livre('esfera',13.4,T);return r.tela()
 PRESOS=dict(limpador=limpador,cacadora=cacadora,escultor=escultor,barda=barda,gladiador=gladiador,barqueiro=barqueiro,astronoma=astronoma)
