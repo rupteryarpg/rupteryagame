@@ -1,8 +1,8 @@
 """Folha para conferir: python3 -I arte/gente/prova.py saida.png [nomes]   cada morador parado, andando e trabalhando, com o contorno do jogo."""
 import sys,os
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQUI,os.path.join(AQUI,'..')]
-from corpo import *; from moradores import GENTE; from dino import tri,gato; from contorno import contorno
-GENTE={**GENTE,'tri':tri,'gato':gato}; img=lambda x:x.img() if hasattr(x,'img') else x
+from corpo import *; from moradores import GENTE; from quests import QUESTS; from dino import tri,gato; from contorno import contorno
+GENTE={**GENTE,**QUESTS,'tri':tri,'gato':gato}; img=lambda x:x.img() if hasattr(x,'img') else x
 from PIL import Image
 nomes=sys.argv[2:] or list(GENTE); Z=4; ims=[]
 for n in nomes:

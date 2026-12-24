@@ -10,7 +10,9 @@
   ["historia", "Texto e nome partem de docs/HISTORIA.md. O que é novo está na lista de rascunhos para o dono.", "comparar com HISTORIA.md"]
  ],
  "npc": [
-  ["regua", "Dentro da faixa do que já foi aprovado para morador.", "aprovado.py morador"],
+  ["regua", "Dentro da faixa dos 22 personagens que estão no ar; a régua reprova os exemplos recusados e não acha defeito nas tiras.", "parecido.py prova, gente e tiras"],
+  ["rosto", "Cabeça no tamanho das dos heróis e olho de herói: branco e íris, com sobrancelha. Nada de boneco.", "recorte do rosto em 8x ao lado do Cavaleiro e do Viking"],
+  ["pose", "Corpo em pose: tronco virado, pés afastados, um braço longe do corpo. Perna, bota e postura próprias.", "silhueta pintada de preto ao lado dos outros moradores"],
   ["silhueta", "Dá para dizer quem é só pela sombra. Não repete a Clériga nem outro morador.", "pintado de preto, ao lado dos outros"],
   ["funcao", "Dá para saber o que a pessoa faz só de olhar.", "captura do jogo"],
   ["olho", "No olho, só a piscada: abre e fecha.", "recorte do rosto em todos os quadros"],
@@ -19,7 +21,7 @@
   ["lugar", "Fica num lugar livre, perto de quem chega, sem ficar em cima de outro morador.", "captura da praça e lateral.js"]
  ],
  "mapa": [
-  ["regua", "Dentro da faixa do que já foi aprovado para o tipo de lugar, em cinco pontos.", "aprovado.py cena sobre prova-cena.cjs"],
+  ["regua", "Dentro da faixa do que está no ar, em quatro pontos ou mais de cada trecho.", "parecido.py mapa e aprovado.py cena sobre prova-cena.cjs"],
   ["camadas", "Céu, longe, meio, chão e primeiro plano se separam.", "a imagem em cor e em cinza"],
   ["horizonte", "O chão encontra o fundo com pedra, capim ou sombra, sem linha reta.", "recorte da linha do horizonte em 4x"],
   ["marcos", "De 3 a 5 marcos próprios. Nada repetido dentro de uma tela.", "a tira do trecho inteiro"],

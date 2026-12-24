@@ -7,6 +7,7 @@
   python3 ferramentas/aprovado.py luta <vida> <segundos> <golpe %>   monstro comum: vida é só informação
   python3 ferramentas/aprovado.py mede <pasta>                       refaz docs/regua-aprovado.json; só depois que o dono aprova e a peça vai ao ar
 A faixa é o menor e o maior valor das peças do jogo no ar, com 5% de folga. Fora dela a peça não passa sem motivo escrito e prova lado a lado.
+Gente e mapa: quem decide é a parecido.py, que compara peça por peça com o que está no ar; daqui valem a altura, o laço (`--laco`) e os números de cena.
 Pasta de `mede`: cenas/*.png (prova-cena.cjs, centros 300,900,1500), sprites/ (tira-sprites.cjs), tela.json (aprovado-tela.cjs) e balanco.txt (balanco.cjs)."""
 import sys,os,json,re,glob
 AQUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,AQUI)

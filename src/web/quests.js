@@ -78,7 +78,7 @@ const RPQuests=window.RPQuests=(()=>{
   const m=mapa();if(!m?.preso||n!==m.preso.n)return;const x=x0+m.preso.x*T+16,y=(z.base+m.preso.y)*T+26;if(x<cx-300||x>cx+vw+300)return
   if(!m.c.solto){LateralGente.pinta(c,'gaiola','tras',x,y,t,{sombra:false});LateralGente.pinta(c,m.preso.quem,'faz',x,y,t);LateralGente.pinta(c,'gaiola','frente',x,y,t,{sombra:false})
    const s=guardas()?0:Math.round(Math.sin(t*4)*2);if(!guardas())glifo(c,'nova',x,y-78+s);return}
-  if(!saida)return LateralGente.pinta(c,m.preso.quem,'parado',x,y,t,{vira:p.x<x});const u=worldTime-saida.t;if(u<2.6){c.save();c.globalAlpha=Math.min(1,(2.6-u)*1.6);LateralGente.pinta(c,m.preso.quem,'anda',x+u*92,y,t);c.restore()}
+  if(!saida)return LateralGente.pinta(c,m.preso.quem,'parado',x,y,t,{vira:p.x<x});const u=worldTime-saida.t;if(u<2.6){c.save();c.globalAlpha=Math.min(1,(2.6-u)*1.6);LateralGente.pinta(c,m.preso.quem,'anda',x+u*66,y,t,{andou:u*66,ciclo:27.9});c.restore()}
  }
  // O que falta neste andar, para o painel do alto: [texto, está livre?].
  function objetivo(n,vivos){
