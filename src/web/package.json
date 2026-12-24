@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node build.cjs",
+    "build": "node build.cjs && cp olhar.html dist/",
     "test": "node build.cjs && node test-site.cjs && node test-source.cjs && node test-online.cjs && node test-ecos.cjs && node test-estrelas.cjs && node test-tatica.cjs && node test-efeitos.cjs && node test-idiomas.cjs",
     "test:navegador": "node test-entrada.cjs",
     "test:servidor": "node servidor/teste/regras.cjs && node servidor/teste/partida.cjs && node servidor/teste/lateral.cjs && node servidor/teste/magos.cjs && node servidor/teste/dungeon.cjs && node servidor/teste/atalhos.cjs && node servidor/teste/chegada.cjs && node servidor/teste/venda.cjs && node servidor/teste/venda-ui.cjs && node servidor/teste/compra-ui.cjs && node servidor/teste/idiomas.cjs && node servidor/teste/junto.cjs && node servidor/teste/aliado.cjs && node servidor/teste/sem-canal.cjs && node servidor/teste/bigorna.cjs && node servidor/teste/pets.cjs && node servidor/teste/fontes.cjs",
