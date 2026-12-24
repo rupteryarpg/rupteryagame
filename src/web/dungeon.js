@@ -1,5 +1,7 @@
 // Dungeons. Uma entrada abre num lugar sorteado de cada hunt (o servidor escolhe lugar e hora) e leva a um andar só do jogador, ou da
 // party dele. Quatro andares que descem em zigue-zague: Elite Branco, Azul, Vermelho e, no fundo, o Premier e um baú.
+// Abre no nível G.nivelMin. Cada herói enfrenta os monstros no nível com que entrou (`nv`, do servidor), somado ao degrau do andar (G.degraus; o
+// último é o Premier). Numa party, cada um luta no seu: a vida do monstro é uma fração, a mesma para todos.
 // Regras em dungeon.json (o mesmo arquivo vai para o servidor: servidor/dungeon.sql). Aqui fica só o que se vê e se clica.
 //  · zonas 'dg0' a 'dg11': os andares 21 a 32 do mundo, vazios até alguém entrar (povoa)
 //  · desenha: a entrada no cenário, o baú e o que falta neles · tique: painel, botão e janela · servidor: o `dg` de cada sincronização
@@ -21,13 +23,15 @@ const RPDungeon=window.RPDungeon=(()=>{
  // Quantos elites restam por andar e se o Premier vive: quem conta é o servidor, que vê o andar inteiro.
  const vivos=n=>corrida?.vivos?.[n]??0,premierCaiu=()=>corrida?.premier===false
  const mm=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
- const erros={fechada:'A entrada já fechou.',longe:'Chegue mais perto da entrada.',longe_bau:'Chegue mais perto do baú.',ja_foi:'Este herói já explorou esta dungeon. Espere a próxima entrada abrir.',cheias:'Todas as dungeons estão ocupadas. Tente de novo em instantes.',offline:'Sem conexão com o servidor.',premier:'O Premier ainda guarda o baú.',vazio:'Você já abriu este baú.',fora:'A dungeon acabou.'}
+ const erros={fechada:'A entrada já fechou.',longe:'Chegue mais perto da entrada.',longe_bau:'Chegue mais perto do baú.',ja_foi:'Este herói já explorou esta dungeon. Espere a próxima entrada abrir.',cheias:'Todas as dungeons estão ocupadas. Tente de novo em instantes.',offline:'Sem conexão com o servidor.',premier:'O Premier ainda guarda o baú.',vazio:'Você já abriu este baú.',fora:'A dungeon acabou.',nivel:'As dungeons abrem no nível '+G.nivelMin+'.'}
  // Cenas do tema: galeria nos três primeiros andares, covil no último. Cada andar é mais escuro e quente que o de cima.
  const TINTA=[null,'#d8d0e6','#c9a8a4',null]
  function cena(z,M){const tema=M.tema,f=Lateral.zonas[z.key].faixas,C=LateralCenas.CENAS,g='dg_'+tema;if(M.cenas){f.forEach((a,n)=>{a.cena=M.cenas[n];a.tinta=null});return f.map(a=>LateralCenas.carrega(a.cena))}f.forEach((a,n)=>{const k=g+(n===3?2:1);a.cena=C[k]?k:tema+(n===3?2:1);a.tinta=TINTA[n]});return f.map(a=>LateralCenas.carrega(a.cena))}
- function povoa(v,mapa){
+ const degrau=i=>G.degraus[i%100===75?4:Math.floor(i%100/25)]
+ function povoa(v,mapa,nv){
   const z=Frontier.special[G.area+v],M=mapaDe(mapa)
-  z.name=M.nome;z.floor=M.quest?'Ruptura':'Dungeon';z.level=String(M.nivel);z.tema=M.tema
+  z.name=M.nome;z.floor=M.quest?'Ruptura':'Dungeon';z.level=String(M.nivel||nv||G.nivelMin);z.tema=M.tema
+  z.noNivel=!M.quest&&nv?(id,i)=>{const b=Frontier.noNivel(id,nv+degrau(i));if(i%100===75)b.dmg=Math.round(b.dmg*G.danoPremier);return b}:null
   z.spawns=M.monstros?M.monstros.map(([i,k,x,y])=>[G.indice+v*100+i,k,x,y+z.base,Math.floor(i/25),86400]):G.lugares.map(([i,x,y])=>{const n=Math.floor(i/25),e=M.especies[n];return [G.indice+v*100+i,i===75?M.premier:e[i%25%e.length],x,y+z.base,n,86400]})
   z.kinds=[...new Set(z.spawns.map(s=>s[1]))];cena(z,M)
   Lateral.zonas[z.key].faixas.forEach((f,n)=>{f.nome=M.faixas?M.faixas[n]:'Andar '+(n+1)+' · '+(n===3?'Covil do Premier':'Elite '+GRAU[n+1])})
@@ -39,7 +43,7 @@ const RPDungeon=window.RPDungeon=(()=>{
  // Vai para a posição que o servidor já gravou. A sincronização seguinte só confirma.
  function vai(x,y,nome){Frontier.travel([Math.floor(x/T),Math.floor(y/T)],nome,true)}
  // Entra no andar que o servidor reservou: da entrada da dungeon ou da Cartógrafa (quests.js).
- function abre(d){const M=mapaDe(d.mapa),n=M.monstros?[0,1,2,3].map(a=>M.monstros.filter(q=>Math.floor(q[0]/25)===a).length):[8,8,8,4];corrida={...d,bau:false,premier:true,vivos:n};entrada=null;povoa(d.v,d.mapa);vai(d.x,d.y,M.nome)}
+ function abre(d){const M=mapaDe(d.mapa),n=M.monstros?[0,1,2,3].map(a=>M.monstros.filter(q=>Math.floor(q[0]/25)===a).length):[8,8,8,4];corrida={...d,bau:false,premier:true,vivos:n};entrada=null;povoa(d.v,d.mapa,d.nv);vai(d.x,d.y,M.nome)}
  async function pede(acao){
   if(pedindo)return null;pedindo=true
   try{const r=await RPWorld.doing('dungeon',{acao});if(r.erro){notify(erros[r.erro]||'Não foi possível agora.');return null}return r}
@@ -73,7 +77,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(zona(z?.id)){
    entrada=null
    if(dg?.fora){if(!saindo||worldTime>saindo){saindo=worldTime+5;notify(daQuest()?'A ruptura fechou.':'A dungeon acabou.');corrida=null;pede('sair').then(q=>q&&vai(q.x,q.y,'Praça Central'))}return}
-   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa)}else Object.assign(corrida,dg)}
+   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa,dg.nv)}else Object.assign(corrida,dg)}
    return
   }
   corrida=null;const M=G.mapas[z?.id]
@@ -81,7 +85,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(!entrada||entrada.j!==dg.j||entrada.mapa!==z.id){
    entrada={...dg,mapa:z.id,M}
    const k=z.id+'/'+dg.j
-   if(!dg.foi&&avisada!==k){avisada=k;const f=Lateral.zonas[z.key].faixas[dg.f-1];notify('Uma dungeon se abriu em '+f.nome+': '+M.nome);log('Dungeon aberta em '+f.nome+': '+M.nome+' (nível '+M.nivel+' ou mais)','good')}
+   if(!dg.foi&&avisada!==k){avisada=k;const f=Lateral.zonas[z.key].faixas[dg.f-1];notify('Uma dungeon se abriu em '+f.nome+': '+M.nome);log('Dungeon aberta em '+f.nome+': '+M.nome+'. Os monstros vêm no seu nível.','good')}
   }else Object.assign(entrada,dg)
  }
  // ---------- desenho ----------
@@ -135,11 +139,11 @@ const RPDungeon=window.RPDungeon=(()=>{
  function janela(){
   if(aberto||!entrada||entrada.foi)return
   const M=entrada.M,d=el('dialog');d.id='rp-dg-janela';d.dataset.tema=M.tema;d.setAttribute('aria-label',M.nome)
-  const nome=id=>MOB_TYPES[id]?.name||id,fraco=p.level<M.nivel
-  const topo=el('header','');topo.append(el('small','','Dungeon'),el('h2','',M.nome),el('span',fraco?'dg-fraco':'','Nível '+M.nivel+' ou mais'+(M.party?', melhor em party':'')+(fraco?' · você é '+p.level:'')));d.append(topo)
+  const nome=id=>MOB_TYPES[id]?.name||id
+  const topo=el('header','');topo.append(el('small','','Dungeon'),el('h2','',M.nome),el('span','','No seu nível: '+p.level));d.append(topo)
   const lista=el('ol','');for(let n=0;n<4;n++){const li=el('li','');li.style.setProperty('--g',COR[n+1]);const quem=n===3?[M.premier]:[...new Set(M.especies[n])];li.append(el('i',''),el('b','',n===3?'Fundo · Premier':'Andar '+(n+1)+' · Elite '+GRAU[n+1]),el('span','',quem.map(nome).join(', ')));lista.append(li)}
   d.append(lista)
-  const loot=el('ul','dg-loot');for(const t of ['Saque e XP ×1,5, com o dobro da chance de peça rara','Baú do Premier: uma peça da sua classe, Rara ou melhor','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
+  const loot=el('ul','dg-loot');for(const t of ['Saque e XP ×1,5, com o dobro da chance de peça rara','Baú do Premier: uma peça da sua classe, Rara ou melhor','Lendário e Mítico: só do Premier e do baú dele','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
   const pe=el('footer',''),vai=el('button','dg-vai','Entrar'),nao=el('button','','Agora não'),r=el('small','','');vai.type=nao.type='button';vai.onclick=entrar;nao.onclick=fecha;pe.append(r,nao,vai);d.append(pe)
   d.onclose=()=>{d.remove();if(aberto===d)aberto=null};d.onclick=e=>{if(e.target===d)fecha()};d.conta=r
   document.body.append(d);aberto=d;d.showModal();vai.focus({preventScroll:true});d.scrollTop=0;conta()

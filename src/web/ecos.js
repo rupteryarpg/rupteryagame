@@ -98,7 +98,7 @@ const Ecos=(()=>{
        m.paid=true;exit=worldTime+1.23
        const roll=Math.random(),source='eco-'+m.id.slice(2)
        const part=roll<HuntRules.rate(m,.03)?'trofeu':roll<HuntRules.rate(m,.25)?'parte':'vestigio'
-       m.echoLoot=[Armory.book.get(source+'-'+part),...Armory.entries.filter(i=>i.slot&&i.source===source&&Math.random()<HuntRules.rate(m,i.chance))]
+       m.echoLoot=[Armory.book.get(source+'-'+part),...Armory.entries.filter(i=>i.slot&&!Armory.saque.fora.includes(i.slot)&&i.source===source&&Math.random()<HuntRules.rate(m,i.chance))]
      }
      return
    }
