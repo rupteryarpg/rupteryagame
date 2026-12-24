@@ -3214,5 +3214,15 @@
 "O mesmo mapa, com todos os jogadores. Quem não é da sua party é inimigo. +#% de ouro, XP e drops ×#. Ecos até #% por minuto. Derrota sem perda de itens.":"El mismo mapa, con todos los jugadores. Quien no es de tu grupo es enemigo. +#% de oro, XP y drops ×#. Ecos hasta #% por minuto. Derrota sin pérdida de objetos.",
 "Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados.":"Solo tú y tu grupo en este mapa. Pueden aparecer élites aun con los Ecos desactivados.",
 "Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados. Mapa PvP a partir do nível #.":"Solo tú y tu grupo en este mapa. Pueden aparecer élites aun con los Ecos desactivados. Mapa PvP a partir del nivel #.",
-"O mapa escolhido não foi confirmado. Tente de novo.":"No se confirmó el mapa elegido. Inténtalo de nuevo."
+"O mapa escolhido não foi confirmado. Tente de novo.":"No se confirmó el mapa elegido. Inténtalo de nuevo.",
+"Criar senha nova":"Crear una contraseña nueva",
+"Esqueci a senha":"Olvidé mi contraseña",
+"Lembrou a senha?":"¿La recordaste?",
+"Salvar senha":"Guardar contraseña",
+"Enviar link":"Enviar enlace",
+"Se este e-mail tem conta, o link para criar a senha nova chega em alguns minutos. Olhe também o spam.":"Si este correo tiene una cuenta, el enlace para crear la contraseña nueva llegará en unos minutos. Revisa también el spam.",
+"Senha trocada. Entre com a senha nova.":"Contraseña cambiada. Entra con la nueva.",
+"Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.":"Este enlace venció o ya se usó. Intenta entrar o pide otro en Olvidé mi contraseña.",
+"E-mail confirmado. Faça login.":"Correo confirmado. Inicia sesión.",
+"A senha nova precisa ser diferente da antiga.":"La contraseña nueva debe ser distinta de la anterior."
 }

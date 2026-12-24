@@ -3214,5 +3214,15 @@
 "O mesmo mapa, com todos os jogadores. Quem não é da sua party é inimigo. +#% de ouro, XP e drops ×#. Ecos até #% por minuto. Derrota sem perda de itens.":"同一张地图，所有玩家共用。不在你队伍里的都是敌人。金币+#%，经验和掉落×#。回响几率最高每分钟#%。战败不会丢失物品。",
 "Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados.":"这张地图只有你和你的队伍。即使关闭回响，精英仍可能出现。",
 "Só você e a sua party neste mapa. Elites podem aparecer mesmo com Ecos desligados. Mapa PvP a partir do nível #.":"这张地图只有你和你的队伍。即使关闭回响，精英仍可能出现。#级起可进入PvP地图。",
-"O mapa escolhido não foi confirmado. Tente de novo.":"所选地图未确认，请重试。"
+"O mapa escolhido não foi confirmado. Tente de novo.":"所选地图未确认，请重试。",
+"Criar senha nova":"设置新密码",
+"Esqueci a senha":"忘记密码",
+"Lembrou a senha?":"想起密码了？",
+"Salvar senha":"保存密码",
+"Enviar link":"发送链接",
+"Se este e-mail tem conta, o link para criar a senha nova chega em alguns minutos. Olhe também o spam.":"如果该邮箱已有账号，设置新密码的链接会在几分钟内送达。也请查看其他邮件文件夹。",
+"Senha trocada. Entre com a senha nova.":"密码已更改。请用新密码登录。",
+"Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.":"此链接已过期或已被使用。请尝试登录，或在“忘记密码”中重新获取。",
+"E-mail confirmado. Faça login.":"邮箱已确认。请登录。",
+"A senha nova precisa ser diferente da antiga.":"新密码不能与旧密码相同。"
 }
