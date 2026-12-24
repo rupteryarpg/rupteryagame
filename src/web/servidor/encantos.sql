@@ -1,4 +1,4 @@
--- Encantamento com dois sorteios (pedido do dono, 24/12/2026). Vem depois de bigorna.sql.
+-- Encantamento com dois sorteios (pedido do dono, 24/12/2026). Vem depois de bigorna.sql e de pets.sql.
 --  1. Primeiro sorteio, a quantidade: Comum e Incomum 1 bônus, Raro 2, Épico 3, Lendário 4. Segundo sorteio, um por bônus: cada um
 --     tira a própria raridade, de Comum a Lendário. Um Comum de um bônus só pode vir com o bônus Lendário.
 --     O selo vale nos dois sorteios. Os bônus da mesma peça são sempre diferentes; resistência e adicional só repetem com outro tipo.
@@ -150,12 +150,14 @@ end $b$);
 
  -- Golpe: dano mágico %, penetração nas duas defesas e dano verdadeiro por fora de defesa e resistência.
  src:=pg_get_functiondef('rp_pixel_private.forca(jsonb,rp_pixel_private.cat_criaturas)'::regprocedure);
- if position('verdadeiro' in src)=0 then
+ if position($a$f->>'verdadeiro'$a$ in src)=0 then
   antes:=src;src:=replace(src,$a$then 1+coalesce((f->>'fisico')::numeric,0)/100 else 1 end v from b$a$,$b$then 1+coalesce((f->>'fisico')::numeric,0)/100 else 1+coalesce((f->>'magico')::numeric,0)/100 end v from b$b$);
   if src=antes then raise exception 'encantos: forca (dano mágico) mudou'; end if;
   antes:=src;src:=replace(src,$a$sum(v*100/(100+case$a$,$b$sum(v*100/(100+(1-least(60,coalesce((f->>'penetra')::numeric,0))/100)*case$b$);
   if src=antes then raise exception 'encantos: forca (penetração) mudou'; end if;
-  antes:=src;src:=replace(src,$a$)/100)) from partes$a$,$b$)/100))+(select (f->>'poder')::numeric from b)*coalesce((f->>'verdadeiro')::numeric,0) from partes$b$);
+  -- Vem depois do dano verdadeiro do pet (pets.sql), que soma no mesmo lugar.
+  antes:=src;src:=replace(src,$a$ from partes$a$,$b$+(select (f->>'poder')::numeric from b)*coalesce((f->>'verdadeiro')::numeric,0) from partes$b$);
+  if array_length(string_to_array(src,$a$(f->>'verdadeiro')::numeric,0) from partes$a$),1) is distinct from 2 then raise exception 'encantos: forca (fim) mudou'; end if;
   if src=antes then raise exception 'encantos: forca (dano verdadeiro) mudou'; end if;
   execute src;
  end if;

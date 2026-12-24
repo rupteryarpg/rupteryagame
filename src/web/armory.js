@@ -32,6 +32,8 @@ role.clerig='mage';
 role.monk='lance';
 // @include joias.js
 RPJoias.entradas(entries,rarities,Object.keys(role));
+// @include pets-itens.js
+RPPetsDados.entradas(entries,rarities,Object.keys(role));
 // Armaduras e acessórios vêm da família do Lanceiro; as armas do Monge são só os bastões dele.
 for(const item of entries)if(item.slot!=='weapon'&&item.allowed?.includes('lance')&&!item.allowed.includes('monk'))item.allowed.push('monk');
 // A loja vende só o básico: equipamento até o nível 20 (e as bolsas). Acima disso, só cai dos monstros ou vem do Mercado.
@@ -154,6 +156,7 @@ function upgrade(s,key,gold){
 const problems={mudou:'A mochila mudou. Confira os itens.',trancado:'Item trancado. Abra o cadeado para vender, jogar fora ou anunciar.',em_combate:'Aguarde 2 s fora de combate.',longe_da_vila:'Volte para casa.',outra_classe:'Esta peça é de outra classe.',nivel_baixo:'Seu nível ainda não permite.',
  premium:'Requer Premium ativo.',tire_o_escudo:'Remova o escudo antes de usar as duas mãos.',duas_maos:'A arma ocupa as duas mãos.',nao_equipavel:'Não equipável.',nada_serve:'Nenhum item compatível para os espaços livres.',
  forja_maxima:'Forja máxima.',sem_ferro:'Falta Ferro Ritual para este grau.',sem_ouro:'Ouro insuficiente.',sem_espolio:'Não há espólio na mochila.',ja_abencoado:'Você já está abençoado.',sem_pontos:'Sem pontos de habilidade. Ganhe 1 a cada 5 níveis.',grau_maximo:'Essa habilidade já está no grau 10.',tecla_invalida:'Habilidade inválida.',sem_material:'Faltam espólios para este encantamento.',nao_encanta:'Este espaço não aceita encantamento.',nao_vende:'Este item não está à venda.',cheia:'Sem espaço. Libere a mochila.',nao_consumivel:'Não consumível.',sem_pocao:'Sem poções.',sem_casa:'Você precisa de uma casa.'};
+Object.assign(problems,{pet_nivel:'Pets a partir do nível '+RPPetsDados.C.nivel+'.',pet_repetido:'Você já tem este pet.',sem_pet:'Este pet não está com você.'});
 const problem=code=>problems[code]||'Não foi possível concluir.';
 Object.assign(problems,{tem_joias:'Remova as jóias no Ferreiro antes de vender ou jogar fora.',sem_joia:'Essa jóia não está na mochila.',sem_encaixe:'Esta peça não tem encaixe livre.',
  joia_errada:'Essa jóia não encaixa neste tipo de peça.',sem_encaixes:'Esta peça não tem encaixes.',joia_invalida:'Jóia inválida.',
@@ -763,6 +766,7 @@ function icon(i){
  if(pintado){out.classList.add('rp-pintado');out.style.backgroundPosition=-pintado[0]+'px '+-pintado[1]+'px';return out}
  if(i.glyph)return itemVivo(ecoIcon(out,i),i.glyph==='trofeu'?anims.trofeu:null);
  if(i.joia)return RPJoias.icone(out,i);
+ if(i.pet)return window.RPPets?.icone(out,i.pet)||out;
  if(i.echoOf)out.style.filter=stars.awake(i)?'saturate(1.35) brightness(1.2) drop-shadow(0 0 2px #ffcc64)':'grayscale(1) brightness(1.45) contrast(1.06) drop-shadow(0 0 1px #dceeffad)';
  const [x,y]=sheet[i.baseId||i.id];
  out.style.backgroundPosition=(-32*x)+'px '+(-32*y)+'px';
@@ -788,6 +792,7 @@ function frame(i,jo=RPJoias.da(i)){
 }
 function statsLabel(i){
  if(i.joia)return RPJoias.descricao(i);
+ if(i.pet)return RPPetsDados.texto(i.pet);
  i=stars.effective(i);
  if(i.group==='Consumíveis')return (i.values.heal?'Recupera '+i.values.heal+' de vida':i.values.refill?'Recupera '+i.values.refill+' de mana':'Protege contra veneno por 12 s')+((i.level||1)>1?' · Nível '+i.level:'');
  if(i.kit)return Object.entries(i.values).map(([k,v])=>(v<0?'−':'+')+Math.abs(v)+(k==='crit'?'%':'')+' '+({attack:'ataque',protection:'defesa',health:'PV',mana:'mana',resist:'def. mágica',crit:'crítico',capacity:'espaços',elemental:i.element?.toLowerCase()}[k]||attrs[k])).concat(Object.entries(i.stats?.elements||{}).map(([k,v])=>'+'+v+'% do golpe como '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(Object.entries(i.stats?.resist||{}).map(([k,v])=>(v>0?'+':'−')+Math.abs(v)+'% proteção a '+({fire:'fogo',ice:'gelo',poison:'veneno',holy:'sagrado',dark:'sombrio',magic:'arcano',nature:'natureza'}[k]||k))).concat(i.afixos?['Afixos: '+RPAfixos.linhas(i.afixos).map(x=>x[0]).join(', ')+(i.afixosFracao?' (¼ no Eco)':'')]:[]).join(' · ')||i.subtype;
@@ -1014,7 +1019,7 @@ function drawPaper(s){
  }
  const ator=el('div','rw-actor'),heroi=anterior||el('canvas','rw-avatar'),placa=button('Poder ',abrirAtributos,'kt-cell');
  heroi.id='kt-avatar';heroi.setAttribute('aria-hidden','true');
- placa.id='kt-power';placa.setAttribute('aria-controls','kt-attributes');placa.append(el('b'));ator.append(heroi,placa);box.append(ator);
+ placa.id='kt-power';placa.setAttribute('aria-controls','kt-attributes');placa.append(el('b'));ator.append(heroi,placa);const pet=window.RPPets?.botao();if(pet)ator.append(pet);box.append(ator);
  atualizarPoder(placa)
  vitals();animarHeroi()
  // Peças vestidas em espaços que saíram. Nada é apagado: o jogador guarda na mochila quando quiser.
@@ -1069,6 +1074,7 @@ function drawDetail(s){
  const acts=el('div','rw-acts');
  const mainAction=b=>{b.id='kt-primary';get('quick').hidden=true;get('quick').before(b)};
  if(RPJoias.tem(i))acts.append(button('Jóias',()=>RPJoias.abrir(i,picked.slot?{slot:picked.slot}:{},joiaCtx)));
+ if(!picked.slot&&i.pet&&window.RPPets){const a=button(RPPets.tem(i.pet)?'Você já tem':'Adotar',()=>{picked=null;RPPets.adota(n,i.id)});a.disabled=RPPets.tem(i.pet)||p.level<RPPetsDados.C.nivel;a.title=p.level<RPPetsDados.C.nivel?'A partir do nível '+RPPetsDados.C.nivel:'Vai para a sua coleção de pets';acts.append(a)}
  if(!picked.slot&&RPJoias.podeFundir(i)){const f=button('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx));f.disabled=!inTown()||pending;f.title=inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para casa';acts.append(f)}
  if(picked.slot){
   const k=picked.slot;mainAction(button('Retirar',()=>{picked=null;act('remove',k)}));
@@ -1189,6 +1195,7 @@ function drawList(reset=false){
      else if(i.group==='Consumíveis'&&!isOnline())add('Usar',()=>act('use',n));
      if(i.forge&&inTown())add('Forjar',()=>RPOficios.abrir('forja',{posicao:n}));
      if(RPJoias.tem(i))add('Jóias',()=>RPJoias.abrir(i,{},joiaCtx));
+     if(i.pet&&window.RPPets)add(RPPets.tem(i.pet)?'Você já tem':'Adotar',()=>RPPets.adota(n,i.id),RPPets.tem(i.pet)||p.level<RPPetsDados.C.nivel,p.level<RPPetsDados.C.nivel?'A partir do nível '+RPPetsDados.C.nivel:'');
      if(RPJoias.podeFundir(i))add('Fundir '+RPJoias.C.fusao+' → '+RPJoias.C.tiers[i.joia.tier].toLowerCase(),()=>RPJoias.fundir(i.id,joiaCtx),!inTown(),inTown()?'Junta '+RPJoias.C.fusao+' iguais no Ferreiro':'Volte para casa');
      if(isOnline()&&i.sellGold>0&&inTown())add('Vender +'+i.sellGold,()=>act('sell',n));
    }else{
@@ -1218,7 +1225,7 @@ function refresh(force=false){
  const showing=[...windows.values()].some(w=>!w.external&&shown(w));
  if(!showing)return;
  if(!gameReady()){closeAll();return}
- const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment),JSON.stringify(window.rpFicha),JSON.stringify(p.joias),JSON.stringify(p.locks)].join('|');
+ const s=raw(),key=[p.id,p.level,p.gold,p.stardust?.dust,p.starActive,inTown(),p.maxhp,p.maxmp,pending,s?.version,s?.bag.join(','),JSON.stringify(s?.equipment),JSON.stringify(window.rpFicha),JSON.stringify(p.joias),JSON.stringify(p.locks),JSON.stringify(p.pets)].join('|');
  if(!force&&last===key){vitals();return}last=key;tip.hidden=true;
  get('level').textContent='Nv. '+p.level;
  get('hero').textContent=p.c.name+' · Nv. '+p.level;

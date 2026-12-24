@@ -3,11 +3,11 @@
 // ao banco: cada passo, cada lance da luta (luta-junta.js) e o dano que levou. O que vale vem de rp_jogo: vida de monstro, XP e posição; e o
 // golpe de monstro que chega por aqui só tira vida depois que o servidor confirma (RPLuta.fere). Sem o canal (rede bloqueada, cota do
 // Realtime), os lances seguem só pelo servidor, um pouco depois.
-//  passo ['p',t,x0,y0,x1,y1,ms,flip,dir] · lugar ['s',t,x,y,flip,dir] · lance ['l',t,número,tipo,…] · dano ['d',t,n]
+//  passo ['p',t,x0,y0,x1,y1,ms,flip,dir] · lugar ['s',t,x,y,flip,dir] · lance ['l',t,número,tipo,…] · dano ['d',t,n] · pet ['b',t,nome,agiu]
 const Vivo=(()=>{
  const N=Number.isFinite,R=Math.round;
  // Espera de cada aviso antes de sair: passo e lance quase na hora; o dano vai de carona no próximo envio.
- const PRESSA={p:25,l:0,s:20,d:90};
+ const PRESSA={p:25,l:0,s:20,d:90,b:90};
  let ws=null,sala=null,pronto=false,ref=0,falhas=0,proxima=0,bate=0,fila=[],sai=Infinity,ultimo=-1e9,passo=null,fim=null,lugar=0;
  const conta={saiu:0,chegou:0};
  const aliados=()=>[...peers.values()].filter(v=>isPartyMember(v.id));
@@ -76,6 +76,7 @@ const Vivo=(()=>{
  // Lance da luta: número, tipo e dados, como vai para o servidor. Lá ele é conferido; aqui ele só chega antes.
  const lance=(n,tipo,...x)=>manda('l',agora(),n,tipo,...x);
  const dano=n=>manda('d',agora(),R(n));
+ const pet=(id,agiu)=>manda('b',agora(),id,agiu?1:0);
  // ── Chegada ── (dados de outro navegador: tudo é conferido antes de usar)
  function recebe(d){
   const o=d&&peers.get(d.id);if(!o||!isPartyMember(d.id)||!Array.isArray(d.e))return;
@@ -89,6 +90,7 @@ const Vivo=(()=>{
    else if(k==='s'&&N(e[2])&&N(e[3])){const u=o.trail.at(-1);if(u&&Math.hypot(u.x-e[2],u.y-e[3])<3)u.parou=true;else{anda(o,t,e[2],e[3],e[2],e[3],1,!!e[4],e[5]|0);const f=o.trail.at(-1);if(f)f.parou=true}}
    else if(k==='l'&&N(e[2]))RPLuta.canal(o,t,e[2],e[3],e.slice(4,20));
    else if(k==='d'&&e[2]>0&&N(e[2]))o.cues.push({t,fn:()=>levou(o,R(e[2]))})
+   else if(k==='b')window.RPPets?.avisoDeAliado(o,String(e[2]),!!e[3])
   }
   if(o.cues.length>80)o.cues.splice(0,o.cues.length-80)
  }
@@ -114,5 +116,5 @@ const Vivo=(()=>{
   const d=damagePlayer;damagePlayer=function(...x){const h=p.hp,r=d.apply(this,x);if(p.hp<h)dano(h-p.hp);return r}
  }
  const u=update;update=function(dt){if(!ligado)liga();u(dt);quadro()};
- return {lance,tem,estado:()=>({ligado:pronto,sala:!!sala,...conta})}
+ return {lance,pet,tem,estado:()=>({ligado:pronto,sala:!!sala,...conta})}
 })();

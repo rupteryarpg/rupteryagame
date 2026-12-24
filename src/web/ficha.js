@@ -79,7 +79,7 @@ function fichaTroca(s,i,slot){
 function fichaTopo(i){
  const rank=rankOf(i),top=el('div','fi-topo'),art=frame(i),t=el('div','fi-nome');art.classList.add('fi-arte');
  t.append(el('b','',i.name));
- const l=el('div','fi-sob');l.append(el('span','fi-rar',rarities[rank].name),el('span','',i.slot?(i.slot==='offhand'?offName(p.id):label[i.slot]||slots[i.slot]):i.joia?i.subtype:i.group));
+ const l=el('div','fi-sob');l.append(el('span','fi-rar',rarities[rank].name),el('span','',i.slot?(i.slot==='offhand'?offName(p.id):label[i.slot]||slots[i.slot]):i.joia||i.pet?i.subtype:i.group));
  if(i.hands===2)l.append(el('span','','2 mãos'));t.append(l);
  if(i.slot&&!isBag(i)){const nv=i.level||i.minLevel||1,q=tags(i),d=el('div','fi-req');d.append(el('span',p&&nv>p.level?'fi-falta':'','Nível '+nv),el('span',p&&!q.common&&!q.allowed.includes(p.id)?'fi-falta':'',q.text));t.append(d)}
  top.append(art,t);return top
@@ -98,6 +98,8 @@ function fichaUso(i){
   const g=el('div','fi-grade');g.append(linha('ouro','Encaixar no Ferreiro',fmt(RPJoias.C.encaixar[j.tier-1]),'#ffe08a'));
   if(j.tier<RPJoias.C.tiers.length)g.append(linha('nivel',RPJoias.C.fusao+' iguais viram','1 '+RPJoias.C.tiers[j.tier].toLowerCase(),'#ffc56b'));
   box.append(g)
+ }else if(i.pet){for(const [ic,num,txt] of RPPetsDados.linhas(i.pet))peca(IC.includes(ic)?ic:'atk',CORES_ATRIB[ic]||'#ffdb8a',num,txt);
+  const g=el('div','fi-grade');for(const [onde,um] of RPPetsDados.LISTA[i.pet].quedas)g.append(linha('nivel',RPPetsDados.ONDE[onde],'1 em '+fmt(um),'#ffc56b'));box.append(g)
  }else if(v.heal)peca('hp',CORES_ATRIB.hp,'+'+fmt(v.heal),'de vida ao beber');
  else if(v.refill)peca('mp',CORES_ATRIB.mp,'+'+fmt(v.refill),'de mana ao beber');
  else if(v.cure)peca('poison','#8ee04f','12 s','sem sofrer veneno');

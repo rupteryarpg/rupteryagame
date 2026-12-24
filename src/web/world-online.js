@@ -721,7 +721,7 @@ Object.assign(window.RPWorld,{
  // Para luta-junta.js: os jogadores por perto, os monstros pelo número, o relógio do servidor e o pedido adiantado.
  pares:()=>[...peers.values()],par:id=>peers.get(id),monstro:i=>lookup.get(i),monstroDe:monstroDoGolpe,relogio:serverNow,eu:()=>self?.id||session?.user?.id,daParty:isPartyMember,adianta,
  // O golpe também vai pelo canal ao vivo da party (ao-vivo.js), que chega antes; tem: este jogador está falando pelo canal.
- canal:(...x)=>Vivo.lance(...x),noCanal:v=>Vivo.tem(v),
+ canal:(...x)=>Vivo.lance(...x),canalPet:(id,agiu)=>Vivo.pet(id,agiu),noCanal:v=>Vivo.tem(v),
  updateMode,setMode,pvp:()=>!!self?.pvp,alvoPvp:()=>{const v=rivalPvp();return v?{id:alvoPvp,x:v.rx,y:v.ry,nick:v.nick}:null},risk:()=>!!self?.risk&&performance.now()-lastRiskAt<2400,
  party:()=>partyState?.party_id,
  // Membros da party, menos eu. Quem está perto usa a posição ao vivo; os outros, a do último status.
