@@ -47,7 +47,7 @@ drop function if exists rp_pixel_private.quest_command(uuid,text,int,jsonb),rp_p
   rp_pixel_private.quest_povoar(int,jsonb,timestamptz),rp_pixel_private.quest_solto(uuid,text,int,boolean),rp_pixel_private.quest_estado(uuid,text);
 alter table rp_pixel_private.dungeons drop column if exists solto;
 -- [so-das-rupturas]
-delete from rp_pixel_private.cat_espolio where criatura in ('q_olho','w_eye_fenda','w_rat_fenda');
-delete from rp_pixel_private.cat_criaturas where id in ('q_olho','w_eye_fenda','w_rat_fenda');
+delete from rp_pixel_private.cat_espolio where criatura in ('q_campeao','q_colosso','q_fera','q_gosma','q_leviata','q_maestro','q_olho','w_centaur_fenda','w_cyclops_fenda','w_eye_fenda','w_gorgon1_fenda','w_harpy_fenda','w_mimic_fenda','w_orc_fenda','w_rat_fenda','w_ratazana_fenda','w_satyr3_fenda','w_satyr_fenda','w_skeleton_fenda','w_slime_fenda','w_wolf_fenda');
+delete from rp_pixel_private.cat_criaturas where id in ('q_campeao','q_colosso','q_fera','q_gosma','q_leviata','q_maestro','q_olho','w_centaur_fenda','w_cyclops_fenda','w_eye_fenda','w_gorgon1_fenda','w_harpy_fenda','w_mimic_fenda','w_orc_fenda','w_rat_fenda','w_ratazana_fenda','w_satyr3_fenda','w_satyr_fenda','w_skeleton_fenda','w_slime_fenda','w_wolf_fenda');
 -- [/so-das-rupturas]
 delete from rp_pixel_private.cat_config where chave='quests';

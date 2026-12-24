@@ -540,6 +540,12 @@ function abrirBencao(){
 // @include lateral-arte-caldeira.js
 // @include lateral-arte-fenda.js
 // @include lateral-arte-ruptura.js
+// @include lateral-arte-gosma.js
+// @include lateral-arte-pedra.js
+// @include lateral-arte-teatro.js
+// @include lateral-arte-arena.js
+// @include lateral-arte-mar.js
+// @include lateral-arte-luas.js
 // @include lateral-arte-gvg.js
 // @include lateral-arte-cidade.js
 // @include lateral-arte-dg-bosque.js
@@ -637,7 +643,8 @@ function repovoar(z){bando(z);if(poolID===z.id)monsters=pools.get(z.id);window.d
 function bando(z){
   const pack=[];
   for(const [i,id,x,y,group,seconds] of z.spawns){
-   const cfg=Ecos.balance({...MOB_TYPES[id],zone:z.id});
+   const cfg=Ecos.balance({...(z.noNivel?z.noNivel(id,i):MOB_TYPES[id]),zone:z.id});
+   if(z.noNivel)cfg.units=MOB_TYPES[id].hp; // no banco a vida continua nas unidades da criatura original
    if(!walkable(x,y)||!cfg.hp)throw Error('Posição inválida '+id+' '+x+','+y);
    const home=center(x,y);
    pack.push({uid:++uid,id,cfg,passive:!!cfg.passive,...home,home,step:null,hp:cfg.hp,maxhp:cfg.hp,flip:i%2===1,phase:i*.31,dead:false,moving:false,nextAtk:0,actionEnd:0,nextPath:0,patrolAt:Infinity,route:[],aggro:false,index:i,group,seconds});Elites.local(pack.at(-1))
@@ -799,6 +806,13 @@ for(const [id,base,name,nivel,espolio] of [
  // [selo vigia-da-ruptura]
  ['w_eye_fenda','w_eye','Vigia da Ruptura',6,' '] // rupturas das quests (quests.json); sem espólio próprio até o dono definir a recompensa
  // [/selo vigia-da-ruptura]
+ // [selo bichos-10-ao-50]
+ ,['w_satyr_fenda','w_satyr','Sátiro de Pedra',20,' '],['w_cyclops_fenda','w_cyclops','Ciclope de Pedra',21,' '],
+ ['w_satyr3_fenda','w_satyr3','Flautista sem Rosto',25,' '],['w_mimic_fenda','w_mimic','Baú de Cena',26,' '],
+ ['w_orc_fenda','w_orc','Lutador Mascarado',35,' '],['w_centaur_fenda','w_centaur','Centauro da Arena',36,' '],
+ ['w_skeleton_fenda','w_skeleton','Marujo Afogado',40,' '],['w_gorgon1_fenda','w_gorgon1','Naga Pálida',41,' '],
+ ['w_wolf_fenda','w_wolf','Lobo das Duas Luas',45,' '],['w_harpy_fenda','w_harpy','Harpia da Lua',46,' ']
+ // [/selo bichos-10-ao-50]
 ]){
  const old=MOB_TYPES[base];if(!old||!units[base])throw Error('Variante sem original '+id);
  units[id]=units[base];
@@ -820,12 +834,37 @@ for(const [id,base,name,nivel,espolio] of [
  MOB_TYPES.w_rat_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana da Ruptura',level:5,hp:118,xp:77,gold:14,dmg:16};definitions.w_rat_fenda={level:5,family:'Fera',def:9,mdef:5,kind:'pierce',resist:{fire:-15,blunt:-10,poison:30}};
  VARIANTES.w_rat_fenda='w_rat_gigante';ESPOLIO_DE.w_rat_fenda='w_rat_gigante'}
 // [/selo ratazana-da-ruptura]
+// [selo chefes-10-ao-50]
+// Um chefe para cada ruptura do 10 ao 50, com arte, golpes e cena só dele. Vida e mordida saem de ferramentas/luta-quest.cjs: um herói do nível, sozinho.
+const RESISTE={q_gosma:{poison:60,slash:12,fire:-20},q_colosso:{slash:16,pierce:16,blunt:-20},q_maestro:{dark:30,holy:-25},q_campeao:{slash:12,blunt:-12},q_leviata:{ice:35,poison:15,nature:-20},q_fera:{dark:20,ice:20,fire:-15}};
+for(const [id,key,name,level,range,kind,nomes,golpes,forca] of [
+ ['q_gosma','gosma','Rei Gosma',11,2,'poison',['Salto pegajoso','Cuspe em leque','Enchente'],['salto','cuspe','enchente'],{hp:3400,dmg:24,espera:[6,4.5]}],
+ ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Espada partida','Pedras em volta','Tremor'],['espadada','orbita','tremor'],{hp:6700,dmg:42,espera:[6,4.5]}],
+ ['q_maestro','maestro','Maestro sem Rosto',26,4,'dark',['Pauta','Cerco das máscaras','Holofote'],['pauta','cerco','holofote'],{hp:8400,dmg:50,espera:[5.8,4.3]}],
+ ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Três cortes','Duelo','Escudo que volta'],['trinca','duelo','ricochete'],{hp:11800,dmg:67,espera:[5.6,4.2]}],
+ ['q_leviata','leviata','Leviatã Pálido',41,2,'pierce',['Bocarra','Maré','Anéis de água'],['bocarra','mare','aneis'],{hp:13500,dmg:76,espera:[5.6,4.2]}],
+ ['q_fera','fera','Fera das Duas Luas',46,2,'slash',['Caçada','Eclipse','Rasgo'],['cacada','eclipse','rasgo'],{hp:15300,dmg:85,espera:[5.4,4]}]
+]){units[id]={...units.w_eye};register({id,key,name,level,range,height:36,kind,boss:true,quest:true,skills:nomes.map((name,i)=>({name,type:golpes[i]}))},FRONTIERS[3]);
+ Object.assign(MOB_TYPES[id],{magiaX:3.5,sobe:1},forca);definitions[id].resist=RESISTE[id];VARIANTES[id]='w_eye';ESPOLIO_DE[id]=''}
+// A ratazana engolida e a gosma vêm da folha dos bichos (sprites-bichos.js), como as de Morvane e do esgoto.
+MOB_TYPES.w_ratazana_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana Engolida',level:10,hp:197,xp:132,gold:24,dmg:28};definitions.w_ratazana_fenda={level:10,family:'Fera',def:14,mdef:11,kind:'poison',resist:{fire:-25,poison:60,slash:10}};
+VARIANTES.w_ratazana_fenda='w_rat_gigante';ESPOLIO_DE.w_ratazana_fenda=' ';
+MOB_TYPES.w_slime_fenda={...MOB_TYPES.w_slime,name:'Gosma da Ruptura',level:10,hp:197,xp:132,gold:24,dmg:28};definitions.w_slime_fenda={level:10,family:'Gosma',def:14,mdef:11,kind:'poison',resist:{poison:60,pierce:20,fire:-25,ice:-15}};
+VARIANTES.w_slime_fenda='w_slime';ESPOLIO_DE.w_slime_fenda=' ';
+// [/selo chefes-10-ao-50]
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
 const NIVEL_HUNT={w_slime:10,liz:12,kob:18,lance:32,pal:38,hammer:44};
 for(const [id,n] of Object.entries(NIVEL_HUNT))Object.assign(MOB_TYPES[id],{level:n,hp:Math.round(vidaBase(n)),dmg:Math.round(7+2.15*n),gold:4+2*n,xp:22+11*n});
 for(const m of new Set(Object.values(MOB_TYPES)))if(m.hp&&!m.passive&&!m.boss)m.hp+=80;
+// O mesmo monstro em outro nível (dungeons, a partir do 20): vida, dano, ouro, XP e defesas da curva das hunts. Igual a bicho_no_nivel, em
+// servidor/saque-e-dungeon.sql. A ficha no nível novo entra em monsterTypes como 'id@nível', com os elementos do original.
+function noNivel(id,n){
+ const T=window.rupteryaRPG.monsterTypes,a=MOB_TYPES[id],ficha=id+'@'+(n=Math.max(20,n)),d=k=>Math.floor((k*n+5)/10);
+ T[ficha]??={...T[id],level:n,def:5+d(9),mdef:4+d(7)};
+ return {...a,ficha,level:n,hp:484+22*(n-20),dmg:Math.round(7+2.15*n),gold:4+2*n,xp:22+11*n,title:a.name+' · '+n}
+}
 
 const villagers=[['alchemist','Alquimista',12,68,46],['blacksmith','Ferreiro',16,72,39],['enchanter','Encantadora',22,68,45]];
 for(const [k,name,x,y,h] of villagers){
@@ -1508,7 +1547,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,noNivel,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.

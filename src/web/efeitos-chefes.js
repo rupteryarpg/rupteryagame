@@ -3,7 +3,7 @@
 // `golpe` toca em cada parte que bate. Nos Ecos a mesma cena muda de cor (TINTA).
 // x: {m, h, g, s: lado, o: de onde sai, at: alvo marcado, se: ainda vale?, e: toca, v: manda voando, f: a parte, i: o número dela, casas: as dela}
 const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'rosa'};
-const TOM_CHEFE={'eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
+const TOM_CHEFE={q_fera:'ice','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
 const lados=[-1,1];
 const naCasa=(casas,q)=>casas.some(c=>c.gx===q.gx&&c.gy===q.gy);
 // Uma casa sim, outra não, em xadrez: enche a área sem pôr um efeito por casa.
@@ -98,8 +98,48 @@ const CHEFES={
   // e atrás dos personagens: é para lá que a frase manda ir.
   ponteiro:{golpe({o,casas,i,e}){const l=[...casas].sort((p,q)=>Math.hypot(p.x-o.x,p.y-o.y)-Math.hypot(q.x-o.x,q.y-o.y)),q=l[l.length-1];l.filter((c,k)=>k%2===0).forEach((c,k)=>e('ol-cristal',c.x,c.y+8,{bate:.03+k*.02,flip:c.x<o.x,piso:fundo(c,o)}));
    if(q&&i%3===0)e('ol-mundo',q.x,q.y+8,{bate:.05,flip:i%2>0,piso:true})}},
-  placas:{golpe({o,casas,i,e}){xadrez(casas,i).filter(c=>c.gx%2===0).forEach((c,k)=>e('ol-cristal',c.x+16,c.y+10,{bate:.03+.008*k,flip:c.x<o.x,piso:fundo(c,o)}));for(const k of lados){const x=o.x+k*(i?120:64),y=o.y+(k<0?-20:26),q=[...casas].sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(q)e('ol-racha',q.x,q.y+8,{flip:k<0,piso:true})}if(!i)e('ol-onda',o.x,o.y+4)}}}
+  placas:{golpe({o,casas,i,e}){xadrez(casas,i).filter(c=>c.gx%2===0).forEach((c,k)=>e('ol-cristal',c.x+16,c.y+10,{bate:.03+.008*k,flip:c.x<o.x,piso:fundo(c,o)}));for(const k of lados){const x=o.x+k*(i?120:64),y=o.y+(k<0?-20:26),q=[...casas].sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(q)e('ol-racha',q.x,q.y+8,{flip:k<0,piso:true})}if(!i)e('ol-onda',o.x,o.y+4)}}},
  // [/selo chefe-olho]
+ // [selo cenas-10-ao-50]
+ q_gosma:{usa:['gs-pingo','gs-jorro','gs-poca','gs-onda'],
+  // Cai em cima do alvo: a gosma espirra em coroa e uma poça fica no lugar.
+  salto:{aviso({m,e}){e('gs-pingo',m.x,m.y+4,{delay:.62})},golpe({g,f,e}){const q=g.at;e('gs-onda',q.x,q.y+5);e('gs-jorro',q.x,q.y+6,{bate:.02});for(const [x,y] of [[-46,8],[48,2],[-22,-20],[26,26]])e('gs-pingo',q.x+x,q.y+y,{bate:.06,flip:x<0,piso:y<0});e('gs-poca',q.x,q.y+8,{volta:f.fica.seg,some:.6,surge:.15,piso:true})}},
+  cuspe:{aviso({m,s,h,se,e}){const [x,y]=fera(m).boca;e('ca-acido',s*x,-y,{follow:m,flip:s<0,delay:h.fases[0].t-.4,se})},
+   golpe({m,s,casas,f,e,v}){const a=boca(m,fera(m),s);for(const k of [-1,0,1]){const l=casas.filter(c=>Math.sign(Math.round((c.gy-m.gy)/Math.max(1,Math.abs(c.gx-m.gx))*2))===k||!k&&c.gy===m.gy),q=l.sort((p,q)=>(q.x-p.x)*s)[0];if(!q)continue;v('tr-acido',a,{x:q.x,y:q.y-6},.26);for(let i=0;i<l.length;i+=2)e(i%4?'gs-pingo':'gs-poca',l[i].x,l[i].y+7,i%4?{bate:.05+.02*(l.length-i),flip:s<0}:{delay:.04,volta:f.fica.seg,some:.6,surge:.2,piso:true})}}},
+  // Sobe dos lados: primeiro longe, depois cada vez mais perto.
+  enchente:{golpe({o,casas,i,f,e}){xadrez(casas,i).filter((c,k)=>k%3===0).forEach((c,k)=>e(k%2?'gs-jorro':'gs-pingo',c.x,c.y+7,{bate:.03+.01*k,flip:c.x<o.x,piso:fundo(c,o)}));xadrez(casas,i+1).filter((c,k)=>k%4===0).forEach(c=>e('gs-poca',c.x,c.y+8,{volta:f.fica.seg,some:.6,surge:.2,piso:true}))}}},
+ q_colosso:{usa:['co-espinho','co-golpe','co-tremor','co-pedra','mi-racha','po'],
+  espadada:{golpe({m,o,s,i,at,casas,e}){if(!i){e('co-golpe',o.x+s*70,at.y+5,{flip:s<0,bate:.02});e('co-tremor',o.x+s*170,at.y+6,{flip:s<0,piso:true});for(let k=2;k<9;k+=2)e('co-espinho',o.x+s*32*k,at.y+7,{bate:.03+k*.02,flip:s<0});return}
+    xadrez(casas).filter((c,k)=>k%2===0).forEach((c,k)=>e('co-espinho',c.x,c.y+8,{bate:.03+.01*k,flip:c.x<o.x,piso:fundo(c,o)}))}},
+  // As pedras do corpo passam rente ao chão, em volta dele, e levantam poeira.
+  orbita:{golpe({o,casas,i,e}){const l=xadrez(casas,i).sort((a,b)=>Math.atan2(a.y-o.y,a.x-o.x)-Math.atan2(b.y-o.y,b.x-o.x));l.filter((c,k)=>k%3===i%3).forEach((c,k)=>e('co-pedra',c.x-(c.y<o.y?60:-60),c.y+6,{delay:.02*k,flip:c.y>=o.y,ate:.8,piso:fundo(c,o)}));for(const k of lados)e('po',o.x+k*(70+i*14),o.y+4,{flip:k<0})}},
+  tremor:{golpe({o,casas,e}){e('mi-racha',o.x,o.y+5,{piso:true});for(const k of lados)e('co-tremor',o.x+k*150,o.y+(k<0?-10:20),{piso:true,flip:k<0});xadrez(casas).filter((c,k)=>k%5===0).forEach((c,k)=>e('co-espinho',c.x,c.y+8,{bate:.02+.012*k,flip:c.x<o.x,piso:fundo(c,o)}))}}},
+ q_maestro:{usa:['ma-ri','ma-chora','ma-luz','ma-nota','ma-onda','bt-sombra','de-chamas'],
+  // Cada batida corre pelas linhas com notas; a linha livre fica muda.
+  pauta:{golpe({o,casas,i,e,v}){e('ma-onda',o.x,o.y+4,{alfa:.7});for(const [k,l] of linhasDe(casas).entries()){const a=(i+k)%2?l[0]:l[l.length-1],b=(i+k)%2?l[l.length-1]:l[0];v('ma-nota',{x:a.x,y:a.y-12},{x:b.x,y:b.y-12},.5,{delay:.03*k});l.filter((c,j)=>j%4===k%4).forEach((c,j)=>e('bt-sombra',c.x,c.y+2,{delay:.03*j,flip:j%2>0}))}}},
+  cerco:{aviso({h,se,e}){h.fases.forEach((f,i)=>f.casas.filter((c,k)=>k%(i<2?4:3)===0).forEach((c,k)=>e(k%2?'ma-ri':'ma-chora',c.x,c.y+4,{bate:f.t+(k%3)*.03,flip:k%4>1,se})))},golpe({g,i,e}){if(i===2)e('ma-onda',g.at.x,g.at.y+4)}},
+  holofote:{aviso({h,se,e}){for(const f of h.fases)e('ma-luz',f.luz.x,f.luz.y+6,{delay:f.de||0,volta:f.t-(f.de||0)+.35,some:.3,surge:.25,se})},
+   golpe({casas,o,e}){xadrez(casas).filter((c,k)=>k%3===0).forEach((c,k)=>e(k%4?'de-chamas':k%8?'ma-ri':'ma-chora',c.x,c.y+7,{...(k%4?{volta:.7,some:.3,surge:.08}:{bate:.02}),flip:c.x<o.x,piso:fundo(c,o)}))}}},
+ q_campeao:{usa:['cp-corte','cp-escudo','cp-anel','cp-queda','mb-ceifa','aco-golpe','po'],
+  trinca:{golpe({o,s,f,i,e}){const y=f.corte*20;e('cp-corte',o.x+s*18,o.y+4+y,{flip:s<0,bate:.02});e('mb-ceifa',o.x+s*74,o.y-20+y*1.6,{flip:s<0});if(i===2){e('cp-queda',o.x+s*62,o.y+6,{flip:s<0});e('aco-golpe',o.x+s*92,o.y,{flip:s<0})}else e('po',o.x+s*110,o.y+y*1.8,{flip:s<0})}},
+  // O círculo se fecha em volta do alvo e ele salta para dentro.
+  duelo:{aviso({g,h,se,e}){e('cp-anel',g.at.x,g.at.y+5,{delay:h.fases[0].t-.75,se,piso:true})},golpe({g,i,casas,o,e}){if(i){e('cp-queda',g.at.x,g.at.y+6);for(const k of lados)e('cp-corte',g.at.x-k*20,g.at.y+4,{flip:k<0,bate:.03});return}xadrez(casas).filter((c,k)=>k%4===0).forEach((c,k)=>e(k%2?'po':'aco-golpe',c.x,c.y+2,{delay:.006*k,flip:c.x<g.at.x,piso:fundo(c,o)}))}},
+  // O disco segue a mesma diagonal da área, casa por casa.
+  ricochete:{golpe({m,s,f,e}){if(!f.rota)return;const l=f.rota,volta=f.onda==='volta',dur=l.length*.055+.08,ini=worldTime;emit('cp-escudo',m.x,m.y,{life:dur,desenha(c,ev,now){const u=Math.min(l.length-1.001,Math.max(0,(now-ini)/.055)),k=Math.floor(u),a=l[k],b=l[k+1]||a,x=a.x+(b.x-a.x)*(u-k),y=a.y+(b.y-a.y)*(u-k)-16,A=EFEITOS['cp-escudo'];
+     c.globalAlpha=.35;c.fillStyle='#120c08';c.beginPath();c.ellipse(x,y+18,16,5,0,0,7);c.fill();c.globalAlpha=1;window.RPOlympFX.sprite(c,'cp-escudo',Math.floor((now-ini)*50)%A.n,x,y,{flip:(volta?-s:s)<0})}});
+    l.forEach((q,k)=>{const p=l[k-1],n=l[k+1];if(p&&n&&Math.sign(q.gy-p.gy)!==Math.sign(n.gy-q.gy)){e('aco-golpe',q.x,q.y-8,{delay:k*.055,flip:s<0});e('po',q.x,q.y+4,{delay:k*.055,flip:s<0})}})}}},
+ q_leviata:{usa:['lv-onda','lv-coluna','lv-funil','lv-jato','lv-anel','me-espinhos'],
+  bocarra:{aviso({m,s,h,se,e}){e('lv-funil',m.x+s*78,m.y+8,{delay:.1,volta:h.fases.at(-1).t-.1,some:.25,surge:.35,piso:true,se})},golpe({o,s,h,i,casas,e}){if(i<h.fases.length-1){if(i%2===0)casas.filter((c,k)=>k%9===i%9).forEach(c=>e('lv-jato',c.x,c.y+6,{bate:.02,flip:s>0,piso:fundo(c,o)}));return}
+    e('mb-mordida',o.x+s*76,o.y+2,{flip:s<0});for(const [x,y] of [[60,-8],[104,10],[40,22]])e('lv-coluna',o.x+s*x,o.y+y,{bate:.03,flip:s<0,piso:y<0});e('lv-anel',o.x+s*70,o.y+5)}},
+  // A onda quebra na metade marcada, fila por fila.
+  mare:{golpe({o,s,casas,i,e}){for(const [k,l] of linhasDe(casas).entries())for(let j=k%2;j<l.length;j+=5)e('lv-onda',l[j].x,l[j].y+7,{bate:.03+.012*j,flip:i%2>0,piso:fundo(l[j],o)});xadrez(casas,i).filter((c,k)=>k%7===0).forEach((c,k)=>e('lv-jato',c.x,c.y+7,{bate:.1+.01*k,flip:k%2>0}))}},
+  aneis:{golpe({o,casas,i,e}){e('lv-anel',o.x,o.y+5,{alfa:.8});xadrez(casas,i).filter((c,k)=>k%2===0).forEach((c,k)=>e(k%3?'lv-jato':'lv-coluna',c.x,c.y+7,{bate:.03+.006*k,flip:c.x<o.x,piso:fundo(c,o)}))}}},
+ q_fera:{usa:['fe-prata','fe-brasa','fe-garra','fe-salto','fe-chama','fe-eclipse','po'],
+  cacada:{aviso({m,e}){e('po',m.x,m.y+4,{delay:.7})},golpe({f,s,i,e}){const q=f.centro;e('fe-salto',q.x,q.y+6);for(const k of lados)e('fe-garra',q.x+k*16,q.y+2,{flip:k<0,delay:.04,...(i%2?{cor:'ambar'}:{})})}},
+  // A lua de prata queima de um lado e a lua em brasa do outro; onde as rodas se cruzam, nada cai.
+  eclipse:{aviso({m,h,se,e}){const [a,b]=h.fases[0].luas;e('fe-eclipse',(a.x+b.x)/2,a.y-128,{delay:.3,volta:h.fases[0].t-.3,some:.3,surge:.5,se})},golpe({h,o,casas,e}){const [a,b]=h.fases[0].luas,x=(a.x+b.x)/2,l=casas.filter(c=>(c.gx*3+c.gy*5)%7===0);l.forEach((c,k)=>e(c.x<x?'fe-prata':'fe-brasa',c.x,c.y+8,{bate:.02+(k%4)*.02,flip:k%2>0,piso:fundo(c,o)}))}},
+  rasgo:{golpe({g,f,casas,o,e}){const q=g.at;casas.filter(c=>(c.gx+c.gy)%2===0||f.forma==='x').forEach((c,k)=>e('fe-chama',c.x,c.y+8,{delay:.012*k,volta:.9,some:.4,surge:.08,flip:c.x<q.x,piso:fundo(c,o),...(f.forma==='x'?{cor:'gelo'}:{})}));for(const k of lados)e('fe-garra',q.x+k*10,q.y,{flip:k<0});e('fe-salto',q.x,q.y+6,{piso:true})}}}
+ // [/selo cenas-10-ao-50]
 };
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];
 function chefao(m,h,quando,se,f,i){

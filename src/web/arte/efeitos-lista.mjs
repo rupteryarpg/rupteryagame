@@ -10,6 +10,7 @@
 const PEITO=[0,-20]
 const VAZIO=['#1c0f33','#3a1a66','#5f2da0','#8a46d8','#b678f4','#dcb4ff','#f6e8ff','#ffffff'] // sombra legível em chão escuro
 const ALMA=['#06170f','#0d3a24','#167040','#2cb85a','#63e96a','#b4ff96','#f0ffe0'] // o fogo verde do Cavaleiro sem Cabeça
+const GOSMA=['#0a2416','#134c2c','#1e7a34','#3fae3c','#86dc4c','#ccf872','#f8ffd8'],PEDRA=['#22242e','#444a58','#6c7484','#98a0aa','#c4c8c6','#ecbc4a','#fff2c0'],BRASA=['#2a0e14','#6a2018','#b8441c','#f0801e','#ffb24a','#ffe08c','#fff8dc']
 const LUA=['#141a3a','#28407a','#3f78c0','#74b8ee','#b4e4ff','#e8faff','#ffffff']
 const cores={fogo:undefined,sombra:VAZIO,acido:'poison',agua:'water',osso:'bone',vento:'cyber',luz:'holy',arcano:'arcane',sangue:'blood',ouro:'gold',aco:'metal',folha:'leaf',gelo:'ice',raio:'electric'}
 const marcas=Object.fromEntries(Object.entries(cores).map(([n,c],i)=>['bt-'+n,{fx:'impacts/hit-spark',cores:c,pivo:PEITO,semente:4+i,ate:.44}]))
@@ -177,6 +178,40 @@ export const LISTA={
  'ol-onda':{fx:'rupterya/onda',cores:'arcane',o:{reach:118},semente:9},
  'ol-racha':{fx:'impacts/ground-slam',cores:'arcane',o:{reach:52},semente:4,passos:[[.6,2],[1.8,4]]},
  // [/selo chefe-olho]
+ // [selo chefes-10-ao-50]
+ // Rei Gosma (nível 10): tudo verde e pegajoso, o mesmo tom do corpo dele
+ 'gs-pingo':{fx:'water/splash',cores:GOSMA,o:{size:1.5},de:.2,pico:.28,passos:[[.8,2],[1.6,4]]},
+ 'gs-jorro':{fx:'water/geyser',cores:GOSMA,de:.9,pico:1.3,ate:3.4,passos:[[1.7,2],[3.4,4]]},
+ 'gs-poca':{fx:'nature/toxic-puddle',cores:GOSMA,o:{width:52},semente:5,r:4},
+ 'gs-onda':{fx:'rupterya/onda',cores:GOSMA,o:{reach:126},semente:12},
+ // Colosso Partido (20): pedra clara e o ouro que cola os pedaços
+ 'co-pedra':{fx:'nature/boulder',cores:PEDRA,r:3},
+ 'co-espinho':{fx:'nature/earth-spike',cores:PEDRA,pico:.2,passos:[[.8,2],[2.4,5]]},
+ 'co-golpe':{fx:'melee/hammer-smash',cores:'gold',semente:4,pico:.3,passos:[[.8,2],[2,4]]},
+ 'co-tremor':{fx:'nature/quake',cores:PEDRA,o:{reach:96,glow:'gold'},semente:6,passos:[[1,2],[2.8,5]]},
+ // Maestro sem Rosto (25): máscaras, notas roxas e a luz do holofote
+ 'ma-ri':{fx:'rupterya/mascara',pico:.42},'ma-chora':{fx:'rupterya/mascara',o:{chora:true},semente:8,pico:.42},
+ 'ma-luz':{fx:'rupterya/holofote',r:4},
+ 'ma-nota':{fx:'rupterya/nota',cores:VAZIO},
+ 'ma-onda':{fx:'rupterya/onda',cores:VAZIO,o:{reach:150},semente:15},
+ // Campeão Esquecido (35): bronze, aço e a areia da arena
+ 'cp-corte':{fx:'melee/double-slash',cores:'gold',o:{radius:46},margem:40,pico:.12},
+ 'cp-escudo':{fx:'rupterya/escudo-voa',r:2},
+ 'cp-anel':{fx:'fire/fire-ring',cores:'gold',o:{reach:118},margem:40,passos:[[1,2],[2.8,5]],ate:2.8},
+ 'cp-queda':{fx:'impacts/ground-slam',cores:'gold',o:{reach:92},semente:7,passos:[[.6,2],[1.8,4]]},
+ // Leviatã Pálido (40): água funda e espuma
+ 'lv-onda':{fx:'water/wave-crash',de:.3,pico:1.25,ate:2.6,passos:[[1.6,2],[2.6,4]]},
+ 'lv-coluna':{fx:'water/geyser',semente:4,de:.9,pico:1.3,ate:3.4,passos:[[1.7,2],[3.4,4]]},
+ 'lv-funil':{fx:'water/whirlpool',r:3},
+ 'lv-jato':{fx:'water/splash',o:{size:1.6},semente:4,de:.2,pico:.28,passos:[[.8,2],[1.6,4]]},
+ 'lv-anel':{fx:'rupterya/onda',cores:'water',o:{reach:150},semente:17},
+ // Fera das Duas Luas (45): a lua de prata e a lua em brasa
+ 'fe-prata':{fx:'rupterya/luar',pico:.5,passos:[[1,2],[1.7,4]]},'fe-brasa':{fx:'rupterya/luar',cores:BRASA,o:{minguante:true},semente:9,pico:.5,passos:[[1,2],[1.7,4]]},
+ 'fe-garra':{fx:'melee/claw-swipe',cores:LUA,o:{size:1.5},margem:30,pivo:[38,-24],ate:.7},
+ 'fe-salto':{fx:'impacts/ground-slam',cores:LUA,o:{reach:74},semente:8,passos:[[.6,2],[1.8,4]]},
+ 'fe-chama':{fx:'fire/spirit-flame',cores:BRASA,r:3},
+ 'fe-eclipse':{fx:'shadow/eclipse',cores:LUA,r:3},
+ // [/selo chefes-10-ao-50]
  'ch-portal':{fx:'spawn/spawn-portal',cores:'fire',o:{width:44},margem:30,r:3},
  'ch-onda':{fx:'rupterya/onda',cores:'fire',o:{reach:110},semente:8},
  'ch-furia':{fx:'status/rage',corpo:'vazio',r:3},

@@ -7,9 +7,17 @@
 - **Raridade na cor.** "mostrar a raridade na cor."
 - **Tela grande.** "acho que a tela de encantamento ta muito pequena acho melhor dar pra puxar o item do inventario e colocar lá dentro dando mais espaço para a tela".
 - **Wiki no lugar do Catálogo.** "eu nao quero que exista um catalogo dentro mas sim uma wiki dos itens e o nome do monstro onde pode dropar e o level, o catalogo pode sair". Black market fica para depois.
+- **De onde cai.** "itens de bosses só devem cair de bosses e bosses ecos, nao deve cair itens miticos nas hunts apenas epicos lendarios e miticos devem ser de bosses e bosses de dungeons". A tabela está em "De onde cai o quê" (`src/web/MAPA-DO-PROJETO.md`).
+- **Brinco acabou.** "os brincos sairam do game". Capa, cinto e pulseira também não têm mais lugar: não criar peça nesses espaços.
+- **Dungeon.** "todas as dungeons devem ser calibradas para aparecera partir do level 30 se eu tenho level 100 e entro na hunt ela vai se calibrar para o meu level pode aumentar o dano do boss na dungeon a chance de drop pode continua a mesma".
 - Menos letra e mais ícone; textura do jogo, nada com cara de papel; sem imagem da ElevenLabs.
 
 ## Proposto (esperando aprovação)
+
+### 24/12/2026: quedas separadas e dungeon no nível de quem entra (branch saque/chefes-e-dungeons)
+- A parte do Lendário e do Mítico nas hunts foi para o Épico (6% virou 9%). A chance de cair não mudou.
+- Buraco aberto pela regra: não existe Épico acima do nível 53, então hunt acima disso não solta equipamento do nível dela.
+- O Senhor do Abismo perdeu a peça de 15% (Brinco de Sangue): precisa de outra no lugar, com `fonte` `w_demon` e a versão do Eco.
 
 ### 24/12/2026: encantamento em dois sorteios (branch encantamento/dois-sorteios)
 - Quantidade: Comum e Incomum 1, Raro 2, Épico 3, Lendário 4. Cada bônus tira a própria raridade na mesma tabela (55, 28, 12, 4 e 1%).

@@ -1,5 +1,8 @@
 {
- "versao": 1,
+ "versao": 2,
+ "nivelMin": 30,
+ "degraus": [-6, -4, -2, -2, 2],
+ "danoPremier": [1, 1.6],
  "janelaMin": 30,
  "abertaMin": 20,
  "chance": 80,
@@ -13,7 +16,6 @@
   "11": {
    "tema": "cursed",
    "nome": "Catacumbas de Morvane",
-   "nivel": 15,
    "especies": [["w_skeleton_cripta", "w_rat_gigante"], ["w_skull_cripta", "w_skeleton_cripta"], ["w_skeleton_cripta", "w_skull_cripta"], ["w_skeleton_cripta"]],
    "premier": "w_rider_cripta",
    "vaos": [[10, 28, 53], [10, 43, 54]]
@@ -21,7 +23,6 @@
   "12": {
    "tema": "bosque",
    "nome": "Raízes Profundas",
-   "nivel": 25,
    "especies": [["kob", "liz"], ["w_slime_azul", "kob"], ["w_mimic", "w_slime_azul"], ["w_mimic"]],
    "premier": "w_minotaur_templo",
    "vaos": [[10, 33, 53], [10, 30, 53]]
@@ -29,7 +30,6 @@
   "2": {
    "tema": "altheon",
    "nome": "Relicário Partido",
-   "nivel": 38,
    "especies": [["w_eye", "w_centaur_labirinto"], ["w_centaur_labirinto", "w_cyclops_labirinto"], ["w_cyclops_labirinto", "w_minotaur_labirinto"], ["w_minotaur_labirinto"]],
    "premier": "w_asterio",
    "vaos": [[10, 33, 53], [10, 30, 49]]
@@ -37,8 +37,6 @@
   "4": {
    "tema": "nerethis",
    "nome": "Poço dos Afogados",
-   "nivel": 70,
-   "party": true,
    "especies": [["w_skeleton", "w_skull"], ["w_skull", "w_watcher"], ["w_watcher", "w_witch"], ["w_witch"]],
    "premier": "w_golem",
    "vaos": [[10, 30, 52], [11, 31, 50]]
@@ -46,8 +44,6 @@
   "6": {
    "tema": "vorgath",
    "nome": "Forja do Abismo",
-   "nivel": 180,
-   "party": true,
    "especies": [["inf_condenado", "inf_diabrete"], ["inf_cranio", "inf_condenado"], ["inf_olho", "inf_ardente"], ["inf_ardente"]],
    "premier": "inf_anciao",
    "vaos": [[10, 37, 52], [10, 33, 53]]

@@ -40,7 +40,7 @@ const RPQuests=window.RPQuests=(()=>{
  function avisa(q){const s=passo(q),t=s?.t==='falar'?'Volte e fale com a Cartógrafa.':s?.t==='ruptura'?'A passagem está livre: fale com a Cartógrafa para entrar.':'Próximo passo liberado.';notify(q.nome+': '+t);log('Quest '+q.nome+': '+t,'good');window.RPSom?.fx?.('nivel',.5)}
  // ---------- conversa ----------
  // Caixa de fala no pé da tela, com o rosto de quem fala. Um toque mostra o resto da frase; outro passa para a seguinte.
- const GENTE={cartografa:'Cartógrafa',aprendiz:'Aprendiz'}
+ const GENTE={cartografa:'Cartógrafa',aprendiz:'Aprendiz',limpador:'Limpador do Esgoto',cacadora:'Caçadora do Bosque',escultor:'Escultor',barda:'Barda',gladiador:'Gladiador Cativo',barqueiro:'Barqueiro',astronoma:'Astrônoma'}
  function conversa(quem,falas,fim){
   conversaAberta?.fecha(false);if(!falas?.length)return fim?.()
   const c=el('div','');c.id='rp-fala';c.setAttribute('role','dialog');c.setAttribute('aria-label',GENTE[quem]);const foto=el('canvas','fl-foto'),x=el('p',''),nome=el('b','',GENTE[quem]),b=el('button','gd-ok','Continuar');b.type='button';x.setAttribute('aria-live','polite')
