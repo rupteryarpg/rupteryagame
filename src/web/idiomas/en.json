@@ -3349,7 +3349,6 @@
 "Ratazanas Gigantes cercaram a passagem, em Morvane.":"Giant Rats have surrounded the passage, in Morvane.",
 "Abra caminho, entre na ruptura e traga o menino de volta.":"Clear the way, enter the rift and bring the boy back.",
 "O caminho está livre. Eu seguro a passagem aberta.":"The way is clear. I will hold the passage open.",
-"Lá dentro, procure o aprendiz antes de enfrentar o que guarda a ruptura.":"Inside, find the apprentice before you face what guards the rift.",
 "Você me achou! Eu só queria desenhar a passagem.":"You found me! I only wanted to draw the passage.",
 "Esta ruptura tem um guarda: um olho enorme, logo adiante.":"This rift has a guard: a huge eye, just ahead.",
 "Quando ele abrir bem o olho, saia da frente. Vou correr para a cidade!":"When it opens wide, get out of its sight. I'm running back to the city!",
@@ -3520,5 +3519,7 @@
 "Ratazana da Ruptura":"Rift Rat",
 "Passe para trás dele!":"Get behind it!",
 "Entre onde o ponteiro já passou!":"Step where the hand has already passed!",
-"Vá para a placa que já quebrou!":"Move to the slab that already broke!"
+"Vá para a placa que já quebrou!":"Move to the slab that already broke!",
+"Leve poções de vida: lá dentro não há loja.":"Bring health potions: there is no shop in there.",
+"Procure o aprendiz antes de enfrentar o que guarda a ruptura.":"Find the apprentice before you face what guards the rift."
 }

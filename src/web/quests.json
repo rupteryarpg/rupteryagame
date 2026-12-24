@@ -14,7 +14,7 @@
    "passos": [{"t": "cacar", "alvos": [["w_rat_gigante", 6]]}, {"t": "ruptura", "mapa": 101, "mundo": "Ruptura de Morvane", "preso": "Aprendiz", "chefe": "q_olho", "nomeChefe": "Olho da Ruptura"}, {"t": "falar"}],
    "falas": {
     "aceitar": ["Meu aprendiz entrou numa ruptura para desenhar o mapa. Ele não voltou.", "Ratazanas Gigantes cercaram a passagem, em Morvane.", "Abra caminho, entre na ruptura e traga o menino de volta."],
-    "abrir": ["O caminho está livre. Eu seguro a passagem aberta.", "Lá dentro, procure o aprendiz antes de enfrentar o que guarda a ruptura."],
+    "abrir": ["O caminho está livre. Eu seguro a passagem aberta.", "Leve poções de vida: lá dentro não há loja.", "Procure o aprendiz antes de enfrentar o que guarda a ruptura."],
     "preso": ["Você me achou! Eu só queria desenhar a passagem.", "Esta ruptura tem um guarda: um olho enorme, logo adiante.", "Quando ele abrir bem o olho, saia da frente. Vou correr para a cidade!"],
     "fim": ["Ele chegou inteiro, e com o mapa pronto. Obrigada.", "Aquele olho não nasceu aqui. Veio do mundo do outro lado.", "Há mais rupturas se abrindo. Volte quando estiver mais forte."]}},
   {"id": "q010", "nivel": 10, "regiao": 14, "nome": "Gosma de Outro Mundo", "resumo": "A água do esgoto mudou de cor. O que escorre dela vem de uma ruptura.",

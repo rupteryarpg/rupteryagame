@@ -806,6 +806,9 @@ for(const [id,base,name,nivel,espolio] of [
 }
 // Chefes das quests: arte em sprites-quests.js, golpes em chefes-golpes.js. `quest` diz ao servidor que não são de sala (sem selo nem núcleo garantidos).
 {units.q_olho={...units.w_eye};register({id:'q_olho',key:'olho',name:'Olho da Ruptura',level:6,range:2,height:36,kind:'dark',boss:true,quest:true,skills:[{name:'Encarar',type:'encarar'},{name:'Volta dos mundos',type:'ponteiro'},{name:'Chão partido',type:'placas'}]},FRONTIERS[3]);
+ // A habilidade é o perigo, não a mordida: tira o quádruplo dela e demora a voltar, como nas salas (pedido do dono, 23/12/2026).
+ // Vida e mordida cabem a um herói do nível da quest, sozinho e com peça comum: ferramentas/luta-quest.cjs mede.
+ Object.assign(MOB_TYPES.q_olho,{hp:2000,dmg:18,magiaX:3.5,espera:[6,4.5]});
  VARIANTES.q_olho='w_eye';ESPOLIO_DE.q_olho='';
  // A ratazana vem de outra folha (sprites-bichos.js): entra com números entre os das duas de Morvane.
  MOB_TYPES.w_rat_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana da Ruptura',level:5,hp:118,xp:77,gold:14,dmg:16};definitions.w_rat_fenda={level:5,family:'Fera',def:9,mdef:5,kind:'pierce',resist:{fire:-15,blunt:-10,poison:30}};

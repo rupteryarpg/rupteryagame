@@ -3349,7 +3349,6 @@
 "Ratazanas Gigantes cercaram a passagem, em Morvane.":"Гигантские крысы окружили проход в Морвейне.",
 "Abra caminho, entre na ruptura e traga o menino de volta.":"Расчистите путь, войдите в Разлом и верните мальчика.",
 "O caminho está livre. Eu seguro a passagem aberta.":"Путь свободен. Я удержу проход открытым.",
-"Lá dentro, procure o aprendiz antes de enfrentar o que guarda a ruptura.":"Внутри сначала найдите ученика, а потом сразитесь со стражем Разлома.",
 "Você me achou! Eu só queria desenhar a passagem.":"Вы меня нашли! Я только хотел нарисовать проход.",
 "Esta ruptura tem um guarda: um olho enorme, logo adiante.":"У этого Разлома есть страж: огромное око, прямо впереди.",
 "Quando ele abrir bem o olho, saia da frente. Vou correr para a cidade!":"Когда оно широко откроется, уходите из-под взгляда. А я бегу в город!",
@@ -3520,5 +3519,7 @@
 "Ratazana da Ruptura":"Крыса Разлома",
 "Passe para trás dele!":"Зайдите ему за спину!",
 "Entre onde o ponteiro já passou!":"Встаньте там, где стрелка уже прошла!",
-"Vá para a placa que já quebrou!":"Перейдите на уже расколотую плиту!"
+"Vá para a placa que já quebrou!":"Перейдите на уже расколотую плиту!",
+"Leve poções de vida: lá dentro não há loja.":"Возьмите зелья здоровья: внутри нет лавки.",
+"Procure o aprendiz antes de enfrentar o que guarda a ruptura.":"Сначала найдите ученика, а потом сразитесь со стражем Разлома."
 }

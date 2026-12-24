@@ -46,7 +46,7 @@ const RPQuests=window.RPQuests=(()=>{
   const r=setInterval(()=>{mostra();retrato(foto,quem,'parado')},60);c.onclick=anda;addEventListener('keydown',tecla,true);conversaAberta=eu;mostra();retrato(foto,quem,'parado');b.focus({preventScroll:true})
  }
  // O rosto: a mesma folha do mapa, no mesmo pixel, recortada do peito para cima.
- const FOTO={cartografa:[4,46],aprendiz:[2,42]}
+ const FOTO={cartografa:[8,47],aprendiz:[2,43]}
  function retrato(c,quem,anim){const g=c.getContext('2d'),[x,y]=FOTO[quem];g.clearRect(0,0,c.width,c.height);g.save();g.scale(c.width/36,c.height/36);LateralGente.pinta(g,quem,anim,18-x,y+4,performance.now()/1000,{sombra:false});g.restore()}
  // ---------- ações ----------
  const aceitar=q=>conversa('cartografa',q.falas?.aceitar,async()=>{const r=await pede('aceitar',q.id);if(r){log('Quest aceita: '+q.nome,'good');window.RPSom?.fx?.('mochila',.6)}})

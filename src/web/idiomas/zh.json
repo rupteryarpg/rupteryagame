@@ -3349,7 +3349,6 @@
 "Ratazanas Gigantes cercaram a passagem, em Morvane.":"巨鼠包围了莫尔凡的通道。",
 "Abra caminho, entre na ruptura e traga o menino de volta.":"清出一条路，进入裂界，把那孩子带回来。",
 "O caminho está livre. Eu seguro a passagem aberta.":"路已经通了。我会让通道保持开启。",
-"Lá dentro, procure o aprendiz antes de enfrentar o que guarda a ruptura.":"进去以后，先找到学徒，再去面对裂界的守护者。",
 "Você me achou! Eu só queria desenhar a passagem.":"你找到我了！我只是想把通道画下来。",
 "Esta ruptura tem um guarda: um olho enorme, logo adiante.":"这道裂界有个守卫：一只巨大的眼睛，就在前面。",
 "Quando ele abrir bem o olho, saia da frente. Vou correr para a cidade!":"它睁大的时候，快躲开正面。我先跑回城里了！",
@@ -3520,5 +3519,7 @@
 "Ratazana da Ruptura":"裂界鼠",
 "Passe para trás dele!":"绕到它背后！",
 "Entre onde o ponteiro já passou!":"站到指针已经扫过的地方！",
-"Vá para a placa que já quebrou!":"移到已经碎裂的石板上！"
+"Vá para a placa que já quebrou!":"移到已经碎裂的石板上！",
+"Leve poções de vida: lá dentro não há loja.":"带上生命药水：里面没有商店。",
+"Procure o aprendiz antes de enfrentar o que guarda a ruptura.":"先找到学徒，再去面对裂界的守护者。"
 }
