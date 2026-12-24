@@ -15,15 +15,20 @@ async function entrar(h='glad',o){
  await u.jogo('join',{class_id:h,nick:u.nick})
  if(o){await mudar(u,h,o);await u.jogo('join',{class_id:h,nick:u.nick})}
  u.x=1040;u.y=784
- u.sync=(extra={})=>u.jogo('sync',{class_id:h,x:u.x,y:u.y,dir:3,level:1000,...extra})
+ u.sync=(extra={})=>(vez=u).jogo('sync',{class_id:h,x:u.x,y:u.y,dir:3,level:1000,...extra})
  // usos e golpes vão num pacote numerado, como no jogo
  u.pacote=extra=>u.sync({batch:++u.n,...extra})
  await u.sync();return u
 }
 const alvo=kind=>b.criaturas.find(c=>c[1]===kind)
 async function ir(u,c){u.x=c[2]*32+16+32;u.y=c[3]*32+16;await b.sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[u.id,u.x,u.y]);await u.sync()}
-const mob=async i=>(await b.sql(`select * from ${P}olimpo_spawns where i=$1`,[i]))[0]
-const novo=async i=>{await b.sql(`update ${P}olimpo_spawns set hp=null,wakes=null where i=$1`,[i]);return (await mob(i)).generation}
+// O monstro que o último jogador a mandar `sync` vê: o da cópia dele ou, no mapa PvP e na dungeon, o de todos (mapas-copias.sql).
+let vez=null
+const linha=async i=>i+100000*((await b.sql(`select copia from ${P}players where user_id=$1`,[vez?.id]))[0]?.copia||0)
+const mob=async i=>(await b.sql(`select * from ${P}olimpo_spawns where i=$1`,[await linha(i)]))[0]
+const novo=async i=>{await b.sql(`update ${P}olimpo_spawns set hp=null,wakes=null,generation=(select g from generate_series(generation,generation+99) g where ${P}elite_grade($2,g)=0 limit 1) where i=$1`,[await linha(i),i]);return (await mob(i)).generation}
+// Põe os jogadores na mesma party: dividem a mesma cópia do mapa.
+const junta=async(...us)=>{const g=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[us[0].id]))[0].id;for(const u of us)await b.sql(`insert into ${P}party_members(user_id,party_id) values($1,$2)`,[u.id,g]);for(const u of us)await u.sync();return g}
 const falha=(p,msg)=>assert.rejects(p,e=>{assert.match(e.message,msg);return true})
 
 caso('personagem novo recebe o kit inicial e nada além dele',async()=>{
@@ -64,7 +69,7 @@ caso('disparar ataques sem parar rende o mesmo que o ritmo normal',async()=>{
 })
 caso('cada alvo recebe cada uso uma vez só, mesmo em área',async()=>{
  const u=await entrar('glad',{level:200}),[x,y]=b.criaturas.filter(c=>c[1]==='lance');await ir(u,x)
- await b.sql(`update ${P}olimpo_spawns set x=$2,y=$3 where i=$1`,[y[0],u.x,u.y])
+ await b.sql(`update ${P}olimpo_spawns set x=$2,y=$3 where i=$1`,[await linha(y[0]),u.x,u.y])
  const st0=(await b.sql(`select estado from ${P}combate where user_id=$1`,[u.id]))[0].estado
  await u.pacote({usos:[['f',0]],hits:[[x[0],99,3.45]]}) // geração errada não gasta o saldo
  const st=(await b.sql(`select estado from ${P}combate where user_id=$1`,[u.id]))[0].estado
@@ -77,10 +82,10 @@ caso('pacote repetido não conta duas vezes',async()=>{
 })
 caso('longe demais não acerta',async()=>{
  const u=await entrar(),c=alvo('liz');await ir(u,c);const g=await novo(c[0])
- await b.sql(`update ${P}olimpo_spawns set x=$2,y=$3 where i=$1`,[c[0],u.x+32*11,u.y])
+ await b.sql(`update ${P}olimpo_spawns set x=$2,y=$3 where i=$1`,[await linha(c[0]),u.x+32*11,u.y])
  await u.pacote({usos:[['a',0]],hits:[[c[0],g,1]]});assert.equal((await mob(c[0])).hp,null)
 })
-async function abater(u,c){const g=await novo(c[0]);await b.sql(`update ${P}olimpo_spawns set hp=1,x=null,y=null where i=$1`,[c[0]]);await b.passar(u,30);return {g,r:await u.pacote({usos:[['q',0],['a',0]],hits:[[c[0],g,1]]})}}
+async function abater(u,c){const g=await novo(c[0]);await b.sql(`update ${P}olimpo_spawns set hp=1,x=null,y=null where i=$1`,[await linha(c[0])]);await b.passar(u,30);return {g,r:await u.pacote({usos:[['q',0],['a',0]],hits:[[c[0],g,1]]})}}
 caso('abate paga XP, ouro e nível uma vez',async()=>{
  // Ratazana nível 2 vale 40 de XP (+2% por estar 1 nível acima do herói: 41); a Ratazana Gigante nível 7 vale 99, na série 103 e, 6 níveis acima, +12%: 115.
  const u=await entrar(),c=alvo('w_rat');await ir(u,c);const {g,r}=await abater(u,c)
@@ -120,8 +125,7 @@ caso('a cada cinco abates vem um Ferro Ritual e a mochila tem limite',async()=>{
 })
 caso('party divide e cada um recebe no próprio personagem',async()=>{
  const u=await entrar(),v=await entrar('arch'),c=alvo('w_rat_gigante');await ir(u,c);await ir(v,c)
- const g=(await b.sql(`insert into ${P}parties(leader_id) values($1) returning id`,[u.id]))[0].id
- await b.sql(`insert into ${P}party_members(user_id,party_id) values($1,$3),($2,$3)`,[u.id,v.id,g])
+ await junta(u,v)
  const {r}=await abater(u,c);assert.equal(r.premios[0].partes,2);assert.equal(r.premios[0].xp,55)
  const s=await v.sync();assert.equal(s.premios[0].xp,55);assert.equal((await v.sync()).premios.length,0);assert.equal((await heroi(v,'arch')).kills,1)
 })
@@ -191,10 +195,10 @@ caso('recompensa por ajuda: ouro guardado, dividido na vitória, devolvido sem a
 })
 caso('hunt: monstro volta em 30 s e não tem coleira',async()=>{
  const u=await entrar(),c=alvo('w_rat');await ir(u,c);const {r}=await abater(u,c);assert.equal(r.premios.length,1)
- const w=+(await b.sql(`select extract(epoch from wakes-now()) s from ${P}olimpo_spawns where i=$1`,[c[0]]))[0].s;assert(w>27&&w<=30.5,'respawn '+w)
+ const w=+(await b.sql(`select extract(epoch from wakes-now()) s from ${P}olimpo_spawns where i=$1`,[await linha(c[0])]))[0].s;assert(w>27&&w<=30.5,'respawn '+w)
  // Acabou o tempo, nasce mesmo com o jogador do lado (sem os 4 a 8 s a mais).
- await b.sql(`update ${P}olimpo_spawns set wakes=now()-interval '1 second' where i=$1`,[c[0]]);await u.sync()
- assert((await b.sql(`select wakes<=now() ok from ${P}olimpo_spawns where i=$1`,[c[0]]))[0].ok,'nasceu na hora')
+ await b.sql(`update ${P}olimpo_spawns set wakes=now()-interval '1 second' where i=$1`,[await linha(c[0])]);await u.sync()
+ assert((await b.sql(`select wakes<=now() ok from ${P}olimpo_spawns where i=$1`,[await linha(c[0])]))[0].ok,'nasceu na hora')
  // Sem coleira: a 15 casas do ponto de nascimento o servidor aceita a posição que o jogador manda (antes, só até 10).
  const d=alvo('w_rat_gigante');await novo(d[0]);const lado=d[2]<32?1:-1;u.x=d[2]*32+16+lado*15*32; // 15 casas para dentro do mapa
  u.y=d[3]*32+16
@@ -205,15 +209,15 @@ caso('hunt: monstro volta em 30 s e não tem coleira',async()=>{
 })
 caso('hunt: bicho longe de onde nasceu continua na resposta e toma dano; a morte chega a quem mandou a posição dele',async()=>{
  const pos=async(u,x,y)=>{u.x=x;u.y=y;await b.sql(`update ${P}players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[u.id,x,y]);await u.sync()}
- const d=b.criaturas.filter(c=>c[1]==='w_rat_gigante'&&c[2]<14)[0],i=d[0],x=(d[2]+40)*32+16,y=d[3]*32+16,g=await novo(i),acha=r=>r.mobs.find(m=>m[0]===i)
- const u=await entrar(),v=await entrar(),longe=await entrar();await pos(u,x,y);await pos(v,x+96,y);await pos(longe,x-32*4,y+32*28)// no trecho de baixo
+ const d=b.criaturas.filter(c=>c[1]==='w_rat_gigante'&&c[2]<14)[0],i=d[0],x=(d[2]+40)*32+16,y=d[3]*32+16,acha=r=>r.mobs.find(m=>m[0]===i)
+ const u=await entrar(),v=await entrar(),longe=await entrar();await pos(u,x,y);await pos(v,x+96,y);await junta(u,v,longe);await pos(longe,x-32*4,y+32*28);const g=await novo(i)// no trecho de baixo
  // 40 casas do nascimento: quem puxou manda a posição e recebe a vida; quem está por perto recebe o lugar certo; quem não está, nada
  let m=acha(await u.sync({poses:[[i,x-32,y,null,false]]}));assert(m,'sumiu da resposta de quem puxou');assert.deepEqual([m[1],m[3],m[4],m[6]],[g,0,x-32,true])
  m=acha(await v.sync());assert(m,'quem está perto não vê');assert.deepEqual([m[4],m[6]],[x-32,false]);assert.equal(acha(await longe.sync()),undefined)
  // o golpe conta, e a vida nova volta na mesma resposta
  const antes=m[2];m=acha(await u.pacote({usos:[['a',0]],hits:[[i,g,1]],poses:[[i,x-32,y,null,false]]}));assert(m[2]<antes,'vida '+m[2]);assert.equal((await mob(i)).hp,m[2])
  // morreu: a posição some do banco, mas quem mandou a dele fica sabendo; a geração é a da próxima
- await b.sql(`update ${P}olimpo_spawns set hp=1 where i=$1`,[i]);await b.passar(u,30)
+ await b.sql(`update ${P}olimpo_spawns set hp=1 where i=$1`,[await linha(i)]);await b.passar(u,30)
  let r=await u.pacote({usos:[['a',0]],hits:[[i,g,1]],poses:[[i,x-32,y,null,false]]});assert.equal(r.premios.length,1);m=acha(r);assert(m&&m[1]===g+1&&m[3]>27000,'morte não chegou a quem matou '+JSON.stringify(m))
  m=acha(await v.sync({poses:[[i,x-32,y,null,false]]}));assert(m&&m[1]===g+1&&m[3]>27000,'morte não chegou a quem via '+JSON.stringify(m));assert.equal(acha(await v.sync()),undefined)
  await novo(i)
@@ -484,9 +488,9 @@ caso('sala de chefe: dano e prêmio do servidor, uma vez por dia',async()=>{
 })
 caso('luta junta: golpe de monstro só vale de quem o controla e chega uma vez a quem está perto',async()=>{
  const pos=async(u,x,y)=>{u.x=x;u.y=y;await b.sql(`update ${P}players set x=$2,y=$3,updated_at=now()-interval '1 minute' where user_id=$1`,[u.id,x,y]);await u.sync()}
- const d=b.criaturas.find(c=>c[1]==='w_rat_gigante'),i=d[0],x=d[2]*32+16,y=d[3]*32+16,g=await novo(i),de=(r,w)=>(r.luta||[]).find(l=>l[0]===w.id)
- const u=await entrar(),v=await entrar(),longe=await entrar();await pos(u,x+32,y);await pos(v,x+96,y);await pos(longe,x>1000?x-1300:x+1300,y)
- await b.sql(`update ${P}olimpo_spawns set owner_id=null,seen=null where i=$1`,[i])
+ const d=b.criaturas.find(c=>c[1]==='w_rat_gigante'),i=d[0],x=d[2]*32+16,y=d[3]*32+16,de=(r,w)=>(r.luta||[]).find(l=>l[0]===w.id)
+ const u=await entrar(),v=await entrar(),longe=await entrar();await junta(u,v,longe);await pos(u,x+32,y);await pos(v,x+96,y);await pos(longe,x>1000?x-1300:x+1300,y);const g=await novo(i)
+ await b.sql(`update ${P}olimpo_spawns set owner_id=null,seen=null where i=$1`,[await linha(i)])
  const poses=[[i,x,y,null,false]],golpe=(n,ger=g,bicho=i)=>[n,40,'m',bicho,ger,0,0,d[2],d[3],d[2]+1,d[3],300,0,0,u.id]
  let r=await u.sync({poses,vp:80,lances:[golpe(1)]});assert.equal(r.mobs.find(m=>m[0]===i)[6],true,'u devia controlar o monstro')
  r=await v.sync();let l=de(r,u);assert(l,'v não recebeu os lances de u');assert.equal(l[1],80);assert.equal(l[2].length,1)
@@ -496,7 +500,7 @@ caso('luta junta: golpe de monstro só vale de quem o controla e chega uma vez a
  // v não controla o monstro: o golpe inventado some; a habilidade dele e o atordoar passam
  await v.sync({poses,lances:[golpe(5),[6,0,'h','q',i,10,20,30,40,1,0],[7,0,'s',i,g,'t',1500]]});assert.deepEqual(de(await u.sync({poses}),v)[2].map(e=>e[3]),['h','s'])
  // geração velha, monstro que não existe, tipo desconhecido, objeto no meio e texto comprido: nada passa
- r=await v.sync();await u.sync({poses,lances:[golpe(7,g+9),golpe(8,g,999999),[9,0,'x',1,1,1],'nada',[10,0,'h',{a:1},1,1],[11,0,'h','q'.repeat(60),1,1]]});assert.deepEqual(de(await v.sync({ouvi:r.agora+125}),u)[2],[])
+ r=await v.sync();await u.sync({poses,lances:[golpe(7,g+9),golpe(8,g,99999),golpe(12,g,100000+i),[9,0,'x',1,1,1],'nada',[10,0,'h',{a:1},1,1],[11,0,'h','q'.repeat(60),1,1]]});assert.deepEqual(de(await v.sync({ouvi:r.agora+125}),u)[2],[])
  // pedido leve, entre um sync e outro: leva e traz só os lances, com as mesmas regras; quem não fez sync não vê ninguém
  r=await u.jogo('luta',{vp:55,lances:[golpe(30),golpe(31,g+9)]});assert.deepEqual(Object.keys(r).sort(),['agora','luta']);r=await v.jogo('luta',{ouvi:r.agora-5,lances:[golpe(32)]})
  assert.deepEqual([de(r,u)[1],...de(r,u)[2].filter(e=>e[1]>=30).map(e=>e[1])],[55,30]);assert(!de(await u.jogo('luta',{}),v)[2].some(e=>e[1]===32),'golpe inventado passou no pedido leve')
@@ -678,8 +682,7 @@ caso('jogar fora: some da mochila sem ouro, em qualquer lugar; peça sai uma, lo
 })
 caso('PvP: golpe básico e habilidades acertam jogadores; habilidade tem recarga própria e alcance de 3 SQMs',async()=>{
  const c=alvo('w_gargoyle'),x=await entrar('glad',{level:160}),y=await entrar('glad',{level:160})
- await ir(x,c);await ir(y,c);y.x+=32;await b.sql(`update ${P}players set x=$2 where user_id=$1`,[y.id,y.x]);await y.sync()
- for(const u of [x,y])await u.jogo('team',{team:'red',hunt:true})
+ await ir(x,c);await ir(y,c);y.x+=32;await b.sql(`update ${P}players set x=$2,hunt_pvp=true,team='red' where user_id=$1`,[y.id,y.x]);await b.sql(`update ${P}players set hunt_pvp=true,team='red' where user_id=$1`,[x.id]);await x.sync();await y.sync()
  // PvP pelo papel (combate-v2.sql): Knight é tanque, bate 13 e tira 4 do golpe de outro tanque.
  let r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.damage,9);assert.equal(r.hit.tecla,null)
  await falha(x.jogo('hit',{target:y.id}),/cooldown/)
@@ -696,17 +699,16 @@ caso('PvP: golpe básico e habilidades acertam jogadores; habilidade tem recarga
  await falha(x.jogo('hit',{target:y.id,tecla:'e'}),/out_of_range/)
 })
 caso('PvP: imune 5 s só ao chegar numa hunt com o PvP ligado, uma vez a cada 1 min 30 s; bater acaba com ela; PvE, trecho e zona antiga não protegem',async()=>{
- const c=alvo('w_gargoyle'),x=await entrar('glad',{level:160}),y=await entrar('glad',{level:160}),CHEGADA=[1040,4880]
+ const c=alvo('w_gargoyle'),x=await entrar('glad',{level:160}),y=await entrar('glad',{level:160}),CHEGADA=[112,4432]
  const imune=async u=>!!(await b.sql(`select imune_ate>clock_timestamp() i from ${P}players where user_id=$1`,[u.id]))[0].i
  const poe=async(u,px,py)=>{await b.sql(`update ${P}players set x=$2,y=$3,updated_at=clock_timestamp()-interval '300 milliseconds' where user_id=$1`,[u.id,px,py]);u.x=px;u.y=py}
- const anda=async(u,px,py)=>{u.x=px;u.y=py;const r=await u.sync();return [Math.round(r.self.x),Math.round(r.self.y),r]}
- const chegar=async u=>{await poe(u,1040,784);const [,yy,r]=await anda(u,...CHEGADA);assert.equal(yy,CHEGADA[1],'chegada aceita');return r}
+ const anda=async(u,px,py,modo)=>{u.x=px;u.y=py;const r=await u.sync(modo?{modo}:{});return [Math.round(r.self.x),Math.round(r.self.y),r]}
+ const chegar=async(u,modo)=>{await poe(u,1040,784);const [,yy,r]=await anda(u,...CHEGADA,modo);assert.equal(yy,CHEGADA[1],'chegada aceita');return r}
  const passou=(u,s)=>b.sql(`update ${P}players set imune_ganho=imune_ganho-make_interval(secs=>$2),imune_ate=imune_ate-make_interval(secs=>$2),last_hit=last_hit-make_interval(secs=>$2),last_hurt=last_hurt-make_interval(secs=>$2) where user_id=$1`,[u.id,s])
  await ir(x,c);assert.equal(await imune(x),false,'andar não dá')
  let r=await chegar(y);assert.equal(await imune(y),false,'chegar em PvE não dá');assert.equal(r.self.imune,null)
- for(const u of [x,y])await u.jogo('team',{team:'red',hunt:true})
- assert.equal(await imune(y),false,'ligar o PvP dentro da hunt não dá')
- r=await chegar(y);assert.equal(await imune(y),true);assert.equal(r.self.imune.length,2);assert(r.self.imune[1]>4000&&r.self.imune[1]<=5000,'falta '+r.self.imune)
+ await b.sql(`update ${P}players set hunt_pvp=true,team='red' where user_id=$1`,[x.id])
+ r=await chegar(y,'pvp');assert.equal(await imune(y),true);assert.equal(r.self.imune.length,2);assert(r.self.imune[1]>4000&&r.self.imune[1]<=5000,'falta '+r.self.imune)
  await ir(y,c);await poe(y,y.x+32,y.y);await y.sync();await falha(x.jogo('hit',{target:y.id}),/target_immune/)
  // y ataca: a imunidade dele acaba e x pode responder
  r=await y.jogo('hit',{target:x.id});assert.equal(r.hit.target,x.id);assert.equal(await imune(y),false)
@@ -715,8 +717,8 @@ caso('PvP: imune 5 s só ao chegar numa hunt com o PvP ligado, uma vez a cada 1 
  for(const u of [x,y]){const antes=[u.x,u.y];await poe(u,...antes);assert.equal((await anda(u,1040,784))[1],Math.round(antes[1]),'em batalha fica na hunt');u.x=antes[0];u.y=antes[1]}
  await passou(y,21);await poe(y,y.x,y.y);assert.equal((await anda(y,1040,784))[1],784,'20 s sem luta: vai para casa')
  // de volta antes de 1 min 30 s: chega sem imunidade e apanha; depois de 1 min 30 s ganha outra
- await chegar(y);assert.equal(await imune(y),false,'segunda chegada antes de 1 min 30 s')
- await passou(y,70);await chegar(y);assert.equal(await imune(y),true,'passou 1 min 30 s')
+ await chegar(y,'pvp');assert.equal(await imune(y),false,'segunda chegada antes de 1 min 30 s')
+ await passou(y,70);await chegar(y,'pvp');assert.equal(await imune(y),true,'passou 1 min 30 s')
  // bater num monstro também acaba com a imunidade
  await ir(y,c);const g=await novo(c[0]);await y.pacote({usos:[['a',0]],hits:[[c[0],g,50]]})
  assert(((await mob(c[0])).hp??Infinity)<Infinity,'o golpe acertou');assert.equal(await imune(y),false)
@@ -725,6 +727,53 @@ caso('PvP: imune 5 s só ao chegar numa hunt com o PvP ligado, uma vez a cada 1 
  // não existe mais zona protegida fora de casa: no lugar da chegada antiga (casa 32,199) o golpe vale
  await passou(x,20);await poe(x,32*32+16,199*32+16+64);await poe(y,33*32+16,199*32+16+64);await x.sync();await y.sync()
  r=await x.jogo('hit',{target:y.id});assert.equal(r.hit.target,y.id)
+})
+caso('mapa normal: cada um caça na sua cópia, a party divide a mesma, e ninguém mexe na cópia do outro',async()=>{
+ const c=alvo('w_gargoyle'),i=c[0],u=await entrar('glad',{level:60}),v=await entrar('glad',{level:60}),w=await entrar('arch',{level:60}),copia=async a=>(await b.sql(`select copia from ${P}players where user_id=$1`,[a.id]))[0].copia
+ const acha=r=>r.mobs.find(m=>m[0]===i),ve=(r,a)=>r.players.some(q=>q.id===a.id)
+ await ir(u,c);await ir(v,c);const cu=await copia(u),cv=await copia(v);assert(cu>0&&cv>0&&cu!==cv)
+ let r=await u.sync(),s=await v.sync();assert(!ve(r,v)&&!ve(s,u),'um não vê o outro');assert(r.mobs.length>3&&r.mobs.every(m=>m[0]<100000),'o jogo só conhece o número no mapa')
+ // o golpe de um não chega na cópia do outro nem no mapa de todos
+ const todos=async()=>(await b.sql(`select hp,generation from ${P}olimpo_spawns where i=$1`,[i]))[0],antes=await todos(),g=(vez=u,await novo(i));await u.pacote({usos:[['a',0]],hits:[[i,g,1]]});assert((await mob(i)).hp>0);vez=v;assert.equal((await mob(i)).hp,null)
+ assert.deepEqual(await todos(),antes)
+ // trapaça: número com a vaga do outro em golpe, posição e lance
+ const gv=(vez=v,await novo(i)),fora=cv*100000+i;await b.passar(u,30);await u.pacote({usos:[['q',0],['a',0]],hits:[[fora,gv,1],[(cv-cu)*100000+i,gv,1]],poses:[[fora,u.x,u.y,null,false],[(cv-cu)*100000+i,u.x,u.y,null,false]]})
+ vez=v;{const m=await mob(i);assert.deepEqual([m.hp,m.generation],[null,gv]);assert.notEqual(m.owner_id,u.id)}
+ // entrar numa party no meio da caçada: o primeiro leva os monstros como estavam; o segundo passa a ver os dele
+ vez=u;await b.sql(`update ${P}olimpo_spawns set hp=null,wakes=now()+interval '25 seconds' where i=$1`,[await linha(i)]);const gu=(await mob(i)).generation
+ const p=await junta(u,v,w);const cp=await copia(u);assert(cp!==cu&&cp===await copia(v));vez=u;{const m=await mob(i);assert.equal(m.generation,gu);assert(m.wakes>new Date(),'continua caído')}
+ r=await u.sync();s=await v.sync();assert(ve(r,v)&&ve(s,u),'a party se vê');assert.equal(acha(r)[1],acha(s)[1])
+ // sair da party: volta para a cópia dele, que estava vazia, com os monstros de onde estava
+ await b.sql(`delete from ${P}party_members where user_id=$1`,[u.id]);r=await u.sync();assert.equal(await copia(u),cu);assert(!ve(r,v));assert(acha(r)[3]>0,'sair da party não faz renascer')
+ // sair e voltar antes de 10 min acha como ficou; na cidade não há cópia
+ await b.sql(`update ${P}players set x=1040,y=784 where user_id=$1`,[u.id]);u.x=1040;u.y=784;await u.sync();assert.equal(await copia(u),0)
+ await ir(u,c);assert.equal(await copia(u),cu);r=await u.sync();assert(acha(r)[3]>0,'ir e voltar não faz renascer')
+ // 10 min sem ninguém: a vaga serve para outro, e quem volta ganha uma nova, com tudo vivo
+ await b.sql(`update ${P}copias set vista=now()-interval '11 minutes' where vaga=$1`,[cu]);const z=await entrar('glad',{level:60});await ir(z,c);assert.equal(await copia(z),cu,'reaproveita a primeira livre')
+ r=await u.sync();assert.notEqual(await copia(u),cu);assert.equal(acha(r)[3],0);r=await z.sync();assert.equal(acha(r)[3],0);assert(!ve(r,u))
+ // ninguém lê nem chama pelo navegador
+ for(const q of [`select * from ${P}copias`,`select ${P}copia_de('${u.id}')`,`select ${P}copia_abre(1,2,null,'${u.id}')`])await falha(b.db.transaction(async tx=>{await tx.exec('set local role authenticated');await tx.query(q)}),/permission denied/)
+ await b.sql(`delete from ${P}parties where id=$1`,[p])
+})
+caso('mapa PvP: o mesmo mapa, um só para todos, escolhido na chegada; lá dentro não desliga, e fora da party é inimigo',async()=>{
+ const CHEGADA=[112,12624],x=await entrar('glad',{level:60}),y=await entrar('glad',{level:60}),n=await entrar('glad',{level:60}),fraco=await entrar('glad',{level:49})
+ const pl=async u=>(await b.sql(`select hunt_pvp p,copia c,team t from ${P}players where user_id=$1`,[u.id]))[0],ve=(r,a)=>r.players.some(q=>q.id===a.id)
+ const passa=(u,s)=>b.sql(`update ${P}players set updated_at=updated_at-interval '1 second',last_hit=last_hit-make_interval(secs=>$2),last_hurt=last_hurt-make_interval(secs=>$2),imune_ate=null where user_id=$1`,[u.id,s])
+ const vai=async(u,modo,px=CHEGADA[0],py=CHEGADA[1])=>{await passa(u,0);u.x=px;u.y=py;const r=await u.sync(modo?{modo}:{});assert.deepEqual([r.self.x,r.self.y],[px,py]);return r}
+ let r=await vai(x,'pvp');assert.deepEqual([r.self.pvp,r.self.risk],[true,true]);await vai(y,'pvp');await vai(n,'pve');r=await vai(fraco,'pvp');assert.equal(r.self.pvp,false,'PvP só do nível 50 em diante');assert((await pl(fraco)).c>0)
+ r=await x.sync();assert(ve(r,y)&&!ve(r,n)&&!ve(r,fraco),'no PvP só quem escolheu PvP');assert.equal(r.players.find(q=>q.id===y.id).pvp,true);assert.equal((await pl(x)).c,0);assert(!ve(await n.sync(),x))
+ // inimigo fora da party; na party, não; e quem está no mapa normal não é alvo
+ await passa(x,0);await passa(y,0);r=await x.jogo('hit',{target:y.id});assert(r.hit.damage>0);await falha(x.jogo('hit',{target:n.id}),/pvp_not_allowed/)
+ // lá dentro não desliga: nem pelo botão antigo, nem longe da chegada, nem em batalha
+ await falha(y.jogo('team',{team:'none',hunt:true}),/pvp_no_mapa/);await falha(n.jogo('team',{team:'red',hunt:true}),/pvp_no_mapa/)
+ r=await vai(y,'pve');assert.equal(r.self.pvp,true,'em batalha não troca de mapa');await passa(y,19);r=await vai(y,'pve',CHEGADA[0]+128);assert.equal(r.self.pvp,true,'fora da chegada não vale')
+ r=await vai(y,'pve');assert.equal(r.self.pvp,false,'fora de batalha, na chegada, escolhe o normal');assert((await pl(y)).c>0);assert(!ve(await x.sync(),y))
+ r=await vai(y,'pvp');assert.equal(r.self.pvp,true);assert.equal((await pl(y)).c,0)
+ const g=await junta(x,y);await passa(x,2);await falha(x.jogo('hit',{target:y.id}),/party_friendly_fire/)
+ r=await x.rpc('rp_pixel_party',{op:'status',payload:{}});assert.equal(r.members.find(m=>m.id===y.id).pvp,true,'a party sabe em que mapa cada um está')
+ // a party no PvP continua no mapa de todos; voltar para a cidade desliga, e a próxima caçada sem escolha é a normal
+ assert.equal((await pl(x)).c,0);await passa(x,30);r=await vai(x,null,1040,784);assert.equal(r.self.pvp,false);assert.equal((await pl(x)).t,'none');r=await vai(x);assert.equal(r.self.pvp,false);assert((await pl(x)).c>0)
+ await b.sql(`delete from ${P}parties where id=$1`,[g])
 })
 caso('pontos de habilidade: 1 a cada 5 níveis, grau até 10, tecla liberada e refazer (1ª grátis, depois paga)',async()=>{
  const u=await entrar('glad',{level:12,gold:5000})
@@ -1055,7 +1104,7 @@ caso('encantamento no golpe: dano verdadeiro passa por cima da defesa, penetraç
 caso('dano de habilidade vale para as teclas e não para o ataque básico; dano crítico e Elite aumentam o golpe',async()=>{
  // A criatura comum com mais vida do mapa: aguenta o golpe inteiro.
  const {id:tipo}=(await b.sql(`select id from ${P}cat_criaturas where not chefe and id=any($1) order by vida desc limit 1`,[b.criaturas.map(v=>v[1])]))[0],c=alvo(tipo),dano=async(en,tecla,geracao)=>{
-  const u=await entrar('glad',{level:60});await encantar(u,en);await ir(u,c);await novo(c[0]);if(geracao)await b.sql(`update ${P}olimpo_spawns set generation=$2 where i=$1`,[c[0],geracao]);const g=(await mob(c[0])).generation
+  const u=await entrar('glad',{level:60});await encantar(u,en);await ir(u,c);await novo(c[0]);if(geracao)await b.sql(`update ${P}olimpo_spawns set generation=$2 where i=$1`,[await linha(c[0]),geracao]);const g=(await mob(c[0])).generation
   const v=(await b.sql(`select vida::numeric*(array[1,1.6,2.2,3.4,5.5])[${P}elite_grade($1,$2)+1] v from ${P}cat_criaturas where id=$3`,[c[0],g,tipo]))[0].v
   await u.pacote({usos:[[tecla,0]],hits:[[c[0],g,99]]});return (1e6-(await mob(c[0])).hp)/1e6*Number(v)}
  const [{maxhp}]=await b.sql(`select maxhp from ${P}olimpo_spawns where i=$1`,[c[0]]);await b.sql(`update ${P}olimpo_spawns set maxhp=1000000 where i=$1`,[c[0]]) // unidade fina, para medir o golpe exato
@@ -1075,7 +1124,7 @@ caso('sangramento: o golpe se repete em 4 s, sem novo golpe, sem somar e só no 
  let total=0;for(let i=0;i<5;i++){await volta(1.02);r=await u.sync();for(const [k,n] of r.sangrias){assert.equal(k,c[0]);assert(n>0);total+=n}}
  const golpe=Number(st[1])*EN.sangra.segundos;assert(Math.abs(total-golpe)<golpe*.06+4,'soma '+total+' ≠ golpe '+golpe);assert.equal((await estado(u)).sangra,undefined,'acaba em 4 s');assert((await mob(c[0])).hp<hp0,'a vida desce sem golpe novo')
  // outra criatura no mesmo lugar (geração nova) não herda o sangramento
- await b.passar(u,30);await u.pacote({usos:[['q',0]],hits:[[c[0],g,99]]});await b.sql(`update ${P}olimpo_spawns set hp=null,wakes=null,generation=generation+1 where i=$1`,[c[0]]);await volta(1.02);r=await u.sync();assert.deepEqual(r.sangrias,[]);assert.equal((await mob(c[0])).hp,null)
+ await b.passar(u,30);await u.pacote({usos:[['q',0]],hits:[[c[0],g,99]]});await b.sql(`update ${P}olimpo_spawns set hp=null,wakes=null,generation=generation+1 where i=$1`,[await linha(c[0])]);await volta(1.02);r=await u.sync();assert.deepEqual(r.sangrias,[]);assert.equal((await mob(c[0])).hp,null)
  // Eco pessoal
  await b.passar(u,30);await b.sql(`update ${P}combate set estado=(estado-'sangra')||$2::jsonb where user_id=$1`,[u.id,JSON.stringify({eco:{id:'abc',tipo:'w_dragon',nivel:60,hp:50000,max:50000,area:Math.floor(u.y/2048),ate:Date.now()/1000+700}})])
  r=await u.pacote({usos:[['q',0]],eco:[['abc',9]]});assert.deepEqual(r.sangrias,[['eco',0]]);const vida=r.eco.hp;await b.sql(`update ${P}combate set estado=jsonb_set(jsonb_set(estado,'{sangra,eco,2}',to_jsonb((estado->'sangra'->'eco'->>2)::numeric-1.1)),'{sangra,eco,3}',to_jsonb((estado->'sangra'->'eco'->>3)::numeric-1.1)) where user_id=$1`,[u.id])

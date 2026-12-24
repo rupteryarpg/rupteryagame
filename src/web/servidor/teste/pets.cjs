@@ -62,9 +62,9 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
  await b.db.exec(ler('pets.sql'));assert.equal(await retrato(),antes)
  await b.db.exec(ler('pets-chefes.sql'));assert.equal(await retrato(),antes)
  await b.db.exec(ler('desfazer-pets-chefes.sql'));assert.notEqual(await retrato(),antes);await b.db.exec(ler('pets-chefes.sql'));assert.equal(await retrato(),antes)
- // encantos.sql, chefes-mecanicas.sql e fila-por-andar.sql vieram depois e mexem nas mesmas funções: saem antes, na ordem inversa.
- await b.db.exec(ler('desfazer-fila-por-andar.sql'));await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));await b.db.exec(ler('desfazer-encantos.sql'));await b.db.exec(ler('desfazer-pets.sql'));assert.equal((await um(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and pg_get_functiondef(p.oid) ~ 'pet_' and p.prokind='f'`)).n,0)
+ // encantos.sql, chefes-mecanicas.sql, fila-por-andar.sql e mapas-copias.sql vieram depois e mexem nas mesmas funções: saem antes, na ordem inversa.
+ await b.db.exec(ler('desfazer-mapas-copias.sql'));await b.db.exec(ler('desfazer-fila-por-andar.sql'));await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));await b.db.exec(ler('desfazer-encantos.sql'));await b.db.exec(ler('desfazer-pets.sql'));assert.equal((await um(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and pg_get_functiondef(p.oid) ~ 'pet_' and p.prokind='f'`)).n,0)
  assert.equal((await u.jogo('join',{class_id:'glad',nick:'Dono de Pet'})).ficha.pet,undefined)
- await b.db.exec(ler('pets.sql'));await b.db.exec(ler('encantos.sql'));await b.db.exec(ler('chefes-mecanicas.sql'));await b.db.exec(ler('fila-por-andar.sql'));assert.equal(await retrato(),antes);assert.deepEqual((await heroi()).pets,donos)
+ await b.db.exec(ler('pets.sql'));await b.db.exec(ler('encantos.sql'));await b.db.exec(ler('chefes-mecanicas.sql'));await b.db.exec(ler('fila-por-andar.sql'));await b.db.exec(ler('mapas-copias.sql'));assert.equal(await retrato(),antes);assert.deepEqual((await heroi()).pets,donos)
  console.log('Pets no servidor OK · '+itens.length+' pets, coleção, nível, Mercado, efeitos, chances e volta');await b.fechar();process.exit()
 })().catch(e=>{console.error(e);process.exit(1)})

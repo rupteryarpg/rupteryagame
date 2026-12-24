@@ -426,7 +426,8 @@ function regiao(){
     if (!w?.party?.() || w.souLider?.()) return null;
     const id = w.lider?.(), l = (w.grupo?.() || []).find((m) => m.id === id);
     if (!l || !l.online || !Number.isFinite(l.x) || !Number.isFinite(l.y)) return null;
-    return Frontier.huntAt(casa(l)) === huntArea() ? l : null;
+    // Um no mapa normal e o outro no PvP: é o mesmo lugar, mas eles não se veem.
+    return Frontier.huntAt(casa(l)) === huntArea() && (l.pvp === undefined || !!l.pvp === !!w.pvp?.()) ? l : null;
   }
   function passoPara(rota) { if (rota.length) andar([Math.sign(rota[0].gx - p.gx), Math.sign(rota[0].gy - p.gy)]); }
   function seguirLider() {
