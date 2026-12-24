@@ -6,19 +6,23 @@ AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[os.path.join(AQUI
 from pixel import *
 W,H,BX,CH=78,62,36,55
 onda=lambda t,f=0:math.sin(2*math.pi*(t-f))
+# O ritmo dos heróis do jogo, medido quadro a quadro (ferramentas/ritmo.py): quanto o tronco e a cabeça descem, em px. Só para baixo e para cima,
+# nunca para o lado; a cabeça segue o tronco um quadro depois. Parado: 14 quadros a 7 por segundo (2 s). Andando: 8 quadros a 11 por segundo.
+FOLEGO=dict(cavaleiro=([0,1,2,3,3,3,3,3,2,1,0,0,0,0],[0,0,1,2,3,3,3,3,3,2,1,0,0,0]),arqueiro=([0,0,1,2,2,2,2,2,2,1,1,0,0,0],[0,0,1,2,3,3,3,3,2,2,1,0,0,0]),cleriga=([0,0,0,1,1,2,2,2,2,2,1,1,0,0],[0,0,0,1,1,2,2,2,2,2,1,1,0,0]))
+ANDADA=dict(cavaleiro=[0,1,2,1,0,1,2,1],arqueiro=[0,1,1,0,0,1,1,0])
+PASSO=[(-.5,0),(-5.5,0),(-7.5,0),(-3.5,-1.4),(1.5,-3),(9,-1),(8,0),(4.2,0)]      # o pé de perto do Arqueiro em cada quadro; o de longe vem 4 quadros depois
+CICLO_PASSO=41.6                                                                    # px do mundo que esse ciclo cobre com a passada inteira
 class Pose:
-    """modo: parado, anda ou faz (o trabalho de cada um). Quem anda dá um passo de `passo` px por pé apoiado."""
-    def __init__(s,modo,i,n,passo=8.4,alto=2.6,abre=2.6,pisca=()):
-        s.modo,s.i,s.n,s.t=modo,i,n,i/n; s.pisca=i in pisca
-        k=i%12   # respiro: cada parte se mexe num quadro diferente (mão, pano solto, tronco, cabeça), então nenhum quadro repete o outro
+    """modo: parado, anda ou faz (o trabalho de cada um). t vai de 0 a 1; b é quanto o tronco desceu; h, quanto a cabeça ainda falta; ar, o pano solto
+    (0 a 2); onda, a fase do pano comprido; balanco, o braço livre; pes, os pés. `heroi` diz de quem é o fôlego; `passada`, o tamanho do passo."""
+    def __init__(s,modo,i,n,heroi='arqueiro',passada=.7,pisca=()):
+        s.modo,s.i,s.n,s.t=modo,i,n,i/n; s.pisca=i in pisca; s.passada=passada
         if modo=='anda':
-            B=[1,1,0,0,1,1,0,0]; s.b=B[i%8]; s.h=B[(i-1)%8]-s.b; s.ar=[0,1,1,1,0,1,1,1][i%8]; s.balanco=onda(s.t); s.pes=[s.pe(0,passo,alto),s.pe(.5,passo,alto)]
+            B=ANDADA['cavaleiro' if heroi=='cavaleiro' else 'arqueiro']; s.k=i%8; s.b=B[s.k]; s.h=0; s.onda=s.k/8; s.ar=[0,0,1,1,2,2,1,1][s.k]
+            x=PASSO[s.k][0]; s.balanco=-x/9
+            s.pes=[(PASSO[(s.k+d)%8][0]*passada,PASSO[(s.k+d)%8][1]*(.6+.4*passada)) for d in (0,4)]
         else:
-            B=[0,0,1,1,2,2,2,2,1,1,0,0]; s.b=B[k]; s.h=B[k-1]-s.b; s.ar=[0,0,0,0,1,1,1,2,2,2,1,1][k]; s.balanco=.45 if 1<=k<6 else 0; s.pes=[(-abre,0),(abre,0)]
-    def pe(s,fase,passo,alto,apoio=.55):
-        u=(s.t-fase)%1
-        if u<apoio: return (passo*(.5-u/apoio),0)
-        v=(u-apoio)/(1-apoio); q=v*v*(3-2*v); return (passo*(q-.5),-alto*math.sin(math.pi*v)**.8)
+            T,C=FOLEGO[heroi]; k=s.k=i%14; s.b=T[k]; s.h=C[k]-T[k]; s.onda=k/14; s.ar=[0,0,0,0,1,1,1,2,2,2,2,1,1,0][k]; s.balanco=0; s.pes=[(-2.6,0),(2.6,0)]
 def junta(a,b,l1,l2,lado):
     """cotovelo ou joelho entre a e b; lado 1 dobra para a frente, -1 para trás"""
     d=min(math.dist(a,b),l1+l2-.05); d=max(d,abs(l1-l2)+.1); g=math.atan2(b[1]-a[1],b[0]-a[0]); c=math.acos(max(-1,min(1,(l1*l1+d*d-l2*l2)/(2*l1*d))))

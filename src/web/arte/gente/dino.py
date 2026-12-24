@@ -11,15 +11,16 @@ TRI=dict(h=8.8,c=5.2,corpo=(8.6,8.4,7.6),pelo='JhHi',barriga='h',perna='hHi',per
 def ajusta(im):
     """leva o quadro dos pets (BX, CH de lá) para a tela dos moradores"""
     S=Image.new('RGBA',(W,H)); S.paste(im,(BX-B_.BX,CH-B_.CH)); return S
+B12=[0,0,1,1,2,2,2,2,1,1,0,0]      # os bichos seguem o fôlego dos pets: 12 quadros, 1,7 s
 def respira(im,P,corte,cabeca):
     """parado, o corpo todo baixa e sobe: tudo acima de `corte` (px do chão) desce com o fôlego, e a parte da frente (x >= cabeca) chega um quadro depois"""
-    S=im.copy();y1=CH-corte
-    for x0,x1,d in ((0,cabeca,min(P.b,2)),(cabeca,W,min(P.b+P.h,2))):
+    S=im.copy()
+    for x0,x1,d,y1 in ((0,BX-12,B12[P.i%12],CH),(BX-12,cabeca,B12[P.i%12],CH-corte),(cabeca,W,B12[(P.i-1)%12],CH-corte)):      # o rabo, atrás das pernas, desce inteiro
         if d>0:c=im.crop((x0,0,x1,y1-d));S.paste((0,0,0,0),(x0,0,x1,y1));S.paste(c,(x0,d))
     return S
 def tri(P): return ajusta(B.trote(TRI,P.i)) if P.modo=='anda' else respira(ajusta(B.parado(TRI,P.i%12,pisca=P.pisca)),P,5,BX+4)
 def gato(P):
     # o rabo encosta no chão e fica: só o corpo, da coluna BX-7 para a frente, baixa com o fôlego
-    im=ajusta(B.senta(FICHAS['gato'],P.i%12,pisca=P.pisca)); d=min(P.b,1)
+    im=ajusta(B.senta(FICHAS['gato'],P.i%12,pisca=P.pisca)); d=min(B12[P.i%12],1)
     if not d: return im
     S=im.copy(); x0,y1=BX-7,CH-5; c=im.crop((x0,0,W,y1-d)); S.paste((0,0,0,0),(x0,0,W,y1)); S.paste(c,(x0,d)); return S

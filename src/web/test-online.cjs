@@ -15,8 +15,8 @@ vm.runInNewContext(scripts[21][2],world);
 const a=world.RPSom,c=a.combat;
 const wait=()=>new Promise(r=>setImmediate(r)), advance=async()=>{await wait();ctx.currentTime+=3.5;world.worldTime+=3.5;c.tick();await wait();await wait()}
 async function smoke(){
- a.activate();await advance();assert.equal(a.scene(),'altar');get('rp-lobby').hidden=true;
- for(const [cena,s] of [['casa','cidade'],['bosque1','floresta'],['altheon1','olimpo'],['eter1','ceu'],['harpias1','ninho'],['nerethis1','cemiterio'],['muralhas1','poco'],['vorgath3','subterraneo'],['atrio1','campos-orcs'],['caldeira1','subterraneo'],['jardim1','poco'],['ocaso1','cemiterio'],['gvg1','campos-orcs']]){
+ a.activate();await advance();assert.equal(a.scene(),'musicas/entrada');get('rp-lobby').hidden=true;
+ for(const [cena,s] of [['casa','musicas/casa'],['cidade2','musicas/cidade'],['bosque1','mapas/sylvaren'],['altheon1','mapas/altheon'],['eter1','mapas/eter'],['harpias1','mapas/harpias'],['nerethis1','mapas/nerethis'],['muralhas1','mapas/muralhas'],['vorgath3','mapas/vorgath'],['atrio1','mapas/atrio'],['cume1','chefes/grifo'],['ocaso1','chefes/cavaleiro'],['bronze1','chefes/minotauro'],['jardim1','chefes/medusa'],['caldeira1','chefes/dragao'],['fenda1','chefes/abismo'],['gvg1','musicas/gvg']]){
  faixa.cena=cena;events['rp-hunt-travel']({detail:{walking:true}});await advance();assert.equal(a.scene(),s,cena);assert.equal(get('ra-where').textContent.startsWith('Tentando'),false)}
  const m={id:'w_gargoyle',x:300,y:300,gx:10,gy:10,hp:123,bite:{melee:true},seq:1};
  c.wing(m,'idle',1);c.enemy(m,.1,'attack');a.coin();a.step(hero);await wait();await advance();c.impact(m,true);await wait();await advance();c.remote(m,'death');await advance();
@@ -37,9 +37,9 @@ console.log('Bestiário validado',Object.keys(catalog).length);
 // A música de cada mapa com o ambiente da cena, e os sons presos a lugares.
 faixa.cena='';const CENAS={vorgath2:{vida:{sons:[['lava',1056,400,.9],['fogo',1100,200],['inexistente',1056,300,1]]}},nerethis1:{vida:{fogos:[['x_queda',6,1010,8,9],['tocha',4,1080,8,9]]}}};
 world.LateralCenas={CENAS};
-for(const [key,cena,musica,amb] of [['inicial','casa','cidade','casa'],['legacy','cursed1','cemiterio','cursed'],['bosque','bosque2','floresta','bosque'],['olimpo','altheon1','olimpo','altheon'],['estige','nerethis1','cemiterio','nerethis'],['hades','vorgath2','subterraneo','vorgath'],['dg0','dg_bosque1','subterraneo','dungeon'],['dg11','vorgath1','subterraneo','dungeon'],['esgotos','esgoto2','subterraneo','esgoto'],['templo','cnossos3','altar','cnossos'],['atrio','atrio1','campos-orcs','atrio'],['ceu','eter2','ceu','eter'],['harpias','harpias1','ninho','harpias'],['muralhas','muralhas2','poco','muralhas'],['coroa','coroa1','ninho','coroa'],['ceu','semtrilha1','cidade','cidade']]){
+for(const [key,cena,musica,amb] of [['inicial','casa','musicas/casa','casa'],['inicial','cidade1','musicas/cidade','cidade'],['legacy','cursed1','mapas/morvane','cursed'],['bosque','bosque2','mapas/sylvaren','bosque'],['olimpo','altheon1','mapas/altheon','altheon'],['estige','nerethis1','mapas/nerethis','nerethis'],['hades','vorgath2','mapas/vorgath','vorgath'],['dg0','dg_bosque1','mapas/dungeon','dungeon'],['dg11','vorgath1','mapas/dungeon','dungeon'],['esgotos','esgoto2','mapas/esgoto','esgoto'],['templo','cnossos3','mapas/cnossos','cnossos'],['atrio','atrio1','mapas/atrio','atrio'],['ceu','eter2','mapas/eter','eter'],['harpias','harpias1','mapas/harpias','harpias'],['muralhas','muralhas2','mapas/muralhas','muralhas'],['coroa','coroa1','mapas/coroa','coroa'],['boss_room','cume1','chefes/grifo','harpias'],['boss_room','fenda1','chefes/abismo','vorgath'],['ceu','semtrilha1','musicas/cidade','cidade']]){
  floor.key=key;faixa.cena=cena;hero.x=1056;events['rp-hunt-travel']({detail:{walking:true}});await advance();
- const s=a.state();assert.equal(s.musica,'musicas/'+musica+'.mp3',key);assert.equal(s.ambiente,'ambientes/'+amb+'.mp3',key);
+ const s=a.state();assert.equal(s.musica,musica+'.mp3',key);assert.equal(s.ambiente,'ambientes/'+amb+'.mp3',key);
  events.interval();await wait();assert.deepEqual(Object.keys(a.state().lugares).sort(),({vorgath2:['fogo','lava'],nerethis1:['fogo','lavaqueda']})[cena]||[],cena)
 }
 faixa.cena='vorgath2';hero.x=200;events.interval();assert.deepEqual(Object.keys(a.state().lugares),[]);
@@ -50,6 +50,6 @@ world.RPDungeon={sons:()=>[['dg',900,380,.9]]};assert.deepEqual(await soa(900),[
 hero.x=288;
 // Golpe em área com som próprio na hora do dano, e o aviso de quem percebe o herói.
 {const o={id:'inf_olho',x:288,y:288,seq:3,aggro:true,bite:{big:true,at:{x:300,y:288},end:world.worldTime+.74}};c.enemy(o,.2,'attack');await advance();c.wing(o,'walk',4);await advance();const r=stats.criaturas.inf_olho;assert(r.ataque2===1&&r.alerta===1,JSON.stringify(r))}
-assert.equal(stats.erros.length,0);console.log('OK',scripts.length,'scripts, 11 trilhas, 14 ambientes de lado, sons de lugar, 36 habilidades, asas / ataque / dano / queda, ouro, passos.',sources,'fontes simuladas')
+assert.equal(stats.erros.length,0);console.log('OK',scripts.length,'scripts, 23 trilhas, 14 ambientes de lado, sons de lugar, 36 habilidades, asas / ataque / dano / queda, ouro, passos.',sources,'fontes simuladas')
 }
 smoke().catch(e=>{console.log(e.message,e.stack.slice(0,350));process.exitCode=1})
