@@ -270,6 +270,19 @@ function connection(ok){
 }
 function waitForTick(){return new Promise(resolve=>{const timer=setInterval(()=>{if(!busy){clearInterval(timer);resolve()}},35)})}
 let cheio=0;// quando saiu o último sync completo
+// Quase todo monstro chega igual ao do pedido anterior. Junto com a lista o servidor manda uma marca (mk, um pedacinho por monstro); o pedido
+// seguinte devolve a marca, e a resposta traz so:1 e só os monstros que mudaram (monstros-repetidos.sql). Aqui a lista volta inteira, como se
+// tivesse chegado: daqui em diante nada sabe da diferença. O tempo para renascer é a única parte que corre sozinha.
+let lote=null;
+async function sincroniza(packet){
+ const de=lote,r=await rpc('sync',{...packet,mk:de?.mk||''});
+ if(r?.so&&de){
+  const novos=new Map((r.mobs||[]).map(m=>[m[0],m])),passou=r.agora-de.agora;
+  r.mobs=de.mobs.map(m=>novos.get(m[0])||(m[3]>0?[m[0],m[1],m[2],Math.max(1,m[3]-passou),...m.slice(4)]:m));
+ }
+ lote=r?.mobs&&(r.mk||r.so&&de)?{mk:r.mk||de.mk,agora:r.agora,mobs:r.mobs}:null;
+ return r
+}
 async function tick(){
  if(!online||busy||joining||!ready||!p)return;
  busy=true;const stamp=serial;
@@ -293,7 +306,7 @@ async function tick(){
   cheio=performance.now();
   const entry=arrival,packet=state();
   if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false,...(entry.modo?{modo:entry.modo}:{})});
-  const r=await rpc('sync',packet);
+  const r=await sincroniza(packet);
   if(stamp!==serial||!online)return;
   inFlight=null;connection(true);RPLuta.entregue();
   // O servidor recebeu o golpe: sai da fila logo depois (proximoGesto).
@@ -760,7 +773,7 @@ function adianta(){if(busy){quer=true;return}if(relogio&&!badSince&&cabe()&&!doc
 function apressa(){if(!busy&&relogio&&!badSince&&!peers.size&&!document.hidden&&cabe()){clearTimeout(relogio);relogio=setTimeout(pulse,Math.max(0,120-(performance.now()-ultimo)))}}
 async function pulse(){
  relogio=0;quer=false;const at=ultimo=performance.now();if(online)feitos.push(at);await tick();
- if(document.hidden&&window.rpFundo?.ativo)window.rpFundo.depois(pulse,250);
+ if(document.hidden&&window.rpFundo?.ativo)window.rpFundo.depois(pulse,p&&Frontier.town(p)&&!arrival&&!pending.length?2000:250); // escondido na cidade: só marca presença
  else relogio=setTimeout(pulse,document.hidden?1500:quer&&!badSince&&cabe()?8:Math.max(peers.size?16:30,cadencia()-(performance.now()-at)))
 }
 pulse();display();
