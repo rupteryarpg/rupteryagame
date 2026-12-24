@@ -33,13 +33,14 @@ const RPCasa=window.RPCasa=(()=>{
   if(E.descanso&&E.descanso!==p?.id&&E.herois[E.descanso])repousa(c,x0,yh,t)
  }
  // Quem descansa dorme na cama: só a cabeça aparece, no travesseiro, com a manta por cima do corpo. É só desenho: não ocupa lugar nem recebe clique.
- // SONO: onde fica a cabeça de cada um, em px a partir do pé (para a direita, para cima), onde ficam os olhos e a cor da pálpebra.
- let deitado=null;const SONO={arch:[-1,38,-4,35,'#e8b796'],clerig:[-1,36,-1,34,'#f6ca9f'],dwarf:[-1,27,-4,23,'#e69c69'],glad:[-1,37,-4,34,'#f6ca9f'],mage:[-1,36,-1,35,'#f6ca9f'],monk:[3,37,4,37,'#f6ca9f'],pyro:[-3,37],viking:[-9,37,-10,35,'#f6ca9f']};
+ // SONO: meio da cabeça de cada um, em px a partir do pé (para a direita, para cima), meio dos olhos, cor da pálpebra, altura do queixo e meia largura.
+ let deitado=null;const SONO={arch:[-1,37,-4,35,'#e8b796',29,9],clerig:[0,36,-1,34,'#f6ca9f',28,9],dwarf:[-1,26,-4,23,'#e69c69',14,9],glad:[-1,37,-4,34,'#f6ca9f',29,10],mage:[0,36,-1,35,'#f6ca9f',24,12],monk:[4,37,4,37,'#f6ca9f',31,6],pyro:[-2,37,0,0,'',29,8],viking:[-9,36,-10,35,'#f6ca9f',24,10]};
  function repousa(c,x0,yh,t){
   const g=(deitado??=el('canvas')).getContext('2d');if(deitado.width!==120)deitado.width=deitado.height=120;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,120,120);g.imageSmoothingEnabled=false;
-  const [hx,ha,ex,ea,pele]=SONO[E.descanso]||[0,37];
+  const [hx,ha,ex,ea,pele,queixo,meia]=SONO[E.descanso]||[0,37,0,0,'',28,10];
   try{sprite(g,{id:E.descanso,x:60,y:100,dir:'right',flip:true,moving:false,dead:false,phase:0,action:null},0)}catch{return}
-  if(pele){g.fillStyle=pele;g.fillRect(60+ex-4,98-ea,8,4);g.fillStyle='#6b3325';g.fillRect(60+ex-4,100-ea,3,1);g.fillRect(60+ex+2,100-ea,2,1)}
+  g.clearRect(0,101-queixo,120,120);g.clearRect(0,0,60+hx-meia,120);g.clearRect(60+hx+meia,0,60,120); // só a cabeça: arma, capa e ombro ficam debaixo da manta
+  if(pele){g.fillStyle=pele;g.fillRect(60+ex-4,98-ea,8,4);g.fillStyle='#3a1712';g.fillRect(60+ex-4,100-ea,3,1);g.fillRect(60+ex+1,100-ea,3,1)}
   const f=sin(t*1.6)>0?0:1;c.save();c.imageSmoothingEnabled=false;c.beginPath();c.ellipse(x0+349,yh-17,12,12,0,0,7);c.clip();c.translate(x0+350-ha,yh-17-hx);c.rotate(Math.PI/2);c.drawImage(deitado,-60,-100);c.restore();
   const q=A.pecas.cobertor[0];c.drawImage(folha,q[0],q[1],q[2],q[3]-f,x0+q[4],yh+q[5]+f,q[2],q[3]-f);
   c.font='13px Jersey,monospace';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#1c1410';c.fillStyle='#e8f4ff';

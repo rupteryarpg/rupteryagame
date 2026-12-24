@@ -34,7 +34,7 @@ def _tapete(reg):
             fil=np.floor(v/5.2);su=((u+(fil%2)*3.4)/6.8)%1;sv=(v/5.2)%1;esc=-.20*(sv>.78)-.16*(np.abs(su-.5)>.42)+.12*(sv<.25)*(np.abs(su-.5)<.3)+.10*(ruido(W,H,3,3,1209)-.5)
             d=np.exp(-(v/20)**2)*np.clip(1.25-np.abs(u-4)/84,0,1);t=.66+n*.5+esc-.26*d-.10*np.clip((.62-F)/.2,0,1);poe(o,m,t,VERDE)
             fa=m&(d>.30)&(np.sin(u*.21+.6*np.sin(v*.12))>.55);o[fa]=tinta(np.clip(.22+n*.4+esc*.7,.03,.9),VERDE,.1)[fa]            # listras escuras atravessadas
-            z=m&(np.abs(v)<2.8)&(u>-46)&(u<100);o[z]=tinta(np.clip(.30+.55*((((u/7.5)%1)<.55))+n*.3,.05,.97),OSSON,.1)[z]            # espinhaço
+            fa=(u/7.5)%1;z=m&(u>-48)&(u<104)&(np.abs(v)<4.4*fa*np.clip((112-u)/90,.35,1)+.6);o[z]=tinta(np.clip(.46+.40*fa-.10*(v>0)+n*.3,.05,.95),pal('1c2414 34401c 5a6428 8a8c44 b8b070 dcd4a0'),.1)[z]            # espinhaço em pontas que afinam até o rabo
             for b_ in(-8,8):z=np.hypot(u+70,(v-b_))<3.6;o[z,:3]=OURO[4];z=np.hypot((u+70)*2.2,(v-b_))<3.2;o[z,:3]=COURO[0]
             for b_ in(-2.5,2.5):z=np.hypot(u+88,(v-b_)*1.1)<1.5;o[z,:3]=COURO[0]
             b=m&(F<.50);poe(o,b,.62+n*.4+fio,COURO);z=m&(F>=.50)&(F<.54)&(np.sin(an*64)>-.2);o[z,:3]=COURO[1]
@@ -157,7 +157,7 @@ def vaso(reg):
 def varao(reg):
     w,h=196,12;o=vazio(w,h);x,y=G(w,h);p=dict(bosque=CAR[1:],cnossos=BRONZE,nerethis=PRATA,vorgath=FER)[reg];z=(y>=5)&(y<8)&(x>5)&(x<w-6);poe(o,z,.72-.24*(y-5)+gr(w,h,1571,6,.25),p,.05)
     for a in(5,w-6):bola(o,a,6,4.2,4.2,OURO if reg=='vorgath' else p,1573+a,base_=.66)
-    for a in [16+i*6 for i in range(5)]+[w-17-i*6 for i in range(5)]:z=(np.abs(x-a)<1)&(y>=4)&(y<11);o[z]=np.append(p[-2],255);o[8:11,a+1]=np.append(p[0],255)
+    for a in [11+i*6 for i in range(4)]+[w-12-i*6 for i in range(4)]:z=(np.abs(x-a)<1)&(y>=4)&(y<11);o[z]=np.append(p[-2],255);o[8:11,a+1]=np.append(p[0],255)
     for a in(48,w-49):z=(np.abs(x-a)<2)&(y<6);poe(o,z,.5,p)      # suportes na parede
     return contorna(o,CONT)
 def janela_(reg):
@@ -180,18 +180,22 @@ def trofeu(chave):
         if chave=='w_medusa':r,g,b=[z[...,i].astype(int) for i in range(3)];yy=np.arange(h)[:,None]*np.ones(w);z[(yy>(153-by)/f)&(r>g+12)&~((r>150)&(g<90)&(b<90))]=0;z[(z[...,3]>0)&(nd.label(z[...,3]>0)[0]!=np.bincount(nd.label(z[...,3]>0)[0][z[...,3]>0]).argmax())]=0
         if chave=='w_medusa':   # duas cobras do cabelo caem de cada lado do pescoço, e o pescoço termina em ponta
             for X,Y,f_ in ((20,13,1),(8,13,-1)):q=a[12:26,33:41][:,::f_];k=q[...,3]>0;z[Y:Y+14,X:X+8][k]=q[k]
-            q=a[14:20,14:23];k=(q[...,3]>0)&(np.abs(np.arange(9)-4)[None]<=4.6-np.arange(6)[:,None]*.5)&(z[14:20,14:23,3]==0);z[14:20,14:23][k]=q[k]
+            # rosto de frente, no pixel do jogo: no monstro ele fica de lado e some atrás do cabelo
+            C=dict(K='0c070a',g='1c5a4c',G='2f9a4a',s='e0b490',S='f8e0c0',d='a87458',R='e02c2c',Y='ffd84a',m='7a1c28',w='fffaf0')
+            for y,l in enumerate(('...KKKKKKK...','..KgGGgGGgK..','.KgGSGGSGGgK.','.KgSSSSSSSgK.','KgdSSSSSSsdgK','KgsKKKSKKKdgK','KgsYRSSSYRdgK','.KsSSSSsSsdK.','.KsSSSdsSsdK.','.KssSmmmssdK.','..KssmwmwdK..','..KdssssddK..','...KKdddKK...','....KsdsK....','....KsddK....','.....KKK.....')):
+                for x,k in enumerate(l):
+                    if k!='.':z[4+y,16+x]=np.append(pal(C[k])[0],255)
         P.append(recorta(z))
-    c=P[0];W_,H_=max(40,c.shape[1]-6),46;CP={'w_medusa':pal('3a3444 5c5468 80788a a49ca8 c4bcc0'),'w_demon':pal('4a3a34 7a6450 a88c6c ccb088 e4d0a8'),'w_dragon':pal('4a2018 6e3222 94482e b8643e d08854')}.get(chave);o=vazio(max(W_,c.shape[1])+6,H_+max(0,c.shape[0]-34)+6);t=tabua_(W_-4 if chave!='w_medusa' else 42,H_-4,1601+len(chave),CP);w,h=o.shape[1],o.shape[0];cola(o,t,(w-t.shape[1])//2,h-t.shape[0])
+    c=P[0];W_,H_=max(40,c.shape[1]-6),46;CP={'w_medusa':pal('2a2230 40364a 584a5e 70607a 8c7a92'),'w_demon':pal('3a2a2a 584038 7a5a48 9a785c b89874'),'w_dragon':pal('4a2018 6e3222 94482e b8643e d08854')}.get(chave);o=vazio(max(W_,c.shape[1])+6,H_+max(0,c.shape[0]-34)+6);t=tabua_(W_-4 if chave!='w_medusa' else 42,H_-4,1601+len(chave),CP);w,h=o.shape[1],o.shape[0];cola(o,t,(w-t.shape[1])//2,h-t.shape[0])
     y=max(0,h-13-c.shape[0]);x=(w-c.shape[1])//2;s=np.zeros(o.shape[:2],bool);k=c[...,3]>0;s[y+2:y+2+c.shape[0],x+2:x+2+c.shape[1]]=k[:h-y-2,:w-x-2];z=s&(o[...,3]>0);o[z,:3]=(o[z,:3]*.45).astype(np.uint8);cola(o,c,x,y);return recorta(o)
 # ---------- exporta ----------
 REG=('bosque','cnossos','nerethis','vorgath');PAREDE=((78,-74),(408,-85),(478,-80))   # meio de cada troféu, na ordem dos lugares da parede
 MESA=(77,17);LUM=(503,15);CORT=((123,-93),(279,-93));VASO=(214,-15)
-def cobertor(w=42,h=17):
-    """o volume de quem dorme debaixo da manta da cama (casa.cama): pé, joelho e ombro. Emenda na manta, sem contorno embaixo"""
-    o=vazio(w,h);x,y=G(w,h);u=x/(w-1);al=(h-3)*np.clip(.46+.10*np.exp(-((u-.10)/.09)**2)+.14*np.exp(-((u-.45)/.16)**2)+.40*np.clip((u-.55)/.33,0,1)**.8,0,1)*np.clip(u/.05,0,1)**.5*np.clip((1-u)/.05,0,1)**.4;topo=h-1-al;m=(y>=topo)&(x>0)&(x<w-1)
-    t=.90-.034*(y-topo)-.10*np.exp(-((u-.28-.004*(y))/.030)**2)-.10*np.exp(-((u-.63+.005*y)/.030)**2)+(ruido(w,h,9,3,1701)-.5)*.12;poe(o,m,t,pal('5a4a44 86705c b09a7c d6c29c f0e2c0'),.08)
-    z=m&(x>w-7);poe(o,z,.96-.03*(y-topo),pal('948488 bcaeac dcd2c8 f4ecdc fffaf0'));e=m&~np.vstack([np.zeros((1,w),bool),m[:-1]]);o[e,:3]=pal('3a2a28')[0];return o
+def cobertor(w=42,h=20):
+    """o volume de quem dorme debaixo da manta da cama (casa.cama): pé, joelho dobrado e ombro. Emenda na manta, sem contorno embaixo"""
+    o=vazio(w,h);x,y=G(w,h);u=x/(w-1);al=(h-3)*np.clip(.44+.13*np.exp(-((u-.09)/.09)**2)+.15*np.exp(-((u-.50)/.20)**2)+.46*np.clip((u-.52)/.36,0,1)**1.2,0,1)*np.clip(u/.05,0,1)**.5*np.clip((1-u)/.05,0,1)**.4;topo=h-1-al;m=(y>=topo)&(x>0)&(x<w-1)
+    d=np.gradient(topo,axis=1);t=.80-.030*(y-topo)-.16*np.clip(d,-.6,.9)*(y-topo<9)-.16*np.exp(-((u-.25-.004*y)/.030)**2)-.18*np.exp(-((u-.60+.006*y)/.032)**2)+(ruido(w,h,9,3,1701)-.5)*.12;poe(o,m,t,pal('4a3a38 7a645a a68e72 d0ba94 f0e2c0'),.08)
+    z=m&(x>w-7);poe(o,z,.96-.035*(y-topo),pal('948488 bcaeac dcd2c8 f4ecdc fffaf0'));z=m&(x==w-7);o[z,:3]=pal('8a7468')[0];e=m&~np.vstack([np.zeros((1,w),bool),m[:-1]]);o[e,:3]=pal('3a2a28')[0];return o
 def tudo():
     c=casa(2);L=luz_do_chao(c);b=lambda a,x,y,n=32:indexa(c.banha(a,int(x),int(y)),n);R={}
     pe=lambda a,X,Y:(a,int(X-a.shape[1]//2),int(Y-a.shape[0]))
