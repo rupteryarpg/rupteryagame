@@ -3610,5 +3610,15 @@
 "As dungeons abrem no nível {0}.":"Las mazmorras se abren en el nivel {0}.",
 "Dungeon aberta em {0}: {1}. Os monstros vêm no seu nível.":"Mazmorra abierta en {0}: {1}. Los monstruos vienen a tu nivel.",
 "No seu nível: {0}":"A tu nivel: {0}",
-"Lendário e Mítico: só do Premier e do baú dele":"Legendario y Mítico: solo del Premier y su cofre"
+"Lendário e Mítico: só do Premier e do baú dele":"Legendario y Mítico: solo del Premier y su cofre",
+"Criar senha nova":"Crear una contraseña nueva",
+"Esqueci a senha":"Olvidé mi contraseña",
+"Lembrou a senha?":"¿La recordaste?",
+"Salvar senha":"Guardar contraseña",
+"Enviar link":"Enviar enlace",
+"Se este e-mail tem conta, o link para criar a senha nova chega em alguns minutos. Olhe também o spam.":"Si este correo tiene una cuenta, el enlace para crear la contraseña nueva llegará en unos minutos. Revisa también el spam.",
+"Senha trocada. Entre com a senha nova.":"Contraseña cambiada. Entra con la nueva.",
+"Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.":"Este enlace venció o ya se usó. Intenta entrar o pide otro en Olvidé mi contraseña.",
+"E-mail confirmado. Faça login.":"Correo confirmado. Inicia sesión.",
+"A senha nova precisa ser diferente da antiga.":"La contraseña nueva debe ser distinta de la anterior."
 }
