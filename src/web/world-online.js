@@ -695,6 +695,14 @@ async function doing(op,data={}){
  if(stamp!==serial||hero!==p||!online)throw Error('session_replaced');
  progress(r);return r
 }
+// Troca de lugar que o servidor decide (entrar numa ruptura). Espera o pedido de posição que está no ar e segura os próximos até o herói estar no
+// lugar novo: um deles chegando depois, com a posição da praça, valeria como "voltei para a cidade" e tiraria o herói de lá.
+async function passa(op,data,muda){
+ // `arrival`: acabou de viajar e o servidor ainda não confirmou o lugar
+ for(const t=performance.now();busy||arrival&&performance.now()-t<3000;)await new Promise(ok=>setTimeout(ok,30))
+ busy=true
+ try{const r=await doing(op,data);if(!r.erro)muda(r);return r}finally{busy=false}
+}
 async function room(op,data={}){
  if(op!=='fight')return rpc('sala',{...data,op});
  noteF();
@@ -735,7 +743,7 @@ Object.assign(window.RPWorld,{
  // Ficha de um herói da conta (nível, ouro…), para o Lobby mostrar o nível em cada cartão.
  ficha:id=>profile?.characters?.[id]||null,
  aoVivo:()=>Vivo.estado(),classesPerto:()=>[...new Set([...peers.values()].map(v=>v.class_id))],
- peerActors,drawPeer,doing,registerHit,mirror,room,
+ peerActors,drawPeer,doing,passa,registerHit,mirror,room,
  // Para luta-junta.js: os jogadores por perto, os monstros pelo número, o relógio do servidor e o pedido adiantado.
  pares:()=>[...peers.values()],par:id=>peers.get(id),monstro:i=>lookup.get(i),monstroDe:monstroDoGolpe,relogio:serverNow,eu:()=>self?.id||session?.user?.id,daParty:isPartyMember,adianta,
  // O golpe também vai pelo canal ao vivo da party (ao-vivo.js), que chega antes; tem: este jogador está falando pelo canal.

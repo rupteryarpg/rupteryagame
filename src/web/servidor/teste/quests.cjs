@@ -62,8 +62,12 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../quests.json'),'utf
   // ── em dupla: um abre, o outro entra na mesma ruptura, e o resgate vale para os dois
   {const b=await j.aba(1);b.setDefaultTimeout(15000);await j.entrar(b,'mage','Irmao');await nivel(1,'mage',5);await ate(b,()=>p.level===5);const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[id(0)]);for(const n of [0,1])await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,id(n)])
    await sql(`delete from ${P}quests where user_id=$1 and quest='q005'`,[id(0)]);for(const n of [0,1])await sql(`insert into ${P}quests(user_id,heroi,quest,passo) values($1,$2,'q005',1)`,[id(n),n?'mage':'glad']);for(const q of [p,b])await pede(q,'lista')
-   assert(!(await pede(p,'entrar','q005')).erro);const r=await pede(b,'entrar','q005');assert(!r.erro,'o segundo entra: '+r.erro);assert.equal(r.dungeon.v,await vagaDe());const s=await sql(`select floor(y/2048)::int a from ${P}players where user_id=any($1)`,[[id(0),id(1)]]);assert.equal(s[0].a,s[1].a,'os dois no mesmo andar')
-   const w=r.dungeon.v;for(const n of [0,1,2])await limpa(w,n);await sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[id(0),m.x*32,((21+w)*64+m.y+1)*32]);const l=await pede(p,'soltar','q005');assert(!l.erro,'soltar: '+l.erro);assert.deepEqual((await quest(1,'mage','q005')).c,{solto:true},'o resgate conta para a dupla')
+   // Do meio da praça, onde todo mundo chega: a posição que estava no ar não pode trazer ninguém de volta. Cinco vezes, e no fim cada um vê o outro.
+   for(let k=0;k<5;k++){for(const q of [p,b]){await ate(q,()=>Frontier.town(p));await q.evaluate(()=>RPQuests.entrar('q005'))}await espera(1300);for(const q of [p,b])assert(await q.evaluate(()=>!!RPDungeon.zona(Frontier.huntAt(p)?.id)),'voltou sozinho para a cidade na vez '+(k+1))
+    if(k<4)for(const q of [p,b])await q.evaluate(()=>{p.batalhaEm=null;Frontier.go(0)})}
+   for(const q of [p,b])await ate(q,()=>RPWorld.peerActors().length>0);const w=await vagaDe();assert.deepEqual(await Promise.all([p,b].map(q=>q.evaluate(()=>RPDungeon.estado().corrida.v))),[w,w],'os dois na mesma ruptura')
+   const s=await sql(`select floor(y/2048)::int a from ${P}players where user_id=any($1)`,[[id(0),id(1)]]);assert.equal(s[0].a,s[1].a,'os dois no mesmo andar')
+   for(const n of [0,1,2])await limpa(w,n);await sql(`update ${P}players set x=$2,y=$3 where user_id=$1`,[id(0),m.x*32,((21+w)*64+m.y+1)*32]);const l=await pede(p,'soltar','q005');assert(!l.erro,'soltar: '+l.erro);assert.deepEqual((await quest(1,'mage','q005')).c,{solto:true},'o resgate conta para a dupla')
    // quem não tem a quest entra só para ajudar, e não ganha o passo de ninguém
    await sql(`delete from ${P}quests where user_id=$1`,[id(1)]);assert.deepEqual((await pede(b,'lista')).ajuda,['q005'])}
   // apagar o personagem apaga as quests dele

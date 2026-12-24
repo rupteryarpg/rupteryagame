@@ -17,9 +17,9 @@ const RPQuests=window.RPQuests=(()=>{
  }
  const aberta=()=>G.lista.filter(q=>minhas[q.id]&&!minhas[q.id].f)
  // ---------- servidor ----------
- async function pede(acao,quest){
+ async function pede(acao,quest,muda){
   if(pedindo)return null;if(local()){notify('As quests precisam da conexão com o servidor.');return null}
-  pedindo=true;try{const r=await RPWorld.doing('quest',{acao,...(quest?{quest}:{})});if(r.erro){notify(erros[r.erro]||'Não foi possível agora.');return null}if(r.quests)minhas=r.quests;if(r.ajuda)ajuda=r.ajuda;pinta();return r}
+  pedindo=true;try{const o={acao,...(quest?{quest}:{})},r=await(muda?RPWorld.passa('quest',o,muda):RPWorld.doing('quest',o));if(r.erro){notify(erros[r.erro]||'Não foi possível agora.');return null}if(r.quests)minhas=r.quests;if(r.ajuda)ajuda=r.ajuda;pinta();return r}
   catch{notify('Sem resposta do servidor. Tente de novo.');return null}finally{pedindo=false}
  }
  // Chega junto com a sincronização, só quando algo mudou.
@@ -51,7 +51,7 @@ const RPQuests=window.RPQuests=(()=>{
  // ---------- ações ----------
  const aceitar=q=>conversa('cartografa',q.falas?.aceitar,async()=>{const r=await pede('aceitar',q.id);if(r){log('Quest aceita: '+q.nome,'good');window.RPSom?.fx?.('mochila',.6)}})
  const entregar=q=>conversa('cartografa',q.falas?.fim,async()=>{const r=await pede('falar',q.id);if(r){notify('Quest concluída: '+q.nome);log('Quest concluída: '+q.nome,'good');window.RPSom?.fx?.('nivel',.8);sel=proxima()?.id||q.id;pinta()}})
- async function entraNaRuptura(q){const r=await pede('entrar',q.id);if(!r?.dungeon)return;fecha();RPDungeon.abre(r.dungeon);log('Você entrou na ruptura: '+POR[q.id].passos.find(s=>s.mapa)?.mundo+'.','good')}
+ async function entraNaRuptura(q){const r=await pede('entrar',q.id,r=>{fecha();RPDungeon.abre(r.dungeon)});if(r)log('Você entrou na ruptura: '+POR[q.id].passos.find(s=>s.mapa)?.mundo+'.','good')}
  const entrar=q=>minhas[q.id]?.c&&!Object.keys(minhas[q.id].c).length&&q.falas?.abrir?conversa('cartografa',q.falas.abrir,()=>entraNaRuptura(q)):entraNaRuptura(q)
  function cacar(q){if(!Frontier.town(p)){notify('Volte para a cidade para viajar até '+regiao(q.regiao)+'.');return}const z=Frontier.special[q.regiao];fecha();HuntRules.confirm(z,()=>Frontier.go(z.id))}
  async function desistir(q){if(desistindo!==q.id){desistindo=q.id;pinta();return}desistindo='';if(await pede('desistir',q.id))notify('Você desistiu: '+q.nome)}
@@ -150,5 +150,5 @@ const RPQuests=window.RPQuests=(()=>{
   if(!mapa())saida=null;rastreia()
  },500)
  addEventListener('load',()=>document.querySelector('#rp-idas')?.append(chip));setTimeout(()=>chip.isConnected||document.querySelector('#rp-idas')?.append(chip),1500)
- return {G,servidor,abrir,fecha,sinal,desenha,alvo,ponto,vencida,objetivo,falando:()=>conversaAberta?.quem==='cartografa',conversa,estado:()=>({minhas,ajuda,sel}),passo}
+ return {G,servidor,abrir,fecha,entrar:id=>entraNaRuptura(POR[id]),sinal,desenha,alvo,ponto,vencida,objetivo,falando:()=>conversaAberta?.quem==='cartografa',conversa,estado:()=>({minhas,ajuda,sel}),passo}
 })();
