@@ -33,7 +33,7 @@ const RPDungeon=window.RPDungeon=(()=>{
  function povoa(v,mapa,nv){
   const z=Frontier.special[G.area+v],M=mapaDe(mapa)
   z.name=M.nome;z.floor=M.quest?'Ruptura':'Dungeon';z.level=String(M.nivel||nv||G.nivelMin);z.tema=M.tema
-  z.noNivel=!M.quest&&nv?(id,i)=>{const b=Frontier.noNivel(id,nv+degrau(i));if(i%100===75)b.dmg=Math.round(b.dmg*golpePremier(nv));return b}:null
+  z.noNivel=!M.quest&&nv?(id,i)=>{const b=Frontier.noNivel(id,nv+degrau(i));if(i%100===75)b.dmg=Math.round(b.dmg*(b.golpe=golpePremier(nv)));return b}:null
   z.spawns=M.monstros?M.monstros.map(([i,k,x,y])=>[G.indice+v*100+i,k,x,y+z.base,Math.floor(i/25),86400]):G.lugares.map(([i,x,y])=>{const n=Math.floor(i/25),e=M.especies[n];return [G.indice+v*100+i,i===75?M.premier:e[i%25%e.length],x,y+z.base,n,86400]})
   z.kinds=[...new Set(z.spawns.map(s=>s[1]))];cena(z,M)
   Lateral.zonas[z.key].faixas.forEach((f,n)=>{f.nome=M.faixas?M.faixas[n]:'Andar '+(n+1)+' · '+(n===3?'Covil do Premier':'Elite '+GRAU[n+1])})
