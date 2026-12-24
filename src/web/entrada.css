@@ -167,7 +167,7 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
   --a:2px;--logo:2px;--altura-logo:calc(70*var(--logo));--linguas:58px;--carta:440px;
   --folga:max(8px,env(safe-area-inset-top),env(safe-area-inset-bottom));
   --letra:20px;--campo:44px;--vao:12px;--borda:18px;
-  --s:2px;--w:800;--h:520;--raio-x:188;--raio-y:235;--raio-w:253;--raio-h:179;
+  --s:2px;--w:800;--h:520;--raio-x:188;--raio-y:235;--raio-w:258;--raio-h:179;
   --cena:url(arte/entrada/login-deitada.webp);--cena-luz:url(arte/entrada/login-deitada-luz.webp);--cena-raio:url(arte/entrada/login-deitada-raio.webp)
 }
 #gate-access::backdrop{background:#0c0a14}
@@ -266,9 +266,8 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 @media(min-aspect-ratio:6/5) and (min-width:1680px){#rp-cover #gate-access{--s:3px}}
 @media(min-aspect-ratio:6/5) and (min-width:2401px){#rp-cover #gate-access{--s:max(4px,100vw/800)}}
 @media(min-aspect-ratio:6/5) and (max-width:1279px){#rp-cover #gate-access{--s:max(1.5px,100vw/800,100dvh/520)}}
-@media(min-aspect-ratio:6/5) and (max-width:1080px){#rp-cover #gate-access{--carta:390px}}
-@media(min-aspect-ratio:6/5) and (max-height:760px){#rp-cover #gate-access{--logo:1.5px}}
-@media(min-aspect-ratio:6/5) and (max-height:700px){#rp-cover #gate-access{--a:1.5px;--borda:14px;--vao:10px;--campo:40px}}
+@media(min-aspect-ratio:6/5) and (max-width:1080px){#rp-cover #gate-access{--carta:380px}}
+@media(min-aspect-ratio:6/5) and (max-height:700px){#rp-cover #gate-access{--logo:1.5px;--a:1.5px;--borda:14px;--vao:10px;--campo:40px}}
 @media(min-aspect-ratio:6/5) and (max-width:1000px){#rp-cover #gate-access{--s:calc(100vw/800)}}
 @media(min-aspect-ratio:6/5) and (max-height:530px){
  #rp-cover #gate-access{--s:max(100vw/800,100dvh/520);--a:1px;--logo:1px;--borda:10px;--vao:6px;--campo:32px;--letra:18px;--carta:350px}
@@ -276,7 +275,7 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
  #gate-access .gate-controls button{min-height:36px;font-size:20px}
  #gate-access .gate-signup,#gate-access #rp-register{min-height:26px}
 }
-@media(min-aspect-ratio:6/5) and (max-height:530px) and (max-width:720px){#rp-cover #gate-access{--carta:320px}}
+@media(min-aspect-ratio:6/5) and (max-height:530px) and (max-width:720px){#rp-cover #gate-access{--carta:308px}}
 @media(min-aspect-ratio:6/5) and (max-height:365px){
  #rp-cover #gate-access{--vao:4px;--campo:28px;--logo:.75px}
  #gate-access .gate-controls button{min-height:32px}
@@ -286,7 +285,7 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
    do painel (318 é o queixo do Anão; --painel é a altura do painel no cadastro, com as bandeiras), até o chapéu (168) tocar o letreiro. */
 @media(aspect-ratio < 6/5){
  #rp-cover #gate-access{
-   --w:400;--h:720;--raio-x:64;--raio-y:169;--raio-w:160;--raio-h:123;--s:max(1.5px,100vw/400);--logo:1.5px;--painel:400px;
+   --w:400;--h:720;--raio-x:68;--raio-y:169;--raio-w:161;--raio-h:123;--s:max(1.5px,100vw/400);--logo:1.5px;--painel:400px;
    --cena:url(arte/entrada/login-empe.webp);--cena-luz:url(arte/entrada/login-empe-luz.webp);--cena-raio:url(arte/entrada/login-empe-raio.webp)
  }
  #gate-access .gate-cena div{

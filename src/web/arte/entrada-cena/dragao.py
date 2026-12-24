@@ -67,6 +67,9 @@ def placas(p,lado,passo=13.,P='8a4a2a c47a45 e6ab72 f6d3a0 ffeccb',lim=.10,seed=
 def espinho(D,x,y,ang,l,r,c='d9dde2',z=0,curvo=.25,k=0):
     """cone curvo de osso"""
     dx,dy=math.cos(ang),math.sin(ang);nx,ny=-dy,dx;D.tubo([(x-dx*r*.6,y-dy*r*.6,r),(x+dx*l*.5+nx*l*curvo*.5,y+dy*l*.5+ny*l*curvo*.5,r*.62),(x+dx*l+nx*l*curvo*1.5,y+dy*l+ny*l*curvo*1.5,.5)],z=z,cor=c,br=.55,k=k)
+def enterra(p,f=.50,seed=9,g=0.):
+    """some com a ponta redonda da raiz: a pele sobe em arco por cima do osso, com sombra em volta"""
+    n=(ruido(p.H,p.W,2.4*S,seed,2)-.5)*2.6;q=p.a-p.r*(f+.12*(1-p.v**2)-g*p.v)-n;p.pinta(q<3.2,hexa('15131c')[0],np.clip(1-q/3.2,0,1)*.80);p.z[p.m&(q<0)]=-999;return p
 OSSO='5b5a68 8e90a0 c3c8d0 ecf0ee ffffff'
 def chifre(p,m=None,passo=4.,P=OSSO,seed=4):
     m=p.m if m is None else m&p.m;L=p.a[m].max();q=p.a/passo+(ruido(p.H,p.W,9*S,seed)-.5)*1.2;f=q-np.floor(q);p.relevo(.55*np.sin(f*np.pi)**.6*np.minimum(1,p.r/4),m);p.pinta(m,rampa(P,.20+.62*np.clip(p.a/L,0,1)+(ruido(p.H,p.W,4*S,seed+1,3)-.5)*.35-.16*(f<.16)),1.,.6)

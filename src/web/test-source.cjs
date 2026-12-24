@@ -42,6 +42,13 @@ assert(!template.includes('JERSEY_DATA') && !template.includes('<!-- ENTRADA -->
 for (const id of ['rp-login', 'rp-email', 'rp-pass', 'rp-register']) {
   assert.equal(html.split('id="' + id + '"').length, 2, 'O formulário de entrada precisa de um único ' + id)
 }
+// A caixa do raio no CSS tem de bater com a imagem: 10 quadros de --raio-w por --raio-h.
+{
+  const css = read('entrada.css'), medida = f => { const b = fs.readFileSync('arte/entrada/' + f + '.webp').readUInt32LE(21); return [(b & 16383) + 1, (b >>> 14 & 16383) + 1] }
+  const caixas = [...css.matchAll(/--w:(\d+);--h:(\d+);--raio-x:\d+;--raio-y:\d+;--raio-w:(\d+);--raio-h:(\d+);/g)].map(m => m.slice(1).map(Number))
+  assert.equal(caixas.length, 2)
+  ;['login-deitada', 'login-empe'].forEach((f, i) => { const [w, h, rw, rh] = caixas[i]; assert.deepEqual([medida(f), medida(f + '-luz'), medida(f + '-raio')], [[w, h], [w, h * 4], [rw, rh * 10]], 'Medidas da cena do login: ' + f) })
+}
 assert(template.includes('<dialog id="gate-access" open') && template.includes('id="gate-guide" hidden'), 'O primeiro quadro deve mostrar o login')
 assert(!template.includes('id="gate-world"') && !parts[0][2].includes('function makeSky('), 'A abertura anterior voltou ao cliente')
 const guide = read('MAPA-DO-PROJETO.md')

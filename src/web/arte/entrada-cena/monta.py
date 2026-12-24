@@ -38,9 +38,9 @@ def pedra(w,h,seed,p,luz=None):
     a=V.pedregulho(w,h,seed,p,None,max(8,w*.22),5.);return a
 def cenario(W,H,hz,brasa,lava,seed):return V.covil(W,H,hz,brasa,seed,lava).astype(np.float32)
 CONF=dict(
- deitada=dict(W=800,H=520,hz=414,brasa=(520,380),lava=((338,12,196),(566,15,230),(684,10,170)),drag=((170,-72),1/3),mago=((92,232),.295),anao=((-6,284),.318),imp=(393,352),seed=3,
+ deitada=dict(W=800,H=520,hz=414,brasa=(520,380),lava=((338,12,196),(566,15,440),(684,10,440)),drag=((170,-72),1/3),mago=((92,232),.295),anao=((-6,284),.318),imp=(398,352),seed=3,
    atras=((236,452,190,30,5),(400,456,230,58,12),(590,454,250,74,21)),ouro=((560,512,120,26,8),(660,520,170,48,11),(276,494,62,13,14)),pedras=((470,540,150,34),(660,536,190,40))),
- empe=dict(W=400,H=720,hz=300,brasa=(215,262),lava=((128,9,170),(268,11,190),(346,8,120)),drag=((52,-25),.62/3),mago=((-10,166),.222),anao=((-8,262),.24),imp=(190,254),seed=9,
+ empe=dict(W=400,H=720,hz=300,brasa=(215,262),lava=((128,9,170),(268,11,190),(346,8,120)),drag=((52,-25),.62/3),mago=((-5,166),.222),anao=((-8,262),.24),imp=(195,254),seed=9,
    atras=((112,330,120,24,5),(210,332,120,40,12),(296,334,130,52,21)),ouro=((300,372,150,40,8),(128,368,64,13,14)),pedras=()))
 FORCA=(.50,.68,.84,1.) ;RITMO=(3,2,1,1,2,3,2,1,0,2)
 def monta(nome):
@@ -52,13 +52,13 @@ def monta(nome):
     def laje(PL,cx,vira,pos,ec,f):
         x0,y0,x1,y1=cx;g_=np.zeros(im_.shape[:2],np.uint8);cv2.fillPoly(g_,[np.array(PL,np.int32)],1);b_=im_[y0:y1,x0:x1].copy();mm=g_[y0:y1,x0:x1]>0
         for _ in range(2):b_=cv2.bilateralFilter(b_,7,34,4)
-        N_=relevo_pintura(b_,mm);L_=lin(b_)
+        N_=relevo_pintura(b_,mm);L_=lin(b_);n_=ruido(1,mm.shape[1],46,int(cx[0])%97,3)[0]*46+ruido(1,mm.shape[1],15,7,2)[0]*16-22;mm=mm&(np.arange(mm.shape[0])[:,None]<mm.shape[0]-n_) # pé quebrado, nunca reto
         if vira:L_,N_,mm=L_[:,::-1],N_[:,::-1]*np.array([-1,1,1.]),mm[:,::-1]
         return Fig(L_*f,(L_*.5).astype(np.float32),N_.astype(np.float32),np.ones(mm.shape,np.float32),np.full(mm.shape,.15,np.float32),mm,pos,ec)
     ax,ay=C['anao'][0];LA=laje([(0,800),(40,803),(108,824),(170,852),(222,874),(300,886),(420,896),(470,905),(520,941),(0,941)],(0,790,530,941),False,(ax,ay+(790-140)*ea),ea,.55)
     LM=laje([(1130,941),(1180,925),(1240,915),(1316,906),(1400,886),(1480,868),(1542,858),(1560,870),(1552,905),(1500,941)],(1120,850,1570,941),True,(pm[0]+(1668-1570)*em,pm[1]+(850-10)*em),em,.55)
     orb=(pm[0]+(1668-1240)*em,pm[1]+(122-10)*em);imp=C['imp'];k=em/.295;mei=((orb[0]*.5+imp[0]*.5),(orb[1]*.5+imp[1]*.5))
-    Lh=[(orb[0]+4,orb[1],20*k,78*k,1.5),(mei[0],mei[1],26*k,95*k,1.15),(imp[0],imp[1],30*k,80*k,.8)];Ld=[(orb[0],orb[1],30*k,70*k,.55),(mei[0],mei[1],26*k,64*k,.75),(imp[0]-12*k,imp[1],20*k,56*k,.56)]
+    Lh=[(orb[0]+4,orb[1],20*k,78*k,1.5),(mei[0],mei[1],26*k,95*k,1.15),(imp[0],imp[1],30*k,80*k,.8)];Ld=[(orb[0],orb[1],30*k,70*k,.55),(mei[0],mei[1],26*k,64*k,.75),(imp[0]-12*k,imp[1],20*k,56*k,.40)]
     az={f:f.acende(Lh if f is not D else Ld) for f in (D,M,A,LA,LM)};az[T]=az_t
     fundo=cenario(W,H,C['hz'],C['brasa'],C['lava'],C['seed'])
     P=lambda s,cor,f:V.ar(s,cor,f);ouro,atras=[[(V.ouro(w,h,q),x,y) for x,y,w,h,q in C[z]] for z in('ouro','atras')];ped=[(V.rochedo(w,h,31+7*i,P(V.BAS,'07060d',.58)),x,y) for i,(x,y,w,h) in enumerate(C['pedras'])]
@@ -82,14 +82,18 @@ def monta(nome):
             q=f.cor(az[f]*I);x,y=map(round,f.pos);x0,y0,x1,y1=max(0,x),max(0,y),min(W,x+f.w),min(H,y+f.h);m=f.M[y0-y:y1-y,x0-x:x1-x];e=nd.binary_dilation(np.pad(f.M,1))[1:-1,1:-1]
             # contorno escuro de 1 px por fora, como nos sprites
             E=np.pad(f.M,1);E=nd.binary_dilation(E)&~E;Y,X=np.where(E);Y=Y+y-1;X=X+x-1;b=(X>=0)&(X<W)&(Y>=0)&(Y<H);c[Y[b],X[b]]=c[Y[b],X[b]]*.28;c[y0:y1,x0:x1][m]=q[y0-y:y1-y,x0-x:x1-x][m]
-        monte=lambda a,x,y:(sombra(c,x+a.shape[1]/2,y-2,a.shape[1]*.56,7,.8),poe(c,a,x,y-a.shape[0],np.array([.74,.62,.5],np.float32),S))
+        monte=lambda a,x,y:(sombra(c,x+a.shape[1]/2,y-2,a.shape[1]*.56,7,.8),poe(c,a,x,y-a.shape[0],np.array([1.,.93,.80],np.float32),S*.28))
         for z in atras:monte(*z)
+        def pe(f,sem):
+            # pedrinhas soltas onde a laje encontra o chão
+            q=rd.Random(sem)
+            for i in range(11):w=int(q.uniform(12,32)*k);h=max(4,int(w*q.uniform(.34,.52)));x=int(f.pos[0]+f.w*(i+q.uniform(.1,.9))/11-w/2);y=int(f.pos[1]+f.h+q.uniform(-3,3)*k);a=V.rochedo(w,h,sem+i*3,V.ar(V.BAS,'262a48',.30));sombra(c,x+w/2,y,w*.62,3*k,.6);poe(c,a,x,y-a.shape[0],1.,S*.9)
         fig(D)
         for z in ouro:monte(*z)
-        sombra(c,M.pos[0]+M.w*.5,M.pos[1]+M.h*.97,M.w*.62,16*k,.85)
-        fig(LM);sombra(c,LM.pos[0]+LM.w*.5,LM.pos[1]+LM.h+2*k,LM.w*.66,11*k,.97)
+        sombra(c,M.pos[0]+M.w*.5,M.pos[1]+M.h*.97,M.w*.62,16*k,.6)
+        sombra(c,LM.pos[0]+LM.w*.5,LM.pos[1]+LM.h,LM.w*.66,10*k,.35);fig(LM);pe(LM,41)
         if raio is not None:pinta_raio(c,raio)
-        fig(M);sombra(c,A.pos[0]+A.w*.5,A.pos[1]+A.h*.93,A.w*.7,18*k,.6);clarao(c,T.pos[0]+T.w*.45,T.pos[1]+T.h*.6,46*k,.42,(255,140,60));fig(T);fig(LA);fig(A)
+        fig(M);sombra(c,A.pos[0]+A.w*.5,A.pos[1]+A.h*.93,A.w*.7,18*k,.6);clarao(c,T.pos[0]+T.w*.45,T.pos[1]+T.h*.6,46*k,.42,(255,140,60));fig(T);fig(LA);pe(LA,57);fig(A)
         if raio is not None:orbe(c,raio)
         for a,x,y in ped:poe(c,a,x,y-a.shape[0],1.,S)
         return c

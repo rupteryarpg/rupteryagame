@@ -46,7 +46,7 @@ def ouro(w,h,seed):
         if y<b:L.append((y,x,r.rand()))
     for _ in range(max(6,w//9)):x=2+int((w-5)*(r.rand()**2.2 if r.rand()<.5 else 1-r.rand()**2.2));L.append((H-3-r.rand()*3,x,r.rand()))
     for y,x,z in sorted(L):
-        y=int(y);d=(topo[min(w-1,x+5)]-topo[max(0,x-5)])/10.;t=.46-d*.22+(z-.5)*.5-.30*(y-topo[x])/max(6,H-topo[x]);k=int(np.clip(t*7,1,5));l=1+(z>.35)+(z>.8)
+        y=int(y);d=(topo[min(w-1,x+5)]-topo[max(0,x-5)])/10.;t=.46-d*.22+(z-.5)*.5-.30*(y-topo[x])/max(6,H-topo[x]);k=int(np.clip(t*7,1,5))+(z>.95);l=1+(z>.35)+(z>.8)
         for j,(e,q) in enumerate(((l-1,1),(l,0),(l,-1),(l-1,-2))):
             for X in range(x-e,x+e+1):
                 if 0<=X<w and 0<=y+j<H:o[y+j,X]=[*p[int(np.clip(k+q,0,6))],255]

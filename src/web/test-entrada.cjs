@@ -87,7 +87,7 @@ const server=http.createServer((q,r)=>{
  console.log('OK login desde o primeiro quadro, recarga e acesso direto')
  // A cena (o Mago e o Anão contra o Dragão Ancião) é parada; só o raio e a luz azul se mexem. O painel não pode tapar o raio nem os rostos.
  // Pontos em pixels de arte: onde o raio bate, o olho do dragão, a ponta do cajado, o rosto do Mago e o do Anão.
- const PONTOS={deitada:{raio:[393,352],dragao:[370,244],cajado:[218,265],mago:[163,280],anao:[72,340]},'em pé':{raio:[190,254],dragao:[176,171],cajado:[85,191],mago:[44,203],anao:[52,297]}}
+ const PONTOS={deitada:{raio:[398,352],dragao:[370,244],cajado:[218,265],mago:[163,280],anao:[72,340]},'em pé':{raio:[195,254],dragao:[176,171],cajado:[90,191],mago:[49,203],anao:[52,297]}}
  const fundos={}
  for(const [width,height] of [[390,844],[390,664],[320,568],[768,1024],[568,320],[844,390],[1024,768],[1280,720],[1366,650],[1366,768],[1920,950],[1920,1080]]){
   const onde=width+' × '+height,jeito=width<height*1.2?'em pé':'deitada'
