@@ -4,9 +4,10 @@ Mesmo pixel dos heróis (escala 1,3, a do Monge), paleta Endesga 64 e contorno d
 Para olhar: python3 -I arte/gente/prova.py saida.png [nomes]"""
 import sys,os,json
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQUI,os.path.join(AQUI,'..')]
-from corpo import *; from moradores import GENTE; from vestidos import VESTIDOS; from quests import QUESTS,gaiola; from dino import tri,gato; from contorno import contorno,webp
+from corpo import *; from moradores import GENTE; from vestidos import VESTIDOS; from quests import QUESTS,gaiola; from presos import PRESOS; from dino import tri,gato; from contorno import contorno,webp
 from PIL import Image
 import numpy as np
+QUESTS={**QUESTS,**PRESOS}      # quem se resgata do 10 ao 50 mora em presos.py
 GENTE={**GENTE,**VESTIDOS}      # vestidos: no corpo dos heróis; os outros são bicho, planta, pedra e o alien
 ESCALA=1.3
 # anims de cada um: parado respira e pisca; anda; faz é o trabalho
@@ -14,6 +15,7 @@ ESCALA=1.3
 QUEM=dict(guarda=('p','cavaleiro'),samurai=('pa','arqueiro',.9),bardo=('f','arqueiro'),feirante=('f','cleriga'),mercador=('pa','cleriga',.75),taverneiro=('f','cavaleiro'),crianca=('pa','cleriga',.6),varredor=('fa','cleriga',.6),marujo=('pa','arqueiro',.8),
  alien=('p','arqueiro'),robo=('pa','arqueiro',.75),tratadora=('pa','arqueiro',.75),lagarto=('pa','cleriga',.75),cogumelo=('pa','cleriga',.75),tri=('pa','cleriga'),gato=('p','cleriga'),sapo=('p','cleriga'),golem=('p','cavaleiro'))
 QUEM.update(cartografa=('pf','cleriga'),aprendiz=('pfa','cleriga',.85))      # gente das quests (quests.py)
+QUEM.update({n:('pfa','arqueiro',.8) for n in PRESOS})
 NOME=dict(p='parado',a='anda',f='faz'); N=dict(p=28,a=8,f=28)
 # sombra no chão, em px do mundo: [meia largura, desvio]. 13 é a dos heróis; cajado, vassoura e poste não contam
 SOMBRA=dict(aprendiz=[11,0],samurai=[17,-3],crianca=[11,0],cogumelo=[11,0],taverneiro=[14,0],sapo=[17,-2],golem=[27,-3],tri=[20,2],gato=[13,0],lagarto=[13,-1])
