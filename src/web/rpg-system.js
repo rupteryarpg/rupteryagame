@@ -3,7 +3,7 @@
  // Tipos de dano, cores e papéis das classes. Mesmas regras do servidor (servidor/combate-v2.sql).
  // Físico (corte, perfuração, impacto) bate na defesa física; os elementos batem na defesa mágica e na resistência de cada um.
  const TIPOS={physical:['Físico','#f2ead8'],slash:['Corte','#f2ead8'],pierce:['Perfuração','#f2ead8'],blunt:['Impacto','#f2ead8'],
-  magic:['Mágico','#b77cff'],fire:['Fogo','#ff8a3d'],ice:['Gelo','#7fd8ff'],holy:['Sagrado','#ffd75a'],dark:['Sombrio','#e0566e'],nature:['Natureza','#c9a35b'],poison:['Veneno','#8ee04f']};
+  magic:['Mágico','#b77cff'],fire:['Fogo','#ff8a3d'],ice:['Gelo','#7fd8ff'],holy:['Sagrado','#ffd75a'],dark:['Sombrio','#e0566e'],nature:['Natureza','#c9a35b'],poison:['Veneno','#8ee04f'],true:['Verdadeiro','#fff6c2']};
  const FISICOS=new Set(['slash','pierce','blunt','physical']);
  // Papel de cada classe: crescimento por nível e passiva. tanque aguenta, físico e mágico causam dano, suporte cura.
  const PAPEIS={
@@ -63,7 +63,7 @@ Object.assign(data.mobs,{
  // A simulação usa as mesmas regras sem vestir itens, curar ou gastar recursos.
  function calcular(base,nivel,pecas,simular){
   const s=stats(base,nivel,pecas,data);
-  Armory.applyTraining(s,p.id);Armory.stars.apply(s,pecas,simular);RPJoias.aplicar(s,pecas);
+  Armory.applyTraining(s,p.id);Armory.stars.apply(s,pecas,simular);RPJoias.aplicar(s,pecas);window.RPPets?.aplicar(s,base);
   // Afixos dos itens: físico soma ao das jóias; roubo de vida soma ao das estrelas.
   s.fisico+=s.fisicoItens||0;if(s.rouboItens&&s.star)s.star.leech=(s.star.leech||0)+s.rouboItens/100;
   // Encantamentos ativos (Armory.encanto): a arma ganha parte do golpe como o elemento; as outras peças, proteção a ele.
@@ -101,6 +101,8 @@ Object.assign(data.mobs,{
    if('joias' in saved||'gold' in saved)p.joias=saved.joias&&typeof saved.joias==='object'?saved.joias:{};
    // Cadeados (servidor): {marca ou '#id': true}. Item trancado não vende, não é jogado fora nem anunciado.
    if('locks' in saved||'gold' in saved)p.locks=saved.locks&&typeof saved.locks==='object'?saved.locks:{};
+   // Pets do herói (servidor): {tem: [...], ativo}.
+   if('pets' in saved||'gold' in saved)p.pets=saved.pets&&typeof saved.pets==='object'?saved.pets:null;
    const checked=Armory.normalize(saved,p.id,p.level);
    gear=Object.fromEntries(Object.entries(checked.equipment).map(([k,id])=>[k,Armory.book.get(id)]));
    bag=checked.bag.map(id=>Armory.book.get(id));recalc();lastDraw="";drawBag();drawSlots();drawStats(true);return true
@@ -142,7 +144,7 @@ Object.assign(data.mobs,{
    for(const id of r.itens){
      const i=Armory.book.get(id);if(!i)continue;
      log('Loot · '+i.name,'good');Brilho.show(i);
-     if(i.joia)float(at.x,at.y-72,'◆ '+i.name,(RPJoias.ler(i.id)?.t.cor||'#ffdb8a'));else if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077');else if(!i.slot&&!i.source&&i.rank>=3){float(at.x,at.y-72,'★ '+i.name,'#ffd765');log('Espólio raro: '+i.name,'good')}
+     if(i.pet){float(at.x,at.y-78,'★ '+i.name,'#ffd765');notify('Um pet caiu: '+i.name+'!');log('Pet · '+i.name+', '+i.rarity,'good')}else if(i.joia)float(at.x,at.y-72,'◆ '+i.name,(RPJoias.ler(i.id)?.t.cor||'#ffdb8a'));else if(i.source&&i.rank<3)float(at.x,at.y-72,i.name,'#ffe077');else if(!i.slot&&!i.source&&i.rank>=3){float(at.x,at.y-72,'★ '+i.name,'#ffd765');log('Espólio raro: '+i.name,'good')}
    }
    for(const id of r.perdidos){
      const i=Armory.book.get(id);if(!i)continue;
@@ -154,7 +156,7 @@ Object.assign(data.mobs,{
  // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.
  function sync(c,force){
    if(!ensure())return;
-   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,p.id]);
+   const kit=JSON.stringify([c.level,c.equipment,c.bag,c.starKeys,c.joias,c.locks,c.pets,p.id]);
    if(!force&&kit===lastKit&&lastOwner===p){updateUI();return}
    lastKit=kit;restore(c);updateUI()
  }
@@ -320,6 +322,8 @@ Object.assign(data.mobs,{
   golpeForca=n/s.star.power/Math.max(1,s.atk);
   if(!window.RPWorld?.live()&&s.crit>0&&Math.random()*100<s.crit)for(const kind of Object.keys(parts))parts[kind]*=1.5;
   const alvo=data.mobs[m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen);
+  // Dano verdadeiro do pet: uma parte do ataque que não passa por defesa nem resistência (servidor: forca).
+  if(s.verdadeiro){const v=n*(1+(s.impacto||0)/100)*s.verdadeiro/100;result.parts.true=v;result.total=Math.max(1,Math.round(result.total+v))}
   // Reflexo: o monstro devolve parte do dano do elemento (ex.: morto-vivo devolve 300% do dano sombrio). O jogador defende com a própria ficha.
   for(const [kind,pc] of Object.entries(alvo.reflete||{}))if(parts[kind]>0&&!p.dead){const volta=damage({[kind]:parts[kind]*pc/100},s,RPJoias.resMax).total;float(p.x,p.y-58,'Refletido',data.colors[kind]);oldDamagePlayer(volta,m)}
   if(!result.total){float(m.x,m.y-42,'Imune','#c8d0dc');return}

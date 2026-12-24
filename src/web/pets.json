@@ -1,0 +1,30 @@
+{
+ "versao":1,
+ "nivel":20,
+ "elite":[1,2,3,5,10],
+ "venda":[300,1000,4000,12000,40000],
+ "pets":{
+  "gosma":{"nome":"Gosma do Esgoto","rank":0,"voa":0,"passiva":"Moeda engolida","ef":{"ouro":3},"quedas":[["esgotos",1500]]},
+  "morcego":{"nome":"Morcego das Galerias","rank":0,"voa":1,"passiva":"Sede miúda","ef":{"cura":1,"espera":6},"quedas":[["esgotos",1500]]},
+  "raposa":{"nome":"Raposa de Sylvaren","rank":0,"voa":0,"passiva":"Faro fino","ef":{"drop":3},"quedas":[["bosque",1500]]},
+  "corvo":{"nome":"Corvo de Altheon","rank":0,"voa":1,"passiva":"Olho no alvo","ef":{"crit":1.5},"quedas":[["olimpo",1500]]},
+  "gato":{"nome":"Gato de Cnossos","rank":0,"voa":0,"passiva":"Sete vidas","ef":{"esquiva":3},"quedas":[["templo",1500]]},
+  "lobo":{"nome":"Lobo de Sylvaren","rank":1,"voa":0,"passiva":"Instinto de caça","ef":{"dano":3},"quedas":[["bosque",4000]]},
+  "javali":{"nome":"Javali de Erimanto","rank":1,"voa":0,"passiva":"Couro grosso","ef":{"reducao":4},"quedas":[["templo",4000],["atrio",4000]]},
+  "fogo":{"nome":"Fogo-fátuo","rank":1,"voa":1,"passiva":"Chama serena","ef":{"mana":2},"quedas":[["estige",4000]]},
+  "jabuti":{"nome":"Jabuti do Éter","rank":1,"voa":0,"passiva":"Casco emprestado","ef":{"escudo":4,"espera_escudo":15},"quedas":[["ceu",4000]]},
+  "coruja":{"nome":"Coruja de Atena","rank":2,"voa":1,"passiva":"Sabedoria","ef":{"xp":6},"quedas":[["olimpo",12000],["atrio",10000]]},
+  "carneiro":{"nome":"Carneiro de Ouro","rank":2,"voa":0,"passiva":"Velocino","ef":{"ouro":10},"quedas":[["templo",12000],["w_rider",30]]},
+  "cervo":{"nome":"Cervo de Cerínia","rank":2,"voa":0,"passiva":"Passo leve","ef":{"move":6,"crit":1},"quedas":[["ceu",10000]]},
+  "serpente":{"nome":"Serpente da Medusa","rank":2,"voa":0,"passiva":"Presa fatal","ef":{"verdadeiro":3},"quedas":[["w_medusa",30],["estige",12000]]},
+  "olho":{"nome":"Olho Errante","rank":2,"voa":1,"passiva":"Tudo vê","ef":{"drop":8},"quedas":[["harpias",10000]]},
+  "cerbero":{"nome":"Cria do Cérbero","rank":3,"voa":0,"passiva":"Latido de Guarda","ef":{"corta":40,"espera_corta":8,"dano":3},"quedas":[["hades",30000],["estige",40000]]},
+  "leao":{"nome":"Leão de Nemeia","rank":3,"voa":0,"passiva":"Pele impenetrável","ef":{"reducao":8,"crit":2},"quedas":[["muralhas",30000]]},
+  "touro":{"nome":"Touro de Bronze","rank":3,"voa":0,"passiva":"Carga de bronze","ef":{"verdadeiro":5,"escudo":4,"espera_escudo":15},"quedas":[["w_minotaur",80],["templo",40000]]},
+  "grifo":{"nome":"Filhote de Grifo","rank":3,"voa":1,"passiva":"Garra real","ef":{"crit":4,"drop":6},"quedas":[["w_gryphon",80],["coroa",30000]]},
+  "pegaso":{"nome":"Potro de Pégaso","rank":3,"voa":1,"passiva":"Vento do Éter","ef":{"move":8,"mana":3},"quedas":[["harpias",30000],["ceu",40000]]},
+  "fenix":{"nome":"Fênix","rank":4,"voa":1,"passiva":"Renascer das cinzas","ef":{"ressuscita":40,"espera_ressuscita":600,"cura":3,"espera":6},"quedas":[["bau",250],["eco",250]]},
+  "dragao":{"nome":"Dragãozinho Rubro","rank":4,"voa":1,"passiva":"Fogo verdadeiro","ef":{"verdadeiro":8,"dano":4},"quedas":[["w_dragon",250],["hades",150000]]},
+  "quimera":{"nome":"Quimera","rank":4,"voa":0,"passiva":"Três fomes","ef":{"ouro":15,"drop":12,"xp":8},"quedas":[["w_demon",250],["coroa",150000]]}
+ }
+}

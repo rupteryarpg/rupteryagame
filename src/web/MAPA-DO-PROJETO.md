@@ -21,6 +21,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Ficha do item (dica do mouse, painel do toque, etiquetas das listas) | [ficha.js](ficha.js) → `linhasItem`, `fichaDica`, `fichaSecoes`, `fichaChips`; [ficha.css](ficha.css) | [armory.js](armory.js) → `tooltip`, `describe`, `drawDetail`; ícones em [arte/ui/atributos.py](arte/ui/atributos.py) → `arte/entrada/atributos.webp` |
 | Personagem em repouso e Poder no inventário | [inventario.js](inventario.js) → `animarHeroi`, `atualizarPoder` | [armory.js](armory.js) → `drawPaper`, `meuPoder`, [armory.css](armory.css) |
 | Conferir o visual no computador e no celular | [Capturas locais](servidor/teste/referencias.cjs) | [Padrão e instruções](../../docs/PADRAO-RUPTERYA.md#comparacao), [testes da interface](test-entrada.cjs) |
+| Pets: tabela, item, companheiro na tela, janela, efeitos | [pets.json](pets.json), [pets-itens.js](pets-itens.js), [pets.js](pets.js); servidor em [servidor/pets.sql](servidor/pets.sql) | [arte/pets](arte/pets) → `exporta.py` gera [sprites-pets.js](sprites-pets.js); aliados pela party em [ao-vivo.js](ao-vivo.js) (aviso `b`) |
 | Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [efeitos.js](efeitos.js), [class-fx.js](class-fx.js) |
 | Música, ataque, passos ou asas | [audio.js](audio.js) → `tracks`, `scene`, `cues`, `catalog` | [Ordem das amostras](audio-order.json) |
 | Login, multiplayer, grupo | [world-online.js](world-online.js) → `signIn`, `join`, `rpc`, `partyRequest` | [world-profile.js](world-profile.js) → `rpAccount` |
@@ -336,6 +337,13 @@ A Casa de Caça mostra a faixa indicada pelo mapa e os multiplicadores finais do
 | Azul | 2% | ×2,2 | ×1,45 | ×1,9 | ×2 | 3 | 16% |
 | Vermelho | 0,8% | ×3,4 | ×1,85 | ×2,7 | ×3 | 6 | 20% |
 | Premier (aura dourada; era o RGB) | 0,2% | ×5,5 | ×2,6 | ×4 | ×5 | 12 | 24% |
+
+### Pets (24/12/2026)
+- **Tabela:** `pets.json` (22 pets: nome, raridade, efeitos `ef`, onde caem e 1 em quantos). O jogo e o servidor (`cat_config` 'pets') usam a mesma; mudou, rode `npm run catalogo` e aplique o catálogo.
+- **Item:** `pets-itens.js` cria `pet-<id>` no livro de itens, com os textos. Cai na mochila, vai para a coleção em Adotar, volta para a mochila para vender no Mercado. A venda de espólio não leva pet.
+- **Servidor:** `servidor/pets.sql` (volta: `desfazer-pets.sql`, teste: `servidor/teste/pets.cjs`). Sorteia a queda (hunt, sala de chefe, Eco e Baú do Premier; Elite multiplica), guarda `c.pets = {tem, ativo}` e conta ouro, XP, drop, dano, crítico, mana e dano verdadeiro.
+- **No jogo:** `pets.js` cuida do companheiro na tela, da janela (`#rp-pets`) e dos efeitos de vida e movimento: cura, escudo, esquiva, redução, latido e ressuscitar. Só contra monstros. Nível 20.
+- **Arte:** `arte/pets/` (README no topo de `exporta.py`): `python3 -I arte/pets/exporta.py` gera `sprites-pets.js`. Todos de perfil, com um olho só; só a gosma tem dois (pedido do dono).
 
 ### Casa e moradores
 
