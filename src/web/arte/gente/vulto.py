@@ -42,11 +42,35 @@ def olhos(T,x,y,P,iris,claro,pele,sobr='B',branco='W'):
     if P.pisca:
         for i in (0,1,4): T.p(x+i,y,pele); T.p(x+i,y+1,sobr)
     else: T.p(x,y,'l'); T.p(x,y+1,branco); T.p(x+1,y,iris); T.p(x+1,y+1,claro); T.p(x+4,y,iris); T.p(x+4,y+1,claro)
-def verga(P): return [0,0,0,1,1,1,1,1,1,0,0,0][P.i%12] if P.modo!='anda' else 1
+def verga(P): return 0 if P.modo!='anda' else 1      # parado o corpo não entorta; andando, 1 px à frente o tempo todo
 def nuca(T,x,y,r,n=3,larg=5):
     """pescoço: `n` linhas a partir de y, sombra embaixo do queixo"""
     for j in range(n):
         for i in range(larg): T.p(round(x)+i,round(y)+j,r[0] if j==0 or i==0 else r[1] if i<larg-1 else r[2])
+import json
+MOLDES=json.load(open(os.path.join(AQUI,'moldes.json')))
+def molde(T,P,nome,calca,bota,longe=None,cano=None,tanga=None,x=0,passada=1,sobe=0):
+    """As pernas do herói `nome` andando, pixel a pixel, na cor do morador. calca, bota, longe (bota de trás) e cano: quatro tons, do escuro ao claro; tanga: três.
+    passada < 1 junta os pés (só para quem tem saia ou casaco comprido, que cobre a calça). sobe: corta as linhas de cima."""
+    q=MOLDES[nome]['q'][P.k]; longe=longe or bota; cano=cano or bota; tanga=tanga or calca[:3]; C={}
+    for i in range(4): C['abcd'[i]]=calca[i]; C['efgh'[i]]=bota[i]; C['EFGH'[i]]=longe[i]; C['ijkl'[i]]=cano[i]
+    for i in range(3): C['mno'[i]]=tanga[i]
+    C['K']='k'
+    for bl in ('EFGH','efgh'):
+        xs=[c for l in q for c,v in enumerate(l) if v in bl]; m=sum(xs)/max(1,len(xs))-14; d=round(m*(passada-1))
+        for r,l in enumerate(q):
+            for c,v in enumerate(l):
+                if v in bl and r>=sobe: T.p(22+x+c+d,40+r,C[v])
+    for r,l in enumerate(q):
+        for c,v in enumerate(l):
+            if v!='.' and v not in 'EFGHefgh' and r>=sobe and (passada==1 or v not in 'abcdK'): T.p(22+x+c,40+r,C[v])
+def solto(T,m,x,y,P,forca=2.4,atraso=.55,voltas=1):
+    """pano comprido preso em cima: cada linha chega depois da de cima, como a capa do Cavaleiro; quanto mais baixa, mais longe vai. A linha anda inteira, nada ferve."""
+    n=len(m)
+    for j,l in enumerate(m):
+        f=j/max(1,n-1); d=round(-forca*f**1.3*(.5+.5*math.sin(2*math.pi*(P.onda*voltas-f*atraso)))-(.6*f if P.modo=='anda' else 0))
+        for i,c in enumerate(l):
+            if c not in ' .': T.p(round(x)+i+d,round(y)+j,c)
 def assenta(T,y,fica='kWYQ'):
     """do queixo para baixo, ponto solto (sem vizinho da mesma cor) vira a cor mais comum em volta: menos ruído, como nos heróis. Duas passadas."""
     for _ in range(2):

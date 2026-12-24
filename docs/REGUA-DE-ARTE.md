@@ -52,6 +52,8 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] `tranco` até 3,1: nenhum quadro salta (piscada é a exceção).
 - [ ] `mexe` de 12% a 66% da peça por quadro; `parados` 0 ou 1; `pe` no lugar.
 - [ ] Cenário inteiro: perto de 9% da tela mudando por quadro (`ferramentas/movimento.py`).
+- [ ] Personagem ou morador em movimento: `ferramentas/ritmo.py` sem `FORA`, e o filme dentro do jogo (`ferramentas/filme-cidade.cjs`) visto quadro a quadro ao lado de um herói. Folha parada não vale como prova de movimento.
+- [ ] Casa, porta e janela: `ferramentas/encaixe.py` sem `FORA`, e cada fachada vista dentro do jogo em 1x e em 4x.
 
 ### Morador e personagem: parecido com o que está no ar (24/12/2026)
 `python3 -I ferramentas/parecido.py gente <pasta>` e `parecido.py mapa <pasta>` comparam a peça com 22 personagens e 44 trechos de mapa medidos pixel por pixel; os números ficam em [regua-parecido.json](regua-parecido.json) e a faixa vai do 5º ao 95º percentil, com 10% de folga.
