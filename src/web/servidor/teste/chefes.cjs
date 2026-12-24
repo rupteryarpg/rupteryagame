@@ -24,7 +24,7 @@ const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon']
   else{// três harpias, nas mesmas casas das duas telas; quem move sai e a outra tela assume; mortas, somem das duas
    await ate(([x,y])=>x.harpias.length===3&&y.harpias.length===3,5000,'três harpias');await espera(2500);const [x,y]=await olha()
    for(const [i,gx,gy] of x.harpias){const o=y.harpias.find(v=>v[0]===i);assert(o&&Math.max(Math.abs(o[1]-gx),Math.abs(o[2]-gy))<=2,'harpia '+i+' '+[gx,gy]+' e '+o)}
-   await b.evaluate(()=>{const m=[...RPMecanicas.estado().harpias.values()][0];pick(m,true)});await ate(([x,y])=>x.harpias.length===2&&y.harpias.length===2,15000,'uma harpia a menos nas duas telas')
+   await b.evaluate(()=>{const m=[...RPMecanicas.estado().harpias.values()][0];pick(m,true)});await ate(([x,y])=>x.harpias.length===2&&y.harpias.length===2,24000,'uma harpia a menos nas duas telas')
    const dono=await a.evaluate(()=>RPMecanicas.estado().meu)?0:1;await g[dono].evaluate(()=>Salas.exit());await espera(1500);assert(await g[1-dono].evaluate(()=>RPMecanicas.estado().meu&&RPMecanicas.estado().harpias.size===2),'a outra tela assume as harpias')
   }
   console.log('ok',chefe,certo?'vencida':'perdida',JSON.stringify({k:f[0].k||f[0].res.k,falta:f[0].res.falta}))

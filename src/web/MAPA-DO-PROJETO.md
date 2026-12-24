@@ -277,9 +277,9 @@ Pedido do dono (24/12/2026): "eu quero que cada boss seja unico a sua maneira, c
 - **Mecânica** · uma por chefe, só na sala (os Ecos não têm). O servidor decide a hora, sorteia as peças, guarda a vida delas e dá o resultado: `mec_*` em [servidor/chefes-mecanicas.sql](servidor/chefes-mecanicas.sql) (roda depois de `encantos.sql`; volta em `desfazer-chefes-mecanicas.sql`, que roda antes de `desfazer-encantos.sql`), estado em `boss_rooms.mec`. Os números estão em [chefes.json](chefes.json) (no servidor, `cat_config` chave `chefes`): a primeira em 14 s, depois a cada 30 s (22 s na fúria). Acertou: chefe tonto por 5 s, com +30% de dano. `ligado: false` desliga tudo sem publicar.
   - Grifo `ovos`: 3 ovos por 15 s, com a vida somada pela força de quem está na sala; ovo inteiro vira harpia (até 6), movida por quem move o chefe.
   - Cavaleiro `almas`: jogadores + 2 almas andam até ele; encostar solta, chegar cura 3% e fere 6%.
-  - Minotauro `touro`: 3 investidas num jogador; coluna no caminho segura (e quebra) e deixa o chefe tonto.
+  - Minotauro `touro`: uma investida por jogador, até 3, cada uma mirando um herói; coluna no caminho segura (e quebra) e deixa o chefe tonto.
   - Medusa `gorgona`: 1 espelho a cada 3 jogadores; todos ocupados devolvem o olhar. Sem espelho, virar de costas evita a pedra.
-  - Dragão `meteoro`: 50% da vida dividida entre quem está no círculo, com piso de 12%; quem fica fora leva cheio.
+  - Dragão `meteoro`: a força (12% da vida por jogador na sala) se divide entre quem está no círculo, até 50%; quem fica fora leva 50%.
   - Senhor do Abismo `pilares`: 1 pilar por jogador, 3 s parados ao mesmo tempo; faltou alguém, fere 50% e cura 4%.
 - **Na tela** · [chefes-mecanicas.js](chefes-mecanicas.js) (`RPMecanicas`, incluído em [arts.js](arts.js)): faixa `#rp-mec` com a ordem e o tempo, peças no chão, seta para o que está fora da tela. A arte das peças sai das próprias salas: `python3 arte/chefes-pecas.py` gera [chefes-arte.js](chefes-arte.js).
 - **Testes** · `node servidor/teste/mecanicas.cjs` (regras no banco, de 1 a 5 jogadores, saída no meio, bônus do encantamento), `node servidor/teste/chefes.cjs` (duas telas de verdade), `node servidor/teste/aliado.cjs` (todos os golpes na tela do aliado) e `node ferramentas/luta-chefes.cjs` (luta com 1 a 5 telas e fotos). Folha de um golpe: `node ferramentas/prova-golpes.cjs`.
