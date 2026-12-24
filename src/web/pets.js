@@ -192,7 +192,7 @@ const RPPets=window.RPPets=(()=>{
   if(id)b.append(retrato(id,36));b.append(Object.assign(document.createElement('span'),{textContent:id?LISTA[id].nome:'Pets'}));b.onclick=abre;return b}
  // Com #pets no endereço da prévia, a janela abre já na tela de entrada, sem entrar na conta.
  if(location.hash==='#pets')setTimeout(()=>{if(p&&livre())abre()},2500);
- return {LISTA,desenha,pintaPenas,abateu,protege,recebe,salva,aplicar,avisoDeAliado,botao,icone,abre,escolhe,adota,tem,colecao,estado:()=>({meu,outros,penas,pronto})}
+ return {LISTA,desenha,pintaPenas,abateu,protege,recebe,salva,aplicar,avisoDeAliado,botao,icone,abre,escolhe,adota,retrato,tem,colecao,estado:()=>({meu,outros,penas,pronto})}
 })();
 // Abate confirmado pelo servidor (rpClaim) ou, fora do online, contado aqui.
 {const pago=rpClaim;rpClaim=function(m,r){pago(m,r);RPPets.abateu(m)};

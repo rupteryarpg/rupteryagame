@@ -28,18 +28,35 @@ html body #rp-quests .qs-sub{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px
 html body #rp-quests .qs-sub span+span{color:var(--of-nevoa)}
 html body #rp-quests .qs-texto{margin:11px 0 12px;font:400 20px/1.22 var(--of-tipo);color:var(--of-papel)}
 html body #rp-quests .qs-passos{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-html body #rp-quests .qs-passos li,html body #rp-quests .qs-premio{display:flex;align-items:center;gap:9px;min-height:38px;box-sizing:border-box;margin:0;padding:2px 10px 3px;font:400 19px/1.05 var(--of-tipo);color:var(--of-nevoa);background:#181724;border-left:3px solid #2c2a3a}
+html body #rp-quests .qs-passos li,html body #rp-quests .qs-premio>p:first-child{display:flex;align-items:center;gap:9px;min-height:38px;box-sizing:border-box;margin:0;padding:2px 10px 3px;font:400 19px/1.05 var(--of-tipo);color:var(--of-nevoa);background:#181724;border-left:3px solid #2c2a3a}
 html body #rp-quests .qs-passos li b,html body #rp-quests .qs-premio b{font-weight:400;color:var(--of-papel);min-width:0}
 html body #rp-quests .qs-passos li b small{display:block;margin-top:2px;font:400 16px/1 var(--of-tipo);color:var(--of-nevoa)}
 html body #rp-quests .qs-passos li em{margin-left:auto;font-style:normal;color:var(--of-ouro);white-space:nowrap}
 html body #rp-quests .qs-passos li.agora{border-color:var(--of-ouro);background:#221e2a}
 html body #rp-quests .qs-passos li.feito{border-color:#4e8a5c}html body #rp-quests .qs-passos li.feito :is(b,em){color:var(--of-menta)}
-html body #rp-quests .qs-premio{margin-top:10px;border-color:#6d4a2a}
+html body #rp-quests .qs-premio{margin-top:10px}html body #rp-quests .qs-premio>p:first-child{border-color:#6d4a2a}
 html body #rp-quests .qs-ficha footer{position:relative;flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;padding:8px 14px 10px;border-top:2px solid #090b14}
 html body #rp-quests .qs-rola[data-mais]+footer::before{content:'';position:absolute;left:0;right:0;bottom:100%;height:18px;pointer-events:none;--s:#efb85d;
  background:linear-gradient(var(--s),var(--s)) 50% 6px/14px 2px,linear-gradient(var(--s),var(--s)) 50% 8px/10px 2px,linear-gradient(var(--s),var(--s)) 50% 10px/6px 2px,linear-gradient(var(--s),var(--s)) 50% 12px/2px 2px,linear-gradient(#100f1b00,#100f1b 45%);background-repeat:no-repeat}
 html body #rp-quests .qs-ficha footer button{min-height:40px;padding:4px 16px 8px;font:400 20px/1 var(--of-tipo)}
 html body #rp-quests .qs-ficha footer p{margin:0;font:400 19px/1.15 var(--of-tipo);color:var(--of-nevoa)}
+/* Prêmio: na ficha da quest e na janela de quando ele chega */
+html body :is(#rp-quests,#rp-premio) .qs-pecas{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:6px;margin-top:6px}
+html body :is(#rp-quests,#rp-premio) .qs-peca{--moldura:none;position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:50px;padding:2px 8px 4px 3px;text-align:left;border:0;background:#181724;box-shadow:inset 3px 0 var(--rc);color:var(--rc);font:400 18px/1.05 var(--of-tipo);text-shadow:0 2px #07060a}
+html body :is(#rp-quests,#rp-premio) .qs-peca .kt-icon{flex:none;margin:6px}
+html body :is(#rp-quests,#rp-premio) .qs-peca em{font-style:normal;color:var(--of-ouro)}
+html body :is(#rp-quests,#rp-premio) :is(.qs-pet,.qs-aviso){margin:8px 0 0;font:400 18px/1.15 var(--of-tipo);color:var(--of-menta)}
+html body #rp-premio{width:min(520px,96vw)}
+html body #rp-premio .gd-corpo{padding:10px 14px 4px}
+html body #rp-premio h3{margin:0 0 4px;font:400 26px/1 var(--of-tipo)}
+html body #rp-premio h4{margin:14px 0 6px;font:400 22px/1 var(--of-tipo);color:var(--of-ouro)}
+html body #rp-premio .qs-meupet{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:8px 10px;background:#181724}
+html body #rp-premio .qs-meupet>div{display:grid;gap:3px}
+html body #rp-premio .qs-meupet b{font:400 22px/1 var(--of-tipo);color:var(--of-papel)}
+html body #rp-premio .qs-meupet small{font:400 18px/1.1 var(--of-tipo);color:var(--of-nevoa)}
+html body #rp-premio .qs-meupet strong{font-weight:400;color:var(--of-menta)}
+html body #rp-premio .gd-corpo ul{display:grid;gap:5px;margin:10px 0 0;padding:0 0 0 18px;font:400 18px/1.15 var(--of-tipo);color:var(--of-papel)}
+html body #rp-premio footer{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:12px 14px}
 /* Conversa */
 #rp-fala{position:fixed;z-index:60;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);box-sizing:border-box;width:min(680px,calc(100vw - 20px));min-height:118px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;padding:8px 10px;cursor:pointer;
  background:var(--of-chapa,#1c1822);border:12px solid transparent;border-image:var(--of-rim) 22/44px round;background-clip:padding-box;box-shadow:0 10px 0 -4px #0007}

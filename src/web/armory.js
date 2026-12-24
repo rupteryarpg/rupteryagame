@@ -1164,7 +1164,8 @@ function drawList(reset=false){
    if(why&&view!=='worn'&&i.slot)copy.append(el('small','kt-why',why));
    if(stars.passive(i))copy.append(el('small','kt-can',stars.info(i)));
    if(RPJoias.tem(i))copy.append(el('small','kt-can','Jóias: '+RPJoias.texto(i)));
-   if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(i.echo?' · Venda '+fmt(i.sellGold)+' ouro':'')+(i.echo?i.slot?(stars.awake(i)?' · 100% do poder':' · 25% do poder'):'':' · Sala de chefe')));
+   if(i.source==='quest')copy.append(el('small','kt-can','Prêmio de quest'));
+   else if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(i.echo?' · Venda '+fmt(i.sellGold)+' ouro':'')+(i.echo?i.slot?(stars.awake(i)?' · 100% do poder':' · 25% do poder'):'':' · Sala de chefe')));
    if(i.id==='ferro-ritual')copy.append(el('small','kt-can','Material da forja · 1 a cada 5 abates'));
    else if(i.descricao)copy.append(el('small','kt-can',i.descricao));
    
