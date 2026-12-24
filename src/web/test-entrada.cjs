@@ -94,12 +94,13 @@ const server=http.createServer((q,r)=>{
    const fontes=await Promise.all(imagens.map(async css=>{
     const img=new Image();img.src=css.slice(5,-2);await img.decode();return img.src
    }))
-   const area=card.getBoundingClientRect(),logo=title.getBoundingClientRect()
+   const area=card.getBoundingClientRect(),logo=title.getBoundingClientRect(),linguas=dialog.querySelector('.rp-linguas').getBoundingClientRect(),longe=(a,b)=>Math.abs((a+b)/2-innerHeight/2)
    const centrado=r=>Math.abs(r.left+r.width/2-innerWidth/2)<1
    return {
     bg:fontes[0],centro:centrado(logo)&&centrado(area),
-    altura:Math.abs(area.top+area.height/2-innerHeight/2),
-    fits:dialog.scrollWidth===dialog.clientWidth&&logo.top>=0&&area.top>=logo.bottom&&area.bottom<=innerHeight
+    // No meio fica o painel ou, com as bandeiras embaixo, o conjunto dos dois.
+    altura:Math.min(longe(area.top,area.bottom),longe(area.top,linguas.bottom)),
+    fits:dialog.scrollWidth===dialog.clientWidth&&logo.top>=0&&area.top>=logo.bottom&&linguas.top>=area.bottom&&linguas.bottom<=innerHeight
    }
   })
   assert(scene.fits,'Janela de login fora da tela em '+width+' × '+height)

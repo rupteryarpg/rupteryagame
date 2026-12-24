@@ -133,8 +133,8 @@ caso('loja: compra poção, vende e forja pela interface',async()=>{
  assert.match(await p.evaluate(()=>rupteryaRPG.change('buy','pocao-de-mana')),/na mochila/);await igual()
  // Espaço 2 (tecla 2): poção de mana. O servidor tira uma Poção de Mana da mochila e a mana sobe.
  const manas=async()=>(await tela()).bag.filter(i=>i==='pocao-de-mana').length,antes=await manas()
- await p.evaluate(()=>{p.mp=5;updateUI()});await p.keyboard.press('2')
- for(let k=0;k<20&&(await manas()!==antes-1||!await p.evaluate(()=>p.mp>=50));k++)await p.waitForTimeout(400) // com a máquina ocupada o servidor demora
+ // Uma resposta do servidor pode encher a mana entre o ajuste e a tecla (aí o jogo recusa a poção, com razão): aperta de novo.
+ for(let v=0;v<3&&await manas()===antes;v++){await p.evaluate(()=>{p.mp=5;updateUI()});await p.keyboard.press('2');for(let k=0;k<10&&(await manas()!==antes-1||!await p.evaluate(()=>p.mp>=50));k++)await p.waitForTimeout(400)}
  assert.equal(await manas(),antes-1);assert(await p.evaluate(()=>p.mp>=50))
 })
 caso('caça: abate, XP, ouro e nível vindos do servidor',async()=>{

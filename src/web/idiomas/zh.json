@@ -3276,5 +3276,11 @@
 "# com imbuimento.":"#件带灌注。",
 "{0} jóias viraram {1} × {2}.":"{0}个宝石合成为{1} × {2}。",
 "{0} jóias viraram {1} × {2}":"{0}个宝石合成为{1} × {2}",
-"Fundir {0}":"合成{0}个"
+"Fundir {0}":"合成{0}个",
+"{0} encaixes livres":"{0}个空镶孔",
+"{0} encaixe livre":"{0}个空镶孔",
+"Pequena {0}":"小型{0}",
+"Média {0}":"中型{0}",
+"Grande {0}":"大型{0}",
+"Perfeita {0}":"完美{0}"
 }

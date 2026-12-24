@@ -3276,5 +3276,11 @@
 "# com imbuimento.":"# with an imbuement.",
 "{0} jóias viraram {1} × {2}.":"{0} gems became {1} × {2}.",
 "{0} jóias viraram {1} × {2}":"{0} gems became {1} × {2}",
-"Fundir {0}":"Fuse {0}"
+"Fundir {0}":"Fuse {0}",
+"{0} encaixes livres":"{0} free sockets",
+"{0} encaixe livre":"{0} free socket",
+"Pequena {0}":"Small {0}",
+"Média {0}":"Medium {0}",
+"Grande {0}":"Large {0}",
+"Perfeita {0}":"Perfect {0}"
 }

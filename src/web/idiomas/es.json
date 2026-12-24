@@ -3276,5 +3276,11 @@
 "# com imbuimento.":"# con imbuición.",
 "{0} jóias viraram {1} × {2}.":"{0} gemas se convirtieron en {1} × {2}.",
 "{0} jóias viraram {1} × {2}":"{0} gemas se convirtieron en {1} × {2}",
-"Fundir {0}":0
+"Fundir {0}":0,
+"{0} encaixes livres":"{0} engarces libres",
+"{0} encaixe livre":"{0} engarce libre",
+"Pequena {0}":"Pequeña {0}",
+"Média {0}":"Mediana {0}",
+"Grande {0}":0,
+"Perfeita {0}":"Perfecta {0}"
 }
