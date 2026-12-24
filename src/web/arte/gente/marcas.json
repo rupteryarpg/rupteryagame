@@ -7,9 +7,9 @@
 "rosto": 13
 },
 "aprendiz": {
-"topo": 3,
-"queixo": 14,
-"rosto": 11
+"topo": 1,
+"queixo": 13,
+"rosto": 12
 },
 "bardo": {
 "topo": 7,
@@ -18,7 +18,7 @@
 },
 "cartografa": {
 "topo": 5,
-"queixo": 15,
+"queixo": 17,
 "rosto": 11
 },
 "crianca": {

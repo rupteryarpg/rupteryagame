@@ -2,7 +2,7 @@
 """Régua do que o jogo tem hoje: mede cada pixel da arte que está no ar e compara a peça nova com ela.
   python3 -I ferramentas/parecido.py mapa  <pasta com cena-0.png ...> [saida.json]      mede a peça nova contra docs/regua-parecido.json
   python3 -I ferramentas/parecido.py gente <pasta com nome.png ...> [saida.json]        idem; marcas da cabeça em arte/gente/marcas.json
-  python3 -I ferramentas/parecido.py tiras <pasta com nome-modo.png de 78 px por quadro>  procura pedaço solto que aparece no meio do laço e pé que some parado
+  python3 -I ferramentas/parecido.py tiras <pasta com nome-modo.png de 78 px por quadro>  procura pedaço solto que aparece no meio do laço, pé que some parado e enfeite que pisca
   python3 -I ferramentas/parecido.py refaz mapa <pasta com as telas do que está no ar>  refaz a faixa dos mapas quando o jogo muda
   python3 -I ferramentas/parecido.py prova                                              confere a própria régua: os exemplos recusados pelo dono têm de reprovar
 Mapa: desenhado no pixel da arte (516 x 290, horizonte na linha 116). `fundo` é acima do horizonte e `chao` abaixo.
@@ -81,8 +81,26 @@ def gente(quadro,escala,marcas=None):
     if marcas and 'queixo' in marcas:r['cabeca']=round(100*(marcas['queixo']-marcas.get('topo',y0)+1)/alt)
     if marcas and 'rosto' in marcas:r['cabeca_larga']=round(100*marcas['rosto']/alt)
     return {k:(v if isinstance(v,(int,float)) else float(v)) for k,v in r.items()}
+def familia(q):
+    """família da cor de cada pixel: 0 laranja e amarelo vivos, 1 vermelho vivo, 2 azul vivo, 3 claro; -1 o resto. É o que o olho segue num enfeite."""
+    h,s,v=hsv(q[...,:3]);f=np.full(h.shape,-1);viva=(s>.75)&(v>.75);f[viva&(h>=15)&(h<55)]=0;f[viva&((h<15)|(h>=340))]=1;f[(s>.6)&(v>.6)&(h>=170)&(h<250)]=2;f[(s<.35)&(v>.6)]=3
+    return np.where(q[...,3]>127,f,-1)
+PISCA=4     # o pior do que está no jogo (o robô parado) tem 4 por laço
+def pisca(Q):
+    """manchas de cor viva (4 px ou mais) que somem ou aparecem inteiras de um quadro para o outro"""
+    from scipy import ndimage as nd
+    F=[familia(q) for q in Q];ev=[]
+    for i in range(len(F)):
+        j=(i+1)%len(F)
+        for A,B in((F[i],F[j]),(F[j],F[i])):
+            for c in range(4):
+                R,k=nd.label(A==c,np.ones((3,3)))
+                for z in range(1,k+1):
+                    m=R==z
+                    if m.sum()>=4 and not((B==c)&nd.binary_dilation(m,np.ones((3,3)),iterations=3)).any():ys,xs=np.where(m);ev.append((i,'laranja vermelho azul claro'.split()[c],int(xs.mean()),int(ys.mean())))
+    return ev
 def tiras(d,L=78):
-    """defeito de laço que a média esconde: peça solta que só existe em alguns quadros, e cor do pé que some quando o corpo baixa"""
+    """defeito de laço que a média esconde: peça solta que só existe em alguns quadros, cor do pé que some quando o corpo baixa e enfeite que pisca"""
     from scipy import ndimage as nd
     ruim=0
     for f in sorted(glob.glob(d+'/*-*.png')):
@@ -96,6 +114,8 @@ def tiras(d,L=78):
             for c in {c for q in C for c in q}:
                 v=[q.get(c,0) for q in C]
                 if max(v)>=8 and min(v)==0:av.append('cor #%06x do pé some: %s'%(c,v))
+        ev=pisca(Q)
+        if len(ev)>PISCA:av.append('enfeite pisca %d vezes por laço (até %d): %s'%(len(ev),PISCA,', '.join('%s no quadro %d em %d,%d'%(c,i,x,y) for i,c,x,y in ev[:4])))
         if av:ruim+=1;print(os.path.basename(f),'·',' | '.join(av))
     print('tiras com defeito:',ruim);return ruim
 def tabela(ref,novo):

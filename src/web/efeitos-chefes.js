@@ -91,13 +91,13 @@ const CHEFES={
  // [selo chefe-olho]
  q_olho:{usa:['ol-raio','ca-gelo','ol-cristal','ol-mundo','ol-onda','ol-racha','po'],
   // Fecha a pálpebra, junta luz e abre: um raio por linha, todos saindo da íris.
-  encarar:{aviso({m,s,h,se,e}){const [x,y]=fera(m).olho;for(const d of [1.25,.8,.42])e('ca-gelo',s*x,-y+20,{follow:m,flip:s<0,delay:Math.max(0,h.fases[0].t-d),se})},
+  encarar:{aviso({m,s,h,se,e}){const [x,y]=fera(m).olho;for(const d of [1.25,.8,.42])e('ca-gelo',s*x,-y,{follow:m,flip:s<0,delay:Math.max(0,h.fases[0].t-d),se})},
    golpe({m,s,casas,e}){const [ox,oy]=fera(m).olho,ini=worldTime;for(const [k,l] of linhasDe(casas).entries()){const q=s>0?l[l.length-1]:l[0];
      emit('ol-raio',m.x,m.y,{life:.5,desenha(c,ev,now){raioDe('ol-raio',c,now,ini,{x:m.x+s*ox,y:m.y-oy},{x:q.x,y:q.y-10})}});if(k%2===0)e('ol-racha',q.x-s*26,q.y+6,{delay:.06,flip:s<0,piso:fundo(q,m)})}e('ol-onda',m.x+s*40,m.y+4)}},
-  // O ponteiro: cristais sobem no setor da vez, da casca para fora, e um pedaço de mundo cai na ponta.
-  ponteiro:{golpe({o,f,casas,i,e}){const a=f.setor*Math.PI/4;[...casas].sort((p,q)=>Math.hypot(p.x-o.x,p.y-o.y)-Math.hypot(q.x-o.x,q.y-o.y)).filter((c,k)=>k%2===0).forEach((c,k)=>e('ol-cristal',c.x,c.y+8,{bate:.03+k*.02,flip:c.x<o.x,piso:fundo(c,o)}));
-   if(i%2===0)e('ol-mundo',o.x+Math.cos(a)*132,o.y+Math.sin(a)*70+6,{bate:.05,flip:i%4>1,piso:Math.sin(a)<0})}},
-  placas:{golpe({o,casas,i,e}){xadrez(casas,i).filter(c=>c.gx%2===0).forEach((c,k)=>e('ol-cristal',c.x+16,c.y+10,{bate:.03+.008*k,flip:c.x<o.x,piso:fundo(c,o)}));for(const k of lados)e('ol-racha',o.x+k*(i?120:64),o.y+(k<0?-20:26),{flip:k<0,piso:true});if(!i)e('ol-onda',o.x,o.y+4)}}}
+  // O ponteiro: cristais sobem no setor da vez, da casca para fora, e um pedaço de mundo cai na casa mais longe dele, sempre em cima do chão que bateu.
+  ponteiro:{golpe({o,casas,i,e}){const l=[...casas].sort((p,q)=>Math.hypot(p.x-o.x,p.y-o.y)-Math.hypot(q.x-o.x,q.y-o.y)),q=l[l.length-1];l.filter((c,k)=>k%2===0).forEach((c,k)=>e('ol-cristal',c.x,c.y+8,{bate:.03+k*.02,flip:c.x<o.x,piso:fundo(c,o)}));
+   if(q&&i%3===0)e('ol-mundo',q.x,q.y+8,{bate:.05,flip:i%2>0,piso:fundo(q,o)})}},
+  placas:{golpe({o,casas,i,e}){xadrez(casas,i).filter(c=>c.gx%2===0).forEach((c,k)=>e('ol-cristal',c.x+16,c.y+10,{bate:.03+.008*k,flip:c.x<o.x,piso:fundo(c,o)}));for(const k of lados){const x=o.x+k*(i?120:64),y=o.y+(k<0?-20:26),q=[...casas].sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(q)e('ol-racha',q.x,q.y+8,{flip:k<0,piso:true})}if(!i)e('ol-onda',o.x,o.y+4)}}}
  // [/selo chefe-olho]
 };
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];

@@ -34,6 +34,11 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] `chapado` até 18 e `detalhe` de 12 a 32: nem papel, nem ruído.
 - [ ] Céu, longe, meio, chão e primeiro plano separados pela cor; moldura escura nas laterais.
 - [ ] Chão encontra o fundo com capim, pedra e sombra, sem linha.
+- [ ] Nada em pé acaba em linha reta: pedra, terra, neve ou capim cobre o pé de coluna, cristal, árvore, estátua e nave (`cristal_grande(pe=)`, `bloco`, `mato_no_pe`).
+- [ ] Montanha, torre e cidade ao longe têm três tons ou mais, com lado claro e lado escuro, e chegam até o chão. Triângulo de uma cor só parece papel.
+- [ ] Cada trecho tem marcos só dele: nenhum volta no trecho seguinte. No máximo quatro tufos de cristal por tela, e de formas diferentes.
+- [ ] O gerador dá o mesmo arquivo toda vez que roda (nada de percorrer `set`): senão o selo cai sem mudança de verdade.
+- [ ] Na folha às cegas, os mesmos bonecos de medida em todas as telas.
 - [ ] `leitura` de cada monstro do mapa sobre o chão onde ele nasce (`ferramentas/leitura.py` mede o mapa inteiro de uma vez): `corpo` 15 ou mais e `silhueta` 67 ou mais; `claro` abaixo de 12,4 só passa quando a cor separa (`corpo` 27 ou mais). Se não passar, muda o chão ou a cor do monstro ([variantes-cor.js](../src/web/variantes-cor.js)).
 
 ### Item e ícone
@@ -58,11 +63,21 @@ Referência nova que o dono mandar: `regua.py guarda <tipo> "<nome>" <imagens>`.
 - [ ] `parecido.py prova` reprova os dois exemplos de `referencias/reprovados/`. Se não reprovar, a régua quebrou.
 - [ ] Cabeça até 39% da altura e até 36% de largura; pés afastados; tronco virado; olho de herói, nunca dois pontinhos.
 - [ ] Corpo novo sai das peças de `arte/gente/vulto.py` (perna, braço, mão, olho, nuca) e entra em `arte/gente/povo.py`; as marcas da cabeça vão em `arte/gente/marcas.json`.
-- [ ] `parecido.py tiras <pasta>` dá zero: nenhuma peça solta no meio do laço e nenhum pé que some.
+- [ ] `parecido.py tiras <pasta>` dá zero: nenhuma peça solta no meio do laço, nenhum pé que some e nenhum enfeite de cor viva que pisca (o pior do que está no ar tem 4 por laço).
+- [ ] O que ele leva na mão e nas costas se reconhece no tamanho do jogo e também pintado de preto. Rolo de papel tem lado reto e topo chato, 1 px escuro entre ele e a mão, e nunca a cor da pele ou da manga: senão vira braço, dedo ou pata (foi o erro da Cartógrafa e do Aprendiz em 24/12/2026).
+- [ ] Vidro, joia e lente não têm a cor da íris perto do rosto: o personagem fica com quatro olhos.
+- [ ] Não lembra personagem famoso de outra obra. Cabelo, faixa, olho e roupa se olham juntos.
 - [ ] O agente [revisor-do-padrao](../.claude/agents/revisor-do-padrao.md) olhou e respondeu `parecido`. Número dentro da faixa não basta.
 
 ### O que já foi aprovado (24/12/2026)
 `python3 ferramentas/aprovado.py` mede a peça contra o que está no ar: chefe, monstro, laço, janela, texto, luta e cenário. Os números ficam em [regua-aprovado.json](regua-aprovado.json) e só mudam (`mede`) depois que o dono aprova e a peça vai ao ar. Gente e mapa passam também pela `parecido.py`, acima.
+- [ ] Peça que boia em volta do bicho volta ao mesmo lugar no fim do laço: a `emenda` não vê uma ilha que pula 70 px. Um contorno só, de 1 px, também nela.
+- [ ] A área do golpe acende 0,9 s ou mais antes de ferir, e o sentido de um giro se vê antes do primeiro golpe. O auge da pose cai no quadro do dano.
+- [ ] O golpe mirado em quem está na mesma coluna do chefe sai igual em todas as telas: o lado vem da vez (`par`), nunca de para onde ele olha em cada tela.
+- [ ] Nada cobre a barra nem a frase do chefe, em nenhuma das três telas.
+- [ ] O estouro cai em cima de uma casa que bateu, nunca no céu nem fora do chão.
+- [ ] Num chefe que é um olho, só a pálpebra se mexe (fecha, abre e pode abrir mais no golpe). A íris e a pupila têm sempre o mesmo tamanho.
+- [ ] Prova do "justo": todas as classes vencem sozinhas no nível da quest, com peça comum e a quantidade de poções que a fala de entrada manda levar (`ferramentas/luta-quest.cjs`).
 - [ ] Chefe em planos limpos de cor: `mancha` de 4 a 8,1 e sem pontilhado no corpo. Lado a lado com o Minotauro e o Grifo em 4x.
 - [ ] Bicho com cor trocada (variante) continua deixando ver olho, boca e pata, e aparece no chão onde nasce (`regua.py leitura`).
 - [ ] Cenário: a beira do horizonte tem pedra ou capim de ponta a ponta, também nos dois fins do trecho.

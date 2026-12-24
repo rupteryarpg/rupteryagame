@@ -16,3 +16,8 @@ Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
 - A palavra "emenda": o lugar onde dois mundos foram juntados. Onde ela cede, abre um rasgo.
 - Nas rupturas aparecem, lado a lado, pedaços de mundos diferentes, com a emenda acesa entre eles.
 - O nome, o resumo, o mundo, o resgatado e o chefe de cada uma das 26 quests.
+- Toda ruptura tem quem a guarde, e a Cartógrafa segura a passagem aberta enquanto o herói está do outro lado.
+- Ruptura de Morvane, os quatro trechos (o nome aparece no alto da tela): A passagem, O rasgo, A gaiola e O olho.
+- O que se vê lá dentro: a cripta, a cidade branca, a cidade de outro planeta, o vulcão, as montanhas de gelo, a ossada de dinossauro, a nave que caiu, a cabeça de pedra e o guarda sem cabeça. Cada um é um pedaço de mundo.
+- Bichos: Ratazana da Ruptura e Vigia da Ruptura.
+- Os três golpes do Olho da Ruptura: Encarar, Volta dos mundos e Chão partido.

@@ -67,7 +67,7 @@
    "passos": [{"t": "ruptura", "mundo": "Centro das Rupturas", "nomeChefe": "Primeira Ruptura"}, {"t": "falar"}]}
  ],
  "mapas": {
-  "101": {"quest": "q005", "nome": "Ruptura de Morvane", "nivel": 5, "min": 20, "tema": "cursed", "cenas": ["dg_cursed1", "ruptura1", "ruptura1", "ruptura2"],
+  "101": {"quest": "q005", "nome": "Ruptura de Morvane", "nivel": 5, "min": 20, "tema": "cursed", "cenas": ["dg_cursed1", "ruptura3", "ruptura1", "ruptura2"],
    "faixas": ["A passagem", "O rasgo", "A gaiola", "O olho"], "preso": {"quem": "aprendiz", "x": 50, "y": 28, "n": 2}, "chefe": "q_olho",
    "monstros": [[0, "w_rat_fenda", 14, 2], [1, "w_rat_fenda", 20, 4], [2, "w_rat_fenda", 30, 1], [3, "w_rat_fenda", 33, 4], [4, "w_rat_fenda", 45, 2], [5, "w_rat_fenda", 52, 4],
     [25, "w_eye_fenda", 49, 15], [26, "w_eye_fenda", 43, 17], [27, "w_rat_fenda", 37, 16], [28, "w_eye_fenda", 28, 15], [29, "w_eye_fenda", 18, 17],

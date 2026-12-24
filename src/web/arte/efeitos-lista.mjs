@@ -173,9 +173,9 @@ export const LISTA={
  // Olho da Ruptura (quest do nível 5): luz ciana da íris e cristal violeta
  'ol-raio':{fx:'rupterya/olhar',cores:'electric'},
  'ol-cristal':{fx:'rupterya/lasca',cores:'arcane',o:{height:44,glow:'arcane'},semente:13,pico:.12,passos:[[.5,2],[.8,5],[1.5,3]]},
- 'ol-mundo':{fx:'explosions/dirt-explosion',semente:6,ate:1,passos:[[.6,2],[1,4]]},
+ 'ol-mundo':{fx:'explosions/dirt-explosion',semente:6,ate:2.4,passos:[[.8,2],[2.4,5]]},
  'ol-onda':{fx:'rupterya/onda',cores:'arcane',o:{reach:118},semente:9},
- 'ol-racha':{fx:'impacts/ground-slam',cores:'arcane',o:{reach:52},semente:4,ate:.8},
+ 'ol-racha':{fx:'impacts/ground-slam',cores:'arcane',o:{reach:52},semente:4,passos:[[.6,2],[1.8,4]]},
  // [/selo chefe-olho]
  'ch-portal':{fx:'spawn/spawn-portal',cores:'fire',o:{width:44},margem:30,r:3},
  'ch-onda':{fx:'rupterya/onda',cores:'fire',o:{reach:110},semente:8},

@@ -29,7 +29,7 @@ const tracks=[
  ['poco','Muralhas de Kharveth','O olhar do abismo',0,'muralhas'],
  ['ninho','Coroa da Aurora','As primeiras asas',0,'coroa']];
 // Salas de chefe e GvG tocam o ambiente do mapa com o mesmo clima.
-const SALA={cume:'harpias',ocaso:'cursed',bronze:'cnossos',jardim:'muralhas',caldeira:'vorgath',fenda:'vorgath',gvg:'atrio'};
+const SALA={cume:'harpias',ocaso:'cursed',bronze:'cnossos',jardim:'muralhas',caldeira:'vorgath',fenda:'vorgath',gvg:'atrio',ruptura:'eter'};
 const fundo=q=>'ambientes/'+(q[4]||q[0])+'.mp3';
 // Laços novos (ferramentas/som-ambientes.py) levam 0,2 s de sobra em cada ponta: repete só o miolo, que tem segundos inteiros.
 function gira(s,id){
@@ -114,7 +114,7 @@ function scene(){
  const z=Frontier.huntAt(p);
  if(!z)return lastArea>=0?lastArea:0;
  // Vale o nome da cena do trecho onde o herói está (vorgath1 → vorgath).
- const cena=/^dg\d/.test(z.key)?'dungeon':Lateral.faixa(z,p).cena.replace(/\d+$/,''),nome=SALA[cena]||cena,i=tracks.findIndex(q=>q[4]===nome);
+ const chave=Lateral.faixa(z,p)?.cena||'',cena=/^dg\d/.test(z.key)&&!chave.startsWith('ruptura')?'dungeon':chave.replace(/\d+$/,''),nome=SALA[cena]||cena,i=tracks.findIndex(q=>q[4]===nome);
  return lastArea=i<0?0:i
 }
 function retire(){
@@ -489,7 +489,7 @@ const combat=(()=>{
  function golpeChefe(m,w){
   const id=m.id,g=grave(m),ok=()=>!m.dead&&m.wind===w&&!(m.stun>worldTime);let ultimo=-1;
   play(mob(id,'alerta'),m,.75,g,'aviso-chefe',.9);
-  w.fases.forEach((f,i)=>{if(!f.fator||f.t-ultimo<.3)return;ultimo=f.t;enqueue(w.from+f.t-worldTime-.07,action(id,i%2?1:2),m,1,g*(i%2?1.06:.94),'golpe-'+id+i,()=>ok()||worldTime>=w.end-.1)})
+  w.fases.forEach((f,i)=>{if(!f.fator||f.t-ultimo<.29)return;ultimo=f.t;enqueue(w.from+f.t-worldTime-.07,action(id,i%2?1:2),m,1,g*(i%2?1.06:.94),'golpe-'+id+i,()=>ok()||worldTime>=w.end-.1)})
  }
  // Sons das mecânicas (chefes-mecanicas.js).
  const CENA={casca:['aco',1.7],quebra:['rocha',1.45],alma:['mage-impacto',1.5],tonto:['pesado',.8]};

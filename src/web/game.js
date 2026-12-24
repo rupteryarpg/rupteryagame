@@ -811,7 +811,7 @@ for(const [id,base,name,nivel,espolio] of [
 {units.q_olho={...units.w_eye};register({id:'q_olho',key:'olho',name:'Olho da Ruptura',level:6,range:2,height:36,kind:'dark',boss:true,quest:true,skills:[{name:'Encarar',type:'encarar'},{name:'Volta dos mundos',type:'ponteiro'},{name:'Chão partido',type:'placas'}]},FRONTIERS[3]);
  // A habilidade é o perigo, não a mordida: tira o quádruplo dela e demora a voltar, como nas salas (pedido do dono, 23/12/2026).
  // Vida e mordida cabem a um herói do nível da quest, sozinho e com peça comum: ferramentas/luta-quest.cjs mede.
- Object.assign(MOB_TYPES.q_olho,{hp:2000,dmg:18,magiaX:3.5,espera:[6,4.5]});
+ Object.assign(MOB_TYPES.q_olho,{hp:1800,dmg:16,magiaX:3.5,espera:[6,4.5]});
  VARIANTES.q_olho='w_eye';ESPOLIO_DE.q_olho='';
  // [/selo chefe-olho]
  // [selo ratazana-da-ruptura]

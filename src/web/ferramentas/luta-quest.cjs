@@ -17,12 +17,12 @@ const [,,quest,classe,R='1',MI='8']=process.argv,Q=G.lista.find(q=>q.id===quest)
   const PAS=[[63,3],[0,16],[63,29]],pocoes=()=>p.evaluate(()=>(p.pots||0)+rupteryaRPG.bag().filter(i=>/pocao|vida|mana/.test(i)).length),q0=await pocoes(),t0=Date.now();let t=t0,minimo=100
   if(process.env.ESQUIVA)await p.evaluate(()=>{window.__fuga=0;setInterval(()=>{
    const b=monsters.find(m=>m.cfg.boss&&!m.dead);if(!b||p.dead||RPDungeon.estado().andar!==3)return;const m=b,w=b.wind;if(!w){if(worldTime>__fuga&&!RHUNT.farm().on)RHUNT.ligar();return}
-   const fim=w.fases.map(f=>({f,h:w.from+f.t,s:new Set(f.casas.map(c=>c.gx+','+c.gy))})).filter(x=>x.h>worldTime-.05),passo=.27,aqui=p.gx+','+p.gy,ruim=(k,quando)=>fim.some(x=>x.h>=quando&&x.s.has(k))
+   const fim=w.fases.map(f=>({f,h:w.from+f.t,s:new Set(f.casas.map(c=>c.gx+','+c.gy))})).filter(x=>x.h>worldTime-.05),passo=.305,aqui=p.gx+','+p.gy,ruim=(k,quando)=>fim.some(x=>x.h>=quando&&x.s.has(k))
    if(!ruim(aqui,worldTime)){if(worldTime>__fuga&&!RHUNT.farm().on&&tileDistance(p,m)<=2)RHUNT.ligar();return}let melhor=null
    // caminho de verdade, em volta do chefe: a casa a salvo que ele alcança primeiro
    const visto=new Map([[aqui,0]]),fila=[[p.gx,p.gy,0]],cheia=new Set(monsters.filter(o=>!o.dead).map(o=>o.gx+','+o.gy))
    while(fila.length&&!melhor){fila.sort((a,b)=>a[2]-b[2]);const [gx,gy,d]=fila.shift(),k=gx+','+gy;if(d&&!ruim(k,worldTime+d*passo)){melhor={d,gx,gy};break}
-    for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const c=[gx+x,gy+y],q=c.join(),e=d+(x&&y?1.4:1);if(!x&&!y||e>9||cheia.has(q)||!walkable(...c)||visto.get(q)<=e)continue;visto.set(q,e);fila.push([...c,e])}}
+    for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++){const c=[gx+x,gy+y],q=c.join(),e=d+(x&&y?1.5:1);if(!x&&!y||e>9||cheia.has(q)||!walkable(...c)||visto.get(q)<=e)continue;visto.set(q,e);fila.push([...c,e])}}
    if(melhor)(window.__log??=[]).push([+worldTime.toFixed(2),w.skill.type,+(w.from).toFixed(2),aqui,m.gx+','+m.gy,melhor.gx+','+melhor.gy,+melhor.d.toFixed(1),!!p.step,p.hp|0]);else (window.__log??=[]).push([+worldTime.toFixed(2),w.skill.type,'sem saida',aqui]);if(melhor&&!p.step){if(RHUNT.farm().on)RHUNT.desligar();auto=false;target=null;walkGoal=center(melhor.gx,melhor.gy);path=pathfind(p,walkGoal,0,true);__fuga=worldTime+melhor.d*passo+.3}},60)})
   let golpes=null
   while(Date.now()-t0<MIN*60000){

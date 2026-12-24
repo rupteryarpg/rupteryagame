@@ -18,7 +18,7 @@ insert into rp_pixel_private.cat_config(chave,valor) values('quests',$cfg${"vers
 -- Criaturas da ruptura (as mesmas de catalogo.sql, gerado por npm run catalogo).
 -- [criaturas]
 insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,def,mdef,resist,eco) values
-  ('q_olho',6,322,46,false,2000,2800,15,12,'{"blunt":-16,"pierce":14}',false),
+  ('q_olho',6,322,46,false,1800,2520,15,12,'{"blunt":-16,"pierce":14}',false),
   ('w_eye_fenda',6,88,16,false,210,263,10,8,'{"blunt":-16,"pierce":14}',false),
   ('w_rat_fenda',5,77,14,false,198,248,9,5,'{"fire":-20,"blunt":-10,"poison":40}',false)
   on conflict(id) do update set nivel=excluded.nivel,xp=excluded.xp,ouro=excluded.ouro,chefe=excluded.chefe,unidades=excluded.unidades,vida=excluded.vida,def=excluded.def,mdef=excluded.mdef,resist=excluded.resist,eco=excluded.eco;

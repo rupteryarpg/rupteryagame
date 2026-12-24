@@ -161,7 +161,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(indo&&(worldTime>indo.ate||!path.length&&!p.step&&p.gx!==indo.x))indo=null
   if(aberto){if(!entrada||p.dead||!pertoEntrada())fecha();else conta()}
   if(botao.hidden!==!txt)botao.hidden=!txt;if(txt&&botao.textContent!==txt)botao.textContent=txt;botao.acao=ac
-  const n=z&&corrida?andar(p):-1;const some=n<0||n===3&&daQuest()&&!premierCaiu()&&innerHeight<480;if(painel.hidden!==some)painel.hidden=some // deitado, a barra do chefe já ocupa o alto
+  const n=z&&corrida?andar(p):-1;const some=n<0||n===3&&daQuest()&&!premierCaiu()&&document.body.classList.contains('rp-com-chefe');if(painel.hidden!==some)painel.hidden=some // a barra do chefe já diz o nome dele e como escapar: nada fica em cima dela
   if(n<0){desenhado='';return}
   const q=vivos(n),k=[n,q,Math.ceil((corrida.fim-agora())/1000),premierCaiu(),corrida.bau,corrida.solto,daQuest()&&RPQuests.objetivo(n,vivos)].join('/');if(k===desenhado)return;desenhado=k
   const pips=el('span','dg-pips');for(let a=0;a<4;a++){const i=el('i',a===n?'aqui':vivos(a)?'':'limpo');i.style.setProperty('--g',COR[a+1]);i.title=daQuest()?M().faixas[a]:a===3?'Covil do Premier':'Andar '+(a+1);pips.append(i)}
