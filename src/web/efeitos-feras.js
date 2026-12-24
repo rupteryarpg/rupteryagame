@@ -39,7 +39,7 @@ const queda=(nome,a,s,bate,se,o={})=>toca(nome,a.x,a.y+4,{bate,flip:s<0,se,...o}
 // Feixe do olho até o alvo (pixelfx/src/fx/rupterya/olhar.js): boca, meio de 48 px que se repete e a bola da ponta em cima do alvo.
 const feixe=(...a)=>raioDe('mb-raio',...a);
 function raioDe(nome,c,now,ini,a,b,perto){
- const F=Folhas.de(nome),A=EFEITOS[nome];if(!F?.im)return;const r=F.f[A.em[Math.floor((now-ini)*50)%A.n]];if(!r)return;
+ const F=Folhas.de(nome),A=EFEITOS[nome.split('%')[0]];if(!F?.im)return;const r=F.f[A.em[Math.floor((now-ini)*50)%A.n]];if(!r)return;
  const D=Math.hypot(b.x-a.x,b.y-a.y)*(perto?1:Math.min(1,.3+(now-ini)/.09)),[sx,sy,w,h,ox,oy]=r;
  c.translate(Math.round(a.x),Math.round(a.y));c.rotate(Math.atan2(b.y-a.y,b.x-a.x));
  // de, até: trecho do desenho em px a partir do olho; x: onde ele cai.

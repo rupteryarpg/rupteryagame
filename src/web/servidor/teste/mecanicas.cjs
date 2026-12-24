@@ -126,6 +126,21 @@ caso('a resposta cabe no pedido, e a vitória no meio de uma mecânica vale',asy
 caso('desligar pelo cat_config, sem migração',async()=>{
  await b.sql(`insert into ${P}cat_config(chave,valor) values('chefes','{"ligado":false}')`);const l=await grupo(1,'w_demon');await b.passar(l[0],30);await l[0].luta({usos:[['a',0]],golpe:1});await l.passa(60);const r=await l.todos();assert.equal(r.mec,null);await b.sql(`delete from ${P}cat_config where chave='chefes'`)
 })
+// Encantamento (encantos.sql): o mesmo golpe, com e sem cada bônus, no chefe e num ovo.
+caso('os bônus do encantamento contam no chefe e nas peças: Elite e chefe, crítico, verdadeiro, penetração e sangramento',async()=>{
+ const golpe=async l=>{// um ataque básico no ovo e, em outro grupo igual, no chefe
+  const u=(await grupo(1,'w_gryphon'))[0];await b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters','glad'],(data->'characters'->'glad')||$2::jsonb),rev=rev+1 where user_id=$1`,[u.id,JSON.stringify({equipment:{weapon:'espada-da-vigilia'},starKeys:{bag:{},equipment:{weapon:'a'.repeat(24)}},joias:{['a'.repeat(24)]:{s:0,p:[],en:{q:4,l:[...l.some(v=>v.k==='crit')?[]:[{k:'crit',v:-100,r:0}],...l]}}}})])
+  const f=(await u.jogo('join',{class_id:'glad',nick:'Mec '+(100+contas)})).ficha,e=await u.jogo('sala',{op:'enter',boss:'w_gryphon',v:2});u.run=e.run;u.seq=e.seq
+  const luta=x=>u.jogo('sala',{op:'fight',run:u.run,seq:++u.seq,x:1040,y:784,moving:false,flip:false,life:100,pose:[1200,784,false,null],...x})
+  await b.passar(u,30);const r0=await luta({usos:[['a',0]],golpe:1}),chefe=e.hp-r0.hp
+  const m=(await um(`select mec from ${P}boss_rooms where run=$1`,[u.run])).mec;m.prox-=60000;await b.sql(`update ${P}boss_rooms set mec=$2 where run=$1`,[u.run,JSON.stringify(m)]);const o=(await luta({})).mec.o
+  await b.passar(u,30);const r=await luta({usos:[['a',0]],pecas:[[o[0].i,1]]});await u.jogo('sala',{op:'leave',run:u.run});return {f,chefe,ovo:o[0].h-r.mec.o[0].h,sangrias:r0.sangrias,criticos:r.criticos}}
+ const perto=(x,y,q)=>assert(Math.abs(x-y)<=Math.max(1.6,y*.03),q+': '+x+' ≠ '+y),puro=await golpe([]);assert(puro.chefe>5&&Math.abs(puro.chefe-puro.ovo)<=1,'o ovo leva o mesmo que o chefe: '+puro.chefe+' '+puro.ovo)
+ const el=await golpe([{k:'elite',v:40,r:4}]);perto(el.chefe,puro.chefe*1.4,'Elite e chefe, no chefe');perto(el.ovo,puro.ovo*1.4,'Elite e chefe, no ovo')
+ const cr=await golpe([{k:'crit',v:100,r:4},{k:'critdano',v:30,r:4}]);perto(cr.chefe,puro.chefe*1.8,'crítico no chefe');perto(cr.ovo,puro.ovo*1.8,'crítico no ovo');assert.match(cr.criticos[0][0],/^sala:\d+$/)
+ const ve=await golpe([{k:'verdadeiro',v:20,r:4}]);assert(ve.chefe>=puro.chefe+18&&Math.abs(ve.chefe-ve.ovo)<=1,'verdadeiro '+ve.chefe+' '+ve.ovo);const pe=await golpe([{k:'penetra',v:50,r:4}]);assert(pe.chefe>puro.chefe&&Math.abs(pe.chefe-pe.ovo)<=1,'penetração '+pe.chefe+' '+pe.ovo)
+ assert.deepEqual((await golpe([{k:'sangra',v:100,r:4}])).sangrias,[['sala',0]],'o chefe sangra')
+})
 caso('desfazer e aplicar de novo',async()=>{
  const ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),src=async()=>(await b.sql(`select md5(string_agg(pg_get_functiondef(oid),'' order by oid)) h from pg_proc where oid in('${P}boss_room_command(text,jsonb)'::regprocedure,'${P}jogo_command(text,jsonb)'::regprocedure)`))[0].h
  const com=await src();await b.db.exec(ler('chefes-mecanicas.sql'));assert.equal(await src(),com,'rodar de novo não muda');await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));assert.notEqual(await src(),com)

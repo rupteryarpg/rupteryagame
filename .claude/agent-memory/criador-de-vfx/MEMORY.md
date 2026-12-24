@@ -27,3 +27,12 @@ Aprendido:
 - Clarão de abertura feito com um disco branco só fica chapado (a régua mostrou 93% de uma cor). Fazer miolo, coroa colorida e raios.
 - Fora da faixa com motivo: anéis do brado, da marca do caçador e pauta das notas são pontilhados de propósito (`miudo` alto); a mordida pequena dura um décimo de segundo (`chapado` alto).
 
+### 24/12/2026: um jeito de lutar por chefe (branch previa/chefes-mecanicas)
+- Pedido do dono: "ta tudo a msm coisa", "eu quero que cada boss seja unico a sua maneira", com https://pixelfx.io/pt/ de referência.
+- 20 golpes com cena própria em `efeitos-chefes.js` e uma mecânica por chefe em `chefes-mecanicas.js`. Peças (coluna, pilar, espelho, elo) recortadas da arte da própria sala.
+
+Aprendido:
+- Efeito alto na linha da frente esconde o herói: coluna de fogo e pilar só na linha de trás; na da frente, efeito baixo.
+- Seta de chão em duas passadas (contorno primeiro, cor depois); numa só, o contorno come a cor.
+- Área grande repinta a 13 quadros por segundo sem diferença visível e segura o ritmo do jogo.
+- O Cavaleiro ficou com a chama verde das almas (`ALMA`); a área de perigo dele continua roxa para não confundir com lugar seguro. Verde no chão só quer dizer "fique aqui".

@@ -20,7 +20,15 @@ A biblioteca [pixelfx](../src/web/arte/pixelfx) é a base de todos os efeitos, d
 
 ### Chefes
 
-Chefe tem de 122 a 149 px de altura, contra uns 40 do herói. Chega por um portal, salta do fundo, muda de ritmo abaixo de metade da vida (fúria) e cai com explosão e feixe de saque. Cada um tem três golpes com nome e desenho próprios, e o aviso no chão vem antes do dano.
+Chefe tem de 122 a 149 px de altura, contra uns 40 do herói. Chega por um portal, salta do fundo, muda de ritmo abaixo de metade da vida (fúria) e cai com explosão e feixe de saque. Cada um tem três golpes ou mais com nome e desenho próprios, e o aviso no chão vem antes do dano.
+
+**Cada chefe é único (pedido do dono, 24/12/2026).** Nas palavras dele: "os bosses todos fazem a mesma coisa" e "eu quero que cada boss seja unico a sua maneira, cada um com suas 'mecanicas'". Na sala, todo chefe tem uma mecânica só dele, que o grupo precisa fazer (ovos do Grifo, almas do Cavaleiro, colunas do Minotauro, espelhos da Medusa, círculo do Dragão, pilares do Senhor do Abismo). Antes de criar um golpe, confira contra os outros chefes:
+
+- [ ] A forma e o tamanho da área não repetem os de outro golpe do mesmo chefe.
+- [ ] O jogador escapa de um jeito diferente: sair da frente, chegar perto, trocar de linha, correr para longe, virar de costas.
+- [ ] Puxar e empurrar têm setas no chão antes de acontecer.
+- [ ] O efeito sai da arma, da mão, da boca ou do olho do chefe, na cor dele, e não tampa o herói nem o aviso.
+- [ ] A mecânica funciona com 1 e com 5 jogadores, e a faixa diz em poucas palavras o que fazer.
 
 ### Santuário e habilidades
 
