@@ -1,12 +1,12 @@
 """Gente das quests: a Cartógrafa (praça da cidade) e quem se resgata nas rupturas, mais a gaiola de cristal. Quem chama é exporta.py.
-A Cartógrafa e o Aprendiz usam o mesmo azul-noite de barra laranja: dá para ver que são do mesmo ofício. Corpo de vulto.py, no traço dos heróis (24/12/2026)."""
+A Cartógrafa e o Aprendiz usam o mesmo azul-noite de barra laranja: dá para ver que são do mesmo ofício. Corpo de vulto.py, no traço e no ritmo dos heróis: respiram com o fôlego da Clériga, e pano solto segue linha a linha (24/12/2026)."""
 from vulto import *
 from povo import quadril
 import numpy as np
 from PIL import Image
 def lasca(T,x,y,t):
     """Lasca de ruptura que flutua: cristal lapidado, claro de cima e da esquerda; um brilho corre nele."""
-    y=y+1.4*onda(t); T.carimbo(['..z..','.zqF.','zqqFF','zqqFd','.qFd.','..d..'],round(x)-2,round(y)-3); k=int(t*24)%12
+    y=y+1.4*onda(t); T.carimbo(['..z..','.zqF.','zqqFF','zqqFd','.qFd.','..d..'],round(x)-2,round(y)-3); k=int(t*28)%14
     if k in(3,4): T.p(round(x)-1,round(y)-2,'W'); T.p(round(x),round(y)-3,'W')
     elif k in(5,6): T.p(round(x)-1,round(y),'W')
 def rolo(n,fita,onde,grosso=0):
@@ -26,9 +26,9 @@ def aljava(T,x,y,mexe=0):
 def cartografa(P):
     """Cartógrafa das rupturas: mostra o mapa aberto, seguro pela vara de cima, com a rota até a ruptura; aljava de mapas nas costas, casaco comprido e coque branco."""
     T=Tela(W,H); (qx,qy),b=quadril(P); v=verga(P); a=P.ar; y=CH-24+b; faz=P.modo=='faz'
-    aljava(T,BX-13,qy+2,1 if a==1 else 0)
-    # casaco por trás: três balanços da barra, com o forro laranja
-    mapa(T,[['...Nnbb...','..Nnnbb...','..Nnbbn...','.Nnnbbn...','.Nnbbbn...','.Nnbbn....','NnnbbN....','Nnbbbn....','roAAor....','.r.ro.....'],['...Nnbb...','..Nnnbb...','.Nnnbbn...','.Nnbbn....','NnnbbN....','Nnbbbn....','nnbbN.....','nbbn......','AAor......','.o........'],['...Nnbb...','..Nnnbb...','.Nnnbbn...','.Nnbbn....','Nnnbbn....','Nnbbn.....','nnbbn.....','nbbN......','oAAor.....','r.o.......']][a],BX-13,y+10)
+    aljava(T,BX-13,qy+2)
+    # casaco por trás, com o forro laranja na barra: preso nos ombros, a ponta chega por último
+    solto(T,['...Nnbb...','..Nnnbb...','..Nnbbn...','.Nnnbbn...','.Nnbbbn...','.Nnbbn....','NnnbbN....','Nnbbbn....','roAAor....','.r.ro.....'],BX-13,y+10,P,2.4)
     # braço de longe, erguido, segura a vara do mapa
     tx,ty=BX+8+(v>0),y-3; T.traco([(BX+4+v,y+6),(BX+8+v,y+7),(tx+4,ty+3)],[4.4,4,3.2],tom4('mToA'))
     # pernas: calça clara, botas altas com dobra; a de longe um passo à frente
@@ -44,7 +44,7 @@ def cartografa(P):
     for n,l in enumerate(M): mapa(S,[l],tx+round(sw*n/13),ty+n)
     sobre(T,S,'N'); mapa(T,['.TT.','MmTm','.MM.'],tx+4,ty-1)
     # braço de perto: cotovelo na cintura; trabalhando, a pena acompanha a rota
-    f=(.5-.5*math.cos(2*math.pi*(P.i%24)/24)) if faz else 0; m=(tx-3+2.6*f,y+9-3*f)
+    f=(.5-.5*math.cos(2*math.pi*P.t)) if faz else 0; m=(tx-3+2.6*f,y+9-3*f)
     if faz: T.traco([(m[0]+4.4,m[1]-1.6),(m[0]+1.4,m[1]-2.2),(m[0]-2.6,m[1]-3.8)],[1,1.4,2.4],lambda f,k:'k' if f<.14 else 'C' if f<.42 else 'R')
     S=Tela(W,H); S.traco([(BX-6+v,y+5),(BX-5+v*.5+2*f,y+10-1.4*f),(m[0],m[1])],[4.6,4,3],tom4('mToA')); mapa(S,['oA','Ao','oA'],m[0]-2,m[1]-1); sobre(T,S,'B'); mao(T,(m[0]+1,m[1]),'BMmT')
     mapa(T,['.bccg.','nbbccg','NnbbcN','.NnnN.'],BX-9+v,y+2)
@@ -65,7 +65,7 @@ def tubo(T,x,y):
     inclina(T,['.oYYYo.','oYYYYoM','MoooooB','.Uuuux.','.Uuuux.','.Aooom.','.Uuuux.','.TLLLa.','.LCRCa.','.LRCCa.','.LCRCa.','.LRCCa.','.TaaaT.','.Uuuux.','.Uuuux.','.Uuuux.','.Uuuux.','.Aooom.','.Uuuux.','.Uuuux.','.Uuuux.','oYYooMB','MoooMMB','.MMMMB.'],x,y,6)
 def aprendiz(P):
     """Aprendiz: menino de cabelo castanho cacheado, a capa curta da Cartógrafa num ombro só, bolsa a tiracolo, um porta-mapas quase maior que ele e um mapa meio aberto na mão. Em 'faz' está preso: um joelho no chão e as mãos na gaiola."""
-    T=Tela(W,H); b=P.b; v=verga(P); a=P.ar; an=P.modo=='anda'; preso=P.modo=='faz'; s=P.balanco; y=CH-24+b; tr=1 if preso and P.i%8 in (5,6) else 0
+    T=Tela(W,H); b=P.b; v=verga(P); a=P.ar; an=P.modo=='anda'; preso=P.modo=='faz'; s=P.balanco; y=CH-24+b; tr=1 if preso and P.k in (9,10) else 0      # sacode a grade uma vez a cada fôlego
     if preso: y+=4
     tubo(T,BX-12,y+15 if not preso else CH-2)
     # pernas
@@ -73,22 +73,21 @@ def aprendiz(P):
         S=Tela(W,H); S.traco([(BX+3,y+12),(BX+9,CH-7.6),(BX+8,CH-3)],[4.6,4.2,3.2],tom4('Kxii')); mapa(S,['.BMm..','.BMmmT','KKBMMm'],BX+6,CH-4); sobre(T,S,'K')
         S=Tela(W,H); S.traco([(BX-2,y+12),(BX+1,CH-3),(BX-6,CH-2.4)],[4.8,4.4,3.4],tom4('xiHH')); mapa(S,['.BMm','BMmT','KBMm'],BX-11,CH-4); sobre(T,S,'K')
     else:
-        pe=[(-4,0),(5,0)] if not an else [(p[0]*1.4,p[1]) for p in P.pes]      # corre: passo largo (ciclo de 27,9 px em quests.js)
+        pe=[(-4,0),(5,0)] if not an else P.pes      # corre para a saída: 41,6 px × a passada por ciclo (quests.js usa o mesmo número)
         for n in (1,0):
             x,yy=BX+pe[n][0],CH+pe[n][1]; q=(BX+(2.4 if n else -1.6),y+12); j=junta(q,(x,yy-4),4.4,4.2,1 if an or n else -1); r='Kxii' if n else 'xiHH'; S=Tela(W,H)
             S.traco([q,j,(x,yy-3.4)],[4.6,4,3.2],tom4(r)); mapa(S,['.MmT..','.BMm..','.BMmm.','BMmmTm','KKBBBB'] if n else (['.mTt..','.BmT..','.MmTm.','BMmTTm','KBBBBB'] if an else ['..mTt.','..BmT.','.MmTm.','mMmTmB','BBBBBK']),x-3,yy-5); sobre(T,S,'K')
     # braço de longe e o mapa meio aberto
     m=(BX+11,y+3+tr) if preso else (BX+9-1.4*s*an,y+8-(a>1 and not an))
     T.traco([(BX+3+v,y+5),(BX+7,y+8 if not preso else y+6.4),m],[4,3.6,3],tom4('bcgl'))
-    if not preso: folha(T,m[0]-1,m[1]-8,(0,0,1)[a] if not an else (0,-1,-1,0)[P.i%4])
+    if not preso: folha(T,m[0]-1,m[1]-8,(0,0,1)[a] if not an else -(P.k%4 in (2,3)))
     mao(T,m,'mTtL')
     # camisa de linho, cinto e a correia da bolsa
     mapa(T,['..bcgllgc..','..bcgglllc.','..bcggllgc.','..bccggggb.','..bccggggb.','..nbccgggb.','..BMmmYYmMB.','..nbcggcggb','..nbc.bccgb'],BX-6,y+3,P,v)
     for i in range(8): T.p(BX-1+i+(v if i<5 else 0),y+3+i,'B'); T.p(BX+i+(v if i<5 else 0),y+3+i,'m')
-    mapa(T,['.BMmMB.','BmTTTmB','MmTtTmM','MMMYMMM','BmmommB','.BBBBB.'],BX+1,y+9+(1 if an and P.i%4 in (1,2) else 0))
+    mapa(T,['.BMmMB.','BmTTTmB','MmTtTmM','MMMYMMM','BmmommB','.BBBBB.'],BX+1,y+9+(1 if an and P.k%4 in (2,3) else 0))
     # capa num ombro só, com a barra laranja
-    c=a if not an else P.i//2%3
-    mapa(T,[['...nbccg...','..nbbccgb..','.nnbbbccbn.','.nnbbbccbn.','.NnbbbbcbN.','NnnbbbcbbN.','NnbbNbbcbN.','NnbbNbbbbn.','ooAAoooAAo.'],['...nbccg...','..nbbccgb..','.nnbbbccbn.','.nnbbbccbn.','NnnbbbbcbN.','NnbbbbcbbN.','nbbNbbbcbn.','nbbNbbbbbn.','AAoooAAAoo.'],['...nbccg...','..nbbccgb..','.nnbbbccbn.','NnnbbbccbN.','NnbbbbbcbN.','nnbbNbcbbn.','nbbNbbbcbn.','bbN.nbbbbn.','Ao..ooAAAo.']][c],BX-9+v,y+2)
+    solto(T,['...nbccg...','..nbbccgb..','.nnbbbccbn.','.nnbbbccbn.','.NnbbbbcbN.','NnnbbbcbbN.','NnbbNbbcbN.','NnbbNbbbbn.','ooAAoooAAo.'],BX-9+v,y+2,P,1.8)
     # mão de perto: na correia da bolsa; preso, na gaiola
     if preso: S=Tela(W,H); S.traco([(BX-1,y+8),(BX+4,y+9),(BX+9,y+7+tr)],[4,3.8,3],tom4('bcgl')); mao(S,(BX+9,y+7+tr),'mTtL'); sobre(T,S,'M')
     else: S=Tela(W,H); mapa(S,['.Tt.','TttL','.TT.'],BX+v,y+6); sobre(T,S,'M')

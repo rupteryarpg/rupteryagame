@@ -2,11 +2,12 @@
 import sys,os
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQUI,os.path.join(AQUI,'..')]
 from corpo import *; from moradores import GENTE; from quests import QUESTS; from dino import tri,gato; from contorno import contorno
+sys.path.insert(0,AQUI); from exporta import poses,QUEM      # o exporta daqui, não o dos pets
 GENTE={**GENTE,**QUESTS,'tri':tri,'gato':gato}; img=lambda x:x.img() if hasattr(x,'img') else x
 from PIL import Image
 nomes=sys.argv[2:] or list(GENTE); Z=4; ims=[]
 for n in nomes:
-    L=[contorno(img(GENTE[n](Pose('parado',i,24,pisca=(12,))))) for i in (0,12)]+[contorno(img(GENTE[n](Pose('anda',i,8)))) for i in (0,2,4,6)]+[contorno(img(GENTE[n](Pose('faz',i,16)))) for i in (2,8)]
+    L=[contorno(img(GENTE[n](poses(n,k)[i]))) for k,I in (('p',(0,6)),('a',range(8)),('f',(4,12))) if k in QUEM[n][0] or k=='p' for i in I]      # as mesmas poses que vão para o jogo
     b=[x.getbbox() for x in L]; x0,y0,x1,y1=min(q[0] for q in b),min(q[1] for q in b),max(q[2] for q in b),max(q[3] for q in b)
     S=Image.new('RGBA',((x1-x0+3)*len(L),y1-y0+3))
     for k,x in enumerate(L): S.paste(x.crop((x0,y0,x1,y1)),(k*(x1-x0+3),0))

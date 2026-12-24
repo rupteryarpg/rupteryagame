@@ -1,13 +1,12 @@
 """Moradores refeitos depois que o dono reprovou o traço dos primeiros (24/12/2026)."""
 from vulto import *
+ERGUE=[3,2,2,3,3,2,2,3]      # andando, cajado, galho e poste vão 2 a 3 px acima do chão, no passo do corpo, como o cajado da Clériga; parado, apoiam
 def quadril(P,alt=15): b=P.b; return (BX,CH-alt+b),b
 # --- alien ------------------------------------------------------------------------------------------------------------
 def alien(P):
     """Mercador de outro mundo: crânio comprido com sulcos, tentáculos na nuca, ombreira de metal, capa e um cubo que flutua sobre a mão."""
     T=Tela(W,H); (qx,qy),b=quadril(P); v=verga(P); a=P.ar; fl=round(1.5*onda(P.t*2+.1)); y=CH-24+b; pe=passo2(P,(5,9))
-    mapa(T,[['...dDDf....','..dDDff....','..dDDff....','..dDDff....','.ddDDff....','.dDDDff....','.dDDff.....','ddDDff.....','dDDfff.....','dDDff......','dDDff......','dDDf.......','ddDff......','.dDD.......','.d.dD......'],
-            ['...dDDf....','..dDDff....','..dDDff....','..dDDff....','.ddDDff....','.dDDDff....','ddDDff.....','ddDDff.....','dDDff......','dDDff......','DDDf.......','dDDf.......','.dDff......','.d.dD......','...d.......'],
-            ['...dDDf....','..dDDff....','..dDDff....','.ddDDff....','.dDDDff....','ddDDDff....','ddDDff.....','dDDDff.....','dDDff......','dDDff......','DDff.......','dDDf.......','dDff.......','.dD........','.d.........']][a],BX-12,y+3)
+    solto(T,['...dDDf....','..dDDff....','..dDDff....','..dDDff....','.ddDDff....','.dDDDff....','.dDDff.....','ddDDff.....','dDDfff.....','dDDff......','dDDff......','dDDf.......','ddDff......','.dDD.......','.d.dD......'],BX-12,y+3,P,3.2)
     m=(BX+13,y+9+(fl<0)); braco2(T,(BX+5+v,y+5),(m[0]-1,m[1]),'dDff',larg=(4.4,3.8,3)); mapa(T,['.lgc','bcgl'],m[0]-3,m[1]-2); mapa(T,['q...qz','hqhhqz','.iHHh.'],m[0],m[1]-1)
     perna2(T,P,(qx+3,qy+1),(8,0),'Nnbc','nbcg',0); perna2(T,P,(qx-3,qy+1),(-5,0),'nbbc','nbcg',1)
     mapa(T,['..clllWWlg..','.bcglWWWlgc.','.bcgllQzlgcb','.bcglluqlgcb','.nbcgglggcbn','..nbcccccbn.','..DffFFffDd.','..dDffFfDDd.','.mTTYYYYTTm.'],BX-6,y+3,P,v)
@@ -48,7 +47,7 @@ def olho_so(T,x,y,P):
 def bardo(P):
     """Toca alaúde na beira da fonte: boina com pena, capa curta e o corpo virado para o instrumento."""
     T=Tela(W,H); (qx,qy),b=quadril(P); v=verga(P); a=P.ar; y=CH-24+b; pe=passo2(P,(3,8)); k=round(1.6*onda(P.t*4)); bate=onda(P.t*4+.1)>.25
-    mapa(T,[['...dDDf...','..dDDff...','..dDDff...','.dDDDff...','.dDDff....','dDDDff....','dDDff.....','dDDff.....','oYoYo.....'],['...dDDf...','..dDDff...','.ddDDff...','.dDDDff...','dDDDff....','dDDff.....','dDDff.....','DDff......','YoYo......'],['...dDDf...','..dDDff...','.dDDDff...','dDDDff....','dDDDff....','DDDff.....','DDff......','DDff......','oYoY......']][a],BX-12,y+3)
+    solto(T,['...dDDf...','..dDDff...','..dDDff...','.dDDDff...','.dDDff....','dDDDff....','dDDff.....','dDDff.....','oYoYo.....'],BX-12,y+3,P,2.6)
     lx,ly=BX+4+v,y+10
     perna2(T,P,(qx+3,qy+1),pe[1],'xXuu','BMmm',0,mapa_bota=BOTA_P if bate else None); S=Tela(W,H); perna2(S,P,(qx-3,qy+1),pe[0],'XuuU','BMmT',1); sobre(T,S,'x')
     mapa(T,['..iHhhhHHi...','.iHhJJhhHHi..','iHhhJhhHhHHi.','iHhhhhHHhhHi.','iIHhhhHhhHHi.','.IiHhHhhHHi..','.IiHHhhHHiI..','.MmmTYYTmMM..'],BX-6,y+3,P,v)
@@ -66,7 +65,7 @@ def bardo(P):
     hx,hy=BX-5+v,y-7+P.h; nuca(T,hx+4,hy+9,'mTt',4)
     mapa(T,['..srGGtLLLLL.','.srGGGtLLLLLL','.srGrGtLLLLLL','.srrGrTtLLLLL','.ssrGTtLLLLLt','..srrTTtLLLL.','...srrTttLLt.','....ssTTttt..'],hx,hy+2)
     olhos(T,hx+6,hy+4,P,'I','h','t','s'); 
-    if P.i%12<6: T.p(hx+9,hy+8,'M'); T.p(hx+10,hy+8,'M')
+    if P.k<7: T.p(hx+9,hy+8,'M'); T.p(hx+10,hy+8,'M')
     else: T.p(hx+9,hy+8,'T')
     mapa(T,['....ffFFFf....','..DffFFpFFFf..','.DDffFFFFFFFf.','.dDDffffffffff','..YoYYYoYYYoY.'],hx-1,hy-3)
     s=a; T.traco([(hx+2,hy-2),(hx-2,hy-6),(hx-8-s,hy-6+(s>1)),(hx-11-s,hy-3)],[1.2,2.4,2.2,1],lambda f,d:'g' if d>.2 else 'W')
@@ -76,12 +75,10 @@ def samurai(P):
     """Andarilho de chapéu de palha: base aberta, calça larga, quimono, a mão na bainha e a outra no cabo da espada."""
     T=Tela(W,H); (qx,qy),b=quadril(P,14); v=verga(P); a=P.ar; y=CH-23+b; pe=passo2(P,(8,8)); an=P.modo=='anda'; s=P.balanco if an else 0
     T.traco([(BX+7,qy-4),(BX-5,qy),(BX-16,qy+4+(a>1)-s)],[2.8,2.8,2.4],lambda f,k:'P' if k<-.1 else 'n' if f<.92 else 'Y')
-    for n in (1,0):
-        x=BX+pe[n][0]*(1.65 if an else 1); yy=CH+pe[n][1]
-        if an:
-            r='KBMm' if n else 'BMmT'; q=(qx+(2 if n else -2),qy+1); j=junta(q,(x,yy-4),6,5.8,1)
-            S=Tela(W,H); S.traco([q,j,(x-.6,yy-4)],[6.4,7,6],lambda f,k:r[0] if k<-.55 else r[1] if k<-.1 else r[3] if .3<k<.7 and f<.7 else r[2])
-            mapa(S,['.tLt.','TtLtt','BMMMB'],x-3,yy-3); sobre(T,S,'K')
+    if an:
+        for n in (1,0):
+            x,yy=BX+pe[n][0],CH+pe[n][1]; q=(qx+(2.4 if n else -2.4),qy+1); j=junta(q,(x-.4,yy-4.4),5.6,5.4,1); S=Tela(W,H)
+            S.traco([q,j,(x-.4,yy-5.4)],[6.4,6.2,5],tom4('BMMm' if n else 'MmmT')); mapa(S,['.mTtT','.TtTt','TTttT','BMMMB'] if n else ['.TtLt','.TtLt','TtLtt','BMMMB'],x-2,yy-4); sobre(T,S,'B')
     if not an:
         mapa(T,['......MmmTmMBmmMB......','.....MmmTTmMBMmmMB.....','....MmmTTmmMBMmTmMB....','...MmmTTmmMBBBMmTmMB...','...MmTTmmMB..BMmmTmMB..','..MmmTmmMMB..BBMmTmmB..','..MmTTmmMB....BMmmTmMB.','.MmmTmmMMB....BBMmTmmB.','.MmTmmmMMB.....BMmmmmMB','.MMmmmMMBB.....BBMMmmMB','..BBMMBBB.......BBBMMB.'],BX-11,qy-1)
         for q in [q for q in T.d if q[1]>=CH-3]: del T.d[q]        # a barra para antes do chão; o pé fica fixo, por cima da calça
@@ -106,11 +103,11 @@ def samurai(P):
 # --- marujo -----------------------------------------------------------------------------------------------------------
 def marujo(P):
     """Marujo de três pontas: casaco aberto ao vento, uma mão no cinto, a outra com a luneta, e o papagaio no ombro."""
-    T=Tela(W,H); (qx,qy),b=quadril(P); v=verga(P); a=P.ar; y=CH-24+b; pe=passo2(P,(7,7),1.6); an=P.modo=='anda'; s=P.balanco
-    mapa(T,[['..PNnn...','..PNnX...','.PNnnX...','.PNnXX...','PNnnX....','PNnXX....','oYoYo....'],['..PNnn...','.PNnnX...','.PNnnX...','PNnnXX...','PNnnX....','PNnX.....','YoYo.....'],['..PNnn...','.PNnnX...','PNnnXX...','PNnnX....','NnnXX....','NnnX.....','oYoY.....']][a],BX-12,y+11)
+    T=Tela(W,H); (qx,qy),b=quadril(P); v=verga(P); a=P.ar; y=CH-24+b; pe=passo2(P,(7,7)); an=P.modo=='anda'; s=P.balanco
+    solto(T,['..PNnn...','..PNnX...','.PNnnX...','.PNnXX...','PNnnX....','PNnXX....','oYoYo....'],BX-12,y+11,P,2.4)
     m=(BX+12-(2*s if an else 0),y+10-(a>1)); braco2(T,(BX+5+v,y+5),m,'PNnX',larg=(5,4.6,4)); mapa(T,['oYo'],m[0]-1,m[1]-1)
     T.traco([(m[0],m[1]+1),(m[0]+9,m[1]-4)],[2.6,3.4],lambda f,k:'B' if k<-.2 else 'Y' if .3<f<.42 or f>.9 else 'm' if k<.4 else 'T'); mao(T,(m[0]+1,m[1]),'MmTt')
-    perna2(T,P,(qx+3,qy+1),pe[1],'Bbcg','BMmT',0,larg=(5.4,4.8,3.8),mapa_bota=['.13332.','..232..','..232..','..232..','..121..']); S=Tela(W,H); perna2(S,P,(qx-3,qy+1),pe[0],'bcgl','KBMm',1,cano=2); sobre(T,S,'K')
+    perna2(T,P,(qx+3-an,qy+1),pe[1],'Pnbc','PKBM',0); S=Tela(W,H); perna2(S,P,(qx-3+an,qy+1),pe[0],'bcgl','KBMm',1,cano=2); sobre(T,S,'K')
     mapa(T,['.XuTTllTX....','XuUUllllgu...','XuUuRRRRvXu..','XuUullllgXuu.','XXuuRRRRvXuu.','.XuullllgXuu.','.XuuRRRRvXuX.','.NXuBMYYMXXN.'],BX-6,y+3,P,v)
     mapa(T,['.XuUcgcbbXuu..','XuUUbgcb.XXuu.','XuUu.....NXuu.','XuUu......XuU.','XXuu......NXuu','oYoYo.....oYoY'],BX-6,y+11)
     if an: mm=(BX-6+3.4*s,y+14)
@@ -131,7 +128,7 @@ def guarda(P):
     for r in range(CH-36,CH): T.p(ax,r,'M' if r%6 else 'B'); T.p(ax+1,r,'T' if r%6 else 'm')
     mapa(T,['......l.......','......W.......','.....lWg......','.....lWg......','.....lWg...g..','gg...lWg.cglW.','.lg..cYmcbgllW','.clgccmTcbggllW','..cggcmTcbggllW','...ccbYmcbggllW','.....cmTc.bglW.','......mT...cl..'],ax-6,CH-47)
     mapa(T,['vR','VR','VR','.V'],ax-1,CH-35)
-    mapa(T,[['...PXu....','..PXuu....','..PXuu....','.PXXuU....','.PXuuU....','.PXuU.....','PXXuU.....','PXuuU.....','PXuU......','PXuU......','XXuU......','XuU.......','XuU.......','.u........'],['...PXu....','..PXuu....','..PXuu....','.PXXuU....','.PXuuU....','PXXuU.....','PXuuU.....','PXuU......','XXuU......','XuuU......','XuU.......','XuU.......','.u........'],['...PXu....','..PXuu....','.PXXuu....','.PXuuU....','PXXuU.....','PXuuU.....','PXuU......','XXuU......','XuuU......','XuU.......','XuU.......','uU........','u.........']][a],BX-12,y+4)
+    solto(T,['...PXu....','..PXuu....','..PXuu....','.PXXuU....','.PXuuU....','.PXuU.....','PXXuU.....','PXuuU.....','PXuU......','PXuU......','XXuU......','XuU.......','XuU.......','.u........'],BX-12,y+4,P,3)
     # braço de longe: ombro, cotoveleira e manopla em volta do cabo
     braco2(T,(BX+5+v,y+5),(ax-1,y+8),'nnbc',larg=(4.4,3.8,3.4),l=(5,5)); mapa(T,['.lg.','clgb','nbbn'],BX+8,y+8)
     S=Tela(W,H); mapa(S,['.gll.','cgggl','nbccb','.nbn.'],ax-2,y+6); sobre(T,S,'N')
@@ -164,7 +161,7 @@ def feirante(P):
     S=Tela(W,H); mapa(S,['.........aCo','........aCoB','.......aCom.','..aaa.aCoYY.','.aCCaaBoYCaa','aaYaoBBBaYoa','BooooBBBBooB'],cx-6,cy-6)
     mapa(S,['TtTtTtTtTtTtT','BMMMMMMMMMMMB','.TmBTmBTmBTm.','.mTBmTBmTBmT.','.BTmBTmBTmBT.','..MmTMmTMmM..'],cx-6,cy+1); sobre(T,S,'K'); T.traco([(cx-5,cy+1),(cx-4,cy-5),(cx+1,cy-9),(cx+6,cy-5),(cx+7,cy+1)],[1.4]*5,lambda f,d:'B' if int(f*14)%3==0 else 'm'); mao(T,m,'MmTt')
     # a mão de perto escolhe um pão e levanta
-    mm=(cx-5+g*11,cy+1-g*8.5); S=Tela(W,H); braco2(S,(BX-5+v,y+5),mm,'XuUU',larg=(5.6,5,4),l=(6.4,6.2),lado=-1 if g<.35 else 1)
+    mm=(cx-5+g*1.5,cy+1-g*9); S=Tela(W,H); braco2(S,(BX-5+v,y+5),mm,'XuUU',larg=(5.6,5,4),l=(6.4,6.2))      # cotovelo sempre para baixo: o pão sobe na frente do peito e não cobre a alça
     if g>.05: mapa(S,['.aaCCa..','aYCCYaao','oaYaaoom','.oommo..'],mm[0]-2,mm[1]-4)
     mao(S,mm,'MmTt'); sobre(T,S,'K')
     mapa(T,['.XuU.','XuUUu','XXuuX'],BX-8+v,y+3)
@@ -176,8 +173,8 @@ def feirante(P):
 # --- mercador ---------------------------------------------------------------------------------------------------------
 def mercador(P):
     """Mercador do deserto: corpo inclinado com o peso da mochila de tapetes, túnica com dobras, calça larga e cajado."""
-    T=Tela(W,H); (qx,qy),b=quadril(P,14); v=verga(P); a=P.ar; an=P.modo=='anda'; s=P.balanco; y=CH-23+b; pe=passo2(P,(7,7),1.5); X=BX+2+v
-    k=(P.i-1)%8; m2=([1,1,0,0,1,1,0,0][k] if an else b); mx,my=BX-10,CH-19+m2      # a mochila chega um quadro depois
+    T=Tela(W,H); (qx,qy),b=quadril(P,14); v=verga(P); a=P.ar; an=P.modo=='anda'; s=P.balanco; y=CH-23+b; pe=passo2(P,(5,6)); X=BX+2+v
+    m2=ANDADA['arqueiro'][(P.k-1)%8] if an else b; mx,my=BX-10,CH-19+m2      # a mochila chega um quadro depois
     T.bola((mx,my+3),7.6,lambda u,w:'B' if u<-.7 or w>.72 else 'T' if w<-.3 and -.4<u<.5 else 'm' if w<.4 and u>-.45 else 'M',ry=8.8)
     mapa(T,['.BMMMMB.','BMmTTmMB','BMmmmmMB','BBMMMMBB'],mx-5,my+4); mapa(T,['Yo','oY'],mx-2,my+6)
     for r in range(-5,11): T.p(mx+4,my+r,'B'); T.p(mx-6,my+r,'B') if 0<r<9 else None
@@ -188,12 +185,12 @@ def mercador(P):
             for h in (-2,-1,0,1): T.p(mx+i+d,yy+h,c if h<1 else 'o')
     lb=my+10+(P.ar if not an else -m2+1); T.p(mx-7,lb-4,'k'); T.p(mx-7,lb-3,'k'); mapa(T,['.oYo.','oYWyo','oyWYo','.ooo.'],mx-9,lb-2)
     # cajado e braço de longe
-    cx=BX+14+(1.6*s if an else 0); 
-    T.traco([(cx-1,y-6),(cx-1+(1.0*s if an else 0),CH-.6)],[2.2,2],lambda f,k:'M' if k<0 else 'T' if int(f*14)%5 else 'm'); mapa(T,['.mT.','mTTT','.M.T','.MT.'],cx-3,y-9)
+    cx=BX+15; lev=ERGUE[P.k] if an else 0; y9=CH-29-lev      # o cajado é uma peça só: parado não se mexe; andando, sobe e finca
+    T.traco([(cx-1,y9),(cx-1,CH-.6-lev)],[2.2,2],lambda f,k:'M' if k<0 else 'T' if int(f*14)%5 else 'm'); mapa(T,['.mT.','mTTT','.M.T','.MT.'],cx-3,y9-3)
     braco2(T,(X+4,y+6),(cx-1,y+7),'mTaL',larg=(5,5,4.6),l=(4.8,4.8)); mao(T,(cx,y+7),'KBMm')
-    perna2(T,P,(qx+3,qy+1),pe[1],'VvsR','KBMm',0,cano=1); perna2(T,P,(qx-3,qy+1),pe[0],'vsRr','BMmT',1,cano=1)
+    perna2(T,P,(qx+2,qy+1),pe[1],'KBMm','KBMm',0,cano=1); S=Tela(W,H); perna2(S,P,(qx-1-an,qy+1),pe[0],'BMmT','BMmT',0,cano=1); sobre(T,S,'K')
     mapa(T,['..TaLLxIiaL..','.mTaLCxIiHaT.','.mTaaLxIiaLT.','mTTaLaxIiaaT.','mTaaLTxIiaTm.','.mTaaTxIiTm..','.vVRRReRRvV..','.vRReeYeRRv..'],X-7,y+3)
-    w=a if not an else P.i//2%2
+    w=0      # a barra desce com o corpo e guarda o desenho
     mapa(T,['..mTaLaxIiaLTm','.mTTaLTxIiaaTm','.mTaaTmxIiTaLm','mTTaLTmxIimTaLm','mTaaTmmxIi.mTaTm','xIiiIx.oYo..xIiIx'] if w!=1 else ['..mTaLaxIiaLTm','.mTaLaTxIiaaTm','.mTaaTmxIiTaTm','mTaLaTmxIimTaTm','mTaaTm.xIi.mTaTm','.xIiIx.oYo.xIiIx'],X-8,y+11)
     braco2(T,(X-6,y+6),(X-1+1.2*s*an,y+8),'mTaL',larg=(5.6,5.4,4.6),l=(5,4.8)); mao(T,(X+1+1.2*s*an,y+8),'KBMm'); T.traco([(X-3,y+2),(X-1,y+7)],[2,2],lambda f,k:'B' if k<0 else 'M')
     hx,hy=X-3,y-7+P.h; nuca(T,hx+2,hy+9,'KBM',3)
@@ -214,7 +211,7 @@ def crianca(P):
     mapa(T,cat,m[0]-3,m[1]-13)
     for n in (1,0):
         x,yy=BX+pe[n][0],CH+pe[n][1]; r='xXXu' if n else 'XuUU'; q=(BX+(2 if n else -2),y+10); j=junta(q,(x,yy-3),3,3,1 if an or n else -1); S=Tela(W,H)
-        S.traco([q,j],[4,3.4],tom4(r)); S.traco([j,(x,yy-2)],[2.8,2.4],(lambda f,k:'M' if k<0 else 'm') if n else (lambda f,k:'m' if k<0 else 't')); mapa(S,(['.Vvv.','Vvvvv','BBBBB'] if n else ['.vRR.','vRReR','BBBBB']) if n or an else ['.vRR.','VvRRv','BBBBB'],x-2-(not n and not an),yy-3); sobre(T,S)
+        S.traco([q,j],[4,2.6],tom4(r)); S.traco([j,(x,yy-2)],[2.8,2.4],(lambda f,k:'M' if k<0 else 'm') if n else (lambda f,k:'m' if k<0 else 't')); mapa(S,(['.vvR.','vvRRv','BBBBB'] if n else ['.vRR.','vRReR','BBBBB']) if 1 else 0,x-2-(not n and not an),yy-3); sobre(T,S,'V')
     braco2(T,(BX+3+v,y+3),m,'soAY',larg=(3.6,3.2,2.8),l=(3.6,3.8)); mapa(T,['Tt','mT'],m[0]-1,m[1])
     mapa(T,['..oAYYAo..','.oAuYYuAo.','.oAuUUuAo.','.ouuUUUuo.','..XuUUuX..','..XuUYuuX.','..XuuUUuX.','..XXuUuXX.'],BX-5,y+2,P,v)
     mm=(BX-6+3*s*an,y+9-(abs(s)>.5)*an); braco2(T,(BX-4+v,y+4),mm,'soAY',larg=(3.8,3.4,3),l=(3.4,3.4)); mapa(T,['Tt','mT'],mm[0]-1,mm[1])
@@ -227,7 +224,7 @@ def crianca(P):
 def robo(P):
     """Robô acendedor: tronco de latão com ombros e cintura, joelhos de pistão, cabeça de lampião virada para o lado e o poste apoiado no chão."""
     T=Tela(W,H); (qx,qy),b=quadril(P,13); v=verga(P); a=P.ar; an=P.modo=='anda'; s=P.balanco; y=CH-25+b; pe=[(p[0]*.95,p[1]*.9) for p in P.pes] if an else [(-4,0),(7,0)]
-    vx=BX+15; lev=0 if not an else max(0,round(1.2*s))
+    vx=BX+15; lev=ERGUE[P.k] if an else 0
     for r in range(CH-41-lev,CH-lev): T.p(vx,r,'P' if r%9==0 else 'n'); T.p(vx+1,r,'b' if r%9 else 'Y')
     T.traco([(vx+1,CH-41-lev),(vx+4,CH-44-lev),(vx+7,CH-42-lev)],[1.8,1.6,1.4],lambda f,k:'n' if k<0 else 'b'); T.p(vx,CH-1-lev,'o'); T.p(vx+1,CH-1-lev,'Y'); w=(a>0) if not an else P.i//2%2; mapa(T,['..Y..','.nbn.','nbbbn','oyYyo','oyWyo','oYyYo','.nbn.'],vx+5-w,CH-41-lev)
     for n in (1,0):
@@ -238,7 +235,7 @@ def robo(P):
     g=int(P.t*8)%4; T.p(BX+3+v+[0,1,1,0][g],y+7+[0,0,1,1][g],'W')
     for i in (0,3): T.p(BX-4+v,y+7+i,'M'); T.p(BX-3+v,y+7+i,'y')
     mapa(T,['.MmooAom.','BMmmoommB','.nbbcbbn.'],BX-5,y+14)
-    mm=(BX-10+3*s*an,y+15); braco2(T,(BX-8+v,y+7),mm,'nbcg',larg=(3.4,3,3),l=(4.8,4.8)); mapa(T,['.oAo.','mcglc','.b.g.','.n.c.'],mm[0]-2,mm[1]-1); mapa(T,['..oAAo.','.moAYAo','MmooAoo','BMmmom.','.BMMB..'],BX-11+v,y+3)
+    mm=(BX-10+3*s*an,y+15); braco2(T,(BX-8+v,y+7),mm,'nbcg',larg=(3.4,3,3),l=(4.8,4.8)); mapa(T,['.oAo.','mcglc','.bcg.','.nb..'],mm[0]-2,mm[1]-1); mapa(T,['..oAAo.','.moAYAo','MmooAoo','BMmmom.','.BMMB..'],BX-11+v,y+3)
     hx,hy=BX-4+v,y-9+P.h; mapa(T,['nbccbn','.nbbn.'],hx+2,hy+11)
     mapa(T,['....MoAm...','...MmoAYm..','..MmooAYYm.','.MmmmooAAoo','.nbcggglllc','.nbxxxxxxxc','.nbxxxxxxxc','.nbxxxxxxxc','.nbbccggggc','..MmooAAom.','..BMmmoomB.'],hx-1,hy)
     for i,c in ((4,'uq'),(5,'qz'),(8,'uq')):
@@ -247,12 +244,12 @@ def robo(P):
 # --- tratadora --------------------------------------------------------------------------------------------------------
 def tratadora(P):
     """Tratadora de dinossauros: trança ruiva, camisa azul, colete de couro, chapéu de aba e a corda enrolada na mão."""
-    T=Tela(W,H); (qx,qy),b=quadril(P); v=verga(P); a=P.ar; an=P.modo=='anda'; s=P.balanco; y=CH-24+b; pe=passo2(P,(8,3),1.6); c=.9*onda(P.t,.2)
+    T=Tela(W,H); (qx,qy),b=quadril(P); v=verga(P); a=P.ar; an=P.modo=='anda'; s=P.balanco; y=CH-24+b; pe=passo2(P,(8,3)); c=.9*onda(P.onda,.2)
     m=(BX+12-(1.6*s if an else 0),y+9-(a>1)); braco2(T,(BX+5+v,y+5),(m[0]-1,m[1]),'nbcg',larg=(4.4,4,3.2),l=(5,5))
     for q,(rx,ry,cc) in enumerate(((4.4,5.4,'oaY'),(2.8,3.6,'moa'))):
         for i in range(26): g=2*math.pi*i/26; T.p(m[0]+2+rx*math.cos(g),m[1]+5+ry*math.sin(g),cc[2] if math.sin(g)<-.3 else cc[1] if i%5 else cc[0])
     mao(T,(m[0]+1,m[1]),'MmTt')
-    perna2(T,P,(qx+3,qy+1),pe[1],'BMmT','KBMm',0,l=(6.4,5.8)) if not an else perna2(T,P,(qx+3,qy+1),pe[1],'KBMm','PKBM',0); S=Tela(W,H); perna2(S,P,(qx-3,qy+1),pe[0],'BmTt','KBMm',1); sobre(T,S,'K')
+    perna2(T,P,(qx+3-an,qy+1),pe[1],'KBMm','KBMm',0,l=(6.4,5.8)); S=Tela(W,H); perna2(S,P,(qx-3+an,qy+1),pe[0],'MmTt','BMmT',1); sobre(T,S,'K')
     mapa(T,['..BMgltTcMB..','.BMmclTcgmMB.','.BMmmbgcgmTM.','.BmTmbcgbmTM.','.BMmmbcgbmmM.','..BMmbcgbmM..','..BMmbcgbMB..','..KBBMYYMBB..'],BX-6,y+3,P,v)
     mapa(T,['..BMmmBMmTM..','.BMmTmBBMmmB.','.BMmMB..BMmB.','..BB......B..'],BX-6,y+11)
     mm=(BX-7+3.2*s*an,y+12+(0 if an else 0)); braco2(T,(BX-5+v,y+6),mm,'nbcg',larg=(5,4.4,3.4),l=(4.8,4.6)); mao(T,(mm[0],mm[1]+1),'MmTt'); mapa(T,['.bcgg.','nbcggc','.nbbc.'],BX-9+v,y+3); mapa(T,['BMmB','BmTM','.BMB'],BX-2,y+11)
@@ -266,17 +263,17 @@ def tratadora(P):
 # --- cogumelo ---------------------------------------------------------------------------------------------------------
 def cogumelo(P):
     """Povo cogumelo: chapéu torto com lamelas e verrugas, corpo de talo com véu rasgado, braços e pernas de raiz e um galho de apoio."""
-    T=Tela(W,H); v=verga(P); a=P.ar; an=P.modo=='anda'; s=P.balanco; b=min(1,P.b); y=CH-21+b; pe=[(p[0]*1.0,p[1]) for p in P.pes] if an else [(-5,0),(5,0)]
-    gx=BX+13; T.traco([(gx-1,CH-27),(gx+1,CH-14),(gx,CH-.5)],[2,2.4,2],lambda f,k:'B' if k<-.2 else 'T' if int(f*9)%4==1 else 'm'); mapa(T,['..jJ.','.JhH.','.hHi.','..i..'],gx-1,CH-31+(a>1)); mapa(T,['hJ.','iHh'],gx-4,CH-25)
+    T=Tela(W,H); v=verga(P); a=P.ar; an=P.modo=='anda'; s=P.balanco; b=P.b; y=CH-21+b; pe=[(p[0]*1.0,p[1]) for p in P.pes] if an else [(-5,0),(5,0)]
+    gx=BX+13; lev=ERGUE[P.k] if an else 0; T.traco([(gx-1,CH-27-lev),(gx+1,CH-14-lev),(gx,CH-.5-lev)],[2,2.4,2],lambda f,k:'B' if k<-.2 else 'T' if int(f*9)%4==1 else 'm'); mapa(T,['..jJ.','.JhH.','.hHi.','..i..'],gx-1,CH-31-lev); mapa(T,['hJ.','iHh'],gx-4,CH-25-lev)
     for n in (1,0):
-        x,yy=BX+pe[n][0],CH+pe[n][1]; r='BMmT' if n else 'MmTt'; q=(BX+(2 if n else -2),y+14); j=junta(q,(x,yy-1),4.4,4.2,1 if an or n else -1); S=Tela(W,H); S.traco([q,j,(x,yy-1.6)],[4.4,3.2,2.8],tom4(r)); mapa(S,['.%s%s%s.'%(r[1],r[2],r[3]),r[1]+r[2]+r[2]+r[1]+r[2],r[0]+'.'+r[1]+'.'+r[0]],x-3+(1 if n or an else 0),yy-3); sobre(T,S)
+        x,yy=BX+pe[n][0],CH+pe[n][1]; r='MMmT' if n else 'MmTt'; q=(BX+(2 if n else -2),y+14); j=junta(q,(x,yy-1),4.4,4.2,1 if an or n else -1); S=Tela(W,H); S.traco([q,j,(x,yy-1.6)],[4.4,3.2,2.8],tom4(r)); mapa(S,['.%s%s%s.'%(r[1],r[2],r[3]),r[1]+r[2]+r[2]+r[1]+r[2],r[0]+'.'+r[1]+'.'+r[0]],x-3+(1 if n or an else 0),yy-3); sobre(T,S,'B')
     braco2(T,(BX+4,y+8),(gx-1,y+8),'BmTt',larg=(3,2.4,2.4),l=(4.8,4.8)); mapa(T,['mTt','MmT','.Mm'],gx-1,y+7)
     mapa(T,['.mTtLLLt.','.mTtLCLt.','mTttLCLLt','mTttLLLLt','mTTttLLtT','mTTtttttT','MmTTtttT.','MmTmTtTmT','MmTTTttTm','.MmTTTmT.','.MMmTTmM.','..MMmmM..'],BX-4,y+3)
     mapa(T,['..tLLLLLLt...','.TtLCLLCLLt..','TtLt.TtLt.tLt','.t...t..T..t.'],BX-6,y+7)      # véu rasgado
     mm=(BX-9+2.4*s*an,y+14); braco2(T,(BX-4,y+9),mm,'MmTt',larg=(3.2,2.6,2.4),l=(4,4)); mapa(T,['mTt','.mT','m.T'],mm[0]-1,mm[1])
     T.p(BX+2,y+7,'m'); T.p(BX+3,y+7,'m')
     # chapéu: 25 de largura, mais alto atrás, lamelas por baixo
-    hx,hy=BX-13+v,y-9+P.h*(P.b<2)
+    hx,hy=BX-13+v,y-9+P.h
     mapa(T,['.......vRRRRv............',
             '.....vRReeeeRRRv.........',
             '....vRRe77eeeRRRRv.......',
@@ -296,14 +293,14 @@ def cogumelo(P):
 # --- sapo -------------------------------------------------------------------------------------------------------------
 def sapo(P):
     """Peixeiro do povo sapo: de lado, agachado nas coxas, papo claro, pele com verrugas e a vara de peixes apoiada no ombro."""
-    T=Tela(W,H); b=P.b; v=verga(P); a=P.ar; y=CH-17+b; bal=[0,1,1,2,1,0,0,-1,-1,-2,-1,0][P.i%12]
+    T=Tela(W,H); b=P.b; v=verga(P); a=P.ar; y=CH-17+b; bal=round(2*onda(P.onda,.05))
     vy=y-1
     # peixes de trás
     def peixe(x,yy,c,d=0): T.p(x,yy,'l'); T.p(x,yy+1,'g'); mapa(T,['.%s.'%c[1],c[0]+c[1]+c[2],c[0]+c[2]+'W',c[0]+c[1]+c[2],c[0]+c[1]+c[2],'.%s.'%c[1],c[0]+'.'+c[1]],x-1+d,yy+2)
     peixe(BX-19+bal//2,vy-2,'cgl'); peixe(BX-15,vy-2,'XUq',bal//2)
     mapa(T,['.iHHhhHi.....','iHHhhhJhHi...','iHHhhhhhhHi..','iHHHhhhhhHi..','.iiHHhhhHi...','...IiHhHi....','...IiHHi.....','..IiHhHi.....','..iHhhhHhHhH.','..iHiJHiJhiJj'],BX,CH-10)
     mapa(T,['....iHHhhHi....','..iHHhhhjjjh...','.iHHhhhjjLLjh..','.iHhhHhjLLLjj..','iHHhhhHhjLLLj..','iHhHhhhhjjLjj..','iHHhhhHhhjjjh..','iIHhhhhhhjjhi..','.iHHhhhhhhhi...','.IiHHhhHHHi....'],BX-9,y+3)
-    mapa(T,['oYYooYYooYo...','XuuXUUuUuXu...','XuUUuUUXuuX...','.XuuXuUUuXX...'],BX-8,y+10)
+    mapa(T,['....oYYooYo...','...XUUuUuXu...','XuUUuUUXuuX...','.XuuXuUUuXX...'],BX-8,y+10)
     # coxa dobrada e pé comprido de perto
     mapa(T,['...iHHhhi.....','..iHhhJhhi....','.iHhJJhhhhi...','.iHhhJhhhHi...','iHHhhhhhHi....','iHhhHhhHi.....','.iHHHHHi......','..iiHHhi......','...iHHhhhi....','IiHhHhhJhHhi..','I.iI.iH.iHh...'],BX-11,CH-11)
     # vara no ombro, com os peixes da frente
@@ -350,12 +347,12 @@ def taverneiro(P):
 # --- varredor ---------------------------------------------------------------------------------------------------------
 def varredor(P):
     """Velho curvado de barba branca: costas arqueadas, casacão gasto com barra rasgada e a vassoura nas duas mãos."""
-    T=Tela(W,H); an=P.modo=='anda'; b=P.b; a=P.ar; v=onda(P.t*2) if P.modo=='faz' else .35*P.balanco; y=CH-28+b; h=P.h
+    T=Tela(W,H); an=P.modo=='anda'; b=P.b; a=P.ar; v=onda(P.t*3) if P.modo=='faz' else .35*P.balanco; y=CH-28+b; h=P.h
     pe=[(p[0]*1.05,p[1]*.8) for p in P.pes] if an else [(-6,0),(4,0)]
     px=BX+17+4*v; topo=(BX+15+1.4*v,y+2); cab=lambda f:(topo[0]+(px-topo[0])*f,topo[1]+(CH-6-topo[1])*f)
     perna2(T,P,(BX+1,CH-11+b),pe[1],'Nnbb','PKBM',0,larg=(5,4.4,3.4),l=(4.4,4.4)); perna2(T,P,(BX-4,CH-11+b),pe[0],'nbbc','KBMm',1 if not an else 0,larg=(5,4.4,3.4),l=(4.4,4.4))
     braco2(T,(BX+4,y+11),cab(.22),'PIii',larg=(4.4,4,3.4),l=(4.6,4.6)); mao(T,cab(.22),'mTtL')
-    w=a if not an else P.i//2%2
+    w=a if not an else (a>0)
     mapa(T,['.......iiHHi.....','....iiHHhhHHii...','..iiHHhJhhHHHHi..','.iiHhhJhhHhHHHHi.','.iHHhhhhHHHiHHHi.','IiHhhhHhHHiIiHi..','IiHhhHhhHiIi.....','IiHhhhHhHiI......','IiiHhHhHHiI......','.IBmTtYTmTB......','.IiHhhHhHiIi.....','IiHhhHHhHHiIi....','IiHhHHhhHiHiI....'],BX-10,y+5)
     mapa(T,[['IiHHiIHhHiIHiI','I.iI.Ii.iI.iI.'],['IiHiIHHhiIiHiI','.I.iI.iIi..Ii.'],['iHHiIIHhHIiHiI','iI.I..iI.Ii.I.']][w],BX-10,y+18)
     mapa(T,['TmT','tTm','TTM'],BX-7,y+12)    # remendo

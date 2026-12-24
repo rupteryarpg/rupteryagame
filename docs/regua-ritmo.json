@@ -1,0 +1,144 @@
+{
+ "herois": {
+  "glad parado": {
+   "folego_s": 2.0,
+   "desce": 3,
+   "lado": 0,
+   "treme": 2,
+   "por_s": 7,
+   "ferve": 8.2
+  },
+  "glad andando": {
+   "por_s": 11,
+   "abre": 78,
+   "desce": 2,
+   "lado": 0,
+   "treme": 4
+  },
+  "viking parado": {
+   "folego_s": 1.86,
+   "desce": 3,
+   "lado": 0,
+   "treme": 2,
+   "por_s": 7,
+   "ferve": 8.5
+  },
+  "viking andando": {
+   "por_s": 11,
+   "abre": 68,
+   "desce": 2,
+   "lado": 0,
+   "treme": 4
+  },
+  "monk parado": {
+   "folego_s": 2.0,
+   "desce": 1,
+   "lado": 0,
+   "treme": 2,
+   "por_s": 7,
+   "ferve": 15.1
+  },
+  "monk andando": {
+   "por_s": 11,
+   "abre": 74,
+   "desce": 2,
+   "lado": 1,
+   "treme": 4
+  },
+  "arch parado": {
+   "folego_s": 1.4,
+   "desce": 2,
+   "lado": 0,
+   "treme": 2,
+   "por_s": 10,
+   "ferve": 5.8
+  },
+  "arch andando": {
+   "por_s": 14,
+   "abre": 71,
+   "desce": 1,
+   "lado": 0,
+   "treme": 4
+  },
+  "clerig parado": {
+   "folego_s": 2.0,
+   "desce": 2,
+   "lado": 0,
+   "treme": 2,
+   "por_s": 7,
+   "ferve": 2.3
+  },
+  "clerig andando": {
+   "por_s": 13,
+   "abre": 66,
+   "desce": 1,
+   "lado": 0,
+   "treme": 4
+  },
+  "pyro parado": {
+   "folego_s": 1.71,
+   "desce": 3,
+   "lado": 0,
+   "treme": 2,
+   "por_s": 7,
+   "ferve": 6.5
+  },
+  "pyro andando": {
+   "por_s": 11,
+   "abre": 57,
+   "desce": 2,
+   "lado": 0,
+   "treme": 4
+  }
+ },
+ "faixas": {
+  "parado": {
+   "folego_s": [
+    1.4,
+    2.0
+   ],
+   "desce": [
+    1,
+    3
+   ],
+   "lado": [
+    0,
+    0
+   ],
+   "treme": [
+    2,
+    2
+   ],
+   "por_s": [
+    7,
+    10
+   ],
+   "ferve": [
+    2.3,
+    15.1
+   ]
+  },
+  "andando": {
+   "por_s": [
+    11,
+    14
+   ],
+   "abre": [
+    57,
+    78
+   ],
+   "desce": [
+    1,
+    2
+   ],
+   "lado": [
+    0,
+    1
+   ],
+   "treme": [
+    4,
+    4
+   ]
+  }
+ }
+}

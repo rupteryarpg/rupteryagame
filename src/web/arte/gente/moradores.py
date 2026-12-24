@@ -1,18 +1,19 @@
 """Os moradores da cidade, um por função: cada um com a sua silhueta. Quem chama é exporta.py. Os refeitos em 24/12/2026 estão em povo.py."""
 from corpo import *
-from povo import POVO,mapa
+from povo import POVO,mapa; from vulto import sobre
 CINZA='nbcg'; ACO='bcgl'
 def base(P,alt=10,abre=0):
     """quadril e ombro na pose"""
-    b=P.b; return (BX,CH-alt+.5*b),(BX,CH-alt-10+b),b
+    b=P.b; return (BX,CH-alt+(b+1)//2),(BX,CH-alt-10+b),b
 def lagarto(P):
     """Carregador do povo lagarto: rabo comprido, tanga de couro e um caixote no ombro."""
-    T=Tela(W,H); q,o,b=base(P); o=(o[0]+1,o[1]); s=1.6*onda(P.t,.2)
+    T=Tela(W,H); q,o,b=base(P); o=(o[0]+1,o[1]); s=1.6*onda(P.onda,.2)
     T.traco([(q[0]-2,q[1]),(BX-9,q[1]+4),(BX-15,q[1]+4-s),(BX-19,q[1]-1-2*s)],[6,4.4,3,1.2],lambda f,k:'a' if k<-.35 else 'o' if k<.4 else 's')
     braco(T,(o[0]+4,o[1]+2),(BX+8-1.6*P.balanco,q[1]-1),'soa','oa',larg=(4,3.6,3))
-    for n,x in ((1,2),(0,-2)):
-        p=(BX+x*.7+P.pes[n][0],CH+P.pes[n][1]); r='srr' if n else 'roa'
-        T.traco([(q[0]+x,q[1]),junta((q[0]+x,q[1]),(p[0]-1,p[1]-3),5,5,1),(p[0]-1,p[1]-2)],[5,4.4,2.8],lambda f,k:r[0] if k>.3 else r[2] if k<-.5 else r[1]); T.carimbo(['.%s%s..'%(r[1],r[1]),r[0]+r[1]*3+'W'],round(p[0])-3,round(p[1])-2)
+    an=P.modo=='anda'
+    for n,x in ((1,2),(0,-2)):      # as mesmas pernas parado e andando: coxa presa ao quadril, unha clara na ponta
+        p=(BX+(0 if an else x*.7)+P.pes[n][0],CH+P.pes[n][1]); r='srr' if n else 'roa'; k0=(q[0]+x*(.6 if an else 1),q[1]); j=junta(k0,(p[0]-1,p[1]-3),5+.5*an,5+.5*an,1); S=Tela(W,H)
+        S.traco([k0,j,(p[0]-1,p[1]-2)],[5,4.4,2.8],lambda f,k:r[0] if k>.3 else r[2] if k<-.5 else r[1]); S.carimbo(['.%s%s..'%(r[1],r[1]),r[0]+r[1]*3+'W'],round(p[0])-3,round(p[1])-2); sobre(T,S,'v')
     pano(T,[(o[1],BX-5,BX+6),(o[1]+5,BX-5,BX+6),(q[1]+1,BX-4,BX+4)],'rooa'); pano(T,[(o[1]+1,BX+1,BX+5),(q[1],BX,BX+4)],'aLCC')
     for y in (3,5,7): 
         for x in range(1,5): T.p(BX+x,o[1]+y,'L')
@@ -50,7 +51,7 @@ def rocha(T,cx,cy,rx,ry,claro=0,racha=0,semente=0):
     T.d.update(S)
 def golem(P):
     """Florista de pedra: ombros largos, braços pesados com vão até o tronco, testa torta e um jardim florido nas costas."""
-    T=Tela(W,H); b=P.b; k=P.i%12; s=[0,1,1,1,2,2,2,1,1,1,0,0][k]*.5; g=[0,0,1,1,1,1,1,0,0,0,-1,-1][k]; bb=b+P.h
+    T=Tela(W,H); b=P.b; k=P.k; s=[0,0,1,1,1,2,2,2,2,1,1,1,0,0][k]*.5; g=[0,0,0,0,1,1,1,1,1,1,0,0,0,0][k]; bb=b+P.h
     # braço de longe, com a flor
     mx=BX+20
     rocha(T,BX+11,CH-27+bb,5.6,5.4,-1,1,3); rocha(T,BX+15,CH-20.5+bb,4,4.6,-1); rocha(T,BX+17,CH-14+bb,4.6,4.6,0,1,2)
@@ -65,11 +66,11 @@ def golem(P):
     mapa(T,['h.....h.....h','HhH.hHHhH.hHh','iHiHiHiHiHiHi','.i.i..i..i.i.'],BX-6,CH-16+b)     # cinto de cipó
     # jardim: folhas em ponta, em três camadas, e flores de tamanhos diferentes
     for x,y_,r in ((-17,-33,3.6),(-11,-37,4.8),(-3,-39,5),(3,-36,3.6)):
-        T.bola((BX+x-g*.5,CH+y_+bb),r,lambda u,v:'h' if v<-.3 and u>-.4 else 'H' if v<.35 else 'i')
+        T.bola((BX+x-g,CH+y_+bb),r,lambda u,v:'h' if v<-.3 and u>-.4 else 'H' if v<.35 else 'i')
         for q in range(9):
-            an=-2.9+q*.36; L=r+2.2+(q*7%3)*.7; ex,ey=BX+x-g*.5+math.cos(an)*L,CH+y_+bb+math.sin(an)*L
-            T.traco([(BX+x-g*.5+math.cos(an)*r*.5,CH+y_+bb+math.sin(an)*r*.5),(ex,ey)],[2,1],lambda f,v:'J' if f>.55 and q%3 else 'h' if q%2 else 'H')
-    for x,y_,f in ((-18,-35,['.F.','FYF','.F.']),(-10,-41,['.ee.','eRRe','eYRe','.ee.']),(-4,-44,['.A.','AmA','.A.']),(-13,-34,['WlW','lYl','WlW']),(-6,-37,['.f.','fpf','.f.'])): mapa(T,f,BX+x-1-g*.5+(.5 if (k+x)%6<3 else 0),CH+y_+bb)
+            an=-2.9+q*.36; L=r+2.2+(q*7%3)*.7; ex,ey=BX+x-g+math.cos(an)*L,CH+y_+bb+math.sin(an)*L
+            T.traco([(BX+x-g+math.cos(an)*r*.5,CH+y_+bb+math.sin(an)*r*.5),(ex,ey)],[2,1],lambda f,v:'J' if f>.55 and q%3 else 'h' if q%2 else 'H')
+    for x,y_,f in ((-18,-35,['.F.','FYF','.F.']),(-10,-41,['.ee.','eRRe','eYRe','.ee.']),(-4,-44,['.A.','AmA','.A.']),(-13,-34,['WlW','lYl','WlW']),(-6,-37,['.f.','fpf','.f.'])): mapa(T,f,BX+x-1-g,CH+y_+bb)
     # cabeça afundada entre os ombros: nuca, testa torta que faz sombra, queixo largo
     hy=CH-33+b+P.h; rocha(T,BX+6,hy,6.4,5.4,0); rocha(T,BX+8,hy+4.4,5,3,0)
     mapa(T,['.gll.....','cggglll..','nccggggll','Nnnnccggl','.NNNnnnnn'],BX+2,hy-4)

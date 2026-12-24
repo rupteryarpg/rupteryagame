@@ -86,7 +86,7 @@ const RPQuests=window.RPQuests=(()=>{
    const s=guardas()?0:Math.round(Math.sin(t*4)*2);if(!guardas())glifo(c,'nova',x,y-78+s);return}
   if(viuPreso&&!saida&&!soltando){viuPreso=false;luz(x,y);saida={t:worldTime,x0:x};pede('lista')}
   if(!saida){if(conversaAberta?.quem===m.preso.quem)LateralGente.pinta(c,m.preso.quem,'parado',x,y,t,{vira:p.x<x});return}
-  const u=worldTime-saida.t,l=m.preso.n%2?1:-1;if(u<2.6){c.save();c.globalAlpha=Math.min(1,(2.6-u)*1.6);LateralGente.pinta(c,m.preso.quem,'anda',x+l*u*66,y,t,{vira:l<0,andou:u*66,ciclo:27.9});c.restore()} // para o lado da entrada do trecho
+  const u=worldTime-saida.t,l=m.preso.n%2?1:-1;if(u<2.6){c.save();c.globalAlpha=Math.min(1,(2.6-u)*1.6);LateralGente.pinta(c,m.preso.quem,'anda',x+l*u*52,y,t,{vira:l<0,andou:u*52,ciclo:35.4});c.restore()} // para o lado da entrada do trecho
  }
  // O que falta neste andar, para o painel do alto: [texto, está livre?].
  function objetivo(n,vivos){

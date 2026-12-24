@@ -57,7 +57,7 @@ Primeiro `python3 -I src/web/ferramentas/parecido.py prova`: ele tem de reprovar
 | Peças vizinhas se separam pela cor, e o objeto na mão se reconhece no tamanho real | folha em 1x |
 | Dobra, costura, placa ou pelo dentro de cada material; nada de bloco liso | `mancha` e `tons_por_material`; recorte em 4x |
 | Arma, cabo ou cajado apoiado no chão não muda de tamanho nem flutua; nada some entre dois quadros | tira inteira, quadro a quadro |
-| Parado, o corpo respira: cabeça, tronco e pano se mexem em tempos diferentes, com `mexe` perto de 20% ou mais. Menos que isso, só com motivo escrito | régua `laco` e a tira |
+| Parado, o corpo respira como o dos heróis: ver a lista Movimento. Muito pixel mudando não é vida: nos heróis só 2 a 15% dos pixels do tronco trocam de cor entre dois quadros, e mais que isso é tremor | lista Movimento |
 | Bicho grande tem coxa, joelho, pata, unha e linha da boca; pele com escama ou dobra, não mancha borrada | recorte em 4x |
 | Fogo e luz têm forma, com língua e brasa; toda chama tem haste, cesto ou fornalha embaixo; porta aberta mostra o que há dentro | recorte em 4x |
 | Perna, bota e postura próprias: dois moradores não dividem as mesmas pernas | os 15 px de baixo de cada um, só a silhueta, lado a lado |
@@ -70,6 +70,41 @@ Primeiro `python3 -I src/web/ferramentas/parecido.py prova`: ele tem de reprovar
 | Laje do chão cresce em direção à frente, com junta visível também no meio da rua | tela inteira em 1x |
 
 Entregue um veredito por item, em JSON: `item`, `tipo`, `veredito`, `motivo`, `mudar`.
+
+## Encaixe de casa, porta e janela
+Para todo prédio de frente para a rua. Em 24/12/2026 a cidade foi ao ar com o desenho, a altura e a repetição das portas conferidos, e o dono viu na hora: "as portas e as casas estão desalinhadas". Ninguém tinha olhado o encaixe.
+1. `python3 src/web/ferramentas/encaixe.py prova`: a cidade recusada tem de reprovar inteira. Se deixar passar, a régua quebrou: pare e avise.
+2. `python3 src/web/ferramentas/encaixe.py`: nenhuma casa pode sair com `FORA`.
+3. Olhe cada prédio dentro do jogo, em 1x e ampliado 4 vezes, com o herói na frente.
+
+| Item | Como conferir |
+| --- | --- |
+| Porta, janela e viga inteiras: a soleira, o peitoril, a cinta e a tábua são uma linha só, sem degrau de 1 px no meio | `tiras` 0; recorte da porta em 4x |
+| A porta fica dentro do batente, com a pedra do alto no meio e a mesma largura de pedra dos dois lados | recorte da porta em 4x |
+| Nenhuma janela, folha, viga ou placa por cima do batente; viga que chega em porta ou janela chega no meio dela | `encaixe.py`; recorte da fachada |
+| Janelas do mesmo andar na mesma altura; a de cima alinhada com a de baixo ou com a porta | fachada inteira |
+| Base da casa reta e na mesma linha das vizinhas; nada flutua nem afunda na rua | `piso`; tela inteira em 1x |
+| O lugar em que se toca para entrar é o da porta desenhada | `lateral.js` → `lugares`; `encaixe.py` |
+| Acabamento de ruína (`gasta`, que corta a peça em tiras) só em pedra bruta, nunca em casa, porta ou móvel | `grep gasta` no gerador |
+
+## Movimento
+Vale para todo personagem, monstro e morador, e **só se julga no jogo, em sequência**. Folha parada não serve: em 24/12/2026 os 18 moradores passaram por folhas e tiras, foram ao ar, e o dono recusou todos ("todos estão bugados"): o corpo balançava de lado, uns 20% do tronco trocava de cor a cada quadro, andavam a 6 desenhos por segundo e sumiam por um instante ao parar.
+1. `python3 -I src/web/ferramentas/ritmo.py prova`: tem de reprovar ao menos 22 dos 28 movimentos recusados (`docs/referencias/reprovados/movimento/`). Se deixar passar, a régua quebrou: pare e avise.
+2. `python3 -I src/web/ferramentas/ritmo.py`: ritmo de cada um contra a faixa dos heróis (`docs/regua-ritmo.json`). Fora da faixa é `não passou`.
+3. O filme do jogo: `ferramentas/filme-cidade.cjs` roda o jogo de verdade e `ferramentas/filme-cidade.py` monta uma folha por morador, com um herói fazendo a mesma coisa em cima. Leia quadro a quadro, da esquerda para a direita, comparando com a fila do herói.
+
+| Item | Como conferir |
+| --- | --- |
+| Respira no tempo dos heróis: 2,0 s no Cavaleiro, na Clériga e no Monge, 1,9 no Viking, 1,4 no Arqueiro; 7 quadros por segundo (o Arqueiro, 10) | `folego_s` e `por_s`; na fita do tempo, os degraus têm largura parecida com a do herói |
+| O corpo desce reto, 1 a 3 px, a cabeça junto ou um quadro depois; nada anda de lado, os pés não saem do lugar | `desce`, `lado`, `treme`; fila PARADO |
+| Nada ferve: roupa, pele e objeto guardam o desenho de um quadro para o outro; pano comprido balança inteiro, em onda | `ferve` até 15; fila PARADO ampliada 4 vezes |
+| Anda a 11 a 14 desenhos por segundo (velho e filhote, 9 ou mais), com pernas presas ao quadril, que abrem igual nos dois passos, cruzam e se distinguem uma da outra como as do herói; a cor de cada perna é a mesma em todos os quadros | `por_s`, `abre`; fila ANDANDO |
+| O corpo sobe e desce 1 a 2 px a cada passo, sem balançar de lado | `desce`, `lado` |
+| Cajado, poste e galho são peças rígidas: parado não mudam de tamanho; andando, sobem e fincam, nunca arrastam. Braço ou alça escondidos por um gesto continuam lá | todas as filas |
+| O pé de apoio fica firme no chão | fita PÉS NO CHÃO: riscos em pé, em escada, como na do herói |
+| Ao parar, a cabeça não pula, ninguém some e a roupa, a perna e o sapato têm as mesmas cores de andando | fila CHEGANDO E PARANDO |
+| Ao virar, vira de uma vez, no mesmo lugar, e sai andando para o lado em que olha | fila VIRANDO E SAINDO |
+| Pixel do mesmo tamanho que o do herói na mesma imagem, e a mesma sombra no chão | qualquer fila, ampliada 4 vezes |
 
 ## Personagem, monstro e morador
 `regua.py boneco` e `regua.py laco` sobre as tiras; `arte/gente/prova.py` para os moradores da cidade.
