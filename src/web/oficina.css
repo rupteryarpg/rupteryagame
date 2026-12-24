@@ -684,8 +684,10 @@ html body.rp-touch #rp-idas{top:calc(var(--rp-coins-fim,150px) + 8px);right:8px}
 html body.rp-touch #rp-idas button{font-size:17px;min-width:118px}
 /* A linha do botão principal fica sempre na mesma altura; o que não cabe ao lado dele sobe para a linha de cima, longe do herói, que está no meio da tela. */
 @media(orientation:landscape){html body.rp-touch #rp-idas{top:auto;bottom:calc(100% - 174px);flex-flow:row-reverse wrap-reverse;align-items:center;max-width:330px}html body.rp-touch #rp-idas button:nth-child(2){max-width:200px}}
-@media(orientation:landscape) and (max-width:760px){html body.rp-touch #rp-idas{max-width:244px}html body.rp-touch #rp-idas button:first-child{min-width:186px}html body.rp-touch #rp-idas button:nth-child(2){max-width:144px}}
+@media(orientation:landscape) and (max-width:760px){html body.rp-touch #rp-idas{max-width:244px}html body.rp-touch #rp-idas button:first-child{min-width:118px;margin-left:68px}html body.rp-touch #rp-idas button:nth-child(2){max-width:104px}}
 @media(orientation:landscape) and (max-height:384px){html body.rp-touch #rp-idas{right:114px}}
+/* A menor de todas: a linha sobe para o canto, em cima de Alvo e PvP. No lugar de antes ela tapava o rosto da Cartógrafa e o de quem está na gaiola. */
+@media(orientation:landscape) and (max-width:700px) and (min-height:370px) and (max-height:384px){html body.rp-touch #rp-idas{right:8px;bottom:calc(100% - 158px)}}
 /* Ofícios da casa (oficios.js): janela da forja, das jóias e da Encantadora; brilho na tela depois de uma melhoria. */
 html body #kt-encanto.of-janela{width:min(560px,94vw);max-height:86vh;display:flex;flex-direction:column}
 html body #kt-encanto.of-janela .of-lista{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
