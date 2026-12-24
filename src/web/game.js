@@ -637,7 +637,8 @@ function repovoar(z){bando(z);if(poolID===z.id)monsters=pools.get(z.id);window.d
 function bando(z){
   const pack=[];
   for(const [i,id,x,y,group,seconds] of z.spawns){
-   const cfg=Ecos.balance({...MOB_TYPES[id],zone:z.id});
+   const cfg=Ecos.balance({...(z.noNivel?z.noNivel(id,i):MOB_TYPES[id]),zone:z.id});
+   if(z.noNivel)cfg.units=MOB_TYPES[id].hp; // no banco a vida continua nas unidades da criatura original
    if(!walkable(x,y)||!cfg.hp)throw Error('Posição inválida '+id+' '+x+','+y);
    const home=center(x,y);
    pack.push({uid:++uid,id,cfg,passive:!!cfg.passive,...home,home,step:null,hp:cfg.hp,maxhp:cfg.hp,flip:i%2===1,phase:i*.31,dead:false,moving:false,nextAtk:0,actionEnd:0,nextPath:0,patrolAt:Infinity,route:[],aggro:false,index:i,group,seconds});Elites.local(pack.at(-1))
@@ -826,6 +827,13 @@ for(const [id,base,name,nivel,espolio] of [
 const NIVEL_HUNT={w_slime:10,liz:12,kob:18,lance:32,pal:38,hammer:44};
 for(const [id,n] of Object.entries(NIVEL_HUNT))Object.assign(MOB_TYPES[id],{level:n,hp:Math.round(vidaBase(n)),dmg:Math.round(7+2.15*n),gold:4+2*n,xp:22+11*n});
 for(const m of new Set(Object.values(MOB_TYPES)))if(m.hp&&!m.passive&&!m.boss)m.hp+=80;
+// O mesmo monstro em outro nível (dungeons, a partir do 20): vida, dano, ouro, XP e defesas da curva das hunts. Igual a bicho_no_nivel, em
+// servidor/saque-e-dungeon.sql. A ficha no nível novo entra em monsterTypes como 'id@nível', com os elementos do original.
+function noNivel(id,n){
+ const T=window.rupteryaRPG.monsterTypes,a=MOB_TYPES[id],ficha=id+'@'+(n=Math.max(20,n)),d=k=>Math.floor((k*n+5)/10);
+ T[ficha]??={...T[id],level:n,def:5+d(9),mdef:4+d(7)};
+ return {...a,ficha,level:n,hp:484+22*(n-20),dmg:Math.round(7+2.15*n),gold:4+2*n,xp:22+11*n,title:a.name+' · '+n}
+}
 
 const villagers=[['alchemist','Alquimista',12,68,46],['blacksmith','Ferreiro',16,72,39],['enchanter','Encantadora',22,68,45]];
 for(const [k,name,x,y,h] of villagers){
@@ -1507,7 +1515,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,noNivel,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.

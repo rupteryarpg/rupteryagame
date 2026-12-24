@@ -74,7 +74,8 @@ function reason(i,id,level,eq={}){
 }
 // Dez espaços de equipamento. Peças dos espaços antigos continuam no save até o jogador guardar.
 const positions=['helmet','neck','weapon','chest','offhand','hands','ring','ring2','legs','boots'];
-const retired=new Set(['back','ear','wrist','waist','extra','loot']);
+// Quedas (saque.json, a mesma cópia do servidor: cat_config 'saque'): até que raridade a hunt solta e os espaços que saíram do jogo.
+const SAQUE=/* @json saque.json */null,retired=new Set(SAQUE.fora);
 // O segundo anel precisa da atualização do servidor (servidor/segundo-anel.sql).
 const ring2Live=true;
 const ringSlot=(k,i)=>k===i?.slot||k==='ring2'&&i?.slot==='ring'&&ring2Live;
@@ -1255,5 +1256,5 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include lote.js
 // @include fontes.js
 // @include wiki.js
-return {fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {saque:SAQUE,fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

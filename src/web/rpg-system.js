@@ -303,11 +303,11 @@ Object.assign(data.mobs,{
      window.rpSaveTown?.();return
    }
    if(m.cfg.elite)Armory.stars.localDust(Elites.rows[m.cfg.elite].dust);
-   if(m.cfg.boss)for(const i of Armory.entries)if(i.source===m.id&&Math.random()<i.chance)award(i);
+   if(m.cfg.boss)for(const i of Armory.entries)if(i.source===m.id&&!Armory.saque.fora.includes(i.slot)&&Math.random()<i.chance)award(i);
    if(p.kills%5===0)award(byId['ferro-ritual']);
    // Espólio próprio do monstro (Armory.espolio): cada item tem a sua chance por abate.
    for(const [id,chance] of Armory.espolio[m.id]||[])if(Math.random()<HuntRules.rate(m,chance)){const it=byId[id];award(it);if(it.rank>=3){float(m.x,m.y-72,'★ '+it.name,'#ffd765');log('Espólio raro: '+it.name,'good')}}
-   if(Armory.used(bag)>=s.capacity||Math.random()>=Elites.equipmentRate(m))return;const lvl=data.mobs[m.id]?.level||1;const eligible=data.items.filter(i=>i.kit&&!i.baseId&&!i.source&&i.slot&&!i.premium&&i.level<=Elites.lootLimit(m,lvl)&&i.allowed.includes(p.id));if(!eligible.length)return;
+   if(Armory.used(bag)>=s.capacity||Math.random()>=Elites.equipmentRate(m))return;const lvl=data.mobs[m.id]?.level||1;const eligible=data.items.filter(i=>i.kit&&!i.baseId&&!i.source&&i.slot&&!Armory.saque.fora.includes(i.slot)&&(m.cfg.boss||(i.rank||0)<=Armory.saque.tetoHunt)&&!i.premium&&i.level<=Elites.lootLimit(m,lvl)&&i.allowed.includes(p.id));if(!eligible.length)return;
   const rare=eligible.filter(i=>i.level>=Math.max(5,p.level-10)),common=eligible.filter(i=>!rare.includes(i)),pool=rare.length&&Math.random()<.22?rare:common.length?common:eligible;
   const item=pool[Math.floor(Math.random()*pool.length)];award(item);
  }
