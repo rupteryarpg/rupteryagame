@@ -79,7 +79,7 @@
  "item": [
   ["regua", "Todo ícone dentro da faixa dos itens do jogo.", "regua.py item: nenhum com dois números fora; e dois exemplos ruins de propósito são reprovados"],
   ["parecido", "Ao lado de 3 peças do jogo do mesmo espaço, ampliada 10 vezes: mesmo contorno, luz e tons.", "folha ampliada, primeiro sem os nomes"],
-  ["le", "Reconhece-se a peça e o set em tamanho real, na mochila e na ficha.", "folha em 1x sobre o fundo da mochila; captura da ficha"],
+  ["leitura", "Reconhece-se a peça e o set em tamanho real, na mochila e na ficha.", "folha em 1x sobre o fundo da mochila; captura da ficha"],
   ["set", "As peças do set combinam entre si, e o set não é outro set com a cor trocada.", "sets lado a lado, em cor e em cinza"],
   ["dono", "Cada personagem recebe só a arma e a armadura que usa. Nada de espaço que saiu do jogo.", "servidor/teste/premios.cjs: os oito heróis vestem tudo"],
   ["nome", "Nome com identidade, curto, e na lista de rascunhos para o dono.", "docs/HISTORIA.md"],
