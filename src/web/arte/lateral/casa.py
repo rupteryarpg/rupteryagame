@@ -1,8 +1,10 @@
-# Casa do jogador: salão de aventureiro à noite. É a primeira tela do jogo.  python3 casa.py  desenha e grava lateral-arte.js.
+# Casa do jogador: salão de aventureiro à noite.  python3 casa.py  desenha os níveis 1 (`casa`, simples) e 2 (`casa2`, arrumada) e grava lateral-arte.js.
+# Tapete, luminária, mesa, janela e troféus são de cada jogador: ficam fora da cena, em casa_moveis.py.
 # Da esquerda para a direita: porta, forja (Ferreiro), janela para o vale (Alquimista), canto violeta (Encantadora), lareira com o crânio do
 # dragão, parede da caça (Casa de Caça) e escada. Luz só de fonte desenhada: fogo, forja, lampiões, magia e a lua que entra pela janela.
 # Medidas: x=0 é a coluna 24 e x=512, o fim da 39. O nome de cada morador fica entre y=-51 e y=-39: ali a parede é calma e escura.
 import pincel,cena,vida,dungeon,pecas
+N=2 # nível da casa que está sendo desenhada
 M=264;W=512+2*M;PORAO=392 # a sala tem 16 colunas; a arte passa 264 px de cada lado, para encher a tela mais larga
 for m_ in (pincel,cena,vida,dungeon,pecas):m_.MARGEM=M;m_.LARG=W
 from pecas import *
@@ -13,7 +15,7 @@ VIO=pal('120a1e 20122f 341c4a 4c2a68 683c8a 8654a8 a878c6');VINHO=pal('1a0a10 2c
 FOGO=pal('5a0c1a 8b1120 c81f14 f0400c ff6a10 ff960c ffc424 ffe872 fffbd0');NOITE=pal('0d1230 131b42 1b2958 273d72 3a5a8e 5880aa 86abc2 b8d2d4')
 VERDE=pal('14200f 24341a 3a4e26 56683a 7a8a4c a8b06c');LILAS=pal('20142c 3a2a50 5c4880 8470ae b4a4d6');PIMENTA=pal('2a0a0c 581214 8c1e18 c03a22 e86a3a')
 JAN=(201,80,-62,29,-16) # janela: meio, meia largura, linha em que o arco nasce, altura do arco, peitoril
-tora=lambda o,L,p,s,**k:raizona(o,MP(L),p,s,**k)
+tora=lambda o,L,p,s,**k:raizona(o,MP(L) if o.shape[1]==W else L,p,s,**k)
 def grade(h,y0):yy,xx=np.mgrid[0:h,0:W].astype(float);return xx-M,yy+y0
 def multiplica(o,m,k):o[m,:3]=(o[m,:3]*(k[m][:,None] if isinstance(k,np.ndarray) else k)).astype(np.uint8)
 # ---------- madeira ----------
@@ -195,7 +197,6 @@ def lareira(p):
     v,f=arco(408,25,-26,-45,9,W,ALT);aduelas(p,v,f,PED,649,8,10);d=np.hypot((x-408)/27.,(y+2)/44.);g=tinta(np.clip(.95-d*.80+(fbm(W,ALT,6,5,651,2)-.5)*.35,.02,.99),pal('0a0509 1a0a0c 35100e 5e1c10 943012 cc5418'),.5);p[v]=g[v];z=v&(y>6);p[z,:3]=PED[1]
     for s in (-1,1):tora(p,[(408+s*42,-58,4.6),(408+s*41,-48,4.2),(408+s*36,-41,3)],CAR,653+s,casca=.35) # mísulas
     q=vazio(124,10);k=np.ones((9,122),bool);k=quebra(np.pad(k,3),657,1.6,9)[3:-3,3:-3];yy=np.arange(9)[:,None];t=.60+.30*(yy<2)-.30*(yy>6)+(fbm(122,9,26,2.2,659,3)-.5)*.6;q[:9,:122][k]=tinta(np.clip(t,.05,.98),CAR,.12)[k];na_parede(p,contorna(gasta(q,661,(9,22)),'0c070a'),346+M,-59+HOR,3,6,.42)
-    a=recorta(cranio());na_parede(p,a,409-a.shape[1]//2+M,-53-a.shape[0]+HOR,5,6,.40)
     for i,(xx,yy,c_,r) in enumerate(((397,4,30,4),(414,5,34,4.4),(406,-1,32,3.6))):tora(p,[(xx-c_/2,yy,r),(xx,yy-1.5,r),(xx+c_/2,yy+.5,r)],pal('0b0607 170c0b 2a1410 47200f 7a3410 c25a18'),663+i,sombra_=False)
 def forja(p):
     """fornalha de pedra com a coifa de ferro batido e a chaminé; o fole e o monte de carvão do lado"""
@@ -234,23 +235,30 @@ def pilares(p):
                 X_=int(x+d)+M;Y_=int(y0+HOR+(d*d)*.03);k=p[Y_-2:Y_+3,X_,3]>0;c_=F[np.clip(np.array([3,4,3,2,0])-(d>3)-(d<-6),0,4)];p[Y_-2:Y_+3,X_,:3][k]=c_[k]
 def coisas(p,c):
     """o que está pendurado e encostado: em cada canto, a história de um morador"""
-    e=espada();E=vazio(W,ALT)
-    for g in (38,142):a=deita(e,g);na_parede(p,a,78-a.shape[1]//2+M,-73-a.shape[0]//2+HOR,3,4,.5)
-    na_parede(p,brasao(33,37,811),78-17+M,-92+HOR,4,5,.42)
-    # mapa da caça, com a rota em vermelho e a adaga que prende
-    w,h=50,36;m=quebra(np.pad(np.ones((h-4,w-4),bool),5),821,2.4,6)[3:-3,3:-3];t=.62+(fbm(w,h,12,9,823,3)-.5)*.55-.20*(np.arange(w)/w);a=vazio(w,h);a[m]=tinta(np.clip(t,.05,.95),pal('221511 3a271c 553d29 6f5338 886a48 9e805a'),.14)[m];L=np.abs(fbm(w,h,16,12,825,2)-.5)<.026;a[L&m,:3]=pal('2c1a12')[0];r=random.Random(7)
-    for X_,Y_ in ((10,10),(15,12),(12,15),(33,24),(38,22)):
-        for j in range(5):a[Y_+j,X_-j//2:X_+j//2+1,:3]=pal('2c1a12')[0]
-    for i in range(0,30):
-        X_=8+i;Y_=int(26-9*math.sin(i*.13)+.12*i)
-        if i%3<2:a[Y_:Y_+2,X_,:3]=pal('b01c14')[0]
-    for i in range(-3,4):a[min(h-3,max(2,22+i)),38+i,:3]=pal('b82a1c')[0];a[min(h-3,max(2,22+i)),38-i,:3]=pal('b82a1c')[0]
-    na_parede(p,deita(contorna(a,'140c0c'),3),455+M,-92+HOR,3,4,.5)
-    tora(p,[(495,8,1.7),(497,-12,1.6),(500,-37,1.5)],CAR,831);a=vazio(23,17);yy,xx=np.mgrid[0:17,0:23].astype(float);X=np.abs(xx-11);m=(X>1)&(X<10.5-.05*(yy-8)**2)&(np.abs(yy-8)<2.2+X*.62);tt=.52+.30*(X>8)-.02*(xx-11)-.03*(yy-8)+(ruido(23,17,4,3,833)-.5)*.3;a[m]=tinta(np.clip(tt,.05,.98),FER,.1)[m];na_parede(p,deita(contorna(a,'0b0810'),-6),487+M,-40+HOR,2,3,.5)
     P=lambda a,x,dy:base(p,a,x+M,HOR+dy)
     pb=lambda a:troca(a,CAR,.02,.92)
-    for a,x,dy in ((peca('ctBarrel'),-84,7),(pb(peca('ctCrate')),-60,8),(peca('ctLogs'),-196,8),(peca('ctLogs'),-214,9),(vira(peca('ctLogs')),-205,-7),(peca('ctUrn'),272,8),(peca('ctBarrel'),597,7),(peca('ctBarrel'),621,8),(peca('ctTall'),735,7),(peca('ctChest'),672,9),(peca('ctPitcher2'),692,9),(peca('ctCrate'),757,9)):P(a,x,dy)
-    for x,a in ((252,frasco(FR['alto'],('123a5a','58c8ff'),6)),(262,frasco(FR['bojo'],('4a1450','e070f0'),7)),(273,frasco(FR['pote'],('5a3a08','ffc040'),5)),(243,frasco(FR['gota'],('0c4a30','70f0a0'),6))):c.acesa(a,x,-16)
+    if N==1: # o básico: lenha, uma caixa, um balde e tábua por cima do vidro quebrado
+        for a,x,dy in ((peca('ctLogs'),-196,8),(peca('ctLogs'),-214,9),(peca('ctLogs'),342,9),(contorna(pb(peca('ctCrate')),'0c070a'),318,8),(pb(peca('ctCrate')),-66,8),(peca('ctBarrel'),597,7),(peca('ctCrate'),757,9)):P(a,x,dy)
+        cx,l=JAN[0],JAN[1]
+        for x,y,w,g,sd in ((cx+44,-32,66,-9,821),(cx+48,-52,58,7,823),(cx-50,-26,40,12,825)):
+            k=quebra(np.pad(np.ones((8,w),bool),3),sd,1.4,8)[3:-3,3:-3];yy=np.arange(8)[:,None];tt=.52+.24*(yy<2)-.26*(yy>5)+(fbm(w,8,20,2.2,sd+1,3)-.5)*.6;a=vazio(w,8);a[k]=tinta(np.clip(tt,.05,.95),CAR,.12)[k]
+            for q in (4,w-5):a[3:5,q:q+2,:3]=FER[5]
+            na_parede(p,deita(contorna(a,'0c070a'),g),x-w//2+M,y+HOR,2,3,.5)
+        return
+    for a,x,dy in ((peca('ctBarrel'),-84,7),(pb(peca('ctCrate')),-60,8),(peca('ctLogs'),-196,8),(peca('ctLogs'),-214,9),(vira(peca('ctLogs')),-205,-7),(peca('ctBarrel'),597,7),(peca('ctBarrel'),621,8),(peca('ctTall'),735,7),(peca('ctChest'),672,9),(peca('ctPitcher2'),692,9),(peca('ctCrate'),757,9)):P(a,x,dy)
+    P(cama(),330,12)
+def cama(w=66,h=40):
+    """cama de tora no nicho: cabeceira alta à direita, estrado de tábua, colchão de linho, manta de lã clara com uma barra vinho e travesseiro branco"""
+    o=vazio(w,h);yy,xx=np.mgrid[0:h,0:w].astype(float);LIN=pal('6a5c60 948488 bcaeac dcd2c8 f4ecdc fffaf0');n=(fbm(w,h,18,3,841,2)-.5)*.5
+    r=(xx>5)&(xx<w-6)&(yy>27)&(yy<36);o[r]=tinta(np.clip(.60+.26*(yy<29)-.30*(yy>33)-.03*(yy-27)+n,.05,.95),CAR,.1)[r]                       # estrado
+    r=(xx>5)&(xx<w-6)&(yy>=20)&(yy<=28);o[r]=tinta(np.clip(.80-.07*(yy-20)+n*.3,.1,.95),LIN,.1)[r]                                          # colchão
+    c=(xx>5)&(xx<w-22)&(yy>=16+.7*np.sin(xx*.17+.6))&(yy<=30+.6*np.sin(xx*.24+1));t=.74-.040*(yy-16)+.05*np.sin(xx*.23+yy*.10)+(ruido(w,h,9,3,843)-.5)*.14;o[c]=tinta(np.clip(t,.05,.97),pal('5a4a44 86705c b09a7c d6c29c f0e2c0'),.1)[c]
+    z=c&(yy>=24)&(yy<27);o[z]=tinta(np.clip(t-.02,.05,.95),VINHO,.1)[z]                                                                        # a barra da manta
+    z=(xx>=w-25)&(xx<w-20)&(yy>=16)&(yy<=29);o[z]=tinta(np.clip(.92-.05*(yy-16),.1,.97),LIN,.1)[z]                                          # a ponta do lençol virada
+    q=((xx-(w-13))/8.0)**2+((yy-15.5)/5.2)**2<1;o[q]=tinta(np.clip(1.02-.075*(yy-10)-.02*(xx-(w-13)),.1,.98),LIN,.05)[q]
+    e=q&~nd.binary_erosion(q);z=e&(yy>16);o[z,:3]=LIN[1]
+    for x,y0 in ((3,14),(w-4,2)):tora(o,[(x,h-2,2.9),(x,y0+4,2.7),(x,y0,2.3)],CAR,845+x,sombra_=False)
+    return contorna(o,'0c070a')
 def porao(H,x,y):
     """a adega embaixo do assoalho, para quem joga com o celular em pé: arcos de pedra, barris deitados e caixas, tudo na penumbra"""
     o=alvenaria(np.ones((H,W),bool),881,PED[:7],(9,14),(14,28),.24,3.,0,.02);v=np.zeros((H,W),bool);r=random.Random(883)
@@ -261,28 +269,18 @@ def porao(H,x,y):
     for i,cx in enumerate(range(-226,800,122)): # em cada arco, um grupo diferente
         for k,dx,dy in (((0,-22,0),(1,12,3),(4,34,5)),((3,-20,0),(2,-20,-34),(0,20,2)),((1,-26,0),(1,4,2),(5,28,4),(2,-10,8)),((0,14,0),(4,-16,4),(5,-28,6)))[i%4]:base(o,vira(G[k]) if i%3==1 else G[k],cx+dx+M,332+dy+BARRA)
     fd=(np.floor(np.clip((y-312)/70.+(bay(H,W)-.5)*.2,0,.999)*7)/7)[...,None];tp=np.clip((y-170)/16.,.35,1)[...,None];o[...,:3]=(o[...,:3]*tp*(1-fd)+pal('0b070b')[0]*fd).astype(np.uint8);return o
-def chao_():
-    """assoalho largo e gasto, laje perto do fogo, o tapete grande e, embaixo, a ponta das tábuas sobre os barrotes"""
-    H=PORAO+BARRA;x,y=grade(H,-BARRA);s=(y+400)/400.;t,i,bd=tabuas(x,y,s,851);g=np.clip(1-np.hypot((x-256)/330.,(y-84)/92.),0,1);t=t*(1-.30*g)+.60*.30*g+.05*g;o=tinta(np.clip(t,.03,.97),PISO,.12)
+def chao_(tap=None):
+    """assoalho largo e gasto, laje perto do fogo e, embaixo, a ponta das tábuas sobre os barrotes. `tap` (casa_moveis.py) põe um tapete por cima"""
+    H=PORAO+BARRA;x,y=grade(H,-BARRA);s=(y+400)/400.;t,i,bd=tabuas(x,y,s,851);g=np.clip(1-np.hypot((x-256)/330.,(y-84)/92.),0,1);t=t*(1-.30*g)+.60*.30*g+.05*g;t=t*.86-.05 if N==1 else t;o=tinta(np.clip(t,.03,.97),PISO,.12)
+    if N==1:trinca(o,849,PISO,26,y>6,(12,40))
     # laje: soleira da lareira e da forja, com a pedra solta entrando na madeira
     k=lajes(W,H,21,PED[1:8],853,(.9,1.),.60,.7,1.0,.3,1.1);pd=forma(W,H,[(q+M,v+BARRA) for q,v in ((352,-6),(466,-6),(470,14),(452,33),(410,41),(368,34),(348,16))],855,5,15)|forma(W,H,[(q+M,v+BARRA) for q,v in ((-70,-6),(56,-6),(62,14),(40,34),(-6,41),(-52,34),(-76,14))],857,5,15);o[pd]=np.concatenate([(PED[1:8][k]*.74).astype(np.uint8),np.full((H,W,1),255,np.uint8)],2)[pd];e=pd&~nd.binary_erosion(pd,iterations=1);o[e,:3]=PED[0];z=nd.binary_dilation(pd,iterations=2)&~pd;multiplica(o,z,.62)
-    # tapete
-    X0,Y0,hw,hy=260,106,112,37;S=s/((Y0+400)/400.);a=(x-X0+(y-Y0)*.05)/(hw*S)+(fbm(W,H,26,18,861,2)-.5)*.05;b=(y-Y0)/hy+(fbm(W,H,34,60,863,3)-.5)*.24;A,B_=np.abs(a),np.abs(b);tp=(A<1)&(B_<1);tr=(fbm(W,H,30,16,865,3)-.5)*.86;lu=.55+tr*.6+.05*((y.astype(int)%2)*2-1)+(ruido(W,H,3,2,867)-.5)*.16
-    R_=np.hypot(a*1.62,b);an=np.arctan2(b,a*1.62);q=((an*8/6.2832+.5)%1-.5)*6.2832/8*R_;sol=(R_<.14)|(np.abs(R_-.215)<.022)|((R_>.25)&(R_<.50)&(np.abs(q)<.070*(1-(R_-.25)/.25)))|(np.abs(R_-.56)<.026)|(np.abs(R_-.635)<.012);canto=np.abs(np.hypot((A-.86)*1.62,B_-.72)-.40);can=(A<.86)&(B_<.72)&((canto<.028)|(np.hypot((A-.86)*1.62,B_-.72)<.15))
-    los=(np.abs((a*9+.5)%1-.5)*1.3+np.abs((b*3.4+.5)%1-.5)<.15)&(A<.82)&(B_<.66)&(R_>.70)&(canto>.06);fx=(np.abs(A-.86)<.010)|(np.abs(B_-.72)<.026);orla=(A>.86)|(B_>.72);zz=np.where(B_>.72,np.abs((B_-.72)/.28-.26-.5*np.abs(((a*19)%1)*2-1))<.13,np.abs((A-.86)/.14-.26-.5*np.abs(((b*5.5)%1)*2-1))<.13)&orla
-    T=np.where(orla[...,None],tinta(np.clip(lu,.05,.95),MARE,.10),tinta(np.clip(lu-.02,.05,.95),VINHO,.10));z=(sol|can|los|fx|zz)&(tr<.22);T[z]=tinta(np.clip(lu*.80+.10,.05,.74),OURO,.10)[z];puido=(tr>.27)&(ruido(W,H,3,2,868)>.45);T[puido&tp]=tinta(np.clip(lu,.1,.9),pal('4a2a30 62383a 7a4c46 926a58'),.12)[puido&tp]
-    multiplica(o,np.roll(np.roll(tp,3,0),2,1)&~tp,.55);r=random.Random(869)
-    for y0 in range(int(Y0-hy)+BARRA,int(Y0+hy)+BARRA): # franja
-        q=np.where(tp[y0])[0]
-        if len(q) and y0%2==0:
-            for sd,x0 in ((-1,q[0]),(1,q[-1])):
-                for j in range(r.randrange(3,7)):o[y0+(j>3),x0+sd*j,:3]=pal('8a7050' if j<3 else '6a5440')[0]
-    o[tp]=T[tp];e=tp&~nd.binary_erosion(tp);o[e,:3]=pal('120c12')[0]
+    if tap:tap(o,x,y,s)
     # a frente do assoalho: ponta de tábua, barrote e a pedra do alicerce
     r=np.random.RandomState(871);L=(163+r.rand(400)*5)[np.minimum(399,i[BARRA+163])][None];z=y>=L;o[z]=porao(H,x,y)[z]
     for q in range(-250,776,61):
         X_=q+r.randint(-6,7);d=np.hypot(x-X_,(y-181)*1.05);k=d<9.5;an=.45+.18*np.cos(d*2.1)+(ruido(W,H,4,4,875)-.5)*.3-.25*(d>8.2);o[k]=tinta(np.clip(an,.04,.95),NOG,.1)[k];o[(d>=9.5)&(d<10.8),:3]=NOG[0]
-    z=(y>=L)&(y<L+6);tt=.50+.20*(y<L+1.4)+(ruido(W,H,3,3,877)-.5)*.5-.28*(bd<1.2);o[z]=tinta(np.clip(tt,.04,.95),CAR[:7],.12)[z];z=(y>=L+6)&(y<L+10);multiplica(o,z,.5);o[y<-3]=0;return o,tp
+    z=(y>=L)&(y<L+6);tt=.50+.20*(y<L+1.4)+(ruido(W,H,3,3,877)-.5)*.5-.28*(bd<1.2);o[z]=tinta(np.clip(tt,.04,.95),CAR[:7],.12)[z];z=(y>=L+6)&(y<L+10);multiplica(o,z,.5);o[y<-3]=0;return o
 def luar(x,y):
     """0 a 1: os três vidros da janela deitados no chão, para a esquerda"""
     v=np.zeros(x.shape);
@@ -341,17 +339,22 @@ def primeiro_plano(c):
     for X_,s in ((-172,921),(690,923)):
         a=vazio(44,480);tubo(a,curva([(22,478,17),(22,440,14),(23,300,12.5),(21,150,12),(22,2,13)]),B,s,casca=.7);g.poe(recorta(a),de(X_),214)
     c.solta('poeira',34,['ffe9b0','f0c878','fff6d8'],-96,140)
-def casa():
-    c=Dg('casa','0d090e','0b070b',(.49,.42,.50));c.LZ=[];c.terra,tp=chao_();vale(c);p=vazio(W,ALT);parede(p);toras(p);forro(p);janela(p);porta(p);forja(p);escada(p)
-    # canto da Encantadora: nicho de pano escuro
-    n=forma(W,ALT,MP([(300,-90),(366,-90),(368,-40),(366,6),(301,6),(299,-40)]),931,1.5,14);x,y=grade(ALT,-HOR);t=.30+(np.sin((x-300)*.42+np.sin(y*.05))*.10)+(fbm(W,ALT,16,40,933,2)-.5)*.30-.12*(np.abs(x-333)<16);p[n]=tinta(np.clip(t,.03,.8),VIO,.12)[n];tora(p,[(296,-91,2.2),(332,-92,1.9),(372,-90,2.2)],OURO,935)
+def luz_do_chao(c):
+    H=c.terra.shape[0];x,y=grade(H,-BARRA);L=campo(W,H,[(a,b,r,q,f*(.80 if b<170 else 1),z) for a,b,r,q,f,z in c.fontes],(.86,.76,.80),-M,-BARRA);L=np.where((y>165)[...,None],L*np.array([.62,.60,.64]),L);L+=luar(x,y)[...,None]*np.array([.30,.48,.80]);L*=(np.clip(.52+(y-1)/26.,.52,1)*np.clip(1.12-np.abs(x-256)/900.-np.where(y<166,np.clip((y-128)/150.,0,1)*.30,.28),.3,1))[...,None];return L
+def casa(n=2):
+    global N;N=n;c=Dg('casa' if n==1 else 'casa2','0d090e','0b070b',(.49,.42,.50));c.LZ=[];c.terra=chao_();vale(c);p=vazio(W,ALT);parede(p);toras(p);forro(p);janela(p);porta(p);forja(p);escada(p)
+    # nicho de pano escuro, com a cama
+    if N>1:n=forma(W,ALT,MP([(300,-90),(350,-90),(351,-40),(350,2),(301,2),(299,-40)]),931,1.5,14);x,y=grade(ALT,-HOR);t=.30+(np.sin((x-300)*.42+np.sin(y*.05))*.10)+(fbm(W,ALT,16,40,933,2)-.5)*.30-.12*(np.abs(x-325)<14);p[n]=tinta(np.clip(t,.03,.8),VIO,.12)[n];tora(p,[(297,-91,2.2),(325,-92,1.9),(354,-90,2.2)],OURO,935)
     lareira(p);pilares(p);coisas(p,c);c.plano=p
     # fontes
-    for q in ((-4,-28,120,'ff7430',.84,.9),(-4,18,130,'ff8438',.50,.46),(408,-16,150,'ff9038',.82,.95),(408,-66,70,'ff9c48',.42,.8),(408,40,210,'ff9c4c',.46,.50),(201,-44,130,'5c86e4',.46,.8),(333,-74,58,'9a5cff',.85,.9),(336,14,70,'8a50f0',.25,.4),(262,-22,40,'58d8b0',.35,.8),(664,-120,90,'ffb860',.7,.9),(256,-190,330,'c8804c',.50,.6),(150,-122,104,'ffbe6c',.85,.9),(372,-122,104,'ffbe6c',.85,.9),(150,268,130,'ffa050',1.2,.8),(452,262,120,'ffa050',1.1,.8),(-90,268,120,'ffa050',1.0,.8)):c.fontes.append(q)
-    LP=((32,14,0),(292,12,1),(512,13,0),(-124,16,1),(628,10,0))
+    FT=[(-4,-28,120,'ff7430',.84,.9),(-4,18,130,'ff8438',.50,.46),(408,-16,150,'ff9038',.82,.95),(408,-66,70,'ff9c48',.42,.8),(408,40,210,'ff9c4c',.46,.50),(201,-44,130,'5c86e4',.46,.8),(664,-120,90,'ffb860',.7,.9),(256,-190,330,'c8804c',.50,.6),(150,268,130,'ffa050',1.2,.8),(452,262,120,'ffa050',1.1,.8),(-90,268,120,'ffa050',1.0,.8)]
+    if N==1:FT=[(a,b,r,k,f*.86,z) for a,b,r,k,f,z in FT]+[(260,-122,104,'ffbe6c',.8,.9)]
+    else:FT+=[(326,-40,46,'ffbe7c',.55,.9),(150,-122,104,'ffbe6c',.85,.9),(372,-122,104,'ffbe6c',.85,.9)]
+    c.fontes+=FT
+    LP=((292,12,1),(-124,16,1),(628,10,0)) if N==1 else ((292,12,1),(548,13,0),(-124,16,1),(628,10,0))
     for X_,h,s in LP:c.fontes+=[(X_,-66,74,'ffbe6c',.72,.9),(X_,16,78,'ffb060',.34,.42)]
     # luz assada: chão com o luar dos vidros e a sombra da parede; parede com as pontas no escuro
-    H=c.terra.shape[0];x,y=grade(H,-BARRA);L=campo(W,H,[(a,b,r,q,f*(.80 if b<170 else 1),z) for a,b,r,q,f,z in c.fontes],(.86,.76,.80),-M,-BARRA);L=np.where((y>165)[...,None],L*np.array([.62,.60,.64]),L);L+=luar(x,y)[...,None]*np.array([.30,.48,.80]);L*=(np.clip(.52+(y-1)/26.,.52,1)*np.clip(1.12-np.abs(x-256)/900.-np.where(y<166,np.clip((y-128)/150.,0,1)*.30,.28),.3,1))[...,None];ch=indexa(ilumina(c.terra,L),72);ch=aquieta(ch,58);ch[BARRA+176:]=aquieta(indexa(ch[BARRA+176:],34),44);c.terra=ch
+    L=luz_do_chao(c);ch=indexa(ilumina(c.terra,L),72);ch=aquieta(ch,58);ch[BARRA+176:]=aquieta(indexa(ch[BARRA+176:],34),44);c.terra=ch
     q=c.banha(p,-M,-HOR);x,y=grade(ALT,-HOR);k=np.clip(1-(np.abs(x-256)-300)/330.,.25,1)*np.clip(1-(-104-y)/460.,.62,1);k=np.floor((k+(bay(ALT,W)-.5)*.05)*16)/16;multiplica(q,q[...,3]>0,k);q=aquieta(indexa(q,112),40);a=HOR-112;q[:a]=indexa(aquieta(q[:a],256,3),40);cola(q,indexa(c.vivo,40),0,0);c.plano=q
     c.fixo('chao',ch,-M,-BARRA);c.fixo('plano',q,-M,-HOR)
     # ---------- o que se mexe ----------
@@ -360,20 +363,22 @@ def casa():
     c.quadros([(clarao(236,66,8,943,'8c5634 a46a40',.35),8,404,92,9),(clarao(210,54,8,949,'7a4630 94583a',.35),8,4,84,8,3),(clarao(92,30,12,941,'a4623c b87848 cc9458',.30),12,409,39,11),(clarao(100,26,12,947,'8a4a2c a85e34 c47c44',.30),12,-6,37,10,5)])
     f=fole();c.quadros([(indexa(c.banha(f,-62,-34),20),8,-62,2,5)])
     g=c.grupo()
-    for a,X_,y_,s in ((cortina(23,86,VINHO,3,1),121,-94,1),(cortina(22,92,VIO,5,1),307,-90,1),(cortina(20,92,VIO,9,-1),360,-90,-1)):a=lit(a,X_,y_);g.pendura(a,X_,y_,[14,a.shape[0],5.0,6,7])
-    for a,X_,y_ in ((ervas(19,32,21,VERDE),243,-90),(ervas(15,25,27,VERDE,PIMENTA),259,-86),(ervas(17,28,23,VERDE,LILAS),273,-80)):a=lit(a,X_,y_);g.pendura(a,X_,y_,penduro(a,2.8,4,0))
+    if N>1:
+        for a,X_,y_ in ((cortina(20,60,VIO,5,1,.72),309,-90),(cortina(18,60,VIO,9,-1,.72),343,-90)):a=lit(a,X_,y_);g.pendura(a,X_,y_,[14,a.shape[0],5.0,6,7])
     a,r=gato();base(c.plano,a,171+M,HOR-16);c.quadros([(r,12,174,1,6)]) # à direita do depot (depot.py), que fica no x 145
-    c.quadros([(circulo(),10,333,-59,7)])
-    for i,(X_,y_,k,cr) in enumerate(((313,-70,0,'d8b4ff'),(353,-76,1,'b48cf4'),(320,-56,2,'8ce0ff'),(349,-58,3,'e6c4ff'),(333,-93,4,'b48cf4'))):o=[];a=runa(k,cr);c.op('b',3,3.1+i*.6,i*.23,[['p',1,0,[[c.peca(a,None,[3,4,11,'#a060ff']),X_-3,y_-4]]]],2,4.3+i*.5)
     for X_,h,s in LP:a,pf,l=lampiao_(h,s);g.pendura(a,X_,-93,pf,luz=l)
-    for X_,Y_,s in ((150,-142,1),(372,-142,0),(150,214,0),(452,208,1),(-90,214,0)):a,pf,l=lampiao_(10,s);g.pendura(a,X_,Y_,pf,luz=l)
-    c.op('v',[[196,-22,34,5,'#7ce0a0',4,8,2],[226,-16,30,4,'#e08cf0',4,7,2],[-85,-24,44,7,'#a8b4bc',6,12,2]])
-    c.op('l',[[408,-14,74,'#ff8a2a'],[409,-30,124,'#ff7a24',.8],[408,22,96,'#ff8030',.40],[406,40,168,'#ff7a28',.44],[-3,-28,56,'#ff7020'],[-2,-34,100,'#ff6a1c',.8],[-3,18,66,'#ff7828',.4],[-4,34,134,'#ff7024',.44],[333,-74,30,'#8a50ff'],[399,-82,7,'#ff7a20'],[417,-82,7,'#ff7a20'],[262,-24,20,'#58d8b0']]+[[X_,14,46,'#ffb050',.36] for X_,h,s in LP])
+    for X_,Y_,s in ((((260,-142,1),) if N==1 else ((150,-142,1),(372,-142,0)))+((150,214,0),(452,208,1),(-90,214,0))):a,pf,l=lampiao_(10,s);g.pendura(a,X_,Y_,pf,luz=l)
+    c.op('v',[[-85,-24,44,7,'#a8b4bc',6,12,2]])
+    c.op('l',[[408,-14,74,'#ff8a2a'],[409,-30,124,'#ff7a24',.8],[408,22,96,'#ff8030',.40],[406,40,168,'#ff7a28',.44],[-3,-28,56,'#ff7020'],[-2,-34,100,'#ff6a1c',.8],[-3,18,66,'#ff7828',.4],[-4,34,134,'#ff7024',.44]]+[[X_,14,46,'#ffb050',.36] for X_,h,s in LP])
     yy,xx=np.mgrid[0:200,0:W].astype(float);v=np.zeros((200,W))
     for a,b in ((124,168),(178,224),(234,278)):u=(xx-130)+(yy-46)*.52;v=np.maximum(v,np.clip(np.minimum(u-a,b-u)/5.,0,1)*np.clip((yy-62)/12.,0,1)*np.clip((176-yy)/60.,0,1))
     o=vazio(W,200);o[v>bay(200,W)*.9+.08]=np.append(pal('6c9cff')[0],255);c.camada('luar',o,1,-60,0,.15,.6)
     primeiro_plano(c);c.op('e','olhos',9,'#ffb84a',286,276,2.6);c.op('e','bando',17,-86,'#0b1430',10);return c # o som da lareira e da forja fica na faixa, em lateral.js
-def grava(c):
-    im=c.exporta();v=dict(arte={},cenas={'casa':dict(fundo='#'+c.fundo,baixo='#'+c.baixo,vida=dict(sons=c.sons,vaos=[]),arte={n:(uri if n in ('folha','dados') else uri_)(a) for n,a in im.items()})})
-    open(WEB+'/lateral-arte.js','w',encoding='utf8').write('// Casa do jogador na visão lateral. Gerado por arte/lateral/casa.py. Não editar à mão.\nconst LATERAL_CASA='+json.dumps(v,separators=(',',':'))+';\n');L=v['cenas']['casa']['arte'];print(sum(map(len,L.values()))//1024,'KB',{k:len(u)//1024 for k,u in L.items()})
-if __name__=='__main__':grava(casa())
+def grava(L):
+    v=dict(arte={},cenas={})
+    for c in L:v['cenas'][c.chave_]=dict(fundo='#'+c.fundo,baixo='#'+c.baixo,vida=dict(sons=c.sons,vaos=[]),arte={n:(uri if n in ('folha','dados') else uri_)(a) for n,a in c.im_.items()})
+    open(WEB+'/lateral-arte.js','w',encoding='utf8').write('// Casa do jogador na visão lateral, um cenário por nível. Gerado por arte/lateral/casa.py. Não editar à mão.\nconst LATERAL_CASA='+json.dumps(v,separators=(',',':'))+';\n')
+    for k,q in v['cenas'].items():print(k,sum(map(len,q['arte'].values()))//1024,'KB',{n:len(u)//1024 for n,u in q['arte'].items()})
+def pronta(n):c=casa(n);return type('Cena',(),dict(chave_='casa' if n==1 else 'casa2',fundo=c.fundo,baixo=c.baixo,sons=c.sons,im_=c.exporta()))
+if __name__=='__main__':
+    grava([pronta(1),pronta(2)])

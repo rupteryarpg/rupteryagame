@@ -1258,6 +1258,7 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include oficios.js
 // @include cadeados.js
 // @include depot.js
+// @include casa.js
 // @include trancada.js
 // @include vender.js
 // @include loja.js

@@ -1,4 +1,4 @@
--- Cópia diária do que é dos jogadores, dentro do próprio banco e de graça: personagens, Poeira, depot, quests, guildas, Mercado e nomes.
+-- Cópia diária do que é dos jogadores, dentro do próprio banco e de graça: personagens, Poeira, depot, casa, quests, guildas, Mercado e nomes.
 -- Protege de engano (script errado, item apagado, conta estragada). Não protege da perda do projeto inteiro: isso é o backup pago do Supabase.
 -- Guarda 7 dias. A primeira cópia sai na hora em que este script roda; as outras, todo dia às 5h de Brasília, pelo pg_cron.
 -- Só acrescenta: não muda função nem tabela que o jogo usa. Volta: desfazer-copia-diaria.sql.
@@ -19,7 +19,7 @@ begin
   if not de_novo and exists(select from rp_pixel_private.copia_diaria c where c.dia=hoje) then return jsonb_build_object('dia',hoje,'ja_feita',true); end if;
   delete from rp_pixel_private.copia_diaria c where c.dia=hoje or c.dia<=hoje-7;
   -- tabela e as colunas que identificam cada linha
-  for t,k in values ('world_accounts','user_id'),('star_wallets','owner_id,hero'),('deposito','user_id'),('quests','user_id,heroi,quest'),('mercado','id'),('ouro_pendente','id'),('boss_ajuda','id'),('guildas','id'),('guilda_membros','user_id'),('nomes','chave') loop
+  for t,k in values ('world_accounts','user_id'),('star_wallets','owner_id,hero'),('deposito','user_id'),('casas','user_id'),('quests','user_id,heroi,quest'),('mercado','id'),('ouro_pendente','id'),('boss_ajuda','id'),('guildas','id'),('guilda_membros','user_id'),('nomes','chave') loop
     if to_regclass('rp_pixel_private.'||t) is null then continue; end if;
     execute format('insert into rp_pixel_private.copia_diaria(dia,tabela,chave,linha) select $1,%L,concat_ws(''/'',%s),to_jsonb(x) from rp_pixel_private.%I x',t,(select string_agg('x.'||quote_ident(c),',') from unnest(string_to_array(k,',')) c),t) using hoje;
     get diagnostics n=row_count; total:=total||jsonb_build_object(t,n);
@@ -32,7 +32,7 @@ create or replace function rp_pixel_private.copia_da_conta(quando date,quem uuid
     where c.dia=quando and quem::text in (c.linha->>'user_id',c.linha->>'owner_id',c.linha->>'vendedor',c.linha->>'dono') group by 1) x
 $$;
 
--- Devolve personagens, Poeira, depot e quests. O que a conta pôs no Mercado depois da cópia sai de lá: a peça volta na mochila e não pode existir duas vezes.
+-- Devolve personagens, Poeira, depot, casa e quests. O que a conta pôs no Mercado depois da cópia sai de lá: a peça volta na mochila e não pode existir duas vezes.
 -- O que já foi vendido a outro jogador fica com ele e aparece em "vendidas", para o dono decidir.
 create or replace function rp_pixel_private.devolver_conta(quando date,quem uuid) returns jsonb language plpgsql security definer set search_path='' as $$
 declare antiga jsonb; atual rp_pixel_private.world_accounts%rowtype; fora int:=0; vendidas jsonb; feita_ timestamptz; h text;
@@ -55,6 +55,10 @@ begin
   if to_regclass('rp_pixel_private.quests') is not null then
     delete from rp_pixel_private.quests q where q.user_id=quem;
     insert into rp_pixel_private.quests select (jsonb_populate_record(null::rp_pixel_private.quests,c.linha)).* from rp_pixel_private.copia_diaria c where c.dia=quando and c.tabela='quests' and c.linha->>'user_id'=quem::text;
+  end if;
+  if to_regclass('rp_pixel_private.casas') is not null then
+    delete from rp_pixel_private.casas x where x.user_id=quem;
+    insert into rp_pixel_private.casas select (jsonb_populate_record(null::rp_pixel_private.casas,c.linha)).* from rp_pixel_private.copia_diaria c where c.dia=quando and c.tabela='casas' and c.chave=quem::text;
   end if;
   update rp_pixel_private.combate b set ficha_ate=now()-interval '1 day' where b.user_id=quem; -- a ficha guardada é refeita na próxima entrada
   h:=antiga->>'active';
