@@ -3,7 +3,7 @@
 # Caçadora desfeito. 2: os ninhos. 3: a toca do Tirano, com a boca da caverna atrás dele.
 from dino import *
 from mundos import saidas
-from ruptura import Barro
+from ruptura import Barro,pedras_no_pe
 import bosque as BO, pecas as PC
 CEU_M='447f8a 5a9894 78ac9c 98c0a4 b4d0aa ccdcb0 dce4b8 e8e8c4';AR='7cb4a4';AR2='a4d0b0'
 LAMA=pal('2c241c 42362a 5c4a38 76604a 90785c ac9472 c8b08c');MATO=pal('10281c 1c4024 2c5a2c 44782f 64963a 90b44c c0d46c');TRONCO=pal('1a1614 32261e 4c3a2a 6a5138 8c6c48 b0905f d0b480');POCA=pal('1e2420 303a30 4c5c4c 74887a a4bca4 dcecd0')
@@ -106,9 +106,9 @@ def vale1():
     for x,k in ((330,0),(930,4),(1310,0),(1700,3)):p(BROMS[k],x,13)
     c.LZ+=[[1290,-60,120,'#e8ffc0',.30],[500,-50,110,'#e8ffc0',.26]];return acaba_vale(c,1,g,G,[['vento',1024,1500,.4]],lambda x:not(690<x<795 or 815<x<878 or 1345<x<1495 or 1600<x<1682))
 def ninho_cheio(w,h,s_,n,parte=None):
-    GAL=pal('16140e 302a1a 50462a 746840 9c905c c4bc84');OV=pal('38504c 5c8078 88aca0 b8d4c0 e0f0dc fcfff4');MO=pal('3c6858 5c8c70 88b088');na,nb=ninho(w,h,s_,GAL);nn=na.copy()
-    for k in range(n):base(nn,ovo(22,30,s_*7+k,OV,MO,k==parte),int(w*.27+k*w*.46/max(1,n-1)),h*.56+(k%2)*2)
-    cola(nn,nb,0,0);return nn
+    GAL=pal('16140e 302a1a 50462a 746840 9c905c c4bc84');OV=pal('38504c 5c8078 88aca0 b8d4c0 e0f0dc fcfff4');MO=pal('3c6858 5c8c70 88b088');na,nb=ninho(w,h,s_,GAL);nn=vazio(na.shape[1],na.shape[0]+14);cola(nn,na,0,14)
+    for k in range(n):base(nn,ovo(22,30,s_*7+k,OV,MO,k==parte),int(w*.27+k*w*.46/max(1,n-1)),h*.56+(k%2)*2+14)
+    cola(nn,nb,0,14);return nn
 def vale2():
     """os ninhos: montes de galho no meio da samambaia, com casca por todo lado"""
     c,g,G=abre_vale('vale2',17,[(420,170,5,.2,.8,.46),(880,280,8,.6,.1,.26)],[(-60,90,-14),(260,90,-16),(620,80,-9),(1100,140,-14),(1560,90,-10),(1960,110,-14)],[(150,96,180,58),(560,92,230,64),(1060,98,280,68),(1560,92,240,62),(1960,94,170,52)],vaos=((700,1000),))
@@ -121,7 +121,7 @@ def vale2():
     for x,dy,h_,s_,i_ in ((110,8,140,41,.12),(820,8,124,43,-.10),(1690,8,146,47,.08),(1830,7,110,49,-.12)):poe_palmeira(c,g,x,dy,h_,s_,inc=i_,p=FOLHAS if s_%4==1 else FOLHA)
     p(rocha_modelada(104,60,[(32,60,28),(52,40,32),(74,60,28)],9,PEDRA,16,5,.6),1408,11);p(BO.tronco_caido(140,54,9,TRONCO,MATO[1:]),930-10,12)
     for x,k in ((250,0),(470,3),(1010,4),(1590,0),(1880,2)):p(BROMS[k],x,13)
-    c.solta('borboleta',5,[('e8f8a0','ffffff'),('f0904c','fce0a0')],-70,60);c.LZ+=[[850,-60,130,'#e8ffc0',.32]];return acaba_vale(c,2,g,G,[['vento',1024,1500,.3]],lambda x:not 1355<x<1560)
+    c.solta('borboleta',5,[('e8f8a0','ffffff'),('f0904c','fce0a0')],-70,60);c.LZ+=[[850,-60,130,'#e8ffc0',.32]];return acaba_vale(c,2,g,G,[['vento',1024,1500,.3]],lambda x:not(478<x<642 or 1355<x<1560))
 def boca_da_toca(seed=5,w=430,h=196):
     """o paredão com a caverna do Tirano: arco escuro, três riscos de garra de cada lado e musgo que pende"""
     a=falesia(w,h,seed,PEDRA,MATO[2:],None,2);H,W=a.shape[:2];yy,xx=grade(W,H);cx=W*.50;hb=H*.62;n=(fbm(W,H,22,22,seed+3,3)-.5)*.30;d=np.hypot((xx-cx)/(W*.20),np.minimum(0,(yy-(H-hb*.50)))/(hb*.50))+n;z=(d<1)&(a[...,3]>0);v=np.clip(1-d,0,1)
@@ -144,7 +144,7 @@ def vale3():
     """a toca do Tirano"""
     X=1024;c,g,G=abre_vale('vale3',29,[(200,210,9,.3,.3,.36),(1240,180,6,.5,.5,.46)],[(-60,100,-14),(300,90,-12),(1024,200,-6),(1720,90,-12),(2010,110,-14)],[(160,96,200,60),(640,94,300,68),(1100,98,360,74),(1600,94,290,66),(1970,94,160,52)],vaos=((560,1010),))
     poca(c,420,122,60,12,91);poca(c,1650,120,72,13,93);trilha_de_pegadas(c,[(610+i*190,96) for i in range(5)],50,95,-1);c.fixo('chao',c.terra,-MARGEM,-BARRA);p=c.poe
-    a=boca_da_toca();samambaias(c,g,333,44,lambda x:abs(x-X)>250);assenta_largo(c,X,5,230,9);p(a,X,9);saidas(c,340,(-1,))
+    a=boca_da_toca();samambaias(c,g,333,44,lambda x:abs(x-X)>250);assenta_largo(c,X,5,230,9);p(a,X,9);pedras_no_pe(p,X-150,120,165,PEDRA,12,(14,30),5);pedras_no_pe(p,X+132,110,167,PEDRA,12,(14,30),4);saidas(c,340,(-1,))
     tronco_vivo(c,g,190,8,36,41);tronco_vivo(c,g,1470,8,32,43);tronco_vivo(c,g,1900,8,38,45)
     p(costelas(5,132,5,29),470,13);p(vira(costelas(4,104,9,27)),1330-20,14);p(cranio_do_vale(),700,19);p(vira(cranio_do_vale()),1220,24);p(vira(fossil(7)),1680,14)
     for k,(x,dy) in enumerate(((610,24),(806,27),(1296,28),(1560,24),(330,22))):p(ossada_solta(2+k),x,dy)

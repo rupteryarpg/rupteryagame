@@ -155,7 +155,7 @@ const CHEFES={
 // Os raptores da debandada: a mesma arte dos que moram no vale, um por linha e outro atrás, no passo da área que machuca.
 function correria({linhas,s,de,ate,n},o){
  const RAPTOR='w_raptor_fenda',u=RPFull.kits[RAPTOR],q=u?.anims.walk;if(!q)return;const casa=n/3*.085/n,ini=worldTime,x0=de*32+16-s*20,fim=n*casa+.75;
- linhas.forEach((gy,k)=>{for(let j=0;j<2;j++){const atraso=j*.26+(k*7%4)*.045,y=gy*32+26;emit('bando',x0,y,{piso:y<o.y-4,life:fim+atraso,desenha(c,ev,now){const t=now-ini-atraso;if(t<0)return;const x=x0+s*t/casa*32,a=Math.min(1,t*9,(fim-t)*5);if(a<=0)return;c.globalAlpha=.3*a;c.fillStyle='#120c08';c.beginPath();c.ellipse(x,y,22,5,0,0,7);c.fill();c.globalAlpha=a;RPFull.draw(c,RAPTOR,'walk',Math.floor((now+k*.13+j*.2)*17)%q.n,x,y,1,s<0);c.globalAlpha=1}})}})
+ linhas.forEach((gy,k)=>{for(let j=0;j<2;j++){const atraso=j*.26+(k*7%4)*.015,y=gy*32+26;emit('bando',x0,y,{piso:y<o.y-4,life:fim+atraso,desenha(c,ev,now){const t=now-ini-atraso;if(t<0)return;const x=x0+s*t/casa*32,a=Math.min(1,t*9,(fim-t)*5);if(a<=0)return;c.globalAlpha=.3*a;c.fillStyle='#120c08';c.beginPath();c.ellipse(x,y,22,5,0,0,7);c.fill();c.globalAlpha=a;RPFull.draw(c,RAPTOR,'walk',Math.floor((now+k*.13+j*.2)*17)%q.n,x,y,1,s<0);c.globalAlpha=1}})}})
 }
 // Pedra que sobe em arco e cai no lugar marcado.
 function arremesso(a,b,t){const ini=worldTime,A=EFEITOS['ti-pedra'];emit('ti-pedra',b.x,b.y,{life:t,desenha(c,ev,now){const u=Math.min(1,(now-ini)/t),x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u-Math.sin(Math.PI*u)*120;c.globalAlpha=.32*u;c.fillStyle='#120c08';c.beginPath();c.ellipse(b.x,b.y+4,18*u,6*u,0,0,7);c.fill();c.globalAlpha=1;window.RPOlympFX.sprite(c,'ti-pedra',Math.floor((now-ini)*25)%A.n,x,y,{flip:b.x<a.x})}})}

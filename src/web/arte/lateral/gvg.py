@@ -104,7 +104,7 @@ def trilho(o,seed):
         for X in range(398+MARGEM,1651+MARGEM):
             y=BARRA+yb+int(round(on[X]));g=ruido(w,2,30,2,seed+yb)[0][X] if X%1==0 and X==398+MARGEM else None;o[y,X,:3]=FER[4];o[y+1,X,:3]=FER[3];o[y+2,X,:3]=FER[1];o[y+3,X,:3]=(o[y+3,X,:3]*.62).astype(np.uint8)
     f=fbm(w,CHAO+BARRA,20,7,seed+9,3)>.62;return f
-def portao_do_time(p,seed,W=132,H=104):
+def portao_do_time(p,seed,W=132,H=104,reta=0):
     """o portão da guilda: arco com grade descida entre duas torres baixas, com o brasão em cima"""
     m=np.zeros((H,W),bool);yy,xx=grade(W,H);c=W/2.-.5;X=np.abs(xx-c);l=(linha(W,9,seed,2)-.5)*3;tor=(X>34)&(X<62)&(yy>14+l);m|=tor|((X<=34)&(yy>24+l));v=(X<24)&((yy>54)|(np.hypot(X,yy-54)<24));o=alvenaria(m&~v,seed+1,TRV,(9,13),(16,32),.12,1.6,0,.01);k=np.where(tor,1.06-.30*((X-48)/14.)*np.sign(xx-c)*.6-.20*np.abs((X-48)/14.)**2,1.);k=k*(1-.18*np.clip((yy-60)/44.,0,1));o[...,:3]=np.clip(o[...,:3]*k[...,None],0,255)
     d=nd.distance_transform_edt(~v);z=m&(d>0)&(d<9)&(yy<H);an=np.floor(np.arctan2(np.maximum(0,54-yy),xx-c)/math.pi*11).astype(int);t=.72+(np.random.RandomState(seed).rand(24)[an%24]-.5)*.3-.03*d+(fbm(W,H,6,5,seed+2,2)-.5)*.3;o[z]=cheia(W,H,TRV,t)[z];z=m&(d>=9)&(d<10.4);o[z,:3]=TRV[1]
@@ -113,7 +113,11 @@ def portao_do_time(p,seed,W=132,H=104):
     for y in (48,66,84):z=v&(np.abs(yy-y)<1.5);o[z,:3]=FER[2];z=v&(np.abs(yy-y+1)<.6);o[z,:3]=FER[3]
     for x0,x1,y0,e in ((c-64,c-32,12,5),(c+32,c+64,12,5),(c-34,c+34,21,4)):z=(xx>=x0)&(xx<x1)&(yy>=y0+l)&(yy<y0+e+l);t=.86-.10*(yy-y0-l)+(fbm(W,H,14,4,seed+5,2)-.5)*.3;o[z]=cheia(W,H,TRV,t)[z];z=(xx>=x0)&(xx<x1)&(yy>=y0+e+l)&(yy<y0+e+2+l)&m&~v;o[z,:3]=(o[z,:3]*.6).astype(np.uint8)
     for x in (c-61,c-51,c-41,c+37,c+47,c+57):z=(np.abs(xx-x)<3)&(yy>4+l)&(yy<=12+l);o[z]=cheia(W,H,TRV,.74-.05*(xx-x))[z]
-    s=((X/12.)**2+((yy-30)/13.)**2<1)|((X<11)&(yy>18)&(yy<30));s2=(X<11.4)&(yy>16)&(yy<42-(X/11.4)**2*9);o[s2]=cheia(W,H,OUR,.60-.02*(xx-c)-.012*(yy-28))[s2];s3=(X<8.8)&(yy>18.6)&(yy<38-(X/8.8)**2*7);o[s3]=cheia(W,H,p,.62-.03*(xx-c)-.015*(yy-28))[s3];z=s3&((X<1.2)&(yy<34)|(np.abs(yy-24)<1.2)&(X<5));o[z,:3]=OUR[5];o=PC.gasta(PC.tambores(o,seed+9,30,H-4,[(0,int(c-34)),(int(c-34),int(c+35)),(int(c+35),W)],(8,17)),seed+8,(7,16));o=contorna(o,'2a2228');trinca(o,seed+7,TRV,5,comp=(8,22));return o
+    s=((X/12.)**2+((yy-30)/13.)**2<1)|((X<11)&(yy>18)&(yy<30));s2=(X<11.4)&(yy>16)&(yy<42-(X/11.4)**2*9);o[s2]=cheia(W,H,OUR,.60-.02*(xx-c)-.012*(yy-28))[s2];s3=(X<8.8)&(yy>18.6)&(yy<38-(X/8.8)**2*7);o[s3]=cheia(W,H,p,.62-.03*(xx-c)-.015*(yy-28))[s3];z=s3&((X<1.2)&(yy<34)|(np.abs(yy-24)<1.2)&(X<5));o[z,:3]=OUR[5];q=o.copy()
+    if reta:o[v&~s2,:3]=TRV[1]                                                                        # a grade e o brasão ficam fora do corte da pedra
+    o=PC.gasta(PC.tambores(o,seed+9,30,H-4,[(0,int(c-34)),(int(c-34),int(c+35)),(int(c+35),W)],(8,17)),seed+8,(7,16))
+    if reta:z=v|s2;o[z]=q[z]
+    o=contorna(o,'2a2228');trinca(o,seed+7,TRV,5,comp=(8,22));return o
 def tribuna(seed=3,W=184,H=112):
     """a tribuna de honra, neutra: plataforma, quatro colunas, cobertura de pano branco e ouro e o trono vazio do campeão"""
     o=vazio(W,H);yy,xx=grade(W,H);c=W/2.-.5;X=np.abs(xx-c);m=(X<86)&(yy>66);a=alvenaria(m,seed,TRV,(13,18),(26,50),.10,2.0,0,.0);o[m]=a[m];q=(X>20)&(X<80)&(yy>74)&(yy<104);o[q]=cheia(W,H,OCR,.52+(fbm(W,H,18,9,seed+4,3)-.5)*.9)[q];d=nd.binary_dilation(q,iterations=2)&~q;o[d]=cheia(W,H,TRV,.74-.05*(yy-74)/6.)[d];q2=q&(np.abs(np.abs(X-50)/16.+np.abs(yy-89)/9.-1)<.16);o[q2]=cheia(W,H,OUR,.7)[q2];z=(X<88)&(yy>=62)&(yy<68);o[z]=cheia(W,H,TRV,.88-.09*(yy-62)+(fbm(W,H,14,4,seed+1,2)-.5)*.3)[z];fu=(X<70)&(yy>=20)&(yy<62);o[fu]=cheia(W,H,pal('2c1a24 4a2634 6e3444 8a4a52'),.30+.30*np.sin(xx*.5+np.sin(yy*.08))*.6+.20*(1-X/70.)+(fbm(W,H,8,14,seed+2,2)-.5)*.3)[fu]

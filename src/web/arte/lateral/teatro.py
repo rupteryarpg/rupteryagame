@@ -64,7 +64,7 @@ def camarotes(seed,n=3,W0=92,cheio=1):
         for i in range(n+1):
             x=18+W0*i;z=(np.abs(xx-x)<5)&(yy>y0-8)&(yy<y0+100);o[z]=tinta(np.clip(.60-.09*(xx-x)+.12*(((yy-y0)%22)<2)-.12*(((yy-y0)%22)>19)+g,.05,.95),OUR,.1)[z]
     for y in (4,112,214):z=(yy>=y)&(yy<y+9)&(xx>4)&(xx<W-4);o[z]=tinta(np.clip(.78-.07*(yy-y)+.10*(((xx+y)%9)<2)+g,.05,.97),OUR,.1)[z]
-    o=contorna(gasta(recorta(o),seed+5,(12,30)),'0a0610');return o,LZ
+    o=contorna(recorta(o),'0a0610');return o,LZ
 LAC=pal('06060c 11101c 1e1c32 302e50 525680 8c98c0 d4e0f4')               # laca preta
 def piano_partido(seed=5):
     """piano de cauda tombado: tampa erguida, teclas de marfim, três cordas soltas"""

@@ -85,7 +85,7 @@ def arena2():
 def arena3():
     X=1250;c=cena('arena3',73,[(-80,90,-7),(420,120,-6),(X,200,-5),(1760,110,-6),(2090,80,-7)]);p=lambda a,x,dy:c.poe(recorta(a),x,dy);comum(c,316,X)
     p(muro(560,70,111),X,6);p(GV.tribuna(),X,9);p(lamina(150,11,inc=16),X-150,12);p(lamina(150,13,inc=-16),X+150,12);p(porta_do_mundo('cripta',113,38,92),X-232,9);p(porta_do_mundo('alem',115,38,92),X+232,9)
-    p(muro(260,60,117,1),330,6);p(GV.portao_do_time(BZ[1:7],119),330,9);p(campeao('mage',ADI,'attack',5,121),180,13);p(campeao('w_golem',PAC,'attack',6,123),560,13);p(AT.lancas(5,21),450,15);p(grade_(84,60,125,6),720,12);p(lamina(88,15,inc=-10),820,12);pedras_no_pe(p,830,90,127,TR,16,(14,26),4)
+    p(muro(260,60,117,1),330,6);p(GV.portao_do_time(BZ[1:7],119,reta=1),330,9);p(campeao('mage',ADI,'attack',5,121),180,13);p(campeao('w_golem',PAC,'attack',6,123),560,13);p(AT.lancas(5,21),450,15);p(grade_(84,60,125,6),720,12);p(lamina(88,15,inc=-10),820,12);pedras_no_pe(p,830,90,127,TR,16,(14,26),4)
     p(muro(240,72,129,1),1740,6);p(campeao('dwarf',PAC,'idle',3,131),1690,13);p(campeao('clerig',CLE,'attack',5,133,v=1),1800,13);p(AT.boneco(11),1600,16);p(AT.escudo(13,AT.CAR,9,2),1636,18);p(AT.lancas(4,25),1920,15);saidas(c,340,(-1,));p(muro(150,96,135,1),2090,10);arruma(c)
     c.quadros([(bandeira_(91+i,(PN,VAZ)[i%2],h),8,x,y,8,i*3) for i,(x,y,h) in enumerate(((X-300,4,112),(X+300,4,112),(262,4,104),(400,4,96),(640,4,104),(1870,4,104)))])
     c.LZ+=[[X,-60,170,'#d08840'],[X,34,180,'#c87038',.26],[X-232,-20,80,'#c8745c'],[X+232,-20,80,'#8c3ca4']];return fecha(c,[['vento',1024,1500,.5]],rod(26),'eca858','fcdc90','f4dcae d2a470',ar_(),('140810','fcd890'))
