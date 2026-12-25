@@ -654,13 +654,11 @@
    }
   },
   "servidor-premios": {
-   "impressao": "a2b2a19721f6dc427c9edf85",
+   "impressao": "d976b173711af9f2db2edc10",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 5,
-   "motivos": {
-    "desfaz": "passou com motivo: Está escrito em desfazer-premios.sql: quem já ganhou fica com o que ganhou, e sem a coluna premio aplicar de novo pagaria duas vezes."
-   }
+   "motivos": {}
   },
   "servidor-quests": {
    "impressao": "d77424763f06bcf1d7080eac",
