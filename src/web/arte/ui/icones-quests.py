@@ -24,7 +24,14 @@ def premio(b):
 def feito(b):b.traco([(2,8.2),(6,12.4),(13.6,3)],1.9,1.7,'esmeralda',base=2,k=1)
 def nova(b):b.traco([(7.5,1.8),(7.5,9)],2.3,1.3,'ouro',base=2,k=1);b.disco(7.5,13.2,1.9,'ouro',base=2,k=1)
 def volta(b):b.traco(b.curva((3.6,5),(4.2,.6),(8,1.6),(12,2.6),n=10)[:8]+b.curva((10.8,3),(12.6,6),(7.6,9),n=8),1.7,1.5,'ouro',base=2,k=1);b.disco(7.5,13.4,1.8,'ouro',base=2,k=1)
-I=dict(cacar=MENU.espadas,falar=falar,ruptura=ruptura,preso=preso,chefe=MENU.caveira,premio=premio,feito=feito,nova=nova,volta=volta)
+def juntar(b):
+    b.poligono([(4.6,5.6),(10.4,5.6),(13.6,10.6),(12.4,14.6),(2.6,14.6),(1.4,10.6)],'madeira',alt=3.6,c=2.2,base=1);b.poligono([(4.2,1.6),(6,2.8),(7.5,1.2),(9,2.8),(10.8,1.6),(10,5),(5,5)],'madeira',alt=2.4,c=1.2,base=2)
+    b.traco([(4.4,5.4),(10.6,5.4)],1.1,1.1,'ouro',base=4,k=1);b.disco(7.5,10.4,1.9,'ouro',base=5,k=.8)
+def dungeon(b):
+    b.poligono([(1.2,14.8),(1.2,6.4),(3.4,2.8),(7.5,1),(11.6,2.8),(13.8,6.4),(13.8,14.8),(10.6,14.8),(10.6,7.4),(9.4,5.2),(7.5,4.4),(5.6,5.2),(4.4,7.4),(4.4,14.8)],'aco',alt=3,c=1.4,base=2)
+    for x in (6.1,8.9):b.traco([(x,5.2),(x,14.6)],.55,.55,'ferro',base=1,k=.6)
+    b.traco([(4.4,9.6),(10.6,9.6)],.55,.55,'ferro',base=1,k=.6);b.disco(7.5,2.8,1.1,'ouro',base=6,k=.7)
+I=dict(cacar=MENU.espadas,falar=falar,ruptura=ruptura,preso=preso,chefe=MENU.caveira,premio=premio,feito=feito,nova=nova,volta=volta,juntar=juntar,dungeon=dungeon)
 def desenha(f):b=Relevo(N,N);f(b);b.B=b.B+np.where(b.M>=0,.1,0);return b.pinta(ruido=.03,amb=.35,forca=.8,luz=(-.45,-.66,.8))
 def folha():
     s=Image.new('RGBA',(N*len(I),N))

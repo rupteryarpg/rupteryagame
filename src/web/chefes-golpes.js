@@ -6,6 +6,8 @@
 //    de       quando o aviso dessa parte acende (sem ele, logo no começo) · mudo: sem aviso próprio (veja avisos)
 //    empurra  tantas casas para longe do centro · puxa: até ficar a tantas casas dele · arrasta: tantas casas na direção dele · centro: sem ele, o chefe
 //    fica     {seg, fator, lento}: o chão continua ferindo · onda: pega cada herói uma vez só por onda
+//  gesto     em que quadro o corpo está em cada instante, para o soco cair junto com o dano: {bate: quadro do contato de cada parte, arma: quantos
+//            quadros antes ele começa a descer, quando(g,fases): os segundos (sem ele, os das fases)} ou uma função que dá a lista pronta [segundo, quadro, animação]
 //  avisos(g) áreas acesas no chão além das de cada fase · viaja(g) {t, dur, ate}: o chefe vai junto · costas: vira de costas para bater · furia: só abaixo de metade da vida
 // O total de cada golpe fica em até 4 s (limite de luta-junta.js).
 const linha=(gx,gy)=>walkable(gx,gy);
@@ -58,63 +60,60 @@ const GOLPES={
  placas:{dica:'Vá para a placa que já quebrou!',pose:'attack2',fases:g=>[0,1].map(i=>({t:i?2.45:1.35,de:i?1.3:0,fator:1.15,casas:g.casas(7,6,(x,y)=>longe(x,y)<=6.6&&(Math.floor((x+g.o.gx+98)/2)+Math.floor((y+g.o.gy+98)/2)+(g.par?1:0))%2===i)}))},
  // [/selo chefe-olho]
  // [selo golpes-10-ao-50]
- // ── Rei Gosma (nível 10): pula em cima, cospe em leque e enche a sala dos lados para o meio.
- salto:{dica:'Saia de baixo dele!',pose:'attack',fases:g=>[{t:1.35,fator:1.4,empurra:2,centro:g.at,fica:{seg:2.2,fator:.28,lento:true},casas:bola(g,g.at,2.3)}],viaja:g=>({t:1,dur:.35,ate:perto(g,g.at)})},
- cuspe:{dica:'Fique entre os jatos!',pose:'attack2',fases:g=>[{t:1.2,fator:1.15,fica:{seg:3,fator:.28,lento:true},casas:g.casas(8,6,(x,y)=>x*g.s>=1&&longe(x,y)<=7.8&&[0,1,-1].includes(jato(x*g.s,y)))}]},
- enchente:{dica:'A gosma vem dos lados! Corra para perto dele!',pose:'attack',fases:g=>[[1.15,7,11],[1.8,4.6,7],[2.45,2.6,4.6]].map(([t,a,b],i)=>({t,de:i*.6,fator:1.05,onda:'cheia',fica:{seg:2.8-i*.6,fator:.26},casas:g.casas(11,6,x=>Math.abs(x)>a&&Math.abs(x)<=b)})),
+ // Os sete chefes das quests do 10 ao 45 são do dono (arte/chefes-do-dono.py): attack2 é o ataque e attack3 o especial do pacote dele, e cada golpe bate no quadro
+ // de contato que ele marcou. O terceiro golpe de cada um usa um desses dois gestos com uma área própria.
+ // ── Rei Gosma (nível 10): cospe globos que viram poça, salta e espalha a onda, e chama a gosma dos lados.
+ cuspe:{dica:'Saia da poça, mas não para o lado!',pose:'attack2',gesto:{bate:[10],quando:(g,f)=>f.map(q=>q.t-.45)},fases:g=>{const l=[soma(g.at,-3,0),soma(g.at,3,0)].filter(q=>dentro(g,q.gx,q.gy));return [{t:1.3,fator:1.1,fica:{seg:3.4,fator:.28,lento:true},globos:g.alvos,casas:unicas(g.alvos.flatMap(q=>bola(g,q,1.6)))},{t:2.25,de:1,fator:1.1,fica:{seg:2.6,fator:.28,lento:true},globos:l,casas:unicas(l.flatMap(q=>bola(g,q,1.45)))}].filter(f=>f.casas.length)}},
+ salto:{dica:'Saia de baixo dele, para cima ou para baixo!',pose:'attack3',gesto:{bate:[24],arma:14,quando:()=>[1.4]},fases:g=>[{t:1.4,fator:1.35,empurra:2,centro:g.at,fica:{seg:2.2,fator:.28,lento:true},casas:bola(g,g.at,2.3)},
+   ...[0,1,2].map(i=>({t:1.62+i*.17,mudo:true,onda:'lodo',fator:1,onde:i,centro:g.at,casas:g.casas(9,1,x=>Math.abs(x)>2*i+2&&Math.abs(x)<=2*i+4,g.at)}))].filter(f=>f.casas.length),
+  avisos:g=>[{t:1.9,casas:g.casas(9,1,x=>Math.abs(x)>2&&Math.abs(x)<=8,g.at),fonte:g.at}],viaja:g=>({t:.72,dur:.66,ate:perto(g,g.at)})},
+ enchente:{dica:'A gosma vem dos lados! Corra para perto dele!',pose:'attack3',gesto:{bate:[24],arma:14,quando:()=>[.95]},fases:g=>[[1.15,7,11],[1.8,4.6,7],[2.45,2.6,4.6]].map(([t,a,b],i)=>({t,de:i*.6,fator:1.05,onda:'cheia',fica:{seg:2.8-i*.6,fator:.26},casas:g.casas(11,6,x=>Math.abs(x)>a&&Math.abs(x)<=b)})),
   avisos:g=>[{t:2.45,tom:'leaf',casas:g.casas(2,6,()=>true)}]},
- // ── Colosso Partido (20): racha o chão com a espada, solta as pedras em volta e faz a sala tremer, menos um canto.
- espadada:{dica:'Fora da rachadura, depois volte para ela!',pose:'attack',fases:g=>{const d=y=>Math.abs(y+g.o.gy-g.at.gy);return [{t:1.25,fator:1.35,casas:g.casas(9,6,(x,y)=>x*g.s>=0&&d(y)<=1)},{t:2.2,de:1.1,fator:1.15,dentro:true,casas:g.casas(9,6,(x,y)=>x*g.s>=-1&&d(y)>1)}]}},
- orbita:{dica:'Encoste nele ou corra para longe!',pose:'attack2',fases:g=>[1.15,1.75,2.35].map(t=>({t,mudo:true,fator:.8,casas:g.casas(5,5,(x,y)=>longe(x,y)>1.7&&longe(x,y)<=4.8)})),
-  avisos:g=>[{t:2.35,casas:g.casas(5,5,(x,y)=>longe(x,y)>1.7&&longe(x,y)<=4.8)},{t:2.35,tom:'leaf',casas:g.casas(2,2,(x,y)=>(x||y)&&longe(x,y)<=1.7)}]},
- tremor:{dica:'Corra para o canto livre!',pose:'attack',fases:g=>{const l=canto(g);return [{t:1.95,fator:1.5,casas:g.casas(10,6,(x,y)=>!l(x,y))}]},avisos:g=>[{t:1.95,tom:'leaf',casas:g.casas(10,6,canto(g))}]},
- // ── Maestro sem Rosto (25): a pauta anda, as máscaras fecham o cerco e só a luz do palco salva.
- pauta:{dica:'A linha livre muda a cada batida: vá com ela!',pose:'attack',fases:g=>[0,1,2].map(i=>({t:1.2+i*.95,de:i*.95+(i?.2:0),fator:.95,batida:i,casas:g.casas(10,6,(x,y)=>!naPauta(g,y,i))})),
+ // ── Colosso Partido (20): o punho raspa o chão e solta brasa, o núcleo do peito varre a sala e o pisão faz tudo tremer, menos um canto.
+ martelo:{dica:'A brasa fica no chão! Fuja para o outro lado!',pose:'attack2',gesto:{bate:[14],quando:()=>[1.14,2.19]},fases:g=>[0,1].map(i=>{const y0=g.at.gy+(i?3*rumoY(g,3):0);return [0,1,2].map(j=>({t:(i?2.35:1.3)+j*.11,mudo:true,onda:'brasa'+i,fator:1.25,fica:{seg:i?1.8:2.8,fator:.3},faixa:y0,trecho:j,casas:g.casas(12,7,(x,y)=>x*g.s>=j*4+(j?1:0)&&x*g.s<=j*4+4&&Math.abs(y+g.o.gy-y0)<=1)}))}).flat().filter(f=>f.casas.length),
+  avisos:g=>[0,1].map(i=>{const y0=g.at.gy+(i?3*rumoY(g,3):0);return {t:i?2.35:1.3,de:i?1.05:0,casas:g.casas(12,7,(x,y)=>x*g.s>=0&&Math.abs(y+g.o.gy-y0)<=1)}}).filter(a=>a.casas.length)},
+ nucleo:{dica:'O raio varre a sala! Passe para onde ele já bateu!',pose:'attack3',gesto:{bate:[20,25,30],arma:6,segue:true},fases:g=>{const k=rumoY(g,5);return [0,1,2].map(i=>({t:1.45+i*.75,de:i*.6,fator:1.05,pulso:i,linha:g.at.gy+k*(i*3-1),casas:g.casas(12,7,(x,y)=>x*g.s>=1&&Math.abs(y+g.o.gy-g.at.gy-k*(i*3-1))<=1)})).filter(f=>f.casas.length)}},
+ tremor:{dica:'Corra para o canto livre!',pose:'attack2',gesto:{bate:[14],arma:7},fases:g=>{const l=canto(g);return [{t:1.95,fator:1.5,casas:g.casas(10,6,(x,y)=>!l(x,y))}]},avisos:g=>[{t:1.95,tom:'leaf',casas:g.casas(10,6,canto(g))}]},
+ // ── Maestro sem Rosto (25): três notas em três tempos, a corrente que prende antes das estacas e a luz do palco, que é a única saída.
+ pauta:{dica:'A linha livre muda a cada nota: vá com ela!',pose:'attack2',gesto:{bate:[14,19,24],arma:7},fases:g=>[0,1,2].map(i=>({t:1.2+i*.95,de:i*.95+(i?.2:0),fator:.95,batida:i,casas:g.casas(10,6,(x,y)=>!naPauta(g,y,i))})),
   avisos:g=>[0,1,2].map(i=>({t:1.2+i*.95,de:i*.95+(i?.2:0),tom:'leaf',casas:g.casas(10,6,(x,y)=>naPauta(g,y,i))}))},
- cerco:{dica:'Espere no meio, depois saia por fora!',pose:'attack2',fases:g=>[[1.2,2.9,4.8],[2,1.5,2.9],[2.8,-1,1.5]].map(([t,a,b],i)=>({t,de:i*.85,fator:1.05,centro:g.at,casas:g.casas(5,5,(x,y)=>longe(x,y)>a&&longe(x,y)<=b,g.at)}))},
- holofote:{dica:'Entre na luz e siga com ela!',pose:'attack2',fases:g=>luzes(g).map((q,i)=>({t:i?3.1:1.7,de:i?1.75:0,fator:1.25,luz:q,casas:g.casas(12,6,(x,y)=>longe(x+g.o.gx-q.gx,y+g.o.gy-q.gy)>1.6)})),
+ compasso:{dica:'Corra para longe! Depois das correntes vêm as estacas!',pose:'attack3',gesto:{bate:[18,31],arma:6},fases:g=>[{t:1.2,fator:.6,fica:{seg:.9,fator:.1,lento:true},alvos:g.alvos,casas:unicas(g.alvos.flatMap(q=>bola(g,q,1.5)))},{t:2.5,de:.9,fator:1.45,alvos:g.alvos,casas:unicas(g.alvos.flatMap(q=>bola(g,q,3.1)))}]},
+ holofote:{dica:'Entre na luz e siga com ela!',pose:'attack3',gesto:{bate:[18,31],arma:7},fases:g=>luzes(g).map((q,i)=>({t:i?3.1:1.7,de:i?1.75:0,fator:1.25,luz:q,casas:g.casas(12,6,(x,y)=>longe(x+g.o.gx-q.gx,y+g.o.gy-q.gy)>1.6)})),
   avisos:g=>luzes(g).map((q,i)=>({t:i?3.1:1.7,de:i?1.75:0,tom:'leaf',casas:bola(g,q,1.6),fonte:q}))},
- // ── Campeão Esquecido (35): três cortes, um círculo de duelo e o escudo que bate e volta.
- trinca:{dica:'Desvie de um lado, do outro, e saia da frente!',pose:'attack',fases:g=>{const k=g.par?1:-1,F=(x,y,r)=>x*g.s>=-.1&&longe(x,y)<=r;return [{t:1.05,fator:1.05,corte:k,casas:g.casas(5,5,(x,y)=>F(x,y,5.2)&&y*k>=0)},{t:2,de:1,fator:1.05,corte:-k,casas:g.casas(5,5,(x,y)=>F(x,y,5.2)&&y*k<=0)},{t:2.95,de:1.95,fator:1.35,corte:0,empurra:2,casas:g.casas(4,4,(x,y)=>F(x,y,3.7))}]}},
- duelo:{dica:'Entre no círculo e saia do meio!',pose:'attack',fases:g=>[{t:1.4,fator:1.15,centro:g.at,casas:g.casas(9,6,(x,y)=>longe(x,y)>3.4&&longe(x,y)<=8.6,g.at)},{t:2.5,de:1.35,fator:1.5,centro:g.at,casas:bola(g,g.at,1.6)}],viaja:g=>({t:2.15,dur:.34,ate:perto(g,g.at)}),
+ // ── Campeão Esquecido (35): avança em três talhos, fecha o círculo do duelo e chama as espadas do sol na ordem em que o chão acendeu.
+ trinca:{dica:'Desvie de um lado, do outro, e saia da frente!',pose:'attack2',gesto:{bate:[14],arma:6},fases:g=>{const k=g.par?1:-1,l=avanco(g),F=(x,y,r)=>x*g.s>=-.1&&longe(x,y)<=r;return [{t:1.05,fator:1.05,corte:k,centro:l[0],casas:g.casas(5,5,(x,y)=>F(x,y,4.8)&&y*k>=0,l[0])},{t:2,de:1,fator:1.05,corte:-k,centro:l[1],casas:g.casas(5,5,(x,y)=>F(x,y,4.8)&&y*k<=0,l[1])},{t:2.95,de:1.95,fator:1.35,corte:0,empurra:2,centro:l[2],casas:g.casas(5,5,(x,y)=>F(x,y,4),l[2])}]},
+  viaja:g=>avanco(g).map((q,i)=>({t:.8+i*.95,dur:.24,ate:q}))},
+ duelo:{dica:'Entre no círculo e saia do meio!',pose:'attack3',gesto:()=>[[0,0],[.8,12],[1.4,23],[1.6,35],[1.98,53],[1.98,0,'attack2'],[2.26,9],[2.5,14],[3.2,33]],fases:g=>[{t:1.4,fator:1.15,centro:g.at,casas:g.casas(9,6,(x,y)=>longe(x,y)>3.4&&longe(x,y)<=8.6,g.at)},{t:2.5,de:1.35,fator:1.5,centro:g.at,casas:bola(g,g.at,1.6)}],viaja:g=>({t:2.2,dur:.28,ate:perto(g,g.at)}),
   avisos:g=>[{t:1.4,tom:'leaf',casas:g.casas(4,4,(x,y)=>longe(x,y)>1.6&&longe(x,y)<=3.4,g.at),fonte:g.at}]},
- ricochete:{dica:'O escudo bate na parede e volta: saia do caminho!',pose:'attack2',fases:g=>{const r=rota(g),f=[];r.forEach((l,k)=>{for(let i=0;i<l.length;i+=2)f.push({t:(k?2.3:1.05)+i*.055,mudo:true,onda:k?'volta':'ida',fator:1.2,rota:i?null:l,casas:unicas(l.slice(i,i+2).flatMap(c=>[c,...[1,-1].map(d=>soma(c,0,d)).filter(q=>linha(q.gx,q.gy)&&zones[q.gy]?.[q.gx]===g.m.cfg.zone).slice(0,1)]))})});return f.sort((a,b)=>a.t-b.t)},
-  avisos:g=>rota(g).map((l,k)=>({t:k?2.3:1.05,de:k?1.2:0,casas:unicas(l.flatMap(c=>[c,...[1,-1].map(d=>soma(c,0,d)).filter(q=>linha(q.gx,q.gy)&&zones[q.gy]?.[q.gx]===g.m.cfg.zone).slice(0,1)])),fonte:l[0]}))},
- // ── Leviatã Pálido (40): suga e morde, cobre metade da sala com a maré e levanta anéis de água.
- bocarra:{dica:'Ele puxa para a boca! Passe para trás dele!',pose:'attack',fases:g=>[...[.55,1,1.45].map(t=>({t,mudo:true,fator:0,arrasta:1,centro:g.o,casas:g.casas(9,6,(x,y)=>x*g.s>=2&&longe(x,y)<=8.6)})),{t:2.15,fator:1.6,casas:g.casas(4,4,(x,y)=>x*g.s>=0&&longe(x,y)<=3.9)}],setas:()=>({t:1.6,para:-1,raio:8})},
- mare:{dica:'A maré cobre uma metade por vez!',pose:'attack2',fases:g=>{const [a,b]=metades(g);return [a,b,a].map((r,i)=>({t:1.3+i*1.05,de:i?.25+i*1.05:0,fator:1.1,metade:i%2,casas:g.casas(12,6,(x,y)=>r.includes(y+g.o.gy))}))}},
- aneis:{dica:'Pule de anel em anel!',pose:'attack2',fases:g=>[0,1,2].map(i=>({t:1.25+i*.95,de:i?.25+i*.95:0,fator:1,anel:i,casas:g.casas(8,6,(x,y)=>(x||y)&&longe(x,y)<=7.5&&Math.floor(longe(x,y)/1.5)%2===i%2)}))},
- // ── Fera das Duas Luas (45): caça em três saltos, chama o eclipse e rasga o chão em X.
- cacada:{dica:'Três saltos! Não pare onde ela vai cair!',pose:'attack',fases:g=>saltos(g).map((q,i)=>({t:1.15+i*.92,de:i*.92,fator:1.15,centro:q,alvos:[q],casas:bola(g,q,1.95)})),viaja:g=>saltos(g).map((q,i)=>({t:.82+i*.92,dur:.32,ate:q}))},
- eclipse:{dica:'Corra para onde as duas luas se cruzam!',pose:'attack2',fases:g=>{const [a,b]=luas(g);return [{t:2,fator:1.5,luas:[a,b],casas:g.casas(12,6,(x,y)=>!cruzam(g,x+g.o.gx,y+g.o.gy))}]},avisos:g=>[{t:2,tom:'leaf',casas:g.casas(12,6,(x,y)=>cruzam(g,x+g.o.gx,y+g.o.gy)),fonte:luas(g)[2]}]},
- rasgo:{dica:'Fora do X, depois fora da cruz!',pose:'attack',fases:g=>[{t:1.15,fator:1.15,centro:g.at,forma:'x',casas:g.casas(5,5,(x,y)=>Math.abs(Math.abs(x)-Math.abs(y))<.6,g.at)},{t:2.15,de:1.1,fator:1.15,centro:g.at,forma:'cruz',casas:g.casas(7,5,(x,y)=>!x||!y,g.at)}]}
+ juizo:{dica:'As espadas caem na ordem em que o chão acende!',pose:'attack3',gesto:{bate:[23,29,35],arma:9,segue:true},fases:g=>espadas(g).map((x0,i)=>({t:1.75+i*.68,de:i*.38,fator:1.3,espada:i,faixa:x0,casas:g.casas(16,7,x=>Math.abs(x+g.o.gx-x0)<=2)})).filter(f=>f.casas.length)},
+ // ── Leviatã Pálido (40): cobre metade da sala com a maré, solta um redemoinho que anda e levanta anéis de água.
+ mare:{dica:'A maré cobre uma metade por vez!',pose:'attack2',gesto:{bate:[15],arma:7},fases:g=>{const [a,b]=metades(g);return [a,b,a].map((r,i)=>({t:1.3+i*1.05,de:i?.25+i*1.05:0,fator:1.1,metade:i%2,casas:g.casas(12,6,(x,y)=>r.includes(y+g.o.gy))}))}},
+ abismo:{dica:'O redemoinho anda! Passe por trás dele!',pose:'attack3',gesto:{bate:[24],arma:9,quando:(g,f)=>[f.find(q=>q.jato!==undefined).t]},fases:g=>funil(g).flatMap((q,i)=>[{t:1+i*.7,mudo:true,fator:0,arrasta:1,centro:q,casas:g.casas(4,4,(x,y)=>(x||y)&&longe(x,y)<=4.3,q)},{t:1.45+i*.7,de:i*.7,fator:1.2,jato:i,centro:q,casas:bola(g,q,2)}]).sort((a,b)=>a.t-b.t),setas:g=>({t:1.4,para:-1,raio:5,centro:funil(g)[0]})},
+ aneis:{dica:'Pule de anel em anel!',pose:'attack3',gesto:{bate:[24],arma:8},fases:g=>[0,1,2].map(i=>({t:1.25+i*.95,de:i?.25+i*.95:0,fator:1,anel:i,casas:g.casas(8,6,(x,y)=>(x||y)&&longe(x,y)<=7.5&&Math.floor(longe(x,y)/1.5)%2===i%2)}))},
+ // ── Fera das Duas Luas (45): caça em três saltos, chama as feras de ouro e de prata e rasga o chão em X.
+ cacada:{dica:'Três saltos! Não pare onde ela vai cair!',pose:'attack2',gesto:{bate:[14],arma:7},fases:g=>saltos(g).map((q,i)=>({t:1.15+i*.92,de:i*.92,fator:1.15,centro:q,alvos:[q],casas:bola(g,q,1.95)})),viaja:g=>saltos(g).map((q,i)=>({t:.82+i*.92,dur:.32,ate:q}))},
+ eclipse:{dica:'Corra para onde as duas luas se cruzam!',pose:'attack3',gesto:{bate:[24,30],arma:8,segue:true},fases:g=>{const [a,b,m]=luas(g);return [0,1].map(i=>({t:i?2.6:2,fator:1.4,onda:'luas',lua:i,luas:[a,b],meio:m,casas:g.casas(12,6,(x,y)=>(i?x+g.o.gx>m.gx:x+g.o.gx<=m.gx)&&!cruzam(g,x+g.o.gx,y+g.o.gy))}))},avisos:g=>[{t:2.6,tom:'leaf',casas:g.casas(12,6,(x,y)=>cruzam(g,x+g.o.gx,y+g.o.gy)),fonte:luas(g)[2]}]},
+ rasgo:{dica:'Fora do X, depois fora da cruz!',pose:'attack2',gesto:{bate:[14],arma:7},fases:g=>[{t:1.15,fator:1.15,centro:g.at,forma:'x',casas:g.casas(5,5,(x,y)=>Math.abs(Math.abs(x)-Math.abs(y))<.6,g.at)},{t:2.15,de:1.1,fator:1.15,centro:g.at,forma:'cruz',casas:g.casas(7,5,(x,y)=>!x||!y,g.at)}],viaja:g=>({t:.82,dur:.32,ate:perto(g,g.at)})}
  // [/selo golpes-10-ao-50]
  // [selo golpes-15]
- ,// ── Tirano do Vale (15): vem pisando pela trilha, chama o bando e varre com a cauda, que arremessa pedra.
- pegadas:{dica:'Ele vem pisando! Saia da trilha!',pose:'attack4',fases:g=>passadas(g).map((q,i)=>({t:1.15+i*.72,de:i*.72,fator:1.2,centro:q,passo:i,casas:g.casas(4,3,(x,y)=>pata(x*g.s,y),q)})),viaja:g=>passadas(g).map((q,i)=>({t:.84+i*.72,dur:.31,ate:q}))},
- debandada:{dica:'O bando corre em filas! Fique no vão, depois troque!',pose:'attack2',fases:g=>bandos(g).flatMap(({r,s},k)=>{const l=colunas(g,r,s);return Array.from({length:Math.ceil(l.length/3)},(_,i)=>({t:1.3+k*1.25+i*.085,mudo:true,onda:'bando'+k,fator:1.15,bando:i?null:{linhas:r,s,de:l[0],ate:l[l.length-1],n:l.length},casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy)&&l.slice(i*3,i*3+3).includes(x+g.o.gx))}))}).filter(f=>f.casas.length).sort((a,b)=>a.t-b.t),
-  avisos:g=>bandos(g).map(({r,s},k)=>({t:k?3.9:2.2,de:k?2.2:0,casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy))}))},
- rabada:{dica:'Passe para trás dele e olhe as pedras no ar!',pose:'attack3',costas:true,fases:g=>[{t:1.15,fator:1.3,empurra:3,casas:g.casas(5,5,(x,y)=>x*g.s>=0&&longe(x,y)<=4.7)},{t:2.15,de:1,fator:1.05,pedras:lascas(g),casas:unicas(lascas(g).flatMap(q=>bola(g,q,1.25)))}]}
+ ,// ── Tirano do Vale (15): avança num soco que abre lá na frente, racha o chão com os dois punhos e chama o bando batendo no peito da terra.
+ direto:{dica:'Fique ao lado dele! O soco abre lá na frente!',pose:'attack2',gesto:{bate:[14],arma:6},fases:g=>[{t:1.25,fator:1.4,empurra:4,casas:g.casas(10,5,(x,y)=>{const d=Math.abs(y+g.o.gy-g.at.gy),k=x*g.s;return k>=0&&k<=10&&d<=(k<5?1:k<7?2:3)})}],viaja:g=>({t:.96,dur:.3,ate:ponta(g,g.s,Math.max(1,Math.min(4,Math.abs(g.at.gx-g.o.gx)-1)),g.at.gy)})},
+ fratura:{dica:'Fora da fenda, depois volte para ela!',pose:'attack3',gesto:{bate:[19],arma:8,quando:()=>[1.15,2.7]},fases:g=>{const d=y=>Math.abs(y+g.o.gy-g.at.gy);return [...[0,1,2,3].map(i=>({t:1.25+i*.16,mudo:true,onda:'fenda',fator:1.3,trecho:i,casas:g.casas(12,6,(x,y)=>x*g.s>=i*3&&x*g.s<i*3+3&&d(y)<=1)})),{t:2.8,de:1.7,fator:1.15,dentro:true,casas:g.casas(9,6,(x,y)=>x*g.s>=-1&&d(y)>1&&d(y)<=4)}].filter(f=>f.casas.length)},
+  avisos:g=>[{t:1.6,casas:g.casas(12,6,(x,y)=>x*g.s>=0&&x*g.s<12&&Math.abs(y+g.o.gy-g.at.gy)<=1)}]},
+ debandada:{dica:'O bando corre em filas! Fique no vão, depois troque!',pose:'attack3',gesto:{bate:[19],arma:8,quando:()=>[.8,2.05]},fases:g=>bandos(g).flatMap(({r,s},k)=>{const l=colunas(g,r,s);return Array.from({length:Math.ceil(l.length/3)},(_,i)=>({t:1.3+k*1.25+i*.085,mudo:true,onda:'bando'+k,fator:1.15,bando:i?null:{linhas:r,s,de:l[0],ate:l[l.length-1],n:l.length},casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy)&&l.slice(i*3,i*3+3).includes(x+g.o.gx))}))}).filter(f=>f.casas.length).sort((a,b)=>a.t-b.t),
+  avisos:g=>bandos(g).map(({r,s},k)=>({t:k?3.9:2.2,de:k?2.2:0,casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy))}))}
  // [/selo golpes-15]
 };
 // [selo contas-15]
-// A pata: calcanhar, palma e três dedos abertos. Entre um dedo e outro não pega.
-const pata=(x,y)=>(!y&&x>=-1&&x<=2)||(Math.abs(y)===1&&x>=0&&x<=1)||(Math.abs(y)===2&&x===1);
-// Três passadas do chefe até passar do alvo, um pé de cada lado da trilha.
-const passadas=g=>{const n=Math.max(1,Math.min(3,Math.abs(g.at.gx-g.o.gx)/4)),l=[];let q=g.o;for(let i=1;i<=3;i++){const y=g.o.gy+Math.round((g.at.gy-g.o.gy)*Math.min(1,i/n))+(i%2?0:g.par?1:-1),x=q.gx+4*g.s;q=cabe(g,[center(x,y),center(x,g.at.gy),center(x,q.gy),center(x-g.s,q.gy)]);if(q===g.o)q=l[l.length-1]||g.o;l.push(q)}return l};
 // O bando corre em filas, uma linha sim e outra não: primeiro a do alvo e as iguais a ela, depois as que ficaram livres, de volta.
 const bandos=g=>{const l=fileiras(g),i=Math.max(0,l.indexOf(g.at.gy)),f=k=>l.filter((_,j)=>(j-i)%2===0===!k);return [{r:f(0),s:g.par?1:-1},{r:f(1),s:g.par?-1:1}]};
 // As colunas da sala, na ordem em que o bando passa.
 const colunas=(g,r,s)=>{const v=new Set(g.casas(24,7,(x,y)=>r.includes(y+g.o.gy)).map(c=>c.gx));return [...v].sort((a,b)=>(a-b)*s)};
-// Onde as pedras caem: nos alvos e em volta do primeiro.
-const lascas=g=>{const n=k=>((g.at.gx*7+g.at.gy*13+(g.par?5:0)+k*11)%7)-3;return unicas([...g.alvos.slice(0,3),...[0,1,2,3].map(k=>soma(g.at,(k%2?1:-1)*(3+Math.abs(n(k))),n(k+4)%3))].filter(q=>dentro(g,q.gx,q.gy)))};
 // [/selo contas-15]
 // [selo contas-10-ao-50]
 // Contas dos golpes das quests. Todas saem só da casa de origem, da mirada e da vez, para a área ser a mesma em todas as telas.
 const dentro=(g,gx,gy)=>linha(gx,gy)&&zones[gy]?.[gx]===g.m.cfg.zone,cabe=(g,l)=>l.find(q=>dentro(g,q.gx,q.gy))||g.o;
 // A casa ao lado do alvo, do lado de onde o chefe vem: ele cai junto, nunca em cima.
-// Três jatos em leque: reto, para cima e para baixo, uma linha a cada três casas. -1, 0 e 1 dizem qual jato molha a casa; 9, nenhum.
-const jato=(x,y)=>[0,1,-1].find(k=>y===k*Math.round(x*.3))??9;
 const perto=(g,q)=>cabe(g,[soma(q,-g.s,0),soma(q,g.s,0),q]);
 const fileiras=g=>{const l=[];for(let y=-7;y<=7;y++)if(dentro(g,g.o.gx,g.o.gy+y))l.push(g.o.gy+y);return l};
 const metades=g=>{const l=fileiras(g),m=Math.ceil(l.length/2),a=l.slice(0,m),b=l.slice(m);return a.includes(g.at.gy)?[a,b]:[b,a]};
@@ -123,8 +122,14 @@ const canto=g=>{const [,b]=metades(g);return (x,y)=>x*g.s>0&&b.includes(y+g.o.gy
 // Uma linha livre a cada três. Na primeira batida é a vizinha do alvo; depois ela anda uma linha por batida, para cima ou para baixo.
 const naPauta=(g,y,i)=>{const k=g.par?1:-1;return ((y+g.o.gy-g.at.gy-k*(i+1))%3+3)%3===0};
 const luzes=g=>{const k=g.par?1:-1,a=cabe(g,[soma(g.at,2*k,0),soma(g.at,-2*k,0),g.at]);return [a,cabe(g,[soma(a,4*k,g.at.gy>g.o.gy?-1:1),soma(a,4*k,0),soma(a,-4*k,0),a])]};
-// O escudo anda na diagonal e bate nas beiradas do chão; na volta, faz o caminho espelhado.
-const rota=g=>[g.par?1:-1,g.par?-1:1].map((d,k)=>{let q=g.o,y=d;const l=[];for(let i=0;i<13;i++){if(!dentro(g,q.gx+g.s,q.gy+y))y=-y;const n=soma(q,g.s,y);if(!dentro(g,n.gx,n.gy))break;l.push(q=n)}return k?l.reverse():l});
+// Três passos do Campeão, um por talho: até duas casas por vez, sem passar do alvo.
+const avanco=g=>{const l=[];let q=g.o;for(let i=0;i<3;i++){const n=Math.max(0,Math.min(2,(g.at.gx-q.gx)*g.s-1)),y=q.gy+clamp(g.at.gy-q.gy,-1,1);q=cabe(g,[center(q.gx+n*g.s,y),center(q.gx+Math.min(1,n)*g.s,y),q]);if(q===g.o&&l.length)q=l[l.length-1];l.push(q)}return l};
+// Para que lado da sala ainda há `n` linhas a partir do alvo; se os dois servem, a vez decide.
+const rumoY=(g,n)=>{const k=g.par?1:-1;return dentro(g,g.at.gx,g.at.gy+k*n)?k:-k};
+// A coluna do meio de cada espada: a do alvo cai na vez que a conta manda, e a ordem troca de um golpe para o outro.
+const espadas=g=>{const k=g.par?1:-1,l=[g.at.gx,g.at.gx+5*k,g.at.gx-5*k];return (g.at.gx+g.at.gy)%2?[l[0],l[1],l[2]]:[l[1],l[0],l[2]]};
+// O redemoinho nasce no alvo e anda três casas por vez para um lado; na parede, para.
+const funil=g=>{const k=g.par?1:-1,l=[g.at];for(let i=1;i<4;i++)l.push(dentro(g,g.at.gx+3*k*i,g.at.gy)?soma(g.at,3*k*i,0):l[i-1]);return l};
 const saltos=g=>{const b=cabe(g,[soma(g.at,4*g.s,0),soma(g.at,-4*g.s,0),g.o]);return [perto(g,g.at),b,g.o]};
 // Duas rodas de luar que se cruzam a três casas do alvo: só o miolo escapa.
 const luas=g=>{const k=g.par?1:-1,m=cabe(g,[soma(g.at,3*k,0),soma(g.at,-3*k,0),g.at]);return [soma(m,-2,0),soma(m,2,0),m]};
@@ -165,7 +170,8 @@ function prepara(m,skill,o,t,total,corta,outros){
  const s=h.G.costas?-1:1;face(m,(t.x-o.x)*s,(t.y-o.y)*s);if(h.G.costas||t.x===o.x)m.flip=h.g.s*s<0;
  const from=worldTime-corta,end=from+h.dur;
  m.wind={skill,...h,cells,from,end,at:h.g.at,o:h.g.o,s:h.g.s,dica:h.G.dica};
- posa(m,h.G.pose,h.fases[0].t+.38);m.actionStart-=corta;m.actionEnd-=corta;
+ const nos=gesto(m,h);m.wind.gesto=!!nos;
+ posa(m,h.G.pose,nos?nos[nos.length-1][0]:h.fases[0].t+.38);m.actionStart-=corta;m.actionEnd-=corta;if(nos)m.gesto={em:m.actionStart,nos};
  if(h.viaja.length)m.viajaAte=end+.6;
  RPArte.mob.aviso(m,m.wind);window.RPSom?.combat?.golpeChefe?.(m,m.wind);
  m.nextAtk=end+(m.cfg.boss?.91:1.22);
@@ -174,6 +180,14 @@ function prepara(m,skill,o,t,total,corta,outros){
  const furia=+(m.hp<m.maxhp*.5);m.nextSkill=end+(m.cfg.espera?m.cfg.espera[furia]:furia?1.25:1.9);
  m.seq=(m.seq||0)+1;return true
 }
+// Entre um contato e outro o braço passa um pouco do ponto, volta a armar e desce de novo, sem pular quadro. `segue`: sem armar de novo (raio que não apaga).
+function gesto(m,h){
+ const q=h.G.gesto;if(!q)return null;const pose=h.G.pose,fim=k=>RAW[m.id].anims[k].n-1;
+ if(typeof q==='function'){let k=pose;return q(h.g,h.fases).map(([t,f,a])=>[t,f,k=a||k])}
+ const T=q.quando?q.quando(h.g,h.fases):h.fases.map(f=>f.t).filter((t,i,l)=>!i||t-l[i-1]>=.4),B=i=>q.bate[Math.min(i,q.bate.length-1)],arma=q.arma??5,N=[[0,0]],poe=(t,f)=>{if(t>N[N.length-1][0]+.01)N.push([t,f])};
+ T.forEach((t,i)=>{const b=B(i);if(i&&!q.segue)poe(Math.min(T[i-1]+.16,t-arma/20-.05),B(i-1)+3);if(!i||!q.segue)poe(t-arma/20,b-arma);poe(t,b)});
+ const u=B(T.length-1);poe(T[T.length-1]+(fim(pose)-u)/(q.solta||27),fim(pose));return N.map(([t,f])=>[t,f,pose])
+}
 const posa=(m,pose,dur)=>action(m,RAW[m.id].anims[pose]?pose:'attack',dur);
 // Um passo do golpe em curso, aqui e na cópia de outra tela.
 function anda(m){
@@ -181,7 +195,7 @@ function anda(m){
  for(const v of h.viaja)if(!v.foi&&t>=v.t){v.foi=true;vai(m,v.ate,v.dur)}
  h.fases.forEach((f,i)=>{
   // A pose recomeça para bater junto com cada parte que vem bem depois da anterior.
-  if(i&&!f.posou&&t>=f.t-.4){f.posou=true;if(f.t-h.fases[i-1].t>=.5&&f.fator){if(f.volta)m.flip=!m.flip;else if(f.lado)m.flip=f.lado<0;posa(m,h.G.pose,.75)}}
+  if(i&&!f.posou&&t>=f.t-.4){f.posou=true;if(f.t-h.fases[i-1].t>=.5&&f.fator){if(f.volta)m.flip=!m.flip;else if(f.lado)m.flip=f.lado<0;if(!h.gesto)posa(m,h.G.pose,.75)}}
   if(!f.foi&&t>=f.t){f.foi=true;bate(m,h,f,i)}
  })
 }

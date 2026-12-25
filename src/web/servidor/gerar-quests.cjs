@@ -2,9 +2,18 @@
 // Uso: node servidor/gerar-quests.cjs   (servidor/teste/quests.cjs confere que os dois estão iguais)
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),G=JSON.parse(fs.readFileSync(path.join(__dirname,'..','quests.json'),'utf8')),SQL=path.join(__dirname,'quests.sql')
+// Passo que não dá para cumprir trava a quest: o item tem de cair do bicho, e o Premier tem de ser o da dungeon.
+function confere(){
+ const cat=fs.readFileSync(path.join(__dirname,'catalogo.sql'),'utf8'),D=JSON.parse(fs.readFileSync(path.join(__dirname,'..','dungeon.json'),'utf8'))
+ for(const q of G.lista)for(const p of q.passos){
+  if(p.t==='juntar'&&!(p.n>0&&cat.includes("('"+p.de+"','"+p.item+"',")))throw Error(q.id+': '+p.item+' não cai de '+p.de)
+  if(p.t==='dungeon'){const m=D.mapas[p.dungeon];if(!m||m.premier!==p.premier||m.nome!==p.nome||q.nivel<D.nivelMin)throw Error(q.id+': dungeon '+p.dungeon+' não confere')}
+ }
+}
 function regras(){
+ confere()
  const lista={},mapas={}
- for(const q of G.lista)lista[q.id]={nivel:q.nivel,pronta:!!q.pronta,passos:q.passos.map(p=>({t:p.t,...(p.alvos?{alvos:p.alvos}:{}),...(p.mapa?{mapa:p.mapa}:{}),...(p.preso?{preso:true}:{}),...(p.chefe?{chefe:p.chefe}:{})}))}
+ for(const q of G.lista)lista[q.id]={nivel:q.nivel,pronta:!!q.pronta,passos:q.passos.map(p=>({t:p.t,...(p.alvos?{alvos:p.alvos}:{}),...(p.mapa?{mapa:p.mapa}:{}),...(p.preso?{preso:true}:{}),...(p.chefe?{chefe:p.chefe}:{}),...(p.item?{item:p.item,n:p.n}:{}),...(p.dungeon?{dungeon:p.dungeon,premier:p.premier}:{})}))}
  for(const [id,m] of Object.entries(G.mapas))mapas[id]={quest:m.quest,min:m.min,...(m.preso?{preso:[m.preso.x,m.preso.y,m.preso.n]}:{}),monstros:m.monstros}
  return {versao:G.versao,maximo:G.maximo,npc:[G.npc.x,21],lista,mapas}
 }

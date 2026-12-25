@@ -28,9 +28,10 @@ const FERA={
  // chefes (medidas na arte de sprites-chefes.js)
  w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...SOMBRA,boca:[50,28]},
  q_olho:{...OLHAR,raio:'ol-raio',carga:'gelo',bate:'bt-gelo',boca:[14,98],olho:[7,101]},
- q_gosma:{bate:'mb-gosma',peso:1,boca:[30,40],olho:[24,52]},q_colosso:{bate:'mb-pancada',peso:1,boca:[40,120],olho:[16,184]},q_maestro:{tiro:'ma-nota',carga:'sombra',bate:'bt-sombra',area:'cai-sombra',boca:[70,170],olho:[4,162]},
- q_campeao:{bate:'mb-ceifa',boca:[40,80],olho:[8,150]},q_leviata:{bate:'mb-mordida',peso:1,boca:[150,118],olho:[90,156]},q_fera:{bate:'fe-garra',peso:1,boca:[150,92],olho:[125,114]},
- w_raptor_fenda:{bate:'mb-arranha'},w_dilo_fenda:{...ACIDO,boca:[40,33]},q_tirano:{bate:'mb-mordida',peso:1,boca:[88,78],olho:[72,104]}
+ // Os do dono: boca e olho medidos no quadro parado; no meio do golpe vale o ponto do próprio quadro (naMao, em efeitos-chefes.js).
+ q_gosma:{bate:'qx-slime-splat',peso:1,boca:[34,26],olho:[12,60]},q_colosso:{bate:'qx-armor-break-shards',peso:1,boca:[14,52],olho:[8,82]},q_maestro:{tiro:'ma-nota',carga:'sombra',bate:'qx-bang',area:'cai-sombra',boca:[48,60],olho:[0,74]},
+ q_campeao:{bate:'qx-metal-clang',boca:[40,40],olho:[4,76]},q_leviata:{bate:'qx-water-bolt-impact',peso:1,boca:[58,62],olho:[44,72]},q_fera:{bate:'qx-clash-sparks',peso:1,boca:[72,40],olho:[62,56]},
+ w_raptor_fenda:{bate:'mb-arranha'},w_dilo_fenda:{...ACIDO,boca:[40,33]},q_tirano:{bate:'qx-hit-spark',peso:1,boca:[38,30],olho:[28,42]}
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
 const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...(TIPO[m.cfg.kind]||SOMBRA),boca:[12,24]}:{bate:'mb-talho'});
@@ -107,7 +108,7 @@ const mob={
   if(p){const k=p.id+'|'+(p.name||'');if(visto.k!==k){visto.k=k;visto.n=p.level}else if(p.level>visto.n){visto.n=p.level;nivel(p)}else visto.n=p.level}
   for(const m of monsters){if(!m.dead&&m.stun>worldTime&&m.stun<worldTime+60&&!(m.tontoAte>=m.stun-.05)){m.tontoAte=m.stun;atordoado(m,m.stun-worldTime)}
    if(!m.cfg?.boss&&!m.cfg?.echo)continue;const cor=m.cfg.echo?TINTA[m.id]:undefined,h=alto(m),tom=TOM_CHEFE[m.cfg.echo?'eco-'+m.id:m.id]||m.cfg.kind;
-   if(m.dead){if(!m.caiu){m.caiu=1;[[0,.45,0],[-26,.7,.22],[24,.3,.4]].forEach(([x,y,t])=>toca('ch-fim',m.x+x,m.y-h*y,{delay:t,cor}));toca('ch-saque',m.x,m.y+4,{delay:.5,volta:3,some:.8,surge:.3})}continue}
+   if(m.dead){if(!m.caiu){m.caiu=1;if(!QUEDA[m.id])[[0,.45,0],[-26,.7,.22],[24,.3,.4]].forEach(([x,y,t])=>toca('ch-fim',m.x+x,m.y-h*y,{delay:t,cor}));toca('ch-saque',m.x,m.y+4,{delay:.5+(QUEDA[m.id]?1:0),volta:3,some:.8,surge:.3});QUEDA[m.id]?.(m,m.flip?-1:1)}continue}
    if(!m.entrou){m.entrou=1;toca('ch-portal',m.x,m.y+4,{cor:cor||PORTAL[tom],piso:true});toca('ch-onda',m.x,m.y+4,{delay:.5,cor:cor||PORTAL[tom]})}
    if(m.hp<m.maxhp*.5&&!(m.furiaVista>worldTime)){m.furiaVista=worldTime+2.4;preso('ch-furia',m,2.4,{some:0,surge:0,cor})}
   }

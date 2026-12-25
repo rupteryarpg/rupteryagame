@@ -6,6 +6,9 @@
 (function motor(){
 'use strict';
 // @include efeitos-meta.js
+// @include efeitos-quests.js
+// Folha pronta (os golpes dos chefes do dono): baixa a imagem em vez de montar no aparelho. No jogo o nome ganha 'qx-' na frente.
+const PRONTAS=new Map();for(const [n,a] of Object.entries(QUESTFX)){PRONTAS.set('qx-'+n,a);EFEITOS['qx-'+n]={q:a.q,...(a.l?{l:1}:{}),...(a.p?{p:a.p}:{})}}
 const TIQUE=.02;
 for(const a of Object.values(EFEITOS)){a.n=a.q[a.q.length-1];a.dur=a.n*TIQUE;a.em=new Uint16Array(a.n);for(let i=0,k=0;k<a.n;k++){while(a.q[i+1]<=k)i++;a.em[k]=i}}
 const Folhas=window.RPFolhas=(()=>{
@@ -36,8 +39,14 @@ const Folhas=window.RPFolhas=(()=>{
   try{w=new Worker(FORNO);w.onmessage=e=>guarda(e.data);w.onerror=e=>{e.preventDefault?.();if(fazendo)fila.unshift(fazendo);semWorker()}}catch{semWorker()}
  }
  let ligado=false;
+ const vindo=new Set();
+ function baixa(n){
+  if(vindo.has(n)||typeof Image==='undefined')return;vindo.add(n);const a=PRONTAS.get(n),im=new Image();
+  im.onload=()=>{vindo.delete(n);const c=a.cols||a.n,mb=im.naturalWidth*im.naturalHeight/262144;prontas.set(n,{im,t:0,mb,uso:agora(),f:Array.from({length:a.n},(_,i)=>[i%c*a.w,Math.floor(i/c)*a.h,a.w,a.h,-a.ax,-a.foot])});peso+=mb};
+  im.onerror=()=>vindo.delete(n);im.src=a.src
+ }
  function pede(nomes,urgente){
-  for(const n of [].concat(nomes)){if(prontas.has(n)||fazendo===n)continue;const i=fila.indexOf(n);if(i>=0){if(!urgente)continue;fila.splice(i,1)}urgente?fila.unshift(n):fila.push(n)}
+  for(const n of [].concat(nomes)){if(prontas.has(n)||fazendo===n)continue;if(PRONTAS.has(n)){baixa(n);continue}const i=fila.indexOf(n);if(i>=0){if(!urgente)continue;fila.splice(i,1)}urgente?fila.unshift(n):fila.push(n)}
   if(!ligado&&typeof document.createElement==='function'){ligado=true;liga()}else manda()
  }
  return {pede,de(n){const F=prontas.get(n);if(F){F.uso=agora();return F}pede(n,true);return null},tem:n=>prontas.has(n),estado:()=>({prontas:[...prontas.keys()],fila:fila.length+(fazendo?1:0),mb:+peso.toFixed(1),worker:!!w})}
@@ -46,7 +55,7 @@ const Folhas=window.RPFolhas=(()=>{
 const ALTURAS=[20,28,40,56,78,104,132],altura=v=>ALTURAS.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
 function spriteFx(c,nome,tique,x,y,{alt=0,ang=0,flip=false,tras=false,cor}={}){
  const a=EFEITOS[nome];if(!a)return false;
- const corpo=a.a&&alt?altura(alt):40,base=nome+(cor?'%'+cor:'')+(corpo===40?'':'~'+corpo),g=Math.round(ang*12/Math.PI)*15;
+ const pronta=PRONTAS.has(nome),corpo=a.a&&alt?altura(alt):40,base=pronta?nome:nome+(cor?'%'+cor:'')+(corpo===40?'':'~'+corpo),g=pronta?0:Math.round(ang*12/Math.PI)*15;
  let F=Folhas.de(g?base+'@'+g:base),giro=0;if(!F&&g&&Folhas.tem(base)){F=Folhas.de(base);giro=ang}// a folha girada chega em instantes; até lá, gira a comum
  if(!F)return false;
  const r=(tras?F.t:F.f)?.[a.em[tique]];if(!r||!F.im)return true;

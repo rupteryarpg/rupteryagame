@@ -9,7 +9,7 @@ const RPQuests=window.RPQuests=(()=>{
  const erros={sem_lugar:'Mochila e depot cheios. Abra espaço e receba o prêmio.',ja_recebeu:'Você já recebeu este prêmio.',longe:'Volte para a cidade e fale com a Cartógrafa.',nivel:'Seu nível ainda é baixo para esta quest.',muitas:'Você já tem '+G.maximo+' quests abertas. Termine uma antes.',em_criacao:'Esta quest ainda está em criação.',cheias:'Todas as rupturas estão ocupadas. Tente de novo em instantes.',espere:'Sua ruptura acabou de abrir. Espere um minuto para abrir outra.',guardas:'Derrote os guardas primeiro.',nao_agora:'Ainda não é a hora deste passo.',offline:'Sem conexão com o servidor.',ja_tem:'Você já aceitou esta quest.',nao_tem:'Você não está nesta quest.'}
  let minhas={},ajuda=[],receber=[],heroi='',sel=null,d=null,pedindo=false,buscado=0,conversaAberta=null,desistindo=''
  const local=()=>!window.RPWorld?.live?.()
- const nomeDe=id=>MOB_TYPES[id]?.name||id,regiao=id=>Frontier.special[id]?.name||''
+ const nomeDe=id=>MOB_TYPES[id]?.name||id,itemDe=id=>Armory.book.get(id)?.name||id,regiao=id=>Frontier.special[id]?.name||''
  const passo=q=>{const m=minhas[q.id];return m&&!m.f?q.passos[m.p]:null}
  // "na Ruptura de Morvane", "o Aprendiz", "a Medusa". Quest nova com nome feminino: a primeira palavra dele entra aqui.
  const FEM=/^(Arena|Astrônoma|Barda|Cartógrafa|Caçadora|Cidade|Domadora|Engrenagem|Exploradora|Fera|Medusa|Mente|Mãe|Nave|Noite|Oficina|Primeira|Prisão|Relojoeira|Ruptura|Sombra)(?= |$)/,ela=n=>FEM.test(n)
@@ -33,11 +33,11 @@ const RPQuests=window.RPQuests=(()=>{
  function servidor(novas){
   for(const [id,m] of Object.entries(novas)){const q=POR[id],antes=minhas[id];minhas[id]=m;if(!q)continue
    if(antes&&m.p>antes.p)avisa(q)
-   else for(const [k,n] of Object.entries(m.c||{}))if(typeof n==='number'&&n!==antes?.c?.[k]){const a=(q.passos[m.p].alvos||[]).find(a=>a[0]===k);if(a)float(p.x,p.y-58,nomeDe(k)+' '+n+'/'+a[1],'#ffe2a1')}
+   else for(const [k,n] of Object.entries(m.c||{}))if(typeof n==='number'&&n!==antes?.c?.[k]){const s=q.passos[m.p],a=(s.alvos||[]).find(a=>a[0]===k);if(a)float(p.x,p.y-58,nomeDe(k)+' '+n+'/'+a[1],'#ffe2a1');else if(s.t==='juntar'&&k==='n')float(p.x,p.y-58,itemDe(s.item)+' '+n+'/'+s.n,'#ffe2a1')}
   }
   pinta()
  }
- function avisa(q){const s=passo(q),t=s?.t==='falar'?'Volte e fale com a Cartógrafa.':s?.t==='ruptura'?'A passagem está livre: fale com a Cartógrafa para entrar.':'Próximo passo liberado.';notify(q.nome+': '+t);log('Quest '+q.nome+': '+t,'good');window.RPSom?.fx?.('nivel',.5)}
+ function avisa(q){const s=passo(q),t=s?.t==='falar'?'Volte e fale com a Cartógrafa.':s?.t==='ruptura'?'A passagem está livre: fale com a Cartógrafa para entrar.':s?.t==='juntar'?'Agora junte: '+itemDe(s.item)+'.':s?.t==='dungeon'?'Agora vença a dungeon: '+s.nome+'.':'Próximo passo liberado.';notify(q.nome+': '+t);log('Quest '+q.nome+': '+t,'good');window.RPSom?.fx?.('nivel',.5)}
  // ---------- conversa ----------
  // Caixa de fala no pé da tela, com o rosto de quem fala. Um toque mostra o resto da frase; outro passa para a seguinte.
  const GENTE={cartografa:'Cartógrafa',aprendiz:'Aprendiz',limpador:'Limpador do Esgoto',cacadora:'Caçadora do Bosque',escultor:'Escultor',barda:'Barda',gladiador:'Gladiador Cativo',barqueiro:'Barqueiro',astronoma:'Astrônoma'}
@@ -59,7 +59,7 @@ const RPQuests=window.RPQuests=(()=>{
  async function recebe(q){const r=await pede('premio',q.id);if(r){window.RPSom?.fx?.('nivel',.8);ganhou(q,r.premio)}}
  async function entraNaRuptura(q){const r=await pede('entrar',q.id,r=>{fecha();RPDungeon.abre(r.dungeon)});if(r)log('Você entrou na ruptura: '+POR[q.id].passos.find(s=>s.mapa)?.mundo+'.','good')}
  const entrar=q=>minhas[q.id]?.c&&!Object.keys(minhas[q.id].c).length&&q.falas?.abrir?conversa('cartografa',q.falas.abrir,()=>entraNaRuptura(q)):entraNaRuptura(q)
- function cacar(q){if(!Frontier.town(p)){notify('Volte para a cidade para viajar até '+regiao(q.regiao)+'.');return}const z=Frontier.special[q.regiao];fecha();HuntRules.confirm(z,()=>Frontier.go(z.id))}
+ function cacar(q){if(!Frontier.town(p)){notify('Volte para a cidade para viajar até '+regiao(passo(q)?.regiao??q.regiao)+'.');return}const z=Frontier.special[passo(q)?.regiao??q.regiao];fecha();HuntRules.confirm(z,()=>Frontier.go(z.id))}
  async function desistir(q){if(desistindo!==q.id){desistindo=q.id;pinta();return}desistindo='';if(await pede('desistir',q.id))notify('Você desistiu: '+q.nome)}
  const proxima=()=>G.lista.find(q=>['entregar','premio'].includes(estado(q)))||G.lista.find(q=>estado(q)==='andamento')||G.lista.find(q=>estado(q)==='nova')
  // ---------- na ruptura ----------
@@ -112,6 +112,8 @@ const RPQuests=window.RPQuests=(()=>{
   const m=minhas[q.id],out=[];q.passos.forEach((s,i)=>{const feito=!!m&&(m.f||m.p>i),agora=!!m&&!m.f&&m.p===i,c=agora?m.c||{}:{}
    const poe=(ic,verbo,oque,n,ok,onde='')=>out.push({ic,verbo,oque,n,ok:feito||ok,agora,onde}),derrota=(s,ok)=>poe('chefe',ela(s.nomeChefe)?'Derrotar a':'Derrotar o',s.nomeChefe,'',ok)
    if(s.t==='cacar')for(const [k,n] of s.alvos)poe('cacar','Caçar',nomeDe(k),(feito?n:c[k]||0)+' / '+n,(c[k]||0)>=n,trecho(k,q.regiao))
+   else if(s.t==='juntar')poe('juntar','Juntar',itemDe(s.item),(feito?s.n:c.n||0)+' / '+s.n,(c.n||0)>=s.n,nomeDe(s.de))
+   else if(s.t==='dungeon')poe('dungeon','Vencer a dungeon',s.nome,'',!!c.dungeon,'Premier: '+nomeDe(s.premier))
    else if(s.t==='ruptura'){poe('ruptura',ela(s.mundo)?'Entrar na':'Entrar no',s.mundo,'',!!(c.solto||c.chefe));if(s.preso)poe('preso',ela(s.preso)?'Libertar a':'Libertar o',s.preso,'',!!c.solto);derrota(s,!!c.chefe)}
    else if(s.t==='chefe')derrota(s,false)
    else poe('falar','Falar com a',GENTE.cartografa,'',false)});return out
@@ -134,7 +136,7 @@ const RPQuests=window.RPQuests=(()=>{
   else if(e==='criacao')pe.append(el('p','',ajuda.includes(q.id)?'':'Esta quest ainda está em criação.'))
   else if(e==='premio')na?bt('Receber prêmio',recebe,'gd-ok'):pe.append(el('p','','Volte para a cidade para receber o prêmio.'))
   else if(e==='entregar')na?bt('Falar com a Cartógrafa',entregar,'gd-ok'):pe.append(el('p','','Volte para a cidade e fale com a Cartógrafa.'))
-  else if(s){if(s.t==='cacar')bt('Ir caçar',cacar,'gd-ok');else if(s.t==='ruptura')na?bt('Entrar na ruptura',entrar,'gd-ok'):pe.append(el('p','','A Cartógrafa abre a passagem, na praça da cidade.'));else if(s.t==='chefe')bt('Ver a sala do chefe',()=>{fecha();Salas.open(s.chefe)},'gd-ok')}
+  else if(s){if(s.t==='cacar'||s.t==='juntar')bt('Ir caçar',cacar,'gd-ok');else if(s.t==='dungeon')bt('Ir para a dungeon',cacar,'gd-ok');else if(s.t==='ruptura')na?bt('Entrar na ruptura',entrar,'gd-ok'):pe.append(el('p','','A Cartógrafa abre a passagem, na praça da cidade.'));else if(s.t==='chefe')bt('Ver a sala do chefe',()=>{fecha();Salas.open(s.chefe)},'gd-ok')}
   if(ajuda.includes(q.id)&&s?.t!=='ruptura'&&na)bt('Ajudar a party na ruptura',entraNaRuptura,'gd-ok')
   if(e==='andamento')bt(desistindo===q.id?'Confirmar desistência':'Desistir',desistir,'gd-mal')
   f.append(pe);return f

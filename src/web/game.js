@@ -839,12 +839,12 @@ const DINO_RESIST={};
 // [selo chefes-10-ao-50]
 // Um chefe para cada ruptura do 10 ao 50, com arte, golpes e cena só dele. Vida e mordida saem de ferramentas/luta-quest.cjs: um herói do nível, sozinho.
 for(const [id,key,name,level,range,kind,nomes,golpes,forca] of [
- ['q_gosma','gosma','Rei Gosma',11,2,'poison',['Salto pegajoso','Cuspe em leque','Enchente'],['salto','cuspe','enchente'],{hp:3400,dmg:24,espera:[6,4.5]}],
- ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Espada partida','Pedras em volta','Tremor'],['espadada','orbita','tremor'],{hp:5200,dmg:32,espera:[6,4.5]}],
- ['q_maestro','maestro','Maestro sem Rosto',26,4,'dark',['Pauta','Cerco das máscaras','Holofote'],['pauta','cerco','holofote'],{hp:8400,dmg:50,espera:[5.8,4.3]}],
- ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Três cortes','Duelo','Escudo que volta'],['trinca','duelo','ricochete'],{hp:11800,dmg:67,espera:[5.6,4.2]}],
- ['q_leviata','leviata','Leviatã Pálido',41,2,'pierce',['Bocarra','Maré','Anéis de água'],['bocarra','mare','aneis'],{hp:13500,dmg:76,espera:[5.6,4.2]}],
- ['q_fera','fera','Fera das Duas Luas',46,2,'slash',['Caçada','Eclipse','Rasgo'],['cacada','eclipse','rasgo'],{hp:15300,dmg:85,espera:[5.4,4]}]
+ ['q_gosma','gosma','Rei Gosma',11,2,'poison',['Cuspe cáustico','Coroa de lodo','Enchente'],['cuspe','salto','enchente'],{hp:3400,dmg:24,espera:[6,4.5]}],
+ ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Martelo da forja','Núcleo partido','Tremor'],['martelo','nucleo','tremor'],{hp:5200,dmg:32,espera:[6,4.5]}],
+ ['q_maestro','maestro','Maestro sem Rosto',26,4,'dark',['Dissonância','Último compasso','Holofote'],['pauta','compasso','holofote'],{hp:8400,dmg:50,espera:[5.8,4.3]}],
+ ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Talho espectral','Juízo do sol','Duelo'],['trinca','juizo','duelo'],{hp:11800,dmg:67,espera:[5.6,4.2]}],
+ ['q_leviata','leviata','Leviatã Pálido',41,2,'pierce',['Maré de presas','Abismo voraz','Anéis de água'],['mare','abismo','aneis'],{hp:13500,dmg:76,espera:[5.6,4.2]}],
+ ['q_fera','fera','Fera das Duas Luas',46,2,'slash',['Garras gêmeas','Eclipse duplo','Rasgo'],['cacada','eclipse','rasgo'],{hp:15300,dmg:85,espera:[5.4,4]}]
 ]){units[id]={...units.w_eye};register({id,key,name,level,range,height:36,kind,boss:true,quest:true,skills:nomes.map((name,i)=>({name,type:golpes[i]}))},FRONTIERS[3]);
  Object.assign(MOB_TYPES[id],{magiaX:3.5,sobe:1},forca);VARIANTES[id]='w_eye';ESPOLIO_DE[id]=''}
 // A ratazana engolida e a gosma vêm da folha dos bichos (sprites-bichos.js), como as de Morvane e do esgoto.
@@ -859,7 +859,7 @@ for(const [id,name,level,range,height,kind,base,resist,skills] of [
  ['w_raptor_fenda','Raptor Jovem',15,1,50,'slash','liz',{ice:-18,nature:10},[{name:'Bote',type:'slash'},{name:'Garra em foice',type:'slash'}]],
  ['w_dilo_fenda','Dilofossauro Jovem',16,4,54,'poison','w_skull',{poison:40,ice:-18,blunt:-8},[{name:'Cuspe ácido',type:'poison'}]]
 ]){units[id]={...units.w_eye};register({id,key:'dino',name,level,range,height,kind,boss:false,skills},FRONTIERS[1]);units[id].lift=0;MOB_TYPES[id].range=range;VARIANTES[id]=base;ESPOLIO_DE[id]=' ';DINO_RESIST[id]=resist}
-units.q_tirano={...units.w_eye};register({id:'q_tirano',key:'tirano',name:'Tirano do Vale',level:16,range:2,height:36,kind:'pierce',boss:true,quest:true,skills:[{name:'Pegadas',type:'pegadas'},{name:'Debandada',type:'debandada'},{name:'Rabada',type:'rabada'}]},FRONTIERS[3]);
+units.q_tirano={...units.w_eye};register({id:'q_tirano',key:'tirano',name:'Tirano do Vale',level:16,range:2,height:36,kind:'pierce',boss:true,quest:true,skills:[{name:'Direto de ferro',type:'direto'},{name:'Fratura do vale',type:'fratura'},{name:'Debandada',type:'debandada'}]},FRONTIERS[3]);
 Object.assign(MOB_TYPES.q_tirano,{magiaX:3.5,sobe:1,hp:4300,dmg:28,espera:[6,4.5]});VARIANTES.q_tirano='w_eye';ESPOLIO_DE.q_tirano='';
 // [/selo chefe-15]
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
@@ -1640,12 +1640,14 @@ const RPFull=window.RPFull=(()=>{
   if(key==='buffsword'&&f>6&&f<10)f=10;// o clarão da folha dá lugar ao brado de efeitos.js
   return {id:actor,k:key,f:clamp(f,0,n-1)}
  }
+ // A folha pode vir em grade (cols), com eixo e pé só dela (ax, foot), com a ordem dos quadros (seq) e com o quanto cada quadro sobe do chão (sobe): sprites-quests.js.
  function draw(c,id,key,f,x,y,z,flip=false){
   const u=kits[id],v=u?.anims[key],im=imgs[id]?.[key];if(!v||!im?.naturalWidth)return;
   const part=key==='axe'||key==='dust';
+  if(v.seq)f=v.seq[f%v.seq.length];if(v.sobe)y-=v.sobe[f]||0;const col=v.cols?f%v.cols:f,lin=v.cols?Math.floor(f/v.cols):0;
   c.save();c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
   const w=Math.round(v.w*z),h=Math.round(v.h*z);
-  c.drawImage(im,v.w*f,0,v.w,v.h,-Math.round((part?v.w/2:u.ax)*w/v.w),-Math.round((part?v.h/2:u.foot)*h/v.h),w,h);c.restore()
+  c.drawImage(im,v.w*col,v.h*lin,v.w,v.h,-Math.round((part?v.w/2:v.ax??u.ax)*w/v.w),-Math.round((part?v.h/2:v.foot??u.foot)*h/v.h),w,h);c.restore()
  }
  // Pose of the original axe head in source pixels. Frames without a held axe have no current.
  const sockets={
@@ -1731,7 +1733,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   w_gorgon1:[[.93,6],[.56,4],[.68,6]],w_gorgon2:[[.95,6],[.56,4],[.69,6]],w_gorgon3:[[.93,6],[.68,6],[.56,4]]
  };
  const wake={w_wolf:['transformation',.6],w_mimic:['appear',.72],w_demon:['transition',.28]};
- const snake=id=>id.startsWith('w_gorgon');
+ const snake=id=>id.startsWith('w_gorgon'),conta=v=>v.seq?v.seq.length:v.n;
  const moves={
   w_centaur:['Corte em arco'],w_cerberus:['Mordida tripla'],w_golem:['Ruptura de pedra'],
   w_gargoyle:['Garra descendente','Corte rasante'],w_harpy:['Garras cortantes'],
@@ -1781,6 +1783,7 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-dinos.js
  const valeKit={w_raptor_fenda:dinosKit.d_raptor,w_dilo_fenda:dinosKit.d_dilo};for(const id in valeKit){delete wake[id];delete idle[id]}Object.assign(moves,{w_raptor_fenda:['Bote','Garra em foice']});
  for(const [id,u] of Object.entries({...chefesKit,...questsKit,...valeKit})){packs[id]=u;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+ for(const u of Object.values(questsKit))for(const v of Object.values(u.anims))if(v.de)v.src=u.anims[v.de].src;
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
  RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch','monk'].includes(id)||base.enabled(id);
@@ -1802,7 +1805,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   const cycle=rhythms[o.id];if(!cycle)return;
   let j=seq%cycle.length;
   if(o.id==='w_dragon')j=d>1||seq%3===2?1:0;
-  const key=j?'attack'+(j+1):'attack',[duration,index]=cycle[j],frames=packs[o.id].anims[key].n;
+  const key=j?'attack'+(j+1):'attack',[duration,index]=cycle[j],frames=conta(packs[o.id].anims[key]);
   const clip=pose(key,t,duration);
   clip.contact=(index+.23)*duration/frames;
   events.set(o,clip);
@@ -1846,17 +1849,25 @@ const RPBestiary=window.RPBestiary=(()=>{
   const actor=id==='dwarf'||id==='huge',normal=!o.dead&&!o.aggro&&!o.bite&&!o.returning&&!walk;
   if(!actor&&(o.dead||o.returning||normal&&!hot))clean(o);
   const event=events.get(o),intro=rest.get(o);
-  if(o.dead){clip=pose('death',o.actionStart??t,.88)}
+  if(o.dead){clip=pose('death',o.actionStart??t,u.morre||.88)}
   else if(!actor&&valid(intro,t)&&!o.returning&&!o.bite&&o.aggro)clip=intro;
   else if(valid(event,t)&&(actor||((o.bite||event.resolved)&&!(o.stun>t)&&!o.returning)))clip=event;
   else if(hot&&o.action==='hurt')clip=pose('hurt',o.actionStart??t,o.actionDur||.24);
-  else if(hot&&o.action.startsWith('attack')&&!valid(event,t)&&!(o.stun>t))clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
+  else if(hot&&o.action.startsWith('attack')&&!valid(event,t)&&!(o.stun>t)){
+   clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
+   // O gesto do golpe (chefes-golpes.js): em que quadro o corpo está em cada instante, para o soco e o corte caírem junto com o dano.
+   if(o.gesto?.em===o.actionStart)clip.nos=o.gesto.nos
+  }
   else if(walk){
    k=snake(id)&&!o.aggro?'walk':a.run?'run':a.flying?'flying':a.move?'move':a.walk?'walk':'idle';
-   fps=k==='run'?12:k==='flying'?9:id==='huge'?7:10;
+   fps=u.fps?.[k]||(k==='run'?12:k==='flying'?9:id==='huge'?7:10);
   }else if(snake(id)&&o.aggro)k='idle2';
   else if(!actor&&normal&&idle[id]){k=idle[id];freeze=id==='w_mimic'}
-  if(clip){
+  if(k==='idle'&&u.fps?.idle)fps=u.fps.idle;
+  if(clip?.nos){
+   const age=t-clip.start,N=clip.nos;let i=0;while(i<N.length-2&&age>=N[i+1][0])i++;
+   const [t0,f0,k0]=N[i],[t1,f1]=N[i+1];k=k0;f=clamp(Math.round(f0+(f1-f0)*clamp((age-t0)/Math.max(.001,t1-t0),0,1)),0,a[k].n-1)
+  }else if(clip){
    k=clip.k;
    let u0=clamp((t-clip.start)/clip.dur,0,.9999999);
    if(k==='mountain'){
@@ -1874,10 +1885,10 @@ const RPBestiary=window.RPBestiary=(()=>{
     else{k='attack';u0=.375+(.625*(u0-.46)/.54)}
    }
    if(!a[k])k='idle';
-   f=Math.floor(u0*a[k].n)
+   f=Math.floor(u0*conta(a[k]))
   }else{
    if(!a[k])k='idle';
-   f=freeze?0:Math.floor((t+(o.phase||0))*fps)%a[k].n
+   f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
   }
   return {id,k,f,dx,dy,flip:!!o.flip!==!!u.mirror}
  }
@@ -1901,9 +1912,9 @@ const RPBestiary=window.RPBestiary=(()=>{
   if(!extra(o.id))return base.render(c,o,t);
 
   const u=packs[o.id],v=state(o,t),z=u.scale,age=t-(o.actionStart??t);
-  if(o.dead&&o.cfg?.front&&age>1.22)return;
+  const some=u.morre?u.morre+.6:1.22;if(o.dead&&o.cfg?.front&&age>some)return;
   c.save();c.imageSmoothingEnabled=false;
-  if(o.dead&&o.cfg?.front)c.globalAlpha*=clamp((1.22-age)/.4,0,1);
+  if(o.dead&&o.cfg?.front)c.globalAlpha*=clamp((some-age)/.4,0,1);
   const x=o.x+v.dx,y=o.y+v.dy;
   if(!o.dead&&!o.silhueta){
    c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(x),Math.round(v.id==="dwarf"&&v.dy<0&&!v.dx?o.y:y),Math.min(o.cfg?.boss?64:25,Math.round(u.width*z*(o.cfg?.boss?.42:.34))),o.cfg?.boss?9:4,0,0,2*Math.PI);c.fill()
@@ -1962,7 +1973,9 @@ const RPBestiary=window.RPBestiary=(()=>{
  }
  RPFull.render=sprite=render;RPFull.state=state;
  window.addEventListener('rp-hunt-travel',()=>{mirror.clear();if(p)clean(p);for(const o of monsters)clean(o)});
- return {extra,names,packs,rhythms,moves,awaken,start,finish,clean,dash,projectile,state,render}
+ // Onde está a mão, a boca ou a arma do chefe agora: [px à frente, px acima do pé]. Sem ponto medido, nada.
+ function ponto(o,nome,t=worldTime){const v=state(o,t),u=packs[o.id],P=u?.pontos?.[v.k]?.[nome],s=u?.anims[v.k]?.seq;return P?P[s?s[v.f%s.length]:v.f]:null}
+ return {extra,names,packs,rhythms,moves,awaken,start,finish,clean,dash,projectile,state,render,ponto}
 })();
 
 // @include regras-hunt.js
@@ -1988,10 +2001,11 @@ const Sprites=(()=>{
  function load(id){
   const a=queue.get(id);if(!a)return Promise.resolve();
   queue.delete(id);
-  return Promise.all(Object.entries(a.anims).map(([name,v])=>one(imgs[id][name],v.src).then(()=>{imgs[id][name]=RPCor.tinge(id,imgs[id][name])})))
+  return Promise.all(Object.entries(a.anims).filter(([,v])=>!v.de).map(([name,v])=>one(imgs[id][name],v.src).then(()=>{imgs[id][name]=RPCor.tinge(id,imgs[id][name])}))).then(()=>{for(const [name,v] of Object.entries(a.anims))if(v.de)imgs[id][name]=imgs[id][v.de]})
  }
  async function rest(){
-  for(const id of [...queue.keys()]){
+  for(const [id,a] of [...queue]){
+   if(a.sozinho)continue;// chefe de quest: a folha é grande e só desce para quem entra na ruptura dele (rp-hunt-travel) ou abre a ficha dele na wiki
    try{await load(id)}catch(e){console.warn(id,e)}
   }
  }
