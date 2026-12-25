@@ -154,7 +154,8 @@ const RPWiki=window.RPWiki=(()=>{
   if(RPFontes.geral(i)){
    const f=RPFontes.faixa(l),alvo=RPFontes.nivelHeroi(i);
    if(f)tit.append(el('small','','Nv. '+f[0]+' ao '+f[1]+' · '+T.porAbate));
-   if(p.level<alvo)cai.append(el('p','wk-regra','Seu herói ganha a partir do Nv. '+alvo+'.'))
+   if(p.level<alvo)cai.append(el('p','wk-regra','Seu herói ganha a partir do Nv. '+alvo+'.'));
+   else if(l.ate)cai.append(el('p','wk-regra','Não cai no nível do seu herói. As chances são de um herói Nv. '+l.ate+'.'))
   }else if(l.some(o=>o.t==='mob'||o.t==='mapa'))tit.append(el('small','',T.porAbate));
   const mobs=l.filter(o=>o.t!=='bau'&&o.t!=='loja'&&o.t!=='fusao'),resto=l.filter(o=>o.t==='loja'||o.t==='fusao'),baus=l.filter(o=>o.t==='bau').slice(0,2),MAX=6,box=el('div','wk-linhas');
   const poe=n=>{box.replaceChildren(...mobs.slice(0,n).map(o=>origem(o,i)));if(mobs.length>n)box.append(button('+ '+(mobs.length-n),()=>poe(999),'wk-mais'))};

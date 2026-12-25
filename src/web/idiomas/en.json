@@ -3603,5 +3603,6 @@
 "As dungeons abrem no nível {0}.":"Dungeons open at level {0}.",
 "Dungeon aberta em {0}: {1}. Os monstros vêm no seu nível.":"Dungeon open in {0}: {1}. The monsters come at your level.",
 "No seu nível: {0}":"At your level: {0}",
-"Lendário e Mítico: só do Premier e do baú dele":"Legendary and Mythic: only from the Premier and its chest"
+"Lendário e Mítico: só do Premier e do baú dele":"Legendary and Mythic: only from the Premier and its chest",
+"Não cai no nível do seu herói. As chances são de um herói Nv. {0}.":"Does not drop at your hero's level. Chances are for a Lv. {0} hero."
 }

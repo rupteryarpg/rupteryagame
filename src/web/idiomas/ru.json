@@ -3603,5 +3603,6 @@
 "As dungeons abrem no nível {0}.":"Подземелья открываются с уровня {0}.",
 "Dungeon aberta em {0}: {1}. Os monstros vêm no seu nível.":"Подземелье открыто ({0}): {1}. Монстры будут вашего уровня.",
 "No seu nível: {0}":"На вашем уровне: {0}",
-"Lendário e Mítico: só do Premier e do baú dele":"Легендарное и Мифическое: только от Премьера и его сундука"
+"Lendário e Mítico: só do Premier e do baú dele":"Легендарное и Мифическое: только от Премьера и его сундука",
+"Não cai no nível do seu herói. As chances são de um herói Nv. {0}.":"Не выпадает на уровне вашего героя. Шансы для героя ур. {0}."
 }

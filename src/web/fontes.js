@@ -1,6 +1,6 @@
 // De onde sai cada item: a mesma conta do servidor (premiar, dungeon_bau, joia_sorteio e pet_sorteio, em servidor/*.sql), usada pela wiki.
 // servidor/teste/fontes.cjs compara com o sorteio de verdade. Entra em armory.js, depois de `permissions` e `raw`.
-//  de(item, nível do herói) → [{t, id|z|d, ch}] da maior chance para a menor. t: mob, mapa, bau, baus, eco, ecos, chefes, elite, abates, fusao, loja
+//  de(item, nível do herói) → [{t, id|z|d, ch}] da maior chance para a menor; `ate`: a peça não cai no nível dele, e as chances são desse nível. t: mob, mapa, bau, baus, eco, ecos, chefes, elite, abates, fusao, loja
 //  solta(monstro, nível)    → o que ele dá. lugares(monstro) → onde ele vive.
 const RPFontes=(()=>{
  // Comum a Mítico. Hunt e elite de dungeon param no teto de saque.json (Épico), que leva a parte das raridades de cima; chefe de sala, Premier da
@@ -69,11 +69,13 @@ const RPFontes=(()=>{
   else if(i.source?.startsWith('w_'))poe('mob',+i.chance,{id:i.source});
   else if(i.source?.startsWith('eco-'))poe('eco',+i.chance,{id:'w_'+i.source.slice(4)});
   else if(geral(i)){
-   const h=Math.max(hl,nivelHeroi(i));
-   for(const id of M.onde.keys())if(lugares(id)[0].t!=='sala')poe('mob',peca(id,i,h),{id});
-   if(M.chefes[0])poe('chefes',peca(M.chefes[0],i,h)); // a mesma chance em todas as salas
-
-   for(const d of M.dungeons)poe('bau',noBau(d,i,h,ch),{d})
+   const min=nivelHeroi(i),em=h=>{
+    for(const id of M.onde.keys())if(lugares(id)[0].t!=='sala')poe('mob',peca(id,i,h),{id});
+    if(M.chefes[0])poe('chefes',peca(M.chefes[0],i,h)); // a mesma chance em todas as salas
+    for(const d of M.dungeons)poe('bau',noBau(d,i,h,ch),{d})};
+   em(Math.max(hl,min));
+   // Lendária e Mítica saem só de chefe, no nível do herói: se no dele a peça não vem, vale o nível mais perto, abaixo, em que ela cai (`ate`).
+   for(let h=hl-1;!l.length&&h>=min;h--){em(h);if(l.length)l.ate=h}
   }else if(i.joia){
    for(const z of M.hunts)poe('mapa',joiaNoMapa(z,i),{z,elite:i.joia.tier===3});
    for(const d of M.dungeons)poe('bau',noBau(d,i,hl,ch),{d});

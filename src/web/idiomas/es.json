@@ -3603,5 +3603,6 @@
 "As dungeons abrem no nível {0}.":"Las mazmorras se abren en el nivel {0}.",
 "Dungeon aberta em {0}: {1}. Os monstros vêm no seu nível.":"Mazmorra abierta en {0}: {1}. Los monstruos vienen a tu nivel.",
 "No seu nível: {0}":"A tu nivel: {0}",
-"Lendário e Mítico: só do Premier e do baú dele":"Legendario y Mítico: solo del Premier y su cofre"
+"Lendário e Mítico: só do Premier e do baú dele":"Legendario y Mítico: solo del Premier y su cofre",
+"Não cai no nível do seu herói. As chances são de um herói Nv. {0}.":"No cae al nivel de tu héroe. Las probabilidades son de un héroe Nv. {0}."
 }

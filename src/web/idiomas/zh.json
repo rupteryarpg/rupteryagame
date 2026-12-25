@@ -3603,5 +3603,6 @@
 "As dungeons abrem no nível {0}.":"地下城在{0}级开放。",
 "Dungeon aberta em {0}: {1}. Os monstros vêm no seu nível.":"{0}地下城已开启：{1}。怪物与你等级相当。",
 "No seu nível: {0}":"与你等级相当：{0}",
-"Lendário e Mítico: só do Premier e do baú dele":"传说与神话：仅由首席及其宝箱掉落"
+"Lendário e Mítico: só do Premier e do baú dele":"传说与神话：仅由首席及其宝箱掉落",
+"Não cai no nível do seu herói. As chances são de um herói Nv. {0}.":"在你的英雄等级不会掉落。几率按Lv.{0}的英雄计算。"
 }
