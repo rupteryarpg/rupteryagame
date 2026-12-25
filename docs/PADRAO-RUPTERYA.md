@@ -56,6 +56,8 @@ Use Jacquard nos títulos com espaço e Jersey em botões, valores e textos pequ
 
 **HUD.** Mantenha o centro do mapa livre. No computador, vida e mana são dois globos no rodapé com XP, poções e golpes entre eles; retrato, nome e nível no alto à esquerda; alvo ou chefe no alto ao centro; nome do lugar e o botão IR PARA A CIDADE (na cidade, MINHA CASA) à direita. No celular, os globos ficam na ficha do herói e os comandos ao alcance dos polegares. O minimapa saiu a pedido do dono (23/12/2026): "tira o minimapa também do jogo". Preserve o arraste de cada bloco, os atalhos e as posições salvas. Confira [interface.js](../src/web/interface.js), [interface.css](../src/web/interface.css), [hud-rpg.js](../src/web/hud-rpg.js), [teclas.js](../src/web/teclas.js) e [mobile-hud.css](../src/web/mobile-hud.css).
 
+**Efeitos negativos no herói (25/12/2026).** Nas palavras do dono: "Efeitos negativos no personagem deve ficar mostrando ícones aqui em cima [...] ao passar o mouse em cima ler o efeito do ícone". Todo efeito ruim que pega no herói tem ícone em cima da barra de XP (no celular, ao lado do direcional), com o tempo que falta e, ao passar o mouse ou tocar, nome, o que faz em número e de onde veio. Some quando acaba. O ícone só aparece se o efeito vale na conta: nada decorativo.
+
 **Ícones.** Os de habilidade têm 32 × 32 px, fundo da cor do golpe, desenho grande em relevo com fio claro e contorno escuro. Passam por `ferramentas/regua-icones.py`. Os dos botões têm 16 × 16 px.
 
 ### Inventário, itens e Poder

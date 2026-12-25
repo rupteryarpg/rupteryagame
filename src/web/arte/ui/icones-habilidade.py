@@ -181,7 +181,10 @@ i=ic('a-vortice','azul','anel');v=np.zeros((N,N));a=np.arctan2(i.Y-16,i.X-16);d=
 # ── Pyromancer
 i=ic('p-atk','azul',cx=16,cy=20);i.chama(16,29,9.5,27,sem=6);i.chama(16,29,4.4,13,'luz',sem=2)
 i=ic('p-cometa','ciano','diagonal',cx=11,cy=21);[i.fio([(29-x,2+y),(12,20)],.8,5,'fogo') for x,y in((0,1),(7,0),(0,8))];i.bola(11,21,9,'fogo',k=.45).estrela(9,19,3)
-i=ic('p-passo','verde',cx=18,cy=20);i.chama(7,30,7,21,sem=3);i.chama(20,30,10,12,sem=8);i.rel(lambda b:bota(b,16,15,1,'carmim'));i.chama(10,30.5,6,9,sem=5);i.chama(23,30.5,5,7,sem=9)
+i=ic('p-furacao','roxo',cx=16,cy=20);v=np.zeros((N,N));u=np.clip((29.5-i.Y)/27,0,1);cx=15.5+2.6*np.sin(u*4.4)*u;w=2.8+9.8*u**1.1;d=(i.X-cx)/w
+b=np.sin((np.arcsin(np.clip(d,-1,1))+u*8.6+.9)*2)*.5+.5;v=np.where((abs(d)<=1)&(i.Y<=29.5)&(i.Y>=2)&(b>np.clip((u-.62)*2.1,0,.72)),(.3+.66*b**2.2)*(1.12-.42*abs(d)**2)*(1.1-.2*u),0);i.ene(v,'fogo',.12)
+for p_ in([(4,30),(9,31.4),(16,31.4)],[(28,29.4),(23,31.2),(17,31.4)]): i.fio(Relevo(1,1).curva(*p_,n=8),.5,1.5,'fogo')
+for x,y in((3,13),(28,17),(5,22),(26,25)): i.ponto(x,y,(255,240,160)).ponto(x,y+1,(255,150,50))
 def dragao(b):
  for p,q,r,w in(((11,9),(5,7),(1,0),2.6),((14,8),(11,3),(10,-3),2.2)): b.traco(b.curva(p,q,r,n=10),w,.4,'osso',base=2,k=.9)
  b.poligono([(0,32),(0,17),(6,9),(13,6.4),(19,8),(24,11),(30,11.6),(31,14.6),(27,16.4),(19,16.6),(15,19),(12,26),(12,32)],'carmim',alt=5,c=4.6,base=1)
@@ -244,13 +247,34 @@ def frasco(liq):
  return f
 for n,l,c in(('pocao-vida','rubi','verde'),('pocao-mana','safira','roxo')):
  i=ic(n,c);i.rel(frasco(l));[i.ponto(x,y,(255,255,255)) for x,y in((11,17),(11,18),(12,16),(10,19))];[i.ponto(x,y,(255,220,210) if l=='rubi' else (210,235,255)) for x,y in((18,22),(20,19),(15,24))]
+# ── Efeitos negativos no herói (males.js), pedidos pelo dono em 25/12/2026: "um Escudo quebrado -30% de defesa física"
+def racha(b): return 16+np.array([2.2,-1.6,1.4,-2.4])[(b.Y//5).astype(int)%4]*(1-abs((b.Y%5)-2.5)/2.5)
+def metade(dx,dy,lado):
+ def f(b): escudo(b,16+dx,15.5+dy,1.12,'safira','aco');r=racha(b)+dx;b.fura(b.X>r-.6 if lado<0 else b.X<r+.6)
+ return f
+i=ic('x-armadura','rubro',cx=16,cy=16);i.rel(metade(-2.4,-.4,-1));i.rel(metade(2.6,1.4,1))
+for x,y in((15,3),(17,8),(15,27),(18,30)): i.ponto(x,y,(255,240,190))
+i=ic('x-lento','verde',cx=16,cy=22);i.rel(lambda b:b.disco(16,28.5,15,'folha',base=1,k=.5,ry=4.4));i.rel(lambda b:bota(b,17,14.5,1.02,'madeira'))
+i.rel(lambda b:(b.traco([(8,27),(9,20)],2.2,1.1,'folha',base=5,k=.9),b.traco([(15,28),(15.6,21.6)],2,1,'folha',base=5,k=.9),b.traco([(23,28),(24,22)],2.1,1,'folha',base=5,k=.9),b.disco(5,24,1.7,'folha',base=4,k=1),b.disco(28,23,1.4,'folha',base=4,k=1)))
+i=ic('x-pedra','ciano',cx=16,cy=14);i.rel(lambda b:elmo(b,16,15.5,1.02,False,'pedra','pedra'),ruido=.45)
+i.rel(lambda b:[pedra(b,x,y,r,'pedra',int(x)) for x,y,r in((5,29,4.4),(14,30.4,4.6),(23,29.6,4.4),(30,30,3.4))],ruido=.3)
+for p_ in([(20,3),(18,7),(21,11)],[(8,12),(11,14),(9,18)]): [i.ponto(int(x),int(y),(26,24,34)) for (ax,ay),(bx,by) in zip(p_,p_[1:]) for x,y in((ax+(bx-ax)*t,ay+(by-ay)*t) for t in np.linspace(0,1,6))]
+i=ic('x-queima','rubro',cx=16,cy=20);i.chama(8,31,6.4,17,sem=3);i.chama(24,31,6.4,19,sem=9);i.chama(16,31,9.4,28,sem=5);i.chama(16,31,4,12,'luz',sem=2)
+def caveira(b,mat='osso'):
+ b.disco(16,13.4,9,mat,base=2,k=.8);b.poligono([(10.6,19),(21.4,19),(20.4,27),(11.6,27)],mat,alt=4,c=2,base=2)
+ for x in(12.2,19.8): b.disco(x,14.6,2.7,'noite',base=9,k=.2)
+ b.poligono([(16,17.4),(14.6,20.4),(17.4,20.4)],'noite',alt=9,c=.6,base=4)
+ for x in(13.4,16,18.6): b.traco([(x,23),(x,26.6)],.5,.5,'noite',base=9,k=.2)
+i=ic('x-veneno','roxo',cx=16,cy=16);i.rel(caveira);i.rel(lambda b:([b.traco([(x,3+abs(x-16)*.32),(x,y)],2.3,1.5,'folha',base=9,k=1) for x,y in((9,12),(13,8),(17.4,10.6),(22,7.4),(24,14))],[b.disco(x,y,1.9,'folha',base=9,k=1) for x,y in((9,13),(17.4,11.4),(24,15))]))
+for x,y,r in((4,24,2.2),(27.6,25,2.6),(6.4,29,1.4)): i.rel(lambda b,x=x,y=y,r=r:b.disco(x,y,r,'folha',base=2,k=1,brilho=.3))
+i=ic('x-alma','roxo',cx=16,cy=18);i.chama(16,32,11.6,31,'folha',sem=7);i.chama(6,31,5,14,'folha',sem=4);i.chama(26,31,5,16,'folha',sem=11);i.rel(lambda b:(b.disco(16,18,6.4,'osso',base=2,k=.8),b.poligono([(12.4,22),(19.6,22),(19,27.4),(13,27.4)],'osso',alt=3,c=1.6,base=2),[b.disco(x,18.8,2,'noite',base=8,k=.2) for x in(13.4,18.6)]))
 # Qual ícone cada classe mostra em cada tecla; `geral` é a poção do H e `itens` os frascos sem fundo, da mochila.
 TECLAS={"glad":{"space":"k-atk","q":"k-corte","e":"k-brado","r":"k-carga","f":"k-giro"},
  "cent":{"space":"c-atk","q":"c-golpe","e":"c-brado","r":"c-muralha","f":"c-legiao"},
  "viking":{"space":"v-atk","q":"v-runa","e":"v-impeto","r":"v-machado","f":"v-furia"},
  "dwarf":{"space":"d-atk","q":"d-martelo","e":"d-pedra","r":"d-forja","f":"d-erupcao"},
  "mage":{"space":"a-atk","q":"a-raio","e":"a-passo","r":"a-cristal","f":"a-vortice"},
- "pyro":{"space":"p-atk","q":"p-cometa","e":"p-passo","r":"p-sopro","f":"p-meteoro"},
+ "pyro":{"space":"p-atk","q":"p-cometa","e":"p-furacao","r":"p-sopro","f":"p-meteoro"},
  "clerig":{"space":"s-atk","q":"s-lanca","e":"s-prece","r":"s-solo","f":"s-milagre"},
  "arch":{"space":"q-atk","q":"q-lamina","e":"q-salto","r":"q-leque","f":"q-chuva"},
  "sam":{"space":"m-atk","q":"m-dois","e":"m-corrida","r":"m-ruptura","f":"m-lua"},

@@ -24,7 +24,7 @@ export const LISTA={
  'pyro-bola':{fx:'fire/fireball',r:3},
  'pyro-bolao':{fx:'fire/fireball',r:3,o:{radius:8},margem:8},
  'pyro-estouro':{fx:'explosions/small-explosion',o:{size:.5},pivo:[0,-14],passos:[[.5,2],[1.5,4]]},
- 'pyro-tornado':{fx:'fire/fire-tornado',o:{height:66},r:3},
+ 'pyro-furacao':{fx:'rupterya/furacao-de-fogo',r:3},
  'pyro-chao':{fx:'rupterya/chao-de-fogo',r:3},
  'pyro-sopro':{fx:'fire/fire-breath',r:3},
  'pyro-meteoro':{fx:'fire/meteor',pico:.62,passos:[[1.1,2],[2.6,5]]},

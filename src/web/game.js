@@ -434,7 +434,7 @@ $('mobileTarget').onclick=()=>{let m=nearest(9*TILE);if(m)pick(m,false)};$('mobi
 window.gridDebug={tileMap,walkable,zone:()=>zoneName(),samurai:()=>({dash:!!p?.samDash,ghosts:samGhosts.length}),state:()=>({player:p?{gx:p.gx,gy:p.gy,x:p.x,y:p.y,step:p.step,dead:p.dead,kills:p.kills}:null,monsters:monsters.map(m=>({gx:m.gx,gy:m.gy,x:m.x,y:m.y,step:m.step,dead:m.dead})),path:path.map(t=>({gx:t.gx,gy:t.gy})),ready}),route:(gx,gy)=>pathfind(p,center(gx,gy),0,true)};
 
  classes.push({id:'mage',name:'Arcanista',role:'Dano mágico (mágico)',hp:100,mp:155,dmg:19,range:185,speed:108,rate:.83,q:'Dardo arcano',e:'Parada no tempo',r:'Chuva arcana',desc:'Canaliza energia em orbes, dardos e chuva arcana, para o tempo dos inimigos e puxa grupos de inimigos com um poço de gravidade.',type:'ranged'});
- classes.push(...[{"id":"pyro","name":"Pyromancer","role":"Dano mágico (fogo)","hp":105,"mp":145,"dmg":24,"range":160,"speed":104,"rate":0.92,"q":"Bola de fogo","e":"Passo de brasas","r":"Inferno","desc":"Mago especializado em chamas e explosões de fogo em área.","type":"ranged"},{"id":"dwarf","name":"Anão Guerreiro","role":"Tanque · Dano físico (corte)","hp":190,"mp":70,"dmg":26,"range":43,"speed":90,"rate":0.88,"q":"Fende-rocha","e":"Avanço da forja","r":"Ruptura da montanha","desc":"Abre fendas com o machado de duas lâminas. Provoca inimigos e interrompe ataques para proteger o grupo.","type":"melee"}]);
+ classes.push(...[{"id":"pyro","name":"Pyromancer","role":"Dano mágico (fogo)","hp":105,"mp":145,"dmg":24,"range":160,"speed":104,"rate":0.92,"q":"Bola de fogo","e":"Furacão de fogo","r":"Inferno","desc":"Mago especializado em chamas e explosões de fogo em área.","type":"ranged"},{"id":"dwarf","name":"Anão Guerreiro","role":"Tanque · Dano físico (corte)","hp":190,"mp":70,"dmg":26,"range":43,"speed":90,"rate":0.88,"q":"Fende-rocha","e":"Avanço da forja","r":"Ruptura da montanha","desc":"Abre fendas com o machado de duas lâminas. Provoca inimigos e interrompe ataques para proteger o grupo.","type":"melee"}]);
 classes.push({id:'clerig',name:'Clériga',role:'Suporte · Cura (sagrado)',hp:120,mp:150,dmg:18,range:160,speed:102,rate:.9,q:'Lança de luz',e:'Prece de cura',r:'Solo sagrado',desc:'Healer de luz. Cura a party, abre solo sagrado sob os aliados e protege todos com as asas da aurora.',type:'ranged'});
 Object.assign(RAW,RUINS.sprites);
 // @include sprites-clerig.js
@@ -1289,7 +1289,8 @@ function installCombat(){
    step(dt);if(!p)return;
    hazards=hazards.filter(a=>!a.m.dead&&a.until>worldTime&&locate(p)?.id===a.m.cfg.zone);
    // Chão que continua ferindo. Dois no mesmo lugar não somam.
-   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;if(h.m.cfg.kind==='poison'&&p.cleanUntil>worldTime)continue;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1),h.m);if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
+   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;if(h.m.cfg.kind==='poison'&&p.cleanUntil>worldTime)continue;const vida=p.hp;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1),h.m);if(p.hp<vida)p.chao={ate:worldTime+.95,kind:h.m.cfg.kind,dano:Math.ceil(vida-p.hp)}; // males.js mostra
+   if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
  }
 }
 

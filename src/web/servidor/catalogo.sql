@@ -844,7 +844,7 @@ insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo)
 ('mage','f',50,20,2.6),
 ('pyro','a',0,0.92,1),
 ('pyro','q',15,3.8,2.2),
-('pyro','e',22,7,0.9),
+('pyro','e',22,7,1.5),
 ('pyro','r',40,13,2.75),
 ('pyro','f',50,20,4.6),
 ('dwarf','a',0,0.88,1),

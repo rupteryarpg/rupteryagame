@@ -37,7 +37,8 @@ const pyro={
  toque(x,y,k,s=1){toca('bt-fogo',x,y,{flip:s<0})},
  estouro(x,y,s=1,delay=0){toca('pyro-estouro',x,y,{delay,flip:s<0})},
  arde(m,seg,espera=0){preso('pyro-arde',m,seg,{delay:espera})},
- tornado(x,y,delay=0){toca('pyro-tornado',x,y+4,{volta:1.25,delay,some:.3,surge:.1})},
+ // O furacão do E acompanha `z`, o ponto do chão que persegue o alvo (magos-fx.js). Fica atrás dos corpos: o monstro, o nome e a vida dele continuam à vista.
+ furacao(z,espera,seg,s=1){toca('pyro-furacao',0,4,{follow:z,delay:espera,volta:seg,some:.4,surge:.25,flip:s<0,piso:true})},
  chao(x,y,espera,seg,fase=0){toca('pyro-chao',x,y+12,{delay:espera,volta:seg,some:.35,surge:.2,de:fase*.02%EFEITOS['pyro-chao'].dur,piso:true})},
  sopro(o,d,espera=0){const a=arma(o,{x:o.x+d.dx*32});toca('pyro-sopro',a.x,a.y,{...gira(d),delay:espera,volta:.82,some:.18,surge:.12})},
  // O meteoro grande cai no alvo; os outros, menores, em volta. Batem .42 s depois de chamados.
@@ -214,11 +215,12 @@ const chegaAliado=id=>Folhas.pede(abre(USA[id]||[]));
 const folhaIcones=new Image();folhaIcones.src=ICONES.src;
 // A folha entra uma vez só no CSS; cada item pintado (poções) só diz a posição.
 {const st=document.createElement('style');st.textContent='.kt-icon.rp-pintado{background:url('+ICONES.src+') no-repeat;image-rendering:pixelated}';document.head.append(st)}
-function tecla(id,k){
- const nome=ICONES.teclas[id]?.[k]||ICONES.geral[k];if(!nome)return null;const [x,y]=ICONES.pos[nome],n=ICONES.n,el=document.createElement('canvas');el.width=el.height=n*2;el.style.imageRendering='pixelated';
+const tecla=(id,k)=>desenhoDe(ICONES.teclas[id]?.[k]||ICONES.geral[k]);
+function desenhoDe(nome){
+ if(!nome)return null;const [x,y]=ICONES.pos[nome],n=ICONES.n,el=document.createElement('canvas');el.width=el.height=n*2;el.style.imageRendering='pixelated';
  const pinta=()=>{const c=el.getContext('2d');c.imageSmoothingEnabled=false;c.drawImage(folhaIcones,x,y,n,n,0,0,n*2,n*2);el.dispatchEvent(new Event('pronto'))};
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
+return {...KIT,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
 })();
