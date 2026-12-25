@@ -9,6 +9,7 @@ A história é do dono do jogo. Este arquivo guarda só o que ele disse, com a d
 4. A magia nasceu. Houve heróis, vilões e grandes reis.
 5. De onde vêm as classes: Monges, de Ryukuzan; Clérigos, da cidade sagrada de Kadesh-ael; Magos, de Arka; Guerreiros, de Eldravya. Hazael é um anjo.
 6. Quests (24/12/2026): são por level; têm bichos, chefe no fim e NPCs que conversam, são resgatados e explicam as rupturas. Recompensas (24/12/2026, 18:35 a 18:41 UTC): arma rara e um pet básico sorteado (vida, mana ou dano que se adapta ao herói) no 10, set no 20, jóias no 30, set no 40 e no 50.
+7. Ruptura Ativa (24/12/2026): o primeiro evento de rupturas. É um mundo de dinossauros; o grupo se junta no centro da cidade, derrota as hordas e o T-Rex, que pode deixar um ovo com o filhote.
 
 ## Rascunhos à espera do dono
 Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
@@ -27,3 +28,8 @@ Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
 - Bichos delas: Gosma da Ruptura, Ratazana Engolida, Raptor Jovem, Dilofossauro Jovem, Sátiro de Pedra, Ciclope de Pedra, Flautista do Teatro, Baú de Cena, Lutador Mascarado, Centauro da Arena, Marujo Afogado, Naga Pálida, Lobisomem das Duas Luas e Harpia da Lua.
 - Golpes dos chefes delas: Rei Gosma (Cuspe cáustico, Coroa de lodo, Enchente), Tirano do Vale (Direto de ferro, Fratura do vale, Debandada), Colosso Partido (Martelo da forja, Núcleo partido, Tremor), Maestro sem Rosto (Dissonância, Último compasso, Holofote), Campeão Esquecido (Talho espectral, Juízo do sol, Duelo), Leviatã Pálido (Maré de presas, Abismo voraz, Anéis de água) e Fera das Duas Luas (Garras gêmeas, Eclipse duplo, Rasgo). O corpo e o nome do ataque e do especial de cada um vêm do pacote do dono (25/12/2026).
 - Todas as falas das quests do 10 ao 50, em `falas` de quests.json: curtas, à espera de o dono aprovar.
+
+Criados em 24/12/2026 para a Ruptura Ativa, em [rupturas.json](../src/web/rupturas.json):
+- O nome do mundo, Vale da Caldeira, e dos quatro trechos: Acampamento, Mata das Cachoeiras, Cemitério de Ossos e Boca da Caldeira.
+- O nome dos bichos (T-Rex Rubro, Raptor do Vale, Dilofossauro e Tricerátops), das cinco hordas e dos golpes do T-Rex: Bote do Rubro, Pisão, Rugido da caldeira, Investida e Fúria do Rubro.
+- O portal da praça mostra o mundo que está para abrir. Não há fala nem resumo de história no evento.

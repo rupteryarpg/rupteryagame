@@ -19,7 +19,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),FOTO=
   // Machado +4 vestido (a forja do +5 pede 2 Ferro e 1 Aço) e botas +7 na mochila (o +8 pede Núcleo, que falta).
   const bolsa=['ferro-ritual','botas-de-trilha~7','ferro-ritual','ferro-ritual','aco-estelar','selo-raro','selo-raro','selo-lendario','selo-comum']
   await sql(`update rp_pixel_private.world_accounts set data=jsonb_set(data,'{characters,viking}',(data->'characters'->'viking')||$1::jsonb),rev=rev+1 where user_id=$2`,
-   [JSON.stringify({level:60,xp:0,gold:200000,equipment:{weapon:'machado-de-freixo~4'},bag:bolsa}),j.contas[0].id])
+   [JSON.stringify({level:60,xp:0,gold:200000,equipment:{weapon:'machado-de-freixo~4'},starKeys:{equipment:{weapon:'f'.repeat(24)},bag:{}},bag:bolsa}),j.contas[0].id])
   await sql(`insert into rp_pixel_private.star_wallets(owner_id,hero,dust) values($1,'viking',90) on conflict(owner_id,hero) do update set dust=90`,[j.contas[0].id])
   const volta=async()=>{await p.evaluate(()=>{document.getElementById('kt-encanto')?.close();document.querySelector('#rp-logout').click()});await p.waitForSelector('body[data-cover]');await j.entrar(p,'viking')};await volta()
   await ate(()=>p.level===60&&rupteryaRPG.bag().length===9)

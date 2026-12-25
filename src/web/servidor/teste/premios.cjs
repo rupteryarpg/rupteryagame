@@ -32,6 +32,14 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
  {// mochila cheia: vai para o depot; depot cheio também: nada sai, e o prêmio espera
   const lixo=(await sql(`select id from ${P}cat_itens where slot='chest' and fonte is null and kit and id=base limit 1`))[0].id,u=await novo('mage',{level:60,bag:Array(60).fill(lixo)});await noFim(u,'q020');await casa(u);let r=await u.q('falar','q020');assert(r.ok);assert.deepEqual(r.premio.itens,[]);assert.deepEqual(r.premio.depot,dele('q020','mage'))
   let d=(await sql(`select itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens;assert.deepEqual(d.map(x=>x[0]),dele('q020','mage'));caso('mochila cheia: o set vai inteiro para o depot')
+  // Épico de quest não cobra os 30.000 da bolsa trancada (bolsa-trancada.sql é só do que cai).
+  await muda(u,{bag:Array(60).fill(lixo)});await sql(`update ${P}deposito set itens='[]' where user_id=$1`,[u.id]);await noFim(u,'q040');await casa(u);const ouro=(await eu(u)).gold;r=await u.q('falar','q040');assert(r.ok);assert.deepEqual(r.premio.depot,dele('q040','mage'))
+  d=(await sql(`select itens,trancados from ${P}deposito where user_id=$1`,[u.id]))[0];assert.deepEqual([d.itens.map(x=>x[0]),d.trancados,(await eu(u)).gold],[dele('q040','mage'),[],ouro]);caso('mochila cheia com peça Épica: depot, sem passar pela bolsa trancada nem cobrar')
+  // Vende no Ferreiro novo, várias de uma vez, pelo preço da tabela.
+  await muda(u,{bag:dele('q040','mage'),starKeys:{},joias:{}});r=await u.jogo('vender_lote',{pecas:dele('q040','mage').map((id,n)=>[n,id])});assert(r.ok,JSON.stringify(r).slice(0,300));assert.equal((await eu(u)).bag.length,0)
+  assert.equal((await eu(u)).gold-ouro,dele('q040','mage').reduce((n,id)=>n+Number(cat.get(id).venda),0));caso('peça de quest se vende no Ferreiro pelo preço da tabela')
+  await sql(`update ${P}deposito set itens='[]' where user_id=$1`,[u.id])
+  
   const v=await novo('mage',{level:60,bag:Array(60).fill(lixo)}),cabe=(await sql(`select (valor->>'espacos')::int n from ${P}cat_config where chave='deposito'`))[0].n;await sql(`insert into ${P}deposito(user_id,itens) values($1,$2::jsonb) on conflict(user_id) do update set itens=excluded.itens`,[v.id,JSON.stringify(Array(cabe-2).fill([lixo,null,1,null]))])
   await noFim(v,'q020');await casa(v);r=await v.q('falar','q020');assert(r.ok);assert.equal(r.premio.erro,'sem_lugar');assert.equal(r.quests.q020.f,true);assert.deepEqual(r.receber,['q020']);assert.equal((await sql(`select jsonb_array_length(itens) n from ${P}deposito where user_id=$1`,[v.id]))[0].n,cabe-2);assert.equal((await eu(v)).bag.length,60)
   assert.equal((await v.q('premio','q020')).erro,'sem_lugar');await muda(v,{bag:[]});r=await v.q('premio','q020');assert(r.ok);assert.deepEqual(r.premio.itens,dele('q020','mage'));caso('sem lugar nenhum: nada se perde nem sai pela metade, e o prêmio espera')}

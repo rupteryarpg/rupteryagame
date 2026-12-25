@@ -143,7 +143,7 @@ const RPWiki=window.RPWiki=(()=>{
    case 'fusao':{const antes=book.get(i.id.replace(/\d$/,n=>n-1));return linha({foto:fotoItem(antes.id),nome:'Fusão no Ferreiro',sub:RPJoias.C.fusao+' × '+antes.name,ch:'',fn:()=>ver({item:antes})})}
    case 'quest':{const q=RPQuests.POR[o.id],falta=RPQuests.estado(q)==='criacao',foto=el('canvas','wk-foto');foto.width=foto.height=44;{let n=0;const vai=setInterval(()=>{LateralGente.retrato(foto,'cartografa',0);if(++n>20)clearInterval(vai)},200);LateralGente.retrato(foto,'cartografa',0)}
     return linha({foto,nome:falta?'Quest em criação':q.nome,sub:'Prêmio de quest',nivel:q.nivel,ch:'',fn:()=>{d.close();closeAll();RPQuests.abrir(q.id)}})}
-   case 'loja':return linha({foto:retrato(o.id),nome:o.id==='w_blacksmith'?'Ferreiro':'Alquimista',sub:'Compra na cidade',preco:o.preco,fn:()=>{if(!inTown())return aviso('Volte para a cidade para comprar.');d.close();closeAll();o.id==='w_blacksmith'?open('shop',i.slot||''):Frontier.trade(o.id)}})
+   case 'loja':return linha({foto:retrato(o.id),nome:o.id==='w_blacksmith'?'Ferreiro':'Alquimista',sub:'Compra na cidade',preco:o.preco,fn:()=>{if(!inTown())return aviso('Volte para a cidade para comprar.');d.close();closeAll();o.id==='w_blacksmith'?RPLoja.abrir('',i.id):Frontier.trade(o.id)}})
   }
  }
  const fotoBau=()=>{const s=el('span','wk-foto wk-foto-item'),im=typeof LATERAL_ENTRADAS==='object'&&LATERAL_ENTRADAS.bau;if(im){const c=document.createElement('canvas'),g=c.getContext('2d'),v=new Image();c.width=c.height=44;v.onload=()=>{const w=im.w||v.width,h=im.h||v.height,z=Math.min(1,42/w,42/h);g.imageSmoothingEnabled=false;g.drawImage(v,0,0,w,h,Math.round(22-w*z/2),Math.round(42-h*z),Math.round(w*z),Math.round(h*z))};v.src=im.src||im.webp||im;s.append(c)}return s};
@@ -156,7 +156,8 @@ const RPWiki=window.RPWiki=(()=>{
   if(RPFontes.geral(i)){
    const f=RPFontes.faixa(l),alvo=RPFontes.nivelHeroi(i);
    if(f)tit.append(el('small','','Nv. '+f[0]+' ao '+f[1]+' · '+T.porAbate));
-   if(p.level<alvo)cai.append(el('p','wk-regra','Seu herói ganha a partir do Nv. '+alvo+'.'))
+   if(p.level<alvo)cai.append(el('p','wk-regra','Seu herói ganha a partir do Nv. '+alvo+'.'));
+   else if(l.ate)cai.append(el('p','wk-regra','Não cai no nível do seu herói. As chances são de um herói Nv. '+l.ate+'.'))
   }else if(l.some(o=>o.t==='mob'||o.t==='mapa'))tit.append(el('small','',T.porAbate));
   const mobs=l.filter(o=>o.t!=='bau'&&o.t!=='loja'&&o.t!=='fusao'),resto=l.filter(o=>o.t==='loja'||o.t==='fusao'),baus=l.filter(o=>o.t==='bau').slice(0,2),MAX=6,box=el('div','wk-linhas');
   const poe=n=>{box.replaceChildren(...mobs.slice(0,n).map(o=>origem(o,i)));if(mobs.length>n)box.append(button('+ '+(mobs.length-n),()=>poe(999),'wk-mais'))};

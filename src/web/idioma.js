@@ -148,6 +148,8 @@ function seletor(){
  marca();addEventListener('rp-idioma',marca);return g
 }
 window.RPIdioma={T,trocar,seletor,falta,nomes,LISTA,get atual(){return lingua},
+ // Pedaço de frase que já chega traduzido (coinText, em game.js): o observador não mexe nele. o: o mesmo pedaço em português.
+ pronto:(n,o)=>{feito.set(n,{o,t:n.data,l:lingua});return n},
  // Para as buscas: acha pelo nome em português e pelo da língua escolhida.
  busca:s=>lingua==='pt'||s==null?s:s+' '+T(s)};
 const l=primeira();

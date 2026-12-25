@@ -28,7 +28,7 @@ const tracks=[
  ['chefes/dragao','Caldeira Ancestral','A última brasa',147.692313,'vorgath','caldeira'],
  ['chefes/abismo','Trono da Fenda','O trono do abismo',144,'vorgath','fenda']];
 // Mundos das rupturas (quests.json): ainda sem música própria, tocam a de um lugar parecido.
-const MUNDO={ruptura:'eter',gosma:'esgoto',vale:'bosque',pedra:'cnossos',teatro:'eter',arena:'gvg',mar:'nerethis',luas:'cursed'};
+const MUNDO={ruptura:'eter',dino:'bosque',gosma:'esgoto',vale:'bosque',pedra:'cnossos',teatro:'eter',arena:'gvg',mar:'nerethis',luas:'cursed'};
 const linhaDe=cena=>tracks.findIndex(q=>(q[5]||q[4])===cena),ENTRADA=linhaDe('entrada'),CIDADE=linhaDe('cidade');
 const fundo=q=>'ambientes/'+q[4]+'.mp3',MUSICA=/^(musicas|mapas|chefes)\//;
 // Laços novos levam 0,2 s de sobra em cada ponta: repete só o miolo. Nos ambientes (ferramentas/som-ambientes.py) ele tem segundos inteiros.
@@ -115,8 +115,8 @@ function scene(){
  const z=Frontier.huntAt(p);
  if(!z)return lastArea>=0?lastArea:CIDADE;
  // Vale o nome da cena do trecho onde o herói está (vorgath1 → vorgath).
- // A ruptura das quests usa os andares da dungeon: cada mundo dela toca a música do lugar que mais combina com ele (MUNDO).
- const trecho=Lateral.faixa(z,p)?.cena||'',nome=trecho.replace(/\d+$/,''),cena=MUNDO[nome]||(/^dg\d/.test(z.key)?'dungeon':nome),i=linhaDe(cena);
+ // A ruptura das quests usa os andares da dungeon: cada mundo dela toca a música do lugar que mais combina com ele (MUNDO); a do evento, a do bosque e, com o T-Rex, a da caldeira.
+ const trecho=Lateral.faixa(z,p)?.cena||'',nome=trecho.replace(/\d+$/,''),cena=trecho==='dino4'?'caldeira':MUNDO[nome]||(/^dg\d/.test(z.key)?'dungeon':nome),i=linhaDe(cena);
  return lastArea=i<0?CIDADE:i
 }
 function retire(){
@@ -369,7 +369,7 @@ const combat=(()=>{
    return
   }
   if(id==='w_witch')enqueue(.025,mob(id,'alerta'),m,.39,1.37,'bruxa-carga',ok);
-  if(['w_cyclops','w_minotaur','w_dragon','w_cerberus','w_demon','w_orc','w_harpy','w_gryphon'].includes(id)&&m.seq%3===1)
+  if(['w_cyclops','w_minotaur','w_dragon','w_cerberus','w_demon','w_orc','w_harpy','w_gryphon','d_rex'].includes(id)&&m.seq%3===1)
    play(mob(id,'alerta'),m,.59,1,'aviso',1.35);
   if(id==='w_harpy'||id==='w_gryphon')enqueue(.055,mob(id,'movimento'),m,.94,1,'asa-'+id,ok);
   const lead=b.melee?(id==='w_golem'?.048:.088):.046;

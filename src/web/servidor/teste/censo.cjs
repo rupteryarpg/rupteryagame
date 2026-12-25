@@ -18,7 +18,7 @@ const mais=(o,k,n)=>{if(n){o[k]=(o[k]||0)+n;if(!o[k])delete o[k]}return o}
 async function censo(){
  const [r]=await b.sql(`select
   (select jsonb_object_agg(user_id,data->'characters') from ${P}world_accounts) contas,
-  (select coalesce(jsonb_object_agg(user_id,itens),'{}') from ${P}deposito) deposito,
+  (select coalesce(jsonb_object_agg(user_id,itens),'{}') from ${P}deposito) deposito,(select coalesce(jsonb_object_agg(user_id,trancados),'{}') from ${P}deposito) trancada,
   (select coalesce(jsonb_agg(jsonb_build_array(vendedor,item,marca,joias,marca_dados,quantas)),'[]') from ${P}mercado where vendido is null) anuncios,
   (select coalesce(jsonb_object_agg(vendedor,t),'{}') from (select vendedor,sum(preco) t from ${P}mercado where vendido is not null and not recebido group by 1) q) receber,
   (select coalesce(jsonb_object_agg(dono,t),'{}') from (select dono,sum(ouro) t from ${P}boss_ajuda where estado='aberta' group by 1) q) ajuda,
@@ -40,6 +40,7 @@ async function censo(){
   }
  }
  for(const [u,l] of Object.entries(r.deposito))for(const [id,m,n,d] of l){assert(n>0,'depot com quantidade '+n);if(m)peca(id,m,d?.j,d?.m,d?.t,u+'/depot');else mais(itens,id,n)}
+ for(const [u,l] of Object.entries(r.trancada))for(const [id,m,n,d] of l){assert.equal(n,1,'bolsa trancada com quantidade '+n);peca(id,m,d?.j,null,false,u+'/trancada')}
  for(const [u,id,m,j,e,n] of r.anuncios)if(n>1){assert(!m,'anúncio de várias peças com marca');mais(itens,id,n)}else peca(id,m,j,e,false,u+'/mercado')
  for(const o of [r.receber,r.ajuda,r.pendente])for(const [u,n] of Object.entries(o))mais(guardado,u,+n)
  assert.deepEqual(repetida,[],'a mesma peça em dois lugares')
@@ -53,7 +54,9 @@ function efeito(u,op,r,dados){
  const it={},x={itens:it,ouro:0,guardado:0,pocoes:0,poeira:0},d=r.detalhe||{},n=d.quantas||0
  if(r.erro)return x
  if(op==='vender'){mais(it,d.item,-n);x.ouro=d.ganho;assert.equal(d.ganho,CAT[d.item].venda*n)}
- else if(op==='vender_lote'){assert.equal(d.pecas.length,d.itens);for(const id of d.pecas)mais(it,id,-1);x.ouro=d.ganho;assert.equal(d.ganho,d.pecas.reduce((a,id)=>a+CAT[id].venda,0))}
+ else if(op==='vender_lote'){const l=d.pecas.map(e=>Array.isArray(e)?e:[e,1]);assert.equal(l.reduce((a,[,q])=>a+q,0),d.itens);for(const [id,q] of l)mais(it,id,-q);x.ouro=d.ganho;assert.equal(d.ganho,l.reduce((a,[id,q])=>a+CAT[id].venda*q,0))}
+ else if(op==='trancada_tirar')x.ouro=-d.custo
+ else if(op==='trancada_descartar')mais(it,d.item,-1)
  else if(op==='descartar')mais(it,d.item,-n)
  else if(op==='usar')mais(it,d.item,-1)
  else if(op==='comprar'){mais(it,d.item,n);x.ouro=-d.custo;assert.equal(d.custo,CAT[d.item].preco*n)}
@@ -85,7 +88,10 @@ function pedido(u,c){
  return um([
   ()=>['equipar',{...naBolsa(x=>x.i.slot&&(!x.i.classes||x.i.classes.includes(u.heroi))&&x.i.nivel<=c.level),...(talvez(.3)?{slot:'ring2'}:{})}],()=>['retirar',{slot:lugar}],()=>['auto_equipar',{}],
   ()=>['vender',{...naBolsa(()=>true),quantas:NUM()}],()=>['vender',{...naBolsa(x=>!x.i.slot),quantas:NUM()}],()=>['descartar',{...naBolsa(()=>true),quantas:NUM()}],()=>['vender_espolio',{}],
-  ...Array(2).fill(()=>{const l=pecas.filter(x=>'posicao' in x.d&&x.i.slot&&(talvez(.95)||c.locks?.[x.d.marca])&&!c.locks?.[x.d.marca]&&!x.jo?.p?.length&&talvez(.5)).map(x=>[x.d.posicao,x.d.item]);if(talvez(.1)&&l.length)l.push(talvez(.5)?l[0]:[um([0,999,'x',-1]),item]);return ['vender_lote',{pecas:talvez(.05)?um([[],'x',null,[[]],[[0]]]):l}]}),
+  ...Array(2).fill(()=>{const l=pecas.filter(x=>'posicao' in x.d&&x.i.slot&&(talvez(.95)||c.locks?.[x.d.marca])&&!c.locks?.[x.d.marca]&&!x.jo?.p?.length&&talvez(.5)).map(x=>[x.d.posicao,x.d.item]);
+   // O que empilha vai com a quantidade: a que tem, menos, ou (às vezes) mais do que tem.
+   for(const id of new Set(bag.filter(id=>!CAT[id].slot&&!c.locks?.['#'+id])))if(talvez(.3)){const tem=bag.filter(v=>v===id).length;l.push([bag.indexOf(id),id,talvez(.95)?1+ate(tem):tem+1])}
+   if(talvez(.1)&&l.length)l.push(talvez(.5)?l[0]:[um([0,999,'x',-1]),item]);return ['vender_lote',{pecas:talvez(.05)?um([[],'x',null,[[]],[[0]]]):l}]}),
   ()=>['usar',naBolsa(x=>x.i.grupo==='Consumíveis')],()=>['comprar',{item:talvez(.9)?um(LOJA):item,quantas:NUM()}],()=>['comprar_pocao',{quantas:um(['1','5','x',12,100,-4,1e6])}],()=>['pocao',{}],
   ()=>['trancar',alvo(()=>true)],()=>['destrancar',alvo(x=>c.locks?.[x.d.marca]||c.locks?.['#'+x.d.item])],...Array(3).fill(()=>['forjar',alvo(x=>x.i.forja)]),
   ...Array(3).fill(()=>['encaixar',{...alvo(x=>x.jo&&(x.jo.p||[]).length<x.jo.s),joia}]),...Array(2).fill(()=>['tirar_joia',{...alvo(x=>x.jo?.p?.length),indice:um([0,0,0,1,2,7,-1,'a'])}]),()=>['fundir_joia',{joia}],
@@ -95,19 +101,23 @@ function pedido(u,c){
   ...Array(3).fill(()=>['mercado_anunciar',{...naBolsa(x=>x.i.slot?talvez(.5):talvez(.7)),preco:talvez(.85)?1+ate(60):um([999,0,-4,1e9,'x']),...(talvez(.6)?{quantas:NUM()}:{})}]),
   ...Array(4).fill(()=>['mercado_comprar',{id:um(OFERTAS)||1}]),...Array(2).fill(()=>['mercado_cancelar',{id:um(OFERTAS)||1}]),()=>['mercado_receber',{}],()=>['mercado_listar',{}],
   ...Array(3).fill(()=>['depot_guardar',{...naBolsa(()=>true),quantas:NUM()}]),...Array(3).fill(()=>['depot_tirar',(([id,m])=>({item:id,marca:m,quantas:NUM()}))(um(DEPOT[u.id]||[])||['x',null])]),()=>['depot_abrir',{}],
+  ...Array(3).fill(()=>{const l=TRANCADA[u.id]||[],q=ate(l.length||1),[id,m]=l[q]||['x',null];return ['trancada_tirar',{posicao:talvez(.95)?q:um([-1,999,q+1]),item:id,marca:talvez(.97)?m:'f'.repeat(24)}]}),()=>{const l=TRANCADA[u.id]||[],q=ate(l.length||1),[id,m]=l[q]||['x',null];return ['trancada_descartar',{posicao:q,item:id,marca:m}]},()=>['trancada_abrir',{}],
   ...Array(2).fill(()=>['ajuda_pedir',{boss:um([...CHEFES,'x']),ouro:um([1000,1500,2000,5,'x'])}]),()=>['ajuda_cancelar',{}],
   ()=>['pet_adotar',naBolsa(x=>/^pet-/.test(x.d.item))],()=>['pet_chamar',{pet:um([...(c.pets?.tem||[]),null,'x'])}],()=>['pet_guardar',{pet:um([...(c.pets?.tem||[]),...(c.pets?.tem||[]),null,'x'])}],
   ()=>['aprender',{tecla:um(['q','e','r','f','z'])}],()=>['refazer_graus',{}],()=>['abencoar',{}]
  ])()
 }
-let OFERTAS=[],DEPOT={}
-async function reler(){OFERTAS=(await b.sql(`select id::int id from ${P}mercado where vendido is null`)).map(r=>r.id);DEPOT=Object.fromEntries((await b.sql(`select user_id,itens from ${P}deposito`)).map(r=>[r.user_id,r.itens]))}
+let OFERTAS=[],DEPOT={},TRANCADA={}
+async function reler(){OFERTAS=(await b.sql(`select id::int id from ${P}mercado where vendido is null`)).map(r=>r.id);const d=await b.sql(`select user_id,itens,trancados from ${P}deposito`);DEPOT=Object.fromEntries(d.map(r=>[r.user_id,r.itens]));TRANCADA=Object.fromEntries(d.map(r=>[r.user_id,r.trancados]))}
 // Mochila sortida, ouro e Poeira, para nunca faltar assunto. Não conta como mudança.
 async function abastece(u,h){
  const pecas=Object.values(CAT).filter(i=>i.slot&&!i.premium&&!i.eco),bag=[],chaves={},joias={},locks={}
  for(let k=0;k<5+ate(7);k++){const i=um(pecas);if(talvez(.6)){const m=Array.from({length:24},()=>'0123456789abcdef'[ate(16)]).join('');chaves[bag.length]=m;joias[m]={s:ate(4),p:[]};for(let q=0;q<joias[m].s;q++)if(talvez(.5))joias[m].p.push(um(JOIAS));if(talvez(.15))locks[m]=true}bag.push(i.id)}
  for(const [id,n] of [['ferro-ritual',6],['aco-estelar',3],['nucleo-de-ruptura',2],['selo-arcano',2],['selo-comum',1],['selo-raro',1],['selo-lendario',1],[um(JOIAS),4],[um(Object.values(MATERIAL)),10],['pocao-de-mana',4],[um(Object.keys(CAT).filter(k=>/^pet-/.test(k))),1]])for(let k=0;k<n;k++)bag.push(id)
  await b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2],(data->'characters'->$2)||$3::jsonb),rev=rev+1 where user_id=$1`,[u.id,h,JSON.stringify({level:um([15,60,120,200]),gold:um([200,5000,90000]),bag,starKeys:{equipment:{},bag:chaves},equipment:{},joias,locks,pots:3})])
+ // Peças valiosas que não couberam, com a marca de cada uma; às vezes a conta tem Premium em dia.
+ const valiosas=Object.keys(CAT).filter(k=>CAT[k].slot&&CAT[k].raridade>=3&&!CAT[k].premium&&!CAT[k].eco);for(let k=0;k<2+ate(3);k++)await b.como(u,`select ${P}sobra($1)`,[um(valiosas)])
+ await b.sql(`update ${P}deposito set premium_ate=case when $2 then now()+interval '1 day' end where user_id=$1`,[u.id,talvez(.3)])
  await b.sql(`insert into ${P}star_wallets(owner_id,hero,dust) values($1,$2,60) on conflict(owner_id,hero) do update set dust=60`,[u.id,h])
  await b.sql(`update ${P}combate set ficha_ate=now(),estado='{}' where user_id=$1`,[u.id])
 }
@@ -172,6 +182,6 @@ async function emRajada(){
 }
 (async()=>{
  b=await criar(URL?{url:URL}:{});await b.sql('select setseed($1)',[(SEMENTE%1000)/1000])
- CAT=Object.fromEntries((await b.sql(`select id,slot,grupo,loja,preco,venda,premium,eco,classes,nivel,forja from ${P}cat_itens`)).map(i=>[i.id,i]));JOIAS=Object.keys(CAT).filter(k=>/^joia-/.test(k));LOJA=Object.values(CAT).filter(i=>i.loja).map(i=>i.id);CHEFES=(await b.sql(`select id from ${P}cat_criaturas where chefe`)).map(r=>r.id)
+ CAT=Object.fromEntries((await b.sql(`select id,slot,grupo,loja,preco,venda,premium,eco,classes,nivel,raridade,forja from ${P}cat_itens`)).map(i=>[i.id,i]));JOIAS=Object.keys(CAT).filter(k=>/^joia-/.test(k));LOJA=Object.values(CAT).filter(i=>i.loja).map(i=>i.id);CHEFES=(await b.sql(`select id from ${P}cat_criaturas where chefe`)).map(r=>r.id)
  await (URL?emRajada():emSerie());await b.fechar().catch(()=>{});process.exit(0)
 })().catch(e=>{console.log('FALHOU '+String(e.stack||e).slice(0,2600));process.exit(1)})

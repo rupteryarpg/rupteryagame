@@ -78,7 +78,7 @@
   let d=document.getElementById('kt-encanto');if(!d){d=document.createElement('dialog');d.id='kt-encanto';document.body.append(d)}
   d.innerHTML='';d.className='of-janela of-banca of-encanto';rolando=false;
   const cab=el('header'),ouro=el('b','of-bolsa');ouro.append(icAtrib('ouro'),fmt(p.gold||0));
-  const x=button('×',()=>d.close(),'of-x');x.id='kt-enc-x';x.setAttribute('aria-label','Fechar');cab.append(el('h2','','Encantadora'),ouro,x);
+  const x=button('×',()=>d.close(),'of-x');x.id='kt-enc-x';x.setAttribute('aria-label','Fechar');cab.append(el('h2','','Encantadora'),ouro,x);deVolta(cab);
   const corpo=el('div','al-corpo'),cena=el('section','al-cena'),jan=el('div','al-vista'),palco=el('div','of-palco'),tela=document.createElement('canvas');
   tela.className='of-fx';tela.width=EW;tela.height=EH;palco.append(tela);jan.append(palco);
   const st=el('p','of-st');st.id='kt-enc-s';st.setAttribute('role','status');

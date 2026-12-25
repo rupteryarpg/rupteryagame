@@ -103,6 +103,13 @@ const GOLPES={
  debandada:{dica:'O bando corre em filas! Fique no vão, depois troque!',pose:'attack3',gesto:{bate:[19],arma:8,quando:()=>[.8,2.05]},fases:g=>bandos(g).flatMap(({r,s},k)=>{const l=colunas(g,r,s);return Array.from({length:Math.ceil(l.length/3)},(_,i)=>({t:1.3+k*1.25+i*.085,mudo:true,onda:'bando'+k,fator:1.15,bando:i?null:{linhas:r,s,de:l[0],ate:l[l.length-1],n:l.length},casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy)&&l.slice(i*3,i*3+3).includes(x+g.o.gx))}))}).filter(f=>f.casas.length).sort((a,b)=>a.t-b.t),
   avisos:g=>bandos(g).map(({r,s},k)=>({t:k?3.9:2.2,de:k?2.2:0,casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy))}))}
  // [/selo golpes-15]
+ ,// ── T-Rex Rubro (Ruptura Ativa): morde de perto, pula em cima, ruge pedras e atravessa a caldeira correndo. No fim da investida ele
+ // fica tonto: é a hora de bater. Ferido, investe três vezes seguidas, cada vez por uma linha.
+ bote:{dica:'Saia da frente da boca!',pose:'attack',fases:g=>[{t:1.05,fator:1.5,casas:g.casas(5,4,(x,y)=>x*g.s>=0&&longe(x,y)<=5&&Math.abs(y)<=x*g.s*.55+1)}],viaja:g=>({t:.8,dur:.2,ate:ponta(g,g.s,Math.min(2,Math.max(0,Math.abs(g.at.gx-g.o.gx)-1)),g.o.gy)})},
+ pisao:{dica:'Saia da marca, e longe da onda!',pose:'attack2',fases:g=>[{t:1.3,fator:1.45,centro:g.at,casas:bola(g,g.at,1.9)},{t:1.95,de:1.05,fator:.95,empurra:3,centro:g.at,dentro:true,casas:g.casas(5,5,(x,y)=>longe(x,y)>1.9&&longe(x,y)<=4.6,g.at)}],viaja:g=>({t:.9,dur:.36,ate:g.at})},
+ rugido:{dica:'Chove fogo! Fuja das marcas!',pose:'rugido',fases:g=>{const n=k=>((g.at.gx*5+g.at.gy*11+(g.par?3:0)+k*13)%9)-4,L=[g.alvos,g.alvos];return [{t:.95,fator:0,empurra:2,mudo:true,casas:g.casas(4,4,(x,y)=>longe(x,y)<=3.6)},...[1.5,2.3].map((t,i)=>{const q=[...L[i].map((a,j)=>i?soma(a,n(j)||3,0):a),...[0,1,2].map(j=>soma(g.at,n(3+i*3+j)+(j-1)*5,n(7+i+j)%3))].filter(c=>linha(c.gx,c.gy));return {t,de:i?1.25:.35,fator:1,alvos:q,casas:unicas(q.flatMap(c=>bola(g,c,1.2)))}})]},setas:()=>({t:.95,para:1,raio:4})},
+ investida:{tonto:2.6,dica:'Troque de linha! Ele fica tonto no fim!',pose:'investida',fases:g=>[{t:1.35,fator:1.7,empurra:2,casas:g.casas(26,7,(x,y)=>x*g.s>=0&&x*g.s<=corrida(g)+2&&Math.abs(y+g.o.gy-g.at.gy)<=1)}],viaja:g=>({t:1.2,dur:.45,ate:ponta(g,g.s,corrida(g),g.at.gy)})},
+ estouro:{furia:true,tonto:2.6,dica:'São três! Troque de linha a cada uma!',pose:'investida',fases:g=>rumos(g).map((q,i)=>({t:1.25+i*1.15,de:i?.2+i*1.15:0,fator:1.35,empurra:1,volta:i>0,rumo:q,casas:g.casas(26,7,(x,y)=>x*g.s>=0&&x*g.s<=corrida(g)+2&&Math.abs(y+g.o.gy-q.gy)<=(i===1?0:1))})),viaja:g=>rumos(g).map((q,i)=>({t:1.1+i*1.15,dur:.45,ate:ponta(g,g.s,i===1?0:corrida(g),q.gy)}))}
 };
 // [selo contas-15]
 // O bando corre em filas, uma linha sim e outra não: primeiro a do alvo e as iguais a ela, depois as que ficaram livres, de volta.
@@ -135,6 +142,10 @@ const saltos=g=>{const b=cabe(g,[soma(g.at,4*g.s,0),soma(g.at,-4*g.s,0),g.o]);re
 const luas=g=>{const k=g.par?1:-1,m=cabe(g,[soma(g.at,3*k,0),soma(g.at,-3*k,0),g.at]);return [soma(m,-2,0),soma(m,2,0),m]};
 const cruzam=(g,gx,gy)=>luas(g).slice(0,2).every(q=>longe(gx-q.gx,gy-q.gy)<=3.4);
 // [/selo contas-10-ao-50]
+// A investida passa do alvo e para seis casas depois: quem desviou alcança o T-Rex ainda tonto.
+const corrida=g=>Math.min(22,Math.abs(g.at.gx-g.o.gx)+6);
+// As três linhas da Fúria do Rubro: a do alvo, a de cima ou de baixo dele, e a do alvo de novo, indo e voltando.
+const rumos=g=>{const l=[];for(let y=-7;y<=7;y++)if(linha(g.o.gx,g.o.gy+y)&&zones[g.o.gy+y]?.[g.o.gx]===g.m.cfg.zone&&sight(g.o,center(g.o.gx,g.o.gy+y)))l.push(g.o.gy+y);const a=l.includes(g.at.gy)?g.at.gy:g.o.gy,i=l.indexOf(a),b=l[i>1?i-2:Math.min(l.length-1,i+2)];return [{gy:a,s:g.s},{gy:b,s:-g.s},{gy:a,s:g.s}]};
 // As duas linhas sem fogo do Voo de fogo: nunca a do chefe duas vezes seguidas, sempre perto da primeira.
 function brechas(g){
  const l=[];for(let y=-7;y<=7;y++)if(linha(g.o.gx,g.o.gy+y)&&zones[g.o.gy+y]?.[g.o.gx]===g.m.cfg.zone&&sight(g.o,center(g.o.gx,g.o.gy+y)))l.push(g.o.gy+y);
@@ -188,7 +199,7 @@ function gesto(m,h){
  T.forEach((t,i)=>{const b=B(i);if(i&&!q.segue)poe(Math.min(T[i-1]+.16,t-arma/20-.05),B(i-1)+3);if(!i||!q.segue)poe(t-arma/20,b-arma);poe(t,b)});
  const u=B(T.length-1);poe(T[T.length-1]+(fim(pose)-u)/(q.solta||27),fim(pose));return N.map(([t,f])=>[t,f,pose])
 }
-const posa=(m,pose,dur)=>action(m,RAW[m.id].anims[pose]?pose:'attack',dur);
+const posa=(m,pose,dur)=>action(m,RAW[m.id].anims[pose]||window.RP_POSES?.[m.id]?.includes(pose)?pose:'attack',dur);
 // Um passo do golpe em curso, aqui e na cópia de outra tela.
 function anda(m){
  const h=m.wind;if(!h?.fases)return;const t=worldTime-h.from;
@@ -224,7 +235,7 @@ function leva(gx,gy,dur,max=12){
  p.step={fx:p.x,fy:p.y,fgx:p.gx,fgy:p.gy,tx:fim.x,ty:fim.y,elapsed:0,duration:dur};p.gx=fim.gx;p.gy=fim.gy;p.moving=true;path=[];pendingDir=null;walkGoal=null;clickMark=null;
  p.samLock=Math.max(p.samLock||0,worldTime+dur+.04);return true
 }
-function resolve(m){anda(m);m.wind=null}
+function resolve(m){anda(m);const h=m.wind;m.wind=null;if(h?.G?.tonto&&!m.dead){m.stun=worldTime+h.G.tonto;m.actionEnd=worldTime;window.RPSom?.combat?.cena?.(m,'tonto')}}
 // Golpe da vez. O de fúria só entra abaixo de metade da vida.
 function daVez(m){
  const l=m.cfg.skills;let k=m.rotation||0;

@@ -68,3 +68,18 @@ PERNA['bote_longe']=[(64,53,"LLLlm"),(65,54,"LLlm"),(66,55,"LLlm"),(67,55,"LLlm"
 TOM={'perto':{'1':'D','2':'D','3':'K','L':'I','l':'I','m':'D'},'longe':{'1':'K','2':'K','3':'K','L':'D','l':'K','m':'K'}}
 def perna(pose,lado):
     px=L(*PERNA[pose]);T=TOM[lado];return {k:T[c] for k,c in px.items() if c.isdigit()},{k:T[c] for k,c in px.items() if not c.isdigit()}
+
+# Acabamento sobre as peças, mantendo a matriz original e os pontos de apoio.
+# Âmbar nas mechas de baixo, reflexo de marfim no topo e sombra fria no forro.
+PAL.update({'1':'c77524','3':'8a4129','4':'ffbd31','5':'ffdf74','8':'f4982e',
+            'G':'fff3c2','7':'899ab8','9':'384367','B':'56638a','E':'262845'})
+CABECA.update(L((39,43,'144551'),(40,42,'15GGG4541'),(41,41,'15555G5541'),
+                (42,40,'15414GG45C41'),(43,39,'145554131CC131'),
+                (44,39,'1545143ACCAH3'),(45,38,'13311417'),(46,39,'3315541'),
+                (47,38,'11441415CAAA3'),(48,37,'144313115HCC31')))
+CABELO.update(L((50,34,'4555443'),(51,34,'454133'),(52,32,'4554133'),
+               (53,30,'88441133'),(54,29,'8113333333'),(55,28,'8133311133')))
+OMBRO_P.update(L((50,41,'627'),(51,40,'26662'),(52,39,'6662241'),(53,38,'454241')))
+TORSO.update(L((52,46,'727'),(53,44,'72667'),(54,42,'E9B722'),(55,42,'E97662B')))
+SAIA.update(L((58,41,'9B2662767B'),(59,41,'B726627627B'),(64,36,'B772226629E9266277'),
+              (65,36,'B772226819E9266227')))

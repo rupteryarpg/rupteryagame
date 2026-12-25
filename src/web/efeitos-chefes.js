@@ -3,7 +3,7 @@
 // `golpe` toca em cada parte que bate. Nos Ecos a mesma cena muda de cor (TINTA).
 // x: {m, h, g, s: lado, o: de onde sai, at: alvo marcado, se: ainda vale?, e: toca, v: manda voando, f: a parte, i: o número dela, casas: as dela}
 const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'rosa'};
-const TOM_CHEFE={q_fera:'ice',q_gosma:'slash',q_tirano:'gold','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
+const TOM_CHEFE={d_rex:'fire',q_fera:'ice',q_gosma:'slash',q_tirano:'gold','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
 const lados=[-1,1];
 const naCasa=(casas,q)=>casas.some(c=>c.gx===q.gx&&c.gy===q.gy);
 // Uma casa sim, outra não, em xadrez: enche a área sem pôr um efeito por casa.
@@ -172,6 +172,15 @@ const CHEFES={
   debandada:{aviso({m,s,h,se,e}){for(const t of [.8,2.05]){tocaEm('qx-ground-slam',m,'punho',{delay:t,se,dy:12});tocaEm('qx-boss-roar-wave',m,null,{delay:t,se,dy:0})}h.fases.filter(f=>f.bando).forEach(f=>e('qx-landing-dust',f.bando.de*32+16,f.casas[0].y+6,{delay:Math.max(0,f.t-.5),flip:f.bando.s<0,se}))},
    golpe({f,i,casas,o,e}){if(f.bando)correria(f.bando,o);const c=casas[(i*5)%casas.length];if(c&&i%2===0)e('qx-dash-dust',c.x,c.y+6,{flip:i%4>0,piso:fundo(c,o)})}}}
  // [/selo cenas-15]
+ ,d_rex:{usa:['mb-mordida','mi-racha','mi-estouro','mi-espinho','mi-fenda','an-cratera','pyro-meteorito','pyro-chao','gr-onda','ch-onda','po'],
+  bote:{aviso({m,s,h,e}){e('po',m.x-s*34,m.y+4,{flip:s>0,delay:h.fases[0].t-.3})},golpe({m,s,e}){e('mb-mordida',m.x+s*88,m.y-14,{flip:s<0,bate:0});e('mi-racha',m.x+s*92,m.y+6,{flip:s<0,delay:.03,piso:true});e('po',m.x+s*54,m.y+5,{flip:s<0,delay:.05})}},
+  // Sobe, cai em cima da marca e a terra corre em volta.
+  pisao:{aviso({m,h,s,e}){for(const k of lados)e('po',m.x+k*22,m.y+4,{flip:k<0,delay:h.fases[0].t-.42})},golpe({f,i,casas,e}){const q=f.centro;if(!i){e('an-cratera',q.x,q.y+6,{piso:true,bate:0});e('mi-racha',q.x,q.y+5,{piso:true});for(const k of lados)e('po',q.x+k*52,q.y+8,{flip:k<0,delay:.03});return e('ch-onda',q.x,q.y+4)}
+    xadrez(casas).forEach((c,k)=>e('mi-espinho',c.x,c.y+8,{bate:.03+.008*k,flip:c.x<q.x,piso:fundo(c,q)}))}},
+  // O rugido empurra quem está perto e solta pedra em brasa do vulcão.
+  rugido:{aviso({m,s,h,se,e}){h.fases.forEach((f,i)=>f.alvos?.forEach((q,j)=>e('pyro-meteorito',q.x,q.y+6,{bate:f.t+j*.03,flip:(s<0)!==(j%2>0),se})))},golpe({m,s,i,f,e}){if(!i){e('gr-onda',m.x+s*60,m.y+4);return e('ch-onda',m.x,m.y+4)}f.alvos.forEach((q,j)=>{if(j%2===0)e('an-cratera',q.x,q.y+6,{piso:true,bate:.02});e('pyro-chao',q.x+(j%2?6:-6),q.y+10,{volta:.7,some:.4,surge:.08,piso:j%2>0})})}},
+  investida:{aviso({m,s,e}){for(const t of [0,.35,.7,1])e('po',m.x-s*40,m.y+5,{flip:s>0,delay:t})},golpe({s,casas,e}){trilha(casas,s,e)}},
+  estouro:{aviso({m,s,e}){for(const t of [0,.3,.6,.9])e('po',m.x-s*40,m.y+5,{flip:s>0,delay:t})},golpe({f,casas,e}){trilha(casas,f.rumo.s,e)}}}
 };
 // [selo mao-10-ao-50]
 // Os chefes do dono trazem o ponto da mão, da boca e da arma em cada quadro (sprites-quests.js, pontos): a magia sai dali, mesmo com o braço no ar.
@@ -206,6 +215,8 @@ function correria({linhas,s,de,ate,n},o){
  linhas.forEach((gy,k)=>{for(let j=0;j<2;j++){const atraso=j*.26+(k*7%4)*.015,y=gy*32+26;emit('bando',x0,y,{piso:y<o.y-4,life:fim+atraso,desenha(c,ev,now){const t=now-ini-atraso;if(t<0)return;const x=x0+s*t/casa*32,a=Math.min(1,t*9,(fim-t)*5);if(a<=0)return;c.globalAlpha=.3*a;c.fillStyle='#120c08';c.beginPath();c.ellipse(x,y,22,5,0,0,7);c.fill();c.globalAlpha=a;RPFull.draw(c,RAPTOR,'walk',Math.floor((now+k*.13+j*.2)*17)%q.n,x,y,1,s<0);c.globalAlpha=1}})}})
 }
 // [/selo correria-15]
+// Por onde o T-Rex passou correndo: terra levantada atrás dele e o baque na parede do fim.
+const trilha=(casas,s,e)=>{const l=linhasDe(casas),q=[...l[Math.floor(l.length/2)]].sort((a,b)=>(a.x-b.x)*s),n=q.length;q.forEach((c,k)=>k%3||e('po',c.x,c.y+8,{flip:s<0,delay:.42*k/n,piso:k%2>0}));const f=q[n-1];e('mi-racha',f.x-s*18,f.y+6,{flip:s<0,delay:.42});for(const d of [-26,8])e('mi-espinho',f.x-s*10,f.y+d,{flip:s>0,bate:.46})};
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];
 function chefao(m,h,quando,se,f,i){
  const C=CHEFES[chefe(m)]?.[h.skill.type],cor=m.cfg.echo?TINTA[m.id]:undefined;

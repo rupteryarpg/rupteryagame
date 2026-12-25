@@ -30,9 +30,12 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 1,75 MB em 23/12/2026, com o jogo online ao vivo, a bigorna, a Encantadora nova e os pets. O alarme fica um pouco acima do tamanho de hoje.
 // 24/12/2026: os comentários de linha inteira saem do código publicado (build-site.cjs), 0,1 MB a menos: 1,70 MB com a wiki, 1,75 MB com as mecânicas dos chefes.
 // 1,86 MB com a cidade, o depot, a revisão geral, os chefes únicos e as quests (cerca de 0,6 MB depois de comprimido pela Vercel).
-// 1,91 MB com os prêmios das quests (40 peças e a tabela), os três pets da missão e a entrada viva.
-// 1,96 MB com as quests do 10 ao 50: golpes, cenas e nomes de seis chefes e doze monstros (0,59 MB comprimido). Os desenhos deles são baixados só na ruptura.
-assert(start < 2e6, 'O código inicial passou de 2 MB')
+// 1,94 MB com a casa que evolui (22 KB; móveis e salas são imagens à parte), a entrada viva, as dungeons no nível de quem entra, o Ferreiro novo, a loja e a
+// bolsa trancada, já sem os comentários dos estilos nem a janela antiga de mapas.
+// 1,97 MB com os prêmios das quests (40 peças) e os três pets da missão.
+// 2,00 MB com a Ruptura Ativa (32 KB; os dinossauros e o vale são imagens à parte).
+// 2,07 MB com as quests do 10 ao 50: golpes, cenas, falas e nomes de sete chefes e catorze monstros. Os desenhos deles são baixados só na ruptura.
+assert(start < 2.01e6, 'O código inicial passou de 2,01 MB')
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele

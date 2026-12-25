@@ -4,13 +4,14 @@
 const RPPetsDados=window.RPPetsDados=(()=>{
  const C=/* @json pets.json */null,LISTA=C.pets;
  const ONDE={esgotos:'Galerias do Esgoto',bosque:'Bosque de Sylvaren',olimpo:'Altheon',templo:'Ruínas de Cnossos',atrio:'Átrio do Sol',estige:'Nerethis',ceu:'Jardins do Éter',harpias:'Campos das Harpias',muralhas:'Muralhas de Kharveth',coroa:'Coroa da Aurora',hades:'Vorgath',
-  w_gryphon:'Sala do Grifo Real',w_rider:'Sala do Cavaleiro sem Cabeça',w_minotaur:'Sala do Minotauro',w_medusa:'Sala da Medusa',w_dragon:'Sala do Dragão',w_demon:'Sala do Senhor do Abismo',bau:'Baú do Premier, nas dungeons',eco:'Ecos'};
+  w_gryphon:'Sala do Grifo Real',w_rider:'Sala do Cavaleiro sem Cabeça',w_minotaur:'Sala do Minotauro',w_medusa:'Sala da Medusa',w_dragon:'Sala do Dragão',w_demon:'Sala do Senhor do Abismo',d_rex:'T-Rex Rubro, na Ruptura Ativa',bau:'Baú do Premier, nas dungeons',eco:'Ecos'};
  const n=v=>String(v).replace('.',','),mil=v=>v.toLocaleString('pt-BR');
  // Uma linha por efeito: [ícone, valor, texto].
  function linhas(id){
   const e=LISTA[id].ef,L=[];
   if(e.ressuscita)L.push(['hp',e.ressuscita+'%','da vida de volta ao morrer para um monstro, a cada '+e.espera_ressuscita/60+' min']);
   if(e.verdadeiro)L.push(['atk','+'+n(e.verdadeiro)+'%','do ataque em dano verdadeiro, que ignora defesa e resistência']);
+  if(e.sangra)L.push(['atk',e.sangra+'%','de chance de qualquer ataque fazer o monstro sangrar, com dano verdadeiro']);
   if(e.dano)L.push(['atk','+'+n(e.dano)+'%','de dano']);
   if(e.adapta)L.push(['atk','+'+n(e.adapta)+'%','de dano físico ou mágico, conforme o herói']);
   if(e.crit)L.push(['crit','+'+n(e.crit)+'%','de chance de crítico']);
@@ -29,9 +30,9 @@ const RPPetsDados=window.RPPetsDados=(()=>{
  }
  const texto=id=>linhas(id).map(l=>l[1]+' '+l[2]).join(' · ');
  const nivel=id=>LISTA[id].nivel||C.nivel,origem=id=>LISTA[id].missao?'Prêmio de quest':'Cai em: '+quedas(id).join(' ou ');
- const quedas=id=>LISTA[id].quedas.map(([o,um])=>ONDE[o]+' · 1 em '+mil(um));
+ const quedas=id=>LISTA[id].quedas.map(([o,um])=>ONDE[o]+' · '+(Number.isInteger(um)?'1 em '+mil(um):n(Math.round(1000/um)/10)+'% de chance'));
  function entradas(entries,rarities,classes){
-  for(const [id,L] of Object.entries(LISTA))entries.push({id:'pet-'+id,name:L.nome,group:'Pets',subtype:'Pet',slot:null,classes:classes.slice(),allowed:classes.slice(),
+  for(const [id,L] of Object.entries(LISTA))entries.push({id:'pet-'+id,name:L.item||L.nome,group:'Pets',subtype:'Pet',slot:null,classes:classes.slice(),allowed:classes.slice(),
    minLevel:nivel(id),level:nivel(id),rarity:rarities[L.rank].name,rank:L.rank,hands:0,stats:{},values:{},element:null,weight:1,stackLimit:100,enchantSlots:0,
    sellGold:L.missao?0:C.venda[L.rank],autoSell:false,premium:false,setId:null,dropSource:null,price:0,kit:true,pet:id,descricao:origem(id)})
  }

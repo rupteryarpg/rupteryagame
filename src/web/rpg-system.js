@@ -137,7 +137,7 @@ Object.assign(data.mobs,{
      if(i.values.cure){p.cleanUntil=worldTime+12;return 'Proteção contra veneno por 12 s.'}
      return i.name+' usada.'
    }
-   if(op==='discard'){const n=r.detalhe?.quantas||1;return n>1?n+' × '+i.name+' jogados fora.':i.name+' jogado fora.'}
+   if(op==='discard'){const n=r.detalhe?.quantas||1;return 'Jogou fora: '+(n>1?n+' × ':'')+i.name+'.'}
    if(op==='buy'&&(r.detalhe?.quantas||1)>1)return r.detalhe.quantas+' × '+i.name+' na mochila.';
    const made=Armory.book.get(r.detalhe?.item);
    return op==='equip'?'Equipado · '+i.name:op==='remove'?'Item devolvido à mochila.':op==='buy'?i.name+' na mochila.':op==='upgrade'?'Forja · '+made.name:r.detalhe.pecas===1?'1 peça equipada.':r.detalhe.pecas+' peças equipadas.'
@@ -154,10 +154,15 @@ Object.assign(data.mobs,{
    // Tudo fica no registro de batalha; o aviso no meio da tela não se repete a cada abate.
    const nomes=l=>{const n=new Map();for(const id of l){const i=Armory.book.get(id);if(i)n.set(i.name,(n.get(i.name)||0)+1)}return [...n].map(([k,q])=>(q>1?q+' × ':'')+k).join(', ')};
    const avisa=(tipo,text,seg)=>{log(text,tipo==='perde'?'bad':'good');if(worldTime>=(avisado[tipo]||0)){avisado[tipo]=worldTime+seg;notify(text)}};
-   if(r.depot?.length)avisa('depot','Mochila cheia · no depot: '+nomes(r.depot),45);
+   // Peça Épica ou melhor: bolsa trancada (trancada.js). É rara, então o aviso sai toda vez.
+   const vale=id=>RPTrancada.vale(Armory.book.get(id)),guardou=(r.depot||[]).filter(vale),noDepot=(r.depot||[]).filter(id=>!vale(id));
+   if(guardou.length){for(const id of guardou){const i=Armory.book.get(id);float(at.x,at.y-72,'★ '+i.name,Armory.rarities[i.rank]?.color||'#ffd765')}avisa('trancada','Mochila cheia · na bolsa trancada: '+nomes(guardou),0);RPTrancada.chegou()}
+   if(noDepot.length)avisa('depot','Mochila cheia · no depot: '+nomes(noDepot),45);
    const troca=r.troca>0?r.perdidos.filter(id=>{const i=Armory.book.get(id);return i&&!i.joia&&!/^(ferro-ritual|aco-estelar|nucleo-de-ruptura|selo-.+)$/.test(id)&&(r.modo==='eco'||!i.slot)}):[],some=r.perdidos.filter(id=>!troca.includes(id));
    if(troca.length)avisa('troca','Mochila cheia · '+nomes(troca)+' virou '+Number(r.troca).toLocaleString('pt-BR')+' ouro',r.modo==='eco'?0:60);
-   if(some.length)avisa('perde','Mochila e depot cheios · perdido: '+nomes(some),20)
+   const semBolsa=some.filter(vale),semDepot=some.filter(id=>!vale(id));
+   if(semBolsa.length)avisa('perdeBolsa','Mochila e bolsa trancada cheias · perdido: '+nomes(semBolsa),0);
+   if(semDepot.length)avisa('perde','Mochila e depot cheios · perdido: '+nomes(semDepot),20)
  }
  let lastKit='';
  // Aplica a ficha do servidor. A mochila só é redesenhada quando muda.
@@ -212,7 +217,7 @@ Object.assign(data.mobs,{
     let n=i.slot?1:Math.max(1,Math.min(100,quantas|0)),fora=0;
     if(n--){bag.splice(key,1);fora++}
     for(let k=bag.length-1;k>=0&&n>0;k--)if(bag[k].id===i.id){bag.splice(k,1);n--;fora++}
-    drawBag();updateUI();window.rpSaveTown?.();return fora>1?fora+' × '+i.name+' jogados fora.':i.name+' jogado fora.'
+    drawBag();updateUI();window.rpSaveTown?.();return 'Jogou fora: '+(fora>1?fora+' × ':'')+i.name+'.'
    }
    if(op==='buy'){
     const i=Armory.book.get(key);

@@ -78,6 +78,9 @@ def perna(pose,lado):
 def pecas(q):
     o={};A=lambda p,g:anda(p,*(q[g] if isinstance(g,str) else g));luz=q['aurluz']
     if q['aur'] is not False:o['aureola']={k:({'8':'4','4':'5','5':'G'}.get(c,c) if luz else c) for k,c in A(AUREOLA,'aur').items()}
+    if q.get('ampla'):
+        halo=o['aureola']
+        o['aureola']={(x+d,y):c for (x,y),c in halo.items() for d in ((-1,0,1) if x==47 else (-1,) if x<47 else (1,))}
     o['cabelo']={**tomba(FUNDO,q['tor'],q['incl']),**cabelo(q['cabelo_'][0],q['cabelo_'][1],q['cabelo_'][2],q['cab'],q['tor'],q['cabelo_'][3],q['rabo'])}
     if q['perto']:
         o['coxa_perto'],o['bota_perto']=perna(q['perto'],'perto');o['coxa_longe'],o['bota_longe']=perna(q['longe'],'longe')
@@ -87,6 +90,9 @@ def pecas(q):
         barra=max(y for _,y in o['saia'])
         for n in('coxa_perto','coxa_longe','bota_perto','bota_longe'):o[n]={k:c for k,c in o[n].items() if k[1]>=barra-(5 if q['longe']=='erguida' else 1)}
     o['torso'],o['cabeca']=tomba(TORSO,q['tor'],q['incl']),A(CABECA,'cab')
+    # Na subida o tecido segue a cintura um quadro depois. Estender a faixa de ouro.
+    if q['top']==58+q['tor'][1]:
+        o['torso'].update(anda({k:c for k,c in TORSO.items() if k[1]==56},0,q['tor'][1]+1))
     f=q['olho'];o['olho_perto'],o['olho_longe']=A(FECHA_P if f else OLHO_P,'cab'),A(FECHA_L if f else OLHO_L,'cab')
     if q['gcab']:                                                     # cabeça pendida: rosto e olhos giram juntos em torno do pescoço
         t=gira({**CABECA,**(FECHA_P if f else OLHO_P),**(FECHA_L if f else OLHO_L)},q['gcab'],48,49);o['cabeca']=anda(t,*q['cab']);del o['olho_perto'],o['olho_longe']

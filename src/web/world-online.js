@@ -97,7 +97,10 @@ const list=$id('rp-peers');list.replaceChildren();for(const v of peers.values())
 let imuneVista=0; // cada imunidade que o servidor dá vale uma vez aqui: quem bateu não volta a ficar imune por uma resposta atrasada
 // Na cidade só aparece quem está na mesma rua. Em casa, ninguém: cada um entra na sua, que fica no mesmo lugar do mapa.
 const escondido=v=>!!p&&Frontier.town(p)&&(Lateral.emCasa(Frontier.huntAt(p),p)||!mesmoTrecho({x:v.x,y:v.y},p));
-function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(!!prior?.pvp!==!!self.pvp)trocouDeMapa();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(const v of r.players){if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
+// Nome, roupa, nível e guilda de quem já apareceu: na ruptura o servidor manda isso uma vez a cada 15 s por pessoa (packet.js), não a cada pedido.
+const fichas=new Map(),conhecidos=()=>{const t=Date.now(),l=[];for(const [id,f] of fichas)if(t-f.em<15000)l.push(id);else if(t-f.em>60000)fichas.delete(id);return l};
+function ficha(v){if(!v.class_id)return {...fichas.get(v.id)?.v,...v};const {nick,outfit,class_id,level,team,cargo,guilda,pvp}=v;fichas.set(v.id,{em:Date.now(),v:{nick,outfit,class_id,level,team,cargo,guilda,pvp}});return v}
+function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(!!prior?.pvp!==!!self.pvp)trocouDeMapa();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(let v of r.players){v=ficha(v);if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gestos=[];
 // Golpes à espera de ir para o servidor. Cada um fica até o servidor confirmar que recebeu (e mais .3 s, para quem
@@ -280,7 +283,7 @@ let recusado=0;// quantas vezes seguidas o servidor respondeu com erro ao mesmo 
 // tivesse chegado: daqui em diante nada sabe da diferença. O tempo para renascer é a única parte que corre sozinha.
 let lote=null;
 async function sincroniza(packet){
- const de=lote,r=await rpc('sync',{...packet,mk:de?.mk||''});
+ const de=lote,r=await rpc('sync',{...packet,mk:de?.mk||'',...(ritmo()?{js:conhecidos()}:{})});
  if(r?.so&&de){
   const novos=new Map((r.mobs||[]).map(m=>[m[0],m])),passou=r.agora-de.agora;
   r.mobs=de.mobs.map(m=>novos.get(m[0])||(m[3]>0?[m[0],m[1],m[2],Math.max(1,m[3]-passou),...m.slice(4)]:m));
@@ -612,7 +615,7 @@ function peerActors(){
  return out
 }
 // Pose de cada tecla no corpo do aliado, quando não é a de ataque, e quanto ela dura.
-const POSE={arch:{f:['alto',.45]},monk:{q:['sopro',.72],e:['pulo',.26],r:['queda',.62]}};
+const POSE={clerig:{q:['attack',.5],a:['attack',.5]},arch:{f:['alto',.45]},monk:{q:['sopro',.72],e:['pulo',.26],r:['queda',.62]}};
 function drawPeer({v,now}){
  // Voltou a andar: a pose do golpe acaba (o herói para para bater, game.js).
  const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>240;
@@ -683,7 +686,7 @@ function progress(r){
  if(r.recusas?.length||r.mp!=null&&!usos.length&&Math.abs(p.mp-r.mp)>p.maxmp*.12)p.mp=Math.min(p.maxmp,Math.max(0,Math.round(+r.mp)));
 }
 function award(r){
- const m=r.modo==='eco'?Ecos.live():r.modo==='sala'?Salas.boss():lookup.get(r.i);
+ const m=r.modo==='eco'?Ecos.live():r.i==='ruptura'?RPRuptura.rex():r.modo==='sala'?Salas.boss():lookup.get(r.i);
  if(m)rpClaim(m,r);
  else log(MOB_TYPES[r.criatura]?.name+' derrotado · +'+r.xp+' XP · +'+r.ouro+' ouro','good');
  if(r.modo==='eco')Ecos.paid();
@@ -790,10 +793,12 @@ const cabe=()=>{const t=performance.now();while(feitos.length&&t-feitos[0]>10000
 const calmo=()=>!peers.size&&!pending.length&&!usos.length&&!ecoHits.length&&!inFlight&&!gestos.length&&!arrival&&!p?.dead&&!Salas.active()&&!window.RPGvg?.active();
 // Mais de 3 s sem resposta boa: tenta uma vez por segundo, em vez de insistir 8 vezes por segundo num servidor cheio ou sem rede.
 // Na cidade e em casa ninguém luta: duas perguntas por segundo bastam, e cabem cinco vezes mais jogadores na praça (medido em 24/12/2026).
-const cadencia=()=>badSince&&Date.now()-badSince>3000?1000:p&&Frontier.town(p)&&!pending.length?500:calmo()?240:!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
-function adianta(){if(busy){quer=true;return}if(relogio&&!badSince&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
+// Na Ruptura Ativa são até 10 juntos por 25 minutos: um pedido só a cada passo do evento, para caber no limite de dados (rupturas.json, ritmoMs).
+const ritmo=()=>window.RPRuptura?.ritmo(peers.size)||0;
+const cadencia=()=>badSince&&Date.now()-badSince>3000?1000:ritmo()?ritmo():p&&Frontier.town(p)&&!pending.length?500:calmo()?240:!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
+function adianta(){if(ritmo())return;if(busy){quer=true;return}if(relogio&&!badSince&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
 // Golpe ou habilidade com o jogador sozinho: não espera o passo calmo, sai com 120 ms do último pedido.
-function apressa(){if(!busy&&relogio&&!badSince&&!peers.size&&!document.hidden&&cabe()){clearTimeout(relogio);relogio=setTimeout(pulse,Math.max(0,120-(performance.now()-ultimo)))}}
+function apressa(){if(!ritmo()&&!busy&&relogio&&!badSince&&!peers.size&&!document.hidden&&cabe()){clearTimeout(relogio);relogio=setTimeout(pulse,Math.max(0,120-(performance.now()-ultimo)))}}
 async function pulse(){
  relogio=0;quer=false;const at=ultimo=performance.now();if(online)feitos.push(at);await tick();
  if(document.hidden&&window.rpFundo?.ativo)window.rpFundo.depois(pulse,p&&Frontier.town(p)&&!arrival&&!pending.length?2000:250); // escondido na cidade: só marca presença

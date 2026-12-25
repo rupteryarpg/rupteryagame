@@ -69,9 +69,6 @@ body .coins #rp-inv-toggle{color:#ffdf99!important;border-color:#d5ae62!importan
 #kt-meter progress{display:block;margin-top:4px;width:100%;height:4px;accent-color:#a9db67}
 @media(max-width:700px),(max-height:500px),(pointer:coarse){#kt-meter{top:38px;left:4px;width:114px;font:10px/1.35 system-ui;padding:3px 5px}#kt-meter div:nth-of-type(3),#kt-meter header,#kt-meter progress{display:none}}
 body #rp-farm-badge{display:none!important}
-#wf-list .kt-loot{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid #d2af6a44;padding-top:6px}
-#wf-list .kt-loot span{display:flex;align-items:center;gap:5px;flex:1 1 116px;font:11px/1.3 system-ui;color:#dcd4b8}
-#wf-list .kt-loot span:first-child{color:#ffda83;font-weight:600}
 #kt{pointer-events:none;position:fixed;inset:0;z-index:320;font:12px/1.32 system-ui,sans-serif;color:#f4ebd6;user-select:none;color-scheme:dark;text-shadow:none}
 #kt *,#kt *:before,#kt *:after{box-sizing:border-box}
 #kt [hidden],body #kt-meter[hidden],body .rw-attached[hidden]{display:none!important}
@@ -184,7 +181,6 @@ body.rp-moba .topright>*{flex-shrink:0}
 body.rp-moba #kt-hud-toggle{border-color:#aa9461}
 #kt .rw-window[data-pack] .rw-bar strong{font-size:13px}
 #kt .rw-window .rw-cargo{grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}
-
 /* Five choices fit the original catalog window, including touch screens. */
 #kt-catalog main{grid-template-rows:auto auto auto auto minmax(0,1fr)}
 #kt-families{min-width:0;display:grid;grid-template-columns:.73fr 1fr 1.04fr 1.16fr .92fr;gap:4px}
@@ -224,7 +220,6 @@ body.rp-moba #kt-hud-toggle{border-color:#aa9461}
  #kt-catalog main #kt-counter{font-size:10px}
  #kt #kt-catalog nav button,#kt #kt-filters>*{padding-top:4px;padding-bottom:4px}
 }
-
 /* Poeira Estelar */
 #kt .st-vial{position:static;width:34px;height:34px;display:block;flex:none;background:none;image-rendering:pixelated}
 #kt #kt-st-launch{display:flex;align-items:center;gap:6px;flex:none;background:linear-gradient(110deg,#202d3a,#2c2940);border-color:#746588;color:#dcd3ff;padding:2px 8px;font:600 11px system-ui}

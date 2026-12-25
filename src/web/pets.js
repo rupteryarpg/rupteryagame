@@ -5,6 +5,7 @@
 // Aqui ficam o desenho e os efeitos de vida e movimento, que já são contas deste jogo. Contra jogadores nada disso vale.
 // Fora do mundo online, só na prévia e no computador, a coleção inteira fica livre para experimentar.
 // @include sprites-pets.js
+Object.assign(petsKit,window.RPDinos?.pet); // o filhote de T-Rex vem com os bichos do vale (sprites-dinos.js)
 const RPPets=window.RPPets=(()=>{
  const LISTA=RPPetsDados.LISTA,NIVEL=RPPetsDados.nivel,COR=['#c9cfdb','#8fe07a','#6cb8ff','#c792ff','#ffc04d'],NOME=['Comum','Incomum','Raro','Épico','Lendário'];
  const {sin,cos,abs,max,min,round,floor,hypot,sign}=Math,IM={};
@@ -190,7 +191,7 @@ const RPPets=window.RPPets=(()=>{
  }
  setInterval(()=>{const t=performance.now()/1000;for(const c of vivos){if(!c.isConnected){if(c.visto||t-(c.nasceu??=t)>20)vivos.delete(c);continue}c.visto=1;if(!document.hidden)desenhaRetrato(c,t)}},55);
  // Ícone do item na mochila, no Mercado e no Catálogo.
- function icone(out,id){if(!petsKit[id])return null;out.style.backgroundImage='none';out.classList.add('rp-pet-icone');out.append(retrato(id,32));return out}
+ function icone(out,id){if(!petsKit[id])return null;out.style.backgroundImage='none';if(id==='trex'){const o=new Image(32,32);o.src=window.RPDinos.ovo;o.alt='';o.style.imageRendering='pixelated';out.append(o);return out}out.classList.add('rp-pet-icone');out.append(retrato(id,32));return out}
  // Botão do inventário, embaixo do Poder (armory.js → drawPaper).
  function botao(){const id=escolhido(),b=document.createElement('button');b.type='button';b.id='kt-pet';b.className='kt-cell';b.title=id?LISTA[id].nome+' · '+LISTA[id].passiva+': '+RPPetsDados.texto(id):'Ver os pets';
   if(id)b.append(retrato(id,36));b.append(Object.assign(document.createElement('span'),{textContent:id?LISTA[id].nome:'Pets'}));b.onclick=abre;return b}
