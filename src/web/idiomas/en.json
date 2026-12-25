@@ -1529,7 +1529,6 @@
 "Derrote o Premier":"Defeat the Premier",
 "Falta # elite":"# elite left",
 "Faltam {0} elites":"{0} elites left",
-"Descida aberta {0}":"Way down open {0}",
 "Covil":"Lair",
 "Posto do Carvalho":"Oak Outpost",
 "Humanoides":"Humanoids",
@@ -3446,7 +3445,6 @@
 "Falta # inimigo":"# enemy left",
 "Faltam {0} inimigos":"{0} enemies left",
 "Liberte o {0}":"Set the {0} free",
-"Passagem aberta {0}":"Passage open {0}",
 "Concluída":"Completed",
 "Entregar":"Turn in",
 "Em andamento":"In progress",
@@ -3871,5 +3869,7 @@
 "Poça de veneno":"Poison puddle",
 "Chão em chamas":"Burning ground",
 "−{0} de vida por segundo":"−{0} health per second",
-"Toda cura vale {0}%":"All healing works at {0}%"
+"Toda cura vale {0}%":"All healing works at {0}%",
+"Descida aberta →":"Way down open →",
+"Passagem aberta →":"Passage open →"
 }

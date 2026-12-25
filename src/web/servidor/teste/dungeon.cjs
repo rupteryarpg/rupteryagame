@@ -23,7 +23,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   // de longe o servidor recusa
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'entrar'}))).erro,'longe')
   // posto perto da entrada nos dois lados
-  const linha=(e.f===1?8:32)+2,poe=(x,y,base)=>j.por(p,x,base+y)
+  const linha=(e.f===1?8:32)+2,poe=async(x,y,base)=>{await p.evaluate(()=>{auto=false;target=null;window.RHUNT?.farm().on&&RHUNT.desligar()});await j.por(p,x,base+y)}
   await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await foto('entrada')
   await p.click('#rp-dg');await p.waitForSelector('#rp-dg-janela[open]');await p.waitForTimeout(250);await foto('janela')
   assert.match(await p.textContent('#rp-dg-janela'),/Raízes Profundas.*Elite Branco.*Elite Azul.*Elite Vermelho.*Premier/s)
@@ -46,9 +46,11 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   await poe(12,3,base);await p.evaluate(()=>{for(const m of monsters)m.speed=0;target=monsters.find(m=>m.index%100===0);auto=true});await ate(()=>monsters.find(m=>m.index%100===0).dead,null,30000)
   await p.waitForTimeout(800);const depois=await heroi();assert(depois.kills>antes.kills&&depois.gold>antes.gold,'pagou')
   const w=(await sql('select extract(epoch from wakes-now()) s from rp_pixel_private.olimpo_spawns where i=$1',[vaga]))[0].s;assert(w>80000,'não renasce: '+w)
-  // desce os três andares com cada um limpo; as passagens alternam de lado
+  // no mundo inteiro a ponta direita avança e a esquerda volta: cidade, caçadas, dungeons e rupturas
+  assert.deepEqual(await p.evaluate(()=>Object.entries(Lateral.zonas).flatMap(([k,Z])=>(Z.passagens||[]).filter(q=>{const de=Z.faixas.findIndex(f=>f.y0===q.y0),para=Z.faixas.findIndex(f=>q.para[1]>=f.y0&&q.para[1]<f.y0+Lateral.linhas);return !(q.x===63?para===de+1&&q.para[0]<12:q.x===0&&para===de-1&&q.para[0]>50)}).map(q=>[k,q.x,...q.para]))),[],'passagem para o lado errado')
+  // desce os três andares com cada um limpo
   const limpa=n=>sql(`update rp_pixel_private.olimpo_spawns set hp=null,wakes=now()+interval '1 day',generation=generation+1 where i between $1 and $1+24 and (wakes is null or wakes<now())`,[vaga+n*25])
-  for(const [n,x,y,ex,ey] of [[0,63,3,60,16],[1,0,16,3,29],[2,63,29,60,42]]){
+  for(const [n,x,y,ex,ey] of [[0,63,3,3,16],[1,63,16,3,29],[2,63,29,3,42]]){
    await limpa(n);await ate(n=>RPDungeon.vivos(n)===0,n);await poe(x?60:3,y,base)
    for(let k=0;k<40&&Math.abs((await onde())[2]-ey)>3;k++){await p.evaluate(([x,y,b])=>{if(p.step)return;target=null;auto=false;walkGoal=center(x,b+y);path=pathfind(p,walkGoal,0,true)},[x,y,base]);await p.waitForTimeout(250)}
    await p.waitForTimeout(1200);o=await onde();s=await jogador();assert(Math.abs(o[1]-ex)<5&&Math.abs(o[2]-ey)<4&&Math.abs(s.y/32-base-o[2])<3,'descida '+(n+1)+': '+o+' '+JSON.stringify(s));await foto('andar'+(n+2))
@@ -61,8 +63,8 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   }
   // o baú não abre de longe nem enquanto o Premier vive
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'longe_bau')
-  await poe(11,42,base);assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'premier')
-  await limpa(3);await ate(()=>RPDungeon.estado().corrida.premier===false);await poe(11,42,base);await ate(()=>document.querySelector('#rp-dg').textContent==='ABRIR O BAÚ');await foto('bau')
+  await poe(52,42,base);assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'premier')
+  await limpa(3);await ate(()=>RPDungeon.estado().corrida.premier===false);await poe(52,42,base);await ate(()=>document.querySelector('#rp-dg').textContent==='ABRIR O BAÚ');await foto('bau')
   const h0=await heroi();await p.click('#rp-dg');await ate(()=>RPDungeon.estado().corrida?.bau);const h1=await heroi()
   assert(h1.gold>h0.gold,'ouro do baú');const novos=h1.bag.slice(h0.bag.length).map(i=>typeof i==='string'?i:i[0]);assert(novos.length>=1,'itens do baú '+JSON.stringify(novos))
   const peca=(await sql('select raridade,classes,nivel from rp_pixel_private.cat_itens where id=any($1) and slot is not null order by raridade desc limit 1',[novos.map(i=>String(i).split('~')[0])]))[0];assert(peca&&peca.raridade>=2&&(!peca.classes||peca.classes.includes('monk')),'peça do baú '+JSON.stringify(peca))

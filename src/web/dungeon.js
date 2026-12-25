@@ -1,5 +1,5 @@
 // Dungeons. Uma entrada abre num lugar sorteado de cada hunt (o servidor escolhe lugar e hora) e leva a um andar só do jogador, ou da
-// party dele. Quatro andares que descem em zigue-zague: Elite Branco, Azul, Vermelho e, no fundo, o Premier e um baú.
+// party dele. Quatro andares, sempre da esquerda para a direita: Elite Branco, Azul, Vermelho e, no fundo, o Premier e um baú.
 // Abre no nível G.nivelMin. Cada herói enfrenta os monstros no nível com que entrou (`nv`, do servidor), somado ao degrau do andar (G.degraus; o
 // último é o Premier). Numa party, cada um luta no seu: a vida do monstro é uma fração, a mesma para todos.
 // Regras em dungeon.json (o mesmo arquivo vai para o servidor: servidor/dungeon.sql). Aqui fica só o que se vê e se clica.
@@ -12,9 +12,9 @@ const RPDungeon=window.RPDungeon=(()=>{
  const mapaDe=id=>G.mapas[id]||window.RPQuests?.G.mapas[id]||window.RPRuptura?.mapaDe(id)
  let entrada=null,corrida=null,pedindo=false,indo=null,aberto=null,saindo=0,avisada=''
  const L=G.linhas,meio=n=>L[n]+2
- // As passagens alternam de lado: o andar 1 acaba à direita, o 2 à esquerda, o 3 à direita.
- const PASSAGENS=[{x:63,y0:L[0],para:[60,meio(1)]},{x:63,y0:L[1],para:[60,meio(0)]},{x:0,y0:L[1],para:[3,meio(2)]},{x:0,y0:L[2],para:[3,meio(1)]},{x:63,y0:L[2],para:[60,meio(3)]},{x:63,y0:L[3],para:[60,meio(2)]}]
- for(let v=0;v<G.vagas;v++)Lateral.zonas['dg'+v]={passo:4,chegada:[3,meio(0)],vagas:[],passagens:PASSAGENS,faixas:L.map((y0,n)=>({y0,x0:0,x1:63,cena:'',nome:'Andar '+(n+1),espelho:n%2===1}))}
+ // A mesma regra do mundo inteiro (pedido do dono, 25/12/2026): a ponta direita avança, a esquerda volta.
+ const PASSAGENS=[0,1,2].flatMap(n=>[{x:63,y0:L[n],para:[3,meio(n+1)]},{x:0,y0:L[n+1],para:[60,meio(n)]}])
+ for(let v=0;v<G.vagas;v++)Lateral.zonas['dg'+v]={passo:4,chegada:[3,meio(0)],vagas:[],passagens:PASSAGENS,faixas:L.map((y0,n)=>({y0,x0:0,x1:63,cena:'',nome:'Andar '+(n+1)}))}
  // Andares que entram no mundo depois dos mapas (montaMundo, em game.js).
  const andares=Array.from({length:G.vagas},(_,v)=>({key:'dg'+v,name:'Dungeon',area:'',level:'',floor:'Dungeon',hint:''}))
  const zona=i=>i>=G.area&&i<G.area+G.vagas?Frontier.special[i]:null
@@ -113,8 +113,8 @@ const RPDungeon=window.RPDungeon=(()=>{
    if(!corrida.bau){brilho(c,l.x,l.y-12,40,'#ffcf5a',t);placa(c,l.x,l.y-34+Math.round(Math.sin(t*3)*2),'Baú do Premier','','#ffe08a')}
   }
  }
- // O covil aparece espelhado: o canto do baú (x 1700 na arte) fica a 348 px da ponta esquerda.
- const lugarBau=()=>{const z=aqui()||Frontier.special[G.area];return {x:2048-1700,y:(z.base+L[3])*T+30}}
+ // O canto do baú na arte do covil. O servidor confere a distância (servidor/sempre-para-a-direita.sql).
+ const lugarBau=()=>{const z=aqui()||Frontier.special[G.area];return {x:1700,y:(z.base+L[3])*T+30}}
  // Para o mapa (M): a entrada aberta ou o baú à espera, em px do mundo.
  const marca=z=>entrada&&!entrada.foi&&entrada.mapa===z.id?{x:xEntrada(),y:(z.base+Lateral.zonas[z.key].faixas[entrada.f-1].y0)*T,nome:'Dungeon · '+entrada.M.nome}:corrida&&zona(z.id)&&!daQuest()&&premierCaiu()&&!corrida.bau?{...lugarBau(),nome:'Baú do Premier'}:null
  let relogio=0;const agora=()=>Date.now()+relogio
@@ -137,11 +137,13 @@ const RPDungeon=window.RPDungeon=(()=>{
  }
  // Descer só com o andar limpo (o servidor confere). Subir é livre.
  function barra(o){
-  const n=andar(o);if(n<0||n>2)return false;const desce=n===1?o.gx===0:o.gx===63;if(!desce)return false
+  const n=andar(o);if(n<0||n>2||o.gx!==63)return false
   if(doEvento()){if(RPRuptura.passa(n))return false;notify(RPRuptura.porque(n,vivos));return true}
   const q=vivos(n);if(!q)return false
   notify(daQuest()?(q===1?'Falta 1 inimigo para a passagem abrir':'Faltam '+q+' inimigos para a passagem abrir'):q===1?'Falta 1 elite neste andar para a descida abrir':'Faltam '+q+' elites neste andar para a descida abrir');return true
  }
+ // A seta do chão fica apagada enquanto a passagem do andar não abre (lateral.js).
+ const fechada=(z,f)=>{const n=zona(z.id)&&corrida?Lateral.zonas[z.key].faixas.indexOf(f):-1;return n>=0&&n<3&&(doEvento()?!RPRuptura.passa(n):vivos(n)>0)}
  const el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e}
  function fecha(){aberto?.close();aberto=null}
  function janela(){
@@ -179,12 +181,12 @@ const RPDungeon=window.RPDungeon=(()=>{
   const q=vivos(n),k=[n,q,Math.ceil((prazo()-agora())/1000),premierCaiu(),corrida.bau,corrida.solto,daQuest()&&casa().objetivo(n,vivos)].join('/');if(k===desenhado)return;desenhado=k
   const pips=el('span','dg-pips');for(let a=0;a<4;a++){const i=el('i',a===n?'aqui':doEvento()?RPRuptura.limpo(a)?'limpo':'':vivos(a)?'':'limpo');i.style.setProperty('--g',COR[a+1]);i.title=daQuest()?M().faixas[a]:a===3?'Covil do Premier':'Andar '+(a+1);pips.append(i)}
   if(daQuest()){const [txt,ok]=casa().objetivo(n,vivos);painel.replaceChildren(el('b','',M().faixas[n]),pips,el('span','dg-estado'+(ok?' livre':''),txt),el('time','',mm(prazo()-agora())));return}
-  const estado=n===3?(premierCaiu()?(corrida.bau?'Dungeon vencida':'O baú abriu!'):'Derrote o Premier'):q?(q===1?'Falta 1 elite':'Faltam '+q+' elites'):'Descida aberta '+(n===1?'←':'→')
+  const estado=n===3?(premierCaiu()?(corrida.bau?'Dungeon vencida':'O baú abriu!'):'Derrote o Premier'):q?(q===1?'Falta 1 elite':'Faltam '+q+' elites'):'Descida aberta →'
   painel.replaceChildren(el('b','',n===3?'Covil':'Andar '+(n+1)),pips,el('span','dg-estado'+(q?'':' livre'),estado),el('time','',mm(corrida.fim-agora())))
  }
  setInterval(tique,200)
  window.addEventListener('rp-hunt-travel',()=>{indo=null;fecha()})
  // Sopro grave que sai da entrada aberta (audio.js → fontes).
  const sons=(z,f)=>entrada&&!entrada.foi&&entrada.mapa===z.id&&Lateral.zonas[z.key].faixas[entrada.f-1]===f?[['dg',xEntrada(),380,.9]]:[]
- return {G,andares,zona,abre,agora,daQuest,sons,marca,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
+ return {G,andares,zona,fechada,abre,agora,daQuest,sons,marca,alvo,clique,barra,desenha,servidor:r=>{if(r.agora)relogio=r.agora-Date.now();servidor(r)},estado:()=>({entrada,corrida,andar:p?andar(p):-1}),janela,entrar,sair,bau,povoa,vivos}
 })();

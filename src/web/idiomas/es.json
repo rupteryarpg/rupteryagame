@@ -1529,7 +1529,6 @@
 "Derrote o Premier":"Derrota al Premier",
 "Falta # elite":"Falta # élite",
 "Faltam {0} elites":"Faltan {0} élites",
-"Descida aberta {0}":"Bajada abierta {0}",
 "Covil":"Guarida",
 "Posto do Carvalho":"Puesto del Roble",
 "Humanoides":0,
@@ -3446,7 +3445,6 @@
 "Falta # inimigo":"Falta # enemigo",
 "Faltam {0} inimigos":"Faltan {0} enemigos",
 "Liberte o {0}":"Libera al {0}",
-"Passagem aberta {0}":"Paso abierto {0}",
 "Concluída":"Completada",
 "Entregar":0,
 "Em andamento":"En curso",
@@ -3871,5 +3869,7 @@
 "Poça de veneno":"Charco de veneno",
 "Chão em chamas":"Suelo en llamas",
 "−{0} de vida por segundo":0,
-"Toda cura vale {0}%":"Toda curación vale un {0}%"
+"Toda cura vale {0}%":"Toda curación vale un {0}%",
+"Descida aberta →":"Bajada abierta →",
+"Passagem aberta →":"Paso abierto →"
 }

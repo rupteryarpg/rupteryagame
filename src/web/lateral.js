@@ -117,19 +117,32 @@ const Lateral=(()=>{
   window.RPRuptura?.praca(c,z,n,yh,cx,vw,t)
   for(const l of Z.lugares)if(l.f===n&&!l.mudo)nome(l.nome,origem(f)+l.px,yh-(l.alto||70),'#bfe3ff')
  }
- // Faixa com `espelho` (andares pares da dungeon): o cenário é virado em torno do meio dela. `tinta` escurece o cenário, nunca os personagens.
- const naCena=(c,f,x0,cx,vw,fn)=>{if(!f.espelho)return fn(cx);c.save();c.translate(2*x0+2048,0);c.scale(-1,1);fn(2*x0+2048-cx-vw);c.restore()}
+ // Setas no chão de cada ponta com passagem: a direita sempre avança (ouro), a esquerda sempre volta (azul), com o nome do trecho para onde vai.
+ // Passagem ainda fechada (dungeon com elite vivo) fica apagada.
+ const SETA=[[0,0],[1,1],[2,2],[3,3],[4,4],[3,5],[2,6],[1,7],[0,8]],P=3
+ function setas(c,z,f,cx,vw,t){
+  const Z=de(z),yh=(z.base+f.y0)*T
+  for(const q of Z.passagens){if(q.y0!==f.y0)continue
+   const d=q.x>31?1:-1,x=f.x0*T+(d>0?(f.x1-f.x0+1)*T-46:46);if(x<cx-90||x>cx+vw+90)continue
+   const g=Z.faixas.find(g=>q.para[1]>=g.y0&&q.para[1]<g.y0+LINHAS),fechada=d>0&&!!window.RPDungeon?.fechada(z,f),y=yh+88
+   for(let k=0;k<3;k++){const vez=(t*2.2-k*.28)%1,acesa=fechada?.28:.5+.5*max(0,1-abs((vez+1)%1-.2)*3.2),X=round(x+d*(k*17-23))
+    for(const [s,cor] of [[1,'#17100c'],[0,fechada?'#8b8177':d>0?'#ffd36a':'#9fd4ff']]){c.globalAlpha=s?.75:acesa;c.fillStyle=cor
+     for(const [i,j] of SETA)c.fillRect(X+d*i*P-(d<0?P*3:0)-s*P,y+(j-4)*P-s*P,P*3+2*s*P,P+2*s*P)}}
+   c.globalAlpha=1;c.font='13px Jersey,monospace';c.textAlign=d>0?'right':'left';c.lineWidth=3;c.strokeStyle='#1c1410';const tx=x+d*36,ty=yh+60
+   c.strokeText(g.nome,tx,ty);c.fillStyle=fechada?'#b3a99c':d>0?'#ffe2a0':'#cfe9ff';c.fillText(g.nome,tx,ty)}
+ }
  // Cenário da faixa onde o herói está. O contexto já vem deslocado pela câmera (coordenadas do mundo).
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{
   const f=api.faixa(z,foco),x0=origem(f),yh=(z.base+f.y0)*T;c.save();c.imageSmoothingEnabled=false
-  naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t,f.tinta))
+  LateralCenas.fundo(c,f.cena,x0,yh,cx,cy,vw,vh,t,f.tinta)
+  if(!lar(f))setas(c,z,f,cx,vw,t)
   if(de(z).moradores){if(lar(f))window.RPCasa?.desenha(c,x0,yh,cx,cy,vw,vh,t);servicos(c,z,f,cx,cy,vw,vh,t)}
   else window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)
   for(const g of vizinhas(z,f))LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
   c.restore()}
  // Por cima dos personagens: o primeiro plano da cena.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{const f=api.faixa(z,foco),x0=origem(f);c.save();c.imageSmoothingEnabled=false
-  naCena(c,f,x0,cx,vw,x=>LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,x,cy,vw,vh,worldTime));c.restore()}
+  LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,cx,cy,vw,vh,worldTime);c.restore()}
  // Mapa grande (M): as faixas uma embaixo da outra, sem vazio entre elas. `quadro` dá o tamanho em px; `noQuadro` leva um ponto do mundo para lá
  // (de 0 a 1) e `doQuadro` devolve a casa tocada. `mini` pinta o cenário e devolve false enquanto falta arte de alguma faixa. `foco` é um ponto do
  // mundo, em geral o herói: na cidade aparecem as ruas dela; dentro de casa, só a casa.
@@ -142,7 +155,6 @@ const Lateral=(()=>{
   return [max(f.x0,min(f.x1,floor((a*q.w+esq(f))/T))),z.base+f.y0+max(0,min(LINHAS-1,floor((y-n*(ALTO+VAO)-CEU)/T)))]}
  api.mini=(c,z,foco)=>{const q=api.quadro(z,foco);let ok=true;c.fillStyle='#131116';c.fillRect(0,0,q.w,q.h)
   for(const [n,f] of doMapa(z,foco).entries()){c.save();c.translate(0,n*(ALTO+VAO)+CEU);c.beginPath();c.rect(0,-CEU,q.w,ALTO);c.clip()
-   if(f.espelho){c.translate(2048,0);c.scale(-1,1)}
    c.translate(origem(f)-esq(f),0)
    const tem=LateralCenas.mini(c,f.cena,0,0);ok=tem&&ok
    // A casa vai inteira, com a paisagem da janela.

@@ -96,7 +96,7 @@ const RPQuests=window.RPQuests=(()=>{
   const preso=GENTE[m.preso?.quem]||'',chefe=nomeDe(m.chefe);if(n===3)return m.c.premier===false?[vencida()?'Ruptura vencida':ela(preso)?'Falta libertar a '+preso:'Falta libertar o '+preso,vencida()]:[ela(chefe)?'Derrote a '+chefe:'Derrote o '+chefe,false]
   if(q)return [q===1?'Falta 1 inimigo':'Faltam '+q+' inimigos',false]
   if(m.preso?.n===n&&!m.c.solto)return [ela(preso)?'Liberte a '+preso:'Liberte o '+preso,false]
-  return ['Passagem aberta '+(n===1?'←':'→'),true]
+  return ['Passagem aberta →',true]
  }
  // ---------- sinais ----------
  let folha=null

@@ -1529,7 +1529,6 @@
 "Derrote o Premier":"击败首席",
 "Falta # elite":"还差#只精英",
 "Faltam {0} elites":"还差{0}只精英",
-"Descida aberta {0}":"下行通道已开启{0}",
 "Covil":"巢穴",
 "Posto do Carvalho":"橡木哨所",
 "Humanoides":"人形怪物",
@@ -3446,7 +3445,6 @@
 "Falta # inimigo":"还差#个敌人",
 "Faltam {0} inimigos":"还差{0}个敌人",
 "Liberte o {0}":"解救{0}",
-"Passagem aberta {0}":"通道已开启{0}",
 "Concluída":"已完成",
 "Entregar":"交付",
 "Em andamento":"进行中",
@@ -3871,5 +3869,7 @@
 "Poça de veneno":"毒液池",
 "Chão em chamas":"燃烧的地面",
 "−{0} de vida por segundo":"每秒 −{0} 生命",
-"Toda cura vale {0}%":"所有治疗仅有 {0}% 效果"
+"Toda cura vale {0}%":"所有治疗仅有 {0}% 效果",
+"Descida aberta →":"下行通道已开启 →",
+"Passagem aberta →":"通道已开启 →"
 }

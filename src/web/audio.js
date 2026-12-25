@@ -532,7 +532,7 @@ function fontes(){
  const z=Frontier.huntAt(p);if(!Lateral.de(z))return [];
  const f=Lateral.faixa(z,p),v=LateralCenas.CENAS[f.cena]?.vida,x=p.x-Lateral.origem(f),soma={};
  // Andar espelhado da dungeon: as posições viram junto com o cenário. A entrada sorteada da dungeon também soa (dungeon.js).
- const lista=(f.sons||v?.sons||(v?.fogos||[]).map(q=>[/_queda$/.test(q[0])?'lavaqueda':'fogo',q[2],300,.8])).map(q=>f.espelho?[q[0],2048-q[1],q[2],q[3]]:q);
+ const lista=(f.sons||v?.sons||(v?.fogos||[]).map(q=>[/_queda$/.test(q[0])?'lavaqueda':'fogo',q[2],300,.8]));
  for(const [tipo,sx,raio,vol=1] of [...lista,...window.RPDungeon?.sons(z,f)||[]]){
   const k=1-Math.abs(sx-x)/raio;if(!(k>0)||!window.RP_BANK['lugares/'+tipo+'.mp3'])continue;
   const g=(vol*k*k*(3-2*k))**2,t=soma[tipo]??=[0,0];t[0]+=g;t[1]+=g*(sx-x)

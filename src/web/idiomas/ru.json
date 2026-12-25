@@ -1529,7 +1529,6 @@
 "Derrote o Premier":"Победите Премьера",
 "Falta # elite":"Осталось элиты: #",
 "Faltam {0} elites":"Осталось элиты: {0}",
-"Descida aberta {0}":"Спуск открыт {0}",
 "Covil":"Логово",
 "Posto do Carvalho":"Дубовая застава",
 "Humanoides":"Гуманоиды",
@@ -3446,7 +3445,6 @@
 "Falta # inimigo":"Остался # враг",
 "Faltam {0} inimigos":"Осталось врагов: {0}",
 "Liberte o {0}":"Освободите: {0}",
-"Passagem aberta {0}":"Проход открыт {0}",
 "Concluída":"Выполнено",
 "Entregar":"Сдать",
 "Em andamento":"В процессе",
@@ -3871,5 +3869,7 @@
 "Poça de veneno":"Лужа яда",
 "Chão em chamas":"Горящая земля",
 "−{0} de vida por segundo":"−{0} здоровья в секунду",
-"Toda cura vale {0}%":"Всё лечение действует на {0}%"
+"Toda cura vale {0}%":"Всё лечение действует на {0}%",
+"Descida aberta →":"Спуск открыт →",
+"Passagem aberta →":"Проход открыт →"
 }

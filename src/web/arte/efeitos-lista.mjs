@@ -190,8 +190,9 @@ export const LISTA={
  'selo-gold':{fx:'arcane/rune-circle',cores:'holy',r:4,junto:true},
  chegada:{fx:'spawn/respawn-beam',cores:'holy',r:3},
  nivel:{fx:'ui/level-up',o:{text:'NOVO NIVEL!'},r:3},
- 'pocao-vida':{fx:'holy/heal',cores:'leaf',r:3},
- 'pocao-mana':{fx:'holy/heal',cores:'ice',r:3},
+ // Poção: só os sinais de + subindo, sem luz por cima do herói (pedido do dono, 25/12/2026).
+ 'pocao-vida':{fx:'rupterya/mais',r:2},
+ 'pocao-mana':{fx:'rupterya/mais',o:{palette:['#0a1a34','#1c5fae','#59b8ff','#d6f1ff']},r:2},
  'raro-3':{fx:'pickups/loot-beam',cores:'arcane',r:4},'raro-4':{fx:'pickups/loot-beam',cores:'gold',r:4},'raro-5':{fx:'pickups/loot-beam',cores:'blood',r:4},
  brilho:{fx:'pickups/collect-burst',cores:'gold',ate:1,r:3},'brilho-arcano':{fx:'pickups/collect-burst',cores:'arcane',ate:1,r:3},
  fogueira:{fx:'fire/campfire',r:3}

@@ -21,9 +21,9 @@
  "faixas": ["Acampamento", "Mata das Cachoeiras", "Cemitério de Ossos", "Boca da Caldeira"],
  "chegada": [
   [3, 3],
-  [60, 16],
+  [3, 16],
   [3, 29],
-  [60, 42]
+  [3, 42]
  ],
  "bichos": {
   "d_raptor": {"vida": 0.8, "dano": 0.95},
@@ -40,36 +40,36 @@
    "nome": "Bando de raptores",
    "andar": 1,
    "bichos": [
-    [25, "d_raptor", 45, 16],
-    [26, "d_raptor", 40, 18],
-    [27, "d_raptor", 43, 14],
-    [28, "d_raptor", 37, 16],
-    [29, "d_raptor", 34, 18],
-    [30, "d_raptor", 47, 18],
-    [31, "d_raptor", 41, 15],
-    [32, "d_raptor", 36, 14],
-    [33, "d_raptor", 32, 16],
-    [34, "d_raptor", 39, 17],
-    [35, "d_raptor", 46, 15],
-    [36, "d_raptor", 34, 15]
+    [25, "d_raptor", 18, 16],
+    [26, "d_raptor", 23, 18],
+    [27, "d_raptor", 20, 14],
+    [28, "d_raptor", 26, 16],
+    [29, "d_raptor", 29, 18],
+    [30, "d_raptor", 16, 18],
+    [31, "d_raptor", 22, 15],
+    [32, "d_raptor", 27, 14],
+    [33, "d_raptor", 31, 16],
+    [34, "d_raptor", 24, 17],
+    [35, "d_raptor", 17, 15],
+    [36, "d_raptor", 29, 15]
    ]
   },
   {
    "nome": "Cuspidores da mata",
    "andar": 1,
    "bichos": [
-    [37, "d_dilo", 22, 16],
-    [38, "d_raptor", 17, 18],
-    [39, "d_raptor", 19, 14],
-    [40, "d_dilo", 13, 16],
-    [41, "d_raptor", 25, 18],
-    [42, "d_raptor", 10, 15],
-    [43, "d_dilo", 15, 17],
-    [44, "d_raptor", 21, 18],
-    [45, "d_raptor", 12, 18],
-    [46, "d_dilo", 8, 16],
-    [47, "d_raptor", 24, 14],
-    [48, "d_dilo", 18, 16]
+    [37, "d_dilo", 41, 16],
+    [38, "d_raptor", 46, 18],
+    [39, "d_raptor", 44, 14],
+    [40, "d_dilo", 50, 16],
+    [41, "d_raptor", 38, 18],
+    [42, "d_raptor", 53, 15],
+    [43, "d_dilo", 48, 17],
+    [44, "d_raptor", 42, 18],
+    [45, "d_raptor", 51, 18],
+    [46, "d_dilo", 55, 16],
+    [47, "d_raptor", 39, 14],
+    [48, "d_dilo", 45, 16]
    ]
   },
   {
@@ -112,20 +112,20 @@
    "nome": "Guarda da caldeira",
    "andar": 3,
    "bichos": [
-    [76, "d_raptor", 43, 42],
-    [77, "d_trik", 37, 44],
-    [78, "d_dilo", 40, 40],
-    [79, "d_raptor", 34, 42],
-    [80, "d_trik", 46, 44],
-    [81, "d_dilo", 31, 40],
-    [82, "d_raptor", 28, 42],
-    [83, "d_dilo", 36, 41],
-    [84, "d_trik", 25, 44],
-    [85, "d_raptor", 48, 41],
-    [86, "d_dilo", 22, 42],
-    [87, "d_raptor", 33, 44]
+    [76, "d_raptor", 20, 42],
+    [77, "d_trik", 26, 44],
+    [78, "d_dilo", 23, 40],
+    [79, "d_raptor", 29, 42],
+    [80, "d_trik", 17, 44],
+    [81, "d_dilo", 32, 40],
+    [82, "d_raptor", 35, 42],
+    [83, "d_dilo", 27, 41],
+    [84, "d_trik", 38, 44],
+    [85, "d_raptor", 15, 41],
+    [86, "d_dilo", 41, 42],
+    [87, "d_raptor", 30, 44]
    ]
   }
  ],
- "chefe": [75, "d_rex", 27, 42]
+ "chefe": [75, "d_rex", 36, 42]
 }
