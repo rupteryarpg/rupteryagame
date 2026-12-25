@@ -30,3 +30,5 @@ total {0}
 Zoom {0}%
 #×
 PUT
+Juan e Guthierre Oliviera Martins Valpasso
+rupteryaproject@gmail.com

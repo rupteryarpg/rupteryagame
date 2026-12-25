@@ -4,7 +4,7 @@
   const root=el('rp-cover'),scroller=root.querySelector('.gate-scroll')
   const dialog=el('gate-access'),form=el('rp-login'),submit=el('gate-submit'),email=el('rp-email')
   const pwd=el('rp-pass'),repeat=el('gate-confirm'),switcher=el('rp-register'),eye=el('gate-eye')
-  const forgot=el('gate-forgot'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const forgot=el('gate-forgot'),aviso=el('gate-aviso'),reduced=matchMedia('(prefers-reduced-motion: reduce)')
   // Volta de um link do e-mail: `type=recovery` traz a chave que troca a senha, `signup` é o cadastro confirmado e `error` é link vencido.
   // A chave sai do endereço na hora: não fica no histórico nem em print da tela.
   const volta=new URLSearchParams(location.hash.slice(1)),chaveSenha=volta.get('type')==='recovery'&&volta.get('access_token')||''
@@ -150,6 +150,7 @@
     window.rpShowCharacters()
   }
   function dismiss(){
+    if(aviso.open)aviso.close()
     if(dialog.open)dialog.close()
     form.reset();root.hidden=true;clearInterval(frame)
     document.body.removeAttribute('data-cover')
@@ -186,6 +187,10 @@
   eye.onclick=()=>setVisible(pwd.type==='password')
   switcher.onclick=()=>{mode(!register&&!passo);(email.value?pwd:email).focus()}
   forgot.onclick=()=>{mode(false,'pedir');email.focus()}
+  // O aviso abre por cima do login e não apaga o que já foi digitado. O endereço com #privacidade abre direto nele.
+  const abreAviso=()=>{if(!aviso.open){aviso.showModal();aviso.scrollTop=0}}
+  el('gate-privacy').onclick=abreAviso
+  el('gate-aviso-fecha').onclick=()=>aviso.close()
   window.addEventListener('hashchange',()=>{if(location.hash==='#login'&&!root.hidden&&!dialog.open)enter()})
   const nav=[...root.querySelectorAll('nav a')]
   nav[0].classList.add('current')
@@ -227,6 +232,7 @@
   else if(volta.has('error'))screenMessage('Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.')
   else if(volta.get('type')==='signup')screenMessage('E-mail confirmado. Faça login.',true)
   if(matchMedia('(pointer:fine)').matches)(chaveSenha?pwd:email).focus({preventScroll:true})
+  if(location.hash==='#privacidade')abreAviso()
   update()
   window.RPWelcome={home,dismiss,async ready(){
     booted=true;checking=true;update()
@@ -235,7 +241,7 @@
     try{
       const logged=await window.RPWorld.initial()
       account=!!logged
-      if(account&&dialog.open)openRoster()
+      if(account&&dialog.open){if(aviso.open)aviso.onclose=()=>{aviso.onclose=null;openRoster()};else openRoster()}
     }catch(error){enter(error.message)}finally{checking=false;update()}
   }}
 })()
