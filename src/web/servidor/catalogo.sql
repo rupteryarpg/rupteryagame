@@ -18,17 +18,20 @@ aljava-do-sol-nascente|offhand|31|3|-1|k|3||1500||||||{"atk":6,"crit":4,"cura":1
 amuleto-do-ossario|neck|42|40||k|4||2430|||w_rider|0.15||{"atk":9,"resist":{"dark":11,"holy":-6,"nature":6},"crit":3,"mp":67,"afixos":1,"hp":110,"sangra":7}
 anel-da-bigorna|ring|38|50||k|4||2210||||||{"atk":9,"resist":{"fire":8,"ice":-4,"magic":5},"mp":59,"hp":88,"afixos":1,"fisico":3}
 anel-da-cripta|ring|46|50||k|4||3570||||||{"atk":13,"crit":6,"fisico":9,"roubo":2,"afixos":1}
+anel-da-estrela-de-asterio|ring|30|20||k|3||0|150||quest|||{"mp":40,"crit":6,"resist":{"magic":4},"roubo":1,"afixos":1,"fisico":3,"magico":3}
 anel-da-fagulha|ring|15|20||k|1|c|192||||||{"atk":3,"resist":{"fire":4,"ice":-2},"fisico":3,"afixos":1}
 anel-da-fornalha|ring|40|33||k|4||2280|||w_dragon|0.06||{"atk":8,"resist":{"fire":10,"ice":-5,"magic":6},"roubo":2,"hp":94,"afixos":1,"fisico":3,"habilidade":8}
 anel-de-inverno|ring|31|35||k|3||1224||||||{"mp":85,"resist":{"ice":8,"fire":-4},"crit":2,"roubo":1,"afixos":1,"fisico":3,"magico":3}
 anel-de-morvane||1|20||k|3||1200||||||
 anel-do-meio-dia|ring|31|50||k|3||1280||||||{"atk":6,"resist":{"dark":6,"holy":-3,"ice":5},"fisico":7,"roubo":1,"afixos":1}
 anel-do-oni|ring|42|50||k|4||2800||||||{"atk":11,"crit":5,"hp":100,"mp":67,"afixos":1,"fisico":3}
+anel-dos-chifres-de-asterio|ring|30|20||k|3||0|150||quest|||{"atk":6,"hp":100,"mp":41,"roubo":1,"afixos":1,"fisico":3,"magico":3}
 antidoto-verde||1|20||kc|0|c|16||||||
 apprentice_staff|weapon|1|6|||0||0|8|||||{"atk":5,"kind":"magic"}
 arco-da-cripta|offhand|46|29|1|k|4||3640|||w_rider|0.06||{"def":27,"mdef":9,"resist":{"poison":13,"magic":-7,"ice":6},"cura":29,"crit":3,"afixos":1,"sangra":7}
 arco-das-neves|weapon|49|3|2|k|5||6060|||w_gryphon|0.001||{"atk":70,"bonus":{"ice":42},"kind":"pierce","roubo":2,"crit":3,"haste":4,"afixos":1,"esquiva":7}
 arco-de-teixo|weapon|1|3|2|k|0|c|20||||||{"atk":10,"kind":"pierce"}
+arco-do-rei-gosma|weapon|10|3|2|k|2||0|50||quest|||{"atk":21,"bonus":{"poison":10},"kind":"pierce","haste":2,"afixos":1}
 arma-acolito-das-cinzas|weapon|53|48|1|k|3||5200||||||{"atk":57,"bonus":{"fire":42},"kind":"magic","crit":4,"haste":4,"afixos":1}
 arma-adepto-de-arka|weapon|53|47|1|k|3||5200||||||{"atk":57,"bonus":{"dark":24},"kind":"magic","crit":4,"haste":4,"afixos":1,"magico":6}
 arma-anjo-hazael|weapon|75|44|1|k|5||16000||||||{"atk":88,"bonus":{"holy":37},"kind":"holy","crit":8,"roubo":3,"haste":5,"afixos":1,"magico":8}
@@ -68,6 +71,7 @@ bastao-de-azgarath|weapon|38|43|2|k|4||3550||||||{"atk":52,"bonus":{"fire":18},"
 bastao-de-bambu|weapon|15|43|2|k|1|c|320||||||{"atk":17,"bonus":{"nature":7},"kind":"blunt","haste":2,"afixos":1}
 bastao-de-freixo|weapon|1|43|2|k|0|c|20||||||{"atk":9,"kind":"blunt"}
 bastao-de-kharveth|weapon|29|43|2|k|3||1840||||||{"atk":38,"kind":"blunt","haste":2,"fisico":4,"bonus":{"holy":8},"afixos":1}
+bastao-do-rei-gosma|weapon|10|55|2|k|2||0|50||quest|||{"atk":21,"bonus":{"poison":7},"kind":"blunt","crit":1,"fisico":3,"afixos":1}
 bastiao-glacial|offhand|35|26|1|k|3||1952||||||{"def":19,"mdef":6,"resist":{"ice":10,"fire":-5},"cura":20,"hp":76,"crit":2,"afixos":1}
 besta-da-muralha|weapon|29|15|2|k|3||1840||||||{"atk":50,"kind":"pierce","bonus":{"fire":8},"roubo":1,"crit":2,"afixos":1}
 bico-de-jade|weapon|15|14|2|k|1|c|320||||||{"atk":16,"bonus":{"nature":7},"kind":"pierce","fisico":3,"afixos":1}
@@ -80,12 +84,17 @@ botas-arquimago-de-arka|boots|75|47||k|5||7200||||||{"def":15,"mdef":28,"resist"
 botas-campeao-de-eldravya|boots|75|45||k|5||7200||||||{"def":28,"mdef":12,"resist":{"fire":7,"dark":5,"nature":9},"capacity":3,"hp":361,"move":4,"afixos":1}
 botas-crepusculo-de-sylvaren|boots|75|3||k|5||7200||||||{"def":21,"mdef":17,"resist":{"fire":7,"dark":5,"magic":9},"capacity":3,"hp":361,"move":4,"afixos":1}
 botas-da-caldeira|boots|38|37||k|4||2130||||||{"def":12,"mdef":5,"resist":{"fire":5,"ice":-3,"magic":5},"hp":151,"move":3,"afixos":1}
+botas-da-cidade-de-pedra|boots|20|6||k|2||0|100||quest|||{"def":2,"mdef":5,"hp":62,"resist":{"ice":3},"afixos":1}
 botas-da-geada|boots|35|36||k|3||1464||||||{"def":10,"mdef":5,"resist":{"ice":5,"fire":-3,"dark":5},"hp":130,"move":3,"afixos":1}
+botas-da-guarda-do-grifo|boots|50|50||k|3||0|250||quest|||{"def":14,"mdef":6,"resist":{"dark":5,"poison":7},"hp":218,"move":3,"afixos":1}
 botas-da-lua-velada|boots|49|20||k|5||3636||||||{"def":9,"mdef":16,"resist":{"poison":5,"magic":-3,"fire":7},"hp":214,"move":3,"afixos":1}
+botas-da-pena-do-grifo|boots|50|6||k|3||0|250||quest|||{"def":6,"mdef":14,"resist":{"dark":5,"poison":7},"hp":218,"move":3,"afixos":1}
 botas-das-mares|boots|22|35||k|2||468||||||{"def":3,"mdef":6,"resist":{"magic":5,"poison":-3,"nature":4},"hp":23,"move":2,"afixos":1}
 botas-de-trilha|boots|1|20||k|0|c|12||||||{"def":2,"mdef":1,"hp":1}
 botas-discipulo-de-ryukuzan|boots|53|43||k|3||2340||||||{"def":13,"mdef":11,"resist":{"poison":7,"nature":7},"capacity":1,"hp":235,"move":3,"afixos":1}
 botas-do-bosque|boots|10|34||k|1|c|132||||||{"def":3,"mdef":2,"resist":{"poison":5,"magic":-3,"fire":3},"hp":9,"afixos":1}
+botas-do-leviata-palido|boots|40|50||k|3||0|200||quest|||{"def":11,"mdef":5,"resist":{"poison":5,"fire":6},"hp":162,"move":3,"afixos":1}
+botas-do-mar-sem-fundo|boots|40|6||k|3||0|200||quest|||{"def":5,"mdef":11,"resist":{"poison":5,"dark":6},"hp":162,"move":3,"afixos":1}
 botas-do-oni|boots|42|38||k|4||2430||||||{"def":13,"mdef":6,"resist":{"dark":5,"holy":-3,"magic":6},"hp":172,"move":3,"afixos":1}
 botas-do-vigia|boots|1|20||k|0|c|12||||||{"def":2,"mdef":1,"hp":1}
 botas-dragao-de-ryukuzan|boots|75|43||k|5||7200||||||{"def":21,"mdef":17,"resist":{"fire":7,"dark":5,"magic":9},"capacity":3,"hp":361,"move":4,"afixos":1}
@@ -110,14 +119,20 @@ brinco-de-sangue|ear|38|20||k|4||2130|||w_demon|0.15||{"crit":4,"elite":9}
 bronze_charm|extra|1||||0||0|8|||||{"mdef":4,"mp":8}
 broquel-de-carvalho|offhand|1|20|1|k|0|c|16||||||{"def":4,"mdef":1}
 broquel-do-juramento|offhand|31|33|1|k|3||1500||||||{"def":15,"mdef":7,"hp":64,"resist":{"fire":5},"cura":17,"afixos":1}
+cajado-do-rei-gosma|weapon|10|54|1|k|2||0|50||quest|||{"atk":14,"bonus":{"poison":8},"kind":"magic","haste":2,"afixos":1,"magico":3}
 cajado-dos-peregrinos|weapon|24|43|2|k|2||930||||||{"atk":27,"bonus":{"holy":16},"kind":"blunt","roubo":1,"afixos":1}
+calcas-da-cidade-de-pedra|legs|20|6||k|2||0|100||quest|||{"def":4,"mdef":9,"hp":42,"resist":{"ice":3},"move":2,"afixos":1}
 calcas-da-lua-velada|legs|49|20||k|5||3636||||||{"def":15,"mdef":29,"resist":{"poison":8,"magic":-4,"fire":7},"hp":254,"move":3,"afixos":1}
+calcas-da-pena-do-grifo|legs|50|6||k|3||0|250||quest|||{"def":10,"mdef":23,"resist":{"dark":8,"fire":7},"hp":259,"move":3,"afixos":1}
 calcas-das-mares|legs|22|35||k|2||468||||||{"def":5,"mdef":10,"resist":{"magic":8,"poison":-4,"ice":4},"hp":67,"afixos":1}
 calcas-de-viagem|legs|1|20||k|0|c|12||||||{"def":3,"mdef":2,"hp":1}
 calcas-do-bosque|legs|10|34||k|1|c|132||||||{"def":6,"mdef":3,"resist":{"poison":8,"magic":-4},"hp":29,"afixos":1}
+calcas-do-mar-sem-fundo|legs|40|6||k|3||0|200||quest|||{"def":8,"mdef":18,"resist":{"poison":8,"dark":6},"hp":192,"move":3,"afixos":1}
 capuz-carmesim|helmet|15|31||k|1|c|192||||||{"def":3,"mdef":5,"hp":17,"mp":15,"afixos":1}
+capuz-da-cidade-de-pedra|helmet|20|6||k|2||0|100||quest|||{"def":3,"mdef":6,"hp":38,"crit":1,"resist":{"magic":3},"afixos":1}
 capuz-da-lua-velada|helmet|49|20||k|5||3636||||||{"def":10,"mdef":19,"resist":{"poison":6,"magic":-3,"fire":7},"hp":234,"mp":83,"crit":3,"afixos":1}
 capuz-do-bosque|helmet|10|34||k|1|c|132||||||{"def":4,"mdef":2,"resist":{"poison":6,"magic":-3},"hp":27,"afixos":1}
+capuz-do-mar-sem-fundo|helmet|40|6||k|3||0|200||quest|||{"def":5,"mdef":13,"resist":{"poison":6},"hp":177,"mp":63,"crit":2,"afixos":1}
 carvao||1|20||k|0||4||||||
 cauda-de-raposa||1|20||k|0||16||||||
 ceifa-das-almas|weapon|49|18|2|k|5||6060|||w_rider|0.001||{"atk":70,"bonus":{"dark":42},"kind":"slash","haste":4,"crit":3,"afixos":1,"magico":6,"sangra":9}
@@ -125,6 +140,7 @@ cetro-da-nevasca|weapon|33|6|2|k|3||2240||||||{"atk":41,"bonus":{"ice":16},"kind
 cetro-das-mares|weapon|24|44|1|k|2||930||||||{"atk":20,"bonus":{"ice":14},"kind":"holy","afixos":1,"magico":4}
 cetro-das-novicas|weapon|1|44|1|k|0|c|20||||||{"atk":5,"bonus":{"holy":3},"kind":"holy"}
 cetro-de-hera|weapon|15|44|1|k|1|c|320||||||{"atk":12,"bonus":{"nature":6},"kind":"holy","crit":1,"afixos":1}
+chapeu-da-pena-do-grifo|helmet|50|6||k|3||0|250||quest|||{"def":7,"mdef":16,"resist":{"dark":6,"magic":7},"hp":238,"crit":3,"afixos":1}
 chapeu-das-mares|helmet|22|35||k|2||468||||||{"def":4,"mdef":7,"resist":{"magic":6,"poison":-3,"holy":4},"hp":28,"crit":1,"afixos":1}
 chapeu-do-batedor|helmet|1|20||k|0|c|12||||||{"def":1,"mdef":2,"hp":1}
 chifre-curvo||1|20||k|0||24||||||
@@ -136,6 +152,7 @@ cinto-de-caca|waist|1|20||k|0|c|12||||||{"hp":8}
 cinto-do-estuario|waist|22|20||k|2||468||||||{"mdef":6,"resist":{"magic":5,"poison":-3}}
 cloth_pack|bag|1||||0||0|8|||||{"capacity":4}
 codice-de-morvane|offhand|44|6|-1|k|4||4600||||||{"atk":8,"elements":{"dark":12},"resist":{"holy":-10,"dark":6},"hp":106,"cura":28,"afixos":1}
+colar-do-fio-do-labirinto|neck|30|20||k|3||0|150||quest|||{"hp":190,"cura":12,"crit":2,"resist":{"fire":4},"afixos":1}
 colete-de-peles|chest|1|20||k|0|c|12||||||{"def":4,"mdef":2,"hp":2}
 colete-do-bosque|chest|10|34||k|1|c|132||||||{"def":7,"mdef":3,"resist":{"poison":10,"magic":-5},"hp":32,"afixos":1}
 contas-da-aurora|offhand|31|43|-1|k|3||1500||||||{"hp":109,"crit":4,"resist":{"magic":5},"afixos":1}
@@ -216,8 +233,11 @@ elmo-crepusculo-de-sylvaren|helmet|75|3||k|5||8000||||||{"def":24,"mdef":19,"res
 elmo-da-caldeira|helmet|38|37||k|4||2130||||||{"def":14,"mdef":6,"resist":{"fire":6,"ice":-3},"hp":165,"mp":59,"crit":2,"afixos":1}
 elmo-da-garca|helmet|29|23||k|3||1104||||||{"def":10,"mdef":4,"hp":108,"resist":{"holy":4},"mp":39,"afixos":1}
 elmo-da-geada|helmet|35|36||k|3||1464||||||{"def":12,"mdef":5,"resist":{"ice":6,"fire":-3},"hp":142,"crit":2,"mp":51,"afixos":1}
+elmo-da-guarda-do-grifo|helmet|50|50||k|3||0|250||quest|||{"def":16,"mdef":7,"resist":{"dark":6},"hp":238,"mp":85,"crit":3,"afixos":1}
 elmo-discipulo-de-ryukuzan|helmet|53|43||k|3||2600||||||{"def":15,"mdef":13,"resist":{"poison":8},"hp":279,"mp":91,"crit":3,"afixos":1}
+elmo-do-colosso-partido|helmet|20|50||k|2||0|100||quest|||{"def":6,"mdef":3,"hp":72,"crit":1,"afixos":1}
 elmo-do-juramento|helmet|29|23||k|3||1104||||||{"def":10,"mdef":4,"resist":{"dark":6,"holy":-3,"nature":4},"hp":50,"crit":2,"mp":39,"afixos":1}
+elmo-do-leviata-palido|helmet|40|50||k|3||0|200||quest|||{"def":13,"mdef":5,"resist":{"poison":6,"holy":6},"hp":177,"crit":2,"afixos":1}
 elmo-do-vigia|helmet|1|20||k|0|c|12||||||{"def":2,"mdef":1,"hp":1}
 elmo-dragao-de-ryukuzan|helmet|75|43||k|5||8000||||||{"def":24,"mdef":19,"resist":{"fire":8,"dark":6,"magic":9},"hp":429,"mp":139,"crit":5,"afixos":1}
 elmo-forja-viva-de-thrundar|helmet|75|49||k|5||8000||||||{"def":32,"mdef":14,"resist":{"fire":8,"dark":6,"holy":9},"hp":429,"mp":139,"crit":5,"afixos":1}
@@ -260,6 +280,7 @@ folha-de-urtiga|offhand|10|22|1|k|1|c|176||||||{"def":6,"mdef":2,"hp":16,"afixos
 garca-do-estuario|offhand|22|23|1|k|2||624||||||{"def":10,"mdef":3,"crit":1,"resist":{"magic":4},"afixos":1}
 garras-de-latao|hands|22|33||k|2||468||||||{"def":6,"mdef":3,"haste":2,"resist":{"magic":4},"afixos":1}
 gemeas-de-cinza|weapon|29|11|2|k|3||1840||||||{"atk":36,"bonus":{"fire":14},"kind":"blunt","crit":2,"roubo":1,"fisico":4,"afixos":1}
+gemeo-do-rei-gosma|weapon|10|49|2|k|2||0|50||quest|||{"atk":27,"bonus":{"poison":8},"kind":"slash","fisico":3,"roubo":1,"afixos":1}
 gorjal-da-caldeira|neck|38|21||k|4||2210||||||{"def":14,"resist":{"fire":10,"ice":-5,"holy":5},"crit":2,"cura":23,"afixos":1,"hp":110}
 gorjal-da-cripta|neck|46|21||k|4||3570||||||{"def":20,"mdef":8,"resist":{"poison":13,"magic":-7},"mp":75,"hp":222,"crit":3,"afixos":1}
 gorjal-do-juramento|neck|31|21||k|3||1280||||||{"def":10,"resist":{"dark":8,"holy":-4},"crit":2,"hp":124,"mp":43,"afixos":1}
@@ -268,7 +289,10 @@ gosma-de-ossyr||1|20||k|0||24||||||
 gota-de-jade|neck|35|39||k|3||1464||||||{"hp":178,"resist":{"poison":10,"magic":-5,"ice":5},"crit":2,"afixos":1}
 grevas-da-caldeira|legs|38|37||k|4||2130||||||{"def":20,"mdef":9,"resist":{"fire":8,"ice":-4,"poison":5},"hp":179,"move":3,"afixos":1}
 grevas-da-geada|legs|35|36||k|3||1464||||||{"def":18,"mdef":8,"resist":{"ice":8,"fire":-4,"poison":5},"hp":154,"move":3,"afixos":1}
+grevas-da-guarda-do-grifo|legs|50|50||k|3||0|250||quest|||{"def":23,"mdef":10,"resist":{"dark":8,"magic":7},"hp":259,"move":3,"afixos":1}
+grevas-do-colosso-partido|legs|20|50||k|2||0|100||quest|||{"def":9,"mdef":4,"hp":48,"resist":{"ice":3},"move":2,"afixos":1}
 grevas-do-juramento|legs|29|23||k|3||1104||||||{"def":14,"mdef":6,"resist":{"dark":8,"holy":-4,"fire":4},"hp":117,"move":2,"afixos":1}
+grevas-do-leviata-palido|legs|40|50||k|3||0|200||quest|||{"def":18,"mdef":8,"resist":{"poison":8,"magic":6},"hp":192,"move":3,"afixos":1}
 grevas-do-vigia|legs|1|20||k|0|c|12||||||{"def":3,"mdef":2,"hp":1}
 grevas-rubras|legs|26|28||k|2||648|||w_minotaur|0.06||{"def":12,"mdef":5,"hp":46,"move":2,"resist":{"holy":4},"afixos":1,"critdano":8}
 grimorio-de-elarion|offhand|5|6|-1|k|0|c|90||||||{"mp":20}
@@ -324,6 +348,7 @@ joia-veneno-3||1|20||k|3||0|1500|||||
 joia-veneno-4||1|20||k|4||0|6000|||||
 kabuto-do-oni|helmet|42|38||k|4||2430||||||{"def":15,"mdef":7,"resist":{"dark":6,"holy":-3},"hp":188,"mp":67,"crit":3,"afixos":1}
 lagrima-astral|neck|49|19||k|5||3636||||||{"mp":158,"resist":{"magic":14,"poison":-7,"ice":7},"cura":32,"crit":3,"afixos":1,"habilidade":10}
+lamina-do-rei-gosma|weapon|10|7|1|k|2||0|50||quest|||{"atk":20,"bonus":{"poison":9},"kind":"slash","fisico":3,"afixos":1}
 lanca-do-vale|weapon|1|16|1|k|0|c|20||||||{"atk":8,"kind":"pierce"}
 lasca-de-gargula||1|20||k|0||180||||||
 lasca-de-golem||1|20||k|0||120||||||
@@ -335,17 +360,28 @@ lua-de-kuro|weapon|49|5|2|k|5||6060|||w_demon|0.001||{"atk":70,"bonus":{"dark":4
 lua-do-eclipse|offhand|49|20|1|k|5||4848||||||{"def":29,"mdef":16,"resist":{"dark":14,"holy":-7,"magic":7},"cura":32,"hp":124,"crit":3,"afixos":1}
 lumenar|weapon|49|44|1|k|5||6060||||||{"atk":52,"bonus":{"holy":38},"kind":"holy","roubo":2,"crit":3,"haste":4,"afixos":1}
 luva-de-couro|hands|1|20||k|0|c|12||||||{"def":2,"mdef":1}
+luvas-da-cidade-de-pedra|hands|20|6||k|2||0|100||quest|||{"def":2,"mdef":5,"hp":44,"haste":2,"afixos":1}
 luvas-da-geada|hands|35|36||k|3||1464||||||{"def":10,"mdef":5,"resist":{"ice":5,"fire":-3},"crit":2,"hp":76,"haste":3,"afixos":1}
 luvas-da-lua-velada|hands|49|20||k|5||3636||||||{"def":8,"mdef":16,"resist":{"poison":5,"magic":-3,"nature":7},"crit":3,"haste":4,"hp":124,"afixos":1}
+luvas-da-pena-do-grifo|hands|50|6||k|3||0|250||quest|||{"def":6,"mdef":13,"resist":{"dark":5,"poison":7},"crit":3,"haste":4,"afixos":1}
 luvas-das-mares|hands|22|35||k|2||468||||||{"def":3,"mdef":6,"resist":{"magic":5,"poison":-3},"hp":34,"crit":1,"afixos":1}
 luvas-do-bosque|hands|10|34||k|1|c|132||||||{"def":3,"mdef":2,"resist":{"poison":5,"magic":-3},"hp":16,"afixos":1}
+luvas-do-leviata-palido|hands|40|50||k|3||0|200||quest|||{"def":10,"mdef":5,"resist":{"poison":5,"nature":6},"crit":2,"hp":94,"afixos":1}
+luvas-do-mar-sem-fundo|hands|40|6||k|3||0|200||quest|||{"def":5,"mdef":10,"resist":{"poison":5,"magic":6},"haste":3,"crit":2,"afixos":1}
 luvas-do-oni|hands|42|38||k|4||2430||||||{"def":13,"mdef":6,"resist":{"dark":5,"holy":-3},"hp":100,"haste":3,"crit":3,"afixos":1}
 maca-da-aurora|weapon|22|12|1|k|2||780||||||{"atk":18,"bonus":{"holy":8},"kind":"blunt","haste":2,"roubo":1,"afixos":1}
+maca-do-rei-gosma|weapon|10|44|1|k|2||0|50||quest|||{"atk":14,"bonus":{"poison":8},"kind":"holy","haste":2,"afixos":1,"magico":3}
 machado-de-freixo|weapon|1|11|1|k|0|c|20||||||{"atk":8,"kind":"blunt"}
+machado-do-rei-gosma|weapon|10|53|1|k|2||0|50||quest|||{"atk":20,"bonus":{"poison":9},"kind":"slash","fisico":3,"afixos":1}
 manoplas-da-caldeira|hands|38|37||k|4||2130||||||{"def":11,"mdef":5,"resist":{"fire":5,"ice":-3,"poison":5},"hp":88,"haste":3,"afixos":1}
+manoplas-da-guarda-do-grifo|hands|50|50||k|3||0|250||quest|||{"def":13,"mdef":6,"resist":{"dark":5,"holy":7},"crit":3,"hp":126,"afixos":1}
+manoplas-do-colosso-partido|hands|20|50||k|2||0|100||quest|||{"def":5,"mdef":2,"hp":22,"resist":{"fire":3},"haste":2,"afixos":1}
 manoplas-do-juramento|hands|29|23||k|3||1104||||||{"def":8,"mdef":4,"resist":{"dark":5,"holy":-3},"haste":2,"hp":58,"crit":2,"afixos":1}
 manoplas-do-vigia|hands|1|20||k|0|c|12||||||{"def":2,"mdef":1}
+manto-da-cidade-de-pedra|chest|20|6||k|2||0|100||quest|||{"def":5,"mdef":12,"hp":76,"resist":{"dark":3},"afixos":1}
 manto-da-lua-velada|chest|49|20||k|5||3636||||||{"def":19,"mdef":37,"resist":{"poison":10,"magic":-5,"ice":7},"hp":284,"mp":83,"afixos":1}
+manto-da-pena-do-grifo|chest|50|6||k|3||0|250||quest|||{"def":13,"mdef":30,"resist":{"dark":10,"fire":7},"hp":289,"mp":85,"afixos":1}
+manto-do-mar-sem-fundo|chest|40|6||k|3||0|200||quest|||{"def":11,"mdef":24,"resist":{"poison":10,"dark":6},"hp":214,"mp":63,"afixos":1}
 martelo-do-ocaso|weapon|49|13|2|k|5||6060|||w_minotaur|0.001||{"atk":70,"bonus":{"fire":42},"kind":"blunt","crit":3,"haste":4,"fisico":6,"afixos":1,"critdano":22}
 mascara-do-oni||1|20||k|4||0||||||
 medalha-do-sol|neck|29|23||k|3||1104||||||{"def":9,"resist":{"dark":8,"holy":-4,"poison":4},"cura":16,"crit":2,"afixos":1,"hp":60}
@@ -399,7 +435,10 @@ peito-senhor-das-cinzas|chest|75|48||k|5||12800||||||{"def":32,"mdef":63,"resist
 peito-sentinela-de-eldravya|chest|53|45||k|3||4160||||||{"def":40,"mdef":18,"resist":{"poison":13,"fire":7},"capacity":2,"hp":378,"mp":91,"afixos":1}
 peito-trovao-de-skaldheim|chest|75|46||k|5||12800||||||{"def":61,"mdef":27,"resist":{"fire":13,"dark":10,"poison":9},"capacity":6,"hp":582,"mp":139,"afixos":1}
 peitoral-da-geada|chest|35|36||k|3||1464||||||{"def":22,"mdef":10,"resist":{"ice":10,"fire":-5,"magic":5},"hp":172,"mp":51,"afixos":1}
+peitoral-da-guarda-do-grifo|chest|50|50||k|3||0|250||quest|||{"def":30,"mdef":13,"resist":{"dark":10,"ice":7},"hp":289,"mp":85,"afixos":1}
 peitoral-de-jade|chest|38|32||k|4||2130||||||{"def":26,"mdef":11,"hp":200,"resist":{"fire":5},"mp":59,"afixos":1}
+peitoral-do-colosso-partido|chest|20|50||k|2||0|100||quest|||{"def":12,"mdef":5,"hp":82,"mp":19,"afixos":1}
+peitoral-do-leviata-palido|chest|40|50||k|3||0|200||quest|||{"def":24,"mdef":11,"resist":{"poison":10,"ice":6},"hp":214,"mp":63,"afixos":1}
 pele-de-cervo||1|20||k|0||12||||||
 pena-branca||1|20||k|0||2||||||
 pena-de-harpia||1|20||k|0||30||||||
@@ -429,6 +468,7 @@ pernas-senhor-das-cinzas|legs|75|48||k|5||10400||||||{"def":25,"mdef":49,"resist
 pernas-sentinela-de-eldravya|legs|53|45||k|3||3380||||||{"def":31,"mdef":14,"resist":{"poison":10,"fire":7},"hp":279,"move":3,"afixos":1}
 pernas-trovao-de-skaldheim|legs|75|46||k|5||10400||||||{"def":48,"mdef":21,"resist":{"fire":10,"dark":8,"holy":9},"hp":429,"move":4,"afixos":1}
 perola-da-enseada||1|20||k|1||170||||||
+pet-camaleao||10|20||k|0||0||||||
 pet-carneiro||20|20||k|2||0|4000|||||
 pet-cerbero||20|20||k|3||0|12000|||||
 pet-cervo||20|20||k|2||0|4000|||||
@@ -443,7 +483,9 @@ pet-grifo||20|20||k|3||0|12000|||||
 pet-jabuti||20|20||k|1||0|1000|||||
 pet-javali||20|20||k|1||0|1000|||||
 pet-leao||20|20||k|3||0|12000|||||
+pet-lebre||10|20||k|0||0||||||
 pet-lobo||20|20||k|1||0|1000|||||
+pet-mariposa||10|20||k|0||0||||||
 pet-morcego||20|20||k|0||0|300|||||
 pet-olho||20|20||k|2||0|4000|||||
 pet-pegaso||20|20||k|3||0|12000|||||
@@ -451,6 +493,7 @@ pet-quimera||20|20||k|4||0|40000|||||
 pet-raposa||20|20||k|0||0|300|||||
 pet-serpente||20|20||k|2||0|4000|||||
 pet-touro||20|20||k|3||0|12000|||||
+pet-trex||20|20||k|4||0|40000|||||
 pingente-da-fonte|neck|31|20||k|3||1280||||||{"hp":164,"cura":10,"mp":43,"resist":{"holy":5},"afixos":1}
 pingente-da-vigilia|neck|46|20||k|4||3570||||||{"hp":332,"cura":59,"resist":{"magic":6},"afixos":1}
 pingente-do-coracao|neck|38|20||k|4||2210||||||{"hp":263,"cura":39,"mp":59,"afixos":1}
@@ -482,6 +525,7 @@ rodela-de-aco|offhand|5|21|1|k|0|c|48||||||{"def":5,"mdef":1}
 rodela-do-oni|offhand|42|51|1|k|4||3300||||||{"def":23,"mdef":12,"resist":{"dark":10,"holy":-5,"magic":6},"hp":100,"cura":26,"afixos":1}
 rolo-de-couro||1|20||k|0||16||||||
 rubi-de-sangue||1|20||k|2||1000||||||
+sabatons-do-colosso-partido|boots|20|50||k|2||0|100||quest|||{"def":5,"mdef":2,"hp":68,"move":2,"afixos":1}
 sabatons-do-juramento|boots|29|23||k|3||1104||||||{"def":8,"mdef":4,"resist":{"dark":5,"holy":-3,"fire":4},"hp":99,"move":2,"afixos":1}
 sabre-de-sal|weapon|15|8|1|k|1|c|320||||||{"atk":18,"kind":"slash","roubo":1,"afixos":1}
 saco-de-moedas||1|20||k|1||200||||||
@@ -519,7 +563,7 @@ vara-de-fogo-vivo|weapon|22|6|1|k|2||780|||w_dragon|0.15||{"atk":18,"bonus":{"fi
 venom_ring|ring|5||||0||0|20|||||{"atk":3,"elements":{"poison":12}}
 vigia-da-caldeira|offhand|38|27|1|k|4||2840||||||{"def":22,"mdef":7,"resist":{"fire":11,"ice":-6,"poison":5},"hp":88,"crit":2,"afixos":1}
 ward_shield|offhand|6|1|||0||0|23|||||{"def":18,"mdef":12,"resist":{"holy":10,"dark":10}}$itens$,E'\n') x cross join lateral string_to_array(x,'|') l
-left join (values ('1','{cent,glad,pal}'::text[]),('2','{lance}'::text[]),('3','{arch}'::text[]),('4','{dwarf,hammer,viking}'::text[]),('5','{sam}'::text[]),('6','{clerig,mage,pyro}'::text[]),('7','{cent,glad,pal,sam}'::text[]),('8','{cent,glad,sam}'::text[]),('9','{dwarf,glad,hammer,sam,viking}'::text[]),('10','{arch,clerig,glad,mage,pyro,sam}'::text[]),('11','{dwarf,glad,hammer,viking}'::text[]),('12','{cent,dwarf,hammer,pal,viking}'::text[]),('13','{cent,dwarf,glad,hammer,pal,viking}'::text[]),('14','{cent,dwarf,glad,hammer,lance,viking}'::text[]),('15','{arch,cent}'::text[]),('16','{cent,lance}'::text[]),('17','{cent,dwarf,hammer,lance,viking}'::text[]),('18','{clerig,lance,mage,pyro}'::text[]),('19','{clerig,mage,pal,pyro}'::text[]),('20','{arch,cent,clerig,dwarf,glad,hammer,lance,mage,monk,pal,pyro,sam,viking}'::text[]),('21','{cent,dwarf,glad,hammer,lance,monk,pal,sam,viking}'::text[]),('22','{arch,clerig,lance,mage,monk,pyro,sam}'::text[]),('23','{cent,glad,lance,monk,pal}'::text[]),('24','{cent,dwarf,hammer,lance,monk,pal,viking}'::text[]),('25','{cent,pal}'::text[]),('26','{cent,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('27','{cent,dwarf,glad,hammer,lance,monk,viking}'::text[]),('28','{cent,dwarf,glad,hammer,sam,viking}'::text[]),('29','{cent,clerig,glad,mage,pal,pyro}'::text[]),('30','{arch,glad,lance,monk,pal,sam}'::text[]),('31','{arch,clerig,mage,pyro,sam}'::text[]),('32','{arch,glad,lance,monk,sam}'::text[]),('33','{dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('34','{arch,dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('35','{arch,clerig,mage,pal,pyro}'::text[]),('36','{arch,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('37','{cent,dwarf,glad,hammer,lance,monk,pal,viking}'::text[]),('38','{arch,dwarf,glad,hammer,sam,viking}'::text[]),('39','{arch,lance,monk,sam}'::text[]),('40','{clerig,dwarf,glad,hammer,mage,pyro,sam,viking}'::text[]),('41','{glad,sam}'::text[]),('42','{arch,lance,monk,pal}'::text[]),('43','{monk}'::text[]),('44','{clerig}'::text[]),('45','{glad}'::text[]),('46','{viking}'::text[]),('47','{mage}'::text[]),('48','{pyro}'::text[]),('49','{dwarf}'::text[]),('50','{arch,cent,dwarf,glad,hammer,lance,monk,pal,sam,viking}'::text[]),('51','{lance,monk,pal}'::text[]),('52','{dwarf,hammer,lance,monk,sam,viking}'::text[])) g(n,c) on g.n=l[4];
+left join (values ('1','{cent,glad,pal}'::text[]),('2','{lance}'::text[]),('3','{arch}'::text[]),('4','{dwarf,hammer,viking}'::text[]),('5','{sam}'::text[]),('6','{clerig,mage,pyro}'::text[]),('7','{cent,glad,pal,sam}'::text[]),('8','{cent,glad,sam}'::text[]),('9','{dwarf,glad,hammer,sam,viking}'::text[]),('10','{arch,clerig,glad,mage,pyro,sam}'::text[]),('11','{dwarf,glad,hammer,viking}'::text[]),('12','{cent,dwarf,hammer,pal,viking}'::text[]),('13','{cent,dwarf,glad,hammer,pal,viking}'::text[]),('14','{cent,dwarf,glad,hammer,lance,viking}'::text[]),('15','{arch,cent}'::text[]),('16','{cent,lance}'::text[]),('17','{cent,dwarf,hammer,lance,viking}'::text[]),('18','{clerig,lance,mage,pyro}'::text[]),('19','{clerig,mage,pal,pyro}'::text[]),('20','{arch,cent,clerig,dwarf,glad,hammer,lance,mage,monk,pal,pyro,sam,viking}'::text[]),('21','{cent,dwarf,glad,hammer,lance,monk,pal,sam,viking}'::text[]),('22','{arch,clerig,lance,mage,monk,pyro,sam}'::text[]),('23','{cent,glad,lance,monk,pal}'::text[]),('24','{cent,dwarf,hammer,lance,monk,pal,viking}'::text[]),('25','{cent,pal}'::text[]),('26','{cent,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('27','{cent,dwarf,glad,hammer,lance,monk,viking}'::text[]),('28','{cent,dwarf,glad,hammer,sam,viking}'::text[]),('29','{cent,clerig,glad,mage,pal,pyro}'::text[]),('30','{arch,glad,lance,monk,pal,sam}'::text[]),('31','{arch,clerig,mage,pyro,sam}'::text[]),('32','{arch,glad,lance,monk,sam}'::text[]),('33','{dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('34','{arch,dwarf,glad,hammer,lance,monk,sam,viking}'::text[]),('35','{arch,clerig,mage,pal,pyro}'::text[]),('36','{arch,clerig,glad,lance,mage,monk,pal,pyro}'::text[]),('37','{cent,dwarf,glad,hammer,lance,monk,pal,viking}'::text[]),('38','{arch,dwarf,glad,hammer,sam,viking}'::text[]),('39','{arch,lance,monk,sam}'::text[]),('40','{clerig,dwarf,glad,hammer,mage,pyro,sam,viking}'::text[]),('41','{glad,sam}'::text[]),('42','{arch,lance,monk,pal}'::text[]),('43','{monk}'::text[]),('44','{clerig}'::text[]),('45','{glad}'::text[]),('46','{viking}'::text[]),('47','{mage}'::text[]),('48','{pyro}'::text[]),('49','{dwarf}'::text[]),('50','{arch,cent,dwarf,glad,hammer,lance,monk,pal,sam,viking}'::text[]),('51','{lance,monk,pal}'::text[]),('52','{dwarf,hammer,lance,monk,sam,viking}'::text[]),('53','{hammer,viking}'::text[]),('54','{mage,pyro}'::text[]),('55','{lance,monk}'::text[])) g(n,c) on g.n=l[4];
 -- Forja: dez graus no primeiro atributo da lista. Cada grau soma 4% dele (no mínimo +1; +5 em vida e mana). Custo = (10 + 10 × nível) × grau² × (1 + raridade/2).
 insert into rp_pixel_private.cat_itens(id,base,slot,nivel,classes,maos,kit,premium,eco,eco_de,fonte,chance,raridade,grupo,loja,preco,venda,forja,forja_custo,mana,atributos)
 select i.id||'~'||j,i.id,i.slot,i.nivel,i.classes,i.maos,i.kit,i.premium,i.eco,i.eco_de,i.fonte,i.chance,i.raridade,i.grupo,null,i.preco,i.venda,
@@ -533,6 +577,10 @@ update rp_pixel_private.cat_itens i set forja=i.id||'~1',forja_custo=round((10+1
 delete from rp_pixel_private.cat_criaturas;
 insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,def,mdef,resist,eco) values
 ('blood',178,1980,360,false,3960,4950,165,129,'{"slash":10,"holy":-25,"fire":-20,"poison":35,"dark":40,"nature":-10}',false),
+('d_dilo',30,352,64,false,704,880,32,25,'{"poison":40,"ice":-18,"blunt":-8}',false),
+('d_raptor',30,352,64,false,704,880,32,25,'{"ice":-18,"nature":10}',false),
+('d_rex',30,1162,214,true,15600,21840,37,29,'{"fire":20,"ice":-20,"blunt":-8}',false),
+('d_trik',30,352,64,false,704,880,32,25,'{"pierce":14,"slash":8,"magic":-15,"ice":-10}',false),
 ('fly',165,1837,334,false,3674,4593,154,119,'{"fire":45,"holy":-35,"ice":-20,"dark":25}',false),
 ('hammer',44,506,92,false,1012,1265,45,35,'{}',false),
 ('inf_anciao',178,1980,360,false,3960,4950,165,129,'{"dark":40,"holy":-35,"fire":30,"ice":-15}',false),
@@ -742,7 +790,12 @@ insert into rp_pixel_private.cat_espolio(criatura,item,chance) values
 ('w_rider_cripta','barra-de-prata',0.04),
 ('w_rat_fenda','rabo-de-ratazana',0.3),
 ('w_rat_fenda','dente-de-ratazana',0.08),
-('w_rat_fenda','anel-de-morvane',0.00333);
+('w_rat_fenda','anel-de-morvane',0.00333),
+('d_raptor','couro-de-lagarto',0.3),
+('d_raptor','escama-rubra',0.04),
+('d_dilo','couro-de-lagarto',0.3),
+('d_dilo','escama-rubra',0.04),
+('d_trik','rolo-de-couro',0.3);
 
 delete from rp_pixel_private.cat_herois;
 insert into rp_pixel_private.cat_herois(id,hp,mp,dano,ritmo,alcance,def,mdef,tipo,inicio) values
@@ -816,7 +869,7 @@ insert into rp_pixel_private.cat_config(chave,valor) values
 ('joias','{"versao":4,"resMax":75,"slotsAtaque":["weapon","offhand"],"slotsDefesa":["helmet","chest","legs","hands","boots","ring","ring2","neck"],"slotsPorRaridade":[[70,20,7,3],[70,20,7,3],[70,20,7,3],[50,30,14,6],[35,35,20,10],[20,35,30,15]],"chancePor100":[5,2,0.5],"nivelMin":20,"grandeSoEliteEco":true,"tiers":["Pequena","Média","Grande","Perfeita"],"raridadeTier":[1,2,3,4],"venda":[100,400,1500,6000],"encaixar":[300,1200,5000,20000],"remover":[750,3000,12000,48000],"fusao":4,"fundir":[0,0,0],"tipos":{"fisico":{"nome":"Poder Físico","lado":"ataque","efeito":"fisico","valores":[2,3.5,5,7],"cor":"#d8c9a8"},"impacto":{"nome":"Impacto","lado":"ataque","efeito":"impacto","valores":[2,3.5,5,7],"cor":"#c98f4a"},"fogo":{"nome":"Fogo","lado":"ataque","efeito":"elemento","el":"fire","valores":[2,3.5,5,7],"cor":"#ff6a2a"},"gelo":{"nome":"Gelo","lado":"ataque","efeito":"elemento","el":"ice","valores":[2,3.5,5,7],"cor":"#7fd6ff"},"sagrado":{"nome":"Sagrado","lado":"ataque","efeito":"elemento","el":"holy","valores":[2,3.5,5,7],"cor":"#ffe27a"},"sombrio":{"nome":"Sombrio","lado":"ataque","efeito":"elemento","el":"dark","valores":[2,3.5,5,7],"cor":"#a46bff"},"critico":{"nome":"Crítico","lado":"ataque","efeito":"critico","valores":[1,2,3,7],"cor":"#ff4d6d"},"velocidade":{"nome":"Velocidade","lado":"ataque","efeito":"velocidade","valores":[2,3,5,7],"cor":"#7dffb0"},"roubo":{"nome":"Roubo de Vida","lado":"ataque","efeito":"roubo","valores":[1,1.5,2,7],"cor":"#c3132f"},"res-fisica":{"nome":"Resistência Física","lado":"defesa","efeito":"resist","el":"physical","valores":[2,3.5,5,7],"cor":"#b9b2a4"},"res-fogo":{"nome":"Resistência ao Fogo","lado":"defesa","efeito":"resist","el":"fire","valores":[2,3.5,5,7],"cor":"#ff8a4a"},"res-gelo":{"nome":"Resistência ao Gelo","lado":"defesa","efeito":"resist","el":"ice","valores":[2,3.5,5,7],"cor":"#9ee4ff"},"res-sagrado":{"nome":"Resistência Sagrada","lado":"defesa","efeito":"resist","el":"holy","valores":[2,3.5,5,7],"cor":"#fff0a8"},"res-sombrio":{"nome":"Resistência Sombria","lado":"defesa","efeito":"resist","el":"dark","valores":[2,3.5,5,7],"cor":"#8a5ad8"},"res-veneno":{"nome":"Resistência ao Veneno","lado":"defesa","efeito":"resist","el":"poison","valores":[2,3.5,5,7],"cor":"#8be04a"},"res-natureza":{"nome":"Resistência à Natureza","lado":"defesa","efeito":"resist","el":"nature","valores":[2,3.5,5,7],"cor":"#4fc77a"},"magico":{"nome":"Mágico","lado":"ataque","efeito":"elemento","el":"magic","valores":[2,3.5,5,7],"cor":"#b77cff"},"veneno":{"nome":"Veneno","lado":"ataque","efeito":"elemento","el":"poison","valores":[2,3.5,5,7],"cor":"#8ee04f"},"natureza":{"nome":"Natureza","lado":"ataque","efeito":"elemento","el":"nature","valores":[2,3.5,5,7],"cor":"#c9a35b"},"res-magico":{"nome":"Resistência Mágica","lado":"defesa","efeito":"resist","el":"magic","valores":[2,3.5,5,7],"cor":"#b77cff"}},"regioes":{"ceus":["sombrio","fogo","sagrado","gelo"],"descida":["sagrado","gelo","sombrio","fogo"],"ruinas":["veneno","natureza","fogo","magico"],"bosque":["fisico","natureza","veneno"]},"areas":{"ceu":"ceus","harpias":"ceus","coroa":"ceus","estige":"descida","muralhas":"descida","hades":"descida","atrio":"ruinas","estatuas":"ruinas","templo":"ruinas","labirinto":"ruinas","bosque":"bosque","esgotos":"bosque"},"universal":["prisma"],"universalAte":2,"ressonancia":{"minimo":3,"bonus":25},"cores":{"fisico":{"nome":"Física","cor":"#f2ead8","ataque":"fisico","defesa":"res-fisica","valores":[2,3.5,5,7],"arte":0},"magico":{"nome":"Mágica","cor":"#b77cff","ataque":"magico","defesa":"res-magico","valores":[2,3.5,5,7],"arte":5},"fogo":{"nome":"de Fogo","cor":"#ff8a3d","ataque":"fogo","defesa":"res-fogo","valores":[2,3.5,5,7],"arte":2},"gelo":{"nome":"de Gelo","cor":"#7fd8ff","ataque":"gelo","defesa":"res-gelo","valores":[2,3.5,5,7],"arte":3},"sagrado":{"nome":"Sagrada","cor":"#ffd75a","ataque":"sagrado","defesa":"res-sagrado","valores":[2,3.5,5,7],"arte":4},"sombrio":{"nome":"Sombria","cor":"#e0566e","ataque":"sombrio","defesa":"res-sombrio","valores":[2,3.5,5,7],"arte":8},"natureza":{"nome":"da Natureza","cor":"#c9a35b","ataque":"natureza","defesa":"res-natureza","valores":[2,3.5,5,7],"arte":1},"veneno":{"nome":"Venenosa","cor":"#8ee04f","ataque":"veneno","defesa":"res-veneno","valores":[2,3.5,5,7],"arte":14},"prisma":{"nome":"Prismática","cor":"#ffffff","ataque":"velocidade","defesa":"velocidade","valores":[2,3,5,7],"arte":7}},"antigos":{"impacto":"fisico","res-fisica":"fisico","res-fogo":"fogo","res-gelo":"gelo","res-sagrado":"sagrado","res-sombrio":"sombrio","res-veneno":"veneno","res-natureza":"natureza","critico":"prisma","velocidade":"prisma","roubo":"prisma"}}'),
 ('salas','{"versao":1,"vidaX":12,"danoX":1.5,"forca":{"golpe":8,"magia":3,"espera":[1.8,1.1],"piso":17,"ajuste":{"w_gryphon":1.15,"w_rider":1.35,"w_minotaur":1.1,"w_medusa":1.15,"w_dragon":1.05,"w_demon":1.18},"grupo":0.62,"solo":{"nivel":200,"porNivel":1.1,"folga":30}},"eco":{"vida":8,"golpe":10,"magia":2.5,"espera":[1.6,1],"piso":13,"ajuste":{"w_gryphon":1.25,"w_rider":1.2,"w_medusa":0.8,"w_dragon":0.85}},"horarios":[12,18,21],"duracaoMin":60,"fuso":"America/Sao_Paulo","sempre":false,"ajuda":{"min":100,"max":5000000,"horas":3}}'),
 ('dungeons','{"versao":2,"nivelMin":30,"degraus":[-6,-4,-2,-2,2],"danoPremier":[1,1.6],"janelaMin":30,"abertaMin":20,"chance":80,"duracaoMin":30,"vagas":12,"area":21,"indice":20000,"linhas":[1,14,27,40],"lugares":[[0,12,2],[1,18,4],[2,24,1],[3,31,5],[4,37,3],[5,44,1],[6,50,4],[7,57,2],[25,51,15],[26,45,17],[27,39,14],[28,32,18],[29,26,16],[30,19,14],[31,13,17],[32,6,15],[50,12,28],[51,18,30],[52,24,27],[53,31,31],[54,37,29],[55,44,27],[56,50,30],[57,57,28],[75,21,42],[76,33,41],[77,29,43],[78,12,41]],"mapas":{"2":{"tema":"altheon","nome":"Relicário Partido","especies":[["w_eye","w_centaur_labirinto"],["w_centaur_labirinto","w_cyclops_labirinto"],["w_cyclops_labirinto","w_minotaur_labirinto"],["w_minotaur_labirinto"]],"premier":"w_asterio","vaos":[[10,33,53],[10,30,49]]},"4":{"tema":"nerethis","nome":"Poço dos Afogados","especies":[["w_skeleton","w_skull"],["w_skull","w_watcher"],["w_watcher","w_witch"],["w_witch"]],"premier":"w_golem","vaos":[[10,30,52],[11,31,50]]},"6":{"tema":"vorgath","nome":"Forja do Abismo","especies":[["inf_condenado","inf_diabrete"],["inf_cranio","inf_condenado"],["inf_olho","inf_ardente"],["inf_ardente"]],"premier":"inf_anciao","vaos":[[10,37,52],[10,33,53]]},"11":{"tema":"cursed","nome":"Catacumbas de Morvane","especies":[["w_skeleton_cripta","w_rat_gigante"],["w_skull_cripta","w_skeleton_cripta"],["w_skeleton_cripta","w_skull_cripta"],["w_skeleton_cripta"]],"premier":"w_rider_cripta","vaos":[[10,28,53],[10,43,54]]},"12":{"tema":"bosque","nome":"Raízes Profundas","especies":[["kob","liz"],["w_slime_azul","kob"],["w_mimic","w_slime_azul"],["w_mimic"]],"premier":"w_minotaur_templo","vaos":[[10,33,53],[10,30,53]]}}}'),
-('pets','{"versao":1,"nivel":20,"elite":[1,2,3,5,10],"venda":[300,1000,4000,12000,40000],"pets":{"gosma":{"nome":"Gosma do Esgoto","rank":0,"voa":0,"passiva":"Moeda engolida","ef":{"ouro":3},"quedas":[["esgotos",1500]]},"morcego":{"nome":"Morcego das Galerias","rank":0,"voa":1,"passiva":"Sede miúda","ef":{"cura":1,"espera":6},"quedas":[["esgotos",1500]]},"raposa":{"nome":"Raposa de Sylvaren","rank":0,"voa":0,"passiva":"Faro fino","ef":{"drop":3},"quedas":[["bosque",1500]]},"corvo":{"nome":"Corvo de Altheon","rank":0,"voa":1,"passiva":"Olho no alvo","ef":{"crit":1.5},"quedas":[["olimpo",1500]]},"gato":{"nome":"Gato de Cnossos","rank":0,"voa":0,"passiva":"Sete vidas","ef":{"esquiva":3},"quedas":[["templo",1500]]},"lobo":{"nome":"Lobo de Sylvaren","rank":1,"voa":0,"passiva":"Instinto de caça","ef":{"dano":3},"quedas":[["bosque",4000]]},"javali":{"nome":"Javali de Erimanto","rank":1,"voa":0,"passiva":"Couro grosso","ef":{"reducao":4},"quedas":[["templo",4000],["atrio",4000]]},"fogo":{"nome":"Fogo-fátuo","rank":1,"voa":1,"passiva":"Chama serena","ef":{"mana":2},"quedas":[["estige",4000]]},"jabuti":{"nome":"Jabuti do Éter","rank":1,"voa":0,"passiva":"Casco emprestado","ef":{"escudo":4,"espera_escudo":15},"quedas":[["ceu",4000]]},"coruja":{"nome":"Coruja de Atena","rank":2,"voa":1,"passiva":"Sabedoria","ef":{"xp":6},"quedas":[["olimpo",12000],["atrio",10000]]},"carneiro":{"nome":"Carneiro de Ouro","rank":2,"voa":0,"passiva":"Velocino","ef":{"ouro":10},"quedas":[["templo",12000],["w_rider",30]]},"cervo":{"nome":"Cervo de Cerínia","rank":2,"voa":0,"passiva":"Passo leve","ef":{"move":6,"crit":1},"quedas":[["ceu",10000]]},"serpente":{"nome":"Serpente da Medusa","rank":2,"voa":0,"passiva":"Presa fatal","ef":{"verdadeiro":3},"quedas":[["w_medusa",30],["estige",12000]]},"olho":{"nome":"Olho Errante","rank":2,"voa":1,"passiva":"Tudo vê","ef":{"drop":8},"quedas":[["harpias",10000]]},"cerbero":{"nome":"Cria do Cérbero","rank":3,"voa":0,"passiva":"Latido de Guarda","ef":{"corta":40,"espera_corta":8,"dano":3},"quedas":[["hades",30000],["estige",40000]]},"leao":{"nome":"Leão de Nemeia","rank":3,"voa":0,"passiva":"Pele impenetrável","ef":{"reducao":8,"crit":2},"quedas":[["muralhas",30000]]},"touro":{"nome":"Touro de Bronze","rank":3,"voa":0,"passiva":"Carga de bronze","ef":{"verdadeiro":5,"escudo":4,"espera_escudo":15},"quedas":[["w_minotaur",80],["templo",40000]]},"grifo":{"nome":"Filhote de Grifo","rank":3,"voa":1,"passiva":"Garra real","ef":{"crit":4,"drop":6},"quedas":[["w_gryphon",80],["coroa",30000]]},"pegaso":{"nome":"Potro de Pégaso","rank":3,"voa":1,"passiva":"Vento do Éter","ef":{"move":8,"mana":3},"quedas":[["harpias",30000],["ceu",40000]]},"fenix":{"nome":"Fênix","rank":4,"voa":1,"passiva":"Renascer das cinzas","ef":{"ressuscita":40,"espera_ressuscita":600,"cura":3,"espera":6},"quedas":[["bau",250],["eco",250]]},"dragao":{"nome":"Dragãozinho Rubro","rank":4,"voa":1,"passiva":"Fogo verdadeiro","ef":{"verdadeiro":8,"dano":4},"quedas":[["w_dragon",250],["hades",150000]]},"quimera":{"nome":"Quimera","rank":4,"voa":0,"passiva":"Três fomes","ef":{"ouro":15,"drop":12,"xp":8},"quedas":[["w_demon",250],["coroa",150000]]}}}'),
+('pets','{"versao":1,"nivel":20,"elite":[1,2,3,5,10],"venda":[300,1000,4000,12000,40000],"pets":{"gosma":{"nome":"Gosma do Esgoto","rank":0,"voa":0,"passiva":"Moeda engolida","ef":{"ouro":3},"quedas":[["esgotos",1500]]},"morcego":{"nome":"Morcego das Galerias","rank":0,"voa":1,"passiva":"Sede miúda","ef":{"cura":1,"espera":6},"quedas":[["esgotos",1500]]},"raposa":{"nome":"Raposa de Sylvaren","rank":0,"voa":0,"passiva":"Faro fino","ef":{"drop":3},"quedas":[["bosque",1500]]},"corvo":{"nome":"Corvo de Altheon","rank":0,"voa":1,"passiva":"Olho no alvo","ef":{"crit":1.5},"quedas":[["olimpo",1500]]},"gato":{"nome":"Gato de Cnossos","rank":0,"voa":0,"passiva":"Sete vidas","ef":{"esquiva":3},"quedas":[["templo",1500]]},"lobo":{"nome":"Lobo de Sylvaren","rank":1,"voa":0,"passiva":"Instinto de caça","ef":{"dano":3},"quedas":[["bosque",4000]]},"javali":{"nome":"Javali de Erimanto","rank":1,"voa":0,"passiva":"Couro grosso","ef":{"reducao":4},"quedas":[["templo",4000],["atrio",4000]]},"fogo":{"nome":"Fogo-fátuo","rank":1,"voa":1,"passiva":"Chama serena","ef":{"mana":2},"quedas":[["estige",4000]]},"jabuti":{"nome":"Jabuti do Éter","rank":1,"voa":0,"passiva":"Casco emprestado","ef":{"escudo":4,"espera_escudo":15},"quedas":[["ceu",4000]]},"coruja":{"nome":"Coruja de Atena","rank":2,"voa":1,"passiva":"Sabedoria","ef":{"xp":6},"quedas":[["olimpo",12000],["atrio",10000]]},"carneiro":{"nome":"Carneiro de Ouro","rank":2,"voa":0,"passiva":"Velocino","ef":{"ouro":10},"quedas":[["templo",12000],["w_rider",30]]},"cervo":{"nome":"Cervo de Cerínia","rank":2,"voa":0,"passiva":"Passo leve","ef":{"move":6,"crit":1},"quedas":[["ceu",10000]]},"serpente":{"nome":"Serpente da Medusa","rank":2,"voa":0,"passiva":"Presa fatal","ef":{"verdadeiro":3},"quedas":[["w_medusa",30],["estige",12000]]},"olho":{"nome":"Olho Errante","rank":2,"voa":1,"passiva":"Tudo vê","ef":{"drop":8},"quedas":[["harpias",10000]]},"cerbero":{"nome":"Cria do Cérbero","rank":3,"voa":0,"passiva":"Latido de Guarda","ef":{"corta":40,"espera_corta":8,"dano":3},"quedas":[["hades",30000],["estige",40000]]},"leao":{"nome":"Leão de Nemeia","rank":3,"voa":0,"passiva":"Pele impenetrável","ef":{"reducao":8,"crit":2},"quedas":[["muralhas",30000]]},"touro":{"nome":"Touro de Bronze","rank":3,"voa":0,"passiva":"Carga de bronze","ef":{"verdadeiro":5,"escudo":4,"espera_escudo":15},"quedas":[["w_minotaur",80],["templo",40000]]},"grifo":{"nome":"Filhote de Grifo","rank":3,"voa":1,"passiva":"Garra real","ef":{"crit":4,"drop":6},"quedas":[["w_gryphon",80],["coroa",30000]]},"pegaso":{"nome":"Potro de Pégaso","rank":3,"voa":1,"passiva":"Vento do Éter","ef":{"move":8,"mana":3},"quedas":[["harpias",30000],["ceu",40000]]},"fenix":{"nome":"Fênix","rank":4,"voa":1,"passiva":"Renascer das cinzas","ef":{"ressuscita":40,"espera_ressuscita":600,"cura":3,"espera":6},"quedas":[["bau",250],["eco",250]]},"dragao":{"nome":"Dragãozinho Rubro","rank":4,"voa":1,"passiva":"Fogo verdadeiro","ef":{"verdadeiro":8,"dano":4},"quedas":[["w_dragon",250],["hades",150000]]},"quimera":{"nome":"Quimera","rank":4,"voa":0,"passiva":"Três fomes","ef":{"ouro":15,"drop":12,"xp":8},"quedas":[["w_demon",250],["coroa",150000]]},"trex":{"nome":"Filhote de T-Rex","item":"Ovo de T-Rex","rank":4,"voa":0,"passiva":"Mordida que sangra","ef":{"sangra":10},"quedas":[["d_rex",33.3333]]},"lebre":{"nome":"Lebre de Morvane","rank":0,"voa":0,"nivel":10,"missao":"q010","passiva":"Fôlego novo","ef":{"vida":0.3},"quedas":[]},"mariposa":{"nome":"Mariposa de Luar","rank":0,"voa":1,"nivel":10,"missao":"q010","passiva":"Pó de luar","ef":{"mana":0.5},"quedas":[]},"camaleao":{"nome":"Camaleão da Ruptura","rank":0,"voa":0,"nivel":10,"missao":"q010","passiva":"Cor do dono","ef":{"adapta":1},"quedas":[]}}}'),
 ('saque','{"versao":1,"tetoHunt":3,"fora":["back","ear","wrist","waist","extra","loot"]}');
 
 delete from rp_pixel_private.cat_areas;

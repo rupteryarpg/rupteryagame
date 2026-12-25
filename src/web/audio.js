@@ -113,8 +113,8 @@ function scene(){
  const z=Frontier.huntAt(p);
  if(!z)return lastArea>=0?lastArea:CIDADE;
  // Vale o nome da cena do trecho onde o herói está (vorgath1 → vorgath).
- // A ruptura das quests usa os andares da dungeon, com o ar e a música dos Jardins do Éter.
- const trecho=Lateral.faixa(z,p)?.cena||'',cena=trecho.startsWith('ruptura')?'eter':/^dg\d/.test(z.key)?'dungeon':trecho.replace(/\d+$/,''),i=linhaDe(cena);
+ // A ruptura das quests usa os andares da dungeon, com o ar e a música dos Jardins do Éter; a dos dinossauros, os do bosque e, com o T-Rex, os da caldeira.
+ const trecho=Lateral.faixa(z,p)?.cena||'',cena=trecho.startsWith('ruptura')?'eter':trecho.startsWith('dino')?(trecho==='dino4'?'caldeira':'bosque'):/^dg\d/.test(z.key)?'dungeon':trecho.replace(/\d+$/,''),i=linhaDe(cena);
  return lastArea=i<0?CIDADE:i
 }
 function retire(){
@@ -365,7 +365,7 @@ const combat=(()=>{
    return
   }
   if(id==='w_witch')enqueue(.025,mob(id,'alerta'),m,.39,1.37,'bruxa-carga',ok);
-  if(['w_cyclops','w_minotaur','w_dragon','w_cerberus','w_demon','w_orc','w_harpy','w_gryphon'].includes(id)&&m.seq%3===1)
+  if(['w_cyclops','w_minotaur','w_dragon','w_cerberus','w_demon','w_orc','w_harpy','w_gryphon','d_rex'].includes(id)&&m.seq%3===1)
    play(mob(id,'alerta'),m,.59,1,'aviso',1.35);
   if(id==='w_harpy'||id==='w_gryphon')enqueue(.055,mob(id,'movimento'),m,.94,1,'asa-'+id,ok);
   const lead=b.melee?(id==='w_golem'?.048:.088):.046;

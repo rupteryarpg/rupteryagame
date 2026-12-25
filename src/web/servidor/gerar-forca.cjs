@@ -2,14 +2,12 @@
 // Uso: node servidor/gerar-forca.cjs <pasta do jogo de antes>. Rode depois de npm run catalogo, se forca-itens.js ou eco.json mudar.
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),P='rp_pixel_private.',ORDEM=['atk','def','mdef','hp','mp','crit']
-const q="select id,base,atributos from "+P+"cat_itens order by id",igual=(a,b)=>JSON.stringify(Object.entries(a).sort())===JSON.stringify(Object.entries(b).sort())
+const q="select id,base,atributos from "+P+"cat_itens order by id",ord=o=>o&&typeof o==='object'?Object.fromEntries(Object.entries(o).sort(([a],[b])=>a<b?-1:1).map(([k,v])=>[k,ord(v)])):o,igual=(a,b)=>JSON.stringify(ord(a))===JSON.stringify(ord(b))
 ;(async()=>{
  const antes=path.resolve(process.argv[2]),n=await require('./teste/navegador.cjs').abrir()
- const desperto=await n.pagina.evaluate(()=>Object.fromEntries(Armory.entries.filter(i=>i.desperto).map(i=>[i.id,i.desperto])));await n.fechar()
+ const desperto=await n.pagina.evaluate(()=>Object.fromEntries(Armory.entries.filter(i=>i.desperto).map(i=>[i.id,i.desperto])));const jogo=await n.pagina.evaluate(()=>JSON.parse(JSON.stringify(rupteryaRPG.items.filter(i=>i.slot&&!i.id.includes('~')).map(i=>({id:i.id,base:i.id,atributos:i.stats})))));await n.fechar()
  const v=await require(path.join(antes,'servidor/teste/banco.cjs')).criar(),velho=new Map((await v.sql(q)).map(r=>[r.id,r.atributos]));await v.fechar()
- // o catálogo novo, sem os scripts seguintes
- const b=await require('./teste/banco.cjs').criar(),novo=await b.sql(q);await b.fechar()
- const ida={},volta={};for(const r of novo)if(r.id===r.base&&!igual(r.atributos,velho.get(r.id))){ida[r.id]=r.atributos;volta[r.id]=velho.get(r.id);const k=ORDEM.find(k=>+r.atributos[k]),k0=ORDEM.find(k=>+velho.get(r.id)[k]);if(k!==k0&&novo.some(x=>x.base===r.id&&x.id!==r.id))throw Error('a forja muda de atributo em '+r.id)}
+ const ida={},volta={};for(const r of jogo)if(velho.has(r.id)&&!igual(r.atributos,velho.get(r.id))){ida[r.id]=r.atributos;volta[r.id]=velho.get(r.id);const k=ORDEM.find(k=>+r.atributos[k]),k0=ORDEM.find(k=>+velho.get(r.id)[k]);if(k!==k0&&velho.has(r.id+'~1'))throw Error('a forja muda de atributo em '+r.id)}
  const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','eco.json'),'utf8')),cfg={desligado:C.desligado,desperto:C.desperto,horas:C.horas,recarga:C.recarga,ouro:C.ouro,pecas:desperto}
  // Os graus de forja (~1 a ~10) somam no atributo principal novo, com a mesma conta do catálogo.
  const itens=(m,nota)=>`${nota}

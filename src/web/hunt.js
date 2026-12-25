@@ -191,7 +191,7 @@ function regiao(){
     }
     return null
   }
-  const vazio = () => naDungeon() ? 'Andar limpo · siga para a descida' : 'Esperando monstros nascerem';
+  const vazio = () => naDungeon() ? window.RPRuptura?.esperaHorda() ? 'Esperando a próxima horda' : 'Andar limpo · siga para a descida' : 'Esperando monstros nascerem';
   function setAnchor() {
     F.anchor = { gx: p.gx, gy: p.gy };
     F.region = regiao();

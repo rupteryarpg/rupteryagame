@@ -25,6 +25,8 @@ const FERA={
  w_satyr:{...FLECHA,boca:[14,24]},w_satyr1:{tiro:'tr-folha',bate:'bt-folha',area:'salva',boca:[14,26]},w_satyr2:{tiro:'tr-arcano',carga:'arcano',bate:'bt-arcano',area:'salva',boca:[20,34]},
  w_satyr3:{tiro:'tr-nota',carga:'luz',bate:'bt-luz',area:'cai-luz',boca:[10,25]},w_satyr_ventos:{tiro:'tr-vento',bate:'bt-vento',area:'salva',boca:[20,34]},
  w_drake:{...FOGO,boca:[15,28]},w_imp:{...FOGO,boca:[34,20]},fly:{...FOGO,boca:[8,16]},
+ // Vale da Caldeira (medidas na arte de sprites-dinos.js)
+ d_raptor:{bate:'mb-arranha'},d_trik:{bate:'mb-pancada',peso:1},d_dilo:{...ACIDO,boca:[40,33]},d_rex:{bate:'mb-mordida'},
  // chefes (medidas na arte de sprites-chefes.js)
  w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...SOMBRA,boca:[50,28]},
  q_olho:{...OLHAR,raio:'ol-raio',carga:'gelo',bate:'bt-gelo',boca:[14,98],olho:[7,101]}

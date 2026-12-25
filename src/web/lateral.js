@@ -114,6 +114,7 @@ const Lateral=(()=>{
   const nome=(texto,x,y,cor)=>{c.strokeText(texto,x,y);c.fillStyle=cor;c.fillText(texto,x,y)}
   for(const m of M)if(MOB_TYPES[m.id]?.name)nome(MOB_TYPES[m.id].name,m.x*T+16,yh-42,'#f4db9d')
   const q=M.find(m=>m.id==='w_quests');if(q)window.RPQuests?.sinal(c,q.x*T+16,yh-56,t)
+  window.RPRuptura?.praca(c,z,n,yh,cx,vw,t)
   for(const l of Z.lugares)if(l.f===n)nome(l.nome,origem(f)+l.px,yh-(l.alto||70),'#bfe3ff')
  }
  // Faixa com `espelho` (andares pares da dungeon): o cenário é virado em torno do meio dela. `tinta` escurece o cenário, nunca os personagens.
