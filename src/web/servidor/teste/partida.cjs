@@ -37,13 +37,13 @@ caso('ficha, Poder e dano iguais na tela e no servidor (270 combinações)',asyn
   for(const c of classes)for(const level of [1,12,34,80,160,400])for(let k=0;k<5;k++){
    const equipment={};for(const slot of Object.keys(Armory.slots))if(r(4)){const i=rupteryaRPG.items.filter(i=>i.slot===slot&&i.level<=level+9&&(!i.allowed||i.allowed.includes(c.id)||!r(9)));if(i.length)equipment[slot]=i[r(i.length)].id}
    selectClass(classes.indexOf(c),false);p.level=level;rupteryaRPG.stats();rupteryaRPG.restore({equipment,bag:['ferro-ritual']})
-   const f=rupteryaRPG.stats(),alvos=Object.keys(rupteryaRPG.monsterTypes).filter((_,i)=>i%5===k),parts={[f.kind]:f.atk}
+   const f=rupteryaRPG.stats(),alvos=Object.keys(rupteryaRPG.monsterTypes).filter((_,i)=>i%5===k),parts={[f.kind]:f.atk*(RPCombate.fisico(f.kind)?1:1+(f.magico||0)/100)}
    for(const [t,v] of Object.entries(f.elements))parts[t]=(parts[t]||0)+f.atk*v/100
    // Como no golpe de verdade (rpg-system.js → damageMob): o dano físico e o impacto (jóias e afixos) valem antes do dano
    // extra das armas, e a conta final usa a penetração mágica do herói (combate v2).
    RPJoias.golpe(parts,f)
    for(const [t,v] of Object.entries(f.bonus))parts[t]=(parts[t]||0)+v
-   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,poder:Armory.meuPoder(),dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id],100,f.pen).total]))})
+   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,poder:Armory.meuPoder(),dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id],100,f.pen,f.penetra).total]))})
   }
   selectClass(0,false);return out
  })
