@@ -38,6 +38,11 @@ const RPCor=(()=>{
   w_skeleton_fenda:r(CINZA,l('0c2430 14404c 1e6470 3c98a0 8cd8cc')),w_gorgon1_fenda:pares('94953e>3c98b0 5e6834>1e5878 fab6a4>cfe8e4 cf766a>8cb8c0 edc087>e8faff db8652>5cc0d0 87102a>1f3f78 421020>101f48 f9f624>ffb24a'),
   w_wolf_fenda:pares('272727>4a2010 3d3d3d>94481c 5d5d5d>d87c30 8286a9>7ca8d8 92a1b9>a8d0f0 c3cadc>c8e6fa c7cfdd>d8f0ff c42430>b4f4ff'),w_harpy_fenda:[...r(PELE,l('2a0e14 5a1a1c a83c1c f0801e'),4),...pares('0069aa>b4e4ff 00396d>74b8ee 272727>28407a 3d3d3d>3f78c0')]})
  // [/selo bichos-10-ao-50]
+ // [selo bichos-15] Vale dos Dinossauros: o raptor cor de areia com a crista turquesa, o dilofossauro verde com a gola em brasa
+ Object.assign(CORES,{
+  w_raptor_fenda:pares('2b4353>5a3018 355d66>8c5424 355c65>8c5424 537f75>c08838 7b977a>e4b858 4a2a34>3a2030 952d35>14505c cf453c>28a0a0 f27050>7ce0cc'),
+  w_dilo_fenda:pares('512439>173424 702e4a>24523a 943b59>367648 933a58>367648 b34b67>54985a d4667a>8cc47c 788234>7c2c1c 9f9a2d>b04c20 c0b224>d86c28 ddc61a>f09438 f1d318>fcbc58 f5d935>ffe08c')})
+ // [/selo bichos-15]
  const num=h=>parseInt(h,16)
  // Devolve a folha tingida (um canvas que se passa por imagem) ou a própria imagem quando não há troca.
  function tinge(id,im){

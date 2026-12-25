@@ -261,7 +261,7 @@ const combat=(()=>{
  stats.combate={};stats.asas=0;stats.criaturas={};
  // Variantes (Campos das Harpias, Coroa da Aurora) usam os sons do monstro original.
  // Chefe de quest com voz de outro bicho; os outros usam a do original.
- const VOZ={q_gosma:'w_slime',q_colosso:'w_golem',q_maestro:'w_witch',q_campeao:'w_minotaur',q_leviata:'w_dragon',q_fera:'w_cerberus'};
+ const VOZ={q_gosma:'w_slime',q_colosso:'w_golem',q_maestro:'w_witch',q_campeao:'w_minotaur',q_leviata:'w_dragon',q_fera:'w_cerberus',q_tirano:'w_dragon'};
  const base=id=>VOZ[id]||window.RP_VARIANTES?.[id]||id;
  const mob=(id,k)=>base(id)+'/'+k;
  const count=name=>name.endsWith('/movimento')||name.endsWith('/ataque')||name==='mage-base'?2:old.has(name)?4:1;

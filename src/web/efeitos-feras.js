@@ -29,7 +29,8 @@ const FERA={
  w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...SOMBRA,boca:[50,28]},
  q_olho:{...OLHAR,raio:'ol-raio',carga:'gelo',bate:'bt-gelo',boca:[14,98],olho:[7,101]},
  q_gosma:{bate:'mb-gosma',peso:1,boca:[30,40],olho:[24,52]},q_colosso:{bate:'mb-pancada',peso:1,boca:[40,120],olho:[16,184]},q_maestro:{tiro:'ma-nota',carga:'sombra',bate:'bt-sombra',area:'cai-sombra',boca:[70,170],olho:[4,162]},
- q_campeao:{bate:'mb-ceifa',boca:[40,80],olho:[8,150]},q_leviata:{bate:'mb-mordida',peso:1,boca:[150,118],olho:[90,156]},q_fera:{bate:'fe-garra',peso:1,boca:[150,92],olho:[125,114]}
+ q_campeao:{bate:'mb-ceifa',boca:[40,80],olho:[8,150]},q_leviata:{bate:'mb-mordida',peso:1,boca:[150,118],olho:[90,156]},q_fera:{bate:'fe-garra',peso:1,boca:[150,92],olho:[125,114]},
+ w_raptor_fenda:{bate:'mb-arranha'},w_dilo_fenda:{...ACIDO,boca:[40,33]},q_tirano:{bate:'mb-mordida',peso:1,boca:[88,78],olho:[72,104]}
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
 const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...(TIPO[m.cfg.kind]||SOMBRA),boca:[12,24]}:{bate:'mb-talho'});

@@ -11,6 +11,7 @@ const PEITO=[0,-20]
 const VAZIO=['#1c0f33','#3a1a66','#5f2da0','#8a46d8','#b678f4','#dcb4ff','#f6e8ff','#ffffff'] // sombra legível em chão escuro
 const ALMA=['#06170f','#0d3a24','#167040','#2cb85a','#63e96a','#b4ff96','#f0ffe0'] // o fogo verde do Cavaleiro sem Cabeça
 const GOSMA=['#0a2416','#134c2c','#1e7a34','#3fae3c','#86dc4c','#ccf872','#f8ffd8'],PEDRA=['#22242e','#444a58','#6c7484','#98a0aa','#c4c8c6','#ecbc4a','#fff2c0'],BRASA=['#2a0e14','#6a2018','#b8441c','#f0801e','#ffb24a','#ffe08c','#fff8dc']
+const TERRA=['#1a120e','#38281c','#5c4430','#86684a','#b49468','#dcc49a','#f6ead0']
 const LUA=['#141a3a','#28407a','#3f78c0','#74b8ee','#b4e4ff','#e8faff','#ffffff']
 const cores={fogo:undefined,sombra:VAZIO,acido:'poison',agua:'water',osso:'bone',vento:'cyber',luz:'holy',arcano:'arcane',sangue:'blood',ouro:'gold',aco:'metal',folha:'leaf',gelo:'ice',raio:'electric'}
 const marcas=Object.fromEntries(Object.entries(cores).map(([n,c],i)=>['bt-'+n,{fx:'impacts/hit-spark',cores:c,pivo:PEITO,semente:4+i,ate:.44}]))
@@ -178,6 +179,15 @@ export const LISTA={
  'ol-onda':{fx:'rupterya/onda',cores:'arcane',o:{reach:118},semente:9},
  'ol-racha':{fx:'impacts/ground-slam',cores:'arcane',o:{reach:52},semente:4,passos:[[.6,2],[1.8,4]]},
  // [/selo chefe-olho]
+ // [selo chefe-15]
+ // Tirano do Vale (15): a pegada, a terra que sobe e a poeira do bando
+ 'ti-pegada':{fx:'rupterya/pegada',pico:.1,passos:[[.6,2],[1.9,4]]},
+ 'ti-terra':{fx:'nature/earth-spike',cores:TERRA,semente:5,pico:.2,passos:[[.8,2],[2.4,5]]},
+ 'ti-po':{fx:'impacts/heavy-landing',cores:TERRA,o:{stone:'#5c4430'},semente:4,ate:1.2,r:3},
+ 'ti-rabo':{fx:'impacts/ground-slam',cores:TERRA,o:{reach:104,stone:'#5c4430'},semente:11,passos:[[.6,2],[1.8,4]]},
+ 'ti-brado':{fx:'rupterya/onda',cores:TERRA,o:{reach:170},semente:19},
+ 'ti-pedra':{fx:'rupterya/pedra',o:{radius:13},semente:6},
+ // [/selo chefe-15]
  // [selo chefes-10-ao-50]
  // Rei Gosma (nível 10): tudo verde e pegajoso, o mesmo tom do corpo dele
  'gs-pingo':{fx:'water/splash',cores:GOSMA,o:{size:1.5},de:.2,pico:.28,passos:[[.8,2],[1.6,4]]},

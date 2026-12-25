@@ -541,6 +541,7 @@ function abrirBencao(){
 // @include lateral-arte-fenda.js
 // @include lateral-arte-ruptura.js
 // @include lateral-arte-gosma.js
+// @include lateral-arte-vale.js
 // @include lateral-arte-pedra.js
 // @include lateral-arte-teatro.js
 // @include lateral-arte-arena.js
@@ -821,6 +822,7 @@ for(const [id,base,name,nivel,espolio] of [
  entry.speed=old.speed;entry.range=old.range;if(old.labelOffset)entry.labelOffset=old.labelOffset;
  VARIANTES[id]=base;ESPOLIO_DE[id]=espolio||base; // espólio: o do original ou o de um monstro de nível parecido
 }
+const DINO_RESIST={};
 // Chefes das quests: arte em sprites-quests.js, golpes em chefes-golpes.js. `quest` diz ao servidor que não são de sala (sem selo nem núcleo garantidos).
 // [selo chefe-olho]
 {units.q_olho={...units.w_eye};register({id:'q_olho',key:'olho',name:'Olho da Ruptura',level:6,range:2,height:36,kind:'dark',boss:true,quest:true,skills:[{name:'Encarar',type:'encarar'},{name:'Volta dos mundos',type:'ponteiro'},{name:'Chão partido',type:'placas'}]},FRONTIERS[3]);
@@ -851,6 +853,15 @@ VARIANTES.w_ratazana_fenda='w_rat_gigante';ESPOLIO_DE.w_ratazana_fenda=' ';
 MOB_TYPES.w_slime_fenda={...MOB_TYPES.w_slime,name:'Gosma da Ruptura',level:10,hp:197,xp:132,gold:24,dmg:28};definitions.w_slime_fenda={level:10,family:'Gosma',def:14,mdef:11,kind:'poison',resist:{poison:60,pierce:20,fire:-25,ice:-15}};
 VARIANTES.w_slime_fenda='w_slime';ESPOLIO_DE.w_slime_fenda=' ';
 // [/selo chefes-10-ao-50]
+// [selo chefe-15]
+// Vale dos Dinossauros (15): o Tirano e os dois bichos de lá, com a arte do pacote do dono (sprites-dinos.js) em outra cor. Som: do lagarto e da caveira.
+for(const [id,name,level,range,height,kind,base,resist,skills] of [
+ ['w_raptor_fenda','Raptor Jovem',15,1,50,'slash','liz',{ice:-18,nature:10},[{name:'Bote',type:'slash'},{name:'Garra em foice',type:'slash'}]],
+ ['w_dilo_fenda','Dilofossauro Jovem',16,4,54,'poison','w_skull',{poison:40,ice:-18,blunt:-8},[{name:'Cuspe ácido',type:'poison'}]]
+]){units[id]={...units.w_eye};register({id,key:'dino',name,level,range,height,kind,boss:false,skills},FRONTIERS[1]);units[id].lift=0;MOB_TYPES[id].range=range;VARIANTES[id]=base;ESPOLIO_DE[id]=' ';DINO_RESIST[id]=resist}
+units.q_tirano={...units.w_eye};register({id:'q_tirano',key:'tirano',name:'Tirano do Vale',level:16,range:2,height:36,kind:'pierce',boss:true,quest:true,skills:[{name:'Pegadas',type:'pegadas'},{name:'Debandada',type:'debandada'},{name:'Rabada',type:'rabada'}]},FRONTIERS[3]);
+Object.assign(MOB_TYPES.q_tirano,{magiaX:3.5,sobe:1,hp:4300,dmg:28,espera:[6,4.5]});VARIANTES.q_tirano='w_eye';ESPOLIO_DE.q_tirano='';
+// [/selo chefe-15]
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
@@ -1273,6 +1284,10 @@ function installCombat(){
  for(const [id,ataque,resist] of [['q_gosma',{blunt:40,poison:60},{poison:60,slash:12,fire:-20}],['q_colosso',{blunt:100},{slash:10,pierce:4,blunt:-20}],['q_maestro',{magic:40,dark:60},{dark:30,holy:-25}],
   ['q_campeao',{slash:100},{slash:12,blunt:-12}],['q_leviata',{pierce:50,ice:50},{ice:35,poison:15,nature:-20}],['q_fera',{slash:50,fire:25,ice:25},{dark:20,ice:20,fire:-15}]])Object.assign(window.rupteryaRPG.monsterTypes[id],{ataque,resist});
  // [/selo elementos-10-ao-50]
+ // [selo elementos-15]
+ Object.assign(window.rupteryaRPG.monsterTypes.q_tirano,{ataque:{pierce:60,blunt:40},resist:{nature:20,slash:6,ice:-20}});
+ for(const [id,resist] of Object.entries(DINO_RESIST))Object.assign(window.rupteryaRPG.monsterTypes[id],{resist,ataque:{[MOB_TYPES[id].kind]:100}});
+ // [/selo elementos-15]
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
   if(Frontier.sheltered(p))return;if(!m?.cfg?.front)return damage(m,n);
@@ -1761,7 +1776,9 @@ const RPBestiary=window.RPBestiary=(()=>{
  // Os seis chefes têm arte própria, de 3 a 4 vezes a altura do herói (arte/chefes.py). As variantes das hunts seguem com a do pacote.
 // @include sprites-chefes.js
 // @include sprites-quests.js
- for(const [id,u] of Object.entries({...chefesKit,...questsKit})){packs[id]=u;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+// @include sprites-dinos.js
+ const valeKit={w_raptor_fenda:dinosKit.d_raptor,w_dilo_fenda:dinosKit.d_dilo};for(const id in valeKit){delete wake[id];delete idle[id]}Object.assign(moves,{w_raptor_fenda:['Bote','Garra em foice']});
+ for(const [id,u] of Object.entries({...chefesKit,...questsKit,...valeKit})){packs[id]=u;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
  RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch','monk'].includes(id)||base.enabled(id);

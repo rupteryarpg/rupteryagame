@@ -3,7 +3,7 @@
 // `golpe` toca em cada parte que bate. Nos Ecos a mesma cena muda de cor (TINTA).
 // x: {m, h, g, s: lado, o: de onde sai, at: alvo marcado, se: ainda vale?, e: toca, v: manda voando, f: a parte, i: o número dela, casas: as dela}
 const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'rosa'};
-const TOM_CHEFE={q_fera:'ice','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
+const TOM_CHEFE={q_fera:'ice',q_tirano:'gold','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
 const lados=[-1,1];
 const naCasa=(casas,q)=>casas.some(c=>c.gx===q.gx&&c.gy===q.gy);
 // Uma casa sim, outra não, em xadrez: enche a área sem pôr um efeito por casa.
@@ -140,7 +140,26 @@ const CHEFES={
   eclipse:{aviso({m,h,se,e}){const [a,b]=h.fases[0].luas;e('fe-eclipse',(a.x+b.x)/2,a.y-128,{delay:.3,volta:h.fases[0].t-.3,some:.3,surge:.5,se})},golpe({h,o,casas,e}){const [a,b]=h.fases[0].luas,x=(a.x+b.x)/2,l=casas.filter(c=>(c.gx*3+c.gy*5)%7===0);l.forEach((c,k)=>e(c.x<x?'fe-prata':'fe-brasa',c.x,c.y+8,{bate:.02+(k%4)*.02,flip:k%2>0,piso:fundo(c,o)}))}},
   rasgo:{golpe({g,f,casas,o,e}){const q=g.at;casas.filter(c=>(c.gx+c.gy)%2===0||f.forma==='x').forEach((c,k)=>e('fe-chama',c.x,c.y+8,{delay:.012*k,volta:.9,some:.4,surge:.08,flip:c.x<q.x,piso:fundo(c,o),...(f.forma==='x'?{cor:'gelo'}:{})}));for(const k of lados)e('fe-garra',q.x+k*10,q.y,{flip:k<0});e('fe-salto',q.x,q.y+6,{piso:true})}}}
  // [/selo cenas-10-ao-50]
+ // [selo cenas-15]
+ ,q_tirano:{usa:['ti-pegada','ti-terra','ti-rabo','ti-brado','ti-pedra','ti-po'],
+  // Cada passo deixa a pata marcada no chão.
+  pegadas:{aviso({m,e}){e('ti-po',m.x,m.y+4,{delay:.7})},golpe({f,s,e}){const q=f.centro;e('ti-pegada',q.x,q.y+4,{flip:s<0,bate:0,piso:true});for(const k of lados)e('ti-po',q.x+k*44,q.y+(k<0?-14:20),{flip:k<0,piso:k<0})}},
+  // O brado chama os raptores; eles atravessam a sala correndo, fila por fila, e a poeira fica atrás.
+  debandada:{aviso({m,s,h,se,e}){e('ti-brado',m.x+s*50,m.y+4,{delay:.5});h.fases.filter(f=>f.bando).forEach((f,k)=>e('ti-po',f.bando.de*32+16,f.casas[0].y+4,{delay:Math.max(0,f.t-.5),flip:f.bando.s<0,se}))},
+   golpe({f,i,casas,o,e}){if(f.bando)correria(f.bando);const c=casas[(i*5)%casas.length];if(c&&i%2===0)e('ti-po',c.x,c.y+6,{flip:i%4>0,piso:fundo(c,o)})}},
+  rabada:{golpe({m,o,s,i,f,h,casas,e,v}){if(!i){e('ti-rabo',o.x+s*84,o.y+6,{flip:s<0});xadrez(casas).filter((c,k)=>k%3===0).forEach((c,k)=>e('ti-terra',c.x,c.y+8,{bate:.02+.01*k,flip:s<0,piso:fundo(c,o)}));const q=h.fases[1],t=q.t-f.t;for(const [k,p] of q.pedras.entries())arremesso({x:o.x+s*96,y:o.y-30},p,t-.02*(k%3))}
+    else for(const p of f.pedras){e('ti-terra',p.x,p.y+8,{bate:.01});e('ti-po',p.x,p.y+5,{flip:p.x<o.x})}}}}
+ // [/selo cenas-15]
 };
+// [selo correria-15]
+// Os raptores da debandada: a mesma arte dos que moram no vale, um por linha e outro atrás, no passo da área que machuca.
+function correria({linhas,s,de,ate,n}){
+ const RAPTOR='w_raptor_fenda',u=RPFull.kits[RAPTOR],q=u?.anims.walk;if(!q)return;const casa=n/3*.085/n,ini=worldTime,x0=de*32+16-s*20,fim=n*casa+.75;
+ linhas.forEach((gy,k)=>{for(let j=0;j<2;j++){const atraso=j*.26+(k*7%4)*.045,y=gy*32+26;emit('bando',x0,y,{life:fim+atraso,desenha(c,ev,now){const t=now-ini-atraso;if(t<0)return;const x=x0+s*t/casa*32,a=Math.min(1,t*9,(fim-t)*5);if(a<=0)return;c.globalAlpha=.3*a;c.fillStyle='#120c08';c.beginPath();c.ellipse(x,y,22,5,0,0,7);c.fill();c.globalAlpha=a;RPFull.draw(c,RAPTOR,'walk',Math.floor((now+k*.13+j*.2)*17)%q.n,x,y,1,s<0);c.globalAlpha=1}})}})
+}
+// Pedra que sobe em arco e cai no lugar marcado.
+function arremesso(a,b,t){const ini=worldTime,A=EFEITOS['ti-pedra'];emit('ti-pedra',b.x,b.y,{life:t,desenha(c,ev,now){const u=Math.min(1,(now-ini)/t),x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u-Math.sin(Math.PI*u)*120;c.globalAlpha=.32*u;c.fillStyle='#120c08';c.beginPath();c.ellipse(b.x,b.y+4,18*u,6*u,0,0,7);c.fill();c.globalAlpha=1;window.RPOlympFX.sprite(c,'ti-pedra',Math.floor((now-ini)*25)%A.n,x,y,{flip:b.x<a.x})}})}
+// [/selo correria-15]
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];
 function chefao(m,h,quando,se,f,i){
  const C=CHEFES[chefe(m)]?.[h.skill.type],cor=m.cfg.echo?TINTA[m.id]:undefined;
