@@ -33,9 +33,9 @@ def no_varao(a,cabo=150):
 def bambolina(w,h,seed,p=VEL,n=5):
     """a sanefa do alto: gomos de veludo que caem em curva, com franja de ouro"""
     o=vazio(w,h);yy,xx=grade(w,h);l=w/n
-    for k in range(n+1):
-        x0=(k-.5)*l;u=np.clip((xx-x0)/l,0,1);y1=h*.42+(h*.52)*np.sin(np.pi*u)**.8;m=(xx>=x0)&(xx<x0+l)&(yy<y1);d=np.abs(((yy-(h*.52)*np.sin(np.pi*u)**.8*.7)/6.5)%2-1);t=.24+.40*d+.14*np.sin(np.pi*u)-.2*np.exp(-yy/10)+(ruido(w,h,8,8,seed+k)-.5)*.1;o[m]=tinta(np.clip(t,.03,.96),p,.12)[m];z=m&(yy>y1-7);o[z]=tinta(np.clip(.4+.4*((xx.astype(int)%3)==0),.1,.95),OUR,.0)[z]
-    for k in range(n+2):x=(k-.5)*l;z=(np.hypot(xx-x,(yy-6)*.8)<5);o[z]=tinta(np.clip(.8-.08*(xx-x+yy-6),.1,.98),OUR,.1)[z]
+    for k in range(n):
+        x0=k*l;u=np.clip((xx-x0)/l,0,1);y1=h*.42+(h*.52)*np.sin(np.pi*u)**.8;m=(xx>=x0)&(xx<x0+l)&(yy<y1);d=np.abs(((yy-(h*.52)*np.sin(np.pi*u)**.8*.7)/6.5)%2-1);t=.24+.40*d+.14*np.sin(np.pi*u)-.2*np.exp(-yy/10)+(ruido(w,h,8,8,seed+k)-.5)*.1;o[m]=tinta(np.clip(t,.03,.96),p,.12)[m];z=m&(yy>y1-7);o[z]=tinta(np.clip(.4+.4*((xx.astype(int)%3)==0),.1,.95),OUR,.0)[z]
+    for k in range(n+1):x=min(w-7,max(6,k*l));z=(np.hypot(xx-x,(yy-6)*.8)<5);o[z]=tinta(np.clip(.8-.08*(xx-x+yy-6),.1,.98),OUR,.1)[z]
     return contorna(o,'0a0208')
 def mascara(s,seed,ri=1,p=MAR_,partida=0):
     """máscara de teatro: a que ri ou a que chora, com os olhos vazios"""
@@ -129,7 +129,7 @@ def partitura(seed,n=4):
     return np.concatenate(L,1),n
 def longe_(seed,cor_,f):
     """camarotes que sobem no escuro, andar sobre andar, e cortinas sem teto"""
-    o=vazio(1024,250);a,_=camarotes(seed,3,cheio=0);b=recorta(cortina(120,240,seed+1));p=lambda q,x:base(o,q,x,252,True);p(a,190);p(b,400);p(vira(a),620);p(recorta(cortina(96,240,seed+2)),820);p(recorta(cortina(110,240,seed+3)),1000);return indexa(nevoa(o,cor_,f),16)
+    o=vazio(1024,250);a,_=camarotes(seed,3,cheio=0);b=recorta(cortina(120,256,seed+1));p=lambda q,x:base(o,q,x,252,True);p(a,190);p(b,400);p(vira(a),620);p(recorta(cortina(96,256,seed+2)),820);p(recorta(cortina(110,256,seed+3)),1000);return indexa(nevoa(o,cor_,f),16)
 def arcos_longe(seed,cor_,f,w=1408):
     o=vazio(w,170);r=random.Random(seed)
     for k,x in enumerate(range(40,w,176)):base(o,(cadeiras(116,seed+k),tambor(k,1.),harpa(3+k,104),cadeiras(96,seed+k))[k%4],x+r.randrange(-20,20),172,True)
@@ -196,7 +196,7 @@ def teatro3():
     X=1250;c=cena('teatro3',73,[(-80,90,-5),(400,130,-4),(X,190,-3),(1760,110,-4),(2090,80,-5)]);p=lambda a,x,dy:c.poe(recorta(a),x,dy);comum(c,316)
     p(orgao(),X,9);p(no_varao(cortina(160,200,71,abre=1)),X-250,8);p(no_varao(cortina(160,200,73,abre=-1)),X+250,8);p(tambor(13,1.2),X-206,16);p(vira(harpa(7,120)),X+206,15);p(mascara(1.7,75,0),X-330,14)
     p(no_varao(cortina(200,184,77,passo=18)),300,8);p(piano_partido(7),520,13);p(mascara(2.2,79,1),700,13);p(tambor(15,.9),764,16);p(no_varao(cortina(120,184,81,passo=13)),860,9);p(cadeiras(130,83),1690,13);p(no_varao(cortina(150,184,85,abre=1)),1850,8);p(harpa(9,110),1960,12);saidas(c,340,(-1,));p(no_varao(cortina(160,190,87)),2090,14);arruma(c)
-    B_=bambolina(520,52,91);c.im['sanefa']=B_;c.op('i','sanefa',X-260,-148);luz_de_palco(c,[(980,-110,1130,170,'fcdc9c'),(1500,-110,1370,170,'d0b8ec'),(620,-112,700,130,'fcdc9c')]);folhas_(c,((420,-80),(780,-60),(1060,-86),(1440,-80),(1620,-64),(1780,-88)));ribalta(c,(420,620,1600))
+    B_=no_varao(bambolina(520,52,91));c.im['sanefa']=B_;c.op('i','sanefa',X-271,-298);luz_de_palco(c,[(980,-110,1130,170,'fcdc9c'),(1500,-110,1370,170,'d0b8ec'),(620,-112,700,130,'fcdc9c')]);folhas_(c,((420,-80),(780,-60),(1060,-86),(1440,-80),(1620,-64),(1780,-88)));ribalta(c,(420,620,1600))
     for x,y,s,ri,am,per,f in ((1060,-70,1.,0,4.,7.2,0),(1446,-62,1.1,1,3.4,6.4,1.4)):flutua(c,mascara(s,int(x),ri),x,y,am,per,f)
     c.LZ+=[[X,-90,170,'#b87c34'],[X,30,190,'#b87c34',.26]];return fecha(c,[['vento',1024,1500,.3]],rod(27),'542c68','684c8c','8a6a78 684c60',ar_(),('04020a','fce0a0'))
 if __name__=='__main__':roda_vivo('teatro',[teatro1,teatro2,teatro3],'Teatro sem Céu (quest do nível 25).')

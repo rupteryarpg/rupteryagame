@@ -1,7 +1,7 @@
 -- Quests por nível. O jogo mostra a lista, as falas e o mapa; o servidor decide quem pode aceitar, conta os abates, abre a ruptura
 -- (um andar só do jogador, ou da party dele, nos mesmos andares reservados da dungeon) e confere o resgate e o chefe.
 -- As regras (nível, passos, bichos) vêm de quests.json por `node servidor/gerar-quests.cjs` e entram em cat_config 'quests'.
--- Recompensa: o dono ainda não definiu. Nenhum ouro, XP ou item é dado por terminar uma quest.
+-- Recompensa: não é daqui. Quem entrega o prêmio de cada quest é premios.sql, que roda depois deste arquivo.
 -- Aplique depois de dungeon.sql e de fila-por-andar.sql. Rodar de novo não muda nada. Nenhuma conta, personagem ou item é alterado.
 -- Para voltar atrás: desfazer-quests.sql. Para fechar uma quest sem desfazer:
 -- update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{lista,q005,pronta}','false') where chave='quests';

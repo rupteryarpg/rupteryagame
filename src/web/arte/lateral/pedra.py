@@ -62,7 +62,7 @@ def gigante_inacabado(seed=9,f=1.14):
     """a estátua que ficou no meio: com os pés ainda presos no bloco, o corpo lavrado, sem a cabeça. As emendas já acenderam"""
     a=pose('huge',PAC,'idle',0);h,w=a.shape[:2];yy,xx=grade(w,h);t=a.copy();t[(yy<h*.30)&(np.abs(xx-w*.62)<w*.22)]=0;t[yy<h*.24]=0;t=maior(t,2,30);t=amplia(t,f,PG,seed,detalhe=.13,suave=.6);H,W=t.shape[:2]
     B=vazio(W+60,H+8);cola(B,t,30,0);W2,h2=W+60,34;m=silhueta(W2,h2,lambda u:(.62+.34*(1-abs(2*u-1))**.5+.08*math.sin(u*17+1)) if .02<u<.98 else 0,seed+3,4,16);q=rocha(m,seed+5,PR,26,.6,volume=.6);cola(B,contorna(q,'141a1e')[1:-1,1:-1],0,H+8-h2);trinca(B,seed+7,PG,8,comp=(14,44));return emenda(recorta(B),seed+9,11)
-def longe_(seed,cor_,f,w=1408):return indexa(nevoa(troca(C.telhados_de_tras(w,150,seed,'8c9c9c',.1),P,.12,.92),cor_,f),14)
+def longe_(seed,cor_,f,w=1408):return indexa(nevoa(troca(C.telhados_de_tras(w,210,seed,'8c9c9c',.1),P,.12,.92),cor_,f),14)
 def torres_longe(seed,cor_,f):
     o=vazio(1024,210);p=lambda a,x:base(o,a,x,212,True);G_=lambda a:de_pedra(a,seed,P,4)
     p(G_(C.castelo_longe(C.PED)),300);p(G_(C.torre_redonda(40,110,seed,cone=54)),640);p(G_(C.torre_redonda(30,86,seed+3,cone=46)),720);p(G_(C.moinho_longe(C.PED)),900);p(G_(C.torre_redonda(34,72,seed+5,cone=44)),60)
@@ -70,7 +70,7 @@ def torres_longe(seed,cor_,f):
 def cena(chave,seed,elev):
     D_=np.zeros((CHAO+BARRA,LARG),bool);piso,_,_=lajes_do_mundo(seed+60,PR[1:],(26,46),(22,32),amb=.50,dif=.40,mancha=.14,junta=1.2,tons=.16)
     return abre(chave,'2a3a48','12181c',CEU,[('*nuvens',corre_nuvem(1024,90,15,NUV,5,(150,300),(30,60),luz=(.5,-.7)),.07,-190,1.6),('*longe',torres_longe(3,'c4c8a8',.56),.18,-206),('n',.24,-44,44,'e6dcb4',.34,-5,39),
-        ('*meio',longe_(7,'94a69e',.34),.36,-134),('n',.44,-34,38,'d8d4b0',.22,14,47)],piso,PR,seed,elev,'fcf4d0',pal('2e383c 48565a 64767a 839598'))
+        ('*meio',longe_(7,'94a69e',.34),.36,-194),('n',.44,-34,38,'d8d4b0',.22,14,47)],piso,PR,seed,elev,'fcf4d0',pal('2e383c 48565a 64767a 839598'))
 def poeira_():return [('poeira',44,['f8f0d0','c4c8a8','ffffff'],-112,150),('poeira',18,['e4ece6','a4b4b4'],-60,150)]
 def rod(L):return (pal('0a0e12 141a20 242e36 3a4a54 7c8c90'),L)
 PRETO=pal('0a0e12 141a20 242e36 3a4a54 566870 7c8c90')

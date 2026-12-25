@@ -104,7 +104,7 @@ def vale1():
     p(barraca_caida(3),740,17);peca_=lambda a:a if isinstance(a,np.ndarray) else recorta(a.o);p(peca_(C.caixote(3)),836,20);p(peca_(C.barril(5)),646,19);p(peca_(C.saco(9)),862,25);p(estaca_torta(70,7,CASCA,pal('4a3c30 6a5a44 a08c68 d0bc90'),2),610,12)
     p(BO.tronco_caido(150,58,5,TRONCO,MATO[1:]),1420,16);p(corta_(PALM_B),560,10);p(rocha_modelada(84,48,[(24,48,22),(42,34,26),(62,48,20)],5,PEDRA,16,5,.6),1640,12);p(fossil(11),1096+34,12)
     for x,k in ((330,0),(930,4),(1310,0),(1700,3)):p(BROMS[k],x,13)
-    c.LZ+=[[1290,-60,120,'#e8ffc0',.30],[500,-50,110,'#e8ffc0',.26]];return acaba_vale(c,1,g,G,[['vento',1024,1500,.4]])
+    c.LZ+=[[1290,-60,120,'#e8ffc0',.30],[500,-50,110,'#e8ffc0',.26]];return acaba_vale(c,1,g,G,[['vento',1024,1500,.4]],lambda x:not(690<x<795 or 815<x<878 or 1345<x<1495 or 1600<x<1682))
 def ninho_cheio(w,h,s_,n,parte=None):
     GAL=pal('16140e 302a1a 50462a 746840 9c905c c4bc84');OV=pal('38504c 5c8078 88aca0 b8d4c0 e0f0dc fcfff4');MO=pal('3c6858 5c8c70 88b088');na,nb=ninho(w,h,s_,GAL);nn=na.copy()
     for k in range(n):base(nn,ovo(22,30,s_*7+k,OV,MO,k==parte),int(w*.27+k*w*.46/max(1,n-1)),h*.56+(k%2)*2)
@@ -121,7 +121,7 @@ def vale2():
     for x,dy,h_,s_,i_ in ((110,8,140,41,.12),(820,8,124,43,-.10),(1690,8,146,47,.08),(1830,7,110,49,-.12)):poe_palmeira(c,g,x,dy,h_,s_,inc=i_,p=FOLHAS if s_%4==1 else FOLHA)
     p(rocha_modelada(104,60,[(32,60,28),(52,40,32),(74,60,28)],9,PEDRA,16,5,.6),1408,11);p(BO.tronco_caido(140,54,9,TRONCO,MATO[1:]),930-10,12)
     for x,k in ((250,0),(470,3),(1010,4),(1590,0),(1880,2)):p(BROMS[k],x,13)
-    c.solta('borboleta',5,[('e8f8a0','ffffff'),('f0904c','fce0a0')],-70,60);c.LZ+=[[850,-60,130,'#e8ffc0',.32]];return acaba_vale(c,2,g,G,[['vento',1024,1500,.3]])
+    c.solta('borboleta',5,[('e8f8a0','ffffff'),('f0904c','fce0a0')],-70,60);c.LZ+=[[850,-60,130,'#e8ffc0',.32]];return acaba_vale(c,2,g,G,[['vento',1024,1500,.3]],lambda x:not 1355<x<1560)
 def boca_da_toca(seed=5,w=430,h=196):
     """o paredão com a caverna do Tirano: arco escuro, três riscos de garra de cada lado e musgo que pende"""
     a=falesia(w,h,seed,PEDRA,MATO[2:],None,2);H,W=a.shape[:2];yy,xx=grade(W,H);cx=W*.50;hb=H*.62;n=(fbm(W,H,22,22,seed+3,3)-.5)*.30;d=np.hypot((xx-cx)/(W*.20),np.minimum(0,(yy-(H-hb*.50)))/(hb*.50))+n;z=(d<1)&(a[...,3]>0);v=np.clip(1-d,0,1)
@@ -150,5 +150,5 @@ def vale3():
     for k,(x,dy) in enumerate(((610,24),(806,27),(1296,28),(1560,24),(330,22))):p(ossada_solta(2+k),x,dy)
     for x,dy,h_,s_,i_ in ((330,8,130,51,.12),(660,7,104,53,-.12),(1600,8,120,55,.10),(2060,8,134,57,-.08)):poe_palmeira(c,g,x,dy,h_,s_,inc=i_,p=FOLHAS if s_%4==3 else FOLHA)
     for x,k in ((250,1),(570,4),(1420,2),(1790,0)):p(BROMS[k],x,13)
-    c.LZ+=[[X-300,-70,140,'#e8ffc0',.28],[X+330,-70,140,'#e8ffc0',.28]];return acaba_vale(c,3,g,G,[['vento',1024,1500,.5]],lambda x:not 924<x<1124)
+    c.LZ+=[[X-300,-70,140,'#e8ffc0',.28],[X+330,-70,140,'#e8ffc0',.28]];return acaba_vale(c,3,g,G,[['vento',1024,1500,.5]],lambda x:not(672<x<730 or 805<x<1250))
 if __name__=='__main__':roda_vivo('vale',[vale1,vale2,vale3],'Vale dos Dinossauros (quest do nível 15): a arte do Vale da Caldeira (dino.py) de manhã, na mata fechada.')

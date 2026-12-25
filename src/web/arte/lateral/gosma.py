@@ -17,6 +17,13 @@ def geleia(b,p,seed,forte=1.,bolhas=10,m=None):
     for _ in range(bolhas if len(ys) else 0):
         k=r.randrange(len(ys));x,y=xs[k],ys[k];R=r.choice((2.3,2.3,3.3,4.4,5.4));q=np.hypot(xx-x,yy-y);z=(q<R)&al;o[z,:3]=p[2 if R>4 else 3];z=(q<R)&(q>=R-1.05)&al;o[z,:3]=p[5];z=(q<R-1.05)&(xx-x+yy-y<-R*.55)&al;o[z,:3]=p[7]
     return contorna(o,'%02x%02x%02x'%tuple((p[0]*.8).astype(int)))
+def roi_o_pe(o,p,seed):
+    """o pé não é uma linha: cada trecho para num ponto, e perde o brilho"""
+    h_,w_=o.shape[:2];n=ruido(w_,1,9,1,seed+9)[0]*3+ruido(w_,1,3,1,seed+11)[0]*2
+    for x in range(w_):
+        ys=np.where(o[:,x,3]>0)[0]
+        if len(ys) and ys[-1]>h_-9:y=ys[-1]+1-int(round(n[x]));o[y:,x]=0;o[max(0,y-5):y,x,:3]=p[2 if y-3>ys[0] else 1];o[max(0,y-2):y,x,:3]=p[1]
+    return o
 def monte_de_gosma(w,h,seed,p=G,pontas=4,bolhas=8):
     """monte que escorre: massas que se fundem, línguas que descem pelo pé e fios que sobem e pendem de volta"""
     r=random.Random(seed);M=int(w*.12)+12;W,H=w+M*2,h+16;b=Barro(W,H);t=[];n=4+w//50
@@ -28,11 +35,7 @@ def monte_de_gosma(w,h,seed,p=G,pontas=4,bolhas=8):
             if r.random()<.55:b.tubo([(x0,y0+3,4.5),((x0+x1)/2,min(y0,y1)-r.uniform(2,9),2.4),(x1,y1+3,4.5)],k=5,z=5)
         for x,y in t:                                                        # dobra que escorre pela frente
             if r.random()<.8:l=r.uniform(.3,.62)*h;b.tubo([(x-4,y+5,5.),(x+r.uniform(-5,5),y+l*.6,4.),(x+r.uniform(-6,6),y+l,6.4)],z=11,k=4)
-    o=recorta(geleia(b,p,seed,bolhas=bolhas)[:H-3]);h_,w_=o.shape[:2];n=ruido(w_,1,9,1,seed+9)[0]*3+ruido(w_,1,3,1,seed+11)[0]*2                       # o pé não é uma linha: cada trecho para num ponto, e perde o brilho
-    for x in range(w_):
-        ys=np.where(o[:,x,3]>0)[0]
-        if len(ys):y=ys[-1]+1-int(round(n[x]));o[y:,x]=0;o[max(0,y-5):y,x,:3]=p[2 if y-3>ys[0] else 1];o[max(0,y-2):y,x,:3]=p[1]
-    return o
+    return roi_o_pe(recorta(geleia(b,p,seed,bolhas=bolhas)[:H-3]),p,seed)
 def fio_de_gosma(h,seed,p=G,larg=9.):
     """coluna de gosma que liga o chão ao alto, fina no meio, com um nó que desce"""
     r=random.Random(seed);W=int(larg*5+16);b=Barro(W,h+4);c=W/2;b.tubo([(c+r.uniform(-4,4),-4,larg*1.7),(c+2,h*.22,larg*.62),(c-3,h*.55,larg*.42),(c+1,h*.80,larg*.80),(c,h+4,larg*2.1)],ach=.9)
@@ -89,9 +92,9 @@ def coroa_afundada(seed=7,W=280,H=150):
     a=b.pinta([OU,pal('2a0614 5c0e24 a01e34 dc4450 fc9c90 ffe4d4'),pal('06203a 0c4470 1c7cb0 4cbce0 a8ecf8 f4ffff')],seed,amb=.20,dif=.70,mancha=.12,limpo=5,pont=0,alcance=14);a=contorna(a,'120804')
     # a gosma que escorre: tampa o pé e desce por duas pontas
     g=Barro(W,H+10);
-    for x,l in ((20,34),(70,40),(128,46),(190,42),(246,36)):g.bola(x,H+4,l,26,rz=16,k=12)
+    for x,l in ((38,34),(70,40),(128,46),(190,42),(240,36)):g.bola(x,H+4,l,26,rz=16,k=12)
     for P in ([(113,62,3),(110,82,8),(114,102,13),(108,132,26)],[(205,74,3),(208,92,8),(203,110,12),(210,134,24)],[(50,92,3),(46,108,9),(44,130,20)]):g.tubo([(x,y,r) for x,y,r in P],k=9,z=20)
-    s=geleia(g,G,seed+3,bolhas=16);o=vazio(W,H+10);cola(o,a,0,0);cola(o,s,0,0);return recorta(o[:H+6])
+    s=geleia(g,G,seed+3,bolhas=16);o=vazio(W,H+10);cola(o,a,0,0);cola(o,s,0,0);return roi_o_pe(recorta(o[:H+4]),G,seed)
 def osso_na_gosma(seed):return recorta(ossada_solta(1+seed%3))
 def barril_(seed):return recorta(C.barril(seed,20,25))
 def cena(chave,seed,elev,L_longe,L_meio):
@@ -126,7 +129,7 @@ def gosma2():
 def gosma3():
     c=cena('gosma3',73,[(-80,90,-9),(200,80,-9),(640,90,-8),(1250,150,-5),(1760,90,-9),(2090,80,-10)],None,((60,130,64),(360,180,90),(700,150,72),(1000,210,106)))
     p=lambda a,x,dy:c.poe(recorta(a),x,dy);beira(c,316,PM,50,lambda x:1090<x<1410);X=1250;poca_de_gosma(c,35,[(X,18,190,15),(260,36,80,14),(700,150,90,12),(1720,40,74,14),(1900,140,60,12)])
-    p(coroa_afundada(),X,14);c.LZ+=[[X,-60,150,'#a8a030'],[X,30,190,'#5cb040',.30]]
+    p(coroa_afundada(),X,14);pedras_no_pe(p,X,250,163,PM,15,(12,26),7);c.LZ+=[[X,-60,150,'#a8a030'],[X,30,190,'#5cb040',.30]]
     p(fio_de_gosma(300,31,G,11.),X-218,10);p(fio_de_gosma(300,33,GA,9.),X+214,11);p(monte_de_gosma(74,28,91),X-176,15);p(monte_de_gosma(66,24,93,GA),X+168,15)
     p(monte_de_gosma(150,92,95,GA),270,10);pedras_no_pe(p,270,150,157,PM,12,(12,26),4);p(barril_(13),360,16);p(O.feixe(150,11,TIJ,0),560,8);p(O.feixe(96,13,TIJ,26),640,11);pedras_no_pe(p,600,110,31,TIJ,14,(16,30),5);p(monte_de_gosma(60,34,97),600,15)
     p(monte_de_gosma(100,44,99),830,13);p(A.coluna(134,13,TIJ,7,-1),1640,9);pedras_no_pe(p,1660,100,33,TIJ,15,(18,30),4);p(monte_de_gosma(130,70,101),1790,11);pedras_no_pe(p,1790,130,159,PM,13,(12,26),4);saidas(c,340,(-1,));p(monte_de_gosma(170,130,103,GA),2090,14);pedras_no_pe(p,2060,120,161,PM,16,(12,26),4);arruma(c)

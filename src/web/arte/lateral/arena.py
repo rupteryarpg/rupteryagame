@@ -14,7 +14,7 @@ NUV=pal('5c2434 943c3c c86848 f0a45c fcdc98')
 def porta_do_mundo(k,seed,meia=44,alto=100,p=TR,escuro_=0):
     """arco de pedra que dá para outro mundo: aduelas gastas, a grade de ferro baixada e, atrás dela, o céu e o chão de lá"""
     e=15;W=int(meia*2+e*2+16);H=alto+e+8;o=vazio(W,H);yy,xx=grade(W,H);c=W/2-.5;ym=e+meia+2;X=np.abs(xx-c);d=np.where(yy<ym,np.hypot(xx-c,yy-ym),X);vao=(d<meia);r=np.random.RandomState(seed)
-    anel_=(d>=meia)&(d<meia+e);an=np.where(yy<ym,np.floor((np.arctan2(ym-yy,xx-c)/math.pi)*11),20+np.floor((yy-ym)/13)+40*(xx>c)).astype(int);tn=r.rand(120)[an%120];t=.58+(tn-.5)*.34-.015*(xx-c)*.5-.008*(yy-H/2)+(fbm(W,H,7,6,seed,3)-.5)*.4-.02*(d-meia);f=np.where(yy<ym,((np.arctan2(ym-yy,xx-c)/math.pi)*11)%1,((yy-ym)/13)%1);t=np.where((f<.07)|(f>.95),t-.32,t);o[anel_]=tinta(np.clip(t,.04,.97),p,.1)[anel_]
+    anel_=(d>=meia)&(d<meia+e);an=np.where(yy<ym,np.floor((np.arctan2(ym-yy,xx-c)/math.pi)*11),20+np.floor((yy-ym)/13)+40*(xx>c)).astype(int);tn=r.rand(120)[an%120];t=.58+(tn-.5)*.34-.015*(xx-c)*.22-.008*(yy-H/2)+(fbm(W,H,7,6,seed,3)-.5)*.4-.02*(d-meia);f=np.where(yy<ym,((np.arctan2(ym-yy,xx-c)/math.pi)*11)%1,((yy-ym)/13)%1);t=np.where((f<.07)|(f>.95),t-.32,t);o[anel_]=tinta(np.clip(t,.04,.97),p,.1)[anel_]
     for q in (-1,1):z=(np.abs(xx-c-q*(meia+e*.5))<e*.72)&(yy>=ym-4)&(yy<ym+3);o[z]=tinta(np.clip(.80-.08*(yy-ym+4)-.01*q*(xx-c),.05,.98),p,.1)[z];z=(np.abs(xx-c-q*(meia+e*.5))<e*.78)&(yy>=H-10);o[z]=tinta(np.clip(.72-.05*(yy-H+10)-.01*(xx-c),.05,.98),p,.1)[z]
     M=MUNDOS[k];w2=int(meia*2+4);cu=firmamento(M[0],seed,.9,.05,256,alto+10)[:,:w2+8];q=vazio(w2,alto);q[:]=cu[-alto:,4:4+w2];v=vista(k,240,130,seed+200);v=v[:,(240-w2)//2:(240-w2)//2+w2];cola(q,v,0,alto-v.shape[0]-22);ch=pal(M[2]);y2=np.arange(alto)[:,None]+0*q[...,0].astype(int);z=y2>=alto-22;n=(fbm(w2,alto,14,6,seed+3,3)-.5)*.5;q[z]=tinta(np.clip(.52+n+(y2-alto+22)*.004,.05,.95),ch,.1)[z]
     x0=int(c-w2/2)+1;S=vazio(W,H);cola(S,q,x0,H-alto);o[vao]=S[vao];s=nd.distance_transform_edt(np.pad(vao,((1,0),(1,1)),mode='constant'))[1:,1:-1]
@@ -24,7 +24,7 @@ def porta_do_mundo(k,seed,meia=44,alto=100,p=TR,escuro_=0):
     for x in L:
         z=vao&(np.abs(xx-x)<2.1-1.6*np.clip((yy-(H-9))/7,0,1))&(yy<H-2);o[z]=tinta(np.clip(.60-.20*(xx-x),.05,.95),AÇO,.0)[z];z=vao&(xx>=x+2.6)&(xx<x+3.6)&(yy<H-6);o[z,:3]=(o[z,:3]*.5).astype(np.uint8)
         for y in range(int(ym-meia*.45),H-14,26):z=vao&(np.hypot(xx-x,yy-y)<2.6);o[z]=tinta(np.clip(.78-.13*(xx-x+yy-y),.05,.97),BZ,.0)[z]
-    kx=(X<8)&(yy<e+4);o[kx]=tinta(np.clip(.8-.03*(xx-c)-.03*yy,.1,.98),BZ,.1)[kx];o[...,3]=np.where(vao|anel_|(o[...,3]>0),255,0);return contorna(gasta(o,seed+5,(10,26)),'180c14')
+    kx=(X<8)&(yy<e+4);o[kx]=tinta(np.clip(.8-.03*(xx-c)-.03*yy,.1,.98),BZ,.1)[kx];o[...,3]=np.where(vao|anel_|(o[...,3]>0),255,0);return contorna(o,'180c14')
 def campeao(k,arq,an,q,seed,nome=0,v=0,racha=2,f=1.):
     """estátua de bronze de quem já ganhou, no pedestal com a coroa de louros gravada"""
     for t in (an,'run','move','idle'):
