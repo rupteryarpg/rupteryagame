@@ -77,7 +77,7 @@ const stars=(()=>{
  function awake(i){return !!i?.echoOf&&!!i.starTag&&!!p&&active()===i.starTag&&wallet().marks[i.starTag]?.piece===primary(i)}
  function effective(i){
    // As linhas da própria peça e a infusão (oficios.js) valem por cima do catálogo.
-   const peca=x=>window.RPOficios?RPOficios.peca(x):x
+   const peca=x=>RPForca.soMago(window.RPOficios?RPOficios.peca(x):x)
    if(!awake(i))return peca(i)
    return peca({...i,stats:i.desperto,values:i.valoresDesperto})
  }

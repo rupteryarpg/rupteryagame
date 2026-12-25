@@ -2,11 +2,17 @@
 -- Anéis, colares, peças de chefe e Ecos mais fortes (pedido do dono, 25/12/2026): "os itens míticos e de bosses devem realmente trazer uma
 -- diferença"; Eco desperto por 3 horas, 5 mil de ouro, 12 horas de recarga depois, e melhor quando está desligado.
 --  1. Atributos novos no catálogo. Quem já tem a peça recebe os valores novos; nenhuma conta, mochila ou ouro muda.
---  2. Eco desligado: 60% da peça original; desperto: 140%, agora também em dano %, roubo, resistência e efeitos, e com as jóias da peça.
+--  2. Eco desligado: 70% da peça original; desperto: 140%, agora também em dano %, roubo, resistência e efeitos, e com as jóias da peça.
 --  3. Poder: dano físico só conta para quem bate com físico, e o crítico vale o que rende.
 -- Números em cat_config 'eco'. Os prazos (3 h e 15 h) estão nas funções. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada.
 insert into rp_pixel_private.cat_config(chave,valor) values('eco',$c$[[CONFIG]]$c$) on conflict(chave) do update set valor=excluded.valor;
 [[ITENS]]
+-- "Dano físico" em peça que só mago veste vale como dano mágico, também nas linhas próprias de cada peça.
+create or replace function rp_pixel_private.so_mago(classes text[],a jsonb) returns jsonb language sql immutable set search_path to '' as $$
+  select case when a ? 'fisico' and classes && array['mage','pyro','clerig'] and not classes && array['glad','viking','arch','dwarf','monk']
+    then (a-'fisico')||jsonb_build_object('magico',coalesce((a->>'magico')::numeric,0)+(a->>'fisico')::numeric) else a end
+$$;
+revoke all on function rp_pixel_private.so_mago(text[],jsonb) from public,anon,authenticated;
 -- Marca, só para a conta da ficha, a peça Eco que está desperta agora.
 create or replace function rp_pixel_private.eco_acorda(conta uuid,heroi text,c jsonb) returns jsonb language plpgsql stable set search_path to '' as $$
 declare w rp_pixel_private.star_wallets%rowtype;
@@ -36,11 +42,11 @@ begin
   if position($n$select rp_pixel_private.combate_ficha(rp_pixel_private.ficha_v1(conta,heroi,x.c),heroi,x.c) from (select rp_pixel_private.eco_acorda(conta,heroi,c) c) x$n$ in src)=0 then antes:=src; src:=replace(src,$a$select rp_pixel_private.combate_ficha(rp_pixel_private.ficha_v1(conta,heroi,c),heroi,c)$a$,$b$select rp_pixel_private.combate_ficha(rp_pixel_private.ficha_v1(conta,heroi,x.c),heroi,x.c) from (select rp_pixel_private.eco_acorda(conta,heroi,c) c) x$b$);
     if src=antes then raise exception 'forca-itens: ficha_v2 mudou'; end if; execute src; end if;
   src:=pg_get_functiondef('rp_pixel_private.atributos_peca(rp_pixel_private.cat_itens,jsonb)'::regprocedure);
-  if position($n$then return a; end if;
+  if position($n$then return rp_pixel_private.so_mago(i.classes,a); end if;
   -- Eco desperto (forca-itens.sql): a marca `eco` só existe na conta da ficha, nunca na mochila.
   if jo ? 'eco' then a:=coalesce((select s.valor->'pecas'->i.id from rp_pixel_private.cat_config s where s.chave='eco'),a); end if;
 $n$ in src)=0 then antes:=src; src:=replace(src,$a$then return a; end if;
-$a$,$b$then return a; end if;
+$a$,$b$then return rp_pixel_private.so_mago(i.classes,a); end if;
   -- Eco desperto (forca-itens.sql): a marca `eco` só existe na conta da ficha, nunca na mochila.
   if jo ? 'eco' then a:=coalesce((select s.valor->'pecas'->i.id from rp_pixel_private.cat_config s where s.chave='eco'),a); end if;
 $b$);
@@ -55,7 +61,7 @@ $b$);
     if i.id is null or i.id is distinct from payload->>'item' then erro:='mudou';
     elsif i.eco_de is null or total is null or payload->>'ouro' is distinct from total::text then erro:='mudou';
     elsif exists(select from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch and w.marks ? (x->>1)
-      and (w.marks->(x->>1)->>'piece' is distinct from i.base or w.marks->(x->>1)->>'slot' is distinct from k)) then erro:='mudou';
+      and (w.marks->(x->>1)->>'piece' is distinct from i.base or replace(w.marks->(x->>1)->>'slot','ring2','ring') is distinct from replace(k,'ring2','ring'))) then erro:='mudou';
     elsif exists(select from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch and w.activated+interval '15 hours'>clock_timestamp()) then erro:='recarga';
     elsif (c->>'gold')::bigint<total then erro:='sem_ouro'; else
       marca:=coalesce(x->>1,left(replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),24));
@@ -72,7 +78,7 @@ $b$);
     if i.id is null or i.id is distinct from payload->>'item' then erro:='mudou';
     elsif i.eco_de is null or total is null or payload->>'ouro' is distinct from total::text then erro:='mudou';
     elsif exists(select from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch and w.marks ? (x->>1)
-      and (w.marks->(x->>1)->>'piece' is distinct from i.base or w.marks->(x->>1)->>'slot' is distinct from k)) then erro:='mudou';
+      and (w.marks->(x->>1)->>'piece' is distinct from i.base or replace(w.marks->(x->>1)->>'slot','ring2','ring') is distinct from replace(k,'ring2','ring'))) then erro:='mudou';
     elsif exists(select from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch and w.activated+interval '15 hours'>clock_timestamp()) then erro:='recarga';
     elsif (c->>'gold')::bigint<total then erro:='sem_ouro'; else
       marca:=coalesce(x->>1,left(replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),24));
@@ -107,6 +113,20 @@ $a$,$b$      jsonb_build_object('lease',tab,'class_id',ch,'slot',payload->>'slot
     if res->'stellar'->>'error' is not null then raise exception 'despertar_recusado'; end if;
 $b$);
     if src=antes then raise exception 'forca-itens: despertar mudou'; end if; execute src; end if;
+  src:=pg_get_functiondef('rp_pixel_private.atributos_peca(rp_pixel_private.cat_itens,jsonb)'::regprocedure);
+  if position($n$  end loop;
+  return rp_pixel_private.so_mago$n$ in src)=0 then antes:=src; src:=replace(src,$a$  end loop;
+  return a;
+$a$,$b$  end loop;
+  return rp_pixel_private.so_mago(i.classes,a);
+$b$);
+    if src=antes then raise exception 'forca-itens: atributos_peca mudou'; end if; execute src; end if;
+  src:=pg_get_functiondef('rp_pixel_private.stellar_command(text,jsonb)'::regprocedure);
+  if position($n$coalesce(prior,'{}')||$n$ in src)=0 then antes:=src; src:=replace(src,$a$a.marks:=jsonb_set(a.marks,array[tag],jsonb_build_object('piece',piece,'slot',slot_id,$a$,$b$a.marks:=jsonb_set(a.marks,array[tag],coalesce(prior,'{}')||jsonb_build_object('piece',piece,'slot',replace(slot_id,'ring2','ring'),$b$);
+    if src=antes then raise exception 'forca-itens: stellar_command mudou'; end if; execute src; end if;
+  src:=pg_get_functiondef('rp_pixel_private.stellar_command(text,jsonb)'::regprocedure);
+  if position($n$replace(prior->>'slot'$n$ in src)=0 then antes:=src; src:=replace(src,$a$prior->>'slot' is distinct from slot_id$a$,$b$replace(prior->>'slot','ring2','ring') is distinct from replace(slot_id,'ring2','ring')$b$);
+    if src=antes then raise exception 'forca-itens: stellar_command mudou'; end if; execute src; end if;
 end $migration$;
 -- Fichas em uso são refeitas no próximo pedido de cada jogador.
 update rp_pixel_private.combate set ficha_ate=clock_timestamp()-interval '1 second';
@@ -116,6 +136,20 @@ update rp_pixel_private.combate set ficha_ate=clock_timestamp()-interval '1 seco
 do $migration$
 declare src text; antes text;
 begin
+  src:=pg_get_functiondef('rp_pixel_private.stellar_command(text,jsonb)'::regprocedure);
+  if position($n$replace(prior->>'slot'$n$ in src)>0 then antes:=src; src:=replace(src,$a$replace(prior->>'slot','ring2','ring') is distinct from replace(slot_id,'ring2','ring')$a$,$b$prior->>'slot' is distinct from slot_id$b$);
+    if src=antes then raise exception 'forca-itens: stellar_command mudou'; end if; execute src; end if;
+  src:=pg_get_functiondef('rp_pixel_private.stellar_command(text,jsonb)'::regprocedure);
+  if position($n$coalesce(prior,'{}')||$n$ in src)>0 then antes:=src; src:=replace(src,$a$a.marks:=jsonb_set(a.marks,array[tag],coalesce(prior,'{}')||jsonb_build_object('piece',piece,'slot',replace(slot_id,'ring2','ring'),$a$,$b$a.marks:=jsonb_set(a.marks,array[tag],jsonb_build_object('piece',piece,'slot',slot_id,$b$);
+    if src=antes then raise exception 'forca-itens: stellar_command mudou'; end if; execute src; end if;
+  src:=pg_get_functiondef('rp_pixel_private.atributos_peca(rp_pixel_private.cat_itens,jsonb)'::regprocedure);
+  if position($n$  end loop;
+  return rp_pixel_private.so_mago$n$ in src)>0 then antes:=src; src:=replace(src,$a$  end loop;
+  return rp_pixel_private.so_mago(i.classes,a);
+$a$,$b$  end loop;
+  return a;
+$b$);
+    if src=antes then raise exception 'forca-itens: atributos_peca mudou'; end if; execute src; end if;
   src:=pg_get_functiondef('rp_pixel_private.jogo_command(text,jsonb)'::regprocedure);
   if position($n$      jsonb_build_object('lease',tab,'class_id',ch,'slot',payload->>'slot','tag',marca,'piece',i.base,'choice',payload->>'escolha'));
     -- Recusou depois de cobrar: desfaz o pedido inteiro, com o ouro.
@@ -152,7 +186,7 @@ $b$);
     if i.id is null or i.id is distinct from payload->>'item' then erro:='mudou';
     elsif i.eco_de is null or total is null or payload->>'ouro' is distinct from total::text then erro:='mudou';
     elsif exists(select from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch and w.marks ? (x->>1)
-      and (w.marks->(x->>1)->>'piece' is distinct from i.base or w.marks->(x->>1)->>'slot' is distinct from k)) then erro:='mudou';
+      and (w.marks->(x->>1)->>'piece' is distinct from i.base or replace(w.marks->(x->>1)->>'slot','ring2','ring') is distinct from replace(k,'ring2','ring'))) then erro:='mudou';
     elsif exists(select from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch and w.activated+interval '15 hours'>clock_timestamp()) then erro:='recarga';
     elsif (c->>'gold')::bigint<total then erro:='sem_ouro'; else
       marca:=coalesce(x->>1,left(replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),24));
@@ -165,7 +199,7 @@ $b$);
     if i.id is null or i.id is distinct from payload->>'item' then erro:='mudou';
     elsif i.eco_de is null or total is null or payload->>'ouro' is distinct from total::text then erro:='mudou';
     elsif exists(select from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch and w.marks ? (x->>1)
-      and (w.marks->(x->>1)->>'piece' is distinct from i.base or w.marks->(x->>1)->>'slot' is distinct from k)) then erro:='mudou';
+      and (w.marks->(x->>1)->>'piece' is distinct from i.base or replace(w.marks->(x->>1)->>'slot','ring2','ring') is distinct from replace(k,'ring2','ring'))) then erro:='mudou';
     elsif exists(select from rp_pixel_private.star_wallets w where w.owner_id=me and w.hero=ch and w.activated+interval '15 hours'>clock_timestamp()) then erro:='recarga';
     elsif (c->>'gold')::bigint<total then erro:='sem_ouro'; else
       marca:=coalesce(x->>1,left(replace(gen_random_uuid()::text||gen_random_uuid()::text,'-',''),24));
@@ -182,10 +216,10 @@ $b$);
   if position($n$a.activated+interval '15 hours'>t$n$ in src)>0 then antes:=src; src:=replace(src,$a$a.activated+interval '15 hours'>t$a$,$b$a.activated+interval '24 hours'>t$b$);
     if src=antes then raise exception 'forca-itens: stellar_command mudou'; end if; execute src; end if;
   src:=pg_get_functiondef('rp_pixel_private.atributos_peca(rp_pixel_private.cat_itens,jsonb)'::regprocedure);
-  if position($n$then return a; end if;
+  if position($n$then return rp_pixel_private.so_mago(i.classes,a); end if;
   -- Eco desperto (forca-itens.sql): a marca `eco` só existe na conta da ficha, nunca na mochila.
   if jo ? 'eco' then a:=coalesce((select s.valor->'pecas'->i.id from rp_pixel_private.cat_config s where s.chave='eco'),a); end if;
-$n$ in src)>0 then antes:=src; src:=replace(src,$a$then return a; end if;
+$n$ in src)>0 then antes:=src; src:=replace(src,$a$then return rp_pixel_private.so_mago(i.classes,a); end if;
   -- Eco desperto (forca-itens.sql): a marca `eco` só existe na conta da ficha, nunca na mochila.
   if jo ? 'eco' then a:=coalesce((select s.valor->'pecas'->i.id from rp_pixel_private.cat_config s where s.chave='eco'),a); end if;
 $a$,$b$then return a; end if;
@@ -205,6 +239,7 @@ $b$);
   if position($n$'ate',case when s.acordado then w.activated+interval '3 hours' end$n$ in src)>0 then antes:=src; src:=replace(src,$a$'ate',case when s.acordado then w.activated+interval '3 hours' end$a$,$b$'ate',case when s.acordado then w.activated+interval '1 hour' end$b$);
     if src=antes then raise exception 'forca-itens: ficha_base mudou'; end if; execute src; end if;
 end $migration$;
+drop function if exists rp_pixel_private.so_mago(text[],jsonb);
 drop function if exists rp_pixel_private.eco_acorda(uuid,text,jsonb);
 delete from rp_pixel_private.cat_config where chave='eco';
 [[ANTES]]

@@ -497,6 +497,13 @@ caso('Eco desperto: custa 5.000, dura 3 h, recarga de 12 h depois, e recusa não
  assert.equal(await ficha(2.99),on.penetra);assert.equal(await ficha(3.01),item.penetra)
  await relogio(14.99);assert.equal((await ativa()).erro,'recarga');assert.equal(await ouro(),7000);await relogio(15.01);assert.equal((await ativa()).heroi.gold,2000)
 })
+caso('peça de mago com linhas próprias: físico vale como mágico, e despertar guarda o imbuimento',async()=>{
+ const l=await b.sql(`select i.id,i.classes,i.atributos,${P}atributos_peca(i,jsonb_build_object('a','{"fisico":7}'::jsonb)) a,${P}atributos_peca(i,null) s from ${P}cat_itens i where i.id=i.base and i.atributos ? 'fisico' and i.classes && '{mage,pyro,clerig}' and not i.classes && '{glad,viking,arch,dwarf,monk}'`);assert(l.length>5,'peças '+l.length)
+ for(const r of l){assert.equal(r.a.fisico,undefined,r.id);assert.equal(r.s.fisico,undefined,r.id);assert(r.s.magico>=r.atributos.fisico,r.id);assert(r.a.magico>=(r.atributos.eco?0:1),r.id)}
+ const id='eco-medusa-olho-da-penumbra',u=await entrar('clerig',{level:200,gold:12000,equipment:{ring:id}});let r=await u.jogo('despertar',{slot:'ring',item:id,ouro:5000});const m=r.heroi.starKeys.equipment.ring
+ await b.sql(`update ${P}star_wallets set activated=now()-interval '16 hours',marks=jsonb_set(marks,array[$2::text],(marks->$2::text)||'{"choice":"mana","resta":40000}') where owner_id=$1`,[u.id,m])
+ r=await u.jogo('despertar',{slot:'ring',item:id,ouro:5000});assert.equal(r.erro,undefined);assert(r.stellar.marks[m].resta>39000,JSON.stringify(r.stellar.marks));assert.equal(r.stellar.marks[m].choice,'mana')
+})
 caso('Poder: dano físico só conta para quem bate com físico',async()=>{
  const p=async f=>(await b.sql(`select ${P}poder($1::jsonb) n`,[JSON.stringify({atk:500,def:100,mdef:100,hp:3000,mp:1000,crit:20,...f})]))[0].n
  assert.equal(await p({kind:'holy',fisico:10}),await p({kind:'holy'}));assert(await p({kind:'holy',magico:10})>await p({kind:'holy'}));assert(await p({kind:'slash',fisico:10})>await p({kind:'slash'}));assert.equal(await p({kind:'slash',magico:10}),await p({kind:'slash'}))
@@ -1138,7 +1145,7 @@ caso('encantamento no golpe: dano verdadeiro passa por cima da defesa, penetraç
  assert(await com([{k:'penetra',v:20,r:0}])>base*1.02,'penetração');assert.equal(await com([{k:'penetra',v:60,r:0}]),await com([{k:'penetra',v:90,r:0}]),'limite de 60%')
  assert.equal(await com([{k:'magico',v:50,r:0}]),base,'dano mágico não muda golpe físico')
  const m=await entrar('mage',{level:60}),arma=(await b.sql(`select id from ${P}cat_itens where slot='weapon' and 'mage'=any(classes) and nivel<=60 and not coalesce(eco,false) order by nivel desc,id limit 1`))[0].id
- const g0=await forca(await encantar(m,null,arma),'w_gargoyle'),g=await forca(await encantar(m,{q:0,l:[{k:'magico',v:20,r:4}]},arma),'w_gargoyle');const m0=Number((await b.sql(`select atributos->>'magico' v from ${P}cat_itens where id=$1`,[arma]))[0].v||0),quer=(120+m0)/(100+m0);assert(Math.abs(g/g0-quer)<.02,'dano mágico +20% '+g/g0+' '+quer)
+ const g0=await forca(await encantar(m,null,arma),'w_gargoyle'),g=await forca(await encantar(m,{q:0,l:[{k:'magico',v:20,r:4}]},arma),'w_gargoyle');const m0=Number((await b.sql(`select ${P}so_mago(classes,atributos)->>'magico' v from ${P}cat_itens where id=$1`,[arma]))[0].v||0),quer=(120+m0)/(100+m0);assert(Math.abs(g/g0-quer)<.02,'dano mágico +20% '+g/g0+' '+quer)
 })
 caso('dano de habilidade vale para as teclas e não para o ataque básico; dano crítico e Elite aumentam o golpe',async()=>{
  // A criatura comum com mais vida do mapa: aguenta o golpe inteiro.

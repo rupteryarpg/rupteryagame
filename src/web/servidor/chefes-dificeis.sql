@@ -11,7 +11,7 @@ begin
   select valor into v from rp_pixel_private.cat_config where chave='salas' for update;
   if v is null or (v->>'vidaX')::numeric not in (7,12) or (v->>'danoX')::numeric<>1.5 then
     raise exception 'chefes-dificeis: os números das salas mudaram (vida %, dano %)',v->>'vidaX',v->>'danoX'; end if;
-  update rp_pixel_private.cat_config set valor=v||'{"vidaX":12,"forca":{"golpe":8,"magia":3,"espera":[1.8,1.1],"piso":17,"ajuste":{"w_gryphon":1.15,"w_rider":1.35,"w_minotaur":1.1,"w_medusa":1.15,"w_dragon":1.05,"w_demon":1.18},"grupo":0.62,"solo":{"nivel":200,"porNivel":1.1,"folga":30}},"eco":{"vida":8,"golpe":10,"magia":2.5,"espera":[1.6,1],"piso":13,"ajuste":{"w_gryphon":1.25,"w_rider":1.2,"w_medusa":0.8,"w_dragon":0.85}}}'::jsonb where chave='salas';
+  update rp_pixel_private.cat_config set valor=v||'{"vidaX":12,"forca":{"golpe":8,"magia":3,"espera":[1.8,1.1],"piso":17,"ajuste":{"w_gryphon":1.15,"w_rider":1.35,"w_minotaur":1.1,"w_medusa":1.15,"w_dragon":1.05,"w_demon":1.18},"grupo":0.62,"solo":{"nivel":200,"porNivel":1.1,"folga":8}},"eco":{"vida":8,"golpe":10,"magia":2.5,"espera":[1.6,1],"piso":13,"ajuste":{"w_gryphon":1.25,"w_rider":1.2,"w_medusa":0.8,"w_dragon":0.85}}}'::jsonb where chave='salas';
   src:=pg_get_functiondef('rp_pixel_private.chefe_regras()'::regprocedure);
   foreach par slice 1 in array array[
    [$a${"versao":1,"ligado":true,"primeira":14,"espera":30,"esperaFuria":22,"tonto":5,"vulneravel":30,"centro":[1040,784],
