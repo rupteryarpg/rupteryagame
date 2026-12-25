@@ -3825,5 +3825,18 @@
 "Chove fogo! Fuja das marcas!":"天降火雨！快离开标记！",
 "Entrar na ruptura?":"进入裂界？",
 "Troque de linha! Ele fica tonto no fim!":"换一条线！它冲完会眩晕！",
-"Esperando a próxima horda":"等待下一波敌人"
+"Esperando a próxima horda":"等待下一波敌人",
+"Lagartos na clareira, kobolds entre as raízes antigas e, no fundo da mata, lobisomens. Siga para a direita: eles ficam mais fortes.":"林间空地有蜥蜴人，古老树根间有狗头人，森林深处有狼人。向右前进：它们会越来越强。",
+"{0} do poder":"{0}的威力",
+"Falta ouro para despertar o Eco.":"金币不足，无法觉醒回响。",
+"Eco desperto por {0} horas.":"回响已觉醒，持续{0}小时。",
+"Pronto para despertar":"可以觉醒",
+"Custa {0} de ouro e dura {1} h, mesmo com o jogo fechado. Depois, {2} h de recarga. Uma peça por personagem.":"花费{0}金币，持续{1}小时，关闭游戏也会计时。之后冷却{2}小时。每个角色一件。",
+"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #% a partir do nível #. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"从#级起，每分钟战斗有#%几率出现回响。若整分钟处于PvP，从#级起几率升至#%。所有回响几率相同。回响装备可觉醒#小时，花费#金币，位于装备 → 星尘。",
+"Despertar por {0} de ouro":"花费{0}金币觉醒",
+"Dura {0} horas":"持续{0}小时",
+"Despertar":"觉醒",
+"Sozinho, ele bate mais forte em quem está abaixo do nível {0}.":"单人挑战时，它对低于{0}级的角色伤害更高。",
+"Pets a partir do nível {0}.":"{0}级起可拥有宠物。",
+"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"{0}级起可以召唤宠物。在那之前，掉落的宠物会留在背包。"
 }

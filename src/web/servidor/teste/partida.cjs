@@ -37,13 +37,13 @@ caso('ficha, Poder e dano iguais na tela e no servidor (270 combinações)',asyn
   for(const c of classes)for(const level of [1,12,34,80,160,400])for(let k=0;k<5;k++){
    const equipment={};for(const slot of Object.keys(Armory.slots))if(r(4)){const i=rupteryaRPG.items.filter(i=>i.slot===slot&&i.level<=level+9&&(!i.allowed||i.allowed.includes(c.id)||!r(9)));if(i.length)equipment[slot]=i[r(i.length)].id}
    selectClass(classes.indexOf(c),false);p.level=level;rupteryaRPG.stats();rupteryaRPG.restore({equipment,bag:['ferro-ritual']})
-   const f=rupteryaRPG.stats(),alvos=Object.keys(rupteryaRPG.monsterTypes).filter((_,i)=>i%5===k),parts={[f.kind]:f.atk}
+   const f=rupteryaRPG.stats(),alvos=Object.keys(rupteryaRPG.monsterTypes).filter((_,i)=>i%5===k),parts={[f.kind]:f.atk*(RPCombate.fisico(f.kind)?1:1+(f.magico||0)/100)}
    for(const [t,v] of Object.entries(f.elements))parts[t]=(parts[t]||0)+f.atk*v/100
    // Como no golpe de verdade (rpg-system.js → damageMob): o dano físico e o impacto (jóias e afixos) valem antes do dano
    // extra das armas, e a conta final usa a penetração mágica do herói (combate v2).
    RPJoias.golpe(parts,f)
    for(const [t,v] of Object.entries(f.bonus))parts[t]=(parts[t]||0)+v
-   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,poder:Armory.meuPoder(),dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id],100,f.pen).total]))})
+   out.push({heroi:c.id,level,equipment,vestiu:rupteryaRPG.equipment(),mochila:rupteryaRPG.bag(),f,poder:Armory.meuPoder(),dano:Object.fromEntries(alvos.map(id=>[id,rupteryaRPG.calculateDamage(Object.fromEntries(Object.entries(parts).map(([t,v])=>[t,v*10])),rupteryaRPG.monsterTypes[id],100,f.pen,f.penetra).total]))})
   }
   selectClass(0,false);return out
  })
@@ -246,8 +246,13 @@ caso('sala de chefe: vence e recebe uma vez',async()=>{
  await p.evaluate(()=>Salas.open('w_gryphon'));await p.waitForSelector('#sl-solo:enabled');await p.click('#sl-solo');await ate(()=>Salas.active())
  // Grifo Real nível 50: 37 240 × vidaX (sala para 5 jogadores, salas.json) no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
  assert.equal(await p.evaluate(()=>Salas.boss().maxhp),VIDA_SALA);
- // Golpe comum: o dobro de antes (danoX 1,5 → 3). Habilidade: o dobro de novo, com 6 s até a próxima.
- assert.deepEqual(await p.evaluate(()=>{const c=Salas.boss().cfg;return [c.dmg,c.magiaX,c.espera]}),await p.evaluate(x=>[Math.round(Ecos.balance({...MOB_TYPES.w_gryphon}).dmg*x)*2,2,[6,4.5]],require('../../salas.json').danoX))
+ // A força vem toda de salas.json → forca (25/12/2026): golpe, habilidade, espera e o mínimo que ele tira da vida.
+ const S=require('../../salas.json'),F=S.forca,fino=F.ajuste.w_gryphon||1
+ assert.deepEqual(await p.evaluate(()=>{const c=Salas.boss().cfg;return [c.dmg,c.magiaX,c.espera,c.piso]}),await p.evaluate(([x,m,e,s])=>[Math.round(Ecos.balance({...MOB_TYPES.w_gryphon}).dmg*x),m,e,s],[S.danoX*F.golpe*fino,F.magia,F.espera,F.piso*fino]))
+ // Sozinho no nível 140 dói mais do que no 200; o golpe comum tira pelo menos o piso, sem matar de uma vez, sempre em número inteiro.
+ {const [peso,tirou,cheia]=await p.evaluate(()=>{const m=Salas.boss(),v=p.hp=p.maxhp;p.immune=0;const e=rupteryaRPG.stats;damagePlayer(m.cfg.dmg,m);const d=v-p.hp;p.hp=v;return [Salas.peso(),d,p.maxhp]})
+  assert(Math.abs(peso-(1+60*F.solo.porNivel/100))<1e-9,'peso '+peso);assert(Number.isInteger(tirou)&&(tirou===0||tirou>=Math.floor(cheia*F.piso*fino/100*peso*.5)),'tirou '+tirou+' de '+cheia)}
+ await p.evaluate(()=>{Object.assign(Salas.boss().cfg,{dmg:30,piso:0})}) // daqui em diante só importa vencer: o herói do teste está sem peça
  assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,VIDA_SALA);await sql(`update ${P}boss_rooms set health=60`)
  await p.waitForTimeout(400);await p.evaluate(()=>{const m=Salas.boss();pick(m,true);globalThis.__luta=setInterval(()=>{const q=p;q.hp=q.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
  await ate(()=>p.kills>0&&!Salas.active(),null,45000).catch(async e=>{throw Error(e.message+' '+JSON.stringify(await p.evaluate(()=>{const m=Salas.boss();return {vida:m?.hp,morto:m?.dead,dist:m?tileDistance(p,m):null,mana:Math.round(p.mp),abates:p.kills,sala:Salas.active()}}))+' '+JSON.stringify(await sql(`select health from ${P}boss_rooms`)))})
@@ -261,7 +266,7 @@ caso('menu Dev: chefe liberado entra direto, fora do horário e sem as 24 horas;
   await p.evaluate(()=>{RPDev.itens=()=>true;return Salas.direto('w_gryphon')});assert(!await p.evaluate(()=>Salas.active()),'conta comum entrou');await p.evaluate(()=>document.getElementById('sl-room').close())
   await sql(`create or replace function ${P}conta_dev(conta uuid) returns boolean language sql stable set search_path to '' as $$select true$$`)
   const k=(await tela()).kills,vitorias=(await sql(`select count(*)::int n from ${P}boss_wins`))[0].n
-  await p.evaluate(()=>Salas.direto('w_gryphon'));await ate(()=>Salas.active());assert.equal((await sql(`select teste from ${P}boss_rooms`))[0].teste,true)
+  await p.evaluate(()=>Salas.direto('w_gryphon'));await ate(()=>Salas.active());assert.equal((await sql(`select teste from ${P}boss_rooms`))[0].teste,true);await p.evaluate(()=>{Object.assign(Salas.boss().cfg,{dmg:30,piso:0})})
   await sql(`update ${P}boss_rooms set health=60`);await p.waitForTimeout(400);await p.evaluate(()=>{globalThis.__luta=setInterval(()=>{const m=Salas.boss();p.hp=p.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
   await ate(()=>Salas.boss()?.dead,null,45000);await ate(()=>!Salas.active(),null,15000);await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500)
   assert.equal((await tela()).kills,k,'não conta abate');assert.equal((await sql(`select count(*)::int n from ${P}boss_wins`))[0].n,vitorias);await igual()
@@ -384,7 +389,7 @@ caso('sair e voltar mantém tudo',async()=>{
 caso('Arqueiro elfo: entra, acerta de longe e o servidor conta o abate',async()=>{
  await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'arch','Elandor')
  const a=await p.evaluate(()=>({id:p.id,vivo:RPWorld.live(),aberto:RPFull.enabled('arch'),anims:Object.keys(RAW.arch.anims).join(),quadro:RAW.arch.w+'x'+RAW.arch.anims.idle.h,pronto:['idle','walk','attack','alto','salto','hurt','death'].every(k=>imgs.arch[k]?.naturalWidth===RAW.arch.anims[k].n*RAW.arch.w)}))
- assert.deepEqual(a,{id:'arch',vivo:true,aberto:true,anims:'idle,walk,attack,alto,salto,hurt,death',quadro:'112x96',pronto:true})
+ assert.deepEqual(a,{id:'arch',vivo:true,aberto:true,anims:'idle,walk,attack,alto,salto,hurt,death,start,stop',quadro:'112x96',pronto:true})
  const antes=j.trafego.length
  await p.evaluate(()=>{place(p,32,24);Frontier.go(11)});await zona(11);await p.waitForTimeout(500)
  await p.evaluate(PERTO)

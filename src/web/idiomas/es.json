@@ -3825,5 +3825,18 @@
 "Chove fogo! Fuja das marcas!":"¡Llueve fuego! ¡Huye de las marcas!",
 "Entrar na ruptura?":"¿Entrar en la ruptura?",
 "Troque de linha! Ele fica tonto no fim!":"¡Cambia de línea! ¡Al final queda aturdido!",
-"Esperando a próxima horda":"Esperando la próxima horda"
+"Esperando a próxima horda":"Esperando la próxima horda",
+"Lagartos na clareira, kobolds entre as raízes antigas e, no fundo da mata, lobisomens. Siga para a direita: eles ficam mais fortes.":"Lagartos en el claro, kobolds entre las raíces antiguas y, en el fondo del bosque, hombres lobo. Sigue a la derecha: son cada vez más fuertes.",
+"{0} do poder":"{0} del poder",
+"Falta ouro para despertar o Eco.":"Falta oro para despertar el Eco.",
+"Eco desperto por {0} horas.":"Eco despierto durante {0} horas.",
+"Pronto para despertar":"Listo para despertar",
+"Custa {0} de ouro e dura {1} h, mesmo com o jogo fechado. Depois, {2} h de recarga. Uma peça por personagem.":"Cuesta {0} de oro y dura {1} h, incluso con el juego cerrado. Después, {2} h de recarga. Una pieza por personaje.",
+"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #% a partir do nível #. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"Desde el nivel #, cada minuto de combate da #% de probabilidad de que aparezca un Eco. Con el minuto entero en PvP, sube a #% desde el nivel #. Todos tienen la misma probabilidad. Una pieza Eco puede despertar durante # h, por # de oro, en Equipar → Polvo Estelar.",
+"Despertar por {0} de ouro":"Despertar por {0} de oro",
+"Dura {0} horas":0,
+"Despertar":0,
+"Sozinho, ele bate mais forte em quem está abaixo do nível {0}.":"En solitario, golpea más fuerte a quien está por debajo del nivel {0}.",
+"Pets a partir do nível {0}.":"Mascotas a partir del nivel {0}.",
+"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"Puedes llamar a una mascota a partir del nivel {0}. Hasta entonces, las que caigan se quedan en la mochila."
 }

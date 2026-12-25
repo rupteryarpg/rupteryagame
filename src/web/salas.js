@@ -3,12 +3,21 @@ const Salas=(()=>{
  const ids=Object.keys(window.RPEcosDados),names=['Cume dos Ventos','Cripta do Ocaso','Átrio de Bronze','Jardim de Pedra','Caldeira Ancestral','Trono da Fenda']
  const online=()=>!!window.RPWorld?.live()
  const day=86400000
- // salas.json: vida ×5 e dano ×1,25 (feito para 5 jogadores), horários fixos e limites da recompensa por ajuda.
+ // salas.json: vida (vidaX), dano (danoX), força dos chefes e dos Ecos (forca e eco, abaixo), horários fixos e limites da recompensa por ajuda.
  // O servidor usa o mesmo arquivo (cat_config 'salas') e decide horário, vida e pagamento.
  const CFG=/* @json salas.json */null
- // Força do chefe de sala (pedido do dono, 23/12/2026), por cima do danoX: o golpe comum tira o dobro de antes e a habilidade o quádruplo
- // (magia dobra de novo), com bem mais tempo entre uma habilidade e outra: segundos com a vida cheia e com menos da metade. Os Ecos não mudam.
- const FORCA={golpe:2,magia:2,espera:[6,4.5]}
+ // Força do chefe de sala (pedido do dono, 25/12/2026: "é pra ser dificil fazer boss solo bem dificil"). Todos os números ficam em salas.json → forca:
+ //  golpe   quantas vezes o golpe comum, por cima do danoX · magia: quantas vezes o golpe comum vale a habilidade (cfg.magiaX)
+ //  espera  segundos entre o fim de uma habilidade e o começo da outra, com a vida cheia e com menos da metade
+ //  piso    % da vida cheia do herói que o golpe comum tira no mínimo, por mais defesa que ele tenha (a habilidade tira `magia` vezes isso)
+ //  ajuste  acerto fino por chefe, por cima de golpe e piso (quem não está na lista vale 1)
+ //  grupo   com aliado na sala, tudo o que o chefe tira é multiplicado por isso (golpe, habilidade e erro de mecânica)
+ //  solo    sozinho na sala, vale o dano cheio, e quem está abaixo de `nivel` leva +`porNivel`% por nível que falta. `folga`: segundos que a luta
+ //          ainda conta como de grupo depois que o último aliado cai ou sai
+ // Os dos Ecos ficam ao lado, em salas.json → eco (ecos.js). Para medir uma mudança: ferramentas/simula-chefes.cjs.
+ const FORCA=CFG.forca
+ // O peso do dano do chefe no herói desta tela, em grupo ou sozinho (rpg-system.js e chefes-mecanicas.js).
+ const peso=()=>!run?1:run.grupoAte>worldTime?FORCA.grupo:1+Math.max(0,FORCA.solo.nivel-p.level)*FORCA.solo.porNivel/100
  // Chefes liberados (menu DEV): sem horário e sem a espera de 24 horas. O servidor confere a conta (servidor/chefes-teste.sql) e a luta não dá prêmio.
  // daParty: a luta de teste que alguém da party abriu; os outros entram nela com a party, a qualquer hora.
  const guardaDev='rp-chefes-liberados';let liberados=false,daParty=null;try{liberados=localStorage.getItem(guardaDev)==='1'}catch{}
@@ -89,6 +98,7 @@ const Salas=(()=>{
    if(result.error){exit();notify(msg[result.error]||'Sala encerrada.');return}
    if(result.hp<m.hp)m.aggro=true // alguém acertou, mesmo de longe: o chefe acorda
    m.hp=result.hp
+   if(result.players?.length)r.grupoAte=worldTime+FORCA.solo.folga
    RPMecanicas.recebe(result.mec,result.agora,r,result.mine)
    if(!m.hp){
      if(!result.won){exit();return}
@@ -123,7 +133,7 @@ const Salas=(()=>{
      if(a.error){if(a.janela)setJanela(a.janela);hint(a.error==='fechada'?fechadaTxt():msg[a.error]||'Entrada indisponível.');timers();return}
      const z=arena(id),cfg=Ecos.balance({...MOB_TYPES[id],room:true,zone:z.id})
      delete cfg.units
-     cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX))*FORCA.golpe;cfg.magiaX=FORCA.magia;cfg.espera=FORCA.espera
+     cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX*FORCA.golpe*(FORCA.ajuste[id]||1)));cfg.magiaX=FORCA.magia;cfg.espera=FORCA.espera;cfg.piso=FORCA.piso*(FORCA.ajuste[id]||1)
      const mob=Ecos.actor(id,cfg,38,z.base+24);mob.nextSkill=worldTime+3;if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
      run={z,mob,key:a.run,teste:!!a.teste,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
      menu.close();button.hidden=true
@@ -229,7 +239,7 @@ const Salas=(()=>{
    const title=el('h2',echo?'Eco · '+meta[0]:a.name);title.style.color=echo?meta[7]:'#ffdf96'
    area.append(el('small',echo?'TODAS AS HUNTS  /  SORTEIO':names[ids.indexOf(chosen)].toUpperCase()),title)
    if(echo){
-     area.append(el('p','A partir do nível 150, cada minuto de combate dá 1% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para 1,5% a partir do nível 151. Todos têm a mesma chance. Com 25% do poder, uma peça Eco pode despertar por 1 h a cada 24 h em Equipar → Poeira Estelar.'))
+     area.append(el('p','A partir do nível 150, cada minuto de combate dá 1% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para 1,5% a partir do nível 151. Todos têm a mesma chance. Uma peça Eco pode despertar por 3 h, por 5.000 de ouro, em Equipar → Poeira Estelar.'))
      const mode=el('button'),repaint=()=>{
        const t=Ecos.status()
        mode.disabled=!t.optional
@@ -237,7 +247,7 @@ const Salas=(()=>{
      }
      mode.onclick=()=>{Ecos.choose(!Ecos.status().on);repaint()};repaint();area.append(mode)
    }else{
-     area.append(el('p',fmt(Ecos.balance({...a}).hp*CFG.vidaX)+' PV · feito para 5 jogadores'))
+     area.append(el('p',fmt(Ecos.balance({...a}).hp*CFG.vidaX)+' PV · feito para 5 jogadores'),el('p','Sozinho, ele bate mais forte em quem está abaixo do nível '+FORCA.solo.nivel+'.'))
      const j=el('p');j.id='sl-janela';area.append(j)
      const R=RPMecanicas.como(chosen);if(R)area.append(el('h3','Como vencer · '+R.nome),el('p',R.como),el('h3','Golpes dele'),...a.skills.map(v=>{const l=el('p',null,'sl-golpe');l.append(el('b',v.name),' '+Frontier.golpes[v.type].dica);return l}))
    }
@@ -347,5 +357,5 @@ const Salas=(()=>{
    if(run){exit();for(let i=0;i<20&&(run||leaving);i++){if(leaving){await leaving;leaving=null}await new Promise(ok=>setTimeout(ok,50))}}
    await open(id);if(menu.open&&!loading)await enter(online()&&!!RPWorld.party?.())
  }
- return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,boss:()=>run?.mob}
+ return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,peso,forca:FORCA,boss:()=>run?.mob}
 })()

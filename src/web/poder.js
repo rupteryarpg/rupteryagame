@@ -13,17 +13,18 @@ function numeroPoder(valor,texto=fmt(valor)){
  }
  return no
 }
-const pesos={atk:80,def:40,mdef:30,hp:10,mp:5,crit:60}
+const pesos={atk:80,def:40,mdef:30,hp:10,mp:5}
 const somarValores=o=>Object.values(o||{}).reduce((a,v)=>a+(+v||0),0)
 function contaPoder(f){
  const n=k=>+f[k]||0,fisico=!window.RPCombate||RPCombate.fisico(f.kind)
- const extra=somarValores(f.elementos)+(+f.fisico||0)+(fisico?0:n('magico'))+n('habilidade')*.5+n('penetra')*.4+n('sangra')*.5+n('elite')*.3,vel=+f.joias?.velocidade||0,roubo=+f.roubo||0
+ const extra=somarValores(f.elementos)+(fisico?+f.fisico||0:n('magico'))+n('habilidade')*.5+n('penetra')*.4+n('sangra')*.5+n('elite')*.3,vel=+f.joias?.velocidade||0,roubo=+f.roubo||0
  const mult=+f.poder||1,res=somarValores(f.resist)
  const parcelas={}
  for(const [k,peso] of Object.entries(pesos))parcelas[k]=(+f[k]||0)*peso
  // Dano extra de elemento das armas conta como ataque; resistência dos itens conta como a das jóias (servidor: poder em combate-v2.sql).
- parcelas.crit+=n('critdano')*20
  parcelas.atk=((+f.atk||0)+n('verdadeiro')+somarValores(f.bonus))*pesos.atk*(1+extra/100)*(1+vel/100)*(1+roubo/100)
+ // Crítico: o que ele rende em média sobre o ataque (chance × o dano a mais).
+ parcelas.crit=parcelas.atk*n('crit')/100*(.5+n('critdano')/100)
  parcelas.res=(res+(+f.resist_itens||0)+n('bloqueio')+n('esquiva')*1.5+n('firmeza')*.5+n('vidaseg')*.8)*100
  const valor=somarValores(parcelas)*mult/10
  return {total:escalaPoder(Math.round(valor+Number.EPSILON*valor*4)),parcelas,extra,vel,roubo,mult,res}
@@ -112,10 +113,10 @@ function atributos(s){
  const t=el('table'),tr=t.createTHead().insertRow()
  for(const titulo of ['Atributo','Base','Bônus','Total','Poder'])tr.append(el('th','',titulo))
  const corpo=t.createTBody()
- for(const k of Object.keys(pesos)){
+ for(const k of [...Object.keys(pesos),'crit']){
   const a=+base[k]||0,n=+f[k]||0,b=n-a
   const row=corpo.insertRow()
-  const rotulo=el('th','',statNames[k]);rotulo.append(el('span','',' ×'+pesos[k]))
+  const rotulo=el('th','',statNames[k]);if(pesos[k])rotulo.append(el('span','',' ×'+pesos[k]))
   row.append(rotulo,el('td','',atributo(k,a)),el('td',corGanho(b),b?sinal(b):'—'),
    el('td','',atributo(k,n)),el('td','',fmt(Math.round(c.parcelas[k]*c.mult))))
  }

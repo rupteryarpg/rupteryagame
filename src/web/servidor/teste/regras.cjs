@@ -460,7 +460,7 @@ caso('Ofícios: as jóias antigas viram a cor equivalente em conta e Mercado, e 
  // gravado direto na conta, como estava antes da migração: a entrada no jogo já não aceita os nomes antigos
  const u=await entrar('glad',{gold:500,bag:[]});await mudar(u,'glad',{bag:['joia-critico-2','joia-res-fogo-3','espada-da-vigilia'],equipment:{weapon:'espada-da-vigilia~3'},starKeys:{equipment:{weapon:M1},bag:{}},joias:{[M1]:{s:2,p:['joia-impacto-1','joia-roubo-4']}}})
  await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..','oficios.sql'),'utf8'))
- for(const f of ['bigorna.sql','encantos.sql','ouro-da-conta.sql','depot.sql','revisao-geral.sql','bolsa-trancada.sql','venda-de-tudo.sql'])await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')) // os que vieram depois trocam as mesmas funções
+ for(const f of ['bigorna.sql','encantos.sql','ouro-da-conta.sql','depot.sql','revisao-geral.sql','bolsa-trancada.sql','venda-de-tudo.sql','forca-itens.sql'])await b.db.exec(require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')) // os que vieram depois trocam as mesmas funções
  const h=await heroi(u,'glad');assert.deepEqual(h.bag,['joia-prisma-2','joia-fogo-3','espada-da-vigilia']);assert.deepEqual(h.joias[M1],{s:2,p:['joia-fisico-1','joia-prisma-4']});assert.equal(h.equipment.weapon,'espada-da-vigilia~3');assert.equal(h.gold,500)
  assert.equal(Number((await um(`select count(*) n from ${P}world_accounts where data::text ~ '"joia-(critico|velocidade|roubo|impacto|res-[a-z]+)-'`)).n),0)
 })
@@ -480,13 +480,33 @@ caso('Poeira Estelar: a marca nasce no servidor e o imbuimento custa 20 de Poeir
  r=await u.jogo('retirar',{slot:'weapon'});assert.equal(Number(r.ficha.poder),1);assert.equal(Object.values(r.heroi.starKeys.bag)[0],marca)
  r=await u.jogo('equipar',{posicao:r.heroi.bag.length-1,item:'espada-da-vigilia'});assert.equal(Number(r.ficha.poder),1.05)
 })
-caso('Eco despertado vale 100% por uma hora e volta a 25%',async()=>{
- const arma=(await b.sql(`select id,atributos,eco_de,classes from ${P}cat_itens where eco_de is not null and slot='weapon' limit 1`))[0],h=arma.classes[0]
- const u=await entrar(h,{level:200,equipment:{weapon:arma.id}});const cheia=(await b.sql(`select atributos from ${P}cat_itens where id=$1`,[arma.eco_de]))[0].atributos
- const antes=(await u.jogo('ecos',{ligar:true})).ficha.atk,r=await u.jogo('despertar',{slot:'weapon',item:arma.id});assert.equal(r.erro,undefined,r.erro);assert.equal(r.stellar.error,null)
- assert(Math.abs(r.ficha.atk-antes-(cheia.atk-arma.atributos.atk))<.001)
- await b.sql(`update ${P}combate set ficha_ate=now() where user_id=$1`,[u.id]);await b.sql(`update ${P}star_wallets set activated=now()-interval '61 minutes' where owner_id=$1`,[u.id])
- assert.equal((await u.sync({rev:-1})).ficha.atk,antes)
+caso('Eco desperto: custa 5.000, dura 3 h, recarga de 12 h depois, e recusa não cobra',async()=>{
+ const cfg=(await b.sql(`select valor from ${P}cat_config where chave='eco'`))[0].valor,id='eco-medusa-olho-da-penumbra',item=(await b.sql(`select atributos from ${P}cat_itens where id=$1`,[id]))[0].atributos,on=cfg.pecas[id]
+ const u=await entrar('clerig',{level:200,gold:4999,equipment:{ring:id}}),ouro=async()=>(await heroi(u,'clerig')).gold,ativa=(extra={})=>u.jogo('despertar',{slot:'ring',item:id,ouro:cfg.ouro,...extra}),relogio=h=>b.sql(`update ${P}star_wallets set activated=now()-make_interval(secs=>$2) where owner_id=$1`,[u.id,h*3600])
+ const soma=o=>Object.values(o||{}).reduce((a,v)=>a+Number(v),0),antes=(await u.jogo('ecos',{ligar:true})).ficha
+ assert.equal((await ativa()).erro,'sem_ouro');assert.equal(await ouro(),4999)
+ await mudar(u,'clerig',{gold:12000});assert.equal((await ativa({ouro:undefined})).erro,'mudou','página antiga não paga');assert.equal((await ativa({ouro:1})).erro,'mudou');assert.equal(await ouro(),12000)
+ const r=await ativa();assert.equal(r.erro,undefined,r.erro);assert.equal(r.stellar.error,null);assert.equal(r.heroi.gold,7000)
+ for(const k of ['magico','penetra','roubo','crit'])assert(Math.abs(Number(r.ficha[k]||0)-Number(antes[k]||0)-((on[k]||0)-(item[k]||0)))<.001,k+' desperto '+JSON.stringify([antes[k],r.ficha[k],item[k],on[k]]))
+ assert.equal(Number(r.ficha.resist_itens)-Number(antes.resist_itens),soma(on.resist)-soma(item.resist))
+ assert(!Object.values(r.heroi.joias||{}).some(j=>'eco' in j),'a marca de desperto não entra na mochila')
+ assert.equal((await b.sql(`select count(*)::int n from ${P}livro_razao where user_id=$1 and tipo='despertar'`,[u.id]))[0].n,1)
+ // Dois pedidos: o segundo é recusado e não cobra.
+ assert.equal((await ativa()).erro,'recarga');assert.equal(await ouro(),7000)
+ const ficha=async h=>{await relogio(h);await b.sql(`update ${P}combate set ficha_ate=now() where user_id=$1`,[u.id]);return Number((await u.sync({rev:-1})).ficha.penetra||0)}
+ assert.equal(await ficha(2.99),on.penetra);assert.equal(await ficha(3.01),item.penetra)
+ await relogio(14.99);assert.equal((await ativa()).erro,'recarga');assert.equal(await ouro(),7000);await relogio(15.01);assert.equal((await ativa()).heroi.gold,2000)
+})
+caso('peça de mago com linhas próprias: físico vale como mágico, e despertar guarda o imbuimento',async()=>{
+ const l=await b.sql(`select i.id,i.classes,i.atributos,${P}atributos_peca(i,jsonb_build_object('a','{"fisico":7}'::jsonb)) a,${P}atributos_peca(i,null) s from ${P}cat_itens i where i.id=i.base and i.atributos ? 'fisico' and i.classes && '{mage,pyro,clerig}' and not i.classes && '{glad,viking,arch,dwarf,monk}'`);assert(l.length>5,'peças '+l.length)
+ for(const r of l){assert.equal(r.a.fisico,undefined,r.id);assert.equal(r.s.fisico,undefined,r.id);assert(r.s.magico>=r.atributos.fisico,r.id);assert(r.a.magico>=(r.atributos.eco?0:1),r.id)}
+ const id='eco-medusa-olho-da-penumbra',u=await entrar('clerig',{level:200,gold:12000,equipment:{ring:id}});let r=await u.jogo('despertar',{slot:'ring',item:id,ouro:5000});const m=r.heroi.starKeys.equipment.ring
+ await b.sql(`update ${P}star_wallets set activated=now()-interval '16 hours',marks=jsonb_set(marks,array[$2::text],(marks->$2::text)||'{"choice":"mana","resta":40000}') where owner_id=$1`,[u.id,m])
+ r=await u.jogo('despertar',{slot:'ring',item:id,ouro:5000});assert.equal(r.erro,undefined);assert(r.stellar.marks[m].resta>39000,JSON.stringify(r.stellar.marks));assert.equal(r.stellar.marks[m].choice,'mana')
+})
+caso('Poder: dano físico só conta para quem bate com físico',async()=>{
+ const p=async f=>(await b.sql(`select ${P}poder($1::jsonb) n`,[JSON.stringify({atk:500,def:100,mdef:100,hp:3000,mp:1000,crit:20,...f})]))[0].n
+ assert.equal(await p({kind:'holy',fisico:10}),await p({kind:'holy'}));assert(await p({kind:'holy',magico:10})>await p({kind:'holy'}));assert(await p({kind:'slash',fisico:10})>await p({kind:'slash'}));assert.equal(await p({kind:'slash',magico:10}),await p({kind:'slash'}))
 })
 caso('Eco pessoal nasce, apanha e paga no servidor',async()=>{
  const u=await entrar('glad',{level:150,bag:[],ecos:{on:true}}),c=alvo('inf_diabrete');await ir(u,c);await novo(c[0])
@@ -1125,7 +1145,7 @@ caso('encantamento no golpe: dano verdadeiro passa por cima da defesa, penetraç
  assert(await com([{k:'penetra',v:20,r:0}])>base*1.02,'penetração');assert.equal(await com([{k:'penetra',v:60,r:0}]),await com([{k:'penetra',v:90,r:0}]),'limite de 60%')
  assert.equal(await com([{k:'magico',v:50,r:0}]),base,'dano mágico não muda golpe físico')
  const m=await entrar('mage',{level:60}),arma=(await b.sql(`select id from ${P}cat_itens where slot='weapon' and 'mage'=any(classes) and nivel<=60 and not coalesce(eco,false) order by nivel desc,id limit 1`))[0].id
- const g0=await forca(await encantar(m,null,arma),'w_gargoyle'),g=await forca(await encantar(m,{q:0,l:[{k:'magico',v:20,r:4}]},arma),'w_gargoyle');assert(Math.abs(g/g0-1.2)<.02,'dano mágico +20% '+g/g0)
+ const g0=await forca(await encantar(m,null,arma),'w_gargoyle'),g=await forca(await encantar(m,{q:0,l:[{k:'magico',v:20,r:4}]},arma),'w_gargoyle');const m0=Number((await b.sql(`select ${P}so_mago(classes,atributos)->>'magico' v from ${P}cat_itens where id=$1`,[arma]))[0].v||0),quer=(120+m0)/(100+m0);assert(Math.abs(g/g0-quer)<.02,'dano mágico +20% '+g/g0+' '+quer)
 })
 caso('dano de habilidade vale para as teclas e não para o ataque básico; dano crítico e Elite aumentam o golpe',async()=>{
  // A criatura comum com mais vida do mapa: aguenta o golpe inteiro.
@@ -1167,7 +1187,7 @@ caso('desfazer-encantos.sql volta ao encantamento de um bônus sem perder os out
  const u=await entrar('glad',{level:60}),f0=await encantar(u,null);await encantar(u,novoEn);const entra=async()=>(await u.jogo('join',{class_id:'glad',nick:u.nick})).ficha
  await b.db.exec(ler('desfazer-encantos.sql'));let h=await heroi(u,'glad'),f=await entra();assert.deepEqual(h.joias[u.marca].en,novoEn.l[0],'um bônus só, no formato de antes');assert.equal(f.verdadeiro,undefined);assert(f.atk>=f0.atk)
  const r=await u.jogo('encantar_rolar',{slot:'weapon',item:'espada-da-vigilia'});assert(!r.erro||r.erro==='sem_ouro')
- await b.db.exec(ler('encantos.sql'));for(const f of ['ouro-da-conta.sql','depot.sql','revisao-geral.sql','bolsa-trancada.sql','venda-de-tudo.sql'])await b.db.exec(ler(f)) // a cópia guardada é de antes destes
+ await b.db.exec(ler('encantos.sql'));for(const f of ['ouro-da-conta.sql','depot.sql','revisao-geral.sql','bolsa-trancada.sql','venda-de-tudo.sql','forca-itens.sql'])await b.db.exec(ler(f)) // a cópia guardada é de antes destes
  h=await heroi(u,'glad');assert.deepEqual(h.joias[u.marca].en,novoEn);f=await entra();assert.equal(f.verdadeiro,8);assert.equal(f.atk,f0.atk+9)
 })
 caso('saque segue as chances do jogo',async()=>{
@@ -1340,8 +1360,8 @@ caso('mochila cheia: o que se perderia vai para o depot; com o depot cheio tamb�
  const p=await vence();assert(p.depot.includes('nucleo-de-ruptura'));assert(!p.perdidos.includes('nucleo-de-ruptura'));assert(!p.itens.includes('nucleo-de-ruptura'))
  await u.sync();let d=(await u.jogo('depot_abrir')).detalhe;assert.equal(d.itens.find(e=>e[0]==='nucleo-de-ruptura')[2],1);assert.equal((await heroi(u,'glad')).bag.filter(i=>!/^pet-/.test(i)).length,22) // pet entra mesmo com a mochila cheia
  // Peça de chefe chega ao depot (ou, Épica e melhor, à bolsa trancada) com marca, encaixes e linhas, como as que caem na mochila. Repete até cair uma.
- for(let k=0;k<60&&!d.itens.some(e=>e[1]);k++){await vence();d={itens:(await b.sql(`select itens||trancados itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens}}
- const peca=d.itens.find(e=>e[1]);assert(peca,'nenhuma peça de chefe caiu');assert.match(peca[1],/^[0-9a-f]{24}$/);assert.equal(peca[2],1);assert.deepEqual(peca[3].j.p,[])
+ for(let k=0;k<60&&!d.itens.some(e=>e[1]&&/arco-das-neves|passos-alados|asas-de-safira/.test(e[0]));k++){await vence();d={itens:(await b.sql(`select itens||trancados itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens}}
+ const doGrifo=new Set((await b.sql(`select id from ${P}cat_itens where fonte='w_gryphon'`)).map(r=>r.id)),peca=d.itens.find(e=>e[1]&&doGrifo.has(e[0]));assert(peca,'nenhuma peça de chefe caiu');assert.match(peca[1],/^[0-9a-f]{24}$/);assert.equal(peca[2],1);assert.deepEqual(peca[3].j.p,[])
  assert.equal((await b.sql(`select fonte from ${P}cat_itens where id=$1`,[peca[0]]))[0].fonte,'w_gryphon')
  // Sem lugar em nenhum dos dois: fica como perdido, e nada passa do limite.
  await b.sql(`update ${P}deposito set itens=$2 where user_id=$1`,[u.id,JSON.stringify([['espada-da-vigilia',null,30,null]])]);const q=await vence();assert(q.perdidos.includes('nucleo-de-ruptura'));

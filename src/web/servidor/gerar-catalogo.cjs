@@ -28,7 +28,7 @@ function montar(d){
  const itens=linhas(d),proprios=itens.filter(i=>!i.id.includes('~')),grupos=[]
  const classe=c=>{if(!c)return '';const k=c.join(',');if(!grupos.includes(k))grupos.push(k);return grupos.indexOf(k)+1}
  const texto=proprios.map(i=>[i.id,i.slot,i.nivel,classe(i.classes),i.maos||'',(i.kit?'k':'')+(i.premium?'p':'')+(i.eco?'e':'')+(i.grupo?'c':''),i.raridade,i.loja?.[0],i.preco,i.venda===Math.floor(i.preco/2)?'':i.venda,i.mana,i.fonte,i.chance,i.eco_de,
-  i.eco_de?'':Object.keys(i.atributos).length?JSON.stringify(i.atributos):''].map(v=>v??'').join('|')).sort().join('\n')
+  Object.keys(i.atributos).length?JSON.stringify(i.atributos):''].map(v=>v??'').join('|')).sort().join('\n')
  const criaturas=Object.entries(d.mobs).filter(([id,m])=>!m.passive&&d.tipos[id]).map(([id,m])=>{
   const t=d.tipos[id],chefe=!!m.boss&&!m.quest // chefe de quest: vida de chefe, saque de monstro comum
   return [id,m.level||t.level||1,m.xp,m.gold,chefe,m.hp,Math.round(m.hp*(m.boss?1.4:1.25)),t.def,t.mdef,t.resist||{},d.ecos.includes(id)]
@@ -47,10 +47,6 @@ select l[1],l[1],nullif(l[2],''),l[3]::int,g.c,coalesce(nullif(l[5],'')::int,0),
  case when l[6] like '%c%' then 'Consumíveis' end,case l[8] when 'c' then 'catalogo' when 'e' then 'encantadora' end,l[9]::int,coalesce(nullif(l[10],'')::int,l[9]::int/2),null,null,nullif(l[11],'')::int,coalesce(nullif(l[15],''),'{}')::jsonb
 from regexp_split_to_table($itens$${texto}$itens$,E'\\n') x cross join lateral string_to_array(x,'|') l
 left join (values ${grupos.map((g,i)=>"('"+(i+1)+"','{"+g+"}'::text[])").join(',')}) g(n,c) on g.n=l[4];
--- Equipamento Eco: um quarto dos atributos da peça original.
-update ${P}cat_itens e set atributos=(select jsonb_object_agg(key,case jsonb_typeof(value) when 'number' then to_jsonb(value::text::numeric/4)
-  when 'object' then (select jsonb_object_agg(k,v::numeric/4) from jsonb_each_text(value) y(k,v)) else value end) from jsonb_each(o.atributos))
- from ${P}cat_itens o where o.id=e.eco_de;
 -- Forja: dez graus no primeiro atributo da lista. Cada grau soma 4% dele (no mínimo +1; +5 em vida e mana). Custo = (10 + 10 × nível) × grau² × (1 + raridade/2).
 insert into ${P}cat_itens(${ESQUEMA.join(',')})
 select i.id||'~'||j,i.id,i.slot,i.nivel,i.classes,i.maos,i.kit,i.premium,i.eco,i.eco_de,i.fonte,i.chance,i.raridade,i.grupo,null,i.preco,i.venda,
@@ -66,7 +62,7 @@ update ${P}cat_itens i set forja=i.id||'~1',forja_custo=round((10+10*i.nivel)*(1
   tabela('cat_espolio',['criatura','item','chance'],Object.entries(d.espolio).flatMap(([m,l])=>l.map(([i,c])=>[m,i,+c.toFixed(5)]))),
   tabela('cat_herois',['id','hp','mp','dano','ritmo','alcance','def','mdef','tipo','inicio'],herois),
   tabela('cat_habilidades',['heroi','tecla','custo','recarga','por_alvo'],habilidades),
-  // Jóias (joias.json), salas de chefe (salas.json: vida ×5, horários, recompensa por ajuda) dungeons (dungeon.json), pets (pets.json) e a regra das quedas (saque.json).
+  // Jóias (joias.json), salas de chefe (salas.json: vida, força dos chefes e Ecos, horários, recompensa por ajuda) dungeons (dungeon.json), pets (pets.json) e a regra das quedas (saque.json).
   'create table if not exists '+P+'cat_config(chave text primary key, valor jsonb not null);\n'+tabela('cat_config',['chave','valor'],[['joias',d.joias],['salas',JSON.parse(fs.readFileSync(path.join(__dirname,'..','salas.json'),'utf8'))],['dungeons',JSON.parse(fs.readFileSync(path.join(__dirname,'..','dungeon.json'),'utf8'))],['pets',JSON.parse(fs.readFileSync(path.join(__dirname,'..','pets.json'),'utf8'))],['saque',JSON.parse(fs.readFileSync(path.join(__dirname,'..','saque.json'),'utf8'))]]),
   tabela('cat_areas',['id','chave','nivel','caca','xp','ouro'],d.areas.map(a=>[a.id,a.chave,a.nivel,a.caca,a.perfil.xp,a.perfil.gold]))
  ].join('\n')+'commit;\n'

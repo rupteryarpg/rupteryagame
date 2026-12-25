@@ -921,3 +921,4 @@ html body #kt-encanto .al-fundo{position:absolute;inset:0;z-index:11}
  html body #kt-encanto .of-duelo{gap:5px} html body #kt-encanto .of-duelo .al-carta{padding:5px} html body #kt-encanto .of-duelo .of-en small{display:none} html body #kt-encanto .of-duelo button.of-duas{min-width:0;font-size:19px}
  html body #kt-encanto .al-sorte{padding:5px 4px} html body #kt-encanto .al-rots{padding-right:3px} html body #kt-encanto .al-rots small{font-size:14px} html body #kt-encanto .of-rar .al-nome{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html body #kt-encanto .al-runa.al-parou,html body #kt-encanto .of-palco.al-espera button.al-peca.of-vazio{animation:none}}
+html body #kt-encanto button.of-eco{display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}

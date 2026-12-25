@@ -3,8 +3,8 @@
 // Os ícones são uma fila de 16 px em arte/entrada/atributos.webp, na ordem de IC (gerada por arte/ui/atributos.py).
 const IC=['atk','def','mdef','hp','mp','crit','haste','move','capacity','cura','roubo','fisico','fire','ice','holy','dark','poison','nature','magic','physical','afixo','encaixe','estrela','conjunto','peso','ouro','nivel','verdadeiro','critdano','habilidade','sangra','penetra','elite','vidaseg','bloqueio','esquiva','firmeza'];
 const CORES_ATRIB={atk:'#ffb36b',def:'#a9cdf2',mdef:'#c3a4ff',hp:'#ff8a90',mp:'#74bcff',crit:'#ffa65c',haste:'#74ead6',move:'#b9e87e',capacity:'#e6be8c',cura:'#86eba4',roubo:'#ff7d95',fisico:'#f2ead8'};
-const NOMES_ATRIB={...statNames,roubo:'Roubo de vida',fisico:'Dano físico'};
-const ATRIB_PCT=new Set(['crit','haste','move','roubo','fisico']),CORPO_ITEM=['atk','def','mdef'],ORDEM_ATRIB=[...CORPO_ITEM,'hp','mp','crit','haste','roubo','fisico','cura','move','capacity'];
+const NOMES_ATRIB={...statNames,...Object.fromEntries(RPEncantos.NOVOS.map(k=>[k,RPEncantos.nome(k)])),roubo:'Roubo de vida',fisico:'Dano físico'};
+const ATRIB_PCT=new Set(['crit','haste','move','roubo','fisico',...RPEncantos.NOVOS.filter(RPEncantos.pct)]),CORPO_ITEM=['atk','def','mdef'],ORDEM_ATRIB=[...CORPO_ITEM,'hp','mp','crit','haste','roubo','fisico',...RPEncantos.NOVOS,'cura','move','capacity'];
 const icAtrib=(k,cls='')=>{const e=el('i','fi-ic'+(cls?' '+cls:''));e.setAttribute('aria-hidden','true');e.style.setProperty('--n',Math.max(0,IC.indexOf(k)));return e};
 const casas=n=>Math.round(n*100)/100;
 // O encantamento sai dos atributos e aparece à parte, na cor da raridade de cada bônus (g:'encanto').
@@ -43,7 +43,7 @@ function fichaSecoes(i){
  const res=de('resist');
  if(res.length){box.append(tituloFicha('Proteções'));const g=el('div','fi-chips');for(const l of res){const d=linhaAtrib(l,'fi-chip');d.title=(l.v<0?'Você toma mais dano de ':'Você toma menos dano de ')+l.nome.toLowerCase();g.append(d)}box.append(g)}
  const af=de('afixo');
- if(af.length){box.append(tituloFicha(e.afixosFracao?'Afixos do Eco (¼)':af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af)g.append(linhaAtrib(l));box.append(g)}
+ if(af.length){box.append(tituloFicha(af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af)g.append(linhaAtrib(l));box.append(g)}
  const en=de('encanto');
  if(en.length){box.append(tituloFicha('Encantamento','magic'));const g=el('div','fi-grade fi-encanto');for(const l of en){const d=linhaAtrib(l);d.title=l.rar;g.append(d)}box.append(g)}
  const jo=RPJoias.da(i);

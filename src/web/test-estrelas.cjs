@@ -17,7 +17,7 @@ const ctx=vm.createContext({
  Math:math,Armory:{entries,saque:JSON.parse(read('saque.json')),espolio:{},used:b=>b.length,full:(b,id,cap)=>b.length>=cap,stars:{localDust:n=>{dust+=n}}},s:{capacity:10000},bag:[],
  data:{items:entries,mobs:{test:{level:5}}},drawBag:noop,float:noop,log:noop,notify:noop,Brilho:{show:noop}
 })
-vm.runInContext(read('game.js').match(/function ganha\([\s\S]*?\n}\n/)[0]+read('eco-itens.js')+'\n'+read('estrelas.js')+'\n'+read('regras-hunt.js')+'\n'+read('elites.js')+'\n'+drop+
+vm.runInContext(read('game.js').match(/function ganha\([\s\S]*?\n}\n/)[0]+read('eco-itens.js')+'\n'+read('forca-itens.js').replace('/* @json eco.json */null',read('eco.json'))+'\nRPForca.aplicar(entries)\n'+read('estrelas.js')+'\n'+read('regras-hunt.js')+'\n'+read('elites.js')+'\n'+drop+
  '\nthis.rules=HuntRules;this.star=stars;this.elite=Elites;this.byId=Object.fromEntries(entries.map(i=>[i.id,i]));',ctx)
 const {star,elite,book}=ctx
 for(const i of entries)book.set(i.id,i)
@@ -35,19 +35,19 @@ assert.equal(star.resta(piece),43200)
 assert.equal(star.relogio(43200),'12h00')
 assert.equal(star.relogio(1500),'25 min')
 assert.equal(star.config().poeira,20)
-assert.equal(star.effective(piece).stats,book.get(echo.echoOf).stats)
+assert.equal(star.effective(piece).stats,echo.desperto)
 assert.equal(star.effective(echo).stats,echo.stats)
 const save=star.pack({equipment:{weapon:key},bag:[echo.id]})
 assert.equal(save.equipment.weapon,echo.id)
 save.starKeys.bag[0]=tag
 assert.equal(star.unpack(save).equipment.weapon,key)
 assert.equal(star.unpack(save).bag[0],echo.id)
-clock=3599999
+clock=3*3600000-1
 assert.ok(star.awake(piece))
 clock++
 assert.equal(star.effective(piece).stats,echo.stats)
-assert.equal(star.wait(),23*3600000)
-clock=24*3600000
+assert.equal(star.wait(),12*3600000)
+clock=15*3600000
 assert.equal(star.wait(),0)
 p.rpg={move:0,crit:0}
 star.apply(p.rpg,{weapon:piece})
