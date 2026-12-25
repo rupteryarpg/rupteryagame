@@ -30,6 +30,7 @@ const vai=(u,o)=>{u.x=o.x;u.y=o.y},dor=m=>m.res
 
 caso('chefes.json: a cópia do servidor é a mesma do jogo, e cada chefe de sala tem uma mecânica só dele',async()=>{
  const g=(await um(`select ${P}chefe_regras() g`)).g;assert.deepEqual(g,CFG)
+ assert.deepEqual((await um(`select valor v from ${P}cat_config where chave='salas'`)).v,{...require('../../salas.json'),sempre:true},'salas.json: a cópia do servidor é a mesma do jogo')
  const ids=(await b.sql(`select id from ${P}cat_criaturas where chefe and id not like 'd\\_%' order by id`)).map(r=>r.id),ks=ids.map(i=>CFG[i]?.k);assert(ks.every(Boolean),ids+' '+ks);assert.equal(new Set(ks).size,ids.length)
 })
 caso('nada começa antes do primeiro golpe, nem com alguém no jogo antigo na sala',async()=>{
@@ -143,6 +144,7 @@ caso('os bônus do encantamento contam no chefe e nas peças: Elite e chefe, cr�
 })
 caso('desfazer e aplicar de novo',async()=>{
  const ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),src=async()=>(await b.sql(`select md5(string_agg(pg_get_functiondef(oid),'' order by oid)) h from pg_proc where oid in('${P}boss_room_command(text,jsonb)'::regprocedure,'${P}jogo_command(text,jsonb)'::regprocedure)`))[0].h
+ await b.db.exec(ler('desfazer-chefes-dificeis.sql')) // veio depois e mexe nas mesmas funções: sai antes
  const com=await src();await b.db.exec(ler('chefes-mecanicas.sql'));assert.equal(await src(),com,'rodar de novo não muda');await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));assert.notEqual(await src(),com)
  assert.equal((await b.sql(`select pg_get_functiondef('${P}jogo_command(text,jsonb)'::regprocedure) d`))[0].d,original,'jogo_command volta igual');assert.equal((await b.sql(`select pg_get_functiondef('${P}boss_room_command(text,jsonb)'::regprocedure) d`))[0].d.replace(/\s+/g,' '),original2.replace(/\s+/g,' '),'boss_room_command volta igual')
  const l=await grupo(1,'w_demon');const r=await l[0].luta({usos:[['a',0]],golpe:1});assert.equal(r.mec,undefined);await b.db.exec(ler('chefes-mecanicas.sql'));assert.equal(await src(),com)

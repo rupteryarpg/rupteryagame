@@ -5,9 +5,11 @@ const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon']
 ;(async()=>{
  const j=await duo({hunt:0,niveis:150,rede:{meia:30,falha:0,trava:0}}),{v,o}=j
  await j.banco.sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
+ // Só os golpes: a mecânica (chefes.cjs) interrompe a habilidade no meio.
+ await j.banco.sql(`insert into ${P}cat_config(chave,valor) values('chefes','{"ligado":false}') on conflict(chave) do update set valor=excluded.valor`)
  // O dano real: a vida volta sozinha a cada 50 ms, sem imunidade.
  for(const chefe of quais){
-  for(const g of [o,v]){await g.evaluate(c=>Salas.open(c),chefe);await g.waitForSelector('#sl-party:enabled',{timeout:15000});await g.click('#sl-party');await g.waitForFunction(()=>Salas.active(),null,{timeout:15000})}
+  for(const g of [o,v]){await g.evaluate(c=>Salas.open(c),chefe);await g.waitForSelector('#sl-party:enabled',{timeout:15000});await g.click('#sl-party');await g.waitForFunction(()=>Salas.active(),null,{timeout:15000});await g.evaluate(()=>{Object.assign(Salas.boss().cfg,{dmg:30,piso:0})})}// golpe fraco: herói sem peça cairia antes de ver todos
   await v.waitForFunction(()=>RPWorld.mirror(Salas.boss())&&RPWorld.peerActors().length>0,null,{timeout:15000})
   // Abaixo de metade da vida entram também os golpes de fúria.
   await j.banco.sql(`update ${P}boss_rooms set health=round(maxhp*.4) where boss=$1`,[chefe]);await o.waitForFunction(()=>Salas.boss().hp<Salas.boss().maxhp*.5)

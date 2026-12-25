@@ -3985,5 +3985,18 @@
 "O redemoinho anda! Passe por trás dele!":"The whirlpool moves! Get behind it!",
 "Fique ao lado dele! O soco abre lá na frente!":"Stay by its side! The punch spreads out ahead!",
 "Fora da fenda, depois volte para ela!":"Off the crack, then back onto it!",
-"abre de tempos em tempos":"opens from time to time"
+"abre de tempos em tempos":"opens from time to time",
+"Lagartos na clareira, kobolds entre as raízes antigas e, no fundo da mata, lobisomens. Siga para a direita: eles ficam mais fortes.":"Lizards in the clearing, kobolds among the ancient roots and, deep in the woods, werewolves. Head right: they get stronger.",
+"{0} do poder":"{0} of its power",
+"Falta ouro para despertar o Eco.":"Not enough gold to awaken the Echo.",
+"Eco desperto por {0} horas.":"Echo awakened for {0} hours.",
+"Pronto para despertar":"Ready to awaken",
+"Custa {0} de ouro e dura {1} h, mesmo com o jogo fechado. Depois, {2} h de recarga. Uma peça por personagem.":"Costs {0} gold and lasts {1} h, even with the game closed. Then {2} h of cooldown. One piece per character.",
+"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #% a partir do nível #. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"From level #, each minute of combat has a #% chance of an Echo appearing. With the whole minute in PvP, the chance rises to #% from level #. All have the same chance. An Echo piece can awaken for # h, for # gold, in Equip → Stardust.",
+"Despertar por {0} de ouro":"Awaken for {0} gold",
+"Dura {0} horas":"Lasts {0} hours",
+"Despertar":"Awaken",
+"Sozinho, ele bate mais forte em quem está abaixo do nível {0}.":"Alone, you take harder hits from it if you are below level {0}.",
+"Pets a partir do nível {0}.":"Pets from level {0}.",
+"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"You can summon a pet from level {0}. Until then, any that drop stay in your backpack."
 }

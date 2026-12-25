@@ -11,7 +11,7 @@
 {"key":"vago9","name":"Andar vago","area":"","level":"","floor":"","hint":""},
 {"key":"vago10","name":"Andar vago","area":"","level":"","floor":"","hint":""},
 {"key":"legacy","name":"Morvane","area":"Alameda das Velas","level":"1–10","floor":"Cursed","hint":"Ratazanas na alameda, ratazanas gigantes no fundo do cemitério. Só mordem: boa caçada para começar."},
-{"key":"bosque","name":"Bosque de Sylvaren","area":"Clareira de Sylvaren","level":"10–20","floor":"Bosque","hint":"Lagartos na clareira, kobolds entre as raízes antigas. Siga para a direita: a mata fecha e eles ficam mais fortes."},
+{"key":"bosque","name":"Bosque de Sylvaren","area":"Clareira de Sylvaren","level":"10–20","floor":"Bosque","hint":"Lagartos na clareira, kobolds entre as raízes antigas e, no fundo da mata, lobisomens. Siga para a direita: eles ficam mais fortes."},
 {"key":"vago13","name":"Andar vago","area":"","level":"","floor":"","hint":""},
 {"key":"esgotos","name":"Galerias do Esgoto","area":"Galerias do Esgoto","level":"5–20","floor":"Esgoto","hint":"Ratazanas gigantes e slimes verdes nas galerias; no Poço da Roda, os slimes azuis. Eles resistem a corte e perfuração e odeiam fogo: o verde é imune a veneno, o azul a gelo."},
 {"key":"harpias","name":"Campos das Harpias","area":"Campos das Harpias","level":"90–110","floor":"Céus","hint":"Harpias da tempestade e sátiros dos ventos nos campos. No Ninhal, centauros celestes e grifos das nuvens."},
