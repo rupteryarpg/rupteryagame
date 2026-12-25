@@ -3673,5 +3673,14 @@
 "Arrumar a casa":"Обустроить дом",
 "Acordar":"Разбудить",
 "Lagartos na clareira, kobolds entre as raízes antigas e, no fundo da mata, lobisomens. Siga para a direita: eles ficam mais fortes.":"Ящеролюды на поляне, кобольды среди древних корней, а в глубине леса оборотни. Идите направо: они становятся сильнее.",
+"{0} do poder":"{0} силы",
+"Falta ouro para despertar o Eco.":"Не хватает золота, чтобы пробудить Эхо.",
+"Eco desperto por {0} horas.":"Эхо пробуждено на {0} ч.",
+"Pronto para despertar":"Готово к пробуждению",
+"Custa {0} de ouro e dura {1} h, mesmo com o jogo fechado. Depois, {2} h de recarga. Uma peça por personagem.":"Стоит {0} золота и действует {1} ч, даже если игра закрыта. Затем {2} ч перезарядки. Один предмет на персонажа.",
+"A partir do nível #, cada minuto de combate dá #% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para #% a partir do nível #. Todos têm a mesma chance. Uma peça Eco pode despertar por # h, por # de ouro, em Equipar → Poeira Estelar.":"С уровня # каждая минута боя даёт #% шанс появления Эха. Если вся минута прошла в PvP, шанс растёт до #% с уровня #. Шанс одинаков для всех. Предмет Эха можно пробудить на # ч за # золота: Экипировка → Звёздная пыль.",
+"Despertar por {0} de ouro":"Пробудить за {0} золота",
+"Dura {0} horas":"Действует {0} ч",
+"Despertar":"Пробудить",
 "Sozinho, ele bate mais forte em quem está abaixo do nível #.":"В одиночку он бьёт сильнее тех, кто ниже # уровня."
 }
