@@ -18,8 +18,8 @@ insert into rp_pixel_private.cat_config(chave,valor) values('quests',$cfg${"vers
 -- Criaturas da ruptura (as mesmas de catalogo.sql, gerado por npm run catalogo).
 -- [criaturas]
 insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,def,mdef,resist,eco) values
-  ('q_campeao',36,1372,256,false,11800,16520,42,33,'{"slash":12,"blunt":-12}',false),
-  ('q_colosso',21,847,151,false,5200,7280,29,23,'{"slash":10,"pierce":4,"blunt":-20}',false),
+  ('q_campeao',36,1372,256,false,10800,15120,42,33,'{"slash":12,"blunt":-12}',false),
+  ('q_colosso',21,847,151,false,4600,6440,29,23,'{"slash":10,"pierce":4,"blunt":-20}',false),
   ('q_fera',46,1722,326,false,15300,21420,51,40,'{"dark":20,"ice":20,"fire":-15}',false),
   ('q_gosma',11,497,81,false,3400,4760,20,16,'{"poison":60,"slash":12,"fire":-20}',false),
   ('q_leviata',41,1547,291,false,13500,18900,47,37,'{"ice":35,"poison":15,"nature":-20}',false),

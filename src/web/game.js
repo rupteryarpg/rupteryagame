@@ -857,9 +857,9 @@ const DINO_RESIST={};
 // Um chefe para cada ruptura do 10 ao 50, com arte, golpes e cena só dele. Vida e mordida saem de ferramentas/luta-quest.cjs: um herói do nível, sozinho.
 for(const [id,key,name,level,range,kind,nomes,golpes,forca] of [
  ['q_gosma','gosma','Rei Gosma',11,2,'poison',['Cuspe cáustico','Coroa de lodo','Enchente'],['cuspe','salto','enchente'],{hp:3400,dmg:24,espera:[6,4.5]}],
- ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Martelo da forja','Núcleo partido','Tremor'],['martelo','nucleo','tremor'],{hp:5200,dmg:32,espera:[6,4.5]}],
+ ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Martelo da forja','Núcleo partido','Tremor'],['martelo','nucleo','tremor'],{hp:4600,dmg:32,espera:[6,4.5]}],
  ['q_maestro','maestro','Maestro sem Rosto',26,4,'dark',['Dissonância','Último compasso','Holofote'],['pauta','compasso','holofote'],{hp:8400,dmg:50,espera:[5.8,4.3]}],
- ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Talho espectral','Juízo do sol','Duelo'],['trinca','juizo','duelo'],{hp:11800,dmg:67,espera:[5.6,4.2]}],
+ ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Talho espectral','Juízo do sol','Duelo'],['trinca','juizo','duelo'],{hp:10800,dmg:67,espera:[5.6,4.2]}],
  ['q_leviata','leviata','Leviatã Pálido',41,2,'pierce',['Maré de presas','Abismo voraz','Anéis de água'],['mare','abismo','aneis'],{hp:13500,dmg:76,espera:[5.6,4.2]}],
  ['q_fera','fera','Fera das Duas Luas',46,2,'slash',['Garras gêmeas','Eclipse duplo','Rasgo'],['cacada','eclipse','rasgo'],{hp:15300,dmg:85,espera:[5.4,4]}]
 ]){units[id]={...units.w_eye};register({id,key,name,level,range,height:36,kind,boss:true,quest:true,skills:nomes.map((name,i)=>({name,type:golpes[i]}))},FRONTIERS[3]);

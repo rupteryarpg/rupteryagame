@@ -14,15 +14,15 @@
    }
   },
   "bichos-15": {
-   "impressao": "f66b7c855960e5de5e6fd292",
+   "impressao": "ebcd0ca1af76345bb4170729",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 13,
    "motivos": {
     "pixel": "passou com motivo: É o tamanho de pixel mais perto do herói entre os monstros (os outros vão de 0,53 a 0,9). Lado a lado na foto, não destoa.",
-    "telas": "passou com motivo: Não há foto em 667 x 375: a ferramenta daqui só tira 1088 x 580, 844 x 390 e 390 x 844. A altura (50 e 54 px) está na faixa dos monstros que já aparecem nessa tela.",
-    "origem": "passou com motivo: A arte é do pacote que o próprio dono mandou para o evento, no mesmo caminho dos outros monstros de pacote do jogo. Nada da ElevenLabs.",
-    "regua": "passou com motivo: O tronco só anda em pixels inteiros, para não tremer. O fôlego é um degrau de 1 px no corpo todo, e a régua lê o degrau como tranco. É o jeito dos heróis, que o dono pediu."
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem 1280 x 720. A altura (50 e 54 px) está na faixa dos monstros que já aparecem nessas telas.",
+    "origem": "passou com motivo: A arte vem do pacote que o próprio dono mandou para o evento, no mesmo caminho dos outros monstros de pacote. Nada da ElevenLabs.",
+    "regua": "passou com motivo: O tronco só anda em pixels inteiros, para não tremer: o fôlego é um degrau de 1 px no corpo todo, e a régua lê isso como tranco. É o jeito dos heróis, que o dono pediu."
    }
   },
   "bichos-da-ruptura": {
@@ -36,67 +36,82 @@
    }
   },
   "chefe-campeao": {
-   "impressao": "33207988a2014b06fe905008",
+   "impressao": "256b380b124d285d53a22db8",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667 x 375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
-    "regua": "passou com motivo: Os 205 contam a crista do elmo; o corpo mede 172, e no jogo ele fica do tamanho dos outros chefes."
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem o dobro do herói. Solto são as pontas da capa e a chama.",
+    "unico": "passou com motivo: Talho: três cortes que trocam de lado enquanto ele avança. Juízo: três faixas em pé, que caem na ordem em que acenderam. Duelo: entrar no círculo e sair do meio. Nenhum outro chefe pede isso. O corpo não repete ninguém."
    }
   },
   "chefe-colosso": {
-   "impressao": "235dfa7ab8667dc0daa4da3d",
+   "impressao": "e48629aa1f132f75c728391b",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667 x 375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
-    "unico": "passou com motivo: Na Espada o chão troca e é preciso voltar para a rachadura, o que o Rasante não tem. Tremor e Eclipse só se parecem porque acendem quase a sala toda: um salva no canto, o outro onde as luas se cruzam. O corpo em pedaços é só dele."
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem mais do que o dobro do herói. Mexe pouco porque é de metal: respira sem tremer.",
+    "unico": "passou com motivo: Martelo: a brasa fica acesa onde passou, então se foge para o outro lado, e na Fratura se volta. Núcleo: o raio varre a sala em faixas largas, uma depois da outra, e se passa para onde ele já bateu; o Olhar alterna linha sim, linha não. Tremor: só um canto escapa. O corpo não repete ninguém."
    }
   },
   "chefe-fera": {
-   "impressao": "2ea5d0be67f01795237500ce",
+   "impressao": "74554d8ceb09e988d7ac5c80",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
-    "unico": "passou com motivo: Os três acendem quase a sala toda; no Eclipse a área livre é onde duas rodas se cruzam, sem voltar nem andar. O corpo de quatro patas com duas luas não repete ninguém.",
-    "justo": "passou com motivo: Ela não perdeu: faltou 1% quando a medição acabou. Com os prêmios das quests anteriores venceu em 131 s, com vida mínima 8% (c-f). Vale medir de novo com mais tempo."
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ela tem mais do que o dobro do herói. Mancha é o pelo escuro do lombo, que em 4x tem músculo e mecha, não parece papel. Solto são as pontas das caudas e dos chifres.",
+    "unico": "passou com motivo: Garras: três saltos em lugares diferentes. Eclipse: acende quase a sala toda, por isso a conta sobe, e a saída é onde duas rodas se cruzam, sem voltar nem andar. Rasgo: fora do X e depois fora da cruz. O corpo de quatro patas com duas caudas não repete ninguém.",
+    "efeito": "passou com motivo: A fera de prata é o próprio golpe caindo em quem ficou fora do verde, some logo depois da batida (eclipse-direita-270 já está limpa) e só encosta na beirada da saída. SUGESTÃO, sem travar: em efeitos-chefes.js:157, no fim da linha, trocar {delay:q.t-.55,se} do fantasma por {delay:q.t-.55,se,piso:true}, para ela passar atrás do herói; não testei a troca."
    }
   },
   "chefe-gosma": {
-   "impressao": "78b96aae68db17ab97a7d3e7",
+   "impressao": "5f58214c0ae33a84fe978e04",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667 x 375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
-    "regua": "passou com motivo: Gosma é lisa por natureza; as peças presas, as bolhas e o brilho quebram o corpo, e ampliado não parece papel.",
-    "unico": "passou com motivo: No Buraco o herói é puxado por quase 2 s; aqui o Rei pula, empurra e deixa poça que segura o passo. Corpo e coroa não repetem ninguém."
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, posta em 1 para 1. Solto são os pingos em volta do corpo. Mexe pouco porque a respiração dele é calma, sem tremor.",
+    "unico": "passou com motivo: Nas Víboras é uma batida só; no Cuspe vêm mais dois globos dos lados e a saída é para cima ou para baixo. O Vendaval empurra para longe e bate só na ponta; a Enchente vem da beirada para o meio em três faixas, deixa poça e não empurra. O corpo não repete ninguém."
    }
   },
   "chefe-leviata": {
-   "impressao": "62586f85126f40f9390f6f9b",
+   "impressao": "8eabbed6023cbff5d705be4f",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
-    "regua": "passou com motivo: É a luz de água na beira do corpo, em cima do contorno. Em 4x sobre a areia a silhueta continua fechada, 95% dela se destaca.",
-    "unico": "passou com motivo: A Bocarra puxa três vezes antes de morder, e é isso que se enfrenta. O par Maré e Debandada está reprovado no chefe-tirano: se o conserto for na Maré, esta peça volta para mim. Corpo de serpente não repete ninguém."
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem o dobro do herói e 104 px de largura. Solto são os espinhos e o fio da isca.",
+    "unico": "passou com motivo: Maré e Anéis enchem a sala somando as três batidas, por isso a conta sobe. Na Maré troca-se de metade, nos Anéis pula-se de anel em anel, no Abismo passa-se por trás de um redemoinho que anda e puxa; a Corrente puxa e bate só perto. O corpo de serpente não repete ninguém."
    }
   },
   "chefe-maestro": {
-   "impressao": "56c9eda3f9da9b918faff12c",
+   "impressao": "1a50c9bc1ed584135d076a2e",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
-    "regua": "passou com motivo: A conta inclui a batuta, as pautas de luz e as máscaras que flutuam, que não têm contorno. O corpo mede 184 e tem contorno fechado.",
-    "unico": "passou com motivo: Holofote acende a sala quase toda, por isso a conta sobe; a saída é seguir uma roda de luz que muda de lugar, e só ele tem isso. Corpo sem rosto não repete ninguém."
+    "telas": "passou com motivo: Quem entra na primeira luz, que é o que a frase manda, vê a segunda: pela conta de luzes (chefes-golpes.js:131), de qualquer casa da primeira aparece ao menos uma coluna inteira da segunda. Só quem errou a primeira fica sem ver, e leva a segunda também (136 de vida, 22% do Cavaleiro). SUGESTÃO, sem travar: aproximar a segunda luz, trocando 4*k por 3*k (e -4*k por -3*k) nessa linha; as duas luzes continuam sem casa em comum. 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem o dobro do herói. Solto são as pontas do cabelo e as notas.",
+    "unico": "passou com motivo: Dissonância, Holofote e Maré somados enchem a sala, por isso a conta sobe. Na Dissonância anda-se uma linha por nota, no Holofote segue-se uma luz que muda de lugar, na Maré troca-se de metade. No Compasso a corrente prende e depois o mesmo lugar abre muito mais, então se corre para longe. O corpo sem rosto não repete ninguém."
    }
   },
   "chefe-olho": {
@@ -110,15 +125,16 @@
    }
   },
   "chefe-tirano": {
-   "impressao": "8e1ae6710ab92cbc4e31646b",
+   "impressao": "b2f388468af4e544e6d79399",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667 x 375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
-    "origem": "passou com motivo: A arte de partida é do próprio dono, mandada por ele para o evento; nada de terceiros.",
-    "unico": "passou com motivo: O Voo deixa uma linha só livre e só aparece com o Dragão ferido; o Olhar só cobre a frente da Medusa e bate de uma vez. Na Debandada o bando varre a sala toda, linha sim e linha não, e volta. O corpo não repete o T-Rex do evento.",
-    "golpes": "passou com motivo: A primeira parte da Rabada é igual à Cauda do Dragão (80% da área, também de costas); as pedras que caem depois mudam o golpe (40% no total)."
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1: ele é baixo e largo (86 px de largura), de quatro apoios, e ainda é uma vez e meia o herói. Valores baixo é o pelo escuro, que no chão claro do vale se lê bem.",
+    "unico": "passou com motivo: Direto e Fratura saem para a frente dele, por isso a conta sobe. O Direto abre no fim da faixa e a saída é ficar ao lado; a Fratura manda sair e depois voltar para a fenda, e o Martelo manda fugir e não voltar, porque a brasa fica. Só ele chama bando. O corpo não repete ninguém."
    }
   },
   "itens-q010": {
@@ -159,19 +175,17 @@
    "motivos": {}
   },
   "janela-quests": {
-   "impressao": "7f838c90f7fd4e4a68043b2d",
+   "impressao": "84340fdb53c413458c7b0418",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 12,
    "motivos": {
-    "pixel": "passou com motivo: A ferramenta daqui não desenha janela. Vale a imagem da revisão que deu o selo, porque o desenho é o mesmo.",
-    "material": "passou com motivo: Não vi a imagem nesta rodada: o substituto não desenha HTML. O CSS é o mesmo que foi aprovado olhando.",
-    "vizinhos": "passou com motivo: Não vi a imagem nesta rodada; o CSS não mudou desde o selo.",
-    "inteira": "passou com motivo: Medida e texto, não imagem. O nome quebra em outra linha se precisar, e a caixa cresce.",
-    "telas": "passou com motivo: Não há foto da janela em nenhuma das quatro telas (cel/*-janela.png só mostra a praça). Convém abrir uma vez no navegador de verdade antes de publicar.",
-    "regua": "passou com motivo: aprovado.py janela precisa da medida tirada no navegador de verdade, que não existe aqui. Nada que ela mede mudou desde o selo.",
-    "fecha": "passou com motivo: O ESC é do navegador de verdade, que não existe aqui; o código dele não mudou desde o selo.",
-    "cobre": "passou com motivo: hud-celular.cjs precisa do navegador de verdade. O aviso e o lugar dele não mudaram desde o selo."
+    "pixel": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. O desenho da janela é o CSS aprovado, igual desde o selo.",
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela e medi com a letra do jogo, não vi a imagem.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto e medi, não vi a imagem. servidor/teste/janelas-ui.cjs pede navegador de verdade e hoje não cobre esta janela. Convém abrir uma vez no navegador, em português e em russo, antes de publicar.",
+    "regua": "passou com motivo: aprovado.py janela precisa da medida tirada no navegador de verdade, que não existe aqui. Nada do que ela mede (letra, botão, larguras) mudou.",
+    "fecha": "passou com motivo: O ESC é do próprio navegador, que não existe aqui; o código dele não mudou desde o selo.",
+    "cobre": "passou com motivo: hud-celular.cjs precisa do navegador de verdade. O lugar e o CSS do aviso não mudaram."
    }
   },
   "mapa-arena": {
@@ -509,128 +523,129 @@
    "motivos": {}
   },
   "quest-q010": {
-   "impressao": "96e7ed7f16007fefcec121a2",
+   "impressao": "4e340b3164f7c6c8af4d42a1",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em nenhuma tela: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) não roda aqui: precisa do navegador de verdade.",
-    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
     "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "quest-q015": {
-   "impressao": "127020e218479dcf7bc7524c",
+   "impressao": "094a04aaeccce363b365c814",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em nenhuma tela: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) não roda aqui: precisa do navegador de verdade.",
-    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
     "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "quest-q020": {
-   "impressao": "3f7700c19886517010498097",
+   "impressao": "bc71f761890f13b87caa8acd",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
-    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
-    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "quest-q025": {
-   "impressao": "e994893e533d0edb4c617b15",
+   "impressao": "732e7ea6f5fab22a07d2f4d4",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
-    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
-    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "quest-q030": {
-   "impressao": "c4aa82ef7fdffee351fa0129",
+   "impressao": "f91cecbeba9754095d02f389",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
-    "dupla": "passou com motivo: Não há teste só desta quest em dupla. É a mesma conta de caça das quests do 1 e do 5, já aprovadas.",
-    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem: o substituto de navegador desta máquina não desenha HTML.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: O caso geral de party é testado com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "quest-q035": {
-   "impressao": "543719e239dbe70aa32b198f",
+   "impressao": "97d9ef28d60cbdff7aa662a4",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
-    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
-    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem: o substituto de navegador desta máquina não desenha HTML.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "quest-q040": {
-   "impressao": "f34aa1e68ce823d4045e47db",
+   "impressao": "657eb70a7ad957ede9dd6112",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
-    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
-    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem: o substituto de navegador desta máquina não desenha HTML.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "quest-q045": {
-   "impressao": "f09abc5992022bea2ba5b2a7",
+   "impressao": "76bb3f0b743266b1c28ee32c",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
-    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
-    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem: o substituto de navegador desta máquina não desenha HTML.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "quest-q050": {
-   "impressao": "cc8f953e3c4b4577286bbb50",
+   "impressao": "c9546f817dacca4f926406c5",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 11,
    "motivos": {
-    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
-    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
-    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
-    "volta": "passou com motivo: Perder na sala não mexe na quest: só a vitória conta (quest_contar). O teste de fechar e voltar usa a quest do 5, com as mesmas funções.",
-    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: O caso geral de party é testado com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
    }
   },
   "servidor-premios": {
@@ -643,7 +658,7 @@
    }
   },
   "servidor-quests": {
-   "impressao": "dd89821980200d544379853a",
+   "impressao": "d77424763f06bcf1d7080eac",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 5,

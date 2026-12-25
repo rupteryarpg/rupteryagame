@@ -34,8 +34,8 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // bolsa trancada, já sem os comentários dos estilos nem a janela antiga de mapas.
 // 1,97 MB com os prêmios das quests (40 peças) e os três pets da missão.
 // 2,00 MB com a Ruptura Ativa (32 KB; os dinossauros e o vale são imagens à parte).
-// 2,07 MB com as quests do 10 ao 50: golpes, cenas, falas e nomes de sete chefes e catorze monstros. Os desenhos deles são baixados só na ruptura.
-assert(start < 2.01e6, 'O código inicial passou de 2,01 MB')
+// 2,08 MB com as quests do 10 ao 50: golpes, cenas, falas e nomes de sete chefes e catorze monstros. Os desenhos deles são baixados só na ruptura.
+assert(start < 2.09e6, 'O código inicial passou de 2,09 MB')
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele
