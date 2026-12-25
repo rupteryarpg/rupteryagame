@@ -607,10 +607,12 @@ insert into rp_pixel_private.cat_criaturas(id,nivel,xp,ouro,chefe,unidades,vida,
 ('w_slime_azul',20,250,44,false,560,700,22,16,'{"ice":100,"poison":40,"pierce":35,"slash":20,"fire":-35,"magic":-15}',false),
 ('w_watcher',52,594,108,false,1188,1485,52,40,'{"holy":-50,"dark":100,"poison":50,"blunt":-12}',false),
 ('w_witch',58,660,120,false,1320,1650,57,45,'{"holy":-30,"dark":40,"poison":40,"fire":-15}',false),
-('w_wolf',8,110,20,false,243,304,12,10,'{"fire":-15,"ice":12}',false);
+('w_wolf',20,242,44,false,484,605,23,18,'{"fire":-15,"ice":12}',false);
 
 delete from rp_pixel_private.cat_espolio;
 insert into rp_pixel_private.cat_espolio(criatura,item,chance) values
+('w_wolf','pele-de-cervo',0.3),
+('w_wolf','barra-de-prata',0.04),
 ('inf_condenado','enxofre-de-vorgath',0.3),
 ('inf_condenado','barra-de-ouro',0.02),
 ('inf_diabrete','escama-de-dragao',0.3),

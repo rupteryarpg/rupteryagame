@@ -826,8 +826,8 @@ for(const [id,base,name,nivel,espolio] of [
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
-const NIVEL_HUNT={w_slime:10,liz:12,kob:18,lance:32,pal:38,hammer:44};
-for(const [id,n] of Object.entries(NIVEL_HUNT))Object.assign(MOB_TYPES[id],{level:n,hp:Math.round(vidaBase(n)),dmg:Math.round(7+2.15*n),gold:4+2*n,xp:22+11*n});
+const NIVEL_HUNT={w_slime:10,liz:12,kob:18,w_wolf:20,lance:32,pal:38,hammer:44};
+for(const [id,n] of Object.entries(NIVEL_HUNT))Object.assign(MOB_TYPES[id],MOB_TYPES[id].title&&{title:MOB_TYPES[id].title.replace(/\d+$/,n)},{level:n,hp:Math.round(vidaBase(n)),dmg:Math.round(7+2.15*n),gold:4+2*n,xp:22+11*n});
 for(const m of new Set(Object.values(MOB_TYPES)))if(m.hp&&!m.passive&&!m.boss)m.hp+=80;
 // O mesmo monstro em outro nível (dungeons, a partir do 20): vida, dano, ouro, XP e defesas da curva das hunts. Igual a bicho_no_nivel, em
 // servidor/saque-e-dungeon.sql. A ficha no nível novo entra em monsterTypes como 'id@nível', com os elementos do original.
