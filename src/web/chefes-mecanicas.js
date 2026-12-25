@@ -39,7 +39,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
  function fere(pct){
   if(!pct||p.dead)return
   const s=window.rupteryaRPG?.stats?.(),lim=window.RPEncantos?.C.limites.firmeza||50
-  danoDireto(p.maxhp*pct/100*(1-Math.min(lim,s?.firmeza||0)/100),chefe())
+  danoDireto(p.maxhp*Math.min(95,pct*Salas.peso())/100*(1-Math.min(lim,s?.firmeza||0)/100),chefe())
  }
  const texto=(o,t,cor,dy=62)=>float(o.x,o.y-dy,t,cor)
  function petrifica(seg){if(p.dead)return;p.samLock=Math.max(p.samLock||0,worldTime+seg);p.nextAtk=Math.max(p.nextAtk,p.samLock);path=[];auto=false;pendingDir=walkGoal=clickMark=null;A.toca('me-pedra',0,0,{follow:p});p.presoAte=p.samLock}
@@ -150,6 +150,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   toques.clear();dor=0;pecas.length=0;const m=chefe(),R=REGRA[m.id]
   if(!chegueiAgora){som(m,'alerta',1);A.alerta(m,0)}
   if(M.k==='ovos')return
+  Frontier.limpaChao(m) // o chão que ainda feria de um golpe anterior não pode cair em cima da peça da mecânica
   for(const e of M.o)pecas.push({e,nasceu:worldTime+(pecas.length*.08),i:e.i})
   if(M.k==='touro'||M.k==='pilares'||M.k==='gorgona')for(const q of pecas)A.toca('po',q.e.x,q.e.y+y0+3,{delay:q.nasceu-worldTime})
   if(M.k==='meteoro')chuvaDeBrasas()

@@ -98,7 +98,7 @@ function prepara(m,skill,o,t,total,corta,outros){
  RPArte.mob.aviso(m,m.wind);window.RPSom?.combat?.golpeChefe?.(m,m.wind);
  m.nextAtk=end+(m.cfg.boss?.91:1.22);
  // O próximo vem depois de um tempo, menor quando a vida cai da metade (FURIA, em efeitos-feras.js, acende o corpo dele). Na sala o tempo e a
- // força (magiaX) vêm de FORCA (salas.js); o Eco, na caçada, segue com o ritmo dele.
+ // força (magiaX) vêm de salas.json → forca; os do Eco, na caçada, de salas.json → eco.
  const furia=+(m.hp<m.maxhp*.5);m.nextSkill=end+(m.cfg.espera?m.cfg.espera[furia]:furia?1.25:1.9);
  m.seq=(m.seq||0)+1;return true
 }
