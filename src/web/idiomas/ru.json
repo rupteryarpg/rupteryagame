@@ -3733,7 +3733,7 @@
 "Garra em foice":"Серповидный коготь",
 "A clareira":"Поляна",
 "O Limpador do Esgoto foi ver de onde ela vem, e não voltou. Junte # Gosmas de Ossyr, que caem dos Slimes, e volte aqui.":"Чистильщик канализации пошёл узнать, откуда она течёт, и не вернулся. Собери # Слизи Оссира со Слизней и возвращайся.",
-"Os Lizardman fugiram de alguma coisa e estão bravos. Cace #, junte # Couros de lagarto e volte aqui.":"Ящеролюды от чего-то сбежали и злятся. Убей #, собери # Кожи ящера и возвращайся.",
+"Os Lizardman fugiram de alguma coisa e estão bravos. Cace #. Depois junte # Couros de lagarto e volte aqui.":"Ящеролюды от чего-то сбежали и злятся. Убей #. Потом собери # Кожи ящера и возвращайся.",
 "O gigante guarda um raio no peito. Quando o raio varrer a sala, passe para onde ele já bateu.":"В груди у гиганта спрятан луч. Когда луч пойдёт по залу, встань туда, где он уже прошёл.",
 "Os Sátiros Arqueiros já dançam por lá. Junte # Chifres de Sátiro e volte.":"Сатиры-лучники там уже пляшут. Собери # Рогов сатира и возвращайся.",
 "Leve isto. É o que sobrou da orquestra do Maestro.":"Возьми это. Вот что осталось от оркестра Маэстро.",
@@ -3744,8 +3744,8 @@
 "Junte # Ossos de Nerethis, que caem dos Guerreiros Esqueletos. Depois vença o Poço dos Afogados, a dungeon de lá: a água subiu dali.":"Собери # Костей Неретиса со Скелетов-воинов. Потом пройди Колодец утопленников, тамошнее подземелье: вода поднялась оттуда.",
 "Junte # Crânios dos Esquecidos, que caem das Caveiras Venenosas, e volte aqui.":"Собери # Черепов забытых с Ядовитых черепов и возвращайся.",
 "Junte # Sedas da Penumbra, que caem dos Olhos Sepulcrais. Depois enfrente o Grifo na sala dele, no Cume dos Ventos.":"Собери # Шелков полумрака с Могильных очей. Затем сразись с Грифоном в его зале на Вершине Ветров.",
-"Agora junte: {0}.":"Теперь собери: {0}.",
-"Agora vença a dungeon: {0}.":"Теперь пройди подземелье: {0}.",
+"Agora junte {0}.":"Теперь собери: {0}.",
+"Agora vença a dungeon {0}.":"Теперь пройди подземелье: {0}.",
 "Juntar":"Собрать",
 "Vencer a dungeon":"Пройти подземелье",
 "Premier: {0}":"Премьер: {0}",
@@ -3772,5 +3772,6 @@
 "As espadas caem na ordem em que o chão acende!":"Мечи падают в том порядке, в каком загорается пол!",
 "O redemoinho anda! Passe por trás dele!":"Водоворот движется! Зайди ему за спину!",
 "Fique ao lado dele! O soco abre lá na frente!":"Держись сбоку! Удар расходится впереди!",
-"Fora da fenda, depois volte para ela!":"Прочь с трещины, а потом назад на неё!"
+"Fora da fenda, depois volte para ela!":"Прочь с трещины, а потом назад на неё!",
+"abre de tempos em tempos":"открывается время от времени"
 }

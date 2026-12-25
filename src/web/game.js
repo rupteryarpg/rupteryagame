@@ -1974,7 +1974,7 @@ const RPBestiary=window.RPBestiary=(()=>{
  RPFull.render=sprite=render;RPFull.state=state;
  window.addEventListener('rp-hunt-travel',()=>{mirror.clear();if(p)clean(p);for(const o of monsters)clean(o)});
  // Onde está a mão, a boca ou a arma do chefe agora: [px à frente, px acima do pé]. Sem ponto medido, nada.
- function ponto(o,nome,t=worldTime){const v=state(o,t),u=packs[o.id],P=u?.pontos?.[v.k]?.[nome],s=u?.anims[v.k]?.seq;return P?P[s?s[v.f%s.length]:v.f]:null}
+ function ponto(o,nome,t=worldTime){const v=state(o,t),u=packs[o.id],A=u?.anims[v.k],P=u?.pontos?.[A?.de||v.k]?.[nome],s=A?.seq,f=s?s[v.f%s.length]:v.f;return P?[P[f*2],P[f*2+1]]:null}
  return {extra,names,packs,rhythms,moves,awaken,start,finish,clean,dash,projectile,state,render,ponto}
 })();
 

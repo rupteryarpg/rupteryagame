@@ -37,7 +37,7 @@ const RPQuests=window.RPQuests=(()=>{
   }
   pinta()
  }
- function avisa(q){const s=passo(q),t=s?.t==='falar'?'Volte e fale com a Cartógrafa.':s?.t==='ruptura'?'A passagem está livre: fale com a Cartógrafa para entrar.':s?.t==='juntar'?'Agora junte: '+itemDe(s.item)+'.':s?.t==='dungeon'?'Agora vença a dungeon: '+s.nome+'.':'Próximo passo liberado.';notify(q.nome+': '+t);log('Quest '+q.nome+': '+t,'good');window.RPSom?.fx?.('nivel',.5)}
+ function avisa(q){const s=passo(q),t=s?.t==='falar'?'Volte e fale com a Cartógrafa.':s?.t==='ruptura'?'A passagem está livre: fale com a Cartógrafa para entrar.':s?.t==='juntar'?'Agora junte '+itemDe(s.item)+'.':s?.t==='dungeon'?'Agora vença a dungeon '+s.nome+'.':'Próximo passo liberado.';notify(q.nome+': '+t);log('Quest '+q.nome+': '+t,'good');window.RPSom?.fx?.('nivel',.5)}
  // ---------- conversa ----------
  // Caixa de fala no pé da tela, com o rosto de quem fala. Um toque mostra o resto da frase; outro passa para a seguinte.
  const GENTE={cartografa:'Cartógrafa',aprendiz:'Aprendiz',limpador:'Limpador do Esgoto',cacadora:'Caçadora do Bosque',escultor:'Escultor',barda:'Barda',gladiador:'Gladiador Cativo',barqueiro:'Barqueiro',astronoma:'Astrônoma'}
@@ -112,8 +112,8 @@ const RPQuests=window.RPQuests=(()=>{
   const m=minhas[q.id],out=[];q.passos.forEach((s,i)=>{const feito=!!m&&(m.f||m.p>i),agora=!!m&&!m.f&&m.p===i,c=agora?m.c||{}:{}
    const poe=(ic,verbo,oque,n,ok,onde='')=>out.push({ic,verbo,oque,n,ok:feito||ok,agora,onde}),derrota=(s,ok)=>poe('chefe',ela(s.nomeChefe)?'Derrotar a':'Derrotar o',s.nomeChefe,'',ok)
    if(s.t==='cacar')for(const [k,n] of s.alvos)poe('cacar','Caçar',nomeDe(k),(feito?n:c[k]||0)+' / '+n,(c[k]||0)>=n,trecho(k,q.regiao))
-   else if(s.t==='juntar')poe('juntar','Juntar',itemDe(s.item),(feito?s.n:c.n||0)+' / '+s.n,(c.n||0)>=s.n,nomeDe(s.de))
-   else if(s.t==='dungeon')poe('dungeon','Vencer a dungeon',s.nome,'',!!c.dungeon,'Premier: '+nomeDe(s.premier))
+   else if(s.t==='juntar')poe('juntar','Juntar',itemDe(s.item),(feito?s.n:c.n||0)+' / '+s.n,(c.n||0)>=s.n,[nomeDe(s.de),trecho(s.de,q.regiao)].filter(Boolean).join(' · '))
+   else if(s.t==='dungeon')poe('dungeon','Vencer a dungeon',s.nome,'',!!c.dungeon,regiao(s.regiao)+' · abre de tempos em tempos')
    else if(s.t==='ruptura'){poe('ruptura',ela(s.mundo)?'Entrar na':'Entrar no',s.mundo,'',!!(c.solto||c.chefe));if(s.preso)poe('preso',ela(s.preso)?'Libertar a':'Libertar o',s.preso,'',!!c.solto);derrota(s,!!c.chefe)}
    else if(s.t==='chefe')derrota(s,false)
    else poe('falar','Falar com a',GENTE.cartografa,'',false)});return out

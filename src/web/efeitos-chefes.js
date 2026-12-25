@@ -155,7 +155,7 @@ const CHEFES={
   // As caudas soltam as duas luas; delas saltam a fera de ouro e a de prata, uma de cada lado, até a beira de onde as luas se cruzam.
   eclipse:{aviso({m,h,se,e}){const [f0,f1]=[h.fases.find(f=>!f.lua),h.fases.find(f=>f.lua)],f=f0||f1,[a,b]=f.luas;e('fe-eclipse',(a.x+b.x)/2,a.y-128,{delay:.3,volta:2.3,some:.3,surge:.5,se});
     for(const [q,n,cor,s] of [[f0,'ouro',OURO,1],[f1,'prata',PRATA,-1]]){if(!q)continue;const c=q.casas.reduce((v,w)=>w.x*s<v.x*s?w:v),x0=c.x-s*20,x1=f.meio.x-s*70,y=f.meio.y+(s>0?-10:22);tocaEm('qx-shine',m,n,{delay:q.t-1.2,se});cometa(()=>naMao(m,n),{x:x0,y:y-60},.45,cor,{delay:q.t-1.15,arco:40,se,raio:6});fantasma('fera-'+(s>0?'gold':'silver'),x0,x1,y,.55,{delay:q.t-.55,se})}},
-   golpe({f,casas,o,e}){const p=!f.lua;e(p?'qx-sun':'qx-moon',f.meio.x+(p?-1:1)*70,f.meio.y-14,{flip:!p});casas.filter(c=>(c.gx*3+c.gy*5)%7===0).forEach((c,k)=>e(p?'fe-brasa':'fe-prata',c.x,c.y+8,{bate:.02+(k%4)*.02,flip:k%2>0,piso:fundo(c,o)}))}},
+   golpe({f,casas,o,e}){const p=!f.lua;e(p?'qx-sun':'qx-moon',f.meio.x+(p?-1:1)*70,f.meio.y-14,{flip:!p});casas.filter(c=>(c.gx*3+c.gy*5)%7===0).forEach((c,k)=>e(p?'fe-brasa':'fe-prata',c.x,c.y+8,{bate:.02+(k%4)*.02,flip:k%2>0,piso:true}))}},
   rasgo:{golpe({g,f,casas,o,e}){const q=g.at;casas.filter(c=>(c.gx+c.gy)%2===0||f.forma==='x').forEach((c,k)=>e('fe-chama',c.x,c.y+8,{delay:.012*k,volta:.9,some:.4,surge:.08,flip:c.x<q.x,piso:fundo(c,o),...(f.forma==='x'?{cor:'gelo'}:{})}));const n=f.forma==='x'?'qx-moon':'qx-sun';for(const k of lados){e(n,q.x+k*26,q.y-14,{flip:k<0});e(n,q.x+k*52,q.y+4,{flip:k>0,delay:.06})}}}}
  // [/selo cenas-10-ao-50]
  // [selo cenas-15]
@@ -178,7 +178,7 @@ const CHEFES={
 const VERDE=['#e2ffc2','#8df04f','#3fae38','#1c5a26'],CIANO=['#eaffff','#7dffff','#2fc7dc','#176a86'],OURO=['#fff7cf','#ffd968','#f09a2c','#9c4a16'],PRATA=['#f4fbff','#a8dcff','#5c9ae8','#2f4f9c'],ROSA=['#ffe6f4','#ff8bbd','#c13a8a','#5b1c5c'],AGUA=['#f0ffff','#9be8ff','#3fa8e8','#1f5aa8'];
 const naMao=(m,nome)=>{const q=nome&&RPBestiary.ponto(m,nome),s=m.flip?-1:1;return q?{x:m.x+s*q[0],y:m.y-q[1]}:nome?boca(m,fera(m),s):{x:m.x,y:m.y}};
 // Efeito preso na mão (ou no pé, sem nome) enquanto toca.
-const tocaEm=(nome,m,ponto,{dx=0,dy=0,...o}={})=>{let s=0;toca(nome,m.x,m.y,{...o,onde:()=>{const q=naMao(m,ponto);s||=m.flip?-1:1;return [q.x+dx*s,q.y+dy]}})};
+const tocaEm=(nome,m,ponto,{dx=0,dy=0,...o}={})=>{let s=0;toca(nome,m.x,m.y,{flip:m.flip,...o,onde:()=>{const q=naMao(m,ponto);s||=m.flip?-1:1;return [q.x+dx*s,q.y+dy]}})};
 // Rastro de luz de um ponto a outro, em pontos de pixel que diminuem para trás.
 function cometa(de,ate,t,cores,{arco=0,raio=4,...o}={}){let a=null;emit('cometa',ate.x,ate.y,{life:t+.14,...o,desenha(c,ev,now){a??=de();const k=(now-ev.start)/t;
  for(let i=13;i>=0;i--){const u=k-i*.03;if(u<0||u>1)continue;const r=Math.max(1,Math.round(raio*(1-i/14))),x=Math.round(a.x+(ate.x-a.x)*u),y=Math.round(a.y+(ate.y-a.y)*u-Math.sin(Math.PI*u)*arco);c.fillStyle=cores[Math.min(cores.length-1,Math.floor(i/14*cores.length))];c.fillRect(x-r,y-(r>>1),2*r,Math.max(1,r));c.fillRect(x-(r>>1),y-r,Math.max(1,r),2*r)}}})}

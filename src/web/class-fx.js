@@ -8,7 +8,7 @@
 // @include efeitos-meta.js
 // @include efeitos-quests.js
 // Folha pronta (os golpes dos chefes do dono): baixa a imagem em vez de montar no aparelho. No jogo o nome ganha 'qx-' na frente.
-const PRONTAS=new Map();for(const [n,a] of Object.entries(QUESTFX)){PRONTAS.set('qx-'+n,a);EFEITOS['qx-'+n]={q:a.q,...(a.l?{l:1}:{}),...(a.p?{p:a.p}:{})}}
+const PRONTAS=new Map();for(const [n,a] of Object.entries(QUESTFX)){PRONTAS.set('qx-'+n,a);EFEITOS['qx-'+n]={q:Array.from({length:a.n+1},(_,i)=>Math.round(i*a.d*2.5/a.n)),...(a.l?{l:1}:{}),...(a.p?{p:a.p}:{})}}
 const TIQUE=.02;
 for(const a of Object.values(EFEITOS)){a.n=a.q[a.q.length-1];a.dur=a.n*TIQUE;a.em=new Uint16Array(a.n);for(let i=0,k=0;k<a.n;k++){while(a.q[i+1]<=k)i++;a.em[k]=i}}
 const Folhas=window.RPFolhas=(()=>{

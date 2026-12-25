@@ -3733,7 +3733,7 @@
 "Garra em foice":"Sickle Claw",
 "A clareira":"The Clearing",
 "O Limpador do Esgoto foi ver de onde ela vem, e não voltou. Junte # Gosmas de Ossyr, que caem dos Slimes, e volte aqui.":"The Sewer Cleaner went to see where it comes from and never came back. Collect # Ossyr Slimes, dropped by the Slimes, and return here.",
-"Os Lizardman fugiram de alguma coisa e estão bravos. Cace #, junte # Couros de lagarto e volte aqui.":"The Lizardmen ran from something and they are angry. Hunt #, collect # Lizard leathers and return here.",
+"Os Lizardman fugiram de alguma coisa e estão bravos. Cace #. Depois junte # Couros de lagarto e volte aqui.":"The Lizardmen ran from something and they are angry. Hunt #. Then collect # Lizard leathers and return here.",
 "O gigante guarda um raio no peito. Quando o raio varrer a sala, passe para onde ele já bateu.":"The giant keeps a beam in its chest. When the beam sweeps the room, step to where it has already hit.",
 "Os Sátiros Arqueiros já dançam por lá. Junte # Chifres de Sátiro e volte.":"The Satyr Archers are already dancing there. Collect # Satyr Horns and return.",
 "Leve isto. É o que sobrou da orquestra do Maestro.":"Take this. It is what was left of the Maestro's orchestra.",
@@ -3744,8 +3744,8 @@
 "Junte # Ossos de Nerethis, que caem dos Guerreiros Esqueletos. Depois vença o Poço dos Afogados, a dungeon de lá: a água subiu dali.":"Collect # Nerethis Bones, dropped by the Skeleton Warriors. Then clear the Well of the Drowned, the dungeon there: the water rose from it.",
 "Junte # Crânios dos Esquecidos, que caem das Caveiras Venenosas, e volte aqui.":"Collect # Skulls of the Forgotten, dropped by the Poison Skulls, and return here.",
 "Junte # Sedas da Penumbra, que caem dos Olhos Sepulcrais. Depois enfrente o Grifo na sala dele, no Cume dos Ventos.":"Collect # Penumbra Silks, dropped by the Grave Eyes. Then face the Griffin in its room, at the Summit of the Winds.",
-"Agora junte: {0}.":"Now collect: {0}.",
-"Agora vença a dungeon: {0}.":"Now clear the dungeon: {0}.",
+"Agora junte {0}.":"Now collect: {0}.",
+"Agora vença a dungeon {0}.":"Now clear the dungeon: {0}.",
 "Juntar":"Collect",
 "Vencer a dungeon":"Clear the dungeon",
 "Premier: {0}":0,
@@ -3772,5 +3772,6 @@
 "As espadas caem na ordem em que o chão acende!":"The swords fall in the order the floor lights up!",
 "O redemoinho anda! Passe por trás dele!":"The whirlpool moves! Get behind it!",
 "Fique ao lado dele! O soco abre lá na frente!":"Stay by its side! The punch spreads out ahead!",
-"Fora da fenda, depois volte para ela!":"Off the crack, then back onto it!"
+"Fora da fenda, depois volte para ela!":"Off the crack, then back onto it!",
+"abre de tempos em tempos":"opens from time to time"
 }

@@ -28,7 +28,7 @@
   {"id": "q015", "nivel": 15, "regiao": 12, "pronta": true, "nome": "Pegadas Enormes", "resumo": "Há pegadas de três dedos na clareira. Nenhum bicho do bosque é tão grande.",
    "passos": [{"t": "cacar", "alvos": [["liz", 8]]}, {"t": "juntar", "de": "liz", "item": "couro-de-lagarto", "n": 3}, {"t": "ruptura", "mapa": 103, "mundo": "Vale dos Dinossauros", "preso": "Caçadora do Bosque", "chefe": "q_tirano", "nomeChefe": "Tirano do Vale"}, {"t": "falar"}],
    "falas": {
-    "aceitar": ["Achei uma pegada maior que uma carroça, e ela tem três dedos.", "Os Lizardman fugiram de alguma coisa e estão bravos. Cace 8, junte 3 Couros de lagarto e volte aqui."],
+    "aceitar": ["Achei uma pegada maior que uma carroça, e ela tem três dedos.", "Os Lizardman fugiram de alguma coisa e estão bravos. Cace 8. Depois junte 3 Couros de lagarto e volte aqui."],
     "abrir": ["A ruptura dá num vale onde os lagartos são do tamanho de casas.", "A Caçadora entrou atrás das pegadas. Procure por ela. Leve poções."],
     "preso": ["Eu queria ver o bicho de perto. Vi perto demais.", "O bando corre em filas. Fique no vão entre elas, e depois troque!"],
     "fim": ["A Caçadora voltou e já mediu todas as pegadas.", "Ela achou isto no meio dos ossos. É seu."]}},

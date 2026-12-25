@@ -3733,7 +3733,7 @@
 "Garra em foice":"镰爪",
 "A clareira":"林间空地",
 "O Limpador do Esgoto foi ver de onde ela vem, e não voltou. Junte # Gosmas de Ossyr, que caem dos Slimes, e volte aqui.":"下水道清洁工去查水从哪里来，再也没回来。收集#份史莱姆掉落的奥西尔粘液，再回到这里。",
-"Os Lizardman fugiram de alguma coisa e estão bravos. Cace #, junte # Couros de lagarto e volte aqui.":"蜥蜴人在逃离什么东西，而且很愤怒。猎杀#只，收集#张蜥蜴皮，再回到这里。",
+"Os Lizardman fugiram de alguma coisa e estão bravos. Cace #. Depois junte # Couros de lagarto e volte aqui.":"蜥蜴人在逃离什么东西，而且很愤怒。先猎杀#只。然后收集#张蜥蜴皮，再回到这里。",
 "O gigante guarda um raio no peito. Quando o raio varrer a sala, passe para onde ele já bateu.":"巨人的胸口藏着一道光束。光束扫过房间时，走到它已经打过的地方。",
 "Os Sátiros Arqueiros já dançam por lá. Junte # Chifres de Sátiro e volte.":"萨提尔弓手已经在那里跳舞了。收集#只萨提尔之角再回来。",
 "Leve isto. É o que sobrou da orquestra do Maestro.":"拿着这个。这是指挥的乐队剩下的东西。",
@@ -3742,10 +3742,10 @@
 "Junte # Rolos de Couro, que caem dos Lanceiros, e volte aqui. Eu procuro por onde eles saem.":"收集#卷枪兵掉落的皮革卷，再回到这里。我去找他们是从哪里离开的。",
 "O Campeão chama espadas do céu. Elas caem na ordem em que o chão acende!":"冠军会从天上召唤巨剑。剑会按地面亮起的顺序落下！",
 "Junte # Ossos de Nerethis, que caem dos Guerreiros Esqueletos. Depois vença o Poço dos Afogados, a dungeon de lá: a água subiu dali.":"收集#块骷髅战士掉落的奈瑞西斯之骨。然后攻克那里的地下城：溺亡者之井。水就是从那里涨上来的。",
-"Junte # Crânios dos Esquecidos, que caem das Caveiras Venenosas, e volte aqui.":"收集#个剧毒骷髅掉落的被遗忘者之颅，再回到这里。",
+"Junte # Crânios dos Esquecidos, que caem das Caveiras Venenosas, e volte aqui.":"收集#个剧毒骷髅掉落的遗忘者颅骨，再回到这里。",
 "Junte # Sedas da Penumbra, que caem dos Olhos Sepulcrais. Depois enfrente o Grifo na sala dele, no Cume dos Ventos.":"收集#份墓穴之眼掉落的幽影丝绸。然后去烈风之巅的房间迎战狮鹫。",
-"Agora junte: {0}.":"现在收集：{0}。",
-"Agora vença a dungeon: {0}.":"现在攻克地下城：{0}。",
+"Agora junte {0}.":"现在收集：{0}。",
+"Agora vença a dungeon {0}.":"现在攻克地下城：{0}。",
 "Juntar":"收集",
 "Vencer a dungeon":"攻克地下城",
 "Premier: {0}":"首席：{0}",
@@ -3772,5 +3772,6 @@
 "As espadas caem na ordem em que o chão acende!":"剑按地面亮起的顺序落下！",
 "O redemoinho anda! Passe por trás dele!":"漩涡在移动！绕到它后面！",
 "Fique ao lado dele! O soco abre lá na frente!":"待在它身边！拳劲会在前方散开！",
-"Fora da fenda, depois volte para ela!":"先离开裂缝，再回到上面！"
+"Fora da fenda, depois volte para ela!":"先离开裂缝，再回到上面！",
+"abre de tempos em tempos":"不定时开启"
 }

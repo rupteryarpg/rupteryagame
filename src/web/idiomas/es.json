@@ -3733,7 +3733,7 @@
 "Garra em foice":"Garra en hoz",
 "A clareira":"El claro",
 "O Limpador do Esgoto foi ver de onde ela vem, e não voltou. Junte # Gosmas de Ossyr, que caem dos Slimes, e volte aqui.":"El Limpiador de la Cloaca fue a ver de dónde viene y no volvió. Junta # Limos de Ossyr, que sueltan los Slimes, y vuelve aquí.",
-"Os Lizardman fugiram de alguma coisa e estão bravos. Cace #, junte # Couros de lagarto e volte aqui.":"Los Hombres Lagarto huyeron de algo y están furiosos. Caza #, junta # Cueros de lagarto y vuelve aquí.",
+"Os Lizardman fugiram de alguma coisa e estão bravos. Cace #. Depois junte # Couros de lagarto e volte aqui.":"Los Hombres Lagarto huyeron de algo y están furiosos. Caza #. Después junta # Cueros de lagarto y vuelve aquí.",
 "O gigante guarda um raio no peito. Quando o raio varrer a sala, passe para onde ele já bateu.":"El gigante guarda un rayo en el pecho. Cuando el rayo barra la sala, pasa a donde ya golpeó.",
 "Os Sátiros Arqueiros já dançam por lá. Junte # Chifres de Sátiro e volte.":"Los Sátiros Arqueros ya bailan por allí. Junta # Cuernos de Sátiro y vuelve.",
 "Leve isto. É o que sobrou da orquestra do Maestro.":"Llévate esto. Es lo que quedó de la orquesta del Maestro.",
@@ -3744,8 +3744,8 @@
 "Junte # Ossos de Nerethis, que caem dos Guerreiros Esqueletos. Depois vença o Poço dos Afogados, a dungeon de lá: a água subiu dali.":"Junta # Huesos de Nerethis, que sueltan los Guerreros Esqueleto. Después vence el Pozo de los Ahogados, la mazmorra de allí: el agua subió de ese lugar.",
 "Junte # Crânios dos Esquecidos, que caem das Caveiras Venenosas, e volte aqui.":"Junta # Cráneos de los Olvidados, que sueltan las Calaveras Venenosas, y vuelve aquí.",
 "Junte # Sedas da Penumbra, que caem dos Olhos Sepulcrais. Depois enfrente o Grifo na sala dele, no Cume dos Ventos.":"Junta # Sedas de la Penumbra, que sueltan los Ojos Sepulcrales. Después enfréntate al Grifo en su sala, en la Cumbre de los Vientos.",
-"Agora junte: {0}.":"Ahora junta: {0}.",
-"Agora vença a dungeon: {0}.":"Ahora vence la mazmorra: {0}.",
+"Agora junte {0}.":"Ahora junta: {0}.",
+"Agora vença a dungeon {0}.":"Ahora vence la mazmorra: {0}.",
 "Juntar":0,
 "Vencer a dungeon":"Vencer la mazmorra",
 "Premier: {0}":0,
@@ -3772,5 +3772,6 @@
 "As espadas caem na ordem em que o chão acende!":"¡Las espadas caen en el orden en que se enciende el suelo!",
 "O redemoinho anda! Passe por trás dele!":"¡El remolino avanza! ¡Pasa por detrás!",
 "Fique ao lado dele! O soco abre lá na frente!":"¡Quédate a su lado! ¡El puñetazo se abre más adelante!",
-"Fora da fenda, depois volte para ela!":"¡Fuera de la grieta, luego vuelve a ella!"
+"Fora da fenda, depois volte para ela!":"¡Fuera de la grieta, luego vuelve a ella!",
+"abre de tempos em tempos":"se abre de vez en cuando"
 }
