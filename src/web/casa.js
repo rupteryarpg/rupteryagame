@@ -128,7 +128,7 @@ const RPCasa=window.RPCasa=(()=>{
   d.innerHTML='';d.className='of-janela of-banca of-casa';ocupado=false;
   const cab=el('header'),o=el('b','of-bolsa');o.append(icAtrib('ouro'),fmt(ouro()));o.title='Ouro da conta: o mesmo para todos os seus personagens';const x=button('×',()=>d.close(),'of-x');x.setAttribute('aria-label','Fechar');cab.append(el('h2','','Minha casa'),o,x);
   const abas=el('nav','cs-abas');for(const [k,t] of [['obra','Obra'],['moveis','Móveis'],['trofeus','Troféus'],['descanso','Descanso']]){const b=button(t,()=>{aba=k;pinta();diz('');d.querySelector('.cs-corpo').scrollTop=0});b.dataset.aba=k;abas.append(b)}
-  const st=el('p','of-st');st.setAttribute('role','status');d.append(cab,abas,el('div','cs-corpo'),st);d.onclose=()=>window.RPSom?.fx?.('mochila',.5);if(!d.open)d.showModal();window.RPSom?.fx?.('mochila',.9);
+  const st=el('p','of-st');st.setAttribute('role','status');d.append(cab,abas,RPJanela.rola(el('div','cs-corpo')),st);d.onclose=()=>window.RPSom?.fx?.('mochila',.5);if(!d.open)d.showModal();window.RPSom?.fx?.('mochila',.9);
   pinta();busca().then(()=>pinta())
  }
  let estava=false,vivo=false;
