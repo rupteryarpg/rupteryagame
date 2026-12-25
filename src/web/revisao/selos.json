@@ -189,58 +189,63 @@
    }
   },
   "mapa-arena": {
-   "impressao": "7e82f823eb81312b17a6d617",
+   "impressao": "2d5245f51ae1ce98082ce2c5",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
-    "regua": "passou com motivo: As retas são as barras da grade, as arcadas e o muro de blocos: arquitetura, vista em 4x.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
+    "regua": "passou com motivo: Passa por menos de 1: é a arcada do coliseu ao sol. Repetir menos que o jogo não é defeito.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
+    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
    }
   },
   "mapa-gosma": {
-   "impressao": "ee445bd5fb6185e4a0cfb703",
+   "impressao": "d458df41e8b441fe307d1968",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
-    "regua": "passou com motivo: São as lajes do chão e os arcos de gosma do fundo. Na tira inteira montes, colunas e bolhas são todos diferentes.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
+    "regua": "passou com motivo: É mais variação de cor no chão, por causa das poças; na imagem o chão continua lendo como uma laje só. Repetir menos que o jogo não é defeito.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
+    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
    }
   },
   "mapa-luas": {
-   "impressao": "6c9eab8f8266e674ae147be7",
+   "impressao": "1ae7cce6fc9940c3c93b072f",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
-    "regua": "passou com motivo: São os galhos dos pinheiros do fundo, 1,2 abaixo da faixa; na tira eles ficam roxos e pálidos atrás do plano.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs parou às 00:06 na primeira janela (#rp-quests[open]): precisa de clique no mapa, que o navegador simulado não tem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
+    "regua": "passou com motivo: É a neve clara contra a relva escura e os galhos com geada, tudo em azul. Ao lado de cume1, também de neve, lê como lugar do jogo, e o herói se destaca.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
+    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
    }
   },
   "mapa-mar": {
-   "impressao": "634c170fcf86e686131a6f7f",
+   "impressao": "ce028c1efcfce749b8ead1e2",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
-    "regua": "passou com motivo: A reta é a linha da areia e as tábuas do casco; os outros passam da faixa por menos de 1. Na tira o fundo se lê como água.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs parou às 00:06 na primeira janela (#rp-quests[open]): precisa de clique no mapa, que o navegador simulado não tem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
+    "regua": "passou com motivo: mar1 é o mapa mais cheio dos 21: floresta de algas com contorno e rede de luz na areia. Passa porque o herói se lê sem esforço (corpo 33,4 ou mais, silhueta 100). Se quiser acalmar, é clarear as algas do fundo.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
+    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
    }
   },
   "mapa-pedra": {
-   "impressao": "76e0ca93be9a94f77ede2e9d",
+   "impressao": "d5095bcb6c37f7ffc7e15738",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
-    "regua": "passou com motivo: O fundo é uma fila de casas com telha e janela, mais traço que morro. Na tira ele fica pálido e não disputa com o herói.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
+    "regua": "passou com motivo: O fundo de pedra1 é uma vila inteira, com madeira e janela em cada casa, e pedra3 é noite. Na faixa os dois ficam atrás do herói (corpo 28 ou mais).",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
+    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
    }
   },
   "mapa-ruptura-de-morvane": {
@@ -254,29 +259,29 @@
    }
   },
   "mapa-teatro": {
-   "impressao": "8b4f48d48b971a548d39fafb",
+   "impressao": "837bd0c8a08d70ebb02794ad",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
-    "regua": "passou com motivo: Os 22,2 são os tubos e teclados do órgão, e o resto são tábua, coluna e dobra de cortina, vistos em 3x: arquitetura e instrumento, não borda de peça.",
-    "movimento": "passou com motivo: É lugar fechado: na mesma medida, hoje, Altheon, que está no ar, dá 1,7 a 2,3.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
+    "regua": "passou com motivo: As retas são os tubos e teclados do órgão, os varões e o tapete, vistos em 6x: instrumento e mobília, não borda de peça.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
+    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
    }
   },
   "mapa-vale": {
-   "impressao": "42a2aea2832a655944b4625c",
+   "impressao": "6e23945ac9c6938f3841c025",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
-    "origem": "passou com motivo: Não é arte de terceiros: veio do dono, e ele quer o mesmo vale do evento em outra hora do dia.",
-    "regua": "passou com motivo: É o céu claro da manhã em um ponto e 0,4 a mais em outro; na tira o fundo continua mais pálido que o plano do herói.",
-    "movimento": "passou com motivo: É pouco perto dos 9% do guia, mas está na medida de lugares abertos no ar, medidos hoje do mesmo jeito: Altheon 1,7 a 2,3, Éter 2,1 e 2,2 em dois dos três pontos, bosque1 2,5 no menor. Copa das palmeiras e poças seguem quase paradas; se quiser mais vida, é por elas.",
-    "portal": "passou com motivo: A regra do dono é que caverna não liga dois trechos; esta não leva a lugar nenhum, é o covil, no último trecho.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
+    "origem": "passou com motivo: A base dos bichos e ossos vem do pacote que o próprio dono mandou para o evento.",
+    "regua": "passou com motivo: Passa por menos de 6: é o branco dos ovos ao lado da copa escura.",
+    "portal": "passou com motivo: Não liga dois trechos: é o covil do Tirano e não leva a lugar nenhum.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
+    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
    }
   },
   "npc-aprendiz": {

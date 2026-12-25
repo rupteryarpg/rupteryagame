@@ -62,3 +62,72 @@ def manchas_no_chao(o,seed,L,dens=.5):
 def de_modo(a,f):
     """aplica f em cada quadro de uma folha e devolve a folha"""
     return np.concatenate([f(q) for q in a],1)
+# ---------- a segunda mão (25/12/2026) ----------
+# O dono achou os mapas das quests fora do padrão, e estavam: chão de uma textura só, corte reto no horizonte, fundo de poucas camadas e a mesma luz
+# nos três trechos. Daqui para baixo mora o jeito de Cnossos, do Cursed e das Harpias, para os mundos usarem igual: piso de dois ou três materiais com
+# coisa caída em cima, margem que sobe em lombadas, sombra comprida, mato que o vento mexe, moldura escura em cima e na frente.
+import pecas as PC,cnossos as CN
+from cnossos import Sitio,Noite,soltas,bancos,arbusto,capim_da_frente,galhos_do_alto,rodape_ruina
+from pecas import pavimento,sombra_longa,deita_sombras,listras,rochedos,pisado,hera,gasta,cresce,luz_,recorte_de_sol,pocas_rasas,sebe
+def piso_de(c,seed,p,terra_,meia=52,centro=92,solta=26,abre=(),falta=.06,mato=None,mistura=.0,**k):
+    """as lajes de Cnossos numa pedra nova: acabam uma a uma na terra. mato: paleta do capim que tomou parte da terra. Devolve a máscara das lajes"""
+    c.terra,T=pavimento(LARG,CHAO+BARRA,seed,p,terra_,centro=centro+BARRA,meia=meia,solta=solta,abre=abre,falta=falta,**k)
+    if mato is not None:
+        m=~T&(fbm(LARG,CHAO+BARRA,64,20,seed+61,3)>1-mistura);m=nd.median_filter(m,5);q=relva(LARG,CHAO+BARRA,mato,seed+63,.4);c.terra[m,:3]=mato[np.clip(q,0,len(mato)-1)][m];franja(c.terra,~m&~T,mato,seed+65,(2,6),.6)
+    return T
+def margem_de(c,seed,p,elev,mato,fundo_,corte_=None,luz=None,limiar=-6,alto=9):
+    """a beira de baixo e a de trás: o chão sobe em lombadas com a pedra aparecendo na crista. Devolve (linha do chão, onde é crista)"""
+    corte(c.terra,170+BARRA,corte_ if corte_ is not None else p[:7],fundo_,seed+62);yb,cr=nossa_margem(c,[],seed+64,None,elevacoes=elev,limiar=limiar,lasca=(p[1:],alto,mato[2:]))
+    if luz:luz_na_crista(c,yb,luz,.45)
+    c.yb=yb;c.cr=cr;return yb,cr
+def assenta_tudo(c,seed,mato,noite=None,depois=()):
+    """fecha o que está em pé: sombras compridas, capim na crista e a ordem dos planos"""
+    c.fecha();deita_sombras(c)
+    if noite:c.anoitece(*noite)
+    sombra_da_frente(c.terra,-BARRA,.30);c.fixo('chao',c.terra,-MARGEM,-BARRA);crista(c,c.ga,c.yb,c.cr,[junco(8+i*2,seed+i,mato,None,6,14) for i in range(3)],seed+1,(7,17));c.im['plano']=c.plano
+    for f in depois:f()
+    ordena(c,c.ga,c.gb,c.gc)
+def moldura(c,seed,mato,rod,sombra_=('241c24',.28),sol=None,capim_=(8,.8),n=90,po=None,folhas=None,frente_=True,rodape_=None,noite=None):
+    """capim vivo, nuvem passando, primeiro plano escuro e o que voa solto"""
+    miudos(c,seed,mato,c.yb,lambda x:not any(abs(x-a)<l for a,l,_ in c.ocup),n=n,alto=16,alt=(2,capim_[0]),dens=capim_[1]);f=c.f;cp=f.pop(next(i for i,o in enumerate(f) if o[0]=='f' and o[1]=='capim'));f.insert(next(i for i,o in enumerate(f) if o[0]=='i' and o[1]=='plano'),cp);f.append(f.pop(next(i for i,o in enumerate(f) if o is c.gc.o)))
+    if c.FG:c.op('h',c.FG)
+    if c.LZ:c.op('l',c.LZ)
+    if sombra_:c.manchas(4,164,sombra_[0],sombra_[1],15,seed+3,64,.50,0)
+    if sol:c.manchas(4,164,sol[0],sol[1],2.5,seed+7,64,.54)
+    rd=rodape_ if rodape_ is not None else rodape_ruina(1700,seed+5,rod);c.camada('rodape',rd if noite is None else luz_(rd,noite),1.2,130,frente=True)
+    if frente_:capim_da_frente(c,seed+15,rod)
+    if folhas:c.solta('folha',14,[list(q) for q in folhas],-60,152)
+    if po:c.solta('poeira',44,list(po),-100,140)
+def cacos(seed,p,n=6,tam=(10,22),contorno=None):
+    """lascas e pedaços que caíram: blocos pequenos, cada um virado para um lado"""
+    r=random.Random(seed);return [recorta(PC.bloco(r.randrange(*tam),r.randrange(7,12),seed+k*3,p[:7],r.choice((-18,-9,6,14,24)))) for k in range(n)]
+def desgasta(a,seed,forca=.42,trincas=5,limo=None,q=.62,cores=40):
+    """tira a cara de peça nova: manchas largas de luz, poeira miúda, lascas com o fio aceso embaixo e rachaduras. limo: paleta do musgo que nasce nas quinas"""
+    o=np.pad(a,((3,0),(2,2),(0,0)));h,w=o.shape[:2];m=o[...,3]>127;d=nd.distance_transform_edt(m);n=(fbm(w,h,24,18,seed,3)-.5)*1.1+(fbm(w,h,5,4,seed+1,2)-.5)*.9;k=np.round(np.clip(1+n*forca,.60,1.30)*9)/9;z=m&(d>1.4);o[z,:3]=np.clip(o[z,:3]*k[z][:,None],0,255)
+    f=z&(fbm(w,h,8,6,seed+3,3)>.69)&(d>2.4);f=nd.binary_opening(f);o[f,:3]=(o[f,:3]*.64).astype(np.uint8);b=np.roll(f,1,0)&~f&z;o[b,:3]=np.clip(o[b,:3]*1.22+10,0,255).astype(np.uint8)
+    y=o[z][:,:3].astype(float);l=y@np.array([.3,.59,.11]);qs=[np.median(y[(l>=np.percentile(l,i*20))&(l<=np.percentile(l,i*20+20))],0) for i in range(5)] if len(l)>40 else [np.array([30,30,30])]*5;P=np.array([qs[0]*.45,*qs]).clip(0,255).astype(np.uint8);trinca(o,seed+5,P,trincas,comp=(8,26))
+    if limo is not None:hera(o,seed+7,limo,q,(3,16))
+    return indexa(recorta(o),cores)
+def galhos(c,L,p,seed,**k):
+    """moldura de folhas no alto. L=[(x da faixa, largura, altura, lado)]: o galho anda 1,15 vez a câmera: com um marco no meio da tela, o galho x passa por cima dele quando o marco está em x-352 ou em x+952 da faixa; escolher x que não caia em marco"""
+    galhos_do_alto(c,tuple((int(x*1.15),w,h,l) for x,w,h,l in L),p,seed,**k)
+def deitada(a,seed,f=.55,enterra=.22):
+    """coisa caída no chão, vista de cima para baixo: achata, vira de lado e perde uma beira para a areia"""
+    r=random.Random(seed);a=recorta(PC.deita(a,r.choice((-70,-40,35,60,100))));h,w=a.shape[:2];H=max(4,int(h*f));o=np.array(Image.fromarray(a).resize((w,H),0));yy,xx=grade(w,H);o[(yy>H*(1-enterra)+(ruido(w,H,5,3,seed)-.5)*4)]=0;return recorta(contorna(recorta(o),'2a1c1c'))
+def arcos_quebrados(w,h,seed,p,L,verde=None):
+    """arcos de alvenaria desabados, para o fundo. L=[(x do meio, largura, altura, quanto abre)]"""
+    o=vazio(w,h);R_=random.Random(seed)
+    for q,(x,l,a_,ab) in enumerate(L):
+        W=l+30;yy,xx=grade(W,h);cx=W/2;d=((xx-cx)/(l*.5*ab))**2+(np.minimum(0,yy-(h-a_*.56))/(a_*.40))**2;m=(np.abs(xx-cx)<l/2+6*(ruido(1,h,1,30,seed+q)-.5))&(yy>h-a_+a_*.10*np.abs((xx-cx)/(l/2))**2*3)&~(d<1);m&=~((fbm(W,h,60,50,seed+q,3)>.58)&(yy<h-a_*.42));lb_,_=nd.label(m);pe_=np.unique(lb_[-3:]);m&=np.isin(lb_,pe_[pe_>0])   # pedaço sem pé no chão não fica no ar
+        a=alvenaria(m,seed+q,p,(11,17),(20,40),.24,2.6,0,.03)
+        if verde is not None:hera(a,seed+q,verde,.5,(6,34))
+        base(o,a,x,h+2,True)
+    return o
+def beirada(a,seed,n=16,fiada=9):
+    """a ponta do muro não é um corte: cada fiada para numa pedra, mais recuada em cima, e a que sobrou pega sombra"""
+    a=recorta(a).copy();h,w=a.shape[:2];r=random.Random(seed);xx=np.arange(w)
+    for lado in (0,1):
+        for k in range(h//fiada+1):
+            y0=h-(k+1)*fiada;c=int(r.uniform(0,n)*(.35+.65*k*fiada/h));m=(xx<c) if lado==0 else (xx>=w-c);s=a[max(0,y0):y0+fiada];s[:,m]=0
+            e=(xx>=c)&(xx<c+2) if lado==0 else (xx<w-c)&(xx>=w-c-2);s[:,e,:3]=(s[:,e,:3]*.55).astype(np.uint8)
+    return recorta(a)
