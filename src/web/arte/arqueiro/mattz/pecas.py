@@ -3,9 +3,9 @@
 PAL={ # só cores da paleta que o criador usa (Endesga 64)
  'K':'131313',
  'H':'f9e6cf','S':'f6ca9f','s':'e69c69','t':'bf6f4a',          # pele
- 'a':'e07438','b':'c64524','c':'8e251d','d':'571c27',              # cabelo ruivo
+ 'a':'f48640','b':'c84b29','c':'932833','d':'571c27',              # cabelo ruivo
  
- 'G':'5ac54f','g':'33984b','D':'1e6f50','q':'134c4c','k':'0c2e44', # tecido verde e capa
+ 'G':'70cf59','g':'36a35c','D':'177353','q':'164754','k':'0c2e44', # tecido verde e capa
  'L':'bf6f4a','l':'8a4836','m':'5d2c28','M':'391f21',           # couro e madeira
  'A':'424c6e','B':'2a2f4e','C':'1a1932',                        # calça
  'W':'ffffff','w':'c7cfdd','v':'92a1b9'}
@@ -22,11 +22,11 @@ p('capa',31,48,0,(41,48),'torso',[
 ".....DDqDqkk",
 "....DDDqqqkk",
 "....DDDDqqkk",
-"...DDDqDqkkk",
-"...DDqqqqkkk",
-"..DDDqqDqkk.",
-"..DDqqqDqkk.",
-".DDDqqqqkkk.",
+"...gDDqDqkkk",
+"...gDDqqqkkk",
+"..gDDqqDqkk.",
+"..gDqqqDqkk.",
+".gDDqqqqkkk.",
 ".DDqqqqkkk..",
 "DDqqqqqkkk..",
 "DD.qqq.kkk.."],'torso',('capa',),'Capa, presa no ombro')
@@ -153,15 +153,15 @@ p('quadril',42,58,11,(47,58),None,[
 p('torso',42,48,12,(47,57),'quadril',[
 "qDgGGggDDq.",
 "qqgGGggDDDq",
-"qqgGGggDlDq",
-"qqgGGgllmDq",
-"qqgGgllmDDq",
-".qggllmgDDq",
-".qllmggDDq.",
-".llmgGggDq.",
+"qqgGGggLlDq",
+"qqgGGgLlmDq",
+"qqgGgLlmDDq",
+".qggLlmDDDq",
+".qLlmggDDq.",
+".LlmgGggDq.",
 ".qmgGGgDq.."],'torso',None,'Tronco com a alça da aljava')
 p('cinto',43,57,13,(47,57),'quadril',[
-"llLLLLwwm",
+"llLLLlWwm",
 "mlllllvvm"],'cinto',None,'Cinto com fivela')
 p('pescoco',43,45,14,(48,48),'torso',[
 "dddd..",
@@ -169,8 +169,8 @@ p('pescoco',43,45,14,(48,48),'torso',[
 "dddtss"],'torso',None,'Pescoço')
 p('lenco',42,46,15,(48,49),'torso',[
 "...kq...qq..",
-"..kqDqqqDqq.",
-".kDDDDDDqqk.",
+"..kqDgDqDqq.",
+".kgDDDDqqqk.",
 ".qDDqDDqqkk.",
 "..kqqqqqkk.."],'torso',None,'Gola do manto')
 p('cabelo_tras',38,43,16,(42,44),'cabeca',[
@@ -187,19 +187,19 @@ p('cabelo_tras',38,43,16,(42,44),'cabeca',[
 p('cabeca',41,40,17,(48,46),'pescoco',[
 ".......SSSSS.",
 ".......SSsSS.",
-"......sssSSS.",
+"......tsSSSS.",
 "......SSSSsS.",
 "......sSSSsS.",
 ".....tsSSSSS.",
-"......tsSss.."],'cabeca',None,'Rosto: testa, nariz e queixo')
+"......tsSst.."],'cabeca',None,'Rosto: testa, nariz e queixo')
 p('olho_perto',48,41,18,(49,42),'cabeca',[".K","wD","WG"],'cabeca',None,'Olho da frente: barra branca e barra verde')
 p('olho_longe',52,41,19,(52,42),'cabeca',["K","D","G"],'cabeca',None,'Olho de trás: barra verde')
 p('cabelo',41,36,20,(47,41),'cabeca',[
 "....bbbbb....",
-"..bbaaaabbb..",
-".cbaabbcaabb.",
-".cbabbcaabbbb",
-"ccbabcabb..bc",
+"..baaaaabbb..",
+".cbaaHbcaaab.",
+".cbaabcaabbbc",
+"ccbbbcabb..bc",
 "cbbbcbbb....c",
 "ccbbcbd.....c",
 ".cbbcd.......",
@@ -213,9 +213,9 @@ p('braco_perto',38,48,22,(41,49),'torso',[
 "..gGg.",
 ".gGGgD",
 ".GGGgD",
-"gGGggq",
 "ggGgDq",
-".DgDDq",
+"DggDDq",
+".DqDDk",
 ".SSst."],'torso',None,'Braço da frente (ombro e manga)')
 p('antebraco_perto',38,53,21.5,(40,55),'braco_perto',[
 "..sst.",

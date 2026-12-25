@@ -34,6 +34,11 @@ parado=[monta.quadro(i) for i in range(N)]+[monta.quadro(i,i==11) for i in range
 an={'idle':tira(parado)}
 for k,n in(('walk','andar'),('attack','tiro'),('alto','alto'),('salto','salto'),('hurt','dano'),('death','morte')):
     an[k]=tira([anima.quadro_pose(q) for q in anima.ANIMS[n][0]],MARCOS if k in('attack','alto') else None)
+# A mão baixa o arco enquanto os pés já saem do lugar. Na parada
+# os pés voltam à base e a capa ainda tem dois quadros de inércia.
+inicio=[{**anima.ANDAR[i],'bl':'l_m','baixo':a} for i,a in enumerate((64,40))]
+an['start']=tira([anima.quadro_pose(q) for q in inicio])
+an['stop']=tira([anima.quadro_pose(anima.Q(bl='l_m',baixo=a,capa=('sopra',v),cabelo=-1)) for a,v in [(42,.65),(67,.25)]])
 a=np.asarray(parado[0])[...,3];topo=int(np.nonzero(a.any(1))[0].min())
 kit={'arch':{'w':W,'foot':FOOT,'ax':AX,'height':CHAO-topo,'width':24,'scale':1.3,'mirror':False,'lift':0,'four':False,'portrait':[38+DX,topo-2+DY,20],'contorno':True,'fps':{'idle':10,'walk':14},'anims':an}}
 def ponta(n):

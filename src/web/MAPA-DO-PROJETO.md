@@ -111,7 +111,9 @@ Contorno dos heróis: o Monge e o Viking vêm de pacotes sem contorno, e o Arque
 
 Movimento dos heróis: todos andam a 105 px/s (`VELOCIDADE_HEROI` em [game.js](game.js), logo depois das classes); só o bônus de movimento do equipamento muda isso.
 
-Clériga: desenho do dono, animado no pixel dos heróis da Mattz Art (23/12/2026). `python3 -I arte/cleriga/mattz.py` gera [sprites-clerig.js](sprites-clerig.js): parada, andar, ataque, cura, dano e morte, 1,4 de escala (`RP_ESCALA`). A luz sai da cruz do cetro: `STAFF` em [clerig-fx.js](clerig-fx.js) e `ARMA.clerig` em [efeitos.js](efeitos.js) (27,5 px da folha à frente, 19,5 acima do pé). Respiro, golpe, cura e queda seguem as medidas do Knight, do Viking e do Monge (checklist dos movimentos).
+Clériga e Arqueiro (25/12/2026). Para gerar as folhas a partir das peças originais, rode `python3 -I arte/cleriga/mattz.py` e `python3 -I arte/arqueiro/mattz.py`. Em [game.js](game.js), `soltaPose` mantém o primeiro passo sincronizado com a recuperação do gesto. `render` usa as poses de transição `out_*`, `start` e `stop` sem atrasar o movimento. Escalas de 1,4 e 1,3. O Arqueiro mantém o disparo no instante `archArco.attack.solta`.
+
+Em [clerig-fx.js](clerig-fx.js), `POSES` escolhe o gesto local e dos aliados. O básico usa `attack` (cruz 16,5 px à frente e 23,5 acima do pé), Q usa `lance` (27,5 e 19,5), E usa `heal`, R usa `ground` e F usa `miracle`. Em [cenas.py](arte/cleriga/mattz/cenas.py), ajuste cada pose junto com os marcos de disparo e cura do gerador. A levitação do F é visual e não interfere no alcance.
 
 Sacerdote (pacote Craftpix "Priest Pixel Art Character Sprite Sheets"; o pacote fica fora do Git): `python3 -I arte/craftpix/sacerdotes.py <pasta do pacote>` gera [sprites-sacerdote.js](sprites-sacerdote.js) (Priests_2).
 
