@@ -197,6 +197,9 @@ function morador(c,id,x,y,t,fase=0,flip=false){
  else if(id==='w_enchanter')q('brilho-arcano',quando(6),4,24);
  else if(id==='huge'||id==='w_hunt')q('brilho',quando(7),16,8)
 }
+// Efeitos negativos no herói (males.js). Veneno e sangue são chamados a cada passo enquanto duram: um laço só acende quando o anterior acaba, e curar apaga na hora certa.
+const laco=(k,nome)=>o=>{if(!(o[k]>worldTime)){const d=EFEITOS[nome].dur;o[k]=worldTime+d;preso(nome,o,d,{some:0,surge:0})}};
+const males={veneno:laco('venenoVisto','male-veneno'),sangue:laco('sangueVisto','vk-sangra'),armadura(o){toca('male-armadura',0,0,{follow:o})}};
 const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk,sam};
 // O golpe no corpo do monstro, com o efeito da classe.
 function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<de.x-1?-1:1;if(id==='viking'&&de?.trovao)viking.choque(m.x,y,k,s);else if(id==='viking'&&de?.furia)toca('bt-sangue',m.x,y,{flip:s<0});else KIT[id]?.toque?.(m.x,y,k,s)}
@@ -222,5 +225,5 @@ function desenhoDe(nome){
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
+return {...KIT,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
 })();

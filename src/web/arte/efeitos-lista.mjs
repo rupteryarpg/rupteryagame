@@ -56,6 +56,8 @@ export const LISTA={
  'vk-faisca':{fx:'lightning/electrified',corpo:'solto',r:3},
  'vk-corrente':{fx:'rupterya/corrente'},
  'vk-sangra':{fx:'rupterya/sangra',r:3},
+ 'male-veneno':{fx:'rupterya/veneno',r:3},
+ 'male-armadura':{fx:'rupterya/armadura-quebrada',r:2},
  'vk-choque':{fx:'lightning/zap-hit',ate:.7},
  'vk-golpe':{fx:'impacts/crit-hit',cores:'electric',pivo:[0,-26]},
  'vk-impeto':{fx:'status/rage',cores:'electric',corpo:'vazio',r:3},

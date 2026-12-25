@@ -186,7 +186,7 @@ html body .rp-cons.rw-drop{outline:2px solid #fff094!important;outline-offset:1p
 html body #rp-cons-menu button:disabled{opacity:.45;cursor:default}
 
 /* Efeitos negativos no herói (males.js): em cima da barra de XP no computador; ao lado do direcional no toque. */
-#rp-males{position:absolute;z-index:8;display:flex;gap:7px;pointer-events:none;--mal:36px;image-rendering:pixelated}
+#rp-males{position:absolute;z-index:8;display:flex;flex-wrap:wrap-reverse;width:max-content;max-width:calc(var(--mal)*4 + 21px);gap:7px;pointer-events:none;--mal:36px;image-rendering:pixelated}
 #rp-males[hidden],#rp-mal-dica[hidden]{display:none}
 html body #rp-males .rp-mal{
  all:unset;box-sizing:border-box;position:relative;width:var(--mal);height:var(--mal);flex:none;pointer-events:auto;cursor:help;
@@ -209,5 +209,7 @@ html body #rp-males .rp-mal:focus-visible{outline:2px solid #ffe49a;outline-offs
 #rp-mal-dica small:empty{display:none}
 body.rp-touch #rp-males{left:12px;bottom:132px;z-index:20}
 @media(max-width:380px){body.rp-touch #rp-males{left:8px;gap:3px;--mal:32px}}
+body.rp-touch #rp-males.muitos{--mal:24px;gap:3px;max-width:none;flex-wrap:nowrap}
+@media(max-width:380px){body.rp-touch #rp-males.muitos{--mal:21px;gap:1px}}
 @media(orientation:landscape) and (max-height:500px){body.rp-touch #rp-males{left:114px;bottom:6px}}
 html[data-rp-animar=nao] #rp-males :is(.rp-mal,canvas){animation:none!important}

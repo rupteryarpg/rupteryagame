@@ -267,6 +267,13 @@ def caveira(b,mat='osso'):
  for x in(13.4,16,18.6): b.traco([(x,23),(x,26.6)],.5,.5,'noite',base=9,k=.2)
 i=ic('x-veneno','roxo',cx=16,cy=16);i.rel(caveira);i.rel(lambda b:([b.traco([(x,3+abs(x-16)*.32),(x,y)],2.3,1.5,'folha',base=9,k=1) for x,y in((9,12),(13,8),(17.4,10.6),(22,7.4),(24,14))],[b.disco(x,y,1.9,'folha',base=9,k=1) for x,y in((9,13),(17.4,11.4),(24,15))]))
 for x,y,r in((4,24,2.2),(27.6,25,2.6),(6.4,29,1.4)): i.rel(lambda b,x=x,y=y,r=r:b.disco(x,y,r,'folha',base=2,k=1,brilho=.3))
+i=ic('x-sangue','cinza',cx=16,cy=13)
+i.rel(lambda b:[b.traco(b.curva((x0,2+k*2),(x0+3,14),(x0-3,27-k*2),n=12),.7,2.5-abs(k-1)*.5,'carmim',base=3,k=1) for k,x0 in enumerate((9,16.4,23.6))])
+for x0,k in((9.6,0),(16.6,1),(23.4,2)): i.fio([(x0+.6,6+k),(x0+1.2,13),(x0-.6,20)],.3,.9,'sangue','frente')
+def gota(x,y,r): return lambda b:(b.disco(x,y,r,'rubi',base=2,k=1),b.poligono([(x-r*.86,y-r*.4),(x,y-r*2.5),(x+r*.86,y-r*.4)],'rubi',alt=3,c=r,base=2),b.disco(x-r*.35,y-r*.1,r*.3,'rubi',base=r+3,k=1,brilho=.6))
+i.rel(gota(7,27,2.7));i.rel(gota(16.6,25.6,4));i.rel(gota(25.6,27.4,2.6))
+i=ic('x-poca','verde',cx=16,cy=20);i.rel(lambda b:b.disco(16,24,14.4,'folha',base=1,k=.5,ry=6.6));i.ene(np.clip(1-np.hypot((i.X-16)/11,(i.Y-23.4)/4),0,1)**.8,'folha',.1)
+for x,y,r in((10,20,3.4),(20,15.4,4.4),(14,9.4,2.6),(25,8,2)): i.rel(lambda b,x=x,y=y,r=r:orbe(b,x,y,r,'folha'))
 i=ic('x-alma','roxo',cx=16,cy=18);i.chama(16,32,11.6,31,'folha',sem=7);i.chama(6,31,5,14,'folha',sem=4);i.chama(26,31,5,16,'folha',sem=11);i.rel(lambda b:(b.disco(16,18,6.4,'osso',base=2,k=.8),b.poligono([(12.4,22),(19.6,22),(19,27.4),(13,27.4)],'osso',alt=3,c=1.6,base=2),[b.disco(x,18.8,2,'noite',base=8,k=.2) for x in(13.4,18.6)]))
 # Qual ícone cada classe mostra em cada tecla; `geral` é a poção do H e `itens` os frascos sem fundo, da mochila.
 TECLAS={"glad":{"space":"k-atk","q":"k-corte","e":"k-brado","r":"k-carga","f":"k-giro"},

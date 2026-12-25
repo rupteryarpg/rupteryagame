@@ -15,7 +15,6 @@ GENTE=dict(
  # praça
  florista=dict(s='F',p=2,l=['Boots','Long dress green','Female Hair18','Flower']),
  dama=dict(s='F',p=1,l=['Fancy Blue Dress','Female Hair14']),
- taverneiro=dict(s='M',p=2,l=['Split hose','Boots','Shirt#c98f5a','Male Hair8']),
  fazendeiro=dict(anda=1,s='M',p=3,l=['Blue Pants#c8d0d8','Boots','orange Shirt v2','Male Hair7','Farming Hat M','Hoe M']),
  lenhador=dict(anda=1,s='M',p=1,l=['Split hose','Boots','Green Shirt v2#a8bf7a','Male Hair17','Iron Axe','Gloves']),
  fidalgo=dict(anda=1,s='M',p=1,l=['Cape red','Split hose','Boots','Purple Shirt v2#b8a4d8','Male Hair6','Male Hat2']),

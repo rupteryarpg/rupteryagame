@@ -1,6 +1,6 @@
 {
  "versao":1,
- "nivel":20,
+ "nivel":1,
  "elite":[1,2,3,5,10],
  "venda":[300,1000,4000,12000,40000],
  "pets":{
@@ -27,8 +27,8 @@
   "dragao":{"nome":"Dragãozinho Rubro","rank":4,"voa":1,"passiva":"Fogo verdadeiro","ef":{"verdadeiro":8,"dano":4},"quedas":[["w_dragon",250],["hades",150000]]},
   "quimera":{"nome":"Quimera","rank":4,"voa":0,"passiva":"Três fomes","ef":{"ouro":15,"drop":12,"xp":8},"quedas":[["w_demon",250],["coroa",150000]]},
   "trex":{"nome":"Filhote de T-Rex","item":"Ovo de T-Rex","rank":4,"voa":0,"passiva":"Mordida que sangra","ef":{"sangra":10},"quedas":[["d_rex",33.3333]]},
-  "lebre":{"nome":"Lebre de Morvane","rank":0,"voa":0,"nivel":10,"missao":"q010","passiva":"Fôlego novo","ef":{"vida":0.3},"quedas":[]},
-  "mariposa":{"nome":"Mariposa de Luar","rank":0,"voa":1,"nivel":10,"missao":"q010","passiva":"Pó de luar","ef":{"mana":0.5},"quedas":[]},
-  "camaleao":{"nome":"Camaleão da Ruptura","rank":0,"voa":0,"nivel":10,"missao":"q010","passiva":"Cor do dono","ef":{"adapta":1},"quedas":[]}
+  "lebre":{"nome":"Lebre de Morvane","rank":0,"voa":0,"missao":"q010","passiva":"Fôlego novo","ef":{"vida":0.3},"quedas":[]},
+  "mariposa":{"nome":"Mariposa de Luar","rank":0,"voa":1,"missao":"q010","passiva":"Pó de luar","ef":{"mana":0.5},"quedas":[]},
+  "camaleao":{"nome":"Camaleão da Ruptura","rank":0,"voa":0,"missao":"q010","passiva":"Cor do dono","ef":{"adapta":1},"quedas":[]}
  }
 }

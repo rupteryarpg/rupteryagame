@@ -1,5 +1,5 @@
 // Pets como itens (incluído em armory.js). A tabela é pets.json, a mesma do servidor (cat_config 'pets', servidor/pets.sql):
-// raridade, efeitos (ef), onde cai e a chance (quedas: [lugar, 1 em N]). Pet de quest tem `missao`, nível próprio (`nivel`) e não cai nem se vende. O pet cai na mochila como item pet-<id>; adotar, chamar e
+// raridade, efeitos (ef), onde cai e a chance (quedas: [lugar, 1 em N]). Pet de quest tem `missao` e não cai nem se vende. Pet não pede nível desde 25/12/2026: pegou, já pode adotar (`nivel` 1; um pet pode ter o seu). O pet cai na mochila como item pet-<id>; adotar, chamar e
 // guardar são operações do servidor, e o resultado chega em p.pets = {tem, ativo}. O companheiro na tela fica em pets.js.
 const RPPetsDados=window.RPPetsDados=(()=>{
  const C=/* @json pets.json */null,LISTA=C.pets;

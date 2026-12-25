@@ -8,7 +8,7 @@ const LateralGente=(()=>{
  // CICLO: px do mundo que os 8 quadros da andada cobrem. Nestas folhas é um passo só, de 14 px. A velocidade sai dele (24 px por segundo, de passeio), para o pé não escorregar.
  const GENTE=[
   // Quem fica parado fica na linha das casas (y 28); quem passeia anda de y 80 para baixo, para a cabeça dele não cobrir o pé dos outros.
-  {id:'florista',f:0,x:872,y:30,balao:'flor',fala:21},{id:'dama',f:0,x:1126,y:30,vira:1,balao:'coracao'},{id:'taverneiro',f:0,x:1662,y:28,vira:1,balao:'caneca',fala:23},
+  {id:'florista',f:0,x:872,y:30,balao:'flor',fala:21},{id:'dama',f:0,x:1126,y:30,vira:1,balao:'coracao'},
   {id:'camponesa',f:0,x:[296,560],y:110,pausa:7,balao:'pao'},{id:'lenhador',f:0,x:[500,830],y:130,pausa:8,balao:'onda'},
   {id:'fazendeiro',f:0,x:[1110,1400],y:130,pausa:9,balao:'onda'},{id:'fidalgo',f:0,x:[1240,1570],y:92,pausa:7,balao:'reticencia'},
   {id:'lampiao',f:0,x:[1500,1930],y:120,pausa:6,balao:'luz'},

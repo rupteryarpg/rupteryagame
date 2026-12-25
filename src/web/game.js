@@ -150,6 +150,7 @@ const porCento=v=>String(Math.round(v*10)/10||0).replace('.',',')
 function ganha(o,k,q){
  const max=o['max'+k],antes=o[k],s=o.sobra||(o.sobra={});
  if(!(q>0)||antes>=max){if(antes>=max)s[k]=0;return 0}
+ if(o===p&&k==='hp'&&window.RPMales)q*=RPMales.corte(); // veneno corta a cura (males.js)
  const t=(s[k]||0)+q,n=Math.floor(t+1e-9);s[k]=Math.max(0,t-n);
  o[k]=Math.min(max,Math.round(antes)+n);return o[k]-antes
 }
@@ -1376,6 +1377,7 @@ function openGuide(i){
   {const C=window.RPCombate,tk=k=>C?C.tinta(L[k]||k,k):document.createTextNode(L[k]||k),lista=(ks,sep)=>ks.flatMap((k,i)=>i?[sep,tk(k)]:[tk(k)]),grupos=[];
    const bateK=Object.keys(t?.ataque||{[t?.kind||'physical']:100}).map(k=>['slash','pierce','blunt'].includes(k)?'physical':k).filter((k,i,a)=>a.indexOf(k)===i),fracoK=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>k),imuneK=Object.entries(t?.resist||{}).filter(([,x])=>x>=100).map(([k])=>k);
    grupos.push(['Bate: ',...lista(bateK,' + ')]);if(fracoK.length)grupos.push(['Fraco: ',...lista(fracoK,', ')]);if(imuneK.length)grupos.push(['Imune: ',...lista(imuneK,', ')]);
+   {const e=RPMales.info(m.id);if(e){const s=document.createElement('span');s.style.color=e.cor;s.textContent=e.nome+(e.comum?'':' (só elites)');grupos.push(['Causa: ',s])}}
    if(esp.length)grupos.push(['Espólio: '+esp.filter(([,ch])=>ch>=.01).map(([i])=>i.name).join(', ')]);if(raro.length)grupos.push(['Raro: '+raro.join(', ')]);
    grupos.forEach((g,i)=>{if(i)nota.append(' · ');nota.append(...g)})}li.append(nota);
   $('ol-mobs').append(li)

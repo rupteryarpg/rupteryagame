@@ -14,10 +14,10 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
  const u=await b.usuario();await u.jogo('join',{class_id:'glad',nick:'Dono de Pet'})
  const heroi=async()=>(await um(`select data->'characters'->'glad' c from ${P}world_accounts where user_id=$1`,[u.id])).c
  const poe=async o=>{await b.sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,glad}',(data->'characters'->'glad')||$2::jsonb),rev=rev+1 where user_id=$1`,[u.id,JSON.stringify(o)]);return u.jogo('join',{class_id:'glad',nick:'Dono de Pet'})}
- await poe({level:19,bag:['pet-lobo','pet-fenix','pet-lobo'],gold:5000,equipment:{},starKeys:{},joias:{}})
+ await poe({level:1,bag:['pet-lobo','pet-fenix','pet-lobo'],gold:5000,equipment:{},starKeys:{},joias:{}})
  await u.jogo('sync',{class_id:'glad',x:1040,y:784,dir:3,level:1})
- let r=await u.jogo('pet_adotar',{posicao:0,item:'pet-lobo'});assert.equal(r.erro,'pet_nivel')
- const semPet=(await poe({level:20})).ficha;assert.equal(semPet.pet,undefined)
+ // Sem nível de uso: herói de nível 1 já adota.
+ let r;const semPet=(await poe({level:1})).ficha;assert.equal(semPet.pet,undefined)
  r=await u.jogo('pet_adotar',{posicao:1,item:'pet-lobo'});assert.equal(r.erro,'mudou')
  r=await u.jogo('pet_adotar',{posicao:0,item:'pet-lobo'});assert.equal(r.ok,true);assert.deepEqual(r.heroi.pets,{tem:['lobo'],ativo:'lobo'});assert.deepEqual(r.heroi.bag,['pet-fenix','pet-lobo'])
  assert.equal(+r.ficha.poder,+semPet.poder*1.03);assert.equal(r.ficha.pet.id,'lobo')
@@ -68,8 +68,7 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
    const w=await b.usuario(),nome='Quest '+classe;await w.jogo('join',{class_id:classe,nick:nome});await w.jogo('sync',{class_id:classe,x:1040,y:784,dir:3,level:1})
    const poeQ=async o=>{await b.sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$3::text],(data->'characters'->$3::text)||$2::jsonb),rev=rev+1 where user_id=$1`,[w.id,JSON.stringify(o),classe]);return w.jogo('join',{class_id:classe,nick:nome})}
    await poeQ({level:9,bag:['pet-camaleao','pet-lebre','pet-mariposa','pet-lobo'],gold:5000,equipment:{},starKeys:{},joias:{}});await w.jogo('sync',{class_id:classe,x:1040,y:784,dir:3,level:1})
-   assert.equal((await w.jogo('pet_adotar',{posicao:0,item:'pet-camaleao'})).erro,'pet_nivel')
-   const sem=(await poeQ({level:10})).ficha;assert.equal((await w.jogo('pet_adotar',{posicao:3,item:'pet-lobo'})).erro,'pet_nivel')
+   const sem=(await poeQ({level:10})).ficha
    assert.equal((await w.jogo('vender',{posicao:0,item:'pet-camaleao'})).erro,'pet_missao');assert.equal((await w.jogo('mercado_anunciar',{posicao:0,item:'pet-camaleao',preco:10})).erro,'pet_missao')
    let q=await w.jogo('pet_adotar',{posicao:0,item:'pet-camaleao'});assert.equal(q.heroi.pets.ativo,'camaleao');assert.equal(+(q.ficha[canal]||0),+(sem[canal]||0)+1,classe);const outro=canal==='fisico'?'magico':'fisico';assert.equal(+(q.ficha[outro]||0),+(sem[outro]||0))
    // No golpe: 1% a mais, na defesa que for.
@@ -77,7 +76,7 @@ const C=JSON.parse(fs.readFileSync(path.join(__dirname,'..','..','pets.json'),'u
    assert(Math.abs(await forca(q.ficha)/await forca(sem)-1.01)<.0002,classe+' golpe')
    await w.jogo('pet_adotar',{posicao:0,item:'pet-lebre'});q=await w.jogo('pet_chamar',{pet:'lebre'});assert.equal(+q.ficha.vidaseg,+(sem.vidaseg||0)+.3);assert.equal(+q.ficha.regen,+sem.regen);assert.equal(+(q.ficha[canal]||0),+(sem[canal]||0))
    await w.jogo('pet_adotar',{posicao:0,item:'pet-mariposa'});q=await w.jogo('pet_chamar',{pet:'mariposa'});assert.equal(+(+q.ficha.regen-sem.regen).toFixed(6),.5);assert.equal(+q.ficha.poder,+sem.poder);assert.equal(+(q.ficha.vidaseg||0),+(sem.vidaseg||0))
-   const cai9=(await poeQ({level:9})).ficha;assert.equal(cai9.pet,undefined)
+   const novo=(await poeQ({level:1})).ficha;assert.equal(novo.pet.id,'mariposa','pet conta desde o nível 1')
   }
   // O jogador não chega à função que dá o pet.
   assert.equal((await um(`select has_function_privilege('authenticated','${P}pet_missao_dar(jsonb)','execute') t`)).t,false)
