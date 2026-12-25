@@ -2,9 +2,10 @@
 // acelerado, para medir a dificuldade sem esperar a luta. Rode `node build.cjs` antes; usa um banco local descartável só para abrir a página.
 //   node ferramentas/simula-chefes.cjs [opções]
 //     modo=sala|eco  chefe=w_gryphon,…|todos  classe=glad,…|quatro|todas  nivel=75,150,200  grupo=1,2,5  kit=bom|topo  jeito=bem|medio|parado  n=lutas por linha
+//   modo=aviso: para cada habilidade, quanto sobra do aviso para um herói a 94 px/s (o Viking) que já está perto do chefe, em cada casa em volta dele.
 //   REGRAS='{"salas":{…},"chefes":{…},"eco":{…}}' troca números só na simulação · DETALHE=1 mostra o dano por golpe · JSON=1
 // kit bom: melhor peça de cada espaço até o nível, forja +7, encantamento Raro e uma jóia Média. topo: +10, encantamento Lendário e duas jóias Grandes
-//   (nas defesas, uma contra o elemento do chefe; Defesa contra Elite e chefe só na armadura). jeito bem: reage em 0,35 s e erra pouco; medio: 0,7 s e erra mais; parado: nunca sai do lugar.
+//   (nas defesas, uma contra o elemento do chefe; Defesa contra Elite e chefe só na armadura) e uma peça Eco desperta. jeito bem: reage em 0,35 s e erra pouco; medio: 0,7 s e erra mais; parado: nunca sai do lugar.
 // O que é medido: tudo o que acontece com o herói desta tela. O que é estimado: os aliados do grupo. Eles são alvos do chefe, ficam em volta dele,
 // cumprem a parte deles nas mecânicas e somam, cada um, o mesmo dano por segundo do herói medido; não morrem. A rede não entra (na vida real, some ~0,1 s).
 // As mecânicas são as contas de servidor/chefes-mecanicas.sql, refeitas aqui em JavaScript.
@@ -27,7 +28,7 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
   selectClass(classes.findIndex(c=>c.id===classe),false);p.level=nivel;p.joias={};p.graus={};const keys={},eq={},topo=kit==='topo',forja=topo?10:7,J=RPJoias.C?.cores||{}
   const chave=JSON.stringify([classe,Math.min(nivel,75)]);let base=ordem[chave]
   if(!base){base={};rupteryaRPG.stats();for(let volta=0;volta<2;volta++)for(const s of [...Object.keys(Armory.slots),'ring2']){if(fora.includes(s))continue;const alvo=s==='ring2'?'ring':s
-    const l=rupteryaRPG.items.filter(i=>i.slot===alvo&&!i.id.includes('~')&&!i.id.includes('@')&&!i.premium&&!i.echo&&(i.level||1)<=nivel&&(!i.allowed||i.allowed.includes(classe))).sort((a,b)=>(b.level||1)-(a.level||1)).slice(0,10);let m=-1,q=null
+    const l=rupteryaRPG.items.filter(i=>i.slot===alvo&&!i.id.includes('~')&&!i.id.includes('@')&&!i.premium&&(i.level||1)<=nivel&&(!i.allowed||i.allowed.includes(classe))).sort((a,b)=>(b.level||1)-(a.level||1)).slice(0,10);let m=-1,q=null
     for(const i of l){rupteryaRPG.restore({equipment:{...base,[s]:i.id},bag:[]});const v=Armory.meuPoder();if(v>m){m=v;q=i.id}}
     if(q){base[s]=q;rupteryaRPG.restore({equipment:{...base},bag:[]});if(!rupteryaRPG.equipment()[s])delete base[s]}}ordem[chave]=base}
   const G=RPEncantos,cores=Object.entries(window.RPJoias.cores||{})
@@ -36,7 +37,12 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
    const l=G.pode?.(it)?mix.slice(0,n).map(k=>({k,v:G.valor(k,it.level,topo?3:2),r:topo?3:2})):[]
    const ataque=['weapon','offhand'].includes(s),cor=f=>window.__cores.find(f)?.[0],t=topo?3:2,bom=ataque?cor(([,c])=>c.ataque==='impacto')||cor(()=>true):cor(([,c])=>c.defesa===window.__res[el])||cor(([,c])=>c.defesa==='res-fisica'),outro=ataque?bom:cor(([,c])=>c.defesa==='res-magico')
    p.joias[k]={s:topo?2:1,p:topo?['joia-'+bom+'-'+t,'joia-'+outro+'-'+t]:['joia-'+window.__cores[seq%window.__cores.length][0]+'-'+t],...(l.length?{en:{q,l}}:{})}}
-  rupteryaRPG.stats();rupteryaRPG.restore({equipment:eq,bag:[],starKeys:{equipment:keys,bag:{}}});rupteryaRPG.recalculate?.();const f=rupteryaRPG.stats();p.hp=p.maxhp;p.mp=p.maxmp;p.dead=false;$id('death').classList.remove('show');for(const k in p.cd)p.cd[k]=0;p.cd.f=0;p.nextAtk=0;p.guard=0;p.immune=0;p.pocaoAte={};p.samLock=0;p.firme=0;p.vkRune=null;p.vkFrenzy=p.vkFury=0;return f
+  const vesteTudo=()=>{rupteryaRPG.stats();rupteryaRPG.restore({equipment:eq,bag:[],starKeys:{equipment:keys,bag:{}}});rupteryaRPG.recalculate?.()};p.stardust={dust:0,marks:{},start:0,tag:null,revision:0};vesteTudo()
+  // topo: uma peça Eco desperta, a que mais aumenta o Poder.
+  if(topo){const kd=chave+'desperto';if(ordem[kd]===undefined){let m=Armory.meuPoder(),q=null;for(const s of Object.keys(eq))for(const i of rupteryaRPG.items.filter(i=>i.echo&&i.slot===(s==='ring2'?'ring':s)&&!i.id.includes('@')&&(!i.id.includes('~')||i.id.endsWith('~10'))&&(i.level||1)<=nivel&&(!i.allowed||i.allowed.includes(classe)))){
+    const antes=eq[s];eq[s]=i.id;p.stardust={dust:0,marks:{[keys[s]]:{piece:i.id.split('~')[0],slot:i.slot,choice:null,resta:0}},start:Date.now(),tag:keys[s],revision:0};vesteTudo();const v=Armory.meuPoder();if(v>m){m=v;q=[s,i.id]}eq[s]=antes}ordem[kd]=q}
+   const q=ordem[kd];p.stardust={dust:0,marks:{},start:0,tag:null,revision:0};if(q){eq[q[0]]=q[1];p.stardust={dust:0,marks:{[keys[q[0]]]:{piece:q[1].split('~')[0],slot:q[0]==='ring2'?'ring':q[0],choice:null,resta:0}},start:Date.now(),tag:keys[q[0]],revision:0}}vesteTudo()}
+  const f=rupteryaRPG.stats();p.hp=p.maxhp;p.mp=p.maxmp;p.dead=false;$id('death').classList.remove('show');for(const k in p.cd)p.cd[k]=0;p.cd.f=0;p.nextAtk=0;p.guard=0;p.immune=0;p.pocaoAte={};p.samLock=0;p.firme=0;p.vkRune=null;p.vkFrenzy=p.vkFury=0;return f
  }
  // As contas do servidor (chefe_mec), para um herói de verdade e N−1 aliados que cumprem a parte deles.
  function mecanica(CH,m,N,vida,bem){
@@ -82,7 +88,20 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
    if(k!=='ovos'&&!q.k){}
   }
  }
- window.__sim={veste,async luta(o){
+ // Folga do aviso: o maior atraso com que o herói ainda sai a tempo, de cada casa até `perto` casas do chefe.
+ function folgas(m,perto,vel){
+  const out={};for(const [n,skill] of m.cfg.skills.entries()){const l=[];for(const par of [0,1])for(let y=-perto;y<=perto;y++)for(let x=-perto;x<=perto;x++){
+   if(!x&&!y||!walkable(m.gx+x,m.gy+y))continue;m.wind=null;m.seq=par;place(p,m.gx+x,m.gy+y);if(!Frontier.castAt(m,p,skill))continue;const w=m.wind,T=w.from
+   const F=w.fases.filter(h=>h.fator&&h.casas.length).flatMap(h=>{const s=new Set(h.casas.map(c=>c.gx+','+c.gy));return [{s,a:h.t-.001,b:h.t+.03,onda:h.onda},...(h.fica?[{s,a:h.t+.6,b:h.t+h.fica.seg}]:[])]}),fim=Math.max(...F.map(f=>f.b)),puxa=w.fases.filter(h=>h.puxa!=null||h.empurra||h.arrasta)
+   if(puxa.length&&puxa.some(h=>h.t<w.dur-.01)){l.push(null);continue} // o golpe mexe no herói no meio: a conta parada não vale (a luta simulada cobre)
+   const mau=(k,a,b)=>F.some(f=>f.s.has(k)&&f.a<b&&f.b>a),passo=32/vel
+   const sai=atraso=>{const k0=p.gx+','+p.gy;if(mau(k0,0,atraso))return false;const fila=[[p.gx,p.gy,atraso]],visto=new Set([k0+'|'+atraso.toFixed(1)])
+    while(fila.length){fila.sort((a,b)=>a[2]-b[2]);const [gx,gy,t]=fila.shift();if(!mau(gx+','+gy,t,fim+.1))return true;if(t>fim)continue
+     for(const [dx,dy] of [[0,0],...DIRS]){const nx=gx+dx,ny=gy+dy,d=dx||dy?passo*(dx&&dy?1.5:1):.1,k=nx+','+ny,q=k+'|'+(t+d).toFixed(1);if(visto.has(q)||(dx||dy)&&!terrainStep(gx,gy,dx,dy)||nx===m.gx&&ny===m.gy||mau(k,t,t+d))continue;visto.add(q);fila.push([nx,ny,t+d])}}return false}
+   let v=-1;for(let a=0;a<=2;a+=.1)if(sai(a))v=a;else break;l.push(v)}
+   m.wind=null;const q=l.filter(v=>v!==null).sort((a,b)=>a-b);out[skill.type]=q.length?{min:q[0],meio:q[q.length>>1],semSaida:q.filter(v=>v<0).length,casas:q.length}:null}
+  return out}
+ window.__sim={veste,async aviso(chefe){Salas.reset();await Salas.open(chefe);$id('sl-solo').disabled=false;$id('sl-solo').click();for(let i=0;i<40&&!Salas.active();i++)await new Promise(ok=>setTimeout(ok,10));const m=Salas.boss();place(m,32,m.home.gy);m.hp=m.maxhp;const r=folgas(m,3,94);Salas.exit();return r},async luta(o){
   const {modo,chefe,classe,nivel,N,kit,jeito,CH,R}=o,el=MOB_TYPES[chefe].kind,f=veste(classe,nivel,kit,el),J={bem:{re:.35,erro:.05,mec:.05,pot:.7},medio:{re:.7,erro:.2,mec:.2,pot:.5},parado:{re:9,erro:1,mec:1,pot:.5}}[jeito]
   window.__golpe=f.atk;window.__ritmo=f.rate;let m,mec=null
   if(modo==='sala'){
@@ -160,6 +179,7 @@ const media=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0,f1=v=>v.toFixed(1).rep
   await j.entrar(pg,'glad','Sim');await pg.waitForTimeout(600)
   const J=base('joias.json');await pg.evaluate(([c,r])=>{window.__cores=c;window.__res=r},[Object.entries(J.cores),Object.fromEntries(Object.entries(J.tipos).filter(([,t])=>t.lado==='defesa').map(([k,t])=>[t.el,k]))])
   await pg.evaluate(dentro)
+  if(modo==='aviso'){for(const c of chefes)for(const [k,v] of Object.entries(await pg.evaluate(c=>__sim.aviso(c),c)))console.log(c.slice(2).padEnd(9),k.padEnd(11),v?`sobra no pior lugar ${f1(v.min)} s · no comum ${f1(v.meio)} s · casas sem saída ${v.semSaida} de ${v.casas}`:'mexe no herói no meio do golpe: veja a luta simulada');return}
   for(const chefe of chefes)for(const N of lista('grupo','1').map(Number))for(const nivel of lista('nivel','200').map(Number)){
    const kit=A.kit||(nivel>=200?'topo':'bom'),porClasse=[]
    for(const classe of classes){const l=[];for(let i=0;i<+(A.n||4);i++)l.push(await pg.evaluate(o=>__sim.luta(o),{modo,ecoX:base('salas.json').eco?.vida||1,chefe,classe,nivel,N,kit,jeito:A.jeito||'bem',CH,R,max:+(A.max||900)}));porClasse.push([classe,l]);tudo.push({chefe,N,nivel,kit,classe,l})}

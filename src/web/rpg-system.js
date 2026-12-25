@@ -348,9 +348,10 @@ Object.assign(data.mobs,{
   if(m.hp<life){Ecos.contact(m);Armory.stars.drain(life-m.hp)}
   if(m.dead){if(m.cfg.room)Salas.localWin(m);if(lastLevel!==p.level)recalc();drop(m);drawStats(true);}
  };
+ // O antídoto segura o veneno dos monstros; no chefe e no Eco, só as poças do chão (game.js), senão 16 de ouro venciam a Medusa.
  // Chefe de sala e Eco tiram pelo menos uma parte da vida cheia (cfg.piso, em salas.json): defesa alta ajuda, mas não anula a luta.
  // Monstros 10% mais fortes: com a defesa vindo dos itens, ir à hunt sem o equipamento do nível pesa.
- damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;const df=p.fragilAte>worldTime?{...s,def:s.def*(1-(window.RPCombat?.FRAGIL?.corte??.3))}:s;if(m?.cfg?.kind==='poison'&&p.cleanUntil>worldTime)return;lastCombat=worldTime;
+ damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;const df=p.fragilAte>worldTime?{...s,def:s.def*(1-(window.RPCombat?.FRAGIL?.corte??.3))}:s;if(m?.cfg?.kind==='poison'&&!m.cfg.piso&&p.cleanUntil>worldTime)return;lastCombat=worldTime;
   // Encantamento da armadura: esquiva anula, bloqueio corta pela metade e a defesa contra Elite e chefe reduz.
   const E=window.RPEncantos,lim=E.C.limites;
   if(m&&s.esquiva&&Math.random()*100<Math.min(lim.esquiva,s.esquiva)){float(p.x,p.y-58,'Esquivou','#b9e87e');return}

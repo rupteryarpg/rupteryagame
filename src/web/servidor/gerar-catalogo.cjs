@@ -62,7 +62,7 @@ update ${P}cat_itens i set forja=i.id||'~1',forja_custo=round((10+10*i.nivel)*(1
   tabela('cat_espolio',['criatura','item','chance'],Object.entries(d.espolio).flatMap(([m,l])=>l.map(([i,c])=>[m,i,+c.toFixed(5)]))),
   tabela('cat_herois',['id','hp','mp','dano','ritmo','alcance','def','mdef','tipo','inicio'],herois),
   tabela('cat_habilidades',['heroi','tecla','custo','recarga','por_alvo'],habilidades),
-  // Jóias (joias.json), salas de chefe (salas.json: vida ×5, horários, recompensa por ajuda) dungeons (dungeon.json), pets (pets.json) e a regra das quedas (saque.json).
+  // Jóias (joias.json), salas de chefe (salas.json: vida, força dos chefes e Ecos, horários, recompensa por ajuda) dungeons (dungeon.json), pets (pets.json) e a regra das quedas (saque.json).
   'create table if not exists '+P+'cat_config(chave text primary key, valor jsonb not null);\n'+tabela('cat_config',['chave','valor'],[['joias',d.joias],['salas',JSON.parse(fs.readFileSync(path.join(__dirname,'..','salas.json'),'utf8'))],['dungeons',JSON.parse(fs.readFileSync(path.join(__dirname,'..','dungeon.json'),'utf8'))],['pets',JSON.parse(fs.readFileSync(path.join(__dirname,'..','pets.json'),'utf8'))],['saque',JSON.parse(fs.readFileSync(path.join(__dirname,'..','saque.json'),'utf8'))]]),
   tabela('cat_areas',['id','chave','nivel','caca','xp','ouro'],d.areas.map(a=>[a.id,a.chave,a.nivel,a.caca,a.perfil.xp,a.perfil.gold]))
  ].join('\n')+'commit;\n'

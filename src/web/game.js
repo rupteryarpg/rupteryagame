@@ -1254,7 +1254,7 @@ function installCombat(){
    step(dt);if(!p)return;
    hazards=hazards.filter(a=>!a.m.dead&&a.until>worldTime&&locate(p)?.id===a.m.cfg.zone);
    // Chão que continua ferindo. Dois no mesmo lugar não somam.
-   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1),h.m);if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
+   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;if(h.m.cfg.kind==='poison'&&p.cleanUntil>worldTime)continue;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1),h.m);if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
  }
 }
 

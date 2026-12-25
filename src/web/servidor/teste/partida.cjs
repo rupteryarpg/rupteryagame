@@ -246,8 +246,13 @@ caso('sala de chefe: vence e recebe uma vez',async()=>{
  await p.evaluate(()=>Salas.open('w_gryphon'));await p.waitForSelector('#sl-solo:enabled');await p.click('#sl-solo');await ate(()=>Salas.active())
  // Grifo Real nível 50: 37 240 × vidaX (sala para 5 jogadores, salas.json) no jogo e no servidor. O teste encurta a luta deixando só o fim dela.
  assert.equal(await p.evaluate(()=>Salas.boss().maxhp),VIDA_SALA);
- // Golpe comum: o dobro de antes (danoX 1,5 → 3). Habilidade: o dobro de novo, com 6 s até a próxima.
- assert.deepEqual(await p.evaluate(()=>{const c=Salas.boss().cfg;return [c.dmg,c.magiaX,c.espera]}),await p.evaluate(x=>[Math.round(Ecos.balance({...MOB_TYPES.w_gryphon}).dmg*x)*2,2,[6,4.5]],require('../../salas.json').danoX))
+ // A força vem toda de salas.json → forca (25/12/2026): golpe, habilidade, espera e o mínimo que ele tira da vida.
+ const S=require('../../salas.json'),F=S.forca,fino=F.ajuste.w_gryphon||1
+ assert.deepEqual(await p.evaluate(()=>{const c=Salas.boss().cfg;return [c.dmg,c.magiaX,c.espera,c.piso]}),await p.evaluate(([x,m,e,s])=>[Math.round(Ecos.balance({...MOB_TYPES.w_gryphon}).dmg*x),m,e,s],[S.danoX*F.golpe*fino,F.magia,F.espera,F.piso*fino]))
+ // Sozinho no nível 140 dói mais do que no 200; o golpe comum tira pelo menos o piso, sem matar de uma vez, sempre em número inteiro.
+ {const [peso,tirou,cheia]=await p.evaluate(()=>{const m=Salas.boss(),v=p.hp=p.maxhp;p.immune=0;const e=rupteryaRPG.stats;damagePlayer(m.cfg.dmg,m);const d=v-p.hp;p.hp=v;return [Salas.peso(),d,p.maxhp]})
+  assert(Math.abs(peso-(1+60*F.solo.porNivel/100))<1e-9,'peso '+peso);assert(Number.isInteger(tirou)&&(tirou===0||tirou>=Math.floor(cheia*F.piso*fino/100*peso*.5)),'tirou '+tirou+' de '+cheia)}
+ await p.evaluate(()=>{Object.assign(Salas.boss().cfg,{dmg:30,piso:0})}) // daqui em diante só importa vencer: o herói do teste está sem peça
  assert.equal((await sql(`select health from ${P}boss_rooms`))[0].health,VIDA_SALA);await sql(`update ${P}boss_rooms set health=60`)
  await p.waitForTimeout(400);await p.evaluate(()=>{const m=Salas.boss();pick(m,true);globalThis.__luta=setInterval(()=>{const q=p;q.hp=q.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
  await ate(()=>p.kills>0&&!Salas.active(),null,45000).catch(async e=>{throw Error(e.message+' '+JSON.stringify(await p.evaluate(()=>{const m=Salas.boss();return {vida:m?.hp,morto:m?.dead,dist:m?tileDistance(p,m):null,mana:Math.round(p.mp),abates:p.kills,sala:Salas.active()}}))+' '+JSON.stringify(await sql(`select health from ${P}boss_rooms`)))})
@@ -261,7 +266,7 @@ caso('menu Dev: chefe liberado entra direto, fora do horário e sem as 24 horas;
   await p.evaluate(()=>{RPDev.itens=()=>true;return Salas.direto('w_gryphon')});assert(!await p.evaluate(()=>Salas.active()),'conta comum entrou');await p.evaluate(()=>document.getElementById('sl-room').close())
   await sql(`create or replace function ${P}conta_dev(conta uuid) returns boolean language sql stable set search_path to '' as $$select true$$`)
   const k=(await tela()).kills,vitorias=(await sql(`select count(*)::int n from ${P}boss_wins`))[0].n
-  await p.evaluate(()=>Salas.direto('w_gryphon'));await ate(()=>Salas.active());assert.equal((await sql(`select teste from ${P}boss_rooms`))[0].teste,true)
+  await p.evaluate(()=>Salas.direto('w_gryphon'));await ate(()=>Salas.active());assert.equal((await sql(`select teste from ${P}boss_rooms`))[0].teste,true);await p.evaluate(()=>{Object.assign(Salas.boss().cfg,{dmg:30,piso:0})})
   await sql(`update ${P}boss_rooms set health=60`);await p.waitForTimeout(400);await p.evaluate(()=>{globalThis.__luta=setInterval(()=>{const m=Salas.boss();p.hp=p.maxhp;if(Salas.active()&&!m.dead){pick(m,true);for(const t of 'qrf')skill(t);attack()}},400)})
   await ate(()=>Salas.boss()?.dead,null,45000);await ate(()=>!Salas.active(),null,15000);await p.evaluate(()=>clearInterval(globalThis.__luta));await p.waitForTimeout(500)
   assert.equal((await tela()).kills,k,'não conta abate');assert.equal((await sql(`select count(*)::int n from ${P}boss_wins`))[0].n,vitorias);await igual()

@@ -78,7 +78,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   A.toca('gr-plumas',m.x,m.y-20,{ate:1.1});A.toca('po',m.x,m.y+3);return m
  }
  function poeHarpia(e){
-  const b=MOB_TYPES.w_harpy,m=cria(e,{...b,peca:'harpia',name:'Harpia do Grifo',title:'Harpia do Grifo',dmg:Math.max(1,Math.round(chefe().cfg.dmg*.3)),xp:0,gold:0},'w_harpy')
+  const b=MOB_TYPES.w_harpy,m=cria(e,{...b,peca:'harpia',name:'Harpia do Grifo',title:'Harpia do Grifo',dmg:Math.max(1,Math.round(chefe().cfg.dmg*.3)),piso:chefe().cfg.piso*.45,xp:0,gold:0},'w_harpy')
   m.nextAtk=worldTime+1.2;harpias.set(e.i,m);return m
  }
  function tira(m,morre){

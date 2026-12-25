@@ -14,7 +14,7 @@ const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon']
  const ate=async(f,ms,diz)=>{for(const t=Date.now();Date.now()-t<ms;){const v=await olha();if(f(v))return v;await espera(90)}throw Error(diz+': '+JSON.stringify(await olha()))}
  for(const chefe of quais)for(const certo of chefe==='w_gryphon'?[false,true]:[true]){
   await sql(`delete from ${P}boss_rooms`)
-  for(const [i,q] of g.entries()){await q.evaluate(c=>Salas.open(c),chefe);await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await q.waitForFunction(()=>Salas.active());await q.evaluate(i=>{const y=Salas.boss().home.gy;place(p,i?36:29,y)},i)}
+  for(const [i,q] of g.entries()){await q.evaluate(c=>Salas.open(c),chefe);await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await q.waitForFunction(()=>Salas.active());await q.evaluate(i=>{const y=Salas.boss().home.gy;place(p,i?36:29,y);Object.assign(Salas.boss().cfg,{dmg:30,piso:0})/* herói sem peça: aqui se testa a mecânica, não a força */},i)}
   await a.evaluate(()=>pick(Salas.boss(),true));const c=await ate(([x,y])=>x.k&&y.k&&x.faixa&&y.faixa,14000,chefe+' não começou')
   assert.equal(c[0].k,c[1].k);assert.deepEqual(c[0].o,c[1].o,'as mesmas peças');assert(c[0].faixa&&c[1].faixa,'a faixa diz o que fazer')
   if(certo)for(const [i,q] of g.entries())await q.evaluate(robo,[i,2]);else await a.evaluate(()=>{target=null;auto=false})

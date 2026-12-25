@@ -3,7 +3,7 @@ const Ecos=(()=>{
  const catalogue=window.RPEcosDados,ids=Object.keys(catalogue)
  let live=null,pool=null,exit=0,combatUntil=0
  // Força do Eco (salas.json → eco; as mesmas palavras de `forca`, explicadas em salas.js). `vida` multiplica a vida, e o servidor lê o mesmo número.
- const FORCA=(/* @json salas.json */null)?.eco||{vida:1,golpe:1,magia:1,espera:[1.9,1.25],piso:0}
+ const FORCA=(/* @json salas.json */null)?.eco||{vida:1,golpe:1,magia:1,espera:[1.9,1.25],piso:0,ajuste:{}}
  function restore(v){
    clear()
    p.ecos={risk:clamp(Number(v?.ecos?.risk)||0,0,clamp(Number(v?.ecos?.sec)||0,0,59.999)),on:v?.ecos?.on===true,sec:clamp(Number(v?.ecos?.sec)||0,0,59.999),wins:v?.ecos?.wins||{}}
@@ -73,9 +73,9 @@ const Ecos=(()=>{
      seconds:Infinity,nextSkill:worldTime+2}
  }
  function begin(z,x,y,id,level=p.level){
-   const a=MOB_TYPES[id],spec=catalogue[id]
+   const a=MOB_TYPES[id],spec=catalogue[id],fino=FORCA.ajuste[id]||1
    const cfg={...a,echo:true,name:'Eco · '+spec[0],title:'◆ Eco · '+spec[0]+' · '+level,zone:z.id,level,
-     hp:Math.round((42*level+a.hp*.6)*FORCA.vida),dmg:Math.max(1,Math.round(a.dmg*.7*FORCA.golpe)),magiaX:FORCA.magia,espera:FORCA.espera,piso:FORCA.piso,xp:Math.round(a.xp*.65+level*10),gold:Math.round(a.gold*.7),
+     hp:Math.round((42*level+a.hp*.6)*FORCA.vida),dmg:Math.max(1,Math.round(a.dmg*.7*FORCA.golpe*fino)),magiaX:FORCA.magia,espera:FORCA.espera,piso:FORCA.piso*fino,xp:Math.round(a.xp*.65+level*10),gold:Math.round(a.gold*.7),
      bar:a.bar,labelOffset:a.labelOffset||a.bar,hitW:a.hitW}
    live=actor(id,cfg,x,y)
    pool=monsters;pool.push(live)
