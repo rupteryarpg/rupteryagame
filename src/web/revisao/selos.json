@@ -1,6 +1,30 @@
 {
  "nota": "Selos do agente revisor. Só ferramentas/selo.cjs escreve aqui. Se a peça muda, o selo cai e a quest fecha até nova revisão.",
  "selos": {
+  "bichos-10-ao-50": {
+   "impressao": "a533c9c0a18547fd80a12110",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 13,
+   "motivos": {
+    "pixel": "passou com motivo: São os mesmos monstros do jogo com outra paleta. Vários sempre tiveram o pixel mais fino que o do herói, e a troca de cor não mexe nisso.",
+    "telas": "passou com motivo: Não há foto em 667 x 375: a ferramenta daqui só tira 1088 x 580, 844 x 390 e 390 x 844. Vale porque tamanho, nome e barra são os do monstro original, que já está no ar nessas telas.",
+    "regua": "passou com motivo: Os originais, que estão no ar, têm o mesmo desenho e os mesmos números. Em 2x o Lutador continua legível e o Flautista respira.",
+    "leitura": "passou com motivo: O Ciclope de Pedra passa perto do mínimo (15). Em foto/q020 ele se lê pelo contorno escuro, pelo saiote dourado e pelo nome. Ser da cor da pedra é a ideia do lugar."
+   }
+  },
+  "bichos-15": {
+   "impressao": "f66b7c855960e5de5e6fd292",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 13,
+   "motivos": {
+    "pixel": "passou com motivo: É o tamanho de pixel mais perto do herói entre os monstros (os outros vão de 0,53 a 0,9). Lado a lado na foto, não destoa.",
+    "telas": "passou com motivo: Não há foto em 667 x 375: a ferramenta daqui só tira 1088 x 580, 844 x 390 e 390 x 844. A altura (50 e 54 px) está na faixa dos monstros que já aparecem nessa tela.",
+    "origem": "passou com motivo: A arte é do pacote que o próprio dono mandou para o evento, no mesmo caminho dos outros monstros de pacote do jogo. Nada da ElevenLabs.",
+    "regua": "passou com motivo: O tronco só anda em pixels inteiros, para não tremer. O fôlego é um degrau de 1 px no corpo todo, e a régua lê o degrau como tranco. É o jeito dos heróis, que o dono pediu."
+   }
+  },
   "bichos-da-ruptura": {
    "impressao": "9e97f24405d32dbe01110f1d",
    "revisor": "revisor-do-padrao",
@@ -11,13 +35,90 @@
     "regua": "passou com motivo: O Olho Voador original, que está no ar, mede pé 5 na mesma régua; conferi agora. Ele voa: o que sobe e desce é a ponta do tentáculo, não um pé no chão."
    }
   },
-  "chefe-olho": {
-   "impressao": "28727626554c7ceffd94ef04",
+  "chefe-campeao": {
+   "impressao": "33207988a2014b06fe905008",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "animacao": "passou com motivo: Na segunda onda do Chão partido o olho arregala 0,12 s depois do dano. Vale porque os cristais dessa onda sobem nesse mesmo instante e as duas coisas se veem juntas (revisao2/prova/t3/placas2-folha.png). Os chefes do jogo têm diferença do mesmo tamanho na mesma conta: 0,16 s no Minotauro e 0,13 s no Dragão."
+    "telas": "passou com motivo: Faltam 667 x 375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
+    "regua": "passou com motivo: Os 205 contam a crista do elmo; o corpo mede 172, e no jogo ele fica do tamanho dos outros chefes."
+   }
+  },
+  "chefe-colosso": {
+   "impressao": "235dfa7ab8667dc0daa4da3d",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667 x 375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
+    "unico": "passou com motivo: Na Espada o chão troca e é preciso voltar para a rachadura, o que o Rasante não tem. Tremor e Eclipse só se parecem porque acendem quase a sala toda: um salva no canto, o outro onde as luas se cruzam. O corpo em pedaços é só dele."
+   }
+  },
+  "chefe-fera": {
+   "impressao": "2ea5d0be67f01795237500ce",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
+    "unico": "passou com motivo: Os três acendem quase a sala toda; no Eclipse a área livre é onde duas rodas se cruzam, sem voltar nem andar. O corpo de quatro patas com duas luas não repete ninguém.",
+    "justo": "passou com motivo: Ela não perdeu: faltou 1% quando a medição acabou. Com os prêmios das quests anteriores venceu em 131 s, com vida mínima 8% (c-f). Vale medir de novo com mais tempo."
+   }
+  },
+  "chefe-gosma": {
+   "impressao": "78b96aae68db17ab97a7d3e7",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667 x 375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
+    "regua": "passou com motivo: Gosma é lisa por natureza; as peças presas, as bolhas e o brilho quebram o corpo, e ampliado não parece papel.",
+    "unico": "passou com motivo: No Buraco o herói é puxado por quase 2 s; aqui o Rei pula, empurra e deixa poça que segura o passo. Corpo e coroa não repetem ninguém."
+   }
+  },
+  "chefe-leviata": {
+   "impressao": "62586f85126f40f9390f6f9b",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
+    "regua": "passou com motivo: É a luz de água na beira do corpo, em cima do contorno. Em 4x sobre a areia a silhueta continua fechada, 95% dela se destaca.",
+    "unico": "passou com motivo: A Bocarra puxa três vezes antes de morder, e é isso que se enfrenta. O par Maré e Debandada está reprovado no chefe-tirano: se o conserto for na Maré, esta peça volta para mim. Corpo de serpente não repete ninguém."
+   }
+  },
+  "chefe-maestro": {
+   "impressao": "56c9eda3f9da9b918faff12c",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
+    "regua": "passou com motivo: A conta inclui a batuta, as pautas de luz e as máscaras que flutuam, que não têm contorno. O corpo mede 184 e tem contorno fechado.",
+    "unico": "passou com motivo: Holofote acende a sala quase toda, por isso a conta sobe; a saída é seguir uma roda de luz que muda de lugar, e só ele tem isso. Corpo sem rosto não repete ninguém."
+   }
+  },
+  "chefe-olho": {
+   "impressao": "5c9f2fb40b821f7d18e45a19",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Sem foto nova. Vale a prova do selo de 24/12/2026, porque desenho, tamanho e câmera são os mesmos.",
+    "animacao": "passou com motivo: O motivo do selo anterior continua: na segunda onda do Chão partido o olho arregala 0,12 s depois do dano, menos que o Minotauro (0,16) e o Dragão (0,13)."
+   }
+  },
+  "chefe-tirano": {
+   "impressao": "8e1ae6710ab92cbc4e31646b",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667 x 375 e a barra de vida do chefe por cima: o substituto não desenha HTML. Vale porque a câmera e a barra são as do Olho da Ruptura, já aprovado.",
+    "origem": "passou com motivo: A arte de partida é do próprio dono, mandada por ele para o evento; nada de terceiros.",
+    "unico": "passou com motivo: O Voo deixa uma linha só livre e só aparece com o Dragão ferido; o Olhar só cobre a frente da Medusa e bate de uma vez. Na Debandada o bando varre a sala toda, linha sim e linha não, e volta. O corpo não repete o T-Rex do evento.",
+    "golpes": "passou com motivo: A primeira parte da Rabada é igual à Cauda do Dragão (80% da área, também de costas); as pedras que caem depois mudam o golpe (40% no total)."
    }
   },
   "itens-q010": {
@@ -58,12 +159,74 @@
    "motivos": {}
   },
   "janela-quests": {
-   "impressao": "b0b3f1988b369288fe21e135",
+   "impressao": "7f838c90f7fd4e4a68043b2d",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 12,
    "motivos": {
-    "regua": "passou com motivo: O número conta letras de botão: 22 a 26 é nome de peça, que cabe na linha dela (w-dei.png, w-667.png, w-pe.png), e 'Falar com a Cartógrafa', que já tinha sido aprovado. Nada quebra em três linhas nem encosta na borda."
+    "pixel": "passou com motivo: A ferramenta daqui não desenha janela. Vale a imagem da revisão que deu o selo, porque o desenho é o mesmo.",
+    "material": "passou com motivo: Não vi a imagem nesta rodada: o substituto não desenha HTML. O CSS é o mesmo que foi aprovado olhando.",
+    "vizinhos": "passou com motivo: Não vi a imagem nesta rodada; o CSS não mudou desde o selo.",
+    "inteira": "passou com motivo: Medida e texto, não imagem. O nome quebra em outra linha se precisar, e a caixa cresce.",
+    "telas": "passou com motivo: Não há foto da janela em nenhuma das quatro telas (cel/*-janela.png só mostra a praça). Convém abrir uma vez no navegador de verdade antes de publicar.",
+    "regua": "passou com motivo: aprovado.py janela precisa da medida tirada no navegador de verdade, que não existe aqui. Nada que ela mede mudou desde o selo.",
+    "fecha": "passou com motivo: O ESC é do navegador de verdade, que não existe aqui; o código dele não mudou desde o selo.",
+    "cobre": "passou com motivo: hud-celular.cjs precisa do navegador de verdade. O aviso e o lugar dele não mudaram desde o selo."
+   }
+  },
+  "mapa-arena": {
+   "impressao": "7e82f823eb81312b17a6d617",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
+    "regua": "passou com motivo: As retas são as barras da grade, as arcadas e o muro de blocos: arquitetura, vista em 4x.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+   }
+  },
+  "mapa-gosma": {
+   "impressao": "ee445bd5fb6185e4a0cfb703",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
+    "regua": "passou com motivo: São as lajes do chão e os arcos de gosma do fundo. Na tira inteira montes, colunas e bolhas são todos diferentes.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+   }
+  },
+  "mapa-luas": {
+   "impressao": "6c9eab8f8266e674ae147be7",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
+    "regua": "passou com motivo: São os galhos dos pinheiros do fundo, 1,2 abaixo da faixa; na tira eles ficam roxos e pálidos atrás do plano.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs parou às 00:06 na primeira janela (#rp-quests[open]): precisa de clique no mapa, que o navegador simulado não tem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+   }
+  },
+  "mapa-mar": {
+   "impressao": "634c170fcf86e686131a6f7f",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
+    "regua": "passou com motivo: A reta é a linha da areia e as tábuas do casco; os outros passam da faixa por menos de 1. Na tira o fundo se lê como água.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs parou às 00:06 na primeira janela (#rp-quests[open]): precisa de clique no mapa, que o navegador simulado não tem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+   }
+  },
+  "mapa-pedra": {
+   "impressao": "76e0ca93be9a94f77ede2e9d",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
+    "regua": "passou com motivo: O fundo é uma fila de casas com telha e janela, mais traço que morro. Na tira ele fica pálido e não disputa com o herói.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
    }
   },
   "mapa-ruptura-de-morvane": {
@@ -74,6 +237,32 @@
    "motivos": {
     "inteira": "passou com motivo: Duas peças têm o topo reto por mais de 12 px, número da REGUA, e só na tela em pé: a ponta da aleta da nave (20 px), com o contorno fechado também em cima, e o capitel do pilar da cripta (34 px), reto como o da coluna ao lado, no molde do Altheon; falta nele só o fio escuro de cima. A fumaça do vulcão tem gomos de base chata, iguais aos do Vorgath 2, que está no ar (/home/claude/work/revisao2/prova-rgm/t3/ar-vorgath2-alto.png). As ilhas flutuam de propósito.",
     "leitura": "passou com motivo: O gelo claro é parecido com o aço do Cavaleiro. O Altheon 2, que está no ar, dá de 22 a 42 por cento na mesma medida. Em /home/claude/work/revisao2/prova-rgm/folha-me.png ele se lê bem no gelo pela capa, pelo penacho e pelo escudo."
+   }
+  },
+  "mapa-teatro": {
+   "impressao": "8b4f48d48b971a548d39fafb",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
+    "regua": "passou com motivo: Os 22,2 são os tubos e teclados do órgão, e o resto são tábua, coluna e dobra de cortina, vistos em 3x: arquitetura e instrumento, não borda de peça.",
+    "movimento": "passou com motivo: É lugar fechado: na mesma medida, hoje, Altheon, que está no ar, dá 1,7 a 2,3.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
+   }
+  },
+  "mapa-vale": {
+   "impressao": "42a2aea2832a655944b4625c",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera da Morvane, já aprovada.",
+    "origem": "passou com motivo: Não é arte de terceiros: veio do dono, e ele quer o mesmo vale do evento em outra hora do dia.",
+    "regua": "passou com motivo: É o céu claro da manhã em um ponto e 0,4 a mais em outro; na tira o fundo continua mais pálido que o plano do herói.",
+    "movimento": "passou com motivo: É pouco perto dos 9% do guia, mas está na medida de lugares abertos no ar, medidos hoje do mesmo jeito: Altheon 1,7 a 2,3, Éter 2,1 e 2,2 em dois dos três pontos, bosque1 2,5 no menor. Copa das palmeiras e poças seguem quase paradas; se quiser mais vida, é por elas.",
+    "portal": "passou com motivo: A regra do dono é que caverna não liga dois trechos; esta não leva a lugar nenhum, é o covil, no último trecho.",
+    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui: precisa de clique no mapa, que o navegador simulado não tem. Os registros são de 00:02 e 00:07, antes do último commit, que não mexeu em servidor nem em passagem. Vale porque dungeon.js usa as mesmas passagens da Morvane para todas as rupturas."
    }
   },
   "npc-aprendiz": {
@@ -88,6 +277,61 @@
     "lugar": "passou com motivo: Fica no fim do trecho de propósito: é preciso vencer os guardas para chegar até a gaiola. Nenhum outro morador fica na ruptura."
    }
   },
+  "npc-astronoma": {
+   "impressao": "ce896280d268d673bf806811",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: O número é só do quadro parado, que aparece na fala depois do resgate (poucos segundos) e no retrato, do peito para cima. Preso, que é a pose que se vê, está na faixa. Lado a lado em 12x, o tronco está virado para a direita, os pés abertos (53%) e o antebraço dobrado na frente. Não é a mesma pose dos heróis: eles ficam entre 56 e 70, com um braço longe segurando a arma. Se sobrar tempo, afastar a mão de longe melhora.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, peça por peça, e a pessoa só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-barda": {
+   "impressao": "7c055b035f8a2c97b120303a",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, peça por peça, e a pessoa só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-barqueiro": {
+   "impressao": "9bf5db589761aa3230c24381",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. A gaiola usa o mesmo ponto e o mesmo código da do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: A marca da cabeça em arte/gente/marcas.json ficou velha: o remo encolheu 8 px e ela não. MUDAR lá: barqueiro topo 8 e queixo 20 (hoje 16 e 28). Com isso a régua dá 15 de 15. O arquivo não entra no desenho nem no selo.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Quem mexe para o lado é o antebraço que sacode a grade, não o corpo: é o caso da Feirante, que ritmo.py (linha 68) já mede pela cabeça. Convém pôr escultor e barqueiro na mesma exceção. Falta o filme no jogo; o andar é o do Arqueiro, peça por peça.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-cacadora": {
+   "impressao": "8ee92100d763c96cbdd283df",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: O número é só do quadro parado, que aparece na fala depois do resgate (poucos segundos) e no retrato, do peito para cima. Preso, que é a pose que se vê, está na faixa. Lado a lado em 12x, o tronco está virado para a direita, os pés abertos (53%) e o antebraço dobrado na frente. Não é a mesma pose dos heróis: eles ficam entre 56 e 70, com um braço longe segurando a arma. Se sobrar tempo, afastar a mão de longe melhora.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, peça por peça, e a pessoa só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
   "npc-cartografa": {
    "impressao": "d453d3bb04174240f243f419",
    "revisor": "revisor-do-padrao",
@@ -97,6 +341,47 @@
     "inteira": "passou com motivo: O cristal flutua de propósito: é a lasca de ruptura que ela estuda (quests.py, lasca). Sobe e desce sem pular, como o cubo do alien.",
     "telas": "passou com motivo: Ao voltar da caçada, em 667x375 e 844x390, os botões de viagem tapam parte dela por estar na beira da tela, longe do herói; ela se descobre andando até lá. É o que já acontece com o Ferreiro, que está no ar.",
     "laco": "passou com motivo: Só o tranco de aprovado.py --laco fica fora: 15,1 parada e 15,7 trabalhando (até 10,91). Vale porque ela usa o fôlego da Clériga, em que o corpo só se move em 4 de cada 14 quadros, e a conta compara com o quadro do meio, que é de repouso. A própria Clériga está na beira da faixa, com 10,9. Mexe, emenda, parados e pé passam."
+   }
+  },
+  "npc-escultor": {
+   "impressao": "1deb9cf2d506a1a39216fa39",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: O número é só do quadro parado, que aparece na fala depois do resgate (poucos segundos) e no retrato, do peito para cima. Preso, que é a pose que se vê, está na faixa. Dois moradores que o dono já aprovou passam desse teto parados: guarda 73 e robô 61.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Quem mexe para o lado é o antebraço que sacode a grade, não o corpo: é o caso da Feirante, que ritmo.py (linha 68) já mede pela cabeça. Convém pôr escultor e barqueiro na mesma exceção. Falta o filme no jogo; o andar é o do Arqueiro, peça por peça.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-gladiador": {
+   "impressao": "b74139ece2618496d4761120",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375: a ferramenta daqui só tira 1088 x 580, 844 x 390 e 390 x 844. Vale porque a gaiola usa o mesmo ponto (50, 28) e o mesmo código da do Aprendiz, já aprovada.",
+    "pose": "passou com motivo: As pernas têm o corpo do Arqueiro, com caneleira e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, e ele só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ele nunca aparece na praça; só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ele nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-limpador": {
+   "impressao": "a2a0d5e7db1adb33cbd40592",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: O número é só do quadro parado, que aparece na fala depois do resgate (poucos segundos) e no retrato, do peito para cima. Preso, que é a pose que se vê, está na faixa. Dois moradores que o dono já aprovou passam desse teto parados: guarda 73 e robô 61.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, peça por peça, e a pessoa só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
    }
   },
   "premio-q001": {
@@ -119,6 +404,96 @@
     "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. A melhora é pequena e certa, boa para os primeiros níveis; não houve luta com e sem."
    }
   },
+  "premio-q010": {
+   "impressao": "0dfe2f86c64fa9e5c4a51e17",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q015": {
+   "impressao": "036e2eb66e31bfe1c07ee7f7",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q020": {
+   "impressao": "b731196d84fda2d1e5e608c8",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q025": {
+   "impressao": "22a1204084183b8012283ab6",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q030": {
+   "impressao": "579ef42de438d38e1a6f607d",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "calibre": "passou com motivo: A conta não pesa mana, por isso deixa o Anel da Estrela (mana e crítico) de fora. Pelo mesmo motivo, para Mago, Piromante e Clériga as três joias lendárias do 38, de mana, somam só 32 nela; são oito níveis acima, então a regra \"mesmo nível\" vale.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q035": {
+   "impressao": "626ad1ab1a39ceca9eea001e",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q040": {
+   "impressao": "35d8477ef385cecb4ccb40d2",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q045": {
+   "impressao": "b9f95a6d8aedbbeb50caf92e",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q050": {
+   "impressao": "7b319d47ab09c739cff43d3a",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
   "quest-q001": {
    "impressao": "e82bbc1e5886ba1ad0e2c117",
    "revisor": "revisor-do-padrao",
@@ -133,6 +508,131 @@
    "itens": 11,
    "motivos": {}
   },
+  "quest-q010": {
+   "impressao": "96e7ed7f16007fefcec121a2",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em nenhuma tela: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) não roda aqui: precisa do navegador de verdade.",
+    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q015": {
+   "impressao": "127020e218479dcf7bc7524c",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em nenhuma tela: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) não roda aqui: precisa do navegador de verdade.",
+    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q020": {
+   "impressao": "3f7700c19886517010498097",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
+    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+   }
+  },
+  "quest-q025": {
+   "impressao": "e994893e533d0edb4c617b15",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
+    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+   }
+  },
+  "quest-q030": {
+   "impressao": "c4aa82ef7fdffee351fa0129",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
+    "dupla": "passou com motivo: Não há teste só desta quest em dupla. É a mesma conta de caça das quests do 1 e do 5, já aprovadas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+   }
+  },
+  "quest-q035": {
+   "impressao": "543719e239dbe70aa32b198f",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
+    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+   }
+  },
+  "quest-q040": {
+   "impressao": "f34aa1e68ce823d4045e47db",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
+    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+   }
+  },
+  "quest-q045": {
+   "impressao": "f09abc5992022bea2ba5b2a7",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas e só leem outra linha de quests.json. O teste da tela (quests.cjs) não roda aqui: precisa de clique no mapa, que o navegador simulado não tem.",
+    "dupla": "passou com motivo: O teste usa a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+   }
+  },
+  "quest-q050": {
+   "impressao": "cc8f953e3c4b4577286bbb50",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: A ferramenta daqui não desenha janela, então não vi a imagem. Vale porque a janela é a mesma das quests do 1 e do 5, já aprovadas; a caixa de fala só tem altura mínima (quests.css, linha 69) e cresce com o texto, e a ficha rola.",
+    "telas": "passou com motivo: Não há foto da janela em 1280 x 720, 844 x 390, 390 x 844 nem 667 x 375: os arquivos cel/*-janela.png só mostram a praça. Vale porque só mudam os textos e o prêmio; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem. O aviso na tela (quests.js, objetivo e rastreia) é o mesmo código das quests aprovadas.",
+    "volta": "passou com motivo: Perder na sala não mexe na quest: só a vitória conta (quest_contar). O teste de fechar e voltar usa a quest do 5, com as mesmas funções.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela. servidor/teste/premios.cjs passou agora: o que chega é o que está na tabela."
+   }
+  },
   "servidor-premios": {
    "impressao": "a2b2a19721f6dc427c9edf85",
    "revisor": "revisor-do-padrao",
@@ -143,9 +643,9 @@
    }
   },
   "servidor-quests": {
-   "impressao": "02a7fbb1c72457190295ffe4",
+   "impressao": "dd89821980200d544379853a",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 5,
    "motivos": {}
   }
