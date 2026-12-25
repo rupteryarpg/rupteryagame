@@ -1507,7 +1507,6 @@
 "Covil do Premier":"Premier's Lair",
 "Não foi possível agora.":"Not possible right now.",
 "Você desceu para {0}. Todos aqui são elite.":"You went down to {0}. Everything here is elite.",
-"Em batalha: fique longe dos monstros por {0} s para sair":"In battle: stay away from monsters for {0} s to leave",
 "Baú do Premier: {0}":"Premier's Chest: {0}",
 "{0} de ouro":"{0} gold",
 "# de Poeira Estelar":"# Stardust",
@@ -1736,9 +1735,7 @@
 "Lanceiros e amazonas treinam sob os arcos. Na fonte, berserkers de perto e sátiros arqueiros de longe: não fique parado.":"Lancers and amazons train under the arches. At the fountain, berserkers up close and satyr archers from afar: don't stand still.",
 "Cnossos":"Knossos",
 "Três trechos, do mais fraco ao mais forte: os jovens no Pátio das Estátuas, os do Templo Partido com os sátiros esmeralda e os de bronze no Labirinto, onde Astério espera no fim.":"Three sections, from weakest to strongest: the young ones in the Courtyard of Statues, those of the Broken Temple with the emerald satyrs and the bronze ones in the Labyrinth, where Asterion waits at the end.",
-"Em batalha: vá para um lugar sem monstros e espere {0} s":"In battle: go somewhere with no monsters and wait {0} s",
 "IR PARA CASA":"GO HOME",
-"Em batalha: libera # s depois do último golpe dado ou recebido":"In battle: available # s after the last hit dealt or taken",
 "Voltar para casa":"Go back home",
 "Guarda da Cidade":"City Guard",
 "Orc Mascarado":"Masked Orc",
@@ -3838,5 +3835,8 @@
 "Despertar":"Awaken",
 "Sozinho, ele bate mais forte em quem está abaixo do nível {0}.":"Alone, you take harder hits from it if you are below level {0}.",
 "Pets a partir do nível {0}.":"Pets from level {0}.",
-"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"You can summon a pet from level {0}. Until then, any that drop stay in your backpack."
+"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"You can summon a pet from level {0}. Until then, any that drop stay in your backpack.",
+"Em batalha: espere {0} s sem levar golpe para voltar":"In battle: wait {0} s without being hit to go back",
+"Em batalha: espere {0} s sem levar golpe para sair":"In battle: wait {0} s without being hit to leave",
+"Em batalha: libera # s depois do último golpe levado, ou # s se foi luta com outro jogador":"In battle: available # s after the last hit taken, or # s after fighting another player"
 }

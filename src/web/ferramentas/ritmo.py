@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Régua do movimento: mede como os heróis respiram e andam no jogo e compara os moradores da cidade com eles, no ritmo em que a tela mostra.
-  python3 -I ferramentas/ritmo.py                  mede sprites-gente.js + lateral-gente.js contra docs/regua-ritmo.json; sai com 1 se alguém reprovar
+  python3 -I ferramentas/ritmo.py                  mede os moradores (sprites-moradores.js) e a gente das quests (sprites-gente.js) contra docs/regua-ritmo.json; sai com 1 se alguém reprovar
   python3 -I ferramentas/ritmo.py <sprites> <lateral>   idem, com outros arquivos
   python3 -I ferramentas/ritmo.py prova            confere a própria régua: dos 28 movimentos que o dono recusou em 24/12/2026, ao menos 22 têm de reprovar
   python3 -I ferramentas/ritmo.py refaz <pasta>    refaz a faixa: <herói>-idle.png, <herói>-walk.png e meta.json tirados do jogo (RAW e imgs, em game.js)
@@ -99,4 +99,9 @@ if __name__=='__main__':
     F=json.load(open(REGUA,encoding='utf8'))['faixas']
     if a[:1]==['prova']:
         R=moradores(RECUSADO+'/sprites-gente.js',RECUSADO+'/lateral-gente.js');ruim=julga(F,R);ok=[n for n in R if n not in ruim];print('a régua reprova %d dos %d movimentos recusados; no número passam: %s'%(len(ruim),len(R),', '.join(ok)));sys.exit(len(ruim)<22)
-    R=moradores(*(a or (RAIZ+'/sprites-gente.js',RAIZ+'/lateral-gente.js')));ruim=julga(F,R);mostra(ruim,R);sys.exit(bool(ruim))
+    if a:R=moradores(*a);ruim=julga(F,R)
+    else:
+        L=RAIZ+'/lateral-gente.js';R=moradores(RAIZ+'/sprites-gente.js',L);ruim=julga(F,R);R2=moradores(RAIZ+'/sprites-moradores.js',L)
+        for m in R2.values():m.pop('abre',None)      # morador passeia: o passo dele é de 14 px, mais curto que a corrida do herói
+        ruim.update(julga(F,R2));R.update(R2)
+    mostra(ruim,R);sys.exit(bool(ruim))

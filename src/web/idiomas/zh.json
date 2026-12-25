@@ -1507,7 +1507,6 @@
 "Covil do Premier":"首席巢穴",
 "Não foi possível agora.":"暂时无法进行。",
 "Você desceu para {0}. Todos aqui são elite.":"你已下到{0}。这里全是精英。",
-"Em batalha: fique longe dos monstros por {0} s para sair":"战斗中：远离怪物{0}秒后才能离开",
 "Baú do Premier: {0}":"首席宝箱：{0}",
 "{0} de ouro":"{0}金币",
 "# de Poeira Estelar":"#星尘",
@@ -1736,9 +1735,7 @@
 "Lanceiros e amazonas treinam sob os arcos. Na fonte, berserkers de perto e sátiros arqueiros de longe: não fique parado.":"枪兵和亚马逊战士在拱廊下操练。喷泉处近有狂战士，远有萨提尔弓手：不要停在原地。",
 "Cnossos":"克诺索斯",
 "Três trechos, do mais fraco ao mais forte: os jovens no Pátio das Estátuas, os do Templo Partido com os sátiros esmeralda e os de bronze no Labirinto, onde Astério espera no fim.":"三个区段，由弱到强：雕像庭院的年轻怪物，破碎神殿的神殿怪物和翠绿萨提尔，迷宫里的青铜怪物，阿斯特里昂在尽头等待。",
-"Em batalha: vá para um lugar sem monstros e espere {0} s":"战斗中：前往没有怪物的地方，等待{0}秒",
 "IR PARA CASA":"回家",
-"Em batalha: libera # s depois do último golpe dado ou recebido":"战斗中：最后一次攻击或受击#秒后解除",
 "Voltar para casa":"回家",
 "Guarda da Cidade":"城市卫兵",
 "Orc Mascarado":"蒙面兽人",
@@ -3838,5 +3835,8 @@
 "Despertar":"觉醒",
 "Sozinho, ele bate mais forte em quem está abaixo do nível {0}.":"单人挑战时，它对低于{0}级的角色伤害更高。",
 "Pets a partir do nível {0}.":"{0}级起可拥有宠物。",
-"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"{0}级起可以召唤宠物。在那之前，掉落的宠物会留在背包。"
+"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"{0}级起可以召唤宠物。在那之前，掉落的宠物会留在背包。",
+"Em batalha: espere {0} s sem levar golpe para voltar":"战斗中：{0} 秒内未受攻击即可返回",
+"Em batalha: espere {0} s sem levar golpe para sair":"战斗中：{0} 秒内未受攻击即可离开",
+"Em batalha: libera # s depois do último golpe levado, ou # s se foi luta com outro jogador":"战斗中：最后一次受击 # 秒后可用，与其他玩家战斗则需 # 秒"
 }

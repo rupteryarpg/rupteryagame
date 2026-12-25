@@ -1507,7 +1507,6 @@
 "Covil do Premier":"Guarida del Premier",
 "Não foi possível agora.":"No se pudo ahora.",
 "Você desceu para {0}. Todos aqui são elite.":"Bajaste a {0}. Todos aquí son élite.",
-"Em batalha: fique longe dos monstros por {0} s para sair":"En batalla: aléjate de los monstruos por {0} s para salir",
 "Baú do Premier: {0}":"Cofre del Premier: {0}",
 "{0} de ouro":"{0} de oro",
 "# de Poeira Estelar":"# de Polvo Estelar",
@@ -1736,9 +1735,7 @@
 "Lanceiros e amazonas treinam sob os arcos. Na fonte, berserkers de perto e sátiros arqueiros de longe: não fique parado.":"Lanceros y amazonas entrenan bajo los arcos. En la fuente, berserkers de cerca y sátiros arqueros de lejos: no te quedes quieto.",
 "Cnossos":"Cnosos",
 "Três trechos, do mais fraco ao mais forte: os jovens no Pátio das Estátuas, os do Templo Partido com os sátiros esmeralda e os de bronze no Labirinto, onde Astério espera no fim.":"Tres tramos, del más débil al más fuerte: los jóvenes en el Patio de las Estatuas, los del Templo Partido con los sátiros esmeralda y los de bronce en el Laberinto, donde Asterión espera al final.",
-"Em batalha: vá para um lugar sem monstros e espere {0} s":"En batalla: ve a un lugar sin monstruos y espera {0} s",
 "IR PARA CASA":"IR A CASA",
-"Em batalha: libera # s depois do último golpe dado ou recebido":"En batalla: se libera # s después del último golpe dado o recibido",
 "Voltar para casa":"Volver a casa",
 "Guarda da Cidade":"Guardia de la Ciudad",
 "Orc Mascarado":"Orco Enmascarado",
@@ -3838,5 +3835,8 @@
 "Despertar":0,
 "Sozinho, ele bate mais forte em quem está abaixo do nível {0}.":"En solitario, golpea más fuerte a quien está por debajo del nivel {0}.",
 "Pets a partir do nível {0}.":"Mascotas a partir del nivel {0}.",
-"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"Puedes llamar a una mascota a partir del nivel {0}. Hasta entonces, las que caigan se quedan en la mochila."
+"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"Puedes llamar a una mascota a partir del nivel {0}. Hasta entonces, las que caigan se quedan en la mochila.",
+"Em batalha: espere {0} s sem levar golpe para voltar":"En batalla: espera {0} s sin recibir golpes para volver",
+"Em batalha: espere {0} s sem levar golpe para sair":"En batalla: espera {0} s sin recibir golpes para salir",
+"Em batalha: libera # s depois do último golpe levado, ou # s se foi luta com outro jogador":"En batalla: se libera # s después del último golpe recibido, o # s si fue contra otro jugador"
 }

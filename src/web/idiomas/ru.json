@@ -1507,7 +1507,6 @@
 "Covil do Premier":"Логово Премьера",
 "Não foi possível agora.":"Сейчас не получилось.",
 "Você desceu para {0}. Todos aqui são elite.":"Вы спустились: {0}. Здесь все элитные.",
-"Em batalha: fique longe dos monstros por {0} s para sair":"В бою: чтобы выйти, держитесь вдали от монстров {0} сек",
 "Baú do Premier: {0}":"Сундук Премьера: {0}",
 "{0} de ouro":"{0} золота",
 "# de Poeira Estelar":"# Звёздной пыли",
@@ -1736,9 +1735,7 @@
 "Lanceiros e amazonas treinam sob os arcos. Na fonte, berserkers de perto e sátiros arqueiros de longe: não fique parado.":"Под арками тренируются копейщики и амазонки. У фонтана берсерки вблизи и сатиры-лучники вдали: не стойте на месте.",
 "Cnossos":"Кносс",
 "Três trechos, do mais fraco ao mais forte: os jovens no Pátio das Estátuas, os do Templo Partido com os sátiros esmeralda e os de bronze no Labirinto, onde Astério espera no fim.":"Три участка, от слабых к сильным: юные на Дворе статуй, храмовые с изумрудными сатирами в Расколотом храме и бронзовые в Лабиринте, где в конце ждёт Астерий.",
-"Em batalha: vá para um lugar sem monstros e espere {0} s":"В бою: уйдите туда, где нет монстров, и подождите {0} сек",
 "IR PARA CASA":"ДОМОЙ",
-"Em batalha: libera # s depois do último golpe dado ou recebido":"В бою: доступно через # сек после последнего нанесённого или полученного удара",
 "Voltar para casa":"Вернуться домой",
 "Guarda da Cidade":"Городская стража",
 "Orc Mascarado":"Орк в маске",
@@ -3838,5 +3835,8 @@
 "Despertar":"Пробудить",
 "Sozinho, ele bate mais forte em quem está abaixo do nível {0}.":"В одиночку он бьёт сильнее тех, кто ниже {0} уровня.",
 "Pets a partir do nível {0}.":"Питомцы с уровня {0}.",
-"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"Призывать питомцев можно с уровня {0}. До этого выпавшие хранятся в рюкзаке."
+"Você pode chamar um pet a partir do nível {0}. Até lá, os que caírem ficam na mochila.":"Призывать питомцев можно с уровня {0}. До этого выпавшие хранятся в рюкзаке.",
+"Em batalha: espere {0} s sem levar golpe para voltar":"В бою: подождите {0} сек без полученных ударов, чтобы вернуться",
+"Em batalha: espere {0} s sem levar golpe para sair":"В бою: подождите {0} сек без полученных ударов, чтобы выйти",
+"Em batalha: libera # s depois do último golpe levado, ou # s se foi luta com outro jogador":"В бою: доступно через # сек после последнего полученного удара или через # сек после боя с другим игроком"
 }

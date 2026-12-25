@@ -59,12 +59,12 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await atravessa(63,396,['hades',2,418]);await atravessa(0,416,['hades',61,394])
   // chegar, passar de trecho e lutar em PvE nunca dão imunidade
   assert.equal(await p.evaluate(()=>worldTime<(p.immune||0)),false)
-  // IR PARA A CIDADE: em batalha por 20 s depois de apanhar ou de bater (o botão Hunt também), liberado depois
-  await p.evaluate(()=>{const m=monsters.find(m=>!m.dead);p.batalhaEm=null;damageMob(m,3);if(p.batalhaEm!==worldTime)throw Error('bater não marcou batalha');p.batalhaEm=null;damagePlayer(5,m)})
-  await p.waitForFunction(()=>/IR PARA A CIDADE · (20|1\d) s/.test(document.querySelector('#rp-casa').textContent))
+  // IR PARA A CIDADE: 3 s depois do último golpe levado (o botão Hunt também); bater não prende; luta com jogador prende 20 s
+  await p.evaluate(()=>{const m=monsters.find(m=>!m.dead);p.batalhaEm=null;damageMob(m,3);if(rpEmBatalha())throw Error('bater em monstro prendeu');p.batalhaPvp=worldTime;if(rpEmBatalha()!==20)throw Error('PvP não prendeu 20 s');p.batalhaPvp=null;damagePlayer(5,m);if(rpEmBatalha()!==3)throw Error('golpe levado: '+rpEmBatalha())})
+  await p.waitForFunction(()=>/IR PARA A CIDADE · [1-3] s/.test(document.querySelector('#rp-casa').textContent))
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.evaluate(()=>Frontier.showGuide());assert.equal((await onde())[0],'hades')
-  // nenhum monstro acerta enquanto o tempo acaba: um golpe agora recomeçaria os 20 s
-  await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};window.damageMob=damageMob=()=>{};p.batalhaEm=worldTime-18.5;document.querySelector('#rp-casa').click()});assert.equal((await onde())[0],'hades')
+  // nenhum monstro acerta enquanto o tempo acaba: um golpe agora recomeçaria os 3 s
+  await p.evaluate(()=>{window.damagePlayer=damagePlayer=()=>{};window.damageMob=damageMob=()=>{};p.batalhaEm=worldTime-1.5;document.querySelector('#rp-casa').click()});assert.equal((await onde())[0],'hades')
   await p.waitForFunction(()=>document.querySelector('#rp-casa').textContent==='IR PARA A CIDADE')
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await p.waitForTimeout(2000);assert.equal((await onde())[0],'inicial');assert.equal(await p.textContent('#rp-casa'),'MINHA CASA')
   // na cidade o segundo botão leva de volta à caçada
@@ -75,6 +75,6 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await la(32,24,'volta para a praça')
   await j.por(p,60,23);await atravessa(63,23,['inicial',9,35]);await atravessa(0,35,['inicial',56,22])
   s=await servidor();assert(s.y<1536,'servidor em casa')
-  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, doze caçadas com todas as passagens, Vorgath, caça automática, passagem entre os trechos e IR PARA A CIDADE com 20 s')
+  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, doze caçadas com todas as passagens, Vorgath, caça automática, passagem entre os trechos e IR PARA A CIDADE com 3 s')
  }finally{await j.fechar()}
 })().catch(e=>{console.error('FALHOU lateral:',String(e.message).slice(0,600));process.exitCode=1})

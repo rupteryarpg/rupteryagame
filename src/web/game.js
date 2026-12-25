@@ -165,7 +165,7 @@ function rpClaim(m,r){
 }
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
-function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p){p.immune=0;p.batalhaEm=worldTime}n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
+function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
 function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.batalhaEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));if(window.RPPets&&!(val=RPPets.recebe(val,m)))return;p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0&&window.RPPets?.salva(m))return;if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 // Dano que é parte da vida do herói (mecânica de chefe): sem defesa nem resistência no meio, que rpg-system.js acrescenta depois.
 const danoDireto=damagePlayer;
@@ -568,6 +568,7 @@ function abrirBencao(){
 // @include lateral-cenas.js
 // @include lateral.js
 // @include sprites-gente.js
+// @include sprites-moradores.js
 // @include lateral-gente.js
 // @include dungeon.js
 // @include quests-arte.js
@@ -1327,7 +1328,7 @@ function showGuide(i=ultimaHunt()?.id??huntDoNivel()){
  if(!guides.some(g=>g.floors.includes(i)))i=PRIMEIRA_HUNT;
  if(mapOpen)toggleMap(false);
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
- if(!town(p)){irParaCidade();return} // mesma regra do botão: 20 s sem receber ataque
+ if(!town(p)){irParaCidade();return} // mesma regra do botão: 3 s sem levar golpe
  openGuide(i)
 }
 function openGuide(i){
@@ -1508,14 +1509,14 @@ function syncButton(){
  const sala=huntAt(p)?.key==='boss_room';if(!$('wf-hunt-exit'))return;
  $('wf-hunt-exit').hidden=!sala;$('wf-open').hidden=sala
 }
-// Botão da casa. Na caçada: IR PARA A CIDADE, fora de batalha. Quem bate ou apanha, de monstro ou de jogador, fica em batalha por 20 s
-// (p.batalhaEm: damageMob, damagePlayer e, no PvP, world-online.js → apply e command). Para sair, vá para um lugar sem monstros. No PvP o
-// servidor confere (servidor/pvp-batalha.sql). O botão "Hunt" (B) segue a mesma regra. Na cidade: MINHA CASA; em casa: IR PARA A CIDADE.
-const CASA_ESPERA=20;
-const casaFalta=()=>p?.batalhaEm==null?0:Math.max(0,Math.ceil(p.batalhaEm+CASA_ESPERA-worldTime));
+// Botão da casa. Na caçada: IR PARA A CIDADE, 3 s depois do último golpe levado de monstro (p.batalhaEm, em damagePlayer). Bater não prende.
+// Entre jogadores continuam 20 s para quem bate e para quem apanha (p.batalhaPvp: world-online.js → apply e command), e o servidor
+// confere (servidor/pvp-batalha.sql). O botão "Hunt" (B) segue a mesma regra. Na cidade: MINHA CASA; em casa: IR PARA A CIDADE.
+const CASA_ESPERA=3,CASA_PVP=20;
+const casaFalta=window.rpEmBatalha=()=>Math.max(0,...[[p?.batalhaEm,CASA_ESPERA],[p?.batalhaPvp,CASA_PVP]].map(([em,s])=>em==null?0:Math.ceil(em+s-worldTime)));
 function irParaCidade(){
  if(!ready||paused||!p||p.dead||town(p)||huntAt(p)?.room)return false;
- const s=casaFalta();if(s){notify('Em batalha: vá para um lugar sem monstros e espere '+s+' s');return false}
+ const s=casaFalta();if(s){notify('Em batalha: espere '+s+' s sem levar golpe para voltar');return false}
  if(mapOpen)toggleMap(false);go(-1);return true
 }
 // Entre a cidade e a casa não há espera: as duas são zona segura.
@@ -1534,7 +1535,7 @@ setInterval(()=>{
  if(z.id)lembraHunt(z);
  if(volta){const t='VOLTAR · '+volta.name.toUpperCase();if(voltaBtn.textContent!==t){voltaBtn.textContent=t;voltaBtn.title='Voltar para a última caçada: '+volta.name}}
  const s=z.id?casaFalta():0,t=z.id||Lateral.emCasa(z,p)?s?'IR PARA A CIDADE · '+s+' s':'IR PARA A CIDADE':'MINHA CASA';
- if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 20 s depois do último golpe dado ou recebido':z.id||Lateral.emCasa(z,p)?'Voltar para a cidade':'Entrar na sua casa'}
+ if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 3 s depois do último golpe levado, ou 20 s se foi luta com outro jogador':z.id||Lateral.emCasa(z,p)?'Voltar para a cidade':'Entrar na sua casa'}
 },200);
 function enterRoom(z,m){
  special.push(z);pools.set(z.id,m?[m]:[])
