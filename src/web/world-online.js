@@ -615,7 +615,7 @@ function peerActors(){
  return out
 }
 // Pose de cada tecla no corpo do aliado, quando não é a de ataque, e quanto ela dura.
-const POSE={arch:{f:['alto',.45]},monk:{q:['sopro',.72],e:['pulo',.26],r:['queda',.62]}};
+const POSE={clerig:{q:['attack',.5],a:['attack',.5]},arch:{f:['alto',.45]},monk:{q:['sopro',.72],e:['pulo',.26],r:['queda',.62]}};
 function drawPeer({v,now}){
  // Voltou a andar: a pose do golpe acaba (o herói para para bater, game.js).
  const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>240;

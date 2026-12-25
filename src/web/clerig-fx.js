@@ -10,11 +10,14 @@ const RULES={
  r:{delay:.3,heal:.03,mult:.45,life:5,step:1,radius:2,cd:14},
  f:{delay:.42,heal:.35,mult:2.2,radius:2,reach:7,guard:4,cd:28}
 };
+const POSES={q:'lance',e:'heal',r:'ground',f:'miracle'};
 const MOTION={e:.95,r:.8,f:1.15};
-// Cruz do cetro no quadro do disparo (a luz nasce nela), medida na folha de ataque (arte/cleriga/mattz.py): 23,5 px à frente e 20,5 acima do pé, vezes a escala dela.
-const STAFF={x:Math.round(27.5*RP_ESCALA.clerig),y:Math.round(19.5*RP_ESCALA.clerig),at:.222};
+// Centros da cruz relativos ao pé, na pose do disparo.
+const ponta=(x,y,at)=>({x:Math.round(x*RP_ESCALA.clerig),y:Math.round(y*RP_ESCALA.clerig),at});
+const LANCE=ponta(27.5,19.5,RULES.q.release),BASIC=ponta(16.5,23.5,.225);
 // Com o alvo colado, a luz nasce antes dele para não voltar.
-function muzzle(m){
+function muzzle(m,kind){
+ const STAFF=kind==='holy'?LANCE:BASIC;
  const side=p.flip?-1:1,ahead=m?(m.x-p.x)*side:STAFF.x+8;
  return {x:p.x+side*(ahead>0?Math.min(STAFF.x,Math.max(10,ahead-6)):STAFF.x),y:p.y-STAFF.y}
 }
@@ -46,6 +49,7 @@ function show(k,o,m){
  if(m&&!m.dead)o.flip=m.x<o.x;
  const side=o.flip?-1:1;
  if(k==='a'||k==='q'){
+  const STAFF=k==='q'?LANCE:BASIC;
   const d=o.facing||{dx:side,dy:0},far=k==='q'?176:96,to=m&&!m.dead?RPCombat.segueAlvo(m,-21):o.mira?{x:o.mira.x,y:o.mira.y-21}:{x:o.x+d.dx*far,y:o.y+d.dy*far-21};
   const de={x:o.x+side*STAFF.x,y:o.y-STAFF.y},time=Math.max(.12,Math.hypot(to.x-de.x,to.y-de.y)/340);
   arte().lanca(de,to,time,k==='q',STAFF.at)
@@ -56,7 +60,7 @@ function show(k,o,m){
 function cast(k,m){
  const o=cellOf(p),r=RULES[k];
  if(k==='q'){
-  action(p,'attack',.5);
+  action(p,'attack',.5);p.poseCleriga=POSES.q;
   later(r.release,()=>{
    if(!m||m.dead)return;
    projectile(m,Armory.spellDamage()*r.mult,'holy');
@@ -64,7 +68,7 @@ function cast(k,m){
   });
   return
  }
- action(p,'heal',MOTION[k]);show(k,{x:p.x,y:p.y,flip:p.flip});
+ action(p,'heal',MOTION[k]);p.poseCleriga=POSES[k];show(k,{x:p.x,y:p.y,flip:p.flip});
  if(k==='e'){
   for(const v of window.RPWorld?.allies?.()||[])if(tileDistance(p,v)<=r.reach)blessed(v,r.delay);
   later(r.delay,()=>heal(r.heal));
@@ -81,7 +85,7 @@ function cast(k,m){
 // Gesto de outra Clériga. Só vale da mesma party, dentro do alcance e respeitando a recarga dela.
 function receive(v,friend){
  const k=v.gesture?.k;if(v.class_id!=='clerig'||!p)return;
- if(MOTION[k])remoteMotion.set(v.id,{start:worldTime,dur:MOTION[k]});
+ if(MOTION[k])remoteMotion.set(v.id,{k,start:worldTime,dur:MOTION[k]});
  const r=RULES[k];
  if(!friend||!r?.cd||p.dead)return;
  const id=v.id+k,last=heard.get(id)??-99;
@@ -97,9 +101,12 @@ function receive(v,friend){
  })
 }
 function pose(o,v){
+ if(o.id!=='clerig')return;
+ if(o.action==='attack'&&v.gesto==='q'&&v.animUntil>performance.now())o.poseCleriga=POSES.q;
  const a=remoteMotion.get(v.id);if(!a)return;
+ if((o.moving&&worldTime-a.start>=.45)||o.poseCleriga){remoteMotion.delete(v.id);return}
  if(worldTime>a.start+a.dur){remoteMotion.delete(v.id);return}
- o.action='heal';o.actionStart=a.start;o.actionDur=a.dur;o.actionEnd=a.start+a.dur
+ o.poseCleriga=POSES[a.k];o.action='heal';o.actionStart=a.start;o.actionDur=a.dur;o.actionEnd=a.start+a.dur
 }
 function clear(){jobs=[];zones=[];lances=[];heard.clear();remoteMotion.clear()}
 function tick(){

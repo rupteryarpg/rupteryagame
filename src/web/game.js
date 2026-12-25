@@ -112,7 +112,7 @@ function salto(o,dx,dy,steps,dur){settle(o);dx=Math.sign(dx);dy=Math.sign(dy);le
 }
 
 function sprite(c,o,now){if(o.samFreeze&&worldTime<o.samFreeze.until)now=o.samFreeze.at;let a=RAW[o.id],state=o.dead?'death':o.action&&now<o.actionEnd?o.action:o.moving?(o.id==='sam'&&(o.samDash||o.ghost)?'run':'walk'):'idle';let an=a.anims[state]||a.anims.idle,im=imgs[o.id][state]||imgs[o.id].idle,action=state==='attack'||state==='attack2'||state==='hurt'||state==='death'||state==='jump',dur=state==='death'?.85:state==='hurt'?.24:state==='jump'?.4:o.actionDur||.46, t=action?(now-(o.actionStart??now)):now+(o.phase||0),frame=action?clamp(Math.floor(t/dur*an.n),0,an.n-1):Math.floor(t*(state==='run'?22:state==='walk'?11:6))%an.n;window.RPSom?.combat?.wing(o,state,frame);let scale=a.scale??(o.id==='liz'?2/3:1),sw=a.w*scale,sh=an.h*scale;let row=a.four?(o.dir??0):0,flip=!a.four&&o.flip;c.save();c.translate(Math.round(o.x),Math.round(o.y));if(flip)c.scale(-1,1);if(o.dead&&!a.anims.death)c.globalAlpha=.35;if(headTracks[o.id]?.[state]?.[frame])paintActor(c,im,a,o.id,state,frame);else c.drawImage(im,frame*a.w,row*an.h,a.w,an.h,Math.round(-sw/2),Math.round(-a.foot*scale),Math.round(sw),Math.round(sh));c.restore()}
-function action(o,state,dur){if(state==="death"){o.fullMotion=o.fullAttack=null;o.fullBless=0}o.action=state;o.actionStart=worldTime;o.actionEnd=worldTime+dur;o.actionDur=dur}
+function action(o,state,dur){if(state==="death"){o.fullMotion=o.fullAttack=null;o.fullBless=0}o.poseCleriga=null;o.action=state;o.actionStart=worldTime;o.actionEnd=worldTime+dur;o.actionDur=dur}
 function log(txt,cls=''){let el=document.createElement('div');el.className=cls;el.textContent=txt;$('log').prepend(el);while($('log').children.length>25)$('log').lastChild.remove()}
 function notify(t){$('notice').textContent=t;$('notice').classList.add('show');noticeT=worldTime+2.1}
 function selectClass(i,announce=true){portalLock=0;clearSam();selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou na cidade como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
@@ -172,7 +172,7 @@ const danoDireto=damagePlayer;
 // XP para passar do nível atual ao próximo: a curva do Tibia (50·n² − 150·n + 200). Igual a proximo_nivel no servidor.
 function needXP(){const n=p.level;return 50*n*n-150*n+200}
 function baseDamage(){return p.c.dmg+(p.level-1)*3}
-function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m)||p.id==='arch'&&window.RPArte&&(face(p,m.x-p.x,m.y-p.y),RPArte.arch.boca(p))||(p.id==='mage'||p.id==='pyro')&&window.RPArte?.arma&&(face(p,m.x-p.x,m.y-p.y),RPArte.arma(p,m))||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}
+function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m,kind)||p.id==='arch'&&window.RPArte&&(face(p,m.x-p.x,m.y-p.y),RPArte.arch.boca(p))||(p.id==='mage'||p.id==='pyro')&&window.RPArte?.arma&&(face(p,m.x-p.x,m.y-p.y),RPArte.arma(p,m))||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}
 // ───────── Parar para bater (pedido do dono, 23/12/2026) ─────────
 // Golpe e habilidade só saem com o herói parado, na mão, no toque e no Auto farm. Quem pede no meio de um passo não perde o golpe: o passo termina
 // depressa e o golpe sai em seguida (pedeGolpe). O herói volta a andar quando o golpe já saiu (p.firme), e a pose é cortada aí.
@@ -184,6 +184,19 @@ function alvoAoAlcance(){const m=target&&!target.dead?target:nearest(rangeSQM(p.
 // O resto do passo em menos da metade do tempo: um passo novo, para a tela dos aliados acompanhar.
 function apressaPasso(){const s=p.step;if(!s||s.salto||s.pressa||p.samDash)return;p.step={...s,fx:p.x,fy:p.y,elapsed:0,duration:Math.max(.03,(s.duration-s.elapsed)/2.5),pressa:true}}
 function soltaPose(o){
+ // O passo começa já. Só a parte de cima do corpo termina de recolher a arma.
+ if(o.id==='clerig'||o.id==='arch'){
+  if(o.inicioPassada==null||o.ultimoPasso<worldTime-.06||o.actionEnd>worldTime){
+   o.inicioPassada=worldTime;o.saidaGesto=null
+  }
+  o.ultimoPasso=worldTime+o.step.duration;
+  if(o.actionEnd>worldTime){
+   const k=o.poseCleriga||o.action;
+   if(RAW[o.id].anims['out_'+k]&&worldTime-o.actionStart<o.actionDur*(k==='lance'?.89:.8)){
+    o.saidaGesto='out_'+k
+   }
+  }
+ }
  if(o.action&&!['hurt','death'].includes(o.action)&&o.actionEnd>worldTime)o.actionEnd=worldTime;
  o.fullAttack=null;if(o.fullMotion&&!['throw','arrival'].includes(o.fullMotion.k))o.fullMotion=null;window.RPFull?.solta?.(o)
 }
@@ -1859,15 +1872,22 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    const look=o===p?costumes[o.id]:o.appearance;
    const id=o.id==='mage'&&look==='skel'?'skel':o.id;
    const u=RAW[id],a=u.anims,live=o.action&&t<o.actionEnd;
-   const k=o.dead?'death':live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto'||o.id==='monk'&&o.action!=='attack')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
+   let k=o.dead?'death':live&&o.poseCleriga&&a[o.poseCleriga]?o.poseCleriga:live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto'||o.id==='monk'&&o.action!=='attack')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
+   const passo=k==='walk'&&o.inicioPassada!=null?Math.max(0,Math.floor((t-o.inicioPassada)*u.fps.walk)):null;
+   const entrada=o.saidaGesto||'start';
+   if(passo!=null&&passo<a[entrada]?.n)k=entrada;
+   const fim=k==='idle'&&a.stop&&o.ultimoPasso!=null&&o.ultimoPasso>=(o.actionStart??0)
+     ?Math.floor(Math.max(0,t-o.ultimoPasso)*u.fps.walk):null;
+   if(fim!=null&&fim<a.stop.n)k='stop';
    const n=a[k].n,m=a[k].marcos;
    // `fps` (ritmo do idle e do andar) e `marcos` (fim de cada quadro de uma ação, em fração) vêm da folha quando o pacote traz durações próprias.
    const x=clamp((t-(o.actionStart??t))/(k==='death'?.85:o.actionDur||.45),0,.9999);
-   const f=k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(u.fps?.[k]||(k==='idle'?7:11)))%n:m?Math.max(0,m.findIndex(v=>x<v)):Math.floor(x*n);
+   const f=k==='stop'?fim:passo!=null?passo%n:k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(u.fps?.[k]||(k==='idle'?7:11)))%n:m?Math.max(0,m.findIndex(v=>x<v)):Math.floor(x*n);
    // No salto o corpo sobe e desce num arco; a posição no chão é a do passo longo.
    const q=o.step,arco=q?.salto?Math.round(Math.sin(Math.PI*clamp(q.elapsed/q.duration,0,1))*13):0;
+   const levita=k==='miracle'?Math.round(3*Math.sin(Math.PI*clamp((x-.22)/.68,0,1))):k==='out_miracle'?Math.max(0,2-f):0;
    if(arco){c.save();c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(o.x),Math.round(o.y),9,3,0,0,2*Math.PI);c.fill();c.restore()}
-   RPFull.draw(c,id,k,f,o.x,o.y-arco,u.scale,!!o.flip!==!!u.mirror);
+   RPFull.draw(c,id,k,f,o.x,o.y-arco-levita,u.scale,!!o.flip!==!!u.mirror);
    return
   }
   if(!extra(o.id))return base.render(c,o,t);
