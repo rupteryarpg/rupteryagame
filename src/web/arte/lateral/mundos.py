@@ -115,10 +115,10 @@ def deitada(a,seed,f=.55,enterra=.22):
     """coisa caída no chão, vista de cima para baixo: achata, vira de lado e perde uma beira para a areia"""
     r=random.Random(seed);a=recorta(PC.deita(a,r.choice((-70,-40,35,60,100))));h,w=a.shape[:2];H=max(4,int(h*f));o=np.array(Image.fromarray(a).resize((w,H),0));yy,xx=grade(w,H);o[(yy>H*(1-enterra)+(ruido(w,H,5,3,seed)-.5)*4)]=0;return recorta(contorna(recorta(o),'2a1c1c'))
 def arcos_quebrados(w,h,seed,p,L,verde=None):
-    """arcos de alvenaria desabados, para o fundo. L=[(x do meio, largura, altura, quanto abre)]"""
+    """arcos de alvenaria desabados, para o fundo; cada fiada para numa pedra, então a beira é dentada e nunca uma reta. L=[(x do meio, largura, altura, quanto abre)]"""
     o=vazio(w,h);R_=random.Random(seed)
     for q,(x,l,a_,ab) in enumerate(L):
-        W=l+30;yy,xx=grade(W,h);cx=W/2;d=((xx-cx)/(l*.5*ab))**2+(np.minimum(0,yy-(h-a_*.56))/(a_*.40))**2;m=(np.abs(xx-cx)<l/2+6*(ruido(1,h,1,30,seed+q)-.5))&(yy>h-a_+a_*.10*np.abs((xx-cx)/(l/2))**2*3)&~(d<1);m&=~((fbm(W,h,60,50,seed+q,3)>.58)&(yy<h-a_*.42));lb_,_=nd.label(m);pe_=np.unique(lb_[-3:]);m&=np.isin(lb_,pe_[pe_>0])   # pedaço sem pé no chão não fica no ar
+        W=l+30;yy,xx=grade(W,h);cx=W/2;f_=((h-1-yy[:,0])//12).astype(int);nf_=int(f_.max())+1;g_=np.random.RandomState(seed*7+q);alto_=np.arange(nf_)/max(1,nf_-1);E_=[((g_.rand(nf_)*(4+9*alto_)+(g_.rand(nf_)<.22)*8*alto_))[f_][:,None] for _ in (0,1)];xx=xx+((g_.rand(nf_)-.5)*7)[f_][:,None]*(yy<h-10);d=((xx-cx)/(l*.5*ab))**2+(np.minimum(0,yy-(h-a_*.56))/(a_*.33))**2;m=(xx>cx-l/2-2+E_[0])&(xx<cx+l/2+2-E_[1])&(yy>h-a_+a_*.10*np.abs((xx-cx)/(l/2))**2*3)&~(d<1);m&=~((fbm(W,h,60,50,seed+q,3)>.58)&(yy<h-a_*.42));lb_,_=nd.label(m);pe_=np.unique(lb_[-3:]);m&=np.isin(lb_,pe_[pe_>0])   # pedaço sem pé no chão não fica no ar
         a=alvenaria(m,seed+q,p,(11,17),(20,40),.24,2.6,0,.03)
         if verde is not None:hera(a,seed+q,verde,.5,(6,34))
         base(o,a,x,h+2,True)
