@@ -1,0 +1,3 @@
+{"versao":1,"desligado":0.7,"desperto":1.4,"horas":3,"recarga":12,"ouro":5000,
+ "chefes":{"gryphon":["esquiva",[2,3,4,5,7]],"rider":["sangra",[3,4,5,7,9]],"minotaur":["critdano",[6,8,12,16,22]],"medusa":["penetra",[4,6,8,10,12]],"dragon":["habilidade",[3,4,6,8,10]],"demon":["elite",[4,5,7,9,12]]},
+ "anel":[0,0,0,3,3,3],"colar":[0,0,0,60,110,200],"colarHab":[0,0,0,4,6,10]}

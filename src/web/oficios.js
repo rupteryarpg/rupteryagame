@@ -291,8 +291,8 @@ const RPOficios=window.RPOficios=(()=>{
   },'of-acao');
   b.disabled=!!falta;st.textContent=falta||(cur&&!renova?'Trocar apaga o imbuimento atual.':renova?'Renovar volta para 12 h, sem somar.':'');if(falta)b.title=falta;
   acoes.append(custo,b);
-  // O Eco vestido continua despertando aqui, como antes (1 vez a cada 24 h, por 1 hora).
-  if(i.echoOf&&x.corpo){const w=stars.wait(),a=button(stars.awake(i)?'Desperto':'Despertar Eco',()=>stars.despertar(x.onde.slot,i.id).then(()=>desenha('poeira')),'of-eco');a.disabled=!!w||stars.awake(i);a.title=w?'Nova ativação em '+stars.relogio(w/1000):'Poder de 100% por 1 hora';acoes.append(a)}
+  // O Eco vestido continua despertando aqui, como antes (tempo e preço em eco.json).
+  if(i.echoOf&&x.corpo){const w=stars.wait(),a=button(stars.awake(i)?'Desperto':'Despertar',()=>stars.despertar(x.onde.slot,i.id).then(()=>desenha('poeira')),'of-eco');a.disabled=!!w||stars.awake(i);if(!stars.awake(i)&&!w)a.append(icAtrib('ouro'),fmt(RPForca.C.ouro));a.title=w?'Nova ativação em '+stars.relogio(w/1000):'Dura '+RPForca.C.horas+' horas';acoes.append(a)}
  }
  function bancada(tipo,o){
   if(!p||!gameReady?.())return;

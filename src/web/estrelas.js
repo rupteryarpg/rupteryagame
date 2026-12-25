@@ -1,7 +1,7 @@
 // Incluído em Armory. O catálogo continua imutável. Cada exemplar trabalhado
 // recebe uma identidade própria, inclusive ao ir para a mochila ou passar pela forja.
 const stars=(()=>{
- const hour=3600000,day=24*hour
+ const hour=3600000,ECO=RPForca.C,dura=ECO.horas*hour,volta=(ECO.horas+ECO.recarga)*hour,pct=x=>Math.round(x*100)+'%'
  // Imbuimento (antes "passiva"): custo e duração vêm do servidor (cat_config 'imbuimento', servidor/bigorna.sql); estes são só
  // os números de antes da primeira resposta. O tempo de cada peça fica em marks[marca].resta (segundos de caça que sobram) e
  // corre só fora de casa, com a peça vestida e o jogo aberto; `contado` é quando o servidor contou pela última vez.
@@ -24,14 +24,14 @@ const stars=(()=>{
   freedom:['Passos livres','−35% na intensidade da lentidão']
  }
  const options=k=>config().escolhas?.[k]||choices[k]||config().escolhas?.outros||['vitality','mana','physical']
- const errors={dust:'Falta Poeira Estelar.',same:'Este imbuimento já está ativo.',invalid:'Passiva incompatível.',cooldown:'Aguarde a recarga do personagem.',not_echo:'Escolha um equipamento Eco.',changed:'A peça mudou. Selecione de novo.'}
+ const errors={dust:'Falta Poeira Estelar.',same:'Este imbuimento já está ativo.',invalid:'Passiva incompatível.',cooldown:'Aguarde a recarga do personagem.',ouro:'Falta ouro para despertar o Eco.',not_echo:'Escolha um equipamento Eco.',changed:'A peça mudou. Selecione de novo.'}
  const online=()=>!!window.RPWorld?.live()
  const offline=()=>dev||!!window.RP_LOCAL
  const fresh=()=>({dust:0,marks:{},start:0,tag:null,revision:0})
  const wallet=()=>p.stardust??=fresh()
  const now=()=>{const b=wallet();return b.now?b.now+performance.now()-b.received:Date.now()}
- const active=()=>{const b=wallet();return b.start&&b.start+hour>now()?b.tag:null}
- const wait=()=>{const b=wallet();return b.start?Math.max(0,b.start+day-now()):0}
+ const active=()=>{const b=wallet();return b.start&&b.start+dura>now()?b.tag:null}
+ const wait=()=>{const b=wallet();return b.start?Math.max(0,b.start+volta-now()):0}
  const primary=i=>(i?.starBase||i?.id||'').split('~')[0]
  function tagged(id,tag){
    const model=book.get(id)
@@ -79,12 +79,11 @@ const stars=(()=>{
    // As linhas da própria peça e a infusão (oficios.js) valem por cima do catálogo.
    const peca=x=>window.RPOficios?RPOficios.peca(x):x
    if(!awake(i))return peca(i)
-   const v=book.get(i.echoOf)
-   return peca({...i,stats:v.stats,values:v.values})
+   return peca({...i,stats:i.desperto,values:i.valoresDesperto})
  }
  function info(i){
    const k=passive(i)
-   return [i?.echoOf?(awake(i)?'Desperto · 100%':'Eco · 25%'):'',k?'✦ '+names[k].join(' · ')+' · '+relogio(resta(i)):''].filter(Boolean).join(' · ')
+   return [i?.echoOf?(awake(i)?'Desperto · '+pct(ECO.desperto):'Eco · '+pct(ECO.desligado)):'',k?'✦ '+names[k].join(' · ')+' · '+relogio(resta(i)):''].filter(Boolean).join(' · ')
  }
  function apply(st,gear,simular=false){
    const n={}
@@ -164,24 +163,25 @@ const stars=(()=>{
    const b=wallet(),i=book.get(expected)
    if(!i?.slot||(!offline()&&!online()))return
    if(op==='awaken'&&(!i.echoOf||wait()>0))return
+   if(op==='awaken'&&hero.gold<ECO.ouro){note=errors.ouro;log(note);render();return}
    if(op==='inscribe'&&(!options(key).includes(pick)||b.dust<cost()))return
    loading=true;note='Confirmando…';render()
    try{
      if(online()){
        // A marca da peça nasce no servidor, junto com o gasto da Poeira.
-       const r=await RPWorld.doing(op==='inscribe'?'inscrever':'despertar',{slot:key,item:i.starBase||i.id,escolha:pick})
+       const r=await RPWorld.doing(op==='inscribe'?'inscrever':'despertar',{slot:key,item:i.starBase||i.id,escolha:pick,...(op==='awaken'?{ouro:ECO.ouro}:{})})
        if(hero!==p)return
-       const error=r.erro?'changed':r.stellar.error
+       const error=r.erro?({sem_ouro:'ouro',recarga:'cooldown'}[r.erro]||'changed'):r.stellar.error
        if(error){note=errors[error]||'Tente novamente.';return}
      }else{
        const item=mark(key,state),tag=item.starTag,piece=primary(item)
        const old=b.marks[tag]||{}
        b.marks[tag]={...old,piece,slot:item.slot,choice:op==='inscribe'?pick:old.choice,...(op==='inscribe'?{resta:config().duracao}:{})}
-       if(op==='awaken'){b.start=Date.now();b.tag=tag}else b.dust-=cost()
+       if(op==='awaken'){b.start=Date.now();b.tag=tag;hero.gold-=ECO.ouro}else b.dust-=cost()
        refreshStats()
      }
      window.rpSaveTown?.()
-     choice=null;note=op==='awaken'?'Eco desperto · 100% de poder por 1 hora.':'Imbuimento · '+names[pick][0]
+     choice=null;note=op==='awaken'?'Eco desperto por '+ECO.horas+' horas.':'Imbuimento · '+names[pick][0]
      log(note,'good')
      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)window.RPCombat?.fx('ring',p,.72,{tone:'ice',size:105})
    }catch{
@@ -204,7 +204,7 @@ const stars=(()=>{
    const b=wallet(),line=get('st-clock')
    if(!line)return
    const a=active()
-   line.textContent=a?'Poder integral · '+timer(b.start+hour-now())+'   /   Recarga · '+timer(wait()):wait()?'Nova ativação em '+timer(wait()):'Ativação diária disponível'
+   line.textContent=a?'Poder integral · '+timer(b.start+dura-now())+'   /   Recarga · '+timer(wait()):wait()?'Nova ativação em '+timer(wait()):'Pronto para despertar'
    const btn=get('st-awaken')
    if(btn)btn.disabled=!!wait()||loading
  }
@@ -237,13 +237,13 @@ const stars=(()=>{
    root.append(group)
    const key=selected,i=book.get(s.equipment[key]),cur=passive(i)
    const title=el('div','st-title')
-   title.append(el('small','',slots[key]+(i.echoOf?(awake(i)?' · Eco desperto · 100%':' · Eco · 25%'):'')),el('strong','',i.name),fichaChips(i))
+   title.append(el('small','',slots[key]+(i.echoOf?' · '+info(i).split(' · ').slice(0,2).join(' · '):'')),el('strong','',i.name),fichaChips(i))
    root.append(title)
    if(i.echoOf){
-     const box=el('div','st-boost'),line=el('strong'),btn=button(awake(i)?'Desperto':'Despertar Eco',()=>use('awaken',key,i.id))
+     const box=el('div','st-boost'),line=el('strong'),btn=button(awake(i)?'Desperto':'Despertar por '+fmt(ECO.ouro)+' de ouro',()=>use('awaken',key,i.id))
      line.id='kt-st-clock';btn.id='kt-st-awaken'
-     box.append(btn,line,el('small','','1 peça por personagem a cada 24 h. Poder de 100% por 1 h, mesmo com o jogo fechado. Sem custo.'))
-     if(!awake(i))box.append(el('small','','Com 100%:'),fichaChips(book.get(i.echoOf)))
+     box.append(btn,line,el('small','','Custa '+fmt(ECO.ouro)+' de ouro e dura '+ECO.horas+' h, mesmo com o jogo fechado. Depois, '+ECO.recarga+' h de recarga. Uma peça por personagem.'))
+     if(!awake(i))box.append(el('small','','Desperto:'),fichaChips({...i,stats:i.desperto,values:i.valoresDesperto}))
      root.append(box)
    }
    root.append(el('h4','',cur?'Trocar imbuimento':'Escolha um imbuimento'))

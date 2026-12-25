@@ -51,6 +51,8 @@ for(const item of entries)if(item.kit&&VIDA_PECA[item.slot]){const orig=item.ech
 // @include afixos.js
 // @include encantos.js
 RPAfixos.aplicar(entries);
+// @include forca-itens.js
+RPForca.aplicar(entries);
 // Nível máximo 200: o nível pedido pelos itens vai até 75. Até o 20 nada muda; acima, 20 + (nível − 20) × 55 ÷ 150
 // (170 → 75, 100 → 49, Ecos 150 → 68). Vem depois da vida das peças: os atributos continuam os mesmos, só o nível pedido cai.
 const nivelItem=v=>v<=20?v:20+Math.round((v-20)*55/150);
@@ -1166,7 +1168,7 @@ function drawList(reset=false){
    if(why&&view!=='worn'&&i.slot)copy.append(el('small','kt-why',why));
    if(stars.passive(i))copy.append(el('small','kt-can',stars.info(i)));
    if(RPJoias.tem(i))copy.append(el('small','kt-can','Jóias: '+RPJoias.texto(i)));
-   if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(i.echo?' · Venda '+fmt(i.sellGold)+' ouro':'')+(i.echo?i.slot?(stars.awake(i)?' · 100% do poder':' · 25% do poder'):'':' · Sala de chefe')));
+   if(i.source)copy.append(el('small','kt-can',i.boss+' · '+fmt(i.chance*100)+'% por abate'+(i.echo?' · Venda '+fmt(i.sellGold)+' ouro':'')+(i.echo?i.slot?' · '+stars.info(i).split(' · ')[1]+' do poder':'':' · Sala de chefe')));
    if(i.id==='ferro-ritual')copy.append(el('small','kt-can','Material da forja · 1 a cada 5 abates'));
    else if(i.descricao)copy.append(el('small','kt-can',i.descricao));
    
@@ -1264,5 +1266,5 @@ document.addEventListener('DOMContentLoaded',()=>{setup();setInterval(()=>refres
 // @include loja.js
 // @include fontes.js
 // @include wiki.js
-return {saque:SAQUE,fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,vender:RPVender,loja:RPLoja,rarities,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
+return {saque:SAQUE,forca:RPForca,fontes:RPFontes,wiki:RPWiki,oficios:RPOficios,vender:RPVender,loja:RPLoja,rarities,escalaPoder,numeroPoder,poderDe,meuPoder,boneco,used,full,empilha,lote:LOTE,widget,reveal,hide,problem,stars,dev,applyTraining,spellDamage,espolio:ESPOLIO,encanto:ENCANTO,entries,improved,upgrade,starting,slots,book,reason,next,normalize,capacity,icon,open,refresh,bindAlpha,disconnect,aim:()=>aim,positions,retired};
 })();

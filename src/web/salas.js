@@ -229,7 +229,7 @@ const Salas=(()=>{
    const title=el('h2',echo?'Eco · '+meta[0]:a.name);title.style.color=echo?meta[7]:'#ffdf96'
    area.append(el('small',echo?'TODAS AS HUNTS  /  SORTEIO':names[ids.indexOf(chosen)].toUpperCase()),title)
    if(echo){
-     area.append(el('p','A partir do nível 150, cada minuto de combate dá 1% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para 1,5% a partir do nível 151. Todos têm a mesma chance. Com 25% do poder, uma peça Eco pode despertar por 1 h a cada 24 h em Equipar → Poeira Estelar.'))
+     area.append(el('p','A partir do nível 150, cada minuto de combate dá 1% de chance de surgir um Eco. Com o minuto inteiro em PvP, a chance sobe para 1,5% a partir do nível 151. Todos têm a mesma chance. Uma peça Eco pode despertar por 3 h, por 5.000 de ouro, em Equipar → Poeira Estelar.'))
      const mode=el('button'),repaint=()=>{
        const t=Ecos.status()
        mode.disabled=!t.optional
