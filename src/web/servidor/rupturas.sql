@@ -181,6 +181,19 @@ begin
     ||rp_pixel_private.ruptura_resumo(d,v));
 end $$;
 
+-- [vaga]
+-- Os 12 andares reservados servem à ruptura, às dungeons e às quests. Quando outra corrida ocupa um andar que foi de uma ruptura, o `evento`
+-- antigo sai: sem isto a dungeon nasceria na horda em que a ruptura parou.
+create or replace function rp_pixel_private.ruptura_vaga() returns trigger language plpgsql set search_path='' as $$
+begin
+  if new.mapa is distinct from (select (c.valor->>'mapa')::int from rp_pixel_private.cat_config c where c.chave='rupturas') then new.evento:=null; end if;
+  return new;
+end $$;
+revoke all on function rp_pixel_private.ruptura_vaga() from public,anon,authenticated;
+drop trigger if exists ruptura_vaga on rp_pixel_private.dungeons;
+create trigger ruptura_vaga before insert or update on rp_pixel_private.dungeons for each row when (new.evento is not null) execute function rp_pixel_private.ruptura_vaga();
+-- [/vaga]
+
 -- O sangramento do T-Rex de estimação: chance própria, em todo golpe, com o dano que o golpe teria sem defesa nem resistência (dano verdadeiro).
 -- Devolve 0 quando não sangra. Quem espalha o dano pelos segundos é sangrar_poe, a mesma do encantamento.
 create or replace function rp_pixel_private.pet_sangra(f jsonb,m rp_pixel_private.cat_criaturas,aceito numeric) returns numeric language plpgsql volatile set search_path='' as $$

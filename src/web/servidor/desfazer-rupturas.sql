@@ -2,6 +2,8 @@
 -- Quem já ganhou o Ovo de T-Rex (item pet-trex) fica com ele: a linha do pet e a do item não saem do catálogo, para nada quebrar na mochila,
 -- na coleção e no Mercado. Sem o evento ele não cai mais, e o sangramento dele para de valer. Quem estiver numa ruptura volta para a praça.
 update rp_pixel_private.dungeons set fecha=least(fecha,now()) where mapa=900;
+drop trigger if exists ruptura_vaga on rp_pixel_private.dungeons;
+drop function if exists rp_pixel_private.ruptura_vaga();
 do $migration$
 declare src text; nome text; troca text[][]; k int; f regprocedure;
 begin
