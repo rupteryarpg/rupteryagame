@@ -1514,14 +1514,10 @@
 "# de Poeira Estelar":"# Звёздной пыли",
 "Mochila cheia: {0} item(ns) do baú ficaram para trás":"Рюкзак полон: в сундуке осталось {0} шт.",
 "Uma dungeon se abriu em {0}: {1}":"Открылось подземелье ({0}): {1}",
-"Dungeon aberta em {0}: {1} (nível {2} ou mais)":"Подземелье открыто ({0}): {1} (уровень {2}+)",
 "Já explorada":"Уже пройдено",
 "fecha em {0}":"закроется через {0}",
 "Falta # elite neste andar para a descida abrir":"До открытия спуска элиты на этаже: #",
 "Faltam {0} elites neste andar para a descida abrir":"До открытия спуска элиты на этаже: {0}",
-"Nível {0} ou mais, melhor em party":"Уровень {0}+, лучше группой",
-"você é {0}":"у вас {0}",
-"Nível {0} ou mais":"Уровень {0}+",
 "Fundo":"Дно",
 "Saque e XP ×#, com o dobro da chance de peça rara":"Добыча и опыт ×#, шанс редких предметов вдвое выше",
 "Baú do Premier: uma peça da sua classe, Rara ou melhor":"Сундук Премьера: предмет вашего класса, Редкий или лучше",
@@ -3603,5 +3599,9 @@
 "Jogou fora: {0} × {1}.":"Выброшено: {0} × {1}.",
 "Guardar {0}":"Положить: {0}",
 "Tirar {0}":"Забрать: {0}",
-"Abrindo...":"Открываем..."
+"Abrindo...":"Открываем...",
+"As dungeons abrem no nível {0}.":"Подземелья открываются с уровня {0}.",
+"Dungeon aberta em {0}: {1}. Os monstros vêm no seu nível.":"Подземелье открыто ({0}): {1}. Монстры будут вашего уровня.",
+"No seu nível: {0}":"На вашем уровне: {0}",
+"Lendário e Mítico: só do Premier e do baú dele":"Легендарное и Мифическое: только от Премьера и его сундука"
 }

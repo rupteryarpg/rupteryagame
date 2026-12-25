@@ -1298,7 +1298,7 @@ caso('bolsa trancada: com a mochila cheia, peça Épica ou melhor vai para ela; 
  const cheio=Array(24).fill('espada-da-vigilia'),u=await entrar('glad',{level:60,gold:100000,bag:cheio}),raro=async id=>(await b.sql(`select raridade r from ${P}cat_itens where id=$1`,[id]))[0].r
  const guardado=async()=>(await b.sql(`select itens,trancados from ${P}deposito where user_id=$1`,[u.id]))[0]||{itens:[],trancados:[]}
  // Muitos abates de verdade com a mochila cheia: só cai peça Épica ou melhor, e só na bolsa trancada; na mochila não entra nada de vestir.
- const [{r}]=await b.como(u,`select jsonb_agg(q.premio) r from generate_series(1,2500) g cross join lateral (select premio from ${P}premiar(jsonb_build_object('level',60,'xp',0,'gold',0,'kills',g*5+1,'pots',0,'bag',to_jsonb(array_fill('espada-da-vigilia'::text,array[24]))),'{}'::jsonb,'glad','{"espacos":20}'::jsonb,'w_asterio',(select id from ${P}cat_areas where chave='olimpo'),0,1,false,'caca',0)) q`)
+ const [{r}]=await b.como(u,`select jsonb_agg(q.premio) r from generate_series(1,2500) g cross join lateral (select premio from ${P}premiar(jsonb_build_object('level',60,'xp',0,'gold',0,'kills',g*5+1,'pots',0,'bag',to_jsonb(array_fill('espada-da-vigilia'::text,array[24]))),'{}'::jsonb,'glad','{"espacos":20}'::jsonb,'w_asterio',(select id from ${P}cat_areas where chave='olimpo'),0,1,false,'caca',null)) q`)
  const caiu=r.flatMap(p=>p.depot),perdeu=r.flatMap(p=>p.perdidos);let g=await guardado();assert(caiu.length>0,'nada caiu');assert.equal(r.flatMap(p=>p.itens).filter(i=>!/^pet-/.test(i)).length,0)
  for(const [id,m,n,d] of g.trancados){assert(await raro(id)>=3,id);assert.equal(n,1);if(m){assert.match(m,/^[0-9a-f]{24}$/);assert.deepEqual(d.j.p,[])}}
  for(const [id,m] of g.itens)if(m)assert(await raro(id)<3,'peça valiosa no depot: '+id);assert(g.trancados.length>0&&g.trancados.length<=100);for(const id of perdeu)assert(await raro(id)>=0)
@@ -1338,7 +1338,7 @@ caso('mochila cheia: o que se perderia vai para o depot; com o depot cheio tamb�
  // Uma vitória de chefe ainda não paga entra ao voltar para o jogo: sempre rende um Núcleo de Ruptura.
  const vence=async()=>{await b.sql(`insert into ${P}boss_wins(player,hero,boss,won_at,run,pago) values($1,'glad','w_gryphon',now(),gen_random_uuid(),false) on conflict(player,hero,boss) do update set pago=false,run=excluded.run`,[u.id]);return (await u.jogo('join',{class_id:'glad',nick:u.nick})).premios[0]}
  const p=await vence();assert(p.depot.includes('nucleo-de-ruptura'));assert(!p.perdidos.includes('nucleo-de-ruptura'));assert(!p.itens.includes('nucleo-de-ruptura'))
- await u.sync();let d=(await u.jogo('depot_abrir')).detalhe;assert.equal(d.itens.find(e=>e[0]==='nucleo-de-ruptura')[2],1);assert.equal((await heroi(u,'glad')).bag.length,22)
+ await u.sync();let d=(await u.jogo('depot_abrir')).detalhe;assert.equal(d.itens.find(e=>e[0]==='nucleo-de-ruptura')[2],1);assert.equal((await heroi(u,'glad')).bag.filter(i=>!/^pet-/.test(i)).length,22) // pet entra mesmo com a mochila cheia
  // Peça de chefe chega ao depot (ou, Épica e melhor, à bolsa trancada) com marca, encaixes e linhas, como as que caem na mochila. Repete até cair uma.
  for(let k=0;k<60&&!d.itens.some(e=>e[1]);k++){await vence();d={itens:(await b.sql(`select itens||trancados itens from ${P}deposito where user_id=$1`,[u.id]))[0].itens}}
  const peca=d.itens.find(e=>e[1]);assert(peca,'nenhuma peça de chefe caiu');assert.match(peca[1],/^[0-9a-f]{24}$/);assert.equal(peca[2],1);assert.deepEqual(peca[3].j.p,[])
