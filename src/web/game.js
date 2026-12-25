@@ -1391,6 +1391,7 @@ function install(){
     // O que empilha aparece uma vez só, com a quantidade a anunciar; o preço é o do lote inteiro.
     const visto=new Set();
     bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const max=i.slot?1:Math.min(1000,bolsa.filter(x=>x===id).length);if(!i.slot){if(visto.has(id))return;visto.add(id)}
+     if(window.RPPetsDados?.LISTA[i.pet]?.missao){L.append(linha(i,'Pet de quest não pode ser vendido.','',null));return}
      if(window.RPCadeado?.trancado(i)){const r=linha(i,'Trancado · abra o cadeado no Ferreiro para anunciar','',null);L.append(r);return}
      const loja=i.kit?i.sellGold||0:Math.min(35,5+3*i.level),r=linha(i,'',null,null,false,1),sub=r.querySelector('small'),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro'+(max>1?' pelo lote inteiro':''));e.value=Math.max(1,(loja||1)*2*max);
      let q=max,quanto=null,mexeu=false;const nota=()=>coinText(sub,max>1?'Você tem '+max+' · loja: '+fmt(loja*q)+(e.value>0?cada(+e.value,q):''):'Venda na loja: '+fmt(loja)+(RPJoias.texto(i)?' · '+RPJoias.texto(i):''));

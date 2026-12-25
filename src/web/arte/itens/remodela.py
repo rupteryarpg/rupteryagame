@@ -48,7 +48,7 @@ def materiais(im, contorno=30):
         novo = {}; resto = []
         for (x, y) in falta:
             v = [m[x+dx, y+dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (x+dx, y+dy) in m]
-            if v: novo[x, y] = max(set(v), key=v.count)
+            if v: novo[x, y] = max(sorted(set(v)), key=v.count)
             else: resto.append((x, y))
         if not novo:
             for q in resto: m[q] = 'cinza'
