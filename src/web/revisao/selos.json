@@ -20,12 +20,51 @@
     "animacao": "passou com motivo: Na segunda onda do Chão partido o olho arregala 0,12 s depois do dano. Vale porque os cristais dessa onda sobem nesse mesmo instante e as duas coisas se veem juntas (revisao2/prova/t3/placas2-folha.png). Os chefes do jogo têm diferença do mesmo tamanho na mesma conta: 0,16 s no Minotauro e 0,13 s no Dragão."
    }
   },
-  "janela-quests": {
-   "impressao": "d9e743afaf44f773fbc67c06",
+  "itens-q010": {
+   "impressao": "c123290c24109b85ab13bb93",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-24",
    "itens": 12,
    "motivos": {}
+  },
+  "itens-q020": {
+   "impressao": "6f24a097cd6d4a1bb722e6c6",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 12,
+   "motivos": {}
+  },
+  "itens-q030": {
+   "impressao": "3a5d6826d12a3a5a015e9b98",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 12,
+   "motivos": {
+    "set": "passou com motivo: São dois anéis do mesmo set, usados juntos: o aro de prata é o que os separa a 32 px. O ouro e a história de Astério (chifre, estrela, labirinto) unem as três."
+   }
+  },
+  "itens-q040": {
+   "impressao": "f428385d8d21ad2cec4cbfd6",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 12,
+   "motivos": {}
+  },
+  "itens-q050": {
+   "impressao": "5eddeba436f97e7e1d787f6e",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 12,
+   "motivos": {}
+  },
+  "janela-quests": {
+   "impressao": "b0b3f1988b369288fe21e135",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 12,
+   "motivos": {
+    "regua": "passou com motivo: O número conta letras de botão: 22 a 26 é nome de peça, que cabe na linha dela (w-dei.png, w-667.png, w-pe.png), e 'Falar com a Cartógrafa', que já tinha sido aprovado. Nada quebra em três linhas nem encosta na borda."
+   }
   },
   "mapa-ruptura-de-morvane": {
    "impressao": "6a0678da253a6136822a3131",
@@ -60,6 +99,26 @@
     "laco": "passou com motivo: Só o tranco de aprovado.py --laco fica fora: 15,1 parada e 15,7 trabalhando (até 10,91). Vale porque ela usa o fôlego da Clériga, em que o corpo só se move em 4 de cada 14 quadros, e a conta compara com o quadro do meio, que é de repouso. A própria Clériga está na beira da faixa, com 10,9. Mexe, emenda, parados e pé passam."
    }
   },
+  "premio-q001": {
+   "impressao": "f287ab8db41ac10fcd4a9584",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. A melhora é pequena e certa, boa para os primeiros níveis; não houve luta com e sem."
+   }
+  },
+  "premio-q005": {
+   "impressao": "118f5278b3b1416bfcab7445",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. A melhora é pequena e certa, boa para os primeiros níveis; não houve luta com e sem."
+   }
+  },
   "quest-q001": {
    "impressao": "e82bbc1e5886ba1ad0e2c117",
    "revisor": "revisor-do-padrao",
@@ -73,6 +132,15 @@
    "em": "2026-12-24",
    "itens": 11,
    "motivos": {}
+  },
+  "servidor-premios": {
+   "impressao": "a2b2a19721f6dc427c9edf85",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-24",
+   "itens": 5,
+   "motivos": {
+    "desfaz": "passou com motivo: Está escrito em desfazer-premios.sql: quem já ganhou fica com o que ganhou, e sem a coluna premio aplicar de novo pagaria duas vezes."
+   }
   },
   "servidor-quests": {
    "impressao": "02a7fbb1c72457190295ffe4",

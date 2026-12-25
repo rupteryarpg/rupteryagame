@@ -1,5 +1,5 @@
 // Pets como itens (incluído em armory.js). A tabela é pets.json, a mesma do servidor (cat_config 'pets', servidor/pets.sql):
-// raridade, efeitos (ef), onde cai e a chance (quedas: [lugar, 1 em N]). O pet cai na mochila como item pet-<id>; adotar, chamar e
+// raridade, efeitos (ef), onde cai e a chance (quedas: [lugar, 1 em N]). Pet de quest tem `missao`, nível próprio (`nivel`) e não cai nem se vende. O pet cai na mochila como item pet-<id>; adotar, chamar e
 // guardar são operações do servidor, e o resultado chega em p.pets = {tem, ativo}. O companheiro na tela fica em pets.js.
 const RPPetsDados=window.RPPetsDados=(()=>{
  const C=/* @json pets.json */null,LISTA=C.pets;
@@ -13,12 +13,14 @@ const RPPetsDados=window.RPPetsDados=(()=>{
   if(e.verdadeiro)L.push(['atk','+'+n(e.verdadeiro)+'%','do ataque em dano verdadeiro, que ignora defesa e resistência']);
   if(e.sangra)L.push(['atk',e.sangra+'%','de chance de qualquer ataque fazer o monstro sangrar, com dano verdadeiro']);
   if(e.dano)L.push(['atk','+'+n(e.dano)+'%','de dano']);
+  if(e.adapta)L.push(['atk','+'+n(e.adapta)+'%','de dano físico ou mágico, conforme o herói']);
   if(e.crit)L.push(['crit','+'+n(e.crit)+'%','de chance de crítico']);
   if(e.corta)L.push(['def','−'+e.corta+'%','no próximo golpe de monstro, a cada '+e.espera_corta+' s']);
   if(e.reducao)L.push(['def','−'+n(e.reducao)+'%','de dano recebido de monstros']);
   if(e.escudo)L.push(['def',n(e.escudo)+'%','da vida em escudo, a cada '+e.espera_escudo+' s']);
   if(e.esquiva)L.push(['move',n(e.esquiva)+'%','de chance de esquivar do golpe de um monstro']);
   if(e.cura)L.push(['cura','+'+n(e.cura)+'%','da vida ao derrotar um monstro, uma vez a cada '+e.espera+' s']);
+  if(e.vida)L.push(['cura','+'+n(e.vida),'de vida por segundo']);
   if(e.mana)L.push(['mp','+'+n(e.mana),'de mana por segundo']);
   if(e.move)L.push(['move','+'+n(e.move)+'%','de movimento']);
   if(e.ouro)L.push(['ouro','+'+n(e.ouro)+'%','de ouro dos monstros']);
@@ -27,11 +29,12 @@ const RPPetsDados=window.RPPetsDados=(()=>{
   return L
  }
  const texto=id=>linhas(id).map(l=>l[1]+' '+l[2]).join(' · ');
+ const nivel=id=>LISTA[id].nivel||C.nivel,origem=id=>LISTA[id].missao?'Prêmio de quest':'Cai em: '+quedas(id).join(' ou ');
  const quedas=id=>LISTA[id].quedas.map(([o,um])=>ONDE[o]+' · '+(Number.isInteger(um)?'1 em '+mil(um):n(Math.round(1000/um)/10)+'% de chance'));
  function entradas(entries,rarities,classes){
   for(const [id,L] of Object.entries(LISTA))entries.push({id:'pet-'+id,name:L.item||L.nome,group:'Pets',subtype:'Pet',slot:null,classes:classes.slice(),allowed:classes.slice(),
-   minLevel:C.nivel,level:C.nivel,rarity:rarities[L.rank].name,rank:L.rank,hands:0,stats:{},values:{},element:null,weight:1,stackLimit:100,enchantSlots:0,
-   sellGold:C.venda[L.rank],autoSell:false,premium:false,setId:null,dropSource:null,price:0,kit:true,pet:id,descricao:'Cai em: '+quedas(id).join(' ou ')})
+   minLevel:nivel(id),level:nivel(id),rarity:rarities[L.rank].name,rank:L.rank,hands:0,stats:{},values:{},element:null,weight:1,stackLimit:100,enchantSlots:0,
+   sellGold:L.missao?0:C.venda[L.rank],autoSell:false,premium:false,setId:null,dropSource:null,price:0,kit:true,pet:id,descricao:origem(id)})
  }
- return {C,LISTA,ONDE,linhas,texto,quedas,entradas}
+ return {C,LISTA,ONDE,linhas,texto,quedas,nivel,origem,entradas}
 })();

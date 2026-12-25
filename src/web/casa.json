@@ -1,0 +1,8 @@
+{"versao":1,"descanso":20,"parede":3,"chefes":["w_gryphon","w_rider","w_minotaur","w_medusa","w_dragon","w_demon"],"vagas":{"1":0,"2":1},
+"lugares":{"1":["tapete","luminaria"],"2":["tapete","luminaria","mesa","janela"]},
+"niveis":{"2":{"ouro":3000,"itens":{"couro-de-lagarto":30,"chifre-de-satiro":20,"osso-de-nerethis":15}}},
+"moveis":{
+"tapete":{"bosque":{"ouro":400,"itens":{"couro-de-lagarto":20,"rolo-de-couro":6}},"cnossos":{"ouro":1200,"itens":{"chifre-de-satiro":10,"pena-de-harpia":10}},"nerethis":{"ouro":3000,"itens":{"seda-da-penumbra":14,"osso-de-nerethis":6}},"vorgath":{"ouro":9000,"itens":{"escama-de-dragao":8,"seda-da-penumbra":8}}},
+"luminaria":{"bosque":{"ouro":400,"itens":{"dente-de-kobold":12,"barra-de-cobre":3}},"cnossos":{"ouro":1200,"itens":{"chifre-de-satiro":10,"barra-de-cobre":5}},"nerethis":{"ouro":3000,"itens":{"cranio-de-nerethis":8,"barra-de-prata":2}},"vorgath":{"ouro":9000,"itens":{"enxofre-de-vorgath":10,"barra-de-prata":3}}},
+"mesa":{"bosque":{"ouro":600,"itens":{"dente-de-kobold":15,"rolo-de-couro":5}},"cnossos":{"ouro":1800,"itens":{"chifre-de-satiro":12,"perola-da-enseada":2}},"nerethis":{"ouro":4500,"itens":{"osso-de-nerethis":14,"barra-de-prata":2}},"vorgath":{"ouro":13000,"itens":{"chifre-de-demonio":10,"rocha-de-brasa":2}}},
+"janela":{"bosque":{"ouro":600,"itens":{"couro-de-lagarto":12,"escama-rubra":3}},"cnossos":{"ouro":1800,"itens":{"pena-de-harpia":12,"perola-da-enseada":2}},"nerethis":{"ouro":4500,"itens":{"seda-da-penumbra":12,"perola-da-enseada":3}},"vorgath":{"ouro":13000,"itens":{"escama-de-dragao":8,"lasca-de-gargula":6}}}}}

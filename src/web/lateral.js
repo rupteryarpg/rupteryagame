@@ -36,7 +36,7 @@ const Lateral=(()=>{
     {y0:9,x0:24,x1:39,cena:'casa',nome:'Minha casa',sons:[['fogo',408,260,.7],['fogo',-3,150,.45]]}],
    passagens:[{x:63,y0:21,para:[9,35]},{x:0,y0:33,para:[56,22]}],vagas:[],
    moradores:[{id:'w_alchemist',x:15,f:0},{id:'w_enchanter',x:23,f:0},{id:'w_blacksmith',x:41,f:0},{id:'w_quests',x:37,f:0,gente:'cartografa'},{id:'w_hunt',x:39,f:1,arte:'huge'},{id:'w_depot',x:28,f:2,bau:true}],
-   lugares:[{id:'minha_casa',nome:'Minha casa',px:1968,f:0,larg:60},{id:'w_hunt',nome:'Portão das Caçadas',px:1740,f:1,larg:90,alto:52}]},
+   lugares:[{id:'minha_casa',nome:'Minha casa',px:1968,f:0,larg:60},{id:'w_hunt',nome:'Portão das Caçadas',px:1740,f:1,larg:90,alto:52},{id:'w_casa',nome:'Arrumar a casa',px:408,f:2,larg:96,alto:52}]},
   // Hunts: dois ou três trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para a cidade é pelo botão
   // IR PARA A CIDADE. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
   // vistos de cima continuam com as deles, porque a versão anterior do jogo ainda as usa.
@@ -67,7 +67,7 @@ const Lateral=(()=>{
  api.faixa=(z,o)=>faixa(z,(o.gy??floor(o.y/T))-z.base)
  const ocupado=(Z,x,y)=>Z.moradores?.some(m=>y===Z.faixas[m.f].y0&&abs(x-m.x)<=1)
  // A casa do jogador divide o andar com a cidade, mas não é vista de lá nem no mapa grande.
- const lar=f=>f.cena==='casa',vizinhas=(z,f)=>de(z).faixas.filter(g=>lar(g)===lar(f))
+ const lar=f=>f.cena==='casa'||f.cena==='casa2',vizinhas=(z,f)=>de(z).faixas.filter(g=>lar(g)===lar(f))
  api.emCasa=(z,o)=>!!de(z)&&lar(api.faixa(z,o))
  const livre=(Z,x,y)=>Z.faixas.some(f=>y>=f.y0&&y<f.y0+LINHAS&&x>=f.x0&&x<=f.x1)&&!ocupado(Z,x,y)
  // Onde começa a cena de uma faixa, em pixels do mundo.
@@ -123,7 +123,7 @@ const Lateral=(()=>{
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{
   const f=api.faixa(z,foco),x0=origem(f),yh=(z.base+f.y0)*T;c.save();c.imageSmoothingEnabled=false
   naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t,f.tinta))
-  if(de(z).moradores)servicos(c,z,f,cx,cy,vw,vh,t)
+  if(de(z).moradores){if(lar(f))window.RPCasa?.desenha(c,x0,yh,cx,cy,vw,vh,t);servicos(c,z,f,cx,cy,vw,vh,t)}
   else window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)
   for(const g of vizinhas(z,f))LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
   c.restore()}
@@ -146,7 +146,7 @@ const Lateral=(()=>{
    c.translate(origem(f)-esq(f),0)
    const tem=LateralCenas.mini(c,f.cena,0,0);ok=tem&&ok
    // A casa vai inteira, com a paisagem da janela.
-   if(tem&&lar(f))LateralCenas.fundo(c,f.cena,0,0,0,-CEU,q.w,ALTO,worldTime)
+   if(tem&&lar(f)){LateralCenas.fundo(c,f.cena,0,0,0,-CEU,q.w,ALTO,worldTime);window.RPCasa?.desenha(c,0,0,0,-CEU,q.w,ALTO,worldTime)}
    if(tem&&de(z).moradores){c.translate(-origem(f),-(z.base+f.y0)*T);servicos(c,z,f,origem(f),(z.base+f.y0)*T-CEU,q.w,ALTO,worldTime)}
    c.restore()}
   return ok}

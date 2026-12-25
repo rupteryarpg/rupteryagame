@@ -8,6 +8,8 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   const tela=await p.evaluate(()=>{const F=Armory.fontes;return {geral:Armory.entries.filter(F.geral).map(i=>[i.id,i.level,i.rank]),vende:Armory.entries.filter(F.vende).map(i=>i.id),
    sem:Armory.entries.filter(i=>!i.premium&&!(i.slot&&Armory.retired.has(i.slot))&&!F.de(i,75,'viking').length).map(i=>i.id),mobs:[...F.mundo().onde.keys()],fora:Armory.entries.filter(i=>i.slot&&Armory.retired.has(i.slot)).map(i=>i.id)}})
   const banco=await sql("select id,nivel,raridade from rp_pixel_private.cat_itens where kit and base=id and fonte is null and slot is not null and not premium and slot<>all(array(select jsonb_array_elements_text(valor->'fora') from rp_pixel_private.cat_config where chave='saque')) order by id")
+  // Toda peça comum do jogo aparece na wiki: a Lendária de nível baixo só cai de chefe, e só para herói perto do nível dela.
+  {const g=new Set(tela.geral.map(e=>e[0])),faltam=tela.sem.filter(id=>g.has(id));assert.deepEqual(faltam,[],'peças que caem e a wiki não mostra: '+faltam.join(' '))}
   assert.deepEqual(tela.geral.sort((a,b)=>a[0]<b[0]?-1:1),banco.map(r=>[r.id,r.nivel,r.raridade]).sort((a,b)=>a[0]<b[0]?-1:1),'peças comuns: tela e servidor')
   const loja=(await sql("select id from rp_pixel_private.cat_itens where loja='catalogo' and not id like 'pocao%' and id<>'antidoto-verde'")).map(r=>r.id).sort();assert.deepEqual(tela.vende.sort(),loja,'loja do Ferreiro: tela e servidor')
   const criaturas=new Set((await sql('select id from rp_pixel_private.cat_criaturas')).map(r=>r.id));for(const id of tela.mobs)assert(criaturas.has(id),'monstro sem ficha no servidor: '+id)

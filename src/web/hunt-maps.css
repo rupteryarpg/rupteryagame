@@ -1,24 +1,6 @@
-#wf-book .wf-destination{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:2px;flex:0 0 58px}
-#wf-book .wf-destination button[data-z]{padding:6px 5px 6px 9px;border-left:3px solid var(--stripe)}
-#wf-book .wf-destination .wf-jump{background:linear-gradient(#dabb77,#bd944a);color:#0f1018;align-items:center;padding:6px 9px;border:1px solid #f6d999;font-weight:750;text-align:center}
-#wf-book .wf-destination .wf-jump:hover{background:#f6d999}
-#wf-book .wf-destination b{font-size:14px;color:#ffedc2}
-#wf-book .wf-destination button small{font-size:10px}
-#wf-book #wf-go{font-weight:bold}
 #wf-open{color:#ffde8f;border-color:#b3954a}
 #wf-hunt-exit[hidden]{display:none!important}
 #wf-hunt-exit{white-space:nowrap;color:#f8df9d}
-@media (max-height:540px),(max-width:770px){
- #wf-book .wf-destination{flex-basis:48px}
- #wf-book .wf-destination button[data-z]{padding:2px 3px}
- #wf-book .wf-destination b{font-size:12px}
- #wf-book .wf-destination button small{font-size:9px}
- #wf-book .wf-destination .wf-jump{padding:4px}
-}
-@media (max-width:560px){
- #wf-book .wf-destination{flex:0 0 149px}
- #wf-book .wf-destination button[data-z],#wf-book .wf-destination .wf-jump{width:auto;min-width:0;flex:none}
-}
 @media(max-width:1050px){
  body.rp-moba .topright{justify-content:flex-start}
  body.rp-moba .topright #wf-open{order:-2}

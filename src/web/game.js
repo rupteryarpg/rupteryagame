@@ -519,8 +519,10 @@ function abrirBencao(){
  if(!d.open)d.showModal()
 }
 // @include balcao-arte.js
+// @include ferreiro-arte.js
 // @include lateral-arte.js
 // @include depot-arte.js
+// @include lateral-arte-moveis.js
 // @include lateral-arte-vorgath.js
 // @include lateral-arte-cursed.js
 // @include lateral-arte-altheon.js
@@ -948,7 +950,11 @@ function balcao(id){
  if(shop.dataset.merchant===id)return
  shop.dataset.merchant=id
  cena.hidden=!id
- if(!id)return
+ if(id)pintaCena(cena,id)
+}
+// O canto do morador na casa, com ele respirando: no cabeçalho da loja e no balcão da venda (vender.js).
+function pintaCena(cena,id){
+ if(!cena.firstElementChild)cena.append(document.createElement('i'))
  const frame=RAW[id].anims.idle
  const canto={w_blacksmith:0,w_alchemist:1,w_enchanter:2}[id]
  const sprites=cena.firstElementChild
@@ -976,12 +982,15 @@ function closeWindow(){window.RPCadeado?.fecha();
  if(shop.hidden)return;
  shop.hidden=true;paused=shopWasPaused||mapOpen;keys={};pendingDir=null;shopFocus?.focus?.({preventScroll:true})
 }
-// Escreve um valor em ouro com a moeda desenhada; a palavra "ouro" fica no texto para leitores de tela.
+// Escreve um valor em ouro com a moeda desenhada; a palavra "ouro" fica no texto para leitores de tela. Em outra língua a frase é traduzida inteira
+// antes do corte: aos pedaços, "Faltam 305 ouro para tirar." saía "305 to go".
+const OURO={pt:/( (?:de )?ouro\b)/,en:/( gold\b)/,es:/( (?:de )?oro\b)/,ru:/( золота)/,zh:/(金币)/};
 function coinText(el,text){
+ const I=window.RPIdioma,l=I?.atual||'pt',pt=String(text).split(OURO.pt),fora=l==='pt'?[]:I.T(String(text)).split(OURO[l]),t=fora.length>1?fora:pt;
  el.replaceChildren();
- String(text).split(/( (?:de )?ouro\b)/).forEach(t=>{
-  if(/^ (?:de )?ouro$/.test(t)){const c=document.createElement('i');c.className='rk-moeda';c.setAttribute('aria-hidden','true');const s=document.createElement('span');s.className='rk-sr';s.textContent=t;el.append(c,s)}
-  else if(t)el.append(t)
+ t.forEach((s,k)=>{
+  if(!s)return;const n=document.createTextNode(s);if(t===fora)I.pronto(n,pt.length===t.length?pt[k]:k?'':String(text));
+  if(k%2){const c=document.createElement('i'),sr=document.createElement('span');c.className='rk-moeda';c.setAttribute('aria-hidden','true');sr.className='rk-sr';sr.append(n);el.append(c,sr)}else el.append(n)
  })
 }
 window.rkCoin=coinText;
@@ -1004,6 +1013,15 @@ function row(name,note,label,fn,off=false,item=null){
  $('vt-rows').append(line)
 }
 // Quantidades diferentes na mesma linha. Cada botão mantém sua ação original.
+// Os serviços de um morador em botões grandes: [desenho de ferreiro-arte.js, nome, o que tem lá dentro, abrir].
+function portas(lista){
+ const g=document.createElement('div');g.className='vt-portas';
+ for(const [desenho,nome,nota,fn] of lista){
+  const b=document.createElement('button'),i=document.createElement('i'),t=document.createElement('b'),s=document.createElement('small');b.type='button';b.className='vt-porta';b.dataset.porta=desenho;
+  i.style.backgroundImage='url('+FERREIRO_ARTE.src+')';i.style.setProperty('--n',FERREIRO_ARTE.nomes.indexOf(desenho));t.textContent=nome;s.textContent=nota;b.append(i,t,s);b.onclick=()=>{closeWindow();fn()};g.append(b)
+ }
+ $('vt-rows').append(g)
+}
 function mostrarPrecos(linha,...lotes){
  const unidade=linha.querySelector('button'),par=document.createElement('div')
  par.className='rk-par'
@@ -1022,10 +1040,10 @@ let lojaAberta='';
 function trade(id,status=''){
  const r=window.rupteryaRPG,bag=r.bag(),gear=r.equipment(),cap=r.stats().capacity,owner=p;
  const at=i=>Armory.book.get(i)||r.items.find(a=>a.id===i);
- const market={w_alchemist:['Poções','Alquimista'],w_enchanter:['Encantamento','Encantadora'],w_blacksmith:['Vender itens','Ferreiro']};
+ const market={w_alchemist:['Poções','Alquimista · Cidade'],w_enchanter:['Encantamento','Encantadora · Cidade'],w_blacksmith:['Ferreiro','Cidade']};
  // Vendeu ou trancou: a lista volta na mesma altura, para seguir vendendo dali.
  const topo=!shop.hidden&&lojaAberta===id?$('vt-rows').scrollTop:0;lojaAberta=id;requestAnimationFrame(()=>{if(topo&&lojaAberta===id&&!shop.hidden)$('vt-rows').scrollTop=topo});
- openWindow(market[id][0],market[id][1]+' · Cidade',id);
+ openWindow(...market[id],id);
  let busy=false;
  const refresh=msg=>{trade(id,msg);updateUI();window.rpSaveTown?.()};
  const price=i=>i.level===1?24:85;
@@ -1078,7 +1096,7 @@ function trade(id,status=''){
    status||='Repor compra o que falta para 100 de cada poção da barra.'
  }else if(id==='w_enchanter'){
    // Só a explicação e os selos: os amuletos ficam na loja do Ferreiro.
-   const abrir=()=>{closeWindow();Armory.oficios.abrir('encanto')};
+   const abrir=()=>{closeWindow();Armory.oficios.abrir('encanto',null,id)};
    row('O que é o encantamento','São dois sorteios: quantos bônus a peça ganha (Raro 2, Épico 3, Lendário 4) e a raridade de cada um. Se a peça já tiver, você escolhe qual fica.','Encantar',abrir,false,at('selo-arcano'));
    for(const [sid,g] of [['selo-comum',1],['selo-incomum',2],['selo-raro',3],['selo-arcano',4],['selo-lendario',5]]){
     const s=at(sid),n=bag.filter(k=>k===sid).length;if(!s)continue;
@@ -1087,33 +1105,15 @@ function trade(id,status=''){
    }
    status||='Selo melhor, mais bônus e mais fortes. Os selos caem de Elite, chefe e Eco.'
  }else{
-   // Várias de uma vez (lote.js): só aparece com duas peças ou mais que dá para vender assim.
-   if(window.RPLote&&window.RPWorld?.live()){const {l}=RPLote.monta();if(l.length>1){row('Vender em lote',l.length+' peças até Raro. Escolha a raridade, veja uma por uma e venda tudo junto.','Escolher',()=>{closeWindow();RPLote.abrir()},false,at('mochila-de-couro'));$('vt-rows').lastElementChild.classList.add('vt-catalogo')}}
-   for(const key of new Set(bag)){
-    const i=at(key),n=bag.filter(k=>k===key).length,cost=i.kit?i.sellGold:Math.min(35,5+3*i.level);
-    const travado=window.RPCadeado?.trancado(i);
-    const nota=(travado?'Trancado · ':'')+'Nv. '+i.level+(!i.slot&&n>1?' · venda quanto quiser':' · vender uma unidade');
-    // Tira `q` cópias do item (a primeira primeiro) para o modo local; online quem decide é o servidor.
-    const venderN=q=>{const next=bag.slice();for(let k=0,r=q;r>0&&k<next.length;)next[k]===key?(next.splice(k,1),r--):k++;
-     commit(-cost*q,next,(q>1?q+' × ':'')+'Venda de '+i.name+' · +'+(cost*q).toLocaleString('pt-BR')+' ouro',0,'vender',{posicao:bag.indexOf(key),item:i.starBase||i.id,quantas:q})};
-    row(i.name+(n>1?' ×'+n:''),nota,'+'+cost+' ouro',
-     ()=>window.RPCadeado?RPCadeado.vender({i,max:n,venda:cost,venderN,say:refresh}):venderN(1),travado,i)
-    const linha=$('vt-rows').lastElementChild;
-    if(window.RPCadeado)linha.append(RPCadeado.botao(i,trancar=>commit(0,null,trancar?'Item trancado.':'Cadeado aberto.',0,trancar?'trancar':'destrancar',{posicao:bag.indexOf(key),item:i.starBase||i.id})))
-   }
-   if(!bag.length)row('Mochila vazia','Volte com itens das caçadas.');
-   status||='Trancar um item protege de venda, de jogar fora e do Mercado.'
+   // Quatro portas (pedido do dono, 24/12/2026): nada da mochila aparece antes de tocar em Vender. De cada uma, o ‹ volta para cá.
+   const n=Armory.vender.resumo();
+   portas([['vender','Vender',n?n.toLocaleString('pt-BR')+(n>1?' itens na mochila':' item na mochila'):'Mochila vazia',()=>Armory.vender.abrir(id)],
+    ['forja','Forja','Do +1 ao +10',()=>Armory.oficios.abrir('forja',null,id)],
+    ['joias','Jóias','Encaixar e fundir',()=>Armory.oficios.abrir('joias',null,id)],
+    ['loja','Loja','Peças e bolsas',()=>Armory.loja.abrir(id)]])
  }
- // Ofícios da casa (oficios.js): cada morador com o seu serviço.
- const oficio=(nome,nota,o,icone)=>row(nome,nota,'Abrir',()=>{closeWindow();Armory.oficios.abrir(o)},false,icone);
- if(id==='w_blacksmith'){
-  oficio('Bigorna','Ponha a peça na bigorna e forje do +1 ao +10.','forja',{rk:'bigorna'});
-  oficio('Jóias','Encaixe, retire e funda jóias. A cor vira dano na arma e resistência nas outras peças.','joias',at('joia-prisma-3'));
- }else if(id==='w_alchemist')oficio('Imbuimento','Mesa da Alquimista: 12 h de bônus na peça, com Poeira Estelar.','poeira',at('nucleo-de-ruptura'));
- if(id==='w_blacksmith'){
-  row('Equipamentos','Peças até o nível 20, bolsas e Ferro Ritual.','Loja',()=>{closeWindow();Armory.open('shop','')},false,at('espada-da-vigilia'));
-  $('vt-rows').lastElementChild.classList.add('vt-catalogo')
- }
+ // Mesa da Alquimista (oficios.js)
+ if(id==='w_alchemist')row('Imbuimento','Mesa da Alquimista: 12 h de bônus na peça, com Poeira Estelar.','Abrir',()=>{closeWindow();Armory.oficios.abrir('poeira',null,id)},false,at('nucleo-de-ruptura'));
  $('vt-msg').textContent=status
 }
 function approach(o){
@@ -1127,6 +1127,7 @@ function interact(o){
  else if(h.id==='w_hunt')showGuide();
  else if(h.id==='w_quests')window.RPQuests?.abrir();
  else if(h.id==='w_depot')window.RPDepot?.abrir();
+ else if(h.id==='w_casa')window.RPCasa?.abrir();
  else if(h.id==='minha_casa')minhaCasa();
  else trade(h.id);
  return true
@@ -1411,6 +1412,7 @@ function install(){
     // O que empilha aparece uma vez só, com a quantidade a anunciar; o preço é o do lote inteiro.
     const visto=new Set();
     bolsa.forEach((id,n)=>{const i=it(id);if(!i)return;const max=i.slot?1:Math.min(1000,bolsa.filter(x=>x===id).length);if(!i.slot){if(visto.has(id))return;visto.add(id)}
+     if(window.RPPetsDados?.LISTA[i.pet]?.missao){L.append(linha(i,'Pet de quest não pode ser vendido.','',null));return}
      if(window.RPCadeado?.trancado(i)){const r=linha(i,'Trancado · abra o cadeado no Ferreiro para anunciar','',null);L.append(r);return}
      const loja=i.kit?i.sellGold||0:Math.min(35,5+3*i.level),r=linha(i,'',null,null,false,1),sub=r.querySelector('small'),e=document.createElement('input');e.type='number';e.min=1;e.placeholder='Preço';e.setAttribute('aria-label','Preço em ouro'+(max>1?' pelo lote inteiro':''));e.value=Math.max(1,(loja||1)*2*max);
      let q=max,quanto=null,mexeu=false;const nota=()=>coinText(sub,max>1?'Você tem '+max+' · loja: '+fmt(loja*q)+(e.value>0?cada(+e.value,q):''):'Venda na loja: '+fmt(loja)+(RPJoias.texto(i)?' · '+RPJoias.texto(i):''));
@@ -1536,7 +1538,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {enterRoom,dropRoom,noNivel,repovoar,travel,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {enterRoom,dropRoom,noNivel,repovoar,travel,cena:pintaCena,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.

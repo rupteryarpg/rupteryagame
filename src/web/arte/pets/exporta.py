@@ -3,13 +3,14 @@
   fenix.py     a fênix · filhote.py  a cria do Cérbero
   bichos.py    esqueleto dos quatro patas · fichas.py  medidas, cores e cabeça de cada um
   soltos.py    corvo, coruja, morcego, dragão, fogo-fátuo, olho, gosma e serpente
+  missao.py    lebre, mariposa e camaleão, da missão do nível 10
 Cada quadro é desenhado por peças (asa, pena, cauda, perna), no mesmo pixel dos heróis: escala 1,3, contorno de arte/contorno.py."""
 import sys,os,json
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQUI,os.path.join(AQUI,'..')]
 from PIL import Image
 import numpy as np
 from contorno import contorno,webp
-import fenix as X, filhote as F, bichos as B, soltos as S
+import fenix as X, filhote as F, bichos as B, soltos as S, missao as Z
 from fichas import FICHAS
 def tira(qs):
     w,h=qs[0].size; q=[contorno(x) for x in qs]
@@ -29,7 +30,7 @@ def quatro(id):
 FAZ={'fenix':lambda:{'ax':X.BX-2,'foot':X.BY,'voa':1,'anims':{'voo':[X.quadro(i/2) for i in range(16)],'voo_pisca':[X.quadro(i/2,pisca=True) for i in range(16)],'pena':[X.pluma(i) for i in range(8)]}},
  'cerbero':lambda:{'ax':F.BX,'foot':F.CH,'anims':{'corre':[F.corre(i) for i in range(8)],'trote':[F.trote(i) for i in range(8)],'parado':[F.parado(i,pisca=i==22) for i in range(24)],
    'senta':[F.sentado(i,pisca=i==22) for i in range(24)],'late':[F.late(i) for i in range(10)],'salto':[F.susto(i) for i in range(6)]}},
- **{k:(lambda k=k:quatro(k)) for k in FICHAS},**S.FAZ}
+ **{k:(lambda k=k:quatro(k)) for k in FICHAS},**S.FAZ,**Z.FAZ}
 def folhas(quais=None): return {k:FAZ[k]() for k in (quais or FAZ)}
 if __name__=='__main__':
     k={n:{**d,'scale':1.3,'anims':{a:tira(q) for a,q in d['anims'].items()}} for n,d in folhas().items()}

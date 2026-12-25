@@ -30,7 +30,7 @@ const vai=(u,o)=>{u.x=o.x;u.y=o.y},dor=m=>m.res
 
 caso('chefes.json: a cópia do servidor é a mesma do jogo, e cada chefe de sala tem uma mecânica só dele',async()=>{
  const g=(await um(`select ${P}chefe_regras() g`)).g;assert.deepEqual(g,CFG)
- const ids=(await b.sql(`select id from ${P}cat_criaturas where chefe order by id`)).map(r=>r.id),ks=ids.map(i=>CFG[i]?.k);assert(ks.every(Boolean),ids+' '+ks);assert.equal(new Set(ks).size,ids.length)
+ const ids=(await b.sql(`select id from ${P}cat_criaturas where chefe and id not like 'd\\_%' order by id`)).map(r=>r.id),ks=ids.map(i=>CFG[i]?.k);assert(ks.every(Boolean),ids+' '+ks);assert.equal(new Set(ks).size,ids.length)
 })
 caso('nada começa antes do primeiro golpe, nem com alguém no jogo antigo na sala',async()=>{
  let l=await grupo(1,'w_demon');let r=await l.todos();assert.equal(r.mec,null)

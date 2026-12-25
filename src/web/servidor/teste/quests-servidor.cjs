@@ -1,8 +1,8 @@
 // Quests no servidor, sem navegador: as brechas que o revisor achou em 24/12/2026 continuam fechadas, o resgate é de cada herói, quem volta tarde abre outra
 // ruptura e o script de volta não deixa nada para trás. O caminho inteiro na tela fica em quests.cjs.
 'use strict'
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{criar}=require('./banco.cjs'),G=require('../../quests.json'),P='rp_pixel_private.',arq=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
-;(async()=>{const b=await criar({trancar:true}),sql=(q,v)=>b.sql(q,v);let contas=0
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{criar,ULTIMOS}=require('./banco.cjs'),G=require('../../quests.json'),P='rp_pixel_private.',arq=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8')
+;(async()=>{const b=await criar({trancar:true,ordem:ULTIMOS.filter(f=>f!=='premios')}),sql=(q,v)=>b.sql(q,v);let contas=0
  const muda=(u,o)=>sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text],(data->'characters'->$2)||$3::jsonb),rev=rev+1 where user_id=$1`,[u.id,u.h,JSON.stringify(o)])
  const novo=async(h,o={level:5})=>{const u=await b.usuario();u.h=h;u.n=0;u.nick='Prova '+(100+ ++contas);await u.jogo('join',{class_id:h,nick:u.nick});await muda(u,o);await u.jogo('join',{class_id:h,nick:u.nick});u.x=1040;u.y=784
   u.sync=(e={})=>u.jogo('sync',{class_id:u.h,x:u.x,y:u.y,dir:3,...e});u.pacote=e=>u.sync({batch:++u.n,...e});u.q=(acao,quest='q005')=>u.jogo('quest',{acao,quest});u.dg=acao=>u.jogo('dungeon',{acao});await u.sync();return u}

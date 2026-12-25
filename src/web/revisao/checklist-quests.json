@@ -4,8 +4,8 @@
   ["pixel", "Mesmo tamanho de pixel do herói. Nada ampliado em dobro, borrado ou com sombra difusa.", "lado a lado com o Knight em 4x; código com imageSmoothingEnabled=false ou pixelated"],
   ["material", "Parece material de verdade, com a textura do próprio jogo. Nada de papel ou colagem.", "olhar em 4x ao lado de uma peça aprovada; números chapado, mancha e detalhe de aprovado.py"],
   ["vizinhos", "Contorno, luz e paleta combinam com o que está em volta.", "captura do jogo com a peça no lugar"],
-  ["inteira", "Nada cortado na borda, solto ou flutuando sem motivo, em nenhum quadro.", "a tira inteira e a captura do jogo"],
-  ["telas", "Vista em 1280x720, 390x844, 844x390 e 667x375, sem cobrir nem ser coberta.", "as quatro imagens"],
+  ["inteira", "Nada cortado na borda, solto ou flutuando sem motivo, em nenhum quadro; em janela, também depois de cada toque (aviso, confirmação, pergunta).", "a tira inteira e a captura do jogo"],
+  ["telas", "Vista em 1280x720, 390x844, 844x390 e 667x375, sem cobrir nem ser coberta; em janela, também em espanhol e em russo.", "as quatro imagens; servidor/teste/janelas-ui.cjs para janela"],
   ["origem", "Desenhada no projeto, com o gerador guardado. Nada de terceiros no Git, nada da ElevenLabs.", "o gerador em arte/ e o git diff"],
   ["historia", "Texto e nome partem de docs/HISTORIA.md. O que é novo está na lista de rascunhos para o dono.", "comparar com HISTORIA.md"]
  ],
@@ -59,7 +59,7 @@
   ["rupturas", "Quem fala explica um pouco das rupturas.", "ler as falas"],
   ["volta", "Dá para sair, morrer, fechar o jogo e voltar sem perder nem travar.", "servidor/teste/quests.cjs"],
   ["dupla", "Dois jogadores em party fazem juntos.", "servidor/teste/quests.cjs"],
-  ["recompensa", "Diz 'a definir' enquanto o dono não decidir. Nada inventado.", "a janela e o teste do ouro"],
+  ["recompensa", "Mostra o prêmio de premios.json com o ícone de cada peça; 'a definir' só quando a quest não tem prêmio na tabela.", "a janela e servidor/teste/premios.cjs"],
   ["idiomas", "Nas cinco línguas.", "node test-idiomas.cjs"]
  ],
  "janela": [
@@ -76,6 +76,22 @@
   ["desfaz", "Rodar de novo não muda nada, e o script de volta deixa tudo como era.", "ida e volta das funções"],
   ["preserva", "Nenhuma conta, personagem, ouro ou item existente é alterado.", "ler quests.sql"]
  ],
+ "item": [
+  ["regua", "Todo ícone dentro da faixa dos itens do jogo.", "regua.py item: nenhum com dois números fora; e dois exemplos ruins de propósito são reprovados"],
+  ["parecido", "Ao lado de 3 peças do jogo do mesmo espaço, ampliada 10 vezes: mesmo contorno, luz e tons.", "folha ampliada, primeiro sem os nomes"],
+  ["leitura", "Reconhece-se a peça e o set em tamanho real, na mochila e na ficha.", "folha em 1x sobre o fundo da mochila; captura da ficha"],
+  ["set", "As peças do set combinam entre si, e o set não é outro set com a cor trocada.", "sets lado a lado, em cor e em cinza"],
+  ["dono", "Cada personagem recebe só a arma e a armadura que usa. Nada de espaço que saiu do jogo.", "servidor/teste/premios.cjs: os oito heróis vestem tudo"],
+  ["nome", "Nome com identidade, curto, e na lista de rascunhos para o dono.", "docs/HISTORIA.md"],
+  ["origem", "Só vem da quest: não cai, não está na loja nem no baú, e a wiki diz de qual quest.", "servidor/teste/premios.cjs e a wiki"]
+ ],
+ "premio": [
+  ["pedido", "É o que o dono pediu para o nível, sem item a mais.", "memória do calibrador-de-premios"],
+  ["calibre", "Dá segurança de verdade na hunt seguinte e fica abaixo do conjunto lendário de chefe do mesmo nível.", "calibra-premios.cjs e lutas com e sem o prêmio"],
+  ["uma", "Paga uma vez por herói, no servidor, também para quem terminou antes de haver prêmio.", "servidor/teste/premios.cjs"],
+  ["cheia", "Mochila cheia vai para o depot; depot cheio deixa o prêmio esperando. Nada se perde.", "servidor/teste/premios.cjs"],
+  ["mostra", "A ficha da quest mostra o prêmio antes, e a janela mostra o que chegou.", "captura das duas"]
+ ],
  "pecas": {
   "npc-cartografa": {"tipos": ["npc"], "fontes": ["sprites-gente.js>cartografa","lateral-gente.js[gente-das-quests]"]},
   "npc-aprendiz": {"tipos": ["npc"], "fontes": ["sprites-gente.js>aprendiz", "sprites-gente.js>gaiola","lateral-gente.js[gente-das-quests]"]},
@@ -85,10 +101,27 @@
   "servidor-quests": {"tipos": ["servidor"], "fontes": ["servidor/quests.sql", "servidor/desfazer-quests.sql"], "gerais": []},
   "quest-q001": {"tipos": ["quest"], "fontes": ["quests.json#lista/q001"], "gerais": ["inteira", "telas", "historia"]},
   "quest-q005": {"tipos": ["quest"], "fontes": ["quests.json#lista/q005"], "gerais": ["inteira", "telas", "historia"]},
-  "bichos-da-ruptura": {"tipos": ["monstro"], "fontes": ["variantes-cor.js[bichos-da-ruptura]", "game.js[vigia-da-ruptura]", "game.js[ratazana-da-ruptura]"]}
+  "bichos-da-ruptura": {"tipos": ["monstro"], "fontes": ["variantes-cor.js[bichos-da-ruptura]", "game.js[vigia-da-ruptura]", "game.js[ratazana-da-ruptura]"]},
+  "premio-q001": {"tipos": ["premio"], "fontes": ["premios.json#quests/q001"], "gerais": ["historia"]},
+  "premio-q005": {"tipos": ["premio"], "fontes": ["premios.json#quests/q005"], "gerais": ["historia"]},
+  "premio-q010": {"tipos": ["premio"], "fontes": ["premios.json#quests/q010"], "gerais": ["historia"]},
+  "itens-q010": {"tipos": ["item"], "fontes": ["premios.json#quests/q010", "arte/itens/premios.png"], "gerais": ["pixel", "material", "inteira", "origem", "historia"]},
+  "premio-q015": {"tipos": ["premio"], "fontes": ["premios.json#quests/q015"], "gerais": ["historia"]},
+  "premio-q020": {"tipos": ["premio"], "fontes": ["premios.json#quests/q020"], "gerais": ["historia"]},
+  "itens-q020": {"tipos": ["item"], "fontes": ["premios.json#quests/q020", "arte/itens/premios.png"], "gerais": ["pixel", "material", "inteira", "origem", "historia"]},
+  "premio-q025": {"tipos": ["premio"], "fontes": ["premios.json#quests/q025"], "gerais": ["historia"]},
+  "premio-q030": {"tipos": ["premio"], "fontes": ["premios.json#quests/q030"], "gerais": ["historia"]},
+  "itens-q030": {"tipos": ["item"], "fontes": ["premios.json#quests/q030", "arte/itens/premios.png"], "gerais": ["pixel", "material", "inteira", "origem", "historia"]},
+  "premio-q035": {"tipos": ["premio"], "fontes": ["premios.json#quests/q035"], "gerais": ["historia"]},
+  "premio-q040": {"tipos": ["premio"], "fontes": ["premios.json#quests/q040"], "gerais": ["historia"]},
+  "itens-q040": {"tipos": ["item"], "fontes": ["premios.json#quests/q040", "arte/itens/premios.png"], "gerais": ["pixel", "material", "inteira", "origem", "historia"]},
+  "premio-q045": {"tipos": ["premio"], "fontes": ["premios.json#quests/q045"], "gerais": ["historia"]},
+  "premio-q050": {"tipos": ["premio"], "fontes": ["premios.json#quests/q050"], "gerais": ["historia"]},
+  "itens-q050": {"tipos": ["item"], "fontes": ["premios.json#quests/q050", "arte/itens/premios.png"], "gerais": ["pixel", "material", "inteira", "origem", "historia"]},
+  "servidor-premios": {"tipos": ["servidor"], "fontes": ["servidor/premios.sql", "servidor/desfazer-premios.sql"], "gerais": []}
  },
  "usa": {
-  "q001": ["npc-cartografa", "janela-quests", "servidor-quests", "quest-q001"],
-  "q005": ["npc-cartografa", "npc-aprendiz", "mapa-ruptura-de-morvane", "bichos-da-ruptura", "chefe-olho", "janela-quests", "servidor-quests", "quest-q005"]
+  "q001": ["npc-cartografa", "janela-quests", "servidor-quests", "quest-q001", "premio-q001", "servidor-premios"],
+  "q005": ["npc-cartografa", "npc-aprendiz", "mapa-ruptura-de-morvane", "bichos-da-ruptura", "chefe-olho", "janela-quests", "servidor-quests", "quest-q005", "premio-q005", "servidor-premios"]
  }
 }

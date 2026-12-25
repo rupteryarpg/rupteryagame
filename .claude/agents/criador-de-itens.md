@@ -14,6 +14,7 @@ Você cuida do encantamento, dos itens e da wiki de itens do Rupterya. Responda 
 - `poder.js` e a função `poder` do servidor fazem a mesma conta: bônus novo entra nas duas.
 - Wiki: `wiki.js` (telas), `fontes.js` (onde cai e com que chance, a mesma conta do servidor) e `servidor/teste/fontes.cjs` (compara com sorteios de verdade). Mudou o saque, mude os dois.
 - Sons do altar: `ferramentas/som-altar.py`, junto com o agente criador-de-sons.
+- Peças que só vêm de quest: `premios.json`, `premios-itens.js` e `arte/itens/premios.py` (partem dos ícones do jogo com `remodela.py` e ganham por cima o que é do mundo da quest). Quanto valem é com o `calibrador-de-premios`; quem julga a arte é o `revisor-do-padrao`.
 - Itens: `items.json` e `armory.js` (catálogo), `ficha.js` (ficha do item), `arte/ui/atributos.py` (ícones), `arte/oficios/bancadas.py` (altar).
 
 ## Bônus novo: os passos
