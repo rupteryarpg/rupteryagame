@@ -28,7 +28,7 @@ const tracks=[
  ['chefes/dragao','Caldeira Ancestral','A última brasa',147.692313,'vorgath','caldeira'],
  ['chefes/abismo','Trono da Fenda','O trono do abismo',144,'vorgath','fenda']];
 // Mundos das rupturas (quests.json): ainda sem música própria, tocam a de um lugar parecido.
-const MUNDO={ruptura:'eter',gosma:'esgoto',pedra:'cnossos',teatro:'eter',arena:'gvg',mar:'nerethis',luas:'cursed'};
+const MUNDO={ruptura:'eter',gosma:'esgoto',vale:'bosque',pedra:'cnossos',teatro:'eter',arena:'gvg',mar:'nerethis',luas:'cursed'};
 const linhaDe=cena=>tracks.findIndex(q=>(q[5]||q[4])===cena),ENTRADA=linhaDe('entrada'),CIDADE=linhaDe('cidade');
 const fundo=q=>'ambientes/'+q[4]+'.mp3',MUSICA=/^(musicas|mapas|chefes)\//;
 // Laços novos levam 0,2 s de sobra em cada ponta: repete só o miolo. Nos ambientes (ferramentas/som-ambientes.py) ele tem segundos inteiros.
@@ -261,7 +261,7 @@ const combat=(()=>{
  stats.combate={};stats.asas=0;stats.criaturas={};
  // Variantes (Campos das Harpias, Coroa da Aurora) usam os sons do monstro original.
  // Chefe de quest com voz de outro bicho; os outros usam a do original.
- const VOZ={q_gosma:'w_slime',q_colosso:'w_golem',q_maestro:'w_witch',q_campeao:'w_minotaur',q_leviata:'w_dragon',q_fera:'w_cerberus',q_tirano:'w_dragon'};
+ const VOZ={q_gosma:'w_slime',q_colosso:'w_golem',q_maestro:'w_witch',q_campeao:'w_minotaur',q_leviata:'w_dragon',q_fera:'w_cerberus',q_tirano:'w_cyclops'};
  const base=id=>VOZ[id]||window.RP_VARIANTES?.[id]||id;
  const mob=(id,k)=>base(id)+'/'+k;
  const count=name=>name.endsWith('/movimento')||name.endsWith('/ataque')||name==='mage-base'?2:old.has(name)?4:1;

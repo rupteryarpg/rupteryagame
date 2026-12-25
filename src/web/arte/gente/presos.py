@@ -67,7 +67,7 @@ def barda(P):
     r.poe('chapeu',['.....vRRRv......','....vReRRRv.....','....vRRRRRv.....','....YyYYYYY.....','.vvRRRRRRRRRRv..','vRReRRRRRRRRRRRv','.vvvvVVVVVVvvvv.'],38,32,'cabeca',23);dx,dy=r.d('cabeca');T=Tela(W,H);a=P.ar;hx,hy=43+dx+r.DX,34+dy+r.DY;T.traco([(hx,hy+1),(hx-4,hy-3),(hx-9,hy-2+(a>1))],[1.4,3,1.2],lambda f,d:'l' if d>.2 else 'W');r.livre('pena',23.2,T)
     dx,dy=r.d('torso');T=Tela(W,H);x,y=35+dx+r.DX,52+dy+r.DY;T.traco([(x-2,y-4),(x-8,y-17)],[3.4,2.6],lambda f,d:'B' if d>.25 else 'T' if d<-.3 else 'm');T.bola((x,y+2),6.4,lambda u,w:'V' if u*u+w*w>.8 else 'r' if u<-.2 else 'G' if w<0 else 'r',ry=7.4);T.bola((x-1,y+1),2,'K');mapa(T,['BmT','YmY','YBY'],x-10,y-20);[T.p(x-1-round(q*.42)+(0 if q>0 else 0),y+4-q,'C' if q%2 else 'L') for q in range(-1,17)];r.livre('alaude',.8,T);return r.tela()
 def gladiador(P):
-    """Gladiador Cativo: peito nu com cicatriz, elmo de bronze de crista curta, uma manga de escamas, saiote de tiras e a corrente partida no pulso."""
+    """Gladiador Cativo: peito nu com cicatriz, elmo de bronze de crista curta, uma manga de escamas, saiote de tiras."""
     r=monta_(P,dict(G='t',g='T',D='T',q='m',L='Y',l='o',m='m'),dict(G='T',g='T',D='m',q='M',L='o',l='m',m='M'),dict(S='t',s='T',t='m',d='M'),('lenco','cabelo_tras','cabelo'))
     r.poe('torso',['TLtttTtttTm','TLtttTLttTm','TttLtTtttTm','mTttTTTtTmM','mTtttTttTmM','.mTtTTtTm..','.mTttTtTm..','.mTtTTtTm..','.mTttTtTm..'],42,48);r.poe('cicatriz',['m...','.m..','..m.','...m'],43,49,'torso',12.3);r.poe('cinto',['BoYYyYYoB','BoYYyYoB.'],43,57,'cinto')
     r.poe('quadril',['BvRvBvRvBvRB','BvRvBvRvBvRB','BvRvBvRvBvRB','.YoY.YoY.YoY'],42,58,'quadril');perna(r,'tTm','TmM','YoM','omMB')
@@ -75,9 +75,7 @@ def gladiador(P):
     r.poe('ombreira',['.oYYYo..','oYyYYoM.','oYYooYoM','YoYoYoYM','.YoYoYM.','.oYoYM..'],36,46,'torso',22.6);r.tom('olho_perto',dict(K='K',w='g',W='W',D='B',G='B',s='T'));r.tom('olho_longe',dict(K='K',D='B',G='B',s='T'))
     r.poe('elmo',['...eRRRRRe....','..eRReRReRRe..','..vRvvRvvRvR..','...oYyyYYYo...','..oYyyYYYYYo..','..oYYYYYYYYYoM','.MoooooooooooM','.oYYo.........','.oYYo.........','.oYYYo........','..oYYo........','...oo.........'],39,34,'cabeca',23)
     r.poe('dentro_do_elmo',['BMT','BMT','BmT','.MT','..m'],44,42,'cabeca',20)
-    T=Tela(W,H);x,y=r.mao('perto');x,y=round(x),round(y);dx=1 if P.ar==1 else 0
-    for j,c in enumerate('gcgcg'):T.p(x-1+(j%2)+(dx if j>2 else 0),y+2+j,c)
-    r.livre('corrente',26.5,T);return r.tela()
+    return r.tela()
 def barqueiro(P):
     """Barqueiro: capuz azul de lona, barba cinza comprida, corda na cintura, lampião na cinta e o remo nas costas, mais alto que ele."""
     r=monta_(P,dict(G='c',g='b',D='n',q='N',L='b',l='n',m='N'),dict(G='b',g='n',D='N',q='P',L='n',l='N',m='N'),dict(S='t',s='T',t='m',d='M'),('lenco','cabelo_tras','cabelo'))

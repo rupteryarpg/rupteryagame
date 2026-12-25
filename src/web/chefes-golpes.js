@@ -92,7 +92,7 @@ const GOLPES={
  // [selo golpes-15]
  ,// ── Tirano do Vale (15): vem pisando pela trilha, chama o bando e varre com a cauda, que arremessa pedra.
  pegadas:{dica:'Ele vem pisando! Saia da trilha!',pose:'attack4',fases:g=>passadas(g).map((q,i)=>({t:1.15+i*.72,de:i*.72,fator:1.2,centro:q,passo:i,casas:g.casas(4,3,(x,y)=>pata(x*g.s,y),q)})),viaja:g=>passadas(g).map((q,i)=>({t:.84+i*.72,dur:.31,ate:q}))},
- debandada:{dica:'O bando vem correndo! Troque de lado quando ele passar!',pose:'attack2',fases:g=>bandos(g).flatMap(({r,s},k)=>{const l=colunas(g,r,s);return Array.from({length:Math.ceil(l.length/3)},(_,i)=>({t:1.3+k*1.25+i*.085,mudo:true,onda:'bando'+k,fator:1.15,bando:i?null:{linhas:r,s,de:l[0],ate:l[l.length-1],n:l.length},casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy)&&l.slice(i*3,i*3+3).includes(x+g.o.gx))}))}).filter(f=>f.casas.length).sort((a,b)=>a.t-b.t),
+ debandada:{dica:'O bando corre em filas! Entre no vão, depois troque de fila!',pose:'attack2',fases:g=>bandos(g).flatMap(({r,s},k)=>{const l=colunas(g,r,s);return Array.from({length:Math.ceil(l.length/3)},(_,i)=>({t:1.3+k*1.25+i*.085,mudo:true,onda:'bando'+k,fator:1.15,bando:i?null:{linhas:r,s,de:l[0],ate:l[l.length-1],n:l.length},casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy)&&l.slice(i*3,i*3+3).includes(x+g.o.gx))}))}).filter(f=>f.casas.length).sort((a,b)=>a.t-b.t),
   avisos:g=>bandos(g).map(({r,s},k)=>({t:1.3+k*1.25+.3,de:k?1.1:0,casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy))}))},
  rabada:{dica:'Passe para trás dele e olhe as pedras no ar!',pose:'attack3',costas:true,fases:g=>[{t:1.15,fator:1.3,empurra:3,casas:g.casas(5,5,(x,y)=>x*g.s>=0&&longe(x,y)<=4.7)},{t:2.15,de:1,fator:1.05,pedras:lascas(g),casas:unicas(lascas(g).flatMap(q=>bola(g,q,1.25)))}]}
  // [/selo golpes-15]
@@ -102,8 +102,8 @@ const GOLPES={
 const pata=(x,y)=>(!y&&x>=-1&&x<=2)||(Math.abs(y)===1&&x>=0&&x<=1)||(Math.abs(y)===2&&x===1);
 // Três passadas do chefe até passar do alvo, um pé de cada lado da trilha.
 const passadas=g=>{const n=Math.max(1,Math.min(3,Math.abs(g.at.gx-g.o.gx)/4)),l=[];let q=g.o;for(let i=1;i<=3;i++){const y=g.o.gy+Math.round((g.at.gy-g.o.gy)*Math.min(1,i/n))+(i%2?0:g.par?1:-1),x=q.gx+4*g.s;q=cabe(g,[center(x,y),center(x,g.at.gy),center(x,q.gy),center(x-g.s,q.gy)]);if(q===g.o)q=l[l.length-1]||g.o;l.push(q)}return l};
-// O bando corre primeiro no lado do alvo e depois no outro, de volta.
-const bandos=g=>{const [a,b]=metades(g);return [{r:a,s:g.par?1:-1},{r:b,s:g.par?-1:1}]};
+// O bando corre em filas, uma linha sim e outra não: primeiro a do alvo e as iguais a ela, depois as que ficaram livres, de volta.
+const bandos=g=>{const l=fileiras(g),i=Math.max(0,l.indexOf(g.at.gy)),f=k=>l.filter((_,j)=>(j-i)%2===0===!k);return [{r:f(0),s:g.par?1:-1},{r:f(1),s:g.par?-1:1}]};
 // As colunas da sala, na ordem em que o bando passa.
 const colunas=(g,r,s)=>{const v=new Set(g.casas(24,7,(x,y)=>r.includes(y+g.o.gy)).map(c=>c.gx));return [...v].sort((a,b)=>(a-b)*s)};
 // Onde as pedras caem: nos alvos e em volta do primeiro.

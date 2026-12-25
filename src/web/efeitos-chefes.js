@@ -3,7 +3,7 @@
 // `golpe` toca em cada parte que bate. Nos Ecos a mesma cena muda de cor (TINTA).
 // x: {m, h, g, s: lado, o: de onde sai, at: alvo marcado, se: ainda vale?, e: toca, v: manda voando, f: a parte, i: o número dela, casas: as dela}
 const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'rosa'};
-const TOM_CHEFE={q_fera:'ice',q_tirano:'gold','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
+const TOM_CHEFE={q_fera:'ice',q_gosma:'slash',q_tirano:'gold','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
 const lados=[-1,1];
 const naCasa=(casas,q)=>casas.some(c=>c.gx===q.gx&&c.gy===q.gy);
 // Uma casa sim, outra não, em xadrez: enche a área sem pôr um efeito por casa.

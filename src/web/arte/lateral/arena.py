@@ -12,13 +12,18 @@ VAZ=pal('140a20 2c1840 4c2c68 7848a0 b080dc e4c8ff')                       # a l
 CEU=firmamento('1c0c20 3c162c 6c2832 a0443a cc6e42 eca858 fcdc90',5,.95,.05,1024,292)
 NUV=pal('5c2434 943c3c c86848 f0a45c fcdc98')
 def porta_do_mundo(k,seed,meia=44,alto=100,p=TR,escuro_=0):
-    """arco de pedra que dá para outro mundo: aduelas gastas, um fio de emenda aceso na beira e, lá dentro, o céu e o chão de lá"""
+    """arco de pedra que dá para outro mundo: aduelas gastas, a grade de ferro baixada e, atrás dela, o céu e o chão de lá"""
     e=15;W=int(meia*2+e*2+16);H=alto+e+8;o=vazio(W,H);yy,xx=grade(W,H);c=W/2-.5;ym=e+meia+2;X=np.abs(xx-c);d=np.where(yy<ym,np.hypot(xx-c,yy-ym),X);vao=(d<meia);r=np.random.RandomState(seed)
     anel_=(d>=meia)&(d<meia+e);an=np.where(yy<ym,np.floor((np.arctan2(ym-yy,xx-c)/math.pi)*11),20+np.floor((yy-ym)/13)+40*(xx>c)).astype(int);tn=r.rand(120)[an%120];t=.58+(tn-.5)*.34-.015*(xx-c)*.5-.008*(yy-H/2)+(fbm(W,H,7,6,seed,3)-.5)*.4-.02*(d-meia);f=np.where(yy<ym,((np.arctan2(ym-yy,xx-c)/math.pi)*11)%1,((yy-ym)/13)%1);t=np.where((f<.07)|(f>.95),t-.32,t);o[anel_]=tinta(np.clip(t,.04,.97),p,.1)[anel_]
     for q in (-1,1):z=(np.abs(xx-c-q*(meia+e*.5))<e*.72)&(yy>=ym-4)&(yy<ym+3);o[z]=tinta(np.clip(.80-.08*(yy-ym+4)-.01*q*(xx-c),.05,.98),p,.1)[z];z=(np.abs(xx-c-q*(meia+e*.5))<e*.78)&(yy>=H-10);o[z]=tinta(np.clip(.72-.05*(yy-H+10)-.01*(xx-c),.05,.98),p,.1)[z]
     M=MUNDOS[k];w2=int(meia*2+4);cu=firmamento(M[0],seed,.9,.05,256,alto+10)[:,:w2+8];q=vazio(w2,alto);q[:]=cu[-alto:,4:4+w2];v=vista(k,240,130,seed+200);v=v[:,(240-w2)//2:(240-w2)//2+w2];cola(q,v,0,alto-v.shape[0]-22);ch=pal(M[2]);y2=np.arange(alto)[:,None]+0*q[...,0].astype(int);z=y2>=alto-22;n=(fbm(w2,alto,14,6,seed+3,3)-.5)*.5;q[z]=tinta(np.clip(.52+n+(y2-alto+22)*.004,.05,.95),ch,.1)[z]
     x0=int(c-w2/2)+1;S=vazio(W,H);cola(S,q,x0,H-alto);o[vao]=S[vao];s=nd.distance_transform_edt(np.pad(vao,((1,0),(1,1)),mode='constant'))[1:,1:-1]
-    z=vao&(s<1.6);o[z,:3]=VAZ[5];z=vao&(s>=1.6)&(s<3.2);o[z,:3]=VAZ[4];z=vao&(s>=3.2)&(s<5)&(bay(H,W)<.5);o[z,:3]=VAZ[3]
+    o[vao,:3]=(o[vao,:3]*.72).astype(np.uint8);z=vao&(s<7);o[z,:3]=(o[z,:3]*.55).astype(np.uint8);z=vao&(s>=7)&(s<13);o[z,:3]=(o[z,:3]*.80).astype(np.uint8)              # a sombra do arco: o vão é fundo
+    n=max(5,int(meia*2/13));L=[c-meia+(i+.5)*meia*2/n for i in range(n)]                          # a grade de ferro baixada, com ponta em cima do chão
+    for y in range(int(ym-meia*.45),H-14,26):z=vao&(np.abs(yy-y)<2.2);o[z]=tinta(np.clip(.52-.18*(yy-y),.05,.9),AÇO,.0)[z];z=vao&(yy>=y+3)&(yy<y+4);o[z,:3]=AÇO[0]
+    for x in L:
+        z=vao&(np.abs(xx-x)<2.1-1.6*np.clip((yy-(H-9))/7,0,1))&(yy<H-2);o[z]=tinta(np.clip(.60-.20*(xx-x),.05,.95),AÇO,.0)[z];z=vao&(xx>=x+2.6)&(xx<x+3.6)&(yy<H-6);o[z,:3]=(o[z,:3]*.5).astype(np.uint8)
+        for y in range(int(ym-meia*.45),H-14,26):z=vao&(np.hypot(xx-x,yy-y)<2.6);o[z]=tinta(np.clip(.78-.13*(xx-x+yy-y),.05,.97),BZ,.0)[z]
     kx=(X<8)&(yy<e+4);o[kx]=tinta(np.clip(.8-.03*(xx-c)-.03*yy,.1,.98),BZ,.1)[kx];o[...,3]=np.where(vao|anel_|(o[...,3]>0),255,0);return contorna(gasta(o,seed+5,(10,26)),'180c14')
 def campeao(k,arq,an,q,seed,nome=0,v=0,racha=2,f=1.):
     """estátua de bronze de quem já ganhou, no pedestal com a coroa de louros gravada"""
@@ -72,7 +77,7 @@ def arena1():
     return fecha(c,[['vento',1024,1500,.5]],rod(7),'eca858','fcdc90','f4dcae d2a470',ar_(),('140810','fcd890'))
 def arena2():
     c=cena('arena2',47,[(-80,90,-7),(480,140,-6),(1100,170,-6),(1660,120,-6),(2090,80,-7)]);p=lambda a,x,dy:c.poe(recorta(a),x,dy);comum(c,216)
-    p(muro(300,64,81),560,6);p(campeao('glad',KIT,'block',3,83),470,13);p(campeao('w_minotaur',PAC,'attack',2,85),640,13);p(muro(360,78,87,1),1120,6);p(petrifica(pose('huge',PAC,'idle',2),BZ,89,5,None,0,.06),1120,13);p(campeao('viking',KIT,'idle',2,91,v=1),986,13);p(campeao('w_centaur',PAC,'idle',4,93,v=1),1262,13);p(muro(240,60,95),1700,6);p(campeao('arch',ARC,'attack',6,97),1640,13);p(campeao('monk',MON,'guarda',3,99,v=1),1766,13)
+    p(muro(300,64,81),560,6);p(campeao('glad',KIT,'idle',0,83),470,13);p(campeao('w_minotaur',PAC,'attack',2,85),640,13);p(muro(360,78,87,1),1120,6);p(petrifica(pose('huge',PAC,'idle',2),BZ,89,5,None,0,.06),1120,13);p(campeao('viking',KIT,'idle',2,91,v=1),986,13);p(campeao('w_centaur',PAC,'idle',4,93,v=1),1262,13);p(muro(240,60,95),1700,6);p(campeao('arch',ARC,'attack',6,97),1640,13);p(campeao('monk',MON,'guarda',3,99,v=1),1766,13)
     p(grade_(90,66,101,7),260,12);p(grade_(62,48,103,5),334,15);p(lamina(92,5,inc=-14),800,12);p(lamina(64,7,inc=20),842,15);p(recorta(espada(44,9,8)),776,17);pedras_no_pe(p,806,100,105,TR,16,(14,26),4)
     p(recorta(elmo(3,1.1)),730,18);p(AT.escudo(13,AT.CAR,9,2),540,17);p(grade_(80,58,107,6),1440,12);p(recorta(C.barril(9)),1496,16);p(recorta(C.caixote(9)),1524,17);p(lamina(80,9,inc=8),1880,12);p(AT.escudo(12,AT.AZ_,17,2),1910,17);p(recorta(elmo(7,1.1)),1386,18);saidas(c,240);arruma(c)
     c.quadros([(bandeira_(81+i,(PN,GV.OCR,VAZ)[i%3],h),8,x,y,8,i*3) for i,(x,y,h) in enumerate(((406,4,104),(716,4,96),(904,4,110),(1340,4,104),(1564,4,96),(1840,4,104)))])

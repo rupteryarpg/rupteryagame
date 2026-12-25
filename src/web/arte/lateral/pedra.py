@@ -94,12 +94,12 @@ def pedra2():
     return fecha(c,[['vento',1024,1500,.5]],rod([(pedregulho(100,30,171,PRETO),420,9),(pedregulho(120,36,173,PRETO),1010,10),(pedregulho(84,26,175,PRETO),1480,8)]),'e6dcb4','f8f0d0','ece6ca c4c8a8',poeira_(),('0c1418','fff4c8'))
 def pedra3():
     X=1250;c=cena('pedra3',73,[(-80,90,-8),(300,120,-7),(780,100,-7),(X,170,-5),(1700,110,-7),(2090,80,-9)]);p=lambda a,x,dy:c.poe(recorta(a),x,dy);comum(c,p,316,X)
-    p(gigante_inacabado(),X,10);p(andaime(64,168,5),X-104,12);p(andaime(56,122,7),X+104,13);p(emenda(mao_de_pedra(5,1.),121,4),X-216,12)
+    p(gigante_inacabado(),X,10);p(andaime(64,168,5),X-104,12);p(andaime(56,122,7),X+104,13);p(emenda(mao_de_pedra(5,1.),121,4),X-216,12);pedras_no_pe(p,X-216,64,125,PG,14,(12,24),5)
     p(colosso_deitado(),X+224,15);pedras_no_pe(p,X+226,130,123,PG,18,(14,28),5)
     for i,(x,w,h,dy) in enumerate(((180,60,34,10),(226,44,26,14),(204,38,22,8),(360,70,40,9),(420,40,24,15),(600,56,32,10),(1760,64,36,10),(1810,44,26,15),(1786,36,22,7),(1900,52,30,11))):
         p(bloco_de_obra(w,h,130+i),x,dy)
     p(bloco_de_obra(44,24,150),188,-22);p(bloco_de_obra(50,28,152),372,-28);p(andaime(52,96,9),520,11);p(arvore_(17,100,28),760,10);p(casa(C.torre_redonda(44,96,9,cone=58),153),860,8)
-    for a,x,dy in ((gente('dwarf',PAC,'attack',2,155),470,18),(gente('viking',KIT,'attack3',1,157),648,18),(gente('w_cyclops',PAC,'walk',3,159,1),1690,17)):p(a,x,dy)
+    for a,x,dy in ((gente('dwarf',PAC,'attack',2,155),470,18),(gente('viking',KIT,'attack3',1,157),648,18),(gente('w_cyclops',PAC,'idle',0,159,1),1690,17)):p(a,x,dy)
     saidas(c,340,(-1,));p(casa(C.torre_redonda(56,110,13,cone=64),161),2060,9);arruma(c);c.LZ+=[[X,-90,150,'#c89838'],[X,34,170,'#a87c2c',.26],[X-216,-20,70,'#a87c2c']]
     return fecha(c,[['vento',1024,1500,.5]],rod([(pedregulho(110,34,181,PRETO),110,10),(pedregulho(90,26,183,PRETO),680,8),(pedregulho(100,30,185,PRETO),1560,9)]),'e6dcb4','f8f0d0','ece6ca c4c8a8',poeira_()+[('brasa',14,['fce48c','e8b440'],-112,150)],('0c1418','fff4c8'))
 if __name__=='__main__':roda_vivo('pedra',[pedra1,pedra2,pedra3],'Cidade de Pedra (quest do nível 20).')

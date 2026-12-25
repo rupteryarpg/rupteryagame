@@ -21,6 +21,15 @@ def cortina(w,h,seed,p=VEL,passo=15,barra=1,abre=0,fr=1):
         b=m&(yy>h-15-2*np.sin(u*3.14))&(yy<=h-6);o[b]=tinta(np.clip(t*1.1+.18,.1,.98),OUR,.1)[b];z=m&(yy>h-7);o[z]=tinta(np.clip(.34+.5*((X.astype(int)%3)==0)+.1*np.sin(u*3.14),.1,.9),OUR,.0)[z];o[z&((X.astype(int)%6)==5)&(yy>h-3)]=0
     if abre:z=m&(np.abs(v-.62)<.018);o[z]=tinta(np.clip(.5+.4*np.sin(X*.9),.1,.95),OUR,.0)[z]
     return contorna(o,'0a0208') if fr else o
+def no_varao(a,cabo=150):
+    """a cortina presa em argolas num varão de ouro, com os cabos que sobem para o escuro: em tela alta ela não acaba no ar"""
+    h,w=a.shape[:2];o=vazio(w+22,h+cabo);yy,xx=grade(w+22,h+cabo);cola(o,a,11,cabo);Y=cabo+1
+    for x in (w*.18+11,w*.82+11):
+        for i in range(cabo):X=int(x);o[i,X]=[*OUR[2 if (i//3)%2 else 1],255];o[i,X+1]=[*pal('0a0208')[0],255]
+    z=(np.abs(yy-Y)<3.4)&(xx>4)&(xx<w+18);o[z]=tinta(np.clip(.62-.16*(yy-Y)+.05*np.sin(xx*.4),.05,.97),OUR,.0)[z]
+    for x in (5,w+16):z=np.hypot(xx-x,yy-Y)<5.4;o[z]=tinta(np.clip(.70-.09*(xx-x+yy-Y),.05,.98),OUR,.0)[z]
+    for x in range(18,w+8,16):z=(np.abs(np.hypot(xx-x,(yy-Y-2)*.8)-5)<1.2);o[z]=tinta(np.clip(.6-.10*(yy-Y),.1,.95),OUR,.0)[z]
+    return contorna(o,'0a0208')
 def bambolina(w,h,seed,p=VEL,n=5):
     """a sanefa do alto: gomos de veludo que caem em curva, com franja de ouro"""
     o=vazio(w,h);yy,xx=grade(w,h);l=w/n
@@ -132,6 +141,7 @@ def cadeiras(w,seed):
         l=17*s
         for i in range(int(w/(l+3))+1):
             x=(j%2)*l*.5+i*(l+3)+3;h_=19*s
+            if x+l>w-2:continue
             if r.random()<.10:continue
             if r.random()<.22:u=mascara(.42*s,seed+i+j*9,r.random()<.5);cola(o,u,int(x+l/2-u.shape[1]/2),int(y-h_-11*s))
             m=(np.abs(xx-x-l/2)<l/2)&(yy>y-h_+3*((xx-x-l/2)/(l/2))**2*s)&(yy<y+10*s);o[m]=tinta(np.clip(.60-.018*(xx-x-l/2)-.022*(yy-y+h_)+(ruido(w,H,4,4,seed+i)-.5)*.1,.05,.95),VEL,.1)[m];e=m&~nd.binary_erosion(m);o[e,:3]=OUR[3 if j else 2];z=m&(yy>y-1)&(yy<y+1);o[z,:3]=VEL[1]
@@ -171,21 +181,21 @@ def luz_de_palco(c,L):
         a=refletor(i+1);c.poe(a if xc>=x else vira(a),x,y,False);F_=facho(14,w,168,cor_,i,(xc-x),62);c.im['facho%d'%i]=F_;c.op('i','facho%d'%i,int((x+xc)/2-F_.shape[1]/2),y-6);c.LZ+=[[xc,34,w*.62,'#'+cor_,.42]]
 def teatro1():
     c=cena('teatro1',21,[(-80,90,-5),(700,140,-4),(1500,140,-4),(2090,80,-5)]);p=lambda a,x,dy:c.poe(recorta(a),x,dy);comum(c,116)
-    p(cortina(150,176,31,abre=1),176,9);p(harpa(3),330,12);p(piano_partido(),520,13);p(cortina(190,184,33,passo=17),800,8);p(tambor(3,1.1),706,15);p(tambor(5,.8),748,18)
-    p(mascara(2.0,41,1),1010,12);p(mascara(1.5,43,0),1084,15);p(cortina(130,180,35,abre=-1),1250,9);p(vira(harpa(5,112)),1380,12);p(recorta(C.caixote(5,40,34)),1462,14);p(recorta(C.caixote(7,30,26)),1498,17);p(tambor(9,1.3),1600,14)
-    p(cortina(170,178,37,passo=16),1790,8);p(mascara(1.2,45,1),1690,16);saidas(c,140);arruma(c);luz_de_palco(c,[(430,-112,520,150,'fcdc9c'),(1130,-114,1030,160,'d0b8ec'),(1660,-112,1600,130,'fcdc9c')]);folhas_(c,((250,-60),(640,-80),(930,-50),(1180,-84),(1440,-62),(1730,-88)))
+    p(no_varao(cortina(150,176,31,abre=1)),176,9);p(harpa(3),330,12);p(piano_partido(),520,13);p(no_varao(cortina(190,184,33,passo=17)),800,8);p(tambor(3,1.1),706,15);p(tambor(5,.8),748,18)
+    p(mascara(2.0,41,1),1010,12);p(mascara(1.5,43,0),1084,15);p(no_varao(cortina(130,180,35,abre=-1)),1250,9);p(vira(harpa(5,112)),1380,12);p(recorta(C.caixote(5,40,34)),1462,14);p(recorta(C.caixote(7,30,26)),1498,17);p(tambor(9,1.3),1600,14)
+    p(no_varao(cortina(170,178,37,passo=16)),1790,8);p(mascara(1.2,45,1),1690,16);saidas(c,140);arruma(c);luz_de_palco(c,[(430,-112,520,150,'fcdc9c'),(1130,-114,1030,160,'d0b8ec'),(1660,-112,1600,130,'fcdc9c')]);folhas_(c,((250,-60),(640,-80),(930,-50),(1180,-84),(1440,-62),(1730,-88)))
     ribalta(c,(620,920,1320,1530));return fecha(c,[['vento',1024,1500,.3]],rod(7),'542c68','684c8c','8a6a78 684c60',ar_(),('04020a','fce0a0'))
 def teatro2():
     c=cena('teatro2',47,[(-80,90,-5),(480,140,-4),(1040,160,-4),(1640,130,-4),(2090,80,-5)]);p=lambda a,x,dy:c.poe(recorta(a),x,dy);comum(c,216)
     a,L=camarotes(51,3);p(a,520,8);c.LZ+=[[520+q,y,r,k] for q,y,r,k in L];b,L=camarotes(53,3);p(vira(b),1430,8);c.LZ+=[[1430-q,y,r,k] for q,y,r,k in L]
-    p(cortina(110,186,55,abre=1),304,9);p(cadeiras(128,57),930,12);p(cadeiras(104,59),1090,14);p(cortina(110,186,61,abre=-1),1216,9);p(cadeiras(120,63),760,14);p(cortina(130,186,65,passo=14),1720,9);p(cadeiras(110,67),1852,13);p(tambor(11,.9),226,15);saidas(c,240);arruma(c)
+    p(no_varao(cortina(110,186,55,abre=1)),304,9);p(cadeiras(128,57),930,12);p(cadeiras(104,59),1090,14);p(no_varao(cortina(110,186,61,abre=-1)),1216,9);p(cadeiras(120,63),760,14);p(no_varao(cortina(130,186,65,passo=14)),1720,9);p(cadeiras(110,67),1852,13);p(tambor(11,.9),226,15);saidas(c,240);arruma(c)
     luz_de_palco(c,[(700,-114,820,150,'d0b8ec'),(1160,-112,1010,170,'fcdc9c'),(1800,-112,1860,130,'fcdc9c')]);folhas_(c,((240,-70),(880,-86),(1040,-56),(1300,-90),(1660,-60),(1950,-84)))
     for x,y,s,ri,am,per,f in ((960,-88,1.1,1,4.,7.2,0),(1080,-74,.9,0,3.4,6.4,1.4)):flutua(c,mascara(s,int(x),ri),x,y,am,per,f)
     return fecha(c,[['vento',1024,1500,.3]],rod(17),'542c68','684c8c','8a6a78 684c60',ar_(),('04020a','fce0a0'))
 def teatro3():
     X=1250;c=cena('teatro3',73,[(-80,90,-5),(400,130,-4),(X,190,-3),(1760,110,-4),(2090,80,-5)]);p=lambda a,x,dy:c.poe(recorta(a),x,dy);comum(c,316)
-    p(orgao(),X,9);p(cortina(160,200,71,abre=1),X-250,8);p(cortina(160,200,73,abre=-1),X+250,8);p(tambor(13,1.2),X-206,16);p(vira(harpa(7,120)),X+206,15);p(mascara(1.7,75,0),X-330,14)
-    p(cortina(200,184,77,passo=18),300,8);p(piano_partido(7),520,13);p(mascara(2.2,79,1),700,13);p(tambor(15,.9),764,16);p(cortina(120,184,81,passo=13),860,9);p(cadeiras(130,83),1690,13);p(cortina(150,184,85,abre=1),1850,8);p(harpa(9,110),1960,12);saidas(c,340,(-1,));p(cortina(160,190,87),2090,14);arruma(c)
+    p(orgao(),X,9);p(no_varao(cortina(160,200,71,abre=1)),X-250,8);p(no_varao(cortina(160,200,73,abre=-1)),X+250,8);p(tambor(13,1.2),X-206,16);p(vira(harpa(7,120)),X+206,15);p(mascara(1.7,75,0),X-330,14)
+    p(no_varao(cortina(200,184,77,passo=18)),300,8);p(piano_partido(7),520,13);p(mascara(2.2,79,1),700,13);p(tambor(15,.9),764,16);p(no_varao(cortina(120,184,81,passo=13)),860,9);p(cadeiras(130,83),1690,13);p(no_varao(cortina(150,184,85,abre=1)),1850,8);p(harpa(9,110),1960,12);saidas(c,340,(-1,));p(no_varao(cortina(160,190,87)),2090,14);arruma(c)
     B_=bambolina(520,52,91);c.im['sanefa']=B_;c.op('i','sanefa',X-260,-148);luz_de_palco(c,[(980,-110,1130,170,'fcdc9c'),(1500,-110,1370,170,'d0b8ec'),(620,-112,700,130,'fcdc9c')]);folhas_(c,((420,-80),(780,-60),(1060,-86),(1440,-80),(1620,-64),(1780,-88)));ribalta(c,(420,620,1600))
     for x,y,s,ri,am,per,f in ((1060,-70,1.,0,4.,7.2,0),(1446,-62,1.1,1,3.4,6.4,1.4)):flutua(c,mascara(s,int(x),ri),x,y,am,per,f)
     c.LZ+=[[X,-90,170,'#b87c34'],[X,30,190,'#b87c34',.26]];return fecha(c,[['vento',1024,1500,.3]],rod(27),'542c68','684c8c','8a6a78 684c60',ar_(),('04020a','fce0a0'))

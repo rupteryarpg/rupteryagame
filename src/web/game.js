@@ -1283,10 +1283,12 @@ function installCombat(){
  // [selo elementos-10-ao-50] Chefes das quests: com o que batem e do que se defendem.
  for(const [id,ataque,resist] of [['q_gosma',{blunt:40,poison:60},{poison:60,slash:12,fire:-20}],['q_colosso',{blunt:100},{slash:10,pierce:4,blunt:-20}],['q_maestro',{magic:40,dark:60},{dark:30,holy:-25}],
   ['q_campeao',{slash:100},{slash:12,blunt:-12}],['q_leviata',{pierce:50,ice:50},{ice:35,poison:15,nature:-20}],['q_fera',{slash:50,fire:25,ice:25},{dark:20,ice:20,fire:-15}]])Object.assign(window.rupteryaRPG.monsterTypes[id],{ataque,resist});
+ window.rupteryaRPG.monsterTypes.w_satyr3_fenda.ataque={blunt:65,magic:35}; // a flauta bate em parte com o corpo: só magia passava da faixa das hunts
  // [/selo elementos-10-ao-50]
  // [selo elementos-15]
  Object.assign(window.rupteryaRPG.monsterTypes.q_tirano,{ataque:{pierce:60,blunt:40},resist:{nature:20,slash:6,ice:-20}});
  for(const [id,resist] of Object.entries(DINO_RESIST))Object.assign(window.rupteryaRPG.monsterTypes[id],{resist,ataque:{[MOB_TYPES[id].kind]:100}});
+ window.rupteryaRPG.monsterTypes.w_dilo_fenda.ataque={pierce:50,poison:50};
  // [/selo elementos-15]
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){

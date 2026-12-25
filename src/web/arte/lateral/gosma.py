@@ -28,7 +28,11 @@ def monte_de_gosma(w,h,seed,p=G,pontas=4,bolhas=8):
             if r.random()<.55:b.tubo([(x0,y0+3,4.5),((x0+x1)/2,min(y0,y1)-r.uniform(2,9),2.4),(x1,y1+3,4.5)],k=5,z=5)
         for x,y in t:                                                        # dobra que escorre pela frente
             if r.random()<.8:l=r.uniform(.3,.62)*h;b.tubo([(x-4,y+5,5.),(x+r.uniform(-5,5),y+l*.6,4.),(x+r.uniform(-6,6),y+l,6.4)],z=11,k=4)
-    return recorta(geleia(b,p,seed,bolhas=bolhas)[:H-1])
+    o=recorta(geleia(b,p,seed,bolhas=bolhas)[:H-3]);h_,w_=o.shape[:2];n=ruido(w_,1,9,1,seed+9)[0]*3+ruido(w_,1,3,1,seed+11)[0]*2                       # o pé não é uma linha: cada trecho para num ponto, e perde o brilho
+    for x in range(w_):
+        ys=np.where(o[:,x,3]>0)[0]
+        if len(ys):y=ys[-1]+1-int(round(n[x]));o[y:,x]=0;o[max(0,y-5):y,x,:3]=p[2 if y-3>ys[0] else 1];o[max(0,y-2):y,x,:3]=p[1]
+    return o
 def fio_de_gosma(h,seed,p=G,larg=9.):
     """coluna de gosma que liga o chão ao alto, fina no meio, com um nó que desce"""
     r=random.Random(seed);W=int(larg*5+16);b=Barro(W,h+4);c=W/2;b.tubo([(c+r.uniform(-4,4),-4,larg*1.7),(c+2,h*.22,larg*.62),(c-3,h*.55,larg*.42),(c+1,h*.80,larg*.80),(c,h+4,larg*2.1)],ach=.9)
@@ -100,21 +104,21 @@ def gosma1():
     p=lambda a,x,dy:c.poe(recorta(a),x,dy);beira(c,116,PM,48)
     a,lx,ly=cano(5);X=420;p(a,X,8);JO=(jorro(48,int(a.shape[0]-ly)+6,9),8,X+lx-a.shape[1]/2,17,7);poca_de_gosma(c,31,[(X+6,26,86,20),(X-40,44,40,12),(1010,120,70,16),(1560,40,60,13),(1660,136,60,14),(140,130,46,12)])
     p(monte_de_gosma(96,34,41),X-84,14);p(monte_de_gosma(70,26,43,GA),X+92,15)
-    p(fio_de_gosma(168,11,larg=8.),760,10);p(fio_de_gosma(150,13,GA,6.),812,14);p(monte_de_gosma(60,20,45),700,15)
+    p(fio_de_gosma(300,11,larg=8.),760,10);p(fio_de_gosma(300,13,GA,6.),812,14);p(monte_de_gosma(60,20,45),700,15)
     p(O.feixe(130,7,TIJ,30),1040,9);pedras_no_pe(p,1048,90,23,TIJ,14,(16,30),5);p(monte_de_gosma(64,40,47),1086,13)
     p(K.ruina_gotica(117),1400,8);pedras_no_pe(p,1392,140,29,PM,13,(18,32),6);p(monte_de_gosma(104,46,49),1470,14);p(barril_(3),1530,16)
-    p(monte_de_gosma(140,64,51,GA),1760,12);p(barril_(7),1850,17);saidas(c,140);arruma(c);c.quadros([JO])
+    p(monte_de_gosma(140,64,51,GA),1760,12);pedras_no_pe(p,1760,140,151,PM,13,(12,26),4);p(barril_(7),1850,17);saidas(c,140);arruma(c);c.quadros([JO])
     for x,y,R,q,am,per,f in ((620,-80,24,barril_(5),4.,7.4,0),(930,-66,17,None,3.,6.2,1.3),(1230,-78,29,osso_na_gosma(1),4.,8.,.6),(1640,-84,20,recorta(C.saco(5)),3.6,7.,2.1),(230,-86,18,None,3.4,6.6,3.)):flutua(c,bolha(R,int(x),q,GA if R<20 else G),x,y,am,per,f)
     c.LZ+=[[X,-20,120,'#5cb040'],[X,30,120,'#3c9a3c',.32],[782,-60,90,'#3cac60'],[1470,-20,90,'#5cb040'],[1760,-30,110,'#2c9c8c']]
     return fecha(c,[['vento',1024,1500,.4],['agua',X,520,.7]],(pal('030a08 08180f 102a18 1c4626 4c8c40'),[(monte_de_gosma(120,34,61,G[:7],0),140,12),(pedregulho(96,30,63,PM),640,8),(monte_de_gosma(90,28,65,G[:7],0),900,10),(pedregulho(120,38,67,PM),1230,10),(monte_de_gosma(110,34,69,G[:7],0),1500,10)]),'5cb040','90d860','b4e858 74c444',solto_(),('04120c','b4e858'))
 def gosma2():
     c=cena('gosma2',47,[(-80,90,-9),(260,90,-8),(700,110,-9),(1180,130,-8),(1640,90,-9),(2090,80,-9)],None,((140,170,82),(520,130,64),(840,200,100),(1120,120,58)))
     p=lambda a,x,dy:c.poe(recorta(a),x,dy);beira(c,216,PM,48);poca_de_gosma(c,33,[(300,34,70,15),(620,128,80,16),(1180,30,120,19),(1120,150,60,12),(1500,120,56,13),(1880,60,54,12)])
-    p(monte_de_gosma(180,84,71),300,10);p(monte_de_gosma(70,30,73,GA),412,15);p(cacho(40,38,6,4),196,12)
-    p(fio_de_gosma(190,21,GA,9.),640,9);p(fio_de_gosma(172,23,G,6.),700,13);p(fio_de_gosma(160,25,GA,5.),590,13)
+    p(monte_de_gosma(180,84,71),300,10);pedras_no_pe(p,300,180,153,PM,12,(12,26),5);p(monte_de_gosma(70,30,73,GA),412,15);p(cacho(40,38,6,4),196,12)
+    p(fio_de_gosma(300,21,GA,9.),640,9);p(fio_de_gosma(300,23,G,6.),700,13);p(fio_de_gosma(300,25,GA,5.),590,13)
     p(A.coluna(118,13,TIJ,3,1),900,9);p(A.coluna(52,13,TIJ,5,-1),960,13);pedras_no_pe(p,930,110,17,TIJ,15,(18,32),5);p(monte_de_gosma(56,30,75),872,14)
-    p(monte_de_gosma(220,58,77,GA),1190,12);p(barril_(11),1300,17);p(recorta(C.caixote(3)),1090,16)
-    p(fio_de_gosma(178,27,G,8.),1520,10);p(monte_de_gosma(120,72,79),1700,11);p(monte_de_gosma(80,36,81,GA),1780,14);saidas(c,240);arruma(c)
+    p(monte_de_gosma(220,58,77,GA),1190,12);pedras_no_pe(p,1190,220,155,PM,14,(12,26),6);p(barril_(11),1300,17);p(recorta(C.caixote(3)),1090,16)
+    p(fio_de_gosma(300,27,G,8.),1520,10);p(monte_de_gosma(120,72,79),1700,11);p(monte_de_gosma(80,36,81,GA),1780,14);saidas(c,240);arruma(c)
     CV=recorta(C.caveira_(7)) if hasattr(C,'caveira_') else osso_na_gosma(2)
     for x,y,R,q,am,per,f in ((470,-72,33,recorta(elmo(3,1.3)),4.,8.,0),(800,-84,22,barril_(9),3.6,6.8,1.1),(1060,-78,30,CV,4.2,7.6,2.),(1360,-66,40,recorta(espada(56,5,40)),4.4,8.6,.5),(1610,-70,18,None,3.,6.,2.8),(1880,-78,27,recorta(C.caixote(9)),3.8,7.4,1.7),(130,-88,20,None,3.2,6.4,.9)):flutua(c,bolha(R,int(x),q,GA if int(x)%3==0 else G),x,y,am,per,f)
     c.LZ+=[[300,-40,130,'#5cb040'],[640,-70,100,'#2c9c8c'],[1190,-20,150,'#2c9c8c'],[1520,-70,80,'#5cb040'],[1700,-40,110,'#5cb040']]
@@ -123,9 +127,9 @@ def gosma3():
     c=cena('gosma3',73,[(-80,90,-9),(200,80,-9),(640,90,-8),(1250,150,-5),(1760,90,-9),(2090,80,-10)],None,((60,130,64),(360,180,90),(700,150,72),(1000,210,106)))
     p=lambda a,x,dy:c.poe(recorta(a),x,dy);beira(c,316,PM,50,lambda x:1090<x<1410);X=1250;poca_de_gosma(c,35,[(X,18,190,15),(260,36,80,14),(700,150,90,12),(1720,40,74,14),(1900,140,60,12)])
     p(coroa_afundada(),X,14);c.LZ+=[[X,-60,150,'#a8a030'],[X,30,190,'#5cb040',.30]]
-    p(fio_de_gosma(200,31,G,11.),X-218,10);p(fio_de_gosma(190,33,GA,9.),X+214,11);p(monte_de_gosma(74,28,91),X-176,15);p(monte_de_gosma(66,24,93,GA),X+168,15)
-    p(monte_de_gosma(150,92,95,GA),270,10);p(barril_(13),360,16);p(O.feixe(150,11,TIJ,0),560,8);p(O.feixe(96,13,TIJ,26),640,11);pedras_no_pe(p,600,110,31,TIJ,14,(16,30),5);p(monte_de_gosma(60,34,97),600,15)
-    p(monte_de_gosma(100,44,99),830,13);p(A.coluna(134,13,TIJ,7,-1),1640,9);pedras_no_pe(p,1660,100,33,TIJ,15,(18,30),4);p(monte_de_gosma(130,70,101),1790,11);saidas(c,340,(-1,));p(monte_de_gosma(170,130,103,GA),2090,14);arruma(c)
+    p(fio_de_gosma(300,31,G,11.),X-218,10);p(fio_de_gosma(300,33,GA,9.),X+214,11);p(monte_de_gosma(74,28,91),X-176,15);p(monte_de_gosma(66,24,93,GA),X+168,15)
+    p(monte_de_gosma(150,92,95,GA),270,10);pedras_no_pe(p,270,150,157,PM,12,(12,26),4);p(barril_(13),360,16);p(O.feixe(150,11,TIJ,0),560,8);p(O.feixe(96,13,TIJ,26),640,11);pedras_no_pe(p,600,110,31,TIJ,14,(16,30),5);p(monte_de_gosma(60,34,97),600,15)
+    p(monte_de_gosma(100,44,99),830,13);p(A.coluna(134,13,TIJ,7,-1),1640,9);pedras_no_pe(p,1660,100,33,TIJ,15,(18,30),4);p(monte_de_gosma(130,70,101),1790,11);pedras_no_pe(p,1790,130,159,PM,13,(12,26),4);saidas(c,340,(-1,));p(monte_de_gosma(170,130,103,GA),2090,14);pedras_no_pe(p,2060,120,161,PM,16,(12,26),4);arruma(c)
     for x,y,R,q,am,per,f in ((450,-82,24,osso_na_gosma(3),3.8,7.4,0),(960,-74,30,recorta(elmo(9,1.2)),4.2,8.2,1.4),(1500,-84,22,barril_(15),3.6,6.8,2.2),(1880,-74,32,recorta(espada(48,9,-35)),4.,7.8,.7)):flutua(c,bolha(R,int(x),q,GA if int(x)%3==0 else G),x,y,am,per,f)
     c.LZ+=[[270,-40,120,'#2c9c8c'],[830,-20,80,'#5cb040'],[1790,-30,110,'#5cb040']]
     return fecha(c,[['vento',1024,1500,.4],['agua',X,620,.6]],(pal('030a08 08180f 102a18 1c4626 4c8c40'),[(pedregulho(110,34,105,PM),120,10),(monte_de_gosma(120,34,107,G[:7],0),520,12),(pedregulho(90,28,109,PM),1500,8)]),'5cb040','90d860','b4e858 74c444',solto_(),('04120c','b4e858'))

@@ -25,7 +25,7 @@ def ao_longe(c,seed,manada,vx=520):
     m=vazio(1300,170);sr=serra(1300,110,71,pal('5c9c98 6cac a0'.replace('ac a0','aca0')+' 80bcac 98ccb8 b4dcc4'),alt=.72,esc=120,inclina=.12);cola(m,sr,0,60);c.camada('*serra',indexa(m,24),.10,-150)
     m=vazio(1400,190)
     for x,L,s_,pa,co,f in manada:a=pescocudo(L,s_,pal('2c5450 3c6c60 508470 6c9c80 8cb490 b0ccA4'.lower()),pa,co);a=vira(a) if s_%2 else a;base(m,nevoa(a,'94c0a4',f*.72),x,186-int(20*f))
-    c.camada('manada%d'%seed,indexa(m,48),.16,-150)
+    c.camada('manada%d'%seed,indexa(m,48),.16,-150,1.6)
     A_=mata_do_vale();L_=vazio(1200,84);r=random.Random(seed)
     for k in range(19):a=A_[(k*3+seed)%4];a=vira(a) if (k+seed)%2 else a;a=a[:int(a.shape[0]*.8)];cola(L_,nevoa(a,'78b09c',.34),int(k*1200/19)+r.randrange(-12,12)-20,84-a.shape[0]+r.randrange(0,16),True)
     y=np.arange(84)[:,None];f=np.clip((y-46)/38.,0,1)+(bay(84,1200)-.5)*.2;q=(np.floor(np.clip(f,0,.999)*5)/5*.85)[...,None];L_[...,:3]=np.where(L_[...,3:]>0,L_[...,:3]*(1-q)+pal('a0ccb0')[0]*q,0).astype(np.uint8)
@@ -64,13 +64,15 @@ def poca(c,x,y,a,b,seed):
 def chao_molhado(c,seed,L,elev,fixa=()):
     cam=chao_calmo(c,seed,LAMA,MATO[1:],30,longe=('a8c8a0',.24),tipo='terra',cam_=clareiras(seed,L,(88,48,16),16,.10,fixa));espalha(c,cam,[pedra_solta(12,7,3,PEDRA),pedra_solta(9,5,5,PEDRA),pedra_solta(16,8,7,PEDRA)],seed+7,20,k=.75);corte(c.terra,170+BARRA,PEDRA[:6],'0c1412',seed+9)
     yb,cr=nossa_margem(c,[],seed+11,None,elevacoes=elev,limiar=-5,lasca=(PEDRA,10,MATO[3:]));luz_na_crista(c,yb,'e8f4b0',.42);sombra_da_frente(c.terra,-BARRA,.30,128,44);c.yb=yb;return cam
-def samambaias(c,seed,n=46,livre=lambda x:True):
+def samambaias(c,g,seed,n=46,livre=lambda x:True):
     """a linha de trás: samambaia de todo tamanho, pedra com musgo e bromélia aqui e ali"""
     r=random.Random(seed)
     for k in range(n):
         X=int(-130+(k+r.uniform(.1,.9))*2310/n);q=r.random()
         if not livre(X):c.poe(vira(PEDS[k%6]) if k%2 else PEDS[k%6],X,r.randrange(3,7),False);continue
-        a=PC.luz_(BO.samambaia(r.randrange(46,78),r.randrange(28,50),seed+k,MATO[1:]),(1,1,1)) if q<.42 else PEDS[r.randrange(6)] if q<.58 else BROMS[r.randrange(5)] if q<.66 else FETOS[r.randrange(6)];c.poe(vira(a) if r.random()<.5 else a,X,r.randrange(3,10),False)
+        a=PC.luz_(BO.samambaia(r.randrange(46,78),r.randrange(28,50),seed+k,MATO[1:]),(1,1,1)) if q<.42 else PEDS[r.randrange(6)] if q<.58 else BROMS[r.randrange(5)] if q<.66 else FETOS[r.randrange(6)];a=vira(a) if r.random()<.5 else a;dy=r.randrange(3,10)
+        if q<.42 or q>=.66:h=a.shape[0];g.poe(a,X,dy,[h,2,3.4,3,0])                                        # a folhagem balança; a pedra e a flor ficam
+        else:c.poe(a,X,dy,False)
 def tronco_vivo(c,g,x,dy,R,seed,cipos=2):
     """árvore que não cabe na tela, com cipó balançando"""
     a=BO.colosso(int(R*6.4),320,seed,TRONCO,R,cordoes=8,nos=3,musgo=MATO[1:],q=.52);c.poe(a,x,dy);r=random.Random(seed)
@@ -80,8 +82,8 @@ def tronco_vivo(c,g,x,dy,R,seed,cipos=2):
             X=int(xs[i]);o[i,X]=[*MATO[2],255];o[i,X+1]=[*MATO[0],255]
             if i%7==k%7:s_=1 if (i//7)%2 else -1;o[i,X+s_*2]=[*MATO[4],255];o[i,X+s_*3]=[*MATO[4],255];o[min(h-1,i+1),X+s_*2]=[*MATO[3],255]
         g.pendura(o,x+int(R*r.uniform(-1.9,1.9)),-292,[0,h,3.2,3,0])
-def acaba_vale(c,seed,g,G,sons):
-    c.fecha();sombra_do_pe(c);c.im['plano']=c.plano;ordena(c,g,G);relva_viva(c,seed,MATO[2:],c.yb,lambda x:-120<x<2170,40,18,(4,12),.50,2.8);c.op('l',c.LZ);c.nevoa(.95,-34,54,'e8f8e0',.20,-9,seed+1);c.manchas(4,164,'f4ffc8',.10,3,41,64,.55);frente_do_vale(c,seed)
+def acaba_vale(c,seed,g,G,sons,livre=lambda x:True):
+    c.fecha();sombra_do_pe(c);c.im['plano']=c.plano;ordena(c,g,G);relva_viva(c,seed,MATO[2:],c.yb,lambda x:-120<x<2170 and livre(x),110,20,(4,14),.60,3.6);c.op('l',c.LZ);c.nevoa(.95,-34,54,'e8f8e0',.20,-9,seed+1);c.manchas(4,164,'123024',.20,11,45,64,.50,0);c.manchas(4,164,'f4ffb8',.15,5,41,64,.55);frente_do_vale(c,seed)
     c.nevoa(1.05,20,140,'e0f4dc',.10,18,seed+2,frente=True);c.solta('folha',12,[('64963a','c0d46c'),('8c6c48','d0b480')],-90,150);c.solta('poeira',26,['e8fcd8','ffffff'],-120,140);c.sons=sons;return enxuga(c)
 def abre_vale(k,seed,manada,elev,trilha,arv=5,vaos=(),fixa=()):
     c=Palco(k,'84b8a4','0c1412');ao_longe(c,seed,manada);arvoredo(c,seed+61,arv,vaos);chao_molhado(c,seed+131,trilha,elev,fixa);return c,c.grupo(),c.grupo()
@@ -96,11 +98,11 @@ def vale1():
     """a clareira das pegadas"""
     c,g,G=abre_vale('vale1',5,[(300,250,3,.1,.0,.30),(640,190,4,.4,.6,.46),(1090,220,7,.7,.2,.38)],[(-70,100,-10),(330,80,-13),(860,110,-8),(1420,90,-12),(1960,120,-9)],[(170,96,190,60),(640,92,260,66),(1130,96,250,64),(1640,92,250,60),(1980,92,150,48)],vaos=((330,560),))
     trilha_de_pegadas(c,[(430+i*168,92+int(10*math.sin(i*1.3))) for i in range(8)],44,31);poca(c,300,120,64,13,51);poca(c,1890,112,58,12,53);c.fixo('chao',c.terra,-MARGEM,-BARRA);p=c.poe
-    samambaias(c,133,44);saidas(c,140)
+    samambaias(c,g,133,44);saidas(c,140)
     tronco_vivo(c,g,214,8,34,11);tronco_vivo(c,g,1010,7,27,13);tronco_vivo(c,g,1790,8,38,15)
     for x,dy,h_,s_,i_ in ((420,8,116,17,.10),(1220,8,132,19,-.10),(1560,7,104,23,.12)):poe_palmeira(c,g,x,dy,h_,s_,inc=i_,p=FOLHAS if s_%2 else FOLHA)
     p(barraca_caida(3),740,17);peca_=lambda a:a if isinstance(a,np.ndarray) else recorta(a.o);p(peca_(C.caixote(3)),836,20);p(peca_(C.barril(5)),646,19);p(peca_(C.saco(9)),862,25);p(estaca_torta(70,7,CASCA,pal('4a3c30 6a5a44 a08c68 d0bc90'),2),610,12)
-    p(BO.tronco_caido(150,58,5,TRONCO,MATO[1:]),1420,16);p(corta_(PALM_B),560,10);p(rocha_modelada(66,36,[(10,36,22),(30,22,26),(56,36,22)],5,PEDRA,16,5,.6),1640,12);p(fossil(11),1096+34,12)
+    p(BO.tronco_caido(150,58,5,TRONCO,MATO[1:]),1420,16);p(corta_(PALM_B),560,10);p(rocha_modelada(84,48,[(24,48,22),(42,34,26),(62,48,20)],5,PEDRA,16,5,.6),1640,12);p(fossil(11),1096+34,12)
     for x,k in ((330,0),(930,4),(1310,0),(1700,3)):p(BROMS[k],x,13)
     c.LZ+=[[1290,-60,120,'#e8ffc0',.30],[500,-50,110,'#e8ffc0',.26]];return acaba_vale(c,1,g,G,[['vento',1024,1500,.4]])
 def ninho_cheio(w,h,s_,n,parte=None):
@@ -111,13 +113,13 @@ def vale2():
     """os ninhos: montes de galho no meio da samambaia, com casca por todo lado"""
     c,g,G=abre_vale('vale2',17,[(420,170,5,.2,.8,.46),(880,280,8,.6,.1,.26)],[(-60,90,-14),(260,90,-16),(620,80,-9),(1100,140,-14),(1560,90,-10),(1960,110,-14)],[(150,96,180,58),(560,92,230,64),(1060,98,280,68),(1560,92,240,62),(1960,94,170,52)],vaos=((700,1000),))
     poca(c,820,118,70,13,61);poca(c,1400,110,54,11,63);trilha_de_pegadas(c,[(1740+i*130,96) for i in range(3)],38,71);trilha_de_pegadas(c,[(180+i*70,112) for i in range(4)],17,81);c.fixo('chao',c.terra,-MARGEM,-BARRA);p=c.poe
-    samambaias(c,233,50,lambda x:not any(abs(x-q)<64 for q in (560,1100,1500)));saidas(c,240)
+    samambaias(c,g,233,50,lambda x:not any(abs(x-q)<64 for q in (560,1100,1500)));saidas(c,240)
     tronco_vivo(c,g,330,8,30,21);tronco_vivo(c,g,1310,7,36,25);tronco_vivo(c,g,1960,8,28,27)
     for x,w,h,s_,n,pa,dy in ((560,128,46,3,4,1,17),(1100,176,58,5,5,3,19),(1500,116,42,7,3,None,17)):assenta_largo(c,x,12,w*.56,8);p(ninho_cheio(w,h,s_,n,pa),x,dy)
     OV=pal('38504c 5c8078 88aca0 b8d4c0 e0f0dc fcfff4');MO=pal('3c6858 5c8c70 88b088')
     for k,(x,dy) in enumerate(((690,24),(960,27),(1226,25),(1622,23))):q=ovo(26,32,41+k,OV,MO,1);p(recorta(q[int(q.shape[0]*.42):]),x,dy)
     for x,dy,h_,s_,i_ in ((110,8,140,41,.12),(820,8,124,43,-.10),(1690,8,146,47,.08),(1830,7,110,49,-.12)):poe_palmeira(c,g,x,dy,h_,s_,inc=i_,p=FOLHAS if s_%4==1 else FOLHA)
-    p(rocha_modelada(74,46,[(10,46,28),(34,26,32),(62,46,28)],9,PEDRA,16,5,.6),1408,11);p(BO.tronco_caido(140,54,9,TRONCO,MATO[1:]),930-10,12)
+    p(rocha_modelada(104,60,[(32,60,28),(52,40,32),(74,60,28)],9,PEDRA,16,5,.6),1408,11);p(BO.tronco_caido(140,54,9,TRONCO,MATO[1:]),930-10,12)
     for x,k in ((250,0),(470,3),(1010,4),(1590,0),(1880,2)):p(BROMS[k],x,13)
     c.solta('borboleta',5,[('e8f8a0','ffffff'),('f0904c','fce0a0')],-70,60);c.LZ+=[[850,-60,130,'#e8ffc0',.32]];return acaba_vale(c,2,g,G,[['vento',1024,1500,.3]])
 def boca_da_toca(seed=5,w=430,h=196):
@@ -142,11 +144,11 @@ def vale3():
     """a toca do Tirano"""
     X=1024;c,g,G=abre_vale('vale3',29,[(200,210,9,.3,.3,.36),(1240,180,6,.5,.5,.46)],[(-60,100,-14),(300,90,-12),(1024,200,-6),(1720,90,-12),(2010,110,-14)],[(160,96,200,60),(640,94,300,68),(1100,98,360,74),(1600,94,290,66),(1970,94,160,52)],vaos=((560,1010),))
     poca(c,420,122,60,12,91);poca(c,1650,120,72,13,93);trilha_de_pegadas(c,[(610+i*190,96) for i in range(5)],50,95,-1);c.fixo('chao',c.terra,-MARGEM,-BARRA);p=c.poe
-    a=boca_da_toca();samambaias(c,333,44,lambda x:abs(x-X)>250);assenta_largo(c,X,5,230,9);p(a,X,9);saidas(c,340,(-1,))
+    a=boca_da_toca();samambaias(c,g,333,44,lambda x:abs(x-X)>250);assenta_largo(c,X,5,230,9);p(a,X,9);saidas(c,340,(-1,))
     tronco_vivo(c,g,190,8,36,41);tronco_vivo(c,g,1470,8,32,43);tronco_vivo(c,g,1900,8,38,45)
     p(costelas(5,132,5,29),470,13);p(vira(costelas(4,104,9,27)),1330-20,14);p(cranio_do_vale(),700,19);p(vira(cranio_do_vale()),1220,24);p(vira(fossil(7)),1680,14)
     for k,(x,dy) in enumerate(((610,24),(806,27),(1296,28),(1560,24),(330,22))):p(ossada_solta(2+k),x,dy)
     for x,dy,h_,s_,i_ in ((330,8,130,51,.12),(660,7,104,53,-.12),(1600,8,120,55,.10),(2060,8,134,57,-.08)):poe_palmeira(c,g,x,dy,h_,s_,inc=i_,p=FOLHAS if s_%4==3 else FOLHA)
     for x,k in ((250,1),(570,4),(1420,2),(1790,0)):p(BROMS[k],x,13)
-    c.LZ+=[[X-300,-70,140,'#e8ffc0',.28],[X+330,-70,140,'#e8ffc0',.28]];return acaba_vale(c,3,g,G,[['vento',1024,1500,.5]])
+    c.LZ+=[[X-300,-70,140,'#e8ffc0',.28],[X+330,-70,140,'#e8ffc0',.28]];return acaba_vale(c,3,g,G,[['vento',1024,1500,.5]],lambda x:not 924<x<1124)
 if __name__=='__main__':roda_vivo('vale',[vale1,vale2,vale3],'Vale dos Dinossauros (quest do nível 15): a arte do Vale da Caldeira (dino.py) de manhã, na mata fechada.')

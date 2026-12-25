@@ -3,7 +3,7 @@
   python3 arte/colosso_partido.py [folha.png]
 Elmo de cavaleiro sem rosto, peito aberto em dois, ombreiras, mãos enormes e a espada partida. Quando a luz falha, cada pedra cai para o seu lado."""
 from chefe_kit import *
-W,H,CX,PE=360,316,176,296
+W,H,CX,PE=360,332,176,312
 PD=pal('181c26 2e3642 4c5866 74828e a0acb2 ccd4d2 f2f4ea');PE_=pal('1e1a20 38323a 5c5458 847c7c b0a89e d8d0c0 f6f0e0');LZ=pal('3a2008 84480c d08c1c f8c848 fff0a0 fffff0');yy,xx=grade(W,H)
 def _p(fn,w,h,seed,p,**k):b=Barro(w,h);fn(b);b.pedra(seed,k.get('tam',18),k.get('alt',5.4),ach=1.1,fino=.06,junta=1.6);return b
 _pinta=pinta

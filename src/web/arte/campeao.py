@@ -3,7 +3,7 @@
 por dentro só sobrou sombra e dois olhos acesos.
   python3 arte/campeao.py [folha.png]"""
 from chefe_kit import *
-W,H,CX,PE=420,300,176,280
+W,H,CX,PE=420,320,176,300
 BZ=pal('1c100c 4a2614 84501e bc7c30 e4b050 f8e08c fffbd8');AC=pal('0e1018 2a3040 4e5a70 7e8ca0 b0bcc8 e0e8ea ffffff');SO=pal('0c0818 1c1234 32205a 4c3484 6a4eac');VM=pal('1c0410 4c0c1c 8c1c28 c43834 ec7050 fcb088');GE=pal('08183a 1c4a7c 3a88b8 74c4dc b8ecf0 f4ffff');OS=pal('2a1e26 6c5a54 a89880 dccfa8 fff6dc');CO=pal('1c0e0c 402018 6c3a24 9c5e38 c88c58');OL=pal('4a1890 a050f0 e0b0ff ffffff');yy,xx=grade(W,H)
 def cola_(o,b,p,seed,cont='08040e',**k):c=pinta(b,p,seed,cont=cont,**k);z=c[...,3]>0;o[z]=c[z]
 def elmo_(aceso=1.):

@@ -30,13 +30,13 @@ const RPCor=(()=>{
  const GOSMA=l('0a2416 134c2c 1e7a34 3fae3c 86dc4c ccf872 f8ffd8'),PEDRA=l('22242e 3a3f4e 565e70 7c8694 a4acb2 c4c8c6 eceee8'),ANTIGO=l('5a2c0c 965418 dca030 ffe08c')
  const pares=t=>t.trim().split(/\s+/).map(x=>x.split('>'))
  Object.assign(CORES,{
-  w_slime_fenda:pares('06200b>1a0a26 245214>3a1448 226726>551f6c 0e7a15>6a2f90 07a010>9a3cb0 99c112>d86cc0 dedb17>ffa8c8 f1f246>ffd6e0 fffc16>fff0f4 245215>3a1448 245218>3a1448 226727>551f6c 22672a>551f6c 0e7a16>6a2f90 07a011>9a3cb0 08a013>9a3cb0 97c112>d86cc0 98c112>d86cc0 96c113>d86cc0 dddb17>ffa8c8 dcdb17>ffa8c8 dbdb18>ffa8c8 f1f247>ffd6e0 f0f247>ffd6e0'),w_ratazana_fenda:r(PELE,GOSMA),
+  w_slime_fenda:pares('06200b>1a0a26 245214>3a1448 226726>551f6c 0e7a15>6a2f90 07a010>9a3cb0 99c112>d86cc0 dedb17>ffa8c8 f1f246>ffd6e0 fffc16>fff0f4 245215>3a1448 245218>3a1448 226727>551f6c 22672a>551f6c 0e7a16>6a2f90 07a011>9a3cb0 08a013>9a3cb0 97c112>d86cc0 98c112>d86cc0 96c113>d86cc0 dddb17>ffa8c8 dcdb17>ffa8c8 dbdb18>ffa8c8 f1f247>ffd6e0 f0f247>ffd6e0 eff248>ffd6e0 d9db1a>ffa8c8 94c114>d86cc0 245217>3a1448'),w_ratazana_fenda:r(PELE,GOSMA),
   w_cyclops_fenda:[...r(PELE,PEDRA),...r(VERDE,ANTIGO)],w_satyr_fenda:[...r(PELE,PEDRA),...r(CINZA,l('4a3418 7a5820 b8842c'),3)],
-  w_satyr3_fenda:pares('eae0dd>6a48a4 d4b8b8>472c7c 4f342f>241446 3b1725>170c30 2d1b1e>120a24 ba756a>ddd4ea 8e5252>a89cc4 b47538>ffc825 724b2c>b06a18'),
+  w_satyr3_fenda:pares('eae0dd>6a48a4 d4b8b8>472c7c 4f342f>241446 3b1725>170c30 2d1b1e>120a24 ba756a>ddd4ea 8e5252>a89cc4 b47538>ffc825 724b2c>b06a18 8c5b3e>b06a18'),
   w_mimic_fenda:[...r(PELE,l('2a0c1c 4c1430 861f44 bc3a58 e06a70'),5),...pares('657392>965418 92a1b9>dca030 c7cfdd>ffe08c 571c27>2b1252 891e2b>5f2da0 c42430>9d5cec')],
   w_orc_fenda:[...r(ACO,ANTIGO.concat(['fff0b8','ffffff'])),...r(VERDE,l('3a1410 7a2c1c b44a2c dc7c48 f4b080'))],w_centaur_fenda:[...r(PELE,l('24101c 4a1c30 7c2c44 b04c58'),4),...r(ACO,l('5a2c0c 965418 c88430 ecb850 ffe08c fff8cc'))],
   w_skeleton_fenda:r(CINZA,l('0c2430 14404c 1e6470 3c98a0 8cd8cc')),w_gorgon1_fenda:pares('94953e>3c98b0 5e6834>1e5878 fab6a4>cfe8e4 cf766a>8cb8c0 edc087>e8faff db8652>5cc0d0 87102a>1f3f78 421020>101f48 f9f624>ffb24a'),
-  w_wolf_fenda:pares('272727>4a2010 3d3d3d>94481c 5d5d5d>d87c30 8286a9>7ca8d8 92a1b9>a8d0f0 c3cadc>c8e6fa c7cfdd>d8f0ff c42430>b4f4ff'),w_harpy_fenda:[...r(PELE,l('2a0e14 5a1a1c a83c1c f0801e'),4),...pares('0069aa>b4e4ff 00396d>74b8ee 272727>28407a 3d3d3d>3f78c0')]})
+  w_wolf_fenda:pares('272727>4a2010 3d3d3d>94481c 5d5d5d>d87c30 8286a9>7ca8d8 92a1b9>a8d0f0 c3cadc>c8e6fa c7cfdd>d8f0ff c42430>ffc825'),w_harpy_fenda:[...r(PELE,l('2a0e14 5a1a1c a83c1c f0801e'),4),...pares('0069aa>b4e4ff 00396d>74b8ee 272727>28407a 3d3d3d>3f78c0')]})
  // [/selo bichos-10-ao-50]
  // [selo bichos-15] Vale dos Dinossauros: o raptor cor de areia com a crista turquesa, o dilofossauro verde com a gola em brasa
  Object.assign(CORES,{

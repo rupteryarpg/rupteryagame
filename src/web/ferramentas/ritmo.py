@@ -65,7 +65,7 @@ def moradores(sprites,lateral):
         m=(re.search(r"\{id:'%s'[^{}]*\}"%n,t) or [quest(lateral)])[0];pega=lambda k:(lambda q:float(q[1]) if q else None)(re.search(r'\b%s:([\d.]+)'%k,m))
         for k,a in g.items():
             im=Image.open(io.BytesIO(base64.b64decode(a['src'].split(',')[1]))).convert('RGBA');C=[palco(im.crop((i*a['w'],0,(i+1)*a['w'],a['h'])),-a['dx'],-a['dy']) for i in a['q']]
-            if k!='anda':R[n+(' parado' if k=='parado' else ' fazendo')]=parado(C,P,n=='feirante')      # o braço dela passa na frente do tronco: mede a cabeça
+            if k!='anda':R[n+(' parado' if k=='parado' else ' fazendo')]=parado(C,P,n in('feirante','escultor','barqueiro'))      # o braço passa na frente do tronco: mede a cabeça
             else:
                 ci=pega('ciclo') or CI;v=pega('v') or ci*(pega('ritmo') or A)/8;R[n+' andando']=andando(C,v/ci*8)
     return R
