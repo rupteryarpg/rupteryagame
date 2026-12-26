@@ -67,7 +67,7 @@ const Lateral=(()=>{
   // As hunts de dados (hunts.json), do 55 ao 67.
   cais:hunt(4,16300,'cais',['Cais dos Afogados','Estaleiro Afundado'],VAGAS.cais),
   fundicao:hunt(4,16400,'fundicao',['Fundição do Silêncio','Sala das Fornalhas'],VAGAS.fundicao),
-  pomar:hunt(0,16500,'pomar',['Pomar de Dentes','Estufa Quebrada'],VAGAS.pomar),
+  pomar:hunt(0,16500,'pomar',['Pomar de Dentes','Pomar Velho'],VAGAS.pomar),
   // Salas de chefe (salas.js troca a cena e o nome na entrada) e arena da GvG (gvg.js). Uma faixa só, sem passagem; `origem` é a coluna onde
   // começa a cena, que é mais larga que o chão. As colunas da GvG são as que o servidor aceita (gvg_piso).
   boss_room:{passo:4,chegada:[15,24],faixas:[{y0:22,x0:12,x1:51,origem:0,cena:'cume1',nome:'Sala de chefe'}],vagas:[]},

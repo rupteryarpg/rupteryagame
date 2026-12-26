@@ -69,7 +69,7 @@ begin
   -- Chegada (x,y) e passagens (de x, de y, para x, para y), em px do mundo.
   src:=pg_get_functiondef('rp_pixel_private.world_command(text,jsonb)'::regprocedure);
   foreach par slice 1 in array array[
-   ['(112,14672),(112,16720),','(112,14672),(112,16720),(112,18768),(112,20816),(112,26960),'],
+   ['(112,14672),(112,16720),','(112,18768),(112,20816),(112,26960),(112,14672),(112,16720),'],
    ['(16,17488,1968,17104),','(16,17488,1968,17104),(2032,18768,80,19536),(16,19536,1968,18768),(2032,20816,80,21584),(16,21584,1968,20816),(2032,26960,80,27728),(16,27728,1968,26960),']] loop
     if position(par[2] in src)>0 then continue; end if;
     if array_length(string_to_array(src,par[1]),1)<>2 then raise exception 'hunts-novas: world_command mudou (%)',par[1]; end if;
@@ -77,8 +77,8 @@ begin
   end loop;
   execute src;
   src:=pg_get_functiondef('rp_pixel_private.chegada_hunt(double precision,double precision)'::regprocedure);
-  if position('(112,14672),(112,16720),(112,18768),(112,20816),(112,26960),' in src)=0 then
+  if position('(112,18768),(112,20816),(112,26960),(112,14672),(112,16720),' in src)=0 then
     if array_length(string_to_array(src,'(112,14672),(112,16720),'),1)<>2 then raise exception 'hunts-novas: chegada_hunt mudou'; end if;
-    execute replace(src,'(112,14672),(112,16720),','(112,14672),(112,16720),(112,18768),(112,20816),(112,26960),');
+    execute replace(src,'(112,14672),(112,16720),','(112,18768),(112,20816),(112,26960),(112,14672),(112,16720),');
   end if;
 end $migration$;

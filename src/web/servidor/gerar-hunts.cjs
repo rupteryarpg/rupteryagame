@@ -44,7 +44,7 @@ ${linhas('cat_espolio',MONSTROS)};
   -- Chegada (x,y) e passagens (de x, de y, para x, para y), em px do mundo.
   src:=pg_get_functiondef('${P}world_command(text,jsonb)'::regprocedure);
   foreach par slice 1 in array array[
-   ['(112,14672),(112,16720),','(112,14672),(112,16720),${CHEGADAS}'],
+   ['(112,14672),(112,16720),','${CHEGADAS}(112,14672),(112,16720),'],
    ['(16,17488,1968,17104),','(16,17488,1968,17104),${PASSAGENS}']] loop
     if position(par[2] in src)>0 then continue; end if;
     if array_length(string_to_array(src,par[1]),1)<>2 then raise exception 'hunts-novas: world_command mudou (%)',par[1]; end if;
@@ -52,9 +52,9 @@ ${linhas('cat_espolio',MONSTROS)};
   end loop;
   execute src;
   src:=pg_get_functiondef('${P}chegada_hunt(double precision,double precision)'::regprocedure);
-  if position('(112,14672),(112,16720),${CHEGADAS}' in src)=0 then
+  if position('${CHEGADAS}(112,14672),(112,16720),' in src)=0 then
     if array_length(string_to_array(src,'(112,14672),(112,16720),'),1)<>2 then raise exception 'hunts-novas: chegada_hunt mudou'; end if;
-    execute replace(src,'(112,14672),(112,16720),','(112,14672),(112,16720),${CHEGADAS}');
+    execute replace(src,'(112,14672),(112,16720),','${CHEGADAS}(112,14672),(112,16720),');
   end if;
 end $migration$;
 `,volta:`-- Volta de hunts-novas.sql: os andares ${lista(IDS)} ficam vazios, os ${MONSTROS.length} monstros saem do catálogo e as funções voltam ao que eram. Gerado por servidor/gerar-hunts.cjs.
@@ -67,7 +67,7 @@ begin
   src:=pg_get_functiondef('${P}chegada_hunt(double precision,double precision)'::regprocedure);
   execute replace(src,'${CHEGADAS}','');
   update ${P}players set x=1040,y=784 where floor(y/2048) in(${lista(IDS)});
-  delete from ${P}olimpo_spawns where i<100000 and hy/64 in(${lista(IDS)});
+  delete from ${P}olimpo_spawns where hy/64 in(${lista(IDS)});
   update ${P}cat_areas set chave='vago'||id,nivel=1,caca=false,xp=1,ouro=1 where id in(${lista(IDS)});
   delete from ${P}cat_espolio where criatura in(${lista(MONSTROS)});
   delete from ${P}cat_criaturas where id in(${lista(MONSTROS)});

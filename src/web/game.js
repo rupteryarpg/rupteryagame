@@ -968,7 +968,7 @@ for(const [id,m] of Object.entries(HUNTS.monstros)){
  units[id]={...units.w_eye};register({id,key:'hunt',name:m.nome,level:m.nivel,range:1,height:40,kind:m.tipo,boss:false,skills:[{name:m.golpe,type:m.alcance>1?'bolt':'contact'}]},FRONTIERS[4]);
  const c=MOB_TYPES[id];units[id].lift=0;
  Object.assign(c,{basico:true,golpe:m.golpe,range:m.alcance,speed:m.vel,cadencia:m.cadencia,mantem:m.mantem,hp:Math.round((vidaBase(m.nivel)+80)*m.vida)-80,xp:Math.round(c.xp*m.xp),dmg:Math.round(c.dmg*m.dano)});
- VARIANTES[id]=m.som;ESPOLIO_DE[id]=' ';HUNT_FICHA[id]={ataque:m.ataque,resist};
+ VARIANTES[id]=m.som;ESPOLIO_DE[id]=' ';HUNT_FICHA[id]={ataque:m.ataque,resist,family:HUNTS.hunts[m.hunt].familia};
 }
 // [/selo hunts-novas]
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
@@ -1426,7 +1426,7 @@ function installCombat(){
 
 let modal,previousPause=false,focusZone=1,lastFocus;
 // Caio, o mestre de caça da casa, leva às caçadas, da mais fraca para a mais forte.
-const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,3,15,5,16,7,6,8]}];
+const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,9,10,13,3,15,5,16,7,6,8]}];
 const PRIMEIRA_HUNT=guides[0].floors[0];
 // Última caçada de cada personagem (neste navegador). A Casa de Caça abre nela, e em casa o botão IR PARA CASA vira VOLTAR.
 const guardaHunt='rp-ultima-caca-v1';
@@ -1435,7 +1435,7 @@ const quemCaca=()=>(window.RPWorld?.user?.()||'')+'/'+(p?.id||'');
 function lembraHunt(z){if(!z?.id||z.room||!guides.some(g=>g.floors.includes(z.id))||ultimas[quemCaca()]===z.key)return;ultimas[quemCaca()]=z.key;try{localStorage.setItem(guardaHunt,JSON.stringify(ultimas))}catch{}}
 const ultimaHunt=()=>{const z=special.find(z=>z.key===ultimas[quemCaca()]);return z&&guides.some(g=>g.floors.includes(z.id))?z:null};
 // Sem caçada lembrada: a mais forte em que o nível já entra.
-function huntDoNivel(){const l=guides.flatMap(g=>g.floors).filter(k=>special[k]);return l.filter(k=>+special[k].level.split('–')[0]<=p.level).at(-1)??l[0]??PRIMEIRA_HUNT}
+function huntDoNivel(){const l=guides.flatMap(g=>g.floors).filter(k=>special[k]);return l.filter(k=>+special[k].level.split('–')[0]<=p.level&&!((RPAfinidade.hunt(special[k])?.media??1)<.5)).at(-1)??l[0]??PRIMEIRA_HUNT}
 function routeStep(q){
  target=null;auto=false;pendingDir=null;keys={};walkGoal=q;path=pathfind(p,q,0,true);clickMark={...q,life:2};
  if(!path.length&&!same(p,q))notify('Caminho bloqueado')
@@ -1491,13 +1491,14 @@ function openGuide(i){
   b.innerHTML='<i></i><strong>'+f.name+'</strong><small>Nv. '+f.level+'</small>';
   b.onclick=()=>openGuide(k);$('ol-dest').append(b)
  }
+ if(fresh){const d=$('ol-dest'),b=d.querySelector('[aria-pressed=true]');if(b)d.scrollTop=b.offsetTop-d.offsetTop-(d.clientHeight-b.offsetHeight)/2}
  $('ol-mobs').replaceChildren();window.RPVendaEspolio?.();
  for(const m of z.list){
   const li=document.createElement('li'),v=document.createElement('canvas');v.width=v.height=40;
-  const a=RAW[m.id],u=a.anims.idle,im=imgs[m.id].idle,c=v.getContext('2d');
+  const a=RAW[m.id],u=a.anims.idle,c=v.getContext('2d');
   const sc=Math.min(1.4,34/(a.height||43),39/(a.width||43));
-  c.imageSmoothingEnabled=false;
-  c.drawImage(im,0,0,u.w,u.h,Math.round(20-(a.ax??u.w/2)*sc),Math.round(38-(a.foot||u.h)*sc),Math.round(u.w*sc),Math.round(u.h*sc));
+  const retrata=()=>{const im=imgs[m.id].idle;c.imageSmoothingEnabled=false;c.drawImage(im,0,0,u.w,u.h,Math.round(20-(a.ax??u.w/2)*sc),Math.round(38-(a.foot||u.h)*sc),Math.round(u.w*sc),Math.round(u.h*sc))};
+  if(imgs[m.id].idle?.width)retrata();else Sprites.load(m.id).then(()=>{if(v.isConnected)retrata()},()=>{}); // a folha de quem ainda não apareceu é baixada agora
   li.append(v,document.createTextNode(m.name));if(m.boss)li.className='ol-elite';
   // com o que o monstro bate e a que é fraco: é o que decide a armadura e a arma da caçada
   const t=rupteryaRPG.monsterTypes[m.id],L=rupteryaRPG.labels;
@@ -1513,7 +1514,7 @@ function openGuide(i){
   $('ol-mobs').append(li)
  }
  $('ol-region').textContent=z.name+' · Nv. '+z.level+' · '+z.spawns.length+' criaturas de '+new Set(z.spawns.map(a=>a[1])).size+' tipos';
- $('ol-travel').textContent=(golpe?.zero?'Viajar mesmo assim para ':'Viajar para ')+z.name+'  ›';
+ $('ol-travel').textContent=golpe?.zero?'Viajar mesmo assim  ›':'Viajar para '+z.name+'  ›';
  $('ol-travel').dataset.travel=z.key;
  $('ol-mobs').scrollTop=0;
  const carta=$('ol-dest').querySelector('[aria-pressed=true]');(guides.length<2?carta:$('ol-guides').children[index]).focus({preventScroll:true});carta.scrollIntoView({block:'nearest'})
@@ -1525,7 +1526,7 @@ function install(){
  const livro=document.createElement('button');livro.id='wk-open';livro.className='small';livro.textContent='Wiki';livro.title='Wiki: itens, monstros e quem solta o quê';livro.onclick=()=>RPWiki.abrir();b.after(livro);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Sair da sala';back.onclick=()=>go(-1);b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">Mapa normal</button><button type="button" id="ol-pvp">Mapa PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><div class="ol-lista"><div id="ol-afinidade" role="status" hidden></div><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-afinidade" role="status" hidden></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">Mapa normal</button><button type="button" id="ol-pvp">Mapa PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível, jóia nem material da Forja, pelo preço de venda. Trancado fica.
@@ -1903,7 +1904,7 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-dinos.js
 // @include sprites-dungeons.js
 // @include sprites-hunts.js
- for(const id in huntsKit){delete wake[id];delete idle[id];moves[id]=[MOB_TYPES[id].golpe]}
+ for(const id in huntsKit){huntsKit[id].sozinho=true;delete wake[id];delete idle[id];moves[id]=[MOB_TYPES[id].golpe]}
  for(const id in dungeonsKit){delete wake[id];delete idle[id];if(!MOB_TYPES[id].boss)moves[id]=MOB_TYPES[id].skills.map(s=>s.name)}
 window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  Object.assign(moves,{d_raptor:['Bote','Garra em foice'],d_trik:['Chifrada','Pisada']});for(const id in dinosKit){delete wake[id];delete idle[id]}
@@ -2157,7 +2158,7 @@ const Sprites=(()=>{
  }
  async function rest(){
   for(const [id,a] of [...queue]){
-   if(a.sozinho)continue;// chefe de quest: a folha é grande e só desce para quem entra na ruptura dele (rp-hunt-travel) ou abre a ficha dele na wiki
+   if(a.sozinho)continue;// chefe de quest e bicho de hunts.json: a folha só desce para quem entra lá (rp-hunt-travel) ou abre a ficha dele
    try{await load(id)}catch(e){console.warn(id,e)}
   }
  }

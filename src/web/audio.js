@@ -30,8 +30,8 @@ const tracks=[
  ['chefes/dragao','Caldeira Ancestral','A última brasa',147.692313,'vorgath','caldeira'],
  ['chefes/abismo','Trono da Fenda','O trono do abismo',144,'vorgath','fenda'],
  ['chefes/abismo','Salão da Rainha','O trono do abismo',144,'vorgath','rainha']];
-// Mundos das rupturas (quests.json): ainda sem música própria, tocam a de um lugar parecido.
-const MUNDO={ruptura:'eter',dino:'bosque',rx_gosma:'esgoto',rx_ambar:'bosque',rx_pedra:'cnossos',rx_opera:'eter',rx_sol:'gvg',rx_mar:'nerethis',rx_luas:'cursed'};
+// Mundos das rupturas (quests.json) e hunts do 55 ao 67 (hunts.json): ainda sem música própria, tocam a de um lugar parecido.
+const MUNDO={cais:'nerethis',fundicao:'vorgath',pomar:'bosque',ruptura:'eter',dino:'bosque',rx_gosma:'esgoto',rx_ambar:'bosque',rx_pedra:'cnossos',rx_opera:'eter',rx_sol:'gvg',rx_mar:'nerethis',rx_luas:'cursed'};
 const linhaDe=cena=>tracks.findIndex(q=>(q[5]||q[4])===cena),ENTRADA=linhaDe('entrada'),CIDADE=linhaDe('cidade');
 const fundo=q=>'ambientes/'+q[4]+'.mp3',MUSICA=/^(musicas|mapas|chefes)\//;
 // Laços novos levam 0,2 s de sobra em cada ponta: repete só o miolo. Nos ambientes (ferramentas/som-ambientes.py) ele tem segundos inteiros.

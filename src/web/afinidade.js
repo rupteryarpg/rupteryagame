@@ -31,7 +31,7 @@ const RPAfinidade=window.RPAfinidade=(()=>{
   velho=0;const L=(z?.kinds||[]).filter(id=>MOB_TYPES[id]&&!MOB_TYPES[id].passive&&!MOB_TYPES[id].boss),n=L.map(passa);if(!L.length||!mundo)return null;
   const conta={},veda=new Set();for(const id of L){const r=resist(id);for(const [k,v] of Object.entries(r))if(v<0)conta[k]=(conta[k]||0)+1;else if(v>=100)veda.add(k)}
   const bons=Object.entries(conta).filter(([k])=>!veda.has(k)).sort((a,b)=>b[1]-a[1]).map(([k])=>k),tipo=Object.entries(mundo).sort((a,b)=>b[1]-a[1])[0][0];
-  return {zero:n.every(v=>v<=0),pior:Math.min(...n),media:n.reduce((a,b)=>a+b,0)/n.length,bons,tipo,imunes:L.filter((_,i)=>n[i]<=0)}
+  return {zero:n.every(v=>v<=0),presa:!!RPCombate.papel(p.id).elemento&&!!bons.length&&bons.every(k=>RPCombate.fisico(k)),pior:Math.min(...n),media:n.reduce((a,b)=>a+b,0)/n.length,bons,tipo,imunes:L.filter((_,i)=>n[i]<=0)}
  }
  const cor=v=>v<=0?'#ff7a6b':v<.95?'#e2b25c':v>1.05?'#8fe07a':'#d8d2c0',pc=v=>Math.round(v*100)+'%';
  // O aviso da Casa de Caça, em cima da lista de monstros. Aparece sempre que o golpe rende muito menos ou muito mais que o normal.
@@ -39,7 +39,8 @@ const RPAfinidade=window.RPAfinidade=(()=>{
   const h=hunt(z);el.hidden=!h||h.media>.85&&h.media<1.12&&!h.imunes.length;el.replaceChildren();if(el.hidden)return h;
   const t=document.createElement('b'),x=document.createElement('small'),lista=h.bons.slice(0,4).flatMap((k,i)=>[...(i?[', ']:[]),RPCombate.tinta(RPCombate.nome(k),k)]);el.dataset.tom=h.zero?'zero':h.media<1?'pouco':'bom';
   t.textContent=h.zero?'Seu golpe não fere ninguém nesta hunt':h.media<1?'Seu golpe rende pouco nesta hunt: '+pc(h.media):'Seu golpe rende mais nesta hunt: '+pc(h.media);
-  if(h.media<1){const a=document.createElement('span'),b=document.createElement('span');a.textContent='O seu golpe é';b.textContent='Aqui funcionam:';x.append(a,' ',RPCombate.tinta(RPCombate.nome(h.tipo),h.tipo),'. ',b,' ',...lista,'. ');
+  if(h.zero&&h.presa){const s=document.createElement('span');s.textContent='A sua classe só bate com magia, e aqui só golpe físico fere. Escolha outra hunt ou vá com um amigo de golpe físico.';x.append(s)}
+  else if(h.media<1){const a=document.createElement('span'),b=document.createElement('span');a.textContent='O seu golpe é';b.textContent='Aqui funcionam:';x.append(a,' ',RPCombate.tinta(RPCombate.nome(h.tipo),h.tipo),'. ',b,' ',...lista,'. ');
    const c=document.createElement('span');c.textContent='Troque a arma, o imbuimento, a infusão ou as jóias.';x.append(c)}
   el.append(t,x);return h
  }

@@ -201,7 +201,7 @@ function regiao(){
   function farmOn() {
     if (!ready || !p || p.dead) return;
     if(!huntArea()){notify('Entre numa hunt pela Casa de Caça para ligar o Auto farm.');return}
-    if(!huntArea().room&&nadaSente()){notify('Seu golpe não fere ninguém nesta hunt. Troque a arma, o imbuimento, a infusão ou as jóias antes de ligar o Auto farm.');return}
+    const nada=!huntArea().room&&nadaSente();if(nada){notify(nada);return}
     F.on = true;F.fase='';F.ultimoPasso=null;F.fimLugar=worldTime+3;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
     F.bloqueados.clear();
     F.manualAte = 0;
@@ -235,7 +235,7 @@ function regiao(){
 
   // Quem é imune ao golpe do herói não vira alvo: bater nele não tira vida (afinidade.js).
   const sente = m => !window.RPAfinidade || RPAfinidade.passa(m) > 0;
-  const nadaSente = () => { const h = window.RPAfinidade?.hunt(huntArea()); return !!h?.zero; };
+  const nadaSente = () => { const h = window.RPAfinidade?.hunt(huntArea()); return h?.zero ? h.presa ? 'A sua classe só bate com magia, e aqui só golpe físico fere. Escolha outra hunt.' : 'Seu golpe não fere ninguém nesta hunt. Troque a arma, o imbuimento, a infusão ou as jóias antes de ligar o Auto farm.' : ''; };
   function podeCacar(m, raio) {
     if (!m || m.dead || m.passive || !sente(m)) return false;
     // O alvo travado vale até 12 SQMs, mesmo se fugir para outra parte da caçada.

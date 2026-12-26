@@ -3,6 +3,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),ler=f=>fs.readFileSync(__dirname+'/'+f,'utf8')
 const EFEITOS=JSON.parse(ler('efeitos-meta.js').match(/const EFEITOS=(\{.*\});?/)[1]),QUESTFX=JSON.parse(ler('efeitos-quests.js').match(/const QUESTFX=(\{.*\});/)[1]),feras=ler('efeitos-feras.js'),jogo=ler('game.js')
 const tabela=feras.slice(feras.indexOf('const FERA={'),feras.indexOf('\n};',feras.indexOf('const FERA={'))),tem=new Set([...tabela.matchAll(/(\w+):\{/g)].map(m=>m[1]))
+// As hunts de dados trazem o efeito de cada monstro na própria ficha (hunts.json).
+const HUNTS=JSON.parse(ler('hunts.json')).monstros;for(const [id,m] of Object.entries(HUNTS)){assert(m.efeito&&(m.efeito.bate||m.efeito.de&&m.efeito.boca),id+': monstro de hunts.json sem efeito');tem.add(id)}
 const bloco=jogo.slice(jogo.indexOf('window.RP_VARIANTES={}')),base=Object.fromEntries([...bloco.slice(0,bloco.indexOf('])')).matchAll(/\['(\w+)','(\w+)'/g)].map(m=>[m[1],m[2]]))
 const ids=new Set([...JSON.parse(ler('servidor/teste/criaturas.json')).map(c=>c[1]),...ler('dungeon.json').match(/"w?_?[a-z_]+_(?:cripta|[a-z]+)"/g).map(s=>s.slice(1,-1)).filter(s=>base[s]||tem.has(s)),'w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon','w_rainha'])
 const sem=[...ids].filter(i=>!tem.has(i)&&!tem.has(base[i]));assert.deepEqual(sem,[],'monstro sem efeito: '+sem)

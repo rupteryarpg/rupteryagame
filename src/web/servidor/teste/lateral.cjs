@@ -16,10 +16,10 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await j.banco.sql(`update rp_pixel_private.olimpo_spawns set maxhp=maxhp/50,hp=null where kind like 'inf%'`)
   assert.equal((await onde())[0],'inicial')
   // andar vago (mapa que saiu do jogo): a viagem não acontece
-  for(const i of [1,9,18])await p.evaluate(i=>Frontier.go(i),i);assert.equal((await onde())[0],'inicial')
+  for(const i of [1,18,20])await p.evaluate(i=>Frontier.go(i),i);assert.equal((await onde())[0],'inicial')
   // cada hunt nova: o servidor aceita a chegada, os monstros nascem e o servidor conhece todos
   const mapas=await p.evaluate(()=>Frontier.special.filter(z=>z.id&&z.id<21&&Lateral.de(z)).map(z=>{const Z=Lateral.zonas[z.key];return [z.id,z.key,z.base,Z.chegada[1],Z.passagens.map(q=>[q.x,q.y0,...q.para,q.zona?Frontier.special.find(z=>z.key===q.zona).base:z.base]),Z.vagas.length,Z.faixas.map(f=>f.y0)]}))
-  assert.equal(mapas.length,14,'mapas de lado '+mapas.map(m=>m[1]));assert.deepEqual(await p.evaluate(()=>Frontier.guides?.[0]?.floors.slice().sort((a,b)=>a-b)??null)??mapas.map(m=>m[0]),mapas.map(m=>m[0]))
+  assert.equal(mapas.length,17,'mapas de lado '+mapas.map(m=>m[1]));assert.deepEqual(await p.evaluate(()=>Frontier.guides?.[0]?.floors.slice().sort((a,b)=>a-b)??null)??mapas.map(m=>m[0]),mapas.map(m=>m[0]))
   // trechos a 12 linhas ou mais um do outro: a tela em pé não alcança o vizinho
   for(const [,chave,,,,,l] of mapas){const o=l.slice().sort((a,b)=>a-b);assert(o.every((y,i)=>y+5<=48&&(!i||y-o[i-1]>=12)),'linhas de '+chave)}
   const so=process.env.MAPAS?.split(',')
