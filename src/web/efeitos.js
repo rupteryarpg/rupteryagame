@@ -93,6 +93,10 @@ const viking={
  furia(o){if(!(o.furiaVista>worldTime)){o.furiaVista=worldTime+2.4;preso('vk-furia',o,2.4,{some:0,surge:0})}}
 };
 
+// Passiva dos itens de chefe (passivas.js): um lampejo do efeito do próprio chefe quando ela acende.
+const PASSIVA={gryphon:m=>toca('gr-plumas',m.x,m.y-20,{flip:m.flip}),rider:m=>toca('cv-alma',m.x,m.y-6,{}),minotaur:m=>toca('mi-racha',m.x,m.y+6,{piso:true,flip:m.flip}),medusa:m=>toca('me-pedra',0,0,{follow:m,ate:.9}),
+ dragon:o=>carga('fogo',o,false),demon:o=>toca('bt-sombra',o.x,o.y-20,{flip:o.flip}),rex:m=>toca('mb-mordida-p',m.x,m.y-12,{flip:m.flip})};
+const passiva=(k,o)=>{if(o&&typeof PASSIVA[k]==='function')PASSIVA[k](o)};
 // ───────────── Anão ─────────────
 const dwarf={
  toque(x,y,k=1,s=1){toca('bt-fogo',x,y,{flip:s<0})},
@@ -225,5 +229,5 @@ function desenhoDe(nome){
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
+return {...KIT,passiva,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
 })();
