@@ -110,7 +110,7 @@ const dwarf={
   emit('an-pedra',de.x,de.y,{life:t,delay:.14,desenha(c,e,now){const u=(now-e.start)/t,x=de.x+(alvo.x-de.x)*u,h=18+q*.12,y=de.y+(alvo.y-6-de.y)*u-Math.sin(u*Math.PI)*h,vy=(alvo.y-6-de.y)-Math.cos(u*Math.PI)*Math.PI*h;window.RPOlympFX.sprite(c,'an-pedra',Math.floor((now-e.start)*50)%A.n,x,y,giraXY(alvo.x-de.x,vy))}});
   toca('an-pedregulho',alvo.x,alvo.y+4,{delay:.14+t,flip});return .14+t
  },
- r(o,seg,casas){toca('an-forja',o.x,o.y+4,{});preso('an-brasa',o,seg,{delay:.2});casas.forEach((c,i)=>toca('an-lava',c.x,c.y+8,{delay:.05+i*.05,flip:c.x<o.x,piso:c.y<o.y-4}))},
+ r(o,seg,casas){toca('an-forja',o.x,o.y+4,{});casas.forEach((c,i)=>toca('an-lava',c.x,c.y+8,{delay:.05+i*.05,flip:c.x<o.x,piso:c.y<o.y-4}))},
  // Cada casa espirra para longe do Anão. O que nasce atrás dele passa por trás.
  onda(o,c,n,i){toca(n>1&&(i+n)%3===0?'an-espinho':'an-lava',c.x,c.y+8,{bate:.2,flip:c.x<o.x,piso:c.y<o.y-4})},
  f(o){toca('an-cratera',o.x,o.y+6,{bate:.06,piso:true,flip:o.flip})}
@@ -161,11 +161,6 @@ const clerig={
 const monk={
  toque(x,y,k=1,s=1){toca('mg-soco',x,y,{flip:s<0,ate:.5})},
  q(o,d){toca('mg-estocada',o.x+d.dx*6,o.y-PEITO+d.dy*6,{...gira(d),bate:.33})},
- // E: a nuvem fica onde ele decolou; o impacto, onde ele caiu.
- salto(de){toca('po',de.x,de.y+3,{})},
- impacto(o){toca('mg-impacto',o.x,o.y+4,{})},
- // R: o chão racha a partir do cajado para os dois lados.
- r(o){toca('mg-fenda',o.x,o.y+5,{});toca('mg-onda',o.x,o.y+4,{})},
  f(o,d,j){const n=(j%3-1)*8;toca('mg-fura',o.x+d.dx*4-d.dy*n,o.y-PEITO+d.dy*4+d.dx*n,gira(d))}
 };
 
@@ -219,11 +214,12 @@ function prepara(){
  if(typeof p==='undefined'||!p)return;
  const perto=new Set();for(const m of monsters)if(!m.passive&&m.cfg&&typeof mesmoTrecho==='function'&&m.cfg.zone===Frontier.huntAt?.(p)?.id)for(const n of mob.usa(m))perto.add(n);
  // Também as classes de quem está perto: sem isso a primeira magia do aliado saía cortada, com a folha ainda sendo montada.
+ RPCoresCombate.prepara(p.id);for(const id of window.RPWorld?.classesPerto?.()||[])RPCoresCombate.prepara(id);
  if(p.id==='dwarf'||window.RPWorld?.classesPerto?.()?.includes('dwarf'))dwarf.prepara();
  Folhas.pede([...abre(USA[p.id]||[]),...(window.RPWorld?.classesPerto?.()||[]).flatMap(c=>abre(USA[c]||[])),...perto,...abre(['alerta','atordoado','chegada','pocao','nivel'])])
 }
 // Chegou outro jogador: os efeitos da classe dele ficam prontos antes da primeira magia, senão o começo dela não aparecia aqui.
-const chegaAliado=id=>{if(id==='dwarf')dwarf.prepara();return Folhas.pede(abre(USA[id]||[]))};
+const chegaAliado=id=>{RPCoresCombate.prepara(id);if(id==='dwarf')dwarf.prepara();return Folhas.pede(abre(USA[id]||[]))};
 // Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/habilidades.cjs), desenhada em 2× para ficar nítida.
 const folhaIcones=new Image();folhaIcones.src=ICONES.src;
 // A folha entra uma vez só no CSS; cada item pintado (poções) só diz a posição.

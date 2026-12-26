@@ -24,12 +24,12 @@ function criarForja(A){
   return a.slice(1).map((v,j)=>v+(b[j+1]-v)*z)
  }
  // Quadros de 20 ms, 10 por linha. O salto já está desenhado em relação ao chão.
- function pose(c,k,t,x,y,flip){
-  const inicio={e:0,r:20,f:42}[k]
-  if(inicio==null||t<0||t>=({e:.39,r:.43,f:.84}[k]))return false
+ function pose(c,k,t,x,y,flip,acesa){
+  const inicio={e:0,f:42}[k]
+  if(inicio==null||t<0||t>=({e:.39,f:.84}[k]))return false
   const n=inicio+Math.floor(t*50)
   c.save();c.translate(rnd(x),rnd(y));if(flip)c.scale(-1,1)
-  c.drawImage(A.poses,n%10*104,Math.floor(n/10)*96,104,96,-52,-83,104,96)
+  c.drawImage(acesa||A.poses,n%10*104,Math.floor(n/10)*96,104,96,-52,-83,104,96)
   c.restore();return true
  }
  function frente(dx,dy){
@@ -72,20 +72,6 @@ function criarForja(A){
    fx(c,'rock-shatter',X,Y,age,33,1.45,2);fx(c,'clash-sparks',X,Y-9,age,36,.8)
   }
  }
- function armor(c,t,x,y,flip,mask=true){
-  if(t<0||t>=4)return
-  const a=cl(t/.15)*cl((4-t)/.35)
-  c.save();c.globalAlpha*=a
-  if(mask&&t>=.43){
-   c.save();c.translate(rnd(x),rnd(y));c.scale(flip?-1:1,1);c.globalAlpha*=.72+.17*Math.sin(t*8)
-   c.drawImage(A.poses,416,768,104,96,-52,-83,104,96);c.restore()
-  }
-  for(let i=0;i<13;i++){
-   const u=(t*(.92+.15*(i%3))+i*.618)%1,j=i%2?1:-1
-   pixel(c,x+j*(10+i%6+Math.sin(u*7+i)*3),y-u*37,i%3===0?'#ffe588':u>.6?'#fa6532':'#ffae2f',1,1+(i%2))
-  }
-  c.restore()
- }
  function r(c,t,x,y,cells,ground){
   if(ground)fx(c,'ground-slam',x,y,t-.19,33,1.1)
   else fx(c,'forge-sparks',x,y-10,t,29,.88)
@@ -112,7 +98,7 @@ function criarForja(A){
    fx(c,'forge-sparks',x,y,t,29,1.2)
   }
  }
- return {pose,q,e,r,f,armor,wave,contact}
+ return {pose,q,e,r,f,wave,contact}
 }
 
  const A={},G=criarForja(A),kit=dwarf,base={...kit}
@@ -136,7 +122,7 @@ function criarForja(A){
   prepara,
   rubra:()=>rubra.complete&&rubra.naturalWidth===1024?rubra:null,
   gesto(c,o,k,t){
-   return ok&&G.pose(c,k,t,o.x,o.y,o.flip)
+   return ok&&G.pose(c,k,t,o.x,o.y,o.flip,RPCoresCombate.folha(o,"poses",worldTime))
   },
   q(o,d){
    if(!ok)prepara();if(!ok)return base.q(o,d)
@@ -151,13 +137,10 @@ function criarForja(A){
    return T
   },
   r(o,seg,casas){
+   const ator=o.ref||o.tracked||o;ator.corAte=worldTime+seg
    if(!ok)prepara();if(!ok)return base.r(o,seg,casas)
    const {x,y}=o
    duas('an-forja',x,y,1.1,(c,t,piso)=>G.r(c,t,x,y,casas,piso))
-   emitir('an-brasa',x,y,seg,false,(c,t)=>{
-    const m=o.tracked||o
-    G.armor(c,t,m.x,m.y,m.flip,!m.moving&&!m.step&&(!m.action||m.action==='idle'||worldTime>=m.actionEnd))
-   },o)
   },
   f(o){
    if(!ok)prepara();if(!ok)return base.f(o)
