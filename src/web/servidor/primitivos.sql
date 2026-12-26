@@ -5,7 +5,7 @@
 --     Rubro da Ruptura Ativa cai; o sorteio geral, a loja, o baú e as salas só pegam peça sem fonte, então não vem de nenhum outro lugar;
 --  2. o espólio do T-Rex: Dente (o mais comum, 10 mil de ouro), Couraça e Troféu. Mochila cheia: vira o ouro da venda, como todo espólio;
 --  3. Primitivo cai sempre com três encaixes (joia_slots passa a conhecer a raridade 6) e tem os afixos dele.
--- As regras vêm de primitivos.json por `node servidor/gerar-primitivos.cjs`. Aplique depois de rupturas-mundos.sql. Rodar de novo não muda nada.
+-- As regras vêm de primitivos.json por `node servidor/gerar-primitivos.cjs`. Aplique depois de rupturas-mundos.sql, e de novo se rupturas.sql for desfeito e refeito. Rodar de novo não muda nada.
 -- Nenhuma conta, personagem ou item existente é alterado. Volta: desfazer-primitivos.sql.
 -- Mudar só a chance das peças: update rp_pixel_private.cat_itens set chance=0.002 where fonte='d_rex' and slot is not null;   (0.002 = 0,2% cada uma)
 -- Mudar só o espólio:          update rp_pixel_private.cat_espolio set chance=0.5 where criatura='d_rex' and item='dente-de-t-rex';
