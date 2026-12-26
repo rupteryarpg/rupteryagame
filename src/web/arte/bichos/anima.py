@@ -1,4 +1,4 @@
-"""Animações dos bichos iniciais: idle 8 (rato) ou 6, walk 8 (rato) ou 6, attack 6, hurt 3, death 6. Só ataque básico."""
+"""Animações dos bichos iniciais: rato com repouso de 12 quadros, passo de 16, ataque de 6, dano de 3 e queda de 6."""
 import math
 import json,os,subprocess
 S,C,pi=math.sin,math.cos,math.pi

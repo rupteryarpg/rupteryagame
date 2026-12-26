@@ -8,12 +8,13 @@ const paleta={
  n:'0c2e44',t:'00396d',T:'0069aa',B:'0098dc',A:'00cdf9',
  1:'272727',2:'3d3d3d',3:'5d5d5d',4:'858585',5:'b4b4b4'
 }
-const {round,sin,cos,PI}=Math
+const {round}=Math
+const {resolver,poses}=require('./rig-morvane.cjs')
 const tons=grande=>grande?'zuvwxy':'k12345'
-function quadro(grande,p={}){
- const {x=0,y=0,dx=0,dy=0,ar=0,cauda=0,passo=0,olho=false,boca=0,garra=0,
-        pe=[[-5,0],[5,0]],queda=0,caido=false,flash=false}=p
- const g=+grande, t=tons(g), m=new Map()
+function pintar(r){
+ const {g,olho,boca,ar,caido,flash,cauda,bracos,pernas}=r
+ const x=caido?r.bacia[0]+3:r.bacia[0],sy=r.peito[1]-3
+ const t=tons(g),m=new Map()
  const ponto=(a,b,c)=>m.set(round(a)+112*round(b),c)
  function bloco(a,b,linhas,cores={}){
    linhas.split('/').forEach((r,j)=>[...r].forEach((c,i)=>{
@@ -21,7 +22,7 @@ function quadro(grande,p={}){
    }))
  }
  function traco(x1,y1,x2,y2,cores,horizontal=Math.abs(x2-x1)>Math.abs(y2-y1)){
-   const n=Math.max(Math.abs(x2-x1),Math.abs(y2-y1),1)
+   const n=Math.ceil(Math.max(Math.abs(x2-x1),Math.abs(y2-y1),1))
    for(let i=0;i<=n;i++){
      const a=round(x1+(x2-x1)*i/n),b=round(y1+(y2-y1)*i/n)
      const longo=horizontal
@@ -29,35 +30,30 @@ function quadro(grande,p={}){
    }
  }
  // Cauda nua, mais grossa na raiz. A ponta reage depois da garupa.
- const base=x-5-g, altura=y-10-g
- for(let i=60;i>=0;i--){
-   const u=i/60,v=1-u
-   const a=round(base*v*v*v+3*v*v*u*(base-13)+3*v*u*u*(-16-4*g)+u*u*u*(-28-3*g+ar))
-   const b=round(altura*v*v*v+3*v*v*u*(altura-9+cauda)+3*v*u*u*(1-cauda)+u*u*u*(-6+ar+cauda+queda))
-   ponto(a,b+1,'q')
-   ponto(a,b,i%10<3?'p':'P')
-   if(i<28)ponto(a,b+2,'U')
+ function osso(a,b,cores){
+   const [x,y]=a,[u,v]=b
+   const h=Math.abs(x-u)>Math.abs(y-v),w=(cores.length-1)/2
+   traco(x-(h?0:w),y-(h?w:0),u-(h?0:w),v-(h?w:0),cores,h)
  }
- const sy=y-19-3*g, sx=x-3-g
- // Pernas opostas: joelho, cano da bota, bico. Os dois pés têm o mesmo chão.
- function perna(lado){
-   const [a,h]=pe[lado],l=x+(lado?3:-3),b=Math.min(y-9-g,-6)
-   const j=round((a+l)/2)+2+g
-   traco(l-2,b,j-2,h-5,lado?'aabca':'kaaba',false)
-   traco(j-2,h-5,a-2,h-3,lado?'uwxwv':'uvwwv',false)
-   bloco(a-3,h-6,'uvwwwxv/.uwwxv/.uvwwv/.uvwwxx/.uvvvwwx/.zuuuuuz',
-        lado?{x:'w',w:'v',v:'u'}:{})
-   if(g)fivela(a,h)
+ for(let i=8;i>0;i--){
+   const a=cauda[i],b=cauda[i-1]
+   traco(...a,...b,i<5?'Ppq':'Pq',true)
+   ponto(...a,'p')
  }
- function fivela(a,h){bloco(a-2,h-5,'vvgGv/uvovu')}
- if(!caido){perna(1);perna(0)}
- else bloco(-13,-6,'...vwwwv...aww/.vwwxgvvabbcb/wwwwgvukabbbba/uvvvuvvabaaaaa/zzzzzzzzkkkkkk')
- // O braço de trás, inclinado para a frente. Punho e mão compartilham a âncora.
+ function perna({quadril,joelho,tornozelo,sola:[a,h]},longe){
+   osso(quadril,joelho,longe?'kaaba':'abcba')
+   osso(joelho,tornozelo,longe?'uvvuk':'uvwwv')
+   bloco(a-3,h-5,'uvwwwxv/.uvwwv/.uvwwxx/.uvvvwwx/.zuuuuuz',
+        longe?{x:'w',w:'v',v:'u'}:{})
+   if(g)bloco(a-2,h-5,'vvgGv/uvovu')
+ }
+ if(!caido){perna(pernas[1],true);perna(pernas[0],false)}
+ else bloco(x-15,-6,'...vwwwv...aww/.vwwxgvvabbcb/wwwwgvukabbbba/uvvvuvvabaaaaa/zzzzzzzzkkkkkk')
+ const longe=bracos[1]
  if(!caido){
-   const a=x+10+g-round(passo*.65)+garra,b=sy+7+g+Math.abs(passo%2)
-   traco(x+3,sy+3,x+6,sy+7,g?'uRrRU':'knTtn')
-   traco(x+6,sy+6,a,b,g?'RrRU':'bcaK',true)
-   bloco(a-1,b-1,'uvvv/.yssy/.xyysi/.uvy.i/..u')
+   osso(longe.ombro,longe.cotovelo,g?'uRrRU':'knTtn')
+   osso(longe.cotovelo,longe.punho,g?'RrRU':'bcaK')
+   bloco(longe.punho[0]-1,longe.punho[1]-1,'uvvv/.yssy/.xyysi/.uvy.i/..u')
  }
  // Casaca, colete, faixa e cinto. Costas recurvadas e peito claro.
  const corpo=caido?-14:sy
@@ -66,7 +62,7 @@ function quadro(grande,p={}){
   g?{n:'U',t:'R',T:'r',B:'j',j:'A',r:'B',R:'t'}:{})
  if(g&&!caido)bloco(x-7,corpo+12,'RURkaabaaGow/RUukaaaaaav/Uuukaaaakk/..ukk.kkk')
  // Leve inclinação da cabeça no bote, sem deformar focinho, dentes ou orelha.
- const H=x-6+dx, V=caido?-16:y-31-3*g+dy
+ const H=r.cabeca[0]-9,V=r.cabeca[1]-(caido?9:10)
  const pelo={'1':t[1],'2':t[2],'3':t[3],'4':t[4],'5':t[5]}
  function rosto(a,b,rows){bloco(H+a,V+b,rows,pelo)}
  if(!g){
@@ -82,7 +78,7 @@ function quadro(grande,p={}){
  // O maxilar abre no bote.
  if(boca){
    bloco(H+12,V+13,'UUUUWi/URrRi')
-   bloco(H+12,V+13+boca,'..Jj.i/.ysssy/uvwww')
+   bloco(r.queixo[0]-5,r.queixo[1]-1,'..Jj.i/.ysssy/uvwww')
  }else rosto(12,13,'uxxx/.vw')
  if(!olho)rosto(11,8,'Yj')
  // Bandana, ou tricórnio azul com vivo dourado e insígnia de osso.
@@ -95,12 +91,12 @@ function quadro(grande,p={}){
  rosto(0,2,'.344443/34555543/45Pppq54/45Ppqq43/34ppq33/234q332/.23332')
  bloco(H+1,V+8,'g.G/Ygo')
  if(!caido){
-   const a=sx-3+passo+round(garra*.5),b=sy+8+g-Math.abs(passo%2)
-   // Manga e cotovelo.
-   traco(sx-1,sy+3,sx-4+Math.min(0,passo),sy+7,g?'URrjrR':'ntTBBt',false)
-   traco(sx-4+Math.min(0,passo),sy+6,a,b,t[4]+t[3]+t[2]+'K',false)
-   if(g)bloco(sx-4,sy+1,'..ogggg/.oGYYYGo/oGGggggo/ogowwoww/vow.owo')
-   else bloco(sx-3,sy+2,'.TBBT/tTBBT/ntTTt')
+   const {ombro,cotovelo,punho}=bracos[0]
+   const [sx,oy]=ombro,a=punho[0]-1,b=punho[1]
+   osso(ombro,cotovelo,g?'URrjrR':'ntTBBt')
+   osso(cotovelo,punho,t[4]+t[3]+t[2]+'K')
+   if(g)bloco(sx-4,oy-2,'..ogggg/.oGYYYGo/oGGggggo/ogowwoww/vow.owo')
+   else bloco(sx-3,oy-1,'.TBBT/tTBBT/ntTTt')
    bloco(a-1,b-1,'Kuwggv/KwgGou/KuvuvK')
    if(g)bloco(a,b+2,'.dedK/.cbKK..e/.bec..cd/..ceeec/...bbc')
    else bloco(a,b+2,'Kxyysu/KysyysK/.vyi.i/..u')
@@ -120,26 +116,13 @@ function quadro(grande,p={}){
  return linhas.map(l=>l.join(''))
 }
 
-// Deslocamentos inteiros. O terceiro quadro de ataque coincide com o dano.
+// A mesma pose alimenta a folha do jogo e a inspeção do esqueleto.
+function quadro(grande,p={}){return pintar(resolver(grande,p))}
 function animacoes(grande){
- const F=p=>quadro(grande,p), ciclo=Array.from({length:8},(_,i)=>PI*i/4)
- const idle=ciclo.map((a,i)=>F({y:i>=3&&i<=5?1:0,ar:round(sin(a)),cauda:round(2*cos(a)),
-    olho:i===6,passo:i===1||i===2?1:0,dy:i===4?1:0}))
- const passos=[[6,0],[3,0],[0,0],[-3,0],[-6,0],[-4,-2],[0,-3],[4,-2]]
- const walk=ciclo.map((a,i)=>F({y:[0,1,1,0][i%4],dy:[0,-1,0,1][i%4],ar:round(1.5*sin(a)),cauda:round(2*cos(a)),
-   passo:[-3,-2,0,2,3,2,0,-2][i],pe:[passos[i],passos[(i+4)%8]]}))
- const attack=[
-   F({x:-2,y:1,ar:1,passo:-2,cauda:-1}),
-   F({x:-3,y:2,dx:-1,dy:-1,ar:2,boca:1,passo:-3,cauda:-3}),
-   F({x:6,y:1,dx:4,dy:3,ar:-1,garra:3,boca:3,pe:[[-4,0],[10,0]]}),
-   F({x:6,y:2,dx:3,dy:3,cauda:1,garra:2,pe:[[-3,0],[10,0]]}),
-   F({x:3,y:1,dx:2,dy:1,ar:1,garra:1,pe:[[-4,0],[7,-1]]}),F({})
- ]
- const hurt=[F({x:-2,flash:true}),F({x:-3,dx:-2,dy:-1,passo:2,olho:true,cauda:-2}),F({x:-1,olho:true,ar:1})]
- const death=[hurt[1],F({x:-3,y:2,ar:2,olho:true}),F({y:4,dx:2,dy:2,olho:true,cauda:-3}),
-   F({y:6,dx:4,dy:5,olho:true,passo:3}),F({caido:true,x:1,y:5,dx:8,olho:true,cauda:-3}),
-   F({caido:true,y:6,dx:9,olho:true,queda:2})]
- return {idle,walk,attack,hurt,death}
+ const a=poses(grande)
+ const folhas=Object.fromEntries(Object.entries(a).map(([k,lista])=>[k,lista.map(pintar)]))
+ require('./confere-rig.cjs')(grande,a,folhas)
+ return folhas
 }
 if(require.main===module)process.stdout.write(JSON.stringify({paleta,quadros:animacoes(process.argv[2]==='gigante')}))
-module.exports={paleta,animacoes,quadro}
+module.exports={paleta,animacoes,quadro,pintar}
