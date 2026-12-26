@@ -41,8 +41,8 @@ const RPFontes=(()=>{
   const L=lugares(id),lv=mt()[id]?.level||1;if(!L.length)return 0;
   if(deSala(id))return DE_CHEFE*(mesa(hl,RAR).get(i.id)||0);
   if(L.some(o=>o.t==='hunt'))return POR_ABATE[0]*(mesa(Math.min(hl+3,Math.max(1,lv+3)),RAR_HUNT).get(i.id)||0);
-  // Só de dungeon: todos são Premier, no nível do herói mais alto (aqui, este), na parte de cada andar (dungeon.json → niveis), e a entrada só abre no
-  // nível mínimo. `grau` é o da queda: a chance de cada andar continuou a de quando ele era Branco, Azul ou Vermelho (servidor/dungeon-premier.sql).
+  // Só de dungeon: todos vêm no nível do herói mais alto (aqui, este), na parte de cada andar (dungeon.json → niveis), e a entrada só abre no
+  // nível mínimo. `grau` é o da queda: a chance de cada andar é a mesma em toda raridade de dungeon (servidor/dungeon-raridade.sql).
   const G=window.RPDungeon.G,g=Math.max(...L.map(o=>o.grau)),a=g===4?4:Math.max(...L.map(o=>o.andar));hl=Math.max(G.nivelMin,hl);
   return POR_ABATE[g]*vezes(id)*(mesa(Math.min(hl+3,Math.round(hl*G.niveis[a]/100)+15),g===4?RAR_PREMIER:RAR_DUNGEON).get(i.id)||0)
  }

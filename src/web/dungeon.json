@@ -1,8 +1,10 @@
 {
- "versao": 3,
+ "versao": 4,
  "nivelMin": 30,
  "niveis": [80, 87, 94, 97, 100],
- "porPessoa": 30,
+ "raridades": [60, 25, 12, 3],
+ "chefeEpico": {"vida": 1.5, "dano": 1.25},
+ "party": {"max": 3, "dano": [0, 20, 30], "xp": [0, 20, 30], "ouro": [0, 13.2, 20]},
  "danoPremier": [1, 1.6],
  "janelaMin": 30,
  "abertaMin": 20,

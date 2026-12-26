@@ -118,7 +118,7 @@ const Elites=(()=>{
    next=worldTime+.24
    if(alert&&(worldTime>=until||p.dead||Frontier.town(p)))alert.hidden=true
    if(p.dead||Frontier.town(p))return
-   const dg=!!window.RPDungeon?.zona(Frontier.huntAt(p)?.id) // lá todos são Premier: só o do fundo merece aviso
+   const dg=!!window.RPDungeon?.zona(Frontier.huntAt(p)?.id) // lá todos são elite: só o chefe do fundo merece aviso
    const near=monsters.filter(m=>m.cfg.elite&&(!dg||m.index%100===75)&&!m.dead&&!m.warned&&tileDistance(m,p)<=10&&mesmoTrecho(m,p))
    if(!near.length)return
    near.sort((a,b)=>b.cfg.elite-a.cfg.elite)
@@ -131,7 +131,7 @@ const Elites=(()=>{
    }
    alert.style.color=m.cfg.elite===4?arco(worldTime):tier.color;alert.textContent='⚠ '+m.cfg.name+' · '+tileDistance(m,p)+' SQMs'+(near.length>1?' · +'+(near.length-1)+' mais forte(s)':'')
    const note=document.createElement('div')
-   const mais=x=>'+'+paraCima((x-1)*100)+'% de ';note.textContent=mais(tier.hp*(m.cfg.forca||1))+'vida · '+mais(tier.dmg*(m.cfg.golpe||1))+'dano · '+tier.dust+' de Poeira Estelar'
+   const mais=x=>'+'+paraCima((x-1)*100)+'% de ';note.textContent=mais(tier.hp)+'vida · '+mais(tier.dmg*(m.cfg.golpe||1))+'dano · '+tier.dust+' de Poeira Estelar'
    {const e=window.RPMales?.info(m.cfg.ficha||m.id);if(e)note.textContent+=' · causa '+e.nome}
    alert.append(note);alert.hidden=false;until=worldTime+4
  }
