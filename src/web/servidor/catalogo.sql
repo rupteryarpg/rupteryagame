@@ -1072,8 +1072,8 @@ insert into rp_pixel_private.cat_habilidades(heroi,tecla,custo,recarga,por_alvo)
 ('clerig','f',50,28,2.2),
 ('monk','a',0,0.66,1),
 ('monk','q',12,4,1.85),
-('monk','e',14,7,1.2),
-('monk','r',30,16,2.2),
+('monk','e',0,0,0),
+('monk','r',30,16,0),
 ('monk','f',45,22,4.2);
 
 create table if not exists rp_pixel_private.cat_config(chave text primary key, valor jsonb not null);

@@ -22,7 +22,7 @@ const book={
  dwarf:{
  q:S('Martelo da forja',14,4,'Desce o machado com peso de martelo sobre as três casas à frente.','190% de dano físico · atordoa por 1,1 s','d-martelo'),
  e:S('Pedregulho',18,8,'Arranca uma pedra do chão e arremessa no alvo. Quem é atingido larga o que faz e vem até você.','135% de dano em 1 SQM · até 5 SQMs · provoca por 3 s','d-pedra'),
- r:S('Fornalha',20,12,'A armadura esquenta e o chão cospe lava nas oito casas ao redor.','Cura 12% da vida · −66% de dano por 4 s · 90% de dano em 1 SQM','d-forja'),
+ r:S('Fornalha',20,12,'A armadura fica em brasa durante a proteção e o chão cospe lava nas oito casas ao redor.','Cura 12% da vida · −66% de dano por 4 s · 90% de dano em 1 SQM','d-forja'),
  f:S('Erupção',42,24,'Salta e racha o chão. Lava e rocha sobem em ondas, de dentro para fora.','310% de dano físico · raio de 3 SQMs · atordoa por 2 s','d-erupcao')},
  sam:{
  q:S('Iaijutsu duplo',15,3.8,'Executa dois cortes rápidos na direção escolhida.','2 × 95% de dano · até 2 SQMs','cut'),
@@ -41,8 +41,8 @@ const book={
  f:S('Chuva de meteoros',50,20,'Meteoros caem sobre o alvo e sobre quem estiver perto dele. O chão fica queimando por 3 s.','320% de dano · raio de 2 SQMs · 35% a cada 0,7 s no chão','p-meteoro')},
  monk:{
  q:S('Onda de Chi',12,4,'Estoca o cajado envolto em energia azul e atinge todos os inimigos na linha à frente.','185% de dano · linha de 3 SQMs','line'),
- e:S('Passo do Vento',14,7,'Salta até 3 casas na direção do alvo, por cima de quem estiver no caminho, e cai com um impacto no chão. Fere quem estava no caminho e quem está ao lado da queda.','120% de dano · salto de 3 SQMs','wind'),
- r:S('Tremor do Templo',30,16,'Bate o cajado no chão. O chão racha em volta, ergue os inimigos das casas vizinhas e os deixa atordoados.','220% de dano · SQMs adjacentes · atordoa por 3 s','quake'),
+ e:S('Golpe Duplo',0,0,'Passiva. A cada três ataques básicos que acertam, desfere dois golpes rápidos no mesmo alvo. Os golpes extras não ativam a passiva.','2 × 100% de dano · sem custo de mana','wind'),
+ r:S('Cajado Celeste',30,16,'O cajado se acende em azul. Durante 8 s, você ataca 25% mais rápido e soma 15 pontos percentuais à chance de crítico.','+25% de velocidade de ataque · +15 p.p. de crítico · dura 8 s','line'),
  f:S('Mil Estocadas',45,22,'Dispara sete estocadas seguidas na linha à frente. Todas acertam como golpe crítico.','7 × 60% de dano crítico · linha de 3 SQMs','line')},
  clerig:{
  q:S('Lança de luz',14,4,'Dispara uma centelha que chama um feixe do céu sobre o alvo. Parte da luz volta e cura a Clériga.','185% do poder mágico · cura 4% da vida · até 7 SQMs','s-lanca'),
@@ -110,7 +110,7 @@ function podeAprender(k){return !!p&&!p.dead&&pontosLivres()>0&&grau(k)<10&&p.le
 function fatorGrau(k=habAtual){return k&&LIBERA[k]?1+.06*(grau(k)-1):1}
 function comGrau(k,fn){const a=habAtual;habAtual=k;try{return fn()}finally{habAtual=a}}
 // O que o grau melhora em cada habilidade (só para o texto; o efeito vem de onde ela tira o número).
-const DURACAO={'glad.e':1,'mage.e':1,'viking.q':1,'viking.e':1},CURA={'clerig.e':1},MISTO={'dwarf.r':1};
+const DURACAO={'monk.r':1,'glad.e':1,'mage.e':1,'viking.q':1,'viking.e':1},CURA={'clerig.e':1},MISTO={'dwarf.r':1};
 function efeitoGrau(id,k){const c=id+'.'+k;return CURA[c]?'cura':DURACAO[c]?'duração':MISTO[c]?'dano e cura':c==='monk.f'?'dano crítico':'dano'}
 function aprender(k){
  if(!podeAprender(k)){notify(p.level<LIBERA[k]?'Habilidade liberada no nível '+LIBERA[k]+'.':grau(k)>=10?'Grau máximo.':'Sem pontos de habilidade.');return}
@@ -136,30 +136,53 @@ function guard(sec){p.guard=Math.max(p.guard||0,worldTime+sec*fatorGrau())}
 // Monge. Passiva "Ritmo do Mestre": cada golpe básico no mesmo alvo soma um acúmulo (até 5, +6% de velocidade de ataque cada).
 // Trocar de alvo ou ficar 4 s sem bater zera. A cadência do herói (rate) já é a de 5 acúmulos; com menos, o intervalo cresce.
 const monge=(()=>{
- const MAX=5,PASSO=.06,VOO=.24;let alvo=null,pilha=0,ate=0,par=false;
+ const MAX=5,PASSO=.06;let alvo=null,pilha=0,ate=0,par=false;
  const fator=()=>(1+PASSO*MAX)/(1+PASSO*pilha);
  function ritmo(m){
   if(m!==alvo||worldTime>ate){alvo=m;pilha=0}else if(pilha<MAX){pilha++;if(pilha===MAX)float(p.x,p.y-58,'Ritmo do Mestre','#8fe3ff')}
-  ate=worldTime+4;return fator()
+  ate=worldTime+4;return fator()/(p.corAte>worldTime?1.25:1)
  }
  const alterna=()=>(par=!par);
  const acumulos=()=>worldTime>ate?0:pilha;
  const em=(o,d,v)=>{const dx=v.gx-o.gx,dy=v.gy-o.gy,n=Math.hypot(d.dx,d.dy)||1,ao=(dx*d.dx+dy*d.dy)/n,lado=Math.abs(dx*d.dy-dy*d.dx)/n;return ao>=.9&&ao<=3.1&&lado<.6};
  const celula=o=>({gx:Math.floor(o.x/32),gy:Math.floor(o.y/32)});
+ // Só o impacto de um básico válido alimenta a sequência. Os extras não chamam attack().
+ function basico(h){
+  const m=h.m,geracao=m.wGeneration
+  window.RPWorld?.basicoMonge?.()
+  RPArte.bate('monk',m,.8,p)
+  const dupla=p.level>=LIBERA.e&&(p.sequencia=(p.sequencia||0)+1)>=3
+  if(dupla)p.sequencia=0
+  damageMob(m,h.damage)
+  if(!dupla||m.dead||p.dead)return
+  const pode=()=>!p.dead&&!p.step&&valid(m)&&m.wGeneration===geracao&&D(p,m)<=h.range&&clear(p,m)&&!Frontier.sheltered(p)
+  const dano=h.damage*fatorGrau('e')
+  p.samLock=Math.max(p.samLock||0,worldTime+.26)
+  p.nextAtk=Math.max(p.nextAtk,worldTime+.27)
+  p.duplaAte=worldTime+.26
+  float(p.x,p.y-47,'Golpe Duplo','#82e9ff')
+  for(let i=0;i<2;i++){
+   later(.055+i*.12,()=>{
+    if(!pode())return
+    face(p,m.x-p.x,m.y-p.y)
+    action(p,i?'attack':'attack2',.145)
+    window.RPSom?.combat?.basic({...h,at:worldTime+.05,damage:dano})
+   })
+   later(.105+i*.12,()=>{
+    if(!pode())return
+    RPArte.bate('monk',m,.8,p)
+    damageMob(m,dano)
+   })
+  }
+ }
  function usa(k,o,d){
   // Os desenhos ficam em efeitos.js → monk.
   if(k==='q'){action(p,'sopro',.72);RPArte.monk.q(p,d);later(.34,()=>area(o,v=>em(celula(o),d,v),1.85))}
-  else if(k==='e'){
-   // Salto: nuvem na decolagem, voo curto por cima de quem estiver no caminho e impacto no chão na chegada.
-   // Fere quem estava nas 3 casas do salto e quem está ao lado da queda; cada inimigo apanha uma vez.
-   const de=point(p),sx=Math.sign(d.dx),sy=Math.sign(d.dy),noCaminho=v=>{for(let i=1;i<=3;i++)if(v.gx===de.gx+sx*i&&v.gy===de.gy+sy*i)return true;return false};
-   salto(p,sx,sy,3,VOO);if(p.mira)p.mira.at=point(p);action(p,'pulo',VOO);p.samLock=Math.max(p.samLock||0,worldTime+VOO+.1);RPArte.monk.salto(de);
-   later(VOO,()=>{if(p.dead)return;const aqui=point(p);shake(false);RPArte.monk.impacto(aqui);action(p,'queda',.32);p.actionStart=worldTime-.32*4.2/7;
-    area(aqui,v=>D(aqui,v)<=1||noCaminho(v),1.2)})
+  else if(k==='r'){
+   p.corAte=worldTime+8*fatorGrau('r')
+   float(p.x,p.y-48,'Cajado Celeste','#70deff')
   }
-  else if(k==='r'){action(p,'queda',.62);later(.3,()=>{shake(true);RPArte.monk.r(point(p));
-   for(const v of monsters)if(valid(v)&&D(p,v)<=1&&clear(p,v)){hit(v,baseDamage()*2.2,3,1.3);if(valid(v)){v.actionEnd=worldTime;v.route=[];v.nextPath=v.stun;v.noAr={t:worldTime,dur:.7};float(v.x,v.y-((v.cfg.bar||41)+10),'Atordoado','#ffe18c')}}})}
-  else{
+  else if(k==='f'){
    // Mil Estocadas: sete estocadas rápidas na mesma linha; cada uma conta como crítico.
    const cel=celula(o),dano=baseDamage()*.6;p.samLock=Math.max(p.samLock||0,worldTime+7*.12);
    for(let j=0;j<7;j++)later(j*.12,()=>{if(p.dead)return;action(p,j%2?'attack2':'attack',.2);p.actionStart=worldTime-.07;RPArte.monk.f(p,d,j);
@@ -170,11 +193,10 @@ const monge=(()=>{
  function mostra(k,o){
   const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
   if(k==='q')RPArte.monk.q(o,d);
-  else if(k==='e'){const r=o.ref,fim=o.mira;RPArte.monk.salto(o.de||{x:o.x,y:o.y});events.push({owner:p,t:worldTime+VOO,fn:()=>RPArte.monk.impacto(fim||{x:r?.rx??o.x,y:r?.ry??o.y})})}
-  else if(k==='r'){const at={x:o.x,y:o.y};events.push({owner:p,t:worldTime+.3,fn:()=>RPArte.monk.r(at)})}
+  else if(k==='r'&&o.ref)o.ref.corAte=worldTime+8
   else if(k==='f')for(let j=0;j<7;j++)events.push({owner:p,t:worldTime+j*.12,fn:()=>RPArte.monk.f(o,d,j)})
  }
- return {ritmo,alterna,acumulos,usa,mostra}
+ return {ritmo,alterna,acumulos,usa,mostra,basico}
 })();
 function provoca(m,seg){
  m.tauntUntil=worldTime+seg;m.taunter=p;RPLuta.estado(m,'p',seg);if(window.RPWorld?.mirror(m))return;
@@ -224,7 +246,7 @@ function shout(o){
  const ANEL=n=>{const l=[];for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++)if(Math.max(Math.abs(x),Math.abs(y))===n)l.push([x,y]);return l};
  const casas=(o,n)=>ANEL(n).map(([x,y])=>center(o.gx+x,o.gy+y)).filter(c=>walkable(c.gx,c.gy)&&clear(o,c));
  function fornalha(o,visual){
-  G().dwarf.r(visual||p,4,casas(o,1).filter((c,i)=>i%2===0||!visual));if(visual)return;guard(4);
+  G().dwarf.r(visual||p,visual?4:4*fatorGrau('r'),casas(o,1).filter((c,i)=>i%2===0||!visual));if(visual)return;guard(4);
   const cura=Math.min(p.maxhp-p.hp,RPMales.cura(Math.round(p.maxhp*.12*fatorGrau())));p.hp+=cura;float(p.x,p.y-45,'+'+paraCima(cura),'#86f6a3');
   later(.28,()=>area(o,v=>D(o,v)===1,.9))
  }
@@ -250,9 +272,10 @@ function cast(k){
  return ok
 }
 function castHabilidade(k){
+ if(p.id==='monk'&&k==='e')return false;
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
  const gasto=custoMana(k,s.cost);if(p.mp<gasto){notify('Mana insuficiente');return false}
- const need=id==='monk'?k==='q'||k==='f'?3:k==='e'?4:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&!(id==='mage'&&k==='e')&&!(id==='pyro'&&k==='r')?7:0;
+ const need=id==='monk'?k==='q'||k==='f'?3:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&!(id==='mage'&&k==='e')&&!(id==='pyro'&&k==='r')?7:0;
  const sight=clear;
  const aimRange=id==="pyro"&&k==="r"?5:mago(id)||id==='arch'&&k==='e'?7:need||1;
  let m=valid(target)?target:null;
@@ -271,7 +294,7 @@ function castHabilidade(k){
  if(m&&(id!=='clerig'||k==='q')){face(p,m.x-p.x,m.y-p.y);if(need)target=m}
  if(id==='clerig'){RPClerig.cast(k,m);log(s.name+' utilizada.','good');return true}
  if(mago(id)){const v=m&&D(p,m)<=aimRange?unit(p,m):null;RPMagos.cast(k,m,v&&(v.dx||v.dy)?v:p.facing&&(p.facing.dx||p.facing.dy)?p.facing:{dx:p.flip?-1:1,dy:0});log(s.name+' utilizada.','good');return true}
- if(k!=='e'||id==='dwarf')action(p,id==='arch'&&k==='f'?'alto':'attack',id==='arch'?k==='f'?.45:.5:.46);
+ if((k!=='e'||id==='dwarf')&&!((id==='monk'||id==='dwarf')&&k==='r'))action(p,id==='arch'&&k==='f'?'alto':'attack',id==='arch'?k==='f'?.45:.5:.46);
  RPFull.play(p,k);
  if(id==='monk')monge.usa(k,o,d);
  else if(id==='dwarf'){if(k==='q')martelo(o,d);else if(k==='e')pedregulho(o,at);else if(k==='r')fornalha(o);else erupcao(o)}
@@ -471,7 +494,7 @@ function tick(){
  events=events.filter(e=>worldTime<e.t&&e.owner===p);
  for(const e of due)if(e.owner===p&&!p.dead)e.fn();
 };
-function reset(){events=[];for(const m of monsters){m.taunter=null;m.tauntUntil=0;m.bite=null}}
+function reset(){events=[];if(p){p.sequencia=0;p.duplaAte=0;p.corAte=0}for(const m of monsters){m.taunter=null;m.tauntUntil=0;m.bite=null}}
 const choose=selectClass;selectClass=function(...args){reset();const v=choose(...args);tune();return v};
 window.addEventListener('rp-hunt-travel',reset);
 // `m`: o monstro que o aliado atacou (vem no golpe). Vira o aliado para ele antes de desenhar.

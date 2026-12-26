@@ -159,6 +159,7 @@ caso('os bônus do encantamento contam no chefe e nas peças: Elite e chefe, cr�
 })
 caso('desfazer e aplicar de novo',async()=>{
  const ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),src=async()=>(await b.sql(`select md5(string_agg(pg_get_functiondef(oid),'' order by oid)) h from pg_proc where oid in('${P}boss_room_command(text,jsonb)'::regprocedure,'${P}jogo_command(text,jsonb)'::regprocedure)`))[0].h
+ await b.db.exec(ler('desfazer-monge-chi.sql'))
  await b.db.exec(ler('desfazer-classes-itens.sql'));await b.db.exec(ler('desfazer-inferno-e-praga.sql'));await b.db.exec(ler('desfazer-chefes-dificeis.sql')) // vieram depois e mexem nas mesmas funções: saem antes
  const com=await src();await b.db.exec(ler('chefes-mecanicas.sql'));assert.equal(await src(),com,'rodar de novo não muda');await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));assert.notEqual(await src(),com)
  assert.equal((await b.sql(`select pg_get_functiondef('${P}jogo_command(text,jsonb)'::regprocedure) d`))[0].d,original,'jogo_command volta igual');assert.equal((await b.sql(`select pg_get_functiondef('${P}boss_room_command(text,jsonb)'::regprocedure) d`))[0].d.replace(/\s+/g,' '),original2.replace(/\s+/g,' '),'boss_room_command volta igual')
