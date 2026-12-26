@@ -19,6 +19,7 @@ const RPSegue=window.RPSegue=(()=>{
   if(L.t==='sala')return MOB_TYPES[L.boss]?.name||'Sala de chefe'
   if(L.t==='ruptura')return RPRuptura.mapaDe(L.mapa)?.nome||'Ruptura Ativa'
   if(L.t==='quest')return RPQuests.G.mapas[L.mapa]?.nome||'Ruptura'
+  if(L.t==='dungeon'&&L.teste)return RPDungeon.nome(L.mapa,L.w)||'Dungeon'
   if(L.t==='dungeon'){const e=RPDungeon.estado().entrada;return e?.mapa===L.mapa?e.M.nome:RPDungeon.G.mapas[L.mapa]?.nome||'Dungeon'}
   return 'Cidade'
  }
@@ -36,7 +37,7 @@ const RPSegue=window.RPSegue=(()=>{
  }
  const janela=()=>paused||mapOpen||!!document.querySelector('dialog[open]')
  // Quantos segundos faltam sem levar golpe. A dungeon do próprio mapa e a saída da ruptura de teste não pedem isso: hoje também não pedem.
- const batalha=(L,eu)=>eu?.teste||L.t==='dungeon'&&zona()?.id===L.mapa&&!W().pvp()?0:rpEmBatalha()
+ const batalha=(L,eu)=>eu?.teste||L.t==='dungeon'&&zona()?.id===(L.sai??L.mapa)&&!W().pvp()?0:rpEmBatalha()
  // ---------- cartão ----------
  const card=el('section');card.id='rp-segue';card.hidden=true;card.setAttribute('role','status')
  const topo=el('small'),lugar=el('b'),linha=el('span'),barra=el('i'),cheia=el('em'),botoes=el('div'),vai=el('button','ok','Ir já'),fica=el('button','','Ficar aqui')
@@ -57,7 +58,7 @@ const RPSegue=window.RPSegue=(()=>{
   if(L.t==='hunt'||L.t==='cidade'){
    const quer=L.t==='cidade'?0:L.z
    // Da dungeon para o mapa em que ela se abriu: volta pela entrada, que é onde o líder está.
-   if(dungeon()&&RPDungeon.estado().corrida?.mapa===quer&&quer)await RPDungeon.sair()
+   const c=dungeon()&&RPDungeon.estado().corrida;if(c&&(c.sai??c.mapa)===quer&&quer)await RPDungeon.sair()
    else W().viajaCom(L.pvp?'pvp':'pve',()=>Frontier.go(quer||-1))
    return zona()?.id===quer?'':'Não foi possível agora.'
   }

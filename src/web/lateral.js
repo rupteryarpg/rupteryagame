@@ -148,7 +148,7 @@ const Lateral=(()=>{
   LateralCenas.fundo(c,f.cena,x0,yh,cx,cy,vw,vh,t,f.tinta)
   if(!lar(f))setas(c,z,f,cx,vw,vh,t)
   if(de(z).moradores){if(lar(f))window.RPCasa?.desenha(c,x0,yh,cx,cy,vw,vh,t);servicos(c,z,f,cx,cy,vw,vh,t)}
-  else window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)
+  window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t) // na cidade, só a entrada de teste do menu Dev
   for(const g of vizinhas(z,f))LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
   c.restore()}
  // Por cima dos personagens: o primeiro plano da cena.

@@ -1,4 +1,4 @@
-// Menu DEV (F4): rupturas de teste, monstros locais, nível e itens do próprio herói, e chefes de sala a qualquer hora. O servidor autoriza rupturas, nível, itens e chefes.
+// Menu DEV (F4): dungeons e rupturas de teste, monstros locais, nível e itens do próprio herói, e chefes de sala a qualquer hora. O servidor autoriza dungeons, rupturas, nível, itens e chefes.
 // Só aparece para a conta do dono (comparada pelo SHA-256 do id da conta, sem guardar o id aqui).
 // Os monstros de teste não vão para o servidor e não dão XP, ouro, Poeira nem itens. Quem está na mesma party vê os de
 // teste dos outros (cópias que seguem o dono pelo status da party, a cada 0,5 s) e pode bater neles: o golpe vai para o dono,
@@ -30,7 +30,7 @@ const DevMenu=(()=>{
   if(btn)return
   const mapa=document.getElementById('worldMap');if(!mapa)return
   btn=document.createElement('button');btn.className='small';btn.id='rp-dev-menu';btn.hidden=!allowed
-  btn.title='Menu DEV · Rupturas, monstros, nível, itens e chefes (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
+  btn.title='Menu DEV · Dungeons, rupturas, monstros, nível, itens e chefes (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
   btn.onclick=toggle;mapa.before(btn)
  }
  // ---------- onde aparece ----------
@@ -213,7 +213,7 @@ const DevMenu=(()=>{
   B.innerHTML='<form class="dv-row dv-meu-nivel" novalidate><span>Meu nível</span><button type="button" class="dv" data-passo="-10">−10</button><button type="button" class="dv" data-passo="-1">−1</button>'+
    '<input type="number" class="dv-nivel" min="1" max="200" step="1" inputmode="numeric" aria-label="Meu nível, de 1 a 200"><button type="button" class="dv" data-passo="1">+1</button><button type="button" class="dv" data-passo="10">+10</button><button type="submit" class="dv">Mudar</button></form>'+
    '<div class="dv-say dv-diz" role="status" hidden></div><button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
-   '<div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
+   '<div class="dv-dungeons"></div><div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
    '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
    '<h4>Monstros de teste</h4><p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
    '<div class="dv-row"><span>Grau (elite)</span>'+GRADES.map((g,i)=>'<button type="button" class="dv" data-grade="'+i+'">'+g+'</button>').join('')+'</div>'+
@@ -224,6 +224,10 @@ const DevMenu=(()=>{
    '<h4>Ecos</h4><div class="dv-list dv-echo"></div>'+
    '<h4>Todos os monstros</h4><input type="search" class="dv-q" placeholder="Buscar pelo nome"><div class="dv-list dv-all"></div>'+
    '<div class="dv-foot"><button type="button" class="dv dv-clear">Remover os de teste</button></div>'
+  // Dungeons: a lista é a de dungeon.json (RPDungeon.testes), então dungeon nova aparece aqui sozinha. A entrada abre ao lado do herói; quem abre é o servidor.
+  {const s=el('section','rup-teste'),g=el('div','rup-mundos'),vivo=()=>{if(window.RPWorld?.live())return true;say('Entre no mundo online para abrir a dungeon.',true)}
+   for(const q of RPDungeon.testes()){const b=el('button','dv');b.type='button';b.append(el('b','',q.nome),el('small','',MOB_TYPES[q.premier]?.name||''));b.onclick=async()=>{if(vivo()&&await RPDungeon.testar(q))Armory.hide(win)};g.append(b)}
+   s.append(el('h3','','Abrir uma dungeon aqui'),g,el('p','','A entrada abre a três passos de você, no mapa em que você estiver, e fica 30 minutos. A sua party vê e vai junto. Não dá prêmio, XP nem ouro.'));B.querySelector('.dv-dungeons').append(s)}
   // Rupturas de teste: os botões são os mesmos da janela da praça (rupturas.js → teste).
   {const r=RPRuptura.teste();r.addEventListener('click',e=>{if(!e.target.closest('button'))return;if(!window.RPWorld?.live()){e.stopPropagation();e.preventDefault();return say('Entre no mundo online para abrir a ruptura.',true)}Armory.hide(win)},true);B.querySelector('.dv-rupturas').append(r)}
   B.querySelector('.dv-itens').onclick=()=>{

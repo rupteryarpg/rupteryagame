@@ -38,7 +38,7 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,15 MB com as quests do 10 ao 50 (golpes, cenas, falas e nomes de sete chefes e catorze monstros; os desenhos são baixados só na ruptura) e com Plague,
 // as Profundezas de Vorgath e a Rainha (13 monstros, uma chefe e os textos deles nos cinco idiomas).
 // 2,19 MB com os itens por classe: 93 peças novas nas cinco línguas, a tabela de donos e a passiva dos itens de chefe (cerca de 20 KB).
-// 2,21 MB com as três dungeons do dono (12 monstros, nove golpes de chefe com as cenas e os textos; os desenhos são baixados só lá dentro) e a party que segue o líder (segue-lider.js, cerca de 12 KB com os textos) e o nível livre no menu Dev, mais o golpe dos chefes e o passo sem correria (2 KB).
+// 2,21 MB com as três dungeons do dono (12 monstros, nove golpes de chefe com as cenas e os textos; os desenhos são baixados só lá dentro) e a party que segue o líder (segue-lider.js, cerca de 12 KB com os textos) e o nível livre no menu Dev, mais o golpe dos chefes, o passo sem correria, o ritmo dos pedidos e a dungeon de teste do menu Dev (4 KB).
 assert(start < 2.23e6, 'O código inicial passou de 2,23 MB: '+start)
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
