@@ -599,6 +599,7 @@ function abrirBencao(){
 // @include sprites-moradores.js
 // @include lateral-gente.js
 // @include rupturas-arte.js
+// @include bau-premier.js
 // @include dungeon.js
 // @include quests-arte.js
 // @include quests.js
@@ -681,11 +682,14 @@ function populateHunts(){
 }
 // Dungeon: as vagas do andar mudam a cada corrida (dungeon.js). O mundo online refaz a busca por índice no evento.
 function repovoar(z){bando(z);if(poolID===z.id)monsters=pools.get(z.id);window.dispatchEvent(new Event('rp-map-applied'))}
+// Ficha de um monstro neste mapa. No banco a vida continua nas unidades da criatura original.
+function ficha(z,id,i){const cfg=Ecos.balance({...(z.noNivel?z.noNivel(id,i):MOB_TYPES[id]),zone:z.id});if(z.noNivel)cfg.units=MOB_TYPES[id].hp;return cfg}
+// O nível do andar mudou com gente dentro (dungeon.js → sobe): ficha nova, no mesmo lugar e com a mesma fração de vida.
+function renivelar(z){for(const m of pools.get(z.id)||[]){const f=m.hp/m.maxhp;m.cfg=ficha(z,m.id,m.index);m.baseCreature=undefined;m.maxhp=m.cfg.hp;m.hp=m.dead?0:Math.max(1,Math.round(m.maxhp*f))}}
 function bando(z){
   const pack=[];
   for(const [i,id,x,y,group,seconds] of z.spawns){
-   const cfg=Ecos.balance({...(z.noNivel?z.noNivel(id,i):MOB_TYPES[id]),zone:z.id});
-   if(z.noNivel)cfg.units=MOB_TYPES[id].hp; // no banco a vida continua nas unidades da criatura original
+   const cfg=ficha(z,id,i);
    if(!walkable(x,y)||!cfg.hp)throw Error('Posição inválida '+id+' '+x+','+y);
    const home=center(x,y);
    pack.push({uid:++uid,id,cfg,passive:!!cfg.passive,...home,home,step:null,hp:cfg.hp,maxhp:cfg.hp,flip:i%2===1,phase:i*.31,dead:false,moving:false,nextAtk:0,actionEnd:0,nextPath:0,patrolAt:Infinity,route:[],aggro:false,index:i,group,seconds});Elites.local(pack.at(-1))
@@ -925,7 +929,7 @@ for(const [id,name,range,height,kind,base,resist,skills] of [
 }
 // [selo dungeons-tres]
 // Os 12 monstros das três dungeons (dungeon.json), desenhados pelo dono (arte em sprites-dungeons.js, arte/bichos/dungeons.py). O nível daqui é só o da
-// ficha do catálogo: na dungeon cada herói enfrenta todos no próprio nível (noNivel). O som é o de um bicho parecido e o espólio é o que já caía ali.
+// ficha do catálogo: na dungeon todos vêm no nível do mais alto da party (noNivel). O som é o de um bicho parecido e o espólio é o que já caía ali.
 // Cada linha: id, nome, alcance, altura, dano, velocidade, de quem vem o som, de quem vem o espólio, do que é feito o golpe, do que se defende, golpes.
 const DGS={};
 for(const [id,name,range,height,kind,speed,som,espolio,ataque,resist,skills] of [
@@ -1658,7 +1662,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {limpaChao:m=>{hazards=hazards.filter(h=>h.m!==m)},enterRoom,dropRoom,noNivel,repovoar,travel,cena:pintaCena,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {limpaChao:m=>{hazards=hazards.filter(h=>h.m!==m)},enterRoom,dropRoom,noNivel,repovoar,renivelar,travel,cena:pintaCena,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.
@@ -1985,7 +1989,12 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    f=Math.floor(u0*conta(a[k]))
   }else{
    if(!a[k])k='idle';
-   f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
+   // Morvane: uma passada completa a cada casa, mesmo quando muda a velocidade.
+   // As variantes usam a mesma folha. Na vitrine não há deslocamento no mapa.
+   if(k==='walk'&&o.step?.duration>0&&(u===packs.w_rat||u===packs.w_rat_gigante)){
+    const n=conta(a[k])
+    f=Math.round(clamp(o.step.elapsed/o.step.duration,0,1)*n)%n
+   }else f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
   }
   return {id,k,f,dx,dy,flip:!!o.flip!==!!u.mirror}
  }
