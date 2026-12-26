@@ -263,11 +263,11 @@ let arrival=null;
 // O F do Arcanista, do Pyromancer e do Viking não passa por skill(). Observa a recarga para avisar os outros jogadores.
 let fHero=null,fReady=0;
 function noteF(){
- const until=p.cd?.f||0;
- if(fHero===p&&until>fReady&&until>worldTime&&!gestos.some(g=>g.k==='f'&&Date.now()<g.until))
+ const until=p.cd?.f||0,novo=fHero===p&&until>fReady&&until>worldTime;
+ fHero=p;fReady=until; // antes do aviso: se ele falhar, não se repete a cada pedido e o envio continua
+ if(novo&&!gestos.some(g=>g.k==='f'&&Date.now()<g.until))
   gesto({alvo:alvoGolpe(),id:crypto.randomUUID(),k:'f'});
- if(fHero===p&&until>fReady&&until>worldTime){used('f');RPLuta.heroi('f',alvoGolpe())}
- fHero=p;fReady=until
+ if(novo){used('f');RPLuta.heroi('f',alvoGolpe())}
 }
 function state(){
  noteF();
@@ -285,7 +285,7 @@ function state(){
  return {...RPLuta.pacote(),class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:(g=>g?(({until,ok,...x})=>x)(g):null)(proximoGesto()),poses,...packet}
 }
 const aged=list=>list.map(([k,at])=>[k,Math.round(performance.now()-at)]);
-function used(k){window.RPPassivas?.uso(k);if(online&&usos.length<80){usos.push([k,performance.now()]);apressa()}}
+function used(k){if(online&&usos.length<80){usos.push([k,performance.now()]);apressa()}try{window.RPPassivas?.uso(k)}catch(e){if(typeof RPRelato!=='undefined')RPRelato.erro(e,'passiva')}}
 function connection(ok){
  if(ok){lastGood=Date.now();warn.hidden=true;delete btn.dataset.lag;badSince=0;return}
  badSince||=Date.now();
