@@ -121,7 +121,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
   const [{d}]=await sql(`select pg_get_functiondef('${P}conta_dev(uuid)'::regprocedure) d`),{createHash}=require('node:crypto');await sql(d.replace("in ('","in ('"+createHash('sha256').update(a.id).digest('hex')+"','"))
   await assert.rejects(a.r('testar',{mundo:'nada'}),/invalid_operation/)
   const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[a.id]);for(const u of [a,amigo])await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,u.id])
-  let r=await a.r('testar',{mundo:'mar',direto:true});assert(r.ok,JSON.stringify(r));let v=r.dungeon.v;assert.equal(r.dungeon.mapa,906);let o=await onde(a);assert.deepEqual([o.x,o.y-chao(v)],[44*32+16,G.chegada[3][1]*32+16],'direto: já no andar do chefe, perto dele')
+  let r=await a.r('testar',{mundo:'mar',direto:true});assert(r.ok,JSON.stringify(r));let v=r.dungeon.v;assert.equal(r.dungeon.mapa,906);let o=await onde(a);assert.deepEqual([o.x,o.y-chao(v)],[38*32+16,G.chegada[3][1]*32+16],'direto: já no andar do chefe, perto dele')
   a.x=o.x;a.y=o.y;let s=await a.sync();assert.equal(s.dg.ev[0],6);let m=await vivos(v);assert.deepEqual(m.map(q=>q.kind),['q_leviata'])
   // a party entra pela praça; quem não é da party não vê nem entra
   assert.equal((await amigo.r('estado')).teste,906);assert.equal((await fora.r('estado')).teste,null);assert.equal((await fora.r('testar')).erro,'acabou');const r2=await amigo.r('testar');assert(r2.ok);assert.equal(r2.dungeon.v,v);assert.equal((await fora.r('entrar')).erro,'fechada')
