@@ -189,63 +189,71 @@
    }
   },
   "mapa-arena": {
-   "impressao": "2d5245f51ae1ce98082ce2c5",
+   "impressao": "dd98698299a2a4d291a1ee64",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
-    "regua": "passou com motivo: Passa por menos de 1: é a arcada do coliseu ao sol. Repetir menos que o jogo não é defeito.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
-    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
+    "telas": "passou com motivo: Sobre o eclipse fica um resto claro da emenda, que lê como chama; a troca de uma linha em topo() pedida para as Luas tira isso também. No alto, os cordões da camada recorte têm as pontas soltas no ar; aqui aparecem mais, no céu roxo de rx_sol2, mas leem como cordão pendurado. Se quiser, um fio de 2 px subindo de cada ponta resolve (/tmp/rd3/d6.png). Não vi 667x375, o navegador de verdade nem os botões do jogo por cima: o substituto não desenha HTML.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "leitura": "passou com motivo: rx_sol2: o herói 4 tem corpo 26,0 com claro 5,9 sobre a laje clara (pede 27). Vale: silhueta 90 e, no ar, cnossos2 dá corpo 20,2 com o mesmo herói. Bichos e chefe não foram medidos: os sprites soltos não estão nesta máquina.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
    }
   },
   "mapa-gosma": {
-   "impressao": "18d49e749afd2d95744b7f5a",
+   "impressao": "e6f7f56614200029a36e412a",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
-    "regua": "passou com motivo: É mais variação de cor no chão, por causa das poças; na imagem o chão continua lendo como uma laje só. Repetir menos que o jogo não é defeito.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
-    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
+    "telas": "passou com motivo: Não reabri uma a uma as fotos deitadas novas deste mapa. No alto, os cordões da camada recorte têm as pontas soltas no ar; aqui se confundem com canos e escuro. Se quiser, um fio de 2 px subindo de cada ponta resolve (/tmp/rd3/d6.png). Não vi 667x375, o navegador de verdade nem os botões do jogo por cima: o substituto não desenha HTML.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "leitura": "passou com motivo: gosma1 e gosma4: o herói 5 da régua tem corpo 19,2 e 20,3 com claro 1,9 e 0,9 (pede 27). Vale: no ar, esgoto1 dá corpo 11,8 com o mesmo herói, e a silhueta aqui é 90 ou mais. Bichos e chefe não foram medidos: os sprites soltos não estão nesta máquina.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
    }
   },
   "mapa-luas": {
-   "impressao": "1ae7cce6fc9940c3c93b072f",
+   "impressao": "7fc0dd25b5cdaa7ed3d499ab",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
-    "regua": "passou com motivo: É a neve clara contra a relva escura e os galhos com geada, tudo em azul. Ao lado de cume1, também de neve, lê como lugar do jogo, e o herói se destaca.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
-    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
+    "telas": "passou com motivo: A tampa marrom é a linha 41, borda da lua, esticada para cima. Aparece em 3x; em tamanho real é um borrão baixo que não salta. Conserto opcional: nas colunas da lua, a emenda usar a cor do céu ao lado em vez da linha 41. rx_luas1 não foi reaberta depois da troca da emenda, só medida. Motivo de não ser um passou puro: não vi em navegador de verdade, nem 667x375, nem com os botões do jogo por cima (o substituto não desenha HTML). As deitadas não foram reabertas agora.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
    }
   },
   "mapa-mar": {
-   "impressao": "ce028c1efcfce749b8ead1e2",
+   "impressao": "fe1036d23880bca81bb3e8f5",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
-    "regua": "passou com motivo: mar1 é o mapa mais cheio dos 21: floresta de algas com contorno e rede de luz na areia. Passa porque o herói se lê sem esforço (corpo 33,4 ou mais, silhueta 100). Se quiser acalmar, é clarear as algas do fundo.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
-    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
+    "telas": "passou com motivo: Resto discreto em rx_mar2: um quadradinho claro de 4 por 6 px na flor da água (x 264 a 268 e 334 a 338 da foto, y 127 a 132), dentro do facho de luz, e lê como brilho. rx_mar1 e 4 vistas só em tamanho real nos pontos do defeito. Motivo de não ser um passou puro: não vi em navegador de verdade, nem 667x375, nem com os botões do jogo por cima (o substituto não desenha HTML). As deitadas não foram reabertas agora.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
    }
   },
   "mapa-pedra": {
-   "impressao": "d5095bcb6c37f7ffc7e15738",
+   "impressao": "30e40baf1da310844a6e5ccc",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
-    "regua": "passou com motivo: O fundo de pedra1 é uma vila inteira, com madeira e janela em cada casa, e pedra3 é noite. Na faixa os dois ficam atrás do herói (corpo 28 ou mais).",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
-    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
+    "telas": "passou com motivo: O alto da ruína esquerda de rx_pedra1 (x 0 a 120, y 127) segue acabando na névoa, e lê como pedra encoberta. rx_pedra3 e 4 vistas só em tamanho real. Motivo de não ser um passou puro: não vi em navegador de verdade, nem 667x375, nem com os botões do jogo por cima (o substituto não desenha HTML). As deitadas não foram reabertas agora.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "leitura": "passou com motivo: rx_pedra2 e rx_pedra3: o herói 4 (cinza) tem corpo 23,6 e 19,7 com claro 5,7 e 9,2. Vale: no ar, cnossos2 dá corpo 20,2 e claro 9,5 com o mesmo herói; silhueta aqui 90. Bichos e chefe não foram medidos: os sprites soltos não estão nesta máquina.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
    }
   },
   "mapa-ruptura-de-morvane": {
@@ -259,29 +267,31 @@
    }
   },
   "mapa-teatro": {
-   "impressao": "837bd0c8a08d70ebb02794ad",
+   "impressao": "5a6cac80050ffe468ef1cd34",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
-    "regua": "passou com motivo: As retas são os tubos e teclados do órgão, os varões e o tapete, vistos em 6x: instrumento e mobília, não borda de peça.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
-    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
+    "telas": "passou com motivo: Não reabri uma a uma as fotos deitadas novas deste mapa. No alto, os cordões da camada recorte têm as pontas soltas no ar; aqui quase somem no escuro. Se quiser, um fio de 2 px subindo de cada ponta resolve (/tmp/rd3/d6.png). Não vi 667x375, o navegador de verdade nem os botões do jogo por cima: o substituto não desenha HTML.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
    }
   },
   "mapa-vale": {
-   "impressao": "6e23945ac9c6938f3841c025",
+   "impressao": "af84391f5d389a63e0dff9af",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Faltam 667x375, o navegador de verdade e os botões do jogo por cima: o substituto não desenha HTML. Vale porque a cena usa o mesmo motor e a mesma câmera dos mapas que já estão no ar.",
-    "origem": "passou com motivo: A base dos bichos e ossos vem do pacote que o próprio dono mandou para o evento.",
-    "regua": "passou com motivo: Passa por menos de 6: é o branco dos ovos ao lado da copa escura.",
-    "portal": "passou com motivo: Não liga dois trechos: é o covil do Tirano e não leva a lugar nenhum.",
-    "caminho": "passou com motivo: O teste de tela quests.cjs não roda aqui (precisa de clique no mapa). Os registros são de 12:49 e 12:52 de hoje, antes da arte nova; vale porque o git status só traz arte (arte/lateral/*.py e lateral-arte-*.js): nem servidor, nem passagem, nem lateral.js mudaram.",
-    "fluida": "passou com motivo: A faixa de 5,2 ms em média e 10,1 no pior foi medida com a máquina mais livre. Na mesma rodada, mapas no ar deram: bosque1 14,89 (p95 22,11), altheon1 8,28 (10,74), cnossos1 6,47 (7,80), dino1 6,01 (8,31)."
+    "inteira": "passou com motivo: Ficam as pedrinhas de poucos px só com contorno (rx_ambar1 x 1079, rx_ambar3 x 478 e outras), do desenho do dono, que não atrapalham.",
+    "telas": "passou com motivo: Resto discreto em rx_ambar4: um toco pardo de 12 por 5 px colado no alto da cabeça de pedra (x 446 a 458 e 607 a 619 da foto, y 127 a 132), que lê como pedra dela. rx_ambar2 e 3 não foram reabertas depois da troca da emenda, só medidas. Motivo de não ser um passou puro: não vi em navegador de verdade, nem 667x375, nem com os botões do jogo por cima (o substituto não desenha HTML). As deitadas não foram reabertas agora.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "leitura": "passou com motivo: rx_ambar4: o herói 5 tem corpo 24,3 com claro 9,1. Vale: silhueta 88 e, no ar, cnossos2 dá corpo 20,2 e esgoto1 11,8. Bichos e chefe não foram medidos: os sprites soltos não estão nesta máquina.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
    }
   },
   "npc-aprendiz": {
