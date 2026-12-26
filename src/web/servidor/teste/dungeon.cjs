@@ -27,16 +27,16 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   const linha=(e.f===1?8:32)+2,poe=async(x,y,base)=>{await p.evaluate(()=>{auto=false;target=null;window.RHUNT?.farm().on&&RHUNT.desligar()});await j.por(p,x,base+y)}
   await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await foto('entrada')
   await p.click('#rp-dg');await p.waitForSelector('#rp-dg-janela[open]');await p.waitForTimeout(250);await foto('janela')
-  assert.match(await p.textContent('#rp-dg-janela'),/A Praga de Nox.*Andar 1 · Premier.*Andar 3 · Premier.*Fundo · Chefe/s)
+  {const r=await p.evaluate(()=>RPDungeon.estado().entrada.rar),t=await p.textContent('#rp-dg-janela'),A=['','Elite Branco','Elite Azul','Elite Vermelho','Premier'][r];assert.match(t,new RegExp(['','Dungeon Comum','Dungeon Incomum','Dungeon Rara','Dungeon Épica'][r]+'.*A Praga de Nox.*Andar 1 · '+A+'.*Andar 3 · '+A+'.*Fundo · Chefe','s'))}
   await p.click('#rp-dg-janela .dg-vai');await ate(()=>RPDungeon.zona(Frontier.huntAt(p).id));await p.waitForTimeout(1500)
   let o=await onde();assert.match(o[0],/^dg\d+$/);assert(Math.abs(o[1]-3)<3&&o[2]===3,'chegada '+o);const v=+o[0].slice(2),base=(21+v)*64,vaga=20000+v*100
   let s=await jogador();assert(Math.abs(s.x-112)<64&&Math.abs(s.y-(base*32+112))<64,'servidor '+JSON.stringify(s))
   // entrar na dungeon não dá imunidade, nem no servidor nem no jogo
   const imune=async()=>(await sql('select imune_ate>clock_timestamp() i from rp_pixel_private.players where user_id=$1',[j.contas[0].id]))[0].i||false
   assert.equal(await imune(),false);assert.equal(await p.evaluate(()=>worldTime<(p.immune||0)),false)
-  // todos Premier, e no fundo o chefe: é chefe de verdade e não leva o grau de elites.js
+  // todos no grau da raridade, e no fundo o chefe: é chefe de verdade e não leva o grau de elites.js
   await ate(()=>monsters.length===28&&monsters.every(m=>m.cfg.elite>0||m.cfg.boss))
-  assert(await p.evaluate(()=>monsters.every(m=>m.index%100===75||m.cfg.elite===4)),'todos Premier')
+  assert(await p.evaluate(()=>monsters.every(m=>m.index%100===75||m.cfg.elite===RPDungeon.estado().corrida.rar)),'todos no grau da raridade')
   assert.deepEqual(await p.evaluate(()=>monsters.filter(m=>m.cfg.boss).map(m=>[m.index%100,m.cfg.id])),[[75,'nx_baltor']]);assert.equal(await p.textContent('#rp-dg-info b'),'Andar 1');await foto('andar1')
   // com elites vivos a descida não abre: nem no jogo, nem no servidor
   await poe(62,3,base);await p.evaluate(b=>{walkGoal=center(63,b+3);path=pathfind(p,walkGoal,0,true)},base);await p.waitForTimeout(1500);assert.equal((await onde())[2],3)
