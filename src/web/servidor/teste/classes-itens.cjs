@@ -30,8 +30,8 @@ const {D,E}=require('../../ferramentas/confere-donos.cjs')
 
  {// aplicar de novo não muda nada; a volta tira a passiva e devolve as peças; e dá para aplicar outra vez
   const foto=async()=>JSON.stringify(await sql(`select (select md5(string_agg(t::text,'|' order by id)) from ${P}cat_itens t) i,(select md5(string_agg(prosrc,'|' order by oid)) from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname in('poder','registrar_usos','jogo_command','fazer_ficha','afixos_mapa')) f,(select valor from ${P}cat_config where chave='passivas') c`)),antes=await foto()
-  const poe=async()=>{await b.db.exec(arq('classes-itens.sql'));await b.db.exec(arq('passiva-do-set.sql'))}
-  await poe();assert.equal(await foto(),antes,'aplicar de novo mudou algo');await b.db.exec(arq('desfazer-passiva-do-set.sql'));await b.db.exec(arq('desfazer-classes-itens.sql'))
+  const poe=async()=>{await b.db.exec(arq('classes-itens.sql'));await b.db.exec(arq('passiva-do-set.sql'));await b.db.exec(arq('set-completo.sql'))}
+  await poe();assert.equal(await foto(),antes,'aplicar de novo mudou algo');await b.db.exec(arq('desfazer-set-completo.sql'));await b.db.exec(arq('desfazer-passiva-do-set.sql'));await b.db.exec(arq('desfazer-classes-itens.sql'))
   assert.equal((await sql(`select count(*)::int n from pg_proc where pronamespace='rp_pixel_private'::regnamespace and prosrc like '%-- classes-itens%'`))[0].n,0);assert.deepEqual((await sql(`select ${P}fazer_ficha(gen_random_uuid(),'arch','{"level":80,"equipment":{"weapon":"arco-das-neves"}}') f`))[0].f.passivas,undefined)
   assert((await sql(`select 'arch'=any(classes) s from ${P}cat_itens where id='talho-de-brasa'`)).length);await poe();assert.equal(await foto(),antes);caso('aplicar de novo não muda nada, e a volta tira a passiva e devolve as peças de antes')}
  await b.fechar();console.log('OK classes-itens: donos, 93 peças, recomeço e volta');process.exit()

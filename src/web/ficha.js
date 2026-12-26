@@ -88,7 +88,10 @@ function seloDono(q){
 // Passiva da peça (do chefe que a solta ou do conjunto dela): o que faz agora, quantas peças estão vestidas e quanto a próxima dá.
 function fichaPassiva(i){
  const R=RPPassivas,k=i.slot&&R.qual(i);if(!k)return null
- const g=R.G[k],max=g.v.length,set=!R.C.chefes[k],s=raw(),n=s?Object.values(s.equipment||{}).filter(id=>{const x=book.get(id);return x?.slot&&R.qual(x)===k}).length:0,liga=(i.rank|0)>=R.C.rank,d=el('div','fi-passiva'+(liga?'':' fi-conta'))
+ const g=R.G[k],max=g.v.length,set=!R.C.chefes[k],s=raw(),veste=s?Object.values(s.equipment||{}).map(id=>book.get(id)).filter(x=>x?.slot):[],n=veste.filter(x=>R.qual(x)===k).length+(R.classe(k)&&veste.some(R.coringa)?1:0),liga=(i.rank|0)>=R.C.rank,d=el('div','fi-passiva'+(liga?'':' fi-conta'))
+ if(R.coringa(i)){ // Rúpnica: sozinha já é a passiva inteira, e vale como peça do conjunto da classe
+  d.append(tituloFicha('Passiva rúpnica','estrela'),el('b','',g.nome),el('p','',R.texto(k,g.v.at(-1))),el('p','fi-veste','Já vem completa, sem precisar de set.'));const c=el('div','fi-cheio fi-aceso');
+  c.append(el('small','','Coringa do set'),el('p','','Conta como mais uma peça do set da sua classe e entra no lugar da que falta.'));d.append(c);return d}
  d.append(tituloFicha(set?'Passiva do set':'Passiva de chefe','estrela'),el('b','',g.nome))
  if(!liga){d.append(el('p','','Esta peça conta para a passiva crescer. Ela acende com uma peça Lendária ou melhor do mesmo chefe.'));return d}
  d.append(el('p','',R.texto(k,R.forca(k,n))))
@@ -96,8 +99,20 @@ function fichaPassiva(i){
  g.v.forEach((v,j)=>{const c=el('span',j===Math.min(n,max)-1?'fi-agora':j<n?'fi-ja':'');c.append(el('small','',max>4?String(j+1):(j+1)+(j?' peças':' peça')),el('b','',v+'%'));q.append(c)});d.append(q)
  d.append(el('p','fi-veste',n>=max?'Set completo: a passiva está no máximo.':n?'Você veste '+n+' de '+max+' peças. A próxima sobe para '+g.v[n]+'%.':'Você veste 0 de '+max+' peças. Uma já dá '+g.v[0]+'%.'))
  if(set&&g.ids.length>1)d.append(el('small','fi-nota','Peças Lendárias e Míticas da classe contam juntas.'))
+ const c=fichaCheio(i);if(c)d.append(c)
  return d
 }
+// Efeito do conjunto completo: o que faz e quais espaços ainda faltam para acender.
+function fichaCheio(i){
+ const R=RPPassivas,g=R.C.cheios[i.setId];if(!g)return null
+ const s=raw(),veste=s?Object.values(s.equipment||{}).map(id=>book.get(id)):[],t=R.tem(veste,i.setId),cor=veste.find(R.coringa);if(cor)t.add(cor.slot);const max=R.inteiro(i.setId),falta=new Map([...book.values()].filter(x=>x.setId===i.setId&&x.slot&&!t.has(x.slot)).map(x=>[x.slot,x.slot==='offhand'?x.subtype:label[x.slot]])),d=el('div','fi-cheio'+(t.size>=max?' fi-aceso':''))
+ d.append(el('small','','Com o set inteiro'),el('b','',g.nome),el('p','',R.textoCheio(i.setId)))
+ if(t.size>=max)d.append(el('p','fi-veste','Aceso: você veste o set inteiro.'))
+ else if(!t.size)d.append(el('p','fi-veste','Vista as '+max+' peças deste set para acender.'))
+ else{const f=el('p','fi-falta-set');f.append(el('span','',falta.size>1?'Faltam':'Falta'));for(const k of ORDEM_SET)if(falta.has(k))f.append(el('i','',falta.get(k)));d.append(f)}
+ return d
+}
+const ORDEM_SET=['weapon','offhand','helmet','chest','legs','boots','hands','neck','ring'];
 function fichaTopo(i){
  const rank=rankOf(i),top=el('div','fi-topo'),art=frame(i),t=el('div','fi-nome');art.classList.add('fi-arte');
  t.append(el('b','',i.name));
@@ -134,7 +149,7 @@ function fichaDica(i,op={}){
  box.append(fichaTopo(i));
  const sec=fichaSecoes(i);
  if(sec.childNodes.length)box.append(sec);else{const u=fichaUso(i);if(u.childNodes.length)box.append(u)}
- const conj=i.setId&&sets.find(z=>z.id===i.setId);
+ const conj=i.setId&&!RPPassivas.C.cheios[i.setId]&&sets.find(z=>z.id===i.setId); // nos conjuntos de classe o nome já está na peça e a contagem, no quadro da passiva
  if(conj&&s){const veste=Object.values(s.equipment||{}).filter(id=>book.get(id)?.setId===i.setId).length,d=el('div','fi-conj');d.append(icAtrib('conjunto'),el('span','',conj.name),RPPassivas.qual(i)?'':el('b','',veste+'/'+(conj.pieces?.length||5)));box.append(d)} // com passiva, a contagem está no quadro dela
  if(op.troca&&s)try{box.append(fichaTroca(s,i,op.troca))}catch(e){console.warn('Comparação',e)}
  const pe=el('div','fi-pe');
