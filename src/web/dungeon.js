@@ -5,7 +5,7 @@
 // Regras em dungeon.json (o mesmo arquivo vai para o servidor: servidor/dungeon.sql). Aqui fica só o que se vê e se clica.
 //  · zonas 'dg0' a 'dg11': os andares 21 a 32 do mundo, vazios até alguém entrar (povoa)
 //  · dungeon de teste (contas do menu DEV, servidor/dev-dungeon.sql): `testes()` lista todas as deste arquivo e `testar` abre a entrada de uma delas ao lado
-//    do herói, no mapa em que ele estiver. A party vê e entra junto. `teste` na entrada e na corrida: não paga nada
+//    do herói, no mapa em que ele estiver. A party vê e entra junto. `teste` na entrada e na corrida: não paga nada, e o baú só mostra a abertura
 //  · desenha: a entrada no cenário, o baú e o que falta neles · tique: painel, botão e janela · servidor: o `dg` de cada sincronização
 const RPDungeon=window.RPDungeon=(()=>{
  const G=/* @json dungeon.json */null,T=32,GRAU=['','Branco','Azul','Vermelho','Premier'],COR=['','#f3fbff','#56adff','#ff636c','#ffd24a']
@@ -87,13 +87,34 @@ const RPDungeon=window.RPDungeon=(()=>{
  }
  const casaFaltaDg=()=>{const s=rpEmBatalha();if(s)notify('Em batalha: espere '+s+' s sem levar golpe para sair');return s}
  async function bau(){
-  const r=await pede('bau');if(!r)return
-  if(corrida)corrida.bau=true
-  const b=r.bau,nomes=(b.itens||[]).map(id=>rupteryaRPG.items.find(i=>i.id===id)?.name||RPJoias.nome(id))
-  float(lugarBau().x,lugarBau().y-34,'+'+b.ouro+' ouro','#ffe398');window.RPSom?.fx?.('ouro',.9)
-  notify('Baú do Premier: '+[...nomes,b.ouro.toLocaleString('pt-BR')+' de ouro','20 de Poeira Estelar'].join(', '))
-  log('Baú do Premier: '+[...nomes,b.ouro.toLocaleString('pt-BR')+' de ouro','20 de Poeira Estelar'].join(', '),'good')
-  window.rupteryaRPG.received?.({...b,criatura:M()?.premier},p)
+  const run=corrida;if(!run||run.pedindoBau||abrindo())return
+  if(run.teste)return mostraBau(run)
+  // Enquanto a resposta não chega, o baú segue fechado na tela, mesmo que a sincronização já o dê como aberto.
+  run.pedindoBau=true;const criatura=M()?.premier,r=await pede('bau');run.pedindoBau=false;if(!r)return
+  run.bau=true;const b=r.bau,g=RPBauPremier.G.graus[b.grauBau]?b.grauBau:-1;run.abre={t:performance.now(),g}
+  await espera(ESTOURA);revela(b,RPBauPremier.nome(g),criatura)
+ }
+ // A tampa sobe em pouco menos de um segundo (bau-premier.js); os prêmios saem quando a luz estoura.
+ const ESTOURA=1140,espera=ms=>new Promise(k=>setTimeout(k,ms)),abrindo=()=>!!corrida?.abre&&performance.now()-corrida.abre.t<2400
+ // O que veio já está na mochila: aqui cada nome sobe do baú, do mais comum ao mais raro, com tempo para o aviso das peças raras.
+ async function revela(b,titulo,criatura){
+  const l=lugarBau(),de=id=>Armory.book.get(id),nome=id=>de(id)?.name||RPJoias.nome(id),rank=id=>{const i=de(id);return i?.pet?9:i?.slot?i.rank+3:i?.rank||0},itens=[...b.itens||[]].sort((x,y)=>rank(x)-rank(y))
+  const conta=new Map();for(const id of [...itens].reverse())conta.set(id,(conta.get(id)||0)+1)
+  const nomes=[...conta].map(([id,n])=>(n>1?n+' × ':'')+nome(id)),fim=[b.ouro.toLocaleString('pt-BR')+' de ouro','20 de Poeira Estelar']
+  float(l.x,l.y-34,'+'+b.ouro+' ouro','#ffe398');window.RPSom?.fx?.('ouro',.9)
+  notify(titulo+': '+[...nomes.slice(0,3),...nomes.length>3?['mais '+(nomes.length-3)+(nomes.length>4?' itens':' item')]:[],...fim].join(', '))
+  log(titulo+': '+[...nomes,...fim].join(', '),'good')
+  const recebe=o=>window.rupteryaRPG.received?.({...b,itens:[],perdidos:[],depot:[],criatura,...o},l)
+  for(const id of itens){
+   const i=de(id);await espera(i?.slot&&i.rank>=4?1250:i?.rank>=3?650:300)
+   recebe({itens:[id]});if(i?.slot)float(l.x,l.y-72,i.name,Armory.rarities[i.rank]?.color||'#ffe8bd')
+  }
+  if(b.perdidos?.length||b.depot?.length)recebe({perdidos:b.perdidos||[],depot:b.depot||[]})
+ }
+ // Dungeon de teste: abre um grau por toque, na ordem, só para ver. Nada é pedido ao servidor e nada é pago.
+ function mostraBau(run){
+  const D=RPBauPremier.G.graus,g=(run.visto||0)%D.length;run.visto=(run.visto||0)+1;run.abre={t:performance.now(),g}
+  setTimeout(()=>{if(run!==corrida)return;window.RPSom?.fx?.('ouro',.9);notify(RPBauPremier.nome(g)+' · só para ver: valeria '+D[g].sorteios+(D[g].sorteios===1?' sorteio':' sorteios')+' de peça e de joia')},ESTOURA)
  }
  const M=()=>corrida?mapaDe(corrida.mapa,corrida.w):null,daQuest=()=>!!M()?.quest,doEvento=()=>!!M()?.evento
  // Quem cuida do que é só daquele mapa: a Ruptura Ativa (rupturas.js) ou as quests.
@@ -138,10 +159,11 @@ const RPDungeon=window.RPDungeon=(()=>{
    placa(c,Math.round(x),yh-70,entrada.M.nome,entrada.foi?'Já explorada':(entrada.teste?'Dungeon de teste · fecha em ':'Dungeon · fecha em ')+mm(entrada.fim-agora()),entrada.foi?'#b8ab98':'#ffd98a')
   }else if(corrida&&zona(z.id)&&daQuest())casa().desenha(c,z,Lateral.zonas[z.key].faixas.indexOf(f),x0,cx,vw,t)
   else if(corrida&&zona(z.id)&&f===Lateral.zonas[z.key].faixas[3]&&premierCaiu()){
-   const l=lugarBau(),A=ARTE.bau,i=imagem('bau'),q=corrida.bau?1:0
-   if(i)c.drawImage(i,q*A.w,0,A.w,A.h,Math.round(l.x-A.w/2),l.y-A.h,A.w,A.h)
-   else{c.fillStyle='#6b3f22';c.fillRect(l.x-16,l.y-20,32,20);c.fillStyle='#ffd573';c.fillRect(l.x-16,l.y-13,32,2);c.fillRect(l.x-2,l.y-15,4,6)}
-   if(!corrida.bau){brilho(c,l.x,l.y-12,40,'#ffcf5a',t);placa(c,l.x,l.y-34+Math.round(Math.sin(t*3)*2),'Baú do Premier','','#ffe08a')}
+   // Voltou à dungeon com o baú já aberto: não se sabe mais o grau, e ele fica na luz do Comum.
+   const l=lugarBau(),a=corrida.abre,aberto=a||corrida.bau&&!corrida.teste&&!corrida.pedindoBau,dt=a?(performance.now()-a.t)/1000:99
+   RPBauPremier.desenha(c,l.x,l.y,aberto?Math.max(0,a?.g??0):-1,dt,t)
+   if(!aberto)placa(c,l.x,l.y-42+Math.round(Math.sin(t*3)*2),'Baú do Premier','','#ffe08a')
+   else if(a?.g>=0&&dt>.82&&dt<6)placa(c,l.x,l.y-64,RPBauPremier.nome(a.g),'',RPBauPremier.cores[a.g][0])
   }
  }
  // O canto do baú na arte do covil. O servidor confere a distância (servidor/sempre-para-a-direita.sql).
@@ -157,11 +179,13 @@ const RPDungeon=window.RPDungeon=(()=>{
  function noAlvo(o){
   if(entrada&&Frontier.huntAt(p)?.id===entrada.mapa&&!entrada.foi){const z=Frontier.huntAt(p),f=Lateral.zonas[z.key].faixas[entrada.f-1],yh=(z.base+f.y0)*T;return Lateral.faixa(z,p)===f&&Math.abs(o.x-xEntrada())<52&&o.y>yh-96&&o.y<yh+26}
   if(daQuest())return casa().alvo(o)
-  if(corrida&&!corrida.bau&&andar(p)===3&&premierCaiu()){const l=lugarBau();return Math.abs(o.x-l.x)<26&&o.y>l.y-34&&o.y<l.y+10}
+  if(temBau()&&andar(p)===3){const l=lugarBau();return Math.abs(o.x-l.x)<26&&o.y>l.y-40&&o.y<l.y+10}
   return false
  }
  const pertoEntrada=()=>{if(!entrada||entrada.foi||!p||p.dead)return false;const z=Frontier.huntAt(p);return z?.id===entrada.mapa&&Lateral.faixa(z,p)===Lateral.zonas[z.key].faixas[entrada.f-1]&&Math.abs(p.gx-entrada.x)<=2&&p.gy-z.base-Lateral.faixa(z,p).y0<=3}
- const pertoBau=()=>corrida&&!daQuest()&&!corrida.bau&&andar(p)===3&&premierCaiu()&&Math.abs(p.x-lugarBau().x)<=80
+ // Há baú para abrir: o que ainda não paguei ou, na dungeon de teste, sempre (só a abertura).
+ const temBau=()=>!!corrida&&!daQuest()&&premierCaiu()&&!corrida.pedindoBau&&(!!corrida.teste||!corrida.bau)
+ const pertoBau=()=>temBau()&&andar(p)===3&&Math.abs(p.x-lugarBau().x)<=80&&!abrindo()
  function clique(){
   if(!corrida&&Frontier.town(p)&&!naPorta)return RPRuptura.clique()
   if(daQuest()){const q=casa().ponto();if(!q)return;if(q.perto)return q.acao();indo={ate:worldTime+20,x:q.gx};Frontier.routeStep(center(q.gx,q.gy));return}
@@ -187,7 +211,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   const topo=el('header','');topo.append(el('small','',entrada.teste?'Dungeon de teste':'Dungeon'),el('h2','',M.nome),el('span','','No seu nível: '+(entrada.teste?Math.max(p.level,G.nivelMin):p.level)));d.append(topo)
   const lista=el('ol','');for(let n=0;n<4;n++){const li=el('li','');li.style.setProperty('--g',COR[n+1]);const quem=n===3?[M.premier]:[...new Set(M.especies[n])];li.append(el('i',''),el('b','',n===3?'Fundo · Premier':'Andar '+(n+1)+' · Elite '+GRAU[n+1]),el('span','',quem.map(nome).join(', ')));lista.append(li)}
   d.append(lista)
-  const loot=el('ul','dg-loot');for(const t of entrada.teste?['Não dá prêmio, XP nem ouro, e não conta para quest','Quem está na sua party vê a entrada e vai junto','Os monstros não renascem. A descida abre com o andar limpo','Dá para repetir: abra outra pelo menu Dev']:['Saque e XP ×1,5, com o dobro da chance de peça rara','Baú do Premier: uma peça da sua classe, Rara ou melhor','Lendário e Mítico: só do Premier e do baú dele','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
+  const loot=el('ul','dg-loot');for(const t of entrada.teste?['Não dá prêmio, XP nem ouro, e não conta para quest','Quem está na sua party vê a entrada e vai junto','Os monstros não renascem. A descida abre com o andar limpo','Dá para repetir: abra outra pelo menu Dev']:['Saque e XP ×1,5, com o dobro da chance de peça rara','Baú do Premier, do Comum ao Épico: até '+Math.max(...RPBauPremier.G.graus.map(g=>g.sorteios))+' peças da sua classe, Raras ou melhores','Lendário e Mítico: só do Premier e do baú dele','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
   const pe=el('footer',''),vai=el('button','dg-vai','Entrar'),nao=el('button','','Agora não'),r=el('small','','');vai.type=nao.type='button';vai.onclick=entrar;nao.onclick=fecha;pe.append(r,nao,vai);d.append(pe)
   d.onclose=()=>{d.remove();if(aberto===d)aberto=null};d.onclick=e=>{if(e.target===d)fecha()};d.conta=r
   document.body.append(d);aberto=d;d.showModal();vai.focus({preventScroll:true});d.scrollTop=0;conta()
@@ -203,7 +227,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(entrada&&agora()>=entrada.fim)entrada=null
   const z=aqui();let txt='',ac=null
   if(pertoEntrada()){txt='ENTRAR NA DUNGEON';ac=janela;if(indo){indo=null;janela()}}
-  else if(pertoBau()){txt='ABRIR O BAÚ';ac=bau;if(indo){indo=null;bau()}}
+  else if(pertoBau()&&(indo||!(corrida.visto>=RPBauPremier.G.graus.length))){txt='ABRIR O BAÚ';ac=bau;if(indo){indo=null;bau()}}
   else if(!z&&window.RPRuptura?.podeEntrar()){txt='ENTRAR NA RUPTURA?';ac=RPRuptura.janela}
   else if(z&&daQuest()){const q=casa().ponto();if(q?.perto){txt=q.rotulo;ac=q.acao;if(indo){indo=null;q.acao()}}else if(casa().vencida()){txt='VOLTAR À CIDADE';ac=sair}}
   else if(z&&premierCaiu()){txt='VOLTAR AO MAPA';ac=sair}

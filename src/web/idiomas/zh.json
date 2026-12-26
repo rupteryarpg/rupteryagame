@@ -1568,7 +1568,6 @@
 "Faltam {0} elites neste andar para a descida abrir":"还需击败本层{0}只精英，下行通道才会开启",
 "Fundo":"底层",
 "Saque e XP ×#, com o dobro da chance de peça rara":"战利品和经验×#，稀有装备几率翻倍",
-"Baú do Premier: uma peça da sua classe, Rara ou melhor":"首席宝箱：一件本职业装备，稀有或更高品质",
 "Os monstros não renascem. A descida abre com o andar limpo":"怪物不会重生。清空本层后开启下行通道",
 "Uma ida por entrada, {0} min. Quem está na sua party entra na mesma":"每次入口可进一次，限时{0}分钟。队友会进入同一座",
 "Agora não":"暂不",
@@ -4383,5 +4382,15 @@
 "Ir até o líder":"前往队长处",
 "Seguir o líder: ligado":"跟随队长：开",
 "Seguir o líder: desligado":"跟随队长：关",
-"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"服务器响应较慢。你的攻击已保存，恢复后会计入。"
+"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"服务器响应较慢。你的攻击已保存，恢复后会计入。",
+"Chance em cada Baú do Premier":"各档首席宝箱的几率",
+"Baú Comum":"普通宝箱",
+"Baú Incomum":"优秀宝箱",
+"Baú Raro":"稀有宝箱",
+"Baú Épico":"史诗宝箱",
+"mais {0} itens":"另有{0}件物品",
+"mais {0} item":"另有{0}件物品",
+"só para ver: valeria {0} sorteio de peça e de joia":"仅供观看：相当于{0}次装备和宝石抽取",
+"só para ver: valeria {0} sorteios de peça e de joia":"仅供观看：相当于{0}次装备和宝石抽取",
+"Baú do Premier, do Comum ao Épico: até {0} peças da sua classe, Raras ou melhores":"首席宝箱，从普通到史诗：最多{0}件本职业装备，稀有或更高品质"
 }

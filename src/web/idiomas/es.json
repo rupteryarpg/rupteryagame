@@ -1568,7 +1568,6 @@
 "Faltam {0} elites neste andar para a descida abrir":"Faltan {0} élites en este piso para que abra la bajada",
 "Fundo":"Fondo",
 "Saque e XP ×#, com o dobro da chance de peça rara":"Botín y XP ×#, con el doble de probabilidad de pieza rara",
-"Baú do Premier: uma peça da sua classe, Rara ou melhor":"Cofre del Premier: una pieza de tu clase, Rara o mejor",
 "Os monstros não renascem. A descida abre com o andar limpo":"Los monstruos no reaparecen. La bajada abre con el piso limpio",
 "Uma ida por entrada, {0} min. Quem está na sua party entra na mesma":"Un intento por entrada, {0} min. Quien está en tu grupo entra a la misma",
 "Agora não":"Ahora no",
@@ -4383,5 +4382,15 @@
 "Ir até o líder":"Ir con el líder",
 "Seguir o líder: ligado":"Seguir al líder: activado",
 "Seguir o líder: desligado":"Seguir al líder: desactivado",
-"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"El servidor está lento. Tus golpes están guardados y contarán cuando responda."
+"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"El servidor está lento. Tus golpes están guardados y contarán cuando responda.",
+"Chance em cada Baú do Premier":"Probabilidad en cada Cofre del Premier",
+"Baú Comum":"Cofre Común",
+"Baú Incomum":"Cofre Poco común",
+"Baú Raro":"Cofre Raro",
+"Baú Épico":"Cofre Épico",
+"mais {0} itens":"{0} objetos más",
+"mais {0} item":"{0} objeto más",
+"só para ver: valeria {0} sorteio de peça e de joia":"solo para ver: valdría {0} sorteo de pieza y de joya",
+"só para ver: valeria {0} sorteios de peça e de joia":"solo para ver: valdría {0} sorteos de pieza y de joya",
+"Baú do Premier, do Comum ao Épico: até {0} peças da sua classe, Raras ou melhores":"Cofre del Premier, de Común a Épico: hasta {0} piezas de tu clase, Raras o mejores"
 }

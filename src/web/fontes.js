@@ -52,21 +52,28 @@ const RPFontes=(()=>{
   if(!C.chancePor100[tier-1]||!g.includes(tipo)||!z.spawns.some(a=>(mt()[a[1]]?.level||0)>=C.nivelMin))return 0;
   return C.chancePor100[tier-1]/100*g.filter(x=>x===tipo).length/g.length
  }
+ // Baú do Premier (bau-premier.json, servidor/bau-premier.sql): cada grau repete o sorteio `sorteios` vezes, sem dar a mesma coisa de novo.
+ // `q` é a chance do grupo num sorteio (uma raridade de peça, um tamanho de joia) e `n`, quantas coisas há nele: em `v` sorteios o grupo sai k vezes e
+ // cada coisa dele fica com min(k, n) ÷ n.
+ const BAU=(/* @json bau-premier.json */null).graus;
+ function emSorteios(q,n,v){let s=0,c=1;for(let k=0;k<=v;k++){s+=c*q**k*(1-q)**(v-k)*Math.min(k,n);c=c*(v-k)/(k+1)}return s/n}
+ // A chance em cada grau (`graus`) e a de um baú qualquer (`ch`), que já pesa quanto cada grau aparece.
+ const noGrau=f=>{const graus=BAU.map(g=>f(g.sorteios)),um=BAU.reduce((a,g)=>a+g.chance,0);return {ch:graus.reduce((a,x,k)=>a+x*BAU[k].chance/um,0),graus}};
  const heroiDe=(i,ch)=>{const a=permissions(i);return a.includes(ch)?ch:a[0]};
  function noBau(d,i,hl,ch){
   const G=window.RPDungeon.G,lv=(hl=Math.max(G.nivelMin,hl))+G.degraus[4];
-  if(geral(i))return mesa(Math.min(hl+3,lv+15),RAR_BAU,heroiDe(i,ch)).get(i.id)||0;
-  if(i.joia&&lv>=35){const {tier,tipo}=i.joia,z=mundo().hunts.find(z=>window.RPDungeon.G.mapas[z.id]===d);if(tier>3||!z)return 0;const g=tier===3?grupoJoia(z.key,9):grupoJoia(z.key,1);return [.75,.21,.04][tier-1]*g.filter(x=>x===tipo).length/(g.length||1)}
-  return i.id==='ferro-ritual'&&lv<35?1:0
+  if(geral(i)){const M=mesa(Math.min(hl+3,lv+15),RAR_BAU,heroiDe(i,ch)),um=M.get(i.id);if(!um)return null;let n=0;for(const id of M.keys())if(rankOf(book.get(id))===rankOf(i))n++;return noGrau(v=>emSorteios(um*n,n,v))}
+  if(i.joia&&lv>=35){const {tier,tipo}=i.joia,z=mundo().hunts.find(z=>window.RPDungeon.G.mapas[z.id]===d);if(tier>3||!z)return null;const g=tier===3?grupoJoia(z.key,9):grupoJoia(z.key,1);return g.includes(tipo)?noGrau(v=>emSorteios([.75,.21,.04][tier-1],g.length,v)):null}
+  return i.id==='ferro-ritual'&&lv<35?{ch:1}:null
  }
  // Bolsa: a loja vai até a azul (pedido do dono, 24/12/2026); a épica e a lendária só caem.
  const vende=i=>i.id==='ferro-ritual'||isBag(i)&&!i.premium&&rankOf(i)<=2||!!i.slot&&!isBag(i)&&!i.source&&!i.caca&&!i.premium&&!i.echoOf&&(i.level||1)<=LOJA_ATE;
  // Nível em que o herói passa a ganhar esta peça dos monstros.
  const nivelHeroi=i=>Math.max(1,nv(i)-3);
  function de(i,hl=p?.level||1,ch=p?.id){
-  const l=[],M=mundo(),poe=(t,q,x)=>{if(q>0)l.push({t,ch:Math.min(1,q),...x})};
+  const l=[],M=mundo(),poe=(t,q,x)=>{if(q>0)l.push({t,ch:Math.min(1,q),...x})},poeBau=(d,h)=>{const b=noBau(d,i,h,ch);if(b)poe('bau',b.ch,{d,graus:b.graus})};
   if(i.pet)for(const [onde,um] of RPPetsDados.LISTA[i.pet]?.quedas||[]){
-   const z=M.hunts.find(z=>z.key===onde);if(z)poe('mapa',1/um,{z});else if(onde==='eco')poe('ecos',1/um);else if(onde==='bau')poe('baus',1/um);else poe('mob',1/um,{id:onde})}
+   const z=M.hunts.find(z=>z.key===onde);if(z)poe('mapa',1/um,{z});else if(onde==='eco')poe('ecos',1/um);else if(onde==='bau'){const b=noGrau(v=>Math.min(1,v/um));poe('baus',b.ch,{graus:b.graus})}else poe('mob',1/um,{id:onde})}
   else if(i.slot&&retired.has(i.slot));// brinco, capa, cinto e pulseira não caem mais
   else if(i.source?.startsWith('w_')||i.source&&M.rupturas.includes(i.source))poe('mob',+i.chance,{id:i.source});
   else if(i.source?.startsWith('eco-'))poe('eco',+i.chance,{id:'w_'+i.source.slice(4)});
@@ -74,18 +81,18 @@ const RPFontes=(()=>{
    const min=nivelHeroi(i),em=h=>{
     for(const id of M.onde.keys())if(!deSala(id))poe('mob',peca(id,i,h),{id});
     if(M.chefes[0])poe('chefes',peca(M.chefes[0],i,h)); // a mesma chance em todas as salas
-    for(const d of M.dungeons)poe('bau',noBau(d,i,h,ch),{d})};
+    for(const d of M.dungeons)poeBau(d,h)};
    em(Math.max(hl,min));
    // Lendária e Mítica saem só de chefe, no nível do herói: se no dele a peça não vem, vale o nível mais perto, abaixo, em que ela cai (`ate`).
    for(let h=hl-1;!l.length&&h>=min;h--){em(h);if(l.length)l.ate=h}
   }else if(i.joia){
    for(const z of M.hunts)poe('mapa',joiaNoMapa(z,i),{z,elite:i.joia.tier===3});
-   for(const d of M.dungeons)poe('bau',noBau(d,i,hl,ch),{d});
+   for(const d of M.dungeons)poeBau(d,hl);
    if(i.joia.tier>1)l.push({t:'fusao'})
   }
   for(const [id,lista] of Object.entries(ESPOLIO))if(M.onde.has(id))for(const [item,q] of lista)if(item===i.id)poe('mob',q*vezes(id),{id});
   const g=SELOS.indexOf(i.id);
-  if(i.id==='ferro-ritual'){l.push({t:'abates',n:5});for(const d of M.dungeons)poe('bau',noBau(d,i,hl,ch),{d})}
+  if(i.id==='ferro-ritual'){l.push({t:'abates',n:5});for(const d of M.dungeons)poeBau(d,hl)}
   else if(i.id==='aco-estelar')poe('elite',.4);
   else if(g>=0)poe('elite',.15,{grau:g+1});
   else if(i.id==='selo-lendario'){poe('chefes',.3);poe('ecos',.1)}

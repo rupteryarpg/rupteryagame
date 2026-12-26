@@ -597,6 +597,7 @@ function abrirBencao(){
 // @include sprites-moradores.js
 // @include lateral-gente.js
 // @include rupturas-arte.js
+// @include bau-premier.js
 // @include dungeon.js
 // @include quests-arte.js
 // @include quests.js

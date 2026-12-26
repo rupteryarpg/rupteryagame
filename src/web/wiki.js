@@ -148,7 +148,14 @@ const RPWiki=window.RPWiki=(()=>{
    case 'loja':return linha({foto:retrato(o.id),nome:o.id==='w_blacksmith'?'Ferreiro':'Alquimista',sub:'Compra na cidade',preco:o.preco,fn:()=>{if(!inTown())return aviso('Volte para a cidade para comprar.');d.close();closeAll();o.id==='w_blacksmith'?RPLoja.abrir('',i.id):Frontier.trade(o.id)}})
   }
  }
- const fotoBau=()=>{const s=el('span','wk-foto wk-foto-item'),im=typeof LATERAL_ENTRADAS==='object'&&LATERAL_ENTRADAS.bau;if(im){const c=document.createElement('canvas'),g=c.getContext('2d'),v=new Image();c.width=c.height=44;v.onload=()=>{const w=im.w||v.width,h=im.h||v.height,z=Math.min(1,42/w,42/h);g.imageSmoothingEnabled=false;g.drawImage(v,0,0,w,h,Math.round(22-w*z/2),Math.round(42-h*z),Math.round(w*z),Math.round(h*z))};v.src=im.src||im.webp||im;s.append(c)}return s};
+ // O baú fechado, da própria folha do jogo (bau-premier.js).
+ const fotoBau=()=>{const s=el('span','wk-foto wk-foto-item'),B=RPBauPremier,c=document.createElement('canvas'),g=c.getContext('2d'),im=B.sprite,pinta=()=>g.drawImage(im,0,0,B.LARGURA,B.ALTURA,0,5,B.LARGURA,B.ALTURA);c.width=c.height=44;im.naturalWidth?pinta():im.addEventListener('load',pinta,{once:true});s.append(c);return s};
+ // O mesmo item em cada grau do baú, do Comum ao Épico (RPFontes: graus).
+ const pct=q=>(q*100).toLocaleString('pt-BR',{maximumFractionDigits:q<.1?2:0})+'%';
+ function porGrau(graus){
+  const s=el('div','wk-bau'),g=el('div','wk-male-ch');s.append(el('small','','Chance em cada Baú do Premier'));
+  graus.forEach((q,n)=>{const a=el('span','');a.style.setProperty('--c',RPBauPremier.cores[n][1]);a.append(el('small','',RPBauPremier.G.graus[n].nome),el('b','',pct(q)));g.append(a)});s.append(g);return s
+ }
  let avisoEm=0;const aviso=t=>{const m=el('p','wk-aviso',t);d.querySelector('.wk-aviso')?.remove();d.append(m);clearTimeout(avisoEm);avisoEm=setTimeout(()=>m.remove(),2600)};
  function fichaItem(F){
   const i=item,l=RPFontes.de(i),s=raw(),tudo=fichaDica(i,s&&i.slot&&!isBag(i)&&!retired.has(i.slot)&&!reason(i,p.id,p.level,s.equipment)&&!Object.values(s.equipment).includes(i.id)?{troca:lugarDe(i,s.equipment)}:{});
@@ -165,6 +172,7 @@ const RPWiki=window.RPWiki=(()=>{
   const poe=n=>{box.replaceChildren(...mobs.slice(0,n).map(o=>origem(o,i)));if(mobs.length>n)box.append(button('+ '+(mobs.length-n),()=>poe(999),'wk-mais'))};
   poe(mobs.length===MAX+1?MAX+1:MAX);cai.append(box);
   if(baus.length||resto.length){const r=el('div','wk-linhas');for(const o of [...baus,...resto])r.append(origem(o,i));cai.append(r)}
+  {const b=l.find(o=>o.graus);if(b)cai.append(porGrau(b.graus))}
   F.append(cai);if(tudo.childNodes.length){tudo.classList.add('wk-resto');F.append(tudo)}
   const conj=i.setId&&sets.find(z=>z.id===i.setId);
   if(conj?.pieces?.length>1){const c=el('section','wk-cai'),g=el('div','wk-saque');c.append(tituloFicha(conj.name,'conjunto'));for(const id of conj.pieces){const x=book.get(id);if(x)g.append(peca(x))}c.append(g);F.append(c)}
