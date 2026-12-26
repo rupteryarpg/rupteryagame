@@ -18,7 +18,7 @@ for l in src.split('\n'):
     m=re.match(r'\s*([a-z]+):(\[\["[a-z].*\]\]),?\}?\s*$',l)
     if m:V[m.group(1)]=json.loads(m.group(2))
 # hunt: (nome da cena sem o número, primeira linha de cada trecho)
-Z={'legacy':('cursed',[8,32]),'bosque':('bosque',[8,32]),'olimpo':('altheon',[8,32]),'estige':('nerethis',[8,32]),'esgotos':('esgoto',[8,32]),'templo':('cnossos',[4,20,36]),'atrio':('atrio',[8,32]),'ceu':('eter',[8,32]),'harpias':('harpias',[8,32]),'muralhas':('muralhas',[8,32]),'coroa':('coroa',[8,32]),'hades':('vorgath',[8,32,20])}
+Z={'legacy':('cursed',[8,32]),'bosque':('bosque',[8,32]),'olimpo':('altheon',[8,32]),'estige':('nerethis',[8,32]),'esgotos':('esgoto',[8,32]),'templo':('cnossos',[4,20,36]),'atrio':('atrio',[8,32]),'ceu':('eter',[8,32]),'harpias':('harpias',[8,32]),'muralhas':('muralhas',[8,32]),'coroa':('coroa',[8,32]),'hades':('vorgath',[8,32,20]),'plague':('plague',[8,32]),'hades2':('fundo',[8,20,32])}
 base={}
 for q in re.findall(r"\['(w_[a-z_]+)','(w_[a-z0-9]+)','",open(W+'game.js',encoding='utf8').read()):base[q[0]]=q[1]
 def tinge(im,id):
