@@ -17,7 +17,7 @@
 -- Rode por último, depois de dev-dungeon.sql e de menos-peso.sql, junto com o site novo, e de novo sempre que dungeon.sql, saque-e-dungeon.sql, rupturas.sql,
 -- rupturas-mundos.sql, dungeons-tres.sql ou dev-dungeon.sql rodarem. Rodar de novo não muda nada. Nenhuma conta, personagem ou item é alterado.
 -- Volta: desfazer-dungeon-raridade.sql.
-update rp_pixel_private.cat_config set valor=(valor-'degraus'-'danoTodos'-'porPessoa')||'{"versao":4,"niveis":[80,87,94,97,100],"raridades":[60,25,12,3],"chefeEpico":{"vida":1.5,"dano":1.25},"party":{"max":3,"dano":[0,20,30],"xp":[0,20,30],"ouro":[0,13.2,20]}}' where chave='dungeons';
+update rp_pixel_private.cat_config set valor=(valor-'degraus'-'danoTodos'-'porPessoa')||'{"versao":4,"niveis":[80,87,94,97,100],"raridades":[60,25,12,3],"chefeEpico":{"vida":2,"dano":1.3},"party":{"max":3,"dano":[0,20,30],"xp":[0,20,30],"ouro":[0,13.2,20]}}' where chave='dungeons';
 
 alter table rp_pixel_private.dungeons add column if not exists raridade int check(raridade between 1 and 4);
 
