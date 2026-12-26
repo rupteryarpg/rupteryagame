@@ -181,6 +181,7 @@ const monge=(()=>{
   else if(k==='r'){
    p.corAte=worldTime+8*fatorGrau('r')
    float(p.x,p.y-48,'Cajado Celeste','#70deff')
+   RPArte.monk.acende(p)
   }
   else if(k==='f'){
    // Mil Estocadas: sete estocadas rápidas na mesma linha; cada uma conta como crítico.
@@ -193,7 +194,7 @@ const monge=(()=>{
  function mostra(k,o){
   const d=o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
   if(k==='q')RPArte.monk.q(o,d);
-  else if(k==='r'&&o.ref)o.ref.corAte=worldTime+8
+  else if(k==='r'){if(o.ref)o.ref.corAte=worldTime+8;RPArte.monk.acende(o)}
   else if(k==='f')for(let j=0;j<7;j++)events.push({owner:p,t:worldTime+j*.12,fn:()=>RPArte.monk.f(o,d,j)})
  }
  return {ritmo,alterna,acumulos,usa,mostra,basico}

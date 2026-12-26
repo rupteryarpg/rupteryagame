@@ -2010,6 +2010,8 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    const levita=k==='miracle'?Math.round(3*Math.sin(Math.PI*clamp((x-.22)/.68,0,1))):k==='out_miracle'?Math.max(0,2-f):0;
    if(arco){c.save();c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(o.x),Math.round(o.y),9,3,0,0,2*Math.PI);c.fill();c.restore()}
    RPFull.draw(c,id,k,f,o.x,o.y-arco-levita,u.scale,!!o.flip!==!!u.mirror,id==='monk'?RPCoresCombate.folha(o,k,t):null);
+   // O cajado aceso do R solta chi, no herói e no aliado.
+   if(id==='monk'&&!o.dead&&o.corAte>t&&c===ctx)RPArte.monk.chi(o,k,f,u.scale,!!o.flip!==!!u.mirror,arco,o.dono||o);
    return
   }
   if(!extra(o.id))return base.render(c,o,t);

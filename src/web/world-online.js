@@ -677,7 +677,7 @@ function drawPeer({v,now}){
  // Voltou a andar: a pose do golpe acaba (o herói para para bater, game.js).
  const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>190;
  const soCor=v.gesto==='r'&&(v.class_id==='monk'||v.class_id==='dwarf'),casting=(v.attacking||v.animUntil>now&&!soCor)&&!solto,doi=!casting&&v.dorAte>now,[qual,dura]=doi?['hurt',.24]:v.animUntil>now&&POSE[v.class_id]?.[v.gesto]||['attack',.45],furia=v.class_id==='viking'&&v.furiaAte>worldTime&&v.hp>0;
- const o={id:v.class_id,corAte:v.corAte,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
+ const o={id:v.class_id,dono:v,corAte:v.corAte,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
  if(furia&&v.corpo)RPArte.viking.furia(v.corpo);
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
  if(v.mira&&v.mira.ate>now&&!o.dead&&!solto)face(o,v.mira.x-o.x,v.mira.y-o.y);

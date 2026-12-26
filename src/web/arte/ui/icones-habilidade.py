@@ -232,11 +232,16 @@ i=ic('m-lua','roxo','chuva');i.rel(lambda b:(b.disco(16,16,12.6,'osso',base=1,k=
 # ── Monge
 ic('g-atk','ouro','diagonal').rel(lambda b:(b.traco([(4,28),(28,4)],2,2,'madeira',base=2,k=1),[b.traco([(x-1.4,32-x-1.4),(x+1.4,32-x+1.4)],1.4,1.4,'ouro',base=4,k=1) for x in(6.5,11,21,25.5)])).estrela(27,5,3)
 i=ic('g-chi','azul',cx=16,cy=13);i.bola(16,13,15,'chi',k=.9);i.rel(lambda b:mao(b,15,16,0,1.02,'pele','laranja' if 'laranja' in RAMPA else 'bronze'));i.estrela(25,7,3,'chi').estrela(6,8,2.4,'chi')
-i=ic('g-vento','ciano','diagonal',cx=20,cy=18);[i.fio([(0,y),(l,y-1)],.5,1.6,'chi','atras') for y,l in((20,7),(26,9),(30,12))]
-i.rel(lambda b:bota(b,19,19,.98,'bronze'))
-for ex,ey in((3,18.5),(.6,11.5),(2.6,4)): i.rel(lambda b,ex=ex,ey=ey:b.traco(b.curva((15,17),(8,ey*.6+9),(ex,ey),n=14),3,mat='osso',base=6,k=.7,brilho=.2,raio=folha_))
-i.estrela(28,22,3,'chi')
-i=ic('g-tremor','laranja',cx=16,cy=22);i.rel(lambda b:b.poligono([(0,32),(0,23),(7,21.5),(16,23),(25,21),(32,23),(32,32)],'bronze',alt=4,c=4,base=1),ruido=.35);[i.fio(p,2.2,.6,'luz') for p in([(16,23),(10,26),(6,31)],[(16,23),(17,31)],[(16,23),(22,26),(27,31)])];i.bola(16,22,8.6,'luz',k=.7);i.rel(lambda b:(b.traco([(16,-2),(16,21)],2.3,2.3,'madeira',base=6,k=1),[b.traco([(13.6,y),(18.4,y)],1.5,1.5,'ouro',base=9,k=1) for y in(2,8,20)]));i.estrela(6,18,3).estrela(26,18,3)
+# Golpe Duplo (E): o cajado bate e a segunda batida vem logo atrás, em chi. Um estalo para cada uma.
+i=ic('g-duplo','ciano','diagonal',cx=20,cy=12)
+i.fio([(-1,22),(17,4)],3.8,3.8,'chi')
+i.rel(lambda b:(b.traco([(6,31),(25,12)],2.3,2.3,'madeira',base=4,k=1),[b.traco([(x-1.6,37-x-1.6),(x+1.6,37-x+1.6)],1.5,1.5,'ouro',base=6,k=1) for x in(9.5,22.5)]))
+i.estrela(19,3.6,5.2,'chi').estrela(26.6,10.6,6,'luz').ponto(23,3,(255,255,255)).ponto(30,16,(255,255,255)).ponto(29,5,(176,252,255))
+# Cajado Celeste (R): o cajado aceso em azul, com o chi subindo dele como fogo. É o que se vê no herói enquanto dura.
+i=ic('g-celeste','azul',cx=16,cy=15)
+i.chama(7.5,29,5.6,19,'chi',sem=5).chama(15,22,6.4,20,'chi',sem=9).chama(23.5,14,5,13,'chi',sem=3)
+i.rel(lambda b:(b.traco([(4,28.6),(28,6.6)],2.5,2.5,'gelo',base=6,k=1),[b.traco([(x-1.7,32.3-x*.92-1.9),(x+1.7,32.3-x*.92+1.9)],1.5,1.5,'safira',base=9,k=1) for x in(8.4,23.6)]))
+i.fio([(5.4,26.6),(26.4,7.4)],.4,.8,'chi','frente').estrela(28,6,3.6,'chi').ponto(4,8,(255,255,255)).ponto(28,20,(176,252,255)).ponto(12,3,(176,252,255))
 i=ic('g-mil','rubro',cx=4,cy=16)
 for y0,y1,l in((9,1.5,23),(23,30.5,23),(12.6,8.6,27),(19.4,23.4,27),(16,16,29)): i.rel(lambda b,y0=y0,y1=y1,l=l:(b.traco([(-2,y0),(l-4,y1+(y0-y1)*.16)],1.9,1.9,'madeira',base=2,k=1),b.traco([(l-7,y1+(y0-y1)*.28),(l-2,y1+(y0-y1)*.08)],2.2,1.9,'ouro',base=3,k=1)));i.estrela(l,y1,3,'luz')
 # ── Poções
@@ -285,7 +290,7 @@ TECLAS={"glad":{"space":"k-atk","q":"k-corte","e":"k-brado","r":"k-carga","f":"k
  "clerig":{"space":"s-atk","q":"s-lanca","e":"s-prece","r":"s-solo","f":"s-milagre"},
  "arch":{"space":"q-atk","q":"q-lamina","e":"q-salto","r":"q-leque","f":"q-chuva"},
  "sam":{"space":"m-atk","q":"m-dois","e":"m-corrida","r":"m-ruptura","f":"m-lua"},
- "monk":{"space":"g-atk","q":"g-chi","e":"g-vento","r":"g-tremor","f":"g-mil"}}
+ "monk":{"space":"g-atk","q":"g-chi","e":"g-duplo","r":"g-celeste","f":"g-mil"}}
 GERAL={"h": "pocao-vida"};ITENS={"pocao-de-vida": "obj-vida", "pocao-de-mana": "obj-mana"}
 def objeto(liq):
  i=Icone('obj','cinza');i.rel(frasco(liq));[i.ponto(x,y,(255,255,255)) for x,y in((11,17),(11,18),(12,16),(10,19))];L=i.L.copy();a=i.frente[...,3]>0;L[a]=i.frente[a];return Image.fromarray(L)
