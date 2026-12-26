@@ -51,7 +51,7 @@ function glide(o,now){
 }
 // Golpe ou magia do outro jogador, no lugar e na hora em que ele aparece na tela.
 function cue(o,c,now){
- o.gesto=c.gesture?.k;o.animUntil=now+1000*(POSE[o.class_id]?.[o.gesto]?.[1]||.45)-10;const g=c.gesture,seen={...o,gesture:g,x:o.rx,y:o.ry};
+ o.gesto=c.gesture?.k;if(o.gesto==='r'&&(o.class_id==='monk'||o.class_id==='dwarf'))o.corAte=worldTime+(o.class_id==='monk'?8:4);o.animUntil=now+1000*(POSE[o.class_id]?.[o.gesto]?.[1]||.45)-10;const g=c.gesture,seen={...o,gesture:g,x:o.rx,y:o.ry};
  // O golpe vem com o monstro que ele atacou (índice do spawn): o aliado vira para ele e o efeito sai nele, não no vento.
  // Vale mesmo que ele já tenha caído aqui: a morte chega antes do golpe, que toca com o atraso da posição do aliado.
  let m=monstroDoGolpe(o,g.alvo);
@@ -440,6 +440,18 @@ async function command(op,payload){
      p.immune=0;if(!window.RPGvg?.active())p.batalhaPvp=worldTime
      const v=peers.get(r.hit.target)
      if(v){float(v.x,v.y-42,'-'+r.hit.damage,'#ffac77');burst(v.x,v.y-17,'#d9b17a',8);face(p,v.x-p.x,v.y-p.y);action(p,'attack',.45)}
+     if(p.id==='monk'&&Number.isInteger(r.hit.mongePvp)){
+      p.mongePvp=r.hit.mongePvp
+      if(!p.mongePvp){
+       p.duplaAte=worldTime+.27
+       float(p.x,p.y-47,'Golpe Duplo','#82e9ff')
+       // O servidor já somou os três impactos. Aqui só entram as duas poses.
+       const dono=p
+       for(let i=0;i<2;i++)RPArte.depois(.07+i*.12,()=>{
+        if(p===dono&&!p.dead&&v?.hp>0&&peers.get(v.id)===v&&distPvp(v)<=1)action(p,i?'attack':'attack2',.145)
+       })
+      }
+     }
      const text=(payload.counter?'Revide · ':window.RPGvg?.active()?'GvG · ':'PvP · ')+(v?.nick||'Adversário')+' · '+r.hit.damage+' de dano'+(r.hit.knocked_out?' · derrotado':'')
      msg(text);log(text,'bad')
    }
@@ -499,7 +511,7 @@ function lutarPvp(){
  if(d<=alc){
   if(perseguindo){path=[];perseguindo=false}
   if(!p.step&&!path.length)face(p,v.rx-p.x,v.ry-p.y)
-  if(!busy&&!p.step&&performance.now()>=proxGolpe){proxGolpe=performance.now()+900;firma(.35);command('hit',{target:alvoPvp})}
+  if(!busy&&!p.step&&performance.now()>=proxGolpe){proxGolpe=performance.now()+(p.id==='monk'&&p.corAte>worldTime&&!window.RPGvg?.active()?720:900);firma(.35);command('hit',{target:alvoPvp})}
  }else if(d<=14&&!mao.dx&&!mao.dy&&(!path.length||perseguindo)&&performance.now()>=proxRota){
   proxRota=performance.now()+450
   const rota=pathfind(p,{x:v.rx,y:v.ry},alc)
@@ -508,7 +520,7 @@ function lutarPvp(){
 }
 setInterval(lutarPvp,100)
 window.addEventListener('rp-habilidade',e=>{
- const k=e.detail;if(!['q','e','r','f'].includes(k))return
+ const k=e.detail;if(!['q','e','r','f'].includes(k)||p?.id==='monk'&&(k==='e'||k==='r'))return
  const v=rivalPvp();if(!v||distPvp(v)>Math.max(3,alcancePvp(p.id))||Frontier.town(p))return
  command('hit',{target:alvoPvp,tecla:k})
 })
@@ -630,12 +642,12 @@ function peerActors(){
  return out
 }
 // Pose de cada tecla no corpo do aliado, quando não é a de ataque, e quanto ela dura.
-const POSE={clerig:{q:['attack',.5],a:['attack',.5]},arch:{f:['alto',.45]},monk:{q:['sopro',.72],e:['pulo',.26],r:['queda',.62]}};
+const POSE={clerig:{q:['attack',.5],a:['attack',.5]},arch:{f:['alto',.45]},monk:{q:['sopro',.72]}};
 function drawPeer({v,now}){
  // Voltou a andar: a pose do golpe acaba (o herói para para bater, game.js).
  const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>240;
- const casting=(v.attacking||v.animUntil>now)&&!solto,doi=!casting&&v.dorAte>now,[qual,dura]=doi?['hurt',.24]:v.animUntil>now&&POSE[v.class_id]?.[v.gesto]||['attack',.45],furia=v.class_id==='viking'&&v.furiaAte>worldTime&&v.hp>0;
- const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
+ const soCor=v.gesto==='r'&&(v.class_id==='monk'||v.class_id==='dwarf'),casting=(v.attacking||v.animUntil>now&&!soCor)&&!solto,doi=!casting&&v.dorAte>now,[qual,dura]=doi?['hurt',.24]:v.animUntil>now&&POSE[v.class_id]?.[v.gesto]||['attack',.45],furia=v.class_id==='viking'&&v.furiaAte>worldTime&&v.hp>0;
+ const o={id:v.class_id,corAte:v.corAte,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
  if(furia&&v.corpo)RPArte.viking.furia(v.corpo);
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
  if(v.mira&&v.mira.ate>now&&!o.dead&&!solto)face(o,v.mira.x-o.x,v.mira.y-o.y);
@@ -682,6 +694,8 @@ function mirror(m){
 }
 // O que o servidor decidiu: ficha, recompensas, críticos, mana e Poeira. `rev` antiga é descartada.
 function progress(r){
+ if(p?.id==='monk'&&!usos.length&&Number.isInteger(r.monge3))p.sequencia=r.monge3
+ if(p?.id==='monk'&&r.recusas?.includes('r'))p.corAte=0
  if(r.stellar)Armory.stars.receive(r.stellar);
  for(const prize of r.premios||[])award(prize);
  // Recompensa por ajuda (salas de chefe): ouro deixado por outra conta ou devolvido pelo servidor.
@@ -764,7 +778,7 @@ Object.assign(window.RPWorld,{
  // Ficha de um herói da conta (nível, ouro…), para o Lobby mostrar o nível em cada cartão.
  ficha:id=>profile?.characters?.[id]||null,
  aoVivo:()=>Vivo.estado(),classesPerto:()=>[...new Set([...peers.values()].map(v=>v.class_id))],
- peerActors,drawPeer,doing,passa,registerHit,mirror,room,
+ peerActors,drawPeer,doing,passa,registerHit,mirror,room,basicoMonge:()=>used('a'),
  // Para luta-junta.js: os jogadores por perto, os monstros pelo número, o relógio do servidor e o pedido adiantado.
  pares:()=>[...peers.values()],par:id=>peers.get(id),monstro:i=>lookup.get(i),monstroDe:monstroDoGolpe,relogio:serverNow,eu:()=>self?.id||session?.user?.id,daParty:isPartyMember,adianta,
  // O golpe também vai pelo canal ao vivo da party (ao-vivo.js), que chega antes; tem: este jogador está falando pelo canal.
@@ -789,7 +803,7 @@ action=function(actor,k,d){
 };
 // O ataque básico vai para a tela dos aliados quando sai de verdade; a pose de uma habilidade (action acima) não conta como ataque.
 const rawAttack=attack;
-attack=function(){const out=rawAttack();if(out===true){used('a');RPLuta.heroi('a',alvoGolpe())}return out};
+attack=function(){const out=rawAttack();if(out===true){if(p.id!=='monk')used('a');RPLuta.heroi('a',alvoGolpe())}return out};
 const rawSkill=skill;
 skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
  if(k!=='f'&&p?.cd?.[k]!==before){used(k);RPLuta.heroi(k,alvoGolpe())}

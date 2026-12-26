@@ -55,7 +55,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Pyromancer · `pyro` | Cometa | Furacão de fogo | Sopro do dragão | Chuva de meteoros |
 | Viking · `viking` | Runa do Trovão | Frenesi | Machado arremessado | Fúria do Berserker, passiva |
 | Clériga · `clerig` | Lança de luz | Prece de cura | Solo sagrado | Milagre da aurora |
-| Monge · `monk` | Onda de Chi | Passo do Vento | Tremor do Templo | Mil Estocadas |
+| Monge · `monk` | Onda de Chi | Golpe Duplo (passiva) | Cajado Celeste | Mil Estocadas |
 
 ### Onde o golpe acontece
 
@@ -649,8 +649,8 @@ cat dist/versao.json
 - Arte: pacote "Monk 2D Pixel Art" em [arte/monge/fonte](arte/monge/fonte) (licença no mesmo lugar: uso livre em jogos, sem revender como asset). `python3 arte/monge/exporta.py` gera [sprites-monk.js](sprites-monk.js) (`monkKit`; a animação `pulo` vem de `JUMP.png`).
 - Ficha em [arts.js](arts.js) → `book.monk`; execução no objeto `monge` do mesmo arquivo (`usa`, `mostra`, `ritmo`). Passiva "Ritmo do Mestre": cada golpe básico no mesmo alvo soma um acúmulo (até 5, +6% de velocidade cada); a cadência da classe (`rate` .66) já é a de 5 acúmulos e `attack()` em [game.js](game.js) alonga o intervalo com menos acúmulos. O servidor aceita sempre a cadência máxima.
 - Mil Estocadas (F): sete estocadas de 60% na linha de 3 SQMs, todas mostradas como crítico. Efeitos do banco PVFX em [efeitos.js](efeitos.js) → `monk`.
-- Passo do Vento (E): salto de até 3 casas em linha, por cima de quem estiver no caminho, até a casa livre mais distante (`salto()` em [game.js](game.js): um passo longo de 0,24 s marcado com `step.salto`, não uma troca de lugar; o desenho sobe num arco). 120% em quem estava nas 3 casas do salto e em quem está ao lado da queda, uma vez por inimigo. Efeitos: `mg-salto` (Death poof) onde decolou e `mg-impacto` (Ground slam shockwave) onde caiu.
-- Tremor do Templo (R): 220% nas casas vizinhas, atordoa 3 s e ergue o alvo (`m.noAr`, desenhado em [elites.js](elites.js) → `draw`). O chão racha do cajado para as oito casas vizinhas com `mg-fenda` (Ground fissure cortada em 52 px, desenhada na camada do chão).
+- Golpe Duplo (E, nível 5). Ao acertar o terceiro básico, o Monge encaixa dois golpes extras no mesmo inimigo. Eles não enchem a sequência. Cada grau extra soma 6% aos golpes adicionais.
+- Cajado Celeste (R, nível 15). +25% de velocidade e +15 pontos percentuais de chance crítica por 8 s. Os graus prolongam o efeito. Validação no servidor em [monge-chi.sql](servidor/monge-chi.sql). Para o Monge e o Anão, [cores-combate.js](cores-combate.js) fornece as paletas temporárias do R sem sobreposição.
 - Itens: usa a família do Lanceiro (`role.monk='lance'` em [armory.js](armory.js)).
 - Servidor: [servidor/monge.sql](servidor/monge.sql) (lista de classes) + `catalogo.sql`; teto de dano em [servidor/habilidades.json](servidor/habilidades.json).
 - Jogador selecionado no mundo online ganha contorno verde (`Elites.contorno` em `drawPeer`, [world-online.js](world-online.js)); o quadrado no chão saiu.
