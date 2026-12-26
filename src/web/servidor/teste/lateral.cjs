@@ -75,6 +75,6 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await la(32,24,'volta para a praça')
   await j.por(p,60,23);await atravessa(63,23,['inicial',9,35]);await atravessa(0,35,['inicial',56,22])
   s=await servidor();assert(s.y<1536,'servidor em casa')
-  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, catorze caçadas com todas as passagens, Vorgath, caça automática, passagem entre os trechos e IR PARA A CIDADE com 3 s')
+  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, dezessete caçadas com todas as passagens, Vorgath, caça automática, passagem entre os trechos e IR PARA A CIDADE com 3 s')
  }finally{await j.fechar()}
 })().catch(e=>{console.error('FALHOU lateral:',String(e.message).slice(0,600));process.exitCode=1})
