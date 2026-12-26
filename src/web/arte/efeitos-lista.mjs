@@ -208,7 +208,7 @@ export const LISTA={
  nivel:{fx:'ui/level-up',o:{text:'NOVO NIVEL!'},r:3},
  'pocao-vida':{fx:'holy/heal',cores:'leaf',r:3},
  'pocao-mana':{fx:'holy/heal',cores:'ice',r:3},
- 'raro-3':{fx:'pickups/loot-beam',cores:'arcane',r:4},'raro-4':{fx:'pickups/loot-beam',cores:'gold',r:4},'raro-5':{fx:'pickups/loot-beam',cores:'blood',r:4},
+ 'raro-3':{fx:'pickups/loot-beam',cores:'arcane',r:4},'raro-4':{fx:'pickups/loot-beam',cores:'gold',r:4},'raro-5':{fx:'pickups/loot-beam',cores:'blood',r:4},'raro-6':{fx:'pickups/loot-beam',cores:'cyber',r:4},
  brilho:{fx:'pickups/collect-burst',cores:'gold',ate:1,r:3},'brilho-arcano':{fx:'pickups/collect-burst',cores:'arcane',ate:1,r:3},
  fogueira:{fx:'fire/campfire',r:3}
 }

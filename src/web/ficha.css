@@ -47,8 +47,8 @@
 :is(#kt,#kt-encanto,#rp-wiki) .fi-pe>span{display:flex;align-items:center;gap:4px}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-dica .fi-pe small{flex-basis:100%;font:14px/1.1 Jersey,system-ui;color:#93c5a4}
 /* Brilho que atravessa o cabeçalho das peças lendárias e míticas, e a borda da mítica que respira. */
-:is(#kt,#kt-encanto,#rp-wiki) .fi-dica:is([data-rank="4"],#kt [data-rank="5"]) .fi-topo::after{content:"";position:absolute;inset:0 auto 0 -40%;width:34%;background:linear-gradient(100deg,transparent,#fff5 50%,transparent);transform:skewX(-18deg);animation:fi-passa 3.4s ease-in-out infinite}
-:is(#kt,#kt-encanto,#rp-wiki) .fi-dica[data-rank="5"]{animation:fi-entra .13s ease-out,fi-respira 2.6s ease-in-out infinite}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dica:is([data-rank="4"],[data-rank="6"],#kt [data-rank="5"]) .fi-topo::after{content:"";position:absolute;inset:0 auto 0 -40%;width:34%;background:linear-gradient(100deg,transparent,#fff5 50%,transparent);transform:skewX(-18deg);animation:fi-passa 3.4s ease-in-out infinite}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dica:is([data-rank="5"],[data-rank="6"]){animation:fi-entra .13s ease-out,fi-respira 2.6s ease-in-out infinite}
 @keyframes fi-entra{from{opacity:0;transform:translateY(4px)}}
 @keyframes fi-passa{0%,35%{left:-40%}75%,to{left:130%}}
 @keyframes fi-respira{50%{box-shadow:0 0 0 2px #090a0e,0 0 0 3px #6d4a2a,0 8px 22px #000b,0 0 26px 1px var(--rc)}}

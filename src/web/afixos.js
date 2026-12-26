@@ -1,11 +1,11 @@
 // Afixos dos equipamentos: linhas a mais pela raridade, sempre as mesmas para cada peça.
-// Comum 0, Incomum 1, Raro 2, Épico 3, Lendário 3, Mítico 4. Quais linhas entram sai do id da peça (sem sorteio),
+// Comum 0, Incomum 1, Raro 2, Épico 3, Lendário 3, Mítico 4, Primitivo 5 (na arma, todas; na mão secundária há quatro). Quais linhas entram sai do id da peça (sem sorteio),
 // então todo jogador vê o mesmo item e o servidor recebe os mesmos números (servidor/combate-v2.sql, gerado por
 // servidor/gerar-afixos.cjs a partir deste arquivo). Os valores crescem com o nível da peça.
 // Nunca entram ataque, defesa ou def. mágica: esses continuam sendo o corpo da peça. Vida, mana e crítico só entram
 // depois do atributo que a forja aumenta, para a forja continuar subindo o mesmo atributo de antes.
 const RPAfixos=(()=>{
- const QTD=[0,1,2,3,3,4];
+ const QTD=[0,1,2,3,3,4,5];
  const POOL={weapon:['crit','haste','fisico','roubo','bonus'],offhand:['hp','cura','crit','resist'],helmet:['hp','mp','resist','crit'],
   chest:['hp','resist','mp'],legs:['hp','resist','move'],hands:['crit','haste','hp','resist'],boots:['move','hp','resist'],
   ring:['crit','roubo','fisico','hp','mp','resist'],neck:['mp','cura','hp','resist','crit']};

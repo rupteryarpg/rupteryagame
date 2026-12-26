@@ -401,7 +401,7 @@ const server=http.createServer((q,r)=>{
     const estilo=getComputedStyle(ficha.querySelector(casa),'::before')
     if(!pos.length){
      const im=new Image();im.src=estilo.backgroundImage.slice(5,-2);await im.decode()
-     if(im.width!==42||im.height!==252)throw Error('Folha de raridades inválida')
+     if(im.width!==42||im.height!==294)throw Error('Folha de raridades inválida')
      if(getComputedStyle(ficha.querySelector('.rw-placeholder'),'::before').backgroundImage!=='none')throw Error('Fundo de raridade em espaço vazio')
     }
     pos.push(estilo.backgroundPositionY)
@@ -551,7 +551,7 @@ const server=http.createServer((q,r)=>{
  console.log('OK dez cores de Poder, gradiente, ciclo, pausa e retorno ao dourado')
  await p.evaluate(()=>{delete window.rpFicha;Armory.refresh()})
  assert.equal(await poder(),inicial)
- console.log('OK seis raridades e poder abaixo do herói ao equipar, retirar e receber a ficha online')
+ console.log('OK sete raridades e poder abaixo do herói ao equipar, retirar e receber a ficha online')
  await click('#kt-gear .rw-min')
  assert(await p.isHidden('#kt-avatar'))
  await click('#kt-gear .rw-min')

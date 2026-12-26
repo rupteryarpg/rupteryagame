@@ -1,0 +1,23 @@
+{
+ "versao":1,
+ "chefe":"d_rex",
+ "raridade":6,
+ "original":170,
+ "venda":50000,
+ "chance":0.001,
+ "itens":{
+  "cranio-do-rex-rubro":{"nome":"Krag, Crânio do Rex Rubro","slot":"offhand","tipo":"Escudo","maos":1,"classes":["glad"],"stats":{"atk":12,"def":52,"mdef":30,"hp":320,"bloqueio":16,"firmeza":15,"sangra":10}},
+  "garra-do-rex-rubro":{"nome":"Skarn, Garra do Rex Rubro","slot":"weapon","tipo":"Machado","maos":1,"classes":["viking"],"stats":{"atk":112,"crit":6,"bonus":{"fire":52},"kind":"slash","critdano":30,"sangra":12}},
+  "mandibula-do-rex-rubro":{"nome":"Gorrum, Mandíbula do Rex Rubro","slot":"weapon","tipo":"Machado Duplo","maos":2,"classes":["dwarf"],"stats":{"atk":150,"crit":6,"bonus":{"fire":58},"kind":"slash","critdano":30,"sangra":12}},
+  "espinha-do-rex-rubro":{"nome":"Ossar, Espinha do Rex Rubro","slot":"weapon","tipo":"Bastão","maos":2,"classes":["monk"],"stats":{"atk":150,"crit":6,"bonus":{"nature":58},"kind":"blunt","penetra":15,"sangra":12}},
+  "costela-do-rex-rubro":{"nome":"Vaelth, Costela do Rex Rubro","slot":"weapon","tipo":"Arco","maos":2,"classes":["arch"],"stats":{"atk":150,"crit":6,"bonus":{"nature":58},"kind":"pierce","penetra":15,"sangra":12}},
+  "olho-do-rex-rubro":{"nome":"Zhur, Olho do Rex Rubro","slot":"offhand","tipo":"Orbe","maos":-1,"classes":["mage"],"stats":{"mp":180,"atk":18,"elements":{"magic":20},"habilidade":18,"sangra":10}},
+  "coracao-do-rex-rubro":{"nome":"Kharn, Coração do Rex Rubro","slot":"weapon","tipo":"Cajado","maos":1,"classes":["pyro"],"stats":{"atk":112,"crit":6,"bonus":{"fire":52},"kind":"magic","habilidade":18,"sangra":12}},
+  "presa-do-rex-rubro":{"nome":"Aurok, Presa do Rex Rubro","slot":"weapon","tipo":"Maça","maos":1,"classes":["clerig"],"stats":{"atk":112,"crit":6,"bonus":{"holy":52},"kind":"holy","habilidade":12,"cura":60,"sangra":12}}
+ },
+ "espolio":{
+  "dente-de-t-rex":{"nome":"Dente de T-Rex","chance":0.8,"venda":10000,"raridade":2,"tipo":"Espólio raro"},
+  "couraca-de-t-rex":{"nome":"Couraça de T-Rex","chance":0.25,"venda":25000,"raridade":3,"tipo":"Espólio raro"},
+  "trofeu-do-t-rex":{"nome":"Troféu do T-Rex Rubro","chance":0.03,"venda":100000,"raridade":4,"tipo":"Troféu"}
+ }
+}

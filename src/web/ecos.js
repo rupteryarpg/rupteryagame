@@ -168,7 +168,7 @@ const Ecos=(()=>{
 
 // Saque raro: um feixe de luz na cor da raridade sobe de quem recebeu, e o aviso com o item aparece no alto. O desenho é de efeitos.js (RPArte.raro).
 const Brilho=(()=>{
- const colors={3:['#c38bff','#6c36db'],4:['#ffda72','#fa8c1a'],5:['#ff737e','#d51a4e']}
+ const colors={3:['#c38bff','#6c36db'],4:['#ffda72','#fa8c1a'],5:['#ff737e','#d51a4e'],6:['#7ef5e6','#12a898']}
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
  let active=null,card
  function show(item){
