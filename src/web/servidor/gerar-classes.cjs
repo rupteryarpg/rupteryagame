@@ -34,7 +34,7 @@ async function gera(antes){
 do $migration$ begin execute format('create or replace function ${P}afixos_mapa() returns jsonb language sql immutable set search_path to '''' as $f$ select %L::jsonb $f$',(${P}afixos_mapa()||$afixos$${JSON.stringify(m)}$afixos$::jsonb)::text); end $migration$;`
  const T=fs.readFileSync(path.join(__dirname,'classes-itens.modelo.sql'),'utf8').split('-- [[VOLTA]]\n')
  return {novas,mudadas:volta.length,afixos:Object.keys(mapa).length,
-  ida:T[0].replace('[[ITENS]]',()=>poe(muda,'-- Peças: '+novas.length+' novas e '+volta.length+' com dono, nível ou força diferente.')+'\n'+afixos(mapa,'Afixos das peças novas e das gerais (só atributo básico).')).replace('[[PASSIVAS]]',()=>JSON.stringify(JSON.parse(fs.readFileSync(path.join(AQUI,'passivas.json'),'utf8'))).replace(/'/g,"''")),
+  ida:T[0].replace('[[ITENS]]',()=>poe(muda,'-- Peças: '+novas.length+' novas e '+volta.length+' com dono, nível ou força diferente.')+'\n'+afixos(mapa,'Afixos das peças novas e das gerais (só atributo básico).')),
   volta:T[1].replace('[[ANTES]]',()=>poe(volta,'')+`\nupdate ${P}cat_itens set fonte='fora' where base=any(array['${novas.join("','")}']);\n`+afixos(mapaVolta,'Afixos de antes.'))}
 }
 if(require.main===module)gera(path.resolve(process.argv[2])).then(r=>{fs.writeFileSync(path.join(__dirname,'classes-itens.sql'),r.ida);fs.writeFileSync(path.join(__dirname,'desfazer-classes-itens.sql'),r.volta)

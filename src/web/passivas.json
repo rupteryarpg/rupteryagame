@@ -1,10 +1,23 @@
-{"versao":1,"rank":4,"max":4,
+{"versao":2,"rank":4,"teto":30,
  "chefes":{
-  "gryphon":{"nome":"Mergulho do Grifo","faz":"Alvo com mais de 75% da vida recebe +{v}% de dano.","v":[12,18,25,33],"acima":75,"media":0.35},
-  "rider":{"nome":"Ceifa do Cavaleiro","faz":"Alvo com menos de 35% da vida recebe +{v}% de dano.","v":[12,18,25,33],"abaixo":35,"media":0.35},
-  "minotaur":{"nome":"Fúria do Labirinto","faz":"Cada golpe seguido no mesmo alvo dá +{v}% de dano, até 5 vezes.","v":[2,3,4,5],"pilhas":5,"dura":6,"media":3.5},
-  "medusa":{"nome":"Olhar de Pedra","faz":"A cada 8 segundos, o golpe racha o alvo como pedra: ele recebe +{v}% de dano por 4 segundos.","v":[14,21,29,38],"dura":4,"volta":8,"media":0.5},
-  "dragon":{"nome":"Brasa do Dragão","faz":"Cada habilidade usada dá +{v}% de dano por 6 segundos, até 3 vezes.","v":[4,6,8,10],"pilhas":3,"dura":6,"media":2},
-  "demon":{"nome":"Fome do Abismo","faz":"O golpe crítico devolve {v}% do dano em vida.","v":[4,6,9,12],"media":0.9},
-  "rex":{"nome":"Faro de Sangue","faz":"Alvo sangrando recebe +{v}% de dano.","v":[15,20,25,30],"media":0.6}
+  "gryphon":{"nome":"Mergulho do Grifo","faz":"Alvo com mais de 75% da vida recebe +{v}% de dano.","sinal":"Mergulho","tipo":"cheia","v":[5,8,11,15],"vida":75,"media":0.35},
+  "rider":{"nome":"Ceifa do Cavaleiro","faz":"Alvo com menos de 35% da vida recebe +{v}% de dano.","sinal":"Ceifa","tipo":"fraca","v":[5,8,11,15],"vida":35,"media":0.35},
+  "minotaur":{"nome":"Fúria do Labirinto","faz":"Golpes seguidos no mesmo alvo dão até +{v}% de dano, com 5 golpes.","sinal":"Fúria","tipo":"mesmo","v":[5,8,11,15],"pilhas":5,"dura":6,"media":0.7},
+  "medusa":{"nome":"Olhar de Pedra","faz":"A cada 8 segundos, o golpe racha o alvo como pedra: ele recebe +{v}% de dano por 4 segundos.","sinal":"Pedra","tipo":"racha","v":[5,8,11,15],"dura":4,"volta":8,"media":0.5},
+  "dragon":{"nome":"Brasa do Dragão","faz":"Cada habilidade usada aumenta o dano por 6 segundos, até +{v}% com 3 habilidades.","tipo":"brasa","v":[5,8,11,15],"pilhas":3,"dura":6,"media":0.67},
+  "demon":{"nome":"Fome do Abismo","faz":"O golpe crítico devolve {v}% do dano em vida.","tipo":"cura","v":[2,3,4,5],"media":0.9},
+  "rex":{"nome":"Faro de Sangue","faz":"Alvo sangrando recebe +{v}% de dano.","sinal":"Faro","tipo":"sangra","v":[5,8,11,15],"media":0.6}
+ },
+ "sets":{
+  "glad":{"nome":"Grito de Guerra","faz":"Depois do E ou do R, você dá +{v}% de dano por 5 segundos.","tipo":"brasa","teclas":["e","r"],"v":[5,7,10,12,15,17,20,22,25],"pilhas":1,"dura":5,"media":0.7,"ids":["set-guarda-real-de-eldravya","set-campeao-de-eldravya"]},
+  "viking":{"nome":"Golpe de Misericórdia","faz":"Alvo com menos de 60% da vida recebe +{v}% de dano.","sinal":"Misericórdia","tipo":"fraca","v":[5,7,10,12,15,17,20,22,25],"vida":60,"media":0.6,"ids":["set-jarl-de-skaldheim","set-trovao-de-skaldheim"]},
+  "dwarf":{"nome":"Calor da Forja","faz":"Cada habilidade usada aumenta o dano por 6 segundos, até +{v}% com 3 habilidades.","tipo":"brasa","v":[5,8,11,14,17,20,22,25],"pilhas":3,"dura":6,"media":0.67,"ids":["set-mestre-ferreiro-de-thrundar","set-forja-viva-de-thrundar"]},
+  "monk":{"nome":"Ponto Fraco","faz":"A cada 8 segundos, o golpe abre um ponto fraco no alvo: ele recebe +{v}% de dano por 5 segundos.","sinal":"Ponto fraco","tipo":"racha","v":[5,7,10,12,15,17,20,22,25],"dura":5,"volta":8,"media":0.62,"ids":["set-mestre-de-ryukuzan","set-dragao-de-ryukuzan"]},
+  "arch":{"nome":"Tiro Certeiro","faz":"Alvo com mais de 50% da vida recebe +{v}% de dano.","sinal":"Certeiro","tipo":"cheia","v":[5,7,10,12,15,17,20,22,25],"vida":50,"media":0.55,"ids":["set-luar-de-sylvaren","set-crepusculo-de-sylvaren"]},
+  "mage":{"nome":"Eco Arcano","faz":"Depois de cada habilidade, você dá +{v}% de dano por 4 segundos.","tipo":"brasa","v":[5,7,10,12,15,17,20,22,25],"pilhas":1,"dura":4,"media":0.75,"ids":["set-magistrado-de-arka","set-arquimago-de-arka"]},
+  "pyro":{"nome":"Combustão","faz":"Golpes seguidos no mesmo alvo dão até +{v}% de dano, com 5 golpes.","sinal":"Combustão","tipo":"mesmo","v":[5,7,10,12,15,17,20,22,25],"pilhas":5,"dura":6,"media":0.7,"ids":["set-incendiario-de-arka","set-senhor-das-cinzas"]},
+  "clerig":{"nome":"Prece de Batalha","faz":"Depois do E, do R ou do F, você dá +{v}% de dano por 6 segundos.","tipo":"brasa","teclas":["e","r","f"],"v":[5,7,10,12,15,17,20,22,25],"pilhas":1,"dura":6,"media":0.7,"ids":["set-sacerdotisa-de-kadesh-ael","set-anjo-hazael"]},
+  "kharveth":{"nome":"Brasa de Kharveth","faz":"Depois de cada habilidade, você dá +{v}% de dano por 3 segundos.","tipo":"brasa","v":[5,7,10,12,15],"pilhas":1,"dura":3,"media":0.6,"ids":["set-cidadela-de-cinza"],"pecas":["sol-de-ambar","vigia-da-caldeira","peitoral-de-jade","aljava-de-azgarath","tomo-de-azgarath","bastao-de-azgarath","baculo-da-aurora","anel-da-bigorna","selo-das-brasas","pingente-do-coracao","gorjal-da-caldeira","relicario-da-chama","contas-da-forja"]},
+  "vorgath":{"nome":"Fúria do Oni","faz":"Alvo com menos de 35% da vida recebe +{v}% de dano.","sinal":"Oni","tipo":"fraca","v":[5,7,10,12,15],"vida":35,"media":0.35,"ids":["set-selo-do-oni"],"pecas":["faixa-de-kuro","orbe-do-ladrao-de-almas","anel-do-oni","selo-do-abismo","pingente-do-sangue","gorjal-do-oni","rodela-do-oni","aljava-do-oni","relicario-do-eclipse","contas-do-oni"]},
+  "morvane":{"nome":"Frio da Cripta","faz":"Alvo com mais de 75% da vida recebe +{v}% de dano.","sinal":"Cripta","tipo":"cheia","v":[5,7,10,12,15],"vida":75,"media":0.35,"ids":["set-cripta-lunar"],"pecas":["olho-do-ossario","codice-de-morvane","quebra-inverno","anel-da-cripta","selo-dos-esquecidos","pingente-da-vigilia","gorjal-da-cripta","paves-da-cripta","orbe-da-cripta","aljava-da-cripta","relicario-da-vigilia","contas-dos-esquecidos","lua-do-eclipse","lagrima-astral","aljava-das-rupturas","bastao-das-rupturas","lumenar"]}
  }}

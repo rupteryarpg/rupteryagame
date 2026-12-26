@@ -96,9 +96,12 @@ const viking={
  furia(o){if(!(o.furiaVista>worldTime)){o.furiaVista=worldTime+2.4;preso('vk-furia',o,2.4,{some:0,surge:0})}}
 };
 
-// Passiva dos itens de chefe (passivas.js): um lampejo do efeito do próprio chefe quando ela acende.
+// Passiva dos itens (passivas.js): um lampejo quando ela acende; na de chefe, do efeito dele.
 const PASSIVA={gryphon:m=>toca('gr-plumas',m.x,m.y-20,{flip:m.flip}),rider:m=>toca('cv-alma',m.x,m.y-6,{}),minotaur:m=>toca('mi-racha',m.x,m.y+6,{piso:true,flip:m.flip}),medusa:m=>toca('me-pedra',0,0,{follow:m,ate:.9}),
- dragon:o=>carga('fogo',o,false),demon:o=>toca('bt-sombra',o.x,o.y-20,{flip:o.flip}),rex:m=>toca('mb-mordida-p',m.x,m.y-12,{flip:m.flip})};
+ dragon:o=>carga('fogo',o,false),demon:o=>toca('bt-sombra',o.x,o.y-20,{flip:o.flip}),rex:m=>toca('mb-mordida-p',m.x,m.y-12,{flip:m.flip}),
+ // Dos conjuntos: nas que nascem de habilidade o lampejo sai da arma, nas outras aparece no monstro, sempre na cor da classe.
+ glad:o=>carga('ouro',o,false),dwarf:o=>carga('fogo',o,false),mage:o=>carga('arcano',o,false),clerig:o=>carga('luz',o,false),kharveth:o=>carga('fogo',o,false),
+ viking:m=>toca('bt-sangue',m.x,m.y-20,{}),monk:m=>toca('bt-raio',m.x,m.y-20,{}),arch:m=>toca('bt-folha',m.x,m.y-20,{}),pyro:m=>toca('bt-fogo',m.x,m.y-20,{}),vorgath:m=>toca('bt-sombra',m.x,m.y-20,{}),morvane:m=>toca('bt-gelo',m.x,m.y-20,{})};
 // Desenho que falha não pode levar junto o golpe nem a habilidade: vira relato e o jogo segue.
 const passiva=(k,o)=>{if(!o||typeof PASSIVA[k]!=='function')return;try{PASSIVA[k](o)}catch(e){if(typeof RPRelato!=='undefined')RPRelato.erro(e,'passiva '+k)}};
 // ───────────── Anão ─────────────
@@ -222,7 +225,7 @@ const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk,sam};
 // O golpe no corpo do monstro, com o efeito da classe.
 function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<de.x-1?-1:1;if(id==='viking'&&de?.trovao)viking.choque(m.x,y,k,s);else if(id==='viking'&&de?.furia)toca('bt-sangue',m.x,y,{flip:s<0});else KIT[id]?.toque?.(m.x,y,k,s)}
 // O que cada classe usa, para as folhas ficarem prontas antes da luta. O resto da tela (monstros do lugar) entra depois.
-const USA={pyro:['pyro','ca-fogo','bt-fogo'],mage:['arc','ca-arcano','bt-arcano','tr-arcano'],glad:['aco','po','bt-ouro'],cent:['aco','po','bt-ouro'],viking:['vk','po','bt-fogo','bt-raio','bt-sangue'],dwarf:['an','bt-fogo'],arch:['arq','bt-folha'],clerig:['luz','bt-luz'],monk:['mg','po'],sam:['sam','po','bt-gelo']};
+const USA={pyro:['pyro','ca-fogo','bt-fogo'],mage:['arc','ca-arcano','bt-arcano','tr-arcano'],glad:['aco','po','bt-ouro'],cent:['aco','po','bt-ouro'],viking:['vk','po','bt-fogo','bt-raio','bt-sangue'],dwarf:['an','bt-fogo'],arch:['arq','bt-folha'],clerig:['luz','bt-luz'],monk:['mg','po','bt-raio'],sam:['sam','po','bt-gelo']};
 const NOMES=Object.keys(EFEITOS),abre=l=>NOMES.filter(n=>l.some(q=>n===q||n.startsWith(q+'-')));
 function prepara(){
  if(typeof p==='undefined'||!p)return;
