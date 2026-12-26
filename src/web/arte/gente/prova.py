@@ -2,7 +2,7 @@
 import sys,os
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQUI,os.path.join(AQUI,'..')]
 from corpo import *; from quests import QUESTS; from contorno import contorno
-sys.path.insert(0,AQUI); from exporta import poses,QUEM      # o exporta daqui, não o dos pets
+sys.path.insert(0,AQUI); from exporta import poses,QUEM,QUESTS      # o exporta daqui, não o dos pets
 GENTE=QUESTS; img=lambda x:x.img() if hasattr(x,'img') else x
 from PIL import Image
 nomes=sys.argv[2:] or list(GENTE); Z=4; ims=[]

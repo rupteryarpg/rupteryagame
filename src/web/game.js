@@ -574,6 +574,13 @@ function abrirBencao(){
 // @include lateral-arte-caldeira.js
 // @include lateral-arte-fenda.js
 // @include lateral-arte-ruptura.js
+// @include lateral-arte-rx-gosma.js
+// @include lateral-arte-rx-ambar.js
+// @include lateral-arte-rx-pedra.js
+// @include lateral-arte-rx-opera.js
+// @include lateral-arte-rx-sol.js
+// @include lateral-arte-rx-mar.js
+// @include lateral-arte-rx-luas.js
 // @include lateral-arte-dino.js
 // @include lateral-arte-gvg.js
 // @include lateral-arte-cidade.js
@@ -837,6 +844,13 @@ for(const [id,base,name,nivel,espolio] of [
  // [selo vigia-da-ruptura]
  ['w_eye_fenda','w_eye','Vigia da Ruptura',6,' '] // rupturas das quests (quests.json); sem espólio próprio até o dono definir a recompensa
  // [/selo vigia-da-ruptura]
+ // [selo bichos-10-ao-50]
+ ,['w_satyr_fenda','w_satyr','Sátiro de Pedra',20,' '],['w_cyclops_fenda','w_cyclops','Ciclope de Pedra',21,' '],
+ ['w_satyr3_fenda','w_satyr3','Flautista do Teatro',25,' '],['w_mimic_fenda','w_mimic','Baú de Cena',26,' '],
+ ['w_orc_fenda','w_orc','Lutador Mascarado',35,' '],['w_centaur_fenda','w_centaur','Centauro da Arena',36,' '],
+ ['w_skeleton_fenda','w_skeleton','Marujo Afogado',40,' '],['w_gorgon1_fenda','w_gorgon1','Naga Pálida',41,' '],
+ ['w_wolf_fenda','w_wolf','Lobisomem das Duas Luas',45,' '],['w_harpy_fenda','w_harpy','Harpia da Lua',46,' ']
+ // [/selo bichos-10-ao-50]
 ]){
  const old=MOB_TYPES[base];if(!old||!units[base])throw Error('Variante sem original '+id);
  units[id]=units[base];
@@ -849,6 +863,7 @@ for(const [id,base,name,nivel,espolio] of [
 // seis (salas.js), a mais forte delas. Não tem Eco. Arte em sprites-chefes.js (arte/bichos/inferno.py e arte/chefes.py).
 units.w_rainha={...units.w_eye};register({id:'w_rainha',key:'rainha',name:'Rainha de Vorgath',level:95,range:3,height:166,kind:'fire',boss:true,semEco:true,skills:[{name:'Sopro do crânio',type:'labareda'},{name:'Manto em brasa',type:'manto'},{name:'Cortejo de crânios',type:'cortejo'},{name:'Coroação',type:'coroacao'}]},FRONTIERS[5]);
 definitions.w_rainha.resist={fire:75,dark:30,holy:-25,ice:-25};
+const DINO_RESIST={};
 // Chefes das quests: arte em sprites-quests.js, golpes em chefes-golpes.js. `quest` diz ao servidor que não são de sala (sem selo nem núcleo garantidos).
 // [selo chefe-olho]
 {units.q_olho={...units.w_eye};register({id:'q_olho',key:'olho',name:'Olho da Ruptura',level:6,range:2,height:36,kind:'dark',boss:true,quest:true,skills:[{name:'Encarar',type:'encarar'},{name:'Volta dos mundos',type:'ponteiro'},{name:'Chão partido',type:'placas'}]},FRONTIERS[3]);
@@ -862,6 +877,32 @@ definitions.w_rainha.resist={fire:75,dark:30,holy:-25,ice:-25};
  MOB_TYPES.w_rat_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana da Ruptura',level:5,hp:118,xp:77,gold:14,dmg:16};definitions.w_rat_fenda={level:5,family:'Fera',def:9,mdef:5,kind:'pierce',resist:{fire:-15,blunt:-10,poison:30}};
  VARIANTES.w_rat_fenda='w_rat_gigante';ESPOLIO_DE.w_rat_fenda='w_rat_gigante'}
 // [/selo ratazana-da-ruptura]
+// [selo chefes-10-ao-50]
+// Um chefe para cada ruptura do 10 ao 50, com arte, golpes e cena só dele. Vida e mordida saem de ferramentas/luta-quest.cjs: um herói do nível, sozinho.
+for(const [id,key,name,level,range,kind,nomes,golpes,forca] of [
+ ['q_gosma','gosma','Rei Gosma',11,2,'poison',['Cuspe cáustico','Coroa de lodo','Enchente'],['cuspe','salto','enchente'],{hp:3400,dmg:24,espera:[6,4.5]}],
+ ['q_colosso','colosso','Colosso Partido',21,2,'blunt',['Martelo da forja','Núcleo partido','Tremor'],['martelo','nucleo','tremor'],{hp:4600,dmg:32,espera:[6,4.5]}],
+ ['q_maestro','maestro','Maestro sem Rosto',26,4,'dark',['Dissonância','Último compasso','Holofote'],['pauta','compasso','holofote'],{hp:8400,dmg:50,espera:[5.8,4.3]}],
+ ['q_campeao','campeao','Campeão Esquecido',36,2,'slash',['Talho espectral','Juízo do sol','Duelo'],['trinca','juizo','duelo'],{hp:10800,dmg:67,espera:[5.6,4.2]}],
+ ['q_leviata','leviata','Leviatã Pálido',41,2,'pierce',['Maré de presas','Abismo voraz','Anéis de água'],['mare','abismo','aneis'],{hp:13500,dmg:76,espera:[5.6,4.2]}],
+ ['q_fera','fera','Fera das Duas Luas',46,2,'slash',['Garras gêmeas','Eclipse duplo','Rasgo'],['cacada','eclipse','rasgo'],{hp:15300,dmg:85,espera:[5.4,4]}]
+]){units[id]={...units.w_eye};register({id,key,name,level,range,height:36,kind,boss:true,quest:true,skills:nomes.map((name,i)=>({name,type:golpes[i]}))},FRONTIERS[3]);
+ Object.assign(MOB_TYPES[id],{magiaX:3.5,sobe:1},forca);VARIANTES[id]='w_eye';ESPOLIO_DE[id]=''}
+// A ratazana engolida e a gosma vêm da folha dos bichos (sprites-bichos.js), como as de Morvane e do esgoto.
+MOB_TYPES.w_ratazana_fenda={...MOB_TYPES.w_rat_gigante,name:'Ratazana Engolida',level:10,hp:197,xp:132,gold:24,dmg:28};definitions.w_ratazana_fenda={level:10,family:'Fera',def:14,mdef:11,kind:'poison',resist:{fire:-25,poison:60,slash:10}};
+VARIANTES.w_ratazana_fenda='w_rat_gigante';ESPOLIO_DE.w_ratazana_fenda=' ';
+MOB_TYPES.w_slime_fenda={...MOB_TYPES.w_slime,name:'Gosma da Ruptura',level:10,hp:197,xp:132,gold:24,dmg:28};definitions.w_slime_fenda={level:10,family:'Gosma',def:14,mdef:11,kind:'poison',resist:{poison:60,pierce:20,fire:-25,ice:-15}};
+VARIANTES.w_slime_fenda='w_slime';ESPOLIO_DE.w_slime_fenda=' ';
+// [/selo chefes-10-ao-50]
+// [selo chefe-15]
+// Vale dos Dinossauros (15): o Tirano e os dois bichos de lá, com a arte do pacote do dono (sprites-dinos.js) em outra cor. Som: do lagarto e da caveira.
+for(const [id,name,level,range,height,kind,base,resist,skills] of [
+ ['w_raptor_fenda','Raptor Jovem',15,1,50,'slash','liz',{ice:-18,nature:10},[{name:'Bote',type:'slash'},{name:'Garra em foice',type:'slash'}]],
+ ['w_dilo_fenda','Dilofossauro Jovem',16,4,54,'poison','w_skull',{poison:40,ice:-18,blunt:-8},[{name:'Cuspe ácido',type:'poison'}]]
+]){units[id]={...units.w_eye};register({id,key:'dino',name,level,range,height,kind,boss:false,skills},FRONTIERS[1]);units[id].lift=0;MOB_TYPES[id].range=range;VARIANTES[id]=base;ESPOLIO_DE[id]=' ';DINO_RESIST[id]=resist}
+units.q_tirano={...units.w_eye};register({id:'q_tirano',key:'tirano',name:'Tirano do Vale',level:16,range:2,height:36,kind:'pierce',boss:true,quest:true,skills:[{name:'Direto de ferro',type:'direto'},{name:'Fratura do vale',type:'fratura'},{name:'Debandada',type:'debandada'}]},FRONTIERS[3]);
+Object.assign(MOB_TYPES.q_tirano,{magiaX:3.5,sobe:1,hp:4300,dmg:28,espera:[6,4.5]});VARIANTES.q_tirano='w_eye';ESPOLIO_DE.q_tirano='';
+// [/selo chefe-15]
 // Bichos da ruptura dos dinossauros (evento, rupturas.json): arte em sprites-dinos.js (arte/dinos/dinos.py), golpes do T-Rex em chefes-golpes.js.
 // O nível aqui é só o da ficha do catálogo: dentro do evento cada herói enfrenta todos no próprio nível (RPRuptura.noNivel).
 // Cada linha: id, nome, alcance, altura, dano, de quem vêm o som e o espólio, elementos, golpes.
@@ -1299,6 +1340,16 @@ function installCombat(){
   const t=window.rupteryaRPG.monsterTypes,v=t[id],b=t[base];if(!v||!b)throw Error('Elementos: variante sem ficha '+id)
   if(b.ataque)v.ataque=b.ataque;if(b.resist)v.resist=b.resist;Armory.espolio[id]??=Armory.espolio[ESPOLIO_DE[id]]||[]
  }
+ // [selo elementos-10-ao-50] Chefes das quests: com o que batem e do que se defendem.
+ for(const [id,ataque,resist] of [['q_gosma',{blunt:40,poison:60},{poison:60,slash:12,fire:-20}],['q_colosso',{blunt:100},{slash:10,pierce:4,blunt:-20}],['q_maestro',{magic:40,dark:60},{dark:30,holy:-25}],
+  ['q_campeao',{slash:100},{slash:12,blunt:-12}],['q_leviata',{pierce:50,ice:50},{ice:35,poison:15,nature:-20}],['q_fera',{slash:50,fire:25,ice:25},{dark:20,ice:20,fire:-15}]])Object.assign(window.rupteryaRPG.monsterTypes[id],{ataque,resist});
+ window.rupteryaRPG.monsterTypes.w_satyr3_fenda.ataque={blunt:65,magic:35}; // a flauta bate em parte com o corpo: só magia passava da faixa das hunts
+ // [/selo elementos-10-ao-50]
+ // [selo elementos-15]
+ Object.assign(window.rupteryaRPG.monsterTypes.q_tirano,{ataque:{pierce:60,blunt:40},resist:{nature:20,slash:6,ice:-20}});
+ for(const [id,resist] of Object.entries(DINO_RESIST))Object.assign(window.rupteryaRPG.monsterTypes[id],{resist,ataque:{[MOB_TYPES[id].kind]:100}});
+ window.rupteryaRPG.monsterTypes.w_dilo_fenda.ataque={pierce:50,poison:50};
+ // [/selo elementos-15]
  for(const [id,resist] of Object.entries(DINOS)){const t=window.rupteryaRPG.monsterTypes[id];t.resist=resist;t.ataque={[MOB_TYPES[id].kind]:100}}
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
@@ -1652,12 +1703,14 @@ const RPFull=window.RPFull=(()=>{
   if(key==='buffsword'&&f>6&&f<10)f=10;// o clarão da folha dá lugar ao brado de efeitos.js
   return {id:actor,k:key,f:clamp(f,0,n-1)}
  }
+ // A folha pode vir em grade (cols), com eixo e pé só dela (ax, foot), com a ordem dos quadros (seq) e com o quanto cada quadro sobe do chão (sobe): sprites-quests.js.
  function draw(c,id,key,f,x,y,z,flip=false){
   const u=kits[id],v=u?.anims[key],im=imgs[id]?.[key];if(!v||!im?.naturalWidth)return;
   const part=key==='axe'||key==='dust';
+  if(v.seq)f=v.seq[f%v.seq.length];if(v.sobe)y-=v.sobe[f]||0;const col=v.cols?f%v.cols:f,lin=v.cols?Math.floor(f/v.cols):0;
   c.save();c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
   const w=Math.round(v.w*z),h=Math.round(v.h*z);
-  c.drawImage(im,v.w*f,0,v.w,v.h,-Math.round((part?v.w/2:u.ax)*w/v.w),-Math.round((part?v.h/2:u.foot)*h/v.h),w,h);c.restore()
+  c.drawImage(im,v.w*col,v.h*lin,v.w,v.h,-Math.round((part?v.w/2:v.ax??u.ax)*w/v.w),-Math.round((part?v.h/2:v.foot??u.foot)*h/v.h),w,h);c.restore()
  }
  // Pose of the original axe head in source pixels. Frames without a held axe have no current.
  const sockets={
@@ -1743,7 +1796,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   w_gorgon1:[[.93,6],[.56,4],[.68,6]],w_gorgon2:[[.95,6],[.56,4],[.69,6]],w_gorgon3:[[.93,6],[.68,6],[.56,4]]
  };
  const wake={w_wolf:['transformation',.6],w_mimic:['appear',.72],w_demon:['transition',.28]};
- const snake=id=>id.startsWith('w_gorgon');
+ const snake=id=>id.startsWith('w_gorgon'),conta=v=>v.seq?v.seq.length:v.n;
  const moves={
   w_centaur:['Corte em arco'],w_cerberus:['Mordida tripla'],w_golem:['Ruptura de pedra'],
   w_gargoyle:['Garra descendente','Corte rasante'],w_harpy:['Garras cortantes'],
@@ -1795,7 +1848,9 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-dinos.js
 window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  Object.assign(moves,{d_raptor:['Bote','Garra em foice'],d_trik:['Chifrada','Pisada']});for(const id in dinosKit){delete wake[id];delete idle[id]}
- for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit})){packs[id]=u;names[id]??=MOB_TYPES[id].name;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+ const valeKit={w_raptor_fenda:dinosKit.d_raptor,w_dilo_fenda:dinosKit.d_dilo};for(const id in valeKit){delete wake[id];delete idle[id]}moves.w_raptor_fenda=['Bote','Garra em foice'];
+ for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit,...valeKit})){packs[id]=u;names[id]??=MOB_TYPES[id].name;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+ for(const u of Object.values(questsKit))for(const v of Object.values(u.anims))if(v.de)v.src=u.anims[v.de].src;
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
  RPFull.enabled=id=>['dwarf','mage','pyro','clerig','arch','monk'].includes(id)||base.enabled(id);
@@ -1817,7 +1872,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   const cycle=rhythms[o.id];if(!cycle)return;
   let j=seq%cycle.length;
   if(o.id==='w_dragon')j=d>1||seq%3===2?1:0;
-  const key=j?'attack'+(j+1):'attack',[duration,index]=cycle[j],frames=packs[o.id].anims[key].n;
+  const key=j?'attack'+(j+1):'attack',[duration,index]=cycle[j],frames=conta(packs[o.id].anims[key]);
   const clip=pose(key,t,duration);
   clip.contact=(index+.23)*duration/frames;
   events.set(o,clip);
@@ -1861,17 +1916,25 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   const actor=id==='dwarf'||id==='huge',normal=!o.dead&&!o.aggro&&!o.bite&&!o.returning&&!walk;
   if(!actor&&(o.dead||o.returning||normal&&!hot))clean(o);
   const event=events.get(o),intro=rest.get(o);
-  if(o.dead){clip=pose('death',o.actionStart??t,.88)}
+  if(o.dead){clip=pose('death',o.actionStart??t,u.morre||.88)}
   else if(!actor&&valid(intro,t)&&!o.returning&&!o.bite&&o.aggro)clip=intro;
   else if(valid(event,t)&&(actor||((o.bite||event.resolved)&&!(o.stun>t)&&!o.returning)))clip=event;
   else if(hot&&o.action==='hurt')clip=pose('hurt',o.actionStart??t,o.actionDur||.24);
-  else if(hot&&(o.action.startsWith('attack')||RP_POSES[id]?.includes(o.action))&&!valid(event,t)&&!(o.stun>t))clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
+  else if(hot&&(o.action.startsWith('attack')||RP_POSES[id]?.includes(o.action))&&!valid(event,t)&&!(o.stun>t)){
+   clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
+   // O gesto do golpe (chefes-golpes.js): em que quadro o corpo está em cada instante, para o soco e o corte caírem junto com o dano.
+   if(o.gesto?.em===o.actionStart)clip.nos=o.gesto.nos
+  }
   else if(walk){
    k=snake(id)&&!o.aggro?'walk':a.run?'run':a.flying?'flying':a.move?'move':a.walk?'walk':'idle';
-   fps=k==='run'?12:k==='flying'?9:id==='huge'?7:10;
+   fps=u.fps?.[k]||(k==='run'?12:k==='flying'?9:id==='huge'?7:10);
   }else if(snake(id)&&o.aggro)k='idle2';
   else if(!actor&&normal&&idle[id]){k=idle[id];freeze=id==='w_mimic'}
-  if(clip){
+  if(k==='idle'&&u.fps?.idle)fps=u.fps.idle;
+  if(clip?.nos){
+   const age=t-clip.start,N=clip.nos;let i=0;while(i<N.length-2&&age>=N[i+1][0])i++;
+   const [t0,f0,k0]=N[i],[t1,f1]=N[i+1];k=k0;f=clamp(Math.round(f0+(f1-f0)*clamp((age-t0)/Math.max(.001,t1-t0),0,1)),0,a[k].n-1)
+  }else if(clip){
    k=clip.k;
    let u0=clamp((t-clip.start)/clip.dur,0,.9999999);
    if(k==='mountain'){
@@ -1889,10 +1952,10 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
     else{k='attack';u0=.375+(.625*(u0-.46)/.54)}
    }
    if(!a[k])k='idle';
-   f=Math.floor(u0*a[k].n)
+   f=Math.floor(u0*conta(a[k]))
   }else{
    if(!a[k])k='idle';
-   f=freeze?0:Math.floor((t+(o.phase||0))*fps)%a[k].n
+   f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
   }
   return {id,k,f,dx,dy,flip:!!o.flip!==!!u.mirror}
  }
@@ -1923,9 +1986,9 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   if(!extra(o.id))return base.render(c,o,t);
 
   const u=packs[o.id],v=state(o,t),z=u.scale,age=t-(o.actionStart??t);
-  if(o.dead&&o.cfg?.front&&age>1.22)return;
+  const some=u.morre?u.morre+.6:1.22;if(o.dead&&o.cfg?.front&&age>some)return;
   c.save();c.imageSmoothingEnabled=false;
-  if(o.dead&&o.cfg?.front)c.globalAlpha*=clamp((1.22-age)/.4,0,1);
+  if(o.dead&&o.cfg?.front)c.globalAlpha*=clamp((some-age)/.4,0,1);
   const x=o.x+v.dx,y=o.y+v.dy;
   if(!o.dead&&!o.silhueta){
    c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(x),Math.round(v.id==="dwarf"&&v.dy<0&&!v.dx?o.y:y),Math.min(o.cfg?.boss?64:25,Math.round(u.width*z*(o.cfg?.boss?.42:.34))),o.cfg?.boss?9:4,0,0,2*Math.PI);c.fill()
@@ -1984,7 +2047,9 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  }
  RPFull.render=sprite=render;RPFull.state=state;
  window.addEventListener('rp-hunt-travel',()=>{mirror.clear();if(p)clean(p);for(const o of monsters)clean(o)});
- return {extra,names,packs,rhythms,moves,awaken,start,finish,clean,dash,projectile,state,render}
+ // Onde está a mão, a boca ou a arma do chefe agora: [px à frente, px acima do pé]. Sem ponto medido, nada.
+ function ponto(o,nome,t=worldTime){const v=state(o,t),u=packs[o.id],A=u?.anims[v.k],P=u?.pontos?.[A?.de||v.k]?.[nome],s=A?.seq,f=s?s[v.f%s.length]:v.f;return P?[P[f*2],P[f*2+1]]:null}
+ return {extra,names,packs,rhythms,moves,awaken,start,finish,clean,dash,projectile,state,render,ponto}
 })();
 
 // @include regras-hunt.js
@@ -2010,10 +2075,11 @@ const Sprites=(()=>{
  function load(id){
   const a=queue.get(id);if(!a)return Promise.resolve();
   queue.delete(id);
-  return Promise.all(Object.entries(a.anims).map(([name,v])=>one(imgs[id][name],v.src).then(()=>{imgs[id][name]=RPCor.tinge(id,imgs[id][name])})))
+  return Promise.all(Object.entries(a.anims).filter(([,v])=>!v.de).map(([name,v])=>one(imgs[id][name],v.src).then(()=>{imgs[id][name]=RPCor.tinge(id,imgs[id][name])}))).then(()=>{for(const [name,v] of Object.entries(a.anims))if(v.de)imgs[id][name]=imgs[id][v.de]})
  }
  async function rest(){
-  for(const id of [...queue.keys()]){
+  for(const [id,a] of [...queue]){
+   if(a.sozinho)continue;// chefe de quest: a folha é grande e só desce para quem entra na ruptura dele (rp-hunt-travel) ou abre a ficha dele na wiki
    try{await load(id)}catch(e){console.warn(id,e)}
   }
  }

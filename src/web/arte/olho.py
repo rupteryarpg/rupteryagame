@@ -118,7 +118,8 @@ if __name__=='__main__':
     for k,v in kit.items():out[k]={'n':len(v),'w':int(X1-X0),'h':int(Y1-Y0),'src':uri(np.concatenate([a[Y0:Y1,X0:X1] for a in v],1))}
     # ritmo: [duração do golpe comum, quadro em que ele fere], para attack e attack2: o olho aberto é o quadro do dano
     d={'q_olho':{'w':int(X1-X0),'foot':int(pe-Y0),'ax':int(CX-X0),'height':int(al[-1]-al[0]+1),'width':86,'scale':1,'mirror':False,'four':False,'lift':12,'alto':int(pe-al[0]),'anims':out,'olho':[7,int(pe-CY-1)+12],'ritmo':[[.55,8],[.55,7]]}}
-    dest=os.path.join(AQUI,'..','sprites-quests.js');open(dest,'w',encoding='utf8').write('// Chefes das quests. Gerado por arte/olho.py. Não editar à mão.\nconst questsKit='+json.dumps(d,separators=(',',':'))+';\n');print({k:(v if not isinstance(v,dict) else {a:b['n'] for a,b in v.items()}) for k,v in d['q_olho'].items()},os.path.getsize(dest)//1024,'KB')
+    dest=os.path.join(AQUI,'..','sprites-quests.js');velho=open(dest,encoding='utf8').read() if os.path.exists(dest) else '{}';d={**json.loads(velho[velho.index('{'):velho.rindex('}')+1]),**d}      # os outros chefes das quests (chefe_kit.py) ficam como estão
+    open(dest,'w',encoding='utf8').write('// Chefes das quests. Gerado por arte/olho.py. Não editar à mão.\nconst questsKit='+json.dumps(d,separators=(',',':'))+';\n');print({k:(v if not isinstance(v,dict) else {a:b['n'] for a,b in v.items()}) for k,v in d['q_olho'].items()},os.path.getsize(dest)//1024,'KB')
     if len(sys.argv)>1:
         S=Image.new('RGBA',(W*12,H*len(kit)),(104,92,120,255))
         for j,v in enumerate(kit.values()):

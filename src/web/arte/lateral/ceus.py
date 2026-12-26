@@ -516,9 +516,9 @@ def ovo(w,h,seed,p,manchas,rachado_=0):
     o=vazio(w,h);yy,xx=grade(w,h);v=(yy-h*.56)/(h*.5);l=w/2*(1-.10*np.clip(-v,0,1));X=(xx-(w-1)/2)/l;V=np.where(v<0,v/1.12,v*1.14);d=X*X+V*V;m=d<1;t=.60-.30*X-.26*V-.18*(d>.82)+(fbm(w,h,8,8,seed,2)-.5)*.2;o[m]=cheia(w,h,p,t)[m];z=m&(fbm(w,h,7,6,seed+1,2)>.62);o[z]=cheia(w,h,manchas,t)[z]
     if rachado_:trinca(o,seed+2,p,5,comp=(8,18))
     return contorna(o,'%02x%02x%02x'%tuple(p[0]))
-def agulhao(w,h,seed,p,mato,ponta=.55,degraus=3,pe=1.25):
+def agulhao(w,h,seed,p,mato,ponta=.55,degraus=3,pe=1.25,folga=14):
     """torre de rocha alta e fina: colunas de pedra, beirais curtos com sombra embaixo e relva que escorre do alto"""
-    M=14;W=w+2*M;yy,xx=grade(W,h);v=yy/h;c=(W-1)/2+(linha(h,60,seed,2)-.5)[:,None]*w*.22;l=w/2*(ponta+(1-ponta)*v**.8)*(.80+.34*(ruido(2,h,2,22,seed+1)[:,:1]))*np.where(v>.9,1+(pe-1)*(v-.9)*4,1);topo=5+7*ruido(W,2,12,2,seed+2)[0]+np.clip(np.abs(xx-c)/l-.5,0,1)*16;R=random.Random(seed);m=(np.abs(xx-c)<l)&(yy>topo);B=[]
+    M=folga;W=w+2*M;yy,xx=grade(W,h);v=yy/h;c=(W-1)/2+(linha(h,60,seed,2)-.5)[:,None]*w*.22;l=w/2*(ponta+(1-ponta)*v**.8)*(.80+.34*(ruido(2,h,2,22,seed+1)[:,:1]))*np.where(v>.9,1+(pe-1)*(v-.9)*4,1);topo=5+7*ruido(W,2,12,2,seed+2)[0]+np.clip(np.abs(xx-c)/l-.5,0,1)*16;R=random.Random(seed);m=(np.abs(xx-c)<l)&(yy>topo);B=[]
     for k in range(degraus):
         y=int(h*(.22+.62*(k+R.random()*.7)/degraus));s=1 if (k+seed)%2 else -1;lx=l[y,0] if l.ndim>1 else l;x=int((c[y,0] if c.ndim>1 else c)+s*float(np.ravel(lx)[0])*R.uniform(.72,.92));a=int(w*R.uniform(.14,.24))+4;B.append((x,y,a));m|=(np.abs(xx-x)/a)**1.6+np.where(yy<y,(y-yy)/3.,(yy-y)/(5.+a*.55))**1.2<1
     m=quebra(m,seed+3,3,9);o=escarpa(m,seed+4,p,5,6,.30);f=ruido(W,h,20,3,seed+6)>.86;z=m&f;o[z,:3]=(o[z,:3]*.7).astype(np.uint8)

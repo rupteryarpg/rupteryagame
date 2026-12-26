@@ -19,7 +19,7 @@ from PIL import Image
 AQUI=os.path.dirname(os.path.abspath(__file__));WEB=os.path.join(AQUI,'..');REGUA=os.path.join(WEB,'..','..','docs','regua-corpo.json')
 REPROVADO=os.path.join(WEB,'..','..','docs','referencias','reprovados','corpo','sprites-gente.js')
 # quem tem perna à mostra; saia comprida, bicho, cogumelo e golem ficam de fora. O Aprendiz trabalhando (`faz`) está preso, com um joelho no chão: não se mede. Coluna do que ele carrega apoiado no chão, para não contar como perna.
-GENTE=dict(marujo=0,samurai=0,robo=9,mercador=9,crianca=0,varredor=8,tratadora=8,bardo=0,alien=0,guarda=9,taverneiro=0,cartografa=0,aprendiz=0)
+GENTE=dict(marujo=0,samurai=0,robo=9,mercador=9,crianca=0,varredor=8,tratadora=8,bardo=0,alien=0,guarda=9,taverneiro=0,cartografa=0,aprendiz=0,limpador=0,cacadora=0,escultor=0,barda=0,gladiador=0,barqueiro=0,astronoma=0)
 ESQ=dict(cartografa=-9)      # a barra do casaco dela passa atrás da bota e contava como pé
 ALT=34
 LARGOS=('samurai','taverneiro')      # base aberta, de luta; os outros ficam de pé, como o Cavaleiro e o Arqueiro
@@ -47,7 +47,7 @@ def marcas(f):
                 if finos:pior=int(all(finos) if modo!='anda' else sum(finos)>=len(finos)/2);print(f'{n} {modo}: perna fina em {sum(finos)} de {len(finos)} quadros') if '-v' in sys.argv else None      # andando, com o toco no ar não dá para medir
                 if pior<m.get('min',1):falta.append((n,modo,nome,pior,m.get('min',1)))
     return falta
-OLHOS=('taverneiro','marujo','samurai','mercador','crianca','varredor','tratadora','feirante','bardo','cartografa','aprendiz')
+OLHOS=('taverneiro','marujo','samurai','mercador','crianca','varredor','tratadora','feirante','bardo','cartografa','aprendiz','limpador','cacadora','escultor','barda','gladiador','barqueiro','astronoma')
 def acha_olho(im,w,i,dx):
     """[(x,y)]: o branco do olho de cada rosto do quadro que segue o molde dos heróis"""
     q=im[:,i*w:i*w+w];c=max(0,-dx-8);linhas=np.flatnonzero((q[...,3]>99)[:,c:-dx+12].any(1));L=[];topo=linhas[0]

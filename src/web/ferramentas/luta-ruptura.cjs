@@ -22,7 +22,7 @@ const [classe,nivel,N,MIN,RAR]=[process.argv[2],+process.argv[3],+(process.argv[
   const medeDe=j.trafego.length,medeT=Date.now();await sql(`update ${P}dungeons set evento=evento||jsonb_build_object('em',extract(epoch from now()))`)
   await p.evaluate(()=>{const l=window.__golpes={rex:[],resto:[]},d=damagePlayer;damagePlayer=function(n,m){const h=p.hp,r=d.apply(this,arguments);if(p.hp<h)(m?.id==='d_rex'?l.rex:l.resto).push((h-p.hp)/p.maxhp);return r}})
   // Ajudantes: a cada segundo, os outros N-1 tiram do alvo do herói a mesma vida que ele tirou nesse segundo.
-  const PAS=[[63,3],[0,16],[63,29]],t0=Date.now();let t=t0,ha=0,quedas=0,olho=0,min=100,q0=await p.evaluate(()=>RPConsumiveis.quantos?.('vida')??rupteryaRPG.bag().length),antes={}
+  const PAS=[[63,3],[63,16],[63,29]],t0=Date.now();let t=t0,ha=0,quedas=0,olho=0,min=100,q0=await p.evaluate(()=>RPConsumiveis.quantos?.('vida')??rupteryaRPG.bag().length),antes={}
   while(Date.now()-t0<MIN*60000){
    if(process.env.REX&&(await p.evaluate(()=>RPRuptura.ver().ev?.[0]||0))<6)await sql(`update ${P}olimpo_spawns set hp=null,wakes=now()+interval '1 day',generation=generation+1 where i between 20000 and 20099 and (wakes is null or wakes<now()+interval '1 minute')`)
    const s=await p.evaluate(()=>({morto:p.dead,hp:Math.round(100*p.hp/p.maxhp),andar:RPDungeon.estado().andar,ev:RPRuptura.ver().ev,on:RHUNT.farm().on,passa:RPRuptura.passa(RPDungeon.estado().andar),rex:RPRuptura.rex()&&!RPRuptura.rex().dead?Math.round(100*RPRuptura.rex().hp/RPRuptura.rex().maxhp):null,bolsa:rupteryaRPG.bag().length}))

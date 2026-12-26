@@ -18,7 +18,7 @@ const mapa=+process.argv[2],classe=process.argv[3],nivel=+process.argv[4],MIN=+(
   await j.por(p,e.x-1,mapa*64+(e.f===1?8:32)+2);await ate(()=>!document.querySelector('#rp-dg').hidden);await p.evaluate(()=>RPDungeon.entrar());await ate(()=>RPDungeon.zona(Frontier.huntAt(p).id));await p.waitForTimeout(1500)
   if(process.env.COVIL){const v=await p.evaluate(()=>RPDungeon.estado().corrida.v);await sql(`update rp_pixel_private.olimpo_spawns set hp=null,wakes=now()+interval '1 day',generation=generation+1 where i between $1 and $1+74`,[20000+v*100]);await ate(()=>RPDungeon.vivos(2)===0)}
   await p.evaluate(()=>{const l=window.__golpes={p:[],e:[]},d=damagePlayer;damagePlayer=function(n,m){const h=p.hp,r=d.apply(this,arguments);if(p.hp<h)(m?.index%100===75?l.p:l.e).push((h-p.hp)/p.maxhp);return r}})
-  const PAS=[[63,3],[0,16],[63,29]],t0=Date.now();let n=0,t=Date.now(),minimo=100,ligado=false
+  const PAS=[[63,3],[63,16],[63,29]],t0=Date.now();let n=0,t=Date.now(),minimo=100,ligado=false
   const pocoes=()=>p.evaluate(()=>p.pots+rupteryaRPG.bag().filter(i=>/pocao|vida|mana/.test(i)).length),q0=await pocoes()
   while(Date.now()-t0<MIN*60000){
    const s=await p.evaluate(()=>({morto:p.dead,hp:Math.round(100*p.hp/p.maxhp),andar:RPDungeon.estado().andar,v:[0,1,2,3].map(RPDungeon.vivos),on:RHUNT.farm().on,premier:RPDungeon.estado().corrida?.premier}))

@@ -454,5 +454,209 @@
    ],
    "min": 50
   }
+ },
+ "limpador": {
+  "escovão": {
+   "cores": "WlTmM",
+   "onde": [
+    -24,
+    -6,
+    -44,
+    -6
+   ],
+   "min": 58
+  },
+  "chapéu de chuva amarelo": {
+   "cores": "YAo",
+   "onde": [
+    -14,
+    10,
+    -39,
+    -26
+   ],
+   "min": 33
+  },
+  "vela na aba": {
+   "cores": "OyC",
+   "onde": [
+    2,
+    14,
+    -42,
+    -28
+   ],
+   "min": 2
+  }
+ },
+ "cacadora": {
+  "pele de lobo": {
+   "cores": "lgWcb",
+   "onde": [
+    -14,
+    14,
+    -44,
+    -22
+   ],
+   "min": 73
+  },
+  "trança loira": {
+   "cores": "YAoR",
+   "onde": [
+    -24,
+    2,
+    -34,
+    -10
+   ],
+   "min": 71
+  }
+ },
+ "escultor": {
+  "barba branca": {
+   "cores": "glc",
+   "onde": [
+    -6,
+    14,
+    -28,
+    -16
+   ],
+   "min": 51
+  },
+  "faixa vermelha": {
+   "cores": "Rv",
+   "onde": [
+    -14,
+    12,
+    -36,
+    -26
+   ],
+   "min": 18
+  },
+  "avental de couro escuro": {
+   "cores": "Mm",
+   "onde": [
+    -10,
+    12,
+    -22,
+    -4
+   ],
+   "min": 60
+  },
+  "marreta nas costas": {
+   "cores": "4l32",
+   "onde": [
+    -20,
+    -2,
+    -44,
+    -26
+   ],
+   "min": 20
+  }
+ },
+ "barda": {
+  "chapéu com pena": {
+   "cores": "RVvOoYreA",
+   "onde": [
+    -24,
+    18,
+    -46,
+    -24
+   ],
+   "min": 67
+  },
+  "alaúde nas costas": {
+   "cores": "oATmY",
+   "onde": [
+    -26,
+    -4,
+    -36,
+    -4
+   ],
+   "min": 23
+  }
+ },
+ "gladiador": {
+  "elmo de bronze": {
+   "cores": "oAYmRr",
+   "onde": [
+    -14,
+    14,
+    -44,
+    -22
+   ],
+   "min": 53
+  },
+  "saiote de tiras": {
+   "cores": "RvmTYo",
+   "onde": [
+    -12,
+    14,
+    -18,
+    -4
+   ],
+   "min": 86
+  }
+ },
+ "barqueiro": {
+  "capuz azul": {
+   "cores": "nbcXuU",
+   "onde": [
+    -14,
+    14,
+    -44,
+    -20
+   ],
+   "min": 57
+  },
+  "remo nas costas": {
+   "cores": "mTM",
+   "onde": [
+    -26,
+    -4,
+    -60,
+    -4
+   ],
+   "min": 86
+  },
+  "lampião": {
+   "cores": "yYCo",
+   "onde": [
+    -22,
+    22,
+    -26,
+    -2
+   ],
+   "min": 4
+  }
+ },
+ "astronoma": {
+  "coque de prata": {
+   "cores": "Wlg",
+   "onde": [
+    -16,
+    10,
+    -38,
+    -24
+   ],
+   "min": 62
+  },
+  "pentes de lua": {
+   "cores": "yY",
+   "onde": [
+    -12,
+    8,
+    -39,
+    -30
+   ],
+   "min": 6
+  },
+  "esfera de latão": {
+   "cores": "yYo",
+   "onde": [
+    0,
+    18,
+    -18,
+    -2
+   ],
+   "min": 25
+  }
  }
 }

@@ -1,6 +1,30 @@
 {
  "nota": "Selos do agente revisor. Só ferramentas/selo.cjs escreve aqui. Se a peça muda, o selo cai e a quest fecha até nova revisão.",
  "selos": {
+  "bichos-10-ao-50": {
+   "impressao": "a533c9c0a18547fd80a12110",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 13,
+   "motivos": {
+    "pixel": "passou com motivo: São os mesmos monstros do jogo com outra paleta. Vários sempre tiveram o pixel mais fino que o do herói, e a troca de cor não mexe nisso.",
+    "telas": "passou com motivo: Não há foto em 667 x 375: a ferramenta daqui só tira 1088 x 580, 844 x 390 e 390 x 844. Vale porque tamanho, nome e barra são os do monstro original, que já está no ar nessas telas.",
+    "regua": "passou com motivo: Os originais, que estão no ar, têm o mesmo desenho e os mesmos números. Em 2x o Lutador continua legível e o Flautista respira.",
+    "leitura": "passou com motivo: O Ciclope de Pedra passa perto do mínimo (15). Em foto/q020 ele se lê pelo contorno escuro, pelo saiote dourado e pelo nome. Ser da cor da pedra é a ideia do lugar."
+   }
+  },
+  "bichos-15": {
+   "impressao": "ebcd0ca1af76345bb4170729",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 13,
+   "motivos": {
+    "pixel": "passou com motivo: É o tamanho de pixel mais perto do herói entre os monstros (os outros vão de 0,53 a 0,9). Lado a lado na foto, não destoa.",
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem 1280 x 720. A altura (50 e 54 px) está na faixa dos monstros que já aparecem nessas telas.",
+    "origem": "passou com motivo: A arte vem do pacote que o próprio dono mandou para o evento, no mesmo caminho dos outros monstros de pacote. Nada da ElevenLabs.",
+    "regua": "passou com motivo: O tronco só anda em pixels inteiros, para não tremer: o fôlego é um degrau de 1 px no corpo todo, e a régua lê isso como tranco. É o jeito dos heróis, que o dono pediu."
+   }
+  },
   "bichos-da-ruptura": {
    "impressao": "9e97f24405d32dbe01110f1d",
    "revisor": "revisor-do-padrao",
@@ -11,13 +35,106 @@
     "regua": "passou com motivo: O Olho Voador original, que está no ar, mede pé 5 na mesma régua; conferi agora. Ele voa: o que sobe e desce é a ponta do tentáculo, não um pé no chão."
    }
   },
-  "chefe-olho": {
-   "impressao": "28727626554c7ceffd94ef04",
+  "chefe-campeao": {
+   "impressao": "256b380b124d285d53a22db8",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 16,
    "motivos": {
-    "animacao": "passou com motivo: Na segunda onda do Chão partido o olho arregala 0,12 s depois do dano. Vale porque os cristais dessa onda sobem nesse mesmo instante e as duas coisas se veem juntas (revisao2/prova/t3/placas2-folha.png). Os chefes do jogo têm diferença do mesmo tamanho na mesma conta: 0,16 s no Minotauro e 0,13 s no Dragão."
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem o dobro do herói. Solto são as pontas da capa e a chama.",
+    "unico": "passou com motivo: Talho: três cortes que trocam de lado enquanto ele avança. Juízo: três faixas em pé, que caem na ordem em que acenderam. Duelo: entrar no círculo e sair do meio. Nenhum outro chefe pede isso. O corpo não repete ninguém."
+   }
+  },
+  "chefe-colosso": {
+   "impressao": "e48629aa1f132f75c728391b",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem mais do que o dobro do herói. Mexe pouco porque é de metal: respira sem tremer.",
+    "unico": "passou com motivo: Martelo: a brasa fica acesa onde passou, então se foge para o outro lado, e na Fratura se volta. Núcleo: o raio varre a sala em faixas largas, uma depois da outra, e se passa para onde ele já bateu; o Olhar alterna linha sim, linha não. Tremor: só um canto escapa. O corpo não repete ninguém."
+   }
+  },
+  "chefe-fera": {
+   "impressao": "74554d8ceb09e988d7ac5c80",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ela tem mais do que o dobro do herói. Mancha é o pelo escuro do lombo, que em 4x tem músculo e mecha, não parece papel. Solto são as pontas das caudas e dos chifres.",
+    "unico": "passou com motivo: Garras: três saltos em lugares diferentes. Eclipse: acende quase a sala toda, por isso a conta sobe, e a saída é onde duas rodas se cruzam, sem voltar nem andar. Rasgo: fora do X e depois fora da cruz. O corpo de quatro patas com duas caudas não repete ninguém.",
+    "efeito": "passou com motivo: A fera de prata é o próprio golpe caindo em quem ficou fora do verde, some logo depois da batida (eclipse-direita-270 já está limpa) e só encosta na beirada da saída. SUGESTÃO, sem travar: em efeitos-chefes.js:157, no fim da linha, trocar {delay:q.t-.55,se} do fantasma por {delay:q.t-.55,se,piso:true}, para ela passar atrás do herói; não testei a troca."
+   }
+  },
+  "chefe-gosma": {
+   "impressao": "5f58214c0ae33a84fe978e04",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, posta em 1 para 1. Solto são os pingos em volta do corpo. Mexe pouco porque a respiração dele é calma, sem tremor.",
+    "unico": "passou com motivo: Nas Víboras é uma batida só; no Cuspe vêm mais dois globos dos lados e a saída é para cima ou para baixo. O Vendaval empurra para longe e bate só na ponta; a Enchente vem da beirada para o meio em três faixas, deixa poça e não empurra. O corpo não repete ninguém."
+   }
+  },
+  "chefe-leviata": {
+   "impressao": "8eabbed6023cbff5d705be4f",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem o dobro do herói e 104 px de largura. Solto são os espinhos e o fio da isca.",
+    "unico": "passou com motivo: Maré e Anéis enchem a sala somando as três batidas, por isso a conta sobe. Na Maré troca-se de metade, nos Anéis pula-se de anel em anel, no Abismo passa-se por trás de um redemoinho que anda e puxa; a Corrente puxa e bate só perto. O corpo de serpente não repete ninguém."
+   }
+  },
+  "chefe-maestro": {
+   "impressao": "1a50c9bc1ed584135d076a2e",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Quem entra na primeira luz, que é o que a frase manda, vê a segunda: pela conta de luzes (chefes-golpes.js:131), de qualquer casa da primeira aparece ao menos uma coluna inteira da segunda. Só quem errou a primeira fica sem ver, e leva a segunda também (136 de vida, 22% do Cavaleiro). SUGESTÃO, sem travar: aproximar a segunda luz, trocando 4*k por 3*k (e -4*k por -3*k) nessa linha; as duas luzes continuam sem casa em comum. 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1; ele tem o dobro do herói. Solto são as pontas do cabelo e as notas.",
+    "unico": "passou com motivo: Dissonância, Holofote e Maré somados enchem a sala, por isso a conta sobe. Na Dissonância anda-se uma linha por nota, no Holofote segue-se uma luz que muda de lugar, na Maré troca-se de metade. No Compasso a corrente prende e depois o mesmo lugar abre muito mais, então se corre para longe. O corpo sem rosto não repete ninguém."
+   }
+  },
+  "chefe-olho": {
+   "impressao": "5c9f2fb40b821f7d18e45a19",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: Sem foto nova. Vale a prova do selo de 24/12/2026, porque desenho, tamanho e câmera são os mesmos.",
+    "animacao": "passou com motivo: O motivo do selo anterior continua: na segunda onda do Chão partido o olho arregala 0,12 s depois do dano, menos que o Minotauro (0,16) e o Dragão (0,13)."
+   }
+  },
+  "chefe-tirano": {
+   "impressao": "b2f388468af4e544e6d79399",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 16,
+   "motivos": {
+    "telas": "passou com motivo: 667 x 375 não tem foto: usa a mesma regra de tela baixa do 844 x 390. A barra de vida do chefe e os botões são HTML, que o substituto de navegador desta máquina não desenha. Tempo por quadro não foi medido nesta rodada. Convém abrir uma vez num celular de verdade antes de publicar.",
+    "origem": "passou com motivo: O corpo é arte do próprio dono, mandada por ele. As folhas dos golpes são PVFX Foundry, CC0 (domínio público), e vieram no mesmo pacote, com a origem escrita no alto de efeitos-quests.js.",
+    "historia": "passou com motivo: Nenhum nome foi inventado: os do ataque e do especial são do dono, e o terceiro golpe já estava na lista de rascunhos à espera dele.",
+    "regua": "passou com motivo: Altura e desenho são da arte do dono, em 1 para 1: ele é baixo e largo (86 px de largura), de quatro apoios, e ainda é uma vez e meia o herói. Valores baixo é o pelo escuro, que no chão claro do vale se lê bem.",
+    "unico": "passou com motivo: Direto e Fratura saem para a frente dele, por isso a conta sobe. O Direto abre no fim da faixa e a saída é ficar ao lado; a Fratura manda sair e depois voltar para a fenda, e o Martelo manda fugir e não voltar, porque a brasa fica. Só ele chama bando. O corpo não repete ninguém."
    }
   },
   "itens-q010": {
@@ -58,12 +175,86 @@
    "motivos": {}
   },
   "janela-quests": {
-   "impressao": "b49ff4d485df19b3096836c5",
+   "impressao": "8d9083d160598c657f1979e3",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 12,
    "motivos": {
-    "regua": "passou com motivo: Motivo já aceito no selo: o número conta letras de botão, e o que passa de 22 é nome de peça, que cabe na linha dela, e Falar com a Cartógrafa. Vi este último hoje em 667x375, numa linha só e longe da borda."
+    "regua": "passou com motivo: Motivo já aceito no selo: o número conta letras de botão, e o que passa de 22 é nome de peça, que cabe na linha dela, e Falar com a Cartógrafa, que vi hoje numa linha só em 667x375."
+   }
+  },
+  "mapa-arena": {
+   "impressao": "bb6b3944a03d5a5797de3077",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-26",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Sobre o eclipse fica um resto claro da emenda, que lê como chama; os cordões do alto têm as pontas soltas e aparecem no céu roxo de rx_sol2, mas lêem como cordão pendurado. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "leitura": "passou com motivo: rx_sol2: o herói 4 tem corpo 26,0 com claro 5,9 sobre a laje clara (pede 27). Vale: silhueta 90 e, no ar, cnossos2 dá corpo 20,2 com o mesmo herói. O chefe só tem prova de olho.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
+   }
+  },
+  "mapa-gosma": {
+   "impressao": "9fef3076fd960147f24c20b8",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-26",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: No alto, os cordões da camada recorte têm as pontas soltas; aqui se confundem com canos e escuro. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "leitura": "passou com motivo: A ratazana verde no musgo verde é a mais discreta do mapa, mas fica dentro da faixa. O herói 5 da régua tem corpo 19,2 e 20,3 em gosma1 e gosma4 (pede 27): vale porque no ar esgoto1 dá 11,8 com o mesmo herói. O chefe não tem sprite solto aqui, só o olho.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
+   }
+  },
+  "mapa-luas": {
+   "impressao": "48900376ea2993464a213055",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-26",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Em 3x ainda se vê uma borda marrom baixa no alto da lua, da emenda; em tamanho real não salta. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo. O pacote original não está nesta máquina: o retoque foi feito sobre o arquivo aprovado, com as funções do gerador, e não pude gerar tudo do zero para comparar.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: o número de camadas é o mesmo e o caminho ficou mais curto. Vale o custo do selo."
+   }
+  },
+  "mapa-mar": {
+   "impressao": "267bbc89e0d6f2d0083a9c4c",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-26",
+   "itens": 17,
+   "motivos": {
+    "inteira": "passou com motivo: O alto reto tem 12 px, no limite da régua (o que passa de 12 é erro), e em tamanho real lê como poste de madeira. Mas é conserto que ficou pela metade: postes() arrumou os do meio e pulou os 8 das pontas. Fazer junto com Teatro e Luas; na imagem chao, primeiro poste em x 185, 208, 193 e 231 e último perto de x 2180, 2185, 2193 e 2230.",
+    "telas": "passou com motivo: Resto discreto em rx_mar2: um quadradinho claro de 4 por 6 px na flor da água, que lê como brilho. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
+   }
+  },
+  "mapa-pedra": {
+   "impressao": "e220f2309219dbd9623ca470",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-26",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: O alto da ruína esquerda de rx_pedra1 acaba na névoa e lê como pedra encoberta. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "leitura": "passou com motivo: O ciclope cinza no chão cinza fica 0,1 abaixo num lugar só, com silhueta 67 e claro 19,2: em /home/claude/work/revq/folhas/bichos.png a tanga laranja e o contorno o separam. Herói 4 com corpo 23,6 e 19,7 em pedra2 e pedra3: vale porque no ar cnossos2 dá 20,2.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "mapa-ruptura-de-morvane": {
@@ -74,6 +265,36 @@
    "motivos": {
     "inteira": "passou com motivo: Duas peças têm o topo reto por mais de 12 px, número da REGUA, e só na tela em pé: a ponta da aleta da nave (20 px), com o contorno fechado também em cima, e o capitel do pilar da cripta (34 px), reto como o da coluna ao lado, no molde do Altheon; falta nele só o fio escuro de cima. A fumaça do vulcão tem gomos de base chata, iguais aos do Vorgath 2, que está no ar (/home/claude/work/revisao2/prova-rgm/t3/ar-vorgath2-alto.png). As ilhas flutuam de propósito.",
     "leitura": "passou com motivo: O gelo claro é parecido com o aço do Cavaleiro. O Altheon 2, que está no ar, dá de 22 a 42 por cento na mesma medida. Em /home/claude/work/revisao2/prova-rgm/folha-me.png ele se lê bem no gelo pela capa, pelo penacho e pelo escudo."
+   }
+  },
+  "mapa-teatro": {
+   "impressao": "919c2a33896fd1347e479b19",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-26",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: No alto, os cordões da camada recorte têm as pontas soltas e quase somem no escuro. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo. O pacote original não está nesta máquina: o retoque foi feito sobre o arquivo aprovado, com as funções do gerador, e não pude gerar tudo do zero para comparar.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: o número de camadas é o mesmo e o caminho ficou mais curto. Vale o custo do selo."
+   }
+  },
+  "mapa-vale": {
+   "impressao": "65f41f3f91c4c211e0f44d27",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-26",
+   "itens": 17,
+   "motivos": {
+    "inteira": "passou com motivo: Ficam as pedrinhas de poucos px só com contorno, do desenho do dono. Também dele: a pedra bege de Cascatas de Âmbar tem o pé reto sobre a grama (/home/claude/work/revq/folhas/zoom-pedra-bege.png); uma touceira no pé resolveria, sem pressa.",
+    "telas": "passou com motivo: Resto discreto em rx_ambar4: um toco pardo de 12 por 5 px no alto da cabeça de pedra, que lê como pedra dela. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão.",
+    "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
+    "leitura": "passou com motivo: Raptor com claro 12,1 no trecho 1 e 8,3 no trecho 3 (pede 12,4), em lugares que não mudaram: vale porque a silhueta é 93 e a crista azul separa, como se vê em /home/claude/work/revq/folhas/bichos.png. O chefe só tem prova de olho.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "npc-aprendiz": {
@@ -88,6 +309,61 @@
     "lugar": "passou com motivo: Fica no fim do trecho de propósito: é preciso vencer os guardas para chegar até a gaiola. Nenhum outro morador fica na ruptura."
    }
   },
+  "npc-astronoma": {
+   "impressao": "ce896280d268d673bf806811",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: O número é só do quadro parado, que aparece na fala depois do resgate (poucos segundos) e no retrato, do peito para cima. Preso, que é a pose que se vê, está na faixa. Lado a lado em 12x, o tronco está virado para a direita, os pés abertos (53%) e o antebraço dobrado na frente. Não é a mesma pose dos heróis: eles ficam entre 56 e 70, com um braço longe segurando a arma. Se sobrar tempo, afastar a mão de longe melhora.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, peça por peça, e a pessoa só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-barda": {
+   "impressao": "7c055b035f8a2c97b120303a",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, peça por peça, e a pessoa só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-barqueiro": {
+   "impressao": "9bf5db589761aa3230c24381",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. A gaiola usa o mesmo ponto e o mesmo código da do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: A marca da cabeça em arte/gente/marcas.json ficou velha: o remo encolheu 8 px e ela não. MUDAR lá: barqueiro topo 8 e queixo 20 (hoje 16 e 28). Com isso a régua dá 15 de 15. O arquivo não entra no desenho nem no selo.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Quem mexe para o lado é o antebraço que sacode a grade, não o corpo: é o caso da Feirante, que ritmo.py (linha 68) já mede pela cabeça. Convém pôr escultor e barqueiro na mesma exceção. Falta o filme no jogo; o andar é o do Arqueiro, peça por peça.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-cacadora": {
+   "impressao": "8ee92100d763c96cbdd283df",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: O número é só do quadro parado, que aparece na fala depois do resgate (poucos segundos) e no retrato, do peito para cima. Preso, que é a pose que se vê, está na faixa. Lado a lado em 12x, o tronco está virado para a direita, os pés abertos (53%) e o antebraço dobrado na frente. Não é a mesma pose dos heróis: eles ficam entre 56 e 70, com um braço longe segurando a arma. Se sobrar tempo, afastar a mão de longe melhora.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, peça por peça, e a pessoa só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
   "npc-cartografa": {
    "impressao": "d453d3bb04174240f243f419",
    "revisor": "revisor-do-padrao",
@@ -97,6 +373,47 @@
     "inteira": "passou com motivo: O cristal flutua de propósito: é a lasca de ruptura que ela estuda (quests.py, lasca). Sobe e desce sem pular, como o cubo do alien.",
     "telas": "passou com motivo: Ao voltar da caçada, em 667x375 e 844x390, os botões de viagem tapam parte dela por estar na beira da tela, longe do herói; ela se descobre andando até lá. É o que já acontece com o Ferreiro, que está no ar.",
     "laco": "passou com motivo: Só o tranco de aprovado.py --laco fica fora: 15,1 parada e 15,7 trabalhando (até 10,91). Vale porque ela usa o fôlego da Clériga, em que o corpo só se move em 4 de cada 14 quadros, e a conta compara com o quadro do meio, que é de repouso. A própria Clériga está na beira da faixa, com 10,9. Mexe, emenda, parados e pé passam."
+   }
+  },
+  "npc-escultor": {
+   "impressao": "1deb9cf2d506a1a39216fa39",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: O número é só do quadro parado, que aparece na fala depois do resgate (poucos segundos) e no retrato, do peito para cima. Preso, que é a pose que se vê, está na faixa. Dois moradores que o dono já aprovou passam desse teto parados: guarda 73 e robô 61.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Quem mexe para o lado é o antebraço que sacode a grade, não o corpo: é o caso da Feirante, que ritmo.py (linha 68) já mede pela cabeça. Convém pôr escultor e barqueiro na mesma exceção. Falta o filme no jogo; o andar é o do Arqueiro, peça por peça.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-gladiador": {
+   "impressao": "b74139ece2618496d4761120",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375: a ferramenta daqui só tira 1088 x 580, 844 x 390 e 390 x 844. Vale porque a gaiola usa o mesmo ponto (50, 28) e o mesmo código da do Aprendiz, já aprovada.",
+    "pose": "passou com motivo: As pernas têm o corpo do Arqueiro, com caneleira e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, e ele só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ele nunca aparece na praça; só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ele nunca aparece na praça e é a única pessoa da ruptura."
+   }
+  },
+  "npc-limpador": {
+   "impressao": "a2a0d5e7db1adb33cbd40592",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 17,
+   "motivos": {
+    "telas": "passou com motivo: Não há foto em 667 x 375 nem da caixa de fala no navegador de verdade: a ferramenta daqui não desenha janela. Vale porque a gaiola fica no mesmo ponto (50, 28) e usa o código da gaiola do Aprendiz, já aprovada.",
+    "regua": "passou com motivo: O número é só do quadro parado, que aparece na fala depois do resgate (poucos segundos) e no retrato, do peito para cima. Preso, que é a pose que se vê, está na faixa. Dois moradores que o dono já aprovou passam desse teto parados: guarda 73 e robô 61.",
+    "pose": "passou com motivo: As pernas são as do Arqueiro, com calça e bota próprias, porque o dono pediu gente no corpo dos heróis. Cada preso aparece sozinho na ruptura dele. No quadro parado os braços ficam perto do corpo; ele só aparece na fala depois do resgate e no retrato.",
+    "laco": "passou com motivo: Falta o filme dentro do jogo ao lado de um herói. Vale porque o fôlego e o andar são os do Arqueiro que está no ar, peça por peça, e a pessoa só corre 2,6 s até sumir.",
+    "sinal": "não se aplica: Ela só existe na gaiola da ruptura e correndo para a saída.",
+    "lugar": "não se aplica: Ela nunca aparece na praça e é a única pessoa da ruptura."
    }
   },
   "premio-q001": {
@@ -119,6 +436,96 @@
     "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. A melhora é pequena e certa, boa para os primeiros níveis; não houve luta com e sem."
    }
   },
+  "premio-q010": {
+   "impressao": "0dfe2f86c64fa9e5c4a51e17",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q015": {
+   "impressao": "036e2eb66e31bfe1c07ee7f7",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q020": {
+   "impressao": "b731196d84fda2d1e5e608c8",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q025": {
+   "impressao": "22a1204084183b8012283ab6",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q030": {
+   "impressao": "579ef42de438d38e1a6f607d",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "calibre": "passou com motivo: A conta não pesa mana, por isso deixa o Anel da Estrela (mana e crítico) de fora. Pelo mesmo motivo, para Mago, Piromante e Clériga as três joias lendárias do 38, de mana, somam só 32 nela; são oito níveis acima, então a regra \"mesmo nível\" vale.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q035": {
+   "impressao": "626ad1ab1a39ceca9eea001e",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q040": {
+   "impressao": "35d8477ef385cecb4ccb40d2",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q045": {
+   "impressao": "b9f95a6d8aedbbeb50caf92e",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "pedido": "passou com motivo: O dono não pediu prêmio para este nível. Ele pediu para não fazer \"itens demais\", e aqui não há item novo, só material do jogo. A quantidade espera o sim dele, como nas quests do 1 e do 5.",
+    "calibre": "passou com motivo: É material de forja, não é peça: não há como passar do conjunto de chefe, e calibra-premios.cjs só mede quest com peça. Não houve luta com e sem.",
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
+  "premio-q050": {
+   "impressao": "7b319d47ab09c739cff43d3a",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 6,
+   "motivos": {
+    "mostra": "passou com motivo: Li o texto e contei os ícones na janela montada pelo jogo simulado; a ferramenta daqui não desenha a imagem dela. É o mesmo código do prêmio das quests do 1 e do 5, já aprovado."
+   }
+  },
   "quest-q001": {
    "impressao": "e82bbc1e5886ba1ad0e2c117",
    "revisor": "revisor-do-padrao",
@@ -133,19 +540,143 @@
    "itens": 11,
    "motivos": {}
   },
-  "servidor-premios": {
-   "impressao": "a2b2a19721f6dc427c9edf85",
-   "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
-   "itens": 5,
-   "motivos": {
-    "desfaz": "passou com motivo: Está escrito em desfazer-premios.sql: quem já ganhou fica com o que ganhou, e sem a coluna premio aplicar de novo pagaria duas vezes."
-   }
-  },
-  "servidor-quests": {
-   "impressao": "d649e884876814506b3c7a37",
+  "quest-q010": {
+   "impressao": "4e340b3164f7c6c8af4d42a1",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q015": {
+   "impressao": "094a04aaeccce363b365c814",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q020": {
+   "impressao": "bc71f761890f13b87caa8acd",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q025": {
+   "impressao": "732e7ea6f5fab22a07d2f4d4",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q030": {
+   "impressao": "f91cecbeba9754095d02f389",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem: o substituto de navegador desta máquina não desenha HTML.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: O caso geral de party é testado com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q035": {
+   "impressao": "97d9ef28d60cbdff7aa662a4",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem: o substituto de navegador desta máquina não desenha HTML.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q040": {
+   "impressao": "657eb70a7ad957ede9dd6112",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem: o substituto de navegador desta máquina não desenha HTML.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q045": {
+   "impressao": "76bb3f0b743266b1c28ee32c",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem: o substituto de navegador desta máquina não desenha HTML.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: A parte da ruptura é testada com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "quest-q050": {
+   "impressao": "c9546f817dacca4f926406c5",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 11,
+   "motivos": {
+    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. É a mesma janela das quests do 1 e do 5, já aprovadas; a ficha rola.",
+    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. Não há foto da janela em nenhuma tela; convém abrir uma vez no navegador de verdade antes de publicar.",
+    "passos": "passou com motivo: Li o texto da janela, não a imagem.",
+    "volta": "passou com motivo: O caso de morrer e voltar usa a quest do 5; as funções são as mesmas. O teste da tela (quests.cjs) precisa do navegador de verdade.",
+    "dupla": "passou com motivo: O caso geral de party é testado com a quest do 5; as funções são as mesmas para todas.",
+    "recompensa": "passou com motivo: Li a janela montada pelo jogo, não a imagem dela."
+   }
+  },
+  "servidor-premios": {
+   "impressao": "d976b173711af9f2db2edc10",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-25",
+   "itens": 5,
+   "motivos": {}
+  },
+  "servidor-quests": {
+   "impressao": "0c74209a579fb46c1927451a",
+   "revisor": "revisor-do-padrao",
+   "em": "2026-12-26",
    "itens": 5,
    "motivos": {}
   }

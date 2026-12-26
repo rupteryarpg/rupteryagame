@@ -80,7 +80,7 @@ function tune(){
  }
  for(const [id,c] of Object.entries(MOB_TYPES)){
   if(c.passive)continue;
-  const reach=id.startsWith('w_satyr')?7:({'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,'w_rainha':5,fly:5,inf_diabrete:5,inf_cranio:4,inf_olho:5,inf_anciao:4,pg_inchado:3,pg_putrido:3,inf_cabeca:4,inf_vela:5,inf_cranio_azul:4,inf_arvore:5,inf_krampus:4,inf_caldeirao:5,d_dilo:5,d_rex:2})[window.RP_VARIANTES?.[id]==='w_skull'?'w_skull':id]||1;
+  const reach=id.startsWith('w_satyr')?7:({'q_maestro':5,'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,'w_rainha':5,fly:5,inf_diabrete:5,inf_cranio:4,inf_olho:5,inf_anciao:4,pg_inchado:3,pg_putrido:3,inf_cabeca:4,inf_vela:5,inf_cranio_azul:4,inf_arvore:5,inf_krampus:4,inf_caldeirao:5,d_dilo:5,d_rex:2})[window.RP_VARIANTES?.[id]==='w_skull'?'w_skull':id]||1;
   c.range=reach;
   // Os seis chefes e seus Ecos usam as três habilidades de FRONTIERS.
   if(c.boss)continue;

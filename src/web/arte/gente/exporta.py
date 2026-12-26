@@ -1,16 +1,18 @@
 """Gente das quests (Cartógrafa, Aprendiz e a gaiola) e balões. Os moradores da cidade saem de arte/moradores/exporta.py: python3 -I arte/gente/exporta.py      gera ../../sprites-gente.js (genteKit)
-  corpo.py e vulto.py  pernas, braços, panos e rosto · povo.py  o quadril · quests.py  um por função
+  corpo.py e vulto.py  pernas, braços, panos e rosto · povo.py  o quadril · quests.py  um por função · presos.py e heroi.py  quem se resgata do 10 ao 50
 Mesmo pixel dos heróis (escala 1,3, a do Monge), paleta Endesga 64 e contorno de arte/contorno.py. Quadros iguais são guardados uma vez só: `q` é a ordem deles.
 Para olhar: python3 -I arte/gente/prova.py saida.png [nomes]"""
 import sys,os,json
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path[:0]=[AQUI,os.path.join(AQUI,'..')]
-from corpo import *; from quests import QUESTS,gaiola; from contorno import contorno,webp
+from corpo import *; from quests import QUESTS,gaiola; from presos import PRESOS; from contorno import contorno,webp
 from PIL import Image
 import numpy as np
+QUESTS={**QUESTS,**PRESOS}      # quem se resgata do 10 ao 50 mora em presos.py
 ESCALA=1.3
 # anims de cada um: parado respira e pisca; anda; faz é o trabalho
 # de quem é o fôlego (corpo.FOLEGO) e o tamanho do passo: 1 é o do herói; os pesados, os velhos e os pequenos dão passo menor
 QUEM=dict(cartografa=('pf','cleriga'),aprendiz=('pfa','cleriga',.85))
+QUEM.update({n:('pfa','arqueiro',.8) for n in PRESOS})
 NOME=dict(p='parado',a='anda',f='faz'); N=dict(p=28,a=8,f=28)
 # sombra no chão, em px do mundo: [meia largura, desvio]. 13 é a dos heróis; cajado, vassoura e poste não contam
 SOMBRA=dict(aprendiz=[11,0])

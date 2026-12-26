@@ -1,90 +1,125 @@
 {
-"escala": 1.3,
-"marcas": {
-"alien": {
-"topo": 5,
-"queixo": 17,
-"rosto": 13
-},
-"aprendiz": {
-"topo": 1,
-"queixo": 13,
-"rosto": 12
-},
-"bardo": {
-"topo": 7,
-"queixo": 18,
-"rosto": 11
-},
-"cartografa": {
-"topo": 5,
-"queixo": 17,
-"rosto": 11
-},
-"crianca": {
-"topo": 3,
-"queixo": 14,
-"rosto": 11
-},
-"feirante": {
-"topo": 0,
-"queixo": 10,
-"rosto": 11
-},
-"guarda": {
-"topo": 15,
-"queixo": 26,
-"rosto": 10
-},
-"marujo": {
-"topo": 4,
-"queixo": 14,
-"rosto": 10
-},
-"mercador": {
-"topo": 3,
-"queixo": 15,
-"rosto": 11
-},
-"robo": {
-"topo": 11,
-"queixo": 23,
-"rosto": 11
-},
-"samurai": {
-"topo": 5,
-"queixo": 15,
-"rosto": 9
-},
-"taverneiro": {
-"topo": 0,
-"queixo": 11,
-"rosto": 12
-},
-"tratadora": {
-"topo": 5,
-"queixo": 15,
-"rosto": 10
-},
-"varredor": {
-"topo": 0,
-"queixo": 11,
-"rosto": 12
-},
-"golem": {
-"topo": 8
-}
-},
-"reprovados": {
-"alien": {
-"topo": 8,
-"queixo": 24,
-"rosto": 18
-},
-"feirante": {
-"topo": 1,
-"queixo": 11,
-"rosto": 12
-}
-}
+ "escala": 1.3,
+ "marcas": {
+  "alien": {
+   "topo": 5,
+   "queixo": 17,
+   "rosto": 13
+  },
+  "aprendiz": {
+   "topo": 1,
+   "queixo": 13,
+   "rosto": 12
+  },
+  "bardo": {
+   "topo": 7,
+   "queixo": 18,
+   "rosto": 11
+  },
+  "cartografa": {
+   "topo": 5,
+   "queixo": 17,
+   "rosto": 11
+  },
+  "crianca": {
+   "topo": 3,
+   "queixo": 14,
+   "rosto": 11
+  },
+  "feirante": {
+   "topo": 0,
+   "queixo": 10,
+   "rosto": 11
+  },
+  "guarda": {
+   "topo": 15,
+   "queixo": 26,
+   "rosto": 10
+  },
+  "marujo": {
+   "topo": 4,
+   "queixo": 14,
+   "rosto": 10
+  },
+  "mercador": {
+   "topo": 3,
+   "queixo": 15,
+   "rosto": 11
+  },
+  "robo": {
+   "topo": 11,
+   "queixo": 23,
+   "rosto": 11
+  },
+  "samurai": {
+   "topo": 5,
+   "queixo": 15,
+   "rosto": 9
+  },
+  "taverneiro": {
+   "topo": 0,
+   "queixo": 11,
+   "rosto": 12
+  },
+  "tratadora": {
+   "topo": 5,
+   "queixo": 15,
+   "rosto": 10
+  },
+  "varredor": {
+   "topo": 0,
+   "queixo": 11,
+   "rosto": 12
+  },
+  "golem": {
+   "topo": 8
+  },
+  "limpador": {
+   "topo": 7,
+   "queixo": 19,
+   "rosto": 12
+  },
+  "cacadora": {
+   "topo": 5,
+   "queixo": 17,
+   "rosto": 12
+  },
+  "escultor": {
+   "topo": 0,
+   "queixo": 12,
+   "rosto": 12
+  },
+  "barda": {
+   "topo": 5,
+   "queixo": 17,
+   "rosto": 12
+  },
+  "gladiador": {
+   "topo": 1,
+   "queixo": 13,
+   "rosto": 12
+  },
+  "barqueiro": {
+   "topo": 8,
+   "queixo": 20,
+   "rosto": 12
+  },
+  "astronoma": {
+   "topo": 2,
+   "queixo": 14,
+   "rosto": 12
+  }
+ },
+ "reprovados": {
+  "alien": {
+   "topo": 8,
+   "queixo": 24,
+   "rosto": 18
+  },
+  "feirante": {
+   "topo": 1,
+   "queixo": 11,
+   "rosto": 12
+  }
+ }
 }
