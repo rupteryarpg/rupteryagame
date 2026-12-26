@@ -6,7 +6,7 @@ const {criar}=require('./banco.cjs'),{montar,NOVOS}=require('../gerar-inferno.cj
  const sql=ler('inferno-e-praga.sql');assert.equal(montar(sql),sql,'rode node servidor/gerar-inferno.cjs')
  const b=await criar(),um=async(q,v)=>(await b.sql(q,v))[0]
  // O retrato do servidor: as funções, os números e os lugares.
- const foto=async()=>Object.fromEntries((await b.sql(`select 'função '||proname k,pg_get_functiondef(oid) v from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname in('chefe_regras','chefe_mec','world_command')
+ const foto=async()=>Object.fromEntries((await b.sql(`select 'função '||proname k,pg_get_functiondef(oid) v from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname in('chefe_regras','chefe_mec','world_command','chegada_hunt')
   union all select 'criatura '||id,c::text from ${P}cat_criaturas c union all select 'espólio '||criatura||' '||item,chance::text from ${P}cat_espolio union all select 'área '||id,a::text from ${P}cat_areas a
   union all select 'vaga '||i,kind||' '||hx||' '||hy||' '||maxhp from ${P}olimpo_spawns where i<100000 union all select 'config '||chave,valor::text from ${P}cat_config`)).map(r=>[r.k,r.v]))
  const muda=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k])

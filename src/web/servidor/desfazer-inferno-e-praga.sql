@@ -72,6 +72,8 @@ begin
   end loop;
   execute src;
 
+  src:=pg_get_functiondef('rp_pixel_private.chegada_hunt(double precision,double precision)'::regprocedure);
+  execute replace(src,'(112,12624),(112,14672),(112,16720),','(112,12624),');
   update rp_pixel_private.players set x=1040,y=784 where floor(y/2048) in(7,8);
   delete from rp_pixel_private.olimpo_spawns where hy/64 in(7,8);
   update rp_pixel_private.cat_areas set chave='vago'||id,nivel=1,caca=false,xp=1,ouro=1 where id in(7,8);

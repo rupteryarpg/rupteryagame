@@ -35,7 +35,8 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 1,97 MB com os prêmios das quests (40 peças) e os três pets da missão.
 // 2,00 MB com a Ruptura Ativa (32 KB; os dinossauros e o vale são imagens à parte).
 // 2,02 MB com os efeitos negativos no herói (regra, oito ícones, três efeitos e textos: cerca de 20 KB) e o furacão de fogo.
-assert(start < 2.03e6, 'O código inicial passou de 2,03 MB: '+start)
+// 2,06 MB com Plague, as Profundezas de Vorgath e a Rainha: 13 monstros, uma chefe e os textos deles nos cinco idiomas (cenas e desenhos são imagens à parte).
+assert(start < 2.07e6, 'O código inicial passou de 2,07 MB: '+start)
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele

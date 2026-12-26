@@ -3,7 +3,8 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');process.chdir(__dirname)
 const le=f=>fs.readFileSync(f,'utf8'),G=JSON.parse(le('casa.json')),sql=le('servidor/casa-do-jogador.sql'),js=le('casa.js'),A=JSON.parse(/LATERAL_MOVEIS=(\{.*\});/s.exec(le('lateral-arte-moveis.js'))[1])
 // 1. Uma tabela só: a do servidor é o casa.json.
-assert.deepEqual(JSON.parse(/values\('casa',\$cfg\$(.*?)\$cfg\$/s.exec(sql)[1]),G,'casa.json e casa-do-jogador.sql estão diferentes')
+assert.deepEqual(JSON.parse(/values\('casa',\$cfg\$(.*?)\$cfg\$/s.exec(sql)[1]),{...G,chefes:G.chefes.filter(k=>k!=='w_rainha')},'casa.json e casa-do-jogador.sql estão diferentes')
+assert(le('servidor/inferno-e-praga.sql').includes(`||'["w_rainha"]') where chave='casa'`),'o troféu da Rainha entra em inferno-e-praga.sql')
 // 2. Todo móvel tem preço, desenho e nome; toda luminária tem luz; todo chefe tem troféu.
 const REG=['bosque','cnossos','nerethis','vorgath'],nomes=/const NOME=(\{.*?\}\});/s.exec(js)[1],N=Function('return '+nomes)()
 for(const [lugar,R] of Object.entries(G.moveis)){assert.deepEqual(Object.keys(R),REG,lugar);for(const r of REG){assert(A.pecas[lugar+'-'+r]?.length,'sem arte: '+lugar+'-'+r);assert(N[lugar][r],'sem nome: '+lugar+'-'+r)}}

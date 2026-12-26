@@ -4,7 +4,7 @@
 --  2. cat_areas 7 (plague, nível 120) e 8 (hades2, nível 180), e as vagas dos monstros desses dois andares (olimpo_spawns 16100 a 16253).
 --  3. cat_config: joias e pets que caem nas áreas novas, a força da Rainha nas salas e o troféu dela na casa.
 --  4. chefe_regras e chefe_mec: a mecânica "coroa", só dela, no mesmo molde das outras seis.
---  5. world_command: a chegada nos dois mapas e as passagens. O fim do Trono de Hades leva às Profundezas de Vorgath, e a volta também.
+--  5. world_command: a chegada nos dois mapas e as passagens; chegada_hunt: as duas chegadas entram na lista. O fim do Trono de Hades leva às Profundezas de Vorgath, e a volta também.
 -- Não mexe em contas, itens nem prêmios. Se um trecho não bater, nada é aplicado. Rodar de novo não muda nada. Volta: desfazer-inferno-e-praga.sql.
 -- Os blocos entre colchetes saem de catalogo.sql e criaturas.json: npm run catalogo && node servidor/gerar-inferno.cjs.
 do $migration$
@@ -160,4 +160,10 @@ begin
     src:=replace(src,par[1],par[2]);
   end loop;
   execute src;
+  -- Mapa normal ou PvP vale na chegada: a lista das chegadas de caçada (mapas-copias.sql).
+  src:=pg_get_functiondef('rp_pixel_private.chegada_hunt(double precision,double precision)'::regprocedure);
+  if position('(112,14672),(112,16720)' in src)=0 then
+    if array_length(string_to_array(src,'(112,12624),'),1)<>2 then raise exception 'inferno-e-praga: chegada_hunt mudou'; end if;
+    execute replace(src,'(112,12624),','(112,12624),(112,14672),(112,16720),');
+  end if;
 end $migration$;
