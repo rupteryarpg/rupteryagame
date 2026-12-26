@@ -86,7 +86,6 @@ const mob={
   if(!acertou||b.laser)return;
   marca(b.arte?.colado&&f.perto||f.bate,0,-(f.y||19),s,{follow:q});if(f.peso)toca('mb-poeira',0,3,{follow:q})
  },
- fragil(){marca('bt-sombra',0,-20,1,{follow:p})},
  // Habilidades dos chefes e Ecos (efeitos-chefes.js): a carga e o que cai do céu começam no aviso; o resto, na hora do dano.
  // Cada parte do golpe acende a própria área, na hora dela; o verde é onde ficar a salvo.
  aviso(m,h){

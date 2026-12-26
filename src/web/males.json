@@ -1,0 +1,14 @@
+{
+ "leia": "Efeitos negativos que os monstros causam no herói (males.js). chance: % por golpe que tira vida; `comum` só vale para os de `marca`; elite é por grau (Branco, Azul, Vermelho, Premier). janela: s entre um sorteio e outro do mesmo efeito, para dez monstros não valerem por dez sorteios. respiro: s sem poder pegar o mesmo efeito depois que ele acaba. A resistência do tipo do golpe tira a parte dela da chance: 50% de resistência, metade da chance. monstros: o nome vale também para as variantes (w_harpy pega w_harpy_dourada); null tira a variante.",
+ "chance": {"comum": 6, "elite": [0, 15, 20, 26, 35], "eco": 30, "chefe": 40},
+ "janela": 1.5, "respiro": 6, "laser": 3,
+ "veneno": {"dura": 8, "corta": 50},
+ "sangue": {"dura": 6, "dano": 60},
+ "armadura": {"dura": 6, "corta": 30},
+ "marca": ["w_skull", "w_gorgon1", "w_wolf", "w_cerberus", "w_cyclops", "w_golem"],
+ "monstros": {
+  "w_rat_gigante": "veneno", "w_rat_fenda": "veneno", "liz": "veneno", "w_slime": "veneno", "w_slime_azul": null, "w_skull": "veneno", "w_witch": "veneno", "w_gorgon1": "veneno", "w_medusa": "veneno", "d_dilo": "veneno",
+  "w_wolf": "sangue", "kob": "sangue", "w_harpy": "sangue", "w_skeleton": "sangue", "lance": "sangue", "pal": "sangue", "w_gorgon3": "sangue", "w_gryphon": "sangue", "w_cerberus": "sangue", "blood": "sangue", "d_raptor": "sangue", "d_rex": "sangue", "w_rider": "sangue",
+  "w_orc": "armadura", "hammer": "armadura", "w_golem": "armadura", "w_gargoyle": "armadura", "w_cyclops": "armadura", "w_minotaur": "armadura", "w_asterio": "armadura", "inf_condenado": "armadura", "inf_ardente": "armadura", "tiny": "armadura", "d_trik": "armadura"
+ }
+}

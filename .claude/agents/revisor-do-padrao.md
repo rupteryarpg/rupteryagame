@@ -118,7 +118,7 @@ Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono 
 | --- | --- |
 | A marca de cada um continua lá, parado e andando (perna de pau, papagaio, chapéu, vassoura): `docs/marcas-dos-moradores.json`. Marca nova entra no arquivo junto com o desenho | `corpo.py`, sem `SEM A MARCA`; versão antiga e nova lado a lado, lendo a lista em voz alta |
 | Distância entre as pernas dentro da dos heróis; a perna sai do quadril, não dos lados da roupa | `corpo.py`, sem `FORA`; ao lado do herói |
-| Gente tem corpo de herói: cabeça, cintura, quadril e passada tirados do Cavaleiro, Viking, Monge, Clériga ou Arqueiro (`arte/gente/heroi.py`), com roupa, cabeça e objeto próprios | lado a lado, no jogo |
+| Morador da cidade é dos pacotes da GandalfHardcore (`arte/moradores/exporta.py`), no tamanho dos heróis; nada de bicho, robô ou criatura passeando. Gente das quests tem corpo de herói, com roupa, cabeça e objeto próprios | lado a lado, no jogo |
 | Não é o herói pintado de outra cor: outra cabeça, outra roupa e outro objeto, e nenhum resto da arma, do escudo ou da pele dele | lado a lado; pergunte quem é a pessoa |
 | O que a mão segura está dentro da mão: dedos por cima do cabo, do primeiro ao último quadro | ampliado 4 vezes |
 | Olho no molde do olho dos heróis (`vulto.olhos`): duas linhas, um branco só, a íris de perto encostada nele, dois pontos de pele e a íris de longe, sem branco; na altura em que o herói do corpo tem o dele | `corpo.py`, sem `OLHO FORA DO MOLDE`; rosto ampliado 10 vezes ao lado do herói, em todos os quadros. O dono recusou o do taverneiro em 24/12/2026: "só olho desse aqui que ficou um pouco estranho" |
@@ -126,7 +126,7 @@ Em 24/12/2026 o pirata foi refeito, os 18 passaram por este checklist, e o dono 
 | Material lê como o que é: madeira não pode ter o tom da pele que está ao lado | em 1 vez |
 
 ## Personagem, monstro e morador
-`regua.py boneco` e `regua.py laco` sobre as tiras; `arte/gente/prova.py` para os moradores da cidade.
+`regua.py boneco` e `regua.py laco` sobre as tiras; `arte/moradores/exporta.py <pacotes> prova` para os moradores da cidade e `arte/gente/prova.py` para a gente das quests.
 | Item | Como conferir |
 | --- | --- |
 | Altura perto da do herói (43 a 45 px na tela, sem contar chapéu, penacho e chifre); pequeno só de propósito, nunca menos de 32 | medir do pé ao topo da cabeça vezes a escala |

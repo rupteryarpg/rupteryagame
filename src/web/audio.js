@@ -243,7 +243,7 @@ const combat=(()=>{
  // Tempo, arquivo, ganho, altura e origem no alvo. A mesma sequência serve à audição.
  const cues={
   mage:{q:[[.12,'mage-q'],[.5,'mage-impacto',.74]],e:[[0,'mage-e']],r:[[.1,'mage-r',1,1,1]],f:[[0,'mage-f',1,1,1],[1.5,'mage-fim',1,1,1]]},
-  pyro:{q:[[.12,'pyro-q'],[.5,'fogo',.42]],e:[[0,'pyro-e']],r:[[.08,'pyro-r']],f:[[.1,'pyro-f'],[.82,'pyro-fim',1,1,1]]},
+  pyro:{q:[[.12,'pyro-q'],[.5,'fogo',.42]],e:[[.1,'pyro-e'],[.3,'pyro-r',.5],[1.35,'pyro-r',.38]],r:[[.08,'pyro-r']],f:[[.1,'pyro-f'],[.82,'pyro-fim',1,1,1]]},
   monk:{q:[[.3,'monk-q']],e:[[0,'monk-e']],r:[[.28,'monk-r']],f:[[0,'monk-f']]},
   clerig:{q:[[.18,'mage-q',.72,1.32],[.5,'mage-contato',.6,1.2,1]],e:[[.1,'mage-e',.85,1.42]],r:[[.2,'mage-r',.6,1.38]],f:[[0,'mage-f',.8,1.3],[.42,'mage-fim',.8,1.28]]},
   viking:{q:[[.085,'raio']],e:[[0,'viking-e']],r:[[.19,'viking-r'],[.63,'viking-r',.71,1.17],[.98,'aco',.5]],f:[[0,'viking-f']]},
@@ -280,7 +280,7 @@ const combat=(()=>{
   if(prepared.has(id)||!ctx)return;
   prepared.add(id);
   const q=catalog[base(id)];
-  for(const k of ['movimento','ataque','dano','queda',q.avisa&&'alerta',q.second==='area'&&'ataque2'].filter(Boolean)){
+  for(const k of ['movimento','ataque','queda',q.avisa&&'alerta',q.second==='area'&&'ataque2'].filter(Boolean)){
    const name=mob(id,k);for(let j=1;j<=count(name);j++)decode(file(name,j))
   }
  }
@@ -373,11 +373,15 @@ const combat=(()=>{
   // Golpe em área: o que cai no chão tem som próprio, no ponto marcado e na hora do dano.
   if(b.big&&q.second==='area')enqueue(b.end-worldTime-.09,mob(id,'ataque2'),b.at,1,1,'area-'+id,()=>!m.dead&&!(m.stun>worldTime)&&!m.returning)
  }
+ // Monstro não geme quando apanha, só quando morre (pedido do dono, 25/12/2026: "ele só deve fazer o barulho quando morre"). O que se ouve no golpe é a arma ou a magia.
+ // `pinga`: golpe seguido da mesma magia (furacão de fogo); só o primeiro faz som. A morte sempre faz.
+ let calado=false;
+ function pinga(fn){calado=true;try{fn()}finally{calado=false}}
  function impact(m,hero){
-  if(!p||!m)return;
+  if(!p||!m||calado&&hero&&m.hp>0)return;
   if(!hero){play('toque',p,.68,.9,'dano-jogador',.15);return}
   const dead=m.hp<=0;
-  if(catalog[base(m.id)])play(mob(m.id,dead?'queda':'dano'),m,dead?1:.9,1,dead?'queda':'dano',dead?.105:.135);
+  if(dead&&catalog[base(m.id)])play(mob(m.id,'queda'),m,1,1,'queda',.105);
   const caster=['mage','pyro','clerig'].includes(p.id);
   if(caster){
    const projectile=shots.find(s=>s.m===m&&!s.done&&Math.hypot(s.x-m.x,s.y-(m.y-22))<23);
@@ -466,8 +470,7 @@ const combat=(()=>{
   if(!catalog[base(m.id)]||m.passive)return;
   const g=grave(m);
   if(event==='attack'||event==='attack2')play(action(m.id,number(event)),m,1,g,'golpe-'+m.id);
-  else if(event==='death')play(mob(m.id,'queda'),m,1,g,'queda',.105);
-  else play(mob(m.id,'dano'),m,.9,g,'dano',.135)
+  else if(event==='death')play(mob(m.id,'queda'),m,1,g,'queda',.105)
  }
  // Chefe de quest usa a voz do bicho de que veio, mais lenta e grave: corpo grande, voz grande.
  const grave=m=>m.cfg?.quest&&m.cfg.boss?.7:1;
@@ -480,7 +483,7 @@ const combat=(()=>{
  // Sons das mecânicas (chefes-mecanicas.js).
  const CENA={casca:['aco',1.7],quebra:['rocha',1.45],alma:['mage-impacto',1.5],tonto:['pesado',.8]};
  function cena(o,nome,vol=1){const c=CENA[nome];if(c)return play(c[0],o,vol,c[1],'mec-'+nome,.07);if(o.id)play(nome==='golpe2'?action(o.id,2):mob(o.id,nome),o,vol,nome==='golpe2'?.86:1,'mec-'+nome,.4)}
- return {golpeChefe,cena,basic,shot,enemy,impact,tick,wing,stepMob,pose,restart,reset,warm,remote}
+ return {golpeChefe,cena,basic,shot,enemy,impact,pinga,tick,wing,stepMob,pose,restart,reset,warm,remote}
 })();
 function step(o){
  if(!ctx||o!==p||o.dead||o.samDash||ctx.currentTime-lastStep<.112)return;

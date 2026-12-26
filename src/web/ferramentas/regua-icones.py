@@ -42,6 +42,7 @@ if '--guarda' in sys.argv:
 R=json.load(open(ARQ));t=open(os.path.join(WEB,'icones-art.js'),encoding='utf8').read();m=json.loads(re.search(r'const ICONES=(\{.*\});',t,re.S).group(1));S=Image.open(io.BytesIO(base64.b64decode(m['src'].split(',')[1]))).convert('RGBA');n=m['n'];peq={}
 def pega(k): x,y=m['pos'][k];return S.crop((x,y,x+n,y+n))
 print('faixa  '+' · '.join('%s %s a %s'%(k,v[0],v[2]) for k,v in R.items() if k!='fonte'));fora=0;tot=0
+m['teclas']['males']={n:n for n in m['pos'] if n.startswith('x-')} # efeitos negativos no herói (males.js)
 for cl,t in m['teclas'].items():
  V={k:np.asarray(pega(k).convert('RGB').resize((16,16),Image.BOX)).astype(float) for k in t.values()}
  for tec,k in t.items():

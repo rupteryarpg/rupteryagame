@@ -88,7 +88,7 @@ const RPPets=window.RPPets=(()=>{
  // ── Penas: saem da ponta da asa e caem balançando até o dono ──
  let penas=[];
  function solta(q,vale){toca(q,'pena',16);q.f=6;penas.push({q,o:q.o,x:q.x+(q.flip?14:-14),y:q.y-q.alt-14,em:worldTime+.2,dura:.95,vale,fase:Math.random()*2})}
- function cura(pc,cor){const v=min(p.maxhp-p.hp,Math.ceil(p.maxhp*pc/100));if(v>0){p.hp+=v;float(p.x,p.y-45,'+'+v,cor||'#a5f28f')}}
+ function cura(pc,cor){const v=min(p.maxhp-p.hp,RPMales.cura(Math.ceil(p.maxhp*pc/100)));if(v>0){p.hp+=v;float(p.x,p.y-45,'+'+v,cor||'#a5f28f')}}
  function chega(n){if(n.vale&&p===n.o&&!p.dead)cura(n.vale);burst(n.o.x,n.o.y-20,'#ffc825',7)}
  const onde=(n,u)=>{const e=u*u*(3-2*u),s=sin(u*Math.PI*3+n.fase)*(1-u);return [n.x+(n.o.x-n.x)*e+s*11,n.y+(n.o.y-22-n.y)*e-sin(u*Math.PI)*8,s]};
  function pintaPenas(c){const im=penas.length&&folha('fenix','pena');if(im)for(const n of penas){const u=(worldTime-n.em)/n.dura;if(u<0||u>=1)continue;const [x,y]=onde(n,u),f=floor(u*12+n.fase)%8;
@@ -163,8 +163,7 @@ const RPPets=window.RPPets=(()=>{
   const rolagem=d.querySelector('.gd-corpo')?.scrollTop||0,topo=E('header'),x=B('×',()=>d.close());x.dataset.fechar='';x.setAttribute('aria-label','Fechar');
   const meus=colecao(),on=escolhido(),total=Object.keys(LISTA).filter(id=>!LISTA[id].missao||meus.includes(id)).length;topo.append(E('b','Pets · '+(livre()?total:meus.length+' de '+total)),x);
   const corpo=E('div',null,'gd-corpo'),s=E('section');corpo.append(s);
-  if(p.level<RPPetsDados.C.nivel&&!livre())s.append(E('p','O primeiro pet é prêmio de quest e vem com você a partir do nível '+Math.min(...Object.keys(LISTA).map(NIVEL))+'. Os que caem de monstros e chefes, a partir do nível '+RPPetsDados.C.nivel+'. Até lá, eles ficam na mochila.'));
-  else if(livre())s.append(E('p','Aqui fora do mundo online, todos estão livres para experimentar.'));
+  if(livre())s.append(E('p','Aqui fora do mundo online, todos estão livres para experimentar.'));
   else if(!meus.length)s.append(E('p','Os pets caem de monstros, de chefes e do Baú do Premier. Quando um cair, toque nele na mochila e em Adotar.'));
   const ordem=Object.keys(LISTA).sort((a,b)=>meus.includes(b)-meus.includes(a)||LISTA[a].rank-LISTA[b].rank);
   for(const id of ordem){

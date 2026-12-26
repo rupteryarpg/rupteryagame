@@ -1,0 +1,16 @@
+{
+  "name": "rupterya",
+  "productName": "Rupterya",
+  "version": "1.0.0",
+  "description": "Rupterya no computador, em janela, sem congelar em segundo plano",
+  "private": true,
+  "main": "principal.js",
+  "scripts": {
+    "start": "electron .",
+    "monta": "node monta.cjs"
+  },
+  "devDependencies": {
+    "@electron/fuses": "2.1.3",
+    "resedit": "3.1.1"
+  }
+}

@@ -185,6 +185,10 @@ const RPWiki=window.RPWiki=(()=>{
   const fis=k=>['slash','pierce','blunt'].includes(k)?'physical':k,uns=l=>l.map(fis).filter((k,n,a)=>a.indexOf(k)===n);
   {const g=el('div','wk-tipo');g.append(el('small','',T.vida),comIcone('hp',fmt(Math.round(MOB_TYPES[id]?.hp||t.hp||0)),'fi-chip'));g.lastChild.style.setProperty('--c','#ff8a90');if(L[0]?.t!=='sala'&&!RPFontes.soDungeon(id)&&(MOB_TYPES[id]?.hp||t.hp))chips.append(g)}
   tipo(uns(Object.keys(t.ataque||{[t.kind||'physical']:100})),T.bate);tipo(uns(Object.entries(t.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).map(([k])=>k)).slice(0,3),T.fraco);tipo(uns(Object.entries(t.resist||{}).filter(([,x])=>x>=100).map(([k])=>k)),T.imune);F.append(chips);
+  // Efeito negativo que ele causa no herói: o que faz, a chance em cada grau e o que segura (males.json).
+  {const e=window.RPMales?.info(id,L[0]?.t==='sala');if(e){const s=el('section','wk-cai wk-male'),c=el('div','wk-male-corpo'),q=el('div','');s.style.setProperty('--c',e.cor);s.append(tituloFicha('Efeito negativo'));
+   q.append(el('b','',e.nome),el('span','',e.faz),el('small','',e.contra));const g=el('div','wk-male-ch');for(const [n,v] of e.chances){const a=el('span','');a.append(el('small','',n),el('b','',v+'%'));g.append(a)}
+   c.append(RPArte.desenhoDe(e.icone),q);s.append(c,g);F.append(s)}}
   const onde=el('section','wk-cai');onde.append(tituloFicha(T.vive,'capacity'));const lin=el('div','wk-linhas');
   for(const o of L)lin.append(o.t==='hunt'?linha({foto:cena(o.z.key,'wk-foto'),nome:o.z.name,nivel:o.z.level,ch:T.ir+' ›',fn:()=>{d.close();closeAll();Frontier.showGuide(o.z.id)}})
    :o.t==='dungeon'?linha({foto:fotoBau(),nome:o.d.nome,sub:T.dungeon+' · Elite '+RPFontes.GRAUS[o.grau-1],nivel:RPDungeon.G.nivelMin+'+'}):linha({foto:retrato(id),nome:T.sala,sub:'Entrada com hora marcada',ch:'Ver ›',fn:()=>{d.close();closeAll();Salas.open(id)}}));

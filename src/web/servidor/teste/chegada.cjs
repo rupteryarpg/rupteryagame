@@ -1,5 +1,5 @@
-// Chegada e batalha no jogo de verdade: no mapa normal ninguém fica imune ao chegar; no mapa PvP, 5 s; bater acaba com ela; quem luta espera
-// 20 s para ir para casa; voltar antes de 1 min 30 s chega sem imunidade.
+// Chegada e batalha no jogo de verdade: no mapa normal ninguém fica imune ao chegar; no mapa PvP, 5 s; bater acaba com ela; quem leva golpe
+// espera 3 s para ir para casa; voltar antes de 1 min 30 s chega sem imunidade.
 'use strict'
 const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
 ;(async()=>{
@@ -13,12 +13,12 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await vai(11);assert.equal(await imune(),0,'o mapa normal chega sem imunidade');await p.evaluate(()=>{p.batalhaEm=null});await casa()
   await vai(11,'pvp');assert.equal(await p.evaluate(()=>RPWorld.pvp()),true,'no mapa PvP o PvP já está ligado')
   await ate(()=>p.immune>worldTime,null,4000);const t=await imune();assert(t>2&&t<=5,'5 s ao chegar no mapa PvP: '+t)
-  // imune não perde vida; bater acaba com a imunidade e começa a batalha
+  // imune não perde vida; bater acaba com a imunidade; o golpe levado começa a batalha
   assert.equal(await p.evaluate(()=>{const v=p.hp;damagePlayer(50,monsters[0]);return v-p.hp}),0)
   await p.evaluate(()=>damageMob(monsters.find(m=>!m.dead),1));assert.equal(await imune(),0,'bateu, perdeu')
-  await ate(()=>/IR PARA A CIDADE · \d+ s/.test(document.querySelector('#rp-casa').textContent));await p.evaluate(()=>document.querySelector('#rp-casa').click());assert.equal(await p.evaluate(()=>Frontier.huntAt(p).key),'legacy','em batalha não sai')
+  await p.evaluate(()=>{damagePlayer(5,monsters[0]);document.querySelector('#rp-casa').click()});assert.equal(await p.evaluate(()=>Frontier.huntAt(p).key),'legacy','em batalha não sai')
   await p.evaluate(()=>{p.batalhaEm=null});await casa();await vai(11,'pvp');await p.waitForTimeout(1500);assert.equal(await imune(),0,'de volta antes de 1 min 30 s, sem imunidade')
   await p.evaluate(()=>{p.batalhaEm=null});await casa();await sql(`update rp_pixel_private.players set imune_ganho=imune_ganho-interval '95 seconds' where user_id=$1`,[eu()]);await vai(11,'pvp');await ate(()=>p.immune>worldTime,null,4000)
-  assert.deepEqual(j.erros,[]);console.log('OK chegada: mapa normal sem imunidade, mapa PvP com 5 s uma vez a cada 1 min 30 s, bater acaba com ela e a batalha segura a volta')
+  assert.deepEqual(j.erros,[]);console.log('OK chegada: mapa normal sem imunidade, mapa PvP com 5 s uma vez a cada 1 min 30 s, bater acaba com ela e o golpe levado segura a volta')
  }finally{await j.fechar()}
 })().catch(e=>{console.error(e);process.exit(1)})

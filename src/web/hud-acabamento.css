@@ -184,3 +184,32 @@ body #rp-hunt.rw-attached button.rw-grip{width:22px!important;height:22px!import
 /* Poção arrastada por cima do atalho. */
 html body .rp-cons.rw-drop{outline:2px solid #fff094!important;outline-offset:1px}
 html body #rp-cons-menu button:disabled{opacity:.45;cursor:default}
+
+/* Efeitos negativos no herói (males.js): em cima da barra de XP no computador; ao lado do direcional no toque. */
+#rp-males{position:absolute;z-index:8;display:flex;flex-wrap:wrap-reverse;width:max-content;max-width:calc(var(--mal)*4 + 21px);gap:7px;pointer-events:none;--mal:36px;image-rendering:pixelated}
+#rp-males[hidden],#rp-mal-dica[hidden]{display:none}
+html body #rp-males .rp-mal{
+ all:unset;box-sizing:border-box;position:relative;width:var(--mal);height:var(--mal);flex:none;pointer-events:auto;cursor:help;
+ background:#10111a;border:2px solid #d2452f;box-shadow:0 0 0 2px #100c0b;animation:rp-mal-chega .22s steps(3)
+}
+html body #rp-males .rp-mal:focus-visible{outline:2px solid #ffe49a;outline-offset:3px}
+#rp-males .rp-mal canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#rp-males .rp-mal>b{position:absolute;right:0;bottom:2px;font:19px/14px Jersey;color:#fff6d6;text-shadow:1px 1px #000,-1px 1px #000,1px -1px #000,-1px -1px #000,0 2px #000;pointer-events:none}
+#rp-males .rp-mal>i{position:absolute;left:0;bottom:0;height:3px;background:#ffb23c;pointer-events:none}
+#rp-males .rp-mal.acaba canvas{animation:rp-mal-pisca .4s steps(2) infinite}
+@keyframes rp-mal-chega{from{transform:translateY(-8px);opacity:0}}
+@keyframes rp-mal-pisca{50%{opacity:.45}}
+#rp-mal-dica{
+ position:absolute;bottom:calc(100% + 8px);left:0;width:max-content;max-width:240px;display:grid;gap:2px;padding:7px 11px 8px;pointer-events:none;
+ background:#12131df2;border:2px solid #b18a50;box-shadow:0 0 0 2px #100c0b;color:#f3e6c4;font:17px/19px Jersey;text-align:left;letter-spacing:.2px
+}
+#rp-mal-dica b{font:21px/22px Jersey;color:#ff8f70}
+#rp-mal-dica i{font-style:normal;color:#b9ab8c}
+#rp-mal-dica small{font:17px/19px Jersey;color:#ffcb6b}
+#rp-mal-dica small:empty{display:none}
+body.rp-touch #rp-males{left:12px;bottom:132px;z-index:20}
+@media(max-width:380px){body.rp-touch #rp-males{left:8px;gap:3px;--mal:32px}}
+body.rp-touch #rp-males.muitos{--mal:24px;gap:3px;max-width:none;flex-wrap:nowrap}
+@media(max-width:380px){body.rp-touch #rp-males.muitos{--mal:21px;gap:1px}}
+@media(orientation:landscape) and (max-height:500px){body.rp-touch #rp-males{left:114px;bottom:6px}}
+html[data-rp-animar=nao] #rp-males :is(.rp-mal,canvas){animation:none!important}

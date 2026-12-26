@@ -35,8 +35,8 @@ const Lateral=(()=>{
   inicial:{passo:4,chegada:[32,24],lar:[32,11],faixas:[{y0:21,x0:0,x1:63,cena:'cidade1',nome:'Praça Central'},{y0:33,x0:0,x1:63,cena:'cidade2',nome:'Rua do Mercado'},
     {y0:9,x0:24,x1:39,cena:'casa',nome:'Minha casa',sons:[['fogo',408,260,.7],['fogo',-3,150,.45]]}],
    passagens:[{x:63,y0:21,para:[9,35]},{x:0,y0:33,para:[56,22]}],vagas:[],
-   moradores:[{id:'w_alchemist',x:15,f:0},{id:'w_enchanter',x:23,f:0},{id:'w_blacksmith',x:41,f:0},{id:'w_quests',x:37,f:0,gente:'cartografa'},{id:'w_hunt',x:39,f:1,arte:'huge'},{id:'w_depot',x:28,f:2,bau:true}],
-   lugares:[{id:'minha_casa',nome:'Minha casa',px:1968,f:0,larg:60},{id:'w_hunt',nome:'Portão das Caçadas',px:1740,f:1,larg:90,alto:52},{id:'w_casa',nome:'Arrumar a casa',px:408,f:2,larg:96,alto:52}]},
+   moradores:[{id:'w_alchemist',x:15,f:0},{id:'w_enchanter',x:23,f:0},{id:'w_blacksmith',x:41,f:0},{id:'w_quests',x:37,f:0,gente:'cartografa'},{id:'w_hunt',x:52,f:0,arte:'huge'},{id:'w_depot',x:28,f:2,bau:true}],
+   lugares:[{id:'minha_casa',nome:'Minha casa',px:1968,f:0,larg:60},{id:'w_hunt',nome:'Casa de Caça',px:1626,f:0,larg:44,mudo:true},{id:'w_hunt',nome:'Casa de Caça',px:1270,f:1,larg:60},{id:'w_hunt',nome:'Portão das Caçadas',px:1740,f:1,larg:90,alto:52},{id:'w_casa',nome:'Arrumar a casa',px:408,f:2,larg:96,alto:52}]},
   // Hunts: dois ou três trechos, sem portal: andar até o fim da faixa passa para o trecho vizinho. A volta para a cidade é pelo botão
   // IR PARA A CIDADE. A chegada fica na ponta esquerda do primeiro. `vaga0` é o primeiro índice das vagas no servidor: os mapas
   // vistos de cima continuam com as deles, porque a versão anterior do jogo ainda as usa.
@@ -115,7 +115,7 @@ const Lateral=(()=>{
   for(const m of M)if(MOB_TYPES[m.id]?.name)nome(MOB_TYPES[m.id].name,m.x*T+16,yh-42,'#f4db9d')
   const q=M.find(m=>m.id==='w_quests');if(q)window.RPQuests?.sinal(c,q.x*T+16,yh-56,t)
   window.RPRuptura?.praca(c,z,n,yh,cx,vw,t)
-  for(const l of Z.lugares)if(l.f===n)nome(l.nome,origem(f)+l.px,yh-(l.alto||70),'#bfe3ff')
+  for(const l of Z.lugares)if(l.f===n&&!l.mudo)nome(l.nome,origem(f)+l.px,yh-(l.alto||70),'#bfe3ff')
  }
  // Faixa com `espelho` (andares pares da dungeon): o cenário é virado em torno do meio dela. `tinta` escurece o cenário, nunca os personagens.
  const naCena=(c,f,x0,cx,vw,fn)=>{if(!f.espelho)return fn(cx);c.save();c.translate(2*x0+2048,0);c.scale(-1,1);fn(2*x0+2048-cx-vw);c.restore()}
