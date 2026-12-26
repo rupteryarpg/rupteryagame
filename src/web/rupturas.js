@@ -13,7 +13,7 @@ const RPRuptura=window.RPRuptura=(()=>{
  const MUNDOS={},CHAVES=G.rodizio,CHEFES=new Set(Object.values(G.mundos).map(m=>m.chefe)),porMapa=id=>Object.keys(G.mundos).find(k=>G.mundos[k].mapa===id)
  function mundo(k){
   const w=G.mundos[k];if(!w)return null
-  return MUNDOS[k]??=(()=>{const q=w.mapaQuest?RPQuests.G.mapas[w.mapaQuest]:w,v=([i,papel,x,y])=>[i,w.bichos[papel],x,y];return {quest:'ruptura',evento:true,mundo:k,nome:q.nome,tema:q.tema,cenas:q.cenas,faixas:q.faixas,chefe:w.chefe,monstros:[...G.hordas.flatMap(h=>h.bichos.map(v)),[G.chefe[0],w.chefe,G.chefe[1],G.chefe[2]]]}})()
+  return MUNDOS[k]??=(()=>{const q=w.mapaQuest?RPQuests.G.mapas[w.mapaQuest]:w,v=([i,papel,x,y])=>[i,w.bichos[papel],x,y];return {quest:'ruptura',evento:true,mundo:k,nome:q.nome,tema:q.tema,cenas:q.cenas,faixas:q.faixas,chefe:w.chefe,monstros:[...G.hordas.flatMap(h=>h.bichos.map(v)),[G.chefe[0],w.chefe,G.chefe[2],G.chefe[3]]]}})()
  }
  const mapaDe=id=>{const k=porMapa(id);return k?mundo(k):undefined},nomeChefe=k=>MOB_TYPES[G.mundos[k].chefe].name
  // O mundo de quem está lá dentro; de fora, o da próxima abertura.
