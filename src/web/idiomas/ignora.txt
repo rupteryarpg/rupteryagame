@@ -32,3 +32,4 @@ Zoom {0}%
 sem placa de vídeo
 (aspect-ratio < #/#)
 Entrada parada:
+PUT
