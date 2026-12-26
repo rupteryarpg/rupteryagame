@@ -23,6 +23,6 @@ const {criar}=require('./banco.cjs'),P='rp_pixel_private.',ler=f=>fs.readFileSyn
  await b.sql(`update ${P}olimpo_spawns set wakes=now()-interval '1 second'`);const volta=await sync({mk:caiu.mk});assert(volta.mobs?.some(m=>!m[3]),'renasceu')
  // A volta escreve rp_jogo inteiro: o que veio depois (casa-do-jogador.sql) entra de novo.
  console.log('Monstros repetidos: ok');await b.db.exec(ler('desfazer-monstros-repetidos.sql'))
- assert((await sync({mk:um.mk})).mobs.length,'jogo novo com o servidor antigo: lista inteira');await b.db.exec(ler('monstros-repetidos.sql'));await b.db.exec(ler('casa-do-jogador.sql'));assert.equal((await def()).replace(/\s+/g,' '),com.replace(/\s+/g,' '))
+ assert((await sync({mk:um.mk})).mobs.length,'jogo novo com o servidor antigo: lista inteira');await b.db.exec(ler('monstros-repetidos.sql'));await b.db.exec(ler('casa-do-jogador.sql'));await b.db.exec(ler('menos-peso.sql'));assert.equal((await def()).replace(/\s+/g,' '),com.replace(/\s+/g,' '))
  console.log('Volta: ok');await b.fechar?.();process.exit()
 })().catch(e=>{console.log('FALHOU',e.stack);process.exit(1)})

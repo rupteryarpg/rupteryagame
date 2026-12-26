@@ -62,7 +62,7 @@ const T=32,MUNDO=2048
 
  {// rodar de novo não muda nada; a volta devolve as funções como estavam
   const L=['jogo_command','dungeon_command','dungeon_estado','dungeon_mundo','dungeon_visita','dungeon_povoar','lugar_de','seguir_lider','quest_contar','premiar','world_command'],F=async q=>JSON.stringify(await q(`select proname,md5(prosrc) m from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname=any($1) order by 1`,[L]))
-  const {ULTIMOS}=require('./banco.cjs'),z=await criar({ordem:ULTIMOS.filter(n=>n!=='dev-dungeon')}),y=await criar(),com=await F(y.sql);await y.db.exec(arq('dev-dungeon.sql'));assert.equal(await F(y.sql),com);await y.db.exec(arq('desfazer-dev-dungeon.sql'));assert.equal(await F(y.sql),await F(z.sql));await y.db.exec(arq('desfazer-dev-dungeon.sql'));await y.db.exec(arq('dev-dungeon.sql'));assert.equal(await F(y.sql),com)
+  const {ULTIMOS}=require('./banco.cjs'),z=await criar({ordem:ULTIMOS.filter(n=>n!=='dev-dungeon'&&n!=='menos-peso')}),y=await criar({ordem:ULTIMOS.filter(n=>n!=='menos-peso')}),com=await F(y.sql);await y.db.exec(arq('dev-dungeon.sql'));assert.equal(await F(y.sql),com);await y.db.exec(arq('desfazer-dev-dungeon.sql'));assert.equal(await F(y.sql),await F(z.sql));await y.db.exec(arq('desfazer-dev-dungeon.sql'));await y.db.exec(arq('dev-dungeon.sql'));assert.equal(await F(y.sql),com)
   assert.equal((await y.sql(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and p.proname like 'dungeon%' and (has_function_privilege('authenticated',p.oid,'execute') or has_function_privilege('anon',p.oid,'execute'))`))[0].n,0);caso('rodar de novo e a volta')}
  console.log('Dungeon de teste OK');process.exit()
 })().catch(e=>{console.error(e);process.exit(1)})

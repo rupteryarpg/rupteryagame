@@ -16,7 +16,7 @@ begin
    (1,'rp_pixel_private.world_command(text,jsonb)',$x$      and (u.owner_id=me or u.seen is null or u.seen<t-interval '1.6 seconds'
        or exists(select from rp_pixel_private.players prev where prev.user_id=u.owner_id and
          (prev.updated_at<t-interval '2 seconds' or prev.hp=0 or
-           greatest($x$,$x$      and (u.owner_id=me or u.seen is null or u.seen<t-interval '1.6 seconds' or a.fraco=0 and b.updated_at>t-interval '450 milliseconds' and u.seen<t-interval '0.9 seconds' /* sem-host */
+           greatest($x$,$x$      and (u.owner_id=me or u.seen is null or u.seen<t-interval '1.6 seconds' or a.fraco=0 and b.updated_at>t-interval '600 milliseconds' and u.seen<t-interval '0.9 seconds' /* sem-host */
        or exists(select from rp_pixel_private.players prev where prev.user_id=u.owner_id and
          (prev.updated_at<t-interval '2 seconds' or prev.hp=0 or prev.fraco>a.fraco or prev.fraco=a.fraco and
            greatest($x$),
@@ -27,7 +27,7 @@ begin
    (4,'rp_pixel_private.lugar_de(uuid,timestamptz)',$x$(c.estado->'morte'->>'em')::numeric>extract(epoch from t)-60));$x$,$x$(c.estado->'morte'->>'em')::numeric>extract(epoch from t)-60) or coalesce(a.entrou_em>t-interval '20 seconds',false) /* sem-host */);$x$),
    (5,'rp_pixel_private.boss_room_command(text,jsonb)',$x$      update rp_pixel_private.boss_members set seen=t,seq=n,
 $x$,$x$      -- sem-host: 0 esta tela está bem, 1 lenta ou escondida, 2 parada numa janela
-      mine:=a.seen>t-interval '450 milliseconds';
+      mine:=a.seen>t-interval '600 milliseconds';
       update rp_pixel_private.boss_members set seen=t,seq=n,fraco=case when payload->>'pausa'='true' then 2 when payload->>'fraco'='1' then 1 else 0 end,
 $x$),
    (6,'rp_pixel_private.boss_room_command(text,jsonb)',$x$if me=r.driver and payload->>'pausa'='true' then$x$,$x$if me=r.driver and a.fraco>0 then$x$),
