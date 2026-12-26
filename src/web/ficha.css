@@ -18,6 +18,7 @@
 :is(#kt,#kt-encanto,#rp-wiki) .fi-peca>div{display:grid;min-width:0}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-peca b{font:400 25px/.9 Jersey,system-ui;color:var(--c);text-shadow:0 2px #090a0e}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-peca small,#kt .rw-copy .fi-peca small{font:15px/1 Jersey,system-ui;color:#d9c6a5}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-tipo{gap:5px;padding-inline:5px}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-tipo b{font-size:19px;line-height:1.1}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-grade{display:grid;gap:1px}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-l{display:flex;align-items:center;gap:7px;min-height:20px;padding:1px 5px;border-radius:2px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 13%,transparent),transparent 72%)}

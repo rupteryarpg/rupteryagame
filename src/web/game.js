@@ -2124,10 +2124,20 @@ const Sprites=(()=>{
   }
  }
  const one=(im,src)=>new Promise((done,fail)=>{im.onload=done;im.onerror=()=>fail(Error('Sprite indisponível'));im.src=src});
+ // Variante de cor (variantes-cor.js): a folha recolorida é um canvas, e as 39 juntas pesavam 115 MB em quem nem tinha visto os bichos. Ela nasce no
+ // primeiro uso e, na viagem seguinte, some se o mapa novo não tiver esse bicho (`solta`). A imagem como veio fica: refazer custa milésimos.
+ const cores=new Map();
+ function sobMedida(id){
+  const F=cores.get(id)||{cruas:{},prontas:{}};cores.set(id,F);
+  return (name,crua,de)=>{F.cruas[name]=crua;Object.defineProperty(imgs[id],name,{configurable:true,enumerable:true,get:()=>de?imgs[id][de]:F.prontas[name]??=RPCor.tinge(id,F.cruas[name])})}
+ }
+ function solta(ficam){for(const [id,F] of cores)if(!ficam.has(id))F.prontas={}}
+ // Uma folha por vez, com folga entre elas, para a chegada não engasgar.
+ async function pinta(id){const F=cores.get(id);for(const name of Object.keys(F?.cruas||{})){if(F.cruas[name]&&!F.prontas[name]){void imgs[id][name];await new Promise(ok=>setTimeout(ok,20))}}}
  function load(id){
   const a=queue.get(id);if(!a)return Promise.resolve();
-  queue.delete(id);
-  return Promise.all(Object.entries(a.anims).filter(([,v])=>!v.de).map(([name,v])=>one(imgs[id][name],v.src).then(()=>{imgs[id][name]=RPCor.tinge(id,imgs[id][name])}))).then(()=>{for(const [name,v] of Object.entries(a.anims))if(v.de)imgs[id][name]=imgs[id][v.de]})
+  queue.delete(id);const cor=RPCor.tem(id)&&sobMedida(id);
+  return Promise.all(Object.entries(a.anims).filter(([,v])=>!v.de).map(([name,v])=>{const im=imgs[id][name];return one(im,v.src).then(()=>cor&&cor(name,im))})).then(()=>{for(const [name,v] of Object.entries(a.anims))if(v.de)cor?cor(name,null,v.de):imgs[id][name]=imgs[id][v.de]})
  }
  async function rest(){
   for(const [id,a] of [...queue]){
@@ -2140,11 +2150,12 @@ const Sprites=(()=>{
   const town=(Frontier.special?.[0]?.kinds||[]),ids=new Set([...classes.flatMap(c=>skinList(c).map(v=>v[0])),...classes.map(c=>c.id),...town,'huge','w_sacerdote']);
   await Promise.all([...ids].filter(id=>queue.has(id)).map(load));
  }
- return {first,rest,load,pending:()=>queue.size}
+ return {first,rest,load,pinta,solta,cores,pending:()=>queue.size}
 })();
 // Ao entrar numa hunt, as criaturas dela passam na frente da fila.
 window.addEventListener('rp-hunt-travel',()=>{
  const z=ready&&p&&Frontier.huntAt(p);
- for(const id of new Set(z?.kinds||[]))Sprites.load(id).catch(e=>console.warn(id,e))
+ const daqui=new Set(z?.kinds||[]);Sprites.solta(daqui);
+ for(const id of daqui)Sprites.load(id).then(()=>Sprites.pinta(id)).catch(e=>console.warn(id,e))
 });
 async function init(){await loadWorld();await Sprites.first();for(let [i,c] of classes.entries()){let b=document.createElement('button');b.className='class';let v=document.createElement('canvas');v.width=78;v.height=59;let cx=v.getContext('2d');cx.imageSmoothingEnabled=false;let a=RAW[c.id],an=a.anims.idle;let scl=1.15;cx.drawImage(imgs[c.id].idle,0,0,a.w,an.h,Math.round(39-a.w*scl/2),Math.round(52-a.foot*scl),Math.round(a.w*scl),Math.round(an.h*scl));b.append(v);let n=document.createElement('b');n.textContent=c.name;b.append(n);let r=document.createElement('small');r.textContent=c.role;b.append(r);b.onclick=()=>{if(i!==selected)selectClass(i)};$('classes').append(b)}if(document.readyState==='loading')await new Promise(done=>document.addEventListener('DOMContentLoaded',done,{once:true}));Frontier.install();ready=true;selectClass(0,false);requestAnimationFrame(loop);Sprites.rest()}init().catch(e=>{$('alive').textContent='Erro ao carregar sprites';console.error(e)});

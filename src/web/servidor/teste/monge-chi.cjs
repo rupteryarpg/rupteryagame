@@ -4,7 +4,7 @@ const {criar}=require('./banco.cjs'),assert=require('node:assert/strict')
  const b=await criar()
  try{
   await b.db.exec(require('fs').readFileSync(__dirname+'/../monge-chi.sql','utf8'))
-  const sim=async(usos,nivel=20,graus={})=>(await b.sql("select * from rp_pixel_private.registrar_usos('{}'::jsonb,'monk',$1::jsonb,$2::jsonb,1)",[{mp:200,regen:1,ritmo:.66,nivel,graus},usos]))[0]
+  const sim=async(usos,nivel=20,graus={})=>(await b.sql("select * from rp_pixel_private.registrar_usos('{}'::jsonb,'monk',$1::jsonb,$2::jsonb,1)",[{mp:200,regen:1,ritmo:.66,nivel,graus},JSON.stringify(usos)]))[0]
   const a=[['a',1800],['a',950],['a',150]]
   assert.equal((await sim(a,4)).st.soma,3.06)
   assert.equal((await sim(a,5)).st.soma,5.06)

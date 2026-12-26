@@ -98,7 +98,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(!p||p.dead)return false
   if(Frontier.huntAt(p)?.room||window.RPGvg?.active()){notify(erros.dentro);return false}
   const r=await pede('testar',{...(q.mundo!=null?{mundo:q.mundo}:{mapa:q.mapa}),raridade:q.raridade||1,lado:p.flip?-1:1});if(!r)return false
-  servidor(r);return true
+  servidor(r);if(entrada?.teste)entrada.nova=worldTime;return true
  }
  const casaFaltaDg=()=>{const s=rpEmBatalha();if(s)notify('Em batalha: espere '+s+' s sem levar golpe para sair');return s}
  async function bau(){
@@ -150,7 +150,9 @@ const RPDungeon=window.RPDungeon=(()=>{
    if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||corrida.w!==dg.w||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa,dg.nv,dg.w,dg.np,rarDe(dg))}else{const {nv,np}=corrida;Object.assign(corrida,dg);if((dg.nv!==nv||dg.np!==np)&&!mapaDe(dg.mapa,dg.w).quest)sobe(dg.v,dg.nv,dg.np,rarDe(dg))}if(dg.ev)RPRuptura.servidor(dg)}
    return
   }
-  corrida=null;const M=dg?.teste?mapaDe(dg.mapa,dg.w):G.mapas[z?.id]&&mapaDe(z.id,dg?.w)
+  corrida=null
+  if(entrada?.teste&&!dg?.teste&&entrada.mapa===z?.id&&worldTime<entrada.nova+1.5)return // resposta que saiu antes de abrir a de teste: não apaga a entrada
+  const M=dg?.teste?mapaDe(dg.mapa,dg.w):G.mapas[z?.id]&&mapaDe(z.id,dg?.w)
   if(!M||!dg||!('j' in dg)){entrada=null;return}
   if(!entrada||entrada.j!==dg.j||entrada.mapa!==z.id){
    entrada={...dg,mapa:z.id,M}

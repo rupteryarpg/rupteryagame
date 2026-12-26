@@ -1,6 +1,6 @@
 // Cor própria das variantes: a mesma arte do pacote com a paleta do lugar, para cada mapa ter os seus monstros de cara (harpia da
 // tempestade em azul-chuva, grifo solar em ouro, os de bronze do Labirinto...). O pacote usa poucas cores exatas: a troca é cor por cor,
-// uma vez só, quando a folha da criatura termina de carregar (Sprites.load em game.js). Nada muda no desenho, no golpe ou no servidor.
+// quando a criatura aparece pela primeira vez no mapa, e a folha é solta quando ele troca (Sprites em game.js). Nada muda no desenho, no golpe ou no servidor.
 const RPCor=(()=>{
  const l=s=>s.split(' '),
   PELE=l('391f21 5d2c28 8a4836 bf6f4a e69c69 f6ca9f f9e6cf'),ACO=l('2a2f4e 424c6e 657392 92a1b9 c7cfdd ffffff'),VERDE=l('134c4c 1e6f50 33984b 5ac54f 99e65f'),CINZA=l('272727 3d3d3d 5d5d5d 858585 b4b4b4'),

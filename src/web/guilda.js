@@ -171,13 +171,13 @@ function instalar(){
  salas.after(b,r);
 }
 instalar();
-// Consulta leve: avisa de convite novo e mantém o nome da guilda em dia.
+// Consulta leve: avisa de convite novo (ele vale 60 s) e mantém o nome da guilda em dia.
 let avisado='';
 setInterval(async()=>{
  if(!W()?.live()||document.hidden)return;
  const r=await status();const cv=r?.convite;
  if(cv&&avisado!==cv.expira){avisado=cv.expira;aviso('Convite da guilda '+cv.guilda+' · abra Guilda para aceitar');}
-},15000);
+},30000);
 window.addEventListener('rp-online',()=>status());
 // Nome da guilda acima do nome do personagem: “Líder · Hunter” em letra dourada com contorno, na fonte de títulos do jogo (Jersey).
 const TOM={lider:'#ffd56a',oficial:'#ffe7a8',membro:'#e9d7a8'};
