@@ -2,6 +2,7 @@
 const {sin,cos,PI,round:R,hypot,max,min,sqrt,abs}=Math
 const {tela,W,H,ax,foot}=require('./pixel.cjs')
 const {pose,ponto}=require('./gestos.cjs')
+const bota=require('./botas.cjs')
 const queda=require('./queda.cjs')
 const P={
  E:"0c3837",F:"155641",G:"217c51",J:"48a660",K:"88c65a",D:"cb4726",A:"90271f",L:"5b1b28",C:"f86731",I:"007767",U:"17c58a",R:"ffe1a7",M:"ca7539",X:"9c4f28",
@@ -22,13 +23,13 @@ function rig(state,i){
  const neck=[x+2,y-23],head=plus(neck,2,-5),hips=[0,-14+R(y*.65)]
  function leg(k){
    const j=(i+4+8*k)%16,lane=k?2:-2,hip=[lane,hips[1]]
-   let sx=lane+(k?1:-1)*(3+R(lift*.3)),sy=-1
+   let sx=lane+(k?1:-1)*(4+R(lift*.15)),sy=-1
    if(moving){
     sx=lane+[6,5,3,2,0,-1,-3,-5,-6,-7,-6,-5,-3,0,3,5][j]+(k?1:-1)
     sy-=[0,0,0,0,0,0,0,0,0,1,2,4,4,4,3,1][j]
    }
    const sole=[sx,sy],toe=moving&&j>=7&&j<12,heel=moving&&(j===15||j===0)
-   const ankle=plus(sole,toe?0:-1,-3)
+   const ankle=plus(sole,!moving&&!k?1:toe?0:-1,-3)
    const knee=[R((lane+ankle[0])/2+(moving?[2,2,2,1,1,1,1,1,1,1,1,1,2,3,3,2][j]:1)),R(-9+y*.55+(sy+1)*.67)]
    return {hip,knee,ankle,sole,heel,toe}
  }
@@ -65,13 +66,11 @@ function frame(state,i){
   borda()
   return {out,points:q}
  }
- function boot({hip,knee,ankle,sole:[a,b],heel,toe},far){
+ function boot(leg,far){
+  const {hip,knee,ankle}=leg
   line(hip,knee,far?'nuupp':'uppmm')
-  line(knee,ankle,far?'nupp':'uppm')
-  const shade=far?{g:'M',M:'X',X:'d',d:'r',r:'l',c:'d'}:{}
-  if(toe)tile(a-2,b-5,['.XMMg','.rXd.','rdd..','rdc..','.dXM.','..rd.'],shade)
-  else if(heel)tile(a-3,b-5,['.XMMg','.rXd.','.rdM.','rdXMc','rddXd','rrr..'],shade)
-  else tile(a-3,b-5,['dXMMg','rdXX.','.rdX.','.rdX.','rdXMc','rrddd'],shade)
+  line(knee,ankle,far?'nuupp':'uppmm')
+  bota(tile,'arch',leg,far,!moving&&state!=='salto')
  }
  function scarf(){
   for(let j of [1,0]){

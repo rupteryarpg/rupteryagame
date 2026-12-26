@@ -84,6 +84,8 @@ O personagem aparece entre as duas colunas de equipamento. A mochila fica ao lad
 
 O ícone de 32 × 32 fica sobre o encaixe de 42 × 42. Preserve as marcas nos cantos e o nome da raridade no detalhe. Marfim indica seleção e casa de ferro vazia indica vaga. Mantenha livres os encaixes à esquerda e a contagem à direita.
 
+**Cada set tem forma própria (regra do dono, 26/12/2026).** Peça nova não é peça antiga com outra cor: o set se reconhece pela silhueta, sem a cor, e o mesmo tema aparece em todas as peças dele. Quanto mais rara, mais trabalhada. Veja [arte/itens/proprios/](../src/web/arte/itens/proprios/).
+
 Os efeitos seguem o material e a forma. Faça uma sombra passar pelo cajado, um arco elétrico percorrer o fio da espada ou um reflexo atravessar a faceta da joia. Compare o primeiro quadro com o ciclo completo. O item precisa ser identificável com a animação pausada. Veja [gerador de efeitos](../src/web/arte/itens/vivos.cjs), [joias.js](../src/web/joias.js) e [armory.css](../src/web/armory.css). A faixa atual tem 32 quadros em 3,2 s. Só regenere as folhas alteradas, revisando o resultado e a licença dos insumos.
 
 ## Mundo
