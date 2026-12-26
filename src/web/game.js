@@ -1988,7 +1988,12 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    f=Math.floor(u0*conta(a[k]))
   }else{
    if(!a[k])k='idle';
-   f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
+   // Morvane: uma passada completa a cada casa, mesmo quando muda a velocidade.
+   // As variantes usam a mesma folha. Na vitrine não há deslocamento no mapa.
+   if(k==='walk'&&o.step?.duration>0&&(u===packs.w_rat||u===packs.w_rat_gigante)){
+    const n=conta(a[k])
+    f=Math.round(clamp(o.step.elapsed/o.step.duration,0,1)*n)%n
+   }else f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
   }
   return {id,k,f,dx,dy,flip:!!o.flip!==!!u.mirror}
  }
