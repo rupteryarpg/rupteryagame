@@ -3,24 +3,29 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 from pecas import P,PAL
 W,H,N=96,80,14
-MOV={'cabeca':[0,0,1,2,3,3,3,3,2,2,1,0,0,0],
-     'torso' :[0,0,1,2,2,2,2,2,2,1,1,0,0,0],
-     'mao'   :[0,0,0,1,2,2,2,2,2,2,1,1,0,0],
-     'arco'  :[0,0,0,1,1,1,1,1,1,1,1,0,0,0],
-     'cinto' :[0,0,0,1,1,1,1,1,1,1,0,0,0,0],
-     'quadril':[0,0,0,1,1,1,1,1,1,1,0,0,0,0],'pe':[0]*14}
+MOV={'torso' :[0,0,1,2,3,3,3,3,3,2,1,0,0,0],
+     'mao'   :[0,0,0,1,2,3,3,3,3,2,2,1,0,0],
+     'arco'  :[0,0,0,1,2,2,2,2,2,2,1,1,0,0],
+     'cinto' :[0,0,0,1,1,2,2,2,2,1,1,0,0,0],
+     'quadril':[0,0,0,1,1,2,2,2,2,1,1,0,0,0],'pe':[0]*14}
+MOV['cabeca']=MOV['torso']  # A gola acompanha o queixo durante a respiração.
 def cor(c):h=PAL[c];return tuple(int(h[i:i+2],16) for i in(0,2,4))+(255,)
 def onda(tipo,q,l,n):
     f=2*math.pi*(q-2 if tipo=="capa" else q)/N;k=l/max(1,n-1)
     if tipo=='capa':return round(-1.9*k*math.sin(f-1.6*k)+1.9*k*math.sin(-1.6*k)),0
     if tipo=='cabelo':return round(1.0*k*math.sin(f-1.6*k)-1.0*k*math.sin(-1.6*k)),0
 FECHA={'olho_perto':["s.","ss","KK"],'olho_longe':[".","s","K"]}
+# O punho fica em (64,55). A madeira e a corda giram juntas até a pose de descanso.
+from poses import arco_baixo
+DESCANSO=dict(zip(('arco','corda'),arco_baixo(64,55,73)))
 def camada(nome,q=0,pisca=False):
     im=Image.new('RGBA',(W,H));o=P[nome];rows=FECHA[nome] if pisca and nome in FECHA else o['rows'];dy=MOV[o['mov']][q]
     # O ombro acompanha a respiração antes da aljava e da mão do arco.
     if nome=='aljava':dy=MOV['torso'][(q-1)%N]
-    if nome=='lenco':dy=MOV['cabeca'][q]
     pulso=[0,0,0,0,0,1,1,1,1,0,0,0,0,0][q] if o['mov']=='arco' else 0
+    if nome in DESCANSO:
+        for (x,y),c in DESCANSO[nome].items():im.putpixel((x+pulso,y+dy),cor(c))
+        return im
     borda=99
     for j,r in enumerate(rows):
         dx=onda(o['onda'][0],q,j,len(rows))[0] if o['onda'] else 0

@@ -1,6 +1,6 @@
 -- As três dungeons do dono no lugar das cinco antigas (pedido dele, 26/12/2026): Campanário Partido (Morvane e Altheon), Enseada dos Afogados
 -- (Nerethis) e A Praga de Nox (Bosque e Vorgath), com os 12 monstros dele. Gerado por servidor/gerar-dungeons-tres.cjs. Não edite à mão.
--- Aplique por último, depois de classes-itens.sql, junto com o site novo: o site antigo não conhece estes monstros. Volta: desfazer-dungeons-tres.sql.
+-- Aplique por último, depois de dev-nivel-livre.sql, junto com o site novo: o site antigo não conhece estes monstros. Volta: desfazer-dungeons-tres.sql.
 --  1. cat_criaturas e cat_espolio: os 12 novos. O nível daqui é só o da ficha: na dungeon cada herói enfrenta todos no próprio nível, como antes;
 --  2. cat_config 'dungeons', só o campo mapas. Horário, chance, vagas, graus, baú, saque e a visita dos sete mundos das rupturas não mudam;
 --  3. cat_config 'quests': o Premier que as quests q030 e q040 pedem. O passo já cumprido continua cumprido;

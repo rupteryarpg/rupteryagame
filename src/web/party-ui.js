@@ -21,8 +21,16 @@ const css=document.createElement('style');css.textContent=`
 #rp-grupo .gp s{position:absolute;right:5px;top:3px;font:700 8px/1 system-ui;text-decoration:none;color:#9fc9a7}
 #rp-grupo .gp .lider{position:absolute;left:-5px;top:-6px;font-size:13px;color:#ffd760;text-shadow:0 1px 0 #000,0 0 3px #000}
 #rp-grupo .gp.longe s{color:#e6c36a}
+#rp-grupo .gp b span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#rp-grupo .gp b small{flex:none}
+#rp-grupo .gp.onde s{position:static;grid-column:1/-1;min-width:0;padding:1px 2px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rp-grupo .gp.off{filter:grayscale(1) brightness(.7)}
 #rp-grupo .gp.off s{color:#b9b9b9}
+#rp-grupo .gs{display:flex;flex-direction:column;gap:4px}
+#rp-grupo .gs button{min-height:26px;padding:3px 8px;border:1px solid #8c7447;border-radius:3px;background:linear-gradient(#15161df0,#0e0f14f0);color:#c9b88f;font:16px/1 Jersey,monospace;letter-spacing:.2px;text-shadow:0 1px #000;text-align:left;cursor:pointer}
+#rp-grupo .gs button[aria-pressed=true]{color:#9fe09a}
+#rp-grupo .gs button:not([aria-pressed]){color:#ffe6a9;border-color:#c6a161}
+#rp-grupo .gs button[hidden]{display:none}
 body.rp-touch #rp-grupo{left:8px;top:98px;width:150px;gap:3px}
 body.rp-touch #rp-grupo .gp{grid-template-columns:30px 1fr;padding:3px 5px 3px 3px;font-size:9px}
 body.rp-touch #rp-grupo .gp canvas{width:28px;height:28px}
@@ -74,11 +82,14 @@ function pintarPainel(){
   el.title=m.nick+' · '+(NOME[m.class_id]||m.class_id)+' · Nv. '+m.level+(m.leader?' · líder':'')+(m.online?' · '+lugar(m):' · offline');
   el.querySelector('b').innerHTML='';const nome=document.createElement('span');nome.translate=false;nome.textContent=m.nick;const nv=document.createElement('small');nv.textContent='Nv. '+m.level;el.querySelector('b').append(nome,nv);
   el.querySelector('.v em').style.setProperty('--v',(m.vida??100)+'%');el.querySelector('.m em').style.setProperty('--v',(m.mana??100)+'%');
-  el.querySelector('s').textContent=!m.online?'off':m.sala&&!m.perto?'chefe':area(m)!==area(p)?lugar(m).split(' · ').pop():longe||dist>9?dist+' sqm':'';
+  // Em outra área, o nome do lugar ganha uma linha só dele (`onde`): ao lado do nick ele cobria o nível.
+  const outra=m.online&&!(m.sala&&!m.perto)&&area(m)!==area(p),s=el.querySelector('s');el.classList.toggle('onde',outra&&tem(m));
+  s.textContent=!m.online?'off':m.sala&&!m.perto?'chefe':outra?lugar(m).split(' · ').pop():longe||dist>9?dist+' sqm':'';el.classList.toggle('curto',!!s.textContent&&!el.classList.contains('onde'));
   let coroa=el.querySelector('.lider');if(m.leader&&!coroa){coroa=document.createElement('span');coroa.className='lider';coroa.textContent='★';coroa.title='Líder';el.append(coroa)}else if(!m.leader&&coroa)coroa.remove();
   painel.append(el)
  }
  for(const [id,l] of linhas)if(!fica.has(id)){l.el.remove();linhas.delete(id)}
+ const pe=window.RPSegue?.rodape();if(pe)painel.append(pe);else painel.querySelector('.gs')?.remove()
 }
 
 // Mapa (M): um marcador por membro na mesma área; quem está em outra área aparece numa lista no canto.

@@ -775,6 +775,8 @@ Object.assign(window.RPWorld,{
  // A vida de quem está perto é a da luta, que chega a cada pedido (vidaViva); a do status é a de quem está longe.
  grupo:()=>(partyState?.party_id?partyState.members:[]).filter(m=>m.id!==self?.id).map(m=>{const v=peers.get(m.id);return {...m,online:m.online||!!v,perto:!!v,vida:vidaViva(v)??m.vida,x:v?v.rx:m.x,y:v?v.ry:m.y}}),
  lider:()=>partyState?.party_id?partyState.leader:null,
+ // Onde o líder está e onde este herói está, vistos pelo servidor (servidor/segue-lider.sql). Só para quem segue: segue-lider.js.
+ lugares:()=>partyState?.party_id&&'lugar' in partyState?{party:partyState.party_id,lider:partyState.lugar,eu:partyState.eu,visto:partyState.visto,nick:partyState.members.find(m=>m.leader)?.nick||''}:null,avisoParty:partyToast,
  souLider:()=>!!partyState?.party_id&&partyState.leader===self?.id,
  allies:()=>[...peers.values()].filter(v=>v.hp>0&&isPartyMember(v.id)).map(v=>({id:v.id,x:v.rx,y:v.ry}))
 });
@@ -823,6 +825,7 @@ async function pulse(){
 pulse();display();
 })();
 // @include party-ui.js
+// @include segue-lider.js
 // @include guilda.js
 // @include gvg.js
 // @include relatos.js

@@ -811,6 +811,7 @@ for(const [key,name,slot,depths,height,kind,nivel] of [
 function resident(id,depth){return residents.get(id+':'+depth)||id}
 // Clearance above the highest wing, tail or weapon frame. The click area is unchanged.
 for(const [id,top] of Object.entries({
+ w_rat:39,w_rat_gigante:47,
  w_centaur:64,w_cerberus:53,w_eye:60,w_watcher:61,w_gargoyle:70,w_harpy:59,w_skeleton:53,
  ...{"w_satyr1":48,"w_satyr2":52,"w_satyr3":48},w_golem:66,w_gorgon1:58,w_gorgon2:58,w_gorgon3:58
 }))MOB_TYPES[id].labelOffset=top;
@@ -1727,8 +1728,8 @@ const RPFull=window.RPFull=(()=>{
   return {id:actor,k:key,f:clamp(f,0,n-1)}
  }
  // A folha pode vir em grade (cols), com eixo e pé só dela (ax, foot), com a ordem dos quadros (seq) e com o quanto cada quadro sobe do chão (sobe): sprites-quests.js.
- function draw(c,id,key,f,x,y,z,flip=false){
-  const u=kits[id],v=u?.anims[key],im=imgs[id]?.[key];if(!v||!im?.naturalWidth)return;
+ function draw(c,id,key,f,x,y,z,flip=false,folha=null){
+  const u=kits[id],v=u?.anims[key],im=folha||imgs[id]?.[key];if(!v||!im?.naturalWidth)return;
   const part=key==='axe'||key==='dust';
   if(v.seq)f=v.seq[f%v.seq.length];if(v.sobe)y-=v.sobe[f]||0;const col=v.cols?f%v.cols:f,lin=v.cols?Math.floor(f/v.cols):0;
   c.save();c.translate(Math.round(x),Math.round(y));if(flip)c.scale(-1,1);c.imageSmoothingEnabled=false;
@@ -1905,8 +1906,8 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  }
  function finish(o){const q=events.get(o);if(q)q.resolved=true}
  function dwarf(key,start,t=worldTime){
-  const a={q:['attack',.52],e:['rush',.39],r:['idle',.43],f:['mountain',.84],space:['attack',.48]}[key];
-  if(a)events.set(start,pose(a[0],t,a[1]))
+  const a={q:['attack',.48],e:['idle',.39],r:['idle',.43],f:['mountain',.84],space:['attack',.48]}[key];
+  if(a)events.set(start,{...pose(a[0],t,a[1]),forja:key})
  }
  RPFull.onBasic=o=>{
   if(o.id==='mage'&&costumes.mage==='mage'&&target&&tileDistance(o,target)<=1){
@@ -2019,7 +2020,14 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(x),Math.round(v.id==="dwarf"&&v.dy<0&&!v.dx?o.y:y),Math.min(o.cfg?.boss?64:25,Math.round(u.width*z*(o.cfg?.boss?.42:.34))),o.cfg?.boss?9:4,0,0,2*Math.PI);c.fill()
   }
   if(v.id==='w_watcher')c.filter='hue-rotate(72deg)';
-  RPFull.draw(c,v.id,v.k,v.f,x,y-(o.dead?0:u.lift),z,v.flip);window.RPSom?.combat?.wing(o,v.k,v.f);
+  // O Q usa exatamente os quadros do ataque normal, com a lâmina e o arco incandescentes.
+  const gesto=o.id==='dwarf'&&!o.dead&&events.get(o);
+  const forja=gesto&&valid(gesto,t)&&window.RPArte?.dwarf;
+  const rubra=forja&&gesto.forja==='q'&&v.k==='attack'?forja.rubra():null;
+  if(!forja||!forja.gesto(c,o,gesto.forja,t-gesto.start)){
+   RPFull.draw(c,v.id,v.k,v.f,x,y-(o.dead?0:u.lift),z,v.flip,rubra);
+  }
+  window.RPSom?.combat?.wing(o,v.k,v.f);
   c.restore()
  }
  function projectile(c,e,x,y,angle,t){
