@@ -3944,5 +3944,8 @@
 "Quando a vida acaba, ele incha e explode em volta logo depois.":"When its life runs out, it swells and explodes around itself right after.",
 "Afaste-se # casas do corpo.":"Move # tiles away from the body.",
 "Plague":0,
-"Moscas da Praga":"Plague Flies"
+"Moscas da Praga":"Plague Flies",
+"Ruptura de teste aberta: {0}. Sem prêmio.":"Test Rift opened: {0}. No reward.",
+"Ruptura de teste vencida. Sem prêmio.":"Test Rift cleared. No reward.",
+"Teste · começa em {0}":"Test · starts in {0}"
 }

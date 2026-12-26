@@ -34,3 +34,4 @@ sem placa de vídeo
 Entrada parada:
 Fenda de brasa/fenda
 Boca do inferno/buraco
+Menu DEV

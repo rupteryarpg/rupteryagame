@@ -10,7 +10,8 @@ const RPRuptura=window.RPRuptura=(()=>{
  const MAPA={quest:'ruptura',evento:true,nome:G.nome,tema:G.tema,cenas:G.cenas,faixas:G.faixas,chefe:G.chefe[1],monstros:[...G.hordas.flatMap(h=>h.bichos),G.chefe]}
  const mapaDe=id=>id===G.mapa?MAPA:undefined
  const erros={fechada:'A ruptura ainda não abriu.',comecou:'O grupo já partiu. Espere a próxima ruptura.',acabou:'Esta ruptura já acabou. Espere a próxima.',cheia:'Seu grupo está cheio agora. Tente de novo em instantes.',cheias:'Todas as rupturas estão ocupadas. Tente de novo em instantes.',nivel:'A Ruptura Ativa abre no nível '+G.nivelMin+'.',longe:'Volte para a praça da cidade.',outro_heroi:'Outro herói seu já entrou nesta ruptura.',offline:'Sem conexão com o servidor.'}
- let abre=0,depois=0,visto=null,lido=0,pedindo=false,ev=null,aberto=null,avisados=new Set(),premiando=false,indo=null
+ // deTeste: a ruptura que está valendo foi aberta pelo menu DEV (servidor/ruptura-teste.sql), por esta conta ou por alguém da party. Sem prêmio.
+ let deTeste=false,abre=0,depois=0,visto=null,lido=0,pedindo=false,ev=null,aberto=null,avisados=new Set(),premiando=false,indo=null
  const mm=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
  const agora=()=>RPDungeon.agora(),vivo=()=>!!window.RPWorld?.live?.()
  const naPraca=()=>{const z=Frontier.huntAt(p);return z?.id===0&&Lateral.faixa(z,p)===Lateral.zonas[z.key].faixas[0]}
@@ -22,14 +23,14 @@ const RPRuptura=window.RPRuptura=(()=>{
  // Dá para entrar: do acampamento até entradaMin depois do começo. Quem já estava no grupo pode voltar até o fim.
  const entra=()=>{const f=abre-agora();return !!abre&&f<=G.acampamentoMin*MIN&&f>-G.duracaoMin*MIN&&(f>-G.entradaMin*MIN||visto===abre)}
  // ---------- servidor ----------
- async function pede(acao,muda){
+ async function pede(acao,muda,mais){
   if(pedindo)return null;if(!vivo()){notify('A Ruptura Ativa precisa da conexão com o servidor.');return null}
   pedindo=true
-  try{const r=await(muda?RPWorld.passa('ruptura',{acao},muda):RPWorld.doing('ruptura',{acao}));if(r.erro){if(acao==='entrar')notify(r.erro==='espere'?'Você caiu há pouco. Volte em '+r.seg+' s.':erros[r.erro]||'Não foi possível agora.');return null}return r}
+  try{const r=await(muda?RPWorld.passa('ruptura',{acao,...mais},muda):RPWorld.doing('ruptura',{acao}));if(r.erro){if(acao==='entrar')notify(r.erro==='espere'?'Você caiu há pouco. Volte em '+r.seg+' s.':erros[r.erro]||'Não foi possível agora.');return null}return r}
   catch{if(acao==='entrar')notify('Sem resposta do servidor. Tente de novo.');return null}
   finally{pedindo=false}
  }
- async function estado(){lido=performance.now();const r=await pede('estado');if(!r){lido=performance.now()-6e5+15e3;return}abre=+r.abre||0;depois=+r.depois||0;if(r.dentro)visto=abre;if(r.premio)premio()}
+ async function estado(){lido=performance.now();const r=await pede('estado');if(!r){lido=performance.now()-6e5+15e3;return}abre=+r.abre||0;depois=+r.depois||0;deTeste=!!r.teste;if(r.dentro)visto=abre;if(r.premio)premio()}
  async function premio(){
   if(premiando)return;premiando=true;const r=await pede('premio').finally(()=>{premiando=false});if(!r?.premios?.length)return
   const q=r.premios[0],ovo=(q.itens||[]).includes('pet-trex')||(q.depot||[]).includes('pet-trex'),nome=id=>rupteryaRPG.items.find(i=>i.id===id)?.name||RPJoias.nome(id)
@@ -38,6 +39,8 @@ const RPRuptura=window.RPRuptura=(()=>{
   if(ovo){faixa('Ovo de T-Rex!','Ele está na sua mochila. Adote o filhote ou venda no Mercado.','ovo');window.RPSom?.raro?.(5)}else faixa('T-Rex Rubro derrotado!',l.join(' · '),'rex')
  }
  async function entrar(){fecha();const r=await pede('entrar',r=>{ev=r.dungeon.ev;RPDungeon.abre(r.dungeon)});if(!r)return;visto=abre;log('Você entrou na ruptura: '+G.nome+'.','good')}
+ // Menu DEV: abre uma ruptura de teste agora, para esta conta e a party, e entra nela. Só da cidade, como a de verdade.
+ async function testar(){const r=await pede('entrar',r=>{ev=r.dungeon.ev;RPDungeon.abre(r.dungeon)},{teste:true});if(r){lido=-1e9;log('Ruptura de teste aberta: '+G.nome+'. Sem prêmio.','good')}return !!r}
  // ---------- lá dentro ----------
  const nv=()=>RPDungeon.estado().corrida?.nv||p.level
  // Cada herói enfrenta os bichos no próprio nível; a vida acompanha quantos estão no grupo (ev[2]).
@@ -59,9 +62,9 @@ const RPRuptura=window.RPRuptura=(()=>{
    if(!m.dead&&de>0)m.hp=Math.min(m.maxhp,m.hp*m.maxhp/de)}
   if(antes&&ev[0]>antes[0]){const h=ev[0];if(h===CHEFE){faixa('O T-Rex Rubro acordou','Ele está na Boca da Caldeira.','rex');shake?.(true)}
    else faixa('Horda '+h+' de '+G.hordas.length,G.hordas[h-1].nome,'')}
-  if(ev[4]&&!(antes&&antes[4])){setTimeout(()=>{if(ev?.[4]===2)premio();else if(ev?.[4]===1)notify('A ruptura foi vencida, mas você quase não feriu o T-Rex: sem prêmio desta vez.')},2600)}
+  if(ev[4]&&!(antes&&antes[4])){setTimeout(()=>{if(ev?.[4]===2)premio();else if(ev?.[4]===3&&deTeste)notify('Ruptura de teste vencida. Sem prêmio.');else if(ev?.[4]===1&&!deTeste)notify('A ruptura foi vencida, mas você quase não feriu o T-Rex: sem prêmio desta vez.')},2600)}
  }
- const saiu=()=>{ev=null}
+ const saiu=()=>{ev=null;if(deTeste)lido=-1e9}
  const horda=()=>ev?.[0]||0,vencida=()=>!!ev?.[4]
  // A passagem do andar n para o seguinte: o acampamento abre na hora; os outros, quando as duas hordas do andar caem.
  const passa=n=>horda()>=2*n+1
@@ -105,7 +108,7 @@ const RPRuptura=window.RPRuptura=(()=>{
  function letreiro(f){
   if(f==='nada'||!abre)return ['Ruptura Ativa','','#c9b6f2']
   if(f==='luta')return entra()?['Entrar na ruptura?',visto===abre?'Seu grupo está lá dentro':'O grupo parte em '+mm(abre+G.entradaMin*MIN-agora()),'#e2ccff']:['Ruptura em andamento','Próxima às '+hora(depois),'#c9b6f2']
-  if(f==='campo')return ['Entrar na ruptura?','Começa em '+mm(abre-agora()),'#e2ccff']
+  if(f==='campo')return ['Entrar na ruptura?',(deTeste?'Teste · começa em ':'Começa em ')+mm(abre-agora()),'#e2ccff']
   return ['Ruptura Ativa',f==='aviso'?'Abre em '+mm(abre-agora()):'Próxima às '+hora(abre),'#c9b6f2']
  }
  const pertoDaPorta=()=>!!p&&!p.dead&&naPraca()&&Math.abs(p.x-PX)<=72
@@ -161,7 +164,8 @@ const RPRuptura=window.RPRuptura=(()=>{
   if(typeof ready==='undefined'||!ready||!p)return;if(!vivo()){heroi='';return}
   const eu=p.id+'/'+(window.RPWorld.eu?.()||'');if(eu!==heroi){heroi=eu;visto=null;lido=-1e9}
   // Pergunta a hora ao entrar, quando uma abertura acaba e a cada 10 minutos: o servidor manda no horário.
-  const venceu=abre&&agora()>abre+G.duracaoMin*MIN;if(!pedindo&&(performance.now()-lido>6e5||venceu&&performance.now()-lido>2e4))estado()
+  const venceu=abre&&agora()>abre+G.duracaoMin*MIN;// Na praça e em party, pergunta mais vezes: alguém dela pode ter aberto uma de teste.
+  const espera=window.RPWorld.party?.()&&!ev&&naPraca()?3e4:6e5;if(!pedindo&&(performance.now()-lido>espera||venceu&&performance.now()-lido>2e4))estado()
   const z=Frontier.huntAt(p);if(ev&&RPDungeon.zona(z?.id))tique(z);else if(ev&&!RPDungeon.zona(z?.id))ev=null
   avisa();contagem();if(indo){if(pertoDaPorta()){indo=null;janela()}else if(worldTime>indo.ate||!path.length&&!p.step&&p.gx!==indo.x)indo=null}
   if(aberto&&(p.dead||ev))fecha()
@@ -170,5 +174,5 @@ const RPRuptura=window.RPRuptura=(()=>{
  // De quanto em quanto tempo falar com o servidor: devagar na espera do acampamento; com gente junto na luta, um passo fixo. 0: o ritmo de sempre.
  const ritmo=n=>!ev||!RPDungeon.estado().corrida?.ev?0:!horda()?G.ritmoMs[0]:n?G.ritmoMs[n>4?2:1]:0
  const esperaHorda=()=>{const n=RPDungeon.estado().andar;return !!ev&&!vencida()&&(n===3||!passa(n))}
- return {G,MAPA,mapaDe,ritmo,esperaHorda,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,ev,visto,fase:fase(),entra:entra()}),rex:()=>monsters.find(m=>m.id===G.chefe[1])}
+ return {G,MAPA,mapaDe,ritmo,esperaHorda,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,testar,deTeste:()=>deTeste,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,ev,visto,fase:fase(),entra:entra()}),rex:()=>monsters.find(m=>m.id===G.chefe[1])}
 })();

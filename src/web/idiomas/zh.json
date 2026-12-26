@@ -3944,5 +3944,8 @@
 "Quando a vida acaba, ele incha e explode em volta logo depois.":"生命耗尽后，它会膨胀并随即向四周爆炸。",
 "Afaste-se # casas do corpo.":"离尸体 # 格远。",
 "Plague":"瘟疫",
-"Moscas da Praga":"瘟疫苍蝇"
+"Moscas da Praga":"瘟疫苍蝇",
+"Ruptura de teste aberta: {0}. Sem prêmio.":"已开启测试裂隙：{0}。没有奖励。",
+"Ruptura de teste vencida. Sem prêmio.":"测试裂隙已通关。没有奖励。",
+"Teste · começa em {0}":"测试 · {0} 后开始"
 }

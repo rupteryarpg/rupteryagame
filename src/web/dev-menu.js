@@ -207,6 +207,8 @@ const DevMenu=(()=>{
   B.innerHTML='<button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
    '<h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
    '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
+   '<h4>Ruptura Ativa</h4><button type="button" class="dv dv-ruptura">Abrir a Ruptura agora</button>'+
+   '<p class="dv-note">Abre só para você e a sua party, em até 30 segundos, sem esperar o horário. Use na cidade. É teste: o T-Rex não dá prêmio nem ovo. Com o grupo fora dela, o botão abre uma nova.</p>'+
    '<div class="dv-row"><span>Meu nível</span>'+[1,10,50,100,150,200].map(n=>'<button type="button" class="dv" data-nivel="'+n+'">'+n+'</button>').join('')+'</div>'+
    '<h4>Monstros de teste</h4><p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
    '<div class="dv-row"><span>Grau (elite)</span>'+GRADES.map((g,i)=>'<button type="button" class="dv" data-grade="'+i+'">'+g+'</button>').join('')+'</div>'+
@@ -234,6 +236,11 @@ const DevMenu=(()=>{
    const b=el('button','dv',MOB_TYPES[id].name);b.type='button';b.title='Entrar na sala de '+MOB_TYPES[id].name+' · nível '+MOB_TYPES[id].level
    b.onclick=()=>{if(!window.RPWorld?.live())return say('Entre no mundo online para abrir a sala.',true);Armory.hide(win);Salas.direto(id)};return b
   }))
+  B.querySelector('.dv-ruptura').onclick=async()=>{
+   if(!window.RPWorld?.live())return say('Entre no mundo online para abrir a Ruptura.',true)
+   if(Frontier.huntAt(p)?.id!==0)return say('Volte para a cidade para abrir a Ruptura.',true)
+   Armory.hide(win);await RPRuptura.testar()
+  }
   B.querySelector('.dv-q').oninput=e=>{query=e.target.value;refresh()}
   B.querySelector('.dv-clear').onclick=()=>{clear();say('Monstros de teste removidos.')}
   B.addEventListener('keydown',e=>e.stopPropagation())

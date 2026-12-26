@@ -3944,5 +3944,8 @@
 "Quando a vida acaba, ele incha e explode em volta logo depois.":"Когда жизнь заканчивается, он раздувается и сразу взрывается вокруг себя.",
 "Afaste-se # casas do corpo.":"Отойди от тела на # клетки.",
 "Plague":"Чума",
-"Moscas da Praga":"Чумные мухи"
+"Moscas da Praga":"Чумные мухи",
+"Ruptura de teste aberta: {0}. Sem prêmio.":"Открыт тестовый разлом: {0}. Без награды.",
+"Ruptura de teste vencida. Sem prêmio.":"Тестовый разлом пройден. Без награды.",
+"Teste · começa em {0}":"Тест · начнётся через {0}"
 }
