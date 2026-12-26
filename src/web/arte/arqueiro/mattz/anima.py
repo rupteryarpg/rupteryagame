@@ -27,7 +27,9 @@ def pecas_do_quadro(q):
                     if k[1]==topo:px[k]='w' if lado=='perto' else 'v'
             out.append((n,o['z'],px));continue
         dx,dy=q[GRUPO[n]];x,y,rows=o['x'],o['y'],o['rows'];z=o['z']
-        if n in troca:x,y,rows=troca[n]
+        if n in troca:
+            x,y,rows=troca[n]
+            if q['bl']==q['bp']:dx,dy=0,0  # rig em coordenadas absolutas
         elif q['bl']=='mira' and n in('arco','corda'):y-=4      # arco na altura do ombro
         if n=='quadril' and(q['perto'] or q['longe']):rows=rows[:6]   # com as pernas abertas a barra da túnica acaba reta
         if n in FECHA and q['olho']:rows=FECHA[n]

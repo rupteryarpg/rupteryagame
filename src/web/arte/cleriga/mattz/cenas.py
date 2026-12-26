@@ -14,16 +14,24 @@ def parado(pisca=()):
                    mao=(55,53+pulso),cet=None,
                    saia=SAIA_[pulso],top=57+pulso,rabo=(DESCE[i-2],DESCE[i-3]),olho=i in pisca))
     return r
-# ANDAR: 8 quadros, pernas aprovadas no Arqueiro; o cetro vai na mão de trás e a outra balança no sentido oposto
-C=['apoio','atras','ponta','recolhe','passa','alcanca','frente','recebe'];B8=[0,1,1,0,0,1,1,0]
-BP=['solto','f1','f2','f1','solto','t1','t2','t1'];HX=[56,56,56,57,58,58,58,57];CX=[45,44.5,45,45,45,44.5,45,45];BY=[(66,66),(66,67),(66,67),(66,66),(66,66),(66,67),(66,67),(66,66)]
-ANDAR=[]
-for i in range(8):
-    b=B8[i];hx=HX[i];hy=53+b;m=[0,-1,0,1,0,-1,0,1][i]
-    # Cabeça e ombros sobem juntos. A auréola acompanha a cabeça por padrão.
-    eixo=(0,b)
-    ANDAR.append(Q(cab=eixo,tor=eixo,bp=BP[i],mao=(hx,hy),cet=None,perto=C[i],longe=C[(i+4)%8],
-        saia=pano(57+b,*BY[i],CX[i],0,m),top=57+b,meio=m,cabelo_=(1.25,PI2*i/8,2.6,1.5)))
+# Mesmo rig do Arqueiro, respeitando a saia e a mão que sustenta o cetro.
+import json,subprocess
+def passos():
+    rig=os.path.join(os.path.dirname(__file__),'..','..','rig-herois.cjs')
+    dados=json.loads(subprocess.check_output(['node',rig,'clerig']))
+    def pose(tipo,r):
+        nome=tipo+str(r['i'])
+        PERNA[nome+'P'],PERNA[nome+'L']=r['faixas']
+        def faixa(f):
+            x,y,linhas=f
+            return L(*[(y+j,x,l) for j,l in enumerate(linhas)])
+        PERTO[nome]=tuple(faixa(f) for f in r['livre'])
+        y=r['y']; a=r['a']; tecido=r['ambiente']; meio=r['vento']
+        return Q(cab=(0,y),tor=(0,y),aur=(0,tecido['aureola']),bp=nome,mp=(0,0),mao=tuple(r['arma']['pivo']),cet=None,
+            perto=nome+'P',longe=nome+'L',saia=pano(57+y,tecido['esq'],tecido['dir'],45,0,meio),top=57+y,
+            meio=meio,cabelo_=(1.4,2*a,2.35,1.5))
+    return [[pose(k,r) for r in dados[k]] for k in ('walk','start')]
+ANDAR,INICIO=passos()
 # ATAQUE (Lança de luz): 12 quadros, no jeito dos originais: recolhe e segura, estoca de uma vez com o corpo todo, segura a pose do golpe, volta curto. A luz sai da cruz do cetro, no quadro 6
 _v=dict(aurluz=True)
 _rec=dict(cab=(-2,2),tor=(-1,2),top=59,saia=SAIA_[2],mao=(53,50),cet=((55,44),(48,62)),bp='t1')

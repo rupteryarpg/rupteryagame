@@ -118,12 +118,21 @@ def reta(x0,y0,x1,y1):
     n=max(abs(x1-x0),abs(y1-y0));return [(round(x0+(x1-x0)*i/n),round(y0+(y1-y0)*i/n)) for i in range(n+1)]
 def Q(cabeca=(0,0),torso=(0,0),quadril=(0,0),mao=None,arco=None,perto=None,longe=None,bp=None,bl=None,puxado=None,flecha=None,solto=None,olho=False,branco=False,capa=None,cabelo=0,baixo=None,cima=None):
     return dict(cabeca=cabeca,torso=torso,quadril=quadril,mao=mao or torso,arco=arco or torso,perto=perto,longe=longe,bp=bp,bl=bl,puxado=puxado,flecha=flecha,solto=solto,olho=olho,branco=branco,capa=capa,cabelo=cabelo,baixo=baixo,cima=cima)
-# ANDAR: 8 quadros. Cada pé faz a volta inteira (apoia na frente, recua no chão, levanta atrás, passa pelo outro no ar), meio ciclo depois do outro.
-# Meio da sola: 53.5 48.5... recua uns 5 px por quadro no chão e volta uns 6 px por quadro no ar. O corpo desce 1 px no passo aberto, como no Knight.
-C=['apoio','atras','ponta','recolhe','passa','alcanca','frente','recebe'];B8=[0,1,2,1,0,1,2,1]
-BP=['p_m','p_f1','p_f2','p_f1','p_m','p_t1','p_t2','p_t1'];BL=['l_m','l_t1','l_t2','l_t1','l_m','l_f1','l_f2','l_f1'];AN=[22,19,17,16,17,19,22,24]
-ANDAR=[Q(cabeca=(2,B8[i]),torso=(1,B8[i]),arco=(2,B8[i]),quadril=(0,B8[i]),bp=BP[i],bl=BL[i],baixo=AN[i],
-         perto=C[i],longe=C[(i+4)%8],capa=('anda',[.64,.38,.45,.78][i%4]),cabelo=[-1,0,-1,-2,-1,0,-1,-2][i]) for i in range(8)]
+# O rig fornece articulações, pernas e empunhadura no mesmo sistema das peças.
+import json,os,subprocess
+def passos():
+    rig=os.path.join(os.path.dirname(__file__),'..','..','rig-herois.cjs')
+    dados=json.loads(subprocess.check_output(['node',rig,'arch']))
+    def pose(tipo,r):
+        nome=tipo+str(r['i'])
+        PERNA[nome+'P'],PERNA[nome+'L']=r['faixas']
+        BRACO[nome]=r['bracos']
+        y=r['y']
+        return Q(cabeca=(2,y),torso=(1,y),quadril=(0,y),mao=(0,0),arco=(0,0),
+            perto=nome+'P',longe=nome+'L',bp=nome,bl=nome,baixo=r['arma']['graus'],
+            capa=('anda',r['capa']),cabelo=r['vento']-1)
+    return [[pose(k,r) for r in dados[k]] for k in ('walk','start')]
+ANDAR,INICIO=passos()
 # TIRO: 12 quadros, na ordem do Sátiro arqueiro: ergue, puxa, segura, solta, volta
 TIRO=[Q(),
  Q(torso=(0,1),cabeca=(0,1),quadril=(0,1),bp='encaixa',bl='mira',arco=(0,1),flecha='mao'),

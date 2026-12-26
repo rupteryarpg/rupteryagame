@@ -119,7 +119,7 @@ Contorno dos heróis: o Monge e o Viking vêm de pacotes sem contorno, e o Arque
 
 Movimento dos heróis: todos andam a 105 px/s (`VELOCIDADE_HEROI` em [game.js](game.js), logo depois das classes); só o bônus de movimento do equipamento muda isso.
 
-Clériga e Arqueiro (25/12/2026). Para gerar as folhas a partir das peças originais, rode `python3 -I arte/cleriga/mattz.py` e `python3 -I arte/arqueiro/mattz.py`. Em [game.js](game.js), `soltaPose` mantém o primeiro passo sincronizado com a recuperação do gesto. `render` usa as poses de transição `out_*`, `start` e `stop` sem atrasar o movimento. Escalas de 1,4 e 1,3. O Arqueiro mantém o disparo no instante `archArco.attack.solta`.
+Clériga e Arqueiro. O [rig compartilhado](arte/rig-herois.cjs) interpola as oito poses de referência do Knight e do Viking em dezesseis quadros. No mapa, cada casa avança meio ciclo. Na exportação, o rig confere o apoio, os joelhos, a cabeça e a ligação entre mão e arma. Para gerar as folhas a partir das peças originais, rode `python3 -I arte/cleriga/mattz.py` e `python3 -I arte/arqueiro/mattz.py`. Em [game.js](game.js), `soltaPose` mantém o primeiro passo sincronizado com a recuperação do gesto. `render` usa as poses de transição `out_*`, `start` e `stop` sem atrasar o movimento. Escalas de 1,4 e 1,3. O Arqueiro mantém o disparo no instante `archArco.attack.solta`.
 
 Em [clerig-fx.js](clerig-fx.js), `POSES` escolhe o gesto local e dos aliados. O básico usa `attack` (cruz 16,5 px à frente e 23,5 acima do pé), Q usa `lance` (27,5 e 19,5), E usa `heal`, R usa `ground` e F usa `miracle`. Em [cenas.py](arte/cleriga/mattz/cenas.py), ajuste cada pose junto com os marcos de disparo e cura do gerador. A levitação do F é visual e não interfere no alcance.
 

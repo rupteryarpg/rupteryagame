@@ -34,11 +34,12 @@ an={'idle':tira(cenas.parado()+cenas.parado((11,))),'walk':tira(A['andar'][0]),
     'hurt':tira(A['dano'][0]),'death':tira(A['morte'][0])}
 for chave,poses,instante in [('heal',cenas.CURA,.34/.95),('ground',cenas.SOLO,.3/.8),('miracle',cenas.MILAGRE,.42/1.15)]:
     an[chave]=tira(poses,marcos(len(poses),cenas.LUZ_CURA,instante))
+an['start']=tira(cenas.INICIO)
 an['stop']=tira(cenas.PARADA)
 for chave,poses in cenas.SAIDAS.items():
     an['out_'+chave]=tira(poses)
 topo=min(y for _,y in {**CABELO,**CABECA})
-kit={'clerig':{'w':W,'foot':FOOT,'ax':AX,'height':CHAO-topo+2,'width':27,'scale':1.4,'mirror':False,'lift':0,'four':False,'portrait':[37+DX,topo-1+DY,21],'contorno':True,'fps':{'idle':cenas.RITMO,'walk':13},'anims':an}}
+kit={'clerig':{'w':W,'foot':FOOT,'ax':AX,'height':CHAO-topo+2,'width':27,'scale':1.4,'mirror':False,'lift':0,'four':False,'portrait':[37+DX,topo-1+DY,21],'contorno':True,'fps':{'idle':cenas.RITMO,'walk':20},'anims':an}}
 x,y=cenas.ATAQUE[cenas.SOLTA]['cet'][0]
 print('altura',CHAO-topo,'retrato',kit['clerig']['portrait'],{k:v['n'] for k,v in an.items()},'cruz do cetro (x à frente, y acima do pé)',x-EIXO+.5,CHAO-y-.5)
 open(os.path.join(RAIZ,'sprites-clerig.js'),'w').write(' const clerigKit='+json.dumps(kit,separators=(',',':'))+';\n')

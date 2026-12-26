@@ -205,8 +205,9 @@ function soltaPose(o){
  // O passo começa já. Só a parte de cima do corpo termina de recolher a arma.
  if(o.id==='clerig'||o.id==='arch'){
   if(o.inicioPassada==null||o.ultimoPasso<worldTime-.06||o.actionEnd>worldTime){
-   o.inicioPassada=worldTime;o.saidaGesto=null
-  }
+   o.inicioPassada=worldTime;o.saidaGesto=null;o.passosRig=0
+  }else o.passosRig=(o.passosRig||0)+1
+  o.step.apoioRig=o.passosRig
   o.ultimoPasso=worldTime+o.step.duration;
   if(o.actionEnd>worldTime){
    const k=o.poseCleriga||o.action;
@@ -2004,7 +2005,11 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    const id=o.id==='mage'&&look==='skel'?'skel':o.id;
    const u=RAW[id],a=u.anims,live=o.action&&t<o.actionEnd;
    let k=o.dead?'death':live&&o.poseCleriga&&a[o.poseCleriga]?o.poseCleriga:live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto'||o.id==='monk'&&o.action!=='attack')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
-   const passo=k==='walk'&&o.inicioPassada!=null?Math.max(0,Math.floor((t-o.inicioPassada)*u.fps.walk)):null;
+   // O apoio troca a cada casa. Em diagonal ou sob lentidão a animação acompanha
+   // a fração já percorrida. As prévias e os demais heróis usam o relógio.
+   const passo=k!=='walk'?null:o.step?.apoioRig!=null&&o.step.duration>0
+     ?Math.round((o.step.apoioRig+clamp(o.step.elapsed/o.step.duration,0,1))*a.walk.n/2)
+     :o.inicioPassada!=null?Math.max(0,Math.floor((t-o.inicioPassada)*u.fps.walk)):null;
    const entrada=o.saidaGesto||'start';
    if(passo!=null&&passo<a[entrada]?.n)k=entrada;
    const fim=k==='idle'&&a.stop&&o.ultimoPasso!=null&&o.ultimoPasso>=(o.actionStart??0)
