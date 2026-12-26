@@ -12,7 +12,8 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   // o que está no banco é o que o jogo usa
   assert.deepEqual((await sql("select valor from rp_pixel_private.cat_config where chave='dungeons'"))[0].valor,G,'dungeon.json e dungeon.sql diferentes: rode npm run catalogo e atualize dungeon.sql')
   // sempre aberta, só neste banco
-  await sql(`update rp_pixel_private.cat_config set valor=valor||'{"chance":100,"abertaMin":30}' where chave='dungeons'`)
+  // sem a visita dos mundos das rupturas: ela depende da hora em que o teste roda, e aqui se anda na dungeon própria do mapa
+  await sql(`update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{visita,chance}','0')||'{"chance":100,"abertaMin":30}' where chave='dungeons'`)
   await j.entrar(p,'monk','Mineiro')
   await sql(`update rp_pixel_private.world_accounts set data=jsonb_set(data,'{characters,monk}',(data->'characters'->'monk')||'{"level":60}'),rev=rev+1 where user_id=$1`,[eu()])
   await ate(()=>p.level===60);await p.evaluate(()=>document.querySelector('#rp-logout').click());await p.waitForSelector('body[data-cover]');await j.entrar(p,'monk');await ate(()=>p.level===60)

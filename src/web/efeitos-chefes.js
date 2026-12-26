@@ -3,7 +3,7 @@
 // `golpe` toca em cada parte que bate. Nos Ecos a mesma cena muda de cor (TINTA).
 // x: {m, h, g, s: lado, o: de onde sai, at: alvo marcado, se: ainda vale?, e: toca, v: manda voando, f: a parte, i: o número dela, casas: as dela}
 const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'azulada'};
-const TOM_CHEFE={d_rex:'fire',q_fera:'ice',q_gosma:'slash',q_tirano:'gold',cp_sineiro:'gold',ea_mordran:'ice',nx_baltor:'poison','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'ice'};
+const TOM_CHEFE={d_rex:'fire',q_fera:'ice',q_gosma:'slash',q_tirano:'gold',cp_sineiro:'gold',ea_mordran:'ice',nx_baltor:'slash','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'ice'};
 const lados=[-1,1];
 const naCasa=(casas,q)=>casas.some(c=>c.gx===q.gx&&c.gy===q.gy);
 // Uma casa sim, outra não, em xadrez: enche a área sem pôr um efeito por casa.
@@ -204,10 +204,10 @@ const CHEFES={
   ressaca:{aviso({m,h,s,se}){for(const f of h.fases)toca('ca-gelo',s*42,-24,{follow:m,flip:s<0,delay:Math.max(0,f.t-.5),se})},
    golpe({o,casas,i,g,e}){const k=g.par?1:-1;if(!i)e('lv-anel',o.x,o.y+5,{alfa:.7});for(const l of linhasDe(casas))l.forEach((c,j)=>{if((j+c.gy+i)%4===0)emit('qx-tidal-wave',c.x-k*18,c.y+11,{to:{x:c.x+k*30,y:c.y+11},duration:.42,life:.54,fase:3,some:.16,flip:k<0,piso:fundo(c,o)});else if((j+c.gy+i)%4===2)e(j%3?'qx-water-dive-splash':'qx-water-geyser',c.x,c.y+9,{bate:.03+.004*j,flip:j%2>0,piso:fundo(c,o)})})}}},
  nx_baltor:{usa:['ca-acido','qx-acid-glob-flight','qx-acid-glob-impact','qx-acid-pool-bubble','cai-acido','me-nuvem','mb-mordida-acida','mi-racha','po','qx-landing-dust'],
-  regurgito:{aviso({m,h,s,se}){for(const t of [.7,1.15])toca('ca-acido',s*10,-42,{follow:m,flip:s<0,delay:t,se});h.fases.forEach((f,j)=>{const l=[...f.casas].sort((a,b)=>Math.hypot(b.x-h.o.x,b.y-h.o.y)-Math.hypot(a.x-h.o.x,a.y-h.o.y));for(const c of [l[0],l[Math.floor(l.length/2)]])if(c)arco('qx-acid-glob-flight',m,'boca',{x:c.x,y:c.y},.34,{delay:f.t-.34,alto:54,se,k:j})})},
+  regurgito:{aviso({m,h,s,se}){for(const t of [.7,1.15])toca('ca-acido',s*10,-42,{follow:m,flip:s<0,delay:t,se});h.fases.forEach((f,j)=>{const l=[...f.casas].sort((a,b)=>Math.hypot(b.x-h.o.x,b.y-h.o.y)-Math.hypot(a.x-h.o.x,a.y-h.o.y));[0,.22,.45,.68,.9].forEach((q,k)=>{const c=l[Math.floor(q*l.length)];if(c)arco('qx-acid-glob-flight',m,'boca',{x:c.x,y:c.y+4},.36-.02*k,{delay:f.t-.34+.03*k,alto:58-9*k,se,k:j*5+k})})})},
    golpe({f,casas,o,e}){xadrez(casas,f.jato).filter((c,k)=>k%3===0).forEach((c,k)=>{e(k%2?'qx-acid-glob-impact':'cai-acido',c.x,c.y+8,{bate:.02+.012*k,flip:c.x<o.x,piso:fundo(c,o)});e('qx-acid-pool-bubble',c.x+(k%2?10:-8),c.y+9,{delay:.1,volta:f.fica.seg,some:.6,surge:.15,piso:true,flip:k%2>0})})}},
   bolhas:{aviso({m,h,s,se,e}){toca('ca-acido',s*10,-42,{follow:m,flip:s<0,delay:.5,se});for(const f of h.fases)f.bolhas.forEach((q,j)=>{for(const [x,y] of [[0,0],[-9,5],[10,3]])e('qx-acid-pool-bubble',q.x+x,q.y+y+6,{delay:(f.de||0)+.05*j,volta:f.t-(f.de||0)-.05*j,surge:.2,some:.08,se,flip:x<0})})},
-   golpe({f,e}){f.bolhas.forEach((q,j)=>{e('cai-acido',q.x,q.y+8,{bate:0,flip:j%2>0});respingo(q,VERDE,16);for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])for(const d of x?[1.4,3]:[1.5,2.8])e(d>2?'qx-acid-pool-bubble':'qx-acid-glob-impact',q.x+x*d*32,q.y+y*d*32+8,{delay:.03*d,flip:x<0,piso:y<0});e('me-nuvem',q.x,q.y+8,{delay:.05,volta:.9,some:.5,surge:.2,alfa:.5})})}},
+   golpe({f,e}){f.bolhas.forEach((q,j)=>{e('cai-acido',q.x,q.y+8,{bate:0,flip:j%2>0});respingo(q,VERDE,16);for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])for(const d of x?[1.4,3]:[1.5,2.8]){const X=q.x+x*d*32,Y=q.y+y*d*32;if(f.casas.some(c=>Math.abs(c.x-X)<=16&&Math.abs(c.y-Y)<=16))e(d>2?'qx-acid-pool-bubble':'qx-acid-glob-impact',X,Y+8,{delay:.03*d,flip:x<0,piso:y<0})}e('me-nuvem',q.x,q.y+8,{delay:.05,volta:.9,some:.5,surge:.2,alfa:.5})})}},
   fome:{aviso({m,h,se}){h.viaja.forEach(v=>{let x;toca('po',0,0,{delay:v.t,se,onde:()=>{x??=[m.x,m.y+4];return x}})})},
    golpe({f,s,m,e}){const q=f.centro,k=m.flip?-1:1,n=1+f.mordida;for(let j=0;j<n;j++)e('mb-mordida-acida',q.x+k*(26+j*22),q.y-18+(j%2?14:0),{bate:.02+j*.03,flip:k<0});e('mi-racha',q.x+k*20,q.y+6,{piso:true,flip:k<0});e('qx-landing-dust',q.x,q.y+6,{piso:true});if(n>1)for(const t of lados)e('po',q.x+t*f.raio*28,q.y+8,{flip:t<0});respingo({x:q.x+k*30,y:q.y},VERDE,8+f.mordida*6)}}}
  // [/selo cenas-dungeons]
@@ -265,7 +265,7 @@ function penduloDe(x0,x1,y,de,ate,se){const antes=.45,s=Math.sign(x1-x0);emit('p
   c.globalAlpha=Math.min(1,(t+antes)*5,(ate-de+.35-t)*4);if(c.globalAlpha<=0)return;c.fillStyle='#2a1c14';for(let k=0;k<=1;k+=.045)c.fillRect(Math.round((cx+(X-cx)*k)/2)*2-1,Math.round((ty+(Y-34-ty)*k)/2)*2,2,6);
   c.save();c.globalAlpha*=.3;c.fillStyle='#0d0a12';c.beginPath();c.ellipse(X,y+8,16,5,0,0,7);c.fill();c.restore();sinoDe(c,Math.round(X),Y,s<0);c.globalAlpha=1}})}
 // A âncora sai da mão dele, crava na ponta da linha e volta raspando o chão, presa na corrente.
-function ancoraDe(m,s,q,vai,volta,se){const sai=vai-.24;emit('ancora',q.x,q.y,{delay:sai,life:volta-sai+.18,se,desenha(c,ev,now){const t=now-ev.start+sai,a={x:m.x+s*30,y:m.y-26},cravada=t>=vai&&t<volta-.42,u=t<vai?(t-sai)/.24:cravada?1:1-Math.min(1,(t-volta+.42)/.5),x=a.x+(q.x-a.x)*u,y=t<vai?a.y+(q.y+4-a.y)*u-Math.sin(u*Math.PI)*26:q.y+4+(cravada?0:Math.round(Math.sin(t*50)));
+function ancoraDe(m,s,q,vai,volta,se){const sai=vai-.24;emit('ancora',q.x,q.y,{delay:sai,life:volta-sai+.18,se,desenha(c,ev,now){const t=now-ev.start+sai,a={x:m.x+s*(t<volta-.42?25:20),y:m.y-24},cravada=t>=vai&&t<volta-.42,u=t<vai?(t-sai)/.24:cravada?1:1-Math.min(1,(t-volta+.42)/.5),x=a.x+(q.x-a.x)*u,y=t<vai?a.y+(q.y+4-a.y)*u-Math.sin(u*Math.PI)*26:q.y+4+(cravada?0:Math.round(Math.sin(t*50)));
   corrente(c,a,{x:x-s*8,y:y-14},cravada?.6:0);RPFull.draw(c,'ea_mordran','ancora',0,Math.round(x),Math.round(y+4),1,s<0)}})}
 // A queda dos três chefes das dungeons.
 Object.assign(QUEDA,{

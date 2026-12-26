@@ -41,7 +41,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   z.noNivel=M.evento?(id,i)=>RPRuptura.noNivel(id,i,nv):!M.quest&&nv?(id,i)=>{const b=Frontier.noNivel(id,nv+degrau(i));if(i%100===75&&b.boss)return chefePremier(b,nv);if(i%100===75)b.dmg=Math.round(b.dmg*(b.golpe=golpePremier(nv)));return b}:null
   z.spawns=M.monstros?M.monstros.map(([i,k,x,y])=>[G.indice+v*100+i,k,x,y+z.base,Math.floor(i/25),86400]):G.lugares.map(([i,x,y])=>{const n=Math.floor(i/25),e=M.especies[n];return [G.indice+v*100+i,i===75?M.premier:e[i%25%e.length],x,y+z.base,n,86400]})
   z.kinds=[...new Set(z.spawns.map(s=>s[1]))];cena(z,M)
-  Lateral.zonas[z.key].faixas.forEach((f,n)=>{f.nome=M.faixas&&M.quest?M.faixas[n]:(M.faixas?.[n]||'Andar '+(n+1))+' · '+(n===3?'Covil do Premier':'Elite '+GRAU[n+1])})
+  Lateral.zonas[z.key].faixas.forEach((f,n)=>{f.nome=M.faixas?M.faixas[n]:'Andar '+(n+1)+' · '+(n===3?'Covil do Premier':'Elite '+GRAU[n+1])})
   Frontier.repovoar(z)
   // O grau é fixo por andar: já aparece antes de o servidor confirmar cada um.
   for(const m of Frontier.everyMob())if(m.cfg.zone===z.id)Elites.assign(m,M.quest?0:grau(m.index))

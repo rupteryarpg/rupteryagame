@@ -202,7 +202,11 @@ def mare():
     def viva(g,i):
         c=so(g,anc);o=poe(so(g,~anc),move(c,0,sobe8(i,2)))
         m=(xx>=Xg(65))&(yy>=Yg(44))&(yy<=Yg(76))&cheio(o);return onda(o,m,Xg(65),2,f8(i),15)
-    return dict(idle=respira(f,[(Yg(66),0,1,xx>=Xg(29)),(Yg(47),1,1)],viva),walk=a['move'],attack=a['attack'],hurt=dor(a['hurt'][:3]),death=a['death'],ancora=[move(so(f,anc),AX-Xg(14)-9,PE-Yg(77))])
+    def solta(g,mao,quina):                             # a mão que ficou vazia depois de lançar a âncora: some o ferro e o punho ganha o contorno de volta
+        o=g.copy();alto=yy>=PE-42;o[(xx<AX-mao)&(yy>=PE-46)]=0;r,_=label(cheio(o),np.ones((3,3)));o[r!=np.bincount(r[r>0]).argmax()]=0
+        if quina:q=(xx==AX-mao)&alto&cheio(o);o[q]=(0,18,0,255)
+        return o
+    return dict(idle=respira(f,[(Yg(66),0,1,xx>=Xg(29)),(Yg(47),1,1)],viva),walk=a['move'],attack=a['attack'],hurt=dor(a['hurt'][:3]),death=a['death'],lanca=[solta(a['attack'][3],25,True),solta(a['attack'][4],20,False)],ancora=[move(so(f,anc),AX-Xg(14)-9,PE-Yg(77))])
 # ───────────── A Praga de Nox ─────────────
 def zumbi(id,solto=6,contato=5):
     a=base(id);cor=paleta(a['idle']+a['move']);L=lambda c:c[0]>150 and c[1]>150 and c[2]<90   # a baba fica
