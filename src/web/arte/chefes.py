@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Aumenta os chefes sem esticar pixel: cada quadro do pacote é redesenhado no tamanho novo, com contorno de 1 px, tons intermediários e luz na borda.
 
-Uso: python3 -I arte/chefes.py <pasta com os quadros do pacote (id-animação.png e id.json)> sprites-chefes.js [id ...]   (PNG=<pasta> guarda também as folhas em png)
+Uso: python3 -I arte/chefes.py <pasta com os quadros do pacote (id-animação.png e id.json)> sprites-chefes.js [id ...]   (PNG=<pasta> guarda também as folhas em png; JUNTA=1 mantém os outros chefes que já estão no arquivo)
   1. contorna em 4× com Scale2x duas vezes (a curva fica curva, não degrau) e desce para a escala pedida pela média
   2. volta para uma paleta: as cores do pacote mais os meios-tons entre vizinhas da mesma rampa, sem borrão nem cor nova
   3. contorno de 1 px por fora; o que sobrou de contorno por dentro vira a sombra do próprio corpo
@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image
 
 # escala de cada chefe: o alvo é 3 a 4 vezes a altura do herói (40 px), com o Dragão o mais comprido e o Senhor do Abismo o mais alto
-ESCALA={'w_gryphon':2.0,'w_rider':1.4,'w_minotaur':1.75,'w_medusa':2.25,'w_dragon':2.1,'w_demon':1.75}
+ESCALA={'w_gryphon':2.0,'w_rider':1.4,'w_minotaur':1.75,'w_medusa':2.25,'w_dragon':2.1,'w_demon':1.75,'w_rainha':1.6}
 
 hexa=lambda h:tuple(int(h[i:i+2],16) for i in (1,3,5))
 # Golpes chapados do pacote: rampa do escuro ao claro e jeito de pintar (lamina: arco em volta do corpo; olhar: cone que sai do rosto).
@@ -161,6 +161,8 @@ def main():
             f=Image.new('RGBA',(W*len(l),H));[f.paste(x,(j*W,0)) for j,x in enumerate(l)];os.environ.get('PNG') and f.save(f"{os.environ['PNG']}/{i}-{k}.png")
             b=io.BytesIO();f.save(b,'WEBP',lossless=True,quality=100,method=6);an[k]={'n':len(l),'w':W,'h':H,'src':'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()}
         pacote[i]={**{k:v for k,v in m.items() if k!='anims'},'w':W,'foot':round(m['foot']*z),'ax':round(m['ax']*z),'height':round(m['height']*z),'width':round(m['width']*z),'scale':1,'lift':round(m.get('lift',0)*z),'alto':max(round(m['foot']*z)-x.getbbox()[1] for k,l in novo.items() if k in ('idle','walk','run','move') for x in l),'anims':an}
-    open(saida,'w').write('// Gerado por arte/chefes.py: os seis chefes no tamanho novo, redesenhados a partir dos quadros do pacote. Não editar à mão.\n// alto: do pé ao ponto mais alto parado e andando, para a barra de vida e o nome.\nconst chefesKit='+json.dumps(pacote,separators=(',',':'))+';\n')
+    if os.environ.get('JUNTA') and os.path.exists(saida): # refaz só os ids pedidos e guarda os outros do arquivo
+        t=open(saida,encoding='utf8').read();pacote={**json.loads(t[t.index('{'):t.rindex('}')+1]),**pacote}
+    open(saida,'w').write('// Gerado por arte/chefes.py: os chefes de sala no tamanho novo, redesenhados a partir dos quadros do pacote. Não editar à mão.\n// alto: do pé ao ponto mais alto parado e andando, para a barra de vida e o nome.\nconst chefesKit='+json.dumps(pacote,separators=(',',':'))+';\n')
     print('KB',os.path.getsize(saida)//1024)
 if __name__=='__main__':main()
