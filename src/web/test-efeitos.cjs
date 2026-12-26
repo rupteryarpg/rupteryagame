@@ -22,4 +22,6 @@ console.log('Efeitos OK · '+ids.size+' monstros com efeito · '+citados.size+' 
  const corta=(de,ate)=>on.slice(on.indexOf(de),on.indexOf(ate,on.indexOf(de))),t={erros:0,usos:[],p:{cd:{f:0}}}
  const jogo=new Function('t',`const p=t.p,worldTime=10,online=true,usos=t.usos,gestos=[],gesto=()=>{},alvoGolpe=()=>null,apressa=()=>{},RPLuta={heroi(){}},window={RPPassivas:{uso(){throw Error('efeito')}}},RPRelato={erro(){t.erros++}};let fHero=null,fReady=0;${corta('function noteF()','function state()')}${corta('function used(k)','function connection(')}return noteF`)(t)
  jogo();t.p.cd.f=99;jogo();jogo();jogo();assert.deepEqual(t.usos.map(u=>u[0]),['f'],'o F tem de ser avisado uma vez só, mesmo com o efeito quebrado');assert.equal(t.erros,1)
+ // Toda passiva da tabela tem o lampejo dela, e toda a que aparece no monstro tem a palavra.
+ const T=JSON.parse(ler('passivas.json')),bloco=fx.slice(fx.indexOf('const PASSIVA={'),fx.indexOf('const passiva=('));for(const [k,g] of Object.entries({...T.chefes,...T.sets})){assert(new RegExp('[{,\\s]'+k+':[mo]=>').test(bloco),'passiva sem lampejo: '+k);assert(['brasa','cura'].includes(g.tipo)||g.sinal,'passiva sem palavra: '+k)}
  console.log('Passiva OK · dez classes com ponto da arma · efeito quebrado não segura o envio')}
