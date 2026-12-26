@@ -9,6 +9,7 @@
 // bt = marca do golpe em quem levou, tr = o que voa, ca = carga na mão, cai = golpe forte que cai no ponto marcado, selo = marca no chão.
 const PEITO=[0,-20]
 const VAZIO=['#1c0f33','#3a1a66','#5f2da0','#8a46d8','#b678f4','#dcb4ff','#f6e8ff','#ffffff'] // sombra legível em chão escuro
+const INFERNO=['#1c0508','#4a0c10','#8e1716','#d23a18','#ff7a1c','#ffb63a','#ffe48a','#fffbe6'] // fogo do inferno: brasa escura até o branco. Bicho de Vorgath só usa fogo (pedido do dono, 25/12/2026)
 const ALMA=['#06170f','#0d3a24','#167040','#2cb85a','#63e96a','#b4ff96','#f0ffe0'] // o fogo verde do Cavaleiro sem Cabeça
 const LUA=['#141a3a','#28407a','#3f78c0','#74b8ee','#b4e4ff','#e8faff','#ffffff']
 const cores={fogo:undefined,sombra:VAZIO,acido:'poison',agua:'water',osso:'bone',vento:'cyber',luz:'holy',arcano:'arcane',sangue:'blood',ouro:'gold',aco:'metal',folha:'leaf',gelo:'ice',raio:'electric'}
@@ -16,7 +17,7 @@ const marcas=Object.fromEntries(Object.entries(cores).map(([n,c],i)=>['bt-'+n,{f
 const cargas=Object.fromEntries(['fogo','sombra','acido','arcano','luz','gelo','raio'].map(n=>['ca-'+n,{fx:'arcane/spell-charge',cores:n==='fogo'?'fire':cores[n],pivo:[15,-22],de:.7,ate:1.2}]))
 const tiros=Object.fromEntries(['sombra','acido','arcano','luz','gelo'].map(n=>['tr-'+n,{fx:'projectiles/plasma-shot',cores:cores[n],o:{size:5},r:2}]))
 // Cores que o jogo pede na hora, para o Eco de um chefe: o mesmo efeito com outra rampa (`nome%gelo`).
-export const TINTAS={gelo:'ice',raio:'electric',agua:'cyber',ambar:'gold',verde:'poison',rosa:['#2a0a24','#5c1a50','#9c2f8a','#d957c0','#f08ae0','#ffc0f2','#ffffff'],sombra:VAZIO}
+export const TINTAS={gelo:'ice',raio:'electric',agua:'cyber',ambar:'gold',verde:'poison',rosa:['#2a0a24','#5c1a50','#9c2f8a','#d957c0','#f08ae0','#ffc0f2','#ffffff'],sombra:VAZIO,fogo:INFERNO,azulada:['#040c26','#0a2468','#1450c0','#2f8cf4','#74c4ff','#c4ecff','#ffffff']}
 const talho=(cores,x={})=>({fx:'melee/sword-slash',cores,o:{radius:26},pivo:[24,-24],ate:.5,...x}),garra=(cores,x={})=>({fx:'melee/claw-swipe',cores,pivo:[38,-24],ate:.7,...x})
 export const LISTA={
  ...marcas,...cargas,...tiros,
@@ -161,16 +162,16 @@ export const LISTA={
  'dr-cauda':{fx:'rupterya/cauda',cores:['#2a0c10','#5c1414','#9c2a1c','#d8502a','#ff8a4a','#ffd08a','#fff6dc'],o:{reach:122,ventre:['#4a2412','#b0602a','#f0b060']},pico:.16},
  'dr-explosao':{fx:'explosions/big-explosion',ate:4.2,passos:[[1.2,2],[4.2,5]]},
  'dr-coluna':{fx:'fire/flame-pillar',o:{height:104},pico:.55,de:.4,passos:[[1,2],[2.4,5]],ate:2.4},
- 'de-tentaculos':{fx:'shadow/shadow-tendrils',cores:VAZIO,pico:.34,passos:[[1,2],[2.8,5]]},
- 'de-fenda':{fx:'nature/quake',cores:'shadow',o:{reach:92,glow:'arcane'},passos:[[1,2],[2.8,5]]},
- 'de-raio':{fx:'lightning/lightning-strike',cores:'arcane',pico:.76,de:.4,passos:[[1.4,2],[2.2,4]],ate:2.2},
- 'de-implode':{fx:'explosions/implosion',cores:VAZIO,pivo:[0,-30]},
- 'de-runa':{fx:'arcane/rune-circle',cores:VAZIO,r:4,junto:true},
- 'de-feixe':{fx:'arcane/magic-circle-cast',cores:'holy',de:1.4,passos:[[2.6,2],[3.9,4]]},
- 'de-selo':{fx:'shadow/hex-sigil',cores:VAZIO,r:3,ate:2.4,junto:true},
- 'de-chamas':{fx:'shadow/shadow-flames',cores:VAZIO,semente:5,r:4},
- 'de-explosao':{fx:'shadow/dark-explosion',cores:VAZIO,pico:.52,passos:[[1.2,2],[3,5]]},
- 'de-buraco':{fx:'shadow/black-hole',cores:VAZIO,pivo:[0,-44],r:3,ate:1.2},
+ 'de-tentaculos':{fx:'shadow/shadow-tendrils',cores:INFERNO,pico:.34,passos:[[1,2],[2.8,5]]},
+ 'de-fenda':{fx:'nature/quake',cores:INFERNO,o:{reach:92,glow:'fire'},passos:[[1,2],[2.8,5]]},
+ 'de-raio':{fx:'fire/flame-pillar',cores:INFERNO,o:{height:128},semente:3,pico:.55,de:.4,passos:[[1,2],[2.4,5]],ate:2.4},
+ 'de-implode':{fx:'explosions/implosion',cores:INFERNO,pivo:[0,-30]},
+ 'de-runa':{fx:'arcane/rune-circle',cores:INFERNO,r:4,junto:true},
+ 'de-feixe':{fx:'arcane/magic-circle-cast',cores:INFERNO,de:1.4,passos:[[2.6,2],[3.9,4]]},
+ 'de-selo':{fx:'shadow/hex-sigil',cores:INFERNO,r:3,ate:2.4,junto:true},
+ 'de-chamas':{fx:'shadow/shadow-flames',cores:INFERNO,semente:5,r:4},
+ 'de-explosao':{fx:'shadow/dark-explosion',cores:INFERNO,pico:.52,passos:[[1.2,2],[3,5]]},
+ 'de-buraco':{fx:'shadow/black-hole',cores:INFERNO,pivo:[0,-44],r:3,ate:1.2},
  // [selo chefe-olho]
  // Olho da Ruptura (quest do nível 5): luz ciana da íris e cristal violeta
  'ol-raio':{fx:'rupterya/olhar',cores:'electric'},

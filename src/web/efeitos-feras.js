@@ -9,8 +9,8 @@ const FOGO={tiro:'mb-bola',carga:'fogo',bate:'bt-fogo',area:'cai-fogo'},SOMBRA={
  FLECHA={tiro:'mb-flecha',bate:'bt-osso',area:'salva'};
 const FERA={
  // Vorgath
- inf_condenado:{bate:'mb-garra-sombra'},inf_ardente:{bate:'mb-garra-fogo'},
- inf_diabrete:{...FOGO,boca:[11,50]},inf_cranio:{...FOGO,boca:[8,14]},inf_olho:{...OLHAR,boca:[6,35]},inf_anciao:{...SOMBRA,boca:[21,50]},
+ inf_condenado:{bate:'mb-garra-fogo'},inf_ardente:{bate:'mb-garra-fogo'},
+ inf_diabrete:{...FOGO,boca:[11,50]},inf_cranio:{...FOGO,boca:[8,14]},inf_olho:{...FOGO,tiro:undefined,raio:'mb-raio%fogo',boca:[6,35]},inf_anciao:{...FOGO,boca:[21,50]},
  // Bichos
  w_rat:{bate:'mb-mordida-p',y:12},w_rat_gigante:{bate:'mb-mordida-p',y:14},w_wolf:{bate:'mb-mordida'},w_cerberus:{bate:'mb-mordida-fogo'},w_mimic:{bate:'mb-mordida',y:15},
  w_slime:{bate:'mb-gosma',y:16},w_slime_azul:{bate:'mb-gosma-azul',y:17},
@@ -28,7 +28,7 @@ const FERA={
  // Vale da Caldeira (medidas na arte de sprites-dinos.js)
  d_raptor:{bate:'mb-arranha'},d_trik:{bate:'mb-pancada',peso:1},d_dilo:{...ACIDO,boca:[40,33]},d_rex:{bate:'mb-mordida'},
  // chefes (medidas na arte de sprites-chefes.js)
- w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...SOMBRA,boca:[50,28]},
+ w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...FOGO,tiro:'pyro-bolao',boca:[50,28]},
  q_olho:{...OLHAR,raio:'ol-raio',carga:'gelo',bate:'bt-gelo',boca:[14,98],olho:[7,101]}
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};

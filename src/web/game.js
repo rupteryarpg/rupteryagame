@@ -607,7 +607,7 @@ const FRONTIERS = [
  ['dragon','Dragão Ancião',70,3,63,'fire','Sopro de fogo/sopro','Cauda de ferro/cauda','Chuva de brasas/brasas','Voo de fogo/voo']]],
  ['Fenda do Enxofre','Infernais','#ff8061','Dois Cérberos vigiam os pilares de basalto. Encontre uma brecha entre as marcas do demônio.',[
  ['imp','Diabrete',145,3,32,'fire','Faísca/bolt','Fogo rasteiro/line'],
- ['demon','Senhor do Abismo',75,3,66,'dark','Fenda sombria/fenda','Buraco do abismo/buraco','Coroa infernal/coroa','Apocalipse/apocalipse']]]
+ ['demon','Senhor do Abismo',75,3,66,'fire','Fenda de brasa/fenda','Boca do inferno/buraco','Coroa infernal/coroa','Apocalipse/apocalipse']]]
 ].map(([name,family,color,hint,rows],i)=>({
  id:i,name,family,color,hint, cx:17+30*Math.floor(i/2),sign:i%2?1:-1,
  list:rows.map(([key,name,level,range,height,kind,...powers])=>({
@@ -1266,9 +1266,9 @@ function installCombat(){
   ['w_orc',{blunt:60,dark:40},{holy:-25,dark:30,slash:-10}],['w_witch',{poison:60,dark:40},{holy:-30,dark:40,poison:40,fire:-15}],
   ['w_golem',{blunt:75,ice:25},{ice:40,fire:-10,pierce:20,blunt:-20}],['w_satyr2',{pierce:50,ice:50},{ice:35,fire:-25}],['w_centaur',{pierce:65,ice:35},{ice:30,fire:-25}],
   ['w_gargoyle',{blunt:70,poison:30},{poison:40,fire:-20,pierce:15,blunt:-15}],['w_gorgon1',{poison:100},{poison:60,fire:-30}],['w_cyclops',{blunt:80,poison:20},{poison:30,fire:-25}],
-  ['w_drake',{fire:100},{fire:60,ice:-30}],['w_imp',{fire:60,dark:40},{fire:40,dark:30,holy:-30,ice:-20}],['w_cerberus',{pierce:50,fire:50},{fire:40,dark:25,holy:-25,ice:-25}],
-  ['tiny',{blunt:60,fire:40}],['fly',{fire:100}],['blood',{slash:30,dark:70}],
-  ['inf_condenado',{blunt:70,dark:30}],['inf_diabrete',{fire:60,dark:40}],['inf_cranio',{fire:100}],['inf_olho',{dark:100}],['inf_ardente',{blunt:40,fire:60}],['inf_anciao',{dark:70,fire:30}]]){
+  ['w_drake',{fire:100},{fire:60,ice:-30}],['w_imp',{fire:100},{fire:40,dark:30,holy:-30,ice:-20}],['w_cerberus',{pierce:50,fire:50},{fire:40,dark:25,holy:-25,ice:-25}],
+  ['tiny',{blunt:60,fire:40}],['fly',{fire:100}],['blood',{slash:60,fire:40}],
+  ['inf_condenado',{blunt:70,fire:30}],['inf_diabrete',{fire:100}],['inf_cranio',{fire:100}],['inf_olho',{fire:100}],['inf_ardente',{blunt:40,fire:60}],['inf_anciao',{fire:100}]]){
   const t=window.rupteryaRPG.monsterTypes[id];if(!t)throw Error('Elementos: monstro sem ficha '+id);t.ataque=ataque;if(resist)t.resist=resist
  }
  for(const [id,base] of Object.entries(window.RP_VARIANTES)){

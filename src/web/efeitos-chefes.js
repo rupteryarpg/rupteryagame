@@ -2,8 +2,8 @@
 // A cena de cada golpe de chefes-golpes.js. `aviso` toca quando o golpe começa (o que cai do céu já vem caindo e bate na hora do dano) e
 // `golpe` toca em cada parte que bate. Nos Ecos a mesma cena muda de cor (TINTA).
 // x: {m, h, g, s: lado, o: de onde sai, at: alvo marcado, se: ainda vale?, e: toca, v: manda voando, f: a parte, i: o número dela, casas: as dela}
-const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'rosa'};
-const TOM_CHEFE={d_rex:'fire','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
+const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'azulada'};
+const TOM_CHEFE={d_rex:'fire','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'ice'};
 const lados=[-1,1];
 const naCasa=(casas,q)=>casas.some(c=>c.gx===q.gx&&c.gy===q.gy);
 // Uma casa sim, outra não, em xadrez: enche a área sem pôr um efeito por casa.
@@ -80,11 +80,11 @@ const CHEFES={
     xadrez(casas).forEach((c,k)=>e('de-chamas',c.x,c.y+8,{delay:.01*k,volta:.85,some:.35,surge:.08,flip:c.x<o.x,piso:fundo(c,o)}));for(const k of lados)e('de-explosao',o.x+k*112,o.y+(k<0?-34:38),{bate:.05,flip:k<0,piso:k<0})}},
   buraco:{aviso({h,s,se,e}){const f=h.fases[h.fases.length-1],q=h.g.at;e('de-buraco',q.x,q.y-20,{delay:.2,volta:f.t-.35,surge:.35,some:.12,se});e('de-implode',q.x,q.y+6,{delay:f.t-.95,se});e('de-explosao',q.x,q.y+5,{bate:f.t,flip:s<0,se})},
    golpe({h,i,e}){if(i<h.fases.length-1)return;const q=h.g.at;for(const [x,y] of [[-54,-20],[56,-14],[-40,30],[46,34]])e('de-explosao',q.x+x,q.y+y,{bate:.08,flip:x<0,piso:y<0});e('ch-onda',q.x,q.y+4)}},
-  // A coroa de fogo negro fecha em volta dele, e então o centro explode.
+  // A coroa de fogo fecha em volta dele, e então o centro explode.
   coroa:{aviso({m,o,h,se,e}){e('de-selo',o.x,o.y+4,{ate:Math.min(2.3,h.dur),se,piso:true})},golpe({o,i,casas,e}){
     if(i){e('de-explosao',o.x,o.y+5,{bate:.04});for(const k of lados)e('de-tentaculos',o.x+k*46,o.y+8,{bate:.05,flip:k<0});return}
     xadrez(casas).forEach((c,k)=>e('de-chamas',c.x,c.y+8,{delay:.012*k,volta:.9,some:.35,surge:.08,flip:c.x<o.x,piso:fundo(c,o)}))}},
-  // A sala racha em faixas: raio do vazio em uma sim, outra não.
+  // A sala racha em faixas: coluna de fogo em uma sim, outra não.
   apocalipse:{aviso({m,e}){e('de-implode',m.x,m.y,{})},golpe({o,i,casas,e}){const l=new Map();for(const c of casas)(l.get(Math.floor((c.gx+99*3)/3))||l.set(Math.floor((c.gx+99*3)/3),[]).get(Math.floor((c.gx+99*3)/3))).push(c);let k=0;
     for(const v of l.values()){const x=v.reduce((a,c)=>a+c.x,0)/v.length,ys=[...new Set(v.map(c=>c.y))].sort((a,b)=>a-b);if(!ys.length)continue;const alto=ys[Math.min(1,ys.length-1)],baixo=ys[Math.max(0,ys.length-2)];
      e('de-raio',x,(k%2?alto:baixo)+8,{bate:.02+(k%3)*.03,flip:k%2>0,piso:k%2>0});e('de-tentaculos',x+(k%2?-14:14),(k%2?baixo:alto)+8,{bate:.08+(k%2)*.04,flip:k%2===0,piso:k%2===0});k++}}}},
