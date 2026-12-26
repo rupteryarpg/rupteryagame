@@ -190,6 +190,21 @@ async function signIn(register){
   forget();throw Error(accountError(e))
  }finally{lock(false)}
 }
+// Esqueci a senha: o Supabase manda o link e responde igual com ou sem conta, para ninguém descobrir quem joga.
+async function pedirSenha(email){
+ try{await req('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/'),{email})}
+ catch(e){throw Error(accountError(e))}
+}
+// chave: a que veio no link do e-mail. Trocada a senha, todas as sessões da conta caem, inclusive a de quem tiver entrado sem ser o dono.
+async function trocarSenha(chave,password){
+ let r,v;
+ try{r=await fetch(URL+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+chave},signal:AbortSignal.timeout(10000),body:JSON.stringify({password})});v=await r.json()}
+ catch(e){throw Error(accountError(e))}
+ if(r.status===401||r.status===403)throw Error('Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.');
+ if(!r.ok)throw Error(/different from the old/i.test(v.msg||v.message)?'A senha nova precisa ser diferente da antiga.':accountError(Error(v.msg||v.message||'')));
+ await req('/auth/v1/logout?scope=global',{},chave).catch(()=>{});
+ return v.email||''
+}
 function failEntry(e){
  if(expired(e)||!profile){endSession(true,accountError(e));return}
  if(online){hideEntry();msg(friendly(e));$id('rp-lobby-status').textContent=friendly(e);return}
@@ -390,7 +405,7 @@ excluirBtn.onclick=async()=>{
  }catch(e){const t=/team_locked_in_combat/.test(e.message)?'Saia do combate antes de excluir.':friendly(e);if(st)st.textContent=t;msg(t)}
  finally{excluirBtn.disabled=false;lock(false)}
 };
-window.RPWorld={play,initial,signIn,signOut,info,api,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
+window.RPWorld={play,initial,signIn,signOut,pedirSenha,trocarSenha,info,api,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
  last:()=>profile?.last,user:()=>{try{return session?.user?.id||JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 let returning=false,nextReturn=0,lastRiskAt=-Infinity
 function canHit(id){

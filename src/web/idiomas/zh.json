@@ -3871,5 +3871,15 @@
 "Poça de veneno":"毒液池",
 "Chão em chamas":"燃烧的地面",
 "−{0} de vida por segundo":"每秒 −{0} 生命",
-"Toda cura vale {0}%":"所有治疗仅有 {0}% 效果"
+"Toda cura vale {0}%":"所有治疗仅有 {0}% 效果",
+"Criar senha nova":"设置新密码",
+"Esqueci a senha":"忘记密码",
+"Lembrou a senha?":"想起密码了？",
+"Salvar senha":"保存密码",
+"Enviar link":"发送链接",
+"Se este e-mail tem conta, o link para criar a senha nova chega em alguns minutos. Olhe também o spam.":"如果该邮箱已有账号，设置新密码的链接会在几分钟内送达。也请查看其他邮件分类。",
+"Senha trocada. Entre com a senha nova.":"密码已更改。请用新密码登录。",
+"Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.":"此链接已过期或已被使用。请尝试登录，或在“忘记密码”中重新获取。",
+"E-mail confirmado. Faça login.":"邮箱已确认。请登录。",
+"A senha nova precisa ser diferente da antiga.":"新密码不能与旧密码相同。"
 }

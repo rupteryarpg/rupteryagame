@@ -239,6 +239,9 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 #gate-access #rp-register{font:bold 16px/1.15 var(--titulo);color:#ffce74;min-height:36px;padding:0 3px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ba8a46}
 #gate-access button:hover:enabled{filter:brightness(1.17)}
 #gate-access button:active:enabled{transform:translateY(1px);filter:brightness(.94)}
+#gate-access .gate-apoio{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin:-5px 0}
+#gate-access #gate-forgot{margin-left:auto}
+#gate-access .gate-apoio button{padding:4px 0;font:600 13px/1.2 Arial,sans-serif;color:#ffce74;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#ba8a46}
 #gate-access #gate-msg{font:600 14px/1.3 Arial,sans-serif;color:#ffb39e;overflow-wrap:anywhere}
 #gate-access #gate-msg.gate-ok{color:#b7eac2}
 #gate-access #gate-msg:empty{display:none}
@@ -268,8 +271,8 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
    --logo:min(78vw,40svh,450px);--rebaixo:clamp(40px,7svh,115px);--respiro:1.25svh
  }
  #gate-access .gate-viva{inset:0;width:100%;height:100%;transform:none}
- #gate-access .gate-cavern:before{min-height:min(58vw,43svh,100svh - 420px)}
- #gate-access .gate-cavern:has(#gate-repeat:not([hidden])):before{min-height:min(43vw,31svh)}
+ #gate-access .gate-cavern:before{min-height:min(58vw,43svh,100svh - 443px)}
+ #gate-access .gate-cavern:has(#gate-repeat:not([hidden])):before{min-height:min(43vw,31svh,100svh - 466px)}
  #gate-access .gate-card{width:min(88vw,408px)}
 }
 @media(max-width:640px),(max-height:620px){
@@ -302,6 +305,7 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
  #gate-access .gate-controls{gap:8px;margin-top:2px}
  #gate-access .gate-controls button{min-height:36px;font-size:16px}
  #gate-access #gate-submit:disabled{font-size:12px}
+ #gate-access .gate-cavern:has(#gate-repeat:not([hidden])){--logo:min(24vw,38svh)}
 }
 @media(max-width:705px) and (min-aspect-ratio:6/5){
  #rp-cover #gate-access{--moldura:14px}
@@ -312,6 +316,12 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
  #gate-access .gate-controls button{font-size:15px}
 }
 @media(max-height:365px) and (min-aspect-ratio:6/5){
- #rp-cover #gate-access{--logo:min(28vw,44svh)}
+ #rp-cover #gate-access{--logo:min(26vw,39svh)}
  #gate-access .gate-cavern:has(#gate-repeat:not([hidden])){--logo:110px}
+ #gate-access .gate-card h2{margin-bottom:4px}
+ #gate-access #rp-login{gap:5px 4px}
+ #gate-access .gate-controls{margin-top:0}
+ #gate-access .gate-controls button{min-height:33px}
+ #gate-access .gate-apoio{flex-wrap:nowrap;gap:6px;margin:-4px 0}
+ #gate-access .gate-apoio button{font-size:11px;white-space:nowrap}
 }
