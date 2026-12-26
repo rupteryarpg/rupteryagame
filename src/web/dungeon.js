@@ -9,7 +9,9 @@ const RPDungeon=window.RPDungeon=(()=>{
  const G=/* @json dungeon.json */null,T=32,GRAU=['','Branco','Azul','Vermelho','Premier'],COR=['','#f3fbff','#56adff','#ff636c','#ffd24a']
  const ARTE=typeof LATERAL_ENTRADAS==='object'?LATERAL_ENTRADAS:{},img={}
  // Mapa de quest (quests.json) usa os mesmos andares reservados, com bichos, cenas e nomes próprios: quests.js cuida do que é só dela.
- const mapaDe=id=>G.mapas[id]||window.RPQuests?.G.mapas[id]||window.RPRuptura?.mapaDe(id)
+ // `w`: nesta entrada veio um dos mundos das rupturas (dungeon.json → visita), com nome, cenas e chefe dele. O resto é de dungeon: grau por andar, saque e baú.
+ const visitas=[],visita=w=>visitas[w]??=(()=>{const v=G.visita.mundos[w],q=RPQuests.G.mapas[v.mapaQuest];return {nome:q.nome,tema:q.tema,cenas:q.cenas,especies:v.especies,premier:v.premier,mundo:Object.keys(RPRuptura.G.mundos).find(k=>RPRuptura.G.mundos[k].mapaQuest===v.mapaQuest)}})()
+ const mapaDe=(id,w)=>w!=null&&G.mapas[id]&&G.visita.mundos[w]?visita(w):G.mapas[id]||window.RPQuests?.G.mapas[id]||window.RPRuptura?.mapaDe(id)
  let entrada=null,corrida=null,pedindo=false,indo=null,aberto=null,saindo=0,avisada=''
  const L=G.linhas,meio=n=>L[n]+2
  // A mesma regra do mundo inteiro (pedido do dono, 25/12/2026): a ponta direita avança, a esquerda volta.
@@ -30,10 +32,13 @@ const RPDungeon=window.RPDungeon=(()=>{
  const degrau=i=>G.degraus[i%100===75?4:Math.floor(i%100/25)]
  // Quanto o golpe do Premier passa do normal de um Elite do grau dele: G.danoPremier traz o do nível mínimo e o de 30 níveis acima em diante.
  const golpePremier=nv=>{const [a,b]=G.danoPremier;return a+(b-a)*clamp((nv-G.nivelMin)/30,0,1)}
- function povoa(v,mapa,nv){
-  const z=Frontier.special[G.area+v],M=mapaDe(mapa)
+ // Premier que é chefe de verdade (cfg.boss) não recebe o grau de elites.js: a vida e o golpe do Premier entram aqui. No banco ele tem 1,25 vez a vida da
+ // ficha, como todo bicho; na tela, chefe tem 1,4 (Ecos.balance).
+ function chefePremier(b,nv){b.hp=Math.round(b.hp*5.5*1.25/1.4);b.dmg=Math.round(b.dmg*2.6*(b.golpe=golpePremier(nv))*(G.visita.golpe||1));Object.assign(b,G.visita.golpes);b.title=b.name;return b}
+ function povoa(v,mapa,nv,w){
+  const z=Frontier.special[G.area+v],M=mapaDe(mapa,w)
   z.name=M.nome;z.floor=M.quest?'Ruptura':'Dungeon';z.level=String(M.nivel||nv||G.nivelMin);z.tema=M.tema
-  z.noNivel=M.evento?(id,i)=>RPRuptura.noNivel(id,i,nv):!M.quest&&nv?(id,i)=>{const b=Frontier.noNivel(id,nv+degrau(i));if(i%100===75)b.dmg=Math.round(b.dmg*(b.golpe=golpePremier(nv)));return b}:null
+  z.noNivel=M.evento?(id,i)=>RPRuptura.noNivel(id,i,nv):!M.quest&&nv?(id,i)=>{const b=Frontier.noNivel(id,nv+degrau(i));if(i%100===75&&b.boss)return chefePremier(b,nv);if(i%100===75)b.dmg=Math.round(b.dmg*(b.golpe=golpePremier(nv)));return b}:null
   z.spawns=M.monstros?M.monstros.map(([i,k,x,y])=>[G.indice+v*100+i,k,x,y+z.base,Math.floor(i/25),86400]):G.lugares.map(([i,x,y])=>{const n=Math.floor(i/25),e=M.especies[n];return [G.indice+v*100+i,i===75?M.premier:e[i%25%e.length],x,y+z.base,n,86400]})
   z.kinds=[...new Set(z.spawns.map(s=>s[1]))];cena(z,M)
   Lateral.zonas[z.key].faixas.forEach((f,n)=>{f.nome=M.faixas?M.faixas[n]:'Andar '+(n+1)+' · '+(n===3?'Covil do Premier':'Elite '+GRAU[n+1])})
@@ -46,7 +51,7 @@ const RPDungeon=window.RPDungeon=(()=>{
  // Vai para a posição que o servidor já gravou. A sincronização seguinte só confirma.
  function vai(x,y,nome){Frontier.travel([Math.floor(x/T),Math.floor(y/T)],nome,true)}
  // Entra no andar que o servidor reservou: da entrada da dungeon ou da Cartógrafa (quests.js).
- function abre(d){const M=mapaDe(d.mapa),n=M.monstros?[0,1,2,3].map(a=>M.monstros.filter(q=>Math.floor(q[0]/25)===a).length):[8,8,8,4];corrida={...d,bau:false,premier:!M.evento,vivos:M.evento?[0,0,0,0]:n};entrada=null;povoa(d.v,d.mapa,d.nv);vai(d.x,d.y,M.nome)}
+ function abre(d){const M=mapaDe(d.mapa,d.w),n=M.monstros?[0,1,2,3].map(a=>M.monstros.filter(q=>Math.floor(q[0]/25)===a).length):[8,8,8,4];corrida={...d,bau:false,premier:!M.evento,vivos:M.evento?[0,0,0,0]:n};entrada=null;povoa(d.v,d.mapa,d.nv,d.w);vai(d.x,d.y,M.nome)}
  async function pede(acao){
   if(pedindo)return null;pedindo=true
   try{const r=await RPWorld.doing('dungeon',{acao});if(r.erro){notify(erros[r.erro]||'Não foi possível agora.');return null}return r}
@@ -56,7 +61,7 @@ const RPDungeon=window.RPDungeon=(()=>{
  async function entrar(){
   fecha();const r=await pede('entrar');if(!r)return
   const d=r.dungeon;abre(d)
-  log('Você desceu para '+G.mapas[d.mapa].nome+'. Todos aqui são elite.','bad')
+  log('Você desceu para '+mapaDe(d.mapa,d.w).nome+'. Todos aqui são elite.','bad')
  }
  async function sair(){
   if(casaFaltaDg())return
@@ -73,7 +78,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   log('Baú do Premier: '+[...nomes,b.ouro.toLocaleString('pt-BR')+' de ouro','20 de Poeira Estelar'].join(', '),'good')
   window.rupteryaRPG.received?.({...b,criatura:M()?.premier},p)
  }
- const M=()=>corrida?mapaDe(corrida.mapa):null,daQuest=()=>!!M()?.quest,doEvento=()=>!!M()?.evento
+ const M=()=>corrida?mapaDe(corrida.mapa,corrida.w):null,daQuest=()=>!!M()?.quest,doEvento=()=>!!M()?.evento
  // Quem cuida do que é só daquele mapa: a Ruptura Ativa (rupturas.js) ou as quests.
  const casa=()=>doEvento()?RPRuptura:RPQuests
  // ---------- sincronização ----------
@@ -82,10 +87,10 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(zona(z?.id)){
    entrada=null
    if(dg?.fora){if(!saindo||worldTime>saindo){saindo=worldTime+5;notify(daQuest()?'A ruptura fechou.':'A dungeon acabou.');corrida=null;pede('sair').then(q=>q&&vai(q.x,q.y,'Praça Central'))}return}
-   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa,dg.nv)}else Object.assign(corrida,dg);if(dg.ev)RPRuptura.servidor(dg)}
+   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||corrida.w!==dg.w||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa,dg.nv,dg.w)}else Object.assign(corrida,dg);if(dg.ev)RPRuptura.servidor(dg)}
    return
   }
-  corrida=null;const M=G.mapas[z?.id]
+  corrida=null;const M=G.mapas[z?.id]&&mapaDe(z.id,dg?.w)
   if(!M||!dg||!('j' in dg)){entrada=null;return}
   if(!entrada||entrada.j!==dg.j||entrada.mapa!==z.id){
    entrada={...dg,mapa:z.id,M}
@@ -95,12 +100,19 @@ const RPDungeon=window.RPDungeon=(()=>{
  }
  // ---------- desenho ----------
  function imagem(k){const a=ARTE[k];if(!a)return null;if(!img[k]){img[k]=new Image();img[k].src=a.src}return img[k].complete&&img[k].naturalWidth?img[k]:null}
+ // A entrada de um mundo é a própria ruptura, aberta no meio da caçada: a mesma arte da praça (rupturas-arte.js), solta no ar.
+ function fenda(c,x,yh,k,t){
+  const A=RUPTURAS_ARTE[k];if(!A)return;img[k]??=Object.assign(new Image(),{src:A.src});if(!img[k].naturalWidth)return
+  const y=yh+14,s=Math.round(Math.sin(t*1.7)*2);c.save();c.globalAlpha=.34;c.fillStyle='#0c0814';c.beginPath();c.ellipse(x,y+1,24,5,0,0,7);c.fill();c.restore()
+  c.drawImage(img[k],Math.floor(t*9)%A.n*A.w,0,A.w,A.h,x-(A.w>>1),y-6-A.h+s,A.w,A.h);if(!entrada.foi)brilho(c,x,y-6-(A.h>>1)+s,70,RPRuptura.G.mundos[k].luz,t)
+ }
  const xEntrada=()=>entrada.x*T+16
  function brilho(c,x,y,r,cor,t){const g=c.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,cor);g.addColorStop(1,'transparent');c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.34+.12*Math.sin(t*2.1);c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.restore()}
  function placa(c,x,y,a,b,cor){c.font='12px Jersey,monospace';c.textAlign='center';c.lineWidth=2;c.strokeStyle='#1a1210';c.strokeText(a,x,y);c.fillStyle=cor;c.fillText(a,x,y);if(b){c.strokeText(b,x,y+10);c.fillStyle='#e8d9bd';c.fillText(b,x,y+10)}}
  function desenha(c,z,f,x0,yh,cx,cy,vw,vh,t){
   if(entrada&&entrada.mapa===z.id&&Lateral.zonas[z.key].faixas[entrada.f-1]===f){
    const x=x0+xEntrada();if(x+90<cx||x-90>cx+vw)return
+   if(entrada.M.mundo){fenda(c,Math.round(x),yh,entrada.M.mundo,t);placa(c,Math.round(x),yh-82,entrada.M.nome,entrada.foi?'Já explorada':'Dungeon · fecha em '+mm(entrada.fim-agora()),entrada.foi?'#b8ab98':'#ffd98a');return}
    const A=ARTE[entrada.M.tema],i=imagem(entrada.M.tema),y=yh+17 // o pé entra no chão: a copa e a cruz cabem na tela deitada
    if(i){const X=Math.round(x-A.w/2),q=Math.floor(t*8)%A.n;c.drawImage(i,q*A.w,0,A.w,A.h,X,y-A.h,A.w,A.h);if(A.luz&&!entrada.foi)brilho(c,X+A.luz[0],y-A.h+A.luz[1],A.luz[2],A.luz[3],t)}
    else{c.fillStyle='#120c12';c.beginPath();c.ellipse(x,y-26,30,34,0,Math.PI,0);c.rect(x-30,y-26,60,26);c.fill();brilho(c,x,y-24,46,'#c98a3a',t)}
@@ -176,7 +188,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(indo&&(worldTime>indo.ate||!path.length&&!p.step&&p.gx!==indo.x))indo=null
   if(aberto){if(!entrada||p.dead||!pertoEntrada())fecha();else conta()}
   if(botao.hidden!==!txt)botao.hidden=!txt;if(txt&&botao.textContent!==txt)botao.textContent=txt;botao.acao=ac
-  const n=z&&corrida?andar(p):-1;const some=n<0||n===3&&daQuest()&&!premierCaiu()&&document.body.classList.contains('rp-com-chefe');if(painel.hidden!==some)painel.hidden=some // a barra do chefe já diz o nome dele e como escapar: nada fica em cima dela
+  const n=z&&corrida?andar(p):-1;const some=n<0||n===3&&(daQuest()||M()?.mundo)&&!premierCaiu()&&document.body.classList.contains('rp-com-chefe');if(painel.hidden!==some)painel.hidden=some // a barra do chefe já diz o nome dele e como escapar: nada fica em cima dela
   if(n<0){desenhado='';return}
   const q=vivos(n),k=[n,q,Math.ceil((prazo()-agora())/1000),premierCaiu(),corrida.bau,corrida.solto,daQuest()&&casa().objetivo(n,vivos)].join('/');if(k===desenhado)return;desenhado=k
   const pips=el('span','dg-pips');for(let a=0;a<4;a++){const i=el('i',a===n?'aqui':doEvento()?RPRuptura.limpo(a)?'limpo':'':vivos(a)?'':'limpo');i.style.setProperty('--g',COR[a+1]);i.title=daQuest()?M().faixas[a]:a===3?'Covil do Premier':'Andar '+(a+1);pips.append(i)}
