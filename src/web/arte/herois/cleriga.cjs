@@ -2,6 +2,7 @@
 const {sin,cos,PI,round:R,hypot,max,min,sqrt,abs}=Math
 const {tela,W,H,ax,foot}=require('./pixel.cjs')
 const {pose,ponto}=require('./gestos.cjs')
+const bota=require('./botas.cjs')
 const queda=require('./queda.cjs')
 const P={
  'w':'ffffff','i':'c7cfdd','s':'92a1b9','m':'657392','p':'424c6e','u':'2a2f4e','n':'1b1e2e',
@@ -15,21 +16,21 @@ function rig(state,i){
  const moving=state==='walk',cast=state==='action',t=2*PI*i/(state==='idle'?24:16)
  const castY=[0,1,1,2,2,1,0,-1,-1,-1,-1,0,0,0,0,0]
  const lift=cast?[0,0,1,2,3,4,6,7,8,8,8,7,5,3,1,0][i]:0
- const y=moving?[0,0,0,0,1,1,1,1][i%8]:cast?castY[i]:Number(i>=8&&i<18)
+ const y=moving?[1,0,0,0,0,1,1,1][i%8]:cast?castY[i]:Number(i>=8&&i<18)
  const x=cast?R(lift*.14):0
  const neck=[x+2,y-24],head=plus(neck,1,-6),hips=[0,-15+y]
  // Três quartos. Cada perna tem a própria pista, com apoios separados em profundidade.
  function leg(k){
   let j=(i+4+8*k)%16
   const lane=k?2:-1,hip=[lane,-15+y]
-  let sx=lane+(k?3:-3),sy=-1
+  let sx=lane+(k?4:-5),sy=-1
   if(moving){
    const path=[6,4.5,3,1.5,0,-1.5,-3,-4.5,-6,-6.5,-6,-4.5,-2,1,3.5,5.5]
    sx=lane+R(path[j]+(k?1:-1))
    sy-= [0,0,0,0,0,0,0,0,0,1,2,3,4,4,3,1][j]
   }
   const sole=[sx,sy],toe=moving&&j>=7&&j<12,heel=moving&&(j===15||j===0)
-  const ankle=plus(sole,toe?0:-1,toe?-3:-3)
+  const ankle=plus(sole,!moving&&!k?1:toe?0:-1,-3)
   const knee=[R((hip[0]+ankle[0])/2+(moving?[2,2,2,1,1,1,1,1,1,1,1,1,2,3,3,2][j]:1)),R(-9+y*.5+(sy+1)*.7)]
   return {hip,knee,ankle,sole,heel,toe}
  }
@@ -55,13 +56,11 @@ function frame(state,i){
   borda()
   return {out,points:q}
  }
- function boot({hip,knee,ankle,sole:[a,b],heel,toe},far){
+ function boot(leg,far){
+  const {hip,knee,ankle}=leg
   line(hip,knee,far?'uupp':'upmms')
-  line(knee,ankle,far?'nup':'upms')
-  const shade=far?{w:'s',i:'m',s:'p',m:'u',c:'d',d:'r',r:'l',g:'h'}:{}
-  if(toe)tile(a-2,b-5,['.siwi','.msgs','rrdd.','rdd..','.ddc.','..rd.'],shade)
-  else if(heel)tile(a-3,b-5,['siiw.','msgi.','rrdd.','rddcc','rdddd','rrr..'],shade)
-  else tile(a-3,b-5,['siww.','msgi.','.rdd.','.rdc.','rdddc','rrddd'],shade)
+  line(knee,ankle,far?'nupp':'upmms')
+  bota(tile,'clerig',leg,far,!moving&&state!=='salto')
  }
  function hair(){
   // O coque sustenta a trança. A ponta acompanha a cabeça com atraso.
