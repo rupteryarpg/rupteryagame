@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npm run build",
+  "buildCommand": "VERCEL= npm test && npm ci --prefix servidor/teste --ignore-scripts --no-audit --no-fund && node servidor/teste/monge-chi.cjs && npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install --no-audit --no-fund",
   "headers": [
