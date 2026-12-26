@@ -41,7 +41,7 @@ function fichaSecoes(i){
  const atrib=[...de('atrib'),...de('dano')];
  if(atrib.length){const g=el('div','fi-grade');for(const l of atrib)g.append(linhaAtrib(l));box.append(g)}
  const res=de('resist');
- if(res.length){box.append(tituloFicha('Proteções'));const g=el('div','fi-chips');for(const l of res){const d=linhaAtrib(l,'fi-chip');d.title=(l.v<0?'Você toma mais dano de ':'Você toma menos dano de ')+l.nome.toLowerCase();g.append(d)}box.append(g)}
+ if(res.length){box.append(tituloFicha('Proteções'));const g=el('div','fi-chips');for(const l of res){const d=linhaAtrib(l,'fi-chip');d.title=(l.v<0?'Você toma mais dano de ':'Você toma menos dano de ')+l.nome.toLowerCase()+(l.v<0?'':/veneno/i.test(l.nome)?' · menor chance de ser envenenado':/físic/i.test(l.nome)?' · menor chance de sangrar ou ter a armadura quebrada':'');g.append(d)}box.append(g)}
  const af=de('afixo');
  if(af.length){box.append(tituloFicha(af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af)g.append(linhaAtrib(l));box.append(g)}
  const en=de('encanto');

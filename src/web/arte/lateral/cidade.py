@@ -308,6 +308,7 @@ def taverna(seed=11):
     s=Casa(156,seed,parede=98,teto=58);s.muro(0,156,-18,2,alt=(10,11));s.cal(0,156,-54,-18);s.enxaimel(0,156,-54,-17,em=(0,53,103,156));s.cal(-6,162,-98,-56,seed=3);s.enxaimel(-6,162,-98,-57,k=5,em=(-6,12,50,78,106,144,162),cruz=(2,0,0,0,0,3));s.teto_largo(-6,162,-96,54,T_VER);s.chamine(126,-134,30)
     s.porta(78,30,48,aberta='taverna');s.janela(31,-16,24,25);s.janela(125,-16,24,25)
     for i,x in enumerate((31,64,92,125)):s.janela(x,-66,15,21,flor=FLOR[i%3] if i in(0,3) else None,folhas=T_VRD if i in (0,3) else None)
+    s.placa('alvo',156,-100) # o mestre da Casa de Caça atende na porta desde 25/12/2026
     return s
 def igreja(seed=83):
     """a igreja: nave de pedra clara com rosácea e portal, e a torre do sino ao lado"""

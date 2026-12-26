@@ -36,7 +36,7 @@ const book={
  f:S('Poço de gravidade',50,20,'Abre um poço de gravidade sobre o alvo. Ele puxa os monstros para o meio e implode.','Puxa em até 3 SQMs por 1,5 s · 260% de dano em 1 SQM','a-vortice')},
  pyro:{
  q:S('Cometa',15,3.8,'Arremessa uma bola de fogo que explode no alvo e o deixa queimando.','175% do poder mágico · queima 15% por 3 vezes · até 7 SQMs','p-cometa'),
- e:S('Passo de brasas',22,7,'Some num redemoinho de fogo, recua 2 casas e deixa o caminho em chamas.','−66% de dano recebido por 1,2 s · 30% de dano a cada 0,8 s no rastro','p-passo'),
+ e:S('Furacão de fogo',22,7,'Solta da mão um furacão de fogo que persegue o alvo e queima quem estiver em volta. Se o alvo cai, ele vai para o inimigo mais perto.','5 × 30% de dano · raio de 1 SQM · até 7 SQMs','p-furacao'),
  r:S('Sopro do dragão',40,13,'Baforada em leque na direção do alvo. Bom para quem vem em fila atrás de você.','275% do poder mágico · leque de 5 SQMs','p-sopro'),
  f:S('Chuva de meteoros',50,20,'Meteoros caem sobre o alvo e sobre quem estiver perto dele. O chão fica queimando por 3 s.','320% de dano · raio de 2 SQMs · 35% a cada 0,7 s no chão','p-meteoro')},
  monk:{
@@ -224,7 +224,7 @@ function shout(o){
  const casas=(o,n)=>ANEL(n).map(([x,y])=>center(o.gx+x,o.gy+y)).filter(c=>walkable(c.gx,c.gy)&&clear(o,c));
  function fornalha(o,visual){
   G().dwarf.r(visual||p,4,casas(o,1).filter((c,i)=>i%2===0||!visual));if(visual)return;guard(4);
-  const cura=Math.min(p.maxhp-p.hp,Math.round(p.maxhp*.12*fatorGrau()));p.hp+=cura;float(p.x,p.y-45,'+'+paraCima(cura),'#86f6a3');
+  const cura=Math.min(p.maxhp-p.hp,RPMales.cura(Math.round(p.maxhp*.12*fatorGrau())));p.hp+=cura;float(p.x,p.y-45,'+'+paraCima(cura),'#86f6a3');
   later(.28,()=>area(o,v=>D(o,v)===1,.9))
  }
  function erupcao(o,visual){
@@ -251,7 +251,7 @@ function cast(k){
 function castHabilidade(k){
  const id=p.id,s=book[id]?.[k];if(!s||p.dead||paused||p.samDash||worldTime<(p.samLock||0)||worldTime<(p.cd[k]||0))return false;
  const gasto=custoMana(k,s.cost);if(p.mp<gasto){notify('Mana insuficiente');return false}
- const need=id==='monk'?k==='q'||k==='f'?3:k==='e'?4:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&k!=='e'&&!(id==='pyro'&&k==='r')?7:0;
+ const need=id==='monk'?k==='q'||k==='f'?3:k==='e'?4:0:id==='dwarf'&&k==='e'?5:id==='arch'?k==='r'?6:7:id==='sam'?3:id==='clerig'&&k==='q'||mago(id)&&!(id==='mage'&&k==='e')&&!(id==='pyro'&&k==='r')?7:0;
  const sight=clear;
  const aimRange=id==="pyro"&&k==="r"?5:mago(id)||id==='arch'&&k==='e'?7:need||1;
  let m=valid(target)?target:null;
@@ -402,13 +402,6 @@ function mover(m,d,reach,q=p){
  if(m.danca)ir(Tatica.rodear({m,alvo:q,passo,casa:m.home,sorte:Math.random()}));
  m.danca=worldTime+2.2+Math.random()*3
 }
-// Fragilizar: −30% da armadura (defesa física) do herói por 6 s. O desconto entra no dano recebido (rpg-system.js, damagePlayer).
-const FRAGIL={corte:.3,dura:6};
-function fragilizar(){
- if(p.dead)return;const novo=!(p.fragilAte>worldTime);p.fragilAte=worldTime+FRAGIL.dura;
- if(novo){float(p.x,p.y-64,'Fragilizado −30% armadura','#c9a2ff');log('Laser do Ciclope · armadura −30% por '+FRAGIL.dura+' s','bad')}
- RPArte.mob.fragil()
-}
 // O golpe chega. Cada jogo fere só o próprio herói; no dos outros aparece a marca. A cópia (monstro que outra tela controla) dá uma casa de
 // folga, porque o lugar dela aqui é o de um instante atrás.
 function resolve(m){
@@ -416,14 +409,14 @@ function resolve(m){
  if(b.melee){
   // Vale quem está encostado na hora do golpe. Correr com o monstro colado não evita o dano.
   const acerta=!b.longe&&!q.dead&&D(m,q)<=1+folga&&clear(m,q);
-  if(acerta&&eu)RPLuta.fere(b,()=>{damagePlayer(m.cfg.dmg,m);if(b.laser)fragilizar()});
+  if(acerta&&eu)RPLuta.fere(b,()=>{m.laser=!!b.laser;damagePlayer(m.cfg.dmg,m)});
   RPArte.mob.bate(m,b,acerta)
  }else{
   // O tiro comum segue o alvo. Só a área marcada no chão dá para evitar, e ela pega quem estiver dentro, não só quem levou a mira.
   if(!b.big&&!b.longe)b.at=point(q);
   const dentro=o=>!o.dead&&radius(b.at,o,1.45)&&clear(b.o,o),acerta=b.big?dentro(q):!b.longe&&!q.dead&&D(m,q)<=m.cfg.range+3+folga&&clear(m,q);
   RPArte.mob.bate(m,b,acerta);
-  if(b.big?dentro(p):acerta&&eu)RPLuta.fere(b,()=>{damagePlayer(m.cfg.dmg*(b.big?1.32:1),m);if(b.laser)fragilizar()})
+  if(b.big?dentro(p):acerta&&eu)RPLuta.fere(b,()=>{m.laser=!!b.laser;damagePlayer(m.cfg.dmg*(b.big?1.32:1),m)})
  }
 }
 // Quanto dura e quando solta cada golpe. corta: segundos que já passaram quando o aviso chegou de outra tela.
@@ -434,7 +427,7 @@ function ritmo(m,seq,d,o,at,big,corta=0){
  action(m,RAW[m.id]?.anims?.attack2&&seq%2?'attack2':'attack',native?native.dur:m.id==='kob'?m.fullAttack.dur:Math.max(.5,wind+.22));
  if(corta){m.actionStart-=corta;m.actionEnd-=corta}
  return {native,wind,travel:melee?0:big&&!archer?.52:Math.hypot(m.x-at.x,m.y-at.y)/(archer?390:290),
-  // Laser do Ciclope (o segundo ataque, que sai do olho): quem é atingido fica Fragilizado (−30% de armadura por 6 s).
+  // Laser do Ciclope (o segundo ataque, que sai do olho): a chance de quebrar a armadura é três vezes a do golpe comum (males.js, males.json → laser).
   laser:native?.k==='attack2'&&m.id.startsWith('w_cyclops')}
 }
 function npc(m,dt,q=RPLuta.alvo(m)){
@@ -526,6 +519,6 @@ function remote(k,o,m){
 }
 // Casas livres a até r de um ponto: a área que o golpe forte de um monstro vai pegar.
 function casasEm(o,r){const l=[];for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++){const c=center(o.gx+x,o.gy+y);if(Math.hypot(x,y)<=r+.001&&walkable(c.gx,c.gy))l.push(c)}return l}
-return {segueAlvo,FRAGIL,fragilizar,cleave,insideFan,tick,cast,custom,book,front,npc,resolve,repeteGolpe,bait,tune,clear,reset,remote,casasEm,monge}
+return {segueAlvo,cleave,insideFan,tick,cast,custom,book,front,npc,resolve,repeteGolpe,bait,tune,clear,reset,remote,casasEm,monge}
 })();
 // @include luta-junta.js

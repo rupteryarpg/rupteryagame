@@ -99,3 +99,12 @@ html body #rp-wiki button.wk-mais{min-height:32px;padding:1px 12px 4px;font-size
 @media(max-height:480px) and (min-width:861px){
  html body #rp-wiki{height:100dvh;width:100vw;border-width:12px;border-image-width:12px}html body #rp-wiki>header{padding-block:3px}html body #rp-wiki h2:not(#rp-nada){font-size:26px}#rp-wiki .wk-corpo{margin-top:6px;grid-template-columns:98px minmax(0,1fr) 360px}#rp-wiki[data-aba=monstros] .wk-corpo{grid-template-columns:minmax(0,1fr) 360px}
 }
+
+/* Efeito negativo do monstro (males.js): ícone, o que faz e a chance em cada grau. */
+#rp-wiki .wk-male-corpo{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center}
+#rp-wiki .wk-male-corpo canvas{width:64px;height:64px;image-rendering:pixelated;border:2px solid var(--c);box-shadow:0 0 0 2px #100c0b}
+#rp-wiki .wk-male-corpo>div{display:grid;gap:3px;font:400 18px/20px Jersey,system-ui;color:#efe3c8}
+#rp-wiki .wk-male-corpo b{font:400 22px/22px Jersey,system-ui;color:var(--c)}#rp-wiki .wk-male-corpo small{font:400 17px/19px Jersey,system-ui;color:#b9ab9c}
+#rp-wiki .wk-male-ch{display:grid;grid-template-columns:repeat(6,minmax(0,64px));gap:4px;margin-top:10px}
+#rp-wiki .wk-male-ch>span{display:grid;justify-items:center;gap:1px;padding:4px 2px 5px;background:#12131d;border:1px solid #4a3a2a}
+#rp-wiki .wk-male-ch small{font:400 16px/16px Jersey,system-ui;color:#b9ab9c}#rp-wiki .wk-male-ch b{font:400 20px/20px Jersey,system-ui;color:var(--c)}

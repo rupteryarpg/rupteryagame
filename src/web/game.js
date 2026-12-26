@@ -150,6 +150,7 @@ const porCento=v=>String(Math.round(v*10)/10||0).replace('.',',')
 function ganha(o,k,q){
  const max=o['max'+k],antes=o[k],s=o.sobra||(o.sobra={});
  if(!(q>0)||antes>=max){if(antes>=max)s[k]=0;return 0}
+ if(o===p&&k==='hp'&&window.RPMales)q*=RPMales.corte(); // veneno corta a cura (males.js)
  const t=(s[k]||0)+q,n=Math.floor(t+1e-9);s[k]=Math.max(0,t-n);
  o[k]=Math.min(max,Math.round(antes)+n);return o[k]-antes
 }
@@ -165,7 +166,7 @@ function rpClaim(m,r){
 }
 // Força do golpe em andamento, em múltiplos do ataque. É o que segue para o servidor, que calcula o dano.
 let golpeForca=0;
-function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p){p.immune=0;p.batalhaEm=worldTime}n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
+function damageMob(m,n){if(!m||m.dead||m.passive)return;if(p)p.immune=0;n=paraCima(n);if(window.RPWorld?.live())return window.RPWorld.registerHit(m,n,golpeForca);m.hp=Math.max(0,m.hp-n);if(n>0)window.RPSom?.combat?.impact(m,true);m.aggro=true;float(m.x,m.y-42,'-'+n,'#ffe3ae');burst(m.x,m.y-20,'#e8b276',6);if(m.hp<=0){settle(m);m.dead=true;m.moving=false;m.pendingHit=0;action(m,'death',.85);m.respawn=worldTime+respawnEm(m);p.kills++;Elites.coins(m,1,HuntRules.risk());window.RPSom?.coin();m.reward=window.RHUNT?.reward(m.rawReward)??m.rawReward;p.xp+=m.reward;float(m.x,m.y-47,'+'+m.reward+' XP',m.reward>m.cfg.xp?'#90fdd6':'#e8cd7e');log(m.cfg.name+' derrotado · +'+m.reward+' XP · +'+m.coins+' ouro','good');if(target===m){target=null;auto=false;path=[]}while(p.xp>=needXP()){p.xp-=needXP();p.level++;p.maxhp+=15;p.maxmp+=12;p.hp=p.maxhp;p.mp=p.maxmp;notify('NÍVEL '+p.level+'!');log('Nível '+p.level+' alcançado. Vida e mana restauradas.','good')}}else if(!m.pendingHit){action(m,'hurt',.24)}}
 function damagePlayer(n,m){if(p.dead||Frontier.sheltered(p)||worldTime<(p.immune||0))return;p.batalhaEm=worldTime;let val=Math.max(1,paraCima(n*(p.guard>worldTime?.34:1)));if(window.RPPets&&!(val=RPPets.recebe(val,m)))return;p.hp=Math.max(0,p.hp-val);window.RPSom?.combat?.impact(m,false);float(p.x,p.y-42,'-'+val,'#ff9382');burst(p.x,p.y-17,'#c85d4e',5);if(p.hp<=0&&window.RPPets?.salva(m))return;if(p.hp<=0){settle(p);p.dead=true;p.moving=false;pendingDir=null;auto=false;path=[];action(p,'death',.8);$('death').classList.add('show');log('Você foi derrotado.','bad')}else if(!p.samDash&&worldTime>=(p.samLock||0)&&!p.pendingHit&&!(p.action==='attack'&&p.actionEnd>worldTime))action(p,'hurt',.24)}
 // Dano que é parte da vida do herói (mecânica de chefe): sem defesa nem resistência no meio, que rpg-system.js acrescenta depois.
 const danoDireto=damagePlayer;
@@ -434,7 +435,7 @@ $('mobileTarget').onclick=()=>{let m=nearest(9*TILE);if(m)pick(m,false)};$('mobi
 window.gridDebug={tileMap,walkable,zone:()=>zoneName(),samurai:()=>({dash:!!p?.samDash,ghosts:samGhosts.length}),state:()=>({player:p?{gx:p.gx,gy:p.gy,x:p.x,y:p.y,step:p.step,dead:p.dead,kills:p.kills}:null,monsters:monsters.map(m=>({gx:m.gx,gy:m.gy,x:m.x,y:m.y,step:m.step,dead:m.dead})),path:path.map(t=>({gx:t.gx,gy:t.gy})),ready}),route:(gx,gy)=>pathfind(p,center(gx,gy),0,true)};
 
  classes.push({id:'mage',name:'Arcanista',role:'Dano mágico (mágico)',hp:100,mp:155,dmg:19,range:185,speed:108,rate:.83,q:'Dardo arcano',e:'Parada no tempo',r:'Chuva arcana',desc:'Canaliza energia em orbes, dardos e chuva arcana, para o tempo dos inimigos e puxa grupos de inimigos com um poço de gravidade.',type:'ranged'});
- classes.push(...[{"id":"pyro","name":"Pyromancer","role":"Dano mágico (fogo)","hp":105,"mp":145,"dmg":24,"range":160,"speed":104,"rate":0.92,"q":"Bola de fogo","e":"Passo de brasas","r":"Inferno","desc":"Mago especializado em chamas e explosões de fogo em área.","type":"ranged"},{"id":"dwarf","name":"Anão Guerreiro","role":"Tanque · Dano físico (corte)","hp":190,"mp":70,"dmg":26,"range":43,"speed":90,"rate":0.88,"q":"Fende-rocha","e":"Avanço da forja","r":"Ruptura da montanha","desc":"Abre fendas com o machado de duas lâminas. Provoca inimigos e interrompe ataques para proteger o grupo.","type":"melee"}]);
+ classes.push(...[{"id":"pyro","name":"Pyromancer","role":"Dano mágico (fogo)","hp":105,"mp":145,"dmg":24,"range":160,"speed":104,"rate":0.92,"q":"Bola de fogo","e":"Furacão de fogo","r":"Inferno","desc":"Mago especializado em chamas e explosões de fogo em área.","type":"ranged"},{"id":"dwarf","name":"Anão Guerreiro","role":"Tanque · Dano físico (corte)","hp":190,"mp":70,"dmg":26,"range":43,"speed":90,"rate":0.88,"q":"Fende-rocha","e":"Avanço da forja","r":"Ruptura da montanha","desc":"Abre fendas com o machado de duas lâminas. Provoca inimigos e interrompe ataques para proteger o grupo.","type":"melee"}]);
 classes.push({id:'clerig',name:'Clériga',role:'Suporte · Cura (sagrado)',hp:120,mp:150,dmg:18,range:160,speed:102,rate:.9,q:'Lança de luz',e:'Prece de cura',r:'Solo sagrado',desc:'Healer de luz. Cura a party, abre solo sagrado sob os aliados e protege todos com as asas da aurora.',type:'ranged'});
 Object.assign(RAW,RUINS.sprites);
 // @include sprites-clerig.js
@@ -555,13 +556,13 @@ function abrirBencao(){
 // @include lateral-arte-caldeira.js
 // @include lateral-arte-fenda.js
 // @include lateral-arte-ruptura.js
-// @include lateral-arte-gosma.js
-// @include lateral-arte-vale.js
-// @include lateral-arte-pedra.js
-// @include lateral-arte-teatro.js
-// @include lateral-arte-arena.js
-// @include lateral-arte-mar.js
-// @include lateral-arte-luas.js
+// @include lateral-arte-rx-gosma.js
+// @include lateral-arte-rx-ambar.js
+// @include lateral-arte-rx-pedra.js
+// @include lateral-arte-rx-opera.js
+// @include lateral-arte-rx-sol.js
+// @include lateral-arte-rx-mar.js
+// @include lateral-arte-rx-luas.js
 // @include lateral-arte-dino.js
 // @include lateral-arte-gvg.js
 // @include lateral-arte-cidade.js
@@ -575,6 +576,7 @@ function abrirBencao(){
 // @include lateral-cenas.js
 // @include lateral.js
 // @include sprites-gente.js
+// @include sprites-moradores.js
 // @include lateral-gente.js
 // @include dungeon.js
 // @include quests-arte.js
@@ -1339,7 +1341,8 @@ function installCombat(){
    step(dt);if(!p)return;
    hazards=hazards.filter(a=>!a.m.dead&&a.until>worldTime&&locate(p)?.id===a.m.cfg.zone);
    // Chão que continua ferindo. Dois no mesmo lugar não somam.
-   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;if(h.m.cfg.kind==='poison'&&p.cleanUntil>worldTime)continue;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1),h.m);if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
+   let ferido=false;for(const h of hazards)if(worldTime>=h.next){h.next=worldTime+.72;if(ferido||!pega(h.m,h.casas))continue;ferido=true;if(h.m.cfg.kind==='poison'&&p.cleanUntil>worldTime)continue;const vida=p.hp;damagePlayer(h.m.cfg.dmg*h.fator*(h.m.cfg.magiaX||1),h.m);if(p.hp<vida)p.chao={ate:worldTime+.95,kind:h.m.cfg.kind,dano:Math.ceil(vida-p.hp)}; // males.js mostra
+   if(h.lento&&!(p.cleanUntil>worldTime))p.slowUntil=worldTime+1.2}
  }
 }
 
@@ -1378,7 +1381,7 @@ function showGuide(i=ultimaHunt()?.id??huntDoNivel()){
  if(!guides.some(g=>g.floors.includes(i)))i=PRIMEIRA_HUNT;
  if(mapOpen)toggleMap(false);
  if(window.RHUNT?.farm().on)window.RHUNT.desligar();
- if(!town(p)){irParaCidade();return} // mesma regra do botão: 20 s sem receber ataque
+ if(!town(p)){irParaCidade();return} // mesma regra do botão: 3 s sem levar golpe
  openGuide(i)
 }
 function openGuide(i){
@@ -1425,6 +1428,7 @@ function openGuide(i){
   {const C=window.RPCombate,tk=k=>C?C.tinta(L[k]||k,k):document.createTextNode(L[k]||k),lista=(ks,sep)=>ks.flatMap((k,i)=>i?[sep,tk(k)]:[tk(k)]),grupos=[];
    const bateK=Object.keys(t?.ataque||{[t?.kind||'physical']:100}).map(k=>['slash','pierce','blunt'].includes(k)?'physical':k).filter((k,i,a)=>a.indexOf(k)===i),fracoK=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>k),imuneK=Object.entries(t?.resist||{}).filter(([,x])=>x>=100).map(([k])=>k);
    grupos.push(['Bate: ',...lista(bateK,' + ')]);if(fracoK.length)grupos.push(['Fraco: ',...lista(fracoK,', ')]);if(imuneK.length)grupos.push(['Imune: ',...lista(imuneK,', ')]);
+   {const e=RPMales.info(m.id);if(e){const s=document.createElement('span');s.style.color=e.cor;s.textContent=e.nome+(e.comum?'':' (só elites)');grupos.push(['Causa: ',s])}}
    if(esp.length)grupos.push(['Espólio: '+esp.filter(([,ch])=>ch>=.01).map(([i])=>i.name).join(', ')]);if(raro.length)grupos.push(['Raro: '+raro.join(', ')]);
    grupos.forEach((g,i)=>{if(i)nota.append(' · ');nota.append(...g)})}li.append(nota);
   $('ol-mobs').append(li)
@@ -1559,14 +1563,14 @@ function syncButton(){
  const sala=huntAt(p)?.key==='boss_room';if(!$('wf-hunt-exit'))return;
  $('wf-hunt-exit').hidden=!sala;$('wf-open').hidden=sala
 }
-// Botão da casa. Na caçada: IR PARA A CIDADE, fora de batalha. Quem bate ou apanha, de monstro ou de jogador, fica em batalha por 20 s
-// (p.batalhaEm: damageMob, damagePlayer e, no PvP, world-online.js → apply e command). Para sair, vá para um lugar sem monstros. No PvP o
-// servidor confere (servidor/pvp-batalha.sql). O botão "Hunt" (B) segue a mesma regra. Na cidade: MINHA CASA; em casa: IR PARA A CIDADE.
-const CASA_ESPERA=20;
-const casaFalta=()=>p?.batalhaEm==null?0:Math.max(0,Math.ceil(p.batalhaEm+CASA_ESPERA-worldTime));
+// Botão da casa. Na caçada: IR PARA A CIDADE, 3 s depois do último golpe levado de monstro (p.batalhaEm, em damagePlayer). Bater não prende.
+// Entre jogadores continuam 20 s para quem bate e para quem apanha (p.batalhaPvp: world-online.js → apply e command), e o servidor
+// confere (servidor/pvp-batalha.sql). O botão "Hunt" (B) segue a mesma regra. Na cidade: MINHA CASA; em casa: IR PARA A CIDADE.
+const CASA_ESPERA=3,CASA_PVP=20;
+const casaFalta=window.rpEmBatalha=()=>Math.max(0,...[[p?.batalhaEm,CASA_ESPERA],[p?.batalhaPvp,CASA_PVP]].map(([em,s])=>em==null?0:Math.ceil(em+s-worldTime)));
 function irParaCidade(){
  if(!ready||paused||!p||p.dead||town(p)||huntAt(p)?.room)return false;
- const s=casaFalta();if(s){notify('Em batalha: vá para um lugar sem monstros e espere '+s+' s');return false}
+ const s=casaFalta();if(s){notify('Em batalha: espere '+s+' s sem levar golpe para voltar');return false}
  if(mapOpen)toggleMap(false);go(-1);return true
 }
 // Entre a cidade e a casa não há espera: as duas são zona segura.
@@ -1585,7 +1589,7 @@ setInterval(()=>{
  if(z.id)lembraHunt(z);
  if(volta){const t='VOLTAR · '+volta.name.toUpperCase();if(voltaBtn.textContent!==t){voltaBtn.textContent=t;voltaBtn.title='Voltar para a última caçada: '+volta.name}}
  const s=z.id?casaFalta():0,t=z.id||Lateral.emCasa(z,p)?s?'IR PARA A CIDADE · '+s+' s':'IR PARA A CIDADE':'MINHA CASA';
- if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 20 s depois do último golpe dado ou recebido':z.id||Lateral.emCasa(z,p)?'Voltar para a cidade':'Entrar na sua casa'}
+ if(casaBtn.textContent!==t){casaBtn.textContent=t;casaBtn.classList.toggle('espera',!!s);casaBtn.setAttribute('aria-disabled',String(!!s));casaBtn.title=s?'Em batalha: libera 3 s depois do último golpe levado, ou 20 s se foi luta com outro jogador':z.id||Lateral.emCasa(z,p)?'Voltar para a cidade':'Entrar na sua casa'}
 },200);
 function enterRoom(z,m){
  special.push(z);pools.set(z.id,m?[m]:[])

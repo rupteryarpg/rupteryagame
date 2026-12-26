@@ -1,0 +1,4 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Rupterya</title>
+<style>body{margin:0;height:100vh;display:grid;place-content:center;justify-items:center;gap:18px;background:#0b0d14;color:#e9d9b0;font:18px/1.5 system-ui,sans-serif;text-align:center}h1{margin:0;font-size:26px}p{margin:0;max-width:26em;color:#b9ad8f}button{font:inherit;padding:10px 26px;color:#20160a;background:#d9a441;border:2px solid #7a4f16;cursor:pointer}button:focus-visible{outline:3px solid #fff}</style>
+<h1>Não consegui abrir o jogo</h1><p>Confira a sua internet. Tento de novo sozinho a cada 10 segundos.</p><button>Tentar agora</button>
+<script>const vai=()=>{location.href=new URLSearchParams(location.search).get('jogo')};document.querySelector('button').onclick=vai;setTimeout(vai,10000)</script></html>

@@ -20,7 +20,7 @@ async function smoke(){
  faixa.cena=cena;events['rp-hunt-travel']({detail:{walking:true}});await advance();assert.equal(a.scene(),s,cena);assert.equal(get('ra-where').textContent.startsWith('Tentando'),false)}
  const m={id:'w_gargoyle',x:300,y:300,gx:10,gy:10,hp:123,bite:{melee:true},seq:1};
  c.wing(m,'idle',1);c.enemy(m,.1,'attack');a.coin();a.step(hero);await wait();await advance();c.impact(m,true);await wait();await advance();c.remote(m,'death');await advance();
- const stats=a.stats;console.log(stats);assert(stats.ouro&&stats.passos&&stats.asas&&stats.criaturas.w_gargoyle.ataque&&stats.criaturas.w_gargoyle.queda&&stats.criaturas.w_gargoyle.dano);
+ const stats=a.stats;console.log(stats);assert(stats.ouro&&stats.passos&&stats.asas&&stats.criaturas.w_gargoyle.ataque&&stats.criaturas.w_gargoyle.queda);assert(!stats.criaturas.w_gargoyle.dano,'o monstro gemeu ao apanhar');
  for(const id of ['glad','sam','arch','mage','viking','pyro','cent','dwarf','clerig']){
  hero.id=id;for(const k of 'qerf'){let start=sources;hero.cd[k]=world.worldTime+4;if(k==='q'&&['mage','pyro'].includes(id))c.shot(true);c.tick();await wait();await advance();assert(sources>start,id+' '+k)}}
  
@@ -31,7 +31,7 @@ for(const [id,q] of Object.entries(catalog)){
  c.remote(o,'hurt');await advance();
  c.remote(o,'death');await advance();
  if(q.wing)c.wing(o,'flying',q.frames[0]);else c.stepMob(o);
- await advance();const r=stats.criaturas[id];assert(r&&r.dano&&r.ataque&&r.queda&&r.movimento,id);
+ await advance();const r=stats.criaturas[id];assert(r&&!r.dano&&r.ataque&&r.queda&&r.movimento,id);
 }
 console.log('Bestiário validado',Object.keys(catalog).length);
 // A música de cada mapa com o ambiente da cena, e os sons presos a lugares.

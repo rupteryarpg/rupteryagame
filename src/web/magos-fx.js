@@ -11,16 +11,18 @@ const RULES={
  },
  pyro:{
   q:{solta:.2,mult:1.75,queima:.15,vezes:3},
-  e:{guarda:1.2,casas:2,mult:.3,passo:.8,vida:2.4},
+  e:{solta:.2,vida:2.4,mult:.3,passo:.4,vezes:5,vel:170,troca:3},
   r:{solta:.14,mult:2.75,alcance:5},
   f:{solta:.16,mult:3.2,raio:2,brasa:.35,passo:.7,vida:3,quantos:7}
  }
 };
-let jobs=[],chamas=[],rasgos=[],queimas=new Map(),tiros=[],dono=null;
+let jobs=[],chamas=[],rasgos=[],giros=[],queimas=new Map(),tiros=[],dono=null;
 const later=(t,fn)=>{const k=window.RPGrau?.atual();jobs.push({at:worldTime+t,hero:p,fn:k?()=>RPGrau.com(k,fn):fn})};
 const casa=o=>center(Math.floor(o.x/32),Math.floor(o.y/32)),chave=(x,y)=>x+','+y;
 const vale=m=>m&&!m.dead&&!m.passive&&(!m.cfg.front||Frontier.locate(p)?.id===m.cfg.zone);
 const ferir=(m,mult)=>damageMob(m,Armory.spellDamage()*mult);
+// O furacão bate até cinco vezes seguidas: só o primeiro golpe em cada monstro faz som (audio.js → pinga).
+const calado=(m,mult)=>{const s=window.RPSom?.combat;s?.pinga?s.pinga(()=>ferir(m,mult)):ferir(m,mult)};
 const treme=(amp,life=.2)=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)samShake={born:worldTime,life,amp}};
 const rumo=o=>o.facing&&(o.facing.dx||o.facing.dy)?o.facing:{dx:o.flip?-1:1,dy:0};
 
@@ -40,7 +42,25 @@ function meteoros(o,g,casas){
 function jardim(o,at){const g=casa(at);A.mage.chuva(g.x,g.y,virado(o,at.x),.06)}
 // Parada no tempo (E): o relógio se forma em volta do mago e, quando quebra, atordoa todos em até 4 SQMs. Não dá dano.
 function relogio(o){const g=casa(o);A.mage.relogio(g.x,g.y,o.flip?-1:1)}
-const brasas=(c,espera,vida,i=0)=>A.pyro.chao(c.x,c.y,espera,vida,i*13);
+// Furacão de fogo (E): nasce no chão, embaixo da mão em chamas, e corre atrás do alvo; se ele morre, vai para o inimigo mais perto.
+// Fere quem estiver a 1 SQM, a cada `passo`, no máximo `vezes` por inimigo. Só o de quem lançou (`meu`) dá dano; o do aliado é desenho.
+function furacao(o,at,m,meu){
+ const r=RULES.pyro.e,de=A.arma(o,at),z={x:de.x,y:o.y,at:{x:at.x,y:at.y},alvo:m&&!m.fantasma?m:null,nasce:worldTime+r.solta,fim:worldTime+r.solta+r.vida,next:worldTime+r.solta+.1,meu,grau:meu&&window.RPGrau?.atual(),levou:new Map()};
+ giros.push(z);A.pyro.furacao(z,r.solta,r.vida,virado(o,at.x))
+}
+function venta(dt){
+ const r=RULES.pyro.e;
+ for(const z of giros){
+  if(worldTime<z.nasce)continue;
+  if(z.alvo?.dead){const c=casa(z);z.at={x:z.x,y:z.y};z.alvo=monsters.filter(v=>vale(v)&&tileDistance(c,v)<=r.troca&&RPCombat.clear(c,v)).sort((a,b)=>tileDistance(c,a)-tileDistance(c,b))[0]||null}
+  const a=z.alvo||z.at,dx=a.x-z.x,dy=a.y-z.y,d=Math.hypot(dx,dy),n=Math.min(d,r.vel*dt);if(d>1){z.x+=dx/d*n;z.y+=dy/d*n}
+  while(z.meu&&!z.meu.dead&&z.meu===p&&worldTime>=z.next&&z.next<z.fim){
+   z.next+=r.passo;const c=casa(z);
+   for(const v of monsters)if(vale(v)&&tileDistance(c,v)<=1&&(z.levou.get(v)||0)<r.vezes&&RPCombat.clear(c,v)){const n=z.levou.get(v)||0,bate=()=>(n?calado:ferir)(v,r.mult);z.levou.set(v,n+1);z.grau?RPGrau.com(z.grau,bate):bate();if(!v.dead)A.pyro.arde(v,.5)}
+  }
+ }
+ giros=giros.filter(z=>worldTime<z.fim)
+}
 // Só o visual: usado para os outros jogadores.
 // `m`: o monstro que o aliado atacou (vem no golpe). Com ele, a magia vai nele; sem ele, para a frente.
 function show(k,o,m){
@@ -55,9 +75,7 @@ function show(k,o,m){
   A.depois(.14+t,()=>impacto(o.id,to.x,to.y,forte,0,ang))
  }else if(k==='e'){
   if(!fogoso(o))return relogio(o);
-  // Passo de fogo: o tornado fica onde ele estava e as brasas marcam o caminho até onde ele parou.
-  const a=o.de||o,b=o.mira||a,n=Math.round(Math.max(Math.abs(b.x-a.x),Math.abs(b.y-a.y))/32);A.pyro.tornado(a.x,a.y);if(o.tracked)A.pyro.arde(o,RULES.pyro.e.guarda);
-  for(let i=0;i<Math.max(1,n);i++)brasas(casa({x:a.x+(b.x-a.x)*(n?i/n:0),y:a.y+(b.y-a.y)*(n?i/n:0)}),.08+i*.05,RULES.pyro.e.vida,i)
+  mao(o,true);furacao(o,at,m,null)
  }
  else if(k==='r'){mao(o,true);fogoso(o)?A.pyro.sopro(o,d,RULES.pyro.r.solta-.05):jardim(o,at)}
  else if(k==='f'){mao(o,true);fogoso(o)?meteoros(o,{...casa(at)},[casa(at)]):A.mage.vortice(at.x,at.y,RULES.mage.f.vida,s)}
@@ -82,8 +100,8 @@ function puxar(z){
 // ───────────── conjuração ─────────────
 function cast(k,m,d){
  const id=p.id,r=RULES[id][k],o=center(p.gx,p.gy),de={x:p.x,y:p.y};
- p.mira={k,t:worldTime,o:de,at:m&&(k==='q'||k==='r'&&id==='mage'||k==='f')?{x:m.x,y:m.y}:null,d};
- if(k!=='e'){action(p,'attack',.55);mao(p,true)}
+ p.mira={k,t:worldTime,o:de,at:m&&(k==='q'||k==='r'&&id==='mage'||k==='e'&&id==='pyro'||k==='f')?{x:m.x,y:m.y}:null,d};
+ if(k!=='e'||id==='pyro'){action(p,'attack',.55);mao(p,true)}
  if(k==='q'){
   if(id==='mage'){later(r.solta,()=>{if(m&&!m.dead)raioArcano(m)});return}
   later(r.solta,()=>{if(!m||m.dead)return;projectile(m,Armory.spellDamage()*r.mult);const s=shots[shots.length-1];s.rpQ=true;tiros.push(s)});return
@@ -93,12 +111,7 @@ function cast(k,m,d){
   later(A.mage.QUEBRA,()=>{treme(1.2);for(const v of monsters)if(vale(v)&&Math.hypot(v.gx-c.gx,v.gy-c.gy)<=r.raio+.2&&RPCombat.clear(c,v))atordoar(v,r.atordoa)});return
  }
  if(k==='e'){
-  dash(p,-d.dx,-d.dy,r.casas);p.mira.at={x:p.x,y:p.y};p.guard=Math.max(p.guard||0,worldTime+r.guarda);
-  if(id==='mage'){A.mage.passo(de,p,true,r.guarda);return}
-  const cells=[];for(let x=o.gx,y=o.gy;;x=x-d.dx,y=y-d.dy){cells.push(center(x,y));if(x===p.gx&&y===p.gy||cells.length>r.casas)break}
-  if(cells.length>1)cells.pop();// a casa de chegada fica livre para o mago
-  A.pyro.tornado(de.x,de.y);A.pyro.arde(p,r.guarda);cells.forEach((c,i)=>brasas(c,.08+i*.05,r.vida,i));
-  chamas.push({cells:new Set(cells.map(c=>chave(c.gx,c.gy))),next:worldTime+.15,end:worldTime+r.vida,passo:r.passo,mult:r.mult});return
+  furacao(p,m,m,p);return
  }
  if(id==='mage'&&k==='r'){
   const c=casa(m);jardim(p,c);
@@ -131,7 +144,7 @@ function saltar(m){
  for(const v of perto){const t=Math.max(.1,Math.hypot(v.x-m.x,v.y-m.y)/330);A.mage.salto({x:m.x,y:m.y-20},{x:v.x,y:v.y-20},t);later(t,()=>{if(vale(v)){ferir(v,r.salto);A.mage.toque(v.x,v.y-20,1,virado(m,v.x))}})}
 }
 function acertou(s){const m=s.m;if(p.id==='pyro'&&!m.dead&&Math.hypot(s.tx-s.x,s.ty-s.y)<=24)queimar(m)}
-function clear(){A.limpa();jobs=[];chamas=[];rasgos=[];queimas.clear();tiros=[]}
+function clear(){A.limpa();jobs=[];chamas=[];rasgos=[];giros=[];queimas.clear();tiros=[]}
 function tick(){
  if(dono!==p){dono=p;clear();return}
  if(p.id!=='mage'&&p.id!=='pyro')return;
@@ -148,8 +161,8 @@ function tick(){
  }
  rasgos=rasgos.filter(z=>!z.fim)
 }
-const up=update;update=function(dt){up(dt);A.passo();if(p)tick()};
+const up=update;update=function(dt){up(dt);A.passo();if(p){venta(dt);tick()}};
 const anda=advance;advance=function(o,dt){return anda(o,o&&lento(o)?dt*.45:dt)};
 window.addEventListener('rp-hunt-travel',clear);
-return {cast,show,mao,impacto,clear,puxar,rules:RULES,estado:()=>({chamas:chamas.length,rasgos:rasgos.length,queimas:queimas.size})}
+return {cast,show,mao,impacto,clear,puxar,rules:RULES,estado:()=>({chamas:chamas.length,rasgos:rasgos.length,giros:giros.length,queimas:queimas.size})}
 })();

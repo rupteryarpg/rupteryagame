@@ -100,7 +100,7 @@ const escondido=v=>!!p&&Frontier.town(p)&&(Lateral.emCasa(Frontier.huntAt(p),p)|
 // Nome, roupa, nível e guilda de quem já apareceu: na ruptura o servidor manda isso uma vez a cada 15 s por pessoa (packet.js), não a cada pedido.
 const fichas=new Map(),conhecidos=()=>{const t=Date.now(),l=[];for(const [id,f] of fichas)if(t-f.em<15000)l.push(id);else if(t-f.em>60000)fichas.delete(id);return l};
 function ficha(v){if(!v.class_id)return {...fichas.get(v.id)?.v,...v};const {nick,outfit,class_id,level,team,cargo,guilda,pvp}=v;fichas.set(v.id,{em:Date.now(),v:{nick,outfit,class_id,level,team,cargo,guilda,pvp}});return v}
-function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(!!prior?.pvp!==!!self.pvp)trocouDeMapa();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaEm=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(let v of r.players){v=ficha(v);if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
+function apply(r){if(r.self){const prior=self;self=r.self;lastRiskAt=performance.now();if(!!prior?.pvp!==!!self.pvp)trocouDeMapa();if(p&&!p.dead&&self.imune&&self.imune[0]!==imuneVista){imuneVista=self.imune[0];p.immune=worldTime+self.imune[1]/1000;float(p.x,p.y-56,'Imune por '+Math.ceil(self.imune[1]/1000)+' s','#9fd2ff')}if(((prior&&prior.hp>self.hp)||(!prior&&self.hp===0))&&p&&!p.dead){p.batalhaPvp=worldTime;float(p.x,p.y-42,'PvP -'+((prior?.hp||100)-self.hp),'#ff7777');if(self.hp===0){p.hp=0;settle(p);p.dead=true;p.moving=false;auto=false;path=[];action(p,'death',.8);$id('death').classList.add('show')}}}heardClock(r.agora);if(Array.isArray(r.players)){const next=new Map();for(let v of r.players){v=ficha(v);if(!RAW[v.class_id]||escondido(v))continue;const old=peers.get(v.id),fresh=v.gesture&&v.gesture.id!==old?.gesture?.id&&!(old&&RPLuta.novo(old)),o=track(v,old);if(!old)RPArte.chegaAliado(v.class_id);if(fresh){o.cues.push({t:o.aoVivo?v.t??serverNow():o.trail.at(-1).t,gesture:v.gesture});window.RPClerig?.receive({...v},isPartyMember(v.id))}next.set(v.id,o)}const novas=[...next.values()].some(v=>!peers.has(v.id));peers=next;if(novas)window.RPArte?.prepara();if(!peers.has(chosen))chosen=null}display();if(r.self)counter()}
 const lease=crypto.randomUUID(),guest='rp-alpha-auth-v1';
 let profile=null,joining=false,desired=null,batch=0,lastGood=0,badSince=0,gestos=[];
 // Golpes à espera de ir para o servidor. Cada um fica até o servidor confirmar que recebeu (e mais .3 s, para quem
@@ -189,6 +189,21 @@ async function signIn(register){
  }catch(e){
   forget();throw Error(accountError(e))
  }finally{lock(false)}
+}
+// Esqueci a senha: o Supabase manda o link e responde igual com ou sem conta, para ninguém descobrir quem joga.
+async function pedirSenha(email){
+ try{await req('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+'/'),{email})}
+ catch(e){throw Error(accountError(e))}
+}
+// chave: a que veio no link do e-mail. Trocada a senha, todas as sessões da conta caem, inclusive a de quem tiver entrado sem ser o dono.
+async function trocarSenha(chave,password){
+ let r,v;
+ try{r=await fetch(URL+'/auth/v1/user',{method:'PUT',headers:{apikey:KEY,'Content-Type':'application/json',Authorization:'Bearer '+chave},signal:AbortSignal.timeout(10000),body:JSON.stringify({password})});v=await r.json()}
+ catch(e){throw Error(accountError(e))}
+ if(r.status===401||r.status===403)throw Error('Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.');
+ if(!r.ok)throw Error(/different from the old/i.test(v.msg||v.message)?'A senha nova precisa ser diferente da antiga.':accountError(Error(v.msg||v.message||'')));
+ await req('/auth/v1/logout?scope=global',{},chave).catch(()=>{});
+ return v.email||''
 }
 function failEntry(e){
  if(expired(e)||!profile){endSession(true,accountError(e));return}
@@ -390,7 +405,7 @@ excluirBtn.onclick=async()=>{
  }catch(e){const t=/team_locked_in_combat/.test(e.message)?'Saia do combate antes de excluir.':friendly(e);if(st)st.textContent=t;msg(t)}
  finally{excluirBtn.disabled=false;lock(false)}
 };
-window.RPWorld={play,initial,signIn,signOut,info,api,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
+window.RPWorld={play,initial,signIn,signOut,pedirSenha,trocarSenha,info,api,live:()=>online,veteran:()=>!!profile?.characters?.cent,hasSession:()=>!!profile&&!!session,
  last:()=>profile?.last,user:()=>{try{return session?.user?.id||JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||null}catch{return null}},status:()=>({online,players:peers.size+Number(online),classId:online?p.id:null})};
 let returning=false,nextReturn=0,lastRiskAt=-Infinity
 function canHit(id){
@@ -422,7 +437,7 @@ async function command(op,payload){
    if(stamp!==serial||!online)return false
    apply(r)
    if(r.hit){
-     p.immune=0;if(!window.RPGvg?.active())p.batalhaEm=worldTime
+     p.immune=0;if(!window.RPGvg?.active())p.batalhaPvp=worldTime
      const v=peers.get(r.hit.target)
      if(v){float(v.x,v.y-42,'-'+r.hit.damage,'#ffac77');burst(v.x,v.y-17,'#d9b17a',8);face(p,v.x-p.x,v.y-p.y);action(p,'attack',.45)}
      const text=(payload.counter?'Revide · ':window.RPGvg?.active()?'GvG · ':'PvP · ')+(v?.nick||'Adversário')+' · '+r.hit.damage+' de dano'+(r.hit.knocked_out?' · derrotado':'')

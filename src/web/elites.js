@@ -132,6 +132,7 @@ const Elites=(()=>{
    alert.style.color=m.cfg.elite===4?arco(worldTime):tier.color;alert.textContent='⚠ '+m.cfg.name+' · '+tileDistance(m,p)+' SQMs'+(near.length>1?' · +'+(near.length-1)+' mais forte(s)':'')
    const note=document.createElement('div')
    const mais=x=>'+'+paraCima((x-1)*100)+'% de ';note.textContent=mais(tier.hp)+'vida · '+mais(tier.dmg*(m.cfg.golpe||1))+'dano · '+tier.dust+' de Poeira Estelar'
+   {const e=window.RPMales?.info(m.cfg.ficha||m.id);if(e)note.textContent+=' · causa '+e.nome}
    alert.append(note);alert.hidden=false;until=worldTime+4
  }
  window.addEventListener('rp-hunt-travel',()=>{if(alert)alert.hidden=true;next=0})
