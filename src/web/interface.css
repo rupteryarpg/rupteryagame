@@ -279,12 +279,16 @@ html body #rp-grupo .gp i.v em{background:linear-gradient(#ff8a62 0 17%,#e03a2c 
 html body #rp-grupo .gp i.m em{background:linear-gradient(#90d2ff 0 17%,#2468dc 17% 60%,#102472 60%)}
 html body #rp-grupo .gp s{right:4px;top:2px;font:400 14px/14px Jersey,monospace;color:#a4d298;text-shadow:var(--if-sombra)}
 html body #rp-grupo .gp.longe s{color:#ffd27a}
+html body #rp-grupo .gp.onde b{padding-right:0}
 html body #rp-grupo .gp .lider{left:-6px;top:-9px;font-size:16px;color:#fbdd84;text-shadow:var(--if-sombra)}
 html body.rp-touch #rp-grupo{left:4px;top:148px;width:142px;gap:0}
 html body.rp-touch #rp-grupo .gp{grid-template-columns:26px 1fr;gap:0 5px;padding:0 3px 1px 1px;border-width:5px;border-image-width:12px}
 html body.rp-touch #rp-grupo .gp canvas{width:26px;height:26px}
 html body.rp-touch #rp-grupo .gp b{font-size:14px;line-height:12px;padding-right:0}
 html body.rp-touch #rp-grupo .gp b small{font-size:12px}
+/* No celular não cabem o nick, o nível e a distância na mesma linha: longe, fica a distância. */
+html body.rp-touch #rp-grupo .gp.curto b{padding-right:33px}
+html body.rp-touch #rp-grupo .gp.curto b small{display:none}
 html body.rp-touch #rp-grupo .gp i{height:6px}
 html body.rp-touch #rp-grupo .gp s{font-size:12px;line-height:12px;right:2px;top:0}
 /* Celular deitado: a party ao lado dos globos; a barra do chefe anda um pouco para a direita. */
