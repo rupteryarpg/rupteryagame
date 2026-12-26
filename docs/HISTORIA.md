@@ -29,6 +29,10 @@ Criados em 24/12/2026 para as quests, em [quests.json](../src/web/quests.json):
 - Golpes dos chefes delas: Rei Gosma (Cuspe cáustico, Coroa de lodo, Enchente), Tirano do Vale (Direto de ferro, Fratura do vale, Debandada), Colosso Partido (Martelo da forja, Núcleo partido, Tremor), Maestro sem Rosto (Dissonância, Último compasso, Holofote), Campeão Esquecido (Talho espectral, Juízo do sol, Duelo), Leviatã Pálido (Maré de presas, Abismo voraz, Anéis de água) e Fera das Duas Luas (Garras gêmeas, Eclipse duplo, Rasgo). O corpo e o nome do ataque e do especial de cada um vêm do pacote do dono (25/12/2026).
 - Todas as falas das quests do 10 ao 50, em `falas` de quests.json: curtas, à espera de o dono aprovar.
 
+Vindos dos pacotes do dono, em 26/12/2026 (nomes dele): as dungeons Campanário Partido, Enseada dos Afogados e A Praga de Nox, com os quatro andares de cada uma, os nove monstros e os chefes O Último Sineiro, Mordran, Rei da Maré, e Baltor, o Voraz. Rascunhos criados por causa delas:
+- Os golpes que os chefes ganharam além do que veio no pacote, em [game.js](../src/web/game.js).
+- Quest do 30, O Fio do Labirinto: o corredor novo acaba no Campanário Partido, com o Último Sineiro na saída, e "Estas joias eram de Astério" (antes, "estavam com"). Quest do 40, O Barqueiro sem Rio: a dungeon passou a ser a Enseada dos Afogados.
+
 Criados em 24/12/2026 para a Ruptura Ativa, em [rupturas.json](../src/web/rupturas.json):
 - O nome do mundo, Vale da Caldeira, e dos quatro trechos: Acampamento, Mata das Cachoeiras, Cemitério de Ossos e Boca da Caldeira.
 - O nome dos bichos (T-Rex Rubro, Raptor do Vale, Dilofossauro e Tricerátops), das cinco hordas e dos golpes do T-Rex: Bote do Rubro, Pisão, Rugido da caldeira, Investida e Fúria do Rubro.

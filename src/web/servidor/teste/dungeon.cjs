@@ -34,10 +34,10 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   // entrar na dungeon não dá imunidade, nem no servidor nem no jogo
   const imune=async()=>(await sql('select imune_ate>clock_timestamp() i from rp_pixel_private.players where user_id=$1',[j.contas[0].id]))[0].i||false
   assert.equal(await imune(),false);assert.equal(await p.evaluate(()=>worldTime<(p.immune||0)),false)
-  // todos elites, no grau do andar, e só um Premier, no fundo
-  await ate(()=>monsters.length===28&&monsters.every(m=>m.cfg.elite>0))
+  // todos elites, no grau do andar, e só um Premier, no fundo: é chefe de verdade e não leva o grau de elites.js
+  await ate(()=>monsters.length===28&&monsters.every(m=>m.cfg.elite>0||m.cfg.boss))
   const graus=await p.evaluate(()=>monsters.map(m=>[(m.index%100)/25|0,m.cfg.elite]));for(let n=0;n<3;n++)assert(graus.filter(g=>g[0]===n).every(g=>g[1]===n+1),'grau do andar '+(n+1))
-  assert.equal(graus.filter(g=>g[1]===4).length,1);assert.equal(await p.textContent('#rp-dg-info b'),'Andar 1');await foto('andar1')
+  assert.deepEqual(await p.evaluate(()=>monsters.filter(m=>m.cfg.boss).map(m=>[m.index%100,m.cfg.id])),[[75,'nx_baltor']]);assert.equal(await p.textContent('#rp-dg-info b'),'Andar 1');await foto('andar1')
   // com elites vivos a descida não abre: nem no jogo, nem no servidor
   await poe(62,3,base);await p.evaluate(b=>{walkGoal=center(63,b+3);path=pathfind(p,walkGoal,0,true)},base);await p.waitForTimeout(1500);assert.equal((await onde())[2],3)
   await j.contas[0].jogo; // a posição seguinte vai direto ao servidor, como faria um programa de fora
@@ -61,7 +61,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
    await p.evaluate(()=>{p.batalhaEm=null;document.querySelector('#rp-logout').click()});await p.waitForSelector('body[data-cover]');await j.entrar(p,'monk');assert.equal((await onde())[0],'inicial')
    await p.evaluate(()=>Frontier.go(12));await ate(()=>RPDungeon.estado().entrada?.foi===false);await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await p.click('#rp-dg');await p.click('#rp-dg-janela .dg-vai')
    await ate(()=>RPDungeon.estado().corrida&&monsters.length===28);assert.equal((await onde())[0],'dg'+v)
-   await ate(()=>RPDungeon.vivos(0)===0&&RPDungeon.vivos(1)===8);assert.equal(await p.evaluate(()=>Lateral.faixa(Frontier.huntAt(p),p).cena),'dg_nox2')
+   await ate(()=>RPDungeon.vivos(0)===0&&RPDungeon.vivos(1)===8);assert.equal(await p.evaluate(()=>Lateral.faixa(Frontier.huntAt(p),p).cena),'dg_nox1')
   }
   // o baú não abre de longe nem enquanto o Premier vive
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'longe_bau')
