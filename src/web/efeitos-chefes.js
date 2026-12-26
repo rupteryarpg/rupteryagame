@@ -281,6 +281,7 @@ function correria({linhas,s,de,ate,n},o){
  linhas.forEach((gy,k)=>{for(let j=0;j<2;j++){const atraso=j*.26+(k*7%4)*.015,y=gy*32+26;emit('bando',x0,y,{piso:y<o.y-4,life:fim+atraso,desenha(c,ev,now){const t=now-ini-atraso;if(t<0)return;const x=x0+s*t/casa*32,a=Math.min(1,t*9,(fim-t)*5);if(a<=0)return;c.globalAlpha=.3*a;c.fillStyle='#120c08';c.beginPath();c.ellipse(x,y,22,5,0,0,7);c.fill();c.globalAlpha=a;RPFull.draw(c,RAPTOR,'walk',Math.floor((now+k*.13+j*.2)*17)%q.n,x,y,1,s<0);c.globalAlpha=1}})}})
 }
 // [/selo correria-15]
+// @include efeitos-pesadelos.js
 // Por onde o T-Rex passou correndo: terra levantada atrás dele e o baque na parede do fim.
 const trilha=(casas,s,e)=>{const l=linhasDe(casas),q=[...l[Math.floor(l.length/2)]].sort((a,b)=>(a.x-b.x)*s),n=q.length;q.forEach((c,k)=>k%3||e('po',c.x,c.y+8,{flip:s<0,delay:.42*k/n,piso:k%2>0}));const f=q[n-1];e('mi-racha',f.x-s*18,f.y+6,{flip:s<0,delay:.42});for(const d of [-26,8])e('mi-espinho',f.x-s*10,f.y+d,{flip:s>0,bate:.46})};
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];

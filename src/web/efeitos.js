@@ -219,7 +219,7 @@ function morador(c,id,x,y,t,fase=0,flip=false){
 }
 // Efeitos negativos no herói (males.js). Veneno e sangue são chamados a cada passo enquanto duram: um laço só acende quando o anterior acaba, e curar apaga na hora certa.
 const laco=(k,nome)=>o=>{if(!(o[k]>worldTime)){const d=EFEITOS[nome].dur;o[k]=worldTime+d;preso(nome,o,d,{some:0,surge:0})}};
-const males={veneno:laco('venenoVisto','male-veneno'),sangue:laco('sangueVisto','vk-sangra'),armadura(o){toca('male-armadura',0,0,{follow:o})}};
+const males={veneno:laco('venenoVisto','male-veneno'),sangue:laco('sangueVisto','vk-sangra'),armadura(o){toca('male-armadura',0,0,{follow:o})},sono:o=>dormindo(o)};
 // @include anao-forja.js
 const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk,sam};
 // O golpe no corpo do monstro, com o efeito da classe.

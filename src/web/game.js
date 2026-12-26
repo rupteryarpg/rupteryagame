@@ -81,6 +81,8 @@ function place(o,gx,gy){Object.assign(o,center(gx,gy));o.step=null;o.moving=fals
 function settle(o){if(o.step)place(o,o.gx,o.gy)}
 function nearestFree(o,wanted){let t=atCell(wanted),best=null,dist=Infinity;if(walkable(t.gx,t.gy)&&!occupied(t.gx,t.gy,o))return center(t.gx,t.gy);const hz=Frontier.huntAt(t);for(let y=hz?.base||0;y<(hz?hz.base+48:ROWS);y++)for(let x=0;x<(hz?64:COLS);x++)if(walkable(x,y)&&!occupied(x,y,o)){let d=(x-t.gx)**2+(y-t.gy)**2;if(d<dist){best=center(x,y);dist=d}}return best}
 function face(o,dx,dy){if(Math.hypot(dx,dy)>1)o.facing=dir8(dx,dy);if(Math.abs(dx)>1)o.flip=dx<0;if(RAW[o.id].four&&Math.hypot(dx,dy)>1)o.dir=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0)}
+// O passo do chefe que acelera: o Carrasco, conforme a vida dele cai (`acelera`), e o Açougueiro, com a serra ligada (`motorAte`).
+const ligeiro=m=>m.cfg.speed*(m.cfg.acelera?1+m.cfg.acelera*(1-clamp(m.hp/m.maxhp,0,1)):1)*(m.motorAte>worldTime?1.6:1);
 function startStep(o,dx,dy,speed){dx=Math.sign(dx);dy=Math.sign(dy);if(o.step||o.dead||!canStep(o,o.gx,o.gy,dx,dy))return false;
  if(o===p)speed=Armory.stars.speed(speed);
  let from={x:o.x,y:o.y},fgx=o.gx,fgy=o.gy,to=center(o.gx+dx,o.gy+dy);face(o,dx*32,dy*32);o.gx=to.gx;o.gy=to.gy;
@@ -585,6 +587,9 @@ function abrirBencao(){
 // @include lateral-arte-rx-sol.js
 // @include lateral-arte-rx-mar.js
 // @include lateral-arte-rx-luas.js
+// @include lateral-arte-rx-lago.js
+// @include lateral-arte-rx-tear.js
+// @include lateral-arte-rx-serra.js
 // @include lateral-arte-dino.js
 // @include lateral-arte-gvg.js
 // @include lateral-arte-cidade.js
@@ -950,6 +955,19 @@ for(const [id,name,range,height,kind,speed,som,espolio,ataque,resist,skills] of 
  units[id].lift=0;Object.assign(MOB_TYPES[id],{range,speed},boss?{magiaX:2,sobe:1,espera:[6,4.5]}:{});VARIANTES[id]=som;ESPOLIO_DE[id]=espolio;DGS[id]={ataque,resist};
 }
 // [/selo dungeons-tres]
+// Os três assassinos das rupturas de pesadelo (rupturas.json), desenhados pelo dono: arte em sprites-pesadelos.js, golpes em golpes-pesadelos.js, cenas em
+// efeitos-pesadelos.js. O nível daqui é só o da ficha: na ruptura cada herói enfrenta o chefe no próprio nível. Só existem na ruptura, sem peça própria.
+// Cada linha: id, nome, dano, velocidade, do que é feito o golpe, do que se defende, golpes. acelera: quanto a marcha cresce até a vida acabar.
+const PESADELOS={};
+for(const [id,name,kind,speed,ataque,resist,skills,mais] of [
+ ['q_carrasco','Carrasco do Lago','slash',62,{slash:100},{ice:30,dark:15,fire:-20,holy:-15},[['Passos Implacáveis','marcha'],['Execução','execucao'],['Presença Silenciosa','presenca'],['Passos Implacáveis','marchaferida']],{acelera:.9}],
+ ['q_tecelao','Tecelão de Sonhos','dark',72,{slash:50,dark:50},{dark:35,poison:10,holy:-25,fire:-10},[['Garras do Pesadelo','garras'],['Sono Profundo','sono'],['Pesadelo Compartilhado','pesadelo']],{}],
+ ['q_acougueiro','Açougueiro da Ruptura','slash',70,{slash:75,fire:25},{fire:25,blunt:10,ice:-20,pierce:-10},[['Motor Ligado','motor'],['Serra Descontrolada','serra'],['Caçada em zigue-zague','zigue'],['Caçada em zigue-zague','zigue2']],{}]
+]){
+ units[id]={...units.w_eye};register({id,key:'pesadelo',name,level:30,range:2,height:36,kind,boss:true,quest:true,skills:skills.map(([name,type])=>({name,type}))},FRONTIERS[3]);
+ units[id].lift=0;Object.assign(MOB_TYPES[id],{speed,magiaX:2,sobe:1,espera:[6,4.5],...mais});VARIANTES[id]='w_eye';ESPOLIO_DE[id]='';PESADELOS[id]={ataque,resist};
+}
+Object.assign(RP_POSES,{q_carrasco:['walk']});
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
@@ -1315,7 +1333,7 @@ function think(m,dt,q=p){
    m.route=pathfind(m,m.home,0,true);m.nextPath=worldTime+.62;
    if(!m.route.length&&home<=1){m.returning=false;m.aggro=false;curaEmCasa(m);return}
   }
-  if(m.route.length)follow(m,m.route,m.cfg.speed);return
+  if(m.route.length)follow(m,m.route,ligeiro(m));return
  }
  if(!sameZone||q.dead)return;
  if(m.stun>worldTime){m.wind=m.bite=null;return}
@@ -1324,7 +1342,7 @@ function think(m,dt,q=p){
      if(worldTime>=m.wind.end)resolve(m);else anda(m)
      return
    }
-   if(!m.bite&&!m.step&&m.aggro&&d<=8&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,q)){
+   if(!m.bite&&!m.step&&m.aggro&&(d<=8||m.emenda)&&worldTime>=m.nextSkill&&(m.action==='hurt'||worldTime>=m.actionEnd)&&sight(m,q)){
      const skill=daVez(m)
      if(skill&&castAt(m,RPLuta.alvoMagia(m),skill))return
      m.nextSkill=worldTime+.6
@@ -1382,6 +1400,7 @@ function installCombat(){
  window.rupteryaRPG.monsterTypes.w_dilo_fenda.ataque={pierce:50,poison:50};
  // [/selo elementos-15]
  for(const [id,q] of Object.entries(DGS))Object.assign(window.rupteryaRPG.monsterTypes[id],q); // dungeons: ataque e resistências da ficha do dono
+ for(const [id,q] of Object.entries(PESADELOS))Object.assign(window.rupteryaRPG.monsterTypes[id],q);
  for(const [id,resist] of Object.entries(DINOS)){const t=window.rupteryaRPG.monsterTypes[id];t.resist=resist;t.ataque={[MOB_TYPES[id].kind]:100}}
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
@@ -1879,11 +1898,12 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-quests.js
 // @include sprites-dinos.js
 // @include sprites-dungeons.js
+// @include sprites-pesadelos.js
  for(const id in dungeonsKit){delete wake[id];delete idle[id];if(!MOB_TYPES[id].boss)moves[id]=MOB_TYPES[id].skills.map(s=>s.name)}
 window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  Object.assign(moves,{d_raptor:['Bote','Garra em foice'],d_trik:['Chifrada','Pisada']});for(const id in dinosKit){delete wake[id];delete idle[id]}
  const valeKit={w_raptor_fenda:dinosKit.d_raptor,w_dilo_fenda:dinosKit.d_dilo};for(const id in valeKit){delete wake[id];delete idle[id]}moves.w_raptor_fenda=['Bote','Garra em foice'];
- for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit,...valeKit,...dungeonsKit})){packs[id]=u;names[id]??=MOB_TYPES[id].name;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+ for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit,...valeKit,...dungeonsKit,...pesadelosKit})){packs[id]=u;names[id]??=MOB_TYPES[id].name;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
  for(const u of Object.values(questsKit))for(const v of Object.values(u.anims))if(v.de)v.src=u.anims[v.de].src;
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};
@@ -1953,6 +1973,8 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   if(o.dead){clip=pose('death',o.actionStart??t,u.morre||.88)}
   else if(!actor&&valid(intro,t)&&!o.returning&&!o.bite&&o.aggro)clip=intro;
   else if(valid(event,t)&&(actor||((o.bite||event.resolved)&&!(o.stun>t)&&!o.returning)))clip=event;
+  // Atordoado, o Açougueiro mostra o tranco que o dono desenhou, uma vez, e fica no último quadro até passar.
+  else if(a.tonto&&o.stun>t){if(o.tontoDe===undefined||o.tontoFim!==o.stun&&t>=(o.tontoFim||0)){o.tontoDe=t}o.tontoFim=o.stun;clip=pose('tonto',o.tontoDe,.8)}
   else if(hot&&o.action==='hurt')clip=pose('hurt',o.actionStart??t,o.actionDur||.24);
   else if(hot&&(o.action.startsWith('attack')||RP_POSES[id]?.includes(o.action))&&!valid(event,t)&&!(o.stun>t)){
    clip=pose(a[o.action]?o.action:'attack',o.actionStart??t,o.actionDur||.48);
@@ -1994,7 +2016,10 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    if(k==='walk'&&o.step?.duration>0&&(u===packs.w_rat||u===packs.w_rat_gigante)){
     const n=conta(a[k])
     f=Math.round(clamp(o.step.elapsed/o.step.duration,0,1)*n)%n
-   }else f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
+   }
+   // Os chefes de pesadelo andam pelo chão que cobrem: a perna acompanha a marcha que acelera.
+   else if(k==='walk'&&u.ciclo&&o.step?.duration>0){if(o.passoVisto!==o.step){o.passoVisto=o.step;o.andou=(o.andou||0)+(o.passoAnda||0);o.passoAnda=Math.hypot(o.step.tx-o.step.fx,o.step.ty-o.step.fy)}f=Math.floor((o.andou+o.passoAnda*clamp(o.step.elapsed/o.step.duration,0,1))/u.ciclo*conta(a[k]))%conta(a[k])}
+   else f=freeze?0:Math.floor((t+(o.phase||0))*fps)%conta(a[k])
   }
   return {id,k,f,dx,dy,flip:!!o.flip!==!!u.mirror}
  }
@@ -2034,6 +2059,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   const some=u.morre?u.morre+.6:1.22;if(o.dead&&o.cfg?.front&&age>some)return;
   c.save();c.imageSmoothingEnabled=false;
   if(o.dead&&o.cfg?.front)c.globalAlpha*=clamp((some-age)/.4,0,1);
+  if(o.wind?.some&&!o.dead){const h=o.wind,k=t-h.from;for(const [de,ate] of h.some)c.globalAlpha*=1-clamp((k-de)/.22,0,1)*clamp((ate-k)/.22+1,0,1);if(c.globalAlpha<.02){c.restore();return}}
   const x=o.x+v.dx,y=o.y+v.dy;
   if(!o.dead&&!o.silhueta){
    c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(x),Math.round(v.id==="dwarf"&&v.dy<0&&!v.dx?o.y:y),Math.min(o.cfg?.boss?64:25,Math.round(u.width*z*(o.cfg?.boss?.42:.34))),o.cfg?.boss?9:4,0,0,2*Math.PI);c.fill()

@@ -186,6 +186,7 @@ function brechas(g){
  const l=[];for(let y=-7;y<=7;y++)if(linha(g.o.gx,g.o.gy+y)&&zones[g.o.gy+y]?.[g.o.gx]===g.m.cfg.zone&&sight(g.o,center(g.o.gx,g.o.gy+y)))l.push(g.o.gy+y);
  const i=(g.at.gx+g.at.gy*3+(g.par?1:0))%l.length,j=i+(g.par?2:-2);return [l[i],l[j]??l[i+(g.par?-2:2)]??l[(i+1)%l.length]]
 }
+// @include golpes-pesadelos.js
 let hazards=[];
 const clearEvents=()=>{hazards=[];for(const m of monsters)if(m.cfg.front){m.wind=null;m.aggro=false;m.returning=false;m.nextSkill=0}};
 function sight(a,b){
@@ -208,7 +209,7 @@ function monta(m,skill,o,t,outros=[]){
  const G=GOLPES[skill.type],g={m,o:center(o.gx,o.gy),at:center(t.gx,t.gy),s:Math.sign(t.gx-o.gx)||((m.seq||0)%2?1:-1),par:(m.seq||0)%2, // alvo na mesma coluna: o lado sai da vez, igual em todas as telas
  alvos:[t,...outros].map(q=>center(q.gx,q.gy)),
   casas(rx,ry,teste,c=g.o){const l=[];for(let y=-ry;y<=ry;y++)for(let x=-rx;x<=rx;x++){const gx=c.gx+x,gy=c.gy+y;if(walkable(gx,gy)&&zones[gy]?.[gx]===m.cfg.zone&&teste(x,y)){const q=center(gx,gy);if(sight(c,q))l.push(q)}}return l}};
- const fases=G.fases(g);return {G,g,fases,dur:Math.max(...fases.map(f=>f.t)),avisos:G.avisos?.(g)||[],viaja:[].concat(G.viaja?.(g)||[]),setas:G.setas?.(g)}
+ const fases=G.fases(g);return {G,g,fases,dur:Math.max(...fases.map(f=>f.t)),avisos:G.avisos?.(g)||[],viaja:[].concat(G.viaja?.(g)||[]),setas:G.setas?.(g),some:G.some?.(g)}
 }
 // total e corta: quando o aviso chega de outra tela, quanto dura o golpe lá e quantos segundos já tinham passado.
 function prepara(m,skill,o,t,total,corta,outros){
@@ -238,7 +239,7 @@ const posa=(m,pose,dur)=>action(m,RAW[m.id].anims[pose]||window.RP_POSES?.[m.id]
 // Um passo do golpe em curso, aqui e na cópia de outra tela.
 function anda(m){
  const h=m.wind;if(!h?.fases)return;const t=worldTime-h.from;
- for(const v of h.viaja)if(!v.foi&&t>=v.t){v.foi=true;vai(m,v.ate,v.dur)}
+ for(const v of h.viaja)if(!v.foi&&t>=v.t){v.foi=true;vai(m,v.ate,v.dur);if(v.vira)m.flip=v.vira<0}
  h.fases.forEach((f,i)=>{
   // A pose recomeça para bater junto com cada parte que vem bem depois da anterior.
   if(i&&!f.posou&&t>=f.t-.4){f.posou=true;if(f.t-h.fases[i-1].t>=.5&&f.fator){if(f.volta)m.flip=!m.flip;else if(f.lado)m.flip=f.lado<0;if(!h.gesto)posa(m,h.G.pose,.75)}}
@@ -250,11 +251,13 @@ function vai(m,q,dur){m.route=[];m.fila=[];m.step={fx:m.x,fy:m.y,fgx:m.gx,fgy:m.
 const pega=(m,casas)=>!p.dead&&!m.dead&&locate(p)?.id===m.cfg.zone&&casas.some(c=>same(c,p));
 function bate(m,h,f,i){
  RPArte.mob.estoura(m,h,f,i);
+ if(f.motor)m.motorAte=worldTime+f.motor;
  if(f.fica)hazards.push({m,casas:f.casas,fator:f.fica.fator,lento:f.fica.lento,next:worldTime+.72,until:worldTime+f.fica.seg});
  if(!pega(m,f.casas)||f.onda&&h.levou?.has(f.onda))return;
  if(f.onda)(h.levou||=new Set).add(f.onda);
  RPLuta.fere(h,()=>{
-  if(f.fator)damagePlayer(m.cfg.dmg*f.fator*(m.cfg.magiaX||1),m);
+  const vida=p.hp;if(f.fator)damagePlayer(m.cfg.dmg*f.fator*(m.cfg.magiaX||1),m);
+  if(p.hp<vida){if(f.sangra)RPMales.sangra(m,vida-p.hp);if(f.dorme)RPMales.dorme(m)}
   const c=f.centro||h.o,longe=m.cfg.echo?3:12;
   if(f.empurra)leva(p.gx+(Math.sign(p.gx-c.gx)||h.s)*Math.min(f.empurra,longe),p.gy,.09*Math.min(f.empurra,longe));
   else if(f.puxa!=null)leva(m.gx+(Math.sign(p.gx-m.gx)||h.s)*f.puxa,m.gy+clamp(p.gy-m.gy,-1,1),.3,longe);
@@ -270,9 +273,9 @@ function leva(gx,gy,dur,max=12){
  p.step={fx:p.x,fy:p.y,fgx:p.gx,fgy:p.gy,tx:fim.x,ty:fim.y,elapsed:0,duration:dur};p.gx=fim.gx;p.gy=fim.gy;p.moving=true;path=[];pendingDir=null;walkGoal=null;clickMark=null;
  p.samLock=Math.max(p.samLock||0,worldTime+dur+.04);return true
 }
-function resolve(m){anda(m);const h=m.wind;m.wind=null;if(h?.G?.tonto&&!m.dead){m.stun=worldTime+h.G.tonto;m.actionEnd=worldTime;window.RPSom?.combat?.cena?.(m,'tonto')}}
+function resolve(m){anda(m);const h=m.wind;m.wind=null;if(h?.G)emenda(m,h);if(h?.G?.tonto&&!m.dead){m.stun=worldTime+h.G.tonto;m.actionEnd=worldTime;window.RPSom?.combat?.cena?.(m,'tonto')}}
 // Golpe da vez. O de fúria só entra abaixo de metade da vida.
 function daVez(m){
- const l=m.cfg.skills;let k=m.rotation||0;
- for(let i=0;i<l.length;i++,k++){const s=l[k%l.length];if(GOLPES[s.type]?.furia&&m.hp>=m.maxhp*.5)continue;m.rotation=(k+1)%l.length;return s}
+ const e=emendado(m);if(e)return e;m.emenda=null;const l=m.cfg.skills;let k=m.rotation||0;
+ for(let i=0;i<l.length;i++,k++){const s=l[k%l.length];const G=GOLPES[s.type],meia=m.hp>=m.maxhp*.5;if(G?.furia&&meia||G?.calmo&&!meia||G?.passagem)continue;m.rotation=(k+1)%l.length;return s}
 }

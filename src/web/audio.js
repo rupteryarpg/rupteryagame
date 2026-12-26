@@ -31,7 +31,7 @@ const tracks=[
  ['chefes/abismo','Trono da Fenda','O trono do abismo',144,'vorgath','fenda'],
  ['chefes/abismo','Salão da Rainha','O trono do abismo',144,'vorgath','rainha']];
 // Mundos das rupturas (quests.json): ainda sem música própria, tocam a de um lugar parecido.
-const MUNDO={ruptura:'eter',dino:'bosque',rx_gosma:'esgoto',rx_ambar:'bosque',rx_pedra:'cnossos',rx_opera:'eter',rx_sol:'gvg',rx_mar:'nerethis',rx_luas:'cursed'};
+const MUNDO={ruptura:'eter',dino:'bosque',rx_gosma:'esgoto',rx_ambar:'bosque',rx_pedra:'cnossos',rx_opera:'eter',rx_sol:'gvg',rx_mar:'nerethis',rx_luas:'cursed',rx_lago:'cursed',rx_tear:'eter',rx_serra:'vorgath'};
 const linhaDe=cena=>tracks.findIndex(q=>(q[5]||q[4])===cena),ENTRADA=linhaDe('entrada'),CIDADE=linhaDe('cidade');
 const fundo=q=>'ambientes/'+q[4]+'.mp3',MUSICA=/^(musicas|mapas|chefes)\//;
 // Laços novos levam 0,2 s de sobra em cada ponta: repete só o miolo. Nos ambientes (ferramentas/som-ambientes.py) ele tem segundos inteiros.
@@ -119,7 +119,7 @@ function scene(){
  if(!z)return lastArea>=0?lastArea:CIDADE;
  // Vale o nome da cena do trecho onde o herói está (vorgath1 → vorgath).
  // A ruptura das quests usa os andares da dungeon: cada mundo dela toca a música do lugar que mais combina com ele (MUNDO); a do evento, a do bosque e, com o T-Rex, a da caldeira.
- const trecho=Lateral.faixa(z,p)?.cena||'',nome=trecho.replace(/\d+$/,''),cena=trecho==='dino4'?'caldeira':MUNDO[nome]||(/^dg\d/.test(z.key)?'dungeon':nome),i=linhaDe(cena);
+ const trecho=Lateral.faixa(z,p)?.cena||'',nome=trecho.replace(/\d+e?$/,''),cena=trecho==='dino4'?'caldeira':MUNDO[nome]||(/^dg\d/.test(z.key)?'dungeon':nome),i=linhaDe(cena);
  return lastArea=i<0?CIDADE:i
 }
 function retire(){
@@ -264,7 +264,7 @@ const combat=(()=>{
  stats.combate={};stats.asas=0;stats.criaturas={};
  // Variantes (Campos das Harpias, Coroa da Aurora) usam os sons do monstro original.
  // Chefe de quest com voz de outro bicho; os outros usam a do original.
- const VOZ={q_gosma:'w_slime',q_colosso:'w_golem',q_maestro:'w_witch',q_campeao:'w_minotaur',q_leviata:'w_dragon',q_fera:'w_cerberus',q_tirano:'w_cyclops'};
+ const VOZ={q_gosma:'w_slime',q_colosso:'w_golem',q_maestro:'w_witch',q_campeao:'w_minotaur',q_leviata:'w_dragon',q_fera:'w_cerberus',q_tirano:'w_cyclops',q_carrasco:'w_cyclops',q_tecelao:'w_witch',q_acougueiro:'w_minotaur'};
  const base=id=>VOZ[id]||window.RP_VARIANTES?.[id]||id;
  const mob=(id,k)=>base(id)+'/'+k;
  const count=name=>name.endsWith('/movimento')||name.endsWith('/ataque')||name==='mage-base'?2:old.has(name)?4:1;

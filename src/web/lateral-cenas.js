@@ -7,7 +7,13 @@
 const LateralCenas=(()=>{
  const CENAS={},img={},pedido={},K={},{floor,round,ceil,max,sin,cos}=Math,FOLGA=130,{T,mod,tela,ladrilha,prepara,leve}=LateralVida
  let fila=Promise.resolve(),vista_
- for(const [m,v] of Object.entries({casa:LATERAL_CASA,vorgath:LATERAL_VORGATH,fundo:LATERAL_FUNDO,plague:LATERAL_PLAGUE,rainha:LATERAL_RAINHA,cursed:LATERAL_CURSED,altheon:LATERAL_ALTHEON,nerethis:LATERAL_NERETHIS,bosque:LATERAL_BOSQUE,cnossos:LATERAL_CNOSSOS,atrio:LATERAL_ATRIO,esgoto:LATERAL_ESGOTO,eter:LATERAL_ETER,harpias:LATERAL_HARPIAS,coroa:LATERAL_COROA,muralhas:LATERAL_MURALHAS,cume:LATERAL_CUME,ocaso:LATERAL_OCASO,bronze:LATERAL_BRONZE,jardim:LATERAL_JARDIM,caldeira:LATERAL_CALDEIRA,fenda:LATERAL_FENDA,ruptura:LATERAL_RUPTURA,rx_gosma:LATERAL_RX_GOSMA,rx_ambar:LATERAL_RX_AMBAR,rx_pedra:LATERAL_RX_PEDRA,rx_opera:LATERAL_RX_OPERA,rx_sol:LATERAL_RX_SOL,rx_mar:LATERAL_RX_MAR,rx_luas:LATERAL_RX_LUAS,dino:LATERAL_DINO,gvg:LATERAL_GVG,cidade:LATERAL_CIDADE,dg_campanario:LATERAL_DG_CAMPANARIO,dg_enseada:LATERAL_DG_ENSEADA,dg_nox:LATERAL_DG_NOX}))for(const k in v.cenas)CENAS[k]={...v.cenas[k],mapa:m,comum:v.arte}
+ for(const [m,v] of Object.entries({casa:LATERAL_CASA,vorgath:LATERAL_VORGATH,fundo:LATERAL_FUNDO,plague:LATERAL_PLAGUE,rainha:LATERAL_RAINHA,cursed:LATERAL_CURSED,altheon:LATERAL_ALTHEON,nerethis:LATERAL_NERETHIS,bosque:LATERAL_BOSQUE,cnossos:LATERAL_CNOSSOS,atrio:LATERAL_ATRIO,esgoto:LATERAL_ESGOTO,eter:LATERAL_ETER,harpias:LATERAL_HARPIAS,coroa:LATERAL_COROA,muralhas:LATERAL_MURALHAS,cume:LATERAL_CUME,ocaso:LATERAL_OCASO,bronze:LATERAL_BRONZE,jardim:LATERAL_JARDIM,caldeira:LATERAL_CALDEIRA,fenda:LATERAL_FENDA,ruptura:LATERAL_RUPTURA,rx_gosma:LATERAL_RX_GOSMA,rx_ambar:LATERAL_RX_AMBAR,rx_pedra:LATERAL_RX_PEDRA,rx_opera:LATERAL_RX_OPERA,rx_sol:LATERAL_RX_SOL,rx_mar:LATERAL_RX_MAR,rx_luas:LATERAL_RX_LUAS,rx_lago:LATERAL_RX_LAGO,rx_tear:LATERAL_RX_TEAR,rx_serra:LATERAL_RX_SERRA,dino:LATERAL_DINO,gvg:LATERAL_GVG,cidade:LATERAL_CIDADE,dg_campanario:LATERAL_DG_CAMPANARIO,dg_enseada:LATERAL_DG_ENSEADA,dg_nox:LATERAL_DG_NOX}))for(const k in v.cenas)CENAS[k]={...v.cenas[k],mapa:m,comum:v.arte}
+ // Cena com `e` no fim é a mesma vista no espelho, com a mesma arte (rupturas.json: mundo de um trecho só anda por ele de ida e de volta, e a emenda
+ // entre os trechos continua o desenho). Nada é baixado nem montado duas vezes.
+ for(const k of ['rx_lago1','rx_tear1','rx_serra1'])if(CENAS[k])CENAS[k+'e']={...CENAS[k],espelho:k,vida:{...CENAS[k].vida,sons:CENAS[k].vida.sons.map(([t,x,...r])=>[t,2048-x,...r])}}
+ const de=k=>CENAS[k]?.espelho||k
+ // Desenha `fn(cx)` virado em volta do meio da faixa que começa em x0.
+ const vira=(c,k,x0,cx,vw,fn)=>{if(!CENAS[k]?.espelho)return fn(cx);const w=2*x0+2048;c.save();c.translate(w,0);c.scale(-1,1);fn(w-cx-vw);c.restore()}
  const api={CENAS}
  const baixa=async src=>{const i=new Image();i.src=src;await i.decode();return i}
  function ler(i){const g=tela(i.width,i.height,1);g.drawImage(i,0,0);const d=g.getImageData(0,0,i.width,i.height).data;let s='';for(let n=0;n<d.length;n++)if((n&3)<3&&d[n])s+=String.fromCharCode(d[n]);return s}
@@ -18,7 +24,7 @@ const LateralCenas=(()=>{
   // Um trecho por vez, em fatias: longas para o que está na tela, curtas para o vizinho, que fica pronto enquanto se joga.
   await (fila=fila.then(async()=>{for(const _ of prepara(s))if(performance.now()-t>(vista_===k?24:5)){await new Promise(r=>setTimeout(r));t=performance.now()}}));K[k]=s;C.pronta=true}
  // Baixa e decodifica a arte da cena uma vez. Enquanto não chega, desenha só a cor do fundo.
- api.carrega=k=>pedido[k]||(pedido[k]=CENAS[k]?abre(k).catch(e=>{delete pedido[k];console.error('Cena',k,e)}):Promise.resolve())
+ api.carrega=n=>{const k=de(n);return pedido[k]||(pedido[k]=CENAS[k]?abre(k).catch(e=>{delete pedido[k];console.error('Cena',k,e)}):Promise.resolve())}
  T.c=(c,k,[,n,f,y,der,al,resp,vai],V)=>{const w=k.im[n].width;c.globalAlpha=al*(resp?1-resp*(.5+.5*sin(V.t*.42)*cos(V.t*.17)):1);for(let X=V.cx+mod(-V.rel*f+V.t*der+(vai?vai*sin(V.t*.23):0),w)-w;X<V.cx+V.vw;X+=w)ladrilha(c,k,n,round(X),y===null?V.cy:V.yh+y,V);c.globalAlpha=1}
  T.i=(c,k,[,n,x,y],V)=>ladrilha(c,k,n,V.x0+x,V.yh+y,V)
  // Desenha uma lista. x0: começo da faixa no mundo; yh: linha do horizonte. O vento troca de pose 12 vezes por segundo.
@@ -31,14 +37,14 @@ const LateralCenas=(()=>{
   if(B.z!==z){B.z=z;B.setTransform(1,0,0,1,-x,-y);B.clearRect(x,y,w,h);fn(B,x,y,w,h)}
   c.drawImage(B.canvas,x,y)}
  // Tudo por trás dos personagens; `tinta` escurece o cenário. O que foi montado para outro mapa é solto na chegada.
- api.fundo=(c,k,x0,yh,cx,cy,vw,vh,t,tinta)=>{const C=CENAS[k],s=K[k];vista_=k;api.monta(0,[k,!s,tinta],c,cx,cy,vw,vh,t,(B,x,y,w,h)=>{B.fillStyle=C?.fundo||'#131116';B.fillRect(x,y,w,h);if(!C)return
+ api.fundo=(c,k,x0,yh,cx,cy,vw,vh,t,tinta)=>{const C=CENAS[k],s=K[de(k)];vista_=de(k);api.monta(0,[k,!s,tinta],c,cx,cy,vw,vh,t,(B,x,y,w,h)=>{B.fillStyle=C?.fundo||'#131116';B.fillRect(x,y,w,h);if(!C)return
   const p=s?223:0;B.fillStyle=C.baixo;B.fillRect(x,yh+p,w,max(0,y+h-yh-p));if(!s){api.carrega(k);return}
   s.t=t;for(const o in K)if(CENAS[o].mapa!==C.mapa){delete K[o];delete pedido[o];CENAS[o].pronta=false}
-  api.lista(B,s,s.D.f,x0,yh,x,y,w,h,t);if(tinta){B.globalCompositeOperation='multiply';B.fillStyle=tinta;B.fillRect(x,y,w,h);B.globalCompositeOperation='source-over'}})}
+  vira(B,k,x0,x,w,x=>api.lista(B,s,s.D.f,x0,yh,x,y,w,h,t));if(tinta){B.globalCompositeOperation='multiply';B.fillStyle=tinta;B.fillRect(x,y,w,h);B.globalCompositeOperation='source-over'}})}
  // Por cima dos personagens. O que voa solto vai direto na tela: os vagalumes somam luz ao que está atrás.
- api.frente=(c,k,x0,yh,cx,cy,vw,vh,t)=>{const s=K[k];if(!s)return;api.monta(1,k,c,cx,cy,vw,vh,t,(B,...q)=>api.lista(B,s,s.D.g,x0,yh,...q,t));api.lista(c,s,s.D.h,x0,yh,cx,cy,vw,vh,t)}
+ api.frente=(c,k,x0,yh,cx,cy,vw,vh,t)=>{const s=K[de(k)];if(!s)return;api.monta(1,k,c,cx,cy,vw,vh,t,(B,x,y,w,h)=>vira(B,k,x0,x,w,x=>api.lista(B,s,s.D.g,x0,yh,x,y,w,h,t)));vira(c,k,x0,cx,vw,cx=>api.lista(c,s,s.D.h,x0,yh,cx,cy,vw,vh,t))}
  // Miniatura para o mapa: só o que está preso na faixa.
- api.mini=(c,k,x0,yh)=>{const C=CENAS[k],s=K[k];if(!C?.pronta){api.carrega(k);return false}c.save();c.beginPath();c.rect(x0,yh-110,2048,280);c.clip();c.fillStyle=C.fundo;c.fillRect(x0,yh-110,2048,150)
-  const V={...vista([],x0,yh,x0,yh-110,2048,280,s.t||1),fixo:1};for(const o of s.D.f)if('iab'.includes(o[0])||'pfq'.includes(o[0])&&o[o[0]==='f'?2:1]===1)T[o[0]](c,s,o,V);c.restore();return true}
+ api.mini=(c,k,x0,yh)=>{const C=CENAS[k],s=K[de(k)];if(!CENAS[de(k)]?.pronta){api.carrega(k);return false}c.save();c.beginPath();c.rect(x0,yh-110,2048,280);c.clip();c.fillStyle=C.fundo;c.fillRect(x0,yh-110,2048,150)
+  const V={...vista([],x0,yh,x0,yh-110,2048,280,s.t||1),fixo:1};vira(c,k,x0,x0,2048,()=>{for(const o of s.D.f)if('iab'.includes(o[0])||'pfq'.includes(o[0])&&o[o[0]==='f'?2:1]===1)T[o[0]](c,s,o,V)});c.restore();return true}
  return api
 })();

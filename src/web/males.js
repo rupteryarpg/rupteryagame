@@ -22,8 +22,18 @@ function chance(m){const c=m.cfg||{};return !de(especie(m))?0:c.room||c.boss?C.c
 const TIPO={veneno:['poison'],sangue:['slash','pierce'],armadura:['blunt']};
 function resiste(k,m){const r=rupteryaRPG.stats()?.resist||{},mix=rupteryaRPG.monsterTypes[especie(m)]?.ataque||{},t=TIPO[k].slice().sort((a,b)=>(mix[b]||0)-(mix[a]||0))[0];return Math.max(0,Math.min(RPJoias.resMax,+r[t]||0))}
 const meu=()=>p.males||={prox:{},livre:{},quem:{}},ativo=k=>k==='veneno'?p.venenoAte>worldTime:k==='sangue'?!!p.sangue:p.fragilAte>worldTime;
+// Sono (Tecelão de Sonhos): o herói não anda nem ataca por alguns segundos. O primeiro golpe que tira vida acorda, e depois ele fica um tempo sem poder dormir.
+function dorme(m){
+ const M=meu();if(p.dead||M.livre.sono>worldTime||worldTime<(p.immune||0))return;const seg=C.sono.dura;
+ M.quem.sono=m?.cfg?.name||'';M.livre.sono=worldTime+seg+C.sono.respiro;p.dormeDe=worldTime;p.dormeAte=worldTime+seg;p.samLock=Math.max(p.samLock||0,p.dormeAte);p.nextAtk=Math.max(p.nextAtk,p.dormeAte);
+ path=[];pendingDir=walkGoal=clickMark=null;RPArte.males.sono(p);float(p.x,p.y-64,'Dormindo','#d6a8ff')
+}
+function acorda(){p.dormeAte=0;p.samLock=worldTime;p.nextAtk=worldTime+.1;float(p.x,p.y-64,'Acordou!','#f0dcff')}
+// Golpe que sempre faz sangrar (Carrasco e Açougueiro). Vale o mesmo descanso dos outros: não soma nem recomeça.
+function sangra(m,perdeu){const M=meu();if(!(perdeu>0)||p.dead||ativo('sangue')||M.livre.sangue>worldTime)return;aplica('sangue',m,perdeu)}
 // Todo golpe de monstro que tirou vida passa por aqui (rpg-system.js, damagePlayer).
 function golpe(m,perdeu){
+ if(perdeu>0&&p.dormeAte>worldTime&&worldTime>p.dormeDe)acorda();
  if(!(perdeu>0)||p.dead||!m?.cfg)return;const k=de(especie(m));let ch=k&&chance(m);if(!ch)return;const M=meu();
  if(ativo(k)||M.livre[k]>worldTime||M.prox[k]>worldTime||k==='veneno'&&p.cleanUntil>worldTime)return;
  M.prox[k]=worldTime+C.janela;if(m.laser)ch=Math.min(100,ch*C.laser);
@@ -49,7 +59,7 @@ function tick(){
  if(p.venenoAte>worldTime)RPArte.males.veneno(p);if(p.sangue)RPArte.males.sangue(p);
  const g=p.sangue;if(g&&worldTime>=g.prox){g.prox+=1;pinga(g.n,g.m);if(p.sangue===g&&g.prox>g.ate+.05)p.sangue=null}
 }
-function limpa(){p.venenoAte=p.fragilAte=p.slowUntil=0;p.sangue=p.males=p.chao=null}
+function limpa(){if(p.dormeAte>worldTime)p.samLock=worldTime;p.dormeAte=p.venenoAte=p.fragilAte=p.slowUntil=0;p.sangue=p.males=p.chao=null}
 // Quanto da cura entra (1 = inteira) e quanto da defesa física sobra. Toda cura do herói passa por `corte` (ganha, em game.js, e `cura` nas outras).
 const corte=()=>p?.venenoAte>worldTime?1-C.veneno.corta/100:1,cura=n=>n>0?Math.max(1,Math.floor(n*corte())):n,defesa=()=>p.fragilAte>worldTime?1-C.armadura.corta/100:1;
 // Para a wiki e a lista de criaturas da caçada: o efeito da espécie e a chance de cada grau. `chefe`: chefe de sala, que não tem grau.
@@ -60,6 +70,7 @@ const CHAO={poison:['x-poca','Poça de veneno'],fire:['x-queima','Chão em chama
 const veioDe=k=>()=>p.males?.quem[k]||'',com=(k,ate,faz)=>({id:k,icone:()=>FICHA[k].icone,nome:()=>FICHA[k].estado,ate,dura:()=>C[k].dura,faz,causa:veioDe(k),contra:FICHA[k].contra});
 const LISTA=[
  {id:'pedra',icone:()=>'x-pedra',nome:()=>'Petrificado',ate:()=>p.presoAte,dura:()=>2.5,faz:()=>'Você não anda, não ataca e não usa habilidades.',causa:()=>'Olhar da Medusa'},
+ {id:'sono',icone:()=>'x-sono',nome:()=>'Dormindo',ate:()=>p.dormeAte,dura:()=>C.sono.dura,faz:()=>'Você não anda, não ataca e não usa habilidades. Um golpe acorda.',causa:veioDe('sono')},
  com('armadura',()=>p.fragilAte,()=>'Defesa física −'+C.armadura.corta+'%'),
  com('sangue',()=>p.sangue?.ate,()=>'−'+num(p.sangue.n)+' de vida por segundo'),
  com('veneno',()=>p.venenoAte,()=>'Toda cura vale '+(100-C.veneno.corta)+'%'),
@@ -109,5 +120,5 @@ function passo(){
  const m=aberta&&L.find(m=>m.id===aberta);if(m)mostra(m)
 }
 caixa.append(dica);setInterval(passo,120);
-return {C,LISTA,ativos,golpe,aplica,tick,corte,cura,defesa,de,chance,info,FICHA}
+return {C,LISTA,ativos,golpe,aplica,sangra,dorme,tick,corte,cura,defesa,de,chance,info,FICHA}
 })();

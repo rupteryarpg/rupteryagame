@@ -9,7 +9,7 @@ const TELA={pc:[516,290],cel:[628,290],pe:[290,628],tira:[2308,290],tirape:[2308
  const nav=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']}),pg=await nav.newPage();const erros=[];pg.on('pageerror',e=>erros.push(e.message+' '+(e.stack||'').slice(0,300)));pg.on('console',m=>m.type()==='error'&&erros.push(m.text()))
  const le=f=>fs.readFileSync(W+f,'utf8'),L=chaves.split(',')
  // Só a arte dos mapas pedidos entra de verdade; os outros ficam vazios. Vorgath acompanha a dungeon dele, que usa a mesma lava.
- const cen=le('lateral-cenas.js'),mapas=[...cen.matchAll(/([a-z_]+):(LATERAL_[A-Z_]+)/g)].map(q=>[q[1],q[2]]),quer=m=>L.some(k=>k.replace(/\d$/,'')===m)||m==='vorgath'&&L.some(k=>k.startsWith('dg_vorgath'))
+ const cen=le('lateral-cenas.js'),mapas=[...cen.matchAll(/([a-z_]+):(LATERAL_[A-Z_]+)/g)].map(q=>[q[1],q[2]]),quer=m=>L.some(k=>k.replace(/\de?$/,'')===m)||m==='vorgath'&&L.some(k=>k.startsWith('dg_vorgath'))
  let js='';for(const [m,c] of mapas)js+=quer(m)?le(m==='casa'?'lateral-arte.js':'lateral-arte-'+m.replace('_','-')+'.js'):`const ${c}={arte:{},cenas:{}};\n`
  if(process.env.ENT&&fs.existsSync(W+'lateral-arte-entradas.js'))js+=le('lateral-arte-entradas.js')+'window.ENTR=LATERAL_ENTRADAS;\n';js+=le('lateral-vida.js')+cen+';window.LateralCenas=LateralCenas;window.LateralVida=LateralVida;'
  const regua='data:image/png;base64,'+fs.readFileSync(W+'arte/lateral/herois.png').toString('base64')

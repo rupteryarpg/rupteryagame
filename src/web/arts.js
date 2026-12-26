@@ -410,12 +410,12 @@ function cercado(q=p){
 // q: quem ele enfrenta, este herói ou o de outro jogador (luta-junta.js).
 function mover(m,d,reach,q=p){
  if(m.step||m.cfg.boss&&m.wind||m.puxadoAte>worldTime)return;
- const passo=(gx,gy,dx,dy)=>canStep(m,gx,gy,dx,dy),ir=v=>!!v&&startStep(m,v[0],v[1],m.cfg.speed),ve=a=>clear(a,q);
+ const passo=(gx,gy,dx,dy)=>canStep(m,gx,gy,dx,dy),ir=v=>!!v&&startStep(m,v[0],v[1],ligeiro(m)),ve=a=>clear(a,q);
  if(!bait(m,q)&&m.hp<m.maxhp*(Tatica.FOGE[m.id]||0)){if(d<7)ir(Tatica.recuar({m,alvo:q,passo,casa:m.home}));return}
  if(d>reach||!clear(m,q)){
   if(d===2&&reach===1&&cercado(q))return;
   if(worldTime>=(m.nextPath||0)){m.route=pathfind(m,q,clear(m,q)?reach:1,true);m.nextPath=worldTime+(m.route.length?.3:.9)}
-  if(m.route?.length){if(m.id==='kob'&&d===2&&!(m.fullDash>worldTime))m.fullDash=worldTime+.32;follow(m,m.route,m.cfg.speed)}
+  if(m.route?.length){if(m.id==='kob'&&d===2&&!(m.fullDash>worldTime))m.fullDash=worldTime+.32;follow(m,m.route,ligeiro(m))}
   return
  }
  m.route=[];

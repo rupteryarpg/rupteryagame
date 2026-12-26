@@ -42,6 +42,8 @@ const FERA={
  // As três dungeons (medidas na arte de sprites-dungeons.js)
  cp_sino:{bate:'mb-mordida'},cp_pavio:{...FOGO,boca:[13,24]},cp_gargula:{bate:'mb-pancada',peso:1},cp_sineiro:{bate:'aco-golpe',peso:1,boca:[34,24],olho:[4,52]},
  ea_pinca:{bate:'mb-talho'},ea_draco:{tiro:'tr-gelo',carga:'gelo',bate:'bt-gelo',area:'qx-water-geyser',boca:[20,22]},ea_cofre:{bate:'mb-mordida',y:22},ea_mordran:{bate:'mb-pancada',peso:1,boca:[42,24],olho:[18,46]},
+ // Os três assassinos (medidas na arte de sprites-pesadelos.js)
+ q_carrasco:{bate:'mb-talho',peso:1,boca:[30,20],olho:[6,88]},q_tecelao:{bate:'mb-arranha-sangue',boca:[34,52],olho:[14,84]},q_acougueiro:{bate:'qx-clash-sparks',peso:1,boca:[50,44],olho:[10,84]},
  nx_errante:{bate:'mb-arranha'},nx_veloz:{bate:'mb-arranha-sangue'},nx_cuspidor:{...ACIDO,boca:[12,28]},nx_baltor:{bate:'mb-pancada',peso:1,boca:[10,42],olho:[10,50]}
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
@@ -132,6 +134,7 @@ const mob={
    if(!m.dead&&m.stun>worldTime&&m.stun<worldTime+60&&!(m.tontoAte>=m.stun-.05)){m.tontoAte=m.stun;atordoado(m,m.stun-worldTime)}
    if(!m.cfg?.boss&&!m.cfg?.echo)continue;const cor=m.cfg.echo?TINTA[m.id]:undefined,h=alto(m),tom=TOM_CHEFE[m.cfg.echo?'eco-'+m.id:m.id]||m.cfg.kind;
    if(m.dead){if(!m.caiu){m.caiu=1;if(!QUEDA[m.id])[[0,.45,0],[-26,.7,.22],[24,.3,.4]].forEach(([x,y,t])=>toca('ch-fim',m.x+x,m.y-h*y,{delay:t,cor}));toca('ch-saque',m.x,m.y+4,{delay:.5+(QUEDA[m.id]?1:0),volta:3,some:.8,surge:.3});QUEDA[m.id]?.(m,m.flip?-1:1)}continue}
+   if(m.motorAte>worldTime)serraLigada(m);
    if(!m.entrou){m.entrou=1;toca('ch-portal',m.x,m.y+4,{cor:cor||PORTAL[tom],piso:true});toca('ch-onda',m.x,m.y+4,{delay:.5,cor:cor||PORTAL[tom]})}
    if(m.hp<m.maxhp*.5&&!(m.furiaVista>worldTime)){m.furiaVista=worldTime+2.4;preso('ch-furia',m,2.4,{some:0,surge:0,cor})}
   }
