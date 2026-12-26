@@ -2,80 +2,34 @@
 // Texturas otimizadas de PVFX Foundry 1.0 (CC0) e do próprio anão.
 // @include anao-folhas.js
 ;(()=>{
-const ForjaAtlas={"ground-slam":{"w":128,"h":64,"px":64,"py":44,"n":19,"cols":8},"rock-shatter":{"w":64,"h":56,"px":30,"py":44,"n":18,"cols":8},"lava-burst":{"w":64,"h":72,"px":32,"py":62,"n":23,"cols":8},"forge-sparks":{"w":68,"h":56,"px":34,"py":42,"n":14,"cols":8},"landing-dust":{"w":88,"h":46,"px":44,"py":40,"n":12,"cols":8},"clash-sparks":{"w":64,"h":64,"px":32,"py":32,"n":10,"cols":8},"earth-spike":{"w":128,"h":64,"px":62,"py":54,"n":22,"cols":8},"fissure":{"w":112,"h":40,"px":8,"py":27,"n":21,"cols":8}};
+// largura, altura, pivô X e Y, quadros. Oito colunas.
+const ForjaAtlas={"ground-slam":[128,64,64,44,19],"rock-shatter":[64,56,30,44,18],"lava-burst":[64,72,32,62,23],"forge-sparks":[68,56,34,42,14],"landing-dust":[88,46,44,40,12],"clash-sparks":[64,64,32,32,10],"earth-spike":[128,64,62,54,22],"fissure":[112,40,8,27,21]};
 // Coordenadas do mundo em px. Tempo desde o início do gesto em segundos.
 // Desenho apenas. O servidor e arts.js continuam donos dos acertos.
 function criarForja(A){
  const atlas=ForjaAtlas, PI=Math.PI, rnd=Math.round,cl=x=>Math.max(0,Math.min(1,x))
  function fx(c,k,x,y,t,fps=32,s=1,start=0){
-  let q=atlas[k],n=Math.floor(t*fps)+start
-  if(t<0||n>=q.n)return
-  c.drawImage(A[k],n%q.cols*q.w,Math.floor(n/q.cols)*q.h,q.w,q.h,rnd(x-s*q.px),rnd(y-s*q.py),rnd(q.w*s),rnd(q.h*s))
+  let [w,h,px,py,total]=atlas[k],n=Math.floor(t*fps)+start
+  if(t<0||n>=total)return
+  c.drawImage(A[k],n%8*w,Math.floor(n/8)*h,w,h,rnd(x-s*px),rnd(y-s*py),rnd(w*s),rnd(h*s))
  }
  function pixel(c,x,y,color,w=1,h=1){c.fillStyle=color;c.fillRect(rnd(x),rnd(y),w,h)}
- function line(c,x,y,a,b,color,w){
-  let l=Math.max(1,Math.ceil(Math.hypot(a-x,b-y)))
-  for(let i=0;i<=l;i++)pixel(c,x+(a-x)*i/l-(w>>1),y+(b-y)*i/l-(w>>1),color,w,w)
- }
- function fist(c,x,y){
-  const p=['..####..','.hsssm#.','#swshhm#','#mssmmm#','#hmsmdm#','.mdmdd#.','..####..']
-  const colors={'#':'#17192e',w:'#fff',s:'#d5dfeb',h:'#99a9c5',m:'#637391',d:'#38435c'}
-  p.forEach((s,j)=>[...s].forEach((k,i)=>{if(colors[k])pixel(c,x+i-4,y+j-3,colors[k])}))
- }
- function arm(c,x,y,X,Y){
-  line(c,x,y,X,Y,'#17162b',6);line(c,x,y,X,Y,'#5d6e8f',4);line(c,x,y-1,X,Y-1,'#bbc9de',2);fist(c,X,Y)
- }
  function rock(c,x,y,a,s=1){
   c.save();c.translate(rnd(x),rnd(y));c.rotate(a);c.scale(s,s)
   c.drawImage(A.bloco,-12,-11);c.restore()
- }
- // Lâmina da pose de repouso, com cabo articulado.
- function axe(c,x,y,angle,len,trail){
-  if(trail>0){
-   for(let j=0;j<56;j++){
-    const a=angle-trail*j/56,r=len+8,cs=Math.cos(a),sn=Math.sin(a)
-    for(let k=0;k<6*(1-j/56);k++)pixel(c,x+(r-k)*cs,y+(r-k)*sn,k<1?'#fff8d2':k<3?'#ffc351':'#dc6131',2,2)
-   }
-  }
-  c.save();c.translate(x,y);c.rotate(angle)
-  pixel(c,-10,-2,'#1b1725',len+11,5);pixel(c,-9,-1,'#934932',len+9,3)
-  pixel(c,-9,-1,'#dc8953',len+9,1);pixel(c,-11,-2,'#c9d6e4',3,5)
-  c.translate(len,0);c.rotate(PI-.49)
-  c.drawImage(A.gestos,640,0,25,30,-12,-15,25,30)
-  c.restore();fist(c,x,y)
  }
  function blend(t,nodes){
   let i=1;while(i<nodes.length-1&&t>nodes[i][0])i++
   let a=nodes[i-1],b=nodes[i],z=cl((t-a[0])/(b[0]-a[0]))
   return a.slice(1).map((v,j)=>v+(b[j+1]-v)*z)
  }
- // [tempo, punho x/y a partir dos pés, ângulo, extensão, rastro]
- const J=[[0,9,-10,.1,24,0],[.10,7,-22,-2,24,0],[.215,2,-30,-2.3,25,0],[.284,8,-24,-1.24,26,.83],[.336,10,-12,.53,16,2.4],[.433,10,-11,.47,16,0],[.53,10,-12,.39,16,0],[.63,10,-19,-.8,22,0],[.75,8,-24,-1.9,23,0],[.84,7,-22,-2.55,25,0]]
+ // Quadros de 20 ms, 10 por linha. O salto já está desenhado em relação ao chão.
  function pose(c,k,t,x,y,flip){
-  if(t<0||t>=({e:.39,r:.43,f:.84}[k]||0))return false
-  c.save();c.imageSmoothingEnabled=false
-  let air=cl((t-.072)/.264),dy=k==='f'?-88*air*(1-air):0
-  c.translate(rnd(x),rnd(y+dy));c.scale((flip?-1:1)*.8125,.8125)
-  const body=n=>c.drawImage(A.gestos,n*128,0,128,96,-62,-73,128,96)
-  if(k==='e'){
-   const low=t<.081||t>.166&&t<.254
-   c.save();c.scale(-1,1);c.drawImage(A[low?'attack':'idle'],low?640:0,0,128,96,-66,-73,128,96);c.restore()
-   const [ax,ay]=blend(t,[[0,16,-5],[.07,19,-12],[.115,15,-41],[.14,10,-47],[.17,24,-23],[.20,26,-13],[.26,19,-14],[.39,9,-19]])
-   arm(c,9,low?-14:-22,ax,ay)
-  }else{
-   let [hx,hy,angle,l,tr]=blend(t,J)
-   const low=k==='f'?(t<.074||t>=.325&&t<.62):t<.11
-   if(k==='r'){hx=8;hy=low?-11:-19;angle=-1.23;l=25;tr=0}
-   const behind=angle < -1.79
-   if(behind)axe(c,hx,hy,angle,l,tr)
-   body(low?1:0)
-   if(low){
-    line(c,-9,-14,12,-6,'#45212a',5);line(c,-9,-15,10,-8,'#713427',3)
-   }
-   arm(c,-6,low?-14:-18,hx,hy)
-   if(!behind)axe(c,hx,hy,angle,l,tr)
-   if(angle>-.96)fist(c,hx+6*Math.cos(angle),hy+6*Math.sin(angle))
-  }
+  const inicio={e:0,r:20,f:42}[k]
+  if(inicio==null||t<0||t>=({e:.39,r:.43,f:.84}[k]))return false
+  const n=inicio+Math.floor(t*50)
+  c.save();c.translate(rnd(x),rnd(y));if(flip)c.scale(-1,1)
+  c.drawImage(A.poses,n%10*104,Math.floor(n/10)*96,104,96,-52,-83,104,96)
   c.restore();return true
  }
  function frente(dx,dy){
@@ -124,7 +78,7 @@ function criarForja(A){
   c.save();c.globalAlpha*=a
   if(mask&&t>=.43){
    c.save();c.translate(rnd(x),rnd(y));c.scale(flip?-1:1,1);c.globalAlpha*=.72+.17*Math.sin(t*8)
-   c.drawImage(A.gestos,384,0,128,96,-50,-59,104,78);c.restore()
+   c.drawImage(A.poses,416,768,104,96,-52,-83,104,96);c.restore()
   }
   for(let i=0;i<13;i++){
    const u=(t*(.92+.15*(i%3))+i*.618)%1,j=i%2?1:-1
