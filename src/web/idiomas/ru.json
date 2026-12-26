@@ -4384,5 +4384,7 @@
 "Ir até o líder":"Идти к лидеру",
 "Seguir o líder: ligado":"Следовать за лидером: вкл.",
 "Seguir o líder: desligado":"Следовать за лидером: выкл.",
-"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"Сервер отвечает медленно. Ваши удары сохранены и будут засчитаны, когда он ответит."
+"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"Сервер отвечает медленно. Ваши удары сохранены и будут засчитаны, когда он ответит.",
+"Cada pessoa a mais na party: monstros com {0}% mais vida e dano":"За каждого дополнительного игрока в группе: у монстров на {0}% больше здоровья и урона",
+"Cada pessoa a mais na party: monstros com {0}% mais vida e dano, e {1}% mais XP para dividir":"За каждого дополнительного игрока в группе: у монстров на {0}% больше здоровья и урона, а опыта на {1}% больше на всех"
 }

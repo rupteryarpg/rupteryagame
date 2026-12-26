@@ -4384,5 +4384,7 @@
 "Ir até o líder":"前往队长处",
 "Seguir o líder: ligado":"跟随队长：开",
 "Seguir o líder: desligado":"跟随队长：关",
-"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"服务器响应较慢。你的攻击已保存，恢复后会计入。"
+"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"服务器响应较慢。你的攻击已保存，恢复后会计入。",
+"Cada pessoa a mais na party: monstros com {0}% mais vida e dano":"队伍每多一人：怪物生命和伤害提高{0}%",
+"Cada pessoa a mais na party: monstros com {0}% mais vida e dano, e {1}% mais XP para dividir":"队伍每多一人：怪物生命和伤害提高{0}%，可分享的经验增加{1}%"
 }

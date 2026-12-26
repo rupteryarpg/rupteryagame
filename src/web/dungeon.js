@@ -1,7 +1,8 @@
 // Dungeons. Uma entrada abre num lugar sorteado de cada hunt (o servidor escolhe lugar e hora) e leva a um andar só do jogador, ou da
 // party dele. Quatro andares, sempre da esquerda para a direita, só com Premier e, no fundo, o chefe e um baú.
 // Abre no nível G.nivelMin. Os monstros são os mesmos para todos: `nv` (do servidor) é o nível mais alto entre os que entraram, e G.niveis diz a parte
-// dele em cada andar, em % (o último é o chefe). Se alguém mais forte chega depois, eles sobem ali mesmo (sobe). G.danoTodos: quanto todos batem a mais.
+// dele em cada andar, em % (o último é o chefe). Se alguém mais forte chega depois, eles sobem ali mesmo (sobe). Sozinho é o Premier comum; cada pessoa
+// a mais que entrou (`np`) soma G.porPessoa % de vida e de dano em todos, no chefe também, e a mesma parte de XP (forca).
 // Regras em dungeon.json (o mesmo arquivo vai para o servidor: servidor/dungeon.sql). Aqui fica só o que se vê e se clica.
 //  · zonas 'dg0' a 'dg11': os andares 21 a 32 do mundo, vazios até alguém entrar (povoa)
 //  · dungeon de teste (contas do menu DEV, servidor/dev-dungeon.sql): `testes()` lista todas as deste arquivo e `testar` abre a entrada de uma delas ao lado
@@ -36,15 +37,16 @@ const RPDungeon=window.RPDungeon=(()=>{
  const golpePremier=nv=>{const [a,b]=G.danoPremier;return a+(b-a)*clamp((nv-G.nivelMin)/30,0,1)}
  // Premier que é chefe de verdade (cfg.boss) não recebe o grau de elites.js: a vida e o golpe do Premier entram aqui. No banco ele tem 1,25 vez a vida da
  // ficha, como todo bicho; na tela, chefe tem 1,4 (Ecos.balance).
- function chefePremier(b,nv){b.hp=Math.round(b.hp*5.5*1.25/1.4);b.dmg=Math.round(b.dmg*2.6*(b.golpe=G.danoTodos*golpePremier(nv))*(G.visita.golpe||1));Object.assign(b,G.visita.golpes);b.title=b.name;return b}
- const doNivel=nv=>(id,i)=>{const b=Frontier.noNivel(id,nivelDe(nv,i)),fim=i%100===75;if(fim&&b.boss)return chefePremier(b,nv);b.dmg=Math.round(b.dmg*(b.golpe=G.danoTodos*(fim?golpePremier(nv):1)));return b}
- // Chegou alguém de nível mais alto: o andar inteiro passa para o nível dele, sem mudar de lugar nem de fração de vida.
- function sobe(v,nv){const z=Frontier.special[G.area+v];z.level=String(nv);z.noNivel=doNivel(nv);Frontier.renivelar(z);graus(z)}
+ function chefePremier(b,nv,f){b.hp=Math.round(b.hp*5.5*1.25/1.4*f);b.dmg=Math.round(b.dmg*2.6*(b.golpe=f*golpePremier(nv))*(G.visita.golpe||1));Object.assign(b,G.visita.golpes);b.title=b.name;return b}
+ const forca=np=>1+Math.max(0,(np||1)-1)*G.porPessoa/100 // igual a dungeon_forca (servidor/dungeon-premier.sql)
+ const doNivel=(nv,np)=>(id,i)=>{const b=Frontier.noNivel(id,nivelDe(nv,i)),fim=i%100===75,f=forca(np);if(fim&&b.boss)return chefePremier(b,nv,f);b.forca=f;b.hp=Math.round(b.hp*f);b.dmg=Math.round(b.dmg*(b.golpe=f*(fim?golpePremier(nv):1)));return b}
+ // Chegou mais alguém: o andar inteiro ganha a força de mais uma pessoa e, se ela for a mais alta, o nível dela, sem mudar de lugar nem de fração de vida.
+ function sobe(v,nv,np){const z=Frontier.special[G.area+v];z.level=String(nv);z.noNivel=doNivel(nv,np);Frontier.renivelar(z);graus(z)}
  const graus=(z,g=4)=>{for(const m of Frontier.everyMob())if(m.cfg.zone===z.id)Elites.assign(m,g)}
- function povoa(v,mapa,nv,w){
+ function povoa(v,mapa,nv,w,np){
   const z=Frontier.special[G.area+v],M=mapaDe(mapa,w)
   z.name=M.nome;z.floor=M.quest?'Ruptura':'Dungeon';z.level=String(M.nivel||nv||G.nivelMin);z.tema=M.tema
-  z.noNivel=M.evento?(id,i)=>RPRuptura.noNivel(id,i,nv):!M.quest&&nv?doNivel(nv):null
+  z.noNivel=M.evento?(id,i)=>RPRuptura.noNivel(id,i,nv):!M.quest&&nv?doNivel(nv,np):null
   z.spawns=M.monstros?M.monstros.map(([i,k,x,y])=>[G.indice+v*100+i,k,x,y+z.base,Math.floor(i/25),86400]):G.lugares.map(([i,x,y])=>{const n=Math.floor(i/25),e=M.especies[n];return [G.indice+v*100+i,i===75?M.premier:e[i%25%e.length],x,y+z.base,n,86400]})
   z.kinds=[...new Set(z.spawns.map(s=>s[1]))];cena(z,M)
   Lateral.zonas[z.key].faixas.forEach((f,n)=>{f.nome=M.faixas?M.faixas[n]:'Andar '+(n+1)+' · '+(n===3?'Covil do chefe':'Premier')})
@@ -56,7 +58,7 @@ const RPDungeon=window.RPDungeon=(()=>{
  // Vai para a posição que o servidor já gravou. A sincronização seguinte só confirma.
  function vai(x,y,nome){Frontier.travel([Math.floor(x/T),Math.floor(y/T)],nome,true)}
  // Entra no andar que o servidor reservou: da entrada da dungeon ou da Cartógrafa (quests.js).
- function abre(d){const M=mapaDe(d.mapa,d.w),n=M.monstros?[0,1,2,3].map(a=>M.monstros.filter(q=>Math.floor(q[0]/25)===a).length):[8,8,8,4];corrida={...d,bau:!!d.teste,premier:!M.evento,vivos:M.evento?[0,0,0,0]:n};entrada=null;povoa(d.v,d.mapa,d.nv,d.w);vai(d.x,d.y,M.nome)}
+ function abre(d){const M=mapaDe(d.mapa,d.w),n=M.monstros?[0,1,2,3].map(a=>M.monstros.filter(q=>Math.floor(q[0]/25)===a).length):[8,8,8,4];corrida={...d,bau:!!d.teste,premier:!M.evento,vivos:M.evento?[0,0,0,0]:n};entrada=null;povoa(d.v,d.mapa,d.nv,d.w,d.np);vai(d.x,d.y,M.nome)}
  // `muda`: troca de lugar que segura os pedidos de posição até acabar (RPWorld.passa), para quem sai da cidade.
  async function pede(acao,mais,muda){
   if(pedindo)return null;pedindo=true
@@ -107,7 +109,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(zona(z?.id)){
    entrada=null
    if(dg?.fora){if(!saindo||worldTime>saindo){saindo=worldTime+5;notify(daQuest()?'A ruptura fechou.':'A dungeon acabou.');corrida=null;pede('sair').then(q=>q&&vai(q.x,q.y,'Praça Central'))}return}
-   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||corrida.w!==dg.w||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa,dg.nv,dg.w)}else{const nv=corrida.nv;Object.assign(corrida,dg);if(dg.nv!==nv&&!mapaDe(dg.mapa,dg.w).quest)sobe(dg.v,dg.nv)}if(dg.ev)RPRuptura.servidor(dg)}
+   if(dg&&'v' in dg){if(!corrida||corrida.v!==dg.v||corrida.mapa!==dg.mapa||corrida.w!==dg.w||!z.spawns.length){corrida={...dg};if(z.id===G.area+dg.v)povoa(dg.v,dg.mapa,dg.nv,dg.w,dg.np)}else{const {nv,np}=corrida;Object.assign(corrida,dg);if((dg.nv!==nv||dg.np!==np)&&!mapaDe(dg.mapa,dg.w).quest)sobe(dg.v,dg.nv,dg.np)}if(dg.ev)RPRuptura.servidor(dg)}
    return
   }
   corrida=null;const M=dg?.teste?mapaDe(dg.mapa,dg.w):G.mapas[z?.id]&&mapaDe(z.id,dg?.w)
@@ -190,7 +192,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   const topo=el('header','');topo.append(el('small','',entrada.teste?'Dungeon de teste':'Dungeon'),el('h2','',M.nome),el('span','',window.RPWorld?.party?.()?'No nível do mais alto da party':'No seu nível: '+(entrada.teste?Math.max(p.level,G.nivelMin):p.level)));d.append(topo)
   const lista=el('ol','');for(let n=0;n<4;n++){const li=el('li','');li.style.setProperty('--g',COR[n+1]);const quem=n===3?[M.premier]:[...new Set(M.especies[n])];li.append(el('i',''),el('b','',n===3?'Fundo · Chefe':'Andar '+(n+1)+' · Premier'),el('span','',quem.map(nome).join(', ')));lista.append(li)}
   d.append(lista)
-  const loot=el('ul','dg-loot');for(const t of entrada.teste?['Não dá prêmio, XP nem ouro, e não conta para quest','Quem está na sua party vê a entrada e vai junto','Os monstros não renascem. A descida abre com o andar limpo','Dá para repetir: abra outra pelo menu Dev']:['Saque e XP ×1,5, com o dobro da chance de peça rara','Baú do Premier: uma peça da sua classe, Rara ou melhor','Lendário e Mítico: só do chefe e do baú dele','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
+  const loot=el('ul','dg-loot');for(const t of entrada.teste?['Não dá prêmio, XP nem ouro, e não conta para quest','Cada pessoa a mais na party: monstros com '+G.porPessoa+'% mais vida e dano','Quem está na sua party vê a entrada e vai junto','Os monstros não renascem. A descida abre com o andar limpo','Dá para repetir: abra outra pelo menu Dev']:['Saque e XP ×1,5, com o dobro da chance de peça rara','Cada pessoa a mais na party: monstros com '+G.porPessoa+'% mais vida e dano, e '+G.porPessoa+'% mais XP para dividir','Baú do Premier: uma peça da sua classe, Rara ou melhor','Lendário e Mítico: só do chefe e do baú dele','Os monstros não renascem. A descida abre com o andar limpo','Uma ida por entrada, '+G.duracaoMin+' min. Quem está na sua party entra na mesma'])loot.append(el('li','',t));d.append(loot)
   const pe=el('footer',''),vai=el('button','dg-vai','Entrar'),nao=el('button','','Agora não'),r=el('small','','');vai.type=nao.type='button';vai.onclick=entrar;nao.onclick=fecha;pe.append(r,nao,vai);d.append(pe)
   d.onclose=()=>{d.remove();if(aberto===d)aberto=null};d.onclick=e=>{if(e.target===d)fecha()};d.conta=r
   document.body.append(d);aberto=d;d.showModal();vai.focus({preventScroll:true});d.scrollTop=0;conta()

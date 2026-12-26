@@ -4384,5 +4384,7 @@
 "Ir até o líder":"Go to the leader",
 "Seguir o líder: ligado":"Follow the leader: on",
 "Seguir o líder: desligado":"Follow the leader: off",
-"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"The server is slow. Your hits are saved and will count when it answers."
+"O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.":"The server is slow. Your hits are saved and will count when it answers.",
+"Cada pessoa a mais na party: monstros com {0}% mais vida e dano":"Each extra person in the party: monsters with {0}% more health and damage",
+"Cada pessoa a mais na party: monstros com {0}% mais vida e dano, e {1}% mais XP para dividir":"Each extra person in the party: monsters with {0}% more health and damage, and {1}% more XP to share"
 }

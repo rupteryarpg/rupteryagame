@@ -16,15 +16,17 @@ begin
       [$t$'selo-arcano'])[least(gq,4)]$t$,$t$'selo-arcano'])[least(grau,4)]$t$],
       [$t$(array[.08,.12,.16,.20,.24])[gq+1]$t$,$t$(array[.08,.12,.16,.20,.24])[grau+1]$t$],
       [$t$least(4,coalesce(gq,0))$t$,$t$least(4,coalesce(grau,0))$t$],
+      [$t$round(base_xp*z.xp*taxa*coalesce((f->>'xpparty')::numeric,1))$t$,$t$round(base_xp*z.xp*taxa)$t$],
       [$t$round(ganho_xp*greatest(case when f ? 'queda' then 1 else 0 end,rp_pixel_private.xp_por_nivel(lv,greatest(1,m.nivel))))$t$,$t$round(ganho_xp*rp_pixel_private.xp_por_nivel(lv,greatest(1,m.nivel)))$t$]]
      when 'jogo_command' then array[
+      [$t$if rup then total:=round(total*mob.cooldown/100); elsif mob.i between 20000 and 21199 then total:=round(total*rp_pixel_private.dungeon_forca(mob.i)); /* dungeon-premier.sql */ end if;$t$,$t$if rup then total:=round(total*mob.cooldown/100); end if;$t$],
       [$t$rp_pixel_private.premiar(c,st,ch,f||rp_pixel_private.dungeon_queda(mob.i,grau) /* dungeon-premier.sql */,mob.kind,mob.hy/64,grau,$t$,$t$rp_pixel_private.premiar(c,st,ch,f,mob.kind,mob.hy/64,grau,$t$]]
      when 'dungeon_command' then array[
-      [$t$jsonb_build_object('nv',rp_pixel_private.dungeon_topo(d.corrida) /* dungeon-premier.sql */,$t$,$t$jsonb_build_object('nv',(select w.nivel from rp_pixel_private.dungeon_visitas w where w.user_id=me and w.heroi=ch and w.corrida=d.corrida),$t$]]
+      [$t$jsonb_build_object('nv',rp_pixel_private.dungeon_topo(d.corrida) /* dungeon-premier.sql */,'np',rp_pixel_private.dungeon_pessoas(d.corrida),$t$,$t$jsonb_build_object('nv',(select w.nivel from rp_pixel_private.dungeon_visitas w where w.user_id=me and w.heroi=ch and w.corrida=d.corrida),$t$]]
      when 'dungeon_teste' then array[
-      [$t$jsonb_build_object('nv',rp_pixel_private.dungeon_topo(d.corrida) /* dungeon-premier.sql */,$t$,$t$jsonb_build_object('nv',(select x.nivel from rp_pixel_private.dungeon_visitas x where x.user_id=me and x.heroi=ch and x.corrida=d.corrida),$t$]]
+      [$t$jsonb_build_object('nv',rp_pixel_private.dungeon_topo(d.corrida) /* dungeon-premier.sql */,'np',rp_pixel_private.dungeon_pessoas(d.corrida),$t$,$t$jsonb_build_object('nv',(select x.nivel from rp_pixel_private.dungeon_visitas x where x.user_id=me and x.heroi=ch and x.corrida=d.corrida),$t$]]
      when 'dungeon_estado' then array[
-      [$t$'nv',case when d.mapa<100 then rp_pixel_private.dungeon_topo(d.corrida) /* dungeon-premier.sql */ else v.nivel end /* saque-e-dungeon.sql */$t$,$t$'nv',v.nivel /* saque-e-dungeon.sql */$t$]]
+      [$t$'nv',case when d.mapa<100 then rp_pixel_private.dungeon_topo(d.corrida) /* dungeon-premier.sql */ else v.nivel end,'np',case when d.mapa<100 then rp_pixel_private.dungeon_pessoas(d.corrida) else 1 end /* saque-e-dungeon.sql */$t$,$t$'nv',v.nivel /* saque-e-dungeon.sql */$t$]]
     end;
     for k in 1..array_length(troca,1) loop
       if array_length(string_to_array(src,troca[k][1]),1) is distinct from 2 then raise exception 'desfazer-dungeon-premier: trecho % de % mudou',k,nome; end if;
@@ -33,7 +35,7 @@ begin
     execute src;
   end loop;
 end $migration$;
-update rp_pixel_private.cat_config set valor=(valor-'niveis'-'danoTodos')||'{"versao":2,"degraus":[-6,-4,-2,-2,2]}' where chave='dungeons';
+update rp_pixel_private.cat_config set valor=(valor-'niveis'-'porPessoa')||'{"versao":2,"degraus":[-6,-4,-2,-2,2]}' where chave='dungeons';
 create or replace function rp_pixel_private.dungeon_nivel(me uuid,ch text,p_i int) returns int language sql stable set search_path='' as $$
   select w.nivel+case when d.evento is null then (c.valor->'degraus'->>case when p_i%100=75 then 4 else (p_i%100)/25 end)::int else 0 end -- rupturas.sql: no nível do herói
     from rp_pixel_private.dungeons d join rp_pixel_private.dungeon_visitas w on w.corrida=d.corrida and w.user_id=me and w.heroi=ch
@@ -41,4 +43,6 @@ create or replace function rp_pixel_private.dungeon_nivel(me uuid,ch text,p_i in
     where p_i between 20000 and 21199 and d.vaga=(p_i-20000)/100 and (d.mapa<100 or d.evento is not null)
 $$;
 drop function if exists rp_pixel_private.dungeon_queda(int,int);
+drop function if exists rp_pixel_private.dungeon_forca(int);
+drop function if exists rp_pixel_private.dungeon_pessoas(uuid);
 drop function if exists rp_pixel_private.dungeon_topo(uuid);

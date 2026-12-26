@@ -2,7 +2,7 @@
  "versao": 3,
  "nivelMin": 30,
  "niveis": [80, 87, 94, 97, 100],
- "danoTodos": 1.2,
+ "porPessoa": 30,
  "danoPremier": [1, 1.6],
  "janelaMin": 30,
  "abertaMin": 20,
