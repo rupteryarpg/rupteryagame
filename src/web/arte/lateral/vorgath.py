@@ -202,7 +202,7 @@ def vorgath3():
     for x0,x1,s in ((146,352,26),(488,672,22),(730,872,18),(984,1168,26)):k,a=cadeia_deitada(x1-x0,s,tp(x1)-tp(x0));g.pendura(C(k),(x0+x1)//2,tp(x0)+a-3,[0,k.shape[0],2.0,3,0])
     c.nevoa(.6,-60,50,'c04828',.22,5,835)
     from pecas import basalto_de_cima,pisado,gasta
-    c.terra,_,br=basalto_de_cima(LARG,CHAO+BARRA,1041,P_CINZA,P_PO,P_LAVA[1:],centro=88+BARRA,meia=66,solta=20,falta=.04,fixa=PASSA(-1,88,46)+FIM(86));q_=c.terra[br];c.terra=pisado(c.terra,1043,.55,cores=40);c.terra[br]=q_;corte(c.terra,170+BARRA,P_BAS[:6],'0a090d',1046);l_,n_=nd.label(nd.binary_dilation(br,iterations=5));rc=[(int(x)-MARGEM,int(y)-BARRA) for y,x in nd.center_of_mass(br,l_,range(1,n_+1))] # luz só onde há brasa na junta
+    c.terra,_,br=basalto_de_cima(LARG,CHAO+BARRA,1041,P_CINZA,P_PO,P_LAVA[1:],centro=88+BARRA,meia=66,solta=20,falta=.04,fixa=PASSA(-1,88,46)+PASSA(1,88,46));q_=c.terra[br];c.terra=pisado(c.terra,1043,.55,cores=40);c.terra[br]=q_;corte(c.terra,170+BARRA,P_BAS[:6],'0a090d',1046);l_,n_=nd.label(nd.binary_dilation(br,iterations=5));rc=[(int(x)-MARGEM,int(y)-BARRA) for y,x in nd.center_of_mass(br,l_,range(1,n_+1))] # luz só onde há brasa na junta
     ag=lambda w,h,s:nevoa(basalto(w,h,s,P_MOR),'2c1018',.14);es=t(15,3,2)
     global P_ROCHA,P_CROSTA,P_MT;guarda_=(P_ROCHA,P_CROSTA,P_MT);P_ROCHA=P_BAS;P_CROSTA=pal('100e14 1c1a22 2a2832 3a3743 4e4a56 66616c 837d86 a49ea4');P_MT=pal('121016 1c1a20 28262d 37343c 48454c 5c595f 747076')
     try:rio,yb,cr=rio_de_lava(c,[(-144,-42),(100,-40),(420,-46),(700,-42),(960,-40),(1180,-50),(1345,-46),(1510,-50),(1760,-40),(2000,-44),(2192,-42)],[(-144,-6),(100,-4),(420,2),(700,-4),(960,-4),(1180,4),(1345,-6),(1510,4),(1760,-3),(2000,0),(2192,-5)],8301,[(330,86,-54),(976,84,-55),(1700,86,-56)],pedras=((-30,-20,8),(130,-14,8),(210,-26,7),(470,-14,9),(560,-28,7),(820,-14,8),(880,-26,6),(1110,-16,8),(1260,-24,7),(1430,-24,7),(1590,-16,8),(1840,-18,8),(1930,-28,7),(2040,-14,9)),
@@ -220,8 +220,8 @@ def vorgath3():
     n1,meio,n2,casca_=ninho();p(n1,640,14);p(costela(64,5),558,10);p(costela(56,9,1),728,10);pe(tr,806,8,1.4);p(basalto(80,66,75),872,8);p(casca_,722,16);p(recorta(casca_[:, :14]),574,17)
     # marco: o trono
     T_=peca_do_trono();vz=138-int(np.where(T_[...,3].any(1))[0].max())-1;T_=T_[:138-vz];p(basalto(110,96,77),1240,6);p(basalto(110,96,79),1450,6);p(T_,1345,14-vz);p(gasta(estrado_do_trono(276,81),83,(8,18)),1345,42,True,.5);br=lambda x,dy,r=50:(braseiro(c,x,dy,'v',.8,r,cor=lambda a:troca(a,P_BAS,.02,.95)));br(1196,30);br(1494,30);p(basalto(70,44,83),1092,9);V(1130,11);V(1562,11);p(obelisco(62,13),1612,9)
-    p(basalto(110,80,85),1850,8);pe(es,1806,8);p(obelisco(70,15),1930,9);V(1974,10);p(basalto(130,104,87),2050,8)
-    c.fecha();passagem3(c,-1,g2:=c.grupo());c.fecha();final(c,yb,rio,1071,rc,c.vaos);c.im['plano']=c.plano;gc=c.grupo();tu=[junco(8+i*2,1080+i,P_PO,None,6,13) for i in range(4)];crista(c,gc,yb,cr,tu[:3],1083,(9,22));ordena(c,gc,g,g2);c.quadros(VQ)
+    p(basalto(110,80,85),1850,8);pe(es,1806,8);p(obelisco(70,15),1930,9);V(1974,10)
+    c.fecha();passagem3(c,-1,g2:=c.grupo());c.fecha();passagem3(c,1,g2);c.fecha();final(c,yb,rio,1071,rc,c.vaos);c.im['plano']=c.plano;gc=c.grupo();tu=[junco(8+i*2,1080+i,P_PO,None,6,13) for i in range(4)];crista(c,gc,yb,cr,tu[:3],1083,(9,22));ordena(c,gc,g,g2);c.quadros(VQ)
     # o que vive no trono e no ninho: brasa dos olhos, assento, correntes frouxas e o ovo que treme
     ox,oy=1345-93,14-138;q,X0,Y0=olhos_do_trono();c.fixo('assento',indexa_(assento(),24),1345-21,oy+(268-144)-34+2);c.quadros([(q,10,ox+(425-428)+X0+56,oy+(136-144)+Y0+26,7)]);gk=c.grupo()
     for x0,x1,y,d,s in ((1146,1262,-34,-30,16),(1428,1544,-64,30,16)):k,a=cadeia_deitada(x1-x0,s,d);gk.pendura(k,(x0+x1)//2,y+min(0,0)+a,[0,k.shape[0],2.2,3,0])
@@ -233,9 +233,8 @@ def indexa_(a,n):
     from dungeon import indexa
     return indexa(a,n)
 def fecho3(c,yb,s1,s2):
-    """fim do mapa e o que passa por cima de todos: colunas de basalto e correntes atravessam o caminho"""
-    k,a=cadeia_deitada(120,30,60);b=basalto(110,96,91);b2=basalto(130,84,93);b3=basalto(100,60,95);barreira(c,c.grupo(),[(b,2136,40,None),(b3,2106,84,None),(b2,2160,124,None),(monte3(120,40,97),2126,152,None),(b3[:, ::-1],2170,176,None),(monte3(90,30,99),2102,178,None)]);g=c.grupo();g.pendura(k,2130,-34+a,[0,k.shape[0],2.2,3,0])
-    miudos(c,s1,P_PO,yb,lambda x:x<2070,n=54,alto=14,alt=(2,8),dens=.6,desvio=1.8);c.op('h',c.FG);c.op('l',c.LZ);bolhas(c);c.camada('rodape',rodape(1700,s2,pal('08070b 121016 1e1b23 2f2b35 454049'),dens=.9,extra=[(troca(basalto(90,34,x),pal('08070b 121016 1e1b23 2f2b35 454049'),0,1),x,8) for x in (260,880,1420)]),1.2,142,frente=True);c.nevoa(1.05,6,172,'8a3a34',.20,15,s1+3,frente=True);c.nevoa(1.0,-80,130,'b04a38',.20,10,s1+4,frente=True)
+    """o que passa por cima de todos. A ponta direita fica aberta: desde 25/12/2026 o trono leva às Profundezas (fundo.py)"""
+    miudos(c,s1,P_PO,yb,lambda x:x<2300,n=54,alto=14,alt=(2,8),dens=.6,desvio=1.8);c.op('h',c.FG);c.op('l',c.LZ);bolhas(c);c.camada('rodape',rodape(1700,s2,pal('08070b 121016 1e1b23 2f2b35 454049'),dens=.9,extra=[(troca(basalto(90,34,x),pal('08070b 121016 1e1b23 2f2b35 454049'),0,1),x,8) for x in (260,880,1420)]),1.2,142,frente=True);c.nevoa(1.05,6,172,'8a3a34',.20,15,s1+3,frente=True);c.nevoa(1.0,-80,130,'b04a38',.20,10,s1+4,frente=True)
     c.solta('brasa',60,['ffe28a','ff8a3a','c83a1a'],-110,150);c.solta('poeira',40,['9a94a0','5a5664','c8c0c4'],-110,150);c.op('e','bando',19,-98,'#08050c',10)
 def monte3(w,h,seed):return rocha(silhueta(w,h,lambda u:(.45+.45*math.sin(math.pi*u*2.3+seed)**2)*math.sin(math.pi*min(1,max(0,u)))**.5,seed,4,12),seed,P_BAS,14)
 # ---------- Portões de Vorgath e Campos de Lava: tintas e pincéis próprios ----------

@@ -538,6 +538,9 @@ function abrirBencao(){
 // @include depot-arte.js
 // @include lateral-arte-moveis.js
 // @include lateral-arte-vorgath.js
+// @include lateral-arte-fundo.js
+// @include lateral-arte-plague.js
+// @include lateral-arte-rainha.js
 // @include lateral-arte-cursed.js
 // @include lateral-arte-altheon.js
 // @include lateral-arte-nerethis.js
