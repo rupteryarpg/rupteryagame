@@ -118,24 +118,27 @@ const Lateral=(()=>{
   for(const l of Z.lugares)if(l.f===n&&!l.mudo)nome(l.nome,origem(f)+l.px,yh-(l.alto||70),'#bfe3ff')
  }
  // Setas no chão de cada ponta com passagem: a direita sempre avança (ouro), a esquerda sempre volta (azul), com o nome do trecho para onde vai.
- // Passagem ainda fechada (dungeon com elite vivo) fica apagada.
- const SETA=[[0,0],[1,1],[2,2],[3,3],[4,4],[3,5],[2,6],[1,7],[0,8]],P=3
- function setas(c,z,f,cx,vw,t){
-  const Z=de(z),yh=(z.base+f.y0)*T
-  for(const q of Z.passagens){if(q.y0!==f.y0)continue
-   const d=q.x>31?1:-1,x=f.x0*T+(d>0?(f.x1-f.x0+1)*T-46:46);if(x<cx-90||x>cx+vw+90)continue
-   const g=Z.faixas.find(g=>q.para[1]>=g.y0&&q.para[1]<g.y0+LINHAS),fechada=d>0&&!!window.RPDungeon?.fechada(z,f),y=yh+88
-   for(let k=0;k<3;k++){const vez=(t*2.2-k*.28)%1,acesa=fechada?.28:.5+.5*max(0,1-abs((vez+1)%1-.2)*3.2),X=round(x+d*(k*17-23))
-    for(const [s,cor] of [[1,'#17100c'],[0,fechada?'#8b8177':d>0?'#ffd36a':'#9fd4ff']]){c.globalAlpha=s?.75:acesa;c.fillStyle=cor
-     for(const [i,j] of SETA)c.fillRect(X+d*i*P-(d<0?P*3:0)-s*P,y+(j-4)*P-s*P,P*3+2*s*P,P+2*s*P)}}
-   c.globalAlpha=1;c.font='13px Jersey,monospace';c.textAlign=d>0?'right':'left';c.lineWidth=3;c.strokeStyle='#1c1410';const tx=x+d*36,ty=yh+60
+ // Passagem ainda fechada (dungeon com elite vivo) fica apagada. Pixel do tamanho do cenário: luz na aba de cima, sombra na de baixo, contorno de 1 px.
+ const TONS={avanca:['#fff0b4','#ffd36a','#c98f34'],volta:['#e2f3ff','#9fd4ff','#5a8fc4'],fechada:['#a59c91','#8b8177','#625a52']},prontas={}
+ function seta(tom,d){const k=tom+d;if(prontas[k])return prontas[k]
+  const c=document.createElement('canvas'),g=c.getContext('2d'),[luz,cor,sombra]=TONS[tom];c.width=25;c.height=29
+  const ponto=(i,j,q)=>{g.fillStyle=q;g.fillRect(d>0?i:24-i,j,1,1)},tem=(i,j)=>{const m=j>=0&&j<27?13-abs(13-j):-1;return m>=0&&i>=m&&i<m+9}
+  for(let j=-1;j<28;j++)for(let i=-1;i<24;i++)if(tem(i,j)){const m=13-abs(13-j);ponto(i+1,j+1,i===m+8||j===0?luz:j<14?cor:i===m?sombra:j>24?sombra:(i+j)%7?cor:sombra)}else if(tem(i-1,j)||tem(i+1,j)||tem(i,j-1)||tem(i,j+1))ponto(i+1,j+1,'#17100c')
+  return prontas[k]=c}
+ function setas(c,z,f,cx,vw,vh,t){
+  const Z=de(z),yh=(z.base+f.y0)*T,deitado=vw>vh&&document.body.classList.contains('rp-touch') // no celular deitado os botões e o painel ficam nas pontas
+  for(const q of Z.passagens||[]){if(q.y0!==f.y0)continue
+   const d=q.x>31?1:-1,fora=deitado?(d>0?112:78):46,x=f.x0*T+(d>0?(f.x1-f.x0+1)*T-fora:fora);if(x<cx-90||x>cx+vw+90)continue
+   const g=Z.faixas.find(g=>q.para[1]>=g.y0&&q.para[1]<g.y0+LINHAS),fechada=d>0&&!!window.RPDungeon?.fechada(z,f),im=seta(fechada?'fechada':d>0?'avanca':'volta',d)
+   for(let k=0;k<3;k++){const vez=(t*2.2-k*.28)%1;c.globalAlpha=fechada?.55:.6+.4*max(0,1-abs((vez+1)%1-.2)*3.2);c.drawImage(im,round(x+d*(k*17-17)-12),yh+74)}
+   c.globalAlpha=1;c.font='13px Jersey,monospace';c.textAlign=d>0?'right':'left';c.lineWidth=3;c.strokeStyle='#1c1410';const tx=x+d*30,ty=yh+68
    c.strokeText(g.nome,tx,ty);c.fillStyle=fechada?'#b3a99c':d>0?'#ffe2a0':'#cfe9ff';c.fillText(g.nome,tx,ty)}
  }
  // Cenário da faixa onde o herói está. O contexto já vem deslocado pela câmera (coordenadas do mundo).
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{
   const f=api.faixa(z,foco),x0=origem(f),yh=(z.base+f.y0)*T;c.save();c.imageSmoothingEnabled=false
   LateralCenas.fundo(c,f.cena,x0,yh,cx,cy,vw,vh,t,f.tinta)
-  if(!lar(f))setas(c,z,f,cx,vw,t)
+  if(!lar(f))setas(c,z,f,cx,vw,vh,t)
   if(de(z).moradores){if(lar(f))window.RPCasa?.desenha(c,x0,yh,cx,cy,vw,vh,t);servicos(c,z,f,cx,cy,vw,vh,t)}
   else window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)
   for(const g of vizinhas(z,f))LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto

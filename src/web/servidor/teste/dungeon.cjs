@@ -43,7 +43,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   const bloqueio=await sql(`select exists(select from rp_pixel_private.olimpo_spawns where i between $1 and $1+24 and wakes is null) vivo`,[vaga]);assert(bloqueio[0].vivo)
   // um elite morre de verdade, com golpes: o servidor paga e ele não renasce
   const antes=await heroi();await sql(`update rp_pixel_private.olimpo_spawns set maxhp=2,hp=null where i between $1 and $1+99`,[vaga])
-  await poe(12,3,base);await p.evaluate(()=>{for(const m of monsters)m.speed=0;target=monsters.find(m=>m.index%100===0);auto=true});await ate(()=>monsters.find(m=>m.index%100===0).dead,null,30000)
+  await poe(12,3,base);await p.evaluate(()=>{for(const m of monsters)m.speed=0;target=monsters.find(m=>m.index%100===0);auto=true});await ate(()=>monsters.find(m=>m.index%100===0).dead,null,30000).catch(async e=>{throw Error('não caiu '+JSON.stringify(await p.evaluate(()=>{const m=monsters.find(m=>m.index%100===0);return {alvo:target?.index,auto,eu:[p.gx,p.gy,p.hp,p.dead,p.presoAte>worldTime,p.samLock>worldTime],m:[m.gx,m.gy,m.hp,m.dead],zona:Frontier.huntAt(p)?.key,passo:!!p.step,caminho:path.length,rota:!!walkGoal}})))})
   await p.waitForTimeout(800);const depois=await heroi();assert(depois.kills>antes.kills&&depois.gold>antes.gold,'pagou')
   const w=(await sql('select extract(epoch from wakes-now()) s from rp_pixel_private.olimpo_spawns where i=$1',[vaga]))[0].s;assert(w>80000,'não renasce: '+w)
   // no mundo inteiro a ponta direita avança e a esquerda volta: cidade, caçadas, dungeons e rupturas

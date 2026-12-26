@@ -58,18 +58,18 @@
    "motivos": {}
   },
   "janela-quests": {
-   "impressao": "b0b3f1988b369288fe21e135",
+   "impressao": "b49ff4d485df19b3096836c5",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 12,
    "motivos": {
-    "regua": "passou com motivo: O número conta letras de botão: 22 a 26 é nome de peça, que cabe na linha dela (w-dei.png, w-667.png, w-pe.png), e 'Falar com a Cartógrafa', que já tinha sido aprovado. Nada quebra em três linhas nem encosta na borda."
+    "regua": "passou com motivo: Motivo já aceito no selo: o número conta letras de botão, e o que passa de 22 é nome de peça, que cabe na linha dela, e Falar com a Cartógrafa. Vi este último hoje em 667x375, numa linha só e longe da borda."
    }
   },
   "mapa-ruptura-de-morvane": {
-   "impressao": "6a0678da253a6136822a3131",
+   "impressao": "828b1efc091ddd68657bcf19",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 17,
    "motivos": {
     "inteira": "passou com motivo: Duas peças têm o topo reto por mais de 12 px, número da REGUA, e só na tela em pé: a ponta da aleta da nave (20 px), com o contorno fechado também em cima, e o capitel do pilar da cripta (34 px), reto como o da coluna ao lado, no molde do Altheon; falta nele só o fio escuro de cima. A fumaça do vulcão tem gomos de base chata, iguais aos do Vorgath 2, que está no ar (/home/claude/work/revisao2/prova-rgm/t3/ar-vorgath2-alto.png). As ilhas flutuam de propósito.",
@@ -143,9 +143,9 @@
    }
   },
   "servidor-quests": {
-   "impressao": "02a7fbb1c72457190295ffe4",
+   "impressao": "d649e884876814506b3c7a37",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 5,
    "motivos": {}
   }
