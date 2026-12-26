@@ -33,3 +33,5 @@ sem placa de vídeo
 (aspect-ratio < #/#)
 Entrada parada:
 PUT
+Juan e Guthierre Oliviera Martins Valpasso
+rupteryaproject@gmail.com

@@ -18,7 +18,7 @@
             <label for="gate-confirm">Repetir senha</label>
             <input id="gate-confirm" type="password" autocomplete="new-password" disabled>
           </div>
-          <div class="gate-apoio"><button id="gate-forgot" type="button">Esqueci a senha</button></div>
+          <div class="gate-apoio"><button id="gate-privacy" type="button">Aviso de privacidade</button><button id="gate-forgot" type="button">Esqueci a senha</button></div>
           <p id="gate-msg" role="status" aria-live="polite"></p>
           <div class="gate-controls">
             <button type="submit" id="gate-submit" disabled>Carregando…</button>
@@ -28,6 +28,38 @@
         </form>
       </div>
     </div>
+  </dialog>
+  <dialog id="gate-aviso" aria-labelledby="gate-aviso-title">
+    <h2 id="gate-aviso-title" tabindex="-1" autofocus>Aviso de privacidade</h2>
+    <p>Este aviso explica quais dados o Rupterya guarda, para que servem e como pedir para apagar.</p>
+    <h3>Quem cuida dos seus dados</h3>
+    <p translate="no">Juan e Guthierre Oliviera Martins Valpasso</p>
+    <p><span>Dúvidas e pedidos:</span> <a href="mailto:rupteryaproject@gmail.com" translate="no">rupteryaproject@gmail.com</a></p>
+    <h3>O que guardamos</h3>
+    <dl>
+      <dt>Conta</dt><dd>Seu e-mail e sua senha. A senha fica embaralhada, e ninguém do jogo consegue ler.</dd>
+      <dt>Jogo</dt><dd>Nome do personagem, classe, nível, itens, ouro, guilda e party.</dd>
+      <dt>Compras, vendas e caçadas</dt><dd>O que foi feito, o ouro antes e depois, a data e o endereço de internet (IP). Serve para achar trapaça e resolver problema de item perdido.</dd>
+      <dt>Erros e bugs</dt><dd>Quando o jogo falha ou você usa o botão Bug, guardamos o texto do erro, a versão do jogo e o tipo de navegador.</dd>
+      <dt>No seu navegador</dt><dd>O login, para você não precisar entrar de novo, e preferências como idioma e gráficos. O jogo não usa propaganda nem rastreador.</dd>
+    </dl>
+    <h3>Para que usamos</h3>
+    <p>Para você entrar na conta, salvar o progresso, jogar com outras pessoas, impedir trapaça e corrigir erros. Não vendemos seus dados.</p>
+    <h3>Quem mais vê</h3>
+    <dl>
+      <dt>Outros jogadores</dt><dd>Nome, classe, nível, poder, guilda e equipamento do seu personagem. Seu e-mail não aparece para eles.</dd>
+      <dt>Serviços que mantêm o jogo</dt><dd>As empresas contratadas para manter o site no ar e guardar as contas e o progresso.</dd>
+    </dl>
+    <h3>Por quanto tempo</h3>
+    <p>Enquanto a conta existir. Se você pedir para apagar a conta, apagamos seus dados em até 30 dias.</p>
+    <h3>Seus direitos</h3>
+    <p>Pela Lei Geral de Proteção de Dados (LGPD), você pode pedir para ver, corrigir ou apagar seus dados. Basta escrever para o e-mail deste aviso.</p>
+    <h3>Idade</h3>
+    <p>O jogo é para maiores de 18 anos.</p>
+    <h3>Fase de testes</h3>
+    <p>O Rupterya está em testes. Podemos zerar personagens, itens e ouro durante essa fase.</p>
+    <p class="gate-aviso-data">Última atualização: 26/12/2026</p>
+    <button id="gate-aviso-fecha" type="button">Fechar</button>
   </dialog>
   <div id="gate-guide" hidden>
     <header class="gate-top">
