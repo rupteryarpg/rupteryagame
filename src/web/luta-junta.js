@@ -118,7 +118,14 @@ function recebe(r){
   v.vp=vp;v.lutaEm=performance.now();
   for(const [,n,t0,tipo,...d] of lances||[])entra(v,n,t0,tipo,d,false)
  }
- if(r.agora>ouvi)ouvi=r.agora
+ if(r.agora>ouvi)ouvi=r.agora;
+ confere()
+}
+// Lances que chegaram pelo canal e esperam o servidor: o pedido que os confirma precisa voltar antes de o golpe cair (M().cobra).
+let espera=[];
+function confere(){
+ if(!espera.length)return;const t=performance.now();espera=espera.filter(e=>e.r.canal&&t<e.cai+1500);
+ if(espera.length)M().cobra?.(Math.max(60,Math.min(...espera.map(e=>e.cai))-130-t))
 }
 // Do canal ao vivo da party (ao-vivo.js).
 function canal(v,t0,n,tipo,d){v.lutaEm=performance.now();entra(v,n,t0,tipo,d,true)}
@@ -132,6 +139,8 @@ function entra(v,n,t0,tipo,d,pelo){
  }
  const r={canal:pelo,espera:null};ja.set(n,r);if(ja.size>400)ja.delete(ja.keys().next().value);calor=performance.now();
  const idade=lim((M().relogio()-t0)/1000,0,9);
+ // Golpe de monstro: cai daqui a vento + voo. Cura da Clériga: só vale confirmada, então quanto antes.
+ if(pelo&&(tipo==='m'||tipo==='h'&&v.class_id==='clerig'&&'erf'.includes(d[0]))){espera.push({r,cai:performance.now()+(tipo==='m'?lim((+d[8]||0)+(+d[9]||0),0,4000)-idade*1000:200)});confere()}
  // Com o jogo parado numa janela (mapa, loja) o relógio daqui não anda: o golpe de agora não pode ficar guardado para depois.
  try{if(tipo==='h'){if(idade<1.3)dele(v,t0,n,d);if(!pelo)cura(v,d)}else if(paused)return;else if(tipo==='m')repete(v,idade,d,r);else if(tipo==='s')recebeEstado(v,idade,d);else if(tipo==='d')passosDeTeste(v,d)}catch(x){if(erros++<3)console.warn('Lance ignorado',x)}
 }
@@ -249,7 +258,7 @@ const up=update;update=function(dt){
  }
  fendas=fendas.filter(z=>worldTime<z.end)
 };
-function zera(){saida=[];fendas=[];adiados=[];enviado=0;ouvi=0;quadro=-1}
+function zera(){saida=[];fendas=[];adiados=[];espera=[];enviado=0;ouvi=0;quadro=-1}
 window.addEventListener('rp-hunt-travel',zera);
 return {vizinhos,junto,alvo,alvos:todos,alvoMagia,anuncia,heroi,estado,pacote,entregue,recebe,canal,fere,novo,segue,vira,copia,zera,quente,ligado,fila:()=>saida.length}
 })();
