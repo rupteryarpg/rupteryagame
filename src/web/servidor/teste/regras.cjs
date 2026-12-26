@@ -395,7 +395,7 @@ caso('Casa de Caça compra todo o espólio de uma vez e deixa o resto na mochila
 caso('aljava acompanha o arco de duas mãos; escudo não; e a aljava é só do arqueiro',async()=>{
  const u=await entrar('arch',{level:30,bag:['arco-de-teixo','aljava-de-sylvaren','broquel-de-carvalho']})
  let r=await u.jogo('equipar',{posicao:0,item:'arco-de-teixo'});assert.equal(r.heroi.equipment.weapon,'arco-de-teixo')
- const bolsa=r.heroi.bag;assert.equal((await u.jogo('equipar',{posicao:bolsa.indexOf('broquel-de-carvalho'),item:'broquel-de-carvalho'})).erro,'duas_maos')
+ const bolsa=r.heroi.bag;assert.equal((await u.jogo('equipar',{posicao:bolsa.indexOf('broquel-de-carvalho'),item:'broquel-de-carvalho'})).erro,'outra_classe')
  r=await u.jogo('equipar',{posicao:bolsa.indexOf('aljava-de-sylvaren'),item:'aljava-de-sylvaren'});assert.equal(r.heroi.equipment.offhand,'aljava-de-sylvaren');assert.equal(Number(r.ficha.elementos.poison),6)
  const g=await entrar('glad',{level:30,bag:['aljava-de-sylvaren']});assert.equal((await g.jogo('equipar',{posicao:0,item:'aljava-de-sylvaren'})).erro,'outra_classe')
 })
@@ -684,11 +684,11 @@ caso('conjuntos de classe: só a classe veste, não se compra, a armadura dá es
  assert.equal(Number(r.ficha.espacos),antes+6);assert.equal(Number(r.ficha.elementos.holy),12)
  // as capas saíram do catálogo
  assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where slot='back'`))[0].n,0)
- // cada classe tem 15 peças (3 faixas × 5), todas só dela; as faixas 110/140/170 viraram 53/64/75 (itens até o nível 75)
- const q=await b.sql(`select count(*)::int n,count(distinct classes)::int c from ${P}cat_itens where base=id and nivel in(53,64,75) and loja is null and kit and slot is not null and fonte is null`)
- assert.equal(q[0].n,120);assert.equal(q[0].c,8)
+ // cada classe tem 27 peças (3 faixas × 9 espaços; o Anão, sem mão secundária, 24), todas só dela, nos níveis 56, 64 e 75
+ const q=await b.sql(`select count(*)::int n,count(distinct classes)::int c from ${P}cat_itens where base=id and nivel in(56,64,75) and loja is null and kit and slot is not null and fonte is null`)
+ assert.equal(q[0].n,213);assert.equal(q[0].c,8)
  // nenhuma peça de conjunto serve a duas classes (a Clériga não veste o conjunto do Arcanista)
- assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where nivel in(53,64,75) and loja is null and kit and slot is not null and fonte is null and cardinality(classes)<>1`))[0].n,0)
+ assert.equal((await b.sql(`select count(*)::int n from ${P}cat_itens where nivel in(56,64,75) and loja is null and kit and slot is not null and fonte is null and cardinality(classes)<>1`))[0].n,0)
  const m=await entrar('clerig',{level:170,bag:['peito-arquimago-de-arka']});assert.equal((await m.jogo('equipar',{posicao:0,item:'peito-arquimago-de-arka'})).erro,'outra_classe')
 })
 caso('custo de mana cresce com a mana máxima: o F gasta o da ficha mais 5% da mana',async()=>{
@@ -1145,7 +1145,7 @@ caso('encantamento no golpe: dano verdadeiro passa por cima da defesa, penetraç
  assert(await com([{k:'penetra',v:20,r:0}])>base*1.02,'penetração');assert.equal(await com([{k:'penetra',v:60,r:0}]),await com([{k:'penetra',v:90,r:0}]),'limite de 60%')
  assert.equal(await com([{k:'magico',v:50,r:0}]),base,'dano mágico não muda golpe físico')
  const m=await entrar('mage',{level:60}),arma=(await b.sql(`select id from ${P}cat_itens where slot='weapon' and 'mage'=any(classes) and nivel<=60 and not coalesce(eco,false) order by nivel desc,id limit 1`))[0].id
- const g0=await forca(await encantar(m,null,arma),'w_gargoyle'),g=await forca(await encantar(m,{q:0,l:[{k:'magico',v:20,r:4}]},arma),'w_gargoyle');const m0=Number((await b.sql(`select ${P}so_mago(classes,atributos)->>'magico' v from ${P}cat_itens where id=$1`,[arma]))[0].v||0),quer=(120+m0)/(100+m0);assert(Math.abs(g/g0-quer)<.02,'dano mágico +20% '+g/g0+' '+quer)
+ const g0=await forca(await encantar(m,null,arma),'w_gargoyle'),g=await forca(await encantar(m,{q:0,l:[{k:'magico',v:20,r:4}]},arma),'w_gargoyle');const m0=Number((await b.sql(`select ${P}so_mago(classes,atributos)->>'magico' v from ${P}cat_itens where id=$1`,[arma]))[0].v||0),quer=(120+m0)/(100+m0);assert(Math.abs(g/g0-quer)<.035,'dano mágico +20% (o dano extra da arma não cresce junto) '+g/g0+' '+quer)
 })
 caso('dano de habilidade vale para as teclas e não para o ataque básico; dano crítico e Elite aumentam o golpe',async()=>{
  // A criatura comum com mais vida do mapa: aguenta o golpe inteiro.

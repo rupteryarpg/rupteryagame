@@ -9,6 +9,9 @@ const RPAfixos=(()=>{
  const POOL={weapon:['crit','haste','fisico','roubo','bonus'],offhand:['hp','cura','crit','resist'],helmet:['hp','mp','resist','crit'],
   chest:['hp','resist','mp'],legs:['hp','resist','move'],hands:['crit','haste','hp','resist'],boots:['move','hp','resist'],
   ring:['crit','roubo','fisico','hp','mp','resist'],neck:['mp','cura','hp','resist','crit']};
+ // Peça geral (nível 1 a 55, que não é de chefe): só o básico, que ajuda qualquer classe. O resto fica para as peças de classe e de chefe.
+ const GERAL={weapon:['fisico','bonus','crit','haste'],offhand:['hp','cura','mp','resist'],helmet:['hp','mp','resist','cura'],chest:['hp','resist','mp','cura'],
+  legs:['hp','resist','mp','cura'],hands:['hp','mp','resist','cura'],boots:['move','hp','resist','mp'],ring:['hp','mp','resist','cura'],neck:['mp','cura','hp','resist']};
  const ELEMENTOS=['fire','ice','holy','dark','nature','poison','magic'];
  const ORDEM_FORJA=['atk','def','mdef','hp','mp','crit'];
  const valor=(k,L)=>({hp:Math.round(4+L*1.2),mp:Math.round(3+L*.8),crit:1+Math.floor(L/40),haste:2+Math.floor(L/50),move:2+Math.floor(L/60),
@@ -17,18 +20,20 @@ const RPAfixos=(()=>{
  // FNV-1a: o mesmo número em qualquer navegador e no Node.
  const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
  function gerar(i){
-  const qtd=QTD[i.rank|0]||0,pool=POOL[i.slot];
+  const qtd=QTD[i.rank|0]||0,pool=(typeof RPClasses!=='undefined'&&RPClasses.geral(i)?GERAL:POOL)[i.slot];
   if(!qtd||!pool||!i.kit||i.premium||i.echo||!i.stats)return null;
   const L=i.level||1,st=i.stats,primeiro=ORDEM_FORJA.findIndex(k=>st[k]);
   const pode=k=>{const o=ORDEM_FORJA.indexOf(k);return o<0||(primeiro>=0&&o>=primeiro)};
-  const ordem=pool.filter(pode).map(k=>[k,hash(i.id+'|'+k)]).sort((a,b)=>a[1]-b[1]||(a[0]<b[0]?-1:1)).map(([k])=>k);
+  // Peça de conjunto de classe: as mesmas linhas nas três faixas (o sorteio é pela classe e pelo espaço, não pelo id), para a de cima nunca perder para a de
+  // baixo; o anel começa sempre pelo dano.
+  const nome=i.caca?i.slot+'/'+i.allowed[0]:i.id,ordem=pool.filter(pode).map(k=>[k,i.caca&&k==='fisico'&&i.slot==='ring'?-1:hash(nome+'|'+k)]).sort((a,b)=>a[1]-b[1]||(a[0]<b[0]?-1:1)).map(([k])=>k);
   const out={};
   for(const k of ordem.slice(0,qtd)){
    const v=valor(k,L);
    if(k==='resist'||k==='bonus'){
     // Dano extra reforça o elemento que a arma já tem; resistência entra num elemento novo da peça.
     const tem=st[k]||{},livres=ELEMENTOS.filter(e=>!(e in tem)),lista=k==='bonus'&&Object.keys(tem).length?[Object.keys(tem)[0]]:livres.length?livres:ELEMENTOS;
-    const el=lista[hash(i.id+'#'+k)%lista.length];out[k]={[el]:v}
+    const el=lista[hash(nome+'#'+k)%lista.length];out[k]={[el]:v}
    }else out[k]=v
   }
   return Object.keys(out).length?out:null

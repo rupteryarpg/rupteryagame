@@ -66,3 +66,19 @@
 /* Linhas do encantamento: na cor da raridade de cada bônus. */
 :is(#kt,#kt-encanto,#rp-wiki) .fi-encanto .fi-l{border-left:3px solid var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 24%,transparent),transparent 78%)}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-curta .fi-en{border-color:var(--c)}
+/* De quem é a peça e a passiva do chefe */
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dono{--tone:#e6d3b4;display:inline-flex;justify-self:start;align-items:center;gap:3px;max-width:100%;padding:2px 7px 3px 4px;border:1px solid color-mix(in srgb,var(--tone) 55%,#171821);border-radius:3px;background:color-mix(in srgb,var(--tone) 16%,#0d0e15);color:var(--tone);font-size:16px;line-height:1}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dono[data-family=fighter]{--tone:#ffab7b}:is(#kt,#kt-encanto,#rp-wiki) .fi-dono[data-family=distance]{--tone:#a8d97e}:is(#kt,#kt-encanto,#rp-wiki) .fi-dono[data-family=magos]{--tone:#c8acff}:is(#kt,#kt-encanto,#rp-wiki) .fi-dono[data-family=all]{--tone:#a5c8b8;padding-left:7px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dono.fi-falta{--tone:#ff8a7a}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-dono .kt-icon{flex:none;width:32px;height:32px;margin:-8px -7px;transform:scale(.56);pointer-events:none}:is(#kt,#kt-encanto,#rp-wiki) .fi-dono .kt-icon::after{display:none!important}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-mini{margin:0 -5px 0 -1px;transform:scale(.72);filter:grayscale(.35)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-passiva{display:grid;gap:4px;padding:6px 8px 7px;border:1px solid #b98a3c;border-radius:3px;background:linear-gradient(110deg,#4a2f0fb0,#17101099)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-passiva>b{font:400 19px/1 Jersey,system-ui;color:#ffd97a;text-shadow:0 1px #090a0e}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-passiva p{margin:0;color:#f0e2c6;line-height:1.12}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-conta{border-color:#6d5a3c;background:#17101099}:is(#kt,#kt-encanto,#rp-wiki) .fi-conta>b{color:#d8bd86}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-graus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-graus>span{display:grid;justify-items:center;padding:2px 1px 3px;border:1px solid #6d4a2a;border-radius:2px;color:#9c8867;background:#0f0a09aa}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-graus small{font:14px/1 Jersey,system-ui;color:inherit}:is(#kt,#kt-encanto,#rp-wiki) .fi-graus b{font:400 17px/1 Jersey,system-ui}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-graus .fi-ja{color:#c9a868}:is(#kt,#kt-encanto,#rp-wiki) .fi-graus .fi-agora{color:#1c1206;border-color:#ffdf8d;background:linear-gradient(#ffe39a,#d99a34)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-canto{position:absolute;margin:0;left:14px;bottom:-3px;transform:scale(.58);filter:none}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-afixos>*{position:relative}

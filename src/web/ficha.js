@@ -12,7 +12,7 @@ const tiraEncanto=(st,L)=>{const t={...st};for(const l of L)if(l.k==='bonus'||l.
 // Uma linha por atributo, sem repetir: a parte dos afixos sai separada (g:'afixo') e o resto é o que a peça tem de fábrica.
 function linhasItem(i){
  const e=stars.effective(i),En=RPEncantos.linhas(e.encanto),t=En.length?tiraEncanto(e.stats,En):e.stats||{},f=e.afixosFracao||1,A=e.afixos||{},C=window.RPCombate,L=[];
- const nomeEl=k=>((C?C.nome(k):rupteryaRPG.labels[k])||k),danoDe=k=>{const n=nomeEl(k).toLowerCase();return 'Dano '+(['fogo','gelo','veneno','natureza'].includes(n)?'de ':'')+n},cor=k=>C?C.cor(k):'#f2ead8',ic=k=>IC.includes(k)?k:'physical';
+ const nomeEl=k=>((C?C.nome(k):rupteryaRPG.labels[k])||k),danoDe=k=>{const n=nomeEl(k).toLowerCase();return 'Dano '+(['fogo','gelo','veneno','natureza'].includes(n)?'de ':'')+n},cor=k=>C?C.cor(k):'#f2ead8',ic=k=>{const n=RPEncantos.NOVOS.includes(k)?RPEncantos.icone(k):k;return IC.includes(n)?n:'physical'};
  const poe=(g,k,v,nome,un,c)=>{v=casas(v);if(v)L.push({g,ic:ic(k),cor:c||CORES_ATRIB[k]||cor(k),nome,v,un,txt:(g==='corpo'?v<0?'−':'':v>0?'+':'−')+fmt(Math.abs(v))+un})};
  const numero=(g,k,v)=>poe(g,k,v,NOMES_ATRIB[k],ATRIB_PCT.has(k)?'%':'');
  const dano=(g,o)=>{for(const [k,v] of Object.entries(o||{}))poe(g,k,v,danoDe(k),'')};
@@ -41,9 +41,10 @@ function fichaSecoes(i){
  const atrib=[...de('atrib'),...de('dano')];
  if(atrib.length){const g=el('div','fi-grade');for(const l of atrib)g.append(linhaAtrib(l));box.append(g)}
  const res=de('resist');
- if(res.length){box.append(tituloFicha('Proteções'));const g=el('div','fi-chips');for(const l of res){const d=linhaAtrib(l,'fi-chip');d.title=(l.v<0?'Você toma mais dano de ':'Você toma menos dano de ')+l.nome.toLowerCase()+(l.v<0?'':/veneno/i.test(l.nome)?' · menor chance de ser envenenado':/físic/i.test(l.nome)?' · menor chance de sangrar ou ter a armadura quebrada':'');g.append(d)}box.append(g)}
+ if(res.length){box.append(tituloFicha('Proteções'));const g=el('div','fi-chips');for(const l of res){const d=linhaAtrib(l,'fi-chip');d.prepend(icAtrib('def','fi-mini'));d.title=(l.v<0?'Você toma mais dano de ':'Você toma menos dano de ')+l.nome.toLowerCase()+(l.v<0?'':/veneno/i.test(l.nome)?' · menor chance de ser envenenado':/físic/i.test(l.nome)?' · menor chance de sangrar ou ter a armadura quebrada':'');g.append(d)}box.append(g)}
+ {const pas=fichaPassiva(i);if(pas)box.append(pas)}
  const af=de('afixo');
- if(af.length){box.append(tituloFicha(af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af)g.append(linhaAtrib(l));box.append(g)}
+ if(af.length){box.append(tituloFicha(af.length>1?'Afixos':'Afixo','afixo'));const g=el('div','fi-grade fi-afixos');for(const l of af){const d=linhaAtrib(l);if(guardaDe(l))d.querySelector('.fi-ic')?.after(icAtrib('def','fi-mini fi-canto'));g.append(d)}box.append(g)}
  const en=de('encanto');
  if(en.length){box.append(tituloFicha('Encantamento','magic'));const g=el('div','fi-grade fi-encanto');for(const l of en){const d=linhaAtrib(l);d.title=l.rar;g.append(d)}box.append(g)}
  const jo=RPJoias.da(i);
@@ -58,10 +59,12 @@ function fichaSecoes(i){
  return box
 }
 // Linha curta para listas: ícone e número; o nome completo fica no título de cada etiqueta.
+// Proteção leva um escudo antes do elemento, para o roxo com % não parecer dano mágico.
+const guardaDe=l=>l.g==='resist'||l.g!=='dano'&&/^Resist/.test(l.nome);
 function fichaChips(i){
  const L=linhasItem(i);if(!L.length)return el('div','kt-desc',statsLabel(i));
  const g=el('div','kt-desc fi-chips fi-curta'),k=stars.effective(i).stats?.kind;g.setAttribute('aria-label',statsLabel(i));
- for(const l of L){const d=el('div','fi-chip'+(l.g==='afixo'?' fi-af':l.g==='encanto'?' fi-en':'')+(l.v<0?' fi-ruim':' fi-mais'));d.style.setProperty('--c',l.cor);d.title=l.nome+' '+l.txt+(l.g==='afixo'?' · afixo':l.g==='encanto'?' · encantamento '+l.rar.toLowerCase():l.g==='resist'?' de proteção':'')+(l.ic==='atk'&&k&&window.RPCombate?' · '+RPCombate.nome(k):'');d.append(icAtrib(l.ic),el('b','',l.txt));g.append(d)}
+ for(const l of L){const d=el('div','fi-chip'+(l.g==='afixo'?' fi-af':l.g==='encanto'?' fi-en':'')+(l.v<0?' fi-ruim':' fi-mais'));d.style.setProperty('--c',l.cor);d.title=l.nome+' '+l.txt+(l.g==='afixo'?' · afixo':l.g==='encanto'?' · encantamento '+l.rar.toLowerCase():l.g==='resist'?' de proteção':'')+(l.ic==='atk'&&k&&window.RPCombate?' · '+RPCombate.nome(k):'');if(guardaDe(l))d.append(icAtrib('def','fi-mini'));d.append(icAtrib(l.ic),el('b','',l.txt));g.append(d)}
  return g
 }
 // O que muda na ficha do herói ao vestir a peça: Poder e, de cada atributo, só a diferença.
@@ -69,19 +72,34 @@ function fichaTroca(s,i,slot){
  const r=projetar(s,slot,i.id),box=el('div','fi-troca'),t=el('div','fi-poder'),atual=book.get(s.equipment[slot]);
  t.append(el('span','',atual?'Se trocar':'Se equipar'),el('b',r.ganho>0?'fi-sobe':r.ganho<0?'fi-desce':'',(r.ganho>0?'▲ ':r.ganho<0?'▼ ':'= ')+(r.ganho?fmt(Math.abs(r.ganho))+' Poder':'mesmo Poder')));box.append(t);
  const g=el('div','fi-chips');
- const poe=(ic,nome,d,un)=>{if(!d)return;const c=el('div','fi-chip '+(d>0?'fi-sobe':'fi-desce'));c.title=nome;c.append(icAtrib(ic),el('b','',(d>0?'+':'−')+fmt(casas(Math.abs(d)))+un));g.append(c)};
+ const poe=(ic,nome,d,un)=>{if(!d)return;const c=el('div','fi-chip '+(d>0?'fi-sobe':'fi-desce'));c.title=nome;if(/^Proteção/.test(nome))c.append(icAtrib('def','fi-mini'));c.append(icAtrib(ic),el('b','',(d>0?'+':'−')+fmt(casas(Math.abs(d)))+un));g.append(c)};
  for(const [k,nome] of Object.entries(statNames))poe(k,nome,(+r.depois[k]||0)-(+r.antes[k]||0),ATRIB_PCT.has(k)?'%':'');
  for(const [k,un] of [['bonus',''],['resist','%']]){const de=s.stats[k]||{},para=k==='resist'?r.resistencias||{}:r.depois[k]||{};for(const a of new Set([...Object.keys(de),...Object.keys(para)]))poe(IC.includes(a)?a:'physical',(k==='bonus'?'Dano de ':'Proteção a ')+(window.RPCombate?RPCombate.nome(a).toLowerCase():a),(para[a]||0)-(de[a]||0),un)}
  for(const k of RPEncantos.NOVOS)poe(RPEncantos.icone(k),RPEncantos.nome(k),(+r.depois[k]||0)-(+r.antes[k]||0),RPEncantos.pct(k)?'%':'');
  if(g.childNodes.length)box.append(g);
  return box
 }
+// De quem é a peça: o ícone de cada família (espada, arco, cajado) e o nome por extenso. Vermelho quando o herói de agora não pode usar.
+function seloDono(q){
+ const nao=p&&!q.common&&!q.allowed.includes(p.id),d=el('div','fi-dono'+(nao?' fi-falta':''));d.dataset.family=q.common?'all':q.groups.length===1?q.groups[0]:'shared';
+ if(!q.common)for(const k of q.groups){const g=icon(book.get(families[k].image));g.setAttribute('aria-hidden','true');d.append(g)}
+ d.append(el('span','',q.text));if(nao)d.title='O seu herói não usa esta peça';return d
+}
+// Passiva do chefe: o que faz, quanto vale com cada número de peças e quantas estão vestidas agora.
+function fichaPassiva(i){
+ const k=RPPassivas.chefe(i);if(!k||!i.slot)return null
+ const C=RPPassivas.C,q=C.chefes[k],s=raw(),mesmas=s?Object.values(s.equipment||{}).map(id=>book.get(id)).filter(x=>x?.slot&&RPPassivas.chefe(x)===k):[],n=Math.min(C.max,mesmas.length),liga=(i.rank|0)>=C.rank,d=el('div','fi-passiva'+(liga?'':' fi-conta'))
+ d.append(tituloFicha('Passiva de chefe','estrela'),el('b','',q.nome))
+ if(!liga){d.append(el('p','','Esta peça conta para a passiva crescer. Ela acende com uma peça Lendária ou melhor do mesmo chefe.'));return d}
+ d.append(el('p','',RPPassivas.texto(k,q.v[Math.max(0,n-1)])))
+ const g=el('div','fi-graus');q.v.forEach((v,j)=>{const c=el('span',j===n-1?'fi-agora':j<n?'fi-ja':'');c.append(el('small','',(j+1)+(j?' peças':' peça')),el('b','',v+'%'));g.append(c)});d.append(g);return d
+}
 function fichaTopo(i){
  const rank=rankOf(i),top=el('div','fi-topo'),art=frame(i),t=el('div','fi-nome');art.classList.add('fi-arte');
  t.append(el('b','',i.name));
- const l=el('div','fi-sob');l.append(el('span','fi-rar',rarities[rank].name),el('span','',i.slot?(i.slot==='offhand'?offName(p.id):label[i.slot]||slots[i.slot]):i.joia||i.pet?i.subtype:i.group));
+ const l=el('div','fi-sob');l.append(el('span','fi-rar',rarities[rank].name),el('span','',i.slot?(i.slot==='offhand'?(i.subtype||offName(p.id)):label[i.slot]||slots[i.slot]):i.joia||i.pet?i.subtype:i.group));
  if(i.hands===2)l.append(el('span','','2 mãos'));t.append(l);
- if(i.slot&&!isBag(i)){const nv=i.level||i.minLevel||1,q=tags(i),d=el('div','fi-req');d.append(el('span',p&&nv>p.level?'fi-falta':'','Nível '+nv),el('span',p&&!q.common&&!q.allowed.includes(p.id)?'fi-falta':'',q.text));t.append(d)}
+ if(i.slot&&!isBag(i)){const nv=i.level||i.minLevel||1,q=tags(i),d=el('div','fi-req');d.append(el('span',p&&nv>p.level?'fi-falta':'','Nível '+nv));t.append(d);t.append(seloDono(q))}
  top.append(art,t);return top
 }
 // Poções e jóias: o efeito em destaque e, na jóia, onde encaixa e quanto custa.

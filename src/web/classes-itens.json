@@ -1,0 +1,32 @@
+{
+ "_":"Dono de cada peça geral (nível 1 a 55) e as 93 peças que completam os conjuntos de classe. Regra do dono, 26/12/2026. Lido por classes-itens.js; ícones em arte/itens/completa.py",
+ "grupos":{
+  "todos":null,
+  "fisico":["glad","cent","sam","viking","dwarf","hammer","lance","pal","monk","arch"],
+  "magos":["mage","pyro","clerig"],
+  "escudos":["glad","cent","pal","viking","dwarf","hammer"],
+  "knight":["glad","sam"],
+  "monge":["cent","monk","lance"]},
+ "donos":{
+  "fisico":["elmo-da-garca","cota-de-malha","peitoral-de-jade","grevas-rubras","garras-de-latao","elmo-do-vigia","cota-do-vigia","grevas-do-vigia","manoplas-do-vigia","botas-do-vigia","elmo-do-juramento","couraca-do-juramento","grevas-do-juramento","manoplas-do-juramento","sabatons-do-juramento","elmo-da-caldeira","couraca-da-caldeira","grevas-da-caldeira","manoplas-da-caldeira","botas-da-caldeira","kabuto-do-oni","armadura-do-oni","haidate-do-oni","luvas-do-oni","botas-do-oni","anel-do-meio-dia","anel-da-bigorna","anel-da-fornalha","anel-do-oni","anel-da-cripta","medalha-do-sol","gorjal-do-juramento","gorjal-da-caldeira","gorjal-do-oni","gorjal-da-cripta","elmo-da-geada","peitoral-da-geada","grevas-da-geada","luvas-da-geada","botas-da-geada"],
+  "magos":["capuz-carmesim","chapeu-das-mares","tunica-das-mares","calcas-das-mares","luvas-das-mares","botas-das-mares","capuz-da-lua-velada","manto-da-lua-velada","calcas-da-lua-velada","luvas-da-lua-velada","botas-da-lua-velada","anel-de-inverno","selo-da-aurora","selo-das-brasas","selo-do-abismo","selo-dos-esquecidos","lagrima-astral","grimorio-de-elarion","orbe-de-elarion","tomo-de-ossyr","orbe-de-solmere","tomo-da-aurora","orbe-de-caelgard","tomo-de-azgarath","orbe-do-ladrao-de-almas","codice-de-morvane","orbe-da-cripta","capuz-da-nevasca","manto-da-nevasca","calcas-da-nevasca","luvas-da-nevasca","botas-da-nevasca"],
+  "todos":["chapeu-do-batedor","colete-de-peles","calcas-de-viagem","luva-de-couro","botas-de-trilha","passos-alados","capuz-do-bosque","colete-do-bosque","calcas-do-bosque","luvas-do-bosque","botas-do-bosque","aro-de-cobre","anel-da-fagulha","selo-de-esmeralda","olho-da-penumbra","cordao-de-presa","asas-de-safira","pingente-da-fonte","gota-de-jade","pingente-do-coracao","amuleto-do-ossario","pingente-do-sangue","pingente-da-vigilia"],
+  "escudos":["broquel-de-carvalho","rodela-de-aco","folha-de-urtiga","garca-do-estuario","portao-de-cobre","escudo-do-meio-dia","bastiao-glacial","vigia-da-caldeira","escudo-do-oni","arco-da-cripta","escamas-de-jade","lua-do-eclipse","broquel-do-juramento","rodela-do-oni","paves-da-cripta"],
+  "knight":["adaga-do-veu","lua-de-kuro"],
+  "monge":["lanca-do-vale"]},
+ "meio":["capuz-do-bosque","colete-do-bosque","calcas-do-bosque","luvas-do-bosque","botas-do-bosque"],
+ "epico":{"de":110,"para":118},
+ "forca":[1.35,1.25,1.15],
+ "faixas":[118,140,170],
+ "classes":{
+  "glad":{"sets":["sentinela-de-eldravya","guarda-real-de-eldravya","campeao-de-eldravya"],"luvas":"Manoplas","mao":"Escudo","hands":{"def":[17,21,26],"mdef":[7,9,11],"firmeza":[3,4,6]},"offhand":{"def":[30,36,42],"mdef":[12,16,20],"bloqueio":[4,6,8],"hp":[120,150,185]},"ring":{"atk":[15,18,22],"hp":[90,115,140]},"neck":{"def":[25,30,36],"mdef":[10,13,16],"hp":[180,220,270]}},
+  "viking":{"sets":["lobo-de-skaldheim","jarl-de-skaldheim","trovao-de-skaldheim"],"luvas":"Manoplas","mao":"Escudo","hands":{"def":[17,21,26],"mdef":[7,9,11],"roubo":[1,2,3],"crit":[3,4,5]},"offhand":{"atk":[8,10,12],"def":[27,33,39],"mdef":[11,14,17],"hp":[110,140,170]},"ring":{"atk":[16,19,23],"roubo":[2,2,3]},"neck":{"atk":[10,12,15],"hp":[320,390,470],"crit":[3,4,5]}},
+  "dwarf":{"sets":["guarda-de-thrundar","mestre-ferreiro-de-thrundar","forja-viva-de-thrundar"],"luvas":"Manoplas","mao":null,"hands":{"def":[17,21,26],"mdef":[7,9,11],"critdano":[6,9,13]},"ring":{"atk":[16,19,23],"critdano":[8,11,15]},"neck":{"def":[27,33,39],"mdef":[10,13,16],"hp":[210,260,320]}},
+  "monk":{"sets":["discipulo-de-ryukuzan","mestre-de-ryukuzan","dragao-de-ryukuzan"],"luvas":"Luvas","mao":"Contas","hands":{"def":[12,16,19],"mdef":[10,13,15],"esquiva":[3,4,6]},"offhand":{"atk":[11,13,16],"hp":[180,220,270],"crit":[6,7,9]},"ring":{"atk":[15,18,22],"haste":[3,4,5]},"neck":{"atk":[8,10,12],"hp":[300,370,440],"crit":[4,5,6]}},
+  "arch":{"sets":["outono-de-sylvaren","luar-de-sylvaren","crepusculo-de-sylvaren"],"luvas":"Luvas","mao":"Aljava","hands":{"def":[12,16,19],"mdef":[10,13,15],"penetra":[3,4,6]},"offhand":{"atk":[20,23,27],"crit":[6,7,8]},"ring":{"atk":[16,19,23],"crit":[2,2,3]},"neck":{"atk":[8,10,12],"hp":[250,310,370],"crit":[2,3,4],"critdano":[6,8,11]}},
+  "mage":{"sets":["adepto-de-arka","magistrado-de-arka","arquimago-de-arka"],"luvas":"Luvas","mao":"Orbe","hands":{"def":[9,11,14],"mdef":[17,22,26],"habilidade":[3,4,6]},"offhand":{"atk":[9,11,13],"mp":[110,130,150],"magico":[12,15,18],"habilidade":[4,5,7]},"ring":{"atk":[9,11,13],"mp":[110,130,155],"magico":[3,4,5]},"neck":{"atk":[10,12,14],"mp":[150,185,220],"hp":[170,210,250],"habilidade":[5,7,9]}},
+  "pyro":{"sets":["acolito-das-cinzas","incendiario-de-arka","senhor-das-cinzas"],"luvas":"Luvas","mao":"Tomo","hands":{"def":[9,11,14],"mdef":[17,22,26],"critdano":[6,9,13]},"offhand":{"atk":[11,13,16],"elements":{"fire":[14,17,20]},"mp":[80,95,110],"critdano":[6,9,13]},"ring":{"atk":[7,9,11],"mp":[90,110,130],"crit":[3,4,5]},"neck":{"atk":[9,11,13],"hp":[180,220,265],"mp":[130,160,190],"crit":[4,5,6],"critdano":[8,11,15]}},
+  "clerig":{"sets":["novica-de-kadesh-ael","sacerdotisa-de-kadesh-ael","anjo-hazael"],"luvas":"Luvas","mao":"Relicário","hands":{"def":[9,11,14],"mdef":[17,22,26],"cura":[34,40,48]},"offhand":{"atk":[10,12,14],"mp":[130,155,180],"cura":[86,98,114],"magico":[3,4,5]},"ring":{"atk":[9,11,13],"mp":[110,130,155],"cura":[42,48,56]},"neck":{"mp":[130,160,190],"hp":[260,320,380],"cura":[62,72,84]}}},
+ "colar":["Colar","Medalhão","Medalhão"],
+ "magos35":{"set":"set-geada-eterna","id":"set-nevasca","nome":"Nevasca de Caelgard","pecas":[["capuz-da-nevasca","Capuz","elmo-da-geada","capuz-da-lua-velada"],["manto-da-nevasca","Manto","peitoral-da-geada","manto-da-lua-velada"],["calcas-da-nevasca","Calças","grevas-da-geada","calcas-da-lua-velada"],["luvas-da-nevasca","Luvas","luvas-da-geada","luvas-da-lua-velada"],["botas-da-nevasca","Botas","botas-da-geada","botas-da-lua-velada"]]}
+}

@@ -282,7 +282,7 @@ function state(){
  return {...RPLuta.pacote(),class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:(g=>g?(({until,ok,...x})=>x)(g):null)(proximoGesto()),poses,...packet}
 }
 const aged=list=>list.map(([k,at])=>[k,Math.round(performance.now()-at)]);
-function used(k){if(online&&usos.length<80){usos.push([k,performance.now()]);apressa()}}
+function used(k){window.RPPassivas?.uso(k);if(online&&usos.length<80){usos.push([k,performance.now()]);apressa()}}
 function connection(ok){
  if(ok){lastGood=Date.now();warn.hidden=true;delete btn.dataset.lag;badSince=0;return}
  badSince||=Date.now();
@@ -692,7 +692,8 @@ function progress(r){
  if(r.heroi&&r.rev>=rev){rev=r.rev;profile.characters[p.id]=r.heroi;window.rpAccount.update(r.heroi,!!r.erro)}
  for(const [i,n] of r.criticos||[]){
   const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():typeof i==='string'&&i.startsWith('sala:')?RPMecanicas.bicho(+i.slice(5)):lookup.get(i);
-  if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c')
+  if(m)float(m.x,m.y-57,'Crítico +'+n,'#ffd65c');
+  {const s=p?.rpg,q=.5+(s?.critdano||0)/100;if(s?.passivas?.demon)RPPassivas.critico(n*(1+q)/q,s)} // o servidor manda só o que o crítico somou
  }
  for(const [i,n,g] of r.sangrias||[]){
   const m=i==='eco'?Ecos.live():i==='sala'?Salas.boss():lookup.get(i);

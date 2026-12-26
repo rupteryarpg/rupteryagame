@@ -334,7 +334,7 @@ Object.assign(data.mobs,{
   lastCombat=worldTime;n*=s.star.power;const parts={[s.kind]:n*(window.RPCombate.fisico(s.kind)?1:1+(s.magico||0)/100)};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;RPJoias.golpe(parts,s);
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   golpeForca=n/s.star.power/Math.max(1,s.atk);
-  const local=!window.RPWorld?.live(),vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*(local&&s.crit>0&&Math.random()*100<s.crit?1.5+(s.critdano||0)/100:1);
+  const local=!window.RPWorld?.live(),critico=local&&s.crit>0&&Math.random()*100<s.crit,vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*window.RPPassivas.golpe(m,s)*(critico?1.5+(s.critdano||0)/100:1);
   const alvo=data.mobs[m.cfg?.ficha||m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen,s.penetra);
   // Dano verdadeiro: por fora de defesa e resistência (servidor: forca). O do encantamento é um número; o do pet, parte do ataque. Depois, o bônus contra Elite e chefe (e, fora do mundo online, o crítico).
   if(s.verdadeiro||s.verdadeiroPet){const v=(s.verdadeiro||0)*n/Math.max(1,s.atk)+n*(1+(s.impacto||0)/100)*(s.verdadeiroPet||0)/100;result.parts.true=v;result.total=Math.max(1,Math.round(result.total+v))}
@@ -344,6 +344,7 @@ Object.assign(data.mobs,{
   if(!result.total){float(m.x,m.y-42,'Imune','#c8d0dc');return}
   const index=floaters.length;
   const life=m.hp;oldDamageMob(m,result.total);partir(index,result.parts,'#181c18');
+  if(critico)window.RPPassivas.critico(result.total,s);
   if(local&&s.sangra&&!m.dead&&Math.random()*100<s.sangra)window.RPEncantos.sangraLocal(m,result.total);
   if(m.hp<life){Ecos.contact(m);Armory.stars.drain(life-m.hp)}
   if(m.dead){if(m.cfg.room)Salas.localWin(m);if(lastLevel!==p.level)recalc();drop(m);drawStats(true);}
@@ -390,6 +391,7 @@ Object.assign(data.mobs,{
  }
  // Arcanista, Pyromancer e Clériga batem com o elemento da classe, qualquer que seja o cajado. As outras classes batem com o tipo físico da arma.
  if(pp.elemento)out.kind=pp.elemento;else if(!window.RPCombate.fisico(out.kind))out.kind=c[2];
+ out.passivas=window.RPPassivas.conta(Object.values(equipment));out.passiva=window.RPPassivas.media(out.passivas);
  out.papel=pp.id;out.crit=Math.min(100,out.crit+(pp.crit||0));out.pen=pp.pen||0;out.reducao=pp.reducao||0;out.curaPct=pp.curaPct||0;
  out.haste=Math.min(40,out.haste);out.move=Math.min(30,out.move);
  out.rate=Math.max(.45,base.rate/(1+out.haste/100));out.speed=base.speed*(1+out.move/100);

@@ -1,0 +1,10 @@
+{"versao":1,"rank":4,"max":4,
+ "chefes":{
+  "gryphon":{"nome":"Mergulho do Grifo","faz":"Alvo com mais de 75% da vida recebe +{v}% de dano.","v":[12,18,25,33],"acima":75,"media":0.35},
+  "rider":{"nome":"Ceifa do Cavaleiro","faz":"Alvo com menos de 35% da vida recebe +{v}% de dano.","v":[12,18,25,33],"abaixo":35,"media":0.35},
+  "minotaur":{"nome":"Fúria do Labirinto","faz":"Cada golpe seguido no mesmo alvo dá +{v}% de dano, até 5 vezes.","v":[2,3,4,5],"pilhas":5,"dura":6,"media":3.5},
+  "medusa":{"nome":"Olhar de Pedra","faz":"A cada 8 segundos, o golpe racha o alvo como pedra: ele recebe +{v}% de dano por 4 segundos.","v":[14,21,29,38],"dura":4,"volta":8,"media":0.5},
+  "dragon":{"nome":"Brasa do Dragão","faz":"Cada habilidade usada dá +{v}% de dano por 6 segundos, até 3 vezes.","v":[4,6,8,10],"pilhas":3,"dura":6,"media":2},
+  "demon":{"nome":"Fome do Abismo","faz":"O golpe crítico devolve {v}% do dano em vida.","v":[4,6,9,12],"media":0.9},
+  "rex":{"nome":"Faro de Sangue","faz":"Alvo sangrando recebe +{v}% de dano.","v":[15,20,25,30],"media":0.6}
+ }}
