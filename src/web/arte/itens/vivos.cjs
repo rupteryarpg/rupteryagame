@@ -74,29 +74,15 @@ function finish(src,id){
   }))
  }
  const trim={k:'160e1e',s:'45253b',b:'9f5424',o:'f7a52c',g:'ffdb72',h:'ffface',a:'2870be',c:'63e0ff',w:'eaffff',p:'6c31b3',v:'cd86ff'}
- if(id==='arma-guarda-real-de-eldravya'){
-  stamp(14,4,'..h./.hg./.cw./.cw./.cw./.cw./.cw./.ca./.ca./.ca./.ca./.ca./.ca./.ga./.ob.',trim)
-  stamp(7,17,'k.......g.......k/khk....gho....kgk/.kgok.kgcgk.kobk./..kgogbcwcbgobk../...ksobacabsbk.../....kkkgogkkk..../.......kbk.......',trim)
-  stamp(13,27,'..g../.gcg./koabk/.kbk./..k..',trim)
- }
  if(id==='olho-do-ossario'){
   stamp(2,7,'..p...p./.pvk.pvk/..k...k.',trim)
   stamp(11,13,'....gk/..kgo./.kgob./kgob../.bk...',trim)
   stamp(24,26,'....gk/...gok/..gob./.gob../.bk...',trim)
  }
- if(id==='bastao-das-rupturas'){
-  stamp(21,0,'.....kk..../....kvpk.../...kvhvpk../..kvhhvppk./.kkpvvppkk./.ogkpppko../.kbokpko.../..kgobgk.../...kpk.....',trim)
-  stamp(2,24,'....kgk/...kgok/..kgo../.kvgk../kvhpk../kppk.../.kk....',trim)
- }
- if(id==='talho-de-brasa'||id==='arma-campeao-de-eldravya'){
-  const flame=id==='talho-de-brasa'
+ if(id==='talho-de-brasa'){
   stamp(5,5,'..o./.gho/..kg/.ob.',trim)
   stamp(7,7,'......g/.....go/....go./...go../..go.../.go..../go.....',trim)
-  stamp(15,14,'....c/..ca./.cw../.a.../c....',{...trim,a:flame?'b4281e':'b15b1a',c:flame?'ff6e13':'ffdb51'})
- }
- if(id==='arma-trovao-de-skaldheim'){
-  stamp(18,4,'...kk../..kgok./.kgcwok/.kobak./.kkok../..k....',trim)
-  stamp(5,24,'....kgk/...kgok/..kgok./..obk../.kbk...',trim)
+  stamp(15,14,'....c/..ca./.cw../.a.../c....',{...trim,a:'b4281e',c:'ff6e13'})
  }
  return pic
 }
@@ -105,16 +91,16 @@ function finish(src,id){
 // A linha começa na empunhadura e termina na extremidade. Nas demais peças o
 // reflexo usa a própria máscara e as facetas mais claras da imagem.
 const pathById={
- 'olho-do-ossario':[28,28,7,7],'bastao-das-rupturas':[4,28,26,4],
- 'arma-guarda-real-de-eldravya':[15,21,15,2],'arma-trovao-de-skaldheim':[7,27,21,7],
- 'lua-de-kuro':[10,22,28,3],'ceifa-das-almas':[10,29,25,5],
- 'arma-arquimago-de-arka':[4,28,21,9],'arma-adepto-de-arka':[4,28,23,9],
- 'bastao-de-azgarath':[4,28,27,4],'arma-incendiario-de-arka':[5,27,22,9],
- 'arma-acolito-das-cinzas':[5,27,22,9],'arma-senhor-das-cinzas':[16,26,16,8],
- 'arma-crepusculo-de-sylvaren':[11,21,25,6],'talho-de-brasa':[9,10,24,26],
- 'martelo-do-ocaso':[26,27,10,10],'gemeas-de-cinza':[10,26,19,7],
- 'arma-forja-viva-de-thrundar':[10,26,19,7],'arma-mestre-ferreiro-de-thrundar':[26,26,9,9],
- 'fio-da-geada':[16,20,16,2],'arma-campeao-de-eldravya':[9,10,25,26]
+ 'olho-do-ossario':[28,28,7,7],'lua-de-kuro':[10,22,28,3],'ceifa-das-almas':[10,29,25,5],
+ 'talho-de-brasa':[9,10,24,26],'martelo-do-ocaso':[26,27,10,10],'gemeas-de-cinza':[10,26,19,7],'fio-da-geada':[16,20,16,2],
+ // Peças de arte/itens/proprios/armas.py
+ 'arma-guarda-real-de-eldravya':[22,10,5,27],'arma-campeao-de-eldravya':[22,9,6,26],'arma-trovao-de-skaldheim':[25,27,8,9],
+ 'arma-crepusculo-de-sylvaren':[8,21,24,5],'arma-adepto-de-arka':[6,26,23,9],'arma-arquimago-de-arka':[6,26,23,8],
+ 'arma-acolito-das-cinzas':[8,28,31,23],'arma-incendiario-de-arka':[6,26,24,8],'arma-senhor-das-cinzas':[6,26,22,10],
+ 'arma-forja-viva-de-thrundar':[25,26,9,10],'arma-mestre-ferreiro-de-thrundar':[26,27,8,9],
+ 'bastao-de-azgarath':[5,27,26,6],'bastao-das-rupturas':[5,27,27,5],
+ 'eco-dragon-talho-de-brasa':[22,9,6,26],'eco-dragon-vara-de-fogo-vivo':[6,27,23,9],'eco-demon-lua-de-kuro':[23,9,3,29],
+ 'eco-rider-ceifa-das-almas':[8,29,25,8],'eco-minotaur-martelo-do-ocaso':[26,27,9,9]
 }
 function draw(i,raw,seed){
  const src=finish(raw,i.id),rank=i.rank,mode=kind(i),pal=ramp[mode],myth=rank===5
