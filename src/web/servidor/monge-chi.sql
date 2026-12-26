@@ -39,7 +39,8 @@ begin
    novo:=$b$random()*100<least(100,coalesce((f->>'crit')::numeric,0)+case when ch='monk' and agora<coalesce((st->>'chiAte')::numeric,0) then 15 else 0 end)$b$;
    if (length(src)-length(replace(src,velho,'')))/length(velho)<3 then raise exception 'monge: criticos';end if;
    src:=replace(src,velho,novo);
-   src:=replace(src,$a
+   src:=replace(src,$a$'recusas',recusas,$a$,$b$'recusas',recusas,'monge3',st->'monge3',$b$);
+   execute src;
  end if;
 
  -- PvP normal usa uma operação própria. Cada acerto confirmado avança o contador.
@@ -68,31 +69,8 @@ begin
      if serie_monge=0 then dmg:=3*dmg;end if;
    end if;
    if chi_azul and random()<.15 then dmg:=round(1.5*dmg);end if;$b$);
-   velho:=$a
-recusas',recusas,$a$,$b
- end if;
-end $mig$;
-recusas',recusas,'monge3',st->'monge3',$b$);
-   execute src;
- end if;
-end $mig$;
-tecla',habil);$a$;
+   velho:=$a$'tecla',habil);$a$;
    if position(velho in src)=0 then raise exception 'monge: resposta PvP';end if;
-   execute replace(src,velho,$b
-recusas',recusas,$a$,$b
- end if;
-end $mig$;
-recusas',recusas,'monge3',st->'monge3',$b$);
-   execute src;
- end if;
-end $mig$;
-tecla',habil,'mongePvp',serie_monge);$b$);
- end if;
-end $mig$;
-recusas',recusas,$a$,$b
- end if;
-end $mig$;
-recusas',recusas,'monge3',st->'monge3',$b$);
-   execute src;
+   execute replace(src,velho,$b$'tecla',habil,'mongePvp',serie_monge);$b$);
  end if;
 end $mig$;
