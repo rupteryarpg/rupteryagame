@@ -1,4 +1,4 @@
-// Itens Primitivos e espólios do T-Rex Rubro (incluído em armory.js, depois dos prêmios de quest). Pedido do dono, 26/12/2026: uma peça para cada herói,
+// Itens Rúpnicos (nome dado pelo dono em 26/12/2026; no código a raridade segue como `primitivo`) e espólios do T-Rex Rubro (incluído em armory.js, depois dos prêmios de quest). Pedido do dono, 26/12/2026: uma peça para cada herói,
 // mais rara que as Míticas, e só da Ruptura Ativa. A tabela única é primitivos.json: o que cada peça dá, a chance de cada uma por vitória e os espólios.
 // `original` é o nível antes da conta de nivelItem (170 vira 75, o das Míticas de classe). As linhas da raridade (afixos.js) entram depois, todas elas.
 // `casa`: espólio que também vai para a parede da casa (casa.js, aba Troféus), com o nome do troféu lá.

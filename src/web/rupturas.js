@@ -46,7 +46,7 @@ const RPRuptura=window.RPRuptura=(()=>{
   log('Ruptura vencida: '+l.join(', '),'good')
   // Peça Primitiva (primitivos.json): com a mochila cheia, ela espera na bolsa trancada.
   const prim=[...(q.itens||[]),...(q.depot||[])].find(RPPrimitivos.tem)
-  if(prim){faixa('Item Primitivo!',nome(prim)+((q.itens||[]).includes(prim)?'':' · Mochila cheia: ele espera por você no depot.'),'primitivo',prim);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)RPArte.raro(p,6);window.RPSom?.raro?.(6)}
+  if(prim){faixa('Item Rúpnico!',nome(prim)+((q.itens||[]).includes(prim)?'':' · Mochila cheia: ele espera por você no depot.'),'primitivo',prim);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)RPArte.raro(p,6);window.RPSom?.raro?.(6)}
   else if(ovo){faixa('Ovo de T-Rex!','Ele está na sua mochila. Adote o filhote ou venda no Mercado.','ovo');window.RPSom?.raro?.(5)}else faixa('Ruptura vencida',l.join(' · '),'chefe',Object.keys(G.mundos).find(k=>G.mundos[k].chefe===q.criatura))
  }
  const passar=r=>{ev=r.dungeon.ev;RPDungeon.abre(r.dungeon)},entrou=()=>log('Você entrou na ruptura: '+mundo(aqui()).nome+'.','good')
@@ -140,7 +140,7 @@ const RPRuptura=window.RPRuptura=(()=>{
   if(aberto||typeof ready==='undefined'||!ready||!p)return
   const k=daVez,M=mundo(k),d=el('dialog');d.id='rp-dg-janela';d.className='rp-rup';d.setAttribute('aria-label','Ruptura Ativa')
   const topo=el('header',''),rex=el('canvas','rup-rex');topo.append(el('small','','Ruptura Ativa'),el('h2','',M.nome),rex);const conta=el('span','rup-conta','');topo.append(conta);d.append(topo)
-  const l=el('ul','dg-loot');for(const t of ['Até '+G.maximo+' pessoas por grupo. Vocês esperam juntos no acampamento até a hora','Vençam as '+G.hordas.length+' hordas e o chefe: '+nomeChefe(k)+'. Os bichos vêm no seu nível','Quem ajuda a derrubar o chefe ganha o prêmio de chefe',...(G.mundos[k].pet?[chanceDoOvo()+'% de chance do Ovo de T-Rex, que dá para chocar ou vender']:[]),...(G.mundos[k].chefe===RPPrimitivos.G.chefe?['Só ele solta os itens Primitivos, um para cada herói','Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro']:[]),'Quem cai volta para a praça e pode entrar de novo',...(depois&&proximo!==k?['Depois desta, às '+hora(depois)+': '+mundo(proximo).nome]:[])])l.append(el('li','',t));d.append(l)
+  const l=el('ul','dg-loot');for(const t of ['Até '+G.maximo+' pessoas por grupo. Vocês esperam juntos no acampamento até a hora','Vençam as '+G.hordas.length+' hordas e o chefe: '+nomeChefe(k)+'. Os bichos vêm no seu nível','Quem ajuda a derrubar o chefe ganha o prêmio de chefe',...(G.mundos[k].pet?[chanceDoOvo()+'% de chance do Ovo de T-Rex, que dá para chocar ou vender']:[]),...(G.mundos[k].chefe===RPPrimitivos.G.chefe?['Só ele solta os itens Rúpnicos, um para cada herói','Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro']:[]),'Quem cai volta para a praça e pode entrar de novo',...(depois&&proximo!==k?['Depois desta, às '+hora(depois)+': '+mundo(proximo).nome]:[])])l.append(el('li','',t));d.append(l)
   if(testando){const b=el('button','rup-party','Entrar na ruptura de teste: '+mapaDe(testando)?.nome);b.type='button';b.onclick=()=>testar();l.after(b)}
   if(podeTestar())d.append(teste())
   const pe=el('footer',''),vai=el('button','dg-vai','Entrar na ruptura'),nao=el('button','','Agora não'),r=el('small','','');vai.type=nao.type='button';vai.onclick=entrar;nao.onclick=fecha;pe.append(r,nao,vai);d.append(pe)

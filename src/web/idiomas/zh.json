@@ -4080,7 +4080,6 @@
 "Abre na hora, em qualquer nível. Quem está na sua party pode entrar pela praça. Não dá prêmio, XP nem ouro.":"立即打开，任何等级都可以。你的队伍可以从广场进入。没有奖励、经验和金币。",
 "Sigam pela passagem.":"请穿过通道。",
 "{0}. Prepare poções e chame o seu grupo.":"{0}。准备好药水，叫上你的队伍。",
-"Primitivo":"原始",
 "Krag, Crânio do Rex Rubro":"克拉格，赤红霸王龙之颅",
 "Skarn, Garra do Rex Rubro":"斯卡恩，赤红霸王龙之爪",
 "Gorrum, Mandíbula do Rex Rubro":"戈鲁姆，赤红霸王龙之口",
@@ -4092,9 +4091,7 @@
 "Dente de T-Rex":"霸王龙之齿",
 "Couraça de T-Rex":"霸王龙之皮",
 "Troféu do T-Rex Rubro":"赤红霸王龙战利品",
-"Item Primitivo!":"原始装备！",
 "{0} · Mochila cheia: ele espera por você no depot.":"{0} · 背包已满：它在仓库里等你。",
-"Só ele solta os itens Primitivos, um para cada herói":"只有它会掉落原始装备，每位英雄一件",
 "Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"还会留下霸王龙之齿、之皮和战利品，可卖给铁匠换金币",
 "O troféu entra na casa na primeira vez que você vence o chefe. O do T-Rex Rubro vem como item: ponha na parede ou venda no Ferreiro.":"首次击败首领后，纪念品会进入你的家。赤红霸王龙的是物品：可以挂上墙，也可以卖给铁匠。",
 "Pôr na casa":"挂在家里",
@@ -4103,5 +4100,8 @@
 "Esse troféu não está na sua mochila.":"背包里没有这个物品。",
 "Esse troféu já está na sua casa.":"它已经在你的家里。",
 "Taça de ouro com as presas do T-Rex. Coloque na parede da sua casa ou venda no Ferreiro.":"霸王龙的牙和黄金做成。可以挂在你家的墙上，也可以卖给铁匠。",
-"Tirar da casa":"从家里取下"
+"Tirar da casa":"从家里取下",
+"Rúpnico":"裂界",
+"Item Rúpnico!":"裂界装备！",
+"Só ele solta os itens Rúpnicos, um para cada herói":"只有它会掉落裂界装备，每位英雄一件"
 }

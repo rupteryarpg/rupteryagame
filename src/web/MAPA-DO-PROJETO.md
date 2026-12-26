@@ -439,7 +439,9 @@ Regra do dono: "itens de bosses só devem cair de bosses e bosses ecos, nao deve
 - Épico vai do nível 29 ao 53, Lendário do 38 ao 64 e Mítico do 49 ao 75: o equipamento de nível 54 ou mais só vem de chefe, Premier e baú. Isso inclui os conjuntos de classe de Vorgath (64) e das Profundezas (75).
 - Teste: [saque.cjs](servidor/teste/saque.cjs) sorteia cada hunt, chefe, Eco, dungeon e ruptura e reprova qualquer peça fora da regra (`VEZES=2000 TABELA=1` mostra a conta).
 
-### Itens Primitivos, do T-Rex Rubro (26/12/2026)
+### Itens Rúpnicos, do T-Rex Rubro (26/12/2026)
+
+> **Nome na tela: Rúpnico** (Rúpnicos), dado pelo dono em 26/12/2026: "devem ser classificados como 'itens rupnicos'". No código, nos arquivos e no resto deste texto a raridade continua com a chave antiga, `primitivo`.
 
 Pedido do dono: "um pra cada heroi que a gente tem arma ou shield ou (orbe) eles deverão ser mais raros que os miticos, deverão vim do boss T-REX, junto com o troféu dele, couraça [...] mas o mais comum é vim um drop que vale 10mil de ouro"; "drop exclusivo da ruputura".
 

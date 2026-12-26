@@ -4080,7 +4080,6 @@
 "Abre na hora, em qualquer nível. Quem está na sua party pode entrar pela praça. Não dá prêmio, XP nem ouro.":"Se abre al instante, en cualquier nivel. Tu party puede entrar por la plaza. No da premio, XP ni oro.",
 "Sigam pela passagem.":"Sigan por el pasaje.",
 "{0}. Prepare poções e chame o seu grupo.":"{0}. Prepara pociones y llama a tu grupo.",
-"Primitivo":"Primigenio",
 "Krag, Crânio do Rex Rubro":"Krag, Cráneo del Rex Rubro",
 "Skarn, Garra do Rex Rubro":"Skarn, Garra del Rex Rubro",
 "Gorrum, Mandíbula do Rex Rubro":"Gorrum, Mandíbula del Rex Rubro",
@@ -4092,9 +4091,7 @@
 "Dente de T-Rex":"Diente de T-Rex",
 "Couraça de T-Rex":"Coraza de T-Rex",
 "Troféu do T-Rex Rubro":"Trofeo del T-Rex Rubro",
-"Item Primitivo!":"¡Objeto primigenio!",
 "{0} · Mochila cheia: ele espera por você no depot.":"{0} · Mochila llena: te espera en el depot.",
-"Só ele solta os itens Primitivos, um para cada herói":"Solo él suelta los objetos primigenios, uno para cada héroe",
 "Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"También deja Diente, Coraza y Trofeo de T-Rex, que valen oro en el Herrero",
 "O troféu entra na casa na primeira vez que você vence o chefe. O do T-Rex Rubro vem como item: ponha na parede ou venda no Ferreiro.":"El trofeo entra en la casa la primera vez que vences al jefe. El del T-Rex Rubro viene como objeto: ponlo en la pared o véndelo al Herrero.",
 "Pôr na casa":"Poner en casa",
@@ -4103,5 +4100,8 @@
 "Esse troféu não está na sua mochila.":"Ese trofeo no está en tu mochila.",
 "Esse troféu já está na sua casa.":"Ese trofeo ya está en tu casa.",
 "Taça de ouro com as presas do T-Rex. Coloque na parede da sua casa ou venda no Ferreiro.":"Copa de oro con los colmillos del T-Rex. Ponla en la pared de tu casa o véndela al Herrero.",
-"Tirar da casa":"Quitar de la casa"
+"Tirar da casa":"Quitar de la casa",
+"Rúpnico":0,
+"Item Rúpnico!":"¡Objeto rúpnico!",
+"Só ele solta os itens Rúpnicos, um para cada herói":"Solo él suelta los objetos rúpnicos, uno para cada héroe"
 }
