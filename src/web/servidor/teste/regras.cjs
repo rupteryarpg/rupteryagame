@@ -358,6 +358,7 @@ caso('dev_item: permissão da sessão, lote inteiro, marca e capacidade da mochi
  const pedir=(v={})=>u.jogo('dev_item',{...dados,...v})
  assert.equal((await pedir()).erro,'sem_permissao')
  const instalar=ler('dev-item.sql'),tirar=ler('desfazer-dev-item.sql')
+ await b.db.exec(ler('desfazer-mais-um-dev.sql')) // veio depois e muda a lista de contas que dev-item.sql confere
  await b.db.exec(instalar)
  // Somente no banco descartável, autoriza a conta gerada para o teste.
  const conta=require('node:crypto').createHash('sha256').update(u.id).digest('hex')

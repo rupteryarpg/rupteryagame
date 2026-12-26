@@ -35,18 +35,21 @@ function glide(o,now){
  const a=r[0],b=r[1]||a,k=b===a?1:clamp((o.head-a.t)/(b.t-a.t),0,1),near=k<.5?a:b;
  // Correção de rota sem salto: fora do ritmo, o corpo alcança o ponto certo correndo, em vez de pular até ele.
  // Aliado ao vivo no fim do último passo conhecido, sem aviso de que parou: a rede engasgou. Ele segue no mesmo rumo por até um quarto de segundo.
- const u=r.at(-1),segue=o.aoVivo&&!u.parou&&u.vx!=null&&o.head>u.t?Math.min(250,o.head-u.t):0;
- const px=segue?u.x+u.vx*segue:a.x+(b.x-a.x)*k,py=segue?u.y+u.vy*segue:a.y+(b.y-a.y)*k,ex=px-o.rx,ey=py-o.ry,falta=Math.hypot(ex,ey),anda=Math.max(230,falta*9)*dt+.5;
- if(falta>anda&&falta<160){o.rx+=ex/falta*anda;o.ry+=ey/falta*anda}else{o.rx=px;o.ry=py}
+ const u=r.at(-1);
+ // Se dali saiu um golpe, ele parou ali, mesmo que o aviso de parada tenha se perdido.
+ for(const q of o.cues)if(q.gesture?.de&&Math.hypot(q.gesture.de.x-u.x,q.gesture.de.y-u.y)<5)u.parou=true;
+ const segue=o.aoVivo&&!u.parou&&u.vx!=null&&o.head>u.t?Math.min(250,o.head-u.t):0;
  const speed=b===a||k>=1?0:Math.hypot(b.x-a.x,b.y-a.y)/Math.max(.05,(b.t-a.t)/1000);
+ const px=segue?u.x+u.vx*segue:a.x+(b.x-a.x)*k,py=segue?u.y+u.vy*segue:a.y+(b.y-a.y)*k,ex=px-o.rx,ey=py-o.ry,falta=Math.hypot(ex,ey),anda=Math.max(165,speed*1.35,falta*6)*dt+.5;
+ if(falta>anda&&falta<160){o.rx+=ex/falta*anda;o.ry+=ey/falta*anda}else{o.rx=px;o.ry=py}
  if(speed>12||segue&&segue<250&&(u.vx||u.vy))o.still=now;
  o.walking=now-(o.still??-1e9)<90;o.dir=near.dir;o.flip=near.flip;
  // O golpe toca no máximo .12 s depois de acontecer, mesmo com a posição ainda atrasada: assim ele cai junto com o dano.
  // Atrasado demais (a aba voltou do fundo): não toca tudo de uma vez.
  while(o.cues.length&&o.cues[0].t<=Math.max(o.head+(o.aoVivo?8:40),serverNow()-120)){
-  // O herói para para bater: se ele ainda aparece a caminho, corre até o lugar de onde o golpe saiu (até .14 s) e só então toca a pose.
+  // O herói para para bater: se ele ainda aparece a caminho, termina o passo na velocidade dele (espera até .3 s) e só então toca a pose.
   const q=o.cues[0],de=q.gesture?.de;
-  if(de&&Math.hypot(de.x-o.rx,de.y-o.ry)>6&&Math.hypot(de.x-o.rx,de.y-o.ry)<70&&now-(q.chega??=now)<140){if(o.head<q.t)o.head=q.t;break}
+  if(de&&Math.hypot(de.x-o.rx,de.y-o.ry)>6&&Math.hypot(de.x-o.rx,de.y-o.ry)<70&&now-(q.chega??=now)<300)break;
   const c=o.cues.shift();if(c.t<serverNow()-2500)continue;c.fn?c.fn():cue(o,c,now)}
 }
 // Golpe ou magia do outro jogador, no lugar e na hora em que ele aparece na tela.
@@ -290,6 +293,8 @@ function connection(ok){
   btn.dataset.lag='1';btn.textContent='Reconectando…';warn.textContent='Reconectando ao mundo…';warn.hidden=false;
  }
 }
+// Pedido sem resposta há quase 2 s: o servidor está lento. Os golpes ficam guardados e contam quando ele responder; sem o aviso, o monstro parece imortal.
+setInterval(()=>{if(online&&busy&&ultimo&&performance.now()-ultimo>1800&&!badSince&&!document.hidden){warn.textContent='O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.';warn.hidden=false}},400);
 function waitForTick(){return new Promise(resolve=>{const timer=setInterval(()=>{if(!busy){clearInterval(timer);resolve()}},35)})}
 let cheio=0;// quando saiu o último sync completo
 let recusado=0;// quantas vezes seguidas o servidor respondeu com erro ao mesmo pacote
@@ -613,7 +618,9 @@ function monstroDoGolpe(o,alvo){
 }
 // @include ao-vivo.js
 function myTarget(){try{return target&&!target.dead&&!target.cfg?.room&&Number.isInteger(target.index)?target.index:null}catch{return null}}
-setInterval(()=>{if(online){if(partyState?.party_id||Date.now()-partyAt>=2500){partyAt=Date.now();partyRequest('status',{alvo:myTarget(),...(window.RPDev?{dev:RPDev.lista(),golpes:RPDev.golpes()}:{})})}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
+// De quanto em quanto tempo pergunta pela party: com monstro de teste na tela, meio segundo; todos por perto e no canal ao vivo, 1,5 s.
+const ritmoParty=()=>{const l=partyState?.party_id&&partyState.members;return !l?2500:window.RPDev?.lista?.()?.length||l.some(m=>m.dev?.length)?0:noCanal()&&l.every(m=>m.id===self?.id||peers.has(m.id))?1450:950};
+setInterval(()=>{if(online){if(Date.now()-partyAt>=ritmoParty()){partyAt=Date.now();partyRequest('status',{alvo:myTarget(),...(window.RPDev?{dev:RPDev.lista(),golpes:RPDev.golpes()}:{})})}}else if(partyState){partyState=null;drawParty();window.dispatchEvent(new Event('rp-party'))}},500);
 
 // Vida de um jogador por perto, em %: a que ele mandou na luta (luta-junta.js) ou, na sala de chefe, a da sala. Fora disso não se sabe por aqui.
 const vidaViva=v=>!v?null:v.vp!=null&&performance.now()-(v.lutaEm||0)<2500?v.vp:Salas.active()?v.hp:null;
@@ -633,7 +640,7 @@ function peerActors(){
 const POSE={clerig:{q:['attack',.5],a:['attack',.5]},arch:{f:['alto',.45]},monk:{q:['sopro',.72],e:['pulo',.26],r:['queda',.62]}};
 function drawPeer({v,now}){
  // Voltou a andar: a pose do golpe acaba (o herói para para bater, game.js).
- const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>240;
+ const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>190;
  const casting=(v.attacking||v.animUntil>now)&&!solto,doi=!casting&&v.dorAte>now,[qual,dura]=doi?['hurt',.24]:v.animUntil>now&&POSE[v.class_id]?.[v.gesto]||['attack',.45],furia=v.class_id==='viking'&&v.furiaAte>worldTime&&v.hp>0;
  const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
  if(furia&&v.corpo)RPArte.viking.furia(v.corpo);
@@ -804,23 +811,28 @@ window.addEventListener('rp-hunt-travel',event=>{arrival=online?{...event.detail
 // lutando (ou em sala de chefe, GvG e viagem), a cada 120 ms: o golpe apressa o pedido (apressa). Com outro jogador por perto, a cada 90 ms; e lutando
 // junto (golpe de alguém nos últimos 3 s), a cada 60 ms, para o golpe do outro aparecer aqui quase na hora.
 // Golpe novo não espera: o pedido sai na hora (adianta), até 18 por segundo (a porta do servidor aceita 20).
+// Party inteira no canal ao vivo: passo e golpe já chegam por ele, e o pedido só confirma. Então basta um a cada 150 ms (240 ms sem luta), e o golpe
+// adianta no máximo para 100 ms. Dois jogadores pediam 26 vezes por segundo e o banco do plano grátis parava por 1 a 3 minutos (medido em 26/12/2026):
+// os golpes não eram contados e o monstro parecia imortal.
 // Com a aba escondida o jogo segue em segundo plano (rpFundo, em game.js): os pedidos continuam, um pouco mais espaçados.
 let relogio=0,quer=false,feitos=[],ultimo=0;
 const cabe=()=>{const t=performance.now();while(feitos.length&&t-feitos[0]>10000)feitos.shift();return feitos.length<(RPLuta.ligado()?180:105)};
 // Todos por perto estão no canal ao vivo da party: o golpe chega por lá, e o pedido só confirma.
-const calmo=()=>!peers.size&&!pending.length&&!usos.length&&!ecoHits.length&&!inFlight&&!gestos.length&&!arrival&&!p?.dead&&!Salas.active()&&!window.RPGvg?.active();
+const noCanal=()=>peers.size>0&&[...peers.values()].every(v=>Vivo.tem(v));
+const calmo=()=>(!peers.size||noCanal()&&!RPLuta.quente())&&!pending.length&&!usos.length&&!ecoHits.length&&!inFlight&&!gestos.length&&!arrival&&!p?.dead&&!Salas.active()&&!window.RPGvg?.active();
 // Mais de 3 s sem resposta boa: tenta uma vez por segundo, em vez de insistir 8 vezes por segundo num servidor cheio ou sem rede.
 // Na cidade e em casa ninguém luta: duas perguntas por segundo bastam, e cabem cinco vezes mais jogadores na praça (medido em 24/12/2026).
 // Na Ruptura Ativa são até 10 juntos por 25 minutos: um pedido só a cada passo do evento, para caber no limite de dados (rupturas.json, ritmoMs).
 const ritmo=()=>window.RPRuptura?.ritmo(peers.size)||0;
-const cadencia=()=>badSince&&Date.now()-badSince>3000?1000:ritmo()?ritmo():p&&Frontier.town(p)&&!pending.length?500:calmo()?240:!peers.size?120:peers.size<=8&&RPLuta.quente()&&feitos.length<165&&![...peers.values()].every(v=>Vivo.tem(v))?60:90;
-function adianta(){if(ritmo())return;if(busy){quer=true;return}if(relogio&&!badSince&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,0)}}
+const cadencia=()=>badSince&&Date.now()-badSince>3000?1000:ritmo()?ritmo():p&&Frontier.town(p)&&!pending.length?500:calmo()?240:!peers.size?120:noCanal()?150:peers.size<=8&&RPLuta.quente()&&feitos.length<165?60:90;
+const folego=()=>noCanal()?Math.max(0,100-(performance.now()-ultimo)):0;
+function adianta(){if(ritmo())return;if(busy){quer=true;return}if(relogio&&!badSince&&cabe()&&!document.hidden){clearTimeout(relogio);relogio=setTimeout(pulse,folego())}}
 // Golpe ou habilidade com o jogador sozinho: não espera o passo calmo, sai com 120 ms do último pedido.
 function apressa(){if(!ritmo()&&!busy&&relogio&&!badSince&&!peers.size&&!document.hidden&&cabe()){clearTimeout(relogio);relogio=setTimeout(pulse,Math.max(0,120-(performance.now()-ultimo)))}}
 async function pulse(){
  relogio=0;quer=false;const at=ultimo=performance.now();if(online)feitos.push(at);await tick();
  if(document.hidden&&window.rpFundo?.ativo)window.rpFundo.depois(pulse,p&&Frontier.town(p)&&!arrival&&!pending.length?2000:250); // escondido na cidade: só marca presença
- else relogio=setTimeout(pulse,document.hidden?1500:quer&&!badSince&&cabe()?8:Math.max(peers.size?16:30,cadencia()-(performance.now()-at)))
+ else relogio=setTimeout(pulse,document.hidden?1500:quer&&!badSince&&cabe()?Math.max(8,folego()):Math.max(peers.size?16:30,cadencia()-(performance.now()-at)))
 }
 pulse();display();
 })();

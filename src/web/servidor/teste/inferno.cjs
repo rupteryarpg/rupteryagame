@@ -10,6 +10,7 @@ const {criar}=require('./banco.cjs'),{montar,NOVOS}=require('../gerar-inferno.cj
   union all select 'criatura '||id,c::text from ${P}cat_criaturas c union all select 'espólio '||criatura||' '||item,chance::text from ${P}cat_espolio union all select 'área '||id,a::text from ${P}cat_areas a
   union all select 'vaga '||i,kind||' '||hx||' '||hy||' '||maxhp from ${P}olimpo_spawns where i<100000 union all select 'config '||chave,valor::text from ${P}cat_config`)).map(r=>[r.k,r.v]))
  const muda=(a,b)=>[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!==b[k])
+ await b.db.exec(ler('desfazer-chefes-justos.sql')) // veio depois e troca um dos números daqui (forca.ajuste.w_rainha): sai antes
  const nova=await foto();await b.db.exec(sql);assert.deepEqual(muda(nova,await foto()),[],'rodar de novo não muda')
  // Todo monstro das vagas existe no catálogo, com a vida dele; e o que ele larga é um item do jogo.
  assert.deepEqual(await b.sql(`select s.i from ${P}olimpo_spawns s left join ${P}cat_criaturas c on c.id=s.kind where s.hy/64 in(7,8) and (c.id is null or c.unidades<>s.maxhp)`),[])

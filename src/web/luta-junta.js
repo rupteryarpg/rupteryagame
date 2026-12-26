@@ -152,7 +152,7 @@ function dele(v,t0,n,[k,monstro,ox,oy,tx,ty,dx,dy]){
 const cura=(v,[k])=>{if(['e','r','f'].includes(k))window.RPClerig?.receive({...v,x:v.rx,y:v.ry,gesture:{k}},M().daParty(v.id))};
 // A fenda do Mago de outro jogador puxa os monstros que esta tela controla. adiados: golpes de cópia esperando a vez.
 let fendas=[],adiados=[];
-function repete(v,idade,d,prova){
+function repete(v,idade,d,prova,chegou){
  const [i,ger,forma,seq,ox,oy,tx,ty,vento,voo,marcas,quem,mais]=d;
  const m=acha(v,i);if(!m||m.dead||m.cfg.room&&RPMecanicas.ocupado(m)||!M().mirror(m)||velho(m,i,ger))return;
  const total=(vento+voo)/1000;if(!(total>=.05&&total<=4)||idade>total+1.3||![ox,oy,tx,ty].every(Number.isInteger))return;
@@ -163,9 +163,18 @@ function repete(v,idade,d,prova){
  m.repeteEm=worldTime+Math.min(.5,total*.6);
  const b=base(),o=center(ox,oy+b),at=center(tx,ty+b);
  if(!walkable(o.gx,o.gy)||tileDistance(o,at)>14)return;
- // A cópia ficou longe da casa de onde o golpe saiu: corre para lá. A uma casa de distância ela já está no caminho certo.
+ // O monstro bate parado. A cópia que ainda está a caminho anda até a casa de onde o golpe saiu, só um pouco mais depressa que o passo dela, e
+ // levanta a arma ao chegar; o começo do golpe encolhe para compensar.
+ const falta=Math.hypot(o.x-m.x,o.y-m.y);
+ if(forma!==1&&falta>3&&falta<=190&&!chegou){
+  const w=lim(falta/(Math.max(60,m.cfg.speed||90)*1.45),.03,.4);
+  m.fila=[];m.gx=o.gx;m.gy=o.gy;m.step={fx:m.x,fy:m.y,fgx:o.gx,fgy:o.gy,tx:o.x,ty:o.y,elapsed:0,duration:w};m.moving=true;m.vaiBater=worldTime+w+.05;m.golpeVisto=worldTime;m.aggro=true;
+  if(!m.bite&&!m.wind)face(m,o.x-m.x,o.y-m.y);
+  adiados.push({m,em:worldTime+w,fn:()=>{m.repeteEm=0;repete(v,idade+w,d,prova,true)}});return
+ }
+ // Habilidade de chefe: a área já aparece no chão, então a cópia corre para o lugar dela.
  if(tileDistance(m,o)>1){
-  const d=Math.hypot(o.x-m.x,o.y-m.y);m.fila=[];
+  const d=falta;m.fila=[];
   if(d>190)place(m,o.gx,o.gy);else{m.gx=o.gx;m.gy=o.gy;m.step={fx:m.x,fy:m.y,fgx:o.gx,fgy:o.gy,tx:o.x,ty:o.y,elapsed:0,duration:lim(d/440,.04,.14)};m.moving=true}
  }
  // O golpe acaba junto nas duas telas. Só quando o aviso demorou demais ele acaba um pouco depois aqui, para dar para ver e desviar.
@@ -193,15 +202,19 @@ function segue(m,x,y){
  if(m.viajaAte>worldTime||m.cfg.room&&RPMecanicas.ocupado(m))return;// no meio de uma corrida do golpe, ou da mecânica, o lugar já é o mesmo em toda tela
  const c=cell(x,y),f=m.fila||=[],fim=f.length?f[f.length-1]:m;
  if(fim.gx===c.gx&&fim.gy===c.gy)return;
+ if(m.bite&&m.gx===c.gx&&m.gy===c.gy){f.length=0;return}
  if(Math.hypot(m.x-x,m.y-y)>190){place(m,c.gx,c.gy);f.length=0;return}
  const gap=lim(worldTime-(m.mudou??worldTime-.3),.08,.8);m.mudou=worldTime;
+ // Batendo, ou andando até o lugar do golpe: guarda só o último lugar, para depois. Um aviso atrasado não puxa a cópia para trás.
+ if(m.bite||m.vaiBater>worldTime){f.length=0;if(m.gx!==c.gx||m.gy!==c.gy)f.push({gx:c.gx,gy:c.gy,gap});return}
  f.push({gx:c.gx,gy:c.gy,gap});if(f.length>3)f.splice(0,f.length-3);if(!m.step)anda(m)
 }
 function anda(m){
  const q=m.fila.shift(),a=center(q.gx,q.gy),dx=a.x-m.x,dy=a.y-m.y,d=Math.hypot(dx,dy);if(d<1)return;
  const nat=d/Math.max(40,m.cfg.speed||90);if(!m.bite&&!m.wind)face(m,dx,dy);
  m.gx=q.gx;m.gy=q.gy;m.moving=true;
- m.step={fx:m.x,fy:m.y,fgx:q.gx,fgy:q.gy,tx:a.x,ty:a.y,elapsed:0,duration:lim(Math.min(Math.max(nat,q.gap*.92),nat*2.4)/(1+.45*m.fila.length),.07,.8)}
+ m.step={fx:m.x,fy:m.y,fgx:q.gx,fgy:q.gy,tx:a.x,ty:a.y,elapsed:0,duration:lim(Math.min(Math.max(nat,q.gap*.92),nat*2.4)/(1+.3*m.fila.length),.07,.8)};
+ if(m.bateu>worldTime-1&&!m.bite&&!m.wind&&m.actionEnd>worldTime&&/^attack/.test(m.action||''))m.actionEnd=worldTime
 }
 // Deixou de ser meu: o golpe que os outros já viram começar termina; o que só eu vi some.
 function vira(m){
@@ -211,7 +224,7 @@ function vira(m){
 // Por quadro, no lugar do pensamento do monstro (game.js → update).
 function copia(m){
  if(m.dead)return;
- if(!m.step&&m.fila?.length)anda(m);
+ if(!m.step&&m.fila?.length&&!m.bite&&!(m.bateu>worldTime-.16))anda(m);
  if(m.cfg.room&&RPMecanicas.segura(m))return;
  if(m.stun>worldTime){m.bite=m.wind=null;return}
  if(m.aggro)RPBestiary.awaken(m);

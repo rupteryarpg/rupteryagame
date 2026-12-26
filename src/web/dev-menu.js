@@ -4,7 +4,7 @@
 // teste dos outros (cópias que seguem o dono pelo status da party, a cada 0,5 s) e pode bater neles: o golpe vai para o dono,
 // que aplica e devolve a vida. Os itens da mochila passam pelo servidor, ao contrário desses monstros.
 const DevMenu=(()=>{
- const OWNER=['5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7','51c7230e42e839556c553b91dc32ed91a1605d490dcc4c0613680c47c6930c93']
+ const OWNER=['c02c0e46020acc0f1f3c5dfb1f4cdd56008a02407cabdd41401c4dd069a13779','5c33d93426a070b14293d00b2475142da758e54f5dc69c53f603bfb2c70cd7d7','51c7230e42e839556c553b91dc32ed91a1605d490dcc4c0613680c47c6930c93']
  // Conta do dono no banco de teste (prévias): só vale fora do endereço oficial. No servidor, servidor/dev-teste.sql.
  const OWNER_TESTE=['c1484623c947a560828bf6a02f9e07a9e3ad566471cc7ff9a23f86a06c8770be']
  const DIST=4,GRADES=['Normal','Branco','Azul','Vermelho','Premier']

@@ -3,6 +3,7 @@
 //   node ferramentas/simula-chefes.cjs [opções]
 //     modo=sala|eco  chefe=w_gryphon,…|todos  classe=glad,…|quatro|todas  nivel=75,150,200  grupo=1,2,5  kit=bom|topo  jeito=bem|medio|parado  n=lutas por linha
 //   modo=aviso: para cada habilidade, quanto sobra do aviso para um herói a 94 px/s (o Viking) que já está perto do chefe, em cada casa em volta dele.
+//   heroi=arquivo.json (no lugar de classe, nivel e kit): um herói com peças próprias, {classe, level, eq, sk, joias, graus}. Dado de conta de verdade fica fora do Git.
 //   REGRAS='{"salas":{…},"chefes":{…},"eco":{…}}' troca números só na simulação · DETALHE=1 mostra o dano por golpe · JSON=1
 // kit bom: melhor peça de cada espaço até o nível, forja +7, encantamento Raro e uma jóia Média. topo: +10, encantamento Lendário e duas jóias Grandes
 //   (nas defesas, uma contra o elemento do chefe; Defesa contra Elite e chefe só na armadura) e uma peça Eco desperta. jeito bem: reage em 0,35 s e erra pouco; medio: 0,7 s e erra mais; parado: nunca sai do lugar.
@@ -14,6 +15,7 @@ const fs=require('node:fs'),path=require('node:path'),{iniciar}=require('../serv
 const A=Object.fromEntries(process.argv.slice(2).map(a=>a.split('='))),E=process.env,lista=(k,d)=>(A[k]||d).split(',')
 const CHEFES=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon','w_rainha'],TODAS=['glad','cent','arch','dwarf','mage','pyro','monk','clerig','viking']
 const modo=A.modo||'sala',chefes=!A.chefe||A.chefe==='todos'?CHEFES:lista('chefe'),classes=A.classe==='todas'?TODAS:!A.classe||A.classe==='quatro'?['glad','arch','mage','clerig']:lista('classe')
+const HEROI=A.heroi?JSON.parse(fs.readFileSync(A.heroi,'utf8')):null;if(HEROI)classes.splice(0,9,HEROI.classe)
 const base=f=>JSON.parse(fs.readFileSync(path.join(__dirname,'..',f),'utf8')),R=E.REGRAS?JSON.parse(E.REGRAS):{},CH={...base('chefes.json'),...(R.chefes||{})}
 for(const id of CHEFES)if(R.chefes?.[id])CH[id]={...base('chefes.json')[id],...R.chefes[id]}
 
@@ -25,6 +27,7 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
  window.RPSom=undefined
  const ordem={};let seq=0;window.__peso=Salas.peso
  function veste(classe,nivel,kit,el){
+  if(typeof kit==='object'){selectClass(classes.findIndex(c=>c.id===classe),false);p.level=nivel;p.joias=structuredClone(kit.joias||{});p.graus={...kit.graus};p.stardust={dust:0,marks:{},start:0,tag:null,revision:0};rupteryaRPG.stats();rupteryaRPG.restore({equipment:kit.eq,bag:[],starKeys:{equipment:kit.sk||{},bag:{}}});rupteryaRPG.recalculate?.();return pronto()}
   selectClass(classes.findIndex(c=>c.id===classe),false);p.level=nivel;p.joias={};p.graus={};const keys={},eq={},topo=kit==='topo',forja=topo?10:7,J=RPJoias.C?.cores||{}
   const chave=JSON.stringify([classe,Math.min(nivel,75)]);let base=ordem[chave]
   if(!base){base={};rupteryaRPG.stats();for(let volta=0;volta<2;volta++)for(const s of [...Object.keys(Armory.slots),'ring2']){if(fora.includes(s))continue;const alvo=s==='ring2'?'ring':s
@@ -42,6 +45,9 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
   if(topo){const kd=chave+'desperto';if(ordem[kd]===undefined){let m=Armory.meuPoder(),q=null;for(const s of Object.keys(eq))for(const i of rupteryaRPG.items.filter(i=>i.echo&&i.slot===(s==='ring2'?'ring':s)&&!i.id.includes('@')&&(!i.id.includes('~')||i.id.endsWith('~10'))&&(i.level||1)<=nivel&&(!i.allowed||i.allowed.includes(classe)))){
     const antes=eq[s];eq[s]=i.id;p.stardust={dust:0,marks:{[keys[s]]:{piece:i.id.split('~')[0],slot:i.slot,choice:null,resta:0}},start:Date.now(),tag:keys[s],revision:0};vesteTudo();const v=Armory.meuPoder();if(v>m){m=v;q=[s,i.id]}eq[s]=antes}ordem[kd]=q}
    const q=ordem[kd];p.stardust={dust:0,marks:{},start:0,tag:null,revision:0};if(q){eq[q[0]]=q[1];p.stardust={dust:0,marks:{[keys[q[0]]]:{piece:q[1].split('~')[0],slot:q[0]==='ring2'?'ring':q[0],choice:null,resta:0}},start:Date.now(),tag:keys[q[0]],revision:0}}vesteTudo()}
+  return pronto()
+ }
+ function pronto(){
   const f=rupteryaRPG.stats();p.hp=p.maxhp;p.mp=p.maxmp;p.dead=false;$id('death').classList.remove('show');for(const k in p.cd)p.cd[k]=0;p.cd.f=0;p.nextAtk=0;p.guard=0;p.immune=0;p.pocaoAte={};p.samLock=0;p.firme=0;p.vkRune=null;p.vkFrenzy=p.vkFury=0;return f
  }
  // As contas do servidor (chefe_mec), para um herói de verdade e N−1 aliados que cumprem a parte deles.
@@ -185,14 +191,14 @@ const media=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:0,f1=v=>v.toFixed(1).rep
   const J=base('joias.json');await pg.evaluate(([c,r])=>{window.__cores=c;window.__res=r},[Object.entries(J.cores),Object.fromEntries(Object.entries(J.tipos).filter(([,t])=>t.lado==='defesa').map(([k,t])=>[t.el,k]))])
   await pg.evaluate(dentro)
   if(modo==='aviso'){for(const c of chefes)for(const [k,v] of Object.entries(await pg.evaluate(c=>__sim.aviso(c),c)))console.log(c.slice(2).padEnd(9),k.padEnd(11),v?`sobra no pior lugar ${f1(v.min)} s · no comum ${f1(v.meio)} s · casas sem saída ${v.semSaida} de ${v.casas}`:'mexe no herói no meio do golpe: veja a luta simulada');return}
-  for(const chefe of chefes)for(const N of lista('grupo','1').map(Number))for(const nivel of lista('nivel','200').map(Number)){
-   const kit=A.kit||(nivel>=200?'topo':'bom'),porClasse=[]
+  for(const chefe of chefes)for(const N of lista('grupo','1').map(Number))for(const nivel of HEROI?[HEROI.level]:lista('nivel','200').map(Number)){
+   const kit=HEROI||A.kit||(nivel>=200?'topo':'bom'),porClasse=[]
    for(const classe of classes){const l=[];for(let i=0;i<+(A.n||4);i++)l.push(await pg.evaluate(o=>__sim.luta(o),{modo,ecoX:base('salas.json').eco?.vida||1,chefe,classe,nivel,N,kit,jeito:A.jeito||'bem',CH,R,max:+(A.max||900)}));porClasse.push([classe,l]);tudo.push({chefe,N,nivel,kit,classe,l})}
    const L=porClasse.flatMap(x=>x[1]),d={};for(const r of L)for(const [k,v] of Object.entries(r.dano))(d[k]??=[]).push(...v)
    const semMec=(r,a,b)=>!r.mec||!r.mec.ini.some((x,i)=>x<b&&(r.mec.fim.find(f=>f>x)??1e9)+6>a),gaps=L.flatMap(r=>r.skills.slice(1).map((s,i)=>[r.skills[i][1],s[0]]).filter(g=>semMec(r,...g)).map(g=>g[1]-g[0])),mg=L.flatMap(r=>r.mec?r.mec.ini.slice(1).map((s,i)=>s-Math.max(...r.mec.fim.filter(f=>f<s),0)):[])
    if(E.JSON)continue
-   if(E.CURTO){console.log(chefe.slice(2).padEnd(9),nivel,kit,'x'+N,String(Math.round(100*media(L.map(r=>+r.venceu)))).padStart(3)+'%',porClasse.map(([c,l])=>c+' '+l.filter(r=>r.venceu).length+'/'+l.length+' '+Math.round(media(l.map(r=>r.dur)))+'s').join(' '),'| resta',Math.round(media(L.filter(r=>!r.venceu).map(r=>r.resta)))+'%','poç',Math.round(media(L.map(r=>r.pot))));if(!E.DETALHE)continue}
-   if(!E.CURTO)console.log(`${chefe} nv ${nivel} ${kit} x${N}: vence ${Math.round(100*media(L.map(r=>+r.venceu)))}% (${porClasse.map(([c,l])=>c+' '+l.filter(r=>r.venceu).length+'/'+l.length+' '+Math.round(media(l.map(r=>r.dur)))+'s '+Math.round(media(l.map(r=>r.dps)))).join(' ')}) · dura ${Math.round(media(L.map(r=>r.dur)))} s · vitória em ${Math.round(media(L.filter(r=>r.venceu).map(r=>r.dur)))} s · sobra ${Math.round(media(L.filter(r=>!r.venceu).map(r=>r.resta)))}% · poções ${Math.round(media(L.map(r=>r.pot)))} · chefe ${Math.round(media(L.map(r=>r.chefe)))} · vida ${Math.round(media(L.map(r=>r.vida)))} atk ${Math.round(media(L.map(r=>r.atk)))} def ${Math.round(media(L.map(r=>r.def)))}/${Math.round(media(L.map(r=>r.mdef)))} · dps ${Math.round(media(L.map(r=>r.dps)))} · leva ${f1(100*media(L.map(r=>r.levou/r.vida)))}%/s · entre habilidades ${f1(media(gaps))} s · entre mecânicas ${f1(media(mg))} s · acertos ${L.reduce((a,r)=>a+(r.mec?.certo||0),0)}/${L.reduce((a,r)=>a+(r.mec?r.mec.certo+r.mec.erro:0),0)}`)
+   if(E.CURTO){console.log(chefe.slice(2).padEnd(9),nivel,HEROI?'real':kit,'x'+N,String(Math.round(100*media(L.map(r=>+r.venceu)))).padStart(3)+'%',porClasse.map(([c,l])=>c+' '+l.filter(r=>r.venceu).length+'/'+l.length+' '+Math.round(media(l.map(r=>r.dur)))+'s').join(' '),'| resta',Math.round(media(L.filter(r=>!r.venceu).map(r=>r.resta)))+'%','poç',Math.round(media(L.map(r=>r.pot))));if(!E.DETALHE)continue}
+   if(!E.CURTO)console.log(`${chefe} nv ${nivel} ${HEROI?'real':kit} x${N}: vence ${Math.round(100*media(L.map(r=>+r.venceu)))}% (${porClasse.map(([c,l])=>c+' '+l.filter(r=>r.venceu).length+'/'+l.length+' '+Math.round(media(l.map(r=>r.dur)))+'s '+Math.round(media(l.map(r=>r.dps)))).join(' ')}) · dura ${Math.round(media(L.map(r=>r.dur)))} s · vitória em ${Math.round(media(L.filter(r=>r.venceu).map(r=>r.dur)))} s · sobra ${Math.round(media(L.filter(r=>!r.venceu).map(r=>r.resta)))}% · poções ${Math.round(media(L.map(r=>r.pot)))} · chefe ${Math.round(media(L.map(r=>r.chefe)))} · vida ${Math.round(media(L.map(r=>r.vida)))} atk ${Math.round(media(L.map(r=>r.atk)))} def ${Math.round(media(L.map(r=>r.def)))}/${Math.round(media(L.map(r=>r.mdef)))} · dps ${Math.round(media(L.map(r=>r.dps)))} · leva ${f1(100*media(L.map(r=>r.levou/r.vida)))}%/s · entre habilidades ${f1(media(gaps))} s · entre mecânicas ${f1(media(mg))} s · acertos ${L.reduce((a,r)=>a+(r.mec?.certo||0),0)}/${L.reduce((a,r)=>a+(r.mec?r.mec.certo+r.mec.erro:0),0)}`)
    if(E.DETALHE)console.log('   dano (% da vida, média/maior, quantos): '+Object.entries(d).map(([k,v])=>k+' '+f1(media(v))+'/'+f1(Math.max(...v))+' ×'+Math.round(v.length/L.length*10)/10).join(' · '))
   }
   if(E.JSON)console.log(JSON.stringify(tudo))

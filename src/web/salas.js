@@ -9,8 +9,11 @@ const Salas=(()=>{
  const CFG=/* @json salas.json */null
  // Força do chefe de sala (pedido do dono, 25/12/2026: "é pra ser dificil fazer boss solo bem dificil"). Todos os números ficam em salas.json → forca:
  //  golpe   quantas vezes o golpe comum, por cima do danoX · magia: quantas vezes o golpe comum vale a habilidade (cfg.magiaX)
+ //          magiaDe: a mesma conta para um chefe só, quando o golpe comum e a habilidade dele não combinam com os dos outros
  //  espera  segundos entre o fim de uma habilidade e o começo da outra, com a vida cheia e com menos da metade
  //  piso    % da vida cheia do herói que o golpe comum tira no mínimo, por mais defesa que ele tenha (a habilidade tira `magia` vezes isso)
+ //  teto    o máximo, em % da vida cheia: [golpe comum, uma habilidade inteira]. Quem está com a vida cheia nunca cai num golpe só (pedido do dono, 26/12/2026:
+ //          "se o cara tomar uma habilidade ele deve ficar mal das pernas", e "os ataque basicos eles podem ser um pouco mais fracos")
  //  ajuste  acerto fino por chefe, por cima de golpe e piso (quem não está na lista vale 1)
  //  grupo   com aliado na sala, tudo o que o chefe tira é multiplicado por isso (golpe, habilidade e erro de mecânica)
  //  solo    sozinho na sala, vale o dano cheio, e quem está abaixo de `nivel` leva +`porNivel`% por nível que falta. `folga`: segundos que a luta
@@ -136,7 +139,7 @@ const Salas=(()=>{
      if(a.error){if(a.janela)setJanela(a.janela);hint(a.error==='fechada'?fechadaTxt():msg[a.error]||'Entrada indisponível.');timers();return}
      const z=arena(id),cfg=Ecos.balance({...MOB_TYPES[id],room:true,zone:z.id})
      delete cfg.units
-     cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX*FORCA.golpe*(FORCA.ajuste[id]||1)));cfg.magiaX=FORCA.magia;cfg.espera=FORCA.espera;cfg.piso=FORCA.piso*(FORCA.ajuste[id]||1)
+     cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX*FORCA.golpe*(FORCA.ajuste[id]||1)));cfg.magiaX=FORCA.magiaDe?.[id]||FORCA.magia;cfg.espera=FORCA.espera;cfg.piso=FORCA.piso*(FORCA.ajuste[id]||1);cfg.teto=FORCA.teto
      const mob=Ecos.actor(id,cfg,38,z.base+24);mob.nextSkill=worldTime+3;if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
      run={z,mob,key:a.run,teste:!!a.teste,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
      if(menu.open)menu.close();button.hidden=true

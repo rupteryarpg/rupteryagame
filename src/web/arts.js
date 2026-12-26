@@ -403,13 +403,13 @@ function mover(m,d,reach,q=p){
  if(m.danca)ir(Tatica.rodear({m,alvo:q,passo,casa:m.home,sorte:Math.random()}));
  m.danca=worldTime+2.2+Math.random()*3
 }
-// O golpe chega. Cada jogo fere só o próprio herói; no dos outros aparece a marca. A cópia (monstro que outra tela controla) dá uma casa de
-// folga, porque o lugar dela aqui é o de um instante atrás.
+// O golpe chega. Cada jogo fere só o próprio herói; no dos outros aparece a marca. A cópia (monstro que outra tela controla) dá uma casa a mais
+// de folga, porque o lugar dela aqui é o de um instante atrás.
 function resolve(m){
- const b=m.bite,q=b.quem||p,eu=q===p,folga=b.copia?1:0;m.bite=null;RPBestiary.finish(m);if(m.id==='kob'&&m.fullAttack)m.fullAttack.committed=true;
+ const b=m.bite,q=b.quem||p,eu=q===p,folga=b.copia?1:0;m.bite=null;m.bateu=worldTime;RPBestiary.finish(m);if(m.id==='kob'&&m.fullAttack)m.fullAttack.committed=true;
  if(b.melee){
-  // Vale quem está encostado na hora do golpe. Correr com o monstro colado não evita o dano.
-  const acerta=!b.longe&&!q.dead&&D(m,q)<=1+folga&&clear(m,q);
+  // O monstro para para bater (26/12/2026): não corre mais atrás do herói com o golpe armado. Em troca, um passo para trás não evita o dano; dois, sim.
+  const acerta=!b.longe&&!q.dead&&D(m,q)<=2+folga&&clear(m,q);
   if(acerta&&eu)RPLuta.fere(b,()=>{m.laser=!!b.laser;damagePlayer(m.cfg.dmg,m)});
   RPArte.mob.bate(m,b,acerta)
  }else{
@@ -436,12 +436,15 @@ function npc(m,dt,q=RPLuta.alvo(m)){
  if(m.stun>worldTime||m.dead||q.dead||m.passive){m.bite=null;return}
  const reach=bait(m,q)?1:Math.min(r,Tatica.MANTEM[m.id]||1);
  if(m.bite){
-  if(worldTime<m.bite.end)mover(m,d,reach,q);else resolve(m);
+  if(worldTime>=m.bite.end)resolve(m);
   return
  }
  if(!m.aggro&&d<=(m.cfg.boss?7:Tatica.visao(m.cfg))&&clear(m,q))m.aggro=true;
  if(!m.aggro||RPBestiary.awaken(m))return;
+ if(m.bateu>worldTime-.16)return;// o golpe acabou de cair: fica no lugar mais um instante
  mover(m,d,reach,q);
+ // Só bate parado: o passo termina na velocidade dele (o último décimo de segundo já pode levantar a arma).
+ if(m.step&&m.step.duration-m.step.elapsed>.1)return;
  if(worldTime<m.nextAtk||worldTime<m.actionEnd&&m.action!=='hurt'||D(m,q)>r||!clear(m,q))return;
  face(m,q.x-m.x,q.y-m.y);
  const o=point(m),at=point(q),seq=m.seq||0;m.seq=seq+1;

@@ -84,7 +84,10 @@ function face(o,dx,dy){if(Math.hypot(dx,dy)>1)o.facing=dir8(dx,dy);if(Math.abs(d
 function startStep(o,dx,dy,speed){dx=Math.sign(dx);dy=Math.sign(dy);if(o.step||o.dead||!canStep(o,o.gx,o.gy,dx,dy))return false;
  if(o===p)speed=Armory.stars.speed(speed);
  let from={x:o.x,y:o.y},fgx=o.gx,fgy=o.gy,to=center(o.gx+dx,o.gy+dy);face(o,dx*32,dy*32);o.gx=to.gx;o.gy=to.gy;
- o.step={fx:from.x,fy:from.y,fgx,fgy,tx:to.x,ty:to.y,elapsed:0,duration:TILE/speed*(dx&&dy?DIAGONAL_DELAY:1)};o.moving=true;if(o===p)soltaPose(o);return true
+ o.step={fx:from.x,fy:from.y,fgx,fgy,tx:to.x,ty:to.y,elapsed:0,duration:TILE/speed*(dx&&dy?DIAGONAL_DELAY:1)};o.moving=true;if(o===p)soltaPose(o);
+ // Monstro que já bateu recolhe a arma ao sair do lugar: ninguém anda com a pose do golpe.
+ else if(o.bateu>worldTime-1&&!o.bite&&!o.wind&&o.actionEnd>worldTime&&/^attack/.test(o.action||''))o.actionEnd=worldTime;
+ return true
 }
 function advance(o,dt){if(!o||o.dead||!o.step){if(o)o.moving=false;return}let q=o.step;q.elapsed+=dt;let t=clamp(q.elapsed/q.duration,0,1);o.x=q.fx+(q.tx-q.fx)*t;o.y=q.fy+(q.ty-q.fy)*t;o.moving=true;if(t>=1){if(o===p)window.RPSom?.step(o);else window.RPSom?.combat?.stepMob(o);place(o,o.gx,o.gy)}}
 // Grid A*: every edge is an adjacent SQM; no pixel-space shortcuts.
@@ -191,14 +194,13 @@ function baseDamage(){return p.c.dmg+(p.level-1)*3}
 function projectile(m,dmg,kind='arrow',spriteId=null){window.RPSom?.combat?.shot(arguments.length===2);const from=p.id==='clerig'&&window.RPClerig?.muzzle(m,kind)||p.id==='arch'&&window.RPArte&&(face(p,m.x-p.x,m.y-p.y),RPArte.arch.boca(p))||(p.id==='mage'||p.id==='pyro')&&window.RPArte?.arma&&(face(p,m.x-p.x,m.y-p.y),RPArte.arma(p,m))||{x:p.x,y:p.y-21};shots.push({spriteId,x:from.x,y:from.y,tx:m.x,ty:m.y-22,m,dmg,kind,life:0})}
 // ───────── Parar para bater (pedido do dono, 23/12/2026) ─────────
 // Golpe e habilidade só saem com o herói parado, na mão, no toque e no Auto farm. Quem pede no meio de um passo não perde o golpe: o passo termina
-// depressa e o golpe sai em seguida (pedeGolpe). O herói volta a andar quando o golpe já saiu (p.firme), e a pose é cortada aí.
+// na velocidade de sempre, sem correria (26/12/2026: "parece que ele tá correndo"), e o golpe sai em seguida (pedeGolpe). O herói volta a andar
+// quando o golpe já saiu (p.firme), e a pose é cortada aí.
 let golpePedido=null;
 const podeAndar=()=>!p.step&&!p.samDash&&worldTime>=(p.samLock||0)&&worldTime>=(p.firme||0);
 const firma=seg=>{p.firme=Math.max(p.firme||0,worldTime+seg)};
-const pedeGolpe=k=>{golpePedido={k,ate:worldTime+.6}};
+const pedeGolpe=k=>{const s=p.step;golpePedido={k,ate:worldTime+.3+(s?Math.max(.3,s.duration-s.elapsed):.3)}};// na diagonal o passo dura mais
 function alvoAoAlcance(){const m=target&&!target.dead?target:nearest(rangeSQM(p.c)*TILE);return !!m&&!m.passive&&tileDistance(p,m)<=rangeSQM(p.c)&&!Frontier.sheltered(p)&&RPCombat.clear(p,m)}
-// O resto do passo em menos da metade do tempo: um passo novo, para a tela dos aliados acompanhar.
-function apressaPasso(){const s=p.step;if(!s||s.salto||s.pressa||p.samDash)return;p.step={...s,fx:p.x,fy:p.y,elapsed:0,duration:Math.max(.03,(s.duration-s.elapsed)/2.5),pressa:true}}
 function soltaPose(o){
  // O passo começa já. Só a parte de cima do corpo termina de recolher a arma.
  if(o.id==='clerig'||o.id==='arch'){
@@ -341,8 +343,8 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
   ganha(p,'mp',dt*3.4);if(!monsters.some(m=>!m.dead&&m.aggro&&tileDistance(m,p)<4))ganha(p,'hp',dt*1.6);
   let dir=directionInput(),manual=dir.dx||dir.dy;if(manual){auto=false;path=[];walkGoal=null;clickMark=null}
   // O que foi pedido sai antes do próximo passo. Pedido que não vira golpe também segura o herói: apertar a tecla não serve para correr.
-  if(golpePedido){const {k,ate}=golpePedido;if(worldTime>=ate||p.samDash)golpePedido=null;else if(p.step)apressaPasso();else{golpePedido=null;if(k==='a')attack();else skill(k);firma(.2)}}
-  if(keys[' ']){if(!p.step)attack();else if(worldTime>=p.nextAtk&&alvoAoAlcance())apressaPasso()}
+  if(golpePedido){const {k,ate}=golpePedido;if(worldTime>=ate||p.samDash)golpePedido=null;else if(!p.step){golpePedido=null;if(k==='a')attack();else skill(k);firma(.2)}}
+  if(keys[' ']&&!p.step)attack();
   if(podeAndar()){
    if(manual||pendingDir){let d=manual?dir:pendingDir;pendingDir=null;auto=false;path=[];clickMark=null;startStep(p,d.dx,d.dy,p.c.speed)}
    else if(auto&&target&&!target.dead){
