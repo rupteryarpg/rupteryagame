@@ -11,11 +11,11 @@ const FUNCOES=`select p.oid::regprocedure::text n,md5(pg_get_functiondef(p.oid)|
  {// o grau que vai na lista é o de elite_grade, em muitas gerações; na primeira volta, gerações escolhidas para aparecerem os cinco graus
   let n=0;const graus=new Set(),pares=new Set()
   for(const area of [2,4,8,14,20]){await poe(u,1000,area*2048+784);for(let g=1;g<6;g++){await sql(g>1?`update ${P}olimpo_spawns set generation=1+floor(random()*1e8)::bigint where i%100000<20000`:`update ${P}olimpo_spawns s set generation=q.g from (select i,(select g from generate_series(1,4000) g where (hashtextextended((i%100000)::text||'/'||g::text,74297)&2147483647)%10000<(array[20,100,300,800,10000])[i%5+1] limit 1) g from ${P}olimpo_spawns where i%100000<20000 and hy/64=$1) q where q.i=s.i and q.g is not null`,g>1?[]:[area]);const r=await u.sync();for(const m of r.mobs){const [e]=await sql(`select ${P}elite_grade($1,$2) g`,[m[0],m[1]]);assert.equal(m.at(-1),e.g,JSON.stringify(m));graus.add(e.g);pares.add(m[0]+'/'+m[1]);n++}}}
-  for(const mapa of [2,900]){// dungeon comum (todos Premier, dungeon-raridade.sql) e de quest (lá o grau é sempre 0)
+  for(const mapa of [2,900]){// dungeon comum (no grau da raridade, e o chefe em 4: dungeon-raridade.sql) e de quest (lá o grau é sempre 0)
    await sql(`delete from ${P}dungeons`);await sql(`insert into ${P}dungeons(vaga,corrida,mapa,janela,dono,saida_x,saida_y,aberta,fecha) values(0,gen_random_uuid(),$1,1,$2,1000,4880,now(),now()+interval '30 minutes')`,[mapa,u.id]);await sql(`select ${P}dungeon_povoar(0,2,now())`)
    await sql(`insert into ${P}dungeon_visitas(user_id,heroi,mapa,janela,corrida,nivel) select $1,$2,mapa,janela,corrida,100 from ${P}dungeons`,[u.id,u.h]);const vistos=new Set()
    for(const [x,y] of [[300,528],[1000,528],[1000,1200],[1700,1500]]){await poe(u,x,21*2048+y);const r=await u.sync();for(const m of r.mobs){const [e]=await sql(`select ${P}elite_grade($1,$2) g`,[m[0],m[1]]);assert.equal(m.at(-1),e.g,JSON.stringify([mapa,m]));vistos.add(e.g);n++}}
-   assert.deepEqual([...vistos],[mapa===900?0:4],JSON.stringify([mapa,[...vistos]]))}
+   {const [{r}]=await sql(`select raridade r from ${P}dungeons`);assert.deepEqual([...vistos].sort(),mapa===900?[0]:[...new Set([r,4])],JSON.stringify([mapa,r,[...vistos]]))}}
   assert(graus.size===5,'viu '+[...graus]);assert(pares.size>300,'gerações demais repetidas: '+pares.size);await sql(`delete from ${P}dungeons`);await sql(`delete from ${P}dungeon_visitas`);caso('grau de elite igual em '+n+' monstros vistos, '+pares.size+' pares de monstro e geração no mapa aberto')}
 
  {// as consultas que viraram plpgsql respondem o mesmo que as de antes, lado a lado

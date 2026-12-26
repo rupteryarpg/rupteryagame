@@ -1,5 +1,6 @@
 // Mede a dificuldade de uma dungeon: um herói do nível pedido, com o melhor equipamento até a raridade pedida, luta sozinho no auto farm.
 // node ferramentas/luta-dungeon.cjs <mapa 11|12|2|4|6> <classe> <nivel> [minutos=6] [raridade 0 a 5=2]   ·   GRANDES=80 leva 80 poções grandes de vida · COVIL=1 já entra com os três primeiros andares limpos, para medir só o Premier
+// DG=1 a 4: a raridade da dungeon (Comum, Incomum, Rara, Épica); sem ele, Épica
 // MUNDO=0 a 6 abre a dungeon com um dos sete mundos da ruptura (dungeon.json, visita)
 // OLHO=1 mostra o que ele faz a cada 5 s
 const {iniciar}=require('../servidor/teste/jogo.cjs')
@@ -7,7 +8,7 @@ const mapa=+process.argv[2],classe=process.argv[3],nivel=+process.argv[4],MIN=+(
 ;(async()=>{const j=await iniciar({}),p=j.pagina,sql=j.banco.sql,eu=()=>j.contas[0].id;p.setDefaultTimeout(20000);const ate=(f,a,ms=20000)=>p.waitForFunction(f,a,{timeout:ms,polling:200})
  const onde=()=>p.evaluate(()=>[Frontier.huntAt(p).key,p.gx,p.gy-Frontier.huntAt(p).base]);const linhas=[];const diz=s=>{linhas.push(s)}
  try{
-  await sql(`update rp_pixel_private.cat_config set valor=valor||'{"chance":100,"abertaMin":30}' where chave='dungeons'`)
+  await sql(`update rp_pixel_private.cat_config set valor=valor||'{"chance":100,"abertaMin":30}'||jsonb_build_object('raridades',$1::jsonb) where chave='dungeons'`,[JSON.stringify([1,2,3,4].map(r=>r===+(process.env.DG||4)?100:0))])
   // MUNDO=0 a 6: a dungeon vem com um dos sete mundos da ruptura; sem ele, só a dungeon própria do mapa
   await sql(`create or replace function rp_pixel_private.dungeon_mundo(p_mapa int,p_janela bigint) returns int language sql stable set search_path='' as $$select ${process.env.MUNDO?+process.env.MUNDO:'null::int'}$$`)
   await j.entrar(p,classe,'Luta')

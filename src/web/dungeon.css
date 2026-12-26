@@ -39,3 +39,7 @@ html body.rp-touch #rp-dg{top:276px;right:8px;font-size:18px}
 /* Celular deitado: painel embaixo da ficha do herói e botão no centro, longe de Alvo, PvP e das habilidades. */
 @media(orientation:landscape) and (max-height:520px){html body.rp-touch #rp-dg{top:auto;bottom:54px;right:auto;left:50%;transform:translateX(-50%)}html body.rp-touch #rp-dg-info{top:104px;left:9px;transform:none;font-size:15px;gap:7px;padding:3px 8px 4px}html body.rp-touch #rp-dg-info b{font-size:17px}#rp-dg-janela ol{padding:8px 14px;gap:3px}#rp-dg-janela header{padding:8px 14px}#rp-dg-janela h2{font-size:28px}}
 @media(prefers-reduced-motion:reduce){html body #rp-dg{animation:none}}
+/* menu Dev: a raridade escolhida para a próxima dungeon de teste */
+html body #kt-dev .dv-rar button.on{outline:2px solid currentColor;outline-offset:1px;filter:brightness(1.25)}
+html body #kt-dev .dv-rar button:not(.on){opacity:.6}
+html body #kt-dev .dv-rar{gap:8px;padding:4px 2px 8px}

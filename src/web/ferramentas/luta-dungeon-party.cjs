@@ -1,11 +1,11 @@
 // Mede a dificuldade de uma dungeon para uma party: os heróis lutam no auto farm, cada um com o melhor equipamento até a raridade pedida.
-// node ferramentas/luta-dungeon-party.cjs <mapa 11|12|2|4|6> <classe:nivel,classe:nivel,...> [minutos=6] [raridade 0 a 5=3]   ·   GRANDES=60: poções grandes de vida de cada um
+// node ferramentas/luta-dungeon-party.cjs <mapa 11|12|2|4|6> <classe:nivel,classe:nivel,...> [minutos=6] [raridade 0 a 5=3]   ·   GRANDES=60: poções grandes de vida de cada um · DG=1 a 4: a raridade da dungeon (sem ele, Épica)
 // Um herói só: luta-dungeon.cjs, que também mede golpe por golpe. Aqui importa se passam, em quanto tempo e quem cai.
 const {iniciar}=require('../servidor/teste/jogo.cjs')
 const mapa=+process.argv[2],H=process.argv[3].split(',').map(x=>x.split(':')).map(([c,n])=>({c,n:+n})),MIN=+(process.argv[4]||6),RAR=+(process.argv[5]||3),espera=ms=>new Promise(ok=>setTimeout(ok,ms))
 ;(async()=>{const j=await iniciar({}),sql=j.banco.sql,P='rp_pixel_private.',linhas=[],diz=s=>linhas.push(s),ate=(q,f,a,ms=25000)=>q.waitForFunction(f,a,{timeout:ms,polling:200})
  try{
-  await sql(`update ${P}cat_config set valor=jsonb_set(valor,'{visita,chance}','0')||'{"chance":100,"abertaMin":30}' where chave='dungeons'`)
+  await sql(`update ${P}cat_config set valor=jsonb_set(valor,'{visita,chance}','0')||'{"chance":100,"abertaMin":30}'||jsonb_build_object('raridades',$1::jsonb) where chave='dungeons'`,[JSON.stringify([1,2,3,4].map(r=>r===+(process.env.DG||4)?100:0))])
   for(const [k,h] of H.entries()){
    const q=h.q=k?await j.aba(k):j.pagina;q.setDefaultTimeout(25000);await j.entrar(q,h.c,'Heroi '+'ABCDEFGH'[k])
    const e=await q.evaluate(([L,R])=>{const c=classes.find(c=>c.id===p.c.id),eq={};p.level=L;for(const s of Object.keys(Armory.slots)){if(s==='bag'||s==='loot'||s==='extra')continue;const l=rupteryaRPG.items.filter(i=>i.slot===s&&i.minLevel<=L&&i.rank<=R&&!i.premium&&!i.dropSource&&(!i.allowed||i.allowed.includes(c.id))).sort((a,b)=>b.level-a.level||b.rank-a.rank);if(l.length)eq[s]=l[0].id}

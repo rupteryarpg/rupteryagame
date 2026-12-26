@@ -259,7 +259,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   else if(pertoBau()&&(indo||!corrida.visto)){txt='ABRIR O BAÚ';ac=bau;if(indo){indo=null;bau()}}
   else if(!z&&window.RPRuptura?.podeEntrar()){txt='ENTRAR NA RUPTURA?';ac=RPRuptura.janela}
   else if(z&&daQuest()){const q=casa().ponto();if(q?.perto){txt=q.rotulo;ac=q.acao;if(indo){indo=null;q.acao()}}else if(casa().vencida()){txt='VOLTAR À CIDADE';ac=sair}}
-  else if(z&&premierCaiu()){txt='VOLTAR AO MAPA';ac=sair}
+  else if(z&&premierCaiu()&&!abrindo()){txt='VOLTAR AO MAPA';ac=sair} // enquanto o baú abre, o mesmo botão não vira saída: um toque dobrado não tira ninguém da abertura
   if(indo&&(worldTime>indo.ate||!path.length&&!p.step&&p.gx!==indo.x))indo=null
   if(aberto){if(!entrada||p.dead||!pertoEntrada())fecha();else conta()}
   if(botao.hidden!==!txt)botao.hidden=!txt;if(txt&&botao.textContent!==txt)botao.textContent=txt;botao.acao=ac
