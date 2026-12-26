@@ -41,9 +41,10 @@ const RPFontes=(()=>{
   const L=lugares(id),lv=mt()[id]?.level||1;if(!L.length)return 0;
   if(deSala(id))return DE_CHEFE*(mesa(hl,RAR).get(i.id)||0);
   if(L.some(o=>o.t==='hunt'))return POR_ABATE[0]*(mesa(Math.min(hl+3,Math.max(1,lv+3)),RAR_HUNT).get(i.id)||0);
-  // Só de dungeon: o monstro vem no nível do herói (dungeon.json → degraus), e a entrada só abre no nível mínimo.
-  const G=window.RPDungeon.G,g=Math.max(...L.map(o=>o.grau)),n=G.degraus[g===4?4:Math.max(...L.map(o=>o.andar))];hl=Math.max(G.nivelMin,hl);
-  return POR_ABATE[g]*vezes(id)*(mesa(Math.min(hl+3,hl+n+3+3*g),g===4?RAR_PREMIER:RAR_DUNGEON).get(i.id)||0)
+  // Só de dungeon: todos são Premier, no nível do herói mais alto (aqui, este), na parte de cada andar (dungeon.json → niveis), e a entrada só abre no
+  // nível mínimo. `grau` é o da queda: a chance de cada andar continuou a de quando ele era Branco, Azul ou Vermelho (servidor/dungeon-premier.sql).
+  const G=window.RPDungeon.G,g=Math.max(...L.map(o=>o.grau)),a=g===4?4:Math.max(...L.map(o=>o.andar));hl=Math.max(G.nivelMin,hl);
+  return POR_ABATE[g]*vezes(id)*(mesa(Math.min(hl+3,Math.round(hl*G.niveis[a]/100)+15),g===4?RAR_PREMIER:RAR_DUNGEON).get(i.id)||0)
  }
  // Jóias: a cor depende da região do mapa; as universais entram nos dois primeiros tamanhos.
  const grupoJoia=(chave,tier)=>{const C=RPJoias.C;return [...(C.regioes[C.areas[chave]]||[]),...(tier<=C.universalAte?C.universal:[])]};
@@ -54,7 +55,7 @@ const RPFontes=(()=>{
  }
  const heroiDe=(i,ch)=>{const a=permissions(i);return a.includes(ch)?ch:a[0]};
  function noBau(d,i,hl,ch){
-  const G=window.RPDungeon.G,lv=(hl=Math.max(G.nivelMin,hl))+G.degraus[4];
+  const G=window.RPDungeon.G,lv=hl=Math.max(G.nivelMin,hl);
   if(geral(i))return mesa(Math.min(hl+3,lv+15),RAR_BAU,heroiDe(i,ch)).get(i.id)||0;
   if(i.joia&&lv>=35){const {tier,tipo}=i.joia,z=mundo().hunts.find(z=>window.RPDungeon.G.mapas[z.id]===d);if(tier>3||!z)return 0;const g=tier===3?grupoJoia(z.key,9):grupoJoia(z.key,1);return [.75,.21,.04][tier-1]*g.filter(x=>x===tipo).length/(g.length||1)}
   return i.id==='ferro-ritual'&&lv<35?1:0

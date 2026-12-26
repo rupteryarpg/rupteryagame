@@ -1,6 +1,6 @@
 // De onde cai o quê, no sorteio de verdade do servidor (premiar e dungeon_bau): cada hunt, chefe de sala, Eco e dungeon, milhares de vezes, e
-// nenhuma peça fora da regra do dono (24/12/2026): hunt até Épico; Lendário e Mítico só de chefe de sala, Eco, Premier da dungeon e o baú dele; a
-// peça de um chefe só dele e do Eco dele; dungeon no nível de quem entra.
+// nenhuma peça fora da regra do dono (24/12/2026): hunt até Épico; Lendário e Mítico só de chefe de sala, Eco, chefe da dungeon e o baú dele; a
+// peça de um chefe só dele e do Eco dele; dungeon no nível do mais alto da party, com a chance de cada andar igual à de antes de todos virarem Premier.
 // Uso: node servidor/teste/saque.cjs   ·   VEZES=2000 sorteios por monstro   ·   TABELA=1 mostra a conta de cada lugar
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{criar}=require('./banco.cjs'),P='rp_pixel_private.'
@@ -13,7 +13,7 @@ const NOMES=['Comum','Incomum','Raro','Épico','Lendário','Mítico']
  const itens=new Map((await sql(`select id,raridade r,nivel n,slot,fonte,kit from ${P}cat_itens`)).map(i=>[i.id,i]))
  const total={},LIMITE=8
  // Sorteia N abates e devolve [peça de equipamento, vezes]. Mochila e saldo zerados a cada um: o que cai sempre cabe.
- const abates=(quem,area,grau,modo,hl,nivel)=>sql(`select x.v item,count(*)::int n from generate_series(1,$1::int) g cross join lateral (select premio from ${P}premiar(jsonb_build_object('level',$2::int,'xp',0,'gold',0,'kills',g*5+1,'pots',0,'bag','[]'::jsonb),'{}'::jsonb,'viking','{"espacos":90,"mp":100}'::jsonb,$3,$4,$5,1,false,$6,$7)) q cross join lateral jsonb_array_elements_text(q.premio->'itens') x(v) group by 1`,[N,hl,quem,area,grau,modo,nivel])
+ const abates=(quem,area,grau,modo,hl,nivel,queda)=>sql(`select x.v item,count(*)::int n from generate_series(1,$1::int) g cross join lateral (select premio from ${P}premiar(jsonb_build_object('level',$2::int,'xp',0,'gold',0,'kills',g*5+1,'pots',0,'bag','[]'::jsonb),'{}'::jsonb,'viking','{"espacos":90,"mp":100}'::jsonb||$8::jsonb,$3,$4,$5,1,false,$6,$7)) q cross join lateral jsonb_array_elements_text(q.premio->'itens') x(v) group by 1`,[N,hl,quem,area,grau,modo,nivel,JSON.stringify(queda?{queda}:{})]),nivelDe=(hl,n)=>Math.round(hl*G.niveis[n]/100)
  const baus=(classe,hl,nivel,mapa)=>sql(`select x.v item,count(*)::int n from generate_series(1,$1::int) g cross join lateral (select premio from ${P}dungeon_bau(jsonb_build_object('level',$2::int,'gold',g,'bag','[]'::jsonb),$3,'{"espacos":90}'::jsonb,$4,$5)) q cross join lateral jsonb_array_elements_text(q.premio->'itens') x(v) group by 1`,[N,hl,classe,nivel,mapa])
  const casos=[]
  const caso=(grupo,onde,puxa,ok)=>casos.push(async()=>{
@@ -31,9 +31,9 @@ const NOMES=['Comum','Incomum','Raro','Épico','Lendário','Mítico']
  }
  // 3. Dungeons, com heróis de vários níveis: elites, Premier e baú. 4. Ruptura de quest: os monstros dela seguem a regra das hunts.
  for(const [mapa,M] of Object.entries(G.mapas))for(const hl of [30,60,100,180]){
-  M.especies.forEach((l,andar)=>{for(const id of new Set(l))caso('Dungeon, Elite','dungeon '+mapa+' andar '+(andar+1)+' · '+id,()=>abates(id,21,Math.min(3,andar+1),'caca',hl,hl+G.degraus[andar]),daHunt(hl))})
-  caso('Dungeon, Premier','dungeon '+mapa+' · Premier',()=>abates(M.premier,21,4,'caca',hl,hl+G.degraus[4]),i=>i.fonte?'peça de chefe de sala':i.n>hl+3?'acima do nível do herói':'')
-  for(const classe of ['viking','mage'])caso('Dungeon, baú','dungeon '+mapa+' · baú nível '+hl,()=>baus(classe,hl,hl+G.degraus[4],+mapa),i=>i.fonte?'peça de chefe de sala':i.r<2?'abaixo de Raro':i.n>hl+3?'acima do nível do herói':'')
+  M.especies.forEach((l,andar)=>{for(const id of new Set(l))caso('Dungeon, Elite','dungeon '+mapa+' andar '+(andar+1)+' · '+id,()=>abates(id,21,4,'caca',hl,nivelDe(hl,andar),Math.min(3,andar+1)),daHunt(hl))})
+  caso('Dungeon, Premier','dungeon '+mapa+' · Premier',()=>abates(M.premier,21,4,'caca',hl,hl,4),i=>i.fonte?'peça de chefe de sala':i.n>hl+3?'acima do nível do herói':'')
+  for(const classe of ['viking','mage'])caso('Dungeon, baú','dungeon '+mapa+' · baú nível '+hl,()=>baus(classe,hl,hl,+mapa),i=>i.fonte?'peça de chefe de sala':i.r<2?'abaixo de Raro':i.n>hl+3?'acima do nível do herói':'')
  }
  for(const [mapa,M] of Object.entries(ler('quests.json').mapas))for(const id of new Set(M.monstros.map(q=>q[1])))caso('Ruptura de quest','ruptura '+mapa+' · '+id,()=>abates(id,21,0,'caca',20,null),daHunt(20))
  for(let i=0;i<casos.length;i+=LIMITE)await Promise.all(casos.slice(i,i+LIMITE).map(f=>f()))

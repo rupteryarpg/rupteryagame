@@ -27,23 +27,23 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   const linha=(e.f===1?8:32)+2,poe=async(x,y,base)=>{await p.evaluate(()=>{auto=false;target=null;window.RHUNT?.farm().on&&RHUNT.desligar()});await j.por(p,x,base+y)}
   await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await foto('entrada')
   await p.click('#rp-dg');await p.waitForSelector('#rp-dg-janela[open]');await p.waitForTimeout(250);await foto('janela')
-  assert.match(await p.textContent('#rp-dg-janela'),/A Praga de Nox.*Elite Branco.*Elite Azul.*Elite Vermelho.*Premier/s)
+  assert.match(await p.textContent('#rp-dg-janela'),/A Praga de Nox.*Andar 1 · Premier.*Andar 3 · Premier.*Fundo · Chefe/s)
   await p.click('#rp-dg-janela .dg-vai');await ate(()=>RPDungeon.zona(Frontier.huntAt(p).id));await p.waitForTimeout(1500)
   let o=await onde();assert.match(o[0],/^dg\d+$/);assert(Math.abs(o[1]-3)<3&&o[2]===3,'chegada '+o);const v=+o[0].slice(2),base=(21+v)*64,vaga=20000+v*100
   let s=await jogador();assert(Math.abs(s.x-112)<64&&Math.abs(s.y-(base*32+112))<64,'servidor '+JSON.stringify(s))
   // entrar na dungeon não dá imunidade, nem no servidor nem no jogo
   const imune=async()=>(await sql('select imune_ate>clock_timestamp() i from rp_pixel_private.players where user_id=$1',[j.contas[0].id]))[0].i||false
   assert.equal(await imune(),false);assert.equal(await p.evaluate(()=>worldTime<(p.immune||0)),false)
-  // todos elites, no grau do andar, e só um Premier, no fundo: é chefe de verdade e não leva o grau de elites.js
+  // todos Premier, e no fundo o chefe: é chefe de verdade e não leva o grau de elites.js
   await ate(()=>monsters.length===28&&monsters.every(m=>m.cfg.elite>0||m.cfg.boss))
-  const graus=await p.evaluate(()=>monsters.map(m=>[(m.index%100)/25|0,m.cfg.elite]));for(let n=0;n<3;n++)assert(graus.filter(g=>g[0]===n).every(g=>g[1]===n+1),'grau do andar '+(n+1))
+  assert(await p.evaluate(()=>monsters.every(m=>m.index%100===75||m.cfg.elite===4)),'todos Premier')
   assert.deepEqual(await p.evaluate(()=>monsters.filter(m=>m.cfg.boss).map(m=>[m.index%100,m.cfg.id])),[[75,'nx_baltor']]);assert.equal(await p.textContent('#rp-dg-info b'),'Andar 1');await foto('andar1')
   // com elites vivos a descida não abre: nem no jogo, nem no servidor
   await poe(62,3,base);await p.evaluate(b=>{walkGoal=center(63,b+3);path=pathfind(p,walkGoal,0,true)},base);await p.waitForTimeout(1500);assert.equal((await onde())[2],3)
   await j.contas[0].jogo; // a posição seguinte vai direto ao servidor, como faria um programa de fora
   const bloqueio=await sql(`select exists(select from rp_pixel_private.olimpo_spawns where i between $1 and $1+24 and wakes is null) vivo`,[vaga]);assert(bloqueio[0].vivo)
   // um elite morre de verdade, com golpes: o servidor paga e ele não renasce
-  const antes=await heroi();await sql(`update rp_pixel_private.olimpo_spawns set maxhp=2,hp=null where i between $1 and $1+99`,[vaga])
+  const antes=await heroi();await sql(`update rp_pixel_private.olimpo_spawns set maxhp=20000,hp=1 where i between $1 and $1+99`,[vaga])
   await poe(12,3,base);await p.evaluate(()=>{for(const m of monsters)m.speed=0;target=monsters.find(m=>m.index%100===0);auto=true});await ate(()=>monsters.find(m=>m.index%100===0).dead,null,30000).catch(async e=>{throw Error('não caiu '+JSON.stringify(await p.evaluate(()=>{const m=monsters.find(m=>m.index%100===0);return {alvo:target?.index,auto,eu:[p.gx,p.gy,p.hp,p.dead,p.presoAte>worldTime,p.samLock>worldTime],m:[m.gx,m.gy,m.hp,m.dead],zona:Frontier.huntAt(p)?.key,passo:!!p.step,caminho:path.length,rota:!!walkGoal}})))})
   await p.waitForTimeout(800);const depois=await heroi();assert(depois.kills>antes.kills&&depois.gold>antes.gold,'pagou')
   const w=(await sql('select extract(epoch from wakes-now()) s from rp_pixel_private.olimpo_spawns where i=$1',[vaga]))[0].s;assert(w>80000,'não renasce: '+w)

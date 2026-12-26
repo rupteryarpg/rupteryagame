@@ -46,7 +46,7 @@ const T=32,MUNDO=2048
  {// party: o membro vê a entrada, segue o líder de longe (nível 12, que na dungeon de verdade não entra), e volta com ele
   await limpa();const g=await party(a,c);await em(a,0,30,23);const r=(await a.dg('testar',{mundo:3})).dg;assert.equal(r.sai,0);await em(c,0,40,24);assert.equal((await c.sync()).dg.v,r.v,'a party vê');await em(f,0,40,24);assert.equal((await f.sync()).dg,undefined)
   await em(c,14,10,10);await em(a,0,31,23);const e=await a.dg('entrar',{teste:true,v:r.v});assert(e.ok,JSON.stringify(e));await a.jogo('sync',{class_id:a.h,x:112,y:(21+r.v)*MUNDO+112,dir:3,level:60})
-  let q=await c.st();assert.deepEqual([q.lugar.t,q.lugar.teste,q.lugar.w,q.lugar.sai,q.lugar.mapa],['dungeon',true,3,0,e.dungeon.mapa]);const s=await c.jogo('seguir');assert(s.ok,JSON.stringify(s));assert.deepEqual([s.tipo,s.dungeon.v,s.dungeon.nv,s.dungeon.w,s.dungeon.teste],['dungeon',r.v,30,3,true]);assert.equal(await andar(c),21+r.v)
+  let q=await c.st();assert.deepEqual([q.lugar.t,q.lugar.teste,q.lugar.w,q.lugar.sai,q.lugar.mapa],['dungeon',true,3,0,e.dungeon.mapa]);const s=await c.jogo('seguir');assert(s.ok,JSON.stringify(s));assert.deepEqual([s.tipo,s.dungeon.v,s.dungeon.nv,s.dungeon.w,s.dungeon.teste],['dungeon',r.v,60,3,true]);assert.equal(await andar(c),21+r.v)
   await c.sync();q=await c.st();assert.equal(q.lugar.k,q.eu.k);assert.equal(q.eu.teste,true)
   // com o amigo lá dentro, abrir outra não derruba a dele
   const sa=await a.dg('sair');assert.equal(Math.floor(sa.y/MUNDO),0);await onde(a);await a.sync();const n2=(await a.dg('testar',{mapa:2})).dg;assert.notEqual(n2.v,r.v);assert.equal(await abertas(),2);assert.equal((await c.sync()).dg.v,r.v)
@@ -62,7 +62,7 @@ const T=32,MUNDO=2048
 
  {// rodar de novo não muda nada; a volta devolve as funções como estavam
   const L=['jogo_command','dungeon_command','dungeon_estado','dungeon_mundo','dungeon_visita','dungeon_povoar','lugar_de','seguir_lider','quest_contar','premiar','world_command'],F=async q=>JSON.stringify(await q(`select proname,md5(prosrc) m from pg_proc where pronamespace='rp_pixel_private'::regnamespace and proname=any($1) order by 1`,[L]))
-  const {ULTIMOS}=require('./banco.cjs'),z=await criar({ordem:ULTIMOS.filter(n=>n!=='dev-dungeon')}),y=await criar(),com=await F(y.sql);await y.db.exec(arq('dev-dungeon.sql'));assert.equal(await F(y.sql),com);await y.db.exec(arq('desfazer-dev-dungeon.sql'));assert.equal(await F(y.sql),await F(z.sql));await y.db.exec(arq('desfazer-dev-dungeon.sql'));await y.db.exec(arq('dev-dungeon.sql'));assert.equal(await F(y.sql),com)
+  const {ULTIMOS}=require('./banco.cjs'),sem=(...f)=>ULTIMOS.filter(n=>n!=='dungeon-premier'&&!f.includes(n)),z=await criar({ordem:sem('dev-dungeon')}),y=await criar({ordem:sem()}),com=await F(y.sql);await y.db.exec(arq('dev-dungeon.sql'));assert.equal(await F(y.sql),com);await y.db.exec(arq('desfazer-dev-dungeon.sql'));assert.equal(await F(y.sql),await F(z.sql));await y.db.exec(arq('desfazer-dev-dungeon.sql'));await y.db.exec(arq('dev-dungeon.sql'));assert.equal(await F(y.sql),com)
   assert.equal((await y.sql(`select count(*)::int n from pg_proc p where p.pronamespace='rp_pixel_private'::regnamespace and p.proname like 'dungeon%' and (has_function_privilege('authenticated',p.oid,'execute') or has_function_privilege('anon',p.oid,'execute'))`))[0].n,0);caso('rodar de novo e a volta')}
  console.log('Dungeon de teste OK');process.exit()
 })().catch(e=>{console.error(e);process.exit(1)})
