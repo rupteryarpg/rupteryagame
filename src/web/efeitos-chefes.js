@@ -3,7 +3,7 @@
 // `golpe` toca em cada parte que bate. Nos Ecos a mesma cena muda de cor (TINTA).
 // x: {m, h, g, s: lado, o: de onde sai, at: alvo marcado, se: ainda vale?, e: toca, v: manda voando, f: a parte, i: o número dela, casas: as dela}
 const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'azulada'};
-const TOM_CHEFE={d_rex:'fire',q_fera:'ice',q_gosma:'slash',q_tirano:'gold','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'ice'};
+const TOM_CHEFE={d_rex:'fire',q_fera:'ice',q_gosma:'slash',q_tirano:'gold',cp_sineiro:'gold',ea_mordran:'ice',nx_baltor:'slash','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'ice'};
 const lados=[-1,1];
 const naCasa=(casas,q)=>casas.some(c=>c.gx===q.gx&&c.gy===q.gy);
 // Uma casa sim, outra não, em xadrez: enche a área sem pôr um efeito por casa.
@@ -185,6 +185,32 @@ const CHEFES={
   debandada:{aviso({m,s,h,se,e}){for(const t of [.8,2.05]){tocaEm('qx-ground-slam',m,'punho',{delay:t,se,dy:12});tocaEm('qx-boss-roar-wave',m,null,{delay:t,se,dy:0})}h.fases.filter(f=>f.bando).forEach(f=>e('qx-landing-dust',f.bando.de*32+16,f.casas[0].y+6,{delay:Math.max(0,f.t-.5),flip:f.bando.s<0,se}))},
    golpe({f,i,casas,o,e}){if(f.bando)correria(f.bando,o);const c=casas[(i*5)%casas.length];if(c&&i%2===0)e('qx-dash-dust',c.x,c.y+6,{flip:i%4>0,piso:fundo(c,o)})}}}
  // [/selo cenas-15]
+ // [selo cenas-dungeons]
+ // Os chefes das três dungeons. Base pixelfx, nas cores de cada um; o sino que cai, o pêndulo e a âncora são a própria arte do dono.
+ ,cp_sineiro:{usa:['ca-luz','ol-onda%ambar','mi-racha','po','bt-ouro','bt-luz','aco-golpe','mi-estouro','qx-metal-clang'],
+  dobre:{aviso({m,h,s,se}){for(const t of [.35,.8,1.18])toca('ca-luz',s*34,-24,{follow:m,flip:s<0,delay:t,se})},
+   golpe({m,o,s,f,casas,e}){if(!f.eco){e('aco-golpe',m.x+s*46,m.y+2,{flip:s<0});e('mi-racha',m.x+s*46,m.y+6,{piso:true});e('ol-onda%ambar',m.x+s*30,m.y+4,{piso:true})
+     for(const j of [0,.13,.26])ondaDeSom(o.x+s*20,o.y-8,s,9*32,.62,j)}casas.filter(c=>(c.gx*2+c.gy)%5===0).forEach((c,k)=>e(k%2?'bt-ouro':'bt-luz',c.x,c.y+8,{delay:.01*k,flip:s<0}))}},
+  sinos:{aviso({h,se,e}){const [a,b]=h.fases;a.sinos.forEach((q,j)=>{sinoQueCai(q,a.t,b?b.t:a.t+.5,j,se);e('po',q.x,q.y+4,{delay:a.t,flip:j%2>0,se})})},
+   golpe({f,i,casas,o,e}){f.sinos.forEach((q,j)=>{if(!i){e('mi-racha',q.x,q.y+6,{piso:true});e('aco-golpe',q.x,q.y+4,{flip:j%2>0});return}e('ol-onda%ambar',q.x,q.y+5,{piso:true});e('ca-luz',q.x-15,q.y+2)});if(i)casas.filter(c=>(c.gx+c.gy*3)%7===0).forEach((c,k)=>e(k%2?'bt-ouro':'bt-luz',c.x,c.y+8,{delay:.004*k,flip:k%4>1}))}},
+  pendulo:{aviso({h,se}){for(const k of [0,1]){const l=h.fases.filter(f=>f.metade===k);if(!l.length)continue;const xs=l.flatMap(f=>f.casas.map(c=>c.x)),a=Math.min(...xs)-24,b=Math.max(...xs)+24,s=l[0].rumo;l[0].linhas.forEach((gy,j)=>j%2===0&&penduloDe(s>0?a:b,s>0?b:a,gy*32+20,l[0].t,l.at(-1).t+.1,se))}},
+   golpe({casas,f,o,e}){for(const [k,l] of linhasDe(casas).entries()){const c=l[Math.floor(l.length/2)];if(k%2===0)e('po',c.x,c.y+9,{flip:f.rumo>0,piso:fundo(c,o)});else e('bt-ouro',c.x,c.y+6,{flip:f.rumo<0})}}}},
+ ea_mordran:{usa:['ca-gelo','qx-water-geyser','qx-water-splash','qx-water-dive-splash','qx-tidal-wave','qx-ripple','qx-water-cast','me-poca%agua','lv-anel','mi-racha','po'],
+  diluvio:{aviso({m,h,s,se,e}){h.fases.forEach((f,i)=>{toca('ca-gelo',s*42,-24,{follow:m,flip:s<0,delay:Math.max(0,f.t-.45),se});f.alvos.forEach(q=>e('qx-ripple',q.x,q.y+6,{delay:f.t-.75,piso:true,se}))})},
+   golpe({f,e}){f.alvos.forEach((q,j)=>{e('qx-water-geyser',q.x,q.y+8,{bate:0,flip:j%2>0});const n=[3,5,7][f.onde];for(let k=0;k<n;k++){const a=k/n*Math.PI*2+.4,x=q.x+Math.cos(a)*f.raio*24,y=q.y+Math.sin(a)*f.raio*18;e(k%2?'qx-water-geyser':'qx-water-dive-splash',x,y+8,{bate:.05,flip:k%2>0,piso:y<q.y})}for(const [x,y] of [[0,2],[-24,12],[26,-6]].slice(0,1+f.onde))e('me-poca%agua',q.x+x,q.y+y+6,{volta:f.fica.seg,some:.5,surge:.2,piso:true});respingo(q,AGUA,12+f.onde*4)})}},
+  arrasto:{aviso({m,h,s,se}){const [a,b]=h.fases;ancoraDe(m,s,a.ponta,a.t,b.t,se)},
+   golpe({m,o,s,i,f,casas,e}){const q=f.ponta;if(!i){e('mi-racha',q.x,q.y+6,{piso:true,flip:s<0});e('qx-water-splash',q.x,q.y+8,{flip:s<0});casas.forEach((c,k)=>k%3===1&&e('po',c.x,c.y+8,{flip:s<0,delay:.012*k}));return}
+    for(const [k,l] of linhasDe(casas).entries()){const a=s>0?l[l.length-1]:l[0],b=s>0?l[0]:l[l.length-1];emit('qx-tidal-wave',a.x,a.y+11,{to:{x:b.x,y:b.y+11},duration:.5,life:.6,fase:3,some:.18,flip:s>0,piso:fundo(a,o)});const c=l[Math.floor(l.length/2)];e('qx-water-dive-splash',c.x+k*12,c.y+9,{delay:.08,flip:k%2>0})}}},
+  ressaca:{aviso({m,h,s,se}){for(const f of h.fases)toca('ca-gelo',s*42,-24,{follow:m,flip:s<0,delay:Math.max(0,f.t-.5),se})},
+   golpe({o,casas,i,g,e}){const k=g.par?1:-1;if(!i)e('lv-anel',o.x,o.y+5,{alfa:.7});for(const l of linhasDe(casas))l.forEach((c,j)=>{if((j+c.gy+i)%4===0)emit('qx-tidal-wave',c.x-k*18,c.y+11,{to:{x:c.x+k*30,y:c.y+11},duration:.42,life:.54,fase:3,some:.16,flip:k<0,piso:fundo(c,o)});else if((j+c.gy+i)%4===2)e(j%3?'qx-water-dive-splash':'qx-water-geyser',c.x,c.y+9,{bate:.03+.004*j,flip:j%2>0,piso:fundo(c,o)})})}}},
+ nx_baltor:{usa:['ca-acido','qx-acid-glob-flight','qx-acid-glob-impact','qx-acid-pool-bubble','cai-acido','me-nuvem','mb-mordida-acida','mi-racha','po','qx-landing-dust'],
+  regurgito:{aviso({m,h,s,se}){for(const t of [.7,1.15])toca('ca-acido',s*10,-42,{follow:m,flip:s<0,delay:t,se});h.fases.forEach((f,j)=>{const l=[...f.casas].sort((a,b)=>Math.hypot(b.x-h.o.x,b.y-h.o.y)-Math.hypot(a.x-h.o.x,a.y-h.o.y));[0,.22,.45,.68,.9].forEach((q,k)=>{const c=l[Math.floor(q*l.length)];if(c)arco('qx-acid-glob-flight',m,'boca',{x:c.x,y:c.y+4},.36-.02*k,{delay:f.t-.34+.03*k,alto:58-9*k,se,k:j*5+k})})})},
+   golpe({f,casas,o,e}){xadrez(casas,f.jato).filter((c,k)=>k%3===0).forEach((c,k)=>{e(k%2?'qx-acid-glob-impact':'cai-acido',c.x,c.y+8,{bate:.02+.012*k,flip:c.x<o.x,piso:fundo(c,o)});e('qx-acid-pool-bubble',c.x+(k%2?10:-8),c.y+9,{delay:.1,volta:f.fica.seg,some:.6,surge:.15,piso:true,flip:k%2>0})})}},
+  bolhas:{aviso({m,h,s,se,e}){toca('ca-acido',s*10,-42,{follow:m,flip:s<0,delay:.5,se});for(const f of h.fases)f.bolhas.forEach((q,j)=>{for(const [x,y] of [[0,0],[-9,5],[10,3]])e('qx-acid-pool-bubble',q.x+x,q.y+y+6,{delay:(f.de||0)+.05*j,volta:f.t-(f.de||0)-.05*j,surge:.2,some:.08,se,flip:x<0})})},
+   golpe({f,e}){f.bolhas.forEach((q,j)=>{e('cai-acido',q.x,q.y+8,{bate:0,flip:j%2>0});respingo(q,VERDE,16);for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]])for(const d of x?[1.4,3]:[1.5,2.8]){const X=q.x+x*d*32,Y=q.y+y*d*32;if(f.casas.some(c=>Math.abs(c.x-X)<=16&&Math.abs(c.y-Y)<=16))e(d>2?'qx-acid-pool-bubble':'qx-acid-glob-impact',X,Y+8,{delay:.03*d,flip:x<0,piso:y<0})}e('me-nuvem',q.x,q.y+8,{delay:.05,volta:.9,some:.5,surge:.2,alfa:.5})})}},
+  fome:{aviso({m,h,se}){h.viaja.forEach(v=>{let x;toca('po',0,0,{delay:v.t,se,onde:()=>{x??=[m.x,m.y+4];return x}})})},
+   golpe({f,s,m,e}){const q=f.centro,k=m.flip?-1:1,n=1+f.mordida;for(let j=0;j<n;j++)e('mb-mordida-acida',q.x+k*(26+j*22),q.y-18+(j%2?14:0),{bate:.02+j*.03,flip:k<0});e('mi-racha',q.x+k*20,q.y+6,{piso:true,flip:k<0});e('qx-landing-dust',q.x,q.y+6,{piso:true});if(n>1)for(const t of lados)e('po',q.x+t*f.raio*28,q.y+8,{flip:t<0});respingo({x:q.x+k*30,y:q.y},VERDE,8+f.mordida*6)}}}
+ // [/selo cenas-dungeons]
  ,d_rex:{usa:['mb-mordida','mi-racha','mi-estouro','mi-espinho','mi-fenda','an-cratera','pyro-meteorito','pyro-chao','gr-onda','ch-onda','po'],
   bote:{aviso({m,s,h,e}){e('po',m.x-s*34,m.y+4,{flip:s>0,delay:h.fases[0].t-.3})},golpe({m,s,e}){e('mb-mordida',m.x+s*88,m.y-14,{flip:s<0,bate:0});e('mi-racha',m.x+s*92,m.y+6,{flip:s<0,delay:.03,piso:true});e('po',m.x+s*54,m.y+5,{flip:s<0,delay:.05})}},
   // Sobe, cai em cima da marca e a terra corre em volta.
@@ -223,6 +249,31 @@ const QUEDA={
  q_fera(m){toca('qx-landing-dust',m.x,m.y+6,{delay:.4});toca('qx-stars',m.x,m.y-30,{delay:.55})}
 };
 // [/selo mao-10-ao-50]
+// [selo desenhos-dungeons]
+// O que as cenas das três dungeons desenham com a arte do próprio dono: o sino caído do Sino Voraz e a âncora do Mordran (sprites-dungeons.js).
+const sinoDe=(c,x,y,flip)=>RPFull.draw(c,'cp_sino','death',2,x,y,1,flip);
+// O som do sino: três arcos em pontos de 2 px que correm para a frente e abrem com a distância.
+function ondaDeSom(x,y,s,alcance,t,atraso){emit('som',x,y,{delay:atraso,life:t,desenha(c,ev,now){const u=(now-ev.start)/t,r=24+alcance*u;c.globalAlpha=Math.min(1,(1-u)*2.4);
+ for(let a=-31;a<=31;a+=Math.max(.6,110/r)){const q=a/180*Math.PI,X=Math.round((x+s*Math.cos(q)*r)/2)*2,Y=Math.round((y+Math.sin(q)*r*.92)/2)*2;c.fillStyle='#7a4312';c.fillRect(X-s*4,Y,4,4);c.fillStyle=Math.abs(a)>24?'#f0a93c':'#ffd968';c.fillRect(X-2,Y,4,4);if(Math.abs(a)<18){c.fillStyle='#fff7cf';c.fillRect(X,Y,2,2)}}c.globalAlpha=1}})}
+// O sino despenca na hora do dano, fica no chão tremendo e bate de novo quando a sala toda soa.
+function sinoQueCai(q,cai,soa,j,se){const x=q.x,y=q.y+10,de=Math.max(0,cai-.5);
+ emit('sino-sombra',x,y,{life:cai,piso:true,se,desenha(c,ev,now){const u=(now-ev.start)/cai;c.globalAlpha=.15+.35*u;c.fillStyle='#0d0a12';c.beginPath();c.ellipse(x,y,6+16*u,2+5*u,0,0,7);c.fill();c.globalAlpha=1}});
+ emit('sino-cai',x,y,{delay:de,life:soa-de+.7,se,desenha(c,ev,now){const t=now-ev.start+de;let dx=0,dy=0;if(t<cai){const u=(cai-t)/(cai-de);dy=-300*u*(2-u)}else if(t<cai+.18)dy=-Math.round(6*Math.sin((t-cai)/.18*Math.PI));
+   if(t>soa-.35&&t<soa+.25)dx=Math.round(Math.sin(t*46))*2;if(t>soa+.2)c.globalAlpha=Math.max(0,1-(t-soa-.2)/.5);sinoDe(c,x+dx,y+dy,j%2>0);c.globalAlpha=1}})}
+// Um sino pendurado passa de um lado ao outro da linha, baixo no meio e alto nas pontas.
+function penduloDe(x0,x1,y,de,ate,se){const antes=.45,s=Math.sign(x1-x0);emit('pendulo',(x0+x1)/2,y,{delay:Math.max(0,de-antes),life:ate-de+antes+.35,se,desenha(c,ev,now){const t=now-ev.start-antes,u=clamp(t/(ate-de),0,1),X=x0+(x1-x0)*u,sobe=v=>-Math.round(54*(2*v-1)**2),Y=y+6+sobe(u)-(t<0?Math.round(-t*150):0),cx=(x0+x1)/2,ty=y-300;
+  c.globalAlpha=Math.min(1,(t+antes)*5,(ate-de+.35-t)*4);if(c.globalAlpha<=0)return;c.fillStyle='#2a1c14';for(let k=0;k<=1;k+=.045)c.fillRect(Math.round((cx+(X-cx)*k)/2)*2-1,Math.round((ty+(Y-34-ty)*k)/2)*2,2,6);
+  c.save();c.globalAlpha*=.3;c.fillStyle='#0d0a12';c.beginPath();c.ellipse(X,y+8,16,5,0,0,7);c.fill();c.restore();sinoDe(c,Math.round(X),Y,s<0);c.globalAlpha=1}})}
+// A âncora sai da mão dele, crava na ponta da linha e volta raspando o chão, presa na corrente.
+function ancoraDe(m,s,q,vai,volta,se){const sai=vai-.24;emit('ancora',q.x,q.y,{delay:sai,life:volta-sai+.18,se,desenha(c,ev,now){const t=now-ev.start+sai,a={x:m.x+s*(t<volta-.42?25:20),y:m.y-24},cravada=t>=vai&&t<volta-.42,u=t<vai?(t-sai)/.24:cravada?1:1-Math.min(1,(t-volta+.42)/.5),x=a.x+(q.x-a.x)*u,y=t<vai?a.y+(q.y+4-a.y)*u-Math.sin(u*Math.PI)*26:q.y+4+(cravada?0:Math.round(Math.sin(t*50)));
+  corrente(c,a,{x:x-s*8,y:y-14},cravada?.6:0);RPFull.draw(c,'ea_mordran','ancora',0,Math.round(x),Math.round(y+4),1,s<0)}})}
+// A queda dos três chefes das dungeons.
+Object.assign(QUEDA,{
+ cp_sineiro(m,s){toca('qx-metal-clang',m.x+s*34,m.y-4,{delay:.3});toca('ol-onda%ambar',m.x+s*34,m.y+4,{delay:.32,piso:true});toca('po',m.x,m.y+4,{delay:.45})},
+ ea_mordran(m,s){toca('qx-landing-dust',m.x-s*10,m.y+6,{delay:.55});toca('qx-water-dive-splash',m.x-s*26,m.y+8,{delay:.6});toca('qx-ripple',m.x,m.y+8,{delay:.65,piso:true})},
+ nx_baltor(m,s){toca('qx-landing-dust',m.x,m.y+6,{delay:.5});toca('qx-acid-pool-bubble',m.x+s*20,m.y+6,{delay:.5,volta:1.6,some:.6,surge:.3,piso:true})}
+});
+// [/selo desenhos-dungeons]
 // [selo correria-15]
 // Os raptores da debandada: a mesma arte dos que moram no vale, um por linha e outro atrás, no passo da área que machuca.
 function correria({linhas,s,de,ate,n},o){

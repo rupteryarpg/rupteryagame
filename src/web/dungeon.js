@@ -113,7 +113,7 @@ const RPDungeon=window.RPDungeon=(()=>{
   if(entrada&&entrada.mapa===z.id&&Lateral.zonas[z.key].faixas[entrada.f-1]===f){
    const x=x0+xEntrada();if(x+90<cx||x-90>cx+vw)return
    if(entrada.M.mundo){fenda(c,Math.round(x),yh,entrada.M.mundo,t);placa(c,Math.round(x),yh-82,entrada.M.nome,entrada.foi?'Já explorada':'Dungeon · fecha em '+mm(entrada.fim-agora()),entrada.foi?'#b8ab98':'#ffd98a');return}
-   const A=ARTE[entrada.M.tema],i=imagem(entrada.M.tema),y=yh+17 // o pé entra no chão: a copa e a cruz cabem na tela deitada
+   const A=ARTE[entrada.M.porta],i=imagem(entrada.M.porta),y=yh+17 // o pé entra no chão: a copa e a cruz cabem na tela deitada
    if(i){const X=Math.round(x-A.w/2),q=Math.floor(t*8)%A.n;c.drawImage(i,q*A.w,0,A.w,A.h,X,y-A.h,A.w,A.h);if(A.luz&&!entrada.foi)brilho(c,X+A.luz[0],y-A.h+A.luz[1],A.luz[2],A.luz[3],t)}
    else{c.fillStyle='#120c12';c.beginPath();c.ellipse(x,y-26,30,34,0,Math.PI,0);c.rect(x-30,y-26,60,26);c.fill();brilho(c,x,y-24,46,'#c98a3a',t)}
    placa(c,Math.round(x),yh-70,entrada.M.nome,entrada.foi?'Já explorada':'Dungeon · fecha em '+mm(entrada.fim-agora()),entrada.foi?'#b8ab98':'#ffd98a')

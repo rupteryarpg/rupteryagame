@@ -1,5 +1,6 @@
 """Mapas das quests do 10 ao 45: os sete mundos que o dono mandou em 25/12/2026 (Rupterya-Codigo-Leve.zip, pasta cenas/), quatro trechos cada um.
 A arte é dele e fica como veio; aqui só entram os retoques que a revisão pediu, um por função, para ficar no padrão dos nossos mapas.
+Desde 26/12/2026 os arquivos lateral-arte-rx-*.js do jogo são os do pacote Rupturas_Compacto, com retoques_do_pacote.py: este script refaz a arte anterior.
 Uso: python3 -I arte/lateral/rupturas_dono.py <pasta cenas do pacote> [mundos]      gera ../../lateral-arte-rx-<mundo>.js"""
 import sys,os,re,json,base64,io
 import numpy as np

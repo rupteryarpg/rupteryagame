@@ -80,7 +80,7 @@ function tune(){
  }
  for(const [id,c] of Object.entries(MOB_TYPES)){
   if(c.passive)continue;
-  const reach=id.startsWith('w_satyr')?7:({'q_maestro':5,'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,'w_rainha':5,fly:5,inf_diabrete:5,inf_cranio:4,inf_olho:5,inf_anciao:4,pg_inchado:3,pg_putrido:3,inf_cabeca:4,inf_vela:5,inf_cranio_azul:4,inf_arvore:5,inf_krampus:4,inf_caldeirao:5,d_dilo:5,d_rex:2})[window.RP_VARIANTES?.[id]==='w_skull'?'w_skull':id]||1;
+  const reach=id.startsWith('w_satyr')?7:({'q_maestro':5,'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,'w_rainha':5,fly:5,inf_diabrete:5,inf_cranio:4,inf_olho:5,inf_anciao:4,pg_inchado:3,pg_putrido:3,inf_cabeca:4,inf_vela:5,inf_cranio_azul:4,inf_arvore:5,inf_krampus:4,inf_caldeirao:5,d_dilo:5,d_rex:2,cp_pavio:4,ea_draco:4,nx_cuspidor:4,cp_sineiro:2,ea_mordran:2,nx_baltor:2})[window.RP_VARIANTES?.[id]==='w_skull'?'w_skull':id]||1;
   c.range=reach;
   // Os seis chefes e seus Ecos usam as três habilidades de FRONTIERS.
   if(c.boss)continue;
@@ -89,6 +89,7 @@ function tune(){
    c.skills=[{name:(arrow?'Flecha':fire?'Brasa':toxic?'Veneno':'Orbe arcano')+' · '+reach+' SQMs',type:'bolt'},{name:arrow?'Salva tripla':fire?'Meteoro':toxic?'Nuvem tóxica':'Fenda astral',type:'rain'}]
   }
   if(/^w_satyr[123]$/.test(id))c.skills[0].name=({w_satyr1:'Faísca verde',w_satyr2:'Raio violeta',w_satyr3:'Melodia encantada'})[id]+' · 7 SQMs';
+  const longe={cp_pavio:['Fogo fúnebre','Pavio que cai'],ea_draco:['Jato de sal','Coluna de sal'],nx_cuspidor:['Cuspe de praga','Chuva de praga']}[id];if(longe){c.skills[0].name=longe[0]+' · 4 SQMs';c.skills[1].name=longe[1]}
   if(id==='w_eye')c.skills=[{name:'Raio ocular · 6 SQMs',type:'bolt'},{name:'Pulso ocular',type:'rain'}];
   if(c.front&&reach===1&&RPBestiary.moves[id])c.skills=RPBestiary.moves[id].map(name=>({name,type:'contact'}));
   else if(c.front&&reach===1)c.skills=[{name:id==='w_harpy'?'Garras cortantes':'Corte frontal',type:'arc'}];

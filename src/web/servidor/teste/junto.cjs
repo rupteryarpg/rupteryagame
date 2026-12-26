@@ -86,7 +86,7 @@ caso('sala de chefe em party: a mesma habilidade nas duas telas, na mesma hora, 
 // O chefe batia só em quem abriu a sala, ou em quem estava colado nele (23/12/2026). Agora ele divide os alvos, e a resposta lenta não tira o golpe de ninguém.
 caso('quem entra depois no chefe e fica longe dele também é atacado, e apanha mesmo com a resposta lenta',async()=>{
  for(const q of [a,b]){await q.evaluate(()=>Salas.exit());await junto(q,()=>!Salas.active()&&!Frontier.huntAt(p)?.room)}
- const entra=async q=>{await espera(900);await q.evaluate(()=>Salas.open('w_gryphon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
+ const entra=async q=>{await espera(900);if(await q.evaluate(()=>Salas.active()))return;/* a party segue o líder: já entrou junto */await q.evaluate(()=>Salas.open('w_gryphon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
  await entra(a);await a.evaluate(()=>{const m=Salas.boss();place(p,m.gx-1,m.gy);path=[]});await espera(5000);await entra(b)
  await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+6,m.gy);path=[]});await espera(2500)
  // De quem é a vez, na tela que controla o chefe.
