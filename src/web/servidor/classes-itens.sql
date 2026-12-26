@@ -483,7 +483,7 @@ begin
             if random()*100<(f->>'crit')::numeric then criticos:=criticos||jsonb_build_array(jsonb_build_array('sala:'||(g->>0),$b$]])
   ) v(nome,trocas) loop
     select pg_get_functiondef(p.oid) into strict src from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='rp_pixel_private' and p.proname=r.nome;
-    novo:=src;
+    novo:=replace(src,'passiva_uso(st,f,k,agora)','passiva_uso(st,f,agora)'); -- depois deste, passiva-do-set.sql roda de novo
     foreach t slice 1 in array r.trocas loop
       if position(t[2] in novo)>0 then continue; end if; -- já aplicado
       if (length(novo)-length(replace(novo,t[1],'')))/length(t[1])<>1 then raise exception 'classes-itens: % mudou (%)',r.nome,left(ltrim(t[1]),70); end if;
