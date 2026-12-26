@@ -3947,5 +3947,15 @@
 "Moscas da Praga":"Чумные мухи",
 "Ruptura de teste aberta: {0}. Sem prêmio.":"Открыт тестовый разлом: {0}. Без награды.",
 "Ruptura de teste vencida. Sem prêmio.":"Тестовый разлом пройден. Без награды.",
-"Teste · começa em {0}":"Тест · начнётся через {0}"
+"Teste · começa em {0}":"Тест · начнётся через {0}",
+"Criar senha nova":"Новый пароль",
+"Esqueci a senha":"Забыли пароль?",
+"Lembrou a senha?":"Вспомнили пароль?",
+"Salvar senha":"Сохранить пароль",
+"Enviar link":"Отправить ссылку",
+"Se este e-mail tem conta, o link para criar a senha nova chega em alguns minutos. Olhe também o spam.":"Если на эту почту есть аккаунт, ссылка для нового пароля придёт через несколько минут. Проверьте и папку «Спам».",
+"Senha trocada. Entre com a senha nova.":"Пароль изменён. Войдите с новым паролем.",
+"Este link venceu ou já foi usado. Tente entrar ou peça outro em Esqueci a senha.":"Ссылка устарела или уже использована. Попробуйте войти или запросите новую: «Забыли пароль?».",
+"E-mail confirmado. Faça login.":"Почта подтверждена. Войдите в игру.",
+"A senha nova precisa ser diferente da antiga.":"Новый пароль должен отличаться от старого."
 }
