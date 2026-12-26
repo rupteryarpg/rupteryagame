@@ -97,11 +97,17 @@ def pecas(q):
     if q['gcab']:                                                     # cabeça pendida: rosto e olhos giram juntos em torno do pescoço
         t=gira({**CABECA,**(FECHA_P if f else OLHO_P),**(FECHA_L if f else OLHO_L)},q['gcab'],48,49);o['cabeca']=anda(t,*q['cab']);del o['olho_perto'],o['olho_longe']
     h=q['mao'];parada=h==(55,53) or q['rig']
+    empunhadura=(h[0]-55,h[1]-53)
     if not q['semcetro']:
-        (a,b),(c,d)=q['cet'];o['cetro']=anda(CETRO,*q['tor']) if q['rig'] and not q['luz'] else dict(CETRO) if ((a,b),(c,d))==((55,47),(55,66)) and not q['luz'] else cetro(a,b,c,d,q['luz'])
+        # Sem ângulo de ataque, a cruz e a haste acompanham a mesma mão pixel a pixel.
+        if q['cet'] is None:
+            o['cetro']=anda(CETRO,*empunhadura)
+        else:
+            (a,b),(c,d)=q['cet']
+            o['cetro']=anda(CETRO,*q['tor']) if q['rig'] and not q['luz'] else dict(CETRO) if ((a,b),(c,d))==((55,47),(55,66)) and not q['luz'] else cetro(a,b,c,d,q['luz'])
     s_=(q['tor'][0]+q['incl'],q['tor'][1]);o['ombro_longe']=anda(OMBRO_L,*s_)
     o['antebraco_longe']=anda(ANTE_L,*(q['tor'] if q['rig'] else (0,0))) if parada else manga(*h,*s_)
-    o['mao_longe']=anda(MAO_L,h[0]-55,h[1]-53)
+    o['mao_longe']=anda(MAO_L,*empunhadura)
     a,m=PERTO[q['bp']];o['antebraco_perto'],o['mao_perto']=A(a,'mp'),A(m,'mp');o['ombro_perto']=anda(OMBRO_P,*s_)
     return sorted([(n,3.2 if n=='cetro' and q['atras'] else Z[n],{k:c for k,c in p.items() if 0<=k[1]<=CHAO and 0<=k[0]<W}) for n,p in o.items() if p],key=lambda t:t[1])
 def junta(q):

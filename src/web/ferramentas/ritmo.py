@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image
 RAIZ=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');DOCS=os.path.join(RAIZ,'..','..','docs');REGUA=os.path.join(DOCS,'regua-ritmo.json');RECUSADO=os.path.join(DOCS,'referencias','reprovados','movimento')
 W,H,CX,CY=96,80,48,74
-FPS=dict(arch=(10,14),clerig=(7,13))      # quadros por segundo parado e andando que o jogo dá a cada herói; os outros, 7 e 11 (game.js → render, `fps` das folhas)
+FPS=dict(arch=(7,11),clerig=(7,13))      # quadros por segundo parado e andando que o jogo dá a cada herói; os outros, 7 e 11 (game.js → render, `fps` das folhas)
 def palco(q,bx,pe):
     S=Image.new('RGBA',(W*3,H*3));S.paste(q,(W+round(CX-bx),H+round(CY-pe)));a=np.asarray(S.crop((W,H,W*2,H*2))).astype(np.int32)
     return np.where(a[...,3]>127,a[...,0]*65536+a[...,1]*256+a[...,2],-1)

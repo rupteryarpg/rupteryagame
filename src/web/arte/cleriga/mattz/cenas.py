@@ -10,18 +10,19 @@ def parado(pisca=()):
     for i,d in enumerate(DESCE):
         pulso=DESCE[i-1]
         a=[0,0,-1,-1,-1,-1,0,0,1,1,1,0,0,0][i]
-        t=int(i in (6,7,8))
         r.append(Q(cab=(0,d),tor=(0,d),aur=(0,a),mp=(0,DESCE[i-1]),
-                   mao=(55,53+pulso),cet=((55+t,47+pulso),(55-t,66+pulso)),
+                   mao=(55,53+pulso),cet=None,
                    saia=SAIA_[pulso],top=57+pulso,rabo=(DESCE[i-2],DESCE[i-3]),olho=i in pisca))
     return r
 # ANDAR: 8 quadros, pernas aprovadas no Arqueiro; o cetro vai na mão de trás e a outra balança no sentido oposto
 C=['apoio','atras','ponta','recolhe','passa','alcanca','frente','recebe'];B8=[0,1,1,0,0,1,1,0]
-BP=['solto','f1','f2','f1','solto','t1','t2','t1'];HX=[55,54,53,54,55,56,57,56];TOPO=[1,1,2,1,1,1,0,1];CX=[45,44.5,45,45,45,44.5,45,45];BY=[(66,66),(66,67),(66,67),(66,66),(66,66),(66,67),(66,67),(66,66)]
+BP=['solto','f1','f2','f1','solto','t1','t2','t1'];HX=[56,56,56,57,58,58,58,57];CX=[45,44.5,45,45,45,44.5,45,45];BY=[(66,66),(66,67),(66,67),(66,66),(66,66),(66,67),(66,67),(66,66)]
 ANDAR=[]
 for i in range(8):
     b=B8[i];hx=HX[i];hy=53+b;m=[0,-1,0,1,0,-1,0,1][i]
-    ANDAR.append(Q(cab=(0,B8[i-1]),tor=(0,b),aur=(0,B8[i-2]),bp=BP[i],mao=(hx,hy),cet=((hx+TOPO[i],hy-6),(hx-TOPO[i],hy+12)),perto=C[i],longe=C[(i+4)%8],
+    # Cabeça e ombros sobem juntos. A auréola acompanha a cabeça por padrão.
+    eixo=(0,b)
+    ANDAR.append(Q(cab=eixo,tor=eixo,bp=BP[i],mao=(hx,hy),cet=None,perto=C[i],longe=C[(i+4)%8],
         saia=pano(57+b,*BY[i],CX[i],0,m),top=57+b,meio=m,cabelo_=(1.25,PI2*i/8,2.6,1.5)))
 # ATAQUE (Lança de luz): 12 quadros, no jeito dos originais: recolhe e segura, estoca de uma vez com o corpo todo, segura a pose do golpe, volta curto. A luz sai da cruz do cetro, no quadro 6
 _v=dict(aurluz=True)
@@ -90,7 +91,9 @@ def saida(poses):
         for k in ('perto','longe','saia','top','meio','qx'):q[k]=passo[k]
         r.append(q)
     return r
-PARADA=[gesto(57,47,-2,19,1,0,'t1',vento=2),gesto(56,47,-1,19,0,vento=1)]
+PARADA=[Q(cab=(0,1),tor=(0,1),aur=(0,0),mao=(56,53),cet=None,bp='t1',
+          top=58,saia=1,cabelo_=(.7,2,2,1.1)),
+        Q(mao=(55,53),cet=None,cabelo_=(.7,1,1,.55))]
 SAIDAS={'attack':saida(BASICO[7:9]),'lance':saida([gesto(67,48,-16,10,2,3,'f2',vento=2),ATAQUE[10],BASICO[8]]),
         'heal':saida(CURA[9:11]),'ground':saida(SOLO[9:11]),'miracle':saida(MILAGRE[10:12]+[BASICO[8]])}
 # DANO: clarão, joga o corpo para trás, volta
