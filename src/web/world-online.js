@@ -617,7 +617,7 @@ function partyScreen(){
 function drawParty(){
  const signature=JSON.stringify(partyState);if(signature!==partySignature){partySignature=signature;
  const st=$id('rp-party-status'),members=$id('rp-party-members'),invite=$id('rp-party-invite'),out=$id('rp-party-out');
- st.textContent=partyState?.party_id?'Grupo ativo · '+partyState.members.length+'/5':'Sem grupo';members.replaceChildren();invite.replaceChildren();out.replaceChildren();
+ st.textContent=partyState?.party_id?'Grupo ativo · '+partyState.members.length+'/'+RPDungeon.G.party.max:'Sem grupo';members.replaceChildren();invite.replaceChildren();out.replaceChildren();
  for(const m of partyState?.members||[]){const row=document.createElement('div');row.className='rp-party-member';const name=document.createElement('span');name.textContent=(m.leader?'★ ':'')+m.nick+' · Nv. '+m.level+' · '+(m.online?m.hp+'%':'Offline');row.append(name);
  if(mandaNaParty()&&m.id!==self?.id){const k=document.createElement('button');k.type='button';k.textContent='Remover';k.onclick=()=>partyRequest('kick',{target:m.id});row.append(k)}members.append(row);}
  if(partyState?.invitation){const inv=partyState.invitation,t=document.createElement('span');t.textContent=inv.nick+' convidou você';invite.append(t);for(const [label,op] of [['Aceitar','accept'],['Recusar','decline']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>partyRequest(op);invite.append(b)}const key=inv.from+'|'+inv.expires_at;if(key!==lastInvite)lastInvite=key;}

@@ -6,11 +6,11 @@ const {criar}=require('./banco.cjs'),P='rp_pixel_private.',arq=f=>fs.readFileSyn
 ;(async()=>{const b=await criar({url:process.env.RP_PG_URL}),U=[];for(let k=0;k<4;k++){const u=await b.usuario();u.nick='Jogador '+(k+1);await u.jogo('join',{class_id:'glad',nick:u.nick});await u.jogo('sync',{class_id:'glad',x:1040,y:784,dir:3,vida:150});U.push(u)}
  const [A,B,C,D]=U,pt=(u,op,x={})=>u.rpc('rp_pixel_party',{op,payload:x}),vivo=(...l)=>b.sql(`update ${P}players set updated_at=now() where user_id=any($1)`,[l.map(u=>u.id)]),fora=u=>b.sql(`update ${P}players set updated_at=now()-interval '1 minute' where user_id=$1`,[u.id])
  const chama=async(q,u)=>{await vivo(...U);await pt(q,'invite',{target:u.id});return pt(u,'accept')}
- await chama(A,B);const r=await chama(A,C);assert.equal(r.members.length,3);const id=r.party_id
- // O líder sai: a party é a mesma, e quem entrou primeiro assume. Um convite dele em aberto continua valendo.
- await vivo(...U);await pt(A,'invite',{target:D.id});await pt(A,'leave');let s=await pt(B,'status');assert.equal(s.party_id,id);assert.equal(s.leader,B.id);assert.deepEqual(s.members.map(m=>m.id),[B.id,C.id]);assert.equal((await pt(A,'status')).party_id,null)
- s=await pt(D,'accept');assert.equal(s.party_id,id);assert.equal(s.members.length,3)
- // Quem está fora do jogo não assume: a vez é de quem está jogando.
+ const r=await chama(A,B),id=r.party_id
+ // O líder sai: a party é a mesma, e quem ficou assume. Um convite dele em aberto continua valendo.
+ await vivo(...U);await pt(A,'invite',{target:C.id});await pt(A,'leave');let s=await pt(B,'status');assert.equal(s.party_id,id);assert.equal(s.leader,B.id);assert.deepEqual(s.members.map(m=>m.id),[B.id]);assert.equal((await pt(A,'status')).party_id,null)
+ s=await pt(C,'accept');assert.equal(s.party_id,id);assert.deepEqual(s.members.map(m=>m.id),[B.id,C.id]);s=await chama(B,D);assert.equal(s.members.length,3)
+ // Quem está fora do jogo não assume, mesmo tendo entrado antes: a vez é de quem está jogando.
  await vivo(...U);await fora(C);await pt(B,'leave');s=await pt(D,'status');assert.equal(s.leader,D.id)
  // Líder fora do jogo: antes de 10 s só ele manda; depois, quem ficou convida e assume.
  await b.sql(`update ${P}parties set leader_id=$1`,[C.id]);await vivo(...U);await assert.rejects(pt(D,'invite',{target:A.id}),/leader_only/);await fora(C);await pt(D,'invite',{target:A.id});assert.equal((await pt(D,'status')).leader,D.id);await pt(A,'accept')
