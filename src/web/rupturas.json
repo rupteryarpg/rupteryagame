@@ -1,8 +1,5 @@
 {
- "versao": 1,
- "mapa": 900,
- "nome": "Vale da Caldeira",
- "tema": "dino",
+ "versao": 2,
  "fuso": "America/Sao_Paulo",
  "horarios": [10, 15, 20],
  "cada": 0,
@@ -17,115 +14,55 @@
  "ajudaPct": 1,
  "ritmoMs": [700, 150, 200],
  "porta": [32, 24],
- "cenas": ["dino1", "dino2", "dino3", "dino4"],
- "faixas": ["Acampamento", "Mata das Cachoeiras", "Cemitério de Ossos", "Boca da Caldeira"],
- "chegada": [
-  [3, 3],
-  [60, 16],
-  [3, 29],
-  [60, 42]
- ],
+ "chegada": [[3, 3], [60, 16], [3, 29], [60, 42]],
+ "quantos": [4, 5, 12],
+ "vidaPorHeroi": 0.6,
+ "chefePorHeroi": 0.9,
+ "mapas": [900, 999],
+ "rodizio": ["gosma", "ambar", "pedra", "opera", "sol", "mar", "luas", "dino"],
+ "mundos": {
+  "gosma": {"mapa": 901, "luz": "#a8f060", "cabeca": [-1, 0], "mapaQuest": 102, "chefe": "q_gosma", "bichos": {"a": "w_slime_fenda", "b": "w_ratazana_fenda", "c": "w_ratazana_fenda"}},
+  "ambar": {"mapa": 902, "luz": "#ff8a4c", "cabeca": [0, 1], "mapaQuest": 103, "chefe": "q_tirano", "bichos": {"a": "w_raptor_fenda", "b": "w_dilo_fenda", "c": "w_dilo_fenda"}},
+  "pedra": {"mapa": 903, "luz": "#ffb060", "cabeca": [-6, 0], "mapaQuest": 104, "chefe": "q_colosso", "bichos": {"a": "w_satyr_fenda", "b": "w_cyclops_fenda", "c": "w_cyclops_fenda"}},
+  "opera": {"mapa": 904, "luz": "#d080ff", "cabeca": [4, 0], "mapaQuest": 105, "chefe": "q_maestro", "bichos": {"a": "w_satyr3_fenda", "b": "w_mimic_fenda", "c": "w_mimic_fenda"}},
+  "sol": {"mapa": 905, "luz": "#ff9a4c", "cabeca": [22, 0], "mapaQuest": 106, "chefe": "q_campeao", "bichos": {"a": "w_centaur_fenda", "b": "w_orc_fenda", "c": "w_orc_fenda"}},
+  "mar": {"mapa": 906, "luz": "#50e0e0", "cabeca": [45, 0], "mapaQuest": 107, "chefe": "q_leviata", "bichos": {"a": "w_skeleton_fenda", "b": "w_gorgon1_fenda", "c": "w_gorgon1_fenda"}},
+  "luas": {"mapa": 907, "luz": "#90a8ff", "cabeca": [60, 10], "mapaQuest": 108, "chefe": "q_fera", "ela": true, "bichos": {"a": "w_wolf_fenda", "b": "w_harpy_fenda", "c": "w_harpy_fenda"}},
+  "dino": {"mapa": 900, "luz": "#ff9a5c", "cabeca": [152, 26], "nome": "Vale da Caldeira", "tema": "dino", "cenas": ["dino1", "dino2", "dino3", "dino4"], "faixas": ["Acampamento", "Mata das Cachoeiras", "Cemitério de Ossos", "Boca da Caldeira"], "chefe": "d_rex", "bichos": {"a": "d_raptor", "b": "d_dilo", "c": "d_trik"}, "hordas": ["Bando de raptores", "Cuspidores da mata", "Manada de tricerátops", "Ninhos em alerta", "Guarda da caldeira"], "pet": "trex"}
+ },
  "bichos": {
   "d_raptor": {"vida": 0.8, "dano": 0.95},
   "d_dilo": {"vida": 0.75, "dano": 1},
   "d_trik": {"vida": 1.7, "dano": 1.25},
-  "d_rex": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5}
+  "d_rex": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "w_slime_fenda": {"vida": 0.8, "dano": 0.95},
+  "w_ratazana_fenda": {"vida": 1, "dano": 1.05},
+  "q_gosma": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "w_raptor_fenda": {"vida": 0.8, "dano": 0.95},
+  "w_dilo_fenda": {"vida": 1, "dano": 1.05},
+  "q_tirano": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "w_satyr_fenda": {"vida": 0.8, "dano": 0.95},
+  "w_cyclops_fenda": {"vida": 1, "dano": 1.05},
+  "q_colosso": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "w_satyr3_fenda": {"vida": 0.8, "dano": 0.95},
+  "w_mimic_fenda": {"vida": 1, "dano": 1.05},
+  "q_maestro": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "w_centaur_fenda": {"vida": 0.8, "dano": 0.95},
+  "w_orc_fenda": {"vida": 1, "dano": 1.05},
+  "q_campeao": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "w_skeleton_fenda": {"vida": 0.8, "dano": 0.95},
+  "w_gorgon1_fenda": {"vida": 1, "dano": 1.05},
+  "q_leviata": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "w_wolf_fenda": {"vida": 0.8, "dano": 0.95},
+  "w_harpy_fenda": {"vida": 1, "dano": 1.05},
+  "q_fera": {"vida": 35, "dano": 3.9, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}}
  },
- "golpes": {"magiaX": 2, "espera": [6, 4.5]},
- "quantos": [4, 5, 12],
- "vidaPorHeroi": 0.6,
- "chefePorHeroi": 0.9,
  "hordas": [
-  {
-   "nome": "Bando de raptores",
-   "andar": 1,
-   "bichos": [
-    [25, "d_raptor", 45, 16],
-    [26, "d_raptor", 40, 18],
-    [27, "d_raptor", 43, 14],
-    [28, "d_raptor", 37, 16],
-    [29, "d_raptor", 34, 18],
-    [30, "d_raptor", 47, 18],
-    [31, "d_raptor", 41, 15],
-    [32, "d_raptor", 36, 14],
-    [33, "d_raptor", 32, 16],
-    [34, "d_raptor", 39, 17],
-    [35, "d_raptor", 46, 15],
-    [36, "d_raptor", 34, 15]
-   ]
-  },
-  {
-   "nome": "Cuspidores da mata",
-   "andar": 1,
-   "bichos": [
-    [37, "d_dilo", 22, 16],
-    [38, "d_raptor", 17, 18],
-    [39, "d_raptor", 19, 14],
-    [40, "d_dilo", 13, 16],
-    [41, "d_raptor", 25, 18],
-    [42, "d_raptor", 10, 15],
-    [43, "d_dilo", 15, 17],
-    [44, "d_raptor", 21, 18],
-    [45, "d_raptor", 12, 18],
-    [46, "d_dilo", 8, 16],
-    [47, "d_raptor", 24, 14],
-    [48, "d_dilo", 18, 16]
-   ]
-  },
-  {
-   "nome": "Manada de tricerátops",
-   "andar": 2,
-   "bichos": [
-    [50, "d_trik", 17, 29],
-    [51, "d_raptor", 22, 31],
-    [52, "d_raptor", 20, 27],
-    [53, "d_trik", 26, 29],
-    [54, "d_raptor", 29, 31],
-    [55, "d_raptor", 14, 31],
-    [56, "d_trik", 24, 28],
-    [57, "d_raptor", 30, 27],
-    [58, "d_raptor", 19, 30],
-    [59, "d_trik", 27, 31],
-    [60, "d_raptor", 32, 29],
-    [61, "d_raptor", 16, 27]
-   ]
-  },
-  {
-   "nome": "Ninhos em alerta",
-   "andar": 2,
-   "bichos": [
-    [62, "d_trik", 42, 29],
-    [63, "d_dilo", 47, 31],
-    [64, "d_dilo", 50, 28],
-    [65, "d_raptor", 45, 27],
-    [66, "d_trik", 53, 30],
-    [67, "d_raptor", 40, 31],
-    [68, "d_dilo", 55, 28],
-    [69, "d_raptor", 44, 30],
-    [70, "d_trik", 49, 29],
-    [71, "d_raptor", 38, 28],
-    [72, "d_dilo", 52, 31],
-    [73, "d_raptor", 56, 30]
-   ]
-  },
-  {
-   "nome": "Guarda da caldeira",
-   "andar": 3,
-   "bichos": [
-    [76, "d_raptor", 43, 42],
-    [77, "d_trik", 37, 44],
-    [78, "d_dilo", 40, 40],
-    [79, "d_raptor", 34, 42],
-    [80, "d_trik", 46, 44],
-    [81, "d_dilo", 31, 40],
-    [82, "d_raptor", 28, 42],
-    [83, "d_dilo", 36, 41],
-    [84, "d_trik", 25, 44],
-    [85, "d_raptor", 48, 41],
-    [86, "d_dilo", 22, 42],
-    [87, "d_raptor", 33, 44]
-   ]
-  }
+  {"andar": 1, "bichos": [[25, "a", 45, 16], [26, "a", 40, 18], [27, "a", 43, 14], [28, "a", 37, 16], [29, "a", 34, 18], [30, "a", 47, 18], [31, "a", 41, 15], [32, "a", 36, 14], [33, "a", 32, 16], [34, "a", 39, 17], [35, "a", 46, 15], [36, "a", 34, 15]]},
+  {"andar": 1, "bichos": [[37, "b", 22, 16], [38, "a", 17, 18], [39, "a", 19, 14], [40, "b", 13, 16], [41, "a", 25, 18], [42, "a", 10, 15], [43, "b", 15, 17], [44, "a", 21, 18], [45, "a", 12, 18], [46, "b", 8, 16], [47, "a", 24, 14], [48, "b", 18, 16]]},
+  {"andar": 2, "bichos": [[50, "c", 17, 29], [51, "a", 22, 31], [52, "a", 20, 27], [53, "c", 26, 29], [54, "a", 29, 31], [55, "a", 14, 31], [56, "c", 24, 28], [57, "a", 30, 27], [58, "a", 19, 30], [59, "c", 27, 31], [60, "a", 32, 29], [61, "a", 16, 27]]},
+  {"andar": 2, "bichos": [[62, "c", 42, 29], [63, "b", 47, 31], [64, "b", 50, 28], [65, "a", 45, 27], [66, "c", 53, 30], [67, "a", 40, 31], [68, "b", 55, 28], [69, "a", 44, 30], [70, "c", 49, 29], [71, "a", 38, 28], [72, "b", 52, 31], [73, "a", 56, 30]]},
+  {"andar": 3, "bichos": [[76, "a", 43, 42], [77, "c", 37, 44], [78, "b", 40, 40], [79, "a", 34, 42], [80, "c", 46, 44], [81, "b", 31, 40], [82, "a", 28, 42], [83, "b", 36, 41], [84, "c", 25, 44], [85, "a", 48, 41], [86, "b", 22, 42], [87, "a", 33, 44]]}
  ],
- "chefe": [75, "d_rex", 27, 42]
+ "chefe": [75, 27, 42]
 }

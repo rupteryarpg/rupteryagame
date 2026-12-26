@@ -701,7 +701,7 @@ function progress(r){
  if(r.recusas?.length||r.mp!=null&&!usos.length&&Math.abs(p.mp-r.mp)>p.maxmp*.12)p.mp=Math.min(p.maxmp,Math.max(0,Math.round(+r.mp)));
 }
 function award(r){
- const m=r.modo==='eco'?Ecos.live():r.i==='ruptura'?RPRuptura.rex():r.modo==='sala'?Salas.boss():lookup.get(r.i);
+ const m=r.modo==='eco'?Ecos.live():r.i==='ruptura'?RPRuptura.chefe():r.modo==='sala'?Salas.boss():lookup.get(r.i);
  if(m)rpClaim(m,r);
  else log(MOB_TYPES[r.criatura]?.name+' derrotado · +'+r.xp+' XP · +'+r.ouro+' ouro','good');
  if(r.modo==='eco')Ecos.paid();

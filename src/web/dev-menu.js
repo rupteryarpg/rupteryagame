@@ -1,4 +1,4 @@
-// Menu DEV (F4): monstros locais, nível e itens do próprio herói, e chefes de sala a qualquer hora. O servidor autoriza nível, itens e chefes.
+// Menu DEV (F4): rupturas de teste, monstros locais, nível e itens do próprio herói, e chefes de sala a qualquer hora. O servidor autoriza rupturas, nível, itens e chefes.
 // Só aparece para a conta do dono (comparada pelo SHA-256 do id da conta, sem guardar o id aqui).
 // Os monstros de teste não vão para o servidor e não dão XP, ouro, Poeira nem itens. Quem está na mesma party vê os de
 // teste dos outros (cópias que seguem o dono pelo status da party, a cada 0,5 s) e pode bater neles: o golpe vai para o dono,
@@ -30,7 +30,7 @@ const DevMenu=(()=>{
   if(btn)return
   const mapa=document.getElementById('worldMap');if(!mapa)return
   btn=document.createElement('button');btn.className='small';btn.id='rp-dev-menu';btn.hidden=!allowed
-  btn.title='Menu DEV · Monstros, nível, itens e chefes (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
+  btn.title='Menu DEV · Rupturas, monstros, nível, itens e chefes (F4)';btn.innerHTML='Dev <kbd>F4</kbd>'
   btn.onclick=toggle;mapa.before(btn)
  }
  // ---------- onde aparece ----------
@@ -205,7 +205,7 @@ const DevMenu=(()=>{
   win=Armory.widget('dev','Menu DEV',{width:340,height:Math.min(560,innerHeight-90),minW:250,minH:200})
   const B=win.body
   B.innerHTML='<button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
-   '<h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
+   '<div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
    '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
    '<div class="dv-row"><span>Meu nível</span>'+[1,10,50,100,150,200].map(n=>'<button type="button" class="dv" data-nivel="'+n+'">'+n+'</button>').join('')+'</div>'+
    '<h4>Monstros de teste</h4><p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
@@ -217,6 +217,8 @@ const DevMenu=(()=>{
    '<h4>Ecos</h4><div class="dv-list dv-echo"></div>'+
    '<h4>Todos os monstros</h4><input type="search" class="dv-q" placeholder="Buscar pelo nome"><div class="dv-list dv-all"></div>'+
    '<div class="dv-foot"><button type="button" class="dv dv-clear">Remover os de teste</button></div>'
+  // Rupturas de teste: os botões são os mesmos da janela da praça (rupturas.js → teste).
+  {const r=RPRuptura.teste();r.addEventListener('click',e=>{if(!e.target.closest('button'))return;if(!window.RPWorld?.live()){e.stopPropagation();e.preventDefault();return say('Entre no mundo online para abrir a ruptura.',true)}Armory.hide(win)},true);B.querySelector('.dv-rupturas').append(r)}
   B.querySelector('.dv-itens').onclick=()=>{
    if(!itens())return say('Entre no mundo online para criar itens.',true)
    Armory.hide(win);Armory.open('criar')
