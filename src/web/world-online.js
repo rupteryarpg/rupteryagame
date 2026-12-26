@@ -282,7 +282,7 @@ function state(){
  }
  if(!inFlight&&(pending.length||usos.length||ecoHits.length))inFlight={batch:++batch,hits:pending.splice(0,32),usos:usos.splice(0,40),eco:ecoHits.splice(0,4)};
  const packet=inFlight?{...inFlight,usos:aged(inFlight.usos)}:{};
- return {...RPLuta.pacote(),class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,...(fraco()?{fraco:fraco()}:{}),x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:(g=>g?(({until,ok,...x})=>x)(g):null)(proximoGesto()),poses,...packet}
+ return {...RPLuta.pacote(),class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,...(n=>n?{fraco:n}:{})(window.RPWorld.fraco()),x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:(g=>g?(({until,ok,...x})=>x)(g):null)(proximoGesto()),poses,...packet}
 }
 const aged=list=>list.map(([k,at])=>[k,Math.round(performance.now()-at)]);
 function used(k){if(online&&usos.length<80){usos.push([k,performance.now()]);apressa()}try{window.RPPassivas?.uso(k)}catch(e){if(typeof RPRelato!=='undefined')RPRelato.erro(e,'passiva')}}

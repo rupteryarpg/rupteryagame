@@ -19,6 +19,8 @@ caso('entram os dois, com 60 ms de rede',async()=>{
  // No mapa normal só a party divide a mesma cópia (mapas-copias.sql): os dois entram nela na cidade e viajam.
  const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const c of j.contas)await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,c.id])
  for(const q of [a,b])await junto(q,()=>RPWorld.party())
+ // O computador do teste engasga com dois jogos abertos: só a janela aberta passa os monstros adiante (a troca por lentidão está em sem-host.cjs).
+ for(const q of [a,b])await q.evaluate(()=>{RPWorld.fraco=()=>paused?2:0})
  for(const q of [a,b]){await vigiar(q);await q.evaluate(()=>{p.level=120;Frontier.go(14)})}
  await espera(2500);j.rede.atraso=60
 })

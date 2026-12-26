@@ -362,7 +362,7 @@ caso('party: painel, amigo no mapa mesmo longe e auto farm que segue o líder',a
  await p.evaluate(()=>document.querySelector('#gd-inspecao')?.close());
  // A posição, a vida e a mana chegam pelo status da party, então valem mesmo com o amigo fora da tela.
  const lider=await p.evaluate(()=>({x:p.x,y:p.y}))
- await junto(v,()=>true);const st=j.trafego.filter(t=>t.fn==='rp_pixel_party'&&t.op==='status'&&t.json?.members?.length===2).at(-1)?.json
+ await junto(v,()=>true);const st=j.trafego.map(t=>t.json?.pt||t.fn==='rp_pixel_party'&&t.op==='status'&&t.json).filter(x=>x?.members?.length===2).at(-1)/* vai de carona no pedido do jogo (menos-peso.sql) */
  const m=st?.members.find(x=>x.leader);assert(m,'status sem o líder');assert(Math.abs(m.x-lider.x)<48&&Math.abs(m.y-lider.y)<48,'posição '+JSON.stringify([m.x,m.y,lider]));assert(Number.isFinite(m.vida)&&Number.isFinite(m.mana),'vida e mana')
  assert(j.trafego.some(t=>t.fn==='rp_pixel_party'&&t.op==='status'&&'alvo' in (t.corpo||{})),'o alvo não foi enviado')
  await v.evaluate(()=>toggleMap(true));await junto(v,()=>!!document.querySelector('#atlasView .rp-amigo'))
