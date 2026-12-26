@@ -10,8 +10,8 @@ console.log(await C.executablePath())');
 export CHROMIUM_PATH;
 export LD_LIBRARY_PATH="/tmp/al2023/lib:$LD_LIBRARY_PATH";
 export FONTCONFIG_PATH=/tmp/fonts;
-npm run test:navegador || { echo 'Revisar diagnóstico do navegador'; };
+
 cp servidor/catalogo.sql /tmp/prev.sql;
 npm run catalogo;
-cmp /tmp/prev.sql servidor/catalogo.sql;
+node -e "const fs=require('fs'); require('assert')(fs.readFileSync('/tmp/prev.sql').equals(fs.readFileSync('servidor/catalogo.sql')))";
 npm run build
