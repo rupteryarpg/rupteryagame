@@ -46,6 +46,18 @@ def cabelo(amp,fase,sobe=0.,cab=(0,0),tor=(0,0),estica=0.,rabo=None):
             if not any((x+a,y+b) in r for a,b in((1,0),(-1,0),(0,-1))):del r[(x,y)]
     return r
 # ---------- braço do cetro ----------
+def manga_passo(hx,hy,tx,ty):
+    """Na caminhada, só o tecido entre o cotovelo e o punho se estende."""
+    x,y=51+tx,52+ty
+    largura=hx-2-x
+    tecido=L((y,  x,"62662"[:largura]),
+             (y+1,x,"B2222"[:largura]),
+             (y+2,x,"72777"[:largura]),
+             (y+3,x,"B7BBB"[:largura]))
+    # A barra dourada segue a mão, inclusive no atraso de um quadro ao respirar.
+    punho=L((hy-1,hx-2,"84"),(hy,hx-2,"48"),(hy+1,hx-2,"81"),(hy+2,hx-2,"3."))
+    return {**tecido,**punho}
+
 def manga(hx,hy,tx=0,ty=0):
     """manga do ombro de trás até a mão em (hx,hy); com a mão perto do corpo o cotovelo desce, esticada o braço fica reto"""
     ox,oy=49+tx,53+ty;px,py=hx-1,hy;r={};d=math.hypot(px-ox,py-oy);sobra=max(0,9-d)*.55;n=max(abs(px-ox),abs(py-oy),1);deitada=abs(px-ox)>=abs(py-oy)
@@ -97,11 +109,20 @@ def pecas(q):
     if q['gcab']:                                                     # cabeça pendida: rosto e olhos giram juntos em torno do pescoço
         t=gira({**CABECA,**(FECHA_P if f else OLHO_P),**(FECHA_L if f else OLHO_L)},q['gcab'],48,49);o['cabeca']=anda(t,*q['cab']);del o['olho_perto'],o['olho_longe']
     h=q['mao'];parada=h==(55,53) or q['rig']
+    empunhadura=(h[0]-55,h[1]-53)
     if not q['semcetro']:
-        (a,b),(c,d)=q['cet'];o['cetro']=anda(CETRO,*q['tor']) if q['rig'] and not q['luz'] else dict(CETRO) if ((a,b),(c,d))==((55,47),(55,66)) and not q['luz'] else cetro(a,b,c,d,q['luz'])
+        # Sem ângulo de ataque, a cruz e a haste acompanham a mesma mão pixel a pixel.
+        if q['cet'] is None:
+            o['cetro']=anda(CETRO,*empunhadura)
+        else:
+            (a,b),(c,d)=q['cet']
+            o['cetro']=anda(CETRO,*q['tor']) if q['rig'] and not q['luz'] else dict(CETRO) if ((a,b),(c,d))==((55,47),(55,66)) and not q['luz'] else cetro(a,b,c,d,q['luz'])
     s_=(q['tor'][0]+q['incl'],q['tor'][1]);o['ombro_longe']=anda(OMBRO_L,*s_)
-    o['antebraco_longe']=anda(ANTE_L,*(q['tor'] if q['rig'] else (0,0))) if parada else manga(*h,*s_)
-    o['mao_longe']=anda(MAO_L,h[0]-55,h[1]-53)
+    if q['cet'] is None:
+        o['antebraco_longe']=manga_passo(*h,*s_)
+    else:
+        o['antebraco_longe']=anda(ANTE_L,*(q['tor'] if q['rig'] else (0,0))) if parada else manga(*h,*s_)
+    o['mao_longe']=anda(MAO_L,*empunhadura)
     a,m=PERTO[q['bp']];o['antebraco_perto'],o['mao_perto']=A(a,'mp'),A(m,'mp');o['ombro_perto']=anda(OMBRO_P,*s_)
     return sorted([(n,3.2 if n=='cetro' and q['atras'] else Z[n],{k:c for k,c in p.items() if 0<=k[1]<=CHAO and 0<=k[0]<W}) for n,p in o.items() if p],key=lambda t:t[1])
 def junta(q):

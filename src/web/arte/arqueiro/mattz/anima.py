@@ -3,7 +3,7 @@ import sys,os,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image
 from pecas import P,PAL
-from monta import cor,FECHA,W,H
+from monta import cor,FECHA,W,H,DESCANSO
 from poses import *
 GRUPO={'capa':'torso','aljava':'torso','corda':'arco','arco':'arco','antebraco_longe':'arco','braco_longe':'torso','mao_longe':'arco','quadril':'quadril','torso':'torso','cinto':'quadril','pescoco':'torso','lenco':'torso','cabelo_tras':'cabeca','cabeca':'cabeca','olho_perto':'cabeca','olho_longe':'cabeca','cabelo':'cabeca','orelha':'cabeca','antebraco_perto':'mao','braco_perto':'torso','mao_perto':'mao'}
 CHAO=69
@@ -20,17 +20,23 @@ def pecas_do_quadro(q):
                 dx,dy=q['quadril'] if 'coxa' in n else (0,0);px=pinta(o['rows'],o['x']+dx,o['y']+dy)
             else:
                 T=TOM_PERTO if lado=='perto' else TOM_LONGE;px={(x+i,y):T[c] for y,x,r in PERNA[pose] for i,c in enumerate(r) if (c.isdigit())==('coxa' in n)}
+            # A guarnição da bota segue a canela também durante a passada.
+            if pose and n.startswith('bota_') and px:
+                topo=min(y for x,y in px)
+                for k in px:
+                    if k[1]==topo:px[k]='w' if lado=='perto' else 'v'
             out.append((n,o['z'],px));continue
         dx,dy=q[GRUPO[n]];x,y,rows=o['x'],o['y'],o['rows'];z=o['z']
         if n in troca:x,y,rows=troca[n]
         elif q['bl']=='mira' and n in('arco','corda'):y-=4      # arco na altura do ombro
-        if n=='quadril' and(q['perto'] or q['longe']):rows=rows[:5]   # com as pernas abertas a barra da túnica acaba reta
+        if n=='quadril' and(q['perto'] or q['longe']):rows=rows[:6]   # com as pernas abertas a barra da túnica acaba reta
         if n in FECHA and q['olho']:rows=FECHA[n]
         if n=='antebraco_longe' and q['bl'] and q['baixo'] is None:z=4.8                 # antebraço esticado passa na frente da manga
         if n in('antebraco_longe','mao_longe') and q['bl']=='caido':z=8.5 if n[0]=='a' else 8.6   # mão apoiada no joelho, por cima da coxa
-        if n=='mao_perto' and q['bp'] in('puxa','puxa_cima','encaixa'):z=25
-        if n=='antebraco_perto' and q['bp'] in('puxa','puxa_cima','abre'):z=23.5
-        if n=='braco_perto' and q['bp']=='puxa':dx,dy=q['mao']
+        if n=='mao_perto' and q['bp'] in('puxa','puxa_cima','encaixa','abre','solta_cima','volta'):z=25
+        if n=='antebraco_perto' and q['bp'] in('puxa','puxa_cima','abre','solta_cima','volta','encaixa'):z=23.5
+        if n in DESCANSO and not q['bl'] and not q['solto']:
+            out.append((n,z,{(a+dx,b+dy):c for (a,b),c in DESCANSO[n].items()}));continue
         if n in('arco','corda') and q['solto']:
             if q['solto']=='chao':
                 ax,ay,R=ARCO_DEITADO;px=pinta(R,ax,ay);px={k:c for k,c in px.items() if (c in'wW')==(n=='corda')}
@@ -40,9 +46,9 @@ def pecas_do_quadro(q):
                     j=c0+(y+4 if False else 0)+(P['corda']['y']-P['arco']['y'] if n=='corda' else 0);h=(b-1-j);px[(a+1+round(h*.62),CHAO-round(h*.78))]=c
             out.append((n,1 if q['solto']=='chao' else z,px));continue
         if n in('arco','corda') and q['cima'] is not None:   # tiro para cima: o arco e a corda passam por trás da cabeça, na frente do tronco e do braço
-            mx,my,_=troca['mao_longe'];ma=(45+q['mao'][0],52+q['mao'][1]) if q['puxado'] is not None else None;px=arco_mira(mx+dx+2.6,my+dy+2.6,q['cima'],ma)[n=='corda'];out.append((n,z if n=='arco' else 16.5,px));continue
+            mx,my,_=troca['mao_longe'];ma=(45+q['mao'][0],52+q['mao'][1]) if q['puxado'] is not None else None;px=arco_mira(mx+dx+2.6,my+dy+2.6,q['cima'],ma)[n=='corda'];out.append((n,16.5 if n=='corda' and ma else z,px));continue
         if n in('arco','corda') and q['baixo'] is not None:
-            mx,my,_=troca['mao_longe'];px=arco_baixo(mx+dx+2,my+dy+4.4,q['baixo'])[n=='corda'];out.append((n,z,{k:c for k,c in px.items() if k[0]>=51+q['torso'][0]}));continue   # inteiro até entrar atrás do corpo
+            mx,my,_=troca['mao_longe'];px=arco_baixo(mx+dx+2,my+dy+3.4,q['baixo'])[n=='corda'];out.append((n,z,{k:c for k,c in px.items() if k[0]>=51+q['torso'][0]}));continue   # inteiro até entrar atrás do corpo
         if n=='arco' and q['puxado'] is not None:x,y,rows=ARCO_PUXADO
         if n=='corda' and q['puxado'] is not None:
             hx,hy=45+q['mao'][0],51+q['mao'][1];ax,ay=57+dx,40+dy;px={}
@@ -54,9 +60,9 @@ def pecas_do_quadro(q):
             tipo,f=q['capa'];px={};borda=99;m=len(rows)
             src=rows
             if tipo=='anda':   # na corrida a barra sobe e a capa abre para trás
-                m-=round(4*f);src=[rows[round(j*(len(rows)-1)/(m-1))] for j in range(m)]
+                m-=round(5*f);src=[rows[round(j*(len(rows)-1)/(m-1))] for j in range(m)]
             for j,r in enumerate(src):
-                k=j/(m-1);d=-round(k**1.15*(1.5+5*f)) if tipo=='anda' else -round(3*f*k)
+                k=j/(m-1);d=-round(k**1.15*(1.5+6*f)) if tipo=='anda' else -round(3*f*k)
                 e=len(r)-len(r.lstrip('.'))
                 if j<m-2:d=min(d,borda-e);borda=e+d
                 u=len(r.rstrip('.'))-1

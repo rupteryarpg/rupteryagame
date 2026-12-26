@@ -38,3 +38,14 @@ Menu DEV
 PUT
 Juan e Guthierre Oliviera Martins Valpasso
 rupteryaproject@gmail.com
+Alvo com mais de #% da vida recebe +{v}% de dano.
+Alvo com menos de #% da vida recebe +{v}% de dano.
+Cada golpe seguido no mesmo alvo dá +{v}% de dano, até # vezes.
+A cada # segundos, o golpe racha o alvo como pedra: ele recebe +{v}% de dano por # segundos.
+Cada habilidade usada dá +{v}% de dano por # segundos, até # vezes.
+O golpe crítico devolve {v}% do dano em vida.
+Alvo sangrando recebe +{v}% de dano.
+Anel{0}
+{0}{1} peças
+{0}{1} peça
+Dono de cada peça geral (nível # a #) e as # peças que completam os conjuntos de classe. Regra do dono, #/#/#. Lido por classes-itens.js; ícones em arte/itens/completa.py

@@ -17,7 +17,7 @@ const pesos={atk:80,def:40,mdef:30,hp:10,mp:5}
 const somarValores=o=>Object.values(o||{}).reduce((a,v)=>a+(+v||0),0)
 function contaPoder(f){
  const n=k=>+f[k]||0,fisico=!window.RPCombate||RPCombate.fisico(f.kind)
- const extra=somarValores(f.elementos)+(fisico?+f.fisico||0:n('magico'))+n('habilidade')*.5+n('penetra')*.4+n('sangra')*.5+n('elite')*.3,vel=+f.joias?.velocidade||0,roubo=+f.roubo||0
+ const extra=somarValores(f.elementos)+(fisico?+f.fisico||0:n('magico'))+n('habilidade')*.5+n('penetra')*.4+n('sangra')*.5+n('elite')*.3+n('passiva'),vel=+f.joias?.velocidade||0,roubo=+f.roubo||0
  const mult=+f.poder||1,res=somarValores(f.resist)
  const parcelas={}
  for(const [k,peso] of Object.entries(pesos))parcelas[k]=(+f[k]||0)*peso

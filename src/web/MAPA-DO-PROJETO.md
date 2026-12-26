@@ -467,6 +467,19 @@ Pedido do dono: "um pra cada heroi que a gente tem arma ou shield ou (orbe) eles
 - **O troféu é um item** (pedido do dono, 26/12/2026: "não precisa ser a cabeça do bicho [...] pode ser um item apenas para colocar ou vender(colocar na casa)"): uma taça com as presas dele. Vende no Ferreiro ou vai para a parede da casa, na aba Troféus de [casa.js](casa.js). O mapa item → troféu é `casa` em [primitivos.json](primitivos.json) (`itens` do cat_config `casa` no servidor). `casa_command` ganhou `montar` (sai da mochila, primeiro lugar vago da parede, um por casa) e `tirar` (volta para a mochila). A peça da parede, `trofeu-d_rex`, entra em lateral-arte-moveis.js com `python3 arte/itens/primitivos.py --casa`.
 - **Arte:** [arte/itens/primitivos.py](arte/itens/primitivos.py) desenha os 11 ícones e a moldura (`--cola`, `--moldura`); `python3 ferramentas/prova-itens.py <pasta> --primitivos` faz as folhas para o revisor. Teste: [servidor/teste/primitivos.cjs](servidor/teste/primitivos.cjs).
 
+### Itens por classe e passiva de chefe (26/12/2026)
+
+Regra do dono, nas palavras dele: "os itens gerais eles eram pra ir do level 1 ao level 55 [...] dps disso começar a buscar os itens de classe cada um seguindo a sua classe"; "não podemos deixar os itens que são 'aparentemente' para mago ser para arqueiro"; "item lendario pra cima já pode comçar a ter uma passiva que aumenta quanto mais item do msm chefe tem".
+
+- **De quem é cada peça:** [classes-itens.json](classes-itens.json) (`donos`: físico, magos, todos, escudos...), lido por [classes-itens.js](classes-itens.js) (`RPClasses`, incluído em [armory.js](armory.js)). Peça geral nova entra nessa tabela. `node ferramentas/confere-donos.cjs` reprova o que ficar de fora, buraco de nível, conjunto incompleto e faixa que não sobe; `... tabela` mostra classe por raridade.
+- **Conjuntos de classe:** nove espaços nas três faixas (nível 56 Épico, 64 Lendário, 75 Mítico; o Anão não tem mão secundária). As 93 peças que faltavam (luvas, mão secundária, anel, colar) nascem de `classes` no mesmo arquivo; `forca` reforça todas. As linhas de afixo são as mesmas nas três faixas ([afixos.js](afixos.js), `i.caca`). Peça geral só ganha linhas básicas (`GERAL`).
+- **Nevasca de Caelgard** (magos, 35): nasce da Geada, que é armadura e ficou com guerreiros e Arqueiro (`magos35`).
+- **Etiqueta de dono** na janela do item e na lista: `families` e `tags` em [armory.js](armory.js), `seloDono` em [ficha.js](ficha.js). Proteção leva sempre o escudinho, para o roxo com % não parecer dano mágico.
+- **Passiva de chefe:** tabela única [passivas.json](passivas.json) (força com 1 a 4 peças, condição, `media` no Poder), conta em [passivas.js](passivas.js) (`RPPassivas`), efeito em [efeitos.js](efeitos.js) (`PASSIVA`), quadro na janela em `fichaPassiva`. Acende com uma peça Lendária ou melhor; peça menor e Eco do mesmo chefe contam. Chefe novo com peças próprias: entra na tabela, no efeito e em `passiva_golpe`. A Rainha de Vorgath ainda não tem peças.
+- **Servidor:** `node servidor/gerar-classes.cjs <pasta web do jogo de antes>` compara os dois catálogos e escreve [servidor/classes-itens.sql](servidor/classes-itens.sql) e a volta, a partir de [servidor/classes-itens.modelo.sql](servidor/classes-itens.modelo.sql). Roda por último, depois de `primitivos.sql`, e de novo se `premios.sql` for refeito. Teste: [servidor/teste/classes-itens.cjs](servidor/teste/classes-itens.cjs) (a conta da passiva é a mesma nos dois lados, golpe a golpe).
+- **Recomeço dos equipamentos:** [servidor/recomeco-itens.sql](servidor/recomeco-itens.sql) tira arma, armadura e acessório de todas as contas, com cópia, e veste o kit inicial. Só com o sim do dono, uma vez. Volta: [servidor/desfazer-recomeco-itens.sql](servidor/desfazer-recomeco-itens.sql).
+- **Arte:** [arte/itens/completa.py](arte/itens/completa.py) (`--cola` põe na folha, linhas 37 a 45). Quem revisa é o agente `revisor-de-itens`.
+
 ### Elites e Poeira Estelar
 
 - Os monstros comuns das hunts podem renascer como elites em qualquer nível. Isso independe do sorteio dos Ecos. [elites.js](elites.js) controla os multiplicadores, o contorno do sprite na cor do grau (sem anel no chão), o alerta a até 10 SQMs, o ouro e o limite do loot. O nível do monstro limita o valor do equipamento disponível em áreas fáceis.
@@ -663,6 +676,8 @@ Com a aba escondida o navegador para o `requestAnimationFrame`. `Fundo` (`window
 - Servidor: [servidor/auxiliares.sql](servidor/auxiliares.sql) (as 32 peças e os graus de forja, mesma conta do catálogo).
 
 ## Conjuntos de classe (nível 110, 140 e 170) e fim das capas
+
+> Desde 26/12/2026 as faixas são 56, 64 e 75 e o conjunto tem nove espaços: ver "Itens por classe e passiva de chefe". O texto abaixo é de quando ele nasceu.
 
 - 120 peças: arma, capacete, armadura, calça e botas para cada uma das 8 classes ativas, em três faixas (Muralhas de Kharveth 110, Vorgath 140, Profundezas de Vorgath 170). Cada peça é de uma classe só (`allowed`), tem `caca` (nome da hunt) e não é vendida no catálogo: cai no saque de equipamento a partir do nível da peça menos 3 (regra já existente em `premiar`); hoje a faixa de Kharveth é Épica (nível 53) e cai nas hunts, e as duas de Vorgath são Lendária (64) e Mítica (75) e só vêm de chefe, Premier da dungeon e baú.
 - Origens usadas nos nomes: Knight de Eldravya, Arqueiro de Sylvaren, Viking de Skaldheim, Arcanista e Pyromancer de Arka, Anão de Thrundar, Clériga de Kadesh-ael (conjunto final do Anjo Hazael) e Monge de Ryukuzan.

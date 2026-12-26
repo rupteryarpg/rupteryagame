@@ -4,7 +4,7 @@
 import base64, io, json, os, re, sys
 from PIL import Image
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-def main(tira, linha, ids):
+def main(tira, linha, ids, muda=()):  # `muda`: ícones refeitos que podem sair da casa antiga
     js = open(os.path.join(WEB, 'armory.js')).read(); css = open(os.path.join(WEB, 'armory.css')).read()
     m = re.search(r"base\.src='data:image/webp;base64,([^']+)'", js); velho = m.group(1)
     assert velho in css, 'armory.css não tem a mesma folha de armory.js'
@@ -16,7 +16,7 @@ def main(tira, linha, ids):
         nova = Image.new('RGBA', (folha.width, (ult+1)*32)); nova.alpha_composite(folha); folha = nova
     for n, id in enumerate(ids):
         x, y = n % 12, linha + n//12
-        assert id not in pos or pos[id] == [x, y], id+' já está em outra casa'
+        assert id not in pos or pos[id] == [x, y] or id in muda, id+' já está em outra casa'
         folha.paste(Image.new('RGBA', (32, 32)), (x*32, y*32)); folha.alpha_composite(t.crop((n*32, 0, n*32+32, 32)), (x*32, y*32)); pos[id] = [x, y]
     b = io.BytesIO(); folha.save(b, 'WEBP', lossless=True, quality=100, method=6); novo = base64.b64encode(b.getvalue()).decode()
     js = js[:k+12] + json.dumps(pos, ensure_ascii=False, separators=(',', ':')) + js[fim:]

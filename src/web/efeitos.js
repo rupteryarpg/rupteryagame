@@ -93,6 +93,10 @@ const viking={
  furia(o){if(!(o.furiaVista>worldTime)){o.furiaVista=worldTime+2.4;preso('vk-furia',o,2.4,{some:0,surge:0})}}
 };
 
+// Passiva dos itens de chefe (passivas.js): um lampejo do efeito do próprio chefe quando ela acende.
+const PASSIVA={gryphon:m=>toca('gr-plumas',m.x,m.y-20,{flip:m.flip}),rider:m=>toca('cv-alma',m.x,m.y-6,{}),minotaur:m=>toca('mi-racha',m.x,m.y+6,{piso:true,flip:m.flip}),medusa:m=>toca('me-pedra',0,0,{follow:m,ate:.9}),
+ dragon:o=>carga('fogo',o,false),demon:o=>toca('bt-sombra',o.x,o.y-20,{flip:o.flip}),rex:m=>toca('mb-mordida-p',m.x,m.y-12,{flip:m.flip})};
+const passiva=(k,o)=>{if(o&&typeof PASSIVA[k]==='function')PASSIVA[k](o)};
 // ───────────── Anão ─────────────
 const dwarf={
  toque(x,y,k=1,s=1){toca('bt-fogo',x,y,{flip:s<0})},
@@ -200,6 +204,7 @@ function morador(c,id,x,y,t,fase=0,flip=false){
 // Efeitos negativos no herói (males.js). Veneno e sangue são chamados a cada passo enquanto duram: um laço só acende quando o anterior acaba, e curar apaga na hora certa.
 const laco=(k,nome)=>o=>{if(!(o[k]>worldTime)){const d=EFEITOS[nome].dur;o[k]=worldTime+d;preso(nome,o,d,{some:0,surge:0})}};
 const males={veneno:laco('venenoVisto','male-veneno'),sangue:laco('sangueVisto','vk-sangra'),armadura(o){toca('male-armadura',0,0,{follow:o})}};
+// @include anao-forja.js
 const KIT={pyro,mage,glad,viking,dwarf,arch,cent,clerig,monk,sam};
 // O golpe no corpo do monstro, com o efeito da classe.
 function bate(id,m,k=1,de=null){const y=m.y-Math.min(28,alto(m)*.42),s=de&&m.x<de.x-1?-1:1;if(id==='viking'&&de?.trovao)viking.choque(m.x,y,k,s);else if(id==='viking'&&de?.furia)toca('bt-sangue',m.x,y,{flip:s<0});else KIT[id]?.toque?.(m.x,y,k,s)}
@@ -210,10 +215,11 @@ function prepara(){
  if(typeof p==='undefined'||!p)return;
  const perto=new Set();for(const m of monsters)if(!m.passive&&m.cfg&&typeof mesmoTrecho==='function'&&m.cfg.zone===Frontier.huntAt?.(p)?.id)for(const n of mob.usa(m))perto.add(n);
  // Também as classes de quem está perto: sem isso a primeira magia do aliado saía cortada, com a folha ainda sendo montada.
+ if(p.id==='dwarf'||window.RPWorld?.classesPerto?.()?.includes('dwarf'))dwarf.prepara();
  Folhas.pede([...abre(USA[p.id]||[]),...(window.RPWorld?.classesPerto?.()||[]).flatMap(c=>abre(USA[c]||[])),...perto,...abre(['alerta','atordoado','chegada','pocao','nivel'])])
 }
 // Chegou outro jogador: os efeitos da classe dele ficam prontos antes da primeira magia, senão o começo dela não aparecia aqui.
-const chegaAliado=id=>Folhas.pede(abre(USA[id]||[]));
+const chegaAliado=id=>{if(id==='dwarf')dwarf.prepara();return Folhas.pede(abre(USA[id]||[]))};
 // Ícone de cada tecla: pixel art pintada de 34 px (icones-art.js, gerado por arte/habilidades.cjs), desenhada em 2× para ficar nítida.
 const folhaIcones=new Image();folhaIcones.src=ICONES.src;
 // A folha entra uma vez só no CSS; cada item pintado (poções) só diz a posição.
@@ -225,5 +231,5 @@ function desenhoDe(nome){
  if(folhaIcones.complete&&folhaIcones.naturalWidth)queueMicrotask(pinta);else folhaIcones.addEventListener('load',pinta,{once:true});return el
 }
 function limpa(){fila=[]}
-return {...KIT,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
+return {...KIT,passiva,males,mob,morador,bate,toca,preso,gira,rumo,arma,saida,depois,passo,limpa,tecla,desenhoDe,prepara,chegaAliado,alerta,atordoado,selo,chegada,pocao,nivel,raro}
 })();
