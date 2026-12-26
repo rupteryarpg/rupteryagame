@@ -143,6 +143,7 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
    if(M.k==='touro'){if(M.pausa)return null;const c=l.filter(e=>!e.a).sort((u,v)=>Math.abs(u.x-p.x)-Math.abs(v.x-p.x))[0];if(M.alvo==='eu'&&c){const s=Math.sign(c.x-M.b[0])||1;return [c.x+s*64,c.y+(c.y-M.b[1])*64/Math.max(64,Math.abs(c.x-M.b[0]))]}return [M.b[0]+40,Math.abs(p.y-y0-M.b[1])<60?M.b[1]+110:p.y-y0]}
    if(M.k==='gorgona')return N===1||l.some(e=>!e.c)?[l[0].x,l[0].y]:null
    if(M.k==='meteoro')return [l[0].x,l[0].y]
+   if(M.k==='coroa'){const e=M.marca?.includes('eu')&&l.find(e=>!e.c);return e?[e.x,e.y]:null}
    if(M.k==='pilares'){const e=l.find(e=>e.i===M.meu)||l[0];return [e.x,e.y]}
    return null}
   function bot(){

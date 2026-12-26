@@ -290,7 +290,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
    else if(M.k==='coroa'){
     for(const e of M.o){const x=e.x,y=e.y+y0;l.push({x,y,pinta(c){ellipse(c,x,y+2,26,8,'#140c0a70');peca(c,e.c?'caldeirao-cheio':'caldeirao',x,y+7);if(e.c)peca(c,'coroa',x,y-20+Math.round(Math.sin(worldTime*3)*1.5))}})}
     // A coroa na cabeça de quem recebeu: treme e acende mais quando o tempo aperta.
-    for(const id of M.marca||[]){const o=corpoDe(id);if(!o||o.dead)continue;const q=lugar(o),aperta=falta()<2.4;l.push({x:q.x,y:q.y+1,pinta(c){const x=q.x+(aperta?Math.floor(worldTime*30)%3-1:0),y=q.y-(o.cfg?44:50)+Math.round(Math.sin(worldTime*6)*1.5);laco(c,'pyro-arde',x,y+8,{});peca(c,'coroa',x,y)}})}
+    for(const id of M.marca||[]){const o=corpoDe(id);if(!o||o.dead)continue;const q=lugar(o),aperta=falta()<2.4;l.push({x:q.x,y:q.y+1,pinta(c){const x=q.x+(aperta?Math.floor(worldTime*30)%3-1:0),y=q.y-66+Math.round(Math.sin(worldTime*6)*1.5)/* acima do nome e da barra */;laco(c,'pyro-arde',x,y-4,{});peca(c,'coroa',x,y)}})}
    }
    else if(M.k==='pilares'){const u=clamp01(cargaPilares());for(const e of M.o){const x=e.x,y=e.y+y0-12;l.push({x,y,pinta(c){ellipse(c,x,y+1,18,6,'#0e081870');peca(c,'pilar',x,y+4);const k=e.c?.16+.84*u:u*.5;if(k>0)peca(c,'pilar-aceso',x,y+4,{corta:1-k})}})}}
   }
