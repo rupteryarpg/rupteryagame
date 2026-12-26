@@ -27,7 +27,7 @@ for(const [id,[nome,parte,comum,titulo,anel,amuleto,angulo,cor,forma]] of Object
      echoOf:art,stats:quarto(original.stats),values:quarto(original.values),setId:null,enchantSlots:0,
      sellGold:[0,0,0,4500,9500,18000][rank]}
    if(universal)item.allowed=item.classes=Object.keys(role)
-   sheet[key]=sheet[art]
+   sheet[key]??=sheet[art] // Eco com desenho próprio já tem casa na folha
    entries.push(item)
  }
  for(const m of entries.filter(v=>v.source===id)){
