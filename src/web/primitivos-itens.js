@@ -1,6 +1,7 @@
 // Itens Primitivos e espólios do T-Rex Rubro (incluído em armory.js, depois dos prêmios de quest). Pedido do dono, 26/12/2026: uma peça para cada herói,
 // mais rara que as Míticas, e só da Ruptura Ativa. A tabela única é primitivos.json: o que cada peça dá, a chance de cada uma por vitória e os espólios.
 // `original` é o nível antes da conta de nivelItem (170 vira 75, o das Míticas de classe). As linhas da raridade (afixos.js) entram depois, todas elas.
+// `casa`: espólio que também vai para a parede da casa (casa.js, aba Troféus), com o nome do troféu lá.
 // `source` 'd_rex' tira a peça das outras quedas, da loja e do baú. Quem sorteia é o servidor: servidor/primitivos.sql, gerado por servidor/gerar-primitivos.cjs.
 const RPPrimitivos=window.RPPrimitivos=(()=>{
  const G=/* @json primitivos.json */null,TODOS=['glad','cent','arch','sam','viking','dwarf','hammer','pal','lance','monk','mage','pyro','clerig']
@@ -13,7 +14,7 @@ const RPPrimitivos=window.RPPrimitivos=(()=>{
   }
   for(const [id,i] of Object.entries(G.espolio)){
    entries.push({id,name:i.nome,group:i.tipo==='Troféu'?'Troféus':'Tesouros',subtype:i.tipo,slot:null,classes:TODOS.slice(),allowed:TODOS.slice(),minLevel:1,level:1,rarity:rarities[i.raridade].name,rank:i.raridade,hands:0,stats:{},values:{},element:null,
-    weight:1,stackLimit:100,enchantSlots:0,sellGold:i.venda,autoSell:false,premium:false,setId:null,dropSource:null,price:0,kit:true})
+    weight:1,stackLimit:100,enchantSlots:0,sellGold:i.venda,autoSell:false,premium:false,setId:null,dropSource:null,price:0,kit:true,...(i.descricao?{descricao:i.descricao}:{})})
    ;(espolio[G.chefe]??=[]).push([id,i.chance])
   }
  }

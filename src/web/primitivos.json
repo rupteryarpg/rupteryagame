@@ -15,9 +15,10 @@
   "coracao-do-rex-rubro":{"nome":"Kharn, Coração do Rex Rubro","slot":"weapon","tipo":"Cajado","maos":1,"classes":["pyro"],"stats":{"atk":112,"crit":6,"bonus":{"fire":52},"kind":"magic","habilidade":18,"sangra":12}},
   "presa-do-rex-rubro":{"nome":"Aurok, Presa do Rex Rubro","slot":"weapon","tipo":"Maça","maos":1,"classes":["clerig"],"stats":{"atk":112,"crit":6,"bonus":{"holy":52},"kind":"holy","habilidade":12,"cura":60,"sangra":12}}
  },
+ "casa":{"trofeu-do-t-rex":"d_rex"},
  "espolio":{
   "dente-de-t-rex":{"nome":"Dente de T-Rex","chance":0.8,"venda":10000,"raridade":2,"tipo":"Espólio raro"},
   "couraca-de-t-rex":{"nome":"Couraça de T-Rex","chance":0.25,"venda":25000,"raridade":3,"tipo":"Espólio raro"},
-  "trofeu-do-t-rex":{"nome":"Troféu do T-Rex Rubro","chance":0.03,"venda":100000,"raridade":4,"tipo":"Troféu"}
+  "trofeu-do-t-rex":{"nome":"Troféu do T-Rex Rubro","chance":0.03,"venda":100000,"raridade":4,"tipo":"Troféu","descricao":"Taça de ouro com as presas do T-Rex. Coloque na parede da sua casa ou venda no Ferreiro."}
  }
 }

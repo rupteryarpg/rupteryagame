@@ -208,6 +208,7 @@ def tudo():
         e,d,v=janela_(r);v,vx,vy=pe(v,*VASO);R['janela-'+r]=[(b(v,vx,vy),vx,vy),(b(e,CORT[0][0]-12,CORT[0][1],24),CORT[0][0]-12,CORT[0][1]),(b(d,CORT[1][0]-12,CORT[1][1],24),CORT[1][0]-12,CORT[1][1]),(b(varao(r),103,CORT[0][1]-9,24),103,CORT[0][1]-9)]
     for k in K_:
         a=trofeu(k);R['trofeu-'+k]=[(b(a,x-a.shape[1]//2,y-a.shape[0]//2),0,0) for x,y in PAREDE[1:2]]
+    sys.path.insert(0,WEB+'/arte/itens');from primitivos import prateleira;R['trofeu-d_rex']=[(np.array(prateleira()),0,0)] # troféu que vem como item
     a,x,y=pe(cobertor(),322,-7);R['cobertor']=[(b(a,x,y),x,y)]
     return R
 def grava_(R):

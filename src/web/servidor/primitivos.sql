@@ -4,8 +4,10 @@
 --  1. sétima raridade (6, Primitivo): oito peças, uma por herói, com fonte 'd_rex'. `premiar` sorteia cada uma pela chance dela só quando o T-Rex
 --     Rubro da Ruptura Ativa cai; o sorteio geral, a loja, o baú e as salas só pegam peça sem fonte, então não vem de nenhum outro lugar;
 --  2. o espólio do T-Rex: Dente (o mais comum, 10 mil de ouro), Couraça e Troféu. Mochila cheia: vira o ouro da venda, como todo espólio;
---  3. Primitivo cai sempre com três encaixes (joia_slots passa a conhecer a raridade 6) e tem os afixos dele.
--- As regras vêm de primitivos.json por `node servidor/gerar-primitivos.cjs`. Aplique depois de rupturas-mundos.sql, e de novo se rupturas.sql for desfeito e refeito. Rodar de novo não muda nada.
+--  3. Primitivo cai sempre com três encaixes (joia_slots passa a conhecer a raridade 6) e tem os afixos dele;
+--  4. o Troféu é um item: serve para vender ou para pôr na parede da casa ("pode ser um item apenas para colocar ou vender"). Um por casa; dá para
+--     tirar da parede e ele volta para a mochila. casa_command ganha as ações `montar` e `tirar`.
+-- As regras vêm de primitivos.json por `node servidor/gerar-primitivos.cjs`. Aplique depois de casa-do-jogador.sql e rupturas-mundos.sql, e de novo se um dos dois for refeito. Rodar de novo não muda nada.
 -- Nenhuma conta, personagem ou item existente é alterado. Volta: desfazer-primitivos.sql.
 -- Mudar só a chance das peças: update rp_pixel_private.cat_itens set chance=0.002 where fonte='d_rex' and slot is not null;   (0.002 = 0,2% cada uma)
 -- Mudar só o espólio:          update rp_pixel_private.cat_espolio set chance=0.5 where criatura='d_rex' and item='dente-de-t-rex';
@@ -43,6 +45,46 @@ insert into rp_pixel_private.cat_espolio(criatura,item,chance) values
 -- [encaixes]
 update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{slotsPorRaridade}','[[70,20,7,3],[70,20,7,3],[70,20,7,3],[50,30,14,6],[35,35,20,10],[20,35,30,15],[0,0,0,100]]') where chave='joias';
 -- [/encaixes]
+-- [casa]
+update rp_pixel_private.cat_config set valor=valor||'{"itens":{"trofeu-do-t-rex":"d_rex"}}' where chave='casa';
+-- [/casa]
+do $migration$
+declare src text:=pg_get_functiondef('rp_pixel_private.casa_command(jsonb)'::regprocedure); antes text; troca text[];
+begin
+  if position('primitivos.sql' in src)>0 then return; end if;
+  foreach troca slice 1 in array array[
+    [$a$'trofeu','descansar') then$a$,$b$'trofeu','descansar','montar','tirar') then$b$],
+    [$a$  elsif acao='descansar' then$a$,$b$  elsif acao='montar' then /* primitivos.sql: troféu que veio como item. Sai da mochila e vai para o primeiro lugar vago da parede. */
+    quem:=g->'itens'->>(payload->>'item');
+    if quem is null then raise exception 'invalid_operation';
+    elsif casa.trofeus ? quem then erro:='trofeu_feito';
+    else
+      b:=rp_pixel_private.casa_pagar(rp_pixel_private.abrir_bolsa(c,ch,(c->>'level')::int),jsonb_build_object(payload->>'item',1));
+      if b is null then erro:='sem_trofeu';
+      else
+        c:=rp_pixel_private.fechar_bolsa(c,b);casa.trofeus:=casa.trofeus||jsonb_build_object(quem,floor(extract(epoch from t)));
+        n:=(select min(e.o)-1 from jsonb_array_elements(casa.parede) with ordinality e(v,o) where jsonb_typeof(e.v)='null');
+        if n is not null then casa.parede:=jsonb_set(casa.parede,array[n::text],to_jsonb(quem)); end if;
+        detalhe:=jsonb_build_object('trofeu',payload->>'item');
+      end if;
+    end if;
+  elsif acao='tirar' then
+    quem:=g->'itens'->>(payload->>'item');
+    if quem is null then raise exception 'invalid_operation';
+    elsif not casa.trofeus ? quem then erro:='trofeu_falta';
+    elsif rp_pixel_private.cheia(c->'bag',payload->>'item',coalesce((comb.ficha->>'espacos')::int,0)) then erro:='cheia';
+    else
+      c:=rp_pixel_private.guardar(c,payload->>'item');casa.trofeus:=casa.trofeus-quem;
+      casa.parede:=(select jsonb_agg(case when e.v=to_jsonb(quem) then 'null'::jsonb else e.v end order by e.o) from jsonb_array_elements(casa.parede) with ordinality e(v,o));
+      detalhe:=jsonb_build_object('tirou',payload->>'item');
+    end if;
+  elsif acao='descansar' then$b$],
+    [$a$parede=coalesce(casa.parede,parede)$a$,$b$trofeus=casa.trofeus,parede=coalesce(casa.parede,parede)$b$]] loop
+    antes:=src;src:=replace(src,troca[1],troca[2]);
+    if src=antes then raise exception 'primitivos: casa_command mudou (%)',left(troca[1],60); end if;
+  end loop;
+  execute src;
+end $migration$;
 -- Encaixes de uma peça que cai, pela raridade (0 a 6).
 create or replace function rp_pixel_private.joia_slots(raridade int) returns int
 language sql volatile set search_path to '' as $$

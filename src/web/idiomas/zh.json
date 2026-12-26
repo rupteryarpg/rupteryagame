@@ -3640,7 +3640,6 @@
 "{0} na casa.":"{0} 已摆进家里。",
 "Fazer":"制作",
 "{0} guardado.":"{0} 已收起。",
-"O troféu entra na casa na primeira vez que você vence o chefe. Não se compra nem se vende.":"首次击败首领后，纪念品会进入你的家。不能买卖。",
 "Vença este chefe":"击败此首领",
 "Lugar do troféu":"纪念品位置",
 "Guardado":"已收起",
@@ -4096,5 +4095,13 @@
 "Item Primitivo!":"原始装备！",
 "{0} · Mochila cheia: ele espera por você no depot.":"{0} · 背包已满：它在仓库里等你。",
 "Só ele solta os itens Primitivos, um para cada herói":"只有它会掉落原始装备，每位英雄一件",
-"Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"还会留下霸王龙之齿、之皮和战利品，可卖给铁匠换金币"
+"Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"还会留下霸王龙之齿、之皮和战利品，可卖给铁匠换金币",
+"O troféu entra na casa na primeira vez que você vence o chefe. O do T-Rex Rubro vem como item: ponha na parede ou venda no Ferreiro.":"首次击败首领后，纪念品会进入你的家。赤红霸王龙的是物品：可以挂上墙，也可以卖给铁匠。",
+"Pôr na casa":"挂在家里",
+"Troféu de volta na mochila.":"已放回背包。",
+"Cai do T-Rex Rubro":"赤红霸王龙掉落",
+"Esse troféu não está na sua mochila.":"背包里没有这个物品。",
+"Esse troféu já está na sua casa.":"它已经在你的家里。",
+"Taça de ouro com as presas do T-Rex. Coloque na parede da sua casa ou venda no Ferreiro.":"霸王龙的牙和黄金做成。可以挂在你家的墙上，也可以卖给铁匠。",
+"Tirar da casa":"从家里取下"
 }

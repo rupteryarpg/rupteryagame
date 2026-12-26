@@ -28,6 +28,7 @@ where i.fonte='${G.chefe}' and i.slot is not null and i.id=i.base`+muda+`update 
 }
 const BLOCOS={itens,espolio:()=>'insert into rp_pixel_private.cat_espolio(criatura,item,chance) values\n'+Object.entries(G.espolio).map(([id,e])=>`  ('${G.chefe}','${id}',${e.chance})`).join(',\n')+'\n  on conflict(criatura,item) do update set chance=excluded.chance;\n',
  encaixes:()=>"update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{slotsPorRaridade}','"+JSON.stringify(J.slotsPorRaridade)+"') where chave='joias';\n",
+ casa:()=>"update rp_pixel_private.cat_config set valor=valor||'"+JSON.stringify({itens:G.casa})+"' where chave='casa';\n",
  afixos:()=>'novos jsonb:=$afixos$'+JSON.stringify(afixos())+'$afixos$;\n'}
 const montar=s=>Object.entries(BLOCOS).reduce((s,[k,f])=>s.replace(new RegExp('(-- \\['+k+'\\]\\n)[\\s\\S]*?(-- \\[/'+k+'\\])'),(_,a,b)=>a+f()+b),s)
 if(require.main===module){fs.writeFileSync(SQL,montar(fs.readFileSync(SQL,'utf8')));console.log('primitivos.sql ·',pecas().length,'peças ·',Object.keys(G.espolio).length,'espólios')}

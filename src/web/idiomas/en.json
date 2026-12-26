@@ -3640,7 +3640,6 @@
 "{0} na casa.":"{0} is in the house.",
 "Fazer":"Make",
 "{0} guardado.":"{0} put away.",
-"O troféu entra na casa na primeira vez que você vence o chefe. Não se compra nem se vende.":"The trophy enters your house the first time you beat the boss. It can't be bought or sold.",
 "Vença este chefe":"Beat this boss",
 "Lugar do troféu":"Trophy spot",
 "Guardado":"Put away",
@@ -4096,5 +4095,13 @@
 "Item Primitivo!":"Primal item!",
 "{0} · Mochila cheia: ele espera por você no depot.":"{0} · Backpack full: it is waiting for you in the depot.",
 "Só ele solta os itens Primitivos, um para cada herói":"Only it drops the Primal items, one for each hero",
-"Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"It also leaves a T-Rex Tooth, Hide and Trophy, worth gold at the Blacksmith"
+"Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"It also leaves a T-Rex Tooth, Hide and Trophy, worth gold at the Blacksmith",
+"O troféu entra na casa na primeira vez que você vence o chefe. O do T-Rex Rubro vem como item: ponha na parede ou venda no Ferreiro.":"The trophy enters your house the first time you beat the boss. The Crimson T-Rex one comes as an item: hang it on the wall or sell it to the Blacksmith.",
+"Pôr na casa":"Put in house",
+"Troféu de volta na mochila.":"Trophy back in the backpack.",
+"Cai do T-Rex Rubro":"Drops from the Crimson T-Rex",
+"Esse troféu não está na sua mochila.":"That trophy isn't in your backpack.",
+"Esse troféu já está na sua casa.":"That trophy is already in your house.",
+"Taça de ouro com as presas do T-Rex. Coloque na parede da sua casa ou venda no Ferreiro.":"A gold cup with the T-Rex's fangs. Put it on your house wall or sell it to the Blacksmith.",
+"Tirar da casa":"Take out of house"
 }

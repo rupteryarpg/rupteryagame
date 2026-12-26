@@ -2,6 +2,7 @@
 couro vermelho listrado, com o âmbar do olho e a lava da caldeira. Desenho no entalhe (entalhe.py), no mesmo traço da folha original.
   python3 arte/itens/primitivos.py [prova.png]   grava primitivos.png e primitivos-arte.json; a prova mostra cada um ampliado
   python3 arte/itens/primitivos.py --cola        cola na folha de armory.js e armory.css, a partir da linha LINHA
+  python3 arte/itens/primitivos.py --casa        põe o troféu na parede da casa (lateral-arte-moveis.js)
   python3 arte/itens/primitivos.py --moldura     grava a sétima faixa de arte/entrada/raridades.webp: a moldura do Mítico em turquesa sobre preto, com três riscos de garra"""
 import json,os,sys
 AQUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,AQUI)
@@ -131,20 +132,46 @@ def couraca():
     for y,r in ((8,2.5),(13,2.2),(17.6,1.9),(21.8,1.6),(25.4,1.3)):mm,zz=bola(16,y+.8,r,r*.8);i.poe(mm,zz+3,'osso_rex',.02,brilho=.6);dente(i,(16,y+1),(16,y-r*1.2),r*.62,z=5,tom=.14)
     return i.imagem()
 def trofeu():
-    """Troféu do T-Rex Rubro: a cabeça de boca aberta saindo de uma placa oval de madeira."""
-    i=Peca();e=lambda rx,ry:((X-12.6)/rx)**2+((Y-16)/ry)**2;i.poe(e(11.4,14.4)<=1,np.sqrt(np.maximum(0,1-e(11.4,14.4)))*2+.2,'ouro',-.10,brilho=.6)
-    k=e(9.8,12.8)<=1;i.poe(k,2.4,'madeira',-.02-.12*((X%4.2)<.6)-.26*(((X-17)/9.6)**2+((Y-19.4)/9)**2<=1),brilho=.1)
-    # pescoço, boca por dentro, queixo e a cabeça, do fundo para a frente
-    tubo(i,[(9.4,22.6),(10.4,17.6),(13,13)],[4.6,5.2,5.4],'rex',3,-.06,.35)
-    m,d=poli([(13,14.6),(26.6,16),(25.6,20.6),(14,21.6)]);i.poe(m,4,'listra',-.10,luz=True)
-    m,d=poli([(10.8,18.4),(15.4,20.2),(21.4,20.6),(26.8,19.6),(27.6,21.4),(24.6,24),(17.6,25.2),(11.2,24)]);p=i.poe(m,5+chanfro(d,2,1.6),'rex',-.10,brilho=.35)
-    m,d=poli([(8.2,12.4),(10.4,7.4),(15,4.8),(19.4,5.4),(21.2,7.6),(26.4,8),(30,10.4),(30.6,13.6),(28.8,15.8),(22,16.4),(16.8,16.6),(13.4,19),(9.4,18)]);p=i.poe(m,6+chanfro(d,3,3),'rex',.02,brilho=.6)
-    for a,b,w in (((9.6,9.6),(12.4,13),.62),((13,6.6),(14.2,10.4),.62),((8.8,14.4),(11.4,17),.55)):m2,z2,_,_=cano(a,b,w);i.poe(m2,9.6,'listra',.10,luz=True,parte=p)
-    q,_=poli([(16,8.2),(20.8,8.8),(20,11.4),(16.8,11)]);i.poe(q,9.8,'listra',-.10,luz=True);i.poe(np.hypot(X-18.9,Y-10)<1.05,10.4,'ambar',.0,luz=True);mm,zz,_,_=cano((15.6,7.6),(21.4,8.4),1);i.poe(mm,zz+9.6,'rex',.12,brilho=.6)
-    i.poe(np.hypot(X-28,Y-10.8)<.7,10,'listra',-.1,luz=True)
-    for x,l,r in ((16.6,2.6,1.05),(19.6,3.4,1.25),(22.8,3.6,1.3),(26,3.4,1.25),(28.8,2.4,1)):dente(i,(x,15.4),(x-.3,15.6+l),r,z=8,tom=.14)
-    for x,l in ((18,2.4),(21.3,2.6),(24.5,2.4)):dente(i,(x,21.2),(x+.2,20.8-l),1,z=6.6,tom=.0)
-    return i.imagem()
+    """Troféu do T-Rex Rubro: taça de ouro com duas presas dele de alça, a pegada gravada na frente e base de madeira. Serve para a casa ou para vender."""
+    i=Peca()
+    for s in (-1,1):tubo(i,[(16+s*5.4,17.2),(16+s*9.6,16.4),(16+s*12.4,12.6),(16+s*12.6,8),(16+s*10.8,3.6)],[1.5,1.9,1.9,1.4,.35],'osso_rex',2.4,.08-.06*(s>0),.8)
+    # taça: corpo redondo, aberto em cima e fechando para o pé
+    m=(Y>=5.4)&(Y<=20.4);r=np.where(Y<12,8.4,8.4*np.sqrt(np.maximum(0,1-((Y-12)/9)**2)));m=m&(np.abs(X-16)<=r);z=np.sqrt(np.maximum(0,r*r-(X-16)**2))
+    p=i.poe(m,z*.55+3,'ouro',.12-.08*(Y>17),brilho=.9);k=m&(np.abs(Y-9.6)<.55);i.poe(k,z*.55+3.4,'ouro',-.2,parte=p)
+    e=((X-16)/8.9)**2+((Y-5.4)/2.1)**2;i.poe(e<=1,12,'ouro',.26,luz=True);i.poe(((X-16)/7.2)**2+((Y-5.6)/1.2)**2<=1,12.4,'ouro',-.62,luz=True)
+    mm,zz,_,_=cano((16,20),(16,24.6),1.7,1.5);i.poe(mm,zz+3,'ouro',-.04,brilho=.8);mm,zz=bola(16,21.6,2.5,1.4);i.poe(mm,zz+3.6,'ouro',.06,brilho=.8)
+    m,d=poli([(10.6,24.2),(21.4,24.2),(23.2,27),(8.8,27)]);i.poe(m,2+chanfro(d,1,1),'ouro',-.04,brilho=.6)
+    m,d=poli([(8.2,26.6),(23.8,26.6),(25,30.8),(7,30.8)]);i.poe(m,3+chanfro(d,1.2,1),'madeira',-.06,brilho=.2)
+    # a pegada dele gravada no ouro: funda em cima à esquerda, com luz na beira de baixo à direita; borda da frente acesa e veio na madeira
+    a=A(i.imagem());luz=['        ',' l  l  l',' l  l  l','  l l l ','      l ','     l  ','    l   ','    l   ']
+    a=pinta(a,luz,13,10,{'l':('ouro',225)});a=pinta(a,['p  p  p','p  p  p',' p p p ',' ppppp ','  ppp  ','  ppp  ','   p   '],13,10,{'p':('listra',34)})
+    a=pinta(a,['aaaabb'],16,7,{'a':('ouro',150),'b':('ouro',118)});a=pinta(a,['cc c        ','  d   dd  ee','cc   d   eee'],9,27,{'c':('couro',165),'d':('couro',58),'e':('couro',44)});return I(a)
+def prateleira():
+    """O troféu na parede da casa: a taça em cima de uma prateleira de madeira, no pixel do jogo. arte/lateral/casa_moveis.py também usa."""
+    o=Image.new('RGBA',(44,43));w=[cor_hx(c) for c in '1c0f0c 3c1f12 5e3218 86491f b06a30 d8964e f2c080'.split()];d=o.load()
+    def ret(x0,y0,x1,y1,c):
+        for y in range(y0,y1+1):
+            for x in range(x0,x1+1):d[x,y]=(*w[c],255)
+    for x in range(4,42):
+        for y in range(37,40):
+            if y<39 or x%2:d[x,y]=(18,8,10,110)
+    ret(1,31,42,36,0);ret(2,32,41,32,6);ret(2,33,41,34,4);ret(2,35,41,35,2)
+    for x in range(2,42):
+        if (x*7+3)%11<3:d[x,33]=(*w[3],255)
+        if (x*5+1)%13<2:d[x,34]=(*w[3],255)
+        if x>30:d[x,32]=(*w[5],255)
+    for x0 in (6,33):   # as duas mãos que seguram a tábua
+        for k in range(5):ret(x0,36+k,x0+4-(k//2),37+k,0)
+        for k in range(4):ret(x0+1,36+k,x0+3-(k//2),36+k,4 if k<1 else 3);d[x0+1,36+k]=(*w[5],255)
+    for x in range(13,32):d[x,32]=(*w[3],255)   # sombra da taça na tábua
+    o.alpha_composite(paleta(trofeu(),16),(6,1));return o
+def na_casa():
+    """Põe a peça trofeu-d_rex na folha pronta dos móveis, numa faixa nova embaixo, sem refazer as outras (casa_moveis.py refaz tudo)."""
+    import base64,io,re
+    f=os.path.join(AQUI,'..','..','lateral-arte-moveis.js');s=open(f,encoding='utf8').read();i=s.index('const LATERAL_MOVEIS=')+len('const LATERAL_MOVEIS=');D=json.loads(s[i:].rstrip().rstrip(';'))
+    F=Image.open(io.BytesIO(base64.b64decode(D['src'].split(',')[1]))).convert('RGBA');o=prateleira();velha=D['pecas'].get('trofeu-d_rex');y=velha[0][1] if velha else F.height
+    N=Image.new('RGBA',(F.width,y+o.height));N.paste(F.crop((0,0,F.width,y)),(0,0));N.paste(o,(0,y));D['pecas']['trofeu-d_rex']=[[0,y,o.width,o.height,0,0,1]]
+    b=io.BytesIO();N.save(b,'WEBP',lossless=True,quality=100,method=6,exact=False);D['src']='data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode();open(f,'w',encoding='utf8').write(s[:i]+json.dumps(D,separators=(',',':'),ensure_ascii=False)+';\n');print('lateral-arte-moveis.js',N.size)
 def moldura():
     f=os.path.join(AQUI,'..','entrada','raridades.webp');velha=Image.open(f).convert('RGB').crop((0,0,42,252));m=np.array(velha.crop((0,210,42,252))).astype(int);lu=lambda c:c[0]*.299+c[1]*.587+c[2]*.114
     cores=sorted({tuple(c) for c in m.reshape(-1,3)},key=lu);r=[cor_hx(c) for c in '020606 04181a 1ec8c0 9afff4 f0ffff ffffff'.split()];a,b=lu(cores[1]),lu(cores[-1]);mapa={}
@@ -163,6 +190,7 @@ ITENS={'cranio-do-rex-rubro':escudo,'garra-do-rex-rubro':machado,'mandibula-do-r
  'dente-de-t-rex':dente_rex,'couraca-de-t-rex':couraca,'trofeu-do-t-rex':trofeu}
 if __name__=='__main__':
     if '--moldura' in sys.argv:moldura();sys.exit()
+    if '--casa' in sys.argv:na_casa();sys.exit()
     im={k:paleta(f(),16) for k,f in ITENS.items()};ids=list(im);T=Image.new('RGBA',(32*len(ids),32))
     for n,k in enumerate(ids):T.paste(im[k],(32*n,0))
     T.save(os.path.join(AQUI,'primitivos.png'));json.dump(ids,open(os.path.join(AQUI,'primitivos-arte.json'),'w'));print(len(ids),'ícones')

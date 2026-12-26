@@ -3640,7 +3640,6 @@
 "{0} na casa.":"{0}: теперь в доме.",
 "Fazer":"Сделать",
 "{0} guardado.":"{0}: убрано.",
-"O troféu entra na casa na primeira vez que você vence o chefe. Não se compra nem se vende.":"Трофей появляется в доме после первой победы над боссом. Его нельзя купить или продать.",
 "Vença este chefe":"Победите этого босса",
 "Lugar do troféu":"Место трофея",
 "Guardado":"Убран",
@@ -4096,5 +4095,13 @@
 "Item Primitivo!":"Первобытный предмет!",
 "{0} · Mochila cheia: ele espera por você no depot.":"{0} · Рюкзак полон: предмет ждёт вас в депо.",
 "Só ele solta os itens Primitivos, um para cada herói":"Только с него падают первобытные предметы, по одному на каждого героя",
-"Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"Ещё оставляет зуб, шкуру и трофей тираннозавра, их можно продать кузнецу за золото"
+"Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"Ещё оставляет зуб, шкуру и трофей тираннозавра, их можно продать кузнецу за золото",
+"O troféu entra na casa na primeira vez que você vence o chefe. O do T-Rex Rubro vem como item: ponha na parede ou venda no Ferreiro.":"Трофей появляется в доме после первой победы над боссом. А трофей багрового тираннозавра выпадает как предмет: повесьте его на стену или продайте кузнецу.",
+"Pôr na casa":"Повесить дома",
+"Troféu de volta na mochila.":"Трофей снова в рюкзаке.",
+"Cai do T-Rex Rubro":"Падает с багрового тираннозавра",
+"Esse troféu não está na sua mochila.":"Этого трофея нет в рюкзаке.",
+"Esse troféu já está na sua casa.":"Этот трофей уже в доме.",
+"Taça de ouro com as presas do T-Rex. Coloque na parede da sua casa ou venda no Ferreiro.":"Золотой кубок с клыками тираннозавра. Повесьте его на стену дома или продайте кузнецу.",
+"Tirar da casa":"Убрать из дома"
 }

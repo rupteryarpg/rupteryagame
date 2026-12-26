@@ -49,8 +49,26 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
     if(vale&&id==='garra-do-rex-rubro'){await muda(u,heroi,{bag:[id,...SAQUE],gold:0,equipment:{},starKeys:{},joias:{}});await u.jogo('sync',{class_id:heroi,x:1040,y:784,dir:3});const v=await u.jogo('vender_lote',{pecas:[id,...SAQUE].map((x,n)=>[n,x])});assert(v.ok,JSON.stringify(v).slice(0,200));assert.equal(+(await eu(u,heroi)).gold,G.venda+135000)}}}
   const f=await sql(`select id,forja,forja_custo from ${P}cat_itens where base='garra-do-rex-rubro' order by length(id),id`);assert.equal(f.length,11);assert.equal(f[0].forja,'garra-do-rex-rubro~1');assert.equal(+f[0].forja_custo,(10+750)*4);assert.equal(f[10].forja,null);caso('cada peça só entra no herói dela e a partir do 75; forja até +10 e vende pelo preço')}
 
+ {// o troféu é um item: da mochila para a parede da casa, e de volta. Um por casa
+  const T='trofeu-do-t-rex',u=await b.usuario();await u.jogo('join',{class_id:'viking',nick:'Trofeu 1'})
+  const poe=bag=>sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,viking}',(data->'characters'->'viking')||$2::jsonb),rev=rev+1 where user_id=$1`,[u.id,JSON.stringify({bag,gold:0})])
+  const casa=(acao,o={})=>u.jogo('casa',{acao,...o}),eu=async()=>(await sql(`select data->'characters'->'viking' c from ${P}world_accounts where user_id=$1`,[u.id]))[0].c
+  await poe([]);assert.equal((await casa('montar',{item:T})).erro,'sem_trofeu');assert.equal((await casa('tirar',{item:T})).erro,'trofeu_falta')
+  await assert.rejects(()=>casa('montar',{item:'dente-de-t-rex'}),/invalid_operation/);await assert.rejects(()=>casa('montar',{}),/invalid_operation/);await assert.rejects(()=>casa('tirar',{item:'w_dragon'}),/invalid_operation/)
+  await poe([T,'dente-de-t-rex',T]);let r=await casa('montar',{item:T});assert(r.ok,JSON.stringify(r));assert(r.casa.trofeus.d_rex);assert.deepEqual(r.casa.parede,['d_rex',null,null]);assert.deepEqual((await eu()).bag.sort(),['dente-de-t-rex',T])
+  assert.equal((await casa('montar',{item:T})).erro,'trofeu_feito');assert.equal((await eu()).bag.length,2)
+  r=await casa('trofeu',{posicao:2,chefe:'d_rex'});assert.deepEqual(r.casa.parede,[null,null,'d_rex']);r=await casa('trofeu',{posicao:2});assert.deepEqual(r.casa.parede,[null,null,null]);assert(r.casa.trofeus.d_rex)
+  await casa('trofeu',{posicao:1,chefe:'d_rex'});r=await casa('tirar',{item:T});assert(r.ok,JSON.stringify(r));assert.deepEqual(r.casa.parede,[null,null,null]);assert(!r.casa.trofeus.d_rex);assert.equal((await eu()).bag.filter(x=>x===T).length,2);assert.equal((await casa('tirar',{item:T})).erro,'trofeu_falta')
+  // parede cheia: entra guardado. Mochila cheia: não sai
+  await sql(`update ${P}casas set trofeus='{"w_gryphon":1,"w_dragon":1,"w_demon":1}',parede='["w_gryphon","w_dragon","w_demon"]' where user_id=$1`,[u.id])
+  r=await casa('montar',{item:T});assert(r.ok);assert.deepEqual(r.casa.parede,['w_gryphon','w_dragon','w_demon']);assert.equal(Object.keys(r.casa.trofeus).length,4)
+  const lixo=(await sql(`select id from ${P}cat_itens where slot='chest' and fonte is null and kit and id=base limit 1`))[0].id;await poe(Array(60).fill(lixo));assert.equal((await casa('tirar',{item:T})).erro,'cheia');assert((await casa('estado')).casa.trofeus.d_rex)
+  // a obra e os móveis continuam gravando igual, sem mexer no troféu
+  r=await casa('por',{lugar:'tapete'});assert(r.ok&&r.casa.trofeus.d_rex);assert.equal((r=await casa('obra')).erro,'sem_material')
+  caso('troféu: vai da mochila para a parede da casa e volta, um por casa, sem se perder')}
+
  {// aplicar de novo não muda nada; a volta tira a queda e deixa as peças de quem ganhou
-  const foto=async()=>JSON.stringify(await sql(`select (select md5(string_agg(t::text,'|' order by id)) from ${P}cat_itens t) i,(select md5(string_agg(t::text,'|' order by criatura,item)) from ${P}cat_espolio t) e,(select md5(string_agg(t::text,'|' order by chave)) from ${P}cat_config t) c,md5(pg_get_functiondef('${P}joia_slots(int)'::regprocedure)) j,md5(${P}afixos_mapa()::text) a`)),antes=await foto()
+  const foto=async()=>JSON.stringify(await sql(`select (select md5(string_agg(t::text,'|' order by id)) from ${P}cat_itens t) i,(select md5(prosrc) from pg_proc where oid='rp_pixel_private.casa_command(jsonb)'::regprocedure) cc,(select valor from ${P}cat_config where chave='casa') cv,(select md5(string_agg(t::text,'|' order by criatura,item)) from ${P}cat_espolio t) e,(select md5(string_agg(t::text,'|' order by chave)) from ${P}cat_config t) c,md5(pg_get_functiondef('${P}joia_slots(int)'::regprocedure)) j,md5(${P}afixos_mapa()::text) a`)),antes=await foto()
   await b.db.exec(arq('primitivos.sql'));assert.equal(await foto(),antes)
   await b.db.exec(arq('desfazer-primitivos.sql'));assert.deepEqual(await vence('d_rex',300),{});assert.equal((await sql(`select count(*)::int n from ${P}cat_itens where id=any($1)`,[NOVOS]))[0].n,11)
   await b.db.exec(arq('primitivos.sql'));assert.equal(await foto(),antes);caso('aplicar de novo não muda nada, e a volta só tira a queda')}

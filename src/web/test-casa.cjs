@@ -9,6 +9,9 @@ const REG=['bosque','cnossos','nerethis','vorgath'],nomes=/const NOME=(\{.*?\}\}
 for(const [lugar,R] of Object.entries(G.moveis)){assert.deepEqual(Object.keys(R),REG,lugar);for(const r of REG){assert(A.pecas[lugar+'-'+r]?.length,'sem arte: '+lugar+'-'+r);assert(N[lugar][r],'sem nome: '+lugar+'-'+r)}}
 for(const r of REG)assert(A.luz[r]?.length>=4,'luminária sem luz: '+r)
 for(const c of G.chefes)assert(A.pecas['trofeu-'+c],'sem troféu: '+c)
+// Troféu que vem como item (primitivos.json): tem arte, existe no catálogo e não é de um dos chefes de sala.
+const PR=JSON.parse(le('primitivos.json'));for(const [id,k] of Object.entries(PR.casa)){assert(A.pecas['trofeu-'+k],'sem troféu: '+k);assert(PR.espolio[id],'troféu fora da lista: '+id);assert(!G.chefes.includes(k),k)}
+assert(le('servidor/primitivos.sql').includes(JSON.stringify({itens:PR.casa})),'casa: rode node servidor/gerar-primitivos.cjs');
 assert.equal(A.parede.length,G.parede);assert.deepEqual(G.lugares[2],Object.keys(G.moveis))
 // 3. Os materiais existem no catálogo do servidor, e a obra pede de mais de uma região (para o Mercado ter para quem vender).
 const cat=le('servidor/catalogo.sql');for(const c of [...Object.values(G.niveis),...Object.values(G.moveis).flatMap(Object.values)]){assert(c.ouro>0);for(const [k,n] of Object.entries(c.itens)){assert(cat.includes("'"+k+"'")||cat.includes('"'+k+'"'),'item fora do catálogo: '+k);assert(Number.isInteger(n)&&n>0)}}

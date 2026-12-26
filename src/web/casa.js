@@ -12,7 +12,7 @@ const RPCasa=window.RPCasa=(()=>{
   mesa:{bosque:'Mesa de toco',cnossos:'Mesa de mármore',nerethis:'Mesa do cais',vorgath:'Mesa de basalto'},janela:{bosque:'Cortinas verdes',cnossos:'Cortinas de linho',nerethis:'Cortinas da penumbra',vorgath:'Cortinas de brasa'}};
  const NIVEL=['','Casa simples','Casa arrumada'],PAREDE=['Perto da forja','Sobre a lareira','Perto da escada'];
  const VAZIA={nivel:1,feitos:[],postos:{},trofeus:{},parede:[null,null,null],descanso:null,xp:0,herois:{}};
- Object.assign(problems,{sem_material:'Faltam materiais na mochila.',casa_pequena:'A casa ainda é pequena para isso. Faça a obra primeiro.',casa_no_maximo:'A casa já está no maior nível.',movel_feito:'Você já tem esse móvel.',movel_falta:'Você ainda não fez esse móvel.',trofeu_falta:'Você ainda não venceu esse chefe.',heroi_em_jogo:'Esse personagem está em jogo.',heroi_falta:'Personagem não encontrado.'});
+ Object.assign(problems,{sem_material:'Faltam materiais na mochila.',casa_pequena:'A casa ainda é pequena para isso. Faça a obra primeiro.',casa_no_maximo:'A casa já está no maior nível.',movel_feito:'Você já tem esse móvel.',movel_falta:'Você ainda não fez esse móvel.',trofeu_falta:'Você ainda não venceu esse chefe.',sem_trofeu:'Esse troféu não está na sua mochila.',trofeu_feito:'Esse troféu já está na sua casa.',heroi_em_jogo:'Esse personagem está em jogo.',heroi_falta:'Personagem não encontrado.'});
  let E=VAZIA,pronta=false,d=null,aba='obra',ocupado=false,pedindo=false,folha=null;
  const online=()=>!!window.RPWorld?.live(),dentro=()=>!!p&&Lateral.emCasa(Frontier.huntAt(p),p),aberta=()=>!!d?.open&&d.classList.contains('of-casa');
  const arte=()=>{liga();if(!folha){folha=new Image();folha.src=A.src}return folha.naturalWidth?folha:null};
@@ -94,13 +94,17 @@ const RPCasa=window.RPCasa=(()=>{
    }
   },
   trofeus(b){
-   b.append(el('p','cs-nota','O troféu entra na casa na primeira vez que você vence o chefe. Não se compra nem se vende.'));const g=el('div','cs-grade cs-trofeus');
-   for(const k of G.chefes){
-    const tem=E.trofeus[k],onde=E.parede.indexOf(k),nome=MOB_TYPES[k]?.name||k,a=el('article','cs-movel'+(onde>=0?' cs-posto':tem?'':' cs-falta'));a.append(foto('trofeu-'+k,60,60,!tem),el('b','cs-nome',nome));
-    if(!tem)a.append(el('small','','Vença este chefe'));
+   b.append(el('p','cs-nota','O troféu entra na casa na primeira vez que você vence o chefe. O do T-Rex Rubro vem como item: ponha na parede ou venda no Ferreiro.'));const g=el('div','cs-grade cs-trofeus');
+   // Troféu de chefe entra sozinho; os de primitivos.json (`casa`) são itens: saem da mochila para a parede e podem voltar.
+   const itens=new Map(Object.entries(RPPrimitivos.G.casa).map(([id,k])=>[k,id]));
+   for(const k of [...G.chefes,...itens.keys()]){
+    const id=itens.get(k),tem=E.trofeus[k],naMao=!tem&&id&&conta(id)>0,onde=E.parede.indexOf(k),nome=id?book.get(id).name:MOB_TYPES[k]?.name||k,a=el('article','cs-movel'+(onde>=0?' cs-posto':tem||naMao?'':' cs-falta'));a.append(foto('trofeu-'+k,60,60,!tem&&!naMao),el('b','cs-nome',nome));
+    if(naMao)a.append(button('Pôr na casa',()=>faz({acao:'montar',item:id},'Troféu na parede.'),'rk-compra'))
+    else if(!tem)a.append(el('small','',id?'Cai do T-Rex Rubro':'Vença este chefe'));
     else{
      const s=el('select','cs-onde');s.setAttribute('aria-label','Lugar do troféu');for(const [n,t] of [[-1,'Guardado'],...PAREDE.map((t,n)=>[n,t])]){const o=el('option','',t);o.value=n;o.selected=n===onde;s.append(o)}
-     s.onchange=()=>{const n=+s.value;faz(n<0?{acao:'trofeu',posicao:onde}:{acao:'trofeu',posicao:n,chefe:k},n<0?'Troféu guardado.':'Troféu na parede.')};a.append(s)
+     s.onchange=()=>{const n=+s.value;faz(n<0?{acao:'trofeu',posicao:onde}:{acao:'trofeu',posicao:n,chefe:k},n<0?'Troféu guardado.':'Troféu na parede.')};a.append(s);
+     if(id)a.append(button('Tirar da casa',()=>faz({acao:'tirar',item:id},'Troféu de volta na mochila.')))
     }
     g.append(a)
    }
