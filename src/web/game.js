@@ -35,7 +35,7 @@ const W=WORLD.cols*32,H=WORLD.rows*32;
 const camera={x:0,y:0,drawX:0,drawY:0};
 // Escala de cada herói para todos ficarem do tamanho do Monge (1.3, o mesmo pixel dele, em quem vem da Mattz Art), e a altura da barra
 // de vida de quem usa chapéu, chifres ou auréola. Medidas em docs/PADRAO-RUPTERYA.md.
-const RP_ESCALA={glad:1.3,glow:1.3,bright:1.3,viking:1.3,mage:1,skel:.7,pyro:1,clerig:1.4};
+const RP_ESCALA={glad:1.3,glow:1.3,bright:1.3,viking:1.3,mage:1,skel:.7,pyro:1,clerig:1.3};
 const barraHeroi=(id,look)=>id==='mage'?look==='skel'?54:58:id==='viking'?53:id==='clerig'?59:47;
 function updateCamera(){}
 const TILE=32,COLS=W/TILE,ROWS=H/TILE,DIAGONAL_DELAY=1.5;
@@ -205,8 +205,9 @@ function soltaPose(o){
  // O passo começa já. Só a parte de cima do corpo termina de recolher a arma.
  if(o.id==='clerig'||o.id==='arch'){
   if(o.inicioPassada==null||o.ultimoPasso<worldTime-.06||o.actionEnd>worldTime){
-   o.inicioPassada=worldTime;o.saidaGesto=null
-  }
+   o.inicioPassada=worldTime;o.saidaGesto=null;o.passosRig=0
+  }else o.passosRig=(o.passosRig||0)+1
+  o.step.apoioRig=o.passosRig
   o.ultimoPasso=worldTime+o.step.duration;
   if(o.actionEnd>worldTime){
    const k=o.poseCleriga||o.action;
@@ -2004,21 +2005,27 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    const id=o.id==='mage'&&look==='skel'?'skel':o.id;
    const u=RAW[id],a=u.anims,live=o.action&&t<o.actionEnd;
    let k=o.dead?'death':live&&o.poseCleriga&&a[o.poseCleriga]?o.poseCleriga:live&&o.action==='hurt'?'hurt':live&&o.action==='heal'&&a.heal?'heal':live&&(o.action==='alto'||o.action==='salto'||o.id==='monk'&&o.action!=='attack')&&a[o.action]?o.action:live&&o.action.startsWith('attack')?(a.melee&&o.meleeAt!=null&&o.meleeAt===o.actionStart?'melee':'attack'):o.moving||o.step?'walk':'idle';
-   const passo=k==='walk'&&o.inicioPassada!=null?Math.max(0,Math.floor((t-o.inicioPassada)*u.fps.walk)):null;
+   // O apoio troca a cada casa. Em diagonal ou sob lentidão a animação acompanha
+   // a fração já percorrida. As prévias e os demais heróis usam o relógio.
+   const passo=k!=='walk'?null:o.step?.apoioRig!=null&&o.step.duration>0
+     ?Math.round((o.step.apoioRig+clamp(o.step.elapsed/o.step.duration,0,1))*a.walk.n/2)
+     :o.inicioPassada!=null?Math.max(0,Math.floor((t-o.inicioPassada)*u.fps.walk)):null;
    const entrada=o.saidaGesto||'start';
    if(passo!=null&&passo<a[entrada]?.n)k=entrada;
    const fim=k==='idle'&&a.stop&&o.ultimoPasso!=null&&o.ultimoPasso>=(o.actionStart??0)
      ?Math.floor(Math.max(0,t-o.ultimoPasso)*u.fps.walk):null;
-   if(fim!=null&&fim<a.stop.n)k='stop';
+   if(fim!=null&&fim<a.stop.n)k=a.stop2&&o.passosRig%2?'stop2':'stop';
    const n=a[k].n,m=a[k].marcos;
    // `fps` (ritmo do idle e do andar) e `marcos` (fim de cada quadro de uma ação, em fração) vêm da folha quando o pacote traz durações próprias.
    const x=clamp((t-(o.actionStart??t))/(k==='death'?.85:o.actionDur||.45),0,.9999);
-   const f=k==='stop'?fim:passo!=null?passo%n:k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(u.fps?.[k]||(k==='idle'?7:11)))%n:m?Math.max(0,m.findIndex(v=>x<v)):Math.floor(x*n);
+   const f=k==='stop'||k==='stop2'?fim:passo!=null?passo%n:k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(u.fps?.[k]||(k==='idle'?7:11)))%n:m?Math.max(0,m.findIndex(v=>x<v)):Math.floor(x*n);
    // No salto o corpo sobe e desce num arco; a posição no chão é a do passo longo.
    const q=o.step,arco=q?.salto?Math.round(Math.sin(Math.PI*clamp(q.elapsed/q.duration,0,1))*13):0;
    const levita=k==='miracle'?Math.round(3*Math.sin(Math.PI*clamp((x-.22)/.68,0,1))):k==='out_miracle'?Math.max(0,2-f):0;
    if(arco){c.save();c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(o.x),Math.round(o.y),9,3,0,0,2*Math.PI);c.fill();c.restore()}
    RPFull.draw(c,id,k,f,o.x,o.y-arco-levita,u.scale,!!o.flip!==!!u.mirror,id==='monk'?RPCoresCombate.folha(o,k,t):null);
+   // O cajado aceso do R solta chi, no herói e no aliado.
+   if(id==='monk'&&!o.dead&&o.corAte>t&&c===ctx)RPArte.monk.chi(o,k,f,u.scale,!!o.flip!==!!u.mirror,arco,o.dono||o);
    return
   }
   if(!extra(o.id))return base.render(c,o,t);

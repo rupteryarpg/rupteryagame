@@ -11,8 +11,8 @@ const RPPassivas=window.RPPassivas=(()=>{
  const C=/* @json passivas.json */null,CH=C.chefes,G={...CH,...C.sets},POR=new Map()
  for(const [k,s] of Object.entries(C.sets))for(const x of [...s.ids,...s.pecas||[]])POR.set(x,k)
  const chefe=i=>{const k=String(i?.source||'').match(/^(?:w_|eco-|d_)(\w+)$/)?.[1];return CH[k]?k:null}
- // De qual passiva a peça é: a do chefe que a solta ou a do conjunto dela.
- const qual=i=>chefe(i)||POR.get(i?.setId)||POR.get(String(i?.id||'').split('~')[0])||null
+ // De qual passiva a peça é: a do chefe que a solta ou a do conjunto dela. O id vem como base~versão@chave; a peça vestida tem a chave.
+ const qual=i=>chefe(i)||POR.get(i?.setId)||POR.get(String(i?.id||'').split(/[~@]/)[0])||null
  const forca=(k,n)=>{const v=G[k].v;return v[Math.min(v.length,Math.max(1,n))-1]}
  // {passiva:[peças, força]} do que está vestido.
  function conta(pecas){

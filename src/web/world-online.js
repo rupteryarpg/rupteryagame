@@ -282,7 +282,7 @@ function state(){
  }
  if(!inFlight&&(pending.length||usos.length||ecoHits.length))inFlight={batch:++batch,hits:pending.splice(0,32),usos:usos.splice(0,40),eco:ecoHits.splice(0,4)};
  const packet=inFlight?{...inFlight,usos:aged(inFlight.usos)}:{};
- return {...RPLuta.pacote(),class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:(g=>g?(({until,ok,...x})=>x)(g):null)(proximoGesto()),poses,...packet}
+ return {...RPLuta.pacote(),class_id:p.id,rev,vida:Math.ceil(p.hp),morto:!!p.dead,...(n=>n?{fraco:n}:{})(window.RPWorld.fraco()),x:p.x,y:p.y,dir:p.dir||0,flip:!!p.flip,moving:!!p.moving,outfit:costumes[p.id],gesture:(g=>g?(({until,ok,...x})=>x)(g):null)(proximoGesto()),poses,...packet}
 }
 const aged=list=>list.map(([k,at])=>[k,Math.round(performance.now()-at)]);
 function used(k){if(online&&usos.length<80){usos.push([k,performance.now()]);apressa()}try{window.RPPassivas?.uso(k)}catch(e){if(typeof RPRelato!=='undefined')RPRelato.erro(e,'passiva')}}
@@ -297,6 +297,12 @@ function connection(ok){
 setInterval(()=>{if(online&&busy&&ultimo&&performance.now()-ultimo>1800&&!badSince&&!document.hidden){warn.textContent='O servidor está demorando. Seus golpes estão guardados e contam quando ele responder.';warn.hidden=false}},400);
 function waitForTick(){return new Promise(resolve=>{const timer=setInterval(()=>{if(!busy){clearInterval(timer);resolve()}},35)})}
 let cheio=0;// quando saiu o último sync completo
+// Ninguém depende do jogo do outro (26/12/2026). Cada monstro é movido pela tela de um jogador; a que não está dando conta avisa, e o servidor passa os
+// monstros na hora para quem está bem (sem-host.sql). 2: parada numa janela · 1: aba escondida, resposta lenta ou menos de 14 quadros por segundo · 0: bem.
+let demora=80,quadro=16,lenta=false,pesada=false;
+{let q=performance.now();(function f(){requestAnimationFrame(f);const n=performance.now();if(!document.hidden){quadro+=(Math.min(400,n-q)-quadro)*.04;pesada=quadro>(pesada?50:70)}q=n})()}
+const mediu=ms=>{demora+=(Math.min(4000,ms)-demora)*.3;lenta=demora>(lenta?450:650)};
+const fraco=()=>paused?2:document.hidden||lenta||pesada?1:0;
 let recusado=0;// quantas vezes seguidas o servidor respondeu com erro ao mesmo pacote
 // Quase todo monstro chega igual ao do pedido anterior. Junto com a lista o servidor manda uma marca (mk, um pedacinho por monstro); o pedido
 // seguinte devolve a marca, e a resposta traz so:1 e só os monstros que mudaram (monstros-repetidos.sql). Aqui a lista volta inteira, como se
@@ -334,7 +340,7 @@ async function tick(){
   cheio=performance.now();
   const entry=arrival,packet=state(),vezParty=levaParty(packet);
   if(entry)Object.assign(packet,{x:entry.x,y:entry.y,moving:false,...(entry.modo?{modo:entry.modo}:{})});
-  const r=await sincroniza(packet);
+  const saiu=performance.now(),r=await sincroniza(packet);mediu(performance.now()-saiu);
   if(stamp!==serial||!online)return;
   inFlight=null;recusado=0;connection(true);RPLuta.entregue();trazParty(vezParty,r);
   // O servidor recebeu o golpe: sai da fila logo depois (proximoGesto).
@@ -540,7 +546,7 @@ let lastTap={id:null,t:0};
 const peerMenu=document.createElement('div');peerMenu.id='rp-peer-menu';peerMenu.hidden=true;peerMenu.setAttribute('role','menu');document.body.append(peerMenu);
 {const st=document.createElement('style');st.textContent='#rp-peer-menu{position:fixed;z-index:100000;min-width:168px;padding:5px;display:grid;gap:4px;background:linear-gradient(#171821f7,#0e0f14f7);border:1px solid #a68956;border-radius:4px;box-shadow:0 6px 16px #000a;color:#efe2c2;font:600 12px/1.2 system-ui}#rp-peer-menu[hidden]{display:none}#rp-peer-menu b{padding:3px 6px 5px;border-bottom:1px solid #34374b;color:#fff3d4;font-size:12px;white-space:nowrap}#rp-peer-menu button{all:unset;box-sizing:border-box;width:100%;padding:8px 9px;border-radius:3px;cursor:pointer;color:#efe2c2;font:600 12px/1.2 system-ui}#rp-peer-menu button:hover,#rp-peer-menu button:focus-visible{background:#2c2e3c;color:#fff}#rp-peer-menu span{padding:6px 9px;color:#a9a48d;font-weight:500}';document.head.append(st)}
 function peerMenuOpen(v,e){
- const mine=!!partyState?.party_id,leader=mine&&partyState.leader===self?.id,member=!!v&&isPartyMember(v.id),rows=[];
+ const mine=!!partyState?.party_id,leader=mine&&mandaNaParty(),member=!!v&&isPartyMember(v.id),rows=[];
  if(v&&!member)rows.push(!mine||leader?['Convidar para a party',()=>partyRequest('invite',{target:v.id})]:['Só o líder da party convida']);
  if(v&&member)rows.push(leader?['Remover da party',()=>partyRequest('kick',{target:v.id})]:[v.id===partyState.leader?'Líder da sua party':'Está na sua party']);
  if(mine)rows.push(['Sair da party',()=>partyRequest('leave')]);
@@ -578,7 +584,9 @@ function trazParty(vez,r){
 function partyNova(next){partyState=next;if(next)next.visto=performance.now();try{window.RPDev?.party(next?.members)}catch{};drawParty();window.dispatchEvent(new Event('rp-party'))}
 const errors={enter_online_first:'Entre no mundo primeiro.',target_offline:'Jogador offline.',already_in_party:'Jogador já está em uma party.',leader_only:'Somente o líder pode convidar ou remover.',party_full:'Party cheia.',invite_pending:'Este jogador já tem um convite.',invite_expired:'Convite expirado.',leader_offline:'Líder offline.',rapido_demais:'Muitos pedidos seguidos. Aguarde alguns segundos.'};
 function isPartyMember(id){return !!id&&!!partyState?.members?.some(m=>m.id===id)}
-function refreshPartyControls(){const send=$id('rp-party-send');if(!send)return;send.disabled=!online||!chosen||isPartyMember(chosen)||(!!partyState?.party_id&&partyState.leader!==self?.id);$id('rp-party-leave').hidden=!partyState?.party_id;}
+// Com o líder fora do jogo, qualquer um da party convida e remove; o servidor passa a liderança para ele (sem-host.sql).
+function mandaNaParty(){return partyState?.leader===self?.id||!!partyState?.party_id&&!partyState.members?.find(m=>m.id===partyState.leader)?.online}
+function refreshPartyControls(){const send=$id('rp-party-send');if(!send)return;send.disabled=!online||!chosen||isPartyMember(chosen)||(!!partyState?.party_id&&!mandaNaParty());$id('rp-party-leave').hidden=!partyState?.party_id;}
 async function partyRequest(op,payload={}){
  if(!online||op==='status'&&partyBusy)return;
  // Um clique nunca se perde: espera a consulta automática em andamento.
@@ -611,7 +619,7 @@ function drawParty(){
  const st=$id('rp-party-status'),members=$id('rp-party-members'),invite=$id('rp-party-invite'),out=$id('rp-party-out');
  st.textContent=partyState?.party_id?'Grupo ativo · '+partyState.members.length+'/'+RPDungeon.G.party.max:'Sem grupo';members.replaceChildren();invite.replaceChildren();out.replaceChildren();
  for(const m of partyState?.members||[]){const row=document.createElement('div');row.className='rp-party-member';const name=document.createElement('span');name.textContent=(m.leader?'★ ':'')+m.nick+' · Nv. '+m.level+' · '+(m.online?m.hp+'%':'Offline');row.append(name);
- if(partyState.leader===self?.id&&m.id!==self.id){const k=document.createElement('button');k.type='button';k.textContent='Remover';k.onclick=()=>partyRequest('kick',{target:m.id});row.append(k)}members.append(row);}
+ if(mandaNaParty()&&m.id!==self?.id){const k=document.createElement('button');k.type='button';k.textContent='Remover';k.onclick=()=>partyRequest('kick',{target:m.id});row.append(k)}members.append(row);}
  if(partyState?.invitation){const inv=partyState.invitation,t=document.createElement('span');t.textContent=inv.nick+' convidou você';invite.append(t);for(const [label,op] of [['Aceitar','accept'],['Recusar','decline']]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>partyRequest(op);invite.append(b)}const key=inv.from+'|'+inv.expires_at;if(key!==lastInvite)lastInvite=key;}
  else lastInvite='';
  if(partyState?.outgoing?.length)out.textContent='Convites pendentes: '+partyState.outgoing.map(v=>v.nick).join(', ');
@@ -669,7 +677,7 @@ function drawPeer({v,now}){
  // Voltou a andar: a pose do golpe acaba (o herói para para bater, game.js).
  const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>190;
  const soCor=v.gesto==='r'&&(v.class_id==='monk'||v.class_id==='dwarf'),casting=(v.attacking||v.animUntil>now&&!soCor)&&!solto,doi=!casting&&v.dorAte>now,[qual,dura]=doi?['hurt',.24]:v.animUntil>now&&POSE[v.class_id]?.[v.gesto]||['attack',.45],furia=v.class_id==='viking'&&v.furiaAte>worldTime&&v.hp>0;
- const o={id:v.class_id,corAte:v.corAte,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
+ const o={id:v.class_id,dono:v,corAte:v.corAte,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
  if(furia&&v.corpo)RPArte.viking.furia(v.corpo);
  if(!o.dead)ellipse(ctx,o.x,o.y,13,5,'#242b2266');
  if(v.mira&&v.mira.ate>now&&!o.dead&&!solto)face(o,v.mira.x-o.x,v.mira.y-o.y);
@@ -800,7 +808,7 @@ Object.assign(window.RPWorld,{
  // Ficha de um herói da conta (nível, ouro…), para o Lobby mostrar o nível em cada cartão.
  ficha:id=>profile?.characters?.[id]||null,
  aoVivo:()=>Vivo.estado(),classesPerto:()=>[...new Set([...peers.values()].map(v=>v.class_id))],
- peerActors,drawPeer,doing,passa,registerHit,mirror,room,basicoMonge:()=>used('a'),
+ peerActors,drawPeer,doing,passa,registerHit,mirror,room,fraco,mediu,basicoMonge:()=>used('a'),
  // Para luta-junta.js: os jogadores por perto, os monstros pelo número, o relógio do servidor e o pedido adiantado.
  pares:()=>[...peers.values()],par:id=>peers.get(id),monstro:i=>lookup.get(i),monstroDe:monstroDoGolpe,relogio:serverNow,eu:()=>self?.id||session?.user?.id,daParty:isPartyMember,adianta,cobra,
  // O golpe também vai pelo canal ao vivo da party (ao-vivo.js), que chega antes; tem: este jogador está falando pelo canal.
@@ -834,7 +842,8 @@ skill=function(k){const before=p?.cd?.[k];const out=rawSkill(k);
  if(online&&p?.cd?.[k]!==before)gesto({alvo:alvoGolpe(),id:crypto.randomUUID(),k,...(p.id==='dwarf'?{dx:p.facing?.dx||0,dy:p.facing?.dy||0}:{})});
  return out
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+// Escondeu a aba com alguém por perto: avisa já, para os monstros não ficarem presos nesta tela.
+document.addEventListener('visibilitychange',()=>{if(!document.hidden||peers.size)tick()});
 window.addEventListener('rp-hunt-travel',event=>{arrival=online?{...event.detail,modo:modoMapa}:null;peers.clear();chosen=null;alvoPvp=null;pending=[];ecoHits=[];gestos=[];lastUpdate=Date.now();if(online){display();setTimeout(tick,15)}});
 // Um pedido por vez. Sozinho e sem golpe para mandar, a cada 240 ms: ninguém está vendo, e o servidor atende o dobro de gente. Sozinho
 // lutando (ou em sala de chefe, GvG e viagem), a cada 120 ms: o golpe apressa o pedido (apressa). Com outro jogador por perto, a cada 90 ms; e lutando

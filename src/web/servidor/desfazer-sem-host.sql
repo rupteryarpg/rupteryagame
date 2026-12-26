@@ -1,0 +1,53 @@
+-- Volta de sem-host.sql: as funções de antes e sem as três colunas. Rodar de novo não muda nada.
+do $migration$
+declare f record; src text; nome text:=''; n int:=0;
+begin
+  for f in select * from (values
+   (1,'rp_pixel_private.world_command(text,jsonb)',$x$      and (u.owner_id=me or u.seen is null or u.seen<t-interval '1.6 seconds' or a.fraco=0 and b.updated_at>t-interval '600 milliseconds' and u.seen<t-interval '0.9 seconds' /* sem-host */
+       or exists(select from rp_pixel_private.players prev where prev.user_id=u.owner_id and
+         (prev.updated_at<t-interval '2 seconds' or prev.hp=0 or prev.fraco>a.fraco or prev.fraco=a.fraco and
+           greatest($x$,$x$      and (u.owner_id=me or u.seen is null or u.seen<t-interval '1.6 seconds'
+       or exists(select from rp_pixel_private.players prev where prev.user_id=u.owner_id and
+         (prev.updated_at<t-interval '2 seconds' or prev.hp=0 or
+           greatest($x$),
+   (2,'rp_pixel_private.world_command(text,jsonb)',$x$moving=coalesce((payload->>'moving')::boolean,false),flip=coalesce((payload->>'flip')::boolean,false),updated_at=t,fraco=case when payload->>'fraco' in('1','2') then (payload->>'fraco')::int else 0 end,$x$,$x$moving=coalesce((payload->>'moving')::boolean,false),flip=coalesce((payload->>'flip')::boolean,false),updated_at=t,$x$),
+   (3,'rp_pixel_private.world_command(text,jsonb)',$x$     last_aggressor=null,entrou_em=t where user_id=me;
+   return jsonb_build_object('state',stored);$x$,$x$     last_aggressor=null where user_id=me;
+   return jsonb_build_object('state',stored);$x$),
+   (4,'rp_pixel_private.lugar_de(uuid,timestamptz)',$x$(c.estado->'morte'->>'em')::numeric>extract(epoch from t)-60) or coalesce(a.entrou_em>t-interval '20 seconds',false) /* sem-host */);$x$,$x$(c.estado->'morte'->>'em')::numeric>extract(epoch from t)-60));$x$),
+   (5,'rp_pixel_private.boss_room_command(text,jsonb)',$x$      -- sem-host: 0 esta tela está bem, 1 lenta ou escondida, 2 parada numa janela
+      mine:=a.seen>t-interval '600 milliseconds';
+      update rp_pixel_private.boss_members set seen=t,seq=n,fraco=case when payload->>'pausa'='true' then 2 when payload->>'fraco'='1' then 1 else 0 end,
+$x$,$x$      update rp_pixel_private.boss_members set seen=t,seq=n,
+$x$),
+   (6,'rp_pixel_private.boss_room_command(text,jsonb)',$x$if me=r.driver and a.fraco>0 then$x$,$x$if me=r.driver and payload->>'pausa'='true' then$x$),
+   (7,'rp_pixel_private.boss_room_command(text,jsonb)',$x$where o.run=rid and o.player<>me and o.fraco<a.fraco and o.seen>t-interval '2 seconds' order by$x$,$x$where o.run=rid and o.player<>me and o.seen>t-interval '2 seconds' order by$x$),
+   (8,'rp_pixel_private.boss_room_command(text,jsonb)',$x$where run=rid and player=r.driver and seen>t-case when mine and a.fraco=0 then interval '1.2 seconds' else interval '2 seconds' end and fraco<=a.fraco) then r.driver:=me; end if;$x$,$x$where run=rid and player=r.driver and seen>t-interval '2 seconds') then r.driver:=me; end if;$x$),
+   (9,'rp_pixel_private.party_command(text,jsonb)',$x$ -- sem-host: o líder saiu do jogo. Quem ficou convida e remove, e passa a ser o líder.
+ if op in('invite','kick') and party is not null and leader<>me and not exists(select from rp_pixel_private.players p where p.user_id=leader and p.updated_at>t-interval '10 seconds')
+   and not exists(select from rp_pixel_private.boss_members b where b.player=leader and b.seen>t-interval '10 seconds') then
+  update rp_pixel_private.parties set leader_id=me where id=party;leader:=me;
+ end if;
+ if op='invite' then
+$x$,$x$ if op='invite' then
+$x$),
+   (10,'rp_pixel_private.party_command(text,jsonb)',$x$   -- sem-host: o líder sai e a party continua com quem ficou, sem trocar de mapa nem de sala. Assume quem está jogando e entrou primeiro.
+   if leader=me then
+    select m.user_id into other from rp_pixel_private.party_members m left join rp_pixel_private.players p on p.user_id=m.user_id left join rp_pixel_private.boss_members b on b.player=m.user_id
+     where m.party_id=party and m.user_id<>me order by greatest(p.updated_at,b.seen)>t-interval '10 seconds' desc nulls last,m.joined_at,m.user_id limit 1;
+    if other is null then delete from rp_pixel_private.parties where id=party;
+    else update rp_pixel_private.parties set leader_id=other where id=party;update rp_pixel_private.party_invites set inviter_id=other where party_id=party and inviter_id=me;end if;
+   end if;
+   delete from rp_pixel_private.party_members where user_id=me;
+$x$,$x$   if leader=me then delete from rp_pixel_private.parties where id=party;
+   else delete from rp_pixel_private.party_members where user_id=me;end if;
+$x$)
+  ) q(ordem,fn,de,para) order by ordem loop
+    src:=pg_get_functiondef(f.fn::regprocedure);
+    if strpos(src,f.de)=0 then continue; end if;
+    if array_length(string_to_array(src,f.de),1)<>2 then raise exception 'desfazer-sem-host: o trecho % de % mudou',f.ordem,f.fn; end if;
+    execute replace(src,f.de,f.para);
+  end loop;
+end $migration$;
+alter table rp_pixel_private.players drop column if exists fraco,drop column if exists entrou_em;
+alter table rp_pixel_private.boss_members drop column if exists fraco;

@@ -164,8 +164,22 @@ const clerig={
 const monk={
  toque(x,y,k=1,s=1){toca('mg-soco',x,y,{flip:s<0,ate:.5})},
  q(o,d){toca('mg-estocada',o.x+d.dx*6,o.y-PEITO+d.dy*6,{...gira(d),bate:.33})},
- f(o,d,j){const n=(j%3-1)*8;toca('mg-fura',o.x+d.dx*4-d.dy*n,o.y-PEITO+d.dy*4+d.dx*n,gira(d))}
+ f(o,d,j){const n=(j%3-1)*8;toca('mg-fura',o.x+d.dx*4-d.dy*n,o.y-PEITO+d.dy*4+d.dx*n,gira(d))},
+ // Cajado Celeste (R). `acende` é o instante do R; `chi` roda a cada quadro desenhado (game.js) enquanto o cajado está azul e solta as línguas de chi
+ // da haste, no lugar em que ela está naquele quadro (CAJADO). Nada nasce no corpo.
+ acende(o){const s=lado(o);toca('mg-acende',s*-6,-32,{follow:o,flip:s<0})},
+ chi(o,k,f,escala,flip,alto,dono){
+  const h=CAJADO[k]?.[f],q=chis.get(dono)||{t:0,n:0};if(!h||worldTime<q.t&&q.t-worldTime<1)return;
+  q.n++;q.t=worldTime+(leve()?.17:.085);chis.set(dono,q);
+  // Mais línguas nas duas metades de fora, que o corpo não cobre: a cada três, uma na ponta.
+  const u=q.n%3===0?(q.n%2?.02:.98):Math.random()<.5?Math.random()*.36:.64+Math.random()*.36,e=escala*(flip?-1:1),x=o.x+(h[0]+(h[2]-h[0])*u)*e,y=o.y-alto+(h[1]+(h[3]-h[1])*u)*escala;
+  toca(CHI[q.n%3],x,y,{flip:q.n%2>0});
+  if(q.n%6===0)for(const i of [0,2])toca('mg-ponta',o.x+h[i]*e,o.y-alto+h[i+1]*escala,{ate:.32,some:.12,surge:.06})
+ }
 };
+// Pontas do cajado em cada quadro do Monge. Gerado por arte/monge/cajado.py.
+const CAJADO={"idle":[[-32,-16,23,-34],[-32,-15,23,-33],[-32,-14,22,-33],[-32,-14,22,-33],[-32,-14,22,-33],[-32,-12,22,-33],[-31,-11,22,-34],[-31,-12,21,-35],[-31,-12,20,-38],[-31,-12,20,-38],[-31,-12,20,-38],[-31,-14,21,-37],[-31,-16,23,-35],[-31,-16,23,-35]],"walk":[[-33,-10,22,-29],[-32,-11,23,-30],[-32,-12,23,-31],[-32,-11,23,-30],[-32,-10,23,-29],[-33,-11,22,-30],[-33,-12,22,-31],[-33,-11,22,-30]],"attack":[[-34,-7,21,-25],[-35,-7,20,-25],0,0,[-24,-36,52,-18],[-24,-36,32,-22],[-25,-35,31,-23]],"attack2":[0,0,0,0,[-33,-47,21,-26],[-38,-40,21,-32]],"queda":[[-37,-42,19,-31],[-20,-61,20,-21],[-12,-19,21,-6],[-11,-19,39,-2],[-11,-18,49,1],[-11,-18,49,1],[-11,-18,49,1]],"sopro":[[-34,-7,21,-25],[-35,-7,20,-24],[-32,-7,21,-24],[-32,-7,21,-24],[-32,-7,21,-24],[-23,-12,13,-17],[12,-18,50,-18],[0,-19,9,-20],[-6,-19,11,-18],[-4,-18,53,-16],[-5,-18,54,-16],[-8,-18,52,-15],[-10,-17,50,-14],[-19,-15,19,-9],[-34,-7,21,-25]],"dash":[[-32,-9,23,-27],[-32,-9,23,-27],[-34,-10,21,-28],[-35,-10,20,-28]],"pulo":[[-33,-11,22,-29],[-33,-11,22,-29],[-33,-11,22,-29],[-34,-14,21,-32],[-36,-15,19,-33],[-36,-15,19,-33],[-36,-15,19,-33]],"guarda":[[-1,7,19,-48],[-6,7,14,-48],[-5,7,15,-48],[-4,7,16,-48],[-3,7,17,-48],[-1,7,19,-48]],"hurt":[0,[-39,-16,16,-34],[-40,-16,15,-34],[-39,-16,16,-34],[-34,-20,23,-31],[-32,-16,23,-34]]};
+const CHI=['mg-chi1','mg-chi2','mg-chi3'],chis=new Map(),leve=()=>window.rpGraficosAtual?.()==='leve';
 
 // ───────────── Samurai ─────────────
 // Chamado por game.js (Q, E e R) e arts.js (F).

@@ -94,6 +94,10 @@ export const LISTA={
  'mg-estocada':{fx:'melee/thrust',cores:'cyber',pivo:PEITO,o:{reach:96},margem:28,pico:.07},
  'mg-fura':{fx:'melee/thrust',cores:'cyber',pivo:PEITO,o:{reach:88},margem:20,semente:11,ate:.36},
  'mg-soco':{fx:'impacts/blunt-hit',pivo:[0,-22]},
+ // Cajado Celeste (R): o cajado pega fogo azul no começo (`acende`) e solta línguas de chi enquanto dura; `ponta` é o clarão das duas pontas.
+ 'mg-acende':{fx:'rupterya/chi-acende'},
+ 'mg-chi1':{fx:'rupterya/chi',r:2},'mg-chi2':{fx:'rupterya/chi',o:{height:22,sway:-1},semente:8,r:2},'mg-chi3':{fx:'rupterya/chi',o:{height:14,width:2.2,sway:.5},semente:15,r:2},
+ 'mg-ponta':{fx:'rupterya/chi-ponta',r:3},
  'mg-impacto':{fx:'impacts/ground-slam',o:{reach:60},passos:[[.6,2],[1.8,4]]},
  'mg-fenda':{fx:'nature/quake',o:{reach:64},passos:[[1,2],[2.6,5]]},
  'mg-onda':{fx:'impacts/ground-slam',o:{reach:44},semente:9,ate:.7},

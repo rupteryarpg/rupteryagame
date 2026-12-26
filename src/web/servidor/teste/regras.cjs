@@ -151,7 +151,7 @@ caso('chefes liberados (menu DEV): fora do horário e sem as 24 horas, só para 
   const g=await u.jogo('sala',{op:'enter',boss:'w_dragon',party:true,teste:true});assert(g.run&&g.run!==e.run,'abre outro em seguida: '+JSON.stringify(g))
  }finally{await abrirSalas(false,{horarios:require('../../salas.json').horarios})}
 })
-caso('salas de chefe: horário fixo de Brasília; luta começada termina; party de até 5',async()=>{
+caso('salas de chefe: horário fixo de Brasília; luta começada termina; party de até 3 (dungeon-raridade.sql)',async()=>{
  const j=async t=>(await b.sql(`select ${P}sala_janela($1::timestamptz) j`,[t]))[0].j
  await abrirSalas(false)
  let x=await j('2026-12-20 15:30:00+00');assert.deepEqual([x.aberta,x.fecha_em],[true,1800])// 12h30 em Brasília
@@ -167,7 +167,7 @@ caso('salas de chefe: horário fixo de Brasília; luta começada termina; party 
  await abrirSalas(false);r=await u.jogo('sala',{op:'enter',boss:'w_gryphon'});assert.equal(r.run,e.run,'luta começada continua')
  r=await u.jogo('sala',{op:'fight',run:e.run,seq:1,x:1000,y:800,life:100});assert.equal(r.hp,VIDA_SALA)
  await u.jogo('sala',{op:'leave',run:e.run});await abrirSalas(true,{horarios:[12,18,21]})
- assert((await b.sql(`select pg_get_functiondef('${P}party_command(text,jsonb)'::regprocedure) d`))[0].d.includes(">=5 then raise exception 'party_full'"))
+ assert((await b.sql(`select pg_get_functiondef('${P}party_command(text,jsonb)'::regprocedure) d`))[0].d.includes(">=3 then raise exception 'party_full'"))
 })
 caso('recompensa por ajuda: ouro guardado, dividido na vitória, devolvido sem ajuda, no cancelamento e no prazo',async()=>{
  await abrirSalas()

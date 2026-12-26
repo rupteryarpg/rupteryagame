@@ -19,6 +19,8 @@ caso('entram os dois, com 60 ms de rede',async()=>{
  // No mapa normal só a party divide a mesma cópia (mapas-copias.sql): os dois entram nela na cidade e viajam.
  const [g]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(const c of j.contas)await sql(`insert into ${P}party_members(party_id,user_id) values($1,$2)`,[g.id,c.id])
  for(const q of [a,b])await junto(q,()=>RPWorld.party())
+ // O computador do teste engasga com dois jogos abertos: só a janela aberta passa os monstros adiante (a troca por lentidão está em sem-host.cjs).
+ for(const q of [a,b])await q.evaluate(()=>{RPWorld.fraco=()=>paused?2:0})
  for(const q of [a,b]){await vigiar(q);await q.evaluate(()=>{p.level=120;Frontier.go(14)})}
  await espera(2500);j.rede.atraso=60
 })
@@ -86,14 +88,15 @@ caso('sala de chefe em party: a mesma habilidade nas duas telas, na mesma hora, 
 // O chefe batia só em quem abriu a sala, ou em quem estava colado nele (23/12/2026). Agora ele divide os alvos, e a resposta lenta não tira o golpe de ninguém.
 caso('quem entra depois no chefe e fica longe dele também é atacado, e apanha mesmo com a resposta lenta',async()=>{
  for(const q of [a,b]){await q.evaluate(()=>Salas.exit());await junto(q,()=>!Salas.active()&&!Frontier.huntAt(p)?.room)}
- const entra=async q=>{await espera(900);await q.evaluate(()=>Salas.open('w_gryphon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
+ const entra=async q=>{await espera(900);if(await q.evaluate(()=>Salas.active()))return;/* a party segue o líder: já entrou junto */await q.evaluate(()=>Salas.open('w_gryphon'));await q.waitForSelector('#sl-party:enabled');await q.click('#sl-party');await junto(q,()=>Salas.active())}
  await entra(a);await a.evaluate(()=>{const m=Salas.boss();place(p,m.gx-1,m.gy);path=[]});await espera(5000);await entra(b)
  await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+6,m.gy);path=[]});await espera(2500)
  // De quem é a vez, na tela que controla o chefe.
  for(const q of [a,b])await q.evaluate(()=>{window.__mira={};const c=RPWorld.canal;RPWorld.canal=(n,tipo,...d)=>{if(tipo==='m')__mira[d[11]]=(__mira[d[11]]||0)+1;return c(n,tipo,...d)}})
- await eventos();await espera(14000);j.rede.atraso=1100;await espera(14000);const copia=await b.evaluate(()=>RPWorld.mirror(Salas.boss()));j.rede.atraso=60;await espera(2600)
- const [x,y]=await eventos(),mira=await a.evaluate(()=>__mira),[eu,ele]=await Promise.all([a,b].map(q=>q.evaluate(()=>RPWorld.eu()))),levou=[x,y].map(e=>e.filter(v=>v.k==='dano').length)
- assert(copia,'com a resposta lenta a tela de quem entrou depois passou a mover o chefe sozinha')
+ await eventos();await espera(14000);j.rede.atraso=1100;await espera(14000);const [copiaA,copia]=await Promise.all([a,b].map(q=>q.evaluate(()=>RPWorld.mirror(Salas.boss()))));j.rede.atraso=60;await espera(2600)
+ const [x,y]=await eventos(),miras=await Promise.all([a,b].map(q=>q.evaluate(()=>__mira))),mira=miras.reduce((s,m)=>{for(const [k,n] of Object.entries(m))s[k]=(s[k]||0)+n;return s},{}),[eu,ele]=await Promise.all([a,b].map(q=>q.evaluate(()=>RPWorld.eu()))),levou=[x,y].map(e=>e.filter(v=>v.k==='dano').length)
+ // Uma tela só move o chefe. Qual delas é o servidor quem diz: a mais lenta das duas passa a vez (sem-host.sql).
+ assert(copia!==copiaA,'com a resposta lenta '+(copia?'nenhuma tela':'as duas telas')+' moviam o chefe')
  assert(mira[eu]>=4&&mira[ele]>=4,'o chefe não dividiu os alvos '+JSON.stringify(mira));assert(levou[0]>=4&&levou[1]>=4,'dano desigual '+levou)
  console.log('  o chefe mirou '+mira[eu]+' vezes em quem abriu a sala e '+mira[ele]+' em quem entrou depois · levaram '+levou.join(' e ')+' golpes')
 })
