@@ -93,14 +93,14 @@ function finish(src,id){
 const pathById={
  'olho-do-ossario':[28,28,7,7],'lua-de-kuro':[10,22,28,3],'ceifa-das-almas':[10,29,25,5],
  'talho-de-brasa':[9,10,24,26],'martelo-do-ocaso':[26,27,10,10],'gemeas-de-cinza':[10,26,19,7],'fio-da-geada':[16,20,16,2],
- // Peças de arte/itens/proprios/armas.py
- 'arma-guarda-real-de-eldravya':[22,10,5,27],'arma-campeao-de-eldravya':[22,9,6,26],'arma-trovao-de-skaldheim':[25,27,8,9],
+ // Desenhos do dono (arte/itens/proprios/dono.png)
+ 'arma-guarda-real-de-eldravya':[22,10,5,27],'arma-campeao-de-eldravya':[22,9,6,26],'arma-trovao-de-skaldheim':[7,27,18,8],
  'arma-crepusculo-de-sylvaren':[8,21,24,5],'arma-adepto-de-arka':[6,26,23,9],'arma-arquimago-de-arka':[6,26,23,8],
  'arma-acolito-das-cinzas':[8,28,31,23],'arma-incendiario-de-arka':[6,26,24,8],'arma-senhor-das-cinzas':[6,26,22,10],
- 'arma-forja-viva-de-thrundar':[25,26,9,10],'arma-mestre-ferreiro-de-thrundar':[26,27,8,9],
+ 'arma-forja-viva-de-thrundar':[7,27,17,9],'arma-mestre-ferreiro-de-thrundar':[7,27,18,9],
  'bastao-de-azgarath':[5,27,26,6],'bastao-das-rupturas':[5,27,27,5],
- 'eco-dragon-talho-de-brasa':[22,9,6,26],'eco-dragon-vara-de-fogo-vivo':[6,27,23,9],'eco-demon-lua-de-kuro':[23,9,3,29],
- 'eco-rider-ceifa-das-almas':[8,29,25,8],'eco-minotaur-martelo-do-ocaso':[26,27,9,9]
+ 'eco-dragon-talho-de-brasa':[22,9,6,26],'eco-dragon-vara-de-fogo-vivo':[6,27,23,9],'eco-demon-lua-de-kuro':[8,24,28,3],
+ 'eco-rider-ceifa-das-almas':[8,29,25,8],'eco-minotaur-martelo-do-ocaso':[7,27,18,10]
 }
 function draw(i,raw,seed){
  const src=finish(raw,i.id),rank=i.rank,mode=kind(i),pal=ramp[mode],myth=rank===5
