@@ -77,6 +77,8 @@ Object.assign(data.mobs,{
   const pecas=Object.fromEntries(Object.entries(ids).map(([k,id])=>[k,Armory.book.get(id)]).filter(([,i])=>i))
   return calcular(classes.find(c=>c.id===p.id),nivel,pecas,true)
  }
+ function celeste(){return p?.id==='monk'&&p.corAte>worldTime}
+ function critAtual(){return Math.min(100,(s.crit||0)+(celeste()?15:0))}
  function recalc(){
   if(!p)return;
   const base=classes.find(c=>c.id===p.id);if(!base)return;
@@ -261,11 +263,11 @@ Object.assign(data.mobs,{
  function drawStats(force=false){
   if(!p||!s)return;
   const targetStats=target&&!target.dead?data.mobs[target.id]:null;
-  const signature=[p.id,p.level,...Object.values(gear).map(x=>x.id),JSON.stringify(s.joias||{}),target?.id,!!target?.dead].join("|");if(!force&&signature===lastDraw)return;lastDraw=signature;
+  const signature=[p.id,p.level,celeste(),...Object.values(gear).map(x=>x.id),JSON.stringify(s.joias||{}),target?.id,!!target?.dead].join("|");if(!force&&signature===lastDraw)return;lastDraw=signature;
   const st=document.getElementById("rp-rpg-stats");
   const C=window.RPCombate,pp=C.papel(p.id);
   // Cada valor ligado a um tipo de dano vem na cor dele: físico branco, mágico roxo, fogo laranja, sagrado dourado, veneno verde.
-  const vals=[["Papel",pp.nome],["Passiva",pp.passiva],["Dano base",s.atk],["Tipo de dano",[C.nome(s.kind)+" ("+C.canal(s.kind).toLowerCase()+")",s.kind]],["Ataques / s",(1/s.rate).toFixed(2)],["Movimento",(s.speed/32).toFixed(2)+" SQM/s"],["Def. física",[s.def,"physical"]],["Def. mágica",[s.mdef,"magic"]],["Vida máxima",s.hp],["Mana máxima",s.mp],...(s.crit?[["Crítico",s.crit+"%"]]:[]),...(s.cura?[["Cura","+"+s.cura+" por poção e cura"]]:[])];
+  const vals=[["Papel",pp.nome],["Passiva",pp.passiva],["Dano base",s.atk],["Tipo de dano",[C.nome(s.kind)+" ("+C.canal(s.kind).toLowerCase()+")",s.kind]],["Ataques / s",((celeste()?1.25:1)/s.rate).toFixed(2)],["Movimento",(s.speed/32).toFixed(2)+" SQM/s"],["Def. física",[s.def,"physical"]],["Def. mágica",[s.mdef,"magic"]],["Vida máxima",s.hp],["Mana máxima",s.mp],...(critAtual()?[["Crítico",critAtual()+"%"]]:[]),...(s.cura?[["Cura","+"+s.cura+" por poção e cura"]]:[])];
   if(st){st.replaceChildren();for(const [name,value] of vals){const a=document.createElement("span"),b=document.createElement("b");a.textContent=name;if(Array.isArray(value))b.append(C.tinta(String(value[0]),value[1]));else b.textContent=value;st.append(a,b);}}
   const types=document.getElementById("rp-rpg-types");if(types){types.replaceChildren();const text=(...partes)=>{const d=document.createElement("div");for(const x of partes)d.append(typeof x==="string"?x:x);types.append(d);};
    const t=(v,k)=>C.tinta(v,k),um=porCento;
@@ -334,7 +336,7 @@ Object.assign(data.mobs,{
   lastCombat=worldTime;n*=s.star.power;const parts={[s.kind]:n*(window.RPCombate.fisico(s.kind)?1:1+(s.magico||0)/100)};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;RPJoias.golpe(parts,s);
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   golpeForca=n/s.star.power/Math.max(1,s.atk);
-  const local=!window.RPWorld?.live(),critico=local&&s.crit>0&&Math.random()*100<s.crit,vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*window.RPPassivas.golpe(m,s)*(critico?1.5+(s.critdano||0)/100:1);
+  const chance=critAtual(),local=!window.RPWorld?.live(),critico=local&&chance>0&&Math.random()*100<chance,vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*window.RPPassivas.golpe(m,s)*(critico?1.5+(s.critdano||0)/100:1);
   const alvo=data.mobs[m.cfg?.ficha||m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen,s.penetra);
   // Dano verdadeiro: por fora de defesa e resistência (servidor: forca). O do encantamento é um número; o do pet, parte do ataque. Depois, o bônus contra Elite e chefe (e, fora do mundo online, o crítico).
   if(s.verdadeiro||s.verdadeiroPet){const v=(s.verdadeiro||0)*n/Math.max(1,s.atk)+n*(1+(s.impacto||0)/100)*(s.verdadeiroPet||0)/100;result.parts.true=v;result.total=Math.max(1,Math.round(result.total+v))}
