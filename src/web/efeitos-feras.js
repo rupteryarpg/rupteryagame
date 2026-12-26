@@ -10,7 +10,11 @@ const FOGO={tiro:'mb-bola',carga:'fogo',bate:'bt-fogo',area:'cai-fogo'},SOMBRA={
 const FERA={
  // Vorgath
  inf_condenado:{bate:'mb-garra-fogo'},inf_ardente:{bate:'mb-garra-fogo'},
- inf_diabrete:{...FOGO,boca:[11,50]},inf_cranio:{...FOGO,boca:[8,14]},inf_olho:{...FOGO,tiro:undefined,raio:'mb-raio%fogo',boca:[6,35]},inf_anciao:{...FOGO,boca:[21,50]},
+ inf_diabrete:{...FOGO,boca:[11,50]},inf_cranio:{...FOGO,boca:[8,14]},inf_olho:{...FOGO,tiro:undefined,raio:'mb-raio%fogo',boca:[6,35]},inf_anciao:{...FOGO,area:'de-tentaculos',boca:[21,50]},
+ inf_cabeca:{...FOGO,boca:[17,22]},inf_retorcido:{bate:'mb-garra-fogo'},inf_vela:{...FOGO,boca:[14,30]},inf_azul:{bate:'mb-garra-fogo%azulada'},inf_cranio_azul:{tiro:'mb-bola%azulada',carga:'gelo',bate:'bt-fogo%azulada',area:'cai-fogo%azulada',boca:[8,14]},
+ inf_arvore:{...FOGO,area:'de-tentaculos',boca:[16,38]},inf_mina:{bate:'bt-fogo',peso:1},inf_krampus:{...FOGO,tiro:'pyro-bolao',area:'de-raio',boca:[26,62]},inf_caldeirao:{...FOGO,tiro:'pyro-bolao',area:'dr-coluna',boca:[6,50]},
+ // Plague
+ pg_mosca:{bate:'mb-mordida-p',y:16},pg_varejeira:{bate:'mb-mordida-acida'},pg_inchado:{...ACIDO,boca:[13,30]},pg_putrido:{...ACIDO,boca:[13,30]},
  // Bichos
  w_rat:{bate:'mb-mordida-p',y:12},w_rat_gigante:{bate:'mb-mordida-p',y:14},w_wolf:{bate:'mb-mordida'},w_cerberus:{bate:'mb-mordida-fogo'},w_mimic:{bate:'mb-mordida',y:15},
  w_slime:{bate:'mb-gosma',y:16},w_slime_azul:{bate:'mb-gosma-azul',y:17},
@@ -36,7 +40,7 @@ const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...
 // Quem leva: o herói desta tela ou o de outro jogador (b.quem, luta-junta.js).
 const lugarDe=o=>({x:o.rx??o.x,y:o.ry??o.y}),alvoDe=o=>{const q=lugarDe(o);return {x:q.x,y:q.y-18}},unitario=(a,b)=>{const x=b.x-a.x,y=b.y-a.y,n=Math.hypot(x,y)||1;return {x:x/n,y:y/n}};
 // Cor do aviso no chão, igual à do efeito que vai cair ali.
-const TOM={'cai-fogo':'fire','cai-acido':'poison','cai-luz':'gold','cai-sombra':'dark',salva:'leaf'};
+const TOM={'cai-fogo':'fire','cai-fogo%azulada':'ice','de-tentaculos':'fire','de-raio':'fire','dr-coluna':'fire','cai-acido':'poison','cai-luz':'gold','cai-sombra':'dark',salva:'leaf'};
 // Golpe forte no ponto marcado: o efeito começa antes para o pico cair junto com o dano.
 const queda=(nome,a,s,bate,se,o={})=>toca(nome,a.x,a.y+4,{bate,flip:s<0,se,...o});
 // Feixe do olho até o alvo (pixelfx/src/fx/rupterya/olhar.js): boca, meio de 48 px que se repete e a bola da ponta em cima do alvo.
@@ -99,11 +103,24 @@ const mob={
  // Fim do Olhar de pedra (chefes-mecanicas.js): o feixe dos olhos para um lado, e a volta dele em cada espelho seguro.
  raio(m,s,dur){const [ox,oy]=fera(m).olho||[22,101],ini=worldTime;for(const k of [-1,0,1])emit('me-olhar',m.x,m.y,{life:dur,desenha(c,e,now){raioDe('me-olhar',c,now,ini,{x:m.x+s*ox*.6,y:m.y-oy},{x:m.x+s*470,y:m.y-18+k*46})}})},
  reflexo(x,y,ox,oy,dur){const ini=worldTime;emit('me-olhar',x,y,{delay:.12,life:dur,desenha(c,e,now){raioDe('me-olhar',c,now,ini,{x,y},{x:ox,y:oy})}})},
+ // O que estoura ao morrer (cfg.estoura): o corpo incha, as casas em volta acendem e quem ficar em cima leva. Cada tela decide só pelo próprio
+ // herói, como em qualquer golpe de monstro. `viu`: só conta para quem viu o monstro vivo, senão todos estourariam na chegada ao mapa.
+ morre(m){
+  const E=m.cfg.estoura,q=p;if(!E||!q||q.dead||Math.abs(m.x-q.x)>520||Math.abs(m.y-q.y)>200)return;
+  const o=center(m.gx,m.gy),casas=RPCombat.casasEm(o,E.raio),z=Frontier.huntAt(q);if(!casas.length)return;
+  Areas.avisa(casas,o,E.seg,E.tom);toca(E.fx,o.x,o.y+4,{bate:E.seg});minas.push({t:worldTime+E.seg,q,z,casas,m:{...m},n:m.cfg.dmg*E.dano})
+ },
+ minas(){
+  for(let i=minas.length;i--;){const k=minas[i];if(worldTime<k.t)continue;minas.splice(i,1)
+   if(p===k.q&&!p.dead&&Frontier.huntAt(p)===k.z&&k.casas.some(c=>c.gx===p.gx&&c.gy===p.gy))damagePlayer(k.n,k.m)}
+ },
  // Chefes e Ecos: portal na chegada, corpo em fúria abaixo da metade da vida e a queda em três clarões com um feixe de saque.
  vigia(){
   // Subiu de nível (o nível só conta depois que o personagem está no mundo) e monstro atordoado: estrelas até passar.
   if(p){const k=p.id+'|'+(p.name||'');if(visto.k!==k){visto.k=k;visto.n=p.level}else if(p.level>visto.n){visto.n=p.level;nivel(p)}else visto.n=p.level}
-  for(const m of monsters){if(!m.dead&&m.stun>worldTime&&m.stun<worldTime+60&&!(m.tontoAte>=m.stun-.05)){m.tontoAte=m.stun;atordoado(m,m.stun-worldTime)}
+  if(minas.length)mob.minas();
+  for(const m of monsters){if(m.cfg?.estoura){if(!m.dead)m.viu=1;else if(m.viu){m.viu=0;mob.morre(m)}}
+   if(!m.dead&&m.stun>worldTime&&m.stun<worldTime+60&&!(m.tontoAte>=m.stun-.05)){m.tontoAte=m.stun;atordoado(m,m.stun-worldTime)}
    if(!m.cfg?.boss&&!m.cfg?.echo)continue;const cor=m.cfg.echo?TINTA[m.id]:undefined,h=alto(m),tom=TOM_CHEFE[m.cfg.echo?'eco-'+m.id:m.id]||m.cfg.kind;
    if(m.dead){if(!m.caiu){m.caiu=1;[[0,.45,0],[-26,.7,.22],[24,.3,.4]].forEach(([x,y,t])=>toca('ch-fim',m.x+x,m.y-h*y,{delay:t,cor}));toca('ch-saque',m.x,m.y+4,{delay:.5,volta:3,some:.8,surge:.3})}continue}
    if(!m.entrou){m.entrou=1;toca('ch-portal',m.x,m.y+4,{cor:cor||PORTAL[tom],piso:true});toca('ch-onda',m.x,m.y+4,{delay:.5,cor:cor||PORTAL[tom]})}
@@ -111,7 +128,7 @@ const mob={
   }
  }
 };
-const visto={k:null,n:0};
+const visto={k:null,n:0},minas=[];
 const PORTAL={fire:undefined,poison:'verde',dark:'sombra',pierce:'agua',blunt:'ambar',slash:'rosa'};
 // ───────────── Área de um golpe forte, no chão ─────────────
 // As casas que vão levar o golpe acendem na cor do elemento: borda viva, brasa por dentro e uma frente de luz que corre de quem ataca

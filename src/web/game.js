@@ -124,7 +124,22 @@ const MOB_TYPES={w_rat:{name:'Ratazana',level:2,hp:70,xp:40,gold:7,dmg:9,speed:8
  fly:{name:'Demônio Voador',hp:3594,xp:1837,gold:334,dmg:362,speed:96,range:3},tiny:{name:'Demônio Pequeno',hp:3264,xp:1672,gold:304,dmg:330,speed:100,range:1},blood:{name:'Monstro de Sangue',hp:3880,xp:1980,gold:360,dmg:390,speed:92,range:1},cat:{name:'Gato',hp:1,xp:0,gold:0,dmg:0,speed:54,range:0,passive:true},
  // Vorgath na visão lateral (pacote GandalfHardcore Hell): as mesmas faixas de força dos monstros antigos do andar (132 a 178).
  inf_condenado:{name:'Condenado',hp:2868,xp:1474,gold:268,dmg:291,speed:92,range:1,bar:52},inf_diabrete:{name:'Diabrete Rubro',hp:3154,xp:1617,gold:294,dmg:319,speed:106,range:5,bar:52},inf_cranio:{name:'Crânio Ardente',hp:3264,xp:1672,gold:304,dmg:330,speed:100,range:4,bar:60},
- inf_olho:{name:'Olho do Abismo',hp:3440,xp:1760,gold:320,dmg:347,speed:100,range:5,bar:52},inf_ardente:{name:'Condenado em Chamas',hp:3594,xp:1837,gold:334,dmg:362,speed:96,range:1,bar:54},inf_anciao:{name:'Ancião do Abismo',hp:3880,xp:1980,gold:360,dmg:390,speed:92,range:4,bar:62}};
+ inf_olho:{name:'Olho do Abismo',hp:3440,xp:1760,gold:320,dmg:347,speed:100,range:5,bar:52},inf_ardente:{name:'Condenado em Chamas',hp:3594,xp:1837,gold:334,dmg:362,speed:96,range:1,bar:54},inf_anciao:{name:'Ancião do Abismo',hp:3880,xp:1980,gold:360,dmg:390,speed:92,range:4,bar:62},
+ // Profundezas de Vorgath (182 a 220) e Plague (120 a 148), pedido do dono de 25/12/2026. Tudo o que é do inferno bate com fogo; a Praga, com
+ // veneno. estoura: o que acontece quando ele morre (efeitos-feras.js → morre): seg até estourar, raio em casas e quanto do golpe dele tira.
+ pg_mosca:{name:'Moscas da Praga',hp:2604,xp:1342,gold:244,dmg:265,speed:112,range:1,bar:52},
+ pg_inchado:{name:'Zumbi Inchado',hp:2780,xp:1430,gold:260,dmg:282,speed:70,range:3,bar:50,estoura:{seg:.95,raio:1.45,dano:.8,tom:'poison',fx:'cai-acido'}},
+ pg_varejeira:{name:'Varejeira Gigante',hp:3000,xp:1540,gold:280,dmg:304,speed:106,range:1,bar:61},
+ pg_putrido:{name:'Zumbi Pútrido',hp:3220,xp:1650,gold:300,dmg:325,speed:74,range:3,bar:50,estoura:{seg:.95,raio:1.45,dano:.95,tom:'poison',fx:'cai-acido'}},
+ inf_cabeca:{name:'Cabeça Alada',hp:3968,xp:2024,gold:368,dmg:398,speed:104,range:4,bar:56},
+ inf_retorcido:{name:'Retorcido',hp:4056,xp:2068,gold:376,dmg:407,speed:96,range:1,bar:51},
+ inf_vela:{name:'Crânio de Vela',hp:4144,xp:2112,gold:384,dmg:416,speed:92,range:5,bar:76},
+ inf_azul:{name:'Condenado da Chama Azul',hp:4232,xp:2156,gold:392,dmg:424,speed:102,range:1,bar:54},
+ inf_cranio_azul:{name:'Crânio de Chama Azul',hp:4320,xp:2200,gold:400,dmg:433,speed:106,range:4,bar:60},
+ inf_arvore:{name:'Árvore dos Condenados',hp:4430,xp:2255,gold:410,dmg:443,speed:58,range:5,bar:63},
+ inf_mina:{name:'Mina de Crânios',hp:4518,xp:2299,gold:418,dmg:452,speed:88,range:1,bar:53,estoura:{seg:.9,raio:2.05,dano:1,tom:'fire',fx:'de-explosao'}},
+ inf_krampus:{name:'Krampus',hp:4650,xp:2365,gold:430,dmg:465,speed:94,range:4,bar:74},
+ inf_caldeirao:{name:'Diabo do Caldeirão',hp:4804,xp:2442,gold:444,dmg:480,speed:66,range:5,bar:114}};
 const portalImg=new Image(); portalImg.src="data:image/webp;base64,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";
 let portalLock=0;
 function portalAt(x,y){return Frontier.gate(x,y)}
@@ -1271,7 +1286,9 @@ function installCombat(){
   ['w_gargoyle',{blunt:70,poison:30},{poison:40,fire:-20,pierce:15,blunt:-15}],['w_gorgon1',{poison:100},{poison:60,fire:-30}],['w_cyclops',{blunt:80,poison:20},{poison:30,fire:-25}],
   ['w_drake',{fire:100},{fire:60,ice:-30}],['w_imp',{fire:100},{fire:40,dark:30,holy:-30,ice:-20}],['w_cerberus',{pierce:50,fire:50},{fire:40,dark:25,holy:-25,ice:-25}],
   ['tiny',{blunt:60,fire:40}],['fly',{fire:100}],['blood',{slash:60,fire:40}],
-  ['inf_condenado',{blunt:70,fire:30}],['inf_diabrete',{fire:100}],['inf_cranio',{fire:100}],['inf_olho',{fire:100}],['inf_ardente',{blunt:40,fire:60}],['inf_anciao',{fire:100}]]){
+  ['inf_condenado',{blunt:70,fire:30}],['inf_diabrete',{fire:100}],['inf_cranio',{fire:100}],['inf_olho',{fire:100}],['inf_ardente',{blunt:40,fire:60}],['inf_anciao',{fire:100}],
+   ['pg_mosca',{pierce:60,poison:40}],['pg_inchado',{poison:100}],['pg_varejeira',{pierce:55,poison:45}],['pg_putrido',{poison:100}],
+   ['inf_cabeca',{fire:100}],['inf_retorcido',{slash:55,fire:45}],['inf_vela',{fire:100}],['inf_azul',{slash:30,fire:70}],['inf_cranio_azul',{fire:100}],['inf_arvore',{fire:100}],['inf_mina',{blunt:30,fire:70}],['inf_krampus',{fire:100}],['inf_caldeirao',{fire:100}]]){
   const t=window.rupteryaRPG.monsterTypes[id];if(!t)throw Error('Elementos: monstro sem ficha '+id);t.ataque=ataque;if(resist)t.resist=resist
  }
  for(const [id,base] of Object.entries(window.RP_VARIANTES)){
@@ -1300,7 +1317,7 @@ function installCombat(){
 
 let modal,previousPause=false,focusZone=1,lastFocus;
 // Caio, o mestre de caça da casa, leva às caçadas, da mais fraca para a mais forte.
-const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,3,15,5,16,6]}];
+const guides=[{n:'Caio',role:'Mestre de caça',floors:[11,14,12,19,2,17,4,3,15,5,16,7,6,8]}];
 const PRIMEIRA_HUNT=guides[0].floors[0];
 // Última caçada de cada personagem (neste navegador). A Casa de Caça abre nela, e em casa o botão IR PARA CASA vira VOLTAR.
 const guardaHunt='rp-ultima-caca-v1';
@@ -1489,7 +1506,7 @@ function montaMundo(){
  special.length=0;doors.clear();for(const k of Object.keys(byKey))delete byKey[k];
  for(const m of [...MUNDO,...RPDungeon.andares]){
   const id=special.length,base=id*64,Z=Lateral.zonas[m.key];
-  const z={...m,id,base,solid:Z?Lateral.solido(m.key):'1'.repeat(3072),links:(Z?.passagens||[]).flatMap(q=>Array.from({length:Lateral.linhas},(_,i)=>[q.x,q.y0+i,m.key,...q.para])),
+  const z={...m,id,base,solid:Z?Lateral.solido(m.key):'1'.repeat(3072),links:(Z?.passagens||[]).flatMap(q=>Array.from({length:Lateral.linhas},(_,i)=>[q.x,q.y0+i,q.zona||m.key,...q.para])),
    safe:[],spawns:[],kinds:[],footsteps:Array(3072).fill(PASSO[Z?.passo??4])};
   const chegada=Z&&freeSpot(z,...Z.chegada);z.point=[chegada?.[0]??32,base+(chegada?.[1]??24)];if(chegada)z.safe.push(chegada);
   special.push(z);byKey[z.key]=z
@@ -1731,6 +1748,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   w_gorgon2:['Bote do breu','Chicote de cauda','Investida'],
   w_gorgon3:['Bote de marfim','Investida','Chicote de cauda']
  };
+ Object.assign(moves,{pg_mosca:['Enxame','Picadas'],pg_varejeira:['Ferroada','Rasante'],inf_retorcido:['Garra quebrada','Corte em brasa'],inf_azul:['Garra azul','Abraço de chama'],inf_mina:['Trombada','Espinhos em brasa']});
  for(const id of ['w_gorgon1','w_gorgon2','w_gorgon3'])wake[id]=['special',.38];
 
 // @include sprites-additions.js

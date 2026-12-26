@@ -5,10 +5,10 @@
  "veneno": {"dura": 8, "corta": 50},
  "sangue": {"dura": 6, "dano": 60},
  "armadura": {"dura": 6, "corta": 30},
- "marca": ["w_skull", "w_gorgon1", "w_wolf", "w_cerberus", "w_cyclops", "w_golem"],
+ "marca": ["pg_inchado", "pg_putrido", "w_skull", "w_gorgon1", "w_wolf", "w_cerberus", "w_cyclops", "w_golem"],
  "monstros": {
-  "w_rat_gigante": "veneno", "w_rat_fenda": "veneno", "liz": "veneno", "w_slime": "veneno", "w_slime_azul": null, "w_skull": "veneno", "w_witch": "veneno", "w_gorgon1": "veneno", "w_medusa": "veneno", "d_dilo": "veneno",
+  "w_rat_gigante": "veneno", "w_rat_fenda": "veneno", "liz": "veneno", "w_slime": "veneno", "w_slime_azul": null, "w_skull": "veneno", "w_witch": "veneno", "w_gorgon1": "veneno", "w_medusa": "veneno", "d_dilo": "veneno", "pg_": "veneno",
   "w_wolf": "sangue", "kob": "sangue", "w_harpy": "sangue", "w_skeleton": "sangue", "lance": "sangue", "pal": "sangue", "w_gorgon3": "sangue", "w_gryphon": "sangue", "w_cerberus": "sangue", "blood": "sangue", "d_raptor": "sangue", "d_rex": "sangue", "w_rider": "sangue",
-  "w_orc": "armadura", "hammer": "armadura", "w_golem": "armadura", "w_gargoyle": "armadura", "w_cyclops": "armadura", "w_minotaur": "armadura", "w_asterio": "armadura", "inf_condenado": "armadura", "inf_ardente": "armadura", "tiny": "armadura", "d_trik": "armadura"
+  "w_orc": "armadura", "hammer": "armadura", "w_golem": "armadura", "w_gargoyle": "armadura", "w_cyclops": "armadura", "w_minotaur": "armadura", "w_asterio": "armadura", "inf_condenado": "armadura", "inf_ardente": "armadura", "inf_retorcido": "sangue", "inf_mina": "armadura", "inf_krampus": "sangue", "tiny": "armadura", "d_trik": "armadura"
  }
 }
