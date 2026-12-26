@@ -230,7 +230,7 @@ const DevMenu=(()=>{
   }
   B.querySelector('.dv-protect').onchange=e=>{protect=e.target.checked}
   B.querySelector('.dv-chefes').onchange=e=>{Salas.liberar(e.target.checked);refresh();say(e.target.checked?'Chefes liberados.':'Chefes no horário normal.')}
-  B.querySelector('.dv-salas').append(...Object.keys(window.RPEcosDados).map(id=>{
+  B.querySelector('.dv-salas').append(...Salas.chefes.map(id=>{
    const b=el('button','dv',MOB_TYPES[id].name);b.type='button';b.title='Entrar na sala de '+MOB_TYPES[id].name+' · nível '+MOB_TYPES[id].level
    b.onclick=()=>{if(!window.RPWorld?.live())return say('Entre no mundo online para abrir a sala.',true);Armory.hide(win);Salas.direto(id)};return b
   }))

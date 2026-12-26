@@ -12,7 +12,7 @@
 'use strict'
 const fs=require('node:fs'),path=require('node:path'),{iniciar}=require('../servidor/teste/jogo.cjs')
 const A=Object.fromEntries(process.argv.slice(2).map(a=>a.split('='))),E=process.env,lista=(k,d)=>(A[k]||d).split(',')
-const CHEFES=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon'],TODAS=['glad','cent','arch','dwarf','mage','pyro','monk','clerig','viking']
+const CHEFES=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon','w_rainha'],TODAS=['glad','cent','arch','dwarf','mage','pyro','monk','clerig','viking']
 const modo=A.modo||'sala',chefes=!A.chefe||A.chefe==='todos'?CHEFES:lista('chefe'),classes=A.classe==='todas'?TODAS:!A.classe||A.classe==='quatro'?['glad','arch','mage','clerig']:lista('classe')
 const base=f=>JSON.parse(fs.readFileSync(path.join(__dirname,'..',f),'utf8')),R=E.REGRAS?JSON.parse(E.REGRAS):{},CH={...base('chefes.json'),...(R.chefes||{})}
 for(const id of CHEFES)if(R.chefes?.[id])CH[id]={...base('chefes.json')[id],...R.chefes[id]}
@@ -49,7 +49,7 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
   const b=CH[m.id],y0=m.home.gy*32-24*32,cx=CH.centro[0],cy=CH.centro[1];let q={n:0,e:0,mobs:[],prox:null,tonto:0},conta={certo:0,erro:0,inicio:[],fim:[]}
   const sorte=n=>Math.floor(Math.random()*n),eu=()=>({x:p.x,y:p.y-y0,anda:!!p.moving}),perto=(e,ax,ay)=>Math.abs(p.x-e.x)<=ax&&Math.abs(p.y-y0-e.y)<=ay
   const fecha=(ms,ok,res,k)=>{conta.fim.push(ms);conta[ok?'certo':'erro']++;q.e++;q.res={...res,k,ok,t:ms,n:q.n};if(ok)q.tonto=ms+CH.tonto*1000}
-  const acabou=ms=>{for(const k of ['k','o','c','ult','t0','fim','vez','de','b','alvo','pausa','u','meu'])delete q[k];q.prox=ms+Math.round((m.hp*2<m.maxhp?CH.esperaFuria:CH.espera)*1000)}
+  const acabou=ms=>{for(const k of ['k','o','c','ult','t0','fim','vez','de','b','alvo','pausa','u','meu','marca'])delete q[k];q.prox=ms+Math.round((m.hp*2<m.maxhp?CH.esperaFuria:CH.espera)*1000)}
   return {conta,passo(ms){
    if(!CH.ligado||!b)return
    q={...q,mobs:q.mobs.map(e=>{const h=RPMecanicas.bicho(e.i);return {...e,h:h?.dead?0:h?h.hp:e.h,x:h?h.gx*32+16:e.x,y:h?h.gy*32+16-y0:e.y}}).filter(e=>e.h>0)}
@@ -64,6 +64,7 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
    else if(b.k==='touro'){const f=Math.min(N,b.vezes);q.o=Array.from({length:f+1},(_,j)=>({i:n*10+j+1,x:(32+[-6,6,-12,12][j]*s)*32+16,y:(23+sorte(3))*32+16}));q.vez=1;q.de=f;q.b=[cx,cy];q.alvo='eu'}
    else if(b.k==='gorgona')q.o=Array.from({length:Math.min(2,Math.ceil(N/b.por))},(_,j)=>({i:n*10+j+1,x:(32+s*(j?-7:7))*32+16,y:(23+sorte(3))*32+16,c:false}))
    else if(b.k==='meteoro'){q.o=[{i:n*10+1,x:(32+s*(7+sorte(3)))*32+16,y:24*32+16}];q.c=0}
+   else if(b.k==='coroa'){const n0=Math.min(3,Math.ceil(N/b.por)),e=eu(),mim=Math.random()<n0/N;q.marca=Array.from({length:n0},(_,j)=>mim&&!j?'eu':'ali'+j);q.o=q.marca.map((id,j)=>{const x=id==='eu'?e.x:cx+(j%2?-160:160);return {i:n*10+j+1,x:Math.max(592,Math.min(1488,Math.floor(x/32)*32+16+(x>=cx?-1:1)*b.longe*32)),y:(22+(j*2+n)%5)*32+16,c:false}})}
    else {const k=Math.min(5,N),pos=[[6],[-6,6],[-10,-4,7],[-12,-5,5,12],[-13,-7,-2,6,13]][k-1];q.o=pos.map((v,j)=>({i:n*10+j+1,x:(32+s*v)*32+16,y:(Math.abs(v)<4?26:22+sorte(5))*32+16,c:false}));q.c=0;q.ult=ms}
   }
   function andamento(ms){
@@ -82,6 +83,9 @@ function dentro(){// roda uma vez na página: monta as funções da simulação
      const de=[bx,by];if(col){col.a=1;a=Math.max(0,a-34);q.tonto=ms+CH.tonto*1000;q.pausa=q.tonto+300}else{a=d+110;q.pausa=ms+Math.round((b.folego??2.3)*1000)}
      q.b=[Math.round(Math.max(400,Math.min(1648,bx+px*a))),Math.round(Math.max(720,Math.min(848,by+py*a)))];q.e++;conta[col?'certo':'erro']++;conta.fim.push(ms);q.res={k,ok:!!col,t:ms,alvo:q.alvo,de,ate:q.b,col:col?col.i:null}}}
    else if(k==='gorgona'){const quem=[];q.o.forEach((e,j)=>{e.c=j<N-1||perto(e,b.alcance,b.alcance*.7);if(e.c)quem.push(perto(e,b.alcance,b.alcance*.7)?'eu':'ali'+j)});if(ms>=q.fim){fecha(ms,q.o.every(e=>e.c),{quem},k);acabou(ms)}}
+   else if(k==='coroa'){for(const e of q.o)if(!e.c&&q.marca.includes('eu')&&perto(e,b.alcance,b.alcance)){e.c=true;q.marca=q.marca.filter(v=>v!=='eu')}
+    if(ms-q.t0>4500)for(const id of q.marca.filter(v=>v!=='eu')){const e=q.o.find(e=>!e.c);if(e){e.c=true;q.marca=q.marca.filter(v=>v!==id)}}
+    if(!q.marca.length||ms>=q.fim){fecha(ms,!q.marca.length,{quem:q.marca},k);acabou(ms)}}
    else if(k==='meteoro'){const e=q.o[0],d=((p.x-e.x)/b.rx)**2+((p.y-y0-e.y)/b.ry)**2<=1,n=N-1+(d?1:0);q.c=n;if(ms>=q.fim){fecha(ms,n>0&&n>=N,{quem:[...(d?['eu']:[]),...Array(N-1).fill('ali')],dentro:Math.min(b.dor[1],Math.ceil(b.dor[0]*N/Math.max(1,n))),fora:b.dor[1]},k);acabou(ms)}}
    else{const mais=q.o.slice().sort((u,v)=>Math.abs(u.x-p.x)-Math.abs(v.x-p.x))[0];let n=0;for(const e of q.o){e.c=e===(q.meu?q.o.find(o=>o.i===q.meu):mais)?perto(e,b.alcance,b.alcance)&&!p.moving:ms-q.t0>3000;if(e.c)n++}
     q.meu??=mais.i;const d=Math.min(400,ms-q.ult);q.c=n>=q.o.length?q.c+d:Math.max(0,q.c-d);q.ult=ms;const ok=q.c>=b.segura*1000;if(ok||ms>=q.fim){if(!ok)m.hp=Math.min(m.maxhp,m.hp+Math.round(m.maxhp*b.cura/100));fecha(ms,ok,{falta:q.o.length-n},k);acabou(ms)}}

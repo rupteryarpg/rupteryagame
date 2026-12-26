@@ -78,13 +78,9 @@ function tune(){
   if(c.id==='glad')c.desc='Guerreiro de espada e escudo. Provoca os monstros e protege a linha de frente.';
   c.range=rangeSQM(c)*32;
  }
- // Cada criatura com a habilidade que é dela (pedido do dono, 25/12/2026): o primeiro nome é o tiro, o segundo a marca no chão.
- const GOLPES_DE={inf_diabrete:['Bola de brasa','Chuva de brasas'],inf_cranio:['Hálito em chamas','Brasas do crânio'],inf_olho:['Olhar em chamas','Lágrima de fogo'],inf_anciao:['Cajado de brasa','Fenda de fogo'],inf_cabeca:['Baforada','Mergulho em chamas'],
-  inf_vela:['Cera fervente','Chuva de cera'],inf_cranio_azul:['Chama azul','Chuva azul'],inf_arvore:['Fruto em brasa','Raízes em brasa'],inf_krampus:['Tocha arremessada','Coluna de fogo'],inf_caldeirao:['Concha de lava','Caldo fervente'],
-  pg_inchado:['Cuspe de pus','Vômito podre'],pg_putrido:['Bile podre','Vômito podre']}
  for(const [id,c] of Object.entries(MOB_TYPES)){
   if(c.passive)continue;
-  const reach=id.startsWith('w_satyr')?7:({'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,fly:5,inf_diabrete:5,inf_cranio:4,inf_olho:5,inf_anciao:4,pg_inchado:3,pg_putrido:3,inf_cabeca:4,inf_vela:5,inf_cranio_azul:4,inf_arvore:5,inf_krampus:4,inf_caldeirao:5,d_dilo:5,d_rex:2})[window.RP_VARIANTES?.[id]==='w_skull'?'w_skull':id]||1;
+  const reach=id.startsWith('w_satyr')?7:({'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,'w_rainha':5,fly:5,inf_diabrete:5,inf_cranio:4,inf_olho:5,inf_anciao:4,pg_inchado:3,pg_putrido:3,inf_cabeca:4,inf_vela:5,inf_cranio_azul:4,inf_arvore:5,inf_krampus:4,inf_caldeirao:5,d_dilo:5,d_rex:2})[window.RP_VARIANTES?.[id]==='w_skull'?'w_skull':id]||1;
   c.range=reach;
   // Os seis chefes e seus Ecos usam as três habilidades de FRONTIERS.
   if(c.boss)continue;
@@ -93,7 +89,6 @@ function tune(){
    c.skills=[{name:(arrow?'Flecha':fire?'Brasa':toxic?'Veneno':'Orbe arcano')+' · '+reach+' SQMs',type:'bolt'},{name:arrow?'Salva tripla':fire?'Meteoro':toxic?'Nuvem tóxica':'Fenda astral',type:'rain'}]
   }
   if(/^w_satyr[123]$/.test(id))c.skills[0].name=({w_satyr1:'Faísca verde',w_satyr2:'Raio violeta',w_satyr3:'Melodia encantada'})[id]+' · 7 SQMs';
-  if(GOLPES_DE[id])GOLPES_DE[id].forEach((n,i)=>c.skills[i].name=n+(i?'':' · '+reach+' SQMs'));
   if(id==='w_eye')c.skills=[{name:'Raio ocular · 6 SQMs',type:'bolt'},{name:'Pulso ocular',type:'rain'}];
   if(c.front&&reach===1&&RPBestiary.moves[id])c.skills=RPBestiary.moves[id].map(name=>({name,type:'contact'}));
   else if(c.front&&reach===1)c.skills=[{name:id==='w_harpy'?'Garras cortantes':'Corte frontal',type:'arc'}];

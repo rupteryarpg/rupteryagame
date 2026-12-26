@@ -33,6 +33,7 @@ const FERA={
  d_raptor:{bate:'mb-arranha'},d_trik:{bate:'mb-pancada',peso:1},d_dilo:{...ACIDO,boca:[40,33]},d_rex:{bate:'mb-mordida'},
  // chefes (medidas na arte de sprites-chefes.js)
  w_medusa:{...ACIDO,boca:[24,98],olho:[22,101]},w_dragon:{...FOGO,tiro:'pyro-bolao',boca:[92,74],perto:'mb-mordida-fogo'},w_demon:{...FOGO,tiro:'pyro-bolao',boca:[50,28]},
+ w_rainha:{...FOGO,tiro:'pyro-bolao',boca:[24,150]},
  q_olho:{...OLHAR,raio:'ol-raio',carga:'gelo',bate:'bt-gelo',boca:[14,98],olho:[7,101]}
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};

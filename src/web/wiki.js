@@ -22,7 +22,7 @@ const RPWiki=window.RPWiki=(()=>{
  const existe=i=>!i.premium&&!(i.slot&&retired.has(i.slot))&&(memoria.has(i.id)?memoria.get(i.id):(memoria.set(i.id,!!RPFontes.de(i,75).length),memoria.get(i.id)));
 
  // Retrato: o quadro parado do monstro, com o pixel inteiro. Se não couber, aparece o rosto: distância do eixo e do pé, em pixels da folha.
- const FOCO={w_gryphon:[42,99],w_rider:[10,99],w_minotaur:[0,108],w_medusa:[-21,106],w_dragon:[-62,107],w_demon:[16,100],w_rider_cripta:[10,72],w_gryphon_nuvens:[20,46],w_gryphon_aurora:[20,46],w_gryphon_solar:[20,46],
+ const FOCO={w_gryphon:[42,99],w_rider:[10,99],w_minotaur:[0,108],w_medusa:[-21,106],w_dragon:[-62,107],w_demon:[16,100],w_rainha:[9,48],w_rider_cripta:[10,72],w_gryphon_nuvens:[20,46],w_gryphon_aurora:[20,46],w_gryphon_solar:[20,46],
   w_satyr2:[10,64],w_satyr_ventos:[10,64],w_satyr1:[1,60],w_satyr3:[-2,60],w_gargoyle:[-18,48],w_gargoyle_solar:[-18,48],w_watcher:[5,54],w_eye:[5,54],w_cerberus:[20,36],w_drake:[-10,46]};
  function retrato(id,lado=44){
   const c=document.createElement('canvas'),a=RAW[id],u=a?.anims?.idle,im=imgs[id]?.idle;c.width=c.height=lado;c.className='wk-foto';c.setAttribute('aria-hidden','true');

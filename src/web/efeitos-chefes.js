@@ -88,6 +88,19 @@ const CHEFES={
   apocalipse:{aviso({m,e}){e('de-implode',m.x,m.y,{})},golpe({o,i,casas,e}){const l=new Map();for(const c of casas)(l.get(Math.floor((c.gx+99*3)/3))||l.set(Math.floor((c.gx+99*3)/3),[]).get(Math.floor((c.gx+99*3)/3))).push(c);let k=0;
     for(const v of l.values()){const x=v.reduce((a,c)=>a+c.x,0)/v.length,ys=[...new Set(v.map(c=>c.y))].sort((a,b)=>a-b);if(!ys.length)continue;const alto=ys[Math.min(1,ys.length-1)],baixo=ys[Math.max(0,ys.length-2)];
      e('de-raio',x,(k%2?alto:baixo)+8,{bate:.02+(k%3)*.03,flip:k%2>0,piso:k%2>0});e('de-tentaculos',x+(k%2?-14:14),(k%2?baixo:alto)+8,{bate:.08+(k%2)*.04,flip:k%2===0,piso:k%2===0});k++}}}},
+ // Rainha de Vorgath: tudo sai do cajado dela ou da boca do crânio, e tudo é fogo.
+ w_rainha:{usa:['pyro-chao','dr-coluna','de-chamas','dr-anel','pyro-bolao','pyro-meteoro','de-explosao','ch-onda','an-cratera'],
+  labareda:{aviso({m,h,se,e}){for(const t of [0,.35,.7])e('de-chamas',m.x+(t*90-32),m.y+4,{delay:t,volta:.6,some:.3,surge:.1});e('ch-onda',m.x,m.y+4,{delay:h.fases[0].t-.2,se})},
+   golpe({m,o,i,casas,e}){if(!i)e('dr-anel',o.x,o.y+4,{bate:.02});for(const s of lados){const l=casas.filter(c=>(c.gx-o.gx)*s>0||c.gx===o.gx&&s>0);if(!l.length)continue;const x=l.reduce((a,c)=>a+c.x,0)/l.length,L=linhasDe(l);if(i%2===0&&L.length)e('dr-coluna',x,L.sort((a,b)=>a[0].gy-b[0].gy)[0][0].y+6,{bate:.02,flip:s<0,ate:1.2,piso:true});L.forEach((q,k)=>(k+i)%2||e('pyro-chao',x+(k%2?8:-8),q[0].y+10,{volta:.85,some:.35,surge:.06,flip:s<0,piso:q[0].y<o.y}))}}},
+  // O pano abre em chamas em volta dela e depois o anel de fora fecha.
+  manto:{aviso({m,h,se,e}){e('dr-anel',m.x,m.y+4,{delay:h.fases[0].t-.25,se})},golpe({o,i,casas,e}){
+    if(!i){e('de-explosao',o.x,o.y+5,{bate:.03});for(const [x,y] of [[-58,-16],[60,-10],[-44,30],[48,32]])e('de-chamas',o.x+x,o.y+y,{volta:.7,some:.3,surge:.06,piso:y<0,flip:x<0});return}
+    xadrez(casas).forEach((c,k)=>e(k%5?'de-chamas':'pyro-chao',c.x,c.y+8,{delay:.008*k,volta:1.1,some:.35,surge:.08,flip:c.x<o.x,piso:fundo(c,o)}))}},
+  // Os crânios em chamas cruzam a sala de ponta a ponta, uma linha sim, outra não.
+  cortejo:{aviso({h,se,v}){for(const [k,a] of h.avisos.entries()){const t=k?2.35:1.2;for(const l of linhasDe(a.casas)){const s=(k?-1:1)*h.g.s,p0=s>0?l[0]:l[l.length-1],p1=s>0?l[l.length-1]:l[0];v('pyro-bolao',{x:p0.x-s*20,y:p0.y-16},{x:p1.x+s*20,y:p1.y-16},.78,{delay:t-.06,se})}}},
+   golpe({casas,o,e}){casas.forEach((c,k)=>k%6===2&&e('po',c.x,c.y+8,{piso:fundo(c,o)}))}},
+  // Uma pedra em chamas no meio de cada quadro aceso.
+  coroacao:{aviso({h,se,e}){h.fases.forEach(f=>{for(const [x,y,n] of quadros(f.casas))e('pyro-meteoro',x,y+6,{bate:f.t+(n%3)*.03,flip:n%2>0,se})})},golpe({casas,e}){for(const [x,y,n] of quadros(casas)){e('pyro-chao',x+(n%2?7:-7),y+10,{volta:.5,some:.35,surge:.06,piso:n%2>0});if(n%3===0)e('an-cratera',x,y+6,{piso:true,bate:.02})}}}},
  // [selo chefe-olho]
  q_olho:{usa:['ol-raio','ca-gelo','ol-cristal','ol-mundo','ol-onda','ol-racha','po'],
   // Fecha a pálpebra, junta luz e abre: um raio por linha, todos saindo da íris.
@@ -110,6 +123,8 @@ const CHEFES={
   investida:{aviso({m,s,e}){for(const t of [0,.35,.7,1])e('po',m.x-s*40,m.y+5,{flip:s>0,delay:t})},golpe({s,casas,e}){trilha(casas,s,e)}},
   estouro:{aviso({m,s,e}){for(const t of [0,.3,.6,.9])e('po',m.x-s*40,m.y+5,{flip:s>0,delay:t})},golpe({f,casas,e}){trilha(casas,f.rumo.s,e)}}}
 };
+// O meio de cada quadro de 3 por 2 casas do xadrez da Coroação: [x, y, número].
+const quadros=casas=>{const l=new Map();for(const c of casas){const k=Math.floor((c.gx+99)/3)+'|'+Math.floor((c.gy+98)/2);(l.get(k)||l.set(k,[]).get(k)).push(c)}return [...l.values()].filter(v=>v.length>1).map((v,n)=>[v.reduce((a,c)=>a+c.x,0)/v.length,v.reduce((a,c)=>a+c.y,0)/v.length,n])};
 // Por onde o T-Rex passou correndo: terra levantada atrás dele e o baque na parede do fim.
 const trilha=(casas,s,e)=>{const l=linhasDe(casas),q=[...l[Math.floor(l.length/2)]].sort((a,b)=>(a.x-b.x)*s),n=q.length;q.forEach((c,k)=>k%3||e('po',c.x,c.y+8,{flip:s<0,delay:.42*k/n,piso:k%2>0}));const f=q[n-1];e('mi-racha',f.x-s*18,f.y+6,{flip:s<0,delay:.42});for(const d of [-26,8])e('mi-espinho',f.x-s*10,f.y+d,{flip:s>0,bate:.46})};
 const chefe=m=>CHEFES[m.id]?m.id:window.RP_VARIANTES?.[m.id];

@@ -845,6 +845,10 @@ for(const [id,base,name,nivel,espolio] of [
  entry.speed=old.speed;entry.range=old.range;if(old.labelOffset)entry.labelOffset=old.labelOffset;
  VARIANTES[id]=base;ESPOLIO_DE[id]=espolio||base; // espólio: o do original ou o de um monstro de nível parecido
 }
+// Rainha de Vorgath, a chefe do inferno (pedido do dono, 25/12/2026: "a Mulher Large Skull, será a Boss Hell"). Sala no mesmo lugar das outras
+// seis (salas.js), a mais forte delas. Não tem Eco. Arte em sprites-chefes.js (arte/bichos/inferno.py e arte/chefes.py).
+units.w_rainha={...units.w_eye};register({id:'w_rainha',key:'rainha',name:'Rainha de Vorgath',level:95,range:3,height:166,kind:'fire',boss:true,semEco:true,skills:[{name:'Sopro do crânio',type:'labareda'},{name:'Manto em brasa',type:'manto'},{name:'Cortejo de crânios',type:'cortejo'},{name:'Coroação',type:'coroacao'}]},FRONTIERS[5]);
+definitions.w_rainha.resist={fire:75,dark:30,holy:-25,ice:-25};
 // Chefes das quests: arte em sprites-quests.js, golpes em chefes-golpes.js. `quest` diz ao servidor que não são de sala (sem selo nem núcleo garantidos).
 // [selo chefe-olho]
 {units.q_olho={...units.w_eye};register({id:'q_olho',key:'olho',name:'Olho da Ruptura',level:6,range:2,height:36,kind:'dark',boss:true,quest:true,skills:[{name:'Encarar',type:'encarar'},{name:'Volta dos mundos',type:'ponteiro'},{name:'Chão partido',type:'placas'}]},FRONTIERS[3]);
@@ -1286,7 +1290,7 @@ function installCombat(){
   ['w_gargoyle',{blunt:70,poison:30},{poison:40,fire:-20,pierce:15,blunt:-15}],['w_gorgon1',{poison:100},{poison:60,fire:-30}],['w_cyclops',{blunt:80,poison:20},{poison:30,fire:-25}],
   ['w_drake',{fire:100},{fire:60,ice:-30}],['w_imp',{fire:100},{fire:40,dark:30,holy:-30,ice:-20}],['w_cerberus',{pierce:50,fire:50},{fire:40,dark:25,holy:-25,ice:-25}],
   ['tiny',{blunt:60,fire:40}],['fly',{fire:100}],['blood',{slash:60,fire:40}],
-  ['inf_condenado',{blunt:70,fire:30}],['inf_diabrete',{fire:100}],['inf_cranio',{fire:100}],['inf_olho',{fire:100}],['inf_ardente',{blunt:40,fire:60}],['inf_anciao',{fire:100}],
+  ['inf_condenado',{blunt:70,fire:30}],['inf_diabrete',{fire:100}],['inf_cranio',{fire:100}],['inf_olho',{fire:100}],['inf_ardente',{blunt:40,fire:60}],['inf_anciao',{fire:100}],['w_rainha',{fire:100}],
    ['pg_mosca',{pierce:60,poison:40}],['pg_inchado',{poison:100}],['pg_varejeira',{pierce:55,poison:45}],['pg_putrido',{poison:100}],
    ['inf_cabeca',{fire:100}],['inf_retorcido',{slash:55,fire:45}],['inf_vela',{fire:100}],['inf_azul',{slash:30,fire:70}],['inf_cranio_azul',{fire:100}],['inf_arvore',{fire:100}],['inf_mina',{blunt:30,fire:70}],['inf_krampus',{fire:100}],['inf_caldeirao',{fire:100}]]){
   const t=window.rupteryaRPG.monsterTypes[id];if(!t)throw Error('Elementos: monstro sem ficha '+id);t.ataque=ataque;if(resist)t.resist=resist
@@ -1733,7 +1737,7 @@ const RPBestiary=window.RPBestiary=(()=>{
   w_gryphon:[[.64,4],[.52,2]],w_skull:[[.88,8]],w_rider:[[.71,4]],w_mimic:[[.78,8]],
   w_satyr:[[.76,6]],w_minotaur:[[.68,3],[.63,2]],w_cyclops:[[.96,10],[1.21,14]],
   w_medusa:[[.7,2],[.69,3]],w_drake:[[.55,2]],w_dragon:[[.77,7],[1.02,6]],
-  w_imp:[[.52,5]],w_demon:[[.71,3]],
+  w_imp:[[.52,5]],w_demon:[[.71,3]],w_rainha:[[1.1,6],[.85,4]],
   w_harpy:[[.49,5]],w_centaur:[[.74,4]],w_skeleton:[[.46,2],[.54,2]],
   w_gargoyle:[[.69,6],[.61,4]],w_watcher:[[.51,4]],w_eye:[[.51,4]],w_cerberus:[[.84,10]],w_golem:[[1.16,10]],
   w_gorgon1:[[.93,6],[.56,4],[.68,6]],w_gorgon2:[[.95,6],[.56,4],[.69,6]],w_gorgon3:[[.93,6],[.68,6],[.56,4]]
@@ -1748,7 +1752,8 @@ const RPBestiary=window.RPBestiary=(()=>{
   w_gorgon2:['Bote do breu','Chicote de cauda','Investida'],
   w_gorgon3:['Bote de marfim','Investida','Chicote de cauda']
  };
- Object.assign(moves,{pg_mosca:['Enxame','Picadas'],pg_varejeira:['Ferroada','Rasante'],inf_retorcido:['Garra quebrada','Corte em brasa'],inf_azul:['Garra azul','Abraço de chama'],inf_mina:['Trombada','Espinhos em brasa']});
+ Object.assign(moves,{pg_mosca:['Enxame','Picadas'],pg_varejeira:['Ferroada','Rasante'],inf_retorcido:['Garra quebrada','Corte em brasa'],inf_azul:['Garra azul','Abraço de chama'],inf_mina:['Trombada','Espinhos em brasa'],inf_diabrete:['Bola de brasa'],inf_cranio:['Hálito em chamas'],inf_olho:['Olhar em chamas'],inf_anciao:['Cajado de brasa'],inf_cabeca:['Baforada'],
+  inf_vela:['Cera fervente'],inf_cranio_azul:['Chama azul'],inf_arvore:['Fruto em brasa'],inf_krampus:['Tocha arremessada'],inf_caldeirao:['Concha de lava'],pg_inchado:['Cuspe de pus'],pg_putrido:['Bile podre']});
  for(const id of ['w_gorgon1','w_gorgon2','w_gorgon3'])wake[id]=['special',.38];
 
 // @include sprites-additions.js

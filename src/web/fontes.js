@@ -29,7 +29,7 @@ const RPFontes=(()=>{
   const dungeons=Object.values(window.RPDungeon?.G.mapas||{});
   // Na dungeon conta o andar mais fundo em que o bicho aparece: é onde ele dá mais.
   for(const d of dungeons){d.especies.forEach((l,n)=>{for(const id of l){const o=onde.get(id)?.find(o=>o.d===d);if(o)Object.assign(o,{andar:n,grau:Math.min(3,n+1)});else poe(id,{t:'dungeon',d,andar:n,grau:Math.min(3,n+1)})}});poe(d.premier,{t:'dungeon',d,andar:3,grau:4})}
-  const chefes=Object.keys(window.RPEcosDados||{});for(const id of chefes)poe(id,{t:'sala',id});
+  const chefes=Salas.chefes;for(const id of chefes)poe(id,{t:'sala',id});
   return mapa={onde,hunts,dungeons,chefes}
  }
  const lugares=id=>mundo().onde.get(id)||[],soDungeon=id=>{const l=lugares(id);return l.length>0&&l.every(o=>o.t==='dungeon')};
