@@ -1,4 +1,4 @@
-{"versao":1,"descanso":20,"parede":3,"chefes":["w_gryphon","w_rider","w_minotaur","w_medusa","w_dragon","w_demon"],"vagas":{"1":0,"2":1},
+{"versao":1,"descanso":20,"parede":3,"chefes":["w_gryphon","w_rider","w_minotaur","w_medusa","w_dragon","w_demon","w_rainha"],"vagas":{"1":0,"2":1},
 "lugares":{"1":["tapete","luminaria"],"2":["tapete","luminaria","mesa","janela"]},
 "niveis":{"2":{"ouro":3000,"itens":{"couro-de-lagarto":30,"chifre-de-satiro":20,"osso-de-nerethis":15}}},
 "moveis":{

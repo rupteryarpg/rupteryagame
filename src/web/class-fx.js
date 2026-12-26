@@ -53,7 +53,9 @@ const Folhas=window.RPFolhas=(()=>{
 })();
 // Efeito que veste o corpo (fogo, choque, redoma) tem uma folha por altura de quem recebe; o que aponta para um lado, uma a cada 15 graus.
 const ALTURAS=[20,28,40,56,78,104,132],altura=v=>ALTURAS.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a);
+// O nome aceita a tinta junto (nome%tinta), como nas folhas.
 function spriteFx(c,nome,tique,x,y,{alt=0,ang=0,flip=false,tras=false,cor}={}){
+ if(nome.includes('%')){const q=nome.split('%');nome=q[0];cor??=q[1]}
  const a=EFEITOS[nome];if(!a)return false;
  const pronta=PRONTAS.has(nome),corpo=a.a&&alt?altura(alt):40,base=pronta?nome:nome+(cor?'%'+cor:'')+(corpo===40?'':'~'+corpo),g=pronta?0:Math.round(ang*12/Math.PI)*15;
  let F=Folhas.de(g?base+'@'+g:base),giro=0;if(!F&&g&&Folhas.tem(base)){F=Folhas.de(base);giro=ang}// a folha girada chega em instantes; até lá, gira a comum
@@ -68,15 +70,15 @@ const vivos=new Map(),MAX=140;
 // piso: tudo por baixo dos personagens. Sem ele, a frente do efeito vai por cima e a parte de trás (redoma, giro, tornado) por baixo.
 function emit(nome,x,y,o={}){
  if(fx.length>=MAX)fx.shift();
- const a=EFEITOS[nome],start=worldTime+(o.delay||0);
- fx.push({nome,x,y,fase:0,vel:1,...o,start,until:start+(o.life||a.dur)})
+ const [base,tinta]=nome.split('%'),a=EFEITOS[base],start=worldTime+(o.delay||0);
+ fx.push({nome:base,x,y,fase:0,vel:1,...o,cor:o.cor||tinta,start,until:start+(o.life||a.dur)})
 }
 // corte [x,y,ângulo]: só desenha à frente desse ponto. O tiro sai da arma sem o rastro atravessar quem atirou.
 function pinta(c,e,tras){
  const now=worldTime;
  // se: condição do efeito (o golpe do monstro foi interrompido? some na hora).
  if(now<e.start||now>=e.until||e.follow?.dead||(e.local&&e.follow!==p)||e.se&&!e.se())return;
- if(e.desenha){if(tras)return;c.save();if(e.alfa)c.globalAlpha*=e.alfa;e.desenha(c,e,now);c.restore();return}
+ if(e.desenha){if(tras)return;c.save();if(e.alfa)c.globalAlpha*=e.alfa;try{e.desenha(c,e,now)}finally{c.restore()}return}
  const f=e.follow?.tracked||e.follow;if(f?.hp<=0||(e.follow&&'tracked' in e.follow&&!e.follow.tracked))return;
  const lugar=e.onde?.();if(e.onde&&!lugar)return;
  const u=e.to?Math.min(1,(now-e.start)/e.duration):0;

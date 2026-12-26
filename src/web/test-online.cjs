@@ -43,9 +43,9 @@ for(const [key,cena,musica,amb] of [['inicial','casa','musicas/casa','casa'],['i
  events.interval();await wait();assert.deepEqual(Object.keys(a.state().lugares).sort(),({vorgath2:['fogo','lava'],nerethis1:['fogo','lavaqueda']})[cena]||[],cena)
 }
 faixa.cena='vorgath2';hero.x=200;events.interval();assert.deepEqual(Object.keys(a.state().lugares),[]);
-// Andar espelhado da dungeon: a lava de 300 passa a soar em 1748 (2048 − 300). E a entrada sorteada, que dungeon.js informa, soa onde abriu.
+// A lava soa onde está. E a entrada sorteada da dungeon, que dungeon.js informa, soa onde abriu.
 const soa=async x=>{hero.x=x;events.interval();await wait();return Object.keys(a.state().lugares).sort()};
-CENAS.vorgath2.vida.sons=[['lava',300,200,.9]];assert.deepEqual(await soa(300),['lava']);faixa.espelho=true;assert.deepEqual(await soa(300),[]);assert.deepEqual(await soa(1748),['lava']);delete faixa.espelho;
+CENAS.vorgath2.vida.sons=[['lava',300,200,.9]];assert.deepEqual(await soa(300),['lava']);assert.deepEqual(await soa(1748),[]);
 world.RPDungeon={sons:()=>[['dg',900,380,.9]]};assert.deepEqual(await soa(900),['dg']);delete world.RPDungeon;assert.deepEqual(await soa(900),[]);
 hero.x=288;
 // Golpe em área com som próprio na hora do dano, e o aviso de quem percebe o herói.

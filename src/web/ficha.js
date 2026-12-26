@@ -26,7 +26,7 @@ function linhasItem(i){
  for(const l of En)L.push({g:'encanto',ic:RPEncantos.icone(l.k,l.e),cor:rarities[l.r]?.color||'#c2c7d1',nome:RPEncantos.nome(l.k,l.e),v:l.v,un:RPEncantos.pct(l.k)?'%':'',txt:RPEncantos.numero(l.k,l.v),rar:rarities[l.r]?.name||''});
  return L
 }
-const linhaAtrib=(l,cls='fi-l')=>{const d=el('div',cls+(l.v<0?' fi-ruim':''));d.style.setProperty('--c',l.cor);d.append(icAtrib(l.ic),el('span','',l.nome),el('b','',l.txt));return d};
+const linhaAtrib=(l,cls='fi-l')=>{const d=el('div',cls+(l.v<0?' fi-ruim':' fi-mais'));d.style.setProperty('--c',l.cor);d.append(icAtrib(l.ic),el('span','',l.nome),el('b','',l.txt));return d};
 const tituloFicha=(txt,ic)=>{const h=el('div','fi-tit');if(ic)h.append(icAtrib(ic));h.append(el('span','',txt));return h};
 // Seções da peça: atributo principal em destaque, atributos, dano, proteções, afixos e encaixes.
 function fichaSecoes(i){
@@ -61,7 +61,7 @@ function fichaSecoes(i){
 function fichaChips(i){
  const L=linhasItem(i);if(!L.length)return el('div','kt-desc',statsLabel(i));
  const g=el('div','kt-desc fi-chips fi-curta'),k=stars.effective(i).stats?.kind;g.setAttribute('aria-label',statsLabel(i));
- for(const l of L){const d=el('div','fi-chip'+(l.g==='afixo'?' fi-af':l.g==='encanto'?' fi-en':'')+(l.v<0?' fi-ruim':''));d.style.setProperty('--c',l.cor);d.title=l.nome+' '+l.txt+(l.g==='afixo'?' · afixo':l.g==='encanto'?' · encantamento '+l.rar.toLowerCase():l.g==='resist'?' de proteção':'')+(l.ic==='atk'&&k&&window.RPCombate?' · '+RPCombate.nome(k):'');d.append(icAtrib(l.ic),el('b','',l.txt));g.append(d)}
+ for(const l of L){const d=el('div','fi-chip'+(l.g==='afixo'?' fi-af':l.g==='encanto'?' fi-en':'')+(l.v<0?' fi-ruim':' fi-mais'));d.style.setProperty('--c',l.cor);d.title=l.nome+' '+l.txt+(l.g==='afixo'?' · afixo':l.g==='encanto'?' · encantamento '+l.rar.toLowerCase():l.g==='resist'?' de proteção':'')+(l.ic==='atk'&&k&&window.RPCombate?' · '+RPCombate.nome(k):'');d.append(icAtrib(l.ic),el('b','',l.txt));g.append(d)}
  return g
 }
 // O que muda na ficha do herói ao vestir a peça: Poder e, de cada atributo, só a diferença.

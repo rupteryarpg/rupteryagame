@@ -15,16 +15,16 @@ const golpes=modo==='golpes'||extra==='golpes'
   await Promise.all(g.map(async(q,i)=>{q.setDefaultTimeout(40000);await j.entrar(q,H[i],['Aurora','Bento','Caio','Dalva','Enzo'][i])}))
   for(let i=0;i<n;i++)await sql(`update ${P}world_accounts set data=jsonb_set(data,array['characters',$2::text,'level'],'120'),rev=rev+1 where user_id=$1`,[j.contas[i].id,H[i]])
   await Promise.all(g.map(q=>q.evaluate(vivo=>{p.level=120;rupteryaRPG.recalculate?.();p.hp=p.maxhp;window.__ev=[];window.__pct=0;
-   const d=danoDireto;setInterval(()=>{if(!vivo&&p.hp<p.maxhp*.6&&!p.dead)p.hp=p.maxhp;p.mp=p.maxmp},60);const f=float;float=function(x,y,t,c){if(/VULN|vida|olhou|Protegido|Fora/.test(String(t)))__ev.push(String(t));return f(x,y,t,c)};const no=notify;notify=t=>{__ev.push('» '+t);return no(t)}},!!E.VIDA)))
+   const d=danoDireto;setInterval(()=>{if(!vivo){const M=RPMecanicas.estado().M;p.immune=M?.k&&M.fim-RPWorld.relogio()<500||M?.res&&RPWorld.relogio()-M.res.t<700?0:1e9;/* só a mecânica acerta */if(p.hp<p.maxhp*.6&&!p.dead)p.hp=p.maxhp}p.mp=p.maxmp},60);const f=float;float=function(x,y,t,c){if(/VULN|vida|olhou|Protegido|Fora/.test(String(t)))__ev.push(String(t));return f(x,y,t,c)};const no=notify;notify=t=>{__ev.push('» '+t);return no(t)}},!!E.VIDA)))
   if(n>1){const [{id}]=await sql(`insert into ${P}parties(leader_id) values($1) returning id`,[j.contas[0].id]);for(let i=0;i<n;i++)await sql(`insert into ${P}party_members(user_id,party_id) values($1,$2) on conflict do nothing`,[j.contas[i].id,id]);await espera(900)}
   for(const [i,q] of g.entries()){await q.evaluate(c=>Salas.open(c),chefe);const b=n>1?'#sl-party':'#sl-solo';await q.waitForSelector(b+':enabled');await q.click(b);await q.waitForFunction(()=>Salas.active());await q.evaluate(i=>{const y0=Salas.boss().home.gy-24;place(p,[29,35,27,37,30][i],y0+[24,24,25,23,22][i]);Salas.boss().hp=Salas.boss().maxhp;auto=false},i)}
-  await espera(700)
+  await Promise.all(g.map(q=>q.mouse.move(4,300)));/* a janela de ajuda da habilidade cobria o chefe */await espera(700)
   let k=0;const foto=async(rot='')=>{const b=await Promise.all(g.slice(0,+(E.TELAS||1)).map(q=>q.screenshot({type:'png'})));b.forEach((d,i)=>fs.writeFileSync(path.join(pasta,String(k).padStart(3,'0')+(i?'-'+i:'')+(rot?'-'+rot:'')+'.png'),d));k++}
   if(golpes){// cada golpe dele, de perto, na hora em que bate
    const lista=await g[0].evaluate(()=>Salas.boss().cfg.skills.map(s=>s.type));console.log(lista.join(' '))
    for(const [s,tipo] of lista.entries()){
-    const r=await g[0].evaluate(async s=>{const m=Salas.boss();m.nextSkill=m.nextAtk=worldTime+99;m.wind=m.bite=null;const y0=m.home.gy-24;await new Promise(ok=>setTimeout(ok,900));place(m,32,y0+24);place(p,m.gx-4,y0+24);m.flip=true;m.stun=0;p.immune=0;await new Promise(ok=>setTimeout(ok,200));m.seq=0
-     const ok=Frontier.castAt(m,p,m.cfg.skills[s]);const h=m.wind;return ok&&{dur:h.dur,t:h.fases.map(f=>+f.t.toFixed(2)),casas:h.fases.map(f=>f.casas.length)}},s)
+    const r=await g[0].evaluate(async ([s,vivo])=>{const m=Salas.boss();m.nextSkill=m.nextAtk=worldTime+99;m.wind=m.bite=null;const y0=m.home.gy-24;await new Promise(ok=>setTimeout(ok,900));place(m,32,y0+24);place(p,m.gx-4,y0+24);m.flip=true;m.stun=0;p.immune=vivo?0:1e9;/* os chefes de hoje derrubam num golpe só */await new Promise(ok=>setTimeout(ok,200));m.seq=0
+     const ok=Frontier.castAt(m,p,m.cfg.skills[s]);const h=m.wind;return ok&&{dur:h.dur,t:h.fases.map(f=>+f.t.toFixed(2)),casas:h.fases.map(f=>f.casas.length)}},[s,!!E.VIDA])
     if(!r){console.log(tipo,'NÃO SAIU');continue}
     const t0=Date.now(),ts=[...new Set([.45,...r.t.filter((t,i,l)=>!i||t-l[i-1]>.2).flatMap(t=>[t-.12,t+.1]),r.dur+.4])].sort((a,b)=>a-b);const relogio=await g[0].evaluate(()=>[worldTime,Salas.boss().wind?.from]);
     for(const t of ts){await g[0].waitForFunction(t=>worldTime>=t,relogio[1]+t,{polling:'raf',timeout:9000}).catch(()=>0);await foto(tipo+'-'+Math.round(t*1000))}

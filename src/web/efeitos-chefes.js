@@ -2,8 +2,8 @@
 // A cena de cada golpe de chefes-golpes.js. `aviso` toca quando o golpe começa (o que cai do céu já vem caindo e bate na hora do dano) e
 // `golpe` toca em cada parte que bate. Nos Ecos a mesma cena muda de cor (TINTA).
 // x: {m, h, g, s: lado, o: de onde sai, at: alvo marcado, se: ainda vale?, e: toca, v: manda voando, f: a parte, i: o número dela, casas: as dela}
-const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'rosa'};
-const TOM_CHEFE={d_rex:'fire',q_fera:'ice',q_gosma:'slash',q_tirano:'gold','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'slash'};
+const TINTA={w_gryphon:'gelo',w_rider:'raio',w_minotaur:'agua',w_medusa:'ambar',w_dragon:'gelo',w_demon:'azulada'};
+const TOM_CHEFE={d_rex:'fire',q_fera:'ice',q_gosma:'slash',q_tirano:'gold','eco-w_gryphon':'ice','eco-w_rider':'ice','eco-w_minotaur':'ice','eco-w_medusa':'gold','eco-w_dragon':'ice','eco-w_demon':'ice'};
 const lados=[-1,1];
 const naCasa=(casas,q)=>casas.some(c=>c.gx===q.gx&&c.gy===q.gy);
 // Uma casa sim, outra não, em xadrez: enche a área sem pôr um efeito por casa.
@@ -80,14 +80,27 @@ const CHEFES={
     xadrez(casas).forEach((c,k)=>e('de-chamas',c.x,c.y+8,{delay:.01*k,volta:.85,some:.35,surge:.08,flip:c.x<o.x,piso:fundo(c,o)}));for(const k of lados)e('de-explosao',o.x+k*112,o.y+(k<0?-34:38),{bate:.05,flip:k<0,piso:k<0})}},
   buraco:{aviso({h,s,se,e}){const f=h.fases[h.fases.length-1],q=h.g.at;e('de-buraco',q.x,q.y-20,{delay:.2,volta:f.t-.35,surge:.35,some:.12,se});e('de-implode',q.x,q.y+6,{delay:f.t-.95,se});e('de-explosao',q.x,q.y+5,{bate:f.t,flip:s<0,se})},
    golpe({h,i,e}){if(i<h.fases.length-1)return;const q=h.g.at;for(const [x,y] of [[-54,-20],[56,-14],[-40,30],[46,34]])e('de-explosao',q.x+x,q.y+y,{bate:.08,flip:x<0,piso:y<0});e('ch-onda',q.x,q.y+4)}},
-  // A coroa de fogo negro fecha em volta dele, e então o centro explode.
+  // A coroa de fogo fecha em volta dele, e então o centro explode.
   coroa:{aviso({m,o,h,se,e}){e('de-selo',o.x,o.y+4,{ate:Math.min(2.3,h.dur),se,piso:true})},golpe({o,i,casas,e}){
     if(i){e('de-explosao',o.x,o.y+5,{bate:.04});for(const k of lados)e('de-tentaculos',o.x+k*46,o.y+8,{bate:.05,flip:k<0});return}
     xadrez(casas).forEach((c,k)=>e('de-chamas',c.x,c.y+8,{delay:.012*k,volta:.9,some:.35,surge:.08,flip:c.x<o.x,piso:fundo(c,o)}))}},
-  // A sala racha em faixas: raio do vazio em uma sim, outra não.
+  // A sala racha em faixas: coluna de fogo em uma sim, outra não.
   apocalipse:{aviso({m,e}){e('de-implode',m.x,m.y,{})},golpe({o,i,casas,e}){const l=new Map();for(const c of casas)(l.get(Math.floor((c.gx+99*3)/3))||l.set(Math.floor((c.gx+99*3)/3),[]).get(Math.floor((c.gx+99*3)/3))).push(c);let k=0;
     for(const v of l.values()){const x=v.reduce((a,c)=>a+c.x,0)/v.length,ys=[...new Set(v.map(c=>c.y))].sort((a,b)=>a-b);if(!ys.length)continue;const alto=ys[Math.min(1,ys.length-1)],baixo=ys[Math.max(0,ys.length-2)];
      e('de-raio',x,(k%2?alto:baixo)+8,{bate:.02+(k%3)*.03,flip:k%2>0,piso:k%2>0});e('de-tentaculos',x+(k%2?-14:14),(k%2?baixo:alto)+8,{bate:.08+(k%2)*.04,flip:k%2===0,piso:k%2===0});k++}}}},
+ // Rainha de Vorgath: tudo sai do cajado dela ou da boca do crânio, e tudo é fogo.
+ w_rainha:{usa:['pyro-chao','dr-coluna','de-chamas','dr-anel','pyro-bolao','pyro-meteoro','de-explosao','ch-onda','an-cratera'],
+  labareda:{aviso({m,h,se,e}){for(const t of [0,.35,.7])e('de-chamas',m.x+(t*90-32),m.y+4,{delay:t,volta:.6,some:.3,surge:.1});e('ch-onda',m.x,m.y+4,{delay:h.fases[0].t-.2,se})},
+   golpe({m,o,i,casas,e}){if(!i)e('dr-anel',o.x,o.y+4,{bate:.02});for(const s of lados){const l=casas.filter(c=>(c.gx-o.gx)*s>0||c.gx===o.gx&&s>0);if(!l.length)continue;const x=l.reduce((a,c)=>a+c.x,0)/l.length,L=linhasDe(l);if(i%2===0&&L.length)e('dr-coluna',x,L.sort((a,b)=>a[0].gy-b[0].gy)[0][0].y+6,{bate:.02,flip:s<0,ate:1.2,piso:true});L.forEach((q,k)=>(k+i)%2||e('pyro-chao',x+(k%2?8:-8),q[0].y+10,{volta:.85,some:.35,surge:.06,flip:s<0,piso:q[0].y<o.y}))}}},
+  // O pano abre em chamas em volta dela e depois o anel de fora fecha.
+  manto:{aviso({m,h,se,e}){e('dr-anel',m.x,m.y+4,{delay:h.fases[0].t-.25,se})},golpe({o,i,casas,e}){
+    if(!i){e('de-explosao',o.x,o.y+5,{bate:.03});for(const [x,y] of [[-58,-16],[60,-10],[-44,30],[48,32]])e('de-chamas',o.x+x,o.y+y,{volta:.7,some:.3,surge:.06,piso:y<0,flip:x<0});return}
+    xadrez(casas).forEach((c,k)=>e(k%5?'de-chamas':'pyro-chao',c.x,c.y+8,{delay:.008*k,volta:1.1,some:.35,surge:.08,flip:c.x<o.x,piso:fundo(c,o)}))}},
+  // Os crânios em chamas cruzam a sala de ponta a ponta, uma linha sim, outra não.
+  cortejo:{aviso({h,se,v}){for(const [k,a] of h.avisos.entries()){const t=k?2.35:1.2;for(const l of linhasDe(a.casas)){const s=(k?-1:1)*h.g.s,p0=s>0?l[0]:l[l.length-1],p1=s>0?l[l.length-1]:l[0];v('pyro-bolao',{x:p0.x-s*20,y:p0.y-16},{x:p1.x+s*20,y:p1.y-16},.78,{delay:t-.06,se})}}},
+   golpe({casas,o,e}){casas.forEach((c,k)=>k%6===2&&e('po',c.x,c.y+8,{piso:fundo(c,o)}))}},
+  // Uma pedra em chamas no meio de cada quadro aceso.
+  coroacao:{aviso({h,se,e}){h.fases.forEach(f=>{for(const [x,y,n] of quadros(f.casas))e('pyro-meteoro',x,y+6,{bate:f.t+(n%3)*.03,flip:n%2>0,se})})},golpe({casas,e}){for(const [x,y,n] of quadros(casas)){e('pyro-chao',x+(n%2?7:-7),y+10,{volta:.5,some:.35,surge:.06,piso:n%2>0});if(n%3===0)e('an-cratera',x,y+6,{piso:true,bate:.02})}}}},
  // [selo chefe-olho]
  q_olho:{usa:['ol-raio','ca-gelo','ol-cristal','ol-mundo','ol-onda','ol-racha','po'],
   // Fecha a pálpebra, junta luz e abre: um raio por linha, todos saindo da íris.
@@ -182,6 +195,8 @@ const CHEFES={
   investida:{aviso({m,s,e}){for(const t of [0,.35,.7,1])e('po',m.x-s*40,m.y+5,{flip:s>0,delay:t})},golpe({s,casas,e}){trilha(casas,s,e)}},
   estouro:{aviso({m,s,e}){for(const t of [0,.3,.6,.9])e('po',m.x-s*40,m.y+5,{flip:s>0,delay:t})},golpe({f,casas,e}){trilha(casas,f.rumo.s,e)}}}
 };
+// O meio de cada quadro de 3 por 2 casas do xadrez da Coroação: [x, y, número].
+const quadros=casas=>{const l=new Map();for(const c of casas){const k=Math.floor((c.gx+99)/3)+'|'+Math.floor((c.gy+98)/2);(l.get(k)||l.set(k,[]).get(k)).push(c)}return [...l.values()].filter(v=>v.length>1).map((v,n)=>[v.reduce((a,c)=>a+c.x,0)/v.length,v.reduce((a,c)=>a+c.y,0)/v.length,n])};
 // [selo mao-10-ao-50]
 // Os chefes do dono trazem o ponto da mão, da boca e da arma em cada quadro (sprites-quests.js, pontos): a magia sai dali, mesmo com o braço no ar.
 const VERDE=['#e2ffc2','#8df04f','#3fae38','#1c5a26'],CIANO=['#eaffff','#7dffff','#2fc7dc','#176a86'],OURO=['#fff7cf','#ffd968','#f09a2c','#9c4a16'],PRATA=['#f4fbff','#a8dcff','#5c9ae8','#2f4f9c'],ROSA=['#ffe6f4','#ff8bbd','#c13a8a','#5b1c5c'],AGUA=['#f0ffff','#9be8ff','#3fa8e8','#1f5aa8'];

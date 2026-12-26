@@ -267,6 +267,17 @@ def muralhas(P=36):
     Q=lp(le('tentaculo')[int(.66*SR):int(1.7*SR)],1100)
     for i,s,l,g in ((1,-7,.3,7),(4,-9,-.35,8)):poe(y,borda(fita(Q,s),200,700),b[i]+3.1,l,g,1.8,.55,700,50)
     return fecha(y,-24,-7)
+def mosca(d,f,s):
+    """Uma mosca que passa: dente de serra com o tom que escorrega (o mesmo desenho de som-monstros.py)"""
+    n=int(d*SR);t=np.arange(n)/SR;r=np.random.default_rng(s);w=np.interp(t,np.linspace(0,d,9),r.uniform(-.10,.10,9));q=2*np.pi*np.cumsum(f*(1+w))/SR;x=sum(np.sin(q*k+r.uniform(0,6))/k**.85 for k in range(1,13))*(.65+.35*np.sin(2*np.pi*r.uniform(18,28)*t));return borda(lp(hp(x/np.abs(x).max(),160),3200),int(d*280),int(d*420))
+def plague(P=36):
+    """Vila empesteada: ar parado, charco que borbulha, moscas que passam perto, um sino rachado e a tosse de quem ficou."""
+    y=.50*feq(largo('vulcao',P,1,fatia=5,troca=1.8,afina=(0,2)),[(60,-22),(150,-4),(420,0),(1000,-8),(3000,-24)])*onda(P,2,-9)+.22*ronco(P,3,60,150)*onda(P,4,-9)
+    y+=.20*feq(largo('caldeirao',P,5,centro=.5,fatia=5,troca=1.2,afina=(-9,-7)),[(60,-16),(120,0),(500,1),(1400,-4),(3500,-18)])*onda(P,6,-9);y=um(y+.05*feq(largo('grilos',P,7,fatia=5,troca=1.4,afina=(-7,-5)),[(900,-40),(1900,-4),(3000,0),(5000,-16)])*onda(P,8,-8))
+    for i,(t,d,f,l) in enumerate(((1.5,2.6,190,-.8),(6.8,1.8,232,.7),(12.4,3.2,172,.2),(18.9,2.0,214,-.6),(24.6,2.8,196,.85),(31.2,2.2,240,-.3))):poe(y,mosca(d,f,40+i),t,l,-13 if i%2 else -11,.5,.18,3000,20)
+    B=lp(hp(le('sino'),110),1500);T=lp(hp(le('cond-voz'),200),1700);D=borda(fita(p('sli-morte',.43,1.08,30,220),-5),20,200)
+    for t,q,l,g,r,m in ((9.6,borda(fita(B,-6),4,1500),.5,-4,3.2,.6),(27.8,borda(fita(B,-7),4,1500),-.55,-6,3.2,.6),(16.2,borda(fita(T[int(.98*SR):int(1.4*SR)],-5),20,160),-.75,-8,1.8,.6),(16.7,borda(fita(T[int(.98*SR):int(1.3*SR)],-6),20,160),-.75,-10,1.8,.6),(22.3,D,.4,-12,.7,.3),(34.0,D,-.5,-13,.7,.3)):poe(y,q,t,l,g,r,m,1900,50)
+    return fecha(y,-24,-7)
 # --- sons de lugar (mono, 96 kbps)
 def inteiro(nome,P):
     """Gravação que já nasceu em laço: só confirma a emenda com 0,25 s de troca."""
@@ -300,7 +311,7 @@ LUGAR={
  'barco':lambda:(um(feq(inteiro('barco',10),[(60,-14),(150,0),(3000,1),(9000,-4)])),-25),
  'vento':lambda:(um(ventania()),-24),
  'dg':lambda:(um(boca_dungeon()),-23.5)}
-AMB=dict(casa=casa,vorgath=vorgath,cursed=cursed,nerethis=nerethis,altheon=altheon,bosque=bosque,dungeon=dungeon,esgoto=esgoto,cnossos=cnossos,atrio=atrio,eter=eter,harpias=harpias,coroa=coroa,muralhas=muralhas)
+AMB=dict(casa=casa,vorgath=vorgath,cursed=cursed,nerethis=nerethis,altheon=altheon,bosque=bosque,dungeon=dungeon,esgoto=esgoto,cnossos=cnossos,atrio=atrio,eter=eter,harpias=harpias,coroa=coroa,muralhas=muralhas,plague=plague)
 VOLTARAM=('esgoto','cnossos','atrio','eter','harpias','coroa','muralhas') # os sete de 23/12/2026
 if __name__=='__main__':
     a=[v for v in sys.argv[1:] if not v.startswith('--')];pasta=a[0] if a else '/home/claude/work/som/pronto-amb';filtro=a[1] if len(a)>1 else '';G={'ambientes':{},'lugares':{}}

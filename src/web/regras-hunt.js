@@ -6,7 +6,7 @@ const HuntRules=(()=>{
    gold:{label:'Foco em ouro',xp:.85,gold:1.3},
    dungeon:{label:'Dungeon',xp:1,gold:1.6} // saque e XP ×1,5 à parte, em servidor/dungeon.sql → premiar
  }
- const types={arredores:'balanced',olimpo:'xp',estige:'gold',ceu:'balanced',muralhas:'xp',hades:'gold'}
+ const types={arredores:'balanced',olimpo:'xp',estige:'gold',ceu:'balanced',muralhas:'xp',hades:'gold',hades2:'xp',plague:'balanced'}
  const profile=z=>profiles[types[z?.key]||(/^dg\d+$/.test(z?.key)?'dungeon':'balanced')]
  const gate=50
  const eligible=()=>p?.level>=gate&&!!window.RPWorld?.live()

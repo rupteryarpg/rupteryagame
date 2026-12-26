@@ -117,6 +117,21 @@ for(const n of [1,2,5])caso('Dragão com '+n+': o meteoro divide a força entre 
  await l.passa(CFG.espera+1);m=(await l.todos()).mec;l.forEach((u,i)=>vai(u,i?{x:1040,y:784}:m.o[0]));if(n===1)vai(l[0],{x:1040,y:784});await l.todos();await l.passa(11);r=await l.todos();assert.equal(r.mec.res.ok,false);assert.equal(r.mec.res.fora,cheio)
  if(n>1)assert.equal(r.mec.res.dentro,Math.min(cheio,um1*n));assert.equal(r.mec.res.quem.length,n>1?1:0)
 })
+for(const n of [1,2,3,5])caso('Rainha com '+n+': '+Math.min(3,Math.ceil(n/2))+' coroa(s); quem recebeu apaga no caldeirão, e quem falhou leva o nome na conta',async()=>{
+ const l=await grupo(n,'w_rainha'),c=CFG.w_rainha,q=Math.min(3,Math.ceil(n/c.por));l.forEach((u,i)=>vai(u,{x:900+i*70,y:784}));await l.todos();let m=await l.comeca();assert.equal(m.k,'coroa');assert.equal(m.o.length,q);assert.equal(m.marca.length,q);assert.equal(new Set(m.marca).size,q)
+ assert.equal(new Set(m.o.map(o=>o.y)).size,q,'um caldeirão em cada linha');for(const [i,id] of m.marca.entries()){const u=l.find(u=>u.id===id),o=m.o[i];assert(Math.abs(Math.abs(o.x-u.x)-c.longe*32)<=32,'longe de quem recebeu');assert(o.x>=592&&o.x<=1488)}
+ // Quem não está com a coroa não apaga nada.
+ const livre=l.find(u=>!m.marca.includes(u.id));let r;if(livre){vai(livre,m.o[0]);r=await livre.luta();assert(r.mec.o.every(o=>!o.c));vai(livre,{x:1040,y:900})}
+ // Dois no mesmo caldeirão: só um apaga.
+ const com=l.filter(u=>m.marca.includes(u.id));if(q>1){vai(com[0],m.o[0]);vai(com[1],m.o[0]);await com[0].luta();r=await com[1].luta();assert.equal(r.mec.o.filter(o=>o.c).length,1);assert.equal(r.mec.marca.length,q-1)}
+ for(const u of com){const s=(await l.mec());if(!s.k||!s.marca.includes(u.id))continue;vai(u,s.o.find(o=>!o.c));r=await u.luta()}
+ assert.equal(r.mec.res.ok,true);assert.deepEqual(r.mec.res.quem,[]);assert(r.mec.tonto>Date.now()+2000);assert.equal(r.mec.marca,undefined)
+ l.forEach(u=>vai(u,{x:1040,y:900}));await l.passa(CFG.espera+1);m=(await l.todos()).mec;assert.equal(m.k,'coroa');await l.passa(c.seg+.2);r=await l.todos();assert.equal(r.mec.res.ok,false);assert.deepEqual(new Set(r.mec.res.quem),new Set(m.marca))
+})
+caso('Rainha: quem estava com a coroa cai; ela some com ele, sem deixar a Rainha tonta',async()=>{
+ const l=await grupo(2,'w_rainha'),m=await l.comeca(),u=l.find(u=>u.id===m.marca[0]),o=l.find(v=>v!==u);await u.jogo('sala',{op:'leave',run:l.run});await b.sql(`update ${P}boss_members set seen=now()-interval '9 seconds' where player=$1`,[u.id])
+ const r=await o.luta();assert.equal(r.mec.res.ok,false);assert.deepEqual(r.mec.res.quem,[])
+})
 caso('quem move o chefe sai no meio: a mecânica segue igual para os outros, e o próximo assume',async()=>{
  const l=await grupo(3,'w_dragon'),m=await l.comeca(),d=l.find(u=>u.r.mine);await d.jogo('sala',{op:'leave',run:l.run});const fica=l.filter(u=>u!==d);await b.sql(`update ${P}boss_members set seen=now()-interval '9 seconds' where player=$1`,[d.id])
  fica.forEach(u=>vai(u,m.o[0]));let r;for(let i=0;i<2;i++)for(const u of fica)r=await u.luta();assert.equal(r.mec.n,m.n);assert.equal(r.mec.o[0].x,m.o[0].x);assert(fica.some(u=>u.r.mine));await l.passa(11);for(const u of fica)r=await u.luta();assert.equal(r.mec.res.ok,true)
@@ -144,7 +159,7 @@ caso('os bônus do encantamento contam no chefe e nas peças: Elite e chefe, cr�
 })
 caso('desfazer e aplicar de novo',async()=>{
  const ler=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),src=async()=>(await b.sql(`select md5(string_agg(pg_get_functiondef(oid),'' order by oid)) h from pg_proc where oid in('${P}boss_room_command(text,jsonb)'::regprocedure,'${P}jogo_command(text,jsonb)'::regprocedure)`))[0].h
- await b.db.exec(ler('desfazer-chefes-dificeis.sql')) // veio depois e mexe nas mesmas funções: sai antes
+ await b.db.exec(ler('desfazer-inferno-e-praga.sql'));await b.db.exec(ler('desfazer-chefes-dificeis.sql')) // vieram depois e mexem nas mesmas funções: saem antes
  const com=await src();await b.db.exec(ler('chefes-mecanicas.sql'));assert.equal(await src(),com,'rodar de novo não muda');await b.db.exec(ler('desfazer-chefes-mecanicas.sql'));assert.notEqual(await src(),com)
  assert.equal((await b.sql(`select pg_get_functiondef('${P}jogo_command(text,jsonb)'::regprocedure) d`))[0].d,original,'jogo_command volta igual');assert.equal((await b.sql(`select pg_get_functiondef('${P}boss_room_command(text,jsonb)'::regprocedure) d`))[0].d.replace(/\s+/g,' '),original2.replace(/\s+/g,' '),'boss_room_command volta igual')
  const l=await grupo(1,'w_demon');const r=await l[0].luta({usos:[['a',0]],golpe:1});assert.equal(r.mec,undefined);await b.db.exec(ler('chefes-mecanicas.sql'));assert.equal(await src(),com)

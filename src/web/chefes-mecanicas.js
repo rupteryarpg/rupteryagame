@@ -8,6 +8,7 @@
 //   Medusa                gorgona   um herói em cada espelho; os outros viram de costas
 //   Dragão Ancião         meteoro   todos dentro do círculo: a força se divide
 //   Senhor do Abismo      pilares   um herói parado em cada pilar
+//   Rainha de Vorgath     coroa     quem recebeu a coroa em brasa apaga ela num caldeirão, do outro lado da sala
 // Sem `mec` na resposta (servidor antigo ou alguém da sala com a página antiga), nada disto aparece e a luta é só a dos golpes.
 const RPMecanicas=window.RPMecanicas=(()=>{
  const CFG=/* @json chefes.json */null
@@ -23,9 +24,10 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   w_minotaur:{k:'touro',quem:'O Minotauro está',nome:'Fúria do labirinto',como:'Ele escolhe um jogador e investe em linha reta. Fique com uma coluna entre você e ele: ele bate nela e fica tonto. Cada coluna aguenta uma batida só.'},
   w_medusa:{k:'gorgona',quem:'A Medusa está',nome:'Olhar de pedra',como:'Surge um espelho a cada 3 jogadores. Com alguém em cada espelho, o olhar volta para ela. Quem não estiver em um espelho deve virar de costas antes do fim, ou vira pedra.'},
   w_dragon:{k:'meteoro',quem:'O Dragão está',nome:'Estrela cadente',como:'Uma estrela cai no círculo marcado e a força dela se divide entre quem estiver dentro. Junte o grupo inteiro ali: quem fica de fora leva o golpe cheio.'},
-  w_demon:{k:'pilares',quem:'O Senhor do Abismo está',nome:'Pilares do Abismo',como:'Nasce um pilar por jogador. Cada um fica parado em cima de um, todos ao mesmo tempo, por 3 segundos. Se faltar alguém, o Abismo explode e cura o Senhor.'}
+  w_demon:{k:'pilares',quem:'O Senhor do Abismo está',nome:'Pilares do Abismo',como:'Nasce um pilar por jogador. Cada um fica parado em cima de um, todos ao mesmo tempo, por 3 segundos. Se faltar alguém, o Abismo explode e cura o Senhor.'},
+  w_rainha:{k:'coroa',quem:'A Rainha está',nome:'Coroa ardente',como:'Uma coroa em brasa cai na cabeça de um jogador (uma a cada 2). Quem recebeu leva a coroa até um caldeirão, do outro lado da sala, antes que ela exploda. Todas apagadas: a Rainha fica tonta e leva mais dano.'}
  }
- const COR={ovos:['#ffd46a','#fff3b8'],almas:['#7fe0ff','#e4fbff'],touro:['#ff5a4a','#ffc0a8'],gorgona:['#ffd46a','#fff6cc'],meteoro:['#ff9a3a','#ffe9a0'],pilares:['#b46cff','#ecd0ff'],certo:['#7ee06a','#e2ffc8']}
+ const COR={ovos:['#ffd46a','#fff3b8'],almas:['#7fe0ff','#e4fbff'],touro:['#ff5a4a','#ffc0a8'],gorgona:['#ffd46a','#fff6cc'],meteoro:['#ff9a3a','#ffe9a0'],pilares:['#ff8a2a','#ffe9a0'],coroa:['#ff8a2a','#fff0b0'],certo:['#7ee06a','#e2ffc8']}
  let M=null,run=null,meu=false,y0=0,visto=null,dor=0,vez=''
  const ovos=new Map(),harpias=new Map(),toques=new Map(),pecas=[],fins=[]
  const chefe=()=>run?.mob,ativa=()=>!!M?.k&&!!run&&!chefe()?.dead,falta=()=>Math.max(0,(M.fim-agora())/1000)
@@ -152,7 +154,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   if(M.k==='ovos')return
   Frontier.limpaChao(m) // o chão que ainda feria de um golpe anterior não pode cair em cima da peça da mecânica
   for(const e of M.o)pecas.push({e,nasceu:worldTime+(pecas.length*.08),i:e.i})
-  if(M.k==='touro'||M.k==='pilares'||M.k==='gorgona')for(const q of pecas)A.toca('po',q.e.x,q.e.y+y0+3,{delay:q.nasceu-worldTime})
+  if(M.k==='touro'||M.k==='pilares'||M.k==='gorgona'||M.k==='coroa')for(const q of pecas)A.toca('po',q.e.x,q.e.y+y0+3,{delay:q.nasceu-worldTime})
   if(M.k==='meteoro')chuvaDeBrasas()
  }
  function chuvaDeBrasas(){
@@ -179,6 +181,12 @@ const RPMecanicas=window.RPMecanicas=(()=>{
    const dentro=res.quem?.includes(mim);fere(dentro?res.dentro:res.fora);if(!dentro&&!p.dead)texto(p,'Fora do círculo!','#ff9a7a')
    if(res.ok){avisa('A estrela se dividiu entre todos! O Dragão ficou sem fôlego: bata agora.',1);tonto()}else avisa(res.quem?.length?'Faltou gente no círculo: a estrela caiu mais forte.':'Ninguém no círculo: a estrela caiu em cheio.')
   }
+  else if(res.k==='coroa'){
+   // res.quem: quem ainda estava com a coroa quando o tempo acabou.
+   if(res.ok){avisa('Coroas apagadas! A Rainha ficou tonta: bata agora.',1);tonto();return}
+   samShakeDe(9);som(m,'golpe2',1.1);for(const id of res.quem||[]){const o=corpoDe(id);if(o){const q=lugar(o);A.toca('de-explosao',q.x,q.y+4,{bate:.03});A.toca('dr-anel',q.x,q.y+4)}}
+   const minha=res.quem?.includes(mim);if(!res.quem?.length)return avisa('A coroa se apagou com quem caiu.');fere(C.dor[minha?0:1]);avisa(minha?'A coroa explodiu na sua cabeça: leve até o caldeirão.':'Uma coroa explodiu: faltou chegar ao caldeirão.')
+  }
   else if(res.k==='pilares'){
    for(const q of pecas)A.toca(res.ok?'de-feixe':'de-explosao',q.e.x,q.e.y+y0+4,res.ok?{}:{bate:.05})
    if(res.ok){avisa('Pilares selados! O Senhor do Abismo ficou tonto: bata agora.',1);tonto()}
@@ -201,7 +209,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
  }
  const samShakeDe=f=>{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)samShake={born:worldTime,life:.34,amp:f/2.4}}
  // As folhas dos efeitos desta mecânica ficam prontas antes dela.
- const USA={w_gryphon:['gr-ovo','gr-ovo1','gr-ovo2','gr-quebra','gr-nasce','mb-arranha'],w_rider:['cv-alma','cv-solta','cv-cura'],w_minotaur:['mi-estouro','mi-racha','mi-chifre'],w_medusa:['me-olhar','me-pedra','me-onda','aco-escudo'],w_dragon:['dr-explosao','dr-anel','pyro-meteoro','pyro-meteorito'],w_demon:['de-runa','de-feixe','de-implode','de-explosao','cv-cura']}
+ const USA={w_gryphon:['gr-ovo','gr-ovo1','gr-ovo2','gr-quebra','gr-nasce','mb-arranha'],w_rider:['cv-alma','cv-solta','cv-cura'],w_minotaur:['mi-estouro','mi-racha','mi-chifre'],w_medusa:['me-olhar','me-pedra','me-onda','aco-escudo'],w_dragon:['dr-explosao','dr-anel','pyro-meteoro','pyro-meteorito'],w_demon:['de-runa','de-feixe','de-implode','de-explosao','cv-cura'],w_rainha:['de-explosao','dr-anel','pyro-arde','aco-escudo']}
  const prepara=id=>window.RPFolhas?.pede([...(USA[id]||[]),'po','atordoado'])
 
  // ───── Desenho no chão e entre os personagens ─────
@@ -245,6 +253,8 @@ const RPMecanicas=window.RPMecanicas=(()=>{
    for(const e of M.o){const y=e.y+y0;laco(c,'de-runa',e.x,y+4,{},e.i*.3);anel(c,e.x,y+2,30,20,e.c?COR.certo:COR.pilares,!!e.c)}
   }else if(M.k==='gorgona'){
    for(const e of M.o)anel(c,e.x,e.y+y0+2,40,25,e.c?COR.certo:COR.gorgona,!!e.c)
+  }else if(M.k==='coroa'){
+   for(const e of M.o)anel(c,e.x,e.y+y0+4,46,24,e.c?COR.certo:COR.coroa,!!e.c)
   }else if(M.k==='touro'&&M.b&&!M.pausa)trilha(c,t)
  }
  // A investida: da frente do Minotauro até quem ele mira. Verde quando uma coluna segura.
@@ -277,6 +287,11 @@ const RPMecanicas=window.RPMecanicas=(()=>{
    }
    else if(M.k==='touro')for(const q of pecas){const e=M.o.find(v=>v.i===q.i)||q.e,x=e.x,y=e.y+y0,caiu=(e.a||q.e.a)&&worldTime>=(q.quebra||0);l.push({x,y:y+3,pinta(c){const s=clamp01((worldTime-q.nasceu)/.35);if(s<=0)return;if(!caiu)ellipse(c,x,y+3,20,7,'#14101a70');peca(c,caiu?'coluna-quebrada':'coluna',x,y+8+(1-s)*30,{})}})}
    else if(M.k==='gorgona')for(const e of M.o){const x=e.x,y=e.y+y0-9;l.push({x,y,pinta(c){ellipse(c,x,y+1,18,6,'#14101a60');peca(c,'espelho',x,y+4)}});if(e.c)l.push({x,y:y+12,pinta(c){erguido(c,x,y-34+Math.round(Math.sin(worldTime*4)*2))}})}
+   else if(M.k==='coroa'){
+    for(const e of M.o){const x=e.x,y=e.y+y0;l.push({x,y,pinta(c){ellipse(c,x,y+2,26,8,'#140c0a70');peca(c,e.c?'caldeirao-cheio':'caldeirao',x,y+7);if(e.c)peca(c,'coroa',x,y-20+Math.round(Math.sin(worldTime*3)*1.5))}})}
+    // A coroa na cabeça de quem recebeu: treme e acende mais quando o tempo aperta.
+    for(const id of M.marca||[]){const o=corpoDe(id);if(!o||o.dead)continue;const q=lugar(o),aperta=falta()<2.4;l.push({x:q.x,y:q.y+1,pinta(c){const x=q.x+(aperta?Math.floor(worldTime*30)%3-1:0),y=q.y-66+Math.round(Math.sin(worldTime*6)*1.5)/* acima do nome e da barra */;laco(c,'pyro-arde',x,y-4,{});peca(c,'coroa',x,y)}})}
+   }
    else if(M.k==='pilares'){const u=clamp01(cargaPilares());for(const e of M.o){const x=e.x,y=e.y+y0-12;l.push({x,y,pinta(c){ellipse(c,x,y+1,18,6,'#0e081870');peca(c,'pilar',x,y+4);const k=e.c?.16+.84*u:u*.5;if(k>0)peca(c,'pilar-aceso',x,y+4,{corta:1-k})}})}}
   }
   return l
@@ -290,6 +305,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   if(M.k==='almas')return M.o.filter(e=>e.a===undefined&&agora()>=e.t&&!toques.has(e.i)).map(e=>{const [x,y]=ondeAlma(e);return {x,y:y-20,cor:COR.almas}})
   if(M.k==='touro'){if(M.alvo!==eu()||M.pausa)return [];return M.o.filter(e=>!e.a).map(e=>({x:e.x,y:e.y+y0-50,cor:COR.certo}))}
   if(M.k==='meteoro')return [{x:M.o[0].x,y:M.o[0].y+y0,cor:COR.meteoro,chega:80}]
+  if(M.k==='coroa'&&!M.marca?.includes(eu()))return []
   return M.o.filter(e=>!e.c).map(e=>({x:e.x,y:e.y+y0-30,cor:COR[M.k],alto:M.k==='pilares'?58:42}))
  }
  function seta(c,x,y,dx,dy,cor){// triângulo de blocos de 2 px, com contorno
@@ -319,6 +335,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   }
   if(M.k==='gorgona'){const c=M.o.filter(e=>e.c).length,noEspelho=M.o.some(e=>Math.abs(p.x-e.x)<=54&&Math.abs(p.y-y0-e.y)<=38);return [noEspelho?'Segure o espelho até o fim!':c<n?'Fique em um espelho ou vire de costas!':deCostas()?'Isso! Continue de costas!':'Vire de costas para ela!',c+' de '+n+(n>1?' espelhos':' espelho'),t/CFG.w_medusa.seg]}
   if(M.k==='meteoro'){const C=CFG.w_dragon,e=M.o[0],d=Math.hypot((p.x-e.x)/C.rx,(p.y-y0-e.y)/C.ry)<=1;return [d?'Fique no círculo com o grupo!':'Entre no círculo! Juntos, dói menos.',(M.c||0)+(M.c===1?' dentro':' dentro'),t/C.seg]}
+  if(M.k==='coroa'){const m=M.marca||[],c=M.o.filter(e=>e.c).length;return [m.includes(eu())?'A coroa vai explodir! Leve até um caldeirão!':m.length===1?nomeDe(m[0])+' está com a coroa! Abra caminho.':m.length?'As coroas vão para os caldeirões! Abra caminho.':'Coroas apagadas!',c+' de '+n+(n>1?' apagadas':' apagada'),t/CFG.w_rainha.seg]}
   const c=M.o.filter(e=>e.c).length;return [n>1?'Um herói parado em cada pilar!':'Fique parado no pilar!',c===n?'Segurem! '+Math.max(0,(1-cargaPilares())*3).toFixed(1).replace('.',',')+' s':c+' de '+n+' pilares',t/CFG.w_demon.seg]
  }
  function pintaFaixa(){
@@ -326,7 +343,7 @@ const RPMecanicas=window.RPMecanicas=(()=>{
   const m=chefe(),tonto=M&&run&&!m?.dead&&M.tonto>agora()+50&&!(M.k&&M.k!=='touro'),on=!p.dead&&(ativa()||tonto)
   if(faixa.hidden===on){faixa.hidden=!on;document.body.classList.toggle('rp-com-mec',on)}
   if(!on)return;const [nome,diz,barra,estado]=faixa.children,R=REGRA[m.id];let d
-  if(!ativa()||tonto&&M.pausa){const r=(M.tonto-agora())/1000;d=[R.quem+(R.k==='gorgona'?' tonta':' tonto')+'! Bata agora: +'+CFG.vulneravel+'% de dano',r.toFixed(1).replace('.',',')+' s',r/CFG.tonto];faixa.className='bom'}
+  if(!ativa()||tonto&&M.pausa){const r=(M.tonto-agora())/1000;d=[R.quem+(R.k==='gorgona'||R.k==='coroa'?' tonta':' tonto')+'! Bata agora: +'+CFG.vulneravel+'% de dano',r.toFixed(1).replace('.',',')+' s',r/CFG.tonto];faixa.className='bom'}
   else{d=dizeres();faixa.className=falta()<3?'fim':''}
   poe(nome,R.nome);poe(diz,d[0]);poe(estado,d[1]);barra.firstChild.style.width=clamp01(d[2])*100+'%'
  }

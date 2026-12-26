@@ -63,8 +63,8 @@ g=P['pilar'].copy();L=g[...,:3].astype(float)@[.3,.59,.11];c=g[...,3]>0;junta=c&
 for dy,dx in((0,1),(0,-1),(1,0),(-1,0)):dentro&=np.roll(c,(dy,dx),(0,1))
 junta&=dentro;perto=np.zeros_like(junta)
 for dy,dx in((0,1),(0,-1),(1,0),(-1,0)):perto|=np.roll(junta,(dy,dx),(0,1))
-g[...,:3]=np.where(c[...,None],np.clip(g[...,:3]*1.05+[26,6,44],0,255),0);g[perto&c&~junta,:3]=np.clip(g[perto&c&~junta,:3].astype(int)+[52,18,84],0,255)
-miolo=junta&np.roll(junta,1,1)|junta&np.roll(junta,1,0);g[junta,:3]=hexa('#b45cff');g[miolo,:3]=hexa('#f0ceff')
+g[...,:3]=np.where(c[...,None],np.clip(g[...,:3]*1.05+[44,14,2],0,255),0);g[perto&c&~junta,:3]=np.clip(g[perto&c&~junta,:3].astype(int)+[92,38,6],0,255)
+miolo=junta&np.roll(junta,1,1)|junta&np.roll(junta,1,0);g[junta,:3]=hexa('#ff7a1c');g[miolo,:3]=hexa('#ffe6a0')
 P['pilar-aceso']=g
 
 # ── Escudo de espelho no pedestal de mármore do Jardim de Pedra, com o bronze do Átrio.
@@ -96,11 +96,30 @@ for y,l in enumerate(elo):
         if c!='.':a[y,x]=[*fe[int(c)-0 if c!='1' else 0],255]
 P['elo']=a
 
+# ── Mecânica da Rainha: a coroa em brasa e o caldeirão de água onde ela apaga (o caldeirão vazio é o que o Diabo do Caldeirão larga ao morrer).
+t=(RAIZ/'sprites-inferno.js').read_text(encoding='utf8');K,_=json.JSONDecoder().raw_decode(t[t.index('{"inf_condenado"'):]);an=K['inf_caldeirao']['anims']['death'];im_=np.array(Image.open(io.BytesIO(base64.b64decode(an['src'].split(',')[1]))).convert('RGBA'));q=im_[:,(an['n']-1)*an['w']:].copy();q[q[...,3]<200]=0
+ys,xs=np.where(q[...,3]>0);y1=ys.max();lin=[y for y in range(im_.shape[0]) if (q[y,:,3]>0).sum()>=24];q=q[lin[0]:y1+1];xs=np.where((q[...,3]>0).any(0))[0];q=q[:,xs.min():xs.max()+1];h,w=q.shape[:2]
+def agua(p,cheio):
+    a=np.zeros((h+6,w,4),np.uint8);a[6:]=p;Y,X=np.mgrid[0:h+6,0:w].astype(float);e=((X-(w-1)/2)/(w/2-3))**2+((Y-9)/3.6)**2;m=e<1;ag=[hexa(x) for x in (('#0e2a44','#1c5a80','#3a9ac4','#8edcf0','#e8fcff') if not cheio else ('#3a2a2a','#7a6a66','#b0a49c','#dcd4c8','#ffffff'))]
+    k=np.clip(1.6+1.8*np.sin(X*.55+Y*1.7)+(Y<8)*1.0,0,4).astype(int)
+    for y,x in zip(*np.where(m)):a[y,x]=[*ag[k[y,x]],255]
+    b=(e>=1)&(e<1.42);
+    for y,x in zip(*np.where(b)):a[y,x]=[*(hexa('#8a8c98') if Y[y,x]<9 else hexa('#3a3c48')),255]
+    return contorno(a,(14,12,16))
+P['caldeirao']=agua(q,0);P['caldeirao-cheio']=agua(q,1)
+ouro={'0':'#3a1a08','1':'#8a4a14','2':'#d08a24','3':'#f6c84a','4':'#fff0a8','r':'#c81e1e','R':'#ff7a5a','b':'#ff9a3a'}
+co=['...b.....b.....b...','..b4b...b4b...b4b..','..32....343....23..','.332.2..333..2.233.','.3322323333323.233.','.33333333333333332.','.3223r3323r3323222.','.332rRr32rRr32r222.','.3333r3333r33332222','.1222222222222221..','..11111111111111...']
+a=np.zeros((len(co),19,4),np.uint8)
+for y,l in enumerate(co):
+    for x,c in enumerate(l[:19]):
+        if c!='.':a[y,x]=[*hexa(ouro[c]),255]
+P['coroa']=contorno(a,(30,12,6))
+
 # ── Folha única e índice {nome:[x,y,w,h]}; o pé de cada peça é o meio da borda de baixo.
 W=max(256,sum(v.shape[1]+1 for v in P.values()));H=max(v.shape[0] for v in P.values());o=np.zeros((H,W,4),np.uint8);x=0;ind={}
 for n,v in P.items():cola(o,v,x,0);ind[n]=[x,0,v.shape[1],v.shape[0]];x+=v.shape[1]+1
 im=Image.fromarray(o[:,:x]);buf=io.BytesIO();im.save(buf,'WEBP',lossless=True,quality=100,method=6)
-(RAIZ/'chefes-arte.js').write_text('// Peças das mecânicas dos chefes: colunas, pilar, espelho e corrente. Gerado por arte/chefes-pecas.py. Não editar à mão.\nconst CHEFES_ARTE='+json.dumps({'p':ind,'src':'data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()},separators=(',',':'))+'\n')
+(RAIZ/'chefes-arte.js').write_text('// Peças das mecânicas dos chefes: colunas, pilar, espelho, corrente, coroa e caldeirão. Gerado por arte/chefes-pecas.py. Não editar à mão.\nconst CHEFES_ARTE='+json.dumps({'p':ind,'src':'data:image/webp;base64,'+base64.b64encode(buf.getvalue()).decode()},separators=(',',':'))+'\n')
 print({n:v.shape[1::-1] for n,v in P.items()},len(buf.getvalue()),'bytes')
 if len(sys.argv)>1:
     s=4;k=Image.new('RGBA',im.size,(86,84,96,255));k.alpha_composite(im);k.resize((im.width*s,im.height*s),0).convert('RGB').save(sys.argv[1])

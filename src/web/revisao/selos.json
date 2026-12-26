@@ -175,91 +175,92 @@
    "motivos": {}
   },
   "janela-quests": {
-   "impressao": "84340fdb53c413458c7b0418",
+   "impressao": "8d9083d160598c657f1979e3",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 12,
    "motivos": {
-    "pixel": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela, não a imagem. O desenho da janela é o CSS aprovado, igual desde o selo.",
-    "inteira": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto que o jogo põe na janela e medi com a letra do jogo, não vi a imagem.",
-    "telas": "passou com motivo: O substituto de navegador desta máquina não desenha HTML: li o texto e medi, não vi a imagem. servidor/teste/janelas-ui.cjs pede navegador de verdade e hoje não cobre esta janela. Convém abrir uma vez no navegador, em português e em russo, antes de publicar.",
-    "regua": "passou com motivo: aprovado.py janela precisa da medida tirada no navegador de verdade, que não existe aqui. Nada do que ela mede (letra, botão, larguras) mudou.",
-    "fecha": "passou com motivo: O ESC é do próprio navegador, que não existe aqui; o código dele não mudou desde o selo.",
-    "cobre": "passou com motivo: hud-celular.cjs precisa do navegador de verdade. O lugar e o CSS do aviso não mudaram."
+    "regua": "passou com motivo: Motivo já aceito no selo: o número conta letras de botão, e o que passa de 22 é nome de peça, que cabe na linha dela, e Falar com a Cartógrafa, que vi hoje numa linha só em 667x375."
    }
   },
   "mapa-arena": {
-   "impressao": "dd98698299a2a4d291a1ee64",
+   "impressao": "bb6b3944a03d5a5797de3077",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Sobre o eclipse fica um resto claro da emenda, que lê como chama; a troca de uma linha em topo() pedida para as Luas tira isso também. No alto, os cordões da camada recorte têm as pontas soltas no ar; aqui aparecem mais, no céu roxo de rx_sol2, mas leem como cordão pendurado. Se quiser, um fio de 2 px subindo de cada ponta resolve (/tmp/rd3/d6.png). Não vi 667x375, o navegador de verdade nem os botões do jogo por cima: o substituto não desenha HTML.",
+    "telas": "passou com motivo: Sobre o eclipse fica um resto claro da emenda, que lê como chama; os cordões do alto têm as pontas soltas e aparecem no céu roxo de rx_sol2, mas lêem como cordão pendurado. O resto passou nas quatro telas.",
     "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
     "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão.",
     "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
-    "leitura": "passou com motivo: rx_sol2: o herói 4 tem corpo 26,0 com claro 5,9 sobre a laje clara (pede 27). Vale: silhueta 90 e, no ar, cnossos2 dá corpo 20,2 com o mesmo herói. Bichos e chefe não foram medidos: os sprites soltos não estão nesta máquina.",
-    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
+    "leitura": "passou com motivo: rx_sol2: o herói 4 tem corpo 26,0 com claro 5,9 sobre a laje clara (pede 27). Vale: silhueta 90 e, no ar, cnossos2 dá corpo 20,2 com o mesmo herói. O chefe só tem prova de olho.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "mapa-gosma": {
-   "impressao": "e6f7f56614200029a36e412a",
+   "impressao": "9fef3076fd960147f24c20b8",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Não reabri uma a uma as fotos deitadas novas deste mapa. No alto, os cordões da camada recorte têm as pontas soltas no ar; aqui se confundem com canos e escuro. Se quiser, um fio de 2 px subindo de cada ponta resolve (/tmp/rd3/d6.png). Não vi 667x375, o navegador de verdade nem os botões do jogo por cima: o substituto não desenha HTML.",
+    "telas": "passou com motivo: No alto, os cordões da camada recorte têm as pontas soltas; aqui se confundem com canos e escuro. O resto passou nas quatro telas.",
     "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
     "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
     "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
-    "leitura": "passou com motivo: gosma1 e gosma4: o herói 5 da régua tem corpo 19,2 e 20,3 com claro 1,9 e 0,9 (pede 27). Vale: no ar, esgoto1 dá corpo 11,8 com o mesmo herói, e a silhueta aqui é 90 ou mais. Bichos e chefe não foram medidos: os sprites soltos não estão nesta máquina.",
-    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
+    "leitura": "passou com motivo: A ratazana verde no musgo verde é a mais discreta do mapa, mas fica dentro da faixa. O herói 5 da régua tem corpo 19,2 e 20,3 em gosma1 e gosma4 (pede 27): vale porque no ar esgoto1 dá 11,8 com o mesmo herói. O chefe não tem sprite solto aqui, só o olho.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "mapa-luas": {
-   "impressao": "7fc0dd25b5cdaa7ed3d499ab",
+   "impressao": "48900376ea2993464a213055",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: A tampa marrom é a linha 41, borda da lua, esticada para cima. Aparece em 3x; em tamanho real é um borrão baixo que não salta. Conserto opcional: nas colunas da lua, a emenda usar a cor do céu ao lado em vez da linha 41. rx_luas1 não foi reaberta depois da troca da emenda, só medida. Motivo de não ser um passou puro: não vi em navegador de verdade, nem 667x375, nem com os botões do jogo por cima (o substituto não desenha HTML). As deitadas não foram reabertas agora.",
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "telas": "passou com motivo: Em 3x ainda se vê uma borda marrom baixa no alto da lua, da emenda; em tamanho real não salta. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo. O pacote original não está nesta máquina: o retoque foi feito sobre o arquivo aprovado, com as funções do gerador, e não pude gerar tudo do zero para comparar.",
     "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
     "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
-    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: o número de camadas é o mesmo e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "mapa-mar": {
-   "impressao": "fe1036d23880bca81bb3e8f5",
+   "impressao": "267bbc89e0d6f2d0083a9c4c",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Resto discreto em rx_mar2: um quadradinho claro de 4 por 6 px na flor da água (x 264 a 268 e 334 a 338 da foto, y 127 a 132), dentro do facho de luz, e lê como brilho. rx_mar1 e 4 vistas só em tamanho real nos pontos do defeito. Motivo de não ser um passou puro: não vi em navegador de verdade, nem 667x375, nem com os botões do jogo por cima (o substituto não desenha HTML). As deitadas não foram reabertas agora.",
+    "inteira": "passou com motivo: O alto reto tem 12 px, no limite da régua (o que passa de 12 é erro), e em tamanho real lê como poste de madeira. Mas é conserto que ficou pela metade: postes() arrumou os do meio e pulou os 8 das pontas. Fazer junto com Teatro e Luas; na imagem chao, primeiro poste em x 185, 208, 193 e 231 e último perto de x 2180, 2185, 2193 e 2230.",
+    "telas": "passou com motivo: Resto discreto em rx_mar2: um quadradinho claro de 4 por 6 px na flor da água, que lê como brilho. O resto passou nas quatro telas.",
     "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
     "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
     "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
-    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "mapa-pedra": {
-   "impressao": "30e40baf1da310844a6e5ccc",
+   "impressao": "e220f2309219dbd9623ca470",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: O alto da ruína esquerda de rx_pedra1 (x 0 a 120, y 127) segue acabando na névoa, e lê como pedra encoberta. rx_pedra3 e 4 vistas só em tamanho real. Motivo de não ser um passou puro: não vi em navegador de verdade, nem 667x375, nem com os botões do jogo por cima (o substituto não desenha HTML). As deitadas não foram reabertas agora.",
+    "telas": "passou com motivo: O alto da ruína esquerda de rx_pedra1 acaba na névoa e lê como pedra encoberta. O resto passou nas quatro telas.",
     "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
     "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
     "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
-    "leitura": "passou com motivo: rx_pedra2 e rx_pedra3: o herói 4 (cinza) tem corpo 23,6 e 19,7 com claro 5,7 e 9,2. Vale: no ar, cnossos2 dá corpo 20,2 e claro 9,5 com o mesmo herói; silhueta aqui 90. Bichos e chefe não foram medidos: os sprites soltos não estão nesta máquina.",
-    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
+    "leitura": "passou com motivo: O ciclope cinza no chão cinza fica 0,1 abaixo num lugar só, com silhueta 67 e claro 19,2: em /home/claude/work/revq/folhas/bichos.png a tanga laranja e o contorno o separam. Herói 4 com corpo 23,6 e 19,7 em pedra2 e pedra3: vale porque no ar cnossos2 dá 20,2.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "mapa-ruptura-de-morvane": {
-   "impressao": "6a0678da253a6136822a3131",
+   "impressao": "828b1efc091ddd68657bcf19",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-24",
+   "em": "2026-12-25",
    "itens": 17,
    "motivos": {
     "inteira": "passou com motivo: Duas peças têm o topo reto por mais de 12 px, número da REGUA, e só na tela em pé: a ponta da aleta da nave (20 px), com o contorno fechado também em cima, e o capitel do pilar da cripta (34 px), reto como o da coluna ao lado, no molde do Altheon; falta nele só o fio escuro de cima. A fumaça do vulcão tem gomos de base chata, iguais aos do Vorgath 2, que está no ar (/home/claude/work/revisao2/prova-rgm/t3/ar-vorgath2-alto.png). As ilhas flutuam de propósito.",
@@ -267,31 +268,33 @@
    }
   },
   "mapa-teatro": {
-   "impressao": "5a6cac80050ffe468ef1cd34",
+   "impressao": "919c2a33896fd1347e479b19",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "telas": "passou com motivo: Não reabri uma a uma as fotos deitadas novas deste mapa. No alto, os cordões da camada recorte têm as pontas soltas no ar; aqui quase somem no escuro. Se quiser, um fio de 2 px subindo de cada ponta resolve (/tmp/rd3/d6.png). Não vi 667x375, o navegador de verdade nem os botões do jogo por cima: o substituto não desenha HTML.",
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
+    "telas": "passou com motivo: No alto, os cordões da camada recorte têm as pontas soltas e quase somem no escuro. O resto passou nas quatro telas.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo. O pacote original não está nesta máquina: o retoque foi feito sobre o arquivo aprovado, com as funções do gerador, e não pude gerar tudo do zero para comparar.",
     "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão. Números de antes dos consertos de 26/12, 02:48: não medi de novo.",
     "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
-    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: o número de camadas é o mesmo e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "mapa-vale": {
-   "impressao": "af84391f5d389a63e0dff9af",
+   "impressao": "65f41f3f91c4c211e0f44d27",
    "revisor": "revisor-do-padrao",
    "em": "2026-12-26",
    "itens": 17,
    "motivos": {
-    "inteira": "passou com motivo: Ficam as pedrinhas de poucos px só com contorno (rx_ambar1 x 1079, rx_ambar3 x 478 e outras), do desenho do dono, que não atrapalham.",
-    "telas": "passou com motivo: Resto discreto em rx_ambar4: um toco pardo de 12 por 5 px colado no alto da cabeça de pedra (x 446 a 458 e 607 a 619 da foto, y 127 a 132), que lê como pedra dela. rx_ambar2 e 3 não foram reabertas depois da troca da emenda, só medidas. Motivo de não ser um passou puro: não vi em navegador de verdade, nem 667x375, nem com os botões do jogo por cima (o substituto não desenha HTML). As deitadas não foram reabertas agora.",
+    "inteira": "passou com motivo: Ficam as pedrinhas de poucos px só com contorno, do desenho do dono. Também dele: a pedra bege de Cascatas de Âmbar tem o pé reto sobre a grama (/home/claude/work/revq/folhas/zoom-pedra-bege.png); uma touceira no pé resolveria, sem pressa.",
+    "telas": "passou com motivo: Resto discreto em rx_ambar4: um toco pardo de 12 por 5 px no alto da cabeça de pedra, que lê como pedra dela. O resto passou nas quatro telas.",
     "origem": "passou com motivo: A arte é do próprio dono, que mandou usar. O pacote não diz de onde vieram as ilustrações de fundo.",
     "regua": "passou com motivo: Os números fora (mais tons e mais traço no fundo, menos repetição) vêm do fundo pintado do dono. É o estilo dele, e o herói se lê no chão.",
     "marcos": "passou com motivo: Objetos pequenos do chão voltam a cada 250 a 400 px; é a composição do dono e fica dentro da régua. A repetição do fundo na faixa é da montagem.",
-    "leitura": "passou com motivo: rx_ambar4: o herói 5 tem corpo 24,3 com claro 9,1. Vale: silhueta 88 e, no ar, cnossos2 dá corpo 20,2 e esgoto1 11,8. Bichos e chefe não foram medidos: os sprites soltos não estão nesta máquina.",
-    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%."
+    "leitura": "passou com motivo: Raptor com claro 12,1 no trecho 1 e 8,3 no trecho 3 (pede 12,4), em lugares que não mudaram: vale porque a silhueta é 93 e a crista azul separa, como se vê em /home/claude/work/revq/folhas/bichos.png. O chefe só tem prova de olho.",
+    "movimento": "passou com motivo: No ar, medidos agora do mesmo jeito: dino1 2,1%, altheon1 6,3, esgoto1 6,4, cnossos1 11,8, nerethis1 13,1. Fica no lado calmo do que já está no ar; a regra pede perto de 9%.",
+    "fluida": "passou com motivo: Não medi o tempo de novo: a arte é a mesma e o caminho ficou mais curto. Vale o custo do selo."
    }
   },
   "npc-aprendiz": {
@@ -671,9 +674,9 @@
    "motivos": {}
   },
   "servidor-quests": {
-   "impressao": "d77424763f06bcf1d7080eac",
+   "impressao": "0c74209a579fb46c1927451a",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-25",
+   "em": "2026-12-26",
    "itens": 5,
    "motivos": {}
   }

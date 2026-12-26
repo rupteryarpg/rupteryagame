@@ -25,6 +25,12 @@ def tentaculo(t,s=0):
     """Tentáculos rompendo o chão aos t segundos (efeito mb-tentaculo)."""
     q=2**(s/12);return [(c(fita(p('chao-rompe',.535,1.45,2,320),s)),t-.046/q,-1),(c(fita(pico(hp(p('tentaculo',1.06,1.95,2,260),55),900,5),s)),t-.108/q,-2),(c(fita(p('olh-molhado',1.40,2.05,2,200),s-1)),t,-5),(c(p('combate/rocha-3')),t-.13,-8)]
 solta=lambda x,seg,fim=-16:forma(x,[(0,0),(seg,0),(len(x)/SR,fim)])
+def zumbido(d,f=190,s=1,n=1,sobe=0.):
+    """Asa de mosca: dente de serra com o tom que escorrega e a batida que treme; n moscas, cada uma no seu tom. sobe: quanto o tom anda até o fim (1 = dobra)"""
+    N=int(d*SR);t=np.arange(N)/SR;r=np.random.default_rng(s);y=np.zeros(N)
+    for i in range(n):
+        q=f*r.uniform(.84,1.20);w=np.interp(t,np.linspace(0,d,9),r.uniform(-.09,.09,9))+sobe*t/d;fase=2*np.pi*np.cumsum(q*(1+w))/SR;x=sum(np.sin(fase*k+r.uniform(0,6))/k**.85 for k in range(1,15));y+=x*(.62+.38*np.sin(2*np.pi*r.uniform(17,31)*t+r.uniform(0,6)))*np.interp(t,np.linspace(0,d,6),r.uniform(.45,1,6))
+    return c(bp(y+.12*np.random.default_rng(s+9).standard_normal(N),140,4200))
 A,B,C=(lambda s=0,q=q:c(fita(p('cra-dentes',*q,1,25),s)) for q in ((.045,.115),(.872,.935),(1.002,1.065)))
 def bate(*quando):return [((A,B,C)[i%3](s),t,g) for i,(t,s,g) in enumerate(quando)]
 S={
@@ -112,6 +118,127 @@ S={
  'w_slime_azul/queda':lambda:mix(1.10,(c(lp(fita(p('azu-tapa',.12,.98,10,250),0,-4),5200)),0,-3),(c(hp(p('balde',.52,1.45,20,350),200)),.02,0),(c(fita(p('azu-agua',2.55,3.35,5,200),4,-7)),.22,-3),(c(p('sli-morte',.45,1.0,10,150)),.15,-10)),
  'w_slime_azul/movimento-1':lambda:mix(.30,(c(p('azu-agua',.84,1.12,4,60)),0,0),(c(p('sli-arrasto',.10,.36,15,90)),0,-8)),
  'w_slime_azul/movimento-2':lambda:mix(.30,(c(p('azu-agua',2.88,3.16,4,60)),0,0),(c(p('sli-arrasto',1.40,1.68,10,90)),0,-8)),
+ # ── Plague (25/12/2026) ──
+ # Moscas: o enxame zumbe em volta, fecha no golpe e estoura uma a uma
+ 'pg_mosca/alerta':lambda:mix(.80,(forma(zumbido(.80,205,3,3,.18),[(0,-14),(.25,0),(.80,-20)]),0,0)),
+ 'pg_mosca/ataque-1':lambda:mix(.55,(forma(zumbido(.55,240,5,3,.45),[(0,-10),(.10,0),(.55,-26)]),0,0),(c(fita(p('combate/mordida-2'),7)),.084,-3)),
+ 'pg_mosca/ataque-2':lambda:mix(.55,(forma(zumbido(.55,225,7,3,.55),[(0,-10),(.10,0),(.55,-26)]),0,0),(c(fita(p('combate/mordida-4',.0,.3,2,90),8)),.075,-4)),
+ 'pg_mosca/dano':lambda:mix(.36,(forma(zumbido(.36,300,9,2,-.3),[(0,0),(.36,-22)]),0,0)),
+ 'pg_mosca/queda':lambda:mix(1.00,(forma(zumbido(.60,260,11,2,-.6),[(0,0),(.60,-28)]),0,-3),*[(c(fita(p('olh-estouro',.06,.30,1,90),7-i*2)),.02+.17*i,-i*2) for i in range(3)]),
+ 'pg_mosca/movimento-1':lambda:mix(.27,(forma(zumbido(.27,200,13,2),[(0,-12),(.10,0),(.27,-20)]),0,0)),
+ 'pg_mosca/movimento-2':lambda:mix(.27,(forma(zumbido(.27,215,15,2),[(0,-12),(.10,0),(.27,-20)]),0,0)),
+ # Varejeira: uma só, do tamanho de um cão: o mesmo zumbido uma oitava abaixo, com carne
+ 'pg_varejeira/alerta':lambda:mix(.85,(forma(zumbido(.85,96,21,2,.25),[(0,-14),(.25,0),(.85,-20)]),0,0),(c(fita(p('rat-chiado',1.87,2.07,3,60),-6)),.10,-10)),
+ 'pg_varejeira/ataque-1':lambda:mix(.62,(forma(zumbido(.62,112,23,1,.6),[(0,-8),(.10,0),(.62,-26)]),0,0),(c(fita(p('combate/mordida-1',.12,.40,2,80),-2)),.06,-2),(c(fita(p('lama-tapa',.03,.20,4,60),2)),.08,-6)),
+ 'pg_varejeira/ataque-2':lambda:mix(.62,(forma(zumbido(.62,104,25,1,.7),[(0,-8),(.10,0),(.62,-26)]),0,0),(c(fita(p('combate/mordida-2'),-3)),.083,-2),(c(fita(p('sli-tapa',.06,.30,4,80),3)),.08,-7)),
+ 'pg_varejeira/dano':lambda:mix(.40,(forma(zumbido(.40,150,27,1,-.4),[(0,0),(.40,-22)]),0,0),(c(fita(p('olh-molhado',1.435,1.72,3,110),2)),0,-6)),
+ 'pg_varejeira/queda':lambda:mix(1.10,(forma(zumbido(.75,130,29,1,-.75),[(0,0),(.75,-28)]),0,-2),(c(fita(p('olh-estouro',.06,.62,1,120),-3)),.16,0),(c(p('sli-morte',.43,1.0,12,160)),.28,-7)),
+ 'pg_varejeira/movimento-1':lambda:mix(.29,(forma(zumbido(.29,92,31,1),[(0,-12),(.10,0),(.29,-20)]),0,0)),
+ 'pg_varejeira/movimento-2':lambda:mix(.29,(forma(zumbido(.29,99,33,1),[(0,-12),(.10,0),(.29,-20)]),0,0)),
+ # Zumbi Inchado: garganta cheia, passo de pano molhado; a queda é o corpo inchando (o estouro vem depois, com o efeito)
+ 'pg_inchado/alerta':lambda:mix(1.00,(c(hp(fita(p('cond-lamento',.05,1.05,10,300),-7,-9),60)),0,0),(c(fita(p('sli-morte',.43,1.08,12,140),-3)),.10,-8)),
+ 'pg_inchado/ataque-1':lambda:mix(.80,(c(fita(p('sli-morte',.45,.80,8,90),-2)),TIRO-.03,-2),(c(p('dia-cuspe',.08,.50,4,160)),TIRO,0),(c(p('lama-tapa',.03,.20,4,60)),TIRO+.02,-5),(c(hp(fita(p('cond-voz',2.835,3.3,3,140),-8),70)),0,-6)),
+ 'pg_inchado/ataque-2':lambda:mix(.80,(c(fita(p('sli-dano',.035,.40,6,110),-2)),TIRO-.02,-2),(c(fita(p('dia-cuspe',.10,.52,4,160),-2)),TIRO,0),(c(hp(fita(p('cond-voz',.985,1.42,3,120),-8),70)),0,-6)),
+ 'pg_inchado/ataque2':lambda:mix(.95,(c(fita(p('sli-tapa',.06,.34,1,110),-4)),CAI-.02,0),(c(p('lama-tapa',.03,.60,4,160)),CAI,-3),(c(p('caldeirao',4.10,4.80,20,260)),CAI+.06,-6)),
+ 'pg_inchado/dano':lambda:mix(.40,(c(hp(fita(p('cond-voz',.985,1.45,2,110),-7),70)),0,0),(c(lp(p('sli-dano',.030,.40,6,110),4500)),0,-5)),
+ 'pg_inchado/queda':lambda:mix(1.10,(c(hp(fita(p('cond-morte',.02,.9,2,260),-6,-1),60)),0,-2),(forma(c(p('caldeirao',1.45,2.55,30,120)),[(0,-14),(.75,0),(1.05,-6)]),0,-3),(c(fita(p('olh-estouro',.06,.62,1,120),-5)),.86,0)),
+ 'pg_inchado/movimento-1':lambda:mix(.30,(c(p('sli-arrasto',.10,.36,15,90)),0,-4),(c(lp(borda(fita(p('passos/terra-02'),-6),12,60),900)),0,0)),
+ 'pg_inchado/movimento-2':lambda:mix(.30,(c(p('sli-arrasto',1.40,1.68,10,90)),0,-4),(c(lp(borda(fita(p('passos/terra-04'),-6),12,60),900)),0,0)),
+ # Zumbi Pútrido: o mesmo corpo, mais fundo e mais seco
+ 'pg_putrido/alerta':lambda:mix(1.05,(c(hp(fita(p('anc-voz',.80,1.75,30,320),-3),60)),0,0),(c(fita(p('sli-morte',.43,1.08,12,140),-6)),.08,-7)),
+ 'pg_putrido/ataque-1':lambda:mix(.80,(c(fita(p('dia-cuspe',.08,.50,4,160),-4)),TIRO,0),(c(fita(p('sli-morte',.45,.80,8,90),-5)),TIRO-.03,-2),(c(hp(fita(p('anc-voz',1.0,1.45,20,190),-2),70)),0,-6)),
+ 'pg_putrido/ataque-2':lambda:mix(.80,(c(fita(p('dia-cuspe',.10,.52,4,160),-5)),TIRO,0),(c(fita(p('sli-dano',.035,.40,6,110),-5)),TIRO-.02,-2),(c(hp(fita(p('fera-rosna',.12,.54,25,190),-5),70)),0,-7)),
+ 'pg_putrido/ataque2':lambda:mix(.95,(c(fita(p('sli-tapa',.06,.34,1,110),-6)),CAI-.02,0),(c(fita(p('lama-tapa',.03,.60,4,160),-3)),CAI,-3),(c(p('caldeirao',4.10,4.80,20,260)),CAI+.06,-5)),
+ 'pg_putrido/dano':lambda:mix(.40,(c(hp(fita(p('fera-rosna',.12,.54,25,190),-5,-8),70)),0,0),(c(lp(p('sli-dano',.030,.40,6,110),4000)),0,-5)),
+ 'pg_putrido/queda':lambda:mix(1.10,(c(hp(fita(p('anc-morte',0,.9,6,280),-4,0),55)),0,-2),(forma(c(fita(p('caldeirao',1.45,2.4,30,120),-3)),[(0,-14),(.75,0),(1.0,-6)]),0,-3),(c(fita(p('olh-estouro',.06,.62,1,120),-7)),.86,0)),
+ 'pg_putrido/movimento-1':lambda:mix(.30,(c(fita(p('sli-arrasto',.10,.36,15,90),-3)),0,-4),(c(lp(borda(fita(p('passos/terra-01'),-8),12,60),800)),0,0)),
+ 'pg_putrido/movimento-2':lambda:mix(.30,(c(fita(p('sli-arrasto',1.40,1.68,10,90),-3)),0,-4),(c(lp(borda(fita(p('passos/terra-03'),-8),12,60),800)),0,0)),
+ # ── Profundezas de Vorgath ──
+ # Cabeça Alada: riso curto, asa de couro e baforada
+ 'inf_cabeca/alerta':lambda:mix(.85,(c(hp(fita(p('dia-riso',.05,.75,4,220),-5),110)),0,0),(c(fita(p('dia-asa',.78,.98,4,80),-3)),.40,-9)),
+ 'inf_cabeca/ataque-1':lambda:mix(.75,(c(p('cra-sopro',.08,.70,8,240)),TIRO-.02,0),(c(hp(fita(p('dia-grito',.12,.45,8,160),-6),120)),0,-4),(c(p('ard-golpe',2.70,3.05,8,160)),TIRO+.02,-6)),
+ 'inf_cabeca/ataque-2':lambda:mix(.75,(c(fita(p('cra-sopro',.10,.72,8,240),-2)),TIRO-.02,0),(c(hp(fita(p('dia-grito',1.0,1.35,8,160),-6),120)),0,-4),(c(fita(p('ard-golpe',2.70,3.05,8,160),2)),TIRO+.02,-6)),
+ 'inf_cabeca/ataque2':lambda:mix(.95,*meteoro(CAI,1)),
+ 'inf_cabeca/dano':lambda:mix(.40,(c(hp(fita(p('dia-grito',.10,.48,3,140),-4,-8),130)),0,0)),
+ 'inf_cabeca/queda':lambda:mix(1.10,(c(hp(fita(p('dia-grito',.10,1.0,3,320),-5,-12),90)),0,0),(c(p('olh-estouro',.06,.62,1,140)),.24,-2),(c(p('brasa-apaga',0,.7,2,280)),.34,-7)),
+ 'inf_cabeca/movimento-1':lambda:mix(.27,(c(fita(p('dia-asa',.78,1.02,4,90),-4)),0,0)),
+ 'inf_cabeca/movimento-2':lambda:mix(.27,(c(fita(p('dia-asa',1.18,1.42,4,90),-3)),0,0)),
+ # Retorcido: ossos fora do lugar e voz engasgada
+ 'inf_retorcido/alerta':lambda:mix(.95,(c(hp(fita(p('cond-lamento',.55,1.35,20,300),3,-3),110)),0,0),(c(p('cra-dentes',.045,.115,1,25)),.05,-6),(c(p('cra-dentes',.872,.935,1,25)),.17,-7),(c(p('cra-quebra',.0,.22,1,80)),.30,-8)),
+ 'inf_retorcido/ataque-1':lambda:mix(.72,(c(p('combate/garra-1')),-.01,0),(c(p('cra-quebra',.0,.20,1,70)),.03,-5),(c(p('ard-golpe',2.70,3.05,8,150)),.05,-5),(c(fita(p('cond-voz',.985,1.42,3,120),2)),0,-6)),
+ 'inf_retorcido/ataque-2':lambda:mix(.72,(c(p('combate/garra-3')),-.01,0),(c(p('ossos-cai',.0,.22,1,70)),.03,-5),(c(p('ard-golpe',2.78,3.15,8,150)),.05,-5),(c(fita(p('cond-voz',2.835,3.3,3,140),2)),0,-6)),
+ 'inf_retorcido/dano':lambda:mix(.40,(c(hp(fita(p('cond-voz',.985,1.45,2,110),4),90)),0,0),(c(p('cra-quebra',.0,.18,1,60)),.02,-6)),
+ 'inf_retorcido/queda':lambda:mix(1.10,(c(fita(p('cond-morte',.02,1.1,2,300),3,-2)),0,0),(c(p('ossos-cai',.0,.9,1,160)),.30,-3),(cinza(.7,8),.36,-13)),
+ 'inf_retorcido/movimento-1':lambda:mix(.30,(c(p('passo-cinza',1.075,1.36,14,110)),0,0),(c(p('cra-dentes',.045,.10,1,20)),.10,-10)),
+ 'inf_retorcido/movimento-2':lambda:mix(.30,(c(lp(p('passo-cinza',.32,.52,20,70),3600)),0,0),(c(lp(p('cra-dentes',.872,.92,1,20),3000)),.10,-12),(c(lp(borda(fita(p('passos/terra-04'),-4),12,60),700)),0,-4)),
+ # Crânio de Vela: dentes, pavio e cera que pinga
+ 'inf_vela/alerta':lambda:mix(.85,*[(A(-3),.0,-2),(B(-3),.12,-2),(C(-3),.22,-1)],(c(p('cra-chama',2.35,3.0,30,220)),.12,-3)),
+ 'inf_vela/ataque-1':lambda:mix(.75,(c(fita(p('cra-sopro',.08,.70,8,240),-4)),TIRO-.02,0),(c(p('brasa-apaga',.0,.5,2,200)),TIRO+.04,-6),(A(-4),0,-6)),
+ 'inf_vela/ataque-2':lambda:mix(.75,(c(fita(p('cra-sopro',.12,.74,8,240),-5)),TIRO-.02,0),(c(p('brasa-apaga',.05,.55,8,200)),TIRO+.04,-6),(B(-4),0,-6)),
+ 'inf_vela/ataque2':lambda:mix(.95,(c(p('lama-tapa',.03,.24,4,90)),CAI-.02,-3),(c(p('brasa-apaga',0,.85,1,300)),CAI-.01,0),(c(p('pedra-fogo',.045,.6,1,200)),CAI-.02,-4)),
+ 'inf_vela/dano':lambda:mix(.38,(C(-2),0,0),(A(-2),.06,-3),(c(p('cra-chama',2.45,2.75,10,120)),.02,-7)),
+ 'inf_vela/queda':lambda:mix(1.10,(c(p('cra-quebra',.0,.55,1,180)),0,0),(c(p('ard-morte',.06,.62,1,140)),.03,-2),(c(p('brasa-apaga',0,.9,1,350)),.10,-5)),
+ 'inf_vela/movimento-1':lambda:mix(.27,(c(p('cra-chama',2.45,2.70,40,110)),0,0)),
+ 'inf_vela/movimento-2':lambda:mix(.27,(c(p('cra-chama',2.60,2.85,40,110)),0,0)),
+ # Chama azul: o mesmo fogo com o tom de cima, mais fino e mais rápido
+ 'inf_azul/alerta':lambda:mix(.85,(satura(c(tom(p('ard-voz',.03,.88,3,220),-1)),1.4),0,0),(c(agudo(p('cra-chama',2.35,3.0,30,220),3000,5)),.05,-5)),
+ 'inf_azul/ataque-1':lambda:mix(.72,(c(p('combate/garra-4')),-.01,-2),(c(agudo(fita(p('ard-golpe',2.70,3.20,8,200),4),2600,5)),.03,0),(c(tom(p('ard-voz',.10,.45,8,140),0)),0,-7)),
+ 'inf_azul/ataque-2':lambda:mix(.72,(c(p('combate/garra-2')),-.01,-2),(c(agudo(fita(p('ard-golpe',3.42,3.80,8,180),4),2600,5)),.03,0),(c(tom(p('ard-voz',.35,.70,8,140),0)),0,-7)),
+ 'inf_azul/dano':lambda:mix(.40,(c(tom(p('ard-voz',.05,.45,3,130),1)),0,0)),
+ 'inf_azul/queda':lambda:mix(1.10,(c(agudo(fita(p('ard-morte',.03,1.0,2,320),3),2600,4)),0,0),(cinza(.8,11),.22,-11)),
+ 'inf_azul/movimento-1':lambda:mix(.30,(c(p('passo-cinza',.32,.52,20,70)),0,0),(c(p('cra-chama',2.45,2.70,30,120)),0,-6)),
+ 'inf_azul/movimento-2':lambda:mix(.30,(c(p('passo-cinza',1.10,1.32,16,90)),0,0),(c(p('cra-chama',2.55,2.80,30,120)),0,-6)),
+ 'inf_cranio_azul/alerta':lambda:mix(.80,(A(3),0,-2),(B(3),.08,-2),(C(3),.15,-1),(A(4),.21,-2),(c(agudo(p('cra-chama',2.35,3.0,30,220),3000,5)),.08,-3)),
+ 'inf_cranio_azul/ataque-1':lambda:mix(.72,(c(agudo(fita(p('cra-sopro',.08,.70,8,240),3),2600,5)),TIRO-.02,0),(B(3),0,-6)),
+ 'inf_cranio_azul/ataque-2':lambda:mix(.72,(c(agudo(fita(p('cra-sopro',.14,.76,8,240),4),2600,5)),TIRO-.02,0),(C(3),0,-6)),
+ 'inf_cranio_azul/ataque2':lambda:mix(.95,*meteoro(CAI,4)),
+ 'inf_cranio_azul/dano':lambda:mix(.36,(A(4),0,0),(B(4),.05,-3)),
+ 'inf_cranio_azul/queda':lambda:mix(1.05,(c(fita(p('cra-quebra',.0,.55,1,180),3)),0,0),(c(agudo(fita(p('ard-morte',.06,.62,1,140),4),2600,4)),.03,-2),(cinza(.6,13),.20,-12)),
+ 'inf_cranio_azul/movimento-1':lambda:mix(.27,(c(fita(p('cra-chama',2.45,2.70,40,110),3)),0,-1)),
+ 'inf_cranio_azul/movimento-2':lambda:mix(.27,(c(fita(p('cra-chama',2.60,2.85,40,110),3)),0,-1)),
+ # Árvore dos Condenados: madeira que range, voz presa no tronco, raiz que rompe o chão
+ 'inf_arvore/alerta':lambda:mix(1.05,(c(fita(p('madeira',2.75,3.55,10,260),-4)),0,0),(c(hp(fita(p('cond-lamento',.05,1.0,20,320),-5),90)),.05,-5)),
+ 'inf_arvore/ataque-1':lambda:mix(.78,(c(fita(p('madeira',2.30,2.60,3,120),-2)),0,-2),(c(p('cra-sopro',.08,.60,8,220)),TIRO,0),(c(p('pedra-fogo',.045,.40,2,160)),TIRO+.02,-6)),
+ 'inf_arvore/ataque-2':lambda:mix(.78,(c(fita(p('madeira',1.62,1.95,3,120),-2)),0,-2),(c(fita(p('cra-sopro',.10,.62,8,220),-2)),TIRO,0),(c(p('pedra-fogo',.045,.40,2,160)),TIRO+.02,-6)),
+ 'inf_arvore/ataque2':lambda:mix(.95,*tentaculo(CAI,-2),(c(p('ard-golpe',2.70,3.25,10,200)),CAI,-5)),
+ 'inf_arvore/dano':lambda:mix(.40,(c(fita(p('madeira',2.32,2.62,2,100),1)),0,0),(c(hp(fita(p('cond-voz',.985,1.35,10,120),-6),90)),0,-8)),
+ 'inf_arvore/queda':lambda:mix(1.10,(c(fita(p('madeira',2.75,3.75,4,300),-6)),0,0),(c(hp(fita(p('cond-morte',.02,1.0,6,300),-6),80)),.04,-5),(c(p('brasa-apaga',0,.8,1,300)),.30,-8)),
+ 'inf_arvore/movimento-1':lambda:mix(.30,(c(lp(fita(p('madeira',2.80,3.05,12,90),-5),2600)),0,0),(c(lp(borda(fita(p('passos/terra-02'),-7),12,60),700)),0,-3)),
+ 'inf_arvore/movimento-2':lambda:mix(.30,(c(lp(fita(p('madeira',3.15,3.42,12,90),-5),2600)),0,0),(c(lp(borda(fita(p('passos/terra-04'),-7),12,60),700)),0,-3)),
+ # Mina de Crânios: coro de dentes; a queda é o pavio (a explosão soa junto do efeito)
+ 'inf_mina/alerta':lambda:mix(.85,*bate((0,-5,-2),(.07,-2,-3),(.13,1,-3),(.20,-4,-2),(.27,0,-3),(.35,-6,-2),(.44,-1,-4)),(c(hp(fita(p('almas',2.6,3.4,60,260),-3),200)),0,-8)),
+ 'inf_mina/ataque-1':lambda:mix(.70,(c(p('combate/rocha-2')),.02,-1),(c(p('cra-quebra',.0,.22,1,80)),.05,-3),(c(p('ard-golpe',2.70,3.10,8,170)),.06,0),*bate((0,-3,-6),(.05,0,-7))),
+ 'inf_mina/ataque-2':lambda:mix(.70,(c(p('combate/rocha-3')),.02,-1),(c(p('ossos-cai',.0,.24,1,80)),.05,-3),(c(p('ard-golpe',3.40,3.80,8,170)),.06,0),*bate((0,-1,-6),(.05,-5,-7))),
+ 'inf_mina/dano':lambda:mix(.38,*bate((0,-2,0),(.05,2,-2),(.11,-5,-3))),
+ 'inf_mina/queda':lambda:mix(1.10,*bate((0,-2,-6),(.08,0,-6),(.15,2,-6),(.21,3,-6),(.26,4,-6),(.31,5,-6)),(forma(c(p('ard-golpe',2.70,3.35,10,60)),[(0,-20),(.62,-4)]),.10,-4),(c(p('ard-morte',.03,.62,1,160)),.80,0),(c(p('pedra-fogo',.045,.95,1,260)),.80,-2)),
+ 'inf_mina/movimento-1':lambda:mix(.27,*[(c(lp(q,1500)),t,g) for q,t,g in bate((0,-9,-3),(.10,-7,-5))],(c(lp(borda(fita(p('passos/pedra-01'),-7),8,70),700)),0,-6)),
+ 'inf_mina/movimento-2':lambda:mix(.27,*[(c(lp(q,1500)),t,g) for q,t,g in bate((0,-7,-3),(.10,-10,-5))],(c(lp(borda(fita(p('passos/pedra-03'),-7),8,70),700)),0,-6)),
+ # Krampus: rosnado de bode, corrente e tocha
+ 'inf_krampus/alerta':lambda:mix(1.05,(c(hp(fita(p('fera-rosna',1.95,2.75,20,300),-5),55)),0,0),(c(p('corrente',1.75,2.35,6,220)),.06,-7),(c(hp(fita(p('dia-riso',.05,.75,4,220),-9),70)),.30,-5)),
+ 'inf_krampus/ataque-1':lambda:mix(.78,(c(p('ard-golpe',2.70,3.30,8,200)),TIRO-.03,0),(c(p('meteoro',.03,.5,6,220)),TIRO,-6),(c(hp(fita(p('fera-rosna',.12,.54,12,190),-4),60)),0,-4)),
+ 'inf_krampus/ataque-2':lambda:mix(.78,(c(fita(p('ard-golpe',2.70,3.30,8,200),-2)),TIRO-.03,0),(c(p('meteoro',.03,.5,6,220)),TIRO,-6),(c(hp(fita(p('fera-rosna',2.05,2.50,12,190),-4),60)),0,-4)),
+ 'inf_krampus/ataque2':lambda:mix(.95,(c(p('vulcao',2.0,2.8,40,320)),CAI-.05,-2),(c(p('ard-morte',.03,.75,1,220)),CAI-.02,0),(c(p('combate/rocha-2')),CAI-.01,-5)),
+ 'inf_krampus/dano':lambda:mix(.42,(c(hp(fita(p('fera-rosna',.12,.54,12,190),-2,-6),70)),0,0),(c(p('corrente',1.80,2.05,4,100)),.02,-10)),
+ 'inf_krampus/queda':lambda:mix(1.10,(c(hp(fita(p('anc-morte',0,1.0,6,330),-6,-10),50)),0,0),(c(p('corrente',1.75,2.35,6,220)),.38,-6),(cinza(.7,15),.34,-13)),
+ 'inf_krampus/movimento-1':lambda:mix(.28,(c(p('anc-passo',.472,.73,1,70)),0,0),(c(p('corrente',2.35,2.55,8,90)),.04,-13)),
+ 'inf_krampus/movimento-2':lambda:mix(.28,(c(p('anc-passo',1.052,1.31,1,70)),0,0),(c(p('corrente',1.82,2.02,8,90)),.04,-13)),
+ # Diabo do Caldeirão: riso, ferro que bate no chão e caldo que ferve
+ 'inf_caldeirao/alerta':lambda:mix(1.10,(c(hp(fita(p('dia-riso',.05,1.05,4,320),-3),90)),0,0),(c(p('caldeirao',1.45,2.45,40,320)),0,-6)),
+ 'inf_caldeirao/ataque-1':lambda:mix(.80,(c(p('caldeirao',4.10,4.75,6,220)),0,-3),(c(p('meteoro',.03,.6,6,240)),TIRO,-2),(c(p('ard-golpe',2.70,3.20,8,200)),TIRO,0),(c(hp(fita(p('dia-riso',1.02,1.40,10,140),-3),100)),0,-7)),
+ 'inf_caldeirao/ataque-2':lambda:mix(.80,(c(p('caldeirao',4.98,5.60,6,220)),0,-3),(c(p('meteoro',.03,.6,6,240)),TIRO,-2),(c(p('ard-golpe',3.40,3.85,8,200)),TIRO,0),(c(hp(fita(p('dia-riso',.05,.42,4,140),-4),100)),0,-7)),
+ 'inf_caldeirao/ataque2':lambda:mix(.95,(c(p('lavaqueda',2.0,2.85,30,320)),CAI-.04,-3),(c(p('ard-morte',.03,.75,1,220)),CAI-.02,0),(c(p('caldeirao',4.10,4.85,6,260)),CAI+.03,-4)),
+ 'inf_caldeirao/dano':lambda:mix(.42,(c(hp(fita(p('dia-grito',.10,.46,3,150),-7),90)),0,0),(c(fita(p('sino',.0,.35,1,160),-4)),0,-12)),
+ 'inf_caldeirao/queda':lambda:mix(1.10,(c(hp(fita(p('dia-grito',.10,1.05,3,340),-6,-13),80)),0,0),(c(fita(p('sino',.0,.9,1,420),-9)),.30,-7),(c(p('caldeirao',4.10,4.85,10,260)),.22,-7)),
+ 'inf_caldeirao/movimento-1':lambda:mix(.30,(c(lp(fita(p('sino',.0,.26,1,150),-14),1400)),0,-3),(c(lp(borda(fita(p('passos/pedra-01'),-8),8,70),900)),0,0)),
+ 'inf_caldeirao/movimento-2':lambda:mix(.30,(c(lp(fita(p('sino',.0,.26,1,150),-12),1400)),0,-3),(c(lp(borda(fita(p('passos/pedra-03'),-8),8,70),900)),0,0)),
+ # Rainha: a voz dela por cima do crânio; o sopro é do crânio
+ 'w_rainha/alerta':lambda:mix(1.30,(c(hp(p('dia-riso',.05,1.25,4,380),160)),0,0),(c(hp(fita(p('anc-voz',.80,1.95,40,320),-5),50)),.05,-5)),
+ 'w_rainha/ataque-1':lambda:mix(1.00,(c(p('sopro-dragao',.08,.95,6,300)),TIRO-.03,0),*bate((0,-7,-6),(.07,-5,-7)),(c(p('ard-golpe',2.70,3.30,8,220)),TIRO,-4)),
+ 'w_rainha/ataque-2':lambda:mix(1.00,(c(fita(p('sopro-dragao',.10,.97,6,300),-2)),TIRO-.03,0),*bate((0,-5,-6),(.07,-8,-7)),(c(p('ard-golpe',3.40,3.90,8,220)),TIRO,-4)),
+ 'w_rainha/dano':lambda:mix(.45,*bate((0,-8,0),(.06,-6,-3)),(c(hp(p('dia-grito',.10,.46,3,150),180)),0,-6)),
+ 'w_rainha/queda':lambda:mix(1.60,(c(hp(fita(p('dia-grito',.10,1.35,3,460),0,-7),140)),0,0),(c(fita(p('cra-quebra',.0,.7,1,220),-5)),.20,-2),(c(p('vulcao',2.0,3.2,60,520)),.25,-6)),
+ 'w_rainha/movimento-1':lambda:mix(.30,(c(lp(p('cra-chama',2.45,2.72,40,110),3000)),0,0)),
+ 'w_rainha/movimento-2':lambda:mix(.30,(c(lp(p('cra-chama',2.60,2.87,40,110),3000)),0,0)),
 }
 # acertos de volume para sons que a medida média engana (grave demais ou estalo curto): dB por cima do tipo
 AJUSTE={'inf_cranio/movimento-1':-2,'inf_cranio/movimento-2':-2,'inf_olho/movimento-1':-2,'inf_olho/movimento-2':-2}

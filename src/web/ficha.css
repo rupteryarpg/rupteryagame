@@ -31,6 +31,8 @@
 :is(#kt,#kt-encanto,#rp-wiki) .fi-chip b{font:400 17px/1 Jersey,system-ui;color:var(--c)}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-chip.fi-sobe{--c:#7ee58f}:is(#kt,#kt-encanto,#rp-wiki) .fi-chip.fi-desce{--c:#ff7f70}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-ruim{--c:#ff7f70!important}
+/* Atributo positivo tem o valor verde (pedido do dono, 25/12/2026); a cor do tipo fica no ícone e no fundo da linha. */
+:is(#kt,#kt-encanto,#rp-wiki) .fi-mais b{color:#7ee58f}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-joias{display:grid;gap:2px}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-joias>div{display:flex;align-items:center;gap:7px;min-height:20px;padding:1px 5px;color:#eedfc3}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-joias span{flex:1}:is(#kt,#kt-encanto,#rp-wiki) .fi-joias b{font:400 16px/1 Jersey,system-ui;color:var(--joia,#ffdb8a)}

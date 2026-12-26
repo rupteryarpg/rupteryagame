@@ -5,7 +5,7 @@ const titles={idle:'Repouso',idle2:'Em guarda',special:'Ameaça',hiteffect:'Impa
 const cards={mage:{attack:'Conjuração arcana',melee:'Golpe de cajado · 1 SQM',projectile:'Disparo básico'},pyro:{attack:'Conjuração de fogo'},clerig:{attack:'Q · Lança de luz',heal:'E, R e F · Prece'},glad:{buffsword:'E · Grito de desafio',attack3:'Q · Corte em arco',thrustattack:'R · Carga de escudo',heal:'H · Poção',block:'Defesa'},viking:{throw:'R · Machado arremessado',dash:'E · Frenesi',block:'Q · Runa do Trovão',dust:'E · Frenesi',axe:'R · Projétil'},kob:{strongattack:'Quarto golpe da sequência',dash:'Aproximação do alvo'},dwarf:{attack:'Q · Fende-rocha',run:'E · Avanço da forja'},w_wolf:{transformation:'Ao detectar o alvo'},w_mimic:{appear:'Ao sair do disfarce'},w_cyclops:{attack2:'Raio ocular'},w_dragon:{attack2:'Sopro de fogo'},w_demon:{transition:'Ao iniciar o combate'},w_satyr:{attack:'Disparo de flecha'}};
 for(const [id,labels] of Object.entries(RPBestiary.moves)){
  const d=cards[id]??={};
- labels.forEach((label,i)=>d[i?'attack'+(i+1):'attack']=label+' · 1 SQM');
+ labels.forEach((label,i)=>d[i?'attack'+(i+1):'attack']=label+' · '+(MOB_TYPES[id]?.range||1)+(MOB_TYPES[id]?.range>1?' SQMs':' SQM'));
  if(id.startsWith('w_gorgon'))d.special='Ao perceber o alvo'
 }
 cards.w_eye={idle:'Voo',attack:'Raio ocular · 6 SQMs',hiteffect:'Ao atingir o alvo',projectile:'Raio ocular'};

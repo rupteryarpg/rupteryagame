@@ -32,9 +32,9 @@ for (const [andar, m] of mundo.entries()) {
     assert(!ids.has(z.vaga0 + n), 'Índice de vaga repetido ' + (z.vaga0 + n)); ids.add(z.vaga0 + n)
   }
 }
-// Mapa normal ou PvP vale só na chegada: o servidor (mapas-copias.sql → chegada_hunt) conhece a chegada de cada caçada de mundo.json, e nenhuma a mais.
+// Mapa normal ou PvP vale só na chegada: o servidor (mapas-copias.sql e inferno-e-praga.sql → chegada_hunt) conhece a chegada de cada caçada de mundo.json, e nenhuma a mais.
 {
-  const sql = read('servidor/mapas-copias.sql'), no = [...sql.match(/function rp_pixel_private\.chegada_hunt[\s\S]+?\(values ([^;]+?)\) h\(x,y\)/)[1].matchAll(/\((\d+),(\d+)\)/g)].map(m => m[1] + ',' + m[2]).sort()
+  const sql = read('servidor/mapas-copias.sql'), no = [...sql.match(/function rp_pixel_private\.chegada_hunt[\s\S]+?\(values ([^;]+?)\) h\(x,y\)/)[1].matchAll(/\((\d+),(\d+)\)/g)].map(m => m[1] + ',' + m[2]).concat(read('servidor/inferno-e-praga.sql').match(/'\(112,12624\),((?:\(\d+,\d+\),)+)'\)/)[1].match(/\d+,\d+/g)).sort()
   const mapa = [...mundo.entries()].filter(([a, m]) => a && zonas[m.key]).map(([a, m]) => zonas[m.key].chegada.map((v, i) => ((i ? a * 64 : 0) + v) * 32 + 16).join()).sort()
   assert.deepEqual(no, mapa, 'chegada_hunt (mapas-copias.sql) não bate com as chegadas de lateral.js')
 }

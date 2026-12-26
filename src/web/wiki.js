@@ -22,7 +22,7 @@ const RPWiki=window.RPWiki=(()=>{
  const existe=i=>!i.premium&&!(i.slot&&retired.has(i.slot))&&(memoria.has(i.id)?memoria.get(i.id):(memoria.set(i.id,!!RPFontes.de(i,75).length),memoria.get(i.id)));
 
  // Retrato: o quadro parado do monstro, com o pixel inteiro. Se não couber, aparece o rosto: distância do eixo e do pé, em pixels da folha.
- const FOCO={w_gryphon:[42,99],w_rider:[10,99],w_minotaur:[0,108],w_medusa:[-21,106],w_dragon:[-62,107],w_demon:[16,100],w_rider_cripta:[10,72],w_gryphon_nuvens:[20,46],w_gryphon_aurora:[20,46],w_gryphon_solar:[20,46],
+ const FOCO={w_gryphon:[42,99],w_rider:[10,99],w_minotaur:[0,108],w_medusa:[-21,106],w_dragon:[-62,107],w_demon:[16,100],w_rainha:[9,48],w_rider_cripta:[10,72],w_gryphon_nuvens:[20,46],w_gryphon_aurora:[20,46],w_gryphon_solar:[20,46],
   w_satyr2:[10,64],w_satyr_ventos:[10,64],w_satyr1:[1,60],w_satyr3:[-2,60],w_gargoyle:[-18,48],w_gargoyle_solar:[-18,48],w_watcher:[5,54],w_eye:[5,54],w_cerberus:[20,36],w_drake:[-10,46]};
  function retrato(id,lado=44){
   const c=document.createElement('canvas'),a=RAW[id],u=a?.anims?.idle,im=imgs[id]?.idle;c.width=c.height=lado;c.className='wk-foto';c.setAttribute('aria-hidden','true');
@@ -189,6 +189,9 @@ const RPWiki=window.RPWiki=(()=>{
   {const e=window.RPMales?.info(id,RPFontes.deSala(id));if(e){const s=el('section','wk-cai wk-male'),c=el('div','wk-male-corpo'),q=el('div','');s.style.setProperty('--c',e.cor);s.append(tituloFicha('Efeito negativo'));
    q.append(el('b','',e.nome),el('span','',e.faz),el('small','',e.contra));const g=el('div','wk-male-ch');for(const [n,v] of e.chances){const a=el('span','');a.append(el('small','',n),el('b','',v+'%'));g.append(a)}
    c.append(RPArte.desenhoDe(e.icone),q);s.append(c,g);F.append(s)}}
+  // Zumbi e mina de crânios: o golpe que vem depois da morte (MOB_TYPES.estoura).
+  {const e=MOB_TYPES[id]?.estoura;if(e){const s=el('section','wk-cai wk-male'),q=el('div','');s.style.setProperty('--c',e.tom==='fire'?'#ff9a3a':'#9ad63a');s.append(tituloFicha('Explode ao morrer'));
+   q.append(el('span','','Quando a vida acaba, ele incha e explode em volta logo depois.'),el('small','',e.raio>2?'Afaste-se 3 casas do corpo.':'Afaste-se 2 casas do corpo.'));s.append(q);F.append(s)}}
   const onde=el('section','wk-cai');onde.append(tituloFicha(T.vive,'capacity'));const lin=el('div','wk-linhas');
   for(const o of L)lin.append(o.t==='hunt'?linha({foto:cena(o.z.key,'wk-foto'),nome:o.z.name,nivel:o.z.level,ch:T.ir+' ›',fn:()=>{d.close();closeAll();Frontier.showGuide(o.z.id)}})
    :o.t==='dungeon'?linha({foto:fotoBau(),nome:o.d.nome,sub:T.dungeon+' · Elite '+RPFontes.GRAUS[o.grau-1],nivel:RPDungeon.G.nivelMin+'+'}):o.t==='ruptura'?linha({foto:retrato(id),nome:T.ruptura,sub:'Entrada com hora marcada',nivel:RPRuptura.G.nivelMin+'+'}):linha({foto:retrato(id),nome:T.sala,sub:'Entrada com hora marcada',ch:'Ver ›',fn:()=>{d.close();closeAll();Salas.open(id)}}));

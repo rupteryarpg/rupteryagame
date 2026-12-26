@@ -10,7 +10,7 @@ const paraLado=(d,o)=>d.dx||lado(o);
 const gira=d=>giraXY(d.dx,d.dy);
 // bate: segundos até o impacto do efeito cair (o efeito sabe em que instante ele bate); volta: segundos em laço; de/ate: trecho, em segundos; vel acelera.
 function toca(nome,x,y,{bate,volta=0,vel=1,delay=0,de=0,ate,...o}={}){
- const a=EFEITOS[nome];
+ const a=EFEITOS[nome.split('%')[0]];
  if(bate!==undefined){delay+=bate-(a.p||0)/vel;if(delay<0){de+=-delay*vel;delay=0}}
  emit(nome,x,y,{delay,vel,volta,fase:Math.round(de*50),life:volta||Math.max(.04,((ate??a.dur)-de)/vel),...o})
 }

@@ -1,6 +1,7 @@
 // O piso da arena existe só durante o encontro.
 const Salas=(()=>{
- const ids=Object.keys(window.RPEcosDados),names=['Cume dos Ventos','Cripta do Ocaso','Átrio de Bronze','Jardim de Pedra','Caldeira Ancestral','Trono da Fenda']
+ // Os seis que têm Eco e a Rainha de Vorgath, que não tem (25/12/2026).
+ const comEco=Object.keys(window.RPEcosDados),ids=[...comEco,'w_rainha'],names=['Cume dos Ventos','Cripta do Ocaso','Átrio de Bronze','Jardim de Pedra','Caldeira Ancestral','Trono da Fenda','Salão da Rainha']
  const online=()=>!!window.RPWorld?.live()
  const day=86400000
  // salas.json: vida (vidaX), dano (danoX), força dos chefes e dos Ecos (forca e eco, abaixo), horários fixos e limites da recompensa por ajuda.
@@ -32,7 +33,7 @@ const Salas=(()=>{
  const msg={cooldown:'Você já venceu este chefe nas últimas 24 horas.',party:'Entre em uma party pelo painel Online.',occupied:'A party já está em outra sala. Escolha o mesmo chefe ou aguarde a saída do grupo.',ended:'O encontro terminou.',offline:'Entre no mundo primeiro.',busy:'Saia da sala anterior ou aguarde 15 segundos.',fechada:''}
  let leaving=null,run=null,menu,button,chosen=ids[0],echo=false,locks={},loading=false,entering=false,request=0
  // Cada chefe tem a sua arena de lado (arte/lateral/): a zona é uma só, e a cena é trocada na entrada.
- const cenas=['cume1','ocaso1','bronze1','jardim1','caldeira1','fenda1']
+ const cenas=['cume1','ocaso1','bronze1','jardim1','caldeira1','fenda1','rainha1']
  function arena(id){
    const i=Frontier.special.length,base=i*64,n=ids.indexOf(id),Z=Lateral.zonas.boss_room
    Object.assign(Z.faixas[0],{cena:cenas[n],nome:names[n]})
@@ -222,10 +223,11 @@ const Salas=(()=>{
    if(outros.length)box.append(el('p','Para ajudar, entre na party de quem pediu e escolha o mesmo chefe.'))
  }
  function paint(){
+   if(echo&&!comEco.includes(chosen))chosen=comEco[0]
    const list=$('sl-list'),area=$('sl-detail'),a=MOB_TYPES[chosen],meta=RPEcosDados[chosen]
    list.replaceChildren();area.replaceChildren()
    $('sl-boss').setAttribute('aria-pressed',String(!echo));$('sl-echo').setAttribute('aria-pressed',String(echo))
-   for(const id of ids){
+   for(const id of echo?comEco:ids){
      const b=el('button'),cv=el('canvas'),label=el('span',echo?RPEcosDados[id][0]:MOB_TYPES[id].name)
      b.dataset.boss=id;b.setAttribute('aria-pressed',String(chosen===id))
      cv.width=52;cv.height=50;const g=cv.getContext('2d')
@@ -357,5 +359,5 @@ const Salas=(()=>{
    if(run){exit();for(let i=0;i<20&&(run||leaving);i++){if(leaving){await leaving;leaving=null}await new Promise(ok=>setTimeout(ok,50))}}
    await open(id);if(menu.open&&!loading)await enter(online()&&!!RPWorld.party?.())
  }
- return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,peso,forca:FORCA,boss:()=>run?.mob}
+ return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,peso,forca:FORCA,chefes:ids,boss:()=>run?.mob}
 })()

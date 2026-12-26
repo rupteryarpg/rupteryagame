@@ -173,8 +173,16 @@ K_={'w_gryphon':((48,46),2.0,[[(120,60),(134,48),(150,56),(163,78),(159,92),(150
  'w_medusa':((119,119),2.264,[[(116,116),(228,116),(236,150),(222,178),(196,178),(184,156),(174,166),(150,166),(140,170),(130,192),(116,192)]]),   # a cabeça com as cobras
  'w_dragon':((90,32),2.097,[[(86,28),(152,28),(153,44),(141,58),(139,76),(128,85),(123,101),(108,102),(111,88),(98,96),(86,92)]]),
  'w_demon':((37,54),1.752,[[(120,100),(168,100),(171,126),(161,135),(159,143),(150,149),(144,156),(135,149),(129,143),(123,134)]])}
+def cranio_da_rainha():
+    # O crânio do trono dela é grande demais para a parede: sai do próprio sprite (sprites-chefes.js), reduzido e com as cores presas às dele.
+    import io,base64
+    t=open(WEB+'/sprites-chefes.js',encoding='utf8').read();i=t.index('w_rainha');d,_=json.JSONDecoder().raw_decode(t[t.index('{',i):]);q=d['anims']['idle']
+    im=Image.open(io.BytesIO(base64.b64decode(q['src'].split(',')[1]))).convert('RGBA').crop((0,0,q['w'],q['h']));im=im.crop(im.getbbox());a=np.array(im)
+    m=poligono(a.shape[1],a.shape[0],[(44,108),(52,103),(66,99),(76,95),(84,97),(87,108),(91,112),(91,126),(85,134),(76,134),(73,142),(72,156),(62,157),(49,152),(50,146),(54,138),(52,126),(42,118)]);a[~m]=0;a[a[...,3]<200]=0
+    c=Image.fromarray(recorta(a));z=np.array(c.resize((round(c.width*.54),round(c.height*.54)),Image.LANCZOS));z[...,3]=np.where(z[...,3]>120,255,0);z[z[...,3]==0]=0;return contorna(indexa(z,16),CONT)
 def trofeu(chave):
-    (bx,by),f,L=K_[chave];a=monstro(chave);h,w=a.shape[:2];P=[]
+    if chave=='w_rainha':(P,L)=([cranio_da_rainha()],[])
+    else:(bx,by),f,L=K_[chave];a=monstro(chave);h,w=a.shape[:2];P=[]
     for q in L:
         m=poligono(w,h,[((x-bx)/f,(y-by)/f) for x,y in q]);z=a.copy();z[~m]=0
         if chave=='w_medusa':r,g,b=[z[...,i].astype(int) for i in range(3)];yy=np.arange(h)[:,None]*np.ones(w);z[(yy>(153-by)/f)&(r>g+12)&~((r>150)&(g<90)&(b<90))]=0;z[(z[...,3]>0)&(nd.label(z[...,3]>0)[0]!=np.bincount(nd.label(z[...,3]>0)[0][z[...,3]>0]).argmax())]=0
@@ -186,7 +194,7 @@ def trofeu(chave):
                 for x,k in enumerate(l):
                     if k!='.':z[4+y,16+x]=np.append(pal(C[k])[0],255)
         P.append(recorta(z))
-    c=P[0];W_,H_=max(40,c.shape[1]-6),46;CP={'w_medusa':pal('2a2230 40364a 584a5e 70607a 8c7a92'),'w_demon':pal('3a2a2a 584038 7a5a48 9a785c b89874'),'w_dragon':pal('4a2018 6e3222 94482e b8643e d08854')}.get(chave);o=vazio(max(W_,c.shape[1])+6,H_+max(0,c.shape[0]-34)+6);t=tabua_(W_-4 if chave!='w_medusa' else 42,H_-4,1601+len(chave),CP);w,h=o.shape[1],o.shape[0];cola(o,t,(w-t.shape[1])//2,h-t.shape[0])
+    c=P[0];W_,H_=max(40,c.shape[1]-6),46;CP={'w_medusa':pal('2a2230 40364a 584a5e 70607a 8c7a92'),'w_demon':pal('3a2a2a 584038 7a5a48 9a785c b89874'),'w_dragon':pal('4a2018 6e3222 94482e b8643e d08854'),'w_rainha':pal('3a0e1c 5a1626 7e2030 a02c34 b8443c')}.get(chave);o=vazio(max(W_,c.shape[1])+6,H_+max(0,c.shape[0]-34)+6);t=tabua_(W_-4 if chave!='w_medusa' else 42,H_-4,1601+len(chave),CP);w,h=o.shape[1],o.shape[0];cola(o,t,(w-t.shape[1])//2,h-t.shape[0])
     y=max(0,h-13-c.shape[0]);x=(w-c.shape[1])//2;s=np.zeros(o.shape[:2],bool);k=c[...,3]>0;s[y+2:y+2+c.shape[0],x+2:x+2+c.shape[1]]=k[:h-y-2,:w-x-2];z=s&(o[...,3]>0);o[z,:3]=(o[z,:3]*.45).astype(np.uint8);cola(o,c,x,y);return recorta(o)
 # ---------- exporta ----------
 REG=('bosque','cnossos','nerethis','vorgath');PAREDE=((78,-74),(408,-85),(478,-80))   # meio de cada troféu, na ordem dos lugares da parede
@@ -206,7 +214,7 @@ def tudo():
         R['luz-'+r]=[LUM[0]+l[0],LUM[1]+l[1],*l[2:]]
         a,x,y=pe(mesa(r),*MESA);R['mesa-'+r]=[(b(a,x,y),x,y)]
         e,d,v=janela_(r);v,vx,vy=pe(v,*VASO);R['janela-'+r]=[(b(v,vx,vy),vx,vy),(b(e,CORT[0][0]-12,CORT[0][1],24),CORT[0][0]-12,CORT[0][1]),(b(d,CORT[1][0]-12,CORT[1][1],24),CORT[1][0]-12,CORT[1][1]),(b(varao(r),103,CORT[0][1]-9,24),103,CORT[0][1]-9)]
-    for k in K_:
+    for k in [*K_,'w_rainha']:
         a=trofeu(k);R['trofeu-'+k]=[(b(a,x-a.shape[1]//2,y-a.shape[0]//2),0,0) for x,y in PAREDE[1:2]]
     sys.path.insert(0,WEB+'/arte/itens');from primitivos import prateleira;R['trofeu-d_rex']=[(np.array(prateleira()),0,0)] # troféu que vem como item
     a,x,y=pe(cobertor(),322,-7);R['cobertor']=[(b(a,x,y),x,y)]

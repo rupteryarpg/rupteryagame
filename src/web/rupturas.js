@@ -86,7 +86,7 @@ const RPRuptura=window.RPRuptura=(()=>{
   if(vencida())return ['Ruptura vencida',true]
   if(n===0&&!h)return [ev[1]===1?'1 de '+G.maximo+' no acampamento':ev[1]+' de '+G.maximo+' no acampamento',false]
   if(n===3&&h===CHEFE){const c=nomeChefe(aqui());return [G.mundos[aqui()].ela?'Derrote a '+c:'Derrote o '+c,false]}
-  if(passa(n)&&n<3)return ['Passagem aberta '+(n===1?'←':'→'),true]
+  if(passa(n)&&n<3)return ['Passagem aberta →',true]
   return ['Horda '+h+' de '+G.hordas.length+' · '+(q===1?'falta 1':q?'faltam '+q:'chegando'),false]
  }
  // Relógio do painel: no acampamento, quanto falta para começar; depois, quanto falta para a ruptura fechar.

@@ -3,7 +3,7 @@
 // guardar são operações do servidor, e o resultado chega em p.pets = {tem, ativo}. O companheiro na tela fica em pets.js.
 const RPPetsDados=window.RPPetsDados=(()=>{
  const C=/* @json pets.json */null,LISTA=C.pets;
- const ONDE={esgotos:'Galerias do Esgoto',bosque:'Bosque de Sylvaren',olimpo:'Altheon',templo:'Ruínas de Cnossos',atrio:'Átrio do Sol',estige:'Nerethis',ceu:'Jardins do Éter',harpias:'Campos das Harpias',muralhas:'Muralhas de Kharveth',coroa:'Coroa da Aurora',hades:'Vorgath',
+ const ONDE={esgotos:'Galerias do Esgoto',bosque:'Bosque de Sylvaren',olimpo:'Altheon',templo:'Ruínas de Cnossos',atrio:'Átrio do Sol',estige:'Nerethis',ceu:'Jardins do Éter',harpias:'Campos das Harpias',muralhas:'Muralhas de Kharveth',coroa:'Coroa da Aurora',hades:'Vorgath',hades2:'Profundezas de Vorgath',plague:'Plague',
   w_gryphon:'Sala do Grifo Real',w_rider:'Sala do Cavaleiro sem Cabeça',w_minotaur:'Sala do Minotauro',w_medusa:'Sala da Medusa',w_dragon:'Sala do Dragão',w_demon:'Sala do Senhor do Abismo',d_rex:'T-Rex Rubro, na Ruptura Ativa',bau:'Baú do Premier, nas dungeons',eco:'Ecos'};
  const n=v=>String(v).replace('.',','),mil=v=>v.toLocaleString('pt-BR');
  // Uma linha por efeito: [ícone, valor, texto].

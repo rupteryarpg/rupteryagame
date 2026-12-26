@@ -18,7 +18,7 @@ const [,,quest,classe,R='1',MI='8']=process.argv,Q=G.lista.find(q=>q.id===quest)
   await p.evaluate(async q=>{await RPWorld.passa('quest',{acao:'entrar',quest:q},r=>RPDungeon.abre(r.dungeon))},quest);await ate(()=>RPDungeon.zona(Frontier.huntAt(p)?.id)&&monsters.length>=8);await p.waitForTimeout(1500)
   if(process.env.CHEFE){const v=(await sql(`select vaga from ${P}dungeons where mapa=$1 and fecha>now() order by aberta desc limit 1`,[mapa]))[0].vaga;await sql(`update ${P}olimpo_spawns set hp=null,wakes=now()+interval '1 day',generation=generation+1 where i between $1::int and $1::int+74`,[20000+v*100]);await sql(`update ${P}dungeons set solto=true where mapa=$1 and vaga=$2`,[mapa,v])
    const c=await p.evaluate(()=>{const m=monsters.find(m=>m.cfg.boss);return {x:m.home.gx,y:m.home.gy}});await j.por(p,c.x+12,c.y);await p.waitForTimeout(1500)}
-  const PAS=[[63,3],[0,16],[63,29]],pocoes=()=>p.evaluate(()=>(p.pots||0)+rupteryaRPG.bag().filter(i=>/pocao|vida|mana/.test(i)).length),q0=await pocoes(),t0=Date.now();let t=t0,minimo=100
+  const PAS=[[63,3],[63,16],[63,29]],pocoes=()=>p.evaluate(()=>(p.pots||0)+rupteryaRPG.bag().filter(i=>/pocao|vida|mana/.test(i)).length),q0=await pocoes(),t0=Date.now();let t=t0,minimo=100
   if(process.env.ESQUIVA)await p.evaluate(()=>{window.__fuga=0;setInterval(()=>{
    const b=monsters.find(m=>m.cfg.boss&&!m.dead);if(!b||p.dead||RPDungeon.estado().andar!==3)return;const m=b,w=b.wind;if(!w){if(worldTime>__fuga&&!RHUNT.farm().on)RHUNT.ligar();return}
    const fim=w.fases.map(f=>({f,h:w.from+f.t,s:new Set(f.casas.map(c=>c.gx+','+c.gy))})).filter(x=>x.h>worldTime-.05),passo=.305,aqui=p.gx+','+p.gy,ruim=(k,quando)=>fim.some(x=>x.h>=quando&&x.s.has(k))

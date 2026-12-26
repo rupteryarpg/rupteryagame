@@ -16,10 +16,10 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await j.banco.sql(`update rp_pixel_private.olimpo_spawns set maxhp=maxhp/50,hp=null where kind like 'inf%'`)
   assert.equal((await onde())[0],'inicial')
   // andar vago (mapa que saiu do jogo): a viagem não acontece
-  for(const i of [1,7,18])await p.evaluate(i=>Frontier.go(i),i);assert.equal((await onde())[0],'inicial')
+  for(const i of [1,9,18])await p.evaluate(i=>Frontier.go(i),i);assert.equal((await onde())[0],'inicial')
   // cada hunt nova: o servidor aceita a chegada, os monstros nascem e o servidor conhece todos
-  const mapas=await p.evaluate(()=>Frontier.special.filter(z=>z.id&&z.id<21&&Lateral.de(z)).map(z=>{const Z=Lateral.zonas[z.key];return [z.id,z.key,z.base,Z.chegada[1],Z.passagens.map(q=>[q.x,q.y0,...q.para]),Z.vagas.length,Z.faixas.map(f=>f.y0)]}))
-  assert.equal(mapas.length,12,'mapas de lado '+mapas.map(m=>m[1]));assert.deepEqual(await p.evaluate(()=>Frontier.guides?.[0]?.floors.slice().sort((a,b)=>a-b)??null)??mapas.map(m=>m[0]),mapas.map(m=>m[0]))
+  const mapas=await p.evaluate(()=>Frontier.special.filter(z=>z.id&&z.id<21&&Lateral.de(z)).map(z=>{const Z=Lateral.zonas[z.key];return [z.id,z.key,z.base,Z.chegada[1],Z.passagens.map(q=>[q.x,q.y0,...q.para,q.zona?Frontier.special.find(z=>z.key===q.zona).base:z.base]),Z.vagas.length,Z.faixas.map(f=>f.y0)]}))
+  assert.equal(mapas.length,14,'mapas de lado '+mapas.map(m=>m[1]));assert.deepEqual(await p.evaluate(()=>Frontier.guides?.[0]?.floors.slice().sort((a,b)=>a-b)??null)??mapas.map(m=>m[0]),mapas.map(m=>m[0]))
   // trechos a 12 linhas ou mais um do outro: a tela em pé não alcança o vizinho
   for(const [,chave,,,,,l] of mapas){const o=l.slice().sort((a,b)=>a-b);assert(o.every((y,i)=>y+5<=48&&(!i||y-o[i-1]>=12)),'linhas de '+chave)}
   const so=process.env.MAPAS?.split(',')
@@ -31,7 +31,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
    const ids=await p.evaluate(()=>monsters.map(m=>[m.index,m.id])),b=new Map((await j.banco.sql('select i,kind from rp_pixel_private.olimpo_spawns')).map(v=>[v.i,v.kind]))
    assert(ids.length===vagas&&vagas>=35&&ids.every(([i,k])=>b.get(i)===k),'vagas de '+chave+' '+ids.length+' '+JSON.stringify(ids.filter(([i,k])=>b.get(i)!==k).slice(0,4)))
    // perto do fim (posto lá nos dois lados), anda até a ponta e o servidor aceita o trecho 2; volta pela outra ponta
-   for(const [x,y0,dx,dy] of passagens){const y=base+y0+2,ex=dx,ey=base+dy
+   for(const [x,y0,dx,dy,la] of passagens){const y=base+y0+2,ex=dx,ey=la+dy // la: a passagem pode levar a outro mapa
     if(Math.abs((await onde())[2]-y)>2||Math.abs((await onde())[1]-x)>6)await j.por(p,x?60:3,y)
     for(let k=0;k<40&&Math.abs((await onde())[2]-ey)>3;k++){await p.evaluate(([x,y])=>{if(Math.abs(p.gy-y)>5||p.step)return;p.hp=p.maxhp;target=null;auto=false;walkGoal=center(x,y);path=pathfind(p,walkGoal,0,true)},[x,y]);await p.waitForTimeout(300)}
     await p.waitForTimeout(1300);const o=await onde(),v=await servidor();assert(Math.abs(o[2]-ey)<4&&Math.abs(o[1]-ex)<5&&Math.abs(v.x/32-o[1])<3&&Math.abs(v.y/32-o[2])<3,'passagem de '+chave+' '+[x,y0]+' '+o+' servidor '+JSON.stringify(v))
@@ -75,6 +75,6 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   await p.evaluate(()=>document.querySelector('#rp-casa').click());await la(32,24,'volta para a praça')
   await j.por(p,60,23);await atravessa(63,23,['inicial',9,35]);await atravessa(0,35,['inicial',56,22])
   s=await servidor();assert(s.y<1536,'servidor em casa')
-  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, doze caçadas com todas as passagens, Vorgath, caça automática, passagem entre os trechos e IR PARA A CIDADE com 3 s')
+  assert.deepEqual(j.erros,[]);console.log('OK visão lateral: casa, catorze caçadas com todas as passagens, Vorgath, caça automática, passagem entre os trechos e IR PARA A CIDADE com 3 s')
  }finally{await j.fechar()}
 })().catch(e=>{console.error('FALHOU lateral:',String(e.message).slice(0,600));process.exitCode=1})

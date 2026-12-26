@@ -97,6 +97,7 @@ def cortinas(c,*X):
         for q in (X0-4,X0+52):
             a[t-7:pe+2,q-1:q+5]=[*TINTA,255];a[t-6:pe,q,:3]=OURO;a[t-6:pe,q+1:q+4,:3]=OURO_ESCURO;a[t-6:pe,q+3,:3]=(112,70,34);a[t-6,q:q+4,:3]=OURO;a[t-3:t+1,q:q+4,:3]=OURO;a[t-3,q:q+4,:3]=TINTA
             a[pe-2:pe+2,q-2:q+6]=[*TINTA,255];a[pe-1,q-1:q+5,:3]=OURO;a[pe,q-1:q+5,:3]=OURO_ESCURO
+def opera2(c):q=c.img('chao')[118:130,188:206,:3];q[q[...,0]>218]*=.86;cortinas(c,(5,92),(791,87),(1575,93))      # a partitura clara demais não era vista como papel
 def postes(c,*X):
     """O tronco cravado no coral era um retângulo de alto e pé retos: o alto lasca, a madeira ganha veio e o pé entra nas pedras."""
     a=c.img('chao')
@@ -113,24 +114,32 @@ def postes(c,*X):
                 k=round(h*(1-((u-(l-1)/2)/(l/2))**2)**.5)+1;q=X0+d+u;z=b+2;a[z-k:z+1,q]=[28,24,40,255];a[z-k,q]=[*TINTA,255]
                 if k>2:a[z-k+1,q]=[78,73,88,255] if u<l*.6 else [47,43,59,255]
                 if k>3:a[z-k+2,q]=[47,43,59,255]
-def raizes(c,*R):
+def raizes(c,*R,tinta=False):
     """As raízes eram contas soltas e liam como aranha: as contas se juntam numa raiz só, com luz em cima e sombra embaixo."""
     a=c.img('chao');v=a[...,:3]
     for x0,x1 in R:
-        B=caixa(c,(x0+122,min(x1+140,a.shape[1]-2),74,140));M=B&(np.abs(v-(118,118,150)).max(2)<4)&(a[...,3]>0);F=(ndimage.binary_closing(M,np.ones((3,3)))|M)&B;n,k=ndimage.label(F,np.ones((3,3)));T=np.bincount(n.ravel());T[0]=0;g=T.argmax();dentro=n==g;resta=[i for i in range(1,k+1) if i!=g and T[i]>1]
+        B=caixa(c,(x0+122,min(x1+140,a.shape[1]-2),74,140));M=B&(np.abs(v-(118,118,150)).max(2)<4)&(a[...,3]>0)
+        if tinta:      # o piso tem a mesma cor: fica só a conta cercada de tinta
+            n,k=ndimage.label(M);preto=v.max(2)<60
+            for i in range(1,k+1):
+                o=n==i;b=ndimage.binary_dilation(o)&~o;M&=~o|(preto[b].mean()>.5)
+        F=(ndimage.binary_closing(M,np.ones((3,3)))|M)&B;n,k=ndimage.label(F,np.ones((3,3)));T=np.bincount(n.ravel());T[0]=0;g=T.argmax();dentro=n==g;resta=[i for i in range(1,k+1) if i!=g and T[i]>1]
         while resta:
             d,(iy,ix)=ndimage.distance_transform_edt(~dentro,return_indices=True);i=min(resta,key=lambda i:d[n==i].min());o=n==i;m=d[o].min();resta.remove(i)
             if m>13:continue
             y,x=[int(q[d[o].argmin()]) for q in np.where(o)];Y,X=int(iy[y,x]),int(ix[y,x])
             for t in np.linspace(0,1,int(m)*2+2):p,q=round(y+(Y-y)*t),round(x+(X-x)*t);o[p:p+2,q:q+2]=True
             dentro|=o
-        fura,k=ndimage.label(~dentro);T=np.bincount(fura.ravel());F=dentro|(T[fura]<26);fora=~F;fundo=ndimage.distance_transform_edt(F);g=ruido(*F.shape,5,x0+3);a[F&~M]=[118,118,150,255];veio=F&(fundo>1)&(((np.indices(F.shape)*np.array([5,2])[:,None,None]).sum(0)+(g*16).astype(int))%11<2);a[veio,:3]=(94,93,125);a[F&(fundo>1)&~veio&(g>.68),:3]=(134,134,164);cima=F&~np.roll(F,1,0);baixo=F&~np.roll(F,-1,0)&np.roll(F,1,0);a[cima,:3]=(150,150,178);a[baixo,:3]=(84,83,114);a[incha(F,3)&fora]=[15,11,28,255]
+        fura,k=ndimage.label(~dentro);T=np.bincount(fura.ravel());F=dentro|(T[fura]<26);fora=~F;fundo=ndimage.distance_transform_edt(F);g=ruido(*F.shape,5,abs(x0+3));a[F&~M]=[118,118,150,255];veio=F&(fundo>1)&(((np.indices(F.shape)*np.array([5,2])[:,None,None]).sum(0)+(g*16).astype(int))%11<2);a[veio,:3]=(94,93,125);a[F&(fundo>1)&~veio&(g>.68),:3]=(134,134,164);cima=F&~np.roll(F,1,0);baixo=F&~np.roll(F,-1,0)&np.roll(F,1,0);a[cima,:3]=(150,150,178);a[baixo,:3]=(84,83,114);a[incha(F,3)&fora]=[15,11,28,255]
+        if tinta:      # lascas de tinta soltas na ponta
+            perto=B&(ndimage.distance_transform_edt(~F)<36);perto[np.where(F)[0].max()+5:]=False;n,k=ndimage.label(perto&(v.max(2)<60)&~incha(F,3),np.ones((3,3)));T=np.bincount(n.ravel());m=(n>0)&(T[n]<45)
+            if m.any():preenche(c,incha(m,3)&(a[...,3]>0)&~incha(F,3))
         sobra=M&~F;preenche(c,incha(sobra,3)&(a[...,3]>0)&~incha(F,3)) if sobra.any() else None
 def divisa(c,*R):
     """A linha clara entre dois pisos lembrava área de golpe: vira sulco escuro."""
     a=c.img('chao');v=a[...,:3];b=np.asarray(Image.fromarray(np.clip(v,0,255).astype(np.uint8)).filter(ImageFilter.MedianFilter(17))).astype(float);d=v.mean(2)-b.mean(2);J=caixa(c,*[(x0+125,x1+135,106,262) for x0,x1 in R]);n,_=ndimage.label(J&(d>26),np.ones((3,3)));T=np.bincount(n.ravel());m=J&(d>11)&incha((n>0)&(T[n]>22),5);v[m]=b[m]*.74
-def luas3(c):raizes(c,(515,639),(1030,1168),(1492,1638),(1968,2110));preenche(c,caixa(c,(1686,1719,130,151)))
-def luas2(c):raizes(c,(502,639),(971,1103),(1505,1637),(2014,2130));divisa(c,(0,370),(690,880),(1170,1400))
+def luas3(c):raizes(c,(-25,91),tinta=True);raizes(c,(515,639),(1030,1168),(1492,1638),(1968,2110));preenche(c,caixa(c,(1686,1719,130,151)))
+def luas2(c):raizes(c,(35,158),tinta=True);raizes(c,(502,639),(971,1103),(1505,1637),(2014,2130));divisa(c,(0,370),(690,880),(1170,1400))
 def mar2(c):
     sem_morros(c);postes(c,337,542,795,1093,1350,1591,1827);r=np.random.default_rng(4);m=caixa(c)
     for y in range(137,193,4):m[y:y+4,1694:1697+int(r.integers(2,15))]=True
@@ -147,9 +156,10 @@ def mais(k,*F):RETOQUES['rx_'+k]=faz(*F,topo)
 mais('gosma2',lambda c:divisa(c,(395,510),(860,970),(1380,1540)));mais('gosma3',tampa)
 RETOQUES.update(rx_ambar1=topo_ceu,rx_ambar2=faz(topo_ceu,sem_brilho),rx_ambar3=topo_ceu);mais('ambar4',palmeiras)
 mais('pedra1',sem_brilho);mais('pedra2',pedra2);mais('pedra3',sem_brilho);mais('pedra4',pedra4)
-for k,X in dict(opera1=((304,86),(1067,88),(1759,88)),opera2=((791,87),(1575,93)),opera3=((506,89),(1250,87),(1992,92)),opera4=((291,87),(1064,94),(1806,87))).items():mais(k,lambda c,X=X:cortinas(c,*X))
+for k,X in dict(opera1=((304,86),(1067,88),(1759,88)),opera3=((506,89),(1250,87),(1992,92)),opera4=((291,87),(1064,94),(1806,87))).items():mais(k,lambda c,X=X:cortinas(c,*X))
+mais('opera2',opera2)
 mais('mar1',sem_morros,lambda c:postes(c,356,558,820,1057,1280,1529,1846));mais('mar2',mar2);mais('mar3',sem_morros,lambda c:postes(c,288,604,800,1063,1297,1566,1799));mais('mar4',lambda c:postes(c,332,564,812,1080,1593,1775))
-mais('luas1',lambda c:raizes(c,(543,695),(1047,1157),(1488,1611),(1968,2110)));mais('luas2',luas2);mais('luas3',luas3);mais('luas4',lambda c:raizes(c,(515,645),(1045,1168),(1532,1655),(1953,2110)))
+mais('luas1',lambda c:raizes(c,(-1,107),(543,695),(1047,1157),(1488,1611),(1968,2110)));mais('luas2',luas2);mais('luas3',luas3);mais('luas4',lambda c:raizes(c,(17,122),(515,645),(1045,1168),(1532,1655),(1953,2110)))
 for k in ('pedra1','pedra2','pedra3','pedra4','mar1','mar2','mar3','mar4','ambar4'):RETOQUES['rx_'+k]=faz(RETOQUES['rx_'+k],sem_retalho)
 def salva(origem,m):
     s=open(os.path.join(origem,'lateral-arte-rx-%s.js'%m),encoding='utf8').read();i=s.index('{',s.index('const LATERAL_RX_'));d,_=json.JSONDecoder().raw_decode(s[i:])

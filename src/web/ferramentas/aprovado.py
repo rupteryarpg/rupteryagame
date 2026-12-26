@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image
 from parecido import sem_contorno
 DOC=os.path.join(AQUI,'..','..','..','docs','regua-aprovado.json')
-HEROIS='glad arch mage pyro monk clerig viking dwarf w_sacerdote'.split();CHEFES='w_gryphon w_rider w_minotaur w_medusa w_dragon w_demon'.split();SERVICO='w_alchemist w_blacksmith w_enchanter'.split()
+HEROIS='glad arch mage pyro monk clerig viking dwarf w_sacerdote'.split();CHEFES='w_gryphon w_rider w_minotaur w_medusa w_dragon w_demon w_rainha'.split();SERVICO='w_alchemist w_blacksmith w_enchanter'.split()
 # Cada tipo de lugar tem a sua faixa: caverna é mais escura e lisa que campo aberto, e a casa tem linhas retas.
 SALAS='cume1 caldeira1 fenda1'.split()
 LUGAR={'cena':lambda k:k!='casa' and k[:3]!='dg_' and k not in SALAS,'caverna':lambda k:k[:3]=='dg_','sala':lambda k:k in SALAS,'casa':lambda k:k=='casa'}

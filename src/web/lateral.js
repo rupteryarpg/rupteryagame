@@ -15,6 +15,8 @@ const Lateral=(()=>{
   bosque:[["liz",15,8],["liz",24,10],["liz",34,9],["liz",39,11],["liz",44,10],["liz",29,8],["liz",18,12],["liz",11,9],["liz",8,12],["liz",30,12],["liz",19,8],["liz",14,12],["liz",26,12],["kob",58,8],["kob",49,9],["kob",53,11],["kob",47,12],["kob",59,12],["liz",15,34],["liz",20,32],["liz",24,33],["liz",11,33],["liz",19,36],["kob",34,33],["kob",32,36],["kob",40,35],["w_wolf",51,36],["kob",29,32],["w_wolf",44,32],["kob",27,36],["w_wolf",57,33],["w_wolf",51,32],["w_wolf",59,36],["w_wolf",46,35],["kob",38,32],["w_wolf",55,36]],
   olimpo:[["w_harpy",9,8],["w_harpy",33,8],["w_harpy",24,9],["w_harpy",39,11],["w_harpy",12,10],["w_harpy",17,12],["w_harpy",29,12],["w_harpy",29,8],["w_harpy",35,11],["w_harpy",19,9],["w_harpy",9,12],["w_satyr",52,10],["w_satyr",55,12],["w_satyr",44,9],["w_satyr",59,9],["w_satyr",46,12],["w_satyr",37,8],["w_satyr",55,8],["w_satyr",26,32],["w_satyr",17,33],["w_satyr",11,34],["w_satyr",8,32],["w_satyr",22,33],["w_satyr",15,36],["w_satyr3",48,33],["w_satyr3",41,33],["w_satyr3",57,34],["w_satyr3",36,34],["w_satyr3",51,35],["w_satyr3",20,36],["w_satyr3",32,34],["w_satyr3",45,35],["w_satyr3",25,36],["w_satyr3",53,32],["w_satyr3",29,36],["w_satyr3",39,36]],
   estige:[["w_skeleton",18,11],["w_skeleton",20,8],["w_skeleton",24,12],["w_skeleton",12,11],["w_skeleton",26,9],["w_skeleton",15,8],["w_skeleton",10,8],["w_skull",42,12],["w_skull",39,8],["w_skull",29,11],["w_skull",33,10],["w_skull",36,12],["w_skull",44,9],["w_watcher",56,8],["w_watcher",48,12],["w_watcher",55,12],["w_watcher",52,8],["w_watcher",23,32],["w_watcher",12,32],["w_watcher",21,35],["w_watcher",14,36],["w_orc",27,32],["w_orc",41,33],["w_orc",29,35],["w_orc",36,33],["w_orc",33,36],["w_orc",25,36],["w_orc",44,35],["w_witch",50,33],["w_witch",57,35],["w_witch",52,36],["w_witch",38,36],["w_witch",59,32],["w_witch",54,33],["w_witch",48,36]],
+  plague:[["pg_mosca",31,8],["pg_mosca",8,9],["pg_mosca",20,11],["pg_mosca",38,12],["pg_mosca",15,8],["pg_mosca",26,12],["pg_mosca",12,12],["pg_mosca",23,8],["pg_mosca",34,11],["pg_mosca",36,8],["pg_inchado",48,8],["pg_inchado",59,11],["pg_inchado",53,12],["pg_inchado",43,10],["pg_inchado",55,8],["pg_inchado",46,12],["pg_inchado",50,11],["pg_inchado",29,11],["pg_varejeira",10,34],["pg_varejeira",25,32],["pg_varejeira",36,34],["pg_varejeira",18,36],["pg_varejeira",29,36],["pg_varejeira",15,32],["pg_varejeira",32,33],["pg_varejeira",21,33],["pg_varejeira",13,36],["pg_putrido",58,33],["pg_putrido",47,36],["pg_putrido",42,32],["pg_putrido",52,32],["pg_putrido",55,36],["pg_putrido",39,36],["pg_putrido",50,35],["pg_putrido",44,35],["pg_putrido",48,32]],
+  hades2:[["inf_cabeca",19,10],["inf_cabeca",8,8],["inf_cabeca",28,12],["inf_cabeca",13,12],["inf_cabeca",24,8],["inf_cabeca",15,8],["inf_retorcido",44,9],["inf_retorcido",35,8],["inf_retorcido",39,12],["inf_retorcido",32,11],["inf_retorcido",22,12],["inf_retorcido",41,8],["inf_vela",57,10],["inf_vela",50,12],["inf_vela",53,9],["inf_vela",46,12],["inf_vela",48,8],["inf_vela",42,12],["inf_azul",20,24],["inf_azul",8,21],["inf_azul",30,20],["inf_azul",13,24],["inf_azul",25,22],["inf_azul",17,20],["inf_azul",22,20],["inf_cranio_azul",46,24],["inf_cranio_azul",38,22],["inf_cranio_azul",33,24],["inf_cranio_azul",43,20],["inf_cranio_azul",28,24],["inf_cranio_azul",41,24],["inf_arvore",57,22],["inf_arvore",51,20],["inf_arvore",53,24],["inf_arvore",48,21],["inf_arvore",50,24],["inf_mina",14,33],["inf_mina",33,34],["inf_mina",24,32],["inf_mina",9,36],["inf_mina",19,36],["inf_mina",28,35],["inf_mina",11,32],["inf_krampus",46,36],["inf_krampus",40,32],["inf_krampus",37,36],["inf_krampus",43,34],["inf_krampus",30,32],["inf_krampus",36,32],["inf_caldeirao",56,32],["inf_caldeirao",51,34],["inf_caldeirao",54,36],["inf_caldeirao",48,32],["inf_caldeirao",57,36]],
   hades:[["inf_condenado",26,9],["inf_condenado",19,10],["inf_condenado",9,10],["inf_condenado",16,8],["inf_condenado",13,12],["inf_condenado",22,12],["inf_condenado",22,8],["inf_diabrete",34,9],["inf_diabrete",38,12],["inf_diabrete",30,10],["inf_diabrete",44,8],["inf_diabrete",40,9],["inf_diabrete",42,12],["inf_cranio",57,8],["inf_cranio",56,12],["inf_cranio",53,9],["inf_cranio",47,10],["inf_cranio",51,12],["inf_olho",19,36],["inf_olho",23,32],["inf_olho",7,36],["inf_olho",17,33],["inf_olho",14,36],["inf_olho",11,34],["inf_ardente",37,34],["inf_ardente",31,36],["inf_ardente",42,34],["inf_ardente",29,32],["inf_ardente",25,35],["inf_ardente",34,32],["inf_ardente",44,36],["inf_anciao",54,33],["inf_anciao",59,32],["inf_anciao",50,33],["inf_anciao",59,36],["inf_anciao",46,33],["w_drake",18,24],["w_drake",8,20],["w_drake",22,20],["w_drake",13,22],["w_imp",30,24],["w_imp",26,22],["w_imp",16,21],["tiny",40,20],["tiny",35,22],["tiny",32,20],["w_cerberus",48,24],["w_cerberus",44,22],["w_cerberus",38,24],["w_cerberus",47,20],["fly",56,21],["fly",53,24],["blood",59,24],["blood",52,20]],
   esgotos:[["w_rat_gigante",31,11],["w_rat_gigante",12,11],["w_rat_gigante",21,8],["w_rat_gigante",25,12],["w_rat_gigante",8,8],["w_rat_gigante",16,8],["w_rat_gigante",18,12],["w_rat_gigante",34,8],["w_slime",47,8],["w_slime",58,12],["w_slime",42,12],["w_slime",53,9],["w_slime",38,10],["w_slime",28,8],["w_slime",50,12],["w_slime",35,12],["w_slime",56,8],["w_slime",44,9],["w_slime",21,33],["w_slime",8,32],["w_slime",30,35],["w_slime",14,36],["w_slime",25,36],["w_slime",27,32],["w_slime",17,32],["w_slime_azul",45,35],["w_slime_azul",59,34],["w_slime_azul",38,33],["w_slime_azul",52,32],["w_slime_azul",55,36],["w_slime_azul",33,32],["w_slime_azul",41,36],["w_slime_azul",49,36],["w_slime_azul",43,32],["w_slime_azul",35,36],["w_slime_azul",48,32]],
   templo:[["w_centaur_patio",15,8],["w_centaur_patio",27,7],["w_centaur_patio",8,4],["w_centaur_patio",20,4],["w_centaur_patio",12,5],["w_centaur_patio",23,6],["w_cyclops_patio",43,7],["w_cyclops_patio",35,4],["w_cyclops_patio",32,8],["w_cyclops_patio",38,8],["w_cyclops_patio",30,4],["w_cyclops_patio",40,4],["w_minotaur_patio",55,8],["w_minotaur_patio",49,4],["w_minotaur_patio",59,4],["w_minotaur_patio",47,8],["w_minotaur_patio",52,6],["w_minotaur_patio",45,4],["w_centaur_templo",10,23],["w_centaur_templo",24,21],["w_centaur_templo",18,24],["w_centaur_templo",14,20],["w_centaur_templo",20,20],["w_centaur_templo",22,24],["w_satyr1",35,24],["w_satyr1",31,20],["w_satyr1",28,24],["w_satyr1",36,20],["w_cyclops_templo",46,24],["w_cyclops_templo",41,22],["w_cyclops_templo",44,20],["w_cyclops_templo",38,23],["w_minotaur_templo",59,23],["w_minotaur_templo",52,20],["w_minotaur_templo",55,24],["w_minotaur_templo",49,22],["w_centaur_labirinto",17,36],["w_centaur_labirinto",28,39],["w_centaur_labirinto",8,40],["w_centaur_labirinto",22,40],["w_centaur_labirinto",13,39],["w_centaur_labirinto",10,36],["w_cyclops_labirinto",42,38],["w_cyclops_labirinto",35,36],["w_cyclops_labirinto",25,36],["w_cyclops_labirinto",38,40],["w_cyclops_labirinto",32,40],["w_cyclops_labirinto",30,36],["w_minotaur_labirinto",54,39],["w_minotaur_labirinto",48,36],["w_minotaur_labirinto",57,36],["w_minotaur_labirinto",46,40],["w_minotaur_labirinto",50,40],["w_asterio",58,40]],
@@ -27,6 +29,8 @@ const Lateral=(()=>{
  // de cada um; 12 linhas ou mais entre dois trechos, para a tela em pé não alcançar o vizinho.
  const hunt=(passo,vaga0,cena,nomes,vagas,linhas=[8,32])=>({passo,vaga0,chegada:[3,linhas[0]+2],faixas:nomes.map((nome,i)=>({y0:linhas[i],x0:0,x1:63,cena:cena+(i+1),nome})),
   passagens:linhas.slice(1).flatMap((y,i)=>[{x:63,y0:linhas[i],para:[2,y+2]},{x:0,y0:y,para:[61,linhas[i]+2]}]),vagas:vagas.map(([k,x,y])=>({k:'rpg_'+k,x,y,count:1,radius:0,seconds:30}))})
+ // Passagem para um trecho de outro andar. O servidor aceita a mesma ida e volta (world_command, servidor/inferno-e-praga.sql).
+ const liga=(Z,...q)=>({...Z,passagens:[...Z.passagens,...q]})
  const ZONAS={
   // A cidade, zona segura, onde todos se encontram: a praça (primeira faixa, onde se chega) e a rua do mercado, ligadas pelas pontas. A casa de
   // cada jogador é a última faixa, aberta pelo botão MINHA CASA ou pela porta no fim da praça: lá dentro ninguém vê ninguém.
@@ -44,7 +48,11 @@ const Lateral=(()=>{
   bosque:hunt(0,15100,'bosque',['Clareira de Sylvaren','Raízes Antigas'],VAGAS.bosque),
   olimpo:hunt(3,15200,'altheon',['Jardins de Altheon','Templo Suspenso'],VAGAS.olimpo),
   estige:hunt(4,15300,'nerethis',['Margens do Estige','Cripta Submersa'],VAGAS.estige),
-  hades:hunt(4,10000,'vorgath',['Portões de Vorgath','Campos de Lava','Trono de Hades'],VAGAS.hades,[8,32,20]),
+  // Vorgath tem seis trechos em dois andares: `liga` leva do Trono de Hades ao Ossário e de volta (as pontas são de zonas diferentes).
+  hades:liga(hunt(4,10000,'vorgath',['Portões de Vorgath','Campos de Lava','Trono de Hades'],VAGAS.hades,[8,32,20]),{x:63,y0:20,zona:'hades2',para:[2,10],nome:'Ossário dos Condenados'}),
+  hades2:liga(hunt(4,16200,'fundo',['Ossário dos Condenados','Bosque da Chama Azul','Cozinha do Diabo'],VAGAS.hades2,[8,20,32]),{x:0,y0:8,zona:'hades',para:[61,22],nome:'Trono de Hades'}),
+  // Só o zumbi que explode e as moscas (pedido do dono, 25/12/2026).
+  plague:hunt(3,16100,'plague',['Vila Empesteada','Ninho das Moscas'],VAGAS.plague),
   // Mapas que estavam fechados e voltaram com cenário de lado (23/12/2026). `templo` reúne os três andares das Ruínas de Cnossos.
   esgotos:hunt(3,15400,'esgoto',['Galerias do Esgoto','Poço da Roda'],VAGAS.esgotos),
   templo:hunt(3,15500,'cnossos',['Pátio das Estátuas','Templo Partido','Labirinto de Astério'],VAGAS.templo,[4,20,36]),
@@ -117,19 +125,35 @@ const Lateral=(()=>{
   window.RPRuptura?.praca(c,z,n,yh,cx,vw,t)
   for(const l of Z.lugares)if(l.f===n&&!l.mudo)nome(l.nome,origem(f)+l.px,yh-(l.alto||70),'#bfe3ff')
  }
- // Faixa com `espelho` (andares pares da dungeon): o cenário é virado em torno do meio dela. `tinta` escurece o cenário, nunca os personagens.
- const naCena=(c,f,x0,cx,vw,fn)=>{if(!f.espelho)return fn(cx);c.save();c.translate(2*x0+2048,0);c.scale(-1,1);fn(2*x0+2048-cx-vw);c.restore()}
+ // Setas no chão de cada ponta com passagem: a direita sempre avança (ouro), a esquerda sempre volta (azul), com o nome do trecho para onde vai.
+ // Passagem ainda fechada (dungeon com elite vivo) fica apagada. Pixel do tamanho do cenário: luz na aba de cima, sombra na de baixo, contorno de 1 px.
+ const TONS={avanca:['#fff0b4','#ffd36a','#c98f34'],volta:['#e2f3ff','#9fd4ff','#5a8fc4'],fechada:['#a59c91','#8b8177','#625a52']},prontas={}
+ function seta(tom,d){const k=tom+d;if(prontas[k])return prontas[k]
+  const c=document.createElement('canvas'),g=c.getContext('2d'),[luz,cor,sombra]=TONS[tom];c.width=25;c.height=29
+  const ponto=(i,j,q)=>{g.fillStyle=q;g.fillRect(d>0?i:24-i,j,1,1)},tem=(i,j)=>{const m=j>=0&&j<27?13-abs(13-j):-1;return m>=0&&i>=m&&i<m+9}
+  for(let j=-1;j<28;j++)for(let i=-1;i<24;i++)if(tem(i,j)){const m=13-abs(13-j);ponto(i+1,j+1,i===m+8||j===0?luz:j<14?cor:i===m?sombra:j>24?sombra:(i+j)%7?cor:sombra)}else if(tem(i-1,j)||tem(i+1,j)||tem(i,j-1)||tem(i,j+1))ponto(i+1,j+1,'#17100c')
+  return prontas[k]=c}
+ function setas(c,z,f,cx,vw,vh,t){
+  const Z=de(z),yh=(z.base+f.y0)*T,deitado=vw>vh&&document.body.classList.contains('rp-touch') // no celular deitado os botões e o painel ficam nas pontas
+  for(const q of Z.passagens||[]){if(q.y0!==f.y0)continue
+   const d=q.x>31?1:-1,fora=deitado?(d>0?112:78):46,x=f.x0*T+(d>0?(f.x1-f.x0+1)*T-fora:fora);if(x<cx-90||x>cx+vw+90)continue
+   const g=q.zona?q:Z.faixas.find(g=>q.para[1]>=g.y0&&q.para[1]<g.y0+LINHAS),fechada=d>0&&!!window.RPDungeon?.fechada(z,f),im=seta(fechada?'fechada':d>0?'avanca':'volta',d)
+   for(let k=0;k<3;k++){const vez=(t*2.2-k*.28)%1;c.globalAlpha=fechada?.55:.6+.4*max(0,1-abs((vez+1)%1-.2)*3.2);c.drawImage(im,round(x+d*(k*17-17)-12),yh+74)}
+   c.globalAlpha=1;c.font='13px Jersey,monospace';c.textAlign=d>0?'right':'left';c.lineWidth=3;c.strokeStyle='#1c1410';const tx=x+d*30,ty=yh+68
+   c.strokeText(g.nome,tx,ty);c.fillStyle=fechada?'#b3a99c':d>0?'#ffe2a0':'#cfe9ff';c.fillText(g.nome,tx,ty)}
+ }
  // Cenário da faixa onde o herói está. O contexto já vem deslocado pela câmera (coordenadas do mundo).
  api.desenha=(c,z,foco,cx,cy,vw,vh,t)=>{
   const f=api.faixa(z,foco),x0=origem(f),yh=(z.base+f.y0)*T;c.save();c.imageSmoothingEnabled=false
-  naCena(c,f,x0,cx,vw,x=>LateralCenas.fundo(c,f.cena,x0,yh,x,cy,vw,vh,t,f.tinta))
+  LateralCenas.fundo(c,f.cena,x0,yh,cx,cy,vw,vh,t,f.tinta)
+  if(!lar(f))setas(c,z,f,cx,vw,vh,t)
   if(de(z).moradores){if(lar(f))window.RPCasa?.desenha(c,x0,yh,cx,cy,vw,vh,t);servicos(c,z,f,cx,cy,vw,vh,t)}
   else window.RPDungeon?.desenha(c,z,f,x0,yh,cx,cy,vw,vh,t)
   for(const g of vizinhas(z,f))LateralCenas.carrega(g.cena) // o trecho vizinho já fica pronto
   c.restore()}
  // Por cima dos personagens: o primeiro plano da cena.
  api.frente=(c,z,foco,cx,cy,vw,vh)=>{const f=api.faixa(z,foco),x0=origem(f);c.save();c.imageSmoothingEnabled=false
-  naCena(c,f,x0,cx,vw,x=>LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,x,cy,vw,vh,worldTime));c.restore()}
+  LateralCenas.frente(c,f.cena,x0,(z.base+f.y0)*T,cx,cy,vw,vh,worldTime);c.restore()}
  // Mapa grande (M): as faixas uma embaixo da outra, sem vazio entre elas. `quadro` dá o tamanho em px; `noQuadro` leva um ponto do mundo para lá
  // (de 0 a 1) e `doQuadro` devolve a casa tocada. `mini` pinta o cenário e devolve false enquanto falta arte de alguma faixa. `foco` é um ponto do
  // mundo, em geral o herói: na cidade aparecem as ruas dela; dentro de casa, só a casa.
@@ -142,7 +166,6 @@ const Lateral=(()=>{
   return [max(f.x0,min(f.x1,floor((a*q.w+esq(f))/T))),z.base+f.y0+max(0,min(LINHAS-1,floor((y-n*(ALTO+VAO)-CEU)/T)))]}
  api.mini=(c,z,foco)=>{const q=api.quadro(z,foco);let ok=true;c.fillStyle='#131116';c.fillRect(0,0,q.w,q.h)
   for(const [n,f] of doMapa(z,foco).entries()){c.save();c.translate(0,n*(ALTO+VAO)+CEU);c.beginPath();c.rect(0,-CEU,q.w,ALTO);c.clip()
-   if(f.espelho){c.translate(2048,0);c.scale(-1,1)}
    c.translate(origem(f)-esq(f),0)
    const tem=LateralCenas.mini(c,f.cena,0,0);ok=tem&&ok
    // A casa vai inteira, com a paisagem da janela.
