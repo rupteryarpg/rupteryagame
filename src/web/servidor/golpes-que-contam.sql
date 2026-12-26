@@ -36,10 +36,10 @@ begin
     execute replace(src,de,para);
   end if;
   src:=pg_get_functiondef('rp_pixel_private.jogo_command(text,jsonb)'::regprocedure);
-  if position('longe_do_golpe' in src)=0 then
+  if position('longe_do_golpe' in src)=0 then -- o greatest( da frente fica: desfazer-quests.sql procura por ele
     de:='greatest(abs(a.x-coalesce(mob.x,mob.hx*32+16)),abs(a.y-coalesce(mob.y,mob.hy*32+16)))>32*(case';
     if array_length(string_to_array(src,de),1)<>2 then raise exception 'golpes-que-contam: a distância do golpe mudou em jogo_command'; end if;
-    execute replace(src,de,$t$rp_pixel_private.longe_do_golpe(a,(payload->>'x')::double precision,(payload->>'y')::double precision,t,coalesce(mob.x,mob.hx*32+16),coalesce(mob.y,mob.hy*32+16))>32*(case$t$);
+    execute replace(src,de,$t$greatest(0,rp_pixel_private.longe_do_golpe(a,(payload->>'x')::double precision,(payload->>'y')::double precision,t,coalesce(mob.x,mob.hx*32+16),coalesce(mob.y,mob.hy*32+16)))>32*(case$t$);
   end if;
   src:=pg_get_functiondef('rp_pixel_private.registrar_usos(jsonb,text,jsonb,jsonb,numeric)'::regprocedure);
   if position('least(12,greatest(0,coalesce((u->>1)' in src)=0 then

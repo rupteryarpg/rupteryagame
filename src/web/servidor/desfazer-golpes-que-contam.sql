@@ -16,7 +16,7 @@ begin
   src:=pg_get_functiondef('rp_pixel_private.registrar_usos(jsonb,text,jsonb,jsonb,numeric)'::regprocedure);
   execute replace(src,'least(12,greatest(0,coalesce((u->>1)','least(4,greatest(0,coalesce((u->>1)');
   src:=pg_get_functiondef('rp_pixel_private.jogo_command(text,jsonb)'::regprocedure);
-  src:=replace(src,$t$rp_pixel_private.longe_do_golpe(a,(payload->>'x')::double precision,(payload->>'y')::double precision,t,coalesce(mob.x,mob.hx*32+16),coalesce(mob.y,mob.hy*32+16))>32*(case$t$,
+  src:=replace(src,$t$greatest(0,rp_pixel_private.longe_do_golpe(a,(payload->>'x')::double precision,(payload->>'y')::double precision,t,coalesce(mob.x,mob.hx*32+16),coalesce(mob.y,mob.hy*32+16)))>32*(case$t$,
     'greatest(abs(a.x-coalesce(mob.x,mob.hx*32+16)),abs(a.y-coalesce(mob.y,mob.hy*32+16)))>32*(case');
   if position('longe_do_golpe' in src)>0 then raise exception 'desfazer-golpes-que-contam: jogo_command mudou'; end if;
   execute src;
