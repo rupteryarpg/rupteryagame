@@ -14,3 +14,12 @@ const faltam=[...citados].filter(n=>!EFEITOS[n]&&!Object.keys(EFEITOS).some(k=>n
 console.log('Efeitos OK · '+ids.size+' monstros com efeito · '+citados.size+' nomes conferidos · '+Object.keys(EFEITOS).length+' na lista')
 // As folhas dos chefes das quests são baixadas prontas: nenhuma pode ficar sem uso.
 {const todos=ler('efeitos-feras.js')+ler('efeitos-chefes.js')+ler('chefes-golpes.js'),sobram=Object.keys(QUESTFX).filter(n=>!todos.includes('qx-'+n));assert.deepEqual(sobram,[],'folha de quest sem uso: '+sobram)}
+// Erro de 26/12/2026: o brilho da passiva do Dragão só sabia onde fica a arma dos magos; no Anão ele quebrava, e o F repetia o erro a cada pedido até
+// a recarga acabar ("Reconectando"). Toda classe tem um ponto para o brilho, e um efeito que falha não segura a habilidade nem o envio.
+{const fx=ler('efeitos.js'),linha=n=>fx.split('\n').find(l=>l.startsWith('const '+n)),on=ler('world-online.js')
+ const ponto=new Function('RP_ESCALA','p','costumes',linha('ARMA=')+'\n'+linha('MAO=')+'\nreturn daArma')(new Proxy({},{get:()=>1}),{},{})
+ for(const id of ['glad','viking','dwarf','monk','arch','mage','pyro','clerig','cent','sam']){const q=ponto({id});assert(q?.length===2&&q.every(Number.isFinite),'sem ponto da arma: '+id)}
+ const corta=(de,ate)=>on.slice(on.indexOf(de),on.indexOf(ate,on.indexOf(de))),t={erros:0,usos:[],p:{cd:{f:0}}}
+ const jogo=new Function('t',`const p=t.p,worldTime=10,online=true,usos=t.usos,gestos=[],gesto=()=>{},alvoGolpe=()=>null,apressa=()=>{},RPLuta={heroi(){}},window={RPPassivas:{uso(){throw Error('efeito')}}},RPRelato={erro(){t.erros++}};let fHero=null,fReady=0;${corta('function noteF()','function state()')}${corta('function used(k)','function connection(')}return noteF`)(t)
+ jogo();t.p.cd.f=99;jogo();jogo();jogo();assert.deepEqual(t.usos.map(u=>u[0]),['f'],'o F tem de ser avisado uma vez só, mesmo com o efeito quebrado');assert.equal(t.erros,1)
+ console.log('Passiva OK · dez classes com ponto da arma · efeito quebrado não segura o envio')}
