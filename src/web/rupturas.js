@@ -46,7 +46,7 @@ const RPRuptura=window.RPRuptura=(()=>{
   log('Ruptura vencida: '+l.join(', '),'good')
   // Peça Primitiva (primitivos.json): com a mochila cheia, ela espera na bolsa trancada.
   const prim=[...(q.itens||[]),...(q.depot||[])].find(RPPrimitivos.tem)
-  if(prim){faixa('Item Primitivo!',nome(prim)+((q.itens||[]).includes(prim)?'':' · Mochila cheia: ele espera por você no depot.'),'primitivo',prim);window.RPSom?.raro?.(6)}
+  if(prim){faixa('Item Primitivo!',nome(prim)+((q.itens||[]).includes(prim)?'':' · Mochila cheia: ele espera por você no depot.'),'primitivo',prim);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)RPArte.raro(p,6);window.RPSom?.raro?.(6)}
   else if(ovo){faixa('Ovo de T-Rex!','Ele está na sua mochila. Adote o filhote ou venda no Mercado.','ovo');window.RPSom?.raro?.(5)}else faixa('Ruptura vencida',l.join(' · '),'chefe',Object.keys(G.mundos).find(k=>G.mundos[k].chefe===q.criatura))
  }
  const passar=r=>{ev=r.dungeon.ev;RPDungeon.abre(r.dungeon)},entrou=()=>log('Você entrou na ruptura: '+mundo(aqui()).nome+'.','good')

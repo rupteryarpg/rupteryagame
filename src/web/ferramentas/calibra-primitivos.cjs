@@ -1,6 +1,7 @@
 // Mede os itens Primitivos: cada herói com as melhores peças Míticas do jogo e, depois, com a Primitiva dele no lugar da arma ou da mão secundária.
 // Mostra o Poder, o dano médio por segundo (crítico, sangramento, penetração, velocidade e metade do dano em habilidades) e quantos golpes aguenta,
-// contra um chefe e contra os monstros do nível. Uso: node ferramentas/calibra-primitivos.cjs     Fora do Chromium: RP_CARGA=<módulo que devolve {J(código)}>
+// contra um chefe e contra os monstros do nível. Uso: node ferramentas/calibra-primitivos.cjs          node ferramentas/calibra-primitivos.cjs ritmo → quanto tempo leva para cair um
+// Fora do Chromium: RP_CARGA=<módulo que devolve {J(código)}>
 'use strict'
 // Faixa pedida ("bem fortes"): arma ou orbe bate de 25% a 45% mais que a Mítica; o escudo aguenta de 25% a 45% mais e ainda bate um pouco mais.
 const ALVO={dano:[25,45],aguenta:[25,45]}
@@ -31,7 +32,14 @@ async function carga(){
  if(process.env.RP_CARGA)return require(process.env.RP_CARGA)()
  const {iniciar}=require('../servidor/teste/jogo.cjs'),j=await iniciar({}),p=j.pagina;await j.entrar(p,'glad');return {J:c=>p.evaluate('(()=>{'+c+'})()'),fecha:()=>j.fechar()}
 }
+// Quanto tempo leva para cair um Primitivo, no ritmo de hoje: aberturas por dia e o lugar do T-Rex no rodízio (rupturas.json), chance de cada peça (primitivos.json).
+function ritmo(){
+ const R=require('../rupturas.json'),G=require('../primitivos.json'),mundos=R.rodizio||['dino'],rex=mundos.filter(k=>k==='dino').length/mundos.length,porDia=(R.cada?1440/R.cada:R.horarios.length)*rex,n=Object.keys(G.itens).length,q=1-(1-G.chance)**n
+ const dias=g=>1/(porDia*(1-(1-q)**g)),ouro=Object.values(G.espolio).reduce((a,e)=>a+e.chance*e.venda,0)
+ return {porDia,chance:q,dias:Object.fromEntries([1,5,10].map(g=>[g,Math.round(dias(g))])),doMeuHeroi:Math.round(1/(porDia*G.chance)),ouro:Math.round(ouro)}
+}
+if(process.argv[2]==='ritmo'){const r=ritmo();console.log(`T-Rex: ${(1/r.porDia).toFixed(1)} dias entre um e outro · Primitivo por vitória: ${(r.chance*100).toFixed(2)}% · em média, um a cada ${r.dias[1]} dias para quem vai em todos, ${r.dias[5]} dias num grupo de 5 e ${r.dias[10]} dias num grupo de 10 · o do próprio herói: ${r.doMeuHeroi} dias · ouro do espólio por vitória: ${r.ouro}`);process.exit()}
 if(require.main===module)(async()=>{const j=await carga(),r=await j.J('return ('+medir+')()');await j.fecha?.();const s=v=>(v>=0?'+':'')+v+'%'
  for(const x of r)console.log(String(x.L).padStart(3),x.ch.padEnd(7),x.id.padEnd(24),'Poder',x.poder[0],'→',x.poder[1],s(x.poder[2]).padStart(5),'| dano no chefe',s(x.chefe).padStart(5),'· nos bichos',s(x.dano).padStart(5),'| aguenta',s(x.golpes).padStart(5),'· do chefe',s(x.noChefe).padStart(5),'| antes',x.arma,'+',x.mao||'-','· depois +',x.maoDepois||'-')
  process.exit()})().catch(e=>{console.error(e);process.exit(1)})
-module.exports={medir,ALVO}
+module.exports={medir,ritmo,ALVO}
