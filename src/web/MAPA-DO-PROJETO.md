@@ -431,12 +431,29 @@ Regra do dono: "itens de bosses só devem cair de bosses e bosses ecos, nao deve
 | Dungeon, baú do Premier | sempre uma, da classe | Raro 50, Épico 32, Lendário 15, Mítico 3 |
 | Chefe de sala | 20%, mais as três peças dele | Comum 50, Incomum 28, Raro 13, Épico 6, Lendário 2,5, Mítico 0,5 |
 | Eco de chefe | só as peças daquele Eco | a de cada peça |
+| T-Rex Rubro, na Ruptura Ativa | 20% como chefe de sala, mais os Primitivos e o espólio dele | as de chefe, e Primitivo (0,1% cada peça) |
 | Ruptura de quest | como a hunt | até Épico |
 
 - A tabela única é [saque.json](saque.json) (`cat_config` chave `saque`): `tetoHunt` (3 = Épico) e `fora`, os espaços que saíram dos equipamentos (brinco, capa, cinto, pulseira) e não caem mais de lugar nenhum. A chance de cair não mudou: a parte do Lendário e do Mítico foi para o Épico.
 - Quem sorteia é `premiar` e `dungeon_bau`, trocados por [saque-e-dungeon.sql](servidor/saque-e-dungeon.sql) (volta: [desfazer-saque-e-dungeon.sql](servidor/desfazer-saque-e-dungeon.sql)); `fontes.js` repete a conta para a wiki. Peça nova com `fonte` (`w_*` ou `eco-*`) só cai daquele chefe ou Eco; sem `fonte`, segue a tabela.
 - Épico vai do nível 29 ao 53, Lendário do 38 ao 64 e Mítico do 49 ao 75: o equipamento de nível 54 ou mais só vem de chefe, Premier e baú. Isso inclui os conjuntos de classe de Vorgath (64) e das Profundezas (75).
 - Teste: [saque.cjs](servidor/teste/saque.cjs) sorteia cada hunt, chefe, Eco, dungeon e ruptura e reprova qualquer peça fora da regra (`VEZES=2000 TABELA=1` mostra a conta).
+
+### Itens Primitivos, do T-Rex Rubro (26/12/2026)
+
+Pedido do dono: "um pra cada heroi que a gente tem arma ou shield ou (orbe) eles deverão ser mais raros que os miticos, deverão vim do boss T-REX, junto com o troféu dele, couraça [...] mas o mais comum é vim um drop que vale 10mil de ouro"; "drop exclusivo da ruputura".
+
+| Herói | Peça | Chance por vitória |
+| --- | --- | ---: |
+| Knight, Viking, Anão, Monge | Krag (escudo), Skarn (machado), Gorrum (machado duplo), Ossar (bastão) | 0,1% cada |
+| Arqueiro, Arcanista, Piromante, Clériga | Vaelth (arco), Zhur (orbe), Kharn (cajado), Aurok (maça) | 0,1% cada |
+| Todos | Dente de T-Rex 10 mil, Couraça de T-Rex 25 mil, Troféu do T-Rex Rubro 100 mil de ouro | 80%, 25% e 3% |
+
+- **Números em um lugar só:** [primitivos.json](primitivos.json) (o que cada peça dá, chance, venda e espólio). [primitivos-itens.js](primitivos-itens.js) (`RPPrimitivos`, incluído em [armory.js](armory.js)) monta as peças, e `node servidor/gerar-primitivos.cjs` leva tudo para [servidor/primitivos.sql](servidor/primitivos.sql) (rode o catálogo antes). Volta: [servidor/desfazer-primitivos.sql](servidor/desfazer-primitivos.sql), que só tira a queda. Mudar só a chance, sem publicar: a linha está no topo do SQL.
+- **Sétima raridade**, índice 6, acima do Mítico: nome e cor em `rarities` ([armory.js](armory.js)), fundo na sétima faixa de `arte/entrada/raridades.webp` ([armory.css](armory.css), `--faixa`), feixe `raro-6`, cinco afixos na arma e quatro na mão secundária ([afixos.js](afixos.js) `QTD`), sempre três encaixes ([joias.json](joias.json) `slotsPorRaridade`, `joia_slots` no servidor). **Raridade nova:** esses mesmos lugares.
+- **Só do T-Rex:** as peças têm `fonte` `d_rex`; `premiar` sorteia cada uma quando ele cai, e o sorteio geral, a loja e o baú só pegam peça sem fonte. Mochila cheia: a peça vai para a bolsa trancada, e o espólio vira ouro. A ruptura de teste não paga. Entrada a partir do 30 (`nivelMin` em [rupturas.json](rupturas.json)); a peça pede nível 75, como as Míticas de classe.
+- **Força:** `node ferramentas/calibra-primitivos.cjs` compara cada herói com as melhores Míticas e, depois, com a Primitiva dele: a arma e o orbe batem de 26 a 46% mais; o escudo aguenta de 27 a 34% mais (de 50 a 58% contra chefe) e bate 6% mais. `node ferramentas/calibra-primitivos.cjs ritmo` diz quanto tempo leva, em média, para cair um: com o T-Rex 1 vez a cada 8 aberturas, um por mês num grupo de 10.
+- **Arte:** [arte/itens/primitivos.py](arte/itens/primitivos.py) desenha os 11 ícones e a moldura (`--cola`, `--moldura`); `python3 ferramentas/prova-itens.py <pasta> --primitivos` faz as folhas para o revisor. Teste: [servidor/teste/primitivos.cjs](servidor/teste/primitivos.cjs).
 
 ### Elites e Poeira Estelar
 
