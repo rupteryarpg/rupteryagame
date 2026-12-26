@@ -58,7 +58,7 @@ const book={
 // Custo de mana: o da ficha mais uma parte da mana máxima (Q 2%, E 3%, R 4%, F 5%). Nos níveis altos a mana sobrava;
 // assim o gasto cresce junto com a mana e as poções de mana entram na caçada. O servidor faz a mesma conta (registrar_usos).
 const PARTE_DA_MANA={q:.02,e:.03,r:.04,f:.05};
-function custoMana(k,base){return base>0?base+Math.round(((typeof p!=='undefined'&&p)?p.maxmp:0)*(PARTE_DA_MANA[k]||0)):0}
+function custoMana(k,base){return base>0?Math.round((base+Math.round(((typeof p!=='undefined'&&p)?p.maxmp:0)*(PARTE_DA_MANA[k]||0)))*(window.RPPassivas?.poupa()??1)):0}
 window.custoMana=custoMana;
 const custom=id=>['glad','cent','arch','dwarf','sam','clerig','mage','pyro','monk'].includes(id),mago=id=>id==='mage'||id==='pyro',point=o=>center(o.gx,o.gy),D=tileDistance;
 const unit=(a,b)=>dir8(b.gx-a.gx,b.gy-a.gy);

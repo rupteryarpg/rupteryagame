@@ -20,4 +20,22 @@
   "kharveth":{"nome":"Brasa de Kharveth","faz":"Depois de cada habilidade, você dá +{v}% de dano por 3 segundos.","tipo":"brasa","v":[5,7,10,12,15],"pilhas":1,"dura":3,"media":0.6,"ids":["set-cidadela-de-cinza"],"pecas":["sol-de-ambar","vigia-da-caldeira","peitoral-de-jade","aljava-de-azgarath","tomo-de-azgarath","bastao-de-azgarath","baculo-da-aurora","anel-da-bigorna","selo-das-brasas","pingente-do-coracao","gorjal-da-caldeira","relicario-da-chama","contas-da-forja"]},
   "vorgath":{"nome":"Fúria do Oni","faz":"Alvo com menos de 35% da vida recebe +{v}% de dano.","sinal":"Oni","tipo":"fraca","v":[5,7,10,12,15],"vida":35,"media":0.35,"ids":["set-selo-do-oni"],"pecas":["faixa-de-kuro","orbe-do-ladrao-de-almas","anel-do-oni","selo-do-abismo","pingente-do-sangue","gorjal-do-oni","rodela-do-oni","aljava-do-oni","relicario-do-eclipse","contas-do-oni"]},
   "morvane":{"nome":"Frio da Cripta","faz":"Alvo com mais de 75% da vida recebe +{v}% de dano.","sinal":"Cripta","tipo":"cheia","v":[5,7,10,12,15],"vida":75,"media":0.35,"ids":["set-cripta-lunar"],"pecas":["olho-do-ossario","codice-de-morvane","quebra-inverno","anel-da-cripta","selo-dos-esquecidos","pingente-da-vigilia","gorjal-da-cripta","paves-da-cripta","orbe-da-cripta","aljava-da-cripta","relicario-da-vigilia","contas-dos-esquecidos","lua-do-eclipse","lagrima-astral","aljava-das-rupturas","bastao-das-rupturas","lumenar"]}
+ },
+ "cheios":{
+  "set-guarda-real-de-eldravya":{"nome":"Muralha de Eldravya","faz":"Você recebe {v}% menos dano dos monstros.","tipo":"firme","v":8,"media":3},
+  "set-campeao-de-eldravya":{"nome":"Último Bastião","faz":"Quando a vida cai abaixo de {abaixo}%, você ganha um escudo de {v}% da vida. Volta em {volta} segundos.","tipo":"bastiao","v":25,"abaixo":35,"volta":30,"dura":10,"media":5},
+  "set-jarl-de-skaldheim":{"nome":"Banquete de Guerra","faz":"Cada monstro derrotado devolve {v}% da vida.","tipo":"abate","v":3,"media":3},
+  "set-trovao-de-skaldheim":{"nome":"Pele de Trovão","faz":"Com menos de {abaixo}% da vida, você recebe {v}% menos dano dos monstros.","tipo":"firme","v":20,"abaixo":50,"media":5},
+  "set-mestre-ferreiro-de-thrundar":{"nome":"Casca de Ferro","faz":"A cada {volta} segundos, um escudo segura até {v}% da vida.","tipo":"escudo","v":8,"volta":12,"media":3},
+  "set-forja-viva-de-thrundar":{"nome":"Coração da Forja","faz":"Em luta, você recupera {v}% da vida por segundo.","tipo":"regenera","quando":"luta","espera":5,"v":1,"media":5},
+  "set-mestre-de-ryukuzan":{"nome":"Corpo Leve","faz":"Você esquiva de {v}% dos golpes dos monstros.","tipo":"esquiva","v":8,"media":3},
+  "set-dragao-de-ryukuzan":{"nome":"Sopro do Dragão","faz":"Cada habilidade usada cura {v}% da vida.","tipo":"uso","v":4,"media":5},
+  "set-luar-de-sylvaren":{"nome":"Fôlego da Lua","faz":"Depois de {espera} segundos sem levar golpe, você recupera {v}% da vida por segundo.","tipo":"regenera","quando":"calmo","espera":4,"v":2,"media":3},
+  "set-crepusculo-de-sylvaren":{"nome":"Véu do Crepúsculo","faz":"Você esquiva de {v}% dos golpes dos monstros.","tipo":"esquiva","v":15,"media":5},
+  "set-magistrado-de-arka":{"nome":"Fonte de Arka","faz":"Você recupera {v}% da mana a cada {volta} segundos.","tipo":"fonte","v":1,"volta":2,"media":3},
+  "set-arquimago-de-arka":{"nome":"Escudo Arcano","faz":"A cada {volta} segundos, um escudo segura até {v}% da vida.","tipo":"escudo","v":15,"volta":10,"media":5},
+  "set-incendiario-de-arka":{"nome":"Fogo Contido","faz":"Suas habilidades gastam {v}% menos mana.","tipo":"poupa","v":20,"media":3},
+  "set-senhor-das-cinzas":{"nome":"Renascer das Cinzas","faz":"O golpe que derrubaria você deixa {v}% da vida. Volta em {volta} minutos.","tipo":"renasce","v":30,"volta":5,"media":5},
+  "set-sacerdotisa-de-kadesh-ael":{"nome":"Mãos de Kadesh-ael","faz":"As suas curas em você valem {v}% a mais.","tipo":"cura","v":25,"media":3},
+  "set-anjo-hazael":{"nome":"Luz de Hazael","faz":"A cura que passa da vida cheia vira escudo por {dura} segundos, até {v}% da vida.","tipo":"sobra","v":20,"dura":10,"media":5}
  }}

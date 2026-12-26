@@ -81,5 +81,8 @@
 :is(#kt,#kt-encanto,#rp-wiki) .fi-graus small{font:14px/1 Jersey,system-ui;color:inherit}:is(#kt,#kt-encanto,#rp-wiki) .fi-graus b{font:400 17px/1 Jersey,system-ui}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-nove{grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:2px}:is(#kt,#kt-encanto,#rp-wiki) .fi-nove b{font-size:15px}:is(#kt,#kt-encanto,#rp-wiki) .fi-veste{color:#ffe3a4!important}:is(#kt,#kt-encanto,#rp-wiki) .fi-nota{font:14px/1.1 Jersey,system-ui;color:#c9b48a}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-graus .fi-ja{color:#c9a868}:is(#kt,#kt-encanto,#rp-wiki) .fi-graus .fi-agora{color:#1c1206;border-color:#ffdf8d;background:linear-gradient(#ffe39a,#d99a34)}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-passiva .fi-graus .fi-agora :is(b,small){color:#1c1206!important}:is(#kt,#kt-encanto,#rp-wiki) .fi-passiva small.fi-nota{color:#c9b48a!important;font-size:14px}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-cheio{display:grid;gap:2px;margin-top:3px;padding-top:5px;border-top:1px solid #b98a3c80;opacity:.92}:is(#kt,#kt-encanto,#rp-wiki) .fi-cheio>small{font:14px/1 Jersey,system-ui;color:#c9b48a}:is(#kt,#kt-encanto,#rp-wiki) .fi-cheio>b{font:400 18px/1 Jersey,system-ui;color:#a9d8ff;text-shadow:0 1px #090a0e}
+:is(#kt,#kt-encanto,#rp-wiki) .fi-falta-set{display:flex;flex-wrap:wrap;gap:3px;align-items:center;color:#ffe3a4!important}:is(#kt,#kt-encanto,#rp-wiki) .fi-falta-set i{padding:1px 5px 2px;border:1px solid #6d4a2a;border-radius:2px;background:#0f0a09aa;color:#c9b48a;font-style:normal;font-size:15px;line-height:1}:is(#kt,#kt-encanto,#rp-wiki) .fi-aceso>b{color:#d6f0ff}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-canto{position:absolute;margin:0;left:14px;bottom:-3px;transform:scale(.58);filter:none}
 :is(#kt,#kt-encanto,#rp-wiki) .fi-afixos>*{position:relative}

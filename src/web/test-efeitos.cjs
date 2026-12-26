@@ -24,4 +24,6 @@ console.log('Efeitos OK · '+ids.size+' monstros com efeito · '+citados.size+' 
  jogo();t.p.cd.f=99;jogo();jogo();jogo();assert.deepEqual(t.usos.map(u=>u[0]),['f'],'o F tem de ser avisado uma vez só, mesmo com o efeito quebrado');assert.equal(t.erros,1)
  // Toda passiva da tabela tem o lampejo dela, e toda a que aparece no monstro tem a palavra.
  const T=JSON.parse(ler('passivas.json')),bloco=fx.slice(fx.indexOf('const PASSIVA={'),fx.indexOf('const passiva=('));for(const [k,g] of Object.entries({...T.chefes,...T.sets})){assert(new RegExp('[{,\\s]'+k+':[mo]=>').test(bloco),'passiva sem lampejo: '+k);assert(['brasa','cura'].includes(g.tipo)||g.sinal,'passiva sem palavra: '+k)}
+ // Do conjunto completo, todo efeito que age num instante (escudo, cura, pele, volta) tem o desenho dele.
+ for(const [id,g] of Object.entries(T.cheios))assert.equal(bloco.includes("'"+id+"':o=>"),!(['esquiva','fonte','poupa','cura'].includes(g.tipo)||g.tipo==='firme'&&!g.abaixo),'conjunto completo e desenho: '+id)
  console.log('Passiva OK · dez classes com ponto da arma · efeito quebrado não segura o envio')}
