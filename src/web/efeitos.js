@@ -20,8 +20,9 @@ const preso=(nome,o,seg,x={})=>toca(nome,0,0,{follow:o,volta:seg,some:.18,surge:
 // Em pixels da folha; a escala do herói (RP_ESCALA) leva para o tamanho do jogo.
 const ARMA=Object.fromEntries(Object.entries({mage:[29.7,-13.5],pyro:[26.4,-23.1],clerig:[27.5,-19.5],skel:[39,-36]}).map(([id,[x,y]])=>[id,[Math.round(x*RP_ESCALA[id]),Math.round(y*RP_ESCALA[id])]]));
 // O Arcanista com a aparência de esqueleto segura o cajado mais alto.
-const daArma=o=>ARMA[o.id==='mage'&&(o===p?costumes.mage:o.appearance)==='skel'?'skel':o.id];
-function arma(o,alvo){const [x,y]=daArma(o)||[12,-21],s=alvo&&Math.abs(alvo.x-o.x)>2?Math.sign(alvo.x-o.x):lado(o);return {x:o.x+s*x,y:o.y+y}}
+// Quem não tem ponto medido (guerreiros e Arqueiro) usa a altura da mão.
+const MAO=[12,-21],daArma=o=>ARMA[o.id==='mage'&&(o===p?costumes.mage:o.appearance)==='skel'?'skel':o.id]||MAO;
+function arma(o,alvo){const [x,y]=daArma(o),s=alvo&&Math.abs(alvo.x-o.x)>2?Math.sign(alvo.x-o.x):lado(o);return {x:o.x+s*x,y:o.y+y}}
 // Tiro que nasce na arma: só desenha à frente da ponta, para o rastro não passar por cima de quem lança.
 const saida=(a,b)=>({corte:[a.x,a.y,Math.atan2(b.y-a.y,b.x-a.x)],...giraXY(b.x-a.x,b.y-a.y)});
 const voa=(nome,a,b,t,o={})=>emit(nome,a.x,a.y,{to:b,duration:t,life:t,...saida(a,b),...o});
@@ -29,7 +30,9 @@ const depois=(t,fn)=>{const de=worldTime;fila.push({at:de+t,fn})};
 let fila=[];
 function passo(){mob.vigia();if(!fila.length)return;const ja=fila.filter(f=>worldTime>=f.at);fila=fila.filter(f=>worldTime<f.at&&f.at-worldTime<9);for(const f of ja)f.fn()}
 // A carga na arma acompanha quem conjura: `forte` acende o orbe inteiro, o ataque básico só um lampejo.
-const carga=(tom,o,forte)=>{const [x,y]=daArma(o),s=lado(o);forte?toca('ca-'+tom,s*x,y,{follow:o,flip:s<0}):toca('bt-'+tom,s*x,y,{follow:o,flip:s<0,ate:.2})};
+// Quem segura a arma longe da mão da frente: o lampejo acende na lâmina, no machado ou no punho, medido no herói parado.
+const LAMINA={dwarf:[-14,-27],glad:[-14,-9],viking:[-19,-18],monk:[16,-31],arch:[15,-21]};
+const carga=(tom,o,forte)=>{const [x,y]=LAMINA[o.id]||daArma(o),s=lado(o);forte?toca('ca-'+tom,s*x,y,{follow:o,flip:s<0}):toca('bt-'+tom,s*x,y,{follow:o,flip:s<0,ate:.2})};
 
 // ───────────── Pyromancer ─────────────
 const pyro={
@@ -96,7 +99,8 @@ const viking={
 // Passiva dos itens de chefe (passivas.js): um lampejo do efeito do próprio chefe quando ela acende.
 const PASSIVA={gryphon:m=>toca('gr-plumas',m.x,m.y-20,{flip:m.flip}),rider:m=>toca('cv-alma',m.x,m.y-6,{}),minotaur:m=>toca('mi-racha',m.x,m.y+6,{piso:true,flip:m.flip}),medusa:m=>toca('me-pedra',0,0,{follow:m,ate:.9}),
  dragon:o=>carga('fogo',o,false),demon:o=>toca('bt-sombra',o.x,o.y-20,{flip:o.flip}),rex:m=>toca('mb-mordida-p',m.x,m.y-12,{flip:m.flip})};
-const passiva=(k,o)=>{if(o&&typeof PASSIVA[k]==='function')PASSIVA[k](o)};
+// Desenho que falha não pode levar junto o golpe nem a habilidade: vira relato e o jogo segue.
+const passiva=(k,o)=>{if(!o||typeof PASSIVA[k]!=='function')return;try{PASSIVA[k](o)}catch(e){if(typeof RPRelato!=='undefined')RPRelato.erro(e,'passiva '+k)}};
 // ───────────── Anão ─────────────
 const dwarf={
  toque(x,y,k=1,s=1){toca('bt-fogo',x,y,{flip:s<0})},

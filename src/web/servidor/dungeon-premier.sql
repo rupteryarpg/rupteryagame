@@ -13,23 +13,24 @@
 --  4. elite_grade: Premier nos quatro andares. XP, ouro e Poeira pagam como Premier, porque a vida também é a de um, e a XP não encolhe
 --     por o bicho do primeiro andar estar 20% abaixo do herói mais alto. A chance de peça e o selo de cada andar
 --     ficam os de antes (dungeon_queda), e Lendário e Mítico continuam só do chefe e do baú.
--- Rode por último, depois de dev-dungeon.sql, junto com o site novo, e de novo sempre que dungeon.sql, saque-e-dungeon.sql, rupturas.sql, rupturas-mundos.sql,
+-- Rode por último, depois de dev-dungeon.sql e de menos-peso.sql, junto com o site novo, e de novo sempre que dungeon.sql, saque-e-dungeon.sql, rupturas.sql, rupturas-mundos.sql,
 -- dungeons-tres.sql ou dev-dungeon.sql rodarem. Rodar de novo não muda nada. Nenhuma conta, personagem ou item é alterado. Volta: desfazer-dungeon-premier.sql.
 update rp_pixel_private.cat_config set valor=(valor-'degraus'-'danoTodos')||'{"versao":3,"niveis":[80,87,94,97,100],"porPessoa":30}' where chave='dungeons';
 
-create or replace function rp_pixel_private.dungeon_topo(p_corrida uuid) returns int language sql stable set search_path='' as $$
-  select max(w.nivel) from rp_pixel_private.dungeon_visitas w where w.corrida=p_corrida
+-- Em plpgsql, como em menos-peso.sql: o banco guarda o plano. Elas rodam a cada golpe dentro da dungeon, e em nenhum das hunts.
+create or replace function rp_pixel_private.dungeon_topo(p_corrida uuid) returns int language plpgsql stable set search_path='' as $$
+begin return (select max(w.nivel) from rp_pixel_private.dungeon_visitas w where w.corrida=p_corrida); end
 $$;
 
-create or replace function rp_pixel_private.dungeon_pessoas(p_corrida uuid) returns int language sql stable set search_path='' as $$
-  select greatest(1,count(distinct w.user_id))::int from rp_pixel_private.dungeon_visitas w where w.corrida=p_corrida
+create or replace function rp_pixel_private.dungeon_pessoas(p_corrida uuid) returns int language plpgsql stable set search_path='' as $$
+begin return (select greatest(1,count(distinct w.user_id))::int from rp_pixel_private.dungeon_visitas w where w.corrida=p_corrida); end
 $$;
 
 -- Fora das dungeons do mapa (hunts, rupturas), sempre 1.
-create or replace function rp_pixel_private.dungeon_forca(p_i int) returns numeric language sql stable set search_path='' as $$
-  select coalesce((select 1+(rp_pixel_private.dungeon_pessoas(d.corrida)-1)*(c.valor->>'porPessoa')::numeric/100
+create or replace function rp_pixel_private.dungeon_forca(p_i int) returns numeric language plpgsql stable set search_path='' as $$
+begin return coalesce((select 1+(rp_pixel_private.dungeon_pessoas(d.corrida)-1)*(c.valor->>'porPessoa')::numeric/100
     from rp_pixel_private.dungeons d join rp_pixel_private.cat_config c on c.chave='dungeons'
-    where p_i between 20000 and 21199 and d.vaga=(p_i-20000)/100 and d.mapa<100 and d.evento is null),1)
+    where p_i between 20000 and 21199 and d.vaga=(p_i-20000)/100 and d.mapa<100 and d.evento is null),1); end
 $$;
 
 -- Nível de um monstro da dungeon para este herói, pela vaga dele: na dungeon, o mesmo para todos; na Ruptura Ativa, o do herói. Nulo fora das duas.
