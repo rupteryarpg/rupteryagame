@@ -1,7 +1,7 @@
 // Salas de chefe em party: toda habilidade e todo golpe do chefe contra um jogador aparece na tela do outro, com o mesmo aviso no chão e o mesmo dano.
 'use strict'
 const assert=require('node:assert/strict'),{duo}=require('./duo.cjs'),P='rp_pixel_private.'
-const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon'],quais=process.argv[2]?process.argv[2].split(','):TODOS
+const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon','w_rainha'],quais=process.argv[2]?process.argv[2].split(','):TODOS
 ;(async()=>{
  const j=await duo({hunt:0,niveis:150,rede:{meia:30,falha:0,trava:0}}),{v,o}=j
  await j.banco.sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)

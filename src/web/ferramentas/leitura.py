@@ -15,7 +15,7 @@ s=open(W+'variantes-cor.js',encoding='utf8').read();src=open(W+'lateral.js',enco
 C=json.loads(subprocess.check_output(['node','-e',"const s=require('fs').readFileSync('%svariantes-cor.js','utf8');console.log(JSON.stringify(new Function(s+';return RPCor.CORES')()))"%W]))
 V={}
 for l in src.split('\n'):
-    m=re.match(r'\s*([a-z]+):(\[\["[a-z].*\]\]),?\}?\s*$',l)
+    m=re.match(r'\s*([a-z0-9]+):(\[\["[a-z].*\]\]),?\}?\s*$',l)
     if m:V[m.group(1)]=json.loads(m.group(2))
 # hunt: (nome da cena sem o número, primeira linha de cada trecho)
 Z={'legacy':('cursed',[8,32]),'bosque':('bosque',[8,32]),'olimpo':('altheon',[8,32]),'estige':('nerethis',[8,32]),'esgotos':('esgoto',[8,32]),'templo':('cnossos',[4,20,36]),'atrio':('atrio',[8,32]),'ceu':('eter',[8,32]),'harpias':('harpias',[8,32]),'muralhas':('muralhas',[8,32]),'coroa':('coroa',[8,32]),'hades':('vorgath',[8,32,20]),'plague':('plague',[8,32]),'hades2':('fundo',[8,20,32])}

@@ -2,7 +2,7 @@
 //   node servidor/teste/chefes.cjs [w_gryphon,w_rider,...]        (rode o build antes)
 'use strict'
 const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),{robo}=require('./robo-chefes.cjs'),P='rp_pixel_private.',H=['glad','arch'],espera=ms=>new Promise(ok=>setTimeout(ok,ms))
-const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon'],quais=process.argv[2]?process.argv[2].split(','):TODOS
+const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon','w_rainha'],quais=process.argv[2]?process.argv[2].split(','):TODOS
 ;(async()=>{
  const j=await iniciar({atraso:40}),sql=j.banco.sql,a=j.pagina,b=await j.aba(1),g=[a,b]
  await sql(`insert into ${P}cat_config(chave,valor) values('chefes','{"primeira":2}') on conflict(chave) do update set valor=excluded.valor`);await sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)

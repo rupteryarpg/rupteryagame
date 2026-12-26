@@ -47,7 +47,8 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   await p.waitForTimeout(800);const depois=await heroi();assert(depois.kills>antes.kills&&depois.gold>antes.gold,'pagou')
   const w=(await sql('select extract(epoch from wakes-now()) s from rp_pixel_private.olimpo_spawns where i=$1',[vaga]))[0].s;assert(w>80000,'não renasce: '+w)
   // no mundo inteiro a ponta direita avança e a esquerda volta: cidade, caçadas, dungeons e rupturas
-  assert.deepEqual(await p.evaluate(()=>Object.entries(Lateral.zonas).flatMap(([k,Z])=>(Z.passagens||[]).filter(q=>{const de=Z.faixas.findIndex(f=>f.y0===q.y0),para=Z.faixas.findIndex(f=>q.para[1]>=f.y0&&q.para[1]<f.y0+Lateral.linhas);return !(q.x===63?para===de+1&&q.para[0]<12:q.x===0&&para===de-1&&q.para[0]>50)}).map(q=>[k,q.x,...q.para]))),[],'passagem para o lado errado')
+  assert.deepEqual(await p.evaluate(()=>Object.entries(Lateral.zonas).flatMap(([k,Z])=>(Z.passagens||[]).filter(q=>{const de=Z.faixas.findIndex(f=>f.y0===q.y0),para=Z.faixas.findIndex(f=>q.para[1]>=f.y0&&q.para[1]<f.y0+Lateral.linhas);// passagem para outro mapa (q.zona): só o lado conta, e a ida existe junto com a volta
+   if(q.zona)return !(Lateral.zonas[q.zona].passagens.some(v=>v.zona===k)&&(q.x===63?q.para[0]<12:q.x===0&&q.para[0]>50));return !(q.x===63?para===de+1&&q.para[0]<12:q.x===0&&para===de-1&&q.para[0]>50)}).map(q=>[k,q.x,...q.para]))),[],'passagem para o lado errado')
   // desce os três andares com cada um limpo
   const limpa=n=>sql(`update rp_pixel_private.olimpo_spawns set hp=null,wakes=now()+interval '1 day',generation=generation+1 where i between $1 and $1+24 and (wakes is null or wakes<now())`,[vaga+n*25])
   for(const [n,x,y,ex,ey] of [[0,63,3,3,16],[1,63,16,3,29],[2,63,29,3,42]]){
