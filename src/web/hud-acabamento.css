@@ -40,25 +40,25 @@ html body.rp-moba .topright button{background:linear-gradient(#1e1f2b,#11121a);b
 html body.rp-moba .topright button:hover:not(:disabled){border-color:var(--hud-ouro);color:#fff3d2}
 
 /* Convite de party na tela. */
-#rp-party-pop{position:fixed;z-index:70;top:68px;left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));display:grid;justify-items:center;gap:4px;padding:14px 16px 12px;text-align:center;
+:is(#rp-party-pop,#rp-segue){position:fixed;z-index:70;top:68px;left:50%;transform:translateX(-50%);width:min(320px,calc(100vw - 24px));display:grid;justify-items:center;gap:4px;padding:14px 16px 12px;text-align:center;
  background:var(--hud-cantos),linear-gradient(165deg,#1f212df8,#0b0c12f8 80%);border:1px solid var(--hud-ouro);border-radius:5px;box-shadow:var(--hud-moldura),0 0 0 4px #090a0f99;color:var(--hud-texto);font:13px/1.3 system-ui,sans-serif;animation:rp-pop-in .25s ease-out}
-#rp-party-pop[hidden]{display:none}
-#rp-party-pop small{font:700 10px/1 Georgia,'Times New Roman',serif;letter-spacing:2px;text-transform:uppercase;color:var(--hud-ouro)}
-#rp-party-pop b{font:24px/1 Jersey,monospace;color:var(--hud-ouro-claro);text-shadow:0 2px 0 #000;overflow-wrap:anywhere}
-#rp-party-pop i{display:block;width:100%;height:4px;margin:6px 0 4px;background:#090a0f;border:1px solid #292c3b}
-#rp-party-pop em{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8e7346,var(--hud-ouro-claro))}
-#rp-party-pop div{display:flex;gap:8px}
-#rp-party-pop button{min-width:104px;min-height:32px;padding:5px 12px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:linear-gradient(#262834,#15161e);color:#ecdcb6;font:600 12px system-ui,sans-serif;cursor:pointer}
-#rp-party-pop button.ok{border-color:var(--hud-ouro);background:linear-gradient(#5a7a43,#292c3b);color:#fff6da}
-#rp-party-pop button:hover{filter:brightness(1.15)}
+:is(#rp-party-pop,#rp-segue)[hidden]{display:none}
+:is(#rp-party-pop,#rp-segue) small{font:700 10px/1 Georgia,'Times New Roman',serif;letter-spacing:2px;text-transform:uppercase;color:var(--hud-ouro)}
+:is(#rp-party-pop,#rp-segue) b{font:24px/1 Jersey,monospace;color:var(--hud-ouro-claro);text-shadow:0 2px 0 #000;overflow-wrap:anywhere}
+:is(#rp-party-pop,#rp-segue) i{display:block;width:100%;height:4px;margin:6px 0 4px;background:#090a0f;border:1px solid #292c3b}
+:is(#rp-party-pop,#rp-segue) em{display:block;height:100%;width:100%;background:linear-gradient(90deg,#8e7346,var(--hud-ouro-claro))}
+:is(#rp-party-pop,#rp-segue) div{display:flex;gap:8px}
+:is(#rp-party-pop,#rp-segue) button{min-width:104px;min-height:32px;padding:5px 12px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:linear-gradient(#262834,#15161e);color:#ecdcb6;font:600 12px system-ui,sans-serif;cursor:pointer}
+:is(#rp-party-pop,#rp-segue) button.ok{border-color:var(--hud-ouro);background:linear-gradient(#5a7a43,#292c3b);color:#fff6da}
+:is(#rp-party-pop,#rp-segue) button:hover{filter:brightness(1.15)}
 #rp-party-toast{position:fixed;z-index:69;top:68px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none}
-#rp-party-pop:not([hidden])~#rp-party-toast{top:200px}
+:is(#rp-party-pop,#rp-segue):not([hidden])~#rp-party-toast{top:200px}
 #rp-party-toast p{margin:0;padding:7px 14px;border:1px solid var(--hud-ouro-escuro);border-radius:3px;background:#0d0f16f2;box-shadow:0 4px 12px #0009;color:var(--hud-texto);font:12px system-ui,sans-serif;transition:opacity .4s,transform .4s;animation:rp-pop-in .2s ease-out}
 #rp-party-toast p.fora{opacity:0;transform:translateY(-6px)}
 @keyframes rp-pop-in{from{opacity:0;transform:translate(-50%,-8px)}}
 #rp-party-toast p{animation-name:rp-toast-in}@keyframes rp-toast-in{from{opacity:0;transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){#rp-party-pop,#rp-party-toast p{animation:none}}
-body.rp-touch #rp-party-pop,body.rp-touch #rp-party-toast{top:44px}
+@media(prefers-reduced-motion:reduce){:is(#rp-party-pop,#rp-segue),#rp-party-toast p{animation:none}}
+body.rp-touch :is(#rp-party-pop,#rp-segue),body.rp-touch #rp-party-toast{top:44px}
 
 /* Retrato e atalhos têm âncoras independentes na arena do computador. */
 html body.rp-moba.rp-hud-pc .rp-player{

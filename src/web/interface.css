@@ -185,26 +185,26 @@ html body.rp-touch #rp-chefe small{left:-66px;right:-66px;top:30px;font-size:15p
 @media(orientation:portrait){html body.rp-touch #rp-chefe{top:118px;width:min(370px,calc(100% - 8px))}html body.rp-touch.rp-com-chefe #view #notice{top:170px!important}html body.rp-touch.rp-com-chefe :is(#kt-meter,.area-tag){display:none!important}}
 
 /* ───────── Painéis pequenos com a moldura fina ───────── */
-html body :is(#kt-meter,#battle-log,#rp-online,#ra-box,#rp-relato,#rp-cons-menu,#rp-party-pop,#rp-art-info,#rp-peer-menu){border:10px solid transparent!important;border-image:url(arte/entrada/ferro-fina.webp) 10/20px round!important;border-radius:0!important;background:var(--of-chapa) padding-box!important;background-color:#13141e!important;box-shadow:none!important;image-rendering:pixelated}
+html body :is(#kt-meter,#battle-log,#rp-online,#ra-box,#rp-relato,#rp-cons-menu,:is(#rp-party-pop,#rp-segue),#rp-art-info,#rp-peer-menu){border:10px solid transparent!important;border-image:url(arte/entrada/ferro-fina.webp) 10/20px round!important;border-radius:0!important;background:var(--of-chapa) padding-box!important;background-color:#13141e!important;box-shadow:none!important;image-rendering:pixelated}
 html body.rp-moba .area-tag{border:0 solid transparent;border-width:0 12px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;background:none!important;box-shadow:none;border-radius:0;height:34px;line-height:32px;padding:0 14px;font:400 18px/32px Jersey,monospace!important;letter-spacing:.8px;color:var(--if-ouro);text-shadow:var(--if-sombra);image-rendering:pixelated}
 html body.rp-moba .area-tag::before{content:none}
 html body.rp-moba #notice{border:0 solid transparent;border-width:0 10px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;background:none;border-radius:0;box-shadow:none;padding:5px 16px 7px;font:400 18px/20px Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);image-rendering:pixelated}
 
 /* ───────── Botões das janelas que tinham estilo próprio ───────── */
-html body :is(#ra-box,#rp-online,#rp-relato,#rp-party-pop,#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log,#rp-confirma) button:not(.rw-grip),html body #kt #kt-hud :is(.rw-content>button,.rp-if button,.rw-scale button){
+html body :is(#ra-box,#rp-online,#rp-relato,:is(#rp-party-pop,#rp-segue),#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log,#rp-confirma) button:not(.rw-grip),html body #kt #kt-hud :is(.rw-content>button,.rp-if button,.rw-scale button){
  --moldura:var(--of-tecla);--mp:var(--of-p-ferro);--letra:#f2dfb4;
  border:2px solid transparent!important;border-image:var(--mp) 4 fill/8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;min-height:30px;height:auto;padding:4px 9px 6px!important;
  font:400 18px/1 Jersey,monospace!important;letter-spacing:.2px;color:var(--letra)!important;text-shadow:var(--if-sombra)!important;image-rendering:pixelated;cursor:pointer}
 /* Botões pequenos das outras janelas: a plaqueta, que deixa espaço para o texto. */
 html body :is(#ol-guide #ol-rules button,#kt .rw-window .rw-bar :is(.rw-min,.rw-x),#kt #kt-gear .rw-acts button,#kt .rw-tools button,#kt #kt-catalog button:not(.rw-grip),.gd-win .gd-acoes button,.gd-win .gd-linha button,#sl-room .sl-loot button,#kt-encanto button.of-linha-b,#kt-encanto :is(button.lt-atalho,button.lt-trava,button.lt-limpa,button.lj-meu,button.dp-tudo,button.tr-fora),#vt .vt-row .rk-par button){border-image:var(--mp,var(--of-p-ferro)) 4 fill/8px stretch!important}
-html body :is(#ra-box #ra-done,#rp-party-pop button.ok,#rp-relato button.ok,#rp-relato [data-enviar]){--mp:var(--of-p-ouro);--letra:#fff6d6}
+html body :is(#ra-box #ra-done,:is(#rp-party-pop,#rp-segue) button.ok,#rp-relato button.ok,#rp-relato [data-enviar]){--mp:var(--of-p-ouro);--letra:#fff6d6}
 html body :is(#ra-box,#rp-online,#rp-hunt,#rp-estilo) button:is([aria-pressed=true],.on,.ra-playing,.active){--mp:var(--of-p-ativa);--letra:#fff0bc}
 html body :is(#ra-box #ra-x,#rp-online header button,#rp-hunt #rp-hunt-close,#rp-estilo header button){--mp:var(--of-p-rubro);width:32px;min-width:32px;height:32px;min-height:32px;padding:0 0 3px!important;font-size:22px!important}
-html body :is(#ra-box,#rp-online,#rp-relato,#rp-party-pop,#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log) button:not(.rw-grip):hover{filter:brightness(1.2)}
-html body :is(#ra-box,#rp-online,#rp-relato,#rp-party-pop,#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log) button:disabled{--mp:var(--of-p-apagado);--letra:#8f8d99;filter:none}
+html body :is(#ra-box,#rp-online,#rp-relato,:is(#rp-party-pop,#rp-segue),#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log) button:not(.rw-grip):hover{filter:brightness(1.2)}
+html body :is(#ra-box,#rp-online,#rp-relato,:is(#rp-party-pop,#rp-segue),#rp-peer-menu,#rp-hunt,#rp-estilo,#kt-meter,#battle-log) button:disabled{--mp:var(--of-p-apagado);--letra:#8f8d99;filter:none}
 
 /* ───────── Letra do jogo nas janelas que usavam a do sistema ───────── */
-html body :is(#rp-estilo,#rp-hunt,#rp-online,#ra-box,#rp-relato,#kt-meter,#battle-log,.gd-win,#kt-hud,#rp-peer-menu,#rp-party-pop,#rp-cons-menu,#rp-grupo) :is(p,label,span,small,b,strong,h2,h3,h4,h5,select,option,output,summary,li,em,td,th,textarea,input,div){font-family:Jersey,monospace!important;letter-spacing:.2px}
+html body :is(#rp-estilo,#rp-hunt,#rp-online,#ra-box,#rp-relato,#kt-meter,#battle-log,.gd-win,#kt-hud,#rp-peer-menu,:is(#rp-party-pop,#rp-segue),#rp-cons-menu,#rp-grupo) :is(p,label,span,small,b,strong,h2,h3,h4,h5,select,option,output,summary,li,em,td,th,textarea,input,div){font-family:Jersey,monospace!important;letter-spacing:.2px}
 html body :is(#rp-estilo,#rp-hunt,#rp-online,#ra-box,#rp-relato,.gd-win,#kt-hud):not(#rp-nada) :is(p,label,span,select,output,summary,li,td,th,textarea,input,small,b,strong){font-size:16px;line-height:1.12;text-transform:none}
 html body :is(#rp-estilo,#rp-hunt,#kt-hud,#rp-online,#ra-box):not(#rp-nada) :is(h3,h4,h5){font-size:18px!important;line-height:1.1;color:var(--if-ouro);text-shadow:var(--if-sombra);text-transform:none;letter-spacing:.4px}
 html body :is(#rp-estilo header b,#rp-hunt #rp-hunt-head b,#rp-online header strong,#kt-hud .rw-bar strong):not(#rp-nada){font-size:21px!important;color:var(--if-ouro);text-shadow:var(--if-sombra)}
@@ -364,12 +364,12 @@ html body #kt-encanto>p:not(#rp-nada){margin:6px 2px 8px;font:400 17px/1.14 Jers
 html body #kt-encanto h3:not(#rp-nada){font:400 19px/1 Jersey,monospace!important;color:var(--if-ouro)}
 html body #kt-encanto #kt-enc-l>.rk-compra{width:100%;text-align:center;justify-content:center}
 html body #kt-encanto #kt-enc-x{width:100%}
-html body #rp-party-pop:not(#rp-nada){gap:6px;padding:8px 14px 10px}
-html body #rp-party-pop:not(#rp-nada) small{font-size:16px!important;letter-spacing:1.4px;color:var(--if-ouro);text-transform:uppercase}
-html body #rp-party-pop:not(#rp-nada) b{font-size:26px}
-html body #rp-party-pop:not(#rp-nada) span{font-size:18px}
-html body #rp-party-pop i{height:8px;box-sizing:border-box;border:1px solid #07060a;outline:1px solid #6b4d28;background:#120e14}
-html body #rp-party-pop em{background:linear-gradient(#fff0a8 0 20%,#d39a34 20% 60%,#7d4d16 60%)}
+html body :is(#rp-party-pop,#rp-segue):not(#rp-nada){gap:6px;padding:8px 14px 10px}
+html body :is(#rp-party-pop,#rp-segue):not(#rp-nada) small{font-size:16px!important;letter-spacing:1.4px;color:var(--if-ouro);text-transform:uppercase}
+html body :is(#rp-party-pop,#rp-segue):not(#rp-nada) b{font-size:26px}
+html body :is(#rp-party-pop,#rp-segue):not(#rp-nada) span{font-size:18px}
+html body :is(#rp-party-pop,#rp-segue) i{height:8px;box-sizing:border-box;border:1px solid #07060a;outline:1px solid #6b4d28;background:#120e14}
+html body :is(#rp-party-pop,#rp-segue) em{background:linear-gradient(#fff0a8 0 20%,#d39a34 20% 60%,#7d4d16 60%)}
 html body :is(#rp-party-toast p,#rp-connection){border:0 solid transparent;border-width:0 12px;border-image:url(arte/entrada/ferro-placa.webp) 0 12 fill/0 24px stretch;background:none;border-radius:0;box-shadow:none;padding:6px 14px 9px;font:400 18px/1.1 Jersey,monospace;color:var(--if-letra);text-shadow:var(--if-sombra);image-rendering:pixelated}
 html body #rp-connection{color:#ffdc92}
 html body #rp-online:not(#rp-nada) :is(#rp-score,#rp-online-msg,#rp-party-status,#rp-party-invite,#rp-party-out,#rp-pvp-line,small){font-size:15px;line-height:1.15}

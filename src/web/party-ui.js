@@ -23,6 +23,11 @@ const css=document.createElement('style');css.textContent=`
 #rp-grupo .gp.longe s{color:#e6c36a}
 #rp-grupo .gp.off{filter:grayscale(1) brightness(.7)}
 #rp-grupo .gp.off s{color:#b9b9b9}
+#rp-grupo .gs{display:flex;flex-direction:column;gap:4px}
+#rp-grupo .gs button{min-height:26px;padding:3px 8px;border:1px solid #8c7447;border-radius:3px;background:linear-gradient(#15161df0,#0e0f14f0);color:#c9b88f;font:16px/1 Jersey,monospace;letter-spacing:.2px;text-shadow:0 1px #000;text-align:left;cursor:pointer}
+#rp-grupo .gs button[aria-pressed=true]{color:#9fe09a}
+#rp-grupo .gs button:not([aria-pressed]){color:#ffe6a9;border-color:#c6a161}
+#rp-grupo .gs button[hidden]{display:none}
 body.rp-touch #rp-grupo{left:8px;top:98px;width:150px;gap:3px}
 body.rp-touch #rp-grupo .gp{grid-template-columns:30px 1fr;padding:3px 5px 3px 3px;font-size:9px}
 body.rp-touch #rp-grupo .gp canvas{width:28px;height:28px}
@@ -79,6 +84,7 @@ function pintarPainel(){
   painel.append(el)
  }
  for(const [id,l] of linhas)if(!fica.has(id)){l.el.remove();linhas.delete(id)}
+ const pe=window.RPSegue?.rodape();if(pe)painel.append(pe);else painel.querySelector('.gs')?.remove()
 }
 
 // Mapa (M): um marcador por membro na mesma área; quem está em outra área aparece numa lista no canto.

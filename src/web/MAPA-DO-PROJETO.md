@@ -29,6 +29,7 @@ Este é o ponto de partida para pessoas e agentes de IA. Os links apontam para o
 | Animação, skin ou VFX | [game.js](game.js) → `RPFull`, `RPBestiary` | [poses.js](poses.js), [efeitos.js](efeitos.js), [class-fx.js](class-fx.js) |
 | Música, ataque, passos ou asas | [audio.js](audio.js) → `tracks`, `scene`, `cues`, `catalog` | [Ordem das amostras](audio-order.json) |
 | Login, multiplayer, grupo | [world-online.js](world-online.js) → `signIn`, `join`, `rpc`, `partyRequest` | [world-profile.js](world-profile.js) → `rpAccount` |
+| Party segue o líder: contagem, Ficar aqui, o que segura, botão Ir até o líder | [segue-lider.js](segue-lider.js) → `RPSegue` (`passo`, `preso`, `batalha`, `viaja`), incluído no fim de [world-online.js](world-online.js); chave e botão no painel de [party-ui.js](party-ui.js) | [servidor/segue-lider.sql](servidor/segue-lider.sql) → `lugar_de`, `party_lugar`, `seguir_lider` (volta: [desfazer-segue-lider.sql](servidor/desfazer-segue-lider.sql)); testes [segue-lider.cjs](servidor/teste/segue-lider.cjs) e, com duas telas, [segue-lider-tela.cjs](servidor/teste/segue-lider-tela.cjs) |
 | Luta igual na tela de todos: golpe de monstro, habilidade de chefe e de aliado | [luta-junta.js](luta-junta.js) (incluído no fim de [arts.js](arts.js)) → `alvo`, `anuncia`, `heroi`, `estado`, `recebe`, `repete`, `copia` | [servidor/luta-junta.sql](servidor/luta-junta.sql) → `luta_troca`; teste com duas telas em [servidor/teste/junto.cjs](servidor/teste/junto.cjs) |
 | Regras do servidor: XP, ouro, saque, loja, forja, dano | [autoridade.sql](servidor/autoridade.sql) → `jogo_command`, `premiar`, `registrar_usos`, `fazer_ficha` | [catalogo.sql](servidor/catalogo.sql), gerado por [gerar-catalogo.cjs](servidor/gerar-catalogo.cjs), e [habilidades.json](servidor/habilidades.json) |
 | Quantos jogam ao mesmo tempo: ritmo dos pedidos e fila do servidor | [world-online.js](world-online.js) → `cadencia`, `calmo`, `apressa` | [servidor/fila-por-andar.sql](servidor/fila-por-andar.sql) (volta: [desfazer-fila-por-andar.sql](servidor/desfazer-fila-por-andar.sql)); teste [concorrencia.cjs](servidor/teste/concorrencia.cjs) |
@@ -397,6 +398,12 @@ Pedido do dono (24/12/2026): "eu quero que cada boss seja unico a sua maneira, c
 - Para saber se está ligado: botão Online → quadro da party → "Ao vivo: ligado". O endereço do jogo com `#canal` no fim confere o Supabase sem entrar na conta. `servidor/teste/sem-canal.cjs` derruba o canal no meio da luta: o jogo segue pela consulta e religa sozinho.
 - Medido com rede de casa (36 ms): em party, o andar do aliado aparece com 0,12 s, a magia com 0,11 s e o golpe de monstro com 0,06 s; fora de party (só a consulta), 0,42 s, 0,23 s e 0,23 s.
 - Testes: `node servidor/teste/duo.cjs 30` mede o que um vê do outro (HUNT, CLASSES e SEM_CANAL=1 para comparar); `node servidor/teste/aliado.cjs` confere os seis chefes nas duas telas.
+
+### Jogando em party: quem segue o líder (26/12/2026)
+- O status da party traz `lugar` (onde o líder está) e `eu` (onde este herói está), cada um com uma chave `k` igual para quem está junto: `cidade`, `hunt/12`, `hunt/12/pvp`, `sala/…`, `dg/…` (dungeon, quest e ruptura). Lugar diferente: cartão de 3 s e viagem.
+- Hunt e cidade usam `Frontier.go`; sala, `Salas.seguir` (a entrada "Com a party" sem a janela); dungeon, quest e ruptura, op `seguir`. `seguir_lider` põe o herói na porta e chama a função de quem entra andando: regra de entrada nova vai nela, não aqui. Se a porta recusar ou levar a outro andar, tudo é desfeito.
+- Cada mudança do líder vale uma vez. Não vai: quem apertou Ficar aqui, quem saiu sozinho, sala em que o líder entrou só, líder que caiu, e a volta para a cidade de quem não estava com ele. Espera: 3 s sem levar golpe, janela aberta, herói caído, GvG, e lugar com prêmio ainda por ganhar (a de teste não segura). PvP só com o toque.
+- Lugar novo no jogo: devolva um `t` e um `k` em `lugar_de` e trate o `t` em `viaja` e `nome`.
 
 ### Jogando em party: golpe com alvo e monstros de teste
 - Cada golpe enviado ao servidor leva o monstro atacado (`gesture.alvo`, índice do spawn) e, no Anão, a direção (`dx`, `dy`). Quem vê o aliado
