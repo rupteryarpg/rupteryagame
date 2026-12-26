@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npm test",
+  "buildCommand": "VERCEL= npm test && npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install --no-audit --no-fund",
   "headers": [
