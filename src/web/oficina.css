@@ -88,7 +88,7 @@ html body :is(#sl-room,.gd-win) button,html body #mapOverlay #closeMap {
 }
 html body #vt button.rk-compra,html body #rp-mercado button.rk-compra,html body #ol-guide #ol-travel,
 html body #rp-lobby .rp-lobby-foot #rp-lobby-play,html body #gate-access .gate-controls #gate-submit,
-html body #kt #kt-gear :is(#kt-primary,#kt-quick),html body #kt-encanto button.rk-compra,html body #sl-room #sl-solo,html body .gd-win .gd-ok{
+html body #kt #kt-gear :is(#kt-primary,#kt-quick),html body #kt-encanto button.rk-compra,html body #sl-room #sl-actions:not(.sl-junto) #sl-solo,html body #sl-room .sl-junto #sl-party,html body .gd-win .gd-ok{
  --moldura:var(--of-mel);--mp:var(--of-p-ouro);--letra:#fff6d6;--let-sombra:#1d1f2a;
 }
 html body #vt #vt-close,html body #rp-mercado #mk-x,html body #ol-guide #ol-close,html body #sl-room #sl-close,html body .gd-win [data-fechar]{
@@ -410,7 +410,7 @@ html body.rp-moba.rp-hud-pc .rp-hud-acoes .rp-cons{background:#0e0f15!important;
  html body .gd-win .gd-acoes button{font-size:16px;padding:5px 6px 7px}
 }
 html body :is(#sl-room,.gd-win) [data-fechar]{--moldura:var(--of-rubro);--mp:var(--of-p-rubro);--letra:#ffe9d8;}
-html body #sl-room #sl-solo:disabled{--moldura:var(--of-apagado);--mp:var(--of-p-apagado);--letra:#8f8d99;}
+html body #sl-room #sl-actions:not(.sl-junto) #sl-solo:disabled,html body #sl-room .sl-junto #sl-party:disabled{--moldura:var(--of-apagado);--mp:var(--of-p-apagado);--letra:#8f8d99;}
 html body .gd-win .gd-linha>em{font:700 14px/1.2 system-ui,sans-serif;text-align:center}
 
 

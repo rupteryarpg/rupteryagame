@@ -51,6 +51,8 @@ const RPRuptura=window.RPRuptura=(()=>{
  }
  const passar=r=>{ev=r.dungeon.ev;RPDungeon.abre(r.dungeon)},entrou=()=>log('Você entrou na ruptura: '+mundo(aqui()).nome+'.','good')
  async function entrar(){fecha();if(!await pede('entrar',passar))return;visto=abre;entrou()}
+ // Entrou atrás do líder da party (segue-lider.js): o servidor já conferiu. Numa abertura de verdade, dá para voltar até o fim, como quem entrou pela praça.
+ const seguiu=r=>{fecha();passar(r);setTimeout(estado,1500)}
  // Sem mundo: entra na de teste que já está aberta, a minha ou a de alguém da party.
  async function testar(k){fecha();if(await pede('testar',passar,k?{mundo:k,direto}:{}))entrou()}
  // ---------- lá dentro ----------
@@ -152,7 +154,7 @@ const RPRuptura=window.RPRuptura=(()=>{
  function teste(){
   const s=el('section','rup-teste'),g=el('div','rup-mundos'),m=el('label',''),c=el('input','');c.type='checkbox';c.checked=direto;c.onchange=()=>{direto=c.checked};m.append(c,el('span','','Ir direto para o chefe, sem as hordas'))
   for(const k of CHAVES){const b=el('button','dv');b.type='button';b.dataset.mundo=k;b.append(el('b','',nomeChefe(k)),el('small','',mundo(k).nome));b.onclick=()=>testar(k);g.append(b)}
-  s.append(el('h3','','Abrir uma ruptura para testar'),g,m,el('p','','Abre na hora, em qualquer nível. Quem está na sua party pode entrar pela praça. Não dá prêmio, XP nem ouro.'));return s
+  s.append(el('h3','','Abrir uma ruptura para testar'),g,m,el('p','','Abre na hora, em qualquer nível. Quem segue você na party vai junto; os outros entram pela praça. Não dá prêmio, XP nem ouro.'));return s
  }
  // ---------- o chefe na janela ----------
  // O quadro certo de uma folha: em tira ou em grade (cols), com ordem própria (seq).
@@ -209,5 +211,5 @@ const RPRuptura=window.RPRuptura=(()=>{
  // De quanto em quanto tempo falar com o servidor: devagar na espera do acampamento; com gente junto na luta, um passo fixo. 0: o ritmo de sempre.
  const ritmo=n=>!ev||!RPDungeon.estado().corrida?.ev?0:!horda()?G.ritmoMs[0]:n?G.ritmoMs[n>4?2:1]:0
  const esperaHorda=()=>{const n=RPDungeon.estado().andar;return !!ev&&!vencida()&&(n===3||!passa(n))}
- return {G,mundo,mapaDe,podeTestar,teste,testar,ritmo,esperaHorda,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,daVez,proximo,testando,ev,visto,fase:fase(),entra:entra()}),chefe:()=>monsters.find(m=>CHEFES.has(m.id)&&m.cfg.arena)}
+ return {G,mundo,mapaDe,podeTestar,teste,testar,ritmo,esperaHorda,noNivel,adormece,servidor,saiu,passa,porque,objetivo,relogio,limpo,vencida,desenha,praca,alvoDaPraca,clique,pertoDaPorta,podeEntrar:()=>pertoDaPorta()&&vivo(),janela,entrar,seguiu,estado,faixa,falta:()=>abre-agora(),alvo:()=>false,ponto:()=>null,ver:()=>({abre,depois,daVez,proximo,testando,ev,visto,fase:fase(),entra:entra()}),chefe:()=>monsters.find(m=>CHEFES.has(m.id)&&m.cfg.arena)}
 })();

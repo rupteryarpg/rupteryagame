@@ -148,7 +148,7 @@ const DevMenu=(()=>{
  }
  // ---------- janela ----------
  function say(t,bad){
-  const n=win?.body.querySelector('.dv-say');if(n){n.textContent=t;n.classList.toggle('bad',!!bad)}
+  const n=win?.body.querySelector('.dv-aviso');if(n){n.textContent=t;n.classList.toggle('bad',!!bad)}
   if(bad)notify(t)
  }
  const css=`#kt-dev .rw-content{display:flex;flex-direction:column;gap:7px;padding:7px 8px 9px;font:12px system-ui}
@@ -156,6 +156,9 @@ const DevMenu=(()=>{
 #kt-dev h4{margin:4px 0 0;font:700 11px system-ui;letter-spacing:1px;text-transform:uppercase;color:#d8b56a}
 #kt-dev .dv-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 #kt-dev .dv-row>span{color:#a99c7d;min-width:74px}
+#kt-dev .dv-meu-nivel{margin:0}
+#kt-dev .dv-meu-nivel>span{flex:0 0 100%}
+#kt-dev .dv-meu-nivel [type=submit]{margin-left:auto}
 #kt-dev button.dv{background:#17181e;color:#efe3c4;border:1px solid #6f5c36;border-radius:2px;padding:3px 7px;font:12px system-ui;cursor:pointer}
 #kt-dev button.dv:hover{border-color:#d8b56a;background:#202129}
 #kt-dev button.dv.on{background:#242634;border-color:#e7c674;color:#fff3cf}
@@ -164,6 +167,8 @@ const DevMenu=(()=>{
 #kt-dev .dv-list button{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kt-dev .dv-salas button{white-space:normal}
 #kt-dev input[type=search]{width:100%;box-sizing:border-box;background:#0f0f15;color:#efe3c4;border:1px solid #6f5c36;padding:4px 6px;font:12px system-ui}
+#kt-dev .dv-nivel{width:52px;box-sizing:border-box;background:#0f0f15;color:#efe3c4;border:1px solid #6f5c36;padding:3px 4px;font:13px system-ui;text-align:center;appearance:textfield;-moz-appearance:textfield}
+#kt-dev .dv-nivel::-webkit-inner-spin-button{appearance:none;-webkit-appearance:none;margin:0}
 #kt-dev label{display:flex;gap:6px;align-items:center;color:#d9ccaa}
 #kt-dev .dv-say{min-height:16px;color:#9fe0b0}#kt-dev .dv-say.bad{color:#ff9a8a}
 #kt-dev .dv-foot{display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid #212330;padding-top:6px}`
@@ -196,6 +201,7 @@ const DevMenu=(()=>{
   for(const b of B.querySelectorAll('[data-grade]'))b.classList.toggle('on',+b.dataset.grade===grade)
   for(const b of B.querySelectorAll('[data-count]'))b.classList.toggle('on',+b.dataset.count===count)
   B.querySelector('.dv-chefes').checked=Salas.liberados()
+  {const c=B.querySelector('.dv-nivel');if(document.activeElement!==c)c.value=p.level}
   const live=spawned.filter(m=>!m.dead).length,rm=B.querySelector('.dv-clear')
   rm.textContent='Remover os de teste ('+live+')';rm.disabled=!spawned.length
  }
@@ -204,15 +210,16 @@ const DevMenu=(()=>{
   const st=document.createElement('style');st.textContent=css;document.head.append(st)
   win=Armory.widget('dev','Menu DEV',{width:340,height:Math.min(560,innerHeight-90),minW:250,minH:200})
   const B=win.body
-  B.innerHTML='<button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
+  B.innerHTML='<form class="dv-row dv-meu-nivel" novalidate><span>Meu nível</span><button type="button" class="dv" data-passo="-10">−10</button><button type="button" class="dv" data-passo="-1">−1</button>'+
+   '<input type="number" class="dv-nivel" min="1" max="200" step="1" inputmode="numeric" aria-label="Meu nível, de 1 a 200"><button type="button" class="dv" data-passo="1">+1</button><button type="button" class="dv" data-passo="10">+10</button><button type="submit" class="dv">Mudar</button></form>'+
+   '<div class="dv-say dv-diz" role="status" hidden></div><button type="button" class="dv dv-itens">Criar itens na mochila</button>'+
    '<div class="dv-rupturas"></div><h4>Chefes de sala</h4><label><input type="checkbox" class="dv-chefes"> Chefes liberados: sem horário e sem a espera de 24 horas</label>'+
    '<div class="dv-list dv-salas"></div><p class="dv-note">Entra direto na sala, com a party se você estiver em uma. Luta de teste: não dá prêmio nem conta como vitória.</p>'+
-   '<div class="dv-row"><span>Meu nível</span>'+[1,10,50,100,150,200].map(n=>'<button type="button" class="dv" data-nivel="'+n+'">'+n+'</button>').join('')+'</div>'+
    '<h4>Monstros de teste</h4><p class="dv-note">Monstros de teste aparecem a 4 SQM de você. Só você os vê, e eles não dão XP, ouro nem itens.</p>'+
    '<div class="dv-row"><span>Grau (elite)</span>'+GRADES.map((g,i)=>'<button type="button" class="dv" data-grade="'+i+'">'+g+'</button>').join('')+'</div>'+
    '<div class="dv-row"><span>Quantidade</span>'+[1,3,5].map(n=>'<button type="button" class="dv" data-count="'+n+'">'+n+'</button>').join('')+'</div>'+
    '<label><input type="checkbox" class="dv-protect" checked> Não tomar dano dos monstros de teste</label>'+
-   '<div class="dv-say" role="status"></div>'+
+   '<div class="dv-say dv-aviso" role="status"></div>'+
    '<h4>Desta hunt</h4><div class="dv-list dv-here"></div>'+
    '<h4>Ecos</h4><div class="dv-list dv-echo"></div>'+
    '<h4>Todos os monstros</h4><input type="search" class="dv-q" placeholder="Buscar pelo nome"><div class="dv-list dv-all"></div>'+
@@ -225,10 +232,25 @@ const DevMenu=(()=>{
   }
   for(const b of B.querySelectorAll('[data-grade]'))b.onclick=()=>{grade=+b.dataset.grade;refresh()}
   for(const b of B.querySelectorAll('[data-count]'))b.onclick=()=>{count=+b.dataset.count;refresh()}
-  // Nível de teste: muda o nível do personagem ativo no servidor (só a conta do dono é aceita lá) e recarrega o jogo.
-  for(const b of B.querySelectorAll('[data-nivel]'))b.onclick=async()=>{
-   if(!window.RPWorld?.live()){say('Entre no mundo online para mudar o nível.');return}
-   try{const a=await RPWorld.doing('dev_nivel',{nivel:+b.dataset.nivel});if(a.erro){say(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':'Não foi possível mudar o nível.');return}location.reload()}catch{say('Sem resposta do servidor.')}
+  // Nível de teste, de 1 a 200: o número digitado (Enter ou Mudar) ou os passos. Quem muda é o servidor, e só para a conta do dono. Cliques seguidos num passo viram um pedido só.
+  {const campo=B.querySelector('.dv-nivel'),certo=v=>Math.max(1,Math.min(200,Math.round(v)));let espera=0,indo=false
+   const diz=(t,ruim)=>{const n=B.querySelector('.dv-diz');n.hidden=false;n.textContent=t;n.classList.toggle('bad',!!ruim)}
+   const muda=async()=>{
+    clearTimeout(espera);espera=0
+    if(indo){espera=setTimeout(muda,150);return}
+    if(!window.RPWorld?.live())return diz('Entre no mundo online para mudar o nível.',true)
+    if(!campo.value.trim()||!Number.isFinite(+campo.value))return diz('Digite um nível de 1 a 200.',true)
+    const n=certo(+campo.value);campo.value=n;if(n===p.level)return diz('Você já está no nível '+n+'.')
+    indo=true
+    try{
+     const a=await RPWorld.doing('dev_nivel',{nivel:n})
+     if(a.erro)diz(a.erro==='sem_permissao'?'O servidor só aceita isso da conta do dono.':'Não foi possível mudar o nível.',true)
+     else{if(!p.dead){p.hp=p.maxhp;p.mp=p.maxmp}updateUI();diz('Nível '+p.level+'.')}
+    }catch{diz('Sem resposta do servidor.',true)}finally{indo=false;if(!espera&&document.activeElement!==campo)campo.value=p.level}
+   }
+   // Formulário: o Enter chega por ele, porque moba.js segura as teclas digitadas em qualquer campo.
+   B.querySelector('.dv-meu-nivel').onsubmit=e=>{e.preventDefault();muda()}
+   for(const b of B.querySelectorAll('[data-passo]'))b.onclick=()=>{campo.value=certo((+campo.value||p.level)+ +b.dataset.passo);clearTimeout(espera);espera=setTimeout(muda,250)}
   }
   B.querySelector('.dv-protect').onchange=e=>{protect=e.target.checked}
   B.querySelector('.dv-chefes').onchange=e=>{Salas.liberar(e.target.checked);refresh();say(e.target.checked?'Chefes liberados.':'Chefes no horário normal.')}

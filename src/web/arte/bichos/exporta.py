@@ -45,5 +45,6 @@ for est,fps,rep in ordem:
             ImageDraw.Draw(o).text((12,6),NOME[est],font=f,fill=(255,240,190),stroke_width=2,stroke_fill=(20,30,20))
             fs.append(o.convert('P',palette=Image.ADAPTIVE,colors=64));du.append(round(1000/fps/10)*10)
     if est=='death':du[-1]=1100
-fs[0].save('/home/claude/work/entrega/Bichos_iniciais_animacoes.gif',save_all=True,append_images=fs[1:],duration=du,loop=0)
+import tempfile
+fs[0].save(os.path.join(os.environ.get('OUT') or tempfile.gettempdir(),'Bichos_iniciais_animacoes.gif'),save_all=True,append_images=fs[1:],duration=du,loop=0)
 print(len(fs),'quadros')

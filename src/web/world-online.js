@@ -35,7 +35,10 @@ function glide(o,now){
  const a=r[0],b=r[1]||a,k=b===a?1:clamp((o.head-a.t)/(b.t-a.t),0,1),near=k<.5?a:b;
  // Correção de rota sem salto: fora do ritmo, o corpo alcança o ponto certo correndo, em vez de pular até ele.
  // Aliado ao vivo no fim do último passo conhecido, sem aviso de que parou: a rede engasgou. Ele segue no mesmo rumo por até um quarto de segundo.
- const u=r.at(-1),segue=o.aoVivo&&!u.parou&&u.vx!=null&&o.head>u.t?Math.min(250,o.head-u.t):0;
+ const u=r.at(-1);
+ // Se dali saiu um golpe, ele parou ali, mesmo que o aviso de parada tenha se perdido.
+ for(const q of o.cues)if(q.gesture?.de&&Math.hypot(q.gesture.de.x-u.x,q.gesture.de.y-u.y)<5)u.parou=true;
+ const segue=o.aoVivo&&!u.parou&&u.vx!=null&&o.head>u.t?Math.min(250,o.head-u.t):0;
  const speed=b===a||k>=1?0:Math.hypot(b.x-a.x,b.y-a.y)/Math.max(.05,(b.t-a.t)/1000);
  const px=segue?u.x+u.vx*segue:a.x+(b.x-a.x)*k,py=segue?u.y+u.vy*segue:a.y+(b.y-a.y)*k,ex=px-o.rx,ey=py-o.ry,falta=Math.hypot(ex,ey),anda=Math.max(165,speed*1.35,falta*6)*dt+.5;
  if(falta>anda&&falta<160){o.rx+=ex/falta*anda;o.ry+=ey/falta*anda}else{o.rx=px;o.ry=py}
@@ -637,7 +640,7 @@ function peerActors(){
 const POSE={clerig:{q:['attack',.5],a:['attack',.5]},arch:{f:['alto',.45]},monk:{q:['sopro',.72],e:['pulo',.26],r:['queda',.62]}};
 function drawPeer({v,now}){
  // Voltou a andar: a pose do golpe acaba (o herói para para bater, game.js).
- const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>240;
+ const pose=(POSE[v.class_id]?.[v.gesto]?.[1]||.45)*1000,solto=v.walking&&now-((v.animUntil||-1e9)+10-pose)>190;
  const casting=(v.attacking||v.animUntil>now)&&!solto,doi=!casting&&v.dorAte>now,[qual,dura]=doi?['hurt',.24]:v.animUntil>now&&POSE[v.class_id]?.[v.gesto]||['attack',.45],furia=v.class_id==='viking'&&v.furiaAte>worldTime&&v.hp>0;
  const o={id:v.class_id,appearance:v.outfit,x:v.rx,y:v.ry,dir:v.dir,flip:v.flip,moving:v.walking,dead:v.hp<=0,phase:0,action:casting||doi?qual:null,actionStart:worldTime-(doi?dura-(v.dorAte-now)/1000:v.animUntil>now?dura-(v.animUntil-now)/1000:.17),actionEnd:worldTime+.1,actionDur:dura,furia};
  if(furia&&v.corpo)RPArte.viking.furia(v.corpo);
@@ -779,6 +782,8 @@ Object.assign(window.RPWorld,{
  // A vida de quem está perto é a da luta, que chega a cada pedido (vidaViva); a do status é a de quem está longe.
  grupo:()=>(partyState?.party_id?partyState.members:[]).filter(m=>m.id!==self?.id).map(m=>{const v=peers.get(m.id);return {...m,online:m.online||!!v,perto:!!v,vida:vidaViva(v)??m.vida,x:v?v.rx:m.x,y:v?v.ry:m.y}}),
  lider:()=>partyState?.party_id?partyState.leader:null,
+ // Onde o líder está e onde este herói está, vistos pelo servidor (servidor/segue-lider.sql). Só para quem segue: segue-lider.js.
+ lugares:()=>partyState?.party_id&&'lugar' in partyState?{party:partyState.party_id,lider:partyState.lugar,eu:partyState.eu,visto:partyState.visto,nick:partyState.members.find(m=>m.leader)?.nick||''}:null,avisoParty:partyToast,
  souLider:()=>!!partyState?.party_id&&partyState.leader===self?.id,
  allies:()=>[...peers.values()].filter(v=>v.hp>0&&isPartyMember(v.id)).map(v=>({id:v.id,x:v.rx,y:v.ry}))
 });
@@ -832,6 +837,7 @@ async function pulse(){
 pulse();display();
 })();
 // @include party-ui.js
+// @include segue-lider.js
 // @include guilda.js
 // @include gvg.js
 // @include relatos.js

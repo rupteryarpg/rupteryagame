@@ -121,29 +121,32 @@ const Salas=(()=>{
    }else{if(m.wReplica)m.fila=[];m.wReplica=0}
    return {agora:result.agora,luta:result.luta,players:result.players.map(v=>({...v,y:v.y+y0}))}
  }
- async function enter(party){
-   if(entering||run||loading||p.dead||echo||locks[chosen]>Date.now()&&!semHora())return
-   const id=chosen,hero=p,net=online(),token=request
+ // seguindo: atrás do líder da party (segue-lider.js), sem a janela. Devolve o motivo quando não entra.
+ async function enter(party,seguindo){
+   if(entering||run||p.dead||!seguindo&&(loading||echo||locks[chosen]>Date.now()&&!semHora()))return seguindo?'Não foi possível agora.':undefined
+   const id=seguindo||chosen,hero=p,net=online(),token=request,vale=()=>hero===p&&!p.dead&&(seguindo||menu.open&&token===request)
    entering=true
    try{
      if(!net&&party){hint(msg.party);return}
      if(leaving){await leaving;leaving=null}
-     if(hero!==p||p.dead||!menu.open||token!==request)return
-     const a=net?await RPWorld.room('enter',{boss:id,party,v:2,...(dev()?{teste:true}:{})}):{}
-     if(hero!==p||p.dead||!menu.open||token!==request){
+     if(!vale())return seguindo?'Não foi possível agora.':undefined
+     const a=net?await RPWorld.room('enter',{boss:id,party,v:2,...(dev()&&!seguindo?{teste:true}:{})}):{}
+     if(!vale()){
        if(net&&a.run)RPWorld.room('leave',{run:a.run}).catch(()=>{})
        return
      }
+     if(a.error&&seguindo)return a.error==='fechada'?fechadaTxt():msg[a.error]||'Entrada indisponível.'
      if(a.error){if(a.janela)setJanela(a.janela);hint(a.error==='fechada'?fechadaTxt():msg[a.error]||'Entrada indisponível.');timers();return}
      const z=arena(id),cfg=Ecos.balance({...MOB_TYPES[id],room:true,zone:z.id})
      delete cfg.units
      cfg.hp=Math.round(cfg.hp*CFG.vidaX);cfg.dmg=Math.max(1,Math.round(cfg.dmg*CFG.danoX*FORCA.golpe*(FORCA.ajuste[id]||1)));cfg.magiaX=FORCA.magiaDe?.[id]||FORCA.magia;cfg.espera=FORCA.espera;cfg.piso=FORCA.piso*(FORCA.ajuste[id]||1);cfg.teto=FORCA.teto
      const mob=Ecos.actor(id,cfg,38,z.base+24);mob.nextSkill=worldTime+3;if(a.max)mob.maxhp=a.max;mob.hp=a.hp??mob.maxhp
      run={z,mob,key:a.run,teste:!!a.teste,seq:a.seq||0,damage:0,force:0,sent:0,net,hero}
-     menu.close();button.hidden=true
+     if(menu.open)menu.close();button.hidden=true
      if(mapOpen)toggleMap(false)
      Frontier.enterRoom(z,mob)
-   }catch(e){if(run)exit();hint('Falha ao entrar na sala. Verifique a conexão.');console.warn('Sala',e.message)}
+     return ''
+   }catch(e){if(run)exit();hint('Falha ao entrar na sala. Verifique a conexão.');console.warn('Sala',e.message);return seguindo?'Falha ao entrar na sala. Verifique a conexão.':undefined}
    finally{entering=false}
  }
  const el=(tag,txt,cl)=>{const x=document.createElement(tag);if(txt)x.textContent=txt;if(cl)x.className=cl;return x}
@@ -271,8 +274,8 @@ const Salas=(()=>{
      line.append(Armory.icon(item),desc,chance);area.append(line)
    }
    if(!echo){const box=el('div');box.id='sl-ajuda';area.append(box);pintaAjuda()}
-   $('sl-actions').hidden=echo
-   hint(echo?'Um espólio por abate. Cada peça tem um sorteio próprio. A chance de PvP vale em qualquer hunt.':(dev()?'':'A espera de 24 h vale por personagem e por chefe, só após vencer. ')+'Na party, cada integrante escolhe o mesmo chefe e entra com o grupo.')
+   $('sl-actions').hidden=echo;$('sl-actions').classList.toggle('sl-junto',!!window.RPWorld?.party?.()) // em party, o botão em destaque é o que leva todos
+   hint(echo?'Um espólio por abate. Cada peça tem um sorteio próprio. A chance de PvP vale em qualquer hunt.':(dev()?'':'A espera de 24 h vale por personagem e por chefe, só após vencer. ')+'Na party, o líder entra com o grupo e quem segue o líder vai junto.')
    area.scrollTop=0;timers()
  }
  async function open(id=chosen,showEcho=false){
@@ -328,6 +331,7 @@ const Salas=(()=>{
    #sl-room footer{padding:10px 14px;justify-content:space-between;border-top:1px solid #645638;background:#101719}
    #sl-room #sl-hint{margin:0}
    #sl-room #sl-solo{color:#22281f;background:#e0ba70}
+   #sl-room .sl-junto #sl-solo{color:#e9d3a0;background:#232d2d}#sl-room .sl-junto #sl-party{color:#22281f;background:#e0ba70}
    #sl-actions[hidden]{display:none}
    #sl-room #sl-actions button{white-space:nowrap}
    #sl-room #sl-janela{font-weight:600}#sl-room .sl-aberta{color:#9fe09a!important}#sl-room .sl-fechada{color:#f2b36f!important}
@@ -362,5 +366,5 @@ const Salas=(()=>{
    if(run){exit();for(let i=0;i<20&&(run||leaving);i++){if(leaving){await leaving;leaving=null}await new Promise(ok=>setTimeout(ok,50))}}
    await open(id);if(menu.open&&!loading)await enter(online()&&!!RPWorld.party?.())
  }
- return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,peso,forca:FORCA,chefes:ids,boss:()=>run?.mob}
+ return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,teste:()=>!!run?.teste,seguir:id=>enter(true,id),saiu:async()=>{if(leaving){await leaving;leaving=null}},peso,forca:FORCA,chefes:ids,boss:()=>run?.mob}
 })()

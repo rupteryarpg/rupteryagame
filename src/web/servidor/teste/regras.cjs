@@ -341,6 +341,16 @@ caso('encantamento: gasta 10 espólios e ouro, vale 4 horas e a arma passa a bat
 caso('nível de teste do menu DEV: recusado para quem não é o dono',async()=>{
  const u=await entrar('glad',{level:3});assert.equal((await u.jogo('dev_nivel',{nivel:100})).erro,'sem_permissao');assert.equal((await heroi(u,'glad')).level,3)
 })
+caso('nível de teste do menu DEV: para o dono, qualquer um de 1 a 200',async()=>{
+ const u=await entrar('glad',{level:3}),conta=require('node:crypto').createHash('sha256').update(u.id).digest('hex'),[{d}]=await b.sql(`select pg_get_functiondef('${P}jogo_command(text,jsonb)'::regprocedure) d`)
+ const alvo=/(sha256\(convert_to\(me::text,'UTF8'\)\),'hex'\) not in\(')[a-f0-9]{64}(?=[^\n]*\n    elsif grau is null)/;assert.match(d,alvo)
+ await b.db.exec(d.replace(alvo,'$1'+conta))
+ try{
+  for(const nivel of [20,21,199,200,1,37]){const r=await u.jogo('dev_nivel',{nivel});assert.equal(r.erro,undefined);assert.equal(r.heroi.level,nivel);assert.equal((await heroi(u,'glad')).level,nivel)}
+  for(const nivel of [0,-1,201,1000,null])assert.equal((await u.jogo('dev_nivel',{nivel})).erro,'nivel_invalido')
+  assert.equal((await heroi(u,'glad')).level,37)
+ }finally{await b.db.exec(d)}
+})
 caso('dev_item: permissão da sessão, lote inteiro, marca e capacidade da mochila',async()=>{
  const ler=f=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..',f),'utf8')
  const u=await entrar('glad',{bag:[],equipment:{},level:5,gold:73}),outro=await entrar('glad',{bag:[]})
@@ -348,6 +358,7 @@ caso('dev_item: permissão da sessão, lote inteiro, marca e capacidade da mochi
  const pedir=(v={})=>u.jogo('dev_item',{...dados,...v})
  assert.equal((await pedir()).erro,'sem_permissao')
  const instalar=ler('dev-item.sql'),tirar=ler('desfazer-dev-item.sql')
+ await b.db.exec(ler('desfazer-mais-um-dev.sql')) // veio depois e muda a lista de contas que dev-item.sql confere
  await b.db.exec(instalar)
  // Somente no banco descartável, autoriza a conta gerada para o teste.
  const conta=require('node:crypto').createHash('sha256').update(u.id).digest('hex')

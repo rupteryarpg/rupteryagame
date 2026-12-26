@@ -815,6 +815,7 @@ for(const [key,name,slot,depths,height,kind,nivel] of [
 function resident(id,depth){return residents.get(id+':'+depth)||id}
 // Clearance above the highest wing, tail or weapon frame. The click area is unchanged.
 for(const [id,top] of Object.entries({
+ w_rat:39,w_rat_gigante:47,
  w_centaur:64,w_cerberus:53,w_eye:60,w_watcher:61,w_gargoyle:70,w_harpy:59,w_skeleton:53,
  ...{"w_satyr1":48,"w_satyr2":52,"w_satyr3":48},w_golem:66,w_gorgon1:58,w_gorgon2:58,w_gorgon3:58
 }))MOB_TYPES[id].labelOffset=top;
