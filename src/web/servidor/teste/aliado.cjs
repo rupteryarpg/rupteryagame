@@ -5,6 +5,8 @@ const TODOS=['w_gryphon','w_rider','w_minotaur','w_medusa','w_dragon','w_demon',
 ;(async()=>{
  const j=await duo({hunt:0,niveis:150,rede:{meia:30,falha:0,trava:0}}),{v,o}=j
  await j.banco.sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`)
+ // Quem abriu a sala move o chefe do começo ao fim: a troca por lentidão (sem-host.cjs) atrapalharia a comparação.
+ for(const g of [o,v])await g.evaluate(()=>{RPWorld.fraco=()=>0})
  // Só os golpes: a mecânica (chefes.cjs) interrompe a habilidade no meio.
  await j.banco.sql(`insert into ${P}cat_config(chave,valor) values('chefes','{"ligado":false}') on conflict(chave) do update set valor=excluded.valor`)
  // O dano real: a vida volta sozinha a cada 50 ms, sem imunidade.

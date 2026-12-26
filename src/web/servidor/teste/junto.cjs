@@ -91,9 +91,10 @@ caso('quem entra depois no chefe e fica longe dele também é atacado, e apanha 
  await b.evaluate(()=>{const m=Salas.boss();place(p,m.gx+6,m.gy);path=[]});await espera(2500)
  // De quem é a vez, na tela que controla o chefe.
  for(const q of [a,b])await q.evaluate(()=>{window.__mira={};const c=RPWorld.canal;RPWorld.canal=(n,tipo,...d)=>{if(tipo==='m')__mira[d[11]]=(__mira[d[11]]||0)+1;return c(n,tipo,...d)}})
- await eventos();await espera(14000);j.rede.atraso=1100;await espera(14000);const copia=await b.evaluate(()=>RPWorld.mirror(Salas.boss()));j.rede.atraso=60;await espera(2600)
- const [x,y]=await eventos(),mira=await a.evaluate(()=>__mira),[eu,ele]=await Promise.all([a,b].map(q=>q.evaluate(()=>RPWorld.eu()))),levou=[x,y].map(e=>e.filter(v=>v.k==='dano').length)
- assert(copia,'com a resposta lenta a tela de quem entrou depois passou a mover o chefe sozinha')
+ await eventos();await espera(14000);j.rede.atraso=1100;await espera(14000);const [copiaA,copia]=await Promise.all([a,b].map(q=>q.evaluate(()=>RPWorld.mirror(Salas.boss()))));j.rede.atraso=60;await espera(2600)
+ const [x,y]=await eventos(),miras=await Promise.all([a,b].map(q=>q.evaluate(()=>__mira))),mira=miras.reduce((s,m)=>{for(const [k,n] of Object.entries(m))s[k]=(s[k]||0)+n;return s},{}),[eu,ele]=await Promise.all([a,b].map(q=>q.evaluate(()=>RPWorld.eu()))),levou=[x,y].map(e=>e.filter(v=>v.k==='dano').length)
+ // Uma tela só move o chefe. Qual delas é o servidor quem diz: a mais lenta das duas passa a vez (sem-host.sql).
+ assert(copia!==copiaA,'com a resposta lenta '+(copia?'nenhuma tela':'as duas telas')+' moviam o chefe')
  assert(mira[eu]>=4&&mira[ele]>=4,'o chefe não dividiu os alvos '+JSON.stringify(mira));assert(levou[0]>=4&&levou[1]>=4,'dano desigual '+levou)
  console.log('  o chefe mirou '+mira[eu]+' vezes em quem abriu a sala e '+mira[ele]+' em quem entrou depois · levaram '+levou.join(' e ')+' golpes')
 })
