@@ -275,6 +275,12 @@ for(const i of [...entries,...sets]){
  const rank=i.rank??i.rarity
  if(rank>=3||i.source&&i.slot||kind(i)==='joia')list.set(cell,{...i,rank})
 }
+// Os Ecos nascem em eco-itens.js; os que têm desenho próprio entram pela folha.
+for(const [id,[x,y]] of Object.entries(sheet)){
+ const m=id.match(/^eco-[a-z]+-(.+)$/);if(!m||list.has(y*12+x))continue
+ const base=m[1]==='anel'?{slot:'ring',rank:3}:m[1]==='amuleto'?{slot:'neck',rank:4}:entries.find(e=>e.id===m[1])
+ assert(base,id);list.set(y*12+x,{...base,id,source:'eco',rank:Math.max(3,base.rank??3)})
+}
 const idx=Array(1+Math.max(...list.keys())).fill(-1)
 let page=0,block=[]
 function flush(){
