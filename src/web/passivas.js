@@ -8,23 +8,29 @@
 //  · `tipo`: cheia/fraca (vida do alvo), sangra, mesmo (golpes seguidos no alvo), racha (uma janela a cada `volta`), brasa (depois de habilidade), cura.
 //  · `cheios`: o conjunto inteiro do mesmo nome acende um efeito só dele, que não é dano (pedido do dono, 26/12/2026: "podia também criar passivas
 //    diferentes para sets diferentes nao precisava ser só dano [...] o set de mago por exemplo equipando todo o set poderia da mais dano magico regen de
-//    mana ou um um escudo"). Vida e escudo são contados aqui, como os dos pets; mana (fonte, poupa) também no servidor (set-completo.sql). Não vale no PvP.
+//    mana ou um um escudo"). Vida e escudo são contados aqui, como os dos pets; mana (fonte) e defesa ignorada (fura) também no
+//    servidor (set-completo.sql). No mapa PvP só o fura vale, porque é só contra monstro, como o resto das passivas.
+//  · `coringa`: a peça Rúpnica (pedido do dono, 26/12/2026: "os itens rupnicos eles podem ter passivas completa sem depender de set de bonus e ainda
+//    aservir para ocmpletar o set de bonus [...] item coringa"). `troca`: a Rúpnica de mago tem a penetração mágica no lugar da do sangramento.
 // O servidor faz a mesma conta com a mesma tabela (cat_config 'passivas', servidor/passiva-do-set.sql: passiva_ficha, passiva_golpe, passiva_uso).
 const RPPassivas=window.RPPassivas=(()=>{
  const C=/* @json passivas.json */null,CH=C.chefes,G={...CH,...C.sets},POR=new Map()
  for(const [k,s] of Object.entries(C.sets))for(const x of [...s.ids,...s.pecas||[]])POR.set(x,k)
- const chefe=i=>{const k=String(i?.source||'').match(/^(?:w_|eco-|d_)(\w+)$/)?.[1];return CH[k]?k:null}
+ const chefe=i=>{const k=String(i?.source||'').match(/^(?:w_|eco-|d_)(\w+)$/)?.[1];return CH[k]?CH[k].troca?.[String(i.id).split('~')[0]]||k:null}
+ // Peça Rúpnica: a passiva dela já vem no máximo e ela conta como mais uma peça do conjunto da classe, até para completar.
+ const coringa=i=>!!i?.slot&&i.source===C.coringa,classe=k=>C.cheios[G[k]?.ids?.[0]]?1:0
  // De qual passiva a peça é: a do chefe que a solta ou a do conjunto dela.
  const qual=i=>chefe(i)||POR.get(i?.setId)||POR.get(String(i?.id||'').split('~')[0])||null
  const forca=(k,n)=>{const v=G[k].v;return v[Math.min(v.length,Math.max(1,n))-1]}
  // {passiva:[peças, força]} do que está vestido.
  function conta(pecas){
-  const n={},acende={},out={}
+  const n={},acende={},out={},mais=(pecas||[]).some(coringa)?1:0
   for(const i of pecas||[]){const k=i?.slot&&qual(i);if(!k)continue;n[k]=(n[k]||0)+1;if((i.rank|0)>=C.rank)acende[k]=true}
-  for(const k in acende)out[k]=[n[k],forca(k,n[k])]
+  for(const k in acende){n[k]+=mais*classe(k);out[k]=[n[k],forca(k,n[k])]}
   return out
  }
- const media=(o,cheio)=>{let d=0,c=0;for(const [k,[,v]] of Object.entries(o||{}))if(G[k].tipo==='cura')c+=v*G[k].media;else d+=v*G[k].media;return Math.min(C.teto,d)+c+(C.cheios[cheio]?.media||0)}
+ // Fora do teto: a cura e as duas das Rúpnicas, que não são o bônus de dano dos conjuntos e dos chefes.
+ const FORA=['cura','sangra','fura'],media=(o,cheio)=>{let d=0,c=0;for(const [k,[,v]] of Object.entries(o||{}))if(FORA.includes(G[k].tipo))c+=v*G[k].media;else d+=v*G[k].media;return Math.min(C.teto,d)+c+(C.cheios[cheio]?.media||0)}
  // ── Em luta. Tudo aqui é por instante, sem sorteio, para o jogo e o servidor chegarem à mesma conta.
  let em={},visto=new WeakMap()
  const hora=()=>typeof worldTime==='number'?worldTime:0
@@ -32,17 +38,17 @@ const RPPassivas=window.RPPassivas=(()=>{
  // Quanto o golpe neste monstro cresce (1 = nada). Servidor: passiva_golpe.
  function golpe(m,s){
   E.bateu=hora();const P=s?.passivas;if(!P||!m)return 1
-  const t=hora(),vida=m.cfg?.peca?50:m.maxhp>0?100*m.hp/m.maxhp:100;let q=0 // ovo e harpia da sala: vida 50 fixa, como no servidor
+  const t=hora(),vida=m.cfg?.peca?50:m.maxhp>0?100*m.hp/m.maxhp:100;let q=0,fora=0 // ovo e harpia da sala: vida 50 fixa, como no servidor
   for(const k in P){const g=G[k],v=P[k][1],e=em[k];let vale=false
    switch(g.tipo){
     case 'cheia':if(vale=vida>=g.vida)q+=v;break
     case 'fraca':if(vale=vida<=g.vida)q+=v;break
-    case 'sangra':if(vale=m.sangraAte>t)q+=v;break
+    case 'sangra':if(vale=m.sangraAte>t)fora+=v;break
     case 'mesmo':{const n=e?.m===m&&e.ate>t?e.n:0;q+=v*n/g.pilhas;if(n===0||t-e.em>.3)em[k]={m,n:Math.min(g.pilhas,n+1),ate:t+g.dura,em:t};vale=n===g.pilhas;break}
     case 'racha':if(e?.m===m&&e.ate>t)q+=v;else if(!(e?.volta>t)){em[k]={m,ate:t+g.dura,volta:t+g.volta};q+=v;vale=true}break
     case 'brasa':if(e?.ate>t)q+=v*e.n/g.pilhas}
    if(vale)sinal(m,k)}
-  return 1+Math.min(C.teto,q)/100
+  return 1+(Math.min(C.teto,q)+fora)/100
  }
  // Habilidade usada (Q, E, R ou F): as passivas de `brasa` sobem.
  function uso(tecla,s=window.rupteryaRPG?.stats()){
@@ -58,7 +64,9 @@ const RPPassivas=window.RPPassivas=(()=>{
  const CC=C.cheios,inteiro=id=>G[POR.get(id)].v.length
  // Quais espaços do conjunto estão vestidos, e o conjunto que está completo.
  const tem=(pecas,id)=>new Set((pecas||[]).filter(i=>i?.slot&&i.setId===id).map(i=>i.slot))
- function completo(pecas){for(const id of new Set((pecas||[]).map(i=>i?.setId)))if(CC[id]&&tem(pecas,id).size>=inteiro(id))return id;return null}
+ function completo(pecas){const mais=(pecas||[]).some(coringa)?1:0;for(const id of new Set((pecas||[]).map(i=>i?.setId)))if(CC[id]&&tem(pecas,id).size+mais>=inteiro(id))return id;return null}
+ // Quanto da defesa mágica do monstro o golpe ignora: o Olhar Rubro e a Chama Penetrante. Servidor: `pen` na ficha.
+ const fura=(o,cheio)=>Object.entries(o||{}).reduce((a,[k,[,v]])=>a+(G[k].tipo==='fura'?v:0),CC[cheio]?.tipo==='fura'?CC[cheio].v:0)
  const textoCheio=id=>CC[id].faz.replace(/\{(\w+)\}/g,(_,k)=>CC[id][k])
  // E: escudo que sobra (n) e até quando, quando ele volta, último golpe dado e o que já está aceso.
  let E={}
@@ -97,10 +105,8 @@ const RPPassivas=window.RPPassivas=(()=>{
  // Clériga: quanto a cura dela cresce e o que passou da vida cheia.
  const curaMais=()=>{const g=ativo();return g?.tipo==='cura'?g.v:0}
  function sobrou(n){const g=ativo();if(g?.tipo!=='sobra'||!(n>0))return;const antes=E.n;E.n=Math.min(teto(g),E.n+Math.round(n));E.ate=hora()+g.dura;if(!antes)lampejo(3)}
- // Quanto da mana a habilidade gasta (1 = tudo). Servidor: registrar_usos.
- const poupa=()=>{const g=ativo();return g?.tipo==='poupa'?1-g.v/100:1}
  // Faixa azul em cima da barra de vida do herói: o escudo que sobra.
  function barra(c,x,y,w){if(!(E.n>0)||E.dono!==p||p.dead)return;const n=Math.max(1,Math.min(w,Math.round(w*E.n/p.maxhp)));c.fillStyle='#e6f6ff';c.fillRect(x,y,n,1);c.fillStyle='#7cc0f7';c.fillRect(x,y+1,n,1)}
  return {C,G,chefe,qual,forca,conta,media,golpe,uso,critico,texto,zera(){em={};E={}},
-  completo,tem,inteiro,textoCheio,tick,firme,esquiva,recebe,salva,abateu,curaMais,sobrou,poupa,barra,escudo:()=>E.n||0}
+  completo,tem,inteiro,textoCheio,tick,firme,esquiva,recebe,salva,abateu,curaMais,sobrou,fura,coringa,classe,barra,escudo:()=>E.n||0}
 })();

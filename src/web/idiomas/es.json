@@ -4441,7 +4441,6 @@
 "Véu do Crepúsculo":"Velo del Crepúsculo",
 "Fonte de Arka":"Fuente de Arka",
 "Escudo Arcano":0,
-"Fogo Contido":"Fuego Contenido",
 "Renascer das Cinzas":"Renacer de las Cenizas",
 "Mãos de Kadesh-ael":"Manos de Kadesh-ael",
 "Luz de Hazael":0,
@@ -4455,7 +4454,6 @@
 "Cada habilidade usada cura #% da vida.":"Cada habilidad usada cura #% de la vida.",
 "Depois de # segundos sem levar golpe, você recupera #% da vida por segundo.":"Tras # segundos sin recibir golpes, recuperas #% de la vida por segundo.",
 "Você recupera #% da mana a cada # segundos.":"Recuperas #% del maná cada # segundos.",
-"Suas habilidades gastam #% menos mana.":"Tus habilidades gastan #% menos de maná.",
 "O golpe que derrubaria você deixa #% da vida. Volta em # minutos.":"El golpe que te derrotaría te deja con #% de la vida. Vuelve en # minutos.",
 "As suas curas em você valem #% a mais.":"Tus curas en ti valen #% más.",
 "A cura que passa da vida cheia vira escudo por # segundos, até #% da vida.":"La cura que pasa de la vida llena se vuelve escudo durante # segundos, hasta #% de la vida.",
@@ -4464,5 +4462,12 @@
 "Vista as # peças deste set para acender.":"Viste las # piezas de este conjunto para activarlo.",
 "Falta":0,
 "Faltam":"Faltan",
-"{0}: você voltou com # de vida.":"{0}: volviste con # de vida."
+"{0}: você voltou com # de vida.":"{0}: volviste con # de vida.",
+"Chama Penetrante":"Llama Penetrante",
+"Olhar Rubro":"Mirada Carmesí",
+"Seus golpes ignoram #% da defesa mágica dos monstros.":"Tus golpes ignoran #% de la defensa mágica de los monstruos.",
+"Passiva rúpnica":"Pasiva rúpnica",
+"Já vem completa, sem precisar de set.":"Ya viene completa, sin necesitar conjunto.",
+"Coringa do set":"Comodín del conjunto",
+"Conta como mais uma peça do set da sua classe e entra no lugar da que falta.":"Cuenta como una pieza más del conjunto de tu clase y ocupa el lugar de la que falta."
 }

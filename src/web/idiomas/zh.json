@@ -4441,7 +4441,6 @@
 "Véu do Crepúsculo":"黄昏之幕",
 "Fonte de Arka":"阿尔卡之泉",
 "Escudo Arcano":"奥术护盾",
-"Fogo Contido":"节制之火",
 "Renascer das Cinzas":"浴火重生",
 "Mãos de Kadesh-ael":"卡德什艾尔之手",
 "Luz de Hazael":"哈扎尔之光",
@@ -4455,7 +4454,6 @@
 "Cada habilidade usada cura #% da vida.":"每次使用技能，恢复#%生命。",
 "Depois de # segundos sem levar golpe, você recupera #% da vida por segundo.":"#秒未受到攻击后，每秒恢复#%生命。",
 "Você recupera #% da mana a cada # segundos.":"每#2秒恢复#1%法力。",
-"Suas habilidades gastam #% menos mana.":"你的技能法力消耗减少#%。",
 "O golpe que derrubaria você deixa #% da vida. Volta em # minutos.":"足以击倒你的一击会为你留下#%生命。#分钟后可再次触发。",
 "As suas curas em você valem #% a mais.":"你对自己的治疗效果提高#%。",
 "A cura que passa da vida cheia vira escudo por # segundos, até #% da vida.":"超出满生命的治疗会变成护盾，持续#秒，最多为生命的#%。",
@@ -4464,5 +4462,12 @@
 "Vista as # peças deste set para acender.":"穿上这套的#件装备即可激活。",
 "Falta":"还缺",
 "Faltam":"还缺",
-"{0}: você voltou com # de vida.":"{0}：你以#点生命归来。"
+"{0}: você voltou com # de vida.":"{0}：你以#点生命归来。",
+"Chama Penetrante":"穿透之火",
+"Olhar Rubro":"赤红之眼",
+"Seus golpes ignoram #% da defesa mágica dos monstros.":"你的攻击无视怪物#%的魔法防御。",
+"Passiva rúpnica":"裂界被动",
+"Já vem completa, sem precisar de set.":"无需套装，自带完整效果。",
+"Coringa do set":"套装万能件",
+"Conta como mais uma peça do set da sua classe e entra no lugar da que falta.":"视为本职业套装的一件装备，可替代缺少的部件。"
 }

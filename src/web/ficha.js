@@ -88,7 +88,10 @@ function seloDono(q){
 // Passiva da peça (do chefe que a solta ou do conjunto dela): o que faz agora, quantas peças estão vestidas e quanto a próxima dá.
 function fichaPassiva(i){
  const R=RPPassivas,k=i.slot&&R.qual(i);if(!k)return null
- const g=R.G[k],max=g.v.length,set=!R.C.chefes[k],s=raw(),n=s?Object.values(s.equipment||{}).filter(id=>{const x=book.get(id);return x?.slot&&R.qual(x)===k}).length:0,liga=(i.rank|0)>=R.C.rank,d=el('div','fi-passiva'+(liga?'':' fi-conta'))
+ const g=R.G[k],max=g.v.length,set=!R.C.chefes[k],s=raw(),veste=s?Object.values(s.equipment||{}).map(id=>book.get(id)).filter(x=>x?.slot):[],n=veste.filter(x=>R.qual(x)===k).length+(R.classe(k)&&veste.some(R.coringa)?1:0),liga=(i.rank|0)>=R.C.rank,d=el('div','fi-passiva'+(liga?'':' fi-conta'))
+ if(R.coringa(i)){ // Rúpnica: sozinha já é a passiva inteira, e vale como peça do conjunto da classe
+  d.append(tituloFicha('Passiva rúpnica','estrela'),el('b','',g.nome),el('p','',R.texto(k,g.v.at(-1))),el('p','fi-veste','Já vem completa, sem precisar de set.'));const c=el('div','fi-cheio fi-aceso');
+  c.append(el('small','','Coringa do set'),el('p','','Conta como mais uma peça do set da sua classe e entra no lugar da que falta.'));d.append(c);return d}
  d.append(tituloFicha(set?'Passiva do set':'Passiva de chefe','estrela'),el('b','',g.nome))
  if(!liga){d.append(el('p','','Esta peça conta para a passiva crescer. Ela acende com uma peça Lendária ou melhor do mesmo chefe.'));return d}
  d.append(el('p','',R.texto(k,R.forca(k,n))))
@@ -102,7 +105,7 @@ function fichaPassiva(i){
 // Efeito do conjunto completo: o que faz e quais espaços ainda faltam para acender.
 function fichaCheio(i){
  const R=RPPassivas,g=R.C.cheios[i.setId];if(!g)return null
- const s=raw(),t=R.tem(s?Object.values(s.equipment||{}).map(id=>book.get(id)):[],i.setId),max=R.inteiro(i.setId),falta=new Map([...book.values()].filter(x=>x.setId===i.setId&&x.slot&&!t.has(x.slot)).map(x=>[x.slot,x.slot==='offhand'?x.subtype:label[x.slot]])),d=el('div','fi-cheio'+(t.size>=max?' fi-aceso':''))
+ const s=raw(),veste=s?Object.values(s.equipment||{}).map(id=>book.get(id)):[],t=R.tem(veste,i.setId),cor=veste.find(R.coringa);if(cor)t.add(cor.slot);const max=R.inteiro(i.setId),falta=new Map([...book.values()].filter(x=>x.setId===i.setId&&x.slot&&!t.has(x.slot)).map(x=>[x.slot,x.slot==='offhand'?x.subtype:label[x.slot]])),d=el('div','fi-cheio'+(t.size>=max?' fi-aceso':''))
  d.append(el('small','','Com o set inteiro'),el('b','',g.nome),el('p','',R.textoCheio(i.setId)))
  if(t.size>=max)d.append(el('p','fi-veste','Aceso: você veste o set inteiro.'))
  else if(!t.size)d.append(el('p','fi-veste','Vista as '+max+' peças deste set para acender.'))

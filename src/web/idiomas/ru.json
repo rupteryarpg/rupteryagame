@@ -4441,7 +4441,6 @@
 "Véu do Crepúsculo":"Вуаль сумерек",
 "Fonte de Arka":"Источник Арки",
 "Escudo Arcano":"Чародейский щит",
-"Fogo Contido":"Сдержанное пламя",
 "Renascer das Cinzas":"Возрождение из пепла",
 "Mãos de Kadesh-ael":"Руки Кадеш-аэля",
 "Luz de Hazael":"Свет Хазаэля",
@@ -4455,7 +4454,6 @@
 "Cada habilidade usada cura #% da vida.":"Каждое использованное умение лечит #% здоровья.",
 "Depois de # segundos sem levar golpe, você recupera #% da vida por segundo.":"После # секунд без ударов вы восстанавливаете #% здоровья в секунду.",
 "Você recupera #% da mana a cada # segundos.":"Вы восстанавливаете #% маны каждые # секунды.",
-"Suas habilidades gastam #% menos mana.":"Ваши умения тратят на #% меньше маны.",
 "O golpe que derrubaria você deixa #% da vida. Volta em # minutos.":"Удар, который сразил бы вас, оставляет #% здоровья. Снова через # минут.",
 "As suas curas em você valem #% a mais.":"Ваше лечение себя сильнее на #%.",
 "A cura que passa da vida cheia vira escudo por # segundos, até #% da vida.":"Лечение сверх полного здоровья становится щитом на # секунд, до #% здоровья.",
@@ -4464,5 +4462,12 @@
 "Vista as # peças deste set para acender.":"Наденьте все # предметов этого комплекта, чтобы включить.",
 "Falta":"Не хватает",
 "Faltam":"Не хватает",
-"{0}: você voltou com # de vida.":"{0}: вы вернулись с # здоровья."
+"{0}: você voltou com # de vida.":"{0}: вы вернулись с # здоровья.",
+"Chama Penetrante":"Пронзающее пламя",
+"Olhar Rubro":"Багровый взгляд",
+"Seus golpes ignoram #% da defesa mágica dos monstros.":"Ваши удары игнорируют #% магической защиты монстров.",
+"Passiva rúpnica":"Разломная пассивка",
+"Já vem completa, sem precisar de set.":"Уже полная, комплект не нужен.",
+"Coringa do set":"Джокер комплекта",
+"Conta como mais uma peça do set da sua classe e entra no lugar da que falta.":"Считается ещё одним предметом классового комплекта и заменяет недостающий."
 }

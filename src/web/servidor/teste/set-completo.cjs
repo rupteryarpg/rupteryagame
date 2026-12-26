@@ -1,5 +1,5 @@
 // Efeito do conjunto completo (passivas.json → `cheios`): os 16 conjuntos de classe têm um, cada um diferente do outro da mesma classe; acende só com o
-// conjunto inteiro do mesmo nome; a mana (fonte e custo menor) dá a mesma conta no jogo e no servidor e não vale no PvP; vida, escudo e esquiva fazem o que
+// conjunto inteiro do mesmo nome; a mana dá a mesma conta no jogo e no servidor e não vale no PvP; a Rúpnica é coringa; vida, escudo e esquiva fazem o que
 // a frase promete; a volta deixa o banco como era.
 'use strict'
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),{criar,ULTIMOS}=require('./banco.cjs'),P='rp_pixel_private.',arq=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8'),J=JSON.stringify
@@ -32,11 +32,22 @@ const pecas=id=>E.filter(i=>i.setId===id&&i.slot),veste=id=>Object.fromEntries(p
   const mago=await novo('mage','set-magistrado-de-arka'),f=mago.r.ficha,max=+f.mp;assert.equal(f.cheio.k,'magistrado-de-arka');assert(Math.abs(+f.cheio.fonte-max*.005)<.001)
   const com=await usa(mago,f,[],10,{mp:100}),sem=await usa(mago,{...f,cheio:undefined},[],10,{mp:100});assert(Math.abs(com.st.mp-sem.st.mp-max*.05)<.02,'10 s: '+com.st.mp+' contra '+sem.st.mp)
   heroi('set-magistrado-de-arka',{maxmp:max,mp:100});anda(10);assert(Math.abs(ctx.p.mp-100-(com.st.mp-sem.st.mp))<max*.001,'jogo '+(ctx.p.mp-100))
-  const pyro=await novo('pyro','set-incendiario-de-arka'),g=pyro.r.ficha,mp=+g.mp,[q]=await sql(`select custo from ${P}cat_habilidades where heroi='pyro' and tecla='q'`),cheioCusto=+q.custo+Math.round(mp*.02);assert.equal(+g.cheio.poupa,20)
-  const a=await usa(pyro,g,[['q',0]],0,{mp}),z=await usa(pyro,{...g,cheio:undefined},[['q',0]],0,{mp});assert.deepEqual(a.recusas,[]);assert.equal(mp-z.st.mp,cheioCusto);heroi('set-incendiario-de-arka');assert.equal(mp-a.st.mp,Math.round(cheioCusto*RP.poupa()));assert.equal(RP.poupa(),.8)
-  for(const u of [mago,pyro]){await u.jogo('sync',{class_id:u.h,x:1040,y:784,dir:3,level:80});assert.equal((await sql(`update ${P}players set hunt_pvp=true where user_id=$1 returning 1`,[u.id])).length,1)}
-  assert.equal((await usa(mago,f,[],10,{mp:100})).st.mp,sem.st.mp);assert.equal((await usa(pyro,g,[['q',0]],0,{mp})).st.mp,z.st.mp);ctx.PVP=true;assert.equal(RP.poupa(),1);heroi('set-magistrado-de-arka',{mp:0});anda(4);assert.equal(ctx.p.mp,0);ctx.PVP=false
-  caso('mana: Fonte de Arka devolve '+(com.st.mp-sem.st.mp).toFixed(0)+' em 10 s e o Q do Incendiário cai de '+cheioCusto+' para '+(mp-a.st.mp)+', igual nos dois lados; no PvP não vale')}
+  await mago.jogo('sync',{class_id:'mage',x:1040,y:784,dir:3,level:80});assert.equal((await sql(`update ${P}players set hunt_pvp=true where user_id=$1 returning 1`,[mago.id])).length,1)
+  assert.equal((await usa(mago,f,[],10,{mp:100})).st.mp,sem.st.mp);ctx.PVP=true;heroi('set-magistrado-de-arka',{mp:0});anda(4);assert.equal(ctx.p.mp,0);ctx.PVP=false
+  caso('mana: Fonte de Arka devolve '+(com.st.mp-sem.st.mp).toFixed(0)+' em 10 s, igual nos dois lados; no PvP não vale')}
+ {// Rúpnica: passiva no máximo sozinha, conta como mais uma peça da classe e entra no lugar da que falta, só no espaço dela
+  const pen=async(h,l)=>+(await sql(`select ${P}fazer_ficha($1,$2,$3::jsonb) f`,[(await b.usuario()).id,h,J({level:80,equipment:Object.fromEntries(l.map(i=>[i.slot,i.id])),bag:[]})]))[0].f.pen,lista=E.filter(RP.coringa);assert.equal(lista.length,8)
+  for(const h of CLASSES){const x=lista.find(i=>i.allowed.includes(h)),k=RP.qual(x),mago=['mage','pyro','clerig'].includes(h),so=await ficha({[x.slot]:x.id}),elmo=pecas(C.sets[h].ids[1]).find(i=>i.slot==='helmet');assert.equal(k,mago?'rexmago':'rex')
+   assert.deepEqual(so.passivas,{[k]:15});assert.deepEqual(RP.conta([x]),{[k]:[1,15]});assert.equal(so.pen,mago?15:undefined);assert.equal(RP.fura(RP.conta([x])),mago?15:0);assert.equal(so.cheio,undefined)
+   assert.equal((await ficha({[x.slot]:x.id,helmet:elmo.id})).passivas[h],C.sets[h].v[1]);assert.deepEqual(RP.conta([x,elmo])[h],[2,C.sets[h].v[1]])
+   for(const id of C.sets[h].ids){const l=[...pecas(id).filter(i=>i.slot!==x.slot),x],eq=Object.fromEntries(l.map(i=>[i.slot,i.id])),f=await ficha(eq);assert.equal(f.cheio?.k,id.slice(4),h);assert.equal(f.passivas[h],25);assert.equal(RP.completo(l),id);assert.deepEqual(RP.conta(l)[h],[RP.inteiro(id),25]);assert.equal(f.passiva,Math.round(RP.media(RP.conta(l),id)*100)/100)
+    delete eq.ring;assert.equal((await ficha(eq)).cheio,undefined);assert.equal(RP.completo(l.filter(i=>i.slot!=='ring')),null)}}
+  // penetração mágica de verdade: 25% do papel + 15% do Incendiário + 15% da Rúpnica, e o golpe num bicho de defesa mágica alta
+  const inc=pecas('set-incendiario-de-arka'),cor=lista.find(i=>i.allowed.includes('pyro')),clar=lista.find(i=>i.allowed.includes('clerig'));assert.deepEqual([await pen('pyro',[]),await pen('pyro',inc),await pen('pyro',[...inc.filter(i=>i.slot!=='weapon'),cor]),await pen('clerig',[clar])],[25,40,55,15])
+  assert.equal(RP.fura(RP.conta(inc),'set-incendiario-de-arka'),15);assert.equal(RP.fura(RP.conta([...inc.filter(i=>i.slot!=='weapon'),cor]),'set-incendiario-de-arka'),30)
+  const F={atk:100,kind:'fire',poder:1},g=async(pen,x={})=>+(await sql(`select ${P}forca($1::jsonb,m) v from ${P}cat_criaturas m where id='w_demon'`,[J({...F,...x,pen})]))[0].v,[d]=await sql(`select def::float8,mdef::float8,coalesce((resist->>'fire')::float8,0) r from ${P}cat_criaturas where id='w_demon'`);assert(d.def>0&&d.mdef>0)
+  for(const n of [25,40,55])assert(Math.abs(await g(n)-100*100/(100+d.mdef*(1-n/100))*(1-d.r/100))<.001);assert.equal(await g(25,{kind:'slash'}),await g(55,{kind:'slash'}))
+  assert.equal((await sql(`select count(*)::int n from ${P}cat_criaturas where coalesce(def,0)<=0 or coalesce(mdef,0)<=0`))[0].n,0);caso('Rúpnica coringa nas oito classes; penetração mágica: no Demônio o golpe do Pyromancer cresce '+((await g(40)/await g(25)-1)*100).toFixed(0)+'% com o set e '+((await g(55)/await g(25)-1)*100).toFixed(0)+'% com a Rúpnica no lugar da arma; todo monstro tem as duas defesas')}
  {// o que age no jogo: cada frase, com os números dela
   const G=id=>C.cheios['set-'+id],novo=(id,o)=>{RP.zera();ctx.fala.length=0;return heroi('set-'+id,o)}
   novo('guarda-real-de-eldravya');assert.equal(RP.firme(),.92);novo('trovao-de-skaldheim');assert.equal(RP.firme(),1);ctx.p.hp=499;assert.equal(RP.firme(),.8)
@@ -50,7 +61,7 @@ const pecas=id=>E.filter(i=>i.setId===id&&i.slot),veste=id=>Object.fromEntries(p
   novo('senhor-das-cinzas',{hp:0});ctx.guarda={};assert.equal(RP.salva(),true);assert.equal(ctx.p.hp,300);assert.equal(ctx.p.immune,ctx.worldTime+2);ctx.p.hp=0;assert.equal(RP.salva(),false);ctx.guarda={'rp-set-renasce:x':String(Date.now()-1)};assert.equal(RP.salva(),true)
   novo('sacerdotisa-de-kadesh-ael');assert.equal(RP.curaMais(),25);novo('anjo-hazael');RP.sobrou(120);assert.equal(RP.escudo(),120);RP.sobrou(500);assert.equal(RP.escudo(),200);assert.equal(RP.recebe(150),0);anda(10.2);assert.equal(RP.escudo(),0)
   // no PvP e sem conjunto, nada age; quem está caído também não
-  for(const id of Object.keys(C.cheios)){RP.zera();heroi(id,{hp:100});ctx.PVP=true;RP.tick(.1);assert.equal(RP.recebe(80),80);assert.deepEqual([RP.firme(),RP.esquiva(),RP.curaMais(),RP.poupa(),RP.salva()],[1,0,0,1,false]);RP.sobrou(50);assert.equal(RP.escudo(),0);ctx.PVP=false;ctx.p.dead=true;assert.equal(RP.salva(),false)}
+  for(const id of Object.keys(C.cheios)){RP.zera();heroi(id,{hp:100});ctx.PVP=true;RP.tick(.1);assert.equal(RP.recebe(80),80);assert.deepEqual([RP.firme(),RP.esquiva(),RP.curaMais(),RP.salva()],[1,0,0,false]);RP.sobrou(50);assert.equal(RP.escudo(),0);ctx.PVP=false;ctx.p.dead=true;assert.equal(RP.salva(),false)}
   heroi(null);RP.tick(.1);assert.equal(RP.recebe(80),80);void G;caso('os 14 efeitos de vida, escudo, cura e esquiva fazem o que a frase diz, e nada age no PvP, na cidade ou sem o conjunto')}
  {// rodar de novo não muda nada; a volta deixa tudo como era
   const FUNCOES=`select p.proname||'('||pg_get_function_identity_arguments(p.oid)||')' n,md5(pg_get_functiondef(p.oid)) h from pg_proc p where p.pronamespace in('rp_pixel_private'::regnamespace,'public'::regnamespace) and p.prokind='f' order by 1`,TAB=`select chave,valor from ${P}cat_config order by 1`

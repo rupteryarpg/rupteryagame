@@ -4441,7 +4441,6 @@
 "Véu do Crepúsculo":"Twilight Veil",
 "Fonte de Arka":"Spring of Arka",
 "Escudo Arcano":"Arcane Shield",
-"Fogo Contido":"Contained Fire",
 "Renascer das Cinzas":"Rise from the Ashes",
 "Mãos de Kadesh-ael":"Hands of Kadesh-ael",
 "Luz de Hazael":"Light of Hazael",
@@ -4455,7 +4454,6 @@
 "Cada habilidade usada cura #% da vida.":"Each ability you use heals #% of your health.",
 "Depois de # segundos sem levar golpe, você recupera #% da vida por segundo.":"After # seconds without being hit, you recover #% of your health per second.",
 "Você recupera #% da mana a cada # segundos.":"You recover #% of your mana every # seconds.",
-"Suas habilidades gastam #% menos mana.":"Your abilities cost #% less mana.",
 "O golpe que derrubaria você deixa #% da vida. Volta em # minutos.":"A hit that would knock you down leaves you with #% health. Returns in # minutes.",
 "As suas curas em você valem #% a mais.":"Your heals on yourself are #% stronger.",
 "A cura que passa da vida cheia vira escudo por # segundos, até #% da vida.":"Healing beyond full health becomes a shield for # seconds, up to #% of your health.",
@@ -4464,5 +4462,12 @@
 "Vista as # peças deste set para acender.":"Wear all # pieces of this set to activate it.",
 "Falta":"Missing",
 "Faltam":"Missing",
-"{0}: você voltou com # de vida.":"{0}: you came back with # health."
+"{0}: você voltou com # de vida.":"{0}: you came back with # health.",
+"Chama Penetrante":"Piercing Flame",
+"Olhar Rubro":"Crimson Gaze",
+"Seus golpes ignoram #% da defesa mágica dos monstros.":"Your hits ignore #% of the monsters' magic defense.",
+"Passiva rúpnica":"Riftborn passive",
+"Já vem completa, sem precisar de set.":"Already complete, no set needed.",
+"Coringa do set":"Set wildcard",
+"Conta como mais uma peça do set da sua classe e entra no lugar da que falta.":"Counts as one more piece of your class set and fills in for the missing one."
 }

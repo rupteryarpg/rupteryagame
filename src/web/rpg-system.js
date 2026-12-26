@@ -395,7 +395,7 @@ Object.assign(data.mobs,{
  // Arcanista, Pyromancer e Clériga batem com o elemento da classe, qualquer que seja o cajado. As outras classes batem com o tipo físico da arma.
  if(pp.elemento)out.kind=pp.elemento;else if(!window.RPCombate.fisico(out.kind))out.kind=c[2];
  out.passivas=window.RPPassivas.conta(Object.values(equipment));out.cheio=window.RPPassivas.completo(Object.values(equipment));out.passiva=window.RPPassivas.media(out.passivas,out.cheio);
- out.papel=pp.id;out.crit=Math.min(100,out.crit+(pp.crit||0));out.pen=pp.pen||0;out.reducao=pp.reducao||0;out.curaPct=pp.curaPct||0;
+ out.papel=pp.id;out.crit=Math.min(100,out.crit+(pp.crit||0));out.pen=(pp.pen||0)+window.RPPassivas.fura(out.passivas,out.cheio);out.reducao=pp.reducao||0;out.curaPct=pp.curaPct||0;
  out.haste=Math.min(40,out.haste);out.move=Math.min(30,out.move);
  out.rate=Math.max(.45,base.rate/(1+out.haste/100));out.speed=base.speed*(1+out.move/100);
  return out;
