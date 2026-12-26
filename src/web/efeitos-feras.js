@@ -77,7 +77,7 @@ const mob={
    emit(f.tiro||nomeRaio(f),m.x,m.y,{delay:sai-de,life:t+(f.raio?.09:0),se:f.raio?ate:vivo,desenha(c,e,now){
     a??=boca(m,f,s);const k=mira(),d=unitario(a,k),z={x:k.x+d.y*j*18,y:(b.big?k.y-10:k.y)-d.x*j*18};
     if(f.raio)return raioDe(nomeRaio(f),c,now,e.start,boca(m,f,s),z,b.melee);
-    const u=Math.min(1,(now-e.start)/t),A=EFEITOS[f.tiro];
+    const u=Math.min(1,(now-e.start)/t),A=EFEITOS[f.tiro.split('%')[0]];
     // Nada aparece atrás da boca: o rastro não cobre quem atirou.
     c.beginPath();c.save();c.translate(a.x,a.y);c.rotate(Math.atan2(z.y-a.y,z.x-a.x));c.rect(0,-90,900,180);c.restore();c.clip();
     window.RPOlympFX.sprite(c,f.tiro,Math.floor((now-e.start)*50)%A.n,a.x+(z.x-a.x)*u,a.y+(z.y-a.y)*u,giraXY(z.x-a.x,z.y-a.y))}})
