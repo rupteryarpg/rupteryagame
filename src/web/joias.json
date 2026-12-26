@@ -382,6 +382,11 @@
    "fisico",
    "natureza",
    "veneno"
+  ],
+  "mare": [
+   "fisico",
+   "gelo",
+   "sombrio"
   ]
  },
  "areas": {
@@ -398,7 +403,10 @@
   "templo": "ruinas",
   "labirinto": "ruinas",
   "bosque": "bosque",
-  "esgotos": "bosque"
+  "esgotos": "bosque",
+  "cais": "mare",
+  "fundicao": "ruinas",
+  "pomar": "bosque"
  },
  "universal": [
   "prisma"

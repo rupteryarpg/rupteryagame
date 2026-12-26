@@ -137,14 +137,16 @@
   let escolhas={};try{escolhas=JSON.parse(localStorage.getItem(guarda)||'{}')||{}}catch{}
   const familia=()=>rangeSQM(p.c)>1?'longe':'perto';
   // Alvo do bot: quem ele escolhe quando precisa de um alvo novo (o alvo atual fica até morrer).
-  const ALVOS={perto:'Mais perto',fraco:'Menos vida',forte:'Mais vida'};
+  const ALVOS={perto:'Mais perto',fraco:'Menos vida',forte:'Mais vida',longe:'Atirador',dano:'Mais dano'};
   function estilo(){
     const opcoes=ESTILOS[familia()],e=escolhas[p.id]||{},tipo=opcoes[e.tipo]?e.tipo:Object.keys(opcoes)[0];
     return {tipo,juntar:Math.max(1,Math.min(MAX_JUNTAR,Math.floor(+e.juntar)||3)),nome:opcoes[tipo][0],opcoes,alvo:ALVOS[e.alvo]?e.alvo:'perto'}
   }
   // Ordem de preferência entre candidatos, conforme o modo de alvo. Empate: o mais perto.
   function ordem(modo){
-    const d=m=>tileDistance(p,m);
+    const d=m=>tileDistance(p,m),passa=m=>window.RPAfinidade?.passa(m)??1,tiro=m=>+(m.cfg.range>1);
+    if(modo==='longe')return (a,b)=>tiro(b)-tiro(a)||d(a)-d(b)||a.hp-b.hp;
+    if(modo==='dano')return (a,b)=>passa(b)-passa(a)||d(a)-d(b)||a.hp-b.hp;
     return modo==='fraco'?(a,b)=>a.hp-b.hp||d(a)-d(b):modo==='forte'?(a,b)=>b.hp-a.hp||d(a)-d(b):(a,b)=>d(a)-d(b)||a.hp-b.hp
   }
   // Farm manager: em que % de vida e de mana o auto farm bebe poção, e qual tamanho prefere (0 = auto: a maior que o nível deixa).
@@ -199,6 +201,7 @@ function regiao(){
   function farmOn() {
     if (!ready || !p || p.dead) return;
     if(!huntArea()){notify('Entre numa hunt pela Casa de Caça para ligar o Auto farm.');return}
+    if(!huntArea().room&&nadaSente()){notify('Seu golpe não fere ninguém nesta hunt. Troque a arma, o imbuimento, a infusão ou as jóias antes de ligar o Auto farm.');return}
     F.on = true;F.fase='';F.ultimoPasso=null;F.fimLugar=worldTime+3;F.turn=0;F.count=0;F.proxBusca=0;F.proxSkill=0;
     F.bloqueados.clear();
     F.manualAte = 0;
@@ -230,8 +233,11 @@ function regiao(){
     F.on ? farmOff(null) : farmOn();
   }
 
+  // Quem é imune ao golpe do herói não vira alvo: bater nele não tira vida (afinidade.js).
+  const sente = m => !window.RPAfinidade || RPAfinidade.passa(m) > 0;
+  const nadaSente = () => { const h = window.RPAfinidade?.hunt(huntArea()); return !!h?.zero; };
   function podeCacar(m, raio) {
-    if (!m || m.dead || m.passive) return false;
+    if (!m || m.dead || m.passive || !sente(m)) return false;
     // O alvo travado vale até 12 SQMs, mesmo se fugir para outra parte da caçada.
     if (m === F.fixo && tileDistance(m, p) <= 12) return true;
     if (regionOf(m) !== F.region || !mesmoTrecho(m, p)) return false;
@@ -329,7 +335,7 @@ function regiao(){
   }
   // Bate em quem estiver ao alcance. O herói para para bater (game.js): no meio de um passo, só escolhe o alvo.
   function bater(lista){
-    const alcance=rangeSQM(p.c),ao=lista.filter(m=>tileDistance(p,m)<=alcance&&Frontier.sight(p,m));
+    const alcance=rangeSQM(p.c),ao=lista.filter(m=>tileDistance(p,m)<=alcance&&Frontier.sight(p,m)&&sente(m));
     // Quem já é o alvo continua sendo; depois dele, o alvo que estava sendo perseguido (F.fixo).
     const modo=estilo().alvo,m=ao.includes(target)?target:ao.includes(F.fixo)?F.fixo:ao.sort(modo==='perto'?(a,b)=>a.hp-b.hp||tileDistance(p,a)-tileDistance(p,b):ordem(modo))[0];
     if(!m)return null;
@@ -441,9 +447,9 @@ function regiao(){
     if (F.seguindo !== l.id) { F.seguindo = l.id; log("Auto farm: seguindo " + l.nick + " (líder da party).", "good"); }
     const pos = casa(l), dLider = tileDistance(p, pos);
     F.anchor = { gx: p.gx, gy: p.gy };
-    let alvo = Number.isInteger(l.alvo) ? monsters.find((m) => m.index === l.alvo && !m.dead && !m.passive) : null;
+    let alvo = Number.isInteger(l.alvo) ? monsters.find((m) => m.index === l.alvo && !m.dead && !m.passive && sente(m)) : null;
     // O alvo do líder chega com até meio segundo de atraso: enquanto isso, ajuda com quem está colado nele.
-    if (!alvo) alvo = monsters.filter((m) => !m.dead && !m.passive && tileDistance(m, pos) <= 2).sort((a, b) => tileDistance(a, pos) - tileDistance(b, pos))[0] || null;
+    if (!alvo) alvo = monsters.filter((m) => !m.dead && !m.passive && sente(m) && tileDistance(m, pos) <= 2).sort((a, b) => tileDistance(a, pos) - tileDistance(b, pos))[0] || null;
     // Longe demais do líder: primeiro chega perto dele.
     if (dLider > LONGE_DO_LIDER || (!alvo && dLider > PERTO_DO_LIDER)) {
       F.status = "Seguindo " + l.nick;
@@ -657,7 +663,7 @@ function regiao(){
   function pintarAlvo(){
     const e=estilo(),k=p.id+e.alvo;if(alvoEl.dataset.k===k)return;alvoEl.dataset.k=k;alvoEl.replaceChildren(...Object.entries(ALVOS).map(([k,nome])=>{
       const b=document.createElement('button');b.type='button';b.textContent=nome;b.setAttribute('aria-pressed',String(k===e.alvo));
-      b.title=k==='perto'?'Bate no monstro mais perto':k==='fraco'?'Bate no monstro com menos vida':'Bate no monstro com mais vida';
+      b.title={perto:'Bate no monstro mais perto',fraco:'Bate no monstro com menos vida',forte:'Bate no monstro com mais vida',longe:'Bate primeiro em quem ataca de longe',dano:'Bate primeiro em quem sofre mais com o seu golpe'}[k];
       b.onclick=()=>{escolher({alvo:k});pintarAlvo()};return b}))
   }
   // Poções: para vida e mana, a % que dispara e o tamanho.

@@ -279,9 +279,11 @@ Object.assign(data.mobs,{
    if(targetStats){text("Alvo: "+target.cfg.name+" · Nv. "+targetStats.level+" · "+targetStats.family);
     const mix=targetStats.ataque||{[targetStats.kind]:100},ataque=Object.entries(mix);text("Bate com ",...ataque.flatMap(([k,v],i)=>[...(i?[" + "]:[]),t(v+"% "+C.nome(k).toLowerCase(),k)]));
     text("Defesa ",t(String(targetStats.def),"physical")," física · ",t(String(targetStats.mdef),"magic")," mágica");
-    const fraco=[],forte=[];for(const [k,v] of Object.entries(targetStats.resist))if(v<0)fraco.push([k,v]);else if(v>0)forte.push([k,v]);
-    if(fraco.length)text("Fraco a ",...fraco.sort((a,b)=>a[1]-b[1]).flatMap(([k,v],i)=>[...(i?[", "]:[]),t(C.nome(k)+" "+(-v)+"%",k)]));
-    if(forte.length)text("Resiste a ",...forte.sort((a,b)=>b[1]-a[1]).flatMap(([k,v],i)=>[...(i?[", "]:[]),t(C.nome(k)+(v>=100?" (imune)":" "+v+"%"),k)]));
+    const A=window.RPAfinidade,r=A.resumo(targetStats.resist),passa=A.passa(target),junta=(L,fn)=>L.flatMap(([k,n,v],i)=>[...(i?[", "]:[]),t(fn(n,v),k)]);
+    if(r.fraco.length)text("Fraco a ",...junta(r.fraco,(n,v)=>n+" "+(-v)+"%"));
+    if(r.imune.length)text("Imune a ",...junta(r.imune,n=>n));
+    if(r.resiste.length)text("Resiste a ",...junta(r.resiste,(n,v)=>n+" "+v+"%"));
+    if(Math.abs(passa-1)>.04){const b=document.createElement("b");b.style.color=A.cor(passa);b.textContent=A.pc(passa);text("Seu golpe: ",b)}
     for(const [k,v] of Object.entries(targetStats.reflete||{}))text(t(C.nome(k)+": reflete "+v+"%",k));}
   }
   const d=document.getElementById("statDmg"),sp=document.getElementById("statSpeed"),hp=document.getElementById("statHp");if(d)d.textContent=s.atk;if(sp)sp.textContent=(s.speed/32).toFixed(2)+" SQM/s";if(hp)hp.textContent=s.hp;
@@ -343,7 +345,7 @@ Object.assign(data.mobs,{
   if(vezes!==1){for(const k of Object.keys(result.parts))result.parts[k]*=vezes;result.total=Math.round(result.total*vezes)}
   // Reflexo: o monstro devolve parte do dano do elemento (ex.: morto-vivo devolve 300% do dano sombrio). O jogador defende com a própria ficha.
   for(const [kind,pc] of Object.entries(alvo.reflete||{}))if(parts[kind]>0&&!p.dead){const volta=damage({[kind]:parts[kind]*pc/100},s,RPJoias.resMax).total;float(p.x,p.y-58,'Refletido',data.colors[kind]);oldDamagePlayer(volta,m)}
-  if(!result.total){float(m.x,m.y-42,'Imune','#c8d0dc');return}
+  if(!result.total){float(m.x,m.y-42,'Imune','#c8d0dc');RPAfinidade.imune(m);return}
   const index=floaters.length;
   const life=m.hp;oldDamageMob(m,result.total);partir(index,result.parts,'#181c18');
   if(critico)window.RPPassivas.critico(result.total,s);
