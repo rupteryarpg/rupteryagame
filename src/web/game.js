@@ -584,11 +584,9 @@ function abrirBencao(){
 // @include lateral-arte-dino.js
 // @include lateral-arte-gvg.js
 // @include lateral-arte-cidade.js
-// @include lateral-arte-dg-bosque.js
-// @include lateral-arte-dg-cursed.js
-// @include lateral-arte-dg-altheon.js
-// @include lateral-arte-dg-nerethis.js
-// @include lateral-arte-dg-vorgath.js
+// @include lateral-arte-dg-campanario.js
+// @include lateral-arte-dg-enseada.js
+// @include lateral-arte-dg-nox.js
 // @include lateral-arte-entradas.js
 // @include lateral-vida.js
 // @include lateral-cenas.js
@@ -920,6 +918,29 @@ for(const [id,name,range,height,kind,base,resist,skills] of [
  units[id].lift=0;MOB_TYPES[id].range=range;if(id==='d_trik')MOB_TYPES[id].speed=66;DINOS[id]=resist; // o passo do tricerátops é curto: a 66 px por segundo o pé não escorrega
  VARIANTES[id]=base;ESPOLIO_DE[id]={liz:'liz',w_skull:'liz',w_minotaur:'lance'}[base]||'';
 }
+// [selo dungeons-tres]
+// Os 12 monstros das três dungeons (dungeon.json), desenhados pelo dono (arte em sprites-dungeons.js, arte/bichos/dungeons.py). O nível daqui é só o da
+// ficha do catálogo: na dungeon cada herói enfrenta todos no próprio nível (noNivel). O som é o de um bicho parecido e o espólio é o que já caía ali.
+// Cada linha: id, nome, alcance, altura, dano, velocidade, de quem vem o som, de quem vem o espólio, do que é feito o golpe, do que se defende, golpes.
+const DGS={};
+for(const [id,name,range,height,kind,speed,som,espolio,ataque,resist,skills] of [
+ ['cp_sino','Sino Voraz',1,37,'pierce',70,'w_mimic','w_skull',{pierce:70,dark:30},{blunt:-20,holy:-25,pierce:20,dark:30},[{name:'Mordida de bronze',type:'pierce'}]],
+ ['cp_pavio','Pavio Fúnebre',4,39,'fire',64,'inf_vela','w_skull',{fire:75,dark:25},{ice:-30,holy:-20,fire:55,dark:20},[{name:'Fogo fúnebre',type:'fire'}]],
+ ['cp_gargula','Gárgula do Coro',1,44,'blunt',66,'w_golem','w_gargoyle',{blunt:70,poison:30},{poison:40,fire:-20,pierce:15,blunt:-15},[{name:'Punho do coro',type:'blunt'}]],
+ ['cp_sineiro','O Último Sineiro',2,66,'blunt',70,'w_minotaur','w_skeleton',{blunt:70,dark:30},{holy:-25,blunt:-15,pierce:30,dark:40},[{name:'Dobre dos Mortos',type:'dobre'},{name:'Sinos do alto',type:'sinos'},{name:'Pêndulo',type:'pendulo'}]],
+ ['ea_pinca','Pinça Rubra',1,39,'slash',80,'liz','w_skeleton',{slash:70,blunt:30},{blunt:-25,ice:-15,slash:30},[{name:'Tesoura rubra',type:'slash'}]],
+ ['ea_draco','Draco de Sal',4,38,'ice',60,'w_slime_azul','w_skull',{ice:65,pierce:35},{fire:-30,pierce:-15,ice:50},[{name:'Jato de sal',type:'ice'}]],
+ ['ea_cofre','Cofre Náufrago',1,34,'pierce',78,'w_mimic','w_golem',{pierce:65,dark:35},{holy:-20,fire:-25,dark:25},[{name:'Mordida do cofre',type:'pierce'}]],
+ ['ea_mordran','Mordran, Rei da Maré',2,63,'blunt',72,'w_cyclops','w_golem',{blunt:60,ice:40},{fire:-20,slash:-15,ice:40,blunt:15},[{name:'Dilúvio do Rei',type:'diluvio'},{name:'Âncora arrastada',type:'arrasto'},{name:'Ressaca',type:'ressaca'}]],
+ ['nx_errante','Errante',1,42,'slash',56,'pg_putrido','w_orc',{slash:100},{holy:-30,fire:-20,dark:30,poison:45},[{name:'Unhas podres',type:'slash'}]],
+ ['nx_veloz','Rasga-carne',1,41,'slash',110,'inf_retorcido','w_orc',{slash:65,pierce:35},{holy:-25,fire:-20,dark:25,poison:35},[{name:'Rasgo',type:'slash'}]],
+ ['nx_cuspidor','Cuspidor',4,42,'poison',60,'pg_inchado','w_witch',{poison:100},{holy:-20,fire:-30,poison:60},[{name:'Cuspe de praga',type:'poison'}]],
+ ['nx_baltor','Baltor, o Voraz',2,62,'poison',66,'w_golem','w_orc',{poison:70,blunt:30},{holy:-25,fire:-15,poison:65,dark:30},[{name:'Vômito corrosivo',type:'regurgito'},{name:'Bolhas da praga',type:'bolhas'},{name:'Fome',type:'fome'}]]
+]){const boss=skills.length>2;
+ units[id]={...units.w_eye};register({id,key:'dungeon',name,level:30,range,height,kind,boss,...(boss?{quest:true}:{}),skills},FRONTIERS[3]); // quest: vida de chefe e saque de Premier de dungeon, como os sete das rupturas
+ units[id].lift=0;Object.assign(MOB_TYPES[id],{range,speed},boss?{magiaX:2,sobe:1,espera:[6,4.5]}:{});VARIANTES[id]=som;ESPOLIO_DE[id]=espolio;DGS[id]={ataque,resist};
+}
+// [/selo dungeons-tres]
 // +100 de vida (80 unidades; a vida na tela é 1,25 × unidades) em todo monstro comum das hunts. Chefes e moradores ficam como estão.
 // Faixas das hunts do começo: Galerias do Esgoto 1–10, Bosque de Sylvaren 10–20 e Átrio do Sol 30–50 (o Sátiro do Átrio, 48, é variante acima).
 // Vida, dano, ouro e XP seguem a mesma curva de register; as defesas, em installCombat (NIVEL_HUNT).
@@ -1351,6 +1372,7 @@ function installCombat(){
  for(const [id,resist] of Object.entries(DINO_RESIST))Object.assign(window.rupteryaRPG.monsterTypes[id],{resist,ataque:{[MOB_TYPES[id].kind]:100}});
  window.rupteryaRPG.monsterTypes.w_dilo_fenda.ataque={pierce:50,poison:50};
  // [/selo elementos-15]
+ for(const [id,q] of Object.entries(DGS))Object.assign(window.rupteryaRPG.monsterTypes[id],q); // dungeons: ataque e resistências da ficha do dono
  for(const [id,resist] of Object.entries(DINOS)){const t=window.rupteryaRPG.monsterTypes[id];t.resist=resist;t.ataque={[MOB_TYPES[id].kind]:100}}
  const damage=damageMob,step=update,choose=selectClass;
  damageMob=function(m,n){
@@ -1847,10 +1869,12 @@ const RPBestiary=window.RPBestiary=(()=>{
 // @include sprites-chefes.js
 // @include sprites-quests.js
 // @include sprites-dinos.js
+// @include sprites-dungeons.js
+ for(const id in dungeonsKit){delete wake[id];delete idle[id];if(!MOB_TYPES[id].boss)moves[id]=MOB_TYPES[id].skills.map(s=>s.name)}
 window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  Object.assign(moves,{d_raptor:['Bote','Garra em foice'],d_trik:['Chifrada','Pisada']});for(const id in dinosKit){delete wake[id];delete idle[id]}
  const valeKit={w_raptor_fenda:dinosKit.d_raptor,w_dilo_fenda:dinosKit.d_dilo};for(const id in valeKit){delete wake[id];delete idle[id]}moves.w_raptor_fenda=['Bote','Garra em foice'];
- for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit,...valeKit})){packs[id]=u;names[id]??=MOB_TYPES[id].name;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
+ for(const [id,u] of Object.entries({...chefesKit,...questsKit,...dinosKit,...valeKit,...dungeonsKit})){packs[id]=u;names[id]??=MOB_TYPES[id].name;if(u.ritmo)rhythms[id]=u.ritmo;Object.assign(MOB_TYPES[id],{height:u.height,bar:u.height+u.lift+8,labelOffset:u.alto+u.lift+5,hitW:Math.round(u.width*.46)})}
  for(const u of Object.values(questsKit))for(const v of Object.values(u.anims))if(v.de)v.src=u.anims[v.de].src;
  Object.assign(RAW,packs);Object.assign(RPFull.kits,packs);
  const base={enabled:RPFull.enabled,render:RPFull.render,state:RPFull.state,play:RPFull.play,basic:RPFull.onBasic,remote:RPFull.remote,note:RPFull.notePeer};

@@ -110,6 +110,26 @@ const GOLPES={
  debandada:{dica:'O bando corre em filas! Fique no vão, depois troque!',pose:'attack3',gesto:{bate:[19],arma:8,quando:()=>[.8,2.05]},fases:g=>bandos(g).flatMap(({r,s},k)=>{const l=colunas(g,r,s);return Array.from({length:Math.ceil(l.length/3)},(_,i)=>({t:1.3+k*1.25+i*.085,mudo:true,onda:'bando'+k,fator:1.15,bando:i?null:{linhas:r,s,de:l[0],ate:l[l.length-1],n:l.length},casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy)&&l.slice(i*3,i*3+3).includes(x+g.o.gx))}))}).filter(f=>f.casas.length).sort((a,b)=>a.t-b.t),
   avisos:g=>bandos(g).map(({r,s},k)=>({t:k?3.9:2.2,de:k?2.2:0,casas:g.casas(24,7,(x,y)=>r.includes(y+g.o.gy))}))}
  // [/selo golpes-15]
+ ,// [selo golpes-dungeons]
+ // Os chefes das três dungeons (dungeon.json), desenhados pelo dono. O ataque deles tem um gesto só, com seis quadros (o de Baltor, nove): cada golpe usa
+ // esse gesto no tempo dele. Dobre, Dilúvio e Vômito são os especiais que vieram no pacote; os outros dois de cada um têm forma e saída próprias.
+ // ── O Último Sineiro (Campanário Partido): o som abre em leque, sinos caem do alto e depois batem, e um pêndulo varre a nave.
+ dobre:{dica:'O som abre na frente dele! Passe para trás!',pose:'attack',gesto:()=>[[0,0],[.5,1],[1.36,1],[1.5,3],[1.98,3],[2.3,5]],fases:g=>[0,1,2].map(i=>({t:1.5+i*.16,mudo:true,onda:'dobre',fator:1.3,eco:i,casas:g.casas(9,6,(x,y)=>{const d=longe(x,y);return leque(g,x,y)&&(i?d>i*3:true)&&d<=i*3+3})})).filter(f=>f.casas.length),
+  avisos:g=>[{t:1.82,casas:g.casas(9,6,(x,y)=>leque(g,x,y)&&longe(x,y)<=9)},{t:1.5,tom:'leaf',casas:g.casas(4,4,(x,y)=>x*g.s<=-1&&longe(x,y)<=4.2)}]},
+ sinos:{dica:'Fuja do sino que cai, depois encoste nele!',pose:'attack',gesto:()=>[[0,0],[.4,1],[1.1,1],[1.25,3],[1.7,1],[2.4,1],[2.55,3],[3.1,5]],fases:g=>{const l=sinosDe(g);return [{t:1.25,fator:1.15,sinos:l,casas:unicas(l.flatMap(q=>bola(g,q,1.3)))},{t:2.6,de:1.35,fator:1.25,dentro:true,sinos:l,casas:g.casas(12,6,(x,y)=>l.every(q=>longe(x+g.o.gx-q.gx,y+g.o.gy-q.gy)>1.95))}]},
+  avisos:g=>[{t:2.6,de:1.35,tom:'leaf',casas:unicas(sinosDe(g).flatMap(q=>bola(g,q,1.95)))}]},
+ pendulo:{dica:'O sino vai por uma metade e volta pela outra!',pose:'attack',gesto:()=>[[0,0],[.45,1],[1.1,1],[1.25,3],[1.8,1],[2.35,1],[2.5,3],[3.2,5]],fases:g=>{const M=metades(g);return [0,1].flatMap(k=>Array.from({length:7},(_,i)=>({t:(k?2.5:1.25)+i*.1,mudo:true,onda:'pendulo'+k,fator:1.25,metade:k,linhas:M[k],trecho:i,rumo:k?-g.s:g.s,casas:g.casas(14,7,(x,y)=>M[k].includes(y+g.o.gy)&&Math.floor(((k?-x:x)*g.s+14)/4)===i)}))).filter(f=>f.casas.length)},
+  avisos:g=>metades(g).map((r,k)=>({t:k?3.1:1.85,de:k?1.85:0,casas:g.casas(14,7,(x,y)=>r.includes(y+g.o.gy)),fonte:soma(g.o,(k?14:-14)*g.s,0)}))},
+ // ── Mordran, Rei da Maré (Enseada dos Afogados): três ondas que crescem, a âncora que vai e volta arrastando e a ressaca na diagonal.
+ diluvio:{dica:'Três ondas, cada uma maior! Não pare de andar!',pose:'attack',gesto:()=>[[0,0],[.5,1],[.96,1],[1.1,3],[1.5,1],[1.82,1],[1.95,3],[2.3,1],[2.66,1],[2.8,3],[3.3,5]],fases:g=>[1.4,1.9,2.4].map((r,i)=>{const l=g.alvos.map((q,j)=>cabe(g,[soma(q,[0,2,-2][i]*(j%2?-1:1)*(g.par?1:-1),i?(j+i)%3-1:0),q]));return {t:1.1+i*.85,de:i?.25+i*.85:0,fator:1.05,onde:i,raio:r,alvos:l,fica:{seg:2.2,fator:.26,lento:true},casas:unicas(l.flatMap(q=>bola(g,q,r)))}})},
+ arrasto:{dica:'Saia da linha da âncora! Ela volta arrastando!',pose:'attack',gesto:()=>[[0,0],[.5,1],[1,1],[1.2,3],[2,3],[2.4,1],[2.9,5]],fases:g=>[{t:1.2,fator:1.15,vai:true,ponta:ponta(g,g.s,11,g.at.gy),casas:g.casas(12,7,(x,y)=>x*g.s>=0&&x*g.s<=11&&y+g.o.gy===g.at.gy)},{t:2.4,de:1.25,fator:1.35,puxa:1,ponta:ponta(g,g.s,11,g.at.gy),casas:g.casas(12,7,(x,y)=>x*g.s>=0&&x*g.s<=11&&Math.abs(y+g.o.gy-g.at.gy)<=1)}]},
+ ressaca:{dica:'As ondas vêm na diagonal! Passe para a faixa seca!',pose:'attack',gesto:()=>[[0,0],[.5,1],[1.16,1],[1.3,3],[1.75,1],[2.1,1],[2.25,3],[2.7,1],[3.05,1],[3.2,3],[3.7,5]],fases:g=>[0,1,2].map(i=>({t:1.3+i*.95,de:i?.35+i*.95:0,fator:1.05,faixa:i,casas:g.casas(12,6,(x,y)=>(((x+g.o.gx+(y+g.o.gy)*(g.par?1:-1)+i*2)%4)+4)%4<2)}))},
+ // ── Baltor, o Voraz (A Praga de Nox): o vômito passa por cima de quem está colado nele, as bolhas estouram em cruz e a fome o faz avançar mordendo.
+ regurgito:{dica:'O vômito cai longe! Encoste nele!',pose:'attack',gesto:()=>[[0,0],[.6,2],[1.5,3],[1.7,5],[2.6,6],[3,8]],fases:g=>[0,1,2,3,4].map(i=>({t:1.7+i*.2,mudo:true,onda:'vomito',fator:1.25,jato:i,fica:{seg:2.4,fator:.28,lento:true},casas:g.casas(9,6,(x,y)=>{const d=longe(x,y),a=Math.atan2(y*(g.par?1:-1),x*g.s)/Math.PI*180;return d>2.3&&d<=8.6&&Math.abs(a)<=95&&Math.min(4,Math.floor((a+95)/38))===i})})).filter(f=>f.casas.length),
+  avisos:g=>[{t:2.5,casas:g.casas(9,6,(x,y)=>{const d=longe(x,y);return d>2.3&&d<=8.6&&x*g.s>=-.8})},{t:1.7,tom:'leaf',casas:g.casas(2,2,(x,y)=>longe(x,y)<=2.3)}]},
+ bolhas:{dica:'As bolhas estouram em cruz! Fique na diagonal!',pose:'attack',gesto:()=>[[0,0],[.7,2],[1.2,3],[1.35,5],[1.7,6],[2.1,3],[2.4,5],[3,8]],fases:g=>[0,1].map(i=>{const l=bolhasDe(g,i);return {t:i?2.5:1.35,de:i?1.35:0,fator:1.2,bolhas:l,casas:unicas(l.flatMap(q=>g.casas(4,4,(x,y)=>!x&&Math.abs(y)<=3||!y&&Math.abs(x)<=4,q)))}}).filter(f=>f.casas.length)},
+ fome:{dica:'Ele vem mordendo, cada vez maior! Corra!',pose:'attack',gesto:()=>[[0,0],[.75,3],[1.1,5],[1.4,6],[1.7,3],[2,5],[2.3,6],[2.6,3],[2.9,5],[3.4,8]],fases:g=>avanco(g).map((q,i)=>({t:1.1+i*.9,de:i?.25+i*.9:0,fator:1.1+i*.15,centro:q,raio:1.7+i*.65,mordida:i,casas:g.casas(4,4,(x,y)=>longe(x,y)<=1.7+i*.65,q)})),viaja:g=>avanco(g).map((q,i)=>({t:.84+i*.9,dur:.24,ate:q}))}
+ // [/selo golpes-dungeons]
  ,// ── T-Rex Rubro (Ruptura Ativa): morde de perto, pula em cima, ruge pedras e atravessa a caldeira correndo. No fim da investida ele
  // fica tonto: é a hora de bater. Ferido, investe três vezes seguidas, cada vez por uma linha.
  bote:{dica:'Saia da frente da boca!',pose:'attack',fases:g=>[{t:1.05,fator:1.5,casas:g.casas(5,4,(x,y)=>x*g.s>=0&&longe(x,y)<=5&&Math.abs(y)<=x*g.s*.55+1)}],viaja:g=>({t:.8,dur:.2,ate:ponta(g,g.s,Math.min(2,Math.max(0,Math.abs(g.at.gx-g.o.gx)-1)),g.o.gy)})},
@@ -149,6 +169,14 @@ const saltos=g=>{const b=cabe(g,[soma(g.at,4*g.s,0),soma(g.at,-4*g.s,0),g.o]);re
 const luas=g=>{const k=g.par?1:-1,m=cabe(g,[soma(g.at,3*k,0),soma(g.at,-3*k,0),g.at]);return [soma(m,-2,0),soma(m,2,0),m]};
 const cruzam=(g,gx,gy)=>luas(g).slice(0,2).every(q=>longe(gx-q.gx,gy-q.gy)<=3.4);
 // [/selo contas-10-ao-50]
+// [selo contas-dungeons]
+// O leque do dobre: abre para a frente, meia casa a mais a cada passo.
+const leque=(g,x,y)=>x*g.s>=0&&Math.abs(y)<=x*g.s*.62+.8;
+// Um sino em cada herói e mais dois na sala, um para cada lado do alvo: sempre há um para onde correr.
+const sinosDe=g=>unicas([...g.alvos,...[1,-1].flatMap(k=>{const q=soma(g.at,5*k,(g.par?1:-1)*k);return dentro(g,q.gx,q.gy)?[q]:[]})]);
+// As bolhas: primeiro nos heróis e a seis casas; depois no meio do caminho entre elas.
+const bolhasDe=(g,i)=>unicas((i?[3,-3,8]:[0,6,-6]).flatMap((d,k)=>(k||i?[g.at]:g.alvos).map(q=>soma(q,d,i?(k%2?1:-1):k?(g.par?2:-2):0))).filter(q=>dentro(g,q.gx,q.gy)));
+// [/selo contas-dungeons]
 // A investida passa do alvo e para seis casas depois: quem desviou alcança o T-Rex ainda tonto.
 const corrida=g=>Math.min(22,Math.abs(g.at.gx-g.o.gx)+6);
 // As três linhas da Fúria do Rubro: a do alvo, a de cima ou de baixo dele, e a do alvo de novo, indo e voltando.

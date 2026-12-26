@@ -26,7 +26,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
   const linha=(e.f===1?8:32)+2,poe=async(x,y,base)=>{await p.evaluate(()=>{auto=false;target=null;window.RHUNT?.farm().on&&RHUNT.desligar()});await j.por(p,x,base+y)}
   await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await foto('entrada')
   await p.click('#rp-dg');await p.waitForSelector('#rp-dg-janela[open]');await p.waitForTimeout(250);await foto('janela')
-  assert.match(await p.textContent('#rp-dg-janela'),/Raízes Profundas.*Elite Branco.*Elite Azul.*Elite Vermelho.*Premier/s)
+  assert.match(await p.textContent('#rp-dg-janela'),/A Praga de Nox.*Elite Branco.*Elite Azul.*Elite Vermelho.*Premier/s)
   await p.click('#rp-dg-janela .dg-vai');await ate(()=>RPDungeon.zona(Frontier.huntAt(p).id));await p.waitForTimeout(1500)
   let o=await onde();assert.match(o[0],/^dg\d+$/);assert(Math.abs(o[1]-3)<3&&o[2]===3,'chegada '+o);const v=+o[0].slice(2),base=(21+v)*64,vaga=20000+v*100
   let s=await jogador();assert(Math.abs(s.x-112)<64&&Math.abs(s.y-(base*32+112))<64,'servidor '+JSON.stringify(s))
@@ -60,7 +60,7 @@ const G=JSON.parse(fs.readFileSync(path.join(__dirname,'../../dungeon.json'),'ut
    await p.evaluate(()=>{p.batalhaEm=null;document.querySelector('#rp-logout').click()});await p.waitForSelector('body[data-cover]');await j.entrar(p,'monk');assert.equal((await onde())[0],'inicial')
    await p.evaluate(()=>Frontier.go(12));await ate(()=>RPDungeon.estado().entrada?.foi===false);await poe(e.x-1,linha,768);await ate(()=>!document.querySelector('#rp-dg').hidden);await p.click('#rp-dg');await p.click('#rp-dg-janela .dg-vai')
    await ate(()=>RPDungeon.estado().corrida&&monsters.length===28);assert.equal((await onde())[0],'dg'+v)
-   await ate(()=>RPDungeon.vivos(0)===0&&RPDungeon.vivos(1)===8);assert.equal(await p.evaluate(()=>Lateral.faixa(Frontier.huntAt(p),p).cena),'dg_bosque1')
+   await ate(()=>RPDungeon.vivos(0)===0&&RPDungeon.vivos(1)===8);assert.equal(await p.evaluate(()=>Lateral.faixa(Frontier.huntAt(p),p).cena),'dg_nox2')
   }
   // o baú não abre de longe nem enquanto o Premier vive
   assert.equal((await p.evaluate(()=>RPWorld.doing('dungeon',{acao:'bau'}))).erro,'longe_bau')

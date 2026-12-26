@@ -38,14 +38,18 @@ const FERA={
  // Os do dono: boca e olho medidos no quadro parado; no meio do golpe vale o ponto do próprio quadro (naMao, em efeitos-chefes.js).
  q_gosma:{bate:'qx-slime-splat',peso:1,boca:[34,26],olho:[12,60]},q_colosso:{bate:'qx-armor-break-shards',peso:1,boca:[14,52],olho:[8,82]},q_maestro:{tiro:'ma-nota',carga:'sombra',bate:'qx-bang',area:'cai-sombra',boca:[48,60],olho:[0,74]},
  q_campeao:{bate:'qx-metal-clang',boca:[40,40],olho:[4,76]},q_leviata:{bate:'qx-water-bolt-impact',peso:1,boca:[58,62],olho:[44,72]},q_fera:{bate:'qx-clash-sparks',peso:1,boca:[72,40],olho:[62,56]},
- w_raptor_fenda:{bate:'mb-arranha'},w_dilo_fenda:{...ACIDO,boca:[40,33]},q_tirano:{bate:'qx-hit-spark',peso:1,boca:[38,30],olho:[28,42]}
+ w_raptor_fenda:{bate:'mb-arranha'},w_dilo_fenda:{...ACIDO,boca:[40,33]},q_tirano:{bate:'qx-hit-spark',peso:1,boca:[38,30],olho:[28,42]},
+ // As três dungeons (medidas na arte de sprites-dungeons.js)
+ cp_sino:{bate:'mb-mordida'},cp_pavio:{...FOGO,boca:[13,24]},cp_gargula:{bate:'mb-pancada',peso:1},cp_sineiro:{bate:'aco-golpe',peso:1,boca:[34,24],olho:[4,52]},
+ ea_pinca:{bate:'mb-talho'},ea_draco:{tiro:'tr-gelo',carga:'gelo',bate:'bt-gelo',area:'qx-water-geyser',boca:[20,22]},ea_cofre:{bate:'mb-mordida',y:22},ea_mordran:{bate:'mb-pancada',peso:1,boca:[42,24],olho:[18,46]},
+ nx_errante:{bate:'mb-arranha'},nx_veloz:{bate:'mb-arranha-sangue'},nx_cuspidor:{...ACIDO,boca:[12,28]},nx_baltor:{bate:'mb-pancada',peso:1,boca:[10,42],olho:[10,50]}
 };
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
 const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...(TIPO[m.cfg.kind]||SOMBRA),boca:[12,24]}:{bate:'mb-talho'});
 // Quem leva: o herói desta tela ou o de outro jogador (b.quem, luta-junta.js).
 const lugarDe=o=>({x:o.rx??o.x,y:o.ry??o.y}),alvoDe=o=>{const q=lugarDe(o);return {x:q.x,y:q.y-18}},unitario=(a,b)=>{const x=b.x-a.x,y=b.y-a.y,n=Math.hypot(x,y)||1;return {x:x/n,y:y/n}};
 // Cor do aviso no chão, igual à do efeito que vai cair ali.
-const TOM={'cai-fogo':'fire','cai-fogo%azulada':'ice','de-tentaculos':'fire','de-raio':'fire','dr-coluna':'fire','cai-acido':'poison','cai-luz':'gold','cai-sombra':'dark',salva:'leaf'};
+const TOM={'cai-fogo':'fire','cai-fogo%azulada':'ice','de-tentaculos':'fire','de-raio':'fire','dr-coluna':'fire','cai-acido':'poison','cai-luz':'gold','qx-water-geyser':'ice','cai-sombra':'dark',salva:'leaf'};
 // Golpe forte no ponto marcado: o efeito começa antes para o pico cair junto com o dano.
 const queda=(nome,a,s,bate,se,o={})=>toca(nome,a.x,a.y+4,{bate,flip:s<0,se,...o});
 // Feixe do olho até o alvo (pixelfx/src/fx/rupterya/olhar.js): boca, meio de 48 px que se repete e a bola da ponta em cima do alvo.

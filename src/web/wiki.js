@@ -128,12 +128,14 @@ const RPWiki=window.RPWiki=(()=>{
  }
  const chefesNv=()=>{const n=RPFontes.mundo().chefes.map(lvMob);return Math.min(...n)+'–'+Math.max(...n)};
  const fotoItem=id=>{const s=el('span','wk-foto wk-foto-item');s.append(icon(book.get(id)));return s};
- const locais=id=>RPFontes.lugares(id).filter((o,n,l)=>o.t!=='dungeon'||!l.some(x=>x.t==='hunt')).map(o=>o.t==='hunt'?o.z.name:o.t==='dungeon'?o.d.nome:o.t==='ruptura'?T.ruptura:T.sala).join(' · ');
+ const locais=id=>RPFontes.lugares(id).filter((o,n,l)=>o.t!=='dungeon'||!l.some(x=>x.t==='hunt')).map(o=>o.t==='hunt'?o.z.name:o.t==='dungeon'?o.d.nome:o.t==='ruptura'?T.ruptura:T.sala).filter((x,n,l)=>l.indexOf(x)===n).join(' · ');
+ // A mesma dungeon abre em mais de um mapa: a linha diz em qual.
+ const noMapa=d=>{const G=RPDungeon.G.mapas;return Frontier.special[Object.keys(G).find(k=>G[k]===d)]?.name||''};
  function origem(o,i){
   switch(o.t){
    case 'mob':return linha({foto:retrato(o.id),nome:nomeMob(o.id),sub:locais(o.id),nivel:nvMob(o.id),ch:o.ch,fn:()=>ver({mob:o.id})});
    case 'mapa':return linha({foto:cena(o.z.key,'wk-foto'),nome:o.z.name,sub:o.elite?'Só de Elite':'Qualquer monstro',nivel:o.z.level,ch:o.ch,fn:()=>{limpaBusca();aba='monstros';item=mob=null;volta=[];d.classList.remove('wk-vendo');desenha(true);d.querySelector('.wk-cena[data-floor="'+o.z.key+'"]')?.closest('section').scrollIntoView({block:'start'})}});
-   case 'bau':return linha({foto:fotoBau(),nome:'Baú do Premier',sub:o.d.nome,nivel:RPDungeon.G.nivelMin+'+',ch:o.ch,fn:()=>ver({mob:o.d.premier})});
+   case 'bau':return linha({foto:fotoBau(),nome:'Baú do Premier',sub:o.d.nome+' · '+noMapa(o.d),nivel:RPDungeon.G.nivelMin+'+',ch:o.ch,fn:()=>ver({mob:o.d.premier})});
    case 'baus':return linha({foto:fotoBau(),nome:'Baú do Premier',sub:'Qualquer dungeon',ch:o.ch});
    case 'eco':return linha({foto:retrato(o.id),nome:T.eco+' · '+nomeMob(o.id),sub:'Desafio sozinho',nivel:lvMob(o.id),ch:o.ch,fn:()=>{d.close();closeAll();Salas.open(o.id,true)}});
    case 'ecos':return linha({foto:fotoItem('eco-dragon-trofeu'),nome:'Ecos',sub:'Qualquer Eco de chefe',ch:o.ch,fn:()=>{d.close();closeAll();Salas.open(undefined,true)}});
@@ -194,7 +196,7 @@ const RPWiki=window.RPWiki=(()=>{
    q.append(el('span','','Quando a vida acaba, ele incha e explode em volta logo depois.'),el('small','',e.raio>2?'Afaste-se 3 casas do corpo.':'Afaste-se 2 casas do corpo.'));s.append(q);F.append(s)}}
   const onde=el('section','wk-cai');onde.append(tituloFicha(T.vive,'capacity'));const lin=el('div','wk-linhas');
   for(const o of L)lin.append(o.t==='hunt'?linha({foto:cena(o.z.key,'wk-foto'),nome:o.z.name,nivel:o.z.level,ch:T.ir+' ›',fn:()=>{d.close();closeAll();Frontier.showGuide(o.z.id)}})
-   :o.t==='dungeon'?linha({foto:fotoBau(),nome:o.d.nome,sub:T.dungeon+' · Elite '+RPFontes.GRAUS[o.grau-1],nivel:RPDungeon.G.nivelMin+'+'}):o.t==='ruptura'?linha({foto:retrato(id),nome:T.ruptura,sub:'Entrada com hora marcada',nivel:RPRuptura.G.nivelMin+'+'}):linha({foto:retrato(id),nome:T.sala,sub:'Entrada com hora marcada',ch:'Ver ›',fn:()=>{d.close();closeAll();Salas.open(id)}}));
+   :o.t==='dungeon'?linha({foto:fotoBau(),nome:o.d.nome,sub:noMapa(o.d)+' · Elite '+RPFontes.GRAUS[o.grau-1],nivel:RPDungeon.G.nivelMin+'+'}):o.t==='ruptura'?linha({foto:retrato(id),nome:T.ruptura,sub:'Entrada com hora marcada',nivel:RPRuptura.G.nivelMin+'+'}):linha({foto:retrato(id),nome:T.sala,sub:'Entrada com hora marcada',ch:'Ver ›',fn:()=>{d.close();closeAll();Salas.open(id)}}));
   onde.append(lin);F.append(onde);
   const saque=(rot,ic,l,max=99)=>{if(!l.length)return;const s=el('section','wk-cai'),g=el('div','wk-saque'),poe=n=>{g.replaceChildren(...l.slice(0,n).map(([i,q])=>peca(i,q)));if(l.length>n)g.append(button('+ '+(l.length-n),()=>poe(999),'wk-mais'))};s.append(tituloFicha(rot,ic));poe(max);s.append(g);F.append(s)};
   saque(T.dele,'estrela',[...D.chefe,...D.espolio]);saque(T.eco,'elite',D.eco);saque(T.mapa,'encaixe',D.mapa);saque(T.equip+' · '+(extraNames[p.id]||p.c.name),'atk',D.equip,20)

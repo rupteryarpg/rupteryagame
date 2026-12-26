@@ -15,7 +15,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
   const criaturas=new Set((await sql('select id from rp_pixel_private.cat_criaturas')).map(r=>r.id));for(const id of tela.mobs)assert(criaturas.has(id),'monstro sem ficha no servidor: '+id)
   console.log('catálogo OK ·',tela.geral.length,'peças ·',tela.vende.length,'na loja ·',tela.mobs.length,'monstros'+(tela.sem.length?' · sem fonte (fora da wiki): '+tela.sem.join(' '):''))
   // Sorteio de verdade: [monstro, mapa, nível do herói, modo, grau, nível do monstro (dungeon: o do herói mais o degrau do andar)]
-  for(const [id,area,hl,modo,grau=0,nivel=null] of [['w_centaur_templo','templo',45,'caca'],['w_skull','estige',40,'caca'],['w_dragon','',60,'sala'],['w_skeleton_cripta','dg0',30,'caca',3,28],['w_skeleton_cripta','dg0',100,'caca',3,98],['w_rider_cripta','dg0',45,'caca',4,47],['w_rider_cripta','dg0',100,'caca',4,102]]){
+  for(const [id,area,hl,modo,grau=0,nivel=null] of [['w_centaur_templo','templo',45,'caca'],['w_skull','estige',40,'caca'],['w_dragon','',60,'sala'],['cp_pavio','dg0',30,'caca',3,28],['cp_pavio','dg0',100,'caca',3,98],['cp_sineiro','dg0',45,'caca',4,47],['cp_sineiro','dg0',100,'caca',4,102]]){
    const prev=await p.evaluate(([id,hl,sala])=>{const F=Armory.fontes,D=F.solta(id,hl,''),o={};for(const k of sala?['equip','espolio','chefe']:['equip','espolio'])for(const [i,q] of D[k])o[i.id]=[k,q,i.rank];return o},[id,hl,modo==='sala'])
    const r=await sql(`select x.v item,count(*)::int n from generate_series(1,${N}) g cross join lateral (select premio from rp_pixel_private.premiar(jsonb_build_object('level',${hl},'xp',0,'gold',0,'kills',g*5+1,'pots',0,'bag','[]'::jsonb),'{}'::jsonb,'viking','{"espacos":90,"mp":100}'::jsonb,$1,
      coalesce((select id from rp_pixel_private.cat_areas where chave=$2),1),$4,1,false,$3,$5)) q cross join lateral jsonb_array_elements_text(q.premio->'itens') x(v) group by 1`,[id,area,modo,grau,nivel])
@@ -26,7 +26,7 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs')
    console.log(id,'Nv.',hl,grau?'grau '+grau:'','OK ·',Object.entries(grupo).map(([g,[a,b]])=>g+' '+a.toFixed(0)+'/'+b).join(' · '))
   }
   // Baú do Premier, no nível de quem abre
-  for(const hl of [30,60,100]){const prev=await p.evaluate(hl=>{const F=Armory.fontes,o={};for(const i of Armory.entries)for(const f of F.de(i,hl,'viking'))if(f.t==='bau'&&f.d.nome==='Relicário Partido')o[i.id]=f.ch;return o},hl)
+  for(const hl of [30,60,100]){const prev=await p.evaluate(hl=>{const F=Armory.fontes,o={};for(const i of Armory.entries)for(const f of F.de(i,hl,'viking'))if(f.t==='bau'&&f.d===RPDungeon.G.mapas[2])o[i.id]=f.ch;return o},hl)
    const [{m}]=await sql("select id m from rp_pixel_private.cat_areas where chave='olimpo'")
    const r=await sql(`select x.v item,count(*)::int n from generate_series(1,2500) g cross join lateral (select premio from rp_pixel_private.dungeon_bau(jsonb_build_object('level',$1::int,'gold',g,'bag','[]'::jsonb),'viking','{"espacos":90}'::jsonb,$1::int+2,$2)) q cross join lateral jsonb_array_elements_text(q.premio->'itens') x(v) group by 1`,[hl,m])
    const ruim=[];for(const x of r){if(x.item.startsWith('pet-'))continue;if(x.item==='ferro-ritual')x.n/=3; // vêm três juntos
