@@ -1,0 +1,2 @@
+-- Volta de chefes-justos.sql: os números de chefes-dificeis.sql e inferno-e-praga.sql na cópia de salas.json. Volte também o salas.json do jogo.
+update rp_pixel_private.cat_config set valor=valor||'{"forca":{"golpe":8,"magia":3,"espera":[1.8,1.1],"piso":17,"ajuste":{"w_gryphon":1.15,"w_rider":1.35,"w_minotaur":1.1,"w_medusa":1.15,"w_dragon":1.05,"w_demon":1.18,"w_rainha":1.2},"grupo":0.62,"solo":{"nivel":200,"porNivel":1.1,"folga":8}}}'::jsonb where chave='salas';
