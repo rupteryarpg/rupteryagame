@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "npm run build",
+  "buildCommand": "bash pre-publicar.sh",
   "outputDirectory": "dist",
   "installCommand": "npm install --no-audit --no-fund",
   "headers": [
