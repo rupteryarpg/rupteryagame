@@ -85,14 +85,18 @@ function seloDono(q){
  if(!q.common)for(const k of q.groups){const g=icon(book.get(families[k].image));g.setAttribute('aria-hidden','true');d.append(g)}
  d.append(el('span','',q.text));if(nao)d.title='O seu herói não usa esta peça';return d
 }
-// Passiva do chefe: o que faz, quanto vale com cada número de peças e quantas estão vestidas agora.
+// Passiva da peça (do chefe que a solta ou do conjunto dela): o que faz agora, quantas peças estão vestidas e quanto a próxima dá.
 function fichaPassiva(i){
- const k=RPPassivas.chefe(i);if(!k||!i.slot)return null
- const C=RPPassivas.C,q=C.chefes[k],s=raw(),mesmas=s?Object.values(s.equipment||{}).map(id=>book.get(id)).filter(x=>x?.slot&&RPPassivas.chefe(x)===k):[],n=Math.min(C.max,mesmas.length),liga=(i.rank|0)>=C.rank,d=el('div','fi-passiva'+(liga?'':' fi-conta'))
- d.append(tituloFicha('Passiva de chefe','estrela'),el('b','',q.nome))
+ const R=RPPassivas,k=i.slot&&R.qual(i);if(!k)return null
+ const g=R.G[k],max=g.v.length,set=!R.C.chefes[k],s=raw(),n=s?Object.values(s.equipment||{}).filter(id=>{const x=book.get(id);return x?.slot&&R.qual(x)===k}).length:0,liga=(i.rank|0)>=R.C.rank,d=el('div','fi-passiva'+(liga?'':' fi-conta'))
+ d.append(tituloFicha(set?'Passiva do set':'Passiva de chefe','estrela'),el('b','',g.nome))
  if(!liga){d.append(el('p','','Esta peça conta para a passiva crescer. Ela acende com uma peça Lendária ou melhor do mesmo chefe.'));return d}
- d.append(el('p','',RPPassivas.texto(k,q.v[Math.max(0,n-1)])))
- const g=el('div','fi-graus');q.v.forEach((v,j)=>{const c=el('span',j===n-1?'fi-agora':j<n?'fi-ja':'');c.append(el('small','',(j+1)+(j?' peças':' peça')),el('b','',v+'%'));g.append(c)});d.append(g);return d
+ d.append(el('p','',R.texto(k,R.forca(k,n))))
+ const q=el('div','fi-graus');if(max>4)q.classList.add('fi-nove');q.style.setProperty('--n',max)
+ g.v.forEach((v,j)=>{const c=el('span',j===Math.min(n,max)-1?'fi-agora':j<n?'fi-ja':'');c.append(el('small','',max>4?String(j+1):(j+1)+(j?' peças':' peça')),el('b','',v+'%'));q.append(c)});d.append(q)
+ d.append(el('p','fi-veste',n>=max?'Set completo: a passiva está no máximo.':n?'Você veste '+n+' de '+max+' peças. A próxima sobe para '+g.v[n]+'%.':'Você veste 0 de '+max+' peças. Uma já dá '+g.v[0]+'%.'))
+ if(set&&g.ids.length>1)d.append(el('small','fi-nota','Peças Lendárias e Míticas da classe contam juntas.'))
+ return d
 }
 function fichaTopo(i){
  const rank=rankOf(i),top=el('div','fi-topo'),art=frame(i),t=el('div','fi-nome');art.classList.add('fi-arte');
@@ -131,7 +135,7 @@ function fichaDica(i,op={}){
  const sec=fichaSecoes(i);
  if(sec.childNodes.length)box.append(sec);else{const u=fichaUso(i);if(u.childNodes.length)box.append(u)}
  const conj=i.setId&&sets.find(z=>z.id===i.setId);
- if(conj&&s){const veste=Object.values(s.equipment||{}).filter(id=>book.get(id)?.setId===i.setId).length,d=el('div','fi-conj');d.append(icAtrib('conjunto'),el('span','',conj.name),el('b','',veste+'/'+(conj.pieces?.length||5)));box.append(d)}
+ if(conj&&s){const veste=Object.values(s.equipment||{}).filter(id=>book.get(id)?.setId===i.setId).length,d=el('div','fi-conj');d.append(icAtrib('conjunto'),el('span','',conj.name),RPPassivas.qual(i)?'':el('b','',veste+'/'+(conj.pieces?.length||5)));box.append(d)} // com passiva, a contagem está no quadro dela
  if(op.troca&&s)try{box.append(fichaTroca(s,i,op.troca))}catch(e){console.warn('Comparação',e)}
  const pe=el('div','fi-pe');
  if(i.sellGold){const v=el('span','');v.append(icAtrib('ouro'),fmt(i.sellGold));v.title='Valor de venda';pe.append(v)}

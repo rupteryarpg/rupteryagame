@@ -9,7 +9,7 @@
 -- Para tirar os equipamentos de todas as contas: recomeco-itens.sql, à parte. Volta: desfazer-classes-itens.sql.
 -- Desligar só as passivas: update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{rank}','9') where chave='passivas';
 [[ITENS]]
-insert into rp_pixel_private.cat_config(chave,valor) values('passivas','[[PASSIVAS]]') on conflict(chave) do update set valor=excluded.valor;
+insert into rp_pixel_private.cat_config(chave,valor) values('passivas','{"versao":1,"rank":4,"max":4,"chefes":{"gryphon":{"nome":"Mergulho do Grifo","faz":"Alvo com mais de 75% da vida recebe +{v}% de dano.","v":[12,18,25,33],"acima":75,"media":0.35},"rider":{"nome":"Ceifa do Cavaleiro","faz":"Alvo com menos de 35% da vida recebe +{v}% de dano.","v":[12,18,25,33],"abaixo":35,"media":0.35},"minotaur":{"nome":"Fúria do Labirinto","faz":"Cada golpe seguido no mesmo alvo dá +{v}% de dano, até 5 vezes.","v":[2,3,4,5],"pilhas":5,"dura":6,"media":3.5},"medusa":{"nome":"Olhar de Pedra","faz":"A cada 8 segundos, o golpe racha o alvo como pedra: ele recebe +{v}% de dano por 4 segundos.","v":[14,21,29,38],"dura":4,"volta":8,"media":0.5},"dragon":{"nome":"Brasa do Dragão","faz":"Cada habilidade usada dá +{v}% de dano por 6 segundos, até 3 vezes.","v":[4,6,8,10],"pilhas":3,"dura":6,"media":2},"demon":{"nome":"Fome do Abismo","faz":"O golpe crítico devolve {v}% do dano em vida.","v":[4,6,9,12],"media":0.9},"rex":{"nome":"Faro de Sangue","faz":"Alvo sangrando recebe +{v}% de dano.","v":[15,20,25,30],"media":0.6}}}') on conflict(chave) do update set valor=excluded.valor;
 -- A passiva acende com uma peça de chefe da raridade `rank` (Lendário) ou melhor; toda peça do mesmo chefe, o Eco dele também, conta para crescer.
 create or replace function rp_pixel_private.passiva_ficha(f jsonb,c jsonb) returns jsonb language sql stable set search_path to '' as $f$
   select case when f is null then null else (f-'passivas'-'passiva')||coalesce((
@@ -85,7 +85,7 @@ begin
             if random()*100<(f->>'crit')::numeric then criticos:=criticos||jsonb_build_array(jsonb_build_array('sala:'||(g->>0),$b$]])
   ) v(nome,trocas) loop
     select pg_get_functiondef(p.oid) into strict src from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='rp_pixel_private' and p.proname=r.nome;
-    novo:=src;
+    novo:=replace(src,'passiva_uso(st,f,k,agora)','passiva_uso(st,f,agora)'); -- depois deste, passiva-do-set.sql roda de novo
     foreach t slice 1 in array r.trocas loop
       if position(t[2] in novo)>0 then continue; end if; -- já aplicado
       if (length(novo)-length(replace(novo,t[1],'')))/length(t[1])<>1 then raise exception 'classes-itens: % mudou (%)',r.nome,left(ltrim(t[1]),70); end if;
