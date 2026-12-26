@@ -11,7 +11,7 @@ function entry(c,k){
 }
 function keycap(k){return k==='space'?'ATK':k.toUpperCase()}
 function info(s,k,id){
- const type=k==='f'?(id==='viking'?'Passiva':'Ultimate'):k==='space'?'Espaço':k==='h'?'Consumível':'Habilidade';
+ const type=id==='monk'&&k==='e'?'Passiva':k==='f'?(id==='viking'?'Passiva':'Ultimate'):k==='space'?'Espaço':k==='h'?'Consumível':'Habilidade';
  const gasto=s.cost&&k!=='space'&&k!=='h'&&typeof p!=='undefined'&&p?.id===id&&window.custoMana?custoMana(k,s.cost):s.cost;
  return [type,gasto?gasto+' mana':'',s.cd?s.cd.toLocaleString('pt-BR')+' s de recarga':''].filter(Boolean).join('   ·   ')
 }
@@ -82,6 +82,7 @@ function fichas(s,k,c){
   else if(m=seg.match(/^proteção de (\d+)% por ([\d,]+) s$/))add('defesa','Defesa','−'+m[1]+'%','de dano recebido por '+m[2]+' s')
   else if(m=seg.match(/^dura ([\d,]+) s$/))add('tempo','Duração',m[1]+' s')
   else if(m=seg.match(/^([\d,]+) ataques\/s$/))add('buff','Velocidade',m[1]+' por s','ataques')
+  else if(seg==='+15 p.p. de crítico')add('buff','Chance de crítico','+15 p.p.')
   else add('outro','',seg)
  }
  if(k!=='space'&&k!=='h'){
@@ -103,7 +104,7 @@ function describe(out,c,k){
  }
  // Tipo da habilidade e o nível em que ela libera.
  const G=window.RPGrau,nivel=G?.libera?.[k],tipo=document.createElement('small');
- tipo.textContent=[k==='f'?(c.id==='viking'?'Passiva':'Ultimate'):k==='space'?'Ataque básico':k==='h'?'Consumível':'Habilidade',nivel>1?'libera no nível '+nivel:''].filter(Boolean).join('  ·  ');
+ tipo.textContent=[c.id==='monk'&&k==='e'?'Passiva':k==='f'?(c.id==='viking'?'Passiva':'Ultimate'):k==='space'?'Ataque básico':k==='h'?'Consumível':'Habilidade',nivel>1?'libera no nível '+nivel:''].filter(Boolean).join('  ·  ');
  out.append(titulo,texto,grade);
  if(k!=='q'||nivel>1||out.id!=='rp-skill-detail')out.append(tipo);
  // Grau da habilidade (pontos de habilidade): só no jogo, para o herói em uso.
@@ -157,18 +158,19 @@ function sync(){
   const s=entry(p.c,k);
   if(b.dataset.guide!==p.id){
    b.dataset.guide=p.id;b.removeAttribute('title');b.setAttribute('aria-label',s.name+'. '+s.text+' '+s.bonus);b.setAttribute('aria-describedby',tip.id);
-   if(custom(p.id)&&s.cost){
+   if(custom(p.id)&&(s.cost||p.id==='monk'&&k==='e')){
     const old=b.querySelector('.rp-glyph,.sam-icon,.symbol');
     if(old)old.replaceWith(glyph(p.id,k));else b.prepend(glyph(p.id,k));
     const nm=b.querySelector('.nm');if(nm)nm.textContent=s.name;
     if(!b.querySelector('.rp-mana-cost')){const mana=document.createElement('span');mana.className='rp-mana-cost';b.append(mana)}
    }
   }
-  if(custom(p.id)&&s.cost){
-   const remain=Math.max(0,(p.cd[k]||0)-worldTime),gasto=custoMana(k,s.cost),mana=b.querySelector('.rp-mana-cost');
-   if(mana&&mana.textContent!==String(gasto))mana.textContent=gasto;
-   b.style.setProperty('--rp-cool',Math.min(1,remain/s.cd));b.classList.toggle('rp-no-mana',p.mp<gasto);b.classList.toggle('rp-cooling',remain>0);
-   b.setAttribute('aria-disabled',String(p.dead||remain>0||p.mp<gasto));
+  if(custom(p.id)&&(s.cost||p.id==='monk'&&k==='e')){
+   const remain=Math.max(0,(p.cd[k]||0)-worldTime),gasto=s.cost?custoMana(k,s.cost):0,mana=b.querySelector('.rp-mana-cost');
+   const passiva=p.id==='monk'&&k==='e',mostra=passiva?(p.level<5?'':p.duplaAte>worldTime?'×2':((window.RPWorld?.alvoPvp?.()?p.mongePvp:p.sequencia)||0)+'/3'):String(gasto)
+   if(mana&&mana.textContent!==mostra)mana.textContent=mostra;
+   b.style.setProperty('--rp-cool',s.cd?Math.min(1,remain/s.cd):0);b.classList.toggle('rp-no-mana',p.mp<gasto);b.classList.toggle('rp-cooling',remain>0);
+   b.setAttribute('aria-disabled',String(passiva||p.dead||remain>0||p.mp<gasto));
    b.querySelector('.cool').textContent=remain>0?Math.ceil(remain):''
    // Grau e botão de subir (pontos de habilidade). O "+" não dispara a habilidade: para o clique antes do botão.
    const G=window.RPGrau;

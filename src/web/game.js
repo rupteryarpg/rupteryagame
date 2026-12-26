@@ -115,7 +115,7 @@ function salto(o,dx,dy,steps,dur){settle(o);dx=Math.sign(dx);dy=Math.sign(dy);le
 }
 
 function sprite(c,o,now){if(o.samFreeze&&worldTime<o.samFreeze.until)now=o.samFreeze.at;let a=RAW[o.id],state=o.dead?'death':o.action&&now<o.actionEnd?o.action:o.moving?(o.id==='sam'&&(o.samDash||o.ghost)?'run':'walk'):'idle';let an=a.anims[state]||a.anims.idle,im=imgs[o.id][state]||imgs[o.id].idle,action=state==='attack'||state==='attack2'||state==='hurt'||state==='death'||state==='jump',dur=state==='death'?.85:state==='hurt'?.24:state==='jump'?.4:o.actionDur||.46, t=action?(now-(o.actionStart??now)):now+(o.phase||0),frame=action?clamp(Math.floor(t/dur*an.n),0,an.n-1):Math.floor(t*(state==='run'?22:state==='walk'?11:6))%an.n;window.RPSom?.combat?.wing(o,state,frame);let scale=a.scale??(o.id==='liz'?2/3:1),sw=a.w*scale,sh=an.h*scale;let row=a.four?(o.dir??0):0,flip=!a.four&&o.flip;c.save();c.translate(Math.round(o.x),Math.round(o.y));if(flip)c.scale(-1,1);if(o.dead&&!a.anims.death)c.globalAlpha=.35;if(headTracks[o.id]?.[state]?.[frame])paintActor(c,im,a,o.id,state,frame);else c.drawImage(im,frame*a.w,row*an.h,a.w,an.h,Math.round(-sw/2),Math.round(-a.foot*scale),Math.round(sw),Math.round(sh));c.restore()}
-function action(o,state,dur){if(state==="death"){o.fullMotion=o.fullAttack=null;o.fullBless=0}o.poseCleriga=null;o.action=state;o.actionStart=worldTime;o.actionEnd=worldTime+dur;o.actionDur=dur}
+function action(o,state,dur){if(state==="death"){o.corAte=0;o.sequencia=0;o.fullMotion=o.fullAttack=null;o.fullBless=0}o.poseCleriga=null;o.action=state;o.actionStart=worldTime;o.actionEnd=worldTime+dur;o.actionDur=dur}
 function log(txt,cls=''){let el=document.createElement('div');el.className=cls;el.textContent=txt;$('log').prepend(el);while($('log').children.length>25)$('log').lastChild.remove()}
 function notify(t){$('notice').textContent=t;$('notice').classList.add('show');noticeT=worldTime+2.1}
 function selectClass(i,announce=true){portalLock=0;clearSam();selected=i;let c=classes[i];p={id:c.id,c,...center(...START),step:null,hp:c.hp,maxhp:c.hp,mp:c.mp,maxmp:c.mp,level:1,xp:0,gold:0,kills:0,pots:5,flip:false,dir:3,phase:0,cd:{q:0,e:0,r:0},nextAtk:0,guard:0,boost:0,dead:false,actionEnd:0,moving:false};updateCamera(0,true);target=null;auto=false;path=[];pendingDir=null;clickMark=null;monsters=[];shots=[];particles=[];floaters=[];spawnAll();$('death').classList.remove('show');document.querySelectorAll('.class').forEach((el,j)=>el.classList.toggle('active',j===i));$('role').textContent=c.role;$('className').textContent=c.name;$('classDesc').textContent=c.desc;$('statHp').textContent=c.hp;$('statDmg').textContent=c.dmg;$('statRange').textContent=rangeSQM(c)+' SQM';$('statSpeed').textContent=(c.speed/TILE).toFixed(1)+' SQM/s';$('log').innerHTML='';log('Chegou na cidade como '+c.name+'.','good');if(announce)notify(c.name+' pronto para lutar');createSkills();updateUI()}
@@ -359,7 +359,7 @@ function update(dt){worldTime+=dt;if(!p)return;Ecos.tick(dt);Salas.tick();Elites
   if(emBriga&&!emBriga.dead&&!p.step&&worldTime>=p.nextAtk&&tileDistance(p,emBriga)<=rangeSQM(p.c)&&!Frontier.sheltered(p))attack();
   if(p.pendingHit&&worldTime>=p.pendingHit.at){let h=p.pendingHit;p.pendingHit=null;if(!h.m.dead&&tileDistance(p,h.m)<=h.range&&RPCombat.clear(p,h.m)){if(h.melee&&tileDistance(p,h.m)<=1){if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}else if(p.c.type==='ranged'){projectile(h.m,h.damage,'arrow',p.id==='mage'?costumes.mage:null);
    // Marca do caçador (arts.js): enquanto durar, o tiro básico do arqueiro também vai no marcado, com 60% do dano
-   const mc=p.marca;if(p.id==='arch'&&mc){if(worldTime>mc.ate||mc.m.dead)p.marca=null;else if(mc.m!==h.m&&tileDistance(p,mc.m)<=7&&RPCombat.clear(p,mc.m))projectile(mc.m,h.damage*.6,'arrow',null)}}else{if(p.id==='dwarf')RPCombat.cleave(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
+   const mc=p.marca;if(p.id==='arch'&&mc){if(worldTime>mc.ate||mc.m.dead)p.marca=null;else if(mc.m!==h.m&&tileDistance(p,mc.m)<=7&&RPCombat.clear(p,mc.m))projectile(mc.m,h.damage*.6,'arrow',null)}}else{if(p.id==='dwarf')RPCombat.cleave(h);else if(p.id==='monk')RPCombat.monge.basico(h);else{if(p.id==='glad'||p.id==='cent'||p.id==='viking')RPArte.bate(p.id,h.m,.8,{x:p.x,y:p.y,trovao:h.rune,furia:p.vkFury>worldTime});damageMob(h.m,h.damage)}if(p.id==='sam')samImpact(h.m,p.facing||{dx:1,dy:0})}}}
  }else p.pendingHit=null;
  for(let m of monsters){
   // Quem outra tela controla só anda e repete os golpes (luta-junta.js). q: quem o monstro enfrenta, este herói ou o de um aliado.
@@ -460,10 +460,11 @@ Object.assign(RAW,clerigKit);
 // @include sprites-sacerdote.js
 Object.assign(RAW,sacerdoteKit);
 // Monge: lutador de cajado. Arte do pacote "Monk 2D Pixel Art" (arte/monge). A cadência base já é a mais rápida; sem acúmulos da passiva o golpe sai mais devagar (ver attack()).
-classes.push({id:'monk',name:'Monge',role:'Dano físico · Controle (impacto)',hp:150,mp:110,dmg:20,range:43,speed:106,rate:.66,q:'Onda de Chi',e:'Passo do Vento',r:'Tremor do Templo',desc:'Mestre do cajado. Quanto mais golpeia o mesmo inimigo, mais rápido ataca. Derruba e atordoa quem estiver por perto.',type:'melee'});
+classes.push({id:'monk',name:'Monge',role:'Dano físico · Ataques rápidos',hp:150,mp:110,dmg:20,range:43,speed:106,rate:.66,q:'Onda de Chi',e:'Golpe Duplo',r:'Cajado Celeste',desc:'Mestre do cajado. Quanto mais golpeia o mesmo inimigo, mais rápido ataca. A cada três ataques, desfere dois golpes rápidos. O chi azul acelera o cajado e aumenta a chance de crítico.',type:'melee'});
 // Todos os heróis andam na mesma velocidade (105 px/s ≈ 3,28 SQM/s). O bônus de movimento do equipamento continua somando.
 const VELOCIDADE_HEROI=105;for(const c of classes)c.speed=VELOCIDADE_HEROI;
 // @include sprites-monk.js
+// @include cores-combate.js
 Object.assign(RAW,monkKit);
 // Arqueiro aprovado (pacote "Rupterya · Arqueiro", arte/arqueiro/acoes.py; quadros de 112×96, pé em (56, 84), escala 1 = 44 px de altura).
 // @include sprites-arch.js
@@ -680,11 +681,14 @@ function populateHunts(){
 }
 // Dungeon: as vagas do andar mudam a cada corrida (dungeon.js). O mundo online refaz a busca por índice no evento.
 function repovoar(z){bando(z);if(poolID===z.id)monsters=pools.get(z.id);window.dispatchEvent(new Event('rp-map-applied'))}
+// Ficha de um monstro neste mapa. No banco a vida continua nas unidades da criatura original.
+function ficha(z,id,i){const cfg=Ecos.balance({...(z.noNivel?z.noNivel(id,i):MOB_TYPES[id]),zone:z.id});if(z.noNivel)cfg.units=MOB_TYPES[id].hp;return cfg}
+// O nível do andar mudou com gente dentro (dungeon.js → sobe): ficha nova, no mesmo lugar e com a mesma fração de vida.
+function renivelar(z){for(const m of pools.get(z.id)||[]){const f=m.hp/m.maxhp;m.cfg=ficha(z,m.id,m.index);m.baseCreature=undefined;m.maxhp=m.cfg.hp;m.hp=m.dead?0:Math.max(1,Math.round(m.maxhp*f))}}
 function bando(z){
   const pack=[];
   for(const [i,id,x,y,group,seconds] of z.spawns){
-   const cfg=Ecos.balance({...(z.noNivel?z.noNivel(id,i):MOB_TYPES[id]),zone:z.id});
-   if(z.noNivel)cfg.units=MOB_TYPES[id].hp; // no banco a vida continua nas unidades da criatura original
+   const cfg=ficha(z,id,i);
    if(!walkable(x,y)||!cfg.hp)throw Error('Posição inválida '+id+' '+x+','+y);
    const home=center(x,y);
    pack.push({uid:++uid,id,cfg,passive:!!cfg.passive,...home,home,step:null,hp:cfg.hp,maxhp:cfg.hp,flip:i%2===1,phase:i*.31,dead:false,moving:false,nextAtk:0,actionEnd:0,nextPath:0,patrolAt:Infinity,route:[],aggro:false,index:i,group,seconds});Elites.local(pack.at(-1))
@@ -924,7 +928,7 @@ for(const [id,name,range,height,kind,base,resist,skills] of [
 }
 // [selo dungeons-tres]
 // Os 12 monstros das três dungeons (dungeon.json), desenhados pelo dono (arte em sprites-dungeons.js, arte/bichos/dungeons.py). O nível daqui é só o da
-// ficha do catálogo: na dungeon cada herói enfrenta todos no próprio nível (noNivel). O som é o de um bicho parecido e o espólio é o que já caía ali.
+// ficha do catálogo: na dungeon todos vêm no nível do mais alto da party (noNivel). O som é o de um bicho parecido e o espólio é o que já caía ali.
 // Cada linha: id, nome, alcance, altura, dano, velocidade, de quem vem o som, de quem vem o espólio, do que é feito o golpe, do que se defende, golpes.
 const DGS={};
 for(const [id,name,range,height,kind,speed,som,espolio,ataque,resist,skills] of [
@@ -1657,7 +1661,7 @@ function dropRoom(z){
  special.pop();pools.delete(z.id)
  tileMap.length=zones.length=WORLD.blocked.length=WORLD.rows=z.base
 }
-return {limpaChao:m=>{hazards=hazards.filter(h=>h.m!==m)},enterRoom,dropRoom,noNivel,repovoar,travel,cena:pintaCena,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
+return {limpaChao:m=>{hazards=hazards.filter(h=>h.m!==m)},enterRoom,dropRoom,noNivel,repovoar,renivelar,travel,cena:pintaCena,routeStep,sheltered,nearGate,special,activateHunt,huntAt,huntCamera,paintHunt,atlasState,populateHunts,everyMob,paint,town,hosts,interactive,sight,think,resolve,repeteMagia,anda,leva,vai,golpes:GOLPES,effects,regions:special,types:cells,locate,showGuide,trade,go,install,castAt,gate,cross};
 })();
 
 // The supplied sheets share a fixed pivot per rig. No frame cropping or warping.
@@ -1909,7 +1913,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
  }
  function finish(o){const q=events.get(o);if(q)q.resolved=true}
  function dwarf(key,start,t=worldTime){
-  const a={q:['attack',.48],e:['idle',.39],r:['idle',.43],f:['mountain',.84],space:['attack',.48]}[key];
+  const a={q:['attack',.48],e:['idle',.39],f:['mountain',.84],space:['attack',.48]}[key];
   if(a)events.set(start,{...pose(a[0],t,a[1]),forja:key})
  }
  RPFull.onBasic=o=>{
@@ -2009,7 +2013,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    const q=o.step,arco=q?.salto?Math.round(Math.sin(Math.PI*clamp(q.elapsed/q.duration,0,1))*13):0;
    const levita=k==='miracle'?Math.round(3*Math.sin(Math.PI*clamp((x-.22)/.68,0,1))):k==='out_miracle'?Math.max(0,2-f):0;
    if(arco){c.save();c.fillStyle='#10171e58';c.beginPath();c.ellipse(Math.round(o.x),Math.round(o.y),9,3,0,0,2*Math.PI);c.fill();c.restore()}
-   RPFull.draw(c,id,k,f,o.x,o.y-arco-levita,u.scale,!!o.flip!==!!u.mirror);
+   RPFull.draw(c,id,k,f,o.x,o.y-arco-levita,u.scale,!!o.flip!==!!u.mirror,id==='monk'?RPCoresCombate.folha(o,k,t):null);
    return
   }
   if(!extra(o.id))return base.render(c,o,t);
@@ -2028,7 +2032,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
   const forja=gesto&&valid(gesto,t)&&window.RPArte?.dwarf;
   const rubra=forja&&gesto.forja==='q'&&v.k==='attack'?forja.rubra():null;
   if(!forja||!forja.gesto(c,o,gesto.forja,t-gesto.start)){
-   RPFull.draw(c,v.id,v.k,v.f,x,y-(o.dead?0:u.lift),z,v.flip,rubra);
+   RPFull.draw(c,v.id,v.k,v.f,x,y-(o.dead?0:u.lift),z,v.flip,v.id==='dwarf'&&RPCoresCombate.folha(o,rubra?'rubra':v.k,t)||rubra);
   }
   window.RPSom?.combat?.wing(o,v.k,v.f);
   c.restore()

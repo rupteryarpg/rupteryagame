@@ -225,9 +225,12 @@ const DevMenu=(()=>{
    '<h4>Todos os monstros</h4><input type="search" class="dv-q" placeholder="Buscar pelo nome"><div class="dv-list dv-all"></div>'+
    '<div class="dv-foot"><button type="button" class="dv dv-clear">Remover os de teste</button></div>'
   // Dungeons: a lista é a de dungeon.json (RPDungeon.testes), então dungeon nova aparece aqui sozinha. A entrada abre ao lado do herói; quem abre é o servidor.
-  {const s=el('section','rup-teste'),g=el('div','rup-mundos'),vivo=()=>{if(window.RPWorld?.live())return true;say('Entre no mundo online para abrir a dungeon.',true)}
-   for(const q of RPDungeon.testes()){const b=el('button','dv');b.type='button';b.append(el('b','',q.nome),el('small','',MOB_TYPES[q.premier]?.name||''));b.onclick=async()=>{if(vivo()&&await RPDungeon.testar(q))Armory.hide(win)};g.append(b)}
-   s.append(el('h3','','Abrir uma dungeon aqui'),g,el('p','','A entrada abre a três passos de você, no mapa em que você estiver, e fica 30 minutos. A sua party vê e vai junto. Não dá prêmio, XP nem ouro.'));B.querySelector('.dv-dungeons').append(s)}
+  // A raridade escolhida vale para a próxima que abrir: Comum, Incomum, Rara ou Épica, com os bichos e o chefe dela.
+  {const s=el('section','rup-teste'),g=el('div','rup-mundos'),linha=el('div','dv-row dv-rar');let raridade=1
+   for(let r=1;r<=4;r++){const b=el('button','dv',RPDungeon.RAR[r]);b.type='button';b.style.color=RPDungeon.CORRAR[r];b.onclick=()=>{raridade=r;[...linha.children].forEach((x,k)=>{x.classList.toggle('on',k+1===r);x.setAttribute('aria-pressed',k+1===r)})};linha.append(b)}linha.children[0].click()
+   const vivo=()=>{if(window.RPWorld?.live())return true;say('Entre no mundo online para abrir a dungeon.',true)}
+   for(const q of RPDungeon.testes()){const b=el('button','dv');b.type='button';b.append(el('b','',q.nome),el('small','',MOB_TYPES[q.premier]?.name||''));b.onclick=async()=>{if(vivo()&&await RPDungeon.testar({...q,raridade}))Armory.hide(win)};g.append(b)}
+   s.append(el('h3','','Abrir uma dungeon aqui'),linha,g,el('p','','Escolha a raridade e toque na dungeon. A entrada abre a três passos de você, no mapa em que você estiver, e fica 30 minutos. A sua party vê e vai junto. Não dá prêmio, XP nem ouro.'));B.querySelector('.dv-dungeons').append(s)}
   // Rupturas de teste: os botões são os mesmos da janela da praça (rupturas.js → teste).
   {const r=RPRuptura.teste();r.addEventListener('click',e=>{if(!e.target.closest('button'))return;if(!window.RPWorld?.live()){e.stopPropagation();e.preventDefault();return say('Entre no mundo online para abrir a ruptura.',true)}Armory.hide(win)},true);B.querySelector('.dv-rupturas').append(r)}
   B.querySelector('.dv-itens').onclick=()=>{

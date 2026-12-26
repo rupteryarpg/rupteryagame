@@ -1,5 +1,11 @@
 {
- "versao": 2,
+ "versao": 3,
+ "peca": [0, 16, 30, 15, 6, 3],
+ "outros": [
+  {"item": ["aco-estelar"], "quantos": 3, "chance": 14},
+  {"item": ["selo-comum", "selo-incomum", "selo-raro", "selo-arcano"], "quantos": 2, "chance": 12},
+  {"item": ["nucleo-de-ruptura"], "quantos": 1, "chance": 4}
+ ],
  "graus": [
   {"nome": "Comum", "sorteios": 1, "ouro": 1},
   {"nome": "Incomum", "sorteios": 2, "ouro": 1.5},

@@ -25,7 +25,12 @@ function semComentarios(js) {
   }
   while (i < js.length) {
     const c = js[i]
-    if (c === '/' && js[i + 1] === '/') {
+    if (c === '\n' && (js[i+1]===' '||js[i+1]==='\t')) {
+      let fim=i+1
+      while(js[fim]===' '||js[fim]==='\t')fim++
+      if(!js.startsWith('//',fim))fora.push([i+1,fim])
+      i=fim
+    } else if (c === '/' && js[i + 1] === '/') {
       let fim = js.indexOf('\n', i); if (fim < 0) fim = js.length
       let ini = i; while (ini > 0 && (js[ini - 1] === ' ' || js[ini - 1] === '\t')) ini--
       if ((ini === 0 || js[ini - 1] === '\n') && !/licen[sc]|copyright|@/i.test(js.slice(i, fim))) fora.push([ini, Math.min(js.length, fim + 1)])

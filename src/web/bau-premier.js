@@ -1,11 +1,11 @@
 // Baú do Premier: a arte e a abertura do pacote do dono (26/12/2026), no covil da dungeon (dungeon.js) e na wiki (wiki.js).
 //  · folha de 12 quadros de 44 × 36, com a origem no centro do pé; a luz, os raios, a pedra suspensa e as faíscas são desenhados aqui
-//  · desenha(c, x, y, grau, dt, t): grau -1 é o baú fechado; `dt` são os segundos desde que ele começou a abrir, e `t` o relógio do balanço
-//  · os graus (nome, chance e quantos sorteios) estão em bau-premier.json, o mesmo arquivo do servidor (servidor/bau-premier.sql)
+//  · desenha(c, x, y, raridade de 0 a 3, dt, t): `dt` são os segundos desde que ele começou a abrir (negativo: fechado), e `t` o relógio do balanço
+//  · as raridades (nome, quantos sorteios e o ouro) estão em bau-premier.json, o mesmo arquivo do servidor (servidor/bau-premier.sql)
 const RPBauPremier=window.RPBauPremier=(()=>{
  const G=/* @json bau-premier.json */null
  const sprite=new Image();sprite.src='data:image/webp;base64,UklGRqQHAABXRUJQVlA4TJcHAAAvD8IIED/kqrZtVdl7X8HdvmlAAkrQgKJ8E8Iz3Pv8vVPDcW27qnLz7LuM0Bkjd+uDFikLinAPidvYtlXlnou7ewlE1gtNUgUpERm5p9/tyvwHfSOCc9JgNZgKy2qCYwvUdQF8cJVxIJcZENepqFPRsJMK1cjVLCxzH2FG2YuZEmmN90Oem7xh5K5x1BGTBoHMfi1qEFoCqJL+ZCsW5ToCEShWMKX2YfoP64hkbdHLGEoS0Xo3KOu1LWulYVG6ucJkzpVhrFxUFw3IAc6x4USGL1v6NXnFIrfuEqLOWeUSKP4EEtjGEyAW0AHjSG5m5whgyDFNDQQdEmVL7SyZuSZKX/UyM+7rP7Bokd6oU6NjGga21cTM5xL2LoAWKY+zAPXo7TyXT//+VT25e+0OuBc5fel+YhBlQiBQIuVshV6QVIIDnLhQ5nUhriOBOzbZv2ngulHqAFdcEz0psOiFXenidrq5Hx6cobZtG8b+/+z0OkfEBOCFlJtwCADHUGoTAClqLHgFBUVFS3nlOXePC0TqxZ5z7u5+h1TF4ZLc74bdJRkmst96ume6I/rvyG3bQGqwdwb1JN0vyHYAuG0bwIOAoDdByBBkp0tgRxbRDyA69Na927e9BYJGpzzYoS9P8xF3uqMuov8K0jZgqIHuqPgefmoyo3E/4axK9/+OKc2W4n5C06yxJWbO/FFi5mP/ydV54a7q6RFijn50O85WA/s5+O6ThuUlYU383OxI172rRUFx7T33LBiXQYGrFgSdOfyjymyp7ufgu08ak5fKYfuxa/5vydjTJNbKJZJjRIatdImAWIHJwx+VZktxPweTk85HvnNBfIis9+T5O0fWysys/0yoTH6sRGMAUKIoAABQwhGAXxIH+jhpSWm2FPdz8DjTT+6k+sbwwcMCAsBwx4Pc4tAYAHY8vLs42p/sNWXV2dI3L/oaDxyzJv/gLvaNDZ+wf8koV39/Pcid6BgC5sWc7UBuK/f+pH+26EuFaocACOII5Af4MURfEvr2s1/ukyN3FwqLKWenkgBtNvXvX2itXcSZXDpVWPvtp8Bz0pQX+xCmb6VhqO/EHczZEzmkCx19YNzZAiKU369pPz+4gk3ELYYxxq1kyCCiB9CMCEIGQcB9V5stpf3sY9lq1KzJ5k5Ioa1D3IwAysKFSFoEI9npVD+k5UKqDQrvj0zntZ8JlaZWYE88jOewB0BkGNCQQSSIqs2W2n7Uvt/UGTXOVsPeF9N304Uh0zZ99wIY03flSDY3k57q6B8ygDcvgOlLvf/NP2t+6j2C5dQinphJIoAIyoKxmBQELCycTQKu/cQM2s8ElyBAaUJjkEUEmXwAJEFmYKqA2syq7UdtBhQadc6W2lnTkN0TeZ8Ga7NTLo35qSOMzuWdk7SbQkTn0jjlLLxP24iuMyHwICDSoBhEhCYRIUZGFhEDGDWmojhbavtRmwGlxj0iWxrvHrUZaIyx2CJRFGOMEcQm4yk/gIFaJfFdbWaV9qM2A/oa1e6ThmSr3PvvT5g8SVMz0x2WaOYsLtzM2QtohQzKiSzZ5E+98F7prFE7P/TNi7ZGxRnQ16h01qh+XyjePbrPD/4iJgpxQAAA9JUXAIAErW6vMKrNgLZGrWeNyvem2t1e7143n6LvXjcN7iQDPUWJSVVGRNRCVBP4qzYGTbG0RxgV73Z9jRrPGpX/77b37b7YYv+3++ax23a2xhERiV5Y9gmoatxWBiiBTR5Zi/iN55qlahQxNWSiskcYFf+/09eo7fui7j7ZfIr+fVIlGOQW4yW0Sv354dFs1IqoZhyoFdU0dbIVzbQAAD7FuMd49XWAsVgbUu090b3YqDgD+hobMmuKtVQ0e4MUb9o06H0zeBz13wwlhwbHEXHTYHsVNu4tER/BVYLvKsh4/VKA8eVbHyH4Xk+fCzLOXQ0wHvYTRjJ7slFtBvQ1NuRdGB1HRIxfGg+oq/M35r689BBi0F4nLx6MvYEB9fqGfX31sIfQFWsKvKv5ex7MjasYUHN8ev6q9bZ2uufcvcy+aHRl43l+jpnoIxERh1vVhomJemZmmjVQuqUwbcRbJQtWBc4ZEBEEXtyyUjVwSgOh8cC3QrWxX4RuLH03ViyS8Kh6ca6s8xGznDLpRf641XqYNsa+G6e8desIoI6t0g/OranQlodaWwDcSlm6/ocwbZRypTJI6QU8IEpu3f24fvtyXVT7yQOiF2RVBhx8qDau5m4rBVDD5f0a7K1i/fLdYyCnc33Z7H9VbfZrqyl3YnRqjVGh0V6DA7vxDzqj2yFLE9zPzVdTrB9fpa85G7IKcRgGbVzzLUwbR7wyNtdHGbSp+ppHXayJ7WiLVfqrhSOdW9MHF6aN/ozfyjXU0GYAiApj4fYVIw4A6YkObeWuXA/TRrzbJJeNSo22aTsMv8Z0a39LTv46sNUmURawPLcapo2r/b4rcBHjtSrGMkbX3dKjRfEfiJH7a3HE++sh2tiVvsEZ8krkGnuAa+HPV+7CNS/ibPABEZHlkwvRRsA5rtZXHW+zou8DzuDTt/BsHGLwIuuOt12xFxFxHKKNUAAA8g4qIABIiDaOvDiWpR0dLxzQhWQjAwA='
- // Por grau: a luz, a cor e o halo.
+ // Por raridade: a luz, a cor e o halo.
  const cores=[
  ['#f8ebcd','#ffa94d','#ad4e1b'],['#acffca','#25ee95','#07855e'],
  ['#aceaff','#37b3ff','#2359e8'],['#f2bdff','#ce62ff','#7631ea']]
@@ -13,8 +13,8 @@ const RPBauPremier=window.RPBauPremier=(()=>{
  function desenha(c,x,y,g,dt,t){
   if(!sprite.naturalWidth)return false
   c.save();c.imageSmoothingEnabled=false;c.translate(R(x),R(y))
-  const aberto=g>=0,tempo=aberto?dt:0,u=lim((tempo-.4)/.54),a=lim((tempo-.47)/.26),p=lim((tempo-.54)/.64)
-  const [luz,cor,base]=cores[a?g:0],pulso=.5+.5*sin(4*t),flash=sin(PI*p),f=aberto?tempo<.4?Math.floor(tempo*7):3+Math.floor(8*u):0
+  const aberto=dt>=0,tempo=aberto?dt:0,u=lim((tempo-.4)/.54),a=lim((tempo-.47)/.26),p=lim((tempo-.54)/.64)
+  const [luz,cor,base]=cores[g],pulso=.5+.5*sin(4*t),flash=sin(PI*p),f=aberto?tempo<.4?Math.floor(tempo*7):3+Math.floor(8*u):0
   function px(x,y,w,h,k,b=1){c.globalAlpha=lim(b);c.fillStyle=k;c.fillRect(R(x),R(y),w,h)}
   function brilho(x,y,r,k,b){if(b<=0||r<1)return
    let grad=c.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,k);grad.addColorStop(1,k+'00');px(x-r,y-r,2*r,2*r,grad,b)}
