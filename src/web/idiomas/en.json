@@ -4080,5 +4080,21 @@
 "Abrir uma ruptura para testar":"Open a rift to test",
 "Abre na hora, em qualquer nível. Quem está na sua party pode entrar pela praça. Não dá prêmio, XP nem ouro.":"Opens right away, at any level. Your party can enter from the square. No reward, XP or gold.",
 "Sigam pela passagem.":"Go through the passage.",
-"{0}. Prepare poções e chame o seu grupo.":"{0}. Get your potions ready and call your group."
+"{0}. Prepare poções e chame o seu grupo.":"{0}. Get your potions ready and call your group.",
+"Primitivo":"Primal",
+"Krag, Crânio do Rex Rubro":"Krag, Skull of the Crimson Rex",
+"Skarn, Garra do Rex Rubro":"Skarn, Claw of the Crimson Rex",
+"Gorrum, Mandíbula do Rex Rubro":"Gorrum, Jaw of the Crimson Rex",
+"Ossar, Espinha do Rex Rubro":"Ossar, Spine of the Crimson Rex",
+"Vaelth, Costela do Rex Rubro":"Vaelth, Rib of the Crimson Rex",
+"Zhur, Olho do Rex Rubro":"Zhur, Eye of the Crimson Rex",
+"Kharn, Coração do Rex Rubro":"Kharn, Heart of the Crimson Rex",
+"Aurok, Presa do Rex Rubro":"Aurok, Fang of the Crimson Rex",
+"Dente de T-Rex":"T-Rex Tooth",
+"Couraça de T-Rex":"T-Rex Hide",
+"Troféu do T-Rex Rubro":"Crimson T-Rex Trophy",
+"Item Primitivo!":"Primal item!",
+"{0} · Mochila cheia: ele espera por você no depot.":"{0} · Backpack full: it is waiting for you in the depot.",
+"Só ele solta os itens Primitivos, um para cada herói":"Only it drops the Primal items, one for each hero",
+"Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"It also leaves a T-Rex Tooth, Hide and Trophy, worth gold at the Blacksmith"
 }

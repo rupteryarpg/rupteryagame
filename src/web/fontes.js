@@ -30,14 +30,16 @@ const RPFontes=(()=>{
   // Na dungeon conta o andar mais fundo em que o bicho aparece: é onde ele dá mais.
   for(const d of dungeons){d.especies.forEach((l,n)=>{for(const id of l){const o=onde.get(id)?.find(o=>o.d===d);if(o)Object.assign(o,{andar:n,grau:Math.min(3,n+1)});else poe(id,{t:'dungeon',d,andar:n,grau:Math.min(3,n+1)})}});poe(d.premier,{t:'dungeon',d,andar:3,grau:4})}
   const chefes=Object.keys(window.RPEcosDados||{});for(const id of chefes)poe(id,{t:'sala',id});
-  return mapa={onde,hunts,dungeons,chefes}
+  // O T-Rex Rubro, dono dos Primitivos e do espólio dele: chefe da Ruptura Ativa, paga como chefe de sala.
+  const rupturas=[RPPrimitivos.G.chefe];for(const id of rupturas)poe(id,{t:'ruptura',id});
+  return mapa={onde,hunts,dungeons,chefes,rupturas}
  }
- const lugares=id=>mundo().onde.get(id)||[],soDungeon=id=>{const l=lugares(id);return l.length>0&&l.every(o=>o.t==='dungeon')};
+ const lugares=id=>mundo().onde.get(id)||[],deSala=id=>['sala','ruptura'].includes(lugares(id)[0]?.t),soDungeon=id=>{const l=lugares(id);return l.length>0&&l.every(o=>o.t==='dungeon')};
  const vezes=id=>soDungeon(id)?1.5:1; // o saque melhor da dungeon, para quem só vive nela
  // Chance por abate de uma peça comum do jogo cair do monstro `id`, para um herói de nível `hl`.
  function peca(id,i,hl){
   const L=lugares(id),lv=mt()[id]?.level||1;if(!L.length)return 0;
-  if(L[0].t==='sala')return DE_CHEFE*(mesa(hl,RAR).get(i.id)||0);
+  if(deSala(id))return DE_CHEFE*(mesa(hl,RAR).get(i.id)||0);
   if(L.some(o=>o.t==='hunt'))return POR_ABATE[0]*(mesa(Math.min(hl+3,Math.max(1,lv+3)),RAR_HUNT).get(i.id)||0);
   // Só de dungeon: o monstro vem no nível do herói (dungeon.json → degraus), e a entrada só abre no nível mínimo.
   const G=window.RPDungeon.G,g=Math.max(...L.map(o=>o.grau)),n=G.degraus[g===4?4:Math.max(...L.map(o=>o.andar))];hl=Math.max(G.nivelMin,hl);
@@ -66,11 +68,11 @@ const RPFontes=(()=>{
   if(i.pet)for(const [onde,um] of RPPetsDados.LISTA[i.pet]?.quedas||[]){
    const z=M.hunts.find(z=>z.key===onde);if(z)poe('mapa',1/um,{z});else if(onde==='eco')poe('ecos',1/um);else if(onde==='bau')poe('baus',1/um);else poe('mob',1/um,{id:onde})}
   else if(i.slot&&retired.has(i.slot));// brinco, capa, cinto e pulseira não caem mais
-  else if(i.source?.startsWith('w_'))poe('mob',+i.chance,{id:i.source});
+  else if(i.source?.startsWith('w_')||i.source&&M.rupturas.includes(i.source))poe('mob',+i.chance,{id:i.source});
   else if(i.source?.startsWith('eco-'))poe('eco',+i.chance,{id:'w_'+i.source.slice(4)});
   else if(geral(i)){
    const min=nivelHeroi(i),em=h=>{
-    for(const id of M.onde.keys())if(lugares(id)[0].t!=='sala')poe('mob',peca(id,i,h),{id});
+    for(const id of M.onde.keys())if(!deSala(id))poe('mob',peca(id,i,h),{id});
     if(M.chefes[0])poe('chefes',peca(M.chefes[0],i,h)); // a mesma chance em todas as salas
     for(const d of M.dungeons)poe('bau',noBau(d,i,h,ch),{d})};
    em(Math.max(hl,min));
@@ -99,7 +101,7 @@ const RPFontes=(()=>{
  // O que um monstro dá: espólio dele, peças de chefe e do Eco, jóias e pets dos mapas onde vive e o equipamento para `ch`.
  function solta(id,hl=p?.level||1,ch=p?.id){
   const L=lugares(id),it=x=>book.get(x),r={espolio:(ESPOLIO[id]||[]).map(([x,q])=>[it(x),Math.min(1,q*vezes(id))]).filter(([i])=>i),chefe:[],eco:[],mapa:[],equip:[]};
-  const sala=L[0]?.t==='sala',soma=new Map(),junta=(i,q)=>{if(i&&q>0)soma.set(i,Math.max(soma.get(i)||0,q))};
+  const sala=deSala(id),soma=new Map(),junta=(i,q)=>{if(i&&q>0)soma.set(i,Math.max(soma.get(i)||0,q))};
   if(sala)for(const i of entries)if(!retired.has(i.slot)){if(i.source===id)r.chefe.push([i,+i.chance]);else if(i.source==='eco-'+id.slice(2))r.eco.push([i,+i.chance])}
   for(const i of entries){
    if(i.joia){for(const o of L)if(o.t==='hunt'&&(mt()[id]?.level||0)>=RPJoias.C.nivelMin&&i.joia.tier<3)junta(i,joiaNoMapa(o.z,i))}
@@ -114,5 +116,5 @@ const RPFontes=(()=>{
  }
  // Faixa de nível dos monstros que soltam a peça.
  const faixa=l=>{const n=l.filter(o=>o.t==='mob'&&!soDungeon(o.id)).map(o=>mt()[o.id]?.level||0);return n.length?[Math.min(...n),Math.max(...n)]:null};
- return {de,solta,lugares,soDungeon,mundo,mesa,peca,faixa,geral,vende,nivelHeroi,GRAUS}
+ return {de,solta,lugares,deSala,soDungeon,mundo,mesa,peca,faixa,geral,vende,nivelHeroi,GRAUS}
 })();

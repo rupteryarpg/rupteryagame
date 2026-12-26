@@ -10,10 +10,10 @@ const RPWiki=window.RPWiki=(()=>{
   .map(([k,nome,icone,f])=>({k,nome,icone,f}));
  const GERAL=new Set(['joia','pet','material','consumivel','espolio','bag']); // sem filtro de herói
  const T={wiki:'Wiki',itens:'Itens',monstros:'Monstros',buscar:'Buscar',fechar:'Fechar',voltar:'Voltar',meu:'Meu herói',todos:'Todos os heróis',melhor:'Melhor que o meu',melhorCurto:'Melhor',cai:'Onde cai',nada:'Nada com esse nome.',nenhuma:'Nada aqui para este herói.',sempre:'Sempre',
-  escolhe:'Toque num item para ver quem solta.',escolheMob:'Toque num monstro para ver o que ele dá.',ir:'Caçar',sala:'Sala de chefe',salas:'Salas de chefe',dungeon:'Dungeon',dungeons:'Dungeons',vida:'Vida',bate:'Bate com',fraco:'Fraco a',imune:'Imune a',vive:'Onde vive',dele:'Espólio',atributos:'Atributos',equip:'Equipamento',mapa:'Também solta',porAbate:'chance por abate',eco:'Eco'};
+  escolhe:'Toque num item para ver quem solta.',escolheMob:'Toque num monstro para ver o que ele dá.',ir:'Caçar',sala:'Sala de chefe',salas:'Salas de chefe',dungeon:'Dungeon',dungeons:'Dungeons',ruptura:'Ruptura Ativa',vida:'Vida',bate:'Bate com',fraco:'Fraco a',imune:'Imune a',vive:'Onde vive',dele:'Espólio',atributos:'Atributos',equip:'Equipamento',mapa:'Também solta',porAbate:'chance por abate',eco:'Eco'};
  const nv=i=>i.level||i.minLevel||1,mt=()=>rupteryaRPG.monsterTypes,nomeMob=id=>(MOB_TYPES[id]?.name||mt()[id]?.name||id).replace(/^★\s*/,''),lvMob=id=>mt()[id]?.level||MOB_TYPES[id]?.level||1;
  // Bicho que só vive em dungeon vem no nível do herói: em vez de um número, a partir de quando a dungeon abre ("30+").
- const nvMob=id=>RPFontes.soDungeon(id)?RPDungeon.G.nivelMin+'+':lvMob(id);
+ const nvMob=id=>RPFontes.soDungeon(id)?RPDungeon.G.nivelMin+'+':RPFontes.lugares(id)[0]?.t==='ruptura'?RPRuptura.G.nivelMin+'+':lvMob(id);
  const chance=q=>{if(q>=.995)return T.sempre;if(q>=.01){const v=q*100;return (v<10?Math.round(v*10)/10:Math.round(v)).toLocaleString('pt-BR')+'%'}const n=1/q,e=10**Math.max(0,Math.floor(Math.log10(n))-1);return '1 em '+fmt(Math.round(n/e)*e)};
  // O nível na cor do que o monstro é para este herói, como na Casa de Caça.
  const faixaNivel=v=>v>p.level+8?'acima':v<p.level-25?'abaixo':'certo';
@@ -90,7 +90,7 @@ const RPWiki=window.RPWiki=(()=>{
  function listaMonstros(L){
   const M=RPFontes.mundo(),vistos=new Set();let n=0;d.querySelector('#wk-heroi').hidden=d.querySelector('#wk-melhor').hidden=true;
   // Nada escolhido: o monstro mais perto do nível do herói.
-  if(!mob)mob=M.hunts.filter(z=>!busca||lower(RPIdioma.busca(z.name)).includes(busca)||z.spawns.some(a=>lower(RPIdioma.busca(nomeMob(a[1]))).includes(busca))).flatMap(z=>z.spawns.map(a=>a[1]).filter(id=>!busca||lower(RPIdioma.busca(z.name)).includes(busca)||lower(RPIdioma.busca(nomeMob(id))).includes(busca))).sort((a,b)=>Math.abs(lvMob(a)-p.level)-Math.abs(lvMob(b)-p.level))[0]||(busca&&M.chefes.find(id=>lower(RPIdioma.busca(nomeMob(id))).includes(busca)))||null;
+  if(!mob)mob=M.hunts.filter(z=>!busca||lower(RPIdioma.busca(z.name)).includes(busca)||z.spawns.some(a=>lower(RPIdioma.busca(nomeMob(a[1]))).includes(busca))).flatMap(z=>z.spawns.map(a=>a[1]).filter(id=>!busca||lower(RPIdioma.busca(z.name)).includes(busca)||lower(RPIdioma.busca(nomeMob(id))).includes(busca))).sort((a,b)=>Math.abs(lvMob(a)-p.level)-Math.abs(lvMob(b)-p.level))[0]||(busca&&[...M.chefes,...M.rupturas].find(id=>lower(RPIdioma.busca(nomeMob(id))).includes(busca)))||null;
   const grupo=(chave,nome,nivel,ids,sala)=>{
    const casa=busca&&lower(nome).includes(busca),l=ids.filter(id=>!busca||casa||lower(RPIdioma.busca(nomeMob(id))).includes(busca)).sort((a,b)=>lvMob(a)-lvMob(b));if(!l.length)return;
    const g=el('section','wk-hunt'),h=el('h3','');if(chave)h.append(cena(chave));h.append(el('b','',nome));if(nivel)h.append(selo(nivel));g.append(h);const grade=el('div','wk-bichos');
@@ -98,7 +98,7 @@ const RPWiki=window.RPWiki=(()=>{
    g.append(grade);L.append(g)
   };
   for(const z of M.hunts)grupo(z.key,z.name,z.level,[...new Set(z.spawns.map(a=>a[1]))]);
-  grupo('',T.salas,'',M.chefes,true);
+  grupo('',T.salas,'',M.chefes,true);grupo('',T.ruptura,'',M.rupturas,true);
   const so=[...M.onde].filter(([,l])=>l.every(o=>o.t==='dungeon')).map(([id])=>id);if(so.length)grupo('',T.dungeons,'',so);
   n=vistos.size;d.querySelector('.wk-titulo').textContent=T.monstros+' · '+n;if(!n)L.append(el('p','wk-nada',T.nada))
  }
@@ -128,7 +128,7 @@ const RPWiki=window.RPWiki=(()=>{
  }
  const chefesNv=()=>{const n=RPFontes.mundo().chefes.map(lvMob);return Math.min(...n)+'–'+Math.max(...n)};
  const fotoItem=id=>{const s=el('span','wk-foto wk-foto-item');s.append(icon(book.get(id)));return s};
- const locais=id=>RPFontes.lugares(id).filter((o,n,l)=>o.t!=='dungeon'||!l.some(x=>x.t==='hunt')).map(o=>o.t==='hunt'?o.z.name:o.t==='dungeon'?o.d.nome:T.sala).join(' · ');
+ const locais=id=>RPFontes.lugares(id).filter((o,n,l)=>o.t!=='dungeon'||!l.some(x=>x.t==='hunt')).map(o=>o.t==='hunt'?o.z.name:o.t==='dungeon'?o.d.nome:o.t==='ruptura'?T.ruptura:T.sala).join(' · ');
  function origem(o,i){
   switch(o.t){
    case 'mob':return linha({foto:retrato(o.id),nome:nomeMob(o.id),sub:locais(o.id),nivel:nvMob(o.id),ch:o.ch,fn:()=>ver({mob:o.id})});
@@ -183,15 +183,15 @@ const RPWiki=window.RPWiki=(()=>{
   const nome=el('div','wk-nome');nome.append(el('b','',nomeMob(id)),selo(lv));topo.append(nome);F.append(topo);
   const chips=el('div','wk-tipos'),tipo=(ks,rot)=>{if(!ks.length)return;const g=el('div','wk-tipo');g.append(el('small','',rot));for(const k of ks){const s=comIcone(IC.includes(k)?k:'physical',C?C.nome(k):k,'fi-chip');s.style.setProperty('--c',C?.cor(k)||'#f2ead8');g.append(s)}chips.append(g)};
   const fis=k=>['slash','pierce','blunt'].includes(k)?'physical':k,uns=l=>l.map(fis).filter((k,n,a)=>a.indexOf(k)===n);
-  {const g=el('div','wk-tipo');g.append(el('small','',T.vida),comIcone('hp',fmt(Math.round(MOB_TYPES[id]?.hp||t.hp||0)),'fi-chip'));g.lastChild.style.setProperty('--c','#ff8a90');if(L[0]?.t!=='sala'&&!RPFontes.soDungeon(id)&&(MOB_TYPES[id]?.hp||t.hp))chips.append(g)}
+  {const g=el('div','wk-tipo');g.append(el('small','',T.vida),comIcone('hp',fmt(Math.round(MOB_TYPES[id]?.hp||t.hp||0)),'fi-chip'));g.lastChild.style.setProperty('--c','#ff8a90');if(!RPFontes.deSala(id)&&!RPFontes.soDungeon(id)&&(MOB_TYPES[id]?.hp||t.hp))chips.append(g)}
   tipo(uns(Object.keys(t.ataque||{[t.kind||'physical']:100})),T.bate);tipo(uns(Object.entries(t.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).map(([k])=>k)).slice(0,3),T.fraco);tipo(uns(Object.entries(t.resist||{}).filter(([,x])=>x>=100).map(([k])=>k)),T.imune);F.append(chips);
   // Efeito negativo que ele causa no herói: o que faz, a chance em cada grau e o que segura (males.json).
-  {const e=window.RPMales?.info(id,L[0]?.t==='sala');if(e){const s=el('section','wk-cai wk-male'),c=el('div','wk-male-corpo'),q=el('div','');s.style.setProperty('--c',e.cor);s.append(tituloFicha('Efeito negativo'));
+  {const e=window.RPMales?.info(id,RPFontes.deSala(id));if(e){const s=el('section','wk-cai wk-male'),c=el('div','wk-male-corpo'),q=el('div','');s.style.setProperty('--c',e.cor);s.append(tituloFicha('Efeito negativo'));
    q.append(el('b','',e.nome),el('span','',e.faz),el('small','',e.contra));const g=el('div','wk-male-ch');for(const [n,v] of e.chances){const a=el('span','');a.append(el('small','',n),el('b','',v+'%'));g.append(a)}
    c.append(RPArte.desenhoDe(e.icone),q);s.append(c,g);F.append(s)}}
   const onde=el('section','wk-cai');onde.append(tituloFicha(T.vive,'capacity'));const lin=el('div','wk-linhas');
   for(const o of L)lin.append(o.t==='hunt'?linha({foto:cena(o.z.key,'wk-foto'),nome:o.z.name,nivel:o.z.level,ch:T.ir+' ›',fn:()=>{d.close();closeAll();Frontier.showGuide(o.z.id)}})
-   :o.t==='dungeon'?linha({foto:fotoBau(),nome:o.d.nome,sub:T.dungeon+' · Elite '+RPFontes.GRAUS[o.grau-1],nivel:RPDungeon.G.nivelMin+'+'}):linha({foto:retrato(id),nome:T.sala,sub:'Entrada com hora marcada',ch:'Ver ›',fn:()=>{d.close();closeAll();Salas.open(id)}}));
+   :o.t==='dungeon'?linha({foto:fotoBau(),nome:o.d.nome,sub:T.dungeon+' · Elite '+RPFontes.GRAUS[o.grau-1],nivel:RPDungeon.G.nivelMin+'+'}):o.t==='ruptura'?linha({foto:retrato(id),nome:T.ruptura,sub:'Entrada com hora marcada',nivel:RPRuptura.G.nivelMin+'+'}):linha({foto:retrato(id),nome:T.sala,sub:'Entrada com hora marcada',ch:'Ver ›',fn:()=>{d.close();closeAll();Salas.open(id)}}));
   onde.append(lin);F.append(onde);
   const saque=(rot,ic,l,max=99)=>{if(!l.length)return;const s=el('section','wk-cai'),g=el('div','wk-saque'),poe=n=>{g.replaceChildren(...l.slice(0,n).map(([i,q])=>peca(i,q)));if(l.length>n)g.append(button('+ '+(l.length-n),()=>poe(999),'wk-mais'))};s.append(tituloFicha(rot,ic));poe(max);s.append(g);F.append(s)};
   saque(T.dele,'estrela',[...D.chefe,...D.espolio]);saque(T.eco,'elite',D.eco);saque(T.mapa,'encaixe',D.mapa);saque(T.equip+' · '+(extraNames[p.id]||p.c.name),'atk',D.equip,20)

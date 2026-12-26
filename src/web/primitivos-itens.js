@@ -17,5 +17,5 @@ const RPPrimitivos=window.RPPrimitivos=(()=>{
    ;(espolio[G.chefe]??=[]).push([id,i.chance])
   }
  }
- return {G,entradas,tem:id=>String(id||'').split('~')[0] in G.itens,cor:'#4cf0dc'}
+ return {G,entradas,tem:id=>String(id||'').split('~')[0] in G.itens,cor:'#52f2ea'}
 })();

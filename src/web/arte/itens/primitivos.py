@@ -2,7 +2,7 @@
 couro vermelho listrado, com o âmbar do olho e a lava da caldeira. Desenho no entalhe (entalhe.py), no mesmo traço da folha original.
   python3 arte/itens/primitivos.py [prova.png]   grava primitivos.png e primitivos-arte.json; a prova mostra cada um ampliado
   python3 arte/itens/primitivos.py --cola        cola na folha de armory.js e armory.css, a partir da linha LINHA
-  python3 arte/itens/primitivos.py --moldura     grava a sétima faixa de arte/entrada/raridades.webp: a moldura do Mítico em turquesa, com três riscos de garra"""
+  python3 arte/itens/primitivos.py --moldura     grava a sétima faixa de arte/entrada/raridades.webp: a moldura do Mítico em turquesa sobre preto, com três riscos de garra"""
 import json,os,sys
 AQUI=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,AQUI)
 import entalhe
@@ -123,21 +123,23 @@ def cabeca(im):
     return I(pinta(a,des,6,7,{'a':('rex',176),'b':('rex',122),'s':('listra',44),'k':('listra',22),'y':('ambar',210),'w':('osso_rex',246),'o':('osso_rex',214),'r':('rex',46),'c':('osso_rex',190)}))
 def moldura():
     f=os.path.join(AQUI,'..','entrada','raridades.webp');velha=Image.open(f).convert('RGB').crop((0,0,42,252));m=np.array(velha.crop((0,210,42,252))).astype(int);lu=lambda c:c[0]*.299+c[1]*.587+c[2]*.114
-    cores=sorted({tuple(c) for c in m.reshape(-1,3)},key=lu);r=[cor_hx(c) for c in '04100f 0f4a46 22cbb7 7ef5e6 d6fff6 ffffff'.split()];a,b=lu(cores[1]),lu(cores[-1]);mapa={}
+    cores=sorted({tuple(c) for c in m.reshape(-1,3)},key=lu);r=[cor_hx(c) for c in '020606 04181a 1ec8c0 9afff4 f0ffff ffffff'.split()];a,b=lu(cores[1]),lu(cores[-1]);mapa={}
     for c in cores:
         if c==(16,11,17):mapa[c]=c;continue
         t=(lu(c)-a)/(b-a)*(len(r)-1);k=int(min(len(r)-2,t));mapa[c]=tuple(round(r[k][j]*(1-t+k)+r[k+1][j]*(t-k)) for j in range(3))
     o=np.array([[mapa[tuple(m[y,x])] for x in range(42)] for y in range(42)],np.uint8)
-    for x0,y0,n in ((12,9,15),(20,6,24),(28,11,18)):
+    # três riscos de garra, finos nas pontas, sobre o fundo quase preto: é o que separa do verde do Incomum
+    for x0,y0,n in ((13,7,20),(22,4,28),(31,8,22)):
         for t in range(n):
-            x,y=x0-round(t*.42),y0+t+3
-            if 4<y<38 and 4<x<38:o[y,x]=cor_hx('0a2f2c');o[y,x+1]=cor_hx('2fb9aa') if 2<t<n-3 else o[y,x+1]
+            x,y,l=x0-round(t*.42),y0+t+2,1 if t/(n-1)<.15 or t/(n-1)>.8 else 2
+            for q in range(-1,l):
+                if 5<y<37 and 5<x+q<37:o[y,x+q]=[(0,0,0),cor_hx('0a5a5a'),cor_hx('30d8d0')][q+1]
     n=Image.new('RGB',(42,294));n.paste(velha,(0,0));n.paste(Image.fromarray(o),(0,252));n.save(f,'WEBP',lossless=True,quality=100,method=6);print('raridades.webp',n.size)
 ITENS={'cranio-do-rex-rubro':lambda:cranio(escudo()),'garra-do-rex-rubro':machado,'mandibula-do-rex-rubro':machadao,'espinha-do-rex-rubro':bastao_osso,'costela-do-rex-rubro':arco,'olho-do-rex-rubro':orbe_olho,'coracao-do-rex-rubro':cajado,'presa-do-rex-rubro':maca,
  'dente-de-t-rex':dente_rex,'couraca-de-t-rex':couraca,'trofeu-do-t-rex':lambda:cabeca(trofeu())}
 if __name__=='__main__':
     if '--moldura' in sys.argv:moldura();sys.exit()
-    im={k:paleta(f(),18) for k,f in ITENS.items()};ids=list(im);T=Image.new('RGBA',(32*len(ids),32))
+    im={k:paleta(f(),16) for k,f in ITENS.items()};ids=list(im);T=Image.new('RGBA',(32*len(ids),32))
     for n,k in enumerate(ids):T.paste(im[k],(32*n,0))
     T.save(os.path.join(AQUI,'primitivos.png'));json.dump(ids,open(os.path.join(AQUI,'primitivos-arte.json'),'w'));print(len(ids),'ícones')
     if '--cola' in sys.argv:

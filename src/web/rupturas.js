@@ -44,7 +44,10 @@ const RPRuptura=window.RPRuptura=(()=>{
   const q=r.premios[0],ovo=(q.itens||[]).includes('pet-trex')||(q.depot||[]).includes('pet-trex'),nome=id=>rupteryaRPG.items.find(i=>i.id===id)?.name||RPJoias.nome(id)
   if(ev)ev[4]=3;const l=[q.ouro.toLocaleString('pt-BR')+' de ouro',q.xp.toLocaleString('pt-BR')+' de XP',...(q.itens||[]).map(nome)]
   log('Ruptura vencida: '+l.join(', '),'good')
-  if(ovo){faixa('Ovo de T-Rex!','Ele está na sua mochila. Adote o filhote ou venda no Mercado.','ovo');window.RPSom?.raro?.(5)}else faixa('Ruptura vencida',l.join(' · '),'chefe',Object.keys(G.mundos).find(k=>G.mundos[k].chefe===q.criatura))
+  // Peça Primitiva (primitivos.json): com a mochila cheia, ela espera na bolsa trancada.
+  const prim=[...(q.itens||[]),...(q.depot||[])].find(RPPrimitivos.tem)
+  if(prim){faixa('Item Primitivo!',nome(prim)+((q.itens||[]).includes(prim)?'':' · Mochila cheia: ele espera por você no depot.'),'primitivo',prim);window.RPSom?.raro?.(6)}
+  else if(ovo){faixa('Ovo de T-Rex!','Ele está na sua mochila. Adote o filhote ou venda no Mercado.','ovo');window.RPSom?.raro?.(5)}else faixa('Ruptura vencida',l.join(' · '),'chefe',Object.keys(G.mundos).find(k=>G.mundos[k].chefe===q.criatura))
  }
  const passar=r=>{ev=r.dungeon.ev;RPDungeon.abre(r.dungeon)},entrou=()=>log('Você entrou na ruptura: '+mundo(aqui()).nome+'.','good')
  async function entrar(){fecha();if(!await pede('entrar',passar))return;visto=abre;entrou()}
@@ -137,7 +140,7 @@ const RPRuptura=window.RPRuptura=(()=>{
   if(aberto||typeof ready==='undefined'||!ready||!p)return
   const k=daVez,M=mundo(k),d=el('dialog');d.id='rp-dg-janela';d.className='rp-rup';d.setAttribute('aria-label','Ruptura Ativa')
   const topo=el('header',''),rex=el('canvas','rup-rex');topo.append(el('small','','Ruptura Ativa'),el('h2','',M.nome),rex);const conta=el('span','rup-conta','');topo.append(conta);d.append(topo)
-  const l=el('ul','dg-loot');for(const t of ['Até '+G.maximo+' pessoas por grupo. Vocês esperam juntos no acampamento até a hora','Vençam as '+G.hordas.length+' hordas e o chefe: '+nomeChefe(k)+'. Os bichos vêm no seu nível','Quem ajuda a derrubar o chefe ganha o prêmio de chefe',...(G.mundos[k].pet?[chanceDoOvo()+'% de chance do Ovo de T-Rex, que dá para chocar ou vender']:[]),'Quem cai volta para a praça e pode entrar de novo',...(depois&&proximo!==k?['Depois desta, às '+hora(depois)+': '+mundo(proximo).nome]:[])])l.append(el('li','',t));d.append(l)
+  const l=el('ul','dg-loot');for(const t of ['Até '+G.maximo+' pessoas por grupo. Vocês esperam juntos no acampamento até a hora','Vençam as '+G.hordas.length+' hordas e o chefe: '+nomeChefe(k)+'. Os bichos vêm no seu nível','Quem ajuda a derrubar o chefe ganha o prêmio de chefe',...(G.mundos[k].pet?[chanceDoOvo()+'% de chance do Ovo de T-Rex, que dá para chocar ou vender']:[]),...(G.mundos[k].chefe===RPPrimitivos.G.chefe?['Só ele solta os itens Primitivos, um para cada herói','Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro']:[]),'Quem cai volta para a praça e pode entrar de novo',...(depois&&proximo!==k?['Depois desta, às '+hora(depois)+': '+mundo(proximo).nome]:[])])l.append(el('li','',t));d.append(l)
   if(testando){const b=el('button','rup-party','Entrar na ruptura de teste: '+mapaDe(testando)?.nome);b.type='button';b.onclick=()=>testar();l.after(b)}
   if(podeTestar())d.append(teste())
   const pe=el('footer',''),vai=el('button','dg-vai','Entrar na ruptura'),nao=el('button','','Agora não'),r=el('small','','');vai.type=nao.type='button';vai.onclick=entrar;nao.onclick=fecha;pe.append(r,nao,vai);d.append(pe)
@@ -171,8 +174,8 @@ const RPRuptura=window.RPRuptura=(()=>{
  // Faixa no alto da tela, por uns segundos. arte: 'chefe' (a cabeça do chefe do mundo), 'ovo' ou nada.
  const aviso=el('div','');aviso.id='rp-rup-aviso';aviso.hidden=true;aviso.setAttribute('role','status');let some=0
  function faixa(titulo,texto,arte,k=aqui()){
-  if(!aviso.isConnected)document.querySelector('.arena-panel')?.append(aviso);aviso.replaceChildren();if(arte==='ovo'){const i=el('img');i.src=RPDinos.ovo;i.alt='';aviso.append(i)}else if(arte==='chefe')aviso.append(cabeca(k))
-  const t=el('span','');t.append(el('b','',titulo),el('small','',texto));aviso.append(t);aviso.hidden=false;aviso.classList.remove('entra');void aviso.offsetWidth;aviso.classList.add('entra');clearTimeout(some);some=setTimeout(()=>{aviso.hidden=true},arte==='ovo'?9000:6500)
+  if(!aviso.isConnected)document.querySelector('.arena-panel')?.append(aviso);aviso.replaceChildren();aviso.classList.toggle('primitivo',arte==='primitivo');if(arte==='ovo'){const i=el('img');i.src=RPDinos.ovo;i.alt='';aviso.append(i)}else if(arte==='primitivo')aviso.append(Armory.icon(Armory.book.get(k)));else if(arte==='chefe')aviso.append(cabeca(k))
+  const t=el('span','');t.append(el('b','',titulo),el('small','',texto));aviso.append(t);aviso.hidden=false;aviso.classList.remove('entra');void aviso.offsetWidth;aviso.classList.add('entra');clearTimeout(some);some=setTimeout(()=>{aviso.hidden=true},arte==='ovo'||arte==='primitivo'?9000:6500)
  }
  // A cabeça do chefe, no pixel da folha dele. `cabeca` em rupturas.json: o canto do recorte de 84 × 62 no primeiro quadro parado.
  function cabeca(k){const c=el('canvas');c.width=84;c.height=62;const a=RAW[G.mundos[k].chefe]?.anims?.idle;if(a?.src){const [x,y]=G.mundos[k].cabeca,i=new Image();i.onload=()=>{const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(i,x,y,84,62,0,0,84,62)};i.src=a.src}return c}

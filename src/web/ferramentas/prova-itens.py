@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Folhas para o revisor julgar item novo ao lado dos itens do jogo (pedido do dono, 24/12/2026).
   python3 ferramentas/prova-itens.py <pasta de saída, fora do repositório> [ids novos...]    sem ids: todos os de arte/itens/premios-arte.json
+  python3 ferramentas/prova-itens.py <pasta de saída> --primitivos     as peças do T-Rex (arte/itens/primitivos-arte.json)
 Saem: cegas-1.png e cegas-2.png (peças do jogo, novas e dois exemplos ruins, só com número; a resposta fica em cegas.txt, para abrir depois), espaco-<slot>.png (as novas
 em cima e as do jogo embaixo, 10 vezes), sets.png (cada set em cor e em cinza) e mochila-1x/2x.png (tamanho real e dobro, sobre o fundo da mochila).
 No fim diz quais têm mancha lisa, pixel dobrado ou são quase iguais a outra peça; os limites saem dos próprios ícones do jogo."""
@@ -10,12 +11,15 @@ from PIL import Image,ImageDraw
 AQUI=os.path.dirname(os.path.abspath(__file__));WEB=os.path.join(AQUI,'..');sys.path.insert(0,os.path.join(WEB,'arte','itens'))
 from remodela import original
 OUT=sys.argv[1];os.makedirs(OUT,exist_ok=True)
-ids=json.load(open(os.path.join(WEB,'arte/itens/premios-arte.json')));tira=Image.open(os.path.join(WEB,'arte/itens/premios.png')).convert('RGBA');NOVO={k:tira.crop((n*32,0,n*32+32,32)) for n,k in enumerate(ids)}
+QUAL='primitivos' if '--primitivos' in sys.argv else 'premios';ids=json.load(open(os.path.join(WEB,'arte/itens/'+QUAL+'-arte.json')));tira=Image.open(os.path.join(WEB,'arte/itens/'+QUAL+'.png')).convert('RGBA');NOVO={k:tira.crop((n*32,0,n*32+32,32)) for n,k in enumerate(ids)}
 quais=[i for i in sys.argv[2:] if i in NOVO] or ids
-P=json.load(open(os.path.join(WEB,'premios.json')))['quests'];ONDE={i:(q,d) for q,x in P.items() for i,d in x.get('itens',{}).items()}
+if QUAL=='primitivos':
+    g=json.load(open(os.path.join(WEB,'primitivos.json')));P={'T-Rex':{'original':170,'itens':{**g['itens'],**{k:{**v,'slot':'','tipo':v['tipo'][:6]} for k,v in g['espolio'].items()}}}}
+else:P=json.load(open(os.path.join(WEB,'premios.json')))['quests']
+ONDE={i:(q,d) for q,x in P.items() for i,d in x.get('itens',{}).items()}
 s=open(os.path.join(WEB,'armory.js'),encoding='utf8').read().split('\n')[1];JOGO={}
 for e in json.loads(s[s.index('=')+1:].rstrip().rstrip(';'))['entries']:
-    if e.get('slot') in('weapon','helmet','chest','legs','hands','boots','ring','neck') and not e.get('premium'):JOGO.setdefault(e['slot'],[]).append((e['level'],e['subtype'],e['id']))
+    if e.get('slot') in('weapon','offhand','helmet','chest','legs','hands','boots','ring','neck') and not e.get('premium'):JOGO.setdefault(e['slot'],[]).append((e['level'],e['subtype'],e['id']))
 FUNDO=(47,43,52,255)
 def do_jogo(id):
     try:return original(id)

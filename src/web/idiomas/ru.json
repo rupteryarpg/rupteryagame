@@ -4080,5 +4080,21 @@
 "Abrir uma ruptura para testar":"Открыть разлом для проверки",
 "Abre na hora, em qualquer nível. Quem está na sua party pode entrar pela praça. Não dá prêmio, XP nem ouro.":"Открывается сразу, на любом уровне. Ваша группа может войти с площади. Без награды, опыта и золота.",
 "Sigam pela passagem.":"Идите через проход.",
-"{0}. Prepare poções e chame o seu grupo.":"{0}. Приготовьте зелья и позовите свою группу."
+"{0}. Prepare poções e chame o seu grupo.":"{0}. Приготовьте зелья и позовите свою группу.",
+"Primitivo":"Первобытный",
+"Krag, Crânio do Rex Rubro":"Краг, Череп Багрового Рекса",
+"Skarn, Garra do Rex Rubro":"Скарн, Коготь Багрового Рекса",
+"Gorrum, Mandíbula do Rex Rubro":"Горрум, Челюсть Багрового Рекса",
+"Ossar, Espinha do Rex Rubro":"Оссар, Хребет Багрового Рекса",
+"Vaelth, Costela do Rex Rubro":"Вэлт, Ребро Багрового Рекса",
+"Zhur, Olho do Rex Rubro":"Жур, Глаз Багрового Рекса",
+"Kharn, Coração do Rex Rubro":"Кхарн, Сердце Багрового Рекса",
+"Aurok, Presa do Rex Rubro":"Аурок, Клык Багрового Рекса",
+"Dente de T-Rex":"Зуб тираннозавра",
+"Couraça de T-Rex":"Шкура тираннозавра",
+"Troféu do T-Rex Rubro":"Трофей багрового тираннозавра",
+"Item Primitivo!":"Первобытный предмет!",
+"{0} · Mochila cheia: ele espera por você no depot.":"{0} · Рюкзак полон: предмет ждёт вас в депо.",
+"Só ele solta os itens Primitivos, um para cada herói":"Только с него падают первобытные предметы, по одному на каждого героя",
+"Também deixa Dente, Couraça e Troféu de T-Rex, que valem ouro no Ferreiro":"Ещё оставляет зуб, шкуру и трофей тираннозавра, их можно продать кузнецу за золото"
 }
