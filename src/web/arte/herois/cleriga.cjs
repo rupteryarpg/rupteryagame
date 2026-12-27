@@ -16,22 +16,22 @@ const plus=([x,y],u,v)=>[x+u,y+v]
 // Cada linha guarda ombro X, cotovelo XY e punho XY dos dois lados e
 // a inclinação do cetro em graus. A empunhadura é o eixo da rotação.
 const BRACOS=[
- [-4,-6,-18,-3,-13, 5, 6,-18,13,-16,  4],
- [-3,-5,-18, 0,-14, 5, 5,-18,12,-15,  8],
+ [-4,-7,-18,-3,-14, 5, 6,-18,13,-16,  4],
+ [-3,-5,-18, 0,-15, 5, 5,-18,12,-15,  8],
  [-3,-3,-18, 2,-16, 4, 4,-18,11,-15, 10],
  [-2,-1,-18, 4,-18, 4, 3,-18,11,-15, 12],
  [-2, 0,-19, 5,-20, 4, 2,-18,11,-15, 14],
  [-2,-1,-19, 5,-21, 4, 3,-18,11,-15, 13],
  [-3,-2,-18, 4,-19, 4, 4,-18,11,-15, 10],
  [-3,-4,-18, 2,-16, 5, 5,-18,12,-16, 10],
- [-4,-6,-18,-1,-14, 5, 6,-18,13,-17,  3],
+ [-4,-6,-18,-1,-15, 5, 6,-18,13,-17,  3],
  [-4,-8,-19,-4,-14, 5, 8,-19,15,-18, -3],
  [-5,-9,-20,-7,-14, 6, 9,-19,16,-19, -7],
- [-5,-10,-21,-10,-15,6,10,-20,17,-21,-11],
- [-5,-11,-22,-12,-16,6,11,-21,17,-22,-14],
- [-5,-11,-21,-12,-16,6,10,-20,17,-22,-13],
- [-5,-10,-20,-10,-14,6, 9,-19,16,-20, -8],
- [-4,-8,-19,-7,-13, 5, 7,-18,14,-18, -2]
+ [-5,-11,-20, -9,-15,6,10,-19,17,-21,-11],
+ [-5,-12,-21,-11,-16,6,11,-20,17,-22,-14],
+ [-5,-12,-21,-11,-16,6,10,-20,17,-22,-13],
+ [-5,-11,-20, -9,-15,6, 9,-19,16,-20, -8],
+ [-4,-9,-19,-6,-14, 5, 7,-18,14,-18, -2]
 ]
 function rig(state,i){
  const moving=state==='walk',cast=state==='action',t=2*PI*i/(state==='idle'?24:16)
@@ -101,22 +101,39 @@ function frame(state,i){
  // da manga, sem uma segunda borda ao redor do antebraço.
  function manga(ombro,cotovelo,mao,longe){
   const [x,y]=mao,dx=x-cotovelo[0],dy=y-cotovelo[1]
+  // A mão e a costura giram juntas. Quando o braço passa pela
+  // cintura, a manga fica em diagonal antes de apontar para a frente.
+  if(!longe&&dy>=-2&&dx>=-1){
+   line(ombro,cotovelo,'siws')
+   if(dx<=1||dy>dx*2){
+    line(cotovelo,[x-1,y-4],'msiwi')
+    tile(x-3,y-5,['.siwi.','msiwwi','myyygo','.mpbcp'])
+   }else if(dy*2>dx){
+    line(cotovelo,[x-3,y-3],'siwi')
+    tile(x-6,y-5,['..iwi..','.siwwy.','msiiyb.','msiyab.','.mogc..'])
+   }else{
+    line(cotovelo,[x-4,y],'wiis')
+    tile(x-6,y-2,['.iwy..','iwwgab','siigbb','msiop.','.mmp..'])
+   }
+   return
+  }
   const vertical=abs(dy)>abs(dx)
   const recuo=longe?4:3
   const tx=vertical?R(dx*recuo/abs(dy)):Math.sign(dx)*recuo
-  const ty=vertical?Math.sign(dy)*recuo:R(dy*recuo/max(abs(dx),1))
+  const ty=vertical?Math.sign(dy)*recuo:R(dy*(longe?2:recuo)/max(abs(dx),1))
   const punho=[x-tx,y-ty]
   line(ombro,cotovelo,longe?'msis':'siws')
   line(cotovelo,punho,longe?'iism':'wiis')
   // A costura acompanha o pulso. O forro aparece por baixo do tecido.
-  line(punho,mao,'abc')
+  if(!longe||vertical||abs(dy)>=4)line(punho,mao,'abc')
+  else line(punho,[x-2,y],'abc')
   if(vertical){
    const dir=Math.sign(dy)
    const linhas=['.siwis.','msiwwis','myyyygo','.mabcp.']
    linhas.forEach((row,j)=>tile(punho[0]-3,punho[1]+dir*(j-2),[row]))
   }else{
    const dir=Math.sign(dx)||1
-   const linhas=longe?['..iy.','.iwyb','iwigb','isigc','msiop','.miop','..shp','..mp.']:
+   const linhas=longe?['..iy.','.iwy.','iwigb','isigc','msiop','.miop','..mp.']:
     ['.siy.','iwiyb','wiigb','isigc','mmso.','.mp..']
    linhas.forEach((row,j)=>[...row].forEach((c,i)=>p(punho[0]+dir*(i-3),punho[1]+j-2,c)))
   }
@@ -212,8 +229,11 @@ function frame(state,i){
  head()
  manga(nearShoulder,nearElbow,free,false)
  tile(nearShoulder[0]-3,Y-26,['..iggi.','.iwwwig','iwwwwii','siwiism','msismp.','.ogg...'])
- const aberta=free[0]-nearElbow[0]>abs(free[1]-nearElbow[1])
- tile(free[0]-1,free[1]-1,aberta?['.ba.','baab','cbbc','.dd.']:['.ab','baa','cbb','.d.'])
+ const [fx,fy]=free
+ const frente=fx-nearElbow[0]>abs(fy-nearElbow[1])
+ if(frente)tile(fx-2,fy-2,['..ab.','.baab','bbacb','.dcb.'])
+ else if(fx-nearElbow[0]>=3)tile(fx-2,fy-2,['bc...','baab.','caacb','.dbb.'])
+ else tile(fx-2,fy-2,['.bb..','.bab.','.baab','.cbcb','..dc.'])
  // Haste de duas cores até a base, inclusive nas diagonais. O mesmo
  // traço atravessa a mão em repouso, na caminhada e no lançamento.
  const [a,b]=hand,angulo=q.angulo||0
@@ -233,9 +253,8 @@ function frame(state,i){
  tile(cruz[0]-3,cruz[1]-3,['...y...','..ygy..','.gvZvo.','ygZwwgo','.gvBvo.','..ogo..','...o...'])
  // O polegar passa sobre a haste. A luz dos dedos alterna com
  // a sombra nas juntas, como na mão do Arcanista.
- tile(a-2,b-2,angulo>PI/4?
-  ['.abb.','babac','aabbd','cbac.','.dc..']:
-  ['.aa.b','bbaaa','bbbdb','.bdba','..da.'])
+ if(angulo>PI/4)tile(a-2,b-2,['.abb.','babac','aabbd','cbac.','.dc..'])
+ else tile(a-3,b-2,['..aa..','.bbaaa','bbabcc','.bdaab','..dcb.'])
  borda()
  if(cast&&i>=5&&i<15){
    let r=[1,2,3,4,5,6,7,9,10,11][i-5]

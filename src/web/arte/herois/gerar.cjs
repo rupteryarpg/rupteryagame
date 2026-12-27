@@ -39,6 +39,15 @@ async function gerar(id){
      for(const lado of [-1,1]){
       assert('abcd'.includes(at([x+lado,y])),indice+' dedos na haste')
      }
+     if(['walk','start','stop','stop2'].includes(k)){
+      // A ponta da mão livre não pode se reduzir a um pixel solto.
+      // O indicador cobre a haste sem uma abertura junto ao polegar.
+      const [fx,fy]=q.free,pele=(x,y)=>'abcd'.includes(at([x,y]))
+      const ponta=fy+(fx-q.nearElbow[0]<=2&&fy>q.nearElbow[1]?2:1)
+      assert(pele(fx,ponta)&&(pele(fx-1,ponta)||pele(fx+1,ponta)),indice+' dedos da mão livre')
+      assert(pele(x,y-1)&&pele(x+1,y-1)&&pele(x+2,y-1),indice+' indicador')
+      assert(!pele(x+2,y-2),indice+' contorno do indicador')
+     }
      const orelha=out.slice(foot+q.y-31,foot+q.y-26).flatMap(row=>row.slice(ax+q.x-5,ax+q.x))
      assert.equal(orelha.filter(c=>'abcd'.includes(c)).length,2,indice+' orelha')
     }
