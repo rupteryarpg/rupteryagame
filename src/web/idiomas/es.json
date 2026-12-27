@@ -4428,5 +4428,19 @@
 "Set completo: a passiva está no máximo.":"Conjunto completo: la pasiva está al máximo.",
 "Você veste # de # peças. A próxima sobe para #%.":"Llevas # de # piezas. La próxima sube a #%.",
 "Você veste # de # peças. Uma já dá #%.":"Llevas # de # piezas. Una ya da #%.",
-"Peças Lendárias e Míticas da classe contam juntas.":"Las piezas Legendarias y Míticas de la clase cuentan juntas."
+"Peças Lendárias e Míticas da classe contam juntas.":"Las piezas Legendarias y Míticas de la clase cuentan juntas.",
+"em nível":"en nivel",
+"em Poder":"en Poder",
+"Este herói saiu do ranking.":"Este héroe salió del ranking.",
+"A carta ainda não chegou a este servidor.":"Las cartas aún no llegaron a este servidor.",
+"Carta do herói":"Carta del héroe",
+"Toque numa peça para ver o que é.":"Toca una pieza para ver qué es.",
+"Não deu para fazer a imagem agora.":"No se pudo crear la imagen ahora.",
+"Salvar imagem":"Guardar imagen",
+"Imagem salva: {0}":"Imagen guardada: {0}",
+"Compartilhar":"Compartir",
+"Ver a carta":"Ver la carta",
+"Minha carta":"Mi carta",
+"Fora deste filtro":"Fuera de este filtro",
+"Classe":"Clase"
 }

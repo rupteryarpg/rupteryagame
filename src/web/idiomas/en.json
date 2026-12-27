@@ -4428,5 +4428,19 @@
 "Set completo: a passiva está no máximo.":"Full set: the passive is at its maximum.",
 "Você veste # de # peças. A próxima sobe para #%.":"You wear # of # pieces. The next one raises it to #%.",
 "Você veste # de # peças. Uma já dá #%.":"You wear # of # pieces. One already gives #%.",
-"Peças Lendárias e Míticas da classe contam juntas.":"Legendary and Mythic pieces of the class count together."
+"Peças Lendárias e Míticas da classe contam juntas.":"Legendary and Mythic pieces of the class count together.",
+"em nível":"in level",
+"em Poder":"in Power",
+"Este herói saiu do ranking.":"This hero is no longer in the ranking.",
+"A carta ainda não chegou a este servidor.":"Cards haven't reached this server yet.",
+"Carta do herói":"Hero card",
+"Toque numa peça para ver o que é.":"Tap a piece to see what it is.",
+"Não deu para fazer a imagem agora.":"Couldn't make the image right now.",
+"Salvar imagem":"Save image",
+"Imagem salva: {0}":"Image saved: {0}",
+"Compartilhar":"Share",
+"Ver a carta":"See card",
+"Minha carta":"My card",
+"Fora deste filtro":"Not in this filter",
+"Classe":"Class"
 }

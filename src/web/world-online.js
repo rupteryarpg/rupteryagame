@@ -891,5 +891,6 @@ pulse();display();
 // @include party-ui.js
 // @include segue-lider.js
 // @include guilda.js
+// @include ranking.js
 // @include gvg.js
 // @include relatos.js
