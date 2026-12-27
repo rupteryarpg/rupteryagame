@@ -1502,7 +1502,7 @@ function openGuide(i){
  });
  $('ol-face').src=portrait(index,'Talk');
  $('ol-name').textContent=who.n+' · '+who.role;
- $('ol-words').textContent=z.hint;HuntRules.guide(z,fresh);const golpe=RPAfinidade.aviso(z,$('ol-afinidade'));
+ $('ol-words').textContent=z.hint;HuntRules.guide(z,fresh);const golpe=RPAfinidade.aviso(z,$('ol-afinidade'));RPCalibragem.aviso(z,$('ol-calibragem'));
  $('ol-dest').replaceChildren();
  for(const k of who.floors){
   // Cartão da caçada: miniatura do cenário (miniaturas.css), nome e faixa de nível, na cor do que ela é para este herói.
@@ -1525,7 +1525,7 @@ function openGuide(i){
   const nota=document.createElement('small');nota.style.cssText='display:block;opacity:.8;font-size:11px;line-height:1.25';const esp=(Armory.espolio[m.id]||[]).map(([id,ch])=>[Armory.book.get(id),ch]),raro=esp.filter(([,ch])=>ch<.01).map(([i])=>i.name+' ('+i.sellGold.toLocaleString('pt-BR')+' de ouro)');
   // tipos de dano na cor de cada um (físico branco, mágico roxo, fogo laranja…)
   {const C=window.RPCombate,tk=k=>C?C.tinta(L[k]||k,k):document.createTextNode(L[k]||k),lista=(ks,sep)=>ks.flatMap((k,i)=>i?[sep,tk(k)]:[tk(k)]),grupos=[];
-   const bateK=Object.keys(t?.ataque||{[t?.kind||'physical']:100}).map(k=>['slash','pierce','blunt'].includes(k)?'physical':k).filter((k,i,a)=>a.indexOf(k)===i),fracoK=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>k),imuneK=RPAfinidade.resumo(t?.resist).imune,passa=RPAfinidade.passa(m.id);
+   const bateK=Object.keys(t?.ataque||{[t?.kind||'physical']:100}).map(k=>['slash','pierce','blunt'].includes(k)?'physical':k).filter((k,i,a)=>a.indexOf(k)===i),fracoK=Object.entries(t?.resist||{}).filter(([,x])=>x<0).sort((a,b)=>a[1]-b[1]).slice(0,2).map(([k])=>k),imuneK=RPAfinidade.resumo(t?.resist).imune,passa=RPAfinidade.passa(m.id)*RPCalibragem.especie(m.id);
    grupos.push(['Bate: ',...lista(bateK,' + ')]);if(fracoK.length)grupos.push(['Fraco: ',...lista(fracoK,', ')]);if(imuneK.length)grupos.push(['Imune: ',...imuneK.flatMap(([k,n],i)=>[...(i?[', ']:[]),C?C.tinta(n,k):n])]);
    if(!m.boss&&Math.abs(passa-1)>.04){const s=document.createElement('b');s.style.color=RPAfinidade.cor(passa);s.textContent=RPAfinidade.pc(passa);grupos.push(['Seu golpe: ',s])}
    {const e=RPMales.info(m.id);if(e){const s=document.createElement('span');s.style.color=e.cor;s.textContent=e.nome+(e.comum?'':' (só elites)');grupos.push(['Causa: ',s])}}
@@ -1547,7 +1547,7 @@ function install(){
  const cad=document.createElement('button');cad.id='cd-open';cad.className='small';cad.textContent='Caderno';cad.title='Caderno de Caça: quanto você já caçou de cada monstro';cad.onclick=()=>RPCaderno.abrir();livro.after(cad);
  const back=document.createElement('button');back.id='wf-hunt-exit';back.className='small';back.hidden=true;back.textContent='Sair da sala';back.onclick=()=>go(-1);b.after(back);
  modal=document.createElement('div');modal.id='ol-guide';modal.hidden=true;modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Casa de Caça');
- modal.innerHTML='<section><header><h2>Casa de Caça</h2><button type="button" id="ol-caderno">Caderno</button><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-afinidade" role="status" hidden></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">Mapa normal</button><button type="button" id="ol-pvp">Mapa PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
+ modal.innerHTML='<section><header><h2>Casa de Caça</h2><button type="button" id="ol-caderno">Caderno</button><button id="ol-close" aria-label="Fechar">×</button></header><nav id="ol-guides"></nav><div class="ol-chat"><img id="ol-face" alt=""><div><b id="ol-name"></b><p id="ol-words"></p></div></div><div id="ol-afinidade" role="status" hidden></div><div id="ol-dest"></div><div id="ol-rules"><div><button type="button" id="ol-pve">Mapa normal</button><button type="button" id="ol-pvp">Mapa PvP · 50+</button><label><input type="checkbox" id="ol-guard"> Se proteger</label></div><b id="ol-odds"></b><small id="ol-caution"></small><div id="ol-calibragem" role="status" hidden></div></div><div class="ol-lista"><h3 id="ol-region"></h3><ul id="ol-mobs"></ul></div><footer><button id="ol-boss">Chefes</button><button id="ol-sell" title="A Casa de Caça compra todo o espólio da mochila">Vender espólio</button><button id="ol-graus" title="Devolve todos os pontos de habilidade para distribuir de novo. A primeira vez é grátis; depois, 100 de ouro por nível."></button><button id="ol-market" title="Compre e venda itens com outros jogadores">Mercado</button><button id="ol-travel"></button></footer></section>';
  document.body.append(modal);
  $('ol-boss').onclick=()=>{hideGuide();Salas.open()};$('ol-caderno').onclick=()=>{hideGuide();RPCaderno.abrir()};
  // A Casa de Caça compra o espólio: tudo o que não se veste, não é consumível, jóia nem material da Forja, pelo preço de venda. Trancado fica.
@@ -2170,6 +2170,7 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
 // @include afinidade.js
 // @include regras-hunt.js
 // @include ecos.js
+// @include calibragem.js
 // @include elites.js
 // @include eco-painel.js
 // @include salas.js

@@ -279,7 +279,7 @@ Object.assign(data.mobs,{
    if(targetStats){text("Alvo: "+target.cfg.name+" · Nv. "+targetStats.level+" · "+targetStats.family);
     const mix=targetStats.ataque||{[targetStats.kind]:100},ataque=Object.entries(mix);text("Bate com ",...ataque.flatMap(([k,v],i)=>[...(i?[" + "]:[]),t(v+"% "+C.nome(k).toLowerCase(),k)]));
     text("Defesa ",t(String(targetStats.def),"physical")," física · ",t(String(targetStats.mdef),"magic")," mágica");
-    const A=window.RPAfinidade,r=A.resumo(targetStats.resist),passa=A.passa(target),junta=(L,fn)=>L.flatMap(([k,n,v],i)=>[...(i?[", "]:[]),t(fn(n,v),k)]);
+    const A=window.RPAfinidade,r=A.resumo(targetStats.resist),passa=A.passa(target)*window.RPCalibragem.contra(target),junta=(L,fn)=>L.flatMap(([k,n,v],i)=>[...(i?[", "]:[]),t(fn(n,v),k)]);
     if(r.fraco.length)text("Fraco a ",...junta(r.fraco,(n,v)=>n+" "+(-v)+"%"));
     if(r.imune.length)text("Imune a ",...junta(r.imune,n=>n));
     if(r.resiste.length)text("Resiste a ",...junta(r.resiste,(n,v)=>n+" "+v+"%"));
@@ -338,7 +338,7 @@ Object.assign(data.mobs,{
   lastCombat=worldTime;n*=s.star.power;const parts={[s.kind]:n*(window.RPCombate.fisico(s.kind)?1:1+(s.magico||0)/100)};for(const [kind,percent] of Object.entries(s.elements))parts[kind]=(parts[kind]||0)+n*percent/100;RPJoias.golpe(parts,s);
   for(const [kind,flat] of Object.entries(s.bonus))parts[kind]=(parts[kind]||0)+flat*n/Math.max(1,s.atk);
   golpeForca=n/s.star.power/Math.max(1,s.atk);
-  const chance=critAtual(),local=!window.RPWorld?.live(),critico=local&&chance>0&&Math.random()*100<chance,vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*window.RPPassivas.golpe(m,s)*(1+(window.RPCaderno?.bonus(m.cfg?.ficha||m.id)||0)/100)*(critico?1.5+(s.critdano||0)/100:1);
+  const chance=critAtual(),local=!window.RPWorld?.live(),critico=local&&chance>0&&Math.random()*100<chance,vezes=(window.RPEncantos.forte(m)?1+(s.elite||0)/100:1)*window.RPPassivas.golpe(m,s)*window.RPCalibragem.contra(m)*(1+(window.RPCaderno?.bonus(m.cfg?.ficha||m.id)||0)/100)*(critico?1.5+(s.critdano||0)/100:1);
   const alvo=data.mobs[m.cfg?.ficha||m.id]||{def:0,mdef:0,resist:{}},result=damage(parts,alvo,100,s.pen,s.penetra);
   // Dano verdadeiro: por fora de defesa e resistência (servidor: forca). O do encantamento é um número; o do pet, parte do ataque. Depois, o bônus contra Elite e chefe (e, fora do mundo online, o crítico).
   if(s.verdadeiro||s.verdadeiroPet){const v=(s.verdadeiro||0)*n/Math.max(1,s.atk)+n*(1+(s.impacto||0)/100)*(s.verdadeiroPet||0)/100;result.parts.true=v;result.total=Math.max(1,Math.round(result.total+v))}
@@ -346,7 +346,7 @@ Object.assign(data.mobs,{
   // Reflexo: o monstro devolve parte do dano do elemento (ex.: morto-vivo devolve 300% do dano sombrio). O jogador defende com a própria ficha.
   for(const [kind,pc] of Object.entries(alvo.reflete||{}))if(parts[kind]>0&&!p.dead){const volta=damage({[kind]:parts[kind]*pc/100},s,RPJoias.resMax).total;float(p.x,p.y-58,'Refletido',data.colors[kind]);oldDamagePlayer(volta,m)}
   if(!result.total){float(m.x,m.y-42,'Imune','#c8d0dc');RPAfinidade.imune(m);return}
-  const index=floaters.length;
+  const index=floaters.length;window.RPCalibragem.avisa(m);
   const life=m.hp;oldDamageMob(m,result.total);partir(index,result.parts,'#181c18');
   if(critico)window.RPPassivas.critico(result.total,s);
   if(local&&s.sangra&&!m.dead&&Math.random()*100<s.sangra)window.RPEncantos.sangraLocal(m,result.total);

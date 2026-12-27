@@ -248,6 +248,9 @@ html body #ol-guide #ol-afinidade[data-tom=zero]>b{color:#ffb3a8}
 html body #ol-guide #ol-afinidade[data-tom=bom]>b{color:#bff0b4}
 html body #ol-guide #ol-afinidade small{display:block;margin-top:2px;font:400 16px/1.14 Jersey,monospace;color:#e6dcc8}
 html body #ol-guide #ol-afinidade small b{display:inline;font:inherit}
+html body #ol-guide #ol-calibragem{flex:none;margin-top:4px;padding:5px 8px 6px;background:#2a2415;box-shadow:inset 3px 0 0 #e2b25c}
+html body #ol-guide #ol-calibragem[hidden]{display:none}
+html body #ol-guide #ol-calibragem small{display:block;font:400 16px/1.14 Jersey,monospace;color:#f2dfb8}
 html body #ol-guide #ol-mobs{max-height:min(27dvh,208px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
 html body #ol-guide #ol-mobs li{display:grid;grid-template-columns:44px 1fr;align-items:center;
  padding:7px 6px 8px;background:#1c1e29;box-shadow:none;border:0;font:400 19px/1.05 var(--of-tipo)}

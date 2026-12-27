@@ -14,14 +14,15 @@ const Elites=(()=>{
  // Na dungeon o grau é fixo por andar e vale para qualquer nível (servidor/dungeon.sql).
  const valid=m=>m&&!m.passive&&!m.cfg.boss&&!m.cfg.echo&&!m.cfg.room&&!!m.cfg.zone&&(nivel(m)>=10||!!window.RPDungeon?.zona(m.cfg.zone))
  function assign(m,grade=0){
-   if(!valid(m))return
+   const elite=valid(m),J=window.RPCalibragem?.noMonstro(m) // em party, na hunt: mais vida e mais golpe (calibragem.js), também no bicho abaixo do nível 10
+   if(!elite&&!J&&!m.baseCreature)return
    const a=m.baseCreature??={...m.cfg}
-   const rank=Number.isInteger(grade)&&rows[grade]?grade:0,e=rows[rank]
-   if(m.cfg.elite===rank)return
-   const hp=Math.round(a.hp*e.hp)
+   const rank=elite&&Number.isInteger(grade)&&rows[grade]?grade:0,e=rows[rank]
+   if(m.cfg.elite===rank&&(m.cfg.juntos||1)===(J?.n||1))return
+   const hp=Math.round(Math.round(a.hp*e.hp)*(J?.vida||1))
    // Sem "Elite Azul" no nome: a aura na cor do grau já mostra que o bicho é mais forte.
    const name=a.name,title=a.title
-   m.cfg={...a,elite:rank,hp,name,title,dmg:Math.max(1,Math.round(a.dmg*e.dmg)),xp:Math.round(a.xp*e.xp)}
+   m.cfg={...a,elite:rank,juntos:J?.n||1,hp,name,title,dmg:Math.max(1,Math.round(a.dmg*e.dmg*(J?.dano||1))),xp:Math.round(a.xp*e.xp)}
    m.hp=m.dead?0:Math.max(1,Math.round(hp*m.hp/m.maxhp));m.maxhp=hp;m.carry=0
    if(!m.dead)m.warned=false
  }

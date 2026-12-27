@@ -144,7 +144,7 @@
   }
   // Ordem de preferência entre candidatos, conforme o modo de alvo. Empate: o mais perto.
   function ordem(modo){
-    const d=m=>tileDistance(p,m),passa=m=>window.RPAfinidade?.passa(m)??1,tiro=m=>+(m.cfg.range>1);
+    const d=m=>tileDistance(p,m),passa=m=>(window.RPAfinidade?.passa(m)??1)*window.RPCalibragem.contra(m),tiro=m=>+(m.cfg.range>1);
     if(modo==='longe')return (a,b)=>tiro(b)-tiro(a)||d(a)-d(b)||a.hp-b.hp;
     if(modo==='dano')return (a,b)=>passa(b)-passa(a)||d(a)-d(b)||a.hp-b.hp;
     return modo==='fraco'?(a,b)=>a.hp-b.hp||d(a)-d(b):modo==='forte'?(a,b)=>b.hp-a.hp||d(a)-d(b):(a,b)=>d(a)-d(b)||a.hp-b.hp

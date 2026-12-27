@@ -232,7 +232,7 @@ async function join(nick){
  if(nick.length<3)throw Error('invalid_nickname');
  msg('Entrando em Rupterya…');
  if(online){Salas.reset();if(busy)await waitForTick()}
- const result=await rpc('join',{class_id:c.id,nick});
+ const result=await rpc('join',{class_id:c.id,nick});RPCalibragem.receber(result?.calibragem);
  serial++;online=false;self=null;peers.clear();chosen=null;partyState=null;drawParty();
  batch=0;arrival=null;gestos=[];pending=[];usos=[];ecoHits=[];inFlight=null;
  profile=result.state;rev=result.rev;window.RHUNT?.desligar?.();Armory.disconnect();
@@ -779,6 +779,7 @@ async function room(op,data={}){
 }
 function worldState(r){
  progress(r);Ecos.server(r.eco);window.RPDungeon?.servidor(r);if(r.quests)window.RPQuests?.servidor(r.quests);
+ RPCalibragem.juntos(r.cal||1); // quantos da party caçam juntos (servidor/hunts-party.sql): muda a vida e o golpe dos monstros, logo abaixo, em Elites.assign
  for(const [i,gen,units,wait,x,y,mine,act,flip,grade] of r.mobs||[]){
   const m=lookup.get(i);if(!m)continue;
   if(gen!==m.wGeneration){m.carry=0;m.warned=false;m.wHp=null}
