@@ -23,6 +23,10 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),P='rp
   // Monstro imune ao golpe do herói, mas não à runa: o golpe segue para o servidor.
   assert.deepEqual(await p.evaluate(()=>{const m=(id)=>({id,cfg:{}}),im=Object.keys(rupteryaRPG.monsterTypes).find(k=>(rupteryaRPG.monsterTypes[k].resist?.fire||0)>=100);return [RPRunas.fere(m('w_skeleton')),im?RPRunas.fere(m(im)):false]}),[true,false])
   await p.keyboard.press('Escape')
+  // Na sala do chefe, sozinho: a resposta do servidor chega à tela, com o número e o estouro da runa.
+  await sql(`update ${P}cat_config set valor=valor||'{"sempre":true}' where chave='salas'`);await sql(`update ${P}world_accounts set data=jsonb_set(data,'{characters,mage,level}','120'),rev=rev+1 where user_id=$1`,[eu]);await p.evaluate(()=>{p.level=120;window.__b=[];const o=RPRunas.bate;RPRunas.bate=(m,k,n)=>{__b.push([!!m&&m===Salas.boss(),k,n]);return o(m,k,n)}})
+  await p.evaluate(()=>Salas.open('w_gryphon'));await p.waitForSelector('#sl-solo:enabled');await p.click('#sl-solo');await p.waitForFunction(()=>Salas.active());await p.evaluate(()=>{const m=Salas.boss();place(p,m.gx-3,m.gy);window.__v=setInterval(()=>{p.hp=p.maxhp;p.mp=p.maxmp},50);pick(m,true)})
+  await p.waitForFunction(()=>__b.length>0,null,{timeout:25000});const [t]=await p.evaluate(()=>__b);assert.equal(t[0],true);assert.equal(t[1],'fogo');assert(t[2]>0);await p.evaluate(()=>{clearInterval(__v);target=null;auto=false;Salas.exit()});await p.waitForFunction(()=>!Salas.active());console.log('ok a runa bate no chefe da sala: '+t[2])
   // Sete telas e cinco línguas: nada sai da janela, nada sobra em português, e toda runa abre.
   for(const [w,h] of [[1366,768],[1366,641],[1280,720],[1920,1080],[390,844],[360,640],[844,390]])for(const l of w===390||h===768?['pt','en','es','ru','zh']:['ru']){
    await p.setViewportSize({width:w,height:h});await p.evaluate(l=>RPIdioma.trocar(l),l)
