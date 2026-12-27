@@ -27,6 +27,18 @@ async function gerar(id){
      for(const dx of [0,3])assert.equal(at([q.x+(arch?3:2)+dx,q.y-(arch?28:30)]),arch?'I':'V',indice+' olhos')
     }
     if(!arch){
+     const [x,y]=q.hand,[bx,by]=q.base
+     const emPe=Math.abs(by-y)>=Math.abs(bx-x)
+     // As duas fileiras da extremidade precisam coincidir para não
+     // formar um gancho quando o cajado muda de inclinação.
+     for(let j=0;j<2;j++){
+      const u=emPe?bx:bx+j,v=emPe?by-j:by
+      assert.equal(at([u,v]),'h',indice+' base do cajado')
+      assert.equal(at(emPe?[u-1,v]:[u,v-1]),'o',indice+' luz da haste')
+     }
+     for(const lado of [-1,1]){
+      assert('abcd'.includes(at([x+lado,y])),indice+' dedos na haste')
+     }
      const orelha=out.slice(foot+q.y-31,foot+q.y-26).flatMap(row=>row.slice(ax+q.x-5,ax+q.x))
      assert.equal(orelha.filter(c=>'abcd'.includes(c)).length,2,indice+' orelha')
     }
