@@ -24,7 +24,7 @@ const LateralCenas=(()=>{
   // Um trecho por vez, em fatias: longas para o que está na tela, curtas para o vizinho, que fica pronto enquanto se joga.
   await (fila=fila.then(async()=>{for(const _ of prepara(s))if(performance.now()-t>(vista_===k?24:5)){await new Promise(r=>setTimeout(r));t=performance.now()}}));K[k]=s;C.pronta=true}
  // Baixa e decodifica a arte da cena uma vez. Enquanto não chega, desenha só a cor do fundo.
- api.carrega=n=>{const k=de(n);return pedido[k]||(pedido[k]=CENAS[k]?abre(k).catch(e=>{delete pedido[k];console.error('Cena',k,e)}):Promise.resolve())}
+ api.carrega=n=>{const k=de(n);return pedido[k]||(pedido[k]=CENAS[k]?abre(k).catch(e=>{setTimeout(()=>delete pedido[k],2000);console.error('Cena',k,e)}):Promise.resolve())}
  T.c=(c,k,[,n,f,y,der,al,resp,vai],V)=>{const w=k.im[n].width;c.globalAlpha=al*(resp?1-resp*(.5+.5*sin(V.t*.42)*cos(V.t*.17)):1);for(let X=V.cx+mod(-V.rel*f+V.t*der+(vai?vai*sin(V.t*.23):0),w)-w;X<V.cx+V.vw;X+=w)ladrilha(c,k,n,round(X),y===null?V.cy:V.yh+y,V);c.globalAlpha=1}
  T.i=(c,k,[,n,x,y],V)=>ladrilha(c,k,n,V.x0+x,V.yh+y,V)
  // Desenha uma lista. x0: começo da faixa no mundo; yh: linha do horizonte. O vento troca de pose 12 vezes por segundo.
