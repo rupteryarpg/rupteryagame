@@ -81,6 +81,7 @@ function tune(){
  for(const [id,c] of Object.entries(MOB_TYPES)){
   if(c.passive)continue;
   const reach=id.startsWith('w_satyr')?7:({'q_maestro':5,'w_witch':6,'w_watcher':6,'w_eye':6,'w_medusa':6,'w_skull':5,'w_drake':5,'w_dragon':5,'w_imp':5,'w_demon':5,'w_rainha':5,fly:5,inf_diabrete:5,inf_cranio:4,inf_olho:5,inf_anciao:4,pg_inchado:3,pg_putrido:3,inf_cabeca:4,inf_vela:5,inf_cranio_azul:4,inf_arvore:5,inf_krampus:4,inf_caldeirao:5,d_dilo:5,d_rex:2,cp_pavio:4,ea_draco:4,nx_cuspidor:4,cp_sineiro:2,ea_mordran:2,nx_baltor:2})[window.RP_VARIANTES?.[id]==='w_skull'?'w_skull':id]||1;
+  if(c.basico){c.skills=[{name:c.golpe+(c.range>1?' · '+c.range+' SQMs':''),type:c.range>1?'bolt':'contact'}];continue} // hunts.json: o alcance já veio de lá, e só há o ataque básico
   c.range=reach;
   // Os seis chefes e seus Ecos usam as três habilidades de FRONTIERS.
   if(c.boss)continue;
@@ -458,7 +459,7 @@ function ritmo(m,seq,d,o,at,big,corta=0){
 function npc(m,dt,q=RPLuta.alvo(m)){
  const d=D(m,q),r=m.cfg.range,melee=r===1;
  if(m.stun>worldTime||m.dead||q.dead||m.passive){m.bite=null;return}
- const reach=bait(m,q)?1:Math.min(r,Tatica.MANTEM[m.id]||1);
+ const reach=bait(m,q)?1:Math.min(r,m.cfg.mantem||Tatica.MANTEM[m.id]||1);
  if(m.bite){
   if(worldTime>=m.bite.end)resolve(m);
   return
@@ -472,8 +473,8 @@ function npc(m,dt,q=RPLuta.alvo(m)){
  if(worldTime<m.nextAtk||worldTime<m.actionEnd&&m.action!=='hurt'||D(m,q)>r||!clear(m,q))return;
  face(m,q.x-m.x,q.y-m.y);
  const o=point(m),at=point(q),seq=m.seq||0;m.seq=seq+1;
- const big=!melee&&seq%3===2,{native,wind,travel,laser}=ritmo(m,seq,d,o,at,big),dur=wind+travel;
- m.bite={end:worldTime+dur,o,d:unit(o,at),at,melee,big,laser,quem:q};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.boss?1.37:1.72);
+ const big=!melee&&!m.cfg.basico&&seq%3===2,{native,wind,travel,laser}=ritmo(m,seq,d,o,at,big),dur=wind+travel;
+ m.bite={end:worldTime+dur,o,d:unit(o,at),at,melee,big,laser,quem:q};window.RPSom?.combat?.enemy(m,wind,native?.k);m.nextAtk=worldTime+Math.max(dur+.49,m.cfg.cadencia||(m.cfg.boss?1.37:1.72));
  // Desenho do golpe em efeitos-feras.js (RPArte.mob). A área do golpe forte acende no chão e dá para evitar.
  RPArte.mob.comeca(m,m.bite,wind,travel);
  m.bite.dito=true;RPLuta.anuncia(m,0,seq,o,at,wind,travel,(big?1:0)+(laser?2:0),q)
@@ -485,7 +486,7 @@ function repeteGolpe(m,{seq,o,at,vento,voo,corta,big,laser,quem,longe,prova}){
  // O corte come primeiro a espera e depois o voo.
  const w=Math.max(.04,vento-corta),v=Math.max(0,voo-Math.max(0,corta-vento+.04));
  m.bite={end:worldTime+w+v,o,d:unit(o,at),at,melee,big,laser,quem:q,copia:true,longe,prova};
- window.RPSom?.combat?.enemy(m,w,native?.k);m.nextAtk=worldTime+Math.max(w+v+.49,m.cfg.boss?1.37:1.72);
+ window.RPSom?.combat?.enemy(m,w,native?.k);m.nextAtk=worldTime+Math.max(w+v+.49,m.cfg.cadencia||(m.cfg.boss?1.37:1.72));
  RPArte.mob.comeca(m,m.bite,w,v)
 }
 const update0=update;

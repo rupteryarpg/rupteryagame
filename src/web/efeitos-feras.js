@@ -44,6 +44,7 @@ const FERA={
  ea_pinca:{bate:'mb-talho'},ea_draco:{tiro:'tr-gelo',carga:'gelo',bate:'bt-gelo',area:'qx-water-geyser',boca:[20,22]},ea_cofre:{bate:'mb-mordida',y:22},ea_mordran:{bate:'mb-pancada',peso:1,boca:[42,24],olho:[18,46]},
  nx_errante:{bate:'mb-arranha'},nx_veloz:{bate:'mb-arranha-sangue'},nx_cuspidor:{...ACIDO,boca:[12,28]},nx_baltor:{bate:'mb-pancada',peso:1,boca:[10,42],olho:[10,50]}
 };
+for(const [id,m] of Object.entries(window.RP_HUNTS?.monstros||{}))FERA[id]={...({FOGO,SOMBRA,ACIDO,FLECHA})[m.efeito.de],...m.efeito}; // hunts.json
 const TIPO={fire:FOGO,poison:ACIDO,dark:SOMBRA};
 const fera=m=>FERA[m.id]||FERA[window.RP_VARIANTES?.[m.id]]||(m.cfg.range>1?{...(TIPO[m.cfg.kind]||SOMBRA),boca:[12,24]}:{bate:'mb-talho'});
 // Quem leva: o herói desta tela ou o de outro jogador (b.quem, luta-junta.js).
