@@ -104,7 +104,7 @@ html body #rp-wiki button.cd-faixa{display:flex;align-items:center;gap:9px;width
  html body #rp-caderno:not(#rp-nada)>header{flex-wrap:wrap;gap:5px 8px;padding:4px 7px 6px}html body #rp-caderno:not(#rp-nada)>header h2{font-size:26px;margin-right:auto}html body #rp-caderno:not(#rp-nada) .cd-conta{font-size:17px}
  html body #rp-caderno:not(#rp-nada) .cd-abas{order:9;flex:1 0 100%;margin:0;gap:3px}html body #rp-caderno:not(#rp-nada) .cd-abas button{flex:1 1 auto;justify-content:center;gap:0;padding:4px 4px 7px;font-size:17px}html body #rp-caderno:not(#rp-nada) .cd-abas .fi-ic{display:none}
  html body #rp-caderno:not(#rp-nada) .cd-livro{position:relative;display:block;border-width:8px;border-image-width:40px}html body #rp-caderno:not(#rp-nada) .cd-lombada{display:none}
- html body #rp-caderno:not(#rp-nada) :is(.cd-lista,.cd-pagina){height:100%;border-width:16px 20px 20px 16px;padding-right:0}
+ html body #rp-caderno:not(#rp-nada) :is(.cd-lista,.cd-pagina){height:100%;border-width:16px 20px 20px 16px;padding-right:6px}
  html body #rp-caderno:not(#rp-nada) .cd-pagina{display:none;position:absolute;inset:0;z-index:2}html body #rp-caderno.cd-vendo:not(#rp-nada) .cd-pagina{display:flex}html body #rp-caderno.cd-vendo:not(#rp-nada) .cd-lista{visibility:hidden}
  html body #rp-caderno:not(#rp-nada) button.cd-volta{display:block}html body #rp-caderno:not(#rp-nada) .cd-nome{padding:4px 42px 0}html body #rp-caderno:not(#rp-nada) .cd-nome b{font-size:28px}
  html body #rp-caderno:not(#rp-nada) .cd-cartas{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
