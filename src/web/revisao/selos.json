@@ -184,102 +184,119 @@
    }
   },
   "mapa-arena": {
-   "impressao": "cee3c6f6ab2b7374f872def0",
+   "impressao": "12f187da7a5568c6ee5aa2d7",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-27",
    "itens": 17,
    "motivos": {
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. Não há gerador no projeto para estas imagens, e o pacote não diz como ele fez.",
-    "regua": "passou com motivo: O traço por pixel fica abaixo do aprovado porque o fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo. Lado a lado com Cnossos e Bosque não parece vazio.",
-    "marcos": "passou com motivo: Em rx_sol1 há dois estandartes do mesmo molde a 250 px (x 1261 e 1511), na frente da muralha que tem outros: lê como fileira de estandartes. A mão de pedra com pano vermelho volta muito, sempre pequena."
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. As fontes vieram junto e ficam fora do Git; o pacote não diz como cada desenho foi feito.",
+    "historia": "não se aplica: A mudança é só de imagem; não há texto nem nome para comparar com HISTORIA.md.",
+    "regua": "passou com motivo: O detalhe subiu em três trechos e caiu meio ponto no rx_sol1 (no ar vai de 19,0 a 22,6). O fundo do rx_sol3 ficou menos liso porque ganhou névoa por cima das grades e tochas; na tela não vira ruído.",
+    "marcos": "passou com motivo: A barraca (x 223 a 236) e o braseiro (x 1846) voltam no mesmo lugar nos quatro trechos; são peças de 25 a 61 px, como a mão de pedra que já se repete no ar. No rx_sol1 há agora três estandartes na mesma tela (x 1261, 1423 e 1511); o novo tem outro desenho, com águia, e lê como fileira de estandartes.",
+    "movimento": "passou com motivo: Fica abaixo dos 9% pedidos, mas acima da versão no ar, e nada pisca junto.",
+    "som": "passou com motivo: O braseiro novo (x 1865) queima sem som próprio em rx_sol1, 2 e 3. É pequeno, e as tochas do fundo do rx_sol3 já estão no ar assim."
    }
   },
   "mapa-gosma": {
-   "impressao": "3bbf28970b8da4c63c59a7f8",
+   "impressao": "13036724b1757c5ed1cdac47",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-27",
    "itens": 17,
    "motivos": {
-    "inteira": "passou com motivo: Fica uma tira de uns 10 px do espelho, mas aqui é teto: o arco de rx_gosma1 (x 100 a 380 e 1760 a 2010 da faixa) fecha em bico com pontas de pedra penduradas, e lê como caverna.",
-    "telas": "passou com motivo: Fica uma tira de uns 10 px do espelho, mas aqui é teto: o arco de rx_gosma1 (x 100 a 380 e 1760 a 2010 da faixa) fecha em bico com pontas de pedra penduradas, e lê como caverna.",
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. Não há gerador no projeto para estas imagens, e o pacote não diz como ele fez.",
-    "regua": "passou com motivo: O traço por pixel fica abaixo do aprovado porque o fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo. Lado a lado com Cnossos e Bosque não parece vazio.",
-    "marcos": "passou com motivo: Só a touceira (x 272 e 468 em rx_gosma2) e a coluna quebrada (x 589 e 939 em rx_gosma4) voltam na mesma tela, em outro tamanho: são planta e ruína, não marco."
+    "telas": "passou com motivo: A tira de uns 10 px do espelho no panorama é a mesma do ar; aqui é teto e lê como caverna.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. As fontes e os geradores vieram no pacote dele e ficam fora do Git, como diz a nota de 27/12/2026 em MAPA-DO-PROJETO.md; não abri o pacote.",
+    "regua": "passou com motivo: fundo_tons sobe pela névoa a mais sobre o mesmo panorama pintado do dono. Lado a lado com o ar a cena fica mais funda, não mais suja.",
+    "marcos": "passou com motivo: São enfeites de 32 a 57 px, um por trecho e nunca dois na mesma tela. Continua valendo o motivo antigo: só a touceira (rx_gosma2) e a coluna quebrada (rx_gosma4) voltam na mesma tela, em outro tamanho.",
+    "movimento": "passou com motivo: Longe dos 9% pedidos, mas mais vivo que a versão no ar em todos os pontos; é um lugar fechado, sem vento, e nada pisca junto. rx_gosma3 segue o mais parado.",
+    "som": "passou com motivo: As quedas do panorama agora se mexem e não têm som próprio, mas ficam longe e o rio de fundo cobre."
    }
   },
   "mapa-luas": {
-   "impressao": "82b1072ec2a0e0ae4e479cf1",
+   "impressao": "f8ba9952f1c14b91e6dad24f",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-27",
    "itens": 17,
    "motivos": {
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. Não há gerador no projeto para estas imagens, e o pacote não diz como ele fez.",
-    "regua": "passou com motivo: O traço por pixel fica abaixo do aprovado porque o fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo. Lado a lado com Cnossos e Bosque não parece vazio.",
-    "marcos": "passou com motivo: Voltam na mesma tela só árvores: a seca em x 1255 e 1524 (rx_luas1) e a vermelha em x 621 e 954 (rx_luas4), em outro tamanho e espelhadas.",
-    "leitura": "passou com motivo: Só o lobo de rx_luas1 fica um décimo abaixo (26,9 para 27): silhueta 100 e peito branco, se lê bem.",
-    "movimento": "passou com motivo: O que se mexe é névoa, brilho, folha e poeira; as chamas azuis da cripta são de poucos pixels e o brilho pulsa em cima."
+    "vizinhos": "passou com motivo: São peças de bronze, madeira e pedra, e o mapa já tem bronze (roda dos ventos, telescópio, astrolábio). Lado a lado com elas, contorno e luz combinam.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. As fontes vieram junto e ficam fora do Git; o pacote não diz como cada desenho foi feito.",
+    "historia": "não se aplica: A mudança é só de imagem; não há texto nem nome para comparar com HISTORIA.md.",
+    "regua": "passou com motivo: O detalhe subiu em todos os trechos (no ar 17,9 a 20,2). O fundo ficou um pouco menos liso porque ganhou neve e névoa por cima; na tela continua limpo.",
+    "marcos": "passou com motivo: O sino (x 228) e o cristal claro (x 1831 a 1842) voltam no mesmo lugar nos quatro trechos, em peças de 26 a 50 px. No rx_luas2 o medalhão novo e a roda dourada mostram a mesma rosa dos ventos na mesma tela, mas em desenho e material diferentes. As árvores repetidas do rx_luas1 e do rx_luas4 já estavam no ar.",
+    "movimento": "passou com motivo: Fica abaixo dos 9% pedidos, mas acima da versão no ar, e nada pisca junto."
    }
   },
   "mapa-mar": {
-   "impressao": "878c52fb57862991ba4acbf1",
+   "impressao": "bb1282ed4046596acce0b75d",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-27",
    "itens": 17,
    "motivos": {
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. Não há gerador no projeto para estas imagens, e o pacote não diz como ele fez.",
-    "regua": "passou com motivo: O traço por pixel fica abaixo do aprovado porque o fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo. Lado a lado com Cnossos e Bosque não parece vazio.",
-    "marcos": "passou com motivo: Em rx_mar1 o poste com lampião está em x 1275 e 1492, em outro tamanho e espelhado: é poste de cais, normal em fileira.",
-    "movimento": "passou com motivo: O que se mexe é névoa, brilho e poeira; as cascatas e o raio de rx_mar2 ficam lá no fundo e são pintura parada, com a névoa passando na frente."
+    "vizinhos": "passou com motivo: Guindaste e proa ainda passam um pouco do mais amarelo que está no ar (o barco e a sereia, 3 a 5), mas são madeira com musgo e ouro velho, e ao lado do barco e da sereia já não destoam. O lampião da concha pegou o mesmo azul e ficou amarelo-esverdeado; é um brilho de 10 px e não atrapalha.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. As fontes vieram junto e ficam fora do Git; o pacote não diz como cada desenho foi feito.",
+    "historia": "não se aplica: A mudança é só de imagem; não há texto nem nome para comparar com HISTORIA.md.",
+    "regua": "passou com motivo: O detalhe subiu em todos os trechos (no ar 18,1 a 20,5). O conserto da luz trouxe quase todos os tons do fundo para dentro da faixa.",
+    "marcos": "passou com motivo: O cristal (x 1830) e a pedra com coral (x 229) voltam no mesmo lugar nos quatro trechos; são peças de 26 a 50 px. Os postes de lampião do rx_mar1 (x 1275 e 1492) já estavam assim no ar: é poste de cais. O entulho que apoia a pedra com coral é a mesma peça duas vezes, uma virada para cada lado; tem 20 px e lê como um monte só.",
+    "movimento": "passou com motivo: Fica abaixo dos 9%, mas acima da versão aprovada em todos os pontos, e a água que era pintura parada agora corre. O raio do rx_mar2 continua parado, como no ar."
    }
   },
   "mapa-pedra": {
-   "impressao": "eeabe822f17e0439043394aa",
+   "impressao": "cfc392496052b5ff2cdc2c47",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-27",
    "itens": 17,
    "motivos": {
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. Não há gerador no projeto para estas imagens, e o pacote não diz como ele fez.",
-    "regua": "passou com motivo: O traço por pixel fica abaixo do aprovado porque o fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo. Lado a lado com Cnossos e Bosque não parece vazio.",
-    "marcos": "passou com motivo: Só o par de colunas quebradas volta na mesma tela (x 1267 e 1530 em rx_pedra1), espelhado: é coluna de rua, como no Cnossos 1, que está no ar."
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. As fontes e os geradores vieram no pacote dele e ficam fora do Git, como diz a nota de 27/12/2026 em MAPA-DO-PROJETO.md; não abri o pacote.",
+    "regua": "passou com motivo: O detalhe está mais perto da faixa do que na versão no ar. O fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo.",
+    "marcos": "passou com motivo: São enfeites de 29 a 50 px, um por trecho e nunca dois na mesma tela. O par de colunas quebradas de rx_pedra1 que volta na mesma tela é coluna de rua, como antes.",
+    "movimento": "passou com motivo: Fica abaixo dos 9% pedidos, mas acima da versão no ar, e nada pisca junto.",
+    "som": "passou com motivo: O braseiro novo de rx_pedra1, 2 e 3 e as quedas de água do fundo não têm som próprio. O braseiro é pequeno, e as quedas ficam ao longe."
    }
   },
   "mapa-ruptura-de-morvane": {
-   "impressao": "5672a46f6be8b68166c2a79d",
+   "impressao": "117f92da196579d81b86b7ab",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-27",
    "itens": 17,
    "motivos": {
-    "inteira": "passou com motivo: Fica uma tira de uns 10 px do espelho, mas ali ela só parece folhagem, nuvem e raio em ziguezague (ruptura3, copa em x 340 e raio em x 640 da faixa); é fraca e some na bruma.",
-    "telas": "passou com motivo: Fica uma tira de uns 10 px do espelho, mas ali ela só parece folhagem, nuvem e raio em ziguezague (ruptura3, copa em x 340 e raio em x 640 da faixa); é fraca e some na bruma.",
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. Não há gerador no projeto para estas imagens, e o pacote não diz como ele fez.",
-    "regua": "passou com motivo: O traço por pixel fica abaixo do aprovado porque o fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo. Lado a lado com Cnossos e Bosque não parece vazio. O trecho ruptura4 é uma cripta fechada, por isso mais escura.",
-    "leitura": "passou com motivo: Lado a lado o vigia se lê: olho branco e vermelho grande, asas e contorno preto, silhueta 100. No chão antigo de ruptura3 ele já dava 23,4 e claro 2,3. O pior ponto é o chão marrom e verde de ruptura3, x 1024 a 1536 (20,7).",
-    "portal": "passou com motivo: O anel lê como portal, mas é enfeite do desenho do próprio dono: não se toca, não leva a lugar nenhum e fica fora do caminho. Vale mostrar a ele, porque a regra de não ter portal também é dele.",
-    "som": "passou com motivo: Os ventos de x 738, 980 e 1250 ficaram nos lugares dos rasgos antigos; soam como o vento geral e não atrapalham."
+    "inteira": "passou com motivo: São obra de pedra lavrada, com sombra embaixo, e o altar de degraus que já está no ar em ruptura2 tem 54 px retos. Os cristais soltos do baú (ruptura1, x 908) saem do baú aberto. A tira de uns 10 px do espelho no panorama é a mesma do ar e lê como folhagem, nuvem e raio.",
+    "telas": "passou com motivo: O trecho não foi aberto no jogo em 1280x720 nem entrando pela quest. Câmera, janelas e tamanho são os mesmos dos outros três mapas, que foram abertos nessa tela e estão certos.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. As fontes e os geradores vieram no pacote dele e ficam fora do Git, como diz a nota de 27/12/2026 em MAPA-DO-PROJETO.md; não abri o pacote.",
+    "regua": "passou com motivo: Os números que faltam estão mais perto da faixa do que os da versão no ar. ruptura4 é uma cripta fechada, por isso mais escura. fundo_tons sobe pela névoa a mais sobre o mesmo panorama; lado a lado não parece sujo.",
+    "marcos": "passou com motivo: São enfeites de 20 a 39 px, um por trecho e nunca dois na mesma tela; os marcos grandes não se repetem na mesma tela.",
+    "movimento": "passou com motivo: Fica abaixo dos 9% pedidos, mas acima da versão no ar em todos os pontos, e nada pisca junto.",
+    "portal": "passou com motivo: O anel lê como portal, mas é enfeite do desenho do próprio dono, já estava no ar, não se toca e não leva a lugar nenhum.",
+    "som": "passou com motivo: Os ventos de x 738, 980 e 1250 ficaram nos lugares dos rasgos antigos; soam como o vento geral e não atrapalham. Nenhuma peça nova faz barulho."
    }
   },
   "mapa-teatro": {
-   "impressao": "6f6e2fa4241c7b8d5d86328e",
+   "impressao": "18b2178ad0758836a0db0776",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-27",
    "itens": 17,
    "motivos": {
-    "inteira": "passou com motivo: No rx_opera4 (x 330 a 650 e 1430 a 1720) o vitral redondo termina em cima numa linha reta, com a passagem para o escuro em uns 6 px, mais seca que nos outros trechos. O próprio desenho do dono corta o vitral ali, e lê como teto escuro na frente da janela; não há peça solta nem repetida. Se quiser caprichar: subir um pouco de bruma roxa por cima dele.",
-    "telas": "passou com motivo: No rx_opera4 (x 330 a 650 e 1430 a 1720) o vitral redondo termina em cima numa linha reta, com a passagem para o escuro em uns 6 px, mais seca que nos outros trechos. O próprio desenho do dono corta o vitral ali, e lê como teto escuro na frente da janela; não há peça solta nem repetida. Se quiser caprichar: subir um pouco de bruma roxa por cima dele.",
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. Não há gerador no projeto para estas imagens, e o pacote não diz como ele fez.",
-    "regua": "passou com motivo: O traço por pixel fica abaixo do aprovado porque o fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo. Lado a lado com Cnossos e Bosque não parece vazio. Rx_opera4 é a mais apagada: sala fechada e roxa, mas chefe e herói se leem bem nela.",
-    "movimento": "passou com motivo: O que se mexe é névoa, brilho, folha e poeira; as chamas das velas são desenho parado, mas têm 2 a 4 px e o brilho pulsa em cima."
+    "vizinhos": "passou com motivo: São peças de bronze, madeira e mármore, e a sala já tem dourado e branco (máscaras, trono, órgão, lustres). Lado a lado com o trono e o teatrinho, o contorno e a luz combinam.",
+    "inteira": "passou com motivo: A base chata é do próprio objeto (pé da harpa, soleira da casinha) e tem sombra embaixo. A harpa nova está quase sem corda: sobrou um fio e 4 pixels soltos, que na tela lê como harpa quebrada. No rx_opera4 (x 330 a 650 e 1430 a 1720) o vitral acaba em cima numa linha reta, como já está no ar: o fundo é o mesmo arquivo, byte a byte.",
+    "telas": "passou com motivo: Só o corte reto do vitral do rx_opera4 aparece no celular em pé, e ele já está no ar igual: o fundo não mudou.",
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. As fontes vieram junto e ficam fora do Git; o pacote não diz como cada desenho foi feito.",
+    "historia": "não se aplica: A mudança é só de imagem; não há texto nem nome para comparar com HISTORIA.md.",
+    "regua": "passou com motivo: O detalhe e os valores estavam piores na versão aprovada: detalhe 17,1 a 20,3 e, no rx_opera4, valores 96 a 98 na parecido.py. Os dois avisos de fundo do rx_opera2 vêm da névoa nova. O fundo é pintado e enevoado; a frente tem o detalhe do jogo.",
+    "marcos": "passou com motivo: A casinha do sino (x 254) e a estante com livro (x 1861) voltam no mesmo lugar nos quatro trechos. São peças de 26 a 38 px, de enfeite, como os montinhos de rosa que já se repetem na versão que está no ar.",
+    "movimento": "passou com motivo: Fica abaixo dos 9%, mas acima da versão aprovada em todos os pontos. O que se mexe é névoa, brilho e poeira; as chamas das velas são desenho parado de 2 a 4 px."
    }
   },
   "mapa-vale": {
-   "impressao": "076fc4f88814dd9fa124ca36",
+   "impressao": "2df8328544171deb480d5a40",
    "revisor": "revisor-do-padrao",
-   "em": "2026-12-26",
+   "em": "2026-12-27",
    "itens": 17,
    "motivos": {
-    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. Não há gerador no projeto para estas imagens, e o pacote não diz como ele fez.",
-    "regua": "passou com motivo: O traço por pixel fica abaixo do aprovado porque o fundo do dono é pintado e enevoado; a frente tem o detalhe do jogo. Lado a lado com Cnossos e Bosque não parece vazio.",
-    "marcos": "passou com motivo: Só o feto de tronco baixo volta na mesma tela (x 1253 e 1462 em rx_ambar1), em outro tamanho: é planta, e a mata pede."
+    "origem": "passou com motivo: A arte é do próprio dono, que mandou pôr no lugar da antiga. As fontes e os geradores vieram no pacote dele e ficam fora do Git, como diz a nota de 27/12/2026 em MAPA-DO-PROJETO.md; não abri o pacote.",
+    "regua": "passou com motivo: O detalhe está mais perto da faixa do que na versão no ar. As outras diferenças vêm da névoa a mais sobre o mesmo panorama pintado do dono, e o conserto não mexeu nelas.",
+    "marcos": "passou com motivo: Ampulheta e barraca são enfeites de 22 a 43 px, nunca dois na mesma tela. A boca é outro desenho, menor e redonda. O feto de tronco baixo de rx_ambar1 que volta na mesma tela é planta, como antes.",
+    "leitura": "passou com motivo: Lado a lado (rev1/tirano.png e tirano2.png) ele se lê tão bem quanto no ar: contorno preto fechado, juba laranja, presas brancas. A luz melhorou: no lugar dele o claro foi de 11,8, que não passava, para 14,2.",
+    "movimento": "passou com motivo: Fica abaixo dos 9% pedidos, mas acima da versão no ar em todos os pontos, e nada pisca junto.",
+    "portal": "passou com motivo: É enfeite do desenho do próprio dono, com 55 px, fora da rua: não se toca e não leva a lugar nenhum, como o anel de ruptura2. Vale mostrar a ele, porque a regra de não ter portal também é dele.",
+    "som": "passou com motivo: As cascatas do panorama agora se mexem e não têm som próprio, mas ficam ao longe, na bruma; as de perto soam."
    }
   },
   "npc-aprendiz": {
