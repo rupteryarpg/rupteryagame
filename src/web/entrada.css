@@ -156,19 +156,19 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 
 #rp-cover button:disabled{opacity:.65;cursor:wait}
 #rp-cover #gate-load{text-align:center}
-/* A fogueira marca o eixo da janela. Só uma pintura parada é baixada por orientação; por cima dela, no mesmo lugar, entrada-viva.js põe a cena que se mexe. */
+/* A cena animada fica sobre o primeiro quadro, inclusive durante o carregamento. */
 #rp-cover #gate-access{
   position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;
   margin:0;padding:0;border:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
-  background:#040915 url(arte/entrada/caverna.webp) center var(--eixo)/var(--largura) auto no-repeat;
-  color:#fff0ce;--largura:clamp(100vw,177.7dvh,110vw);--eixo:40%;isolation:isolate;--logo:min(32vw,56svh,540px);--respiro:clamp(8px,1.75svh,22px);
+  background:#040915 url(arte/entrada/ruptura.webp) center var(--eixo)/var(--largura) auto no-repeat;
+  color:#fff0ce;--largura:clamp(100vw,177.7dvh,106vw);--eixo:40%;isolation:isolate;--logo:min(32vw,56svh,540px);--respiro:clamp(8px,1.75svh,22px);
   --folga:max(8px,env(safe-area-inset-top),env(safe-area-inset-bottom));
   --rebaixo:0px;--moldura:28px;--titulo:Georgia,'Times New Roman',serif
 }
 #gate-access::backdrop{background:#040915}
 #gate-access .gate-viva{
   position:fixed;z-index:-1;left:50%;top:calc((100% - var(--largura)*.5625)*.4);width:var(--largura);height:calc(var(--largura)*.5625);
-  transform:translateX(-50%);opacity:0;transition:opacity .9s;pointer-events:none;image-rendering:auto
+  transform:translateX(-50%);opacity:0;transition:opacity .2s;pointer-events:none;image-rendering:pixelated
 }
 #gate-access .gate-viva.pronta{opacity:1}
 #gate-access .gate-cavern{
@@ -258,12 +258,12 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 #rp-cover #gate-aviso-fecha{display:flex;min-width:140px;min-height:44px;margin:18px auto 0;padding:6px 18px;font:26px/1 var(--pixel);color:var(--gold);border:2px solid #e4aa58;background:#1b2036}
 #rp-cover #gate-aviso-fecha:hover{background:#33304b}
 @media(max-width:530px){#rp-cover #gate-aviso{padding:16px 16px 20px}#rp-cover #gate-aviso h2{font-size:32px}}
-/* Tela mais larga que o pôster: a pintura cobre tudo e a sobra some embaixo, nunca nas armas do alto. */
+/* Nas telas largas, preservar tanto o dragão quanto o piso. */
 @media(min-aspect-ratio:16/9){
- #rp-cover #gate-access{--largura:100vw;--eixo:10%}
- #gate-access .gate-viva{top:calc((100% - var(--largura)*.5625)*.1)}
+ #rp-cover #gate-access{--largura:100vw;--eixo:48%}
+ #gate-access .gate-viva{top:calc((100% - var(--largura)*.5625)*.48)}
 }
-/* Tela alta o bastante: as bandeiras descem para a beira e deixam a fogueira à vista embaixo da janela. */
+/* Tela alta o bastante: as bandeiras descem para a beira e deixam a fenda à vista embaixo da janela. */
 @media(min-aspect-ratio:6/5) and (min-height:640px){
  #gate-access .rp-linguas{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));margin:0}
  #gate-access .gate-cavern{position:relative}
@@ -271,19 +271,19 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
 }
 @media(min-aspect-ratio:6/5) and (max-aspect-ratio:162/100){
  #gate-access .gate-cavern{
-   --sobra:max(0px,100dvh - 61.9vw);
+   --sobra:max(0px,100dvh - 59.625vw);
    background:linear-gradient(#040915 calc(var(--sobra)*.4),transparent calc(var(--sobra)*.4 + 7vw),
      transparent calc(100% - var(--sobra)*.6 - 8vw),#040915 calc(100% - var(--sobra)*.6))
  }
 }
-/* Em pé, os heróis ficam em cima e a fogueira embaixo; o letreiro e a janela, no meio dos dois. */
+/* Em pé, os quatro heróis ocupam a faixa acima do painel. */
 @media(aspect-ratio < 6/5){
  #rp-cover #gate-access{
-   background:url(arte/entrada/retrato.webp) center top/100% auto no-repeat,
-     #040a15 url(arte/entrada/fogueira.webp) center bottom/max(100%,min(144.2vw,769px)) auto no-repeat;
+   background:#040a15 url(arte/entrada/ruptura-retrato.webp) center top/100% auto no-repeat;
    --logo:min(78vw,40svh,450px);--rebaixo:clamp(40px,7svh,115px);--respiro:1.25svh
  }
- #gate-access .gate-viva{inset:0;width:100%;height:100%;transform:none}
+ #gate-access .gate-viva{inset:0 0 auto;width:100%;height:56.25vw;transform:none}
+ #gate-access .gate-cavern{background:linear-gradient(transparent 44vw,#040a15 56vw)}
  #gate-access .gate-cavern:before{min-height:min(58vw,43svh,100svh - 443px)}
  #gate-access .gate-cavern:has(#gate-repeat:not([hidden])):before{min-height:min(43vw,31svh,100svh - 466px)}
  #gate-access .gate-card{width:min(88vw,408px)}
@@ -338,3 +338,4 @@ body[data-cover]>:not(#rp-cover){visibility:hidden!important;pointer-events:none
  #gate-access .gate-apoio{flex-wrap:nowrap;gap:6px;margin:-4px 0}
  #gate-access .gate-apoio button{font-size:11px;white-space:nowrap}
 }
+
