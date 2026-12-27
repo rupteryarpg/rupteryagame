@@ -34,7 +34,16 @@ function transicao(a,b,t){
 function pose(rig,arch,state,i){
  const get=(s,j)=>pose(rig,arch,s,j)
  if(state==='start')return transicao(rig('idle',0),rig('walk',i),(i+1)/4)
- if(state==='stop'||state==='stop2')return transicao(rig('walk',state==='stop'?8:0),rig('idle',0),(i+1)/4)
+ if(state==='stop'||state==='stop2'){
+  if(arch)return transicao(rig('walk',state==='stop'?8:0),rig('idle',0),(i+1)/4)
+  // Quatro quadros de retorno para cada fase da passada. A mão não
+  // atravessa o corpo de uma vez se o jogador parar no extremo do arco.
+  const faseFinal=(state==='stop2'?8:0)+Math.floor(i/4)
+  const andando=rig('walk',faseFinal),t=[.12,.42,.77,1][i%4]
+  const q=transicao(andando,rig('idle',0),t)
+  q.faseFinal=faseFinal
+  return q
+ }
  if(state.startsWith('out_')){
   const k=state.slice(4),j=arch?18:7
   const p=transicao(get(k,j),rig('walk',i),(i+1)/4)

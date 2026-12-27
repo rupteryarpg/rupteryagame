@@ -12,6 +12,7 @@ async function gerar(id){
  const arch=id==='arch',modelo=require(arch?'./arqueiro.cjs':'./cleriga.cjs')
  const {frame,P}=modelo,anims={},origem={},lista={...comum}
  if(arch)lista.salto=8
+ else lista.stop=lista.stop2=4*lista.walk/2
  for(const k in tempos[id]){lista[k]=arch?24:16;lista['out_'+k]=4}
  for(const [k,n] of Object.entries(lista)){
   const partes=quadros(n,i=>{
@@ -24,6 +25,10 @@ async function gerar(id){
     assert.equal(q.neck[1]-q.head[1],arch?5:6,indice+' pescoço')
     if(!q.close&&!(k==='idle'&&i===20)){
      for(const dx of [0,3])assert.equal(at([q.x+(arch?3:2)+dx,q.y-(arch?28:30)]),arch?'I':'V',indice+' olhos')
+    }
+    if(!arch){
+     const orelha=out.slice(foot+q.y-31,foot+q.y-26).flatMap(row=>row.slice(ax+q.x-5,ax+q.x))
+     assert.equal(orelha.filter(c=>'abcd'.includes(c)).length,2,indice+' orelha')
     }
     if(k!=='salto')assert(q.legs.some(l=>l.sole[1]===-1),indice+' apoio dos pés')
    }

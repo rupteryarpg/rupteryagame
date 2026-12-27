@@ -2067,14 +2067,20 @@ window.RPDinos={pet:dinosPet,ovo:dinosOvo};
    if(passo!=null&&passo<a[entrada]?.n)k=entrada;
    const fim=k==='idle'&&a.stop&&o.ultimoPasso!=null&&o.ultimoPasso>=(o.actionStart??0)
      ?Math.floor(Math.max(0,t-o.ultimoPasso)*u.fps.walk):null;
-   if(fim!=null&&fim<a.stop.n){
-    const lado=id==='clerig'?Math.floor((o.ultimoPasso-o.inicioPassada)*u.fps.walk)%8>=4:o.passosRig%2;
-    k=a.stop2&&lado?'stop2':'stop'
+   // Cada meia passada da Clériga contém oito saídas de quatro
+   // quadros. Escolher a partir da última posição dos dois braços.
+   let retorno=fim;
+   if(fim!=null&&fim<(id==='clerig'?4:a.stop.n)){
+    if(id==='clerig'){
+     const fase=Math.max(0,Math.floor((o.ultimoPasso-o.inicioPassada)*u.fps.walk))%a.walk.n;
+     k=fase>=a.walk.n/2?'stop2':'stop';
+     retorno=(fase%(a.walk.n/2))*4+fim
+    }else k=a.stop2&&o.passosRig%2?'stop2':'stop'
    }
    const n=a[k].n,m=a[k].marcos;
    // `fps` (ritmo do idle e do andar) e `marcos` (fim de cada quadro de uma ação, em fração) vêm da folha quando o pacote traz durações próprias.
    const x=clamp((t-(o.actionStart??t))/(k==='death'?.85:o.actionDur||.45),0,.9999);
-   const f=k==='stop'||k==='stop2'?fim:passo!=null?passo%n:k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(u.fps?.[k]||(k==='idle'?7:11)))%n:m?Math.max(0,m.findIndex(v=>x<v)):Math.floor(x*n);
+   const f=k==='stop'||k==='stop2'?retorno:passo!=null?passo%n:k==='idle'||k==='walk'?Math.floor((t+(o.phase||0))*(u.fps?.[k]||(k==='idle'?7:11)))%n:m?Math.max(0,m.findIndex(v=>x<v)):Math.floor(x*n);
    // No salto o corpo sobe e desce num arco; a posição no chão é a do passo longo.
    const q=o.step,arco=q?.salto?Math.round(Math.sin(Math.PI*clamp(q.elapsed/q.duration,0,1))*13):0;
    const levita=k==='miracle'?Math.round(3*Math.sin(Math.PI*clamp((x-.22)/.68,0,1))):k==='out_miracle'?Math.max(0,2-f):0;

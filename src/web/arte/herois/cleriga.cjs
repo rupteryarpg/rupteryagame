@@ -11,6 +11,28 @@ const P={
  '@':'11151e','#':'23170f','%':'241110','&':'35240d','!':'19202c'
 }
 const plus=([x,y],u,v)=>[x+u,y+v]
+// Deslocamentos relativos ao corpo. O ombro conduz, o cotovelo dobra e a
+// mão inverte um quadro depois. O braço do cetro segue a passada oposta.
+// Cada linha guarda ombro X, cotovelo XY e punho XY dos dois lados e
+// a inclinação do cetro em graus. A empunhadura é o eixo da rotação.
+const BRACOS=[
+ [-4,-6,-18,-3,-13, 5, 6,-18,12,-16,  4],
+ [-3,-5,-18, 0,-14, 5, 5,-18,11,-15,  8],
+ [-3,-3,-18, 2,-16, 4, 4,-18,10,-15, 10],
+ [-2,-1,-18, 4,-18, 4, 3,-18, 9,-15, 12],
+ [-2, 0,-19, 5,-20, 4, 2,-18, 9,-15, 14],
+ [-2,-1,-19, 5,-21, 4, 3,-18, 9,-15, 13],
+ [-3,-2,-18, 4,-19, 4, 4,-18,10,-15, 10],
+ [-3,-4,-18, 2,-16, 5, 5,-18,11,-16, 10],
+ [-4,-6,-18,-1,-14, 5, 6,-18,12,-17,  3],
+ [-4,-8,-19,-4,-14, 5, 8,-19,14,-18, -3],
+ [-5,-9,-20,-7,-14, 6, 9,-19,15,-19, -7],
+ [-5,-10,-21,-10,-15,6,10,-20,16,-21,-11],
+ [-5,-11,-22,-12,-16,6,11,-21,16,-22,-14],
+ [-5,-11,-21,-12,-16,6,10,-20,16,-22,-13],
+ [-5,-10,-20,-10,-14,6, 9,-19,15,-20, -8],
+ [-4,-8,-19,-7,-13, 5, 7,-18,13,-18, -2]
+]
 function rig(state,i){
  const moving=state==='walk',cast=state==='action',t=2*PI*i/(state==='idle'?24:16)
  const castY=[0,1,1,2,2,1,0,-1,-1,-1,-1,0,0,0,0,0]
@@ -34,20 +56,27 @@ function rig(state,i){
   return {hip,knee,ankle,sole,heel,toe}
  }
  const legs=[leg(0),leg(1)]
- const swing=moving ? .55*sin(t) : 0
- const nearShoulder=[x-4+R(swing),-24+y],farShoulder=[x+5,-24+y]
- const hand=[x+13-R(swing)+R(lift*.15),-17+y-R(lift*1.15)+R(.6*sin(t)*Number(moving))]
- const free=[x-7+R(4*swing)+R(lift*1.35),-13+y-R(1.4*swing*swing+swing)-R(lift*.9)]
+ if(moving){
+  const [s,ex,ey,fx,fy,z,ux,uy,hx,hy,graus]=BRACOS[i]
+  const ponto=(a,b)=>[a+x,b+y]
+  return {x,y,t,lift,head,neck,hips,legs,nearShoulder:ponto(s,-24),nearElbow:ponto(ex,ey),
+   free:ponto(fx,fy),farShoulder:ponto(z,-24),farElbow:ponto(ux,uy),hand:ponto(hx,hy),angulo:graus*PI/180}
+ }
+ const nearShoulder=[x-4,-24+y],farShoulder=[x+5,-24+y]
+ const hand=[x+13+R(lift*.15),-17+y-R(lift*1.15)]
+ const free=[x-7+R(lift*1.35),-13+y-R(lift*.9)]
  function elbow(a,b,far){
   const dx=b[0]-a[0],dy=b[1]-a[1],d=hypot(dx,dy),h=min(far?3.1:2.65,sqrt(max(0,6.35**2-.25*d*d)))
   return [R(a[0]+.5*dx-dy*h/d),R(a[1]+.5*dy+dx*h/d)]
  }
  let nearElbow=elbow(nearShoulder,free,false),farElbow=elbow(farShoulder,hand,true)
  if(cast)nearElbow=[-7+R(lift*.68),-18+y+R(lift*.15)]
- return {x,y,t,lift,swing,head,neck,hips,legs,hand,free,nearShoulder,nearElbow,farShoulder,farElbow}
+ return {x,y,t,lift,head,neck,hips,legs,hand,free,nearShoulder,nearElbow,farShoulder,farElbow}
 }
 function frame(state,i){
- const q=pose(rig,false,state,i),{x:X,y:Y,t,lift,nearShoulder,nearElbow,farShoulder,farElbow,hand,free}=q
+ const q=pose(rig,false,state,i)
+ if(q.faseFinal!=null)i%=4
+ const {x:X,y:Y,t,lift,nearShoulder,nearElbow,farShoulder,farElbow,hand,free}=q
  const moving=state==='walk'||state==='start'||state.startsWith('out_'),cast=state==='heal'||state==='miracle',blink=q.close||state==='idle'&&i===20
  const {out,p,tile,line,borda}=tela(P,state,i)
  if(state==='death'&&i>=6){
@@ -69,7 +98,7 @@ function frame(state,i){
  }
  hair()
  line(farShoulder,farElbow,'mpms')
- tile(X+4,Y-25,['.ii.','iwwi','iiis','sssm','ogo.'])
+ tile(farShoulder[0]-1,Y-25,['.ii.','iwwi','iiis','sssm','ogo.'])
  line(farElbow,hand,u=>u<.55?'issm':u<.75?'ogg':'bac')
  // Fundo do cetro, preso ao centro da mão, com a cruz na mesma coluna da haste.
  let [a,b]=hand
@@ -89,7 +118,7 @@ function frame(state,i){
    [-8,7,0, 0,.5],[-9,7,-1,-1,0],[-10,7,-1,-3,-1],[-9,7,-1,-2,-1]
   ]
   const parando=state==='stop'||state==='stop2'
-  const fase=parando?(state==='stop'?2:6):moving?i%8:0
+  const fase=parando?q.faseFinal%8:moving?i%8:0
   const f=parando?(3-i)/4:state==='start'?min(1,(i+1)/3):1
   const [l,r,peso,luz,dobra]=passos[fase]
   const respiro=state==='idle'?[0,0,1,1,0,0][i%6]:0
@@ -145,17 +174,18 @@ function frame(state,i){
  // Rosto em três quartos. A sombra acompanha a franja. Um pixel de nariz
  // acima dos dois degraus que fecham o queixo.
  function head(){
+  // Entre as mechas, só os dois pixels de pele na coluna X-2.
   tile(X-5,Y-36,[
    '...gyyyygo...',
    '..gyYyygggo..',
    '.gyYygooyggo.',
    'gyyyohbboygo.',
    'yggohbaaaboo.',
-   'ggohbaaaaaah.',
-   'goaahbaaaaah.',
-   'oHachaaaaaa..',
-   'Ohbagaaaaaa..',
-   'hhoohbaaaa...',
+   'goohgbaaaaah.',
+   'gogagbaaaaah.',
+   'oHoboaaaaaa..',
+   'Ohyogaaaaaa..',
+   'ghOohbaaaa...',
    '.hOogHdaa....'])
   // O olho distante é mais estreito. Só os cílios e as íris piscam.
   tile(X+1,Y-31,blink?['aaaaa','aaaaa','rraar']:['lraar','iVaaV','wBaaB'])
@@ -163,13 +193,17 @@ function frame(state,i){
   if(!blink)p(X,Y-31,'r')
   p(X+4,Y-28,'b')
   tile(X-6,Y-34,['w...','iw..','.iwg','.ogv'])
-  // Orelha na frente da trança, atrás da mecha da têmpora.
-  tile(X-5,Y-31,['goohg','Haaag','Hacbo','oHbaO','goHhh'])
   tile(X-3,Y-42-Number(state==='idle'&&i%6===3),['.gyyyygg.','g.......g','.ogggggo.'])
  }
  head()
+ // A sombra separa a manga da túnica quando o antebraço cruza o peito.
+ const bracoEmPasso=moving||q.faseFinal!=null&&i<3
+ if(bracoEmPasso){
+  line(nearShoulder,nearElbow,'pmsimp')
+  line(nearElbow,free,'pmssmp')
+ }
  line(nearShoulder,nearElbow,'msii')
- line(nearElbow,plus(free,0,-1),'pmssp')
+ if(!bracoEmPasso)line(nearElbow,plus(free,0,-1),'pmssp')
  line(nearElbow,free,u=>u<.48?'siww':u<.7?'ogy':'cba')
  tile(nearShoulder[0]-3,Y-26,['..iggi.','.iwwwig','iwwwwii','siwiism','msismp.','.ogg...'])
  tile(free[0]-1,free[1]-1,['.ba','baa','cb.'])
