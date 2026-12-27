@@ -120,22 +120,27 @@ function frame(state,i){
  '..pmiiismp.',
  '..rdrogord.',
  '..drdygdr..'])
- // Cabelo e rosto formam uma única peça. Olhos com 2 px de altura em azul.
+ // Rosto em três quartos. A sombra acompanha a franja. Um pixel de nariz
+ // acima dos dois degraus que fecham o queixo.
  function head(){
   tile(X-5,Y-36,[
-  '...gyyyygo..',
-  '..gyYyggggo.',
-  '.gyYyyogyggo',
-  'gyyggohboooO',
-  'ygggoObbahgo',
-  'ggogHcbaaabH',
-  'goohgbqVcbV.',
-  'oOhyobwBbaB.',
-  'Ohgygcbabaa.',
-  'hhogoHcbaab.',
-  '.hOOgOhcb...'])
-  if(blink)tile(X+1,Y-30,['baaba','hhaah'])
-  tile(X-6,Y-34,['w...','iw..','.iwg','.ogv','..ho'])
+   '...gyyyygo...',
+   '..gyYyygggo..',
+   '.gyYygooyggo.',
+   'gyyyohbboygo.',
+   'yggohbaaaboo.',
+   'ggohbaaaaaah.',
+   'goaahbaaaaah.',
+   'oHachaaaaaa..',
+   'Ohbagaaaaaa..',
+   'hhoohbaaaa...',
+   '.hOogHdaa....'])
+  // O olho distante é mais estreito. Só os cílios e as íris piscam.
+  tile(X+1,Y-31,blink?['aaaaa','aaaaa','rraar']:['lraar','iVaaV','wBaaB'])
+  tile(X+1,Y-25,['dcb'])
+  if(!blink)p(X,Y-31,'r')
+  p(X+4,Y-28,'b')
+  tile(X-6,Y-34,['w...','iw..','.iwg','.ogv'])
   tile(X-3,Y-42,['.gyyyygg.','g.......g','.ogggggo.'])
  }
  head()
