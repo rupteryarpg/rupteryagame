@@ -1,17 +1,6 @@
--- Passiva em toda peça Lendária ou Mítica (26/12/2026). Pedido do dono: "todo o set tem que ter a passiva se eu pegar um capacete ele vai ter a passiva la
--- e se eu completar o set a passiva completa, deve ser diminuida um pouco começa nos 5% a mais de dano ou seja o que for a passiva".
--- Gerado por servidor/gerar-passivas.cjs a partir de passivas.json: não editar à mão.
---  1. cat_config 'passivas': a tabela de força (chefes e conjuntos juntos); 'passivas_pecas': de qual conjunto é cada peça, lida só ao refazer a ficha.
---  2. A ficha leva pronto o que o golpe precisa (`golpes` e `teto`): passiva_golpe e passiva_uso não consultam mais nenhuma tabela.
---  3. registrar_usos passa a dizer qual tecla foi usada (as passivas do Guerreiro e da Clériga só valem depois de certas habilidades).
--- Roda depois de classes-itens.sql (e de novo se ele rodar de novo), em qualquer ordem com menos-peso.sql e monge-chi.sql. Rodar de novo não muda nada.
--- Nenhuma conta, item ou tabela é alterada. Volta: desfazer-passiva-do-set.sql.
--- Desligar só as passivas: update rp_pixel_private.cat_config set valor=jsonb_set(valor,'{rank}','9') where chave='passivas';
+-- Volta de set-completo.sql: a tabela e as funções de passiva-do-set.sql, sem o efeito do conjunto inteiro e com a Rúpnica como antes. Gerado por servidor/gerar-passivas.cjs.
 begin;
-insert into rp_pixel_private.cat_config(chave,valor) values
-('passivas','[[PASSIVAS]]'),
-('passivas_pecas',(select jsonb_object_agg(i.id,x.k) from (values
- [[PECAS]]) x(k,nomes) join rp_pixel_private.cat_itens i on i.id=i.base and i.id ~ x.nomes)) on conflict(chave) do update set valor=excluded.valor;
+update rp_pixel_private.cat_config set valor='{"versao":2,"rank":4,"teto":30,"grupos":{"gryphon":{"tipo":"cheia","v":[5,8,11,15],"vida":75,"media":0.35},"rider":{"tipo":"fraca","v":[5,8,11,15],"vida":35,"media":0.35},"minotaur":{"tipo":"mesmo","v":[5,8,11,15],"pilhas":5,"dura":6,"media":0.7},"medusa":{"tipo":"racha","v":[5,8,11,15],"dura":4,"volta":8,"media":0.5},"dragon":{"tipo":"brasa","v":[5,8,11,15],"pilhas":3,"dura":6,"media":0.67},"demon":{"tipo":"cura","v":[2,3,4,5],"media":0.9},"rex":{"tipo":"sangra","v":[5,8,11,15],"media":0.6},"glad":{"tipo":"brasa","teclas":["e","r"],"v":[5,7,10,12,15,17,20,22,25],"pilhas":1,"dura":5,"media":0.7},"viking":{"tipo":"fraca","v":[5,7,10,12,15,17,20,22,25],"vida":60,"media":0.6},"dwarf":{"tipo":"brasa","v":[5,8,11,14,17,20,22,25],"pilhas":3,"dura":6,"media":0.67},"monk":{"tipo":"racha","v":[5,7,10,12,15,17,20,22,25],"dura":5,"volta":8,"media":0.62},"arch":{"tipo":"cheia","v":[5,7,10,12,15,17,20,22,25],"vida":50,"media":0.55},"mage":{"tipo":"brasa","v":[5,7,10,12,15,17,20,22,25],"pilhas":1,"dura":4,"media":0.75},"pyro":{"tipo":"mesmo","v":[5,7,10,12,15,17,20,22,25],"pilhas":5,"dura":6,"media":0.7},"clerig":{"tipo":"brasa","teclas":["e","r","f"],"v":[5,7,10,12,15,17,20,22,25],"pilhas":1,"dura":6,"media":0.7},"kharveth":{"tipo":"brasa","v":[5,7,10,12,15],"pilhas":1,"dura":3,"media":0.6},"vorgath":{"tipo":"fraca","v":[5,7,10,12,15],"vida":35,"media":0.35},"morvane":{"tipo":"cheia","v":[5,7,10,12,15],"vida":75,"media":0.35}}}' where chave='passivas';
 -- De qual passiva é cada peça vestida: a do chefe que a solta (o Eco dele também) ou a do conjunto. Acende com uma peça da raridade `rank` ou melhor.
 create or replace function rp_pixel_private.passiva_ficha(f jsonb,c jsonb) returns jsonb language plpgsql stable set search_path to '' as $f$
 declare cf jsonb; pe jsonb; r record; v numeric; dano numeric:=0; cura numeric:=0; pas jsonb:='{}'; gol jsonb:='[]'; g jsonb;
@@ -57,27 +46,6 @@ begin
   mult:=1+least((f->>'teto')::numeric,q)/100;
   if mudou then st:=st||jsonb_build_object('pas',s); end if;
 end $f$;
--- Habilidade aceita: as passivas de `brasa` que aceitam a tecla sobem (até `pilhas`, por `dura` segundos).
-create or replace function rp_pixel_private.passiva_uso(st jsonb,f jsonb,tecla text,agora numeric) returns jsonb language plpgsql immutable set search_path to '' as $f$
-declare s jsonb; j jsonb; g jsonb; k text;
-begin
-  if f->'golpes' is null then return st; end if;
-  for g in select e.value from jsonb_array_elements(f->'golpes') e where e.value->>'tipo'='brasa' and (e.value->'teclas' is null or e.value->'teclas' ? tecla) loop
-    k:=g->>'k'; s:=coalesce(s,st->'pas','{}'); j:=s->k;
-    s:=s||jsonb_build_object(k,jsonb_build_array(least((g->>'pilhas')::int,case when (j->>1)::numeric>agora then (j->>0)::int else 0 end+1),round(agora+(g->>'dura')::numeric,2)));
-  end loop;
-  return case when s is null then st else st||jsonb_build_object('pas',s) end;
-end $f$;
-revoke all on function rp_pixel_private.passiva_ficha(jsonb,jsonb),rp_pixel_private.passiva_golpe(jsonb,jsonb,text,text,numeric,numeric),rp_pixel_private.passiva_uso(jsonb,jsonb,text,numeric) from public,anon,authenticated;
-do $migration$
-declare src text:=pg_get_functiondef('rp_pixel_private.registrar_usos(jsonb,text,jsonb,jsonb,numeric)'::regprocedure); a text:='rp_pixel_private.passiva_uso(st,f,agora)'; b text:='rp_pixel_private.passiva_uso(st,f,k,agora)';
-begin
-  if position(b in src)=0 then
-    if (length(src)-length(replace(src,a,'')))<>length(a) then raise exception 'passiva-do-set: registrar_usos mudou'; end if;
-    execute replace(src,a,b);
-  end if;
-end $migration$;
-drop function if exists rp_pixel_private.passiva_uso(jsonb,jsonb,numeric);
--- As fichas em uso são refeitas no próximo pedido de cada jogador. O que estava acumulado na conta antiga (st->'pas') sai em segundos, sozinho.
-update rp_pixel_private.combate set ficha_ate=now(),estado=estado-'pas';
+do $migration$ begin execute replace(pg_get_functiondef('rp_pixel_private.registrar_usos(jsonb,text,jsonb,jsonb,numeric)'::regprocedure),$t$+greatest(0,least(30,passou))*((f->>'regen')::numeric+case when f->'cheio' ? 'fonte' and not coalesce((select pl.hunt_pvp from rp_pixel_private.players pl where pl.user_id=auth.uid()),false) then (f->'cheio'->>'fonte')::numeric else 0 end)); -- set-completo$t$,$t$+greatest(0,least(30,passou))*(f->>'regen')::numeric);$t$); end $migration$;
+update rp_pixel_private.combate set ficha_ate=now();
 commit;

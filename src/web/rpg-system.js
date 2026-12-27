@@ -358,12 +358,12 @@ Object.assign(data.mobs,{
  damagePlayer=function(n,m){if(!ensure()||p.dead||!Number.isFinite(n)||n<=0)return;const df=p.fragilAte>worldTime?{...s,def:s.def*RPMales.defesa()}:s;if(m?.cfg?.kind==='poison'&&!m.cfg.piso&&p.cleanUntil>worldTime)return;lastCombat=worldTime;
   // Encantamento da armadura: esquiva anula, bloqueio corta pela metade e a defesa contra Elite e chefe reduz.
   const E=window.RPEncantos,lim=E.C.limites;
-  if(m&&s.esquiva&&Math.random()*100<Math.min(lim.esquiva,s.esquiva)){float(p.x,p.y-58,'Esquivou','#b9e87e');return}
+  const foge=(s.esquiva||0)+window.RPPassivas.esquiva();if(m&&foge&&Math.random()*100<Math.min(lim.esquiva,foge)){float(p.x,p.y-58,'Esquivou','#b9e87e');return}
   if(m&&s.bloqueio&&Math.random()*100<Math.min(lim.bloqueio,s.bloqueio)){n*=.5;float(p.x,p.y-70,'Bloqueou','#a9cdf2')}
-  if(s.firmeza&&E.forte(m))n*=1-Math.min(lim.firmeza,s.firmeza)/100;
+  if(s.firmeza&&E.forte(m))n*=1-Math.min(lim.firmeza,s.firmeza)/100;if(m)n*=window.RPPassivas.firme();
   if(m?.cfg?.room)n*=Salas.peso();n*=1.1;const ficha=data.mobs[m?.cfg?.ficha||m?.id],mix=ficha?.ataque||{[ficha?.kind||"physical"]:100},kind=Object.entries(mix).sort((a,b)=>b[1]-a[1])[0][0];const v=damage(Object.fromEntries(Object.entries(mix).map(([k,pc])=>[k,n*pc/100])),df,RPJoias.resMax),index=floaters.length;const fam=k=>window.RPCombate.fisico(k)?'physical':['dark','death'].includes(k)?'death':'element',partes={};let total=0;for(const [k,val] of Object.entries(v.parts)){const r=val*(1-(df.star?.[fam(k)]||0))*(1-(df.reducao||0)/100);partes[k]=r;total+=r}if(m?.cfg?.piso){const q=n/1.1/m.cfg.dmg,T=m.cfg.teto;total=Math.max(total,s.hp*m.cfg.piso/100*q);if(T)total=Math.min(total,s.hp*Math.min(T[0]*q,T[1])/100)}const vida=p.hp;if(v.total>0)oldDamagePlayer(Math.max(1,Math.round(total)),m);partir(index,partes,'#5c1010');window.RPMales?.golpe(m,vida-p.hp)};
  const prevUI=updateUI;updateUI=function(){ensure();prevUI();drawStats();};
- const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);window.RPEncantos.tick();window.RPMales?.tick();prevUpdate(dt);};
+ const prevUpdate=update;update=function(dt){ensure();Armory.stars.tick(dt);window.RPPassivas.tick(dt);window.RPEncantos.tick();window.RPMales?.tick();prevUpdate(dt);};
  const oldSelect=selectClass;selectClass=function(i,announce){oldSelect(i,announce);ensure();drawStats(true);};
  window.rupteryaRPG={prever,encantos:()=>encantos,collect:drop,received,sync,classBase:data.classes,labels:data.labels,items:data.items,monsterTypes:data.mobs,stats:()=>ensure()?JSON.parse(JSON.stringify(s)):null,equipment:()=>Object.fromEntries(Object.entries(gear).map(([k,v])=>[k,v.id])),bag:()=>bag.map(v=>v.id),calculateDamage:damage,restore,change,canChange,recalculate:recalc};
  if(typeof p!=="undefined"&&p){ensure();drawStats(true);}
@@ -394,8 +394,8 @@ Object.assign(data.mobs,{
  }
  // Arcanista, Pyromancer e Clériga batem com o elemento da classe, qualquer que seja o cajado. As outras classes batem com o tipo físico da arma.
  if(pp.elemento)out.kind=pp.elemento;else if(!window.RPCombate.fisico(out.kind))out.kind=c[2];
- out.passivas=window.RPPassivas.conta(Object.values(equipment));out.passiva=window.RPPassivas.media(out.passivas);
- out.papel=pp.id;out.crit=Math.min(100,out.crit+(pp.crit||0));out.pen=pp.pen||0;out.reducao=pp.reducao||0;out.curaPct=pp.curaPct||0;
+ out.passivas=window.RPPassivas.conta(Object.values(equipment));out.cheio=window.RPPassivas.completo(Object.values(equipment));out.passiva=window.RPPassivas.media(out.passivas,out.cheio);
+ out.papel=pp.id;out.crit=Math.min(100,out.crit+(pp.crit||0));out.pen=(pp.pen||0)+window.RPPassivas.fura(out.passivas,out.cheio);out.reducao=pp.reducao||0;out.curaPct=pp.curaPct||0;
  out.haste=Math.min(40,out.haste);out.move=Math.min(30,out.move);
  out.rate=Math.max(.45,base.rate/(1+out.haste/100));out.speed=base.speed*(1+out.move/100);
  return out;

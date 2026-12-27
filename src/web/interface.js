@@ -13,10 +13,13 @@ const bolhas=Array.from({length:7},(_,i)=>({x:(i*37%31)-15,v:7+i*13%9,f:i*.37,r:
 function globo(tipo){
  const el=document.createElement('div');el.className='rp-globo rp-globo-'+tipo;el.setAttribute('role','meter');el.setAttribute('aria-label',tipo==='vida'?'Vida':'Mana');el.setAttribute('aria-valuemin','0');
  const c=document.createElement('canvas');c.width=c.height=N;const t=document.createElement('b'),m=document.createElement('small'),g=c.getContext('2d'),im=g.createImageData(N,N),px=new Uint32Array(im.data.buffer),P=RAMPA[tipo];el.append(c,t,m);
+ // Escudo do conjunto completo (passivas.js): o que ele ainda segura, em azul, em cima da vida.
+ const e=tipo==='vida'?document.createElement('em'):null;let escudo=0;if(e){e.hidden=true;el.append(e)}
  let visto=1,rastro=1,ate=0,texto='';
  return {el,pinta(v,max,agora){
   const alvo=max>0?Math.max(0,Math.min(1,v/max)):0,novo=num(v)+'/'+num(max);
   if(novo!==texto){texto=novo;t.textContent=num(v);m.textContent=num(max);el.setAttribute('aria-valuemax',Math.ceil(max));el.setAttribute('aria-valuenow',Math.ceil(v));el.classList.toggle('rp-pouco',tipo==='vida'&&alvo<.3);el.dataset.casas=Math.min(7,num(v).length)}
+  if(e){const n=Math.ceil(window.RPPassivas?.escudo()||0);if(n!==escudo){escudo=n;e.hidden=!n;e.textContent='+'+num(n)}}
   visto+=(alvo-visto)*.34;if(Math.abs(alvo-visto)<.002)visto=alvo;if(alvo>=rastro)rastro=alvo;else if(!ate)ate=agora+420;if(ate&&agora>ate){rastro+=(alvo-rastro)*.2;if(rastro-alvo<.004){rastro=alvo;ate=0}}
   const s=agora/1000,calmo=Math.min(1,visto*8,(1-visto)*14),nivel=C+R-visto*R*2,velho=C+R-rastro*R*2,pulsa=tipo==='vida'&&alvo<.3&&alvo>0?Math.sin(s*6)*.7:0;
   for(let x=0;x<N;x++){
