@@ -909,6 +909,7 @@ caso('inspecionar mostra equipamento, guilda e poder de quem está perto; rankin
  await mudar(a,a.h,{equipment:{weapon:'arco-curto'}})
  let r=await guilda(l,'inspecionar',{target:a.id});assert.equal(r.jogador.classe,a.h);assert.equal(r.jogador.equipamento.weapon,'arco-curto');assert.equal(r.jogador.guilda,'Vigias');assert(r.jogador.poder>0)
  a.y=5000;await b.sql(`update ${P}players set y=5000 where user_id=$1`,[a.id]);await falha(guilda(l,'inspecionar',{target:a.id}),/longe_demais/)
+ await b.sql(`select ${P}ranking_atualizar(true)`)// a lista vale 5 minutos (carta-e-ranking.sql)
  r=await guilda(l,'ranking',{tipo:'nivel'});assert(r.ranking.length>0);for(let i=1;i<r.ranking.length;i++)assert(r.ranking[i-1].nivel>=r.ranking[i].nivel)
  r=await guilda(l,'ranking',{tipo:'nivel',classe:'mage'});assert(r.ranking.length&&r.ranking.every(v=>v.classe==='mage'))
  r=await guilda(l,'ranking',{tipo:'poder'});assert(r.ranking.length>0);for(let i=1;i<r.ranking.length;i++)assert(r.ranking[i-1].poder>=r.ranking[i].poder)

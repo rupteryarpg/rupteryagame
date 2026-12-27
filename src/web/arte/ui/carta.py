@@ -15,8 +15,9 @@ def moldura():
  # Cabeçalho: placa do nome entre dois fios, com as pontas em garra. Pé: chapa escovada.
  b.chapa(8,8,W-16,37,'ferro',alt=2.6,c=1,modo='poe');b.chapa(8,43,W-16,4,'ouro',alt=5,c=1,modo='poe')
  b.chapa(8,268,W-16,4,'ouro',alt=5,c=1,modo='poe');b.chapa(8,272,W-16,H-280,'ferro',alt=2.6,c=1,modo='poe')
- b.fura((b.X>=X0)&(b.X<X1)&(b.Y>=Y0)&(b.Y<Y1))
- # Fio que prende as duas colunas de peças: as casas ficam sobre a cena, sem tapar o fundo todo.
+ # Só o meio é aberto: atrás das duas colunas de peças fica ferro liso, para a cena não aparecer em tiras entre uma casa e outra.
+ b.chapa(X0,Y0,45,Y1-Y0,'ferro',alt=1.2,c=0,modo='poe');b.chapa(X1-45,Y0,45,Y1-Y0,'ferro',alt=1.2,c=0,modo='poe')
+ b.fura((b.X>=56)&(b.X<214)&(b.Y>=Y0)&(b.Y<Y1))
  for x in(55,214): b.traco([(x,Y0),(x,Y1)],1.3,1.3,'ouro',base=2.4,k=1)
  for k in range(5):
   for x in(55,214): b.disco(x,69+k*44,2.4,'ouro',base=4,k=1);b.disco(x,69+k*44,1.1,'rubi',base=7,k=.8,brilho=.08)
@@ -50,7 +51,7 @@ def moldura():
   d=np.hypot(b.X-cx,b.Y-26.5);o[d<=14.4]=(16,14,22,255);o[(d<=14.4)&(d>13)&(b.Y<26)]=(6,5,10,255)
  def rebaixa(x,y,w,h):
   ok=(b.X>=x)&(b.X<x+w)&(b.Y>=y)&(b.Y<y+h);o[ok,:3]=(o[ok,:3]*.42+np.array((12,10,17))*.58).astype(np.uint8);o[ok&((b.Y==y)|(b.X==x)),:3]=(5,4,8);o[ok&((b.Y==y+h-1)|(b.X==x+w-1)),:3]=P[4].astype(np.uint8)
- rebaixa(68,13,W-136,26);rebaixa(px+10,py+7,pw-20,ph-14)
+ rebaixa(68,11,W-136,31);rebaixa(px+10,py+7,pw-20,ph-14)
  for x in(16,137): rebaixa(x,292,117,18)
  # Casas vazias: ferro escuro por trás de cada peça.
  for x,y in CASAS:

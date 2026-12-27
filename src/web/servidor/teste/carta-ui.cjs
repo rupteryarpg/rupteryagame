@@ -1,5 +1,5 @@
 // Ranking e carta do herói pela tela (ranking.js, carta.js), no jogo de verdade contra o servidor local: pódio, lista, filtro, a carta de quem se toca,
-// a própria, a imagem que se salva (1080 × 1344), quantos pedidos saem, as janelas em seis telas e nas cinco línguas.
+// a própria, a imagem que se salva (1080 × 1344), quantos pedidos saem, as janelas em sete telas e nas cinco línguas.
 'use strict'
 const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),P='rp_pixel_private.'
 ;(async()=>{
@@ -31,14 +31,14 @@ const assert=require('node:assert/strict'),{iniciar}=require('./jogo.cjs'),P='rp
   const im=await p.evaluate(async()=>{const i=await createImageBitmap(window.__b),c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);const d=g.getImageData(0,0,c.width,c.height).data;let vazio=0;const cores=new Set();for(let k=0;k<d.length;k+=4*97){if(d[k+3]<255)vazio++;cores.add(d[k]<<16|d[k+1]<<8|d[k+2])}return {nome:window.__nome,tipo:window.__b.type,w:i.width,h:i.height,vazio,cores:cores.size,kb:window.__b.size>>10}})
   assert.equal(im.nome,'rupterya-aurora.png');assert.equal(im.tipo,'image/png');assert.deepEqual([im.w,im.h],[1080,1344]);assert(im.cores>200&&im.vazio<40&&im.kb<2500,JSON.stringify(im));console.log('ok carta de outro, a minha e a imagem · '+im.kb+' KB')
   await p.click('#rp-carta [data-fechar]')
-  // Seis telas e cinco línguas: nada sai da janela, nada sobra em português.
-  for(const [w,h] of [[1366,768],[1280,720],[1920,1080],[390,844],[360,640],[844,390]])for(const l of w===390||w===1366?['pt','en','es','ru','zh']:['ru']){
+  // Sete telas e cinco línguas: nada sai da janela, nada sobra em português.
+  for(const [w,h] of [[1366,768],[1366,641],[1280,720],[1920,1080],[390,844],[360,640],[844,390]])for(const l of w===390||h===768?['pt','en','es','ru','zh']:['ru']){
    await p.setViewportSize({width:w,height:h});await p.evaluate(l=>RPIdioma.trocar(l),l);await p.evaluate(()=>RPRanking.abrir('poder'));await p.waitForSelector('.rk-linha');await p.evaluate(()=>RPCarta.abrir());await pronta();await p.waitForTimeout(120)
    const m=await p.evaluate(()=>{const r=[],fora=(d,q,e,n)=>{const a=e.getBoundingClientRect();if(a.width&&(a.left<q.left-1||a.right>q.right+1))r.push(n)};for(const s of ['#rp-ranking','#rp-carta']){const d=document.querySelector(s),q=d.getBoundingClientRect();if(q.left<-1||q.top<-1||q.right>innerWidth+1||q.bottom>innerHeight+1)r.push(s+' fora da tela');const rola=d.querySelector('.gd-corpo')||d;if(rola.scrollWidth>rola.clientWidth+1||d.scrollWidth>d.clientWidth+1)r.push(s+' rola de lado');for(const e of d.querySelectorAll('button,footer,.rk-pe,.ca-nota,canvas'))fora(d,q,e,s+' '+(e.className||e.nodeName))}
     const c=document.querySelector('.ca-folha canvas').getBoundingClientRect();if(c.height<238||Math.abs(c.width/c.height-270/336)>.01)r.push('carta '+c.width+'x'+c.height);if(innerHeight>480&&document.querySelector('#rp-carta').scrollHeight>document.querySelector('#rp-carta').clientHeight+1)r.push('carta rola');return [r,[...RPIdioma.falta].filter(t=>/carta|ranking|imagem|Compart|em n[ií]vel|em Poder|filtro/i.test(t)&&!/\.png$|Ygór/.test(t))]})
    assert.deepEqual(m,[[],[]],w+'x'+h+' '+l);await p.click('#rp-carta [data-fechar]');await p.click('#rp-ranking [data-fechar]')
   }
-  console.log('ok seis telas e cinco línguas')
+  console.log('ok sete telas e cinco línguas')
   assert.deepEqual(j.erros,[]);console.log('Carta e ranking na tela OK')
  }catch(e){console.error(String(e.stack||e).slice(0,1500),j.erros.slice(0,3));await p.screenshot({path:'/tmp/carta-falha.png',timeout:60000}).catch(()=>{});process.exitCode=1}finally{await j.fechar()}
 })()

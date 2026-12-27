@@ -16,21 +16,22 @@ function retrato(v,lado=34){
  if(im?.naturalWidth&&RAW[id]){const [x,y,z]=RAW[id].portrait||(id==='glad'?[43,45,26]:id==='dwarf'?[52,30,24]:[36,17,29]),g=c.getContext('2d');g.imageSmoothingEnabled=false;if(RAW[id].mirror??(id==='skel'||drawnFacingLeft.has(id))){g.translate(lado,0);g.scale(-1,1)}g.drawImage(im,x,y,z,z,0,0,lado,lado)}
  return c
 }
-// Pódio: o herói inteiro, em repouso, no tamanho do jogo.
+// Pódio: o herói inteiro, em repouso. O canvas tem os pixels que ocupa na tela, para o desenho ser ampliado uma vez só.
 function corpo(v){
  const c=el('canvas',null,'rk-corpo'),id=v.classe==='mage'&&v.visual==='skel'?'skel':(skinList(classes.find(k=>k.id===v.classe)||{id:v.classe})[0][0]),info=RAW[id],an=info?.anims?.idle,im=imgs[id]?.idle;c.width=104;c.height=66;c.setAttribute('aria-hidden','true');
  if(!im?.naturalWidth||!an)return c;const vira=info.mirror??drawnFacingLeft.has(id),z=info.scale;let antes=-1;
- const pinta=()=>{const f=document.documentElement.dataset.rpAnimar==='nao'?0:Math.floor(performance.now()*6/1000)%an.n;if(f===antes)return;antes=f;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,104,66);g.imageSmoothingEnabled=false;g.translate(52,63);g.fillStyle='#06050a88';g.fillRect(-13,-1,26,2);g.fillRect(-9,-2,18,4);if(vira)g.scale(-1,1);
-  g.drawImage(im,f*info.w,0,info.w,an.h,Math.round(-info.ax*z),Math.round(-info.foot*z),Math.round(info.w*z),Math.round(an.h*z))};
- pinta();const t=setInterval(()=>{if(!c.isConnected&&c.dataset.visto)return clearInterval(t);if(c.isConnected)c.dataset.visto='1';if(!document.hidden)pinta()},90);return c
+ const pinta=()=>{const L=Math.round(c.clientWidth*(devicePixelRatio||1));if(L&&L!==c.width){c.width=L;c.height=Math.round(L*66/104);antes=-1}
+  const f=document.documentElement.dataset.rpAnimar==='nao'?0:Math.floor(performance.now()*6/1000)%an.n;if(f===antes)return;antes=f;const g=c.getContext('2d'),s=c.width/104;g.setTransform(s,0,0,s,0,0);g.clearRect(0,0,104,66);g.imageSmoothingEnabled=false;g.translate(52,63);g.fillStyle='#06050a88';g.fillRect(-13,-1,26,2);g.fillRect(-9,-2,18,4);if(vira)g.scale(-1,1);
+  g.drawImage(im,f*info.w,0,info.w,an.h,-info.ax*z,-info.foot*z,info.w*z,an.h*z)};
+ pinta();requestAnimationFrame(pinta);const t=setInterval(()=>{if(!c.isConnected&&c.dataset.visto)return clearInterval(t);if(c.isConnected)c.dataset.visto='1';if(!document.hidden)pinta()},90);return c
 }
 const abreCarta=v=>()=>{if(!v.codigo)return;window.RPCarta.abrir(v.codigo,d=>{for(const l of guarda.values())for(const x of l.r.ranking)if(x.codigo===d.codigo){x.poder=d.poder;x.nivel=d.nivel}})};
-const detalhe=v=>{const s=el('small');s.append(nome(v.classe));if(v.guilda)s.append(' · ',dito(v.guilda));if(tipo==='poder')s.append(' · Nv. '+v.nivel);return s};
+const detalhe=v=>{const s=el('small');s.append(nome(v.classe));if(tipo==='poder')s.append(' · ',el('span','Nv. '+v.nivel));if(v.guilda)s.append(' · ',dito(v.guilda));return s};
 function clicavel(cl,v,rotulo){const b=botao(null,abreCarta(v),cl+(v.eu?' eu':''));b.setAttribute('aria-label',rotulo+' · '+v.nick+' · '+nome(v.classe)+' · Ver a carta');b.disabled=!v.codigo;return b}
 function listaHerois(s,r){
  const l=r.ranking;if(!l.length){s.append(el('p','Nada por aqui ainda.'));return}
  const podio=el('div',null,'rk-podio');
- for(const n of [1,0,2]){const v=l[n];if(!v)continue;const b=clicavel('rk-lugar rk-l'+(n+1),v,'#'+(n+1));const pe=el('span',null,'rk-pe');const casa=el('small');if(v.guilda)casa.append(dito(v.guilda));pe.append(el('i',null,'rk-medalha'),dito(v.nick),valor(v),el('small',nome(v.classe)+(tipo==='poder'?' · Nv. '+v.nivel:'')),casa);b.append(corpo(v),pe);podio.append(b)}
+ for(const n of [1,0,2]){const v=l[n];if(!v)continue;const b=clicavel('rk-lugar rk-l'+(n+1),v,'#'+(n+1));const pe=el('span',null,'rk-pe');const casa=el('small');if(v.guilda)casa.append(dito(v.guilda));pe.append(el('i',null,'rk-medalha'),dito(v.nick),valor(v),el('small',nome(v.classe)),...(tipo==='poder'?[el('small','Nv. '+v.nivel)]:[]),casa);b.append(corpo(v),pe);podio.append(b)}
  s.append(podio);
  const lista=el('div',null,'rk-lista');
  l.slice(3).forEach((v,i)=>{const b=clicavel('rk-linha',v,'#'+(i+4)),t=el('span',null,'rk-quem');t.append(dito(v.nick),detalhe(v));b.append(el('em',String(i+4)),retrato(v),t,valor(v));lista.append(b)});s.append(lista)
