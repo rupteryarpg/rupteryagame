@@ -15,15 +15,20 @@ const arred=Math.round
 async function monta(tela,op={}){
  const mapa=new Image()
  mapa.src=fundo
- await mapa.decode()
+ const pronto=mapa.decode()
  const g=tela.getContext('2d',{alpha:false})
  if(!g)throw Error('Canvas 2D indisponível')
  // O cliente carrega as classes em paralelo com a entrada.
- const herois=grupo.map(([id,x,y,z,voltas,fase,r])=>{
-   const a=RAW[id],an=a?.anims?.idle,im=imgs[id]?.idle
+ const folhas=grupo.map(async ([id,x,y,z,voltas,fase,r])=>{
+   const a=RAW[id],an=a?.anims?.idle
+   let im=imgs[id]?.idle
+   if(!im?.naturalWidth&&an?.src){
+     im=new Image();im.src=an.src;await im.decode()
+   }
    if(!an||an.h<2||!im?.naturalWidth||im.naturalWidth!==an.n*a.w)throw Error('Folha pendente: '+id)
    return {id,x,y,z,voltas,fase,r,im,w:a.w,h:an.h,n:an.n,ax:a.ax??a.w/2,pe:a.foot}
  })
+ const [herois]=await Promise.all([Promise.all(folhas),pronto])
  let q,t
  const onda=(v,k=0)=>Math.sin(q*v+k)
  function bloco(x,y,w,h,cor,a=1){
@@ -211,8 +216,9 @@ function liga(){
  document.addEventListener('visibilitychange',confere)
  pausa.addEventListener('change',confere)
  addEventListener('resize',()=>{if(cena)tamanho()})
+ // Inicia com os módulos já avaliados, sem esperar o download do bestiário.
  if(document.readyState==='complete')confere()
- else addEventListener('load',confere,{once:true})
+ else document.addEventListener('DOMContentLoaded',confere,{once:true})
 }
 window.EntradaViva={monta,LACO}
 liga()
