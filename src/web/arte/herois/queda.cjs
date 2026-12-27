@@ -3,13 +3,27 @@
 module.exports=function queda({tile,line},arch,i){
  const t=i-6,x=[-6,-9,-11,-12,-12][t],y=[-21,-16,-11,-12,-11][t]
  const dorso=[x+5,y+7],quadril=[3,-5]
- line([3,-6],[9,-8],'nuupp')
- line([9,-8],[13,-5],'uppm')
- line([12,-5],[17,-3],'rrdd')
+ if(arch){
+  line([3,-6],[9,-8],'nuupp')
+  line([9,-8],[13,-5],'uppm')
+  line([12,-5],[17,-3],'rrdd')
+ }else{
+  // Na queda o vestido dobra sobre o chão e continua cobrindo os pés.
+  tile(3,-9,[
+   '...msiiis.......',
+   '..msiwwwiiis....',
+   '.msiwwiiwwwig...',
+   'msiwiissiiiwgo..',
+   'siiismmssiiiyo..',
+   'iiisssiiwwwiyo..',
+   'siiwwwwwiiigoh..',
+   'mssiiiiissgoh...',
+   '.pmmmmmmmooh....'])
+ }
  line(dorso,quadril,arch?'EEFGGFFEE':'pmsiwwiim')
  tile(0,-10,arch?['..rrdrr...','..gXrFFF..','..odrGJGFE','..rrdGGFEM','..ggrFGGEM','..ddrGFEEM']:['..pmmsssi..','..rogiwwiig','..yygsiiiwg','..pvgmsiwwg','..pzgmsiiig','..oggmmsssg'])
  line(quadril,[10,-3],arch?'FFGEE':'siwws')
- tile(11,-5,['pmmm...','uuppddd','..rrdddc','...rrrd'])
+ if(arch)tile(11,-5,['pmmm...','uuppddd','..rrdddc','...rrrd'])
  const [a,b]=dorso
  line([a,b],[a+2,-5],arch?'EFGJ':'msiw')
  line([a+2,-5],[a+8,-4],arch?'dXr':'wiis')

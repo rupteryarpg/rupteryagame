@@ -48,7 +48,7 @@ async function gerar(id){
   if(tempos[id][k])a.marcos=marcos(n,arch?17:8,tempos[id][k])
  }
  const kit={w:W,foot,ax,height:arch?35:37,width:arch?24:27,scale:1.3,mirror:false,lift:0,four:false,
-  portrait:arch?[48,48,20]:[46,41,23],contorno:true,fps:{idle:10,walk:20},anims}
+  portrait:arch?[48,48,20]:[46,41,23],contorno:true,fps:arch?{idle:10,walk:20}:{idle:7,walk:22},anims}
  let texto=' const '+id+'Kit='+JSON.stringify({[id]:kit})+';\n'
  if(arch){
   const pixels=['ii...................si.','rd'+'R'.repeat(19)+'sww','wi...................si.']

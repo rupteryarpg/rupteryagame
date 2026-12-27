@@ -2,7 +2,6 @@
 const {sin,cos,PI,round:R,hypot,max,min,sqrt,abs}=Math
 const {tela,W,H,ax,foot}=require('./pixel.cjs')
 const {pose,ponto}=require('./gestos.cjs')
-const bota=require('./botas.cjs')
 const queda=require('./queda.cjs')
 const P={
  'w':'ffffff','i':'c7cfdd','s':'92a1b9','m':'657392','p':'424c6e','u':'2a2f4e','n':'1b1e2e',
@@ -16,7 +15,7 @@ function rig(state,i){
  const moving=state==='walk',cast=state==='action',t=2*PI*i/(state==='idle'?24:16)
  const castY=[0,1,1,2,2,1,0,-1,-1,-1,-1,0,0,0,0,0]
  const lift=cast?[0,0,1,2,3,4,6,7,8,8,8,7,5,3,1,0][i]:0
- const y=moving?[1,0,0,0,0,1,1,1][i%8]:cast?castY[i]:Number(i>=8&&i<18)
+ const y=moving?[0,1,1,0,0,1,1,0][i%8]:cast?castY[i]:[0,1,2,2,2,1][i%6]
  const x=cast?R(lift*.14):0
  const neck=[x+2,y-24],head=plus(neck,1,-6),hips=[0,-15+y]
  // Três quartos. Cada perna tem a própria pista, com apoios separados em profundidade.
@@ -35,7 +34,7 @@ function rig(state,i){
   return {hip,knee,ankle,sole,heel,toe}
  }
  const legs=[leg(0),leg(1)]
- const swing=moving?cos(t-.10):0
+ const swing=moving ? .55*sin(t) : 0
  const nearShoulder=[x-4+R(swing),-24+y],farShoulder=[x+5,-24+y]
  const hand=[x+13-R(swing)+R(lift*.15),-17+y-R(lift*1.15)+R(.6*sin(t)*Number(moving))]
  const free=[x-7+R(4*swing)+R(lift*1.35),-13+y-R(1.4*swing*swing+swing)-R(lift*.9)]
@@ -48,7 +47,7 @@ function rig(state,i){
  return {x,y,t,lift,swing,head,neck,hips,legs,hand,free,nearShoulder,nearElbow,farShoulder,farElbow}
 }
 function frame(state,i){
- const q=pose(rig,false,state,i),{x:X,y:Y,t,lift,swing,legs,nearShoulder,nearElbow,farShoulder,farElbow,hand,free}=q
+ const q=pose(rig,false,state,i),{x:X,y:Y,t,lift,nearShoulder,nearElbow,farShoulder,farElbow,hand,free}=q
  const moving=state==='walk'||state==='start'||state.startsWith('out_'),cast=state==='heal'||state==='miracle',blink=q.close||state==='idle'&&i===20
  const {out,p,tile,line,borda}=tela(P,state,i)
  if(state==='death'&&i>=6){
@@ -56,17 +55,11 @@ function frame(state,i){
   borda()
   return {out,points:q}
  }
- function boot(leg,far){
-  const {hip,knee,ankle}=leg
-  line(hip,knee,far?'uupp':'upmms')
-  line(knee,ankle,far?'nupp':'upmms')
-  bota(tile,'clerig',leg,far,!moving&&state!=='salto')
- }
  function hair(){
   // O coque sustenta a trança. A ponta acompanha a cabeça com atraso.
   let last=[X-2,Y-29]
   for(let j=0;j<5;j++){
-   const a=X-4-j*(moving?3:2),b=Y-28+R((moving?1.75:2.15)*j+(.15+.22*j)*sin(t*(moving?2:1)-j*.67))-R(lift*j/9)
+   const a=X-4-j*(moving?3:2),b=Y-28+R((moving?1.75:2.15)*j+(.15+.22*j)*sin(t*(moving||state==='idle'?2:1)-j*.67))-R(lift*j/9)
    line(last,[a,b],'goOh')
    if(j>0)tile(a-2,b-1,j%2?['.yggo','yggoO','ogoH.','.hh..']:['.ygg.','yggoO','gooh.','.Oh..'])
    last=[a,b]
@@ -75,13 +68,6 @@ function frame(state,i){
   tile(a-4,b,['..vZt.','.Zvtv.','..Tvtt','..g..v','.ygO..','goO...','oH....'])
  }
  hair()
- // Painel de tecido atrás da perna com uma fenda na frente.
- let billow=moving?R(1.3*sin(t*2-1)):0
- for(let j=0;j<10;j++){
-  const x=-4-R(j*(moving?.78:.45))+R(billow*j/8)
-  tile(x,Y-17+j,[j===9?'oghspp':'siimppuu'])
- }
- boot(legs[1],true)
  line(farShoulder,farElbow,'mpms')
  tile(X+4,Y-25,['.ii.','iwwi','iiis','sssm','ogo.'])
  line(farElbow,hand,u=>u<.55?'issm':u<.75?'ogg':'bac')
@@ -94,21 +80,57 @@ function frame(state,i){
   tile(base[0]-1,base[1],['ogo'])
  }else tile(a-1,b-6,Array.from({length:19},(_,j)=>j===0||j===18?'ogo':j===2?'gyo':'.oh'))
  tile(cruz[0]-3,cruz[1]-3,['...y...','..ygy..','.gvZvo.','ygZwwgo','.gvBvo.','..ogo..','...o...'])
- boot(legs[0],false)
- // A barra acompanha o avanço de cada coxa, sem apagar a divisão no meio.
- for(let j=0;j<10;j++){
-  const w=j/9,forward=moving?R(w*(legs[0].knee[0]-legs[0].hip[0])*.8):0
-  const rear=moving?R(w*(legs[1].knee[0]-legs[1].hip[0])*.72):0
-  const a=X-4-R(w*(moving?3:2))+forward,b=max(X+5,X+4+R(w*2)+rear)
-  const mid=X+2+R(w*swing*1.2)
-  for(let k=a;k<=b;k++){
-   if(j>=4&&abs(k-mid)<(j-3)*.4){p(k,Y-16+j,k>mid?'p':'u');continue}
-   let col=k===a?'m':k<=a+2?'s':k<mid-2?'i':k<mid?'w':k===mid?'s':k===b?'m':'i'
-   if(j>=8)col=j===9?(k===a?'h':'o'):(k===a?'m':'y')
-   p(k,Y-16+j-(j>=5&&k<a+2&&moving?1:0),col)
+ // Quatro apoios como na túnica do Arcanista. As pregas atravessam a
+ // frente do tecido enquanto a barra abre e recolhe rente ao chão.
+ function vestido(){
+  const passos=[
+   // borda esquerda, direita, peso, crista de luz, dobra interna
+   [-8,7,0, 0, 0],[-8,8,1, 1,.5],[-8,9,1, 3, 1],[-8,8,1, 2, 1],
+   [-8,7,0, 0,.5],[-9,7,-1,-1,0],[-10,7,-1,-3,-1],[-9,7,-1,-2,-1]
+  ]
+  const parando=state==='stop'||state==='stop2'
+  const fase=parando?(state==='stop'?2:6):moving?i%8:0
+  const f=parando?(3-i)/4:state==='start'?min(1,(i+1)/3):1
+  const [l,r,peso,luz,dobra]=passos[fase]
+  const respiro=state==='idle'?[0,0,1,1,0,0][i%6]:0
+  const balanco=f*peso,vento=moving||parando?f:0
+  const topo=Y-17
+  const esq=-9-respiro+R((l+8)*f)-R(lift/5)-R(abs(X)/3)
+  const dir=8+respiro+R((r-7)*f)+R(lift/7)
+  for(let y=topo;y<0;y++){
+   const u=(y-topo)/(-1-topo),sino=u**1.55
+   const centro=R(X*(1-u)),a=centro-4+R((esq+4)*sino),b=centro+4+R((dir-4)*sino)
+   const prega=centro+R(2-(3+respiro)*sino+f*luz*sino+sin(u*PI)*dobra*f)
+   const fundo=centro+R(-1-3*sino+u*dobra*2*f)
+   for(let x=a;x<=b;x++){
+    // O lado livre levanta primeiro. No centro, a bainha sempre toca o piso.
+    const h=(x-esq)/(dir-esq)
+    const arrasto=balanco>0?1-h:h
+    const fim=-1-Number(h<.09||h>.91)-R(abs(balanco)*max(0,arrasto-.42)*2)
+    const barra=fim-y
+    if(barra<0)continue
+    const d=x-prega
+    let c=x===a?'p':x===b?'m':x<=a+2?'m':x<fundo?'s':x===fundo?'m':
+     d< -2?'i':d<=0?'w':d<=2?'i':d===3?'s':x<b-1?'i':'s'
+    // A luz no vinco perde largura junto à cintura e abre na bainha.
+    if(x>fundo&&x<b-1&&u>.3){
+     const vinco=centro+R(2+3*sino+f*dobra*u)
+     if(x===vinco)c='s'
+     if(x===vinco+1&&u>.55)c='w'
+     if(x===prega+1&&u>.56)c='w'
+     if(x===fundo+1&&u>.55)c='i'
+    }
+    if(y===topo||y===topo+1)c=x<centro?'m':'s'
+    if(barra===1)c=x<a+3||x>=b-1?'o':d>=-2&&d<=1?'Y':'g'
+    if(barra===0)c=x<a+3||x>=b-1?'H':d>=-2&&d<=1?'o':'h'
+    p(x,y,c)
+   }
   }
+  // A estola sai do cinto e inclina só na ponta.
+  const fita=['gvvg','gztg','gttg','gvzg','gttg','gvvg','.gg.']
+  fita.forEach((row,j)=>tile(X+1+R((dobra*f-vento*.5)*j/6),Y-16+j,[row]))
  }
- tile(X+1+R(swing*.6),Y-16,['gvvg','gztg','gttg','gvzg','gttg','gvvg','.gg.'])
+ vestido()
  // Túnica ajustada em três quartos. O cinto fica entre o tórax e o quadril.
  tile(X-4,Y-25,[
  '...mbcaa..',
@@ -141,7 +163,9 @@ function frame(state,i){
   if(!blink)p(X,Y-31,'r')
   p(X+4,Y-28,'b')
   tile(X-6,Y-34,['w...','iw..','.iwg','.ogv'])
-  tile(X-3,Y-42,['.gyyyygg.','g.......g','.ogggggo.'])
+  // Orelha na frente da trança, atrás da mecha da têmpora.
+  tile(X-5,Y-31,['goohg','Haaag','Hacbo','oHbaO','goHhh'])
+  tile(X-3,Y-42-Number(state==='idle'&&i%6===3),['.gyyyygg.','g.......g','.ogggggo.'])
  }
  head()
  line(nearShoulder,nearElbow,'msii')
