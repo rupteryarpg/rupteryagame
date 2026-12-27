@@ -52,7 +52,10 @@ def livro(b):
  b.poligono([(.6,3.4),(7.5,4.8),(14.4,3.4),(14.4,13.4),(7.5,14.8),(.6,13.4)],'carmim',alt=1.8,c=1.2,base=1)
  for s in(-1,1): b.poligono([(7.5,4.2),(7.5+s*3,2.6),(7.5+s*6,2.4),(7.5+s*6,11.8),(7.5+s*3,12),(7.5,13.4)],'osso',alt=2.6,c=2,base=2);[b.traco([(7.5+s*1.8,y+.7),(7.5+s*4.8,y)],.35,.35,'madeira',base=5,k=.3) for y in(5.4,7.4,9.4)]
  b.traco([(7.5,4),(7.5,13.6)],.6,.6,'bronze',base=4,k=.8);b.traco([(10.6,2.2),(10.6,6.6)],.9,.9,'rubi',base=6,k=.9)
-for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro)): ic(n,f)
+def caderno(b): # caderno de couro fechado com a caveira na capa e os fechos
+ b.chapa(3.4,1.8,11,13,'osso',alt=2.4,c=.6);b.chapa(2,1,11.4,12.6,'madeira',alt=4.6,c=1.4);b.chapa(1.4,1,2.6,12.6,'carmim',alt=6,c=1);[b.traco([(12.2,y),(14.6,y)],.8,.8,'ouro',base=5,k=1) for y in(4.2,10.4)]
+ b.disco(8,6.4,3.3,'osso',base=5,k=.7,ry=3);b.chapa(6.4,8.4,4,2.8,'osso',alt=7,c=1);[b.disco(8+s*1.4,6.8,1.05,'rubi',base=9,k=.3,brilho=.1) for s in(-1,1)]
+for n,f in (('bolsa',bolsa),('auto',auto),('estilo',alvo),('analise',analise),('mapa',mapa),('hunt',espadas),('chefes',caveira),('guilda',escudo),('ranking',taca),('gvg',bandeira),('lobby',porta),('online',gente),('interface',engrenagem),('som',som),('tela',tela),('bug',bug),('mov',botinha),('alvo',mira),('pvp',pvp),('casa',casa_),('ouro',moeda),('menu',menu),('fechar',fechar),('treino',treino),('livro',livro),('caderno',caderno)): ic(n,f)
 NOMES=[n for n,_ in I]
 if __name__=='__main__': # icones-quests.py usa os desenhos daqui sem gravar nada
  S=Image.new('RGBA',(N*len(I),N))

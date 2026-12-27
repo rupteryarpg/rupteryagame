@@ -190,7 +190,7 @@ const RPWiki=window.RPWiki=(()=>{
   if(u&&im){const z=(a.height||43)<=66?2:1,W=Math.round(380/z),H=Math.round(150/z),c=document.createElement('canvas'),g=c.getContext('2d');c.width=W;c.height=H;c.style.width=W*z+'px';c.style.height=H*z+'px';let n=0;
    const pinta=()=>{g.clearRect(0,0,W,H);g.imageSmoothingEnabled=false;g.fillStyle='#0007';g.beginPath();g.ellipse(W/2,H-7,Math.min(W/3,(a.width||44)*.5),3,0,0,7);g.fill();g.drawImage(im,(n++%(u.n||1))*u.w,0,u.w,u.h,Math.round(W/2-(a.ax??u.w/2)),H-6-(a.foot||u.h),u.w,u.h)};
    pinta();relogio=setInterval(()=>{if(d.open)pinta()},130);topo.append(c)}
-  const nome=el('div','wk-nome');nome.append(el('b','',nomeMob(id)),selo(lv));topo.append(nome);F.append(topo);
+  const nome=el('div','wk-nome');nome.append(el('b','',nomeMob(id)),selo(lv));topo.append(nome);F.append(topo);{const f=window.RPCaderno?.faixa(id);if(f)F.append(f)}
   const chips=el('div','wk-tipos'),tipo=(ks,rot)=>{if(!ks.length)return;const g=el('div','wk-tipo');g.append(el('small','',rot));for(const k of ks){const s=comIcone(IC.includes(k)?k:'physical',C?C.nome(k):k,'fi-chip');s.style.setProperty('--c',C?.cor(k)||'#f2ead8');g.append(s)}chips.append(g)};
   const fis=k=>['slash','pierce','blunt'].includes(k)?'physical':k,uns=l=>l.map(fis).filter((k,n,a)=>a.indexOf(k)===n);
   {const g=el('div','wk-tipo');g.append(el('small','',T.vida),comIcone('hp',fmt(Math.round(MOB_TYPES[id]?.hp||t.hp||0)),'fi-chip'));g.lastChild.style.setProperty('--c','#ff8a90');if(!RPFontes.deSala(id)&&!RPFontes.soDungeon(id)&&(MOB_TYPES[id]?.hp||t.hp))chips.append(g)}
@@ -209,5 +209,5 @@ const RPWiki=window.RPWiki=(()=>{
   const saque=(rot,ic,l,max=99)=>{if(!l.length)return;const s=el('section','wk-cai'),g=el('div','wk-saque'),poe=n=>{g.replaceChildren(...l.slice(0,n).map(([i,q])=>peca(i,q)));if(l.length>n)g.append(button('+ '+(l.length-n),()=>poe(999),'wk-mais'))};s.append(tituloFicha(rot,ic));poe(max);s.append(g);F.append(s)};
   saque(T.dele,'estrela',[...D.chefe,...D.espolio]);saque(T.eco,'elite',D.eco);saque(T.mapa,'encaixe',D.mapa);saque(T.equip+' · '+(extraNames[p.id]||p.c.name),'atk',D.equip,20)
  }
- return {abrir,aberta:()=>!!d?.open,CATS,retrato}
+ return {abrir,aberta:()=>!!d?.open,CATS,retrato,chance}
 })();

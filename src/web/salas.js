@@ -366,5 +366,5 @@ const Salas=(()=>{
    if(run){exit();for(let i=0;i<20&&(run||leaving);i++){if(leaving){await leaving;leaving=null}await new Promise(ok=>setTimeout(ok,50))}}
    await open(id);if(menu.open&&!loading)await enter(online()&&!!RPWorld.party?.())
  }
- return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,teste:()=>!!run?.teste,seguir:id=>enter(true,id),saiu:async()=>{if(leaving){await leaving;leaving=null}},peso,forca:FORCA,chefes:ids,boss:()=>run?.mob}
+ return {install,open,exit,reset,tick,hit,localWin,sync,liberar,direto,liberados:()=>liberados,active:()=>!!run,teste:()=>!!run?.teste,seguir:id=>enter(true,id),saiu:async()=>{if(leaving){await leaving;leaving=null}},peso,forca:FORCA,chefes:ids,arena:id=>names[ids.indexOf(id)],boss:()=>run?.mob}
 })()

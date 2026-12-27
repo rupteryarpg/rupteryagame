@@ -240,7 +240,7 @@ async function join(nick){
  lookup=new Map(Frontier.everyMob().filter(m=>!m.passive).map(m=>[m.index,m]));
  const first=await rpc('sync',{...state(),stellar:true});if(!first.self)throw Error('O servidor não confirmou sua entrada.');
  online=true;lastGood=Date.now();connection(true);apply(first);worldState(first);
- hideEntry();go();msg('Conectado ao mundo de Rupterya');for(const r of result.premios||[])award(r);
+ window.RPCaderno?.receber(result.caderno);hideEntry();go();msg('Conectado ao mundo de Rupterya');for(const r of result.premios||[])award(r);
 }
 nameForm.onsubmit=async e=>{e.preventDefault();if(joining)return;lock(true);try{await join($id('rp-name-input').value)}catch(e){failEntry(e)}finally{lock(false)}};
 $id('rp-online-close').onclick=()=>{if(!joining)hideEntry()};
@@ -728,6 +728,7 @@ function progress(r){
  if(p?.id==='monk'&&r.recusas?.includes('r'))p.corAte=0
  if(r.stellar)Armory.stars.receive(r.stellar);
  for(const prize of r.premios||[])award(prize);
+ if(r.caderno)window.RPCaderno?.receber(r.caderno);
  // Recompensa por ajuda (salas de chefe): ouro deixado por outra conta ou devolvido pelo servidor.
  for(const k of r.creditos||[]){
   const t=(k.motivo==='ajuda_recebida'?'Recompensa por ajuda'+(k.nota?.nick?' de '+k.nota.nick:''):'Recompensa por ajuda devolvida')+': +'+Math.floor(k.ouro).toLocaleString('pt-BR')+' ouro'

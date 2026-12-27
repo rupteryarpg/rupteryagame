@@ -1,0 +1,118 @@
+/* Caderno de Caça (caderno.js): um livro aberto dentro da janela do jogo. Moldura, cabeçalho e botões são os das outras janelas (.gd-win, oficina.css); folha, couro
+   e selos de cera vêm de arte/ui/caderno.py, em 1x, mostrados em 2x. */
+#rp-caderno,#cd-aviso{--cd-tinta:#3a2010;--cd-clara:#7a5228;--cd-risco:#a37a48}
+html body #rp-caderno{width:min(1086px,97vw);height:min(680px,96dvh);max-width:none;max-height:none;padding:0;overflow:hidden;font:400 18px/1.1 var(--of-tipo);image-rendering:pixelated}
+html body #rp-caderno[open]{display:flex;flex-direction:column}
+html body #rp-caderno:not(#rp-nada) :is(canvas,i){image-rendering:pixelated}
+html body #rp-caderno:not(#rp-nada) [hidden]{display:none!important}
+html body #rp-caderno:not(#rp-nada)>header{display:flex;align-items:center;gap:10px;margin:0;padding:7px 12px;flex:none;position:static}
+html body #rp-caderno:not(#rp-nada)>header h2{font-family:Jacquard,Jersey,monospace!important}
+html body #rp-caderno:not(#rp-nada) :is(.cd-nome,.cd-nome b,.cd-fim){font-family:Jacquard,Jersey,monospace!important}
+html body #rp-caderno:not(#rp-nada)>header h2{margin:0;font-size:34px;line-height:1;letter-spacing:.4px;text-shadow:0 2px #07060a,1px 1px #07060a;white-space:nowrap}
+html body #rp-caderno:not(#rp-nada) .cd-abas{display:flex;gap:4px;margin:0 auto 0 6px}
+html body #rp-caderno:not(#rp-nada) .cd-abas button{display:flex;align-items:center;gap:5px;min-height:36px;padding:3px 10px 6px;font-size:19px;white-space:nowrap}
+html body #rp-caderno:not(#rp-nada) .cd-conta{display:flex;align-items:center;gap:6px;margin:0;font:400 19px/1 var(--of-tipo);color:var(--of-ouro);text-shadow:0 2px #07060a;white-space:nowrap}
+html body #rp-caderno:not(#rp-nada) .cd-conta .cd-selinho{margin-left:8px}
+/* Selos de cera: o pequeno (12 px) nas cartas e o grande (24 px) na página. --g é o grau, 0 a 4. */
+:is(#rp-caderno,#rp-wiki,#cd-aviso) .cd-selinho{flex:none;display:inline-block;width:24px;height:24px;background:url(arte/entrada/caderno-selinhos.webp) calc(var(--g)*-24px) 0/120px 24px;image-rendering:pixelated}
+:is(#rp-caderno,#cd-aviso) .cd-selo{flex:none;display:block;width:48px;height:48px;background:url(arte/entrada/caderno-selos.webp) calc(var(--g)*-48px) 0/240px 48px;image-rendering:pixelated}
+/* O livro aberto. */
+html body #rp-caderno:not(#rp-nada) .cd-livro{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 40px 456px;box-sizing:border-box;padding:0;border:14px solid transparent;border-image:url(arte/entrada/caderno-capa.webp) 20 fill/40px round}
+html body #rp-caderno:not(#rp-nada) .cd-lombada{background:url(arte/entrada/caderno-lombada.webp) 0 0/40px 64px;margin:-6px 0;box-shadow:inset 5px 0 6px -4px #000c,inset -5px 0 6px -4px #000c}
+html body #rp-caderno:not(#rp-nada) :is(.cd-lista,.cd-pagina){min-width:0;min-height:0;overflow:hidden auto;box-sizing:border-box;border:18px solid transparent;border-right-width:22px;border-bottom-width:22px;border-image:url(arte/entrada/caderno-folha.webp) 16 fill/32px round;padding-right:7px;color:var(--cd-tinta);scrollbar-width:thin;scrollbar-color:#8a5c30 #cfae78;overscroll-behavior:contain}
+html body #rp-caderno:not(#rp-nada) .cd-pagina.cd-dominada{border-image-source:url(arte/entrada/caderno-ouro.webp)}
+html body #rp-caderno:not(#rp-nada) .cd-livro b{font-weight:400;color:inherit;text-shadow:none}
+html body #rp-caderno:not(#rp-nada) section{margin:0;padding:0;border-top:0;border-bottom:0;background:none;box-shadow:none}
+html body #rp-caderno:not(#rp-nada) section.cd-lista{background:none}
+/* Lista: um título por lugar e as cartas. */
+html body #rp-caderno:not(#rp-nada) .cd-lugar+.cd-lugar{margin-top:15px}
+html body #rp-caderno:not(#rp-nada) .cd-lugar h3{display:flex;align-items:center;gap:9px;margin:0 0 7px;padding:0 0 5px;border-bottom:2px solid var(--cd-risco);font:400 21px/1 var(--of-tipo);color:var(--cd-tinta)}
+html body #rp-caderno:not(#rp-nada) :is(h3,h4) b{color:inherit;text-shadow:none;font-weight:400}
+html body #rp-caderno:not(#rp-nada) :is(.cd-lugar h3,.cd-nota h4) b{font-size:21px}html body #rp-caderno:not(#rp-nada) :is(.cd-bonus,.cd-la b){font-size:20px}html body #rp-caderno:not(#rp-nada) .cd-carta b{font-size:17px;line-height:.95}
+html body #rp-caderno:not(#rp-nada) :is(.cd-abas,.cd-conta) span{font-size:19px}
+html body #rp-caderno:not(#rp-nada) .cd-lugar h3 small{font:400 17px/1 var(--of-tipo);color:var(--cd-clara)}
+html body #rp-caderno:not(#rp-nada) .cd-feitos{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:19px;color:var(--cd-clara)}
+html body #rp-caderno:not(#rp-nada) .cd-vinheta{flex:none;width:100px;height:34px;box-shadow:0 0 0 2px #4a2c14,0 0 0 3px #d9b676}
+html body #rp-caderno:not(#rp-nada) .cd-cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px}
+html body #rp-caderno:not(#rp-nada) button.cd-carta{position:relative;display:grid;justify-items:center;align-content:start;gap:4px;min-height:0;margin:0;padding:6px 5px 7px;border:0!important;border-image:none!important;background:#c9a56c66!important;box-shadow:inset 0 0 0 2px #a37a48,inset 0 0 0 3px #ebd5a8!important;color:var(--cd-tinta)!important;text-shadow:none!important;font:400 17px/.95 var(--of-tipo);letter-spacing:0;text-align:center}
+html body #rp-caderno:not(#rp-nada) button.cd-carta[aria-pressed=true]{outline:3px solid #7e1c2a;outline-offset:-1px;background:#ebd5a8!important}
+html body #rp-caderno:not(#rp-nada) button.cd-carta.cd-ouro{box-shadow:inset 0 0 0 2px #96601f,inset 0 0 0 4px #e9b851,inset 0 0 0 5px #96601f!important}
+html body #rp-caderno:not(#rp-nada) .cd-carta b{font-weight:400;display:grid;align-items:center;min-height:32px;overflow-wrap:anywhere}
+html body #rp-caderno:not(#rp-nada) .cd-carta .cd-selinho{position:absolute;right:4px;top:4px}
+html body #rp-caderno:not(#rp-nada) .cd-foto{width:60px;height:60px}
+html body #rp-caderno:not(#rp-nada) .cd-sombra{filter:brightness(0) opacity(.62)}
+html body #rp-caderno:not(#rp-nada) .cd-barra{display:block;width:100%;height:6px;box-sizing:border-box;background:#8a5c3055;box-shadow:inset 0 0 0 1px #5a3a1e}
+html body #rp-caderno:not(#rp-nada) .cd-barra>i{display:block;height:100%;background:linear-gradient(#a83236 50%,#5c1220 50%);box-shadow:inset 0 0 0 1px #3f0c17}
+html body #rp-caderno:not(#rp-nada) .cd-ouro .cd-barra>i{background:linear-gradient(#e9b851 50%,#96601f 50%);box-shadow:inset 0 0 0 1px #663a16}
+/* A página do monstro. */
+html body #rp-caderno:not(#rp-nada) .cd-pagina{position:relative;display:flex;flex-direction:column;gap:9px}
+html body #rp-caderno:not(#rp-nada) .cd-pagina>*{flex:none}
+html body #rp-caderno:not(#rp-nada) .cd-nome{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:-3px 0 0;font:400 32px/1 Jacquard,Jersey,monospace;color:#5c1220;text-align:center}
+html body #rp-caderno:not(#rp-nada) .cd-nome b{font-size:32px;line-height:1}
+html body #rp-caderno:not(#rp-nada) .cd-nome small{font:400 19px/1 var(--of-tipo);color:var(--cd-clara);white-space:nowrap}
+html body #rp-caderno:not(#rp-nada) .cd-palco{align-self:center;display:flex;justify-content:center;width:min(400px,100% - 8px);height:152px;overflow:hidden;box-shadow:0 0 0 2px #3a2010,0 0 0 4px #d9b676,0 0 0 6px #6a4320}
+html body #rp-caderno:not(#rp-nada) .cd-palco canvas{flex:none;display:block;width:400px;height:152px}
+html body #rp-caderno:not(#rp-nada) .cd-trilha{display:grid;gap:4px;margin-top:3px}
+html body #rp-caderno:not(#rp-nada) .cd-selos{display:flex;align-items:flex-start;padding:0 6px}
+html body #rp-caderno:not(#rp-nada) .cd-grau{flex:none;display:grid;justify-items:center;gap:1px;width:52px}
+html body #rp-caderno:not(#rp-nada) .cd-grau small{font:400 18px/1 var(--of-tipo);color:var(--cd-clara)}html body #rp-caderno:not(#rp-nada) .cd-grau.cd-tem small{color:var(--cd-tinta)}
+html body #rp-caderno:not(#rp-nada) .cd-fio{flex:1;min-width:0;margin:21px -3px 0}
+html body #rp-caderno:not(#rp-nada) .cd-conta2{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:3px 14px;margin:0;font:400 20px/1 var(--of-tipo)}
+html body #rp-caderno:not(#rp-nada) .cd-conta2 b{font:400 20px/1 var(--of-tipo);color:var(--cd-tinta);text-shadow:none}html body #rp-caderno:not(#rp-nada) .cd-conta2 small{font:400 18px/1 var(--of-tipo);color:var(--cd-clara)}
+html body #rp-caderno:not(#rp-nada) .cd-bonus{color:#8f1a26}
+html body #rp-caderno:not(#rp-nada) .cd-nota{display:grid;gap:7px}
+html body #rp-caderno:not(#rp-nada) .cd-nota h4{display:flex;align-items:center;gap:8px;margin:0;padding:0 0 4px;border-bottom:2px solid var(--cd-risco);font:400 21px/1 var(--of-tipo);color:var(--cd-tinta)}
+html body #rp-caderno:not(#rp-nada) .cd-nota h4 small{margin-left:auto;font:400 18px/1 var(--of-tipo);color:var(--cd-clara)}
+html body #rp-caderno:not(#rp-nada) .cd-fechada h4 b{color:var(--cd-clara)}
+/* Rabisco: a anotação que ele ainda não consegue ler. */
+html body #rp-caderno:not(#rp-nada) .cd-rabisco{display:block;height:20px;opacity:.5;background:repeating-linear-gradient(90deg,#7a5228 0 26px,#0000 26px 32px,#7a5228 32px 68px,#0000 68px 74px,#7a5228 74px 88px,#0000 88px 96px) 0 2px/100% 4px no-repeat,repeating-linear-gradient(90deg,#7a5228 0 40px,#0000 40px 46px,#7a5228 46px 62px,#0000 62px 70px) 0 13px/72% 4px no-repeat}
+html body #rp-caderno:not(#rp-nada) .cd-onde{display:grid;gap:8px;padding:2px 3px 1px}
+html body #rp-caderno:not(#rp-nada) .cd-la{display:flex;align-items:center;gap:10px;font-size:20px;line-height:1}html body #rp-caderno:not(#rp-nada) .cd-la b{font-weight:400}
+html body #rp-caderno:not(#rp-nada) .cd-la small{margin-left:auto;font:400 18px/1 var(--of-tipo);color:var(--cd-clara);white-space:nowrap}
+html body #rp-caderno:not(#rp-nada) .cd-tipo{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px}
+html body #rp-caderno:not(#rp-nada) .cd-tipo>small{min-width:88px;font:400 19px/1 var(--of-tipo);color:var(--cd-clara)}
+html body #rp-caderno:not(#rp-nada) .cd-chip{display:inline-flex;align-items:center;gap:5px;min-height:24px;box-sizing:border-box;padding:2px 8px 4px 6px;background:#241812;box-shadow:inset 0 0 0 1px #6a4320;color:var(--c,#f2ead8);font:400 18px/1 var(--of-tipo)}
+html body #rp-caderno:not(#rp-nada) .cd-saque{display:flex;flex-wrap:wrap;gap:8px}
+html body #rp-caderno:not(#rp-nada) button.cd-item{display:grid;justify-items:center;gap:3px;width:62px;min-height:0;margin:0;padding:0;border:0!important;border-image:none!important;text-shadow:none!important;color:var(--cd-tinta)!important}
+html body #rp-caderno:not(#rp-nada) .cd-item .kt-art{width:50px;height:50px;max-width:none;box-sizing:border-box;background:#241812;box-shadow:0 0 0 2px var(--rc),0 0 0 4px #3a2010}
+html body #rp-caderno:not(#rp-nada) .cd-item small{margin-top:3px;font:400 17px/1 var(--of-tipo);color:var(--cd-tinta);white-space:nowrap}
+html body #rp-caderno:not(#rp-nada) .cd-dica{margin:0;font-size:20px;line-height:1.1;text-align:center;color:var(--cd-tinta)}html body #rp-caderno:not(#rp-nada) .cd-nota .cd-dica{text-align:left;font-size:18px;color:var(--cd-clara)}
+html body #rp-caderno:not(#rp-nada) .cd-fim{margin:0;font:400 30px/1 Jacquard,Jersey,monospace;color:#96601f;text-align:center;text-shadow:0 1px #f1e6c6}
+html body #rp-caderno:not(#rp-nada) .cd-pe{display:flex;gap:8px;justify-content:center;margin-top:auto;padding-top:2px}
+html body #rp-caderno:not(#rp-nada) .cd-pe button{min-height:38px;padding:5px 16px 8px;font-size:20px}
+html body #rp-caderno:not(#rp-nada) button.cd-volta{display:none;position:absolute;z-index:2;left:0;top:-4px;width:40px;height:40px;min-height:0;padding:0 2px 6px 0;font-size:28px}
+/* Botão na Casa de Caça e, no menu do celular, o nome junto do ícone. */
+html body #ol-guide #ol-caderno{margin:0 8px 0 auto;min-height:36px;padding:3px 14px 6px;font-size:19px}
+html body.rp-touch .shell>header.top .topright #cd-open.rp-so:not(#rp-nada){font-size:inherit!important;width:auto}html body.rp-touch .shell>header.top .topright #cd-open.rp-so:not(#rp-nada)::before{position:static;margin:-6px 1px -3px -7px}
+/* Tira na página do monstro da wiki. */
+html body #rp-wiki button.cd-faixa{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:3px 12px 5px 9px;font-size:19px;line-height:1;text-align:left}
+#rp-wiki .cd-faixa em{font-style:normal;color:#ffb28a}#rp-wiki .cd-faixa strong{margin-left:auto;font-weight:400;color:#ffe08a}
+/* Aviso de grau novo: uma tira de pergaminho, embaixo do alto da tela. */
+#cd-aviso{position:absolute;z-index:8;top:100px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;box-sizing:border-box;max-width:min(460px,calc(100% - 24px));padding:0 4px;border:12px solid transparent;border-right-width:16px;border-bottom-width:16px;border-image:url(arte/entrada/caderno-folha.webp) 16 fill/32px round;pointer-events:none;font:400 18px/1 Jersey,monospace;color:var(--cd-tinta);image-rendering:pixelated}
+#cd-aviso[hidden]{display:none}
+#cd-aviso.cd-dominada{border-image-source:url(arte/entrada/caderno-ouro.webp);border-width:22px 28px 28px 22px}
+#cd-aviso .cd-foto{flex:none;width:60px;height:60px;margin:-6px 0}
+#cd-aviso span{display:grid;gap:3px;min-width:0}#cd-aviso b{font-weight:400;font-size:24px;line-height:1;color:#5c1220}#cd-aviso small{font-size:18px;line-height:1.05}
+#cd-aviso.entra{animation:cd-entra .3s steps(6)}#cd-aviso.entra .cd-selo{animation:cd-carimba .34s .28s steps(5) backwards}
+@keyframes cd-entra{from{opacity:0;margin-top:-16px}}
+@keyframes cd-carimba{from{opacity:0;scale:2.2}}
+@media(prefers-reduced-motion:reduce){#cd-aviso.entra,#cd-aviso.entra .cd-selo{animation:none}}
+/* Celular e telas estreitas: uma página por vez; a do monstro cobre a lista, com o botão de voltar. */
+@media(max-width:980px){html body #rp-caderno:not(#rp-nada) .cd-livro{grid-template-columns:minmax(0,1fr) 28px 384px}html body #rp-caderno:not(#rp-nada) .cd-lombada{margin-inline:-6px}html body #rp-caderno:not(#rp-nada)>header h2{font-size:27px}html body #rp-caderno:not(#rp-nada) .cd-abas button{padding-inline:7px;font-size:18px}}
+@media(max-width:860px){
+ html body #rp-caderno{width:100vw;height:100dvh;max-height:none;max-width:none;margin:0;border-width:10px;border-image-width:20px}
+ html body #rp-caderno:not(#rp-nada)>header{flex-wrap:wrap;gap:5px 8px;padding:4px 7px 6px}html body #rp-caderno:not(#rp-nada)>header h2{font-size:26px;margin-right:auto}html body #rp-caderno:not(#rp-nada) .cd-conta{font-size:17px}
+ html body #rp-caderno:not(#rp-nada) .cd-abas{order:9;flex:1 0 100%;margin:0;gap:3px}html body #rp-caderno:not(#rp-nada) .cd-abas button{flex:1 1 auto;justify-content:center;gap:0;padding:4px 4px 7px;font-size:17px}html body #rp-caderno:not(#rp-nada) .cd-abas .fi-ic{display:none}
+ html body #rp-caderno:not(#rp-nada) .cd-livro{position:relative;display:block;border-width:8px;border-image-width:40px}html body #rp-caderno:not(#rp-nada) .cd-lombada{display:none}
+ html body #rp-caderno:not(#rp-nada) :is(.cd-lista,.cd-pagina){height:100%;border-width:16px 20px 20px 16px;padding-right:0}
+ html body #rp-caderno:not(#rp-nada) .cd-pagina{display:none;position:absolute;inset:0;z-index:2}html body #rp-caderno.cd-vendo:not(#rp-nada) .cd-pagina{display:flex}html body #rp-caderno.cd-vendo:not(#rp-nada) .cd-lista{visibility:hidden}
+ html body #rp-caderno:not(#rp-nada) button.cd-volta{display:block}html body #rp-caderno:not(#rp-nada) .cd-nome{padding:4px 42px 0}html body #rp-caderno:not(#rp-nada) .cd-nome b{font-size:28px}
+ html body #rp-caderno:not(#rp-nada) .cd-cartas{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px}
+ html body #rp-caderno:not(#rp-nada) .cd-vinheta{width:72px;object-fit:cover}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #cd-aviso{top:48px}html body #rp-caderno{width:100vw;height:100dvh;max-height:none;margin:0;border-width:10px;border-image-width:20px}html body #rp-caderno:not(#rp-nada)>header{flex-wrap:nowrap;padding:2px 7px 3px}html body #rp-caderno:not(#rp-nada) .cd-abas{order:0;flex:0 1 auto;margin:0 auto 0 0}
+ html body #rp-caderno:not(#rp-nada)>header h2{font-size:24px}html body #rp-caderno:not(#rp-nada) .cd-livro{border-width:8px}
+}
+@media(max-width:860px){html body #rp-caderno:not(#rp-nada) :is(.cd-abas,.cd-conta) span{font-size:17px}}
+@media(max-width:560px){#cd-aviso{top:92px;gap:8px}#cd-aviso b{font-size:20px}#cd-aviso small{font-size:16px}#cd-aviso .cd-foto{width:44px;height:44px;margin:-2px 0}#cd-aviso .cd-selo{margin:-4px 0}html body #rp-caderno:not(#rp-nada)>header h2{font-size:23px}html body #rp-caderno:not(#rp-nada) .cd-abas button span{letter-spacing:0}html body #rp-wiki button.cd-faixa{gap:6px;font-size:17px;white-space:nowrap;letter-spacing:0;padding-inline:6px 8px}}
