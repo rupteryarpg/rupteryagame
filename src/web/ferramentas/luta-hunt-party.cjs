@@ -3,12 +3,13 @@
 // Cada um veste o melhor equipamento até Épico que cai ou se compra no nível dele. EQ='{"0":{"weapon":"id",...}}' troca o de um herói (os espaços que
 // faltarem ficam vazios); GRAUS='{"0":{"r":5}}' os pontos de habilidade. Uma linha por herói: abates, tempo para matar, XP e ouro por hora, vida mínima, vida média, poções e, sem IMORTAL, se morreu.
 // IMORTAL=1: quando a vida passa de 40% para baixo ela volta cheia (conta como socorro), para medir o ritmo inteiro sem a morte no meio.
-// CFG='{"party":{"vida":[1,1.8,2.5]}}' troca os números de cat_config 'calibragem' antes de começar (calibragem.json explica cada um). JSON=1: saída em JSON. OLHO=1: a vida e quem está em cima, o tempo todo.
+// CFG='{"party":{"vida":[1,1.8,2.5]}}' troca os números de cat_config 'calibragem' antes de começar (calibragem.json explica cada um). SQL=servidor/imunidade-vira-resistencia.sql roda um script antes de começar. JSON=1: saída em JSON. OLHO=1: a vida e quem está em cima, o tempo todo.
 const {iniciar}=require('../servidor/teste/jogo.cjs')
 const mapa=+process.argv[2],H=process.argv[3].split(',').map(x=>x.split(':')).map(([c,n])=>({c,n:+n})),SEG=+(process.argv[4]||60),TRECHO=+(process.argv[5]||0),P='rp_pixel_private.',EQ=JSON.parse(process.env.EQ||'{}'),GRAUS=JSON.parse(process.env.GRAUS||'{}')
 let custo;const total=(n,x)=>{let t=x;for(let k=1;k<n;k++)t+=custo(k);return t}
 ;(async()=>{const j=await iniciar({}),sql=j.banco.sql,ate=(q,f,a,ms=25000)=>q.waitForFunction(f,a,{timeout:ms,polling:200}),saida=[]
  try{
+  if(process.env.SQL)await sql(require('fs').readFileSync(process.env.SQL,'utf8'))
   if(process.env.CFG){const c=JSON.parse(process.env.CFG);for(const k in c)await sql(`update ${P}cat_config set valor=jsonb_set(valor,array[$1],coalesce(valor->$1,'{}')||$2::jsonb) where chave='calibragem'`,[k,JSON.stringify(c[k])])}
   for(const [k,h] of H.entries()){
    const q=h.q=k?await j.aba(k):j.pagina;q.setDefaultTimeout(25000);await j.entrar(q,h.c,'Heroi '+'ABC'[k])

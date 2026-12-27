@@ -102,13 +102,6 @@ begin
           if verd>0 then dano:=dano+verd;runou:=runou||jsonb_build_array(jsonb_build_array('eco',k,verd)); end if; end if; /* runas */
         vivo:=vivo||jsonb_build_object('hp',greatest(0,round((vivo->>'hp')::numeric-greatest(1,round(dano)))));$b$],
       [$a$||rp_pixel_private.dungeon_estado(me,ch,area,t)||case when cad is null$a$,$b$||rp_pixel_private.dungeon_estado(me,ch,area,t)||case when runou='[]' then '{}' else jsonb_build_object('runas',runou) end||case when cad is null$b$],
-      [$a$        dano:=dano+greatest(1,round(total));
-      end if;
-      if jsonb_typeof(payload->'pecas')='array' then$a$,$b$        if f ? 'runas' then select r.st,r.extra,r.qual into st,verd,k from rp_pixel_private.runa_golpe(st,f,m,1,agora) r;
-          if verd>0 then total:=total+verd;runou:=runou||jsonb_build_array(jsonb_build_array('sala',k,verd)); end if; end if; /* runas */
-        dano:=dano+greatest(1,round(total));
-      end if;
-      if jsonb_typeof(payload->'pecas')='array' then$b$],
       [$a$'mp',st->'mp','rev',conta.rev)||case when cad is null$a$,$b$'mp',st->'mp','rev',conta.rev)||case when runou='[]' then '{}' else jsonb_build_object('runas',runou) end||case when cad is null$b$],
       [$a$  elsif op in('pet_chamar','pet_guardar') then
     k:=nullif(payload->>'pet','');$a$,$b$  elsif op='runa' then select r.c,r.erro,r.detalhe into c,erro,detalhe from rp_pixel_private.runa_mexe(me,ch,c,payload) r;
@@ -118,6 +111,32 @@ begin
     f:=$a$,$b$'encantar_escolher','pet_adotar','pet_chamar','pet_guardar','runa') then
     f:=$b$]])) v(nome,trocas) loop
     f:=alvo.nome; src:=pg_get_functiondef(f::regprocedure); pares:=alvo.trocas;
+    if f like '%jogo_command%' then pares:=pares||case when position('/* imune leva zero */' in src)>0 then array[[$a$        dano:=dano+case when total>0 then greatest(1,round(total)) else 0 end;
+      end if;
+      if jsonb_typeof(payload->'pecas')='array' then$a$,$b$        if f ? 'runas' then select r.st,r.extra,r.qual into st,verd,k from rp_pixel_private.runa_golpe(st,f,m,1,agora) r;
+          if verd>0 then total:=total+verd;runou:=runou||jsonb_build_array(jsonb_build_array('sala',k,verd)); end if; end if; /* runas */
+        dano:=dano+case when total>0 then greatest(1,round(total)) else 0 end;
+      end if;
+      if jsonb_typeof(payload->'pecas')='array' then$b$],
+      [$a$        if aceito>0 and dano<=0 then continue; end if; /* imune leva zero */
+$a$,$b$        if aceito>0 and dano<=0 then /* imune leva zero */
+          if not f ? 'runas' then continue; end if;
+          select r.st,r.extra,r.qual into st,verd,k from rp_pixel_private.runa_golpe(st,f,m,vale,agora) r; if verd<=0 then continue; end if; /* runas */
+          dano:=verd;aceito:=-1;runou:=runou||jsonb_build_array(jsonb_build_array(mob.i,k,verd,mob.generation)); end if;
+$b$],
+      [$a$        if dano<=0 then continue; end if; /* imune leva zero */
+$a$,$b$        if dano<=0 then /* imune leva zero */
+          if f ? 'runas' then select r.st,r.extra,r.qual into st,verd,k from rp_pixel_private.runa_golpe(st,f,m,1,agora) r; /* runas */
+            if verd>0 then runou:=runou||jsonb_build_array(jsonb_build_array('eco',k,verd));vivo:=vivo||jsonb_build_object('hp',greatest(0,round((vivo->>'hp')::numeric-verd))); end if; end if;
+          continue; end if;
+$b$]]
+      else array[[$a$        dano:=dano+greatest(1,round(total));
+      end if;
+      if jsonb_typeof(payload->'pecas')='array' then$a$,$b$        if f ? 'runas' then select r.st,r.extra,r.qual into st,verd,k from rp_pixel_private.runa_golpe(st,f,m,1,agora) r;
+          if verd>0 then total:=total+verd;runou:=runou||jsonb_build_array(jsonb_build_array('sala',k,verd)); end if; end if; /* runas */
+        dano:=dano+greatest(1,round(total));
+      end if;
+      if jsonb_typeof(payload->'pecas')='array' then$b$]] end; end if;
     if position('runa_' in src)>0 then continue; end if;
     for k in 1..array_length(pares,1) loop
       if (length(src)-length(replace(src,pares[k][1],'')))<>length(pares[k][1]) then raise exception 'runas: o trecho % de % mudou',k,f; end if;

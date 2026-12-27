@@ -4603,6 +4603,7 @@
 "Fora deste filtro":"Не в этом фильтре",
 "Classe":"Класс",
 "Este monstro está {0} níveis acima de você: seu golpe vale {1}% nele.":"Этот монстр на {0} ур. выше вас: ваш удар по нему действует на {1}%.",
+"Monstros muito abaixo do seu nível: o golpe do mais forte daqui vale {0}.":"Монстры намного ниже вашего уровня: удар самого сильного здесь действует на {0}.",
 "Monstros muito acima do seu nível: seu golpe vale {0} no mais forte daqui.":"Монстры намного выше вашего уровня: по самому сильному здесь ваш удар действует на {0}.",
 "Caçando em dupla: monstros com {0} de vida e {1} de dano. Cada um recebe a XP e o ouro inteiros.":"Охота вдвоём: у монстров {0} здоровья и {1} урона. Каждый получает весь опыт и всё золото.",
 "Caçando em dupla: monstros com {0} de vida e {1} de dano.":"Охота вдвоём: у монстров {0} здоровья и {1} урона.",

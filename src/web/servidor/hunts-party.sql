@@ -16,7 +16,7 @@
 -- vê o número novo na tela quando entrar de novo; o servidor usa na hora. Desligar só uma parte: "ligado": false em party, em nivel ou em pocao.
 -- Roda depois de caderno.sql. Se um trecho não bater, nada é aplicado. Volta: desfazer-hunts-party.sql.
 begin;
-insert into rp_pixel_private.cat_config(chave,valor) values('calibragem','{"party":{"ligado":true,"vida":[100,180,250],"dano":[100,125,140],"xp":[100,100,100],"ouro":[100,100,100],"luta":20},"nivel":{"ligado":true,"folga":5,"folgaPct":10,"curva":[[0,100],[5,85],[10,65],[15,50],[20,40],[30,25],[45,15]]},"pocao":{"ligado":true,"segundos":15,"ganho":[300,130,130]}}')
+insert into rp_pixel_private.cat_config(chave,valor) values('calibragem','{"party":{"ligado":true,"vida":[100,180,250],"dano":[100,125,140],"xp":[100,100,100],"ouro":[100,100,100],"luta":20},"nivel":{"ligado":true,"folga":5,"folgaPct":10,"curva":[[0,100],[5,85],[10,65],[15,50],[20,40],[30,25],[45,15]],"folgaAbaixo":10,"abaixo":[[0,100],[15,80],[40,50],[80,30],[130,20]]},"imunidade":100,"pocao":{"ligado":true,"segundos":15,"ganho":[300,130,130]}}')
  on conflict(chave) do update set valor=excluded.valor||rp_pixel_private.cat_config.valor; -- o que já foi calibrado fica; só entra a parte que faltava
 -- Quanto vale o golpe do herói num monstro acima dele. 1 = inteiro.
 create or replace function rp_pixel_private.nivel_golpe(cal jsonb,heroi int,monstro int) returns numeric language plpgsql immutable set search_path='' as $$
