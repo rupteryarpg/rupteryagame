@@ -19,7 +19,7 @@
  "vidaPorHeroi": 0.6,
  "chefePorHeroi": 0.9,
  "mapas": [900, 999],
- "rodizio": ["gosma", "ambar", "pedra", "opera", "sol", "mar", "luas", "dino"],
+ "rodizio": ["gosma", "ambar", "pedra", "opera", "sol", "mar", "luas", "dino", "lago", "tear", "serra"],
  "mundos": {
   "gosma": {"mapa": 901, "luz": "#a8f060", "cabeca": [-1, 0], "mapaQuest": 102, "chefe": "q_gosma", "bichos": {"a": "w_slime_fenda", "b": "w_ratazana_fenda", "c": "w_ratazana_fenda"}},
   "ambar": {"mapa": 902, "luz": "#ff8a4c", "cabeca": [0, 1], "mapaQuest": 103, "chefe": "q_tirano", "bichos": {"a": "w_raptor_fenda", "b": "w_dilo_fenda", "c": "w_dilo_fenda"}},
@@ -28,7 +28,10 @@
   "sol": {"mapa": 905, "luz": "#ff9a4c", "cabeca": [22, 0], "mapaQuest": 106, "chefe": "q_campeao", "bichos": {"a": "w_centaur_fenda", "b": "w_orc_fenda", "c": "w_orc_fenda"}},
   "mar": {"mapa": 906, "luz": "#50e0e0", "cabeca": [45, 0], "mapaQuest": 107, "chefe": "q_leviata", "bichos": {"a": "w_skeleton_fenda", "b": "w_gorgon1_fenda", "c": "w_gorgon1_fenda"}},
   "luas": {"mapa": 907, "luz": "#90a8ff", "cabeca": [60, 10], "mapaQuest": 108, "chefe": "q_fera", "ela": true, "bichos": {"a": "w_wolf_fenda", "b": "w_harpy_fenda", "c": "w_harpy_fenda"}},
-  "dino": {"mapa": 900, "luz": "#ff9a5c", "cabeca": [152, 26], "nome": "Vale da Caldeira", "tema": "dino", "cenas": ["dino1", "dino2", "dino3", "dino4"], "faixas": ["Acampamento", "Mata das Cachoeiras", "Cemitério de Ossos", "Boca da Caldeira"], "chefe": "d_rex", "bichos": {"a": "d_raptor", "b": "d_dilo", "c": "d_trik"}, "hordas": ["Bando de raptores", "Cuspidores da mata", "Manada de tricerátops", "Ninhos em alerta", "Guarda da caldeira"], "pet": "trex"}
+  "dino": {"mapa": 900, "luz": "#ff9a5c", "cabeca": [152, 26], "nome": "Vale da Caldeira", "tema": "dino", "cenas": ["dino1", "dino2", "dino3", "dino4"], "faixas": ["Acampamento", "Mata das Cachoeiras", "Cemitério de Ossos", "Boca da Caldeira"], "chefe": "d_rex", "bichos": {"a": "d_raptor", "b": "d_dilo", "c": "d_trik"}, "hordas": ["Bando de raptores", "Cuspidores da mata", "Manada de tricerátops", "Ninhos em alerta", "Guarda da caldeira"], "pet": "trex"},
+  "lago": {"mapa": 908, "luz": "#7fd8d0", "cabeca": [-12, 0], "nome": "Lago do Silêncio", "tema": "cursed", "cenas": ["rx_lago1", "rx_lago1e", "rx_lago1", "rx_lago1e"], "faixas": ["Chegada ao lago", "Margem do lago", "Volta do lago", "Lago do Silêncio"], "chefe": "q_carrasco", "bichos": {"a": "w_wolf_fenda", "b": "w_skeleton_fenda", "c": "w_gorgon1_fenda"}},
+  "tear": {"mapa": 909, "luz": "#c98aff", "cabeca": [-2, 0], "nome": "Tear do Avesso", "tema": "cursed", "cenas": ["rx_tear1", "rx_tear1e", "rx_tear1", "rx_tear1e"], "faixas": ["Chegada ao Tear", "Caldeiras do Tear", "Porta do Tear", "Tear do Avesso"], "chefe": "q_tecelao", "bichos": {"a": "w_mimic_fenda", "b": "w_satyr3_fenda", "c": "w_harpy_fenda"}},
+  "serra": {"mapa": 910, "luz": "#ff8a4c", "cabeca": [0, 0], "nome": "Matadouro de Ferro", "tema": "vorgath", "cenas": ["rx_serra1", "rx_serra1e", "rx_serra1", "rx_serra1e"], "faixas": ["Chegada ao matadouro", "Ganchos do matadouro", "Serras do matadouro", "Matadouro de Ferro"], "chefe": "q_acougueiro", "bichos": {"a": "w_satyr_fenda", "b": "w_orc_fenda", "c": "w_cyclops_fenda"}}
  },
  "bichos": {
   "d_raptor": {"vida": 0.8, "dano": 0.95},
@@ -55,7 +58,10 @@
   "q_leviata": {"vida": 35, "dano": 3.4, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
   "w_wolf_fenda": {"vida": 0.8, "dano": 0.95},
   "w_harpy_fenda": {"vida": 1, "dano": 1.05},
-  "q_fera": {"vida": 35, "dano": 4.2, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}}
+  "q_fera": {"vida": 35, "dano": 4.2, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "q_carrasco": {"vida": 35, "dano": 3.6, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "q_tecelao": {"vida": 35, "dano": 3.6, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}},
+  "q_acougueiro": {"vida": 35, "dano": 3.6, "xp": 5, "ouro": 5, "golpes": {"magiaX": 2, "espera": [6, 4.5]}}
  },
  "hordas": [
   {"andar": 1, "bichos": [[25, "a", 18, 16], [26, "a", 23, 18], [27, "a", 20, 14], [28, "a", 26, 16], [29, "a", 29, 18], [30, "a", 16, 18], [31, "a", 22, 15], [32, "a", 27, 14], [33, "a", 31, 16], [34, "a", 24, 17], [35, "a", 17, 15], [36, "a", 29, 15]]},

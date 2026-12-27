@@ -41,7 +41,9 @@ const start = files.filter(f => /\.(js|css)$/.test(f) && !f.startsWith('efeitos-
 // 2,21 MB com as três dungeons do dono (12 monstros, nove golpes de chefe com as cenas e os textos; os desenhos são baixados só lá dentro) e a party que segue o líder (segue-lider.js, cerca de 12 KB com os textos) e o nível livre no menu Dev, mais o golpe dos chefes, o passo sem correria, o ritmo dos pedidos e a dungeon de teste do menu Dev (4 KB).
 // 2,24 MB com o efeito de cada um dos 16 conjuntos completos, a Rúpnica coringa e o Baú do Premier (tabela, regras, escudo e textos: cerca de 9 KB).
 // 2,25 MB com as três hunts do 55 ao 67 (nove monstros em hunts.json, as medidas dos desenhos e a afinidade na tela e no farm); os desenhos e os cenários são baixados só lá.
-assert(start < 2.26e6, 'O código inicial passou de 2,26 MB: '+start)
+// 2,26 MB com os três assassinos das rupturas (36 KB: golpes e cenas próprios, o sono, a tabela de quadros e os textos nas cinco línguas; folhas e mapas são imagens à parte).
+// 2,30 MB com os três trabalhos acima juntos (efeitos dos sets, hunts do 55 ao 67 e assassinos).
+assert(start < 2.3e6, 'O código inicial passou de 2,30 MB: '+start)
 const config = JSON.parse(fs.readFileSync('vercel.json', 'utf8'))
 assert(config.headers.some(h => h.source === '/a/(.*)' && h.headers[0].value.includes('immutable')))
 // Nenhum outro site pode exibir o jogo dentro dele

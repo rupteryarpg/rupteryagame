@@ -176,7 +176,7 @@ function repete(v,idade,d,prova,chegou){
  // levanta a arma ao chegar; o começo do golpe encolhe para compensar.
  const falta=Math.hypot(o.x-m.x,o.y-m.y);
  if(forma!==1&&falta>3&&falta<=190&&!chegou){
-  const w=lim(falta/(Math.max(60,m.cfg.speed||90)*1.45),.03,.4);
+  const w=lim(falta/(Math.max(60,m.cfg.speed?ligeiro(m):90)*1.45),.03,.4);
   m.fila=[];m.gx=o.gx;m.gy=o.gy;m.step={fx:m.x,fy:m.y,fgx:o.gx,fgy:o.gy,tx:o.x,ty:o.y,elapsed:0,duration:w};m.moving=true;m.vaiBater=worldTime+w+.05;m.golpeVisto=worldTime;m.aggro=true;
   if(!m.bite&&!m.wind)face(m,o.x-m.x,o.y-m.y);
   adiados.push({m,em:worldTime+w,fn:()=>{m.repeteEm=0;repete(v,idade+w,d,prova,true)}});return
@@ -220,7 +220,7 @@ function segue(m,x,y){
 }
 function anda(m){
  const q=m.fila.shift(),a=center(q.gx,q.gy),dx=a.x-m.x,dy=a.y-m.y,d=Math.hypot(dx,dy);if(d<1)return;
- const nat=d/Math.max(40,m.cfg.speed||90);if(!m.bite&&!m.wind)face(m,dx,dy);
+ const nat=d/Math.max(40,m.cfg.speed?ligeiro(m):90);if(!m.bite&&!m.wind)face(m,dx,dy);
  m.gx=q.gx;m.gy=q.gy;m.moving=true;
  m.step={fx:m.x,fy:m.y,fgx:q.gx,fgy:q.gy,tx:a.x,ty:a.y,elapsed:0,duration:lim(Math.min(Math.max(nat,q.gap*.92),nat*2.4)/(1+.3*m.fila.length),.07,.8)};
  if(m.bateu>worldTime-1&&!m.bite&&!m.wind&&m.actionEnd>worldTime&&/^attack/.test(m.action||''))m.actionEnd=worldTime

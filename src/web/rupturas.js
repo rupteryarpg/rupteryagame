@@ -1,5 +1,5 @@
-// RUPTURA ATIVA. Em horas marcadas uma ruptura abre na praça, cada vez para um mundo: os sete das quests do 10 ao 45, com o chefe de cada um, e o vale do
-// T-Rex. Quem chega antes espera na entrada, até 10 por grupo; na hora a passagem abre, vêm cinco hordas e o chefe. Regras em rupturas.json, as mesmas
+// RUPTURA ATIVA. Em horas marcadas uma ruptura abre na praça, cada vez para um mundo: os sete das quests do 10 ao 45, com o chefe de cada um, o vale do
+// T-Rex e os três mapas de pesadelo do dono, cada um com o seu assassino. Quem chega antes espera na entrada, até 10 por grupo; na hora a passagem abre, vêm cinco hordas e o chefe. Regras em rupturas.json, as mesmas
 // do servidor (servidor/rupturas-mundos.sql), que decide tudo: o mundo da vez, quem entra, a horda, a vida de cada bicho, a vitória, o prêmio e o ovo.
 // Aqui fica só o que se vê e se clica.
 //  · usa os andares reservados da dungeon (dungeon.js pergunta a este arquivo o que é só do evento: `evento` no mapa)
@@ -10,7 +10,7 @@
 const RPRuptura=window.RPRuptura=(()=>{
  const G=/* @json rupturas.json */null,T=32,CHEFE=G.hordas.length+1,MIN=6e4,el=(n,c,t)=>{const e=document.createElement(n);if(c)e.className=c;if(t!=null)e.textContent=t;return e}
  // Cada mundo, no formato das rupturas de quest.
- const MUNDOS={},CHAVES=G.rodizio,CHEFES=new Set(Object.values(G.mundos).map(m=>m.chefe)),porMapa=id=>Object.keys(G.mundos).find(k=>G.mundos[k].mapa===id)
+ const MUNDOS={},CHAVES=[...new Set(G.rodizio)],CHEFES=new Set(Object.values(G.mundos).map(m=>m.chefe)),porMapa=id=>Object.keys(G.mundos).find(k=>G.mundos[k].mapa===id)
  function mundo(k){
   const w=G.mundos[k];if(!w)return null
   return MUNDOS[k]??=(()=>{const q=w.mapaQuest?RPQuests.G.mapas[w.mapaQuest]:w,v=([i,papel,x,y])=>[i,w.bichos[papel],x,y];return {quest:'ruptura',evento:true,mundo:k,nome:q.nome,tema:q.tema,cenas:q.cenas,faixas:q.faixas,chefe:w.chefe,monstros:[...G.hordas.flatMap(h=>h.bichos.map(v)),[G.chefe[0],w.chefe,G.chefe[2],G.chefe[3]]]}})()

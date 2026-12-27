@@ -280,6 +280,11 @@ i.rel(gota(7,27,2.7));i.rel(gota(16.6,25.6,4));i.rel(gota(25.6,27.4,2.6))
 i=ic('x-poca','verde',cx=16,cy=20);i.rel(lambda b:b.disco(16,24,14.4,'folha',base=1,k=.5,ry=6.6));i.ene(np.clip(1-np.hypot((i.X-16)/11,(i.Y-23.4)/4),0,1)**.8,'folha',.1)
 for x,y,r in((10,20,3.4),(20,15.4,4.4),(14,9.4,2.6),(25,8,2)): i.rel(lambda b,x=x,y=y,r=r:orbe(b,x,y,r,'folha'))
 i=ic('x-alma','roxo',cx=16,cy=18);i.chama(16,32,11.6,31,'folha',sem=7);i.chama(6,31,5,14,'folha',sem=4);i.chama(26,31,5,16,'folha',sem=11);i.rel(lambda b:(b.disco(16,18,6.4,'osso',base=2,k=.8),b.poligono([(12.4,22),(19.6,22),(19,27.4),(13,27.4)],'osso',alt=3,c=1.6,base=2),[b.disco(x,18.8,2,'noite',base=8,k=.2) for x in(13.4,18.6)]))
+# Sono (Tecelão de Sonhos, rupturas): lua minguante e a letra do sono.
+i=ic('x-sono','roxo',cx=16,cy=16)
+def lua(b): b.disco(13,17,10.4,'osso',base=3,k=.8);b.fura(np.hypot(b.X-18.6,b.Y-13.4)<9.2)
+i.rel(lua)
+for x,y,t in((19,14,8),(24,5,5)): i.rel(lambda b,x=x,y=y,t=t:b.traco([(x,y),(x+t,y),(x,y+t),(x+t,y+t)],1.1,1.1,'ouro',base=8,k=.6))
 # Qual ícone cada classe mostra em cada tecla; `geral` é a poção do H e `itens` os frascos sem fundo, da mochila.
 TECLAS={"glad":{"space":"k-atk","q":"k-corte","e":"k-brado","r":"k-carga","f":"k-giro"},
  "cent":{"space":"c-atk","q":"c-golpe","e":"c-brado","r":"c-muralha","f":"c-legiao"},
