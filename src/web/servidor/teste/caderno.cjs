@@ -48,8 +48,9 @@ const FORA=/^(w_rat_fenda|w_eye_fenda|q_olho|w_mimic|w_eye|.*_cripta)$/
   {// o bônus: multiplica o golpe naquele bicho, e em mais nenhum; imune continua levando zero
    const f=(cad,mais={})=>J({partes:{slash:100},pen:0,...mais,...(cad?{cad}:{})}),forca=async(f,id)=>+(await sql(`select ${P}forca($1::jsonb,m) v from ${P}cat_criaturas m where id=$2`,[f,id]))[0].v
    const u=await novo(),real=await ficha(u),com=x=>J({...real,cad:x});for(const id of ['w_rat','w_skeleton','w_dragon']){const s=await forca(J(real),id),d=await forca(com({[id]:5}),id);assert(s>0);assert(Math.abs(d/s-1.05)<1e-6,id+' '+d/s);assert.equal(await forca(com({outro:5}),id),s)}
-   const imune=await sql(`select id,key k from ${P}cat_criaturas,jsonb_each_text(resist) where value::numeric>=100 and key not in('slash','pierce','blunt') limit 5`);assert(imune.length);let zeros=0
-   for(const {id,k} of imune){const so=Object.fromEntries(Object.entries(real).map(([c,v])=>[c,v]));for(const c of ['danos','partes','dano','golpe'])if(so[c]&&typeof so[c]==='object')so[c]={[k]:100};if(await forca(J(so),id)===0){assert.equal(await forca(J({...so,cad:{[id]:5}}),id),0);zeros++}}
+   // herói que só bate com o elemento a que o bicho é imune
+   const imune=await sql(`select id,key k from ${P}cat_criaturas,jsonb_each_text(resist) where value::numeric>=100 and key not in('slash','pierce','blunt') order by 1 limit 6`);let zeros=0;assert(imune.length)
+   for(const {id,k} of imune){const so={...real,kind:k,elements:{},bonus:{},elementos:{},verdadeiro:0,joias:{}};for(const c of [undefined,{[id]:5}])assert.equal(await forca(J({...so,...(c?{cad:c}:{})}),id),0,id+' é imune a '+k);zeros++}
    caso('+'+C.bonus[3]+'% exatos, só naquele monstro'+(zeros?' · '+zeros+' imunes continuam no zero':''))
    // o jogo mostra a mesma conta
    const t=await p.evaluate(()=>{RPCaderno.receber({tudo:{w_rat:2000,w_skeleton:499,w_dragon:3,cp_sino:60,d_rex:15}});const r=['w_rat','w_skeleton','w_dragon','cp_sino','d_rex','w_wolf'].map(id=>[RPCaderno.grau(id),RPCaderno.bonus(id)]);RPCaderno.receber({tudo:{}});return r});assert.deepEqual(t,[[4,C.bonus[3]],[2,C.bonus[1]],[2,C.bonus[1]],[3,C.bonus[2]],[4,C.bonus[3]],[0,0]]);caso('a janela dá os mesmos graus e bônus')}
