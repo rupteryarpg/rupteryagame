@@ -10,6 +10,23 @@ update rp_pixel_private.cat_criaturas c set xp=v.xp,ouro=v.ouro,unidades=v.un,vi
 update rp_pixel_private.olimpo_spawns s set maxhp=c.unidades,hp=least(s.hp,c.unidades) from rp_pixel_private.cat_criaturas c where c.id=s.kind and s.kind in('cs_cao','cs_viuva','cs_guarda','fs_mastim','fs_besteiro','fs_golem','pd_pera','pd_flor','pd_tronco');
 -- 3. calibragem: o golpe do monstro bem abaixo do herói pesa menos (nivel.abaixo) e quanto vale a imunidade de grupo. O resto do que está calibrado fica.
 update rp_pixel_private.cat_config set valor=jsonb_set(valor||'{"imunidade":100}','{nivel}',(valor->'nivel')||'{"folgaAbaixo":10,"abaixo":[[0,100],[15,80],[40,50],[80,30],[130,20]]}') where chave='calibragem';
+-- 4. Imune leva zero: o mínimo de 1 de dano não vale para o golpe de um tipo a que o monstro é imune (regra do dono: "Imunidade 0%").
+do $zero$
+declare src text:=pg_get_functiondef('rp_pixel_private.jogo_command(text,jsonb)'::regprocedure); v text[];
+begin
+ if position('/* imune leva zero */' in src)>0 then return; end if;
+ foreach v slice 1 in array array[[$t$        if aceito>0 then select r.st,dano*r.mult into st,dano$t$,$t$        if aceito>0 and dano<=0 then continue; end if; /* imune leva zero */
+        if aceito>0 then select r.st,dano*r.mult into st,dano$t$],
+  [$t$        select r.st,dano*r.mult into st,dano from rp_pixel_private.passiva_golpe(st,f,'eco'$t$,$t$        if dano<=0 then continue; end if; /* imune leva zero */
+        select r.st,dano*r.mult into st,dano from rp_pixel_private.passiva_golpe(st,f,'eco'$t$],
+  [$t$if random()*100<coalesce((f->>'sangra')::numeric,0) then st:=rp_pixel_private.sangrar_poe(st,'sala'$t$,$t$if total>0 and random()*100<coalesce((f->>'sangra')::numeric,0) then st:=rp_pixel_private.sangrar_poe(st,'sala'$t$],
+  [$t$dano:=dano+greatest(1,round(total));$t$,$t$dano:=dano+case when total>0 then greatest(1,round(total)) else 0 end;$t$],
+  [$t$jsonb_build_object(g->>0,greatest(1,round(total)))$t$,$t$jsonb_build_object(g->>0,case when total>0 then greatest(1,round(total)) else 0 end)$t$]] loop
+  if (length(src)-length(replace(src,v[1],'')))/length(v[1])<>1 then raise exception 'imune leva zero: jogo_command mudou: %',v[1]; end if;
+  src:=replace(src,v[1],v[2]);
+ end loop;
+ execute src;
+end $zero$;
 -- As fichas em uso são refeitas no próximo pedido de cada jogador.
 update rp_pixel_private.combate set ficha_ate=now() where ficha_ate is null or ficha_ate>now();
 commit;

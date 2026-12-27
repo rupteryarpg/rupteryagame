@@ -1,4 +1,4 @@
--- Cais (golpe físico) e Fundição (magia): a imunidade de grupo vira resistência, 60% do golpe passa. Só com a escolha do dono: a regra dele é "Imunidade 0%" (26/12/2026).
+-- Cais (golpe físico) e Fundição (magia): a imunidade de grupo vira resistência, 60% do golpe passa. NÃO USAR: o dono decidiu em 27/12/2026 que imune é imune ("ONDE TEM IMUNIDADE É IMUNE E ACABOU").
 -- Gerado por servidor/gerar-ajuste.cjs. Roda depois de ajuste-sets-e-hunts.sql. O jogo pega ao entrar de novo.
 -- Volta (imunes outra vez):
 --   update rp_pixel_private.cat_criaturas set resist=resist||'{"slash":100,"pierce":100,"blunt":100,"physical":100}' where id in('cs_cao','cs_viuva','cs_guarda');
